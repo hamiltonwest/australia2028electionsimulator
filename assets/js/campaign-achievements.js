@@ -85,7 +85,7 @@ window.CAMPAIGN_ACH = (() => {
     ['OUT_THOUGHT', 'Out-Thought', 'Campaign craft', '', 'Win a debate exchange after ignoring a tip-off that turned out to be wrong.', 1, st => (st.log || []).some(e => e.deb && e.deb.win && st.deb && st.deb.tell[e.deb.n - 1] !== e.deb.theirs && e.deb.mine !== st.deb.tell[e.deb.n - 1])]
   ];
   // how a run earned each one, in a sentence (shown when an achievement is opened on the verdict screen)
-  const PN = { ALP: 'Labor', LNP: 'the Coalition', ONP: 'One Nation', GRN: 'the Greens', IND: 'the teals', KAP: 'Katter’s Australian Party' };
+  const PN = { ALP: 'Labor', LNP: 'the Coalition', ONP: 'One Nation', GRN: 'the Greens', IND: 'the teals', KAP: 'Katter’s Australian Party', DEM: 'the Australian Democrats' };
   const seats = (st, r) => `${PN[st.party] || st.party} won ${S(r, st.party)} seats`;
   const W = {
     FIFTY_SEVEN_PERCENT_2PP: (st, r) => `Labor v Coalition two-party: ${r.tpp.toFixed(1)}–${(100 - r.tpp).toFixed(1)}.`,
@@ -200,8 +200,8 @@ window.CAMPAIGN_ACH = (() => {
   CLEAN_SWEEP_SPIRITS:'<path class="k" d="M3 19.5c3-5 6-7 9-7s6 2 9 7M12 12.5V9M10.5 9h3v-2.5h-3zM8 5l1.5 1.5M16 5l-1.5 1.5M12 3v1.5"/>'
   };
   const list = L.map(([id, title, cat, icon, d, secret, check]) => ({ id, title, cat, icon, d, secret: !!secret, hard: HARD.has(id), svg: ICON[id] || '', check }));
-  // honours for the leaders added in campaign-data4.js
-  ((window.CAMPAIGN_DATA || {}).extraAch || []).forEach(a => { list.push({ id: a.id, title: a.title, cat: a.cat, part: a.part, leader: a.leader, icon: '', d: a.d, secret: !!a.secret, hard: !!a.hard, svg: a.svg, check: a.check }); if (a.why) W[a.id] = a.why; });
+  // honours for the leaders added in campaign-data4.js, campaign-data5.js and campaign-vault.js
+  ((window.CAMPAIGN_DATA || {}).extraAch || []).forEach(a => { list.push({ id: a.id, title: a.title, cat: a.cat, part: a.part, leader: a.leader, side: a.side || null, hiddenUntil: a.hiddenUntil || null, icon: '', d: a.d, secret: !!a.secret, hard: !!a.hard, svg: a.svg, check: a.check }); if (a.why) W[a.id] = a.why; });
   // the honours page, reorganised: three parts (the result, the campaign, the leaders), each in a few sections, in a fixed order;
   // leader honours sit with their party, in the order the leaders are listed on the select screen
   (() => { const D = window.CAMPAIGN_DATA || {}, LEAD = { ALBO_THREE_PEAT: 'anthony_albanese', TREASURERS_TRIUMPH: 'jim_chalmers', GREEN_LABOR_COALITION: 'tanya_plibersek', ROAD_TO_DAMASCUS: 'chris_bowen', COP31_MANDATE: 'chris_bowen',
@@ -219,7 +219,7 @@ window.CAMPAIGN_ACH = (() => {
       ['The campaign', 'The national mood', ['INFLATION_SLAYER', 'YIMBY_IN_CHIEF', 'RESTORED_TRUST', 'CLEAN_SWEEP_SPIRITS']],
       ['The campaign', 'Collections and challenges', ['NO_SECOND_CHANCES', 'CURSED_AND_CROWNED', 'ONLY_YOU', 'THE_GRAND_TOUR', 'LEADERSHIP_MATERIAL', 'THE_FULL_BENCH', 'EVERY_FACE']]
     ];
-    const PARTY = [['ALP', 'Labor leaders'], ['LNP', 'Coalition leaders'], ['NAT', 'Nationals leaders'], ['ONP', 'One Nation leaders'], ['GRN', 'Greens leaders'], ['IND', 'Teal leaders'], ['KAP', "Katter's Australian Party"]];
+    const PARTY = [['ALP', 'Labor leaders'], ['LNP', 'Coalition leaders'], ['NAT', 'Nationals leaders'], ['ONP', 'One Nation leaders'], ['GRN', 'Greens leaders'], ['IND', 'Teal leaders'], ['KAP', "Katter's Australian Party"], ['DEM', 'Australian Democrats']];
     const ls = D.leaders || [], li = id => { const k = ls.findIndex(l => l.id === id); return k < 0 ? 999 : (ls[k].more ? 100 : 0) + k; }, side = L => L.sb === 'Nationals' ? 'NAT' : L.party;
     const order = new Map(); let n = 0;
     SEC.forEach(([part, cat, ids]) => ids.forEach(id => { const a = list.find(x => x.id === id); if (a) { a.part = part; a.cat = cat; order.set(a, n++); } }));
@@ -229,7 +229,9 @@ window.CAMPAIGN_ACH = (() => {
       .sort((x, y) => li(x.leader) - li(y.leader)).forEach(a => { a.part = 'The leaders'; a.cat = cat; const L = ls.find(l => l.id === a.leader); a.sub = L ? L.name : 'Any leader'; order.set(a, n++); }); });
     list.forEach(a => { if (!order.has(a)) { a.part = a.part || 'The campaign'; order.set(a, n++); } });
     list.sort((x, y) => order.get(x) - order.get(y)); })();
-  // no hidden honours: every one is listed with what it takes
+  // secret-vault honours stay hidden until their faction is unlocked; all other honours are shown openly
+  const isVisible = a => { if (!a || !a.hiddenUntil) return true; const u = window.CAMPAIGN_ECON && window.CAMPAIGN_ECON.browserUnlockedMap ? window.CAMPAIGN_ECON.browserUnlockedMap() : {}; return !!u[a.hiddenUntil]; };
+  const visibleList = () => list.filter(isVisible);
   list.forEach(a => { a.secret = false; });
   const get = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } };
   function check(st, r) {
@@ -242,8 +244,8 @@ window.CAMPAIGN_ACH = (() => {
   function reset() { try { localStorage.removeItem(KEY); } catch (e) {} }
   // honours points: 10 each, 25 for the hard ones, 5 more for a secret; totals unlock medal rims
   const pts = a => (a.hard ? 25 : 10) + (a.secret ? 5 : 0);
-  function points() { const g = get(); return list.filter(a => g[a.id]).reduce((t, a) => t + pts(a), 0); }
+  function points() { const g = get(); return visibleList().filter(a => g[a.id]).reduce((t, a) => t + pts(a), 0); }
   const RIMS = [[0, 'Plain', 'plain'], [150, 'Bronze rim', 'bronze'], [400, 'Silver rim', 'silver'], [800, 'Gold rim', 'gold'], [1300, 'Enamel rim', 'enamel']];
-  function rim() { const p = points(); let r = RIMS[0]; RIMS.forEach(x => { if (p >= x[0]) r = x; }); const nx = RIMS.find(x => x[0] > p); return { pts: p, n: r[1], cls: r[2], next: nx ? { at: nx[0], n: nx[1] } : null, max: list.reduce((t, a) => t + pts(a), 0) }; }
-  return { list, get, check, reset, why, met, pts, points, rim, RIMS };
+  function rim() { const p = points(), vl = visibleList(); let r = RIMS[0]; RIMS.forEach(x => { if (p >= x[0]) r = x; }); const nx = RIMS.find(x => x[0] > p); return { pts: p, n: r[1], cls: r[2], next: nx ? { at: nx[0], n: nx[1] } : null, max: vl.reduce((t, a) => t + pts(a), 0) }; }
+  return { list, visibleList, isVisible, get, check, reset, why, met, pts, points, rim, RIMS };
 })();

@@ -54,7 +54,34 @@
   }
 
   function craftCost(leader, grade) {
+    if (leader && typeof leader.craftCost === 'number' && leader.craftCost > 0) return leader.craftCost;
     return CRAFT_COST[rarityKeyForCraft(leader, grade)];
+  }
+
+  function isDemUnlocked(cardsState, achMap, hofRuns) {
+    if (cardsState && cardsState.secrets && cardsState.secrets.dem) return true;
+    if (cardsState && cardsState.owned && (cardsState.owned.don_chipp || cardsState.owned.natasha_stott_despoja)) return true;
+    if (achMap && achMap.KATTER_MAJORITY) return true;
+    if (Array.isArray(hofRuns) && hofRuns.some(r => r && !r.ab && r.party === 'KAP' && Number(r.seats || 0) >= 76)) return true;
+    return false;
+  }
+
+  function isLeaderVisible(leader, unlockedMap) {
+    if (!leader) return false;
+    if (!leader.secretVault) return true;
+    return !!(unlockedMap && unlockedMap[leader.secretVault]);
+  }
+
+  function visibleLeaders(leaders, unlockedMap) {
+    return (leaders || []).filter(l => isLeaderVisible(l, unlockedMap));
+  }
+
+  function browserUnlockedMap() {
+    let cards = null, ach = null, hof = null;
+    try { cards = JSON.parse(localStorage.getItem('es2028_campaign_cards_v1') || 'null'); } catch (e) {}
+    try { ach = JSON.parse(localStorage.getItem('es2028_campaign_achievements_v1') || 'null'); } catch (e) {}
+    try { hof = JSON.parse(localStorage.getItem('es2028_campaign_hof_v1') || 'null'); } catch (e) {}
+    return { DEM: isDemUnlocked(cards, ach, hof) };
   }
 
   function dupDustFor(grade) {
@@ -103,6 +130,12 @@
     } else {
       c.crafted = { ...c.crafted };
     }
+    if (!c.secrets || typeof c.secrets !== 'object') {
+      c.secrets = {};
+      changed = true;
+    } else {
+      c.secrets = { ...c.secrets };
+    }
 
     const runs = Array.isArray(hofRuns) ? hofRuns : [];
     if (!raw) {
@@ -126,6 +159,11 @@
       retroDust = runCredits + honCredits;
       if (retroDust > 0) c.dust += retroDust;
       c.dustCredited = 1;
+      changed = true;
+    }
+
+    if (!c.secrets.dem && isDemUnlocked(c, null, runs)) {
+      c.secrets.dem = Date.now();
       changed = true;
     }
 
@@ -234,7 +272,8 @@
       dust: (Number(state.dust) || 0) - chk.cost,
       owned: { ...(state.owned || {}), [leader.id]: ts },
       crafted: { ...(state.crafted || {}), [leader.id]: ts },
-      foil: { ...(state.foil || {}) }
+      foil: { ...(state.foil || {}) },
+      secrets: { ...(state.secrets || {}) }
     };
     return { ok: true, reason: 'crafted', cost: chk.cost, shortfall: 0, state: next };
   }
@@ -294,12 +333,14 @@
       const tier = Math.max(Number((loc.foil || {})[k]) || 0, Number((inc.foil || {})[k]) || 0);
       if (tier > 0) foil[k] = Math.min(2, tier);
     });
+    const secrets = Object.assign({}, inc.secrets || {}, loc.secrets || {});
     const out = {
       owned,
       opened: Math.max(Number(loc.opened) || 0, Number(inc.opened) || 0),
       dust: Math.max(Number(loc.dust) || 0, Number(inc.dust) || 0),
       foil,
       crafted,
+      secrets,
       dustCredited: Math.max(Number(loc.dustCredited) || 0, Number(inc.dustCredited) || 0)
     };
     if (loc.allPacks || inc.allPacks) out.allPacks = true;
@@ -324,6 +365,10 @@
     cardNumberMap,
     rarityKeyForCraft,
     craftCost,
+    isDemUnlocked,
+    isLeaderVisible,
+    visibleLeaders,
+    browserUnlockedMap,
     dupDustFor,
     foilTierOf,
     foilUpgradeCost,

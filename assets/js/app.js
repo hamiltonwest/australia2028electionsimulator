@@ -1,11 +1,48 @@
 const DATA = window.SIM.DATA;
 const FAC_NEW={'Stephen Conroy':'LR','Kristina Keneally':'LR','Daniel Andrews':'LL','Bill Shorten':'LR','Stephen Smith':'LR','Kevin Rudd':'LR','Annastacia Palaszczuk':'LR','Mark McGowan':'LR',
+  'Julia Gillard':'LL','Wayne Swan':'LR','Chris Minns':'LR','Peter Malinauskas':'LR','Roger Cook':'LL',
   'Scott Morrison':'CR','Tony Abbott':'NR','Dominic Perrottet':'NR','Julie Bishop':'LM','Gladys Berejiklian':'LM','Christopher Pyne':'LM','Steven Marshall':'LM','Sussan Ley':'LM',
-  'Warren Truss':'N_QLD','John Barilaro':'N_NSW'};
+  'Peter Dutton':'NR','Peter Costello':'LM','Mike Baird':'LM','Matt Kean':'LM','David Crisafulli':'CR','Jeff Kennett':'LM',
+  'Warren Truss':'N_QLD','John Barilaro':'N_NSW','Perin Davey':'N_NSW','Keith Pitt':'N_QLD','John Anderson':'N_NSW','Mark Vaile':'N_NSW','Dugald Saunders':'N_NSW'};
 // comeback and outsider leaders (catalogue v15): vote effect comes from their traits (traits.js); h = enters at a pre-election by-election in a seat their party holds, c = contests a seat held by someone else, j = Joyce rejoins the Nationals
-const NEWL={"Stephen Conroy": {"p": "Labor", "t": "h", "s": "Gellibrand", "st": "Vic", "inc": "Tim Watts"}, "Kristina Keneally": {"p": "Labor", "t": "h", "s": "Barton", "st": "NSW", "inc": "Ash Ambihaipahar"}, "Daniel Andrews": {"p": "Labor", "t": "h", "s": "Bruce", "st": "Vic", "inc": "Julian Hill"}, "Bill Shorten": {"p": "Labor", "t": "h", "s": "Maribyrnong", "st": "Vic", "inc": "Jo Briskey"}, "Stephen Smith": {"p": "Labor", "t": "h", "s": "Perth", "st": "WA", "inc": "Patrick Gorman"}, "Kevin Rudd": {"p": "Labor", "t": "h", "s": "Griffith", "st": "Qld", "inc": "Renee Coffey"}, "Annastacia Palaszczuk": {"p": "Labor", "t": "h", "s": "Oxley", "st": "Qld", "inc": "Milton Dick"}, "Mark McGowan": {"p": "Labor", "t": "h", "s": "Brand", "st": "WA", "inc": "Madeleine King"}, "Scott Morrison": {"p": "Coalition", "t": "h", "s": "Cook", "st": "NSW", "inc": "Simon Kennedy"}, "Tony Abbott": {"p": "Coalition", "t": "c", "s": "Warringah", "st": "NSW", "inc": ""}, "Dominic Perrottet": {"p": "Coalition", "t": "c", "s": "Bradfield", "st": "NSW", "inc": ""}, "Julie Bishop": {"p": "Coalition", "t": "c", "s": "Curtin", "st": "WA", "inc": ""}, "Gladys Berejiklian": {"p": "Coalition", "t": "c", "s": "Bennelong", "st": "NSW", "inc": ""}, "Christopher Pyne": {"p": "Coalition", "t": "c", "s": "Sturt", "st": "SA", "inc": ""}, "Steven Marshall": {"p": "Coalition", "t": "c", "s": "Boothby", "st": "SA", "inc": ""}, "Campbell Newman": {"p": "Coalition", "t": "c", "s": "Brisbane", "st": "Qld", "inc": ""}, "Warren Truss": {"p": "Nationals", "t": "h", "s": "Wide Bay", "st": "Qld", "inc": "Llew O'Brien"}, "John Barilaro": {"p": "Nationals", "t": "c", "s": "Eden-Monaro", "st": "NSW", "inc": ""}, "Barnaby Joyce": {"p": "Nationals", "t": "x", "s": "New England", "st": "NSW", "inc": ""}, "Cory Bernardi": {"p": "One Nation", "t": "c", "s": "Barker", "st": "SA", "inc": ""}, "Mark Latham": {"p": "One Nation", "t": "c", "s": "Hunter", "st": "NSW", "inc": ""}, "Bob Brown": {"p": "Greens", "t": "c", "s": "Franklin", "st": "Tas", "inc": ""}, "Adam Bandt": {"p": "Greens", "t": "c", "s": "Melbourne", "st": "Vic", "inc": ""}, "Cathy McGowan": {"p": "Community Strong", "t": "h", "s": "Indi", "st": "Vic", "inc": "Helen Haines"}, "Kerryn Phelps": {"p": "Community Strong", "t": "h", "s": "Wentworth", "st": "NSW", "inc": "Allegra Spender"}, "Simon Holmes à Court": {"p": "Community Strong", "t": "h", "s": "Kooyong", "st": "Vic", "inc": "Monique Ryan"}, "Sussan Ley": {"p": "Coalition", "t": "c", "s": "Farrer", "st": "NSW", "inc": ""}};
+const NEWL={"Stephen Conroy": {"p": "Labor", "t": "h", "s": "Gellibrand", "st": "Vic", "inc": "Tim Watts"}, "Kristina Keneally": {"p": "Labor", "t": "h", "s": "Barton", "st": "NSW", "inc": "Ash Ambihaipahar"}, "Daniel Andrews": {"p": "Labor", "t": "h", "s": "Bruce", "st": "Vic", "inc": "Julian Hill"}, "Bill Shorten": {"p": "Labor", "t": "h", "s": "Maribyrnong", "st": "Vic", "inc": "Jo Briskey"}, "Stephen Smith": {"p": "Labor", "t": "h", "s": "Perth", "st": "WA", "inc": "Patrick Gorman"}, "Kevin Rudd": {"p": "Labor", "t": "h", "s": "Griffith", "st": "Qld", "inc": "Renee Coffey"}, "Annastacia Palaszczuk": {"p": "Labor", "t": "h", "s": "Oxley", "st": "Qld", "inc": "Milton Dick"}, "Mark McGowan": {"p": "Labor", "t": "h", "s": "Brand", "st": "WA", "inc": "Madeleine King"}, "Julia Gillard": {"p": "Labor", "t": "h", "s": "Lalor", "st": "Vic", "inc": "Joanne Ryan"}, "Wayne Swan": {"p": "Labor", "t": "h", "s": "Lilley", "st": "Qld", "inc": "Anika Wells"}, "Chris Minns": {"p": "Labor", "t": "h", "s": "Banks", "st": "NSW", "inc": "Zhi Soon"}, "Peter Malinauskas": {"p": "Labor", "t": "h", "s": "Adelaide", "st": "SA", "inc": "Steve Georganas"}, "Roger Cook": {"p": "Labor", "t": "h", "s": "Burt", "st": "WA", "inc": "Matt Keogh"}, "Scott Morrison": {"p": "Coalition", "t": "h", "s": "Cook", "st": "NSW", "inc": "Simon Kennedy"}, "Tony Abbott": {"p": "Coalition", "t": "c", "s": "Warringah", "st": "NSW", "inc": ""}, "Dominic Perrottet": {"p": "Coalition", "t": "c", "s": "Bradfield", "st": "NSW", "inc": ""}, "Julie Bishop": {"p": "Coalition", "t": "c", "s": "Curtin", "st": "WA", "inc": ""}, "Gladys Berejiklian": {"p": "Coalition", "t": "c", "s": "Bennelong", "st": "NSW", "inc": ""}, "Christopher Pyne": {"p": "Coalition", "t": "c", "s": "Sturt", "st": "SA", "inc": ""}, "Steven Marshall": {"p": "Coalition", "t": "c", "s": "Boothby", "st": "SA", "inc": ""}, "Campbell Newman": {"p": "Coalition", "t": "c", "s": "Brisbane", "st": "Qld", "inc": ""}, "Peter Dutton": {"p": "Coalition", "t": "c", "s": "Dickson", "st": "Qld", "inc": ""}, "Peter Costello": {"p": "Coalition", "t": "c", "s": "Chisholm", "st": "Vic", "inc": ""}, "Mike Baird": {"p": "Coalition", "t": "c", "s": "Mackellar", "st": "NSW", "inc": ""}, "Matt Kean": {"p": "Coalition", "t": "h", "s": "Berowra", "st": "NSW", "inc": "Julian Leeser"}, "David Crisafulli": {"p": "Coalition", "t": "h", "s": "Fadden", "st": "Qld", "inc": "Cameron Caldwell"}, "Jeff Kennett": {"p": "Coalition", "t": "c", "s": "Menzies", "st": "Vic", "inc": ""}, "Warren Truss": {"p": "Nationals", "t": "h", "s": "Wide Bay", "st": "Qld", "inc": "Llew O'Brien"}, "John Barilaro": {"p": "Nationals", "t": "c", "s": "Eden-Monaro", "st": "NSW", "inc": ""}, "Barnaby Joyce": {"p": "Nationals", "t": "x", "s": "New England", "st": "NSW", "inc": ""}, "Perin Davey": {"p": "Nationals", "t": "h", "s": "Riverina", "st": "NSW", "inc": "Michael McCormack"}, "Keith Pitt": {"p": "Nationals", "t": "h", "s": "Hinkler", "st": "Qld", "inc": "David Batt"}, "John Anderson": {"p": "Nationals", "t": "h", "s": "Parkes", "st": "NSW", "inc": "Jamie Chaffey"}, "Mark Vaile": {"p": "Nationals", "t": "h", "s": "Lyne", "st": "NSW", "inc": "Alison Penfold"}, "Dugald Saunders": {"p": "Nationals", "t": "c", "s": "Calare", "st": "NSW", "inc": ""}, "Cory Bernardi": {"p": "One Nation", "t": "c", "s": "Barker", "st": "SA", "inc": ""}, "Mark Latham": {"p": "One Nation", "t": "c", "s": "Hunter", "st": "NSW", "inc": ""}, "Bob Brown": {"p": "Greens", "t": "c", "s": "Franklin", "st": "Tas", "inc": ""}, "Adam Bandt": {"p": "Greens", "t": "c", "s": "Melbourne", "st": "Vic", "inc": ""}, "Max Chandler-Mather": {"p": "Greens", "t": "c", "s": "Griffith", "st": "Qld", "inc": ""}, "Richard Di Natale": {"p": "Greens", "t": "c", "s": "Wills", "st": "Vic", "inc": ""}, "Christine Milne": {"p": "Greens", "t": "c", "s": "Clark", "st": "Tas", "inc": ""}, "Cathy McGowan": {"p": "Community Strong", "t": "h", "s": "Indi", "st": "Vic", "inc": "Helen Haines"}, "Kerryn Phelps": {"p": "Community Strong", "t": "h", "s": "Wentworth", "st": "NSW", "inc": "Allegra Spender"}, "Simon Holmes à Court": {"p": "Community Strong", "t": "h", "s": "Kooyong", "st": "Vic", "inc": "Monique Ryan"}, "Sussan Ley": {"p": "Coalition", "t": "c", "s": "Farrer", "st": "NSW", "inc": ""}};
 DATA.leaders.forEach(l=>{if(l.name==='Matt Canavan')l.seat='Capricornia (Qld)';if(l.name==='Barnaby Joyce')l.seat='Senate candidate (NSW)';});
-DATA.leaders.push(...[{"party": "Labor", "name": "Stephen Conroy", "seat": "Gellibrand (Vic)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 60}, {"party": "Labor", "name": "Kristina Keneally", "seat": "Barton (NSW)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 61}, {"party": "Labor", "name": "Daniel Andrews", "seat": "Bruce (Vic)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 62}, {"party": "Labor", "name": "Bill Shorten", "seat": "Maribyrnong (Vic)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 63}, {"party": "Labor", "name": "Stephen Smith", "seat": "Perth (WA)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 64}, {"party": "Labor", "name": "Kevin Rudd", "seat": "Griffith (Qld)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 65}, {"party": "Labor", "name": "Annastacia Palaszczuk", "seat": "Oxley (Qld)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 66}, {"party": "Labor", "name": "Mark McGowan", "seat": "Brand (WA)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 67}, {"party": "Coalition", "name": "Scott Morrison", "seat": "Cook (NSW)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 68}, {"party": "Coalition", "name": "Tony Abbott", "seat": "Warringah (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 69}, {"party": "Coalition", "name": "Dominic Perrottet", "seat": "Bradfield (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 70}, {"party": "Coalition", "name": "Julie Bishop", "seat": "Curtin (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 71}, {"party": "Coalition", "name": "Gladys Berejiklian", "seat": "Bennelong (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 72}, {"party": "Coalition", "name": "Christopher Pyne", "seat": "Sturt (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 73}, {"party": "Coalition", "name": "Steven Marshall", "seat": "Boothby (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 74}, {"party": "Coalition", "name": "Campbell Newman", "seat": "Brisbane (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 75}, {"party": "Nationals", "name": "Warren Truss", "seat": "Wide Bay (Qld)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 77}, {"party": "Nationals", "name": "John Barilaro", "seat": "Eden-Monaro (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 78}, {"party": "Nationals", "name": "Barnaby Joyce", "seat": "Senate candidate (NSW)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 80}, {"party": "One Nation", "name": "Cory Bernardi", "seat": "Barker (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 82}, {"party": "One Nation", "name": "Mark Latham", "seat": "Hunter (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 83}, {"party": "Greens", "name": "Bob Brown", "seat": "Franklin (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 84}, {"party": "Greens", "name": "Adam Bandt", "seat": "Melbourne (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 86}, {"party": "Community Strong", "name": "Cathy McGowan", "seat": "Indi (Vic)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 87}, {"party": "Community Strong", "name": "Kerryn Phelps", "seat": "Wentworth (NSW)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 88}, {"party": "Community Strong", "name": "Simon Holmes à Court", "seat": "Kooyong (Vic)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 89}]);
+DATA.leaders.push(...[{"party": "Labor", "name": "Stephen Conroy", "seat": "Gellibrand (Vic)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 60}, {"party": "Labor", "name": "Kristina Keneally", "seat": "Barton (NSW)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 61}, {"party": "Labor", "name": "Daniel Andrews", "seat": "Bruce (Vic)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 62}, {"party": "Labor", "name": "Bill Shorten", "seat": "Maribyrnong (Vic)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 63}, {"party": "Labor", "name": "Stephen Smith", "seat": "Perth (WA)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 64}, {"party": "Labor", "name": "Kevin Rudd", "seat": "Griffith (Qld)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 65}, {"party": "Labor", "name": "Annastacia Palaszczuk", "seat": "Oxley (Qld)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 66}, {"party": "Labor", "name": "Mark McGowan", "seat": "Brand (WA)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 67}, {"party": "Coalition", "name": "Scott Morrison", "seat": "Cook (NSW)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 68}, {"party": "Coalition", "name": "Tony Abbott", "seat": "Warringah (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 69}, {"party": "Coalition", "name": "Dominic Perrottet", "seat": "Bradfield (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 70}, {"party": "Coalition", "name": "Julie Bishop", "seat": "Curtin (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 71}, {"party": "Coalition", "name": "Gladys Berejiklian", "seat": "Bennelong (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 72}, {"party": "Coalition", "name": "Christopher Pyne", "seat": "Sturt (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 73}, {"party": "Coalition", "name": "Steven Marshall", "seat": "Boothby (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 74}, {"party": "Coalition", "name": "Campbell Newman", "seat": "Brisbane (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 75}, {"party": "Nationals", "name": "Warren Truss", "seat": "Wide Bay (Qld)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 77}, {"party": "Nationals", "name": "John Barilaro", "seat": "Eden-Monaro (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 78}, {"party": "Nationals", "name": "Barnaby Joyce", "seat": "Senate candidate (NSW)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 80}, {"party": "One Nation", "name": "Cory Bernardi", "seat": "Barker (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 82}, {"party": "One Nation", "name": "Mark Latham", "seat": "Hunter (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 83}, {"party": "Greens", "name": "Bob Brown", "seat": "Franklin (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 84}, {"party": "Greens", "name": "Adam Bandt", "seat": "Melbourne (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 86}, {"party": "Community Strong", "name": "Cathy McGowan", "seat": "Indi (Vic)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 87}, {"party": "Community Strong", "name": "Kerryn Phelps", "seat": "Wentworth (NSW)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 88}, {"party": "Community Strong", "name": "Simon Holmes à Court", "seat": "Kooyong (Vic)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 89},
+  {"party": "Labor", "name": "Penny Wong", "seat": "Senator for South Australia", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 90},
+  {"party": "Labor", "name": "Katy Gallagher", "seat": "Senator for the ACT", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 91},
+  {"party": "Labor", "name": "Andrew Leigh", "seat": "Fenner (ACT)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 92},
+  {"party": "Labor", "name": "Michelle Rowland", "seat": "Greenway (NSW)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 93},
+  {"party": "Labor", "name": "Murray Watt", "seat": "Senator for Queensland", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 94},
+  {"party": "Labor", "name": "Julia Gillard", "seat": "Lalor (Vic)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 95},
+  {"party": "Labor", "name": "Wayne Swan", "seat": "Lilley (Qld)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 96},
+  {"party": "Labor", "name": "Chris Minns", "seat": "Banks (NSW)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 97},
+  {"party": "Labor", "name": "Peter Malinauskas", "seat": "Adelaide (SA)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 98},
+  {"party": "Labor", "name": "Roger Cook", "seat": "Burt (WA)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 99},
+  {"party": "Coalition", "name": "Jacinta Nampijinpa Price", "seat": "Senator for the NT", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 100},
+  {"party": "Coalition", "name": "Jane Hume", "seat": "Senator for Victoria", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 101},
+  {"party": "Coalition", "name": "Michaelia Cash", "seat": "Senator for WA", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 102},
+  {"party": "Coalition", "name": "Alex Hawke", "seat": "Mitchell (NSW)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 103},
+  {"party": "Coalition", "name": "Zoe McKenzie", "seat": "Flinders (Vic)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 104},
+  {"party": "Coalition", "name": "Peter Dutton", "seat": "Dickson (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 105},
+  {"party": "Coalition", "name": "Peter Costello", "seat": "Chisholm (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 106},
+  {"party": "Coalition", "name": "Mike Baird", "seat": "Mackellar (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 107},
+  {"party": "Coalition", "name": "Matt Kean", "seat": "Berowra (NSW)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 108},
+  {"party": "Coalition", "name": "David Crisafulli", "seat": "Fadden (Qld)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 109},
+  {"party": "Coalition", "name": "Jeff Kennett", "seat": "Menzies (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 110},
+  {"party": "Nationals", "name": "Anne Webster", "seat": "Mallee (Vic)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 111},
+  {"party": "Nationals", "name": "Perin Davey", "seat": "Riverina (NSW)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 112},
+  {"party": "Nationals", "name": "Pat Conaghan", "seat": "Cowper (NSW)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 113},
+  {"party": "Nationals", "name": "Keith Pitt", "seat": "Hinkler (Qld)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 114},
+  {"party": "Nationals", "name": "Sam Birrell", "seat": "Nicholls (Vic)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 115},
+  {"party": "Nationals", "name": "John Anderson", "seat": "Parkes (NSW)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 116},
+  {"party": "Nationals", "name": "Mark Vaile", "seat": "Lyne (NSW)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 117},
+  {"party": "Nationals", "name": "Dugald Saunders", "seat": "Calare (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 118},
+  {"party": "Greens", "name": "Nick McKim", "seat": "Senator for Tasmania", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 119},
+  {"party": "Greens", "name": "Steph Hodgins-May", "seat": "Senator for Victoria", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 120},
+  {"party": "Greens", "name": "Max Chandler-Mather", "seat": "Griffith (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 121},
+  {"party": "Greens", "name": "Richard Di Natale", "seat": "Wills (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 122},
+  {"party": "Greens", "name": "Christine Milne", "seat": "Clark (candidate)", "d": [0, 0, 0, 0, 0], "sel": false, "rk": 123},
+  {"party": "Australian Democrats", "name": "Leonie Green", "seat": "Not in Parliament", "d": [0, 0, 0, 0, 0], "sel": true, "rk": 124}]);
 const D = ENGINE.prepare(DATA); ENGINE.calibrate(D);
 const P = DATA.groups;              // every party that stood in 2025: 0 ALP 1 COA 2 GRN 3 ON 4 IND, then minor parties
 const NG = P.length, CG = DATA.colG;
@@ -59,7 +96,7 @@ const INC = {ALP:0,LNP:1,GRN:2,ON:3,IND:4};
 const SL = P.map((g,j)=>[g.ab,g.n,j]).filter(r=>r[2]!==NG-1||DATA.prim25[NG-1]>0);
 const EV = window.SIM.EVENTS;
 EV.forEach(e=>{e.opts[0]='Default';});   // the starting value of every event is the baseline (no change)
-const LP = ['Labor','Coalition','Nationals','One Nation','Greens','Community Strong',"Katter's Australian"];
+const LP = ['Labor','Coalition','Nationals','One Nation','Greens','Community Strong',"Katter's Australian",'Australian Democrats'];
 // minor-party leaders (Wikipedia infoboxes, 2026); role shown when the party has no formal leader
 const LEAD = {IND:{n:'N/A',na:1}, AFP:{n:'N/A',na:1}, FFP:{n:'Lyle Shelton',r:'National director'}, HMP:{n:'Michael Balderstone',r:'President'},
   XEN:{n:'No leader',na:1}, CSA:{n:'No leader',na:1}, KAP:{n:'Robbie Katter'}, LTP:{n:'Anthony Bull',r:'President'}, GRPF:{n:'Gerard Rennick',s:'None (former senator)'},
@@ -131,7 +168,7 @@ const PHSRC=new Map();Object.entries(PHCREDIT).forEach(([n,c])=>{if(PHOTO[n])PHS
   document.addEventListener('mouseout',e=>{if(e.target===cur)hide();},true);addEventListener('scroll',hide,{passive:true,capture:true});})();
 // generic placeholder portraits for leaders without a supplied photo
 const PH_M='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%2242%2060%20216%20288%22%3E%3Cdefs%3E%3Cpattern%20id%3D%22d%22%20width%3D%227%22%20height%3D%227%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Ccircle%20cx%3D%223.5%22%20cy%3D%223.5%22%20r%3D%221.1%22%20fill%3D%22%23cfc3a6%22/%3E%3C/pattern%3E%3Cpattern%20id%3D%22h%22%20width%3D%224.5%22%20height%3D%224.5%22%20patternUnits%3D%22userSpaceOnUse%22%20patternTransform%3D%22rotate%2845%29%22%3E%3Crect%20width%3D%224.5%22%20height%3D%224.5%22%20fill%3D%22%23e2d8c2%22/%3E%3Cline%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%224.5%22%20stroke%3D%22%238a7d66%22%20stroke-width%3D%22.8%22/%3E%3C/pattern%3E%3Cpattern%20id%3D%22b%22%20width%3D%224%22%20height%3D%224%22%20patternUnits%3D%22userSpaceOnUse%22%20patternTransform%3D%22rotate%28-35%29%22%3E%3Crect%20width%3D%224%22%20height%3D%224%22%20fill%3D%22%238f8470%22/%3E%3Cline%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%224%22%20stroke%3D%22%232b2620%22%20stroke-width%3D%221.3%22/%3E%3C/pattern%3E%3Cpattern%20id%3D%22k%22%20width%3D%224%22%20height%3D%224%22%20patternUnits%3D%22userSpaceOnUse%22%20patternTransform%3D%22rotate%28-45%29%22%3E%3Crect%20width%3D%224%22%20height%3D%224%22%20fill%3D%22%233a342b%22/%3E%3Cline%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%224%22%20stroke%3D%22%231a1712%22%20stroke-width%3D%222%22/%3E%3C/pattern%3E%3CradialGradient%20id%3D%22v%22%20cx%3D%22.5%22%20cy%3D%22.42%22%20r%3D%22.7%22%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%235a4a2a%22%20stop-opacity%3D%22.22%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect%20x%3D%2242%22%20y%3D%2260%22%20width%3D%22216%22%20height%3D%22288%22%20fill%3D%22%23efe8d8%22/%3E%3Crect%20x%3D%2242%22%20y%3D%2260%22%20width%3D%22216%22%20height%3D%22288%22%20fill%3D%22url%28%23d%29%22/%3E%3Cpath%20d%3D%22M38%20400c6-78%2046-118%20112-118s106%2040%20112%20118z%22%20fill%3D%22url%28%23b%29%22%20stroke%3D%22%231a1712%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M126%20282l24%2036%2024-36z%22%20fill%3D%22%23efe8d8%22%20stroke%3D%22%231a1712%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M145%20300h10l7%2066-12%2015-12-15z%22%20fill%3D%22url%28%23k%29%22%20stroke%3D%22%231a1712%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22/%3E%3Crect%20x%3D%22128%22%20y%3D%22236%22%20width%3D%2244%22%20height%3D%2252%22%20rx%3D%2214%22%20fill%3D%22url%28%23h%29%22%20stroke%3D%22%231a1712%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22/%3E%3Cellipse%20cx%3D%22150%22%20cy%3D%22178%22%20rx%3D%2256%22%20ry%3D%2268%22%20fill%3D%22url%28%23h%29%22%20stroke%3D%22%231a1712%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M94%20172c-2-50%2022-82%2058-82s58%2030%2056%2080c-8-26-22-40-56-44-36%204-50%2020-58%2046z%22%20fill%3D%22url%28%23k%29%22%20stroke%3D%22%231a1712%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22/%3E%3Crect%20x%3D%2242%22%20y%3D%2260%22%20width%3D%22216%22%20height%3D%22288%22%20fill%3D%22url%28%23v%29%22/%3E%3Crect%20x%3D%2248%22%20y%3D%2266%22%20width%3D%22204%22%20height%3D%22276%22%20fill%3D%22none%22%20stroke%3D%22%232b2620%22%20stroke-width%3D%221%22%20opacity%3D%22.55%22/%3E%3C/svg%3E', PH_F='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%2242%2060%20216%20288%22%3E%3Cdefs%3E%3Cpattern%20id%3D%22d%22%20width%3D%227%22%20height%3D%227%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Ccircle%20cx%3D%223.5%22%20cy%3D%223.5%22%20r%3D%221.1%22%20fill%3D%22%23cfc3a6%22/%3E%3C/pattern%3E%3Cpattern%20id%3D%22h%22%20width%3D%224.5%22%20height%3D%224.5%22%20patternUnits%3D%22userSpaceOnUse%22%20patternTransform%3D%22rotate%2845%29%22%3E%3Crect%20width%3D%224.5%22%20height%3D%224.5%22%20fill%3D%22%23e2d8c2%22/%3E%3Cline%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%224.5%22%20stroke%3D%22%238a7d66%22%20stroke-width%3D%22.8%22/%3E%3C/pattern%3E%3Cpattern%20id%3D%22b%22%20width%3D%224%22%20height%3D%224%22%20patternUnits%3D%22userSpaceOnUse%22%20patternTransform%3D%22rotate%28-35%29%22%3E%3Crect%20width%3D%224%22%20height%3D%224%22%20fill%3D%22%238f8470%22/%3E%3Cline%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%224%22%20stroke%3D%22%232b2620%22%20stroke-width%3D%221.3%22/%3E%3C/pattern%3E%3Cpattern%20id%3D%22k%22%20width%3D%224%22%20height%3D%224%22%20patternUnits%3D%22userSpaceOnUse%22%20patternTransform%3D%22rotate%28-45%29%22%3E%3Crect%20width%3D%224%22%20height%3D%224%22%20fill%3D%22%233a342b%22/%3E%3Cline%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%224%22%20stroke%3D%22%231a1712%22%20stroke-width%3D%222%22/%3E%3C/pattern%3E%3CradialGradient%20id%3D%22v%22%20cx%3D%22.5%22%20cy%3D%22.42%22%20r%3D%22.7%22%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%235a4a2a%22%20stop-opacity%3D%22.22%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect%20x%3D%2242%22%20y%3D%2260%22%20width%3D%22216%22%20height%3D%22288%22%20fill%3D%22%23efe8d8%22/%3E%3Crect%20x%3D%2242%22%20y%3D%2260%22%20width%3D%22216%22%20height%3D%22288%22%20fill%3D%22url%28%23d%29%22/%3E%3Cpath%20d%3D%22M98%20140c-26%2060-22%20140-8%20180h120c14-40%2018-120-8-180z%22%20fill%3D%22url%28%23k%29%22%20stroke%3D%22%231a1712%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M42%20400c6-74%2044-112%20108-112s102%2038%20108%20112z%22%20fill%3D%22url%28%23b%29%22%20stroke%3D%22%231a1712%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M120%20290l30%2042%2030-42z%22%20fill%3D%22url%28%23h%29%22%20stroke%3D%22%231a1712%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22/%3E%3Crect%20x%3D%22130%22%20y%3D%22238%22%20width%3D%2240%22%20height%3D%2252%22%20rx%3D%2214%22%20fill%3D%22url%28%23h%29%22%20stroke%3D%22%231a1712%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22/%3E%3Cellipse%20cx%3D%22150%22%20cy%3D%22180%22%20rx%3D%2252%22%20ry%3D%2264%22%20fill%3D%22url%28%23h%29%22%20stroke%3D%22%231a1712%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M96%20196c-10-66%2014-106%2056-106s66%2036%2054%20104c-6-30-18-52-46-62-14%2018-38%2030-64%2034z%22%20fill%3D%22url%28%23k%29%22%20stroke%3D%22%231a1712%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22/%3E%3Crect%20x%3D%2242%22%20y%3D%2260%22%20width%3D%22216%22%20height%3D%22288%22%20fill%3D%22url%28%23v%29%22/%3E%3Crect%20x%3D%2248%22%20y%3D%2266%22%20width%3D%22204%22%20height%3D%22276%22%20fill%3D%22none%22%20stroke%3D%22%232b2620%22%20stroke-width%3D%221%22%20opacity%3D%22.55%22/%3E%3C/svg%3E';
-const FEM=new Set(['Tanya Plibersek','Pauline Hanson','Larissa Waters','Sarah Hanson-Young','Mehreen Faruqi','Sussan Ley',"Clare O'Neil",'Bridget McKenzie','Zali Steggall','Allegra Spender','Maryka Groenewald','Leonie Green','Jacqui Lambie','Julie Bishop','Gladys Berejiklian','Kristina Keneally','Annastacia Palaszczuk','Cathy McGowan','Kerryn Phelps','Anika Wells','Madeleine King','Penny Allman-Payne','Elizabeth Watson-Brown','Kate Chaney','Helen Haines','Monique Ryan','Sophie Scamps']);
+const FEM=new Set(['Tanya Plibersek','Pauline Hanson','Larissa Waters','Sarah Hanson-Young','Mehreen Faruqi','Sussan Ley',"Clare O'Neil",'Bridget McKenzie','Zali Steggall','Allegra Spender','Maryka Groenewald','Leonie Green','Jacqui Lambie','Julie Bishop','Gladys Berejiklian','Kristina Keneally','Annastacia Palaszczuk','Cathy McGowan','Kerryn Phelps','Anika Wells','Madeleine King','Penny Allman-Payne','Elizabeth Watson-Brown','Kate Chaney','Helen Haines','Monique Ryan','Sophie Scamps','Penny Wong','Katy Gallagher','Michelle Rowland','Julia Gillard','Jacinta Nampijinpa Price','Jane Hume','Michaelia Cash','Zoe McKenzie','Anne Webster','Perin Davey','Steph Hodgins-May','Christine Milne','Natasha Stott Despoja']);
 const FFN=new Set('Ali Alice Alicia Alison Allegra Amanda Angie Anika Anne Bridget Carina Carol Cassandra Catherine Claire Clare Dai Elizabeth Emma Fiona Helen Jacqui Jess Jo Joanne Jodie Julie Julie-Ann Justine Kara Kate Kristy Larissa Leonie Libby Lisa Louise Madeleine Madonna Marion Mary Maryka Mehreen Melissa Meryl Michelle Monique Nicolette Pauline Rebecca Rebekha Renee Sally Sarah Sharon Sophie Susan Sussan Tania Tanya Tracey Trish Zali Zaneta Zoe'.split(' '));
 const isFem=n=>FEM.has(n)||FFN.has((n||'').split(' ')[0]);
 const phOf=n=>PHOTO[n]||(n&&n!=='—'&&!/^(No |Collective|N\/A)/.test(n)?(isFem(n)?PH_F:PH_M):null);   // supplied by the site owner: leader photos by name, party images by abbreviation
@@ -149,18 +186,19 @@ const CONT={CSA:{opts:['Current: 2 seats','Teal-style seats (20)','Every seat (1
   XEN:{opts:['Current: Mayo only','All South Australian seats','Every seat (150)'],seed:(lv,s)=>{if(s.n==='Mayo')return null;if(s.st==='SA')return [0,3];if(lv>=2)return [0,0.8];return null;}},
   IND:{opts:['Current: where they stood in 2025','Community independents in about 40 more city seats','A community independent in every seat'],seed:(lv,s)=>{if((s.b[8]||0)>3)return null;
       if(s.rg==='Inner Metro'||s.rg==='Outer Metro')return [0,lv>=2?6:5];if(lv>=2)return [0,3.5];return null;}},
-  KAP:{opts:['Current: Kennedy only','Regional Queensland seats','Every seat (150)'],seed:(lv,s)=>{if(s.n==='Kennedy')return null;if(s.st==='QLD'&&(s.rg==='Rural'||s.rg==='Provincial'))return [0,4];if(lv>=2)return [0,0.8];return null;}}};
+  KAP:{opts:['Current: Kennedy only','Regional Queensland seats','Every seat (150)'],seed:(lv,s)=>{if(s.n==='Kennedy')return null;if(s.st==='QLD'&&(s.rg==='Rural'||s.rg==='Provincial'))return [0,4];if(lv>=2)return [0,0.8];return null;}},
+  AUD:{opts:['Current: 2025 footprint','Metro and SA seats','Every seat (150)'],seed:(lv,s)=>{if(s.st==='SA')return [0,3.5];if(lv>=1&&(s.rg==='Inner Metro'||s.rg==='Outer Metro'))return [0,2.2];if(lv>=2)return [0,1.0];return null;}}};
 const CNAMES=[['Community Strong','Community Strong Australia','Community Strong'],['Teal Party','The Teal Party','the Teal Party'],['Community Independents','Community Independents Australia','Community Independents'],['Australian Voices','Australian Voices Party','the Australian Voices Party'],['New Centre','New Centre Party','the New Centre Party']];
 // sitting community independents who can join the party
 const CINDS={'Kooyong':'Monique Ryan','Mackellar':'Sophie Scamps','Curtin':'Kate Chaney','Indi':'Helen Haines','Bradfield':'Nicolette Boele'};
 function lcOvFor(S){if(!S.cind)return null;const col=DATA.colG.indexOf(P.findIndex(g=>g.ab==='CSA')),o={};Object.keys(CINDS).forEach(n=>o[n]=col);return o;}
 function seedsFor(S){const out=[];
   if(S.cind){const col=DATA.colG.indexOf(P.findIndex(g=>g.ab==='CSA'));out.push({c:col,f:D.seats.map(s=>CINDS[s.n]?1:0),a:D.seats.map(()=>0)});}Object.entries(CONT).forEach(([ab,c])=>{let lv=(S.cont||{})[ab]||0;if(ab==='CSA'&&S.ldr['Community Strong']==='Malcolm Turnbull')lv=Math.max(lv,1);if(!lv)return;
-  const col=DATA.colG.indexOf(P.findIndex(g=>g.ab===ab));if(col<0)return;const f=[],a=[];D.seats.forEach((s,i)=>{const r=c.seed(lv,s);f.push(r?r[0]:0);a.push(r?r[1]:0);});out.push({c:col,f,a});});return out;}
-const BASE = {spec:{}, pErr:{on:1,grn:1,ind:1}, retire:{Capricornia:1,'New England':1}, cand:{Capricornia:{g:1,q:'star',n:'Matt Canavan',top:1},Grayndler:{g:4,q:'',n:'Hannah Ferguson',top:1}}, form:{pm:-1,arr:'minority',part:-1}, regf:1, cont:{CSA:0,XEN:0,KAP:0}, cname:0, cind:0, called:{}, senD:{}, dd:0, d:new Array(NG).fill(0), coaON:D.coaON, trials:2000, ev:Object.fromEntries(EV.map(e=>[e.name,e.opts[0]])), mrpW:+DATA.mix.toFixed(2), split:0, err:1, big:0.1,
+  const colIdx=DATA.colG.indexOf(P.findIndex(g=>g.ab===ab));if(colIdx<0)return;const f=[],a=[];D.seats.forEach((s,i)=>{const r=c.seed(lv,s);f.push(r?r[0]:0);a.push(r?r[1]:0);});out.push({c:colIdx,f,a});});return out;}
+const BASE = {spec:{}, pErr:{on:1,grn:1,ind:1}, retire:{Capricornia:1,'New England':1}, cand:{Capricornia:{g:1,q:'star',n:'Matt Canavan',top:1},Grayndler:{g:4,q:'',n:'Hannah Ferguson',top:1}}, form:{pm:-1,arr:'minority',part:-1}, regf:1, cont:{CSA:0,XEN:0,KAP:0,AUD:0}, cname:0, cind:0, called:{}, senD:{}, dd:0, d:new Array(NG).fill(0), coaON:D.coaON, trials:2000, ev:Object.fromEntries(EV.map(e=>[e.name,e.opts[0]])), mrpW:+DATA.mix.toFixed(2), split:0, err:1, big:0.1,
   demo:[{f:7,party:2,amt:0},{f:2,party:3,amt:0}], dpre:'None', dfac:DATA.dfac.map(()=>0), preset:'Current polls (baseline)', seatAdj:(()=>{const i=DATA.seats.findIndex(x=>x.n==='Capricornia');return i>=0?[{i,g:1,amt:8}]:[];})()  /* Matt Canavan's personal vote, on top of his star-candidate +3: tuned so he is a slight favourite (about 57%) in Capricornia */,
   pf:{onCoa:+(D.MC[3][1]/(D.MC[3][0]+D.MC[3][1])).toFixed(2), grnAlp:+(D.MC[2][0]/(D.MC[2][0]+D.MC[2][1]+D.MC[2][3])).toFixed(2), lg:0, minorOn:1}, ldr:Object.fromEntries(LP.map(p=>[p,(DATA.leaders.find(l=>l.party===p&&l.sel)||DATA.leaders.find(l=>l.party===p)).name]))};
-let S = JSON.parse(JSON.stringify(BASE)), R = null, sel = null, sortKey = 'pf', sortDir = 1;
+let S = JSON.parse(JSON.stringify(BASE)), R = null, sel = null, sortKey = 'pf', sortDir = 1, seatFilter = 'all';
 const $ = id => document.getElementById(id);
 // Australian style: press abbreviations for states, AEC demographic classes, en-AU numbers
 const STN={NSW:'NSW',VIC:'Vic',QLD:'Qld',WA:'WA',SA:'SA',TAS:'Tas',ACT:'ACT',NT:'NT'}, stN=s=>STN[s]||s;
@@ -225,9 +263,12 @@ $('preset').addEventListener('change',e=>{const k=e.target.value;S=JSON.parse(JS
 // scenario codes: only what differs from the baseline, as base64 JSON
 const enc=()=>{const o={};Object.keys(S).forEach(k=>{if(JSON.stringify(S[k])!==JSON.stringify(BASE[k]))o[k]=S[k];});return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
 const dec=c=>{const o=JSON.parse(decodeURIComponent(escape(atob(c.trim().replace(/^.*#s=/,'').replace(/-/g,'+').replace(/_/g,'/')))));const s=JSON.parse(JSON.stringify(BASE));Object.keys(o).forEach(k=>{if(k in s)s[k]=o[k];});if(s.d.length===NG-1)s.d.splice(NATI,0,0);if(s.d.length!==NG)s.d=BASE.d.slice();EV.forEach(e=>{if(!e.opts.includes(s.ev[e.name]))s.ev[e.name]=e.opts[0];});if(!s.dfac||s.dfac.length!==DATA.dfac.length)s.dfac=BASE.dfac.slice();if(!s.senD)s.senD={};if(!s.called)s.called={};return s;};
-$('copy').addEventListener('click',()=>{const c=enc();$('code').value=c;let link='';try{link=location.href.split('#')[0]+'#s='+c;history.replaceState(null,'','#s='+c);}catch(e){}
-  const done=m=>{$('shareMsg').textContent=m;};
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(c).then(()=>done('Code copied. Paste it into Load on any copy of this page.'),()=>{$('code').select();done('Select and copy the code above.');});else{$('code').select();done('Select and copy the code above.');}});
+const shareCopy=(txt,okMsg,fbMsg)=>{const done=m=>{$('shareMsg').textContent=m;};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(()=>done(okMsg),()=>{$('code').select();done(fbMsg);});else{$('code').select();done(fbMsg);}};
+$('copy').addEventListener('click',()=>{const c=enc();$('code').value=c;try{history.replaceState(null,'','#s='+c);}catch(e){}
+  shareCopy(c,'Code copied. Paste it into Load on any copy of this page.','Select and copy the code above.');});
+if($('copylink'))$('copylink').addEventListener('click',()=>{const c=enc(),link=location.href.split('#')[0]+'#s='+c;$('code').value=link;try{history.replaceState(null,'','#s='+c);}catch(e){}
+  shareCopy(link,'Scenario link copied. Anyone opening it loads this exact setup.','Select and copy the link above.');});
 $('load').addEventListener('click',()=>{try{S=dec($('code').value);sync();go();$('shareMsg').textContent='Scenario loaded.';}catch(e){$('shareMsg').textContent='That code could not be read.';}});
 try{if(location.hash.startsWith('#s=')){S=dec(location.hash.slice(3));}}catch(e){}
 const ldrChg=l=>{if(l.sel)return '(current)';const N=['Labor','Coalition','Greens','One Nation','others'],own=l.party==='Nationals'?1:Math.max(0,N.indexOf(l.party));
@@ -243,7 +284,7 @@ const ldrChg=l=>{if(l.sel)return '(current)';const N=['Labor','Coalition','Green
 const CINDL=['Monique Ryan'];
 function csaLdrOpts(){const sel=$('l'+LP.indexOf('Community Strong'));if(!sel)return;[...sel.options].forEach(o=>{const hide=CINDL.includes(o.value)&&!S.cind;o.hidden=hide;o.disabled=hide;});}
 Object.entries(FAC_NEW).forEach(([n,k])=>{if(!FAC[n])FAC[n]=k;});
-const LDCOL={'Labor':'var(--alp)','Coalition':'var(--coa)','Greens':'var(--grn)','One Nation':'var(--on)','Nationals':'var(--nat,#2f8a55)','Community Strong':'var(--csa,#16a39a)',"Katter's Australian":'var(--kap)'};
+const LDCOL={'Labor':'var(--alp)','Coalition':'var(--coa)','Greens':'var(--grn)','One Nation':'var(--on)','Nationals':'var(--nat,#2f8a55)','Community Strong':'var(--csa,#16a39a)',"Katter's Australian":'var(--kap)','Australian Democrats':'var(--dem,#c59a28)'};
 const ldOut=l=>/\(candidate\)|state seat/.test(l.seat||'')||(NEWL[l.name]&&NEWL[l.name].p===l.party&&NEWL[l.name].t!=='j')||l.name==='Malcolm Turnbull';
 const ldEsc=t=>String(t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 const ldSur=(n,all)=>{if(/^No /.test(n))return 'No leader';const w=n.split(' '),i=w.findIndex((x,k)=>k>0&&/^(à|de|van|von)$/.test(x)),sn=i>0?w.slice(i-1).join(' '):w[w.length-1];
@@ -251,16 +292,17 @@ const ldSur=(n,all)=>{if(/^No /.test(n))return 'No leader';const w=n.split(' '),
 const ldSur0=n=>{const w=n.split(' '),i=w.findIndex((x,k)=>k>0&&/^(à|de|van|von)$/.test(x));return i>0?w.slice(i-1).join(' '):w[w.length-1];};
 // ---- trait cards
 const TRT=window.TRAITS||{L:{},A:{},M:{},ML:{}};
-const trFx=(t,p)=>{const out=[],pn=p==='Coalition'?'the Coalition':p==='Nationals'?'the Nationals':p==='Greens'?'the Greens':p,f=v=>(v>0?'+':'−')+Math.abs(v).toFixed(1);
+const trRank=t=>t===2?0:t===1?1:t===-1?2:t===-2?3:4;
+const trFx=(t,p)=>{const out=[],pn=p==='Coalition'?'the Coalition':p==='Nationals'?'the Nationals':p==='Greens'?'the Greens':p,f=v=>(v>0?'+':'−')+Math.abs(v).toFixed(Math.abs(v)<1&&Math.round(Math.abs(v)*10)!==Math.abs(v)*10?2:1).replace(/\.0$/,'');
   if(t[3])out.push(`<span class="${t[3]>0?'up':'dn'}">${f(p==='Nationals'?t[3]*0.35:t[3])}</span> ${pn} nationally`);
-  t[4].forEach(([m,v])=>out.push(`<span class="${v>0?'up':'dn'}">${f(v)}</span> in ${TRT.ML[m]||m}`));
+  t[4].forEach(([m,v])=>out.push(`<span class="${v>0?'up':'dn'}">${f(v)}</span> in ${TRT.ML[m]||m.replace(/^st:/,'')}`));
   return out.length?out.join('<br>'):'<span class="nil">No effect on the vote</span>';};
 const TIER={2:['▲▲','t2'],1:['▲','t1'],0:['●','t0'],'-1':['▼','tm1'],'-2':['▼▼','tm2']};
 let ldPinned=false,ldPopTimer=null;
 function ldPop(b,pin){clearTimeout(ldPopTimer);let el=$('ldpop');if(!el){el=document.createElement('div');el.id='ldpop';el.className='ldpop';el.setAttribute('role','dialog');el.setAttribute('aria-live','polite');document.body.appendChild(el);
     el.addEventListener('mouseenter',()=>clearTimeout(ldPopTimer));el.addEventListener('mouseleave',()=>ldPopHide(false));}
   if(pin)ldPinned=true;else if(ldPinned&&el.dataset.n!==b.dataset.n&&!el.hidden)return;
-  const n=b.dataset.n,p=b.dataset.p,l=DATA.leaders.find(x=>x.name===n&&x.party===p)||{},fk=FAC[n],ids=(TRT.A[n+'|'+p]||TRT.A[n]||[]).slice().sort((x,y)=>(TRT.L[y]?TRT.L[y][1]:0)-(TRT.L[x]?TRT.L[x][1]:0)),pic=/^No /.test(n)?null:phOf(n);
+  const n=b.dataset.n,p=b.dataset.p,l=DATA.leaders.find(x=>x.name===n&&x.party===p)||{},fk=FAC[n],ids=(TRT.A[n+'|'+p]||TRT.A[n]||[]).slice().sort((x,y)=>trRank(TRT.L[x]?TRT.L[x][1]:0)-trRank(TRT.L[y]?TRT.L[y][1]:0)),pic=/^No /.test(n)?null:phOf(n);
   const cur=DATA.leaders.find(x=>x.party===p&&x.sel);
   el.dataset.n=n;
   el.innerHTML=`<button type="button" class="lpx" aria-label="Close">×</button><div class="lph">${pic?`<img src="${pic}" alt="">`:'<i></i>'}<div><b>${ldEsc(n)}</b><small>${ldEsc(p)}${fk&&FACN[fk]?` · <span style="color:${FACN[fk][1]}">${FACN[fk][0]}</span>`:''}</small><small>${ldOut(l)?'Extra-Parliamentary':'Parliamentary'}${l.sel?' · current leader':''}</small></div></div>
@@ -280,12 +322,15 @@ function ldPopHide(force){const el=$('ldpop');if(!el)return;if(force){ldPinned=f
 document.addEventListener('click',e=>{const el=$('ldpop');if(el&&!el.hidden&&!e.target.closest('#ldpop')&&!e.target.closest('.ldt'))ldPopHide(true);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')ldPopHide(true);});
 addEventListener('scroll',ldPos,{passive:true});addEventListener('resize',ldPos);
-function ldTiles(){document.querySelectorAll('.ldtiles').forEach(tw=>{const sel=$(tw.dataset.sel);if(!sel)return;
-  const party=tw.closest('.ldctl').dataset.p;
+function ldTiles(){
+  const demUnlocked=!!(window.CAMPAIGN_ECON&&typeof window.CAMPAIGN_ECON.browserUnlockedMap==='function'&&window.CAMPAIGN_ECON.browserUnlockedMap().DEM);
+  document.querySelectorAll('.ldtiles').forEach(tw=>{const sel=$(tw.dataset.sel);if(!sel)return;
+  const ctl=tw.closest('.ldctl'), party=ctl.dataset.p;
+  if(party==='Australian Democrats'){const show=demUnlocked||(S.ldr[party]&&S.ldr[party]!=='Leonie Green');ctl.hidden=!show;}
   [...sel.options].forEach(o=>{const l=DATA.leaders.find(x=>x.name===o.value&&x.party===party);if(l&&l.vaultOnly){const hide=S.ldr[party]!==l.name;o.hidden=hide;o.disabled=hide;}});
   tw.querySelectorAll('.ldt').forEach(b=>{const o=[...sel.options].find(o=>o.value===b.dataset.n),on=sel.value===b.dataset.n;b.hidden=!!(o&&o.hidden);const pp=b.dataset.p,oth=pp==='Nationals'?'One Nation':pp==='One Nation'?'Nationals':null,lock=!on&&b.dataset.n==='Barnaby Joyce'&&oth&&S.ldr[oth]==='Barnaby Joyce';b.classList.toggle('lock',!!lock);b.setAttribute('aria-disabled',lock?'true':'false');b.title=lock?'Leading '+oth+'. Pick someone else there first.':'';b.setAttribute('aria-checked',on?'true':'false');b.tabIndex=on?0:-1;});
   tw.querySelectorAll('.ldgrp').forEach(g=>{g.hidden=![...g.querySelectorAll('.ldt')].some(b=>!b.hidden);});
-  const lc=$(tw.dataset.sel.replace('l','lc'));if(lc){const n=sel.value,pic=/^No /.test(n)?null:phOf(n),cur=DATA.leaders.find(l=>l.name===n&&l.party===party);
+  const lc=$(tw.dataset.sel.replace('l','lc'));if(lc){const n=sel.value||S.ldr[party]||'',pic=/^No /.test(n)?null:phOf(n),cur=DATA.leaders.find(l=>l.name===n&&l.party===party);
     lc.innerHTML=`${pic?`<img src="${pic}" alt="">`:''}<span>${ldEsc(n)}</span>${cur&&cur.sel?'<em>current</em>':'<em class="chg1">changed</em>'}`;}});}
 function registerVaultLeaders(entries){
   (entries||[]).forEach(entry=>{
@@ -392,14 +437,15 @@ $('randbtn').addEventListener('click',()=>{const on=k=>$('g-rand').querySelector
     pick=a=>a[Math.floor(Math.random()*a.length)],r1=v=>Math.round(v*2)/2;
   const X=on('chaos')?1:0,M=X?2.6:1;S=JSON.parse(JSON.stringify(BASE));S.preset=X?'Randomised (chaos)':'Randomised';
   if(on('prim')||X){const sd=[3.5,3.5,2,4,2];for(let j=0;j<5;j++)S.d[j]=r1(rn()*sd[j]*M);if(X)MINOR.forEach(j=>{if(Math.random()<0.25)S.d[j]=r1(Math.random()*6);});const m=(S.d[0]+S.d[1]+S.d[2]+S.d[3]+S.d[4])/2;S.d[0]=r1(S.d[0]-m);S.d[1]=r1(S.d[1]-m);}
-  if(on('ldr')||X)LP.forEach(p=>{const L=DATA.leaders.filter(l=>l.party===p&&!l.vaultOnly);if(L.length>1&&Math.random()<(X?0.85:0.45))S.ldr[p]=pick(L).name;});
+  if(on('ldr')||X)LP.forEach(p=>{if(p==='Australian Democrats')return;const L=DATA.leaders.filter(l=>l.party===p&&!l.vaultOnly);if(L.length>1&&Math.random()<(X?0.85:0.45))S.ldr[p]=pick(L).name;});
   if(on('ev')||X)EV.forEach(e=>{if(Math.random()<(X?0.75:0.35))S.ev[e.name]=pick(e.opts.slice(1));});
   if(on('demo')||X){S.dfac=S.dfac.map(()=>Math.random()<(X?0.6:0.3)?Math.max(-5,Math.min(5,r1(rn()*2*M))):0);}
   if(on('pref')||X){S.pf.onCoa=+Math.min(0.9,Math.max(0.4,S.pf.onCoa+rn()*0.08)).toFixed(2);S.pf.grnAlp=+Math.min(0.92,Math.max(0.6,S.pf.grnAlp+rn()*0.05)).toFixed(2);S.coaON=+Math.min(0.9,Math.max(0.4,S.coaON+rn()*0.08)).toFixed(2);}
   if(on('unc')||X){S.err=X?+(1.4+Math.random()*0.8).toFixed(1):+(0.7+Math.random()*0.9).toFixed(1);S.big=+(Math.random()*0.25).toFixed(2);}
-  if(on('cont')||X)Object.keys(CONT).forEach(ab=>{if(Math.random()<(X?0.7:0.3))S.cont[ab]=1+(Math.random()<0.3?1:0);});
+  if(on('cont')||X)Object.keys(CONT).forEach(ab=>{if(ab==='AUD')return;if(Math.random()<(X?0.7:0.3))S.cont[ab]=1+(Math.random()<0.3?1:0);});
   sync();go();});
 $('q').addEventListener('input',table);
+if($('seatfilt'))$('seatfilt').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;seatFilter=b.dataset.f;$('seatfilt').querySelectorAll('button[data-f]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false');});table();});
 document.querySelectorAll('th[data-s]').forEach(th=>th.addEventListener('click',()=>{const k=th.dataset.s;sortDir=sortKey===k?-sortDir:1;sortKey=k;table();}));
 function sync(){
   P.forEach((_,i)=>{if(!$('s'+i))return;$('s'+i).value=S.d[i];$('s'+i+'o').textContent=(S.d[i]>0?'+':'')+S.d[i].toFixed(i<5?1:1);});
@@ -443,7 +489,7 @@ function settings(){
   const fade=Math.pow(0.5,Math.max(0,days)/180);
   const senBoost={};
   // leader traits: the new leader's traits count, and the current leader's are taken away (the polls already reflect them)
-  const TR=window.TRAITS||{L:{},A:{},M:{}},TCOL={Nationals:2,"Katter's Australian":11,'Community Strong':26},TPTY={Labor:0,Coalition:1,Greens:2,'One Nation':3},TGRP={Labor:0,Coalition:1,Greens:2,'One Nation':3,"Katter's Australian":GI('KAP'),'Community Strong':GI('CSA')},trRules=[];
+  const TR=window.TRAITS||{L:{},A:{},M:{}},TCOL={Nationals:2,"Katter's Australian":11,'Community Strong':26,'Australian Democrats':23},TPTY={Labor:0,Coalition:1,Greens:2,'One Nation':3},TGRP={Labor:0,Coalition:1,Greens:2,'One Nation':3,"Katter's Australian":GI('KAP'),'Community Strong':GI('CSA'),'Australian Democrats':GI('AUD')},trRules=[];
   const trApply=(p,name,sg)=>{(TR.A[name+'|'+p]||TR.A[name]||[]).forEach(id=>{const t=TR.L[id];if(!t)return;const nat=t[3],rules=t[4];
     if(nat){if(p==='Nationals')d.g[1]+=nat*0.35*sg;else if(TGRP[p]!=null&&TGRP[p]>=0)d.g[TGRP[p]]+=nat*sg;}
     rules.forEach(([m,v])=>{const r={amt:v*sg};if(m.startsWith('st:'))r.st=m.slice(3);else r.f=TR.M[m];if(TCOL[p]!=null)r.col=TCOL[p];else if(TPTY[p]!=null)r.party=TPTY[p];else return;trRules.push(r);});});};
@@ -584,10 +630,13 @@ ${named.filter(v=>v.top).map(v=>`<div class="candrow"><i style="background:${map
 }
 function table(){
   const q=$('q').value.trim().toLowerCase();
-  const rows=D.seats.map((s,i)=>({i,n:s.n,st:s.st,inc:gOf(s),fav:R.likely[i],pf:R.prob[i][R.likely[i]]})).filter(r=>!q||r.n.toLowerCase().includes(q)||r.st.toLowerCase().includes(q)||stN(r.st).toLowerCase().includes(q));
+  const all=D.seats.map((s,i)=>{const inc=gOf(s),fav=R.likely[i],M=seatMargin(i),flip=fav!==inc,close=!!(M&&M.m<2),nonclassic=!!(M&&!((M.w===0&&(M.r===1||M.r===NATI))||(M.r===0&&(M.w===1||M.w===NATI))));return {i,n:s.n,st:s.st,inc,fav,pf:R.prob[i][fav],flip,close,nonclassic};});
+  if($('seatfilt')){const cnt={all:all.length,flip:all.filter(r=>r.flip).length,close:all.filter(r=>r.close).length,nonclassic:all.filter(r=>r.nonclassic).length},lbl={all:'All',flip:'Changed hands',close:'Close (<2%)',nonclassic:'Non-classic 2CP'};
+    $('seatfilt').querySelectorAll('button[data-f]').forEach(b=>{const f=b.dataset.f;if(lbl[f])b.textContent=`${lbl[f]} (${cnt[f]})`;});}
+  const rows=all.filter(r=>(seatFilter==='all'||r[seatFilter])&&(!q||r.n.toLowerCase().includes(q)||r.st.toLowerCase().includes(q)||stN(r.st).toLowerCase().includes(q)));
   rows.sort((a,b)=>{const k=sortKey;const va=a[k],vb=b[k];return (va<vb?-1:va>vb?1:0)*sortDir;});
-  $('tbody').innerHTML=rows.map(r=>{const pr=R.prob[r.i];return `<tr data-i="${r.i}" style="cursor:pointer"><td><strong>${r.n}</strong></td><td>${stN(r.st)}</td><td><span class="pill" style="background:${col(r.inc)}">${P[r.inc].n}</span></td><td><span class="pill" style="background:${col(r.fav)}">${P[r.fav].n}</span></td><td class="num">${pct(r.pf)}</td><td class="p"><div class="minibar">${ORD.map(j=>`<i style="width:${pr[j]*100}%;background:${col(j)}"></i>`).join('')}</div></td></tr>`;}).join('');
-  $('tbody').querySelectorAll('tr').forEach(tr=>tr.addEventListener('click',()=>{sel=+tr.dataset.i;render();$('seatcard').scrollIntoView({behavior:'smooth',block:'nearest'});}));
+  $('tbody').innerHTML=rows.length?rows.map(r=>{const pr=R.prob[r.i];return `<tr data-i="${r.i}" style="cursor:pointer"><td><strong>${r.n}</strong></td><td>${stN(r.st)}</td><td><span class="pill" style="background:${col(r.inc)}">${P[r.inc].n}</span></td><td><span class="pill" style="background:${col(r.fav)}">${P[r.fav].n}</span></td><td class="num">${pct(r.pf)}</td><td class="p"><div class="minibar">${ORD.map(j=>`<i style="width:${pr[j]*100}%;background:${col(j)}"></i>`).join('')}</div></td></tr>`;}).join(''):'<tr><td colspan="6" class="status">No seats match the current filter.</td></tr>';
+  $('tbody').querySelectorAll('tr[data-i]').forEach(tr=>tr.addEventListener('click',()=>{sel=+tr.dataset.i;render();$('seatcard').scrollIntoView({behavior:'smooth',block:'nearest'});}));
 }
 // government formation: the reader's choice only applies in a hung parliament (no party on 76 in the central forecast)
 function formOK(){return null;const f=S.form,c=R&&R.likeCount;if(!f||f.pm==null||f.pm<0||!c)return null;if(Math.max(...c)>=76||!(c[f.pm]>0))return null;
@@ -819,7 +868,7 @@ function article(){
       return `${lk(sname)}${s?' ('+stN(s.st)+')':l.seat!==sname?l.seat.slice(sname.length):''}${s&&R.likely[i]!==j&&(!REPLAY||REPLAY.done.has(i))?(/\(candidate\)/.test(l.seat)?'<br><i>(not elected)</i>':LOST):''}`;}
     const mm=LEAD[P[j].ab];return mm&&mm.s&&!/state seat|former/.test(mm.s)?mm.s:'<i>None</i>';};
   const TODAY=new Date().toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'});
-  const wSince=j=>{if(noL(j))return na;const v=ld(j);if(DATA.leaders.some(l=>l.name===v&&!l.sel))return `${TODAY}`;if(SINCE[v])return ['Anthony Albanese','Angus Taylor','David Shoebridge'].includes(v)?lk(SINCE[v],WIKI[SINCE[v]]?SINCE[v]:v):SINCE[v];
+  const wSince=j=>{if(noL(j))return na;const v=ld(j);if(j===1&&!SPLIT&&DATA.leaders.some(l=>l.name===v&&l.party==='Nationals'))return `${TODAY}`;if(DATA.leaders.some(l=>l.name===v&&!l.sel))return `${TODAY}`;if(SINCE[v])return ['Anthony Albanese','Angus Taylor','David Shoebridge'].includes(v)?lk(SINCE[v],WIKI[SINCE[v]]?SINCE[v]:v):SINCE[v];
     return j<4&&DATA.leaders.some(l=>l.name===v)?`${TODAY}`:'—';};
   const wLeader=j=>{if(noL(j))return `<i>${ld(j)}</i>`;const v=ld(j);return v==='—'||v.startsWith('Collective')?`<i>${v}</i>`:lk(v);};
   const wNeed=j=>{const cur=DATA.current[j];if(!CONTEST.includes(P[j].ab))return na;return cur>=76?'<span class="need0">–</span>':`<span class="up">▲ ${76-cur}</span>`;};
@@ -878,11 +927,11 @@ function article(){
    <p>One Nation's rise to about ${fmt1(nat[3])}% of the first-preference vote, from ${fmt1(DATA.prim25[3])}% in 2025, is the main source of change. It wins more seats than the Coalition in ${pct(R.gov.onOpp)} of simulations, which would make it the official opposition.</p>`;
   // ---- election-night summary (The Campaign Trail style): chosen by result, leaders and the crossbench
   const story0=REPLAY?'':(()=>{
-    const GI=ab=>P.findIndex(g=>g.ab===ab), iCSA=GI('CSA'), iKAP=GI('KAP'), iXEN=GI('XEN');
+    const GI=ab=>P.findIndex(g=>g.ab===ab), iCSA=GI('CSA'), iKAP=GI('KAP'), iXEN=GI('XEN'), iAUD=GI('AUD');
     const L=ld(0), C=ld(1), O=ld(3), G=ld(2);
     // a leader who has lost their own seat is spoken of as "whoever replaces them"
     const lostE=(n,j)=>{const l=DATA.leaders.find(x=>x.name===n);if(!l||!l.seat||/Senat|Not in|state seat/.test(l.seat))return null;const sn=l.seat.replace(/ \(.*\)$/,''),i=D.seats.findIndex(x=>x.n===sn);return i>=0&&R.likely[i]!==j?sn:null;};
-    const lN=(n,j)=>{const s=lostE(n,j);return s?`whoever replaces ${n} (who lost ${s}) as ${j===0?'Labor':'Liberal'} leader`:n;};
+    const lN=(n,j)=>{const s=lostE(n,j);const pn=j===0?'Labor':DATA.leaders.some(x=>x.name===n&&x.party==='Nationals')?'Coalition':'Liberal';return s?`whoever replaces ${n} (who lost ${s}) as ${pn} leader`:n;};
     const SHE={includes:isFem}; // pronouns follow the full FEM list + female first names
     // ---- XYZ News text (news-text.js): deterministic variant picker and token filler
     const XT=window.XYZT||{};
@@ -923,8 +972,9 @@ function article(){
     if(csa>0)xb.push(csa===1?'Community Strong\'s sole MP':`Community Strong's ${nums(csa)} members`);
     if(ind>0)xb.push(ind===1?'one independent':`${nums(ind)} independents`);
     if(c[iKAP]>0)xb.push('Katter\'s Australian Party');
+    if(iAUD>=0&&c[iAUD]>0)xb.push(c[iAUD]===1?'the Australian Democrats':'the Australian Democrats ('+c[iAUD]+')');
     if(c[iXEN]>0)xb.push('Centre Alliance');
-    P.forEach((g,j)=>{if(j>=5&&![iCSA,iKAP,iXEN].includes(j)&&c[j]>0)xb.push(`${g.n} (${c[j]})`);});
+    P.forEach((g,j)=>{if(j>=5&&![iCSA,iKAP,iXEN,iAUD].includes(j)&&c[j]>0)xb.push(`${g.n} (${c[j]})`);});
     const list=x=>x.length<2?x.join(''):x.slice(0,-1).join(', ')+' and '+x[x.length-1];
     const falls=[];
     if(gr===0&&DATA.current[2]>0)falls.push('the Greens are wiped out of the House');
@@ -932,6 +982,7 @@ function article(){
     else if(csa===1&&DATA.current[iCSA]===2)falls.push('Community Strong is cut to a single seat');
     const fallTxt=falls.length?` ${cap(list(falls))}.`:'';
     const kapK=iKAP>=0?c[iKAP]:0, isBobK=S.ldr["Katter's Australian"]==='Bob Katter'&&!!XT.KAT_BOB;
+    const audK=iAUD>=0?c[iAUD]:0, demLdr=S.ldr['Australian Democrats']||'', demTxt=XT.DEM&&XT.DEM[demLdr]?XT.DEM[demLdr]:null, isDemL=!!demTxt;
     const negOv=!REPLAY&&window.APP&&APP.negOv&&APP.negOv.out?APP.negOv:null;
     const RIGHTL=['KAP','AFP','FFP','LTP','GRPF','AUC','ASP','CEC','IMO','GAP'];
     const nonRight=a+gr+csa+ind+c[iXEN]+P.reduce((s,g,j)=>s+(j>=5&&![iCSA,iKAP,iXEN,NATI].includes(j)&&!RIGHTL.includes(g.ab)?c[j]:0),0);
@@ -966,6 +1017,10 @@ function article(){
       head=maj?'Bob Katter wins government':'Katter\'s Australian Party tops the count';
       const secLine=a===0&&co===0?'Labor and the Coalition, which governed Australia since 1910, are both wiped out of the House.':`${cap(PN(sec))} ${sec===4||sec===1||sec===2?'are':'is'} next on ${sN(c[sec])}.`;
       body=fillT(maj?XT.KAT_BOB.majLead:XT.KAT_BOB.minLead,{k:tn,n:nums(tn),secLine,wipe:fallTxt?' '+fallTxt.trim():''});
+    } else if(top===iAUD&&isDemL){
+      head=maj?'The Australian Democrats win government':'The Australian Democrats top the count';
+      const secLine=a===0&&co===0?'Labor and the Coalition, which governed Australia since 1910, are both wiped out of the House.':`${cap(PN(sec))} ${sec===4||sec===1||sec===2?'are':'is'} next on ${sN(c[sec])}.`;
+      body=fillT(maj?demTxt.majLead:demTxt.minLead,{k:tn,n:nums(tn),secLine,wipe:fallTxt?' '+fallTxt.trim():''});
     } else if(top>=5){
       head=maj?`${P[top].n} wins government`:`${P[top].n} tops the count`;
       const ld0=ld(top), led=ld0&&ld0!=='—'&&!noL(top)&&!ld0.startsWith('Collective');
@@ -1034,12 +1089,13 @@ function article(){
       const no=negOv.out, govKey=no.gov, oppKey=govKey===negOv.A?negOv.B:negOv.A;
       const tGov=govKey===negOv.A?no.tA:no.tB, tOpp=govKey===negOv.A?no.tB:no.tA;
       const backers=Object.entries(no.backers||{}).filter(([,v])=>v===govKey).map(([k])=>k);
-      const kLabel={ALP:'Labor',LNP:'the Coalition',ONP:'One Nation',GRN:'the Greens',IND:'the independents',KAP:"Katter's Australian Party",XEN:'Centre Alliance',OTH:'other crossbenchers'};
+      const kLabel={ALP:'Labor',LNP:'the Coalition',ONP:'One Nation',GRN:'the Greens',IND:'the independents',KAP:"Katter's Australian Party",DEM:'the Australian Democrats',XEN:'Centre Alliance',OTH:'other crossbenchers'};
       const govNm=kLabel[govKey]||govKey, oppNm=kLabel[oppKey]||oppKey;
       const kapBacked=backers.includes('KAP')&&kapK>0;
-      const otherB=backers.filter(k=>k!=='KAP').map(k=>kLabel[k]||k);
+      const demBacked=backers.includes('DEM')&&audK>0;
+      const otherB=backers.filter(k=>k!=='KAP'&&k!=='DEM').map(k=>kLabel[k]||k);
       const allB=backers.map(k=>kLabel[k]||k);
-      return {no,govKey,oppKey,tGov,tOpp,backers,govNm,oppNm,kapBacked,otherB,allB};
+      return {no,govKey,oppKey,tGov,tOpp,backers,govNm,oppNm,kapBacked,demBacked,otherB,allB};
     })():null;
     if(negDeal){
       const otherBack=negDeal.otherB.length?` Backing from ${list(negDeal.otherB)} also helped seal the deal.`:'';
@@ -1054,6 +1110,11 @@ function article(){
           head=negDeal.govKey==='ALP'?'Katter puts Labor in power':negDeal.govKey==='LNP'?'Katter puts the Coalition in power':'Katter backs One Nation for The Lodge';
           body=fillT(XT.KAT_ROBBIE[kmKey],kv)+(negDeal.govKey==='ALP'&&rightPaper?` Even with the Coalition (${co}) and One Nation (${on}) holding enough seats on paper to govern, the Labor–Katter deal commands ${negDeal.tGov} votes on the floor of the House and locks the conservative parties out of office.`:` Together the arrangement commands ${negDeal.tGov} votes on the floor of the House.`)+otherBack+(fallTxt||'');
         }
+      } else if(negDeal.demBacked&&isDemL&&['ALP','LNP','ONP'].includes(negDeal.govKey)){
+        const kmKey=negDeal.govKey==='ALP'?'kmLab':negDeal.govKey==='LNP'?'kmCoa':'kmOnp';
+        const dv={...V0(),k:audK,n:nums(audK),tGov:negDeal.tGov,rightOK:rightPaper,otherBack,wipe:fallTxt?' '+fallTxt.trim():''};
+        head=demTxt[kmKey+'Head'];
+        body=fillT(demTxt[kmKey+'Lead'],dv);
       } else {
         const gwIdx=govSides().gov, pmNm=ld(gwIdx), hasPm=pmNm&&pmNm!=='—'&&!noL(gwIdx)&&!pmNm.startsWith('Collective');
         head=`${cap(negDeal.govNm)} forms minority government`;
@@ -1192,7 +1253,7 @@ function article(){
     // a rump (15 seats or fewer) gets a bleaker line than an ordinary loss; leaders without their own get a generic one
     const RUMP={L:n=>`${sur(n)} leads what is left of Labor out of the tally room: just {a} seats, a rump that could hold its caucus meeting around a single table. There will be no leadership challenge tonight, because there is barely anyone left to mount one.`,
       C:n=>`With {co} seats, the Coalition is no longer a government-in-waiting but a rump. ${sur(n)} faces no challenge tonight, only the far grimmer question of whether the Liberal Party can survive as a national force at all.`};
-    const sideOf=n=>{const l=DATA.leaders.find(x=>x.name===n);const p=l?l.party:'';return p==='Labor'?'L':p==='Coalition'?'C':p==='One Nation'?'O':p==='Greens'?'G':null;};
+    const sideOf=n=>{const l=DATA.leaders.find(x=>x.name===n);const p=l?l.party:'';return p==='Labor'?'L':(p==='Coalition'||p==='Nationals')?'C':p==='One Nation'?'O':p==='Greens'?'G':null;};
     const XTAB={L:XT.LAB,C:XT.COA,O:XT.ON,G:XT.GRN};
     const ALBO_OK=(i)=>!((i===1&&a<=94)||((i===2||i===3)&&a>=86));   // Albanese majority variants that only fit some sizes
     const pl=(n,ok,side)=>{const k=ok===true?'good':ok===false?'bad':ok,sd=side||sideOf(n),tb=XTAB[sd]||{};
@@ -1254,10 +1315,11 @@ function article(){
       const CLs=(DATA.leaders.find(l=>l.name===CL&&l.party==='Community Strong')||{}).seat;
       if(CLs&&csa>=4){const sn=CLs.replace(/ \(.*\)$/,''),f=SI(sn);if(f&&f.w!==iCSA)extra+='¶'+fillT(XT.SEAT.tealLeader,{leader:CL,seat:sn,n:nums(csa)});}}
      // comeback and outsider leaders: by-election handovers and challengers
-     {const PJ={Labor:[0],Coalition:[1,NATI],Nationals:[1,NATI],'One Nation':[3],Greens:[2],'Community Strong':[iCSA,4]};
-      Object.entries(S.ldr||{}).forEach(([p,n])=>{const r=NEWL[n];if(!r||r.p!==p||r.t==='j'||n==='Sussan Ley')return;const f=SI(r.s);if(!f)return;const won=(PJ[p]||[]).includes(f.w),m=mm(f.M),T=XT.SEAT,v={...pv(n),seat:r.s,m,incumbent:r.inc};
+     {const PJ={Labor:[0],Coalition:[1,NATI],Nationals:[1,NATI],'One Nation':[3],Greens:[2],'Community Strong':[iCSA,4]},hoSeen=new Set(),hoIdx={w:0,n:0,l:0};
+      const pickHo=(arr,k)=>Array.isArray(arr)?arr[(hsh('ho|'+k)+(hoIdx[k]++))%arr.length]:arr;
+      Object.entries(S.ldr||{}).forEach(([p,n])=>{const r=NEWL[n];if(!r||r.p!==p||r.t==='j'||n==='Sussan Ley'||hoSeen.has(n))return;hoSeen.add(n);const f=SI(r.s);if(!f)return;const won=(PJ[p]||[]).includes(f.w),m=mm(f.M),T=XT.SEAT,v={...pv(n),seat:r.s,Seat:r.s,m,incumbent:r.inc};
         let t='';
-        if(r.t==='h')t=won?T.handoverWin:T.handoverLose;
+        if(r.t==='h')t=won?(f.M&&f.M.m<3&&T.handoverNarrow?pickHo(T.handoverNarrow,'n'):pickHo(T.handoverWin,'w')):pickHo(T.handoverLose,'l');
         else if(n==='Julie Bishop')t=won?T.bishopWin:T.bishopLose;
         else if(n==='Adam Bandt')t=won?T.bandtWin:T.bandtLose;
         else if(n==='Mark Latham')t=won?T.latham:'';
@@ -1265,7 +1327,6 @@ function article(){
         else if(n==='Gladys Berejiklian')t=won?T.gladysWin:T.gladysLose;
         else if(n==='Christopher Pyne'||n==='Steven Marshall')t=won?T.sawin:'';
         else if(n==='Campbell Newman')t=won?T.newman:'';
-        if(t&&r.t==='h'&&won&&f.M&&f.M.m<3)t=t.replace('easily holds','narrowly holds');
         if(t)extra+='¶'+fillT(t,v);});}
      // inner-city Greens seats
      {const GS=['Melbourne','Griffith','Brisbane','Ryan'].map(SI).filter(f=>f&&f.was===2&&f.w!==2).map(f=>D.seats[f.i].n);if(GS.length>=2)extra+='¶'+fillT(XT.SEAT.grnSeats,{lost_seats:list(GS)});}
@@ -1276,12 +1337,23 @@ function article(){
         :`The Nationals, running on their own for the first time, finish as the largest party in the House with ${nn} seats. ${NLx} now has a claim to The Lodge no Nationals leader has had since John McEwen in 1967, if the Liberals and the crossbench can be brought along. ${inS?`Leading from the Senate, ${sn} will need a House seat before facing a confidence vote.`:''}`);}
     else if(SPLIT&&govSides().gov===NATI&&!(c[NATI]>=76)){const NLx=S.ldr['Nationals']||'Matt Canavan';
       extra+='¶'+`Against every expectation, the path to government runs through the Nationals. ${NLx} is the most likely Prime Minister, at the head of a minority arrangement with the Liberals and the crossbench, the first Nationals-led government since 1968.`;}
-    // the Nationals leader in a winning Coalition becomes Deputy Prime Minister
-    if(co>=76){const NLd=S.ldr['Nationals']||'Matt Canavan',nn=D.seats.filter((x,i)=>(R.likely[i]===1||R.likely[i]===NATI)&&coaSub(x,R.likely[i],R.base[i])==='NAT').length,sn=sur(NLd);
-      const ND=XT.NATDPM[NLd]||XT.NATDPM._,NG=fillT((NLd==='Matt Canavan'&&!canCap()&&ND.dpmLost)||ND.dpm,{...pv(NLd),n:nums(nn)});
-      extra+=pl(C,co>=86?'goodB':'goodN')+'¶'+NG;}
-    else if(co===0&&!SPLIT){} else if(co<=15) extra+=pl(C,'rump','C'); else if(negDeal) extra+=negDeal.govKey==='LNP'?pl(C,'mid'):(co<on||co<35)?pl(C,false):pl(C,co>(DATA.current[1]||0)?'oppUp':'oppDown'); else if(co<on||co<35) extra+=pl(C,false); else if(co+on>=76||co>=a) extra+=pl(C,'mid'); else extra+=pl(C,co>(DATA.current[1]||0)?'oppUp':'oppDown');
-    if(!SPLIT&&co>15&&co<76&&govSides().gov!==1){const NLo=S.ldr['Nationals']||'Matt Canavan',NO=XT.NATDPM[NLo]||XT.NATDPM._;extra+='¶'+fillT((NLo==='Matt Canavan'&&!canCap()&&NO.oppLost)||NO.opp,pv(NLo));}
+    // the Nationals leader in a winning Coalition becomes Deputy Prime Minister — unless a Nationals leader already heads the Coalition
+    const natLeadsCoa=!SPLIT&&DATA.leaders.some(l=>l.name===C&&l.party==='Nationals');
+    if(co>=76){
+      if(natLeadsCoa){
+        const hi=D.seats.findIndex(x=>x.n==='Hume'),hHeld=hi>=0&&(R.likely[hi]===1||R.likely[hi]===NATI);
+        const libDep=hHeld
+          ?`With a Nationals leader heading to The Lodge, Liberal leader Angus Taylor takes the Deputy Prime Minister's suite as the senior Coalition partner's anchor in the cities and suburbs.`
+          :`With a Nationals leader heading to The Lodge and Angus Taylor having lost Hume, the Liberal party room must choose a new leader to serve as Deputy Prime Minister and anchor the government in the cities.`;
+        extra+=pl(C,co>=86?'goodB':'goodN','C')+'¶'+libDep;
+      } else {
+        const NLd=S.ldr['Nationals']||'Matt Canavan',nn=D.seats.filter((x,i)=>(R.likely[i]===1||R.likely[i]===NATI)&&coaSub(x,R.likely[i],R.base[i])==='NAT').length,sn=sur(NLd);
+        const ND=XT.NATDPM[NLd]||XT.NATDPM._,NG=fillT((NLd==='Matt Canavan'&&!canCap()&&ND.dpmLost)||ND.dpm,{...pv(NLd),n:nums(nn)});
+        extra+=pl(C,co>=86?'goodB':'goodN','C')+'¶'+NG;
+      }
+    }
+    else if(co===0&&!SPLIT){} else if(co<=15) extra+=pl(C,'rump','C'); else if(negDeal) extra+=negDeal.govKey==='LNP'?pl(C,'mid','C'):(co<on||co<35)?pl(C,false,'C'):pl(C,co>(DATA.current[1]||0)?'oppUp':'oppDown','C'); else if(co<on||co<35) extra+=pl(C,false,'C'); else if(co+on>=76||co>=a) extra+=pl(C,'mid','C'); else extra+=pl(C,co>(DATA.current[1]||0)?'oppUp':'oppDown','C');
+    if(!SPLIT&&!natLeadsCoa&&co>15&&co<76&&govSides().gov!==1){const NLo=S.ldr['Nationals']||'Matt Canavan',NO=XT.NATDPM[NLo]||XT.NATDPM._;extra+='¶'+fillT((NLo==='Matt Canavan'&&!canCap()&&NO.oppLost)||NO.opp,pv(NLo));}
     if(negDeal&&negDeal.govKey==='ONP') extra+=pl(O,true); else if(negDeal&&negDeal.backers.includes('ONP')) extra+=pl(O,'mid'); else if(on>co&&sec!==3&&!(top===3)) extra+='¶'+`${sur(O)==='Hanson'?'Hanson':O} has finally overtaken the Coalition, ${on} seats to ${co}, only to watch ${PN(sec)} take the Opposition benches One Nation had spent the campaign eyeing. It is a record night for the party, and somehow still a frustrating one.`; else if(on>co) extra+=pl(O,true); else if(on<10) extra+=pl(O,false); else if(!negDeal&&co<76&&a<76&&(co+on>=76||nonRight<76)) extra+=pl(O,'mid');   // only when One Nation's seats decide who governs
     else {const govN=a>=76?'Labor':co>=76?'the Coalition':negDeal?negDeal.govNm:'the next government',cur=DATA.current[3],hn=sur(O)==='Hanson'?'Hanson':O,
       third=fillT(pk(XT.ON_THIRD[O]||XT.ON._.third,'onthird'),{...V0(),...pv(O),before:cur,government:govN});
@@ -1291,9 +1363,9 @@ function article(){
       if(grandH)extra+='¶'+`Inside both party rooms, the grand coalition idea is already dividing MPs. Labor's left faction sees it as a betrayal of everything the party stands for; Coalition conservatives warn it would hand One Nation the Opposition benches and a decade of growth. Supporters on both sides argue it is the only way to give the country a stable government, and point to Germany, where grand coalitions have governed for years. The price would be a shared cabinet and a program both sides could sign.`;
       else if(co+on+(c[NATI]||0)>=76&&a<76&&!kapSwingLab)extra+='¶'+fillT(pk(XT.ST.coaON,'co_on'),{...V0(),'Coalition leader':lN(C,1)});}
     const senGr=R.senCentral?R.senCentral.tot[SK.indexOf('GRN')]:null;
-    if(top===2) extra+='¶'+fillT(XT.GRN_LARGEST,{...pv(G),tenure:(XT.GRN_TENURE[G]||XT.GRN_TENURE._),n:senGr!=null?senGr:'an uncertain number of'});
+    if(top===2) extra+='¶'+fillT(pk(XT.GRN_LARGEST,'grn_largest'),{...pv(G),tenure:(XT.GRN_TENURE[G]||XT.GRN_TENURE._),n:senGr!=null?senGr:'an uncertain number of'});
     else if(gr>=5) extra+=pl(G,true);
-    else if(gr>=2) extra+='¶'+fillT(XT.GRN_MID,{...pv(G),gr:nums(gr),n:senGr!=null?senGr:'its'});
+    else if(gr>=2) extra+='¶'+fillT(pk(XT.GRN_MID,'grn_mid'),{...pv(G),gr:nums(gr),n:senGr!=null?senGr:'its'});
     else if(gr===0&&DATA.current[2]>0) {}   // the Greens wipeout paragraph covers this
     else if(gr===1||gr<DATA.current[2]) extra+=pl(G,false);
     const kenI=D.seats.findIndex(x=>x.n==='Kennedy'),kenHeld=kenI>=0&&R.likely[kenI]===iKAP,kapShow=iKAP>=0&&(!kenHeld||kapK>=2||isBobK);
@@ -1307,6 +1379,13 @@ function article(){
       else extra+='¶'+XT.KAT_BOB.zero;}
     else if(kapK===1){const ln=(S.ldr["Katter's Australian"]||'Robbie Katter')==='Bob Katter'?'Bob Katter':'Robbie Katter';const ks=D.seats[R.likely.findIndex(w=>w===iKAP)];extra+='¶'+`Kennedy falls after more than three decades in Katter hands, but ${ln}'s party survives in Canberra by winning ${ks?ks.n:'another seat'} instead. The family seat is gone; the party is not.`;}
     else if((S.ldr["Katter's Australian"]||'Robbie Katter')==='Robbie Katter'){const k=kapK;extra+='¶'+fillT(XT.KAT_ROBBIE[k>=2?'2':k===1?'1':'0'],{n:nums(k)});}
+    if(isDemL){
+      if(top===iAUD) extra+='¶'+fillT(maj?demTxt.maj:demTxt.min,{k:audK,n:nums(audK)});
+      else if(audK>=12) extra+='¶'+fillT(demTxt.big,{k:audK,n:nums(audK)});
+      else if(audK>=2) extra+='¶'+fillT(demTxt.grow,{k:audK,n:nums(audK)});
+      else if(audK===1) extra+='¶'+fillT(demTxt.one,{k:audK,n:nums(audK)});
+      else extra+='¶'+demTxt.zero;
+    }
     let kmx='', csaKM=false;
     // kingmakers: in a hung parliament, any crossbench group whose seats decide whether a side reaches 76 (or backed the settled deal)
     if(c.every(v=>v<76)){
@@ -1319,6 +1398,13 @@ function article(){
           if(isBobK)return fillT(swingBoth?XT.KAT_BOB.kmSwing:n>=5?XT.KAT_BOB.kmBig:XT.KAT_BOB.km,{...V0(),n:nums(n),ak:a+kapK});
           return swingBoth?`With ${nums(n)} seat${pl2(n)}, Katter's Australian Party can decide whether Labor (${a}) or the conservative bloc (${rightTot}) takes The Lodge—putting north Queensland at the centre of every deal.`:`Katter's Australian Party, which drove a hard bargain in the 2010 hung parliament, is back at the table, and north Queensland will want its due.`;
         },
+        AUD:n=>{
+          if(isDemL){
+            const swingBoth=rightOK&&leftOK&&(a+audK>=76||rightTot+audK>=76);
+            return fillT(swingBoth?demTxt.kmSwing:n>=5?demTxt.kmBig:demTxt.km,{...V0(),k:n,n:nums(n),ak:a+audK});
+          }
+          return `With ${nums(n)} seat${pl2(n)}, the Australian Democrats return to the House as a pivotal balance-of-power force.`;
+        },
         AFP:n=>`The Australian Federation Party has ${n===1?'a seat':nums(n)+' seats'} in the House and, for the first time, real leverage over who governs.`,
         XEN:n=>`Centre Alliance's single vote from Mayo could decide who governs: in a hung parliament, every seat is a kingdom.`};
       const gen=(j,n)=>`Few expected ${P[j].n} to win a seat at all. Now ${n===1?'its only MP':`its ${nums(n)} MPs`} may decide who governs.`;
@@ -1327,7 +1413,11 @@ function article(){
           const kmKey=negDeal.govKey==='ALP'?'kmLab':negDeal.govKey==='LNP'?'kmCoa':'kmOnp';
           kmx+='¶'+fillT(isBobK?XT.KAT_BOB[kmKey]:XT.KAT_ROBBIE[kmKey],{...V0(),k:kapK,n:nums(kapK),tGov:negDeal.tGov});
         }
-        negDeal.backers.filter(k=>k!=='KAP').slice(0,2).forEach(k=>{
+        if(negDeal.demBacked&&isDemL&&['ALP','LNP','ONP'].includes(negDeal.govKey)){
+          const kmKey=negDeal.govKey==='ALP'?'kmLab':negDeal.govKey==='LNP'?'kmCoa':'kmOnp';
+          kmx+='¶'+fillT(demTxt[kmKey],{...V0(),k:audK,n:nums(audK),tGov:negDeal.tGov});
+        }
+        negDeal.backers.filter(k=>k!=='KAP'&&k!=='DEM').slice(0,2).forEach(k=>{
           if(k==='GRN'&&gr>0)kmx+='¶'+KM.GRN(gr);
           else if(k==='IND'&&(csa>0||ind>0)){if(csa>=ind&&csa>0)kmx+='¶'+KM.CSA(csa);else kmx+='¶'+KM.IND(ind);}
           else if(k==='XEN'&&c[iXEN]>0)kmx+='¶'+KM.XEN(c[iXEN]);
@@ -1347,11 +1437,11 @@ function article(){
         const km=new Set([...(leftTot>=76?swing(a,left):leftTot+kapK>=76?swing(a,leftPlusKap):[]),...(rightTot2>=76?swing(co+on,rightG):[])]);
         if(iKAP>=0&&kapSwingLab)km.add(iKAP);
         if(!kapShow&&!kapSwingLab)[...km].forEach(j=>{if(P[j].ab==='KAP')km.delete(j);});
-        if(gr>=5){const gi=[...km].find(j=>P[j].ab==='GRN');if(gi!=null){km.delete(gi);extra+='¶'+fillT(XT.GRN_KMTAG,{...pv(G),gr:nums(gr)});}}
+        if(gr>=5){const gi=[...km].find(j=>P[j].ab==='GRN');if(gi!=null){km.delete(gi);extra+='¶'+fillT(pk(XT.GRN_KMTAG,'grn_kmtag'),{...pv(G),gr:nums(gr)});}}
         [...km].sort((x,y)=>c[y]-c[x]).slice(0,3).forEach(j=>{const ab=P[j].ab;kmx+='¶'+(KM[ab]?KM[ab](c[j]):gen(j,c[j]));});
       }
     }
-    if(maj){const MP=P.map((_,j)=>j).filter(j=>j>=5&&j!==NATI&&j!==iCSA&&j!==iKAP&&j!==top&&c[j]>0);
+    if(maj){const MP=P.map((_,j)=>j).filter(j=>j>=5&&j!==NATI&&j!==iCSA&&j!==iKAP&&!(isDemL&&j===iAUD)&&j!==top&&c[j]>0);
       if(MP.length)extra+='¶'+fillT(XT.MINOR.intro,{winner:PN(top)})+' '+MP.map(j=>fillT(XT.MINOR[P[j].ab]||XT.MINOR._,{n:nums(c[j]),Party:P[j].full||P[j].n})).join(' ');}
     if(csaV&&!csaKM&&csaV!=='maj') extra+='¶'+csaL[csaV](csa); else if(csaV==='maj') extra+='¶'+csaL.maj(csa);
     // One Nation as opposition, when the government is Labor
@@ -1416,7 +1506,7 @@ function article(){
         return `<div class="swrow"><div class="swname"><span class="pp" style="--c:${o.e.c}">${o.e.name}</span></div>
         <div class="swbar"><span class="swmid"></span>${dn<0?`<i class="swdn" style="width:${w(dn)}%;background:${o.e.c}"></i>`:''}${u>0?`<i class="swup" style="width:${w(u)}%;background:${o.e.c}"></i>`:''}</div>
         <div class="swlab"><span class="swl">${dn<0?`<b>${sgn(dn)}</b> ${o.dn.s.n}`:`<span class="status">No falls</span>`}</span><span class="swr">${u>0?`<b>${sgn(u)}</b> ${o.up.s.n}`:`<span class="status">No rises</span>`}</span></div></div>`;}).join('')}
-      <p class="fmore">Change in first-preference vote since 2025, in percentage points, among seats where the party stood (the Coalition's vote is counted for the Liberals or the Nationals by who holds or contests each seat)${S.cind?' (seats where sitting independents joined Community Strong are left out)':''}.</p>${on2cp>=10?`<p class="fmore">${fillT(XT.NOTE2CP,{n:on2cp})}</p>`:''}</div></div>`:'';
+      <p class="fmore">Change in first-preference vote since 2025, in percentage points, among seats where the party stood (the Coalition's vote is counted for the Liberals or the Nationals by who holds or contests each seat)${S.cind?' (seats where sitting independents joined Community Strong are left out)':''}.</p>${on2cp>=10?`<p class="fmore">${fillT(pk(XT.NOTE2CP,'note2cp'),{n:on2cp})}</p>`:''}</div></div>`:'';
     // ---- how the factions fared: Labor caucus, Liberal and Nationals party rooms (House and Senate together), before and after the count
     const FACM=(()=>{const RET=S.retire||{},isCoa=g=>g===1||g===NATI,memb=[];
       const roomOf=(s,n)=>FAC[n]&&FAC[n].startsWith('N_')?'NAT':coaSub(s,1,null)==='NAT'&&s.st!=='QLD'?'NAT':'LIB';
@@ -1574,8 +1664,8 @@ function article(){
       :lib+nt+on>=76?` The Liberals (${lib}), Nationals (${nt}) and One Nation (${on}) together reach ${lib+nt+on}: a three-way deal is the right's only path to government.`
       :` Even together, the Liberals (${lib}) and Nationals (${nt}) are well short of a majority.`;
     const natSenR=/Senat/.test((DATA.leaders.find(l=>l.name===NL&&l.party==='Nationals')||{}).seat||'');
-    const natGov=(lib+nt>=76||(govSides&&lib+nt>0&&lib>=a))?' '+(natSenR?fillT(XT.NAT_REUNITE_SEN,{...pv(NL),leader:NL}):`If the two parties do reunite in government, ${NL} is the Liberals' obvious Deputy Prime Minister.`):'';
-    const natBeat=SPLIT&&nt>=N0&&co<(DATA.split.cur[0]||0)?' '+fillT(XT.COA_NATBEAT,{surname:sur(C),nt}):'';
+    const natGov=(lib+nt>=76||(govSides&&lib+nt>0&&lib>=a))?' '+(natSenR?fillT(pk(XT.NAT_REUNITE_SEN,'nat_reunite_sen'),{...pv(NL),leader:NL}):`If the two parties do reunite in government, ${NL} is the Liberals' obvious Deputy Prime Minister.`):'';
+    const natBeat=SPLIT&&nt>=N0&&co<(DATA.split.cur[0]||0)?' '+fillT(pk(XT.COA_NATBEAT,'coa_natbeat'),{surname:sur(C),nt}):'';
     const natPara=`This was the first election since the Liberals and Nationals tore up their §COA§ agreement and ran candidates against each other in the regions. ${nl}${bloc}${natGov}${natBeat}`;
     // wipeouts: a major party left with no House seats at all
     if(S.cind){const k=P.findIndex(g=>g.ab==='CSA'),n=c[k];short.push(`Community Strong, which absorbed five sitting community independents before the campaign, finishes with ${sN(n)} (it went in with ${DATA.current[k]}).`);}
@@ -1638,7 +1728,7 @@ function article(){
       const gv=govSides().gov,nt=c[NATI]||0,senLost=n=>{const sn=SENBY[n];if(!sn)return null;const F=senFate(sn);if(F.retire)return null;return !F.cont&&!F.hold?'their Senate seat':null;};
       const chk=(pty,j,n,room,big,day)=>{if(!n||n==='—')return;const lost=lostSeat(n,j)||senLost(n);if(!lost&&!big)return;const nx=succ(pty,j,n),fr=FK[pty]||null,fk=fr?fr.k:null,gone=DATA.leaders.filter(l=>l.party===pty&&!l.vaultOnly&&l.name!==n&&!/^No /.test(l.name)).map(l=>sur(l.name));out.push({pty,n,next:nx,room,lost,day,gone,fk,fr});};
       chk('Labor',0,L,'Labor caucus',gv!==0&&(maj||a<55),6);
-      chk('Coalition',1,C,'Liberal party room',gv!==1&&(co<DATA.current[1]-5||co<35),5);
+      chk('Coalition',1,C,natLeadsCoa?'Coalition party room':'Liberal party room',gv!==1&&(co<DATA.current[1]-5||co<35),5);
       if(SPLIT)chk('Nationals',NATI,ld(NATI),'Nationals party room',nt<DATA.split.cur[1]-4,5);
       chk('One Nation',3,O,'One Nation',on<DATA.current[3],7);
       chk('Greens',2,G,'Greens party room',gr===0&&DATA.current[2]>0,8);
@@ -1692,9 +1782,10 @@ function article(){
       :maj?`${cap(PN(top))} ${top===4||top===2?'have':'has'} won majority government with ${sN(tn)}${gwHas?`, and ${gwL} is set to become prime minister`:''}.`
       :fillT(pk(XT.IS.noMaj,'in_short_lead'),{party:PN(top),n:tn});
     const MS=XT.MILESTONE||{},leyLost=C==='Sussan Ley'&&((S.cand||{}).Farrer||{}).n==='Sussan Ley'&&(()=>{const i=D.seats.findIndex(x=>x.n==='Farrer');return i>=0&&!(R.likely[i]===1||R.likely[i]===NATI);})();
+    const cSen=co>=76&&/Senat/.test((DATA.leaders.find(l=>l.name===C)||{}).seat||'');
     const natSen=SPLIT&&top===NATI&&maj&&/Senat/.test((DATA.leaders.find(l=>l.name===(S.ldr['Nationals']||'Matt Canavan')&&l.party==='Nationals')||{}).seat||'');
     const mile=co>=76&&C==='Sussan Ley'?MS[leyLost?'Sussan Ley majority, lost Farrer':'Sussan Ley majority']:a>=76&&L==='Ed Husic'?MS['Ed Husic majority']
-      :(co>=76&&C==='James Paterson')||natSen?fillT(MS['James Paterson or Senate Nationals leader majority'],{Leader:co>=76?C:(S.ldr['Nationals']||'Matt Canavan')})
+      :cSen||natSen?fillT(MS['James Paterson or Senate Nationals leader majority'],{Leader:co>=76?C:(S.ldr['Nationals']||'Matt Canavan')})
       :a>=76&&L==='Anika Wells'?MS['Anika Wells majority']:top===2&&maj&&G==='Elizabeth Watson-Brown'?MS['Elizabeth Watson-Brown majority']
       :top===3&&maj&&O==='Pauline Hanson'?MS['Pauline Hanson majority']:top===iCSA&&maj&&CL==='No formal leader'?MS['Community Strong majority, no formal leader']:'';
     const winIn=(n,j)=>{const s0=lostSeat(n,j);if(!s0)return '';const i=D.seats.findIndex(x=>x.n===s0);return mapName(D.seats[i],R.likely[i],R.base[i]);};
@@ -1780,21 +1871,28 @@ function article(){
          const v={...V0(),...pv(L),maj2:mj,rest:150-mj-on,ind:c[4]?sN(c[4]).replace(/ seats?$/,''):'no',Parties:mp.length?cap(list(mp.map(j=>`${P[j].n} (${c[j]})`))):'Several minor parties',
            both:c[2]+c[4]+c[iCSA],tn:c[4]+c[iCSA],short:a<76,notAlbo:L!=='Anthony Albanese',hastie:C==='Andrew Hastie'};
          let t=fillT(PRE[pkey],v);if(pkey==='Minor party chaos'&&!c[4])t=t.replace(/ Independents won no seats\./,'');
-         t.split(/\s+—\s+/).forEach(x=>{if(x.trim())ps.push(x.trim());});}}
+          t.split(/\s*(?:—|¶)\s*/).forEach(x=>{if(x.trim())ps.push(x.trim());});}}
       if(S.dd&&(pre||'').startsWith('Early double dissolution'))ps.push(fillT(XT.PRESET['Early double dissolution'],V0()));
       if(S.dd){ps.push(`This was a double dissolution election, the first since 2016. ${PN(gw)==='Labor'?'The government':'Labor'} sought the dissolution after the Senate twice blocked its legislation, and every one of the 76 Senate seats was up for grabs, with a quota of just 7.7 per cent in each state. That lower bar is good news for minor parties, and the new Senate will reflect it.`);}
-      Object.entries(S.ldr||{}).forEach(([p,n])=>{const r=NEWL[n];if(r&&r.p===p&&r.t==='h')ps.push(fillT(XT.SEAT.handoverCamp,{...pv(n),incumbent:r.inc,year:2027,seat:r.s}));});
+      {const hos=[],seenH=new Set();
+       Object.entries(S.ldr||{}).forEach(([p,n])=>{const r=NEWL[n];if(r&&r.p===p&&r.t==='h'&&!seenH.has(n)){seenH.add(n);hos.push({n,r});}});
+       if(hos.length===1){const {n,r}=hos[0];ps.push(fillT(pk(XT.SEAT.handoverCamp,'hocamp|'+n),{...pv(n),incumbent:r.inc,year:2027,seat:r.s}));}
+       else if(hos.length>=2){ps.push(pk([
+         `Several party leaders entered the House ahead of the campaign via 2027 by-elections: ${list(hos.map(h=>`${h.n} in ${h.r.s} (replacing ${h.r.inc})`))}.`,
+         `${cap(nums(hos.length))} 2027 by-elections reshaped the front benches before polling day, with ${list(hos.map(h=>`${h.r.inc} stepping aside in ${h.r.s} for ${h.n}`))}.`,
+         `The campaign began with ${nums(hos.length)} leaders already back in the House through 2027 by-elections: ${list(hos.map(h=>`${h.n} taking ${h.r.s} from ${h.r.inc}`))}.`
+       ],'hocamp_multi'));}}
       if(S.cind&&pre!=="Turnbull's teal revolt"){ps.push(`The decision by five sitting community independents to join Community Strong before the campaign gave the young party a ready-made base of incumbents, and a platform no new party has had since the Australian Democrats in the 1970s.`);}
       if(evs.length){ps.push(evs.slice(0,3).join(' '));if(evs.length>3)ps.push(evs.slice(3,6).join(' '));}
       // a default campaign paragraph when the sandbox changed nothing that tells its own story
       if(!ps.length){const swing=natCentral(),dl=(swing[0]-DATA.prim25[0])*100,don=(swing[3]-DATA.prim25[3])*100,
         big=P.map((_,j)=>[(swing[j]-DATA.prim25[j])*100,j]).filter(x=>x[1]!==3&&x[1]!==0&&x[1]!==1).sort((x,y)=>y[0]-x[0])[0];
-        if(big&&big[0]>8&&big[0]>don)ps.push(`The surprise of the campaign was ${PN(big[1])==='the independents'?'the independents':PN(big[1])}, whose vote climbed ${big[0].toFixed(0)} points as voters tired of the major parties looked elsewhere. Rallies drew crowds no one had predicted, and the major parties spent the final fortnight trying to work out how to respond.`);
-        ps.push(fillT(pk(XT.DEF,'default_campaign'),{'Coalition leader':C,labBad:dl<-3})+' '+fillT(don>8?XT.DEF_ON:XT.DEF_ONX,{leader:O,dbl:don>15}));}
+        if(big&&big[0]>8&&big[0]>don)ps.push(fillT(pk(XT.DEF_SURGE,'def_surge'),{party:PN(big[1])==='the independents'?'the independents':PN(big[1]),n:big[0].toFixed(0)}));
+        ps.push(fillT(pk(XT.DEF,'default_campaign'),{'Coalition leader':C,labBad:dl<-3})+' '+fillT(pk(don>8?XT.DEF_ON:XT.DEF_ONX,'def_on'),{leader:O,dbl:don>15}));}
       return ps;})();
     const specials=short.slice(nGen).filter(x=>!/^Within the Coalition/.test(x));
     const inShort=[sLead,twist||short[1],formShort||mile||specials[0]].filter(Boolean).filter((x,k,arr)=>arr.indexOf(x)===k).slice(0,3);
-    const lsr=SPILLS.filter(x=>x.next).slice(0,2).map(x=>`${x.room.replace(/^Liberal/,'the Liberal').replace(/^Nationals/,'the Nationals').replace(/^Greens/,'the Greens')} is expected to choose ${x.next} to replace ${hon(x.n)}`);
+    const lsr=SPILLS.filter(x=>x.next).slice(0,2).map(x=>`${x.room.replace(/^Liberal/,'the Liberal').replace(/^Coalition/,'the Coalition').replace(/^Nationals/,'the Nationals').replace(/^Greens/,'the Greens')} is expected to choose ${x.next} to replace ${hon(x.n)}`);
     const whatsNext=maj||FM||negDeal?fillT(pk(XT.IS.nextMaj,'whatsnext_maj'),{PMhon:gwHas?hon(gwL):'The new prime minister',majW:maj})
       :fillT(pk(XT.IS.nextHung,'whatsnext_hung'),{LabHon:hon(L)});
     const ico={user:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3.5"/><path d="M5.5 19c1.6-2.7 3.8-4 6.5-4s4.9 1.3 6.5 4"/></svg>',

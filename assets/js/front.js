@@ -62,7 +62,7 @@
   const pre = $('frpre'), sp = $('preset'); if (pre && sp) pre.innerHTML = sp.innerHTML;
   const note = $('frnote'); try { const r = JSON.parse(localStorage.getItem('es2028_campaign_run_v2') || 'null'); if (note && r && !['ENDED', 'FAILED'].includes(r.phase)) note.hidden = false; } catch (e) {}
 
-  const play = (id, btn) => whenReady(() => { const L = id === 'random' || !C.leaders.some(l => l.id === id) ? C.leaders[Math.floor(Math.random() * C.leaders.length)] : C.leaders.find(l => l.id === id); hide('#campaign'); window.CampaignMode.start(L.id); }, btn);
+  const play = (id, btn) => whenReady(() => { const pool = C.leaders.filter(l => !l.craftOnly && !l.secretVault); const L = id === 'random' || !C.leaders.some(l => l.id === id) ? pool[Math.floor(Math.random() * pool.length)] : C.leaders.find(l => l.id === id); hide('#campaign'); window.CampaignMode.start(L.id); }, btn);
   const openPreset = (name, btn) => whenReady(() => { hide('#sim'); const s2 = $('preset'); if (s2 && [...s2.options].some(o => o.value === name)) { s2.value = name; s2.dispatchEvent(new Event('change', { bubbles: true })); }
     const t = $('h-sand') || document.querySelector('.mast h1'); if (t) { t.scrollIntoView({ block: 'start' }); t.focus({ preventScroll: true }); } }, btn);
   fr.addEventListener('click', e => {
@@ -80,6 +80,6 @@
   const home = $('homelink'); if (home) home.addEventListener('click', e => { e.preventDefault(); try { history.replaceState(null, '', '#home'); } catch (x) {} show(); });
   window.addEventListener('hashchange', () => { if (location.hash === '#home') show(); });
   document.addEventListener('keydown', e => { if (!fr.hidden && e.key === 'Escape') hide('#sim'); });
-  { const m = /^#play=(.+)$/.exec(location.hash), n = /^#sim=(.+)$/.exec(location.hash); if (m) play(decodeURIComponent(m[1])); else if (n) openPreset(decodeURIComponent(n[1])); }
+  { const m = /^#play=(.+)$/.exec(location.hash), n = /^#sim=(.+)$/.exec(location.hash); if (m) play(decodeURIComponent(m[1])); else if (n) openPreset(decodeURIComponent(n[1])); else if (location.hash.startsWith('#s=')) hide(location.hash); }
   if (!fr.hidden) { const h = $('fr-h'); if (h) h.focus({ preventScroll: true }); }
 })();

@@ -38,8 +38,8 @@
       <button type="button" class="fr-card fr-a" data-go="campaign" aria-describedby="fr-d2">
         <span class="fr-art fr-ldrart"><span class="fr-faces" id="frfaces" aria-hidden="true"></span><span class="fr-cap">Five weeks. Twenty-five calls. One count.</span></span>
         <span class="fr-tag">Campaign Mode</span><b class="fr-t">Fight the campaign</b>
-        <span class="fr-d" id="fr-d2">Lead one of 70 leaders through debates, doorstops, scandals and a hung parliament. Every call moves the vote, and the full model counts the result.</span>
-        <span class="fr-feat"><span><b>70</b> leaders</span><span><b>157</b> honours</span><span><b>Daily</b> challenge</span></span>
+        <span class="fr-d" id="fr-d2">Lead one of 114 leaders through debates, doorstops, scandals and a hung parliament. Every call moves the vote, and the full model counts the result.</span>
+        <span class="fr-feat"><span><b>114</b> leaders</span><span><b>201</b> honours</span><span><b>Daily</b> challenge</span></span>
         <span class="fr-go"><span class="gl">Start a campaign</span><span class="gs">Play</span> <i aria-hidden="true">→</i></span></button>
     </div>
     <div class="fr-quick fr-a" id="frquick">
@@ -68,7 +68,7 @@
       <div class="ctl"><label for="preset">Start from a scenario</label><select id="preset"></select></div>
       <details class="sub" id="g-share"><summary>Share or load a scenario</summary>
         <p class="hint">Copy the code (or link) to send someone exactly what you've set up. Paste a code here to load it.</p>
-        <div class="sharebox"><input id="code" type="text" aria-label="Scenario code" placeholder="Scenario code"><button id="copy" type="button" class="ghost">Copy</button><button id="load" type="button" class="ghost">Load</button></div>
+        <div class="sharebox"><input id="code" type="text" aria-label="Scenario code or link" placeholder="Scenario code or link"><button id="copylink" type="button" class="ghost">Copy link</button><button id="copy" type="button" class="ghost">Copy code</button><button id="load" type="button" class="ghost">Load</button></div>
         <span class="status" id="shareMsg"></span></details>
       <details class="grp" open id="g-prim"><summary><span>First preferences</span><em class="chg" data-g="prim"></em></summary>
         <p class="hint">Points added to each party's national vote, on top of the current poll average.</p>
@@ -277,7 +277,7 @@
 
   <section aria-labelledby="h-about" class="article how" id="about">
     <h2 class="art" id="h-about">About the simulator</h2>
-    <p>An independent, non-commercial Australian federal election simulator with two modes: <b>The Sandbox</b> (seat-by-seat House and Senate Monte Carlo simulation and results-night replay) and <b>Campaign Mode</b> (70 playable leaders, including five craft-only Vault Legends, across a five-week campaign). It is not affiliated with any political party, pollster, broadcaster, the Parliament of Australia or the Australian Electoral Commission. <b>XYZ News</b> and its reporters are fictional, every result is a simulation rather than a prediction, and the news stories contain no real quotes.</p>
+    <p>An independent, non-commercial Australian federal election simulator with two modes: <b>The Sandbox</b> (seat-by-seat House and Senate Monte Carlo simulation and results-night replay) and <b>Campaign Mode</b> (114 playable leaders, including 15 craft-only Vault Legends, across a five-week campaign). It is not affiliated with any political party, pollster, broadcaster, the Parliament of Australia or the Australian Electoral Commission. <b>XYZ News</b> and its reporters are fictional, every result is a simulation rather than a prediction, and the news stories contain no real quotes.</p>
     <h3 class="art">Sources</h3>
     <ul><li><b>Results and boundaries:</b> Australian Electoral Commission, 2025 House and Senate results, preference flows and electoral boundaries.</li>
     <li><b>Polls:</b> published national opinion polls to November 2026 (see <a href="data.html">Polls and data</a>) and the DemosAU seat-by-seat MRP poll, August–September 2026.</li>
@@ -286,13 +286,13 @@
     <h3 class="art">Image credits</h3>
     <ul><li><b>Members and Senators</b> (and former Members Sussan Ley, Bill Shorten, Josh Frydenberg, Warren Truss, Adam Bandt, Cathy McGowan and Kerryn Phelps): official portraits, &copy; Commonwealth of Australia, AUSPIC / Department of Parliamentary Services, from the Parliament of Australia website under CC BY-NC-ND 4.0, shown unaltered.</li>
     <li><b>Wikimedia Commons and adapted portraits:</b> Malcolm Turnbull and Robbie Katter (Wikimedia Commons, edited with a House green background to match), plus the House of Representatives chamber photo.</li>
-    <li><b>Editorial, archival and trading-card photography:</b> former-leader portraits, the four historical Vault Legend portraits (Paul Keating, John Howard, Gough Whitlam and Robert Menzies), and all 70 Campaign trading cards are drawn from Wikimedia Commons and attributed editorial and archival sources.</li>
+    <li><b>Editorial, archival and trading-card photography:</b> former-leader portraits, historical Vault Legend portraits, and Campaign trading cards are drawn from Wikimedia Commons and attributed editorial and archival sources.</li>
     <li><b>Party logos and placeholders:</b> Labor, Liberal, Centre Alliance and Community Strong Australia logos are Wikipedia placeholder files used only for identification; unpictured candidates use an illustrated placeholder portrait.</li></ul>
     <p class="status">Hover over any portrait to see its credit, or see the <a href="about.html#photo-credits">full About and credits page</a> for every Member, Senator and trading-card attribution.</p>
   </section>
 
   <section class="panel" aria-labelledby="h-list">
-    <div class="tools"><h2 id="h-list" style="margin-right:auto">Every seat</h2><input id="q" type="search" placeholder="Search seat or state" aria-label="Search seats"></div>
+    <div class="tools"><h2 id="h-list" style="margin-right:auto">Every seat</h2><div class="pgrp seatfilt" id="seatfilt" role="group" aria-label="Filter seats"><button type="button" class="chip on" data-f="all" aria-pressed="true">All</button><button type="button" class="chip" data-f="flip" aria-pressed="false">Changed hands</button><button type="button" class="chip" data-f="close" aria-pressed="false">Close (&lt;2%)</button><button type="button" class="chip" data-f="nonclassic" aria-pressed="false">Non-classic 2CP</button></div><input id="q" type="search" placeholder="Search seat or state" aria-label="Search seats"></div>
     <div class="tablewrap"><table><thead><tr><th data-s="n">Seat</th><th data-s="st">State</th><th data-s="inc">Held (2025)</th><th data-s="fav">Favourite</th><th data-s="pf">Chance</th><th>All parties</th></tr></thead><tbody id="tbody"></tbody></table></div>
   </section>
 
@@ -312,6 +312,7 @@
 <script src="assets/js/campaign-data2.js"></script>
 <script src="assets/js/campaign-data3.js"></script>
 <script src="assets/js/campaign-data4.js"></script>
+<script src="assets/js/campaign-data5.js"></script>
 <script src="assets/js/tierlist-data.js"></script>
 <script src="assets/js/card-art.js"></script>
 <script src="assets/js/campaign-economy.js"></script>

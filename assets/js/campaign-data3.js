@@ -100,6 +100,7 @@
   // ---- the promise ledger: a spending promise is an option that funds, subsidises, rebates or cuts a tax. Costs are rough, in billions.
   C.promiseRx = /\b(rebates?|subsid(y|ies|ise|ised)|bonus|co-?fund|co-?invest|fund(s|ed|ing)?|free|relief|tax cuts?|cut .{0,12}tax|grants?|invest|underwrite|build|guarantee|\$\d)/i;
   C.promiseNo = /\b(cut .{0,15}(spending|programs|public)|offsets?|savings|austerity|freeze|trim|reject|scrap .{0,12}subsid|end .{0,12}subsid)/i;
+  C.special = C.special || {};
   C.special.MONEY = { id: 'MONEY', t: 'Where’s the money?', k: 'Costings attack', q: 'Your rivals say your promises add up to about ${bn} billion with no way to pay for them. The story is leading every bulletin.', opts: [
     { x: 'Release independent costings, line by line.', cost: 20, e: { o: 0.3, pp: -20, f: ['PASSED_PBO_CLEAN'] }, h: 'Costings released: the numbers add up' },
     { x: 'Cut back the most expensive promise and own it.', e: { o: -0.2, u: -4, ledger: -0.35 }, h: 'Campaign trims its spending' },

@@ -255,4 +255,42 @@ test('cardNumberMap assigns No. 1 to rarest card type (Vault Legends) down to mo
   assert.equal(map.common_f, 8);
 });
 
+test('secret Australian Democrats Vault Legends cost 1000 Dust and stay hidden until KAP majority unlocks them', () => {
+  const chipp = { id: 'don_chipp', party: 'DEM', craftOnly: true, craftCost: 1000, secretVault: 'DEM' };
+  const nsd = { id: 'natasha_stott_despoja', party: 'DEM', craftOnly: true, craftCost: 1000, secretVault: 'DEM' };
+  const hawke = { id: 'bob_hawke', party: 'ALP', craftOnly: true };
+  const albo = { id: 'anthony_albanese', party: 'ALP' };
 
+  assert.equal(E.craftCost(chipp, 'F'), 1000);
+  assert.equal(E.craftCost(nsd, 'F'), 1000);
+  assert.equal(E.craftCost(hawke, 'A'), 500);
+
+  // Never eligible for standard packs
+  assert.deepEqual(E.packEligibleLeaders([albo, hawke, chipp, nsd]).map(x => x.id), ['anthony_albanese']);
+
+  // Locked by default
+  assert.equal(E.isDemUnlocked({ owned: {}, secrets: {} }, {}, []), false);
+  assert.equal(E.isDemUnlocked({ owned: {}, secrets: {} }, {}, [{ party: 'KAP', seats: 75, ab: false }]), false);
+  assert.equal(E.isDemUnlocked({ owned: {}, secrets: {} }, {}, [{ party: 'KAP', seats: 80, ab: true }]), false);
+  assert.deepEqual(E.visibleLeaders([albo, hawke, chipp, nsd], { DEM: false }).map(x => x.id), ['anthony_albanese', 'bob_hawke']);
+
+  // Unlocked via KAP majority in HoF, achievement, or secrets flag
+  assert.equal(E.isDemUnlocked({}, {}, [{ party: 'KAP', seats: 76, ab: false }]), true);
+  assert.equal(E.isDemUnlocked({}, { KATTER_MAJORITY: { at: '2028-01-01' } }, []), true);
+  assert.equal(E.isDemUnlocked({ secrets: { dem: 123 } }, {}, []), true);
+  assert.deepEqual(E.visibleLeaders([albo, hawke, chipp, nsd], { DEM: true }).map(x => x.id), ['anthony_albanese', 'bob_hawke', 'don_chipp', 'natasha_stott_despoja']);
+
+  // Crafting requires 1000 Dust
+  const fail = E.applyCraft({ owned: {}, dust: 900, foil: {}, crafted: {}, secrets: { dem: 1 } }, chipp, 'F', 5000);
+  assert.equal(fail.ok, false);
+  assert.equal(fail.shortfall, 100);
+  const ok = E.applyCraft({ owned: {}, dust: 1250, foil: {}, crafted: {}, secrets: { dem: 1 } }, chipp, 'F', 5000);
+  assert.equal(ok.ok, true);
+  assert.equal(ok.cost, 1000);
+  assert.equal(ok.state.dust, 250);
+  assert.equal(ok.state.owned.don_chipp, 5000);
+
+  // mergeCardProfiles preserves secrets union
+  const merged = E.mergeCardProfiles({ owned: {}, secrets: {} }, { owned: {}, secrets: { dem: 999 } });
+  assert.equal(merged.secrets.dem, 999);
+});

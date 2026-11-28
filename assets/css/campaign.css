@@ -80,6 +80,9 @@ body.cmp-open{overflow:hidden}
 .hs em{font:12px var(--mono);font-style:normal;color:var(--muted)}
 .hs em.up{color:var(--grn)}.hs em.dn{color:var(--alp)}
 .hs b.good{color:var(--grn)}.hs b.warn{color:var(--on)}.hs b.crit{color:var(--alp)}
+.hs.spill-warn{background:color-mix(in srgb,var(--alp) 8%,transparent);box-shadow:inset 0 -2px 0 var(--alp)}
+.hs.spill-warn .meter.u>i:first-child{background:var(--alp);animation:cmppulse 1.1s ease-in-out infinite}
+.hs em.u-warn{display:inline-block;margin-top:5px;padding:2px 6px;background:var(--alp);color:#fff;font:700 10px/1.35 var(--mono);letter-spacing:.04em;text-transform:uppercase;animation:cmppulse 1.4s ease-in-out infinite}
 .meter{position:relative;display:block;height:6px;background:var(--soft);margin-top:4px;border:1px solid var(--line)}
 .meter>i{position:absolute;top:0;bottom:0;left:0;background:var(--ink)}
 .meter.u>i:first-child{background:var(--accent)}
@@ -100,7 +103,7 @@ body.cmp-open{overflow:hidden}
   .cmp-hud{grid-template-columns:1fr;gap:8px}
   .hud-stats{grid-template-columns:repeat(4,minmax(0,1fr));border-left:0;border-top:1px solid var(--line);padding-top:8px}
   .hs{padding:0 8px}.hs:first-child{padding-left:0}.hs:last-child{border-right:0}
-  .hs b{font-size:22px}.hs em{display:none}.hs small{font-size:9px;letter-spacing:.08em}
+  .hs b{font-size:22px}.hs em{display:none}.hs em.u-warn{display:inline-block;font-size:9px;padding:1px 4px;line-height:1.25}.hs small{font-size:9px;letter-spacing:.08em}
   .hud-seats{display:flex}
   .hud-ph{width:36px;height:44px}.hw-t b{font-size:19px}
 }
@@ -131,7 +134,7 @@ body.cmp-open{overflow:hidden}
 /* the clipping (result of a choice) */
 .cmp-clip{background:var(--panel);border:1px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:16px 18px 18px;animation:cmpin .35s ease-out}
 @keyframes cmpin{from{opacity:0;transform:translateY(8px) rotate(-.4deg)}}
-@media (prefers-reduced-motion:reduce){.cmp-clip{animation:none}.cmp-track i.now{animation:none}}
+@media (prefers-reduced-motion:reduce){.cmp-clip{animation:none}.cmp-track i.now,.hs.spill-warn .meter.u>i:first-child,.hs em.u-warn{animation:none}}
 .clip-mast{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:3px double var(--rule);padding-bottom:8px;margin-bottom:10px}
 .xyzlogo{display:inline-block;font:900 13px/1 var(--display);letter-spacing:.04em;background:#c8102e;color:#fff;padding:5px 8px;text-transform:uppercase}
 .clip-date{font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
@@ -1237,8 +1240,11 @@ details.lo-col>summary strong::after{content:' +';font:400 18px var(--mono);colo
 /* front */
 .tc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 4px 0;padding:6px 6px 5px 9px;background:linear-gradient(180deg,var(--pc),var(--pd));color:#fff;border-radius:7px 7px 3px 3px;box-shadow:inset 0 -1px 0 rgba(0,0,0,.25)}
 .tc-top .lt-name{font:800 17px/1.1 var(--display);letter-spacing:-.01em;text-shadow:0 1px 0 rgba(0,0,0,.3);min-width:0}
-.cmp .tcard .lt-grade{position:relative;right:auto;top:auto;flex:none;width:30px;height:30px;border-radius:50%;font:900 15px/1 var(--display);color:#fff;background:var(--gc,#333);
-  box-shadow:0 0 0 2px #fff,0 0 0 4px var(--gc,#333),inset 0 2px 3px rgba(255,255,255,.45),inset 0 -2px 3px rgba(0,0,0,.25);text-shadow:0 1px 1px rgba(0,0,0,.35)}
+.cmp .tcard .lt-grade{position:relative;right:auto;top:auto;flex:none;width:auto;height:24px;padding:0 7px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;color:#fff;background:var(--gc,#333);
+  box-shadow:0 0 0 1.5px #fff,0 0 0 3px var(--gc,#333),inset 0 2px 3px rgba(255,255,255,.35),inset 0 -2px 3px rgba(0,0,0,.22)}
+.cmp .tcard .lt-grade .st-row{width:54px;height:10.5px;display:block;overflow:visible}
+.cmp .tcard .lt-grade .st-f{fill:#fff;stroke:#fff;stroke-width:.45}
+.cmp .tcard .lt-grade .st-e{fill:rgba(255,255,255,.16);stroke:rgba(255,255,255,.68);stroke-width:.85}
 .tc-art{position:relative;margin:6px 4px 0;aspect-ratio:5/4;border-radius:3px;overflow:hidden;background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--pc) 22%,var(--stock)) 0 7px,color-mix(in srgb,var(--pc) 12%,var(--stock)) 7px 14px);box-shadow:inset 0 0 0 2px var(--rk),inset 0 0 0 3px rgba(255,255,255,.6)}
 .tcard .tc-art .lt-ph{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 16%;filter:none;opacity:1;border:0}
 .tcard .tc-art .noph{
@@ -1465,16 +1471,16 @@ details.lo-col>summary strong::after{content:' +';font:400 18px var(--mono);colo
 /* every card exactly the same height: content can't push it taller */
 .tcard .tc-3d{height:475px;aspect-ratio:auto;min-height:0;max-height:475px}
 .tcard .tc-flip,.tcard .tc-face{min-height:0;max-height:100%}
-.tc-front .tc-moves{min-height:0;overflow:hidden}
+.tc-front .tc-moves{min-height:0;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
 .tc-more{white-space:nowrap;font-size:9.5px;letter-spacing:.04em}.tc-more>span:first-child{overflow:hidden;text-overflow:ellipsis}
   background:linear-gradient(125deg,#1d2b4a,#3a2b6b 35%,#8a2f4f 60%,#c9962e 85%,#1d2b4a);background-size:240% 240%;box-shadow:0 18px 40px -12px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,255,255,.25);animation:foil 5s linear infinite;
   clip-path:polygon(0 18px,6% 0,12% 18px,18% 0,24% 18px,30% 0,36% 18px,42% 0,48% 18px,54% 0,60% 18px,66% 0,72% 18px,78% 0,84% 18px,90% 0,96% 18px,100% 0,100% calc(100% - 14px),96% 100%,92% calc(100% - 14px),88% 100%,84% calc(100% - 14px),80% 100%,76% calc(100% - 14px),72% 100%,68% calc(100% - 14px),64% 100%,60% calc(100% - 14px),56% 100%,52% calc(100% - 14px),48% 100%,44% calc(100% - 14px),40% 100%,36% calc(100% - 14px),32% 100%,28% calc(100% - 14px),24% 100%,20% calc(100% - 14px),16% 100%,12% calc(100% - 14px),8% 100%,4% calc(100% - 14px),0 100%)}
   background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.0) 0 8deg,var(--ray,rgba(255,255,255,.22)) 8deg 14deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%)}
 /* card text, one size for every card */
-.cmp .tcard .tc-moves .pk{font-size:12.5px;line-height:1.38}
-.cmp .tcard .tc-moves{gap:5px;padding:7px 9px}
+.cmp .tcard .tc-moves .pk{font-size:12px;line-height:1.33}
+.cmp .tcard .tc-moves{gap:4px;padding:6px 9px}
 .tc-back .tc-traits li{font-size:10.5px}.tc-back .tc-traits b{font-size:11px}.tc-fx{font-size:9px}
-.tc-front .tc-art{height:176px}.tc-back .tc-bsec{margin-top:4px}
+.tc-front .tc-art{height:172px}.tc-back .tc-bsec{margin-top:4px}
 
 /* =====================================================================
    Leader pack: swipe to tear, the card comes out face down, turn it over
@@ -1941,7 +1947,7 @@ html:not(.claude-host) .cmp [data-a="board"],html:not(.claude-host) .pf-cloud{di
 }
 .cmp-pcols.one .cmp-pcol>.lt-grp{grid-column:1/-1;align-self:start}
 /* Mark Latham's grade wears an L plate (2004 "Latham and the economy" billboards) */
-.lt-grade.g-lplate,.cmp .tcard .lt-grade.g-lplate{border-radius:3px!important;background:#ffd400!important;color:#111!important;font:900 17px/1 Arial,Helvetica,sans-serif!important;box-shadow:0 0 0 2px #111,0 1px 3px rgba(0,0,0,.4)!important;text-shadow:none!important}
+.lt-grade.g-lplate,.cmp .tcard .lt-grade.g-lplate{width:30px!important;height:30px!important;border-radius:3px!important;background:#ffd400!important;color:#111!important;font:900 17px/1 Arial,Helvetica,sans-serif!important;box-shadow:0 0 0 2px #111,0 1px 3px rgba(0,0,0,.4)!important;text-shadow:none!important}
 .lt-grade.g-lplate::before,.lt-grade.g-lplate::after{display:none!important}
 .lt-grade.g-lplate{display:grid!important;place-items:center!important;padding:0!important}
 .lt-grade.g-lplate .lp-l{width:78%;height:78%;display:block;fill:#111}
@@ -2030,7 +2036,12 @@ html:not(.claude-host) .cmp [data-a="board"],html:not(.claude-host) .pf-cloud{di
 .bds-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px}
 .bds-no{font:700 10.5px var(--mono);letter-spacing:.08em;color:#6b6455}
 .bd-slot.missing .bds-no{color:var(--muted)}
-.bds-g{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font:800 11px/1 var(--display)}
+.bds-g{display:inline-flex;align-items:center;justify-content:center;height:18px;padding:0 5px;border-radius:999px;color:#fff}
+.bds-g .st-row{width:46px;height:9px;display:block}
+.bds-g .st-f{fill:#fff}
+.bds-g .st-e{fill:none;stroke:rgba(255,255,255,.55);stroke-width:1.15}
+.bds-g.g-lplate{width:20px;height:20px;padding:0;border-radius:3px;background:#ffd200!important;color:#111!important;box-shadow:inset 0 0 0 1.5px #111}
+.bds-g.g-lplate .lp-l{width:13px;height:13px;fill:#111;display:block}
 .bd-slot.missing .bds-g{filter:grayscale(.85);opacity:.72}
 .bds-art{position:relative;display:block;width:100%;aspect-ratio:4/3;border-radius:4px;overflow:hidden;background:color-mix(in srgb,var(--pc) 16%,#efe7d2)}
 .bds-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%}
@@ -2213,17 +2224,24 @@ html:not(.claude-host) .cmp [data-a="board"],html:not(.claude-host) .pf-cloud{di
    Two-Tier Cosmetic Foil Upgrades (Platinum Brushed Chrome & Prism)
    ===================================================================== */
 
-/* Allow 7 party tabs (including KAP) to fit cleanly without clipping */
-@media (min-width:641px) and (max-width:980px){
+/* Allow 7-8 party tabs (including KAP and unlocked Australian Democrats) to wrap cleanly without clipping */
+@media (min-width:641px){
   .cmp .lf-tabs{flex-wrap:wrap}
 }
 
-/* Toolbar Dust readout & KAP card-back monogram */
+/* Toolbar Dust readout & KAP/NAT/DEM card-back monograms */
 .ct-dust{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:2px 7px;border-left:1px solid color-mix(in srgb,currentColor 28%,transparent);font:700 11px var(--mono);letter-spacing:.03em;color:inherit}
 .cmp .ct-btn.on .ct-dust{color:#f5da8b;border-left-color:rgba(245,218,139,.38)}
 .ct-dust::before{content:"";width:7px;height:7px;transform:rotate(45deg);background:linear-gradient(135deg,#9f7822,#f2d27a);box-shadow:0 0 0 1px rgba(138,100,20,.65);flex:none}
 .tc-kap-crest{display:inline-grid;place-items:center;width:36px;height:28px;border-radius:4px;border:1.5px solid rgba(255,255,255,.78);background:rgba(0,0,0,.22);color:#fff;font:900 11px/1 var(--mono);letter-spacing:.08em;flex:none}
 .tc-nat-crest{display:inline-grid;place-items:center;width:36px;height:28px;border-radius:4px;border:1.5px solid #f2c94c;background:rgba(0,0,0,.24);color:#f8df86;font:900 11px/1 var(--mono);letter-spacing:.08em;flex:none;box-shadow:inset 0 0 0 1px rgba(242,201,76,.22)}
+.tc-dem-crest{display:inline-grid;place-items:center;width:36px;height:28px;border-radius:4px;border:1.5px solid #f7d96b;background:rgba(22,17,8,.42);color:#ffe996;font:900 11px/1 var(--mono);letter-spacing:.08em;flex:none;box-shadow:inset 0 0 0 1px rgba(247,217,107,.28)}
+.verdict-secret-unlock{margin:16px 0;padding:16px 18px;border-radius:8px;border:1.5px solid #c9962e;background:linear-gradient(135deg,#1d1810 0%,#2b2213 55%,#1b160f 100%);color:#f7eed9;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;box-shadow:0 10px 24px -12px rgba(20,14,4,.55)}
+.verdict-secret-unlock .vsu-copy{flex:1 1 320px;min-width:0}
+.verdict-secret-unlock .kick{color:#f2cb67;margin-bottom:3px}
+.verdict-secret-unlock h4{margin:0 0 4px;font:800 20px/1.15 var(--disp,var(--display));color:#fff7e2}
+.verdict-secret-unlock p{margin:0;font-size:14px;line-height:1.45;color:rgba(247,238,217,.88)}
+.verdict-secret-unlock button{flex:none;background:#e4b542;border-color:#e4b542;color:#17130c;font-weight:700}
 
 /* ---- Vault Legend Mythic Frame (Obsidian & Burnished Antique Brass) ---- */
 .tcard.r-V{
