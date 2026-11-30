@@ -37,9 +37,9 @@
         <span class="fr-go"><span class="gl">Open the sandbox</span><span class="gs">Open</span> <i aria-hidden="true">→</i></span></button>
       <button type="button" class="fr-card fr-a" data-go="campaign" aria-describedby="fr-d2">
         <span class="fr-art fr-ldrart"><span class="fr-faces" id="frfaces" aria-hidden="true"></span><span class="fr-cap">Five weeks. Twenty-five calls. One count.</span></span>
-        <span class="fr-tag">Campaign mode</span><b class="fr-t">Fight the campaign</b>
-        <span class="fr-d" id="fr-d2">Lead one of 70 leaders through debates, doorstops, scandals and a hung parliament. Every call moves the vote, and the full model counts the result.</span>
-        <span class="fr-feat"><span><b>70</b> leaders</span><span><b>157</b> honours</span><span><b>Daily</b> challenge</span></span>
+        <span class="fr-tag">Campaign Mode</span><b class="fr-t">Fight the campaign</b>
+        <span class="fr-d" id="fr-d2">Lead one of 114 leaders through debates, doorstops, scandals and a hung parliament. Every call moves the vote, and the full model counts the result.</span>
+        <span class="fr-feat"><span><b>114</b> leaders</span><span><b>205</b> honours</span><span><b>Daily</b> challenge</span></span>
         <span class="fr-go"><span class="gl">Start a campaign</span><span class="gs">Play</span> <i aria-hidden="true">→</i></span></button>
     </div>
     <div class="fr-quick fr-a" id="frquick">
@@ -68,7 +68,7 @@
       <div class="ctl"><label for="preset">Start from a scenario</label><select id="preset"></select></div>
       <details class="sub" id="g-share"><summary>Share or load a scenario</summary>
         <p class="hint">Copy the code (or link) to send someone exactly what you've set up. Paste a code here to load it.</p>
-        <div class="sharebox"><input id="code" type="text" aria-label="Scenario code" placeholder="Scenario code"><button id="copy" type="button" class="ghost">Copy</button><button id="load" type="button" class="ghost">Load</button></div>
+        <div class="sharebox"><input id="code" type="text" aria-label="Scenario code or link" placeholder="Scenario code or link"><button id="copylink" type="button" class="ghost">Copy link</button><button id="copy" type="button" class="ghost">Copy code</button><button id="load" type="button" class="ghost">Load</button></div>
         <span class="status" id="shareMsg"></span></details>
       <details class="grp" open id="g-prim"><summary><span>First preferences</span><em class="chg" data-g="prim"></em></summary>
         <p class="hint">Points added to each party's national vote, on top of the current poll average.</p>
@@ -90,8 +90,10 @@
           <div class="ctl"><label for="coa">Coalition voters putting One Nation ahead of Labor <output id="coaO"></output></label><input id="coa" type="range" min="0.3" max="0.9" step="0.01"></div>
           <div class="ctl"><label for="pfOn">One Nation voters putting the Coalition ahead of Labor <output id="pfOnO"></output></label><input id="pfOn" type="range" min="0.4" max="0.95" step="0.01"></div>
           <div class="ctl"><label for="pfGrn">Greens voters putting Labor ahead of the right <output id="pfGrnO"></output></label><input id="pfGrn" type="range" min="0.5" max="0.95" step="0.01"></div>
+          <div class="ctl"><label for="pfInd">Teal and independent voters putting Labor ahead of the Coalition <output id="pfIndO"></output></label><input id="pfInd" type="range" min="0.3" max="0.85" step="0.01"></div>
           <div class="ctl"><label for="pfLg">Labor and Greens voters putting the Coalition ahead of One Nation <output id="pfLgO"></output></label><input id="pfLg" type="range" min="-0.3" max="0.2" step="0.01"></div>
           <div class="ctl"><label for="pfMin">Minor-party preferences to One Nation <output id="pfMinO"></output></label><input id="pfMin" type="range" min="0.5" max="2" step="0.05"></div>
+          <div class="ctl"><button type="button" class="ghost" id="pfReset">Reset preferences to 2025 flows</button></div>
           <div class="ctl"><label for="regf">Flows by seat type</label><select id="regf"><option value="1">Vary by seat type (default)</option><option value="0">Same everywhere</option></select><p class="desc">One Nation and Coalition voters swap preferences more tightly in regional seats; Greens voters favour Labor more strongly in the inner cities.</p></div>
           <div class="ctl"><label for="split">Liberal v National contests</label><select id="split"><option value="0">As in 2025</option><option value="1">Both stand in Coalition-held regional seats</option></select></div>
         </div></details>
@@ -123,7 +125,7 @@
 <div class="sbx-scrim" id="sbxscrim" hidden></div>
 <div class="wrap">
   <header class="mast">
-    <div class="ph-kick">Australia 2028 · The sandbox</div>
+    <div class="ph-kick">Australia 2028 · The Sandbox</div>
     <h1>Run the election</h1>
     <p class="ph-dek">Move the polls, swap the leaders, add events. Every seat recalculates.</p>
     <nav class="mast-nav" aria-label="On this page"><span class="mn-k">On this page</span><a href="#h-odds">Forecast</a><a href="#h-map">Seat map</a><a href="#h-art">The result</a><a href="#h-watch">Seats to watch</a><a href="#h-sen">Senate</a></nav>
@@ -209,7 +211,7 @@
       <details class="panel drop" aria-labelledby="h-night" hidden style="display:none">
         <summary><h2 id="h-night">Election night mode</h2><span class="dsub" id="nightsum"></span></summary>
         <p class="status">Call seats as results come in. Called seats are locked to that winner and every other seat is re-forecast around them.</p>
-        <div class="closes" aria-label="When polls close"><span class="fig">Polls close</span><span><b>6:00pm AEST</b> NSW · Vic · Qld · Tas · ACT</span><span><b>6:30pm AEST</b> SA · NT <small>(6pm local)</small></span><span><b>8:00pm AEST</b> WA <small>(6pm local)</small></span></div>
+        <div class="closes" aria-label="When polls close"><span class="fig">Polls close</span><span><b>6:00pm AEST</b> NSW · Vic · Qld · Tas · ACT</span><span><b>6:30pm AEST</b> SA · NT <small>(6:00pm local)</small></span><span><b>8:00pm AEST</b> WA <small>(6:00pm local)</small></span></div>
         <div class="callrow"><input id="callq" list="seatlist" placeholder="Seat" aria-label="Seat to call"><datalist id="seatlist"></datalist><select id="callp" aria-label="Winner"></select><button id="callbtn" type="button">Call seat</button></div>
         <div class="ovlist" id="calls"></div>
         <div class="btns" style="margin-top:8px"><button id="callclear" type="button" class="ghost">Clear all calls</button></div>
@@ -276,29 +278,28 @@
   <section aria-labelledby="h-how" class="article how" id="how"></section>
 
   <section aria-labelledby="h-about" class="article how" id="about">
-    <h2 class="art" id="h-about">About this page</h2>
-    <p>An independent, non-commercial election simulator. It is not affiliated with any political party, pollster, broadcaster, the Parliament of Australia or the Australian Electoral Commission. <b>XYZ News</b> and its reporters are fictional, every result is a simulation rather than a prediction, and the news stories contain no real quotes.</p>
+    <h2 class="art" id="h-about">About the simulator</h2>
+    <p>An independent, non-commercial Australian federal election simulator with two modes: <b>The Sandbox</b> (seat-by-seat House and Senate Monte Carlo simulation and results-night replay) and <b>Campaign Mode</b> (114 playable leaders, including 15 craft-only Vault Legends, across a five-week campaign). It is not affiliated with any political party, pollster, broadcaster, the Parliament of Australia or the Australian Electoral Commission. <b>XYZ News</b> and its reporters are fictional, every result is a simulation rather than a prediction, and the news stories contain no real quotes.</p>
     <h3 class="art">Sources</h3>
     <ul><li><b>Results and boundaries:</b> Australian Electoral Commission, 2025 House and Senate results, preference flows and electoral boundaries.</li>
-    <li><b>Polls:</b> published national opinion polls to November 2026 (listed under Polls and data) and the DemosAU seat-by-seat MRP poll, August–September 2026.</li>
-    <li><b>Seat profiles:</b> ABS 2021 Census and ATO HELP-debt statistics by electorate.</li>
-    <li><b>Leaders, party changes and factions:</b> Wikipedia (including its Labor Left, Labor Right, Moderates, National Right and Centre Right pages) and news reports, checked November 2026.</li></ul>
-    <h3 class="art">Credits</h3>
+    <li><b>Polls:</b> published national opinion polls to November 2026 (see <a href="data.html">Polls and data</a>) and the DemosAU seat-by-seat MRP poll, August–September 2026.</li>
+    <li><b>Seat profiles:</b> ABS 2021 Census (35 electorate measures) and ATO HELP-debt statistics by electorate.</li>
+    <li><b>Leaders, party changes and factions:</b> parliamentary records, Wikipedia factional listings (Labor Left, Labor Right, Moderates, Centre Right and National Right) and news reports, checked November 2026.</li></ul>
+    <h3 class="art">Image credits</h3>
     <ul><li><b>Members and Senators</b> (and former Members Sussan Ley, Bill Shorten, Josh Frydenberg, Warren Truss, Adam Bandt, Cathy McGowan and Kerryn Phelps): official portraits, &copy; Commonwealth of Australia, AUSPIC / Department of Parliamentary Services, from the Parliament of Australia website under CC BY-NC-ND 4.0, shown unaltered.</li>
-    <li><b>Malcolm Turnbull and Robbie Katter:</b> photos from Wikimedia Commons, with the background, lighting and framing edited to match.</li>
-    <li><b>Party logos:</b> the Labor, Liberal, Centre Alliance and Community Strong Australia logos are Wikipedia placeholder files, used only to identify the parties.</li>
-    <li><b>House of Representatives chamber:</b> photo from Wikimedia Commons (File:Australian House of Representatives - Parliament of Australia.jpg).</li>
-    <li><b>Placeholders:</b> anyone else is shown with an illustrated placeholder portrait.</li></ul>
-    <p class="status">Hover over any photo to see its credit.</p>
+    <li><b>Wikimedia Commons and adapted portraits:</b> Malcolm Turnbull and Robbie Katter (Wikimedia Commons, edited with a House green background to match), plus the House of Representatives chamber photo.</li>
+    <li><b>Editorial, archival and trading-card photography:</b> former-leader portraits, historical Vault Legend portraits, and Campaign trading cards are drawn from Wikimedia Commons and attributed editorial and archival sources.</li>
+    <li><b>Party logos and placeholders:</b> Labor, Liberal, Centre Alliance and Community Strong Australia logos are Wikipedia placeholder files used only for identification; unpictured candidates use an illustrated placeholder portrait.</li></ul>
+    <p class="status">See the <a href="about.html#photo-credits">full About and credits page</a> for every Member, Senator and trading-card attribution, or flip any trading card in Campaign Mode to see its credit on the back.</p>
   </section>
 
   <section class="panel" aria-labelledby="h-list">
-    <div class="tools"><h2 id="h-list" style="margin-right:auto">Every seat</h2><input id="q" type="search" placeholder="Search seat or state" aria-label="Search seats"></div>
+    <div class="tools"><h2 id="h-list" style="margin-right:auto">Every seat</h2><div class="pgrp seatfilt" id="seatfilt" role="group" aria-label="Filter seats"><button type="button" class="chip on" data-f="all" aria-pressed="true">All</button><button type="button" class="chip" data-f="flip" aria-pressed="false">Changed hands</button><button type="button" class="chip" data-f="close" aria-pressed="false">Close (&lt;2%)</button><button type="button" class="chip" data-f="nonclassic" aria-pressed="false">Non-classic 2CP</button></div><input id="q" type="search" placeholder="Search seat or state" aria-label="Search seats"></div>
     <div class="tablewrap"><table><thead><tr><th data-s="n">Seat</th><th data-s="st">State</th><th data-s="inc">Held (2025)</th><th data-s="fav">Favourite</th><th data-s="pf">Chance</th><th>All parties</th></tr></thead><tbody id="tbody"></tbody></table></div>
   </section>
 
   <div class="methnote">
-    <p><a href="#about">About this page</a> · Prototype built from the Excel simulator (v35). Senate: party-level count in each state using the spreadsheet's Senate vote shares and preference assumptions; continuing senators from the 2025 election. Baseline: AEC 2025 results, national polls to early November 2026, and the DemosAU MRP (Aug-Sep 2026) seat estimates scaled to the current poll average; survey-based preference flows. Event sizes are judgement-based. The full model has more settings than this page. Not affiliated with any party or pollster.</p>
+    <p><a href="about.html">About and credits</a> · Baseline built from AEC 2025 House and Senate results, national opinion polls to early November 2026 (polls through late November are listed under Polls and data), and DemosAU MRP (August–September 2026) seat estimates scaled to the current poll average, with 2025-fitted preference flows. Senate counts model party-level quotas by state alongside continuing 2025 senators. Leader and event effects are judgement-based. Independent, non-commercial simulator; not affiliated with any party, pollster or electoral authority.</p>
   </div>
 <div id="ntipwrap" style="position:fixed;inset:0;pointer-events:none;z-index:70"><div class="maptip" id="ntip" hidden></div></div>
 </div>
@@ -313,8 +314,10 @@
 <script src="assets/js/campaign-data2.js"></script>
 <script src="assets/js/campaign-data3.js"></script>
 <script src="assets/js/campaign-data4.js"></script>
+<script src="assets/js/campaign-data5.js"></script>
 <script src="assets/js/tierlist-data.js"></script>
 <script src="assets/js/card-art.js"></script>
+<script src="assets/js/campaign-photos.js"></script>
 <script src="assets/js/campaign-economy.js"></script>
 <script src="assets/js/campaign-vault.js"></script>
 <script src="assets/js/campaign-achievements.js"></script>

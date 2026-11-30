@@ -5,7 +5,7 @@
   const root = document.documentElement, $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const mk = () => { if (window.SiteBar) SiteBar.mark(); };
   const show = () => { fr.hidden = false; root.classList.add('fr-on'); fr.scrollTop = 0; if (painted) playMap(); paint(); mk(); const h = $('fr-h'); if (h) h.focus({ preventScroll: true }); };
-  const hide = hash => { fr.hidden = true; root.classList.remove('fr-on'); try { history.replaceState(null, '', hash); } catch (e) {} mk(); };
+  const hide = hash => { const w = document.querySelector('.wrap'); if (w && !fr.hidden) { w.classList.remove('pg-in'); void w.offsetWidth; w.classList.add('pg-in'); setTimeout(() => w.classList.remove('pg-in'), 600); } clearTimeout(loopT); fr.hidden = true; root.classList.remove('fr-on'); try { history.replaceState(null, '', hash); } catch (e) {} mk(); };
   if (window.SiteBar) SiteBar.mount(fr); if (window.SiteBar) SiteBar.mountFoot(fr.querySelector('.fr-in'));
   const ready = () => window.CampaignMode && window.APP && window.APP.getR && window.APP.getR();
   const whenReady = (fn, btn) => { if (ready()) return fn(); if (btn) btn.classList.add('wait'); const t = setInterval(() => { if (ready()) { clearInterval(t); if (btn) btn.classList.remove('wait'); fn(); } }, 100); };
@@ -26,14 +26,18 @@
     const n = { ALP: 0, LNP: 0, GRN: 0, ONP: 0, IND: 0 }; cen.forEach(g => { n[KEY(g)]++; });
     const pc = x => Math.round(x * 100), ov = $('frov'), NM = { ALP: 'Labor', LNP: 'Coalition', ONP: 'One Nation', GRN: 'Greens', IND: 'Others' }, CL = { ALP: 'alp', LNP: 'coa', ONP: 'on', GRN: 'grn', IND: 'ind' };
     if (ov) { ov.innerHTML = `<span class="fo-p"><b>${pc(r.pA)}%</b> <span data-info="@majority">Labor majority</span></span><span class="fo-p"><b>${pc(r.pH)}%</b> <span data-info="@hung">hung parliament</span></span><span class="fo-p"><b>${pc(r.pC)}%</b> <span data-info="@majority">Coalition majority</span></span>
-      <span class="fo-bar" role="img" aria-label="Projected seats: ${Object.keys(n).map(k => NM[k] + ' ' + n[k]).join(', ')}">${Object.keys(n).filter(k => n[k]).map(k => `<i style="flex:${n[k]};background:var(--${CL[k]})" title="${NM[k]} ${n[k]}"></i>`).join('')}<u aria-hidden="true"></u></span>
-      <span class="fo-seats">${Object.keys(n).filter(k => n[k]).map(k => `<span style="--c:var(--${CL[k]})"><b>${n[k]}</b> ${NM[k]}</span>`).join('')}</span>`; if (window.SiteBar) SiteBar.infoize(ov); } }
+      <span class="fo-bar" role="img" aria-label="Projected seats: ${Object.keys(n).map(k => NM[k] + ' ' + n[k]).join(', ')}">${Object.keys(n).filter(k => n[k]).map(k => `<i style="flex:1 1 0;background:var(--${CL[k]})" data-f="${n[k]}" title="${NM[k]} ${n[k]}"></i>`).join('')}<u aria-hidden="true"></u></span>
+      <span class="fo-seats">${Object.keys(n).filter(k => n[k]).map(k => `<span style="--c:var(--${CL[k]})"><b>${n[k]}</b> ${NM[k]}</span>`).join('')}</span>`; if (window.SiteBar) SiteBar.infoize(ov);
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches, bars = [...ov.querySelectorAll('.fo-bar i[data-f]')];
+      if (still) bars.forEach(i => { i.style.flexGrow = i.dataset.f; }); else requestAnimationFrame(() => requestAnimationFrame(() => bars.forEach(i => { i.style.flexGrow = i.dataset.f; })));
+      if (!still) ov.querySelectorAll('.fo-p b, .fo-seats b').forEach((b, k) => { const m = /^(\d+)(%?)$/.exec(b.textContent); if (!m) return; const end = +m[1], t0 = performance.now() + k * 60, d = 1100;
+        const f = t => { const q = Math.max(0, Math.min(1, (t - t0) / d)); b.textContent = Math.round(end * (1 - Math.pow(1 - q, 3))) + m[2]; if (q < 1) requestAnimationFrame(f); }; b.textContent = '0' + m[2]; requestAnimationFrame(f); }); } }
   const pt = setInterval(() => { paint(); if (painted) clearInterval(pt); }, 250);
 
   // the map plays out one election night: a fresh result each time, drawn from each seat's chances in the model with a
   // national lean per party (so a good night for a party shows up across the map), called east to west, safe seats first.
   // One style write per seat; the browser's own transitions do the animating, and a light timer keeps the tally.
-  let mapT = null;
+  let mapT = null, loopT = null;
   function playMap() { if (!hexEl || !ready()) return; const r = APP.getR(), D = APP.D, P = APP.P, prob = r.prob; if (!prob) return;
     const paths = [...hexEl.querySelectorAll('path[data-i]')], still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
@@ -49,7 +53,7 @@
     const tick = () => { const el = performance.now() - t0, n = { ALP: 0, LNP: 0, ONP: 0, GRN: 0, IND: 0 }; let k = 0;
       for (const [v, i] of order) { if (v > el) break; n[KEY(win[i])]++; k++; }
       if (tal) tal.innerHTML = `<span class="ft-k">${k < 150 ? `Counting · ${k} of 150` : 'This run’s result'}</span>` + KEYS.filter(x => n[x]).sort((a, b) => n[b] - n[a]).map(x => `<span style="--c:var(--${CL[x]})"><b>${n[x]}</b> ${NM[x]}</span>`).join('');
-      if (k >= 150) { clearInterval(mapT); mapT = null; } };
+      if (k >= 150) { clearInterval(mapT); mapT = null; clearTimeout(loopT); if (span) loopT = setTimeout(() => { if (!fr.hidden && !document.hidden) playMap(); }, 7000); } };
     tick(); if (span) mapT = setInterval(tick, 180); }
 
   // the campaign's faces, and the quick starts
@@ -62,7 +66,7 @@
   const pre = $('frpre'), sp = $('preset'); if (pre && sp) pre.innerHTML = sp.innerHTML;
   const note = $('frnote'); try { const r = JSON.parse(localStorage.getItem('es2028_campaign_run_v2') || 'null'); if (note && r && !['ENDED', 'FAILED'].includes(r.phase)) note.hidden = false; } catch (e) {}
 
-  const play = (id, btn) => whenReady(() => { const L = id === 'random' || !C.leaders.some(l => l.id === id) ? C.leaders[Math.floor(Math.random() * C.leaders.length)] : C.leaders.find(l => l.id === id); hide('#campaign'); window.CampaignMode.start(L.id); }, btn);
+  const play = (id, btn) => whenReady(() => { const pool = C.leaders.filter(l => !l.craftOnly && !l.secretVault); const L = id === 'random' || !C.leaders.some(l => l.id === id) ? pool[Math.floor(Math.random() * pool.length)] : C.leaders.find(l => l.id === id); hide('#campaign'); window.CampaignMode.start(L.id); }, btn);
   const openPreset = (name, btn) => whenReady(() => { hide('#sim'); const s2 = $('preset'); if (s2 && [...s2.options].some(o => o.value === name)) { s2.value = name; s2.dispatchEvent(new Event('change', { bubbles: true })); }
     const t = $('h-sand') || document.querySelector('.mast h1'); if (t) { t.scrollIntoView({ block: 'start' }); t.focus({ preventScroll: true }); } }, btn);
   fr.addEventListener('click', e => {
@@ -80,6 +84,6 @@
   const home = $('homelink'); if (home) home.addEventListener('click', e => { e.preventDefault(); try { history.replaceState(null, '', '#home'); } catch (x) {} show(); });
   window.addEventListener('hashchange', () => { if (location.hash === '#home') show(); });
   document.addEventListener('keydown', e => { if (!fr.hidden && e.key === 'Escape') hide('#sim'); });
-  { const m = /^#play=(.+)$/.exec(location.hash), n = /^#sim=(.+)$/.exec(location.hash); if (m) play(decodeURIComponent(m[1])); else if (n) openPreset(decodeURIComponent(n[1])); }
+  { const m = /^#play=(.+)$/.exec(location.hash), n = /^#sim=(.+)$/.exec(location.hash); if (m) play(decodeURIComponent(m[1])); else if (n) openPreset(decodeURIComponent(n[1])); else if (location.hash.startsWith('#s=')) hide(location.hash); }
   if (!fr.hidden) { const h = $('fr-h'); if (h) h.focus({ preventScroll: true }); }
 })();

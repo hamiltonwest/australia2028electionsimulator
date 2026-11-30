@@ -166,12 +166,13 @@
     return mism;
   }
   // preference settings pf = {onCoa: share of One Nation preferences to the Coalition (v Labor), grnAlp: share of Greens preferences to Labor,
-  // lg: shift in Labor/Greens voters ranking the Coalition above One Nation, minorOn: multiplier on minor-party flows to One Nation}
+  // indAlp: share of teal and independent preferences to Labor (v the Coalition), lg: shift in Labor/Greens voters ranking the Coalition above One Nation, minorOn: multiplier on minor-party flows to One Nation}
   function adjustFlows(D, pf) {
     if (!pf) return D;
     const X = Object.create(D);
     X.MC = D.MC.map(r => r.slice());
     if (pf.onCoa != null) { const r = X.MC[3], s = r[0] + r[1]; r[1] = s * pf.onCoa; r[0] = s * (1 - pf.onCoa); }
+    if (pf.indAlp != null) { const r = X.MC[4], t = r[0] + r[1]; r[0] = t * pf.indAlp; r[1] = t * (1 - pf.indAlp); }
     if (pf.grnAlp != null) { const o = D.MC[2], r = X.MC[2], s = o[0] + o[1] + o[3], ot = o[1] + o[3]; r[0] = s * pf.grnAlp; r[1] = s * (1 - pf.grnAlp) * (ot > 0 ? o[1] / ot : 0.5); r[3] = s * (1 - pf.grnAlp) * (ot > 0 ? o[3] / ot : 0.5); }
     const m = pf.minorOn == null ? 1 : pf.minorOn;
     if (m !== 1) {

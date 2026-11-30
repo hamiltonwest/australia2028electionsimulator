@@ -7,17 +7,17 @@
 
   // ---- the new sides. The Greens play as party group 2; the teals as the independents (group 4, with Community Strong counted in)
   C.PARTIES.GRN = { n: 'Greens', ldr: 'Greens', g: [2], c: 'grn', cross: true };
-  C.PARTIES.IND = { n: 'Teal independents', ldr: 'Community Strong', setLdr: false, g: [4], c: 'ind', cross: true };
+  C.PARTIES.IND = { n: 'Teal Independents', ldr: 'Community Strong', setLdr: false, g: [4], c: 'ind', cross: true };
   C.leaders.push(
-    { id: 'david_shoebridge', name: 'David Shoebridge', party: 'GRN', inc: true, mates: ['Larissa Waters'], deb: 1, pp: 3, unity: 74,
-      plus: ['Renters’ champion', '+3 Political Power a turn; housing and renters choices land 25% harder for you.'], pos: { tag: { HOUSING: 1.25 } },
-      minus: ['Senate firebrand', 'Setbacks in outer-suburban and provincial seats hit 30% harder.'], neg: { r: { OUT: 1.3, PROV: 1.3 } } },
+    { id: 'david_shoebridge', name: 'David Shoebridge', party: 'GRN', inc: true, mates: ['Steph Hodgins-May'], deb: 1, pp: 3, unity: 74,
+      plus: ['Renters’ champion', '+3 Political Power a turn; housing and renters choices land 25% harder for you.'], pos: { all: 0.75, tag: { HOUSING: 1.25 } },
+      minus: ['Senate firebrand', 'Setbacks in outer-suburban and provincial seats hit 30% harder. Firebrand-rhetoric backlash: your gains land 25% weaker and setbacks hit 33% harder.'], neg: { all: 1.33, r: { OUT: 1.3, PROV: 1.3 } } },
     { id: 'zali_steggall', name: 'Zali Steggall', party: 'IND', inc: true, mates: ['Allegra Spender'], deb: 2, pp: 2, unity: 70,
-      plus: ['Warringah veteran', 'Teal-seat preferences 4 points stronger; +1 on debate checks.'], pf: { ind: 4 },
-      minus: ['No party machine', 'Outer-suburban and rural setbacks hit 30% harder.'], neg: { r: { OUT: 1.3, RUR: 1.3 } } },
+      plus: ['Warringah veteran', 'Teal-seat preferences 4 points stronger; +1 on debate checks.'], pos: { all: 0.8 }, pf: { ind: 4 },
+      minus: ['No party machine', 'Outer-suburban and rural setbacks hit 30% harder. Crossbench isolation: your gains land 20% weaker and setbacks hit 25% harder.'], neg: { all: 1.25, r: { OUT: 1.3, RUR: 1.3 } } },
     { id: 'allegra_spender', name: 'Allegra Spender', party: 'IND', inc: true, mates: ['Monique Ryan'], deb: 1, pp: 4, unity: 72,
-      plus: ['Wentworth economist', '+4 Political Power a turn; +1 on economy and tax checks.'], debTag: { ECONOMY: 1, TAX: 1 },
-      minus: ['Inner-city ceiling', 'Rural and provincial setbacks hit 35% harder.'], neg: { r: { RUR: 1.35, PROV: 1.35 } } }
+      plus: ['Wentworth economist', '+4 Political Power a turn; +1 on economy and tax checks.'], pos: { all: 0.8 }, debTag: { ECONOMY: 1, TAX: 1 },
+      minus: ['Inner-city ceiling', 'Rural and provincial setbacks hit 35% harder. Donor-dynasty suspicion: your gains land 20% weaker and setbacks hit 25% harder.'], neg: { all: 1.25, r: { RUR: 1.35, PROV: 1.35 } } }
   );
   // win conditions, set against where each side starts: the Greens on no House seats in the baseline projection, the teals on about eight
   C.tiers.GRN = [['Greenslide', r => r.seats.GRN >= 6], ['A real bloc', r => r.seats.GRN >= 4], ['Back in the House', r => r.seats.GRN >= 2], ['Clinging on', () => true]];   // 4–5 seats is a good night; 6+ a Greenslide
@@ -100,6 +100,7 @@
   // ---- the promise ledger: a spending promise is an option that funds, subsidises, rebates or cuts a tax. Costs are rough, in billions.
   C.promiseRx = /\b(rebates?|subsid(y|ies|ise|ised)|bonus|co-?fund|co-?invest|fund(s|ed|ing)?|free|relief|tax cuts?|cut .{0,12}tax|grants?|invest|underwrite|build|guarantee|\$\d)/i;
   C.promiseNo = /\b(cut .{0,15}(spending|programs|public)|offsets?|savings|austerity|freeze|trim|reject|scrap .{0,12}subsid|end .{0,12}subsid)/i;
+  C.special = C.special || {};
   C.special.MONEY = { id: 'MONEY', t: 'Where’s the money?', k: 'Costings attack', q: 'Your rivals say your promises add up to about ${bn} billion with no way to pay for them. The story is leading every bulletin.', opts: [
     { x: 'Release independent costings, line by line.', cost: 20, e: { o: 0.3, pp: -20, f: ['PASSED_PBO_CLEAN'] }, h: 'Costings released: the numbers add up' },
     { x: 'Cut back the most expensive promise and own it.', e: { o: -0.2, u: -4, ledger: -0.35 }, h: 'Campaign trims its spending' },
@@ -120,14 +121,14 @@
   C.doorstops = [
     dq('The price of a loaf of bread', 'A reporter asks, on camera, what a loaf of bread costs.', { x: 'Name the price, and what it was a year ago.', e: { o: 0.2, m: 1 }, h: 'Leader knows the price of bread' }, { x: 'Say it is too much, and talk about your plan.', e: { o: 0.05 }, h: 'Leader pivots to the plan' }, { x: 'Joke that you buy the fancy sourdough.', rng: { k: 'm', min: 1, ok: { m: 2 }, no: { o: -0.4, m: -2 } }, h: 'Sourdough joke' }),
     dq('Leaks from your own side', 'A leaked memo says your own MPs doubt the strategy. Comment?', { x: 'Back your team and the strategy, in one line.', e: { u: 2 }, h: 'Leader backs the team' }, { x: 'Say you have not read it.', e: { u: -1 }, h: 'Leader has not read the memo' }, { x: 'Promise to find the leaker.', e: { u: -3, m: 1 }, h: 'Leaker hunt begins' }),
-    dq('A bad poll', 'A new poll has you going backwards. Are you worried?', { x: 'The only poll that matters is on election day.', e: { m: 0 }, h: 'Leader shrugs off the poll' }, { x: 'Admit it is tight, and ask for every vote.', e: { o: 0.15, u: 1 }, h: 'Leader: it is tight' }, { x: 'Attack the pollster.', e: { m: -1, o: -0.1 }, h: 'Leader attacks pollster' }),
+    dq('A bad poll', 'A new poll has you going backwards. Are you worried?', { x: 'Say the only poll that matters is on election day.', e: { m: 0 }, h: 'Leader shrugs off the poll' }, { x: 'Admit it is tight, and ask for every vote.', e: { o: 0.15, u: 1 }, h: 'Leader: it is tight' }, { x: 'Attack the pollster.', e: { m: -1, o: -0.1 }, h: 'Leader attacks pollster' }),
     dq('Your rival’s attack', 'Your rival says you cannot be trusted with the economy. Respond?', { x: 'Point to your costings.', e: { o: 0.2 }, h: 'Leader points to costings' }, { x: 'Hit back at the rival’s record.', e: { o: 0.1, m: 1 }, h: 'Leader hits back' }, { x: 'Say voters are sick of negativity.', e: { o: 0.05 }, h: 'Leader rises above it' }),
     dq('A candidate gaffe', 'One of your candidates said something foolish on local radio. Will you sack them?', { x: 'Say it was wrong, and they have apologised.', e: { o: 0.1 }, h: 'Leader: candidate has apologised' }, { x: 'Say you will look into it.', e: { o: -0.05 }, h: 'Leader to look into candidate' }, { x: 'Defend them hard.', e: { o: -0.2, u: 2 }, h: 'Leader defends candidate' }),
     dq('Interest rates', 'Will rates go up again under you?', { x: 'Say the Reserve Bank decides, and your plan helps.', e: { o: 0.15 }, h: 'Leader respects the RBA' }, { x: 'Promise rates will come down.', rng: { k: 'd', min: 1, ok: { o: 0.3 }, no: { o: -0.5, m: -1 } }, h: 'Leader makes rates promise' }, { x: 'Blame the other side.', e: { m: 1, o: -0.05 }, h: 'Leader blames rivals on rates' }),
     dq('The preference deal', 'Have you done a secret preference deal?', { x: 'Say every deal will be public.', e: { o: 0.15 }, h: 'Leader: deals will be public' }, { x: 'Say preferences are for voters.', e: { o: 0.05 }, h: 'Leader: preferences are for voters' }, { x: 'Deny any deal, flatly.', rng: { k: 'm', min: 1, ok: { m: 1 }, no: { o: -0.4, m: -2 } }, h: 'Leader denies deal' }),
     dq('Your energy plan', 'Will power bills go down under you, by how much and when?', { x: 'Give a number and a date.', rng: { k: 'd', min: 1, ok: { o: 0.35, m: 1 }, no: { o: -0.5, m: -2 } }, h: 'Leader puts a number on bills' }, { x: 'Say bills will be lower than under the other side.', e: { o: 0.1 }, h: 'Leader: lower than the other side' }, { x: 'Say nobody can promise that.', e: { o: -0.05, u: 1 }, h: 'Leader will not promise lower bills' }),
     dq('A local issue', 'Locals want to know about the hospital car park. Will you fund it?', { x: 'Commit to it on the spot.', e: { o: 0.1, ledger: 1 }, h: 'Leader funds car park on the spot' }, { x: 'Say you will meet the community.', e: { o: 0.05 }, h: 'Leader to meet the community' }, { x: 'Say it is a state matter.', e: { o: -0.1 }, h: 'Leader: state matter' }),
-    dq('The leadership', 'Will you serve a full term if you win?', { x: 'Yes, all of it.', e: { u: 2, o: 0.05 }, h: 'Leader promises a full term' }, { x: 'Say that is up to the voters.', e: { o: 0 }, h: 'Leader dodges term question' }, { x: 'Laugh it off.', e: { m: 1, u: -1 }, h: 'Leader laughs off term question' })
+    dq('The leadership', 'Will you serve a full term if you win?', { x: 'Say yes: every day of it.', e: { u: 2, o: 0.05 }, h: 'Leader promises a full term' }, { x: 'Say that is up to the voters.', e: { o: 0 }, h: 'Leader dodges term question' }, { x: 'Laugh it off.', e: { m: 1, u: -1 }, h: 'Leader laughs off term question' })
   ];
   C.doorTimeout = { x: 'Say nothing and walk away from the cameras.', timeout: true, e: { o: -0.45, m: -2 }, h: '{surname} walks away from the cameras' };
 
@@ -209,7 +210,7 @@
     B2_25: 'Where to put the nuclear reactors', B2_26: 'Vehicle standards and the “ute tax” scare', B2_27: 'The NDIS cost blowout', B2_28: 'Regional aged care closures',
     B2_29: 'An incident in the South China Sea', B2_30: 'Foreign ownership of farms and minerals', B2_31: 'Truth in advertising and donation caps', B2_32: 'Bond market jitters',
     B2_33: 'The Business Council revolts', B2_34: 'A nationwide cyber outage', B2_35: 'A fire ant outbreak', B2_36: 'The teals’ kingmaker demands',
-    B2_37: 'Senate gridlock and a double-dissolution threat', B2_38: 'Foreign policy in the inner city', B2_39: 'The unions push a four-day week', B2_40: 'Former Labor premiers go public',
+    B2_37: 'Senate gridlock and a double-dissolution threat', B2_38: 'The Middle East splits Labor’s base', B2_39: 'The unions push a four-day week', B2_40: 'Former Labor premiers go public',
     B2_41: 'Moderate women for the teal seats', B2_42: 'The Nationals want a big-tech levy', B2_43: 'Super for housing', B2_44: 'Joyce’s recruits versus the old guard', B2_45: 'Micro-parties poach your preferences',
     B3_01: 'The heartland launch', B3_02: 'The AFR stress test', B3_03: 'The first-home buyers’ town hall', B3_04: 'The commercial network debate', B3_05: 'The election-eve address',
     B3_06: 'The under-16 social media ban', B3_07: 'AI, white-collar jobs and data centres', B3_08: 'Student debt and free TAFE', B3_09: 'Public school funding', B3_10: 'Pension deeming rates',

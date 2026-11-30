@@ -4,7 +4,13 @@ window.CAMPAIGN_ACH = (() => {
   const KEY = 'es2028_campaign_achievements_v1';
   const sp = (st, ...ids) => ids.some(id => st.spirits.includes(id));
   const S = (r, p) => (r && r.seats[p]) || 0;
+  // the share of Series One cards owned (Vault Legends and pack-only cards are not part of the set)
+  const COLL = ['BINDER_QUARTER', 'BINDER_HALF', 'BINDER_THREE_QUARTERS', 'BINDER_COMPLETE'];
+  function collPct() { try { const ls = ((window.CAMPAIGN_DATA || {}).leaders || []).filter(l => !l.craftOnly && !l.secretVault), own = (JSON.parse(localStorage.getItem('es2028_campaign_cards_v1') || '{}') || {}).owned || {};
+    return ls.length ? ls.filter(l => own[l.id]).length / ls.length : 0; } catch (e) { return 0; } }
   const won = (st, r) => !!r && r.gov === st.party;
+  // a successful run: forming government, or your side's success tier for the minor parties
+  const okRun = (st, r) => !!r && (r.gov === st.party || (!!st.tier && st.tier.k === 0));
   const L = [
     // landslides and historic wins
     ['CENTURY_CLUB', 'The Century Club', 'Landslides', '', 'As Labor, win 100 House seats. No party has ever reached triple figures; the record is 94.', 0, (st, r) => st.party === 'ALP' && S(r, 'ALP') >= 100],
@@ -25,7 +31,7 @@ window.CAMPAIGN_ACH = (() => {
     ['SO_CLOSE_YET_SO_FAR', 'Beazley’s Curse', 'Wipeouts', '', 'Win 50.5% or more of the two-party vote and still lose, as Kim Beazley did in 1998.', 0, (st, r) => !!r && !won(st, r) && S(r, st.party) >= 60 && ((st.party === 'ALP' && r.tpp >= 50.5) || (st.party === 'LNP' && 100 - r.tpp >= 50.5))],
     // leader runs
     ['ALBO_THREE_PEAT', 'The Three-Peat', 'Leaders', '', 'As Anthony Albanese, win a third straight term with 90+ seats. Labor last won three in a row under Bob Hawke.', 0, (st, r) => st.leader === 'anthony_albanese' && S(r, 'ALP') >= 90],
-    ['TREASURERS_TRIUMPH', 'Doing a Keating', 'Leaders', '', 'As Jim Chalmers, go from Treasury to the Lodge by spill, clear the 4.85% squeeze and win a majority.', 0, (st, r) => st.leader === 'jim_chalmers' && S(r, 'ALP') >= 76 && !sp(st, 'RBA_485_SQUEEZE', 'RBA_STAGFLATION_CRISIS')],
+    ['TREASURERS_TRIUMPH', 'Doing a Keating', 'Leaders', '', 'As Jim Chalmers, go from Treasury to The Lodge by spill, clear the 4.85% squeeze and win a majority.', 0, (st, r) => st.leader === 'jim_chalmers' && S(r, 'ALP') >= 76 && !sp(st, 'RBA_485_SQUEEZE', 'RBA_STAGFLATION_CRISIS')],
     ['GREEN_LABOR_COALITION', 'The New Accord', 'Leaders', '', 'As Tanya Plibersek, sign an accord with the Greens and still win an outright majority.', 0, (st, r) => st.leader === 'tanya_plibersek' && S(r, 'ALP') >= 76 && st.flags.includes('GREENS_DEAL_SIGNED')],
     ['ROAD_TO_DAMASCUS', 'Road to Damascus', 'Leaders', '', 'As Chris Bowen, the climate minister, scrap Net Zero and still win a Labor majority.', 0, (st, r) => st.leader === 'chris_bowen' && st.flags.includes('SCRAPPED_NET_ZERO') && S(r, 'ALP') >= 76],
     ['COP31_MANDATE', 'Superpower Mandate', 'Leaders', '', 'As Chris Bowen, win a majority with the clean-energy boom running: a mandate for the renewable-energy superpower.', 0, (st, r) => st.leader === 'chris_bowen' && S(r, 'ALP') >= 76 && sp(st, 'FUTURE_MADE_IN_AUSTRALIA_BOOM')],
@@ -82,10 +88,26 @@ window.CAMPAIGN_ACH = (() => {
     ['CURSED_AND_CROWNED', 'Cursed and Crowned', 'Campaign craft', '', 'Take your leader’s cursed answer and still win government.', 0, (st, r) => won(st, r) && (st.lo || []).some(id => ((window.CAMPAIGN_DATA.LO || []).find(o => o.lo === id) || {}).cursed)],
     ['ONLY_YOU', 'Only You', 'Campaign craft', '', 'Try 15 different leader-only answers, across all your campaigns.', 0, () => !!window.CAMPAIGN && Object.keys(window.CAMPAIGN.loGet()).length >= 15],
     ['LEADERSHIP_MATERIAL', 'Leadership Material', 'Campaign craft', '', 'Reach your side’s top two tiers with five different leaders.', 0, (st, r) => { if (!r || !window.CAMPAIGN) return false; const m = window.CAMPAIGN.mastery(); if (st.tier) m[st.leader] = Math.min(m[st.leader] == null ? 9 : m[st.leader], st.tier.k); return Object.values(m).filter(k => k <= 1).length >= 5; }],
-    ['OUT_THOUGHT', 'Out-Thought', 'Campaign craft', '', 'Win a debate exchange after ignoring a tip-off that turned out to be wrong.', 1, st => (st.log || []).some(e => e.deb && e.deb.win && st.deb && st.deb.tell[e.deb.n - 1] !== e.deb.theirs && e.deb.mine !== st.deb.tell[e.deb.n - 1])]
+    ['OUT_THOUGHT', 'Out-Thought', 'Campaign craft', '', 'Win a debate exchange after ignoring a tip-off that turned out to be wrong.', 1, st => (st.log || []).some(e => e.deb && e.deb.win && st.deb && st.deb.tell[e.deb.n - 1] !== e.deb.theirs && e.deb.mine !== st.deb.tell[e.deb.n - 1])],
+    // the ticket and the platform
+    ['PROMISE_IS_A_PROMISE', 'A Promise Is a Promise', 'Campaign craft', '', 'Win with your platform intact: not one backflip on a promise.', 0, (st, r) => okRun(st, r) && !!st.platform && st.platOn !== false],
+    ['FULL_MANIFESTO', 'The Full Manifesto', 'Campaign craft', '', 'Win with eight policies in your platform.', 0, (st, r) => okRun(st, r) && (st.platform || []).length >= 8],
+    ['OFF_SCRIPT', 'Off Script', 'Campaign craft', '', 'Break your platform with a backflip and still win.', 0, (st, r) => okRun(st, r) && st.platOn === false],
+    ['BALANCED_TICKET', 'Balanced Ticket', 'Campaign craft', '', 'Win with a deputy from the other faction of your party.', 0, (st, r) => { if (!okRun(st, r) || !st.team || !window.CAMPAIGN) return false; const i = window.CAMPAIGN.mateInfo(st, st.team.dep, 'dep'); return i.u === 2; }],
+    ['SAME_DESK', 'One Desk, Two Jobs', 'Campaign craft', '', 'Win with the same person as your deputy and your treasurer.', 0, (st, r) => okRun(st, r) && !!st.team && st.team.dep === st.team.tre],
+    ['FULLY_COSTED', 'Fully Costed', 'Campaign craft', '', 'Pass the week-three costings fully funded, then win.', 0, (st, r) => okRun(st, r) && !!st.audit && st.audit.k === 'ok'],
+    ['BLACK_HOLE', 'Mind the Black Hole', 'Campaign craft', '', 'Have your promises called a black hole at the costings and win anyway.', 1, (st, r) => okRun(st, r) && !!st.audit && st.audit.k === 'bad'],
+    ['CLEAR_CONTRAST', 'Clear Contrast', 'Campaign craft', '', 'Win two debate exchanges on topics where your platform and your rival’s clash.', 0, st => (st.log || []).filter(e => e.deb && e.deb.win && e.deb.clash === 'clash').length >= 2],
+    ['LONG_KNIVES', 'Night of the Long Knives', 'Campaign craft', '', 'Reshuffle your deputy or treasurer mid-campaign and still win.', 0, (st, r) => okRun(st, r) && !!st.reshuffled],
+    ['ON_MESSAGE', 'Relentlessly On Message', 'Campaign craft', '', 'Give eight answers that match your platform in one campaign.', 0, st => Object.values(st.platHits || {}).reduce((a, b) => a + b, 0) >= 8],
+    // collection milestones: a share of the Series One cards collected (checked whenever a card is added, not only on election night)
+    ['BINDER_QUARTER', 'Starter Binder', 'Collections and challenges', '', 'Collect a quarter of the Series One leader cards.', 0, () => collPct() >= 0.25],
+    ['BINDER_HALF', 'Half the Album', 'Collections and challenges', '', 'Collect half of the Series One leader cards.', 0, () => collPct() >= 0.5],
+    ['BINDER_THREE_QUARTERS', 'Three-Quarter Time', 'Collections and challenges', '', 'Collect three-quarters of the Series One leader cards.', 0, () => collPct() >= 0.75],
+    ['BINDER_COMPLETE', 'The Full Set', 'Collections and challenges', '', 'Collect every Series One leader card.', 0, () => collPct() >= 1]
   ];
   // how a run earned each one, in a sentence (shown when an achievement is opened on the verdict screen)
-  const PN = { ALP: 'Labor', LNP: 'the Coalition', ONP: 'One Nation', GRN: 'the Greens', IND: 'the teals', KAP: 'Katter’s Australian Party' };
+  const PN = { ALP: 'Labor', LNP: 'the Coalition', ONP: 'One Nation', GRN: 'the Greens', IND: 'the teals', KAP: 'Katter’s Australian Party', DEM: 'the Australian Democrats' };
   const seats = (st, r) => `${PN[st.party] || st.party} won ${S(r, st.party)} seats`;
   const W = {
     FIFTY_SEVEN_PERCENT_2PP: (st, r) => `Labor v Coalition two-party: ${r.tpp.toFixed(1)}–${(100 - r.tpp).toFixed(1)}.`,
@@ -200,8 +222,8 @@ window.CAMPAIGN_ACH = (() => {
   CLEAN_SWEEP_SPIRITS:'<path class="k" d="M3 19.5c3-5 6-7 9-7s6 2 9 7M12 12.5V9M10.5 9h3v-2.5h-3zM8 5l1.5 1.5M16 5l-1.5 1.5M12 3v1.5"/>'
   };
   const list = L.map(([id, title, cat, icon, d, secret, check]) => ({ id, title, cat, icon, d, secret: !!secret, hard: HARD.has(id), svg: ICON[id] || '', check }));
-  // honours for the leaders added in campaign-data4.js
-  ((window.CAMPAIGN_DATA || {}).extraAch || []).forEach(a => { list.push({ id: a.id, title: a.title, cat: a.cat, part: a.part, leader: a.leader, icon: '', d: a.d, secret: !!a.secret, hard: !!a.hard, svg: a.svg, check: a.check }); if (a.why) W[a.id] = a.why; });
+  // honours for the leaders added in campaign-data4.js, campaign-data5.js and campaign-vault.js
+  ((window.CAMPAIGN_DATA || {}).extraAch || []).forEach(a => { list.push({ id: a.id, title: a.title, cat: a.cat, part: a.part, leader: a.leader, side: a.side || null, hiddenUntil: a.hiddenUntil || null, icon: '', d: a.d, secret: !!a.secret, hard: !!a.hard, svg: a.svg, check: a.check }); if (a.why) W[a.id] = a.why; });
   // the honours page, reorganised: three parts (the result, the campaign, the leaders), each in a few sections, in a fixed order;
   // leader honours sit with their party, in the order the leaders are listed on the select screen
   (() => { const D = window.CAMPAIGN_DATA || {}, LEAD = { ALBO_THREE_PEAT: 'anthony_albanese', TREASURERS_TRIUMPH: 'jim_chalmers', GREEN_LABOR_COALITION: 'tanya_plibersek', ROAD_TO_DAMASCUS: 'chris_bowen', COP31_MANDATE: 'chris_bowen',
@@ -215,11 +237,12 @@ window.CAMPAIGN_ACH = (() => {
       ['The campaign', 'The party room', ['SKIN_OF_YOUR_TEETH', 'IRON_CAUCUS', 'BRINK_OF_REVOLT', 'GOOD_GOVERNMENT', 'THIRTY_NEWSPOLLS']],
       ['The campaign', 'By-elections and comebacks', ['BY_ELECTION_LANDSLIDE', 'EVERY_VOTE_COUNTS', 'REJECTED_AT_HOME', 'THE_COMEBACK_TRAIL', 'CLASS_REUNION']],
       ['The campaign', 'Debates and doorstops', ['FEEDING_THE_WORM', 'OUT_THOUGHT', 'QUICK_ON_YOUR_FEET', 'THE_LONG_SILENCE', 'DOUBLING_DOWN']],
+      ['The campaign', 'The ticket and the platform', ['PROMISE_IS_A_PROMISE', 'FULL_MANIFESTO', 'OFF_SCRIPT', 'BALANCED_TICKET', 'SAME_DESK', 'FULLY_COSTED', 'BLACK_HOLE', 'CLEAR_CONTRAST', 'LONG_KNIVES', 'ON_MESSAGE']],
       ['The campaign', 'Promises and positions', ['CONVICTION', 'BACKFLIP_WITH_PIKE', 'CORE_PROMISES', 'BROAD_CHURCH', 'OXLEY_1996', 'PP_HOARDER', 'TICKING_EVERY_BOX']],
       ['The campaign', 'The national mood', ['INFLATION_SLAYER', 'YIMBY_IN_CHIEF', 'RESTORED_TRUST', 'CLEAN_SWEEP_SPIRITS']],
-      ['The campaign', 'Collections and challenges', ['NO_SECOND_CHANCES', 'CURSED_AND_CROWNED', 'ONLY_YOU', 'THE_GRAND_TOUR', 'LEADERSHIP_MATERIAL', 'THE_FULL_BENCH', 'EVERY_FACE']]
+      ['The campaign', 'Collections and challenges', ['NO_SECOND_CHANCES', 'CURSED_AND_CROWNED', 'ONLY_YOU', 'THE_GRAND_TOUR', 'LEADERSHIP_MATERIAL', 'THE_FULL_BENCH', 'EVERY_FACE', 'BINDER_QUARTER', 'BINDER_HALF', 'BINDER_THREE_QUARTERS', 'BINDER_COMPLETE']]
     ];
-    const PARTY = [['ALP', 'Labor leaders'], ['LNP', 'Coalition leaders'], ['NAT', 'Nationals leaders'], ['ONP', 'One Nation leaders'], ['GRN', 'Greens leaders'], ['IND', 'Teal leaders'], ['KAP', "Katter's Australian Party"]];
+    const PARTY = [['ALP', 'Labor leaders'], ['LNP', 'Coalition leaders'], ['NAT', 'Nationals leaders'], ['ONP', 'One Nation leaders'], ['GRN', 'Greens leaders'], ['IND', 'Teal leaders'], ['KAP', "Katter's Australian Party"], ['DEM', 'Australian Democrats']];
     const ls = D.leaders || [], li = id => { const k = ls.findIndex(l => l.id === id); return k < 0 ? 999 : (ls[k].more ? 100 : 0) + k; }, side = L => L.sb === 'Nationals' ? 'NAT' : L.party;
     const order = new Map(); let n = 0;
     SEC.forEach(([part, cat, ids]) => ids.forEach(id => { const a = list.find(x => x.id === id); if (a) { a.part = part; a.cat = cat; order.set(a, n++); } }));
@@ -229,7 +252,9 @@ window.CAMPAIGN_ACH = (() => {
       .sort((x, y) => li(x.leader) - li(y.leader)).forEach(a => { a.part = 'The leaders'; a.cat = cat; const L = ls.find(l => l.id === a.leader); a.sub = L ? L.name : 'Any leader'; order.set(a, n++); }); });
     list.forEach(a => { if (!order.has(a)) { a.part = a.part || 'The campaign'; order.set(a, n++); } });
     list.sort((x, y) => order.get(x) - order.get(y)); })();
-  // no hidden honours: every one is listed with what it takes
+  // secret-vault honours stay hidden until their faction is unlocked; all other honours are shown openly
+  const isVisible = a => { if (!a || !a.hiddenUntil) return true; const u = window.CAMPAIGN_ECON && window.CAMPAIGN_ECON.browserUnlockedMap ? window.CAMPAIGN_ECON.browserUnlockedMap() : {}; return !!u[a.hiddenUntil]; };
+  const visibleList = () => list.filter(isVisible);
   list.forEach(a => { a.secret = false; });
   const get = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } };
   function check(st, r) {
@@ -239,11 +264,16 @@ window.CAMPAIGN_ACH = (() => {
     if (fresh.length) try { localStorage.setItem(KEY, JSON.stringify(got)); } catch (e) {}
     return fresh;
   }
+  // collection milestones can be earned from the Binder or a pack, outside a campaign
+  function checkColl() { const got = get(), fresh = [];
+    list.filter(a => COLL.includes(a.id) && !got[a.id]).forEach(a => { let ok = false; try { ok = !!a.check(null, null); } catch (e) {} if (ok) { got[a.id] = { at: new Date().toISOString(), by: null, w: `${Math.round(collPct() * 100)}% of Series One collected.` }; fresh.push(a); } });
+    if (fresh.length) try { localStorage.setItem(KEY, JSON.stringify(got)); } catch (e) {}
+    return fresh; }
   function reset() { try { localStorage.removeItem(KEY); } catch (e) {} }
   // honours points: 10 each, 25 for the hard ones, 5 more for a secret; totals unlock medal rims
   const pts = a => (a.hard ? 25 : 10) + (a.secret ? 5 : 0);
-  function points() { const g = get(); return list.filter(a => g[a.id]).reduce((t, a) => t + pts(a), 0); }
+  function points() { const g = get(); return visibleList().filter(a => g[a.id]).reduce((t, a) => t + pts(a), 0); }
   const RIMS = [[0, 'Plain', 'plain'], [150, 'Bronze rim', 'bronze'], [400, 'Silver rim', 'silver'], [800, 'Gold rim', 'gold'], [1300, 'Enamel rim', 'enamel']];
-  function rim() { const p = points(); let r = RIMS[0]; RIMS.forEach(x => { if (p >= x[0]) r = x; }); const nx = RIMS.find(x => x[0] > p); return { pts: p, n: r[1], cls: r[2], next: nx ? { at: nx[0], n: nx[1] } : null, max: list.reduce((t, a) => t + pts(a), 0) }; }
-  return { list, get, check, reset, why, met, pts, points, rim, RIMS };
+  function rim() { const p = points(), vl = visibleList(); let r = RIMS[0]; RIMS.forEach(x => { if (p >= x[0]) r = x; }); const nx = RIMS.find(x => x[0] > p); return { pts: p, n: r[1], cls: r[2], next: nx ? { at: nx[0], n: nx[1] } : null, max: vl.reduce((t, a) => t + pts(a), 0) }; }
+  return { list, visibleList, isVisible, get, check, checkColl, collPct, COLL, reset, why, met, pts, points, rim, RIMS };
 })();

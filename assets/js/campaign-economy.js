@@ -20,7 +20,7 @@
   });
   const RUN_DUST = Object.freeze({ win: 50, finish: 30 });
   const HONOUR_DUST = 15;
-  const CHEAT_DUST_VAULT = 1500;
+  const CHEAT_DUST_VAULT = 100000;
   const CHEAT_MACHINE_DUST = 5000;
   const CARD_RARITY_ORDER = Object.freeze({ V: 0, A: 1, B: 2, C: 3, D: 4, E: 5, F: 6, N: 7 });
 
@@ -54,7 +54,34 @@
   }
 
   function craftCost(leader, grade) {
+    if (leader && typeof leader.craftCost === 'number' && leader.craftCost > 0) return leader.craftCost;
     return CRAFT_COST[rarityKeyForCraft(leader, grade)];
+  }
+
+  function isDemUnlocked(cardsState, achMap, hofRuns) {
+    if (cardsState && cardsState.secrets && cardsState.secrets.dem) return true;
+    if (cardsState && cardsState.owned && (cardsState.owned.don_chipp || cardsState.owned.natasha_stott_despoja)) return true;
+    if (achMap && achMap.KATTER_MAJORITY) return true;
+    if (Array.isArray(hofRuns) && hofRuns.some(r => r && !r.ab && r.party === 'KAP' && Number(r.seats || 0) >= 76)) return true;
+    return false;
+  }
+
+  function isLeaderVisible(leader, unlockedMap) {
+    if (!leader) return false;
+    if (!leader.secretVault) return true;
+    return !!(unlockedMap && unlockedMap[leader.secretVault]);
+  }
+
+  function visibleLeaders(leaders, unlockedMap) {
+    return (leaders || []).filter(l => isLeaderVisible(l, unlockedMap));
+  }
+
+  function browserUnlockedMap() {
+    let cards = null, ach = null, hof = null;
+    try { cards = JSON.parse(localStorage.getItem('es2028_campaign_cards_v1') || 'null'); } catch (e) {}
+    try { ach = JSON.parse(localStorage.getItem('es2028_campaign_achievements_v1') || 'null'); } catch (e) {}
+    try { hof = JSON.parse(localStorage.getItem('es2028_campaign_hof_v1') || 'null'); } catch (e) {}
+    return { DEM: isDemUnlocked(cards, ach, hof) };
   }
 
   function dupDustFor(grade) {
@@ -67,6 +94,27 @@
     return t === 2 ? 2 : t === 1 ? 1 : 0;
   }
 
+  // the finish a card shows: Standard, a bought foil, or a set frame. Bought finishes stay owned, so players can swap freely.
+  // Absent a choice, a card shows the best foil it owns (as before).
+  const SET_FRAME_COST = 250;
+  function finishOf(state, id) {
+    const f = state && state.finish && state.finish[id], t = foilTierOf(state, id);
+    if (f === 'std') return 'std';
+    if (f === 'f1' && t >= 1) return 'f1';
+    if (f === 'f2' && t >= 2) return 'f2';
+    if (typeof f === 'string' && f.indexOf('set:') === 0) return f;
+    return t === 2 ? 'f2' : t === 1 ? 'f1' : 'std';
+  }
+  function shownFoilOf(state, id) { const f = finishOf(state, id); return f === 'f2' ? 2 : f === 'f1' ? 1 : 0; }
+  function setFinish(state, id, f) { return { ...state, finish: { ...(state.finish || {}), [id]: f } }; }
+  // set frames unlock when the set is complete (the caller checks that), then cost Dust to apply to each card
+  function buySetFrame(state, id, k, setDone) {
+    if (setDone === false) return { ok: false, reason: 'set', state };
+    if (!state || !state.owned || !state.owned[id]) return { ok: false, reason: 'locked', state };
+    const key = id + '|' + k; if (state.setbuy && state.setbuy[key]) return { ok: false, reason: 'already', state };
+    const have = Math.max(0, Number(state.dust) || 0); if (have < SET_FRAME_COST) return { ok: false, reason: 'insufficient', shortfall: SET_FRAME_COST - have, cost: SET_FRAME_COST, state };
+    return { ok: true, cost: SET_FRAME_COST, state: { ...state, dust: have - SET_FRAME_COST, setbuy: { ...(state.setbuy || {}), [key]: Date.now() }, finish: { ...(state.finish || {}), [id]: 'set:' + k } } };
+  }
   function foilUpgradeCost(currentTier, targetTier) {
     const cur = Number(currentTier) || 0;
     const tgt = Number(targetTier) || 0;
@@ -103,6 +151,12 @@
     } else {
       c.crafted = { ...c.crafted };
     }
+    if (!c.secrets || typeof c.secrets !== 'object') {
+      c.secrets = {};
+      changed = true;
+    } else {
+      c.secrets = { ...c.secrets };
+    }
 
     const runs = Array.isArray(hofRuns) ? hofRuns : [];
     if (!raw) {
@@ -126,6 +180,11 @@
       retroDust = runCredits + honCredits;
       if (retroDust > 0) c.dust += retroDust;
       c.dustCredited = 1;
+      changed = true;
+    }
+
+    if (!c.secrets.dem && isDemUnlocked(c, null, runs)) {
+      c.secrets.dem = Date.now();
       changed = true;
     }
 
@@ -214,6 +273,7 @@
 
   function canCraft(state, leader, grade) {
     if (!state || !leader || !leader.id) return { ok: false, reason: 'invalid', cost: 0, shortfall: 0 };
+    if (leader.craftOnly) return { ok: false, reason: 'pack', cost: VAULT_PACK_COST, shortfall: 0 };
     const cost = craftCost(leader, grade);
     if (state.owned && state.owned[leader.id]) {
       return { ok: false, reason: 'owned', cost, shortfall: 0 };
@@ -234,7 +294,8 @@
       dust: (Number(state.dust) || 0) - chk.cost,
       owned: { ...(state.owned || {}), [leader.id]: ts },
       crafted: { ...(state.crafted || {}), [leader.id]: ts },
-      foil: { ...(state.foil || {}) }
+      foil: { ...(state.foil || {}) },
+      secrets: { ...(state.secrets || {}) }
     };
     return { ok: true, reason: 'crafted', cost: chk.cost, shortfall: 0, state: next };
   }
@@ -264,7 +325,8 @@
       dust: (Number(state.dust) || 0) - chk.cost,
       owned: { ...(state.owned || {}) },
       crafted: { ...(state.crafted || {}) },
-      foil: { ...(state.foil || {}), [id]: Number(targetTier) }
+      foil: { ...(state.foil || {}), [id]: Number(targetTier) },
+      finish: { ...(state.finish || {}), [id]: 'f' + Number(targetTier) }
     };
     return { ok: true, reason: 'upgraded', cost: chk.cost, shortfall: 0, tier: Number(targetTier), state: next };
   }
@@ -282,6 +344,44 @@
     return { gain, state: next };
   }
 
+
+  // ---- Vault Legend packs: Vault Legends are no longer crafted; each party pack costs 1,000 Dust and holds one legend
+  // not yet in the collection. KAP opens once every Labor, Liberal, National and Greens legend is collected; the Democrats after KAP.
+  const VAULT_PACK_COST = 1000;
+  const VAULT_PACKS = [
+    { k: 'ALP', n: 'Labor' }, { k: 'LIB', n: 'Liberal' }, { k: 'NAT', n: 'National' }, { k: 'GRN', n: 'Greens' },
+    { k: 'KAP', n: "Katter's Australian", gate: ['ALP', 'LIB', 'NAT', 'GRN'] }, { k: 'DEM', n: 'Australian Democrats', gate: ['KAP'] }
+  ];
+  function vaultPackOf(L) {
+    if (!L || !L.craftOnly) return null;
+    if (L.party === 'KAP' || L.party === 'DEM' || L.party === 'ALP' || L.party === 'GRN') return L.party;
+    if (L.party === 'LNP') return L.sb === 'Nationals' ? 'NAT' : 'LIB';
+    return null;
+  }
+  function vaultPackStatus(state, leaders) {
+    const owned = (state && state.owned) || {}, out = {};
+    VAULT_PACKS.forEach(P => {
+      const ids = (leaders || []).filter(L => vaultPackOf(L) === P.k).map(L => L.id);
+      const got = ids.filter(id => owned[id]).length;
+      out[P.k] = { ...P, ids, got, total: ids.length, left: ids.length - got, done: ids.length > 0 && got === ids.length };
+    });
+    VAULT_PACKS.forEach(P => { out[P.k].unlocked = !P.gate || P.gate.every(g => !out[g].total || out[g].done); });
+    return out;
+  }
+  function applyVaultPack(state, leaders, key, rnd, nowTs) {
+    const st = vaultPackStatus(state, leaders)[key];
+    if (!st || !st.total) return { ok: false, reason: 'invalid', state };
+    if (!st.unlocked) return { ok: false, reason: 'locked', state };
+    if (!st.left) return { ok: false, reason: 'soldout', state };
+    const have = Math.max(0, Number(state.dust) || 0);
+    if (have < VAULT_PACK_COST) return { ok: false, reason: 'insufficient', shortfall: VAULT_PACK_COST - have, state };
+    const pool = st.ids.filter(id => !(state.owned || {})[id]), r = typeof rnd === 'function' ? rnd() : Math.random();
+    const id = pool[Math.min(pool.length - 1, Math.floor(r * pool.length))], ts = nowTs != null ? nowTs : Date.now();
+    const next = { ...state, dust: have - VAULT_PACK_COST, owned: { ...(state.owned || {}), [id]: ts }, crafted: { ...(state.crafted || {}) },
+      foil: { ...(state.foil || {}) }, secrets: { ...(state.secrets || {}) }, vaultPacks: { ...(state.vaultPacks || {}), [key]: ((state.vaultPacks || {})[key] || 0) + 1 } };
+    return { ok: true, id, cost: VAULT_PACK_COST, state: next };
+  }
+
   // Merges two card profile objects (used by ES28-PROFILE-1 import/export) without losing progress.
   function mergeCardProfiles(localCards, incomingCards) {
     const loc = localCards && typeof localCards === 'object' ? localCards : { owned: {}, opened: 0, dust: 0, foil: {}, crafted: {} };
@@ -294,15 +394,19 @@
       const tier = Math.max(Number((loc.foil || {})[k]) || 0, Number((inc.foil || {})[k]) || 0);
       if (tier > 0) foil[k] = Math.min(2, tier);
     });
+    const secrets = Object.assign({}, inc.secrets || {}, loc.secrets || {});
     const out = {
       owned,
       opened: Math.max(Number(loc.opened) || 0, Number(inc.opened) || 0),
       dust: Math.max(Number(loc.dust) || 0, Number(inc.dust) || 0),
       foil,
       crafted,
+      secrets,
       dustCredited: Math.max(Number(loc.dustCredited) || 0, Number(inc.dustCredited) || 0)
     };
     if (loc.allPacks || inc.allPacks) out.allPacks = true;
+    const vp = {}; new Set([...Object.keys(loc.vaultPacks || {}), ...Object.keys(inc.vaultPacks || {})]).forEach(k => { vp[k] = Math.max(Number((loc.vaultPacks || {})[k]) || 0, Number((inc.vaultPacks || {})[k]) || 0); });
+    if (Object.keys(vp).length) out.vaultPacks = vp;
     return out;
   }
 
@@ -324,9 +428,18 @@
     cardNumberMap,
     rarityKeyForCraft,
     craftCost,
+    isDemUnlocked,
+    isLeaderVisible,
+    visibleLeaders,
+    browserUnlockedMap,
     dupDustFor,
     foilTierOf,
     foilUpgradeCost,
+    finishOf,
+    shownFoilOf,
+    setFinish,
+    buySetFrame,
+    SET_FRAME_COST,
     ensureCardState,
     packEligibleLeaders,
     packDupChance,
@@ -338,7 +451,12 @@
     applyFoilUpgrade,
     awardRunDust,
     awardHonourDust,
-    mergeCardProfiles
+    mergeCardProfiles,
+    VAULT_PACK_COST,
+    VAULT_PACKS,
+    vaultPackOf,
+    vaultPackStatus,
+    applyVaultPack
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = API;

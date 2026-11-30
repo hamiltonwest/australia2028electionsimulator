@@ -29,6 +29,29 @@
   };
   const ICON = (n, cls) => `<svg class="ic ic-${n}${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${IC[n] || ''}</svg>`;
   window.ICON = ICON;
+
+  // ---- the difficulty dial that replaces the old star ratings: a grey half-circle track that fills further, and redder,
+  // the harder a leader is to win with. Grades A (easiest) to F (hardest) are steps 1 to 6.
+  const DG = ['A', 'B', 'C', 'D', 'E', 'F'], DWORD = ['Easy', 'Steady', 'Fair', 'Tough', 'Hard', 'Brutal'], DCOL = ['#1f9d55', '#74c043', '#c9c62a', '#f2a71b', '#ec6f1f', '#d6342a'];
+  const DESC = ['Wins come easily. A good first campaign.', 'Usually lands in the top two tiers with sensible play.', 'A real contest: good decisions decide it.',
+    'Random play tends to fall short; strong play still gets there.', 'Little room for error, and some never reach the campaign.', 'For experienced players: even strong play often comes up short.'];
+  const dP = (a, R) => { const t = a * Math.PI / 180; return (60 + R * Math.cos(t)).toFixed(2) + ' ' + (64 - R * Math.sin(t)).toFixed(2); };
+  const dArc = a1 => 'M' + dP(180, 46) + ' A46 46 0 0 1 ' + dP(Math.max(0.05, a1), 46);
+  const dTicks = [1, 2, 3, 4, 5].map(i => 'M' + dP(180 - i * 30, 38) + ' L' + dP(180 - i * 30, 54)).join(' ');
+  const DIAL = {
+    k: g => DG.indexOf(g),
+    word: g => DWORD[DG.indexOf(g)] || 'Unrated',
+    desc: g => DESC[DG.indexOf(g)] || '',
+    color: g => DCOL[DG.indexOf(g)] || '#8c9196',
+    label: g => { const k = DG.indexOf(g); return k < 0 ? 'Unrated' : `${DWORD[k]} (${k + 1} of 6)`; },
+    // opts.num: print the step inside the dial; opts.ticks: draw the step marks (for larger sizes)
+    svg: (g, opts) => { const k = DG.indexOf(g); if (k < 0) return ''; const o = opts || {}, sw = o.num ? 14 : 24;
+      return `<svg class="dl${o.cls ? ' ' + o.cls : ''}" viewBox="0 0 120 70" aria-hidden="true" focusable="false"><path class="dl-t" d="${dArc(0)}" fill="none" stroke-width="${sw}"/>`
+        + `<path d="${dArc(180 - (k + 1) * 30)}" fill="none" stroke="${DCOL[k]}" stroke-width="${sw}"/>`
+        + (o.ticks ? `<path class="dl-k" d="${dTicks}" stroke-width="2"/>` : '')
+        + (o.num ? `<text x="60" y="64" text-anchor="middle" class="dl-n">${k + 1}<tspan class="dl-o">/6</tspan></text>` : '') + '</svg>'; }
+  };
+  window.DIAL = DIAL;
   applyTheme();
   // the colour-blind palette is switched off for now
   try { localStorage.removeItem('cb'); } catch (e) {} delete root.dataset.cb;
@@ -40,7 +63,7 @@
   const foot = () => `<footer class="sitefoot"><div class="sf-top"><a class="tb-mark" href="index.html#home" data-nav="home">Australia <b>2028</b></a>`
     + `<nav class="sf-nav" aria-label="Site"><a href="index.html#sim" data-nav="sandbox">Sandbox</a><a href="index.html#campaign" data-nav="campaign">Campaign</a><a href="tier-list.html">Tier list</a><a href="how-it-works.html">How it works</a><a href="data.html">Polls &amp; data</a><a href="about.html">About</a></nav></div>`
     + `<p><b>Australia 2028 Election Simulator</b> is an independent, non-commercial hobby project. It is not affiliated with or endorsed by the Parliament of Australia, the Australian Electoral Commission, any party or any media organisation. XYZ News and its reporters are fictional, and every result shown is a simulation, not a prediction.</p>`
-    + `<p class="credit">Official portraits of Members and Senators: &copy; Commonwealth of Australia, AUSPIC / Department of Parliamentary Services, from the <a href="https://www.aph.gov.au/Senators_and_Members/Members/Members_Photos">Parliament of Australia website</a>, used under <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" rel="license">CC BY-NC-ND 4.0</a> and shown without changes. Other photos: Wikimedia Commons. <a href="about.html#photo-credits">Full photo credits</a>.</p></footer>`;
+    + `<p class="credit">Official portraits of Members and Senators: &copy; Commonwealth of Australia, AUSPIC / Department of Parliamentary Services, from the <a href="https://www.aph.gov.au/Senators_and_Members/Members/Members_Photos">Parliament of Australia website</a>, used under <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" rel="license">CC BY-NC-ND 4.0</a> and shown without changes. Other portraits and trading-card art: Wikimedia Commons and attributed editorial and archival sources. <a href="about.html#photo-credits">Full photo credits</a>.</p></footer>`;
   // the footer, the same everywhere: in place of <div data-footer>, or at the end of an overlay
   function mountFoot(el, where) { if (!el) return null; const t = document.createElement('div'); t.innerHTML = foot(); const f = t.firstElementChild;
     if (where === 'replace') el.replaceWith(f); else el.appendChild(f); return f; }
@@ -56,7 +79,7 @@
     fp: 'First preferences: the number 1 votes each party receives, before any preferences are distributed.',
     prefs: 'When a candidate is eliminated, their ballots pass to each voter’s next choice. The model uses the flows from the 2025 election, adjusted by your settings.',
     swing: 'The change in a party’s vote since the 2025 election, in percentage points.',
-    mrp: 'MRP (multilevel regression and post-stratification): a large poll modelled down to each seat using its census profile. The model blends in DemosAU’s August–September 2026 seat estimates.',
+    mrp: 'MRP (multilevel regression and post-stratification): a large poll modelled down to each seat using its Census profile. The model blends in DemosAU’s August–September 2026 seat estimates.',
     quota: 'In a half-Senate election each state elects 6 senators, so a candidate needs one-seventh of the formal vote plus one (about 14.3%) to be elected outright.',
     crossbench: 'Members and senators outside the government and the main Opposition: minor parties and independents.',
     seatmap: 'Each electorate is coloured by its most likely winner. Paler shades mean the model is less sure. Select a seat for its detail, or replay results night to watch the count.',
@@ -78,7 +101,7 @@
     mode: 'Three ways to play\nFree campaign: any leader, any unlocked opening.\nToday’s challenge: one leader and one opening, drawn at random each day and the same for everyone.\nIronman: no exact polls, and leaving counts as a loss.',
     difficulty: 'Difficulty\nEasy: softens bad news and rival attacks.\nHard: sharpens them.\nScores are scaled to match.',
     opening: 'Where the campaign starts\nToday’s polls, or a different set of circumstances to fight from.\nMore openings unlock as you earn honours; the easy Honeymoon start is unlocked last.',
-    playas: 'Start a campaign straight away as one of these leaders. Every other leader is in campaign mode.',
+    playas: 'Start a campaign straight away as one of these leaders. All 70 leaders are available in Campaign Mode.',
     scenario: 'Open the sandbox already set to one of the prepared scenarios. You can change anything from there.',
     simnight: 'A single simulated election night: each seat’s winner is drawn from its chances in the model, so the result is different on every visit.'
   };
