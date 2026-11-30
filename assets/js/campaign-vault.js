@@ -181,53 +181,6 @@
     });
   }
 
-  // NewPics portraits (deputy / ticket tiles).
-  (function () {
-    const ph = {
-  "Jacinta Allan": "assets/img/members/jacinta-allan.jpg",
-  "Mike Baird": "assets/img/members/mike-baird.jpg",
-  "Lance Barnard": "assets/img/members/lance-barnard.jpg",
-  "Ben Chifley": "assets/img/members/ben-chifley.jpg",
-  "Roger Cook": "assets/img/members/roger-cook.jpg",
-  "Peter Costello": "assets/img/members/peter-costello.jpg",
-  "David Crisafulli": "assets/img/members/david-crisafulli.jpg",
-  "John Curtin": "assets/img/members/john-curtin.jpg",
-  "Peter Dutton": "assets/img/members/peter-dutton.jpg",
-  "Julia Gillard": "assets/img/members/julia-gillard.jpg",
-  "Bob Hawke": "assets/img/members/bob-hawke.jpg",
-  "Matt Kean": "assets/img/members/matt-kean.jpg",
-  "Jeff Kennett": "assets/img/members/jeff-kennett.jpg",
-  "Peter Malinauskas": "assets/img/members/peter-malinauskas.jpg",
-  "Steven Miles": "assets/img/members/steven-miles.jpg",
-  "Chris Minns": "assets/img/members/chris-minns.jpg",
-  "Wayne Swan": "assets/img/members/wayne-swan.jpg",
-  "Carmel Tebbutt": "assets/img/members/carmel-tebbutt.jpg"
-};
-    const cr = {
-  "Jacinta Allan": "Photo: Not credited by the source · Source: parliament.vic.gov.au · Licence: Not stated · Edit: portrait re-framed and matched to a studio background",
-  "Mike Baird": "Photo: Not credited by the source · Source: en.wikipedia.org · Licence: Not stated · Edit: portrait re-framed and matched to a studio background",
-  "Lance Barnard": "Photo: Not credited by the source · Source: en.wikipedia.org · Licence: Not stated · Edit: portrait re-framed and matched to a studio background",
-  "Ben Chifley": "Photo: Not credited by the source · Source: en.wikipedia.org · Licence: Not stated · Edit: portrait re-framed and matched to a studio background · colorized",
-  "Roger Cook": "Photo: Not credited by the source · Source: wa.gov.au · Licence: Not stated · Edit: portrait re-framed and matched to a studio background",
-  "Peter Costello": "Photo: Not credited by the source · Source: michaelwest.com.au · Licence: Not stated · Edit: portrait re-framed and matched to a studio background",
-  "David Crisafulli": "Photo: Not credited by the source · Source: cabinet.qld.gov.au · Licence: Not stated · Edit: portrait re-framed and matched to a studio background",
-  "John Curtin": "Photo: Not credited by the source · Source: en.wikipedia.org · Licence: Not stated · Edit: portrait re-framed and matched to a studio background · colorized",
-  "Peter Dutton": "Photo: Not credited by the source · Source: facebook.com · Licence: Not stated · Edit: portrait re-framed and matched to a studio background",
-  "Julia Gillard": "Photo: Not credited by the source · Source: kcl.ac.uk · Licence: Not stated · Edit: portrait re-framed and matched to a studio background",
-  "Bob Hawke": "Photo: Not credited by the source · Source: en.wikipedia.org · Licence: Not stated · Edit: portrait re-framed and matched to a studio background",
-  "Matt Kean": "Photo: Not credited by the source · Source: unglobalcompact.org.au · Licence: Not stated · Edit: portrait re-framed and matched to a studio background",
-  "Jeff Kennett": "Photo: Not credited by the source · Source: heraldsun.com.au · Licence: Not stated · Edit: portrait re-framed and matched to a studio background",
-  "Peter Malinauskas": "Photo: Not credited by the source · Source: commons.wikimedia.org · Licence: Not stated · Edit: portrait re-framed and matched to a studio background",
-  "Steven Miles": "Photo: Not credited by the source · Source: en.wikipedia.org · Licence: Not stated · Edit: portrait re-framed and matched to a studio background",
-  "Chris Minns": "Photo: Not credited by the source · Source: facebook.com · Licence: Not stated · Edit: portrait re-framed and matched to a studio background",
-  "Wayne Swan": "Photo: Not credited by the source · Source: en.wikipedia.org · Licence: Not stated · Edit: portrait re-framed and matched to a studio background; lanyard removed",
-  "Carmel Tebbutt": "Photo: Not credited by the source · Source: odysseyhouse.com.au · Licence: Not stated · Edit: portrait re-framed and matched to a studio background"
-};
-    if (window.SIM && window.SIM.PHOTOS) Object.keys(ph).forEach(n => { if (!window.SIM.PHOTOS[n]) window.SIM.PHOTOS[n] = ph[n]; });
-    if (window.APP && window.APP.registerPhotos) window.APP.registerPhotos(ph, cr);
-    else if (window.SIM && window.SIM.PHCREDIT) Object.assign(window.SIM.PHCREDIT, cr);
-  })();
-
   // ---- Craft-Only Vault Legends
   const VAULT_LEADERS = [];
   const VAULT_LO = [];
@@ -280,9 +233,9 @@
     {
       id: 'paul_keating', name: 'Paul Keating', party: 'ALP', inc: false, cb: true, again: true, votes0: 40,
       mates: ['Jim Chalmers'], deb: 3, pp: 3, unityAdj: -4, unityDrift: -0.5,
-      debTag: { ECONOMY: 1, TAX: 1 }, pos: { all: 1.2, tag: { ECONOMY: 1.3, TAX: 1.25 } },
-      neg: { all: 0.83, tag: { COST_OF_LIVING: 1.2 }, r: { RUR: 1.25 } },
-      plus: ['Plácido Domingo', 'Debate skill 3; economy and tax choices land 25–30% harder; +3 Political Power a turn. Big-picture swagger: your gains land 20% harder and setbacks hit 17% softer.'],
+      debTag: { ECONOMY: 1, TAX: 1 }, pos: { tag: { ECONOMY: 1.3, TAX: 1.25 } },
+      neg: { tag: { COST_OF_LIVING: 1.2 }, r: { RUR: 1.25 } },
+      plus: ['Plácido Domingo', 'Debate skill 3; economy and tax choices land 25–30% harder; +3 Political Power a turn.'],
       minus: ['High-wire temper', 'Starts with 4 less unity (−0.5 a turn); cost-of-living (+20%) and rural (+25%) setbacks hit harder.']
     },
     [4, 'Turn the debate into a masterclass on productivity, superannuation and Australia’s place in Asia.', 'Keating turns the debate into an economic clinic', { o: 0.9, r: { IN: 0.7, OUT: 0.4 }, m: 2 }, 'ECONOMY'],
@@ -311,10 +264,10 @@
     {
       id: 'john_howard', name: 'John Howard', party: 'LNP', inc: false, cb: true, again: true, votes0: 42,
       mates: ['Peter Costello', 'Tim Fischer'], deb: 3, pp: 3, unityAdj: 8, unityDrift: 0.5,
-      debTag: { ECONOMY: 1, NATIONAL_SECURITY: 1 }, pos: { all: 0.95, tag: { ECONOMY: 1.25, NATIONAL_SECURITY: 1.25 } },
-      pf: { on: 4 }, pfMinus: { ind: -2 }, neg: { all: 1.05, r: { IN: 1.3 } },
+      debTag: { ECONOMY: 1, NATIONAL_SECURITY: 1 }, pos: { tag: { ECONOMY: 1.25, NATIONAL_SECURITY: 1.25 } },
+      pf: { on: 4 }, pfMinus: { ind: -2 }, neg: { r: { IN: 1.3 } },
       plus: ['Broad-church discipline', 'Debate skill 3; +8 unity (+0.5 a turn); +3 Political Power a turn; economy and security +25%; One Nation preferences +4.'],
-      minus: ['Inner-city headwind', 'Inner-metro setbacks hit 30% harder; teal-seat preferences 2 points weaker. GST-ghost drag: your gains land 5% weaker and setbacks hit 5% harder.']
+      minus: ['Inner-city headwind', 'Inner-metro setbacks hit 30% harder; teal-seat preferences 2 points weaker.']
     },
     [1, 'Launch in outer-suburban Sydney with a promise of lower interest rates, strong borders and family tax relief.', 'Howard rallies the outer-suburban battlers', { r: { OUT: 1.3, PROV: 0.5 }, m: 2 }, 'COST_OF_LIVING'],
     [2, 'Dust off a sweeping workplace deregulation overhaul in the middle of the costings launch.', 'Howard revives workplace deregulation', ['d', 3, { o: 0.6, r: { OUT: 0.5 } }, { o: -1.2, r: { OUT: -1.1 }, m: -3 }], 'IR'],
@@ -342,10 +295,10 @@
     {
       id: 'gough_whitlam', name: 'Gough Whitlam', party: 'ALP', inc: false, cb: true, again: true, votes0: 39,
       mates: ['Lance Barnard'], deb: 3, pp: 3, unityAdj: -4,
-      debTag: { HEALTH: 1, HOUSING: 1 }, pos: { all: 0.95, tag: { HEALTH: 1.3, HOUSING: 1.3 } },
-      neg: { all: 1.05, tag: { ECONOMY: 1.3, TAX: 1.25, COST_OF_LIVING: 1.2 } },
+      debTag: { HEALTH: 1, HOUSING: 1 }, pos: { tag: { HEALTH: 1.3, HOUSING: 1.3 } },
+      neg: { tag: { ECONOMY: 1.3, TAX: 1.25, COST_OF_LIVING: 1.2 } },
       plus: ['It’s Time wave', 'Debate skill 3; +3 Political Power a turn; health and housing choices land 30% harder.'],
-      minus: ['Supply and inflation', 'Starts with 4 less unity; economy (+30%), tax (+25%) and cost-of-living (+20%) setbacks hit harder. Dismissal shadow: your gains land 5% weaker and setbacks hit 5% harder.']
+      minus: ['Supply and inflation', 'Starts with 4 less unity; economy (+30%), tax (+25%) and cost-of-living (+20%) setbacks hit harder.']
     },
     [1, 'Pack Blacktown Civic Centre and unveil a sweeping nation-building program for cities, health and universities.', 'Whitlam’s Blacktown rally electrifies the suburbs', { r: { OUT: 1.2, IN: 0.8 }, m: 3 }, 'HOUSING', 'spending+'],
     [2, 'Dismiss the Treasury costings warnings and promise to crash through with bold borrowing.', 'Whitlam vows to crash through on spending', ['m', 3, { o: 0.8, m: 3 }, { o: -1.4, m: -3, u: -6 }], 'ECONOMY', 'spending+'],
@@ -373,9 +326,9 @@
     {
       id: 'robert_menzies', name: 'Robert Menzies', party: 'LNP', inc: false, cb: true, again: true, votes0: 42,
       mates: ['Harold Holt', 'John McEwen'], deb: 3, pp: 3, unityAdj: 8, unityDrift: 0.5,
-      debTag: { ECONOMY: 1, NATIONAL_SECURITY: 1 }, pos: { all: 1.05, tag: { ECONOMY: 1.25, NATIONAL_SECURITY: 1.2 }, r: { IN: 1.2 } }, pf: { ind: 4 },
-      neg: { all: 0.95, tag: { HOUSING: 1.2, ENERGY: 1.2 } },
-      plus: ['The Forgotten People', 'Debate skill 3; +8 unity (+0.5 a turn); +3 Political Power a turn; economy (+25%), security (+20%) and inner-metro (+20%) gains land harder; teal preferences +4. Forgotten-people appeal: your gains land 5% harder and setbacks hit 5% softer.'],
+      debTag: { ECONOMY: 1, NATIONAL_SECURITY: 1 }, pos: { tag: { ECONOMY: 1.25, NATIONAL_SECURITY: 1.2 }, r: { IN: 1.2 } }, pf: { ind: 4 },
+      neg: { tag: { HOUSING: 1.2, ENERGY: 1.2 } },
+      plus: ['The Forgotten People', 'Debate skill 3; +8 unity (+0.5 a turn); +3 Political Power a turn; economy (+25%), security (+20%) and inner-metro (+20%) gains land harder; teal preferences +4.'],
       minus: ['Modern headwinds', 'Housing and energy setbacks hit 20% harder with younger voters.']
     },
     [3, 'Deliver a mid-campaign address for the Forgotten People: homeowners, savers and small enterprises.', 'Menzies invokes the Forgotten People', { r: { IN: 0.8, OUT: 0.9 }, u: 5, m: 2 }, 'ECONOMY'],
@@ -404,9 +357,9 @@
     {
       id: 'bob_katter', name: 'Bob Katter', party: 'KAP', inc: true,
       mates: ['Robbie Katter'], deb: 1, pp: 4, unity: 76, unityDrift: -1,
-      debTag: { ENERGY: 1, COST_OF_LIVING: 1 }, pos: { all: 1.1, tag: { ENERGY: 1.3, COST_OF_LIVING: 1.25 }, r: { RUR: 1.2, PROV: 1.15 } },
-      neg: { all: 0.91, tag: { CRISIS: 1.35 }, r: { IN: 1.3 } },
-      plus: ['Akubra juggernaut', '150-seat KAP field; +4 Political Power a turn; energy, cost-of-living and regional gains land harder. Bush-battler theatre: your gains land 10% harder and setbacks hit 9% softer.'],
+      debTag: { ENERGY: 1, COST_OF_LIVING: 1 }, pos: { tag: { ENERGY: 1.3, COST_OF_LIVING: 1.25 }, r: { RUR: 1.2, PROV: 1.15 } },
+      neg: { tag: { CRISIS: 1.35 }, r: { IN: 1.3 } },
+      plus: ['Akubra juggernaut', '150-seat KAP field; +4 Political Power a turn; energy, cost-of-living and regional gains land harder.'],
       minus: ['One seat to 76+', '76-seat goal from Kennedy; unity drifts down 1 a turn; inner-metro and scandal setbacks hit 30–35% harder.']
     },
     [1, 'Launch in Mount Isa under an Akubra banner: unveil a 150-seat Katter’s Australian Party crusade to take Canberra.', 'Katter launches 150-seat crusade from Mount Isa', { o: 2.2, s: { QLD: 3.5 }, r: { RUR: 2.2, PROV: 1.6 }, m: 3 }, 'ECONOMY'],
@@ -431,10 +384,10 @@
     {
       id: 'bob_hawke', name: 'Bob Hawke', party: 'ALP', inc: false, cb: true, again: true, votes0: 42,
       mates: ['Paul Keating'], deb: 3, pp: 3, unityAdj: 6, unityDrift: 0.5,
-      debTag: { IR: 1, ECONOMY: 1 }, pos: { all: 0.75, tag: { IR: 1.3, ECONOMY: 1.25 }, r: { OUT: 1.25 } },
-      neg: { all: 1.33, tag: { CRISIS: 1.3 } },
+      debTag: { IR: 1, ECONOMY: 1 }, pos: { tag: { IR: 1.3, ECONOMY: 1.25 }, r: { OUT: 1.25 } },
+      neg: { tag: { CRISIS: 1.3 } },
       plus: ['The Accord consensus', 'Debate skill 3; +6 unity (+0.5 a turn); +3 Political Power a turn; workplace +30%, economy and outer-suburban +25%.'],
-      minus: ['Factional expectations', 'Crisis and scandal setbacks hit 30% harder. Larrikin liabilities: your gains land 25% weaker and setbacks hit 33% harder.']
+      minus: ['Factional expectations', 'Crisis and scandal setbacks hit 30% harder.']
     },
     [1, 'Call a National Economic Summit on day one, putting unions, employers and state premiers around the same table.', 'Hawke revives the National Economic Summit', { o: 0.9, r: { OUT: 1.0, IN: 0.5 }, u: 6, m: 2 }, 'IR'],
     [3, 'Promise in the mid-campaign spotlight that no Australian child will live in poverty within three years.', 'Hawke revives his famous child-poverty pledge', ['m', 3, { o: 0.8, m: 3 }, { o: -1.1, r: { OUT: -0.9 }, m: -2 }], 'COST_OF_LIVING'],
@@ -462,10 +415,10 @@
     {
       id: 'john_curtin', name: 'John Curtin', party: 'ALP', inc: false, cb: true, again: true, votes0: 41,
       mates: ['Ben Chifley'], deb: 2, pp: 3, unityAdj: 8, unityDrift: 0.5,
-      debTag: { NATIONAL_SECURITY: 1, ECONOMY: 1 }, pos: { all: 0.95, tag: { NATIONAL_SECURITY: 1.35 }, s: { WA: 1.35 } },
-      neg: { all: 1.05, tag: { HOUSING: 1.25 } }, disc: { DEC_MEDIA_BLITZ: 1.2 },
+      debTag: { NATIONAL_SECURITY: 1, ECONOMY: 1 }, pos: { tag: { NATIONAL_SECURITY: 1.35 }, s: { WA: 1.35 } },
+      neg: { tag: { HOUSING: 1.25 } }, disc: { DEC_MEDIA_BLITZ: 1.2 },
       plus: ['Sovereign resolve', 'Debate skill 2; +8 unity (+0.5 a turn); +3 Political Power a turn; security and WA gains +35%.'],
-      minus: ['Spare retail style', 'Housing setbacks hit 25% harder; media blitzes cost 20% more. Frail health: your gains land 5% weaker and setbacks hit 5% harder.']
+      minus: ['Spare retail style', 'Housing setbacks hit 25% harder; media blitzes cost 20% more.']
     },
     [4, 'Deliver a sober, unshakeable debate address on national self-reliance, Pacific alliances and shared sacrifice.', 'Curtin commands the debate on national resolve', { o: 0.9, s: { WA: 1.2 }, r: { OUT: 0.7 }, m: 2 }, 'NATIONAL_SECURITY'],
     [2, 'Call for temporary wartime-style rationing and higher income taxes to fund defence and hospitals.', 'Curtin pitches austerity and higher taxes', ['d', 4, { o: 0.6, u: 4 }, { o: -1.3, r: { OUT: -1.1 }, m: -3 }], 'TAX', 'tax+'],
@@ -493,10 +446,10 @@
     {
       id: 'ben_chifley', name: 'Ben Chifley', party: 'ALP', inc: false, cb: true, again: true, votes0: 40,
       mates: ['John Curtin'], deb: 2, pp: 3, unityAdj: 6,
-      debTag: { ECONOMY: 1, IR: 1 }, pos: { all: 0.9, tag: { IR: 1.3, HOUSING: 1.25 }, r: { PROV: 1.25, OUT: 1.25 } },
-      neg: { all: 1.11, tag: { TAX: 1.3 }, r: { IN: 1.25 } },
+      debTag: { ECONOMY: 1, IR: 1 }, pos: { tag: { IR: 1.3, HOUSING: 1.25 }, r: { PROV: 1.25, OUT: 1.25 } },
+      neg: { tag: { TAX: 1.3 }, r: { IN: 1.25 } },
       plus: ['Light on the Hill', 'Debate skill 2; +6 unity; +3 Political Power a turn; workplace +30%, housing, provincial and outer-suburban +25%.'],
-      minus: ['Big-state backlash', 'Tax setbacks hit 30% harder; inner-metro setbacks hit 25% harder. Postwar-fatigue drag: your gains land 10% weaker and setbacks hit 11% harder.']
+      minus: ['Big-state backlash', 'Tax setbacks hit 30% harder; inner-metro setbacks hit 25% harder.']
     },
     [1, 'Launch in Bathurst with a post-war nation-building pitch: public housing, local car and rail factories, and full employment.', 'Chifley launches nation-building pitch in Bathurst', { r: { PROV: 1.1, OUT: 1.0 }, s: { NSW: 0.9 }, m: 2 }, 'HOUSING'],
     [2, 'Propose taking one of the major retail banks into public ownership during the costings launch.', 'Chifley floats public bank ownership at costings', ['d', 4, { r: { OUT: 0.8 }, o: 0.5 }, { o: -1.4, r: { IN: -1.1, OUT: -0.9 }, m: -3 }], 'ECONOMY'],
@@ -524,10 +477,10 @@
     {
       id: 'malcolm_fraser', name: 'Malcolm Fraser', party: 'LNP', inc: false, cb: true, again: true, votes0: 40,
       mates: ['Dan Tehan', 'Doug Anthony'], deb: 2, pp: 3, unityAdj: 6,
-      debTag: { NATIONAL_SECURITY: 1, ECONOMY: 1 }, pos: { all: 0.85, tag: { NATIONAL_SECURITY: 1.25 }, r: { RUR: 1.25, IN: 1.2 } }, pf: { ind: 4 },
-      neg: { all: 1.18, tag: { IR: 1.25, COST_OF_LIVING: 1.2 } },
+      debTag: { NATIONAL_SECURITY: 1, ECONOMY: 1 }, pos: { tag: { NATIONAL_SECURITY: 1.25 }, r: { RUR: 1.25, IN: 1.2 } }, pf: { ind: 4 },
+      neg: { tag: { IR: 1.25, COST_OF_LIVING: 1.2 } },
       plus: ['Broad-shoulder Liberalism', 'Debate skill 2; +6 unity; +3 Political Power a turn; security and rural gains +25%; teal preferences +4.'],
-      minus: ['1975 backlash', 'Workplace setbacks hit 25% harder; cost-of-living setbacks hit 20% harder. Aloof-patrician problem: your gains land 15% weaker and setbacks hit 18% harder.']
+      minus: ['1975 backlash', 'Workplace setbacks hit 25% harder; cost-of-living setbacks hit 20% harder.']
     },
     [1, 'Launch in western Victoria with a disciplined pitch uniting country heartlands, multicultural Australia and fiscal restraint.', 'Fraser unites country and city liberals', { r: { RUR: 0.9, IN: 0.8 }, s: { VIC: 1.0 }, m: 2 }, 'ECONOMY'],
     [4, 'Tell struggling mortgage holders in the leaders’ debate that life was never meant to be easy.', 'Fraser revives his sternest line in the debate', ['d', 4, { o: 0.6, m: 2 }, { o: -1.3, r: { OUT: -1.2 }, m: -3 }], 'COST_OF_LIVING'],
@@ -555,9 +508,9 @@
     {
       id: 'john_gorton', name: 'John Gorton', party: 'LNP', inc: false, cb: true, again: true, votes0: 38,
       mates: ['Tim Wilson', 'John McEwen'], deb: 2, pp: 3, unityAdj: -4, unityDrift: 0,
-      debTag: { ECONOMY: 1, NATIONAL_SECURITY: 1 }, pos: { all: 1.05, r: { OUT: 1.25, PROV: 1.25 } }, pf: { ind: 3 },
-      neg: { all: 0.95, tag: { CRISIS: 1.25 } },
-      plus: ['Blunt economic nationalist', 'Debate skill 2; +3 Political Power a turn; outer-suburban and provincial gains +25%; teal preferences +3. Larrikin-leader appeal: your gains land 5% harder and setbacks hit 5% softer.'],
+      debTag: { ECONOMY: 1, NATIONAL_SECURITY: 1 }, pos: { r: { OUT: 1.25, PROV: 1.25 } }, pf: { ind: 3 },
+      neg: { tag: { CRISIS: 1.25 } },
+      plus: ['Blunt economic nationalist', 'Debate skill 2; +3 Political Power a turn; outer-suburban and provincial gains +25%; teal preferences +3.'],
       minus: ['Restless party room', 'Starts with 4 less unity; crisis setbacks hit 25% harder.']
     },
     [3, 'Use the mid-campaign spotlight to back Australian ownership of strategic ports, grids and resources.', 'Gorton pitches blunt economic nationalism', { o: 0.8, r: { OUT: 0.9, PROV: 0.8 }, m: 2 }, 'ECONOMY'],
@@ -617,10 +570,10 @@
     {
       id: 'john_mcewen', name: 'John McEwen', party: 'LNP', sb: 'Nationals', inc: false, cb: true, again: true, votes0: 40,
       mates: ['Doug Anthony', 'Robert Menzies'], deb: 2, pp: 3, unityAdj: 4,
-      debTag: { ECONOMY: 1, ENERGY: 1 }, pos: { all: 0.75, r: { RUR: 1.4, PROV: 1.3 }, tag: { ECONOMY: 1.25 } }, pf: { on: 3 },
-      neg: { all: 1.33, r: { IN: 1.4 } },
+      debTag: { ECONOMY: 1, ENERGY: 1 }, pos: { r: { RUR: 1.4, PROV: 1.3 }, tag: { ECONOMY: 1.25 } }, pf: { on: 3 },
+      neg: { r: { IN: 1.4 } },
       plus: ['Black Jack authority', 'Debate skill 2; +4 unity; +3 Political Power a turn; rural +40% and provincial +30%; One Nation preferences +3.'],
-      minus: ['Protectionist city clash', 'Inner-metro setbacks hit 40% harder. Country-party obstinacy: your gains land 25% weaker and setbacks hit 33% harder.']
+      minus: ['Protectionist city clash', 'Inner-metro setbacks hit 40% harder.']
     },
     [1, 'Launch in the Goulburn Valley vowing to protect Australian farms, local factories and regional towns from foreign dumping.', 'McEwen launches protectionist crusade in Victoria', { r: { RUR: 1.4, PROV: 1.0 }, s: { VIC: 0.9 }, m: 2 }, 'ECONOMY'],
     [2, 'Unveil a sweeping wall of tariffs on imported goods at the costings launch while city retailers panic.', 'McEwen proposes sweeping import tariffs', ['d', 4, { r: { RUR: 1.2, PROV: 0.9 }, n: { ONP: -0.7 } }, { o: -1.3, r: { IN: -1.3 }, pact: -10 }], 'ECONOMY'],
@@ -648,10 +601,10 @@
     {
       id: 'doug_anthony', name: 'Doug Anthony', party: 'LNP', sb: 'Nationals', inc: false, cb: true, votes0: 40,
       mates: ['John McEwen', 'Malcolm Fraser'], deb: 2, pp: 3, unityAdj: 6, unityDrift: 0.5,
-      debTag: { ENERGY: 1, ECONOMY: 1 }, pos: { all: 0.75, r: { RUR: 1.35, PROV: 1.25 }, s: { NSW: 1.25 } }, pf: { on: 3 },
-      neg: { all: 1.33, r: { IN: 1.3 } },
+      debTag: { ENERGY: 1, ECONOMY: 1 }, pos: { r: { RUR: 1.35, PROV: 1.25 }, s: { NSW: 1.25 } }, pf: { on: 3 },
+      neg: { r: { IN: 1.3 } },
       plus: ['Coalition architect', 'Debate skill 2; +6 unity (+0.5 a turn); +3 Political Power a turn; rural +35%, provincial and NSW +25%; One Nation preferences +3.'],
-      minus: ['Inner-city distance', 'Inner-metro setbacks hit 30% harder. Junior-partner squeeze: your gains land 25% weaker and setbacks hit 33% harder.']
+      minus: ['Inner-city distance', 'Inner-metro setbacks hit 30% harder.']
     },
     [1, 'Launch in Murwillumbah calling for practical energy security, regional exports and a rock-solid Coalition partnership.', 'Anthony launches Coalition unity pitch on the North Coast', { s: { NSW: 1.1 }, r: { RUR: 1.1, PROV: 0.8 }, pact: 6, m: 1 }, 'ENERGY'],
     [4, 'Back big resource exports in the debate without offering a single line for inner-city climate voters.', 'Anthony brushes off inner-city climate questions', ['d', 3, { r: { RUR: 1.0, PROV: 0.6 } }, { o: -1.0, r: { IN: -1.1 }, m: -2 }], 'CLIMATE'],
@@ -679,10 +632,10 @@
     {
       id: 'tim_fischer', name: 'Tim Fischer', party: 'LNP', sb: 'Nationals', inc: false, cb: true, votes0: 40,
       mates: ['John Anderson', 'John Howard'], deb: 2, pp: 3, unityAdj: 6, unityDrift: 0.5,
-      debTag: { ECONOMY: 1, COST_OF_LIVING: 1 }, pos: { all: 0.7, r: { RUR: 1.35, PROV: 1.3 } }, pf: { ind: 3 },
-      neg: { all: 1.43, tag: { CRISIS: 1.2 } },
+      debTag: { ECONOMY: 1, COST_OF_LIVING: 1 }, pos: { r: { RUR: 1.35, PROV: 1.3 } }, pf: { ind: 3 },
+      neg: { tag: { CRISIS: 1.2 } },
       plus: ['Two-Minute Tim', 'Debate skill 2; +6 unity (+0.5 a turn); +3 Political Power a turn; rural +35% and provincial +30%; teal preferences +3.'],
-      minus: ['Rural flank test', 'Crisis setbacks hit 20% harder. Small-party ceiling: your gains land 30% weaker and setbacks hit 43% harder.']
+      minus: ['Rural flank test', 'Crisis setbacks hit 20% harder.']
     },
     [1, 'Launch on a regional train platform in Albury with an Akubra and a blueprint for fast rail, trade and country towns.', 'Fischer launches fast-rail campaign in Albury', { r: { RUR: 1.1, PROV: 1.1 }, s: { NSW: 0.8 }, pact: 6, m: 2 }, 'ECONOMY'],
     [3, 'Spend an entire mid-campaign media doorstop debating regional rail timetables while cost-of-living headlines roll on.', 'Fischer gets sidetracked on train timetables', ['m', 3, { r: { PROV: 0.8 }, m: 2 }, { o: -0.9, r: { OUT: -0.7 }, m: -2 }]],
@@ -710,10 +663,10 @@
     {
       id: 'joh_bjelke_petersen', name: 'Joh Bjelke-Petersen', party: 'LNP', sb: 'Nationals', inc: false, cb: true, votes0: 38,
       mates: ['Matt Canavan', 'Andrew Hastie'], deb: 2, pp: 3, unityAdj: -6, unityDrift: -0.5,
-      debTag: { TAX: 1, ENERGY: 1 }, pos: { all: 0.95, s: { QLD: 1.45 }, r: { RUR: 1.35 }, tag: { TAX: 1.3 } }, pf: { on: 4 }, pfMinus: { ind: -3 },
-      neg: { all: 1.05, r: { IN: 1.45 }, s: { VIC: 1.25 }, tag: { CRISIS: 1.3 } },
+      debTag: { TAX: 1, ENERGY: 1 }, pos: { s: { QLD: 1.45 }, r: { RUR: 1.35 }, tag: { TAX: 1.3 } }, pf: { on: 4 }, pfMinus: { ind: -3 },
+      neg: { r: { IN: 1.45 }, s: { VIC: 1.25 }, tag: { CRISIS: 1.3 } },
       plus: ['Joh for Canberra', 'Debate skill 2; +3 Political Power a turn; Queensland +45%, rural +35% and tax +30%; One Nation preferences +4.'],
-      minus: ['Southern and Coalition chaos', 'Starts with 6 less unity (−0.5 a turn); inner-metro +45%, crisis +30% and Victoria +25%; teal preferences 3 points weaker. Gerrymander baggage: your gains land 5% weaker and setbacks hit 5% harder.']
+      minus: ['Southern and Coalition chaos', 'Starts with 6 less unity (−0.5 a turn); inner-metro +45%, crisis +30% and Victoria +25%; teal preferences 3 points weaker.']
     },
     [1, 'Launch in Kingaroy with a flat-25%-tax crusade, zero death duties and an all-out war on Canberra red tape.', 'Bjelke-Petersen launches flat-tax crusade from Kingaroy', { s: { QLD: 1.8 }, r: { RUR: 1.3, OUT: 0.6 }, n: { ONP: -1.0 }, m: 2 }, 'TAX'],
     [4, 'Tell journalists during the debate not to worry about the detail and feed them vague slogans.', 'Bjelke-Petersen’s “don’t you worry about that” backfires', ['m', 3, { s: { QLD: 1.2 }, m: 2 }, { o: -1.4, r: { IN: -1.3 }, s: { VIC: -1.1 }, m: -3 }]],
@@ -741,9 +694,9 @@
     {
       id: 'don_chipp', name: 'Don Chipp', party: 'DEM', inc: true, cb: true, craftCost: 1000, secretVault: 'DEM',
       mates: ['Natasha Stott Despoja'], deb: 3, pp: 4, unity: 80, unityDrift: -0.5,
-      debTag: { ECONOMY: 1, CLIMATE: 1 }, pos: { all: 1.05, tag: { ECONOMY: 1.25, COST_OF_LIVING: 1.2, TAX: 1.2 }, r: { IN: 1.28, OUT: 1.18 } },
-      neg: { all: 0.95, tag: { CRISIS: 1.4 }, r: { RUR: 1.35 } },
-      plus: ['Keep the bastards honest', '150-seat Democrats field; Debate skill 3; +4 Political Power a turn; economy, tax, cost-of-living and metro gains land harder. Balance-of-power broker’s brand: your gains land 5% harder and setbacks hit 5% softer.'],
+      debTag: { ECONOMY: 1, CLIMATE: 1 }, pos: { tag: { ECONOMY: 1.25, COST_OF_LIVING: 1.2, TAX: 1.2 }, r: { IN: 1.28, OUT: 1.18 } },
+      neg: { tag: { CRISIS: 1.4 }, r: { RUR: 1.35 } },
+      plus: ['Keep the bastards honest', '150-seat Democrats field; Debate skill 3; +4 Political Power a turn; economy, tax, cost-of-living and metro gains land harder.'],
       minus: ['By-election, then 76+', 'Hotham by-election first; unity drifts down 0.5 a turn; crisis and rural setbacks hit 35–40% harder.']
     },
     [1, 'Pack Melbourne Town Hall and relaunch the Australian Democrats nationwide with one promise: keep the bastards honest.', 'Chipp packs Melbourne Town Hall for national relaunch', { o: 2.6, s: { VIC: 2.4, SA: 2.0 }, r: { IN: 2.4, OUT: 1.8 }, m: 3 }, 'ECONOMY'],
@@ -963,22 +916,22 @@
     const addTL = entry => {
       if (!window.TIERLIST.leaders.some(x => x.id === entry.id)) window.TIERLIST.leaders.push(entry);
     };
-    addTL({"id":"paul_keating","name":"Paul Keating","party":"ALP","pn":"Labor","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"assets/img/members/paul-keating.jpg","score":1.3,"grade":"B","typ":"Lost government","top":"Landslide re-election","win":21,"fail":0,"seatsR":56,"seatsB":95,"rand":0.6,"best":2.6,"seatsBc":95,"seatsRc":58,"why":"Steady (2 of 6): strong\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 5 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 24 of 24 by-elections; won 24 of 24 leadership spills reached.\nMid-campaign spill: rolled in 1 of 24 runs."});
-    addTL({"id":"john_howard","name":"John Howard","party":"LNP","pn":"Coalition","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"assets/img/members/john-howard.jpg","score":1.43,"grade":"A","typ":"Minority Coalition","top":"Blue-ribbon wave","win":8,"fail":17,"seatsR":40,"seatsB":98,"rand":0.58,"best":3,"seatsBc":98,"seatsRc":48,"why":"Easy (1 of 6): strongest pick\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 2 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 20 of 24 by-elections; won 20 of 20 leadership spills reached.\nMid-campaign spill: rolled in 0 of 24 runs."});
-    addTL({"id":"gough_whitlam","name":"Gough Whitlam","party":"ALP","pn":"Labor","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"assets/img/members/gough-whitlam.jpg","score":1.43,"grade":"A","typ":"Majority government","top":"Landslide re-election","win":33,"fail":13,"seatsR":51,"seatsB":97,"rand":0.69,"best":2.8,"seatsBc":97,"seatsRc":65,"why":"Easy (1 of 6): strongest pick\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 8 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 22 of 24 by-elections; won 21 of 22 leadership spills reached.\nMid-campaign spill: rolled in 2 of 24 runs."});
-    addTL({"id":"robert_menzies","name":"Robert Menzies","party":"LNP","pn":"Coalition","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"assets/img/members/robert-menzies.jpg","score":1.13,"grade":"C","typ":"Opposition stagnation","top":"Blue-ribbon wave","win":0,"fail":0,"seatsR":31,"seatsB":90,"rand":0.13,"best":3,"seatsBc":90,"seatsRc":31,"why":"Fair (3 of 6): a real contest\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 0 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 24 of 24 by-elections; won 24 of 24 leadership spills reached.\nMid-campaign spill: rolled in 0 of 24 runs."});
-    addTL({"id":"bob_katter","name":"Bob Katter","party":"KAP","pn":"Katter's Australian Party","cb":false,"fresh":false,"by":false,"spill":false,"vault":true,"ph":"assets/img/members/bob-katter.jpg","score":0.63,"grade":"E","typ":"Still just Kennedy","top":"Majority government","win":0,"fail":0,"seatsR":1,"seatsB":44,"rand":0,"best":1.8,"seatsBc":44,"seatsRc":1,"why":"Hard (5 of 6)\nSuccess means 25 or more seats, or balance of power with 12+.\nSub-optimal selections succeeded in 0 of 24 runs; optimal selections in 4 of 5.\nPre-campaign gate: starts directly in the campaign (no by-election or spill).\nMid-campaign spill: rolled in 0 of 24 runs."});
-    addTL({"id":"bob_hawke","name":"Bob Hawke","party":"ALP","pn":"Labor","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"","score":1.84,"grade":"A","typ":"Majority government","top":"Landslide re-election","win":50,"fail":8,"seatsR":68,"seatsB":103,"rand":1.21,"best":3,"seatsBc":103,"seatsRc":74,"why":"Easy (1 of 6): strongest pick\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 12 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 22 of 24 by-elections; won 22 of 22 leadership spills reached.\nMid-campaign spill: rolled in 0 of 24 runs."});
-    addTL({"id":"john_curtin","name":"John Curtin","party":"ALP","pn":"Labor","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"","score":1.56,"grade":"A","typ":"Majority government","top":"Landslide re-election","win":38,"fail":17,"seatsR":59,"seatsB":98,"rand":1,"best":2.6,"seatsBc":98,"seatsRc":70,"why":"Easy (1 of 6): strongest pick\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 9 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 20 of 24 by-elections; won 20 of 20 leadership spills reached.\nMid-campaign spill: rolled in 0 of 24 runs."});
-    addTL({"id":"ben_chifley","name":"Ben Chifley","party":"ALP","pn":"Labor","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"","score":1.52,"grade":"A","typ":"Lost government","top":"Landslide re-election","win":29,"fail":4,"seatsR":59,"seatsB":102,"rand":0.73,"best":3,"seatsBc":102,"seatsRc":61,"why":"Easy (1 of 6): strongest pick\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 7 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 23 of 24 by-elections; won 23 of 23 leadership spills reached.\nMid-campaign spill: rolled in 0 of 24 runs."});
-    addTL({"id":"malcolm_fraser","name":"Malcolm Fraser","party":"LNP","pn":"Coalition","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"","score":1.13,"grade":"C","typ":"Opposition stagnation","top":"Blue-ribbon wave","win":0,"fail":4,"seatsR":27,"seatsB":88,"rand":0.23,"best":2.8,"seatsBc":88,"seatsRc":28,"why":"Fair (3 of 6): a real contest\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 0 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 24 of 24 by-elections; won 23 of 24 leadership spills reached.\nMid-campaign spill: rolled in 0 of 24 runs."});
-    addTL({"id":"john_gorton","name":"John Gorton","party":"LNP","pn":"Coalition","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"","score":1.01,"grade":"C","typ":"Opposition stagnation","top":"Blue-ribbon wave","win":0,"fail":8,"seatsR":12,"seatsB":98,"rand":-0.06,"best":3,"seatsBc":98,"seatsRc":14,"why":"Fair (3 of 6): a real contest\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 0 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 24 of 24 by-elections; won 22 of 24 leadership spills reached.\nMid-campaign spill: rolled in 1 of 24 runs."});
-    addTL({"id":"harold_holt","name":"Harold Holt","party":"LNP","pn":"Coalition","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"","score":0.95,"grade":"C","typ":"Opposition stagnation","top":"Blue-ribbon wave","win":0,"fail":21,"seatsR":18,"seatsB":92,"rand":-0.04,"best":2.8,"seatsBc":92,"seatsRc":24,"why":"Fair (3 of 6): a real contest\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 0 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 19 of 24 by-elections; won 19 of 19 leadership spills reached.\nMid-campaign spill: rolled in 1 of 24 runs."});
-    addTL({"id":"john_mcewen","name":"John McEwen","party":"LNP","pn":"Coalition","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"","score":1.28,"grade":"B","typ":"Opposition stagnation","top":"Blue-ribbon wave","win":0,"fail":0,"seatsR":34,"seatsB":108,"rand":0.35,"best":3,"seatsBc":108,"seatsRc":36,"why":"Steady (2 of 6): strong\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 0 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 24 of 24 by-elections; won 24 of 24 leadership spills reached.\nMid-campaign spill: rolled in 1 of 24 runs."});
-    addTL({"id":"doug_anthony","name":"Doug Anthony","party":"LNP","pn":"Coalition","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"","score":1.16,"grade":"B","typ":"Opposition stagnation","top":"Blue-ribbon wave","win":0,"fail":21,"seatsR":29,"seatsB":101,"rand":0.17,"best":3,"seatsBc":101,"seatsRc":39,"why":"Steady (2 of 6): strong\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 0 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 19 of 24 by-elections; won 19 of 19 leadership spills reached.\nMid-campaign spill: rolled in 1 of 24 runs."});
-    addTL({"id":"tim_fischer","name":"Tim Fischer","party":"LNP","pn":"Coalition","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"","score":1.13,"grade":"C","typ":"Opposition stagnation","top":"Blue-ribbon wave","win":0,"fail":21,"seatsR":25,"seatsB":102,"rand":0.13,"best":3,"seatsBc":102,"seatsRc":34,"why":"Fair (3 of 6): a real contest\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 0 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 19 of 24 by-elections; won 19 of 19 leadership spills reached.\nMid-campaign spill: rolled in 1 of 24 runs."});
-    addTL({"id":"joh_bjelke_petersen","name":"Joh Bjelke-Petersen","party":"LNP","pn":"Coalition","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"","score":0.98,"grade":"C","typ":"Opposition stagnation","top":"Blue-ribbon wave","win":0,"fail":13,"seatsR":16,"seatsB":86,"rand":0,"best":2.8,"seatsBc":86,"seatsRc":21,"why":"Fair (3 of 6): a real contest\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 0 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 21 of 24 by-elections; won 21 of 21 leadership spills reached.\nMid-campaign spill: rolled in 3 of 24 runs."});
-    addTL({"id":"don_chipp","name":"Don Chipp","party":"DEM","pn":"Australian Democrats","cb":true,"fresh":false,"by":true,"spill":false,"vault":true,"secretVault":"DEM","ph":"","score":0.67,"grade":"D","typ":"Still outside the House","top":"Balance of power","win":0,"fail":8,"seatsR":0,"seatsB":52,"rand":-0.04,"best":2,"seatsBc":52,"seatsRc":0,"why":"Tough (4 of 6)\nSuccess means 25 or more seats, or balance of power with 8+.\nSub-optimal selections succeeded in 0 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gate: won 22 of 24 by-elections (no leadership spill).\nMid-campaign spill: rolled in 0 of 24 runs."});
-    addTL({"id":"natasha_stott_despoja","name":"Natasha Stott Despoja","party":"DEM","pn":"Australian Democrats","cb":true,"fresh":false,"by":true,"spill":false,"vault":true,"secretVault":"DEM","ph":"","score":0.67,"grade":"D","typ":"Still outside the House","top":"Balance of power","win":0,"fail":8,"seatsR":0,"seatsB":43,"rand":-0.04,"best":2,"seatsBc":43,"seatsRc":0,"why":"Tough (4 of 6)\nSuccess means 25 or more seats, or balance of power with 8+.\nSub-optimal selections succeeded in 0 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gate: won 22 of 24 by-elections (no leadership spill).\nMid-campaign spill: rolled in 0 of 24 runs."});
+    addTL({"id":"paul_keating","name":"Paul Keating","party":"ALP","pn":"Labor","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"assets/img/members/paul-keating.jpg","score":1.3,"grade":"B","typ":"Lost government","top":"Landslide re-election","win":21,"fail":0,"seatsR":56,"seatsB":95,"rand":0.6,"best":2.6,"seatsBc":95,"seatsRc":58,"why":"4 Stars: strong\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 5 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 24 of 24 by-elections; won 24 of 24 leadership spills reached.\nMid-campaign spill: rolled in 1 of 24 runs."});
+    addTL({"id":"john_howard","name":"John Howard","party":"LNP","pn":"Coalition","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"assets/img/members/john-howard.jpg","score":1.43,"grade":"A","typ":"Minority Coalition","top":"Blue-ribbon wave","win":8,"fail":17,"seatsR":40,"seatsB":98,"rand":0.58,"best":3,"seatsBc":98,"seatsRc":48,"why":"5 Stars: strongest pick\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 2 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 20 of 24 by-elections; won 20 of 20 leadership spills reached.\nMid-campaign spill: rolled in 0 of 24 runs."});
+    addTL({"id":"gough_whitlam","name":"Gough Whitlam","party":"ALP","pn":"Labor","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"assets/img/members/gough-whitlam.jpg","score":1.43,"grade":"A","typ":"Majority government","top":"Landslide re-election","win":33,"fail":13,"seatsR":51,"seatsB":97,"rand":0.69,"best":2.8,"seatsBc":97,"seatsRc":65,"why":"5 Stars: strongest pick\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 8 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 22 of 24 by-elections; won 21 of 22 leadership spills reached.\nMid-campaign spill: rolled in 2 of 24 runs."});
+    addTL({"id":"robert_menzies","name":"Robert Menzies","party":"LNP","pn":"Coalition","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"assets/img/members/robert-menzies.jpg","score":1.13,"grade":"C","typ":"Opposition stagnation","top":"Blue-ribbon wave","win":0,"fail":0,"seatsR":31,"seatsB":90,"rand":0.13,"best":3,"seatsBc":90,"seatsRc":31,"why":"3 Stars: fair\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 0 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 24 of 24 by-elections; won 24 of 24 leadership spills reached.\nMid-campaign spill: rolled in 0 of 24 runs."});
+    addTL({"id":"bob_katter","name":"Bob Katter","party":"KAP","pn":"Katter's Australian Party","cb":false,"fresh":false,"by":false,"spill":false,"vault":true,"ph":"assets/img/members/bob-katter.jpg","score":0.63,"grade":"E","typ":"Still just Kennedy","top":"Majority government","win":0,"fail":0,"seatsR":1,"seatsB":44,"rand":0,"best":1.8,"seatsBc":44,"seatsRc":1,"why":"1 Star: hard\nSuccess means 25 or more seats, or balance of power with 12+.\nSub-optimal selections succeeded in 0 of 24 runs; optimal selections in 4 of 5.\nPre-campaign gate: starts directly in the campaign (no by-election or spill).\nMid-campaign spill: rolled in 0 of 24 runs."});
+    addTL({"id":"bob_hawke","name":"Bob Hawke","party":"ALP","pn":"Labor","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"","score":1.84,"grade":"A","typ":"Majority government","top":"Landslide re-election","win":50,"fail":8,"seatsR":68,"seatsB":103,"rand":1.21,"best":3,"seatsBc":103,"seatsRc":74,"why":"5 Stars: strongest pick\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 12 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 22 of 24 by-elections; won 22 of 22 leadership spills reached.\nMid-campaign spill: rolled in 0 of 24 runs."});
+    addTL({"id":"john_curtin","name":"John Curtin","party":"ALP","pn":"Labor","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"","score":1.56,"grade":"A","typ":"Majority government","top":"Landslide re-election","win":38,"fail":17,"seatsR":59,"seatsB":98,"rand":1,"best":2.6,"seatsBc":98,"seatsRc":70,"why":"5 Stars: strongest pick\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 9 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 20 of 24 by-elections; won 20 of 20 leadership spills reached.\nMid-campaign spill: rolled in 0 of 24 runs."});
+    addTL({"id":"ben_chifley","name":"Ben Chifley","party":"ALP","pn":"Labor","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"","score":1.52,"grade":"A","typ":"Lost government","top":"Landslide re-election","win":29,"fail":4,"seatsR":59,"seatsB":102,"rand":0.73,"best":3,"seatsBc":102,"seatsRc":61,"why":"5 Stars: strongest pick\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 7 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 23 of 24 by-elections; won 23 of 23 leadership spills reached.\nMid-campaign spill: rolled in 0 of 24 runs."});
+    addTL({"id":"malcolm_fraser","name":"Malcolm Fraser","party":"LNP","pn":"Coalition","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"","score":1.13,"grade":"C","typ":"Opposition stagnation","top":"Blue-ribbon wave","win":0,"fail":4,"seatsR":27,"seatsB":88,"rand":0.23,"best":2.8,"seatsBc":88,"seatsRc":28,"why":"3 Stars: fair\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 0 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 24 of 24 by-elections; won 23 of 24 leadership spills reached.\nMid-campaign spill: rolled in 0 of 24 runs."});
+    addTL({"id":"john_gorton","name":"John Gorton","party":"LNP","pn":"Coalition","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"","score":1.01,"grade":"C","typ":"Opposition stagnation","top":"Blue-ribbon wave","win":0,"fail":8,"seatsR":12,"seatsB":98,"rand":-0.06,"best":3,"seatsBc":98,"seatsRc":14,"why":"3 Stars: fair\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 0 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 24 of 24 by-elections; won 22 of 24 leadership spills reached.\nMid-campaign spill: rolled in 1 of 24 runs."});
+    addTL({"id":"harold_holt","name":"Harold Holt","party":"LNP","pn":"Coalition","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"","score":0.95,"grade":"C","typ":"Opposition stagnation","top":"Blue-ribbon wave","win":0,"fail":21,"seatsR":18,"seatsB":92,"rand":-0.04,"best":2.8,"seatsBc":92,"seatsRc":24,"why":"3 Stars: fair\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 0 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 19 of 24 by-elections; won 19 of 19 leadership spills reached.\nMid-campaign spill: rolled in 1 of 24 runs."});
+    addTL({"id":"john_mcewen","name":"John McEwen","party":"LNP","pn":"Coalition","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"","score":1.28,"grade":"B","typ":"Opposition stagnation","top":"Blue-ribbon wave","win":0,"fail":0,"seatsR":34,"seatsB":108,"rand":0.35,"best":3,"seatsBc":108,"seatsRc":36,"why":"4 Stars: strong\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 0 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 24 of 24 by-elections; won 24 of 24 leadership spills reached.\nMid-campaign spill: rolled in 1 of 24 runs."});
+    addTL({"id":"doug_anthony","name":"Doug Anthony","party":"LNP","pn":"Coalition","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"","score":1.16,"grade":"B","typ":"Opposition stagnation","top":"Blue-ribbon wave","win":0,"fail":21,"seatsR":29,"seatsB":101,"rand":0.17,"best":3,"seatsBc":101,"seatsRc":39,"why":"4 Stars: strong\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 0 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 19 of 24 by-elections; won 19 of 19 leadership spills reached.\nMid-campaign spill: rolled in 1 of 24 runs."});
+    addTL({"id":"tim_fischer","name":"Tim Fischer","party":"LNP","pn":"Coalition","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"","score":1.13,"grade":"C","typ":"Opposition stagnation","top":"Blue-ribbon wave","win":0,"fail":21,"seatsR":25,"seatsB":102,"rand":0.13,"best":3,"seatsBc":102,"seatsRc":34,"why":"3 Stars: fair\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 0 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 19 of 24 by-elections; won 19 of 19 leadership spills reached.\nMid-campaign spill: rolled in 1 of 24 runs."});
+    addTL({"id":"joh_bjelke_petersen","name":"Joh Bjelke-Petersen","party":"LNP","pn":"Coalition","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"","score":0.98,"grade":"C","typ":"Opposition stagnation","top":"Blue-ribbon wave","win":0,"fail":13,"seatsR":16,"seatsB":86,"rand":0,"best":2.8,"seatsBc":86,"seatsRc":21,"why":"3 Stars: fair\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 0 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 21 of 24 by-elections; won 21 of 21 leadership spills reached.\nMid-campaign spill: rolled in 3 of 24 runs."});
+    addTL({"id":"don_chipp","name":"Don Chipp","party":"DEM","pn":"Australian Democrats","cb":true,"fresh":false,"by":true,"spill":false,"vault":true,"secretVault":"DEM","ph":"","score":0.67,"grade":"D","typ":"Still outside the House","top":"Balance of power","win":0,"fail":8,"seatsR":0,"seatsB":52,"rand":-0.04,"best":2,"seatsBc":52,"seatsRc":0,"why":"2 Stars: tough\nSuccess means 25 or more seats, or balance of power with 8+.\nSub-optimal selections succeeded in 0 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gate: won 22 of 24 by-elections (no leadership spill).\nMid-campaign spill: rolled in 0 of 24 runs."});
+    addTL({"id":"natasha_stott_despoja","name":"Natasha Stott Despoja","party":"DEM","pn":"Australian Democrats","cb":true,"fresh":false,"by":true,"spill":false,"vault":true,"secretVault":"DEM","ph":"","score":0.67,"grade":"D","typ":"Still outside the House","top":"Balance of power","win":0,"fail":8,"seatsR":0,"seatsB":43,"rand":-0.04,"best":2,"seatsBc":43,"seatsRc":0,"why":"2 Stars: tough\nSuccess means 25 or more seats, or balance of power with 8+.\nSub-optimal selections succeeded in 0 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gate: won 22 of 24 by-elections (no leadership spill).\nMid-campaign spill: rolled in 0 of 24 runs."});
   }
 })();

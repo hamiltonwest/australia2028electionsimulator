@@ -39,7 +39,7 @@
         <span class="fr-art fr-ldrart"><span class="fr-faces" id="frfaces" aria-hidden="true"></span><span class="fr-cap">Five weeks. Twenty-five calls. One count.</span></span>
         <span class="fr-tag">Campaign Mode</span><b class="fr-t">Fight the campaign</b>
         <span class="fr-d" id="fr-d2">Lead one of 114 leaders through debates, doorstops, scandals and a hung parliament. Every call moves the vote, and the full model counts the result.</span>
-        <span class="fr-feat"><span><b>114</b> leaders</span><span><b>205</b> honours</span><span><b>Daily</b> challenge</span></span>
+        <span class="fr-feat"><span><b>114</b> leaders</span><span><b>201</b> honours</span><span><b>Daily</b> challenge</span></span>
         <span class="fr-go"><span class="gl">Start a campaign</span><span class="gs">Play</span> <i aria-hidden="true">→</i></span></button>
     </div>
     <div class="fr-quick fr-a" id="frquick">
@@ -90,10 +90,8 @@
           <div class="ctl"><label for="coa">Coalition voters putting One Nation ahead of Labor <output id="coaO"></output></label><input id="coa" type="range" min="0.3" max="0.9" step="0.01"></div>
           <div class="ctl"><label for="pfOn">One Nation voters putting the Coalition ahead of Labor <output id="pfOnO"></output></label><input id="pfOn" type="range" min="0.4" max="0.95" step="0.01"></div>
           <div class="ctl"><label for="pfGrn">Greens voters putting Labor ahead of the right <output id="pfGrnO"></output></label><input id="pfGrn" type="range" min="0.5" max="0.95" step="0.01"></div>
-          <div class="ctl"><label for="pfInd">Teal and independent voters putting Labor ahead of the Coalition <output id="pfIndO"></output></label><input id="pfInd" type="range" min="0.3" max="0.85" step="0.01"></div>
           <div class="ctl"><label for="pfLg">Labor and Greens voters putting the Coalition ahead of One Nation <output id="pfLgO"></output></label><input id="pfLg" type="range" min="-0.3" max="0.2" step="0.01"></div>
           <div class="ctl"><label for="pfMin">Minor-party preferences to One Nation <output id="pfMinO"></output></label><input id="pfMin" type="range" min="0.5" max="2" step="0.05"></div>
-          <div class="ctl"><button type="button" class="ghost" id="pfReset">Reset preferences to 2025 flows</button></div>
           <div class="ctl"><label for="regf">Flows by seat type</label><select id="regf"><option value="1">Vary by seat type (default)</option><option value="0">Same everywhere</option></select><p class="desc">One Nation and Coalition voters swap preferences more tightly in regional seats; Greens voters favour Labor more strongly in the inner cities.</p></div>
           <div class="ctl"><label for="split">Liberal v National contests</label><select id="split"><option value="0">As in 2025</option><option value="1">Both stand in Coalition-held regional seats</option></select></div>
         </div></details>
@@ -290,7 +288,7 @@
     <li><b>Wikimedia Commons and adapted portraits:</b> Malcolm Turnbull and Robbie Katter (Wikimedia Commons, edited with a House green background to match), plus the House of Representatives chamber photo.</li>
     <li><b>Editorial, archival and trading-card photography:</b> former-leader portraits, historical Vault Legend portraits, and Campaign trading cards are drawn from Wikimedia Commons and attributed editorial and archival sources.</li>
     <li><b>Party logos and placeholders:</b> Labor, Liberal, Centre Alliance and Community Strong Australia logos are Wikipedia placeholder files used only for identification; unpictured candidates use an illustrated placeholder portrait.</li></ul>
-    <p class="status">See the <a href="about.html#photo-credits">full About and credits page</a> for every Member, Senator and trading-card attribution, or flip any trading card in Campaign Mode to see its credit on the back.</p>
+    <p class="status">Hover over any portrait to see its credit, or see the <a href="about.html#photo-credits">full About and credits page</a> for every Member, Senator and trading-card attribution.</p>
   </section>
 
   <section class="panel" aria-labelledby="h-list">
@@ -299,7 +297,7 @@
   </section>
 
   <div class="methnote">
-    <p><a href="about.html">About and credits</a> · Baseline built from AEC 2025 House and Senate results, national opinion polls to early November 2026 (polls through late November are listed under Polls and data), and DemosAU MRP (August–September 2026) seat estimates scaled to the current poll average, with 2025-fitted preference flows. Senate counts model party-level quotas by state alongside continuing 2025 senators. Leader and event effects are judgement-based. Independent, non-commercial simulator; not affiliated with any party, pollster or electoral authority.</p>
+    <p><a href="about.html">About and credits</a> · Baseline built from AEC 2025 House and Senate results, national opinion polls to early November 2026, and DemosAU MRP (August–September 2026) seat estimates scaled to the current poll average, with 2025-fitted preference flows. Senate counts model party-level quotas by state alongside continuing 2025 senators. Leader and event effects are judgement-based. Independent, non-commercial simulator; not affiliated with any party, pollster or electoral authority.</p>
   </div>
 <div id="ntipwrap" style="position:fixed;inset:0;pointer-events:none;z-index:70"><div class="maptip" id="ntip" hidden></div></div>
 </div>
@@ -317,7 +315,6 @@
 <script src="assets/js/campaign-data5.js"></script>
 <script src="assets/js/tierlist-data.js"></script>
 <script src="assets/js/card-art.js"></script>
-<script src="assets/js/campaign-photos.js"></script>
 <script src="assets/js/campaign-economy.js"></script>
 <script src="assets/js/campaign-vault.js"></script>
 <script src="assets/js/campaign-achievements.js"></script>
