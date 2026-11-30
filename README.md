@@ -52,22 +52,11 @@ The site is built with plain HTML, CSS and vanilla JavaScript — no frontend bu
 ### Styling & Assets
 - `assets/css/site.css` — Site-wide light and dark theme styles
 - `assets/css/campaign.css` — Campaign Mode and collectible card styles
-- `assets/img/` & `public/assets/` — Favicon, chamber artwork, portraits and card assets
+- `assets/img/` — Favicon, chamber artwork, portraits and card assets
 
 ## Run Locally
 
-### Using Node.js (recommended)
-
-```bash
-npm install
-npm start
-```
-
-This starts the lightweight Express static server (`server.js`) on `http://localhost:3000`.
-
-### Using any static file server
-
-Because the frontend has no build step, you can also serve the repository root directly:
+The site has no build step, so serve the repository root with any static file server:
 
 ```bash
 python3 -m http.server 8000
@@ -75,11 +64,10 @@ python3 -m http.server 8000
 
 Then open `http://localhost:8000`.
 
-### Checks & Tests
+### Tests
 
 ```bash
-npm run lint
-node --test server.test.js assets/js/campaign-economy.test.js
+node --test assets/js/campaign-economy.test.js
 ```
 
 ## Publish on GitHub Pages

@@ -44,21 +44,21 @@ test('craftCost covers Series One grades and 500 Dust for Vault Legends', () => 
 });
 
 test('direct card crafting deducts Dust, records provenance, and guards insufficient Dust', () => {
-  const katter = { id: 'bob_katter', craftOnly: true };
+  const katter = { id: 'bob_katter' };
   const s0 = { owned: { anthony_albanese: 1 }, dust: 420, foil: {}, crafted: {} };
 
-  const fail = E.applyCraft(s0, katter, 'F', 1000);
+  const fail = E.applyCraft({ ...s0, dust: 0 }, katter, 'F', 1000);
   assert.equal(fail.ok, false);
   assert.equal(fail.reason, 'insufficient');
   assert.equal(fail.shortfall, 80);
-  assert.equal(fail.state.dust, 420);
+  assert.equal(fail.state.dust, 0);
   assert.equal(fail.state.owned.bob_katter, undefined);
 
   const s1 = { ...s0, dust: 650 };
   const ok = E.applyCraft(s1, katter, 'F', 2000);
   assert.equal(ok.ok, true);
-  assert.equal(ok.cost, 500);
-  assert.equal(ok.state.dust, 150);
+  assert.equal(ok.cost, 80);
+  assert.equal(ok.state.dust, 570);
   assert.equal(ok.state.owned.bob_katter, 2000);
   assert.equal(ok.state.crafted.bob_katter, 2000);
 
@@ -255,42 +255,30 @@ test('cardNumberMap assigns No. 1 to rarest card type (Vault Legends) down to mo
   assert.equal(map.common_f, 8);
 });
 
-test('secret Australian Democrats Vault Legends cost 1000 Dust and stay hidden until KAP majority unlocks them', () => {
-  const chipp = { id: 'don_chipp', party: 'DEM', craftOnly: true, craftCost: 1000, secretVault: 'DEM' };
-  const nsd = { id: 'natasha_stott_despoja', party: 'DEM', craftOnly: true, craftCost: 1000, secretVault: 'DEM' };
-  const hawke = { id: 'bob_hawke', party: 'ALP', craftOnly: true };
-  const albo = { id: 'anthony_albanese', party: 'ALP' };
-
-  assert.equal(E.craftCost(chipp, 'F'), 1000);
-  assert.equal(E.craftCost(nsd, 'F'), 1000);
-  assert.equal(E.craftCost(hawke, 'A'), 500);
-
-  // Never eligible for standard packs
-  assert.deepEqual(E.packEligibleLeaders([albo, hawke, chipp, nsd]).map(x => x.id), ['anthony_albanese']);
-
-  // Locked by default
-  assert.equal(E.isDemUnlocked({ owned: {}, secrets: {} }, {}, []), false);
-  assert.equal(E.isDemUnlocked({ owned: {}, secrets: {} }, {}, [{ party: 'KAP', seats: 75, ab: false }]), false);
-  assert.equal(E.isDemUnlocked({ owned: {}, secrets: {} }, {}, [{ party: 'KAP', seats: 80, ab: true }]), false);
-  assert.deepEqual(E.visibleLeaders([albo, hawke, chipp, nsd], { DEM: false }).map(x => x.id), ['anthony_albanese', 'bob_hawke']);
-
-  // Unlocked via KAP majority in HoF, achievement, or secrets flag
-  assert.equal(E.isDemUnlocked({}, {}, [{ party: 'KAP', seats: 76, ab: false }]), true);
-  assert.equal(E.isDemUnlocked({}, { KATTER_MAJORITY: { at: '2028-01-01' } }, []), true);
-  assert.equal(E.isDemUnlocked({ secrets: { dem: 123 } }, {}, []), true);
-  assert.deepEqual(E.visibleLeaders([albo, hawke, chipp, nsd], { DEM: true }).map(x => x.id), ['anthony_albanese', 'bob_hawke', 'don_chipp', 'natasha_stott_despoja']);
-
-  // Crafting requires 1000 Dust
-  const fail = E.applyCraft({ owned: {}, dust: 900, foil: {}, crafted: {}, secrets: { dem: 1 } }, chipp, 'F', 5000);
-  assert.equal(fail.ok, false);
-  assert.equal(fail.shortfall, 100);
-  const ok = E.applyCraft({ owned: {}, dust: 1250, foil: {}, crafted: {}, secrets: { dem: 1 } }, chipp, 'F', 5000);
-  assert.equal(ok.ok, true);
-  assert.equal(ok.cost, 1000);
-  assert.equal(ok.state.dust, 250);
-  assert.equal(ok.state.owned.don_chipp, 5000);
-
-  // mergeCardProfiles preserves secrets union
-  const merged = E.mergeCardProfiles({ owned: {}, secrets: {} }, { owned: {}, secrets: { dem: 999 } });
-  assert.equal(merged.secrets.dem, 999);
+test('Vault Legends come only from 1,000 Dust party packs; KAP opens after every major legend, then the Democrats', () => {
+  const L = [
+    { id: 'paul_keating', party: 'ALP', craftOnly: true }, { id: 'bob_hawke', party: 'ALP', craftOnly: true },
+    { id: 'john_howard', party: 'LNP', craftOnly: true }, { id: 'tim_fischer', party: 'LNP', sb: 'Nationals', craftOnly: true },
+    { id: 'bob_brown', party: 'GRN', craftOnly: true }, { id: 'bob_katter', party: 'KAP', craftOnly: true },
+    { id: 'don_chipp', party: 'DEM', craftOnly: true }, { id: 'anthony_albanese', party: 'ALP' }
+  ];
+  assert.equal(E.canCraft({ owned: {}, dust: 5000 }, L[0], 'A').reason, 'pack');
+  assert.deepEqual(E.packEligibleLeaders(L).map(x => x.id), ['anthony_albanese']);
+  let s = { owned: {}, dust: 900 };
+  assert.equal(E.applyVaultPack(s, L, 'ALP').reason, 'insufficient');
+  s = { ...s, dust: 10000 };
+  let st = E.vaultPackStatus(s, L);
+  assert.equal(st.KAP.unlocked, false); assert.equal(st.DEM.unlocked, false);
+  assert.equal(E.applyVaultPack(s, L, 'KAP').reason, 'locked');
+  const r = E.applyVaultPack(s, L, 'ALP', () => 0);
+  assert.equal(r.ok, true); assert.equal(r.state.dust, 9000); assert.ok(['paul_keating', 'bob_hawke'].includes(r.id));
+  s = r.state;
+  ['ALP', 'LIB', 'NAT', 'GRN'].forEach(k => { while (E.vaultPackStatus(s, L)[k].left) s = E.applyVaultPack(s, L, k).state; });
+  assert.equal(E.applyVaultPack(s, L, 'ALP').reason, 'soldout');
+  st = E.vaultPackStatus(s, L);
+  assert.equal(st.KAP.unlocked, true); assert.equal(st.DEM.unlocked, false);
+  s = E.applyVaultPack(s, L, 'KAP').state;
+  assert.equal(E.vaultPackStatus(s, L).DEM.unlocked, true);
+  s = E.applyVaultPack(s, L, 'DEM').state;
+  assert.ok(s.owned.don_chipp); assert.equal(s.dust, 10000 - 7000);
 });

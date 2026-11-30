@@ -26,8 +26,8 @@
 
   // ================= Labor =================
   LD({ id: 'richard_marles', name: 'Richard Marles', party: 'ALP', inc: false, mates: ['Pat Conroy'], deb: 1, pp: 0, unityAdj: -4,
-      plus: ['Defence minister', '+1 on security checks; security choices land 25% harder for you.'], debTag: { NATIONAL_SECURITY: 1 }, pos: { tag: { NATIONAL_SECURITY: 1.25 } },
-      minus: ['The submarine bill', 'Economy and tax setbacks hit 25% harder; starts with 4 less unity.'], neg: { tag: { ECONOMY: 1.25, TAX: 1.25 } } },
+      plus: ['Defence minister', '+1 on security checks; security choices land 25% harder for you. Defence-chief gravitas: your gains land 15% harder and setbacks hit 13% softer.'], debTag: { NATIONAL_SECURITY: 1 }, pos: { all: 1.15, tag: { NATIONAL_SECURITY: 1.25 } },
+      minus: ['The submarine bill', 'Economy and tax setbacks hit 25% harder; starts with 4 less unity.'], neg: { all: 0.87, tag: { ECONOMY: 1.25, TAX: 1.25 } } },
     [4, 'Make the debate about the Pacific: a steady hand in a dangerous region.', 'Marles makes the debate about security', { o: 0.6, r: { OUT: 0.5 }, m: 1 }, 'NATIONAL_SECURITY'],
     [2, 'Defend the full submarine price tag at the costings launch, line by line.', 'Marles defends the submarine bill', ['d', 3, { o: 0.4, pp: 5 }, { o: -1, m: -2, u: -3 }], 'NATIONAL_SECURITY'],
     ['The acting prime minister', 'The press gallery jokes that you have been acting prime minister more than anyone. Your opponents say you are the understudy, never the star.', '', [
@@ -37,7 +37,7 @@
     ['FULL_STEAM_AHEAD', 'Full Steam Ahead', 'As Richard Marles, defend the submarine bill at the costings and still win a Labor majority.', (st, r) => lo(st, 'richard_marles:m2') && maj(st, r), 'sub']);
 
   LD({ id: 'tony_burke', name: 'Tony Burke', party: 'ALP', inc: false, mates: ['Tanya Plibersek'], deb: 2, pp: 0, unityAdj: -6,
-      plus: ['The counter-puncher', 'Debate skill 2, the best in the Labor ranks.'], minus: ['Canberra bubble', 'Scandal setbacks hit 30% harder; starts with 6 less unity.'], neg: { tag: { CRISIS: 1.3 } } },
+      plus: ['The counter-puncher', 'Debate skill 2, the best in the Labor ranks. House-leader cunning: your gains land 20% harder and setbacks hit 17% softer.'], pos: { all: 1.2 }, minus: ['Canberra bubble', 'Scandal setbacks hit 30% harder; starts with 6 less unity.'], neg: { all: 0.83, tag: { CRISIS: 1.3 } } },
     [3, 'Turn the mid-campaign spotlight into a Western Sydney pitch: Lakemba, Punchbowl and the price of everything.', 'Burke turns the spotlight on Western Sydney', { r: { OUT: 1.2 }, m: 1 }],
     [4, 'Treat the debate like Question Time, standing orders and all.', 'Burke plays the debate like Question Time', ['d', 3, { m: 2, o: 0.3 }, { o: -0.9, m: -2 }]],
     ['Workplace laws', 'Business groups say the government’s workplace changes went too far. The unions want more.', 'IR', [
@@ -47,8 +47,8 @@
     ['LEADER_OF_THE_HOUSE', 'Leader of the House', 'As Tony Burke, win at least two of the three debate exchanges and form government.', (st, r) => (st.debWins || 0) >= 2 && won(st, r), 'mic']);
 
   LD({ id: 'mark_butler', name: 'Mark Butler', party: 'ALP', inc: false, mates: ['Don Farrell'], deb: 1, pp: 0, unityAdj: -2,
-      plus: ['Medicare defender', '+1 on health checks; health choices land 30% harder for you.'], debTag: { HEALTH: 1 }, pos: { tag: { HEALTH: 1.3 } },
-      minus: ['Charisma deficit', 'Media blitzes cost 25% more Political Power.'], disc: { DEC_MEDIA_BLITZ: 1.25 } },
+      plus: ['Medicare defender', '+1 on health checks; health choices land 30% harder for you.'], debTag: { HEALTH: 1 }, pos: { all: 0.95, tag: { HEALTH: 1.3 } },
+      minus: ['Charisma deficit', 'Media blitzes cost 25% more Political Power. Dull-delivery drag: your gains land 5% weaker and setbacks hit 5% harder.'], neg: { all: 1.05 }, disc: { DEC_MEDIA_BLITZ: 1.25 } },
     [5, 'Close in a hospital car park in Adelaide: a Medicare card for every promise.', 'Butler closes on Medicare', { o: 0.6, s: { SA: 1 } }, 'HEALTH'],
     [3, 'Promise free GP visits for everyone, paid for by a higher Medicare levy.', 'Butler promises free GP visits, and a higher levy', ['d', 3, { o: 0.6, r: { OUT: 0.6 } }, { o: -1, m: -2 }], 'HEALTH', 'tax+'],
     ['The aged-care queue', 'Families are waiting months for home-care packages, and a damning report lands mid-campaign.', 'HEALTH', [
@@ -79,8 +79,8 @@
     ['KEYS_TO_THE_KINGDOM', 'Keys to the Kingdom', 'As Clare O’Neil, clear the housing crisis from the national mood and win a Labor majority.', (st, r) => maj(st, r) && !(st.spirits || []).some(s => /HOUSING_(SHORTFALL|REVOLT)/.test(s)), 'key']);
 
   LD({ id: 'anika_wells', name: 'Anika Wells', party: 'ALP', inc: false, mates: ['Murray Watt'], deb: 0, pp: 2, unityAdj: -4,
-      plus: ['Youth whisperer', 'Greens preferences 2 points stronger to Labor; +2 Political Power a turn.'], pf: { grn: 2 },
-      minus: ['Untested', 'Debate skill 0; scandal setbacks hit 25% harder.'], neg: { tag: { CRISIS: 1.25 } } },
+      plus: ['Youth whisperer', 'Greens preferences 2 points stronger to Labor; +2 Political Power a turn.'], pos: { all: 0.85 }, pf: { grn: 2 },
+      minus: ['Untested', 'Debate skill 0; scandal setbacks hit 25% harder. Untested-minister wobble: your gains land 15% weaker and setbacks hit 18% harder.'], neg: { all: 1.18, tag: { CRISIS: 1.25 } } },
     [1, 'Launch at a Brisbane TAFE with first-home buyers and young renters.', 'Wells launches with young Queenslanders', { r: { OUT: 0.9 }, n: { GRN: -0.4 }, m: 2 }],
     [4, 'Run your half of the debate like a live stream, with viewers’ comments on screen.', 'Wells live-streams the debate', ['m', 3, { o: 0.6, m: 3, n: { GRN: -0.5 } }, { o: -0.9, m: -3 }]],
     ['The social media ban', 'Parents love the under-16 social media ban. Young voters and the tech companies do not.', '', [
@@ -90,8 +90,8 @@
     ['SUNSHINE_COAST_TO_LODGE', 'Lilley to The Lodge', 'As Anika Wells, win a Labor majority with 15 or more Queensland seats.', (st, r) => maj(st, r) && ST(r, 'QLD', 'ALP') >= 15, 'sun']);
 
   LD({ id: 'madeleine_king', name: 'Madeleine King', party: 'ALP', inc: false, mates: ['Patrick Gorman'], deb: 1, pp: 3, unityAdj: -4,
-      plus: ['Mates with the miners', 'Energy setbacks hit 25% softer; +3 Political Power a turn.'], minus: ['Eastern-seaboard blind spot', 'Setbacks in NSW and Victoria hit 25% harder.'],
-      neg: { tag: { ENERGY: 0.75 }, st: { NSW: 1.25, VIC: 1.25 } } },
+      plus: ['Mates with the miners', 'Energy setbacks hit 25% softer; +3 Political Power a turn.'], pos: { all: 0.85 }, minus: ['Eastern-seaboard blind spot', 'Setbacks in NSW and Victoria hit 25% harder. Westerner’s remove: your gains land 15% weaker and setbacks hit 18% harder.'],
+      neg: { all: 1.18, tag: { ENERGY: 0.75 }, st: { NSW: 1.25, VIC: 1.25 } } },
     [1, 'Launch in the Pilbara with a critical-minerals jobs plan.', 'King launches in the Pilbara', { s: { WA: 1.4 }, r: { PROV: 0.6, RUR: 0.4 } }, 'ENERGY'],
     [3, 'Use the mid-campaign spotlight to insist gas will be needed until 2050 and beyond.', 'King backs gas to 2050', ['d', 3, { r: { PROV: 0.8, RUR: 0.8 } }, { r: { IN: -1.4 }, n: { GRN: 0.8 }, m: -2 }], 'ENERGY', 'fossil+'],
     ['The gas reservation fight', 'East-coast manufacturers want gas kept for local use. The exporters threaten to walk away.', 'ENERGY', [
@@ -112,7 +112,7 @@
     ['BACK_FROM_THE_BACKBENCH', 'Back from the Backbench', 'As Ed Husic, dropped from the ministry in 2025, take the leadership and form government.', (st, r) => won(st, r), 'chair']);
 
   LD({ id: 'stephen_conroy', name: 'Stephen Conroy', party: 'ALP', inc: false, cb: true, votes0: 35, mates: ['Penny Wong'], deb: 1, pp: 2, unityAdj: 4, unityDrift: 0.5,
-      plus: ['Iron discipline', 'Campaign fatigue wears unity down at half the usual rate; +4 unity on taking the job.'], minus: ['Yesterday’s news', 'Starts the spill on 35%: the caucus has moved on.'] },
+      plus: ['Iron discipline', 'Campaign fatigue wears unity down at half the usual rate; +4 unity on taking the job.'], pos: { all: 0.85 }, minus: ['Yesterday’s news', 'Starts the spill on 35%: the caucus has moved on. Old-news weight: your gains land 15% weaker and setbacks hit 18% harder.'], neg: { all: 1.18 } },
     [2, 'Promise fibre to every premises in the costings, fully paid for.', 'Conroy’s fibre plan adds up', { o: 0.6, r: { OUT: 0.5, PROV: 0.5 }, pp: 5 }],
     [4, 'Bring back a national internet filter in the debate, as a child-safety measure.', 'Conroy revives the internet filter', ['d', 3, { o: 0.3 }, { o: -0.9, r: { IN: -0.8 }, m: -2 }]],
     ['The factional numbers', 'The Right wants its people on the frontbench before it campaigns hard for you.', '', [
@@ -122,7 +122,7 @@
     ['THE_NUMBERS_MAN', 'The Numbers Man', 'As Stephen Conroy, come back from outside Parliament, win the spill on 60% or more, and form government.', (st, r) => st.votes >= 60 && won(st, r), 'abacus']);
 
   LD({ id: 'kristina_keneally', name: 'Kristina Keneally', party: 'ALP', inc: false, cb: true, votes0: 36, mates: ['Carmel Tebbutt'], deb: 1, pp: 0, unityAdj: -6,
-      plus: ['Born campaigner', 'High-profile media performer on the hustings.'], minus: ['Parachute candidate', 'Starts the spill on 36% with 6 less unity; setbacks in NSW hit 30% harder.'], neg: { st: { NSW: 1.3 } } },
+      plus: ['Born campaigner', 'High-profile media performer on the hustings.'], pos: { all: 0.95 }, minus: ['Parachute candidate', 'Starts the spill on 36% with 6 less unity; setbacks in NSW hit 30% harder. Parachute-candidate problem: your gains land 5% weaker and setbacks hit 5% harder.'], neg: { all: 1.05, st: { NSW: 1.3 } } },
     [1, 'Launch in Barton after a month of knocking on every door in the seat.', 'Keneally’s door-knock launch', { r: { OUT: 0.8 }, s: { NSW: 0.6 }, m: 1 }],
     [3, 'Use the mid-campaign spotlight to argue for lower migration, against your party’s line.', 'Keneally breaks with Labor on migration', ['d', 3, { r: { OUT: 1 }, n: { ONP: -0.6 } }, { u: -8, r: { IN: -1 }, m: -2 }], 'MIGRATION', 'migration+'],
     ['The NSW Labor ghosts', 'Your opponents are dredging up old scandals from your time in state politics.', 'CRISIS', [
@@ -132,7 +132,7 @@
     ['THE_SECOND_ACT', 'The Second Act', 'As Kristina Keneally, win a Labor majority with 25 or more New South Wales seats.', (st, r) => maj(st, r) && ST(r, 'NSW', 'ALP') >= 25, 'curtain']);
 
   LD({ id: 'daniel_andrews', name: 'Daniel Andrews', party: 'ALP', inc: false, cb: true, votes0: 44, mates: ['Jacinta Allan'], deb: 1, pp: 4, unityAdj: -4,
-      plus: ['Spring Street machine', '+4 Political Power a turn; starts the spill on 44%.'], minus: ['Lockdown legacy', 'Setbacks in Victoria and scandal setbacks hit 30% harder.'], neg: { st: { VIC: 1.3 }, tag: { CRISIS: 1.3 } } },
+      plus: ['Spring Street machine', '+4 Political Power a turn; starts the spill on 44%.'], pos: { all: 0.85 }, minus: ['Lockdown legacy', 'Setbacks in Victoria and scandal setbacks hit 30% harder. Lockdown legacy: your gains land 15% weaker and setbacks hit 18% harder.'], neg: { all: 1.18, st: { VIC: 1.3 }, tag: { CRISIS: 1.3 } } },
     [1, 'Launch with a level-crossing removal program for every capital city.', 'Andrews takes the Big Build national', { r: { OUT: 1.1 }, s: { VIC: 0.8 }, m: 1 }],
     [5, 'Hold a long press conference every day of the final week.', 'Andrews holds daily press conferences again', ['m', 3, { m: 3, o: 0.5 }, { o: -1, m: -3 }]],
     ['The Big Build goes national', 'You want a national infrastructure pipeline: rail loops, hospitals and level crossings.', 'ECONOMY', [
@@ -142,7 +142,7 @@
     ['GET_ON_WITH_IT', 'Get On With It', 'As Daniel Andrews, win 28 of Victoria’s 38 seats.', (st, r) => ST(r, 'VIC', 'ALP') >= 28, 'crane']);
 
   LD({ id: 'bill_shorten', name: 'Bill Shorten', party: 'ALP', inc: false, cb: true, votes0: 42, mates: ['Tanya Plibersek'], deb: 2, pp: 0, unityAdj: -2,
-      plus: ['Blue-collar hero', 'Debate skill 2; +1 on workplace checks.'], debTag: { IR: 1 }, minus: ['The ghost of 2019', 'Tax-scare setbacks hit twice as hard.'], neg: { tag: { TAX: 2 } } },
+      plus: ['Blue-collar hero', 'Debate skill 2; +1 on workplace checks.'], pos: { all: 0.8 }, debTag: { IR: 1 }, minus: ['The ghost of 2019', 'Tax-scare setbacks hit twice as hard. Ghost of 2019: your gains land 20% weaker and setbacks hit 25% harder.'], neg: { all: 1.25, tag: { TAX: 2 } } },
     [3, 'Make the mid-campaign showcase all about the NDIS: the scheme you started, fixed.', 'Shorten makes the showcase all about the NDIS', { o: 0.7, r: { OUT: 0.5 } }, 'HEALTH'],
     [2, 'Bring back changes to franking credits in the costings.', 'Shorten revives the franking-credits fight', ['d', 4, { o: 0.4, pp: 8 }, { o: -1.4, r: { PROV: -0.8, OUT: -0.6 }, m: -3 }], 'TAX', 'tax+'],
     ['The one-liner', 'Your team has written a one-liner for tonight’s interview. It is either brilliant or terrible.', '', [
@@ -152,8 +152,8 @@
     ['SAME_POLICY_DIFFERENT_RESULT', 'Same Policy, Different Result', 'As Bill Shorten, take franking credits to the election again and win a Labor majority this time.', (st, r) => lo(st, 'bill_shorten:m2') && maj(st, r), 'redo']);
 
   LD({ id: 'stephen_smith', name: 'Stephen Smith', party: 'ALP', inc: false, cb: true, votes0: 35, mates: ['Anne Aly'], deb: 1, pp: 2, unityAdj: 6,
-      plus: ['Elder statesman', 'Scandal setbacks hit 30% softer; +1 on security checks; +6 unity on taking the job.'], debTag: { NATIONAL_SECURITY: 1 }, neg: { tag: { CRISIS: 0.7 } },
-      minus: ['Long gone', 'Starts the spill on 35%: the caucus barely knows him.'] },
+      plus: ['Elder statesman', 'Scandal setbacks hit 30% softer; +1 on security checks; +6 unity on taking the job.'], pos: { all: 0.85 }, debTag: { NATIONAL_SECURITY: 1 }, neg: { all: 1.18, tag: { CRISIS: 0.7 } },
+      minus: ['Long gone', 'Starts the spill on 35%: the caucus barely knows him. Long-gone fade: your gains land 15% weaker and setbacks hit 18% harder.'] },
     [4, 'Run the debate like a diplomat: calm, detailed, no attacks.', 'Smith brings diplomacy to the debate', { o: 0.5, u: 3 }, 'NATIONAL_SECURITY'],
     [1, 'Launch with a long speech on Britain and AUKUS from your years abroad.', 'Smith launches on foreign policy', ['d', 3, { o: 0.3 }, { o: -0.8, m: -2 }], 'NATIONAL_SECURITY'],
     ['The AUKUS review', 'Washington is reviewing the submarine deal, and the price keeps rising.', 'NATIONAL_SECURITY', [
@@ -185,8 +185,8 @@
     ['QUEENSLAND_RISING', 'Queensland Rising', 'As Annastacia Palaszczuk, win 20 of Queensland’s 30 seats.', (st, r) => ST(r, 'QLD', 'ALP') >= 20, 'sun']);
 
   LD({ id: 'mark_mcgowan', name: 'Mark McGowan', party: 'ALP', inc: false, cb: true, votes0: 44, mates: ['Roger Cook'], deb: 1, pp: 3, unityAdj: 0,
-      plus: ['Pride of the West', 'Setbacks in WA hit half as hard; +3 Political Power a turn.'], minus: ['Unknown over east', 'Setbacks in NSW, Victoria and Queensland hit 20% harder.'],
-      neg: { st: { WA: 0.5, NSW: 1.2, VIC: 1.2, QLD: 1.2 } } },
+      plus: ['Pride of the West', 'Setbacks in WA hit half as hard; +3 Political Power a turn.'], pos: { all: 0.9 }, minus: ['Unknown over east', 'Setbacks in NSW, Victoria and Queensland hit 20% harder. Border-closure baggage: your gains land 10% weaker and setbacks hit 11% harder.'],
+      neg: { all: 1.11, st: { WA: 0.5, NSW: 1.2, VIC: 1.2, QLD: 1.2 } } },
     [1, 'Launch in Perth with a guarantee on the West’s share of the GST.', 'McGowan launches with a GST guarantee', { s: { WA: 1.6, NSW: -0.2 } }, 'TAX'],
     [3, 'Use the mid-campaign spotlight to say you would close the state borders again in a pandemic.', 'McGowan would shut the borders again', ['d', 3, { s: { WA: 1 } }, { o: -1, s: { VIC: -0.8, NSW: -0.6 }, m: -2 }]],
     ['The GST deal', 'The eastern states want Western Australia’s GST deal scrapped.', 'TAX', [
@@ -197,7 +197,7 @@
 
   // ================= Coalition: Liberals =================
   LD({ id: 'sussan_ley', name: 'Sussan Ley', party: 'LNP', inc: false, mates: ["Ted O'Brien", 'Matt Canavan'], deb: 2, pp: 3, unityAdj: -4,
-      plus: ['Teal whisperer', 'Debate skill 2; teal-seat preferences 3 points stronger; +3 Political Power a turn.'], pf: { ind: 3 }, minus: ['The revolving door', 'Starts with 4 less caucus unity.'] },
+      plus: ['Teal whisperer', 'Debate skill 2; teal-seat preferences 3 points stronger; +3 Political Power a turn.'], pos: { all: 0.9 }, pf: { ind: 3 }, minus: ['The revolving door', 'Starts with 4 less caucus unity. Ousted-leader aftertaste: your gains land 10% weaker and setbacks hit 11% harder.'], neg: { all: 1.11 } },
     [1, 'Fly yourself to the launch in a light plane and make it about the regions.', 'Ley flies in for the launch', { r: { RUR: 1, PROV: 0.6 }, m: 2 }],
     [3, 'Use the mid-campaign spotlight to promise the Liberals will go back to Net Zero.', 'Ley takes the Liberals back to Net Zero', ['d', 3, { r: { IN: 1.4 }, pf: { ind: 2 } }, { u: -10, r: { RUR: -1 }, m: -2 }], 'ENERGY', 'fossil-'],
     ['Women in the party room', 'Only a handful of Liberal MPs are women, and preselections are under fire.', '', [
@@ -207,8 +207,8 @@
     ['SECOND_TIME_LUCKY', 'Second Time Lucky', 'As Sussan Ley, win back the leadership in a spill and take the Coalition to 70 or more seats.', (st, r) => S(r, 'LNP') >= 70, 'plane']);
 
   LD({ id: 'ted_obrien', name: "Ted O'Brien", party: 'LNP', inc: false, mates: ['Sussan Ley', 'Matt Canavan'], deb: 1, pp: 2, unityAdj: -2,
-      plus: ['The cheap-power promise', '+2 Political Power a turn; +1 on energy checks; energy choices land 30% harder for you.'], debTag: { ENERGY: 1 }, pos: { tag: { ENERGY: 1.3 } },
-      minus: ['Nuclear liability', 'Starts with 2 less unity; energy setbacks in inner-metro seats hit 40% harder.'], neg: { tagR: { ENERGY: { IN: 1.4 } } } },
+      plus: ['The cheap-power promise', '+2 Political Power a turn; +1 on energy checks; energy choices land 30% harder for you.'], debTag: { ENERGY: 1 }, pos: { all: 0.9, tag: { ENERGY: 1.3 } },
+      minus: ['Nuclear liability', 'Starts with 2 less unity; energy setbacks in inner-metro seats hit 40% harder. Deputy-in-waiting drift: your gains land 10% weaker and setbacks hit 11% harder.'], neg: { all: 1.11, tagR: { ENERGY: { IN: 1.4 } } } },
     [3, 'Unveil a costed plan for small modular reactors, site by site.', 'O’Brien costs his reactors', { r: { OUT: 0.6, PROV: 0.6 }, m: 1 }, 'ENERGY'],
     [5, 'End the campaign at the gates of a proposed nuclear site.', 'O’Brien ends at a nuclear site', ['m', 3, { r: { PROV: 1, RUR: 0.8 }, m: 2 }, { r: { IN: -1.4, OUT: -0.6 }, m: -3 }], 'ENERGY'],
     ['Where would the reactors go?', 'Every interview asks the same thing: which towns get a reactor?', 'ENERGY', [
@@ -229,7 +229,7 @@
     ['A_MAN_OF_PRINCIPLE', 'A Man of Principle', 'As Julian Leeser, win back four or more of the inner-city teal seats.', (st, r) => !!r && r.tealLNP >= 4, 'scale']);
 
   LD({ id: 'james_paterson', name: 'James Paterson', party: 'LNP', inc: false, votes0: 42, mates: ['Andrew Hastie', 'Matt Canavan'], deb: 2, pp: 2, unityAdj: 0,
-      plus: ['Security hawk', 'Debate skill 2; +2 Political Power a turn; +1 on security and economy checks.'], debTag: { NATIONAL_SECURITY: 1, ECONOMY: 1 }, minus: ['Leading from the Senate', 'No House seat: must win the party room from the red chamber.'] },
+      plus: ['Security hawk', 'Debate skill 2; +2 Political Power a turn; +1 on security and economy checks.'], pos: { all: 0.8 }, debTag: { NATIONAL_SECURITY: 1, ECONOMY: 1 }, minus: ['Leading from the Senate', 'No House seat: must win the party room from the red chamber. Culture-war lightning: your gains land 20% weaker and setbacks hit 25% harder.'], neg: { all: 1.25 } },
     [4, 'Make the debate about foreign interference and cyber security.', 'Paterson makes the debate about security', { o: 0.6, r: { OUT: 0.4 }, m: 1 }, 'NATIONAL_SECURITY'],
     [1, 'Launch from the Senate courtyard, with no House seat to run in.', 'Paterson launches from the Senate', ['m', 2, { m: 2 }, { o: -0.7, m: -2 }]],
     ['Foreign donations', 'A foreign-donations story is running, and you have spent years on it.', 'NATIONAL_SECURITY', [
@@ -239,8 +239,8 @@
     ['FROM_THE_RED_CHAMBER', 'From the Red Chamber', 'As James Paterson, become prime minister from the Senate. John Gorton is the only senator to have done it, and he moved to the House.', (st, r) => won(st, r), 'chair']);
 
   LD({ id: 'dan_tehan', name: 'Dan Tehan', party: 'LNP', inc: false, mates: ['Sarah Henderson', 'Matt Canavan'], deb: 1, pp: 1, unityAdj: 0,
-      plus: ['Safe pair of hands', 'Scandal setbacks hit 15% softer; +1 Political Power a turn.'], neg: { tag: { CRISIS: 0.85 } },
-      minus: ['Grey suit', 'Media blitzes and attack ads cost 30% more.'], disc: { DEC_MEDIA_BLITZ: 1.3, DEC_ATTACK_SATURATION: 1.3 } },
+      plus: ['Safe pair of hands', 'Scandal setbacks hit 15% softer; +1 Political Power a turn.'], pos: { all: 0.7 }, neg: { all: 1.43, tag: { CRISIS: 0.85 } },
+      minus: ['Grey suit', 'Media blitzes and attack ads cost 30% more. Cabinet-drudge anonymity: your gains land 30% weaker and setbacks hit 43% harder.'], disc: { DEC_MEDIA_BLITZ: 1.3, DEC_ATTACK_SATURATION: 1.3 } },
     [2, 'Release the costings with a promise of no new spending at all.', 'Tehan promises no new spending', { o: 0.6, pp: 6, f: ['PASSED_PBO_CLEAN'] }, '', 'spending-'],
     [5, 'Spend the final day on a slow train through western Victoria, with no announcements.', 'Tehan’s slow train', ['m', 2, { r: { RUR: 0.8 }, u: 3 }, { o: -0.7, m: -2 }]],
     ['Trade with China', 'Exporters want stable trade with China. The security hawks want distance.', 'ECONOMY', [
@@ -250,8 +250,8 @@
     ['STEADY_AS_SHE_GOES', 'Steady as She Goes', 'As Dan Tehan, form government with clean costings and no backflips.', (st, r) => won(st, r) && st.flags.includes('PASSED_PBO_CLEAN') && !st.backflips, 'hand']);
 
   LD({ id: 'scott_morrison', name: 'Scott Morrison', party: 'LNP', inc: false, cb: true, votes0: 33, mates: ['Josh Frydenberg', 'Matt Canavan'], deb: 1, pp: 2, unityAdj: -12,
-      plus: ['The 2019 upset', '+2 Political Power a turn; outer-suburban gains land 20% harder; +1 on economy checks.'], debTag: { ECONOMY: 1 }, pos: { r: { OUT: 1.2 } },
-      minus: ['Trust deficit', 'Starts the spill on 33%; 12 less unity; scandal setbacks hit 45% harder; teal-seat preferences 3 points weaker.'], neg: { tag: { CRISIS: 1.45 } }, pfMinus: { ind: -3 } },
+      plus: ['The 2019 upset', '+2 Political Power a turn; outer-suburban gains land 20% harder; +1 on economy checks. Campaign-machine instincts: your gains land 5% harder and setbacks hit 5% softer.'], debTag: { ECONOMY: 1 }, pos: { all: 1.05, r: { OUT: 1.2 } },
+      minus: ['Trust deficit', 'Starts the spill on 33%; 12 less unity; scandal setbacks hit 45% harder; teal-seat preferences 3 points weaker.'], neg: { all: 0.95, tag: { CRISIS: 1.45 } }, pfMinus: { ind: -3 } },
     [5, 'Spend the last day in hi-vis on a Sydney building site, then at a suburban barbecue.', 'Morrison’s hi-vis final day', { r: { OUT: 1.2 }, m: 2 }],
     [3, 'Declare that you would take on extra ministries yourself again to get things done.', 'Morrison would run extra ministries', ['d', 4, { o: 0.3 }, { o: -1.3, r: { IN: -1.2 }, m: -3, u: -5 }]],
     ['The weekend away', 'A bushfire breaks out while you are on a long-planned family weekend away.', 'CRISIS', [
@@ -261,8 +261,8 @@
     ['THE_QUIET_SUBURBS', 'The Quiet Suburbs', 'As Scott Morrison, win a Coalition majority with 25 or more outer-suburban seats.', (st, r) => maj(st, r) && RG(r, 'Outer Metro', 'LNP') >= 25, 'house']);
 
   LD({ id: 'tony_abbott', name: 'Tony Abbott', party: 'LNP', inc: false, cb: true, votes0: 42, mates: ['Julie Bishop', 'Matt Canavan'], deb: 2, pp: 0, unityAdj: -4,
-      plus: ['Born campaigner', 'Debate skill 2; One Nation preferences 4 points stronger.'], pf: { on: 4 },
-      minus: ['Polarising figure', 'Inner-metro setbacks hit 50% harder; teal-seat preferences 4 points weaker.'], neg: { r: { IN: 1.5 } }, pfMinus: { ind: -4 } },
+      plus: ['Born campaigner', 'Debate skill 2; One Nation preferences 4 points stronger.'], pos: { all: 0.65 }, pf: { on: 4 },
+      minus: ['Polarising figure', 'Inner-metro setbacks hit 50% harder; teal-seat preferences 4 points weaker. Wrecking-ball legacy: your gains land 35% weaker and setbacks hit 54% harder.'], neg: { all: 1.54, r: { IN: 1.5 } }, pfMinus: { ind: -4 } },
     [1, 'Launch with a three-word slogan on every banner and every ad.', 'Abbott’s three-word launch', { o: 0.6, r: { OUT: 0.8 }, m: 2 }],
     [4, 'Bring back knighthoods in the debate.', 'Abbott revives knighthoods', ['d', 4, { u: 5 }, { o: -1.3, m: -3, r: { IN: -1 } }]],
     ['Warringah again', 'You are running to win back your old seat from Zali Steggall.', '', [
@@ -272,7 +272,7 @@
     ['TURN_BACK_THE_TEALS', 'Turn Back the Teals', 'As Tony Abbott, win back three or more of the inner-city teal seats and form government.', (st, r) => !!r && r.tealLNP >= 3 && won(st, r), 'wave']);
 
   LD({ id: 'dominic_perrottet', name: 'Dominic Perrottet', party: 'LNP', inc: false, cb: true, votes0: 38, mates: ['Matt Kean', 'Matt Canavan'], deb: 1, pp: 3, unityAdj: 0,
-      plus: ['Economic credibility', '+1 on economy and tax checks; +3 Political Power a turn.'], debTag: { ECONOMY: 1, TAX: 1 }, minus: ['Federal novice', 'Starts the spill on 38%.'] },
+      plus: ['Economic credibility', '+1 on economy and tax checks; +3 Political Power a turn.'], pos: { all: 0.8 }, debTag: { ECONOMY: 1, TAX: 1 }, minus: ['Federal novice', 'Starts the spill on 38%. Fall-from-grace fallout: your gains land 20% weaker and setbacks hit 25% harder.'], neg: { all: 1.25 } },
     [2, 'Release a plan to swap stamp duty for land tax, with federal money to help the states switch.', 'Perrottet’s stamp-duty swap', { r: { OUT: 0.8, IN: 0.6 }, pp: 5 }, 'TAX'],
     [3, 'Promise to sell a major federal asset to pay for income-tax cuts.', 'Perrottet would sell assets for tax cuts', ['d', 3, { o: 0.4, r: { IN: 0.6 } }, { o: -1, r: { OUT: -0.8 }, m: -2 }], 'TAX'],
     ['The Bradfield fight', 'You are contesting Bradfield against the teal who won it in 2025.', '', [
@@ -282,8 +282,8 @@
     ['MACQUARIE_TO_CANBERRA', 'Macquarie Street to Canberra', 'As Dominic Perrottet, win 22 or more New South Wales seats and form government.', (st, r) => ST(r, 'NSW', 'LNP') >= 22 && won(st, r), 'pin']);
 
   LD({ id: 'julie_bishop', name: 'Julie Bishop', party: 'LNP', inc: false, cb: true, votes0: 42, mates: ['Ben Morton', 'Matt Canavan'], deb: 2, pp: 2, unityAdj: -4,
-      plus: ['Teal whisperer', 'Debate skill 2; +2 Political Power a turn; teal-seat preferences 5 points stronger; +1 on security checks.'], pf: { ind: 5 }, debTag: { NATIONAL_SECURITY: 1 },
-      minus: ['Party-room grudges', 'Starts with 4 less unity; One Nation preferences 2 points weaker.'], pfMinus: { on: -2 } },
+      plus: ['Teal whisperer', 'Debate skill 2; +2 Political Power a turn; teal-seat preferences 5 points stronger; +1 on security checks.'], pos: { all: 0.8 }, pf: { ind: 5 }, debTag: { NATIONAL_SECURITY: 1 },
+      minus: ['Party-room grudges', 'Starts with 4 less unity; One Nation preferences 2 points weaker. Retired-and-resting remove: your gains land 20% weaker and setbacks hit 25% harder.'], neg: { all: 1.25 }, pfMinus: { on: -2 } },
     [4, 'Meet every interruption in the debate with a long, cold silence.', 'Bishop stares down the debate', { m: 2, o: 0.4 }],
     [3, 'Use the mid-campaign spotlight to say the party room got it wrong in 2018.', 'Bishop reopens 2018', ['d', 3, { r: { IN: 1.2 } }, { u: -12, m: -2 }]],
     ['Curtin', 'You are contesting your old seat, now held by the teal Kate Chaney.', '', [
@@ -293,8 +293,8 @@
     ['BACK_TO_CURTIN', 'Back to Curtin', 'As Julie Bishop, win Curtin back and form government.', (st, r) => won(st, r) && r.leaderSeatWon === true, 'shoe']);
 
   LD({ id: 'gladys_berejiklian', name: 'Gladys Berejiklian', party: 'LNP', inc: false, cb: true, votes0: 42, mates: ['Dominic Perrottet', 'Matt Canavan'], deb: 2, pp: 3, unityAdj: 0,
-      plus: ['The Gladys effect', 'Debate skill 2; +3 Political Power a turn; teal-seat preferences 3 points stronger.'], pf: { ind: 3 },
-      minus: ['Integrity questions', 'Scandal setbacks hit 35% harder.'], neg: { tag: { CRISIS: 1.35 } } },
+      plus: ['The Gladys effect', 'Debate skill 2; +3 Political Power a turn; teal-seat preferences 3 points stronger.'], pos: { all: 0.8 }, pf: { ind: 3 },
+      minus: ['Integrity questions', 'Scandal setbacks hit 35% harder. ICAC cloud: your gains land 20% weaker and setbacks hit 25% harder.'], neg: { all: 1.25, tag: { CRISIS: 1.35 } } },
     [1, 'Launch in Bennelong with a plain daily press conference, on time, every day.', 'Berejiklian brings back the daily briefing', { m: 2, s: { NSW: 0.8 } }],
     [3, 'Stay on stage and answer every question about your past, for as long as it takes.', 'Berejiklian takes every question', ['d', 3, { m: 2, o: 0.4 }, { o: -1.2, m: -3 }]],
     ['Bennelong', 'Bennelong has big Korean- and Chinese-Australian communities, and Labor holds it.', '', [
@@ -304,8 +304,8 @@
     ['GLADYS_OF_BENNELONG', 'Gladys of Bennelong', 'As Gladys Berejiklian, win Bennelong and take the Coalition to 70 or more seats.', (st, r) => !!r && r.leaderSeatWon === true && S(r, 'LNP') >= 70, 'house']);
 
   LD({ id: 'christopher_pyne', name: 'Christopher Pyne', party: 'LNP', inc: false, cb: true, votes0: 40, mates: ['Simon Birmingham', 'Matt Canavan'], deb: 2, pp: 2, unityAdj: 0,
-      plus: ['Adelaide’s favourite', 'Setbacks in South Australia hit half as hard; debate skill 2; +2 Political Power a turn.'], neg: { st: { SA: 0.5 } },
-      minus: ['The ultimate insider', 'One Nation preferences 2 points weaker.'], pfMinus: { on: -2 } },
+      plus: ['Adelaide’s favourite', 'Setbacks in South Australia hit half as hard; debate skill 2; +2 Political Power a turn.'], pos: { all: 0.65 }, neg: { all: 1.54, st: { SA: 0.5 } },
+      minus: ['The ultimate insider', 'One Nation preferences 2 points weaker. Lobbyist-door smell: your gains land 35% weaker and setbacks hit 54% harder.'], pfMinus: { on: -2 } },
     [4, 'Turn the debate into a comedy show at your opponent’s expense.', 'Pyne plays the debate for laughs', { m: 3, o: 0.3 }],
     [2, 'Put every navy ship built in Adelaide into the costings.', 'Pyne promises Adelaide every ship', ['d', 3, { s: { SA: 1.4 } }, { o: -1, m: -2, s: { SA: 0.3 } }], 'NATIONAL_SECURITY'],
     ['The shipyards', 'Defence wants to buy some ships overseas. Adelaide wants them all built at home.', 'NATIONAL_SECURITY', [
@@ -315,8 +315,8 @@
     ['THE_FIXER', 'The Fixer', 'As Christopher Pyne, win six of South Australia’s ten seats.', (st, r) => ST(r, 'SA', 'LNP') >= 6, 'wrench']);
 
   LD({ id: 'steven_marshall', name: 'Steven Marshall', party: 'LNP', inc: false, cb: true, votes0: 40, mates: ['Nicolle Flint', 'Matt Canavan'], deb: 2, pp: 2, unityAdj: 2,
-      plus: ['Adelaide’s favourite', 'Debate skill 2; setbacks in South Australia hit 40% softer; teal-seat preferences 3 points stronger.'], neg: { st: { SA: 0.6 } }, pf: { ind: 3 },
-      minus: ['Lost South Australia', 'Starts the spill on 40%.'] },
+      plus: ['Adelaide’s favourite', 'Debate skill 2; setbacks in South Australia hit 40% softer; teal-seat preferences 3 points stronger.'], pos: { all: 0.85 }, neg: { all: 1.18, st: { SA: 0.6 } }, pf: { ind: 3 },
+      minus: ['Lost South Australia', 'Starts the spill on 40%. Tough-loss hangover: your gains land 15% weaker and setbacks hit 18% harder.'] },
     [1, 'Launch at Adelaide’s space-industry precinct with a high-tech jobs plan.', 'Marshall launches with a space-industry plan', { s: { SA: 1 }, r: { IN: 0.5 } }],
     [3, 'Promise a national nuclear-waste store in South Australia.', 'Marshall puts nuclear waste in SA', ['d', 4, { o: 0.3 }, { s: { SA: -1.5 }, m: -2 }]],
     ['The Adelaide hospital', 'Ambulances are ramping outside Adelaide’s hospitals again.', 'HEALTH', [
@@ -326,7 +326,7 @@
     ['BOOTHBY_REGAINED', 'Boothby Regained', 'As Steven Marshall, win Boothby and four or more South Australian seats.', (st, r) => !!r && r.leaderSeatWon === true && ST(r, 'SA', 'LNP') >= 4, 'pin']);
 
   LD({ id: 'campbell_newman', name: 'Campbell Newman', party: 'LNP', inc: false, cb: true, votes0: 38, mates: ['Tim Nicholls', 'Matt Canavan'], deb: 1, pp: 4, unityAdj: -2, unityDrift: -2,
-      plus: ['Can-do', '+4 Political Power a turn.'], minus: ['Abrasive', 'Unity drifts down 2 a turn; starts the spill on 38%.'] },
+      plus: ['Can-do', '+4 Political Power a turn.'], pos: { all: 0.9 }, minus: ['Abrasive', 'Unity drifts down 2 a turn; starts the spill on 38%. Newman-cuts baggage: your gains land 10% weaker and setbacks hit 11% harder.'], neg: { all: 1.11 } },
     [2, 'Release costings that cut 20,000 public-service jobs.', 'Newman’s 20,000 job cuts', { o: 0.5, pp: 8, r: { IN: -0.4 } }, 'ECONOMY', 'spending-'],
     [4, 'Promise in the debate to sell the electricity network.', 'Newman would sell the power network', ['d', 4, { o: 0.3, pp: 5 }, { s: { QLD: -1.2 }, o: -0.8, m: -2 }], 'ENERGY'],
     ['Brisbane', 'You are running for the seat of Brisbane against Labor and the Greens.', '', [
@@ -337,9 +337,9 @@
 
   // ================= Coalition: Nationals leaders, leading the Coalition campaign from the Nationals side =================
   const N = { party: 'LNP', sb: 'Nationals', inc: false };
-  LD({ ...N, id: 'matt_canavan', name: 'Matt Canavan', mates: ['Bridget McKenzie', 'Angus Taylor'], deb: 2, pp: 3, unityAdj: -4,
-      plus: ['Mates with the miners', 'Debate skill 2; rural and provincial setbacks hit 30% softer; One Nation preferences 4 points stronger.'], pf: { on: 4 },
-      minus: ['Climate sceptic', 'Starts with 4 less unity; inner-metro setbacks hit 50% harder; teal-seat preferences 4 points weaker.'], neg: { r: { RUR: 0.7, PROV: 0.7, IN: 1.5 } }, pfMinus: { ind: -4 } },
+  LD({ ...N, id: 'matt_canavan', name: 'Matt Canavan', mates: ['Darren Chester', 'Angus Taylor'], deb: 2, pp: 3, unityAdj: -4,
+      plus: ['Mates with the miners', 'Debate skill 2; rural and provincial setbacks hit 30% softer; One Nation preferences 4 points stronger.'], pos: { all: 0.75 }, pf: { on: 4 },
+      minus: ['Climate sceptic', 'Starts with 4 less unity; inner-metro setbacks hit 50% harder; teal-seat preferences 4 points weaker. Net-zero-rebel friction: your gains land 25% weaker and setbacks hit 33% harder.'], neg: { all: 1.33, r: { RUR: 0.7, PROV: 0.7, IN: 1.5 } }, pfMinus: { ind: -4 } },
     [1, 'Launch in Rockhampton: coal, beef and dams.', 'Canavan launches in Rockhampton', { r: { RUR: 1.4, PROV: 0.8 }, s: { QLD: 0.6 }, m: 1 }],
     [3, 'Use the mid-campaign spotlight to declare the Coalition would leave the Paris Agreement.', 'Canavan would quit Paris', ['d', 3, { r: { RUR: 1.2 }, n: { ONP: -1 } }, { r: { IN: -2, OUT: -0.8 }, pf: { ind: -3 }, m: -3 }], 'ENERGY', 'fossil+'],
     ['Dams for the north', 'Northern Queensland wants water. Economists say the big schemes do not add up.', '', [
@@ -349,8 +349,8 @@
     ['COAL_TRAIN', 'Coal Train to Canberra', 'As Matt Canavan, take the Coalition to government with 18 or more Queensland seats.', (st, r) => won(st, r) && ST(r, 'QLD', 'LNP') >= 18, 'wheat']);
 
   LD({ ...N, id: 'darren_chester', name: 'Darren Chester', votes0: 40, mates: ['Anne Webster', 'Angus Taylor'], deb: 1, pp: 3, unityAdj: 2,
-      plus: ['Electable moderate', '+3 Political Power a turn; +2 unity; teal-seat preferences 4 points stronger; inner-metro setbacks hit 20% softer.'], pf: { ind: 4 }, neg: { r: { IN: 0.8 } },
-      minus: ['Party-room outsider', 'Starts the spill on 40%.'] },
+      plus: ['Electable moderate', '+3 Political Power a turn; +2 unity; teal-seat preferences 4 points stronger; inner-metro setbacks hit 20% softer.'], pos: { all: 0.65 }, pf: { ind: 4 }, neg: { all: 1.54, r: { IN: 0.8 } },
+      minus: ['Party-room outsider', 'Starts the spill on 40%. Quiet-backbencher anonymity: your gains land 35% weaker and setbacks hit 54% harder.'] },
     [1, 'Launch in Gippsland with a bushfire-recovery and veterans’ plan.', 'Chester launches in Gippsland', { r: { RUR: 0.8, PROV: 0.6 }, s: { VIC: 0.5 } }],
     [3, 'Use the mid-campaign spotlight to back a 2035 emissions target.', 'Chester backs a 2035 target', ['d', 3, { r: { IN: 1.2 }, pf: { ind: 2 } }, { u: -12, r: { RUR: -0.8 }, m: -2 }], 'ENERGY', 'fossil-'],
     ['Veterans', 'A royal commission into veterans’ suicide has reported, and families want action.', '', [
@@ -360,8 +360,8 @@
     ['THE_MODERATE_MAJORITY', 'The Moderate Majority', 'As Darren Chester, form government and win back two or more inner-city teal seats.', (st, r) => won(st, r) && r.tealLNP >= 2, 'scale']);
 
   LD({ ...N, id: 'kevin_hogan', name: 'Kevin Hogan', mates: ['Pat Conaghan', 'Angus Taylor'], deb: 0, pp: 2, unityAdj: 2,
-      plus: ['North Coast favourite', 'Setbacks in New South Wales hit 25% softer; +2 Political Power a turn.'], neg: { st: { NSW: 0.75 } },
-      minus: ['Low wattage', 'Debate skill 0; media blitzes cost 30% more.'], disc: { DEC_MEDIA_BLITZ: 1.3 } },
+      plus: ['North Coast favourite', 'Setbacks in New South Wales hit 25% softer; +2 Political Power a turn.'], pos: { all: 0.6 }, neg: { all: 1.67, st: { NSW: 0.75 } },
+      minus: ['Low wattage', 'Debate skill 0; media blitzes cost 30% more. Crossbench-defector distrust: your gains land 40% weaker and setbacks hit 67% harder.'], disc: { DEC_MEDIA_BLITZ: 1.3 } },
     [1, 'Launch in Lismore on flood recovery.', 'Hogan launches in Lismore', { s: { NSW: 0.8 }, r: { PROV: 0.8 } }],
     [4, 'Spend the debate refusing to criticise anyone at all.', 'Hogan refuses to attack', ['d', 3, { o: 0.4, u: 3 }, { o: -0.8, m: -2, u: -4 }]],
     ['Flood buybacks', 'Hundreds of flooded homes on the North Coast are waiting for buybacks.', '', [
@@ -371,19 +371,19 @@
     ['RISING_FROM_THE_FLOOD', 'Rising from the Flood', 'As Kevin Hogan, form government with caucus unity at 60 or more on polling day.', (st, r) => won(st, r) && st.unity >= 60, 'wave']);
 
   LD({ ...N, id: 'david_littleproud', name: 'David Littleproud', mates: ['Kevin Hogan', 'Angus Taylor'], deb: 1, pp: 3, unityAdj: -10,
-      plus: ['Champion of the bush', 'Rural setbacks hit 30% softer; +3 Political Power a turn.'], neg: { r: { RUR: 0.7 } },
-      minus: ['Split the Coalition', 'Starts with 10 less unity; One Nation preferences 3 points weaker.'], pfMinus: { on: -3 } },
+      plus: ['Champion of the bush', 'Rural setbacks hit 30% softer; +3 Political Power a turn.'], pos: { all: 0.95 }, neg: { all: 1.05, r: { RUR: 0.7 } },
+      minus: ['Split the Coalition', 'Starts with 10 less unity; One Nation preferences 3 points weaker. Junior-partner invisibility: your gains land 5% weaker and setbacks hit 5% harder.'], pfMinus: { on: -3 } },
     [1, 'Launch in Warwick with a drought-proofing fund.', 'Littleproud launches in Warwick', { r: { RUR: 1.2 }, s: { QLD: 0.5 }, m: 1 }],
     [3, 'Warn publicly that the Nationals may walk out of the Coalition again.', 'Littleproud threatens another split', ['d', 3, { r: { RUR: 1.4 }, m: 1 }, { u: -14, r: { IN: -0.8, OUT: -0.6 }, m: -3 }]],
-    ['The Coalition agreement', 'The Liberals want the Coalition agreement signed before polling day.', '', [
+    ['Signing the Coalition agreement', 'The Liberals want the Coalition agreement signed before polling day.', '', [
       E('Sign a new agreement with guaranteed cabinet seats.', 'The Coalition signs a new deal', { u: 8 }),
       E('Demand a veto over energy policy.', 'Littleproud wants an energy veto', { r: { RUR: 0.6 }, u: -5 }),
       G('Run separate campaigns and reunite after the count.', 'The Coalition runs apart', 'm', 2, { r: { RUR: 1 } }, { u: -8, o: -0.4 })]],
     ['BACK_TOGETHER', 'Back Together', 'As David Littleproud, form government without caucus unity ever falling below 45.', (st, r) => won(st, r) && st.minUnity >= 45, 'link']);
 
   LD({ ...N, id: 'michael_mccormack', name: 'Michael McCormack', votes0: 36, mates: ['Michelle Landry', 'Angus Taylor'], deb: 0, pp: 2, unityAdj: 2,
-      plus: ['Safe pair of hands', 'Scandal setbacks hit 30% softer; +2 Political Power a turn.'], neg: { tag: { CRISIS: 0.7 } },
-      minus: ['Charisma deficit', 'Debate skill 0; media blitzes cost 25% more; starts the spill on 36%.'], disc: { DEC_MEDIA_BLITZ: 1.25 } },
+      plus: ['Safe pair of hands', 'Scandal setbacks hit 30% softer; +2 Political Power a turn.'], pos: { all: 0.7 }, neg: { all: 1.43, tag: { CRISIS: 0.7 } },
+      minus: ['Charisma deficit', 'Debate skill 0; media blitzes cost 25% more; starts the spill on 36%. Leadership-stumble stigma: your gains land 30% weaker and setbacks hit 43% harder.'], disc: { DEC_MEDIA_BLITZ: 1.25 } },
     [1, 'Launch in Wagga Wagga with a finish date for the inland rail.', 'McCormack launches in Wagga', { r: { RUR: 0.8, PROV: 0.6 } }],
     [4, 'Promise the debate audience the inland rail will reach Brisbane by 2030.', 'McCormack’s inland-rail promise', ['d', 3, { s: { QLD: 0.6 }, r: { RUR: 0.6 } }, { o: -0.8, m: -2 }]],
     ['The inland rail', 'The inland rail is billions over budget and years late.', 'ECONOMY', [
@@ -393,8 +393,8 @@
     ['RIVERINA_RISING', 'Riverina Rising', 'As Michael McCormack, form government with two or more endorsements.', (st, r) => won(st, r) && (st.endorse || []).length >= 2, 'train']);
 
   LD({ ...N, id: 'bridget_mckenzie', name: 'Bridget McKenzie', votes0: 38, mates: ['Matt Canavan', 'Angus Taylor'], deb: 2, pp: 0, unityAdj: 0,
-      plus: ['Champion of the bush', 'Debate skill 2; rural setbacks hit 25% softer.'], minus: ['The sports-grants saga', 'Scandal setbacks hit 60% harder; starts the spill on 38%.'],
-      neg: { r: { RUR: 0.75 }, tag: { CRISIS: 1.6 } } },
+      plus: ['Champion of the bush', 'Debate skill 2; rural setbacks hit 25% softer.'], pos: { all: 0.8 }, minus: ['The sports-grants saga', 'Scandal setbacks hit 60% harder; starts the spill on 38%. Sports-rorts echo: your gains land 20% weaker and setbacks hit 25% harder.'],
+      neg: { all: 1.25, r: { RUR: 0.75 }, tag: { CRISIS: 1.6 } } },
     [4, 'Take the debate to regional services: phones, roads and doctors.', 'McKenzie fights for the regions', { r: { RUR: 1, PROV: 0.6 }, m: 1 }],
     [2, 'Put a community sports fund in the costings, seat by seat.', 'McKenzie’s sports fund, seat by seat', ['d', 4, { r: { PROV: 0.6 } }, { o: -1.2, m: -3, u: -5 }]],
     ['Regional health', 'Country hospitals are closing birthing units for lack of staff.', 'HEALTH', [
@@ -404,8 +404,8 @@
     ['FAIR_GAME', 'Fair Game', 'As Bridget McKenzie, put the sports fund in the costings and still form government.', (st, r) => lo(st, 'bridget_mckenzie:m2') && won(st, r), 'ball']);
 
   LD({ ...N, id: 'warren_truss', name: 'Warren Truss', cb: true, votes0: 34, mates: ["Llew O'Brien", 'Angus Taylor'], deb: 0, pp: 2, unityAdj: 4, unityDrift: 1,
-      plus: ['Safe pair of hands', 'Unity does not wear down with campaign fatigue; scandal setbacks hit 25% softer.'], neg: { tag: { CRISIS: 0.75 } },
-      minus: ['Long gone', 'Starts the spill on 34%; debate skill 0.'] },
+      plus: ['Safe pair of hands', 'Unity does not wear down with campaign fatigue; scandal setbacks hit 25% softer.'], pos: { all: 0.6 }, neg: { all: 1.67, tag: { CRISIS: 0.75 } },
+      minus: ['Long gone', 'Starts the spill on 34%; debate skill 0. Retired-statesman fade: your gains land 40% weaker and setbacks hit 67% harder.'] },
     [1, 'Launch in Kingaroy with a roads and trucking package.', 'Truss launches in Kingaroy', { r: { RUR: 1 }, s: { QLD: 0.6 } }],
     [4, 'Spend the debate explaining freight logistics in exhaustive detail.', 'Truss explains freight', ['d', 3, { r: { RUR: 0.6 } }, { o: -0.8, m: -2 }]],
     ['The truckies', 'Truck drivers are blockading a highway over fuel prices.', 'COST_OF_LIVING', [
@@ -415,7 +415,7 @@
     ['OLD_HANDS', 'Old Hands', 'As Warren Truss, form government with caucus unity at 70 or more on polling day.', (st, r) => won(st, r) && st.unity >= 70, 'hand']);
 
   LD({ ...N, id: 'john_barilaro', name: 'John Barilaro', cb: true, votes0: 38, mates: ['Michael McCormack', 'Angus Taylor'], deb: 2, pp: 3, unityAdj: -4, unityDrift: -1,
-      plus: ['Bare-knuckle brawler', 'Debate skill 2; +3 Political Power a turn.'], minus: ['Integrity questions', 'Scandal setbacks hit 60% harder; unity drifts down 1 a turn.'], neg: { tag: { CRISIS: 1.6 } } },
+      plus: ['Bare-knuckle brawler', 'Debate skill 2; +3 Political Power a turn.'], pos: { all: 0.7 }, minus: ['Integrity questions', 'Scandal setbacks hit 60% harder; unity drifts down 1 a turn. Resignation-saga stain: your gains land 30% weaker and setbacks hit 43% harder.'], neg: { all: 1.43, tag: { CRISIS: 1.6 } } },
     [1, 'Launch in Queanbeyan with a new dam for every regional city.', 'Barilaro launches with a dam for every city', { r: { RUR: 0.8, PROV: 0.8 }, s: { NSW: 0.4 }, m: 2 }],
     [3, 'Threaten publicly to blow up the Coalition if the Liberals block your plan.', 'Barilaro threatens the Coalition', ['d', 3, { r: { RUR: 1.2 }, m: 2 }, { u: -12, o: -0.6, m: -2 }]],
     ['Eden-Monaro again', 'You are running for Eden-Monaro, the seat you almost contested in 2020.', '', [
@@ -426,8 +426,8 @@
 
   // ================= One Nation =================
   LD({ id: 'cory_bernardi', name: 'Cory Bernardi', party: 'ONP', inc: false, cb: true, votes0: 27, mates: ['Malcolm Roberts'], deb: 0, pp: 1, unityAdj: -16, schism: 6, unityDrift: -1.5, damp: 0.72,
-      plus: ['Culture warrior', '+1 on migration checks; +1 Political Power a turn.'], debTag: { MIGRATION: 1 },
-      minus: ['A failed party founder', 'Spill starts on 27%; −16 unity (6 back with Hanson’s blessing); unity drifts down 1.5 a turn; choices move your vote 28% less; suburban and rural setbacks hit harder.'], neg: { r: { OUT: 1.3, RUR: 1.25 } } },
+      plus: ['Culture warrior', '+1 on migration checks; +1 Political Power a turn. Conservative-movement veteran: your gains land 10% harder and setbacks hit 9% softer.'], pos: { all: 1.1 }, debTag: { MIGRATION: 1 },
+      minus: ['A failed party founder', 'Spill starts on 27%; −16 unity (6 back with Hanson’s blessing); unity drifts down 1.5 a turn; choices move your vote 28% less; suburban and rural setbacks hit harder.'], neg: { all: 0.91, r: { OUT: 1.3, RUR: 1.25 } } },
     [1, 'Launch in Adelaide with a conservative manifesto.', 'Bernardi’s conservative manifesto', { s: { SA: 1 }, r: { OUT: 0.6 }, m: 1 }],
     [3, 'Use the mid-campaign spotlight to announce you are starting yet another new party.', 'Bernardi starts a new party, again', ['d', 4, { m: 3, o: 0.4 }, { u: -15, o: -1, m: -3 }]],
     ['Conservatives unite?', 'Small conservative parties want a joint ticket with One Nation.', 'PREFS', [
@@ -437,7 +437,7 @@
     ['THIRD_TIME_LUCKY', 'Third Time Lucky', 'As Cory Bernardi, win three or more South Australian seats for One Nation.', (st, r) => ST(r, 'SA', 'ONP') >= 3, 'redo']);
 
   LD({ id: 'mark_latham', name: 'Mark Latham', party: 'ONP', inc: false, cb: true, noGood: true, votes0: 26, mates: ['Pauline Hanson'], deb: 0, pp: 0, unityAdj: -20, schism: 14, unityDrift: -3, clash: 0.85,
-      plus: ['L plates', 'Debate skill 0; no Political Power bonus.'], minus: ['Off message', 'Starts the spill on 26%; 20 less unity (14 back with Hanson’s blessing); unity drifts down 3 a turn; an 85% chance of an off-message clash each week.'] },
+      plus: ['L plates', 'Debate skill 0; no Political Power bonus. Shock-jock publicity: your gains land 20% harder and setbacks hit 17% softer.'], pos: { all: 1.2 }, minus: ['Off message', 'Starts the spill on 26%; 20 less unity (14 back with Hanson’s blessing); unity drifts down 3 a turn; an 85% chance of an off-message clash each week.'], neg: { all: 0.83 } },
     [1, 'Launch in the Hunter with a coal-and-steel workers’ manifesto.', 'Latham launches in the Hunter', { r: { PROV: 1.2, OUT: 0.6 }, s: { NSW: 0.5 }, m: 1 }],
     [4, 'Go after the moderator in the debate.', 'Latham takes on the moderator', ['d', 4, { m: 3 }, { o: -1.2, m: -3, u: -5 }]],
     ['Labor’s heartland', 'Former Labor voters in the Hunter and Western Sydney are listening to you.', '', [
@@ -448,8 +448,8 @@
 
   // ================= Greens =================
   LD({ id: 'larissa_waters', name: 'Larissa Waters', party: 'GRN', inc: false, votes0: 39, mates: ['David Shoebridge'], deb: 1, pp: 0, unityAdj: 0,
-      plus: ['Climate crusader', '+1 on energy checks; energy choices land 30% harder for you.'], debTag: { ENERGY: 1 }, pos: { tag: { ENERGY: 1.3 } },
-      minus: ['No House seat', 'Starts the spill on 39%.'] },
+      plus: ['Climate crusader', '+1 on energy checks; energy choices land 30% harder for you.'], debTag: { ENERGY: 1 }, pos: { all: 0.95, tag: { ENERGY: 1.3 } },
+      minus: ['No House seat', 'Starts the spill on 39%. Senate-bench remove: your gains land 5% weaker and setbacks hit 5% harder.'], neg: { all: 1.05 } },
     [1, 'Launch on the Great Barrier Reef: protect it or lose it.', 'Waters launches on the reef', { s: { QLD: 0.8 }, r: { IN: 0.8 }, m: 1 }, 'ENERGY'],
     [3, 'Call for a royal commission into the fossil-fuel lobby.', 'Waters wants a royal commission into fossil fuels', ['d', 3, { r: { IN: 1 }, m: 1 }, { r: { OUT: -0.8, PROV: -0.8 }, m: -2 }], 'ENERGY', 'fossil-'],
     ['The reef', 'Another mass bleaching event is hitting the reef in the middle of the campaign.', 'ENERGY', [
@@ -459,8 +459,8 @@
     ['REEF_KEEPER', 'Reef Keeper', 'As Larissa Waters, win two or more Queensland House seats for the Greens.', (st, r) => ST(r, 'QLD', 'GRN') >= 2, 'leaf']);
 
   LD({ id: 'sarah_hanson_young', name: 'Sarah Hanson-Young', party: 'GRN', inc: false, votes0: 39, mates: ['Mehreen Faruqi'], deb: 1, pp: 3, unityAdj: 0,
-      plus: ['Youth whisperer', 'The youth turnout drive costs 30% less; +3 Political Power a turn.'], disc: { DEC_GRN_YOUTH: 0.7 },
-      minus: ['Regional wipeout', 'Rural and provincial setbacks hit 40% harder.'], neg: { r: { RUR: 1.4, PROV: 1.4 } } },
+      plus: ['Youth whisperer', 'The youth turnout drive costs 30% less; +3 Political Power a turn.'], pos: { all: 0.95 }, disc: { DEC_GRN_YOUTH: 0.7 },
+      minus: ['Regional wipeout', 'Rural and provincial setbacks hit 40% harder. Shouting-match fatigue: your gains land 5% weaker and setbacks hit 5% harder.'], neg: { all: 1.05, r: { RUR: 1.4, PROV: 1.4 } } },
     [1, 'Launch in Adelaide with a plan for free childcare.', 'Hanson-Young launches with free childcare', { o: 0.5, s: { SA: 0.6 } }],
     [4, 'Promise in the debate to end live animal exports at once.', 'Hanson-Young would end live exports now', ['d', 3, { r: { IN: 1 } }, { r: { RUR: -1.4, PROV: -0.8 }, m: -2 }]],
     ['The River Murray', 'The Murray mouth is drying out, and South Australia wants water bought back upstream.', '', [
@@ -470,8 +470,8 @@
     ['MOUTH_OF_THE_MURRAY', 'Mouth of the Murray', 'As Sarah Hanson-Young, win three or more House seats and 12 or more Greens senators.', (st, r) => S(r, 'GRN') >= 3 && !!r.sen && r.sen.GRN >= 12, 'wave']);
 
   LD({ id: 'mehreen_faruqi', name: 'Mehreen Faruqi', party: 'GRN', inc: false, votes0: 39, mates: ['David Shoebridge'], deb: 1, pp: 3, unityAdj: 0,
-      plus: ['Inner-city darling', 'Housing choices land 20% harder for you; +3 Political Power a turn.'], pos: { tag: { HOUSING: 1.2 } },
-      minus: ['Radical reputation', 'Outer-suburban setbacks hit 40% harder.'], neg: { r: { OUT: 1.4 } } },
+      plus: ['Inner-city darling', 'Housing choices land 20% harder for you; +3 Political Power a turn.'], pos: { all: 0.85, tag: { HOUSING: 1.2 } },
+      minus: ['Radical reputation', 'Outer-suburban setbacks hit 40% harder. Single-issue-label risk: your gains land 15% weaker and setbacks hit 18% harder.'], neg: { all: 1.18, r: { OUT: 1.4 } } },
     [3, 'Turn the mid-campaign spotlight into a pitch for free university and TAFE.', 'Faruqi’s free-education pitch', { r: { IN: 1.2 }, m: 1 }],
     [4, 'Spend the debate attacking Labor harder than the Coalition.', 'Faruqi goes after Labor', ['d', 3, { r: { IN: 1.2 } }, { pf: { grn: -3 }, o: -0.6, m: -2 }]],
     ['Free education', 'Student debt is rising faster than wages.', '', [
@@ -481,8 +481,8 @@
     ['FOUR_IN_THE_HOUSE', 'Four in the House', 'As Mehreen Faruqi, win four or more House seats for the Greens.', (st, r) => S(r, 'GRN') >= 4, 'book']);
 
   LD({ id: 'penny_allman_payne', name: 'Penny Allman-Payne', party: 'GRN', inc: false, votes0: 39, mates: ['Larissa Waters'], deb: 1, pp: 2, unityAdj: 6,
-      plus: ['Teacher’s pet', '+6 unity on taking the job; +2 Political Power a turn.'],
-      minus: ['The miners’ enemy', 'Setbacks in Queensland and rural seats hit 35% harder.'], neg: { st: { QLD: 1.35 }, r: { RUR: 1.35 } } },
+      plus: ['Teacher’s pet', '+6 unity on taking the job; +2 Political Power a turn. Regional-organiser grit: your gains land 5% harder and setbacks hit 5% softer.'], pos: { all: 1.05 },
+      minus: ['The miners’ enemy', 'Setbacks in Queensland and rural seats hit 35% harder.'], neg: { all: 0.95, st: { QLD: 1.35 }, r: { RUR: 1.35 } } },
     [1, 'Launch at a public school in Gladstone with a fully funded schools plan.', 'Allman-Payne launches at a public school', { s: { QLD: 0.6 }, r: { PROV: 0.6 } }],
     [3, 'Declare that coal mining in Queensland should end by 2030.', 'Allman-Payne sets a 2030 end for coal', ['d', 4, { r: { IN: 1 } }, { s: { QLD: -1.4 }, r: { RUR: -1 }, m: -2 }], 'ENERGY', 'fossil-'],
     ['Public schools', 'Public schools are still short of the funding standard.', '', [
@@ -492,17 +492,17 @@
     ['TOP_OF_THE_CLASS', 'Top of the Class', 'As Penny Allman-Payne, win three or more House seats for the Greens.', (st, r) => S(r, 'GRN') >= 3, 'book']);
 
   LD({ id: 'elizabeth_watson_brown', name: 'Elizabeth Watson-Brown', party: 'GRN', inc: false, votes0: 39, mates: ['Max Chandler-Mather'], deb: 1, pp: 2, unityAdj: 0,
-      plus: ['Teal whisperer', 'Teal-seat preferences 3 points stronger; +2 Political Power a turn.'], pf: { ind: 3 },
-      minus: ['Hard ceiling', 'Outer-suburban and provincial setbacks hit 35% harder.'], neg: { r: { OUT: 1.35, PROV: 1.35 } } },
+      plus: ['Teal whisperer', 'Teal-seat preferences 3 points stronger; +2 Political Power a turn.'], pos: { all: 0.95 }, pf: { ind: 3 },
+      minus: ['Hard ceiling', 'Outer-suburban and provincial setbacks hit 35% harder. Rookie-member inexperience: your gains land 5% weaker and setbacks hit 5% harder.'], neg: { all: 1.05, r: { OUT: 1.35, PROV: 1.35 } } },
     [1, 'Launch in Ryan with an architect’s plan for green, affordable homes.', 'Watson-Brown’s green homes plan', { s: { QLD: 0.6 }, r: { IN: 1 } }, 'HOUSING'],
     [3, 'Propose a ban on new car parks in inner-city developments.', 'Watson-Brown would ban new car parks', ['d', 3, { r: { IN: 1 } }, { r: { OUT: -1 }, m: -2 }], 'HOUSING'],
-    ['The Brisbane seats', 'You held Ryan; now Labor and the Liberals are both after it.', '', [
+    ['The Brisbane seats', 'You hold Ryan, the Greens’ last lower-house seat, and Labor and the LNP are both after it.', '', [
       E('Flood Ryan with volunteers.', 'Greens flood Ryan', { s: { QLD: 0.5 } }),
       E('Spread across the three Brisbane seats.', 'Greens spread across Brisbane', { s: { QLD: 0.3 }, r: { IN: 0.3 } }),
       E('Promise a Brisbane river-flood plan.', 'Watson-Brown promises a flood plan', { s: { QLD: 0.4 }, o: 0.1 })]],
     ['THE_BRISBANE_GREENSLIDE', 'The Brisbane Greenslide', 'As Elizabeth Watson-Brown, win three Queensland House seats for the Greens.', (st, r) => ST(r, 'QLD', 'GRN') >= 3, 'leaf']);
 
-  LD({ id: 'bob_brown', name: 'Bob Brown', party: 'GRN', inc: false, cb: true, votes0: 46, mates: ['Christine Milne'], deb: 2, pp: 2, unityAdj: 10, damp: 0.88,
+  LD({ id: 'bob_brown', name: 'Bob Brown', party: 'GRN', inc: false, cb: true, craftOnly: true, vault: true, votes0: 46, mates: ['Christine Milne'], deb: 2, pp: 2, unityAdj: 10, damp: 0.88,
       plus: ['The founder', 'Starts the spill on 46%; debate skill 2; +2 Political Power a turn; +10 unity; Tasmania (+30%) and inner-metro (+20%) gains land harder.'], pos: { s: { TAS: 1.3 }, r: { IN: 1.2 } },
       minus: ['The old campaigner', 'Your choices move your own vote 12% less, for better or worse; rural and provincial setbacks hit 35% harder.'], neg: { r: { RUR: 1.35, PROV: 1.35 } } },
     [1, 'Launch on the Franklin River, where the movement began.', 'Brown launches on the Franklin', { r: { IN: 1 }, s: { TAS: 1 }, m: 2 }, 'ENERGY'],
@@ -514,8 +514,8 @@
     ['NO_DAMS', 'Where It Began', 'As Bob Brown, win four or more House seats for the Greens.', (st, r) => S(r, 'GRN') >= 4, 'leaf']);
 
   LD({ id: 'adam_bandt', name: 'Adam Bandt', party: 'GRN', inc: false, cb: true, votes0: 45, mates: ['Max Chandler-Mather'], deb: 2, pp: 3, unityAdj: 2,
-      plus: ['Inner-city darling', 'Starts the spill on 45%; debate skill 2; +3 Political Power a turn; housing (+30%) and inner-metro (+25%) choices land harder.'], pos: { tag: { HOUSING: 1.3 }, r: { IN: 1.25 } },
-      minus: ['Lost his own seat', 'Outer-suburban setbacks hit 25% harder.'], neg: { r: { OUT: 1.25 } } },
+      plus: ['Inner-city darling', 'Starts the spill on 45%; debate skill 2; +3 Political Power a turn; housing (+30%) and inner-metro (+25%) choices land harder.'], pos: { all: 0.85, tag: { HOUSING: 1.3 }, r: { IN: 1.25 } },
+      minus: ['Lost his own seat', 'Outer-suburban setbacks hit 25% harder. Lost-seat shadow: your gains land 15% weaker and setbacks hit 18% harder.'], neg: { all: 1.18, r: { OUT: 1.25 } } },
     [1, 'Launch in Melbourne with the Greens’ biggest-ever housing plan.', 'Bandt launches in Melbourne', { s: { VIC: 0.6 }, r: { IN: 1.2 }, m: 1 }, 'HOUSING'],
     [3, 'Use the mid-campaign spotlight to call for a four-day week.', 'Bandt wants a four-day week', ['d', 3, { r: { IN: 1 }, m: 2 }, { r: { OUT: -1 }, o: -0.4, m: -2 }], 'IR'],
     ['Melbourne', 'You lost Melbourne in 2025, and you want it back.', '', [
@@ -527,8 +527,8 @@
   // ================= Teal independents: each new face fronts the movement (no spill) =================
   const T = { party: 'IND', inc: true, unity: 70 };   // like the other teals, their sandbox traits are shown but the movement keeps no formal leader in the count
   LD({ ...T, id: 'monique_ryan', name: 'Monique Ryan', mates: ['Zoe Daniel'], deb: 1, pp: 3,
-      plus: ['Doctor in the House', '+3 Political Power a turn; +1 on health checks; health, climate and cost-of-living gains land harder.'], debTag: { HEALTH: 1 }, pos: { tag: { HEALTH: 1.3, CLIMATE: 1.25, COST_OF_LIVING: 1.2 }, r: { IN: 1.2 } },
-      minus: ['Abrasive', 'Outer-suburban setbacks hit 20% harder.'], neg: { r: { OUT: 1.2 } } },
+      plus: ['Doctor in the House', '+3 Political Power a turn; +1 on health checks; health, climate and cost-of-living gains land harder.'], debTag: { HEALTH: 1 }, pos: { all: 0.8, tag: { HEALTH: 1.3, CLIMATE: 1.25, COST_OF_LIVING: 1.2 }, r: { IN: 1.2 } },
+      minus: ['Abrasive', 'Outer-suburban setbacks hit 20% harder. Prickly-reputation drag: your gains land 20% weaker and setbacks hit 25% harder.'], neg: { all: 1.25, r: { OUT: 1.2 } } },
     [3, 'Use the mid-campaign spotlight to make a doctor’s case for climate action.', 'Ryan makes the medical case on climate', { o: 0.4, r: { IN: 1.4 }, m: 1 }, 'HEALTH'],
     [4, 'Debate the moderator on the questions themselves.', 'Ryan argues with the moderator', ['d', 3, { m: 2 }, { o: -0.6, m: -2 }]],
     ['Kooyong', 'Josh Frydenberg’s old seat is the Liberals’ number-one target.', '', [
@@ -538,8 +538,8 @@
     ['HOLDING_KOOYONG', 'Holding Kooyong', 'As Monique Ryan, hold Kooyong and win ten or more seats for the teals.', (st, r) => !!r && r.leaderSeatWon === true && S(r, 'IND') >= 10, 'house']);
 
   LD({ ...T, cb: true, id: 'malcolm_turnbull', name: 'Malcolm Turnbull', mates: ['Kerryn Phelps'], deb: 2, pp: 5, unityDrift: -0.5,
-      debTag: { ECONOMY: 1, CLIMATE: 1 }, pos: { tag: { ECONOMY: 1.25, CLIMATE: 1.2 }, r: { IN: 1.2 } },
-      plus: ['Household name', 'Debate skill 2; +5 Political Power a turn; economy, climate and inner-metro gains land harder.'], minus: ['Knifed before', 'Unity drifts down 0.5 a turn.'] },
+      debTag: { ECONOMY: 1, CLIMATE: 1 }, pos: { all: 0.8, tag: { ECONOMY: 1.25, CLIMATE: 1.2 }, r: { IN: 1.2 } },
+      plus: ['Household name', 'Debate skill 2; +5 Political Power a turn; economy, climate and inner-metro gains land harder.'], minus: ['Knifed before', 'Unity drifts down 0.5 a turn. Old-grudge baggage: your gains land 20% weaker and setbacks hit 25% harder.'], neg: { all: 1.25 } },
     [3, 'Turn the mid-campaign spotlight into a pitch on innovation and the republic.', 'Turnbull’s innovation pitch', { o: 0.5, r: { IN: 1.5 }, m: 2 }],
     [1, 'Launch with a harbourside reception at your own home.', 'Turnbull launches at home', ['m', 3, { r: { IN: 0.8 } }, { r: { OUT: -1, PROV: -0.8 }, m: -2 }]],
     ['The republic', 'A republic group wants the teals to make a new referendum their price for support.', '', [
@@ -549,8 +549,8 @@
     ['THE_WENTWORTH_RETURN', 'The Wentworth Return', 'As Malcolm Turnbull, win 12 or more teal seats in a hung parliament.', (st, r) => !!r && r.hung && S(r, 'IND') >= 12, 'crown']);
 
   LD({ ...T, id: 'cathy_mcgowan', name: 'Cathy McGowan', cb: true, mates: ['Helen Haines'], deb: 0, pp: 2, unity: 74,
-      plus: ['Grassroots army', 'Local campaigns cost 30% less; rural setbacks hit 30% softer.'], disc: { DEC_IND_LOCAL: 0.7 }, neg: { r: { RUR: 0.7 } },
-      minus: ['Long gone', 'Debate skill 0.'] },
+      plus: ['Grassroots army', 'Local campaigns cost 30% less; rural setbacks hit 30% softer.'], pos: { all: 0.5 }, disc: { DEC_IND_LOCAL: 0.7 }, neg: { all: 2.0, r: { RUR: 0.7 } },
+      minus: ['Long gone', 'Debate skill 0. Trailblazer’s retirement distance: your gains land 50% weaker and setbacks hit 100% harder.'] },
     [1, 'Launch at a kitchen table in Wodonga with community groups from across the country.', 'McGowan’s kitchen-table launch', { r: { RUR: 1, PROV: 0.6 }, u: 4 }],
     [3, 'Declare that independents should never back any government.', 'McGowan rules out backing anyone', ['d', 3, { r: { RUR: 0.8 } }, { o: -0.6, m: -2 }]],
     ['Kitchen-table conversations', 'Hundreds of groups want to run listening sessions in their towns.', '', [
@@ -560,8 +560,8 @@
     ['KITCHEN_TABLE', 'Kitchen-Table Politics', 'As Cathy McGowan, win ten or more seats for the teals.', (st, r) => S(r, 'IND') >= 10, 'table']);
 
   LD({ ...T, id: 'kerryn_phelps', name: 'Kerryn Phelps', cb: true, mates: ['Allegra Spender'], deb: 1, pp: 2,
-      plus: ['Doctor in the House', 'Health choices land 30% harder for you; +2 Political Power a turn.'], pos: { tag: { HEALTH: 1.3 } },
-      minus: ['Yesterday’s news', 'Setbacks outside New South Wales hit 20% harder.'], neg: { st: { VIC: 1.2, QLD: 1.2, WA: 1.2, SA: 1.2 } } },
+      plus: ['Doctor in the House', 'Health choices land 30% harder for you; +2 Political Power a turn.'], pos: { all: 0.65, tag: { HEALTH: 1.3 } },
+      minus: ['Yesterday’s news', 'Setbacks outside New South Wales hit 20% harder. One-term-wonder baggage: your gains land 35% weaker and setbacks hit 54% harder.'], neg: { all: 1.54, st: { VIC: 1.2, QLD: 1.2, WA: 1.2, SA: 1.2 } } },
     [1, 'Launch in Wentworth with a medical-research pledge.', 'Phelps launches in Wentworth', { r: { IN: 1 }, s: { NSW: 0.5 } }, 'HEALTH'],
     [3, 'Use the mid-campaign spotlight to promise a national pill-testing program.', 'Phelps backs pill testing', ['d', 3, { r: { IN: 1 } }, { r: { OUT: -0.8 }, o: -0.5, m: -2 }], 'HEALTH'],
     ['The by-election spirit', 'You won Wentworth at a by-election once. The teals want that energy again.', '', [
@@ -574,7 +574,7 @@
       plus: ['Climate 200 money', '+6 Political Power a turn.'], minus: ['Backroom bankroller', 'Debate skill 0; unity drifts down 1 a turn.'] },
     [2, 'Pay for an independent audit of every teal promise and publish it with the costings.', 'The teals audit their own promises', { o: 0.4, pp: 10, f: ['PASSED_PBO_CLEAN'] }],
     [4, 'Turn up to the debate as the money man and talk about donations.', 'Holmes à Court talks money', ['d', 3, { m: 1 }, { o: -0.8, m: -2 }]],
-    ['Running in Kooyong?', 'Supporters want you to stand for a seat yourself.', '', [
+    ['Running for a seat?', 'Supporters want you to stand for a seat yourself.', '', [
       E('Stay off the ballot and fund others.', 'Holmes à Court stays backstage', { pp: 10 }),
       G('Run for a seat yourself.', 'Holmes à Court runs', 'm', 2, { r: { IN: 0.6 }, m: 1 }, { r: { IN: -0.4 }, m: -1 }),
       E('Publish every donor, every dollar.', 'Climate 200 publishes its donors', { r: { IN: 0.5 }, u: 2 })]],
@@ -631,8 +631,8 @@
       E('Promise a clean break with the 2025 defeat.', 'Comeback Liberal promises a fresh start', { v: 4, r: { IN: 0.5 } }),
       E('Promise to win back the outer suburbs.', 'Comeback Liberal targets the suburbs', { v: 3, r: { OUT: 0.6 } })], true),
     sp('LIB_CB_SPILL_5', 'LNP', LIBCB, 5, 'The shadow cabinet', 'You are Liberal leader{again}, and the campaign is weeks away. Shape the team.', [
-      E('A broad-church frontbench with every wing.', 'Broad-church frontbench', { u: 15, o: 0.5 }),
-      E('Loyalists in the top jobs.', 'Loyalist frontbench', { u: -12, pp: 20 }),
+      E('Pick a broad-church frontbench with every wing.', 'Broad-church frontbench', { u: 15, o: 0.5 }),
+      E('Put loyalists in the top jobs.', 'Loyalist frontbench', { u: -12, pp: 20 }),
       E('Launch a power-bill plan on day one.', 'Day-one power-bill plan', { o: 1, m: 2, u: 4 })]),
     sp('NAT_SPILL_1', 'LNP', NATS, 1, 'The junior partner', 'The Liberal leader is wounded, and some in the joint party room want a Nationals leader at the top of the Coalition for the first time since the Country Party days.', [
       E('Argue the bush is where the Coalition still wins seats.', 'Nationals pitch to lead the Coalition', { v: 4, r: { RUR: 0.6 }, m: 1 }),
