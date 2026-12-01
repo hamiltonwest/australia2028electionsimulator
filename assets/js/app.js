@@ -3020,7 +3020,14 @@ window.APP={BASE,D,P,NATI,LP,DATA,phOf,FAC,FACN,HELDBY,HELD,SENATE,phCred:n=>PHC
   tpps(){if(!R)return null;return {ac:twoPP().a*100,ao:tppPair(0,3)*100,co:tppPair(1,3)*100};},
   // the central (no polling error) result for a sandbox state: winner of each seat, seats by party, national first preferences
   project(x){return this.withS(x,()=>{const ls=settings();const r=ENGINE.simulate(D,{...ls,centralOnly:true});const nat=new Array(NG).fill(0);let W=0;
-    D.seats.forEach((s,i)=>{const b=r.base[i];W+=s.fv;b.forEach((v,j)=>nat[DATA.colG[j]]+=v*s.fv);});return {central:r.central,count:r.cenCount,nat:nat.map(v=>v/W),margin:r.margin};});}};
+    D.seats.forEach((s,i)=>{const b=r.base[i];W+=s.fv;b.forEach((v,j)=>nat[DATA.colG[j]]+=v*s.fv);});return {central:r.central,count:r.cenCount,nat:nat.map(v=>v/W),margin:r.margin};});},
+  // fast central Senate count (36 continuing + 40 contested across 8 states/territories) for Campaign Mode live tracking
+  projectSenate(x){return this.withS(x,()=>{const ls=settings();const r=ENGINE.simulate(D,{...ls,centralOnly:true});const nat=new Array(NG).fill(0);let W=0;
+    D.seats.forEach((s,i)=>{const b=r.base[i],ps=b.reduce((a,c)=>a+c,0)||1;W+=s.fv;b.forEach((v,j)=>nat[DATA.colG[j]]+=v/ps*s.fv);});
+    const natG=nat.map(v=>v/W), dd=!!ls.dd, cont=dd?S2.groups.map(()=>0):S2.cont.slice(), tot=cont.slice(), won=S2.groups.map(()=>0), states=[];
+    for(let k=0;k<S2.states.length;k++){const n=dd?(k<6?12:2):S2.seats[k], res=ENGINE.senCount(ENGINE.senShares(D,ls,natG,k,null,0),n,S2,null);
+      res.won.forEach((w,g)=>{tot[g]+=w;won[g]+=w;}); states.push({st:S2.states[k],n,won:res.won});}
+    return {tot,cont,won,states,dd};});}};
 // ---- sandbox sliders: a filled track in the party's colour (from zero for plus/minus sliders) and a value bubble while dragging;
 // event pickers that are switched on are marked
 (()=>{const box=document.getElementById('sandbox');if(!box)return;

@@ -40,12 +40,59 @@
   // put the medallion in front of each stat named in a piece of (already escaped) text
   const KW = /\b(Political Power|PP|caucus unity|Caucus unity|unity|Unity|momentum|Momentum|caucus votes|Caucus votes)\b/g;
   const kw = h => String(h).replace(KW, m => { const l = m.toLowerCase(); const k = (l === 'political power' || l === 'pp') ? 'pp' : l.includes('unity') ? 'unity' : l.includes('votes') ? 'votes' : 'mom'; return `<span class="sxw">${SX(k, 'in')}${m}</span>`; });
-  let st = null, view = 'select', fb = null, open = false, lastFocus = null, achOpen = null, tourSel = [], tourHard = false, shareURL = null, counting = null, negOff = {}, negBack = null, negAsk = 1, doorT = null, codeMsg = '', achF = 'all', achL = '', ldrQ = '', ldrF = 'all';
+  let st = null, view = 'select', fb = null, open = false, lastFocus = null, achOpen = null, tourSel = [], tourHard = false, shareURL = null, counting = null, negOff = {}, negBack = null, negAsk = 1, doorT = null, codeMsg = '', achF = 'all', achL = '', ldrQ = '', ldrF = 'all', cmpPins = [];
   const PREFKEY = 'es2028_campaign_prefs_v1';
   const RM = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
-  const PDEF = { sound: 1, diff: 'std', mode: 'run', scen: 'std', motion: RM ? 0 : 1, timers: 1, compact: window.innerWidth < 600 ? 1 : 0, party: 'ALP' };
+  const PDEF = { sound: 1, diff: 'std', mode: 'run', scen: 'std', motion: RM ? 0 : 1, timers: 1, compact: window.innerWidth < 600 ? 1 : 0, party: 'ALP', favs: [] };
   const prefs = (() => { try { return Object.assign({}, PDEF, JSON.parse(localStorage.getItem(PREFKEY) || '{}')); } catch (e) { return { ...PDEF }; } })();
+  if (!Array.isArray(prefs.favs)) prefs.favs = [];
   const savePrefs = () => { try { localStorage.setItem(PREFKEY, JSON.stringify(prefs)); } catch (e) {} };
+  const isFav = id => Array.isArray(prefs.favs) && prefs.favs.includes(id);
+  const isPinned = id => cmpPins.includes(id);
+  function syncQuickUI() {
+    inn.querySelectorAll('[data-fav]').forEach(btn => {
+      const on = isFav(btn.dataset.fav);
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', on);
+    });
+    inn.querySelectorAll('[data-pin]').forEach(btn => {
+      const on = isPinned(btn.dataset.pin);
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', on);
+    });
+    const fs = $('favstrip');
+    if (fs) fs.outerHTML = favStrip();
+    const tr = $('cmppintray');
+    if (tr) tr.outerHTML = cmpTray();
+  }
+  function toggleFav(id) {
+    if (!id) return;
+    const L = leaderById(id);
+    if (isFav(id)) {
+      prefs.favs = prefs.favs.filter(x => x !== id);
+    } else {
+      if (prefs.favs.length >= 6) {
+        notice('Favourites', 'You can pin up to 6 favourite leaders. Remove one first.');
+        return;
+      }
+      prefs.favs = prefs.favs.concat(id);
+    }
+    savePrefs();
+    sfx('tick');
+    syncQuickUI();
+    if (L) notice('Favourites', isFav(id) ? `${L.name} added to your quick-play deck` : `${L.name} removed from favourites`);
+  }
+  function togglePin(id) {
+    if (!id) return;
+    if (isPinned(id)) {
+      cmpPins = cmpPins.filter(x => x !== id);
+    } else {
+      if (cmpPins.length >= 2) cmpPins = [cmpPins[1], id];
+      else cmpPins = cmpPins.concat(id);
+    }
+    sfx('tick');
+    syncQuickUI();
+  }
   // a soft paper flip (filtered noise) and a short buzz, on by default; both can be switched off in the toolbar
   let AC = null;
   // short synthesised cues: a click, a tick, a gavel, a page turn, a chime and a bell
@@ -86,7 +133,7 @@
   let photosWarm = 0;
   function warmPhotos() { if (photosWarm) return; photosWarm = 1; const go = () => Object.values(PHOTOS.tags || {}).forEach((ph, i) => setTimeout(() => { if (ph && ph.src) { const im = new Image(); im.decoding = 'async'; im.src = ph.src; } }, i * 120)); (window.requestIdleCallback || (f => setTimeout(f, 400)))(go); }
   function show() { warmPhotos(); if (!open) { lastFocus = document.activeElement; open = true; } root.hidden = false; document.body.classList.add('cmp-open'); if (window.SiteBar) SiteBar.mark(); render(); focusTitle(); }
-  function hide() { giveBack(); stopCount(); open = false; root.hidden = true; document.body.classList.remove('cmp-open'); if (window.SiteBar) SiteBar.mark(); lockbar(); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+  function hide() { disconnectVGrid(); if (window.CAMPAIGN_COLL && window.CAMPAIGN_COLL.disconnectBinderGrid) window.CAMPAIGN_COLL.disconnectBinderGrid(); giveBack(); stopCount(); open = false; root.hidden = true; document.body.classList.remove('cmp-open'); if (window.SiteBar) SiteBar.mark(); lockbar(); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
   function lockbar() {
     const on = !!st && (st.phase === 'ENDED' || st.phase === 'ELECTION' || st.phase === 'HUNG');
     document.body.classList.toggle('cmp-lock', on); bar.hidden = !on || open;
@@ -222,11 +269,22 @@
     return CARD_NO_CACHE[L.id] || (vl.indexOf(L) + 1);
   }
   const MR_TITLES = ['Top tier reached', 'Second tier reached', 'Third tier reached', 'Played'];
-  function buildTCard(L, opts) {
+  let LEAD_MAP = null, LEAD_MAP_N = -1;
+  function leaderById(id) {
+    if (!LEAD_MAP || LEAD_MAP_N !== C.leaders.length) {
+      LEAD_MAP = new Map(C.leaders.map(x => [x.id, x]));
+      LEAD_MAP_N = C.leaders.length;
+    }
+    return LEAD_MAP.get(id) || null;
+  }
+  function cardQuery(L, seat, isVault) {
+    return esc((L.name + ' ' + seat + ' ' + C.PARTIES[L.party].n + (L.sb ? ' ' + L.sb : '') + (isVault ? ' vault legend craft' : '') + ' ' + (((C.byElect || {})[L.id] || [])[0] || '')).toLowerCase().replace(/\((nsw|vic|qld|wa|sa|tas|act|nt)\)/g, (m, k) => m + ' ' + { nsw: 'new south wales', vic: 'victoria', qld: 'queensland', wa: 'western australia', sa: 'south australia', tas: 'tasmania', act: 'canberra', nt: 'northern territory' }[k]));
+  }
+  function cardMeta(L, opts) {
     opts = opts || {};
     const p = L.party, P = C.PARTIES[p], mast = opts.mast || E.mastery(), cData = coll();
     const tr = siteTraits(L), seat = ((APP.DATA.leaders.find(x => x.name === L.name && x.party === (L.sb || P.ldr)) || {}).seat || '').replace(' (candidate)', ' (running)');
-    const mk = mast[L.id], pg = ldrProg(L);
+    const mk = mast[L.id];
     const g = ((window.TIERLIST || {}).leaders || []).find(x => x.id === L.id), rar = g ? g.grade : 'N', no = cardNo(L);
     const isVault = !!L.craftOnly;
     const isOwned = !!cData.owned[L.id];
@@ -244,14 +302,11 @@
       ? (foilTier === 2 ? 'Vault · Prism' : foilTier === 1 ? 'Vault · Platinum' : 'Vault Legend')
       : (foilTier === 2 ? 'Prism Edition' : foilTier === 1 ? 'Platinum Foil' : RN[rar]);
     const cCost = EC ? EC.craftCost(L, rar) : (isVault ? 500 : 80);
-    const q = esc((L.name + ' ' + seat + ' ' + C.PARTIES[L.party].n + (L.sb ? ' ' + L.sb : '') + (isVault ? ' vault legend craft' : '') + ' ' + (((C.byElect || {})[L.id] || [])[0] || '')).toLowerCase().replace(/\((nsw|vic|qld|wa|sa|tas|act|nt)\)/g, (m, k) => m + ' ' + { nsw: 'new south wales', vic: 'victoria', qld: 'queensland', wa: 'western australia', sa: 'south australia', tas: 'tasmania', act: 'canberra', nt: 'northern territory' }[k]));
+    const q = cardQuery(L, seat, isVault);
     const lockedCls = !isOwned && !opts.forceUnlocked ? ' locked' : '';
     const noHoldCls = opts.inModal ? ' no-hold' : '';
-    const lockHtml = isVault
-      ? `<span class="tc-lock vault-lock" aria-hidden="true"><b>Vault Legend</b><small>Vault packs in the Binder</small></span>`
-      : `<span class="tc-lock" aria-hidden="true"><b>Not collected</b><small>Packs or craft (${cCost} Dust)</small></span>`;
     const backCrest = logo
-        ? `<img class="tc-logo${isNat ? ' nat' : L.party === 'KAP' ? ' kap' : L.party === 'DEM' ? ' dem' : ''}" src="assets/img/logos/${logo}.png" alt="">`
+        ? `<img class="tc-logo${isNat ? ' nat' : L.party === 'KAP' ? ' kap' : L.party === 'DEM' ? ' dem' : ''}" src="assets/img/logos/${logo}.png" alt="" decoding="async">`
         : L.party === 'KAP'
           ? `<span class="tc-kap-crest" aria-hidden="true">KAP</span>`
           : L.party === 'DEM'
@@ -259,41 +314,106 @@
             : `<span class="tc-oth-crest" aria-hidden="true">${/teal/i.test(C.PARTIES[L.party].n) ? 'TEAL' : esc(String(L.party).slice(0, 4))}</span>`;
     const totCards = C.leaders.length;
     const sAct = isOwned && window.CAMPAIGN_COLL && window.CAMPAIGN_COLL.activeSetOf ? window.CAMPAIGN_COLL.activeSetOf(L.id, cData) : null, sDone = sAct ? [sAct] : [];
-    return `<div class="cmp-ltile tcard r-${frameRar}${vaultCls}${foilCls}${lockedCls}${noHoldCls}${sDone.length ? ' set-done' : ''}" data-lead="${L.id}" data-tags="${ldrTags(L)}${isOwned ? ' owned' : ''}" data-q="${q}" style="--pc:${cardPC(L)}${sDone.length ? `;--setc-f:${sDone[0].c}` : ''}" tabindex="0" role="button" aria-label="${esc(L.name)}, ${esc(isNat ? 'Nationals' : C.PARTIES[L.party].n)}${foilTier === 2 ? ', Parliament Prism foil' : foilTier === 1 ? ', Platinum Brushed Chrome foil' : ''}. ${opts.inModal ? 'Press to flip the card.' : `Press to flip the card; press and hold to play as ${esc(surname(L.name))}.`}">
-      <div class="tc-3d"><div class="tc-flip">
+    const cls = `cmp-ltile tcard r-${frameRar}${vaultCls}${foilCls}${lockedCls}${noHoldCls}${sDone.length ? ' set-done' : ''}`;
+    const style = `--pc:${cardPC(L)}${sDone.length ? `;--setc-f:${sDone[0].c}` : ''}`;
+    const aria = `${esc(L.name)}, ${esc(isNat ? 'Nationals' : C.PARTIES[L.party].n)}${foilTier === 2 ? ', Parliament Prism foil' : foilTier === 1 ? ', Platinum Brushed Chrome foil' : ''}. ${opts.inModal ? 'Press to flip the card.' : `Press to flip the card; press and hold to play as ${esc(surname(L.name))}.`}`;
+    return { p, P, mast, cData, tr, seat, mk, g, rar, no, isVault, isOwned, foilTier, frameRar, badge, fac, route, art, cred, isNat, RN, rarLabel, cCost, q, backCrest, totCards, sDone, cls, style, aria };
+  }
+  function buildTCardInner(L, opts, m) {
+    opts = opts || {};
+    m = m || cardMeta(L, opts);
+    const { tr, seat, mk, g, no, isVault, isOwned, foilTier, frameRar, badge, fac, route, art, RN, rarLabel, cCost, backCrest, totCards, sDone } = m;
+    const imgLoad = 'eager';
+    const lockHtml = isVault
+      ? `<span class="tc-lock vault-lock" aria-hidden="true"><b>Vault Legend</b><small>Vault packs in the Binder</small></span>`
+      : `<span class="tc-lock" aria-hidden="true"><b>Not collected</b><small>Packs or craft (${cCost} Dust)</small></span>`;
+    const favOn = isFav(L.id), pinOn = isPinned(L.id);
+    const qActs = !opts.inModal && !opts.forceUnlocked
+      ? `<span class="tc-qacts"><button type="button" class="tc-qbtn tc-fav${favOn ? ' on' : ''}" data-fav="${L.id}" aria-pressed="${favOn}" title="${favOn ? 'Remove from favourites' : 'Add to favourites (max 6)'}" aria-label="${favOn ? 'Remove ' + esc(L.name) + ' from favourites' : 'Add ' + esc(L.name) + ' to favourites'}">★</button><button type="button" class="tc-qbtn tc-pin${pinOn ? ' on' : ''}" data-pin="${L.id}" aria-pressed="${pinOn}" title="${pinOn ? 'Unpin from comparison' : 'Pin to compare side by side'}" aria-label="${pinOn ? 'Unpin ' + esc(L.name) + ' from compare' : 'Pin ' + esc(L.name) + ' to compare'}">⇄</button></span>`
+      : '';
+    return `<div class="tc-3d"><div class="tc-flip">
       <section class="tc-face tc-front" aria-label="${esc(L.name)}, front of card"><i class="tc-shine" aria-hidden="true"></i>${sDone.length ? '<i class="tc-sfc" aria-hidden="true"><b></b><b></b><b></b><b></b></i>' : ''}
         <header class="tc-top"><b class="lt-name">${esc(L.name)}</b><span class="tc-pcrest">${backCrest}</span></header>
-        <div class="tc-art lt-pic${mk != null ? ' mast m' + mk : ''}${art ? ' has-art' : ''}"><i class="tc-gem g-${frameRar}" aria-hidden="true" title="${RN[frameRar] || ''}"></i>${art ? `<img class="lt-ph" src="${esc(art.src)}" alt="" loading="${opts.inModal || opts.forceUnlocked ? 'eager' : 'lazy'}" style="object-position:${esc(art.pos || '50% 20%')}">` : (() => { const src = APP.phOf(L.name); return src && !/^data:/.test(src) ? `<img class="tc-bgph" src="${esc(src)}" alt="" aria-hidden="true" loading="${opts.inModal || opts.forceUnlocked ? 'eager' : 'lazy'}"><img class="lt-ph tc-fit" src="${esc(src)}" alt="" loading="${opts.inModal || opts.forceUnlocked ? 'eager' : 'lazy'}">` : photo(L.name, 'lt-ph'); })()}<i class="tc-holo" aria-hidden="true"></i><i class="tc-glare" aria-hidden="true"></i>${lockHtml}<em class="lt-badge ${L.inc ? 'inc' : 'ch'}${isVault ? ' vlt' : ''}">${badge}</em>${g ? (!isOwned && !opts.forceUnlocked ? '<em class="lt-diff unk" aria-hidden="true"><span>Difficulty ?</span></em>' : diffRibbon(L, g)) : ''}${mk != null ? `<i class="lt-rib" title="${MR_TITLES[Math.min(3, mk)]}" aria-label="${MR_TITLES[Math.min(3, mk)]}">${mk <= 2 ? ['I', 'II', 'III'][mk] : '·'}</i>` : ''}</div>
+        <div class="tc-art lt-pic${mk != null ? ' mast m' + mk : ''}${art ? ' has-art' : ''}"><i class="tc-gem g-${frameRar}" aria-hidden="true" title="${RN[frameRar] || ''}"></i>${art ? `<img class="lt-ph" src="${esc(art.src)}" alt="" loading="${imgLoad}" decoding="async" style="object-position:${esc(art.pos || '50% 20%')}">` : (() => { const src = APP.phOf(L.name); return src && !/^data:/.test(src) ? `<img class="tc-bgph" src="${esc(src)}" alt="" aria-hidden="true" loading="${imgLoad}" decoding="async"><img class="lt-ph tc-fit" src="${esc(src)}" alt="" loading="${imgLoad}" decoding="async">` : photo(L.name, 'lt-ph'); })()}<i class="tc-holo" aria-hidden="true"></i><i class="tc-glare" aria-hidden="true"></i>${lockHtml}<em class="lt-badge ${L.inc ? 'inc' : 'ch'}${isVault ? ' vlt' : ''}">${badge}</em>${g ? diffRibbon(L, g) : ''}${mk != null ? `<i class="lt-rib" title="${MR_TITLES[Math.min(3, mk)]}" aria-label="${MR_TITLES[Math.min(3, mk)]}">${mk <= 2 ? ['I', 'II', 'III'][mk] : '·'}</i>` : ''}</div>
         <div class="tc-type"><span>${esc(C.PARTIES[L.party].n)}${L.sb === 'Nationals' ? ' · Nationals' : ''}${fac ? ' · ' + esc(fac) : ''}</span><small>${esc(seat)}</small></div>
         <p class="tc-route">${route}</p>
         <div class="tc-moves lt-perks"><p class="pk ${L.noGood ? 'bad' : 'good'}">${TM(L.noGood ? -1 : 1)}<span><b>${esc(L.plus[0])}</b> ${kw(esc(L.plus[1]))}</span></p><p class="pk bad">${TM(-1)}<span><b>${esc(L.minus[0])}</b> ${kw(esc(L.minus[1]))}</span></p></div>
         ${tr.length ? `<p class="tc-more"><span>Character traits on back</span><span class="tc-mk" aria-hidden="true">${tr.map(t => TM(t.tier)).join('')}</span></p>` : ''}
-        <footer class="tc-foot"><span class="tc-no">No. ${String(no).padStart(3, '0')}/${String(totCards).padStart(3, '0')}</span><span class="tc-rar${foilTier ? ' f' + foilTier : ''}">${rarLabel}</span>${sDone.length ? `<span class="tc-set" style="--setc:${sDone[0].c}"><i aria-hidden="true">★</i><span class="tc-setn" title="Set complete: ${esc(sDone.map(S => S.n).join(', '))}">${esc(sDone[0].n)}</span></span>` : ''}</footer>
+        <footer class="tc-foot"><span class="tc-no">No. ${String(no).padStart(3, '0')}/${String(totCards).padStart(3, '0')}</span>${qActs}<span class="tc-rar${foilTier ? ' f' + foilTier : ''}">${rarLabel}</span>${sDone.length ? `<span class="tc-set" style="--setc:${sDone[0].c}"><i aria-hidden="true">★</i><span class="tc-setn" title="Set complete: ${esc(sDone.map(S => S.n).join(', '))}">${esc(sDone[0].n)}</span></span>` : ''}</footer>
       </section>
-      <section class="tc-face tc-back" aria-label="${esc(L.name)}, back of card"><i class="tc-shine" aria-hidden="true"></i>${sDone.length ? '<i class="tc-sfc" aria-hidden="true"><b></b><b></b><b></b><b></b></i>' : ''}
+      </div></div>
+      ${opts.inModal ? '' : `<div class="tc-ring" aria-hidden="true"><svg viewBox="0 0 80 80"><circle class="tr-bg" cx="40" cy="40" r="34"/><circle class="tr-arc" cx="40" cy="40" r="34"/></svg><b>Play as<br>${esc(surname(L.name))}</b></div>
+      <div class="tc-hint" aria-hidden="true"><i class="tc-hbar"><i></i></i><span class="h-own"><b>Tap</b> to flip · <b>hold</b> to play as ${esc(surname(L.name))}</span><span class="h-lock">${isVault ? `<b>Tap</b> to flip · craft ${esc(surname(L.name))} for ${cCost} Dust in Binder` : `<b>Tap</b> to flip · packs or craft (${cCost} Dust) in Binder`}</span></div>`}`;
+  }
+  function buildTCardBack(L, opts) {
+    opts = opts || {};
+    const m = cardMeta(L, opts), pg = ldrProg(L);
+    const { tr, seat, no, foilTier, fac, cred, rarLabel, backCrest, totCards, sDone } = m;
+    return `<section class="tc-face tc-back" aria-label="${esc(L.name)}, back of card"><i class="tc-shine" aria-hidden="true"></i>${sDone.length ? '<i class="tc-sfc" aria-hidden="true"><b></b><b></b><b></b><b></b></i>' : ''}
         <div class="tc-bscroll"><header class="tc-bhead">${backCrest}<span><b>${esc(L.name)}</b><small>${esc(seat)}${fac ? ' · ' + esc(fac) : ''}</small></span></header>
-        <div class="tc-bsec"><span class="tc-bk">The ticket</span><div class="lt-mates">${L.mates.map((m, i) => `<span>${photo(m, 'mt-ph')}<span class="mt-who"><i>${esc(mateRole(L, i, m))}</i>${esc(m)}</span></span>`).join('')}</div></div>
+        <div class="tc-bsec"><span class="tc-bk">The ticket</span><div class="lt-mates">${L.mates.map((mt, i) => `<span>${photo(mt, 'mt-ph')}<span class="mt-who"><i>${esc(mateRole(L, i, mt))}</i>${esc(mt)}</span></span>`).join('')}</div></div>
         ${tr.length ? `<div class="tc-bsec"><span class="tc-bk">Character traits</span><ul class="tc-traits">${tr.map(t => `<li class="t${t.tier}">${TM(t.tier)}<span><b>${esc(t.n)}</b>${esc(t.d)}<em class="tc-fx">${t.fx.map(esc).join(' · ')}</em></span></li>`).join('')}</ul></div>` : ''}
         <div class="tc-bsec"><span class="tc-bk">Your collection</span><div class="lt-prog" title="Honours and leader-only answers"><i class="pb"><i style="width:${Math.round(pg.f * 100)}%"></i></i><small>Honours ${pg.a}/${pg.h} · answers ${pg.b}/${pg.o}</small></div></div>
         ${cred ? `<p class="tc-cred">${esc(cred)}</p>` : ''}
         <footer class="tc-foot"><span class="tc-no">No. ${String(no).padStart(3, '0')}/${String(totCards).padStart(3, '0')}</span>${!opts.hideCompareBtn ? `<button type="button" class="tc-cmpbtn" data-cmpfrom="${L.id}">Compare →</button>` : ''}<span class="tc-rar${foilTier ? ' f' + foilTier : ''}">${rarLabel}</span></footer></div>
-      </section>
-      </div></div>
-      ${opts.inModal ? '' : `<div class="tc-ring" aria-hidden="true"><svg viewBox="0 0 80 80"><circle class="tr-bg" cx="40" cy="40" r="34"/><circle class="tr-arc" cx="40" cy="40" r="34"/></svg><b>Play as<br>${esc(surname(L.name))}</b></div>
-      <div class="tc-hint" aria-hidden="true"><i class="tc-hbar"><i></i></i><span class="h-own"><b>Tap</b> to flip · <b>hold</b> to play as ${esc(surname(L.name))}</span><span class="h-lock">${isVault ? `<b>Tap</b> to flip · craft ${esc(surname(L.name))} for ${cCost} Dust in Binder` : `<b>Tap</b> to flip · packs or craft (${cCost} Dust) in Binder`}</span></div>`}
-    </div>`;
+      </section>`;
+  }
+  function buildTCard(L, opts) {
+    opts = opts || {};
+    const m = cardMeta(L, opts);
+    return `<div class="${m.cls}" data-lead="${L.id}" data-tags="${ldrTags(L)}${m.isOwned ? ' owned' : ''}" data-q="${m.q}"${opts.hideCompareBtn ? ' data-nocmp="1"' : ''} style="${m.style}" tabindex="0" role="button" aria-label="${m.aria}">${buildTCardInner(L, opts, m)}</div>`;
+  }
+  function buildVSlot(L, cData) {
+    const P = C.PARTIES[L.party], isNat = L.sb === 'Nationals', isOwned = !!(cData && cData.owned && cData.owned[L.id]);
+    const seat = ((APP.DATA.leaders.find(x => x.name === L.name && x.party === (L.sb || P.ldr)) || {}).seat || '').replace(' (candidate)', ' (running)');
+    const q = cardQuery(L, seat, !!L.craftOnly);
+    const aria = `${esc(L.name)}, ${esc(isNat ? 'Nationals' : P.n)}. Press to flip the card; press and hold to play as ${esc(surname(L.name))}.`;
+    return `<div class="cmp-ltile tcard vslot" data-lead="${L.id}" data-tags="${ldrTags(L)}${isOwned ? ' owned' : ''}" data-q="${q}" style="--pc:${cardPC(L)}" tabindex="0" role="button" aria-label="${aria}"></div>`;
   }
   function collCtx() {
-    return { C, E, A, APP, EC, ICON, esc, PC, cardPC, cardNo, PN, SX, TM, kw, photo, gradeTag, siteTraits, facOf, mateRole, exMP, ldrProg, coll, owns, packsLeft, nextPackAt, packBtn, collBar, achCount, toolbar, mast, buildTCard, craftLeader, upgradeFoil, setFinish, buySetFrame, buyVaultPack, buzz, notice, visLeaders, visParties };
+    return { C, E, A, APP, EC, ICON, esc, PC, cardPC, cardNo, PN, SX, TM, kw, photo, gradeTag, siteTraits, facOf, mateRole, exMP, ldrProg, coll, owns, packsLeft, nextPackAt, packBtn, packBulkBtn, collBar, achCount, toolbar, mast, buildTCard, craftLeader, upgradeFoil, setFinish, buySetFrame, buyVaultPack, buzz, notice, visLeaders, visParties };
+  }
+  function favStrip() {
+    const vl = visLeaders(), vset = new Set(vl.map(l => l.id));
+    const list = (prefs.favs || []).filter(id => vset.has(id)).map(leaderById).filter(Boolean).slice(0, 6);
+    if (!list.length) return `<section class="fav-strip empty" id="favstrip" hidden></section>`;
+    const cData = coll();
+    const thumb = L => {
+      const art = (window.CARD_ART || {})[L.name], ph = APP.phOf(L.name), src = art ? art.src : ph && !/^data:image\/svg/.test(ph) ? ph : null, pos = art && art.pos ? art.pos : '50% 18%';
+      return src ? `<img src="${esc(src)}" alt="" loading="eager" decoding="async" style="object-position:${esc(pos)}">` : `<b aria-hidden="true">${esc(inits(L.name))}</b>`;
+    };
+    return `<section class="fav-strip" id="favstrip" aria-label="Quick-play favourites">
+      <div class="fs-hd"><span class="kick">Quick-play favourites</span><small class="num">${list.length}/6 pinned · click ★ on any card to add or remove</small></div>
+      <div class="fs-row">${list.map(L => {
+        const own = !!(cData.owned && cData.owned[L.id]);
+        return `<div class="fs-card${own ? '' : ' locked'}" style="--pc:${cardPC(L)}">
+          <span class="fs-pic">${thumb(L)}</span>
+          <span class="fs-info"><b>${esc(L.name)}</b><small>${esc(L.sb === 'Nationals' ? 'Nationals' : PN(L.party))}</small></span>
+          <span class="fs-acts">${own ? `<button type="button" class="fs-play" data-lead="${L.id}" aria-label="Start campaign as ${esc(L.name)}">Play</button>` : `<button type="button" class="fs-play lock" data-bjump="${L.id}" aria-label="View ${esc(L.name)} in Binder">Binder</button>`}<button type="button" class="fs-rm" data-fav="${L.id}" title="Remove from favourites" aria-label="Remove ${esc(L.name)} from favourites">&times;</button></span>
+        </div>`;
+      }).join('')}</div>
+    </section>`;
+  }
+  function cmpTray() {
+    const items = cmpPins.map(leaderById).filter(Boolean);
+    if (!items.length) return `<div class="cmp-pintray empty" id="cmppintray" hidden></div>`;
+    const slot = (L, idx) => L
+      ? `<span class="pt-slot filled" style="--pc:${cardPC(L)}"><i class="pt-dot" aria-hidden="true"></i><b>${esc(L.name)}</b><button type="button" class="pt-x" data-pin="${L.id}" aria-label="Remove ${esc(L.name)} from comparison">&times;</button></span>`
+      : `<span class="pt-slot wait">Pick leader ${idx + 1} with ⇄</span>`;
+    return `<div class="cmp-pintray" id="cmppintray" role="region" aria-label="Quick leader comparison">
+      <span class="kick pt-k">Compare</span>
+      <div class="pt-slots">${slot(items[0], 0)}<span class="pt-vs" aria-hidden="true">vs</span>${slot(items[1], 1)}</div>
+      <div class="pt-acts"><button type="button" class="pt-go" data-a="cmpgo"${items.length === 2 ? '' : ' disabled'}>Compare now →</button><button type="button" class="ghost pt-clr" data-a="cmpclr">Clear</button></div>
+    </div>`;
   }
   function vSelect() {
     if (scenNeed(prefs.scen)) { prefs.scen = 'std'; savePrefs(); }
     const vl = visLeaders(), vp = visParties(), demOn = !!unlockedMap().DEM;
     if (prefs.party !== 'all' && prefs.party !== 'own' && !vp.some(([k]) => k === prefs.party)) { prefs.party = 'ALP'; savePrefs(); }
-    const saved = E.load(), mastAll = E.mastery();
+    const saved = E.load(), cData = coll();
     const cols = vp.map(([p, P]) => {
       const ls = vl.filter(l => l.party === p);
-      const tile = L => buildTCard(L, { mast: mastAll });
+      const tile = L => buildVSlot(L, cData);
       // sitting members of parliament show straight away; anyone who would need a by-election to get in sits behind one clear toggle
       const outP = L => !!((C.byElect || {})[L.id] || L.cb || L.fresh);
       const inn0 = ls.filter(L => !outP(L)), out = ls.filter(outP);
@@ -325,8 +445,8 @@
               : prefs.diff === 'easy' ? 'Easy: rivals answer back more softly, the polls are honest and Political Power comes faster.' : prefs.diff === 'hard' ? 'Hard: rivals hit back harder, the polls can be badly wrong, and Political Power is tight. Scores count for more.' : 'Standard: the campaign as designed.'}</p></div>`; })()
       + `<details class="cmp-howd"><summary>How a campaign plays</summary><div class="cmp-how"><span><b>${SX('pp', 'in')}Political Power</b> builds each turn; spend it on campaign decisions.</span><span><b>${SX('unity', 'in')}Caucus unity</b> below 40 leaks; below 20 means revolt.</span><span><b>${SX('mom', 'in')}Momentum</b> lifts your vote and fades a point a turn. Hold 6 or more while ahead to ride a wave.</span><span><b>Rivals answer back:</b> an average answer just holds ground. Beat the typical answer to build a lead.</span><span><b>The polls lie a little.</b> Several pollsters, each with a lean, and a hidden miss you only find out about on election night.</span><span><b>Every week</b> you pick two states to tour; in the final week pre-poll is open and each day counts for less.</span></div></details>`
       + `<details class="cmp-code"><summary>Continue a campaign from another device</summary><p class="cmp-note">Paste a run code from Copy a run code (in any campaign’s side column).</p><textarea id="cmpcode" rows="3" spellcheck="false" aria-label="Run code" placeholder="ES28-…"></textarea><div class="cmp-endbtns"><button type="button" data-a="loadcode">Load the run</button><span class="code-msg" role="status">${esc(codeMsg)}</span></div></details></aside><div class="sel-main">`
-      + (prefs.mode === 'daily' ? dailyCard() : `<div class="ldr-find" role="search"><div class="lf-tabs" role="tablist" aria-label="Party">${[...vp.map(([k, P]) => [k, k === 'IND' ? 'Teals' : (P.short || P.n)]), ['all', 'All'], ['own', 'Unlocked']].map(([k, n]) => `<button type="button" role="tab" class="lf-tab${prefs.party === k ? ' on' : ''}" data-lp="${k}" aria-selected="${prefs.party === k}"${C.PARTIES[k] ? ` style="--pc:${PC(k)}"` : k === 'own' ? ' style="--pc:#c9962e"' : ''}>${esc(n)}<small>${k === 'all' ? vl.length : k === 'own' ? vl.filter(l => owns(l.id)).length : vl.filter(l => l.party === k).length}</small></button>`).join('')}</div><div class="lf-bar"><label class="lf-q"><span class="sr">Find a leader</span><input id="ldrq" type="search" placeholder="Search name, seat or party…" autocomplete="off" value="${esc(ldrQ)}"></label><div class="lf-acts"><button type="button" class="ghost lf-rand" data-a="randlead" title="Start a campaign as a random leader from your collection">${ICON('dice')} Random</button>${packBtn()}</div></div><div class="lf-chips" role="group" aria-label="Filter leaders">${[['all', 'All', ''], ['owned', 'Unlocked', '!own'], ['vault', 'Vault', `ALP,LNP,KAP${demOn ? ',DEM' : ''},all,own`], ['main', 'Headliners', ''], ['comeback', 'Comebacks', ''], ['fresh', 'Fresh', ''], ['nationals', 'Nationals', 'LNP,all,own'], ['left', 'Labor Left', 'ALP,all,own'], ['right', 'Labor Right', 'ALP,all,own'], ['mod', 'Moderates', 'LNP,all,own'], ['natright', 'Nat. Right', 'LNP,all,own'], ['centre', 'Centre Right', 'LNP,all,own']].map(([k, n, scope]) => `<button type="button" class="seg${ldrF === k ? ' on' : ''}" data-lf="${k}"${scope ? ` data-lscope="${scope}"` : ''} aria-pressed="${ldrF === k}">${n}</button>`).join('')}</div><div class="lf-meta"><p class="coll-n">${collBar()}</p><a class="lf-tl" href="tier-list.html">Tier list ${ICON('star')}</a></div><p class="lf-n cmp-note" id="lfn" role="status"></p></div>`
-      + `<div class="cmp-pcols${C.PARTIES[prefs.party] && prefs.mode !== 'daily' ? ' one' : ''}">${prefs.mode === 'daily' ? '' : cols}</div><p class="cmp-note">Vote effects come from each leader’s sandbox traits (++ to −−); the perks are campaign rules. XYZ News is fictional, and none of the choices are quotes from real people. Tier-list difficulty ratings (Easy to Brutal) measure how hard each leader is to win with in the current scenario, not a judgement of the people themselves.</p></div></div>`);
+      + (prefs.mode === 'daily' ? dailyCard() : `${favStrip()}<div class="ldr-find" role="search"><div class="lf-tabs" role="tablist" aria-label="Party">${[...vp.map(([k, P]) => [k, k === 'IND' ? 'Teals' : (P.short || P.n)]), ['all', 'All'], ['own', 'Unlocked']].map(([k, n]) => `<button type="button" role="tab" class="lf-tab${prefs.party === k ? ' on' : ''}" data-lp="${k}" aria-selected="${prefs.party === k}"${C.PARTIES[k] ? ` style="--pc:${PC(k)}"` : k === 'own' ? ' style="--pc:#c9962e"' : ''}>${esc(n)}<small>${k === 'all' ? vl.length : k === 'own' ? vl.filter(l => owns(l.id)).length : vl.filter(l => l.party === k).length}</small></button>`).join('')}</div><div class="lf-bar"><label class="lf-q"><span class="sr">Find a leader</span><input id="ldrq" type="search" placeholder="Search name, seat or party…" autocomplete="off" value="${esc(ldrQ)}"></label><div class="lf-acts"><button type="button" class="ghost lf-rand" data-a="randlead" title="Start a campaign as a random leader from your collection">${ICON('dice')} Random</button>${packBtn()}${packBulkBtn()}</div></div><div class="lf-chips" role="group" aria-label="Filter leaders">${[['all', 'All', ''], ['owned', 'Unlocked', '!own'], ['vault', 'Vault', `ALP,LNP,KAP${demOn ? ',DEM' : ''},all,own`], ['main', 'Headliners', ''], ['comeback', 'Comebacks', ''], ['fresh', 'Fresh', ''], ['nationals', 'Nationals', 'LNP,all,own'], ['left', 'Labor Left', 'ALP,all,own'], ['right', 'Labor Right', 'ALP,all,own'], ['mod', 'Moderates', 'LNP,all,own'], ['natright', 'Nat. Right', 'LNP,all,own'], ['centre', 'Centre Right', 'LNP,all,own']].map(([k, n, scope]) => `<button type="button" class="seg${ldrF === k ? ' on' : ''}" data-lf="${k}"${scope ? ` data-lscope="${scope}"` : ''} aria-pressed="${ldrF === k}">${n}</button>`).join('')}</div><div class="lf-meta"><p class="coll-n">${collBar()}</p><a class="lf-tl" href="tier-list.html">Tier list ${ICON('star')}</a></div><p class="lf-n cmp-note" id="lfn" role="status"></p></div>`
+      + `<div class="cmp-pcols${C.PARTIES[prefs.party] && prefs.mode !== 'daily' ? ' one' : ''}">${prefs.mode === 'daily' ? '' : cols}</div><p class="cmp-note">Vote effects come from each leader’s sandbox traits (++ to −−); the perks are campaign rules. XYZ News is fictional, and none of the choices are quotes from real people. Tier-list difficulty ratings (Easy to Brutal) measure how hard each leader is to win with in the current scenario, not a judgement of the people themselves.</p>${cmpTray()}</div></div>`);
   }
 
   // ---- figures
@@ -643,19 +763,75 @@
         <div class="rt-tabs" role="tablist" aria-label="Campaign data">${RTABS.map(([k, n]) => `<button type="button" role="tab" class="rt-tab${rtab() === k ? ' on' : ''}" data-rt="${k}" aria-selected="${rtab() === k}">${n}</button>`).join('')}</div>
         <section class="cmp-fig rt-p rt-glance">${glance({ seats: st.poll.seats, nat: st.poll.nat, central: st.poll.central, inner: null, innerLab: '', chamberCap: 'Solid: seats in the poll. Faded: the 2025 result.', map: '<div id="cmpmapslot"></div>' })}<p class="cmp-note rt-mapnote">Tap or hover over a seat for its name; seats that changed hands this turn flash.</p></section>
         <section class="cmp-fig rt-p rt-polls">${pollTable()}</section>
+        <section class="cmp-fig rt-p rt-sen">${senateLivePanel()}</section>
         <div class="rt-p rt-trail">${spotFig(0)}<section class="cmp-fig">${fig(0, 'The national mood', 'Signs show what each mood does for your side. Tap one for its effect.')}${spiritRows()}</section></div>`}
       </aside></div>${decs ? decDrawer(decs, decN) : ''}</div>`;
   }
   // campaign decisions live in a drawer on the right edge, with a tab that is always on screen
-  let decOpen = false;
+  let decOpen = false, decCat = 'all';
+  const DEC_CATS = [
+    { k: 'ticket', n: 'Your ticket', short: 'Ticket' },
+    { k: 'field', n: 'Voters & field', short: 'Voters' },
+    { k: 'media', n: 'Media & mood', short: 'Media' },
+    { k: 'party', n: 'Party & war room', short: 'Party' }
+  ];
+  const DEC_CAT_MAP = {
+    DEC_TEAM_DEP: 'ticket', DEC_TEAM_TRE: 'ticket',
+    DEC_MORTGAGE_BLITZ: 'field', DEC_REGIONAL_CONVOY: 'field', DEC_PREFERENCE_DEAL: 'field', DEC_EARLY_VOTE: 'field',
+    DEC_ALP_DELIVERY: 'field', DEC_ONP_JOYCE_RALLY: 'field', DEC_GRN_DOORS: 'field', DEC_GRN_YOUTH: 'field',
+    DEC_IND_LOCAL: 'field', DEC_IND_TOWNHALL: 'field', DEC_KAP_NATIONAL_FIELD: 'field', DEC_KAP_BUSH_BLITZ: 'field',
+    DEC_DEM_FIELD: 'field', DEC_DEM_MODERATES: 'field',
+    DEC_MEDIA_BLITZ: 'media', DEC_ATTACK_SATURATION: 'media', DEC_FISCAL_RESTRAINT: 'media', DEC_CYNICISM_RESET: 'media',
+    DEC_KAP_BRADFIELD: 'media', DEC_DEM_WATCHDOG: 'media',
+    DEC_REST_DAY: 'party', DEC_UNITY_SUMMIT: 'party', DEC_INTERNAL_POLL: 'party',
+    DEC_LNP_NATS_PACT: 'party', DEC_NATS_PEACE: 'party', DEC_ONP_VETTING_SWEEP: 'party'
+  };
+  const decCatOf = d => d.cat || DEC_CAT_MAP[d.id] || (d.party ? 'field' : 'party');
+  function decRec(d) {
+    if (!st || !d.can || fb) return '';
+    if (d.id === 'DEC_UNITY_SUMMIT' && st.unity < 45) return 'Unity is low';
+    if (d.id === 'DEC_REST_DAY' && st.stamina < 45) return 'Stamina is low';
+    if (d.id === 'DEC_FISCAL_RESTRAINT' && st.spirits.includes('RBA_485_SQUEEZE')) return 'Eases rate squeeze';
+    if (d.id === 'DEC_CYNICISM_RESET' && (st.spirits.includes('ANTI_ESTABLISHMENT_CYNICISM') || st.spirits.includes('THROW_THE_BUMS_OUT'))) return 'Eases voter cynicism';
+    if (d.id === 'DEC_MORTGAGE_BLITZ' && st.spirits.includes('HOUSING_SHORTFALL_400K') && !st.flags.includes('MORTGAGE_BLITZ')) return 'Targets housing mood';
+    if (d.id === 'DEC_PREFERENCE_DEAL' && st.party === 'LNP' && st.spirits.includes('THREE_WAY_RIGHT_FRACTURE')) return 'Tightens right prefs';
+    if (d.id === 'DEC_MEDIA_BLITZ' && st.mom <= -2) return 'Rebuilds momentum';
+    if (d.id === 'DEC_TEAM_TRE' && (E.newBn(st) >= 18 || (st.ledger && st.ledger.bn >= 60))) return 'Trims costings risk';
+    if (d.id === 'DEC_NATS_PEACE' && ((st.nats != null && st.nats < 35) || (st.pact != null && st.pact < 35))) return 'Calms Coalition rift';
+    if (d.id === 'DEC_LNP_NATS_PACT' && st.nats != null && st.nats < 45) return 'Steadies Nationals';
+    if (d.id === 'DEC_EARLY_VOTE' && st.turn >= 16 && st.turn <= 21) return 'Pre-poll window open';
+    return '';
+  }
   function decDrawer(decs, n) {
+    const groups = DEC_CATS.map(g => {
+      const items = decs.filter(d => decCatOf(d) === g.k).slice().sort((a, b) => (decRec(b) ? 1 : 0) - (decRec(a) ? 1 : 0) || a.cost - b.cost);
+      const ready = fb ? 0 : items.filter(d => d.can).length;
+      return { ...g, items, ready };
+    }).filter(g => g.items.length);
+    if (decCat !== 'all' && !groups.some(g => g.k === decCat)) decCat = 'all';
+    const decBtn = d => {
+      const rec = decRec(d);
+      let badgeCls = 'ok', badgeTxt = `Ready · ${d.left} use${d.left > 1 ? 's' : ''} left`;
+      if (d.left <= 0) { badgeCls = 'off'; badgeTxt = 'Used up'; }
+      else if (d.from && st.turn < d.from) { badgeCls = 'lock'; badgeTxt = `Opens turn ${d.from}`; }
+      else if (d.wait > 0) { badgeCls = 'cd'; badgeTxt = `Cooldown: ${d.wait} turn${d.wait > 1 ? 's' : ''}`; }
+      else if (st.pp < d.cost) { badgeCls = 'pp'; badgeTxt = `Need ${d.cost - st.pp} more PP`; }
+      const effTxt = d.eff < 1 && d.left > 0 ? `<span class="dc-eff">${Math.round(d.eff * 100)}% strength</span>` : '';
+      return `<button type="button" class="cmp-dec${rec ? ' rec' : ''}" data-dec="${d.id}"${d.can && !fb ? '' : ' disabled'}><span class="dc-top"><b>${esc(d.n)}</b><em class="num dc-cost">${SX('pp')}${d.cost}</em></span>${rec ? `<em class="dc-rec">Recommended now: ${esc(rec)}</em>` : ''}<span>${kw(esc(d.d))}</span><small class="dc-st"><span class="dc-pill ${badgeCls}">${badgeTxt}</span>${effTxt}</small></button>`;
+    };
+    const tabs = `<div class="dd-tabs" role="tablist" aria-label="Decision categories"><button type="button" role="tab" class="dd-tab${decCat === 'all' ? ' on' : ''}" data-dcat="all" aria-selected="${decCat === 'all'}">All${n ? `<small class="num">${n}</small>` : ''}</button>${groups.map(g => `<button type="button" role="tab" class="dd-tab${decCat === g.k ? ' on' : ''}${g.ready ? ' has' : ''}" data-dcat="${g.k}" aria-selected="${decCat === g.k}">${esc(g.short)}${g.ready ? `<small class="num">${g.ready}</small>` : ''}</button>`).join('')}</div>`;
+    const body = groups.map(g => `<section class="dec-grp" data-dgrp="${g.k}" aria-labelledby="decg-${g.k}"${decCat !== 'all' && decCat !== g.k ? ' hidden' : ''}><header class="dg-hd"><h3 id="decg-${g.k}">${esc(g.n)}</h3><span class="dg-meta num${g.ready ? ' has' : ''}">${g.ready ? `${g.ready} ready` : `${g.items.length} ${g.items.length === 1 ? 'option' : 'options'}`}</span></header><div class="dg-items">${g.items.map(decBtn).join('')}</div></section>`).join('');
     return `<button type="button" class="dec-tab${decOpen ? ' on' : ''}${n ? ' has' : ''}" data-a="decs" aria-expanded="${decOpen}" aria-controls="cmpdecs"><span class="dt-pp">${SX('pp')}</span><span class="dt-t">Decisions</span>${n ? `<b class="dt-n" aria-label="${n} affordable">${n}</b>` : ''}</button>
       <button type="button" class="dec-scrim${decOpen ? ' open' : ''}" data-a="decs" tabindex="-1" aria-hidden="true"></button>
-      <aside id="cmpdecs" class="dec-drawer${decOpen ? ' open' : ''}" aria-label="Campaign decisions"${decOpen ? '' : ' inert'}><header class="dd-hd"><div><span class="kick">Campaign decisions</span><b class="dd-pp">${SX('pp', 'in')}${st.pp} Political Power to spend</b>${n ? `<small>${n} you can afford now</small>` : ''}</div><button type="button" class="dd-x" data-a="decs" aria-label="Close campaign decisions">${ICON('close')}</button></header>
-      ${fb ? '<p class="dd-wait">Finish reading the news, then come back to spend your Political Power.</p>' : st.queue && st.queue.length ? '<p class="dd-wait">Answer this question first: decisions open between scheduled events.</p>' : st.revolt ? '<p class="dd-wait">The party room is in revolt: settle it before spending Political Power.</p>' : ''}<div class="dec-list">${decs.map(d => `<button type="button" class="cmp-dec" data-dec="${d.id}"${d.can && !fb ? '' : ' disabled'}><span class="dc-top"><b>${esc(d.n)}</b><em class="num dc-cost">${SX('pp')}${d.cost}</em></span><span>${kw(esc(d.d))}</span><small class="dc-st">${d.left <= 0 ? 'Used up' : d.wait ? `Ready in ${d.wait} turn${d.wait > 1 ? 's' : ''}` : `${d.left} use${d.left > 1 ? 's' : ''} left`}${d.eff < 1 && d.left > 0 ? ` · ${Math.round(d.eff * 100)}% strength` : ''}</small></button>`).join('')}</div></aside>`; }
+      <aside id="cmpdecs" class="dec-drawer${decOpen ? ' open' : ''}" aria-label="Campaign decisions"${decOpen ? '' : ' inert'}><header class="dd-hd"><div><span class="kick">Campaign decisions</span><b class="dd-pp">${SX('pp', 'in')}${st.pp} Political Power to spend</b>${n ? `<small>${n} you can afford now</small>` : ''}</div><button type="button" class="dd-x" data-a="decs" aria-label="Close campaign decisions">${ICON('close')}</button></header>${tabs}
+      ${fb ? '<p class="dd-wait">Finish reading the news, then come back to spend your Political Power.</p>' : st.queue && st.queue.length ? '<p class="dd-wait">Answer this question first: decisions open between scheduled events.</p>' : st.revolt ? '<p class="dd-wait">The party room is in revolt: settle it before spending Political Power.</p>' : ''}<div class="dec-list">${body}</div></aside>`; }
   function setDecs(v) { decOpen = v; const d = inn.querySelector('.dec-drawer'), t = inn.querySelector('.dec-tab'), sc = inn.querySelector('.dec-scrim'); if (!d) return;
     d.classList.toggle('open', v); sc && sc.classList.toggle('open', v); if (v) d.removeAttribute('inert'); else d.setAttribute('inert', ''); if (t) { t.classList.toggle('on', v); t.setAttribute('aria-expanded', v); }
     if (v) { const x = d.querySelector('.dd-x'); if (x) setTimeout(() => x.focus({ preventScroll: true }), 60); } else if (t) t.focus({ preventScroll: true }); }
+  function setDecCat(k) { decCat = k || 'all'; const d = inn.querySelector('.dec-drawer'); if (!d) return;
+    d.querySelectorAll('.dd-tab').forEach(x => { const on = x.dataset.dcat === decCat; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); });
+    d.querySelectorAll('.dec-grp').forEach(s => { s.hidden = decCat !== 'all' && s.dataset.dgrp !== decCat; });
+    const list = d.querySelector('.dec-list'); if (list) list.scrollTop = 0; }
   // event cards: each issue has its own frame colour and icon; doorstops, debates, milestones and the party room have theirs
   let evc = null;
   const EVI = { mic: '<path class="k" d="M12 4.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V7A2.5 2.5 0 0 1 12 4.5zM7 11.5a5 5 0 0 0 10 0M12 16.5v3M9 19.5h6"/>', warn: '<path class="k" d="M12 4.5l8 14H4zM12 10v4M12 16.4v.2"/>',
@@ -708,9 +884,29 @@
       <div class="cau-head"><span><b class="num">${v}%</b><small>with you</small></span><span class="cau-need ${v >= 50 ? 'ok' : ''}">${v >= 50 ? 'Enough to win, if it holds' : `${50 - v} more to win`}</span><span><b class="num">${100 - v}%</b><small>with ${esc(inc ? inc.name.split(' ').slice(-1)[0] : 'the leader')}</small></span></div>
       <div class="cau-waffle" role="img" aria-label="${v} per cent of the ${esc(P.n)} caucus with you">${Array.from({ length: 100 }, (_, i) => `<i class="${i < v ? 'me' : ''}${i < v && i >= lastVotes ? ' new' : ''}" style="--d:${Math.max(0, i - lastVotes) * 25}ms"></i>`).join('')}</div></section>`; }
   let lastVotes = 0;
-  // the right column shows one panel at a time: the map, the vote, the pollsters, or seats to watch and the mood
-  const RTABS = [['map', 'Map'], ['vote', 'The vote'], ['polls', 'Pollsters'], ['trail', 'Watch and mood']];
+  // the right column shows one panel at a time: the map, the vote, the pollsters, the Senate, or seats to watch and the mood
+  const RTABS = [['map', 'Map'], ['vote', 'The vote'], ['polls', 'Pollsters'], ['sen', 'Senate'], ['trail', 'Watch & mood']];
   function rtab() { return RTABS.some(t => t[0] === prefs.rtab) ? prefs.rtab : 'map'; }
+  function senateLivePanel() {
+    if (!st || !E.projectSenate) return '';
+    const z = E.projectSenate(st);
+    if (!z) return '<p class="cmp-note">Senate projection is not available yet.</p>';
+    const rows = ['ALP', 'LNP', 'GRN', 'ONP', 'OTH'];
+    return `${fig(0, 'Projected Senate ' + SiteBar.ib('senate', 'the Senate'), `${z.continuing || 36} continuing + ${z.contested || 40} contested · 39 controls the chamber`)}
+      <div class="sen-live">
+        <figure class="gl-chf">${chamber(z, null, null, { name: 'Projected Senate', othName: 'Crossbench', prev: senBefore(), prevWord: 'before the election' })}</figure>
+        <div class="sen-work ${z.verdictCls || 'mid'}">
+          <span class="kick">Workability verdict</span>
+          <b>${esc(z.verdict || '')}</b>
+          <small>${esc(z.verdictDetail || '')}</small>
+        </div>
+        <div class="sen-split" role="table" aria-label="Projected Senate seats by party">
+          <div class="ss-row ss-hd" role="row"><span role="columnheader">Party</span><span role="columnheader" class="num">Cont.</span><span role="columnheader" class="num">Won</span><span role="columnheader" class="num">Total</span></div>
+          ${rows.map(p => `<div class="ss-row${p === st.party ? ' me' : ''}" role="row" style="--pc:${PC(p)}"><span role="cell"><i class="sw" style="background:${PC(p)}"></i>${p === 'OTH' ? 'Crossbench' : PN(p)}</span><span role="cell" class="num">${z.cont ? z.cont[p] : '—'}</span><span role="cell" class="num">${z.won ? z.won[p] : '—'}</span><span role="cell" class="num"><b>${z[p]}</b></span></div>`).join('')}
+        </div>
+        ${z.cross && z.cross.length ? `<p class="cmp-note">Projected crossbench: ${z.cross.map(([n, v]) => `${esc(n)} ${v}`).join(', ')}.</p>` : ''}
+      </div>`;
+  }
   // leader perks and the run's housekeeping, under the play area
   function runPanel(L) {
     const art = (window.CARD_ART || {})[L.name], ph = APP.phOf(L.name), src = art ? art.src : ph && !/^data:image\/svg/.test(ph) ? ph : null, pos = art && art.pos ? art.pos : '50% 18%';
@@ -807,8 +1003,10 @@
     SK.forEach((k, i) => { const v = B[i] || 0, q = k === 'COA' ? 'LNP' : k === 'ON' ? 'ONP' : ['ALP', 'GRN'].includes(k) ? k : 'OTH'; o[q] += v; }); return o; }
   function senateOut() { const z = st.result.sen; if (!z) return ''; const t = ['ALP', 'LNP', 'GRN', 'ONP'].map(p => [p, z[p]]).concat([['OTH', z.OTH]]);
     const side = st.party === 'ALP' || st.party === 'GRN' ? 'Labor and the Greens' : st.party === 'LNP' || st.party === 'ONP' ? 'the Coalition and One Nation' : null;
-    return `<section class="fp-sen">${fig('#', 'The Senate ' + SiteBar.ib('senate', 'the Senate'), 'All 76 senators after the half-Senate election. 39 controls the chamber.')}<div class="sen-grid"><figure class="gl-chf">${chamber(z, null, null, { name: 'The Senate', othName: 'Crossbench', prev: senBefore(), prevWord: 'before the election' })}</figure>
-      <div class="sen-side"><ul class="sen-tiles">${t.map(([p, v]) => `<li style="--pc:${PC(p)}"><b class="num">${v}</b><span>${p === 'OTH' ? 'Crossbench' : PN(p)}</span></li>`).join('')}</ul>
+    const hasSplit = !!(z.cont && z.won);
+    return `<section class="fp-sen">${fig('#', 'The Senate ' + SiteBar.ib('senate', 'the Senate'), `All 76 senators after the half-Senate election (${z.continuing || 36} continuing + ${z.contested || 40} contested). 39 controls the chamber.`)}<div class="sen-grid"><figure class="gl-chf">${chamber(z, null, null, { name: 'The Senate', othName: 'Crossbench', prev: senBefore(), prevWord: 'before the election' })}</figure>
+      <div class="sen-side"><ul class="sen-tiles">${t.map(([p, v]) => `<li style="--pc:${PC(p)}"><b class="num">${v}</b><span>${p === 'OTH' ? 'Crossbench' : PN(p)}</span>${hasSplit ? `<small class="num">${z.cont[p]} cont. + ${z.won[p]} won</small>` : ''}</li>`).join('')}</ul>
+      ${z.verdict ? `<div class="sen-work ${z.verdictCls || 'mid'}"><span class="kick">Workability verdict</span><b>${esc(z.verdict)}</b><small>${esc(z.verdictDetail || '')}</small></div>` : ''}
       ${side ? `<p class="sen-verdict ${z.ctl ? 'up' : 'dn'}"><span class="kick">${esc(side[0].toUpperCase() + side.slice(1))}</span><b class="num">${z.side}</b> of 76 <em>${z.ctl ? 'Control the Senate' : `${39 - z.side} short of control`}</em></p>` : `<p class="sen-verdict"><span class="kick">The crossbench</span><b class="num">${z.OTH}</b> of 76</p>`}
       ${z.cross.length ? `<p class="cmp-note">Crossbench: ${z.cross.map(([n, v]) => `${esc(n)} ${v}`).join(', ')}.</p>` : ''}</div></div></section>`; }
   // the campaign in numbers
@@ -1227,10 +1425,12 @@
         <span class="sp-d" id="spd-${p.id}">${esc(p.d)}</span><span class="sp-fx">${fxWords(p.fx, 0.35 * (p.fitK < 0 ? 0.8 : 1))}</span>
         <span class="sp-tags"><em class="sp-fit">${p.fitK > 0 ? 'On brand · +1 unity' : p.fitK < 0 ? 'Off brand · −4 unity' : 'Neutral'}</em>${p.stL ? `<em class="sp-st">Commits you ${esc(p.stL)}</em>` : ''}${cl ? `<em class="sp-cl">Clashes with ${esc(cl.n)}</em>` : ''}</span></span></button>`; };
     const ready = sel.dep && sel.tre && sel.dep !== L.name && sel.tre !== L.name && !pool.find(x => x.n === sel.dep).lock && !pool.find(x => x.n === sel.tre).lock && sel.pol.length >= Pl.min && sel.pol.length <= Pl.max && cost.pp <= st.pp;
+    const syns = E.ticketSynergy ? E.ticketSynergy(st, sel.dep, sel.tre) : [];
     return toolbar() + `<div class="cmp-game">${hud()}</div><section class="cmp-build" style="--ec:${PC(st.party)}">
-      <header class="su-hd"><span class="kick">Before the writs are issued</span><h3 class="su-h" tabindex="-1">Build your campaign</h3>${st.daily ? '<p class="su-daily"><b>Today’s challenge:</b> everyone runs the same ticket and platform, so these are locked in. Tap a portrait to see who else you could have picked.</p>' : '<p>Pick who stands beside you and what you promise. Both shape your vote for the whole campaign.</p>'}</header>
+      <header class="su-hd"><button type="button" class="cmp-link su-back" data-su="back">← Back to leaders</button><span class="kick">Before the writs are issued</span><h3 class="su-h" tabindex="-1">Build your campaign</h3>${st.daily ? '<p class="su-daily"><b>Today’s challenge:</b> everyone runs the same ticket and platform, so these are locked in. Tap a portrait to see who else you could have picked.</p>' : '<p>Pick who stands beside you and what you promise. Both shape your vote for the whole campaign.</p>'}</header>
       ${role('dep', 1, 'Your deputy', 'Brings a third of their traits, good and bad. One from the other faction steadies the party room.')}
       ${role('tre', 2, 'Your ' + treTitle().toLowerCase(), 'Brings a third of their traits and +1 Political Power a turn. Your deputy can do both jobs.')}
+      ${synergyBox(syns, true)}
       <div class="su-sec"><div class="su-sh"><span class="su-n">3</span><div><b>Your platform</b><small>Pick ${Pl.min}–${Pl.max}. The first ${Pl.free} are free, then ${Pl.pp} Political Power each. Answers that match a promise land 10% harder; a backflip on one wipes out the whole platform’s bonuses.</small></div></div>
         <div class="su-bar" role="status" aria-label="${sel.pol.length} policies picked, ${Pl.min} to ${Pl.max} allowed; ${cost.bn >= 0 ? '$' + cost.bn : 'minus $' + -cost.bn} billion promised; unity ${cost.u >= 0 ? '+' : '−'}${Math.abs(cost.u)}; ${cost.pp} of ${st.pp} Political Power"><span class="sb-i"><b class="num">${sel.pol.length}</b><small>of ${Pl.min}–${Pl.max}</small></span><span class="sb-i"><b class="num">${cost.bn >= 0 ? '$' + cost.bn : '−$' + -cost.bn}bn</b><small>promised</small></span><span class="sb-i ${cost.u < 0 ? 'dn' : cost.u > 0 ? 'up' : ''}"><b class="num">${cost.u > 0 ? '+' : cost.u < 0 ? '−' : '±'}${Math.abs(cost.u)}</b><small>unity</small></span><span class="sb-i ${cost.pp > st.pp ? 'dn' : ''}"><b class="num">${cost.pp}</b><small>of ${st.pp} Power</small></span>${st.daily ? '' : `<button type="button" class="su-auto" data-su="auto" title="Put back the card's usual deputy and treasurer and the party's most likely platform">Auto-pick</button>`}</div>
         ${cats.map(c => `<div class="su-cat"><h4>${esc(c)}</h4><div class="su-pols">${pols.filter(p => p.cat === c).map(pol).join('')}</div></div>`).join('')}</div>
@@ -1239,6 +1439,12 @@
           // every other major, Labor and the Coalition above One Nation; the first is the one you debate, locked in for the whole campaign
           return E.rivals(st).map((p, i) => { const a2 = E.rivalAI(st, p), R2 = E.incOf(p); return `<div class="su-rv${i ? ' oth' : ''}">${i === 1 ? '<span class="kick rv-also-k">Also in the race</span>' : ''}<div class="su-rival" style="--rc:${PC(p)}">${R2 ? matePic(R2.name, p, 'lg') : ''}<div><b>${esc(a2.who)}</b><span class="rv-tags"><em class="ai-tag">${esc(a2.n)}</em>${i ? '' : '<em class="rv-deb">Your debate opponent</em>'}</span><small>${esc(a2.d)}</small></div></div>${rivBlock(E.rivalTicket(st, p), mine, !i)}</div>`; }).join(''); })()}</div>
       <div class="su-go"><button type="button" class="cmp-go" data-su="go"${ready ? '' : ' disabled'}>${ready ? 'Launch the campaign' : !sel.dep || !sel.tre ? 'Pick your deputy and ' + treTitle().toLowerCase() : sel.pol.length < Pl.min ? `Pick ${Pl.min - sel.pol.length} more polic${Pl.min - sel.pol.length === 1 ? 'y' : 'ies'}` : 'Not enough Political Power'} <span class="go-ar" aria-hidden="true">→</span></button></div></section>`; }
+  function synergyBox(syns, inSetup) {
+    if (!syns || !syns.length) {
+      return inSetup ? `<div class="syn-box empty"><span class="kick">Ticket synergies</span><p>Try pairing leaders across factions, states, or pairing your deputy with a distinct ${esc(treTitle().toLowerCase())} to unlock ticket bonuses.</p></div>` : '';
+    }
+    return `<div class="syn-box${inSetup ? ' in-setup' : ''}" role="region" aria-label="Active ticket synergies"><div class="syn-hd"><span class="kick">Active ticket synergies</span><small class="num">${syns.length} active</small></div><ul class="syn-list">${syns.map(s => `<li class="syn-item${s.kind === 'warn' ? ' warn' : ''}"><b>${esc(s.name || s.n || '')}</b><span class="syn-desc">${esc(s.desc || s.d || '')}</span>${s.fxLabel ? `<em class="syn-fx">${esc(s.fxLabel)}</em>` : ''}</li>`).join('')}</ul></div>`;
+  }
   // the rival's ticket and platform, with the promises that clash with yours marked
   function rivBlock(rt, mySt, key = true) { if (!rt) return ''; const ps = E.policiesFor(st);
     const chips = rt.pol.map(id => { const p = ps.find(x => x.id === id), iss = p && p.st ? p.st.slice(0, -1) : null, cl = iss && mySt[iss] && mySt[iss] !== p.st.slice(-1);
@@ -1248,6 +1454,7 @@
     const ppl = (rt.dep && rt.dep === rt.tre ? [[rt.dep, dL + ' and ' + tL.toLowerCase()]] : [[rt.dep, dL], [rt.tre, tL]]).filter(([n]) => n);
     return `<div class="rv-x"><div class="rv-ppl">${ppl.map(([n, r]) => `<span class="tk-m">${matePic(n, rt.party, 'sm')}<span><b>${esc(n)}</b><small>${r} · ${esc(E.partyOf(n).n)}</small></span></span>`).join('')}</div><div class="rv-pols"><span class="kick">Their likely platform</span>${chips}</div>${key && Object.keys(mySt).length ? '<small class="rv-k">⚡ marks a promise that clashes with yours: debate exchanges on it count for more.</small>' : ''}</div>`; }
   function suClick(b) { const sel = suInit(), k = b.dataset.su, Pl = E.PLAT;
+    if (k === 'back') { E.clear(); st = null; fb = null; suSel = null; view = 'select'; render(); root.scrollTop = 0; return; }
     if (st.daily && k !== 'go') { if (k === 'dep' || k === 'tre') { sel.peek = sel.peek || {}; sel.peek[k] = b.dataset.n === sel[k] ? null : b.dataset.n; } else return; }
     else if (k === 'dep' || k === 'tre') { const x = tPool().find(y => y.n === b.dataset.n); sel.peek = sel.peek || {}; if (x && x.lock) sel.peek[k] = x.n; else { sel[k] = b.dataset.n; sel.peek[k] = null; } }
     else if (k === 'pol') { if (b.getAttribute('aria-disabled') === 'true') return; const id = b.dataset.id; sel.pol = sel.pol.includes(id) ? sel.pol.filter(x => x !== id) : sel.pol.length < Pl.max ? sel.pol.concat(id) : sel.pol; }
@@ -1283,16 +1490,23 @@
       return src ? `<img src="${esc(src)}" alt="" loading="lazy" style="object-position:${esc(pos)}">` : `<b aria-hidden="true">${esc(inits(n))}</b>`; };
     const mini = (n, role, col, cls) => `<span class="tk-c ${cls || ''}" style="--fc:${col}"><span class="tk-cp">${face(n)}</span><span class="tk-cn"><b>${esc(surname(n))}</b><small>${esc(role)}</small></span></span>`;
     const same = st.team.dep === st.team.tre;
+    const syns = E.activeSynergies ? E.activeSynergies(st) : [];
     return `<section class="cmp-ticket tk2${tkOpen ? ' open' : ''}" style="--ec:${PC(st.party)};--rc:${PC(ai.riv)}"><div class="tk-hd"><span class="kick">Your ticket</span><button type="button" class="tk-more" data-a="ticket" aria-expanded="${tkOpen}">${tkOpen ? 'Hide' : 'Ticket and policies'} <span aria-hidden="true">${tkOpen ? '▴' : '▾'}</span></button></div>
       <div class="tk-team${same ? ' one' : ''}">${mini(st.team.dep, same ? 'Deputy · ' + treTitle() : 'Deputy', E.partyOf(st.team.dep).col, 'me')}${same ? '' : mini(st.team.tre, treTitle(), E.partyOf(st.team.tre).col, 'me')}<span class="tk-vs" aria-hidden="true">vs</span>${R ? mini(R.name, ai.n, PC(ai.riv), 'riv') : `<span class="tk-c riv" style="--fc:${PC(ai.riv)}"><span class="tk-cn"><b>${esc(ai.who)}</b><small>${esc(ai.n)}</small></span></span>`}</div>
+      ${syns.length ? `<div class="tk-syn-sum"><span class="kick">Synergies</span>${syns.map(s => `<em class="tk-syn-tag${s.kind === 'warn' ? ' warn' : ''}" title="${esc([s.desc || s.d, s.fxLabel].filter(Boolean).join(' · '))}">${esc(s.name || s.n || '')}</em>`).join('')}</div>` : ''}
       <div class="tk-plat${st.platOn === false ? ' tk-broken' : ''}"><div class="tk-ph2"><span class="kick">Platform</span>${st.platOn === false ? `<b class="tk-bk">Broken: backflip on ${esc(C.stanceNames[st.platBroke] || st.platBroke || '')}</b>` : '<b class="tk-ok">On message</b>'}</div><ul class="tk-pols">${pols.map(p => `<li class="f${p.fitK}"${p.stL ? ` title="Commits you ${esc(p.stL)}"` : ''}>${esc(p.n)}</li>`).join('')}</ul></div>
-      ${tkOpen ? `<div class="tk-x"><div class="tk-people">${tkPerson(st.team.dep, 'dep')}${st.team.tre !== st.team.dep ? tkPerson(st.team.tre, 'tre') : ''}</div>${rshBlock()}${tkDeck()}<div class="tk-rv" style="--rc:${PC(ai.riv)}"><p class="tk-riv-d"><b>${esc(ai.who)} · ${esc(ai.n)}.</b> ${esc(ai.d)}</p>${rivBlock(st.rivT || E.rivalTicket(st), st.platOn === false ? {} : st.platSt || {})}</div></div>` : ''}</section>`; }
+      ${tkOpen ? `<div class="tk-x"><div class="tk-people">${tkPerson(st.team.dep, 'dep')}${st.team.tre !== st.team.dep ? tkPerson(st.team.tre, 'tre') : ''}</div>${synergyBox(syns, false)}${rshBlock()}${tkDeck()}<div class="tk-rv" style="--rc:${PC(ai.riv)}"><p class="tk-riv-d"><b>${esc(ai.who)} · ${esc(ai.n)}.</b> ${esc(ai.d)}</p>${rivBlock(st.rivT || E.rivalTicket(st), st.platOn === false ? {} : st.platSt || {})}</div></div>` : ''}</section>`; }
   function vTour() {
     const wk = st.T / 5, nextW = Math.min(5, Math.ceil(st.turn / wk));
     const lead = {}, tot = {}, spot = {}; (st.poll.central || []).forEach((g, i) => { const k = APP.D.seats[i].st; tot[k] = (tot[k] || 0) + 1; if (C.PARTIES[st.party].g.includes(g)) lead[k] = (lead[k] || 0) + 1; }); (st.spot || []).forEach(x => { const k = APP.D.seats[x.i].st; spot[k] = (spot[k] || 0) + 1; });
+    const riv = E.rivalOf ? E.rivalOf(st) : (st.party === 'ALP' ? 'LNP' : 'ALP');
+    const rObj = E.incOf ? E.incOf(riv) : null;
+    const rSn = rObj ? surname(rObj.name) : PN(riv);
+    const rivTour = (st.rivTour && st.rivTour.length ? st.rivTour : (E.rivalTourFor ? E.rivalTourFor(st, nextW) : [])) || [];
     return toolbar() + `<div class="cmp-game">${hud()}</div>` + (st.review ? weekReview() : '') + `<div class="tour-grid"><section class="cmp-tour tv2" style="--ec:${PC(st.party)}"><div class="tv-in"><header class="tv-hd"><span class="ev-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${EVI.pin}</svg></span><div><div class="kick"><span class="tv-wk">Week ${nextW} of 5</span>The tour</div><h3 class="tour-h" tabindex="-1">Where does the leader go this week?</h3></div></header><div class="tv-body">
       <p class="q">Pick two states. Your state-level gains there count half again, and you build a little each day you are there. A hard pace adds a point of momentum a day but burns stamina (now ${Math.round(st.stamina)}).</p>
-      <div class="tour-states sc-row">${STATES.map(([k, n]) => `<button type="button" class="tst sc${tourSel.includes(k) ? ' on' : ''}" data-tour="${k}" aria-pressed="${tourSel.includes(k)}" aria-label="${STNAME[k]}, ${n} seats${st.iron ? '' : `, you lead ${lead[k] || 0}`}" style="--pc:${PC(st.party)};--s1:${STCOL[k][0]};--s2:${STCOL[k][1]}"><span class="sc-top" aria-hidden="true"><b class="sc-n num">${n}</b><small>seats</small></span><span class="sc-band" aria-hidden="true">${stMini(k)}<b>${k}</b><small>${STNAME[k]}</small></span>${st.iron ? '<span class="sc-lead" aria-hidden="true"></span>' : `<span class="sc-lead" aria-hidden="true"><span class="sc-bar"><i style="width:${Math.round(100 * (lead[k] || 0) / n)}%"></i></span><small class="tst-lead"><span class="lw">You </span>lead <b class="num">${lead[k] || 0}</b></small></span>`}<span class="sc-stamp" aria-hidden="true">On tour</span>${spot[k] ? `<em class="tst-w" title="${spot[k]} of your seats to watch" aria-label="${spot[k]} of your seats to watch">${spot[k]}</em>` : ''}</button>`).join('')}</div>
+      <div class="tour-states sc-row">${STATES.map(([k, n]) => { const hasRiv = rivTour.includes(k); return `<button type="button" class="tst sc${tourSel.includes(k) ? ' on' : ''}${hasRiv ? ' has-riv' : ''}" data-tour="${k}" aria-pressed="${tourSel.includes(k)}" aria-label="${STNAME[k]}, ${n} seats${st.iron ? '' : `, you lead ${lead[k] || 0}`}${hasRiv ? `, ${rSn} touring here this week` : ''}" style="--pc:${PC(st.party)};--rc:${PC(riv)};--s1:${STCOL[k][0]};--s2:${STCOL[k][1]}"><span class="sc-top" aria-hidden="true"><b class="sc-n num">${n}</b><small>seats</small></span><span class="sc-band" aria-hidden="true">${stMini(k)}<b>${k}</b><small>${STNAME[k]}</small></span>${st.iron ? '<span class="sc-lead" aria-hidden="true"></span>' : `<span class="sc-lead" aria-hidden="true"><span class="sc-bar"><i style="width:${Math.round(100 * (lead[k] || 0) / n)}%"></i></span><small class="tst-lead"><span class="lw">You </span>lead <b class="num">${lead[k] || 0}</b></small></span>`}${hasRiv ? `<span class="tst-riv" title="${esc(rSn)} (${esc(PN(riv))}) is touring ${k} this week"><i aria-hidden="true"></i>${esc(rSn)}</span>` : ''}<span class="sc-stamp" aria-hidden="true">On tour</span>${spot[k] ? `<em class="tst-w" title="${spot[k]} of your seats to watch" aria-label="${spot[k]} of your seats to watch">${spot[k]}</em>` : ''}</button>`; }).join('')}</div>
+      ${rivTour.length ? `<p class="tour-note tour-riv-k"><i class="tr-dot" style="background:${PC(riv)}" aria-hidden="true"></i><span class="tr-txt"><b>${esc(rSn)} (${esc(PN(riv))})</b> is touring <b>${rivTour.join(' and ')}</b> this week. Tour a state they visit to contest them head-to-head and blunt their daily gain, or leave them uncontested.</span></p>` : ''}
       ${Object.keys(spot).length ? `<p class="tour-note"><em class="tst-w-k" aria-hidden="true"></em>Red badge: how many of your seats to watch are in that state.</p>` : ''}<div class="tour-pace"><button type="button" class="seg${!tourHard ? ' on' : ''}" data-pace="0" aria-pressed="${!tourHard}">Normal pace</button><button type="button" class="seg${tourHard ? ' on' : ''}" data-pace="1" aria-pressed="${tourHard}">Hard pace</button></div>
       <button type="button" class="cmp-go" data-a="tourgo"${tourSel.length === 2 ? '' : ' disabled'}>${tourSel.length === 2 ? `Tour ${tourSel.join(' and ')}` : `Pick ${2 - tourSel.length} more state${tourSel.length === 1 ? '' : 's'}`} <span class="go-ar" aria-hidden="true">→</span></button></div></div></section>${st.iron ? '' : `<section class="tour-map tv2" style="--ec:${PC(st.party)}"><div class="cmp-fighead"><strong>Pick on the map</strong><small>Tap a seat to choose its state. Coloured by who leads in the latest poll.</small></div><div id="cmpmapslot"></div></section>`}</div>`;
   }
@@ -1309,10 +1523,20 @@
     if (!c) return null;
     const ix = P.map((_, j) => j).filter(j => E.keyOf(j) === r.gov && j !== 4).sort((a, b) => c[b] - c[a]); return ix.length && c[ix[0]] ? ix[0] : null; }
   let countRun = null;
+  function countSenateCard() {
+    const z = st && st.result && st.result.sen;
+    if (!z) return '';
+    const rows = ['ALP', 'LNP', 'GRN', 'ONP', 'OTH'];
+    return `<section class="cnt-sen" aria-label="Senate half-election tracker">
+      <div class="csn-hd"><span class="kick">Half-Senate projection</span><small class="num">${z.continuing || 36} continuing + ${z.contested || 40} contested · 39 controls chamber</small></div>
+      <div class="csn-row">${rows.map(p => `<span class="csn-p${p === st.party ? ' me' : ''}" style="--pc:${PC(p)}"><b class="num">${z[p]}</b><small>${p === 'OTH' ? 'Crossbench' : PS(p)}</small>${z.cont && z.won ? `<em class="num">${z.cont[p]}+${z.won[p]}</em>` : ''}</span>`).join('')}</div>
+      ${z.verdict ? `<p class="csn-v ${z.verdictCls || 'mid'}"><b>${esc(z.verdict)}.</b> ${esc(z.verdictDetail || '')}</p>` : ''}
+    </section>`;
+  }
   function vCount() {
     return toolbar() + `<article class="cmp-front night live-count"><div class="fp-mast"><span class="xyzlogo">XYZ News</span><span class="fp-ed">Election night · live</span></div>
       <h2 id="cmp-title" class="fp-hl sm" tabindex="-1">The count</h2><p class="fp-deck" id="cntclock">Seats are called as each state’s polls close, east to west. Change the speed or skip ahead in the results panel.</p>
-      <div class="cnt-tally" id="cnttally" aria-live="off"></div><div class="cnt-gains" id="cntgains" aria-live="off"><span class="cg-k">Seats changing hands</span><div class="cg-row" id="cntgrow"><span class="cg-none">None called yet</span></div></div><p class="cnt-proj" id="cntproj" role="status" hidden></p><div id="cmpmapslot" class="count-map live"></div>${st.spot && st.spot.length ? `<div class="cnt-spots"><div class="kick">Seats to watch</div><ul id="cntspots" aria-live="polite">${st.spot.map(x => `<li data-i="${x.i}"><b>${esc(x.n)}</b> <small>${x.st}</small> <span>Counting…</span></li>`).join('')}</ul></div>` : ''}
+      <div class="cnt-tally" id="cnttally" aria-live="off"></div><div class="cnt-gains" id="cntgains" aria-live="off"><span class="cg-k">Seats changing hands</span><div class="cg-row" id="cntgrow"><span class="cg-none">None called yet</span></div></div><p class="cnt-proj" id="cntproj" role="status" hidden></p><div id="cmpmapslot" class="count-map live"></div>${st.spot && st.spot.length ? `<div class="cnt-spots"><div class="kick">Seats to watch</div><ul id="cntspots" aria-live="polite">${st.spot.map(x => `<li data-i="${x.i}"><b>${esc(x.n)}</b> <small>${x.st}</small> <span>Counting…</span></li>`).join('')}</ul></div>` : ''}${countSenateCard()}
       <div class="cmp-endbtns"><button type="button" data-a="verdictgo" id="cntgo" hidden>See the verdict →</button></div></article>`;
   }
   function playCount() {
@@ -1401,30 +1625,93 @@
       });
     }
   }
-  // the leader grid deals a batch at a time, so the page only lays out and paints the cards in view; "Show more" deals the next batch
-  let ltCap = {};
-  const LT_B = one => one ? 12 : 6;
-  function capTiles(one) { ltOne = one; const B = LT_B(one);
-    inn.querySelectorAll('.lt-showmore').forEach(x => x.remove()); inn.querySelectorAll('.lt-cap').forEach(x => x.classList.remove('lt-cap'));
-    inn.querySelectorAll('.cmp-pcol:not([hidden])').forEach(c => { const lim = (ltCap[c.dataset.p] || 0) + B, vis = [...c.querySelectorAll('.cmp-ltile:not([hidden])')].filter(t => !t.closest('details:not([open])'));
-      if (vis.length <= lim) return;
-      vis.forEach((t, i) => { if (i >= lim) t.classList.add('lt-cap'); });
-      c.querySelectorAll('.lt-grp').forEach(h => { if (h.hidden) return; let x = h.nextElementSibling, any = false; while (x && x.classList.contains('cmp-ltile')) { if (!x.hidden && !x.classList.contains('lt-cap')) any = true; x = x.nextElementSibling; } if (!any && !h.classList.contains('lt-inp')) h.classList.add('lt-cap'); });
-      const left = vis.length - lim, b = document.createElement('button'); b.type = 'button'; b.className = 'lt-showmore'; b.dataset.a = 'ltmore'; b.dataset.p = c.dataset.p;
-      b.innerHTML = `<span>Show ${Math.min(B, left)} more</span><small>${left} still in the deck</small>`; vis[lim - 1].after(b); }); }
-  let ltOne = false;
-  // opening a party's "Out of Parliament" box also deals out the rest of that party's deck ("Show more" is done for you); closing it puts the cap back
-  root.addEventListener('click', e => { const sm = e.target.closest && e.target.closest('details.lt-out > summary'); if (sm && !sm.parentNode.open) { const c = sm.closest('.cmp-pcol'); if (c) ltCap[c.dataset.p] = 1e4; } }, true);
-  root.addEventListener('toggle', e => { if (view === 'select' && e.target.classList && e.target.classList.contains('lt-more')) { if (!e.target.open && e.target.classList.contains('lt-out')) { const c = e.target.closest('.cmp-pcol'); if (c) delete ltCap[c.dataset.p]; } capTiles(ltOne); } }, true);
+  // virtualised leader card grid: only mount cards near the scroll viewport and unmount off-screen slots while preserving measured height
+  let vObs = null, vMast = null, vResizeT = 0;
+  const V_MARGIN = 650;
+  function slotProtected(el) {
+    return el.classList.contains('holding') || el.classList.contains('chosen') || el.classList.contains('tilting') || el.classList.contains('flipping') || el.classList.contains('flipped') || (document.activeElement && (document.activeElement === el || el.contains(document.activeElement)));
+  }
+  function mountSlot(el) {
+    if (!el || !el.classList.contains('vslot')) return;
+    const L = leaderById(el.dataset.lead);
+    if (!L) return;
+    const m = cardMeta(L, { mast: vMast || E.mastery() });
+    el.className = m.cls;
+    el.style.cssText = m.style;
+    el.setAttribute('aria-label', m.aria);
+    el.innerHTML = buildTCardInner(L, { mast: m.mast }, m);
+    if (window.SiteBar) SiteBar.infoize(el);
+  }
+  function unmountSlot(el, force) {
+    if (!el || el.classList.contains('vslot')) return;
+    if (!force && slotProtected(el)) return;
+    if (el === tiltEl) { tiltReset(tiltEl); tiltEl = null; }
+    if (el._ft) { clearTimeout(el._ft); el._ft = 0; }
+    const h = el.offsetHeight;
+    const L = leaderById(el.dataset.lead);
+    el.innerHTML = '';
+    el.className = 'cmp-ltile tcard vslot';
+    el.style.cssText = '--pc:' + (L ? cardPC(L) : 'var(--accent)') + (!force && h > 100 ? ';height:' + h + 'px' : '');
+  }
+  function disconnectVGrid() {
+    if (vObs) { vObs.disconnect(); vObs = null; }
+  }
+  function syncVGrid() {
+    disconnectVGrid();
+    if (view !== 'select') return;
+    vMast = E.mastery();
+    const rootRect = root.getBoundingClientRect();
+    const topLim = rootRect.top - V_MARGIN, botLim = rootRect.bottom + V_MARGIN;
+    const eligible = [];
+    inn.querySelectorAll('.cmp-ltile.tcard').forEach(el => {
+      const hidden = el.hidden || !!el.closest('[hidden]') || !!el.closest('details.lt-more:not([open])');
+      if (hidden) { unmountSlot(el, true); return; }
+      eligible.push(el);
+    });
+    if (!eligible.length) return;
+    if (typeof IntersectionObserver === 'function') {
+      vObs = new IntersectionObserver(entries => {
+        if (view !== 'select') return;
+        entries.forEach(en => {
+          if (en.isIntersecting) mountSlot(en.target);
+          else unmountSlot(en.target);
+        });
+      }, { root, rootMargin: `${V_MARGIN}px 0px ${V_MARGIN}px 0px`, threshold: 0 });
+    }
+    eligible.forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.bottom >= topLim && r.top <= botLim) mountSlot(el);
+      else unmountSlot(el);
+      if (vObs) vObs.observe(el);
+    });
+  }
+  root.addEventListener('focusin', e => {
+    const c = e.target && e.target.classList && e.target.classList.contains('vslot') ? e.target : null;
+    if (c && view === 'select') mountSlot(c);
+  });
+  root.addEventListener('toggle', e => {
+    if (view === 'select' && e.target.classList && e.target.classList.contains('lt-more')) {
+      syncVGrid();
+      if (e.target.open) deal(e.target);
+    }
+  }, true);
+  window.addEventListener('resize', () => {
+    if (!open || view !== 'select') return;
+    clearTimeout(vResizeT);
+    vResizeT = setTimeout(() => {
+      if (!open || view !== 'select') return;
+      inn.querySelectorAll('.cmp-ltile.tcard.vslot').forEach(el => { el.style.removeProperty('height'); });
+      syncVGrid();
+    }, 150);
+  });
   function applyLF() { syncLFChips(); const q = ldrQ.trim().toLowerCase(), mine = prefs.party === 'own', act = !!q || ldrF !== 'all' || mine; let n = 0;
     inn.querySelectorAll('.cmp-ltile').forEach(b => { const ok = (!q || (b.dataset.q || '').includes(q)) && (ldrF === 'all' || (b.dataset.tags || '').split(' ').includes(ldrF)) && (!mine || (b.dataset.tags || '').split(' ').includes('owned')); b.hidden = !ok; if (ok) n++; });
     inn.querySelectorAll('.lt-more').forEach(d => { const vis = d.querySelectorAll('.cmp-ltile:not([hidden])').length; if (act) d.open = !!vis; d.hidden = act && !vis; const cnt = d.querySelector('.lo-n'); if (cnt) cnt.textContent = `${vis} leader${vis === 1 ? '' : 's'}`; d.querySelectorAll('.lt-grp').forEach(h => { let x = h.nextElementSibling, any = false; while (x && !x.classList.contains('lt-grp')) { if (!x.hidden) any = true; x = x.nextElementSibling; } h.hidden = !any; }); });
     inn.querySelectorAll('.cmp-pcol > .lt-grp').forEach(h => { let x = h.nextElementSibling, any = false; while (x && x.classList.contains('cmp-ltile')) { if (!x.hidden) any = true; x = x.nextElementSibling; } if (h.classList.contains('lt-inp') && x && x.classList.contains('lt-grp')) any = any || !![...h.parentNode.querySelectorAll(':scope > .cmp-ltile')].some(t => !t.hidden); h.hidden = !any; });
     const one = !q && !!C.PARTIES[prefs.party]; const pc = inn.querySelector('.cmp-pcols'); if (pc) pc.classList.toggle('one', one);
     inn.querySelectorAll('.cmp-pcol').forEach(c => { c.hidden = !c.querySelector('.cmp-ltile:not([hidden])') || (one && c.dataset.p !== prefs.party); });
-    inn.querySelectorAll('.cmp-pcol:not([hidden]) .cmp-ltile:not([hidden]) img.lt-ph').forEach(img => { if (img.loading === 'lazy') img.loading = 'eager'; });
     if (one) n = inn.querySelectorAll('.cmp-pcol:not([hidden]) .cmp-ltile:not([hidden])').length;
-    capTiles(one);
+    syncVGrid();
     inn.querySelectorAll('.lf-tab').forEach(t => t.classList.toggle('dim', !!q));
     const el = $('lfn'); if (el) el.textContent = act ? `${n} leader${n === 1 ? '' : 's'} shown${q ? ' across all parties' : ''}` : ''; }
   // ---- first-time tips: a short guided look at the hand of answers, the decisions tab, the numbers and the tour
@@ -1446,22 +1733,17 @@
     t.classList.add('coach-on'); if (!t.classList.contains('dec-tab')) t.scrollIntoView({ block: 'center', behavior: prefs.motion ? 'smooth' : 'auto' });
     coach.el.querySelector('.coach-b').innerHTML = `<span class="kick">${n > 1 ? `Tip ${coach.i + 1} of ${n}` : 'Tip'}</span><b>${esc(h)}</b><p>${esc(d)}</p><div class="coach-acts"><button type="button" class="coach-skip" data-coach="skip">${n > 1 && coach.i < n - 1 ? 'Skip tips' : ''}</button><button type="button" class="coach-next" data-coach="next">${coach.i < n - 1 ? 'Next' : 'Got it'}</button></div>`;
     setTimeout(coachPlace, prefs.motion ? 380 : 30); coach.el.querySelector('.coach-next').focus({ preventScroll: true }); }
-  function coachMaybe() { const k = view === 'game' && !fb && st && st.phase === 'CAMPAIGN' && inn.querySelector('.cmp-hand') ? 'game' : view === 'tour' ? 'tour' : null;
-    if (!k || coach || (prefs.tips || {})[k]) return;
-    // wait for the week card to clear, so a tip never sits on top of it
-    if (root.querySelector('.wk-card')) { setTimeout(coachMaybe, 600); return; }
-    const el = document.createElement('div'); el.className = 'coach'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Campaign tips'); el.innerHTML = '<div class="coach-b"></div>';
-    el.addEventListener('click', e => { const b = e.target.closest('[data-coach]'); if (!b) return; e.stopPropagation();
-      if (b.dataset.coach === 'skip') coachEnd(true); else if (coach.i < TIPS[coach.k].length - 1) { coach.i++; coachShow(); } else coachEnd(true); });
-    document.body.appendChild(el); coach = { k, i: 0, el }; window.addEventListener('resize', coachPlace); root.addEventListener('scroll', coachPlace, { passive: true }); setTimeout(() => coach && coachShow(), 700); }
+  function coachMaybe() { return; }
   function render() {
+    disconnectVGrid();
+    if (window.CAMPAIGN_COLL && window.CAMPAIGN_COLL.disconnectBinderGrid) window.CAMPAIGN_COLL.disconnectBinderGrid();
     if (view !== 'select' && view !== 'ach' && view !== 'board' && view !== 'hall' && view !== 'binder' && view !== 'compare' && !st) view = 'select';
     if (MAPEL && MAPEL.parentNode) MAPEL.parentNode.removeChild(MAPEL);
     giveBack(); if (view !== 'count') stopCount();
     if (view === 'game' && !fb && viewFor() === 'setup') view = 'setup';
     if (view === 'game' && !fb && viewFor() === 'tour') { view = 'tour'; if (!tourSel.length) { tourSel = (st.tour || []).slice(); tourHard = !!st.tourHard; } }
     root.classList.toggle('tbl', ['game', 'tour', 'setup', 'night', 'count', 'verdict', 'hung', 'failed'].includes(view));
-    if (view !== 'game') decOpen = false;
+    if (view !== 'game') { decOpen = false; decCat = 'all'; }
     hideTip(); const sameView = inn.classList.contains('v-' + view), prevV = sameView ? snapVals() : null, prevKey = inn.dataset.key || '';
     const flipBefore = {}; inn.querySelectorAll('[data-flip]').forEach(el => { flipBefore[el.dataset.flip] = el.getBoundingClientRect(); });
     inn.className = 'cmp-in v-' + view;
@@ -1475,7 +1757,7 @@
     if (prefs.motion) flipAfter(flipBefore);
     if (view === 'game' && st) { weekCard(); shakeDrops(); }
     if (coach) coachEnd(true); setTimeout(coachMaybe, 0);
-    if (view === 'game') { paintMap(); startDoor(); animVote(); if (fb && prefs.motion) inn.querySelectorAll('.clip-flips .pd b.num').forEach(countUp); } if (view === 'tour') paintMap(); if (view === 'count') playCount(); if (view === 'verdict') { showArticle(); if (prefs.motion && key !== prevKey) inn.querySelectorAll('.fp-odds b.num').forEach((el, i) => setTimeout(() => countUp(el, 900), 250 + i * 60)); } if (view === 'board') fillBoard(); if (view === 'select') { applyLF(); if (key !== prevKey) deal(); }
+    if (view === 'game') { paintMap(); startDoor(); animVote(); if (fb && prefs.motion) inn.querySelectorAll('.clip-flips .pd b.num').forEach(countUp); } if (view === 'tour') paintMap(); if (view === 'count') playCount(); if (view === 'verdict') { showArticle(); if (prefs.motion && key !== prevKey) inn.querySelectorAll('.fp-odds b.num').forEach((el, i) => setTimeout(() => countUp(el, 900), 250 + i * 60)); } if (view === 'board') fillBoard(); if (view === 'select') { applyLF(); if (key !== prevKey) deal(); } if (view === 'binder' && window.CAMPAIGN_COLL && window.CAMPAIGN_COLL.mountBinderGrid) window.CAMPAIGN_COLL.mountBinderGrid(root, inn, collCtx());
     lockbar();
   }
 
@@ -1680,6 +1962,7 @@
   const packsLeft = () => Math.max(0, packsEarned() - (coll().opened || 0));
   const nextPackAt = () => { const h = achCount(), N = visAch().length; return h < N ? h + 1 : null; };
   function packBtn() { const n = packsLeft(), nx = nextPackAt(); return `<button type="button" data-a="pack" class="pk-btn${n ? ' has' : ''}" title="${n ? 'Open a pack of three leaders (1 pack earned for every honour; duplicates convert into Card Dust)' : nx == null ? 'All honour packs opened' : 'Earn 1 more honour for your next pack'}">${ICON('star')} Open a Pack${n ? `<b class="pk-n">${n}</b>` : ''}</button>`; }
+  function packBulkBtn() { const n = packsLeft(); return n >= 2 ? `<button type="button" data-a="packall" class="ghost pk-bulk-btn" title="Open all ${n} waiting leader packs at once and see a combined summary">Quick open all (${n})</button>` : ''; }
   function collBar() { const vl = visLeaders(), c = coll(), n = vl.filter(L => c.owned[L.id]).length, nx = nextPackAt(); return `<span class="coll-bar"><i style="width:${Math.round(n / vl.length * 100)}%"></i></span><b>${n}/${vl.length}</b> leaders · <b>${(c.dust || 0).toLocaleString()}</b> Card Dust${packsLeft() ? ` · <em>${packsLeft()} pack${packsLeft() === 1 ? '' : 's'} to open</em>` : nx != null ? ` · next pack at ${nx} honour${nx === 1 ? '' : 's'} (1 pack per honour)` : ' · all honour packs opened'}`; }
   // ---- a leader pack: tap to tear it open and pull three Series One leaders (Vault Legends are craft-only). Duplicates convert into Card Dust.
   const PACKW = { A: 1, B: 2, C: 3, D: 3, E: 3, F: 3, N: 3 };
@@ -1802,9 +2085,17 @@
         const st2 = EC.vaultPackStatus(coll(), C.leaders)[vk], ag = ov.querySelector('.pk-again'); if (ag) { if (st2.left && bal >= EC.VAULT_PACK_COST) ag.innerHTML = `${ICON('star')} Open another (${st2.left} left)`; else ag.remove(); }
         ov.querySelector('.pk-acts').hidden = false; const sk = ov.querySelector('.pk-skip'); if (sk) sk.remove(); syncNav(curCard); return; }
       const dustDetail = packDust.dupDust ? `+${packDust.sealDust} pack seal + ${packDust.dupDust} duplicates` : `+${packDust.sealDust} pack seal bonus`;
-      ov.querySelector('.pk-msg').innerHTML = `<b>${nNew === 3 ? 'Three new leaders!' : nNew ? nNew + ' new leader' + (nNew === 1 ? '' : 's') : 'Dust Pack Converted'}</b>${ids.map(nm).map(esc).join(' · ')}<span class="pk-dust-sum num"><b>+${packDust.totalDust} Card Dust</b> <em>(${dustDetail} · balance ${bal.toLocaleString()})</em></span><small>Tap a card to flip it · hold to play · craft and upgrade foils in the Binder</small>`;
-      const left = packsLeft(), ag = ov.querySelector('.pk-again'); if (ag) { if (left) ag.innerHTML = `${ICON('star')} Open another (${left} left)`; else ag.remove(); }
-      ov.querySelector('.pk-acts').hidden = false; const sk = ov.querySelector('.pk-skip'); if (sk) sk.remove(); syncNav(curCard); };
+      const breakRows = (packDust.perCard || []).map(item => `<li class="${item.isDup ? 'dup' : 'new'}"><span>${esc(nm(item.id))}</span><em class="num">${item.isDup ? `Duplicate · +${item.dust} Dust` : 'New leader'}</em></li>`).join('');
+      ov.querySelector('.pk-msg').innerHTML = `<b>${nNew === 3 ? 'Three new leaders!' : nNew ? nNew + ' new leader' + (nNew === 1 ? '' : 's') : 'Dust Pack Converted'}</b><ul class="pk-break">${breakRows}<li class="seal"><span>Pack seal bonus</span><em class="num">+${packDust.sealDust} Dust</em></li></ul><span class="pk-dust-sum num"><b>+${packDust.totalDust} Card Dust</b> <em>(${dustDetail} · balance ${bal.toLocaleString()})</em></span><small>Tap a card to flip it · hold to play · craft and upgrade foils in the Binder</small>`;
+      const left = packsLeft(), ag = ov.querySelector('.pk-again'), acts = ov.querySelector('.pk-acts');
+      if (ag) { if (left) ag.innerHTML = `${ICON('star')} Open another (${left} left)`; else ag.remove(); }
+      if (left >= 2 && acts && !acts.querySelector('[data-a="pkbulk"]')) {
+        const bulk = document.createElement('button');
+        bulk.type = 'button'; bulk.className = 'ghost'; bulk.dataset.a = 'pkbulk';
+        bulk.textContent = `Quick open remaining (${left})`;
+        acts.insertBefore(bulk, acts.lastElementChild);
+      }
+      if (acts) acts.hidden = false; const sk = ov.querySelector('.pk-skip'); if (sk) sk.remove(); syncNav(curCard); };
     // bits of foil fly off the strip as it tears
     const shreds = () => { if (!prefs.motion) return; const sr = strip.getBoundingClientRect(), orr = ov.getBoundingClientRect(), box = document.createElement('span'); box.className = 'pk-shreds'; box.setAttribute('aria-hidden', 'true');
       box.style.left = (sr.left - orr.left) + 'px'; box.style.top = (sr.top - orr.top + sr.height / 2) + 'px'; box.style.width = sr.width + 'px';
@@ -1850,13 +2141,134 @@
     pack.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
     pack.addEventListener('pointermove', e => { if (drag || !prefs.motion) return; const r2 = pack.getBoundingClientRect(); pack.style.setProperty('--px', ((e.clientX - r2.left) / r2.width * 100).toFixed(1) + '%'); pack.style.setProperty('--ry', (((e.clientX - r2.left) / r2.width - 0.5) * 16).toFixed(1) + 'deg'); pack.style.setProperty('--rx', ((0.5 - (e.clientY - r2.top) / r2.height) * 10).toFixed(1) + 'deg'); });
     pack.addEventListener('pointerleave', () => { pack.style.removeProperty('--ry'); pack.style.removeProperty('--rx'); }); }
+  function confirmOpenAllPacks() {
+    closePack();
+    const count = packsLeft();
+    if (count < 1) return;
+    const ov = document.createElement('div');
+    ov.className = 'pk-ov pk-bulk-ov torn revealed';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.setAttribute('aria-label', 'Confirm opening all packs');
+    ov.innerHTML = `<div class="pk-bulk-modal pk-confirm-modal">
+      <div class="pkb-hd"><div><span class="kick">Confirm bulk open</span><h3>Open all ${count} leader pack${count === 1 ? '' : 's'}?</h3></div><button type="button" class="bd-x" data-a="pkclose" aria-label="Cancel">&times;</button></div>
+      <p class="pkb-ask">This opens all <b>${count}</b> waiting packs at once without individual pack animations. Every new leader unlocks immediately, duplicates convert to Card Dust, and you will see a full breakdown afterwards.</p>
+      <div class="pkb-acts"><button type="button" class="ghost" data-a="pkclose">Cancel</button><button type="button" data-a="pkbulkgo">Open ${count} pack${count === 1 ? '' : 's'}</button></div>
+    </div>`;
+    ov.addEventListener('click', e => { if (e.target === ov) closePack(); });
+    root.appendChild(ov);
+    document.addEventListener('keydown', packKey);
+  }
+  function openAllPacks() {
+    closePack();
+    const count = packsLeft();
+    if (count < 1) return;
+    const c = coll();
+    const rarOf = rarOfId;
+    const packPool = EC ? EC.packEligibleLeaders(C.leaders) : C.leaders.filter(l => !l.craftOnly);
+    const pickFrom = (pool, n) => { const out = [], left = pool.slice(); while (out.length < n && left.length) { const tot = left.reduce((a, id) => a + PACKW[rarOf(id)], 0); let r = Math.random() * tot, k = 0; for (; k < left.length; k++) { r -= PACKW[rarOf(left[k])]; if (r <= 0) break; } out.push(left.splice(Math.min(k, left.length - 1), 1)[0]); } return out; };
+    const newIds = [], dupByRar = {}, RN = { A: 'Holo Rare', B: 'Gold', C: 'Silver', D: 'Bronze', E: 'Common', F: 'Common', N: 'Common' };
+    let sealTotal = 0, dupDustTotal = 0, dupCount = 0;
+    const now = Date.now();
+    for (let p = 0; p < count; p++) {
+      const opened = c.opened || 0;
+      const drawn = EC && EC.drawPackLeaders
+        ? EC.drawPackLeaders(packPool, c.owned, pickFrom, Math.random, 3, opened)
+        : (() => { const fresh = packPool.filter(L => !c.owned[L.id]).map(L => L.id); let ids = pickFrom(fresh, 3); if (ids.length < 3) ids = ids.concat(pickFrom(packPool.map(L => L.id).filter(id => !ids.includes(id)), 3 - ids.length)); return { ids }; })();
+      const pd = EC ? EC.computePackDust(drawn.ids, c.owned, rarOf) : { sealDust: 20, dupDust: 0, totalDust: 20, perCard: drawn.ids.map(id => ({ id, rar: rarOf(id), isDup: !!c.owned[id], dust: 0 })) };
+      sealTotal += pd.sealDust || 0;
+      dupDustTotal += pd.dupDust || 0;
+      (pd.perCard || []).forEach(item => {
+        if (item.isDup) {
+          dupCount++;
+          const rk = RN[item.rar] || 'Common';
+          if (!dupByRar[rk]) dupByRar[rk] = { n: 0, dust: 0 };
+          dupByRar[rk].n++;
+          dupByRar[rk].dust += item.dust || 0;
+        } else {
+          c.owned[item.id] = now + p;
+          newIds.push(item.id);
+        }
+      });
+      c.dust = (c.dust || 0) + (pd.totalDust || 0);
+      c.opened = opened + 1;
+    }
+    collSave(c);
+    sfx('chime');
+    buzz([16, 40, 24]);
+    setTimeout(collMilestones, 700);
+    const totalDust = sealTotal + dupDustTotal, bal = c.dust || 0;
+    const newLeaders = newIds.map(leaderById).filter(Boolean);
+    const rarOrder = ['Holo Rare', 'Gold', 'Silver', 'Bronze', 'Common'];
+    const dupRows = rarOrder.filter(k => dupByRar[k]).map(k => `<li><span>${esc(k)} duplicates <small class="num">×${dupByRar[k].n}</small></span><b class="num">+${dupByRar[k].dust.toLocaleString()} Dust</b></li>`).join('');
+    const ov = document.createElement('div');
+    ov.className = 'pk-ov pk-bulk-ov torn revealed';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.setAttribute('aria-label', 'Bulk pack opening summary');
+    ov.innerHTML = `<div class="pk-bulk-modal">
+      <div class="pkb-hd"><div><span class="kick">Bulk pack summary</span><h3>Opened ${count} leader pack${count === 1 ? '' : 's'}</h3></div><button type="button" class="bd-x" data-a="pkclose" aria-label="Close summary">&times;</button></div>
+      <div class="pkb-kpis num">
+        <span><b>${newLeaders.length}</b><small>New leaders</small></span>
+        <span><b>${dupCount}</b><small>Duplicates</small></span>
+        <span class="dust"><b>+${totalDust.toLocaleString()}</b><small>Card Dust</small></span>
+        <span><b>${bal.toLocaleString()}</b><small>New balance</small></span>
+      </div>
+      <div class="pkb-sec"><span class="kick">Card Dust breakdown</span><ul class="pkb-list">
+        <li><span>Pack seal bonuses <small class="num">×${count}</small></span><b class="num">+${sealTotal.toLocaleString()} Dust</b></li>
+        ${dupRows || '<li><span>Duplicates</span><b class="num">None</b></li>'}
+      </ul></div>
+      <div class="pkb-sec"><span class="kick">${newLeaders.length ? `Newly unlocked leaders (${newLeaders.length})` : 'All pack-pool leaders already collected'}</span>
+        ${newLeaders.length ? `<div class="pkb-newgrid">${newLeaders.map(L => `<div class="pkb-chip" style="--pc:${cardPC(L)}"><i class="pkb-sw" aria-hidden="true"></i><span class="pkb-nm"><b>${esc(L.name)}</b><small>${esc(L.sb === 'Nationals' ? 'Nationals' : PN(L.party))} · ${esc(RN[rarOf(L.id)] || 'Common')}</small></span><button type="button" class="fs-play" data-lead="${L.id}">Play</button></div>`).join('')}</div>` : '<p class="cmp-note">Every pulled card converted straight into Card Dust for crafting Vault Legends and foil finishes in the Binder.</p>'}
+      </div>
+      <div class="pkb-acts"><button type="button" class="ghost" data-a="pkbinder">${ICON('diamond')} Open Binder</button><button type="button" data-a="pkclose">Done</button></div>
+    </div>`;
+    ov.addEventListener('click', e => { if (e.target === ov) closePack(); });
+    root.appendChild(ov);
+    document.addEventListener('keydown', packKey);
+  }
   // ---- trading cards: tap a card to flip it; it tilts toward the pointer and the foil catches the light
-  function flipCard(c) { c.classList.toggle('flipped'); buzz(8); if (prefs.sound) sfx('page');
-    // a sheen runs across the foil as the card turns (stronger on Gold and Holo)
-    if (prefs.motion) { c.querySelectorAll('.tc-shine').forEach(x => x.remove()); const face = c.querySelector(c.classList.contains('flipped') ? '.tc-back' : '.tc-front') || c; const sh = document.createElement('i'); sh.className = 'tc-shine'; sh.setAttribute('aria-hidden', 'true'); face.appendChild(sh); sh.classList.remove('go'); void sh.offsetWidth; sh.classList.add('go'); } }
+  function flipCard(c) {
+    if (c.classList.contains('vslot')) mountSlot(c);
+    if (c._ft) { clearTimeout(c._ft); c._ft = 0; }
+    const toBack = !c.classList.contains('flipped');
+    const flipWrap = c.querySelector('.tc-flip');
+    if (toBack && flipWrap && !flipWrap.querySelector('.tc-back')) {
+      const L = leaderById(c.dataset.lead);
+      if (L) {
+        const hideCmp = !!(c.dataset.nocmp || c.closest('.bd-sheet') || c.closest('.cmp-cmp'));
+        flipWrap.insertAdjacentHTML('beforeend', buildTCardBack(L, { inModal: c.classList.contains('no-hold'), hideCompareBtn: hideCmp }));
+        const bk = flipWrap.querySelector('.tc-back');
+        if (bk && window.SiteBar) SiteBar.infoize(bk);
+      }
+    }
+    if (prefs.motion) {
+      c.classList.add('flipping');
+      void c.offsetWidth;
+    }
+    c.classList.toggle('flipped', toBack);
+    buzz(8);
+    if (prefs.sound) sfx('page');
+    if (prefs.motion) {
+      c.querySelectorAll('.tc-shine').forEach(x => x.remove());
+      const face = c.querySelector(toBack ? '.tc-back' : '.tc-front') || c;
+      const sh = document.createElement('i'); sh.className = 'tc-shine'; sh.setAttribute('aria-hidden', 'true');
+      face.appendChild(sh); sh.classList.remove('go'); void sh.offsetWidth; sh.classList.add('go');
+    }
+    const clean = () => {
+      c._ft = 0;
+      c.classList.remove('flipping');
+      if (!c.classList.contains('flipped')) {
+        const bk = c.querySelector('.tc-back');
+        if (bk) bk.remove();
+      }
+    };
+    if (prefs.motion) c._ft = setTimeout(clean, 520);
+    else clean();
+  }
   // tap a card to flip it; hold it for a second and a half to play as that leader (Enter or Space work the same way)
   const HOLD = 1500; let hold = null;
-  function holdStart(c, x, y) { holdEnd(); if (c.classList.contains('no-hold')) { hold = { c, t0: Date.now(), x, y, timer: null }; return; } if (c.classList.contains('locked')) { hold = { c, t0: Date.now(), x, y, timer: setTimeout(() => { if (!hold || hold.c !== c) return; hold = null; c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); const L = C.leaders.find(l => l.id === c.dataset.lead); const nm = (L && L.name) || 'this leader'; const cCost = EC && L ? EC.craftCost(L, rarOfId(L.id)) : 500; notice('Collection', L && L.craftOnly ? `${nm} is a Vault Legend: craft for ${cCost} Dust in the Binder` : `Open packs or craft ${nm} in the Binder`); }, 500) }; return; } hold = { c, t0: Date.now(), x, y, timer: setTimeout(() => { const h = hold; hold = null; if (!h) return; c.classList.remove('holding'); c.classList.add('chosen'); sfx('chime'); try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {} setTimeout(() => start(c.dataset.lead), prefs.motion ? 420 : 0); }, HOLD) };
+  function holdStart(c, x, y) { holdEnd(); if (c.classList.contains('vslot')) mountSlot(c); if (c.classList.contains('no-hold')) { hold = { c, t0: Date.now(), x, y, timer: null }; return; } if (c.classList.contains('locked')) { hold = { c, t0: Date.now(), x, y, timer: setTimeout(() => { if (!hold || hold.c !== c) return; hold = null; c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); const L = leaderById(c.dataset.lead); const nm = (L && L.name) || 'this leader'; const cCost = EC && L ? EC.craftCost(L, rarOfId(L.id)) : 500; notice('Collection', L && L.craftOnly ? `${nm} is a Vault Legend: craft for ${cCost} Dust in the Binder` : `Open packs or craft ${nm} in the Binder`); }, 500) }; return; } hold = { c, t0: Date.now(), x, y, timer: setTimeout(() => { const h = hold; hold = null; if (!h) return; c.classList.remove('holding'); c.classList.add('chosen'); sfx('chime'); try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {} setTimeout(() => start(c.dataset.lead), prefs.motion ? 420 : 0); }, HOLD) };
     setTimeout(() => { if (hold && hold.c === c) c.classList.add('holding'); }, 160); }
   function holdEnd(tap) { if (!hold) return false; const h = hold; hold = null; if (h.timer) clearTimeout(h.timer); h.c.classList.remove('holding'); const quick = Date.now() - h.t0 < 300; if (tap && quick) flipCard(h.c); return quick; }
   root.addEventListener('pointerdown', e => { const c = e.target.closest('.tcard'); if (!c || e.button > 0 || e.target.closest('button, a, [data-info], .info-b')) return; holdStart(c, e.clientX, e.clientY); });
@@ -1871,21 +2283,31 @@
   root.addEventListener('keyup', e => { if (e.target.classList && e.target.classList.contains('tcard') && (e.key === 'Enter' || e.key === ' ')) holdEnd(true); });
   let tiltEl = null, tiltRaf = 0, tiltEv = null;
   const tiltReset = c => { const t = c && c.querySelector('.tc-3d'); if (t) { t.style.removeProperty('--rx'); t.style.removeProperty('--ry'); t.style.removeProperty('--mx'); t.style.removeProperty('--my'); c.classList.remove('tilting'); } };
-  root.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || !prefs.motion) return; let c = e.target.closest('.tcard'); if (!c && tiltEl && inBox(tiltEl, e)) c = tiltEl; if (c !== tiltEl) { tiltReset(tiltEl); tiltEl = c; } if (!c) return; tiltEv = e;
-    if (!tiltRaf) tiltRaf = requestAnimationFrame(() => { tiltRaf = 0; if (!tiltEl || !tiltEv) return; const t = tiltEl.querySelector('.tc-3d'), o = tiltEl.getBoundingClientRect(), x = Math.max(0, Math.min(1, (tiltEv.clientX - o.left) / o.width)), y = Math.max(0, Math.min(1, (tiltEv.clientY - o.top - t.offsetTop) / t.offsetHeight));
+  root.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || !prefs.motion) return; let c = e.target.closest('.tcard:not(.vslot)'); if (!c && tiltEl && inBox(tiltEl, e)) c = tiltEl; if (c !== tiltEl) { tiltReset(tiltEl); tiltEl = c; } if (!c) return; tiltEv = e;
+    if (!tiltRaf) tiltRaf = requestAnimationFrame(() => { tiltRaf = 0; if (!tiltEl || !tiltEv) return; const t = tiltEl.querySelector('.tc-3d'); if (!t) return; const o = tiltEl.getBoundingClientRect(), x = Math.max(0, Math.min(1, (tiltEv.clientX - o.left) / o.width)), y = Math.max(0, Math.min(1, (tiltEv.clientY - o.top - t.offsetTop) / t.offsetHeight));
       tiltEl.classList.add('tilting'); t.style.setProperty('--ry', ((x - 0.5) * 10).toFixed(2) + 'deg'); t.style.setProperty('--rx', ((0.5 - y) * 8).toFixed(2) + 'deg'); t.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); t.style.setProperty('--my', (y * 100).toFixed(1) + '%'); }); });
   root.addEventListener('pointerleave', e => { if (e.target === root) { tiltReset(tiltEl); tiltEl = null; } });
   // only let go of a card once the pointer is really outside its resting outline (a tilted corner can briefly slip out from under it)
   const inBox = (c, e) => { const o = c.getBoundingClientRect(); return e.clientX >= o.left - 2 && e.clientX <= o.right + 2 && e.clientY >= o.top - 2 && e.clientY <= o.bottom + 2; };
   root.addEventListener('pointerout', e => { if (tiltEl && !tiltEl.contains(e.relatedTarget) && !inBox(tiltEl, e)) { tiltReset(tiltEl); tiltEl = null; } });
   // cards are dealt in, a few at a time, whenever the shown set changes
-  function deal(scope) { if (!prefs.motion) return; let k = 0; (scope || inn).querySelectorAll('.tcard').forEach(c => { c.classList.remove('dealt'); if (c.offsetParent === null) return; c.style.setProperty('--di', Math.min(k++, 14)); void c.offsetWidth; c.classList.add('dealt'); }); }
-  root.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('lt-more') && e.target.open) deal(e.target); }, true);
+  function deal(scope) {
+    if (!prefs.motion) return;
+    const host = scope || inn;
+    const list = [];
+    host.querySelectorAll('.tcard:not(.vslot)').forEach(c => {
+      c.classList.remove('dealt');
+      if (c.offsetParent !== null && list.length < 10) list.push(c);
+    });
+    if (!list.length) return;
+    void host.offsetWidth;
+    list.forEach((c, i) => { c.style.setProperty('--di', i); c.classList.add('dealt'); });
+  }
   const collApi = {
     rerender: keepY => { const y = root.scrollTop; render(); if (keepY) root.scrollTop = y; },
     setView: v => { view = v; render(); root.scrollTop = 0; focusTitle(); }
   };
-  root.addEventListener('input', e => { if (e.target.id === 'ldrq') { ldrQ = e.target.value; ltCap = {}; applyLF(); return; } if (window.CAMPAIGN_COLL && window.CAMPAIGN_COLL.handleInput(e.target, inn, collCtx())) return; });
+  root.addEventListener('input', e => { if (e.target.id === 'ldrq') { ldrQ = e.target.value; applyLF(); return; } if (window.CAMPAIGN_COLL && window.CAMPAIGN_COLL.handleInput(e.target, inn, collCtx())) return; });
   root.addEventListener('change', e => { if (e.target.id === 'achl') { achL = e.target.value; render(); const f = $('achl'); if (f) f.focus(); return; } if (e.target.id === 'cmpscen') { prefs.scen = e.target.value; savePrefs(); render(); const f = $('cmpscen'); if (f) f.focus(); return; } if (window.CAMPAIGN_COLL && window.CAMPAIGN_COLL.handleChange(e.target, collCtx(), collApi)) return; });
   root.addEventListener('click', e => {
     if (e.target && e.target.dataset && e.target.dataset.bdclose === 'bg' && window.CAMPAIGN_COLL && window.CAMPAIGN_COLL.state.bOpen) { window.CAMPAIGN_COLL.state.bOpen = null; collApi.rerender(true); return; }
@@ -1896,12 +2318,13 @@
     if (b.dataset.opt != null) { const k = +b.dataset.opt; if (!prefs.motion) return after(E.choose(st, k)); if (inn.querySelector('.cmp-opts.picking')) return; clearDoor();
       const box = b.closest('.cmp-opts'); if (box) box.classList.add('picking'); b.classList.add('picked'); sfx(); setTimeout(() => { if (st) after(E.choose(st, k)); }, 260); return; }
     if (b.dataset.dec) { const r = E.enact(st, b.dataset.dec); if (r) { decOpen = false; after(r); } return; }
+    if (b.dataset.dcat) { setDecCat(b.dataset.dcat); return; }
     if (b.dataset.achv) { const id = b.dataset.achv; achOpen = achOpen === id ? null : id; const y = root.scrollTop; render(); root.scrollTop = y; const d = inn.querySelector('.ach-detail'); if (d) d.scrollIntoView({ block: 'nearest', behavior: prefs.motion ? 'smooth' : 'auto' }); const tile = inn.querySelector(`.medal-tile[data-achv="${id}"]`); if (tile) tile.focus({ preventScroll: true }); return; }
     if (b.dataset.lb) { lbTab = b.dataset.lb; render(); return; }
     if (b.classList.contains('rt-tab')) { prefs.rtab = b.dataset.rt; savePrefs(); const as = inn.querySelector('.cmp-right'); if (as) as.dataset.rt = prefs.rtab; inn.querySelectorAll('.rt-tab').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); }); return; }
-    if (b.dataset.lp) { prefs.party = b.dataset.lp; savePrefs(); ltCap = {}; inn.querySelectorAll('[data-lp]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); }); applyLF(); deal(); return; }
+    if (b.dataset.lp) { prefs.party = b.dataset.lp; savePrefs(); inn.querySelectorAll('[data-lp]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); }); applyLF(); deal(); return; }
     if (b.dataset.lf) { const FP = { left: 'ALP', right: 'ALP', mod: 'LNP', natright: 'LNP', centre: 'LNP', nationals: 'LNP', vault: 'all' }; if (FP[b.dataset.lf] && ((FP[b.dataset.lf] === 'all' && prefs.party !== 'all') || (C.PARTIES[prefs.party] && prefs.party !== FP[b.dataset.lf]))) { prefs.party = FP[b.dataset.lf]; savePrefs(); inn.querySelectorAll('[data-lp]').forEach(x => { const on = x.dataset.lp === prefs.party; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); }); }
-      ltCap = {}; ldrF = b.dataset.lf; inn.querySelectorAll('[data-lf]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); applyLF(); return; }
+      ldrF = b.dataset.lf; inn.querySelectorAll('[data-lf]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); applyLF(); return; }
     if (b.dataset.af) { achF = b.dataset.af; const y = root.scrollTop; render(); root.scrollTop = y; keepFocus('af', achF); return; }
     if (b.dataset.mode) { prefs.mode = b.dataset.mode; savePrefs(); render(); keepFocus('mode', b.dataset.mode); return; }
     if (b.dataset.diff) { prefs.diff = b.dataset.diff; savePrefs(); render(); keepFocus('diff', b.dataset.diff); return; }
@@ -1913,10 +2336,16 @@
     if (b.dataset.back) { negBack = b.dataset.back; const y = root.scrollTop; render(); root.scrollTop = y; keepFocus('back', negBack); return; }
     if (b.dataset.ask) { negAsk = +b.dataset.ask; const y = root.scrollTop; render(); root.scrollTop = y; keepFocus('ask', b.dataset.ask); return; }
     if (b.dataset.pace) { tourHard = b.dataset.pace === '1'; inn.querySelectorAll('[data-pace]').forEach(x => { const on = x.dataset.pace === (tourHard ? '1' : '0'); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); return; }
+    if (b.dataset.fav) { toggleFav(b.dataset.fav); return; }
+    if (b.dataset.pin) { togglePin(b.dataset.pin); return; }
     if (b.dataset.cheat) { const ta = $('pfcode'), m = $('pfmsg'); if (ta) { ta.value = b.dataset.cheat; ta.focus(); } if (m) m.textContent = `Entered ${b.dataset.cheat}: press “Load profile” to apply it.`; return; }
     const a = b.dataset.a;
+    if (a === 'cmpgo') { if (cmpPins.length === 2 && window.CAMPAIGN_COLL && window.CAMPAIGN_COLL.openComparePair) { window.CAMPAIGN_COLL.openComparePair(cmpPins[0], cmpPins[1], collApi); } return; }
+    if (a === 'cmpclr') { cmpPins = []; syncQuickUI(); return; }
     if (a === 'randlead') { const own = visLeaders().filter(L => owns(L.id)); const L = own[Math.floor(Math.random() * own.length)]; if (L) start(L.id); return; }
     if (a === 'pack') { if (packsLeft() > 0) openPack(); else { const n = nextPackAt(); notice('Packs', n == null ? 'All honour packs opened: craft missing leaders in the Binder' : `Next pack at ${n} honour${n === 1 ? '' : 's'}. You have ${achCount()}.`); } return; }
+    if (a === 'packall' || a === 'pkbulk') { if (packsLeft() > 0) confirmOpenAllPacks(); return; }
+    if (a === 'pkbulkgo') { if (packsLeft() > 0) openAllPacks(); return; }
     if (a === 'pkagain') { const ov0 = root.querySelector('.pk-ov'), vk = ov0 && ov0.dataset.vk; closePack(); if (vk) openPack(vk); else if (packsLeft() > 0) openPack(); else render(); return; }
     if (a === 'pkbinder') { closePack(); cheatsOpen = false; if (window.CAMPAIGN_COLL) window.CAMPAIGN_COLL.state.bOpen = null; view = 'binder'; render(); root.scrollTop = 0; focusTitle(); return; }
     if (a === 'pkclose') { closePack(); return; }
@@ -1946,7 +2375,6 @@
     else if (a === 'pfload') { const m = $('pfmsg'), ta = $('pfcode'); try { const r = window.CampaignBoard.merge(window.CampaignBoard.parse(ta ? ta.value : '')); render(); const m2 = $('pfmsg'); if (m2) m2.textContent = `Profile loaded: ${r.honours} honours and ${r.runs} runs now on this device.`; } catch (e) { if (m) m.textContent = e.message || 'That code didn’t work.'; } }
     else if (a === 'pfcloud') { const m = $('pfmsg'); window.CampaignBoard.cloudLoad().then(d => { if (!d || !d.code) { if (m) m.textContent = 'No profile is saved to your account yet.'; return; } const r = window.CampaignBoard.merge(window.CampaignBoard.parse(d.code)); if (m) m.textContent = `Restored from your account: ${r.honours} honours, ${r.runs} runs.`; }).catch(() => { if (m) m.textContent = 'Couldn’t reach your account.'; }); }
     else if (a === 'pfsave') { const m = $('pfmsg'); window.CampaignBoard.cloudSave().then(ok => { if (m) m.textContent = ok ? 'Saved to your account.' : 'Couldn’t save to your account from here.'; }); }
-    else if (a === 'ltmore') { const p = b.dataset.p, one = !ldrQ.trim() && !!C.PARTIES[prefs.party]; ltCap[p] = (ltCap[p] || 0) + LT_B(one); const prev = b.previousElementSibling; applyLF(); const nx = prev && prev.nextElementSibling; if (nx && nx.focus) nx.focus({ preventScroll: true }); }
     else if (a === 'tourgo') { E.setTour(st, tourSel, tourHard); sfx(); view = 'game'; render(); root.scrollTop = 0; focusTitle(); }
     else if (a === 'skipcount') { if (APP.replay) APP.replay.skip(); stopCount(); view = viewFor(); render(); root.scrollTop = 0; focusTitle(); }
     else if (a === 'verdictgo') { view = viewFor(); render(); root.scrollTop = 0; focusTitle(); }

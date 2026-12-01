@@ -43,6 +43,9 @@ window.CAMPAIGN_COLL = (() => {
     cmpCardsOpen: false // mobile toggle for full 3D trading cards in Comparator
   };
 
+  let bObs = null, bProfsMap = new Map(), bDust = 0, bCtx = null, bCD = null;
+  const B_MARGIN = 550;
+
   const fmtSign = (v, dp) => {
     const n = +v || 0;
     const d = dp != null ? dp : (Math.abs(n) < 10 && Math.round(n * 10) !== n * 10 ? 2 : 1);
@@ -296,35 +299,20 @@ window.CAMPAIGN_COLL = (() => {
     let seenAt = 0; try { seenAt = +localStorage.getItem(SEEN_KEY) || 0; } catch (e) {}
     if (!state._seenFix) { state._seenFix = seenAt; try { localStorage.setItem(SEEN_KEY, String(Date.now())); } catch (e) {} }
     const isFresh = p => p.owned && state._seenFix > 0 && (cData.owned || {})[p.id] > state._seenFix;
+    bProfsMap = new Map(filtered.map(p => [p.id, p]));
+    bDust = dust;
+    bCtx = ctx;
+    bCD = cData;
     const binderSlot = p => {
       const noStr = String(p.no).padStart(3, '0');
-      const inits = nm => String(nm || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
-      const img = p.ph && !/^data:image\/svg/.test(p.ph)
-        ? `<img src="${esc(p.ph)}" alt="" loading="lazy"${p.art && p.art.pos ? ` style="object-position:${esc(p.art.pos)}"` : ''}>`
-        : `<span class="bds-init" aria-hidden="true">${esc(inits(p.name))}</span>`;
-      const rib = p.mk != null ? `<i class="bds-rib m${Math.min(3, p.mk)}" title="${MR_LABEL[Math.min(3, p.mk)]}">${p.mk <= 2 ? ['I', 'II', 'III'][p.mk] : '·'}</i>` : '';
       const active = state.bOpen === p.id ? ' on' : '';
       const rarCls = p.isVault ? 'r-V is-vault' : `r-${p.rar}`;
       const foilCls = p.owned && p.foilTier ? ` foil-${p.foilTier}` : '';
       const finishLbl = p.owned && p.foilTier ? FOIL_LABEL[p.foilTier] : '';
       const canCraft = !p.owned && dust >= p.craftCost;
-      const footTxt = p.owned
-        ? (finishLbl
-          ? `${finishLbl} · ${p.hof.runs ? `${p.hof.bestSeats} seats` : `${p.prog.a}/${p.prog.h} honours`}`
-          : (p.hof.runs ? `${p.hof.bestSeats} best seats · ${p.prog.a}/${p.prog.h} honours` : `Collected · ${p.prog.a}/${p.prog.h} honours`))
-        : (canCraft ? `Ready · ${p.craftCost} Dust` : `${p.isVault ? 'Vault' : 'Craft'} · ${p.craftCost} Dust`);
       const pc = ctx.cardPC ? ctx.cardPC(p.L) : ctx.PC(p.party);
       const sAct = p.owned ? activeSetOf(p.id, cData) : null, sDone = sAct ? [sAct] : [];
-      return `<button type="button" class="bd-slot ${rarCls}${foilCls}${sDone.length ? ' set-done' : ''}${isFresh(p) ? ' fresh' : ''}${p.owned ? ' owned' : ' missing'}${canCraft ? ' ready' : ''}${active}" data-bopen="${p.id}" data-bq="${esc(p.searchQ)}" style="--pc:${pc}${sDone.length ? `;--setc:${sDone[0].c}` : ''}" aria-label="No. ${noStr} ${esc(p.name)}, ${esc(p.L.sb === 'Nationals' ? 'Nationals' : p.partyName)}, ${esc(p.rarLabel)}, ${p.owned ? (finishLbl || 'Collected') : `Craft for ${p.craftCost} Dust`}">
-        <span class="bds-in">
-          <span class="bds-top"><span class="bds-no num">#${noStr}</span>${p.id === 'mark_latham'
-            ? `<span class="bds-g g-${p.rar} g-lplate" title="${starText(p.rar)} (L plate)" aria-label="${starText(p.rar)}, L plate"><svg class="lp-l" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.6 3.2h3.1v10.3h5.7v3.3H5.6z"/></svg></span>`
-            : `<span class="bds-g g-${p.rar}" title="${starText(p.rar)}" aria-label="${starText(p.rar)}">${starRow(p.rar)}</span>`}</span>
-          <span class="bds-art">${img}${sDone.length ? `<span class="bds-set" title="Set complete: ${esc(sDone.map(S => S.n).join(', '))}">Set</span>` : ''}${!p.owned ? `<span class="bds-veil${p.isVault ? ' vlt' : ''}" aria-hidden="true"><span>${canCraft ? 'Craft ready' : p.isVault ? 'Vault · ' + p.craftCost : 'Locked'}</span></span>` : ''}${rib}</span>
-          <span class="bds-meta"><b>${esc(p.name)}</b><small>${esc(p.L.sb === 'Nationals' ? 'Nationals' : p.partyName)} · ${esc(p.rarLabel)}</small></span>
-          <span class="bds-foot num${p.owned && p.foilTier ? ' f' + p.foilTier : ''}">${esc(footTxt)}</span>
-        </span>
-      </button>`;
+      return `<button type="button" class="bd-slot bslot ${rarCls}${foilCls}${sDone.length ? ' set-done' : ''}${isFresh(p) ? ' fresh' : ''}${p.owned ? ' owned' : ' missing'}${canCraft ? ' ready' : ''}${active}" data-bopen="${p.id}" data-bq="${esc(p.searchQ)}" style="--pc:${pc}${sDone.length ? `;--setc:${sDone[0].c}` : ''}" aria-label="No. ${noStr} ${esc(p.name)}, ${esc(p.L.sb === 'Nationals' ? 'Nationals' : p.partyName)}, ${esc(p.rarLabel)}, ${p.owned ? (finishLbl || 'Collected') : `Craft for ${p.craftCost} Dust`}"></button>`;
     };
 
     const vaultCard = p => {
@@ -367,7 +355,7 @@ window.CAMPAIGN_COLL = (() => {
 
     return ctx.toolbar()
       + ctx.mast('Campaign Mode · Series One', 'Collection Binder', `Every leader trading card from No. 001 to No. ${totalPad}. Earn Card Dust from duplicate packs, campaigns and honours to craft missing leaders, unlock the ${vaultProfs.length} Vault Legends, or upgrade finishes to Platinum and Prism foil.`)
-      + `<div class="bd-topnav"><button type="button" class="cmp-link back" data-a="back">← Back to leaders</button><div class="bd-topacts"><button type="button" class="ghost" data-a="compare">Compare two leaders →</button>${ctx.packBtn()}</div></div>`
+      + `<div class="bd-topnav"><button type="button" class="cmp-link back" data-a="back">← Back to leaders</button><div class="bd-topacts"><button type="button" class="ghost" data-a="compare">Compare two leaders →</button>${ctx.packBtn()}${ctx.packBulkBtn ? ctx.packBulkBtn() : ''}</div></div>`
       + `<section class="bd-summary" aria-label="Collection overview">
           <div class="bd-sum-main">
             <div class="bd-sum-head">
@@ -833,6 +821,100 @@ window.CAMPAIGN_COLL = (() => {
         </section>`;
   }
 
+  function binderSlotInner(p, ctx, dust, cData) {
+    const esc = ctx.esc;
+    const noStr = String(p.no).padStart(3, '0');
+    const inits = nm => String(nm || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
+    const img = p.ph && !/^data:image\/svg/.test(p.ph)
+      ? `<img src="${esc(p.ph)}" alt="" loading="eager" decoding="async"${p.art && p.art.pos ? ` style="object-position:${esc(p.art.pos)}"` : ''}>`
+      : `<span class="bds-init" aria-hidden="true">${esc(inits(p.name))}</span>`;
+    const rib = p.mk != null ? `<i class="bds-rib m${Math.min(3, p.mk)}" title="${MR_LABEL[Math.min(3, p.mk)]}">${p.mk <= 2 ? ['I', 'II', 'III'][p.mk] : '·'}</i>` : '';
+    const finishLbl = p.owned && p.foilTier ? FOIL_LABEL[p.foilTier] : '';
+    const canCraft = !p.owned && dust >= p.craftCost;
+    const footTxt = p.owned
+      ? (finishLbl
+        ? `${finishLbl} · ${p.hof.runs ? `${p.hof.bestSeats} seats` : `${p.prog.a}/${p.prog.h} honours`}`
+        : (p.hof.runs ? `${p.hof.bestSeats} best seats · ${p.prog.a}/${p.prog.h} honours` : `Collected · ${p.prog.a}/${p.prog.h} honours`))
+      : (canCraft ? `Ready · ${p.craftCost} Dust` : `${p.isVault ? 'Vault' : 'Craft'} · ${p.craftCost} Dust`);
+    const sAct = p.owned ? activeSetOf(p.id, cData) : null, sDone = sAct ? [sAct] : [];
+    return `<span class="bds-in">
+      <span class="bds-top"><span class="bds-no num">#${noStr}</span>${p.id === 'mark_latham'
+        ? `<span class="bds-g g-${p.rar} g-lplate" title="${starText(p.rar)} (L plate)" aria-label="${starText(p.rar)}, L plate"><svg class="lp-l" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.6 3.2h3.1v10.3h5.7v3.3H5.6z"/></svg></span>`
+        : `<span class="bds-g g-${p.rar}" title="${starText(p.rar)}" aria-label="${starText(p.rar)}">${starRow(p.rar)}</span>`}</span>
+      <span class="bds-art">${img}${sDone.length ? `<span class="bds-set" title="Set complete: ${esc(sDone.map(S => S.n).join(', '))}">Set</span>` : ''}${!p.owned ? `<span class="bds-veil${p.isVault ? ' vlt' : ''}" aria-hidden="true"><span>${canCraft ? 'Craft ready' : p.isVault ? 'Vault · ' + p.craftCost : 'Locked'}</span></span>` : ''}${rib}</span>
+      <span class="bds-meta"><b>${esc(p.name)}</b><small>${esc(p.L.sb === 'Nationals' ? 'Nationals' : p.partyName)} · ${esc(p.rarLabel)}</small></span>
+      <span class="bds-foot num${p.owned && p.foilTier ? ' f' + p.foilTier : ''}">${esc(footTxt)}</span>
+    </span>`;
+  }
+
+  function mountBinderSlot(el) {
+    if (!el || !el.classList.contains('bslot') || !bCtx) return;
+    const p = bProfsMap.get(el.dataset.bopen);
+    if (!p) return;
+    el.innerHTML = binderSlotInner(p, bCtx, bDust, bCD);
+    el.classList.remove('bslot');
+    el.style.removeProperty('height');
+  }
+
+  function unmountBinderSlot(el, force) {
+    if (!el || el.classList.contains('bslot')) return;
+    if (!force && document.activeElement && (document.activeElement === el || el.contains(document.activeElement))) return;
+    const h = el.offsetHeight;
+    el.innerHTML = '';
+    el.classList.add('bslot');
+    if (!force && h > 100) el.style.height = h + 'px';
+    else el.style.removeProperty('height');
+  }
+
+  function disconnectBinderGrid() {
+    if (bObs) { bObs.disconnect(); bObs = null; }
+  }
+
+  function mountBinderGrid(rootEl, innEl, ctx) {
+    disconnectBinderGrid();
+    if (ctx) bCtx = ctx;
+    if (!innEl) return;
+    const grid = innEl.querySelector('#bdgrid');
+    if (!grid) return;
+    const scroller = rootEl || document.getElementById('cmp');
+    const rootRect = scroller ? scroller.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+    const topLim = rootRect.top - B_MARGIN, botLim = rootRect.bottom + B_MARGIN;
+    const eligible = [];
+    grid.querySelectorAll('.bd-slot').forEach(el => {
+      if (el.hidden) { unmountBinderSlot(el, true); return; }
+      eligible.push(el);
+    });
+    if (!eligible.length) return;
+    if (typeof IntersectionObserver === 'function') {
+      bObs = new IntersectionObserver(entries => {
+        entries.forEach(en => {
+          if (en.isIntersecting) mountBinderSlot(en.target);
+          else unmountBinderSlot(en.target);
+        });
+      }, { root: scroller || null, rootMargin: `${B_MARGIN}px 0px ${B_MARGIN}px 0px`, threshold: 0 });
+    }
+    eligible.forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.bottom >= topLim && r.top <= botLim) mountBinderSlot(el);
+      else unmountBinderSlot(el);
+      if (bObs) bObs.observe(el);
+    });
+    if (!grid._bfocus) {
+      grid._bfocus = true;
+      grid.addEventListener('focusin', e => {
+        const s = e.target && e.target.closest && e.target.closest('.bd-slot.bslot');
+        if (s) mountBinderSlot(s);
+      });
+    }
+  }
+
+  function openComparePair(aId, bId, api) {
+    state.bOpen = null;
+    state.cmpA = aId;
+    state.cmpB = bId;
+    if (api && api.setView) api.setView('compare');
+  }
+
   // Fast in-place search filter in Binder so typing never loses input focus
   function applyBinderSearch(inn, total) {
     const q = state.bQ.trim().toLowerCase();
@@ -844,6 +926,7 @@ window.CAMPAIGN_COLL = (() => {
     });
     const cnt = document.getElementById('bdcount');
     if (cnt) cnt.innerHTML = `Showing <b class="num">${shown}</b> of ${total} cards${q ? ' matching “' + q.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]) + '”' : ''}`;
+    mountBinderGrid(document.getElementById('cmp'), inn, bCtx);
   }
 
   // the binder turns a page when you switch party or collection status
@@ -948,6 +1031,9 @@ window.CAMPAIGN_COLL = (() => {
     activeSetOf,
     renderBinder,
     renderCompare,
+    mountBinderGrid,
+    disconnectBinderGrid,
+    openComparePair,
     handleClick,
     handleChange,
     handleInput,

@@ -101,7 +101,7 @@ window.CAMPAIGN_DATA = (() => {
     { id: 'DEC_MORTGAGE_BLITZ', n: 'Outer-suburbs digital blitz', cost: 30, cd: 3, max: 3, d: '+1.2 in outer-metro seats; helps clear the housing shortfall.', e: { r: { OUT: 1.2 }, f: ['MORTGAGE_BLITZ'] } },
     { id: 'DEC_UNITY_SUMMIT', n: 'Backbench peace summit', cost: 35, cd: 4, max: 3, d: '+16 caucus unity.', e: { u: 16 } },
     { id: 'DEC_ATTACK_SATURATION', n: 'Attack-ad saturation', cost: 40, cd: 3, max: 3, d: '−1.1 on your strongest rival nationally; costs 5 unity if unity is under 50.', e: { attack: 1.1 } },
-    { id: 'DEC_PREFERENCE_DEAL', n: 'How-to-vote preference deal', cost: 40, cd: 6, max: 2, d: '+2.5 points of preference flow (Greens to Labor, or One Nation to the Coalition); for the Coalition, it also ends the split on the right.', e: { prefDeal: 2.5 } },
+    { id: 'DEC_PREFERENCE_DEAL', n: 'How-to-vote preference deal', cost: 40, cd: 6, max: 2, d: '+2.5 points of preference flow (Greens to Labor, or One Nation to the Coalition), at a cost to caucus unity and swing-seat primary vote; for the Coalition, it also ends the split on the right.', e: { prefDeal: 2.5 } },
     { id: 'DEC_REGIONAL_CONVOY', n: 'Regional and mining listening convoy', cost: 25, costONP: 15, cd: 3, max: 3, d: '+1.5 in rural seats, +0.8 in provincial seats.', e: { r: { RUR: 1.5, PROV: 0.8 } } },
     { id: 'DEC_MEDIA_BLITZ', n: 'Breakfast TV and talkback blitz', cost: 25, cd: 2, max: 4, d: '+2 momentum, and +1 to your odds the next time an answer is a gamble.', e: { m: 2, nextBonus: 1 } },
     { id: 'DEC_FISCAL_RESTRAINT', n: 'Fiscal restraint statement', cost: 35, cd: 6, max: 2, d: 'Turns the 4.85% rates squeeze into rate relief on the horizon; −1 momentum.', e: { m: -1, sp: [['REDUCE', 'RBA_485_SQUEEZE']] } },

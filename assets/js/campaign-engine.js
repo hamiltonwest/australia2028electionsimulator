@@ -221,9 +221,94 @@ window.CAMPAIGN = (() => {
     // traits: one person in both jobs counts once
     const d = mateInfo(st, T.dep, 'dep'), t = T.tre === T.dep ? { fx: [], nat: 0 } : mateInfo(st, T.tre, 'tre');
     T.fx = { dep: d.fx, tre: t.fx }; T.nat = +(d.nat + t.nat).toFixed(2);
+    T.syn = ticketSynergy(st, T.dep, T.tre);
     st.reshuffled = { role, out: old, in: n, turn: st.turn, both };
     const pr = project(st); st.seats = pr.seats; st.nat = pr.nat; st.central = pr.central; save(st);
     return { fx, out: old, in: n, role, usual }; }
+  // ---- ticket synergies: explicit bonuses (and factional lock-in warnings) for Leader + Deputy + Treasurer pairings
+  function ticketSynergy(st, depName, treName) {
+    if (!st || !depName || !treName) return [];
+    const L = ldrOf(st); if (!L) return [];
+    const d = mateInfo(st, depName, 'dep'), t = treName === depName ? d : mateInfo(st, treName, 'tre');
+    const lHome = homeOf(L.name), lFac = facKey(L.name), lPty = partyOf(L.name).k;
+    const out = [];
+    // 1. Broad Church / Coalition Compact
+    if (st.party === 'LNP' && d.party.k !== lPty && ((lHome && d.home && lHome !== d.home) || (d.home && t.home && d.home !== t.home))) {
+      out.push({ id: 'coalition_compact', name: 'Coalition compact', kind: 'good',
+        desc: 'Liberal and Nationals wings paired across states.',
+        fxLabel: '+2 launch unity, +0.18 rural & +0.15 outer metro',
+        launchU: 2, r: { RUR: 0.18, OUT: 0.15 } });
+    } else if (st.party === 'ALP' && lFac && d.fac && lFac !== d.fac) {
+      out.push({ id: 'broad_church', name: 'Broad church balance', kind: 'good',
+        desc: 'Left and Right share the front two spots.',
+        fxLabel: '+2 launch unity, +0.15 inner & +0.18 outer metro',
+        launchU: 2, r: { IN: 0.15, OUT: 0.18 } });
+    }
+    // 2. Economic Heavyweights
+    const econCred = t.traits.some(tr => /econom|credib|budget|treasur|fiscal/i.test(tr.n)) || treUsual(L) === treName;
+    if (econCred) {
+      out.push({ id: 'econ_heavy', name: 'Economic heavyweights', kind: 'good',
+        desc: `${treName} anchors economic credibility.`,
+        fxLabel: '+0.18 outer metro, −3 PP & 20% ledger trim on economic statement',
+        r: { OUT: 0.18 }, treDisc: 3, treTrim: 0.20 });
+    }
+    // 3. National Reach (multi-state ticket)
+    const homes = [...new Set([lHome, d.home, t.home].filter(Boolean))];
+    const extraStates = [d.home, t.home].filter((h, idx, arr) => h && h !== lHome && arr.indexOf(h) === idx);
+    if (homes.length >= 3 || (extraStates.length >= 1 && homes.some(h => !['NSW', 'VIC'].includes(h)))) {
+      const sFx = {}; extraStates.forEach(h => { sFx[h] = 0.25; });
+      out.push({ id: 'national_reach', name: 'National reach', kind: 'good',
+        desc: `Ticket spans ${homes.join(', ')}.`,
+        fxLabel: `${extraStates.length ? `+0.25 in ${extraStates.join(' & ')}, ` : ''}−2 PP on deputy road trip`,
+        s: sFx, depDisc: 2 });
+    }
+    // 4. Factional Lock-in (ALP/LNP all three from exact same faction)
+    const lockIn = (st.party === 'ALP' || st.party === 'LNP') && lFac && d.fac && t.fac && lFac === d.fac && lFac === t.fac;
+    if (lockIn) {
+      out.push({ id: 'factional_lockin', name: 'Factional lock-in', kind: 'warn',
+        desc: 'Leader, deputy and treasurer all hail from the same wing.',
+        fxLabel: '−3 launch unity, +4 starting Political Power',
+        launchU: -3, launchPP: 4 });
+    }
+    // 5. Disciplined Frontbench / Coordinated Ticket
+    const netTrait = (d.nat || 0) + (treName === depName ? 0 : (t.nat || 0));
+    if (!lockIn && treName !== depName && (netTrait >= 0 || !['ALP', 'LNP'].includes(st.party))) {
+      out.push({ id: 'disciplined_front', name: ['ALP', 'LNP'].includes(st.party) ? 'Disciplined frontbench' : 'Coordinated ticket', kind: 'good',
+        desc: 'Distinct deputy and economic lead pulling in the same direction.',
+        fxLabel: '+3 starting Political Power, +1 launch unity',
+        launchPP: 3, launchU: 1 });
+    }
+    return out;
+  }
+  function activeSynergies(st) {
+    if (!st || !st.team) return [];
+    return ticketSynergy(st, st.team.dep, st.team.tre);
+  }
+  // ---- dynamic opponent weekly tours: deterministic 2-state rival tour weighted by battlegrounds
+  const TOUR_STATES = ['NSW', 'VIC', 'QLD', 'WA', 'SA', 'TAS', 'ACT', 'NT'];
+  function rivalTourFor(st, week) {
+    const riv = rivalOf(st);
+    const w = Math.max(1, Math.min(5, week || 1));
+    const prev = st.prevRivTour || [];
+    const baseW = { NSW: 4.5, VIC: 4.0, QLD: 3.8, WA: 2.6, SA: 2.0, TAS: 1.3, ACT: 0.6, NT: 0.7 };
+    if (riv === 'LNP' || riv === 'ONP') { baseW.QLD += 1.2; baseW.WA += 0.6; }
+    if (riv === 'ALP') { baseW.VIC += 0.9; baseW.NSW += 0.7; }
+    if (riv === 'GRN') { baseW.VIC += 1.4; baseW.QLD += 1.0; baseW.NSW += 0.8; }
+    (st.spot || []).forEach(x => { if (baseW[x.st] != null) baseW[x.st] += 1.4; });
+    prev.forEach(s => { if (baseW[s] != null) baseW[s] *= 0.45; });
+    const seed0 = ((st.seed || 1) ^ hash(riv + ':tour:' + w)) >>> 0;
+    let x = seed0 || 1337;
+    const prng = () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; };
+    const pool = TOUR_STATES.slice(), picked = [];
+    for (let k = 0; k < 2 && pool.length; k++) {
+      const tot = pool.reduce((a, s) => a + (baseW[s] || 1), 0);
+      let r = prng() * tot, hit = pool[pool.length - 1];
+      for (const s of pool) { r -= (baseW[s] || 1); if (r <= 0) { hit = s; break; } }
+      picked.push(hit);
+      pool.splice(pool.indexOf(hit), 1);
+    }
+    return picked;
+  }
   // your opponent's ticket and platform: their card's usual deputy, their party's treasurer and its most likely promises
   // the Coalition's deputy is the other party's leader, not the Liberal deputy: the Nationals leader under a Liberal, the Liberal leader under a National (checked 30 November 2026)
   const COALITION_PARTNER = { Liberal: 'Matt Canavan', Nationals: 'Angus Taylor' };
@@ -244,8 +329,12 @@ window.CAMPAIGN = (() => {
     const pool = teamPool(st, ch.owned, ch.mates), okN = n => pool.some(x => x.n === n && !x.lock); if (!okN(ch.dep) || !okN(ch.tre) || !roleOk(ldrOf(st), ch.dep, 'dep') || !roleOk(ldrOf(st), ch.tre, 'tre')) return null;
     // one person can hold both jobs (a deputy who is also treasurer): their traits count once, and both jobs' perks apply
     const dep = mateInfo(st, ch.dep, 'dep'), tre = ch.tre === ch.dep ? { ...mateInfo(st, ch.tre, 'tre'), fx: [], nat: 0 } : mateInfo(st, ch.tre, 'tre');
-    st.team = { dep: dep.n, tre: tre.n, depSt: dep.home, treSt: tre.home, fx: { dep: dep.fx, tre: tre.fx }, nat: +(dep.nat + tre.nat).toFixed(2) };
-    st.platform = ids; st.unity = clamp(st.unity + cost.u + dep.u, 0, 100); st.pp -= cost.pp;
+    const syn = ticketSynergy(st, dep.n, tre.n);
+    const synU = syn.reduce((a, s) => a + (s.launchU || 0), 0);
+    const synM = syn.reduce((a, s) => a + (s.launchM || 0), 0);
+    const synPP = syn.reduce((a, s) => a + (s.launchPP || 0), 0);
+    st.team = { dep: dep.n, tre: tre.n, depSt: dep.home, treSt: tre.home, fx: { dep: dep.fx, tre: tre.fx }, nat: +(dep.nat + tre.nat).toFixed(2), syn };
+    st.platform = ids; st.unity = clamp(st.unity + cost.u + dep.u + synU, 0, 100); st.mom = clamp(st.mom + synM, -10, 10); st.pp = Math.max(0, st.pp - cost.pp + synPP);
     // the platform commits you to stances: answers that match land harder; one that contradicts it is a backflip that sinks the platform
     st.platSt = {}; ids.forEach(id => { const p = POLICIES.find(x => x.id === id); if (p.st) { st.platSt[issOf(p.st)] = p.st.slice(-1); st.stances[issOf(p.st)] = p.st.slice(-1); } });
     st.platOn = true; st.platU = Math.max(0, cost.u);
@@ -253,8 +342,9 @@ window.CAMPAIGN = (() => {
     // the platform is the costed baseline: the rivals' attacks and the late black-hole stories count only what you promise on top of it
     st.ledger.plat = Math.max(0, cost.bn);
     st.riv = rivalOf(st); st.rivT = rivalTicket(st);
+    st.rivTour = rivalTourFor(st, 1);
     st.needSetup = 0; const pr = project(st); st.seats = pr.seats; st.nat = pr.nat; st.central = pr.central; runPolls(st, false); save(st);
-    return { cost, dep, tre }; }
+    return { cost, dep, tre, syn }; }
 
   // ---- your opponent's style: how the rival leader campaigns between the milestones and how they answer them
   const AI = {
@@ -285,10 +375,12 @@ window.CAMPAIGN = (() => {
   const LEDGER = { attack: 20, ugly: 35 };
   const newBn = st => { const L = st.ledger || {}; return Math.max(0, (L.bn || 0) - (L.plat || 0)); };
   function ens(st) { const d = { stances: {}, backflips: 0, ledger: { n: 0, bn: 0 }, debWins: null, doors: { n: 0, t: 0, used: [] }, endorse: [], targets: [], target: null, ppEarned: 0, lo: [], specWarn: false };
-    Object.entries(d).forEach(([k, v]) => { if (st[k] === undefined) st[k] = v; }); const L = C.leaders.find(l => l.id === st.leader); if (L && L.sb === 'Nationals') { st.nats = null; if (st.pact == null) st.pact = 60; } else if (st.pact === undefined) st.pact = null; return st; }
+    Object.entries(d).forEach(([k, v]) => { if (st[k] === undefined) st[k] = v; }); const L = C.leaders.find(l => l.id === st.leader); if (L && L.sb === 'Nationals') { st.nats = null; if (st.pact == null) st.pact = 60; } else if (st.pact === undefined) st.pact = null;
+    if (st.phase === 'CAMPAIGN' && (!Array.isArray(st.rivTour) || !st.rivTour.length)) { const wk = st.T ? Math.min(5, Math.ceil((st.turn || 1) / (st.T / 5))) : 1; st.rivTour = rivalTourFor(st, wk); }
+    return st; }
   function histPush(st, t) { st.hist.push({ t, s: st.poll.seats[st.party], v: st.poll.nat[st.party], pp: st.pp, c: st.seats[st.party], u: Math.round(st.unity), m: st.mom });
     (st.spot || []).forEach(x => { x.h.push({ t, v: x.v }); }); }
-  function startCampaign(st) { st.minUnity = st.unity; const g = ppGain(st); st.pp += g; st.ppEarned = (st.ppEarned || 0) + g; st.queue.push('VENUE'); st.needTour = 1; st.needTarget = 1; if (!st.platform) st.needSetup = 1; }
+  function startCampaign(st) { st.minUnity = st.unity; const g = ppGain(st); st.pp += g; st.ppEarned = (st.ppEarned || 0) + g; st.queue.push('VENUE'); st.needTour = 1; st.needTarget = 1; st.rivTour = rivalTourFor(st, 1); if (!st.platform) st.needSetup = 1; }
 
   // ---- sandbox bridge
   function addPty(obj, p, v) { obj[p] = (obj[p] || 0) + v; }
@@ -320,7 +412,11 @@ window.CAMPAIGN = (() => {
     if (leads && (st.platform || st.team)) { const M = (window.TRAITS || {}).M || {}, add = (m, v) => { if (!v) return; if (m.startsWith('st:')) pushDemo({ st: m.slice(3) }, st.party, v); else if (M[m] != null) pushDemo({ f: M[m] }, st.party, v); };
       (st.platOn === false ? [] : st.platform || []).forEach(id => { const p = POLICIES.find(x => x.id === id); if (!p) return; const k = PLAT_K * (fitOf(p, st.party) < 0 ? 0.8 : 1); p.fx.forEach(([m, v]) => add(m, +(v * k).toFixed(3))); });
       if (st.team && st.team.fx) [...(st.team.fx.dep || []), ...(st.team.fx.tre || [])].forEach(([m, v]) => add(m, v));
-      if (st.team && st.team.nat) { const g = grpOf(st.party); if (g != null && g >= 0) x.d[g] = +((x.d[g] || 0) + st.team.nat).toFixed(3); } }
+      if (st.team && st.team.nat) { const g = grpOf(st.party); if (g != null && g >= 0) x.d[g] = +((x.d[g] || 0) + st.team.nat).toFixed(3); }
+      activeSynergies(st).forEach(sy => {
+        if (sy.r) Object.entries(sy.r).forEach(([k, v]) => pushDemo({ rg: C.RG[k] }, st.party, v));
+        if (sy.s) Object.entries(sy.s).forEach(([k, v]) => pushDemo({ st: k }, st.party, v));
+      }); }
     // preference flows: campaign shifts, spirits and the leader's perk; static spirit effects count relative to the starting set
     const pf = { ...a.pf }, sgn = (ids, w) => ids.forEach(id => { const s = spirit(id); if (s && s.pf) Object.entries(s.pf).forEach(([k, v]) => pf[k] = (pf[k] || 0) + w * v); });
     sgn(st.spirits, 1); sgn(C.startSpirits, -1);
@@ -337,6 +433,54 @@ window.CAMPAIGN = (() => {
   function seatsBy(central) { const c = { ALP: 0, LNP: 0, GRN: 0, ONP: 0, IND: 0, KAP: 0, DEM: 0, OTH: 0 }; central.forEach(w => { c[keyOf(w)]++; }); return c; }
   function natBy(nat) { const N = window.APP.NATI, k = csa(), kg = kapG(), dg = demG(); return { ALP: nat[0], LNP: nat[1] + (N >= 0 ? nat[N] : 0), GRN: nat[2], ONP: nat[3], IND: nat[4] + (k >= 0 ? nat[k] : 0), KAP: kg >= 0 ? (nat[kg] || 0) : 0, DEM: dg >= 0 ? (nat[dg] || 0) : 0 }; }
   function project(st, shift) { const r = window.APP.project(buildS(st, null, shift)); return { central: r.central, seats: seatsBy(r.central), nat: natBy(r.nat), margin: r.margin }; }
+  function senWorkability(party, o) {
+    const lg = (o.ALP || 0) + (o.GRN || 0), co = (o.LNP || 0) + (o.ONP || 0);
+    if (party === 'ALP') {
+      if (o.ALP >= 39) return { label: 'Clear Labor control', cls: 'up', detail: `Labor holds ${o.ALP} of 76 seats outright.` };
+      if (lg >= 39) return { label: 'Workable progressive Senate', cls: 'up', detail: `Labor + Greens reach ${lg} seats (39 needed to pass bills).` };
+      if (co >= 39) return { label: 'Hostile Senate', cls: 'dn', detail: `Coalition + One Nation hold ${co} seats and can block legislation.` };
+      return { label: 'Balance of power crossbench', cls: 'mid', detail: `Labor + Greens sit on ${lg}: crossbench holds the deciding ${39 - lg} vote${39 - lg === 1 ? '' : 's'}.` };
+    }
+    if (party === 'LNP') {
+      if (o.LNP >= 39) return { label: 'Clear Coalition control', cls: 'up', detail: `Coalition holds ${o.LNP} of 76 seats outright.` };
+      if (co >= 39) return { label: 'Workable right-wing Senate', cls: 'up', detail: `Coalition + One Nation reach ${co} seats (39 needed).` };
+      if (lg >= 39) return { label: 'Hostile Senate', cls: 'dn', detail: `Labor + Greens hold ${lg} seats and can block your agenda.` };
+      return { label: 'Balance of power crossbench', cls: 'mid', detail: `Coalition + One Nation sit on ${co}: crossbench holds the deciding ${39 - co} vote${39 - co === 1 ? '' : 's'}.` };
+    }
+    if (party === 'GRN') {
+      if (lg >= 39 && o.ALP < 39) return { label: 'Greens hold balance of power', cls: 'up', detail: `Labor (${o.ALP}) needs the Greens (${o.GRN}) to pass bills (${lg} combined).` };
+      if (o.ALP >= 39) return { label: 'Labor outright control', cls: 'mid', detail: `Labor reaches ${o.ALP} seats without needing Greens votes.` };
+      return { label: co >= 39 ? 'Conservative majority' : 'Fragmented crossbench', cls: co >= 39 ? 'dn' : 'mid', detail: `Labor + Greens hold ${lg}; Coalition + One Nation hold ${co}.` };
+    }
+    if (party === 'ONP') {
+      if (co >= 39 && o.LNP < 39) return { label: 'One Nation holds leverage', cls: 'up', detail: `Coalition (${o.LNP}) needs One Nation (${o.ONP}) to reach ${co} seats.` };
+      return { label: lg >= 39 ? 'Progressive majority' : 'Split Senate', cls: lg >= 39 ? 'dn' : 'mid', detail: `Coalition + One Nation hold ${co}; Labor + Greens hold ${lg}.` };
+    }
+    return { label: lg >= 39 ? 'Labor + Greens control' : co >= 39 ? 'Coalition + One Nation control' : 'Crossbench balance of power', cls: lg < 39 && co < 39 ? 'up' : 'mid', detail: `Crossbench holds ${o.OTH} seats (Labor+Greens ${lg}, Coalition+ON ${co}).` };
+  }
+  function formatSenate(st, tot, contArr, wonArr) {
+    const APP = window.APP, SK = APP.SK || [], nm = APP.senNames || [];
+    const o = { ALP: 0, LNP: 0, GRN: 0, ONP: 0, OTH: 0 }, cont = { ALP: 0, LNP: 0, GRN: 0, ONP: 0, OTH: 0 }, won = { ALP: 0, LNP: 0, GRN: 0, ONP: 0, OTH: 0 }, cross = [];
+    SK.forEach((k, i) => {
+      const q = k === 'COA' || k === 'NAT' ? 'LNP' : k === 'ON' ? 'ONP' : ['ALP', 'GRN'].includes(k) ? k : 'OTH';
+      const v = tot[i] || 0; o[q] += v;
+      if (contArr) cont[q] += contArr[i] || 0;
+      if (wonArr) won[q] += wonArr[i] || 0;
+      if (q === 'OTH' && v > 0) cross.push([nm[i] || k, v]);
+    });
+    const side = st.party === 'ALP' || st.party === 'GRN' ? o.ALP + o.GRN : st.party === 'LNP' || st.party === 'ONP' ? o.LNP + o.ONP : null;
+    const w = senWorkability(st.party, o);
+    return { ...o, cont, won, cross, side, ctl: side != null && side >= 39, verdict: w.label, verdictCls: w.cls, verdictDetail: w.detail };
+  }
+  function projectSenate(st) {
+    const APP = window.APP;
+    if (!APP || !APP.projectSenate) return null;
+    try {
+      const raw = APP.projectSenate(buildS(st));
+      const f = formatSenate(st, raw.tot, raw.cont, raw.won);
+      return { ...f, dd: !!raw.dd, contested: raw.dd ? 76 : 40, continuing: raw.dd ? 0 : 36 };
+    } catch (e) { return null; }
+  }
   // ---- seats to watch: three close seats for your party, one you hold, one you are chasing and the next closest, each with its own local poll
   const mineG = (st, g) => keyOf(g) === st.party;
   function pickSpots(st, pr) {
@@ -503,7 +647,16 @@ window.CAMPAIGN = (() => {
       else if (st.pact != null) { const dp = -0.8 * dn; if (Math.abs(dp) >= 1) { st.pact = clamp(st.pact + dp, 0, 100); out.push(['Coalition agreement', Math.round(dp), dp > 0, 'nt']); } } }
     if (e.pf) Object.entries(e.pf).forEach(([k, v]) => { a.pf[k] = (a.pf[k] || 0) + v; out.push([PFL[k], v, pfGood(k, own, v), 'pf']); });
     if (e.prefDeal) { const k = own === 'ALP' ? 'grn' : 'on'; a.pf[k] += e.prefDeal; out.push([PFL[k], e.prefDeal, pfGood(k, own, e.prefDeal), 'pf']);
-      if (ctx.decision && e.prefDeal > 0 && own === 'LNP') ['THREE_WAY_RIGHT_FRACTURE', 'RIGHT_WING_CIVIL_WAR', 'CONSERVATIVE_TRUCE'].forEach(id => { if (mutate(st, 'FORCE', id)) out.push(['Ended: ' + spirit(id).n, 0, true, 'sp']); }); }
+      if (ctx.decision && e.prefDeal > 0) {
+        if (own === 'LNP') {
+          ['THREE_WAY_RIGHT_FRACTURE', 'RIGHT_WING_CIVIL_WAR', 'CONSERVATIVE_TRUCE'].forEach(id => { if (mutate(st, 'FORCE', id)) out.push(['Ended: ' + spirit(id).n, 0, true, 'sp']); });
+          vote('r', 'IN', 'LNP', -0.55); st.unity = clamp(st.unity - 4, 0, 100); out.push(['Caucus unity (moderate friction)', -4, false, 'u']);
+        } else if (own === 'ALP') {
+          vote('r', 'OUT', 'ALP', -0.45); vote('r', 'RUR', 'ALP', -0.4); st.unity = clamp(st.unity - 3, 0, 100); out.push(['Caucus unity (suburban & bush unease)', -3, false, 'u']);
+        } else {
+          vote('n', null, own, -0.35); st.unity = clamp(st.unity - 3, 0, 100); out.push(['Caucus unity (base friction)', -3, false, 'u']);
+        }
+      } }
     if (e.attack) { const riv = rivalOf(st);
       addPty(a.n, riv, -e.attack * scale()); out.push(['National · ' + C.PARTIES_N(riv), -e.attack * scale(), true, 'v']); if (st.unity < 50) { st.unity -= 5; out.push(['Caucus unity', -5, false, 'u']); } }
     if (e.u) { st.unity = clamp(st.unity + e.u, 0, 100); out.push(['Caucus unity', e.u, e.u > 0, 'u']); }
@@ -558,6 +711,22 @@ window.CAMPAIGN = (() => {
     if (st.unity < 40 && st.unity >= 20) { addPty(a.n, own, -0.4 * VSCALE); st.mom = clamp(st.mom - 1, -10, 10); out.push('Frontbench leaks to the press gallery cost you votes and a point of momentum.'); }
     // the tour: touring states get a daily lift; a hard tour builds momentum and burns stamina
     st.tour.forEach(s => { const o = a.s[s] = a.s[s] || {}; addPty(o, own, st.tourHard ? 0.15 : 0.1); });
+    // dynamic opponent weekly tour: contest their states to blunt their gain, or leave them uncontested
+    const riv = rivalOf(st), rt = st.rivTour || [];
+    if (rt.length) {
+      const rk = dOf(st).rival, matched = [];
+      rt.forEach(s => {
+        const o = a.s[s] = a.s[s] || {};
+        if (st.tour.includes(s)) { addPty(o, riv, 0.04 * rk); addPty(o, own, 0.04); matched.push(s); }
+        else addPty(o, riv, 0.11 * rk);
+      });
+      const wkLen = st.T / 5;
+      if ((st.turn - 1) % wkLen === 0) {
+        const R = incOf(riv), rName = R ? R.name.split(' ').slice(-1)[0] : C.PARTIES_N(riv);
+        if (matched.length) out.push(`Head-to-head with ${rName} in ${matched.join(' and ')}: your presence blunts their tour push.`);
+        else out.push(`${rName} campaigns uncontested in ${rt.join(' and ')} while you target ${st.tour.join(' and ')}.`);
+      }
+    }
     if (st.tourHard) st.mom = clamp(st.mom + 1, -10, 10);
     st.stamina = clamp(st.stamina - (st.tourHard ? 7 : 3), 0, 100);
     if (st.stamina < 30 && rnd(st) < 0.3) { addPty(a.n, own, -0.4 * VSCALE); st.mom = clamp(st.mom - 1, -10, 10); out.push('A tired leader fluffs a line on live television (stamina is low).'); }
@@ -746,7 +915,7 @@ window.CAMPAIGN = (() => {
         if (st.specWarn) { setFlag(st, 'SPEC_DONE'); st.specWarn = false; st.queue.push('SPEC'); notes.push('Leadership whispers have boiled over: backbenchers are moving a snap spill motion.'); }
         else { st.specWarn = true; notes.push('Warning: caucus unity is under 30. Lift unity to 30+ on your next turn or face a leadership spill.'); }
       } else if (st.unity >= 30 && st.specWarn) { st.specWarn = false; notes.push('Caucus nerves steady: leadership talk subsides for now.'); }
-      if (st.turn % wk === 0 && st.turn < st.T) { st.review = st.turn / wk; st.needTour = 1; }
+      if (st.turn % wk === 0 && st.turn < st.T) { st.review = st.turn / wk; st.needTour = 1; st.prevRivTour = (st.rivTour || []).slice(); st.rivTour = rivalTourFor(st, st.review + 1); }
       // after a backfire, a gaffe or a clash, the morning-after card
       if ((ok === false || entry.clash || notes.some(n => /fluffs a line/.test(n))) && rnd(st) < 0.6 && st.turn - (st.lastRecover || -9) >= 3 && !st.queue.includes('RECOVER')) { st.queue.push('RECOVER'); st.lastRecover = st.turn; }
       st.turn++;
@@ -825,15 +994,24 @@ window.CAMPAIGN = (() => {
     st.targets.push({ ...t, ok, got: cur }); st.target = null;
     if (ok) { st.pp += 10; st.mom = clamp(st.mom + 1, -10, 10); notes.push('Weekly target met: +10 Political Power and a point of momentum.'); } else notes.push('Weekly target missed.'); }
   function decisionsFor(st) {
-    const L = ldrOf(st);
+    const L = ldrOf(st), syns = activeSynergies(st);
+    const depDisc = syns.reduce((a, s) => a + (s.depDisc || 0), 0);
+    const treDisc = syns.reduce((a, s) => a + (s.treDisc || 0), 0);
+    const treTrim = syns.reduce((m, s) => Math.max(m, s.treTrim || 0), 0.15);
     const T = st.team, mates = T ? [
-      { id: 'DEC_TEAM_DEP', n: `Send ${T.dep} on the road`, d: `+0.6 in ${T.depSt ? stName(T.depSt) : 'their home state'} and +1 momentum: your deputy works the marginals at home.`, cost: 4, cd: 4, max: 3, e: { s: { [T.depSt || 'NSW']: 0.6 }, m: 1 } },
-      { id: 'DEC_TEAM_TRE', n: `${T.tre}’s economic statement`, d: 'Trims 15% off the promises ledger, +0.3 in outer metro seats and +1 momentum.', cost: 5, cd: 5, max: 2, e: { ledger: -0.15, r: { OUT: 0.3 }, m: 1 } }] : [];
+      { id: 'DEC_TEAM_DEP', cat: 'ticket', n: `Send ${T.dep} on the road`, d: `+0.6 in ${T.depSt ? stName(T.depSt) : 'their home state'} and +1 momentum: your deputy works the marginals at home.${depDisc ? ` (${depDisc} PP synergy discount applied.)` : ''}`, cost: Math.max(12, 20 - depDisc), cd: 4, max: 3, e: { s: { [T.depSt || 'NSW']: 0.6 }, m: 1 } },
+      { id: 'DEC_TEAM_TRE', cat: 'ticket', n: `${T.tre}’s economic statement`, d: `Trims ${Math.round(treTrim * 100)}% off the promises ledger, +0.3 in outer metro seats and +1 momentum.${treDisc ? ` (${treDisc} PP synergy discount applied.)` : ''}`, cost: Math.max(15, 25 - treDisc), cd: 5, max: 2, e: { ledger: -treTrim, r: { OUT: 0.3 }, m: 1 } }] : [];
+    const prefDesc = st.party === 'LNP'
+      ? '+2.5 points of One Nation preferences to the Coalition and ends the split on the right. Friction: −0.55 in inner metro and −4 unity as moderates bristle.'
+      : st.party === 'ALP'
+        ? '+2.5 points of Greens preferences to Labor. Friction: −0.45 in outer metro, −0.4 in rural seats and −3 unity.'
+        : '+2.5 points of preference flow on your flank. Friction: −0.35 national primary and −3 unity among purists.';
     return C.decisions.concat(mates).filter(d => (!d.party || d.party === st.party) && (!d.rally || L.rally || (L.id === 'barnaby_joyce' && st.flags.includes('SPILL_HANSON_BLESSING')))).map(d => {
       const u = st.dec[d.id] || { n: 0, last: -99 }; let cost = st.party === 'ONP' && d.costONP ? d.costONP : d.cost; if (L.disc && L.disc[d.id]) cost = Math.round(cost * L.disc[d.id]);
       const wait = Math.max(0, u.last + d.cd - st.turn, (d.from || 0) - st.turn), left = d.max - u.n, eff = Math.pow(0.6, u.n);
       const natCoa = d.id === 'DEC_NATS_PEACE' && st.pact != null && st.nats == null;
-      return { ...d, ...(natCoa ? { d: '+20 Coalition agreement; +4 unity.', e: { pact: 20, u: 4 } } : {}), cost, wait, left, eff, can: st.phase === 'CAMPAIGN' && !st.revolt && !st.queue.length && st.pp >= cost && !wait && left > 0 }; });
+      const prefOv = d.id === 'DEC_PREFERENCE_DEAL' ? { d: prefDesc } : {};
+      return { ...d, ...(natCoa ? { d: '+20 Coalition agreement; +4 unity.', e: { pact: 20, u: 4 } } : {}), ...prefOv, cost, wait, left, eff, can: st.phase === 'CAMPAIGN' && !st.revolt && !st.queue.length && st.pp >= cost && !wait && left > 0 }; });
   }
   function enact(st, id) {
     const d = decisionsFor(st).find(x => x.id === id); if (!d || !d.can) return null;
@@ -912,9 +1090,11 @@ window.CAMPAIGN = (() => {
     const nat = project(st).nat;
     const spots = (st.spot || []).map(x => ({ n: x.n, st: x.st, inc: x.inc, poll: x.v, win: key(R.likely[x.i]), mine: key(R.likely[x.i]) === st.party }));
     // the Senate, from the same full count: Labor and the Greens on the left, the Coalition and One Nation on the right; 39 controls it
-    let sen = null; try { const tot = R.senCentral.tot, SK = APP.SK || [], nm = APP.senNames || [], o = { ALP: 0, LNP: 0, GRN: 0, ONP: 0, OTH: 0 }, cross = [];
-      SK.forEach((k, i) => { const v = tot[i] || 0; if (!v) return; const q = k === 'COA' ? 'LNP' : k === 'ON' ? 'ONP' : ['ALP', 'GRN'].includes(k) ? k : 'OTH'; o[q] += v; if (q === 'OTH') cross.push([nm[i] || k, v]); });
-      const side = st.party === 'ALP' || st.party === 'GRN' ? o.ALP + o.GRN : st.party === 'LNP' || st.party === 'ONP' ? o.LNP + o.ONP : null; sen = { ...o, cross, side, ctl: side != null && side >= 39 }; } catch (e) { sen = null; }
+    let sen = null; try { const tot = R.senCentral.tot, S2 = APP.D && APP.D.sen2, dd = !!(APP.getS() && APP.getS().dd);
+      const contArr = dd ? null : (S2 && S2.cont ? S2.cont : null);
+      const wonArr = contArr ? tot.map((v, i) => Math.max(0, v - (contArr[i] || 0))) : tot;
+      const f = formatSenate(st, tot, contArr, wonArr);
+      sen = { ...f, dd, contested: dd ? 76 : 40, continuing: dd ? 0 : 36 }; } catch (e) { sen = null; }
     let close = null; try { (R.margin || []).forEach((m, i) => { if (m && (!close || m.m < close.m)) close = { m: m.m, n: D.seats[i].n, st: D.seats[i].st, w: key(m.w) }; }); } catch (e) {}
     const dis = st.disSeat && st.flags.includes('DISENDORSED') ? (() => { const i = D.seats.findIndex(s => s.n === st.disSeat); return i < 0 ? null : { n: st.disSeat, won: key(R.likely[i]) === st.party }; })() : null;
     return { seats, st: stt, rg, hung, gov, spots, sen, close, dis, tpp: +(APP.tpp() * 100).toFixed(1), nat, leaderSeat: si < 0 ? null : sn, leaderSeatWon, tealLNP, pA: R.pA, pC: R.pC, pH: R.pH, likely: R.likely.slice() };
@@ -956,6 +1136,6 @@ window.CAMPAIGN = (() => {
     if (s.phase === 'CAMPAIGN' || s.phase === 'SPILL' || s.phase === 'BYELECTION' || s.phase === 'ELECTION') { const pr = project(s); s.central = pr.central; runPolls(s, false); } return s; } catch (e) { return null; } }
   function clear() { try { localStorage.removeItem(RUNKEY); } catch (e) {} }
 
-  return { tierFor, lever, newRun, role, cardFor, choose, chance, debate, decisionsFor, enact, setTour, election, exit, load, clear, save, project, buildS, ldrOf, ppGain, milestoneTurns, spirit, banked, hall, daily, today, DIFF, dOf, release, scenOf,
-    settle, abandon, mastery, coalitionMate, newBn, LEDGER, AUDIT_T: AUDIT, policiesFor, platformCost, TRE_USUAL, treUsual, partyOf, roleOk, LIKELY, likelyPlatform, likelyTeam, rivalTicket, reshuffle, RESHUFFLE, AUDIT, teamPool, mateInfo, mateOnly, setup, clashOf: (id, ids) => { const p = POLICIES.find(x => x.id === id); return p ? clashOf(p, ids) : null; }, STANCE_L, promiseOf, platOn: st => !!(st.platform && st.platOn !== false), rivalAI, PLAT: { min: PLAT_MIN, max: PLAT_MAX, free: PLAT_FREE, pp: PLAT_PP }, AI, loGet, exportCode, importCode, rivalOf, rivals, incOf, keyOf, dailyScen: () => C.scenarios[(hash('es2028-' + today()) >>> 0) % C.scenarios.length], dailyLeader };
+  return { tierFor, lever, newRun, role, cardFor, choose, chance, debate, decisionsFor, enact, setTour, election, exit, load, clear, save, project, projectSenate, buildS, ldrOf, ppGain, milestoneTurns, spirit, banked, hall, daily, today, DIFF, dOf, release, scenOf,
+    settle, abandon, mastery, coalitionMate, newBn, LEDGER, AUDIT_T: AUDIT, policiesFor, platformCost, TRE_USUAL, treUsual, partyOf, roleOk, LIKELY, likelyPlatform, likelyTeam, rivalTicket, ticketSynergy, activeSynergies, rivalTourFor, reshuffle, RESHUFFLE, AUDIT, teamPool, mateInfo, mateOnly, setup, clashOf: (id, ids) => { const p = POLICIES.find(x => x.id === id); return p ? clashOf(p, ids) : null; }, STANCE_L, promiseOf, platOn: st => !!(st.platform && st.platOn !== false), rivalAI, PLAT: { min: PLAT_MIN, max: PLAT_MAX, free: PLAT_FREE, pp: PLAT_PP }, AI, loGet, exportCode, importCode, rivalOf, rivals, incOf, keyOf, dailyScen: () => C.scenarios[(hash('es2028-' + today()) >>> 0) % C.scenarios.length], dailyLeader };
 })();
