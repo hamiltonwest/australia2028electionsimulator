@@ -4643,11 +4643,25 @@ body{--p-grn-t:#14803d;--p-alp-t:#b3232a;--p-bg:var(--bg);--p-panel:var(--panel)
 
 /* Field notes use the campaign desk's paper, rules and party inks. */
 .seat-dispatch, .tour-brief, .ballot-slip, .seat-call { color:var(--ink); background:var(--bg); }
-.seat-dispatch { padding:.85rem 1rem; margin:.7rem 0; border:1px solid var(--line); border-inline-start:3px solid var(--ec,var(--accent)); }
-.seat-dispatch label { display:flex; flex-wrap:wrap; align-items:baseline; gap:.35rem 1rem; }
-.cmp .seat-dispatch select { max-width:100%; padding:.2rem .35rem; background:transparent; color:inherit; border:0; border-bottom:1px solid var(--line); font:700 1.12rem var(--display,serif); cursor:pointer; }
-.seat-dispatch p { margin:.4rem 0 .15rem; }
-.seat-dispatch small,.ballot-slip small { color:var(--muted); }
+/* Shared electorate card for the campaign desk and weekly tour. */
+.seat-dispatch {
+  margin:.7rem 0; display:grid; grid-template-columns:3.7rem minmax(0,1fr); gap:.2rem .8rem;
+  padding:.45rem .8rem .45rem .45rem; border:1px solid var(--line); border-radius:9px;
+  background:var(--field); box-shadow:0 2px 4px rgba(49,36,12,.08);
+}
+.seat-pin-art {
+  grid-row:span 3; display:grid; place-content:center; justify-items:center;
+  border-radius:6px; color:white; background:linear-gradient(140deg,var(--s1),var(--s2));
+}
+.seat-pin-art .sc-map { width:2.25rem; fill:rgba(255,255,255,.26); }
+.seat-pin-art .me { fill:white; }
+.seat-pin-art .me-r { fill:none; stroke:white; }
+.seat-pin-art b { font:italic 900 1.05rem var(--display); }
+.seat-dispatch label { display:flex; flex-wrap:wrap; align-items:baseline; gap:.15rem .7rem; }
+.seat-dispatch p { margin:0; font:500 .82rem/1.45 var(--body); }
+.seat-dispatch small { color:var(--muted); font:.72rem/1.4 var(--mono); }
+.cmp .seat-dispatch select { max-width:100%; padding:.2rem .35rem; color:inherit; cursor:pointer; border:1px solid var(--line); border-radius:5px; background:var(--panel); font:700 .95rem var(--body); }
+.ballot-slip small { color:var(--muted); }
 .tour-brief { border-block:1px solid var(--line); padding:.8rem 0; }
 .tour-brief h4 { margin:0 0 .55rem; font:700 1.3rem var(--display,serif); }
 .tour-brief dl { margin:0; display:grid; grid-template-columns:max-content 1fr; align-items:baseline; gap:.4rem 1rem; }
@@ -4671,23 +4685,5 @@ body{--p-grn-t:#14803d;--p-alp-t:#b3232a;--p-bg:var(--bg);--p-panel:var(--panel)
 @keyframes seat-call-in { from { opacity:0; transform:translateY(4px); } }
 @keyframes ballot-ink { from { transform:scaleX(0); } }
 
-/* The tour's pinned seat uses the same state artwork as the itinerary cards. */
-.tv2 .seat-dispatch {
-  display:grid; grid-template-columns:3.7rem minmax(0,1fr); gap:.2rem .8rem;
-  padding:.45rem .8rem .45rem .45rem; border:1px solid var(--line); border-radius:9px;
-  background:var(--field); box-shadow:0 2px 4px rgba(49,36,12,.08);
-}
-.tour-pin-art {
-  grid-row:span 3; display:grid; place-content:center; justify-items:center;
-  border-radius:6px; color:white; background:linear-gradient(140deg,var(--s1),var(--s2));
-}
-.tour-pin-art .sc-map { width:2.25rem; fill:rgba(255,255,255,.26); }
-.tour-pin-art .me { fill:white; }
-.tour-pin-art .me-r { fill:none; stroke:white; }
-.tour-pin-art b { font:italic 900 1.05rem var(--display); }
-.tv2 .seat-dispatch label { gap:.15rem .7rem; }
-.tv2 .seat-dispatch p { margin:0; font:500 .82rem/1.45 var(--body); }
-.tv2 .seat-dispatch small { font:.72rem/1.4 var(--mono); }
-.cmp .tv2 .seat-dispatch select { border:1px solid var(--line); border-radius:5px; background:var(--panel); font:700 .95rem var(--body); }
 .tv2 .tour-key { display:flex; align-items:baseline; gap:8px; line-height:1.5; }
 .tv2 .tour-key-dot { flex:0 0 12px; height:12px; align-self:flex-start; margin-top:calc(.75em - 6px); border-radius:50%; background:var(--accent); }

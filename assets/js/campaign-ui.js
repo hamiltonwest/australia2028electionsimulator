@@ -606,8 +606,8 @@
     const visits = Object.entries(st.tourWeeks || {}).filter(([, states]) => states.includes(x.st));
     const poll = x.v == null ? 'Outside the top two' : st.iron ? (x.v >= 50 ? 'Leading locally' : 'Trailing locally') : `${x.v.toFixed(1)}% local two-candidate share`;
     const move = !st.iron && x.v != null && previous != null ? ` · ${sgn(x.v - previous, 1)} pts since last reading` : '';
-    const stateArt = view === 'tour' && STCOL[x.st]
-      ? `<span class="tour-pin-art" aria-hidden="true" style="--s1:${STCOL[x.st][0]};--s2:${STCOL[x.st][1]}">${stMini(x.st)}<b>${esc(x.st)}</b></span>` : '';
+    const stateArt = STCOL[x.st]
+      ? `<span class="seat-pin-art" aria-hidden="true" style="--s1:${STCOL[x.st][0]};--s2:${STCOL[x.st][1]}">${stMini(x.st)}<b>${esc(x.st)}</b></span>` : '';
     return `<section class="seat-dispatch">${stateArt}<label><span class="kick">Pinned electorate</span><select data-seat-pin aria-label="Pinned electorate">${st.spot.map(seat => `<option value="${seat.i}"${seat.i === x.i ? ' selected' : ''}>${esc(seat.n)} · ${esc(seat.st)}</option>`).join('')}</select></label>
       <p><b>${esc(poll)}</b>${move}</p><small>Held by ${esc(x.mem || PFULL(x.inc))}${visits.length ? ' · State tour ' + visits.map(([week]) => 'W' + week).join(', ') : ''}</small></section>`;
   }
