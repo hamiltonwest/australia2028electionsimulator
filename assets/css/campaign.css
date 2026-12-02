@@ -1571,6 +1571,9 @@ details.lo-col>summary strong::after{content:' +';font:400 18px var(--mono);colo
 .pk-ov.r-A .pk-msg b{background:linear-gradient(90deg,#ff8fb4,#ffd77a,#8ff0c4,#7ccfff,#c49bff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .pk-ov.r-B .pk-msg b{color:#f7d97c}.pk-ov.r-C .pk-msg b{color:#e9edf0}.pk-ov.r-D .pk-msg b{color:#e0a46a}
 .pk-msg small{display:block;margin-top:4px;font:12px var(--mono);opacity:.75}
+/* the end-of-pack summary fades in under the cards instead of snapping in */
+.pk-ov.revealed .pk-msg>*,.pk-ov.revealed .pk-acts:not([hidden]){animation:pkSumIn .35s ease-out both}
+@keyframes pkSumIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .pk-acts{position:relative;display:flex;gap:10px}.pk-acts[hidden]{display:none}
 .cmp .pk-acts button,.cmp .pk-skip{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 18px;border-radius:21px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.45);font:700 13px var(--mono);cursor:pointer}
 .cmp .pk-skip{min-height:34px;padding:0 14px;font-size:12px;background:none;color:rgba(255,255,255,.8);border-color:rgba(255,255,255,.3)}

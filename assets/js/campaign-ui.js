@@ -2081,11 +2081,17 @@
       const shown = ov.querySelectorAll('.pk-card.shown').length;
       if (shown === ids.length) done();
       else { const rem = ids.length - shown; ov.querySelector('.pk-msg').textContent = `${shown} of ${ids.length} revealed · tap ${rem === 1 ? 'the last card' : 'each card'} to reveal`; } };
-    const done = () => { if (ov.classList.contains('revealed')) return; ov.classList.add('revealed'); setTimeout(collMilestones, 1200); try { if (navigator.vibrate) navigator.vibrate(best === 'A' ? [20, 40, 20, 40, 60] : 20); } catch (e) {}
+    // the summary grows under the cards; pin the cards where they are (the overlay centres its content, so new content would push them up)
+    // and only slide them up, smoothly, by as much as the summary needs to fit on screen
+    const pinStage = () => { const stg = ov.querySelector('.pk-stage'); if (!stg) return () => {}; const pad0 = parseFloat(getComputedStyle(ov).paddingTop) || 0, top0 = stg.offsetTop;
+      ov.style.alignItems = 'start'; ov.style.alignContent = 'start'; ov.style.paddingTop = top0 + 'px';
+      return () => { const over = stg.offsetTop + stg.offsetHeight + pad0 - ov.clientHeight; if (over <= 0) return;
+        if (prefs.motion) ov.style.transition = 'padding-top .45s cubic-bezier(.2,.8,.3,1)'; ov.style.paddingTop = Math.max(pad0, top0 - over) + 'px'; }; };
+    const done = () => { if (ov.classList.contains('revealed')) return; ov.classList.add('revealed'); const settle = pinStage(); setTimeout(collMilestones, 1200); try { if (navigator.vibrate) navigator.vibrate(best === 'A' ? [20, 40, 20, 40, 60] : 20); } catch (e) {}
       const nm = id => (C.leaders.find(L => L.id === id) || {}).name || id, nNew = ids.filter(isNew).length, bal = coll().dust || 0;
       if (vk) { ov.querySelector('.pk-msg').innerHTML = `<b>Vault Legend unlocked!</b>${ids.map(nm).map(esc).join(' · ')}<span class="pk-dust-sum num"><b>−1,000 Card Dust</b> <em>(balance ${bal.toLocaleString()})</em></span><small>Tap the card to flip it · hold to play</small>`;
         const st2 = EC.vaultPackStatus(coll(), C.leaders)[vk], ag = ov.querySelector('.pk-again'); if (ag) { if (st2.left && bal >= EC.VAULT_PACK_COST) ag.innerHTML = `${ICON('star')} Open another (${st2.left} left)`; else ag.remove(); }
-        ov.querySelector('.pk-acts').hidden = false; const sk = ov.querySelector('.pk-skip'); if (sk) sk.remove(); syncNav(curCard); return; }
+        ov.querySelector('.pk-acts').hidden = false; const sk = ov.querySelector('.pk-skip'); if (sk) sk.remove(); syncNav(curCard); settle(); return; }
       const dustDetail = packDust.dupDust ? `+${packDust.sealDust} pack seal + ${packDust.dupDust} duplicates` : `+${packDust.sealDust} pack seal bonus`;
       const breakRows = (packDust.perCard || []).map(item => `<li class="${item.isDup ? 'dup' : 'new'}"><span>${esc(nm(item.id))}</span><em class="num">${item.isDup ? `Duplicate · +${item.dust} Dust` : 'New leader'}</em></li>`).join('');
       ov.querySelector('.pk-msg').innerHTML = `<b>${nNew === 3 ? 'Three new leaders!' : nNew ? nNew + ' new leader' + (nNew === 1 ? '' : 's') : 'Dust Pack Converted'}</b><ul class="pk-break">${breakRows}<li class="seal"><span>Pack seal bonus</span><em class="num">+${packDust.sealDust} Dust</em></li></ul><span class="pk-dust-sum num"><b>+${packDust.totalDust} Card Dust</b> <em>(${dustDetail} · balance ${bal.toLocaleString()})</em></span><small>Tap a card to flip it · hold to play · craft and upgrade foils in the Binder</small>`;
@@ -2097,7 +2103,7 @@
         bulk.textContent = `Quick open remaining (${left})`;
         acts.insertBefore(bulk, acts.lastElementChild);
       }
-      if (acts) acts.hidden = false; const sk = ov.querySelector('.pk-skip'); if (sk) sk.remove(); syncNav(curCard); };
+      if (acts) acts.hidden = false; const sk = ov.querySelector('.pk-skip'); if (sk) sk.remove(); syncNav(curCard); settle(); };
     // bits of foil fly off the strip as it tears
     const shreds = () => { if (!prefs.motion) return; const sr = strip.getBoundingClientRect(), orr = ov.getBoundingClientRect(), box = document.createElement('span'); box.className = 'pk-shreds'; box.setAttribute('aria-hidden', 'true');
       box.style.left = (sr.left - orr.left) + 'px'; box.style.top = (sr.top - orr.top + sr.height / 2) + 'px'; box.style.width = sr.width + 'px';
