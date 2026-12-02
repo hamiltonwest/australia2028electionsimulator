@@ -3672,8 +3672,6 @@ body{--p-grn-t:#14803d;--p-alp-t:#b3232a;--p-bg:var(--bg);--p-panel:var(--panel)
 .cmp-clip .stamp.ok{color:#14803d}.cmp-clip .stamp.no{color:#b3232a}
 .cmp .cmp-decs summary .dec-n{color:var(--bg)}
 .cmp.tbl .ct-dust-chip b{color:#f0ce72}.cmp.tbl .ct-dust-chip b.up{color:#6fd08f}.cmp.tbl .ct-dust-chip b.down{color:#ff8f8f}
-:root[data-theme="dark"] .cmp .su-bar .up b,:root[data-theme="dark"] .cmp .su-bar .up{color:#14803d}:root[data-theme="dark"] .cmp .su-bar .dn b,:root[data-theme="dark"] .cmp .su-bar .dn{color:#b3232a}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cmp .su-bar .up b,:root:not([data-theme="light"]) .cmp .su-bar .up{color:#14803d}:root:not([data-theme="light"]) .cmp .su-bar .dn b,:root:not([data-theme="light"]) .cmp .su-bar .dn{color:#b3232a}}
 .cmp .ct-dust-chip b.up{color:#14803d}
 :root[data-theme="dark"] .coll-n em,:root[data-theme="dark"] .bdv-tag{color:#f0ce72}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .coll-n em,:root:not([data-theme="light"]) .bdv-tag{color:#f0ce72}}
@@ -3687,9 +3685,6 @@ body{--p-grn-t:#14803d;--p-alp-t:#b3232a;--p-bg:var(--bg);--p-panel:var(--panel)
 :root[data-theme="dark"] .cmp .sn b,:root[data-theme="dark"] .cmp .lt-grp{color:var(--pc,var(--muted))}:root[data-theme="dark"] .cmp .su-hd .kick{color:var(--ec)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cmp .sn b,:root:not([data-theme="light"]) .cmp .lt-grp{color:var(--pc,var(--muted))}:root:not([data-theme="light"]) .cmp .su-hd .kick{color:var(--ec)}}
 /* the platform bar is dark on paper and light on the night edition: its gains and losses follow suit */
-.cmp .su-bar .up,.cmp .su-bar .up *{color:#8fe3a8}.cmp .su-bar .dn,.cmp .su-bar .dn *{color:#ff8a8a}
-:root[data-theme="dark"] .cmp .su-bar .up,:root[data-theme="dark"] .cmp .su-bar .up *{color:#14803d}:root[data-theme="dark"] .cmp .su-bar .dn,:root[data-theme="dark"] .cmp .su-bar .dn *{color:#b3232a}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cmp .su-bar .up,:root:not([data-theme="light"]) .cmp .su-bar .up *{color:#14803d}:root:not([data-theme="light"]) .cmp .su-bar .dn,:root:not([data-theme="light"]) .cmp .su-bar .dn *{color:#b3232a}}
 .cmp .su-pol.f1 .sp-fit{color:var(--grn-t)}
 /* white labels on party colours: a touch of shade under the type */
 .cmp .lt-badge.ch:not(.vlt),.cmp .st-def{box-shadow:inset 0 0 0 99px rgba(0,0,0,.34)}
@@ -4051,13 +4046,13 @@ body{--p-grn-t:#14803d;--p-alp-t:#b3232a;--p-bg:var(--bg);--p-panel:var(--panel)
 .cmp.tbl :is(.cmp-build,.tk-x) .sd-fx{font:15px/1.45 var(--body)}
 .cmp.tbl :is(.cmp-build,.tk-x) .sd-perk{border-radius:10px;padding:7px 12px;font:600 13.5px/1.35 var(--body)}
 /* the running tally */
-.cmp.tbl .cmp-build .su-bar{margin:4px 0 12px;padding:10px 14px;border-radius:12px;background:linear-gradient(180deg,#24201a,#14110d);color:#f7f2e4;
-  box-shadow:inset 0 0 0 1px rgba(233,199,90,.5),0 8px 16px -10px rgba(0,0,0,.6)}
-.cmp.tbl .cmp-build .su-bar .sb-i small{color:#d8cfb8;opacity:1}
-.cmp.tbl .cmp-build .su-bar .sb-i b{color:#ffe9a8}
-.cmp.tbl .cmp-build .su-bar .up,.cmp.tbl .cmp-build .su-bar .up *{color:#8fe3a8}
-.cmp.tbl .cmp-build .su-bar .dn,.cmp.tbl .cmp-build .su-bar .dn *{color:#ff9a9a}
-.cmp.tbl .cmp-build .su-auto{border-radius:99px;border:1px solid rgba(233,199,90,.6);background:transparent;color:#ffe9a8}
+.cmp.tbl .cmp-build .su-bar{margin:4px 0 12px;padding:10px 14px;border-radius:12px;background:var(--t-tile-v);color:var(--ink);
+  box-shadow:inset 0 0 0 1px var(--t-meter-l),0 8px 16px -10px var(--t-shade)}
+.cmp.tbl .cmp-build .su-bar .sb-i small{color:var(--muted);opacity:1}
+.cmp.tbl .cmp-build .su-bar .sb-i b{color:var(--t-gold)}
+.cmp.tbl .cmp-build .su-bar .up,.cmp.tbl .cmp-build .su-bar .up *{color:var(--t-good)}
+.cmp.tbl .cmp-build .su-bar .dn,.cmp.tbl .cmp-build .su-bar .dn *{color:var(--t-crit)}
+.cmp.tbl .cmp-build .su-auto{border-radius:99px;border:1px solid currentColor;background:transparent;color:var(--t-gold)}
 /* promises as cards */
 .cmp.tbl .cmp-build .su-cat h4{border-bottom:0;margin:16px 0 8px;color:color-mix(in srgb,var(--t-gold,#c9a227) 60%,var(--ink))}
 .cmp.tbl .cmp-build .su-pols{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
