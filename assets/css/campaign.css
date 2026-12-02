@@ -4581,3 +4581,23 @@ body{--p-grn-t:#14803d;--p-alp-t:#b3232a;--p-bg:var(--bg);--p-panel:var(--panel)
   .cmp:not(.nomotion) .store-pack:is(:hover,:focus-within) .store-art::after { animation:store-foil-pass .72s ease-out both; }
 }
 @keyframes store-foil-pass { to { transform:translateX(110%); } }
+
+/* Keep the Binder breakdowns aligned, with the sets on a full-width shelf. */
+.bd-breakdowns .bd-sets {
+  grid-column:1 / -1;
+  border-top:1px solid var(--line);
+  padding-top:1rem;
+}
+.bd-breakdowns .bd-bkrow {
+  grid-template-columns:minmax(7.5rem, 30%) minmax(0, 1fr) 5ch;
+  font-variant-numeric:tabular-nums;
+}
+.bd-breakdowns .bd-bkn em.bd-done { display:none; }
+.bd-sets .bd-setgrid {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%, 9.5rem),1fr));
+  gap:.6rem;
+}
+@media (max-width:620px) {
+  .bd-sum-head .bd-sum-kpis { width:100%; display:grid; grid-template-columns:repeat(auto-fit,minmax(5rem,1fr)); gap:.75rem .5rem; }
+  .bd-sum-head .bd-sum-kpis span { padding-left:0; border-left:0; }
+}

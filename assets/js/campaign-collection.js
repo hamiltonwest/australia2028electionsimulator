@@ -342,7 +342,7 @@ window.CAMPAIGN_COLL = (() => {
               </div>
             </div>
             <div class="bd-meter" role="progressbar" aria-valuenow="${ownedCount}" aria-valuemin="0" aria-valuemax="${total}" aria-label="${ownedCount} of ${total} leaders collected"><i style="width:${pct}%"></i></div>
-            <p class="bd-packnote">Each honour earns one pack token. Spend it on any series in the store.</p>
+            <p class="bd-packnote">Earn one pack token per honour. Redeem it in the Store.</p>
           </div>
           <div class="bd-breakdowns">
             <div class="bd-bk">
@@ -362,11 +362,11 @@ window.CAMPAIGN_COLL = (() => {
               </button>`).join('')}<button type="button" class="bd-bkrow bd-rrow r-V${state.bRar === 'V' ? ' on' : ''}" data-brar="${state.bRar === 'V' ? 'all' : 'V'}" aria-pressed="${state.bRar === 'V'}">
                 <span class="bd-bkl"><i class="bd-rdiam r-V" aria-hidden="true"></i>Vault Legend</span>
                 <span class="bd-bkbar"><i style="width:${vpTotal ? Math.round(vaultOwned / vpTotal * 100) : 0}%"></i></span>
-                <span class="bd-bkn num">${vaultOwned}/${vpTotal} <em>Vault packs</em></span>
+                <span class="bd-bkn num">${vaultOwned}/${vpTotal}</span>
               </button></div>
             </div>
             <div class="bd-bk bd-sets">
-              <div class="bd-bkh"><strong>Sets</strong><small>${SS.filter(S => S.done).length} of ${SS.length} complete · tap a set to see its cards</small></div>
+              <div class="bd-bkh"><strong>Sets</strong><small>${SS.filter(S => S.done).length} of ${SS.length} complete</small></div>
               <div class="bd-setgrid" role="group" aria-label="Sets">${SS.map(S => { const pct = S.total ? Math.round(S.got / S.total * 100) : 0, on = state.bSet === S.k;
                 return `<button type="button" class="bd-settile${S.done ? ' complete' : ''}${on ? ' on' : ''}" style="--sc:${S.c};--p:${pct}" data-bset="${on ? '' : S.k}" aria-expanded="${on}" aria-label="${esc(S.n)}: ${S.got} of ${S.total} collected${S.done ? ', complete' : ''}">
                   <span class="bst-ring" aria-hidden="true"><b class="num">${S.got}<small>/${S.total}</small></b></span>
