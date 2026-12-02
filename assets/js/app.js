@@ -366,7 +366,13 @@ function registerPhotos(map,credits){
   Object.entries(credits||{}).forEach(([n,cr])=>{if(cr){PHCREDIT[n]=cr;if(PHOTO[n])PHSRC.set(PHOTO[n],cr);}});
   document.querySelectorAll('.ldtiles .ldt').forEach(b=>{const src=map&&map[b.dataset.n];if(src){const p=b.querySelector('.ldpic');if(p)p.innerHTML=`<img src="${src}" alt="" loading="lazy" decoding="async">`;}});
   ldTiles();
+  specPics();
 }
+// speculative candidates are listed before the campaign scripts register their portraits (campaign-vault.js) and card art (card-art.js):
+// swap each placeholder for the portrait, or, for a candidate with no portrait, their Campaign trading-card photo framed on the face
+function specPics(){document.querySelectorAll('#speccands img[data-n]').forEach(img=>{const n=img.dataset.n,ca=window.CARD_ART&&window.CARD_ART[n];
+  const src=PHOTO[n]||(ca&&ca.src);if(!src||img.getAttribute('src')===src)return;img.src=src;img.style.objectPosition=PHOTO[n]?'':(ca.pos||'');});}
+document.addEventListener('DOMContentLoaded',()=>specPics());
 LP.forEach((p,i)=>{const d=document.createElement('div');d.className='ctl ldctl';d.dataset.p=p;const ls=DATA.leaders.filter(l=>l.party===p),names=ls.map(l=>l.name);
   const tile=l=>{const fk=FAC[l.name],c=fk&&FACN[fk]?FACN[fk][1]:(LDCOL[p]||'var(--ink)'),pic=/^No /.test(l.name)?null:phOf(l.name),eff=ldrChg(l);
     return `<button type="button" class="ldt" role="radio" aria-checked="false" data-n="${ldEsc(l.name)}" data-p="${ldEsc(p)}" aria-label="${ldEsc(l.name)}${fk&&FACN[fk]?', '+FACN[fk][0]:''}"><span class="ldpic">${pic?`<img src="${pic}" alt="" loading="lazy" decoding="async">`:'<b aria-hidden="true">—</b>'}</span><i class="ldfac" style="background:${c}"></i><span class="ldn">${ldEsc(ldSur(l.name,names))}</span></button>`;};
@@ -385,7 +391,7 @@ LP.forEach((p,i)=>{const d=document.createElement('div');d.className='ctl ldctl'
     if(e.target.value==='Barnaby Joyce'){const other=p==='Nationals'?'One Nation':p==='One Nation'?'Nationals':null;if(other&&S.ldr[other]==='Barnaby Joyce')S.ldr[other]=other==='One Nation'?'Pauline Hanson':'Matt Canavan';}
     ldrCands();sync();schedule();});});
 ldTiles();
-{const box=$('speccands');if(box){let lastP='';box.innerHTML=SPEC.map((x,k)=>{const h=x.p!==lastP?`<p class="sublbl">${x.p}</p>`:'';lastP=x.p;const pic=phOf(x.n);return h+`<label class="ctl spec"><input type="checkbox" id="spec${k}">${pic?`<img src="${pic}" alt="" loading="lazy">`:''}<span><b>${x.n}</b> <small>${x.pty}, ${x.s}</small><em>${x.note}</em></span></label>`;}).join('');
+{const box=$('speccands');if(box){let lastP='';box.innerHTML=SPEC.map((x,k)=>{const h=x.p!==lastP?`<p class="sublbl">${x.p}</p>`:'';lastP=x.p;const pic=phOf(x.n);return h+`<label class="ctl spec"><input type="checkbox" id="spec${k}">${pic?`<img src="${pic}" alt="" loading="lazy" data-n="${ldEsc(x.n)}">`:''}<span><b>${x.n}</b> <small>${x.pty}, ${x.s}</small><em>${x.note}</em></span></label>`;}).join('');
   SPEC.forEach((x,k)=>$('spec'+k).addEventListener('change',e=>{specSet(x,e.target.checked);
     if(!e.target.checked){if(S.ldr[x.p]===x.n){const cur=DATA.leaders.find(l=>l.party===x.p&&l.sel);S.ldr[x.p]=cur?cur.name:BASE.ldr[x.p];const i=LP.indexOf(x.p);if(i>=0)$('l'+i).value=S.ldr[x.p];}}
     ldrCands();sync();schedule();}));}}
