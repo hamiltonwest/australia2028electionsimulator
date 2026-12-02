@@ -1321,7 +1321,10 @@ window.CAMPAIGN = (() => {
     st.log.push(entry); save(st); return entry;
   }
   // the weekly tour: two states, normal or hard pace
-  function setTour(st, states, hard) { st.tour = states.slice(0, 2); st.tourHard = !!hard; st.needTour = 0; st.review = 0; st.needTarget = 1; targetDue(st); st.cur = drawCard(st); save(st); }
+  function setTour(st, states, hard) {
+    const week = Math.ceil(st.turn / (st.T / 5));
+    st.tourWeeks = { ...st.tourWeeks, [week]: states.slice(0, 2) };
+    st.tour = states.slice(0, 2); st.tourHard = !!hard; st.needTour = 0; st.review = 0; st.needTarget = 1; targetDue(st); st.cur = drawCard(st); save(st); }
   // ---- the pieces around a pick
   // why the seat count moved: your choice, the rivals answering back, the rest of the day's news, and the polls themselves
   function whyOf(st, entry, s0, p1, p2, p3, full) { if (entry.phase === 'SPILL' || entry.phase === 'BYELECTION') return;
@@ -1460,7 +1463,7 @@ window.CAMPAIGN = (() => {
     if (!gov) { const left = seats.ALP + seats.GRN, right = seats.LNP + seats.ONP; gov = right > left ? (seats.ONP > seats.LNP ? 'ONP' : 'LNP') : 'ALP'; }
     const tealLNP = C.TEAL.filter(n => { const i = D.seats.findIndex(s => s.n === n); return i >= 0 && key(R.likely[i]) === 'LNP'; }).length;
     const nat = project(st).nat;
-    const spots = (st.spot || []).map(x => ({ n: x.n, st: x.st, inc: x.inc, poll: x.v, win: key(R.likely[x.i]), mine: key(R.likely[x.i]) === st.party }));
+    const spots = (st.spot || []).map(x => ({ n: x.n, st: x.st, inc: x.inc, poll: x.v, margin: R.margin?.[x.i]?.w === R.likely[x.i] ? R.margin[x.i].m : null, win: key(R.likely[x.i]), mine: key(R.likely[x.i]) === st.party }));
     // the Senate, from the same full count: Labor and the Greens on the left, the Coalition and One Nation on the right; 39 controls it
     let sen = null; try { const tot = R.senCentral.tot, S2 = APP.D && APP.D.sen2, dd = !!(APP.getS() && APP.getS().dd);
       const contArr = dd ? null : (S2 && S2.cont ? S2.cont : null);

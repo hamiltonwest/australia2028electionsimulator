@@ -4643,3 +4643,33 @@ body{--p-grn-t:#14803d;--p-alp-t:#b3232a;--p-bg:var(--bg);--p-panel:var(--panel)
 .bd-series-segs{display:flex;flex-wrap:wrap;gap:0}
 .bd-series-segs .seg{font-size:11.5px;min-height:34px}
 
+
+/* Field notes use the campaign desk's paper, rules and party inks. */
+.seat-dispatch, .tour-brief, .ballot-slip, .seat-call { color:var(--ink); background:var(--bg); }
+.seat-dispatch { padding:.85rem 1rem; margin:.7rem 0; border:1px solid var(--line); border-inline-start:3px solid var(--ec,var(--accent)); }
+.seat-dispatch label { display:flex; flex-wrap:wrap; align-items:baseline; gap:.35rem 1rem; }
+.cmp .seat-dispatch select { max-width:100%; padding:.2rem .35rem; background:transparent; color:inherit; border:0; border-bottom:1px solid var(--line); font:700 1.12rem var(--display,serif); cursor:pointer; }
+.seat-dispatch p { margin:.4rem 0 .15rem; }
+.seat-dispatch small,.ballot-slip small { color:var(--muted); }
+.tour-brief { border-block:1px solid var(--line); padding:.8rem 0; }
+.tour-brief h4 { margin:0 0 .55rem; font:700 1.3rem var(--display,serif); }
+.tour-brief dl { margin:0; display:grid; grid-template-columns:max-content 1fr; align-items:baseline; gap:.4rem 1rem; }
+.tour-brief dt,.brief-archive summary { font:600 .75rem var(--mono); }
+.tour-brief dd { margin:0; }
+.brief-archive { margin:1rem 0; }
+.brief-archive summary { cursor:pointer; padding:.55rem 0; }
+.turn-line { margin:.45rem 0 .8rem; padding-inline-start:.75rem; border-inline-start:2px solid var(--ec,var(--accent)); font-style:italic; }
+.ballot-slip,.seat-call { display:grid; gap:.4rem; margin:1rem 0; padding:1rem 1.2rem; }
+.ballot-slip { max-width:27rem; border:1px solid var(--line); border-block:2px dashed var(--line); background:var(--panel); }
+.ballot-slip strong,.seat-call strong { font:700 clamp(1.35rem,3vw,2rem) var(--display,serif); }
+.ballot-rule { position:relative; height:6px; margin:.45rem 0; background:var(--line); }
+.ballot-rule i { display:block; height:100%; background:var(--seat-ink); transform-origin:left; }
+.ballot-rule::after { content:""; position:absolute; left:50%; top:-4px; height:14px; border-left:2px solid var(--ink); }
+.seat-call { border-block:1px solid var(--line); border-inline-start:5px solid var(--seat-ink); background:linear-gradient(100deg,color-mix(in srgb,var(--seat-ink) 8%,var(--bg)),var(--bg)); }
+.seat-call b { font:700 .8rem var(--mono); letter-spacing:.07em; }
+@media (prefers-reduced-motion:no-preference) {
+  .cmp:not(.nomotion) .seat-call { animation:seat-call-in .28s ease-out both; }
+  .cmp:not(.nomotion) .ballot-rule i { animation:ballot-ink .4s ease-out both; }
+}
+@keyframes seat-call-in { from { opacity:0; transform:translateY(4px); } }
+@keyframes ballot-ink { from { transform:scaleX(0); } }

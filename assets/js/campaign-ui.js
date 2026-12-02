@@ -153,7 +153,7 @@
     if (!open || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Tab') { const f = [...root.querySelectorAll('button:not([disabled]),[href],summary,[tabindex="0"]')].filter(x => x.offsetParent !== null); if (!f.length) return;
       const a = f[0], z = f[f.length - 1]; if (e.shiftKey && (document.activeElement === a || !root.contains(document.activeElement))) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } return; }
-    if (view !== 'game' || !st) return;
+    if (view !== 'game' || !st || e.target.matches?.('select,input,textarea')) return;
     const t = document.activeElement, onCtl = t && t.matches && t.matches('button,summary,a');
     if (!fb) { const k = e.key.toUpperCase(), n = /^[1-6]$/.test(k) ? +k - 1 : LET.indexOf(k); if (n >= 0 && k.length === 1) { const b = inn.querySelectorAll('.cmp-opt')[n]; if (b && !b.disabled) { e.preventDefault(); b.click(); } } }
     else if ((e.key === 'Enter' && !onCtl) || e.key === 'n' || e.key === 'N') { const b = inn.querySelector('[data-a="next"]'); if (b) { e.preventDefault(); b.click(); } } });
@@ -595,6 +595,47 @@
       <div class="gl-tpp-bar"><i style="width:${a.toFixed(1)}%;background:${PC(A)}"></i><i style="width:${(100 - a).toFixed(1)}%;background:${PC(B)}"></i><b></b></div></div>`; }
   // seats to watch: three close seats with their own (noisy) local polls
   const PFULL = p => ({ ALP: 'Labor', LNP: 'the Coalition', ONP: 'One Nation', GRN: 'the Greens', IND: 'an independent', KAP: "Katter's Australian Party", DEM: 'the Australian Democrats' })[p] || p;
+  function pinnedSeat() {
+    const seats = st.spot || [];
+    return seats.find(x => x.i === st.pinnedSeat) || seats[0];
+  }
+  function seatDispatch() {
+    const x = pinnedSeat();
+    if (!x) return '';
+    const history = x.h || [], previous = history.at(-2)?.v;
+    const visits = Object.entries(st.tourWeeks || {}).filter(([, states]) => states.includes(x.st));
+    const poll = x.v == null ? 'Outside the top two' : st.iron ? (x.v >= 50 ? 'Leading locally' : 'Trailing locally') : `${x.v.toFixed(1)}% local two-candidate share`;
+    const move = !st.iron && x.v != null && previous != null ? ` · ${sgn(x.v - previous, 1)} pts since last reading` : '';
+    return `<section class="seat-dispatch"><label><span class="kick">Pinned electorate</span><select data-seat-pin aria-label="Pinned electorate">${st.spot.map(seat => `<option value="${seat.i}"${seat.i === x.i ? ' selected' : ''}>${esc(seat.n)} · ${esc(seat.st)}</option>`).join('')}</select></label>
+      <p><b>${esc(poll)}</b>${move}</p><small>Held by ${esc(x.mem || PFULL(x.inc))}${visits.length ? ' · State tour ' + visits.map(([week]) => 'W' + week).join(', ') : ''}</small></section>`;
+  }
+  function seatCall(x) {
+    if (!x) return '';
+    return `<div class="seat-call" style="--seat-ink:${PC(x.win)}"><span class="kick">XYZ News · Pinned electorate</span><strong>${esc(x.n)}</strong><span>${esc(PN(x.win))} <b>${x.win === x.inc ? 'HOLD' : 'GAIN'}</b>${Number.isFinite(x.margin) ? ' · ' + x.margin.toFixed(1) + ' pt margin' : ''}</span></div>`;
+  }
+  function pinnedResult() {
+    const seat = pinnedSeat();
+    return seat && st.result?.spots?.find(x => x.n === seat.n && x.st === seat.st);
+  }
+  function turnLine(entry) {
+    const w = entry.why;
+    if (entry.phase !== 'CAMPAIGN') return '';
+    if (entry.platBroke) return '<p class="turn-line">Breaking your platform promise cost you its vote and unity bonuses.</p>';
+    if (entry.backflip) return `<p class="turn-line">Reversing your position on ${esc(C.stanceNames[entry.backflip] || entry.backflip)} cost you momentum and caucus support.</p>`;
+    if (!w) return '';
+    const factors = [[w.choice, 'Your choice'], [w.back, 'The rival response'], [w.news, 'The rest of the day’s news'], [w.polls, 'Polling variation']];
+    const [value, subject] = factors.filter(([v]) => Number.isFinite(v)).sort((a,b) => Math.abs(b[0]) - Math.abs(a[0]))[0] || [];
+    if (!value) {
+      if (entry.promise) return `<p class="turn-line">This promise adds about $${entry.promise} billion to the campaign ledger.</p>`;
+      return '';
+    }
+    const offset = entry.pd === 0 ? ', with other shifts cancelling it out' : Math.sign(entry.pd) !== Math.sign(value) ? ', although the overall poll moved the other way' : '';
+    return `<p class="turn-line">${subject} ${value > 0 ? 'lifted' : 'lowered'} your seat projection${st.iron ? '' : ' by ' + Math.abs(value) + (Math.abs(value) === 1 ? ' seat' : ' seats')}${offset}.</p>`;
+  }
+  function ballotSlip(won, votes) {
+    const share = Number.isFinite(votes);
+    return `<section class="ballot-slip" style="--seat-ink:${PC(st.party)}"><span class="kick">Party room · Leadership ballot</span><strong>${share ? (won ? 'Leadership secured' : 'Challenge defeated') : (won ? 'Leadership retained' : 'Leader replaced')}</strong>${share ? `<div class="ballot-rule"><i style="width:${votes}%"></i></div><small>${Number(votes.toFixed(1))}% support · 50% required</small>` : ''}</section>`;
+  }
   function spotRow(x) { const v = x.v, s2 = v == null ? '' : `${v.toFixed(1)}–${(100 - v).toFixed(1)}`;
     const f = (x.h.find(y => y.v != null) || {}).v, d = v != null && f != null ? v - f : null;
     return `<li class="spot ${v == null ? 'out' : v >= 50 ? 'up' : 'dn'}"><span class="sp-name"><b>${esc(x.n)}</b><small>${x.st} · held by ${PFULL(x.inc)}${d != null && Math.abs(d) >= 0.1 ? ` · <span class="${d > 0 ? 'up' : 'dn'}">${sgn(d, 1)} since the start</span>` : ''}</small></span><span class="sp-v">${v == null ? '<small>Not in the top two</small>' : `<b class="num">${s2}</b><small>${v >= 50 ? 'You lead' : 'You trail'}</small>`}</span></li>`; }
@@ -723,7 +764,10 @@
       const wk = st.T / 5, tt = fb.turn, day = fb.phase === 'BYELECTION' ? `By-election · question ${tt} result` : fb.phase === 'SPILL' ? `Spill · question ${tt} result` : `Week ${Math.min(5, Math.ceil(tt / wk))} · day ${((tt - 1) % wk) + 1}`;
       main = `<article class="cmp-clip t-${fb.tone || 'flat'}" style="--ec:${PC(st.party)}"><div class="clip-in"><span class="tone-glyph" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr">${fb.tone === 'up' ? 'A good turn.' : fb.tone === 'dn' ? 'A bad turn.' : 'A neutral turn.'}</span><div class="clip-mast"><span class="xyzlogo">XYZ News</span><span class="clip-date">${fb.dec ? 'Campaign decision' : fb.interrupt ? 'Off the clock' : day}</span>${fb.deb ? `<span class="stamp ${fb.deb.win ? 'ok' : 'no'}">${fb.deb.win ? 'Won the exchange' : 'Lost the exchange'}</span>` : fb.ok === true ? '<span class="stamp ok">It landed</span>' : fb.ok === false ? '<span class="stamp no">It backfired</span>' : ''}${fb.backflip ? '<span class="stamp no">Backflip</span>' : ''}${fb.door === 'timeout' ? '<span class="stamp no">Walked away</span>' : ''}</div>
         <h3 class="clip-hl" tabindex="-1">${esc(fb.dec ? fb.t : (fb.h || fb.t))}</h3>
+        ${turnLine(fb)}
+        ${fb.phase === 'SPILL' && (fb.shift != null || st.failWhy === 'spill') ? ballotSlip(fb.shift != null, st.votes) : fb.card === 'SPEC' && (st.failWhy === 'rolled' || fb.ok === true) ? ballotSlip(fb.ok === true) : ''}
         <div class="clip-play${fb.opt ? '' : ' solo'}">${fb.opt ? `<p class="clip-you"><span class="kick">You played</span><span class="cy-t">${esc(fb.opt)}</span><span class="cy-pip" aria-hidden="true"></span></p>` : ''}${(() => { if (fb.phase === 'BYELECTION') { const m = fb.by && fb.by.res != null ? fb.by.res : fb.bym; return m == null ? '' : `<p class="pd ${m >= 50 ? 'up' : 'dn'}"><b class="num">${m.toFixed(1)}%</b> ${fb.by && fb.by.res != null ? 'Your final two-candidate vote in ' : 'Your two-candidate vote in the latest poll of '}${esc(st.by.seat)}</p>`; }
+          if (fb.phase === 'SPILL') return '';
           const d = fb.pd || 0, n = Math.abs(d), w = n === 1 ? 'seat' : 'seats';
           if (st.iron) return d > 0 ? '<p class="pd up"><b class="num">▲</b> The polls moved your way</p>' : d < 0 ? '<p class="pd dn"><b class="num">▼</b> The polls moved against you</p>' : '<p class="pd"><b class="num">–</b> No clear change in the polls</p>';
           return d > 0 ? `<p class="pd up"><b class="num">+${n}</b> You gain ${n} ${w} in the latest poll</p>` : d < 0 ? `<p class="pd dn"><b class="num">−${n}</b> ${n} ${w} swing${n === 1 ? 's' : ''} away from you in the latest poll</p>` : '<p class="pd"><b class="num">±0</b> No change in your seat count in the latest poll</p>'; })()}</div>
@@ -751,6 +795,7 @@
     const decs = st.phase === 'CAMPAIGN' ? E.decisionsFor(st) : null, decN = decs && !fb ? decs.filter(d => d.can).length : 0;
     return `<div class="cmp-game">${hud()}
       <div class="cmp-grid"><div class="cmp-left">${main}
+        ${st.phase === 'CAMPAIGN' ? seatDispatch() : ''}
         
         ${ticketPanel()}
         ${campaignLog()}
@@ -1040,7 +1085,7 @@
       ${failHon()}<div class="cmp-endbtns"><button type="button" data-a="retry">Try the by-election again</button><button type="button" class="ghost" data-a="new">Pick another leader</button></div></article>`;
     return toolbar() + `<article class="cmp-front"><div class="fp-mast"><span class="xyzlogo">XYZ News</span><span class="fp-ed">Leadership special</span></div>
       <h2 id="cmp-title" class="fp-hl" tabindex="-1">${rolled ? 'Rolled mid-campaign' : 'The spill fails'}</h2><p class="fp-deck">${rolled ? `${esc(L.name)} loses a snap party-room vote in the middle of the campaign. A new leader takes over for the run home.` : `${esc(L.name)} finished on ${Math.round(st.votes)}% in the party-room ballot and goes to the backbench. The ${esc(C.PARTIES[st.party].n)} campaign goes ahead without you.`}</p>
-      <p class="fp-body">${rolled ? 'Caucus unity under 30 invites a challenge. Calling a snap vote is a gamble on unity; buying quiet with Political Power is safer.' : 'You needed 50%. Every question in the spill moves caucus votes: deals with the factions and the Nationals usually buy the most, at a cost to unity.'}</p>
+      ${ballotSlip(false, rolled ? null : st.votes)}<p class="fp-body">${rolled ? 'Caucus unity under 30 invites a challenge. Calling a snap vote is a gamble on unity; buying quiet with Political Power is safer.' : 'You needed 50%. Every question in the spill moves caucus votes: deals with the factions and the Nationals usually buy the most, at a cost to unity.'}</p>
       ${failHon()}<div class="cmp-endbtns"><button type="button" data-a="retry">${rolled ? 'Try again' : 'Try the spill again'}</button><button type="button" class="ghost" data-a="new">Pick another leader</button></div></article>`;
   }
   function vNight() {
@@ -1321,7 +1366,7 @@
           <dt>${SX('unity', 'in')}<span data-info="@unity">Lowest caucus unity</span></dt><dd class="num">${Math.round(st.minUnity)}</dd><dt>${SX('pp', 'in')}<span data-info="@pp">Political Power left</span></dt><dd class="num">${st.pp}</dd></dl></aside></div>
       ${hungOut()}
       <section class="fp-glance">${fig(1, 'The result at a glance', r.sen ? 'Outer ring: the House. Inner ring: the Senate. Solid bands are this election; the faded bands behind them are the chamber before it.' : 'Solid: this election. Faded: 2025.')}${glance({ seats: r.seats, nat: r.nat, central: lastLikely(), tpp: lastLikely() && APP.tpps ? APP.tpps() : null, inner: r.sen ? { ALP: r.sen.ALP, LNP: r.sen.LNP, GRN: r.sen.GRN, ONP: r.sen.ONP, OTH: r.sen.OTH } : null, prevIn: senBefore(), innerLab: 'Senate', chamberCap: r.sen ? 'House, and the Senate inside it' : 'The House' })}</section>
-      <section class="fp-report"><div id="cmpartslot"></div></section>
+      <section class="fp-report">${seatCall(pinnedResult())}<div id="cmpartslot"></div></section>
       ${promiseTracker()}
       ${recap('#')}
       ${momentsOut('#')}
@@ -1503,6 +1548,16 @@
       ${syns.length ? `<div class="tk-syn-sum"><span class="kick">${syns.some(s => s.kind === 'warn') && syns.some(s => s.kind !== 'warn') ? 'Ticket effects' : syns.every(s => s.kind === 'warn') ? 'Anti-synergies' : 'Synergies'}</span>${syns.map(s => `<em class="tk-syn-tag${s.kind === 'warn' ? ' warn' : ''}" title="${esc([s.desc || s.d, s.fxLabel].filter(Boolean).join(' · '))}">${esc(s.name || s.n || '')}</em>`).join('')}</div>` : ''}
       <div class="tk-plat${st.platOn === false ? ' tk-broken' : ''}"><div class="tk-ph2"><span class="kick">Platform</span>${st.platOn === false ? `<b class="tk-bk">Broken: backflip on ${esc(C.stanceNames[st.platBroke] || st.platBroke || '')}</b>` : '<b class="tk-ok">On message</b>'}</div><ul class="tk-pols">${pols.map(p => `<li class="f${p.fitK}"${p.stL ? ` title="Commits you ${esc(p.stL)}"` : ''}>${esc(p.n)}</li>`).join('')}</ul></div>
       ${tkOpen ? `<div class="tk-x"><div class="tk-people">${tkPerson(st.team.dep, 'dep')}${st.team.tre !== st.team.dep ? tkPerson(st.team.tre, 'tre') : ''}</div>${synergyBox(syns, false)}${rshBlock()}${tkDeck()}<div class="tk-rv" style="--rc:${PC(ai.riv)}"><p class="tk-riv-d"><b>${esc(ai.who)} · ${esc(ai.n)}.</b> ${esc(ai.d)}</p>${rivBlock(st.rivT || E.rivalTicket(st), st.platOn === false ? {} : st.platSt || {})}</div></div>` : ''}</section>`; }
+  function weeklyBrief(week) {
+    const previous = (st.targets || []).find(t => t.w === week - 1);
+    const close = (st.spot || []).filter(x => x.v != null).sort((a,b) => Math.abs(a.v - 50) - Math.abs(b.v - 50))[0];
+    const milestone = Object.entries(st.miles || {}).find(([turn]) => +turn >= st.turn && +turn <= week * (st.T / 5));
+    const event = milestone && C.cards.find(c => c.id === milestone[1]);
+    const due = week === 3 ? 'Treasury costs your spending promises at the end of this week.' : event ? event.t : week === 5 ? 'Polling day closes the campaign.' : 'Your weekly target is set when the tour starts.';
+    return `<section class="tour-brief"><h4>Campaign briefing</h4><dl>
+      ${previous ? `<dt>Last week</dt><dd>Weekly target ${previous.ok ? 'met' : 'missed'}${st.iron ? '.' : ' · ' + esc(targetText(previous))}</dd>` : ''}
+      <dt>This week</dt><dd>${esc(due)}</dd>${close ? `<dt>Closest race</dt><dd>${esc(close.n)} · ${esc(close.st)}. You ${close.v >= 50 ? 'lead' : 'trail'}${st.iron ? ' locally.' : ' on ' + close.v.toFixed(1) + '%.'}</dd>` : ''}</dl></section>`;
+  }
   function vTour() {
     const wk = st.T / 5, nextW = Math.min(5, Math.ceil(st.turn / wk));
     const lead = {}, tot = {}, spot = {}; (st.poll.central || []).forEach((g, i) => { const k = APP.D.seats[i].st; tot[k] = (tot[k] || 0) + 1; if (C.PARTIES[st.party].g.includes(g)) lead[k] = (lead[k] || 0) + 1; }); (st.spot || []).forEach(x => { const k = APP.D.seats[x.i].st; spot[k] = (spot[k] || 0) + 1; });
@@ -1510,7 +1565,8 @@
     const rObj = E.incOf ? E.incOf(riv) : null;
     const rSn = rObj ? surname(rObj.name) : PN(riv);
     const rivTour = (st.rivTour && st.rivTour.length ? st.rivTour : (E.rivalTourFor ? E.rivalTourFor(st, nextW) : [])) || [];
-    return toolbar() + `<div class="cmp-game">${hud()}</div>` + (st.review ? weekReview() : '') + `<div class="tour-grid"><section class="cmp-tour tv2" style="--ec:${PC(st.party)}"><div class="tv-in"><header class="tv-hd"><span class="ev-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${EVI.pin}</svg></span><div><div class="kick"><span class="tv-wk">Week ${nextW} of 5</span>The tour</div><h3 class="tour-h" tabindex="-1">Where does the leader go this week?</h3></div></header><div class="tv-body">
+    return toolbar() + `<div class="cmp-game">${hud()}</div>` + (st.review && !st.iron ? `<details class="brief-archive"><summary>Read last week’s XYZ News review</summary>${weekReview()}</details>` : '') + `<div class="tour-grid"><section class="cmp-tour tv2" style="--ec:${PC(st.party)}"><div class="tv-in"><header class="tv-hd"><span class="ev-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${EVI.pin}</svg></span><div><div class="kick"><span class="tv-wk">Week ${nextW} of 5</span>The tour</div><h3 class="tour-h" tabindex="-1">Where does the leader go this week?</h3></div></header><div class="tv-body">
+      ${weeklyBrief(nextW)}${seatDispatch()}
       <p class="q">Pick two states. Your state-level gains there count half again, and you build a little each day you are there. A hard pace adds a point of momentum a day but burns stamina (now ${Math.round(st.stamina)}).</p>
       <div class="tour-states sc-row">${STATES.map(([k, n]) => { const hasRiv = rivTour.includes(k); return `<button type="button" class="tst sc${tourSel.includes(k) ? ' on' : ''}${hasRiv ? ' has-riv' : ''}" data-tour="${k}" aria-pressed="${tourSel.includes(k)}" aria-label="${STNAME[k]}, ${n} seats${st.iron ? '' : `, you lead ${lead[k] || 0}`}${hasRiv ? `, ${rSn} touring here this week` : ''}" style="--pc:${PC(st.party)};--rc:${PC(riv)};--s1:${STCOL[k][0]};--s2:${STCOL[k][1]}"><span class="sc-top" aria-hidden="true"><b class="sc-n num">${n}</b><small>seats</small></span><span class="sc-band" aria-hidden="true">${stMini(k)}<b>${k}</b><small>${STNAME[k]}</small></span>${st.iron ? '<span class="sc-lead" aria-hidden="true"></span>' : `<span class="sc-lead" aria-hidden="true"><span class="sc-bar"><i style="width:${Math.round(100 * (lead[k] || 0) / n)}%"></i></span><small class="tst-lead"><span class="lw">You </span>lead <b class="num">${lead[k] || 0}</b></small></span>`}${hasRiv ? `<span class="tst-riv" title="${esc(rSn)} (${esc(PN(riv))}) is touring ${k} this week"><i aria-hidden="true"></i>${esc(rSn)}</span>` : ''}<span class="sc-stamp" aria-hidden="true">On tour</span>${spot[k] ? `<em class="tst-w" title="${spot[k]} of your seats to watch" aria-label="${spot[k]} of your seats to watch">${spot[k]}</em>` : ''}</button>`; }).join('')}</div>
       ${rivTour.length ? `<p class="tour-note tour-riv-k"><i class="tr-dot" style="background:${PC(riv)}" aria-hidden="true"></i><span class="tr-txt"><b>${esc(rSn)} (${esc(PN(riv))})</b> is touring <b>${rivTour.join(' and ')}</b> this week. Tour a state they visit to contest them head-to-head and blunt their daily gain, or leave them uncontested.</span></p>` : ''}
@@ -1543,7 +1599,7 @@
   function vCount() {
     return toolbar() + `<article class="cmp-front night live-count"><div class="fp-mast"><span class="xyzlogo">XYZ News</span><span class="fp-ed">Election night · live</span></div>
       <h2 id="cmp-title" class="fp-hl sm" tabindex="-1">The count</h2><p class="fp-deck" id="cntclock">Seats are called as each state’s polls close, east to west. Change the speed or skip ahead in the results panel.</p>
-      <div class="cnt-tally" id="cnttally" aria-live="off"></div><div class="cnt-gains" id="cntgains" aria-live="off"><span class="cg-k">Seats changing hands</span><div class="cg-row" id="cntgrow"><span class="cg-none">None called yet</span></div></div><p class="cnt-proj" id="cntproj" role="status" hidden></p><div id="cmpmapslot" class="count-map live"></div>${st.spot && st.spot.length ? `<div class="cnt-spots"><div class="kick">Seats to watch</div><ul id="cntspots" aria-live="polite">${st.spot.map(x => `<li data-i="${x.i}"><b>${esc(x.n)}</b> <small>${x.st}</small> <span>Counting…</span></li>`).join('')}</ul></div>` : ''}${countSenateCard()}
+      <div class="cnt-tally" id="cnttally" aria-live="off"></div><div class="cnt-gains" id="cntgains" aria-live="off"><span class="cg-k">Seats changing hands</span><div class="cg-row" id="cntgrow"><span class="cg-none">None called yet</span></div></div><p class="cnt-proj" id="cntproj" role="status" hidden></p><div id="pinned-call" role="status"></div><div id="cmpmapslot" class="count-map live"></div>${st.spot && st.spot.length ? `<div class="cnt-spots"><div class="kick">Seats to watch</div><ul id="cntspots" aria-live="polite">${st.spot.map(x => `<li data-i="${x.i}"><b>${esc(x.n)}</b> <small>${x.st}</small> <span>Counting…</span></li>`).join('')}</ul></div>` : ''}${countSenateCard()}
       <div class="cmp-endbtns"><button type="button" data-a="verdictgo" id="cntgo" hidden>See the verdict →</button></div></article>`;
   }
   function playCount() {
@@ -1564,7 +1620,9 @@
           if (gains.length !== row._n) { row._n = gains.length; const mine = gains.filter(x => x.now === st.party).length, lost = gains.filter(x => x.was === st.party).length;
             row.innerHTML = gains.slice(-14).reverse().map((x, j) => `<span class="cg-c${j === 0 ? ' new' : ''}${x.now === st.party ? ' up' : x.was === st.party ? ' dn' : ''}" style="--pc:${PC(x.now)};--wc:${PC(x.was)}"><b>${esc(x.n)}</b><small>${esc(PS(x.now))} gain from ${esc(PS(x.was))}</small></span>`).join('');
             const k = row.parentNode.querySelector('.cg-k'); if (k) k.textContent = `Seats changing hands · ${gains.length}${mine || lost ? ` · you +${mine} / −${lost}` : ''}`; } } }
-      (st.spot || []).forEach(x => { if (seen.has(x.i) || (done && !done.has(x.i))) return; seen.add(x.i); const li = document.querySelector('#cntspots li[data-i="' + x.i + '"]'); if (!li) return;
+      (st.spot || []).forEach(x => { if (seen.has(x.i) || (done && !done.has(x.i))) return; seen.add(x.i);
+        if (x.i === pinnedSeat()?.i) { const call = $('pinned-call'); if (call) call.innerHTML = seatCall(pinnedResult()); }
+        const li = document.querySelector('#cntspots li[data-i="' + x.i + '"]'); if (!li) return;
         const k = key(LK[x.i]); li.className = k === st.party ? 'up' : 'dn'; li.querySelector('span').textContent = `${PN(k)} ${x.inc === k ? 'hold' : 'gain'}`; });
       if (!projected) { const top = Object.keys(tally).find(q => tally[q] >= 76); if (top) { projected = true; const pj = $('cntproj'); if (pj) { pj.hidden = false; pj.className = 'cnt-proj ' + (top === st.party ? 'up' : 'dn'); pj.innerHTML = `<span class="kick">XYZ News projects</span> <b>${PNm(top)} majority</b>${done ? ` <small>with ${150 - done.size} seats still to call</small>` : ''}`; } if (live) sfx(top === st.party ? 'good' : 'bad'); } }
       if (live) return;
@@ -2428,7 +2486,11 @@
     setView: v => { view = v; render(); root.scrollTop = 0; focusTitle(); }
   };
   root.addEventListener('input', e => { if (e.target.id === 'ldrq') { ldrQ = e.target.value; applyLF(); return; } if (window.CAMPAIGN_COLL && window.CAMPAIGN_COLL.handleInput(e.target, inn, collCtx())) return; });
-  root.addEventListener('change', e => { if (e.target.id === 'achl') { achL = e.target.value; render(); const f = $('achl'); if (f) f.focus(); return; } if (e.target.id === 'cmpscen') { prefs.scen = e.target.value; savePrefs(); render(); const f = $('cmpscen'); if (f) f.focus(); return; } if (window.CAMPAIGN_COLL && window.CAMPAIGN_COLL.handleChange(e.target, collCtx(), collApi)) return; });
+  root.addEventListener('change', e => { if (e.target.matches('[data-seat-pin]')) {
+      const seat = (st.spot || []).find(x => x.i === Number(e.target.value));
+      if (seat) { st.pinnedSeat = seat.i; E.save(st); const box = e.target.closest('.seat-dispatch'); box.outerHTML = seatDispatch(); inn.querySelector('[data-seat-pin]')?.focus({ preventScroll: true }); }
+      return;
+    } if (e.target.id === 'achl') { achL = e.target.value; render(); const f = $('achl'); if (f) f.focus(); return; } if (e.target.id === 'cmpscen') { prefs.scen = e.target.value; savePrefs(); render(); const f = $('cmpscen'); if (f) f.focus(); return; } if (window.CAMPAIGN_COLL && window.CAMPAIGN_COLL.handleChange(e.target, collCtx(), collApi)) return; });
   root.addEventListener('click', e => {
     if (e.target && e.target.dataset && e.target.dataset.bdclose === 'bg' && window.CAMPAIGN_COLL && window.CAMPAIGN_COLL.state.bOpen) { window.CAMPAIGN_COLL.state.bOpen = null; collApi.rerender(true); return; }
     const b = e.target.closest('button'); if (!b || b.disabled) return;
