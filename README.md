@@ -1,83 +1,132 @@
-# Australia 2028 Election Simulator
+<div align="center">
 
-A seat-by-seat simulator and political campaign game for the next Australian federal election, hosted at [electionsimulator2028.au](https://electionsimulator2028.au).
+# 🇦🇺 Australia 2028 Election Simulator
 
-Play a full interactive **Campaign Mode** from late 2026 through election night 2028, or open the **Election Simulator** to adjust national and state polls, leaders, events and preference flows across all 150 House of Representatives electorates and the Senate.
+**Simulate the next Australian federal election seat by seat, or run the whole campaign yourself.**
 
-The site is built with plain HTML, CSS and vanilla JavaScript — no frontend build step is required to host it.
+[![Play now](https://img.shields.io/badge/Play_now-electionsimulator2028.au-0a7d4f?style=for-the-badge)](https://electionsimulator2028.au)
 
-## Features
+![Seats](https://img.shields.io/badge/House_seats-150-1f6feb)
+![Leaders](https://img.shields.io/badge/Playable_leaders-116-d4a017)
+![Cards](https://img.shields.io/badge/Campaign_cards-500%2B-c0392b)
+![Honours](https://img.shields.io/badge/Honours-215-6f42c1)
+![Stack](https://img.shields.io/badge/Built_with-HTML_·_CSS_·_JS-555)
 
-### Election Simulator
-- **150 House seats & Senate projection**: Seat-level preference counts, demographic and regional swing modelling, Coalition split toggles, and Monte Carlo probability forecasts.
-- **Interactive views**: Geographic electorate map, equal-area hex cartogram, House of Representatives chamber diagram, Wikipedia-style election infobox, fictional **XYZ News** coverage, and an animated election-night live count.
-- **Customisable scenarios**: Adjust national polls, preference flows, party leaders and major political events on the fly.
+</div>
 
-### Campaign Mode
-- **70 playable leaders**: Play as current MPs, senators, former leaders and party figures across Labor, the Coalition, the Nationals, One Nation, the Greens, Teal Independents and Katter's Australian Party — including **5 unlockable Vault leaders** (Paul Keating, John Howard, Gough Whitlam, Robert Menzies and Bob Katter).
-- **Full campaign loop**: 15 opening scenarios, 375+ policy, crisis and milestone cards, leadership spills, by-elections, leaders' debates, doorstop interviews, national spirits, political-power decisions, and hung-parliament kingmaker negotiations on election night.
-- **Progression & collection**: 157 honours/achievements, difficulty modes, and a collectible leader-card binder with custom card art.
+---
 
-## Pages
+## Overview
 
-| File | Description |
+The Australia 2028 Election Simulator has two modes.
+
+- **🗳️ The Sandbox** models all 150 House of Representatives electorates and the Senate. You can change the polls, leaders, events and preference flows, then watch the results come in on election night.
+- **🎯 Campaign Mode** is a political strategy game. You pick a leader, guide them from late 2026 to polling day in 2028, and try to win government.
+
+Every result is a simulation, not a prediction.
+
+---
+
+## 🗳️ The Sandbox
+
+| | |
 |---|---|
-| `index.html` | Main Election Simulator and Campaign Mode |
-| `tier-list.html` | Campaign Mode leader tier list (A to F) based on simulated runs |
-| `how-it-works.html` | Methodology behind the seat model and preference engine |
-| `data.html` | Published opinion polls, MRP baseline and data sources |
-| `about.html` | Project background, data sources and full portrait credits |
-| `balance.html` | Unlinked internal dashboard for automated campaign balance runs |
-| `404.html` | Custom not-found page |
+| **Seat-by-seat model** | Two-candidate-preferred counts for all 150 electorates, with demographic and regional swing, preference flows and an optional Coalition split |
+| **Monte Carlo forecasts** | Repeated simulated elections give the chance of each party winning each seat and forming government |
+| **Senate projection** | A Senate count alongside the House |
+| **Live polling baseline** | National polling average built from published polls and refreshed automatically every day |
+| **Scenarios** | Adjust national and state polls, change party leaders and trigger major political events |
+| **Results views** | Geographic electorate map, equal-area hex cartogram, House chamber diagram, Wikipedia-style infobox and an animated election-night live count |
+| **XYZ News** | Fictional rolling election-night coverage, analysis and kingmaker commentary |
 
-## Project Structure
+---
 
-### Core Simulator (`assets/js/`)
-- `app.js` — Main simulator UI (controls, geographic and hex maps, chamber view, infobox, live count)
-- `engine.js` — Election model (two-candidate-preferred counts, Monte Carlo simulation, Senate count)
-- `sim-data.js` — 150-seat dataset, polls, events, geographic shapes, hex coordinates and portrait metadata
-- `news-text.js` — Dynamic XYZ News election-night headlines, analysis and kingmaker copy
-- `traits.js` — Leader traits and modifiers
-- `chrome.js` / `front.js` — Shared navigation, footer, theme handling and front-page views
+## 🎯 Campaign Mode
 
-### Campaign Mode (`assets/js/`)
-- `campaign-engine.js` — Campaign state machine, turn loop, debates, by-elections, spills, negotiations and headline generation
-- `campaign-ui.js` / `campaign-board.js` — Campaign interface, briefing board and election-night flow
-- `campaign-data.js` – `campaign-data4.js` — Campaign cards, leader-specific options, scenarios, spirits and milestones
-- `campaign-vault.js` — Historical Vault leaders, unique cards and unlock rules
-- `campaign-economy.js` — Campaign economy and balance helpers
-- `campaign-achievements.js` / `campaign-collection.js` / `card-art.js` — Honours, collectible cards and leader card artwork
-- `tierlist-data.js` / `tierlist.js` — Campaign tier list data and rendering
+### Choose your leader
+**116 playable leaders** from Labor, the Liberals, the Nationals, the Greens, One Nation, the Teal independents, Katter's Australian Party and the Australian Democrats. Each one has their own perks, signature moves, personal cards and a unique Honour.
 
-### Styling & Assets
-- `assets/css/site.css` — Site-wide light and dark theme styles
-- `assets/css/campaign.css` — Campaign Mode and collectible card styles
-- `assets/img/` — Favicon, chamber artwork, portraits and card assets
+### 🏛️ Vault Legends
+**18 historical leaders** can be unlocked and played, including Robert Menzies, John Curtin, Ben Chifley, Gough Whitlam, Malcolm Fraser, Bob Hawke, Paul Keating, John Howard, Tim Fischer, Don Chipp and Natasha Stott Despoja.
 
-## Run Locally
+### The campaign
+- **15 opening scenarios** and **500+ cards** covering policy, crises and campaign milestones
+- Leadership spills, by-elections, leaders' debates and doorstop interviews
+- National spirits, political-power decisions and voter blocs to win over
+- Hung-parliament **kingmaker negotiations** on election night
 
-The site has no build step, so serve the repository root with any static file server:
+### Progression
+- **215 Honours** to earn
+- Difficulty modes
+- A collectible **leader-card binder** with custom card art
+- A **tier list** ranking every leader from A to F, based on simulated runs
 
-```bash
-python3 -m http.server 8000
-```
+---
 
-Then open `http://localhost:8000`.
+## 📄 Pages
 
-### Tests
+| Page | What it covers |
+|---|---|
+| [`index.html`](https://electionsimulator2028.au) | The Sandbox and Campaign Mode |
+| [`tier-list.html`](https://electionsimulator2028.au/tier-list.html) | Campaign Mode leader tier list |
+| [`how-it-works.html`](https://electionsimulator2028.au/how-it-works.html) | How the seat model and preference engine work |
+| [`data.html`](https://electionsimulator2028.au/data.html) | Published opinion polls, the MRP baseline and data sources |
+| [`about.html`](https://electionsimulator2028.au/about.html) | Project background, data sources and full portrait credits |
 
-```bash
-node --test assets/js/campaign-economy.test.js
-```
+---
 
-## Publish on GitHub Pages
+## 🧩 Project Structure
 
-1. Push the repository (including `.github/workflows/pages.yml` and `.nojekyll`) to GitHub.
-2. Under **Settings → Pages**, set **Source** to **GitHub Actions**.
-3. Push to `main`. The GitHub Actions workflow publishes the site automatically.
-4. To use a custom domain, update `CNAME` and configure it under **Settings → Pages → Custom domain**.
+<details>
+<summary><b>Sandbox</b> (<code>assets/js/</code>)</summary>
 
-## Notes & Credits
+| File | Purpose |
+|---|---|
+| `app.js` | Main simulator interface: controls, maps, chamber view, infobox and live count |
+| `engine.js` | Election model: preference counts, Monte Carlo simulation and Senate count |
+| `sim-data.js` | 150-seat dataset, polls, events, map shapes, hex coordinates and portrait metadata |
+| `national-polls.js` | National polling average, refreshed daily |
+| `poll-page.js` | Polling tables and charts on the data page |
+| `news-text.js` | XYZ News headlines, analysis and kingmaker text |
+| `traits.js` | Leader traits and modifiers |
+| `chrome.js` / `front.js` | Shared navigation, footer, theme and front page |
 
-- **Independent simulation**: Not affiliated with any political party, pollster, broadcaster, the Parliament of Australia or the Australian Electoral Commission. **XYZ News** and its reporters are fictional, and every result is a simulation rather than a prediction.
-- **Portraits & media**: Official Member and Senator portraits are © Commonwealth of Australia (AUSPIC / Department of Parliamentary Services) under CC BY-NC-ND 4.0, alongside Wikimedia Commons and attributed editorial images. Full per-person credits are listed on `about.html`.
+</details>
+
+<details>
+<summary><b>Campaign Mode</b> (<code>assets/js/</code>)</summary>
+
+| File | Purpose |
+|---|---|
+| `campaign-engine.js` | Campaign state machine, turn loop, debates, by-elections, spills and negotiations |
+| `campaign-ui.js` / `campaign-board.js` | Campaign interface, briefing board and election-night flow |
+| `campaign-data.js` – `campaign-data5.js` | Leaders, cards, scenarios, spirits and milestones |
+| `campaign-vault.js` | Vault Legends, their unique cards and unlock rules |
+| `campaign-economy.js` | Campaign economy and balance helpers |
+| `campaign-achievements.js` | Honours |
+| `campaign-collection.js` / `card-art.js` | Collectible leader cards and card artwork |
+| `campaign-photos.js` | Photos for campaign questions |
+| `tierlist-data.js` / `tierlist.js` | Tier list data and display |
+
+</details>
+
+<details>
+<summary><b>Styles, assets and scripts</b></summary>
+
+| Path | Purpose |
+|---|---|
+| `assets/css/site.css` | Site-wide light and dark themes |
+| `assets/css/campaign.css` | Campaign Mode and collectible card styles |
+| `assets/img/` | Favicon, party logos, chamber artwork, portraits and card art |
+| `scripts/update-polls.py` | Rebuilds the national polling average from published polls |
+| `scripts/test_polls.py` | Tests for the polling update |
+
+</details>
+
+---
+
+## ⚖️ Notes & Credits
+
+> **Independent simulation.** This project is not affiliated with any political party, pollster, broadcaster, the Parliament of Australia or the Australian Electoral Commission. **XYZ News** and its reporters are fictional. Campaign Mode options describe what the player chooses to do; none are quotes from real people.
+
+- **Portraits and media:** Official Member and Senator portraits are © Commonwealth of Australia (AUSPIC / Department of Parliamentary Services), used under CC BY-NC-ND 4.0. Other images come from Wikimedia Commons and attributed editorial and archival sources. Full credits for each person are listed on [`about.html`](https://electionsimulator2028.au/about.html).
