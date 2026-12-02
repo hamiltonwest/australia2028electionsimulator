@@ -503,7 +503,11 @@ function settings(){
 function go(){tbMember();PENDING=false;$('run').classList.remove('pending');$('run').textContent='Run again';$('pendmsg').hidden=true;if(REPLAY){cancelAnimationFrame(REPLAY.raf);REPLAY=null;$("replay").hidden=true;$("replaybtn").innerHTML=ICON("play")+" Replay results night";}
   $('status').textContent='Simulating '+nf(S.trials)+' elections...';
   requestAnimationFrame(()=>setTimeout(()=>{const t=performance.now();LS=settings();applySplit(LS.split);applyCind(S.cind);applyName(S.cname||0);R=ENGINE.simulate(D,LS);RUNNO++;
-    $('status').textContent=nf(S.trials)+' simulations in '+((performance.now()-t)/1000).toFixed(1)+' s'+(JSON.stringify(S)!==JSON.stringify(BASE)?' · sandbox changes active':' · baseline');
+    const baseline = JSON.stringify(S) === JSON.stringify(BASE);
+    const scenario = baseline ? 'Current polls baseline' : S.preset && S.preset !== BASE.preset ? 'Your scenario · ' + S.preset : 'Your scenario';
+    R.forecastSource = scenario + ' · Baseline polls to early November 2026';
+    $('forecast-source').textContent = R.forecastSource;
+    $('status').textContent=nf(S.trials)+' simulations in '+((performance.now()-t)/1000).toFixed(1)+' s'+(baseline?' · baseline':' · sandbox changes active');
     render();if(mapBuilt&&!window.NOLIVE&&!$('skiplive').checked)replayStart(true);if(window.APP&&APP._after){const f=APP._after;APP._after=null;try{f();}catch(e){console.error(e);}}},20));
 }
 const pct = v => v>=0.995?'>99%':v<0.005?'<1%':Math.round(v*100)+'%';
@@ -709,6 +713,7 @@ function chamber(){
     +lbl('Crossbench '+crossSeats.length,cx+gap+rowsA*st+6,cy+4,'start');
   $('chamber').setAttribute('viewBox',`0 0 ${(cx+gap+rowsA*st+86).toFixed(0)} ${H.toFixed(0)}`);
   $('chamber').setAttribute('aria-label',`House of Representatives seating chart: ${P.map((_,j)=>[c[j],j]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).map(([v,j])=>P[j].n+' '+v).join(', ')}. Government: ${P[gov].n}; Opposition: ${P[opp].n}.`);
+  $('chamber-view').textContent = REPLAY ? 'House seats called on election night' : 'Most likely winner in each House seat';
   if(REPLAY){const n=c.reduce((x,y)=>x+y,0);$('chamcap').textContent=`Live count: ${n} of 150 seats called`;$('lede').textContent=n===0?'Polls have closed. The count begins':c[gov]>=76?`${P[gov].n} wins: ${c[gov]} seats and counting`:`${P[gov].n} leads: ${c[gov]} of ${n} seats called`;return;}
   $('chamcap').textContent=(c[gov]>=76?P[gov].n+' majority':'No party reaches 76')+' in the central forecast';
   {const n=P[gov].n, s=c[gov], o=P[opp].n, so=c[opp];
