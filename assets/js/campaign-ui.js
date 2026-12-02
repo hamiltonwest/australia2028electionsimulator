@@ -1852,6 +1852,8 @@
     const note = $('frnote'); if (note) note.hidden = true;
   }
   let cheatsOpen = false;
+  // the cheats open only after three clicks on the profile tick in quick succession (each within 1.5 seconds of the last)
+  let tickClicks = 0, tickAt = 0;
   const CHEATS = [
     ['PackRippers', 'Unlocks every leader pack so you can open all remaining packs (duplicates convert cleanly into Card Dust).'],
     ['DustVault', 'Credits +100,000 Card Dust immediately so you can open Vault packs and test Platinum Brushed Chrome and Parliament Prism foils.'],
@@ -1860,7 +1862,7 @@
   ];
   function profilePanel() { const h = E.hall().filter(x => !x.ab), d = Object.keys(E.daily()).length, best = h.reduce((m, x) => Math.max(m, x.score || 0), 0), c = coll();
     return `<section class="pf"><div class="cmp-fighead"><strong>Your profile</strong><small>Your honours, Hall of Fame, daily results, Card Dust, foil upgrades and leader-only answers live in this browser. Save them to keep a copy or move to another device.</small></div>
-      <div class="pf-card"><div class="pf-side"><span class="pf-h"><button type="button" class="pf-tick" data-a="pfcheats" aria-expanded="${cheatsOpen ? 'true' : 'false'}" aria-controls="pfcheats" aria-label="Show profile cheats">${ICON('check')}</button><b>Save your profile</b></span>
+      <div class="pf-card"><div class="pf-side"><span class="pf-h"><button type="button" class="pf-tick" data-a="pftick" aria-expanded="${cheatsOpen ? 'true' : 'false'}" aria-controls="pfcheats" aria-label="Saved">${ICON('check')}</button><b>Save your profile</b></span>
           <div class="pf-stats"><span><b class="num">${achCount()}<small>/${visAch().length}</small></b>honours</span><span><b class="num">${h.length}</b>campaigns</span><span><b class="num">${(c.dust || 0).toLocaleString()}</b>Card Dust</span><span><b class="num">${best.toLocaleString()}</b>best score</span></div>
           <div class="pf-acts"><button type="button" data-a="pfdl">Download profile (.txt)</button><button type="button" class="ghost" data-a="pfcopy">Copy profile code</button></div>
           <p class="cmp-note">The file and the code hold the same thing. Keep either somewhere safe.</p></div>
@@ -2365,6 +2367,7 @@
     else if (a === 'compare') { cheatsOpen = false; if (window.CAMPAIGN_COLL) window.CAMPAIGN_COLL.state.bOpen = null; view = 'compare'; render(); root.scrollTop = 0; focusTitle(); }
     else if (a === 'hall') { cheatsOpen = false; view = 'hall'; render(); root.scrollTop = 0; focusTitle(); }
     else if (a === 'board') { cheatsOpen = false; view = 'board'; render(); root.scrollTop = 0; focusTitle(); }
+    else if (a === 'pftick') { const now = Date.now(); tickClicks = now - tickAt < 1500 ? tickClicks + 1 : 1; tickAt = now; if (tickClicks < 3) return; tickClicks = 0; cheatsOpen = !cheatsOpen; const y = root.scrollTop; render(); root.scrollTop = y; const box = $('pfcheats'); if (box) box.scrollIntoView({ block: 'nearest', behavior: prefs.motion ? 'smooth' : 'auto' }); }
     else if (a === 'pfcheats') { cheatsOpen = !cheatsOpen; const y = root.scrollTop; render(); root.scrollTop = y; const box = $('pfcheats'); if (box) box.scrollIntoView({ block: 'nearest', behavior: prefs.motion ? 'smooth' : 'auto' }); }
     else if (a === 'pfdl') { const m = $('pfmsg'); window.CampaignBoard.download().then(() => { if (m) m.textContent = 'Profile file downloaded. Keep it somewhere safe.'; }).catch(e => { if (m) m.textContent = e && e.code === 'declined' ? 'Download cancelled.' : (e && e.message) || 'The download didn’t work: copy the code instead.'; }); }
     else if (a === 'pfcopy') { const c = window.CampaignBoard.code(), m = $('pfmsg'), ta = $('pfcode'); if (ta) { ta.value = c; ta.select(); } (navigator.clipboard ? navigator.clipboard.writeText(c) : Promise.reject()).then(() => { if (m) m.textContent = 'Profile code copied. Paste it into “Load a profile” on your other device.'; }).catch(() => { if (m) m.textContent = 'Select the code in the box and copy it.'; }); }

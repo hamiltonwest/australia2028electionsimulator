@@ -1801,9 +1801,8 @@ html:not(.claude-host) .cmp [data-a="board"],html:not(.claude-host) .pf-cloud{di
 .pf-side{display:grid;gap:12px;align-content:start;padding:18px 20px}
 .pf-h{display:flex;align-items:center;gap:10px}.pf-h b{font:800 19px var(--display)}
 .pf-h .ic{width:30px;height:30px;padding:6px;border-radius:50%;background:var(--ink);color:var(--bg)}
-.cmp .pf-tick{display:inline-grid;place-items:center;width:30px;height:30px;min-height:0;padding:0;margin:0;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer;flex:none;transition:transform .15s ease,box-shadow .15s ease}
-.cmp .pf-tick:hover{transform:scale(1.08);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 28%,transparent)}
-.cmp .pf-tick:active{transform:scale(.95)}
+.cmp .pf-tick{display:inline-grid;place-items:center;width:30px;height:30px;min-height:0;padding:0;margin:0;border:0;border-radius:50%;background:transparent;color:inherit;cursor:default;flex:none;-webkit-tap-highlight-color:transparent;user-select:none}
+.cmp .pf-tick:hover,.cmp .pf-tick:active{transform:none;box-shadow:none;background:transparent;color:inherit}
 .cmp .pf-tick:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .pf-cheats{margin-top:12px;padding:16px 18px;border-radius:12px;background:var(--panel);border:2px solid var(--ink);box-shadow:5px 5px 0 color-mix(in srgb,var(--accent) 32%,transparent);display:grid;gap:10px}
 .pf-ch-hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
