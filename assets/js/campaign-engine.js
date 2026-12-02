@@ -225,13 +225,19 @@ window.CAMPAIGN = (() => {
     st.reshuffled = { role, out: old, in: n, turn: st.turn, both };
     const pr = project(st); st.seats = pr.seats; st.nat = pr.nat; st.central = pr.central; save(st);
     return { fx, out: old, in: n, role, usual }; }
-  // ---- ticket synergies: explicit bonuses (and factional lock-in warnings) for Leader + Deputy + Treasurer pairings
+  // ---- ticket synergies & anti-synergies: structural bonuses/penalties plus iconic Australian leader pairings
   function ticketSynergy(st, depName, treName) {
     if (!st || !depName || !treName) return [];
     const L = ldrOf(st); if (!L) return [];
     const d = mateInfo(st, depName, 'dep'), t = treName === depName ? d : mateInfo(st, treName, 'tre');
     const lHome = homeOf(L.name), lFac = facKey(L.name), lPty = partyOf(L.name).k;
+    const ticket = [L.name, depName, treName];
+    const has = n => ticket.includes(n);
+    const hasPair = (a, b) => has(a) && has(b);
     const out = [];
+    let hasFeud = false;
+    const addFeud = item => { hasFeud = true; out.push(item); };
+
     // 1. Broad Church / Coalition Compact
     if (st.party === 'LNP' && d.party.k !== lPty && ((lHome && d.home && lHome !== d.home) || (d.home && t.home && d.home !== t.home))) {
       out.push({ id: 'coalition_compact', name: 'Coalition compact', kind: 'good',
@@ -262,21 +268,377 @@ window.CAMPAIGN = (() => {
         fxLabel: `${extraStates.length ? `+0.25 in ${extraStates.join(' & ')}, ` : ''}−2 PP on deputy road trip`,
         s: sFx, depDisc: 2 });
     }
+
+    // ---- Party-specific & iconic leader pairings ----
+    if (st.party === 'ALP') {
+      if (hasPair('Bob Hawke', 'Paul Keating')) {
+        out.push({ id: 'hawke_keating', name: 'Hawke–Keating reform engine', kind: 'good',
+          desc: 'Populist warmth paired with razor-sharp economic authority.',
+          fxLabel: '+0.25 outer metro, +0.20 inner metro, −2 PP on economic statement',
+          r: { OUT: 0.25, IN: 0.20 }, treDisc: 2 });
+        out.push({ id: 'kirribilli_tension', name: 'Kirribilli tension', kind: 'warn',
+          desc: 'Two towering egos eyeing the top job keep the caucus on edge.',
+          fxLabel: '−3 launch unity',
+          launchU: -3 });
+      }
+      if (hasPair('John Curtin', 'Ben Chifley')) {
+        out.push({ id: 'curtin_chifley', name: 'Wartime partnership', kind: 'good',
+          desc: 'Curtin and Chifley project unmatched institutional steadiness.',
+          fxLabel: '+4 launch unity, +0.20 provincial & +0.15 outer metro',
+          launchU: 4, r: { PROV: 0.20, OUT: 0.15 } });
+      }
+      if (hasPair('Gough Whitlam', 'Lance Barnard')) {
+        out.push({ id: 'whitlam_barnard', name: 'The duumvirate', kind: 'good',
+          desc: 'Whitlam and Barnard move as a fast, disciplined reform blitz.',
+          fxLabel: '+4 starting Political Power, +0.20 inner metro',
+          launchPP: 4, r: { IN: 0.20 } });
+      }
+      if (hasPair('Anthony Albanese', 'Penny Wong')) {
+        out.push({ id: 'albo_wong', name: 'Senate–House anchor', kind: 'good',
+          desc: 'Albanese and Wong project calm seniority across the frontbench.',
+          fxLabel: '+2 launch unity, +0.18 inner metro & +0.20 in SA',
+          launchU: 2, r: { IN: 0.18 }, s: { SA: 0.20 } });
+      }
+      if (hasPair('Julia Gillard', 'Wayne Swan') && !has('Kevin Rudd')) {
+        out.push({ id: 'gillard_swan', name: 'Steady hand at Treasury', kind: 'good',
+          desc: 'Gillard and Swan run a tight, disciplined parliamentary machine.',
+          fxLabel: '+2 launch unity, −2 PP on economic statement',
+          launchU: 2, treDisc: 2 });
+      }
+      if (hasPair('Jim Chalmers', 'Paul Keating')) {
+        out.push({ id: 'keating_protege', name: 'Treasury lineage', kind: 'good',
+          desc: 'Master and protege sharpen Labor’s economic narrative.',
+          fxLabel: '+0.22 outer metro, −3 PP on economic statement',
+          r: { OUT: 0.22 }, treDisc: 3 });
+      }
+      const premiers = { 'Daniel Andrews': 'VIC', 'Mark McGowan': 'WA', 'Annastacia Palaszczuk': 'QLD', 'Peter Malinauskas': 'SA', 'Chris Minns': 'NSW', 'Roger Cook': 'WA' };
+      const matchedPrem = [...new Set(ticket.filter(n => premiers[n]))];
+      if (matchedPrem.length >= 2) {
+        const stList = [...new Set(matchedPrem.map(n => premiers[n]))];
+        const sFx = {}; stList.forEach(h => { sFx[h] = 0.22; });
+        out.push({ id: 'state_juggernaut', name: 'State machine juggernaut', kind: 'good',
+          desc: 'Battle-tested Labor premiers bring ruthless campaign discipline.',
+          fxLabel: `+3 starting Political Power, +0.22 in ${stList.join(' & ')}`,
+          launchPP: 3, s: sFx });
+      }
+      if (hasPair('Kevin Rudd', 'Julia Gillard')) {
+        addFeud({ id: 'rudd_gillard', name: 'Rudd–Gillard civil war', kind: 'warn',
+          desc: 'The ghosts of 2010–2013 hang over every press conference and caucus room.',
+          fxLabel: '−6 launch unity, −0.22 outer metro & −0.18 provincial',
+          launchU: -6, r: { OUT: -0.22, PROV: -0.18 } });
+      }
+      if (hasPair('Kevin Rudd', 'Bill Shorten')) {
+        addFeud({ id: 'rudd_shorten', name: 'Faceless-men grudge', kind: 'warn',
+          desc: 'Old leadership-spill scars keep the Right and the leader’s office at war.',
+          fxLabel: '−4 launch unity, +2 PP on deputy road trip',
+          launchU: -4, depDisc: -2 });
+      }
+      if (hasPair('Anthony Albanese', 'Bill Shorten')) {
+        addFeud({ id: 'albo_shorten', name: '2013 leadership rivalry', kind: 'warn',
+          desc: 'Two former rivals for the Labor crown keep factional tensions simmering.',
+          fxLabel: '−3 launch unity, −0.12 outer metro',
+          launchU: -3, r: { OUT: -0.12 } });
+      }
+      if (hasPair('Kevin Rudd', 'Stephen Conroy')) {
+        addFeud({ id: 'rudd_conroy', name: 'Factional bad blood', kind: 'warn',
+          desc: 'Deep bitterness from the Rudd era poisons cabinet discipline.',
+          fxLabel: '−4 launch unity',
+          launchU: -4 });
+      }
+      if (hasPair('Anthony Albanese', 'Tanya Plibersek')) {
+        out.push({ id: 'albo_plibersek', name: 'Inner-Sydney Left rivalry', kind: 'warn',
+          desc: 'Neighbouring Sydney Left heavyweights crowd the same progressive turf.',
+          fxLabel: '−2 launch unity, −0.15 rural',
+          launchU: -2, r: { RUR: -0.15 } });
+      }
+      if (hasPair('Paul Keating', 'Gough Whitlam')) {
+        out.push({ id: 'keating_whitlam', name: 'Clash of Labor titans', kind: 'warn',
+          desc: 'Two larger-than-life visionaries compete for the microphone.',
+          fxLabel: '−3 launch unity, +2 PP on economic statement',
+          launchU: -3, treDisc: -2 });
+      }
+    } else if (st.party === 'LNP') {
+      if (hasPair('John Howard', 'Peter Costello')) {
+        out.push({ id: 'howard_costello', name: 'Howard–Costello economy', kind: 'good',
+          desc: 'Surplus-era economic authority reassures mortgage-belt suburbs.',
+          fxLabel: '+0.25 outer metro, −3 PP on economic statement',
+          r: { OUT: 0.25 }, treDisc: 3 });
+        out.push({ id: 'costello_succession', name: 'Succession friction', kind: 'warn',
+          desc: 'Unresolved handover whispers nag at the party room.',
+          fxLabel: '−2 launch unity',
+          launchU: -2 });
+      }
+      if (hasPair('John Howard', 'Tim Fischer') || hasPair('John Howard', 'John Anderson')) {
+        out.push({ id: 'howard_fischer', name: 'Country–city bedrock', kind: 'good',
+          desc: 'A classic Coalition partnership bridging metropolitan suburbs and the bush.',
+          fxLabel: '+3 launch unity, +0.25 rural & +0.15 outer metro',
+          launchU: 3, r: { RUR: 0.25, OUT: 0.15 } });
+      }
+      if (hasPair('Robert Menzies', 'John McEwen')) {
+        out.push({ id: 'menzies_mcewen', name: 'Founding Coalition titans', kind: 'good',
+          desc: 'Post-war Coalition stability anchors both city and country seats.',
+          fxLabel: '+4 launch unity, +0.20 rural & +0.18 inner metro',
+          launchU: 4, r: { RUR: 0.20, IN: 0.18 } });
+      }
+      if (hasPair('Robert Menzies', 'Harold Holt')) {
+        out.push({ id: 'menzies_holt', name: 'Smooth Liberal succession', kind: 'good',
+          desc: 'Mentor and heir present an effortless, confident Liberal front.',
+          fxLabel: '+3 launch unity, +0.20 inner metro',
+          launchU: 3, r: { IN: 0.20 } });
+      }
+      if (hasPair('Malcolm Fraser', 'Doug Anthony')) {
+        out.push({ id: 'fraser_anthony', name: 'Rural powerhouse', kind: 'good',
+          desc: 'A formidable country-minded Coalition command.',
+          fxLabel: '+2 launch unity, +0.25 rural & +0.15 provincial',
+          launchU: 2, r: { RUR: 0.25, PROV: 0.15 } });
+      }
+      if (hasPair('Gladys Berejiklian', 'John Barilaro')) {
+        out.push({ id: 'nsw_coa_machine', name: 'NSW Coalition machine', kind: 'good',
+          desc: 'Macquarie Street’s city–bush partnership mobilises New South Wales.',
+          fxLabel: '+0.30 in NSW, +2 starting Political Power',
+          s: { NSW: 0.30 }, launchPP: 2 });
+      }
+      if (hasPair('Josh Frydenberg', 'Julie Bishop') || hasPair('Josh Frydenberg', 'Matt Kean')) {
+        out.push({ id: 'blue_ribbon_revival', name: 'Blue-ribbon revival', kind: 'good',
+          desc: 'Moderate star power helps win back teal-belt voters.',
+          fxLabel: '+0.25 inner metro',
+          r: { IN: 0.25 } });
+      }
+      if (hasPair('Scott Morrison', 'Josh Frydenberg')) {
+        out.push({ id: 'morrison_frydenberg', name: 'JobKeeper frontbench', kind: 'good',
+          desc: 'Morrison and Frydenberg run a disciplined suburban-focused campaign.',
+          fxLabel: '+0.20 outer metro, −2 PP on economic statement',
+          r: { OUT: 0.20 }, treDisc: 2 });
+      }
+      if (hasPair('Tony Abbott', 'Scott Morrison')) {
+        addFeud({ id: 'abbott_morrison', name: 'Cabinet backstabbing', kind: 'warn',
+          desc: 'Old cabinet rivalries turn every huddle into a turf war.',
+          fxLabel: '−5 launch unity, −0.15 outer metro',
+          launchU: -5, r: { OUT: -0.15 } });
+      }
+      if (hasPair('Peter Dutton', 'Scott Morrison')) {
+        addFeud({ id: 'dutton_morrison', name: '2018 spill fallout', kind: 'warn',
+          desc: 'The challenger who triggered the spill and the rival who took the prize.',
+          fxLabel: '−5 launch unity, −0.18 inner metro',
+          launchU: -5, r: { IN: -0.18 } });
+      }
+      if (hasPair('Tony Abbott', 'Julie Bishop')) {
+        addFeud({ id: 'abbott_bishop', name: '2015 spill scars', kind: 'warn',
+          desc: 'Deep mistrust between the conservative leader and moderate deputy leaks to the press.',
+          fxLabel: '−4 launch unity, −0.15 inner metro',
+          launchU: -4, r: { IN: -0.15 } });
+      }
+      if (hasPair('Peter Dutton', 'Julie Bishop')) {
+        addFeud({ id: 'dutton_bishop', name: 'WA moderate freeze-out', kind: 'warn',
+          desc: '2018 ballot bitterness leaves moderate Liberals alienated.',
+          fxLabel: '−4 launch unity, −0.18 inner metro',
+          launchU: -4, r: { IN: -0.18 } });
+      }
+      if (hasPair('Tony Abbott', 'Christopher Pyne')) {
+        addFeud({ id: 'abbott_pyne', name: 'Factional oil and water', kind: 'warn',
+          desc: 'Hardline conservatives and South Australian moderates openly undercut each other.',
+          fxLabel: '−4 launch unity',
+          launchU: -4 });
+      }
+      if (hasPair('John Gorton', 'John McEwen')) {
+        addFeud({ id: 'gorton_mcewen', name: 'Coalition veto clash', kind: 'warn',
+          desc: 'Black Jack’s iron grip collides with Gorton’s centralist instincts.',
+          fxLabel: '−4 launch unity, −0.15 rural',
+          launchU: -4, r: { RUR: -0.15 } });
+      }
+      if (has('Joh Bjelke-Petersen') && ticket.some(n => partyOf(n).k === 'LIB')) {
+        addFeud({ id: 'joh_for_canberra', name: 'Joh for Canberra backlash', kind: 'warn',
+          desc: 'Bjelke-Petersen’s crusade splits metropolitan Liberals wide open.',
+          fxLabel: '−5 launch unity, −0.25 inner metro',
+          launchU: -5, r: { IN: -0.25 } });
+      }
+      if (hasPair('Matt Canavan', 'Matt Kean') || hasPair('Tony Abbott', 'Matt Kean') || hasPair('Peter Dutton', 'Matt Kean')) {
+        addFeud({ id: 'coalition_climate_war', name: 'Climate wars revival', kind: 'warn',
+          desc: 'Coal-country champions and climate moderates clash publicly over energy policy.',
+          fxLabel: '−4 launch unity, −0.18 inner metro',
+          launchU: -4, r: { IN: -0.18 } });
+      }
+      if (hasPair('Michael McCormack', 'David Littleproud') || hasPair('Michael McCormack', 'Matt Canavan')) {
+        addFeud({ id: 'nats_turf_war', name: 'Nationals leadership friction', kind: 'warn',
+          desc: 'Rival Nationals factions pull the bush campaign in opposite directions.',
+          fxLabel: '−3 launch unity, −0.15 rural',
+          launchU: -3, r: { RUR: -0.15 } });
+      }
+      if (hasPair('Angus Taylor', 'Sussan Ley')) {
+        out.push({ id: 'taylor_ley', name: 'Post-2025 shadow rivalry', kind: 'warn',
+          desc: 'Competing visions for the Liberal rebuild keep the party room edgy.',
+          fxLabel: '−3 launch unity',
+          launchU: -3 });
+      }
+    } else if (st.party === 'GRN') {
+      if (hasPair('Bob Brown', 'Christine Milne')) {
+        out.push({ id: 'brown_milne', name: 'Tasmanian founders', kind: 'good',
+          desc: 'Environmental movement pioneers rally the Greens heartland.',
+          fxLabel: '+3 launch unity, +0.30 in TAS & +0.18 inner metro',
+          launchU: 3, s: { TAS: 0.30 }, r: { IN: 0.18 } });
+      }
+      const bandtMcm = hasPair('Adam Bandt', 'Max Chandler-Mather');
+      if (bandtMcm) {
+        out.push({ id: 'bandt_mcm', name: 'Brisbane–Melbourne housing blitz', kind: 'good',
+          desc: 'Relentless renter-focused campaigning fires up inner-city youth.',
+          fxLabel: '+0.25 inner metro, +2 starting Political Power',
+          r: { IN: 0.25 }, launchPP: 2 });
+      }
+      if (hasPair('Adam Bandt', 'Larissa Waters')) {
+        out.push({ id: 'bandt_waters', name: 'Parliamentary cohesion', kind: 'good',
+          desc: 'Experienced House and Senate leadership keeps the party room tight.',
+          fxLabel: '+3 launch unity, +0.20 in QLD',
+          launchU: 3, s: { QLD: 0.20 } });
+      }
+      const grnHouse = ['Adam Bandt', 'Max Chandler-Mather', 'Elizabeth Watson-Brown'];
+      const hasGrnHouse = grnHouse.some(has);
+      if (hasGrnHouse && !bandtMcm && treName !== depName && homes.length >= 2) {
+        out.push({ id: 'grn_ground_game', name: 'Grassroots ground game', kind: 'good',
+          desc: 'Lower-house campaigners paired with Senate reach lift inner-city turnouts.',
+          fxLabel: '+0.18 inner metro, −2 PP on deputy road trip',
+          r: { IN: 0.18 }, depDisc: 2 });
+      }
+      if (!hasGrnHouse && treName !== depName) {
+        out.push({ id: 'grn_senate_echo', name: 'Senate-only echo chamber', kind: 'warn',
+          desc: 'Without a House campaigner on the ticket, lower-house target seats are harder to crack.',
+          fxLabel: '−0.15 inner metro, +2 PP on deputy road trip',
+          r: { IN: -0.15 }, depDisc: -2 });
+      }
+      if (hasPair('Richard Di Natale', 'Max Chandler-Mather') || hasPair('Richard Di Natale', 'Mehreen Faruqi') || hasPair('Christine Milne', 'Max Chandler-Mather')) {
+        addFeud({ id: 'grn_purity_rift', name: 'Pragmatist–activist split', kind: 'warn',
+          desc: 'Establishment Greens and insurgent activists clash over campaign strategy.',
+          fxLabel: '−3 launch unity, −0.15 inner metro',
+          launchU: -3, r: { IN: -0.15 } });
+      }
+    } else if (st.party === 'ONP') {
+      if (hasPair('Pauline Hanson', 'Barnaby Joyce')) {
+        out.push({ id: 'hanson_joyce', name: 'Bush populist double-act', kind: 'good',
+          desc: 'Two headline magnets dominate regional talkback and country halls.',
+          fxLabel: '+0.28 rural & +0.18 provincial',
+          r: { RUR: 0.28, PROV: 0.18 } });
+        out.push({ id: 'hanson_joyce_ego', name: 'Two alphas on one bus', kind: 'warn',
+          desc: 'Neither leader takes direction easily, rattling party discipline.',
+          fxLabel: '−3 launch unity',
+          launchU: -3 });
+      }
+      if (hasPair('Pauline Hanson', 'Malcolm Roberts')) {
+        out.push({ id: 'hanson_roberts', name: 'Queensland base loyalists', kind: 'good',
+          desc: 'Disciplined Senate backing keeps the One Nation core locked in.',
+          fxLabel: '+2 launch unity, +0.25 in QLD',
+          launchU: 2, s: { QLD: 0.25 } });
+      }
+      if (hasPair('Pauline Hanson', 'Mark Latham')) {
+        addFeud({ id: 'hanson_latham', name: 'Explosive fallout', kind: 'warn',
+          desc: 'Volatile egos and scorched-earth history trigger constant media fires.',
+          fxLabel: '−5 launch unity, −0.20 outer metro',
+          launchU: -5, r: { OUT: -0.20 } });
+      }
+      if (hasPair('Cory Bernardi', 'Mark Latham')) {
+        addFeud({ id: 'bernardi_latham', name: 'Culture-war overload', kind: 'warn',
+          desc: 'All outrage and no regional ground game alienates undecided voters.',
+          fxLabel: '−3 launch unity, −0.18 provincial',
+          launchU: -3, r: { PROV: -0.18 } });
+      }
+      if (!has('Pauline Hanson')) {
+        out.push({ id: 'onp_no_hanson', name: 'Hanson-free One Nation', kind: 'warn',
+          desc: 'Running One Nation without its founder on the ticket confuses loyal voters.',
+          fxLabel: '−3 launch unity, −0.20 rural & −0.18 in QLD',
+          launchU: -3, r: { RUR: -0.20 }, s: { QLD: -0.18 } });
+      }
+    } else if (st.party === 'IND') {
+      const teals = ['Zali Steggall', 'Allegra Spender', 'Monique Ryan', 'Zoe Daniel'];
+      if (treName !== depName && [...new Set(ticket.filter(n => teals.includes(n)))].length >= 2) {
+        out.push({ id: 'teal_wave', name: 'Teal-belt network', kind: 'good',
+          desc: 'Coordinated community independents amplify momentum across blue-ribbon suburbs.',
+          fxLabel: '+0.24 inner metro, +2 starting Political Power',
+          r: { IN: 0.24 }, launchPP: 2 });
+      }
+      if (hasPair('Cathy McGowan', 'Helen Haines')) {
+        out.push({ id: 'indi_playbook', name: 'The Indi playbook', kind: 'good',
+          desc: 'Kitchen-table organising brings proven regional independent appeal.',
+          fxLabel: '+3 launch unity, +0.28 rural & +0.25 in VIC',
+          launchU: 3, r: { RUR: 0.28 }, s: { VIC: 0.25 } });
+      }
+      if (hasPair('Malcolm Turnbull', 'Simon Holmes à Court')) {
+        out.push({ id: 'turnbull_shac', name: 'Climate 200 war chest', kind: 'good',
+          desc: 'High-profile backing supercharges fundraising and metropolitan media reach.',
+          fxLabel: '+4 starting Political Power, +0.20 inner metro',
+          launchPP: 4, r: { IN: 0.20 } });
+      }
+      if (has('Simon Holmes à Court')) {
+        out.push({ id: 'ind_funding_spotlight', name: 'Donor-backed attack line', kind: 'warn',
+          desc: 'Rivals paint the movement as centrally funded rather than grassroots.',
+          fxLabel: '−0.18 rural & −0.12 outer metro',
+          r: { RUR: -0.18, OUT: -0.12 } });
+      }
+      if (has('Malcolm Turnbull') && (has('Cathy McGowan') || has('Helen Haines'))) {
+        addFeud({ id: 'ind_ex_pm_clash', name: 'Harbourside vs country split', kind: 'warn',
+          desc: 'A former Liberal prime minister sits awkwardly beside regional grassroots independents.',
+          fxLabel: '−3 launch unity, −0.15 rural',
+          launchU: -3, r: { RUR: -0.15 } });
+      }
+    } else if (st.party === 'KAP') {
+      if (hasPair('Bob Katter', 'Robbie Katter')) {
+        out.push({ id: 'katter_dynasty', name: 'North Queensland dynasty', kind: 'good',
+          desc: 'Father-and-son bush machine owns the Kennedy corridor.',
+          fxLabel: '+3 launch unity, +0.35 rural & +0.30 in QLD',
+          launchU: 3, r: { RUR: 0.35 }, s: { QLD: 0.30 } });
+      }
+    } else if (st.party === 'DEM') {
+      if (hasPair('Don Chipp', 'Natasha Stott Despoja')) {
+        out.push({ id: 'dem_torch', name: 'Keep the bastards honest', kind: 'good',
+          desc: 'Founder and modern reformer revive the Democrats’ cross-generational appeal.',
+          fxLabel: '+3 launch unity, +0.22 inner metro & +0.25 in SA',
+          launchU: 3, r: { IN: 0.22 }, s: { SA: 0.25 } });
+      }
+    }
+
     // 4. Factional Lock-in (ALP/LNP all three from exact same faction)
     const lockIn = (st.party === 'ALP' || st.party === 'LNP') && lFac && d.fac && t.fac && lFac === d.fac && lFac === t.fac;
     if (lockIn) {
       out.push({ id: 'factional_lockin', name: 'Factional lock-in', kind: 'warn',
         desc: 'Leader, deputy and treasurer all hail from the same wing.',
-        fxLabel: '−3 launch unity, +4 starting Political Power',
-        launchU: -3, launchPP: 4 });
+        fxLabel: '−3 launch unity, −0.15 outer metro',
+        launchU: -3, r: { OUT: -0.15 } });
     }
-    // 5. Disciplined Frontbench / Coordinated Ticket
+    // 5. Disciplined Frontbench / Coordinated Ticket (suppressed if the ticket has an active personal feud)
     const netTrait = (d.nat || 0) + (treName === depName ? 0 : (t.nat || 0));
-    if (!lockIn && treName !== depName && (netTrait >= 0 || !['ALP', 'LNP'].includes(st.party))) {
+    if (!lockIn && !hasFeud && treName !== depName && (netTrait >= 0 || !['ALP', 'LNP'].includes(st.party))) {
       out.push({ id: 'disciplined_front', name: ['ALP', 'LNP'].includes(st.party) ? 'Disciplined frontbench' : 'Coordinated ticket', kind: 'good',
         desc: 'Distinct deputy and economic lead pulling in the same direction.',
         fxLabel: '+3 starting Political Power, +1 launch unity',
         launchPP: 3, launchU: 1 });
+    }
+    // 6. General structural anti-synergies (warn)
+    if (treName === depName) {
+      out.push({ id: 'stretched_thin', name: 'Stretched thin', kind: 'warn',
+        desc: `${depName} is pulling double duty as deputy and economic lead.`,
+        fxLabel: '−2 launch unity, +3 PP on deputy & economic statements',
+        launchU: -2, depDisc: -3, treDisc: -3 });
+    }
+    if (homes.length === 1 && lHome && d.home === lHome && t.home === lHome) {
+      out.push({ id: 'one_state_bubble', name: 'One-state bubble', kind: 'warn',
+        desc: `The entire leadership ticket comes from ${lHome}.`,
+        fxLabel: '−0.12 rural & −0.12 provincial',
+        r: { RUR: -0.12, PROV: -0.12 } });
+    }
+    if (st.party === 'LNP' && d.party.k === lPty) {
+      out.push({ id: 'coalition_rift', name: 'Coalition rift', kind: 'warn',
+        desc: `Both top jobs sit with the ${lPty === 'NAT' ? 'Nationals' : 'Liberals'}, sidelining the junior partner.`,
+        fxLabel: '−4 launch unity, −0.20 rural',
+        launchU: -4, r: { RUR: -0.20 } });
+    }
+    if (!econCred && t.nat < 0) {
+      out.push({ id: 'econ_weak', name: 'Economic vulnerability', kind: 'warn',
+        desc: `${treName} lacks economic credentials on the frontbench.`,
+        fxLabel: '−0.18 outer metro, +3 PP on economic statement',
+        r: { OUT: -0.18 }, treDisc: -3 });
+    }
+    if (!lockIn && !hasFeud && treName !== depName && netTrait < -0.35) {
+      out.push({ id: 'ticket_baggage', name: 'Ticket baggage', kind: 'warn',
+        desc: 'Heavy electoral baggage across the deputy and economic slots.',
+        fxLabel: '−2 launch unity, −0.12 outer metro',
+        launchU: -2, r: { OUT: -0.12 } });
     }
     return out;
   }
@@ -1006,9 +1368,11 @@ window.CAMPAIGN = (() => {
     const depDisc = syns.reduce((a, s) => a + (s.depDisc || 0), 0);
     const treDisc = syns.reduce((a, s) => a + (s.treDisc || 0), 0);
     const treTrim = syns.reduce((m, s) => Math.max(m, s.treTrim || 0), 0.15);
+    const depNote = depDisc > 0 ? ` (${depDisc} PP synergy discount applied.)` : depDisc < 0 ? ` (+${-depDisc} PP anti-synergy penalty.)` : '';
+    const treNote = treDisc > 0 ? ` (${treDisc} PP synergy discount applied.)` : treDisc < 0 ? ` (+${-treDisc} PP anti-synergy penalty.)` : '';
     const T = st.team, mates = T ? [
-      { id: 'DEC_TEAM_DEP', cat: 'ticket', n: `Send ${T.dep} on the road`, d: `+0.6 in ${T.depSt ? stName(T.depSt) : 'their home state'} and +1 momentum: your deputy works the marginals at home.${depDisc ? ` (${depDisc} PP synergy discount applied.)` : ''}`, cost: Math.max(12, 20 - depDisc), cd: 4, max: 3, e: { s: { [T.depSt || 'NSW']: 0.6 }, m: 1 } },
-      { id: 'DEC_TEAM_TRE', cat: 'ticket', n: `${T.tre}’s economic statement`, d: `Trims ${Math.round(treTrim * 100)}% off the promises ledger, +0.3 in outer metro seats and +1 momentum.${treDisc ? ` (${treDisc} PP synergy discount applied.)` : ''}`, cost: Math.max(15, 25 - treDisc), cd: 5, max: 2, e: { ledger: -treTrim, r: { OUT: 0.3 }, m: 1 } }] : [];
+      { id: 'DEC_TEAM_DEP', cat: 'ticket', n: `Send ${T.dep} on the road`, d: `+0.6 in ${T.depSt ? stName(T.depSt) : 'their home state'} and +1 momentum: your deputy works the marginals at home.${depNote}`, cost: Math.max(12, 20 - depDisc), cd: 4, max: 3, e: { s: { [T.depSt || 'NSW']: 0.6 }, m: 1 } },
+      { id: 'DEC_TEAM_TRE', cat: 'ticket', n: `${T.tre}’s economic statement`, d: `Trims ${Math.round(treTrim * 100)}% off the promises ledger, +0.3 in outer metro seats and +1 momentum.${treNote}`, cost: Math.max(15, 25 - treDisc), cd: 5, max: 2, e: { ledger: -treTrim, r: { OUT: 0.3 }, m: 1 } }] : [];
     const prefDesc = st.party === 'LNP'
       ? '+2.5 points of One Nation preferences to the Coalition and ends the split on the right. Friction: −0.55 in inner metro and −4 unity as moderates bristle.'
       : st.party === 'ALP'

@@ -291,3 +291,16 @@ test('series membership is stable across roster order and excludes Vault cards',
   assert.deepEqual(E.seriesPool(leaders, 3).map(l => l.id), ['kevin_rudd']);
   assert.deepEqual(E.seriesPool(leaders, 0), []);
 });
+
+test('CHEAT_PACK_TOKENS is 250 and bonusPacks and prestigeRuns persist uncapped across ensureCardState and mergeCardProfiles', () => {
+  assert.equal(E.CHEAT_PACK_TOKENS, 250);
+  const ensured = E.ensureCardState({ owned: { anthony_albanese: 1 }, opened: 10, dust: 0, foil: {}, crafted: {}, secrets: {}, bonusPacks: 500, prestigeRuns: 12, dustCredited: 1 }, ['anthony_albanese'], [], 0);
+  assert.equal(ensured.state.bonusPacks, 500);
+  assert.equal(ensured.state.prestigeRuns, 12);
+  assert.equal(ensured.changed, false);
+
+  const merged = E.mergeCardProfiles({ owned: {}, bonusPacks: 250, prestigeRuns: 4 }, { owned: {}, bonusPacks: 503, prestigeRuns: 9 });
+  assert.equal(merged.bonusPacks, 503);
+  assert.equal(merged.prestigeRuns, 9);
+});
+

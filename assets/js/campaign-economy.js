@@ -22,6 +22,7 @@
   const HONOUR_DUST = 15;
   const CHEAT_DUST_VAULT = 100000;
   const CHEAT_MACHINE_DUST = 5000;
+  const CHEAT_PACK_TOKENS = 250;
   const CARD_RARITY_ORDER = Object.freeze({ V: 0, A: 1, B: 2, C: 3, D: 4, E: 5, F: 6, N: 7 });
 
   // Assigns card numbers 1..N from rarest card type (Vault Legends -> Holo Rare -> Gold ->
@@ -134,6 +135,8 @@
 
     c.owned = c.owned && typeof c.owned === 'object' ? { ...c.owned } : {};
     c.opened = Math.max(0, Number(c.opened) || 0);
+    c.bonusPacks = Math.max(0, Number(c.bonusPacks) || 0);
+    c.prestigeRuns = Math.max(0, Number(c.prestigeRuns) || 0);
 
     if (typeof c.dust !== 'number' || !Number.isFinite(c.dust) || c.dust < 0) {
       c.dust = 0;
@@ -409,6 +412,8 @@
     const out = {
       owned,
       opened: Math.max(Number(loc.opened) || 0, Number(inc.opened) || 0),
+      bonusPacks: Math.max(Number(loc.bonusPacks) || 0, Number(inc.bonusPacks) || 0),
+      prestigeRuns: Math.max(Number(loc.prestigeRuns) || 0, Number(inc.prestigeRuns) || 0),
       dust: Math.max(Number(loc.dust) || 0, Number(inc.dust) || 0),
       foil,
       crafted,
@@ -435,6 +440,7 @@
     HONOUR_DUST,
     CHEAT_DUST_VAULT,
     CHEAT_MACHINE_DUST,
+    CHEAT_PACK_TOKENS,
     CARD_RARITY_ORDER,
     cardNumberMap,
     rarityKeyForCraft,

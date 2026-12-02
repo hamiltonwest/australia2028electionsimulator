@@ -371,7 +371,7 @@
     return `<div class="cmp-ltile tcard vslot" data-lead="${L.id}" data-tags="${ldrTags(L)}${isOwned ? ' owned' : ''}" data-q="${q}" style="--pc:${cardPC(L)}" tabindex="0" role="button" aria-label="${aria}"></div>`;
   }
   function collCtx() {
-    return { C, E, A, APP, EC, ICON, esc, PC, cardPC, cardNo, PN, SX, TM, kw, photo, gradeTag, siteTraits, facOf, mateRole, exMP, ldrProg, coll, owns, packsLeft, packBtn, collBar, achCount, toolbar, mast, buildTCard, craftLeader, upgradeFoil, setFinish, buySetFrame, buyVaultPack, buzz, notice, visLeaders, visParties };
+    return { C, E, A, APP, EC, ICON, esc, PC, cardPC, cardNo, PN, SX, TM, kw, photo, gradeTag, siteTraits, facOf, mateRole, exMP, ldrProg, coll, owns, packsLeft, packBtn, collBar, achCount, visAch, toolbar, mast, buildTCard, craftLeader, upgradeFoil, setFinish, buySetFrame, buyVaultPack, buzz, notice, visLeaders, visParties };
   }
   function favStrip() {
     const vl = visLeaders(), vset = new Set(vl.map(l => l.id));
@@ -1318,6 +1318,7 @@
           ${r.leaderSeat ? `<dt>${esc(r.leaderSeat)}</dt><dd>${r.leaderSeatWon ? 'Held' : 'Lost'}</dd>` : ''}
           <dt><span data-info="@score">Score</span>${st.diff !== 'std' ? ` (${E.DIFF[st.diff].n.toLowerCase()})` : ''}${st.daily ? ' · daily' : ''}${st.iron ? ' · Ironman' : ''}</dt><dd class="num">${st.score || 0}</dd>
           ${st.dustEarned ? `<dt>Card Dust earned</dt><dd class="num">+${st.dustEarned}</dd>` : ''}
+          ${st.packEarned ? `<dt>Prestige pack token${st.prestigeRun ? ` (run #${st.prestigeRun})` : ''}</dt><dd class="num">+1</dd>` : ''}
           <dt>${SX('unity', 'in')}<span data-info="@unity">Lowest caucus unity</span></dt><dd class="num">${Math.round(st.minUnity)}</dd><dt>${SX('pp', 'in')}<span data-info="@pp">Political Power left</span></dt><dd class="num">${st.pp}</dd></dl></aside></div>
       ${hungOut()}
       <section class="fp-glance">${fig(1, 'The result at a glance', r.sen ? 'Outer ring: the House. Inner ring: the Senate. Solid bands are this election; the faded bands behind them are the chamber before it.' : 'Solid: this election. Faded: 2025.')}${glance({ seats: r.seats, nat: r.nat, central: lastLikely(), tpp: lastLikely() && APP.tpps ? APP.tpps() : null, inner: r.sen ? { ALP: r.sen.ALP, LNP: r.sen.LNP, GRN: r.sen.GRN, ONP: r.sen.ONP, OTH: r.sen.OTH } : null, prevIn: senBefore(), innerLab: 'Senate', chamberCap: r.sen ? 'House, and the Senate inside it' : 'The House' })}</section>
@@ -1440,10 +1441,17 @@
           return E.rivals(st).map((p, i) => { const a2 = E.rivalAI(st, p), R2 = E.incOf(p); return `<div class="su-rv${i ? ' oth' : ''}">${i === 1 ? '<span class="kick rv-also-k">Also in the race</span>' : ''}<div class="su-rival" style="--rc:${PC(p)}">${R2 ? matePic(R2.name, p, 'lg') : ''}<div><b>${esc(a2.who)}</b><span class="rv-tags"><em class="ai-tag">${esc(a2.n)}</em>${i ? '' : '<em class="rv-deb">Your debate opponent</em>'}</span><small>${esc(a2.d)}</small></div></div>${rivBlock(E.rivalTicket(st, p), mine, !i)}</div>`; }).join(''); })()}</div>
       <div class="su-go"><button type="button" class="cmp-go" data-su="go"${ready ? '' : ' disabled'}>${ready ? 'Launch the campaign' : !sel.dep || !sel.tre ? 'Pick your deputy and ' + treTitle().toLowerCase() : sel.pol.length < Pl.min ? `Pick ${Pl.min - sel.pol.length} more polic${Pl.min - sel.pol.length === 1 ? 'y' : 'ies'}` : 'Not enough Political Power'} <span class="go-ar" aria-hidden="true">→</span></button></div></section>`; }
   function synergyBox(syns, inSetup) {
-    if (!syns || !syns.length) {
-      return inSetup ? `<div class="syn-box empty"><span class="kick">Ticket synergies</span><p>Try pairing leaders across factions, states, or pairing your deputy with a distinct ${esc(treTitle().toLowerCase())} to unlock ticket bonuses.</p></div>` : '';
-    }
-    return `<div class="syn-box${inSetup ? ' in-setup' : ''}" role="region" aria-label="Active ticket synergies"><div class="syn-hd"><span class="kick">Active ticket synergies</span><small class="num">${syns.length} active</small></div><ul class="syn-list">${syns.map(s => `<li class="syn-item${s.kind === 'warn' ? ' warn' : ''}"><b>${esc(s.name || s.n || '')}</b><span class="syn-desc">${esc(s.desc || s.d || '')}</span>${s.fxLabel ? `<em class="syn-fx">${esc(s.fxLabel)}</em>` : ''}</li>`).join('')}</ul></div>`;
+    const list = Array.isArray(syns) ? syns : [];
+    const good = list.filter(s => s.kind !== 'warn');
+    const bad = list.filter(s => s.kind === 'warn');
+    if (!inSetup && !list.length) return '';
+    const renderItems = (items, emptyMsg) => items.length
+      ? `<ul class="syn-list">${items.map(s => `<li class="syn-item${s.kind === 'warn' ? ' warn' : ''}"><b>${esc(s.name || s.n || '')}</b><span class="syn-desc">${esc(s.desc || s.d || '')}</span>${s.fxLabel ? `<em class="syn-fx">${esc(s.fxLabel)}</em>` : ''}</li>`).join('')}</ul>`
+      : `<p class="syn-empty">${esc(emptyMsg)}</p>`;
+    return `<div class="syn-box syn-split-wrap${inSetup ? ' in-setup' : ''}" role="region" aria-label="Ticket synergies and anti-synergies"><div class="syn-split">
+      <div class="syn-col good${good.length ? ' has-items' : ' is-empty'}"><div class="syn-col-hd"><span class="kick">Synergies</span><small class="num">${good.length} active</small></div>${renderItems(good, `Pair leaders across factions, states, or with a distinct ${treTitle().toLowerCase()} to unlock bonuses.`)}</div>
+      <div class="syn-col warn${bad.length ? ' has-items' : ' is-empty'}"><div class="syn-col-hd"><span class="kick">Anti-synergies</span><small class="num">${bad.length} active</small></div>${renderItems(bad, 'None active. Your ticket avoids factional, single-state or role-overlap penalties.')}</div>
+    </div></div>`;
   }
   // the rival's ticket and platform, with the promises that clash with yours marked
   function rivBlock(rt, mySt, key = true) { if (!rt) return ''; const ps = E.policiesFor(st);
@@ -1493,7 +1501,7 @@
     const syns = E.activeSynergies ? E.activeSynergies(st) : [];
     return `<section class="cmp-ticket tk2${tkOpen ? ' open' : ''}" style="--ec:${PC(st.party)};--rc:${PC(ai.riv)}"><div class="tk-hd"><span class="kick">Your ticket</span><button type="button" class="tk-more" data-a="ticket" aria-expanded="${tkOpen}">${tkOpen ? 'Hide' : 'Ticket and policies'} <span aria-hidden="true">${tkOpen ? '▴' : '▾'}</span></button></div>
       <div class="tk-team${same ? ' one' : ''}">${mini(st.team.dep, same ? 'Deputy · ' + treTitle() : 'Deputy', E.partyOf(st.team.dep).col, 'me')}${same ? '' : mini(st.team.tre, treTitle(), E.partyOf(st.team.tre).col, 'me')}<span class="tk-vs" aria-hidden="true">vs</span>${R ? mini(R.name, ai.n, PC(ai.riv), 'riv') : `<span class="tk-c riv" style="--fc:${PC(ai.riv)}"><span class="tk-cn"><b>${esc(ai.who)}</b><small>${esc(ai.n)}</small></span></span>`}</div>
-      ${syns.length ? `<div class="tk-syn-sum"><span class="kick">Synergies</span>${syns.map(s => `<em class="tk-syn-tag${s.kind === 'warn' ? ' warn' : ''}" title="${esc([s.desc || s.d, s.fxLabel].filter(Boolean).join(' · '))}">${esc(s.name || s.n || '')}</em>`).join('')}</div>` : ''}
+      ${syns.length ? `<div class="tk-syn-sum"><span class="kick">${syns.some(s => s.kind === 'warn') && syns.some(s => s.kind !== 'warn') ? 'Ticket effects' : syns.every(s => s.kind === 'warn') ? 'Anti-synergies' : 'Synergies'}</span>${syns.map(s => `<em class="tk-syn-tag${s.kind === 'warn' ? ' warn' : ''}" title="${esc([s.desc || s.d, s.fxLabel].filter(Boolean).join(' · '))}">${esc(s.name || s.n || '')}</em>`).join('')}</div>` : ''}
       <div class="tk-plat${st.platOn === false ? ' tk-broken' : ''}"><div class="tk-ph2"><span class="kick">Platform</span>${st.platOn === false ? `<b class="tk-bk">Broken: backflip on ${esc(C.stanceNames[st.platBroke] || st.platBroke || '')}</b>` : '<b class="tk-ok">On message</b>'}</div><ul class="tk-pols">${pols.map(p => `<li class="f${p.fitK}"${p.stL ? ` title="Commits you ${esc(p.stL)}"` : ''}>${esc(p.n)}</li>`).join('')}</ul></div>
       ${tkOpen ? `<div class="tk-x"><div class="tk-people">${tkPerson(st.team.dep, 'dep')}${st.team.tre !== st.team.dep ? tkPerson(st.team.tre, 'tre') : ''}</div>${synergyBox(syns, false)}${rshBlock()}${tkDeck()}<div class="tk-rv" style="--rc:${PC(ai.riv)}"><p class="tk-riv-d"><b>${esc(ai.who)} · ${esc(ai.n)}.</b> ${esc(ai.d)}</p>${rivBlock(st.rivT || E.rivalTicket(st), st.platOn === false ? {} : st.platSt || {})}</div></div>` : ''}</section>`; }
   function vTour() {
@@ -1855,7 +1863,7 @@
   // the cheats open only after three clicks on the profile tick in quick succession (each within 1.5 seconds of the last)
   let tickClicks = 0, tickAt = 0;
   const CHEATS = [
-    ['PackRippers', 'Unlocks every leader pack so you can open all remaining packs (duplicates convert cleanly into Card Dust).'],
+    ['PackRippers', 'Grants +250 pack tokens immediately (uncapped and repeatable; duplicates convert cleanly into Card Dust).'],
     ['DustVault', 'Credits +100,000 Card Dust immediately so you can open Vault packs and test Platinum Brushed Chrome and Parliament Prism foils.'],
     ['CheatMachine', 'Unlocks everything: all honours, all leaders (including Vault Legends), +5,000 Card Dust, every opening and every leader-only answer.'],
     ['ResetProfile', 'Clears all honours, leader-only answers, Card Dust, foils, unlocked cards and any saved run back to a fresh start. Your past campaigns and daily results are kept.']
@@ -1902,9 +1910,25 @@
       const rHon = EC.awardHonourDust(nextState, st.ach.length);
       nextState = rHon.state; totalGain += rHon.gain;
     }
+    const earnedPostHonourPack = achCount() >= visAch().length && !(st && st.ach && st.ach.length);
+    let nextPrestige = Math.max(0, Number(nextState.prestigeRuns) || 0);
+    if (earnedPostHonourPack) {
+      nextPrestige += 1;
+      nextState = {
+        ...nextState,
+        bonusPacks: Math.max(0, Number(nextState.bonusPacks) || 0) + 1,
+        prestigeRuns: nextPrestige
+      };
+    }
     collSave(nextState);
-    if (st) { st._dustAwarded = true; st.dustEarned = totalGain; E.save(st); }
+    if (st) {
+      st._dustAwarded = true;
+      st.dustEarned = totalGain;
+      if (earnedPostHonourPack) { st.packEarned = true; st.prestigeRun = nextPrestige; }
+      E.save(st);
+    }
     notice('Card Dust', `+${totalGain} Dust earned from this campaign`);
+    if (earnedPostHonourPack) notice('Prestige pack token', `+1 pack token earned · Prestige run #${nextPrestige}`);
   });
   // ---- the collection: one current leader per standard party to start with (Vault Legends stay craft-only);
   // the rest come from packs or direct Card Dust crafting in the Binder.
@@ -1960,11 +1984,16 @@
     return res;
   }
   const totalPacks = () => 1 + visAch().length;
-  const packsEarned = () => coll().allPacks ? totalPacks() : 1 + achCount();
+  const packsEarned = () => {
+    const c = coll();
+    const base = 1 + achCount();
+    const legacyAll = c.allPacks ? Math.max(0, visAch().length - achCount()) : 0;
+    return base + legacyAll + Math.max(0, Number(c.bonusPacks) || 0);
+  };
   const packsLeft = () => Math.max(0, packsEarned() - (coll().opened || 0));
   let selectedSeries = 1, storeReturn = 'select';
   function packBtn() {
-    return `<button type="button" class="pk-btn" data-a="pack">${ICON('star')} Store <b class="pk-n">${packsLeft()}</b></button>`;
+    return `<button type="button" class="pk-btn" data-a="pack">${ICON('star')} Store <b class="pk-n">${packsLeft().toLocaleString()}</b></button>`;
   }
   function renderStore() {
     const state = coll(), tokens = packsLeft();
@@ -1990,15 +2019,20 @@
           <label><input type="checkbox"> Missing cards only (${pool.length - owned})</label>
           <ul>${roster}</ul>${owned === pool.length ? '<p class="store-complete">Series complete. You own every card.</p>' : ''}</details>
         <button type="button" data-series="${number}" ${tokens ? '' : 'disabled'}>Open Series ${number} · 1 token</button>
-        ${tokens > 1 ? `<button type="button" class="ghost" data-bulk-series="${number}">Spend all ${tokens} tokens…</button>` : ''}</section>`;
+        ${tokens > 1 ? `<button type="button" class="ghost" data-bulk-series="${number}">Bulk open Series ${number}…</button>` : ''}</section>`;
     }).join('');
-    return toolbar() + mast('Campaign Mode', 'Card Store', 'Each honour earns one pack token. Redeem a token for three cards from one series.')
-      + `<div class="store-wallet"><button type="button" class="ghost" data-a="storeback">← Back</button><span>${ICON('star')} <b>${tokens}</b> pack tokens</span><span>${ICON('diamond')} <b>${(state.dust || 0).toLocaleString()}</b> Card Dust</span></div>`
+    const totalHon = visAch().length, allHonDone = achCount() >= totalHon, pRuns = Math.max(0, Number(state.prestigeRuns) || 0);
+    const prestigeBanner = allHonDone
+      ? `<div class="store-prestige" role="status"><div class="sp-copy"><span class="kick">Post-honours prestige</span><p>All ${totalHon} honours complete. Every finished campaign now awards <b>+1 pack token</b>.</p></div><div class="sp-stats num"><span><b>${pRuns.toLocaleString()}</b><small>Prestige run${pRuns === 1 ? '' : 's'}</small></span><span><b>+${pRuns.toLocaleString()}</b><small>Bonus token${pRuns === 1 ? '' : 's'}</small></span></div></div>`
+      : '';
+    return toolbar() + mast('Campaign Mode', 'Card Store', 'Each honour earns one pack token. Once all honours are complete, every finished campaign earns +1 pack token. Redeem a token for three cards from one series.')
+      + `<div class="store-wallet"><button type="button" class="ghost" data-a="storeback">← Back</button><span>${ICON('star')} <b>${tokens.toLocaleString()}</b> pack token${tokens === 1 ? '' : 's'}</span><span>${ICON('diamond')} <b>${(state.dust || 0).toLocaleString()}</b> Card Dust</span></div>`
+      + prestigeBanner
       + `<div class="store-series">${series}</div>` + `<section class="bd-vault"><h3>Vault packs</h3><p>1,000 Card Dust buys one unowned legend from the chosen party.</p><div class="bdv-packs">${window.CAMPAIGN_COLL.vaultStore(collCtx())}</div></section>`;
   }
   function collBar() {
     const leaders = visLeaders(), c = coll(), owned = leaders.filter(l => c.owned[l.id]).length;
-    return `<span class="coll-bar"><i style="width:${Math.round(owned / leaders.length * 100)}%"></i></span><b>${owned}/${leaders.length}</b> leaders · <b>${c.dust || 0}</b> Card Dust · ${packsLeft()} pack tokens`;
+    return `<span class="coll-bar"><i style="width:${Math.round(owned / leaders.length * 100)}%"></i></span><b>${owned}/${leaders.length}</b> leaders · <b>${(c.dust || 0).toLocaleString()}</b> Card Dust · ${packsLeft().toLocaleString()} pack tokens`;
   }
   // ---- a standard pack draws three cards from the selected series. Duplicates convert into Card Dust.
   const PACKW = { A: 1, B: 2, C: 3, D: 3, E: 3, F: 3, N: 3 };
@@ -2032,7 +2066,7 @@
           <span class="pk-brand"><small>Australia</small><b>2028</b><em>${vk ? 'Vault Edition' : 'Series ' + selectedSeries}</em></span>
           ${vk ? `<span class="pk-emb pk-vemb" aria-hidden="true">${vLogo}</span>` : `<span class="pk-emb" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="e1"/><circle cx="60" cy="60" r="44" class="e2"/><path class="e3" d="M60 22l9.4 19 21 3-15.2 14.8 3.6 20.9L60 69.8 41.2 79.7l3.6-20.9L29.6 44l21-3z"/></svg></span>`}
           <span class="pk-title"><b>${vk ? esc(VPK[vk][1]) : 'Leader Pack'}</b><em>${vk ? 'Vault Pack · one legend' : 'Three leaders · +Dust'}</em></span>
-          <span class="pk-odds">${vk ? `${vst.got + 1} of ${vst.total} legends · 1,000 Dust` : `${oddsText}<br>Pack ${opened + 1} of ${totalPacks()}`}</span></span>
+          <span class="pk-odds">${vk ? `${vst.got + 1} of ${vst.total} legends · 1,000 Dust` : `${oddsText}<br>Pack #${opened + 1} · ${packsLeft().toLocaleString()} token${packsLeft() === 1 ? '' : 's'} left`}</span></span>
         <span class="pk-strip" aria-hidden="true"><span class="pk-strip-in"><span class="pk-crimp t"></span><i>Tear here</i></span><span class="pk-peel"><span class="pk-strip-in"><span class="pk-crimp t"></span><i>Tear here</i></span></span><span class="pk-tearline"></span></span></div>
       <div class="pk-row">${ids.map((id, k) => { const item = packDust.perCard[k] || { isDup: !isNew(id), dust: 0 }; return `<div class="pk-card r-${rarOf(id)}" style="--k:${k}" data-k="${k}" role="button" tabindex="0" aria-label="Reveal card ${k + 1} of ${ids.length}">${!item.isDup ? '<span class="pk-new">New!</span>' : `<span class="pk-new dup dup-dust">Duplicate · +${item.dust} Dust</span>`}<div class="pk-flip"><div class="pk-back" aria-hidden="true"><span class="pkb-in"><b>2028</b><small>Australia</small><svg viewBox="0 0 120 120"><path d="M60 22l9.4 19 21 3-15.2 14.8 3.6 20.9L60 69.8 41.2 79.7l3.6-20.9L29.6 44l21-3z"/></svg></span></div><div class="pk-front"></div></div></div>`; }).join('')}</div>
       <span class="pk-sparks" aria-hidden="true">${Array.from({ length: 26 }, (_, k) => `<i style="--a:${Math.round(k * 360 / 26 + Math.random() * 12)}deg;--d:${(110 + Math.random() * 150).toFixed(0)}px;--t:${(Math.random() * .25).toFixed(2)}s"></i>`).join('')}</span></div>
@@ -2208,26 +2242,58 @@
     pack.addEventListener('pointerleave', () => { pack.style.removeProperty('--ry'); pack.style.removeProperty('--rx'); }); }
   function confirmOpenAllPacks() {
     closePack();
-    const count = packsLeft();
-    if (count < 1) return;
+    const max = packsLeft();
+    if (max < 1) return;
+    const def = max > 10 ? 10 : max;
+    const presetNums = [1, 5, 10, 25, 50].filter(n => n < max);
+    const presets = presetNums.map(n => ({ n, lbl: String(n) })).concat([{ n: max, lbl: `All (${max.toLocaleString()})` }]);
     const ov = document.createElement('div');
     ov.className = 'pk-ov pk-bulk-ov torn revealed';
     ov.setAttribute('role', 'dialog');
     ov.setAttribute('aria-modal', 'true');
-    ov.setAttribute('aria-label', 'Confirm opening all packs');
+    ov.setAttribute('aria-label', 'Bulk open leader packs');
     ov.innerHTML = `<div class="pk-bulk-modal pk-confirm-modal">
-      <div class="pkb-hd"><div><span class="kick">Confirm bulk open</span><h3>Redeem ${count} tokens for Series ${selectedSeries} pack${count === 1 ? '' : 's'}?</h3></div><button type="button" class="bd-x" data-a="pkclose" aria-label="Cancel">&times;</button></div>
-      <p class="pkb-ask">This opens all <b>${count}</b> waiting packs at once without individual pack animations. Every new leader unlocks immediately, duplicates convert to Card Dust, and you will see a full breakdown afterwards.</p>
-      <div class="pkb-acts"><button type="button" class="ghost" data-a="pkclose">Cancel</button><button type="button" data-a="pkbulkgo">Open ${count} pack${count === 1 ? '' : 's'}</button></div>
+      <div class="pkb-hd"><div><span class="kick">Bulk open · Series ${selectedSeries}</span><h3>Choose how many packs to open</h3></div><button type="button" class="bd-x" data-a="pkclose" aria-label="Cancel">&times;</button></div>
+      <div class="pkb-qty">
+        <div class="pkb-presets" role="group" aria-label="Pack quantity presets">${presets.map(p => `<button type="button" class="pkb-preset${p.n === def ? ' on' : ''}" data-pkqty="${p.n}" aria-pressed="${p.n === def}">${p.lbl}</button>`).join('')}</div>
+        <div class="pkb-slider-row">
+          <input type="range" id="pkbulkqty" min="1" max="${max}" value="${def}" aria-label="Number of Series ${selectedSeries} packs to open">
+          <output id="pkbulkout" class="num" for="pkbulkqty"><b>${def.toLocaleString()}</b> pack${def === 1 ? '' : 's'} · ${(def * 3).toLocaleString()} cards</output>
+        </div>
+      </div>
+      <p class="pkb-ask">You have <b class="num">${max.toLocaleString()}</b> pack token${max === 1 ? '' : 's'} available. Opening <b id="pkbulkaskn" class="num">${def.toLocaleString()}</b> Series ${selectedSeries} pack${def === 1 ? '' : 's'} unlocks every new leader immediately and converts duplicates into Card Dust.</p>
+      <div class="pkb-acts"><button type="button" class="ghost" data-a="pkclose">Cancel</button><button type="button" id="pkbulkgo" data-a="pkbulkgo">Open ${def.toLocaleString()} pack${def === 1 ? '' : 's'}</button></div>
     </div>`;
-    ov.addEventListener('click', e => { if (e.target === ov) closePack(); });
+    const slider = ov.querySelector('#pkbulkqty');
+    const out = ov.querySelector('#pkbulkout');
+    const askN = ov.querySelector('#pkbulkaskn');
+    const goBtn = ov.querySelector('#pkbulkgo');
+    const syncQty = val => {
+      const n = Math.max(1, Math.min(max, Math.round(Number(val) || 1)));
+      if (slider) slider.value = String(n);
+      if (out) out.innerHTML = `<b>${n.toLocaleString()}</b> pack${n === 1 ? '' : 's'} · ${(n * 3).toLocaleString()} cards`;
+      if (askN) askN.textContent = n.toLocaleString();
+      if (goBtn) goBtn.textContent = `Open ${n.toLocaleString()} pack${n === 1 ? '' : 's'}`;
+      ov.querySelectorAll('.pkb-preset').forEach(btn => {
+        const on = Number(btn.dataset.pkqty) === n;
+        btn.classList.toggle('on', on);
+        btn.setAttribute('aria-pressed', on);
+      });
+    };
+    if (slider) slider.addEventListener('input', () => syncQty(slider.value));
+    ov.addEventListener('click', e => {
+      if (e.target === ov) { closePack(); return; }
+      const preset = e.target.closest('.pkb-preset');
+      if (preset) syncQty(preset.dataset.pkqty);
+    });
     root.appendChild(ov);
     document.addEventListener('keydown', packKey);
   }
-  function openAllPacks() {
+  function openAllPacks(qty) {
     closePack();
-    const count = packsLeft();
-    if (count < 1) return;
+    const avail = packsLeft();
+    if (avail < 1) return;
+    const count = Math.max(1, Math.min(avail, Math.round(Number(qty) || avail)));
     const c = coll();
     const rarOf = rarOfId;
     const packPool = EC.seriesPool(C.leaders, selectedSeries);
@@ -2262,7 +2328,7 @@
     sfx('chime');
     buzz([16, 40, 24]);
     setTimeout(collMilestones, 700);
-    const totalDust = sealTotal + dupDustTotal, bal = c.dust || 0;
+    const totalDust = sealTotal + dupDustTotal, bal = c.dust || 0, rem = packsLeft();
     const newLeaders = newIds.map(leaderById).filter(Boolean);
     const rarOrder = ['Holo Rare', 'Gold', 'Silver', 'Bronze', 'Common'];
     const dupRows = rarOrder.filter(k => dupByRar[k]).map(k => `<li><span>${esc(k)} duplicates <small class="num">×${dupByRar[k].n}</small></span><b class="num">+${dupByRar[k].dust.toLocaleString()} Dust</b></li>`).join('');
@@ -2272,7 +2338,7 @@
     ov.setAttribute('aria-modal', 'true');
     ov.setAttribute('aria-label', 'Bulk pack opening summary');
     ov.innerHTML = `<div class="pk-bulk-modal">
-      <div class="pkb-hd"><div><span class="kick">Bulk pack summary</span><h3>Opened ${count} leader pack${count === 1 ? '' : 's'}</h3></div><button type="button" class="bd-x" data-a="pkclose" aria-label="Close summary">&times;</button></div>
+      <div class="pkb-hd"><div><span class="kick">Bulk pack summary · Series ${selectedSeries}</span><h3>Opened ${count.toLocaleString()} leader pack${count === 1 ? '' : 's'}</h3></div><button type="button" class="bd-x" data-a="pkclose" aria-label="Close summary">&times;</button></div>
       <div class="pkb-kpis num">
         <span><b>${newLeaders.length}</b><small>New leaders</small></span>
         <span><b>${dupCount}</b><small>Duplicates</small></span>
@@ -2280,13 +2346,13 @@
         <span><b>${bal.toLocaleString()}</b><small>New balance</small></span>
       </div>
       <div class="pkb-sec"><span class="kick">Card Dust breakdown</span><ul class="pkb-list">
-        <li><span>Pack seal bonuses <small class="num">×${count}</small></span><b class="num">+${sealTotal.toLocaleString()} Dust</b></li>
+        <li><span>Pack seal bonuses <small class="num">×${count.toLocaleString()}</small></span><b class="num">+${sealTotal.toLocaleString()} Dust</b></li>
         ${dupRows || '<li><span>Duplicates</span><b class="num">None</b></li>'}
       </ul></div>
       <div class="pkb-sec"><span class="kick">${newLeaders.length ? `Newly unlocked leaders (${newLeaders.length})` : 'All pack-pool leaders already collected'}</span>
         ${newLeaders.length ? `<div class="pkb-newgrid">${newLeaders.map(L => `<div class="pkb-chip" style="--pc:${cardPC(L)}"><i class="pkb-sw" aria-hidden="true"></i><span class="pkb-nm"><b>${esc(L.name)}</b><small>${esc(L.sb === 'Nationals' ? 'Nationals' : PN(L.party))} · ${esc(RN[rarOf(L.id)] || 'Common')}</small></span><button type="button" class="fs-play" data-lead="${L.id}">Play</button></div>`).join('')}</div>` : '<p class="cmp-note">Every pulled card converted straight into Card Dust for crafting Vault Legends and foil finishes in the Binder.</p>'}
       </div>
-      <div class="pkb-acts"><button type="button" class="ghost" data-a="pkbinder">${ICON('diamond')} Open Binder</button><button type="button" data-a="pkclose">Done</button></div>
+      <div class="pkb-acts"><button type="button" class="ghost" data-a="pkbinder">${ICON('diamond')} Open Binder</button>${rem > 0 ? `<button type="button" class="ghost" data-a="pkbulkmore">Open more (${rem.toLocaleString()} left)</button>` : ''}<button type="button" data-a="pkclose">Done</button></div>
     </div>`;
     ov.addEventListener('click', e => { if (e.target === ov) closePack(); });
     root.appendChild(ov);
@@ -2417,7 +2483,8 @@
       return;
     }
     if (a === 'packall' || a === 'pkbulk') { if (packsLeft() > 0) confirmOpenAllPacks(); return; }
-    if (a === 'pkbulkgo') { if (packsLeft() > 0) openAllPacks(); return; }
+    if (a === 'pkbulkgo') { const qtyEl = $('pkbulkqty'); const qty = qtyEl ? Number(qtyEl.value) : packsLeft(); if (packsLeft() > 0) openAllPacks(qty); return; }
+    if (a === 'pkbulkmore') { if (packsLeft() > 0) confirmOpenAllPacks(); else closePack(); return; }
     if (a === 'pkagain') { const ov0 = root.querySelector('.pk-ov'), vk = ov0 && ov0.dataset.vk; closePack(); if (vk) openPack(vk); else if (packsLeft() > 0) openPack(); else render(); return; }
     if (a === 'pkbinder') { closePack(); cheatsOpen = false; if (window.CAMPAIGN_COLL) window.CAMPAIGN_COLL.state.bOpen = null; view = 'binder'; render(); root.scrollTop = 0; focusTitle(); return; }
     if (a === 'pkclose') { closePack(); return; }
@@ -2441,7 +2508,7 @@
     else if (a === 'pfcheats') { cheatsOpen = !cheatsOpen; const y = root.scrollTop; render(); root.scrollTop = y; const box = $('pfcheats'); if (box) box.scrollIntoView({ block: 'nearest', behavior: prefs.motion ? 'smooth' : 'auto' }); }
     else if (a === 'pfdl') { const m = $('pfmsg'); window.CampaignBoard.download().then(() => { if (m) m.textContent = 'Profile file downloaded. Keep it somewhere safe.'; }).catch(e => { if (m) m.textContent = e && e.code === 'declined' ? 'Download cancelled.' : (e && e.message) || 'The download didn’t work: copy the code instead.'; }); }
     else if (a === 'pfcopy') { const c = window.CampaignBoard.code(), m = $('pfmsg'), ta = $('pfcode'); if (ta) { ta.value = c; ta.select(); } (navigator.clipboard ? navigator.clipboard.writeText(c) : Promise.reject()).then(() => { if (m) m.textContent = 'Profile code copied. Paste it into “Load a profile” on your other device.'; }).catch(() => { if (m) m.textContent = 'Select the code in the box and copy it.'; }); }
-    else if (a === 'pfload' && $('pfcode') && $('pfcode').value.trim() === 'PackRippers') { const c = coll(); c.allPacks = true; collSave(c); render(); const m2 = $('pfmsg'); if (m2) m2.textContent = `Every pack unlocked: ${packsLeft()} pack${packsLeft() === 1 ? '' : 's'} waiting on the Choose your leader page.`; }
+    else if (a === 'pfload' && $('pfcode') && $('pfcode').value.trim() === 'PackRippers') { const c = coll(); const add = EC && EC.CHEAT_PACK_TOKENS ? EC.CHEAT_PACK_TOKENS : 250; c.bonusPacks = Math.max(0, Number(c.bonusPacks) || 0) + add; collSave(c); render(); const m2 = $('pfmsg'); if (m2) m2.textContent = `PackRippers applied: +${add.toLocaleString()} pack tokens added (${packsLeft().toLocaleString()} waiting in the Card Store).`; }
     else if (a === 'pfload' && $('pfcode') && $('pfcode').value.trim() === 'DustVault') { const c = coll(); const add = EC ? EC.CHEAT_DUST_VAULT : 100000; c.dust = (c.dust || 0) + add; collSave(c); render(); const m2 = $('pfmsg'); if (m2) m2.textContent = `DustVault applied: +${add.toLocaleString()} Card Dust added (balance: ${c.dust.toLocaleString()} Dust).`; }
     else if (a === 'pfload' && $('pfcode') && $('pfcode').value.trim() === 'CheatMachine') { unlockAll(); render(); const m2 = $('pfmsg'); if (m2) m2.textContent = `Everything unlocked: all ${visAch().length} honours, all ${visLeaders().length} leaders, +5,000 Card Dust, every opening and every leader-only answer.`; }
     else if (a === 'pfload' && $('pfcode') && $('pfcode').value.trim() === 'ResetProfile') { resetProfile(); render(); const m2 = $('pfmsg'); if (m2) m2.textContent = 'Profile reset: all honours, Card Dust, foils, leader-only answers and unlocked cards cleared back to a fresh start. Your past campaigns and daily results are kept.'; }

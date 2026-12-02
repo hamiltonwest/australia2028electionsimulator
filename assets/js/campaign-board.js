@@ -36,6 +36,8 @@
         : Object.assign({}, c, {
             owned: Object.assign({}, p.cards.owned || {}, c.owned || {}),
             opened: Math.max(c.opened || 0, p.cards.opened || 0),
+            bonusPacks: Math.max(Number(c.bonusPacks) || 0, Number(p.cards.bonusPacks) || 0),
+            prestigeRuns: Math.max(Number(c.prestigeRuns) || 0, Number(p.cards.prestigeRuns) || 0),
             dust: Math.max(Number(c.dust) || 0, Number(p.cards.dust) || 0),
             crafted: Object.assign({}, p.cards.crafted || {}, c.crafted || {}),
             foil: Object.assign({}, p.cards.foil || {}, c.foil || {}),
