@@ -4524,8 +4524,29 @@ body{--p-grn-t:#14803d;--p-alp-t:#b3232a;--p-bg:var(--bg);--p-panel:var(--panel)
 
 .store-series { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:1rem; margin:1rem 0; }
 .store-pack { display:flex; flex-direction:column; align-items:flex-start; gap:.65rem; border-top:4px solid var(--accent); }
-.store-pack:nth-child(2) { border-top-color:#a57835; }
-.store-pack:nth-child(3) { border-top-color:#785ea0; }
+.store-pack:nth-child(2) { --pc:#90672e; }
+.store-pack:nth-child(3) { --pc:#70578e; }
 .store-pack h3,.store-pack p { margin:0; }
 .store-pack details { margin-bottom:auto; }
 .store-pack summary { cursor:pointer; }
+
+.store-wallet { display:flex; align-items:center; gap:1rem; flex-wrap:wrap; padding-block:.75rem; border-block:1px solid var(--line); }
+.store-wallet button { margin-right:auto; }
+.store-wallet span { display:inline-flex; align-items:center; gap:.35rem; }
+.store-wallet svg { width:1rem; height:1rem; }
+.store-pack { --pc:#296b69; border-top-color:var(--pc); min-width:0; }
+.store-art { width:100%; height:136px; overflow:hidden; isolation:isolate; position:relative; display:grid; place-items:center;
+  background:radial-gradient(ellipse at 50% 90%,var(--pc),transparent 85%),repeating-linear-gradient(125deg,#ffffff09 0 1px,transparent 1px 7px),#191d24; }
+.store-portraits { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:20px; }
+.store-portraits img { width:68px; height:90px; object-fit:cover; border:2px solid #c7ad77; border-radius:4px; transform:rotate(-12deg); }
+.store-portraits img + img { transform:rotate(12deg); }
+.store-art .store-wrapper { grid-row:auto; width:72px; height:100px; transform:rotate(-4deg); box-shadow:0 6px 12px #0009; }
+.store-wrapper svg { width:21px; height:21px; color:#f4d18a; margin-bottom:4px; }
+.store-wrapper b,.store-wrapper small,.store-wrapper svg { position:relative; }
+.store-progress,.store-roster { width:100%; }
+.store-roster label,.store-roster li { display:flex; align-items:center; gap:.5rem; padding:.4rem 0; }
+.store-roster ul { list-style:none; padding:0; margin:0; max-height:15rem; overflow:auto; }
+.store-roster li { justify-content:space-between; border-top:1px solid var(--line); }
+.store-roster small { color:var(--muted); }
+.store-complete,.store-roster:has(input:checked) li.owned { display:none; }
+.store-roster:has(input:checked) .store-complete { display:block; }

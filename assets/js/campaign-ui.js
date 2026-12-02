@@ -1971,13 +1971,29 @@
     const series = [1, 2, 3].map(number => {
       const pool = EC.seriesPool(C.leaders, number);
       const owned = pool.filter(l => state.owned[l.id]).length;
-      return `<section class="bd-summary store-pack"><h3>Series ${number}</h3><p>${owned} of ${pool.length} collected</p>
-        <details><summary>Cards in this pack</summary><p>${pool.map(l => esc(l.name)).join(' · ')}</p></details>
+      const featured = [['anthony_albanese','zali_steggall'], ['pauline_hanson','bill_shorten'], ['jim_chalmers','peter_dutton']][number - 1];
+      const portraits = featured.map(id => {
+        const leader = pool.find(l => l.id === id);
+        if (!leader) return '';
+        const art = window.CARD_ART?.[leader.name];
+        const src = art?.src || APP.phOf(leader.name);
+        return src ? `<img alt="" src="${esc(src)}" style="object-position:${esc(art?.pos || '50% 18%')}">` : '';
+      }).join('');
+      const roster = pool.slice().sort((a, b) => a.name.localeCompare(b.name)).map(l =>
+        `<li class="${state.owned[l.id] ? 'owned' : 'missing'}"><span>${esc(l.name)}</span><small>${state.owned[l.id] ? 'Owned' : 'Missing'}</small></li>`
+      ).join('');
+      return `<section class="bd-summary store-pack">
+        <div class="store-art" aria-hidden="true"><div class="store-portraits">${portraits}</div><span class="bdv-pk-art store-wrapper"><span class="bdv-pk-foil"></span>${ICON('star')}<b>2028</b><small>Series ${number}</small></span></div>
+        <h3>Series ${number}</h3><p class="num">${owned} of ${pool.length} collected</p>
+        <span class="bdv-pk-bar store-progress"><i style="width:${100 * owned / pool.length}%"></i></span>
+        <details class="store-roster"><summary>Cards in this pack</summary>
+          <label><input type="checkbox"> Missing cards only (${pool.length - owned})</label>
+          <ul>${roster}</ul>${owned === pool.length ? '<p class="store-complete">Series complete. You own every card.</p>' : ''}</details>
         <button type="button" data-series="${number}" ${tokens ? '' : 'disabled'}>Open Series ${number} · 1 token</button>
         ${tokens > 1 ? `<button type="button" class="ghost" data-bulk-series="${number}">Spend all ${tokens} tokens…</button>` : ''}</section>`;
     }).join('');
     return toolbar() + mast('Campaign Mode', 'Card Store', 'Each honour earns one pack token. Redeem a token for three cards from one series.')
-      + `<button type="button" class="ghost" data-a="storeback">← Back</button><p class="num"><b>${tokens}</b> pack tokens · <b>${(state.dust || 0).toLocaleString()}</b> Card Dust</p>`
+      + `<div class="store-wallet"><button type="button" class="ghost" data-a="storeback">← Back</button><span>${ICON('star')} <b>${tokens}</b> pack tokens</span><span>${ICON('diamond')} <b>${(state.dust || 0).toLocaleString()}</b> Card Dust</span></div>`
       + `<div class="store-series">${series}</div>` + `<section class="bd-vault"><h3>Vault packs</h3><p>1,000 Card Dust buys one unowned legend from the chosen party.</p><div class="bdv-packs">${window.CAMPAIGN_COLL.vaultStore(collCtx())}</div></section>`;
   }
   function collBar() {
