@@ -1971,7 +1971,7 @@
     const series = [1, 2, 3].map(number => {
       const pool = EC.seriesPool(C.leaders, number);
       const owned = pool.filter(l => state.owned[l.id]).length;
-      const featured = [['anthony_albanese','zali_steggall'], ['pauline_hanson','bill_shorten'], ['jim_chalmers','peter_dutton']][number - 1];
+      const featured = [['anthony_albanese','zali_steggall'], ['pauline_hanson','bill_shorten'], ['jim_chalmers','julie_bishop']][number - 1];
       const portraits = featured.map(id => {
         const leader = pool.find(l => l.id === id);
         if (!leader) return '';
