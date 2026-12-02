@@ -101,9 +101,9 @@ window.CAMPAIGN_ACH = (() => {
     ['LONG_KNIVES', 'Night of the Long Knives', 'Campaign craft', '', 'Reshuffle your deputy or treasurer mid-campaign and still win.', 0, (st, r) => okRun(st, r) && !!st.reshuffled],
     ['ON_MESSAGE', 'Relentlessly On Message', 'Campaign craft', '', 'Give eight answers that match your platform in one campaign.', 0, st => Object.values(st.platHits || {}).reduce((a, b) => a + b, 0) >= 8],
     // collection milestones: a share of the Series One cards collected (checked whenever a card is added, not only on election night)
-    ['BINDER_QUARTER', 'Starter Binder', 'Collections and challenges', '', 'Collect a quarter of the Series One leader cards.', 0, () => collPct() >= 0.25],
-    ['BINDER_HALF', 'Half the Album', 'Collections and challenges', '', 'Collect half of the Series One leader cards.', 0, () => collPct() >= 0.5],
-    ['BINDER_THREE_QUARTERS', 'Three-Quarter Time', 'Collections and challenges', '', 'Collect three-quarters of the Series One leader cards.', 0, () => collPct() >= 0.75],
+    ['BINDER_QUARTER', 'Starter Binder', 'Collections and challenges', '', 'Collect a quarter of the standard leader cards across all three series.', 0, () => collPct() >= 0.25],
+    ['BINDER_HALF', 'Half the Album', 'Collections and challenges', '', 'Collect half of the standard leader cards across all three series.', 0, () => collPct() >= 0.5],
+    ['BINDER_THREE_QUARTERS', 'Three-Quarter Time', 'Collections and challenges', '', 'Collect three-quarters of the standard leader cards across all three series.', 0, () => collPct() >= 0.75],
     ['BINDER_COMPLETE', 'The Full Set', 'Collections and challenges', '', 'Collect every Series One leader card.', 0, () => collPct() >= 1]
   ];
   // how a run earned each one, in a sentence (shown when an achievement is opened on the verdict screen)
@@ -266,7 +266,7 @@ window.CAMPAIGN_ACH = (() => {
   }
   // collection milestones can be earned from the Binder or a pack, outside a campaign
   function checkColl() { const got = get(), fresh = [];
-    list.filter(a => COLL.includes(a.id) && !got[a.id]).forEach(a => { let ok = false; try { ok = !!a.check(null, null); } catch (e) {} if (ok) { got[a.id] = { at: new Date().toISOString(), by: null, w: `${Math.round(collPct() * 100)}% of Series One collected.` }; fresh.push(a); } });
+    list.filter(a => COLL.includes(a.id) && !got[a.id]).forEach(a => { let ok = false; try { ok = !!a.check(null, null); } catch (e) {} if (ok) { got[a.id] = { at: new Date().toISOString(), by: null, w: `${Math.round(collPct() * 100)}% of the standard collection.` }; fresh.push(a); } });
     if (fresh.length) try { localStorage.setItem(KEY, JSON.stringify(got)); } catch (e) {}
     return fresh; }
   function reset() { try { localStorage.removeItem(KEY); } catch (e) {} }

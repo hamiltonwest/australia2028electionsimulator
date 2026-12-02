@@ -4521,3 +4521,11 @@ body{--p-grn-t:#14803d;--p-alp-t:#b3232a;--p-bg:var(--bg);--p-panel:var(--panel)
 .cmp .bd-slot.bslot{min-height:252px;contain:layout style paint}
 @media (max-width:600px){.cmp .bd-slot.bslot{min-height:226px}}
 
+
+.store-series { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:1rem; margin:1rem 0; }
+.store-pack { display:flex; flex-direction:column; align-items:flex-start; gap:.65rem; border-top:4px solid var(--accent); }
+.store-pack:nth-child(2) { border-top-color:#a57835; }
+.store-pack:nth-child(3) { border-top-color:#785ea0; }
+.store-pack h3,.store-pack p { margin:0; }
+.store-pack details { margin-bottom:auto; }
+.store-pack summary { cursor:pointer; }

@@ -282,3 +282,12 @@ test('Vault Legends come only from 1,000 Dust party packs; KAP opens after every
   s = E.applyVaultPack(s, L, 'DEM').state;
   assert.ok(s.owned.don_chipp); assert.equal(s.dust, 10000 - 7000);
 });
+
+test('series membership is stable across roster order and excludes Vault cards', () => {
+  const leaders = ['kevin_rudd', 'bill_shorten', 'andrew_leigh'].map(id => ({ id }));
+  leaders.push({ id: 'anthony_albanese', craftOnly: true });
+  assert.deepEqual(E.seriesPool(leaders, 1).map(l => l.id), ['andrew_leigh']);
+  assert.deepEqual(E.seriesPool(leaders, 2).map(l => l.id), ['bill_shorten']);
+  assert.deepEqual(E.seriesPool(leaders, 3).map(l => l.id), ['kevin_rudd']);
+  assert.deepEqual(E.seriesPool(leaders, 0), []);
+});

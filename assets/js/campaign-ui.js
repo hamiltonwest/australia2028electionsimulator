@@ -159,7 +159,7 @@
     else if ((e.key === 'Enter' && !onCtl) || e.key === 'n' || e.key === 'N') { const b = inn.querySelector('[data-a="next"]'); if (b) { e.preventDefault(); b.click(); } } });
   const refocus = a => { const b = inn.querySelector(`[data-a="${a}"]`); if (b) b.focus(); };
   const keepFocus = (attr, v) => { const b = inn.querySelector(`[data-${attr}="${v}"]`); if (b) b.focus(); };
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && coach) { e.preventDefault(); coachEnd(true); return; } if (e.key === 'Escape' && open && decOpen && inn.querySelector('.dec-drawer.open')) { e.preventDefault(); setDecs(false); return; } if (e.key === 'Escape' && open) { e.preventDefault(); if (window.CAMPAIGN_COLL && window.CAMPAIGN_COLL.state.bOpen) { window.CAMPAIGN_COLL.state.bOpen = null; const y = root.scrollTop; render(); root.scrollTop = y; } else if (achOpen) { achOpen = null; render(); } else if (view === 'ach' || view === 'binder' || view === 'compare' || view === 'hall') { view = st ? viewFor() : 'select'; render(); } else hide(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && root.querySelector('.pk-ov')) { e.preventDefault(); closePack(); return; } if (e.key === 'Escape' && view === 'store' && open) { e.preventDefault(); view = storeReturn; render(); focusTitle(); return; } if (e.key === 'Escape' && coach) { e.preventDefault(); coachEnd(true); return; } if (e.key === 'Escape' && open && decOpen && inn.querySelector('.dec-drawer.open')) { e.preventDefault(); setDecs(false); return; } if (e.key === 'Escape' && open) { e.preventDefault(); if (window.CAMPAIGN_COLL && window.CAMPAIGN_COLL.state.bOpen) { window.CAMPAIGN_COLL.state.bOpen = null; const y = root.scrollTop; render(); root.scrollTop = y; } else if (achOpen) { achOpen = null; render(); } else if (view === 'ach' || view === 'binder' || view === 'compare' || view === 'hall') { view = st ? viewFor() : 'select'; render(); } else hide(); } });
   const viewFor = () => !st ? 'select' : st.phase === 'FAILED' ? 'failed' : st.phase === 'ENDED' ? 'verdict' : st.phase === 'HUNG' ? 'hung' : st.phase === 'ELECTION' ? 'night' : st.phase === 'CAMPAIGN' && st.needSetup ? 'setup' : st.phase === 'CAMPAIGN' && st.needTour && !st.queue.length ? 'tour' : 'game';
 
   // ---- pop-up notices: a small card dealt onto the corner of the table. Honours get a foil card, Card Dust a coin card,
@@ -371,7 +371,7 @@
     return `<div class="cmp-ltile tcard vslot" data-lead="${L.id}" data-tags="${ldrTags(L)}${isOwned ? ' owned' : ''}" data-q="${q}" style="--pc:${cardPC(L)}" tabindex="0" role="button" aria-label="${aria}"></div>`;
   }
   function collCtx() {
-    return { C, E, A, APP, EC, ICON, esc, PC, cardPC, cardNo, PN, SX, TM, kw, photo, gradeTag, siteTraits, facOf, mateRole, exMP, ldrProg, coll, owns, packsLeft, nextPackAt, packBtn, packBulkBtn, collBar, achCount, toolbar, mast, buildTCard, craftLeader, upgradeFoil, setFinish, buySetFrame, buyVaultPack, buzz, notice, visLeaders, visParties };
+    return { C, E, A, APP, EC, ICON, esc, PC, cardPC, cardNo, PN, SX, TM, kw, photo, gradeTag, siteTraits, facOf, mateRole, exMP, ldrProg, coll, owns, packsLeft, packBtn, collBar, achCount, toolbar, mast, buildTCard, craftLeader, upgradeFoil, setFinish, buySetFrame, buyVaultPack, buzz, notice, visLeaders, visParties };
   }
   function favStrip() {
     const vl = visLeaders(), vset = new Set(vl.map(l => l.id));
@@ -445,7 +445,7 @@
               : prefs.diff === 'easy' ? 'Easy: rivals answer back more softly, the polls are honest and Political Power comes faster.' : prefs.diff === 'hard' ? 'Hard: rivals hit back harder, the polls can be badly wrong, and Political Power is tight. Scores count for more.' : 'Standard: the campaign as designed.'}</p></div>`; })()
       + `<details class="cmp-howd"><summary>How a campaign plays</summary><div class="cmp-how"><span><b>${SX('pp', 'in')}Political Power</b> builds each turn; spend it on campaign decisions.</span><span><b>${SX('unity', 'in')}Caucus unity</b> below 40 leaks; below 20 means revolt.</span><span><b>${SX('mom', 'in')}Momentum</b> lifts your vote and fades a point a turn. Hold 6 or more while ahead to ride a wave.</span><span><b>Rivals answer back:</b> an average answer just holds ground. Beat the typical answer to build a lead.</span><span><b>The polls lie a little.</b> Several pollsters, each with a lean, and a hidden miss you only find out about on election night.</span><span><b>Every week</b> you pick two states to tour; in the final week pre-poll is open and each day counts for less.</span></div></details>`
       + `<details class="cmp-code"><summary>Continue a campaign from another device</summary><p class="cmp-note">Paste a run code from Copy a run code (in any campaign’s side column).</p><textarea id="cmpcode" rows="3" spellcheck="false" aria-label="Run code" placeholder="ES28-…"></textarea><div class="cmp-endbtns"><button type="button" data-a="loadcode">Load the run</button><span class="code-msg" role="status">${esc(codeMsg)}</span></div></details></aside><div class="sel-main">`
-      + (prefs.mode === 'daily' ? dailyCard() : `${favStrip()}<div class="ldr-find" role="search"><div class="lf-tabs" role="tablist" aria-label="Party">${[...vp.map(([k, P]) => [k, k === 'IND' ? 'Teals' : (P.short || P.n)]), ['all', 'All'], ['own', 'Unlocked']].map(([k, n]) => `<button type="button" role="tab" class="lf-tab${prefs.party === k ? ' on' : ''}" data-lp="${k}" aria-selected="${prefs.party === k}"${C.PARTIES[k] ? ` style="--pc:${PC(k)}"` : k === 'own' ? ' style="--pc:#c9962e"' : ''}>${esc(n)}<small>${k === 'all' ? vl.length : k === 'own' ? vl.filter(l => owns(l.id)).length : vl.filter(l => l.party === k).length}</small></button>`).join('')}</div><div class="lf-bar"><label class="lf-q"><span class="sr">Find a leader</span><input id="ldrq" type="search" placeholder="Search name, seat or party…" autocomplete="off" value="${esc(ldrQ)}"></label><div class="lf-acts"><button type="button" class="ghost lf-rand" data-a="randlead" title="Start a campaign as a random leader from your collection">${ICON('dice')} Random</button>${packBtn()}${packBulkBtn()}</div></div><div class="lf-chips" role="group" aria-label="Filter leaders">${[['all', 'All', ''], ['owned', 'Unlocked', '!own'], ['vault', 'Vault', `ALP,LNP,KAP${demOn ? ',DEM' : ''},all,own`], ['main', 'Headliners', ''], ['comeback', 'Comebacks', ''], ['fresh', 'Fresh', ''], ['nationals', 'Nationals', 'LNP,all,own'], ['left', 'Labor Left', 'ALP,all,own'], ['right', 'Labor Right', 'ALP,all,own'], ['mod', 'Moderates', 'LNP,all,own'], ['natright', 'Nat. Right', 'LNP,all,own'], ['centre', 'Centre Right', 'LNP,all,own']].map(([k, n, scope]) => `<button type="button" class="seg${ldrF === k ? ' on' : ''}" data-lf="${k}"${scope ? ` data-lscope="${scope}"` : ''} aria-pressed="${ldrF === k}">${n}</button>`).join('')}</div><div class="lf-meta"><p class="coll-n">${collBar()}</p><a class="lf-tl" href="tier-list.html">Tier list ${ICON('star')}</a></div><p class="lf-n cmp-note" id="lfn" role="status"></p></div>`
+      + (prefs.mode === 'daily' ? dailyCard() : `${favStrip()}<div class="ldr-find" role="search"><div class="lf-tabs" role="tablist" aria-label="Party">${[...vp.map(([k, P]) => [k, k === 'IND' ? 'Teals' : (P.short || P.n)]), ['all', 'All'], ['own', 'Unlocked']].map(([k, n]) => `<button type="button" role="tab" class="lf-tab${prefs.party === k ? ' on' : ''}" data-lp="${k}" aria-selected="${prefs.party === k}"${C.PARTIES[k] ? ` style="--pc:${PC(k)}"` : k === 'own' ? ' style="--pc:#c9962e"' : ''}>${esc(n)}<small>${k === 'all' ? vl.length : k === 'own' ? vl.filter(l => owns(l.id)).length : vl.filter(l => l.party === k).length}</small></button>`).join('')}</div><div class="lf-bar"><label class="lf-q"><span class="sr">Find a leader</span><input id="ldrq" type="search" placeholder="Search name, seat or party…" autocomplete="off" value="${esc(ldrQ)}"></label><div class="lf-acts"><button type="button" class="ghost lf-rand" data-a="randlead" title="Start a campaign as a random leader from your collection">${ICON('dice')} Random</button>${packBtn()}</div></div><div class="lf-chips" role="group" aria-label="Filter leaders">${[['all', 'All', ''], ['owned', 'Unlocked', '!own'], ['vault', 'Vault', `ALP,LNP,KAP${demOn ? ',DEM' : ''},all,own`], ['main', 'Headliners', ''], ['comeback', 'Comebacks', ''], ['fresh', 'Fresh', ''], ['nationals', 'Nationals', 'LNP,all,own'], ['left', 'Labor Left', 'ALP,all,own'], ['right', 'Labor Right', 'ALP,all,own'], ['mod', 'Moderates', 'LNP,all,own'], ['natright', 'Nat. Right', 'LNP,all,own'], ['centre', 'Centre Right', 'LNP,all,own']].map(([k, n, scope]) => `<button type="button" class="seg${ldrF === k ? ' on' : ''}" data-lf="${k}"${scope ? ` data-lscope="${scope}"` : ''} aria-pressed="${ldrF === k}">${n}</button>`).join('')}</div><div class="lf-meta"><p class="coll-n">${collBar()}</p><a class="lf-tl" href="tier-list.html">Tier list ${ICON('star')}</a></div><p class="lf-n cmp-note" id="lfn" role="status"></p></div>`
       + `<div class="cmp-pcols${C.PARTIES[prefs.party] && prefs.mode !== 'daily' ? ' one' : ''}">${prefs.mode === 'daily' ? '' : cols}</div><p class="cmp-note">Vote effects come from each leader’s sandbox traits (++ to −−); the perks are campaign rules. XYZ News is fictional, and none of the choices are quotes from real people. Tier-list difficulty ratings (Easy to Brutal) measure how hard each leader is to win with in the current scenario, not a judgement of the people themselves.</p>${cmpTray()}</div></div>`);
   }
 
@@ -1737,7 +1737,7 @@
   function render() {
     disconnectVGrid();
     if (window.CAMPAIGN_COLL && window.CAMPAIGN_COLL.disconnectBinderGrid) window.CAMPAIGN_COLL.disconnectBinderGrid();
-    if (view !== 'select' && view !== 'ach' && view !== 'board' && view !== 'hall' && view !== 'binder' && view !== 'compare' && !st) view = 'select';
+    if (view !== 'store' && view !== 'select' && view !== 'ach' && view !== 'board' && view !== 'hall' && view !== 'binder' && view !== 'compare' && !st) view = 'select';
     if (MAPEL && MAPEL.parentNode) MAPEL.parentNode.removeChild(MAPEL);
     giveBack(); if (view !== 'count') stopCount();
     if (view === 'game' && !fb && viewFor() === 'setup') view = 'setup';
@@ -1748,7 +1748,7 @@
     const flipBefore = {}; inn.querySelectorAll('[data-flip]').forEach(el => { flipBefore[el.dataset.flip] = el.getBoundingClientRect(); });
     inn.className = 'cmp-in v-' + view;
     clearDoor();
-    inn.innerHTML = view === 'select' ? vSelect() : view === 'binder' && window.CAMPAIGN_COLL ? window.CAMPAIGN_COLL.renderBinder(collCtx()) : view === 'compare' && window.CAMPAIGN_COLL ? window.CAMPAIGN_COLL.renderCompare(collCtx()) : view === 'ach' ? vAch() : view === 'hall' ? vHall() : view === 'board' ? vBoard() : view === 'failed' ? vFailed() : view === 'night' ? vNight() : view === 'count' ? vCount() : view === 'setup' ? vSetup() : view === 'tour' ? vTour() : view === 'hung' ? vHung() : view === 'verdict' ? vVerdict() : vGame();
+    inn.innerHTML = view === 'store' ? renderStore() : view === 'select' ? vSelect() : view === 'binder' && window.CAMPAIGN_COLL ? window.CAMPAIGN_COLL.renderBinder(collCtx()) : view === 'compare' && window.CAMPAIGN_COLL ? window.CAMPAIGN_COLL.renderCompare(collCtx()) : view === 'ach' ? vAch() : view === 'hall' ? vHall() : view === 'board' ? vBoard() : view === 'failed' ? vFailed() : view === 'night' ? vNight() : view === 'count' ? vCount() : view === 'setup' ? vSetup() : view === 'tour' ? vTour() : view === 'hung' ? vHung() : view === 'verdict' ? vVerdict() : vGame();
     if (window.SiteBar) SiteBar.infoize(inn);
     root.dataset.rim = A.rim().cls; root.classList.toggle('nomotion', !prefs.motion);
     const key = view + '|' + (view === 'game' ? (fb ? 'fb' + (st.log || []).length : 'c' + st.turn + (st.cur || '')) : '');
@@ -1910,7 +1910,7 @@
   // the rest come from packs or direct Card Dust crafting in the Binder.
   const CKEY = 'es2028_campaign_cards_v1';
   const starters = () => {
-    const std = EC ? EC.packEligibleLeaders(C.leaders) : C.leaders.filter(l => !l.craftOnly);
+    const std = EC.seriesPool(C.leaders, selectedSeries);
     // one current leader per party (the teals have no leader, so none of theirs), plus Matt Canavan as the Nationals' current leader
     const ids = Object.keys(C.PARTIES).filter(p => p !== 'IND').map(p => std.find(l => l.party === p && l.inc && !l.more && !l.cb && l.sb !== 'Nationals') || std.find(l => l.party === p)).filter(Boolean).map(l => l.id);
     if (std.some(l => l.id === 'matt_canavan') && !ids.includes('matt_canavan')) ids.push('matt_canavan');
@@ -1930,11 +1930,11 @@
   function collSave(c) { try { localStorage.setItem(CKEY, JSON.stringify(c)); } catch (e) {} }
   const owns = id => !!coll().owned[id];
   const rarOfId = id => { const g = ((window.TIERLIST || {}).leaders || []).find(x => x.id === id); return g ? g.grade : 'N'; };
-  // a banner and an honour at 25, 50, 75 and 100 per cent of Series One collected
+  // a banner and an honour at 25, 50, 75 and 100 per cent of the standard collection
   function collMilestones() { if (!A || !A.checkColl) return; const fresh = A.checkColl(); if (!fresh.length) return; creditHonourDust(fresh);
     const a = fresh[fresh.length - 1], pct = { BINDER_QUARTER: 25, BINDER_HALF: 50, BINDER_THREE_QUARTERS: 75, BINDER_COMPLETE: 100 }[a.id] || Math.round(A.collPct() * 100);
     const old = root.querySelector('.coll-ms'); if (old) old.remove(); const el = document.createElement('div'); el.className = 'coll-ms'; el.setAttribute('role', 'status');
-    el.innerHTML = `<div class="cms-in"><span class="cms-ring" style="--p:${pct}"><b class="num">${pct}%</b></span><span class="cms-t"><small>Collection milestone</small><b>${esc(a.title)}</b><em>${pct === 100 ? 'Every Series One leader collected' : `${pct}% of Series One collected`} · honour earned</em></span></div>`;
+    el.innerHTML = `<div class="cms-in"><span class="cms-ring" style="--p:${pct}"><b class="num">${pct}%</b></span><span class="cms-t"><small>Collection milestone</small><b>${esc(a.title)}</b><em>${pct === 100 ? 'Every standard leader collected' : `${pct}% of the standard collection`} · honour earned</em></span></div>`;
     root.appendChild(el); sfx('bell'); buzz([20, 50, 20, 50, 40]); fresh.forEach(toast); setTimeout(() => el.classList.add('out'), 3600); setTimeout(() => el.remove(), 4200); }
   function craftLeader(id) {
     if (!EC) return { ok: false, reason: 'unavailable' };
@@ -1962,21 +1962,39 @@
   const totalPacks = () => 1 + visAch().length;
   const packsEarned = () => coll().allPacks ? totalPacks() : 1 + achCount();
   const packsLeft = () => Math.max(0, packsEarned() - (coll().opened || 0));
-  const nextPackAt = () => { const h = achCount(), N = visAch().length; return h < N ? h + 1 : null; };
-  function packBtn() { const n = packsLeft(), nx = nextPackAt(); return `<button type="button" data-a="pack" class="pk-btn${n ? ' has' : ''}" title="${n ? 'Open a pack of three leaders (1 pack earned for every honour; duplicates convert into Card Dust)' : nx == null ? 'All honour packs opened' : 'Earn 1 more honour for your next pack'}">${ICON('star')} Open a Pack${n ? `<b class="pk-n">${n}</b>` : ''}</button>`; }
-  function packBulkBtn() { const n = packsLeft(); return n >= 2 ? `<button type="button" data-a="packall" class="ghost pk-bulk-btn" title="Open all ${n} waiting leader packs at once and see a combined summary">Quick open all (${n})</button>` : ''; }
-  function collBar() { const vl = visLeaders(), c = coll(), n = vl.filter(L => c.owned[L.id]).length, nx = nextPackAt(); return `<span class="coll-bar"><i style="width:${Math.round(n / vl.length * 100)}%"></i></span><b>${n}/${vl.length}</b> leaders · <b>${(c.dust || 0).toLocaleString()}</b> Card Dust${packsLeft() ? ` · <em>${packsLeft()} pack${packsLeft() === 1 ? '' : 's'} to open</em>` : nx != null ? ` · next pack at ${nx} honour${nx === 1 ? '' : 's'} (1 pack per honour)` : ' · all honour packs opened'}`; }
-  // ---- a leader pack: tap to tear it open and pull three Series One leaders (Vault Legends are craft-only). Duplicates convert into Card Dust.
+  let selectedSeries = 1, storeReturn = 'select';
+  function packBtn() {
+    return `<button type="button" class="pk-btn" data-a="pack">${ICON('star')} Store <b class="pk-n">${packsLeft()}</b></button>`;
+  }
+  function renderStore() {
+    const state = coll(), tokens = packsLeft();
+    const series = [1, 2, 3].map(number => {
+      const pool = EC.seriesPool(C.leaders, number);
+      const owned = pool.filter(l => state.owned[l.id]).length;
+      return `<section class="bd-summary store-pack"><h3>Series ${number}</h3><p>${owned} of ${pool.length} collected</p>
+        <details><summary>Cards in this pack</summary><p>${pool.map(l => esc(l.name)).join(' · ')}</p></details>
+        <button type="button" data-series="${number}" ${tokens ? '' : 'disabled'}>Open Series ${number} · 1 token</button>
+        ${tokens > 1 ? `<button type="button" class="ghost" data-bulk-series="${number}">Spend all ${tokens} tokens…</button>` : ''}</section>`;
+    }).join('');
+    return toolbar() + mast('Campaign Mode', 'Card Store', 'Each honour earns one pack token. Redeem a token for three cards from one series.')
+      + `<button type="button" class="ghost" data-a="storeback">← Back</button><p class="num"><b>${tokens}</b> pack tokens · <b>${(state.dust || 0).toLocaleString()}</b> Card Dust</p>`
+      + `<div class="store-series">${series}</div>` + `<section class="bd-vault"><h3>Vault packs</h3><p>1,000 Card Dust buys one unowned legend from the chosen party.</p><div class="bdv-packs">${window.CAMPAIGN_COLL.vaultStore(collCtx())}</div></section>`;
+  }
+  function collBar() {
+    const leaders = visLeaders(), c = coll(), owned = leaders.filter(l => c.owned[l.id]).length;
+    return `<span class="coll-bar"><i style="width:${Math.round(owned / leaders.length * 100)}%"></i></span><b>${owned}/${leaders.length}</b> leaders · <b>${c.dust || 0}</b> Card Dust · ${packsLeft()} pack tokens`;
+  }
+  // ---- a standard pack draws three cards from the selected series. Duplicates convert into Card Dust.
   const PACKW = { A: 1, B: 2, C: 3, D: 3, E: 3, F: 3, N: 3 };
-  function closePack() { const ov = root.querySelector('.pk-ov'); if (ov) { const torn = ov.classList.contains('torn'); ov.remove(); if (torn && (view === 'select' || view === 'binder')) { const y = root.scrollTop; render(); root.scrollTop = y; } } document.removeEventListener('keydown', packKey); }
+  function closePack() { const ov = root.querySelector('.pk-ov'); if (ov) { const torn = ov.classList.contains('torn'); ov.remove(); if (torn && (view === 'select' || view === 'binder' || view === 'store')) { const y = root.scrollTop; render(); root.scrollTop = y; } } document.removeEventListener('keydown', packKey); }
   function packKey(e) { if (e.key === 'Escape') closePack(); }
   // a Vault pack uses the same tear-open animation: one legend, its party's pack art, 1,000 Dust taken when the pack is torn
   const VPK = { ALP: ['alp', 'Labor'], LIB: ['lnp', 'Liberal'], NAT: ['nat', 'National'], GRN: ['grn', 'Greens'], KAP: ['kap', 'Katter'], DEM: ['dem', 'Democrats'] };
-  function openPack(vk) { closePack(); const c0 = coll(), rarOf = rarOfId, opened = c0.opened || 0;
+  function openPack(vk) { closePack(); if (!vk && packsLeft() < 1) return; const c0 = coll(), rarOf = rarOfId, opened = c0.opened || 0;
     const vres = vk && EC && EC.applyVaultPack ? EC.applyVaultPack(c0, C.leaders, vk) : null;
     if (vk && (!vres || !vres.ok)) { notice('Vault packs', vres && vres.reason === 'insufficient' ? `Need ${vres.shortfall} more Dust for this pack` : vres && vres.reason === 'locked' ? 'That pack is still sealed' : 'Every legend in that pack is already yours'); return vres; }
     const vst = vk ? EC.vaultPackStatus(c0, C.leaders)[vk] : null;
-    const packPool = EC ? EC.packEligibleLeaders(C.leaders) : C.leaders.filter(l => !l.craftOnly);
+    const packPool = EC.seriesPool(C.leaders, selectedSeries);
     // three distinct leaders: first pack all-new; after first opened pack, at least 1 duplicate per pack converting to Dust
     const pickFrom = (pool, n) => { const out = [], left = pool.slice(); while (out.length < n && left.length) { const tot = left.reduce((a, id) => a + PACKW[rarOf(id)], 0); let r = Math.random() * tot, k = 0; for (; k < left.length; k++) { r -= PACKW[rarOf(left[k])]; if (r <= 0) break; } out.push(left.splice(Math.min(k, left.length - 1), 1)[0]); } return out; };
     const drawn = vk ? { ids: [vres.id], dupChance: 0 } : EC && EC.drawPackLeaders
@@ -1984,10 +2002,10 @@
       : (() => { const fresh = packPool.filter(L => !c0.owned[L.id]).map(L => L.id); let ids = pickFrom(fresh, 3); if (ids.length < 3) ids = ids.concat(pickFrom(packPool.map(L => L.id).filter(id => !ids.includes(id)), 3 - ids.length)); return { ids, dupChance: fresh.length ? 0 : 1, guaranteedDup: 0 }; })();
     const ids = drawn.ids;
     const oddsText = drawn.dupChance >= 1
-      ? 'All Series One collected · Dust Pack'
+      ? 'Series complete · Dust Pack'
       : opened === 0
         ? 'First pack · all new leaders + Dust'
-        : 'At least 1 duplicate per pack · duplicates convert to Dust';
+        : 'Duplicates convert to Card Dust';
     const packDust = vk ? { sealDust: 0, dupDust: 0, totalDust: 0, perCard: [{ id: ids[0], rar: 'V', isDup: false, dust: 0 }] } : EC ? EC.computePackDust(ids, c0.owned, rarOf) : { sealDust: 20, dupDust: 0, totalDust: 20, perCard: ids.map(id => ({ id, rar: rarOf(id), isDup: !!c0.owned[id], dust: 0 })) };
     const isNew = id => !c0.owned[id], RO = 'NABCDEF', best = vk ? 'A' : ids.map(rarOf).sort((a, b) => RO.indexOf(a) - RO.indexOf(b)).find(g => g !== 'N') || 'N';
     const vLogo = vk && VPK[vk][0] ? `<img class="pk-vlogo" src="assets/img/logos/${VPK[vk][0]}.png" alt="">` : vk ? `<b class="pk-vtxt">${esc(vk)}</b>` : '';
@@ -1995,7 +2013,7 @@
     ov.innerHTML = `<div class="pk-stage"><div class="pk-slot"><span class="pk-glow" aria-hidden="true"></span><span class="pk-rays" aria-hidden="true"></span>
       <div class="pk-pack" role="button" tabindex="0" aria-label="Tear open the pack"><span class="pk-light" aria-hidden="true"></span>
         <span class="pk-body"><span class="pk-foil" aria-hidden="true"></span><span class="pk-seam l"></span><span class="pk-seam r"></span><span class="pk-crimp b" aria-hidden="true"></span><span class="pk-perf" aria-hidden="true"></span>
-          <span class="pk-brand"><small>Australia</small><b>2028</b><em>${vk ? 'Vault Edition' : 'Series One'}</em></span>
+          <span class="pk-brand"><small>Australia</small><b>2028</b><em>${vk ? 'Vault Edition' : 'Series ' + selectedSeries}</em></span>
           ${vk ? `<span class="pk-emb pk-vemb" aria-hidden="true">${vLogo}</span>` : `<span class="pk-emb" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="e1"/><circle cx="60" cy="60" r="44" class="e2"/><path class="e3" d="M60 22l9.4 19 21 3-15.2 14.8 3.6 20.9L60 69.8 41.2 79.7l3.6-20.9L29.6 44l21-3z"/></svg></span>`}
           <span class="pk-title"><b>${vk ? esc(VPK[vk][1]) : 'Leader Pack'}</b><em>${vk ? 'Vault Pack · one legend' : 'Three leaders · +Dust'}</em></span>
           <span class="pk-odds">${vk ? `${vst.got + 1} of ${vst.total} legends · 1,000 Dust` : `${oddsText}<br>Pack ${opened + 1} of ${totalPacks()}`}</span></span>
@@ -2067,7 +2085,23 @@
     }
     // the pack is used up the moment it is torn, so leaders and Dust are credited even if you close early
     let claimed = false;
-    const claim = () => { if (claimed) return; claimed = true; if (vk) { collSave(vres.state); return; } const c = coll(); ids.forEach(id => { if (!c.owned[id]) c.owned[id] = Date.now(); }); c.dust = (c.dust || 0) + packDust.totalDust; c.opened = (c.opened || 0) + 1; collSave(c); };
+    const claim = () => {
+      if (claimed) return true;
+      const current = coll();
+      if (JSON.stringify(current) !== JSON.stringify(c0) || (!vk && packsLeft() < 1)) {
+        closePack(); render(); notice('Store', 'Your collection changed. Choose a pack again.');
+        return false;
+      }
+      if (vk) collSave(vres.state);
+      else {
+        ids.forEach(id => { if (!current.owned[id]) current.owned[id] = Date.now(); });
+        current.dust = (current.dust || 0) + packDust.totalDust;
+        current.opened = opened + 1;
+        collSave(current);
+      }
+      claimed = true;
+      return true;
+    };
     const flipOne = k => { const pc = ov.querySelectorAll('.pk-card')[k]; if (!pc || pc.classList.contains('shown')) return; pc.classList.add('shown'); pc.removeAttribute('role'); pc.removeAttribute('tabindex'); pc.removeAttribute('aria-label'); sfx(RO.indexOf(rarOf(ids[k])) <= 2 ? 'chime' : 'good');
       buzz(isNew(ids[k]) ? (RO.indexOf(rarOf(ids[k])) <= 2 ? [16, 40, 28] : 14) : 8);
       // a duplicate breaks into Dust that drifts up to your balance
@@ -2117,10 +2151,10 @@
       box.innerHTML = Array.from({ length: 34 }, (_, k) => `<i style="--x:${(Math.random() * 100).toFixed(1)}%;--dx:${((Math.random() - 0.5) * 260).toFixed(0)}px;--dy:${(-60 - Math.random() * 190).toFixed(0)}px;--r:${((Math.random() - 0.5) * 900).toFixed(0)}deg;--t:${(Math.random() * 0.18).toFixed(2)}s;--w:${(4 + Math.random() * 9).toFixed(1)}px;--h:${(3 + Math.random() * 6).toFixed(1)}px;--c:${['#f7d97c', '#fff1bd', '#c9962e', '#e9edf0', '#ffffff', '#b98cff'][k % 6]}"></i>`).join('');
       ov.appendChild(box); setTimeout(() => box.remove(), 1500); };
     // torn: the strip flies off the way you pulled it, the pack drops away at once and the cards rise out of it
-    const open = (dir = 1) => { if (ov.classList.contains('torn')) return; strip.style.setProperty('--fly', dir < 0 ? -1 : 1); strip.classList.remove('tearing', 'springing'); ov.classList.add('torn'); claim(); sfx('page'); shreds(); buzz([10, 30, 22]); ov.querySelector('.pk-msg').textContent = 'Pulling your cards…';
+    const open = (dir = 1) => { if (ov.classList.contains('torn')) return; strip.style.setProperty('--fly', dir < 0 ? -1 : 1); strip.classList.remove('tearing', 'springing'); if (!claim()) return; ov.classList.add('torn'); sfx('page'); shreds(); buzz([10, 30, 22]); ov.querySelector('.pk-msg').textContent = 'Pulling your cards…';
       const sk = ov.querySelector('.pk-skip'); if (sk) sk.remove();
       setTimeout(() => { ov.classList.add('out', 'up'); if (nav) nav.hidden = false; syncNav(0); ov.querySelector('.pk-msg').textContent = 'Tap each card to reveal it'; setTimeout(() => { if (pack.isConnected) pack.classList.add('gone'); }, T(440)); }, T(170)); };
-    ov._skip = () => { if (!ov.classList.contains('torn')) { ov.classList.add('torn'); claim(); } pack.classList.add('gone'); ov.classList.add('instant', 'out', 'up'); if (nav) nav.hidden = false; syncNav(0); const sk = ov.querySelector('.pk-skip'); if (sk) sk.remove(); ov.querySelector('.pk-msg').textContent = 'Tap each card to reveal it'; };
+    ov._skip = () => { if (!ov.classList.contains('torn')) { if (!claim()) return; ov.classList.add('torn'); } pack.classList.add('gone'); ov.classList.add('instant', 'out', 'up'); if (nav) nav.hidden = false; syncNav(0); const sk = ov.querySelector('.pk-skip'); if (sk) sk.remove(); ov.querySelector('.pk-msg').textContent = 'Tap each card to reveal it'; };
     ov.querySelectorAll('.pk-card').forEach(pc => {
       let sx = 0, sy = 0, moved = false;
       pc.addEventListener('pointerdown', e => {
@@ -2166,7 +2200,7 @@
     ov.setAttribute('aria-modal', 'true');
     ov.setAttribute('aria-label', 'Confirm opening all packs');
     ov.innerHTML = `<div class="pk-bulk-modal pk-confirm-modal">
-      <div class="pkb-hd"><div><span class="kick">Confirm bulk open</span><h3>Open all ${count} leader pack${count === 1 ? '' : 's'}?</h3></div><button type="button" class="bd-x" data-a="pkclose" aria-label="Cancel">&times;</button></div>
+      <div class="pkb-hd"><div><span class="kick">Confirm bulk open</span><h3>Redeem ${count} tokens for Series ${selectedSeries} pack${count === 1 ? '' : 's'}?</h3></div><button type="button" class="bd-x" data-a="pkclose" aria-label="Cancel">&times;</button></div>
       <p class="pkb-ask">This opens all <b>${count}</b> waiting packs at once without individual pack animations. Every new leader unlocks immediately, duplicates convert to Card Dust, and you will see a full breakdown afterwards.</p>
       <div class="pkb-acts"><button type="button" class="ghost" data-a="pkclose">Cancel</button><button type="button" data-a="pkbulkgo">Open ${count} pack${count === 1 ? '' : 's'}</button></div>
     </div>`;
@@ -2180,7 +2214,7 @@
     if (count < 1) return;
     const c = coll();
     const rarOf = rarOfId;
-    const packPool = EC ? EC.packEligibleLeaders(C.leaders) : C.leaders.filter(l => !l.craftOnly);
+    const packPool = EC.seriesPool(C.leaders, selectedSeries);
     const pickFrom = (pool, n) => { const out = [], left = pool.slice(); while (out.length < n && left.length) { const tot = left.reduce((a, id) => a + PACKW[rarOf(id)], 0); let r = Math.random() * tot, k = 0; for (; k < left.length; k++) { r -= PACKW[rarOf(left[k])]; if (r <= 0) break; } out.push(left.splice(Math.min(k, left.length - 1), 1)[0]); } return out; };
     const newIds = [], dupByRar = {}, RN = { A: 'Holo Rare', B: 'Gold', C: 'Silver', D: 'Bronze', E: 'Common', F: 'Common', N: 'Common' };
     let sealTotal = 0, dupDustTotal = 0, dupCount = 0;
@@ -2358,7 +2392,14 @@
     if (a === 'cmpgo') { if (cmpPins.length === 2 && window.CAMPAIGN_COLL && window.CAMPAIGN_COLL.openComparePair) { window.CAMPAIGN_COLL.openComparePair(cmpPins[0], cmpPins[1], collApi); } return; }
     if (a === 'cmpclr') { cmpPins = []; syncQuickUI(); return; }
     if (a === 'randlead') { const own = visLeaders().filter(L => owns(L.id)); const L = own[Math.floor(Math.random() * own.length)]; if (L) start(L.id); return; }
-    if (a === 'pack') { if (packsLeft() > 0) openPack(); else { const n = nextPackAt(); notice('Packs', n == null ? 'All honour packs opened: craft missing leaders in the Binder' : `Next pack at ${n} honour${n === 1 ? '' : 's'}. You have ${achCount()}.`); } return; }
+    if (a === 'pack') { storeReturn = view; view = 'store'; render(); root.scrollTop = 0; focusTitle(); return; }
+    if (a === 'storeback') { view = storeReturn; render(); focusTitle(); return; }
+    if (b.dataset.series || b.dataset.bulkSeries) {
+      selectedSeries = Number(b.dataset.series || b.dataset.bulkSeries);
+      if (![1, 2, 3].includes(selectedSeries) || !packsLeft()) return;
+      if (b.dataset.bulkSeries) confirmOpenAllPacks(); else openPack();
+      return;
+    }
     if (a === 'packall' || a === 'pkbulk') { if (packsLeft() > 0) confirmOpenAllPacks(); return; }
     if (a === 'pkbulkgo') { if (packsLeft() > 0) openAllPacks(); return; }
     if (a === 'pkagain') { const ov0 = root.querySelector('.pk-ov'), vk = ov0 && ov0.dataset.vk; closePack(); if (vk) openPack(vk); else if (packsLeft() > 0) openPack(); else render(); return; }

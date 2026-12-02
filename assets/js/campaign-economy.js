@@ -191,6 +191,17 @@
     return { state: c, changed, retroDust };
   }
 
+  // Fixed rosters keep previously released cards in their original series.
+  const PACK_SERIES = [
+    ["andrew_leigh", "anthony_albanese", "chris_minns", "ed_husic", "julia_gillard", "kristina_keneally", "mark_mcgowan", "penny_wong", "roger_cook", "tanya_plibersek", "adam_bandt", "elizabeth_watson_brown", "mehreen_faruqi", "richard_di_natale", "allegra_spender", "malcolm_turnbull", "zali_steggall", "angus_taylor", "campbell_newman", "darren_chester", "dominic_perrottet", "jacinta_nampijinpa_price", "jeff_kennett", "josh_frydenberg", "keith_pitt", "matt_canavan", "michaelia_cash", "perin_davey", "sam_birrell", "sussan_ley", "tony_abbott", "barnaby_joyce", "mark_latham"],
+    ["anika_wells", "bill_shorten", "clare_oneil", "jason_clare", "katy_gallagher", "madeleine_king", "michelle_rowland", "peter_malinauskas", "stephen_conroy", "tony_burke", "christine_milne", "larissa_waters", "nick_mckim", "sarah_hanson_young", "cathy_mcgowan", "monique_ryan", "alex_hawke", "anne_webster", "christopher_pyne", "david_crisafulli", "dugald_saunders", "james_paterson", "john_anderson", "julian_leeser", "kevin_hogan", "matt_kean", "mike_baird", "peter_costello", "scott_morrison", "ted_obrien", "warren_truss", "cory_bernardi", "pauline_hanson"],
+    ["annastacia_palaszczuk", "chris_bowen", "daniel_andrews", "jim_chalmers", "kevin_rudd", "mark_butler", "murray_watt", "richard_marles", "stephen_smith", "wayne_swan", "david_shoebridge", "max_chandler_mather", "penny_allman_payne", "steph_hodgins_may", "kerryn_phelps", "simon_holmes_a_court", "andrew_hastie", "bridget_mckenzie", "dan_tehan", "david_littleproud", "gladys_berejiklian", "jane_hume", "john_barilaro", "julie_bishop", "mark_vaile", "michael_mccormack", "pat_conaghan", "peter_dutton", "steven_marshall", "tim_wilson", "zoe_mckenzie", "malcolm_roberts"],
+  ];
+  function seriesPool(leaders, series) {
+    const ids = PACK_SERIES[series - 1] || [];
+    return packEligibleLeaders(leaders).filter(leader => ids.includes(leader.id));
+  }
+
   // Standard leader packs exclude craft-only Vault Legends.
   function packEligibleLeaders(leaders) {
     return (leaders || []).filter(l => l && !l.craftOnly);
@@ -443,6 +454,7 @@
     ensureCardState,
     packEligibleLeaders,
     packDupChance,
+    seriesPool,
     drawPackLeaders,
     computePackDust,
     canCraft,

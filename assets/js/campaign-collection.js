@@ -2,7 +2,6 @@
 // 100% static and browser-local: reads live simulator data (CAMPAIGN_DATA, TIERLIST, TRAITS, CARD_ART, CAMPAIGN_ACH)
 // and browser localStorage profile records without any external requests.
 window.CAMPAIGN_COLL = (() => {
-  const PACKW = { A: 1, B: 2, C: 3, D: 3, E: 3, F: 3, N: 3 };
   const RAR_GROUPS = [
     { key: 'A', label: 'Holo Rare', grades: ['A'], cls: 'r-A' },
     { key: 'B', label: 'Gold', grades: ['B'], cls: 'r-B' },
@@ -157,40 +156,11 @@ window.CAMPAIGN_COLL = (() => {
     return list.map(L => buildProfile(L, ctx, hMap, mast, cData));
   }
 
-  // Exact remaining pack pull odds based on PACKW and uncollected pack-eligible leaders (excludes craft-only Vault Legends)
-  function calcPackOdds(profs) {
-    const packPool = profs.filter(p => !p.isVault);
-    const fresh = packPool.filter(p => !p.owned);
-    const pool = fresh.length ? fresh : packPool;
-    const totalW = pool.reduce((a, p) => a + (PACKW[p.rar] || 3), 0);
-    return RAR_GROUPS.map(g => {
-      const items = pool.filter(p => g.grades.includes(p.rar));
-      const w = items.reduce((a, p) => a + (PACKW[p.rar] || 3), 0);
-      const single = totalW ? w / totalW : 0;
-      let pNone = 1;
-      if (pool.length <= 3) {
-        pNone = items.length ? 0 : 1;
-      } else if (items.length === 0) {
-        pNone = 1;
-      } else {
-        let remTot = totalW, remOther = totalW - w;
-        const avgOtherW = (pool.length - items.length) > 0 ? remOther / (pool.length - items.length) : 0;
-        for (let k = 0; k < 3; k++) {
-          if (remTot <= 0 || remOther <= 0) { pNone = 0; break; }
-          pNone *= Math.max(0, remOther / remTot);
-          remOther -= avgOtherW;
-          remTot -= avgOtherW;
-        }
-      }
-      const inPack = Math.max(0, Math.min(1, 1 - pNone));
-      return {
-        ...g,
-        remaining: fresh.filter(p => g.grades.includes(p.rar)).length,
-        owned: packPool.filter(p => p.owned && g.grades.includes(p.rar)).length,
-        total: packPool.filter(p => g.grades.includes(p.rar)).length,
-        singlePct: single * 100,
-        packPct: inPack * 100
-      };
+  function rarityTotals(profiles) {
+    const regular = profiles.filter(p => !p.isVault);
+    return RAR_GROUPS.map(group => {
+      const cards = regular.filter(p => group.grades.includes(p.rar));
+      return { ...group, total: cards.length, owned: cards.filter(p => p.owned).length };
     });
   }
 
@@ -248,6 +218,26 @@ window.CAMPAIGN_COLL = (() => {
   function setFrameOk(cData, id, k) { const S = setsStatus(cData).find(x => x.k === k); return !!S && S.ids.includes(id) && !!(cData && cData.setbuy && cData.setbuy[id + '|' + k]); }
   function activeSetOf(id, cData) { const EC = window.CAMPAIGN_ECON, f = EC && EC.finishOf ? EC.finishOf(cData, id) : ''; if (!f || f.indexOf('set:') !== 0) return null; const k = f.slice(4);
     return setFrameOk(cData, id, k) ? setsStatus(cData).find(x => x.k === k) : null; }
+  function vaultStore(ctx) {
+    const { EC, C, esc } = ctx, cData = ctx.coll();
+    const statuses = Object.values(EC.vaultPackStatus(cData, C.leaders)).filter(x => x.total);
+    const vpShown = statuses.filter(x => x.unlocked), vpNext = statuses.find(x => !x.unlocked);
+    const vpCol = k => k === 'LIB' ? 'var(--coa)' : k === 'NAT' ? 'var(--nat, #2f7d4f)' : ctx.PC(k);
+    const VLG = { ALP: 'alp', LIB: 'lnp', NAT: 'nat', GRN: 'grn', KAP: 'kap', DEM: 'dem' };
+    const vpTile = x => {
+      const can = !x.done && (cData.dust || 0) >= EC.VAULT_PACK_COST, need = EC.VAULT_PACK_COST - (cData.dust || 0);
+      return `<div class="bdv-pack${x.done ? ' done' : ''}" style="--pc:${vpCol(x.k)}">
+        <span class="bdv-pk-art v-${x.k}" aria-hidden="true"><span class="bdv-pk-foil"></span>${VLG[x.k] ? `<img class="bdv-pk-logo" src="assets/img/logos/${VLG[x.k]}.png" alt="">` : `<b>${esc(x.k)}</b>`}<small>Vault</small></span>
+        <span class="bdv-pk-info"><b>${esc(x.n)} pack</b><small>1 legend per pack · ${x.got}/${x.total} collected</small>
+          <span class="bdv-pk-bar"><i style="width:${Math.round(x.got / x.total * 100)}%"></i></span></span>
+        ${x.done ? '<span class="bdv-pk-done">Complete</span>' : `<button type="button" class="bdv-pk-buy" data-vpack="${x.k}"${can ? '' : ' disabled'} aria-label="Buy the ${esc(x.n)} Vault pack for 1,000 Dust">${can ? 'Open · 1,000 Dust' : `Need ${need.toLocaleString()} more Dust`}</button>`}
+      </div>`;
+    };
+    return vpShown.map(vpTile).join('') + (vpNext ? `<div class="bdv-pack mystery" aria-label="Locked Vault pack">
+        <span class="bdv-pk-art" aria-hidden="true"><b>?</b><small>Vault</small></span>
+        <span class="bdv-pk-info"><b>Sealed pack</b><small>${vpNext.k === 'KAP' ? 'Collect every Labor, Liberal, National and Greens legend to reveal it.' : 'Complete the last pack to reveal it.'}</small></span>
+      </div>` : '');
+  }
   function renderBinder(ctx) {
     const esc = ctx.esc, C = ctx.C, EC = ctx.EC, profs = allProfiles(ctx), cData = ctx.coll();
     const total = profs.length;
@@ -264,28 +254,11 @@ window.CAMPAIGN_COLL = (() => {
     const vpList = (EC && EC.VAULT_PACKS ? EC.VAULT_PACKS : []).map(P => VS[P.k]).filter(x => x && x.total);
     const vpShown = vpList.filter(x => x.unlocked), vpNext = vpList.find(x => !x.unlocked);
     const vpTotal = vpShown.reduce((a, x) => a + x.total, 0), vpLeft = vpShown.reduce((a, x) => a + x.left, 0);
-    const vpCol = k => k === 'LIB' ? 'var(--coa)' : k === 'NAT' ? 'var(--nat, #2f7d4f)' : ctx.PC(k);
-    const VLG = { ALP: 'alp', LIB: 'lnp', NAT: 'nat', GRN: 'grn', KAP: 'kap', DEM: 'dem' };
-    const vpTile = x => {
-      const can = !x.done && (cData.dust || 0) >= EC.VAULT_PACK_COST, need = EC.VAULT_PACK_COST - (cData.dust || 0);
-      return `<div class="bdv-pack${x.done ? ' done' : ''}" style="--pc:${vpCol(x.k)}">
-        <span class="bdv-pk-art v-${x.k}" aria-hidden="true"><span class="bdv-pk-foil"></span>${VLG[x.k] ? `<img class="bdv-pk-logo" src="assets/img/logos/${VLG[x.k]}.png" alt="">` : `<b>${esc(x.k)}</b>`}<small>Vault</small></span>
-        <span class="bdv-pk-info"><b>${esc(x.n)} pack</b><small>1 legend per pack · ${x.got}/${x.total} collected</small>
-          <span class="bdv-pk-bar"><i style="width:${Math.round(x.got / x.total * 100)}%"></i></span></span>
-        ${x.done ? '<span class="bdv-pk-done">Complete</span>' : `<button type="button" class="bdv-pk-buy" data-vpack="${x.k}"${can ? '' : ' disabled'} aria-label="Buy the ${esc(x.n)} Vault pack for 1,000 Dust">${can ? 'Open · 1,000 Dust' : `Need ${need.toLocaleString()} more Dust`}</button>`}
-      </div>`;
-    };
-    const vpShop = vpShown.map(vpTile).join('') + (vpNext ? `<div class="bdv-pack mystery" aria-label="Locked Vault pack">
-        <span class="bdv-pk-art" aria-hidden="true"><b>?</b><small>Vault</small></span>
-        <span class="bdv-pk-info"><b>Sealed pack</b><small>${vpNext.k === 'KAP' ? 'Collect every Labor, Liberal, National and Greens legend to reveal it.' : 'Complete the last pack to reveal it.'}</small></span>
-      </div>` : '');
-    const packPoolCount = total - vaultProfs.length;
-    const packOwnedCount = profs.filter(p => !p.isVault && p.owned).length;
     const dust = cData.dust || 0;
     const craftableCount = profs.filter(p => !p.owned && dust >= p.craftCost).length;
     const pct = Math.round(ownedCount / total * 100);
-    const leftPacks = ctx.packsLeft(), nextAt = ctx.nextPackAt();
-    const rarOdds = calcPackOdds(profs);
+    const leftPacks = ctx.packsLeft();
+    const rarOdds = rarityTotals(profs);
     const filtered = filteredBinderProfiles(profs, dust);
 
     const SS = setsStatus(cData);
@@ -354,8 +327,8 @@ window.CAMPAIGN_COLL = (() => {
       : '500 Card Dust';
 
     return ctx.toolbar()
-      + ctx.mast('Campaign Mode · Series One', 'Collection Binder', `Every leader trading card from No. 001 to No. ${totalPad}. Earn Card Dust from duplicate packs, campaigns and honours to craft missing leaders, unlock the ${vaultProfs.length} Vault Legends, or upgrade finishes to Platinum and Prism foil.`)
-      + `<div class="bd-topnav"><button type="button" class="cmp-link back" data-a="back">← Back to leaders</button><div class="bd-topacts"><button type="button" class="ghost" data-a="compare">Compare two leaders →</button>${ctx.packBtn()}${ctx.packBulkBtn ? ctx.packBulkBtn() : ''}</div></div>`
+      + ctx.mast('Campaign Mode', 'Collection Binder', `Every leader trading card from No. 001 to No. ${totalPad}. Earn Card Dust from duplicate packs, campaigns and honours to craft missing leaders, unlock the ${vaultProfs.length} Vault Legends, or upgrade finishes to Platinum and Prism foil.`)
+      + `<div class="bd-topnav"><button type="button" class="cmp-link back" data-a="back">← Back to leaders</button><div class="bd-topacts"><button type="button" class="ghost" data-a="compare">Compare two leaders →</button>${ctx.packBtn()}</div></div>`
       + `<section class="bd-summary" aria-label="Collection overview">
           <div class="bd-sum-main">
             <div class="bd-sum-head">
@@ -365,19 +338,11 @@ window.CAMPAIGN_COLL = (() => {
                 <span><b>${foilCount}</b><small>Foils</small></span>
                 <span><b>${masteredCount}</b><small>Played</small></span>
                 <span><b>${total - ownedCount}</b><small>Missing</small></span>
-                <span><b>${leftPacks}</b><small>Packs ready</small></span>
+                <span><b>${leftPacks}</b><small>Pack tokens</small></span>
               </div>
             </div>
             <div class="bd-meter" role="progressbar" aria-valuenow="${ownedCount}" aria-valuemin="0" aria-valuemax="${total}" aria-label="${ownedCount} of ${total} leaders collected"><i style="width:${pct}%"></i></div>
-            <p class="bd-packnote">${leftPacks > 0
-              ? (packOwnedCount >= packPoolCount
-                ? `You have <b>${leftPacks} pack${leftPacks === 1 ? '' : 's'}</b> ready. Every pack-pool leader is collected, so opening packs now converts all 3 cards straight into <b>Card Dust</b> (+20 pack-seal bonus).`
-                : (cData.opened || 0) === 0
-                  ? `You have <b>${leftPacks} leader pack${leftPacks === 1 ? '' : 's'}</b> ready (3 cards per pack: your first pack is all new leaders, and subsequent packs include at least 1 duplicate that converts into Card Dust).`
-                  : `You have <b>${leftPacks} leader pack${leftPacks === 1 ? '' : 's'}</b> ready (3 cards per pack · at least 1 duplicate per pack converting into Card Dust, plus +20 pack-seal bonus).`)
-              : nextAt != null
-                ? `Earn a new pack for every honour unlocked. Next pack at <b>${nextAt} honour${nextAt === 1 ? '' : 's'}</b> (you currently have ${ctx.achCount()}). You also earn Card Dust from completed campaigns (+30/+50) and honours (+15).`
-                : 'Every honour pack has been earned. Continue earning Card Dust from completed campaigns to finish crafting and foil upgrades.'}</p>
+            <p class="bd-packnote">Each honour earns one pack token. Spend it on any series in the store.</p>
           </div>
           <div class="bd-breakdowns">
             <div class="bd-bk">
@@ -389,11 +354,11 @@ window.CAMPAIGN_COLL = (() => {
               </button>`).join('')}</div>
             </div>
             <div class="bd-bk">
-              <div class="bd-bkh"><strong>By rarity and next-pack odds</strong><small>${packOwnedCount < packPoolCount ? 'Chance in your next 3-card pack' : 'Pack pool complete · Dust packs active'}</small></div>
+              <div class="bd-bkh"><strong>By rarity</strong><small>All three series</small></div>
               <div class="bd-bklist">${rarOdds.map(r => `<button type="button" class="bd-bkrow bd-rrow ${r.cls}${state.bRar === r.key ? ' on' : ''}" data-brar="${state.bRar === r.key ? 'all' : r.key}" aria-pressed="${state.bRar === r.key}">
                 <span class="bd-bkl"><i class="bd-rdiam ${r.cls}" aria-hidden="true"></i>${esc(r.label)}</span>
                 <span class="bd-bkbar"><i style="width:${r.total ? Math.round(r.owned / r.total * 100) : 0}%"></i></span>
-                <span class="bd-bkn num">${r.owned}/${r.total}${packOwnedCount < packPoolCount ? ` <em>${r.remaining ? Math.round(r.packPct) + '%' : 'Done'}</em>` : ' <em>Dust</em>'}</span>
+                <span class="bd-bkn num">${r.owned}/${r.total}</span>
               </button>`).join('')}<button type="button" class="bd-bkrow bd-rrow r-V${state.bRar === 'V' ? ' on' : ''}" data-brar="${state.bRar === 'V' ? 'all' : 'V'}" aria-pressed="${state.bRar === 'V'}">
                 <span class="bd-bkl"><i class="bd-rdiam r-V" aria-hidden="true"></i>Vault Legend</span>
                 <span class="bd-bkbar"><i style="width:${vpTotal ? Math.round(vaultOwned / vpTotal * 100) : 0}%"></i></span>
@@ -425,7 +390,7 @@ window.CAMPAIGN_COLL = (() => {
             <div><span class="kick">Archive edition · Vault packs</span><h4>Vault Legends</h4></div>
             <p>Never in regular leader packs. Each party's Vault pack costs <b>1,000 Dust</b> and holds one legend you don't have yet.</p>
           </div>
-          <div class="bdv-packs">${vpShop}</div>
+          <div class="bdv-packs">${ctx.packBtn()}</div>
           ${vaultProfs.length || vpLeft ? `<div class="bdv-row">${vaultProfs.map(vaultCard).join('')}${Array.from({ length: vpLeft }, () => `<span class="bdv-card bdv-q" aria-hidden="true"><span class="bdv-art"><b>?</b></span><span class="bdv-info"><b>Vault Legend</b><small>Still in a pack</small></span></span>`).join('')}</div>` : ''}
         </section>`
       + `<section class="bd-controls" aria-label="Filter and sort binder">
@@ -1029,7 +994,7 @@ window.CAMPAIGN_COLL = (() => {
     setsStatus,
     doneSetsOf,
     activeSetOf,
-    renderBinder,
+    renderBinder, vaultStore,
     renderCompare,
     mountBinderGrid,
     disconnectBinderGrid,
