@@ -27,7 +27,11 @@
     const pc = x => Math.round(x * 100), ov = $('frov'), NM = { ALP: 'Labor', LNP: 'Coalition', ONP: 'One Nation', GRN: 'Greens', IND: 'Others' }, CL = { ALP: 'alp', LNP: 'coa', ONP: 'on', GRN: 'grn', IND: 'ind' };
     if (ov) { ov.innerHTML = `<span class="fo-p"><b>${pc(r.pA)}%</b> <span data-info="@majority">Labor majority</span></span><span class="fo-p"><b>${pc(r.pH)}%</b> <span data-info="@hung">hung parliament</span></span><span class="fo-p"><b>${pc(r.pC)}%</b> <span data-info="@majority">Coalition majority</span></span>
       <span class="fo-bar" role="img" aria-label="Projected seats: ${Object.keys(n).map(k => NM[k] + ' ' + n[k]).join(', ')}">${Object.keys(n).filter(k => n[k]).map(k => `<i style="flex:1 1 0;background:var(--${CL[k]})" data-f="${n[k]}" title="${NM[k]} ${n[k]}"></i>`).join('')}<u aria-hidden="true"></u></span>
-      <span class="fo-seats">${Object.keys(n).filter(k => n[k]).map(k => `<span style="--c:var(--${CL[k]})"><b>${n[k]}</b> ${NM[k]}</span>`).join('')}</span>`; if (window.SiteBar) SiteBar.infoize(ov);
+      <span class="fo-seats">${Object.keys(n).filter(k => n[k]).map(k => `<span style="--c:var(--${CL[k]})"><b>${n[k]}</b> ${NM[k]}</span>`).join('')}</span>`; const source = document.createElement('span');
+      source.className = 'fo-seats';
+      source.textContent = r.forecastSource;
+      ov.appendChild(source);
+      if (window.SiteBar) SiteBar.infoize(ov);
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches, bars = [...ov.querySelectorAll('.fo-bar i[data-f]')];
       if (still) bars.forEach(i => { i.style.flexGrow = i.dataset.f; }); else requestAnimationFrame(() => requestAnimationFrame(() => bars.forEach(i => { i.style.flexGrow = i.dataset.f; })));
       if (!still) ov.querySelectorAll('.fo-p b, .fo-seats b').forEach((b, k) => { const m = /^(\d+)(%?)$/.exec(b.textContent); if (!m) return; const end = +m[1], t0 = performance.now() + k * 60, d = 1100;
