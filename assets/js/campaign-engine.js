@@ -718,7 +718,7 @@ window.CAMPAIGN = (() => {
   const AI_PARTY = { ALP: 'wonk', LNP: 'attack', ONP: 'populist', GRN: 'wonk', IND: 'small', KAP: 'populist', DEM: 'wonk' };
   function rivalAI(st, rv) { const riv = rv || rivalOf(st), R = incOf(riv), k = (R && AI_BY[R.id]) || AI_PARTY[riv] || 'wonk'; return { k, ...AI[k], riv, who: R ? R.name : C.PARTIES_N(riv), id: R ? R.id : null }; }
   function rivalTurn(st) { if (st.phase !== 'CAMPAIGN' || !st.platform) return []; const out = [], a = st.acc, ai = rivalAI(st), rv = ai.riv, own = st.party, k = dOf(st).rival, nm = ai.who.split(' ').slice(-1)[0], wk = st.T / 5;
-    if (ai.k === 'attack' && rnd(st) < 0.2) { addPty(a.n, own, -0.22 * VSCALE * k); addPty(a.n, rv, 0.06 * VSCALE * k); out.push(`${nm} goes negative: attack ads aimed squarely at you.`); }
+    if (ai.k === 'attack' && rnd(st) < 0.2) { addPty(a.n, own, -0.22 * VSCALE * k); addPty(a.n, rv, 0.06 * VSCALE * k); out.push(`${nm} runs attack ads against you.`); }
     else if (ai.k === 'small') { addPty(a.n, rv, 0.035 * VSCALE * k); if (st.turn % wk === 0) out.push(`${nm} keeps a small target: another day of saying very little, and the polls drift their way.`); }
     else if (ai.k === 'populist') { const r = rnd(st); if (r < 0.18) { const g = rnd(st) < 0.5 ? 'OUT' : 'RUR', o = a.r[g] = a.r[g] || {}; addPty(o, rv, 0.3 * VSCALE * k); out.push(`${nm} makes a big promise to ${g === 'OUT' ? 'the outer suburbs' : 'the bush'}.`); }
       else if (r < 0.26) { addPty(a.n, rv, -0.25 * VSCALE); out.push(`${nm} makes a gaffe on live radio, and it costs them.`); } }
@@ -1265,7 +1265,8 @@ window.CAMPAIGN = (() => {
       if (c.id === 'SPEC' && ok) notes.push('You win the snap vote. The speculation is over.');
     } else {
       notes.push(...drift(st));
-      notes.push(...rivalTurn(st));
+      const rivalNotes = rivalTurn(st);
+      notes.push(...rivalNotes);
       const L = ldrOf(st), wk = st.T / 5, mt = milestoneTurns(st.T);
       if (L.clash && st.turn % wk === 0 && rnd(st) < L.clash) { addPty(st.acc.n, st.party, -0.4 * VSCALE); st.mom = clamp(st.mom - 1, -10, 10); notes.push('Off-message clash on the trail: the two big names contradict each other on camera.'); entry.clash = true; }
       // after each milestone a rival answers, visibly
@@ -1274,7 +1275,8 @@ window.CAMPAIGN = (() => {
         const best = base.opts.filter(x => !x.only && !x.cost).map(x => [x, wf(x) + gauss(st) * 0.15]).sort((a, b) => b[1] - a[1])[0];
         const ai = st.platform ? rivalAI(st) : { k: '' }, sm = ai.k === 'small' ? 0.75 : ai.k === 'wonk' ? 1.1 : ai.k === 'populist' ? (rnd(st) < 0.25 ? -0.6 : 1.35) : 0.9;
         const amt = +clamp(Math.max(0.05, wf(best[0])) * 0.55 * VSCALE * dOf(st).rival * Math.abs(sm), 0.05, 0.9).toFixed(2) * Math.sign(sm); addPty(st.acc.n, riv, amt);
-        if (ai.k === 'attack') { const hit = +(Math.abs(amt) * 0.35).toFixed(2); addPty(st.acc.n, st.party, -hit); notes.push(`${ai.who.split(' ').slice(-1)[0]} pairs the answer with an attack on you.`); }
+        if (ai.k === 'attack') { const hit = +(Math.abs(amt) * 0.35).toFixed(2); addPty(st.acc.n, st.party, -hit);
+          if (!rivalNotes.length) notes.push(`${ai.who.split(' ').slice(-1)[0]} takes aim at you in the response.`); }
         if (sm < 0) notes.push(`${ai.who.split(' ').slice(-1)[0]} overreaches with the response, and it backfires.`);
         const R = incOf(riv); entry.rival = { p: riv, who: R ? R.name : C.PARTIES_N(riv), x: promiseFor(riv, best[0].x, base, best[0]), amt, t: pick(st, C.rival[riv] || ['']) };
         if (c.mile === 3 || c.mile === 5) { const ex = { fx: [], notes: [], endorse: [] }; endorse(st, ex); if (ex.endorse.length) { entry.endorse = ex.endorse; fx.push(...ex.fx); notes.push(...ex.notes); } } }
