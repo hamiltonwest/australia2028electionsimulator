@@ -4535,7 +4535,7 @@ body{--p-grn-t:#14803d;--p-alp-t:#b3232a;--p-bg:var(--bg);--p-panel:var(--panel)
 .store-wallet span { display:inline-flex; align-items:center; gap:.35rem; }
 .store-wallet svg { width:1rem; height:1rem; }
 .store-pack { --pc:#296b69; border-top-color:var(--pc); min-width:0; }
-.store-art { width:100%; height:136px; overflow:hidden; isolation:isolate; position:relative; display:grid; place-items:center;
+.store-art { width:100%; height:clamp(145px,14vw,184px); border-radius:7px; overflow:hidden; isolation:isolate; position:relative; display:grid; place-items:center;
   background:radial-gradient(ellipse at 50% 90%,var(--pc),transparent 85%),repeating-linear-gradient(125deg,#ffffff09 0 1px,transparent 1px 7px),#191d24; }
 .store-portraits { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:20px; }
 .store-portraits img { width:68px; height:90px; object-fit:cover; border:2px solid #c7ad77; border-radius:4px; transform:rotate(-12deg); }
@@ -4550,3 +4550,34 @@ body{--p-grn-t:#14803d;--p-alp-t:#b3232a;--p-bg:var(--bg);--p-panel:var(--panel)
 .store-roster small { color:var(--muted); }
 .store-complete,.store-roster:has(input:checked) li.owned { display:none; }
 .store-roster:has(input:checked) .store-complete { display:block; }
+
+/* Framed foil panels echo the Vault wrappers and the Binder's card borders. */
+.store-art::before {
+  content:""; position:absolute; inset:7px; pointer-events:none; border-radius:3px;
+  border:1px solid #e9cd8b57;
+  background:radial-gradient(ellipse at 50% 95%,#fff2,transparent 55%);
+}
+.store-art::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(110deg,transparent 35%,#fff2 48%,transparent 61%);
+  transform:translateX(-110%);
+}
+.store-series .store-pack { padding:clamp(12px,1.4vw,20px); gap:.75rem; border-radius:10px; }
+.store-series .store-pack h3 { font-family:Georgia,serif; font-size:clamp(1.5rem,2.1vw,2rem); line-height:1.1; }
+.store-series .store-pack > button { width:100%; min-height:42px; }
+.store-series .store-pack > button[data-series]:enabled {
+  background:linear-gradient(155deg,var(--pc),color-mix(in srgb,var(--pc) 65%,#14191f));
+  color:white; border:1px solid color-mix(in srgb,var(--pc) 70%,#14191f);
+}
+.store-roster summary { padding:.65rem 0; border-block:1px solid var(--line); }
+.store-roster summary::marker { color:var(--pc); }
+.v-store :is(button,summary,input):focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
+.store-art .store-wrapper { border:1px solid #eed49e9c; box-shadow:0 8px 16px #0008,inset 0 0 0 3px #ffffff19; }
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .cmp:not(.nomotion) .store-pack :is(.store-portraits img,.store-wrapper) { transition:transform .32s ease-out; }
+  .cmp:not(.nomotion) .store-pack:is(:hover,:focus-within) .store-portraits img:first-child { transform:translateX(-5px) rotate(-15deg); }
+  .cmp:not(.nomotion) .store-pack:is(:hover,:focus-within) .store-portraits img + img { transform:translateX(5px) rotate(15deg); }
+  .cmp:not(.nomotion) .store-pack:is(:hover,:focus-within) .store-wrapper { transform:translateY(-3px) rotate(-2deg); }
+  .cmp:not(.nomotion) .store-pack:is(:hover,:focus-within) .store-art::after { animation:store-foil-pass .72s ease-out both; }
+}
+@keyframes store-foil-pass { to { transform:translateX(110%); } }
