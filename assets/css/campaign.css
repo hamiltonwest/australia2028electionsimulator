@@ -4638,7 +4638,7 @@ body{--p-grn-t:#14803d;--p-alp-t:#b3232a;--p-bg:var(--bg);--p-panel:var(--panel)
 
 
 /* Field notes use the campaign desk's paper, rules and party inks. */
-.seat-dispatch, .tour-brief, .ballot-slip, .seat-call { color:var(--ink); background:var(--bg); }
+.seat-dispatch, .ballot-slip, .seat-call { color:var(--ink); background:var(--bg); }
 /* Shared electorate card for the campaign desk and weekly tour. */
 .seat-dispatch {
   margin:.7rem 0; display:grid; grid-template-columns:3.7rem minmax(0,1fr); gap:.2rem .8rem;
@@ -4663,11 +4663,7 @@ body{--p-grn-t:#14803d;--p-alp-t:#b3232a;--p-bg:var(--bg);--p-panel:var(--panel)
 .seat-dispatch small { color:var(--muted); font:.72rem/1.4 var(--mono); }
 .cmp .seat-dispatch select { max-width:100%; padding:.2rem .35rem; color:inherit; cursor:pointer; border:1px solid var(--line); border-radius:5px; background:var(--panel); font:700 .95rem var(--body); }
 .ballot-slip small { color:var(--muted); }
-.tour-brief { border-block:1px solid var(--line); padding:.8rem 0; }
-.tour-brief h4 { margin:0 0 .55rem; font:700 1.3rem var(--display,serif); }
-.tour-brief dl { margin:0; display:grid; grid-template-columns:max-content 1fr; align-items:baseline; gap:.4rem 1rem; }
-.tour-brief dt,.brief-archive summary { font:600 .75rem var(--mono); }
-.tour-brief dd { margin:0; }
+.brief-archive summary { font:600 .75rem var(--mono); }
 .brief-archive { margin:1rem 0; }
 .brief-archive summary { cursor:pointer; padding:.55rem 0; }
 .turn-line { margin:.45rem 0 .8rem; padding-inline-start:.75rem; border-inline-start:2px solid var(--ec,var(--accent)); font-style:italic; }
