@@ -603,7 +603,6 @@
     const x = pinnedSeat();
     if (!x) return '';
     const history = x.h || [], previous = history.at(-2)?.v;
-    const visits = Object.entries(st.tourWeeks || {}).filter(([, states]) => states.includes(x.st));
     const poll = x.v == null ? 'Outside the top two' : st.iron ? (x.v >= 50 ? 'Leading locally' : 'Trailing locally') : `${x.v.toFixed(1)}% local two-candidate share`;
     const move = !st.iron && x.v != null && previous != null ? ` · ${sgn(x.v - previous, 1)} pts since last reading` : '';
     const stateArt = STCOL[x.st]
@@ -612,7 +611,7 @@
     const member = `<div class="seat-pin-member"><span class="seat-pin-face" style="border-color:${esc(mp.colour)}">${mp.photo ? `<img src="${esc(mp.photo)}" alt="">` : esc(inits(mp.name || 'MP'))}</span>
       <span><b>${esc(mp.name || 'Sitting member')}</b><small>${esc(mp.party)} · Sitting MP</small></span></div>`;
     return `<section class="seat-dispatch">${stateArt}<label><span class="kick">Pinned electorate</span><select data-seat-pin aria-label="Pinned electorate">${st.spot.map(seat => `<option value="${seat.i}"${seat.i === x.i ? ' selected' : ''}>${esc(seat.n)} · ${esc(seat.st)}</option>`).join('')}</select></label>
-      <p><b>${esc(poll)}</b>${move}${visits.length ? '<br><small>State tour ' + visits.map(([week]) => 'W' + week).join(', ') + '</small>' : ''}</p>${member}</section>`;
+      <p><b>${esc(poll)}</b>${move}</p>${member}</section>`;
   }
   function seatCall(x) {
     if (!x) return '';
