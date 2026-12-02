@@ -3140,7 +3140,8 @@ html:not(.claude-host) .cmp [data-a="board"],html:not(.claude-host) .pf-cloud{di
 .su-rival{display:flex;gap:14px;align-items:center;padding:12px;border:1.5px solid var(--line);border-left:6px solid var(--rc);background:var(--bg)}
 .su-rival b{display:block;font:700 17px var(--body)}.su-rival small{display:block;font:14px/1.4 var(--body);color:var(--muted);margin-top:3px}
 .ai-tag{display:inline-block;margin:4px 0 0;font:700 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;font-style:normal;padding:3px 7px;background:var(--rc);color:#fff}
-.su-go{padding:16px 18px 18px;border-top:1px solid var(--line)}.su-go .cmp-go{width:100%}
+.cmp-in:has(> .su-go){padding-bottom:calc(5rem + env(safe-area-inset-bottom,0px))}
+.su-go{position:fixed;bottom:0;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));max-width:1188px;margin-inline:auto;box-sizing:border-box;z-index:5;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -6px 16px -12px var(--ink)}.su-go .cmp-go{width:100%}
 /* during the campaign */
 .cmp-ticket{margin:14px 0;border:1px solid var(--line);background:var(--panel);display:grid}
 .tk-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:9px 12px}.tk-row+.tk-row{border-top:1px dotted var(--line)}
