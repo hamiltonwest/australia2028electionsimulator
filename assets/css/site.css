@@ -1180,3 +1180,6 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 :root[data-theme="dark"] .tl-rank{color:var(--pc)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tl-rank{color:var(--pc)}}
 .tl-ph img.ca{transform:scale(1.7)}
+
+/* Keep full-width report media within the column beside the election infobox. */
+#article .news { display: flow-root; }

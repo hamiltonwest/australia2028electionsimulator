@@ -374,7 +374,14 @@ window.CAMPAIGN = (() => {
   // promises made on the trail, on top of the launch platform
   const LEDGER = { attack: 20, ugly: 35 };
   const newBn = st => { const L = st.ledger || {}; return Math.max(0, (L.bn || 0) - (L.plat || 0)); };
-  function ens(st) { const d = { stances: {}, backflips: 0, ledger: { n: 0, bn: 0 }, debWins: null, doors: { n: 0, t: 0, used: [] }, endorse: [], targets: [], target: null, ppEarned: 0, lo: [], specWarn: false };
+  function pinPolls(st) {
+    if (st.pollBaseline && Array.isArray(st.pollBaseline.average) && st.pollBaseline.average.length === 5 &&
+        st.pollBaseline.average.every(x => Number.isFinite(x) && x >= 0 && x <= 100)) return false;
+    const { average, cutoff, history } = window.NATIONAL_POLLS;
+    st.pollBaseline = { average: average.slice(), cutoff, id: history[history.length - 1].id };
+    return true;
+  }
+  function ens(st) { pinPolls(st); const d = { stances: {}, backflips: 0, ledger: { n: 0, bn: 0 }, debWins: null, doors: { n: 0, t: 0, used: [] }, endorse: [], targets: [], target: null, ppEarned: 0, lo: [], specWarn: false };
     Object.entries(d).forEach(([k, v]) => { if (st[k] === undefined) st[k] = v; }); const L = C.leaders.find(l => l.id === st.leader); if (L && L.sb === 'Nationals') { st.nats = null; if (st.pact == null) st.pact = 60; } else if (st.pact === undefined) st.pact = null;
     if (st.phase === 'CAMPAIGN' && (!Array.isArray(st.rivTour) || !st.rivTour.length)) { const wk = st.T ? Math.min(5, Math.ceil((st.turn || 1) / (st.T / 5))) : 1; st.rivTour = rivalTourFor(st, wk); }
     return st; }
@@ -386,6 +393,7 @@ window.CAMPAIGN = (() => {
   function addPty(obj, p, v) { obj[p] = (obj[p] || 0) + v; }
   function buildS(st, base, shift) {
     const APP = window.APP, L = ldrOf(st), x = clone(base || APP.BASE), P = C.PARTIES[st.party];
+    x.pollBaseline = st.pollBaseline;
     const leads = (st.phase !== 'SPILL' && !(st.phase === 'BYELECTION' && !st.inc)) || st.spillWon;
     if (st.party === 'KAP') x.cont = { ...(x.cont || {}), KAP: 2 };
     if (st.party === 'DEM') x.cont = { ...(x.cont || {}), AUD: 2 };
@@ -1132,7 +1140,7 @@ window.CAMPAIGN = (() => {
   async function importCode(code) { const m = String(code || '').replace(/\s+/g, '').match(/^ES28(U?)-([A-Za-z0-9_-]+)$/); if (!m) return null;
     try { const bytes = unb64u(m[2]); const json = m[1] ? new TextDecoder().decode(bytes) : await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
       const s = JSON.parse(json); if (!s || s.v !== 2 || !ldrOf(s) || s.iron || ['ENDED', 'FAILED'].includes(s.phase)) return null; localStorage.setItem(RUNKEY, JSON.stringify(s)); return load(); } catch (e) { return null; } }
-  function load() { try { const s = JSON.parse(localStorage.getItem(RUNKEY) || 'null'); if (!s || s.v !== 2 || !ldrOf(s)) return null; ens(s);
+  function load() { try { const s = JSON.parse(localStorage.getItem(RUNKEY) || 'null'); if (!s || s.v !== 2 || !ldrOf(s)) return null; if (pinPolls(s)) save(s); ens(s);
     if (s.phase === 'CAMPAIGN' || s.phase === 'SPILL' || s.phase === 'BYELECTION' || s.phase === 'ELECTION') { const pr = project(s); s.central = pr.central; runPolls(s, false); } return s; } catch (e) { return null; } }
   function clear() { try { localStorage.removeItem(RUNKEY); } catch (e) {} }
 

@@ -1,6 +1,8 @@
 """Refresh the last validated national House polling snapshot."""
 import json
 import re
+import hashlib
+from statistics import mean
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -12,9 +14,62 @@ OUT = Path("assets/js/national-polls.js")
 PREFIX = "window.NATIONAL_POLLS = "
 
 
-def collect(html):
+def shares(poll):
+    alp, lib, nat, green, on, other = poll["v"]
+    groups = [alp, lib + (nat or 0), green, on, other]
+    return [100 * x / sum(groups) for x in groups]
+
+
+def inputs(polls, today, days):
+    selected = {}
+    for poll in polls:
+        age = (today - datetime.fromtimestamp(poll["ts"], timezone.utc).date()).days
+        if 0 <= age <= days:
+            selected.setdefault(poll["p"].removesuffix(" (MRP)"), (poll, age))
+    return list(selected.values())
+
+
+def estimate(selected, half):
+    weights = [2 ** (-age / half) if half else 1 for _, age in selected]
+    total = sum(weights)
+    weights = [w / total for w in weights]
+    vectors = [shares(p) for p, _ in selected]
+    return [round(sum(w * v[i] for w, v in zip(weights, vectors)), 4) for i in range(5)], weights
+
+
+def benchmark(polls):
+    errors = {half: [] for half in [0, 14, 21, 28]}
+    for i, poll in enumerate(polls):
+        day = datetime.fromtimestamp(poll["ts"], timezone.utc).date()
+        prior = [p for p in polls[i+1:] if p["ts"] < poll["ts"]]
+        if not prior:
+            continue
+        cutoff = datetime.fromtimestamp(prior[0]["ts"], timezone.utc).date()
+        equal = inputs(prior, cutoff, 28)
+        recent = inputs(prior, day, 90)
+        if min(len(equal), len(recent)) < 3:
+            continue
+        observed = shares(poll)
+        for half, samples in errors.items():
+            prediction, _ = estimate(recent if half else equal, half)
+            samples.append(mean(abs(x-y) for x, y in zip(prediction, observed)))
+    return {key: round(mean(values), 3) for key, values in errors.items() if values}, len(errors[0])
+
+
+def collect(html, today=None):
+    today = today or date.today()
+    rejected = []
     soup = BeautifulSoup(html, "html.parser")
     for note in soup.select("sup"):
+        link = note.select_one("a[href^='#cite_note']")
+        cell = note.find_parent(["td", "th"])
+        if link and cell:
+            ref = soup.find(id=link["href"][1:])
+            external = ref.select_one("a.external[href^='http']") if ref else None
+            if external:
+                cell["data-source"] = external["href"]
+            if ref and "preferenc" in ref.get_text(" ", strip=True).lower():
+                cell["data-method"] = ref.get_text(" ", strip=True)[:300]
         note.decompose()
     polls = {}
     for table in soup.select("table.wikitable"):
@@ -33,45 +88,85 @@ def collect(html):
             if len(cells) < 10:
                 continue
             values = [c.get_text(" ", strip=True) for c in cells]
-            end = re.search(r"(\d{1,2}\s+[A-Za-z]{3})$", values[0])
+            end = re.search(r"(\d{1,2}\s+[A-Za-z]{3})(?:\s+(\d{4}))?$", values[0])
             if not end:
+                rejected.append([values[0], values[1], "unrecognised fieldwork date"])
                 continue
-            day = datetime.strptime(end[1] + " " + year, "%d %b %Y").replace(tzinfo=timezone.utc)
-            if day.date() > date.today():
+            day = datetime.strptime(end[1] + " " + (end[2] or year), "%d %b %Y").replace(tzinfo=timezone.utc)
+            if day.date() > today:
                 continue
             combined = cells[6].get("colspan") == "2"
             shares = values[5:10 if combined else 11]
             if not all(re.fullmatch(r"\d+(?:\.\d+)?%", s) for s in shares):
+                rejected.append([values[0], values[1], "incomplete primary vote"])
                 continue
             shares = [float(s[:-1]) for s in shares]
             if abs(sum(shares) - 100) > 2 or max(shares) > 100:
+                rejected.append([values[0], values[1], "invalid primary total"])
                 continue
             firm = values[1]
             if not re.fullmatch(r"[\w .&/’'()-]{1,80}", firm):
                 raise ValueError(f"Unexpected pollster name: {firm}")
             sample = values[4].replace(",", "")
-            if not sample.isdigit():
-                continue
+            sample = int(sample) if sample.isdigit() else None
             if combined:
                 shares.insert(2, None)
-            polls[(day, firm)] = dict(p=firm, d=day.strftime("%d %b %Y"), ts=int(day.timestamp()), n=int(sample), v=shares)
+            polls[(day, firm)] = dict(p=firm, d=day.strftime("%d %b %Y"), ts=int(day.timestamp()), n=sample, v=shares, fieldwork=values[0] if end[2] else values[0] + " " + year)
+            poll = polls[(day, firm)]
+            source = cells[1].get("data-source")
+            client = cells[2].select_one("a.external[href^='http']")
+            poll["source"] = source or (client["href"] if client else URL)
+            offset = 10 if combined else 11
+            pair = values[offset:offset+2]
+            if len(pair) == 2 and all(re.fullmatch(r"\d+(?:\.\d+)?%", x) for x in pair):
+                a, b = (float(x[:-1]) for x in pair)
+                if a <= 100 and b <= 100 and abs(a+b-100) <= 1:
+                    poll["tpp"] = [a, b]
+                    poll["method"] = cells[offset].get("data-method", "See source for method")
     if not polls:
         raise ValueError("No valid national polls")
     latest = max(day for day, _ in polls)
-    recent = {}
-    for (day, firm), poll in sorted(polls.items(), reverse=True):
-        if latest - day <= timedelta(days=28):
-            recent.setdefault(firm, poll)
-    if len(recent) < 3:
-        raise ValueError("Fewer than three recent polling firms")
-    totals = [0.] * 5
-    for poll in recent.values():
-        alp, lib, nat, grn, on, other = poll["v"]
-        groups = [alp, lib + (nat or 0), grn, on, other]
-        for i, share in enumerate(groups):
-            totals[i] += 100 * share / sum(groups)
-    return dict(cutoff=latest.strftime("%d %B %Y").lstrip("0"), average=[round(x/len(recent), 4) for x in totals],
-                firms=sorted(recent), polls=[polls[key] for key in sorted(polls, reverse=True)])
+    ordered = [polls[key] for key in sorted(polls, reverse=True)]
+    selected = inputs(ordered, today, 90)
+    if len(selected) < 3:
+        raise ValueError("Fewer than three firms in the past 90 days")
+    average, weights = estimate(selected, 28)
+    sensitivity = [estimate(selected[:i] + selected[i+1:], 28)[0] for i in range(len(selected))]
+    scores, cases = benchmark(ordered)
+    return dict(cutoff=latest.strftime("%d %B %Y").lstrip("0"), checked=today.isoformat(),
+                average=average, firms=[p["p"] for p, _ in selected], weights=weights,
+                sensitivity=sensitivity, benchmark=scores, cases=cases, polls=ordered, rejected=rejected)
+
+
+def record(snapshot, previous):
+    old = previous["polls"]
+    old_keys = {(p["p"], p["ts"]) for p in old}
+    new_keys = {(p["p"], p["ts"]) for p in snapshot["polls"]}
+    if old[0]["ts"] > snapshot["polls"][0]["ts"] or len(old_keys - new_keys) > max(2, len(old)//20):
+        raise ValueError("Unexpected loss of previously imported national polls")
+    history = previous.get("history") or [dict(date="2026-12-02", average=previous["average"], changes=["Previous equal-weight baseline"])]
+    digest = hashlib.sha256(json.dumps([snapshot["polls"], snapshot["firms"], snapshot["average"]], sort_keys=True).encode()).hexdigest()
+    if digest != history[-1].get("id"):
+        changes = []
+        old_by_key = {(p["p"], p["ts"]): p for p in old}
+        previous_latest = {}
+        for poll in old:
+            previous_latest.setdefault(poll["p"], poll)
+        for p in snapshot["polls"]:
+            prior = old_by_key.get((p["p"], p["ts"]))
+            if not prior or any(prior.get(k) != p.get(k) for k in ("n", "v")):
+                label = ("Corrected " if prior else "Added ") + p["p"] + " · " + p["d"]
+                replaced = previous_latest.get(p["p"])
+                if not prior and replaced and p["ts"] > replaced["ts"] and p["p"] in snapshot["firms"]:
+                    label += " (previous fieldwork ended " + replaced["d"] + ")"
+                changes.append(label)
+        for firm in set(previous["firms"]) - set(snapshot["firms"]):
+            changes.append("Aged out: " + firm)
+        for firm, ts in sorted(old_keys-new_keys):
+            changes.append("Removed: " + firm + " · " + datetime.fromtimestamp(ts, timezone.utc).date().isoformat())
+        history.append(dict(id=digest, date=snapshot["checked"], average=snapshot["average"],
+                            contributors=[dict(p=p["p"], d=p["fieldwork"], weight=w, votes=p["v"], source=p["source"]) for (p, _), w in zip(inputs(snapshot["polls"], date.fromisoformat(snapshot["checked"]), 90), snapshot["weights"])], changes=changes or ["Updated polling inputs or weights"]))
+    snapshot["history"] = history
 
 
 if __name__ == "__main__":
@@ -80,7 +175,6 @@ if __name__ == "__main__":
         snapshot = collect(response.read())
     if OUT.exists():
         previous = json.loads(OUT.read_text().removeprefix(PREFIX).rstrip(";\n"))
-        if previous["polls"][0]["ts"] > snapshot["polls"][0]["ts"]:
-            raise ValueError("Source is older than the saved snapshot")
+        record(snapshot, previous)
     OUT.write_text(PREFIX + json.dumps(snapshot, ensure_ascii=True, indent=1) + ";\n")
     print(snapshot["cutoff"], snapshot["firms"], snapshot["average"])

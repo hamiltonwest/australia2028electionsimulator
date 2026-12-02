@@ -491,7 +491,7 @@ function settings(){
     if(o.d) add5(o.d,1); if(o.coa) coa+=o.coa; if(o.err) err*=o.err; if(o.bigP!=null) bigP=o.bigP; if(o.bigX) bigX=o.bigX; if(o.days!=null) days=o.days; if(o.flow) flow*=o.flow;});
   if(S.ev['Coalition']&&S.ev['Coalition'].startsWith('Coalition splits')) split=1;
   let libD=0,natD=0; d.g[NATI]=0; if(split){libD=S.d[1];natD=S.d[NATI];d.g[1]-=libD;}
-  add5(nationalPolls.average.map((share, i) => share - D.nat5[i] * 100), 1);
+  add5((S.pollBaseline || nationalPolls).average.map((share, i) => share - D.nat5[i] * 100), 1);
   const fade=Math.pow(0.5,Math.max(0,days)/180);
   const senBoost={};
   // leader traits: the new leader's traits count, and the current leader's are taken away (the polls already reflect them)
@@ -508,7 +508,7 @@ function go(){tbMember();PENDING=false;$('run').classList.remove('pending');$('r
   requestAnimationFrame(()=>setTimeout(()=>{const t=performance.now();LS=settings();applySplit(LS.split);applyCind(S.cind);applyName(S.cname||0);R=ENGINE.simulate(D,LS);RUNNO++;
     const baseline = JSON.stringify(S) === JSON.stringify(BASE);
     const scenario = baseline ? 'Current polls baseline' : S.preset && S.preset !== BASE.preset ? 'Your scenario · ' + S.preset : 'Your scenario';
-    R.forecastSource = scenario + ' · Baseline polls to ' + nationalPolls.cutoff;
+    R.forecastSource = scenario + ' · Baseline polls to ' + (S.pollBaseline || nationalPolls).cutoff;
     $('forecast-source').textContent = R.forecastSource;
     $('status').textContent=nf(S.trials)+' simulations in '+((performance.now()-t)/1000).toFixed(1)+' s'+(baseline?' · baseline':' · sandbox changes active');
     render();if(mapBuilt&&!window.NOLIVE&&!$('skiplive').checked)replayStart(true);if(window.APP&&APP._after){const f=APP._after;APP._after=null;try{f();}catch(e){console.error(e);}}},20));
