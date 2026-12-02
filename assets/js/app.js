@@ -3025,6 +3025,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('.cs-deck [data-c
   if(Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy)*1.4)return;const cur=d.querySelector('.cs-card:not([hidden])'),a=cur&&cur.querySelector(`.cs-arw[aria-label="${dx<0?'Next':'Previous'}"]`);
   if(a)csGo(d,+a.dataset.csk,dx<0?1:-1);},{passive:true});}
 window.APP={BASE,D,P,NATI,LP,DATA,phOf,FAC,FACN,HELDBY,HELD,SENATE,phCred:n=>PHCREDIT[n]||'',col,mapCol,SK,senNames:S2.groups.map(g=>g.n),HEX:HEXGEO,GEO:GEO0,
+  seatMember(s) {
+    const name = HELDBY[s.n] || s.mem, group = gOf(s);
+    return { name, photo: phOf(name), party: mapName(s, group), colour: mapCol(s, group) };
+  },
   getS:()=>S, setS:x=>{S=x;}, getR:()=>R,
   // campaign mode fixes the count's seed, so a daily challenge's election night is the same for everyone
   setSeed:v=>{seed=(v>>>0)||1;},
