@@ -101,7 +101,7 @@
     mode: 'Three ways to play\nFree campaign: any leader, any unlocked opening.\nToday’s challenge: one leader and one opening, drawn at random each day and the same for everyone.\nIronman: no exact polls, and leaving counts as a loss.',
     difficulty: 'Difficulty\nEasy: softens bad news and rival attacks.\nHard: sharpens them.\nScores are scaled to match.',
     opening: 'Where the campaign starts\nToday’s polls, or a different set of circumstances to fight from.\nMore openings unlock as you earn honours; the easy Honeymoon start is unlocked last.',
-    playas: 'Start a campaign straight away as one of these leaders. All 70 leaders are available in Campaign Mode.',
+    playas: 'Start a campaign straight away as one of these leaders. All 116 leaders are available in Campaign Mode.',
     scenario: 'Open the sandbox already set to one of the prepared scenarios. You can change anything from there.',
     simnight: 'A single simulated election night: each seat’s winner is drawn from its chances in the model, so the result is different on every visit.'
   };
