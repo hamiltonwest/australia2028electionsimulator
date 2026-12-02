@@ -4619,7 +4619,7 @@ body{--p-grn-t:#14803d;--p-alp-t:#b3232a;--p-bg:var(--bg);--p-panel:var(--panel)
   .bd-sum-head .bd-sum-kpis span { padding-left:0; border-left:0; }
 }
 
-/* Bulk-open quantity picker, post-honours prestige banner, Binder series filters & Quick Craft */
+/* Bulk-open quantity picker, post-honours prestige banner, Binder series filters */
 .pkb-qty{display:grid;gap:10px;padding:12px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
 .pkb-presets{display:flex;flex-wrap:wrap;gap:6px}
 .cmp .pkb-preset{min-height:32px;padding:0 11px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:700 12px var(--mono);cursor:pointer;transition:background .15s,border-color .15s,color .15s}
@@ -4642,15 +4642,4 @@ body{--p-grn-t:#14803d;--p-alp-t:#b3232a;--p-bg:var(--bg);--p-panel:var(--panel)
 .bd-prestige{color:var(--ink);padding-top:2px}
 .bd-series-segs{display:flex;flex-wrap:wrap;gap:0}
 .bd-series-segs .seg{font-size:11.5px;min-height:34px}
-
-.bd-qcraft-bar{display:grid;gap:8px;margin-bottom:16px;padding:11px 14px;border-top:1px solid color-mix(in srgb,#a87408 42%,var(--line));border-bottom:1px solid var(--line);background:color-mix(in srgb,#f5e4b8 16%,transparent)}
-.bd-qcraft-hd{display:flex;align-items:baseline;gap:8px 12px;flex-wrap:wrap}
-.bd-qcraft-hd small{font:600 12px var(--mono);color:var(--muted)}
-.bd-qcraft-hd .cmp-link{margin-left:auto;font-size:12px}
-.bd-qcraft-list{display:flex;flex-wrap:wrap;gap:7px}
-.cmp .bd-qcraft-chip{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer;transition:border-color .15s,transform .12s,background .15s}
-.cmp .bd-qcraft-chip:hover{border-color:var(--pc,var(--ink));background:color-mix(in srgb,var(--pc,var(--accent)) 8%,var(--panel));transform:translateY(-1px)}
-.bd-qcraft-chip i{width:4px;height:14px;border-radius:2px;background:var(--pc,var(--accent));flex:none}
-.bd-qcraft-chip b{font:700 12.5px var(--body)}
-.bd-qcraft-chip small{font:700 11px var(--mono);color:#8a5d00;padding-left:4px;border-left:1px solid var(--line)}
 

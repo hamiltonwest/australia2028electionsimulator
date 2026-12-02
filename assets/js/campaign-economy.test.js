@@ -31,42 +31,6 @@ test('packEligibleLeaders excludes craft-only Vault Legends', () => {
   assert.deepEqual(eligible.map(x => x.id), ['anthony_albanese']);
 });
 
-test('craftCost covers Series One grades and 500 Dust for Vault Legends', () => {
-  assert.equal(E.craftCost({ id: 'x' }, 'A'), 420);
-  assert.equal(E.craftCost({ id: 'x' }, 'B'), 280);
-  assert.equal(E.craftCost({ id: 'x' }, 'C'), 180);
-  assert.equal(E.craftCost({ id: 'x' }, 'D'), 120);
-  assert.equal(E.craftCost({ id: 'x' }, 'E'), 80);
-  assert.equal(E.craftCost({ id: 'x' }, 'F'), 80);
-  assert.equal(E.craftCost({ id: 'x' }, 'N'), 80);
-  assert.equal(E.craftCost({ id: 'bob_katter', craftOnly: true }, 'F'), 500);
-  assert.equal(E.craftCost({ id: 'paul_keating', craftOnly: true }, 'A'), 500);
-});
-
-test('direct card crafting deducts Dust, records provenance, and guards insufficient Dust', () => {
-  const katter = { id: 'bob_katter' };
-  const s0 = { owned: { anthony_albanese: 1 }, dust: 420, foil: {}, crafted: {} };
-
-  const fail = E.applyCraft({ ...s0, dust: 0 }, katter, 'F', 1000);
-  assert.equal(fail.ok, false);
-  assert.equal(fail.reason, 'insufficient');
-  assert.equal(fail.shortfall, 80);
-  assert.equal(fail.state.dust, 0);
-  assert.equal(fail.state.owned.bob_katter, undefined);
-
-  const s1 = { ...s0, dust: 650 };
-  const ok = E.applyCraft(s1, katter, 'F', 2000);
-  assert.equal(ok.ok, true);
-  assert.equal(ok.cost, 80);
-  assert.equal(ok.state.dust, 570);
-  assert.equal(ok.state.owned.bob_katter, 2000);
-  assert.equal(ok.state.crafted.bob_katter, 2000);
-
-  const dupCraft = E.applyCraft(ok.state, katter, 'F', 3000);
-  assert.equal(dupCraft.ok, false);
-  assert.equal(dupCraft.reason, 'owned');
-});
-
 test('two-tier foil upgrades work step-by-step (0->1->2) and direct (0->2)', () => {
   const s0 = { owned: { bob_katter: 100, paul_keating: 100 }, dust: 800, foil: {}, crafted: {} };
 
@@ -262,7 +226,6 @@ test('Vault Legends come only from 1,000 Dust party packs; KAP opens after every
     { id: 'bob_brown', party: 'GRN', craftOnly: true }, { id: 'bob_katter', party: 'KAP', craftOnly: true },
     { id: 'don_chipp', party: 'DEM', craftOnly: true }, { id: 'anthony_albanese', party: 'ALP' }
   ];
-  assert.equal(E.canCraft({ owned: {}, dust: 5000 }, L[0], 'A').reason, 'pack');
   assert.deepEqual(E.packEligibleLeaders(L).map(x => x.id), ['anthony_albanese']);
   let s = { owned: {}, dust: 900 };
   assert.equal(E.applyVaultPack(s, L, 'ALP').reason, 'insufficient');

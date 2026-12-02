@@ -30,7 +30,7 @@ window.CAMPAIGN_COLL = (() => {
   };
 
   const state = {
-    bStatus: 'all', // all | owned | missing | craftable | foilready | mastered | vault | foils
+    bStatus: 'all', // all | owned | missing | foilready | mastered | vault | foils
     bSeries: 'all', // all | 1 | 2 | 3 | vault
     bParty: 'all',  // all | ALP | LNP | ONP | GRN | IND | KAP
     bRar: 'all',    // all | A | B | C | D | EF | V
@@ -123,9 +123,7 @@ window.CAMPAIGN_COLL = (() => {
     const owned = !!ownedAt;
     const craftedAt = (cData.crafted || {})[L.id] || 0;
     const foilTier = EC ? (EC.shownFoilOf ? EC.shownFoilOf(cData, L.id) : EC.foilTierOf(cData, L.id)) : 0, ownedFoil = EC ? EC.foilTierOf(cData, L.id) : 0;
-    const craftCost = EC ? EC.craftCost(L, rar) : (isVault ? 500 : 80);
     const dust = cData.dust || 0;
-    const canDirectCraft = !isVault && !owned && dust >= craftCost;
     const foilReady = owned && !!EC && ((ownedFoil < 1 && dust >= EC.FOIL_COST[1]) || (ownedFoil === 1 && dust >= EC.FOIL_COST[2]));
     const seat = ((ctx.APP.DATA.leaders.find(x => x.name === L.name && x.party === (L.sb || P.ldr)) || {}).seat || '').replace(' (candidate)', ' (running)');
     const fac = (L.party === 'ALP' || (L.party === 'LNP' && L.sb !== 'Nationals')) && ctx.facOf(L.name) ? ctx.facOf(L.name) : '';
@@ -147,10 +145,10 @@ window.CAMPAIGN_COLL = (() => {
     const hof = hMap[L.id] || { runs: 0, wins: 0, bestK: 9, bestTier: '', bestSeats: 0, bestScore: 0, lastAt: 0 };
     const prog = ctx.ldrProg(L);
     const mk = mast[L.id];
-    const searchQ = (L.name + ' ' + seat + ' ' + P.n + (L.sb ? ' ' + L.sb : '') + ' ' + fac + ' ' + (byInfo ? byInfo[0] : '') + ' ' + rarLabel + ' ' + RAR_NAME[rar] + ' ' + starText(rar) + (series ? ` series ${series}` : '') + (isVault ? ' vault legend craft' : '') + (foilTier === 1 ? ' platinum chrome foil' : foilTier === 2 ? ' prism foil edition' : '') + ' no.' + String(no).padStart(3, '0')).toLowerCase();
+    const searchQ = (L.name + ' ' + seat + ' ' + P.n + (L.sb ? ' ' + L.sb : '') + ' ' + fac + ' ' + (byInfo ? byInfo[0] : '') + ' ' + rarLabel + ' ' + RAR_NAME[rar] + ' ' + starText(rar) + (series ? ` series ${series}` : '') + (isVault ? ' vault legend' : '') + (foilTier === 1 ? ' platinum chrome foil' : foilTier === 2 ? ' prism foil edition' : '') + ' no.' + String(no).padStart(3, '0')).toLowerCase();
     return {
       L, id: L.id, name: L.name, party: L.party, partyName: P.n, no, tl, rar, isVault, series, rarBucket, rarLabel,
-      owned, ownedAt, craftedAt, foilTier, ownedFoil, craftCost, canDirectCraft, foilReady, seat, fac, byInfo, routeShort, routeSteps, art, ph,
+      owned, ownedAt, craftedAt, foilTier, ownedFoil, foilReady, seat, fac, byInfo, routeShort, routeSteps, art, ph,
       traits, netNat, demMap, hof, prog, mk, searchQ
     };
   }
@@ -175,12 +173,11 @@ window.CAMPAIGN_COLL = (() => {
     });
   }
 
-  function filteredBinderProfiles(profs, dust) {
+  function filteredBinderProfiles(profs) {
     const q = state.bQ.trim().toLowerCase();
     let list = profs.filter(p => {
       if (state.bStatus === 'owned' && !p.owned) return false;
       if (state.bStatus === 'missing' && p.owned) return false;
-      if (state.bStatus === 'craftable' && (p.isVault || p.owned || (dust || 0) < p.craftCost)) return false;
       if (state.bStatus === 'foilready' && !p.foilReady) return false;
       if (state.bStatus === 'mastered' && p.mk == null) return false;
       if (state.bStatus === 'vault' && !p.isVault) return false;
@@ -269,7 +266,6 @@ window.CAMPAIGN_COLL = (() => {
     const vpShown = vpList.filter(x => x.unlocked), vpNext = vpList.find(x => !x.unlocked);
     const vpTotal = vpShown.reduce((a, x) => a + x.total, 0), vpLeft = vpShown.reduce((a, x) => a + x.left, 0);
     const dust = cData.dust || 0;
-    const craftableCount = profs.filter(p => p.canDirectCraft).length;
     const foilReadyCount = profs.filter(p => p.foilReady).length;
     const seriesStats = [1, 2, 3].map(n => {
       const items = profs.filter(p => p.series === n);
@@ -278,7 +274,7 @@ window.CAMPAIGN_COLL = (() => {
     const pct = Math.round(ownedCount / total * 100);
     const leftPacks = ctx.packsLeft();
     const rarOdds = rarityTotals(profs);
-    const filtered = filteredBinderProfiles(profs, dust);
+    const filtered = filteredBinderProfiles(profs);
 
     const SS = setsStatus(cData);
     const partyStats = Object.entries(C.PARTIES).map(([k, P]) => {
@@ -301,10 +297,9 @@ window.CAMPAIGN_COLL = (() => {
       const rarCls = p.isVault ? 'r-V is-vault' : `r-${p.rar}`;
       const foilCls = p.owned && p.foilTier ? ` foil-${p.foilTier}` : '';
       const finishLbl = p.owned && p.foilTier ? FOIL_LABEL[p.foilTier] : '';
-      const canCraft = p.canDirectCraft;
       const pc = ctx.cardPC ? ctx.cardPC(p.L) : ctx.PC(p.party);
       const sAct = p.owned ? activeSetOf(p.id, cData) : null, sDone = sAct ? [sAct] : [];
-      return `<button type="button" class="bd-slot bslot ${rarCls}${foilCls}${sDone.length ? ' set-done' : ''}${isFresh(p) ? ' fresh' : ''}${p.owned ? ' owned' : ' missing'}${canCraft ? ' ready' : ''}${active}" data-bopen="${p.id}" data-bq="${esc(p.searchQ)}" style="--pc:${pc}${sDone.length ? `;--setc:${sDone[0].c}` : ''}" aria-label="No. ${noStr} ${esc(p.name)}, ${esc(p.L.sb === 'Nationals' ? 'Nationals' : p.partyName)}, ${esc(p.rarLabel)}, ${p.owned ? (finishLbl || 'Collected') : p.isVault ? 'Vault pack · 1,000 Dust' : `Craft for ${p.craftCost} Dust`}"></button>`;
+      return `<button type="button" class="bd-slot bslot ${rarCls}${foilCls}${sDone.length ? ' set-done' : ''}${isFresh(p) ? ' fresh' : ''}${p.owned ? ' owned' : ' missing'}${active}" data-bopen="${p.id}" data-bq="${esc(p.searchQ)}" style="--pc:${pc}${sDone.length ? `;--setc:${sDone[0].c}` : ''}" aria-label="No. ${noStr} ${esc(p.name)}, ${esc(p.L.sb === 'Nationals' ? 'Nationals' : p.partyName)}, ${esc(p.rarLabel)}, ${p.owned ? (finishLbl || 'Collected') : p.isVault ? 'Vault pack · 1,000 Dust' : `Series ${p.series} pack`}"></button>`;
     };
 
     const vaultCard = p => {
@@ -312,10 +307,9 @@ window.CAMPAIGN_COLL = (() => {
       const img = p.ph && !/^data:image\/svg/.test(p.ph)
         ? `<img src="${esc(p.ph)}" alt="" loading="lazy"${p.art && p.art.pos ? ` style="object-position:${esc(p.art.pos)}"` : ''}>`
         : `<span class="bdv-init">${esc(String(p.name || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?')}</span>`;
-      const canCraft = !p.owned && dust >= p.craftCost;
       const statusText = p.owned
         ? (p.foilTier ? FOIL_LABEL[p.foilTier] : 'Collected')
-        : (canCraft ? `Ready · ${p.craftCost} Dust` : `Craft · ${p.craftCost} Dust`);
+        : 'Vault pack · 1,000 Dust';
       const roleShort = p.party === 'KAP'
         ? 'KAP · Majority Run'
         : p.party === 'DEM'
@@ -324,7 +318,7 @@ window.CAMPAIGN_COLL = (() => {
             ? 'Nationals · By-election + Spill'
             : `${p.partyName} · By-election + Spill`;
       const pc = ctx.cardPC ? ctx.cardPC(p.L) : ctx.PC(p.party);
-      return `<button type="button" class="bdv-card${isFresh(p) ? ' fresh' : ''}${p.owned ? ' owned' : ' locked'}${canCraft ? ' ready' : ''}${p.owned && p.foilTier ? ' foil-' + p.foilTier : ''}" data-bopen="${p.id}" style="--pc:${pc}">
+      return `<button type="button" class="bdv-card${isFresh(p) ? ' fresh' : ''}${p.owned ? ' owned' : ' locked'}${p.owned && p.foilTier ? ' foil-' + p.foilTier : ''}" data-bopen="${p.id}" style="--pc:${pc}">
         <span class="bdv-art">${img}<span class="bdv-no num">#${noStr}</span></span>
         <span class="bdv-info">
           <b>${esc(p.name)}</b>
@@ -340,13 +334,8 @@ window.CAMPAIGN_COLL = (() => {
 
     const dossierHtml = state.bOpen ? renderDossier(profs, filtered, ctx) : '';
 
-    const hasSecretVault = vaultProfs.some(p => p.craftCost >= 1000);
-    const vaultCostCopy = hasSecretVault
-      ? '500 Card Dust (1,000 Dust for two mystery cards from a forgotten crossbench powerhouse)'
-      : '500 Card Dust';
-
     return ctx.toolbar()
-      + ctx.mast('Campaign Mode', 'Collection Binder', `Every leader trading card from No. 001 to No. ${totalPad}. Earn Card Dust from duplicate packs, campaigns and honours to craft missing leaders, unlock the ${vaultProfs.length} Vault Legends, or upgrade finishes to Platinum and Prism foil.`)
+      + ctx.mast('Campaign Mode', 'Collection Binder', `Every leader trading card from No. 001 to No. ${totalPad}. Find missing leaders in their series packs. Spend Card Dust on Vault packs or upgrade collected cards to Platinum and Prism foil.`)
       + `<div class="bd-topnav"><button type="button" class="cmp-link back" data-a="back">← Back to leaders</button><div class="bd-topacts"><button type="button" class="ghost" data-a="compare">Compare two leaders →</button>${ctx.packBtn()}</div></div>`
       + `<section class="bd-summary" aria-label="Collection overview">
           <div class="bd-sum-main">
@@ -406,7 +395,7 @@ window.CAMPAIGN_COLL = (() => {
                   <div class="bso-cards">${mem.map(p => `<button type="button" class="bso-c${p.owned ? ' got' : ' need'}" data-bopen="${p.id}" aria-label="${esc(p.name)}: ${p.owned ? 'collected' : 'not collected yet'}">
                       <span class="bso-ph">${p.ph ? `<img src="${esc(p.ph)}" alt="" loading="lazy">` : `<i>${esc(p.name.split(' ').map(w => w[0]).join('').slice(0, 2))}</i>`}${p.owned ? '<em class="bso-tick" aria-hidden="true">✓</em>' : ''}</span>
                       <span class="bso-nm">${esc(p.name)}</span>
-                      <small>${p.owned ? esc(p.rarLabel) : p.isVault ? `Vault · craft ${p.craftCost}` : `Need · craft ${p.craftCost}`}</small></button>`).join('')}</div></div>`; })()}
+                      <small>${p.owned ? esc(p.rarLabel) : p.isVault ? 'Vault pack' : `Series ${p.series} pack`}</small></button>`).join('')}</div></div>`; })()}
             </div>
           </div>
         </section>`
@@ -420,7 +409,7 @@ window.CAMPAIGN_COLL = (() => {
         </section>`
       + `<section class="bd-controls" aria-label="Filter and sort binder">
           <div class="bd-segs" role="group" aria-label="Collection status">
-            ${[['all', `All (${total})`], ['owned', `Collected (${ownedCount})`], ['missing', `Unowned (${total - ownedCount})`], ['craftable', `Craftable (${craftableCount})`], ['foilready', `Foil-ready (${foilReadyCount})`], ['foils', `Foils (${foilCount})`], ['mastered', `Played (${masteredCount})`]].map(([k, lbl]) =>
+            ${[['all', `All (${total})`], ['owned', `Collected (${ownedCount})`], ['missing', `Unowned (${total - ownedCount})`], ['foilready', `Foil-ready (${foilReadyCount})`], ['foils', `Foils (${foilCount})`], ['mastered', `Played (${masteredCount})`]].map(([k, lbl]) =>
               `<button type="button" class="seg${state.bStatus === k ? ' on' : ''}" data-bstatus="${k}" aria-pressed="${state.bStatus === k}">${lbl}</button>`
             ).join('')}
           </div>
@@ -443,19 +432,6 @@ window.CAMPAIGN_COLL = (() => {
           </div>
           <p class="bd-count cmp-note" id="bdcount" role="status">Showing <b class="num">${filtered.length}</b> of ${total} cards${state.bSeries !== 'all' ? ' · ' + (state.bSeries === 'vault' ? 'Vault Legends' : `Series ${state.bSeries}`) : ''}${state.bParty !== 'all' ? ' · ' + esc(C.PARTIES[state.bParty].n) : ''}${state.bRar !== 'all' ? ' · ' + esc(rarFilterName) : ''}</p>
         </section>`
-      + (() => {
-          if (['owned', 'foils', 'foilready', 'mastered', 'vault'].includes(state.bStatus) || state.bSeries === 'vault' || state.bRar === 'V') return '';
-          const qcAll = filtered.filter(p => p.canDirectCraft).slice().sort((a, b) => a.craftCost - b.craftCost || a.no - b.no);
-          if (!qcAll.length) return '';
-          const shown = qcAll.slice(0, 6);
-          return `<section class="bd-qcraft-bar" aria-label="Quick craft missing leaders">
-            <div class="bd-qcraft-hd"><span class="kick">Quick craft</span><small class="num">${qcAll.length} missing leader${qcAll.length === 1 ? '' : 's'} ready to craft · ${dust.toLocaleString()} Dust available</small>${qcAll.length > 6 && state.bStatus !== 'craftable' ? `<button type="button" class="cmp-link" data-bstatus="craftable">Show all ${qcAll.length}</button>` : ''}</div>
-            <div class="bd-qcraft-list">${shown.map(p => {
-              const pc = ctx.cardPC ? ctx.cardPC(p.L) : ctx.PC(p.party);
-              return `<button type="button" class="bd-qcraft-chip" data-qcraft="${p.id}" style="--pc:${pc}" aria-label="Craft ${esc(p.name)} for ${p.craftCost} Card Dust"><i aria-hidden="true"></i><b>${esc(p.name)}</b><small class="num">${p.craftCost} Dust</small></button>`;
-            }).join('')}</div>
-          </section>`;
-        })()
       + (filtered.length
         ? `<div class="bd-grid" id="bdgrid">${filtered.map(binderSlot).join('')}</div>`
         : `<div class="bd-empty"><p>No leader cards match your current filters.</p><button type="button" class="ghost" data-a="bclear">Show all ${total} cards</button></div>`)
@@ -477,22 +453,13 @@ window.CAMPAIGN_COLL = (() => {
 
     const acqText = p.owned
       ? (p.craftedAt ? `Crafted · ${fmtDate(p.craftedAt)}` : fmtDate(p.ownedAt))
-      : (p.isVault ? 'Craft-only Vault Legend (not in packs)' : `Leader packs or direct craft (${p.craftCost} Dust)`);
+      : (p.isVault ? 'Vault pack · 1,000 Dust' : `Series ${p.series} pack · 1 token`);
 
-    const craftShortfall = Math.max(0, p.craftCost - dust);
     const cost1 = EC ? EC.foilUpgradeCost(p.ownedFoil, 1) : 120;
     const cost2 = EC ? EC.foilUpgradeCost(p.ownedFoil, 2) : (p.ownedFoil === 1 ? 260 : 350);
 
     const workshopHtml = !p.owned
-      ? `<div class="bd-dsec bd-craft">
-          <div class="bd-whead"><span class="kick">Direct Craft Workshop</span><span class="bd-dbal num">Balance: <b>${dust.toLocaleString()}</b> Dust</span></div>
-          <p class="bd-wcopy">${p.isVault
-            ? `Vault Legend No. ${noStr} never drops in regular packs. Craft ${esc(p.name)} directly with Card Dust to unlock their full 2028 campaign.`
-            : `Skip the pack odds and craft ${esc(p.name)} directly for <b>${p.craftCost} Card Dust</b>.`}</p>
-          <button type="button" class="bd-craft-btn${craftShortfall ? ' locked' : ''}" data-craft="${p.id}"${craftShortfall ? ' disabled' : ''}>${craftShortfall
-            ? `Need ${craftShortfall.toLocaleString()} more Dust (${p.craftCost} required)`
-            : `Craft ${esc(p.name)} for ${p.craftCost} Dust`}</button>
-        </div>`
+      ? `<div class="bd-dsec"><button type="button" data-a="pack">Open Card Store</button></div>`
       : `<div class="bd-dsec bd-foil-studio">
           <div class="bd-whead"><span class="kick">Card Finish Studio</span><span class="bd-dbal num">Balance: <b>${dust.toLocaleString()}</b> Dust</span></div>
           <div class="bd-foil-grid">${(() => {
@@ -557,7 +524,7 @@ window.CAMPAIGN_COLL = (() => {
             <div class="bd-sh-acts">
               ${p.owned
                 ? `<button type="button" class="bd-play" data-lead="${p.id}">Play campaign as ${esc(p.name.split(' ').slice(-1)[0])} →</button>`
-                : `<button type="button" class="bd-play locked" disabled>${p.isVault ? 'Craft with Dust to play' : 'Collect or craft to play'}</button>`}
+                : `<button type="button" class="bd-play locked" disabled>Collect this card to play</button>`}
               <button type="button" class="ghost" data-cmpfrom="${p.id}">Compare head-to-head</button>
             </div>
           </div>
@@ -714,7 +681,7 @@ window.CAMPAIGN_COLL = (() => {
 
     const statusLine = p => p.owned
       ? `Collected · ${FOIL_LABEL[p.foilTier]} (${p.craftedAt ? 'Crafted ' + fmtDate(p.craftedAt) : fmtDate(p.ownedAt)})`
-      : (p.isVault ? `Vault Legend · Craft for ${p.craftCost} Dust` : `Locked · Packs or ${p.craftCost} Dust`);
+      : (p.isVault ? 'Vault pack · 1,000 Dust' : `Series ${p.series} pack`);
 
     return ctx.toolbar()
       + ctx.mast('Campaign Mode · Head-to-head', 'Compare Leaders', `Line up any two of the ${profs.length} leaders side by side across tier-list benchmarks, campaign mechanics, demographic vote reach, running mates and your personal record.`)
@@ -744,7 +711,7 @@ window.CAMPAIGN_COLL = (() => {
             <div class="cp-slot-act">
               ${A.owned
                 ? `<button type="button" class="bd-play" data-lead="${A.id}">Play as ${esc(A.name.split(' ').slice(-1)[0])} →</button>`
-                : `<button type="button" class="ghost" data-bjump="${A.id}">Craft in Binder (${A.craftCost} Dust) →</button>`}
+                : `<button type="button" class="ghost" data-bjump="${A.id}">View card in Binder</button>`}
             </div>
           </div>
           <div class="cp-vs-col" aria-hidden="true"><span>VS</span></div>
@@ -753,7 +720,7 @@ window.CAMPAIGN_COLL = (() => {
             <div class="cp-slot-act">
               ${B.owned
                 ? `<button type="button" class="bd-play" data-lead="${B.id}">Play as ${esc(B.name.split(' ').slice(-1)[0])} →</button>`
-                : `<button type="button" class="ghost" data-bjump="${B.id}">Craft in Binder (${B.craftCost} Dust) →</button>`}
+                : `<button type="button" class="ghost" data-bjump="${B.id}">View card in Binder</button>`}
             </div>
           </div>
         </section>`
@@ -823,8 +790,8 @@ window.CAMPAIGN_COLL = (() => {
             ${metricRow('Honours and answers', `${A.prog.a}/${A.prog.h} honours · ${A.prog.b}/${A.prog.o} answers`, `${B.prog.a}/${B.prog.h} honours · ${B.prog.b}/${B.prog.o} answers`, A.prog.a + A.prog.b, B.prog.a + B.prog.b)}
           </div>
           <div class="cp-foot-acts">
-            ${A.owned ? `<button type="button" class="bd-play" data-lead="${A.id}">Start campaign as ${esc(A.name)} →</button>` : `<button type="button" class="ghost" data-bjump="${A.id}">Craft ${esc(A.name)} in Binder (${A.craftCost} Dust)</button>`}
-            ${B.owned ? `<button type="button" class="bd-play" data-lead="${B.id}">Start campaign as ${esc(B.name)} →</button>` : `<button type="button" class="ghost" data-bjump="${B.id}">Craft ${esc(B.name)} in Binder (${B.craftCost} Dust)</button>`}
+            ${A.owned ? `<button type="button" class="bd-play" data-lead="${A.id}">Start campaign as ${esc(A.name)} →</button>` : `<button type="button" class="ghost" data-bjump="${A.id}">View card in Binder</button>`}
+            ${B.owned ? `<button type="button" class="bd-play" data-lead="${B.id}">Start campaign as ${esc(B.name)} →</button>` : `<button type="button" class="ghost" data-bjump="${B.id}">View card in Binder</button>`}
           </div>
         </section>`;
   }
@@ -838,7 +805,6 @@ window.CAMPAIGN_COLL = (() => {
       : `<span class="bds-init" aria-hidden="true">${esc(inits(p.name))}</span>`;
     const rib = p.mk != null ? `<i class="bds-rib m${Math.min(3, p.mk)}" title="${MR_LABEL[Math.min(3, p.mk)]}">${p.mk <= 2 ? ['I', 'II', 'III'][p.mk] : '·'}</i>` : '';
     const finishLbl = p.owned && p.foilTier ? FOIL_LABEL[p.foilTier] : '';
-    const canCraft = p.canDirectCraft;
     const nextFoilCost = p.foilReady && ctx.EC ? (p.ownedFoil < 1 ? ctx.EC.FOIL_COST[1] : ctx.EC.FOIL_COST[2]) : 0;
     const nextFoilLbl = p.ownedFoil < 1 ? 'Platinum' : 'Prism';
     const footTxt = p.owned
@@ -847,13 +813,13 @@ window.CAMPAIGN_COLL = (() => {
         : finishLbl
           ? `${finishLbl} · ${p.hof.runs ? `${p.hof.bestSeats} seats` : `${p.prog.a}/${p.prog.h} honours`}`
           : (p.hof.runs ? `${p.hof.bestSeats} best seats · ${p.prog.a}/${p.prog.h} honours` : `Collected · ${p.prog.a}/${p.prog.h} honours`))
-      : (canCraft ? `Ready · ${p.craftCost} Dust` : p.isVault ? 'Vault pack · 1,000 Dust' : `Craft · ${p.craftCost} Dust`);
+      : (p.isVault ? 'Vault pack · 1,000 Dust' : `Series ${p.series} pack`);
     const sAct = p.owned ? activeSetOf(p.id, cData) : null, sDone = sAct ? [sAct] : [];
     return `<span class="bds-in">
       <span class="bds-top"><span class="bds-no num">#${noStr}</span>${p.id === 'mark_latham'
         ? `<span class="bds-g g-${p.rar} g-lplate" title="${starText(p.rar)} (L plate)" aria-label="${starText(p.rar)}, L plate"><svg class="lp-l" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.6 3.2h3.1v10.3h5.7v3.3H5.6z"/></svg></span>`
         : `<span class="bds-g g-${p.rar}" title="${starText(p.rar)}" aria-label="${starText(p.rar)}">${starRow(p.rar)}</span>`}</span>
-      <span class="bds-art">${img}${sDone.length ? `<span class="bds-set" title="Set complete: ${esc(sDone.map(S => S.n).join(', '))}">Set</span>` : ''}${!p.owned ? `<span class="bds-veil${p.isVault ? ' vlt' : ''}" aria-hidden="true"><span>${canCraft ? 'Craft ready' : p.isVault ? 'Vault pack' : 'Locked'}</span></span>` : ''}${rib}</span>
+      <span class="bds-art">${img}${sDone.length ? `<span class="bds-set" title="Set complete: ${esc(sDone.map(S => S.n).join(', '))}">Set</span>` : ''}${!p.owned ? `<span class="bds-veil${p.isVault ? ' vlt' : ''}" aria-hidden="true"><span>${p.isVault ? 'Vault pack' : 'Locked'}</span></span>` : ''}${rib}</span>
       <span class="bds-meta"><b>${esc(p.name)}</b><small>${esc(p.L.sb === 'Nationals' ? 'Nationals' : p.partyName)} · ${esc(p.rarLabel)}</small></span>
       <span class="bds-foot num${p.owned && p.foilTier ? ' f' + p.foilTier : ''}">${esc(footTxt)}</span>
     </span>`;
@@ -954,16 +920,6 @@ window.CAMPAIGN_COLL = (() => {
     if (b.dataset.vpack && ctx.buyVaultPack) {
       const res = ctx.buyVaultPack(b.dataset.vpack);
       if (res && res.ok) { state.bOpen = res.id; api.rerender(true); }
-      return true;
-    }
-    if (b.dataset.qcraft && ctx.craftLeader) {
-      const res = ctx.craftLeader(b.dataset.qcraft);
-      if (res && res.ok) api.rerender(true);
-      return true;
-    }
-    if (b.dataset.craft && ctx.craftLeader) {
-      const res = ctx.craftLeader(b.dataset.craft);
-      if (res && res.ok) { api.rerender(true); shimmer(); }
       return true;
     }
     if (b.dataset.bset !== undefined) { state.bSet = b.dataset.bset || null; api.rerender(true); const el = document.querySelector(state.bSet ? '.bd-setopen' : '.bd-sets'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return true; }

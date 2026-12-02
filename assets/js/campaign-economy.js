@@ -1,4 +1,4 @@
-// Pure, deterministic Card Dust, Direct Crafting, and Two-Tier Foil Upgrade economy module.
+// Pure, deterministic Card Dust, packs, and Two-Tier Foil Upgrade economy module.
 // Loaded in the browser as window.CAMPAIGN_ECON and importable in Node.js for unit testing.
 (function (root) {
   const DUP_DUST = Object.freeze({ A: 180, B: 100, C: 60, D: 40, E: 25, F: 25, N: 25 });
@@ -6,7 +6,6 @@
   const PACK_DUP_THRESHOLD = 1 / 3;
   const PACK_DUP_MIN = 0.20;
   const PACK_DUP_MAX = 0.30;
-  const CRAFT_COST = Object.freeze({ A: 420, B: 280, C: 180, D: 120, E: 80, F: 80, N: 80, V: 500 });
   const FOIL_COST = Object.freeze({ 1: 120, 2: 260, direct2: 350 });
   const FOIL_NAME = Object.freeze({
     0: 'Standard',
@@ -46,17 +45,6 @@
     const map = {};
     ranked.forEach((r, i) => { map[r.id] = i + 1; });
     return map;
-  }
-
-  function rarityKeyForCraft(leader, grade) {
-    if (leader && leader.craftOnly) return 'V';
-    const g = String(grade || 'N').toUpperCase();
-    return CRAFT_COST[g] != null ? g : 'N';
-  }
-
-  function craftCost(leader, grade) {
-    if (leader && typeof leader.craftCost === 'number' && leader.craftCost > 0) return leader.craftCost;
-    return CRAFT_COST[rarityKeyForCraft(leader, grade)];
   }
 
   function isDemUnlocked(cardsState, achMap, hofRuns) {
@@ -285,35 +273,6 @@
     };
   }
 
-  function canCraft(state, leader, grade) {
-    if (!state || !leader || !leader.id) return { ok: false, reason: 'invalid', cost: 0, shortfall: 0 };
-    if (leader.craftOnly) return { ok: false, reason: 'pack', cost: VAULT_PACK_COST, shortfall: 0 };
-    const cost = craftCost(leader, grade);
-    if (state.owned && state.owned[leader.id]) {
-      return { ok: false, reason: 'owned', cost, shortfall: 0 };
-    }
-    const have = Math.max(0, Number(state.dust) || 0);
-    if (have < cost) {
-      return { ok: false, reason: 'insufficient', cost, shortfall: cost - have };
-    }
-    return { ok: true, reason: 'ok', cost, shortfall: 0 };
-  }
-
-  function applyCraft(state, leader, grade, nowTs) {
-    const chk = canCraft(state, leader, grade);
-    if (!chk.ok) return { ok: false, reason: chk.reason, cost: chk.cost, shortfall: chk.shortfall, state };
-    const ts = nowTs != null ? nowTs : Date.now();
-    const next = {
-      ...state,
-      dust: (Number(state.dust) || 0) - chk.cost,
-      owned: { ...(state.owned || {}), [leader.id]: ts },
-      crafted: { ...(state.crafted || {}), [leader.id]: ts },
-      foil: { ...(state.foil || {}) },
-      secrets: { ...(state.secrets || {}) }
-    };
-    return { ok: true, reason: 'crafted', cost: chk.cost, shortfall: 0, state: next };
-  }
-
   function canUpgradeFoil(state, id, targetTier) {
     if (!state || !id) return { ok: false, reason: 'invalid', cost: 0, shortfall: 0, currentTier: 0 };
     const currentTier = foilTierOf(state, id);
@@ -432,7 +391,6 @@
     PACK_DUP_THRESHOLD,
     PACK_DUP_MIN,
     PACK_DUP_MAX,
-    CRAFT_COST,
     FOIL_COST,
     FOIL_NAME,
     FOIL_SHORT,
@@ -443,8 +401,6 @@
     CHEAT_PACK_TOKENS,
     CARD_RARITY_ORDER,
     cardNumberMap,
-    rarityKeyForCraft,
-    craftCost,
     isDemUnlocked,
     isLeaderVisible,
     visibleLeaders,
@@ -463,8 +419,6 @@
     seriesPool,
     drawPackLeaders,
     computePackDust,
-    canCraft,
-    applyCraft,
     canUpgradeFoil,
     applyFoilUpgrade,
     awardRunDust,

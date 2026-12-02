@@ -224,9 +224,9 @@
     return `<div class="cmp-tools"><div class="ct-util" role="group" aria-label="Settings and Card Dust">`
     + `<button type="button" class="ct-tog" data-a="sound" aria-pressed="${!!prefs.sound}"><i aria-hidden="true"></i><span>Sound</span></button>`
     + `<button type="button" class="ct-tog" data-a="motion" aria-pressed="${!!prefs.motion}"><i aria-hidden="true"></i><span>Motion</span></button>`
-    + `<button type="button" class="ct-dust-chip num" data-a="binder" title="Card Dust balance: open Binder to craft leaders and upgrade foils"><b>${dustN.toLocaleString()}</b><span>Dust</span></button></div>`
+    + `<button type="button" class="ct-dust-chip num" data-a="binder" title="Card Dust balance: open Binder to upgrade foils"><b>${dustN.toLocaleString()}</b><span>Dust</span></button></div>`
     + `<nav class="ct-nav" aria-label="Campaign views"><button type="button" class="ct-btn" data-a="board" title="Best scores by leader, difficulty, today’s challenge and Ironman">${ICON('medal', 'ct-ic')}Leaderboards</button>`
-    + `<button type="button" class="ct-btn ct-bind${view === 'binder' ? ' on' : ''}" data-a="binder" title="Browse your ${vl.length}-card leader album, Vault Legends, direct crafting and foil studio">${ICON('diamond', 'ct-ic')}<span>Binder</span><b class="num">${ownN}<small>/${vl.length}</small></b></button>`
+    + `<button type="button" class="ct-btn ct-bind${view === 'binder' ? ' on' : ''}" data-a="binder" title="Browse your ${vl.length}-card leader album, Vault Legends, and foil studio">${ICON('diamond', 'ct-ic')}<span>Binder</span><b class="num">${ownN}<small>/${vl.length}</small></b></button>`
     + `<button type="button" class="ct-btn ct-cmp${view === 'compare' ? ' on' : ''}" data-a="compare" title="Compare any two leader cards side by side">${ICON('flip', 'ct-ic')}<span>Compare</span></button>`
     + `<button type="button" class="ct-btn ct-hall${view === 'hall' ? ' on' : ''}" data-a="hall" title="Your past campaigns, Hall of Fame, and profile codes">${ICON('star', 'ct-ic')}<span class="ct-full">Hall &amp; Profile</span><span class="ct-short">Profile</span></button>`
     + `<button type="button" class="ct-btn ct-hon${view === 'ach' ? ' on' : ''}" data-a="ach" aria-label="Honours: ${n} of ${N} earned">${ICON('medal', 'ct-ic')}<span>Honours</span><b class="num">${n}<small>/${N}</small></b><span class="ct-bar" aria-hidden="true"><i style="width:${(n / N * 100).toFixed(1)}%"></i></span></button></nav></div>`; };
@@ -278,7 +278,7 @@
     return LEAD_MAP.get(id) || null;
   }
   function cardQuery(L, seat, isVault) {
-    return esc((L.name + ' ' + seat + ' ' + C.PARTIES[L.party].n + (L.sb ? ' ' + L.sb : '') + (isVault ? ' vault legend craft' : '') + ' ' + (((C.byElect || {})[L.id] || [])[0] || '')).toLowerCase().replace(/\((nsw|vic|qld|wa|sa|tas|act|nt)\)/g, (m, k) => m + ' ' + { nsw: 'new south wales', vic: 'victoria', qld: 'queensland', wa: 'western australia', sa: 'south australia', tas: 'tasmania', act: 'canberra', nt: 'northern territory' }[k]));
+    return esc((L.name + ' ' + seat + ' ' + C.PARTIES[L.party].n + (L.sb ? ' ' + L.sb : '') + (isVault ? ' vault legend' : '') + ' ' + (((C.byElect || {})[L.id] || [])[0] || '')).toLowerCase().replace(/\((nsw|vic|qld|wa|sa|tas|act|nt)\)/g, (m, k) => m + ' ' + { nsw: 'new south wales', vic: 'victoria', qld: 'queensland', wa: 'western australia', sa: 'south australia', tas: 'tasmania', act: 'canberra', nt: 'northern territory' }[k]));
   }
   function cardMeta(L, opts) {
     opts = opts || {};
@@ -301,7 +301,6 @@
     const rarLabel = isVault
       ? (foilTier === 2 ? 'Vault · Prism' : foilTier === 1 ? 'Vault · Platinum' : 'Vault Legend')
       : (foilTier === 2 ? 'Prism Edition' : foilTier === 1 ? 'Platinum Foil' : RN[rar]);
-    const cCost = EC ? EC.craftCost(L, rar) : (isVault ? 500 : 80);
     const q = cardQuery(L, seat, isVault);
     const lockedCls = !isOwned && !opts.forceUnlocked ? ' locked' : '';
     const noHoldCls = opts.inModal ? ' no-hold' : '';
@@ -317,16 +316,16 @@
     const cls = `cmp-ltile tcard r-${frameRar}${vaultCls}${foilCls}${lockedCls}${noHoldCls}${sDone.length ? ' set-done' : ''}`;
     const style = `--pc:${cardPC(L)}${sDone.length ? `;--setc-f:${sDone[0].c}` : ''}`;
     const aria = `${esc(L.name)}, ${esc(isNat ? 'Nationals' : C.PARTIES[L.party].n)}${foilTier === 2 ? ', Parliament Prism foil' : foilTier === 1 ? ', Platinum Brushed Chrome foil' : ''}. ${opts.inModal ? 'Press to flip the card.' : `Press to flip the card; press and hold to play as ${esc(surname(L.name))}.`}`;
-    return { p, P, mast, cData, tr, seat, mk, g, rar, no, isVault, isOwned, foilTier, frameRar, badge, fac, route, art, cred, isNat, RN, rarLabel, cCost, q, backCrest, totCards, sDone, cls, style, aria };
+    return { p, P, mast, cData, tr, seat, mk, g, rar, no, isVault, isOwned, foilTier, frameRar, badge, fac, route, art, cred, isNat, RN, rarLabel, q, backCrest, totCards, sDone, cls, style, aria };
   }
   function buildTCardInner(L, opts, m) {
     opts = opts || {};
     m = m || cardMeta(L, opts);
-    const { tr, seat, mk, g, no, isVault, isOwned, foilTier, frameRar, badge, fac, route, art, RN, rarLabel, cCost, backCrest, totCards, sDone } = m;
+    const { tr, seat, mk, g, no, isVault, isOwned, foilTier, frameRar, badge, fac, route, art, RN, rarLabel, backCrest, totCards, sDone } = m;
     const imgLoad = 'eager';
     const lockHtml = isVault
-      ? `<span class="tc-lock vault-lock" aria-hidden="true"><b>Vault Legend</b><small>Vault packs in the Binder</small></span>`
-      : `<span class="tc-lock" aria-hidden="true"><b>Not collected</b><small>Packs or craft (${cCost} Dust)</small></span>`;
+      ? `<span class="tc-lock vault-lock" aria-hidden="true"><b>Vault Legend</b><small>Vault packs in the Store</small></span>`
+      : `<span class="tc-lock" aria-hidden="true"><b>Not collected</b><small>Series packs in the Store</small></span>`;
     const favOn = isFav(L.id), pinOn = isPinned(L.id);
     const qActs = !opts.inModal && !opts.forceUnlocked
       ? `<span class="tc-qacts"><button type="button" class="tc-qbtn tc-fav${favOn ? ' on' : ''}" data-fav="${L.id}" aria-pressed="${favOn}" title="${favOn ? 'Remove from favourites' : 'Add to favourites (max 6)'}" aria-label="${favOn ? 'Remove ' + esc(L.name) + ' from favourites' : 'Add ' + esc(L.name) + ' to favourites'}">★</button><button type="button" class="tc-qbtn tc-pin${pinOn ? ' on' : ''}" data-pin="${L.id}" aria-pressed="${pinOn}" title="${pinOn ? 'Unpin from comparison' : 'Pin to compare side by side'}" aria-label="${pinOn ? 'Unpin ' + esc(L.name) + ' from compare' : 'Pin ' + esc(L.name) + ' to compare'}">⇄</button></span>`
@@ -343,7 +342,7 @@
       </section>
       </div></div>
       ${opts.inModal ? '' : `<div class="tc-ring" aria-hidden="true"><svg viewBox="0 0 80 80"><circle class="tr-bg" cx="40" cy="40" r="34"/><circle class="tr-arc" cx="40" cy="40" r="34"/></svg><b>Play as<br>${esc(surname(L.name))}</b></div>
-      <div class="tc-hint" aria-hidden="true"><i class="tc-hbar"><i></i></i><span class="h-own"><b>Tap</b> to flip · <b>hold</b> to play as ${esc(surname(L.name))}</span><span class="h-lock">${isVault ? `<b>Tap</b> to flip · craft ${esc(surname(L.name))} for ${cCost} Dust in Binder` : `<b>Tap</b> to flip · packs or craft (${cCost} Dust) in Binder`}</span></div>`}`;
+      <div class="tc-hint" aria-hidden="true"><i class="tc-hbar"><i></i></i><span class="h-own"><b>Tap</b> to flip · <b>hold</b> to play as ${esc(surname(L.name))}</span><span class="h-lock"><b>Tap</b> to flip · ${isVault ? 'Vault' : 'Series'} packs in the Store</span></div>`}`;
   }
   function buildTCardBack(L, opts) {
     opts = opts || {};
@@ -371,7 +370,7 @@
     return `<div class="cmp-ltile tcard vslot" data-lead="${L.id}" data-tags="${ldrTags(L)}${isOwned ? ' owned' : ''}" data-q="${q}" style="--pc:${cardPC(L)}" tabindex="0" role="button" aria-label="${aria}"></div>`;
   }
   function collCtx() {
-    return { C, E, A, APP, EC, ICON, esc, PC, cardPC, cardNo, PN, SX, TM, kw, photo, gradeTag, siteTraits, facOf, mateRole, exMP, ldrProg, coll, owns, packsLeft, packBtn, collBar, achCount, visAch, toolbar, mast, buildTCard, craftLeader, upgradeFoil, setFinish, buySetFrame, buyVaultPack, buzz, notice, visLeaders, visParties };
+    return { C, E, A, APP, EC, ICON, esc, PC, cardPC, cardNo, PN, SX, TM, kw, photo, gradeTag, siteTraits, facOf, mateRole, exMP, ldrProg, coll, owns, packsLeft, packBtn, collBar, achCount, visAch, toolbar, mast, buildTCard, upgradeFoil, setFinish, buySetFrame, buyVaultPack, buzz, notice, visLeaders, visParties };
   }
   function favStrip() {
     const vl = visLeaders(), vset = new Set(vl.map(l => l.id));
@@ -430,7 +429,7 @@
     const partyCopy = demOn
       ? 'Labor, the Coalition, One Nation, the Greens, the teal independents, Katter’s Australian Party or the Australian Democrats'
       : 'Labor, the Coalition, One Nation, the Greens, the teal independents or Katter’s Australian Party';
-    return toolbar() + mast('Australia 2028 · The campaign', 'Choose your leader', `Fight the 2028 federal election as ${partyCopy}, plus ${vaultN} craft-only Vault Legends. Twenty-five turns over five weeks: every answer moves the vote and the seat count updates as you go.`)
+    return toolbar() + mast('Australia 2028 · The campaign', 'Choose your leader', `Fight the 2028 federal election as ${partyCopy}, plus ${vaultN} Vault Legends. Twenty-five turns over five weeks: every answer moves the vote and the seat count updates as you go.`)
       + (saved ? `<div class="cmp-resume"><span class="kick">Campaign in progress</span><span><b>${esc(E.ldrOf(saved).name)}</b>, ${saved.phase === 'BYELECTION' ? 'by-election question ' + saved.turn : saved.phase === 'SPILL' ? 'spill question ' + saved.turn : saved.phase === 'ENDED' ? 'finished' : 'turn ' + saved.turn + ' of ' + saved.T}.</span><button type="button" data-a="resume">Resume</button><button type="button" class="ghost" data-a="discard">Discard</button></div>` : '')
       + (() => { const d = E.daily()[E.today()], D = E.DIFF;
           return `<div class="sel-grid"><aside class="sel-side" aria-label="Set up your run"><div class="cmp-setup"><div class="cs-grp" role="radiogroup" aria-label="Mode"><span class="kick">Mode ${SiteBar.ib('mode', 'the modes')}</span><div class="cs-segs">
@@ -1299,7 +1298,7 @@
     const det = achOpen && met.find(a => a.id === achOpen);
     const neg0 = r.neg || st.neg, kmDeal0 = !!(r.hung && neg0 && neg0.mode === 'king' && neg0.out && neg0.out.kingOk && neg0.out.back === r.gov);
     const secretBanner = st.secretUnlock === 'DEM'
-      ? `<section class="verdict-secret-unlock" role="status"><div class="kick">Secret Vault unlocked</div><h3>The Australian Democrats have entered the Vault</h3><p>Winning a majority government as Katter’s Australian Party unlocked a hidden playable party: the <b>Australian Democrats</b>, led by <b>Don Chipp</b> and <b>Natasha Stott Despoja</b>. Both can now be crafted in the Binder for 1,000 Card Dust each.</p><div class="cmp-endbtns"><button type="button" data-a="binder">Open Binder to craft</button></div></section>`
+      ? `<section class="verdict-secret-unlock" role="status"><div class="kick">Secret Vault unlocked</div><h3>The Australian Democrats have entered the Vault</h3><p>Winning a majority government as Katter’s Australian Party unlocked a hidden playable party: the <b>Australian Democrats</b>, led by <b>Don Chipp</b> and <b>Natasha Stott Despoja</b>. Find their cards in the Democrats Vault pack in the Store.</p><div class="cmp-endbtns"><button type="button" data-a="pack">Open Card Store</button></div></section>`
       : '';
     const mateBanner = st.mateUnlock ? `<section class="verdict-mate-unlock" role="status">${matePic(st.mateUnlock, st.party)}<div><div class="kick">Running mate unlocked</div><h3>${esc(st.mateUnlock)} joins your bench</h3><p>Won with ${esc(st.mateUnlock)} as deputy, so any ${esc(PN(st.party))} leader can now pick them as deputy or ${esc(treTitle().toLowerCase())}.</p></div></section>` : '';
     return toolbar() + `<article class="cmp-front verdict" style="--pc:${PC(st.party)}"><div class="fp-mast"><span class="xyzlogo">XYZ News</span><span class="fp-ed">Election special · final result</span></div>
@@ -1930,8 +1929,7 @@
     notice('Card Dust', `+${totalGain} Dust earned from this campaign`);
     if (earnedPostHonourPack) notice('Prestige pack token', `+1 pack token earned · Prestige run #${nextPrestige}`);
   });
-  // ---- the collection: one current leader per standard party to start with (Vault Legends stay craft-only);
-  // the rest come from packs or direct Card Dust crafting in the Binder.
+  // ---- Leader collection and pack rewards
   const CKEY = 'es2028_campaign_cards_v1';
   const starters = () => {
     const std = EC.seriesPool(C.leaders, selectedSeries);
@@ -1960,15 +1958,6 @@
     const old = root.querySelector('.coll-ms'); if (old) old.remove(); const el = document.createElement('div'); el.className = 'coll-ms'; el.setAttribute('role', 'status');
     el.innerHTML = `<div class="cms-in"><span class="cms-ring" style="--p:${pct}"><b class="num">${pct}%</b></span><span class="cms-t"><small>Collection milestone</small><b>${esc(a.title)}</b><em>${pct === 100 ? 'Every standard leader collected' : `${pct}% of the standard collection`} · honour earned</em></span></div>`;
     root.appendChild(el); sfx('bell'); buzz([20, 50, 20, 50, 40]); fresh.forEach(toast); setTimeout(() => el.classList.add('out'), 3600); setTimeout(() => el.remove(), 4200); }
-  function craftLeader(id) {
-    if (!EC) return { ok: false, reason: 'unavailable' };
-    const L = C.leaders.find(l => l.id === id); if (!L) return { ok: false, reason: 'invalid' };
-    const res = EC.applyCraft(coll(), L, rarOfId(id));
-    if (!res.ok) { notice('Card Dust', res.reason === 'insufficient' ? `Need ${res.shortfall} more Dust to craft ${L.name}` : `${L.name} is already in your collection`); return res; }
-    collSave(res.state); sfx('chime');
-    notice(L.craftOnly ? 'Vault Legend forged' : 'Leader crafted', `${L.name} unlocked (−${res.cost} Dust)`);
-    setTimeout(collMilestones, 700); return res;
-  }
   function buyVaultPack(key) { const r = openPack(key); return { ok: false, opened: !r, reason: r && r.reason }; }
   function setFinish(id, f) { if (!EC || !EC.setFinish || !owns(id)) return { ok: false }; collSave(EC.setFinish(coll(), id, f)); sfx('chime'); return { ok: true }; }
   function buySetFrame(id, k) { if (!EC || !EC.buySetFrame) return { ok: false }; const L = C.leaders.find(l => l.id === id); const S = window.CAMPAIGN_COLL && window.CAMPAIGN_COLL.setsStatus ? window.CAMPAIGN_COLL.setsStatus(coll()).find(x => x.k === k) : null; const res = EC.buySetFrame(coll(), id, k, !!(S && S.done));
@@ -2173,7 +2162,7 @@
       } else {
         const dustDetail = packDust.dupDust ? `+${packDust.sealDust} pack seal + ${packDust.dupDust} duplicates` : `+${packDust.sealDust} pack seal bonus`;
         const breakRows = (packDust.perCard || []).map(item => `<li class="${item.isDup ? 'dup' : 'new'}"><span>${esc(nm(item.id))}</span><em class="num">${item.isDup ? `Duplicate · +${item.dust} Dust` : 'New leader'}</em></li>`).join('');
-        msg.innerHTML = `<b>${nNew === 3 ? 'Three new leaders!' : nNew ? nNew + ' new leader' + (nNew === 1 ? '' : 's') : 'Dust Pack Converted'}</b><ul class="pk-break">${breakRows}<li class="seal"><span>Pack seal bonus</span><em class="num">+${packDust.sealDust} Dust</em></li></ul><span class="pk-dust-sum num"><b>+${packDust.totalDust} Card Dust</b> <em>(${dustDetail} · balance ${(bal + (measure && !claimed ? packDust.totalDust : 0)).toLocaleString()})</em></span><small>Tap a card to flip it · hold to play · craft and upgrade foils in the Binder</small>`;
+        msg.innerHTML = `<b>${nNew === 3 ? 'Three new leaders!' : nNew ? nNew + ' new leader' + (nNew === 1 ? '' : 's') : 'Dust Pack Converted'}</b><ul class="pk-break">${breakRows}<li class="seal"><span>Pack seal bonus</span><em class="num">+${packDust.sealDust} Dust</em></li></ul><span class="pk-dust-sum num"><b>+${packDust.totalDust} Card Dust</b> <em>(${dustDetail} · balance ${(bal + (measure && !claimed ? packDust.totalDust : 0)).toLocaleString()})</em></span><small>Tap a card to flip it · hold to play · upgrade foils in the Binder</small>`;
         const left = Math.max(0, packsLeft() - (measure && !claimed ? 1 : 0));
         if (ag) { if (left) ag.innerHTML = `${ICON('star')} Open another (${left} left)`; else ag.remove(); }
         if (left >= 2 && acts && !acts.querySelector('[data-a="pkbulk"]')) {
@@ -2350,7 +2339,7 @@
         ${dupRows || '<li><span>Duplicates</span><b class="num">None</b></li>'}
       </ul></div>
       <div class="pkb-sec"><span class="kick">${newLeaders.length ? `Newly unlocked leaders (${newLeaders.length})` : 'All pack-pool leaders already collected'}</span>
-        ${newLeaders.length ? `<div class="pkb-newgrid">${newLeaders.map(L => `<div class="pkb-chip" style="--pc:${cardPC(L)}"><i class="pkb-sw" aria-hidden="true"></i><span class="pkb-nm"><b>${esc(L.name)}</b><small>${esc(L.sb === 'Nationals' ? 'Nationals' : PN(L.party))} · ${esc(RN[rarOf(L.id)] || 'Common')}</small></span><button type="button" class="fs-play" data-lead="${L.id}">Play</button></div>`).join('')}</div>` : '<p class="cmp-note">Every pulled card converted straight into Card Dust for crafting Vault Legends and foil finishes in the Binder.</p>'}
+        ${newLeaders.length ? `<div class="pkb-newgrid">${newLeaders.map(L => `<div class="pkb-chip" style="--pc:${cardPC(L)}"><i class="pkb-sw" aria-hidden="true"></i><span class="pkb-nm"><b>${esc(L.name)}</b><small>${esc(L.sb === 'Nationals' ? 'Nationals' : PN(L.party))} · ${esc(RN[rarOf(L.id)] || 'Common')}</small></span><button type="button" class="fs-play" data-lead="${L.id}">Play</button></div>`).join('')}</div>` : '<p class="cmp-note">Every pulled card converted straight into Card Dust for Vault packs and foil finishes.</p>'}
       </div>
       <div class="pkb-acts"><button type="button" class="ghost" data-a="pkbinder">${ICON('diamond')} Open Binder</button>${rem > 0 ? `<button type="button" class="ghost" data-a="pkbulkmore">Open more (${rem.toLocaleString()} left)</button>` : ''}<button type="button" data-a="pkclose">Done</button></div>
     </div>`;
@@ -2399,7 +2388,7 @@
   }
   // tap a card to flip it; hold it for a second and a half to play as that leader (Enter or Space work the same way)
   const HOLD = 1500; let hold = null;
-  function holdStart(c, x, y) { holdEnd(); if (c.classList.contains('vslot')) mountSlot(c); if (c.classList.contains('no-hold')) { hold = { c, t0: Date.now(), x, y, timer: null }; return; } if (c.classList.contains('locked')) { hold = { c, t0: Date.now(), x, y, timer: setTimeout(() => { if (!hold || hold.c !== c) return; hold = null; c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); const L = leaderById(c.dataset.lead); const nm = (L && L.name) || 'this leader'; const cCost = EC && L ? EC.craftCost(L, rarOfId(L.id)) : 500; notice('Collection', L && L.craftOnly ? `${nm} is a Vault Legend: craft for ${cCost} Dust in the Binder` : `Open packs or craft ${nm} in the Binder`); }, 500) }; return; } hold = { c, t0: Date.now(), x, y, timer: setTimeout(() => { const h = hold; hold = null; if (!h) return; c.classList.remove('holding'); c.classList.add('chosen'); sfx('chime'); try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {} setTimeout(() => start(c.dataset.lead), prefs.motion ? 420 : 0); }, HOLD) };
+  function holdStart(c, x, y) { holdEnd(); if (c.classList.contains('vslot')) mountSlot(c); if (c.classList.contains('no-hold')) { hold = { c, t0: Date.now(), x, y, timer: null }; return; } if (c.classList.contains('locked')) { hold = { c, t0: Date.now(), x, y, timer: setTimeout(() => { if (!hold || hold.c !== c) return; hold = null; c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); const L = leaderById(c.dataset.lead); const nm = (L && L.name) || 'this leader'; notice('Collection', `Find ${nm} in ${L && L.craftOnly ? 'Vault' : 'series'} packs in the Store`); }, 500) }; return; } hold = { c, t0: Date.now(), x, y, timer: setTimeout(() => { const h = hold; hold = null; if (!h) return; c.classList.remove('holding'); c.classList.add('chosen'); sfx('chime'); try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {} setTimeout(() => start(c.dataset.lead), prefs.motion ? 420 : 0); }, HOLD) };
     setTimeout(() => { if (hold && hold.c === c) c.classList.add('holding'); }, 160); }
   function holdEnd(tap) { if (!hold) return false; const h = hold; hold = null; if (h.timer) clearTimeout(h.timer); h.c.classList.remove('holding'); const quick = Date.now() - h.t0 < 300; if (tap && quick) flipCard(h.c); return quick; }
   root.addEventListener('pointerdown', e => { const c = e.target.closest('.tcard'); if (!c || e.button > 0 || e.target.closest('button, a, [data-info], .info-b')) return; holdStart(c, e.clientX, e.clientY); });
