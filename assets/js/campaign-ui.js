@@ -1845,9 +1845,9 @@
     try { const got = JSON.parse(localStorage.getItem(KA) || '{}') || {}; A.list.forEach(x => { if (!got[x.id]) got[x.id] = { at: now, by: 'cheat', w: 'Unlocked with CheatMachine' }; }); localStorage.setItem(KA, JSON.stringify(got)); } catch (e) {}
     try { const lo = JSON.parse(localStorage.getItem(KL) || '{}') || {}; (C.LO || []).forEach(o => { if (!lo[o.lo]) lo[o.lo] = Date.now(); }); localStorage.setItem(KL, JSON.stringify(lo)); } catch (e) {}
     const c = coll(); C.leaders.forEach(L => { if (!c.owned[L.id]) c.owned[L.id] = Date.now(); }); c.secrets = { ...(c.secrets || {}), dem: Date.now() }; c.dust = (c.dust || 0) + (EC ? EC.CHEAT_MACHINE_DUST : 5000); collSave(c); }
-  // the ResetProfile phrase: clears honours, daily results, answers, unlocked cards and the active run; the past campaigns list (Hall of Fame) is kept
+  // the ResetProfile phrase: clears honours, answers, unlocked cards and the active run; the past campaigns list (Hall of Fame) and daily results are kept
   function resetProfile() {
-    ['es2028_campaign_achievements_v1', 'es2028_campaign_daily_v1', 'es2028_campaign_lo_v1', CKEY, 'es2028_campaign_run_v2'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    ['es2028_campaign_achievements_v1', 'es2028_campaign_lo_v1', CKEY, 'es2028_campaign_run_v2'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
     st = null; fb = null; achOpen = null; prefs.scen = 'std'; savePrefs();
     const note = $('frnote'); if (note) note.hidden = true;
   }
@@ -1858,7 +1858,7 @@
     ['PackRippers', 'Unlocks every leader pack so you can open all remaining packs (duplicates convert cleanly into Card Dust).'],
     ['DustVault', 'Credits +100,000 Card Dust immediately so you can open Vault packs and test Platinum Brushed Chrome and Parliament Prism foils.'],
     ['CheatMachine', 'Unlocks everything: all honours, all leaders (including Vault Legends), +5,000 Card Dust, every opening and every leader-only answer.'],
-    ['ResetProfile', 'Clears all honours, daily results, leader-only answers, Card Dust, foils, unlocked cards and any saved run back to a fresh start. Your past campaigns are kept.']
+    ['ResetProfile', 'Clears all honours, leader-only answers, Card Dust, foils, unlocked cards and any saved run back to a fresh start. Your past campaigns and daily results are kept.']
   ];
   function profilePanel() { const h = E.hall().filter(x => !x.ab), d = Object.keys(E.daily()).length, best = h.reduce((m, x) => Math.max(m, x.score || 0), 0), c = coll();
     return `<section class="pf"><div class="cmp-fighead"><strong>Your profile</strong><small>Your honours, Hall of Fame, daily results, Card Dust, foil upgrades and leader-only answers live in this browser. Save them to keep a copy or move to another device.</small></div>
@@ -2374,7 +2374,7 @@
     else if (a === 'pfload' && $('pfcode') && $('pfcode').value.trim() === 'PackRippers') { const c = coll(); c.allPacks = true; collSave(c); render(); const m2 = $('pfmsg'); if (m2) m2.textContent = `Every pack unlocked: ${packsLeft()} pack${packsLeft() === 1 ? '' : 's'} waiting on the Choose your leader page.`; }
     else if (a === 'pfload' && $('pfcode') && $('pfcode').value.trim() === 'DustVault') { const c = coll(); const add = EC ? EC.CHEAT_DUST_VAULT : 100000; c.dust = (c.dust || 0) + add; collSave(c); render(); const m2 = $('pfmsg'); if (m2) m2.textContent = `DustVault applied: +${add.toLocaleString()} Card Dust added (balance: ${c.dust.toLocaleString()} Dust).`; }
     else if (a === 'pfload' && $('pfcode') && $('pfcode').value.trim() === 'CheatMachine') { unlockAll(); render(); const m2 = $('pfmsg'); if (m2) m2.textContent = `Everything unlocked: all ${visAch().length} honours, all ${visLeaders().length} leaders, +5,000 Card Dust, every opening and every leader-only answer.`; }
-    else if (a === 'pfload' && $('pfcode') && $('pfcode').value.trim() === 'ResetProfile') { resetProfile(); render(); const m2 = $('pfmsg'); if (m2) m2.textContent = 'Profile reset: all honours, daily results, Card Dust, foils, leader-only answers and unlocked cards cleared back to a fresh start. Your past campaigns are kept.'; }
+    else if (a === 'pfload' && $('pfcode') && $('pfcode').value.trim() === 'ResetProfile') { resetProfile(); render(); const m2 = $('pfmsg'); if (m2) m2.textContent = 'Profile reset: all honours, Card Dust, foils, leader-only answers and unlocked cards cleared back to a fresh start. Your past campaigns and daily results are kept.'; }
     else if (a === 'pfload') { const m = $('pfmsg'), ta = $('pfcode'); try { const r = window.CampaignBoard.merge(window.CampaignBoard.parse(ta ? ta.value : '')); render(); const m2 = $('pfmsg'); if (m2) m2.textContent = `Profile loaded: ${r.honours} honours and ${r.runs} runs now on this device.`; } catch (e) { if (m) m.textContent = e.message || 'That code didn’t work.'; } }
     else if (a === 'pfcloud') { const m = $('pfmsg'); window.CampaignBoard.cloudLoad().then(d => { if (!d || !d.code) { if (m) m.textContent = 'No profile is saved to your account yet.'; return; } const r = window.CampaignBoard.merge(window.CampaignBoard.parse(d.code)); if (m) m.textContent = `Restored from your account: ${r.honours} honours, ${r.runs} runs.`; }).catch(() => { if (m) m.textContent = 'Couldn’t reach your account.'; }); }
     else if (a === 'pfsave') { const m = $('pfmsg'); window.CampaignBoard.cloudSave().then(ok => { if (m) m.textContent = ok ? 'Saved to your account.' : 'Couldn’t save to your account from here.'; }); }
