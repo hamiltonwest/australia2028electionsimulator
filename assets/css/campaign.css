@@ -1195,7 +1195,6 @@ details.lo-col>summary strong::after{content:' +';font:400 18px var(--mono);colo
 .cmp .tst .tst-w::before{content:"";display:inline-block;width:6px;height:6px;margin-right:3px;border:1.5px solid #fff;border-radius:50%;vertical-align:0}
 .tour-note{margin:4px 0 0;font:12px var(--mono);color:var(--muted)}
 @media (max-width:520px){.cmp .tst{padding:10px 2px 8px}.cmp .tst b{font-size:20px}.cmp .tst small{font-size:10px}}
-.tst-w-k{display:inline-block;width:12px;height:12px;border-radius:6px;background:var(--accent);margin-right:6px;vertical-align:-1px}
 .cmp .tst .tst-w{top:-8px;left:-8px;z-index:4;box-shadow:0 0 0 2px var(--bg)}
 .cmp .tst .tst-w::before{display:none}
 .tour-states{padding-top:4px;padding-left:4px}
@@ -4420,10 +4419,8 @@ body{--p-grn-t:#14803d;--p-alp-t:#b3232a;--p-bg:var(--bg);--p-panel:var(--panel)
 .cmp .tv2 .tst.sc.on.has-riv{box-shadow:0 0 0 2px var(--pc),0 0 0 4px color-mix(in srgb,var(--rc) 65%,transparent)}
 .tst-riv{display:inline-flex;align-items:center;justify-content:center;gap:4px;margin:4px 4px 2px;padding:2px 6px;border-radius:4px;background:color-mix(in srgb,var(--rc) 14%,#fbf6e9);border:1px solid color-mix(in srgb,var(--rc) 55%,transparent);color:#1c1a16;font:700 9.5px/1.2 var(--mono);letter-spacing:.02em;max-width:calc(100% - 8px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tst-riv i{width:6px;height:6px;border-radius:50%;background:var(--rc);flex:none}
-.tour-riv-k{display:flex;align-items:flex-start;gap:8px;margin-top:8px;line-height:1.5}
-.tr-dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none;margin-top:4px}
-.tr-txt{display:block;min-width:0}
-.tr-txt b{color:var(--ink)}
+.tour-key span{display:block;min-width:0}
+.tour-key b{color:var(--ink)}
 .su-back{display:inline-flex;align-items:center;gap:4px;margin-bottom:10px}
 
 /* ---- ticket synergy & anti-synergy broadsheet ledger */
@@ -4673,3 +4670,24 @@ body{--p-grn-t:#14803d;--p-alp-t:#b3232a;--p-bg:var(--bg);--p-panel:var(--panel)
 }
 @keyframes seat-call-in { from { opacity:0; transform:translateY(4px); } }
 @keyframes ballot-ink { from { transform:scaleX(0); } }
+
+/* The tour's pinned seat uses the same state artwork as the itinerary cards. */
+.tv2 .seat-dispatch {
+  display:grid; grid-template-columns:3.7rem minmax(0,1fr); gap:.2rem .8rem;
+  padding:.45rem .8rem .45rem .45rem; border:1px solid var(--line); border-radius:9px;
+  background:var(--field); box-shadow:0 2px 4px rgba(49,36,12,.08);
+}
+.tour-pin-art {
+  grid-row:span 3; display:grid; place-content:center; justify-items:center;
+  border-radius:6px; color:white; background:linear-gradient(140deg,var(--s1),var(--s2));
+}
+.tour-pin-art .sc-map { width:2.25rem; fill:rgba(255,255,255,.26); }
+.tour-pin-art .me { fill:white; }
+.tour-pin-art .me-r { fill:none; stroke:white; }
+.tour-pin-art b { font:italic 900 1.05rem var(--display); }
+.tv2 .seat-dispatch label { gap:.15rem .7rem; }
+.tv2 .seat-dispatch p { margin:0; font:500 .82rem/1.45 var(--body); }
+.tv2 .seat-dispatch small { font:.72rem/1.4 var(--mono); }
+.cmp .tv2 .seat-dispatch select { border:1px solid var(--line); border-radius:5px; background:var(--panel); font:700 .95rem var(--body); }
+.tv2 .tour-key { display:flex; align-items:baseline; gap:8px; line-height:1.5; }
+.tv2 .tour-key-dot { flex:0 0 12px; height:12px; align-self:flex-start; margin-top:calc(.75em - 6px); border-radius:50%; background:var(--accent); }
