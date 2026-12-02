@@ -610,12 +610,12 @@
     const mp = APP.seatMember(APP.D.seats[x.i]);
     const member = `<div class="seat-pin-member"><span class="seat-pin-face" style="border-color:${esc(mp.colour)}">${mp.photo ? `<img src="${esc(mp.photo)}" alt="">` : esc(inits(mp.name || 'MP'))}</span>
       <span><b>${esc(mp.name || 'Sitting member')}</b><small>${esc(mp.party)} · Sitting MP</small></span></div>`;
-    return `<section class="seat-dispatch">${stateArt}<label><span class="kick">Pinned electorate</span><select data-seat-pin aria-label="Pinned electorate">${st.spot.map(seat => `<option value="${seat.i}"${seat.i === x.i ? ' selected' : ''}>${esc(seat.n)} · ${esc(seat.st)}</option>`).join('')}</select></label>
+    return `<section class="seat-dispatch">${stateArt}<label><span class="kick">Watched seats</span><select data-seat-pin aria-label="Watched seats">${st.spot.map(seat => `<option value="${seat.i}"${seat.i === x.i ? ' selected' : ''}>${esc(seat.n)} · ${esc(seat.st)}</option>`).join('')}</select></label>
       <p><b>${esc(poll)}</b>${move}</p>${member}</section>`;
   }
   function seatCall(x) {
     if (!x) return '';
-    return `<div class="seat-call" style="--seat-ink:${PC(x.win)}"><span class="kick">XYZ News · Pinned electorate</span><strong>${esc(x.n)}</strong><span>${esc(PN(x.win))} <b>${x.win === x.inc ? 'HOLD' : 'GAIN'}</b>${Number.isFinite(x.margin) ? ' · ' + x.margin.toFixed(1) + ' pt margin' : ''}</span></div>`;
+    return `<div class="seat-call" style="--seat-ink:${PC(x.win)}"><span class="kick">XYZ News · Watched seats</span><strong>${esc(x.n)}</strong><span>${esc(PN(x.win))} <b>${x.win === x.inc ? 'HOLD' : 'GAIN'}</b>${Number.isFinite(x.margin) ? ' · ' + x.margin.toFixed(1) + ' pt margin' : ''}</span></div>`;
   }
   function pinnedResult() {
     const seat = pinnedSeat();
