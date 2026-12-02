@@ -8,6 +8,7 @@ window.NATIONAL_POLLS = {
   25.4453,
   11.1501
  ],
+ "half": 28,
  "firms": [
   "YouGov",
   "Roy Morgan",
