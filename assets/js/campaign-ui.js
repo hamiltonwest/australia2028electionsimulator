@@ -297,7 +297,7 @@
     const route = (C.byElect || {})[L.id] ? `By-election in ${esc(C.byElect[L.id][0])}${L.inc ? ', then the campaign' : ', then the spill'}` : L.inc ? 'Straight to the campaign' : 'Five-question spill first';
     const art = (window.CARD_ART || {})[L.name], cred = art ? art.credit : (APP.phCred && APP.phCred(L.name) ? 'Photo: ' + APP.phCred(L.name) : '');
     const isNat = L.sb === 'Nationals';
-    const logo = isNat ? 'nat' : { ALP: 'alp', LNP: 'lnp', GRN: 'grn', ONP: 'onp', KAP: 'kap', DEM: 'dem' }[L.party], RN = { A: 'Holo Rare', B: 'Gold', C: 'Silver', D: 'Bronze', E: 'Common', F: 'Common', N: 'Common', V: 'Vault Legend' };
+    const logo = isNat ? 'nat' : { ALP: 'alp', LNP: 'lnp', GRN: 'grn', ONP: 'onp', KAP: 'kap', DEM: 'dem', IND: 'csa' }[L.party], RN = { A: 'Holo Rare', B: 'Gold', C: 'Silver', D: 'Bronze', E: 'Common', F: 'Common', N: 'Common', V: 'Vault Legend' };
     const rarLabel = isVault
       ? (foilTier === 2 ? 'Vault · Prism' : foilTier === 1 ? 'Vault · Platinum' : 'Vault Legend')
       : (foilTier === 2 ? 'Prism Edition' : foilTier === 1 ? 'Platinum Foil' : RN[rar]);
@@ -568,7 +568,7 @@
       <circle class="ch-hub" cx="${cx}" cy="${cy}" r="7"/><text class="ch-in" x="${cx}" y="${cy + 24}">${inner ? esc(innerLab) : maj + ' to win'}</text>
       ${endTxt(L, 6, 'start')}${R !== L ? endTxt(R, W - 6, 'end') : ''}</svg>`; }
   // first preferences as a ledger: this election's bar, the 2025 vote as a striped bar under it, then the seats
-  const LOGO = { ALP: 'alp', LNP: 'lnp', GRN: 'grn', ONP: 'onp' };
+  const LOGO = { ALP: 'alp', LNP: 'lnp', GRN: 'grn', ONP: 'onp', IND: 'csa' };
   function ledger(o, nat, b, cols, arw) { const top = Math.max(...cols.map(p => Math.max(nat[p] || 0, b.v[p] || 0)), 1) / 0.56;
     return `<div class="gl-ledger" role="table" aria-label="First preferences and seats by party"><div class="lg-h" role="row"><span role="columnheader">First preferences <i class="lg-k now"></i>2028 <i class="lg-k was"></i>2025</span><span role="columnheader">Seats</span></div>
       ${cols.map(p => { const v = nat[p] || 0, v0 = b.v[p] || 0, s0 = b.s[p] || 0, sn = o.seats[p] || 0, w = x => (x / top * 100).toFixed(1);

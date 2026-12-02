@@ -1090,7 +1090,7 @@ body.cmp-open #ntipwrap,body.cmp-open #maptipwrap{z-index:260!important}
 .ldlogo{height:26px;min-width:0;padding:0 7px}
 .ldlogo img{max-width:none;height:auto}
 .ldlogo.lg-alp img{width:38px}.ldlogo.lg-lnp img{height:19px;width:auto}.ldlogo.lg-grn img{height:19px;width:auto}
-.ldlogo.lg-onp img{width:33px}.ldlogo.lg-kap img{width:44px}.ldlogo.lg-dem img{width:40px}
+.ldlogo.lg-onp img{width:33px}.ldlogo.lg-csa img{height:19px;width:auto}.ldlogo.lg-kap img{width:44px}.ldlogo.lg-dem img{width:40px}
 .ldlogo.lg-nat img{width:44px;transform:translateY(1px)}
 /* faction rows on phones: the count sits on one line under the name */
 @media(max-width:560px){.fcrow{grid-template-columns:46px minmax(0,1fr);align-items:start}
