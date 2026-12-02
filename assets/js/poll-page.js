@@ -43,7 +43,7 @@
     row(body, [poll.fieldwork, source(poll), poll.n, (100 * data.weights[i]).toFixed(1) + '%', alp, lib + (nat || 0), nat === null ? null : lib, nat, green, on, other]);
   });
   const method = $('poll-method');
-  paragraph(method, 'Each firm contributes its latest national poll from the past 90 days. Weight halves every 28 days from the end of fieldwork. Each primary vote total is scaled to 100%. Others follows each pollster’s grouping. The model applies its change proportionally to the existing minor-party and independent vote in each seat.');
+  paragraph(method, 'Each firm contributes its latest national poll from the past 90 days. Weight halves every ' + (data.half || 28) + ' days from the end of fieldwork' + ((data.half || 28) < 28 ? ' (shortened for the final weeks of the campaign, when late swings are most likely)' : '') + '. Each primary vote total is scaled to 100%. Others follows each pollster’s grouping. The model applies its change proportionally to the existing minor-party and independent vote in each seat.');
   paragraph(method, 'Average absolute error in percentage points when predicting the next published primary vote across ' + data.cases + ' historical polls, using only earlier fieldwork dates. ' + Object.entries(data.benchmark).map(([k,v]) => (k === '0' ? 'Previous equal weighting' : k + '-day half-life') + ' ' + v.toFixed(3)).join(' · '));
   paragraph(method, 'Leaving out each firm in turn gives these ranges. They measure sensitivity to poll selection.');
   const sensitivity = table(method, ['Party', 'Lowest average', 'Highest average']);

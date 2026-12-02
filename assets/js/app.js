@@ -232,6 +232,10 @@ const PRESETS={'Current polls (baseline)':s=>{},
   'Recreate 2019: the Coalition\'s surprise win':s=>{HIST(s,{0:33.34,1:41.44,2:10.40,3:3.08,4:3.37},[-2.5,2.5,0,0,0]);s.seatAdj=[];},
   'Recreate 2022: Labor returns, the teals arrive':s=>{HIST(s,{0:32.58,1:35.70,2:12.25,3:4.96,4:5.29},[-4.5,1,2,0,2]);},
   'Recreate 2025: Labor\'s landslide':s=>{HIST(s,{0:34.56,1:31.82,2:12.20,3:6.40,4:7.27});},
+  // stress test: Victoria's 28 November 2026 state result (VEC count at 1 December, Greens approximate) replayed nationally on federal seats with the
+  // default preference flows; Victoria saw about 80% of Labor and Greens preferences favour the Coalition over One Nation (Antony Green, 12 seats) and
+  // One Nation won very few seats on 20% because its vote was spread thinly
+  'Stress test: Victoria 2026 result nationwide':s=>{HIST(s,{0:18.3,1:35.8,2:15.5,3:20.3});},
   'Cost-of-living election':s=>{SEV(s,'Cost-of-living crisis deepens');SEV(s,'Housing crisis worsens');DFS(s,'mort',2);DFS(s,'bluec',1);s.d[0]-=2;s.d[3]+=1.5;},
   'Recession hits':s=>{SEV(s,'Recession');DFS(s,'mort',1.5);DFS(s,'hard',1.5);s.d[0]-=3.5;s.d[1]+=1.5;s.d[3]+=2;},
   'Labor landslide':s=>{SEV(s,'Labor wins the campaign');SEV(s,'Hits a ceiling (soft vote drifts home)');s.d[0]+=4;s.d[3]-=4;s.d[1]-=1;},

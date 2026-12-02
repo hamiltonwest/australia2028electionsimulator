@@ -37,5 +37,13 @@ class PollImport(unittest.TestCase):
         with self.assertRaises(ValueError):
             api["record"](short, new)
 
+    def test_campaign_half_life(self):
+        half = api["half_life"]
+        self.assertEqual(half(date(2027, 1, 3)), 28)
+        self.assertEqual(half(date(2028, 4, 1), "2028-05-20"), 28)
+        self.assertEqual(half(date(2028, 4, 20), "2028-05-20"), 7)
+        self.assertEqual(half(date(2028, 5, 21), "2028-05-20"), 28)
+        self.assertEqual(self.parse()["half"], 28)
+
 if __name__ == "__main__":
     unittest.main()

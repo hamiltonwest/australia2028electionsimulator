@@ -12,6 +12,20 @@ from bs4 import BeautifulSoup
 URL = "https://en.wikipedia.org/wiki/Opinion_polling_for_the_next_Australian_federal_election"
 OUT = Path("assets/js/national-polls.js")
 PREFIX = "window.NATIONAL_POLLS = "
+# Polling day once announced (ISO date, e.g. "2028-05-20"). In the final CAMPAIGN_DAYS before it the average follows the latest
+# polls more closely: at the 2026 Victorian election the final-week polls caught a late swing to the Coalition that earlier ones missed.
+ELECTION_DAY = None
+HALF_LIFE = 28
+CAMPAIGN_DAYS = 42
+CAMPAIGN_HALF_LIFE = 7
+
+
+def half_life(today, election=ELECTION_DAY):
+    if election:
+        left = (date.fromisoformat(election) - today).days
+        if 0 <= left <= CAMPAIGN_DAYS:
+            return CAMPAIGN_HALF_LIFE
+    return HALF_LIFE
 
 
 def shares(poll):
@@ -130,11 +144,12 @@ def collect(html, today=None):
     selected = inputs(ordered, today, 90)
     if len(selected) < 3:
         raise ValueError("Fewer than three firms in the past 90 days")
-    average, weights = estimate(selected, 28)
-    sensitivity = [estimate(selected[:i] + selected[i+1:], 28)[0] for i in range(len(selected))]
+    half = half_life(today)
+    average, weights = estimate(selected, half)
+    sensitivity = [estimate(selected[:i] + selected[i+1:], half)[0] for i in range(len(selected))]
     scores, cases = benchmark(ordered)
     return dict(cutoff=latest.strftime("%d %B %Y").lstrip("0"), checked=today.isoformat(),
-                average=average, firms=[p["p"] for p, _ in selected], weights=weights,
+                average=average, half=half, firms=[p["p"] for p, _ in selected], weights=weights,
                 sensitivity=sensitivity, benchmark=scores, cases=cases, polls=ordered, rejected=rejected)
 
 
