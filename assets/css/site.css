@@ -733,6 +733,7 @@ body:has(#run.pending) .sbx-tab:hover::after{background:var(--bg)}
 .ldd>summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 /* trait card */
 .ldpop{position:fixed;z-index:80;width:min(340px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;background:var(--field,var(--panel));color:var(--ink);border:1px solid var(--rule);border-top:4px double var(--rule);box-shadow:6px 6px 0 rgba(26,24,20,.14),0 10px 30px rgba(0,0,0,.18);padding:12px 14px 10px;font:14px/1.4 var(--body)}
+.ldpop:not(.pinned){pointer-events:none}
 .ldpop[hidden]{display:none}
 .lpx{position:absolute;top:6px;right:8px;background:none;border:0;font:400 22px/1 var(--display);color:var(--muted);cursor:pointer;padding:4px;display:none}
 .ldpop.pinned .lpx,.ldpop.sheet .lpx{display:block}

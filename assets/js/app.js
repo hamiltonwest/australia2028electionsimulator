@@ -323,7 +323,10 @@ function ldPos(){const el=$('ldpop'),b=ldAnchor;if(!el||el.hidden||!b)return;
   if(matchMedia('(max-width:700px)').matches){el.style.left='';el.style.top='';el.classList.add('sheet');return;}
   el.classList.remove('sheet');const r=b.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight,vw=innerWidth,vh=innerHeight;
   if(r.bottom<0||r.top>vh){ldPopHide(true);return;}
-  let x=r.right+10;if(x+w>vw-8)x=r.left-w-10;if(x<8)x=Math.max(8,Math.min(vw-w-8,r.left));
+  const grid=b.closest('.ldtiles').getBoundingClientRect();
+  let x=grid.right+10;
+  if(x+w>vw-8)x=grid.left-w-10;
+  if(x<8)x=Math.max(8,Math.min(vw-w-8,r.right+10));
   let y=Math.max(8,Math.min(vh-h-8,r.top-20));el.style.left=x+'px';el.style.top=y+'px';}
 function ldPopHide(force){const el=$('ldpop');if(!el)return;if(force){ldPinned=false;el.hidden=true;return;}if(ldPinned)return;clearTimeout(ldPopTimer);ldPopTimer=setTimeout(()=>{el.hidden=true;},180);}
 document.addEventListener('click',e=>{const el=$('ldpop');if(el&&!el.hidden&&!e.target.closest('#ldpop')&&!e.target.closest('.ldt'))ldPopHide(true);});
@@ -385,9 +388,14 @@ LP.forEach((p,i)=>{const d=document.createElement('div');d.className='ctl ldctl'
     <div class="ldtiles" role="radiogroup" aria-labelledby="lh${i}" data-sel="l${i}">${grp('Parliamentary',ls.filter(l=>!ldOut(l)))}${grp('Extra-Parliamentary',ls.filter(ldOut))}</div></details>`;
   $('leaders').appendChild(d);
   const sel=d.querySelector('select'),tw=d.querySelector('.ldtiles');
-  tw.addEventListener('click',e=>{const b=e.target.closest('.ldt');if(!b)return;ldPop(b,true);if(b.getAttribute('aria-checked')==='true'||b.classList.contains('lock'))return;sel.value=b.dataset.n;sel.dispatchEvent(new Event('change'));});
+  tw.addEventListener('click',e=>{const b=e.target.closest('.ldt');if(!b)return;
+    const selected=b.getAttribute('aria-checked')==='true';
+    ldPinned=false;
+    ldPop(b,selected || !matchMedia('(hover:hover) and (min-width:701px)').matches);
+    if(selected||b.classList.contains('lock'))return;sel.value=b.dataset.n;sel.dispatchEvent(new Event('change'));});
   tw.addEventListener('mouseover',e=>{const b=e.target.closest('.ldt');if(b&&matchMedia('(hover:hover)').matches)ldPop(b,false);});
   tw.addEventListener('mouseleave',()=>ldPopHide(false));
+  tw.addEventListener('focusout',e=>{if(!tw.contains(e.relatedTarget))ldPopHide(false);});
   tw.addEventListener('focusin',e=>{const b=e.target.closest('.ldt');if(b&&b.matches(':focus-visible'))ldPop(b,false);});
   tw.addEventListener('keydown',e=>{if(!['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].includes(e.key))return;const bs=[...tw.querySelectorAll('.ldt')].filter(b=>!b.hidden),k=bs.indexOf(document.activeElement);if(k<0)return;e.preventDefault();
     const nb=bs[(k+(e.key==='ArrowRight'||e.key==='ArrowDown'?1:bs.length-1))%bs.length];nb.focus();nb.click();});
@@ -599,18 +607,18 @@ function render(){
   seat(); table(); watch(); pathTo(); dfEffects(); dfPreview(); night(); formUI(); cabinet(); senCountTrace(); pendulum(); swingometer(); states(); figs();
   [['dsub-watch','watchcap'],['dsub-path','pathsum'],['dsub-gov','govcap'],['dsub-dist','distcap']].forEach(([d,c])=>{const e=$(c);if(e&&$(d)){const s=e.textContent.replace(/^Fig\. \d+\s*/,'').split(/(?<=\.)\s/)[0];if(s)$(d).textContent=s;}});
 }
-// how the count went: the central (most likely) preference count for a seat, exclusion by exclusion
+// Follow the central vote through each exclusion, then show the reported seat forecast.
 function elDate(){const d=new Date(2028,4,20);d.setDate(d.getDate()+((typeof LS!=='undefined'&&LS&&LS.days!=null?LS.days:DATA.days)-DATA.days));return d;}
 const elYear=()=>elDate().getFullYear();
 function countHTML(i){if(!R||!R.cargs||!R.cargs[i])return '';const s=D.seats[i],b=R.base[i],tr=[],a=R.cargs[i];
   let c;try{c=ENGINE.count(b,s.lead,s.k,a[0],a[1],a[2],a[3],tr);}catch(e){return '';}
-  const cg=cgFor(s),lc=a[3],mm=tr[0]?tr[0].mm:-1;
+  const cg=cgFor(s),lc=a[3],mm=c.mm, result=seatMargin(i);
   const grpOf=j=>j===0?0:j===1?(cg[b[2]>b[1]?2:1]):j===2?2:j===3?3:j===4?cg[lc]:(mm>=0?cg[mm]:4);
   const nm=j=>{const g=grpOf(j);return j===4&&g===4?'Independent':mapName(s,g,b);}, cl=j=>mapCol(s,grpOf(j),b);
   const bar=t=>{const al=t.map((v,j)=>[v,j]).filter(x=>x[0]>0.05).sort((x,y)=>y[0]-x[0]);return `<div class="ccbar">${al.map(([v,j])=>`<i style="width:${v.toFixed(2)}%;background:${cl(j)}" title="${nm(j)} ${v.toFixed(1)}"></i>`).join('')}<em></em></div>
     <div class="cclab">${al.map(([v,j])=>`<span><i style="background:${cl(j)}"></i>${nm(j)} <b>${v.toFixed(1)}</b></span>`).join('')}</div>`;};
   // preference flows (Sankey): one column per count, bands showing votes that stay and votes that move when a candidate is excluded
-  const sank=(()=>{if(tr.length<2)return '';const VW=660,VH=330,top=8,usable=VH-top-8,BW=14,GAP=5,L0=150,R0=VW-150,ncol=tr.length,cx=k=>L0+(R0-L0-BW)*(ncol===1?0:k/(ncol-1));
+  const sank=(()=>{if(tr.length<2)return '';const VW=660,VH=330,top=8,usable=VH-top-8,BW=14,GAP=5,L0=150,R0=VW-150,ncol=tr.length,cx=k=>L0+(R0-L0-BW)*k/ncol;
     const order=tr[0].t.map((v,j)=>[v,j]).sort((a,b)=>b[0]-a[0]).map(z=>z[1]),pres=k=>order.filter(j=>tr[k].t[j]>0.05);
     const pos=tr.map((x,k)=>{const ps=pres(k),tot=ps.reduce((a,j)=>a+x.t[j],0),sc=(usable-GAP*(ps.length-1))/tot;let y=top;const o={};ps.forEach(j=>{o[j]={y,h:x.t[j]*sc};y+=x.t[j]*sc+GAP;});o.sc=sc;return o;});
     const band=(x1,y1,h1,x2,y2,h2,c)=>{const m=(x1+x2)/2;return `<path d="M${x1},${y1}C${m},${y1} ${m},${y2} ${x2},${y2}L${x2},${y2+h2}C${m},${y2+h2} ${m},${y1+h1} ${x1},${y1+h1}Z" fill="${c}" fill-opacity=".42"/>`;};
@@ -619,19 +627,31 @@ function countHTML(i){if(!R||!R.cargs||!R.cargs[i])return '';const s=D.seats[i],
       pres(k+1).forEach(j=>{if(!A[j])return;const h1=tr[k].t[j]*A.sc,h2=tr[k].t[j]*B.sc;svg+=band(cx(k)+BW,A[j].y,h1,cx(k+1),B[j].y,h2,cl(j));used[j]=h2;});
       if(ex>=0&&A[ex]){let sy=A[ex].y;order.forEach(j=>{const g=nx.gain[j]||0;if(g<=0.05||!B[j])return;const h1=g*A.sc,h2=g*B.sc,ty=B[j].y+(used[j]||0);svg+=band(cx(k)+BW,sy,h1,cx(k+1),ty,h2,cl(ex));used[j]=(used[j]||0)+h2;sy+=h1;});}}
     pos.forEach((o,k)=>pres(k).forEach(j=>{svg+=`<rect x="${cx(k)}" y="${o[j].y}" width="${BW}" height="${Math.max(1,o[j].h)}" fill="${cl(j)}"><title>${nm(j)} ${tr[k].t[j].toFixed(1)}</title></rect>`;}));
-    // labels: first count on the left, the final two on the right (winner ticked)
+    // First preferences on the left, reported two-candidate result on the right.
     pres(0).forEach(j=>{const o=pos[0][j];if(o.h<9)return;svg+=`<text x="${L0-8}" y="${o.y+o.h/2+4}" text-anchor="end" class="sk-l"><tspan font-weight="700" fill="${cl(j)}">${nm(j)}</tspan> ${tr[0].t[j].toFixed(1)}</text>`;});
-    const last=ncol-1,fin=pres(last).sort((a,b)=>tr[last].t[b]-tr[last].t[a]);
-    fin.forEach((j,r)=>{const o=pos[last][j];svg+=`<text x="${R0+8}" y="${o.y+o.h/2+4}" class="sk-l"><tspan font-weight="700" fill="${cl(j)}">${nm(j)}</tspan> ${tr[last].t[j].toFixed(1)}${r===0?' ✓':''}</text>`;});
-    const hd=tr.map((x,k)=>`<text x="${cx(k)+BW/2}" y="${VH+14}" text-anchor="middle" class="sk-h">${k===0?'1st':k===last?'Final':k+1}</text>`).join('');
+    // The forecast includes seat calibration and simulated outcomes. Keep its column
+    // separate: the engine does not record preference transfers for those adjustments.
+    let resultY=top;
+    for(const [group,share] of [[result.w,50+result.m],[result.r,50-result.m]]) {
+      const height=share/100*(usable-GAP),colour=mapCol(s,group,b),name=mapName(s,group,b);
+      svg+=`<rect x="${cx(ncol)}" y="${resultY}" width="${BW}" height="${height}" fill="${colour}"><title>${name} ${share.toFixed(1)}%</title></rect>
+        <text x="${R0+8}" y="${resultY+height/2+4}" class="sk-l"><tspan font-weight="700" fill="${colour}">${name}</tspan> ${share.toFixed(1)}%${group===result.w?' ✓':''}</text>`;
+      resultY+=height+GAP;
+    }
+    const labels=tr.map((_,k)=>k===0?'1st':k===ncol-1?'Count':k+1).concat('Forecast');
+    const hd=labels.map((label,k)=>`<text x="${cx(k)+BW/2}" y="${VH+14}" text-anchor="middle" class="sk-h">${label}</text>`).join('');
     return `<div class="sankey"><svg viewBox="0 0 ${VW} ${VH+20}" role="img" aria-label="Preference flows in ${s.n}">${svg}${hd}</svg></div>`;})();
   let h=`<div class="bars ccount"><strong>How the count went</strong>${sank}<details class="ccsteps"><summary>Step by step</summary><ol>`;
   tr.forEach((x,k)=>{if(x.ex<0){h+=`<li><div class="cchd"><span class="ccn">1</span>First preferences<small>the smallest candidates' votes already spread to the main contenders</small></div>${bar(x.t)}</li>`;return;}
     const g=x.gain.map((v,j)=>[v,j]).filter(y=>y[0]>0.05).sort((p,q)=>q[0]-p[0]);
     h+=`<li><div class="cchd"><span class="ccn">${k+1}</span><span><b style="color:${cl(x.ex)}">${nm(x.ex)}</b> excluded (${x.pile.toFixed(1)})</span><small>${g.map(([v,j])=>`${nm(j)} +${v.toFixed(1)}`).join(' · ')}</small></div>${bar(x.t)}</li>`;});
-  const M=R.margin[i],fin=c.share,adj=M&&Math.abs(Math.abs(fin-0.5)*100-M.m)>0.2;
-  h+=`</ol></details>${M?`<p class="ccfin">Final two: <b style="color:${mapCol(s,M.w,b)}">${mapName(s,M.w,b)} ${(50+M.m).toFixed(1)}</b> v <b style="color:${mapCol(s,M.r,b)}">${mapName(s,M.r,b)} ${(50-M.m).toFixed(1)}</b>${adj?'<br><small>Includes a small seat-level adjustment calibrated to the 2025 result.</small>':''}</p>`:''}
-    <span class="status">The most likely count, using this run's central vote estimate. Individual simulations vary around it.</span></div>`;
+  const explanation = R.likely[i] !== R.margin[i].w
+    ? 'The map uses the forecast winner. Its estimated margin can differ from the central preference count.'
+    : c.key === s.key && Math.abs(s.off) > 0.0005
+      ? 'The forecast includes the seat adjustment fitted to the 2025 result.'
+      : 'The bands show the central preference count. The final column shows the seat forecast.';
+  h+=`</ol></details><p class="ccfin">Forecast after preferences: <b style="color:${mapCol(s,result.w,b)}">${mapName(s,result.w,b)} ${(50+result.m).toFixed(1)}%</b> v <b style="color:${mapCol(s,result.r,b)}">${mapName(s,result.r,b)} ${(50-result.m).toFixed(1)}%</b></p>
+    <span class="status">${explanation}</span></div>`;
   return h;}
 let CMP=-1;
 function cmpHTML(a,b){const S_=[a,b].map(i=>{const s=D.seats[i],M=seatMargin(i),g=grpV(R.base[i],s),w=R.likely[i];return {i,s,M,g,w,mem:HELDBY[s.n]||s.mem||'—'};});
@@ -2244,9 +2264,10 @@ function night(){
 }
 // seat margin consistent with the most likely winner: the central count's margin when it agrees, otherwise the lead implied by the simulations
 function seatMargin(i){const w=R.likely[i],M=R.margin[i];if(M.w===w)return {w,r:M.r,m:M.m};
-  const o=R.prob[i].map((v,j)=>[v,j]).sort((a,b)=>b[0]-a[0]),r=o[1][1],p=o[0][0]/Math.max(1e-9,o[0][0]+o[1][0]);
+  const probs=R.prob[i],r=probs.reduce((best,v,j)=>j!==w&&(best<0||v>probs[best])?j:best,-1);
+  const p=probs[w]/Math.max(1e-9,probs[w]+probs[r]);
   const z=p=>{const q=Math.min(0.995,Math.max(0.5,p));const t=Math.sqrt(-2*Math.log(1-q));return t-(2.515517+0.802853*t+0.010328*t*t)/(1+1.432788*t+0.189269*t*t+0.001308*t*t*t);};
-  return {w,r,m:Math.min(25,4.5*z(p))};}
+  return {w,r,m:Math.max(0,Math.min(25,4.5*z(p)))};}
 // ---- Mackerras-style pendulum: government seats left, everyone else right, by central margin
 function formUI(){const c=R.likeCount,hung=Math.max(...c)<76,f=S.form,tn=j=>j===4?'Independents':j===1&&SPLIT?'Liberals':P[j].n;
   const ps=P.map((_,j)=>j).filter(j=>j!==4&&c[j]>0).sort((a,b)=>c[b]-c[a]);
