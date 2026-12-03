@@ -744,7 +744,7 @@
       ${(() => { const H = st.hist || [], a = H[0], z = H[H.length - 1]; if (!a || !z) return ''; const ups = L.filter(e => e.tone === 'up').length, dns = L.filter(e => e.tone === 'dn').length;
         const cell = (t, x, y) => `<span><small>${t}</small><b class="num">${x} → ${y}</b><em class="${y > x ? 'up' : y < x ? 'dn' : ''}">${sgn(y - x, 0)}</em></span>`;
         return `<div class="log-stats">${st.iron ? '' : cell('Your seats in the polls', a.s, z.s)}${cell('Political Power', a.pp, st.pp)}<span><small>Good turns · bad turns</small><b class="num"><i class="up">${ups}</i> · <i class="dn">${dns}</i></b></span></div>`; })()}
-      <ol class="log-list">${L.slice().reverse().map(e => `<li class="t-${e.tone || 'flat'}"><span class="lg-t">${e.dec ? 'Decision' : e.interrupt ? 'Extra' : 'Turn ' + e.turn}</span><b>${esc(e.t)}</b>${e.opt ? `<small>${esc(e.opt)}</small>` : ''}${st.iron ? '' : `<em class="num">${e.pd > 0 ? '+' + e.pd : e.pd < 0 ? '−' + Math.abs(e.pd) : '±0'}</em>`}</li>`).join('')}</ol></details>`; }
+      <ol class="log-list">${L.slice().reverse().map(e => `<li class="t-${e.tone || 'flat'}"><span class="lg-t">${e.deb ? 'Debate ' + e.deb.n + '/' + (e.deb.total || 4) : e.dec ? 'Decision' : e.interrupt ? 'Extra' : 'Turn ' + e.turn}</span><b>${esc(e.t)}</b>${e.opt ? `<small>${esc(e.opt)}</small>` : ''}${st.iron ? '' : `<em class="num">${e.pd > 0 ? '+' + e.pd : e.pd < 0 ? '−' + Math.abs(e.pd) : '±0'}</em>`}</li>`).join('')}</ol></details>`; }
   // why the seat count moved, in parts that add up to the change
   function whyBox(w) { const rows = [['Your choice', w.choice], ['Rivals answering back', w.back], ['The rest of the day’s news', w.news], ['The polls themselves', w.polls]].filter(([, v]) => v != null);
     const n = v => v > 0 ? '+' + v : v < 0 ? '−' + Math.abs(v) : '±0';
@@ -766,7 +766,22 @@
       const flips = fb.flips || [], N = APP.NATI, mine = g => C.PARTIES[st.party].g.includes(g) || (st.party === 'LNP' && g === N);
       const gain = flips.filter(f => mine(f[2])).length, loss = flips.filter(f => mine(f[1])).length;
       const wk = st.T / 5, tt = fb.turn, day = fb.phase === 'BYELECTION' ? `By-election · question ${tt} result` : fb.phase === 'SPILL' ? `Spill · question ${tt} result` : `Week ${Math.min(5, Math.ceil(tt / wk))} · day ${((tt - 1) % wk) + 1}`;
-      main = `<article class="cmp-clip t-${fb.tone || 'flat'}" style="--ec:${PC(st.party)}"><div class="clip-in"><span class="tone-glyph" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr">${fb.tone === 'up' ? 'A good turn.' : fb.tone === 'dn' ? 'A bad turn.' : 'A neutral turn.'}</span><div class="clip-mast"><span class="xyzlogo">XYZ News</span><span class="clip-date">${fb.dec ? 'Campaign decision' : fb.interrupt ? 'Off the clock' : day}</span>${fb.deb ? `<span class="stamp ${fb.deb.win ? 'ok' : 'no'}">${fb.deb.win ? 'Won the exchange' : 'Lost the exchange'}</span>` : fb.ok === true ? '<span class="stamp ok">It landed</span>' : fb.ok === false ? '<span class="stamp no">It backfired</span>' : ''}${fb.backflip ? '<span class="stamp no">Backflip</span>' : ''}${fb.door === 'timeout' ? '<span class="stamp no">Walked away</span>' : ''}</div>
+      const clipDate = fb.dec ? 'Campaign decision' : fb.card === 'PREP' ? 'Before the debate' : fb.deb ? (fb.deb.opener ? `The leaders’ debate · Question 1 of ${fb.deb.total || 4}` : fb.deb.n === (fb.deb.total || 4) ? 'The leaders’ debate · Final exchange' : `The leaders’ debate · Exchange ${fb.deb.n} of ${fb.deb.total || 4}`) : fb.interrupt ? 'Off the clock' : day;
+      const debSum = (() => {
+        if (!fb.deb) return '';
+        const rn = esc(surname((E.incOf(fb.deb.rival) || { name: 'your rival' }).name));
+        if (fb.deb.opener) {
+          if (fb.deb.how === 'rng_ok') return `Your opening answer landed with the room, putting ${rn} on the back foot from the first question.`;
+          if (fb.deb.how === 'rng_no') return `Your opening gamble fell flat in the room, letting ${rn} seize the early running.`;
+          if (fb.deb.how === 'sig') return `Your signature opening set the terms of the night before ${rn} could settle.`;
+          return fb.deb.win ? `The room leaned your way on the opening question, giving you the early edge over ${rn}.` : `${rn} had the sharper opening on energy, putting you on the back foot heading into the exchanges.`;
+        }
+        return `You ${C.debate.styleN[fb.deb.mine]}; ${rn} ${C.debate.styleN[fb.deb.theirs]}.${fb.deb.mine === fb.deb.theirs ? ' Same approach, so it came down to debate skill.' : ''}`;
+      })();
+      const nextQ = st.queue && st.queue[0];
+      const debDone = !!(fb.deb && (fb.deb.ex === 3 || (!fb.deb.ex && fb.deb.n === 3)));
+      const nextLbl = st.phase === 'FAILED' ? 'See what happened' : st.phase === 'ELECTION' ? 'On to election night' : fb.dec ? 'Back to the campaign' : (nextQ && st.deb && nextQ === st.deb.opener) ? 'Take the podium' : nextQ === 'DEB3' ? 'Final exchange' : (nextQ && /^DEB[12]$/.test(nextQ)) ? (fb.deb && fb.deb.opener ? 'Into the exchanges' : 'Next exchange') : debDone ? 'Back to the campaign' : 'Next turn';
+      main = `<article class="cmp-clip t-${fb.tone || 'flat'}${fb.deb ? ' deb-clip' : ''}" style="--ec:${PC(st.party)}"><div class="clip-in"><span class="tone-glyph" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr">${fb.tone === 'up' ? 'A good turn.' : fb.tone === 'dn' ? 'A bad turn.' : 'A neutral turn.'}</span><div class="clip-mast"><span class="xyzlogo">XYZ News</span><span class="clip-date">${clipDate}</span>${fb.deb ? `<span class="stamp ${fb.deb.win ? 'ok' : 'no'}">${fb.deb.opener ? (fb.deb.win ? 'Won the opener' : 'Lost the opener') : (fb.deb.win ? 'Won the exchange' : 'Lost the exchange')}</span>` : fb.ok === true ? '<span class="stamp ok">It landed</span>' : fb.ok === false ? '<span class="stamp no">It backfired</span>' : ''}${fb.backflip ? '<span class="stamp no">Backflip</span>' : ''}${fb.door === 'timeout' ? '<span class="stamp no">Walked away</span>' : ''}</div>
         <h3 class="clip-hl" tabindex="-1">${esc(fb.dec ? fb.t : (fb.h || fb.t))}</h3>
         ${turnLine(fb)}
         ${fb.phase === 'SPILL' && (fb.shift != null || st.failWhy === 'spill') ? ballotSlip(fb.shift != null, st.votes) : fb.card === 'SPEC' && (st.failWhy === 'rolled' || fb.ok === true) ? ballotSlip(fb.ok === true) : ''}
@@ -775,7 +790,7 @@
           const d = fb.pd || 0, n = Math.abs(d), w = n === 1 ? 'seat' : 'seats';
           if (st.iron) return d > 0 ? '<p class="pd up"><b class="num">▲</b> The polls moved your way</p>' : d < 0 ? '<p class="pd dn"><b class="num">▼</b> The polls moved against you</p>' : '<p class="pd"><b class="num">–</b> No clear change in the polls</p>';
           return d > 0 ? `<p class="pd up"><b class="num">+${n}</b> You gain ${n} ${w} in the latest poll</p>` : d < 0 ? `<p class="pd dn"><b class="num">−${n}</b> ${n} ${w} swing${n === 1 ? 's' : ''} away from you in the latest poll</p>` : '<p class="pd"><b class="num">±0</b> No change in your seat count in the latest poll</p>'; })()}</div>
-        ${fb.deb ? debWorm() : ''}${fb.deb ? `<p class="clip-deb">You ${C.debate.styleN[fb.deb.mine]}; ${esc(surname((E.incOf(fb.deb.rival) || { name: 'your rival' }).name))} ${C.debate.styleN[fb.deb.theirs]}.${fb.deb.mine === fb.deb.theirs ? ' Same approach, so it came down to debate skill.' : ''}</p>` : ''}${chips(fb.fx || [])}
+        ${fb.deb ? debWorm() : ''}${debSum ? `<p class="clip-deb">${debSum}</p>` : ''}${chips(fb.fx || [])}
         ${fb.rival ? `<p class="clip-rival" style="--rc:${PC(fb.rival.p)}">${fb.rival.who ? `<span class="cr-pic" aria-hidden="true">${matePic(fb.rival.who, fb.rival.p, 'sm')}</span>` : ''}<span class="cr-t"><span class="kick">Meanwhile</span> ${fb.rival.x ? `${esc(fb.rival.who)} chose: ${esc(fb.rival.x)}` : esc(fb.rival.t)} </span><b class="cr-v pcv" style="--c:${PC(fb.rival.p)}"><small>${PN(fb.rival.p)}</small>${sgn(fb.rival.amt, 2)}</b></p>` : ''}
         ${fb.endorse ? `<p class="clip-end"><span class="kick">Endorsed</span> ${fb.endorse.map(esc).join(' · ')}</p>` : ''}
         ${fb.promise ? `<p class="clip-dim">A spending promise: about $${fb.promise} billion. The ledger now stands at about $${Math.round(st.ledger.bn)} billion.</p>` : ''}
@@ -785,14 +800,15 @@
         ${(fb.notes || []).length ? `<ul class="cmp-notes">${fb.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
         <div class="clip-flips">
           ${fb.why && !st.iron ? whyBox(fb.why) : ''}</div>
-        <button type="button" class="cmp-go" data-a="next">${st.phase === 'FAILED' ? 'See what happened' : st.phase === 'ELECTION' ? 'On to election night' : fb.dec ? 'Back to the campaign' : 'Next turn'} <span class="go-ar" aria-hidden="true">→</span></button></div></article>`;
+        <button type="button" class="cmp-go" data-a="next">${nextLbl} <span class="go-ar" aria-hidden="true">→</span></button></div></article>`;
     } else {
       const c = E.cardFor(st), tag = c.tag, shown = c.opts.filter(o => !o.timeout), mt = E.milestoneTurns(st.T);
-      const tom = st.phase === 'CAMPAIGN' && !c.door && !/^DEB/.test(c.id) && st.miles[st.turn + 1] ? (st.turn + 1 === mt[3] ? 'The leaders’ debate' : (E.cardFor({ ...st, cur: st.miles[st.turn + 1], queue: [] }) || {}).t) : null;
+      const tom = st.phase === 'CAMPAIGN' && !c.door && !c.deb && !/^DEB/.test(c.id) && st.miles[st.turn + 1] ? (st.turn + 1 === mt[3] ? 'The leaders’ debate' : (E.cardFor({ ...st, cur: st.miles[st.turn + 1], queue: [] }) || {}).t) : null;
       const kick = c.k || (st.phase === 'SPILL' ? (c.ballot ? 'The ballot · you need 50%' : 'Leadership spill') : c.mile ? 'Campaign milestone' : c.req ? 'Consequences' : c.party ? C.PARTIES[c.party].n + ' only' : 'On the trail');
-      main = `<section class="cmp-play">${tom ? `<p class="cmp-tomorrow"><span class="kick">Tomorrow</span> <b>${esc(tom)}</b> <small>a milestone day</small></p>` : ''}${(() => { evc = evKind(c, tag); return ''; })()}<article class="cmp-card ev${c.mile ? ' mile' : ''}${c.ballot ? ' ballot' : ''}${c.door ? ' door' : ''}${c.deb ? ' deb' : ''}" style="--ec:${evc.col}"><div class="ev-in"><header class="ev-hd"><span class="ev-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${evc.ic}</svg></span><div class="ev-ht"><div class="kick"><span class="rolep">${esc(c.role)}</span>${kick}<span class="ev-iss">${esc(evc.n)}</span></div></div></header>
-        ${c.deb && st.deb ? debStage(c.deb) : evArt(c, tag)}<div class="ev-body"><h3 tabindex="-1">${esc(c.t)}</h3><p class="q">${esc(c.q || 'Where do you stand?')}</p></div>${c.door && prefs.timers ? `<div class="door-timer" role="timer" aria-label="Time to answer"><span class="dt-ring"><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="dt-bg" cx="20" cy="20" r="17"/><circle class="dt-arc" cx="20" cy="20" r="17"/></svg><b id="doorsec">10</b></span><span class="dt-lab">seconds to answer, or you walk away</span><button type="button" class="cmp-link" data-a="notimer">Turn off timers</button></div>` : ''}<footer class="ev-ft"><span>${st.phase === 'SPILL' ? `Spill · question ${st.turn} of 5` : st.phase === 'BYELECTION' ? `By-election · question ${st.turn} of 5` : `Week ${Math.min(5, Math.ceil(st.turn / (st.T / 5)))} · day ${((st.turn - 1) % (st.T / 5)) + 1}`}</span><span class="cmp-keys" aria-hidden="true">Keys <kbd>A</kbd>–<kbd>${LET[shown.length - 1]}</kbd></span><span>${st.phase === 'CAMPAIGN' ? `Turn ${String(st.turn).padStart(2, '0')}/${st.T}` : ''}</span></footer></div></article>
-        <div class="cmp-hand" style="--ec:${evc.col}"><p class="hand-lab" aria-hidden="true">${c.deb ? 'Your answer' : 'Your hand'} <span>· play a card</span></p><div class="cmp-opts" data-n="${shown.length}" role="group" aria-label="Your answers">${shown.map((o, k) => {
+      const ftLeft = st.phase === 'SPILL' ? `Spill · question ${st.turn} of 5` : st.phase === 'BYELECTION' ? `By-election · question ${st.turn} of 5` : c.deb ? (c.debOpener ? `Debate night · opening question` : c.deb === (c.debTotal || 4) ? `Debate night · final exchange` : `Debate night · exchange ${c.deb} of ${c.debTotal || 4}`) : `Week ${Math.min(5, Math.ceil(st.turn / (st.T / 5)))} · day ${((st.turn - 1) % (st.T / 5)) + 1}`;
+      main = `<section class="cmp-play">${tom ? `<p class="cmp-tomorrow"><span class="kick">Tomorrow</span> <b>${esc(tom)}</b> <small>a milestone day</small></p>` : ''}${(() => { evc = evKind(c, tag); return ''; })()}<article class="cmp-card ev${c.mile && !c.deb ? ' mile' : ''}${c.debOpener ? ' deb-open' : ''}${c.ballot ? ' ballot' : ''}${c.door ? ' door' : ''}${c.deb ? ' deb' : ''}" style="--ec:${evc.col}"><div class="ev-in"><header class="ev-hd"><span class="ev-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${evc.ic}</svg></span><div class="ev-ht"><div class="kick"><span class="rolep">${esc(c.role)}</span>${kick}<span class="ev-iss">${esc(evc.n)}</span></div></div></header>
+        ${c.deb && st.deb ? debStage(c.deb, c) : evArt(c, tag)}<div class="ev-body"><h3 tabindex="-1">${esc(c.t)}</h3><p class="q">${esc(c.q || 'Where do you stand?')}</p></div>${c.door && prefs.timers ? `<div class="door-timer" role="timer" aria-label="Time to answer"><span class="dt-ring"><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="dt-bg" cx="20" cy="20" r="17"/><circle class="dt-arc" cx="20" cy="20" r="17"/></svg><b id="doorsec">10</b></span><span class="dt-lab">seconds to answer, or you walk away</span><button type="button" class="cmp-link" data-a="notimer">Turn off timers</button></div>` : ''}<footer class="ev-ft"><span>${ftLeft}</span><span class="cmp-keys" aria-hidden="true">Keys <kbd>A</kbd>–<kbd>${LET[shown.length - 1]}</kbd></span><span>${st.phase === 'CAMPAIGN' ? `Turn ${String(st.turn).padStart(2, '0')}/${st.T}` : ''}</span></footer></div></article>
+        <div class="cmp-hand${c.debOpener ? ' deb-open-hand' : ''}" style="--ec:${evc.col}"><p class="hand-lab" aria-hidden="true">${c.debOpener ? 'Opening answer' : c.deb ? 'Your answer' : 'Your hand'} <span>· play a card</span></p><div class="cmp-opts" data-n="${shown.length}" role="group" aria-label="Your answers">${shown.map((o, k) => {
           const pr = o.rng ? E.chance(st, o.rng, o.tag || tag) : null, dis = o.cost && st.pp < o.cost, MV = { a: ['Attack', '<path class="k" d="M5 19L19 5M13 5h6v6"/>'], d: ['Detail', '<path class="k" d="M5 7h14M5 12h14M5 17h9"/>'], z: ['One-liner', '<path class="k" d="M13 3L5 14h6l-1 7 8-11h-6z"/>'] }[o.deb];
           return `<button type="button" class="cmp-opt${o.only ? ' special' : ''}${MV ? ' mv mv-' + o.deb : ''}" data-opt="${o.i}" aria-keyshortcuts="${LET[k]} ${k + 1}"${dis ? ' disabled' : ''}><span class="ol">${LET[k]}</span>${MV ? `<span class="mv-k"><svg viewBox="0 0 24 24" aria-hidden="true">${MV[1]}</svg>${MV[0]}</span>` : ''}<span class="ot">${esc(o.x)}${pr != null ? `<em class="oddsx odds ${pr >= 0.6 ? 'hi' : pr >= 0.4 ? 'mid' : 'lo'}"><span class="og" aria-hidden="true"><i style="width:${Math.round(pr * 100)}%"></i></span>${Math.round(pr * 100)}% chance it lands · on ${o.rng.k === 'd' ? 'debate skill' : o.rng.k === 'u' ? `${SX('unity', 'in')}caucus unity` : `${SX('mom', 'in')}momentum`}</em>` : ''}${o.cost ? `<em class="oddsx">Costs ${SX('pp', 'in')}${o.cost} Political Power</em>` : ''}${o.only ? `<em class="oddsx">Only ${esc(surname(L.name))} would say this</em>` : ''}${optWarn(c, o)}</span></button>`; }).join('')}</div></div></section>`;
     }
@@ -890,7 +906,7 @@
   function evKind(c, tag) { const SI = C.spiritIcon || {};
     const T = { COST_OF_LIVING: ['Cost of living', '#d0622c', SI.RBA], HOUSING: ['Housing', '#7a5aa8', SI.HOUSING], ENERGY: ['Energy', '#c08a12', SI.GRID], HEALTH: ['Health', '#1f8a7a', SI.MEDICARE], ECONOMY: ['Economy', '#2f6ea8', EVI.bars],
       TAX: ['Tax', '#5c7a2f', SI.TAX], NATIONAL_SECURITY: ['Defence', '#33456b', SI.AUKUS], MIGRATION: ['Migration', '#8a5a2f', EVI.globe], CRISIS: ['Crisis', '#b02a30', EVI.warn], PREFS: ['Preferences', '#3f8a3a', EVI.ballot], IR: ['Workplace', '#6a6458', EVI.people] };
-    if (c.deb) return { n: 'The debate', col: '#2c2c2a', ic: EVI.podium }; if (c.door) return { n: 'Doorstop', col: '#b02a30', ic: EVI.mic };
+    if (c.deb) return { n: c.debOpener ? 'Opening question' : 'The debate', col: '#2c2c2a', ic: EVI.podium }; if (c.door) return { n: 'Doorstop', col: '#b02a30', ic: EVI.mic };
     if (st.phase === 'SPILL' || c.ballot) return { n: 'Party room', col: PC(st.party), ic: EVI.ballot }; if (st.phase === 'BYELECTION') return { n: 'By-election', col: PC(st.party), ic: EVI.pin };
     const t = T[tag]; if (c.mile) return { n: t ? t[0] : 'Milestone', col: '#9a7414', ic: EVI.star };
     return t ? { n: t[0], col: t[1], ic: t[2] || EVI.pin } : { n: 'On the trail', col: PC(st.party), ic: EVI.pin }; }
@@ -911,21 +927,37 @@
     const sp = (PHOTOS.tags || {})[photoSlot(c, tag)]; if (sp && sp.src) return photoFig(sp);
     const where = st.phase === 'BYELECTION' && st.by ? st.by.seat : st.phase === 'SPILL' ? 'The party room' : c.deb ? '' : (st.tour && st.tour.length ? st.tour.join(' · ') : '');
     return `<div class="ev-art gen" aria-hidden="true"><span class="ea-rays"></span><span class="ea-med"><svg viewBox="0 0 24 24">${evc.ic}</svg></span><span class="ea-word">${esc(evc.n)}</span>${where ? `<span class="ea-where">${esc(where)}</span>` : ''}</div>`; }
-  // the audience worm: one wandering line through the exchanges so far, above the line when the room is with you
-  function debWorm() { const res = (st.log || []).filter(e => e.deb).map(e => e.deb.win); if (!res.length) return '';
+  // the audience worm: one wandering line through the debate questions so far, above the line when the room is with you
+  function debWorm() {
+    const logs = (st.log || []).filter(e => e.deb), res = logs.map(e => e.deb.win); if (!res.length) return '';
+    const hasOp = !!(st.deb && st.deb.opener) || logs.some(e => e.deb.opener);
+    const tot = (st.deb && st.deb.total) || (hasOp || res.length > 3 ? 4 : 3);
+    const wins = res.filter(Boolean).length, done = res.length >= tot;
     let seed = 0; for (const ch of (st.leader || '') + (st.seed || '')) seed = (seed * 31 + ch.charCodeAt(0)) % 9973; const rnd = () => { seed = (seed * 16807 + 11) % 2147483647; return (seed % 1000) / 1000; };
-    const W = 300, H = 84, mid = H / 2, per = W / 3, pts = [[0, mid]]; let y = mid;
-    res.forEach((win, k) => { for (let s2 = 1; s2 <= 12; s2++) { const target = mid + (win ? -1 : 1) * (14 + 12 * rnd()) * Math.min(1, s2 / 6); y = y + (target - y) * 0.35 + (rnd() - 0.5) * 9; y = Math.max(6, Math.min(H - 6, y)); pts.push([k * per + s2 * per / 12, y]); } });
+    const W = 360, H = 88, mid = H / 2, per = W / tot, pts = [[0, mid]], marks = []; let y = mid;
+    res.forEach((win, k) => {
+      for (let s2 = 1; s2 <= 12; s2++) { const target = mid + (win ? -1 : 1) * (15 + 12 * rnd()) * Math.min(1, s2 / 6); y = y + (target - y) * 0.35 + (rnd() - 0.5) * 9; y = Math.max(7, Math.min(H - 7, y)); pts.push([k * per + s2 * per / 12, y]); }
+      marks.push([pts[pts.length - 1][0], pts[pts.length - 1][1], win]);
+    });
     const d = pts.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' '), R = E.incOf(st.deb ? st.deb.rival : null), rp = st.deb ? st.deb.rival : 'OTH', last = pts[pts.length - 1];
-    return `<figure class="deb-worm" style="--me:${PC(st.party)};--rv:${PC(rp)}"><figcaption><span class="kick">The worm</span><small>Undecided voters in the studio audience, exchange by exchange</small></figcaption>
-      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="The audience worm: you won ${res.filter(Boolean).length} of ${res.length} exchanges"><rect class="dw-me" x="0" y="0" width="${W}" height="${mid}"/><rect class="dw-rv" x="0" y="${mid}" width="${W}" height="${mid}"/>
-      ${[1, 2].map(k => `<line class="dw-x" x1="${k * per}" x2="${k * per}" y1="0" y2="${H}"/>`).join('')}<line class="dw-mid" x1="0" x2="${W}" y1="${mid}" y2="${mid}"/>
-      <path class="dw-line" d="${d}" pathLength="1"/><circle class="dw-dot" cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="4"/></svg>
-      <div class="dw-lab"><span>Liking ${esc(surname(E.ldrOf(st).name))}</span>${[1, 2, 3].map(k => `<em${k > res.length ? ' class="off"' : ''}>Exchange ${k}</em>`).join('')}<span>Liking ${esc(surname(R ? R.name : PN(rp)))}</span></div></figure>`; }
-  // the leaders' debate: the two of you face off, with the three exchanges as dots
-  function debStage(n) { const L = E.ldrOf(st), R = E.incOf(st.deb.rival), res = (st.log || []).filter(e => e.deb).map(e => e.deb.win);
+    const segs = tot === 4 && hasOp ? ['Opening', 'Exch. 2', 'Exch. 3', 'Exch. 4'] : Array.from({ length: tot }, (_, i) => `Exch. ${i + 1}`);
+    const divs = Array.from({ length: tot - 1 }, (_, i) => `<line class="dw-x" x1="${((i + 1) * per).toFixed(1)}" x2="${((i + 1) * per).toFixed(1)}" y1="0" y2="${H}"/>`).join('');
+    const prevDots = marks.slice(0, -1).map(([mx, my, w]) => `<circle class="dw-pt ${w ? 'w' : 'l'}" cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="3"/>`).join('');
+    return `<figure class="deb-worm" style="--me:${PC(st.party)};--rv:${PC(rp)}"><figcaption><span class="kick">The worm</span><small>Undecided voters in the studio audience, ${tot === 4 ? 'question by question' : 'exchange by exchange'}</small><b class="dw-score num${done ? (wins > tot / 2 ? ' up' : wins < tot / 2 ? ' dn' : '') : ''}">${done ? `Final: ${wins} of ${tot}` : `${wins} of ${res.length} won`}</b></figcaption>
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="The audience worm: you won ${wins} of ${res.length} ${tot === 4 ? 'questions' : 'exchanges'}"><rect class="dw-me" x="0" y="0" width="${W}" height="${mid}"/><rect class="dw-rv" x="0" y="${mid}" width="${W}" height="${mid}"/>
+      ${divs}<line class="dw-mid" x1="0" x2="${W}" y1="${mid}" y2="${mid}"/>
+      <path class="dw-line" d="${d}" pathLength="1"/>${prevDots}<circle class="dw-dot ${res[res.length - 1] ? 'w' : 'l'}" cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="4.2"/></svg>
+      <div class="dw-segs" style="--segs:${tot}">${segs.map((lb, k) => `<em class="${k < res.length ? (res[k] ? 'w' : 'l') : 'off'}">${lb}</em>`).join('')}</div>
+      <div class="dw-sides"><span>▲ Liking ${esc(surname(E.ldrOf(st).name))}</span><span>Liking ${esc(surname(R ? R.name : PN(rp)))} ▼</span></div></figure>`;
+  }
+  // the leaders' debate: the two of you face off, with the four questions (opening + three exchanges) as diamonds
+  function debStage(n, c) {
+    const L = E.ldrOf(st), R = E.incOf(st.deb.rival), res = (st.log || []).filter(e => e.deb).map(e => e.deb.win);
+    const tot = (c && c.debTotal) || (st.deb && st.deb.total) || 4, isOp = !!(c && c.debOpener);
+    const lbl = isOp ? `Opening · 1 of ${tot}` : n === tot && tot === 4 ? `Final · ${tot} of ${tot}` : `Exchange ${n} of ${tot}`;
     const side = (nm, p, cls, sub) => `<span class="ds-side ${cls}" style="--pc:${PC(p)}"><span class="ds-card">${photo(nm, 'ds-ph')}<span class="ds-band"><b>${esc(surname(nm))}</b><small>${esc(PN(p))}</small></span></span><small class="ds-sub">${sub}</small></span>`;
-    return `<div class="deb-stage">${side(L.name, st.party, 'me', 'You')}<span class="ds-mid"><em>vs</em><span class="ds-dots" aria-label="Exchanges won: ${res.filter(Boolean).length} of ${res.length}">${[0, 1, 2].map(i => `<i class="${i < res.length ? (res[i] ? 'w' : 'l') : i === n - 1 ? 'now' : ''}"></i>`).join('')}</span><small>Exchange ${n} of 3</small></span>${side(R ? R.name : PN(st.deb.rival), st.deb.rival, 'riv', 'Rival')}</div>`; }
+    return `<div class="deb-stage${isOp ? ' is-open' : ''}">${side(L.name, st.party, 'me', 'You')}<span class="ds-mid"><em>vs</em><span class="ds-dots" aria-label="Questions won: ${res.filter(Boolean).length} of ${res.length}">${Array.from({ length: tot }, (_, i) => `<i class="${i < res.length ? (res[i] ? 'w' : 'l') : i === n - 1 ? 'now' : ''}"></i>`).join('')}</span><small>${lbl}</small></span>${side(R ? R.name : PN(st.deb.rival), st.deb.rival, 'riv', 'Rival')}</div>`;
+  }
   // during a spill: the party room as 100 seats, filled with your votes, against the 50% line
   function caucusFig() { const v = Math.round(st.votes); setTimeout(() => { lastVotes = v; }, 0); const inc = E.incOf ? E.incOf(st.party) : null, P = C.PARTIES[st.party];
     return `<section class="cmp-fig cau-fig" style="--pc:${PC(st.party)}">${fig(1, 'The party room', 'Each square is one per cent of the caucus. You need half to win the ballot.')}
@@ -1066,7 +1098,7 @@
     const tiles = [['Turns', turns, `${ents.filter(e => e.tone === 'up').length} good · ${ents.filter(e => e.tone === 'dn').length} bad`],
       ['Political Power left', st.pp, `${st.ppEarned || 0} earned · ${spent} spent on decisions`],
       ['Promises', `$${Math.round(st.ledger.bn)}bn`, `${st.ledger.n} promise${st.ledger.n === 1 ? '' : 's'}`],
-      ['The leaders’ debate', st.debWins == null ? '—' : `${st.debWins}/3`, st.debWins == null ? 'not reached' : 'exchanges won'],
+      ['The leaders’ debate', st.debWins == null ? '—' : `${st.debWins}/${st.debTotal || (st.deb && st.deb.total) || ((st.log || []).filter(e => e.deb).length || 4)}`, st.debWins == null ? 'not reached' : 'questions won'],
       ['Doorstops', dd.n ? `${dd.n - dd.t}/${dd.n}` : '—', dd.n ? 'answered in time' : 'none'],
       ['Weekly targets', tg.length ? `${tg.filter(t => t.ok).length}/${tg.length}` : '—', tg.length ? 'met' : 'none'],
       ['Positions', np, `${st.backflips} backflip${st.backflips === 1 ? '' : 's'}`],
@@ -1231,8 +1263,8 @@
     const H = (st.hist || []).filter(x => x.v != null), r = st.result; if (H.length < 3) return '';
     const ents = st.log.filter(e => e.phase === 'CAMPAIGN'), mt = E.milestoneTurns(st.T), MN = ['The launch', 'The costings', 'The Press Club', 'The debate', 'The final pitch'], out = [], seen = new Set();
     const add = (t, txt, cls) => { if (out.length >= 10 || seen.has(txt)) return; seen.add(txt); out.push({ t, txt, cls }); };
-    ents.forEach(e => { const k = mt.indexOf(e.turn); if (k >= 0 && st.miles && e.card === st.miles[e.turn]) add(e.turn, `${MN[k]}: ${e.h || e.t}`, e.tone || 'flat');
-      if (e.deb && e.deb.n === 3) add(e.turn, `Debate night: you won ${st.debWins != null ? st.debWins : '?'} of 3 exchanges`, (st.debWins || 0) >= 2 ? 'up' : 'dn');
+    ents.forEach(e => { const k = mt.indexOf(e.turn); if (k >= 0 && st.miles && e.card === st.miles[e.turn] && !e.deb) add(e.turn, `${MN[k]}: ${e.h || e.t}`, e.tone || 'flat');
+      if (e.deb && (e.deb.ex === 3 || (!e.deb.ex && e.deb.n === 3))) { const tot = e.deb.total || st.debTotal || (st.deb && st.deb.total) || 3, w = st.debWins != null ? st.debWins : 0; add(e.turn, `Debate night: you won ${st.debWins != null ? st.debWins : '?'} of ${tot} ${tot === 4 ? 'questions' : 'exchanges'}`, w > tot / 2 ? 'up' : w < tot / 2 ? 'dn' : 'flat'); }
       if (e.card === 'WORLD') add(e.turn, `World news: ${e.t}`, e.tone || 'flat'); if (e.card === 'LATE') add(e.turn, 'The late scandal', 'dn'); if (e.card === 'MONEY') add(e.turn, 'The costings attack', e.tone || 'flat');
       if (e.backflip) add(e.turn, `Backflip on ${C.stanceNames[e.backflip] || e.backflip}`, 'dn'); if (e.card === 'REVOLT' || e.card === 'SPEC') add(e.turn, 'Leadership trouble', 'dn'); });
     const pts = ents.filter(e => !e.dec && !e.interrupt), rk = e => (e.pd || 0) + (e.dn || 0) / 10;
@@ -1256,7 +1288,7 @@
     const pts = st.log.filter(e => e.phase === 'CAMPAIGN' && !e.dec && !e.interrupt), rk = e => (e.pd || 0) + (e.dn || 0) / 10;
     const b = pts.slice().sort((a, c) => rk(c) - rk(a))[0], w = pts.slice().sort((a, c) => rk(a) - rk(c))[0];
     if (b && rk(b) > 0) F.push(['up', `The best call: “${b.h || b.t}” (${dayOf(b.turn).toLowerCase()}).`]); if (w && rk(w) < 0) F.push(['dn', `The worst call: “${w.h || w.t}” (${dayOf(w.turn).toLowerCase()}).`]);
-    if (st.debWins != null) { F.push([st.debWins >= 2 ? 'up' : 'dn', `You won ${st.debWins} of 3 debate exchanges.`]); if (st.debWins < 2) tips.push('Read the rival’s tell before the debate: an attack beats a one-liner, calm beats an attack, a one-liner beats calm.'); }
+    if (st.debWins != null) { const tot = st.debTotal || (st.deb && st.deb.total) || ((st.log || []).filter(e => e.deb).length || 4); F.push([st.debWins > tot / 2 ? 'up' : st.debWins < tot / 2 ? 'dn' : 'flat', `You won ${st.debWins} of ${tot} debate ${tot === 4 ? 'questions' : 'exchanges'}.`]); if (st.debWins < tot / 2) tips.push('Read the rival’s tell before the debate: an attack beats a one-liner, calm beats an attack, a one-liner beats calm.'); }
     F.push([st.minUnity >= 50 ? 'up' : 'dn', `Caucus unity never fell below ${Math.round(st.minUnity)}.`]); if (st.minUnity < 40) tips.push('Protect caucus unity: under 40 the leaks start, and under 30 your leadership is in play.');
     if (st.backflips) { F.push(['dn', `${st.backflips} backflip${st.backflips > 1 ? 's' : ''} cost you votes and momentum.`]); tips.push('Pick a side on each issue and stay there: every backflip costs vote, momentum and unity.'); }
     if (st.ledger && E.newBn(st) >= E.LEDGER.attack) { const ok = st.flags.includes('PASSED_PBO_CLEAN'); F.push([ok ? 'up' : 'dn', `About $${Math.round(st.ledger.bn)} billion in promises${ok ? ', with clean costings' : ' and no clean costings'}.`]); if (!ok) tips.push('Get your costings cleared before the final week, or the black-hole story will follow you.'); }
@@ -1915,6 +1947,7 @@
   let tickClicks = 0, tickAt = 0;
   const CHEATS = [
     ['PackRippers', 'Grants +250 pack tokens immediately (uncapped and repeatable; duplicates convert cleanly into Card Dust).'],
+    ['PackAddict', 'Unlocks Series 1, Series 2 and Series 3 packs in the Card Store immediately without completing the prior series first.'],
     ['DustVault', 'Credits +100,000 Card Dust immediately so you can open Vault packs and test Platinum Brushed Chrome and Parliament Prism foils.'],
     ['CheatMachine', 'Unlocks everything: all honours, all leaders (including Vault Legends), +5,000 Card Dust, every opening and every leader-only answer.'],
     ['ResetProfile', 'Clears all honours, leader-only answers, Card Dust, foils, unlocked cards and any saved run back to a fresh start. Your past campaigns and daily results are kept.']
@@ -1984,7 +2017,7 @@
   // ---- Leader collection and pack rewards
   const CKEY = 'es2028_campaign_cards_v1';
   const starters = () => {
-    const std = EC.seriesPool(C.leaders, selectedSeries);
+    const std = EC.packEligibleLeaders(C.leaders);
     // one current leader per party (the teals have no leader, so none of theirs), plus Matt Canavan as the Nationals' current leader
     const ids = Object.keys(C.PARTIES).filter(p => p !== 'IND').map(p => std.find(l => l.party === p && l.inc && !l.more && !l.cb && l.sb !== 'Nationals') || std.find(l => l.party === p)).filter(Boolean).map(l => l.id);
     if (std.some(l => l.id === 'matt_canavan') && !ids.includes('matt_canavan')) ids.push('matt_canavan');
@@ -2036,12 +2069,16 @@
   function packBtn() {
     return `<button type="button" class="pk-btn" data-a="pack">${ICON('star')} Store <b class="pk-n">${packsLeft().toLocaleString()}</b></button>`;
   }
+  const PACK_STAR = 'M60 25L67.86 49.18L93.29 49.18L72.71 64.13L80.57 88.32L60 73.37L39.43 88.32L47.29 64.13L26.71 49.18L52.14 49.18Z';
   function renderStore() {
     const state = coll(), tokens = packsLeft();
+    const sStat = EC && EC.seriesStatus ? EC.seriesStatus(state, C.leaders) : null;
     const series = [1, 2, 3].map(number => {
       const pool = EC.seriesPool(C.leaders, number);
       const owned = pool.filter(l => state.owned[l.id]).length;
-      const featured = [['anthony_albanese','zali_steggall'], ['pauline_hanson','bill_shorten'], ['jim_chalmers','julie_bishop']][number - 1];
+      const stS = sStat && sStat[number] ? sStat[number] : { unlocked: true, done: owned === pool.length, left: pool.length - owned, lockedBy: null };
+      const prevSt = stS.lockedBy && sStat ? sStat[stS.lockedBy] : null;
+      const featured = [['mark_latham', 'john_barilaro'], ['clare_oneil', 'david_littleproud'], ['anthony_albanese', 'peter_dutton']][number - 1];
       const portraits = featured.map(id => {
         const leader = pool.find(l => l.id === id);
         if (!leader) return '';
@@ -2052,24 +2089,31 @@
       const roster = pool.slice().sort((a, b) => a.name.localeCompare(b.name)).map(l =>
         `<li class="${state.owned[l.id] ? 'owned' : 'missing'}"><span>${esc(l.name)}</span><small>${state.owned[l.id] ? 'Owned' : 'Missing'}</small></li>`
       ).join('');
-      return `<section class="bd-summary store-pack">
-        <div class="store-art" aria-hidden="true"><div class="store-portraits">${portraits}</div><span class="bdv-pk-art store-wrapper"><span class="bdv-pk-foil"></span>${ICON('star')}<b>2028</b><small>Series ${number}</small></span></div>
+      const lockBadge = !stS.unlocked
+        ? `<span class="store-lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Complete Series ${stS.lockedBy}</span></span>`
+        : '';
+      const actions = stS.unlocked
+        ? `<button type="button" data-series="${number}" ${tokens ? '' : 'disabled'}>Open Series ${number} · 1 token</button>
+        ${tokens > 1 ? `<button type="button" class="ghost" data-bulk-series="${number}">Bulk open Series ${number}…</button>` : ''}`
+        : `<button type="button" class="store-locked-btn" disabled>Complete Series ${stS.lockedBy} to unlock${prevSt ? ` (${prevSt.left} left)` : ''}</button>`;
+      return `<section class="bd-summary store-pack s-${number}${stS.unlocked ? '' : ' locked'}">
+        <div class="store-art" aria-hidden="true"><div class="store-portraits">${portraits}</div><span class="bdv-pk-art store-wrapper s-${number}"><span class="bdv-pk-foil"></span><svg class="sw-star" viewBox="22 19 76 76"><path d="${PACK_STAR}"/></svg><b>2028</b><small>Series #${number}</small></span>${lockBadge}</div>
         <h3>Series ${number}</h3><p class="num">${owned} of ${pool.length} collected</p>
         <span class="bdv-pk-bar store-progress"><i style="width:${100 * owned / pool.length}%"></i></span>
         <details class="store-roster"><summary>Cards in this pack</summary>
           <label><input type="checkbox"> Missing cards only (${pool.length - owned})</label>
           <ul>${roster}</ul>${owned === pool.length ? '<p class="store-complete">Series complete. You own every card.</p>' : ''}</details>
-        <button type="button" data-series="${number}" ${tokens ? '' : 'disabled'}>Open Series ${number} · 1 token</button>
-        ${tokens > 1 ? `<button type="button" class="ghost" data-bulk-series="${number}">Bulk open Series ${number}…</button>` : ''}</section>`;
+        ${actions}</section>`;
     }).join('');
     const totalHon = visAch().length, allHonDone = achCount() >= totalHon, pRuns = Math.max(0, Number(state.prestigeRuns) || 0);
     const prestigeBanner = allHonDone
       ? `<div class="store-prestige" role="status"><div class="sp-copy"><span class="kick">Post-honours prestige</span><p>All ${totalHon} honours complete. Every finished campaign now awards <b>+1 pack token</b>.</p></div><div class="sp-stats num"><span><b>${pRuns.toLocaleString()}</b><small>Prestige run${pRuns === 1 ? '' : 's'}</small></span><span><b>+${pRuns.toLocaleString()}</b><small>Bonus token${pRuns === 1 ? '' : 's'}</small></span></div></div>`
       : '';
-    return toolbar() + mast('Campaign Mode', 'Card Store', 'Each honour earns one pack token. Once all honours are complete, every finished campaign earns +1 pack token. Redeem a token for three cards from one series.')
+    return toolbar() + mast('Campaign Mode', 'Card Store', 'Each honour earns one pack token. Once all honours are complete, every finished campaign earns +1 pack token. Complete Series 1 to unlock Series 2, and Series 2 to unlock Series 3.')
       + `<div class="store-wallet"><button type="button" class="ghost" data-a="storeback">← Back</button><span>${ICON('star')} <b>${tokens.toLocaleString()}</b> pack token${tokens === 1 ? '' : 's'}</span><span>${ICON('diamond')} <b>${(state.dust || 0).toLocaleString()}</b> Card Dust</span></div>`
       + prestigeBanner
-      + `<div class="store-series">${series}</div>` + `<section class="bd-vault"><h3>Vault packs</h3><p>1,000 Card Dust buys one unowned legend from the chosen party.</p><div class="bdv-packs">${window.CAMPAIGN_COLL.vaultStore(collCtx())}</div></section>`;
+      + `<div class="store-series">${series}</div>`
+      + `<section class="store-vault-sec"><div class="store-sec-hd"><h3>Vault packs</h3><p>1,000 Card Dust buys one unowned legend from the chosen party.</p></div><div class="store-series store-vault">${window.CAMPAIGN_COLL.vaultStore(collCtx())}</div></section>`;
   }
   function collBar() {
     const leaders = visLeaders(), c = coll(), owned = leaders.filter(l => c.owned[l.id]).length;
@@ -2082,6 +2126,7 @@
   // a Vault pack uses the same tear-open animation: one legend, its party's pack art, 1,000 Dust taken when the pack is torn
   const VPK = { ALP: ['alp', 'Labor'], LIB: ['lnp', 'Liberal'], NAT: ['nat', 'National'], GRN: ['grn', 'Greens'], KAP: ['kap', 'Katter'], DEM: ['dem', 'Democrats'] };
   function openPack(vk) { closePack(); if (!vk && packsLeft() < 1) return; const c0 = coll(), rarOf = rarOfId, opened = c0.opened || 0;
+    if (!vk && EC && EC.isSeriesUnlocked && !EC.isSeriesUnlocked(c0, C.leaders, selectedSeries)) { notice('Card Store', `Complete Series ${selectedSeries - 1} to unlock Series ${selectedSeries}`); return; }
     const vres = vk && EC && EC.applyVaultPack ? EC.applyVaultPack(c0, C.leaders, vk) : null;
     if (vk && (!vres || !vres.ok)) { notice('Vault packs', vres && vres.reason === 'insufficient' ? `Need ${vres.shortfall} more Dust for this pack` : vres && vres.reason === 'locked' ? 'That pack is still sealed' : 'Every legend in that pack is already yours'); return vres; }
     const vst = vk ? EC.vaultPackStatus(c0, C.leaders)[vk] : null;
@@ -2100,16 +2145,16 @@
     const packDust = vk ? { sealDust: 0, dupDust: 0, totalDust: 0, perCard: [{ id: ids[0], rar: 'V', isDup: false, dust: 0 }] } : EC ? EC.computePackDust(ids, c0.owned, rarOf) : { sealDust: 20, dupDust: 0, totalDust: 20, perCard: ids.map(id => ({ id, rar: rarOf(id), isDup: !!c0.owned[id], dust: 0 })) };
     const isNew = id => !c0.owned[id], RO = 'NABCDEF', best = vk ? 'A' : ids.map(rarOf).sort((a, b) => RO.indexOf(a) - RO.indexOf(b)).find(g => g !== 'N') || 'N';
     const vLogo = vk && VPK[vk][0] ? `<img class="pk-vlogo" src="assets/img/logos/${VPK[vk][0]}.png" alt="">` : vk ? `<b class="pk-vtxt">${esc(vk)}</b>` : '';
-    const ov = document.createElement('div'); ov.className = 'pk-ov pk3 r-' + best + (vk ? ' vault v-' + vk : ''); if (vk) ov.dataset.vk = vk; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Open a leader pack');
+    const ov = document.createElement('div'); ov.className = 'pk-ov pk3 r-' + best + (vk ? ' vault v-' + vk : ' s-' + selectedSeries); if (vk) ov.dataset.vk = vk; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', vk ? `Open ${VPK[vk][1]} vault pack` : `Open a Series ${selectedSeries} leader pack`);
     ov.innerHTML = `<div class="pk-stage"><div class="pk-slot"><span class="pk-glow" aria-hidden="true"></span><span class="pk-rays" aria-hidden="true"></span>
       <div class="pk-pack" role="button" tabindex="0" aria-label="Tear open the pack"><span class="pk-light" aria-hidden="true"></span>
         <span class="pk-body"><span class="pk-foil" aria-hidden="true"></span><span class="pk-seam l"></span><span class="pk-seam r"></span><span class="pk-crimp b" aria-hidden="true"></span><span class="pk-perf" aria-hidden="true"></span>
-          <span class="pk-brand"><small>Australia</small><b>2028</b><em>${vk ? 'Vault Edition' : 'Series ' + selectedSeries}</em></span>
-          ${vk ? `<span class="pk-emb pk-vemb" aria-hidden="true">${vLogo}</span>` : `<span class="pk-emb" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="e1"/><circle cx="60" cy="60" r="44" class="e2"/><path class="e3" d="M60 22l9.4 19 21 3-15.2 14.8 3.6 20.9L60 69.8 41.2 79.7l3.6-20.9L29.6 44l21-3z"/></svg></span>`}
-          <span class="pk-title"><b>${vk ? esc(VPK[vk][1]) : 'Leader Pack'}</b><em>${vk ? 'Vault Pack · one legend' : 'Three leaders · +Dust'}</em></span>
+          <span class="pk-brand"><small>Australia</small><b>2028</b><em class="pk-ser">${vk ? 'Vault Edition' : 'Series #' + selectedSeries}</em></span>
+          ${vk ? `<span class="pk-emb pk-vemb" aria-hidden="true">${vLogo}</span>` : `<span class="pk-emb" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="e1"/><circle cx="60" cy="60" r="44" class="e2"/><path class="e3" d="${PACK_STAR}"/><rect class="e4" x="43" y="95" width="34" height="17" rx="3"/><text class="e5" x="60" y="103.5" text-anchor="middle" dominant-baseline="central">#${selectedSeries}</text></svg></span>`}
+          <span class="pk-title"><b>${vk ? esc(VPK[vk][1]) : 'Leader Pack'}</b><em>${vk ? 'Vault Pack · one legend' : `Series #${selectedSeries} · 3 cards + Dust`}</em></span>
           <span class="pk-odds">${vk ? `${vst.got + 1} of ${vst.total} legends · 1,000 Dust` : `${oddsText}<br>Pack #${opened + 1} · ${packsLeft().toLocaleString()} token${packsLeft() === 1 ? '' : 's'} left`}</span></span>
         <span class="pk-strip" aria-hidden="true"><span class="pk-strip-in"><span class="pk-crimp t"></span><i>Tear here</i></span><span class="pk-peel"><span class="pk-strip-in"><span class="pk-crimp t"></span><i>Tear here</i></span></span><span class="pk-tearline"></span></span></div>
-      <div class="pk-row">${ids.map((id, k) => { const item = packDust.perCard[k] || { isDup: !isNew(id), dust: 0 }; return `<div class="pk-card r-${rarOf(id)}" style="--k:${k}" data-k="${k}" role="button" tabindex="0" aria-label="Reveal card ${k + 1} of ${ids.length}">${!item.isDup ? '<span class="pk-new">New!</span>' : `<span class="pk-new dup dup-dust">Duplicate · +${item.dust} Dust</span>`}<div class="pk-flip"><div class="pk-back" aria-hidden="true"><span class="pkb-in"><b>2028</b><small>Australia</small><svg viewBox="0 0 120 120"><path d="M60 22l9.4 19 21 3-15.2 14.8 3.6 20.9L60 69.8 41.2 79.7l3.6-20.9L29.6 44l21-3z"/></svg></span></div><div class="pk-front"></div></div></div>`; }).join('')}</div>
+      <div class="pk-row">${ids.map((id, k) => { const item = packDust.perCard[k] || { isDup: !isNew(id), dust: 0 }; return `<div class="pk-card r-${rarOf(id)}" style="--k:${k}" data-k="${k}" role="button" tabindex="0" aria-label="Reveal card ${k + 1} of ${ids.length}">${!item.isDup ? '<span class="pk-new">New!</span>' : `<span class="pk-new dup dup-dust">Duplicate · +${item.dust} Dust</span>`}<div class="pk-flip"><div class="pk-back" aria-hidden="true"><span class="pkb-in"><b>2028</b><small>Australia</small><em class="pkb-ser">${vk ? 'Vault Edition' : 'Series #' + selectedSeries}</em><svg viewBox="22 19 76 76"><path d="${PACK_STAR}"/></svg></span></div><div class="pk-front"></div></div></div>`; }).join('')}</div>
       <span class="pk-sparks" aria-hidden="true">${Array.from({ length: 26 }, (_, k) => `<i style="--a:${Math.round(k * 360 / 26 + Math.random() * 12)}deg;--d:${(110 + Math.random() * 150).toFixed(0)}px;--t:${(Math.random() * .25).toFixed(2)}s"></i>`).join('')}</span></div>
       <p class="pk-msg" role="status">Swipe across the top to tear it open</p>
       <div class="pk-nav" aria-label="Browse pack cards" hidden>
@@ -2185,10 +2230,17 @@
       }
       if (vk) collSave(vres.state);
       else {
+        const sBefore = EC && EC.seriesStatus ? EC.seriesStatus(current, C.leaders) : null;
         ids.forEach(id => { if (!current.owned[id]) current.owned[id] = Date.now(); });
         current.dust = (current.dust || 0) + packDust.totalDust;
         current.opened = opened + 1;
         collSave(current);
+        if (sBefore) {
+          const sAfter = EC.seriesStatus(current, C.leaders);
+          [2, 3].forEach(n => {
+            if (!sBefore[n].unlocked && sAfter[n].unlocked) setTimeout(() => notice('Card Store', `Series ${n} packs unlocked!`), 900);
+          });
+        }
       }
       claimed = true;
       return true;
@@ -2285,6 +2337,10 @@
     closePack();
     const max = packsLeft();
     if (max < 1) return;
+    if (EC && EC.isSeriesUnlocked && !EC.isSeriesUnlocked(coll(), C.leaders, selectedSeries)) {
+      notice('Card Store', `Complete Series ${selectedSeries - 1} to unlock Series ${selectedSeries}`);
+      return;
+    }
     const def = max > 10 ? 10 : max;
     const presetNums = [1, 5, 10, 25, 50].filter(n => n < max);
     const presets = presetNums.map(n => ({ n, lbl: String(n) })).concat([{ n: max, lbl: `All (${max.toLocaleString()})` }]);
@@ -2336,6 +2392,11 @@
     if (avail < 1) return;
     const count = Math.max(1, Math.min(avail, Math.round(Number(qty) || avail)));
     const c = coll();
+    if (EC && EC.isSeriesUnlocked && !EC.isSeriesUnlocked(c, C.leaders, selectedSeries)) {
+      notice('Card Store', `Complete Series ${selectedSeries - 1} to unlock Series ${selectedSeries}`);
+      return;
+    }
+    const sBefore = EC && EC.seriesStatus ? EC.seriesStatus(c, C.leaders) : null;
     const rarOf = rarOfId;
     const packPool = EC.seriesPool(C.leaders, selectedSeries);
     const pickFrom = (pool, n) => { const out = [], left = pool.slice(); while (out.length < n && left.length) { const tot = left.reduce((a, id) => a + PACKW[rarOf(id)], 0); let r = Math.random() * tot, k = 0; for (; k < left.length; k++) { r -= PACKW[rarOf(left[k])]; if (r <= 0) break; } out.push(left.splice(Math.min(k, left.length - 1), 1)[0]); } return out; };
@@ -2366,6 +2427,12 @@
       c.opened = opened + 1;
     }
     collSave(c);
+    if (sBefore) {
+      const sAfter = EC.seriesStatus(c, C.leaders);
+      [2, 3].forEach(n => {
+        if (!sBefore[n].unlocked && sAfter[n].unlocked) setTimeout(() => notice('Card Store', `Series ${n} packs unlocked!`), 500);
+      });
+    }
     sfx('chime');
     buzz([16, 40, 24]);
     setTimeout(collMilestones, 700);
@@ -2524,6 +2591,10 @@
     if (b.dataset.series || b.dataset.bulkSeries) {
       selectedSeries = Number(b.dataset.series || b.dataset.bulkSeries);
       if (![1, 2, 3].includes(selectedSeries) || !packsLeft()) return;
+      if (EC && EC.isSeriesUnlocked && !EC.isSeriesUnlocked(coll(), C.leaders, selectedSeries)) {
+        notice('Card Store', `Complete Series ${selectedSeries - 1} to unlock Series ${selectedSeries}`);
+        return;
+      }
       if (b.dataset.bulkSeries) confirmOpenAllPacks(); else openPack();
       return;
     }
@@ -2554,6 +2625,7 @@
     else if (a === 'pfdl') { const m = $('pfmsg'); window.CampaignBoard.download().then(() => { if (m) m.textContent = 'Profile file downloaded. Keep it somewhere safe.'; }).catch(e => { if (m) m.textContent = e && e.code === 'declined' ? 'Download cancelled.' : (e && e.message) || 'The download didn’t work: copy the code instead.'; }); }
     else if (a === 'pfcopy') { const c = window.CampaignBoard.code(), m = $('pfmsg'), ta = $('pfcode'); if (ta) { ta.value = c; ta.select(); } (navigator.clipboard ? navigator.clipboard.writeText(c) : Promise.reject()).then(() => { if (m) m.textContent = 'Profile code copied. Paste it into “Load a profile” on your other device.'; }).catch(() => { if (m) m.textContent = 'Select the code in the box and copy it.'; }); }
     else if (a === 'pfload' && $('pfcode') && $('pfcode').value.trim() === 'PackRippers') { const c = coll(); const add = EC && EC.CHEAT_PACK_TOKENS ? EC.CHEAT_PACK_TOKENS : 250; c.bonusPacks = Math.max(0, Number(c.bonusPacks) || 0) + add; collSave(c); render(); const m2 = $('pfmsg'); if (m2) m2.textContent = `PackRippers applied: +${add.toLocaleString()} pack tokens added (${packsLeft().toLocaleString()} waiting in the Card Store).`; }
+    else if (a === 'pfload' && $('pfcode') && $('pfcode').value.trim() === 'PackAddict') { const c = coll(); c.allSeries = true; collSave(c); render(); const m2 = $('pfmsg'); if (m2) m2.textContent = 'PackAddict applied: Series 1, Series 2 and Series 3 packs are now all unlocked in the Card Store.'; }
     else if (a === 'pfload' && $('pfcode') && $('pfcode').value.trim() === 'DustVault') { const c = coll(); const add = EC ? EC.CHEAT_DUST_VAULT : 100000; c.dust = (c.dust || 0) + add; collSave(c); render(); const m2 = $('pfmsg'); if (m2) m2.textContent = `DustVault applied: +${add.toLocaleString()} Card Dust added (balance: ${c.dust.toLocaleString()} Dust).`; }
     else if (a === 'pfload' && $('pfcode') && $('pfcode').value.trim() === 'CheatMachine') { unlockAll(); render(); const m2 = $('pfmsg'); if (m2) m2.textContent = `Everything unlocked: all ${visAch().length} honours, all ${visLeaders().length} leaders, +5,000 Card Dust, every opening and every leader-only answer.`; }
     else if (a === 'pfload' && $('pfcode') && $('pfcode').value.trim() === 'ResetProfile') { resetProfile(); render(); const m2 = $('pfmsg'); if (m2) m2.textContent = 'Profile reset: all honours, Card Dust, foils, leader-only answers and unlocked cards cleared back to a fresh start. Your past campaigns and daily results are kept.'; }

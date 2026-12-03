@@ -106,7 +106,7 @@
     { x: 'Cut back the most expensive promise and own it.', e: { o: -0.2, u: -4, ledger: -0.35 }, h: 'Campaign trims its spending' },
     { x: 'Call it a scare campaign and hit back.', rng: { k: 'd', min: 2, ok: { o: 0.2, m: 2 }, no: { o: -0.8, m: -3 } }, h: 'Costings fight turns nasty' }] };
 
-  // ---- the leaders' debate: three exchanges before the policy question. Attack beats a one-liner, a calm answer beats an attack,
+  // ---- the leaders' debate: an opening milestone question followed by three head-to-head exchanges. Attack beats a one-liner, a calm answer beats an attack,
   // and a good one-liner beats a calm answer. The same style on both sides comes down to debate skill.
   C.debate = {
     topics: ['the cost of living', 'housing', 'energy prices', 'the economy', 'trust in government', 'health', 'national security', 'the leadership'],

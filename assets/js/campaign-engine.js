@@ -743,7 +743,7 @@ window.CAMPAIGN = (() => {
     st.pollBaseline = { average: average.slice(), cutoff, id: history[history.length - 1].id };
     return true;
   }
-  function ens(st) { pinPolls(st); const d = { stances: {}, backflips: 0, ledger: { n: 0, bn: 0 }, debWins: null, doors: { n: 0, t: 0, used: [] }, endorse: [], targets: [], target: null, ppEarned: 0, lo: [], specWarn: false };
+  function ens(st) { pinPolls(st); const d = { stances: {}, backflips: 0, ledger: { n: 0, bn: 0 }, debWins: null, debTotal: null, doors: { n: 0, t: 0, used: [] }, endorse: [], targets: [], target: null, ppEarned: 0, lo: [], specWarn: false };
     Object.entries(d).forEach(([k, v]) => { if (st[k] === undefined) st[k] = v; }); const L = C.leaders.find(l => l.id === st.leader); if (L && L.sb === 'Nationals') { st.nats = null; if (st.pact == null) st.pact = 60; } else if (st.pact === undefined) st.pact = null;
     if (st.phase === 'CAMPAIGN' && (!Array.isArray(st.rivTour) || !st.rivTour.length)) { const wk = st.T ? Math.min(5, Math.ceil((st.turn || 1) / (st.T / 5))) : 1; st.rivTour = rivalTourFor(st, wk); }
     return st; }
@@ -903,7 +903,7 @@ window.CAMPAIGN = (() => {
     if (st.phase === 'SPILL') return spillCard(st);
     if (st.queue.length) return st.queue[0];
     if (st.revolt) return 'REVOLT';
-    if (st.miles[st.turn]) return st.miles[st.turn];
+    if (st.miles[st.turn] && !st.used.includes(st.miles[st.turn])) return st.miles[st.turn];
     // consequences come first when they are due
     const pool = C.cards.filter(c => eligible(c, st)), due = pool.filter(c => c.req && c.after);
     if (due.length && rnd(st) < 0.7) return pick(st, due).id;
@@ -934,16 +934,18 @@ window.CAMPAIGN = (() => {
     { x: 'Rest the team.', e: { u: 4, sta: 10 }, h: 'Campaign takes a breather' },
     { x: 'Work the donor phones.', e: { pp: 10 }, h: 'Fundraising day' }] };
   const INTERRUPT = new Set(['REVOLT', 'VENUE', 'PREP', 'SPEC', 'DEB1', 'DEB2', 'DEB3', 'DOOR', 'RECOVER', 'MONEY', 'WORLD', 'LATE']);
-  // the leaders' debate: three exchanges, built for this run when the debate comes round
+  // the leaders' debate: opening forum question plus three tactical exchanges, built for this run when the debate comes round
   // which platform stances a debate topic touches, and whether your promises and your rival's clash there
   const DEB_ISS = { 'the cost of living': ['fuel', 'tax', 'spending'], housing: ['supply', 'buyers', 'tax'], 'energy prices': ['fossil', 'nuclear'], 'the economy': ['tax', 'smallbiz', 'spending'],
     'trust in government': ['integrity'], health: ['spending'], 'national security': ['defence', 'migration'], 'the leadership': [] };
+  const isDebOpener = (st, c) => !!(st && st.deb && st.deb.opener && c && c.id === st.deb.opener);
   function debClash(st, top) { const mine = st.platOn ? st.platSt || {} : {}, theirs = (st.rivT || {}).sts || {}, iss = DEB_ISS[top] || [];
     const cl = iss.find(i => mine[i] && theirs[i] && mine[i] !== theirs[i]), onlyThem = !cl && iss.find(i => theirs[i] && !mine[i]), onlyMe = !cl && !onlyThem && iss.find(i => mine[i] && !theirs[i]);
     return cl ? { k: 'clash', iss: cl } : onlyThem ? { k: 'them', iss: onlyThem } : onlyMe ? { k: 'me', iss: onlyMe } : null; }
   function debCard(st, n) { const d = st.deb, D = C.debate, top = d.topics[n - 1], tell = d.tell[n - 1];
-    return { id: 'DEB' + n, k: 'The leaders’ debate · exchange ' + n + ' of 3', t: top.charAt(0).toUpperCase() + top.slice(1), deb: n,
-      q: `The moderator turns to ${top}. ${D.tell[tell]}${(cl => !cl ? '' : cl.k === 'clash' ? ` Your platforms clash here: you are ${STANCE_L[cl.iss + st.platSt[cl.iss]] || ''}, they are ${STANCE_L[cl.iss + st.rivT.sts[cl.iss]] || ''}. A win lands harder.` : cl.k === 'them' ? ` They have a promise on this and you do not: a loss stings more.` : ` You have a promise on this and they do not: a win lands harder.`)(debClash(st, top))}`, clash: debClash(st, top), opts: ['a', 'd', 'z'].map(k => ({ x: D.styles[k].replace('{topic}', top), deb: k, tag: 'GENERAL' })) }; }
+    const hasOp = !!d.opener, qn = hasOp ? n + 1 : n, tot = d.total || (hasOp ? 4 : 3), cl = debClash(st, top);
+    return { id: 'DEB' + n, k: `The leaders’ debate · exchange ${qn} of ${tot}`, t: top.charAt(0).toUpperCase() + top.slice(1), deb: qn, debEx: n, debTotal: tot,
+      q: `The moderator turns to ${top}. ${D.tell[tell]}${!cl ? '' : cl.k === 'clash' ? ` Your platforms clash here: you are ${STANCE_L[cl.iss + st.platSt[cl.iss]] || ''}, they are ${STANCE_L[cl.iss + st.rivT.sts[cl.iss]] || ''}. A win lands harder.` : cl.k === 'them' ? ` They have a promise on this and you do not: a loss stings more.` : ` You have a promise on this and they do not: a win lands harder.`}`, clash: cl, opts: ['a', 'd', 'z'].map(k => ({ x: D.styles[k].replace('{topic}', top), deb: k, tag: 'GENERAL' })) }; }
   function doorCard(st) { const q = C.doorstops[st.doors.cur || 0]; return { id: 'DOOR', k: 'Doorstop · ten seconds to answer', t: q.t, q: q.q, door: true, opts: q.opts.concat([C.doorTimeout]) }; }
   function cardById(id, st) { if (st && id === 'WORLD' && C.world) { const w = C.world[st.worldI || 0], g = st.party === 'ALP'; return { id, k: 'World news · ' + (g ? 'the government responds' : 'you respond'), t: w.t, q: w.q, tag: w.tag, opts: g ? w.gov : w.opp }; }
     if (st && /^BY[1-5]$/.test(id) && st.by) { const b = C.byCards[+id[2] - 1]; return { id, k: 'By-election · ' + st.by.seat + ' · question ' + id[2] + ' of 5', t: b.t, q: b.q || (st.by.t === 'h' ? b.qh : b.qc), opts: b.opts, by: true }; }
@@ -959,7 +961,11 @@ window.CAMPAIGN = (() => {
   function cardFor(st) { const c = cardById(st.cur, st); if (!c) return null;
     const L = ldrOf(st), mate = (st.team && st.team.dep) || (L.mates || [])[0] || 'Your deputy', riv = incOf(rivalOf(st)), rn = riv ? riv.name.split(' ').slice(-1)[0] : 'your rival';
     const fill = s => typeof s === 'string' ? s.replace(/\{mate\}/g, mate).replace(/\{leader\}/g, L.name).replace(/\{seat\}/g, st.disSeat || 'a marginal seat').replace(/\{bn\}/g, Math.round((st.ledger || {}).bn || 0)).replace(/\{rival\}/g, rn).replace(/\{surname\}/g, sname(st)).replace(/\{byseat\}/g, (st.by || {}).seat || 'the seat').replace(/\{again\}/g, L.again ? ' again' : '') : s;
-    return { ...c, role: role(st), t: fill(c.t), q: fill(c.q), opts: c.opts.map((o, i) => ({ ...o, x: promiseText(st, fill(o.x), c, o), h: fill(o.h), i })).filter(o => !o.only || o.only === L.id) }; }
+    const opener = isDebOpener(st, c), tot = opener ? (st.deb.total || 4) : c.debTotal;
+    const cl = opener && c.tag === 'ENERGY' ? debClash(st, 'energy prices') : c.clash;
+    const clashLine = opener && cl && cl.k === 'clash' ? ` Your platforms clash on energy: you are ${STANCE_L[cl.iss + st.platSt[cl.iss]] || ''}, they are ${STANCE_L[cl.iss + st.rivT.sts[cl.iss]] || ''}.` : '';
+    const debMeta = opener ? { k: `The leaders’ debate · question 1 of ${tot}`, deb: 1, debOpener: true, debTotal: tot, clash: cl } : {};
+    return { ...c, ...debMeta, role: role(st), t: fill(c.t), q: fill(c.q) + clashLine, opts: c.opts.map((o, i) => ({ ...o, x: promiseText(st, fill(o.x), c, o), h: fill(o.h), i })).filter(o => !o.only || o.only === L.id) }; }
 
   // ---- checks
   function debate(st, tag) { const L = ldrOf(st); let d = L.deb + ((L.debTag || {})[tag] || 0) + (st.unity >= 75 ? 1 : 0) - (st.stamina < 30 ? 1 : 0);
@@ -1187,15 +1193,22 @@ window.CAMPAIGN = (() => {
     const c = cardFor(st), o = c && c.opts.find(x => x.i === i); if (!o) return null;
     if (o.cost && st.pp < o.cost) return null;
     const sts = (o.st || '').split(' ').filter(Boolean), onMsg = st.phase === 'CAMPAIGN' && st.platOn && st.platSt && sts.some(x => st.platSt[issOf(x)] === x.slice(-1)) && !sts.some(x => st.platSt[issOf(x)] && st.platSt[issOf(x)] !== x.slice(-1));
-    const ctx = { tag: o.tag || c.tag, gaffe: c.gaffe, onMsg }, u0 = st.unity, interrupt = INTERRUPT.has(c.id), camp = st.phase === 'CAMPAIGN', s0 = (st.seats || {})[st.party] || 0, extra = {};
+    const camp = st.phase === 'CAMPAIGN', debOpener = camp && isDebOpener(st, c), debFinish = camp && c.id === 'DEB3' && !!(st.deb && st.deb.opener);
+    const ctx = { tag: o.tag || c.tag, gaffe: c.gaffe, onMsg }, u0 = st.unity, interrupt = (INTERRUPT.has(c.id) || debOpener) && !debFinish, s0 = (st.seats || {})[st.party] || 0, extra = {};
     let ok = null, e = o.e || {};
-    if (o.rng) { const p = chance(st, o.rng, ctx.tag); ok = rnd(st) < p; e = ok ? o.rng.ok : o.rng.no; st.nextBonus = 0; }
-    else if (o.deb) {   // a debate exchange: attack beats a one-liner, calm beats attack, a one-liner beats calm; a mirror comes down to skill
-      const n = c.deb, theirs = st.deb.styles[n - 1], beats = { a: 'z', d: 'a', z: 'd' };
+    if (o.rng) { const p = chance(st, o.rng, ctx.tag); ok = rnd(st) < p; e = ok ? o.rng.ok : o.rng.no; if (!debOpener) st.nextBonus = 0; }
+    if (debOpener && st.deb) {
+      const openWin = o.rng ? !!ok : (o.only && !o.cursed) ? true : rnd(st) < chance(st, { k: 'd', min: o.cursed ? 2 : 1 }, ctx.tag);
+      const cl = c.clash || null, tot = c.debTotal || st.deb.total || 4;
+      st.deb.wins += openWin ? 1 : 0; st.deb.openWin = openWin;
+      extra.deb = { n: 1, ex: 0, opener: true, total: tot, win: openWin, rival: st.deb.rival, clash: cl ? cl.k : null, how: o.rng ? (openWin ? 'rng_ok' : 'rng_no') : (o.only && !o.cursed ? 'sig' : 'steady') };
+    } else if (o.deb) {   // a debate exchange: attack beats a one-liner, calm beats attack, a one-liner beats calm; a mirror comes down to skill
+      const ex = c.debEx || c.deb, qn = c.deb, tot = c.debTotal || (st.deb && st.deb.total) || 3;
+      const theirs = st.deb.styles[ex - 1], beats = { a: 'z', d: 'a', z: 'd' };
       ok = o.deb === theirs ? rnd(st) < chance(st, { k: 'd', min: 1 }, 'GENERAL') : beats[o.deb] === theirs;
       const cl = c.clash; e = ok ? { o: 0.35 + (cl && cl.k !== 'them' ? (cl.k === 'clash' ? 0.15 : 0.08) : 0), m: 1 } : { o: -0.3 - (cl && cl.k === 'them' ? 0.12 : 0), m: -1 };
-      st.deb.wins += ok ? 1 : 0; extra.deb = { n, mine: o.deb, theirs, win: ok, rival: st.deb.rival, clash: cl ? cl.k : null };
-      if (n === 3) { st.debWins = st.deb.wins; st.nextBonus = 0; } }
+      st.deb.wins += ok ? 1 : 0; extra.deb = { n: qn, ex, total: tot, mine: o.deb, theirs, win: ok, rival: st.deb.rival, clash: cl ? cl.k : null };
+      if (ex === 3) { st.debWins = st.deb.wins; st.debTotal = tot; st.nextBonus = 0; if (st.debWins >= Math.ceil((tot + 1) / 2)) setFlag(st, 'M18_WIN'); } }
     let fx;
     // a by-election is local: only the seat, unity and Political Power move (momentum here counts as half a point in the seat)
     if (st.phase === 'BYELECTION') { const { u, m, pp } = e, b = (e.b || 0) + (m || 0) * 0.5; fx = apply(st, { u, pp }, ctx);
@@ -1203,7 +1216,8 @@ window.CAMPAIGN = (() => {
     // a leadership spill moves caucus votes, unity and Power only; its effect on the polls comes once, when it ends
     else if (st.phase === 'SPILL') { const { v, u, pp, f, nats, pact } = e; fx = apply(st, { v, u, pp, f, nats, pact }, ctx); }
     else fx = apply(st, e, ctx);
-    if (extra.deb && extra.deb.clash && (extra.deb.win ? extra.deb.clash !== 'them' : extra.deb.clash === 'them')) fx.push([extra.deb.clash === 'clash' ? 'Platforms clashed: the contrast cut through' : extra.deb.clash === 'me' ? 'Your promise on the topic gave you the edge' : 'Their promise on the topic gave them the edge', 0, extra.deb.win, 'sp']);
+    if (extra.deb && extra.deb.opener && extra.deb.clash === 'clash' && extra.deb.win) fx.push(['Platforms clashed on energy: the contrast cut through', 0, true, 'sp']);
+    else if (extra.deb && !extra.deb.opener && extra.deb.clash && (extra.deb.win ? extra.deb.clash !== 'them' : extra.deb.clash === 'them')) fx.push([extra.deb.clash === 'clash' ? 'Platforms clashed: the contrast cut through' : extra.deb.clash === 'me' ? 'Your promise on the topic gave you the edge' : 'Their promise on the topic gave them the edge', 0, extra.deb.win, 'sp']);
     setFlag(st, c.id + '#' + i);
     // leader-only answers go into the collection
     if (o.lo) { if (!st.lo.includes(o.lo)) st.lo.push(o.lo); loAdd(o.lo); }
@@ -1215,24 +1229,37 @@ window.CAMPAIGN = (() => {
           fx.push(['Platform broken: its vote and unity bonuses are gone', 0, false, 'sp']); if (du) fx.push(['Caucus unity', -du, false, 'u']); } }
       else if (onMsg && st.platSt[iss] === sg) { fx.push(['On message: matches your platform (+10%)', 0, true, 'sp']); st.platHits = st.platHits || {}; st.platHits[iss] = (st.platHits[iss] || 0) + 1; }
       st.stances[iss] = sg; });
+    const fullCard = (!interrupt || debOpener) && !debFinish;
     // the promise ledger
-    if (camp && !interrupt && C.promiseRx && C.promiseRx.test(o.x) && !C.promiseNo.test(o.x) && !sts.includes('spending-')) {
+    if (camp && fullCard && C.promiseRx && C.promiseRx.test(o.x) && !C.promiseNo.test(o.x) && !sts.includes('spending-')) {
       const bn = promiseBn(o); st.ledger.n++; st.ledger.bn += bn; extra.promise = bn; }
     if (c.id === 'LATE' && (banked(st) + (st.bank || 0)) > 0) extra.banked = Math.round((banked(st) + (st.bank || 0)) * 100);
     if (c.id === 'DOOR') { st.doors.n++; if (o.timeout) st.doors.t++; extra.door = o.timeout ? 'timeout' : 'answered'; }
     if (c.id === 'RECOVER' && o.recover === 'double' && ok) setFlag(st, 'DOUBLED_DOWN');
     const p1 = camp ? project(st).seats[st.party] : null; let p2 = p1;
-    if (st.phase === 'CAMPAIGN' && !interrupt && c.id !== 'QUIET') {
+    if (st.phase === 'CAMPAIGN' && fullCard && c.id !== 'QUIET') {
       const ws = c.opts.filter(x => !x.cost || st.pp >= x.cost).map(x => optWorth(st, x, x.tag || c.tag)), mean = ws.reduce((a, b) => a + b, 0) / ws.length;
       const back = -TUNE.k * dOf(st).k * mean * VSCALE * (1 - banked(st)) * (st.party === 'ONP' ? TUNE.onp : (st.party === 'KAP' || st.party === 'DEM') ? 1.15 : 1); if (back) { addPty(st.acc.n, st.party, back); if (Math.abs(back) >= 0.02) fx.push(['Rivals answer back', back, back > 0, 'v']); }
       p2 = project(st).seats[st.party]; }
-    if (!interrupt && c.id !== 'QUIET') { st.used.push(c.id); st.lastTag = c.tag || null; const k = TOPIC[c.id];
+    if (fullCard && c.id !== 'QUIET') { st.used.push(c.id); st.lastTag = c.tag || null; const k = TOPIC[c.id];
       if (k) { st.topics = st.topics || {}; const u = st.topics[k] = st.topics[k] || { n: 0, last: -99 }; u.n++; u.last = st.turn; } }
     if (st.leader === 'tim_wilson' && /PBO|B2_16|B3_02/.test(c.id) && c.mile === 2 && i === 0) { st.mom = clamp(st.mom + 2, -10, 10); fx.push(['Momentum', 2, true, 'm']); }
     const notes = [], entry = { phase: st.phase, turn: st.turn, card: c.id, t: c.t, opt: o.x, h: o.h || (c.id.startsWith('CAMP_') || c.id.startsWith('SEAT_') ? headline(st, o.x) : c.t), ok, fx, interrupt, ...extra };
+    const rivalMile = (rivalNotes) => {
+      const riv = rivalOf(st), base = cardById(c.id), wf = x => x.rng ? 0.55 * worth(x.rng.ok, riv) + 0.45 * worth(x.rng.no, riv) : worth(x.e, riv);
+      // your rival plays the same milestone, picking what suits them best (with a little noise)
+      const best = base.opts.filter(x => !x.only && !x.cost).map(x => [x, wf(x) + gauss(st) * 0.15]).sort((a, b) => b[1] - a[1])[0];
+      const ai = st.platform ? rivalAI(st) : { k: '' }, sm = ai.k === 'small' ? 0.75 : ai.k === 'wonk' ? 1.1 : ai.k === 'populist' ? (rnd(st) < 0.25 ? -0.6 : 1.35) : 0.9;
+      const amt = +clamp(Math.max(0.05, wf(best[0])) * 0.55 * VSCALE * dOf(st).rival * Math.abs(sm), 0.05, 0.9).toFixed(2) * Math.sign(sm); addPty(st.acc.n, riv, amt);
+      if (ai.k === 'attack') { const hit = +(Math.abs(amt) * 0.35).toFixed(2); addPty(st.acc.n, st.party, -hit);
+        if (!rivalNotes || !rivalNotes.length) notes.push(`${ai.who.split(' ').slice(-1)[0]} takes aim at you in the response.`); }
+      if (sm < 0) notes.push(`${ai.who.split(' ').slice(-1)[0]} overreaches with the response, and it backfires.`);
+      const R = incOf(riv); entry.rival = { p: riv, who: R ? R.name : C.PARTIES_N(riv), x: promiseFor(riv, best[0].x, base, best[0]), amt, t: pick(st, C.rival[riv] || ['']) };
+      if (c.mile === 3 || c.mile === 5) { const ex = { fx: [], notes: [], endorse: [] }; endorse(st, ex); if (ex.endorse.length) { entry.endorse = ex.endorse; fx.push(...ex.fx); notes.push(...ex.notes); } }
+    };
     if (extra.backflip) notes.push(`XYZ News: ${sname(st)} backflips on ${C.stanceNames[extra.backflip] || extra.backflip}.`);
     if (extra.platBroke) notes.push(`Your platform is in tatters: the backflip on ${C.stanceNames[extra.platBroke] || extra.platBroke} breaks a promise you took to the election, and every vote and unity bonus from the platform is gone.`);
-    if (extra.deb && extra.deb.n === 3) notes.push(`The worm: you won ${st.deb.wins} of 3 exchanges.`);
+    if (extra.deb && (extra.deb.ex === 3 || (!extra.deb.ex && extra.deb.n === 3))) { const tot = extra.deb.total || 3; notes.push(`The worm: you won ${st.deb.wins} of ${tot} ${tot === 4 ? 'questions' : 'exchanges'}.`); }
     if (extra.promise && newBn(st) >= LEDGER.attack && st.turn >= 8 && !st.flags.includes('MONEY_DONE')) { setFlag(st, 'MONEY_DONE'); st.queue.push('MONEY'); notes.push(`Your rivals are adding up your promises: about $${Math.round(st.ledger.bn)} billion.`); }
     if (st.phase === 'BYELECTION') {
       if (st.turn >= 5) { const L = ldrOf(st), res = +clamp(st.by.m + gauss(st) * 1.2, 30, 75).toFixed(1), sw = +(res - st.by.m0).toFixed(1); st.by.res = res; st.by.sw = sw;
@@ -1260,26 +1287,19 @@ window.CAMPAIGN = (() => {
       } else st.turn++;
     } else if (interrupt) {
       st.queue = st.queue.filter(q => q !== c.id);
+      if (debOpener && c.mile) rivalMile([]);
       if (c.id === 'REVOLT') { st.revolt = false; notes.push('The revolt is dealt with, for now.'); }
       if (c.id === 'SPEC' && e.spec === 'lost') { st.phase = 'FAILED'; st.failWhy = 'rolled'; entry.notes = ['You lose the party-room vote. Your party changes leader in the middle of the campaign.']; entry.ach = A.check(st, null); st.log.push(entry); save(st); return entry; }
       if (c.id === 'SPEC' && ok) notes.push('You win the snap vote. The speculation is over.');
     } else {
+      if (debFinish) st.queue = st.queue.filter(q => q !== c.id);
       notes.push(...drift(st));
       const rivalNotes = rivalTurn(st);
       notes.push(...rivalNotes);
       const L = ldrOf(st), wk = st.T / 5, mt = milestoneTurns(st.T);
       if (L.clash && st.turn % wk === 0 && rnd(st) < L.clash) { addPty(st.acc.n, st.party, -0.4 * VSCALE); st.mom = clamp(st.mom - 1, -10, 10); notes.push('Off-message clash on the trail: the two big names contradict each other on camera.'); entry.clash = true; }
       // after each milestone a rival answers, visibly
-      if (c.mile) { const riv = rivalOf(st), base = cardById(c.id), wf = x => x.rng ? 0.55 * worth(x.rng.ok, riv) + 0.45 * worth(x.rng.no, riv) : worth(x.e, riv);
-        // your rival plays the same milestone, picking what suits them best (with a little noise)
-        const best = base.opts.filter(x => !x.only && !x.cost).map(x => [x, wf(x) + gauss(st) * 0.15]).sort((a, b) => b[1] - a[1])[0];
-        const ai = st.platform ? rivalAI(st) : { k: '' }, sm = ai.k === 'small' ? 0.75 : ai.k === 'wonk' ? 1.1 : ai.k === 'populist' ? (rnd(st) < 0.25 ? -0.6 : 1.35) : 0.9;
-        const amt = +clamp(Math.max(0.05, wf(best[0])) * 0.55 * VSCALE * dOf(st).rival * Math.abs(sm), 0.05, 0.9).toFixed(2) * Math.sign(sm); addPty(st.acc.n, riv, amt);
-        if (ai.k === 'attack') { const hit = +(Math.abs(amt) * 0.35).toFixed(2); addPty(st.acc.n, st.party, -hit);
-          if (!rivalNotes.length) notes.push(`${ai.who.split(' ').slice(-1)[0]} takes aim at you in the response.`); }
-        if (sm < 0) notes.push(`${ai.who.split(' ').slice(-1)[0]} overreaches with the response, and it backfires.`);
-        const R = incOf(riv); entry.rival = { p: riv, who: R ? R.name : C.PARTIES_N(riv), x: promiseFor(riv, best[0].x, base, best[0]), amt, t: pick(st, C.rival[riv] || ['']) };
-        if (c.mile === 3 || c.mile === 5) { const ex = { fx: [], notes: [], endorse: [] }; endorse(st, ex); if (ex.endorse.length) { entry.endorse = ex.endorse; fx.push(...ex.fx); notes.push(...ex.notes); } } }
+      if (c.mile) rivalMile(rivalNotes);
       const pr = project(st); notes.push(...autoSpirits(st, pr));
       st.minUnity = Math.min(st.minUnity, st.unity);
       if (st.unity < 20) { st.revolt = true; notes.push('Unity has fallen below 20: a caucus revolt is coming.'); }
@@ -1289,12 +1309,12 @@ window.CAMPAIGN = (() => {
       } else if (st.unity >= 30 && st.specWarn) { st.specWarn = false; notes.push('Caucus nerves steady: leadership talk subsides for now.'); }
       if (st.turn % wk === 0 && st.turn < st.T) { st.review = st.turn / wk; st.needTour = 1; st.prevRivTour = (st.rivTour || []).slice(); st.rivTour = rivalTourFor(st, st.review + 1); }
       // after a backfire, a gaffe or a clash, the morning-after card
-      if ((ok === false || entry.clash || notes.some(n => /fluffs a line/.test(n))) && rnd(st) < 0.6 && st.turn - (st.lastRecover || -9) >= 3 && !st.queue.includes('RECOVER')) { st.queue.push('RECOVER'); st.lastRecover = st.turn; }
+      if (((debFinish ? (st.debWins != null && st.debWins <= 1) : ok === false) || entry.clash || notes.some(n => /fluffs a line/.test(n))) && rnd(st) < 0.6 && st.turn - (st.lastRecover || -9) >= 3 && !st.queue.includes('RECOVER')) { st.queue.push('RECOVER'); st.lastRecover = st.turn; }
       st.turn++;
       if (st.worldT == null && C.world) { st.worldT = 11 + Math.floor(rnd(st) * 9); st.worldI = Math.floor(rnd(st) * C.world.length); }
       if (st.turn === st.worldT && !st.flags.includes('WORLD_DONE') && st.turn !== mt[3]) { setFlag(st, 'WORLD_DONE'); st.queue.push('WORLD'); }
       if (st.turn === st.T - 1 && C.special.LATE && !st.flags.includes('LATE_DONE') && rnd(st) < 0.6) { setFlag(st, 'LATE_DONE'); st.queue.push('LATE'); }
-      if (st.turn === mt[3]) { st.queue.push('PREP', 'DEB1', 'DEB2', 'DEB3'); setDebate(st); }
+      if (st.turn === mt[3]) { const opener = st.miles[mt[3]] || null; setDebate(st, opener); st.queue.push('PREP'); if (opener) st.queue.push(opener); st.queue.push('DEB1', 'DEB2', 'DEB3'); }
       // a doorstop: up to three a campaign, never on a milestone day
       else if (st.turn >= 3 && st.turn < st.T && !st.miles[st.turn] && st.doors.n < 3 && !st.queue.includes('DOOR') && rnd(st) < 0.16) {
         const left = C.doorstops.map((_, k) => k).filter(k => !st.doors.used.includes(k)); if (left.length) { st.doors.cur = pick(st, left); st.doors.used.push(st.doors.cur); st.queue.push('DOOR'); } }
@@ -1317,7 +1337,8 @@ window.CAMPAIGN = (() => {
       if (entry.phase === 'BYELECTION') { const bb = x => x.rng ? 0.5 * ((x.rng.ok.b || 0) + (x.rng.no.b || 0)) : ((x.e || {}).b || 0), all = c.opts.map(bb), m = all.reduce((a, b) => a + b, 0) / all.length; net = ((e.b || 0) - m) / 2; }
       else if (entry.phase === 'SPILL') { const all = c.opts.map(sc), m = all.reduce((a, b) => a + b, 0) / all.length; net = (sc(o) - m) / 3; }
       else { const all = c.opts.map(x => optWorth(st, x, x.tag || c.tag)), m = all.reduce((a, b) => a + b, 0) / all.length; net = worth(e, st.party) - m + (st.unity - u0) / 60; }
-      entry.dn = net; entry.tone = tone(entry.phase === 'SPILL' || entry.phase === 'BYELECTION' ? 0 : entry.pd, net); }
+      entry.dn = net; entry.tone = tone(entry.phase === 'SPILL' || entry.phase === 'BYELECTION' ? 0 : entry.pd, net);
+      if (extra.deb && entry.pd === 0 && entry.tone === 'flat') entry.tone = extra.deb.win ? 'up' : 'dn'; }
     if (st.phase === 'CAMPAIGN' || st.phase === 'SPILL' || st.phase === 'BYELECTION') st.cur = drawCard(st);
     entry.ach = A.check(st, null);
     st.log.push(entry); save(st); return entry;
@@ -1334,12 +1355,13 @@ window.CAMPAIGN = (() => {
   // the seats whose poll leader changed, so the map can flash them (gained for you, lost by you, or changed between others)
   function rippleOf(st, entry, prevC) { if (!prevC || !st.poll || !st.poll.central) return; const out = [];
     st.poll.central.forEach((g, i) => { const f = prevC[i]; if (f === g) return; out.push([i, mineG(st, g) ? 1 : mineG(st, f) ? -1 : 0]); }); entry.rip = out.slice(0, 40); }
-  // the debate is set the day it comes round: the rival, three topics, how the rival will play each exchange, and a tip that is usually right
-  function setDebate(st) { const riv = rivalOf(st), R = incOf(riv), D = C.debate, lean = (R && D.lean[R.id]) || { a: 0.4, d: 0.35, z: 0.25 };
-    const topics = D.topics.slice(); for (let i = topics.length - 1; i > 0; i--) { const j = Math.floor(rnd(st) * (i + 1)); [topics[i], topics[j]] = [topics[j], topics[i]]; }
+  // the debate is set the day it comes round: the rival, the milestone opener, three further topics, how the rival will play each exchange, and a tip that is usually right
+  function setDebate(st, opener) { const riv = rivalOf(st), R = incOf(riv), D = C.debate, lean = (R && D.lean[R.id]) || { a: 0.4, d: 0.35, z: 0.25 };
+    const topics = (opener ? D.topics.filter(t => t !== 'energy prices') : D.topics).slice();
+    for (let i = topics.length - 1; i > 0; i--) { const j = Math.floor(rnd(st) * (i + 1)); [topics[i], topics[j]] = [topics[j], topics[i]]; }
     const style = () => { let r = rnd(st); for (const k of ['a', 'd', 'z']) { r -= lean[k]; if (r <= 0) return k; } return 'z'; };
     const styles = [style(), style(), style()], tell = styles.map(x => rnd(st) < 0.7 ? x : pick(st, ['a', 'd', 'z'].filter(y => y !== x)));
-    st.deb = { rival: riv, topics: topics.slice(0, 3), styles, tell, wins: 0 }; }
+    st.deb = { rival: riv, topics: topics.slice(0, 3), styles, tell, wins: 0, total: opener ? 4 : 3, opener: opener || null }; }
   // endorsements: each group scores your campaign; two points or more and they endorse you
   function endorse(st, out) { const got = st.endorse;
     (C.endorsers || []).forEach(x => { if (got.includes(x.id)) return; let sc = (x.base || {})[st.party] || 0;

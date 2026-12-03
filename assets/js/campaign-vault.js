@@ -299,10 +299,10 @@
     ]],
     [
       'SWEETEST_VICTORY', 'The Sweetest Victory of All',
-      'As Paul Keating, win all three debate exchanges and lead Labor to a majority.',
-      (st, r) => (st.debWins || 0) >= 3 && maj(st, r),
+      'As Paul Keating, win all four debate questions and lead Labor to a majority.',
+      (st, r) => (st.debWins || 0) >= (st.debTotal || (st.deb && st.deb.total) || 4) && maj(st, r),
       '<path class="k" d="M5 19.5h14M7 19.5V11l5-6.5 5 6.5v8.5M10 19.5v-4.5h4v4.5M12 4.5v-2"/>',
-      (st, r) => `Three debate wins and ${S(r, 'ALP')} seats for Labor.`, true
+      (st, r) => `${st.debWins || 4} debate wins and ${S(r, 'ALP')} seats for Labor.`, true
     ]
   );
 

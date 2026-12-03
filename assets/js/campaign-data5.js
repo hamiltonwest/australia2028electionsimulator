@@ -109,7 +109,7 @@
       E('Back strict merger reform and mandatory unit-pricing enforcement.', 'Leigh tightens merger and pricing laws', { o: 0.3, r: { OUT: 0.3, IN: 0.3 } }),
       E('Take aim at airline slot hoarding at Sydney and Melbourne airports.', 'Leigh opens up airport slots', { r: { IN: 0.4, PROV: 0.3 } }),
       G('Challenge the supermarket chief executives to a live televised forum.', 'Leigh summons grocery bosses to a forum', 'd', 2, { o: 0.5, m: 1 }, { o: -0.5, m: -1 })]],
-    ['THE_COMPETITION_TEST', 'The Randomised Majority', 'As Andrew Leigh, win a Labor majority and take at least two debate exchanges.', (st, r) => maj(st, r) && (st.debWins || 0) >= 2, 'chart', (st, r) => `Labor won ${S(r, 'ALP')} seats with ${st.debWins || 0} debate wins.`]);
+    ['THE_COMPETITION_TEST', 'The Randomised Majority', 'As Andrew Leigh, win a Labor majority and take at least two debate questions.', (st, r) => maj(st, r) && (st.debWins || 0) >= 2, 'chart', (st, r) => `Labor won ${S(r, 'ALP')} seats with ${st.debWins || 0} debate wins.`]);
 
   LD({ id: 'michelle_rowland', name: 'Michelle Rowland', party: 'ALP', inc: false, mates: ['Jason Clare'], deb: 1, pp: 1, unityAdj: 2,
       debTag: { COST_OF_LIVING: 1 }, pos: { all: 0.7, r: { OUT: 1.25 } },
@@ -232,7 +232,7 @@
       E('Back super-for-housing alongside a strict supply-side infrastructure fund.', 'Hume pairs super access with housing supply', { r: { OUT: 0.8, IN: 0.4 }, m: 1 }, 'supply+'),
       E('Limit the scheme to newly built homes to answer the price-inflation critique.', 'Hume limits super access to new builds', { o: 0.5, r: { IN: 0.4 } }),
       E('Drop super-for-housing and campaign on stamp-duty relief instead.', 'Hume pivots to stamp-duty reform', { r: { IN: 0.5 }, u: -4 })]],
-    ['SUPER_MAJORITY', 'The Finance Ticket', 'As Jane Hume, win at least two debate exchanges and deliver a Coalition majority.', (st, r) => maj(st, r) && (st.debWins || 0) >= 2, 'brief', (st, r) => `Coalition won ${S(r, 'LNP')} seats with ${st.debWins || 0} debate wins.`]);
+    ['SUPER_MAJORITY', 'The Finance Ticket', 'As Jane Hume, win at least two debate questions and deliver a Coalition majority.', (st, r) => maj(st, r) && (st.debWins || 0) >= 2, 'brief', (st, r) => `Coalition won ${S(r, 'LNP')} seats with ${st.debWins || 0} debate wins.`]);
 
   LD({ id: 'michaelia_cash', name: 'Michaelia Cash', party: 'LNP', inc: false, mates: ['Andrew Hastie', 'David Littleproud'], deb: 2, pp: 1, unityAdj: -2,
       debTag: { IR: 1, ECONOMY: 1 }, pos: { all: 0.8, tag: { IR: 1.3 }, s: { WA: 1.25 } }, pf: { on: 2 },
@@ -299,7 +299,7 @@
       E('Promise a debt-retirement rule and automatic income-tax bracket indexation.', 'Costello pledges bracket indexation and debt rules', { o: 0.7, r: { OUT: 0.6, IN: 0.6 } }),
       E('Create a dedicated housing-infrastructure arm inside the Future Fund.', 'Costello puts the Future Fund into housing', { r: { OUT: 0.8, IN: 0.5 }, m: 1 }, 'supply+'),
       G('Mock the Treasurer’s budget forecasts in a stinging press-club address.', 'Costello skewers Labor at the Press Club', 'd', 2, { o: 0.7, m: 2 }, { o: -0.5 })]],
-    ['FINALLY_THE_LODGE', 'His Turn at Last', 'As Peter Costello, win Chisholm, take two debate exchanges and deliver a Coalition majority.', (st, r) => !!st.by && st.by.res >= 50 && (st.debWins || 0) >= 2 && maj(st, r), 'coin', (st, r) => `Won Chisholm, ${st.debWins || 0} debate wins, and ${S(r, 'LNP')} Coalition seats.`]);
+    ['FINALLY_THE_LODGE', 'His Turn at Last', 'As Peter Costello, win Chisholm, take at least two debate questions and deliver a Coalition majority.', (st, r) => !!st.by && st.by.res >= 50 && (st.debWins || 0) >= 2 && maj(st, r), 'coin', (st, r) => `Won Chisholm, ${st.debWins || 0} debate wins, and ${S(r, 'LNP')} Coalition seats.`]);
 
   LD({ id: 'mike_baird', name: 'Mike Baird', party: 'LNP', inc: false, cb: true, votes0: 36,
       mates: ['Gladys Berejiklian', 'Kevin Hogan'], deb: 1, pp: 2, unityAdj: 0,

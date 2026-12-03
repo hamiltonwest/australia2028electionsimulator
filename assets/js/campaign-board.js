@@ -41,7 +41,8 @@
             dust: Math.max(Number(c.dust) || 0, Number(p.cards.dust) || 0),
             crafted: Object.assign({}, p.cards.crafted || {}, c.crafted || {}),
             foil: Object.assign({}, p.cards.foil || {}, c.foil || {}),
-            allPacks: !!(c.allPacks || p.cards.allPacks) || undefined
+            allPacks: !!(c.allPacks || p.cards.allPacks) || undefined,
+            allSeries: !!(c.allSeries || p.cards.allSeries) || undefined
           });
       put(KEYS.cards, merged);
     }

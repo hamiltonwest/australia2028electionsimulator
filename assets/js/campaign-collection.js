@@ -230,24 +230,58 @@ window.CAMPAIGN_COLL = (() => {
   function activeSetOf(id, cData) { const EC = window.CAMPAIGN_ECON, f = EC && EC.finishOf ? EC.finishOf(cData, id) : ''; if (!f || f.indexOf('set:') !== 0) return null; const k = f.slice(4);
     return setFrameOk(cData, id, k) ? setsStatus(cData).find(x => x.k === k) : null; }
   function vaultStore(ctx) {
-    const { EC, C, esc } = ctx, cData = ctx.coll();
+    const { EC, C, APP, esc } = ctx, cData = ctx.coll();
     const statuses = Object.values(EC.vaultPackStatus(cData, C.leaders)).filter(x => x.total);
     const vpShown = statuses.filter(x => x.unlocked), vpNext = statuses.find(x => !x.unlocked);
     const vpCol = k => k === 'LIB' ? 'var(--coa)' : k === 'NAT' ? 'var(--nat, #2f7d4f)' : ctx.PC(k);
     const VLG = { ALP: 'alp', LIB: 'lnp', NAT: 'nat', GRN: 'grn', KAP: 'kap', DEM: 'dem' };
-    const vpTile = x => {
-      const can = !x.done && (cData.dust || 0) >= EC.VAULT_PACK_COST, need = EC.VAULT_PACK_COST - (cData.dust || 0);
-      return `<div class="bdv-pack${x.done ? ' done' : ''}" style="--pc:${vpCol(x.k)}">
-        <span class="bdv-pk-art v-${x.k}" aria-hidden="true"><span class="bdv-pk-foil"></span>${VLG[x.k] ? `<img class="bdv-pk-logo" src="assets/img/logos/${VLG[x.k]}.png" alt="">` : `<b>${esc(x.k)}</b>`}<small>Vault</small></span>
-        <span class="bdv-pk-info"><b>${esc(x.n)} pack</b><small>1 legend per pack · ${x.got}/${x.total} collected</small>
-          <span class="bdv-pk-bar"><i style="width:${Math.round(x.got / x.total * 100)}%"></i></span></span>
-        ${x.done ? '<span class="bdv-pk-done">Complete</span>' : `<button type="button" class="bdv-pk-buy" data-vpack="${x.k}"${can ? '' : ' disabled'} aria-label="Buy the ${esc(x.n)} Vault pack for 1,000 Dust">${can ? 'Open · 1,000 Dust' : `Need ${need.toLocaleString()} more Dust`}</button>`}
-      </div>`;
+    const VFEAT = {
+      ALP: ['bob_hawke', 'paul_keating'],
+      LIB: ['john_howard', 'robert_menzies'],
+      NAT: ['john_mcewen', 'tim_fischer'],
+      GRN: ['bob_brown'],
+      KAP: ['bob_katter'],
+      DEM: ['don_chipp', 'natasha_stott_despoja']
     };
-    return vpShown.map(vpTile).join('') + (vpNext ? `<div class="bdv-pack mystery" aria-label="Locked Vault pack">
-        <span class="bdv-pk-art" aria-hidden="true"><b>?</b><small>Vault</small></span>
-        <span class="bdv-pk-info"><b>Sealed pack</b><small>${vpNext.k === 'KAP' ? 'Collect every Labor, Liberal, National and Greens legend to reveal it.' : 'Complete the last pack to reveal it.'}</small></span>
-      </div>` : '');
+    const vpTile = x => {
+      const pool = x.ids.map(id => C.leaders.find(l => l.id === id)).filter(Boolean);
+      const featIds = (VFEAT[x.k] || x.ids.slice(0, 2)).filter(id => x.ids.includes(id));
+      const portraits = featIds.map(id => {
+        const leader = pool.find(l => l.id === id);
+        if (!leader) return '';
+        const art = window.CARD_ART?.[leader.name];
+        const src = art?.src || (APP && APP.phOf ? APP.phOf(leader.name) : '');
+        return src ? `<img alt="" src="${esc(src)}" style="object-position:${esc(art?.pos || '50% 18%')}">` : '';
+      }).filter(Boolean);
+      const roster = pool.slice().sort((a, b) => {
+        const ao = cData.owned && cData.owned[a.id] ? 0 : 1;
+        const bo = cData.owned && cData.owned[b.id] ? 0 : 1;
+        return ao - bo || a.name.localeCompare(b.name);
+      }).map(l => {
+        const owned = !!(cData.owned && cData.owned[l.id]);
+        return `<li class="${owned ? 'owned' : 'missing'}"><span${owned ? '' : ' class="vault-mystery-name"'}>${owned ? esc(l.name) : '????'}</span><small>${owned ? 'Owned' : 'Locked'}</small></li>`;
+      }).join('');
+      const can = !x.done && (cData.dust || 0) >= EC.VAULT_PACK_COST, need = EC.VAULT_PACK_COST - (cData.dust || 0);
+      const action = x.done
+        ? '<button type="button" class="store-done-btn" disabled>Complete · All legends owned</button>'
+        : `<button type="button" data-vpack="${x.k}"${can ? '' : ' disabled'} aria-label="Buy the ${esc(x.n)} Vault pack for 1,000 Dust">${can ? 'Open · 1,000 Dust' : `Need ${need.toLocaleString()} more Dust`}</button>`;
+      return `<section class="bd-summary store-pack store-vpack v-${x.k}${x.done ? ' done' : ''}" style="--pc:${vpCol(x.k)}">
+        <div class="store-art" aria-hidden="true"><div class="store-portraits${portraits.length === 1 ? ' single' : ''}">${portraits.join('')}</div><span class="bdv-pk-art store-wrapper v-${x.k}"><span class="bdv-pk-foil"></span>${VLG[x.k] ? `<img class="bdv-pk-logo" src="assets/img/logos/${VLG[x.k]}.png" alt="">` : `<b>${esc(x.k)}</b>`}<small>Vault</small></span></div>
+        <h3>${esc(x.n)}</h3><p class="num">${x.got} of ${x.total} collected</p>
+        <span class="bdv-pk-bar store-progress"><i style="width:${x.total ? 100 * x.got / x.total : 0}%"></i></span>
+        <details class="store-roster"><summary>Cards in this pack</summary>
+          <label><input type="checkbox"> Missing cards only (${x.left})</label>
+          <ul>${roster}</ul>${x.done ? '<p class="store-complete">Vault complete. You own every legend.</p>' : ''}</details>
+        ${action}</section>`;
+    };
+    const sealed = vpNext ? `<section class="bd-summary store-pack store-vpack locked mystery" aria-label="Locked Vault pack" style="--pc:#7a6234">
+        <div class="store-art" aria-hidden="true"><span class="bdv-pk-art store-wrapper v-sealed"><span class="bdv-pk-foil"></span><b>?</b><small>Vault</small></span><span class="store-lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Sealed Vault</span></span></div>
+        <h3>Sealed pack</h3><p class="num">Locked · ${vpNext.k === 'KAP' ? 'Major vaults required' : 'Previous vault required'}</p>
+        <span class="bdv-pk-bar store-progress"><i style="width:0%"></i></span>
+        <p class="store-vault-hint">${vpNext.k === 'KAP' ? 'Collect every Labor, Liberal, National and Greens legend to reveal it.' : 'Complete the last Vault pack to reveal it.'}</p>
+        <button type="button" class="store-locked-btn" disabled>Complete prior vaults to unlock</button>
+      </section>` : '';
+    return vpShown.map(vpTile).join('') + sealed;
   }
   function renderBinder(ctx) {
     const esc = ctx.esc, C = ctx.C, EC = ctx.EC, profs = allProfiles(ctx), cData = ctx.coll();

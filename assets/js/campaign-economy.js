@@ -182,15 +182,70 @@
     return { state: c, changed, retroDust };
   }
 
-  // Fixed rosters keep previously released cards in their original series.
+  // Pack series ordered from obscure / lower-tier (Series 1) through recognisable frontbenchers
+  // and state leaders (Series 2) up to marquee Prime Ministers, A/B-tier stars and household names (Series 3).
   const PACK_SERIES = [
-    ["andrew_leigh", "anthony_albanese", "chris_minns", "ed_husic", "julia_gillard", "kristina_keneally", "mark_mcgowan", "penny_wong", "roger_cook", "tanya_plibersek", "adam_bandt", "elizabeth_watson_brown", "mehreen_faruqi", "richard_di_natale", "allegra_spender", "malcolm_turnbull", "zali_steggall", "angus_taylor", "campbell_newman", "darren_chester", "dominic_perrottet", "jacinta_nampijinpa_price", "jeff_kennett", "josh_frydenberg", "keith_pitt", "matt_canavan", "michaelia_cash", "perin_davey", "sam_birrell", "sussan_ley", "tony_abbott", "barnaby_joyce", "mark_latham"],
-    ["anika_wells", "bill_shorten", "clare_oneil", "jason_clare", "katy_gallagher", "madeleine_king", "michelle_rowland", "peter_malinauskas", "stephen_conroy", "tony_burke", "christine_milne", "larissa_waters", "nick_mckim", "sarah_hanson_young", "cathy_mcgowan", "monique_ryan", "alex_hawke", "anne_webster", "christopher_pyne", "david_crisafulli", "dugald_saunders", "james_paterson", "john_anderson", "julian_leeser", "kevin_hogan", "matt_kean", "mike_baird", "peter_costello", "scott_morrison", "ted_obrien", "warren_truss", "cory_bernardi", "pauline_hanson"],
-    ["annastacia_palaszczuk", "chris_bowen", "daniel_andrews", "jim_chalmers", "kevin_rudd", "mark_butler", "murray_watt", "richard_marles", "stephen_smith", "wayne_swan", "david_shoebridge", "max_chandler_mather", "penny_allman_payne", "steph_hodgins_may", "kerryn_phelps", "simon_holmes_a_court", "andrew_hastie", "bridget_mckenzie", "dan_tehan", "david_littleproud", "gladys_berejiklian", "jane_hume", "john_barilaro", "julie_bishop", "mark_vaile", "michael_mccormack", "pat_conaghan", "peter_dutton", "steven_marshall", "tim_wilson", "zoe_mckenzie", "malcolm_roberts"],
+    // Series 1 (33): lowest-rated E-tier cards and more obscure backbenchers / minor senators / niche figures
+    [
+      "mark_latham", "darren_chester", "pat_conaghan", "zoe_mckenzie", "sam_birrell",
+      "dugald_saunders", "perin_davey", "keith_pitt", "john_barilaro", "john_anderson",
+      "michael_mccormack", "kevin_hogan", "cathy_mcgowan", "anne_webster", "steph_hodgins_may",
+      "mark_vaile", "warren_truss", "kerryn_phelps", "steven_marshall", "cory_bernardi",
+      "nick_mckim", "madeleine_king", "julian_leeser", "simon_holmes_a_court", "malcolm_roberts",
+      "tim_wilson", "elizabeth_watson_brown", "andrew_leigh", "stephen_smith", "mehreen_faruqi",
+      "penny_allman_payne", "christine_milne", "alex_hawke"
+    ],
+    // Series 2 (33): recognisable cabinet/shadow ministers, former/current premiers, senate leaders and Teals
+    [
+      "chris_bowen", "wayne_swan", "mark_butler", "clare_oneil", "roger_cook",
+      "jason_clare", "kristina_keneally", "michelle_rowland", "anika_wells", "ed_husic",
+      "stephen_conroy", "murray_watt", "david_littleproud", "matt_canavan", "bridget_mckenzie",
+      "ted_obrien", "dan_tehan", "james_paterson", "michaelia_cash", "jane_hume",
+      "christopher_pyne", "jeff_kennett", "mike_baird", "dominic_perrottet", "campbell_newman",
+      "david_crisafulli", "matt_kean", "david_shoebridge", "larissa_waters", "richard_di_natale",
+      "max_chandler_mather", "monique_ryan", "allegra_spender"
+    ],
+    // Series 3 (32): Prime Ministers, A/B-tier headliners, major party leaders and iconic premiers
+    [
+      "anthony_albanese", "pauline_hanson", "penny_wong", "jim_chalmers", "katy_gallagher",
+      "richard_marles", "tanya_plibersek", "tony_burke", "kevin_rudd", "julia_gillard",
+      "tony_abbott", "malcolm_turnbull", "scott_morrison", "peter_dutton", "angus_taylor",
+      "josh_frydenberg", "peter_costello", "julie_bishop", "bill_shorten", "barnaby_joyce",
+      "daniel_andrews", "mark_mcgowan", "gladys_berejiklian", "peter_malinauskas", "chris_minns",
+      "annastacia_palaszczuk", "andrew_hastie", "sussan_ley", "adam_bandt", "sarah_hanson_young",
+      "jacinta_nampijinpa_price", "zali_steggall"
+    ]
   ];
   function seriesPool(leaders, series) {
     const ids = PACK_SERIES[series - 1] || [];
     return packEligibleLeaders(leaders).filter(leader => ids.includes(leader.id));
+  }
+  function seriesStatus(state, leaders) {
+    const owned = (state && state.owned) || {};
+    const unlockAll = !!(state && state.allSeries);
+    const out = {};
+    [1, 2, 3].forEach(n => {
+      const ids = seriesPool(leaders, n).map(l => l.id);
+      const got = ids.filter(id => owned[id]).length;
+      const done = ids.length > 0 && got === ids.length;
+      const prev = n > 1 ? out[n - 1] : null;
+      const unlocked = n === 1 || unlockAll || !!(prev && prev.unlocked && prev.done);
+      out[n] = {
+        series: n,
+        ids,
+        got,
+        total: ids.length,
+        left: ids.length - got,
+        done,
+        unlocked,
+        lockedBy: unlocked ? null : n - 1
+      };
+    });
+    return out;
+  }
+  function isSeriesUnlocked(state, leaders, series) {
+    const st = seriesStatus(state, leaders)[Number(series)];
+    return !!(st && st.unlocked);
   }
 
   // Standard leader packs exclude craft-only Vault Legends.
@@ -380,6 +435,7 @@
       dustCredited: Math.max(Number(loc.dustCredited) || 0, Number(inc.dustCredited) || 0)
     };
     if (loc.allPacks || inc.allPacks) out.allPacks = true;
+    if (loc.allSeries || inc.allSeries) out.allSeries = true;
     const vp = {}; new Set([...Object.keys(loc.vaultPacks || {}), ...Object.keys(inc.vaultPacks || {})]).forEach(k => { vp[k] = Math.max(Number((loc.vaultPacks || {})[k]) || 0, Number((inc.vaultPacks || {})[k]) || 0); });
     if (Object.keys(vp).length) out.vaultPacks = vp;
     return out;
@@ -416,7 +472,10 @@
     ensureCardState,
     packEligibleLeaders,
     packDupChance,
+    PACK_SERIES,
     seriesPool,
+    seriesStatus,
+    isSeriesUnlocked,
     drawPackLeaders,
     computePackDust,
     canUpgradeFoil,

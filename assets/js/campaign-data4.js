@@ -44,7 +44,7 @@
       E('Promise a pause: no new workplace laws next term.', 'Burke promises an industrial-relations pause', { r: { IN: 0.3, OUT: 0.3 }, u: -3 }),
       E('Promise same-job, same-pay protections for gig workers.', 'Burke extends same-job, same-pay', { r: { OUT: 0.9 }, u: 3 }),
       E('Promise a national jobs summit after the election.', 'Burke calls a jobs summit', { o: 0.3, pp: 5 })]],
-    ['LEADER_OF_THE_HOUSE', 'Leader of the House', 'As Tony Burke, win at least two of the three debate exchanges and form government.', (st, r) => (st.debWins || 0) >= 2 && won(st, r), 'mic']);
+    ['LEADER_OF_THE_HOUSE', 'Leader of the House', 'As Tony Burke, win at least three of the four debate questions and form government.', (st, r) => (st.debWins || 0) >= ((st.debTotal || (st.deb && st.deb.total)) === 3 ? 2 : 3) && won(st, r), 'mic']);
 
   LD({ id: 'mark_butler', name: 'Mark Butler', party: 'ALP', inc: false, mates: ['Don Farrell'], deb: 1, pp: 0, unityAdj: -2,
       plus: ['Medicare defender', '+1 on health checks; health choices land 30% harder for you.'], debTag: { HEALTH: 1 }, pos: { all: 0.95, tag: { HEALTH: 1.3 } },

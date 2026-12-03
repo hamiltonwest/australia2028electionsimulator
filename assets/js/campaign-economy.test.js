@@ -247,12 +247,82 @@ test('Vault Legends come only from 1,000 Dust party packs; KAP opens after every
 });
 
 test('series membership is stable across roster order and excludes Vault cards', () => {
-  const leaders = ['kevin_rudd', 'bill_shorten', 'andrew_leigh'].map(id => ({ id }));
+  const leaders = ['kevin_rudd', 'chris_bowen', 'andrew_leigh'].map(id => ({ id }));
   leaders.push({ id: 'anthony_albanese', craftOnly: true });
   assert.deepEqual(E.seriesPool(leaders, 1).map(l => l.id), ['andrew_leigh']);
-  assert.deepEqual(E.seriesPool(leaders, 2).map(l => l.id), ['bill_shorten']);
+  assert.deepEqual(E.seriesPool(leaders, 2).map(l => l.id), ['chris_bowen']);
   assert.deepEqual(E.seriesPool(leaders, 3).map(l => l.id), ['kevin_rudd']);
   assert.deepEqual(E.seriesPool(leaders, 0), []);
+});
+
+test('every pack-eligible leader in campaign data maps to exactly one series with no gaps or duplicates', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const vm = require('node:vm');
+  const ctx = { window: {} };
+  ctx.globalThis = ctx;
+  for (const f of ['campaign-data.js', 'campaign-data2.js', 'campaign-data3.js', 'campaign-data4.js', 'campaign-data5.js', 'campaign-vault.js']) {
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, f), 'utf8'), ctx);
+  }
+  const allLeaders = ctx.window.CAMPAIGN_DATA.leaders;
+  const eligible = E.packEligibleLeaders(allLeaders);
+  const s1 = E.seriesPool(allLeaders, 1).map(l => l.id);
+  const s2 = E.seriesPool(allLeaders, 2).map(l => l.id);
+  const s3 = E.seriesPool(allLeaders, 3).map(l => l.id);
+  const combined = [...s1, ...s2, ...s3];
+  assert.equal(combined.length, eligible.length);
+  assert.equal(new Set(combined).size, eligible.length);
+  assert.ok(s1.includes('mark_latham') && s1.includes('john_barilaro'));
+  assert.ok(s2.includes('clare_oneil') && s2.includes('david_littleproud'));
+  assert.ok(s3.includes('anthony_albanese') && s3.includes('peter_dutton') && s3.includes('kevin_rudd') && s3.includes('julia_gillard'));
+});
+
+test('series unlock sequentially as prior series completes, or immediately with PackAddict (allSeries)', () => {
+  const leaders = [
+    { id: 'mark_latham' }, { id: 'andrew_leigh' },
+    { id: 'chris_bowen' }, { id: 'clare_oneil' },
+    { id: 'anthony_albanese' }, { id: 'kevin_rudd' }
+  ];
+
+  // Fresh profile: only Series 1 is unlocked
+  let s = { owned: {} };
+  let st = E.seriesStatus(s, leaders);
+  assert.equal(st[1].unlocked, true);
+  assert.equal(st[2].unlocked, false);
+  assert.equal(st[2].lockedBy, 1);
+  assert.equal(st[3].unlocked, false);
+  assert.equal(st[3].lockedBy, 2);
+  assert.equal(E.isSeriesUnlocked(s, leaders, 1), true);
+  assert.equal(E.isSeriesUnlocked(s, leaders, 2), false);
+  assert.equal(E.isSeriesUnlocked(s, leaders, 3), false);
+
+  // Completing Series 1 unlocks Series 2, keeps Series 3 locked
+  s = { owned: { mark_latham: 1, andrew_leigh: 1 } };
+  st = E.seriesStatus(s, leaders);
+  assert.equal(st[1].done, true);
+  assert.equal(st[2].unlocked, true);
+  assert.equal(st[3].unlocked, false);
+
+  // Even if Series 2 is owned without Series 1, Series 3 remains locked until Series 1 & 2 are done
+  const skipS1 = { owned: { chris_bowen: 1, clare_oneil: 1 } };
+  assert.equal(E.isSeriesUnlocked(skipS1, leaders, 2), false);
+  assert.equal(E.isSeriesUnlocked(skipS1, leaders, 3), false);
+
+  // Completing Series 1 and Series 2 unlocks Series 3
+  s = { owned: { mark_latham: 1, andrew_leigh: 1, chris_bowen: 1, clare_oneil: 1 } };
+  assert.equal(E.isSeriesUnlocked(s, leaders, 3), true);
+
+  // PackAddict (allSeries: true) unlocks all 3 immediately and persists across ensureCardState / mergeCardProfiles
+  const addict = { owned: {}, allSeries: true };
+  assert.equal(E.isSeriesUnlocked(addict, leaders, 1), true);
+  assert.equal(E.isSeriesUnlocked(addict, leaders, 2), true);
+  assert.equal(E.isSeriesUnlocked(addict, leaders, 3), true);
+
+  const ensured = E.ensureCardState({ owned: { anthony_albanese: 1 }, opened: 0, dust: 0, foil: {}, crafted: {}, secrets: {}, allSeries: true, dustCredited: 1 }, ['anthony_albanese'], [], 0);
+  assert.equal(ensured.state.allSeries, true);
+
+  const merged = E.mergeCardProfiles({ owned: {} }, { owned: {}, allSeries: true });
+  assert.equal(merged.allSeries, true);
 });
 
 test('CHEAT_PACK_TOKENS is 250 and bonusPacks and prestigeRuns persist uncapped across ensureCardState and mergeCardProfiles', () => {
@@ -266,4 +336,5 @@ test('CHEAT_PACK_TOKENS is 250 and bonusPacks and prestigeRuns persist uncapped 
   assert.equal(merged.bonusPacks, 503);
   assert.equal(merged.prestigeRuns, 9);
 });
+
 
