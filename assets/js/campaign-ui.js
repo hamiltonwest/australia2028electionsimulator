@@ -504,7 +504,7 @@
       if (drag) { const r = svg.getBoundingClientRect(), dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true; cx = drag.cx - dx / r.width * G.w / z; cy = drag.cy - dy / r.height * G.h / z; set(); } });
     const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch0 = null; if (!pts.size) { drag = null; el.classList.remove('dragging'); } }; svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
     set(); }
-  function paintMap() { const slot = $('cmpmapslot'); if (!slot || !st || !st.poll || !st.poll.central) return; const el = mapEl(); slot.appendChild(el);
+  function paintMap() { const slot = $('cmpmapslot'); if (!slot || !st || !st.poll || !st.poll.central) return; const el = mapEl(); if (el.parentNode !== slot) slot.appendChild(el);
     el.querySelectorAll('.rip').forEach(p => p.classList.remove('rip', 'rip-up', 'rip-dn', 'rip-x'));
     const tour = view === 'tour' && tourSel.length; el.classList.toggle('tourmode', view === 'tour'); el.querySelectorAll('.cc').forEach(p => p.classList.toggle('dimst', !!tour && !tourSel.includes(p.dataset.st)));
     if (fb && fb.rip) fb.rip.forEach(([i, d]) => { const p = el.querySelector('#cmpc' + i); if (p) p.classList.add('rip', d > 0 ? 'rip-up' : d < 0 ? 'rip-dn' : 'rip-x'); });
@@ -759,7 +759,7 @@
       else if (prev && prev !== sg) out.push(`<em class="oddsx ow flip">Backflip on ${esc(names[iss] || iss)}</em>`); });
     const bn = E.promiseOf ? E.promiseOf(st, c, o) : 0; if (bn) out.push(`<em class="oddsx ow prom">New spending promise: about $${bn}bn on the ledger</em>`);
     return out.join(''); }
-  function vGame() {
+  function renderDesk() {
     const L = E.ldrOf(st);
     let main;
     if (fb) {
@@ -813,23 +813,67 @@
           return `<button type="button" class="cmp-opt${o.only ? ' special' : ''}${MV ? ' mv mv-' + o.deb : ''}" data-opt="${o.i}" aria-keyshortcuts="${LET[k]} ${k + 1}"${dis ? ' disabled' : ''}><span class="ol">${LET[k]}</span>${MV ? `<span class="mv-k"><svg viewBox="0 0 24 24" aria-hidden="true">${MV[1]}</svg>${MV[0]}</span>` : ''}<span class="ot">${esc(o.x)}${pr != null ? `<em class="oddsx odds ${pr >= 0.6 ? 'hi' : pr >= 0.4 ? 'mid' : 'lo'}"><span class="og" aria-hidden="true"><i style="width:${Math.round(pr * 100)}%"></i></span>${Math.round(pr * 100)}% chance it lands · on ${o.rng.k === 'd' ? 'debate skill' : o.rng.k === 'u' ? `${SX('unity', 'in')}caucus unity` : `${SX('mom', 'in')}momentum`}</em>` : ''}${o.cost ? `<em class="oddsx">Costs ${SX('pp', 'in')}${o.cost} Political Power</em>` : ''}${o.only ? `<em class="oddsx">Only ${esc(surname(L.name))} would say this</em>` : ''}${optWarn(c, o)}</span></button>`; }).join('')}</div></div></section>`;
     }
     const decs = st.phase === 'CAMPAIGN' ? E.decisionsFor(st) : null, decN = decs && !fb ? decs.filter(d => d.can).length : 0;
-    return `<div class="cmp-game">${hud()}
-      <div class="cmp-grid"><div class="cmp-left">${main}
-        ${st.phase === 'CAMPAIGN' ? seatDispatch() : ''}
-        
-        ${ticketPanel()}
-        ${campaignLog()}
-        ${runPanel(L)}
-      </div><aside class="cmp-right" data-rt="${rtab()}">
-        ${st.iron ? `<section class="cmp-fig">${fig(1, 'The polls, roughly', 'Ironman: no pollster table, no seat map, no exact numbers.')}${ironPoll()}</section>
+    updateDeskRegion('hud', hud());
+    updateDeskRegion('turn', main);
+    updateDeskRegion('seat', st.phase === 'CAMPAIGN' ? seatDispatch() : '');
+    updateDeskRegion('ticket', ticketPanel());
+    updateDeskRegion('log', campaignLog());
+    updateDeskRegion('run', runPanel(L));
+    deskAside.dataset.rt = rtab();
+    updateDeskRegion('head', st.iron ? `<section class="cmp-fig">${fig(1, 'The polls, roughly', 'Ironman: no pollster table, no seat map, no exact numbers.')}${ironPoll()}</section>
         <section class="cmp-fig">${fig(2, 'The national mood', 'Signs show what each mood does for your side. Tap one for its effect.')}${spiritRows()}</section>`
         : `${st.phase === 'SPILL' ? caucusFig() : ''}<section class="cmp-fig rt-head">${fig(st.phase === 'SPILL' ? 2 : 1, 'The latest polls, as seats', 'Each pollster leans a little; the real result is counted on election night.')}${seatbar(st.poll.seats, st.poll0)}</section>
-        <div class="rt-tabs" role="tablist" aria-label="Campaign data">${RTABS.map(([k, n]) => `<button type="button" role="tab" class="rt-tab${rtab() === k ? ' on' : ''}" data-rt="${k}" aria-selected="${rtab() === k}">${n}</button>`).join('')}</div>
-        <section class="cmp-fig rt-p rt-glance">${glance({ seats: st.poll.seats, nat: st.poll.nat, central: st.poll.central, inner: null, innerLab: '', chamberCap: 'Solid: seats in the poll. Faded: the 2025 result.', map: '<div id="cmpmapslot"></div>' })}<p class="cmp-note rt-mapnote">Tap or hover over a seat for its name; seats that changed hands this turn flash.</p></section>
-        <section class="cmp-fig rt-p rt-polls">${pollTable()}</section>
-        <section class="cmp-fig rt-p rt-sen">${senateLivePanel()}</section>
-        <div class="rt-p rt-trail">${spotFig(0)}<section class="cmp-fig">${fig(0, 'The national mood', 'Signs show what each mood does for your side. Tap one for its effect.')}${spiritRows()}</section></div>`}
-      </aside></div>${decs ? decDrawer(decs, decN) : ''}</div>`;
+        <div class="rt-tabs" role="tablist" aria-label="Campaign data">${RTABS.map(([k, n]) => `<button type="button" role="tab" class="rt-tab${rtab() === k ? ' on' : ''}" data-rt="${k}" aria-selected="${rtab() === k}">${n}</button>`).join('')}</div>`);
+    deskTabs.clear();
+    showDeskTab();
+    updateDeskRegion('drawer', decs ? decDrawer(decs, decN) : '');
+  }
+
+  // Comment anchors keep the existing grid children, CSS selectors and tab order intact.
+  let deskAside;
+  const deskRegions = new Map(), deskTabs = new Map();
+  function mountDesk() {
+    inn.innerHTML = `<div class="cmp-game"><!--hud--><div class="cmp-grid"><div class="cmp-left"><!--turn--><!--seat--><!--ticket--><!--log--><!--run--></div><aside class="cmp-right"><!--head--><!--tab--></aside></div><!--drawer--></div>`;
+    deskAside = inn.querySelector('.cmp-right');
+    const anchors = document.createTreeWalker(inn, NodeFilter.SHOW_COMMENT);
+    for (let end; (end = anchors.nextNode());) deskRegions.set(end.data, { end, nodes: [] });
+  }
+  function updateDeskRegion(name, html) {
+    const region = deskRegions.get(name);
+    if (region.html === html) return;
+    const range = document.createRange();
+    range.setStartBefore(region.end);
+    const fragment = range.createContextualFragment(html);
+    // Local poll readings change frequently. Keep the selector and its keyboard focus.
+    const seat = name === 'seat' && region.nodes[0];
+    if (seat && fragment.firstElementChild && seat.querySelector('label').isEqualNode(fragment.querySelector('label'))) {
+      const fresh = fragment.firstElementChild;
+      for (const selector of ['.seat-pin-art', 'p', '.seat-pin-member']) {
+        const before = seat.querySelector(selector), after = fresh.querySelector(selector);
+        if (before && after && !before.isEqualNode(after)) before.replaceWith(after);
+        else if (before && !after) before.remove();
+        else if (!before && after) seat.insertBefore(after, selector === '.seat-pin-art' ? seat.firstChild : null);
+      }
+    } else {
+      region.nodes.forEach(node => node.remove());
+      region.nodes = Array.from(fragment.childNodes);
+      region.end.before(fragment);
+    }
+    region.html = html;
+  }
+  function deskPanel(tab) {
+    switch (tab) {
+      case 'map': return `<section class="cmp-fig rt-p rt-glance"><div class="glance"><div class="gl-map"><div id="cmpmapslot"></div></div></div><p class="cmp-note rt-mapnote">Tap or hover over a seat for its name; seats that changed hands this turn flash.</p></section>`;
+      case 'vote': return `<section class="cmp-fig rt-p rt-glance">${glance({ seats: st.poll.seats, nat: st.poll.nat, central: st.poll.central, inner: null, innerLab: '', chamberCap: 'Solid: seats in the poll. Faded: the 2025 result.' })}</section>`;
+      case 'polls': return `<section class="cmp-fig rt-p rt-polls">${pollTable()}</section>`;
+      case 'sen': return `<section class="cmp-fig rt-p rt-sen">${senateLivePanel()}</section>`;
+      case 'trail': return `<div class="rt-p rt-trail">${spotFig(0)}<section class="cmp-fig">${fig(0, 'The national mood', 'Signs show what each mood does for your side. Tap one for its effect.')}${spiritRows()}</section></div>`;
+    }
+  }
+  function showDeskTab() {
+    const tab = rtab();
+    if (!st.iron && !deskTabs.has(tab)) deskTabs.set(tab, deskPanel(tab));
+    updateDeskRegion('tab', st.iron ? '' : deskTabs.get(tab));
   }
   // campaign decisions live in a drawer on the right edge, with a tab that is always on screen
   let decOpen = false, decCat = 'all';
@@ -1635,7 +1679,22 @@
     countRun = st.result;
     const LK = st.result.likely, key = E.keyOf, seen = new Set(), gseen = new Set(), gains = []; let projected = false;
     const PNm = p => ({ ALP: 'Labor', LNP: 'Coalition', ONP: 'One Nation', GRN: 'Greens', IND: 'Independent', KAP: "Katter's Australian Party", DEM: 'Australian Democrats', OTH: 'Other' }[p] || p);
-    const tick = () => { const live = APP.replay.active(), done = live ? APP.replay.done() : null, tally = { ALP: 0, LNP: 0, ONP: 0, GRN: 0, IND: 0, KAP: 0, DEM: 0, OTH: 0 };
+    let previousCalls, previousSize = -1;
+    const tick = () => { const live = APP.replay.active(), done = live ? APP.replay.done() : null;
+      if (live && done === previousCalls && done.size === previousSize) return;
+      // A seek replaces the called-seat set, including seeks between equally sized tallies.
+      if (live && previousCalls && previousCalls !== done) {
+        seen.clear(); gseen.clear(); gains.length = 0; projected = false;
+        $('cntproj').hidden = true;
+        $('pinned-call').replaceChildren();
+        $('cntgrow')._n = -1;
+        $('cnttally')._was = {};
+        inn.querySelectorAll('#cntspots li').forEach(li => {
+          li.className = ''; li.querySelector('span').textContent = 'Counting…';
+        });
+      }
+      previousCalls = done; previousSize = done ? done.size : -1;
+      const tally = { ALP: 0, LNP: 0, ONP: 0, GRN: 0, IND: 0, KAP: 0, DEM: 0, OTH: 0 };
       LK.forEach((g, i) => { if (!done || done.has(i)) tally[key(g)]++; });
       { const box = $('cnttally'); if (box) { const ks = Object.keys(tally).filter(q => tally[q] || q === st.party).sort((a, b) => (b === st.party) - (a === st.party) || tally[b] - tally[a]).slice(0, 5), was = box._was || {};
         box.innerHTML = `<span class="ctl-k">${done ? `${done.size} of 150 called` : 'Every seat called'}</span>` + ks.map(q => `<span class="ctl-p${q === st.party ? ' me' : ''}${was[q] != null && was[q] !== tally[q] ? ' bump' : ''}" style="--pc:${PC(q)}"><b class="num">${tally[q]}</b><small>${esc(PNm(q))}${q === st.party ? ' · you' : ''}</small>${q === st.party ? `<i class="ctl-bar"><i style="width:${Math.min(100, tally[q] / 76 * 100).toFixed(1)}%"></i><u></u></i>` : ''}</span>`).join('');
@@ -1825,11 +1884,17 @@
     coach.el.querySelector('.coach-b').innerHTML = `<span class="kick">${n > 1 ? `Tip ${coach.i + 1} of ${n}` : 'Tip'}</span><b>${esc(h)}</b><p>${esc(d)}</p><div class="coach-acts"><button type="button" class="coach-skip" data-coach="skip">${n > 1 && coach.i < n - 1 ? 'Skip tips' : ''}</button><button type="button" class="coach-next" data-coach="next">${coach.i < n - 1 ? 'Next' : 'Got it'}</button></div>`;
     setTimeout(coachPlace, prefs.motion ? 380 : 30); coach.el.querySelector('.coach-next').focus({ preventScroll: true }); }
   function coachMaybe() { return; }
+  let renderCollection;
   function render() {
+    const previous = renderCollection;
+    renderCollection = {};
+    try { renderScreen(); } finally { renderCollection = previous; }
+  }
+  function renderScreen() {
     disconnectVGrid();
     if (window.CAMPAIGN_COLL && window.CAMPAIGN_COLL.disconnectBinderGrid) window.CAMPAIGN_COLL.disconnectBinderGrid();
     if (view !== 'store' && view !== 'select' && view !== 'ach' && view !== 'board' && view !== 'hall' && view !== 'binder' && view !== 'compare' && !st) view = 'select';
-    if (MAPEL && MAPEL.parentNode) MAPEL.parentNode.removeChild(MAPEL);
+    if (view !== 'game' && MAPEL) MAPEL.remove();
     giveBack(); if (view !== 'count') stopCount();
     if (view === 'game' && !fb && viewFor() === 'setup') view = 'setup';
     if (view === 'game' && !fb && viewFor() === 'tour') { view = 'tour'; if (!tourSel.length) { tourSel = (st.tour || []).slice(); tourHard = !!st.tourHard; } }
@@ -1839,16 +1904,29 @@
     const flipBefore = {}; inn.querySelectorAll('[data-flip]').forEach(el => { flipBefore[el.dataset.flip] = el.getBoundingClientRect(); });
     inn.className = 'cmp-in v-' + view;
     clearDoor();
-    inn.innerHTML = view === 'store' ? renderStore() : view === 'select' ? vSelect() : view === 'binder' && window.CAMPAIGN_COLL ? window.CAMPAIGN_COLL.renderBinder(collCtx()) : view === 'compare' && window.CAMPAIGN_COLL ? window.CAMPAIGN_COLL.renderCompare(collCtx()) : view === 'ach' ? vAch() : view === 'hall' ? vHall() : view === 'board' ? vBoard() : view === 'failed' ? vFailed() : view === 'night' ? vNight() : view === 'count' ? vCount() : view === 'setup' ? vSetup() : view === 'tour' ? vTour() : view === 'hung' ? vHung() : view === 'verdict' ? vVerdict() : vGame();
+    if (view === 'game') {
+      if (!sameView || !deskAside?.isConnected) mountDesk();
+      renderDesk();
+    } else {
+      deskRegions.clear();
+      deskTabs.clear();
+      deskAside = null;
+      inn.innerHTML = view === 'store' ? renderStore() : view === 'select' ? vSelect() : view === 'binder' && window.CAMPAIGN_COLL ? window.CAMPAIGN_COLL.renderBinder(collCtx()) : view === 'compare' && window.CAMPAIGN_COLL ? window.CAMPAIGN_COLL.renderCompare(collCtx()) : view === 'ach' ? vAch() : view === 'hall' ? vHall() : view === 'board' ? vBoard() : view === 'failed' ? vFailed() : view === 'night' ? vNight() : view === 'count' ? vCount() : view === 'setup' ? vSetup() : view === 'tour' ? vTour() : view === 'hung' ? vHung() : view === 'verdict' ? vVerdict() : '';
+    }
     if (window.SiteBar) SiteBar.infoize(inn);
     root.dataset.rim = A.rim().cls; root.classList.toggle('nomotion', !prefs.motion);
     const key = view + '|' + (view === 'game' ? (fb ? 'fb' + (st.log || []).length : 'c' + st.turn + (st.cur || '')) : '');
     inn.dataset.key = key; if (prefs.motion) { if (prevV) tweenVals(prevV); if (key !== prevKey) enter(sameView); }
-    { const chip = inn.querySelector('.ct-dust-chip b'), now = (coll().dust || 0); if (chip && prefs.motion && lastDust != null && lastDust !== now) dustTween(chip, lastDust, now); lastDust = now; }
+    const chip = inn.querySelector('.ct-dust-chip b');
+    if (chip) {
+      const now = coll().dust || 0;
+      if (prefs.motion && lastDust != null && lastDust !== now) dustTween(chip, lastDust, now);
+      lastDust = now;
+    } else lastDust = null;
     if (prefs.motion) flipAfter(flipBefore);
     if (view === 'game' && st) { weekCard(); shakeDrops(); }
     if (coach) coachEnd(true); setTimeout(coachMaybe, 0);
-    if (view === 'game') { paintMap(); startDoor(); animVote(); if (fb && prefs.motion) inn.querySelectorAll('.clip-flips .pd b.num').forEach(countUp); } if (view === 'tour') paintMap(); if (view === 'count') playCount(); if (view === 'verdict') { showArticle(); if (prefs.motion && key !== prevKey) inn.querySelectorAll('.fp-odds b.num').forEach((el, i) => setTimeout(() => countUp(el, 900), 250 + i * 60)); } if (view === 'board') fillBoard(); if (view === 'select') { applyLF(); if (key !== prevKey) deal(); } if (view === 'binder' && window.CAMPAIGN_COLL && window.CAMPAIGN_COLL.mountBinderGrid) window.CAMPAIGN_COLL.mountBinderGrid(root, inn, collCtx());
+    if (view === 'game') { paintMap(); startDoor(); if (key !== prevKey) { animVote(); if (fb && prefs.motion) inn.querySelectorAll('.clip-flips .pd b.num').forEach(el => countUp(el)); } } if (view === 'tour') paintMap(); if (view === 'count') playCount(); if (view === 'verdict') { showArticle(); if (prefs.motion && key !== prevKey) inn.querySelectorAll('.fp-odds b.num').forEach((el, i) => setTimeout(() => countUp(el, 900), 250 + i * 60)); } if (view === 'board') fillBoard(); if (view === 'select') { applyLF(); if (key !== prevKey) deal(); } if (view === 'binder' && window.CAMPAIGN_COLL && window.CAMPAIGN_COLL.mountBinderGrid) window.CAMPAIGN_COLL.mountBinderGrid(root, inn, collCtx());
     lockbar();
   }
 
@@ -2024,6 +2102,10 @@
     return ids;
   };
   function coll() {
+    if (!renderCollection) return readCollection();
+    return renderCollection.state ||= readCollection();
+  }
+  function readCollection() {
     let raw = null; try { raw = JSON.parse(localStorage.getItem(CKEY) || 'null'); } catch (e) {}
     if (EC) {
       const res = EC.ensureCardState(raw, starters(), E.hall(), achCount());
@@ -2034,7 +2116,7 @@
     if (!raw || typeof raw !== 'object') { raw = { owned: {}, opened: 0, dust: 0, foil: {}, crafted: {} }; E.hall().forEach(x => { if (x.leader) raw.owned[x.leader] = raw.owned[x.leader] || Date.now(); }); ch = true; }
     raw.owned = raw.owned || {}; starters().forEach(id => { if (!raw.owned[id]) { raw.owned[id] = 1; ch = true; } }); if (ch) collSave(raw); return raw;
   }
-  function collSave(c) { try { localStorage.setItem(CKEY, JSON.stringify(c)); } catch (e) {} }
+  function collSave(c) { try { localStorage.setItem(CKEY, JSON.stringify(c)); if (renderCollection) renderCollection.state = c; } catch (e) {} }
   const owns = id => !!coll().owned[id];
   const rarOfId = id => { const g = ((window.TIERLIST || {}).leaders || []).find(x => x.id === id); return g ? g.grade : 'N'; };
   // a banner and an honour at 25, 50, 75 and 100 per cent of the standard collection
@@ -2549,7 +2631,7 @@
   root.addEventListener('input', e => { if (e.target.id === 'ldrq') { ldrQ = e.target.value; applyLF(); return; } if (window.CAMPAIGN_COLL && window.CAMPAIGN_COLL.handleInput(e.target, inn, collCtx())) return; });
   root.addEventListener('change', e => { if (e.target.matches('[data-seat-pin]')) {
       const seat = (st.spot || []).find(x => x.i === Number(e.target.value));
-      if (seat) { st.pinnedSeat = seat.i; E.save(st); const box = e.target.closest('.seat-dispatch'); box.outerHTML = seatDispatch(); inn.querySelector('[data-seat-pin]')?.focus({ preventScroll: true }); }
+      if (seat) { st.pinnedSeat = seat.i; E.save(st); const box = e.target.closest('.seat-dispatch'); if (view === 'game') updateDeskRegion('seat', seatDispatch()); else box.outerHTML = seatDispatch(); inn.querySelector('[data-seat-pin]')?.focus({ preventScroll: true }); }
       return;
     } if (e.target.id === 'achl') { achL = e.target.value; render(); const f = $('achl'); if (f) f.focus(); return; } if (e.target.id === 'cmpscen') { prefs.scen = e.target.value; savePrefs(); render(); const f = $('cmpscen'); if (f) f.focus(); return; } if (window.CAMPAIGN_COLL && window.CAMPAIGN_COLL.handleChange(e.target, collCtx(), collApi)) return; });
   root.addEventListener('click', e => {
@@ -2564,7 +2646,19 @@
     if (b.dataset.dcat) { setDecCat(b.dataset.dcat); return; }
     if (b.dataset.achv) { const id = b.dataset.achv; achOpen = achOpen === id ? null : id; const y = root.scrollTop; render(); root.scrollTop = y; const d = inn.querySelector('.ach-detail'); if (d) d.scrollIntoView({ block: 'nearest', behavior: prefs.motion ? 'smooth' : 'auto' }); const tile = inn.querySelector(`.medal-tile[data-achv="${id}"]`); if (tile) tile.focus({ preventScroll: true }); return; }
     if (b.dataset.lb) { lbTab = b.dataset.lb; render(); return; }
-    if (b.classList.contains('rt-tab')) { prefs.rtab = b.dataset.rt; savePrefs(); const as = inn.querySelector('.cmp-right'); if (as) as.dataset.rt = prefs.rtab; inn.querySelectorAll('.rt-tab').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); }); return; }
+    if (b.classList.contains('rt-tab')) {
+      prefs.rtab = b.dataset.rt;
+      savePrefs();
+      deskAside.dataset.rt = prefs.rtab;
+      deskAside.querySelectorAll('.rt-tab').forEach(tab => {
+        tab.classList.toggle('on', tab === b);
+        tab.setAttribute('aria-selected', tab === b);
+      });
+      showDeskTab();
+      if (window.SiteBar) SiteBar.infoize(deskAside);
+      if (prefs.rtab === 'map') paintMap();
+      return;
+    }
     if (b.dataset.lp) { prefs.party = b.dataset.lp; savePrefs(); inn.querySelectorAll('[data-lp]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); }); applyLF(); deal(); return; }
     if (b.dataset.lf) { const FP = { left: 'ALP', right: 'ALP', mod: 'LNP', natright: 'LNP', centre: 'LNP', nationals: 'LNP', vault: 'all' }; if (FP[b.dataset.lf] && ((FP[b.dataset.lf] === 'all' && prefs.party !== 'all') || (C.PARTIES[prefs.party] && prefs.party !== FP[b.dataset.lf]))) { prefs.party = FP[b.dataset.lf]; savePrefs(); inn.querySelectorAll('[data-lp]').forEach(x => { const on = x.dataset.lp === prefs.party; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); }); }
       ldrF = b.dataset.lf; inn.querySelectorAll('[data-lf]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); applyLF(); return; }

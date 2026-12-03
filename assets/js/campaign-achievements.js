@@ -253,8 +253,12 @@ window.CAMPAIGN_ACH = (() => {
     list.forEach(a => { if (!order.has(a)) { a.part = a.part || 'The campaign'; order.set(a, n++); } });
     list.sort((x, y) => order.get(x) - order.get(y)); })();
   // secret-vault honours stay hidden until their faction is unlocked; all other honours are shown openly
-  const isVisible = a => { if (!a || !a.hiddenUntil) return true; const u = window.CAMPAIGN_ECON && window.CAMPAIGN_ECON.browserUnlockedMap ? window.CAMPAIGN_ECON.browserUnlockedMap() : {}; return !!u[a.hiddenUntil]; };
-  const visibleList = () => list.filter(isVisible);
+  const unlockedFactions = () => window.CAMPAIGN_ECON?.browserUnlockedMap?.() || {};
+  const isVisible = a => !a?.hiddenUntil || !!unlockedFactions()[a.hiddenUntil];
+  const visibleList = () => {
+    const unlocked = unlockedFactions();
+    return list.filter(a => !a.hiddenUntil || unlocked[a.hiddenUntil]);
+  };
   list.forEach(a => { a.secret = false; });
   const get = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } };
   function check(st, r) {
@@ -272,8 +276,8 @@ window.CAMPAIGN_ACH = (() => {
   function reset() { try { localStorage.removeItem(KEY); } catch (e) {} }
   // honours points: 10 each, 25 for the hard ones, 5 more for a secret; totals unlock medal rims
   const pts = a => (a.hard ? 25 : 10) + (a.secret ? 5 : 0);
-  function points() { const g = get(); return visibleList().filter(a => g[a.id]).reduce((t, a) => t + pts(a), 0); }
+  function points(visible = visibleList()) { const g = get(); return visible.filter(a => g[a.id]).reduce((t, a) => t + pts(a), 0); }
   const RIMS = [[0, 'Plain', 'plain'], [150, 'Bronze rim', 'bronze'], [400, 'Silver rim', 'silver'], [800, 'Gold rim', 'gold'], [1300, 'Enamel rim', 'enamel']];
-  function rim() { const p = points(), vl = visibleList(); let r = RIMS[0]; RIMS.forEach(x => { if (p >= x[0]) r = x; }); const nx = RIMS.find(x => x[0] > p); return { pts: p, n: r[1], cls: r[2], next: nx ? { at: nx[0], n: nx[1] } : null, max: vl.reduce((t, a) => t + pts(a), 0) }; }
+  function rim() { const vl = visibleList(), p = points(vl); let r = RIMS[0]; RIMS.forEach(x => { if (p >= x[0]) r = x; }); const nx = RIMS.find(x => x[0] > p); return { pts: p, n: r[1], cls: r[2], next: nx ? { at: nx[0], n: nx[1] } : null, max: vl.reduce((t, a) => t + pts(a), 0) }; }
   return { list, visibleList, isVisible, get, check, checkColl, collPct, COLL, reset, why, met, pts, points, rim, RIMS };
 })();
