@@ -502,7 +502,7 @@ function sync(){
 let seed=1, timer=null, LS=null, RUNNO=0; const BYSALT=(Math.random()*4294967296)>>>0;   // byline rotation: different reporters each visit and each run
 // sandbox changes wait for "Run again": nothing re-simulates until the reader asks
 let PENDING=false;
-function schedule(){PENDING=true;$('run').classList.add('pending');$('run').textContent='Run with changes';$('pendmsg').hidden=false;}
+function schedule(){PENDING=true;$('sbx-run').disabled=false;$('run').classList.add('pending');$('run').textContent='Run with changes';$('pendmsg').hidden=false;}
 function settings(){
   const d={g:S.d.slice(),oth:0}; const add5=(v,f)=>{v.forEach((x,i)=>{if(i<4)d.g[i]+=x*f;else d.oth+=x*f;});}; let coa=S.coaON, err=S.err, bigP=S.big, bigX=2, days=DATA.days, flow=1, split=S.split;
   EV.forEach(e=>{const o=e.eff[S.ev[e.name]]; if(!o) return;
@@ -555,7 +555,7 @@ function runForecast(id, options, complete) {
     worker.postMessage({ id, model: D, settings: options });
   } catch { fallback(); }
 }
-function go(){tbMember();PENDING=false;$('run').classList.remove('pending');$('run').textContent='Run again';$('pendmsg').hidden=true;if(REPLAY){cancelAnimationFrame(REPLAY.raf);REPLAY=null;$("replay").hidden=true;$("replaybtn").innerHTML=ICON("play")+" Replay results night";}
+function go(){tbMember();PENDING=false;$('sbx-run').disabled=true;$('sbx-skip').disabled=true;$('run').classList.remove('pending');$('run').textContent='Run again';$('pendmsg').hidden=true;if(REPLAY){cancelAnimationFrame(REPLAY.raf);REPLAY=null;$("replay").hidden=true;$("replaybtn").innerHTML=ICON("play")+" Replay results night";}
   $('status').textContent='Simulating '+nf(S.trials)+' elections...';
   const id = ++forecastId;
   forecastWorker?.terminate();
@@ -2302,7 +2302,7 @@ function replayStart(auto){if(REPLAY){replaySkip();return;}
   const plan=callPlan();
   const lastAt=Math.max(...plan.map(p=>p.at));
   let sp=1;try{sp=+localStorage.getItem('livespeed')||1;}catch(e){}
-  REPLAY={speed:sp,R0:R,done:new Set(),plan,raf:0,last:-1,lead:new Map(),sig:'',feed:[],queue:[],feedT:0,stage:'night',lastAt,tm:T0,t0:performance.now(),seg0:T0,seg1:T1,segMs:(ANIM?NIGHT_MS:4000)/sp};markSpeed();
+  REPLAY={speed:sp,R0:R,done:new Set(),plan,raf:0,last:-1,lead:new Map(),sig:'',feed:[],queue:[],feedT:0,stage:'night',lastAt,tm:T0,t0:performance.now(),seg0:T0,seg1:T1,segMs:(ANIM?NIGHT_MS:4000)/sp};$('sbx-skip').disabled=false;markSpeed();
   $('rfeed').innerHTML='';$('replay').hidden=false;$('rcont').hidden=true;$('replaybtn').innerHTML=ICON('skip')+' Skip to results';
   $('rprog').style.width='0%';$('rtally').textContent='Waiting for the first results';$('rsub').textContent='Polls are closing';
   if(!auto)$('h-map').scrollIntoView({behavior:ANIM?'smooth':'auto',block:'start'});
@@ -2395,7 +2395,7 @@ function whatIf(i,x,y){const RP=REPLAY;if(!RP)return;const R0=RP.R0,s=D.seats[i]
     RP.queue.unshift(`<span class="rcall">WHAT IF</span> ${s.n}: <span style="color:${mapCol(s,g,b)}">${mapName(s,g,b)}</span>${old!==g?` instead of ${mapName(s,old,b)}`:''}`);drawMap();liveRender();}));}
 function replayContinue(){const RP=REPLAY;if(!RP||RP.stage!=='paused')return;RP.stage='post';$('rcont').hidden=true;RP.proj=RP.proj||0;
   RP.seg0=RP.tm;RP.seg1=RP.lastAt+5;RP.segMs=ANIM?POST_MS:2500;RP.t0=performance.now();RP.raf=requestAnimationFrame(replayStep);}
-function replayFinish(){const RP=REPLAY;if(!RP)return;$('whatif').hidden=true;cancelAnimationFrame(RP.raf);REPLAY=null;
+function replayFinish(){const RP=REPLAY;if(!RP)return;$('sbx-skip').disabled=true;$('whatif').hidden=true;cancelAnimationFrame(RP.raf);REPLAY=null;
   $('replay').hidden=true;$('replaybtn').innerHTML=ICON('play')+' Replay results night';R=RP.R0;render();if(window.APP&&APP.onReplayEnd){try{APP.onReplayEnd();}catch(e){console.error(e);}}}
 function replaySkip(){replayFinish();}
 function replayStop(){replayFinish();}
@@ -2497,7 +2497,7 @@ function cabTiles(){const el=$('dsub-cab');if(!el)return;const hseat=n=>D.seats.
   const T=[['cab','Cabinet',grp(CABINET,'all')],['shad','Shadow cabinet',grp(SHADOW,'all')],['xb','House crossbench',grp(xbRows,'house')],['sen','Senators up in 2028',sen]];
   const sn=n=>n.split(' ').slice(-1)[0];
   el.innerHTML=`<span class="cabtiles">${T.map(([k,l,s])=>{const f=s.n?s.lost.length/s.n:0;return `<button type="button" class="ctile${s.lost.length?' hurt':''}" data-c="${k}"><span class="ctlab">${l}</span><span class="ctn"><b>${s.lost.length}</b> of ${s.n} lose their seat${s.n===1?'':'s'}</span><span class="ctb"><i style="width:${(f*100).toFixed(1)}%"></i><i class="rk" style="width:${(s.n?s.risk/s.n*100:0).toFixed(1)}%"></i></span><span class="ctw">${s.lost.length?s.lost.slice(0,3).map(sn).join(', ')+(s.lost.length>3?` +${s.lost.length-3}`:''):s.risk?`${s.risk} at risk`:'All safe'}</span></button>`;}).join('')}</span>`;
-  el.querySelectorAll('.ctile').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const d=b.closest('details');d.open=true;const ch=document.querySelector(`.cabsw .chip[data-c="${b.dataset.c}"]`);if(ch)ch.click();}));}
+  el.querySelectorAll('.ctile').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const d=b.closest('details');if(d.open&&CABV===b.dataset.c){d.open=false;return;}d.open=true;const ch=document.querySelector(`.cabsw .chip[data-c="${b.dataset.c}"]`);if(ch)ch.click();}));}
 function senRow(sn,who){const ST={NSW:'New South Wales',VIC:'Victoria',QLD:'Queensland',WA:'Western Australia',SA:'South Australia',TAS:'Tasmania',ACT:'the ACT',NT:'the Northern Territory'};
   const F=senFate(sn),gn=g=>S2.groups[g]?S2.groups[g].n:'';
   if(F.cont)return `<tr class="sen"><td>${who}</td><td>Senator for ${ST[sn.st]}</td><td colspan="4" class="status">Term runs to 2031, so not up in 2028</td><td><span class="cabtag sen">Continues</span></td></tr>`;
@@ -2996,6 +2996,8 @@ sync(); go();
     if(save)try{localStorage.setItem('sbxOpen',o?'1':'0');}catch(e){}};
   let init=null;try{init=localStorage.getItem('sbxOpen');}catch(e){}
   set(init==null?mq.matches:init==='1',false);
+  $('sbx-run').addEventListener('click',()=>$('run').click());
+  $('sbx-skip').addEventListener('click',replaySkip);
   tab.addEventListener('click',()=>set(sb.dataset.open!=='1',true));
   scrim.addEventListener('click',()=>set(false,true));
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sb.dataset.open==='1'&&!mq.matches){set(false,true);tab.focus();}});

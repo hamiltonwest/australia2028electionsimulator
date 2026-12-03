@@ -666,7 +666,12 @@ figure.swing{position:relative}.infotip{position:static;display:inline-block;mar
 .sbx-in .grp{border-top:1px solid var(--rule)}
 .sbx-in .grp summary{font:600 12px var(--mono);letter-spacing:.14em}
 /* the tab: a folded edge of newsprint with the section name set vertically */
-.sbx-tab{position:absolute;left:100%;top:132px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 0 14px;width:36px;margin-left:4px;
+.sbx-dock{position:absolute;left:100%;top:min(132px,16vh);margin-left:4px;display:flex;flex-direction:column;align-items:stretch;gap:4px}
+.sbx-quick{display:flex;flex-direction:column;gap:2px}
+.sbx-quick button{display:grid;place-content:center;gap:2px;width:36px;min-height:36px;padding:2px;border:1px solid var(--rule);border-left:0;border-radius:0 3px 3px 0;background:var(--field);color:var(--accent);cursor:pointer;font:600 10px/1.1 var(--mono)}
+.sbx-quick button:enabled:hover,.sbx-quick button:focus-visible{background:var(--accent);color:var(--bg)}
+.sbx-quick button:disabled{color:var(--muted);background:var(--soft);cursor:default}
+.sbx-tab{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 0 14px;width:36px;
   background:var(--ink);color:var(--bg);border:0;border-radius:0 4px 4px 0;cursor:pointer;font:600 11.5px var(--mono);letter-spacing:.2em;text-transform:uppercase;box-shadow:3px 2px 0 var(--accent)}
 .sbx-tab .sbx-tablabel{writing-mode:vertical-rl;transform:rotate(180deg)}
 .sbx-tab .sbx-arrow{font-size:14px;letter-spacing:0;transition:transform .25s}
@@ -684,7 +689,10 @@ body:has(#run.pending) .sbx-tab:hover::after{background:var(--bg)}
 /* simulator:start */
 /* phones: the tab becomes a button pinned to the bottom of the screen */
 @media (max-width:700px){.sbx{--sbw:calc(100vw - 52px)}.sbx[data-open="1"] .sbx-tablabel{display:none}.sbx[data-open="1"] .sbx-tab{padding:11px 12px}
-  .sbx-tab{top:auto;bottom:18px;width:auto;flex-direction:row;padding:11px 14px;border-radius:0 99px 99px 0;margin-left:0}
+  .sbx-dock{top:auto;bottom:max(18px,env(safe-area-inset-bottom));margin-left:0;flex-direction:row}
+  .sbx-quick{flex-direction:row}.sbx-quick button{width:44px;min-height:44px;border:1px solid var(--rule);border-radius:4px}
+  .sbx[data-open="1"] .sbx-quick{position:absolute;right:100%;padding-right:6px}
+  .sbx-tab{width:auto;flex-direction:row;padding:11px 14px;border-radius:0 99px 99px 0;margin-left:0}
   .sbx-tab .sbx-tablabel{writing-mode:horizontal-tb;transform:none}.sbx-in{padding-bottom:90px}}
 /* simulator:end */
 @media (prefers-reduced-motion:reduce){.sbx,.sbx-tab .sbx-arrow,body{transition:none!important}}
