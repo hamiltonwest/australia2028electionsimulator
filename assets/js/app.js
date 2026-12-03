@@ -513,15 +513,69 @@ function settings(){
     const cur=DATA.leaders.find(x=>x.party===p&&x.sel); trApply(p,l.name,f); if(cur) trApply(p,cur.name,-f); if(l.sen) Object.entries(l.sen).forEach(([st,v])=>{const k=S2.states.indexOf(st);if(k>=0)(senBoost[k]=senBoost[k]||[]).push([SK.indexOf(l.party==='Community Strong'?'CSA':l.party),v]);});});
   return {pErr:S.pErr, d, coaON:Math.min(0.95,Math.max(0.05,coa)), errScale:err, flowScale:flow, bigP, bigX, days, trials:S.trials, seed, onBias:0, mrpW:S.mrpW, regFlows:S.regf!==0, split:!!split, demo:S.demo.filter(r=>r.amt).concat(trRules), pf:S.pf, seatAdj:TBW(), senD:S.senD, dd:!!S.dd, called:S.called, libD, natD, senBoost, seeds:seedsFor(S), lcOv:lcOvFor(S), dfac:DATA.dfac.map((f,k)=>({i:k,v:S.dfac[k],load:f.load,one:f.one})).filter(f=>f.v)};
 }
+let forecastId = 0, forecastWorker = null;
+let sandboxVisible = !document.documentElement.classList.contains('fr-on') && !/^#(?:campaign$|play=)/.test(location.hash);
+let deferredResult = false;
+function displayForecast() {
+  deferredResult = false;
+  render();
+  if (mapBuilt && !window.NOLIVE && !$('skiplive').checked) replayStart(true);
+}
+function openSandbox() {
+  sandboxVisible = true;
+  if (deferredResult && R) displayForecast();
+}
+function runForecast(id, options, complete) {
+  function fallback() {
+    if (id !== forecastId) return;
+    forecastWorker?.terminate();
+    forecastWorker = null;
+    complete(ENGINE.simulate(D, options));
+  }
+  try {
+    const worker = new Worker('assets/js/forecast-worker.js');
+    forecastWorker = worker;
+    worker.onerror = fallback;
+    worker.onmessageerror = fallback;
+    worker.onmessage = ({ data }) => {
+      if (data.id !== forecastId) return;
+      worker.terminate();
+      forecastWorker = null;
+      for (const flow of new Set(data.result.cargs.map(args => args[0]))) Object.setPrototypeOf(flow, D);
+      complete(data.result);
+    };
+    worker.postMessage({ id, model: D, settings: options });
+  } catch { fallback(); }
+}
 function go(){tbMember();PENDING=false;$('run').classList.remove('pending');$('run').textContent='Run again';$('pendmsg').hidden=true;if(REPLAY){cancelAnimationFrame(REPLAY.raf);REPLAY=null;$("replay").hidden=true;$("replaybtn").innerHTML=ICON("play")+" Replay results night";}
   $('status').textContent='Simulating '+nf(S.trials)+' elections...';
-  requestAnimationFrame(()=>setTimeout(()=>{const t=performance.now();LS=settings();applySplit(LS.split);applyCind(S.cind);applyName(S.cname||0);R=ENGINE.simulate(D,LS);RUNNO++;
-    const baseline = JSON.stringify(S) === JSON.stringify(BASE);
-    const scenario = baseline ? 'Current polls baseline' : S.preset && S.preset !== BASE.preset ? 'Your scenario · ' + S.preset : 'Your scenario';
-    R.forecastSource = scenario + ' · Baseline polls to ' + (S.pollBaseline || nationalPolls).cutoff;
-    $('forecast-source').textContent = R.forecastSource;
-    $('status').textContent=nf(S.trials)+' simulations in '+((performance.now()-t)/1000).toFixed(1)+' s'+(baseline?' · baseline':' · sandbox changes active');
-    render();if(mapBuilt&&!window.NOLIVE&&!$('skiplive').checked)replayStart(true);if(window.APP&&APP._after){const f=APP._after;APP._after=null;try{f();}catch(e){console.error(e);}}},20));
+  const id = ++forecastId;
+  forecastWorker?.terminate();
+  forecastWorker = null;
+  const onComplete = window.APP?._after;
+  if (onComplete) APP._after = null;
+  requestAnimationFrame(() => setTimeout(() => {
+    if (id !== forecastId) return;
+    const t = performance.now(), options = settings(), scenarioState = JSON.parse(JSON.stringify(S));
+    applySplit(options.split); applyCind(S.cind); applyName(S.cname || 0);
+    runForecast(id, options, result => {
+      const editable = S;
+      S = scenarioState;
+      try {
+        LS = options;
+        R = result;
+        RUNNO++;
+        const baseline = JSON.stringify(S) === JSON.stringify(BASE);
+        const scenario = baseline ? 'Current polls baseline' : S.preset && S.preset !== BASE.preset ? 'Your scenario · ' + S.preset : 'Your scenario';
+        R.forecastSource = scenario + ' · Baseline polls to ' + (S.pollBaseline || nationalPolls).cutoff;
+        $('forecast-source').textContent = R.forecastSource;
+        $('status').textContent=nf(S.trials)+' simulations in '+((performance.now()-t)/1000).toFixed(1)+' s'+(baseline?' · baseline':' · sandbox changes active');
+        if (sandboxVisible || onComplete) displayForecast();
+        else deferredResult = true;
+      } finally { S = editable; }
+      if (onComplete) onComplete();
+    });
+  }, 20));
 }
 const pct = v => v>=0.995?'>99%':v<0.005?'<1%':Math.round(v*100)+'%';
 // figure numbers follow the order figures appear on the page
@@ -1989,8 +2043,32 @@ function article(){
   let story=REPLAY?`<div class="newsload" role="status"><span class="spin" aria-hidden="true"></span><b>XYZ News</b><span>The full report will be published once every seat has been called.</span><small>${REPLAY.done.size} of 150 seats called</small></div>`:(SPLIT?libText(story0):story0).replace(/§COA§/g,'Coalition');
   if(S.cname){const nm=CNAMES[S.cname]||CNAMES[0];
     story=story.replace(/(^|[.!?]\s+|>\s*)?(Community Strong Australia|Community Strong)/g,(m,pre,w)=>{let r=w==='Community Strong Australia'?nm[1]:nm[2];r=pre!=null?r.replace(/^the /,'The '):r.replace(/^The /,'the ');return (pre||'')+r;});}
-  $('article').innerHTML=`<div class="sechead"><div class="kicker">The result · as it would be reported</div><h2 class="art" id="h-art">The morning after</h2><p class="figcap">The encyclopedia entry and the XYZ News report, both written from this run of the simulation.</p></div>${box}${story}
-   <h3 class="art">Projected results</h3><div style="overflow-x:auto"><table class="dtable rtab"><thead><tr><th class="l" colspan="3">Party</th><th>Votes</th><th>First pref.</th><th>Swing</th><th>Seats (middle)</th><th>Range (90%)</th><th>Most likely</th><th>Change</th></tr></thead><tbody>
+  const articleEl = $('article');
+  const livePanel = REPLAY && articleEl.querySelector('.newsload');
+  if (livePanel) {
+    articleEl.querySelector('.qf').outerHTML = box;
+  } else {
+    articleEl.innerHTML = `<div class="sechead"><div class="kicker">The result · as it would be reported</div><h2 class="art" id="h-art">The morning after</h2><p class="figcap">The encyclopedia entry and the XYZ News report, both written from this run of the simulation.</p></div>${box}${story}`;
+  }
+  if (REPLAY) {
+    const panel = articleEl.querySelector('.newsload');
+    const count = REPLAY.done.size;
+    const totals = c.slice();
+    if (SPLIT) { totals[1] += totals[NATI]; totals[NATI] = 0; }
+    const high = Math.max(...totals);
+    const leaders = totals.flatMap((v, j) => v === high ? [j] : []);
+    const leader = leaders.length === 1 ? leaders[0] : null;
+    const name = leader === 1 && SPLIT ? 'Coalition' : P[leader]?.n;
+    const headline = !count ? 'Waiting for the first seat call.'
+      : leader == null ? 'The lead is tied in seats called.'
+      : high >= 76 ? name + ' has secured a House majority.'
+      : name + ' leads in seats called.';
+    const label = panel.querySelector('b');
+    if (label.textContent !== 'XYZ News · ' + headline) label.textContent = 'XYZ News · ' + headline;
+    panel.querySelector('small').textContent = count + ' of 150 seats called';
+  }
+  $('restab').innerHTML = `
+   <div style="overflow-x:auto"><table class="dtable rtab"><thead><tr><th class="l" colspan="3">Party</th><th>Votes</th><th>First pref.</th><th>Swing</th><th>Seats (middle)</th><th>Range (90%)</th><th>Most likely</th><th>Change</th></tr></thead><tbody>
    ${(()=>{const sw2=v=>v>0?`<span class="up">▲ ${(v*100).toFixed(2)} pp</span>`:v<0?`<span class="dn">▼ ${(-v*100).toFixed(2)} pp</span>`:'0.00 pp';
      // the Coalition broken into its parties: first preferences by which party's candidate stood, seats by which party won them
      const subOf=(st,comp)=>st.st==='QLD'?'LNP':st.st==='NT'?'CLP':comp===2?'NAT':'LIB',SUBK=['LIB','LNP','NAT','CLP'],sv={},sv0={},sc={},sl={};SUBK.forEach(k=>{sv[k]=0;sv0[k]=0;sc[k]=0;sl[k]=0;});let Wt=0;
@@ -2001,7 +2079,6 @@ function article(){
      const subs=()=>SUBK.filter(k=>sv[k]>0||sc[k]>0).map(k=>`<tr class="subrow"><td class="stp" style="background:${rv0(COASUB[k][1])}"></td><td class="l">${COASUB[k][0]}</td><td>${nf(Math.round(sv[k]/100))}</td><td>${(sv[k]/Wt).toFixed(2)}%</td><td>${sw2((sv[k]-sv0[k])/Wt/100)}</td><td></td><td></td><td>${sc[k]}</td><td>${sg(sc[k]-sl[k])}</td></tr>`).join('');
      return P.map((g,j)=>j).filter(j=>DATA.prim25[j]>0||c[j]>0).sort((a,b)=>c[b]-c[a]||nat[b]-nat[a]).map(j=>row(j)+(!SPLIT&&j===1?subs():'')).join('');})()}
    <tr class="tot"><td class="l" colspan="3">Total</td><td>${nf(Math.round(D.seats.reduce((a,s)=>a+s.fv,0)))}</td><td>100%</td><td></td><td></td><td></td><td>150</td><td></td></tr></tbody></table></div>`;
-  {const h3=[...$('article').querySelectorAll('h3.art')].find(h=>h.textContent==='Projected results');if(h3&&$('restab')){const tb=h3.nextElementSibling;h3.remove();$('restab').replaceChildren(tb);}}
   newsTabs();newsHover();
 }
 // ---- section tabs: a slim sticky bar to jump between the report's cards
@@ -2187,7 +2264,7 @@ let REPLAY=null;
 // "Continue counting" (later days). The news report stays blank until every seat is called; the infobox fills in as seats fall.
 const NIGHT_MS=95000, POST_MS=26000, FEED_MS=1600;
 function liveR(){const R0=REPLAY.R0,cnt=new Array(NG).fill(0);REPLAY.done.forEach(i=>cnt[R0.likely[i]]++);const RR=Object.create(R0);RR.likeCount=cnt;return RR;}
-function liveRender(){if(!REPLAY)return;const R0=REPLAY.R0;R=liveR();try{chamber();article();renumberFigs();swingometer();
+function liveRender(){if(!REPLAY)return;const R0=REPLAY.R0;R=liveR();try{chamber();article();swingometer();
     {// odds tiles move from the pre-election chance towards the result as seats are called; a party past 76 is certain
      const c=R.likeCount,f=Math.pow(REPLAY.done.size/150,1.6),cw=c[0]>=76?'A':(c[1]+(SPLIT?c[NATI]:0))>=76?'C':null,fin=R0.likeCount,out=fin[0]>=76?'A':(fin[1]+(SPLIT?fin[NATI]:0))>=76?'C':'H',
        pv=k=>cw?(cw===k?1:0):R0['p'+k]*(1-f)+(out===k?1:0)*f;tickTo($('pA'),pct(pv('A')));tickTo($('pH'),pct(pv('H')));tickTo($('pC'),pct(pv('C')));}
@@ -3036,7 +3113,7 @@ window.APP={BASE,D,P,NATI,LP,DATA,phOf,FAC,FACN,HELDBY,HELD,SENATE,phCred:n=>PHC
   replay:{start(){if(!REPLAY&&R)replayStart(true);},skip(){if(REPLAY)replaySkip();},active:()=>!!REPLAY,done:()=>REPLAY?REPLAY.done:null,lead:()=>REPLAY?REPLAY.lead:null},
   article(){if(REPLAY||!R)return;article();},
   withS(x,fn){const k=S;S=x;try{return fn();}finally{S=k;}},
-  ldrCands, closestSeats, randCand, PH_CAND, sync, go, settings, tpp:()=>tppPair(0,1), registerVaultLeaders, registerPhotos,
+  ldrCands, closestSeats, randCand, PH_CAND, sync, go, openSandbox, settings, tpp:()=>tppPair(0,1), registerVaultLeaders, registerPhotos,
   // the three two-party contests as the sandbox counts them (Labor v Coalition is the swingometer's figure)
   senBefore:S2.before, shareImage:o=>shareImage(o),
   tpps(){if(!R)return null;return {ac:twoPP().a*100,ao:tppPair(0,3)*100,co:tppPair(1,3)*100};},

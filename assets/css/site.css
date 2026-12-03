@@ -178,6 +178,7 @@ details.sub>.stack{margin-top:10px}
 .ctl .desc{margin:2px 0 0;color:var(--muted);font-size:12px;line-height:1.4}
 .ctl label{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.ctl label output{flex:none}
 
+/* simulator:start */
 /* Wikipedia infobox look-alike */
 .infobox,.infobox table{min-width:0}
 .qf{float:right;clear:right;margin:0 0 12px 18px;width:470px;max-width:100%}
@@ -218,7 +219,9 @@ details.sub>.stack{margin-top:10px}
   .qfclose{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--ib-line);color:var(--ib-ink);padding:10px 12px;font:15px -apple-system,Arial,sans-serif;cursor:pointer}
 }
 .toprow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.themebtn{flex:none;font-size:13px;padding:6px 12px;margin-top:6px}
+/* simulator:end */
 .ptrack{width:100%;height:auto;display:block}.pleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-top:6px}.pleg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+/* simulator:start */
 .tct{border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--panel);border-radius:8px;padding:14px 16px;margin:6px 0 14px;overflow:hidden}
 .tct-k{font:600 12px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}.tct-h{font:700 20px var(--display);margin:2px 0 6px;color:var(--ink)}
 .tct p{margin:0;line-height:1.6;color:var(--ink)}.tct .tct-p{margin-top:8px;color:var(--ink);font-style:italic}.tct .tct-p:empty{display:none}
@@ -478,6 +481,7 @@ details.intab>summary{pointer-events:none;margin-bottom:4px}details.intab>summar
 .tnum{display:flex;justify-content:space-between;gap:10px;margin-top:3px;font-size:12.5px;white-space:nowrap}.tnum b{display:inline;font-size:13px}
 #mapsvg .cell{cursor:pointer}
 
+/* simulator:end */
 /* ===== Broadsheet edition: newsprint by day, night edition in dark mode ===== */
 :root{
   --bg:#f4efe4; --panel:#f4efe4; --field:#fbf8f1; --ink:#1a1814; --muted:#5f584a; --line:#cfc4ab; --soft:#e7dfcc; --accent:#9b1c24; --empty:#d6ccb6; --rule:#1a1814;
@@ -573,6 +577,7 @@ figure.swing{position:relative}.infotip{position:static;display:inline-block;mar
 .swingnote{margin:10px 0 0;padding:10px 12px;border:1px solid var(--rule);border-left-width:4px;font-size:14.5px;line-height:1.5;background:var(--field)}.swingnote b{display:block;font-family:var(--display);font-size:16px;margin-bottom:4px}
 .sechead{display:grid;gap:2px;margin-bottom:14px}.sechead .figcap{margin-top:4px}
 .figcap{margin:8px 0 0;font:italic 15px/1.45 var(--body);color:var(--muted)}.figcap .fig{font-style:normal}.figcap b{color:var(--ink)}
+/* simulator:start */
 /* map: region links and atlas insets */
 .regions{margin-top:8px;align-items:center}.regions .fig{margin-right:4px}
 .insets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
@@ -607,6 +612,7 @@ figure.swing{position:relative}.infotip{position:static;display:inline-block;mar
 .pband{display:flex;justify-content:space-between;border-top:1px dotted var(--ink);padding-top:4px;margin-top:10px;color:var(--ink)}
 .squota{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:6px;font-size:13px}.squota>span:first-child{width:100%;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.squota i{display:inline-block;width:9px;height:9px;margin-right:5px}
 .closes{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;font-size:14px;border-top:1px dotted var(--line);border-bottom:1px dotted var(--line);padding:6px 0;margin:8px 0}.closes small{color:var(--muted)}
+/* simulator:end */
 /* print: a broadsheet front page */
 @media print{
   :root,:root[data-theme="dark"]{--bg:#fff;--panel:#fff;--field:#fff;--ink:#000;--muted:#444;--line:#bbb;--soft:#eee;--rule:#000;--accent:#9b1c24;--empty:#ddd;color-scheme:light}
@@ -648,6 +654,7 @@ figure.swing{position:relative}.infotip{position:static;display:inline-block;mar
 @media(max-width:600px){.sitebar{justify-content:center}.sitebar .mast-tools{margin:0 auto}}
 .wrap>.mast{padding-top:18px}
 
+/* simulator:start */
 /* ===== Sandbox drawer: a ruled side column that slides in from the left edge ===== */
 .sbx{--sbw:min(392px,90vw);position:fixed;top:0;bottom:0;left:0;width:var(--sbw);z-index:60;transform:translateX(-100%);transition:transform .28s cubic-bezier(.2,.7,.2,1);background:var(--field,var(--panel));border-right:4px double var(--rule)}
 .sbx[data-open="1"]{transform:none;box-shadow:8px 0 28px rgba(26,24,20,.16)}
@@ -672,16 +679,22 @@ body:has(#run.pending) .sbx-tab:hover::after{background:var(--bg)}
 .sbx-scrim{position:fixed;inset:0;z-index:55;background:rgba(26,24,20,.38)}
 .sbx-scrim[hidden]{display:none}
 /* wide screens: the open drawer sits beside the page instead of over it */
+/* simulator:end */
 @media (min-width:1500px){body{transition:padding-left .28s cubic-bezier(.2,.7,.2,1)}body.sbx-docked{padding-left:calc(392px + 56px)}}
+/* simulator:start */
 /* phones: the tab becomes a button pinned to the bottom of the screen */
 @media (max-width:700px){.sbx{--sbw:calc(100vw - 52px)}.sbx[data-open="1"] .sbx-tablabel{display:none}.sbx[data-open="1"] .sbx-tab{padding:11px 12px}
   .sbx-tab{top:auto;bottom:18px;width:auto;flex-direction:row;padding:11px 14px;border-radius:0 99px 99px 0;margin-left:0}
   .sbx-tab .sbx-tablabel{writing-mode:horizontal-tb;transform:none}.sbx-in{padding-bottom:90px}}
+/* simulator:end */
 @media (prefers-reduced-motion:reduce){.sbx,.sbx-tab .sbx-arrow,body{transition:none!important}}
+/* simulator:start */
 /* the leaders column, where the sandbox used to be */
 .ldrcol #g-ldr{border-top:1px solid var(--line)}
 /* keep a gutter for the closed tab so it never sits on top of the page */
+/* simulator:end */
 @media (min-width:701px){body{padding-left:max(56px,env(safe-area-inset-left,0px))}}
+/* simulator:start */
 /* ===== Leaders column: portrait tiles in place of drop-down menus ===== */
 .ldnote{margin:0;font-size:13.5px;line-height:1.45;color:var(--muted)}
 .ldkey{display:flex;flex-wrap:wrap;gap:4px 12px;margin:2px 0 0;padding:0;list-style:none;font:11px/1.4 var(--mono);color:var(--muted)}
@@ -831,6 +844,7 @@ html.fr-on,html.fr-on body{overflow:hidden}
 .fr-go .gs{display:none}
 @media (max-width:560px){.fr-go .gl{display:none}.fr-go .gs{display:inline}.fr-t{font-size:clamp(20px,6vw,26px)}.fr-d{font-size:13px}.fr-faces{height:100%}.ff{width:20%;margin-left:-4%}.ff.f2{width:25%}}
 @media (min-width:900px){.fr-art{aspect-ratio:2/1}}
+/* simulator:end */
 /* ---- the site bar: one bar on every page (and on the front page and campaign overlays), in the front page's dateline style */
 .topbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;max-width:1280px;margin:0 auto;box-sizing:border-box;padding:12px max(16px,env(safe-area-inset-left)) 11px;border-bottom:1px solid var(--ink);font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
 .topbar a{color:var(--ink);text-decoration:none}
@@ -916,6 +930,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
 .kick .info-b,.kicker .info-b,.frq-k .info-b{width:18px;height:18px;vertical-align:-3px}.kick .info-b .ic,.kicker .info-b .ic,.frq-k .info-b .ic{width:15px;height:15px}
 .tier-k{margin:14px 0 6px}
 details.intab>summary .info-b{pointer-events:auto}
+/* simulator:start */
 /* ---- the campaign tier list page */
 main.page.tierpage{max-width:1120px}
 .tl-k{font:700 11px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
@@ -956,7 +971,9 @@ main.page.tierpage{max-width:1120px}
 .st-row .st-f{fill:#fff;stroke:#fff;stroke-width:.45}
 .st-row .st-e{fill:rgba(255,255,255,.16);stroke:rgba(255,255,255,.68);stroke-width:.85}
 .lf-tl{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);text-decoration:underline;text-underline-offset:4px;display:inline-flex;align-items:center;gap:6px;margin-right:auto}
+/* simulator:end */
 @media (max-width:520px){.tb-links{gap:8px 14px}}
+/* simulator:start */
 /* grade badges explain themselves */
 .info-pop{white-space:normal}.info-pop .ip-h{display:block;font-weight:700;margin-bottom:5px;padding-bottom:5px;border-bottom:1px solid color-mix(in srgb,var(--bg) 30%,transparent)}.info-pop .ip-l{display:block;margin-top:4px}.info-pop .ip-l b{font-weight:700}
 button.tl-g{border:0;margin:0;cursor:help}
@@ -1005,6 +1022,7 @@ button.tl-g,button.tl-g:hover,button.tl-g:focus{background:var(--gc)!important;c
 .tl-g.g-lplate .lp-l{width:72%;height:72%;fill:#111;display:block}
 .tl-disc{max-width:62ch;margin:10px auto 0;padding:8px 12px;border-left:3px solid var(--accent,#9b1c1c);font:14px/1.45 var(--body);color:var(--muted);text-align:left}
 .tl-disc b{color:var(--ink)}
+/* simulator:end */
 /* ---- about and credits page */
 .about-toc{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font:600 11px/1 var(--mono);letter-spacing:.11em;text-transform:uppercase}
 .about-toc a{padding:7px 11px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:color-mix(in srgb,var(--panel) 65%,transparent);transition:border-color .2s}
@@ -1033,6 +1051,7 @@ button.tl-g,button.tl-g:hover,button.tl-g:focus{background:var(--gc)!important;c
 @media (max-width:720px){.about-grid{grid-template-columns:1fr}}
 
 
+/* simulator:start */
 /* ---- difficulty dial (replaces the star ratings; drawn by DIAL in chrome.js) */
 :root{--dl-track:#e1e4de;--dl-tick:var(--panel)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--dl-track:#343b41}}
@@ -1061,6 +1080,7 @@ button.tl-g,button.tl-g:hover,button.tl-g:focus{background:var(--panel)!importan
 .tl-bh{padding:8px 0 8px 14px;border-left:6px solid var(--bc,var(--line));border-radius:3px;background:linear-gradient(90deg,color-mix(in srgb,var(--bc,transparent) 14%,transparent),transparent 70%)}
 .tl-bh h2{color:color-mix(in srgb,var(--bc,var(--ink)) 70%,var(--ink))}
 
+/* simulator:end */
 /* the analysis tab strip scrolls sideways only */
 .deep .tabs{overflow-y:hidden;touch-action:pan-x;overscroll-behavior:contain}
 
@@ -1110,6 +1130,7 @@ body.cmp-open #ntipwrap,body.cmp-open #maptipwrap{z-index:260!important}
 .front:not([hidden]) .fr-in{animation:pgIn .45s cubic-bezier(.2,.7,.2,1) both}
 .wrap.pg-in{animation:pgIn .42s cubic-bezier(.2,.7,.2,1) both}
 body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
+/* simulator:start */
 /* 5. sandbox sliders: a track filled in the party's colour, a ring thumb, and a value bubble while dragging */
 .sbx input[type=range]{-webkit-appearance:none;appearance:none;height:24px;background:transparent;cursor:pointer;--rc:var(--accent)}
 .sbx input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,color-mix(in srgb,var(--ink) 13%,transparent) 0 var(--a,0%),var(--rc) var(--a,0%) var(--b,50%),color-mix(in srgb,var(--ink) 13%,transparent) var(--b,50%) 100%)}
@@ -1159,6 +1180,7 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 /* 10. seats too close to call pulse */
 #mapsvg .cell.doubt{animation:doubt 1.4s ease-in-out infinite}
 @keyframes doubt{50%{fill-opacity:.55}}
+/* simulator:end */
 /* 29. a clear, consistent keyboard focus ring everywhere */
 :is(a,button,select,input,textarea,summary,[role=button],[role=tab],[role=slider],[tabindex="0"],.tcard):focus-visible{outline:2.5px solid var(--accent)!important;outline-offset:2px!important;box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 22%,transparent)}
 .sbx input[type=range]:focus-visible{outline-offset:4px!important}

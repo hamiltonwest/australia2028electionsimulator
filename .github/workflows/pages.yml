@@ -38,6 +38,8 @@ jobs:
             git commit -m 'Refresh national polling baseline'
             git push origin HEAD:main
           fi
+      - name: Build shared reference-page styles
+        run: node scripts/build-reference-css.js
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

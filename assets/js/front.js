@@ -4,10 +4,10 @@
   const fr = document.getElementById('front'); if (!fr) return;
   const root = document.documentElement, $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const mk = () => { if (window.SiteBar) SiteBar.mark(); };
-  const show = () => { fr.hidden = false; root.classList.add('fr-on'); fr.scrollTop = 0; if (painted) playMap(); paint(); mk(); const h = $('fr-h'); if (h) h.focus({ preventScroll: true }); };
-  const hide = hash => { const w = document.querySelector('.wrap'); if (w && !fr.hidden) { w.classList.remove('pg-in'); void w.offsetWidth; w.classList.add('pg-in'); setTimeout(() => w.classList.remove('pg-in'), 600); } clearTimeout(loopT); fr.hidden = true; root.classList.remove('fr-on'); try { history.replaceState(null, '', hash); } catch (e) {} mk(); };
+  const show = () => { ++navigation; fr.hidden = false; root.classList.add('fr-on'); fr.scrollTop = 0; if (painted) playMap(); paint(); mk(); const h = $('fr-h'); if (h) h.focus({ preventScroll: true }); };
+  const hide = hash => { ++navigation; if (hash !== '#campaign') window.APP.openSandbox(); const w = document.querySelector('.wrap'); if (w && !fr.hidden) { w.classList.remove('pg-in'); void w.offsetWidth; w.classList.add('pg-in'); setTimeout(() => w.classList.remove('pg-in'), 600); } clearTimeout(loopT); fr.hidden = true; root.classList.remove('fr-on'); try { history.replaceState(null, '', hash); } catch (e) {} mk(); };
   if (window.SiteBar) SiteBar.mount(fr); if (window.SiteBar) SiteBar.mountFoot(fr.querySelector('.fr-in'));
-  const ready = () => window.CampaignMode && window.APP && window.APP.getR && window.APP.getR();
+  const ready = () => window.APP && window.APP.getR && window.APP.getR();
   const whenReady = (fn, btn) => { if (ready()) return fn(); if (btn) btn.classList.add('wait'); const t = setInterval(() => { if (ready()) { clearInterval(t); if (btn) btn.classList.remove('wait'); fn(); } }, 100); };
 
   // the dateline
@@ -61,8 +61,10 @@
     tick(); if (span) mapT = setInterval(tick, 180); }
 
   // the campaign's faces, and the quick starts
-  const C = window.CAMPAIGN_DATA, PICKS = ['anthony_albanese', 'angus_taylor', 'pauline_hanson', 'david_shoebridge', 'zali_steggall'], COL = { ALP: 'alp', LNP: 'coa', ONP: 'on', GRN: 'grn', IND: 'ind' };
-  const L5 = C ? PICKS.map(id => C.leaders.find(l => l.id === id)).filter(Boolean) : [], sur = n => n.split(' ').slice(-1)[0];
+  const COL = { ALP: 'alp', LNP: 'coa', ONP: 'on', GRN: 'grn', IND: 'ind' };
+  const L5 = [['Anthony Albanese','ALP'], ['Angus Taylor','LNP'], ['Pauline Hanson','ONP'], ['David Shoebridge','GRN'], ['Zali Steggall','IND']]
+    .map(([name,party]) => ({ name, party, id: name.toLowerCase().replaceAll(' ', '_') }));
+  const sur = n => n.split(' ').at(-1);
   const ini = n => n.split(' ').map(w => w[0]).join('').slice(0, 2), pic = L => { try { return APP && APP.phOf ? APP.phOf(L.name) : null; } catch (e) { return null; } };
   const face = (L, cls) => { const src = pic(L); return `<span class="${cls}" style="--pc:var(--${COL[L.party]})">${src ? `<img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<em>${esc(ini(L.name))}</em></span>`; };
   const faces = $('frfaces'); if (faces) faces.innerHTML = L5.map((L, k) => face(L, 'ff f' + k)).join('');
@@ -70,7 +72,55 @@
   const pre = $('frpre'), sp = $('preset'); if (pre && sp) pre.innerHTML = sp.innerHTML;
   const note = $('frnote'); try { const r = JSON.parse(localStorage.getItem('es2028_campaign_run_v2') || 'null'); if (note && r && !['ENDED', 'FAILED'].includes(r.phase)) note.hidden = false; } catch (e) {}
 
-  const play = (id, btn) => whenReady(() => { const pool = C.leaders.filter(l => !l.craftOnly && !l.secretVault); const L = id === 'random' || !C.leaders.some(l => l.id === id) ? pool[Math.floor(Math.random() * pool.length)] : C.leaders.find(l => l.id === id); hide('#campaign'); window.CampaignMode.start(L.id); }, btn);
+  const campaignScripts = ['campaign-data', 'campaign-data2', 'campaign-data3', 'campaign-data4', 'campaign-data5', 'tierlist-data', 'campaign-photos', 'campaign-vault', 'campaign-achievements', 'campaign-engine', 'campaign-board', 'campaign-collection', 'campaign-ui'];
+  const loaded = new Map();
+  function asset(url, style = false) {
+    if (!loaded.has(url)) {
+      loaded.set(url, new Promise((resolve, reject) => {
+        const el = document.createElement(style ? 'link' : 'script');
+        if (style) { el.rel = 'stylesheet'; el.href = url; } else el.src = url;
+        el.onload = resolve;
+        el.onerror = () => { loaded.delete(url); el.remove(); reject(new Error(url)); };
+        document.head.append(el);
+      }));
+    }
+    return loaded.get(url);
+  }
+  let prefetched = false, navigation = 0;
+  function warmCampaign() {
+    if (prefetched) return;
+    prefetched = true;
+    const preload = (href, as) => {
+      const link = document.createElement('link');
+      link.rel = 'preload'; link.as = as; link.href = href; document.head.append(link);
+    };
+    preload('assets/css/campaign.css', 'style');
+    campaignScripts.forEach(name => preload('assets/js/' + name + '.js', 'script'));
+  }
+  for (const event of ['pointerover', 'focusin']) document.addEventListener(event, e => {
+    if (e.target.closest?.('[data-go="campaign"], [data-nav="campaign"], [data-play]')) warmCampaign();
+  });
+  async function enterCampaign(action, button) {
+    const request = ++navigation;
+    button?.classList.add('wait');
+    try {
+      warmCampaign();
+      await asset('assets/css/campaign.css', true);
+      for (const name of campaignScripts) await asset('assets/js/' + name + '.js');
+      if (!window.CampaignMode) throw new Error('Campaign initialisation failed');
+      if (navigation === request) action();
+    } catch (error) {
+      console.error(error);
+      if (navigation === request) {
+        show();
+        const note = $('frnote');
+        note.hidden = false;
+        note.textContent = 'Campaign could not load. Select Campaign to try again.';
+      }
+    } finally { button?.classList.remove('wait'); }
+  }
+  const openCampaign = btn => enterCampaign(() => { hide('#campaign'); window.CampaignMode.open(); }, btn);
+  const play = (id, btn) => enterCampaign(() => { const C = window.CAMPAIGN_DATA; const pool = C.leaders.filter(l => !l.craftOnly && !l.secretVault); const L = id === 'random' || !C.leaders.some(l => l.id === id) ? pool[Math.floor(Math.random() * pool.length)] : C.leaders.find(l => l.id === id); hide('#campaign'); window.CampaignMode.start(L.id); }, btn);
   const openPreset = (name, btn) => whenReady(() => { hide('#sim'); const s2 = $('preset'); if (s2 && [...s2.options].some(o => o.value === name)) { s2.value = name; s2.dispatchEvent(new Event('change', { bubbles: true })); }
     const t = $('h-sand') || document.querySelector('.mast h1'); if (t) { t.scrollIntoView({ block: 'start' }); t.focus({ preventScroll: true }); } }, btn);
   fr.addEventListener('click', e => {
@@ -78,16 +128,16 @@
     const b = e.target.closest('[data-go]'); if (!b) return;
     if (b.dataset.go === 'preset') return pre && openPreset(pre.value, b);
     if (b.dataset.go === 'sim') { hide('#sim'); window.scrollTo(0, 0); const h = document.querySelector('.mast h1'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
-    else whenReady(() => { hide('#campaign'); window.CampaignMode.open(); }, b); });
+    else openCampaign(b); });
   document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('.topbar [data-nav], .sitefoot [data-nav]'); if (!a) return; e.preventDefault();
     const go = a.dataset.nav, CM = window.CampaignMode;
-    if (go === 'campaign') { whenReady(() => { hide('#campaign'); CM.open(); mk(); }, a); return; }
+    if (go === 'campaign') { openCampaign(a); return; }
     if (CM && CM.close) CM.close();
     if (go === 'home') { try { history.replaceState(null, '', '#home'); } catch (x) {} show(); }
     else { hide('#sim'); window.scrollTo(0, 0); } mk(); });
   const home = $('homelink'); if (home) home.addEventListener('click', e => { e.preventDefault(); try { history.replaceState(null, '', '#home'); } catch (x) {} show(); });
-  window.addEventListener('hashchange', () => { if (location.hash === '#home') show(); });
+  window.addEventListener('hashchange', () => { if (location.hash === '#home') show(); else if (location.hash === '#campaign') openCampaign(); else ++navigation; });
   document.addEventListener('keydown', e => { if (!fr.hidden && e.key === 'Escape') hide('#sim'); });
-  { const m = /^#play=(.+)$/.exec(location.hash), n = /^#sim=(.+)$/.exec(location.hash); if (m) play(decodeURIComponent(m[1])); else if (n) openPreset(decodeURIComponent(n[1])); else if (location.hash.startsWith('#s=')) hide(location.hash); }
+  { const m = /^#play=(.+)$/.exec(location.hash), n = /^#sim=(.+)$/.exec(location.hash); if (location.hash === '#campaign') openCampaign(); else if (m) play(decodeURIComponent(m[1])); else if (n) openPreset(decodeURIComponent(n[1])); else if (location.hash.startsWith('#s=')) hide(location.hash); }
   if (!fr.hidden) { const h = $('fr-h'); if (h) h.focus({ preventScroll: true }); }
 })();

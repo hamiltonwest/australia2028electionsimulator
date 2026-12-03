@@ -130,10 +130,8 @@
   if (window.SiteBar) SiteBar.mount(root);
   if (window.SiteBar) { const f = document.createElement('div'); f.className = 'cmp-foot'; root.insertBefore(f, $('cmptoasts')); SiteBar.mountFoot(f); }
 
-  let photosWarm = 0;
-  function warmPhotos() { if (photosWarm) return; photosWarm = 1; const go = () => Object.values(PHOTOS.tags || {}).forEach((ph, i) => setTimeout(() => { if (ph && ph.src) { const im = new Image(); im.decoding = 'async'; im.src = ph.src; } }, i * 120)); (window.requestIdleCallback || (f => setTimeout(f, 400)))(go); }
-  function show() { warmPhotos(); if (!open) { lastFocus = document.activeElement; open = true; } root.hidden = false; document.body.classList.add('cmp-open'); if (window.SiteBar) SiteBar.mark(); render(); focusTitle(); }
-  function hide() { disconnectVGrid(); if (window.CAMPAIGN_COLL && window.CAMPAIGN_COLL.disconnectBinderGrid) window.CAMPAIGN_COLL.disconnectBinderGrid(); giveBack(); stopCount(); open = false; root.hidden = true; document.body.classList.remove('cmp-open'); if (window.SiteBar) SiteBar.mark(); lockbar(); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+  function show() { if (!open) { lastFocus = document.activeElement; open = true; } root.hidden = false; document.body.classList.add('cmp-open'); if (window.SiteBar) SiteBar.mark(); render(); focusTitle(); }
+  function hide() { disconnectVGrid(); if (window.CAMPAIGN_COLL && window.CAMPAIGN_COLL.disconnectBinderGrid) window.CAMPAIGN_COLL.disconnectBinderGrid(); giveBack(); stopCount(); open = false; root.hidden = true; document.body.classList.remove('cmp-open'); if (document.getElementById('front')?.hidden) APP.openSandbox(); if (window.SiteBar) SiteBar.mark(); lockbar(); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
   function lockbar() {
     const on = !!st && (st.phase === 'ENDED' || st.phase === 'ELECTION' || st.phase === 'HUNG');
     document.body.classList.toggle('cmp-lock', on); bar.hidden = !on || open;
@@ -180,7 +178,7 @@
 
   // ---- shared pieces
   const inits = n => String(n || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
-  const photo = (n, cls) => { const p = APP.phOf(n); return p && !/^data:image\/svg/.test(p) ? `<img class="${cls || 'ph'}" src="${esc(p)}" alt="" loading="lazy">` : `<span class="${cls || 'ph'} noph" aria-hidden="true"><i>${esc(inits(n))}</i></span>`; };
+  const photo = (n, cls) => { const p = APP.phOf(n); return p && !/^data:image\/svg/.test(p) ? `<img class="${cls || 'ph'}" src="${esc(p)}" alt="" decoding="async" loading="${cls === 'hud-ph' ? 'eager' : 'lazy'}">` : `<span class="${cls || 'ph'} noph" aria-hidden="true"><i>${esc(inits(n))}</i></span>`; };
   // openings unlock with honours
   function scenNeed(id) { const k = (C.scenLock || {})[id]; return k ? Math.max(0, k - achCount()) : 0; }
   // a leader's progress: their own honours and leader-only answers
@@ -1619,7 +1617,7 @@
       <div class="tk-deckw"><button type="button" class="tk-nav prev" data-a="tkprev" aria-label="Previous policy">‹</button><div class="tk-deck" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Policies: swipe, or use the arrow keys or buttons">${list.map(card).join('')}</div><button type="button" class="tk-nav next" data-a="tknext" aria-label="Next policy">›</button></div>`; }
   function ticketPanel() { if (!st.team) return ''; const ai = E.rivalAI(st), pols = E.policiesFor(st).filter(p => (st.platform || []).includes(p.id)), R = E.incOf(ai.riv);
     const face = n => { const p = APP.phOf(n), art = (window.CARD_ART || {})[n], src = p && !/^data:image\/svg/.test(p) ? p : art && art.src, pos = src === (art && art.src) && art.pos ? art.pos : '50% 18%';
-      return src ? `<img src="${esc(src)}" alt="" loading="lazy" style="object-position:${esc(pos)}">` : `<b aria-hidden="true">${esc(inits(n))}</b>`; };
+      return src ? `<img src="${esc(src)}" alt="" loading="eager" decoding="async" style="object-position:${esc(pos)}">` : `<b aria-hidden="true">${esc(inits(n))}</b>`; };
     const mini = (n, role, col, cls) => `<span class="tk-c ${cls || ''}" style="--fc:${col}"><span class="tk-cp">${face(n)}</span><span class="tk-cn"><b>${esc(surname(n))}</b><small>${esc(role)}</small></span></span>`;
     const same = st.team.dep === st.team.tre;
     const syns = E.activeSynergies ? E.activeSynergies(st) : [];
@@ -2767,6 +2765,5 @@
   const tools = document.querySelector('.mast-tools');
   if (false && tools) { const b = document.createElement('button'); b.type = 'button'; b.id = 'cmpbtn'; b.className = 'cmp-open-btn'; b.innerHTML = ICON('play') + ' Campaign mode'; tools.prepend(b); b.addEventListener('click', openCampaign); }
   const nav = null; if (nav) { const a = document.createElement('a'); a.href = '#campaign'; a.textContent = 'Campaign mode'; a.className = 'cmp-navlink'; nav.insertBefore(a, nav.children[1] || null); a.addEventListener('click', e => { e.preventDefault(); openCampaign(); }); }
-  if (location.hash === '#campaign') setTimeout(openCampaign, 300);
   window.CampaignMode = { close: () => { if (open) hide(); }, isOpen: () => open, open: openCampaign, start: id => { openCampaign(); start(id); }, state: () => st, notice, honour: toast };
 })();
