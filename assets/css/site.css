@@ -456,7 +456,7 @@ details.intab>summary{pointer-events:none;margin-bottom:4px}details.intab>summar
 .swbar i{position:absolute;top:0;bottom:0;border-radius:5px}.swbar .swup{left:50%}.swbar .swdn{right:50%;opacity:.55}
 .swlab{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--ink)}.swlab b{font-variant-numeric:tabular-nums}.swr{text-align:right}
 .contest{display:grid;gap:4px;margin-top:6px}.contest label{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.flipcard .mkick{font:700 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.news .mcard > .mkick{font:700 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
 .fnet{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
 .fchip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 8px;border-radius:999px;font-size:14px;color:var(--ink);background:color-mix(in srgb,var(--c) 16%,transparent);border-left:4px solid var(--c)}
 .fchip b{font-variant-numeric:tabular-nums}.fchip.dn{opacity:.85}
