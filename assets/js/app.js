@@ -3202,6 +3202,7 @@ function swingDeck(rows){const cards=[],tabs=[];
     const nx=(x.t+1)%T,pv=(x.t+T-1)%T;
     return csCard(c,k,{pts,top,label:`${r.name}: biggest swing ${x.dir==='up'?'to':'against'}, ${c.n}`,dial:{pct:Math.abs(v),txt:`${Math.abs(v).toFixed(1)}% swing ${v>0?'to':'from'} ${ab}`,col:r.c}},csNav(x.t,T,tabs[pv],tabs[nx]),k>0,x.t);}).join('');
   const partyMark=r=>{
+    if(r.ab==='IND')return '<b><abbr title="Independents" style="text-decoration:none">Ind.</abbr></b>';
     const logo=SBLOGO[r.ab==='LIB'?'Coalition':r.ab==='CSA'?'Community Strong':r.name];
     return logo?`<span class="ldlogo lg-${logo}" style="background:${r.c}"><img src="assets/img/logos/${logo}.png" alt="${csEsc(r.name)}"></span>`:`<b>${csEsc(r.name)}</b>`;
   };
