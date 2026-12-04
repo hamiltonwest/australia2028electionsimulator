@@ -61,6 +61,7 @@
         <p class="hint">Pick what to shake up, then roll. Anything left unticked stays as it is.</p>
         <div class="randchk"><label><input type="checkbox" data-r="prim" checked> First preferences</label><label><input type="checkbox" data-r="ldr" checked> Party leaders</label><label><input type="checkbox" data-r="ev" checked> Events</label><label><input type="checkbox" data-r="demo" checked> Demographic swings</label><label><input type="checkbox" data-r="pref"> Preferences</label><label><input type="checkbox" data-r="unc"> Uncertainty</label><label><input type="checkbox" data-r="cont"> Minor parties and independents standing</label><label class="chaos"><input type="checkbox" data-r="chaos"> <svg class="ic ic-storm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 6h17M5.5 10h13M8 14h9M10 18h5M12 21.5v-1.5"/></svg> Chaos mode: huge swings, upheaval everywhere</label></div>
         <button id="randbtn" type="button" class="ghost"><svg class="ic ic-dice" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1.3" class="f"/><circle cx="15.5" cy="8.5" r="1.3" class="f"/><circle cx="12" cy="12" r="1.3" class="f"/><circle cx="8.5" cy="15.5" r="1.3" class="f"/><circle cx="15.5" cy="15.5" r="1.3" class="f"/></svg> Randomise and run</button></details>
+      <details class="sub" id="pending-review" hidden><summary>Pending changes</summary><ul id="pending-list"></ul></details>
       <p class="pendmsg" id="pendmsg" hidden>Changes made. Press <b>Run with changes</b> to see the new result.</p>
       <label class="skiplive"><input type="checkbox" id="skiplive"> Skip the live count (show results instantly)</label>
       <div class="status" id="status" role="status"></div>
@@ -120,7 +121,8 @@
         </div></details>
   </div>
   <div class="sbx-dock">
-    <button type="button" id="sbxtab" class="sbx-tab" aria-controls="sandbox" aria-expanded="false"><span class="sbx-tablabel">Sandbox</span><span class="sbx-arrow" aria-hidden="true">▸</span><span class="sbx-badge" id="sbxbadge" hidden></span></button>
+    <button type="button" id="sbxtab" class="sbx-tab" aria-controls="sandbox" aria-expanded="false"><span class="sbx-tablabel">Sandbox</span><span class="sbx-arrow" aria-hidden="true">▸</span></button>
+    <button type="button" class="sbx-badge" id="sbxbadge" aria-controls="pending-review" hidden></button>
     <div class="sbx-quick" role="group" aria-label="Sandbox quick actions">
       <button type="button" id="sbx-run" aria-label="Run with changes" title="Run with changes" disabled><span aria-hidden="true">▶</span><span>Run</span></button>
       <button type="button" id="sbx-skip" aria-label="Skip the count" title="Skip the count" disabled><span aria-hidden="true">▸│</span><span>Skip</span></button>
@@ -316,6 +318,7 @@
 <script src="assets/js/engine.js"></script>
 <script src="assets/js/news-text.js"></script>
 <script src="assets/js/traits.js"></script>
+<script src="assets/js/sandbox-controls.js"></script>
 <script src="assets/js/app.js"></script>
 <script src="assets/js/card-art.js"></script>
 <script src="assets/js/campaign-economy.js"></script>

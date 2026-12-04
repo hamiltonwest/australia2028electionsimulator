@@ -397,7 +397,7 @@ LP.forEach((p,i)=>{const d=document.createElement('div');d.className='ctl ldctl'
   tw.addEventListener('mouseleave',()=>ldPopHide(false));
   tw.addEventListener('focusout',e=>{if(!tw.contains(e.relatedTarget))ldPopHide(false);});
   tw.addEventListener('focusin',e=>{const b=e.target.closest('.ldt');if(b&&b.matches(':focus-visible'))ldPop(b,false);});
-  tw.addEventListener('keydown',e=>{if(!['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].includes(e.key))return;const bs=[...tw.querySelectorAll('.ldt')].filter(b=>!b.hidden),k=bs.indexOf(document.activeElement);if(k<0)return;e.preventDefault();
+  tw.addEventListener('keydown',e=>{if(!['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].includes(e.key))return;const bs=[...tw.querySelectorAll('.ldt')].filter(b=>!b.hidden && !b.classList.contains('lock')),k=bs.indexOf(document.activeElement);if(k<0)return;e.preventDefault();
     const nb=bs[(k+(e.key==='ArrowRight'||e.key==='ArrowDown'?1:bs.length-1))%bs.length];nb.focus();nb.click();});
   d.querySelector('select').addEventListener('change',e=>{S.ldr[p]=e.target.value;
     if(e.target.value==='Barnaby Joyce'){const other=p==='Nationals'?'One Nation':p==='One Nation'?'Nationals':null;if(other&&S.ldr[other]==='Barnaby Joyce')S.ldr[other]=other==='One Nation'?'Pauline Hanson':'Matt Canavan';}
@@ -497,12 +497,18 @@ function sync(){
   const dc=S.demo.some(r=>r.amt);mark('dpre',dc);[0,1].forEach(i=>mark('da'+i,S.demo[i].amt));cnt.demo+=dc;
   [['pfOn',S.pf.onCoa!==BASE.pf.onCoa,'pref'],['pfGrn',S.pf.grnAlp!==BASE.pf.grnAlp,'pref'],['pfInd',S.pf.indAlp!==BASE.pf.indAlp,'pref'],['pfLg',S.pf.lg!==BASE.pf.lg,'pref'],['pfMin',S.pf.minorOn!==BASE.pf.minorOn,'pref'],['coa',S.coaON!==BASE.coaON,'pref'],['split',S.split!==BASE.split,'pref'],['err',S.err!==BASE.err,'unc'],['big',S.big!==BASE.big,'unc'],['mrp',S.mrpW!==BASE.mrpW,'mod'],['trials',S.trials!==BASE.trials,'mod']].forEach(([id,c,g])=>{mark(id,c);cnt[g]+=c;});
   document.querySelectorAll('.chg').forEach(e=>{const n=cnt[e.dataset.g];e.textContent=n?n+' changed':'';});
-  {const tot=Object.entries(cnt).reduce((t,[k,v])=>t+(k==='minor'?0:v),0),bd=$('sbxbadge');if(bd){bd.textContent=tot;bd.hidden=!tot;bd.title=tot+' setting'+(tot===1?'':'s')+' changed';}}
+  sandboxEdits.refresh();
 }
 let seed=1, timer=null, LS=null, RUNNO=0; const BYSALT=(Math.random()*4294967296)>>>0;   // byline rotation: different reporters each visit and each run
 // sandbox changes wait for "Run again": nothing re-simulates until the reader asks
 let PENDING=false;
-function schedule(){PENDING=true;$('sbx-run').disabled=false;$('run').classList.add('pending');$('run').textContent='Run with changes';$('pendmsg').hidden=false;}
+function schedule(){
+  PENDING=!!sandboxEdits.refresh();
+  $('sbx-run').disabled=!PENDING;
+  $('run').classList.toggle('pending',PENDING);
+  $('run').textContent=PENDING?'Run with changes':'Run again';
+  $('pendmsg').hidden=!PENDING;
+}
 function settings(){
   const d={g:S.d.slice(),oth:0}; const add5=(v,f)=>{v.forEach((x,i)=>{if(i<4)d.g[i]+=x*f;else d.oth+=x*f;});}; let coa=S.coaON, err=S.err, bigP=S.big, bigX=2, days=DATA.days, flow=1, split=S.split;
   EV.forEach(e=>{const o=e.eff[S.ev[e.name]]; if(!o) return;
@@ -523,11 +529,15 @@ function settings(){
 }
 let forecastId = 0, forecastWorker = null;
 let sandboxVisible = !document.documentElement.classList.contains('fr-on') && !/^#(?:campaign$|play=)/.test(location.hash);
-let deferredResult = false;
+let deferredResult = false, calculating = false, skipRequested = false;
 function displayForecast() {
   deferredResult = false;
+  const anchor=document.elementFromPoint(innerWidth/2,innerHeight/3)?.closest('.wrap section[id],.wrap details[id],#seatcard');
+  const top=anchor?.getBoundingClientRect().top, scroll=window.scrollY;
   render();
-  if (mapBuilt && !window.NOLIVE && !$('skiplive').checked) replayStart(true);
+  if(anchor?.isConnected && scroll>0) window.scrollBy({top:anchor.getBoundingClientRect().top-top,behavior:'instant'});
+
+  if (mapBuilt && !window.NOLIVE && !skipRequested && !$('skiplive').checked) replayStart(true);
 }
 function openSandbox() {
   sandboxVisible = true;
@@ -558,20 +568,29 @@ function runForecast(id, options, complete) {
 function go(){tbMember();PENDING=false;$('sbx-run').disabled=true;$('sbx-skip').disabled=true;$('run').classList.remove('pending');$('run').textContent='Run again';$('pendmsg').hidden=true;if(REPLAY){cancelAnimationFrame(REPLAY.raf);REPLAY=null;$("replay").hidden=true;$("replaybtn").innerHTML=ICON("play")+" Replay results night";}
   $('status').textContent='Simulating '+nf(S.trials)+' elections...';
   const id = ++forecastId;
+  calculating=true; skipRequested=false;
+  $('sbx-skip').disabled=false;
+  $('sbx-skip').setAttribute('aria-label','Skip the count');
+  const scenarioState=structuredClone(S), options=structuredClone(settings());
+  sandboxEdits.submit(scenarioState);
   forecastWorker?.terminate();
   forecastWorker = null;
   const onComplete = window.APP?._after;
   if (onComplete) APP._after = null;
   requestAnimationFrame(() => setTimeout(() => {
     if (id !== forecastId) return;
-    const t = performance.now(), options = settings(), scenarioState = JSON.parse(JSON.stringify(S));
-    applySplit(options.split); applyCind(S.cind); applyName(S.cname || 0);
+    const t = performance.now();
+    applySplit(options.split); applyCind(scenarioState.cind); applyName(scenarioState.cname || 0);
     runForecast(id, options, result => {
+      calculating=false;
+      $('sbx-skip').disabled=true;
+      $('sbx-skip').title='Skip the count';
       const editable = S;
       S = scenarioState;
       try {
         LS = options;
         R = result;
+        R.scenarioState = scenarioState;
         RUNNO++;
         const baseline = JSON.stringify(S) === JSON.stringify(BASE);
         const scenario = baseline ? 'Current polls baseline' : S.preset && S.preset !== BASE.preset ? 'Your scenario · ' + S.preset : 'Your scenario';
@@ -650,7 +669,7 @@ function countHTML(i){if(!R||!R.cargs||!R.cargs[i])return '';const s=D.seats[i],
     : c.key === s.key && Math.abs(s.off) > 0.0005
       ? 'The forecast includes the seat adjustment fitted to the 2025 result.'
       : 'The bands show the central preference count. The final column shows the seat forecast.';
-  h+=`</ol></details><p class="ccfin">Forecast after preferences: <b style="color:${mapCol(s,result.w,b)}">${mapName(s,result.w,b)} ${(50+result.m).toFixed(1)}%</b> v <b style="color:${mapCol(s,result.r,b)}">${mapName(s,result.r,b)} ${(50-result.m).toFixed(1)}%</b></p>
+  h+=`</ol></details><p class="ccfin">Forecast two-candidate share: <b style="color:${mapCol(s,result.w,b)}">${mapName(s,result.w,b)} ${(50+result.m).toFixed(1)}%</b> v <b style="color:${mapCol(s,result.r,b)}">${mapName(s,result.r,b)} ${(50-result.m).toFixed(1)}%</b></p>
     <span class="status">${explanation}</span></div>`;
   return h;}
 let CMP=-1;
@@ -666,8 +685,25 @@ function cmpHTML(a,b){const S_=[a,b].map(i=>{const s=D.seats[i],M=seatMargin(i),
   ${parties.map(j=>`<tr><th><i class="sw" style="background:${col(j)}"></i>${P[j].n}</th>${cell(x=>`${x.g[j].toFixed(1)}%`)}</tr>`).join('')}
   ${cen.map(([k,l,f])=>`<tr><th>${l}</th>${cell(x=>f(x.s.cr[k]))}</tr>`).join('')}
   </tbody></table></div>`;}
+let watchedSeats=new Set();
+try { watchedSeats=new Set(JSON.parse(localStorage.getItem('sandbox-watched-seats')||'[]')); } catch {}
+function watchStatus(i) {
+  if(!REPLAY || !watchedSeats.has(D.seats[i].n))return '';
+  return REPLAY.done.has(i)?'Called · '+P[R.likely[i]].n:'Awaiting call';
+}
+function updateWatchedCalls() {
+  document.querySelectorAll('[data-watch-status]').forEach(node=>{
+    const status=watchStatus(+node.dataset.watchStatus);
+    if(node.textContent!==status)node.textContent=status;
+  });
+}
 function seat(){
   const c=$('seatcard'); if(sel===null){c.innerHTML='<h2 id="h-seat">Select a seat</h2><p class="sub">Choose a seat on the map, in Seats to watch or in the full list to see that seat\'s odds and first-preference estimate.</p>';return;}
+  const previousDetails = new Map();
+  if(c.dataset.seat===String(sel)) {
+    for(const detail of c.querySelectorAll('details')) previousDetails.set(detail.querySelector('summary')?.textContent,detail.open);
+  }
+  c.dataset.seat=sel;
   const s=D.seats[sel], pr=R.prob[sel], base=R.base[sel];
   const gv=new Array(NG).fill(0), cg=cgFor(s); base.forEach((v,j)=>gv[cg[j]]+=v);
   const g25=grpV(s.b,s), prim=gv.map((v,j)=>[j===4&&s.lc!==8?'Independents (other)':P[j].n,v,j]).filter(r=>r[1]>0.05).sort((a,b)=>b[1]-a[1]);
@@ -675,12 +711,12 @@ function seat(){
   c.innerHTML=`<div class="seathead"><div class="mpic" style="border-bottom-color:${mapCol(s,gOf(s))}">${memPic?`<img src="${memPic}" alt="${memName}">`:`<svg viewBox="0 0 120 160" aria-hidden="true"><rect width="120" height="160" fill="#c8ccd1"/><circle cx="60" cy="60" r="26" fill="#a2a9b1"/><path d="M14 160c4-38 24-56 46-56s42 18 46 56z" fill="#a2a9b1"/></svg><span>${memIni}</span>`}</div><div><div class="kicker">${stN(s.st)} · ${rgN(s.rg)}</div><h2 id="h-seat">${s.n}</h2><p class="sub">Member: ${HELDBY[s.n]?HELDBY[s.n]+' ('+P[gOf(s)].n+')':(s.mem||'—')}${facTag(HELDBY[s.n]||s.mem)} · ${s.n==='Farrer'?'Won by One Nation at the May 2026 by-election':HELD[s.n]?'Changed party since 2025':'Won by '+the(gOf(s))+' in 2025'}</p></div></div>
    ${(()=>{const sm=seatMargin(sel),hd=gOf(s),w=sm.w,verdict=w===hd?`${P[w].n} retain`:`${P[w].n} gain from ${P[hd].n==='Independents'?'independent':P[hd].n}`;
      const pos=Math.min(25,sm.m)/25*100;
-     return `<div class="smg"><div class="smv"><span class="fig">Forecast</span><b style="color:${col(w)}">${verdict}</b> <span class="status">${pct(pr[w])} chance</span></div>
+     return `<div class="smg"><div class="smv"><span class="fig">Forecast</span><b style="color:${col(w)}">${verdict}</b> <span class="status">${pct(pr[w])} chance of winning</span></div>
      <div class="smh"><span>Margin after preferences: <b>${P[w].n} ${sm.m.toFixed(2)}%</b> over ${P[sm.r].n}</span><span class="smb">${bandOf(sm.m)}</span></div>
      <div class="smbar" aria-hidden="true"><span class="b1"></span><span class="b2"></span><span class="b3"></span><i style="left:${pos.toFixed(1)}%;background:${col(w)}"></i></div>
      <div class="smax" aria-hidden="true"><span>0</span><span style="left:24%">6</span><span style="left:40%">10</span><span style="left:100%">25%+</span></div></div>`;})()}
    <div class="bars"><strong>Chance of winning</strong>${ORD.filter(j=>pr[j]>0.004||j<2).map(j=>`<div class="bar"><span>${P[j].n}</span><span class="tr"><i style="width:${pr[j]*100}%;background:${col(j)}"></i></span><span class="num">${pct(pr[j])}</span></div>`).join('')}</div>
-   <div class="bars"><strong>Primary vote: now v 2025</strong>${prim.map(r=>{const was=g25[r[2]]||0,dv=r[1]-was;return `<div class="bar pv"><span>${r[0]}</span><span class="tr pvt"><i style="width:${Math.min(100,r[1]*2)}%;background:${col(r[2])}"></i><i class="was" style="width:${Math.min(100,was*2)}%"></i></span><span class="num">${r[1].toFixed(1)}% <small class="${dv>=0?'up':'dn'}">${dv>=0?'+':'−'}${Math.abs(dv).toFixed(1)}</small></span></div>`;}).join('')}<span class="status">Thin grey bar = 2025 result. Figures are the central estimate.</span></div>
+   <div class="bars"><strong>First-preference vote: now v 2025</strong>${prim.map(r=>{const was=g25[r[2]]||0,dv=r[1]-was;return `<div class="bar pv"><span>${r[0]}</span><span class="tr pvt"><i style="width:${Math.min(100,r[1]*2)}%;background:${col(r[2])}"></i><i class="was" style="width:${Math.min(100,was*2)}%"></i></span><span class="num">${r[1].toFixed(1)}% <small class="${dv>=0?'up':'dn'}">${dv>=0?'+':'−'}${Math.abs(dv).toFixed(1)}</small></span></div>`;}).join('')}<span class="status">Thin grey bar = 2025 result. Figures are the central estimate.</span></div>
    ${countHTML(sel)}
    <div id="candslot"></div>
    ${(()=>{// who lives here: the seat's 2021 Census profile, grouped, each bar showing how far it sits from the average seat
@@ -692,6 +728,23 @@ function seat(){
      return `<div class="bars"><strong>Who lives here (2021 Census)</strong>${G.map(([h,js],gi)=>`<details class="cengrp"${gi<2?' open':''}><summary>${h}</summary><div class="cen">${js.filter(j=>s.cr[j]!=null).map(row).join('')}</div></details>`).join('')}
        <span class="status">Bar = how far above or below the average seat (centre line).</span>
        <div class="simseats"><b>Most similar seats</b> ${sim.map(([k])=>`<button type="button" class="simbtn" data-k="${k}">${D.seats[k].n}</button>`).join('')}<span class="status">Closest match across all ${s.cz.length} Census measures. Select one to compare.</span></div></div>`;})()}`;
+  const rank=D.seats.map((_,i)=>i).sort((a,b)=>seatMargin(a).m-seatMargin(b).m || D.seats[a].n.localeCompare(D.seats[b].n));
+  const index=rank.indexOf(sel), watched=watchedSeats.has(s.n);
+  const nav=document.createElement('div');
+  nav.className='seat-tools';
+  nav.innerHTML=`<button type="button" data-watch aria-pressed="${watched}">${watched?'★ Watching':'☆ Watch seat'}</button><span data-watch-status="${sel}">${watched?watchStatus(sel):''}</span>
+    <button type="button" data-step="-1" ${index===0?'disabled':''}>← Previous closest</button>
+    <button type="button" data-step="1" ${index===rank.length-1?'disabled':''}>Next closest →</button>`;
+  c.querySelector('.seathead').after(nav);
+  nav.querySelector('[data-watch]').onclick=()=>{
+    if(watched)watchedSeats.delete(s.n);else watchedSeats.add(s.n);
+    try{localStorage.setItem('sandbox-watched-seats',JSON.stringify([...watchedSeats]));}catch{}
+    seat();watch();c.querySelector('[data-watch]').focus({preventScroll:true});
+  };
+  nav.querySelectorAll('[data-step]').forEach(button=>button.onclick=()=>{
+    const step=+button.dataset.step;sel=rank[index+step];seat();drawMap();
+    c.querySelector(`[data-step="${step}"]:enabled`)?.focus({preventScroll:true});
+  });
   const held=gOf(s), mine=S.seatAdj.filter(a=>a.i===sel), opts=[0,1,2,3,4,...MINOR].filter(j=>j<5||gv[j]>0.3);
   const cq=(S.cand||{})[s.n]||{g:opts[0],q:''}, ret=!!(S.retire||{})[s.n], QN={star:'Star candidate +3',local:'Strong local profile +1.5',scandal:'Scandal −4'};
   const pn=g=>g===1?(coaSub(s,1,null)==='NAT'?'National':s.st==='QLD'?'LNP':s.st==='NT'?'CLP':'Liberal'):P[g].n;
@@ -717,6 +770,10 @@ ${named.filter(v=>v.top).map(v=>`<div class="candrow"><i style="background:${map
   $('ovA').addEventListener('input',e=>{const v=+e.target.value;$('ovO').textContent=(v>0?'+':'')+v.toFixed(1);});
   $('ovAdd').addEventListener('click',()=>{const g=+$('ovP').value,amt=+$('ovA').value;S.seatAdj=S.seatAdj.filter(a=>!(a.i===sel&&a.g===g));if(amt)S.seatAdj.push({i:sel,g,amt});sync();go();});
   c.querySelectorAll('.ovlist button').forEach(b=>b.addEventListener('click',()=>{const g=+b.dataset.g;S.seatAdj=S.seatAdj.filter(a=>!(a.i===sel&&a.g===g));sync();go();}));
+  for(const detail of c.querySelectorAll('details')) {
+    const label=detail.querySelector('summary')?.textContent;
+    if(previousDetails.has(label)) detail.open=previousDetails.get(label);
+  }
   // compare with another seat
   c.insertAdjacentHTML('beforeend',`<div class="bars"><strong>Compare with another seat</strong><div class="ovr"><select id="cmpSel" aria-label="Seat to compare"><option value="-1">Choose a seat…</option>${D.seats.map((x,k)=>k===sel?'':`<option value="${k}"${k===CMP?' selected':''}>${x.n} (${stN(x.st)})</option>`).join('')}</select></div><div id="cmpOut">${CMP>=0&&CMP!==sel?cmpHTML(sel,CMP):''}</div></div>`);
   $('cmpSel').addEventListener('change',e=>{CMP=+e.target.value;$('cmpOut').innerHTML=CMP>=0?cmpHTML(sel,CMP):'';});
@@ -962,6 +1019,11 @@ function natCentral(){const t=new Array(NG).fill(0);let W=0;D.seats.forEach((s,i
 // did Matt Canavan win Capricornia? (he runs there for the Nationals/LNP)
 function canCap(){const i=D.seats.findIndex(x=>x.n==='Capricornia');if(i<0)return true;const w=R.likely[i];return w===1||w===NATI;}
 function article(){
+  const editable=S;
+  S=(REPLAY?.R0 || R).scenarioState || editable;
+  try { renderArticle(); } finally { S=editable; }
+}
+function renderArticle(){
   const nat=natCentral(), c=R.likeCount, order=ORD.slice().filter(j=>j<5||R.dist[j].p95>0||c[j]>0).sort((a,b)=>REPLAY?(c[b]-c[a]||DATA.current[b]-DATA.current[a]):(R.dist[b].med-R.dist[a].med||c[b]-c[a]||b-a));
   const ord2=order.filter(j=>j!==4).concat([4]); const top=ord2.slice(0,3), rest=ord2.slice(3), rows3=[];for(let k=0;k<rest.length;k+=3)rows3.push(rest.slice(k,k+3));
   const ld=j=>({0:S.ldr['Labor'],1:S.ldr['Coalition'],2:S.ldr['Greens'],3:S.ldr['One Nation'],[NATI]:S.ldr['Nationals'],[GI('CSA')]:S.ldr['Community Strong']!=='No formal leader'?S.ldr['Community Strong']:null,[GI('KAP')]:S.ldr["Katter's Australian"]}[j]||(LEAD[P[j].ab]||{n:'—'}).n);
@@ -2340,12 +2402,17 @@ function replayStep(now){const RP=REPLAY;if(!RP||RP.paused)return;const R0=RP.R0
      const own=gOf(D.seats[i]);if(R0.likely[i]!==own&&(l.sel||own===R0.likely[i]||true)){const g=R0.likely[i];if(pty==='Labor'&&g===0)return;if((pty==='Coalition'||pty==='Nationals')&&(g===1||g===NATI))return;said['l'+nm0]=1;Q('Priya Nair, XYZ political reporter',`Big news out of ${sn}: ${nm0} has lost ${SHE0.includes(nm0)?'her':'his'} own seat to ${mapName(D.seats[i],g,R0.base[i])}.`);}});
    if(n>=140&&Math.max(...cnt)<76&&Math.max(...R0.likeCount)<76&&!said.hung){said.hung=1;Q('Marcus Teo, chief political correspondent','Nobody is getting to 76 tonight. The crossbench are about to become the most important people in the country.');}
    if(n===150&&!said.end){said.end=1;Q('Dana Whitlock, XYZ election analyst','That\'s every seat called. What a night.');}}
+  const watchedCalls=calls.filter(p=>watchedSeats.has(D.seats[p.i].n));
+  if(watchedCalls.length){
+    const priority=watchedCalls.map(p=>`<span class="rcall">★ WATCHED</span> ${D.seats[p.i].n}: ${nm(p,R0.likely[p.i])}`);
+    RP.queue=priority.concat(RP.queue.filter(line=>!watchedCalls.some(p=>line.startsWith('<span class="rcall">CALLED</span> '+D.seats[p.i].n+':')))).slice(0,6);
+  }
   if(RP.queue.length>6){const qs=RP.queue.filter(x=>x.includes('class="rq"')),rest=RP.queue.filter(x=>!x.includes('class="rq"'));RP.queue=qs.concat(rest.slice(-Math.max(2,6-qs.length)));}
   if(RP.queue.length&&now-RP.feedT>Math.max(350,FEED_MS/RP.speed)){RP.feedT=now;RP.feed.unshift(`<li><b>${clockTxt(tm).replace(/ AEST.*$/,'')}</b> ${RP.queue.shift()}</li>`);RP.feed=RP.feed.slice(0,4);$('rfeed').innerHTML=RP.feed.join('');}
   const sig=RP.done.size+'|'+[...RP.lead.entries()].map(e=>e.join(':')).join(',');
   if(sig!==RP.sig){RP.sig=sig;drawMap();}
   if(calls.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(()=>calls.forEach(p=>{const e=$('mapsvg').querySelector(`.cell[data-i="${p.i}"]`);if(e){e.classList.remove('callflash');void e.getBoundingClientRect();e.classList.add('callflash');setTimeout(()=>e.classList.remove('callflash'),1100);}}),30);
-  if((RP.done.size!==RP.last&&now-(RP.lastR||0)>400)||k>=1){RP.last=RP.done.size;RP.lastR=now;const cnt=liveR().likeCount;liveRender();
+  if((RP.done.size!==RP.last&&now-(RP.lastR||0)>400)||k>=1){RP.last=RP.done.size;RP.lastR=now;const cnt=liveR().likeCount;liveRender();updateWatchedCalls();
     $('rprog').style.width=(RP.done.size/150*100).toFixed(1)+'%';
     const top=cnt.map((v,j)=>[v,j]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,4);
     RP.shown=RP.shown||{};const was=RP.shown;RP.shown={};top.forEach(([v,j])=>RP.shown[j]=v);
@@ -2374,7 +2441,10 @@ function replayRebase(tm){const RP=REPLAY;RP.seg0=tm;RP.t0=performance.now();RP.
 function replayPause(){const RP=REPLAY;if(!RP)return;const b=$('rpause');
   if(!RP.paused){const now=performance.now(),k=Math.min(1,(now-RP.t0)/RP.segMs);RP.tm=RP.seg0+(RP.seg1-RP.seg0)*k;RP.paused=true;cancelAnimationFrame(RP.raf);if(b){b.classList.add('paused');b.setAttribute('aria-label','Resume the count');}$('rsub').textContent='Count paused';}
   else{RP.paused=false;replayRebase(RP.tm);if(b){b.classList.remove('paused');b.setAttribute('aria-label','Pause the count');}RP.raf=requestAnimationFrame(replayStep);}}
-function replaySeek(f){const RP=REPLAY;if(!RP)return;const tm=RT0+f*(RT1-RT0);RP.done=new Set(RP.plan.filter(p=>p.at<=tm).map(p=>p.i));RP.lead=new Map();RP.sig='';RP.last=-1;RP.proj=RP.done.size&&liveR().likeCount.some(v=>v>=76)?1:0;
+function replaySeek(f){const RP=REPLAY;if(!RP)return;const tm=RT0+f*(RT1-RT0);RP.done=new Set(RP.plan.filter(p=>p.at<=tm).map(p=>p.i));RP.lead=new Map();RP.sig='';RP.last=-1;RP.proj=0;
+  RP.queue=[];RP.feed=[];RP.said={};RP.shown={};RP.say=0;RP.lastR=0;
+  $('rfeed').replaceChildren();$('replaylive').textContent='';$('rsub').textContent='Counting';$('whatif').hidden=true;
+  $('rtally').textContent=RP.done.size+' called';updateWatchedCalls();
   replayRebase(tm);rtlHead(tm);$('rclock').innerHTML=clockTxt(tm).replace(/ · (.*)$/,'<small class="rc-wa">$1</small>');$('rprog').style.width=(RP.done.size/150*100).toFixed(1)+'%';drawMap();liveRender();
   if(RP.paused){RP.paused=false;const b=$('rpause');if(b){b.classList.remove('paused');b.setAttribute('aria-label','Pause the count');}cancelAnimationFrame(RP.raf);RP.raf=requestAnimationFrame(replayStep);}}
 function markSpeed(){const s=REPLAY?REPLAY.speed:1;document.querySelectorAll('.rspeed button').forEach(b=>{const on=+b.dataset.sp===s;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});}
@@ -2894,8 +2964,10 @@ function pathTo(){
   $('path').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{sel=+b.dataset.i;render();$('seatcard').scrollIntoView({behavior:'smooth',block:'nearest'});}));
 }
 function watch(){
-  const rows=D.seats.map((s,i)=>{const pr=R.prob[i],o=pr.map((v,j)=>[v,j]).filter(x=>x[0]>0.005).sort((x,y)=>y[0]-x[0]);return {i,s,o,m:o[0][0]-(o[1]?o[1][0]:0)};}).filter(r=>r.o.length>1&&r.o[1][0]>0.02).sort((x,y)=>x.m-y.m).slice(0,20);
-  $('watch').innerHTML=rows.map(r=>`<button type="button" data-i="${r.i}"><span><strong>${r.s.n}</strong> <small>${stN(r.s.st)} · held by ${the(gOf(r.s))}</small></span><span class="num">${Math.round(r.o[0][0]*100)}%</span><span><span class="duo">${r.o.map(([v,j])=>`<i style="width:${v*100}%;background:${col(j)}" title="${P[j].n} ${pct(v)}"></i>`).join('')}</span><small>${r.o.filter(x=>x[0]>=0.02).slice(0,4).map(([v,j])=>`${P[j].n} ${Math.round(v*100)}%`).join(' · ')}</small></span></button>`).join('');
+  const rows=D.seats.map((s,i)=>{const pr=R.prob[i],o=pr.map((v,j)=>[v,j]).filter(x=>x[0]>0.005).sort((x,y)=>y[0]-x[0]);return {i,s,o,m:o[0][0]-(o[1]?o[1][0]:0)};}).sort((x,y)=>x.m-y.m);
+  const tracked=rows.filter(r=>watchedSeats.has(r.s.n));
+  const closest=rows.filter(r=>!watchedSeats.has(r.s.n)&&r.o.length>1&&r.o[1][0]>0.02).slice(0,20);
+  $('watch').innerHTML=tracked.concat(closest).map(r=>`<button type="button" data-i="${r.i}"><span><strong>${watchedSeats.has(r.s.n)?'★ ':''}${r.s.n}</strong> <small data-watch-status="${r.i}">${watchedSeats.has(r.s.n)?watchStatus(r.i):''}</small> <small>${stN(r.s.st)} · held by ${the(gOf(r.s))}</small></span><span class="num">${pct(r.o[0][0])}<small>win chance</small></span><span><span class="duo">${r.o.map(([v,j])=>`<i style="width:${v*100}%;background:${col(j)}" title="${P[j].n} ${pct(v)}"></i>`).join('')}</span><small>${r.o.filter(x=>x[0]>=0.02).slice(0,4).map(([v,j])=>`${P[j].n} ${Math.round(v*100)}%`).join(' · ')}</small></span></button>`).join('');
   $('watch').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{sel=+b.dataset.i;render();$('seatcard').scrollIntoView({behavior:'smooth',block:'nearest'});}));
 }
 function how(){
@@ -2987,7 +3059,7 @@ $('chk25').addEventListener('click',()=>{$('chk25out').textContent='Running…';
  window.showTab=hid=>{const p=document.getElementById('pane-'+hid);if(p){show(p.id);$('deep').scrollIntoView({behavior:'smooth',block:'start'});return true;}return false;};
  ['how','about'].forEach(id=>{const el=$(id);if(el)$('aboutin').appendChild(el);});
  ['g-ev'].forEach(id=>{const d=$(id);if(d)d.open=false;});}
-sync(); go();
+sandboxEdits.init(); sync(); go();
 // ---- sandbox drawer: open and close, docked beside the page on wide screens
 {const sb=$('sandbox'),tab=$('sbxtab'),scrim=$('sbxscrim'),inn=$('sbxin'),mq=matchMedia('(min-width:1500px)');
  if(sb&&tab){
@@ -2997,7 +3069,17 @@ sync(); go();
   let init=null;try{init=localStorage.getItem('sbxOpen');}catch(e){}
   set(init==null?mq.matches:init==='1',false);
   $('sbx-run').addEventListener('click',()=>$('run').click());
-  $('sbx-skip').addEventListener('click',replaySkip);
+  $('sbx-skip').addEventListener('click',()=>{
+    if (!calculating) return replaySkip();
+    skipRequested=true;
+    $('sbx-skip').disabled=true;
+    $('sbx-skip').title='Count will be skipped';
+    $('status').textContent='Calculating the final result…';
+  });
+  $('sbxbadge').addEventListener('click',()=>{
+    set(true,true);$('pending-review').open=true;
+    $('pending-review').querySelector('summary').focus();
+  });
   tab.addEventListener('click',()=>set(sb.dataset.open!=='1',true));
   scrim.addEventListener('click',()=>set(false,true));
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sb.dataset.open==='1'&&!mq.matches){set(false,true);tab.focus();}});

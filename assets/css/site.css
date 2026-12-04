@@ -666,11 +666,18 @@ figure.swing{position:relative}.infotip{position:static;display:inline-block;mar
 .sbx-in .grp{border-top:1px solid var(--rule)}
 .sbx-in .grp summary{font:600 12px var(--mono);letter-spacing:.14em}
 /* the tab: a folded edge of newsprint with the section name set vertically */
-.sbx-dock{position:absolute;left:100%;top:min(132px,16vh);margin-left:4px;display:flex;flex-direction:column;align-items:stretch;gap:4px}
-.sbx-quick{display:flex;flex-direction:column;gap:2px}
-.sbx-quick button{display:grid;place-content:center;gap:2px;width:36px;min-height:36px;padding:2px;border:1px solid var(--rule);border-left:0;border-radius:0 3px 3px 0;background:var(--field);color:var(--accent);cursor:pointer;font:600 10px/1.1 var(--mono)}
-.sbx-quick button:enabled:hover,.sbx-quick button:focus-visible{background:var(--accent);color:var(--bg)}
-.sbx-quick button:disabled{color:var(--muted);background:var(--soft);cursor:default}
+.sbx-dock{position:absolute;left:100%;top:min(132px,16vh);margin-left:4px;display:flex;flex-direction:column;align-items:stretch;gap:0;background:var(--ink);border-radius:0 4px 4px 0;box-shadow:3px 2px 0 var(--accent)}
+.sbx-quick{display:grid;overflow:hidden;border-radius:0 0 4px 0}
+.sbx-quick button{display:grid;place-content:center;gap:2px;min-height:40px;padding:4px 0;border:0;border-top:1px solid color-mix(in srgb,var(--bg) 40%,transparent);border-radius:0;background:var(--ink);color:var(--bg);cursor:pointer;font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.sbx-quick button:enabled:hover,.sbx-quick button:focus-visible{background:var(--accent)}
+.sbx-quick button:disabled{color:color-mix(in srgb,var(--bg) 56%,var(--ink));cursor:default}
+.sbx-dock .sbx-tab{box-shadow:none;border-radius:0 4px 0 0}
+.range-editor,.seat-tools{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.range-editor{justify-content:flex-end;font:600 .75rem var(--mono)}
+.range-editor input[type=number]{width:6.5em;padding:.25em .45em;font:inherit}
+.range-editor button,.seat-tools button{font:600 .75rem var(--mono);padding:.4em .6em}
+.seat-tools{margin:.6rem 0}.seat-tools [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#pending-list{padding-left:1.2em}#pending-list li{margin:.4em 0;overflow-wrap:anywhere}
 .sbx-tab{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 0 14px;width:36px;
   background:var(--ink);color:var(--bg);border:0;border-radius:0 4px 4px 0;cursor:pointer;font:600 11.5px var(--mono);letter-spacing:.2em;text-transform:uppercase;box-shadow:3px 2px 0 var(--accent)}
 .sbx-tab .sbx-tablabel{writing-mode:vertical-rl;transform:rotate(180deg)}
@@ -678,9 +685,7 @@ figure.swing{position:relative}.infotip{position:static;display:inline-block;mar
 .sbx[data-open="1"] .sbx-arrow{transform:rotate(180deg)}
 .sbx-tab:hover{background:var(--accent)}
 .sbx-tab:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-/* a dot on the tab while there are changes waiting to be run */
-body:has(#run.pending) .sbx-tab::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--ink)}
-body:has(#run.pending) .sbx-tab:hover::after{background:var(--bg)}
+/* The numbered badge opens the pending changes. */
 .sbx-scrim{position:fixed;inset:0;z-index:55;background:rgba(26,24,20,.38)}
 .sbx-scrim[hidden]{display:none}
 /* wide screens: the open drawer sits beside the page instead of over it */
@@ -688,11 +693,11 @@ body:has(#run.pending) .sbx-tab:hover::after{background:var(--bg)}
 @media (min-width:1500px){body{transition:padding-left .28s cubic-bezier(.2,.7,.2,1)}body.sbx-docked{padding-left:calc(392px + 56px)}}
 /* simulator:start */
 /* phones: the tab becomes a button pinned to the bottom of the screen */
-@media (max-width:700px){.sbx{--sbw:calc(100vw - 52px)}.sbx[data-open="1"] .sbx-tablabel{display:none}.sbx[data-open="1"] .sbx-tab{padding:11px 12px}
-  .sbx-dock{top:auto;bottom:max(18px,env(safe-area-inset-bottom));margin-left:0;flex-direction:row}
-  .sbx-quick{flex-direction:row}.sbx-quick button{width:44px;min-height:44px;border:1px solid var(--rule);border-radius:4px}
-  .sbx[data-open="1"] .sbx-quick{position:absolute;right:100%;padding-right:6px}
-  .sbx-tab{width:auto;flex-direction:row;padding:11px 14px;border-radius:0 99px 99px 0;margin-left:0}
+@media (max-width:700px){.sbx{--sbw:calc(100vw - 52px);height:100dvh}.sbx[data-open="1"] .sbx-tablabel{display:none}.sbx[data-open="1"] .sbx-tab{padding:11px 12px}
+  .sbx-dock{top:auto;bottom:max(8px,env(safe-area-inset-bottom));margin-left:0;flex-direction:column}
+  .sbx-quick button{min-height:34px;display:flex;justify-content:center;align-items:center;gap:4px}
+  .sbx[data-open="1"] .sbx-dock{width:44px}
+  .sbx-tab{width:auto;flex-direction:row;padding:11px 9px;margin-left:0}
   .sbx-tab .sbx-tablabel{writing-mode:horizontal-tb;transform:none}.sbx-in{padding-bottom:90px}}
 /* simulator:end */
 @media (prefers-reduced-motion:reduce){.sbx,.sbx-tab .sbx-arrow,body{transition:none!important}}
