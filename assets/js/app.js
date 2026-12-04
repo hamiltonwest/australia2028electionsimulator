@@ -3201,7 +3201,11 @@ function swingDeck(rows){const cards=[],tabs=[];
     const pts=[`${csEsc(r.name)} first preferences ${v>0?'up':'down'} ${Math.abs(v).toFixed(1)} points, from ${was.toFixed(1)}% to ${nowV.toFixed(1)}%.`,`Previously held by ${csEsc(c.held)}${c.prevM!=null?` with margin of ${c.prevM.toFixed(1)}%`:''}.`,res];
     const nx=(x.t+1)%T,pv=(x.t+T-1)%T;
     return csCard(c,k,{pts,top,label:`${r.name}: biggest swing ${x.dir==='up'?'to':'against'}, ${c.n}`,dial:{pct:Math.abs(v),txt:`${Math.abs(v).toFixed(1)}% swing ${v>0?'to':'from'} ${ab}`,col:r.c}},csNav(x.t,T,tabs[pv],tabs[nx]),k>0,x.t);}).join('');
-  return `<div class="cs-deck sw-deck"><div class="cs-tabs" role="tablist" aria-label="Swings by party">${rows.map((r,t)=>`<button type="button" role="tab" class="cs-tab${t?'':' on'}" aria-selected="${!t}" data-csk="${tabs[t]}"><b>${csEsc(r.name)}</b><small>${r.up?'+'+r.up.d.toFixed(1):'–'} / ${r.dn?'−'+Math.abs(r.dn.d).toFixed(1):'–'}</small></button>`).join('')}</div>${html}</div>`;}
+  const partyMark=r=>{
+    const logo=SBLOGO[r.ab==='LIB'?'Coalition':r.ab==='CSA'?'Community Strong':r.name];
+    return logo?`<span class="ldlogo lg-${logo}" style="background:${r.c}"><img src="assets/img/logos/${logo}.png" alt="${csEsc(r.name)}"></span>`:`<b>${csEsc(r.name)}</b>`;
+  };
+  return `<div class="cs-deck sw-deck"><div class="cs-tabs" role="tablist" aria-label="Swings by party">${rows.map((r,t)=>`<button type="button" role="tab" class="cs-tab${t?'':' on'}" aria-selected="${!t}" data-csk="${tabs[t]}">${partyMark(r)}<small>${r.up?'+'+r.up.d.toFixed(1):'–'} / ${r.dn?'−'+Math.abs(r.dn.d).toFixed(1):'–'}</small></button>`).join('')}</div>${html}</div>`;}
 function csGo(d,k,dir){const cards=d.querySelectorAll('.cs-card'),tabs=d.querySelectorAll('.cs-tab'),old=[...cards].findIndex(c=>!c.hidden);if(k===old||!cards[k])return;
   if(dir==null)dir=k>old?1:-1;const tk=cards[k].dataset.tab!=null?+cards[k].dataset.tab:k;tabs.forEach((t,j)=>{t.classList.toggle('on',j===tk);t.setAttribute('aria-selected',j===tk);});
   const was=cards[old],nu=cards[k],still=matchMedia('(prefers-reduced-motion: reduce)').matches;
