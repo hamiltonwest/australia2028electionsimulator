@@ -1,4 +1,5 @@
 """Refresh the last validated national House polling snapshot."""
+import calendar
 import json
 import re
 import hashlib
@@ -15,6 +16,7 @@ PREFIX = "window.NATIONAL_POLLS = "
 # Polling day once announced (ISO date, e.g. "2028-05-20"). In the final CAMPAIGN_DAYS before it the average follows the latest
 # polls more closely: at the 2026 Victorian election the final-week polls caught a late swing to the Coalition that earlier ones missed.
 ELECTION_DAY = None
+POLL_WINDOW_DAYS = 90
 HALF_LIFE = 28
 CAMPAIGN_DAYS = 42
 CAMPAIGN_HALF_LIFE = 7
@@ -60,7 +62,7 @@ def benchmark(polls):
             continue
         cutoff = datetime.fromtimestamp(prior[0]["ts"], timezone.utc).date()
         equal = inputs(prior, cutoff, 28)
-        recent = inputs(prior, day, 90)
+        recent = inputs(prior, day, POLL_WINDOW_DAYS)
         if min(len(equal), len(recent)) < 3:
             continue
         observed = shares(poll)
@@ -70,7 +72,27 @@ def benchmark(polls):
     return {key: round(mean(values), 3) for key, values in errors.items() if values}, len(errors[0])
 
 
-def collect(html, today=None):
+def possibly_recent(fieldwork, year, day, today):
+    if day is not None:
+        return 0 <= (today - day).days <= POLL_WINDOW_DAYS
+    # For imprecise fieldwork, warn if its last named month (or year) overlaps the window.
+    years = re.findall(r"\b(?:19|20)\d{2}\b", fieldwork)
+    year = int(years[-1] if years else year)
+    months = {name.lower(): i for names in (calendar.month_name, calendar.month_abbr)
+              for i, name in enumerate(names) if name}
+    matches = [months[w] for w in re.findall(r"[a-z]+", fieldwork.lower()) if w in months]
+    first, last = (matches[-1], matches[-1]) if matches else (1, 12)
+    return (date(year, first, 1) <= today and
+            date(year, last, calendar.monthrange(year, last)[1]) >= today - timedelta(days=POLL_WINDOW_DAYS))
+
+
+def warn_skipped(message):
+    # GitHub workflow commands require escaping external text in the message.
+    escaped = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    print("::warning title=Skipped national poll::" + escaped)
+
+
+def collect(html, today=None, warn=None):
     today = today or date.today()
     rejected = []
     soup = BeautifulSoup(html, "html.parser")
@@ -99,24 +121,41 @@ def collect(html, today=None):
             raise ValueError(f"Review changed national table headers for {year}: {parties}")
         for row in rows:
             cells = row.find_all(["td", "th"], recursive=False)
-            if len(cells) < 10:
+            if len(cells) < 2 or (len(cells) < 10 and cells[0].name != "td"):
                 continue
+            if len(cells) == 2 and cells[1].has_attr("colspan"):
+                continue  # Election and event notes span the rest of the table.
             values = [c.get_text(" ", strip=True) for c in cells]
+            if len(cells) < 10 and not re.search(r"[a-z]", values[0], re.I):
+                continue  # Continuation rows contain only preference figures.
+            day = None
+            def reject(reason):
+                rejected.append([values[0], values[1], reason])
+                if warn and possibly_recent(values[0], year, day.date() if day else None, today):
+                    warn(f"{values[1]} · {values[0]} ({year} table): {reason}")
+
             end = re.search(r"(\d{1,2}\s+[A-Za-z]{3})(?:\s+(\d{4}))?$", values[0])
-            if not end:
-                rejected.append([values[0], values[1], "unrecognised fieldwork date"])
+            if end:
+                try:
+                    day = datetime.strptime(end[1] + " " + (end[2] or year), "%d %b %Y").replace(tzinfo=timezone.utc)
+                except ValueError:
+                    pass
+            if not day:
+                reject("unrecognised fieldwork date")
                 continue
-            day = datetime.strptime(end[1] + " " + (end[2] or year), "%d %b %Y").replace(tzinfo=timezone.utc)
             if day.date() > today:
+                continue
+            if len(cells) < 10:
+                reject("incomplete primary vote")
                 continue
             combined = cells[6].get("colspan") == "2"
             shares = values[5:10 if combined else 11]
-            if not all(re.fullmatch(r"\d+(?:\.\d+)?%", s) for s in shares):
-                rejected.append([values[0], values[1], "incomplete primary vote"])
+            if len(shares) != (5 if combined else 6) or not all(re.fullmatch(r"\d+(?:\.\d+)?%", s) for s in shares):
+                reject("incomplete primary vote")
                 continue
             shares = [float(s[:-1]) for s in shares]
             if abs(sum(shares) - 100) > 2 or max(shares) > 100:
-                rejected.append([values[0], values[1], "invalid primary total"])
+                reject("invalid primary total")
                 continue
             firm = values[1]
             if not re.fullmatch(r"[\w .&/’'()-]{1,80}", firm):
@@ -141,7 +180,7 @@ def collect(html, today=None):
         raise ValueError("No valid national polls")
     latest = max(day for day, _ in polls)
     ordered = [polls[key] for key in sorted(polls, reverse=True)]
-    selected = inputs(ordered, today, 90)
+    selected = inputs(ordered, today, POLL_WINDOW_DAYS)
     if len(selected) < 3:
         raise ValueError("Fewer than three firms in the past 90 days")
     half = half_life(today)
@@ -180,14 +219,14 @@ def record(snapshot, previous):
         for firm, ts in sorted(old_keys-new_keys):
             changes.append("Removed: " + firm + " · " + datetime.fromtimestamp(ts, timezone.utc).date().isoformat())
         history.append(dict(id=digest, date=snapshot["checked"], average=snapshot["average"],
-                            contributors=[dict(p=p["p"], d=p["fieldwork"], weight=w, votes=p["v"], source=p["source"]) for (p, _), w in zip(inputs(snapshot["polls"], date.fromisoformat(snapshot["checked"]), 90), snapshot["weights"])], changes=changes or ["Updated polling inputs or weights"]))
+                            contributors=[dict(p=p["p"], d=p["fieldwork"], weight=w, votes=p["v"], source=p["source"]) for (p, _), w in zip(inputs(snapshot["polls"], date.fromisoformat(snapshot["checked"]), POLL_WINDOW_DAYS), snapshot["weights"])], changes=changes or ["Updated polling inputs or weights"]))
     snapshot["history"] = history
 
 
 if __name__ == "__main__":
     request = Request(URL, headers={"User-Agent": "Australia2028ElectionSimulator/1.0 (https://electionsimulator2028.au)"})
     with urlopen(request, timeout=45) as response:
-        snapshot = collect(response.read())
+        snapshot = collect(response.read(), warn=warn_skipped)
     if OUT.exists():
         previous = json.loads(OUT.read_text().removeprefix(PREFIX).rstrip(";\n"))
         record(snapshot, previous)

@@ -37,6 +37,28 @@ class PollImport(unittest.TestCase):
         with self.assertRaises(ValueError):
             api["record"](short, new)
 
+    def test_skipped_poll_warnings(self):
+        today = date(2027, 1, 3)
+        for fieldwork, expected in [("5 Oct", True), ("4 Oct", False), ("Late December", True),
+                                    ("Late July", False), ("2 Jan 2028", False)]:
+            with self.subTest(fieldwork=fieldwork):
+                row = f"<tr><td>{fieldwork}</td><td>Example firm</td><td>Online</td></tr>"
+                warnings = []
+                data = api["collect"](fixture.replace("</tbody>", row + "</tbody>"), today, warnings.append)
+                self.assertEqual(len(warnings), int(expected))
+                if warnings:
+                    self.assertIn("Example firm", warnings[0])
+                    self.assertIn(fieldwork, warnings[0])
+                self.assertEqual(data["average"], self.parse()["average"])
+
+    def test_bad_recent_primary_total(self):
+        warnings = []
+        data = api["collect"](fixture.replace("24%", "80%", 1), date(2027, 1, 3), warnings.append)
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("YouGov", warnings[0])
+        self.assertIn("invalid primary total", warnings[0])
+        self.assertTrue(data["rejected"])
+
     def test_campaign_half_life(self):
         half = api["half_life"]
         self.assertEqual(half(date(2027, 1, 3)), 28)
