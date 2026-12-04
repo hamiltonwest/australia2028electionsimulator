@@ -2099,7 +2099,7 @@ function renderArticle(){
       <span class="news-tag">Federal Election 2028</span>
       <p class="news-time">Posted <b>${dfmt(next)} at ${posted} AEST</b>, updated <b>${dfmt(next)} at ${updated} AEST</b></p>
       <figure class="news-fig"><img src="${PHOTO._hero}" alt="The House of Representatives chamber at Parliament House, Canberra"><figcaption>The new Parliament will sit in the House of Representatives chamber at Parliament House, Canberra. <i>(Photo: Wikimedia Commons)</i></figcaption></figure>
-      <div class="news-short"><p class="ns-h">In short:</p>${inShort.map(s=>`<p>${s}</p>`).join('')}<p class="ns-h">What's next?</p><p>${whatsNext}</p></div>
+      <div class="news-short"><h4 class="ns-h">In short:</h4><ul>${inShort.map(s=>`<li>${s}</li>`).join('')}</ul><h4 class="ns-h">What's next?</h4><p>${whatsNext}</p></div>
       ${paras.map(p=>`<p class="news-p">${p}</p>`).join('')}
       ${wipe.map(p=>`<p class="news-p">${p}</p>`).join('')}
       ${heroCard()}

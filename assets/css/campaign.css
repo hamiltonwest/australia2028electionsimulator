@@ -2624,99 +2624,7 @@ html:not(.claude-host) .cmp [data-a="board"],html:not(.claude-host) .pf-cloud{di
 
 /* ---- the five closest seats: results cards in the style of a TV results app */
 .fp-close{margin-top:22px;border-top:2px solid var(--rule);padding-top:10px}
-.cs-tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
-.cs-deck .cs-tab{flex:none;text-align:left;min-height:44px;padding:7px 14px;border-radius:22px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font:inherit}
-.cs-tab b{display:block;font:700 14px var(--body)}.cs-tab small{display:block;font:500 11px var(--mono);color:var(--muted)}
-.cs-deck .cs-tab.on{border-color:#a9c2f5;background:#151619;color:#f2f2f2}.cs-tab.on small{color:#b9bbc0}
-.cs-card{max-width:520px;box-sizing:border-box;border:3px solid #a9c2f5;border-radius:26px;background:#151619;color:#f2f2f2;padding:22px 20px 18px;display:flex;flex-direction:column;gap:13px;font-family:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.01em;
-  --coa:#4a8af0;--nat:#3e9e5c}
-.cs-top{display:flex;justify-content:space-between;gap:10px}
-.cs-card h3{margin:0 0 10px;font-weight:700;font-size:26px;color:#fff}.cs-card h3 small{font-size:13px;font-weight:500;color:#a3a6ad;margin-left:4px}
-.cs-pills{display:flex;gap:7px;flex-wrap:wrap}.cs-pills span{color:#0e0f10;font-weight:700;font-size:13.5px;padding:7px 9px;border-radius:7px}
-.cs-pills .from{background:color-mix(in srgb,var(--c) 45%,#1a0d0d);color:#f4f4f4}
-.cs-dial{flex:none;width:120px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;font-size:13px;line-height:1.4;color:#d6d7da}
-.cs-ct{margin:0;font-size:13.5px;color:#d6d7da}
-.cs-proj{display:flex;align-items:center;justify-content:center;gap:8px;height:44px;border-radius:22px;background:#2b2e34;color:#e8e9eb;font-size:16px}.cs-proj b{font-weight:800;font-size:15px}
-.cs-card h4{margin:0;font-weight:700;font-size:17px;color:#fff}
-.cs-who{display:flex;justify-content:space-between;align-items:center}.cs-who>div{display:flex;align-items:center;gap:14px}.cs-who .num{font-weight:700;font-size:20px;color:#fff}
-.cs-av{position:relative;width:52px;height:62px;border-radius:4px;overflow:hidden;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 45%,#111)}
-.cs-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}.cs-av b{font-weight:700;font-size:14px;color:rgba(255,255,255,.88)}
-.cs-av i{position:absolute;left:0;bottom:0;z-index:1;background:#f2f2f2;color:#111;font-weight:600;font-size:11px;font-style:normal;padding:2px 3px;border-radius:0 3px 0 4px}
-.cs-bar{position:relative;display:flex;gap:4px;height:9px}.cs-bar i{display:block;height:9px}.cs-bar i:first-child{border-radius:5px 0 0 5px}.cs-bar i:nth-child(2){border-radius:0 5px 5px 0}
-.cs-bar em{position:absolute;left:50%;top:-5px;bottom:-5px;width:1px;background:#d9d9d9}
-.cs-names{display:flex;justify-content:space-between;gap:10px;margin-top:-3px}.cs-names>div{display:flex;flex-direction:column;gap:3px}.cs-names>div:last-child{text-align:right}
-.cs-names span{font-size:15px;font-weight:600;filter:brightness(1.35)}.cs-names b{font-size:17px;font-weight:700;color:#fff}
-.cs-card ul{margin:4px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:5px;font-size:15px;line-height:1.5;color:#e3e4e6}
-.cs-nav{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
-.cs-deck .cs-arw{width:44px;height:44px;border-radius:22px;border:0;background:#2b2e34;color:#e8e9eb;font-weight:700;font-size:18px;cursor:pointer;padding:0}
-.cs-deck .cs-arw:hover{background:#3a3e46}.cs-arw:focus-visible,.cs-tab:focus-visible{outline:3px solid #a9c2f5;outline-offset:2px}
-.cs-dots{display:flex;gap:7px;align-items:center}.cs-dots i{display:block;width:7px;height:7px;border-radius:4px;background:#4a4d54}.cs-dots i.on{width:18px;background:#a9c2f5}
-.cs-pos{font-size:13.5px;color:#c4c6cb}
-@media (max-width:520px){.cs-card{padding:18px 14px 14px;border-radius:20px}.cs-dial{width:96px;font-size:12px}.cs-card h3{font-size:22px}}
-
-.cs-deck .cs-tab b{font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
-.cs-pills span{font-weight:700}
-.cs-card h3,.cs-card h4,.cs-card .num{font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.1}
 .bt-pty{font:600 10px var(--mono);color:var(--muted);margin-left:4px;letter-spacing:.04em}
-/* closest seats: names and parties stay on one line, shrinking on narrow phones like the TV app */
-.cs-card{container-type:inline-size}
-.cs-names>div{flex:0 1 auto;min-width:0}
-.cs-names span,.cs-names b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cs-names span{font-size:min(15px,4.3cqi)}.cs-names b{font-size:min(17px,5cqi)}
-.cs-who .num{font-size:min(20px,6cqi)}.cs-who>div{gap:min(14px,3.5cqi)}
-.cs-av{width:min(52px,15cqi);height:min(62px,18cqi)}
-.cs-card h3{font-size:min(26px,7.5cqi)}.cs-card h4{font-size:min(17px,5.2cqi)}
-.cs-card ul{font-size:min(15px,4.6cqi)}.cs-ct,.cs-dial{font-size:min(13.5px,4cqi)}
-.cs-pills span{font-size:min(13.5px,4.1cqi)}
-.cs-names span{font-size:min(15px,5cqi)}.cs-names b{font-size:min(17px,5.9cqi)}
-.cs-names.long span{font-size:min(15px,4.3cqi)}.cs-names.long b{font-size:min(17px,5cqi)}
-
-/* the deck inside the news report (sandbox and campaign) */
-.cs-deck button.cs-tab{border-radius:22px!important;box-shadow:none!important;text-transform:none!important;letter-spacing:0!important}
-.cs-deck button.cs-arw{border-radius:22px!important;box-shadow:none!important}
-.closecard.cs-news{padding-bottom:14px}.closecard.cs-news .cs-card{max-width:none;margin-top:4px}
-.closecard.cs-news .cs-tabs{margin-top:8px}
-.cs-deck .cs-card[hidden]{display:none}
-
-.closecard.cs-news .cs-card{border:0;padding:6px 0 0;background:transparent;border-radius:0}
-.closecard.cs-news .cs-card .nh{color:inherit}
-/* closest seats: matched to the TV results app */
-.cs-names span{color:color-mix(in srgb,var(--c) 72%,#fff);filter:none;font-weight:600}
-.cs-names b{font-weight:700;color:#fff}
-.cs-names>div:first-child b,.cs-names>div:last-child b{font-size:min(17px,5.9cqi)}
-.cs-names.long>div b{font-size:min(17px,5cqi)}
-.cs-bar{gap:7px;height:9px;margin:2px 0}
-.cs-bar em{top:-7px;bottom:-7px;width:1.5px;margin-left:-.75px;background:#cfd0d3}
-.cs-dial{width:132px;gap:4px}.cs-dial span{line-height:1.45;letter-spacing:.02em}
-.cs-pills span{border-radius:8px;padding:7px 10px;letter-spacing:.01em}
-.cs-pills .from{background:color-mix(in srgb,var(--c) 52%,#120707);color:#f6f6f6}
-.cs-proj{gap:10px;font-weight:400}.cs-proj svg{opacity:.9}
-.cs-card ul{gap:8px;padding-left:24px}.cs-card li::marker{color:#e3e4e6}
-.cs-av{border-radius:5px}
-.cs-who .num{font-weight:700;letter-spacing:-.01em}
-.cs-dial{width:min(132px,31cqi)}.cs-dial span{font-size:min(13.5px,3.7cqi)}
-.cs-pills{gap:min(7px,1.8cqi);flex-wrap:nowrap}.cs-pills span{font-size:min(13.5px,3.6cqi);padding:min(7px,1.9cqi) min(10px,2.4cqi);white-space:nowrap}
-@media (max-width:520px){.mcard.closecard.cs-news{padding-left:14px;padding-right:14px}}
-.cs-pills span{display:inline-flex;align-items:center;line-height:1.15}
-
-/* a quick slide when moving between the closest seats */
-@keyframes csInR{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
-@keyframes csInL{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
-.cs-card.cs-in-r{animation:csInR .24s cubic-bezier(.2,.7,.2,1)}
-.cs-card.cs-in-l{animation:csInL .24s cubic-bezier(.2,.7,.2,1)}
-.cs-deck{overflow:hidden}.cs-deck .cs-card{touch-action:pan-y}
-.cs-dots i{transition:width .24s ease,background-color .24s ease}
-@media (prefers-reduced-motion:reduce){.cs-card.cs-in-r,.cs-card.cs-in-l{animation:none}}
-.cs-deck{overflow:clip;overflow-clip-margin:6px}
-
-/* the result bar: each side fills to its share, with a small gap where they meet and the 50% mark fixed in the middle; it slides out from 50/50 when a card appears */
-.cs-bar{gap:0;height:9px}
-.cs-bar i{display:block;height:9px;flex:none}
-.cs-bar i:first-child{width:calc(var(--a) - 4px);margin-right:8px;border-radius:5px 0 0 5px;animation:csBar .7s cubic-bezier(.2,.7,.2,1) both}
-.cs-bar i:nth-child(2){flex:1 1 auto;width:auto;border-radius:0 5px 5px 0}
-.cs-bar em{z-index:1}
-@keyframes csBar{from{width:calc(50% - 4px)}}
-@media (prefers-reduced-motion:reduce){.cs-bar i:first-child{animation:none}}
 /* ---- Vault packs */
 .bdv-packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:0 0 14px}
 .bdv-pack{display:grid;grid-template-columns:58px 1fr;grid-template-rows:auto auto;column-gap:12px;row-gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
@@ -2734,56 +2642,6 @@ html:not(.claude-host) .cmp [data-a="board"],html:not(.claude-host) .pf-cloud{di
 .bdv-pack.done{opacity:.8}
 .bdv-pack.mystery{border-style:dashed}.bdv-pack.mystery .bdv-pk-art{--pc:#2a231b}.bdv-pack.mystery .bdv-pk-info{grid-row:1/3}
 .bdv-none{margin:0;font:14px/1.45 var(--body);color:var(--muted)}
-/* smaller, see-through MP tag on results-card portraits */
-.cs-av i{font-size:8.5px;padding:1px 2.5px;opacity:.82;border-radius:0 3px 0 3px;letter-spacing:.02em}
-/* swings of the night: the to / against switch inside each card */
-.cs-swt{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:22px;background:#1d1f24;margin-bottom:4px}
-.cs-deck button.cs-sw{min-height:36px;border:0;border-radius:18px!important;background:transparent;color:#c4c6cb;font:600 13px 'IBM Plex Sans',system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:none!important}
-.cs-deck button.cs-sw.on{background:#2f333b;color:#fff}
-.cs-deck button.cs-sw.on.up{box-shadow:inset 0 0 0 1.5px #a9c2f5!important}.cs-deck button.cs-sw.on.dn{box-shadow:inset 0 0 0 1.5px #a9c2f5!important}
-.cs-deck button.cs-sw:disabled{color:#5d6068;cursor:not-allowed;text-decoration:line-through;text-decoration-color:rgba(255,255,255,.25)}
-.cs-deck button.cs-sw small{font-size:10.5px;text-decoration:none;opacity:.8}
-.cs-deck button.cs-sw:focus-visible{outline:3px solid #a9c2f5;outline-offset:2px}
-.more > .mcard.cs-news{min-width:0;max-width:100%;box-sizing:border-box}
-.cs-deck,.cs-deck .cs-card{min-width:0;max-width:100%;box-sizing:border-box}
-.cs-card h4{text-transform:none;letter-spacing:0;font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:700;color:#fff}
-.cs-card h3{text-transform:none;letter-spacing:0}
-.cs-deck button.cs-sw{white-space:nowrap;font-size:min(13px,3.7cqi);padding:0 8px}
-.cs-deck button.cs-sw:disabled{text-decoration:none;opacity:.55}
-.sw-deck .cs-card{container-type:inline-size}
-/* inside the news report every part of the results cards uses the report's own typeface (Source Sans 3), no outside fonts */
-.news .cs-deck,.news .cs-deck *:not(svg):not(path):not(circle){font-family:var(--body)!important}
-.news .cs-tab small,.news .cs-pos,.news .cs-ct,.news .cs-dial span{font-variant-numeric:tabular-nums;letter-spacing:0}
-.news .cs-card .num,.news .cs-who .num{font-variant-numeric:tabular-nums}
-/* results cards inside the news report take the report's own colours, so they read in light and dark mode */
-.news .cs-card{color:var(--ink);background:transparent}
-.news .cs-card h3,.news .cs-card h4,.news .cs-who .num,.news .cs-names b{color:var(--ink)}
-.news .cs-card h3 small,.news .cs-ct,.news .cs-dial span,.news .cs-pos{color:var(--muted)}
-.news .cs-card ul,.news .cs-card li::marker{color:var(--ink)}
-.news .cs-proj{background:var(--soft);color:var(--ink)}
-.news .cs-dial path:first-child{stroke:var(--line)}
-.news .cs-bar em{background:var(--ink);opacity:.55}
-.news .cs-names span{color:color-mix(in srgb,var(--c) 80%,var(--ink))}
-.news .cs-deck .cs-tab{background:var(--panel);border-color:var(--line);color:var(--ink)}
-.news .cs-deck .cs-tab small{color:var(--muted)}
-.news .cs-deck .cs-tab.on{background:var(--soft);border-color:#6f8fd6;color:var(--ink)}
-.news .cs-deck .cs-tab.on small{color:var(--muted)}
-.news .cs-deck .cs-arw{background:var(--soft);color:var(--ink)}
-.news .cs-deck .cs-arw:hover{background:var(--line)}
-.news .cs-dots i{background:var(--line)}.news .cs-dots i.on{background:#6f8fd6}
-.news .cs-swt{background:var(--soft)}
-.news .cs-deck button.cs-sw{color:var(--muted)}
-.news .cs-deck button.cs-sw.on{background:var(--panel);color:var(--ink)}
-.news .cs-deck button.cs-sw.on.up,.news .cs-deck button.cs-sw.on.dn{box-shadow:inset 0 0 0 1.5px #6f8fd6!important}
-.news .cs-deck button.cs-sw:disabled{color:var(--muted)}
-.news .cs-av{background:color-mix(in srgb,var(--c) 40%,var(--soft))}
-/* fills that read on both the light and dark report: a tint of the text colour rather than the page shade */
-.news .cs-deck{--cs-fill:color-mix(in srgb,var(--ink) 9%,transparent);--cs-dot:color-mix(in srgb,var(--ink) 25%,transparent)}
-.news .cs-proj,.news .cs-deck .cs-arw,.news .cs-swt,.news .cs-deck .cs-tab.on{background:var(--cs-fill)}
-.news .cs-deck .cs-arw:hover{background:color-mix(in srgb,var(--ink) 16%,transparent)}
-.news .cs-dots i{background:var(--cs-dot)}.news .cs-dots i.on{background:#6f8fd6}
-.news .cs-dial path:first-child{stroke:var(--cs-dot)}
-.news .cs-deck button.cs-sw.on{background:var(--panel)}
 /* Series packs: distinct foil colourways, metallic trims, glow, card backs and engraved series # stamps */
 .pk-ov.s-1{--pk-trim:#f7d97c;--pk-trim-d:#b8892a;--pk-trim-b:rgba(247,217,124,.68);--pk-glow:rgba(64,176,166,.36);--pk-back1:#1d5a58;--pk-back2:#0b2325}
 .pk-ov.s-2{--pk-trim:#ffe094;--pk-trim-d:#c87a28;--pk-trim-b:rgba(255,214,128,.72);--pk-glow:rgba(220,136,56,.36);--pk-back1:#783a17;--pk-back2:#261108}
@@ -2849,9 +2707,6 @@ html:not(.claude-host) .cmp [data-a="board"],html:not(.claude-host) .pf-cloud{di
 .bdv-pk-art.v-LIB .bdv-pk-logo,.bdv-pk-art.v-GRN .bdv-pk-logo{width:auto;height:32px;max-height:none}
 
 /* ---- visual additions: campaign and news */
-/* 1. the swing dial sweeps up to its value when a results card appears */
-.cs-card:not([hidden]) .cs-dial path:last-child{animation:csDial .8s cubic-bezier(.2,.75,.25,1) both}
-@keyframes csDial{from{stroke-dasharray:0 300}}
 /* 3. a sheen across the card as it flips; stronger on Gold and Holo */
 .tcard{position:relative}
 .tcard .tc-shine{position:absolute;inset:0;z-index:30;pointer-events:none;border-radius:14px;overflow:hidden;opacity:0}
@@ -2898,62 +2753,9 @@ html:not(.claude-host) .cmp [data-a="board"],html:not(.claude-host) .pf-cloud{di
 .cmp .bd-slot.fresh::after,.cmp .bdv-card.fresh::after{content:"New";position:absolute;right:8px;top:8px;z-index:3;padding:2px 6px;border-radius:999px;background:#e8b84a;color:#1c1a16;font:800 9.5px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase}
 .cmp .bdv-card{position:relative}
 @keyframes freshGlow{50%{box-shadow:0 0 0 2px #e8b84a,0 0 26px 2px rgba(232,184,74,.55)}}
-/* 12/13. the result at a glance */
-.news .herocard{margin:4px 0 16px}
-.news .hr-chamber{display:block;width:100%;max-width:420px;margin:2px auto 8px;color:var(--ink)}
-.news .hr-big{font:800 30px/1 var(--display);fill:var(--ink)}.news .hr-sm{font:600 10.5px var(--body);fill:var(--muted)}
-.news .hr-tab{display:grid;gap:2px}
-.news .hr-row{display:grid;grid-template-columns:minmax(0,1.6fr) 3.2em 3.6em minmax(0,1.5fr);gap:8px;align-items:center;padding:7px 4px;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent);font:15px/1.2 var(--body);color:var(--ink)}
-.news .hr-row.hr-head{border-top:0;font:700 11px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-bottom:3px}
-.news .hr-p{display:flex;align-items:center;gap:8px;font-weight:600;min-width:0}.news .hr-p i{flex:none;width:4px;height:20px;border-radius:2px;background:var(--c)}
-.news .hr-s{font-size:18px;text-align:right}.news .hr-ch{text-align:right;color:var(--muted);font-weight:600}.news .hr-ch.up{color:#1f9d55}.news .hr-ch.dn{color:#d6342a}
-.news .hr-v{display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}.news .hr-v>span:last-child{min-width:3em;text-align:right;color:var(--muted)}
-.news .hr-vb{flex:1;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}.news .hr-vb i{display:block;height:100%;background:var(--c)}
-.news .hr-row>span:nth-child(2),.news .hr-head>span:nth-child(3){text-align:right}
-.news .hr-head>span:nth-child(2){text-align:right}
-/* 14. more details on the results cards */
-.cs-morew{display:flex;justify-content:flex-end;margin-top:4px}
-.cs-deck button.cs-more{min-height:44px;padding:0 20px;border:0;border-radius:22px!important;background:var(--cs-fill,#2b2e34);color:var(--ink,#e8e9eb);font-weight:700;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;gap:10px;box-shadow:none!important}
-.cs-det{margin-top:4px;padding:12px;border-radius:12px;background:var(--cs-fill,#1d1f24);overflow-x:auto;font-size:13px}
-.cs-det h5{margin:0 0 8px;font-size:14px;font-weight:700;color:var(--ink)}
-.cs-det table{width:100%;border-collapse:collapse;font-size:12.5px}.cs-det td,.cs-det th{padding:4px 6px;border-bottom:1px solid color-mix(in srgb,var(--ink) 10%,transparent);text-align:left}
-/* 15. pull quotes */
-.news .news-pq{margin:18px 0 20px;padding:4px 0 4px 18px;border-left:4px solid var(--accent)}
-.news .news-pq p{margin:0;font:italic 600 21px/1.35 Georgia,'Times New Roman',serif;color:var(--ink)}
 /* 21. motion off: the reduced-motion setting and the campaign's Motion switch stop every new animation */
 @media (prefers-reduced-motion:reduce){.cs-card .cs-dial path:last-child,.tcard .tc-shine,.tcard .tc-shine::before,.pk-ov.vault .pk-card.shown::after,.hp-trk .hp-seg,.hp-path.putting,.cmp-toast.ach .medal,.cmp-toast.ach .medal::after,.medal-tile.fresh .medal,.cmp .bd-slot.fresh,.cmp .bdv-card.fresh{animation:none!important}}
 .cmp.nomotion .tcard .tc-shine,.cmp.nomotion .hp-trk .hp-seg,.cmp.nomotion .cmp-toast.ach .medal,.cmp.nomotion .cmp-toast.ach .medal::after,.cmp.nomotion .medal-tile.fresh .medal,.cmp.nomotion .bd-slot.fresh,.cmp.nomotion .bdv-card.fresh{animation:none!important}
-.news .hr-row{grid-template-columns:minmax(0,1fr) 2.2em 2.8em 7.4em;gap:10px}
-.news .hr-p{line-height:1.15}
-.news .hr-row{grid-template-columns:minmax(0,1fr) 2.4em 3.2em 4.8em;gap:8px}
-.news .hr-row.hr-head{font-size:10.5px;letter-spacing:.05em}
-.news .hr-head>span:nth-child(3),.news .hr-head>span:nth-child(4){text-align:right}
-.news .hr-v{flex-direction:column-reverse;align-items:stretch;gap:4px}.news .hr-v>span:last-child{text-align:right;min-width:0}
-.news .hr-vb{flex:none;height:4px}
-.cmp .bd-slot.fresh::after,.cmp .bdv-card.fresh::after{right:auto;left:50%;top:-9px;transform:translateX(-50%);box-shadow:0 1px 4px rgba(0,0,0,.4)}
-/* results: seat bars in the style of a results app */
-.news .hb-ct{margin:2px 0 10px;font:15px/1.35 var(--body);color:var(--ink)}.news .hb-ct b{display:block;font-weight:700}.news .hb-ct span{color:var(--muted);font-size:14px}
-.news .hbars{position:relative;display:grid;gap:8px;padding-top:20px}
-.news .hb-win{position:absolute;top:0;left:calc(58px + (100% - 58px) * var(--tick) / 100%);font:13px var(--body);color:var(--muted);transform:translateX(-50%);white-space:nowrap}
-.news .hb-win{left:calc(58px + (100% - 58px) * var(--tickn))}
-.news .hb-row{display:grid;grid-template-columns:58px minmax(0,1fr);height:40px;border-radius:10px;overflow:hidden;background:color-mix(in srgb,var(--ink) 9%,transparent)}
-.news .hb-lab{display:grid;place-items:center;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 82%,#000),var(--c));color:#fff;font:800 16px/1 var(--body);letter-spacing:.01em}
-.news .hb-trk{position:relative}
-.news .hb-fill{position:absolute;left:0;top:0;bottom:0;background:var(--c)}
-.news .hb-n{position:absolute;top:50%;transform:translateY(-50%);font:800 19px/1 var(--body);color:var(--ink);padding:0 9px}
-.news .hb-n.in{color:#fff}
-.news .hb-meta{position:absolute;right:9px;top:50%;transform:translateY(-50%);font:600 12.5px/1 var(--body);color:var(--muted);display:flex;gap:6px;align-items:center;font-variant-numeric:tabular-nums}
-.news .hb-meta i{font-style:normal;font-weight:700;min-width:2.3em;text-align:right}.news .hb-meta i.up{color:#1f9d55}.news .hb-meta i.dn{color:#d6342a}
-.news .hb-line{position:absolute;top:18px;bottom:0;width:0;border-left:1.5px dashed color-mix(in srgb,var(--ink) 55%,transparent);pointer-events:none}
-.news .hb-key{margin:10px 0 0;font:12.5px/1.4 var(--body);color:var(--muted)}
-.news .hbars{--lw:58px;--mw:84px}
-.news .hb-row{display:grid;grid-template-columns:minmax(0,1fr) var(--mw);gap:0;height:40px;border-radius:0;overflow:visible;background:none;align-items:center}
-.news .hb-bar{display:grid;grid-template-columns:var(--lw) minmax(0,1fr);height:100%;border-radius:10px;overflow:hidden;background:color-mix(in srgb,var(--ink) 9%,transparent)}
-.news .hb-meta{position:static;transform:none;justify-content:flex-end;flex-direction:column;align-items:flex-end;gap:3px;font-size:14px;color:var(--ink)}
-.news .hb-meta i{font-size:12px;min-width:0}
-.news .hb-win,.news .hb-line{left:calc(var(--lw) + (100% - var(--lw) - var(--mw)) * var(--tickn))}
-.news .hb-win{transform:translateX(-50%)}
-.news .hbars .hb-row{border-top:0;padding-top:0}
 
 .tc-front>.tc-shine,.tc-back>.tc-shine{position:absolute;inset:7px;border-radius:9px}
 /* Vault packs: the same turn as other packs, just slower, with each half timed to meet the other */
@@ -2971,54 +2773,6 @@ html:not(.claude-host) .cmp [data-a="board"],html:not(.claude-host) .pf-cloud{di
 @media (prefers-reduced-motion:reduce){.pk3 .pk-card.fresh-pull .pk-front .tcard{animation:none}}
 .cmp.nomotion .pk3 .pk-card.fresh-pull .pk-front .tcard{animation:none}
 
-/* ==== visual additions, round three: the news report ==== */
-/* 4. section tabs that stay at the top while you read */
-.news .news-tabs{position:sticky;top:0;z-index:5;margin:0 -16px 14px;padding:0 16px;background:color-mix(in srgb,var(--panel) 92%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
-.news .news-tabs::-webkit-scrollbar{display:none}
-.news .nt-in{display:flex;gap:4px;padding:8px 0;width:max-content}
-.news .news-tabs a{display:inline-block;padding:7px 13px;border-radius:999px;font:600 14px/1 var(--body);color:var(--muted);text-decoration:none;white-space:nowrap;transition:background .2s,color .2s}
-.news .news-tabs a:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent)}
-.news .news-tabs a.on{background:var(--ink);color:var(--panel)}
-.news .nx-target{scroll-margin-top:64px}
-/* 11. byline portraits */
-.news .news-by{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.news .nb-avs{display:inline-flex}
-.news .nb-av{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font:700 13px/1 var(--body);color:#fff;background:linear-gradient(140deg,hsl(var(--h) 42% 46%),hsl(calc(var(--h) + 40) 46% 32%));border:2px solid var(--panel);letter-spacing:.02em}
-.news .nb-av+.nb-av{margin-left:-9px}
-/* 12. the leaders' own seats */
-.news .ks-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.news .ks-card{display:grid;gap:6px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,var(--panel));border-top:4px solid var(--c)}
-.news .ks-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px}.news .ks-top b{font:700 16px/1.1 var(--body)}.news .ks-top small{font-size:12px;color:var(--muted)}
-.news .ks-who{font:600 14px/1.2 var(--body);color:var(--ink)}.news .ks-who small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
-.news .ks-res{display:flex;align-items:center;gap:7px;font:600 13.5px/1.2 var(--body)}
-.news .ks-res i{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;font:800 12px/1 var(--body);font-style:normal;color:#fff}
-.news .ks-card.ok .ks-res i{background:#1f9d55}.news .ks-card.no .ks-res i{background:#d6342a}.news .ks-card.no .ks-res{color:#d6342a}
-/* 13. state by state */
-.news .sb-key{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 10px;font:13px var(--body);color:var(--muted)}.news .sb-key span[style]::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:-1px}
-.news .sb-row{display:grid;grid-template-columns:3.2em minmax(0,1fr) 7.4em;gap:10px;align-items:center;padding:6px 0}
-.news .sb-st{font:700 15px var(--body)}
-.news .sb-bar{position:relative;display:flex;height:26px;border-radius:7px;overflow:hidden;gap:3px;background:var(--panel)}
-.news .sb-bar i{display:flex;align-items:center;font-style:normal;min-width:0}.news .sb-bar i.l{justify-content:flex-start;padding-left:8px}.news .sb-bar i.r{flex:1;justify-content:flex-end;padding-right:8px}
-.news .sb-bar b{font:700 13px/1 var(--body);color:#fff}
-.news .sb-bar em{position:absolute;left:50%;top:-3px;bottom:-3px;border-left:2px solid var(--ink);opacity:.5}
-.news .sb-sw{font:600 13px/1.2 var(--body);text-align:right;color:var(--muted)}.news .sb-sw.to-l{color:color-mix(in srgb,var(--alp,#d6342a) 80%,var(--ink))}.news .sb-sw.to-c{color:color-mix(in srgb,var(--coa,#1d4f9a) 80%,var(--ink))}
-@media (max-width:420px){.news .sb-row{grid-template-columns:2.8em minmax(0,1fr);row-gap:2px}.news .sb-sw{grid-column:2;text-align:left;font-size:12px}}
-/* 14. the leaders on the night */
-.news .lr-row{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:start}
-.news .lr-side{display:grid;justify-items:center;text-align:center;gap:4px}
-.news .lr-ph{display:grid;place-items:center;width:96px;height:96px;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--c) 20%,var(--panel));box-shadow:0 0 0 4px var(--c);margin:4px 0 8px}
-.news .lr-ph img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}.news .lr-ph b{font:800 28px var(--body);color:var(--c)}
-.news .lr-b .lr-ph{filter:grayscale(.55);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 55%,var(--panel))}
-.news .lr-st{font:700 11px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:var(--c);color:#fff}.news .lr-b .lr-st{background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink)}
-.news .lr-nm{font:700 17px/1.15 var(--body)}.news .lr-side small{font-size:13px;color:var(--muted)}
-.news .lr-vs{align-self:center;margin-top:-30px;font:italic 700 22px Georgia,serif;color:var(--muted)}
-/* 15. share the result */
-.news .hb-share{display:flex;justify-content:flex-end;margin-top:12px}
-.news .hb-sharebtn{min-height:42px;padding:0 18px;border:0;border-radius:21px;background:var(--ink);color:var(--panel);font:700 14.5px var(--body);cursor:pointer;box-shadow:none;transition:transform .15s}
-.news .hb-sharebtn:hover{transform:translateY(-1px)}
-/* the new cards ease in as you scroll down the report */
-@supports (animation-timeline:view()){.news .mcard{animation:nxIn linear both;animation-timeline:view();animation-range:entry 0% entry 28%}}
-@keyframes nxIn{from{opacity:.0;transform:translateY(18px)}}
 
 /* ==== the campaign ==== */
 /* 16. a new week's title card */
@@ -3124,20 +2878,8 @@ html:not(.claude-host) .cmp [data-a="board"],html:not(.claude-host) .pf-cloud{di
 @media (prefers-reduced-motion:reduce){.wk-card,.wk-in,.wk-rule,.vt-delta,.cmp-card.ev,.cmp-clip,.dw-line,.dw-dot,.cmp-hud .hs.shake,.ctl-p.bump b,.hpf-chip,.foil-up::after,.bd-grid.bd-turn,.pk-shreds i,.pk-dust i,.coll-ms,.news .mcard{animation:none!important}.dw-line{stroke-dashoffset:0}.dw-dot{opacity:1}}
 .cmp.nomotion .dw-line{animation:none;stroke-dashoffset:0}.cmp.nomotion .dw-dot{animation:none;opacity:1}
 .cmp.nomotion .cmp-card.ev,.cmp.nomotion .cmp-clip,.cmp.nomotion .hs.shake,.cmp.nomotion .bd-grid.bd-turn,.cmp.nomotion .ctl-p.bump b{animation:none!important}
-.news{overflow:clip}
-.news .news-by{flex-wrap:nowrap}.news .news-by>span:last-child{flex:1;min-width:0}
-.news .sb-bar{gap:0}.news .sb-bar em{top:0;bottom:0;border-left:2px solid var(--panel);opacity:1}
-.news .sb-bar i.l{box-shadow:inset -1px 0 0 var(--panel)}
-.news .nb-av+.nb-av{margin-left:-6px}
 
 .cms-ring{flex:none}.cms-in{width:max-content;max-width:calc(100vw - 24px)}.cms-t b{white-space:nowrap}
-/* the winner's bar always runs to (and past) the centre line; the gap sits on the loser's side */
-.cs-bar.wl i:first-child{width:var(--a)}
-.cs-bar.wr i:first-child{width:calc(var(--a) - 8px)}
-/* the 76 line sits over the seat bars, from the label to the last bar */
-.news .hbars{display:block}.news .hbars .hb-row{margin-top:8px}.news .hbars .hb-row:first-of-type{margin-top:0}
-.news .hb-line{z-index:3;top:20px;bottom:0;border-left:2px dashed color-mix(in srgb,var(--ink) 70%,transparent)}
-.news .hb-win{z-index:3}
 
 /* the live count's headline shows straight away (the polls-close fade is for the earlier screen) */
 .cmp-front.night.live-count .fp-hl,.cmp-front.night.live-count .fp-deck{opacity:1;transform:none}
