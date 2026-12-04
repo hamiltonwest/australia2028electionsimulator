@@ -2841,6 +2841,18 @@ function findSeat(){const q=($('mapq').value||'').trim().toLowerCase();if(!q)ret
   let i=D.seats.findIndex(s=>s.n.toLowerCase()===q);if(i<0)i=D.seats.findIndex(s=>s.n.toLowerCase().startsWith(q));if(i<0)i=D.seats.findIndex(s=>s.n.toLowerCase().includes(q));
   if(i<0){$('mapqmsg').textContent='No seat matches “'+$('mapq').value+'”.';return;}
   $('mapqmsg').textContent='';$('mapq').value=D.seats[i].n;sel=i;render();if(MAPZOOM)MAPZOOM(D.seats[i].n);$('h-map').scrollIntoView({behavior:'smooth',block:'start'});}
+const displayToggle=$('map-display'), displayOptions=$('map-display-options');
+function setMapDisplay(open){
+  displayOptions.hidden=!open;
+  displayToggle.setAttribute('aria-expanded',String(open));
+}
+displayToggle.addEventListener('click',()=>setMapDisplay(displayOptions.hidden));
+document.addEventListener('click',e=>{
+  if(!displayOptions.hidden && !displayOptions.contains(e.target) && !displayToggle.contains(e.target))setMapDisplay(false);
+});
+displayToggle.closest('.map-tools').addEventListener('keydown',e=>{
+  if(e.key==='Escape' && !displayOptions.hidden){setMapDisplay(false);displayToggle.focus();}
+});
 $('mapgo').addEventListener('click',findSeat);
 $('replaybtn').addEventListener('click',()=>replayStart(false));
 $('run').addEventListener('click',()=>{if([...document.querySelectorAll('.evctl select')].some(x=>x.selectedIndex>0))RIPPLE=1;});document.querySelectorAll('.rspeed button').forEach(b=>b.addEventListener('click',()=>setSpeed(+b.dataset.sp)));$('rskip').addEventListener('click',replaySkip);$('rcont').addEventListener('click',replayContinue);
