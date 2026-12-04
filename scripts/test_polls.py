@@ -1,4 +1,7 @@
 import copy
+from io import BytesIO
+from unittest.mock import Mock
+from urllib.error import HTTPError
 from datetime import date
 from pathlib import Path
 import runpy
@@ -58,6 +61,42 @@ class PollImport(unittest.TestCase):
         self.assertIn("YouGov", warnings[0])
         self.assertIn("invalid primary total", warnings[0])
         self.assertTrue(data["rejected"])
+
+    def test_disappearing_contributor(self):
+        old = self.parse()
+        new = copy.deepcopy(old)
+        missing = new["polls"].pop(1)
+        warnings = []
+        api["record"](new, old, warnings.append)
+        self.assertEqual(len(warnings), 1)
+        self.assertIn(missing["p"], warnings[0])
+        self.assertIn("contributed to the previous average", warnings[0])
+
+    def test_unchanged_publication_and_age_out(self):
+        old = self.parse()
+        api["record"](old, self.parse())
+        next_day = api["collect"](fixture, date(2027, 1, 4))
+        api["record"](next_day, old)
+        self.assertEqual(api["published_values"](old), api["published_values"](next_day))
+        later = api["collect"](fixture, date(2027, 2, 19))
+        api["record"](later, old)
+        self.assertNotEqual(api["published_values"](old), api["published_values"](later))
+        self.assertTrue(any("Aged out" in change for change in later["history"][-1]["changes"]))
+
+    def test_transient_retries(self):
+        limited = HTTPError("https://example.org", 429, "", {"Retry-After": "7"}, None)
+        fetch = Mock(side_effect=[limited, TimeoutError(), BytesIO(b"polls")])
+        sleep = Mock()
+        self.assertEqual(api["fetch_page"](fetch, sleep), b"polls")
+        self.assertEqual([call.args[0] for call in sleep.call_args_list], [7, 4])
+        fetch = Mock(side_effect=TimeoutError())
+        with self.assertRaises(TimeoutError):
+            api["fetch_page"](fetch, sleep)
+        self.assertEqual(fetch.call_count, 3)
+        fetch = Mock(side_effect=HTTPError("", 404, "", {}, None))
+        with self.assertRaises(HTTPError):
+            api["fetch_page"](fetch, sleep)
+        self.assertEqual(fetch.call_count, 1)
 
     def test_campaign_half_life(self):
         half = api["half_life"]

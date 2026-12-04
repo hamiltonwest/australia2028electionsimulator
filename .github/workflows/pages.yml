@@ -22,32 +22,42 @@ jobs:
       contents: write
       pages: read
     runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.refresh.outputs.publish }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Refresh national polls
+        id: refresh
         if: github.event_name != 'push' && github.ref == 'refs/heads/main'
         run: |
           python -m pip install beautifulsoup4==4.13.4
           python scripts/test_polls.py
           python scripts/update-polls.py
           if ! git diff --quiet -- assets/js/national-polls.js; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+          git add assets/js/national-polls.js assets/js/poll-check.json
+          if ! git diff --cached --quiet; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add assets/js/national-polls.js
-            git commit -m 'Refresh national polling baseline'
+            git commit -m 'Record national polling check'
             git push origin HEAD:main
           fi
       - name: Build shared reference-page styles
+        if: github.event_name != 'schedule' || steps.refresh.outputs.publish == 'true'
         run: node scripts/build-reference-css.js
       - name: Setup Pages
+        if: github.event_name != 'schedule' || steps.refresh.outputs.publish == 'true'
         uses: actions/configure-pages@v5
       - name: Upload artifact
+        if: github.event_name != 'schedule' || steps.refresh.outputs.publish == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: '.'
 
   deploy:
+    if: github.event_name != 'schedule' || needs.build.outputs.publish == 'true'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

@@ -1219,3 +1219,16 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 
 /* Keep full-width report media within the column beside the election infobox. */
 #article .news { display: flow-root; }
+
+/* Polls and data uses the reference pages' paper, ink and ruled tables. */
+.poll-panel{padding:clamp(1rem,3vw,2rem);background:var(--panel);border:1px solid var(--rule);border-top:4px double var(--ink)}
+.poll-panel h2.art,.poll-section h2.art{margin-top:0}
+.poll-meta,.poll-figures .poll-delta{font:500 .85rem/1.5 var(--mono);color:var(--muted)}
+.poll-figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:1rem;margin:1.4rem 0}
+.poll-figures div{border-top:3px solid var(--muted);padding-top:.45rem}
+.poll-figures div:nth-child(1){border-color:var(--alp)}.poll-figures div:nth-child(2){border-color:var(--coa)}
+.poll-figures div:nth-child(3){border-color:var(--grn)}.poll-figures div:nth-child(4){border-color:var(--on)}
+.poll-figures dt{font-weight:600}.poll-figures dd{margin:0;font:700 clamp(1.55rem,4vw,2.25rem) var(--display);font-variant-numeric:tabular-nums}
+.poll-section{margin:2rem 0;padding-top:1rem;border-top:2px solid var(--ink)}
+.poll-section details{margin:.5rem 0;border-bottom:1px solid var(--line);padding:.5rem 0}
+.poll-section summary{cursor:pointer;font-weight:600}

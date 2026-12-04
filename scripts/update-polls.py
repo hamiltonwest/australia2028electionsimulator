@@ -1,6 +1,9 @@
 """Refresh the last validated national House polling snapshot."""
 import calendar
 import json
+import time
+from email.utils import parsedate_to_datetime
+from urllib.error import HTTPError, URLError
 import re
 import hashlib
 from statistics import mean
@@ -69,7 +72,7 @@ def benchmark(polls):
         for half, samples in errors.items():
             prediction, _ = estimate(recent if half else equal, half)
             samples.append(mean(abs(x-y) for x, y in zip(prediction, observed)))
-    return {key: round(mean(values), 3) for key, values in errors.items() if values}, len(errors[0])
+    return {str(key): round(mean(values), 3) for key, values in errors.items() if values}, len(errors[0])
 
 
 def possibly_recent(fieldwork, year, day, today):
@@ -126,7 +129,8 @@ def collect(html, today=None, warn=None):
             if len(cells) == 2 and cells[1].has_attr("colspan"):
                 continue  # Election and event notes span the rest of the table.
             values = [c.get_text(" ", strip=True) for c in cells]
-            if len(cells) < 10 and not re.search(r"[a-z]", values[0], re.I):
+            if len(cells) < 10 and (not re.search(r"[a-z]", values[0], re.I)
+                                    or re.fullmatch(r"[—–-]?\s*N/?A", values[0], re.I)):
                 continue  # Continuation rows contain only preference figures.
             day = None
             def reject(reason):
@@ -192,13 +196,20 @@ def collect(html, today=None, warn=None):
                 sensitivity=sensitivity, benchmark=scores, cases=cases, polls=ordered, rejected=rejected)
 
 
-def record(snapshot, previous):
+def record(snapshot, previous, warn=None):
     old = previous["polls"]
     old_keys = {(p["p"], p["ts"]) for p in old}
     new_keys = {(p["p"], p["ts"]) for p in snapshot["polls"]}
+    today = date.fromisoformat(snapshot["checked"])
+    contributors = {(p["p"], p["ts"]) for p, _ in inputs(old, date.fromisoformat(previous["checked"]), POLL_WINDOW_DAYS)}
+    for firm, ts in sorted(old_keys - new_keys):
+        day = datetime.fromtimestamp(ts, timezone.utc).date()
+        if warn and 0 <= (today - day).days <= POLL_WINDOW_DAYS:
+            role = "contributed to the previous average" if (firm, ts) in contributors else "outside the previous contributor set"
+            warn(f"Missing from source: {firm} · {day.isoformat()} · {role}")
     if old[0]["ts"] > snapshot["polls"][0]["ts"] or len(old_keys - new_keys) > max(2, len(old)//20):
         raise ValueError("Unexpected loss of previously imported national polls")
-    history = previous.get("history") or [dict(date="2026-12-02", average=previous["average"], changes=["Previous equal-weight baseline"])]
+    history = list(previous.get("history", [])) or [dict(date="2026-12-02", average=previous["average"], changes=["Previous equal-weight baseline"])]
     digest = hashlib.sha256(json.dumps([snapshot["polls"], snapshot["firms"], snapshot["average"]], sort_keys=True).encode()).hexdigest()
     if digest != history[-1].get("id"):
         changes = []
@@ -208,14 +219,14 @@ def record(snapshot, previous):
             previous_latest.setdefault(poll["p"], poll)
         for p in snapshot["polls"]:
             prior = old_by_key.get((p["p"], p["ts"]))
-            if not prior or any(prior.get(k) != p.get(k) for k in ("n", "v")):
+            if not prior or prior != p:
                 label = ("Corrected " if prior else "Added ") + p["p"] + " · " + p["d"]
                 replaced = previous_latest.get(p["p"])
                 if not prior and replaced and p["ts"] > replaced["ts"] and p["p"] in snapshot["firms"]:
                     label += " (previous fieldwork ended " + replaced["d"] + ")"
                 changes.append(label)
-        for firm in set(previous["firms"]) - set(snapshot["firms"]):
-            changes.append("Aged out: " + firm)
+        for firm in sorted(set(previous["firms"]) - set(snapshot["firms"])):
+            changes.append(("Aged out: " if (firm, previous_latest[firm]["ts"]) in new_keys else "No longer contributing: ") + firm)
         for firm, ts in sorted(old_keys-new_keys):
             changes.append("Removed: " + firm + " · " + datetime.fromtimestamp(ts, timezone.utc).date().isoformat())
         history.append(dict(id=digest, date=snapshot["checked"], average=snapshot["average"],
@@ -223,12 +234,47 @@ def record(snapshot, previous):
     snapshot["history"] = history
 
 
-if __name__ == "__main__":
+def fetch_page(open_url=urlopen, sleep=time.sleep):
     request = Request(URL, headers={"User-Agent": "Australia2028ElectionSimulator/1.0 (https://electionsimulator2028.au)"})
-    with urlopen(request, timeout=45) as response:
-        snapshot = collect(response.read(), warn=warn_skipped)
+    for attempt in range(3):
+        delay = 2 ** (attempt + 1)
+        try:
+            with open_url(request, timeout=45) as response:
+                return response.read()
+        except HTTPError as error:
+            if error.code not in (408, 429, 500, 502, 503, 504) or attempt == 2:
+                raise
+            retry = error.headers.get("Retry-After")
+            if retry:
+                try:
+                    delay = int(retry) if retry.isdigit() else (parsedate_to_datetime(retry) - datetime.now(timezone.utc)).total_seconds()
+                except (TypeError, ValueError, OverflowError):
+                    pass
+            if delay > 300:
+                raise  # Leave the snapshot in place and defer to the next scheduled run.
+        except (URLError, TimeoutError, ConnectionError):
+            if attempt == 2:
+                raise
+        print(f"Retrying Wikipedia in {max(0, delay):.0f} seconds")
+        sleep(max(0, delay))
+
+
+def published_values(snapshot):
+    # Normalised weights can vary at machine precision when all polls age together.
+    return {**snapshot, "checked": None, "weights": [round(w, 12) for w in snapshot["weights"]]}
+
+
+if __name__ == "__main__":
+    snapshot = collect(fetch_page(), warn=warn_skipped)
+    previous = None
     if OUT.exists():
         previous = json.loads(OUT.read_text().removeprefix(PREFIX).rstrip(";\n"))
-        record(snapshot, previous)
-    OUT.write_text(PREFIX + json.dumps(snapshot, ensure_ascii=True, indent=1) + ";\n")
-    print(snapshot["cutoff"], snapshot["firms"], snapshot["average"])
+        record(snapshot, previous, warn_skipped)
+    changed = previous is None or published_values(snapshot) != published_values(previous)
+    if changed:
+        OUT.write_text(PREFIX + json.dumps(snapshot, ensure_ascii=True, indent=1) + ";\n")
+    baseline = snapshot if changed else previous
+    marker = {"checked": snapshot["checked"], "baselineDate": baseline["checked"]}
+    OUT.with_name("poll-check.json").write_text(json.dumps(marker) + "\n")
+    print(f"Checked {snapshot['checked']} · latest fieldwork {snapshot['cutoff']} · "
+          f"{len(snapshot['firms'])} firms · {'snapshot updated' if changed else 'snapshot unchanged'}")

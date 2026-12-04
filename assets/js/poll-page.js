@@ -33,9 +33,48 @@
     link.textContent = poll.p;
     return link;
   }
-  const age = Math.floor((Date.now() - data.polls[0].ts * 1000) / 86400000);
-  $('poll-summary').textContent = 'Fieldwork through ' + data.cutoff + ' (' + age + ' days ago). Last successful source check ' + data.checked + '.';
-  $('poll-average').textContent = parties.map((p, i) => p + ' ' + data.average[i].toFixed(1) + '%').join(' · ');
+  const dateLabel = iso => new Intl.DateTimeFormat('en-AU', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
+  }).format(new Date(iso + 'T00:00:00Z'));
+  function showFreshness(checked) {
+    $('poll-summary').textContent = 'Source checked ' + dateLabel(checked) + ' · Latest fieldwork ended ' +
+      data.cutoff + ' · ' + data.firms.length + ' firms in the average';
+  }
+  showFreshness(data.checked);
+  // The small status file can advance between Pages deployments.
+  fetch('https://raw.githubusercontent.com/hamiltonwest/australia2028electionsimulator/main/assets/js/poll-check.json')
+    .then(response => response.ok ? response.json() : null)
+    .then(status => {
+      if (status?.baselineDate === data.checked && /^\d{4}-\d{2}-\d{2}$/.test(status.checked) &&
+          status.checked > data.checked) showFreshness(status.checked);
+    }).catch(() => {});
+  const history = data.history;
+  let movement = history.length - 1;
+  while (movement > 0 && history[movement].average.every((v,i) =>
+    v.toFixed(2) === history[movement-1].average[i].toFixed(2))) movement--;
+  const previous = movement > 0 ? history[movement-1] : null;
+  parties.forEach((name,i) => {
+    const cell = document.createElement('div'), label = document.createElement('dt'), share = document.createElement('dd');
+    label.textContent = name;
+    share.textContent = data.average[i].toFixed(1) + '%';
+    cell.append(label, share);
+    if (previous) {
+      const delta = +(history[movement].average[i] - previous.average[i]).toFixed(2);
+      const change = document.createElement('dd');
+      change.className = 'poll-delta';
+      change.textContent = (delta > 0 ? '+' : '') + delta.toFixed(2) + ' pp';
+      cell.append(change);
+    }
+    $('poll-average').append(cell);
+  });
+  if (previous) {
+    const heading = document.createElement('h3');
+    heading.className = 'art';
+    heading.textContent = 'Latest movement · ' + dateLabel(history[movement].date);
+    $('poll-movement').append(heading);
+    paragraph($('poll-movement'), history[movement].changes.join(' · '));
+  }
+  if (location.hash === '#polls') $('polls').open = true;
   const body = table($('contributors'), ['Fieldwork', 'Firm / source', 'Sample', 'Weight', 'ALP', 'L/NP', 'Lib', 'Nat', 'Grn', 'ON', 'Others']);
   data.firms.forEach((firm, i) => {
     const poll = data.polls.find(p => p.p === firm);
@@ -52,7 +91,6 @@
     row(sensitivity, [name, Math.min(...vals).toFixed(2) + '%', Math.max(...vals).toFixed(2) + '%']);
   });
   const archive = $('poll-history');
-  const history = data.history;
   for (let i = history.length - 1; i >= 0; i--) {
     const item = history[i], before = history[i-1];
     paragraph(archive, item.date + ' · ' + item.changes.join(' · '));
