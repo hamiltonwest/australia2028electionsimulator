@@ -158,7 +158,7 @@
     </div>
     <div class="lead-grid">
       <div class="lead-cham">
-        <div class="strip-head"><strong><span class="fig">Fig. 2</span> <span id="chamber-view">Most likely winner in each House seat</span></strong><span class="status num" id="chamcap"></span></div>
+        <div class="strip-head"><strong><span class="fig">Fig. 2</span> <span id="chamber-view">Forecast winner in each House seat</span></strong><span class="status num" id="chamcap"></span></div>
     <div id="chwrap" style="position:relative"><svg id="chamber" viewBox="0 0 520 260" style="max-width:760px;margin-inline:auto" role="img" aria-label="House of Representatives seating chart"></svg><div class="maptip" id="chtip" hidden></div></div>
     <div class="legend num" id="legend"></div>
       </div>
@@ -198,7 +198,7 @@
             <button type="button" id="mapgo">Find</button>
           </div><select id="map-place" aria-label="Jump to a city or region"></select></div>
           <span class="status" id="mapqmsg" role="status"></span>
-          <div class="map-actions"><details class="map-options"><summary>Map display</summary><div class="mapmode"><select id="mlayout" aria-label="Map layout"><option value="geo">Geographic</option><option value="hex">Hex (equal seats)</option></select><select id="mmode" aria-label="Map shows"><option value="win">Most likely winner</option><option value="chance">Chance of winning</option><option value="share">First-preference vote</option><option value="swing">Swing since 2025</option><option value="tpp">Forecast two-candidate preferred</option><option value="tswing">Two-party swing since 2025 (Labor v Coalition)</option></select><select id="mparty" aria-label="Party" hidden></select></div></details>
+          <div class="map-actions"><details class="map-options"><summary>Map display</summary><div class="mapmode"><select id="mlayout" aria-label="Map layout"><option value="geo">Geographic</option><option value="hex">Hex (equal seats)</option></select><select id="mmode" aria-label="Map shows"><option value="win">Forecast winner</option><option value="chance">Chance of winning</option><option value="share">First-preference vote</option><option value="swing">Swing since 2025</option><option value="tpp">Forecast two-candidate preferred</option><option value="tswing">Two-party swing since 2025 (Labor v Coalition)</option></select><select id="mparty" aria-label="Party" hidden></select></div></details>
           <button type="button" id="replaybtn" class="ghost rbtn" title="Watch seats being called in the order the count would come in"><svg class="ic ic-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.5 5.5l11 6.5-11 6.5z" class="f"/></svg> Replay results night</button><div class="zoom"><button id="zin" type="button" class="ghost" aria-label="Zoom in">+</button><button id="zout" type="button" class="ghost" aria-label="Zoom out">−</button></div></div>
         </div>
         <div id="map"><svg id="mapsvg" role="img" aria-label="Map of Australia's 150 electorates"></svg><div class="maptip" id="maptip" hidden></div><div class="whatif" id="whatif" hidden></div><div class="replay" id="replay" hidden><p class="status">Election night · One simulated count</p><div class="rclock" id="rclock">6:00pm</div><div class="rsub" id="rsub"></div><div class="rbar"><i id="rprog"></i></div><div class="rtally" id="rtally"></div><ul class="rfeed" id="rfeed" aria-hidden="true"></ul><p class="rtip">Tip: click any seat to call it yourself.</p><div class="rspeed" role="group" aria-label="Count speed"><span>Speed</span><button type="button" data-sp="0.5">½×</button><button type="button" data-sp="1">1×</button><button type="button" data-sp="2">2×</button><button type="button" data-sp="4">4×</button><button type="button" data-sp="8">8×</button></div><div class="rbtns"><button type="button" id="rcont" class="ghost" hidden>Continue counting <svg class="ic ic-next" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.5 6l6 6-6 6"/></svg></button><button type="button" id="rskip" class="ghost">Skip to results <svg class="ic ic-skip" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 6.5l7 5.5-7 5.5zM11.5 6.5l7 5.5-7 5.5z" class="f"/><path d="M19.5 6v12"/></svg></button></div></div></div>
@@ -256,13 +256,13 @@
   </section>
   <details class="panel aboutdrop" id="aboutdrop"><summary><h2>How it works, sources and credits</h2><span class="dsub">The model, the data behind it and photo credits</span></summary><div id="aboutin"></div></details>
   <section class="panel" aria-labelledby="h-states">
-    <div class="maphead"><h2 id="h-states" data-ih="states">State by state</h2><span class="status">Most likely winner in each seat. Hover over a state's name for its totals, or select a seat for detail.</span></div>
+    <div class="maphead"><h2 id="h-states" data-ih="states">State by state</h2><span class="status">Forecast winner in each seat. Hover over a state's name for its totals, or select a seat for detail.</span></div>
     <p class="figcap" id="statecap"></p>
     <div class="states" id="states"></div>
   </section>
 
   <section class="panel" aria-labelledby="h-pend">
-    <div class="maphead"><h2 id="h-pend" data-ih="pendulum">Electoral pendulum</h2><span class="status">Two-candidate margins after preferences, most likely winner</span></div>
+    <div class="maphead"><h2 id="h-pend" data-ih="pendulum">Electoral pendulum</h2><span class="status">Two-candidate margins after preferences</span></div>
     <div class="pgrp" role="group" aria-label="Group the pendulum by"><span class="fig">Group by</span><button type="button" class="chip on" data-g="party" aria-pressed="true">Party</button><button type="button" class="chip" data-g="contest" aria-pressed="false">Contest (who v who)</button></div>
     <p class="status" id="pendsum"></p>
     <p class="figcap" id="pendcap"></p>

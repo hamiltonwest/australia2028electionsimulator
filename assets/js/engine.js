@@ -14,7 +14,7 @@
   // one count. p = primaries by column (0 ALP 1 LIB 2 NAT 3 GRN 4 ON 5 TOP 6 FFP 7 HMP 8 IND 9 OTH, 10+ other parties), in points
   // contenders: 0 ALP, 1 COA, 2 GRN, 3 ON, 4 the seat's lead crossbencher (column lc), 5 the strongest other minor candidate (column mm)
   const MINOR_IN = [0.06, 0.12, 0.06, 0.15, 0.12];
-  function count(p, lead, k, D, fl, split, lc, tr) {
+  function count(p, lead, k, D, fl, split, lc, tr, bias) {
     lc = lc == null ? 8 : lc;
     const MN = split ? D.leakSplit * D.splitShare * (p[1] + p[2]) : D.leak * Math.min(p[1], p[2]);
     const t = [p[0] + 0.45 * MN, p[1] + p[2] - MN, p[3], p[4] + 0.55 * MN, lead * p[lc], 0];
@@ -45,6 +45,7 @@
       const w = [0, 0, 0, 0, 0, 0]; let den = 0;
       for (let j = 0; j < 6; j++) if (alive[j]) {
         w[j] = e === 5 ? (j < 5 ? mrow[j] : 0) : (j === 5 ? MINOR_IN[e] : flow(e, j, k, D, fl));
+        if (bias && j === bias.candidate) w[j] *= bias.weight;
         den += w[j];
       }
       if (den <= 0) continue;
@@ -262,8 +263,36 @@
     const SEN = null, gov = { la: 0, ca: 0, lg: 0, co: 0, xd: 0, onOpp: 0 };
     const fl0 = { coaON: S.coaON, dCoa: 0, dLG: D.lgShift || 0 };
     const margin = [];
-    const cargs = [];
-    const central = D.seats.map((s, i) => { cargs[i] = [Dof(s), { ...fl0, coaON: cl(fl0.coaON + dON(s)) }, split[i], lcOf(s)]; const c = count(base[i], s.lead, s.k, ...cargs[i]); const sh = c.key === s.key ? c.share + s.off : c.share; const cw = S.called && S.called[i] != null ? S.called[i] : null; margin[i] = { m: Math.abs(sh - 0.5) * 100, w: grp(s, c, sh > 0.5 ? c.hi : c.lo, base[i]), r: grp(s, c, sh > 0.5 ? c.lo : c.hi, base[i]) }; return cw != null ? cw : grp(s, c, sh > 0.5 ? c.hi : c.lo, base[i]); });
+    const seatCounts = [];
+    const central = D.seats.map((s, i) => {
+      const p = base[i], args = [p, s.lead, s.k, Dof(s), { ...fl0, coaON: cl(fl0.coaON + dON(s)) }, split[i], lcOf(s)];
+      const raw = count(...args);
+      let bias;
+      // Fit the seat calibration through real transfers. Only accept a fit from
+      // the calibrated pairing; retain the nearest attainable count on a boundary.
+      if (raw.key === s.key && Math.abs(s.off) > 0.00001) {
+        const target = Math.min(1, Math.max(0, raw.share + s.off));
+        let error = Math.abs(raw.share - target), low = s.off > 0 ? 0 : -12, high = s.off > 0 ? 12 : 0;
+        for (let n = 0; n < 16 && error > 0.00001; n++) {
+          const mid = (low + high) / 2, candidateBias = { candidate: raw.hi, weight: Math.exp(mid) };
+          const trial = count(...args, null, candidateBias);
+          if (trial.key !== raw.key) {
+            if (s.off > 0) high = mid; else low = mid;
+            continue;
+          }
+          const distance = Math.abs(trial.share - target);
+          if (distance < error) { error = distance; bias = candidateBias; }
+          if (trial.share < target) low = mid; else high = mid;
+        }
+      }
+      const rounds = S.centralOnly ? null : [];
+      const c = count(...args, rounds, bias);
+      const winner = c.share > 0.5 ? c.hi : c.lo, runner = winner === c.hi ? c.lo : c.hi;
+      const w = grp(s, c, winner, p), r = grp(s, c, runner, p);
+      margin[i] = { w, r, m: Math.abs(c.share - 0.5) * 100 };
+      if (rounds) seatCounts[i] = { rounds, winner, runner, groups: c.t.map((_, j) => grp(s, c, j, p)) };
+      return S.called?.[i] ?? w;
+    });
     if (S.centralOnly) { const cc = new Array(NG).fill(0); central.forEach(w => cc[w]++); return { central, cenCount: cc, base, margin }; }
     for (let t = 0; t < S.trials; t++) {
       const big = R.u() < S.bigP ? S.bigX : 1;
@@ -308,7 +337,7 @@
     }
     const prob = wins.map(w => w.map(v => v / S.trials));
     const cenCount = new Array(NG).fill(0); central.forEach(w => cenCount[w]++);
-    const likely = prob.map(p => p.indexOf(Math.max(...p)));
+    const likely = central.slice();
     const likeCount = new Array(NG).fill(0); likely.forEach(w => likeCount[w]++);
     const pct = (arr, q) => { const a = arr.slice().sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(q * a.length))]; };
     const dist = Array.from({ length: NG }, (_, j) => j).map(j => { const col = tally.map(r => r[j]); return { p5: pct(col, 0.05), med: pct(col, 0.5), p95: pct(col, 0.95), mean: col.reduce((a, b) => a + b, 0) / col.length, hist: col }; });
@@ -322,7 +351,7 @@
       const iA = 0, iC = 1, iG = 2, iO = 3; senPass = { lg: senTot.filter(r => r[iA] + r[iG] >= 39).length / senTot.length, co: senTot.filter(r => r[iC] + r[iO] >= 39).length / senTot.length };
     }
     Object.keys(gov).forEach(k => gov[k] /= S.trials);
-    return { cargs, margin, prob, likely, likeCount, central, cenCount, dist, pA: majA / S.trials, pC: majC / S.trials, pH: 1 - (majA + majC) / S.trials, tf, base, sen, senPass, senState, senCentral, senTot, gov };
+    return { seatCounts, margin, prob, likely, likeCount, central, cenCount, dist, pA: majA / S.trials, pC: majC / S.trials, pH: 1 - (majA + majC) / S.trials, tf, base, sen, senPass, senState, senCentral, senTot, gov };
   }
   // ---- Senate: each state's 2025 Senate vote moved by the House vote change for the matching party, plus Senate-only shifts
   function senShares(D, S, natG, st, rn, m) {

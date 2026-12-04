@@ -1264,7 +1264,6 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 .map-options[open]{width:100%}.map-options[open] summary{justify-content:flex-start;width:fit-content}
 .map-options .mapmode{padding:.5rem;background:var(--soft);border-left:2px solid var(--accent)}.map-options select{flex:1 1 12rem;width:0}
 .map-actions .zoom{display:flex;gap:0}.map-actions .zoom button{width:44px;font-size:1.25rem}.map-actions #zin{border-radius:4px 0 0 4px}.map-actions #zout{margin-left:-1px;border-radius:0 4px 4px 0}
-.ccforecast{border-top:1px solid var(--rule);padding-top:.65rem}
 @media(max-width:650px){
   .map-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.45rem}
   .map-search-row,.map-actions{display:contents}

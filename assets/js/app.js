@@ -559,7 +559,6 @@ function runForecast(id, options, complete) {
       if (data.id !== forecastId) return;
       worker.terminate();
       forecastWorker = null;
-      for (const flow of new Set(data.result.cargs.map(args => args[0]))) Object.setPrototypeOf(flow, D);
       complete(data.result);
     };
     worker.postMessage({ id, model: D, settings: options });
@@ -629,16 +628,16 @@ function render(){
 // Follow the central vote through each exclusion, then show the reported seat forecast.
 function elDate(){const d=new Date(2028,4,20);d.setDate(d.getDate()+((typeof LS!=='undefined'&&LS&&LS.days!=null?LS.days:DATA.days)-DATA.days));return d;}
 const elYear=()=>elDate().getFullYear();
-function countHTML(i){if(!R||!R.cargs||!R.cargs[i])return '';const s=D.seats[i],b=R.base[i],tr=[],a=R.cargs[i];
-  let c;try{c=ENGINE.count(b,s.lead,s.k,a[0],a[1],a[2],a[3],tr);}catch(e){return '';}
-  const cg=cgFor(s),lc=a[3],mm=c.mm, result=seatMargin(i);
-  const finalists = [[result.w,50+result.m],[result.r,50-result.m]];
-  const grpOf=j=>j===0?0:j===1?(cg[b[2]>b[1]?2:1]):j===2?2:j===3?3:j===4?cg[lc]:(mm>=0?cg[mm]:4);
-  const nm=j=>{const g=grpOf(j);return j===4&&g===4?'Independent':mapName(s,g,b);}, cl=j=>mapCol(s,grpOf(j),b);
+function countHTML(i){
+  const count = R?.seatCounts?.[i];
+  if (!count) return '';
+  const s=D.seats[i], b=R.base[i], tr=count.rounds;
+  if (R.likely[i] !== R.margin[i].w) return '<p class="status">Manual seat call. This override has no preference count.</p>';
+  const nm=j=>mapName(s,count.groups[j],b), cl=j=>mapCol(s,count.groups[j],b);
   const bar=t=>{const al=t.map((v,j)=>[v,j]).filter(x=>x[0]>0.05).sort((x,y)=>y[0]-x[0]);return `<div class="ccbar">${al.map(([v,j])=>`<i style="width:${v.toFixed(2)}%;background:${cl(j)}" title="${nm(j)} ${v.toFixed(1)}"></i>`).join('')}<em></em></div>
     <div class="cclab">${al.map(([v,j])=>`<span><i style="background:${cl(j)}"></i>${nm(j)} <b>${v.toFixed(1)}</b></span>`).join('')}</div>`;};
   // preference flows (Sankey): one column per count, bands showing votes that stay and votes that move when a candidate is excluded
-  const sank=(()=>{if(tr.length<2)return '';const VW=660,VH=330,top=8,usable=VH-top-8,BW=14,GAP=5,L0=150,R0=VW-150,ncol=tr.length,cx=k=>L0+(R0-L0-BW)*k/ncol;
+  const sank=(()=>{if(tr.length<2)return '';const VW=660,VH=330,top=8,usable=VH-top-8,BW=14,GAP=5,L0=150,R0=VW-150,ncol=tr.length,cx=k=>L0+(R0-L0-BW)*k/(ncol-1);
     const order=tr[0].t.map((v,j)=>[v,j]).sort((a,b)=>b[0]-a[0]).map(z=>z[1]),pres=k=>order.filter(j=>tr[k].t[j]>0.05);
     const pos=tr.map((x,k)=>{const ps=pres(k),tot=ps.reduce((a,j)=>a+x.t[j],0),sc=(usable-GAP*(ps.length-1))/tot;let y=top;const o={};ps.forEach(j=>{o[j]={y,h:x.t[j]*sc};y+=x.t[j]*sc+GAP;});o.sc=sc;return o;});
     const band=(x1,y1,h1,x2,y2,h2,c)=>{const m=(x1+x2)/2;return `<path d="M${x1},${y1}C${m},${y1} ${m},${y2} ${x2},${y2}L${x2},${y2+h2}C${m},${y2+h2} ${m},${y1+h1} ${x1},${y1+h1}Z" fill="${c}" fill-opacity=".42"/>`;};
@@ -649,33 +648,19 @@ function countHTML(i){if(!R||!R.cargs||!R.cargs[i])return '';const s=D.seats[i],
     pos.forEach((o,k)=>pres(k).forEach(j=>{svg+=`<rect x="${cx(k)}" y="${o[j].y}" width="${BW}" height="${Math.max(1,o[j].h)}" fill="${cl(j)}"><title>${nm(j)} ${tr[k].t[j].toFixed(1)}</title></rect>`;}));
     // First preferences on the left, reported two-candidate result on the right.
     pres(0).forEach(j=>{const o=pos[0][j];if(o.h<9)return;svg+=`<text x="${L0-8}" y="${o.y+o.h/2+4}" text-anchor="end" class="sk-l"><tspan font-weight="700" fill="${cl(j)}">${nm(j)}</tspan> ${tr[0].t[j].toFixed(1)}</text>`;});
-    // The forecast includes seat calibration and simulated outcomes. Keep its column
-    // separate: the engine does not record preference transfers for those adjustments.
-    let resultY=top;
-    for(const [group,share] of finalists) {
-      const height=share/100*(usable-GAP),colour=mapCol(s,group,b),name=mapName(s,group,b);
-      svg+=`<rect x="${cx(ncol)}" y="${resultY}" width="${BW}" height="${height}" fill="${colour}"><title>${name} ${share.toFixed(1)}%</title></rect>
-        <text x="${R0+8}" y="${resultY+height/2+4}" class="sk-l"><tspan font-weight="700" fill="${colour}">${name}</tspan> ${share.toFixed(1)}%${group===result.w?' ✓':''}</text>`;
-      resultY+=height+GAP;
+    const last=ncol-1;
+    for(const j of [count.winner,count.runner]){
+      const o=pos[last][j]; if(!o)continue;
+      svg+=`<text x="${R0+8}" y="${o.y+o.h/2+4}" class="sk-l"><tspan font-weight="700" fill="${cl(j)}">${nm(j)}</tspan> ${tr[last].t[j].toFixed(1)}%${j===count.winner?' ✓':''}</text>`;
     }
-    const labels=tr.map((_,k)=>k===0?'1st':k===ncol-1?'Count':k+1).concat('Forecast');
+    const labels=tr.map((_,k)=>k===0?'1st':k===last?'Result':k+1);
     const hd=labels.map((label,k)=>`<text x="${cx(k)+BW/2}" y="${VH+14}" text-anchor="middle" class="sk-h">${label}</text>`).join('');
     return `<div class="sankey"><svg viewBox="0 0 ${VW} ${VH+20}" role="img" aria-label="Preference flows in ${s.n}">${svg}${hd}</svg></div>`;})();
   let h=`<div class="bars ccount"><strong>How the count went</strong>${sank}<details class="ccsteps"><summary>Step by step</summary><ol>`;
   tr.forEach((x,k)=>{if(x.ex<0){h+=`<li><div class="cchd"><span class="ccn">1</span>First preferences<small>the smallest candidates' votes already spread to the main contenders</small></div>${bar(x.t)}</li>`;return;}
     const g=x.gain.map((v,j)=>[v,j]).filter(y=>y[0]>0.05).sort((p,q)=>q[0]-p[0]);
-    h+=`<li><div class="cchd"><span class="ccn">${k+1}</span><span><b style="color:${cl(x.ex)}">${nm(x.ex)}</b> excluded (${x.pile.toFixed(1)})${k===tr.length-1?' · before forecast adjustment':''}</span><small>${g.map(([v,j])=>`${nm(j)} +${v.toFixed(1)}`).join(' · ')}</small></div>${bar(x.t)}</li>`;});
-  const explanation = R.likely[i] !== R.margin[i].w
-    ? 'The map uses the forecast winner. Its estimated margin can differ from the central preference count.'
-    : c.key === s.key && Math.abs(s.off) > 0.0005
-      ? 'The forecast includes the seat adjustment fitted to the 2025 result.'
-      : 'The bands show the central preference count. The final column shows the seat forecast.';
-  const forecastBar = finalists.map(([g,v])=>`<i style="width:${v}%;background:${mapCol(s,g,b)}"></i>`).join('');
-  const forecastLabels = finalists.map(([g,v])=>`<span><i style="background:${mapCol(s,g,b)}"></i>${mapName(s,g,b)} <b>${v.toFixed(1)}%</b></span>`).join('');
-  h+=`<li class="ccforecast"><div class="cchd"><span class="ccn">${tr.length+1}</span>Forecast two-candidate result</div>
-    <div class="ccbar">${forecastBar}<em></em></div><div class="cclab">${forecastLabels}</div>
-    <p class="status">${explanation}</p></li></ol></details><p class="ccfin">Forecast two-candidate share: <b style="color:${mapCol(s,result.w,b)}">${mapName(s,result.w,b)} ${(50+result.m).toFixed(1)}%</b> v <b style="color:${mapCol(s,result.r,b)}">${mapName(s,result.r,b)} ${(50-result.m).toFixed(1)}%</b></p>
-    </div>`;
+    h+=`<li><div class="cchd"><span class="ccn">${k+1}</span><span><b style="color:${cl(x.ex)}">${nm(x.ex)}</b> excluded (${x.pile.toFixed(1)})</span><small>${g.map(([v,j])=>`${nm(j)} +${v.toFixed(1)}`).join(' · ')}</small></div>${bar(x.t)}</li>`;});
+  h+='</ol></details></div>';
   return h;}
 let CMP=-1;
 function cmpHTML(a,b){const S_=[a,b].map(i=>{const s=D.seats[i],M=seatMargin(i),g=grpV(R.base[i],s),w=R.likely[i];return {i,s,M,g,w,mem:HELDBY[s.n]||s.mem||'—'};});
@@ -715,6 +700,7 @@ function seat(){
   const memName=HELDBY[s.n]||s.mem||'', memPic=phOf(memName), memIni=memName.replace(/'/g,'').split(' ').filter(Boolean).map(w=>w[0]).join('').slice(0,2);
   c.innerHTML=`<div class="seathead"><div class="mpic" style="border-bottom-color:${mapCol(s,gOf(s))}">${memPic?`<img src="${memPic}" alt="${memName}">`:`<svg viewBox="0 0 120 160" aria-hidden="true"><rect width="120" height="160" fill="#c8ccd1"/><circle cx="60" cy="60" r="26" fill="#a2a9b1"/><path d="M14 160c4-38 24-56 46-56s42 18 46 56z" fill="#a2a9b1"/></svg><span>${memIni}</span>`}</div><div><div class="kicker">${stN(s.st)} · ${rgN(s.rg)}</div><h2 id="h-seat">${s.n}</h2><p class="sub">Member: ${HELDBY[s.n]?HELDBY[s.n]+' ('+P[gOf(s)].n+')':(s.mem||'—')}${facTag(HELDBY[s.n]||s.mem)} · ${s.n==='Farrer'?'Won by One Nation at the May 2026 by-election':HELD[s.n]?'Changed party since 2025':'Won by '+the(gOf(s))+' in 2025'}</p></div></div>
    ${(()=>{const sm=seatMargin(sel),hd=gOf(s),w=sm.w,verdict=w===hd?`${P[w].n} retain`:`${P[w].n} gain from ${P[hd].n==='Independents'?'independent':P[hd].n}`;
+     if(w!==R.margin[sel].w)return `<div class="smv"><span class="fig">Manual call</span><b>${verdict}</b></div>`;
      const pos=Math.min(25,sm.m)/25*100;
      return `<div class="smg"><div class="smv"><span class="fig">Forecast</span><b style="color:${col(w)}">${verdict}</b> <span class="status">${pct(pr[w])} chance of winning</span></div>
      <div class="smh"><span>Margin after preferences: <b>${P[w].n} ${sm.m.toFixed(2)}%</b> over ${P[sm.r].n}</span><span class="smb">${bandOf(sm.m)}</span></div>
@@ -862,7 +848,7 @@ function chamber(){
     +lbl('Crossbench '+crossSeats.length,cx+gap+rowsA*st+6,cy+4,'start');
   $('chamber').setAttribute('viewBox',`0 0 ${(cx+gap+rowsA*st+86).toFixed(0)} ${H.toFixed(0)}`);
   $('chamber').setAttribute('aria-label',`House of Representatives seating chart: ${P.map((_,j)=>[c[j],j]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).map(([v,j])=>P[j].n+' '+v).join(', ')}. Government: ${P[gov].n}; Opposition: ${P[opp].n}.`);
-  $('chamber-view').textContent = REPLAY ? 'House seats called on election night' : 'Most likely winner in each House seat';
+  $('chamber-view').textContent = REPLAY ? 'House seats called on election night' : 'Winner of each House seat count';
   if(REPLAY){const n=c.reduce((x,y)=>x+y,0);$('chamcap').textContent=`Live count: ${n} of 150 seats called`;$('lede').textContent=n===0?'Polls have closed. The count begins':c[gov]>=76?`${P[gov].n} wins: ${c[gov]} seats and counting`:`${P[gov].n} leads: ${c[gov]} of ${n} seats called`;return;}
   $('chamcap').textContent=(c[gov]>=76?P[gov].n+' majority':'No party reaches 76')+' in the central forecast';
   {const n=P[gov].n, s=c[gov], o=P[opp].n, so=c[opp];
@@ -878,7 +864,7 @@ function showTip(i,x,y,tid,bid){const tip=$(tid||'maptip'),s=D.seats[i],w=R.like
   const mn=HELDBY[s.n]||s.mem||'', mp=phOf(mn);
   const tv=TPPS?TPPS[i]*100:null, tn=g=>g===1&&SPLIT?'Liberal–National':P[g].n;
   const M=seatMargin(i), wv=M?50+M.m:null, b=R.base[i];
-  const tpl=!M?'':`<div class="ttpp"><div class="ttl">Forecast two-candidate preferred</div><div class="tbar"><span style="width:${wv.toFixed(1)}%;background:${mapCol(s,M.w,b)}"></span><span style="width:${(50-M.m).toFixed(1)}%;background:${mapCol(s,M.r,b)}"></span></div><div class="tnum"><span><b style="color:${mapCol(s,M.w,b)}">${wv.toFixed(1)}</b> ${mapName(s,M.w,b)}</span><span>${mapName(s,M.r,b)} <b style="color:${mapCol(s,M.r,b)}">${(50-M.m).toFixed(1)}</b></span></div></div>`;
+  const tpl=R.likely[i]!==R.margin[i].w?'<div class="ttpp">Manual seat call</div>':!M?'':`<div class="ttpp"><div class="ttl">Forecast two-candidate preferred</div><div class="tbar"><span style="width:${wv.toFixed(1)}%;background:${mapCol(s,M.w,b)}"></span><span style="width:${(50-M.m).toFixed(1)}%;background:${mapCol(s,M.r,b)}"></span></div><div class="tnum"><span><b style="color:${mapCol(s,M.w,b)}">${wv.toFixed(1)}</b> ${mapName(s,M.w,b)}</span><span>${mapName(s,M.r,b)} <b style="color:${mapCol(s,M.r,b)}">${(50-M.m).toFixed(1)}</b></span></div></div>`;
   const ini=mn.replace(/'/g,'').split(' ').filter(Boolean).map(w=>w[0]).join('').slice(0,2);
   // a named candidate (e.g. a former leader running here): shown under the sitting member, with a badge if they win
   const nc=(S.cand||{})[s.n],ncH=nc&&nc.n?(()=>{const pic=phOf(nc.n),won=w===nc.g||(nc.g===1&&(w===1||w===NATI)),pty=nc.g===1?(coaSub(s,1,null)==='NAT'?'National':s.st==='QLD'?'LNP':s.st==='NT'?'CLP':'Liberal'):P[nc.g].n;
@@ -1020,7 +1006,7 @@ function drawMap(){
   $('mparty').hidden=MM==='win'||MM==='tpp'||MM==='tswing';
   const tn=g=>g===1&&SPLIT?'Liberal–National':P[g].n;
   const ckey=' <span class="ckey">'+['LIB','NAT','LNP','CLP'].map(k=>`<span><i style="background:${COASUB[k][1]}"></i>${COASUB[k][0]}</span>`).join('')+'</span>';
-  $('mapkey').innerHTML=MM==='tswing'?`Swing in the Labor v Coalition two-party vote since 2025, seat by seat. Red = towards Labor, blue = towards the Coalition; solid = 15+ points. National swing: ${(()=>{let v=0,W=0;D.seats.forEach((s,i)=>{v+=(mapVal(i))*s.fv;W+=s.fv;});v/=W;return (v>=0?'+':'−')+Math.abs(v).toFixed(1)+' to '+(v>=0?'Labor':'the Coalition');})()}.`:MM==='tpp'?`Forecast two-candidate preferred in each seat: the likely winner against the likely runner-up. Colour = who leads; solid = 15+ points clear, pale = close to 50–50.${ckey}`:MM==='win'?'Colour = most likely winner; paler = less certain. The Coalition is shown by state party:'+ckey:MM==='chance'?`Darker = higher chance ${P[MP].n} wins the seat (pale = near 0%, solid = 100%).`
+  $('mapkey').innerHTML=MM==='tswing'?`Swing in the Labor v Coalition two-party vote since 2025, seat by seat. Red = towards Labor, blue = towards the Coalition; solid = 15+ points. National swing: ${(()=>{let v=0,W=0;D.seats.forEach((s,i)=>{v+=(mapVal(i))*s.fv;W+=s.fv;});v/=W;return (v>=0?'+':'−')+Math.abs(v).toFixed(1)+' to '+(v>=0?'Labor':'the Coalition');})()}.`:MM==='tpp'?`Forecast two-candidate preferred in each seat: the two finalists in the seat count. Colour = who leads; solid = 15+ points clear, pale = close to 50–50.${ckey}`:MM==='win'?'Colour = forecast winner; paler = less certain. The Coalition is shown by state party:'+ckey:MM==='chance'?`Darker = higher chance ${P[MP].n} wins the seat (pale = near 0%, solid = 100%).`
     :MM==='share'?`Darker = higher ${P[MP].n} first-preference vote (solid = ${mx.toFixed(1)}%, the highest seat).`
     :`Coloured = ${P[MP].n} up since 2025, grey = down; darker = bigger change (solid = ${mx.toFixed(1)} points).`;
   {const g=$('selg'); if(g) g.innerHTML=sel!=null&&sel>=0?`<path class="selo"${(GEO.qseats||[]).includes(D.seats[sel].n)?' clip-path="url(#qclip)"':''} d="${GEO.cells[D.seats[sel].n].d}"/>`:'';}
@@ -2471,7 +2457,6 @@ function whatIf(i,x,y){const RP=REPLAY;if(!RP)return;const R0=RP.R0,s=D.seats[i]
   box.hidden=false;box.style.left=Math.min(mb.width-200,Math.max(4,x-mb.left+10))+'px';box.style.top=Math.min(mb.height-200,Math.max(4,y-mb.top+10))+'px';
   box.querySelectorAll('button').forEach(bt=>bt.addEventListener('click',()=>{box.hidden=true;const g=+bt.dataset.g;if(g<0||!REPLAY)return;
     const old=R0.likely[i];R0.likely[i]=g;R0.likeCount=new Array(NG).fill(0);R0.likely.forEach(w=>R0.likeCount[w]++);
-    if(R0.margin[i]&&g!==R0.margin[i].w){const M=R0.margin[i];R0.margin[i]={...M,w:g,r:M.w===g?M.r:M.w,m:Math.max(0.05,M.m*0.3)};}
     RP.done.add(i);RP.lead.delete(i);RP.sig='';RP.last=-1;RP.whatif=(RP.whatif||0)+1;
     RP.queue.unshift(`<span class="rcall">WHAT IF</span> ${s.n}: <span style="color:${mapCol(s,g,b)}">${mapName(s,g,b)}</span>${old!==g?` instead of ${mapName(s,old,b)}`:''}`);drawMap();liveRender();}));}
 function replayContinue(){const RP=REPLAY;if(!RP||RP.stage!=='paused')return;RP.stage='post';$('rcont').hidden=true;RP.proj=RP.proj||0;
@@ -2810,7 +2795,7 @@ function dataTab(){
   $('data').innerHTML=`<h2 class="art" id="h-data">Data</h2>
    <h3 class="art">First-preference vote</h3><div style="overflow-x:auto"><table class="dtable"><thead><tr><th class="l">Party</th><th>2025 result</th><th>Now (your settings)</th><th>Change</th></tr></thead><tbody>
    ${P.map((g,j)=>j).filter(j=>DATA.prim25[j]>0).sort((a,b)=>DATA.prim25[b]-DATA.prim25[a]).map(j=>`<tr><td class="l"><span class="ps" style="background:${col(j)}"></span>${P[j].full||P[j].n}</td><td>${(DATA.prim25[j]*100).toFixed(2)}%</td><td>${(nat[j]*100).toFixed(2)}%</td><td>${((nat[j]-DATA.prim25[j])*100>0?'+':'')+((nat[j]-DATA.prim25[j])*100).toFixed(1)}</td></tr>`).join('')}</tbody></table></div>
-   <h3 class="art">Seats by state (most likely winner)</h3><div style="overflow-x:auto"><table class="dtable"><thead><tr><th class="l">State</th>${SC2.map(j=>`<th><span class="ps" style="background:${col(j)}"></span>${P[j].n}</th>`).join('')}<th>Total</th></tr></thead><tbody>
+   <h3 class="art">Seats by state (forecast winner)</h3><div style="overflow-x:auto"><table class="dtable"><thead><tr><th class="l">State</th>${SC2.map(j=>`<th><span class="ps" style="background:${col(j)}"></span>${P[j].n}</th>`).join('')}<th>Total</th></tr></thead><tbody>
    ${ST.map((st,k)=>`<tr><td class="l">${stN(st)}</td>${SC2.map(j=>`<td>${byState[k][j]}</td>`).join('')}<td><b>${byState[k].reduce((a,b)=>a+b,0)}</b></td></tr>`).join('')}</tbody></table></div>
    <h3 class="art">Poll tracker</h3>${(()=>{const q=DATA.polls[0];if(!q)return "";const v=q.v,co=(v[1]||0)+(v[2]||0);return `<p class="figcap"><span class="fig">Fig. 12</span><b class="pchk">Latest fieldwork ended ${nationalPolls.cutoff}.</b> Latest poll: ${q.p}, ${q.d.replace(/^0/,"")}. Labor ${(+v[0]).toFixed(1)}, Coalition ${co.toFixed(1)}, One Nation ${(+v[4]).toFixed(1)}, Greens ${(+v[3]).toFixed(1)}.</p>`;})()}${pollChart()}
    <h3 class="art">Changes since the 2025 election</h3><div style="overflow-x:auto"><table class="dtable"><thead><tr><th class="l">Date</th><th class="l">Seat</th><th class="l">Change</th></tr></thead><tbody>
@@ -2991,7 +2976,7 @@ function how(){
   <li><b>The count.</b> Each seat is counted the way the AEC does it: the lowest candidates drop out and their preferences flow on, based on 2025 flows, until someone has a majority.</li></ol>
   <h3 class="art">Reading the results</h3>
   <ul><li><b>Chances</b>: the share of runs ending in a Labor majority, a Coalition majority or a hung parliament (76 seats wins a majority).</li>
-  <li><b>Map and central forecast</b>: each seat goes to the party that wins it most often.</li>
+  <li><b>Map and central forecast</b>: each seat shows the winner of its central preference count. Win chances come from the repeated simulations.</li>
   <li><b>Ranges</b>: the middle 90% of runs.</li></ul>
   <h3 class="art">The Senate</h3>
   <p>Each state's Senate seats are filled with a party-level quota count using estimated preference flows. Sitting senators are assumed to keep their 2022 ticket order.</p>
