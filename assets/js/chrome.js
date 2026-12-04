@@ -3,8 +3,11 @@
 // On the simulator page the front page and campaign mode are overlays, so each carries its own copy of the bar.
 (() => {
   const root = document.documentElement, MODES = ['auto', 'light', 'dark'], LAB = { auto: 'Auto', light: 'Light', dark: 'Dark' }, LIC = { auto: 'auto', light: 'sun', dark: 'moon' };
-  let m = 'auto'; try { m = localStorage.getItem('theme') || 'auto'; } catch (e) {}
-  if (!MODES.includes(m)) m = 'auto';
+  let m = 'light';
+  try {
+    const saved = localStorage.getItem('theme');
+    if (MODES.includes(saved)) m = saved;
+  } catch (e) {}
   const applyTheme = () => { if (m === 'auto') delete root.dataset.theme; else root.dataset.theme = m;
     document.querySelectorAll('.tb-theme').forEach(b => { b.innerHTML = (window.ICON ? ICON(LIC[m]) : '') + `<span>${LAB[m]}</span>`; b.setAttribute('aria-label', `Colour theme: ${m === 'auto' ? 'follows your device' : m}. Change`); }); };
 
