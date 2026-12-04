@@ -1232,3 +1232,19 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 .poll-section{margin:2rem 0;padding-top:1rem;border-top:2px solid var(--ink)}
 .poll-section details{margin:.5rem 0;border-bottom:1px solid var(--line);padding:.5rem 0}
 .poll-section summary{cursor:pointer;font-weight:600}
+
+/* Model guide */
+.guide-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem 1.25rem;margin:0 0 1.5rem;font:600 .82rem var(--mono)}
+.guide-nav a{text-underline-offset:.24em}
+.guide-baseline{padding:clamp(1rem,3vw,2rem);background:var(--panel);border:1px solid var(--line);border-top:4px double var(--ink)}
+.guide-blend{height:.6rem;background:linear-gradient(to right,var(--ink) 68%,var(--rule) 68%);margin:1.25rem 0 .75rem}
+.guide-sources,.guide-pair{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin:0}
+.guide-sources dt,.guide-terms dt{font:700 1.12rem var(--display)}
+.guide-sources strong{display:block;font:700 2rem var(--display)}
+.guide dd{margin:.35rem 0 0}
+.guide-section{margin-top:2rem;border-top:2px solid var(--ink);padding-top:1rem;scroll-margin-top:4rem}
+.guide-steps{padding-left:1.65rem}.guide-steps li{margin:.75rem 0;padding-left:.35rem}.guide-steps li::marker{font:600 1rem var(--mono);color:var(--accent)}
+.guide-pair>div{padding:.8rem 1rem;background:var(--panel);border-top:3px solid var(--rule)}.guide-pair h3.art{margin:0}.guide-pair p{margin:.5rem 0}
+.guide-terms>div{display:grid;grid-template-columns:minmax(9rem,1fr) 3fr;gap:1rem;padding:.75rem 0;border-bottom:1px solid var(--line)}.guide-terms dd{margin:0}
+.guide details{padding:.7rem 0;border-bottom:1px solid var(--line)}.guide summary{font-weight:600;cursor:pointer}
+@media(max-width:560px){.guide-pair,.guide-terms>div{grid-template-columns:1fr;gap:.4rem}.guide-nav{justify-content:start}.guide-sources{gap:.8rem}}
