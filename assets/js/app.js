@@ -632,6 +632,7 @@ const elYear=()=>elDate().getFullYear();
 function countHTML(i){if(!R||!R.cargs||!R.cargs[i])return '';const s=D.seats[i],b=R.base[i],tr=[],a=R.cargs[i];
   let c;try{c=ENGINE.count(b,s.lead,s.k,a[0],a[1],a[2],a[3],tr);}catch(e){return '';}
   const cg=cgFor(s),lc=a[3],mm=c.mm, result=seatMargin(i);
+  const finalists = [[result.w,50+result.m],[result.r,50-result.m]];
   const grpOf=j=>j===0?0:j===1?(cg[b[2]>b[1]?2:1]):j===2?2:j===3?3:j===4?cg[lc]:(mm>=0?cg[mm]:4);
   const nm=j=>{const g=grpOf(j);return j===4&&g===4?'Independent':mapName(s,g,b);}, cl=j=>mapCol(s,grpOf(j),b);
   const bar=t=>{const al=t.map((v,j)=>[v,j]).filter(x=>x[0]>0.05).sort((x,y)=>y[0]-x[0]);return `<div class="ccbar">${al.map(([v,j])=>`<i style="width:${v.toFixed(2)}%;background:${cl(j)}" title="${nm(j)} ${v.toFixed(1)}"></i>`).join('')}<em></em></div>
@@ -651,7 +652,7 @@ function countHTML(i){if(!R||!R.cargs||!R.cargs[i])return '';const s=D.seats[i],
     // The forecast includes seat calibration and simulated outcomes. Keep its column
     // separate: the engine does not record preference transfers for those adjustments.
     let resultY=top;
-    for(const [group,share] of [[result.w,50+result.m],[result.r,50-result.m]]) {
+    for(const [group,share] of finalists) {
       const height=share/100*(usable-GAP),colour=mapCol(s,group,b),name=mapName(s,group,b);
       svg+=`<rect x="${cx(ncol)}" y="${resultY}" width="${BW}" height="${height}" fill="${colour}"><title>${name} ${share.toFixed(1)}%</title></rect>
         <text x="${R0+8}" y="${resultY+height/2+4}" class="sk-l"><tspan font-weight="700" fill="${colour}">${name}</tspan> ${share.toFixed(1)}%${group===result.w?' ✓':''}</text>`;
@@ -663,14 +664,18 @@ function countHTML(i){if(!R||!R.cargs||!R.cargs[i])return '';const s=D.seats[i],
   let h=`<div class="bars ccount"><strong>How the count went</strong>${sank}<details class="ccsteps"><summary>Step by step</summary><ol>`;
   tr.forEach((x,k)=>{if(x.ex<0){h+=`<li><div class="cchd"><span class="ccn">1</span>First preferences<small>the smallest candidates' votes already spread to the main contenders</small></div>${bar(x.t)}</li>`;return;}
     const g=x.gain.map((v,j)=>[v,j]).filter(y=>y[0]>0.05).sort((p,q)=>q[0]-p[0]);
-    h+=`<li><div class="cchd"><span class="ccn">${k+1}</span><span><b style="color:${cl(x.ex)}">${nm(x.ex)}</b> excluded (${x.pile.toFixed(1)})</span><small>${g.map(([v,j])=>`${nm(j)} +${v.toFixed(1)}`).join(' · ')}</small></div>${bar(x.t)}</li>`;});
+    h+=`<li><div class="cchd"><span class="ccn">${k+1}</span><span><b style="color:${cl(x.ex)}">${nm(x.ex)}</b> excluded (${x.pile.toFixed(1)})${k===tr.length-1?' · before forecast adjustment':''}</span><small>${g.map(([v,j])=>`${nm(j)} +${v.toFixed(1)}`).join(' · ')}</small></div>${bar(x.t)}</li>`;});
   const explanation = R.likely[i] !== R.margin[i].w
     ? 'The map uses the forecast winner. Its estimated margin can differ from the central preference count.'
     : c.key === s.key && Math.abs(s.off) > 0.0005
       ? 'The forecast includes the seat adjustment fitted to the 2025 result.'
       : 'The bands show the central preference count. The final column shows the seat forecast.';
-  h+=`</ol></details><p class="ccfin">Forecast two-candidate share: <b style="color:${mapCol(s,result.w,b)}">${mapName(s,result.w,b)} ${(50+result.m).toFixed(1)}%</b> v <b style="color:${mapCol(s,result.r,b)}">${mapName(s,result.r,b)} ${(50-result.m).toFixed(1)}%</b></p>
-    <span class="status">${explanation}</span></div>`;
+  const forecastBar = finalists.map(([g,v])=>`<i style="width:${v}%;background:${mapCol(s,g,b)}"></i>`).join('');
+  const forecastLabels = finalists.map(([g,v])=>`<span><i style="background:${mapCol(s,g,b)}"></i>${mapName(s,g,b)} <b>${v.toFixed(1)}%</b></span>`).join('');
+  h+=`<li class="ccforecast"><div class="cchd"><span class="ccn">${tr.length+1}</span>Forecast two-candidate result</div>
+    <div class="ccbar">${forecastBar}<em></em></div><div class="cclab">${forecastLabels}</div>
+    <p class="status">${explanation}</p></li></ol></details><p class="ccfin">Forecast two-candidate share: <b style="color:${mapCol(s,result.w,b)}">${mapName(s,result.w,b)} ${(50+result.m).toFixed(1)}%</b> v <b style="color:${mapCol(s,result.r,b)}">${mapName(s,result.r,b)} ${(50-result.m).toFixed(1)}%</b></p>
+    </div>`;
   return h;}
 let CMP=-1;
 function cmpHTML(a,b){const S_=[a,b].map(i=>{const s=D.seats[i],M=seatMargin(i),g=grpV(R.base[i],s),w=R.likely[i];return {i,s,M,g,w,mem:HELDBY[s.n]||s.mem||'—'};});
@@ -873,7 +878,7 @@ function showTip(i,x,y,tid,bid){const tip=$(tid||'maptip'),s=D.seats[i],w=R.like
   const mn=HELDBY[s.n]||s.mem||'', mp=phOf(mn);
   const tv=TPPS?TPPS[i]*100:null, tn=g=>g===1&&SPLIT?'Liberal–National':P[g].n;
   const M=seatMargin(i), wv=M?50+M.m:null, b=R.base[i];
-  const tpl=!M?'':`<div class="ttpp"><div class="ttl">Forecast two-candidate preferred</div><div class="tbar"><span style="width:${wv.toFixed(1)}%;background:${mapCol(s,M.w,b)}"></span><span style="width:${(100-wv).toFixed(1)}%;background:${mapCol(s,M.r,b)}"></span></div><div class="tnum"><span><b style="color:${mapCol(s,M.w,b)}">${wv.toFixed(1)}</b> ${mapName(s,M.w,b)}</span><span>${mapName(s,M.r,b)} <b style="color:${mapCol(s,M.r,b)}">${(100-wv).toFixed(1)}</b></span></div></div>`;
+  const tpl=!M?'':`<div class="ttpp"><div class="ttl">Forecast two-candidate preferred</div><div class="tbar"><span style="width:${wv.toFixed(1)}%;background:${mapCol(s,M.w,b)}"></span><span style="width:${(50-M.m).toFixed(1)}%;background:${mapCol(s,M.r,b)}"></span></div><div class="tnum"><span><b style="color:${mapCol(s,M.w,b)}">${wv.toFixed(1)}</b> ${mapName(s,M.w,b)}</span><span>${mapName(s,M.r,b)} <b style="color:${mapCol(s,M.r,b)}">${(50-M.m).toFixed(1)}</b></span></div></div>`;
   const ini=mn.replace(/'/g,'').split(' ').filter(Boolean).map(w=>w[0]).join('').slice(0,2);
   // a named candidate (e.g. a former leader running here): shown under the sitting member, with a badge if they win
   const nc=(S.cand||{})[s.n],ncH=nc&&nc.n?(()=>{const pic=phOf(nc.n),won=w===nc.g||(nc.g===1&&(w===1||w===NATI)),pty=nc.g===1?(coaSub(s,1,null)==='NAT'?'National':s.st==='QLD'?'LNP':s.st==='NT'?'CLP':'Liberal'):P[nc.g].n;
@@ -924,16 +929,22 @@ function buildMap(){
   buildChips();
 }
 function buildChips(){const svg=$('mapsvg');
-  $('mapviews').innerHTML=['Australia',...Object.keys(GEO.views)].map(v=>`<button type="button" class="chip" data-v="${v}">${v}</button>`).join('');
-  $('mapviews').querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v;VB=v==='Australia'?[0,0,GEO.w,GEO.h]:GEO.views[v].slice();
-    const asp=svg.clientHeight/svg.clientWidth||GEO.h/GEO.w; const cxv=VB[0]+VB[2]/2, cyv=VB[1]+VB[3]/2; if(VB[3]/VB[2]<asp){VB[3]=VB[2]*asp;}else{VB[2]=VB[3]/asp;} VB[0]=cxv-VB[2]/2; VB[1]=cyv-VB[3]/2; setVB();}));
   // regional quick links: the box around a group of seats, padded and fitted to the map's shape
   const fit=box=>{const asp=svg.clientHeight/svg.clientWidth||GEO.h/GEO.w;let [x0,y0,w,h]=box;const pad=0.08;x0-=w*pad;y0-=h*pad;w*=1+2*pad;h*=1+2*pad;
     const cxv=x0+w/2,cyv=y0+h/2;if(h/w<asp)h=w*asp;else w=h/asp;VB=[cxv-w/2,cyv-h/2,w,h];setVB();};
   const boxOf=names=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;names.forEach(n=>{const i=D.seats.findIndex(s=>s.n===n);if(i<0)return;const b=svg.querySelector(`.cell[data-i="${i}"]`).getBBox();x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height);});return [x0,y0,x1-x0,y1-y0];};
   const regs=Object.entries(REGIONS).filter(([,ns])=>ns.some(n=>GEO.cells[n]));
-  $('mapregions').innerHTML='<span class="fig">Regions</span>'+regs.map(([r])=>`<button type="button" class="chip" data-r="${r}">${r}</button>`).join('');
-  $('mapregions').querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>fit(boxOf(REGIONS[b.dataset.r]))));
+  const place=$('map-place');
+  place.innerHTML='<option value="">City or region…</option><option value="national">All Australia</option>'
+    + '<optgroup label="Cities">'+Object.keys(GEO.views).map(v=>`<option value="city:${v}">${v}</option>`).join('')+'</optgroup>'
+    + '<optgroup label="Regions">'+regs.map(([r])=>`<option value="region:${r}">${r}</option>`).join('')+'</optgroup>';
+  place.onchange=()=>{
+    const choice=place.value;
+    if(choice==='national'){VB=[0,0,GEO.w,GEO.h];setVB();}
+    else if(choice.startsWith('city:'))fit(GEO.views[choice.slice(5)]);
+    else if(choice.startsWith('region:'))fit(boxOf(REGIONS[choice.slice(7)]));
+    place.selectedIndex=0;
+  };
   MAPZOOM=(name)=>{let [x,y,w,h]=boxOf([name]);const m=Math.max(w,h,GEO.w*(GEO.hex?0.3:0.05));fit([x+w/2-m/2,y+h/2-m/2,m,m]);};
   // atlas-style inset maps of the four biggest cities (they mirror the main map's colours)
   const INS=['Sydney','Melbourne','Brisbane','Perth'].filter(c=>GEO.views[c]);
