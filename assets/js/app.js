@@ -700,16 +700,19 @@ function seat(){
   const memName=HELDBY[s.n]||s.mem||'', memPic=phOf(memName), memIni=memName.replace(/'/g,'').split(' ').filter(Boolean).map(w=>w[0]).join('').slice(0,2);
   c.innerHTML=`<div class="seathead"><div class="mpic" style="border-bottom-color:${mapCol(s,gOf(s))}">${memPic?`<img src="${memPic}" alt="${memName}">`:`<svg viewBox="0 0 120 160" aria-hidden="true"><rect width="120" height="160" fill="#c8ccd1"/><circle cx="60" cy="60" r="26" fill="#a2a9b1"/><path d="M14 160c4-38 24-56 46-56s42 18 46 56z" fill="#a2a9b1"/></svg><span>${memIni}</span>`}</div><div><div class="kicker">${stN(s.st)} · ${rgN(s.rg)}</div><h2 id="h-seat">${s.n}</h2><p class="sub">Member: ${HELDBY[s.n]?HELDBY[s.n]+' ('+P[gOf(s)].n+')':(s.mem||'—')}${facTag(HELDBY[s.n]||s.mem)} · ${s.n==='Farrer'?'Won by One Nation at the May 2026 by-election':HELD[s.n]?'Changed party since 2025':'Won by '+the(gOf(s))+' in 2025'}</p></div></div>
    ${(()=>{const sm=seatMargin(sel),hd=gOf(s),w=sm.w,verdict=w===hd?`${P[w].n} retain`:`${P[w].n} gain from ${P[hd].n==='Independents'?'independent':P[hd].n}`;
-     if(w!==R.margin[sel].w)return `<div class="smv"><span class="fig">Manual call</span><b>${verdict}</b></div>`;
-     const pos=Math.min(25,sm.m)/25*100;
-     return `<div class="smg"><div class="smv"><span class="fig">Forecast</span><b style="color:${col(w)}">${verdict}</b> <span class="status">${pct(pr[w])} chance of winning</span></div>
-     <div class="smh"><span>Margin after preferences: <b>${P[w].n} ${sm.m.toFixed(2)}%</b> over ${P[sm.r].n}</span><span class="smb">${bandOf(sm.m)}</span></div>
-     <div class="smbar" aria-hidden="true"><span class="b1"></span><span class="b2"></span><span class="b3"></span><i style="left:${pos.toFixed(1)}%;background:${col(w)}"></i></div>
-     <div class="smax" aria-hidden="true"><span>0</span><span style="left:24%">6</span><span style="left:40%">10</span><span style="left:100%">25%+</span></div></div>`;})()}
+     if(w!==R.margin[sel].w)return `<div class="seat-verdict"><span class="fig">Manual call</span><h3>${verdict}</h3></div>`;
+     const share=50+sm.m;
+     return `<div class="seat-verdict"><div class="seat-outcome"><div><span class="fig">Seat forecast</span><h3>${verdict}</h3></div><div class="seat-odds"><b>${pct(pr[w])}</b><small>win chance</small></div></div>
+       <div class="seat-finalists"><span>${mapName(s,w,base)} <b>${share.toFixed(1)}%</b></span><span>${mapName(s,sm.r,base)} <b>${(50-sm.m).toFixed(1)}%</b></span></div>
+       <div class="seat-result-bar" aria-hidden="true" style="background:${mapCol(s,sm.r,base)}"><i style="width:${share}%;background:${mapCol(s,w,base)}"></i></div>
+       <p class="seat-margin-note">${bandOf(sm.m)} · ${sm.m.toFixed(2)}-point margin after preferences</p></div>`;})()}
+   <details class="seat-fold"><summary>Preference count</summary>${countHTML(sel)}</details>
+   <details class="seat-fold"><summary>First preferences and win chances</summary>
    <div class="bars"><strong>Chance of winning</strong>${ORD.filter(j=>pr[j]>0.004||j<2).map(j=>`<div class="bar"><span>${P[j].n}</span><span class="tr"><i style="width:${pr[j]*100}%;background:${col(j)}"></i></span><span class="num">${pct(pr[j])}</span></div>`).join('')}</div>
    <div class="bars"><strong>First-preference vote: now v 2025</strong>${prim.map(r=>{const was=g25[r[2]]||0,dv=r[1]-was;return `<div class="bar pv"><span>${r[0]}</span><span class="tr pvt"><i style="width:${Math.min(100,r[1]*2)}%;background:${col(r[2])}"></i><i class="was" style="width:${Math.min(100,was*2)}%"></i></span><span class="num">${r[1].toFixed(1)}% <small class="${dv>=0?'up':'dn'}">${dv>=0?'+':'−'}${Math.abs(dv).toFixed(1)}</small></span></div>`;}).join('')}<span class="status">Thin grey bar = 2025 result. Figures are the central estimate.</span></div>
-   ${countHTML(sel)}
-   <div id="candslot"></div>
+   </details>
+   <details class="seat-fold"><summary>Candidates and local adjustments</summary><div id="candslot"></div></details>
+   <details class="seat-fold"><summary>Electorate profile and comparisons</summary>
    ${(()=>{// who lives here: the seat's 2021 Census profile, grouped, each bar showing how far it sits from the average seat
      const fmt=j=>{const v=s.cr[j];return j===1?'$'+nf(Math.round(v)):j===0?v.toFixed(0):v.toFixed(1)+'%';};
      const row=j=>{const z=Math.max(-3,Math.min(3,s.cz[j]));return `<span>${CF[j].replace(/ \(.*$/,'')}</span><span class="z" title="vs average seat"><i style="${z>=0?'left:50%':'right:50%'};width:${Math.abs(z)/3*50}%"></i></span><span class="num">${fmt(j)}</span>`;};
@@ -718,7 +721,7 @@ function seat(){
      const sim=D.seats.map((x,k)=>{if(k===sel)return null;let d=0;for(let j=0;j<s.cz.length;j++){const a=Math.max(-3,Math.min(3,s.cz[j])),b=Math.max(-3,Math.min(3,x.cz[j]));d+=(a-b)*(a-b);}return [k,d];}).filter(Boolean).sort((a,b)=>a[1]-b[1]).slice(0,5);
      return `<div class="bars"><strong>Who lives here (2021 Census)</strong>${G.map(([h,js],gi)=>`<details class="cengrp"${gi<2?' open':''}><summary>${h}</summary><div class="cen">${js.filter(j=>s.cr[j]!=null).map(row).join('')}</div></details>`).join('')}
        <span class="status">Bar = how far above or below the average seat (centre line).</span>
-       <div class="simseats"><b>Most similar seats</b> ${sim.map(([k])=>`<button type="button" class="simbtn" data-k="${k}">${D.seats[k].n}</button>`).join('')}<span class="status">Closest match across all ${s.cz.length} Census measures. Select one to compare.</span></div></div>`;})()}`;
+       <div class="simseats"><b>Most similar seats</b> ${sim.map(([k])=>`<button type="button" class="simbtn" data-k="${k}">${D.seats[k].n}</button>`).join('')}<span class="status">Closest match across all ${s.cz.length} Census measures. Select one to compare.</span></div></div>`;})()}<div id="seat-comparison"></div></details>`;
   const rank=D.seats.map((_,i)=>i).sort((a,b)=>seatMargin(a).m-seatMargin(b).m || D.seats[a].n.localeCompare(D.seats[b].n));
   const index=rank.indexOf(sel), watched=watchedSeats.has(s.n);
   const nav=document.createElement('div');
@@ -726,7 +729,7 @@ function seat(){
   nav.innerHTML=`<button type="button" data-watch aria-pressed="${watched}">${watched?'★ Watching':'☆ Watch seat'}</button><span data-watch-status="${sel}">${watched?watchStatus(sel):''}</span>
     <button type="button" data-step="-1" ${index===0?'disabled':''}>← Previous closest</button>
     <button type="button" data-step="1" ${index===rank.length-1?'disabled':''}>Next closest →</button>`;
-  c.querySelector('.seathead').after(nav);
+  c.querySelector('.seat-verdict').after(nav);
   nav.querySelector('[data-watch]').onclick=()=>{
     if(watched)watchedSeats.delete(s.n);else watchedSeats.add(s.n);
     try{localStorage.setItem('sandbox-watched-seats',JSON.stringify([...watchedSeats]));}catch{}
@@ -766,7 +769,7 @@ ${named.filter(v=>v.top).map(v=>`<div class="candrow"><i style="background:${map
     if(previousDetails.has(label)) detail.open=previousDetails.get(label);
   }
   // compare with another seat
-  c.insertAdjacentHTML('beforeend',`<div class="bars"><strong>Compare with another seat</strong><div class="ovr"><select id="cmpSel" aria-label="Seat to compare"><option value="-1">Choose a seat…</option>${D.seats.map((x,k)=>k===sel?'':`<option value="${k}"${k===CMP?' selected':''}>${x.n} (${stN(x.st)})</option>`).join('')}</select></div><div id="cmpOut">${CMP>=0&&CMP!==sel?cmpHTML(sel,CMP):''}</div></div>`);
+  $('seat-comparison').innerHTML=`<div class="bars"><strong>Compare with another seat</strong><div class="ovr"><select id="cmpSel" aria-label="Seat to compare"><option value="-1">Choose a seat…</option>${D.seats.map((x,k)=>k===sel?'':`<option value="${k}"${k===CMP?' selected':''}>${x.n} (${stN(x.st)})</option>`).join('')}</select></div><div id="cmpOut">${CMP>=0&&CMP!==sel?cmpHTML(sel,CMP):''}</div></div>`;
   $('cmpSel').addEventListener('change',e=>{CMP=+e.target.value;$('cmpOut').innerHTML=CMP>=0?cmpHTML(sel,CMP):'';});
   c.querySelectorAll('.simbtn').forEach(b=>b.addEventListener('click',()=>{CMP=+b.dataset.k;$('cmpSel').value=CMP;$('cmpOut').innerHTML=cmpHTML(sel,CMP);$('cmpSel').scrollIntoView({behavior:'smooth',block:'nearest'});}));
 }
