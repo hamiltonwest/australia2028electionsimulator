@@ -1324,9 +1324,9 @@ function renderArticle(){
     if(MOODPICS&&j===0&&(n==='Anthony Albanese'||n==='Richard Marles')){const r=pick(c[0]>=85?'|good':c[0]<76?'|bad':'');if(r)return r;}
     if(MOODPICS&&((j===1&&n==='Angus Taylor')||(j===3&&n==='Pauline Hanson'))){const r=pick(GS.gov===j?'|good':GS.opp===j?'':'|bad');if(r)return r;}
     return PHOTO[n]||PHOTO[P[j].ab]||PH_CAND;};
-  // Use the independent portrait treatment for minor parties; keep major-party and alliance portraits.
+  // Prefer leader portraits, then party logos; use coloured initials only when both are unavailable.
   const minorInitials={AFP:'AFP',FFP:'FF',HMP:'LCA',XEN:'CA',KAP:'KAP',CSA:'CSA',LTP:'LP',GRPF:'PFP',AJP:'AJP',AUC:'AC',ASP:'SFF',SAL:'SA',VNS:'VS',CEC:'ACP',SOPA:'FUS',IAP:'IAP',IMO:'HEART',AUD:'AD',GAP:'GAP',NAFD:'NA',OTH:'OTH'};
-  const pic=j=>j>=5&&j!==NATI&&j!==DLPI?`<div class="portrait ind party-initials" role="img" aria-label="${P[j].n}"><span class="indtxt" style="color:${col(j)}${minorInitials[P[j].ab]?.length>3?';font-size:20px':''}">${minorInitials[P[j].ab]||P[j].ab}</span></div>`:j===4?`<div class="portrait ind" aria-hidden="true"><span class="indtxt">IND</span></div>`:`<div class="portrait"><img src="${photoOf(j)}" alt="${noL(j)?P[j].full:ld(j)}"></div>`;
+  const pic=j=>j>=5&&j!==NATI&&j!==DLPI&&photoOf(j)===PH_CAND?`<div class="portrait ind party-initials" role="img" aria-label="${P[j].n}"><span class="indtxt" style="color:${col(j)}${minorInitials[P[j].ab]?.length>3?';font-size:20px':''}">${minorInitials[P[j].ab]||P[j].ab}</span></div>`:j===4?`<div class="portrait ind" aria-hidden="true"><span class="indtxt">IND</span></div>`:`<div class="portrait"><img src="${photoOf(j)}" alt="${noL(j)?P[j].full:ld(j)}"></div>`;
   const singlePic=pic;
   const boxPic=j=>alliance&&j===allianceGroup?`<div class="portrait alliance-portrait" role="img" aria-label="${ld(2)} and ${ld(allianceGroup)}"><span><img src="${photoOf(2)}" alt=""></span><span><img src="${photoOf(allianceGroup)}" alt=""></span></div>`:singlePic(j);
   const boxLeader=j=>alliance&&j===allianceGroup?`${wLeader(2)}<br>&amp; ${wLeader(j)}`:wLeader(j);
