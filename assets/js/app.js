@@ -400,7 +400,8 @@ const PRESETS={'Current polls (baseline)':s=>{},
   'Greens breakthrough':s=>{
     const parliamentary=DATA.leaders.filter(l=>l.party==='Greens'&&!ldOut(l)&&!l.vaultOnly&&!l.scenarioOnly);
     s.ldr.Greens=parliamentary[Math.floor(Math.random()*parliamentary.length)].name;
-    s.ldr.Labor='Richard Marles';s.ldr.Coalition='Andrew Hastie';
+    const laborRight=DATA.leaders.filter(l=>l.party==='Labor'&&FAC[l.name]==='LR'&&CABINET.some(([name,,seat])=>name===l.name&&!seat.startsWith('S:')));
+    s.ldr.Labor=laborRight[Math.floor(Math.random()*laborRight.length)].name;s.ldr.Coalition='Andrew Hastie';
     SEV(s,'Greens surge');s.d[2]+=6;s.d[0]-=3.5;DFS(s,'flats',2);DFS(s,'rent',1.5);DFS(s,'edu',1);},
   'Teal wave 2.0':s=>{s.ldr['Community Strong']=['Monique Ryan','Allegra Spender','Zali Steggall'][Math.floor(Math.random()*3)];s.pocockCSA=1;s.cind=1;s.cont.IND=1;s.cont.CSA=1;s.d[GI('CSA')]+=8;s.d[1]-=3;s.d[0]-=1;DFS(s,'edu',1);DFS(s,'rich',1);},
   'Coalition splits':s=>{s.split=1;s.ldr.Coalition='Sussan Ley';s.ldr.Nationals='David Littleproud';s.d[1]-=1.5;s.d[3]+=1.5;},
