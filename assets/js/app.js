@@ -739,9 +739,13 @@ function sync(){
 let seed=1, timer=null, LS=null, RUNNO=0; const BYSALT=(Math.random()*4294967296)>>>0;   // byline rotation: different reporters each visit and each run
 // sandbox changes wait for "Run again": nothing re-simulates until the reader asks
 let PENDING=false;
+// the pop-out run button: "Run" while changes are waiting, "Run again" once a run has finished, off while one is calculating
+function sbxRunState(){const b=$('sbx-run');if(!b)return;const again=!PENDING&&!calculating&&!!R,lab=PENDING?'Run with changes':again?'Run again':'Run';
+  b.disabled=!(PENDING||again);b.classList.toggle('again',again);b.setAttribute('aria-label',lab);b.title=lab;
+  b.innerHTML=again?'<span aria-hidden="true">↻</span><span>Run again</span>':'<span aria-hidden="true">▶</span><span>Run</span>';}
 function schedule(){
   PENDING=!!sandboxEdits.refresh();
-  $('sbx-run').disabled=!PENDING;
+  sbxRunState();
   $('run').classList.toggle('pending',PENDING);
   $('run').textContent=PENDING?'Run with changes':'Run again';
   $('pendmsg').hidden=!PENDING;
@@ -809,10 +813,10 @@ function runForecast(id, options, complete) {
     worker.postMessage({ id, model: D, settings: options });
   } catch { fallback(); }
 }
-function go(){tbMember();PENDING=false;$('sbx-run').disabled=true;$('sbx-skip').disabled=true;$('run').classList.remove('pending');$('run').textContent='Run again';$('pendmsg').hidden=true;if(REPLAY){cancelAnimationFrame(REPLAY.raf);REPLAY=null;$("replay").hidden=true;$("replaybtn").innerHTML=ICON("play")+" Replay results night";}
+function go(){tbMember();PENDING=false;$('sbx-skip').disabled=true;$('run').classList.remove('pending');$('run').textContent='Run again';$('pendmsg').hidden=true;if(REPLAY){cancelAnimationFrame(REPLAY.raf);REPLAY=null;$("replay").hidden=true;$("replaybtn").innerHTML=ICON("play")+" Replay results night";}
   $('status').textContent='Simulating '+nf(S.trials)+' elections...';
   const id = ++forecastId;
-  calculating=true; skipRequested=false;
+  calculating=true; skipRequested=false; sbxRunState();
   $('sbx-skip').disabled=false;
   $('sbx-skip').setAttribute('aria-label','Skip the count');
   const scenarioState=structuredClone(S), options=structuredClone(settings());
@@ -829,6 +833,7 @@ function go(){tbMember();PENDING=false;$('sbx-run').disabled=true;$('sbx-skip').
     runForecast(id, options, result => {
       calculating=false;
       $('sbx-skip').disabled=true;
+      queueMicrotask(sbxRunState);
       $('sbx-skip').title='Skip the count';
       const editable = S;
       S = scenarioState;
