@@ -838,7 +838,7 @@ function go(){tbMember();PENDING=false;$('sbx-run').disabled=true;$('sbx-skip').
         R.scenarioState = scenarioState;
         RUNNO++;
         const baseline = JSON.stringify(S) === JSON.stringify(BASE);
-        const scenario = baseline ? 'Current polls baseline' : S.preset && S.preset !== BASE.preset ? 'Your scenario · ' + S.preset : 'Your scenario';
+        const scenario = baseline ? 'Current polls baseline' : S.preset && S.preset !== BASE.preset ? 'Your scenario · ' + (window.SCENARIO_PICKER?.title(S.preset) || S.preset) : 'Your scenario';
         R.forecastSource = scenario + ' · Baseline polls to ' + (S.pollBaseline || nationalPolls).cutoff;
         $('forecast-source').textContent = R.forecastSource;
         $('status').textContent=nf(S.trials)+' simulations in '+((performance.now()-t)/1000).toFixed(1)+' s'+(baseline?' · baseline':' · sandbox changes active');
