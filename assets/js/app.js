@@ -382,7 +382,7 @@ const PRESETS={'Current polls (baseline)':s=>{},
   'Hung parliament':s=>{s.d[0]-=3;s.d[1]+=1;s.d[4]+=1.5;s.d[3]+=0.5;SEV(s,'Teal / community independent wave');},
   'Tradie revolt':s=>{DFS(s,'tradie',2);DFS(s,'bluec',1.5);DFS(s,'mining',1);s.d[3]+=2.5;s.d[0]-=2.5;},
   'Multicultural backlash against Labor':s=>{DFS(s,'muslim',-2);DFS(s,'sasia',-1.5);DFS(s,'chinese',-1);DFS(s,'multi',-1);s.d[0]-=2;s.d[4]+=1.5;s.d[1]+=0.5;},
-  'Bush revolt':s=>{DFS(s,'rural',1.5);DFS(s,'mining',1.5);DFS(s,'first',0.5);s.d[3]+=2;s.d[1]-=1;},
+  'Bush revolt':s=>{s.ldr.Coalition="Ted O'Brien";DFS(s,'rural',1.5);DFS(s,'mining',1.5);DFS(s,'first',0.5);s.d[3]+=2;s.d[1]-=1;},
   'Liberal moderates fight back':s=>{
     const moderates=DATA.leaders.filter(l=>l.party==='Coalition'&&FAC[l.name]==='LM'&&SHADOW.some(([name,,seat])=>name===l.name&&!seat.startsWith('S:')));
     s.ldr.Coalition=moderates[Math.floor(Math.random()*moderates.length)].name;
