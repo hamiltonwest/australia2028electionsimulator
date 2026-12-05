@@ -1054,7 +1054,15 @@ function chamber(){
   // fixed chamber of 150 places: the Speaker plus 149 seats laid along one path (government bench left to right,
   // round the curve, opposition bench right to left). Government fills from its start, opposition from its end,
   // crossbench in between, so the government can roll round the curve and the places never move.
-  const {gov,opp,cross}=govSides(), c=R.likeCount.slice(), sz=11, st=14.5, gap=26, rows=5, cols=8, ARC=[8,11,14,17,19];
+  const c=R.likeCount.slice(), sz=11, st=14.5, gap=26, rows=5, cols=8, ARC=[8,11,14,17,19];
+  // independents (and non-affiliated MPs) are never drawn as the government or the opposition, however many seats
+  // they hold: they always sit on the crossbench, and the largest parties take the two benches instead
+  let {gov,opp}=govSides();
+  {const XB=new Set([4,GI('NAFD')]),ok=j=>j>=0&&!XB.has(j),PRI=[0,1,3,2];
+   const rk=P.map((_,j)=>j).filter(ok).sort((a,b)=>c[b]-c[a]||PRI.indexOf(b)-PRI.indexOf(a));
+   if(!ok(gov)){gov=rk[0];if(!ok(opp)||opp===gov)opp=rk.find(j=>j!==gov);}
+   else if(!ok(opp))opp=rk.find(j=>j!==gov);}
+  const cross=P.map((_,j)=>j).filter(j=>j!==gov&&j!==opp);
   const govN=c[gov]-1, oppN=c[opp], crossSeats=[]; cross.forEach(j=>{for(let k=0;k<c[j];k++) crossSeats.push(j);});
   const x0=58, benchEnd=x0+cols*st+Math.floor((cols-1)/4)*5, cx=benchEnd+4, cy=gap+rows*st+30;
   const colX=k=>x0+k*st+Math.floor(k/4)*5;
@@ -1114,7 +1122,7 @@ function chamber(){
    $('lede').textContent = s>=100 ? `${n} landslide: ${s} of 150 seats`
      : s>=76 ? (gov===0 ? `Labor returned with ${s} seats` : `${n} sweeps to power with ${s} seats`)
      : s>=70 ? `Hung parliament: ${n} ${76-s} short of a majority on ${s}`
-     : `Hung parliament: ${n} largest on ${s}, ${o} ${so}, crossbench holds the balance`;}
+     : `Hung parliament: ${n} largest party on ${s}, ${o} ${so}, crossbench holds the balance`;}
 }
 function hexPts(x,y,r){let p='';for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-30);p+=(x+r*Math.cos(a)).toFixed(1)+','+(y+r*Math.sin(a)).toFixed(1)+' ';}return p;}
 let VB=null, mapBuilt=false;
