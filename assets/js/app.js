@@ -3184,9 +3184,12 @@ function seatInfo(i,salt){if(!salt)salt=(window.APP&&APP.nameSaltV)||CS_SALT;
 
 
 // the result at a glance for the news report: a 150-seat chamber and ABC-style party totals
-function heroCard(){if(!R||!R.likeCount)return '';const c=R.likeCount,nat=natCentral(),esc=csEsc;
-  const name=j=>j===1?(SPLIT?'Liberal':'Coalition'):j===NATI?'Nationals':j===4?'Independents':P[j].n;
-  const abv=j=>j===1?(SPLIT?'LIB':'L/NP'):j===NATI?'NAT':j===4?'IND':j===0?'ALP':j===2?'GRN':j===3?'ONP':P[j].ab==='XEN'?'CA':(P[j].ab||'OTH');
+function heroCard(){if(!R||!R.likeCount)return '';const c=R.likeCount.slice(),nat=natCentral(),esc=csEsc,csa=GI('CSA');
+  const alliance=!!S.greensCSA;
+  if(alliance){c[csa]+=c[2];nat[csa]+=nat[2];c[2]=0;nat[2]=0;}
+  const barColour=j=>alliance&&j===csa?`color-mix(in srgb,${col(2)} 50%,${col(csa)})`:col(j);
+  const name=j=>alliance&&j===csa?'Progressive–Community Alliance':j===1?(SPLIT?'Liberal':'Coalition'):j===NATI?'Nationals':j===4?'Independents':P[j].n;
+  const abv=j=>alliance&&j===csa?'PCA':j===1?(SPLIT?'LIB':'L/NP'):j===NATI?'NAT':j===4?'IND':j===0?'ALP':j===2?'GRN':j===3?'ONP':P[j].ab==='XEN'?'CA':(P[j].ab||'OTH');
   const vote=j=>(nat[j]||0)*100;
   // every party with a seat, by vote share; then any party on 2% or more without one
   const all=P.map((_,j)=>j);
@@ -3195,8 +3198,8 @@ function heroCard(){if(!R||!R.likeCount)return '';const c=R.likeCount,nat=natCen
   const ids=[...won,...rest].sort((a,b)=>(c[b]||0)-(c[a]||0)||vote(b)-vote(a));
   const lead=won.slice().sort((a,b)=>(c[b]||0)-(c[a]||0))[0],maj=(c[lead]||0)>=76;
   const scale=Math.max(76*1.45,(c[lead]||0)*1.08),tick=(76/scale*100).toFixed(2);
-  const rows=ids.map(j=>{const n=c[j]||0,w=n/scale*100,ch=n-(DATA.current[j]||0),inside=w>=18;
-    return `<div class="hb-row" style="--c:${col(j)}"><span class="hb-bar"><span class="hb-lab" title="${esc(name(j))}">${esc(abv(j))}</span><span class="hb-trk"><span class="hb-fill" style="width:${w.toFixed(2)}%"></span><b class="hb-n${inside?' in':''}" style="${inside?`right:${(100-w).toFixed(2)}%`:`left:${w.toFixed(2)}%`}">${n}</b></span></span><span class="hb-meta">${vote(j).toFixed(1)}%<i class="${ch>0?'up':ch<0?'dn':''}">${ch>0?'+'+ch:ch<0?'−'+Math.abs(ch):'±0'}</i></span></div>`;}).join('');
+  const rows=ids.map(j=>{const n=c[j]||0,w=n/scale*100,ch=n-(DATA.current[j]||0)-(alliance&&j===csa?DATA.current[2]||0:0),inside=w>=18;
+    return `<div class="hb-row" style="--c:${barColour(j)}"><span class="hb-bar"><span class="hb-lab" title="${esc(name(j))}">${esc(abv(j))}</span><span class="hb-trk"><span class="hb-fill" style="width:${w.toFixed(2)}%"></span><b class="hb-n${inside?' in':''}" style="${inside?`right:${(100-w).toFixed(2)}%`:`left:${w.toFixed(2)}%`}">${n}</b></span></span><span class="hb-meta">${vote(j).toFixed(1)}%<i class="${ch>0?'up':ch<0?'dn':''}">${ch>0?'+'+ch:ch<0?'−'+Math.abs(ch):'±0'}</i></span></div>`;}).join('');
   return `<div class="mcard herocard" id="nx-res"><div class="mkick">Results</div><div class="mh">${S.greensCSA&&formOK()?`Progressive–Community Alliance · ${formOK().n} seats`:maj?esc(name(lead))+' wins majority':'Hung parliament'}</div>
     <p class="hb-ct"><b>100% counted, final result</b><span>${won.length} parties and groups won seats</span></p>
     <div class="hbars" style="--tickn:${(tick/100).toFixed(4)}"><div class="hb-win"><span>76 to win</span></div>${rows}<i class="hb-line" aria-hidden="true"></i></div>
