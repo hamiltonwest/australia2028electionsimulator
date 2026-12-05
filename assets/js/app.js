@@ -178,8 +178,8 @@ const DP = {'None':[], 'Graduates swing to the Greens and Labor':[{f:7,party:2,a
   'Mining seats back One Nation':[{f:26,party:3,amt:2},{f:26,party:0,amt:-1}], 'Chinese-Australian voters return to the Liberals':[{f:20,party:1,amt:1.5},{f:20,party:0,amt:-1}],
   'Apartment renters go Green':[{f:30,party:2,amt:1.5},{f:30,party:0,amt:-0.8}], 'Custom':null};
 // minor parties that stood in only a few seats in 2025 can be set to contest more: [share of the independent vote they take, extra starting share]
-const TEALS=['Goldstein','Wannon','Cowper','Monash','Flinders','Groom','Farrer','Forrest',"O'Donoghue",'Fisher','McPherson','Fairfax','Berowra','Casey','Moncrieff','Bean','Fremantle','Franklin'];
-const CONT={CSA:{opts:['Current: 2 seats','Teal-style seats (20)','Every seat (150)'],seed:(lv,s)=>{if(s.inc==='IND'&&!['Wentworth','Warringah'].includes(s.n))return null;if(['Wentworth','Warringah'].includes(s.n))return null;
+const TEALS=['Goldstein','Wannon','Cowper','Monash','Flinders','Groom','Farrer','Forrest',"O'Donoghue",'Fisher','McPherson','Fairfax','Berowra','Casey','Moncrieff','Bean','Fremantle','Franklin','Bennelong','Hughes','Menzies','Chisholm','Ryan','Brisbane','Tangney','Moore','Sturt','Boothby'];
+const CONT={CSA:{opts:['Current: 2 seats','Teal-style seats (30)','Every seat (150)'],seed:(lv,s)=>{if(s.inc==='IND'&&!['Wentworth','Warringah'].includes(s.n))return null;if(['Wentworth','Warringah'].includes(s.n))return null;
       if(lv>=1&&TEALS.includes(s.n))return [0.7,2.5];if(lv>=2)return [0.5,1.2+(s.rg==='Inner Metro'?1.8:s.rg==='Outer Metro'?0.6:0)];return null;}},
   XEN:{opts:['Current: Mayo only','All South Australian seats','Every seat (150)'],seed:(lv,s)=>{if(s.n==='Mayo')return null;if(s.st==='SA')return [0,3];if(lv>=2)return [0,0.8];return null;}},
   IND:{opts:['Current: where they stood in 2025','Community independents in about 40 more city seats','A community independent in every seat'],seed:(lv,s)=>{if((s.b[8]||0)>3)return null;
@@ -251,7 +251,7 @@ const PRESETS={'Current polls (baseline)':s=>{},
   'One Nation surge':s=>{s.d[3]+=5;s.d[1]-=3;s.d[0]-=2;DFS(s,'tradie',1.5);DFS(s,'mining',1.5);DFS(s,'bluec',1);},
   'Labor slumps':s=>{s.d[0]-=5;s.d[2]+=2;s.d[3]+=2;s.d[1]+=1;DFS(s,'bluec',1);DFS(s,'muslim',-1.5);DFS(s,'mort',1);},
   'Greens breakthrough':s=>{SEV(s,'Greens surge');s.d[2]+=6;s.d[0]-=3.5;DFS(s,'flats',2);DFS(s,'rent',1.5);DFS(s,'edu',1);},
-  'Teal wave 2.0':s=>{s.ldr['Community Strong']=['Monique Ryan','Allegra Spender','Zali Steggall'][Math.floor(Math.random()*3)];s.cind=1;s.cont.IND=1;s.cont.CSA=1;s.d[GI('CSA')]+=4;s.d[1]-=3;s.d[0]-=1;DFS(s,'edu',1);DFS(s,'rich',1);},
+  'Teal wave 2.0':s=>{s.ldr['Community Strong']=['Monique Ryan','Allegra Spender','Zali Steggall'][Math.floor(Math.random()*3)];s.cind=1;s.cont.IND=1;s.cont.CSA=1;s.d[GI('CSA')]+=8;s.d[1]-=3;s.d[0]-=1;DFS(s,'edu',1);DFS(s,'rich',1);},
   'Coalition splits':s=>{s.split=1;s.d[1]-=1.5;s.d[3]+=1.5;},
   'One Nation and Coalition swap preferences':s=>{s.coaON=Math.min(0.9,s.coaON+0.1);s.pf.onCoa=Math.min(0.95,s.pf.onCoa+0.08);},
   'Polls badly wrong (wider uncertainty)':s=>{s.err=1.5;s.big=0.3;},
