@@ -269,16 +269,17 @@ const PRESETS={'Current polls (baseline)':s=>{},
     }
     const ryan=D.seats.findIndex(seat=>seat.n==='Ryan');
     s.cand.Ryan={g:2,n:'Elizabeth Watson-Brown',q:'local'};
-    const personal={i:ryan,g:2,amt:0};
-    s.seatAdj.push(personal);
+    const personal={i:ryan,g:2,amt:0},communityVote={i:ryan,g:GI('CSA'),amt:0};
+    s.seatAdj.push(communityVote,personal);
     // Tune her personal vote against the same central preference count used by the map.
     let low=0,high=30;
     for(let step=0;step<14;step++){
       personal.amt=(low+high)/2;
+      communityVote.amt=-personal.amt;
       const result=APP.project(s).margin[ryan],margin=result.w===2?result.m:-result.m;
       if(margin<0.5)low=personal.amt;else high=personal.amt;
     }
-    personal.amt=high;
+    personal.amt=high;communityVote.amt=-high;
   },
   'Minor party chaos':s=>{DFS(s,'bluec',1);DFS(s,'muslim',-1.5);[['AFP',6],['FFP',4],['HMP',4],['LTP',3],['GRPF',4],['KAP',5],['XEN',3],['AJP',1.5],['CSA',4],['SAL',1],['VNS',1.5]].forEach(([a,v])=>{const k=GI(a);if(k>=0)s.d[k]+=v;});s.d[4]+=7;s.d[0]-=9;s.d[1]-=8;s.d[3]-=7;s.d[2]-=2;s.cont={CSA:1,XEN:1,KAP:1};
     // minor parties break through where they are already strongest: their best few seats get a local surge
