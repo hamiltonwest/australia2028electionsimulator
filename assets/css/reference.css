@@ -541,4 +541,4 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 .infobox .alliance-portrait > span{position:absolute;top:0;bottom:0;width:50%;overflow:hidden}
 .infobox .alliance-portrait > span:first-child{left:0}
 .infobox .alliance-portrait > span:last-child{right:0}
-.infobox .alliance-portrait img{width:200%;max-width:none;left:-50%;object-position:50% 20%}
+.infobox .alliance-portrait img{width:auto;height:100%;max-width:none;left:50%;top:0;transform:translateX(-50%);object-fit:contain;object-position:center}
