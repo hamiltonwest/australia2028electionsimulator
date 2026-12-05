@@ -50,7 +50,7 @@
     'Labor splits':['party','Labor Tears in Two','Left and Right stop pretending. Progressive Labor and Democratic Labor go to the polls on rival tickets.',['alp'],'var(--alp)'],
     'Coalition splits':['party','The Coalition Calls It Quits','Ley’s Liberals and Littleproud’s Nationals run as strangers, with three-cornered fights from the bush to the suburbs.',['lnp','nat'],'var(--coa)'],
     'Liberal moderates fight back':['party','The Moderates Strike Back','A moderate seizes the Liberal leadership and drags the party back to the centre. Sam Birrell takes the Nationals.',['lnp','nat'],'var(--coa)'],
-    'One Nation and Coalition swap preferences':['party','The Deal on the Right','Tehan’s Liberals and Littleproud’s Nationals go it alone, then shake hands with One Nation on preferences.',['lnp','onp'],'var(--coa)'],
+    'One Nation and Coalition swap preferences':['party','The Deal on the Right','A National Right leader takes the Liberals out of the Coalition and into a preference pact with One Nation. Littleproud’s Nationals are left behind.',['lnp','onp'],'var(--coa)'],
     'One Nation implodes':['party','One Nation Implodes','Hanson walks, Barnaby Joyce inherits the wreckage and fifteen points of the vote go looking for a new home.',['onp'],'var(--on)'],
     'Comeback election: every former leader runs':['party','The Comeback Election','Every former leader and premier with a grudge and a pulse puts their hand up. Old rivalries, new seats.',['i:comeback'],'var(--ink)'],
 

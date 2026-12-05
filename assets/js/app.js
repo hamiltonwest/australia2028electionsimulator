@@ -445,7 +445,10 @@ const PRESETS={'Current polls (baseline)':s=>{},
     s.ldr.DemocraticLabor=right[Math.floor(Math.random()*right.length)].name;
   },
   'Coalition splits':s=>{s.split=1;s.ldr.Coalition='Sussan Ley';s.ldr.Nationals='David Littleproud';s.d[1]-=1.5;s.d[3]+=1.5;},
-  'One Nation and Coalition swap preferences':s=>{s.split=1;s.pf.natRealignment=1;s.ldr.Coalition='Dan Tehan';s.ldr.Nationals='David Littleproud';s.coaON=Math.min(0.9,s.coaON+0.12);s.pf.onCoa=Math.min(0.95,s.pf.onCoa+0.10);},
+  'One Nation and Coalition swap preferences':s=>{s.split=1;s.pf.natRealignment=1;
+    // a random National Right frontbencher from the House leads the Liberals out of the Coalition and towards One Nation
+    const right=DATA.leaders.filter(l=>l.party==='Coalition'&&FAC[l.name]==='NR'&&!l.vaultOnly&&SHADOW.some(([name,,seat])=>name===l.name&&!seat.startsWith('S:')));
+    s.ldr.Coalition=right.length?right[Math.floor(Math.random()*right.length)].name:'Dan Tehan';s.ldr.Nationals='David Littleproud';s.coaON=Math.min(0.9,s.coaON+0.12);s.pf.onCoa=Math.min(0.95,s.pf.onCoa+0.10);},
   'Polls badly wrong (wider uncertainty)':s=>{s.err=1.5;s.big=0.3;},
   'Labor leadership spill mid-2027':s=>{s.ldr['Labor']='Jim Chalmers';s.ldr['Coalition']='Andrew Hastie';s.ev['Government']='Long-term government fatigue';s.d[0]-=1.5;s.d[3]+=1;},
   'Greens–teal alliance':s=>{
@@ -2369,7 +2372,7 @@ function renderArticle(){
        if(pkey&&!(S.dd&&pkey==='Early double dissolution')){const mp=P.map((_,j)=>j).filter(j=>j>4&&j!==NATI&&c[j]>0).sort((x,y)=>c[y]-c[x]),mj=a+co+(c[NATI]||0);
          const v={...V0(),...pv(L),maj2:mj,rest:150-mj-on,ind:c[4]?sN(c[4]).replace(/ seats?$/,''):'no',Parties:mp.length?cap(list(mp.map(j=>`${P[j].n} (${c[j]})`))):'Several minor parties',
            'CSA leader':CL,otherMajority:a>=76||co>=76||on>=76,majorityParty:a>=76?'Labor':co>=76?(SPLIT?'the Liberals':'the Coalition'):'One Nation',csaSeats:sN(csa),indSeats:sN(ind),onSeats:sN(on),allianceSeats:gr+csa,allianceSeatText:sN(gr+csa),allianceShortText:sN(Math.max(0,76-gr-csa)),allianceMajority:gr+csa>=76,allianceShort:Math.max(0,76-gr-csa),
-           both:c[2]+c[4]+c[iCSA],tn:c[4]+c[iCSA],short:a<76,notAlbo:L!=='Anthony Albanese',hastie:C==='Andrew Hastie'};
+           both:c[2]+c[4]+c[iCSA],tn:c[4]+c[iCSA],natKing:co+on<76&&co+on+(c[NATI]||0)>=76,rightSeats:sN(co+on),rightShort:sN(Math.max(0,76-co-on)),short:a<76,notAlbo:L!=='Anthony Albanese',hastie:C==='Andrew Hastie'};
          let t=fillT(PRE[pkey],v);if(pkey==='Minor party chaos'&&!c[4])t=t.replace(/ Independents won no seats\./,'');
           t.split(/\s*(?:—|¶)\s*/).forEach(x=>{if(x.trim())ps.push(x.trim());});}}
       if(S.dd&&(pre||'').startsWith('Early double dissolution'))ps.push(fillT(XT.PRESET['Early double dissolution'],V0()));
