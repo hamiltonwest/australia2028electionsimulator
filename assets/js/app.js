@@ -436,7 +436,12 @@ const PRESETS={'Current polls (baseline)':s=>{},
     s.ldr.Labor=laborRight[Math.floor(Math.random()*laborRight.length)].name;s.ldr.Coalition='Andrew Hastie';
     SEV(s,'Greens surge');s.d[2]+=6;s.d[0]-=3.5;DFS(s,'flats',2);DFS(s,'rent',1.5);DFS(s,'edu',1);},
   'Teal wave 2.0':s=>{s.ldr['Community Strong']=['Monique Ryan','Allegra Spender','Zali Steggall'][Math.floor(Math.random()*3)];s.pocockCSA=1;s.cind=1;s.cont.IND=1;s.cont.CSA=1;s.d[GI('CSA')]+=8;s.d[1]-=3;s.d[0]-=1;DFS(s,'edu',1);DFS(s,'rich',1);},
-  'Labor splits':s=>{s.laborSplit=1;s.ldr.Labor='Anthony Albanese';s.ldr.DemocraticLabor='Richard Marles';},
+  'Labor splits':s=>{
+    const frontbench=faction=>DATA.leaders.filter(l=>l.party==='Labor'&&FAC[l.name]===faction&&!l.vaultOnly&&!l.scenarioOnly&&CABINET.some(([name])=>name===l.name));
+    const left=frontbench('LL'),right=frontbench('LR');
+    s.laborSplit=1;s.ldr.Labor=left[Math.floor(Math.random()*left.length)].name;
+    s.ldr.DemocraticLabor=right[Math.floor(Math.random()*right.length)].name;
+  },
   'Coalition splits':s=>{s.split=1;s.ldr.Coalition='Sussan Ley';s.ldr.Nationals='David Littleproud';s.d[1]-=1.5;s.d[3]+=1.5;},
   'One Nation and Coalition swap preferences':s=>{s.split=1;s.pf.natRealignment=1;s.ldr.Coalition='Dan Tehan';s.ldr.Nationals='David Littleproud';s.coaON=Math.min(0.9,s.coaON+0.12);s.pf.onCoa=Math.min(0.95,s.pf.onCoa+0.10);},
   'Polls badly wrong (wider uncertainty)':s=>{s.err=1.5;s.big=0.3;},

@@ -191,3 +191,21 @@ test('split-only controls and model settings require the Labor splits preset and
   assert.equal(check({preset:'Current polls (baseline)',laborSplit:0}),false);
   assert.equal(check({preset:'Labor splits',laborSplit:1,campaign:true}),false);
 });
+
+test('selecting Labor splits independently randomises both leaders from their current faction frontbenches',()=>{
+  const {d,fac}=load(),source=fs.readFileSync(require.resolve('./app'),'utf8');
+  const CABINET=vm.runInNewContext(source.match(/const CABINET=(\[[\s\S]*?\]);/)[1]);
+  const body=source.split("  'Labor splits':s=>{")[1].split("\n  'Coalition splits':")[0].replace(/\},\s*$/,'');
+  const pool=faction=>d.leaders.filter(l=>l.party==='Labor'&&fac[l.name]===faction&&!l.vaultOnly&&!l.scenarioOnly&&CABINET.some(([name])=>name===l.name));
+  const left=pool('LL'),right=pool('LR');assert.ok(left.length>1);assert.ok(right.length>1);
+  const selectedLeft=new Set(),selectedRight=new Set();
+  for(let l=0;l<left.length;l++)for(let r=0;r<right.length;r++){
+    let calls=0;const math=Object.create(Math);math.random=()=>calls++===0?(l+.5)/left.length:(r+.5)/right.length;
+    const state={laborSplit:0,ldr:{Labor:'Anthony Albanese',DemocraticLabor:'Richard Marles',Coalition:'Angus Taylor'},d:[0,0,0,0,0]};
+    vm.runInNewContext('((s)=>{'+body+'})(state)',{state,DATA:d,FAC:fac,CABINET,Math:math});
+    assert.equal(state.ldr.Labor,left[l].name);assert.equal(state.ldr.DemocraticLabor,right[r].name);
+    assert.equal(state.laborSplit,1);assert.equal(state.ldr.Coalition,'Angus Taylor');assert.deepEqual(state.d,[0,0,0,0,0]);
+    selectedLeft.add(state.ldr.Labor);selectedRight.add(state.ldr.DemocraticLabor);
+  }
+  assert.equal(selectedLeft.size,left.length);assert.equal(selectedRight.size,right.length);
+});

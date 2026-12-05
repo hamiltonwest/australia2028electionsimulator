@@ -3,7 +3,7 @@
   const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const descriptions={
     'Current polls (baseline)':['The baseline','Today’s polls, sitting members and the current political landscape.','var(--ink)'],
-    'Labor splits':['Party upheaval','Albanese’s Progressive Labor faces Marles’s Democratic Labor. Two tickets, rival MPs and a new preference contest.','var(--alp)'],
+    'Labor splits':['Party upheaval','Random Left and Right frontbenchers lead Progressive Labor and Democratic Labor on rival tickets.','var(--alp)'],
     'Coalition splits':['Party upheaval','Ley leads the Liberals and Littleproud leads the Nationals on separate tickets.','var(--coa)'],
     'Labor leadership spill mid-2027':['Party upheaval','Chalmers takes over Labor, with Hastie leading the Coalition into the contest.','var(--alp)'],
     'Liberal moderates fight back':['Party upheaval','A frontbench moderate leads the Liberals, while Sam Birrell takes the Nationals.','var(--coa)'],
