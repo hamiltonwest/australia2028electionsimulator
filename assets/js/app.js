@@ -1086,7 +1086,7 @@ function renderArticle(){
       return `${lk('Wentworth')} (NSW)<span class="ibnote" tabindex="0" aria-label="Note a">[a]<span class="ibtip" role="tooltip">Not the incumbent but stood for this seat${dec?` and ${won?'won':'lost'}`:''}.</span></span>${dec&&!won?'<br><i>(lost election)</i>':''}`;}
     const l=DATA.leaders.find(x=>x.name===ld(j));
     const LOST='<br><i>(lost re-election)</i>';
-    if(l&&l.seat){const m=l.seat.match(/^Senator for (.+)$/);if(m){const sn=SENBY[l.name],F=sn?senFate(sn):null;return `${lk(STN[m[1]]||m[1])} (${lk('Senate')})${F&&!F.cont&&!F.hold?LOST:''}`;}
+    if(l&&l.seat){const m=l.seat.match(/^Senator for (.+)$|^Senate candidate \((.+)\)$/);if(m){const state=m[1]||m[2],sn=SENBY[l.name],F=sn?senFate(sn):null;return `${lk(STN[state]||state)} (${lk('Senate')})${F&&!F.cont&&!F.hold?LOST:''}`;}
       const sname=l.seat.replace(/ \([^)]*\)$/,''),i=D.seats.findIndex(x=>x.n===sname),s=D.seats[i];
       return `${lk(sname)}${s?' ('+stN(s.st)+')':l.seat!==sname?l.seat.slice(sname.length):''}${s&&R.likely[i]!==j&&(!REPLAY||REPLAY.done.has(i))?(/\(candidate\)/.test(l.seat)?'<br><i>(not elected)</i>':LOST):''}`;}
     const mm=LEAD[P[j].ab];return mm&&mm.s&&!/state seat|former/.test(mm.s)?mm.s:'<i>None</i>';};
