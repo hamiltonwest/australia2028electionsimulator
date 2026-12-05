@@ -1309,3 +1309,10 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 .infobox .alliance-portrait > span:first-child{left:0}
 .infobox .alliance-portrait > span:last-child{right:0}
 .infobox .alliance-portrait img{width:auto;height:100%;max-width:none;left:50%;top:0;transform:translateX(-50%);object-fit:contain;object-position:center}
+
+/* Summary cards keep their own ink colours when the shared button hover applies. */
+.ctile:is(:hover,:focus,:active){color:var(--ink);background:color-mix(in srgb,var(--ink) 4%,var(--panel));border-color:var(--line);border-top-color:var(--ink)}
+.ctile.hurt:is(:hover,:focus,:active){border-top-color:var(--accent)}
+.ctile{-webkit-tap-highlight-color:transparent}
+.cabsw .chip:is(:hover,:focus,:active){color:var(--ink);background:var(--soft);border-color:var(--line)}
+.cabsw .chip.on:is(:hover,:focus,:active){color:var(--bg);background:var(--ink);border-color:var(--ink)}

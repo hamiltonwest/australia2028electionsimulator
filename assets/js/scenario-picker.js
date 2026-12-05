@@ -32,32 +32,59 @@
   const meta=name=>descriptions[name]||(name.startsWith('Recreate ')?['Election replays','Recorded election patterns, period leaders and fitted seat adjustments.','var(--ink)']:['The electoral tide','Explore a different path to election night.','var(--ink)']);
   const main=$('preset');if(!main)return;
   const names=[...main.options].map(o=>o.value),categories=['All scenarios',...new Set(names.map(n=>meta(n)[0]))];
-  const dlg=document.createElement('dialog');dlg.className='scenario-library';dlg.setAttribute('aria-labelledby','scenario-title');
-  dlg.innerHTML=`<header class="scenario-head"><div><span class="scenario-eyebrow">The election, rewritten</span><h2 id="scenario-title">Choose your scenario</h2><p>A different starting point. The same 150 seats.</p></div><button type="button" class="ghost scenario-close" aria-label="Close scenario library">×</button></header><div class="scenario-tools"><label class="scenario-search"><span class="sr">Search scenarios</span><input type="search" placeholder="Search leaders, parties or scenarios…" autocomplete="off"></label><div class="scenario-filters" role="group" aria-label="Scenario categories">${categories.map((n,i)=>`<button type="button" data-category="${esc(n)}" aria-pressed="${i===0}">${esc(n)}</button>`).join('')}</div></div><div class="scenario-library-meta"><span class="scenario-count" role="status" aria-live="polite"></span><span>Choose a starting point, then make it yours.</span></div><div class="scenario-grid"></div><p class="scenario-empty" hidden>No matching scenarios. Try another search or category.</p>`;
+  const dlg=document.createElement('dialog');dlg.className='scenario-library';dlg.id='scenario-library';dlg.setAttribute('aria-labelledby','scenario-title');
+  dlg.innerHTML=`<header class="scenario-head"><div><span class="scenario-eyebrow">The election, rewritten</span><h2 id="scenario-title">Choose a scenario</h2></div><button type="button" class="ghost scenario-close" aria-label="Close scenario library">×</button></header>
+    <div class="scenario-tools"><label class="scenario-search"><span class="sr">Search scenarios</span><input type="search" placeholder="Search scenarios…" autocomplete="off" enterkeyhint="search"></label><label class="scenario-category"><span class="sr">Scenario category</span><select aria-label="Scenario category">${categories.map(n=>`<option>${esc(n)}</option>`).join('')}</select></label><div class="scenario-library-meta"><span class="scenario-count" role="status" aria-live="polite"></span><span>Select a scenario to use it</span></div></div>
+    <div class="scenario-results" tabindex="0" role="region" aria-label="Available scenarios"><div class="scenario-grid"></div><p class="scenario-empty" hidden>No matching scenarios. Try another search or category.</p></div>`;
   document.body.appendChild(dlg);
-  let source=main,trigger=null,category=categories[0];const input=dlg.querySelector('input'),grid=dlg.querySelector('.scenario-grid');
+  let source=main,trigger=null;
+  const input=dlg.querySelector('input'),filter=dlg.querySelector('select'),grid=dlg.querySelector('.scenario-grid'),results=dlg.querySelector('.scenario-results'),close=dlg.querySelector('.scenario-close');
+  let resetFrame=0;
   const render=()=>{
-    const q=input.value.toLocaleLowerCase(),shown=names.filter(n=>(category===categories[0]||meta(n)[0]===category)&&`${n} ${meta(n).slice(0,2).join(' ')}`.toLocaleLowerCase().includes(q));
-    grid.innerHTML=shown.map((n,i)=>{const [cat,desc,color]=meta(n),selected=source.value===n;return `<button type="button" class="scenario-option${selected?' is-selected':''}" data-scenario="${esc(n)}" aria-pressed="${selected}" style="--scenario-accent:${color}"><span class="scenario-option-top"><span>${esc(cat)}</span><span>${selected?'Selected':n==='Labor splits'?'New scenario':String(i+1).padStart(2,'0')}</span></span><strong>${esc(n)}</strong><span class="scenario-description">${esc(desc)}</span><span class="scenario-option-foot">${selected?'Current starting point':'Explore this scenario'}<span aria-hidden="true">↗</span></span></button>`;}).join('');
-    dlg.querySelector('.scenario-count').textContent=`${shown.length} scenario${shown.length===1?'':'s'}`;dlg.querySelector('.scenario-empty').hidden=!!shown.length;
+    cancelAnimationFrame(resetFrame);results.style.overflowY='hidden';results.style.setProperty('-webkit-overflow-scrolling','auto');
+    const q=input.value.trim().toLocaleLowerCase(),category=filter.value,shown=names.filter(n=>(category===categories[0]||meta(n)[0]===category)&&`${n} ${meta(n).slice(0,2).join(' ')}`.toLocaleLowerCase().includes(q));
+    grid.innerHTML=shown.map(n=>{const [cat,desc,color]=meta(n),selected=source.value===n;return `<button type="button" class="scenario-option${selected?' is-selected':''}" data-scenario="${esc(n)}" aria-pressed="${selected}" style="--scenario-accent:${color}"><span class="scenario-option-top">${esc(cat)}${selected?'<span class="scenario-selected">Selected</span>':''}</span><strong>${esc(n)}</strong><span class="scenario-description">${esc(desc)}</span><span class="scenario-option-arrow" aria-hidden="true">${selected?'✓':'→'}</span></button>`;}).join('');
+    dlg.querySelector('.scenario-count').textContent=`${shown.length} scenario${shown.length===1?'':'s'}`;dlg.querySelector('.scenario-empty').hidden=!!shown.length;results.scrollTop=0;
+    const resume=()=>{results.style.overflowY='';results.style.removeProperty('-webkit-overflow-scrolling');};
+    // Let a frame reach the compositor so an old touch fling cannot move a new result list.
+    if(dlg.open)resetFrame=requestAnimationFrame(()=>{results.scrollTop=0;resetFrame=requestAnimationFrame(()=>{resume();results.scrollTop=0;});});else resume();
   };
   const triggers=[];
-  const update=()=>triggers.forEach(({select,button,compact})=>{const [cat,desc,color]=meta(select.value);button.style.setProperty('--scenario-accent',color);button.innerHTML=compact?`<span>${esc(select.value)}</span><span aria-hidden="true">↗</span>`:`<span class="scenario-eyebrow">${esc(cat)}</span><strong>${esc(select.value)}</strong><span class="scenario-description">${esc(desc)}</span><span class="scenario-trigger-foot">Browse scenarios <span aria-hidden="true">↗</span></span>`;});
+  const update=()=>triggers.forEach(({select,button,compact})=>{
+    const name=select.value;if(button.dataset.scenario===name)return;
+    const [cat,desc,color]=meta(name);button.dataset.scenario=name;button.style.setProperty('--scenario-accent',color);
+    button.innerHTML=compact?`<span>${esc(name)}</span><span aria-hidden="true">↗</span>`:`<span class="scenario-eyebrow">${esc(cat)}</span><strong>${esc(name)}</strong><span class="scenario-description">${esc(desc)}</span><span class="scenario-trigger-foot">Change scenario <span aria-hidden="true">→</span></span>`;
+  });
+  const viewport=()=>dlg.style.setProperty('--scenario-viewport-height',(window.visualViewport?.height||window.innerHeight)+'px');
   const enhance=(select,compact)=>{
-    if(!select)return;const button=document.createElement('button');button.type='button';button.className='scenario-trigger'+(compact?' scenario-trigger-compact':'');button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','scenario-library');
+    if(!select)return;
+    const button=document.createElement('button');button.type='button';button.className='scenario-trigger'+(compact?' scenario-trigger-compact':'');button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls',dlg.id);
     select.after(button);select.hidden=true;triggers.push({select,button,compact});
-    button.addEventListener('click',()=>{source=select;trigger=button;category=categories[0];input.value='';dlg.querySelectorAll('[data-category]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===category)));render();dlg.showModal();input.focus();});
-    select.addEventListener('change',update);
-    new MutationObserver(update).observe(select,{childList:true});
+    button.addEventListener('click',()=>{
+      source=select;trigger=button;input.value='';filter.value=categories[0];render();viewport();
+      document.documentElement.classList.add('scenario-open');dlg.showModal();
+      // Opening the list on a phone should not summon a keyboard or move the page.
+      (matchMedia('(hover:hover) and (pointer:fine)').matches?input:close).focus({preventScroll:true});
+      const selected=grid.querySelector('.is-selected');if(selected)results.scrollTop=selected.offsetTop<=16?0:selected.offsetTop-6;
+    });
+    select.addEventListener('change',update);new MutationObserver(update).observe(select,{childList:true});
   };
-  dlg.id='scenario-library';enhance(main,false);enhance($('frpre'),true);update();
-  dlg.querySelector('.scenario-close').addEventListener('click',()=>dlg.close());
-  dlg.addEventListener('close',()=>trigger?.focus());
+  enhance(main,false);enhance($('frpre'),true);update();
+  close.addEventListener('click',()=>dlg.close());
+  dlg.addEventListener('close',()=>{cancelAnimationFrame(resetFrame);results.style.overflowY='';results.style.removeProperty('-webkit-overflow-scrolling');document.documentElement.classList.remove('scenario-open');trigger?.focus({preventScroll:true});});
   dlg.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dlg.close();}});
-  dlg.addEventListener('click',e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close();return;}const card=e.target.closest('[data-scenario]');if(!card)return;source.value=card.dataset.scenario;source.dispatchEvent(new Event('change',{bubbles:true}));update();dlg.close();});
-  input.addEventListener('input',render);
-  dlg.querySelector('.scenario-filters').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;category=b.dataset.category;dlg.querySelectorAll('[data-category]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render();});
-  // Reset, loaded scenario codes and programmatic presets all use the native select.
+  let gesture=null,moved=false;
+  results.addEventListener('pointerdown',e=>{gesture={id:e.pointerId,x:e.clientX,y:e.clientY};moved=false;},{passive:true});
+  results.addEventListener('pointermove',e=>{if(gesture?.id===e.pointerId&&Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>10)moved=true;},{passive:true});
+  dlg.addEventListener('click',e=>{
+    if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close();return;}
+    const card=e.target.closest('.scenario-option');if(!card)return;if(moved&&e.detail>0){e.preventDefault();return;}
+    source.value=card.dataset.scenario;source.dispatchEvent(new Event('change',{bubbles:true}));update();dlg.close();
+  });
+  input.addEventListener('input',render);filter.addEventListener('change',render);
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(grid.childElementCount===1)grid.firstElementChild.click();}});
+  window.visualViewport?.addEventListener('resize',()=>{if(dlg.open)viewport();},{passive:true});
+  window.addEventListener('resize',()=>{if(dlg.open)viewport();},{passive:true});
   new MutationObserver(update).observe($('status'),{childList:true,characterData:true,subtree:true});
   window.SCENARIO_PICKER={update};
 })();
