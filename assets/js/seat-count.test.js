@@ -25,3 +25,28 @@ test('House map results come from the last recorded transfer in each seat', () =
     }
   });
 });
+
+test('CSA can win Senate seats from House support despite having no 2025 Senate vote', () => {
+  const window = {};
+  vm.runInNewContext(fs.readFileSync(require.resolve('./sim-data'), 'utf8'), {window});
+  const model = engine.prepare(window.SIM.DATA);
+  const senate = model.sen2;
+  const csa = senate.groups.findIndex(g => g.k === 'CSA');
+  const house = senate.groups[csa].h;
+  const support = model.prim25.slice();
+  support[house] = 0.2;
+  for (let state = 0; state < senate.states.length; state++) {
+    const shares = engine.senShares(model, {}, support, state, null, 0);
+    assert.ok(shares[csa] > 0);
+    assert.ok(Math.abs(shares.reduce((sum, v) => sum + v, 0) - 1) < 1e-9);
+    const half = engine.senCount(shares, senate.seats[state], senate);
+    const full = engine.senCount(shares, state < 6 ? 12 : 2, senate);
+    assert.equal(half.won.reduce((sum, v) => sum + v, 0), senate.seats[state]);
+    assert.equal(full.won.reduce((sum, v) => sum + v, 0), state < 6 ? 12 : 2);
+    if (state < 6) assert.ok(half.won[csa] > 0);
+    const noSupport = support.slice();
+    noSupport[house] = 0;
+    assert.equal(engine.senShares(model, {}, noSupport, state, null, 0)[csa], 0);
+    assert.ok(engine.senShares(model, {senD: {[csa]: 5}}, noSupport, state, null, 0)[csa] > 0);
+  }
+});

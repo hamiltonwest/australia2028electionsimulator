@@ -359,8 +359,11 @@
     const sd = S.senD || {};
     for (let g = 0; g < NSg; g++) {
       const h = S2.groups[g].h; let v = b[g];
-      if (h >= 0 && v > 0) { const p25 = D.prim25[h]; let r = p25 > 0 ? natG[h] / p25 : 1; r = h < 4 ? Math.max(0.05, Math.min(8, r)) : Math.max(0.3, Math.min(3, Math.pow(r, 0.7))); v *= r; }
-      if (sd[g]) { const nb = S2.nat[g]; v += sd[g] / 100 * (nb > 0 ? (b[g] / nb) : 0); }
+      // CSA has no 2025 Senate ticket. Use its simulated national House support
+      // as a judgement-based starting vote for a ticket in each jurisdiction.
+      if (S2.groups[g].k === 'CSA' && h >= 0) v = Math.max(0, natG[h] || 0);
+      if (h >= 0 && b[g] > 0) { const p25 = D.prim25[h]; let r = p25 > 0 ? natG[h] / p25 : 1; r = h < 4 ? Math.max(0.05, Math.min(8, r)) : Math.max(0.3, Math.min(3, Math.pow(r, 0.7))); v *= r; }
+      if (sd[g]) { const nb = S2.nat[g]; v += sd[g] / 100 * (nb > 0 ? (b[g] / nb) : S2.groups[g].k === 'CSA' ? 1 : 0); }
       if (rn && v > 0) v *= Math.exp(rn() * 0.10 * m);
       out[g] = Math.max(0, v);
     }
