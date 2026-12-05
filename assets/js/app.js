@@ -96,6 +96,10 @@ const INC = {ALP:0,LNP:1,GRN:2,ON:3,IND:4};
 const SL = P.map((g,j)=>[g.ab,g.n,j]).filter(r=>r[2]!==NG-1||DATA.prim25[NG-1]>0);
 const EV = window.SIM.EVENTS;
 EV.forEach(e=>{e.opts[0]='Default';});   // the starting value of every event is the baseline (no change)
+DATA.leaders.push(
+  {party:'Coalition',name:'Anne Ruston',seat:'Senator for SA',d:[0,0,0,0,0],sel:false,rk:110},
+  {party:'Coalition',name:'Andrew Bragg',seat:'Senator for NSW',d:[0,0,0,0,0],sel:false,rk:111}
+);
 DATA.leaders.push({party:'Community Strong',name:'David Pocock',seat:'Senator for ACT',d:[0,0,0,0,0],sel:false,rk:90});
 const LP = ['Labor','Coalition','Nationals','One Nation','Greens','Community Strong',"Katter's Australian",'Australian Democrats'];
 // minor-party leaders (Wikipedia infoboxes, 2026); role shown when the party has no formal leader
