@@ -2196,7 +2196,17 @@ function renderArticle(){
      const nSub=SUBK.filter(k=>sv[k]>0||sc[k]>0).length;
      const row=j=>`<tr><td class="stp" style="background:${j===4?'#a2a9b1':col(j)}"${!SPLIT&&j===1?` rowspan="${nSub+1}"`:''}></td><td class="l" colspan="2">${!SPLIT&&j===1?'Liberal–National Coalition':P[j].n}</td><td>${nf(Math.round(nat[j]*Wt))}</td><td>${(nat[j]*100).toFixed(2)}%</td><td>${sw2(nat[j]-DATA.prim25[j])}</td><td><b>${R.dist[j].med}</b></td><td>${R.dist[j].p5}–${R.dist[j].p95}</td><td>${c[j]}</td><td>${sg(c[j]-DATA.last[j])}</td></tr>`;
      const subs=()=>SUBK.filter(k=>sv[k]>0||sc[k]>0).map(k=>`<tr class="subrow"><td class="stp" style="background:${rv0(COASUB[k][1])}"></td><td class="l">${COASUB[k][0]}</td><td>${nf(Math.round(sv[k]/100))}</td><td>${(sv[k]/Wt).toFixed(2)}%</td><td>${sw2((sv[k]-sv0[k])/Wt/100)}</td><td></td><td></td><td>${sc[k]}</td><td>${sg(sc[k]-sl[k])}</td></tr>`).join('');
-     return P.map((g,j)=>j).filter(j=>DATA.prim25[j]>0||c[j]>0).sort((a,b)=>c[b]-c[a]||nat[b]-nat[a]).map(j=>row(j)+(!SPLIT&&j===1?subs():'')).join('');})()}
+     const csa=GI('CSA'),alliance=!!S.greensCSA;
+     const allianceRow=()=>{
+       const members=[2,csa],seats=c[2]+c[csa],vote=nat[2]+nat[csa],before=DATA.last[2]+DATA.last[csa];
+       const trials=R.dist[2].hist.map((v,i)=>v+R.dist[csa].hist[i]).sort((a,b)=>a-b);
+       const quantile=q=>trials[Math.min(trials.length-1,Math.floor(q*trials.length))];
+       const colour=`color-mix(in srgb,${col(2)} 50%,${col(csa)})`;
+       return `<tr><td class="stp alliance-group" style="background:${colour}" rowspan="3"></td><td class="l" colspan="2">${wl('Progressive–Community Alliance','Teal independents')}</td><td>${nf(Math.round(vote*Wt))}</td><td>${(vote*100).toFixed(2)}%</td><td>${sw2(vote-DATA.prim25[2]-DATA.prim25[csa])}</td><td><b>${quantile(0.5)}</b></td><td>${quantile(0.05)}–${quantile(0.95)}</td><td>${seats}</td><td>${sg(seats-before)}</td></tr>`
+         +members.sort((a,b)=>c[b]-c[a]).map(j=>row(j).replace('<tr>','<tr class="subrow">').replace(' colspan="2"','')).join('');
+     };
+     const total=j=>alliance&&j===csa?c[2]+c[csa]:c[j];
+     return P.map((g,j)=>j).filter(j=>(DATA.prim25[j]>0||c[j]>0)&&(!alliance||j!==2)).sort((a,b)=>total(b)-total(a)||nat[b]-nat[a]).map(j=>alliance&&j===csa?allianceRow():row(j)+(!SPLIT&&j===1?subs():'')).join('');})()}
    <tr class="tot"><td class="l" colspan="3">Total</td><td>${nf(Math.round(D.seats.reduce((a,s)=>a+s.fv,0)))}</td><td>100%</td><td></td><td></td><td></td><td>150</td><td></td></tr></tbody></table></div>`;
   newsTabs();newsHover();
 }
