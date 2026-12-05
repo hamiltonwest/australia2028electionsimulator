@@ -378,12 +378,7 @@ const PRESETS={'Current polls (baseline)':s=>{},
   // stress test: Victoria's 28 November 2026 state result (VEC count at 1 December, Greens approximate) replayed nationally on federal seats with the
   // default preference flows; Victoria saw about 80% of Labor and Greens preferences favour the Coalition over One Nation (Antony Green, 12 seats) and
   // One Nation won very few seats on 20% because its vote was spread thinly
-  'Stress test: Victoria 2026 result nationwide':s=>{
-    s.ldr.Labor='Daniel Andrews';s.ldr.Coalition='Jeff Kennett';
-    s.ldr.Nationals='Bridget McKenzie';s.ldr.Greens='Adam Bandt';
-    s.ldr['Community Strong']='Cathy McGowan';s.ldr['Australian Democrats']='Leonie Green';
-    HIST(s,{0:18.3,1:35.8,2:15.5,3:20.3});
-  },
+  'Stress test: Victoria 2026 result nationwide':s=>{HIST(s,{0:18.3,1:35.8,2:15.5,3:20.3});},
   'Cost-of-living election':s=>{SEV(s,'Cost-of-living crisis deepens');SEV(s,'Housing crisis worsens');DFS(s,'mort',2);DFS(s,'bluec',1);s.d[0]-=2;s.d[3]+=1.5;},
   'Recession hits':s=>{SEV(s,'Recession');DFS(s,'mort',1.5);DFS(s,'hard',1.5);s.d[0]-=3.5;s.d[1]+=1.5;s.d[3]+=2;},
   'Labor landslide':s=>{SEV(s,'Labor wins the campaign');SEV(s,'Hits a ceiling (soft vote drifts home)');s.d[0]+=4;s.d[3]-=4;s.d[1]-=1;},
