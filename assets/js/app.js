@@ -3170,7 +3170,7 @@ const csMg=m=>m<0.1?m.toFixed(2):m.toFixed(1);
 function csDial(pct,txt,col){const ARC=Math.PI*26;return `<div class="cs-dial"><svg width="62" height="34" viewBox="0 0 62 34" aria-hidden="true"><path d="M5 31 A26 26 0 0 1 57 31" fill="none" stroke="#56595f" stroke-width="7"/><path d="M5 31 A26 26 0 0 1 57 31" fill="none" stroke="${col}" stroke-width="7" stroke-dasharray="${(ARC*Math.max(0.03,Math.min(1,pct/50))).toFixed(1)} 300"/></svg><span>${csEsc(txt)}</span></div>`;}
 function csNav(k,n,prev,next){return `<div class="cs-nav"><button type="button" class="cs-arw" data-csk="${prev}" aria-label="Previous">←</button><span class="cs-dots">${Array.from({length:n},(x,j)=>`<i class="${j===k?'on':''}"></i>`).join('')}</span><span class="cs-pos">${k+1} of ${n}</span><button type="button" class="cs-arw" data-csk="${next}" aria-label="Next">→</button></div>`;}
 function csCard(c,k,ex,nav,hidden,tab){const esc=csEsc,nf=v=>v.toLocaleString('en-AU'),ini=n=>n.split(' ').filter(w=>/^[A-Z]/.test(w)).slice(0,2).map(w=>w[0]).join('');
-  const av=x=>`<span class="cs-av" style="--c:${x.col}">${x.pic?`<img src="${esc(x.pic)}" alt="">`:`<b>${esc(ini(x.who))}</b>`}${x.mp?'<i>MP</i>':''}</span>`;
+  const av=x=>`<span class="cs-portrait" style="--c:${x.col}"><span class="cs-av">${x.pic?`<img src="${esc(x.pic)}" alt="">`:`<b>${esc(ini(x.who))}</b>`}${x.mp?'<i>MP</i>':''}</span></span>`;
   const pair=c.lose.ab===c.held?[c.lose,c.win]:c.win.ab===c.held?[c.win,c.lose]:[c.lose,c.win],[A,B]=pair;
   const pm=c.prevM!=null?` with margin of ${c.prevM.toFixed(1)}%`:'';
   const res=c.gain?(c.mem?`${esc(c.mem)} defeated.`:`${esc(c.win.party)} take the seat.`):(c.mem&&c.win.mp?`${esc(c.mem)} holds on.`:`${esc(c.lose.party)} fall short.`);
