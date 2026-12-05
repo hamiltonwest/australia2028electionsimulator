@@ -1339,7 +1339,7 @@ function renderArticle(){
     const labLead=L==='Anthony Albanese'?'Anthony Albanese':`${L}, in ${his(L)} first election since replacing Anthony Albanese,`;
     const labShort=sur(L);
     const coaNew=C!=='Angus Taylor', onNew=O!=='Pauline Hanson';
-    const onName=onNew?`One Nation, without Pauline Hanson at the helm for the first time,`:`Pauline Hanson's One Nation`;
+    const onName=!S.campaign&&S.preset==='One Nation implodes'?'One Nation under Barnaby Joyce':onNew?`One Nation, without Pauline Hanson at the helm for the first time,`:`Pauline Hanson's One Nation`;
     // crossbench described by name
     const xb=[];
     if(gr>0)xb.push(gr===1?'the Greens\' lone member':`the Greens (${gr})`);
@@ -1632,11 +1632,14 @@ function renderArticle(){
     const ALBO_OK=(i)=>!((i===1&&a<=94)||((i===2||i===3)&&a>=86));   // Albanese majority variants that only fit some sizes
     const pl=(n,ok,side)=>{const k=ok===true?'good':ok===false?'bad':ok,sd=side||sideOf(n),tb=XTAB[sd]||{};
       const party=sd==='L'?'Labor':sd==='C'?'Coalition':sd==='G'?'Greens':sd==='O'?'One Nation':null;
-      const retained=party&&originalIncumbent(party,n);
+      const retained=party&&originalLeadership(party,n)&&!DATA.leaders.some(l=>l.party===party&&l.name===n&&l.sel);
       if(retained){
         const seats=sd==='L'?a:sd==='C'?co:sd==='G'?gr:on;
         const verdict=k==='good'||k==='goodN'||k==='goodB'?'wins government':k==='oppUp'?'gains ground in opposition':k==='mid'?'faces negotiations over the next government':'faces a difficult result';
         return `¶${n}, who has led ${PN(party==='Labor'?0:party==='Coalition'?1:party==='Greens'?2:3)} since ${originalLeadership(party,n).since}, ${verdict} with ${sN(seats)}.`;
+      }
+      if(!S.campaign&&S.preset==='One Nation implodes'&&sd==='O'&&n==='Barnaby Joyce'){
+        return `¶Joyce contested the Senate in New South Wales while leading One Nation's national campaign. The party finishes with ${sN(on)} in the House.`;
       }
       let t=tb[n]&&tb[n][k];
       if(!t&&(k==='goodN'||k==='goodB'))t=(tb[n]&&(tb[n].goodN||tb[n].goodB))||(PERS[n]&&PERS[n].good);
@@ -1656,7 +1659,7 @@ function renderArticle(){
     extra+=jf;
     // comeback candidates: who made it back and who did not (own section)
     let cbx='';
-    {const on=SPEC.filter(specOn);if(on.length>=4){
+    {const on=SPEC.filter(x=>specOn(x)&&!originalLeadership(x.p,x.n));if(on.length>=4){
       const res=on.map(x=>{const i=D.seats.findIndex(z=>z.n===x.s);if(i<0)return null;const w=R.likely[i],g=spG(x),M=seatMargin(i),won=w===g||(g===1&&w===NATI);
         return {...x,i,won,m:M?M.m:null,by:won?null:mapName(D.seats[i],w,R.base[i]),lead:S.ldr[x.p]===x.n};}).filter(Boolean);
       const W=res.filter(r=>r.won).sort((a,b)=>(b.m||0)-(a.m||0)),Lz=res.filter(r=>!r.won).sort((a,b)=>(a.m||0)-(b.m||0));
@@ -1732,16 +1735,16 @@ function renderArticle(){
         extra+=pl(C,co>=86?'goodB':'goodN','C')+'¶'+libDep;
       } else {
         const NLd=S.ldr['Nationals']||'Matt Canavan',nn=D.seats.filter((x,i)=>(R.likely[i]===1||R.likely[i]===NATI)&&coaSub(x,R.likely[i],R.base[i])==='NAT').length,sn=sur(NLd);
-        const ND=XT.NATDPM[NLd]||XT.NATDPM._,NG=fillT((NLd==='Matt Canavan'&&!canCap()&&ND.dpmLost)||ND.dpm,{...pv(NLd),n:nums(nn)});
-        extra+=pl(C,co>=86?'goodB':'goodN','C')+'¶'+NG;
+        const ND=(originalLeadership('Nationals',NLd)&&XT.SANDBOX_NATDPM?.[NLd])||XT.NATDPM[NLd]||XT.NATDPM._,NG=fillT((NLd==='Matt Canavan'&&!canCap()&&ND.dpmLost)||ND.dpm,{...pv(NLd),n:nums(nn)});
+        extra+=pl(C,co>=86?'goodB':'goodN','C')+(!SPLIT||S.campaign?'¶'+NG:'');
       }
     }
     else if(co===0&&!SPLIT){} else if(co<=15) extra+=pl(C,'rump','C'); else if(negDeal) extra+=negDeal.govKey==='LNP'?pl(C,'mid','C'):(co<on||co<35)?pl(C,false,'C'):pl(C,co>(DATA.current[1]||0)?'oppUp':'oppDown','C'); else if(co<on||co<35) extra+=pl(C,false,'C'); else if(co+on>=76||co>=a) extra+=pl(C,'mid','C'); else extra+=pl(C,co>(DATA.current[1]||0)?'oppUp':'oppDown','C');
-    if(!SPLIT&&!natLeadsCoa&&co>15&&co<76&&govSides().gov!==1){const NLo=S.ldr['Nationals']||'Matt Canavan',NO=XT.NATDPM[NLo]||XT.NATDPM._;extra+='¶'+fillT((NLo==='Matt Canavan'&&!canCap()&&NO.oppLost)||NO.opp,pv(NLo));}
+    if(!SPLIT&&!natLeadsCoa&&co>15&&co<76&&govSides().gov!==1){const NLo=S.ldr['Nationals']||'Matt Canavan',NO=(originalLeadership('Nationals',NLo)&&XT.SANDBOX_NATDPM?.[NLo])||XT.NATDPM[NLo]||XT.NATDPM._;extra+='¶'+fillT((NLo==='Matt Canavan'&&!canCap()&&NO.oppLost)||NO.opp,pv(NLo));}
     if(negDeal&&negDeal.govKey==='ONP') extra+=pl(O,true); else if(negDeal&&negDeal.backers.includes('ONP')) extra+=pl(O,'mid'); else if(on>co&&sec!==3&&!(top===3)) extra+='¶'+`${sur(O)==='Hanson'?'Hanson':O} has finally overtaken the Coalition, ${on} seats to ${co}, only to watch ${PN(sec)} take the Opposition benches One Nation had spent the campaign eyeing. It is a record night for the party, and somehow still a frustrating one.`; else if(on>co) extra+=pl(O,true); else if(on<10) extra+=pl(O,false); else if(!negDeal&&co<76&&a<76&&(co+on>=76||nonRight<76)) extra+=pl(O,'mid');   // only when One Nation's seats decide who governs
     else {const govN=a>=76?'Labor':co>=76?'the Coalition':negDeal?negDeal.govNm:'the next government',cur=DATA.current[3],hn=sur(O)==='Hanson'?'Hanson':O,
       third=fillT(pk(XT.ON_THIRD[O]||XT.ON._.third,'onthird'),{...V0(),...pv(O),before:cur,government:govN});
-      if(on>=10&&!(top===3||sec===3))extra+='¶'+(maj?third:`One Nation finishes with ${on} seats, up from ${cur}, its best result ever. In a hung parliament those votes will matter: on legislation, if not on who governs, ${sur(O)==='Hanson'?'Hanson':O} will expect to be consulted.`);}
+      if(on>=10&&!(top===3||sec===3))extra+='¶'+(maj?third:`One Nation finishes with ${on} seats, ${S.campaign||on>cur?'up from '+cur+', its best result ever':on<cur?'down from '+cur:'matching its pre-election total'}. In a hung parliament those votes will matter: on legislation, if not on who governs, ${sur(O)==='Hanson'?'Hanson':O} will expect to be consulted.`);}
     if(!maj&&!formOK()&&!negDeal){const grandH=head==='Deadlock: grand coalition talk';
       extra+='¶'+fillT(pk(XT.CARETAKER,'caretaker'),{'Labor leader':L,notLost:!lostE(L,0)});
       if(grandH)extra+='¶'+`Inside both party rooms, the grand coalition idea is already dividing MPs. Labor's left faction sees it as a betrayal of everything the party stands for; Coalition conservatives warn it would hand One Nation the Opposition benches and a decade of growth. Supporters on both sides argue it is the only way to give the country a stable government, and point to Germany, where grand coalitions have governed for years. The price would be a shared cabinet and a program both sides could sign.`;
@@ -1774,8 +1777,10 @@ function renderArticle(){
     // kingmakers: in a hung parliament, any crossbench group whose seats decide whether a side reaches 76 (or backed the settled deal)
     if(c.every(v=>v<76)){
       const pl2=n=>n===1?'':'s';
-      const KM={GRN:n=>`With ${n} seat${pl2(n)}, the Greens hold real power in the House for the first time since Adam Bandt's lone vote helped keep Julia Gillard in office in 2010, and they will not hand it over cheaply.`,
-        CSA:n=>{csaKM=true;return csaL.km(n);},
+      let allianceNegotiationReported=false;
+      const allianceNegotiation=()=>{if(allianceNegotiationReported)return '';allianceNegotiationReported=true;return `The Progressive–Community Alliance brings the Greens' ${sN(gr)} and Community Strong's ${sN(csa)} together under a formal coalition agreement. Its ${gr+csa} MPs enter negotiations as an allied bloc.`;};
+      const KM={GRN:n=>!S.campaign&&S.greensCSA?allianceNegotiation():`With ${n} seat${pl2(n)}, the Greens hold real power in the House for the first time since Adam Bandt's lone vote helped keep Julia Gillard in office in 2010, and they will not hand it over cheaply.`,
+        CSA:n=>{csaKM=true;return !S.campaign&&S.greensCSA?allianceNegotiation():csaL.km(n);},
         IND:n=>`The ${n===1?'lone independent becomes':nums(n)+' independents, from the teal suburbs to the bush, become'} the most courted ${n===1?'MP':'MPs'} in the country.`,
         KAP:n=>{
           const swingBoth=rightOK&&(a+kapK>=76||(!leftOK&&labWithKap>=76));
@@ -1791,7 +1796,7 @@ function renderArticle(){
         },
         AFP:n=>`The Australian Federation Party has ${n===1?'a seat':nums(n)+' seats'} in the House and, for the first time, real leverage over who governs.`,
         XEN:n=>`Centre Alliance's single vote from Mayo could decide who governs: in a hung parliament, every seat is a kingdom.`};
-      const gen=(j,n)=>`Few expected ${P[j].n} to win a seat at all. Now ${n===1?'its only MP':`its ${nums(n)} MPs`} may decide who governs.`;
+      const gen=(j,n)=>!S.campaign&&j===NATI?`The Nationals finish with ${sN(n)} after running independently of the Liberals. Their established rural and regional party room could be pivotal in negotiations over government.`:`Few expected ${P[j].n} to win a seat at all. Now ${n===1?'its only MP':`its ${nums(n)} MPs`} may decide who governs.`;
       if(negDeal){
         if(negDeal.kapBacked&&['ALP','LNP','ONP'].includes(negDeal.govKey)){
           const kmKey=negDeal.govKey==='ALP'?'kmLab':negDeal.govKey==='LNP'?'kmCoa':'kmOnp';
@@ -2042,7 +2047,9 @@ function renderArticle(){
       'David Littleproud':{good:`Back in the leadership, Littleproud steers the Nationals through the split with ${sN(nt)}, ${nt>N0?'up from':'matching'} ${N0}.`,
         mid:`Littleproud's return steadies the Nationals but cannot stop the bleeding: ${sN(nt)}, down from ${N0}.`,
         bad:`Littleproud's second stint ends in heavy losses: the Nationals are reduced to ${sN(nt)} from ${N0}.`}};
-    const nl=fillT(((XT.NATL||{})[NL]||(XT.NATL||{})._||{})[vN]||(NATL[NL]||{})[vN]||'',{nt:sN(nt).replace(/ seats?$/,''),N0,upm:nt>N0?'up from':'matching',Leader:NL});
+    const continuousNationals=!!originalLeadership('Nationals',NL);
+    const nationalText=continuousNationals&&XT.SANDBOX_NATL?.[NL]?XT.SANDBOX_NATL[NL]:(XT.NATL||{})[NL]||(XT.NATL||{})._;
+    const nl=fillT((nationalText||{})[vN]||(NATL[NL]||{})[vN]||'',{nt:sN(nt).replace(/ seats?$/,''),ntSeats:sN(nt),N0,upm:nt>N0?'up from':'matching',Leader:NL});
     const bloc=c.some(v=>v>=76)?(a>=76?` With Labor governing in its own right, ${lib===0||nt===0?`${lib===0?'the Liberals, wiped out of the House, and the Nationals':'the Nationals, wiped out of the House, and the Liberals'} must decide whether there is anything left to rebuild: the old §COA§ partners hold just ${sN(lib+nt)} between them.`:`the Liberals (${lib}) and Nationals (${nt}) must decide whether to face three years in opposition apart or rebuild the §COA§: together they hold ${sN(lib+nt)}.`}`:'')
       :lib+nt>=76?` Together the Liberals (${lib}) and Nationals (${nt}) hold ${lib+nt} seats, enough to govern if they can stitch the §COA§ back together, and both leaders will face intense pressure to do it within days.`
       :lib+nt+on>=76?` The Liberals (${lib}), Nationals (${nt}) and One Nation (${on}) together reach ${lib+nt+on}: a three-way deal is the right's only path to government.`
@@ -2161,7 +2168,7 @@ function renderArticle(){
     // ABC-style "In short" box: two or three plain sentences, then "What's next?"
     const hon=n=>(SHE.includes(n)?'Ms ':'Mr ')+sur(n), poss=n=>n+(n.endsWith('s')?"'":"'s");
     const gw=govSides().gov,gwL=ld(gw),gwHas=gwL&&gwL!=='—'&&!noL(gw)&&!gwL.startsWith('Collective');
-    const sLead=FM?`${gwHas?gwL:cap(PN(gw))} will form government after ${PN(gw)} ${FM.arr==='coalition'?`struck a coalition deal with ${PN(FM.part)}`:FM.arr==='cs'?`secured a confidence-and-supply agreement with ${PN(FM.part)}`:'chose to govern in minority'}, with no party winning the 76 seats needed for a majority.`
+    const sLead=FM&&!S.campaign&&S.greensCSA?`The Progressive–Community Alliance will form ${FM.n>=76?'a majority':'a minority'} government with ${sN(FM.n)}, bringing together the Greens and Community Strong under their formal coalition agreement.`:FM?`${gwHas?gwL:cap(PN(gw))} will form government after ${PN(gw)} ${FM.arr==='coalition'?`struck a coalition deal with ${PN(FM.part)}`:FM.arr==='cs'?`secured a confidence-and-supply agreement with ${PN(FM.part)}`:'chose to govern in minority'}, with no party winning the 76 seats needed for a majority.`
       :negDeal?`${gwHas?gwL:cap(PN(gw))} will form a ${negDeal.kapBacked&&negDeal.govKey==='ALP'?'Labor–Katter ':negDeal.kapBacked&&negDeal.govKey==='LNP'?'Coalition–Katter ':''}minority government on ${negDeal.tGov} votes${negDeal.allB.length?`, backed by ${list(negDeal.allB)}`:''}, after no party won the 76 seats needed for a majority.`
       :maj&&top===0?fillT(pk(XT.IS.labMaj,'is_lab'),{Leader:L,a,albo:isAlbo})
       :maj&&top===1?fillT(pk(XT.IS.coaMaj,'is_coa'),{leader:C,co})
@@ -2249,26 +2256,29 @@ function renderArticle(){
         'Snap election (March 2027)':`The Prime Minister went to the polls early, in March 2027, a gamble that left the Opposition scrambling for candidates and policies.`,
         'Early election (October 2027)':`The election came early, in October 2027, a decision the government defended as giving voters certainty before a difficult budget.`,
         'Latest possible (September 2028)':`The government held on until the last possible date, September 2028, a delay its critics called a government running out of reasons to exist.`};
-      const evs=Object.keys(E).map(ev).filter(x=>x&&EVT[x]).map(x=>EVT[x]);
+      const evs=Object.keys(E).map(ev).filter(x=>x&&EVT[x]&&!(!S.campaign&&S.preset==='One Nation implodes'&&x==='Pauline Hanson retires')).map(x=>EVT[x]);
       // presets that are stories in their own right
       const pre=S.preset||'';
-      {const PRE=XT.PRESET||{},pkey=Object.keys(PRE).filter(k=>pre===k||pre.startsWith(k+':')||pre.startsWith(k+' (')||pre===k.replace('Recreate ','Recreate '))[0];
+      {const PRE={...(XT.PRESET||{}),...(!S.campaign?(XT.SANDBOX_PRESET||{}):{})},pkey=Object.keys(PRE).filter(k=>pre===k||pre.startsWith(k+':')||pre.startsWith(k+' (')||pre===k.replace('Recreate ','Recreate '))[0];
        if(pkey&&!(S.dd&&pkey==='Early double dissolution')){const mp=P.map((_,j)=>j).filter(j=>j>4&&j!==NATI&&c[j]>0).sort((x,y)=>c[y]-c[x]),mj=a+co+(c[NATI]||0);
          const v={...V0(),...pv(L),maj2:mj,rest:150-mj-on,ind:c[4]?sN(c[4]).replace(/ seats?$/,''):'no',Parties:mp.length?cap(list(mp.map(j=>`${P[j].n} (${c[j]})`))):'Several minor parties',
+           'CSA leader':CL,otherMajority:a>=76||co>=76||on>=76,majorityParty:a>=76?'Labor':co>=76?(SPLIT?'the Liberals':'the Coalition'):'One Nation',csaSeats:sN(csa),indSeats:sN(ind),onSeats:sN(on),allianceSeats:gr+csa,allianceSeatText:sN(gr+csa),allianceShortText:sN(Math.max(0,76-gr-csa)),allianceMajority:gr+csa>=76,allianceShort:Math.max(0,76-gr-csa),
            both:c[2]+c[4]+c[iCSA],tn:c[4]+c[iCSA],short:a<76,notAlbo:L!=='Anthony Albanese',hastie:C==='Andrew Hastie'};
          let t=fillT(PRE[pkey],v);if(pkey==='Minor party chaos'&&!c[4])t=t.replace(/ Independents won no seats\./,'');
           t.split(/\s*(?:—|¶)\s*/).forEach(x=>{if(x.trim())ps.push(x.trim());});}}
       if(S.dd&&(pre||'').startsWith('Early double dissolution'))ps.push(fillT(XT.PRESET['Early double dissolution'],V0()));
       if(S.dd){ps.push(`This was a double dissolution election, the first since 2016. ${PN(gw)==='Labor'?'The government':'Labor'} sought the dissolution after the Senate twice blocked its legislation, and every one of the 76 Senate seats was up for grabs, with a quota of just 7.7 per cent in each state. That lower bar is good news for minor parties, and the new Senate will reflect it.`);}
       {const hos=[],seenH=new Set();
-       Object.entries(S.ldr||{}).forEach(([p,n])=>{const r=NEWL[n];if(r&&r.p===p&&r.t==='h'&&!seenH.has(n)){seenH.add(n);hos.push({n,r});}});
+       Object.entries(S.ldr||{}).forEach(([p,n])=>{const r=NEWL[n];if(r&&r.p===p&&r.t==='h'&&!originalLeadership(p,n)&&!seenH.has(n)){seenH.add(n);hos.push({n,r});}});
        if(hos.length===1){const {n,r}=hos[0];ps.push(fillT(pk(XT.SEAT.handoverCamp,'hocamp|'+n),{...pv(n),incumbent:r.inc,year:2027,seat:r.s}));}
        else if(hos.length>=2){ps.push(pk([
          `Several party leaders entered the House ahead of the campaign via 2027 by-elections: ${list(hos.map(h=>`${h.n} in ${h.r.s} (replacing ${h.r.inc})`))}.`,
          `${cap(nums(hos.length))} 2027 by-elections reshaped the front benches before polling day, with ${list(hos.map(h=>`${h.r.inc} stepping aside in ${h.r.s} for ${h.n}`))}.`,
          `The campaign began with ${nums(hos.length)} leaders already back in the House through 2027 by-elections: ${list(hos.map(h=>`${h.n} taking ${h.r.s} from ${h.r.inc}`))}.`
        ],'hocamp_multi'));}}
-      if(S.cind&&pre!=="Turnbull's teal revolt"){ps.push(`The decision by five sitting community independents to join Community Strong before the campaign gave the young party a ready-made base of incumbents, and a platform no new party has had since the Australian Democrats in the 1970s.`);}
+      if(S.cind&&pre!=="Turnbull's teal revolt"&&(S.campaign||pre!=='Teal wave 2.0')){
+        ps.push(S.campaign?`The decision by five sitting community independents to join Community Strong before the campaign gave the young party a ready-made base of incumbents, and a platform no new party has had since the Australian Democrats in the 1970s.`:S.greensCSA?`Five sitting community independents joined Community Strong before the campaign, bringing its House caucus to seven. David Pocock joined the party's Senate ticket, giving the alliance a further foothold in the ACT.`:`Five sitting community independents joined Community Strong before the campaign, bringing its House caucus to seven.`);
+      }
       if(evs.length){ps.push(evs.slice(0,3).join(' '));if(evs.length>3)ps.push(evs.slice(3,6).join(' '));}
       // a default campaign paragraph when the sandbox changed nothing that tells its own story
       if(!ps.length){const swing=natCentral(),dl=(swing[0]-DATA.prim25[0])*100,don=(swing[3]-DATA.prim25[3])*100,
@@ -2310,7 +2320,8 @@ function renderArticle(){
       <div class="news-short"><h4 class="ns-h">In short:</h4><ul>${inShort.map(s=>`<li>${s}</li>`).join('')}</ul><h4 class="ns-h">What's next?</h4><p>${whatsNext}</p></div>
       ${paras.map(p=>`<p class="news-p">${p}</p>`).join('')}
       ${wipe.map(p=>`<p class="news-p">${p}</p>`).join('')}
-      ${S.greensCSA?`<p class="news-p"><b>Progressive–Community Alliance.</b> The Greens and ${P[GI('CSA')].n} are contesting as coalition partners. Together they win ${c[2]+c[GI('CSA')]} seats, with ${c[2]>=c[GI('CSA')]?ld(2):ld(GI('CSA'))} leading the alliance.</p>`:''}
+
+      ${S.campaign&&S.greensCSA?`<p class="news-p"><b>Progressive–Community Alliance.</b> The Greens and ${P[GI('CSA')].n} are contesting as coalition partners. Together they win ${c[2]+c[GI('CSA')]} seats, with ${c[2]>=c[GI('CSA')]?ld(2):ld(GI('CSA'))} leading the alliance.</p>`:''}
       ${heroCard()}
       ${SUB('How the night unfolded')}<p class="news-p">${nightP}</p>
       ${(()=>{const txt=[...paras,...campP,...pparas,...kparas].join(' ').replace(/<[^>]+>/g,'');const m=txt.match(/“([^”]{30,170})”/)||txt.match(/"([^"]{30,170})"/);if(m)return `<blockquote class="news-pq"><p>“${m[1]}”</p></blockquote>`;const pool=[...kparas,...pparas,...campP,...paras.slice(1)].map(x=>x.replace(/<[^>]+>/g,''));for(const t of pool){const ss=t.match(/[^.!?]+[.!?]/g)||[];const q=ss.map(x=>x.trim()).find(x=>x.length>=60&&x.length<=170&&!/\d{2,}/.test(x));if(q)return `<blockquote class="news-pq"><p>${q}</p></blockquote>`;}return '';})()}
