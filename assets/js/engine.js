@@ -14,15 +14,19 @@
   // one count. p = primaries by column (0 ALP 1 LIB 2 NAT 3 GRN 4 ON 5 TOP 6 FFP 7 HMP 8 IND 9 OTH, 10+ other parties), in points
   // contenders: 0 ALP, 1 COA, 2 GRN, 3 ON, 4 the seat's lead crossbencher (column lc), 5 the strongest other minor candidate (column mm)
   const MINOR_IN = [0.06, 0.12, 0.06, 0.15, 0.12];
+  const LABOR_OUT=[0.55,0.65,0.12,0.08,0.25,0.12,0],LABOR_IN=[0.55,0.40,0.08,0.24,0.25,0.18,0];
   function count(p, lead, k, D, fl, split, lc, tr, bias) {
     lc = lc == null ? 8 : lc;
     const natShare = D.natRealignment ? p[2] / Math.max(1e-9, p[1] + p[2]) : 0;
     const liberalLeak = 0.10 * p[1] * natShare;
     const MN = split ? D.leakSplit * D.splitShare * (p[1] + p[2]) : D.leak * Math.min(p[1], p[2]);
     const t = [p[0] + 0.45 * MN + liberalLeak / 2, p[1] + p[2] - MN - liberalLeak, p[3], p[4] + 0.55 * MN, lead * p[lc] + liberalLeak / 2, 0];
+    const labor = D.laborSplit;
+    if(labor)t.push(p[labor.c]||0);
+    const contenders=t.length;
     const NC = p.length, CT = D.colT;
     const minors = new Array(NC).fill(0);
-    for (let j = 5; j < NC; j++) minors[j] = j === lc ? (1 - lead) * p[j] : p[j];
+    for (let j = 5; j < NC; j++) minors[j] = labor&&j===labor.c?0:j === lc ? (1 - lead) * p[j] : p[j];
     let mm = -1, mv = 0; for (let j = 5; j < NC; j++) if (minors[j] > mv && !(j === 8 && lc === 8)) { mv = minors[j]; mm = j; }
     if (mm < 0 && minors[8] > 0) { mm = 8; mv = minors[8]; }
     if (mm >= 0) { t[5] = mv; minors[mm] = 0; }
@@ -37,30 +41,34 @@
     }
     for (let j = 0; j < 5; j++) t[j] += add[j];
     const mrow = mm >= 0 && D.colRow && D.colRow[mm] ? D.colRow[mm][k] : D.MMR[k * 5 + (mm >= 0 ? CT[mm] : 4)];
-    const alive = [true, true, true, true, true, true]; if (tr) tr.push({ ex: -1, t: t.slice(), mm });
-    for (let round = 0; round < 4; round++) {
+    const alive = new Array(contenders).fill(true); if (tr) tr.push({ ex: -1, t: t.slice(), mm });
+    for (let round = 0; round < contenders-2; round++) {
       let e = -1, lo = Infinity;
-      for (let j = 0; j < 6; j++) if (alive[j] && t[j] < lo) { lo = t[j]; e = j; }
+      for (let j = 0; j < contenders; j++) if (alive[j] && t[j] < lo) { lo = t[j]; e = j; }
       alive[e] = false;
       const pile = t[e]; t[e] = -1; const before = tr ? t.slice() : null;
       if (pile <= 0) continue;
-      const w = [0, 0, 0, 0, 0, 0]; let den = 0;
-      for (let j = 0; j < 6; j++) if (alive[j]) {
-        w[j] = e === 5 ? (j < 5 ? mrow[j] : 0) : (j === 5 ? MINOR_IN[e] : flow(e, j, k, D, fl));
+      const w = new Array(contenders).fill(0); let den = 0;
+      for (let j = 0; j < contenders; j++) if (alive[j]) {
+        if(labor&&(e===6||j===6)){
+          // PLP -> Greens, DLP -> Liberals; the two Labor tickets still exchange preferences.
+          w[j]=e===6?LABOR_OUT[j]:LABOR_IN[e];
+        }else w[j] = e === 5 ? (j < 5 ? mrow[j] : 0) : (j === 5 ? MINOR_IN[e] : flow(e, j, k, D, fl));
         // A separate Nationals ticket favours Labor and independents, and receives
         // fewer One Nation preferences. Weight the joint contender by its local mix.
         if (natShare > 0) {
           if (e === 1 && (j === 0 || j === 4)) w[j] *= 1 + 0.5 * natShare;
           if (e === 3 && j === 1) w[j] *= 1 - 0.35 * natShare;
         }
+        if(labor&&e===0){if(j===2)w[j]*=1.8;if(j===1)w[j]*=0.6;}
         if (bias && j === bias.candidate) w[j] *= bias.weight;
         den += w[j];
       }
       if (den <= 0) continue;
-      for (let j = 0; j < 6; j++) if (alive[j]) t[j] += pile * w[j] / den;
+      for (let j = 0; j < contenders; j++) if (alive[j]) t[j] += pile * w[j] / den;
       if (tr) tr.push({ ex: e, pile, gain: t.map((v, j) => alive[j] ? v - before[j] : 0), t: t.slice() });
     }
-    const rem = []; for (let j = 0; j < 6; j++) if (alive[j]) rem.push(j);
+    const rem = []; for (let j = 0; j < contenders; j++) if (alive[j]) rem.push(j);
     const a = rem[0], b = rem[1];
     const sh = t[b] / Math.max(1e-9, t[a] + t[b]);
     return { lo: a, hi: b, key: (a + 1) * 10 + (b + 1), share: sh, t, mm };
@@ -81,6 +89,23 @@
     // One Nation voters rarely put a teal-style independent ahead of the Liberals: damp that flow (onXb, default 0.5)
     if (e === 3 && j === 4) return v * D.RegF[k][e * 5 + j] * (fl.onXb != null ? fl.onXb : 0.5);
     return v * D.RegF[k][e * 5 + j];
+  }
+  // Hypothetical two-party estimates for the split use the count's directional weights.
+  function laborPairShare(p,x,y,s,D,fl){
+    const contender=g=>g===D.laborSplit.g?6:g<4?g:4,dx=contender(x),dy=contender(y);
+    let first=0,total=0;
+    p.forEach((v,c)=>{
+      if(!v)return;total+=v;const group=D.colG[c];if(group===x){first+=v;return;}if(group===y)return;
+      const e=c<5?[0,1,1,2,3][c]:c===D.laborSplit.c?6:5;
+      const row=c>=5?(D.colRow?.[c]?.[s.k]||D.MMR[s.k*5+D.colT[c]]):null;
+      const weight=j=>{
+        if(e===6)return LABOR_OUT[j];if(j===6)return LABOR_IN[e];
+        let w=e===5?row[j]:flow(e,j,s.k,D,fl);
+        if(e===0){if(j===2)w*=1.8;if(j===1)w*=0.6;}return w;
+      };
+      const a=weight(dx),b=weight(dy);first+=v*(a+b>0?a/(a+b):0.5);
+    });
+    return total?first/total:0.5;
   }
   // national shifts (pts) -> seat primaries using the fitted swing style
   // d = {g: points per group (0 ALP 1 COA 2 GRN 3 ON, 4+ crossbench groups), oth: points spread over every minor column}
@@ -179,6 +204,7 @@
   function adjustFlows(D, pf) {
     if (!pf) return D;
     const X = Object.create(D);
+    X.laborSplit=pf.laborSplit===undefined?D.laborSplit:pf.laborSplit;
     X.MC = D.MC.map(r => r.slice());
     if (pf.onCoa != null) { const r = X.MC[3], s = r[0] + r[1]; r[1] = s * pf.onCoa; r[0] = s * (1 - pf.onCoa); }
     if (pf.indAlp != null) { const r = X.MC[4], t = r[0] + r[1]; r[0] = t * pf.indAlp; r[1] = t * (1 - pf.indAlp); }
@@ -202,6 +228,18 @@
         }
       }
     }
+    if(X.laborSplit&&D.sen2){
+      const sen=X.sen2?{...X.sen2}: {...D.sen2};
+      sen.flows=(X.sen2||D.sen2).flows.map(row=>row.slice());
+      const right=sen.groups.findIndex(g=>g.k==='DLP');
+      sen.groups.forEach((g,i)=>{
+        if(i===right)return;
+        const left=sen.flows[i][0]||0.01;
+        sen.flows[i][right]=left*(g.k==='GRN'?0.25:g.k==='COA'?5:g.k==='ALP'?6:1);
+        sen.flows[right][i]=g.k==='ALP'?0.45:g.k==='COA'?0.35:g.k==='GRN'?0.04:0.015;
+      });
+      X.sen2=sen;
+    }
     X.lgShift = pf.lg || 0;
     return X;
   }
@@ -219,7 +257,7 @@
   }
   // settings: {d:[5 pts], coaON, errScale, bigP, bigX, days, trials, seed, onBias}
   function simulate(D0, S) {
-    const D = adjustFlows(D0, S.pf);
+    const D = adjustFlows(D0, {...S.pf,laborSplit:S.laborSplit||null});
     const R = rng(S.seed || 1);
     // preference flows vary by seat type (judgement, in the direction of 2025's two-candidate flows): One Nation and Coalition
     // voters swap preferences more tightly in the regions, Greens voters favour Labor more strongly in the inner cities
@@ -232,9 +270,9 @@
     const NATG = D.groups ? D.groups.findIndex(g => g.ab === 'NAT') : -1, SPL = !!S.split && NATG >= 0;
     // with the Coalition split, a Coalition win goes to whichever of the Liberals and Nationals leads in the seat
     const lcOf = s => S.historicalYear && D.colG[s.lc] === D.groups.findIndex(g=>g.ab==='CSA') ? 8 : (S.lcOv && S.lcOv[s.n] != null) ? S.lcOv[s.n] : s.lc;   // lead crossbencher, e.g. an independent who has joined a party
-    const grp = (s, c, w, p) => { const g = w < 4 ? w : w === 4 ? G[lcOf(s)] : G[c.mm]; if (g !== 1 || !SPL || !p) return g;
+    const grp = (s, c, w, p) => { const g = w===6&&S.laborSplit?S.laborSplit.g:w < 4 ? w : w === 4 ? G[lcOf(s)] : G[c.mm]; if (g !== 1 || !SPL || !p) return g;
       if (p[1] > 0 && p[2] > 0) return p[2] > p[1] ? NATG : 1; return p[2] > 0 || s.nr ? NATG : 1; };
-    const tally = []; const cen = []; let majA = 0, majC = 0;
+    const tally = []; const cen = []; let majA = 0, majC = 0, majD = 0;
     const w = S.mrpW == null ? (D.mix || 0) : S.mrpW;
     const start = D.seats.map(s => { if(S.historicalYear)return s.b.slice();const q = s.ex.map((v, j) => w * s.ct[j] + (1 - w) * v); const t = q.reduce((a, b) => a + b, 0); return q.map(v => v * 100 / t); });
     // a minor party standing in seats it did not contest in 2025: seed its vote there (part of the independent vote moves across,
@@ -283,12 +321,29 @@
         if (aL > 0) rL *= tL / aL; if (aN > 0) rN *= tN / aN;
       }
     }
+    if(S.laborSplit){
+      const {c,seats}=S.laborSplit;
+      base.forEach((p,i)=>{const right=Math.max(0,Math.min(1,seats[i]));p[c]=p[0]*right;p[0]*=1-right;});
+      // Independent sliders for the two tickets, restricted to seats where each stands.
+      const columns=[0,c],shifts=[S.laborSplit.leftShift||0,S.laborSplit.rightShift||0];
+      if(shifts.some(Boolean)){
+        const weight=D.seats.reduce((t,s)=>t+s.fv,0),original=base.map(p=>p.slice());
+        const national=columns.map(col=>base.reduce((t,p,i)=>t+p[col]*D.seats[i].fv/weight,0));
+        const targets=national.map((v,i)=>Math.max(0,v+shifts[i]));
+        const factors=national.map((v,i)=>v>0?targets[i]/v:1);
+        for(let it=0;it<12;it++){
+          base.forEach((_,i)=>{const p=original[i].slice();columns.forEach((col,k)=>p[col]*=factors[k]);const total=p.reduce((a,b)=>a+b,0)||1;base[i]=p.map(v=>100*v/total);});
+          columns.forEach((col,k)=>{const v=base.reduce((t,p,i)=>t+p[col]*D.seats[i].fv/weight,0);if(v>0)factors[k]*=targets[k]/v;});
+        }
+      }
+    }
     (S.seatAdj || []).forEach(a => { if (base[a.i] && a.amt) base[a.i] = seatShift(base[a.i], D.seats[a.i], a.g, a.amt, D); });
     const split = D.seats.map(s => !!(S.split && s.splitOK));
     const fvT = D.seats.reduce((a, s) => a + s.fv, 0);
     const S2 = D.sen2, senTot = [], NS = S2 ? S2.groups.length : 0;
     const senSt = S2 ? S2.states.map(() => ({ mean: new Array(NS).fill(0), last: new Array(NS).fill(0), runner: new Array(NS).fill(0) })) : null;
     const SEN = null, gov = { la: 0, ca: 0, lg: 0, co: 0, xd: 0, onOpp: 0 };
+    if(S.laborSplit){gov.dr=0;gov.ld=0;gov.cd=0;}
     const fl0 = { coaON: S.coaON, dCoa: 0, dLG: D.lgShift || 0 };
     const margin = [];
     const seatCounts = [];
@@ -298,7 +353,7 @@
       let bias;
       // Fit the seat calibration through real transfers. Only accept a fit from
       // the calibrated pairing; retain the nearest attainable count on a boundary.
-      if (raw.key === s.key && Math.abs(s.off) > 0.00001) {
+      if (!S.laborSplit && raw.key === s.key && Math.abs(s.off) > 0.00001) {
         const target = Math.min(1, Math.max(0, raw.share + s.off));
         let error = Math.abs(raw.share - target), low = s.off > 0 ? 0 : -12, high = s.off > 0 ? 12 : 0;
         for (let n = 0; n < 16 && error > 0.00001; n++) {
@@ -339,24 +394,24 @@
       for (let i = 0; i < N; i++) {
         const s = D.seats[i], p = base[i].slice();
         const sw = (nat2 + st2[s.si] + (s.ti >= 0 ? ty2[s.ti] : 0)) * 100;
-        p[0] += 0.6 * sw; p[1] -= 0.5 * sw * (p[1] / Math.max(1e-9, p[1] + p[2])); p[2] -= 0.5 * sw * (p[2] / Math.max(1e-9, p[1] + p[2]));
+        if(S.laborSplit){const c=S.laborSplit.c,share=S.laborSplit.seats[i];p[0]+=0.6*sw*(1-share);p[c]+=0.6*sw*share;}else p[0] += 0.6 * sw; p[1] -= 0.5 * sw * (p[1] / Math.max(1e-9, p[1] + p[2])); p[2] -= 0.5 * sw * (p[2] / Math.max(1e-9, p[1] + p[2]));
         const onRel = S.onBias + onS[s.si] + (s.ti >= 0 ? onT[s.ti] : 0);
-        const dOn = p[4] * onRel; p[4] += dOn; p[1] -= 0.4 * dOn * (p[1] / Math.max(1e-9, p[1] + p[2])); p[2] -= 0.4 * dOn * (p[2] / Math.max(1e-9, p[1] + p[2])); p[0] -= 0.35 * dOn; p[9] -= 0.25 * dOn * 0;
+        const dOn = p[4] * onRel; p[4] += dOn; p[1] -= 0.4 * dOn * (p[1] / Math.max(1e-9, p[1] + p[2])); p[2] -= 0.4 * dOn * (p[2] / Math.max(1e-9, p[1] + p[2])); if(S.laborSplit){const c=S.laborSplit.c,share=S.laborSplit.seats[i];p[0]-=0.35*dOn*(1-share);p[c]-=0.35*dOn*share;}else p[0] -= 0.35 * dOn; p[9] -= 0.25 * dOn * 0;
         p[3] *= 1 + grn; p[8] *= 1 + ind; if (lcOf(s) !== 8) p[lcOf(s)] *= 1 + ind;
-        for (let j = 0; j < p.length; j++) { p[j] = Math.max(0, p[j] * (1 + R.n() * 0.06 * m)); }
+        for (let j = 0; j < p.length; j++) { if(!S.laborSplit&&j===D.laborColumn)continue;p[j] = Math.max(0, p[j] * (1 + R.n() * 0.06 * m)); }
         const c = count(p, s.lead, s.k, Dof(s), { ...fl, coaON: cl(fl.coaON + dON(s)) }, split[i], lcOf(s));
         const ps = p.reduce((a, b) => a + b, 0) || 1, wv = s.fv / fvT / ps;
         natT[0] += p[0] * wv; natT[1] += (p[1] + p[2]) * wv; natT[2] += p[3] * wv; natT[3] += p[4] * wv; for (let j = 5; j < p.length; j++) natT[4] += p[j] * wv;
         for (let j = 0; j < p.length; j++) natG[G[j]] += p[j] * wv;
-        let sh = c.key === s.key ? c.share + s.off : c.share;
+        let sh = !S.laborSplit && c.key === s.key ? c.share + s.off : c.share;
         sh += R.n() * 0.028 * m * (c.key === 12 ? 1 : 0.6);
         const w = S.called && S.called[i] != null ? S.called[i] : grp(s, c, sh > 0.5 ? c.hi : c.lo, p);   // seats called on election night are fixed
         wins[i][w]++; seats[w]++;
       }
       tally.push(seats);
       const coa = seats[1] + (SPL ? seats[NATG] : 0);   // split: Liberals and Nationals counted together for a Coalition government
-      if (seats[0] >= 76) { majA++; gov.la++; } else if (coa >= 76) { majC++; gov.ca++; }
-      else if (seats[0] + seats[2] >= 76) gov.lg++; else if (coa + seats[3] >= 76) gov.co++; else gov.xd++;
+      if (seats[0] >= 76) { majA++; gov.la++; } else if (S.laborSplit&&seats[S.laborSplit.g]>=76) {majD++;gov.dr++;} else if (coa >= 76) { majC++; gov.ca++; }
+      else if (seats[0] + seats[2] >= 76) gov.lg++; else if(S.laborSplit&&seats[0]+seats[S.laborSplit.g]>=76)gov.ld++;else if(S.laborSplit&&coa+seats[S.laborSplit.g]>=76)gov.cd++;else if (coa + seats[3] >= 76) gov.co++; else gov.xd++;
       if (seats[3] > (SPL ? Math.max(seats[1], seats[NATG]) : seats[1])) gov.onOpp++;
       if (S2) {
         const tot = senTrial(D, S, natG, R.n, m, null);
@@ -379,7 +434,7 @@
       const iA = 0, iC = 1, iG = 2, iO = 3; senPass = { lg: senTot.filter(r => r[iA] + r[iG] >= 39).length / senTot.length, co: senTot.filter(r => r[iC] + r[iO] >= 39).length / senTot.length };
     }
     Object.keys(gov).forEach(k => gov[k] /= S.trials);
-    return { seatCounts, margin, prob, likely, likeCount, central, cenCount, dist, pA: majA / S.trials, pC: majC / S.trials, pH: 1 - (majA + majC) / S.trials, tf, base, sen, senPass, senState, senCentral, senTot, gov };
+    return { seatCounts, margin, prob, likely, likeCount, central, cenCount, dist, pA: majA / S.trials, pC: majC / S.trials, pD:majD/S.trials,pH: 1 - (majA + majC + majD) / S.trials, tf, base, sen, senPass, senState, senCentral, senTot, gov };
   }
   // ---- Senate: each state's 2025 Senate vote moved by the House vote change for the matching party, plus Senate-only shifts
   function senShares(D, S, natG, st, rn, m) {
@@ -390,10 +445,23 @@
       // CSA has no 2025 Senate ticket. Use its simulated national House support
       // as a judgement-based starting vote for a ticket in each jurisdiction.
       if (S2.groups[g].k === 'CSA' && h >= 0) v = Math.max(0, natG[h] || 0);
-      if (h >= 0 && b[g] > 0) { const p25 = D.prim25[h]; let r = p25 > 0 ? natG[h] / p25 : 1; r = h < 4 ? Math.max(0.05, Math.min(8, r)) : Math.max(0.3, Math.min(3, Math.pow(r, 0.7))); v *= r; }
+      if (h >= 0 && b[g] > 0) { const p25 = D.prim25[h]; const support=natG[h]+(S.laborSplit&&h===0?(natG[S.laborSplit.g]||0):0); let r = p25 > 0 ? support / p25 : 1; r = h < 4 ? Math.max(0.05, Math.min(8, r)) : Math.max(0.3, Math.min(3, Math.pow(r, 0.7))); v *= r; }
       if (sd[g]) { const nb = S2.nat[g]; v += sd[g] / 100 * (nb > 0 ? (b[g] / nb) : S2.groups[g].k === 'CSA' ? 1 : 0); }
       if (rn && v > 0) v *= Math.exp(rn() * 0.10 * m);
       out[g] = Math.max(0, v);
+    }
+    if(S.laborSplit){
+      const right=S2.groups.findIndex(g=>g.k==='DLP'),left=S2.groups.findIndex(g=>g.k==='ALP');
+      // State-specific faction support follows the same seats as the House, preserving the Labor vote.
+      let total=0,weighted=0,all=0,allRight=0;
+      D.seats.forEach((seat,i)=>{const v=seat.fv*seat.p[0];all+=v;allRight+=v*S.laborSplit.seats[i];if(seat.si===st){total+=v;weighted+=v*S.laborSplit.seats[i];}});
+      if(right>=0&&left>=0){
+        const base=all?allRight/all:0.5,state=total?weighted/total:0.5;
+        const support=(natG[0]||0)+(natG[S.laborSplit.g]||0),share=support?(natG[S.laborSplit.g]||0)/support:base;
+        const odds=share/Math.max(1e-9,1-share)/(base/Math.max(1e-9,1-base));
+        const f=state*odds/Math.max(1e-9,1-state+state*odds);
+        out[right]=out[left]*f;out[left]*=1-f;
+      }
     }
     // Coalition split: the Nationals run their own Senate tickets (share of the 2025 joint Coalition vote, judgement by state)
     if (S.split) { const ic = S2.groups.findIndex(g => g.k === 'COA'), inn = S2.groups.findIndex(g => g.k === 'NAT');
@@ -461,6 +529,6 @@
     }
     return won;
   }
-  const API = { senShares, senCount, demoF, adjustFlows, seatShift, senateCount, demo, count, simulate, prepare, calibrate, shiftSeat, STATES, TYPES };
+  const API = { laborPairShare, senShares, senCount, demoF, adjustFlows, seatShift, senateCount, demo, count, simulate, prepare, calibrate, shiftSeat, STATES, TYPES };
   if (typeof module !== 'undefined') module.exports = API; else root.ENGINE = API;
 })(this);
