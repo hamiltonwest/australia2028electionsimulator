@@ -244,7 +244,10 @@ const PRESETS={'Current polls (baseline)':s=>{},
   'Tradie revolt':s=>{DFS(s,'tradie',2);DFS(s,'bluec',1.5);DFS(s,'mining',1);s.d[3]+=2.5;s.d[0]-=2.5;},
   'Multicultural backlash against Labor':s=>{DFS(s,'muslim',-2);DFS(s,'sasia',-1.5);DFS(s,'chinese',-1);DFS(s,'multi',-1);s.d[0]-=2;s.d[4]+=1.5;s.d[1]+=0.5;},
   'Bush revolt':s=>{DFS(s,'rural',1.5);DFS(s,'mining',1.5);DFS(s,'first',0.5);s.d[3]+=2;s.d[1]-=1;},
-  'Liberal moderates fight back':s=>{DFS(s,'edu',-1);DFS(s,'chinese',-1);DFS(s,'rich',-1);SEV(s,'Moves to the centre');s.d[1]+=2;s.d[4]-=1.5;s.d[3]-=1;},
+  'Liberal moderates fight back':s=>{
+    const moderates=DATA.leaders.filter(l=>l.party==='Coalition'&&FAC[l.name]==='LM'&&SHADOW.some(([name])=>name===l.name));
+    s.ldr.Coalition=moderates[Math.floor(Math.random()*moderates.length)].name;
+    DFS(s,'edu',-1);DFS(s,'chinese',-1);DFS(s,'rich',-1);SEV(s,'Moves to the centre');s.d[1]+=2;s.d[4]-=1.5;s.d[3]-=1;},
   'One Nation implodes':s=>{SEV(s,'Candidate scandals');SEV(s,'Strong anti-One Nation preferencing');s.d[3]-=7;s.d[1]+=4;s.d[0]+=2;},
 
   'Coalition recovers':s=>{s.d[1]+=4;s.d[3]-=4;DFS(s,'chinese',-1);DFS(s,'age',1);},
