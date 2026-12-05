@@ -115,11 +115,59 @@ function TBW(){const a=(S.seatAdj||[]).slice();
   Object.keys(S.retire||{}).forEach(n=>{const i=D.seats.findIndex(s=>s.n===n);if(i>=0)a.push({i,g:gOf(D.seats[i]),amt:-2.5});});
   // candidate quality: star candidate +3, strong local +1.5, scandal -4 for the chosen party
   Object.entries(S.cand||{}).forEach(([n,v])=>{const i=D.seats.findIndex(s=>s.n===n);if(i>=0&&v)a.push({i,g:v.g,amt:{star:3,local:1.5,scandal:-4}[v.q]||0});});if(TB()){const i=D.seats.findIndex(s=>s.n==='Wentworth');if(i>=0)a.push({i,g:P.findIndex(g=>g.ab==='CSA'),amt:4});}return a;}
+// Prior federal leadership terms remain continuous when selected in the sandbox.
+const ORIGINAL_LEADERSHIP={
+  Labor:{
+    'Anthony Albanese':{since:'27 May 2019'},
+    'Bill Shorten':{since:'13 October 2013',seat:'Maribyrnong'}
+  },
+  Coalition:{
+    'Sussan Ley':{since:'13 May 2025',seat:'Farrer'},
+    'Scott Morrison':{since:'24 August 2018',seat:'Cook'},
+    'Peter Dutton':{since:'30 May 2022',seat:'Dickson'},
+    'Angus Taylor':{since:'13 February 2026'}
+  },
+  Nationals:{
+    'Barnaby Joyce':{since:'11 February 2016',seat:'New England'},
+    'Michael McCormack':{since:'26 February 2018',seat:'Riverina'},
+    'David Littleproud':{since:'30 May 2022',seat:'Maranoa'}
+  },
+  Greens:{
+    'Richard Di Natale':{since:'6 May 2015'},
+    'Adam Bandt':{since:'4 February 2020',seat:'Melbourne'},
+    'Larissa Waters':{since:'15 May 2025'},
+    'Nick McKim':{since:'8 May 2025'},
+    'David Shoebridge':{since:'30 September 2026'}
+  },
+  'One Nation':{'Pauline Hanson':{since:'18 November 2014'}},
+  "Katter's Australian":{'Bob Katter':{since:'5 June 2011'},'Robbie Katter':{since:'3 February 2020'}}
+};
+const originalLeadership=(party,name)=>S.campaign?null:ORIGINAL_LEADERSHIP[party]?.[name];
+const originalIncumbent=(party,name)=>originalLeadership(party,name)?.seat;
+const originalGroup=s=>{
+  const g=HELD0[s.n]?P.findIndex(p=>p.ab===HELD0[s.n]):s.inc==='IND'&&s.lc!==8?CG[s.lc]:INC[s.inc];
+  return g===1&&SPLIT&&s.nr?NATI:g;
+};
+function returningSeatCounts(){
+  if(S.campaign)return;
+  Object.entries(S.ldr||{}).forEach(([party,name])=>{
+    const seat=originalIncumbent(party,name),s=D.seats.find(s=>s.n===seat);if(!s)return;
+    const before=originalGroup(s),after=party==='Nationals'&&SPLIT?NATI:party==='Nationals'?1:SPG[party];
+    if(before!==after&&before>=0&&after>=0){DATA.current[before]--;DATA.current[after]++;}
+  });
+}
 const HELDBY0={...HELDBY},HELD0={...HELD};
 function tbMember(){Object.keys(HELDBY).forEach(k=>delete HELDBY[k]);Object.assign(HELDBY,HELDBY0);Object.keys(HELD).forEach(k=>delete HELD[k]);Object.assign(HELD,HELD0);
   Object.keys(S.spec||{}).forEach(n=>{if(!S.spec[n])return;const r=NEWL[n];if(r&&r.t==='h')HELDBY[r.s]=n;else if(n==='Malcolm Turnbull')HELDBY['Wentworth']=n;});
   Object.entries(S.ldr||{}).forEach(([p,n])=>{const r=NEWL[n];if(!r||r.p!==p)return;if(r.t==='h')HELDBY[r.s]=n;if(r.t==='j')delete HELD[r.s];});
-  if(TB())HELDBY['Wentworth']='Malcolm Turnbull';}
+  if(TB())HELDBY['Wentworth']='Malcolm Turnbull';
+  Object.entries(S.ldr||{}).forEach(([party,name])=>{
+    const seat=originalIncumbent(party,name);if(!seat)return;
+    HELDBY[seat]=name;
+    HELD[seat]=party==='Nationals'?'NAT':P[SPG[party]].ab;
+    if(party==='Nationals'&&!S.split)HELD[seat]='COA';
+  });
+}
 // a challenger leader stands as a named candidate in their seat (no vote effect); an earlier one is removed
 // speculative candidates: off by default, toggled in the sandbox; one tied to a leader is switched on when that leader is picked
 const SPG={Labor:0,Coalition:1,Nationals:1,'One Nation':3,Greens:2};
@@ -134,7 +182,7 @@ function specSet(x,on){S.cand={...(S.cand||{})};S.spec={...(S.spec||{})};
   if(x.k==='h'){if(on){SPEC.forEach(y=>{if(y!==x&&y.k==='h'&&y.s===x.s)delete S.spec[y.n];});S.spec[x.n]=1;}else delete S.spec[x.n];}
   else if(on)S.cand[x.s]={g:spG(x),q:'',n:x.n,top:1};else if(S.cand[x.s]&&S.cand[x.s].n===x.n)delete S.cand[x.s];}
 function ldrCands(){S.cand={...(S.cand||{})};Object.keys(S.cand).forEach(k=>{if(S.cand[k]&&S.cand[k].auto)delete S.cand[k];});
-  SPEC.forEach(x=>{if(x.k==='c'&&S.ldr&&S.ldr[x.p]===x.n&&!S.cand[x.s])S.cand[x.s]={g:spG(x),q:'',n:x.n,top:1,auto:1};});
+  SPEC.forEach(x=>{if(x.k==='c'&&S.ldr&&S.ldr[x.p]===x.n&&!originalIncumbent(x.p,x.n)&&!S.cand[x.s])S.cand[x.s]={g:spG(x),q:'',n:x.n,top:1,auto:1};});
 }
 const GEO0 = window.SIM.GEO; let GEO = GEO0; const HEXR = window.SIM.HEX;
 // hex cartogram: every seat the same size, grouped by state (geographic map kept as GEO0)
@@ -343,7 +391,7 @@ const PRESETS={'Current polls (baseline)':s=>{},
   'Labor slumps':s=>{s.d[0]-=5;s.d[2]+=2;s.d[3]+=2;s.d[1]+=1;DFS(s,'bluec',1);DFS(s,'muslim',-1.5);DFS(s,'mort',1);},
   'Greens breakthrough':s=>{SEV(s,'Greens surge');s.d[2]+=6;s.d[0]-=3.5;DFS(s,'flats',2);DFS(s,'rent',1.5);DFS(s,'edu',1);},
   'Teal wave 2.0':s=>{s.ldr['Community Strong']=['Monique Ryan','Allegra Spender','Zali Steggall'][Math.floor(Math.random()*3)];s.pocockCSA=1;s.cind=1;s.cont.IND=1;s.cont.CSA=1;s.d[GI('CSA')]+=8;s.d[1]-=3;s.d[0]-=1;DFS(s,'edu',1);DFS(s,'rich',1);},
-  'Coalition splits':s=>{s.split=1;s.d[1]-=1.5;s.d[3]+=1.5;},
+  'Coalition splits':s=>{s.split=1;s.ldr.Coalition='Sussan Ley';s.ldr.Nationals='David Littleproud';s.d[1]-=1.5;s.d[3]+=1.5;},
   'One Nation and Coalition swap preferences':s=>{s.split=1;s.pf.natRealignment=1;s.ldr.Coalition='Dan Tehan';s.ldr.Nationals='David Littleproud';s.coaON=Math.min(0.9,s.coaON+0.12);s.pf.onCoa=Math.min(0.95,s.pf.onCoa+0.10);},
   'Polls badly wrong (wider uncertainty)':s=>{s.err=1.5;s.big=0.3;},
   'Labor leadership spill mid-2027':s=>{s.ldr['Labor']='Jim Chalmers';s.ev['Government']='Long-term government fatigue';s.d[0]-=1.5;s.d[3]+=1;},
@@ -692,7 +740,7 @@ function go(){tbMember();PENDING=false;$('sbx-run').disabled=true;$('sbx-skip').
   requestAnimationFrame(() => setTimeout(() => {
     if (id !== forecastId) return;
     const t = performance.now();
-    applySplit(options.split); applyCind(scenarioState.cind); applyName(scenarioState.cname || 0);
+    applySplit(options.split); applyCind(scenarioState.cind); returningSeatCounts(); applyName(scenarioState.cname || 0);
     SENATE.find(s=>s.n==='David Pocock').k=scenarioState.pocockCSA?'CSA':'POC';
     runForecast(id, options, result => {
       calculating=false;
@@ -812,7 +860,7 @@ function seat(){
   const gv=new Array(NG).fill(0), cg=cgFor(s); base.forEach((v,j)=>gv[cg[j]]+=v);
   const g25=grpV(s.b,s), prim=gv.map((v,j)=>[j===4&&s.lc!==8?'Independents (other)':P[j].n,v,j]).filter(r=>r[1]>0.05).sort((a,b)=>b[1]-a[1]);
   const memName=HELDBY[s.n]||s.mem||'', memPic=phOf(memName), memIni=memName.replace(/'/g,'').split(' ').filter(Boolean).map(w=>w[0]).join('').slice(0,2);
-  c.innerHTML=`<div class="seathead"><div class="mpic" style="border-bottom-color:${mapCol(s,gOf(s))}">${memPic?`<img src="${memPic}" alt="${memName}">`:`<svg viewBox="0 0 120 160" aria-hidden="true"><rect width="120" height="160" fill="#c8ccd1"/><circle cx="60" cy="60" r="26" fill="#a2a9b1"/><path d="M14 160c4-38 24-56 46-56s42 18 46 56z" fill="#a2a9b1"/></svg><span>${memIni}</span>`}</div><div><div class="kicker">${stN(s.st)} · ${rgN(s.rg)}</div><h2 id="h-seat">${s.n}</h2><p class="sub">Member: ${HELDBY[s.n]?HELDBY[s.n]+' ('+P[gOf(s)].n+')':(s.mem||'—')}${facTag(HELDBY[s.n]||s.mem)} · ${s.n==='Farrer'?'Won by One Nation at the May 2026 by-election':HELD[s.n]?'Changed party since 2025':'Won by '+the(gOf(s))+' in 2025'}</p></div></div>
+  c.innerHTML=`<div class="seathead"><div class="mpic" style="border-bottom-color:${mapCol(s,gOf(s))}">${memPic?`<img src="${memPic}" alt="${memName}">`:`<svg viewBox="0 0 120 160" aria-hidden="true"><rect width="120" height="160" fill="#c8ccd1"/><circle cx="60" cy="60" r="26" fill="#a2a9b1"/><path d="M14 160c4-38 24-56 46-56s42 18 46 56z" fill="#a2a9b1"/></svg><span>${memIni}</span>`}</div><div><div class="kicker">${stN(s.st)} · ${rgN(s.rg)}</div><h2 id="h-seat">${s.n}</h2><p class="sub">Member: ${HELDBY[s.n]?HELDBY[s.n]+' ('+P[gOf(s)].n+')':(s.mem||'—')}${facTag(HELDBY[s.n]||s.mem)} · ${s.n==='Farrer'&&gOf(s)===3?'Won by One Nation at the May 2026 by-election':HELD[s.n]?'Changed party since 2025':'Won by '+the(gOf(s))+' in 2025'}</p></div></div>
    ${(()=>{const sm=seatMargin(sel),hd=gOf(s),w=sm.w,verdict=w===hd?`${P[w].n} retain`:`${P[w].n} gain from ${P[hd].n==='Independents'?'independent':P[hd].n}`;
      if(w!==R.margin[sel].w)return `<div class="seat-verdict"><span class="fig">Manual call</span><h3>${verdict}</h3></div>`;
      const share=50+sm.m;
@@ -1168,6 +1216,8 @@ function renderArticle(){
     if(S.historicalYear&&S.historicalYear<=2022&&ld(j)==='Barnaby Joyce')return `${lk('New England')} (NSW)`;
     if(ld(j)==='Malcolm Turnbull'){const wi=D.seats.findIndex(s=>s.n==='Wentworth'),won=wi>=0&&R.likely[wi]===j&&(!REPLAY||REPLAY.done.has(wi));const dec=!REPLAY||REPLAY.done.has(wi);
       return `${lk('Wentworth')} (NSW)<span class="ibnote" tabindex="0" aria-label="Note a">[a]<span class="ibtip" role="tooltip">Not the incumbent but stood for this seat${dec?` and ${won?'won':'lost'}`:''}.</span></span>${dec&&!won?'<br><i>(lost election)</i>':''}`;}
+    const party=j===0?'Labor':j===1?'Coalition':j===2?'Greens':j===NATI?'Nationals':null,retained=party&&originalIncumbent(party,ld(j));
+    if(retained){const i=D.seats.findIndex(s=>s.n===retained),seat=D.seats[i];return `${lk(retained)} (${stN(seat.st)})${R.likely[i]!==j&&(!REPLAY||REPLAY.done.has(i))?'<br><i>(lost re-election)</i>':''}`;}
     const l=DATA.leaders.find(x=>x.name===ld(j));
     const LOST='<br><i>(lost re-election)</i>';
     if(l&&l.seat){const m=l.seat.match(/^Senator for (.+)$|^Senate candidate \((.+)\)$/);if(m){const state=m[1]||m[2],sn=SENBY[l.name],F=sn?senFate(sn):null;return `${lk(STN[state]||state)} (${lk('Senate')})${F&&!F.cont&&!F.hold?LOST:''}`;}
@@ -1175,7 +1225,9 @@ function renderArticle(){
       return `${lk(sname)}${s?' ('+stN(s.st)+')':l.seat!==sname?l.seat.slice(sname.length):''}${s&&R.likely[i]!==j&&(!REPLAY||REPLAY.done.has(i))?(/\(candidate\)/.test(l.seat)?'<br><i>(not elected)</i>':LOST):''}`;}
     const mm=LEAD[P[j].ab];return mm&&mm.s&&!/state seat|former/.test(mm.s)?mm.s:'<i>None</i>';};
   const TODAY=new Date().toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'});
-  const wSince=j=>{if(noL(j))return na;const v=ld(j);if(j===1&&!SPLIT&&DATA.leaders.some(l=>l.name===v&&l.party==='Nationals'))return `${TODAY}`;if(DATA.leaders.some(l=>l.name===v&&!l.sel))return `${TODAY}`;if(SINCE[v])return ['Anthony Albanese','Angus Taylor','David Shoebridge'].includes(v)?lk(SINCE[v],WIKI[SINCE[v]]?SINCE[v]:v):SINCE[v];
+  const wSince=j=>{if(noL(j))return na;const v=ld(j),party=j===0?'Labor':j===1?'Coalition':j===2?'Greens':j===3?'One Nation':j===NATI?'Nationals':P[j].ab==='KAP'?"Katter's Australian":null;
+    const previous=party&&originalLeadership(party,v);if(previous)return previous.since;
+    if(j===1&&!SPLIT&&DATA.leaders.some(l=>l.name===v&&l.party==='Nationals'))return `${TODAY}`;if(DATA.leaders.some(l=>l.name===v&&!l.sel))return `${TODAY}`;if(SINCE[v])return ['Anthony Albanese','Angus Taylor','David Shoebridge'].includes(v)?lk(SINCE[v],WIKI[SINCE[v]]?SINCE[v]:v):SINCE[v];
     return j<4&&DATA.leaders.some(l=>l.name===v)?`${TODAY}`:'—';};
   const wLeader=j=>{if(noL(j))return `<i>${ld(j)}</i>`;const v=ld(j);return v==='—'||v.startsWith('Collective')?`<i>${v}</i>`:lk(v);};
   const wNeed=j=>{const cur=DATA.current[j];if(!CONTEST.includes(P[j].ab))return na;return cur>=76?'<span class="need0">–</span>':`<span class="up">▲ ${76-cur}</span>`;};
@@ -1574,6 +1626,13 @@ function renderArticle(){
     const XTAB={L:XT.LAB,C:XT.COA,O:XT.ON,G:XT.GRN};
     const ALBO_OK=(i)=>!((i===1&&a<=94)||((i===2||i===3)&&a>=86));   // Albanese majority variants that only fit some sizes
     const pl=(n,ok,side)=>{const k=ok===true?'good':ok===false?'bad':ok,sd=side||sideOf(n),tb=XTAB[sd]||{};
+      const party=sd==='L'?'Labor':sd==='C'?'Coalition':sd==='G'?'Greens':sd==='O'?'One Nation':null;
+      const retained=party&&originalIncumbent(party,n);
+      if(retained){
+        const seats=sd==='L'?a:sd==='C'?co:sd==='G'?gr:on;
+        const verdict=k==='good'||k==='goodN'||k==='goodB'?'wins government':k==='oppUp'?'gains ground in opposition':k==='mid'?'faces negotiations over the next government':'faces a difficult result';
+        return `¶${n}, who has led ${PN(party==='Labor'?0:party==='Coalition'?1:party==='Greens'?2:3)} since ${originalLeadership(party,n).since}, ${verdict} with ${sN(seats)}.`;
+      }
       let t=tb[n]&&tb[n][k];
       if(!t&&(k==='goodN'||k==='goodB'))t=(tb[n]&&(tb[n].goodN||tb[n].goodB))||(PERS[n]&&PERS[n].good);
       if(!t)t=PERS[n]&&PERS[n][k==='narrow'?'bad':k];
@@ -1620,7 +1679,10 @@ function renderArticle(){
     {const SI=n=>{const i=D.seats.findIndex(x=>x.n===n);return i<0?null:{i,w:R.likely[i],M:seatMargin(i),was:gOf(D.seats[i])};},mm=M=>M?M.m.toFixed(1):'a few';
      // Farrer: One Nation's by-election seat
      {const f=SI('Farrer');if(f){const isCo=w=>w===1||w===NATI,leyIn=C==='Sussan Ley'&&((S.cand||{}).Farrer||{}).n==='Sussan Ley';
-       if(leyIn){extra+='¶'+fillT(isCo(f.w)?XT.SEAT.farrerLeyWin:XT.SEAT.farrerLeyLose,{m:mm(f.M)});seatShort.push(isCo(f.w)?XT.SEAT.farrerShortWin:XT.SEAT.farrerShortLose);}
+       if(originalIncumbent('Coalition',C)==='Farrer'){
+         const text=isCo(f.w)?`Sussan Ley retains Farrer by ${mm(f.M)} points.`:`Sussan Ley loses Farrer by ${mm(f.M)} points, leaving the Liberals needing a new parliamentary leader.`;
+         extra+='¶'+text;seatShort.push(text);
+       }else if(leyIn){extra+='¶'+fillT(isCo(f.w)?XT.SEAT.farrerLeyWin:XT.SEAT.farrerLeyLose,{m:mm(f.M)});seatShort.push(isCo(f.w)?XT.SEAT.farrerShortWin:XT.SEAT.farrerShortLose);}
        else if(isCo(f.w))extra+='¶'+fillT(XT.SEAT.farrerLib,{m:mm(f.M)});
        else if(f.w===4||f.w===iCSA)extra+='¶'+fillT(XT.SEAT.farrerInd,{m:mm(f.M)});
        else if(f.w===3&&f.M&&f.M.m<5)extra+='¶'+fillT(XT.SEAT.farrerON,{m:mm(f.M)});}}
@@ -1634,7 +1696,7 @@ function renderArticle(){
      // comeback and outsider leaders: by-election handovers and challengers
      {const PJ={Labor:[0],Coalition:[1,NATI],Nationals:[1,NATI],'One Nation':[3],Greens:[2],'Community Strong':[iCSA,4]},hoSeen=new Set(),hoIdx={w:0,n:0,l:0};
       const pickHo=(arr,k)=>Array.isArray(arr)?arr[(hsh('ho|'+k)+(hoIdx[k]++))%arr.length]:arr;
-      Object.entries(S.ldr||{}).forEach(([p,n])=>{const r=NEWL[n];if(!r||r.p!==p||r.t==='j'||n==='Sussan Ley'||hoSeen.has(n))return;hoSeen.add(n);const f=SI(r.s);if(!f)return;const won=(PJ[p]||[]).includes(f.w),m=mm(f.M),T=XT.SEAT,v={...pv(n),seat:r.s,Seat:r.s,m,incumbent:r.inc};
+      Object.entries(S.ldr||{}).forEach(([p,n])=>{const r=NEWL[n];if(!r||r.p!==p||r.t==='j'||originalIncumbent(p,n)||n==='Sussan Ley'||hoSeen.has(n))return;hoSeen.add(n);const f=SI(r.s);if(!f)return;const won=(PJ[p]||[]).includes(f.w),m=mm(f.M),T=XT.SEAT,v={...pv(n),seat:r.s,Seat:r.s,m,incumbent:r.inc};
         let t='';
         if(r.t==='h')t=won?(f.M&&f.M.m<3&&T.handoverNarrow?pickHo(T.handoverNarrow,'n'):pickHo(T.handoverWin,'w')):pickHo(T.handoverLose,'l');
         else if(n==='Julie Bishop')t=won?T.bishopWin:T.bishopLose;
@@ -2952,7 +3014,7 @@ function dataTab(){
    ${ST.map((st,k)=>`<tr><td class="l">${stN(st)}</td>${SC2.map(j=>`<td>${byState[k][j]}</td>`).join('')}<td><b>${byState[k].reduce((a,b)=>a+b,0)}</b></td></tr>`).join('')}</tbody></table></div>
    <h3 class="art">Poll tracker</h3>${(()=>{const q=DATA.polls[0];if(!q)return "";const v=q.v,co=(v[1]||0)+(v[2]||0);return `<p class="figcap"><span class="fig">Fig. 12</span><b class="pchk">Latest fieldwork ended ${nationalPolls.cutoff}.</b> Latest poll: ${q.p}, ${q.d.replace(/^0/,"")}. Labor ${(+v[0]).toFixed(1)}, Coalition ${co.toFixed(1)}, One Nation ${(+v[4]).toFixed(1)}, Greens ${(+v[3]).toFixed(1)}.</p>`;})()}${pollChart()}
    <h3 class="art">Changes since the 2025 election</h3><div style="overflow-x:auto"><table class="dtable"><thead><tr><th class="l">Date</th><th class="l">Seat</th><th class="l">Change</th></tr></thead><tbody>
-   ${CHANGES.map(c=>`<tr><td class="l" style="white-space:nowrap">${c[0]}</td><td class="l">${c[3]?`<span class="ps" style="background:${col(P.findIndex(g=>g.ab===c[3]))}"></span>`:''}${c[1]}</td><td class="l">${c[2]}</td></tr>`).join('')}</tbody></table></div>
+   ${CHANGES.filter(c=>!(originalIncumbent('Coalition',S.ldr.Coalition)==='Farrer'&&c[2].includes('Sussan Ley'))).map(c=>`<tr><td class="l" style="white-space:nowrap">${c[0]}</td><td class="l">${c[3]?`<span class="ps" style="background:${col(P.findIndex(g=>g.ab===c[3]))}"></span>`:''}${c[1]}</td><td class="l">${c[2]}</td></tr>`).join('')}</tbody></table></div>
    <h3 class="art" id="polls">Opinion polls (first preferences, %)</h3><div style="overflow-x:auto"><table class="dtable"><thead><tr><th class="l">Date</th><th class="l">Pollster</th><th>Sample</th><th>ALP</th><th>L/NP</th><th>GRN</th><th>ON</th><th>OTH</th></tr></thead><tbody>
    ${DATA.polls.map(p=>{const v=p.v;const coa=(v[1]||0)+(v[2]||0);const cell=(x,j)=>`<td${x===Math.max(v[0]||0,coa,v[4]||0)?` class="pcv" style="--c:${col(j)}"`:''}>${x==null?'–':(+x).toFixed(1)}</td>`;
      return `<tr><td class="l">${p.d.replace(/^0/,'')}</td><td class="l">${p.p}</td><td>${p.n?nf(p.n):'–'}</td>${cell(v[0],0)}${cell(coa,1)}${cell(v[3],2)}${cell(v[4],3)}${cell(v[5],4)}</tr>`;}).join('')}</tbody></table></div>`;
