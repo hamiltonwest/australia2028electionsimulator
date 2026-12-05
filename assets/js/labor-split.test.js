@@ -148,3 +148,19 @@ test('split reporting uses selected leaders without renaming sitting members in 
   assert.match(html,/Anthony Albanese in Grayndler; Richard Marles in Corio/);
   assert.match(html,/90 per cent/);assert.doesNotMatch(html,/NaN|undefined/);
 });
+test('PLP succeeds Labor for historical primary swings while DLP starts from zero',()=>{
+  const {d,api}=load();
+  for(const seat of d.seats){
+    const reference=api.referencePrimaries(seat);
+    assert.equal(reference[0],seat.b[0]);assert.equal(reference[api.column],0);
+    assert.deepEqual(reference,seat.b);assert.notEqual(reference,seat.b);
+  }
+});
+test('split presentation keeps DLP immediately after PLP without dropping other parties',()=>{
+  const {api}=load();
+  for(const ids of [[1,api.group,2,0,3],[0,1,api.group,3],[api.group,3,1]]){
+    const arranged=Array.from(api.adjacent(ids));assert.deepEqual(arranged.slice().sort((a,b)=>a-b),ids.slice().sort((a,b)=>a-b));
+    if(ids.includes(0))assert.equal(arranged.indexOf(api.group),arranged.indexOf(0)+1);
+    else assert.deepEqual(arranged,ids);
+  }
+});

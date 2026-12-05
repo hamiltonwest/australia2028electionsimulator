@@ -1,6 +1,12 @@
 // Sandbox-only fictional Labor split. Dormant outside the Labor split scenario.
 (function(root){
   const api={preferenceDefaults:{plpGreens:0.80,dlpCoalition:0.84,plpDlp:0.80,dlpPlp:0.46,greensPlp:0.90,coalitionDlp:0.80}};
+  api.adjacent=(ids,left=0,right=api.group)=>{
+    const ordered=ids.slice();if(!ordered.includes(left)||!ordered.includes(right))return ordered;
+    ordered.splice(ordered.indexOf(right),1);ordered.splice(ordered.indexOf(left)+1,0,right);return ordered;
+  };
+  // PLP succeeds Labor for historical vote comparisons; DLP starts from zero.
+  api.referencePrimaries=seat=>seat.b.slice();
   api.leaderPool=(d,fac,right)=>d.leaders.filter(l=>l.party==='Labor'&&(fac[l.name]==='LR')===right&&!l.vaultOnly&&!l.scenarioOnly);
 
   api.install=d=>{
@@ -15,7 +21,7 @@
     sen.base.forEach(row=>row.push(0));sen.nat.push(0);sen.cont.push(0);sen.before.push(0);
     sen.flows.forEach(row=>row.push(0));sen.flows.push(new Array(sg+1).fill(0));
     // Scenario-specific Senate flows are installed in adjustFlows, never on the baseline.
-    const style=document.createElement('style');style.textContent=':root{--dlp:#8c3f24}';document.head.appendChild(style);
+    const style=document.createElement('style');style.textContent=':root{--plp:#ef7d84;--dlp:#b3202a}:root.labor-split{--alp:var(--plp)}';document.head.appendChild(style);
   };
   api.options=(d,fac)=>({g:api.group,c:api.column,leftShift:0,rightShift:0,seats:d.seats.map(s=>{
     const right=fac[s.mem]==='LR',held=s.inc==='ALP';

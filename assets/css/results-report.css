@@ -287,3 +287,5 @@
 .ls-report th:first-child{text-align:left}
 @media(max-width:700px){.ls-leaders{grid-template-columns:1fr}.ls-leader>img{width:76px}}
 .ls-assigned-leader{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0}
+/* Both split tickets keep the ALP wordmark; their badge backgrounds carry the party colour. */
+.ldlogo.lg-plp img,.ldlogo.lg-dlp img{width:36px;height:auto}
