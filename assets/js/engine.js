@@ -363,6 +363,20 @@
       }
     }
     (S.seatAdj || []).forEach(a => { if (base[a.i] && a.amt) base[a.i] = seatShift(base[a.i], D.seats[a.i], a.g, a.amt, D); });
+    // Chaos rerolls the balance between minor parties, nationally and by state.
+    // Keep each seat's total minor vote intact so this changes who benefits from fragmentation.
+    const chaosGroups=S.minorChaos?D.groups.map((party,g)=>g).filter(g=>g>=4&&!['NAT','DLP','OTH'].includes(D.groups[g].ab)):[];
+    const chaosColumns=chaosGroups.length?D.colG.map((g,j)=>chaosGroups.includes(g)?j:-1).filter(j=>j>=0):[];
+    const redistribute=(p,weights)=>{
+      let total=0,weighted=0;chaosColumns.forEach(j=>{total+=p[j];weighted+=p[j]*weights[G[j]];});
+      if(weighted>0)chaosColumns.forEach(j=>{p[j]=p[j]*weights[G[j]]*total/weighted;});
+    };
+    if(S.minorChaos){
+      const chaos=rng((S.seed||1)^0x43a05e17),bounded=(z,scale)=>Math.max(0.12,Math.min(5,Math.exp(z*scale)));
+      const national=D.groups.map(()=>1);chaosGroups.forEach(g=>national[g]=bounded(chaos.n(),1.15));
+      const states=STATES.map(()=>{const factors=national.slice();chaosGroups.forEach(g=>factors[g]*=bounded(chaos.n(),0.5));return factors;});
+      base.forEach((p,i)=>{const weights=states[D.seats[i].si].slice();chaosGroups.forEach(g=>weights[g]*=bounded(chaos.n(),0.22));redistribute(p,weights);});
+    }
     const split = D.seats.map(s => !!(S.split && s.splitOK));
     const fvT = D.seats.reduce((a, s) => a + s.fv, 0);
     const S2 = D.sen2, senTot = [], NS = S2 ? S2.groups.length : 0;
@@ -415,6 +429,7 @@
       const onT = TYPES.map(() => R.n() * 0.12 * 0.5 * m * eO);
       const grn = R.n() * 0.08 * m * eG, ind = R.n() * 0.10 * m * eI;
       const fl = { coaON: S.coaON, dCoa: R.n() * 0.08 * S.flowScale, dLG: (D.lgShift || 0) + R.n() * 0.06 * S.flowScale };
+      const minorWeights=S.minorChaos?D.groups.map((_,g)=>chaosGroups.includes(g)?Math.max(0.2,Math.min(4,Math.exp(R.n()*0.6*m))):1):null;
       const seats = new Array(NG).fill(0); const natT = [0, 0, 0, 0, 0]; const natG = new Array(NG).fill(0);
       for (let i = 0; i < N; i++) {
         const s = D.seats[i], p = base[i].slice();
@@ -424,6 +439,7 @@
         const dOn = p[4] * onRel; p[4] += dOn; p[1] -= 0.4 * dOn * (p[1] / Math.max(1e-9, p[1] + p[2])); p[2] -= 0.4 * dOn * (p[2] / Math.max(1e-9, p[1] + p[2])); if(S.laborSplit){const c=S.laborSplit.c,share=S.laborSplit.seats[i];p[0]-=0.35*dOn*(1-share);p[c]-=0.35*dOn*share;}else p[0] -= 0.35 * dOn; p[9] -= 0.25 * dOn * 0;
         p[3] *= 1 + grn; p[8] *= 1 + ind; if (lcOf(s) !== 8) p[lcOf(s)] *= 1 + ind;
         for (let j = 0; j < p.length; j++) { if(!S.laborSplit&&j===D.laborColumn)continue;p[j] = Math.max(0, p[j] * (1 + R.n() * 0.06 * m)); }
+        if(minorWeights)redistribute(p,minorWeights);
         const c = count(p, s.lead, s.k, Dof(s), { ...fl, coaON: cl(fl.coaON + dON(s)) }, split[i], lcOf(s));
         const ps = p.reduce((a, b) => a + b, 0) || 1, wv = s.fv / fvT / ps;
         natT[0] += p[0] * wv; natT[1] += (p[1] + p[2]) * wv; natT[2] += p[3] * wv; natT[3] += p[4] * wv; for (let j = 5; j < p.length; j++) natT[4] += p[j] * wv;

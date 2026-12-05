@@ -13,7 +13,7 @@
     'Greens–teal alliance':['Alliances & challengers','The Progressive–Community Alliance joins Greens and community tickets in a formal coalition.','var(--grn)'],
     'Teal wave 2.0':['Alliances & challengers','A sitting teal leads CSA, community candidates expand and Pocock joins the ticket.','var(--csa)'],
     'Greens breakthrough':['Alliances & challengers','A parliamentary Greens leader faces a random Labor Right frontbencher and Hastie’s Coalition.','var(--grn)'],
-    'Minor party chaos':['Alliances & challengers','Minor parties surge in their strongest seats as the major-party vote fractures.','var(--ind)'],
+    'Minor party chaos':['Alliances & challengers','Different minor parties boom or slump each run, with large national and state swings.','var(--ind)'],
     'One Nation surge':['Alliances & challengers','A five-point One Nation lift, strongest among regional and working-class voters.','var(--on)'],
     'Coalition recovers':['The electoral tide','Frydenberg returns in Kooyong and leads a four-point Coalition recovery.','var(--coa)'],
     'Labor landslide':['The electoral tide','Labor wins the campaign while the One Nation surge runs into a ceiling.','var(--alp)'],

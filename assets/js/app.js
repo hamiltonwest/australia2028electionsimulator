@@ -768,7 +768,7 @@ function settings(){
       for(const [who,sign] of [[name,1],[baseline,-1]])(TR.A[who+'|Labor']||TR.A[who]||[]).forEach(id=>{const t=TR.L[id];if(!t)return;laborSplit[key]+=(t[3]||0)*sign;t[4].forEach(([measure,value])=>{const rule={col:column,amt:value*sign};if(measure.startsWith('st:'))rule.st=measure.slice(3);else rule.f=TR.M[measure];laborSplit.rules.push(rule);});});
     }
   }
-  return {laborSplit,historicalYear:S.historicalYear||0,pocockCSA:!!S.pocockCSA, pErr:S.pErr, d, coaON:Math.min(0.95,Math.max(0.05,coa)), errScale:err, flowScale:flow, bigP, bigX, days, trials:S.trials, seed, onBias:0, mrpW:S.mrpW, regFlows:S.regf!==0, split:!!split, demo:S.demo.filter(r=>r.amt).concat(trRules), pf:{...S.pf,natRealignment:split?S.pf.natRealignment:0}, seatAdj:TBW(), senD:S.senD, dd:!!S.dd, called:S.called, libD, natD, senBoost, seeds:seedsFor(S), lcOv:lcOvFor(S), dfac:DATA.dfac.map((f,k)=>({i:k,v:S.dfac[k],load:f.load,one:f.one})).filter(f=>f.v)};
+  return {minorChaos:S.preset==='Minor party chaos'&&!S.campaign,laborSplit,historicalYear:S.historicalYear||0,pocockCSA:!!S.pocockCSA, pErr:S.pErr, d, coaON:Math.min(0.95,Math.max(0.05,coa)), errScale:err, flowScale:flow, bigP, bigX, days, trials:S.trials, seed, onBias:0, mrpW:S.mrpW, regFlows:S.regf!==0, split:!!split, demo:S.demo.filter(r=>r.amt).concat(trRules), pf:{...S.pf,natRealignment:split?S.pf.natRealignment:0}, seatAdj:TBW(), senD:S.senD, dd:!!S.dd, called:S.called, libD, natD, senBoost, seeds:seedsFor(S), lcOv:lcOvFor(S), dfac:DATA.dfac.map((f,k)=>({i:k,v:S.dfac[k],load:f.load,one:f.one})).filter(f=>f.v)};
 }
 let forecastId = 0, forecastWorker = null;
 let sandboxVisible = !document.documentElement.classList.contains('fr-on') && !/^#(?:campaign$|play=)/.test(location.hash);

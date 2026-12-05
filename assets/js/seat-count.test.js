@@ -116,3 +116,22 @@ test('historical recreations start from recorded 2025 primaries instead of forec
     });
   });
 });
+
+test('minor-party chaos rerolls competing minor parties while conserving votes and the recorded count',()=>{
+  const window={};vm.runInNewContext(fs.readFileSync(require.resolve('./sim-data'),'utf8'),{window});
+  const model=engine.prepare(window.SIM.DATA);engine.calibrate(model);
+  const options={trials:5,days:180,seed:17,errScale:1,bigP:0,onBias:0,flowScale:1,coaON:model.coaON,d:[-9,-8,-2,-7,7]};
+  const baseline=engine.simulate(model,options),first=engine.simulate(model,{...options,minorChaos:true}),repeat=engine.simulate(model,{...options,minorChaos:true}),next=engine.simulate(model,{...options,minorChaos:true,seed:18});
+  assert.deepEqual(first.base,repeat.base);assert.deepEqual(first.central,repeat.central);
+  assert.notDeepEqual(first.base,next.base);
+  const sums=result=>{const totals=new Array(model.NG).fill(0);result.base.forEach(p=>p.forEach((v,j)=>totals[model.colG[j]]+=v));return totals;};
+  const a=sums(first),b=sums(next);assert.ok(a.filter((v,g)=>g>=4&&Math.abs(v-b[g])>5).length>=3);
+  first.base.forEach((p,i)=>{
+    assert.ok(p.every(v=>Number.isFinite(v)&&v>=0));assert.ok(Math.abs(p.reduce((a,b)=>a+b,0)-100)<1e-8);
+    for(let j=0;j<5;j++)assert.equal(p[j],baseline.base[i][j]);
+    const count=first.seatCounts[i],final=count.rounds.at(-1).t;
+    assert.equal(count.groups[count.winner],first.likely[i]);assert.ok(Math.abs(final[count.winner]-(50+first.margin[i].m))<1e-7);
+  });
+  assert.equal(first.likeCount.reduce((a,b)=>a+b,0),150);assert.equal(first.senCentral.tot.reduce((a,b)=>a+b,0),76);
+  assert.deepEqual(engine.simulate(model,{...options,minorChaos:false}).base,baseline.base);
+});
