@@ -121,7 +121,7 @@ DATA.leaders.push(
 DATA.leaders.push({party:'Community Strong',name:'David Pocock',scenarioOnly:true,seat:'Senator for ACT',d:[0,0,0,0,0],sel:false,rk:90});
 const LP = ['Labor','Coalition','Nationals','One Nation','Greens','Community Strong',"Katter's Australian",'Australian Democrats'];
 // minor-party leaders (Wikipedia infoboxes, 2026); role shown when the party has no formal leader
-const LEAD = {IND:{n:'N/A',na:1}, AFP:{n:'N/A',na:1}, FFP:{n:'Lyle Shelton',r:'National director'}, HMP:{n:'Michael Balderstone',r:'President'},
+const LEAD = {IND:{n:'N/A',na:1}, AFP:{n:'Suellen Wrightson'}, FFP:{n:'Lyle Shelton',r:'National director'}, HMP:{n:'Michael Balderstone',r:'President'},
   XEN:{n:'No leader',na:1}, CSA:{n:'No leader',na:1}, KAP:{n:'Robbie Katter'}, LTP:{n:'Anthony Bull',r:'President'}, GRPF:{n:'Gerard Rennick',s:'None (former senator)'},
   AJP:{n:'Bruce Poon',r:'President'}, AUC:{n:'Maryka Groenewald'}, ASP:{n:'Robert Borsak',r:'NSW leader',s:'NSW Legislative Council'}, SAL:{n:'Collective leadership'},
   VNS:{n:'Collective leadership'}, CEC:{n:'Craig Isherwood',r:'National leader'}, SOPA:{n:'Drew Wolfendale',r:'President'}, IAP:{n:'Owen Whyman',r:'Convenor'},
@@ -469,7 +469,7 @@ const PRESETS={'Current polls (baseline)':s=>{},
     }
     personal.amt=high;communityVote.amt=-high;
   },
-  'Minor party chaos':s=>{DFS(s,'bluec',1);DFS(s,'muslim',-1.5);[['AFP',6],['FFP',4],['HMP',4],['LTP',3],['GRPF',4],['KAP',5],['XEN',3],['AJP',1.5],['CSA',4],['SAL',1],['VNS',1.5]].forEach(([a,v])=>{const k=GI(a);if(k>=0)s.d[k]+=v;});s.d[4]+=7;s.d[0]-=9;s.d[1]-=8;s.d[3]-=7;s.d[2]-=2;s.cont={CSA:1,XEN:1,KAP:1};
+  'Minor party chaos':s=>{s.ldr["Katter's Australian"]='Bob Katter';DFS(s,'bluec',1);DFS(s,'muslim',-1.5);[['AFP',6],['FFP',4],['HMP',4],['LTP',3],['GRPF',4],['KAP',5],['XEN',3],['AJP',1.5],['CSA',4],['SAL',1],['VNS',1.5]].forEach(([a,v])=>{const k=GI(a);if(k>=0)s.d[k]+=v;});s.d[4]+=7;s.d[0]-=9;s.d[1]-=8;s.d[3]-=7;s.d[2]-=2;s.cont={CSA:1,XEN:1,KAP:1};
     // minor parties break through where they are already strongest: their best few seats get a local surge
     [['AFP',4,22],['FFP',3,22],['HMP',3,14],['LTP',2,20],['GRPF',3,22],['AJP',1,18],['SAL',1,16],['VNS',1,20]].forEach(([ab,n,amt])=>{const g=GI(ab);if(g<0)return;
       D.seats.map((x,i)=>[x.p.reduce((t,v,j)=>t+(DATA.colG[j]===g?v:0),0),i]).sort((a,b)=>b[0]-a[0]).slice(0,n).forEach(([v,i])=>{if(v>0)s.seatAdj.push({i,g,amt});});});s.cont={...s.cont,CSA:1,XEN:1,KAP:1};s.ev['Greens and independents']='Minor-party fragmentation';s.ev['Preference climate']='Preferences scatter (less predictable)';},
@@ -1294,7 +1294,7 @@ function renderArticle(){
   const sg=v=>v>0?`<span class="up">▲ ${v}</span>`:v<0?`<span class="dn">▼ ${-v}</span>`:'0';
   const sw=v=>v>0?`<span class="up">▲ ${(v*100).toFixed(1)} pp</span>`:`<span class="dn">▼ ${(-v*100).toFixed(1)} pp</span>`;
   // ---- Wikipedia-style infobox (mirrors "Next Australian federal election")
-  const SINCE={'Anthony Albanese':'30 May 2019','Angus Taylor':'13 February 2026','Pauline Hanson':'18 November 2014','David Shoebridge':'30 September 2026','Robbie Katter':'3 February 2020','Matt Canavan':'11 March 2026'};
+  const SINCE={'Anthony Albanese':'30 May 2019','Angus Taylor':'13 February 2026','Pauline Hanson':'18 November 2014','David Shoebridge':'30 September 2026','Robbie Katter':'3 February 2020','Matt Canavan':'11 March 2026','Suellen Wrightson':'19 February 2025'};
   const STN={NSW:'New South Wales',Vic:'Victoria',VIC:'Victoria',Qld:'Queensland',QLD:'Queensland',WA:'Western Australia',SA:'South Australia',Tas:'Tasmania',TAS:'Tasmania',ACT:'Australian Capital Territory',NT:'Northern Territory'};
   const CONTEST=['ALP','DLP','COA','NAT','GRN','ON','AFP','FFP','CSA'];
   const lk=(s,ti)=>wl(s,ti), na='<i>N/A</i>';
@@ -1324,12 +1324,14 @@ function renderArticle(){
     if(MOODPICS&&j===0&&(n==='Anthony Albanese'||n==='Richard Marles')){const r=pick(c[0]>=85?'|good':c[0]<76?'|bad':'');if(r)return r;}
     if(MOODPICS&&((j===1&&n==='Angus Taylor')||(j===3&&n==='Pauline Hanson'))){const r=pick(GS.gov===j?'|good':GS.opp===j?'':'|bad');if(r)return r;}
     return PHOTO[n]||PHOTO[P[j].ab]||PH_CAND;};
-  const pic=j=>j===4?`<div class="portrait ind" aria-hidden="true"><span class="indtxt">IND</span></div>`:`<div class="portrait"><img src="${photoOf(j)}" alt="${noL(j)?P[j].full:ld(j)}"></div>`;
+  // Use the independent portrait treatment for minor parties; keep major-party and alliance portraits.
+  const minorInitials={AFP:'AFP',FFP:'FF',HMP:'LCA',XEN:'CA',KAP:'KAP',CSA:'CSA',LTP:'LP',GRPF:'PFP',AJP:'AJP',AUC:'AC',ASP:'SFF',SAL:'SA',VNS:'VS',CEC:'ACP',SOPA:'FUS',IAP:'IAP',IMO:'HEART',AUD:'AD',GAP:'GAP',NAFD:'NA',OTH:'OTH'};
+  const pic=j=>j>=5&&j!==NATI&&j!==DLPI?`<div class="portrait ind party-initials" role="img" aria-label="${P[j].n}"><span class="indtxt" style="color:${col(j)}${minorInitials[P[j].ab]?.length>3?';font-size:20px':''}">${minorInitials[P[j].ab]||P[j].ab}</span></div>`:j===4?`<div class="portrait ind" aria-hidden="true"><span class="indtxt">IND</span></div>`:`<div class="portrait"><img src="${photoOf(j)}" alt="${noL(j)?P[j].full:ld(j)}"></div>`;
   const singlePic=pic;
   const boxPic=j=>alliance&&j===allianceGroup?`<div class="portrait alliance-portrait" role="img" aria-label="${ld(2)} and ${ld(allianceGroup)}"><span><img src="${photoOf(2)}" alt=""></span><span><img src="${photoOf(allianceGroup)}" alt=""></span></div>`:singlePic(j);
   const boxLeader=j=>alliance&&j===allianceGroup?`${wLeader(2)}<br>&amp; ${wLeader(j)}`:wLeader(j);
   const boxSeat=j=>alliance&&j===allianceGroup?`${wSeat(2)}<br>${wSeat(j)}`:wSeat(j);
-  const ROWS=[['Leader',boxLeader],['Party',j=>alliance&&j===allianceGroup?lk('Progressive–Community Alliance','Teal independents'):lk(P[j].n)],['Leader since',j=>alliance&&j===allianceGroup?TODAY:wSince(j)],["Leader's seat",boxSeat],['Last election',j=>alliance&&j===allianceGroup?'<i>New alliance</i>':wLast(j)],['Current seats',boxCurrent],
+  const ROWS=[['Leader',boxLeader],['Party',j=>alliance&&j===allianceGroup?lk('Progressive–Community Alliance','Teal independents'):lk(P[j].ab==='AFP'?'Federation Party':P[j].n,P[j].n)],['Leader since',j=>alliance&&j===allianceGroup?TODAY:wSince(j)],["Leader's seat",boxSeat],['Last election',j=>alliance&&j===allianceGroup?'<i>New alliance</i>':wLast(j)],['Current seats',boxCurrent],
     ['Seats won',j=>`<b>${boxCount(j)}</b>`,'proj'],REPLAY?['Leading',j=>{let n=0;REPLAY.lead.forEach(v=>{if(v===j||(alliance&&j===allianceGroup&&v===2))n++;});return n||'–';}]:['Seat change',j=>sg(boxCount(j)-boxCurrent(j))],['Projected vote',j=>fmt1(boxVote(nat,j))+'%'],['Swing',j=>isLaborSplit()&&j===DLPI?'<i>New party</i>':sw(boxVote(nat,j)-boxVote(DATA.prim25,j))]];
   const block=cols0=>{const cols=cols0.concat(new Array(3-cols0.length).fill(-1));const cell=(j,f)=>j<0?'<td class="ibpad"></td>':f(j);return `<tr><td colspan="2" class="ibwrap"><div class="ibscroll"><table class="ibblk"><tbody>
     <tr class="ibpic"><th class="rl"></th>${cols.map(j=>cell(j,j=>`<td>${boxPic(j)}</td>`)).join('')}</tr>
@@ -2872,7 +2874,7 @@ const WIKI={'Teal independents':'Teal independents','Progressive–Community All
   'United Australia':'United Australia Party (2013)',"Australia's Voice":"Australia's Voice",'Liberal National':'Liberal National Party of Queensland','LNP':'Liberal National Party of Queensland','CLP':'Country Liberal Party',
   'Senate':'Australian Senate','House of Representatives':'Australian House of Representatives',
   'Angus Taylor':'Angus Taylor (politician)','Tim Wilson':'Tim Wilson (politician)',"Ted O'Brien":"Ted O'Brien (politician)",'Malcolm Roberts':'Malcolm Roberts (politician)','Tony Burke':'Tony Burke',
-  'Robbie Katter':'Robbie Katter','Bob Katter':'Bob Katter','David Shoebridge':'David Shoebridge','Michael Balderstone':'Michael Balderstone','Lyle Shelton':'Lyle Shelton','Craig Isherwood':'Craig Isherwood',
+  'Suellen Wrightson':'Australian Federation Party','Robbie Katter':'Robbie Katter','Bob Katter':'Bob Katter','David Shoebridge':'David Shoebridge','Michael Balderstone':'Michael Balderstone','Lyle Shelton':'Lyle Shelton','Craig Isherwood':'Craig Isherwood',
   'Tim Ayres':'Tim Ayres','Darren Chester':'Darren Chester','Matt Canavan':'Matt Canavan',
   '30 May 2019':'2019 Australian Labor Party leadership election','Traeger (Qld state seat)':'Electoral district of Traeger','David Pocock':'David Pocock','Lidia Thorpe':'Lidia Thorpe','Tammy Tyrrell':'Tammy Tyrrell'};
 ['Progressive Labor','Progressive Labor Party','PLP'].forEach(name=>WIKI[name]='Australian Labor Party');
