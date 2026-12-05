@@ -27,58 +27,58 @@
   const LOGO={alp:['alp','var(--alp)','Labor'],lnp:['lnp','var(--coa)','Liberal'],nat:['nat','var(--nat)','Nationals'],grn:['grn','var(--grn)','Greens'],onp:['onp','var(--on)','One Nation'],csa:['csa','var(--csa)','Community Strong'],kap:['kap','var(--kap)',"Katter's Australian"]};
 
   const CATS=[
-    ['now','Right now'],
-    ['tide','The swing'],
-    ['party','Spills & splits'],
-    ['insurg','Insurgents & alliances'],
-    ['kitchen','Kitchen-table politics'],
-    ['history','History replays'],
-    ['stress','Stress tests']
+    ['now','Right Now'],
+    ['tide','The Swing'],
+    ['party','Spills & Splits'],
+    ['insurg','Insurgents & Alliances'],
+    ['kitchen','Kitchen-Table Politics'],
+    ['history','History Replays'],
+    ['stress','Stress Tests']
   ];
   const CAT=Object.fromEntries(CATS);
   // key → [category, headline, blurb, crest, accent]
   const LIB={
-    'Current polls (baseline)':['now','As it stands','Today’s polls, today’s leaders, today’s MPs. The country as it would vote if the writs dropped this morning.',['i:polls'],'var(--ink)'],
+    'Current polls (baseline)':['now','As It Stands','Today’s polls, today’s leaders, today’s MPs. The country as it would vote if the writs dropped this morning.',['i:polls'],'var(--ink)'],
 
-    'Labor landslide':['tide','Labor landslide','Labor wins the campaign, One Nation’s soft vote drifts home and the map turns red from Perth to Penrith.',['alp'],'var(--alp)'],
-    'Labor slumps':['tide','Labor in freefall','Five points gone in a single term. The Greens, One Nation and the Coalition all help themselves to the spoils.',['alp'],'var(--alp)'],
-    'Coalition recovers':['tide','Frydenberg’s return','Kooyong takes him back, the party room hands him the keys and the Coalition claws back four points.',['lnp'],'var(--coa)'],
-    'One Nation surge':['tide','The One Nation surge','Another five points for Hanson, piled high in the mining towns, the trades and the outer suburbs.',['onp'],'var(--on)'],
-    'Hung parliament':['tide','Nobody wins','Labor sags, community independents surge and 76 drifts out of everyone’s reach. The crossbench names its price.',['i:scales'],'var(--ind)'],
+    'Labor landslide':['tide','Labor Landslide','Labor wins the campaign, One Nation’s soft vote drifts home and the map turns red from Perth to Penrith.',['alp'],'var(--alp)'],
+    'Labor slumps':['tide','Labor in Freefall','Five points gone in a single term. The Greens, One Nation and the Coalition all help themselves to the spoils.',['alp'],'var(--alp)'],
+    'Coalition recovers':['tide','Frydenberg’s Return','Kooyong takes him back, the party room hands him the keys and the Coalition claws back four points.',['lnp'],'var(--coa)'],
+    'One Nation surge':['tide','The One Nation Surge','Another five points for Hanson, piled high in the mining towns, the trades and the outer suburbs.',['onp'],'var(--on)'],
+    'Hung parliament':['tide','Nobody Wins','Labor sags, community independents surge and 76 drifts out of everyone’s reach. The crossbench names its price.',['i:scales'],'var(--ind)'],
 
-    'Labor leadership spill mid-2027':['party','The Chalmers coup','Mid-2027. A tired government, a Treasurer who finally moves, and Andrew Hastie waiting across the dispatch box.',['alp'],'var(--alp)'],
-    'Labor splits':['party','Labor tears in two','Left and Right stop pretending. Progressive Labor and Democratic Labor go to the polls on rival tickets.',['alp'],'var(--alp)'],
-    'Coalition splits':['party','The Coalition calls it quits','Ley’s Liberals and Littleproud’s Nationals run as strangers, with three-cornered fights from the bush to the suburbs.',['lnp','nat'],'var(--coa)'],
-    'Liberal moderates fight back':['party','The moderates strike back','A moderate seizes the Liberal leadership and drags the party back to the centre. Sam Birrell takes the Nationals.',['lnp','nat'],'var(--coa)'],
-    'One Nation and Coalition swap preferences':['party','The deal on the right','Tehan’s Liberals and Littleproud’s Nationals go it alone, then shake hands with One Nation on preferences.',['lnp','onp'],'var(--coa)'],
-    'One Nation implodes':['party','One Nation implodes','Hanson walks, Barnaby Joyce inherits the wreckage and fifteen points of the vote go looking for a new home.',['onp'],'var(--on)'],
-    'Comeback election: every former leader runs':['party','The comeback election','Every former leader and premier with a grudge and a pulse puts their hand up. Old rivalries, new seats.',['i:comeback'],'var(--ink)'],
+    'Labor leadership spill mid-2027':['party','The Chalmers Coup','Mid-2027. A tired government, a Treasurer who finally moves, and Andrew Hastie waiting across the dispatch box.',['alp'],'var(--alp)'],
+    'Labor splits':['party','Labor Tears in Two','Left and Right stop pretending. Progressive Labor and Democratic Labor go to the polls on rival tickets.',['alp'],'var(--alp)'],
+    'Coalition splits':['party','The Coalition Calls It Quits','Ley’s Liberals and Littleproud’s Nationals run as strangers, with three-cornered fights from the bush to the suburbs.',['lnp','nat'],'var(--coa)'],
+    'Liberal moderates fight back':['party','The Moderates Strike Back','A moderate seizes the Liberal leadership and drags the party back to the centre. Sam Birrell takes the Nationals.',['lnp','nat'],'var(--coa)'],
+    'One Nation and Coalition swap preferences':['party','The Deal on the Right','Tehan’s Liberals and Littleproud’s Nationals go it alone, then shake hands with One Nation on preferences.',['lnp','onp'],'var(--coa)'],
+    'One Nation implodes':['party','One Nation Implodes','Hanson walks, Barnaby Joyce inherits the wreckage and fifteen points of the vote go looking for a new home.',['onp'],'var(--on)'],
+    'Comeback election: every former leader runs':['party','The Comeback Election','Every former leader and premier with a grudge and a pulse puts their hand up. Old rivalries, new seats.',['i:comeback'],'var(--ink)'],
 
-    "Turnbull's teal revolt":['insurg','Turnbull’s revenge','The man the Liberals knifed now leads Community Strong. The Coalition splits, Pocock signs on and the teals hit double digits.',['csa'],'var(--csa)'],
-    'Teal wave 2.0':['insurg','Teal wave 2.0','A sitting teal takes the Community Strong leadership, Pocock comes aboard and community candidates spring up in forty more city seats.',['csa'],'var(--csa)'],
-    'Greens–teal alliance':['insurg','The progressive pact','The Greens and Community Strong sign a formal coalition. Watson-Brown runs again in Ryan and the inner cities start doing sums.',['grn','csa'],'var(--grn)'],
-    'Greens breakthrough':['insurg','The Greens break through','Six points richer, the Greens chase renters in every inner city against a Labor Right leader and Hastie’s Coalition.',['grn'],'var(--grn)'],
-    'Minor party chaos':['insurg','Minor party chaos','The majors shed a quarter of their vote to the fringe. Katter, Family First and the Federation Party all smell a seat.',['i:dice'],'var(--ind)'],
+    "Turnbull's teal revolt":['insurg','Turnbull’s Revenge','The man the Liberals knifed now leads Community Strong. The Coalition splits, Pocock signs on and the teals hit double digits.',['csa'],'var(--csa)'],
+    'Teal wave 2.0':['insurg','Teal Wave 2.0','A sitting teal takes the Community Strong leadership, Pocock comes aboard and community candidates spring up in forty more city seats.',['csa'],'var(--csa)'],
+    'Greens–teal alliance':['insurg','The Progressive Pact','The Greens and Community Strong sign a formal coalition. Watson-Brown runs again in Ryan and the inner cities start doing sums.',['grn','csa'],'var(--grn)'],
+    'Greens breakthrough':['insurg','The Greens Break Through','Six points richer, the Greens chase renters in every inner city against a Labor Right leader and Hastie’s Coalition.',['grn'],'var(--grn)'],
+    'Minor party chaos':['insurg','Minor Party Chaos','The majors shed a quarter of their vote to the fringe. Katter, Family First and the Federation Party all smell a seat.',['i:dice'],'var(--ind)'],
 
-    'Cost-of-living election':['kitchen','The cost-of-living election','Mortgages, rent and the weekly shop. Labor bleeds in the mortgage belt and One Nation picks up the change.',['i:cart'],'var(--ink)'],
+    'Cost-of-living election':['kitchen','The Cost-of-Living Election','Mortgages, rent and the weekly shop. Labor bleeds in the mortgage belt and One Nation picks up the change.',['i:cart'],'var(--ink)'],
     'Recession hits':['kitchen','Recession','The economy goes backwards, Labor wears it, and the Coalition and One Nation split the anger between them.',['i:down'],'var(--ink)'],
-    'Tradie revolt':['kitchen','The tradie revolt','Hi-vis Australia turns on Labor. One Nation cleans up on the tools, in the mines and across the outer suburbs.',['i:helmet'],'var(--on)'],
-    'Bush revolt':['kitchen','The bush revolt','Ted O’Brien takes the Coalition while the farms and mining towns turn hard toward One Nation.',['i:wheat'],'var(--nat)'],
-    'Multicultural backlash against Labor':['kitchen','The multicultural backlash','Western Sydney and Melbourne’s north turn on Labor. Independents and the Coalition hoover up the votes.',['i:globe'],'var(--ink)'],
+    'Tradie revolt':['kitchen','The Tradie Revolt','Hi-vis Australia turns on Labor. One Nation cleans up on the tools, in the mines and across the outer suburbs.',['i:helmet'],'var(--on)'],
+    'Bush revolt':['kitchen','The Bush Revolt','Ted O’Brien takes the Coalition while the farms and mining towns turn hard toward One Nation.',['i:wheat'],'var(--nat)'],
+    'Multicultural backlash against Labor':['kitchen','The Multicultural Backlash','Western Sydney and Melbourne’s north turn on Labor. Independents and the Coalition hoover up the votes.',['i:globe'],'var(--ink)'],
 
-    "Recreate 2019: the Coalition's surprise win":['history','2019: The miracle','Shorten’s unlosable election, lost all over again. Morrison’s 2019 vote and the leaders of the day, on today’s seats.',['lnp'],'var(--coa)'],
-    'Recreate 2022: Labor returns, the teals arrive':['history','2022: The teals arrive','Albanese ends nine years of Coalition rule as the teals storm Liberal heartland. The 2022 vote on today’s seats.',['alp'],'var(--alp)'],
-    "Recreate 2025: Labor's landslide":['history','2025: The landslide','Dutton loses Dickson and Labor romps to 94 seats. The 2025 vote, replayed on today’s seats.',['alp'],'var(--alp)'],
+    "Recreate 2019: the Coalition's surprise win":['history','2019: The Miracle','Shorten’s unlosable election, lost all over again. Morrison’s 2019 vote and the leaders of the day, on today’s seats.',['lnp'],'var(--coa)'],
+    'Recreate 2022: Labor returns, the teals arrive':['history','2022: The Teals Arrive','Albanese ends nine years of Coalition rule as the teals storm Liberal heartland. The 2022 vote on today’s seats.',['alp'],'var(--alp)'],
+    "Recreate 2025: Labor's landslide":['history','2025: The Landslide','Dutton loses Dickson and Labor romps to 94 seats. The 2025 vote, replayed on today’s seats.',['alp'],'var(--alp)'],
 
-    'Polls badly wrong (wider uncertainty)':['stress','The polls get it wrong','Polling error up by half and shocks far more often. Find out how wild election night can really get.',['i:wave'],'var(--ink)'],
-    'Stress test: Victoria 2026 result nationwide':['stress','Victoria goes national','November’s Victorian state result, played out on federal seats. Can One Nation’s 20 per cent buy anything?',['i:pin'],'var(--ink)'],
-    'Early double dissolution':['stress','Double dissolution','October 2027, a broken promise and both houses sent packing. All 76 Senate seats are up for grabs.',['i:ballot'],'var(--ink)']
+    'Polls badly wrong (wider uncertainty)':['stress','The Polls Get It Wrong','Polling error up by half and shocks far more often. Find out how wild election night can really get.',['i:wave'],'var(--ink)'],
+    'Stress test: Victoria 2026 result nationwide':['stress','Victoria Goes National','November’s Victorian state result, played out on federal seats. Can One Nation’s 20 per cent buy anything?',['i:pin'],'var(--ink)'],
+    'Early double dissolution':['stress','Double Dissolution','October 2027, a broken promise and both houses sent packing. All 76 Senate seats are up for grabs.',['i:ballot'],'var(--ink)']
   };
   // states that are not one of the presets (a random roll, a campaign hand-off)
   const CUSTOM={
-    'Randomised':['now','Random roll','The dice picked the polls, the leaders and the events. Roll again or tune it by hand below.',['i:dice'],'var(--ink)'],
-    'Randomised (chaos)':['now','Chaos roll','Everything shaken at once, and hard. Nobody can say they saw this one coming.',['i:dice'],'var(--ind)'],
-    'From your campaign':['now','Your campaign','The election you fought in Campaign Mode, now open for tinkering.',['i:pen'],'var(--ink)']
+    'Randomised':['now','Random Roll','The dice picked the polls, the leaders and the events. Roll again or tune it by hand below.',['i:dice'],'var(--ink)'],
+    'Randomised (chaos)':['now','Chaos Roll','Everything shaken at once, and hard. Nobody can say they saw this one coming.',['i:dice'],'var(--ind)'],
+    'From your campaign':['now','Your Campaign','The election you fought in Campaign Mode, now open for tinkering.',['i:pen'],'var(--ink)']
   };
   const meta=k=>LIB[k]||CUSTOM[k]||[/^Recreate /.test(k)?'history':'tide',k,'Another road to election night.',['i:clock'],'var(--ink)'];
   const title=k=>meta(k)[1];
