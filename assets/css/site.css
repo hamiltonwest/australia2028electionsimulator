@@ -1302,3 +1302,10 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 .seat-fold[open]{padding-bottom:.75rem}.seat-fold>summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 @container(max-width:460px){#seatcard .seat-tools{display:grid;grid-template-columns:1fr 1fr}#seatcard .seat-tools [data-watch]{justify-self:start}#seatcard .seat-tools [data-step="-1"]{grid-column:1;margin-left:0}#seatcard .seat-tools button{min-height:44px}}
 /* simulator:end */
+
+/* Two co-leaders share the existing infobox portrait frame. */
+.infobox .alliance-portrait{display:flex}
+.infobox .alliance-portrait > span{position:absolute;top:0;bottom:0;width:50%;overflow:hidden}
+.infobox .alliance-portrait > span:first-child{left:0}
+.infobox .alliance-portrait > span:last-child{right:0}
+.infobox .alliance-portrait img{width:200%;max-width:none;left:-50%;object-position:50% 20%}

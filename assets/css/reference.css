@@ -535,3 +535,10 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 .guide-terms>div{display:grid;grid-template-columns:minmax(9rem,1fr) 3fr;gap:1rem;padding:.75rem 0;border-bottom:1px solid var(--line)}.guide-terms dd{margin:0}
 .guide details{padding:.7rem 0;border-bottom:1px solid var(--line)}.guide summary{font-weight:600;cursor:pointer}
 @media(max-width:560px){.guide-pair,.guide-terms>div{grid-template-columns:1fr;gap:.4rem}.guide-nav{justify-content:start}.guide-sources{gap:.8rem}}
+
+/* Two co-leaders share the existing infobox portrait frame. */
+.infobox .alliance-portrait{display:flex}
+.infobox .alliance-portrait > span{position:absolute;top:0;bottom:0;width:50%;overflow:hidden}
+.infobox .alliance-portrait > span:first-child{left:0}
+.infobox .alliance-portrait > span:last-child{right:0}
+.infobox .alliance-portrait img{width:200%;max-width:none;left:-50%;object-position:50% 20%}

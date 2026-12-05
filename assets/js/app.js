@@ -96,6 +96,7 @@ const INC = {ALP:0,LNP:1,GRN:2,ON:3,IND:4};
 const SL = P.map((g,j)=>[g.ab,g.n,j]).filter(r=>r[2]!==NG-1||DATA.prim25[NG-1]>0);
 const EV = window.SIM.EVENTS;
 EV.forEach(e=>{e.opts[0]='Default';});   // the starting value of every event is the baseline (no change)
+DATA.leaders.push({party:'Community Strong',name:'David Pocock',seat:'Senator for ACT',d:[0,0,0,0,0],sel:false,rk:90});
 const LP = ['Labor','Coalition','Nationals','One Nation','Greens','Community Strong',"Katter's Australian",'Australian Democrats'];
 // minor-party leaders (Wikipedia infoboxes, 2026); role shown when the party has no formal leader
 const LEAD = {IND:{n:'N/A',na:1}, AFP:{n:'N/A',na:1}, FFP:{n:'Lyle Shelton',r:'National director'}, HMP:{n:'Michael Balderstone',r:'President'},
@@ -257,7 +258,16 @@ const PRESETS={'Current polls (baseline)':s=>{},
   'Polls badly wrong (wider uncertainty)':s=>{s.err=1.5;s.big=0.3;},
   'Labor leadership spill mid-2027':s=>{s.ldr['Labor']='Jim Chalmers';s.ev['Government']='Long-term government fatigue';s.d[0]-=1.5;s.d[3]+=1;},
   'Coalition reunites under Hastie':s=>{DFS(s,'tradie',1);DFS(s,'mining',1);s.ldr['Coalition']='Andrew Hastie';s.ev['Coalition']='Unites behind a strong campaign';s.d[1]+=2;s.d[3]-=3;s.pf.onCoa=Math.min(0.95,s.pf.onCoa+0.05);},
-  'Greens–teal alliance':s=>{PRESETS['Teal wave 2.0'](s);s.greensCSA=1;},
+  'Greens–teal alliance':s=>{
+    PRESETS['Teal wave 2.0'](s);s.greensCSA=1;
+    if(Math.random()<0.5){
+      const senators=DATA.leaders.filter(l=>l.party==='Greens'&&/^Senator for /.test(l.seat));
+      s.ldr.Greens=senators[Math.floor(Math.random()*senators.length)].name;
+    }else{
+      s.ldr['Community Strong']='David Pocock';
+      s.ldr.Greens='Elizabeth Watson-Brown';
+    }
+  },
   'Minor party chaos':s=>{DFS(s,'bluec',1);DFS(s,'muslim',-1.5);[['AFP',6],['FFP',4],['HMP',4],['LTP',3],['GRPF',4],['KAP',5],['XEN',3],['AJP',1.5],['CSA',4],['SAL',1],['VNS',1.5]].forEach(([a,v])=>{const k=GI(a);if(k>=0)s.d[k]+=v;});s.d[4]+=7;s.d[0]-=9;s.d[1]-=8;s.d[3]-=7;s.d[2]-=2;s.cont={CSA:1,XEN:1,KAP:1};
     // minor parties break through where they are already strongest: their best few seats get a local surge
     [['AFP',4,22],['FFP',3,22],['HMP',3,14],['LTP',2,20],['GRPF',3,22],['AJP',1,18],['SAL',1,16],['VNS',1,20]].forEach(([ab,n,amt])=>{const g=GI(ab);if(g<0)return;
@@ -1033,7 +1043,13 @@ function article(){
 }
 function renderArticle(){
   const nat=natCentral(), c=R.likeCount, order=ORD.slice().filter(j=>j<5||R.dist[j].p95>0||c[j]>0).sort((a,b)=>REPLAY?(c[b]-c[a]||DATA.current[b]-DATA.current[a]):(R.dist[b].med-R.dist[a].med||c[b]-c[a]||b-a));
-  const ord2=order.filter(j=>j!==4).concat([4]); const top=ord2.slice(0,3), rest=ord2.slice(3), rows3=[];for(let k=0;k<rest.length;k+=3)rows3.push(rest.slice(k,k+3));
+  const alliance=!!S.greensCSA,allianceGroup=GI('CSA');
+  const allianceColour=`color-mix(in srgb,${col(2)} 50%,${col(allianceGroup)})`;
+  const boxCount=j=>alliance&&j===allianceGroup?c[2]+c[j]:c[j];
+  const boxCurrent=j=>alliance&&j===allianceGroup?DATA.current[2]+DATA.current[j]:DATA.current[j];
+  const boxVote=(values,j)=>values[j]+(alliance&&j===allianceGroup?values[2]:0);
+  const boxOrder=alliance?order.filter(j=>j!==2).sort((a,b)=>boxCount(b)-boxCount(a)):order;
+  const ord2=boxOrder.filter(j=>j!==4).concat([4]); const top=ord2.slice(0,3), rest=ord2.slice(3), rows3=[];for(let k=0;k<rest.length;k+=3)rows3.push(rest.slice(k,k+3));
   const ld=j=>({0:S.ldr['Labor'],1:S.ldr['Coalition'],2:S.ldr['Greens'],3:S.ldr['One Nation'],[NATI]:S.ldr['Nationals'],[GI('CSA')]:S.ldr['Community Strong']!=='No formal leader'?S.ldr['Community Strong']:null,[GI('KAP')]:S.ldr["Katter's Australian"]}[j]||(LEAD[P[j].ab]||{n:'—'}).n);
   const noL=j=>j>=4&&LEAD[P[j].ab]&&LEAD[P[j].ab].na&&!(P[j].ab==='CSA'&&S.ldr['Community Strong']&&S.ldr['Community Strong']!=='No formal leader');
   const lseat=j=>{if(noL(j))return '<i>N/A</i>';const l=DATA.leaders.find(x=>x.name===ld(j));if(l)return l.seat;const m=LEAD[P[j].ab];return m&&m.s?m.s:'—';};
@@ -1069,17 +1085,21 @@ function renderArticle(){
   const pic=j=>j===4?`<div class="portrait ind" aria-hidden="true"><span class="indtxt">IND</span></div>`
     :photoOf(j)?`<div class="portrait"><img src="${photoOf(j)}" alt="${noL(j)?P[j].full:ld(j)}"></div>`
     :`<div class="portrait ind" aria-hidden="true" style="background:color-mix(in srgb,${col(j)} 18%,#f4f4f2)"><span class="indtxt" style="color:${col(j)}">${P[j].ab.replace('XEN','CA')}</span></div>`;
-  const ROWS=[['Leader',wLeader],['Party',j=>lk(P[j].n)],['Leader since',wSince],["Leader's seat",wSeat],['Last election',wLast],['Current seats',j=>DATA.current[j]],
-    ['Seats won',j=>`<b>${c[j]}</b>`,'proj'],REPLAY?['Leading',j=>{let n=0;REPLAY.lead.forEach(v=>{if(v===j)n++;});return n||'–';}]:['Seat change',j=>sg(c[j]-DATA.current[j])],['Projected vote',j=>fmt1(nat[j])+'%'],['Swing',j=>sw(nat[j]-DATA.prim25[j])]];
+  const singlePic=pic;
+  const boxPic=j=>alliance&&j===allianceGroup?`<div class="portrait alliance-portrait" role="img" aria-label="${ld(2)} and ${ld(allianceGroup)}"><span><img src="${photoOf(2)}" alt=""></span><span><img src="${photoOf(allianceGroup)}" alt=""></span></div>`:singlePic(j);
+  const boxLeader=j=>alliance&&j===allianceGroup?`${wLeader(2)}<br>&amp; ${wLeader(j)}`:wLeader(j);
+  const boxSeat=j=>alliance&&j===allianceGroup?`${wSeat(2)}<br>${wSeat(j)}`:wSeat(j);
+  const ROWS=[['Leader',boxLeader],['Party',j=>alliance&&j===allianceGroup?'Greens–CSA coalition':lk(P[j].n)],['Leader since',j=>alliance&&j===allianceGroup?TODAY:wSince(j)],["Leader's seat",boxSeat],['Last election',j=>alliance&&j===allianceGroup?'<i>New alliance</i>':wLast(j)],['Current seats',boxCurrent],
+    ['Seats won',j=>`<b>${boxCount(j)}</b>`,'proj'],REPLAY?['Leading',j=>{let n=0;REPLAY.lead.forEach(v=>{if(v===j||(alliance&&j===allianceGroup&&v===2))n++;});return n||'–';}]:['Seat change',j=>sg(boxCount(j)-boxCurrent(j))],['Projected vote',j=>fmt1(boxVote(nat,j))+'%'],['Swing',j=>sw(boxVote(nat,j)-boxVote(DATA.prim25,j))]];
   const block=cols0=>{const cols=cols0.concat(new Array(3-cols0.length).fill(-1));const cell=(j,f)=>j<0?'<td class="ibpad"></td>':f(j);return `<tr><td colspan="2" class="ibwrap"><div class="ibscroll"><table class="ibblk"><tbody>
-    <tr class="ibpic"><th class="rl"></th>${cols.map(j=>cell(j,j=>`<td>${pic(j)}</td>`)).join('')}</tr>
-    <tr class="ibbar"><th class="rl"></th>${cols.map(j=>cell(j,j=>`<td><i style="background:${j===4?'#a2a9b1':col(j)}"></i></td>`)).join('')}</tr>
+    <tr class="ibpic"><th class="rl"></th>${cols.map(j=>cell(j,j=>`<td>${boxPic(j)}</td>`)).join('')}</tr>
+    <tr class="ibbar"><th class="rl"></th>${cols.map(j=>cell(j,j=>`<td><i style="background:${j===4?'#a2a9b1':alliance&&j===allianceGroup?allianceColour:col(j)}"></i></td>`)).join('')}</tr>
     ${ROWS.map(([lab,f,cls])=>`<tr${cls?` class="${cls}"`:''}><th class="rl">${lab}</th>${cols.map(j=>cell(j,j=>`<td title="${lab}">${f(j)}</td>`)).join('')}</tr>`).join('')}
     </tbody></table></div></td></tr>`;};
   // columns follow the projection: most projected seats first (ties: projected vote), any party winning a seat or
   // holding one now is shown, independents always last
-  const shown=P.map((_,j)=>j).filter(j=>j!==4&&(j<4||c[j]>0||DATA.current[j]>0));
-  shown.sort((a,b)=>c[b]-c[a]||nat[b]-nat[a]);
+  const shown=P.map((_,j)=>j).filter(j=>j!==4&&(!alliance||j!==2)&&(j<4||c[j]>0||DATA.current[j]>0));
+  shown.sort((a,b)=>boxCount(b)-boxCount(a)||nat[b]-nat[a]);
   const wcols=[...shown,4], groups3=[];for(let k=0;k<wcols.length;k+=3)groups3.push(wcols.slice(k,k+3));
   const flag=`<svg class="flag" viewBox="0 0 60 30" aria-label="Flag of Australia"><rect width="60" height="30" fill="#012169"/><path d="M0,0 30,15M30,0 0,15" stroke="#fff" stroke-width="3"/><path d="M0,0 30,15M30,0 0,15" stroke="#C8102E" stroke-width="1.2"/><path d="M15,0V15M0,7.5H30" stroke="#fff" stroke-width="5"/><path d="M15,0V15M0,7.5H30" stroke="#C8102E" stroke-width="3"/>
     ${[[15,23,3.2],[45,24.5,1.7],[39,14,1.7],[45,5.5,1.7],[50.5,12,1.7],[48,17.5,0.9]].map(([x,y,r])=>{let p='';for(let k=0;k<14;k++){const a=Math.PI/7*k-Math.PI/2,rr=k%2?r*0.45:r;p+=(k?'L':'M')+(x+rr*Math.cos(a)).toFixed(2)+','+(y+rr*Math.sin(a)).toFixed(2);}return `<path d="${p}Z" fill="#fff"/>`;}).join('')}</svg>`;
