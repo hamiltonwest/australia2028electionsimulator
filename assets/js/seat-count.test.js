@@ -50,3 +50,21 @@ test('CSA can win Senate seats from House support despite having no 2025 Senate 
     assert.ok(engine.senShares(model, {senD: {[csa]: 5}}, noSupport, state, null, 0)[csa] > 0);
   }
 });
+
+test('Pocock joins the CSA Senate ticket only when the scenario enables the merger', () => {
+  const window = {};
+  vm.runInNewContext(fs.readFileSync(require.resolve('./sim-data'), 'utf8'), {window});
+  const model = engine.prepare(window.SIM.DATA);
+  const senate = model.sen2;
+  const act = senate.states.indexOf('ACT');
+  const pocock = senate.groups.findIndex(g => g.k === 'POC');
+  const csa = senate.groups.findIndex(g => g.k === 'CSA');
+  const original = engine.senShares(model, {}, model.prim25, act, null, 0);
+  const merged = engine.senShares(model, {pocockCSA: true}, model.prim25, act, null, 0);
+  assert.equal(merged[pocock], 0);
+  assert.ok(Math.abs(merged[csa] - original[csa] - original[pocock]) < 1e-9);
+  const result = engine.senCount(merged, 2, senate);
+  assert.equal(result.won[pocock], 0);
+  assert.ok(result.won[csa] > 0);
+  assert.deepEqual(engine.senShares(model, {}, model.prim25, act, null, 0), original);
+});

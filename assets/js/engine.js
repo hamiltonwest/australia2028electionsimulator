@@ -371,6 +371,14 @@
     if (S.split) { const ic = S2.groups.findIndex(g => g.k === 'COA'), inn = S2.groups.findIndex(g => g.k === 'NAT');
       if (ic >= 0 && inn >= 0) { const f = [0.3, 0.25, 0.35, 0.15, 0.05, 0.05, 0, 0][st] || 0; out[inn] += out[ic] * f; out[ic] *= 1 - f; } }
     if (S.senBoost && S.senBoost[st]) S.senBoost[st].forEach(([g, v]) => { if (g >= 0 && g < NSg) out[g] += v * (rn ? Math.exp(rn() * 0.15 * m) : 1); });   // a new Senate ticket with no 2025 vote (e.g. a high-profile candidate)
+    if (S.pocockCSA) {
+      const pocock = S2.groups.findIndex(g => g.k === 'POC');
+      const csa = S2.groups.findIndex(g => g.k === 'CSA');
+      if (pocock >= 0 && csa >= 0) {
+        out[csa] += out[pocock];
+        out[pocock] = 0;
+      }
+    }
     const z = out.reduce((a, c) => a + c, 0) || 1; return out.map(v => v / z);
   }
   function senTrial(D, S, natG, rn, m, central) {

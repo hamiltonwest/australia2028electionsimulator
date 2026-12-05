@@ -247,11 +247,11 @@ const PRESETS={'Current polls (baseline)':s=>{},
   'One Nation implodes':s=>{SEV(s,'Candidate scandals');SEV(s,'Strong anti-One Nation preferencing');s.d[3]-=7;s.d[1]+=4;s.d[0]+=2;},
 
   'Coalition recovers':s=>{s.d[1]+=4;s.d[3]-=4;DFS(s,'chinese',-1);DFS(s,'age',1);},
-  "Turnbull's teal revolt":s=>{DFS(s,'edu',1.5);DFS(s,'rich',1);s.cind=1;[-6.5,-4,0,-11.5].forEach((v,j)=>s.d[j]+=v);s.d[GI('CSA')]+=12.9;s.ev['Coalition']=EV.find(e=>e.name==='Coalition').opts.find(o=>o.startsWith('Coalition splits'));s.ldr['Community Strong']='Malcolm Turnbull';},
+  "Turnbull's teal revolt":s=>{DFS(s,'edu',1.5);DFS(s,'rich',1);s.pocockCSA=1;s.cind=1;[-6.5,-4,0,-11.5].forEach((v,j)=>s.d[j]+=v);s.d[GI('CSA')]+=12.9;s.ev['Coalition']=EV.find(e=>e.name==='Coalition').opts.find(o=>o.startsWith('Coalition splits'));s.ldr['Community Strong']='Malcolm Turnbull';},
   'One Nation surge':s=>{s.d[3]+=5;s.d[1]-=3;s.d[0]-=2;DFS(s,'tradie',1.5);DFS(s,'mining',1.5);DFS(s,'bluec',1);},
   'Labor slumps':s=>{s.d[0]-=5;s.d[2]+=2;s.d[3]+=2;s.d[1]+=1;DFS(s,'bluec',1);DFS(s,'muslim',-1.5);DFS(s,'mort',1);},
   'Greens breakthrough':s=>{SEV(s,'Greens surge');s.d[2]+=6;s.d[0]-=3.5;DFS(s,'flats',2);DFS(s,'rent',1.5);DFS(s,'edu',1);},
-  'Teal wave 2.0':s=>{s.ldr['Community Strong']=['Monique Ryan','Allegra Spender','Zali Steggall'][Math.floor(Math.random()*3)];s.cind=1;s.cont.IND=1;s.cont.CSA=1;s.d[GI('CSA')]+=8;s.d[1]-=3;s.d[0]-=1;DFS(s,'edu',1);DFS(s,'rich',1);},
+  'Teal wave 2.0':s=>{s.ldr['Community Strong']=['Monique Ryan','Allegra Spender','Zali Steggall'][Math.floor(Math.random()*3)];s.pocockCSA=1;s.cind=1;s.cont.IND=1;s.cont.CSA=1;s.d[GI('CSA')]+=8;s.d[1]-=3;s.d[0]-=1;DFS(s,'edu',1);DFS(s,'rich',1);},
   'Coalition splits':s=>{s.split=1;s.d[1]-=1.5;s.d[3]+=1.5;},
   'One Nation and Coalition swap preferences':s=>{s.coaON=Math.min(0.9,s.coaON+0.1);s.pf.onCoa=Math.min(0.95,s.pf.onCoa+0.08);},
   'Polls badly wrong (wider uncertainty)':s=>{s.err=1.5;s.big=0.3;},
@@ -525,7 +525,7 @@ function settings(){
     rules.forEach(([m,v])=>{const r={amt:v*sg};if(m.startsWith('st:'))r.st=m.slice(3);else r.f=TR.M[m];if(TCOL[p]!=null)r.col=TCOL[p];else if(TPTY[p]!=null)r.party=TPTY[p];else return;trRules.push(r);});});};
   LP.forEach(p=>{const l=DATA.leaders.find(x=>x.name===S.ldr[p]&&x.party===p); if(!l||l.sel) return; const f=1;   // traits are lasting, so they do not fade with time to the election
     const cur=DATA.leaders.find(x=>x.party===p&&x.sel); trApply(p,l.name,f); if(cur) trApply(p,cur.name,-f); if(l.sen) Object.entries(l.sen).forEach(([st,v])=>{const k=S2.states.indexOf(st);if(k>=0)(senBoost[k]=senBoost[k]||[]).push([SK.indexOf(l.party==='Community Strong'?'CSA':l.party),v]);});});
-  return {pErr:S.pErr, d, coaON:Math.min(0.95,Math.max(0.05,coa)), errScale:err, flowScale:flow, bigP, bigX, days, trials:S.trials, seed, onBias:0, mrpW:S.mrpW, regFlows:S.regf!==0, split:!!split, demo:S.demo.filter(r=>r.amt).concat(trRules), pf:S.pf, seatAdj:TBW(), senD:S.senD, dd:!!S.dd, called:S.called, libD, natD, senBoost, seeds:seedsFor(S), lcOv:lcOvFor(S), dfac:DATA.dfac.map((f,k)=>({i:k,v:S.dfac[k],load:f.load,one:f.one})).filter(f=>f.v)};
+  return {pocockCSA:!!S.pocockCSA, pErr:S.pErr, d, coaON:Math.min(0.95,Math.max(0.05,coa)), errScale:err, flowScale:flow, bigP, bigX, days, trials:S.trials, seed, onBias:0, mrpW:S.mrpW, regFlows:S.regf!==0, split:!!split, demo:S.demo.filter(r=>r.amt).concat(trRules), pf:S.pf, seatAdj:TBW(), senD:S.senD, dd:!!S.dd, called:S.called, libD, natD, senBoost, seeds:seedsFor(S), lcOv:lcOvFor(S), dfac:DATA.dfac.map((f,k)=>({i:k,v:S.dfac[k],load:f.load,one:f.one})).filter(f=>f.v)};
 }
 let forecastId = 0, forecastWorker = null;
 let sandboxVisible = !document.documentElement.classList.contains('fr-on') && !/^#(?:campaign$|play=)/.test(location.hash);
@@ -580,6 +580,7 @@ function go(){tbMember();PENDING=false;$('sbx-run').disabled=true;$('sbx-skip').
     if (id !== forecastId) return;
     const t = performance.now();
     applySplit(options.split); applyCind(scenarioState.cind); applyName(scenarioState.cname || 0);
+    SENATE.find(s=>s.n==='David Pocock').k=scenarioState.pocockCSA?'CSA':'POC';
     runForecast(id, options, result => {
       calculating=false;
       $('sbx-skip').disabled=true;
