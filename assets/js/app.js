@@ -2202,7 +2202,7 @@ function renderArticle(){
        const trials=R.dist[2].hist.map((v,i)=>v+R.dist[csa].hist[i]).sort((a,b)=>a-b);
        const quantile=q=>trials[Math.min(trials.length-1,Math.floor(q*trials.length))];
        const colour=`color-mix(in srgb,${col(2)} 50%,${col(csa)})`;
-       return `<tr><td class="stp alliance-group" style="background:${colour}" rowspan="3"></td><td class="l" colspan="2">${wl('Progressive–Community Alliance','Teal independents')}</td><td>${nf(Math.round(vote*Wt))}</td><td>${(vote*100).toFixed(2)}%</td><td>${sw2(vote-DATA.prim25[2]-DATA.prim25[csa])}</td><td><b>${quantile(0.5)}</b></td><td>${quantile(0.05)}–${quantile(0.95)}</td><td>${seats}</td><td>${sg(seats-before)}</td></tr>`
+       return `<tr><td class="stp alliance-group" style="background:${colour}" rowspan="3"></td><td class="l" colspan="2">Progressive–Community Alliance</td><td>${nf(Math.round(vote*Wt))}</td><td>${(vote*100).toFixed(2)}%</td><td>${sw2(vote-DATA.prim25[2]-DATA.prim25[csa])}</td><td><b>${quantile(0.5)}</b></td><td>${quantile(0.05)}–${quantile(0.95)}</td><td>${seats}</td><td>${sg(seats-before)}</td></tr>`
          +members.sort((a,b)=>c[b]-c[a]).map(j=>row(j).replace('<tr>','<tr class="subrow">').replace(' colspan="2"','')).join('');
      };
      const total=j=>alliance&&j===csa?c[2]+c[csa]:c[j];
