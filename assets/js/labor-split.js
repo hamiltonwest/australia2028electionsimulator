@@ -1,6 +1,8 @@
 // Sandbox-only fictional Labor split. Dormant outside the Labor split scenario.
 (function(root){
-  const api={};
+  const api={preferenceDefaults:{plpGreens:0.80,dlpCoalition:0.84,plpDlp:0.80,dlpPlp:0.46,greensPlp:0.90,coalitionDlp:0.80}};
+  api.leaderPool=(d,fac,right)=>d.leaders.filter(l=>l.party==='Labor'&&(fac[l.name]==='LR')===right&&!l.vaultOnly&&!l.scenarioOnly);
+
   api.install=d=>{
     const g=d.groups.length,c=d.colG.length,sen=d.sen2,sg=sen.groups.length;
     api.group=g;api.column=c;api.senate=sg;d.laborColumn=c;

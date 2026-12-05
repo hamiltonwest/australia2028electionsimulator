@@ -67,6 +67,8 @@ const sandboxEdits = (() => {
     add('cind',['cind'],'Community independents','ldr');
     P.forEach((p,i)=>add('s'+i,['d',i],p.n+' primary','prim',v=>v+' pts'));
     LP.forEach((p,i)=>add('l'+i,['ldr',p],p+' leader','ldr'));
+    add('lDlp',['ldr','DemocraticLabor'],'Democratic Labor leader','ldr');
+    SPLIT_PREF_CONTROLS.forEach(([key,label])=>add('pf_'+key,['pf',key],label,'pref'));
     EV.forEach((e,i)=>add('e'+i,['ev',e.name],e.name,$('e'+i).closest('.grp').id.slice(2)));
     DATA.dfac.forEach((f,i)=>add('df_'+i,['dfac',i],f.n,'demo'));
     for(const k of Object.keys(CONT)) add('ct_'+k,['cont',k],k+' seats contested','prim');
@@ -89,7 +91,7 @@ const sandboxEdits = (() => {
     for(const entry of entries) {
       const range=entry.id && $(entry.id);
       if(!range || range.type!=='range')continue;
-      const percent=['mrp','big','coa','pfOn','pfGrn','pfInd','pfLg'].includes(range.id);
+      const percent=range.id.startsWith('pf_')||['mrp','big','coa','pfOn','pfGrn','pfInd','pfLg'].includes(range.id);
       const factor=percent?100:1,offset=range.id==='pfLg'?100*D.MC[0][1]/(D.MC[0][1]+D.MC[0][3]):0;
       const number=document.createElement('input'),reset=document.createElement('button'),tools=document.createElement('div');
       number.type='number';number.setAttribute('aria-label',entry.label+(percent?' (percent)':''));

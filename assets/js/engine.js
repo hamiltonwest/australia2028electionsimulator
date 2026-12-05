@@ -15,6 +15,18 @@
   // contenders: 0 ALP, 1 COA, 2 GRN, 3 ON, 4 the seat's lead crossbencher (column lc), 5 the strongest other minor candidate (column mm)
   const MINOR_IN = [0.06, 0.12, 0.06, 0.15, 0.12];
   const LABOR_OUT=[0.55,0.65,0.12,0.08,0.25,0.12,0],LABOR_IN=[0.55,0.40,0.08,0.24,0.25,0.18,0];
+  // Each slider sets a pairwise ratio; multi-candidate counts normalise the same weights.
+  function splitPreferenceWeight(e,j,k,D,fl){
+    const p=D.laborSplit?.preferences;if(!p)return null;
+    const ratio=v=>{v=Math.max(0.05,Math.min(0.95,v));return v/(1-v);};
+    const leftCoal=flow(0,1,k,D,fl)*0.6;
+    if(e===0&&j===6)return leftCoal*ratio(p.plpDlp);
+    if(e===0&&j===2)return leftCoal*ratio(p.plpGreens);
+    if(e===6){if(j===0)return LABOR_OUT[1]*ratio(p.dlpPlp);if(j===2)return LABOR_OUT[1]/ratio(p.dlpCoalition);return LABOR_OUT[j];}
+    if(e===2&&j===6)return flow(2,0,k,D,fl)/ratio(p.greensPlp);
+    if(e===1&&j===6)return flow(1,0,k,D,fl)*ratio(p.coalitionDlp);
+    return null;
+  }
   function count(p, lead, k, D, fl, split, lc, tr, bias) {
     lc = lc == null ? 8 : lc;
     const natShare = D.natRealignment ? p[2] / Math.max(1e-9, p[1] + p[2]) : 0;
@@ -61,6 +73,7 @@
           if (e === 3 && j === 1) w[j] *= 1 - 0.35 * natShare;
         }
         if(labor&&e===0){if(j===2)w[j]*=1.8;if(j===1)w[j]*=0.6;}
+        const configured=splitPreferenceWeight(e,j,k,D,fl);if(configured!==null)w[j]=configured;
         if (bias && j === bias.candidate) w[j] *= bias.weight;
         den += w[j];
       }
@@ -99,6 +112,7 @@
       const e=c<5?[0,1,1,2,3][c]:c===D.laborSplit.c?6:5;
       const row=c>=5?(D.colRow?.[c]?.[s.k]||D.MMR[s.k*5+D.colT[c]]):null;
       const weight=j=>{
+        const configured=splitPreferenceWeight(e,j,s.k,D,fl);if(configured!==null)return configured;
         if(e===6)return LABOR_OUT[j];if(j===6)return LABOR_IN[e];
         let w=e===5?row[j]:flow(e,j,s.k,D,fl);
         if(e===0){if(j===2)w*=1.8;if(j===1)w*=0.6;}return w;
@@ -238,6 +252,16 @@
         sen.flows[i][right]=left*(g.k==='GRN'?0.25:g.k==='COA'?5:g.k==='ALP'?6:1);
         sen.flows[right][i]=g.k==='ALP'?0.45:g.k==='COA'?0.35:g.k==='GRN'?0.04:0.015;
       });
+      const p=X.laborSplit.preferences;
+      if(p){
+        const ratio=v=>v/(1-v),coal=sen.groups.findIndex(g=>g.k==='COA'),greens=sen.groups.findIndex(g=>g.k==='GRN');
+        sen.flows[greens][right]=sen.flows[greens][0]/ratio(p.greensPlp);
+        sen.flows[coal][right]=sen.flows[coal][0]*ratio(p.coalitionDlp);
+        sen.flows[0][right]=sen.flows[0][coal]*ratio(p.plpDlp);
+        sen.flows[0][greens]=sen.flows[0][coal]*ratio(p.plpGreens);
+        sen.flows[right][0]=sen.flows[right][coal]*ratio(p.dlpPlp);
+        sen.flows[right][greens]=sen.flows[right][coal]/ratio(p.dlpCoalition);
+      }
       X.sen2=sen;
     }
     X.lgShift = pf.lg || 0;
@@ -324,6 +348,7 @@
     if(S.laborSplit){
       const {c,seats}=S.laborSplit;
       base.forEach((p,i)=>{const right=Math.max(0,Math.min(1,seats[i]));p[c]=p[0]*right;p[0]*=1-right;});
+      if(S.laborSplit.rules?.length)base.forEach((p,i)=>{base[i]=demo(p,D.seats[i].cz,S.laborSplit.rules,D.seats[i].st,D.seats[i].rg);});
       // Independent sliders for the two tickets, restricted to seats where each stands.
       const columns=[0,c],shifts=[S.laborSplit.leftShift||0,S.laborSplit.rightShift||0];
       if(shifts.some(Boolean)){

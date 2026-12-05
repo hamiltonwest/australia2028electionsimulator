@@ -109,3 +109,42 @@ test('a Democratic Labor majority is counted as a majority rather than a hung pa
   const result=engine.simulate(d,{...settings,laborSplit,seatAdj:d.seats.map((_,i)=>({i,g:api.group,amt:100}))});
   assert.equal(result.likeCount[api.group],150);assert.equal(result.pD,1);assert.equal(result.pH,0);assert.equal(result.gov.dr,1);
 });
+test('all six split preference controls produce their requested pairwise transfer ratios',()=>{
+  const {d,api,fac}=load();
+  const preferences={plpGreens:0.67,plpDlp:0.38,dlpCoalition:0.72,dlpPlp:0.61,greensPlp:0.24,coalitionDlp:0.31};
+  const laborSplit={...api.options(d,fac),preferences},model=engine.adjustFlows(d,{laborSplit});
+  const cases=[
+    ['plpGreens',[[0,10],[1,45],[3,45]],0,2,1],
+    ['plpDlp',[[0,10],[1,45],[api.column,45]],0,6,1],
+    ['dlpCoalition',[[api.column,10],[1,45],[3,45]],6,1,2],
+    ['dlpPlp',[[api.column,10],[1,45],[0,45]],6,0,1],
+    ['greensPlp',[[3,10],[0,45],[api.column,45]],2,0,6],
+    ['coalitionDlp',[[1,10],[0,45],[api.column,45]],1,6,0]
+  ];
+  for(const [key,votes,excluded,a,b] of cases){
+    const p=new Array(d.nat.length).fill(0);votes.forEach(([j,v])=>p[j]=v);const trace=[];
+    engine.count(p,1,0,model,{coaON:0.75,dCoa:0,dLG:0},false,8,trace);
+    const transfer=trace.find(t=>t.ex===excluded);
+    assert.ok(Math.abs(transfer.gain[a]/(transfer.gain[a]+transfer.gain[b])-preferences[key])<1e-10,key);
+  }
+  const senate=model.sen2,sg=api.senate,coal=senate.groups.findIndex(g=>g.k==='COA'),greens=senate.groups.findIndex(g=>g.k==='GRN');
+  const ratio=(e,a,b)=>senate.flows[e][a]/(senate.flows[e][a]+senate.flows[e][b]);
+  for(const [key,e,a,b] of [['plpGreens',0,greens,coal],['plpDlp',0,sg,coal],['dlpCoalition',sg,coal,greens],['dlpPlp',sg,0,coal],['greensPlp',greens,0,sg],['coalitionDlp',coal,sg,0]])assert.ok(Math.abs(ratio(e,a,b)-preferences[key])<1e-10,'Senate '+key);
+});
+
+test('split leader choices remain on their own side of the party split',()=>{
+  const {d,api,fac}=load(),left=api.leaderPool(d,fac,false),right=api.leaderPool(d,fac,true);
+  assert.ok(left.some(l=>l.name==='Tanya Plibersek'));assert.ok(right.some(l=>l.name==='Jim Chalmers'));
+  assert.ok(!left.some(l=>right.some(r=>r.name===l.name)));
+  assert.ok(right.every(l=>fac[l.name]==='LR'));
+});
+test('split reporting uses selected leaders without renaming sitting members in result cards',()=>{
+  const context={window:{}};vm.runInNewContext(fs.readFileSync(require.resolve('./labor-split-news'),'utf8'),context);
+  const {d,api,fac}=load(),g=api.group,counts=new Array(d.groups.length).fill(0);counts[0]=30;counts[g]=30;counts[1]=80;counts[3]=10;
+  const result=d.seats.map(s=>s.mem==='Tanya Plibersek'?0:s.mem==='Jim Chalmers'?g:1);
+  const html=context.window.LABOR_SPLIT_NEWS.render({counts,parties:d.groups,right:g,seats:d.seats,results:result,national:counts.map(v=>v/150),col:()=> '#123',portrait:()=> 'portrait.jpg',cabinet:[],incumbent:s=>fac[s.mem]==='LR'?g:0,seatName:s=>s,sub:s=>`<h4>${s}</h4>`,hero:'',closest:'<p>Anthony Albanese in Grayndler; Richard Marles in Corio.</p>',swings:'',date:'Sunday',form:null,leader:()=> 'Angus Taylor',contests:90,states:d.sen2.states,senate:{tot:new Array(d.sen2.groups.length).fill(2)},rightSenate:api.senate,leftLeader:'Tanya Plibersek',rightLeader:'Jim Chalmers',preferences:api.preferenceDefaults});
+  assert.match(html,/Tanya Plibersek's Progressive Labor Party/);assert.match(html,/Jim Chalmers's Democratic Labor Party/);
+  assert.match(html,/Plibersek and Chalmers face different tests/);
+  assert.match(html,/Anthony Albanese in Grayndler; Richard Marles in Corio/);
+  assert.match(html,/90 per cent/);assert.doesNotMatch(html,/NaN|undefined/);
+});
