@@ -231,15 +231,22 @@
     const N = D.seats.length, NG = D.NG, G = D.colG, wins = new Array(N).fill(0).map(() => new Array(NG).fill(0));
     const NATG = D.groups ? D.groups.findIndex(g => g.ab === 'NAT') : -1, SPL = !!S.split && NATG >= 0;
     // with the Coalition split, a Coalition win goes to whichever of the Liberals and Nationals leads in the seat
-    const lcOf = s => (S.lcOv && S.lcOv[s.n] != null) ? S.lcOv[s.n] : s.lc;   // lead crossbencher, e.g. an independent who has joined a party
+    const lcOf = s => S.historicalYear && D.colG[s.lc] === D.groups.findIndex(g=>g.ab==='CSA') ? 8 : (S.lcOv && S.lcOv[s.n] != null) ? S.lcOv[s.n] : s.lc;   // lead crossbencher, e.g. an independent who has joined a party
     const grp = (s, c, w, p) => { const g = w < 4 ? w : w === 4 ? G[lcOf(s)] : G[c.mm]; if (g !== 1 || !SPL || !p) return g;
       if (p[1] > 0 && p[2] > 0) return p[2] > p[1] ? NATG : 1; return p[2] > 0 || s.nr ? NATG : 1; };
     const tally = []; const cen = []; let majA = 0, majC = 0;
     const w = S.mrpW == null ? (D.mix || 0) : S.mrpW;
-    const start = D.seats.map(s => { const q = s.ex.map((v, j) => w * s.ct[j] + (1 - w) * v); const t = q.reduce((a, b) => a + b, 0); return q.map(v => v * 100 / t); });
+    const start = D.seats.map(s => { if(S.historicalYear)return s.b.slice();const q = s.ex.map((v, j) => w * s.ct[j] + (1 - w) * v); const t = q.reduce((a, b) => a + b, 0); return q.map(v => v * 100 / t); });
     // a minor party standing in seats it did not contest in 2025: seed its vote there (part of the independent vote moves across,
     // plus a starting share taken from the others, a little more from the Coalition), and lift its national base to match
     let DS = D;
+    if(S.historicalYear){
+      const nat100=Array(D.nat100.length).fill(0);let total=0;
+      start.forEach((p,i)=>{total+=D.seats[i].fv;p.forEach((v,j)=>nat100[j]+=v*D.seats[i].fv);});
+      nat100.forEach((v,j)=>nat100[j]=v/total);
+      const gNat=Array(D.NG).fill(0);nat100.forEach((v,j)=>gNat[D.colG[j]]+=v);
+      DS=Object.assign(Object.create(D),{nat100,gNat});
+    }
     if (S.seeds && S.seeds.length) {
       const add = new Array(D.nat100.length).fill(0); let W = 0;
       start.forEach((p, i) => { const s = D.seats[i]; W += s.fv; const p0 = p.slice();

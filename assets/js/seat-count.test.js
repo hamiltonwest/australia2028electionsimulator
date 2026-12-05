@@ -98,3 +98,21 @@ test('Nationals realignment changes outgoing and incoming preferences without ch
   assert.equal(changed.sen2.flows[index('ON')][nat], model.sen2.flows[index('ON')][nat] * 0.65);
   assert.notEqual(changed.sen2.flows, model.sen2.flows);
 });
+
+test('historical recreations start from recorded 2025 primaries instead of forecast seat votes', () => {
+  const window = {};
+  vm.runInNewContext(fs.readFileSync(require.resolve('./sim-data'), 'utf8'), {window});
+  const model = engine.prepare(window.SIM.DATA);
+  engine.calibrate(model);
+  const result = engine.simulate(model, {
+    historicalYear: 2025, centralOnly: true, days: 180, seed: 17,
+    coaON: model.coaON, d: Array(model.NG).fill(0), mrpW: 0
+  });
+  result.base.forEach((votes, i) => {
+    const recorded = model.seats[i].b;
+    const total = recorded.reduce((sum, v) => sum + v, 0);
+    votes.forEach((vote, column) => {
+      assert.ok(Math.abs(vote - recorded[column] / total * 100) < 1e-6);
+    });
+  });
+});
