@@ -143,7 +143,10 @@ const ORIGINAL_LEADERSHIP={
   "Katter's Australian":{'Bob Katter':{since:'5 June 2011'},'Robbie Katter':{since:'3 February 2020'}}
 };
 const originalLeadership=(party,name)=>S.campaign?null:ORIGINAL_LEADERSHIP[party]?.[name];
-const originalIncumbent=(party,name)=>originalLeadership(party,name)?.seat;
+const originalIncumbent=(party,name)=>{
+  if(!S.campaign&&S.incumbentFrydenberg&&party==='Coalition'&&name==='Josh Frydenberg')return 'Kooyong';
+  return originalLeadership(party,name)?.seat;
+};
 const originalGroup=s=>{
   const g=HELD0[s.n]?P.findIndex(p=>p.ab===HELD0[s.n]):s.inc==='IND'&&s.lc!==8?CG[s.lc]:INC[s.inc];
   return g===1&&SPLIT&&s.nr?NATI:g;
@@ -251,7 +254,7 @@ function lcOvFor(S){if(!S.cind)return null;const col=DATA.colG.indexOf(P.findInd
 function seedsFor(S){const out=[];
   if(S.cind){const col=DATA.colG.indexOf(P.findIndex(g=>g.ab==='CSA'));out.push({c:col,f:D.seats.map(s=>CINDS[s.n]?1:0),a:D.seats.map(()=>0)});}Object.entries(CONT).forEach(([ab,c])=>{let lv=(S.cont||{})[ab]||0;if(ab==='CSA'&&S.ldr['Community Strong']==='Malcolm Turnbull')lv=Math.max(lv,1);if(!lv)return;
   const colIdx=DATA.colG.indexOf(P.findIndex(g=>g.ab===ab));if(colIdx<0)return;const f=[],a=[];D.seats.forEach((s,i)=>{const r=c.seed(lv,s);f.push(r?r[0]:0);a.push(r?r[1]:0);});out.push({c:colIdx,f,a});});return out;}
-const BASE = {historicalYear:0,pocockCSA:0,greensCSA:0,spec:{}, pErr:{on:1,grn:1,ind:1}, retire:{Capricornia:1,'New England':1}, cand:{Capricornia:{g:1,q:'star',n:'Matt Canavan',top:1},Grayndler:{g:4,q:'',n:'Hannah Ferguson',top:1}}, form:{pm:-1,arr:'minority',part:-1}, regf:1, cont:{CSA:0,XEN:0,KAP:0,AUD:0}, cname:0, cind:0, called:{}, senD:{}, dd:0, d:new Array(NG).fill(0), coaON:D.coaON, trials:2000, ev:Object.fromEntries(EV.map(e=>[e.name,e.opts[0]])), mrpW:+DATA.mix.toFixed(2), split:0, err:1, big:0.1,
+const BASE = {incumbentFrydenberg:0,historicalYear:0,pocockCSA:0,greensCSA:0,spec:{}, pErr:{on:1,grn:1,ind:1}, retire:{Capricornia:1,'New England':1}, cand:{Capricornia:{g:1,q:'star',n:'Matt Canavan',top:1},Grayndler:{g:4,q:'',n:'Hannah Ferguson',top:1}}, form:{pm:-1,arr:'minority',part:-1}, regf:1, cont:{CSA:0,XEN:0,KAP:0,AUD:0}, cname:0, cind:0, called:{}, senD:{}, dd:0, d:new Array(NG).fill(0), coaON:D.coaON, trials:2000, ev:Object.fromEntries(EV.map(e=>[e.name,e.opts[0]])), mrpW:+DATA.mix.toFixed(2), split:0, err:1, big:0.1,
   demo:[{f:7,party:2,amt:0},{f:2,party:3,amt:0}], dpre:'None', dfac:DATA.dfac.map(()=>0), preset:'Current polls (baseline)', seatAdj:(()=>{const i=DATA.seats.findIndex(x=>x.n==='Capricornia');return i>=0?[{i,g:1,amt:8}]:[];})()  /* Matt Canavan's personal vote, on top of his star-candidate +3: tuned so he is a slight favourite (about 57%) in Capricornia */,
   pf:{onCoa:+(D.MC[3][1]/(D.MC[3][0]+D.MC[3][1])).toFixed(2), grnAlp:+(D.MC[2][0]/(D.MC[2][0]+D.MC[2][1]+D.MC[2][3])).toFixed(2), indAlp:+(D.MC[4][0]/(D.MC[4][0]+D.MC[4][1])).toFixed(2), lg:0, minorOn:1}, ldr:Object.fromEntries(LP.map(p=>[p,(DATA.leaders.find(l=>l.party===p&&l.sel)||DATA.leaders.find(l=>l.party===p)).name]))};
 let S = JSON.parse(JSON.stringify(BASE)), R = null, sel = null, sortKey = 'pf', sortDir = 1, seatFilter = 'all';
@@ -390,7 +393,7 @@ const PRESETS={'Current polls (baseline)':s=>{},
     DFS(s,'edu',-1);DFS(s,'chinese',-1);DFS(s,'rich',-1);SEV(s,'Moves to the centre');s.d[1]+=2;s.d[4]-=1.5;s.d[3]-=1;},
   'One Nation implodes':s=>{s.ldr['One Nation']='Barnaby Joyce';SEV(s,'Pauline Hanson retires');SEV(s,'Strong anti-One Nation preferencing');s.d[3]-=15;s.d[1]+=4;s.d[0]+=2;},
 
-  'Coalition recovers':s=>{s.d[1]+=4;s.d[3]-=4;DFS(s,'chinese',-1);DFS(s,'age',1);},
+  'Coalition recovers':s=>{s.ldr.Coalition='Josh Frydenberg';s.incumbentFrydenberg=1;s.d[1]+=4;s.d[3]-=4;DFS(s,'chinese',-1);DFS(s,'age',1);},
   "Turnbull's teal revolt":s=>{DFS(s,'edu',1.5);DFS(s,'rich',1);s.pocockCSA=1;s.cind=1;[-6.5,-4,0,-11.5].forEach((v,j)=>s.d[j]+=v);s.d[GI('CSA')]+=12.9;s.ev['Coalition']=EV.find(e=>e.name==='Coalition').opts.find(o=>o.startsWith('Coalition splits'));s.ldr['Community Strong']='Malcolm Turnbull';},
   'One Nation surge':s=>{s.d[3]+=5;s.d[1]-=3;s.d[0]-=2;DFS(s,'tradie',1.5);DFS(s,'mining',1.5);DFS(s,'bluec',1);},
   'Labor slumps':s=>{s.d[0]-=5;s.d[2]+=2;s.d[3]+=2;s.d[1]+=1;DFS(s,'bluec',1);DFS(s,'muslim',-1.5);DFS(s,'mort',1);},
@@ -1631,11 +1634,13 @@ function renderArticle(){
     const ALBO_OK=(i)=>!((i===1&&a<=94)||((i===2||i===3)&&a>=86));   // Albanese majority variants that only fit some sizes
     const pl=(n,ok,side)=>{const k=ok===true?'good':ok===false?'bad':ok,sd=side||sideOf(n),tb=XTAB[sd]||{};
       const party=sd==='L'?'Labor':sd==='C'?'Coalition':sd==='G'?'Greens':sd==='O'?'One Nation':null;
-      const retained=party&&originalLeadership(party,n)&&!DATA.leaders.some(l=>l.party===party&&l.name===n&&l.sel);
+      const retained=party&&(originalIncumbent(party,n)||(originalLeadership(party,n)&&!DATA.leaders.some(l=>l.party===party&&l.name===n&&l.sel)));
       if(retained){
         const seats=sd==='L'?a:sd==='C'?co:sd==='G'?gr:on;
         const verdict=k==='good'||k==='goodN'||k==='goodB'?'wins government':k==='oppUp'?'gains ground in opposition':k==='mid'?'faces negotiations over the next government':'faces a difficult result';
-        return `¶${n}, who has led ${PN(party==='Labor'?0:party==='Coalition'?1:party==='Greens'?2:3)} since ${originalLeadership(party,n).since}, ${verdict} with ${sN(seats)}.`;
+        const since=originalLeadership(party,n)?.since;
+        const profile=since?`who has led ${PN(party==='Labor'?0:party==='Coalition'?1:party==='Greens'?2:3)} since ${since}`:`the member for ${originalIncumbent(party,n)}`;
+        return `¶${n}, ${profile}, ${verdict} with ${sN(seats)}.`;
       }
       if(!S.campaign&&S.preset==='One Nation implodes'&&sd==='O'&&n==='Barnaby Joyce'){
         return `¶Joyce contested the Senate in New South Wales while leading One Nation's national campaign. The party finishes with ${sN(on)} in the House.`;
@@ -1650,7 +1655,12 @@ function renderArticle(){
     // good = majority (or One Nation out-polling the Coalition); bad = clear losses; hung-parliament leaders get no verdict yet
     // mid = short of a majority but in the contest (largest party, or kingmaker)
     const isCoaJ=g=>g===1||g===NATI;
-    const jf=(()=>{const v=(S.cand||{}).Kooyong;if(!v||v.n!=='Josh Frydenberg')return '';const i=D.seats.findIndex(x=>x.n==='Kooyong'),w=R.likely[i],M=seatMargin(i),hold=HELDBY0.Kooyong||D.seats[i].mem;
+    const jf=(()=>{
+      if(originalIncumbent('Coalition',C)==='Kooyong'){
+        const i=D.seats.findIndex(s=>s.n==='Kooyong'),m=seatMargin(i);
+        return isCoaJ(R.likely[i])?`¶Frydenberg retains Kooyong${m?' by '+m.m.toFixed(1)+' points':''}.`:`¶Frydenberg loses Kooyong${m?' by '+m.m.toFixed(1)+' points':''}, leaving the Liberals needing a new parliamentary leader.`;
+      }
+      const v=(S.cand||{}).Kooyong;if(!v||v.n!=='Josh Frydenberg')return '';const i=D.seats.findIndex(x=>x.n==='Kooyong'),w=R.likely[i],M=seatMargin(i),hold=HELDBY0.Kooyong||D.seats[i].mem;
       if(C==='Josh Frydenberg')return isCoaJ(w)?`¶Frydenberg also wins back Kooyong${M?` by ${M.m.toFixed(1)} points`:''}, so the Liberal leader at least has a seat in the House again.`:`¶Worse for the Liberals, their leader loses his own contest: Frydenberg falls short in Kooyong${M?` by ${M.m.toFixed(1)} points`:''}, leaving the party led from outside the House.`;
       return isCoaJ(w)?`¶Josh Frydenberg is back. The former Treasurer, who lost Kooyong to ${hold} in 2022, wins it back for the Liberals${M?` by ${M.m.toFixed(1)} points`:''}, and walks straight into the conversation about who leads the party next.`
         :!M||M.m>0.9?'':`¶Josh Frydenberg's comeback falls short. The former Treasurer, who lost Kooyong to ${hold} in 2022, fails to win it back${M?`, finishing ${M.m.toFixed(1)} points behind`:''}, and with him goes the moderates' best hope of a quick revival.`;})();
