@@ -1094,10 +1094,8 @@ function renderArticle(){
   const photoOf=j=>{const n=ld(j),GS=govSides(),pick=k=>k&&PHOTO[n+k]?PHOTO[n+k]:null;
     if(MOODPICS&&j===0&&(n==='Anthony Albanese'||n==='Richard Marles')){const r=pick(c[0]>=85?'|good':c[0]<76?'|bad':'');if(r)return r;}
     if(MOODPICS&&((j===1&&n==='Angus Taylor')||(j===3&&n==='Pauline Hanson'))){const r=pick(GS.gov===j?'|good':GS.opp===j?'':'|bad');if(r)return r;}
-    return PHOTO[n]||PHOTO[P[j].ab]||(noL(j)?null:phOf(n));};
-  const pic=j=>j===4?`<div class="portrait ind" aria-hidden="true"><span class="indtxt">IND</span></div>`
-    :photoOf(j)?`<div class="portrait"><img src="${photoOf(j)}" alt="${noL(j)?P[j].full:ld(j)}"></div>`
-    :`<div class="portrait ind" aria-hidden="true" style="background:color-mix(in srgb,${col(j)} 18%,#f4f4f2)"><span class="indtxt" style="color:${col(j)}">${P[j].ab.replace('XEN','CA')}</span></div>`;
+    return PHOTO[n]||PH_CAND;};
+  const pic=j=>`<div class="portrait"><img src="${j===4?PH_CAND:photoOf(j)}" alt="${j===4?'Independent candidates':noL(j)?P[j].full:ld(j)}"></div>`;
   const singlePic=pic;
   const boxPic=j=>alliance&&j===allianceGroup?`<div class="portrait alliance-portrait" role="img" aria-label="${ld(2)} and ${ld(allianceGroup)}"><span><img src="${photoOf(2)}" alt=""></span><span><img src="${photoOf(allianceGroup)}" alt=""></span></div>`:singlePic(j);
   const boxLeader=j=>alliance&&j===allianceGroup?`${wLeader(2)}<br>&amp; ${wLeader(j)}`:wLeader(j);
