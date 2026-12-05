@@ -251,6 +251,7 @@ const PRESETS={'Current polls (baseline)':s=>{},
   'Liberal moderates fight back':s=>{
     const moderates=DATA.leaders.filter(l=>l.party==='Coalition'&&FAC[l.name]==='LM'&&SHADOW.some(([name,,seat])=>name===l.name&&!seat.startsWith('S:')));
     s.ldr.Coalition=moderates[Math.floor(Math.random()*moderates.length)].name;
+    s.ldr.Nationals='Sam Birrell';
     DFS(s,'edu',-1);DFS(s,'chinese',-1);DFS(s,'rich',-1);SEV(s,'Moves to the centre');s.d[1]+=2;s.d[4]-=1.5;s.d[3]-=1;},
   'One Nation implodes':s=>{s.ldr['One Nation']='Barnaby Joyce';SEV(s,'Pauline Hanson retires');SEV(s,'Strong anti-One Nation preferencing');s.d[3]-=15;s.d[1]+=4;s.d[0]+=2;},
 
