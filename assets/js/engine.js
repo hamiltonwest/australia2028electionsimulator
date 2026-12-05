@@ -16,8 +16,10 @@
   const MINOR_IN = [0.06, 0.12, 0.06, 0.15, 0.12];
   function count(p, lead, k, D, fl, split, lc, tr, bias) {
     lc = lc == null ? 8 : lc;
+    const natShare = D.natRealignment ? p[2] / Math.max(1e-9, p[1] + p[2]) : 0;
+    const liberalLeak = 0.10 * p[1] * natShare;
     const MN = split ? D.leakSplit * D.splitShare * (p[1] + p[2]) : D.leak * Math.min(p[1], p[2]);
-    const t = [p[0] + 0.45 * MN, p[1] + p[2] - MN, p[3], p[4] + 0.55 * MN, lead * p[lc], 0];
+    const t = [p[0] + 0.45 * MN + liberalLeak / 2, p[1] + p[2] - MN - liberalLeak, p[3], p[4] + 0.55 * MN, lead * p[lc] + liberalLeak / 2, 0];
     const NC = p.length, CT = D.colT;
     const minors = new Array(NC).fill(0);
     for (let j = 5; j < NC; j++) minors[j] = j === lc ? (1 - lead) * p[j] : p[j];
@@ -45,6 +47,12 @@
       const w = [0, 0, 0, 0, 0, 0]; let den = 0;
       for (let j = 0; j < 6; j++) if (alive[j]) {
         w[j] = e === 5 ? (j < 5 ? mrow[j] : 0) : (j === 5 ? MINOR_IN[e] : flow(e, j, k, D, fl));
+        // A separate Nationals ticket favours Labor and independents, and receives
+        // fewer One Nation preferences. Weight the joint contender by its local mix.
+        if (natShare > 0) {
+          if (e === 1 && (j === 0 || j === 4)) w[j] *= 1 + 0.5 * natShare;
+          if (e === 3 && j === 1) w[j] *= 1 - 0.35 * natShare;
+        }
         if (bias && j === bias.candidate) w[j] *= bias.weight;
         den += w[j];
       }
@@ -180,6 +188,19 @@
       const sc = r => { const q = r.slice(); const t0 = q.reduce((a, b) => a + b, 0); q[3] *= m; const t1 = q.reduce((a, b) => a + b, 0); return q.map(v => v * t0 / t1); };
       X.MMR = D.MMR.map(sc);
       if (D.colRow) X.colRow = D.colRow.map(rr => rr ? rr.map(sc) : rr);
+    }
+    if (pf.natRealignment != null) {
+      X.natRealignment = !!pf.natRealignment;
+      if (X.natRealignment && D.sen2) {
+        X.sen2 = {...D.sen2, flows:D.sen2.flows.map(row=>row.slice())};
+        const groups=D.sen2.groups, nat=groups.findIndex(g=>g.k==='NAT');
+        if (nat >= 0) {
+          groups.forEach((g,i)=>{
+            if (['ALP','INDO','POC','CSA'].includes(g.k)) X.sen2.flows[nat][i] *= 1.5;
+            if (['COA','ON'].includes(g.k)) X.sen2.flows[i][nat] *= 0.65;
+          });
+        }
+      }
     }
     X.lgShift = pf.lg || 0;
     return X;

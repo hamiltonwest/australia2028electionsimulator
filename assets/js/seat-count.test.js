@@ -68,3 +68,33 @@ test('Pocock joins the CSA Senate ticket only when the scenario enables the merg
   assert.ok(result.won[csa] > 0);
   assert.deepEqual(engine.senShares(model, {}, model.prim25, act, null, 0), original);
 });
+
+test('Nationals realignment changes outgoing and incoming preferences without changing the base model', () => {
+  const window = {};
+  vm.runInNewContext(fs.readFileSync(require.resolve('./sim-data'), 'utf8'), {window});
+  const model = engine.prepare(window.SIM.DATA);
+  const changed = engine.adjustFlows(model, {natRealignment: 1});
+  const flows = {coaON: 0.7, dCoa: 0, dLG: 0};
+  const trace = (data, votes) => {
+    const rounds = [];
+    const p = Array(model.colG.length).fill(0);
+    Object.entries(votes).forEach(([column, vote]) => { p[column] = vote; });
+    engine.count(p, 1, 0, data, flows, false, 8, rounds);
+    return rounds;
+  };
+  const outgoing = trace(model, {0:30, 2:10, 4:40, 8:20}).find(r => r.ex === 1);
+  const outgoingChanged = trace(changed, {0:30, 2:10, 4:40, 8:20}).find(r => r.ex === 1);
+  for (const candidate of [0, 4]) assert.ok(outgoingChanged.gain[candidate] > outgoing.gain[candidate]);
+  const incoming = trace(model, {0:45, 2:30, 4:10, 8:15}).find(r => r.ex === 3);
+  const incomingChanged = trace(changed, {0:45, 2:30, 4:10, 8:15}).find(r => r.ex === 3);
+  assert.ok(incomingChanged.gain[1] < incoming.gain[1]);
+  const mixed = trace(model, {0:30, 1:10, 2:30, 4:10, 8:20})[0];
+  const mixedChanged = trace(changed, {0:30, 1:10, 2:30, 4:10, 8:20})[0];
+  assert.ok(mixedChanged.t[1] < mixed.t[1]);
+  const index = key => model.sen2.groups.findIndex(g => g.k === key);
+  const nat = index('NAT');
+  assert.equal(changed.sen2.flows[nat][index('ALP')], model.sen2.flows[nat][index('ALP')] * 1.5);
+  assert.equal(changed.sen2.flows[index('COA')][nat], model.sen2.flows[index('COA')][nat] * 0.65);
+  assert.equal(changed.sen2.flows[index('ON')][nat], model.sen2.flows[index('ON')][nat] * 0.65);
+  assert.notEqual(changed.sen2.flows, model.sen2.flows);
+});
