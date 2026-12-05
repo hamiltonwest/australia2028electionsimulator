@@ -164,3 +164,30 @@ test('split presentation keeps DLP immediately after PLP without dropping other 
     else assert.deepEqual(arranged,ids);
   }
 });
+
+test('the dated split timeline ends with reunion under a different surviving leader from the larger party',()=>{
+  const context={window:{}};vm.runInNewContext(fs.readFileSync(require.resolve('./labor-split-news'),'utf8'),context);
+  const api=context.window.LABOR_SPLIT_NEWS,{d,api:split}=load(),g=split.group;
+  const base={right:g,counts:new Array(d.groups.length).fill(0),national:new Array(d.groups.length).fill(0),parties:d.groups,seats:d.seats,results:d.seats.map(()=>1),incumbent:()=>0,cabinet:[['Richard Marles'],['Jim Chalmers'],['Mark Butler'],['Tony Burke']],leftLeader:'Anthony Albanese',rightLeader:'Richard Marles',leader:()=> 'Angus Taylor',electionDate:Date.UTC(2028,4,20),senate:{tot:[]},rightSenate:split.senate,
+    reunionCandidates:[{name:'Anthony Albanese',party:0,survives:true,house:true},{name:'Richard Marles',party:g,survives:true,house:true},{name:'Mark Butler',party:0,survives:true,house:true},{name:'Jim Chalmers',party:g,survives:true,house:true},{name:'Tony Burke',party:g,survives:true,house:true},{name:'Chris Bowen',party:g,survives:false,house:true}]};
+  for(const [left,right,expected,party] of [[45,30,'Mark Butler',0],[20,40,'Jim Chalmers',g]]){
+    const o={...base,counts:base.counts.slice()};o.counts[0]=left;o.counts[g]=right;o.counts[1]=150-left-right;
+    const reunion=api.reunion(o),events=api.timeline({...o,reunion});
+    assert.equal(reunion.name,expected);assert.equal(reunion.party,party);assert.ok(reunion.survives);
+    assert.equal(events[0].date,'Election night');assert.ok(events.slice(1).every(event=>/\d/.test(event.date)));
+    assert.ok(events.every((event,i)=>!i||event.day>=events[i-1].day));
+    assert.match(events.at(-1).text,/formally reunite as the Australian Labor Party/);assert.ok(events.at(-1).text.includes(expected));
+    assert.ok(events.some(event=>event.text.includes('Yarralumla')));assert.ok(events.some(event=>event.text.includes('1 July')&&/1 July?$/.test(event.date.replace(',', ''))));
+  }
+  const changed={...base,counts:base.counts.slice(),rightLeader:'Jim Chalmers'};changed.counts[g]=45;changed.counts[0]=30;changed.counts[1]=75;
+  assert.notEqual(api.reunion(changed).name,'Jim Chalmers');
+});
+
+test('split-only controls and model settings require the Labor splits preset and remain disabled in campaign',()=>{
+  const source=fs.readFileSync(require.resolve('./app'),'utf8'),line=source.split('\n').find(line=>line.startsWith('const isLaborSplit='));
+  const check=state=>vm.runInNewContext(line+'\nisLaborSplit(state)',{state});
+  assert.equal(check({preset:'Labor splits',laborSplit:1}),true);
+  assert.equal(check({preset:'Greens breakthrough',laborSplit:1}),false);
+  assert.equal(check({preset:'Current polls (baseline)',laborSplit:0}),false);
+  assert.equal(check({preset:'Labor splits',laborSplit:1,campaign:true}),false);
+});

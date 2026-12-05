@@ -283,9 +283,12 @@
 .ls-leader>img{width:90px;aspect-ratio:3/4;object-fit:cover;object-position:center top;flex-shrink:0}
 .ls-leader .news-p{margin-top:0}
 .ls-report .tablewrap{overflow-x:auto}
-.ls-report th,.ls-report td{text-align:right}
-.ls-report th:first-child{text-align:left}
+.ls-state-table th,.ls-state-table td{text-align:right}
+.ls-state-table th:first-child{text-align:left}
 @media(max-width:700px){.ls-leaders{grid-template-columns:1fr}.ls-leader>img{width:76px}}
 .ls-assigned-leader{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0}
 /* Both split tickets keep the ALP wordmark; their badge backgrounds carry the party colour. */
 .ldlogo.lg-plp img,.ldlogo.lg-dlp img{width:36px;height:auto}
+
+/* Layout displays must never reveal controls that belong to another scenario. */
+[data-labor-split-only][hidden]{display:none!important}

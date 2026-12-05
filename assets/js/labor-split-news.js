@@ -1,6 +1,43 @@
 // XYZ News copy for the fictional Labor split, written against this run's declared count.
 (function(root){
-  root.LABOR_SPLIT_NEWS={render(o){
+  function reunion(o){
+    const g=o.right,c=o.counts,sen=o.senate?.tot||[],sg=o.rightSenate;
+    const left=c[0],right=c[g],votes=o.national||[];
+    const side=right>left?g:left>right?0:(votes[g]||0)>(votes[0]||0)?g:(votes[g]||0)<(votes[0]||0)?0:(sen[sg]||0)>(sen[0]||0)?g:0;
+    const excluded=new Set([o.leftLeader||'Anthony Albanese',o.rightLeader||'Richard Marles']);
+    const candidates=(o.reunionCandidates||o.seats.map((seat,i)=>({name:seat.mem,party:o.incumbent(seat),seat:seat.n,house:true,survives:o.results[i]===o.incumbent(seat)})))
+      .filter(person=>person.party===side&&person.survives&&!excluded.has(person.name));
+    const cabinet=new Map(o.cabinet.map(([name],i)=>[name,i]));
+    const priority=person=>(cabinet.has(person.name)?0:2)+(person.house?0:1);
+    candidates.sort((a,b)=>priority(a)-priority(b)||(cabinet.get(a.name)??999)-(cabinet.get(b.name)??999)||a.name.localeCompare(b.name));
+    let candidate=candidates[0];
+    if(!candidate)candidate=(o.reunionAlternatives||[]).find(person=>person.party===side&&!excluded.has(person.name));
+    const tied=left===right;
+    return {party:side,partyName:side===0?'Progressive Labor':'Democratic Labor',name:candidate?.name||'a new leader from '+(side===0?'Progressive Labor':'Democratic Labor'),house:!!candidate?.house,survives:!!candidate?.survives,seats:left+right,tied};
+  }
+  function timeline(o){
+    const c=o.counts,g=o.right,rank=c.map((n,i)=>[n,i]).sort((a,b)=>b[0]-a[0]),top=rank[0][1],majority=c[top]>=76;
+    const r=o.reunion||reunion(o),election=new Date(o.electionDate??new Date(2028,4,20).getTime()),date=new Date(Date.UTC(election.getFullYear(),election.getMonth(),election.getDate())),events=[];
+    const leader=i=>i===0?(o.leftLeader||'Anthony Albanese'):i===g?(o.rightLeader||'Richard Marles'):o.leader(i);
+    const elected=o.form?.pm??top,pm=leader(elected),party=o.parties[elected].n;
+    events.push({day:0,text:majority?`${pm} claims victory for ${party}; the two Labor parties begin taking stock of the split`:`Hung parliament: ${party} finishes first; talks over confidence and supply begin`});
+    if(!majority){events.push({day:2,text:`${o.leftLeader||'Anthony Albanese'} remains caretaker Prime Minister while the parties test the numbers`});events.push({day:3,text:'Formal talks with the crossbench begin in Canberra; the two Labor negotiating teams meet separately'});events.push({day:10,text:'Party leaders tell the Governor-General who can win a confidence vote'});}
+    events.push({day:6,text:'Progressive Labor and Democratic Labor hold separate party-room meetings; MPs press both leaderships to begin talks on reuniting Labor'});
+    events.push({day:majority?9:17,text:majority?`The ${party} ministry is sworn in at Government House, Yarralumla`:'Earliest likely date for a minority ministry to be sworn in at Government House, Yarralumla, once confidence-and-supply terms are settled'});
+    events.push({day:19,text:'The AEC declares the last seats; recounts in the closest contests'});
+    events.push({day:40,text:'The 49th Parliament opens: MPs sworn in, the Speaker elected, the first Question Time'});
+    let july=Date.UTC(date.getUTCFullYear(),6,1);if(july<=date.getTime())july=Date.UTC(date.getUTCFullYear()+1,6,1);
+    const senateDay=o.doubleDissolution?40:Math.round((july-date.getTime())/86400000);
+    events.push({day:senateDay,text:o.doubleDissolution?'All 76 senators take their seats':'The new senators take their seats on 1 July'});
+    const end=Math.max(70,senateDay+14);
+    events.push({day:49,text:`The two Labor parties agree on reunification terms: one caucus, one membership and a fresh leadership ballot. ${r.partyName} ${r.tied?'wins the right to nominate the new leader after the parties finish level on House seats':'has the larger House contingent and will supply the new leader'}`});
+    events.push({day:end-7,text:`Members endorse the reunion agreement; ${r.name} emerges as the agreed candidate, with both election leaders standing aside`});
+    const laborGoverns=(majority||!!o.form)&&(elected===0||elected===g);
+    const succession=laborGoverns?(r.house&&r.survives?` The reunited caucus backs ${r.name} to succeed ${pm} as Prime Minister.`:' A House seat would have to be found before the new leader could take over as Prime Minister.'):r.seats>=76?' The reunited party now has the numbers for a majority and seeks a confidence vote.':'';
+    events.push({day:end,text:`Progressive Labor and Democratic Labor formally reunite as the Australian Labor Party. <b>${r.name}</b>, from ${r.partyName}, is elected leader of the reunited Labor party${r.seats?`, bringing ${r.seats} House MPs back into one caucus`:''}.${succession}`});
+    return events.sort((a,b)=>a.day-b.day).map(event=>{const when=new Date(date);when.setUTCDate(when.getUTCDate()+event.day);return {...event,date:event.day===0?'Election night':when.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})};});
+  }
+  root.LABOR_SPLIT_NEWS={reunion,timeline,render(o){
     const {counts:c,parties:P,right:g,seats,results,col,portrait,cabinet,incumbent,seatName,sub,hero,closest,swings,date,form}=o;
     const leftName=o.leftLeader||'Anthony Albanese',rightName=o.rightLeader||'Richard Marles',surname=name=>name.split(' ').at(-1);
     const rename=text=>text.replace(/Anthony Albanese/g,()=>leftName).replace(/Richard Marles/g,()=>rightName).replace(/\bAlbanese\b/g,()=>surname(leftName)).replace(/\bMarles\b/g,()=>surname(rightName));
@@ -62,12 +99,15 @@
     const vote=o.national;
     const voting=`Progressive Labor takes ${(vote[0]*100).toFixed(1)} per cent of first preferences and Democratic Labor ${(vote[g]*100).toFixed(1)} per cent. Their combined ${(100*(vote[0]+vote[g])).toFixed(1)} per cent did not arrive as a single bloc in the count: each party had to survive long enough to receive the other’s preferences.`;
     const inShort=[`${party(top)} wins ${seatCount(c[top])}${majority?', enough for a majority':'; Parliament is hung'}.`,`Progressive Labor wins ${left}; Democratic Labor wins ${right}.`,lost.length?lost.join('; ')+'.':`${leftName} leads Progressive Labor${albo?', '+(albo.held?'retaining':'losing')+' '+albo.name:''}; ${rightName} leads Democratic Labor${marles?', '+(marles.held?'retaining':'losing')+' '+marles.name:''}.`];
+    const reunified=reunion(o);
+    const datedTimeline=timeline({...o,reunion:reunified});
     const next=majority?`${leader(top)} will begin forming a ministry. ${top!==0&&top!==g?'Both Labor parties must decide how to organise themselves in Opposition.':'The other Labor party must decide how to deal with a government led by its former colleagues.'}`:
       'Party leaders will seek assurances on confidence and supply. An agreement between former colleagues would need to be negotiated; the split is still real even after the votes are counted.';
     const stateRows=o.states.map(st=>{const indices=seats.map((s,i)=>s.st===st?i:-1).filter(i=>i>=0),n=j=>indices.filter(i=>results[i]===j).length;return `<tr><th>${seatName(st)}</th><td>${n(0)}</td><td>${n(g)}</td><td>${n(1)}</td><td>${indices.length-n(0)-n(g)-n(1)}</td></tr>`;}).join('');
-    const stateCard=`<div class="mcard sbcard"><div class="mkick">State by state</div><div class="mh">Where the two Labor parties won</div><div class="tablewrap"><table><thead><tr><th>State</th><th>Progressive</th><th>Democratic</th><th>Coalition</th><th>Others</th></tr></thead><tbody>${stateRows}</tbody></table></div></div>`;
+    const stateCard=`<div class="mcard sbcard"><div class="mkick">State by state</div><div class="mh">Where the two Labor parties won</div><div class="tablewrap"><table class="dtable ls-state-table"><thead><tr><th>State</th><th>Progressive</th><th>Democratic</th><th>Coalition</th><th>Others</th></tr></thead><tbody>${stateRows}</tbody></table></div></div>`;
     const note='This is a fictional split scenario. The new parties, contested seats, division of the Labor vote and preference settings are modelling judgements, not polling for these parties. Seat changes use the sitting MPs allocated between the two parties. For primary-vote swings, Progressive Labor is treated as Labor’s successor and is compared with the full 2025 Labor vote; Democratic Labor starts from zero.';
-    const report=`<div class="news-in ls-report"><h3 class="news-h">${rename(headline)}</h3><p class="news-by">By elections analyst <b>Josh Kaur</b> and political correspondent <b>Priya Nair</b></p><span class="news-tag">Federal Election 2028</span><p class="news-time">Published <b>${date}</b></p>
+    const report=`<div class="news-in ls-report"><h3 class="news-h">${rename(headline)}</h3>${o.byline||'<p class="news-by"><span>By elections analyst <b>Josh Kaur</b> and political correspondent <b>Priya Nair</b></span></p>'}<span class="news-tag">Federal Election 2028</span><p class="news-time">${o.timestamp||`Posted <b>${date}</b>`}</p>
+      ${o.heroImage?`<figure class="news-fig"><img src="${o.heroImage}" alt="The House of Representatives chamber at Parliament House, Canberra"><figcaption>The new Parliament will sit in the House of Representatives chamber at Parliament House, Canberra. <i>(Photo: Wikimedia Commons)</i></figcaption></figure>`:''}
       <div class="news-short"><h4 class="ns-h">In short:</h4><ul>${inShort.map(t=>`<li>${t}</li>`).join('')}</ul><h4 class="ns-h">What's next?</h4>${p(next)}</div>
       ${paragraphs([lead,rename(numbers),voting])}${hero}
       ${sub('The argument that became an election')}${paragraphs([rename(policy),pref])}
@@ -75,7 +115,7 @@
       ${sub('Where the preferences went')}${paragraphs([rename(flow)])}${closest}${swings}${stateCard}
       ${sub(rename('Albanese and Marles face different tests'))}<div class="ls-leaders">${leaders}</div>
       ${sub('Who can form a government?')}${paragraphs([rename(talks)])}
-      <div class="mcard tlcard"><div class="mkick">The days ahead</div><div class="mh">What happens next</div><ol class="tl"><li><b>The count</b><span>The declared seat results establish the numbers each party takes into Parliament.</span></li><li><b>The party rooms</b><span>Progressive Labor and Democratic Labor meet separately to settle their leadership and negotiating positions.</span></li><li><b>${majority?'A new ministry':'Confidence and supply'}</b><span>${next}</span></li><li><b>The Senate</b><span>The government must find its votes across a chamber in which the old Labor ticket has also split.</span></li></ol></div>
+      <div class="mcard tlcard"><div class="mkick">The days ahead</div><div class="mh">What happens next</div><ol class="tl">${datedTimeline.map(event=>`<li><b>${event.date}</b><span>${event.text}</span></li>`).join('')}</ol></div>
       ${sub('The Senate has split too')}${paragraphs([senText,senTransfers])}
       <p class="news-note">${note} A simulated report; XYZ News and its reporters are fictional.</p></div>`;
     return report;
