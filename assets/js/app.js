@@ -252,7 +252,7 @@ const PRESETS={'Current polls (baseline)':s=>{},
     const moderates=DATA.leaders.filter(l=>l.party==='Coalition'&&FAC[l.name]==='LM'&&SHADOW.some(([name,,seat])=>name===l.name&&!seat.startsWith('S:')));
     s.ldr.Coalition=moderates[Math.floor(Math.random()*moderates.length)].name;
     DFS(s,'edu',-1);DFS(s,'chinese',-1);DFS(s,'rich',-1);SEV(s,'Moves to the centre');s.d[1]+=2;s.d[4]-=1.5;s.d[3]-=1;},
-  'One Nation implodes':s=>{s.ldr['One Nation']='Barnaby Joyce';SEV(s,'Pauline Hanson retires');SEV(s,'Strong anti-One Nation preferencing');s.d[3]-=7;s.d[1]+=4;s.d[0]+=2;},
+  'One Nation implodes':s=>{s.ldr['One Nation']='Barnaby Joyce';SEV(s,'Pauline Hanson retires');SEV(s,'Strong anti-One Nation preferencing');s.d[3]-=15;s.d[1]+=4;s.d[0]+=2;},
 
   'Coalition recovers':s=>{s.d[1]+=4;s.d[3]-=4;DFS(s,'chinese',-1);DFS(s,'age',1);},
   "Turnbull's teal revolt":s=>{DFS(s,'edu',1.5);DFS(s,'rich',1);s.pocockCSA=1;s.cind=1;[-6.5,-4,0,-11.5].forEach((v,j)=>s.d[j]+=v);s.d[GI('CSA')]+=12.9;s.ev['Coalition']=EV.find(e=>e.name==='Coalition').opts.find(o=>o.startsWith('Coalition splits'));s.ldr['Community Strong']='Malcolm Turnbull';},
