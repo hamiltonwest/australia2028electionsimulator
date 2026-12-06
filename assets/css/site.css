@@ -1623,3 +1623,5 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 @media (max-width:860px){.chmini{flex:none;container-type:normal;padding-bottom:4px}.cm-foot{margin-top:4px}}
 .cm-sk em{font-style:normal}
 @media (max-width:860px){.cm-note{white-space:normal;font-size:.66rem}}
+/* Coalition always takes a full row, so the key does not change height when the count finishes */
+#legend>span[data-g="1"]{grid-column:1/-1}

@@ -1142,9 +1142,9 @@ function chMini(){const box=$('chmini');if(!box)return;
     <button type="button" class="cm-x" aria-label="Close seat snapshot">×</button></div>
     <div class="cm-res"><div class="cm-two"><span><i style="background:${cw}"></i>${mapName(s,w,base)} <b>${share.toFixed(1)}%</b></span><span>${mapName(s,sm.r,base)} <b>${(50-sm.m).toFixed(1)}%</b><i style="background:${cr}"></i></span></div>
     <div class="seat-result-bar" aria-hidden="true" style="background:${cr}"><i style="width:${share}%;background:${cw}"></i></div></div>
-    <div class="cm-foot"><span class="cm-note">${stN(s.st)} · ${bandOf(sm.m)} · <span style="white-space:nowrap"><span style="white-space:nowrap">${Math.abs(sm.m).toFixed(1)}-pt margin</span></span></span><button type="button" class="cm-go">Full seat on the map <i aria-hidden="true">→</i></button></div>`;
+    <div class="cm-foot"><span class="cm-note">${stN(s.st)} · ${bandOf(sm.m)} · <span style="white-space:nowrap"><span style="white-space:nowrap">${Math.abs(sm.m).toFixed(1)}-pt margin</span></span></span><button type="button" class="cm-go">Full seat details <i aria-hidden="true">→</i></button></div>`;
   box.querySelector('.cm-x').onclick=()=>{CHMINI=null;chMini();};
-  box.querySelector('.cm-go').onclick=()=>{sel=i;render();if(MAPZOOM)MAPZOOM(s.n);$('h-map').scrollIntoView({behavior:ANIM?'smooth':'auto',block:'start'});};}
+  box.querySelector('.cm-go').onclick=()=>{sel=i;render();if(MAPZOOM)MAPZOOM(s.n);const t=$('seatcard')||$('h-map');t.scrollIntoView({behavior:ANIM?'smooth':'auto',block:'start'});};}
 function seat(){
   const c=$('seatcard'); if(sel===null){c.innerHTML='<h2 id="h-seat">Select a Seat</h2><p class="sub">Choose a seat on the map, in Seats to watch or in the full list to see that seat’s odds and first-preference estimate.</p>';return;}
   const previousDetails = new Map();
@@ -2911,7 +2911,7 @@ function liveRender(){if(!REPLAY)return;const R0=REPLAY.R0;R=liveR();try{chamber
     {// odds tiles move from the pre-election chance towards the result as seats are called; a party past 76 is certain
      const c=R.likeCount,f=Math.pow(REPLAY.done.size/150,1.6),cw=c[0]>=76?'A':c[DLPI]>=76?'D':(c[1]+(SPLIT?c[NATI]:0))>=76?'C':null,fin=R0.likeCount,out=fin[0]>=76?'A':fin[DLPI]>=76?'D':(fin[1]+(SPLIT?fin[NATI]:0))>=76?'C':'H',
        pv=k=>cw?(cw===k?1:0):R0['p'+k]*(1-f)+(out===k?1:0)*f;tickTo($('pA'),pct(pv('A')));if(isLaborSplit())tickTo($('pD'),pct(pv('D')));tickTo($('pH'),pct(pv('H')));tickTo($('pC'),pct(pv('C')));}
-    $('legend').innerHTML=ORD.filter(j=>j<5||R.likeCount[j]>0).map(j=>`<span data-g="${j}" tabindex="0" role="button" aria-pressed="${HLG===j}" class="${HLG===j?'on':''}"><i class="sw" style="background:${col(j)}"></i><span class="lgn">${P[j].n}</span><b class="num">${R.likeCount[j]}</b></span>`).join('');}finally{R=R0;}}
+    $('legend').innerHTML=ORD.filter(j=>j<5||R0.likeCount[j]>0).map(j=>`<span data-g="${j}" tabindex="0" role="button" aria-pressed="${HLG===j}" class="${HLG===j?'on':''}"><i class="sw" style="background:${col(j)}"></i><span class="lgn">${P[j].n}</span><b class="num">${R.likeCount[j]}</b></span>`).join('');}finally{R=R0;}}
 // when each seat is called on the night (minutes after midnight AEST): polls close by state, safe seats first, the closest last
 function callPlan(){const CL={NSW:1080,VIC:1080,QLD:1080,TAS:1080,ACT:1080,SA:1110,NT:1110,WA:1200},h=s=>{let x=0;for(const ch of s)x=(x*31+ch.charCodeAt(0))%997;return x/997;},T1=1470;
   return D.seats.map((s,i)=>{const M=seatMargin(i),m=M?M.m:0,hh=h(s.n),h2=h(s.n+'x');
