@@ -973,7 +973,7 @@ function boothMap(id,s,tries){
     const bc=ab=>ab==='IND'?'#0f8f9e':DOPCOL(ab),[W,R]=q.f,cw=bc(W[1]),cr=bc(R[1]),mx=Math.max(...q.b.map(x=>x[2]));
     box.hidden=false;const sv=vt.querySelector('.bwrap');if(sv)sv.hidden=true;
     const m=vt._lm=L.map(box,{scrollWheelZoom:true,tap:true,zoomSnap:.25});
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors © CARTO'}).addTo(m);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(m);
     vt._mk=[];const pts=[];
     q.b.forEach((x,i)=>{if(x[0]==null||x[1]==null)return;const d=(x[3]-500)/500;
       const c=L.circleMarker([x[0],x[1]],{radius:4+11*Math.sqrt(x[2]/mx),color:'#fff',weight:1,fillColor:d>=0?cw:cr,fillOpacity:.35+.6*Math.min(1,Math.abs(d)*2.2)}).addTo(m);
