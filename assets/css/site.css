@@ -1412,3 +1412,33 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 .fo-src{font:11px/1.35 var(--mono);color:var(--muted);opacity:.85}
 @media (max-width:700px){.fo-trio{column-gap:18px;grid-template-columns:repeat(3,minmax(0,auto))}.fo-p b{font-size:20px}.fo-l{font-size:9.5px;letter-spacing:.05em}}
 @media (max-width:700px){.fo-seats{gap:2px 9px;font-size:10.5px}.fo-seats b{font-size:12px}}
+/* House seat legend: aligned rows, name left, count right */
+#legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:0 22px;margin-top:14px;border-top:1px solid var(--rule,#cfc4ab)}
+#legend>span{display:grid;grid-template-columns:14px minmax(0,1fr) auto;column-gap:10px;align-items:center;margin:0!important;padding:9px 6px;border:0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.2}
+#legend>span:has(.cbk){grid-column:1/-1}
+#legend .sw{display:block;width:12px;height:12px;margin:0}
+#legend b{margin:0;font-size:19px;line-height:1;text-align:right;font-variant-numeric:tabular-nums}
+#legend .cbk{grid-column:2/-1;font-size:12.5px;color:var(--muted);margin-top:3px}
+#legend>span[data-g]:hover,#legend>span[data-g].on{transform:none;border-bottom-color:var(--line)}
+.sbx .range-editor input[type=number]{border-bottom:0!important;padding:2px 3px;box-shadow:none}
+.sbx .range-editor input[type=number]:focus{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.sbx .range-editor{align-self:center}
+.sbx .ctl .range-editor input[type=number]{line-height:1.2;height:24px}
+.sbx summary .ic-dice{width:1.1em;height:1.1em}
+/* Today's Forecast label: centred box, equal padding, icon on the text's centreline */
+.fo-k{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:8px 14px;line-height:1}
+.fo-k .info-b{display:inline-flex;align-items:center;justify-content:center;margin:0;vertical-align:0;width:18px;height:18px}
+.fo-k .info-b .ic{width:16px;height:16px;vertical-align:0;margin:0}
+@media (max-width:700px){
+  .fr-odds{justify-items:center;text-align:center}
+  .fo-k{justify-self:center}
+  .fo-v{justify-items:center;width:100%}
+  .fo-trio{justify-content:center;text-align:center}
+  .fo-p{align-items:center}
+  .fo-seats{justify-content:center}
+  .fo-src{text-align:center}
+}
+.wrap>.mast+.panel.lead{margin-top:-14px}
+.lead-copy{gap:10px}
+#forecast-source{margin-top:-4px}
+@media (min-width:861px){#forecast-source{margin-top:0}}
