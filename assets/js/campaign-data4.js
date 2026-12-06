@@ -249,9 +249,9 @@
       E('Get tougher on Chinese investment.', 'Tehan gets tough on investment', { r: { OUT: 0.4, RUR: -0.3 } })]],
     ['STEADY_AS_SHE_GOES', 'Steady as She Goes', 'As Dan Tehan, form government with clean costings and no backflips.', (st, r) => won(st, r) && st.flags.includes('PASSED_PBO_CLEAN') && !st.backflips, 'hand']);
 
-  LD({ id: 'scott_morrison', name: 'Scott Morrison', party: 'LNP', inc: false, cb: true, votes0: 33, mates: ['Josh Frydenberg', 'Matt Canavan'], deb: 1, pp: 1, unityAdj: -12,
+  LD({ id: 'scott_morrison', name: 'Scott Morrison', party: 'LNP', inc: false, cb: true, votes0: 24, mates: ['Josh Frydenberg', 'Matt Canavan'], deb: 1, pp: 1, unityAdj: -20, unityDrift: -2,
       plus: ['The 2019 Upset', '+1 Political Power a turn; outer-suburban gains land 10% harder; +1 on economy checks.'], debTag: { ECONOMY: 1 }, pos: { all: 0.65, r: { OUT: 1.1 } },
-      minus: ['Trust Deficit', 'Starts the spill on 33%; 12 less unity; scandal setbacks hit 45% harder; teal-seat preferences 3 points weaker. Robodebt and Hawaii baggage: your gains land 35% weaker and setbacks hit 45% harder.'], neg: { all: 1.45, tag: { CRISIS: 1.45 } }, pfMinus: { ind: -3 } },
+      minus: ['Trust Deficit', 'Starts the spill on 24%; 20 less unity, drifting down 2 a turn; scandal setbacks hit 45% harder; teal-seat preferences 3 points weaker. Robodebt and Hawaii baggage: your gains land 35% weaker and setbacks hit 45% harder.'], neg: { all: 1.45, tag: { CRISIS: 1.45 } }, pfMinus: { ind: -3 } },
     [5, 'Spend the last day in hi-vis on a Sydney building site, then at a suburban barbecue.', 'Morrison’s hi-vis final day', { r: { OUT: 1.2 }, m: 2 }],
     [3, 'Declare that you would take on extra ministries yourself again to get things done.', 'Morrison would run extra ministries', ['d', 4, { o: 0.3 }, { o: -1.3, r: { IN: -1.2 }, m: -3, u: -5 }]],
     ['The Weekend Away', 'A bushfire breaks out while you are on a long-planned family weekend away.', 'CRISIS', [

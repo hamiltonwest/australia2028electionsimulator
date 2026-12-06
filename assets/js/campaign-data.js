@@ -20,10 +20,10 @@ window.CAMPAIGN_DATA = (() => {
   // ---- leaders. Vote effects come from each leader's traits in traits.js (the sandbox's trait system takes precedence);
   // perks here are campaign-only mechanics: Political Power per turn, debate skill, caucus unity and special rules.
   const leaders = [
-    { id: 'anthony_albanese', name: 'Anthony Albanese', party: 'ALP', inc: true, mates: ['Richard Marles'], deb: 1, pp: 5, unity: 72,
-      plus: ['Incumbency Machine', '+5 Political Power a turn; the Medicare and PBS blitz costs 25% less. Prime ministerial command: your gains land 5% harder and setbacks hit 5% softer.'], pos: { all: 1.05 },
+    { id: 'anthony_albanese', name: 'Anthony Albanese', party: 'ALP', inc: true, mates: ['Richard Marles'], deb: 2, pp: 6, unity: 72,
+      plus: ['Incumbency Machine', 'Debate skill 2; +6 Political Power a turn; the Medicare and PBS blitz costs 25% less. Prime ministerial command: your gains land 25% harder and setbacks hit 15% softer.'], pos: { all: 1.25 },
       minus: ['Third-Term Fatigue', 'Cost-of-living and housing setbacks hit 20% harder.'],
-      neg: { all: 0.95, tag: { COST_OF_LIVING: 1.2, HOUSING: 1.2 } }, disc: { DEC_ALP_DELIVERY: 0.75 } },
+      neg: { all: 0.85, tag: { COST_OF_LIVING: 1.2, HOUSING: 1.2 } }, disc: { DEC_ALP_DELIVERY: 0.75 } },
     { id: 'jim_chalmers', name: 'Jim Chalmers', party: 'ALP', inc: false, votes0: 42, mates: ['Katy Gallagher'], deb: 2, pp: 3, unity: 0, unityAdj: -2,
       plus: ['Treasury Communicator', 'Debate skill 2; +3 Political Power a turn; economy (+25%) and cost-of-living (+15%) choices land harder; +1 on economy checks.'], debTag: { ECONOMY: 1, COST_OF_LIVING: 1 }, pos: { all: 0.95, tag: { ECONOMY: 1.25, COST_OF_LIVING: 1.15 } },
       minus: ['Coup Scar', 'Starts the campaign with 2 less caucus unity. Coup-scar drag: your gains land 5% weaker and setbacks hit 5% harder.'], neg: { all: 1.05 } },
@@ -48,9 +48,9 @@ window.CAMPAIGN_DATA = (() => {
     { id: 'tim_wilson', name: 'Tim Wilson', party: 'LNP', inc: false, mates: ['Julian Leeser', 'Matt Canavan'], deb: 1, pp: 2, unityAdj: -6, spill: 'wilson',
       plus: ['Teal-Belt Reclaimer', '+2 Political Power a turn; teal-seat preferences 3 points stronger; clean costings add 2 momentum.'], pos: { all: 0.95 }, pf: { ind: 3 }, pboBonus: 2,
       minus: ['Nationals Friction', 'Starts with 6 less unity; rural setbacks hit 25% harder. Careerist-rebel baggage: your gains land 5% weaker and setbacks hit 5% harder.'], neg: { all: 1.05, r: { RUR: 1.25 } } },
-    { id: 'pauline_hanson', name: 'Pauline Hanson', party: 'ONP', inc: true, mates: ['Barnaby Joyce'], deb: 1, pp: 2, unity: 63,
-      plus: ['Hanson–Joyce Ticket', '+2 Political Power a turn; the joint bush rally tour is unlocked.'], pos: { all: 0.7 }, rally: true,
-      minus: ['Two Alphas', 'Unity drifts down 0.9 a turn, and each week brings a 24% chance of an off-message clash on the trail. Outrage-cycle fatigue: your gains land 30% weaker and setbacks hit 43% harder.'], neg: { all: 1.43 }, unityDrift: -0.9, clash: 0.24 },
+    { id: 'pauline_hanson', name: 'Pauline Hanson', party: 'ONP', inc: true, mates: ['Barnaby Joyce'], deb: 2, pp: 3, unity: 63,
+      plus: ['Hanson–Joyce Ticket', 'Debate skill 2; +3 Political Power a turn; the joint bush rally tour is unlocked. Peak One Nation: your gains land 10% harder.'], pos: { all: 1.1 }, rally: true,
+      minus: ['Two Alphas', 'Unity drifts down 0.9 a turn, and each week brings a 24% chance of an off-message clash on the trail.'], neg: { all: 1 }, unityDrift: -0.9, clash: 0.24 },
     { id: 'barnaby_joyce', name: 'Barnaby Joyce', party: 'ONP', inc: false, mates: ['Pauline Hanson'], deb: 0, pp: 2, unityAdj: -18, votes0: 38, unityDrift: -1, clash: 0.25, damp: 0.85,
       plus: ['New England Kingmaker', '+2 Political Power a turn from rural donors; starts the spill on 38%.'],
       minus: ['Founder Schism', 'Starts with 18 less unity (10 back with Hanson’s blessing); unity drifts down 1 a turn; 25% weekly clash chance; choices move your vote 15% less; city setbacks hit harder.'], schism: 10, neg: { r: { IN: 1.4, OUT: 1.25 } } },
