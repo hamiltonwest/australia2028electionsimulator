@@ -1155,7 +1155,7 @@ ${countHTML(sel)}</details>${(()=>{const h=boothHTML(D.seats[sel]);return h?`<de
   const nav=document.createElement('div');
   nav.className='seat-tools';
   nav.innerHTML=`<button type="button" data-step="-1" ${index===0?'disabled':''}>← Prev. closest</button>
-    <button type="button" data-watch aria-pressed="${watched}" aria-label="${watched?'Stop watching this seat':'Watch this seat'}">${watched?'★':'☆'}</button>
+    <button type="button" data-watch aria-pressed="${watched}" aria-label="${watched?'Stop watching this seat':'Watch this seat'}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 2.8l2.78 6.07 6.62.69-4.95 4.45 1.4 6.5L12 17.2l-5.85 3.31 1.4-6.5L2.6 9.56l6.62-.69z" fill="${watched?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
     <button type="button" data-step="1" ${index===rank.length-1?'disabled':''}>Next closest →</button>
     <span data-watch-status="${sel}">${watched?watchStatus(sel):''}</span>`;
   c.querySelector('.seat-verdict').after(nav);
