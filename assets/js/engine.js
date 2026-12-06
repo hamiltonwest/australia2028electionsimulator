@@ -305,9 +305,15 @@
     if (rest > 0) for (let j = 0; j < q.length; j++) if (!cols.includes(j)) q[j] = Math.max(0, q[j] - add * q[j] / rest);
     const t = q.reduce((a, b) => a + b, 0); return q.map(v => v * 100 / t);
   }
+  // Senate preference discipline: raise each party's preference flows to a power, so 1 leaves them as fitted, below 1 spreads them more evenly and above 1 follows the main flow more strictly
+  function sharpenSenate(D, k) {
+    if (!D.sen2 || !k || k === 1) return D;
+    const flows = D.sen2.flows.map(r => { const t = r.reduce((a, b) => a + b, 0); if (t <= 0) return r.slice(); const w = r.map(v => (v > 0 ? Math.pow(v, k) : 0)), u = w.reduce((a, b) => a + b, 0) || 1; return w.map(v => v / u * t); });
+    return Object.assign(Object.create(D), { sen2: { ...D.sen2, flows } });
+  }
   // settings: {d:[5 pts], coaON, errScale, bigP, bigX, days, trials, seed, onBias}
   function simulate(D0, S) {
-    const D = adjustFlows(D0, {...S.pf,laborSplit:S.laborSplit||null});
+    const D = sharpenSenate(adjustFlows(D0, {...S.pf,laborSplit:S.laborSplit||null}), S.senGamma);
     const R = rng(S.seed || 1);
     // preference flows by seat type, fitted to the 2025 distribution-of-preferences reports (shifts from the national share, in points):
     // [One Nation to Coalition v Labor, Greens to Labor v Coalition, Coalition to One Nation]. Inner-city Greens voters favour Labor most;
@@ -411,7 +417,7 @@
       base.forEach((p,i)=>{const weights=states[D.seats[i].si].slice();chaosGroups.forEach(g=>weights[g]*=bounded(chaos.n(),0.22));redistribute(p,weights);});
     }
     const split = D.seats.map(s => !!(S.split && s.splitOK));
-    const lsd = D.seats.map(s => S.localSpread === false ? 1 : (LOCAL_SD[s.n === "O'Donoghue" ? 'Grey' : s.n] || 1));
+    const lsd = D.seats.map(s => (S.localSd == null ? 1 : S.localSd) * (S.localSpread === false ? 1 : (LOCAL_SD[s.n === "O'Donoghue" ? 'Grey' : s.n] || 1)));
     const fvT = D.seats.reduce((a, s) => a + s.fv, 0);
     const S2 = D.sen2, senTot = [], NS = S2 ? S2.groups.length : 0;
     const senSt = S2 ? S2.states.map(() => ({ mean: new Array(NS).fill(0), last: new Array(NS).fill(0), runner: new Array(NS).fill(0) })) : null;

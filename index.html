@@ -95,6 +95,7 @@
           <div class="ctl"><label for="pfInd">Teal and independent voters putting Labor ahead of the Coalition <output id="pfIndO"></output></label><input id="pfInd" type="range" min="0.3" max="0.85" step="0.01"></div>
           <div class="ctl"><label for="pfLg">Labor and Greens voters putting the Coalition ahead of One Nation <output id="pfLgO"></output></label><input id="pfLg" type="range" min="-0.3" max="0.2" step="0.01"></div>
           <div class="ctl"><label for="pfMin">Minor-party preferences to One Nation <output id="pfMinO"></output></label><input id="pfMin" type="range" min="0.5" max="2" step="0.05"></div>
+          <div class="ctl"><label for="senK">Senate preference discipline <output id="senKO"></output></label><input id="senK" type="range" min="0.5" max="2" step="0.1"><p class="desc">How closely Senate voters follow the preferences fitted from 12.3 million real ballots. Below 1.0 they spread preferences more evenly. Above 1.0 they follow the main flow more strictly.</p></div>
           <div class="ctl"><button type="button" class="ghost" id="pfReset">Reset preferences to 2025 flows</button></div>
           <div class="ctl"><label for="regf">Flows by seat type</label><select id="regf"><option value="1">Vary by seat type (default)</option><option value="0">Same everywhere</option></select><p class="desc">One Nation and Coalition voters swap preferences more tightly in regional seats; Greens voters favour Labor more strongly in the inner cities.</p></div>
           <div class="ctl"><label for="split">Liberal v National contests</label><select id="split"><option value="0">As in 2025</option><option value="1">Both stand in Coalition-held regional seats</option></select></div>
@@ -103,6 +104,7 @@
         <div id="ev-unc" class="stack"></div>
         <div class="stack">
           <div class="ctl"><label for="err">Size of polling errors <output id="errO"></output></label><input id="err" type="range" min="0.5" max="2" step="0.1"></div>
+          <div class="ctl"><label for="lsd">Seat-level surprises <output id="lsdO"></output></label><input id="lsd" type="range" min="0" max="2" step="0.1"><p class="desc">How far individual seats stray from their forecast. Each seat's share is scaled by how differently its polling places swung in 2025. At 0 every seat follows the forecast.</p></div>
           <div class="ctl"><label for="peOn">One Nation polling miss <output id="peOnO"></output></label><input id="peOn" type="range" min="0" max="3" step="0.1"></div>
           <div class="ctl"><label for="peGrn">Greens polling miss <output id="peGrnO"></output></label><input id="peGrn" type="range" min="0" max="3" step="0.1"></div>
           <div class="ctl"><label for="peInd">Independents' polling miss <output id="peIndO"></output></label><input id="peInd" type="range" min="0" max="3" step="0.1"></div>
@@ -119,6 +121,7 @@
         <div id="ev-time" class="stack"></div>
         <div class="stack">
           <div class="ctl"><label for="mrp">Weight on the MRP seat poll <output id="mrpO"></output></label><input id="mrp" type="range" min="0" max="1" step="0.05"></div>
+          <div class="ctl"><label for="lateK">Late-vote strength <output id="lateKO"></output></label><input id="lateK" type="range" min="0" max="2" step="0.1"><p class="desc">How far postal, absent, provisional and pre-poll votes move the count after election night. At 0 the night result is the final result. This changes the results-night replay and the 2028 polling-place projection, not the final forecast.</p></div>
           <div class="ctl"><label for="trials">Simulations per run <output id="trialsO"></output></label><input id="trials" type="range" min="500" max="5000" step="500"></div>
         </div></details>
   </div>

@@ -274,7 +274,7 @@ function lcOvFor(S){if(!S.cind)return null;const col=DATA.colG.indexOf(P.findInd
 function seedsFor(S){const out=[];
   if(S.cind){const col=DATA.colG.indexOf(P.findIndex(g=>g.ab==='CSA'));out.push({c:col,f:D.seats.map(s=>CINDS[s.n]?1:0),a:D.seats.map(()=>0)});}Object.entries(CONT).forEach(([ab,c])=>{let lv=(S.cont||{})[ab]||0;if(ab==='CSA'&&S.ldr['Community Strong']==='Malcolm Turnbull')lv=Math.max(lv,1);if(!lv)return;
   const colIdx=DATA.colG.indexOf(P.findIndex(g=>g.ab===ab));if(colIdx<0)return;const f=[],a=[];D.seats.forEach((s,i)=>{const r=c.seed(lv,s);f.push(r?r[0]:0);a.push(r?r[1]:0);});out.push({c:colIdx,f,a});});return out;}
-const BASE = {laborSplit:0,incumbentFrydenberg:0,historicalYear:0,pocockCSA:0,greensCSA:0,spec:{}, pErr:{on:1,grn:1,ind:1}, retire:{Capricornia:1,'New England':1}, cand:{Capricornia:{g:1,q:'star',n:'Matt Canavan',top:1},Grayndler:{g:4,q:'',n:'Hannah Ferguson',top:1}}, form:{pm:-1,arr:'minority',part:-1}, regf:1, cont:{CSA:0,XEN:0,KAP:0,VNS:0,SAL:0,AUD:0}, cname:0, cind:0, called:{}, senD:{}, dd:0, d:new Array(NG).fill(0), coaON:D.coaON, trials:2000, ev:Object.fromEntries(EV.map(e=>[e.name,e.opts[0]])), mrpW:+DATA.mix.toFixed(2), split:0, err:1, big:0.1,
+const BASE = {localSd:1,lateK:1,senK:1,laborSplit:0,incumbentFrydenberg:0,historicalYear:0,pocockCSA:0,greensCSA:0,spec:{}, pErr:{on:1,grn:1,ind:1}, retire:{Capricornia:1,'New England':1}, cand:{Capricornia:{g:1,q:'star',n:'Matt Canavan',top:1},Grayndler:{g:4,q:'',n:'Hannah Ferguson',top:1}}, form:{pm:-1,arr:'minority',part:-1}, regf:1, cont:{CSA:0,XEN:0,KAP:0,VNS:0,SAL:0,AUD:0}, cname:0, cind:0, called:{}, senD:{}, dd:0, d:new Array(NG).fill(0), coaON:D.coaON, trials:2000, ev:Object.fromEntries(EV.map(e=>[e.name,e.opts[0]])), mrpW:+DATA.mix.toFixed(2), split:0, err:1, big:0.1,
   demo:[{f:7,party:2,amt:0},{f:2,party:3,amt:0}], dpre:'None', dfac:DATA.dfac.map(()=>0), preset:'Current polls (baseline)', seatAdj:(()=>{const i=DATA.seats.findIndex(x=>x.n==='Capricornia');return i>=0?[{i,g:1,amt:8}]:[];})()  /* Matt Canavan's personal vote, on top of his star-candidate +3: tuned so he is a slight favourite (about 57%) in Capricornia */,
   pf:{...window.LABOR_SPLIT.preferenceDefaults,onCoa:+(D.MC[3][1]/(D.MC[3][0]+D.MC[3][1])).toFixed(2), grnAlp:+(D.MC[2][0]/(D.MC[2][0]+D.MC[2][1]+D.MC[2][3])).toFixed(2), indAlp:+(D.MC[4][0]/(D.MC[4][0]+D.MC[4][1])).toFixed(2), lg:0, minorOn:1}, ldr:Object.fromEntries(LP.map(p=>[p,(DATA.leaders.find(l=>l.party===p&&l.sel)||DATA.leaders.find(l=>l.party===p)).name]))};
 BASE.ldr.DemocraticLabor='Richard Marles';
@@ -672,6 +672,7 @@ $('dpre').addEventListener('change',e=>{S.dpre=e.target.value;const r=DP[S.dpre]
 $('mrp').addEventListener('input',e=>{S.mrpW=+e.target.value;sync();schedule();});
 $('split').addEventListener('change',e=>{S.split=+e.target.value;sync();schedule();});
 $('err').addEventListener('input',e=>{S.err=+e.target.value;sync();schedule();});
+[['lsd','localSd'],['lateK','lateK'],['senK','senK']].forEach(([id,k])=>$(id).addEventListener('input',e=>{S[k]=+e.target.value;sync();schedule();}));
 [['peOn','on'],['peGrn','grn'],['peInd','ind']].forEach(([id,k])=>$(id).addEventListener('input',e=>{S.pErr={...S.pErr,[k]:+e.target.value};sync();schedule();}));
 $('big').addEventListener('input',e=>{S.big=+e.target.value;sync();schedule();});
 $('trials').addEventListener('input',e=>{S.trials=+e.target.value;sync();schedule();});
@@ -723,7 +724,7 @@ function sync(){
   DATA.dfac.forEach((f,k)=>{$('df_'+k).value=S.dfac[k];$('df_'+k+'o').textContent=(S.dfac[k]>0?'+':'')+S.dfac[k].toFixed(1);});
   $('dpre').value=S.dpre;[0,1].forEach(i=>{$('df'+i).value=S.demo[i].f;$('dp'+i).value=S.demo[i].party;$('da'+i).value=S.demo[i].amt;$('da'+i+'o').textContent=(S.demo[i].amt>0?'+':'')+S.demo[i].amt.toFixed(2)+' pts';});
   $('mrp').value=S.mrpW;$('mrpO').textContent=Math.round(S.mrpW*100)+'%';$('split').value=S.split;
-  $('err').value=S.err;$('errO').textContent='x'+S.err.toFixed(1);[['peOn','on'],['peGrn','grn'],['peInd','ind']].forEach(([id,k])=>{const v=(S.pErr||{})[k];$(id).value=v;$(id+'O').textContent='x'+v.toFixed(1);});$('big').value=S.big;$('bigO').textContent=Math.round(S.big*100)+'%';
+  $('err').value=S.err;$('errO').textContent='x'+S.err.toFixed(1);[['lsd','localSd'],['lateK','lateK'],['senK','senK']].forEach(([id,k])=>{$(id).value=S[k];$(id+'O').textContent='x'+S[k].toFixed(1);});[['peOn','on'],['peGrn','grn'],['peInd','ind']].forEach(([id,k])=>{const v=(S.pErr||{})[k];$(id).value=v;$(id+'O').textContent='x'+v.toFixed(1);});$('big').value=S.big;$('bigO').textContent=Math.round(S.big*100)+'%';
   $('trials').value=S.trials;$('trialsO').textContent=nf(S.trials);
   const mark=(id,on)=>{const e=$(id);if(e)e.closest('.ctl').classList.toggle('changed',!!on);};
   const cnt={prim:0,minor:0,ldr:0,ev:0,demo:0,pref:0,unc:0,mod:0,sen:0,cand:0};
@@ -738,7 +739,7 @@ function sync(){
   EV.forEach((e,i)=>{const c=S.ev[e.name]!==e.opts[0];mark('e'+i,c);cnt[evg[e.name]||'ev']+=c;});
   DATA.dfac.forEach((f,k)=>{const c=S.dfac[k]!==0;mark('df_'+k,c);cnt.demo+=c;});
   const dc=S.demo.some(r=>r.amt);mark('dpre',dc);[0,1].forEach(i=>mark('da'+i,S.demo[i].amt));cnt.demo+=dc;
-  [['pfOn',S.pf.onCoa!==BASE.pf.onCoa,'pref'],['pfGrn',S.pf.grnAlp!==BASE.pf.grnAlp,'pref'],['pfInd',S.pf.indAlp!==BASE.pf.indAlp,'pref'],['pfLg',S.pf.lg!==BASE.pf.lg,'pref'],['pfMin',S.pf.minorOn!==BASE.pf.minorOn,'pref'],['coa',S.coaON!==BASE.coaON,'pref'],['split',S.split!==BASE.split,'pref'],['err',S.err!==BASE.err,'unc'],['big',S.big!==BASE.big,'unc'],['mrp',S.mrpW!==BASE.mrpW,'mod'],['trials',S.trials!==BASE.trials,'mod']].forEach(([id,c,g])=>{mark(id,c);cnt[g]+=c;});
+  [['pfOn',S.pf.onCoa!==BASE.pf.onCoa,'pref'],['pfGrn',S.pf.grnAlp!==BASE.pf.grnAlp,'pref'],['pfInd',S.pf.indAlp!==BASE.pf.indAlp,'pref'],['pfLg',S.pf.lg!==BASE.pf.lg,'pref'],['pfMin',S.pf.minorOn!==BASE.pf.minorOn,'pref'],['coa',S.coaON!==BASE.coaON,'pref'],['split',S.split!==BASE.split,'pref'],['err',S.err!==BASE.err,'unc'],['lsd',S.localSd!==BASE.localSd,'unc'],['senK',S.senK!==BASE.senK,'pref'],['lateK',S.lateK!==BASE.lateK,'mod'],['big',S.big!==BASE.big,'unc'],['mrp',S.mrpW!==BASE.mrpW,'mod'],['trials',S.trials!==BASE.trials,'mod']].forEach(([id,c,g])=>{mark(id,c);cnt[g]+=c;});
   document.querySelectorAll('.chg').forEach(e=>{const n=cnt[e.dataset.g];e.textContent=n?n+' changed':'';});
   sandboxEdits.refresh();
 }
@@ -780,7 +781,7 @@ function settings(){
       for(const [who,sign] of [[name,1],[baseline,-1]])(TR.A[who+'|Labor']||TR.A[who]||[]).forEach(id=>{const t=TR.L[id];if(!t)return;laborSplit[key]+=(t[3]||0)*sign;t[4].forEach(([measure,value])=>{const rule={col:column,amt:value*sign};if(measure.startsWith('st:'))rule.st=measure.slice(3);else rule.f=TR.M[measure];laborSplit.rules.push(rule);});});
     }
   }
-  return {minorChaos:S.preset==='Minor party chaos'&&!S.campaign,laborSplit,historicalYear:S.historicalYear||0,pocockCSA:!!S.pocockCSA, pErr:S.pErr, d, coaON:Math.min(0.95,Math.max(0.05,coa)), errScale:err, flowScale:flow, bigP, bigX, days, trials:S.trials, seed, onBias:0, mrpW:S.mrpW, regFlows:S.regf!==0, split:!!split, demo:S.demo.filter(r=>r.amt).concat(trRules), pf:{...S.pf,natRealignment:split?S.pf.natRealignment:0}, seatAdj:TBW(), senD:S.senD, dd:!!S.dd, called:S.called, libD, natD, senBoost, seeds:seedsFor(S), lcOv:lcOvFor(S), dfac:DATA.dfac.map((f,k)=>({i:k,v:S.dfac[k],load:f.load,one:f.one})).filter(f=>f.v)};
+  return {minorChaos:S.preset==='Minor party chaos'&&!S.campaign,laborSplit,historicalYear:S.historicalYear||0,pocockCSA:!!S.pocockCSA, pErr:S.pErr, d, coaON:Math.min(0.95,Math.max(0.05,coa)), errScale:err, localSd:S.localSd, senGamma:S.senK, flowScale:flow, bigP, bigX, days, trials:S.trials, seed, onBias:0, mrpW:S.mrpW, regFlows:S.regf!==0, split:!!split, demo:S.demo.filter(r=>r.amt).concat(trRules), pf:{...S.pf,natRealignment:split?S.pf.natRealignment:0}, seatAdj:TBW(), senD:S.senD, dd:!!S.dd, called:S.called, libD, natD, senBoost, seeds:seedsFor(S), lcOv:lcOvFor(S), dfac:DATA.dfac.map((f,k)=>({i:k,v:S.dfac[k],load:f.load,one:f.one})).filter(f=>f.v)};
 }
 let forecastId = 0, forecastWorker = null;
 let sandboxVisible = !document.documentElement.classList.contains('fr-on') && !/^#(?:campaign$|play=)/.test(location.hash);
@@ -969,7 +970,7 @@ function boothView(s,yr){
     const i=D.seats.indexOf(s),M=seatMargin(i),bs=R.base[i],w=boothNorm(M.w),r=boothNorm(M.r),NG=P.length;
     const grpOf=ab=>{const m={ALP:0,LP:1,LNP:1,NP:1,CLP:1,GRN:2,GVIC:2,ON:3,IND:4}[ab];if(m!=null)return m;const k=P.findIndex(g=>g.ab===ab);return boothNorm(k>=0?k:P.findIndex(g=>g.ab==='OTH'));};
     const g28=new Array(NG).fill(0);bs.forEach((v,j)=>{g28[boothNorm(DATA.colG[j])]+=v;});const gt=g28.reduce((x,y)=>x+y,0)||1;for(let k=0;k<NG;k++)g28[k]=g28[k]*100/gt;
-    const late=window.VT2025?COUNTNIGHT.late(VT2025,s.n,leanGrp(M.w),leanGrp(M.r)):0,tpp=TPPS?TPPS[i]*100:null;
+    const late=window.VT2025?COUNTNIGHT.late(VT2025,s.n,leanGrp(M.w),leanGrp(M.r))*(S.lateK==null?1:S.lateK):0,tpp=TPPS?TPPS[i]*100:null;
     const proj=BOOTHPROJ.project({b,c:q.c,f:q.f,grp:grpOf,g28,w,r,target:50+M.m,late,tpp}),party=g=>mapName(s,g,bs),col=g=>g===4?'#0f8f9e':g===3?BOOTH_ON:mapCol(s,g,bs);
     // the 2028 popup names parties only
     const lab=g=>`<i class="sw" style="background:${col(g)}"></i>${party(g)}`;
@@ -2864,7 +2865,7 @@ function liveRender(){if(!REPLAY)return;const R0=REPLAY.R0;R=liveR();try{chamber
 function callPlan(){const CL={NSW:1080,VIC:1080,QLD:1080,TAS:1080,ACT:1080,SA:1110,NT:1110,WA:1200},h=s=>{let x=0;for(const ch of s)x=(x*31+ch.charCodeAt(0))%997;return x/997;},T1=1470;
   return D.seats.map((s,i)=>{const M=seatMargin(i),m=M?M.m:0,hh=h(s.n),h2=h(s.n+'x');
     // the late votes (postal, absent, provisional) are not in the count on the night: the ordinary-vote margin is the final margin less their effect
-    const lt=M&&window.VT2025?COUNTNIGHT.late(VT2025,s.n,leanGrp(M.w),leanGrp(M.r)):0,mn=m-lt,at=(m<0.6||mn<0.3)?Math.min(T1-5,T1-95+(1-m/0.6)*80+8*hh):CL[s.st]+28+175*Math.exp(-m/4)+25*hh;
+    const lt=M&&window.VT2025?COUNTNIGHT.late(VT2025,s.n,leanGrp(M.w),leanGrp(M.r))*(S.lateK==null?1:S.lateK):0,mn=m-lt,at=(m<0.6||mn<0.3)?Math.min(T1-5,T1-95+(1-m/0.6)*80+8*hh):CL[s.st]+28+175*Math.exp(-m/4)+25*hh;
     return {i,at,start:CL[s.st]+10+30*h2,w:M?M.w:R.likely[i],r:M?M.r:R.likely[i],m,lt,amp:4+7*h2+(m<3?3:0),ph1:hh*40,ph2:h2*40};});}
 const clock12=tm=>{const mins=tm%1440,hh=Math.floor(mins/60),mm=Math.floor(mins%60);return `${((hh+11)%12)+1}:${String(mm).padStart(2,'0')}${hh>=12?'pm':'am'}`;};
 function replayStart(auto){if(REPLAY){replaySkip();return;}

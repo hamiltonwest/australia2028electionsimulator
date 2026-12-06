@@ -14,3 +14,13 @@ test('late-vote model beats no adjustment on the real two-candidate counts',()=>
   for(const [k,d] of Object.entries(B)){const t=d.t,sh=a=>a[0]/(a[0]+a[1])*100,tot=[0,0];for(const x of Object.values(t)){tot[0]+=x[0];tot[1]+=x[1];}
     const act=tot[0]/(tot[0]+tot[1])*100-sh(t.o),pred=CN.late(VT,k,PG(d.f[0][1]),PG(d.f[1][1]));e0+=act*act;e1+=(act-pred)**2;n++;}
   assert.ok(Math.sqrt(e1/n)<0.8*Math.sqrt(e0/n),`${Math.sqrt(e1/n)} vs ${Math.sqrt(e0/n)}`);});
+
+test('sandbox sliders: defaults are neutral, extremes change the forecast',()=>{
+  const engine=require('./engine'),c={window:{},document:{createElement:()=>({}),head:{appendChild(){}}}};vm.createContext(c);vm.runInContext(fs.readFileSync(__dirname+'/sim-data.js','utf8'),c);
+  const d=JSON.parse(JSON.stringify(c.window.SIM.DATA));engine.prepare(d);engine.calibrate(d);
+  const st={trials:60,days:180,seed:5,errScale:1,bigP:0,onBias:0,flowScale:1,coaON:0.75,d:[0,0,0,0,0]};
+  const run=o=>JSON.stringify(engine.simulate(d,{...st,...o}));
+  assert.equal(run({}),run({localSd:1,senGamma:1}),'defaults must not change results');
+  assert.notEqual(run({}),run({localSd:0}));
+  assert.notEqual(run({}),run({senGamma:2}));
+});
