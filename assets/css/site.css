@@ -1339,3 +1339,5 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 .btip .leaflet-popup-content{width:272px!important;max-width:calc(100vw - 84px)}.btip table.sttip td:first-child{white-space:nowrap}
 
 .vtt .rst-w{display:inline-block;margin-left:4px;padding:0 6px;border-radius:9px;background:var(--ink,#1a1a1a);color:var(--paper,#f4efe4);font:600 10px/16px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;vertical-align:1px}
+
+.seat-fold>.bars+.bars{margin-top:20px}
