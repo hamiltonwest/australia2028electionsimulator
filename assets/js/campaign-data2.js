@@ -82,7 +82,7 @@
       ['Put them in your ads.', { o: 0.6, pp: -10 }, 'Economists star in campaign ads'],
       ['Use it in the debate.', { nextBonus: 1, o: 0.2 }, 'Costings praise heads into the debate'],
       ['Stay humble and keep moving.', { u: 3, o: 0.2 }, 'Campaign stays humble']], { tag: 'ECONOMY' }],
-    ['FU_GREENS_UNIONS', ['GREENS_DEAL_SIGNED'], 3, 'Mining Unions Revolt Over the Greens Accord', 'Mining and energy unions say the Greens accord sells out their members.', [
+    ['FU_GREENS_UNIONS', ['GREENS_DEAL_SIGNED'], 3, 'Mining Unions Revolt over the Greens Accord', 'Mining and energy unions say the Greens accord sells out their members.', [
       ['Guarantee no forced closures.', { s: { QLD: 0.5, WA: 0.4 }, pf: { grn: -1 } }, 'No forced closures, unions told'],
       ['Stand by the accord.', { r: { IN: 0.5 }, s: { QLD: -0.7, WA: -0.5 }, u: -4 }, 'Accord stays despite union anger'],
       ['Fund a transition jobs package.', { pp: -15, r: { PROV: 0.5 } }, 'Transition jobs package unveiled']], { tag: 'ENERGY' }],
@@ -325,7 +325,7 @@
       ['Offer a targeted compromise for renters and first-home buyers.', { o: 0.3, r: { IN: 0.4, OUT: 0.3 }, u: -3 }, 'Shoebridge floats targeted renters compromise'],
       ['Turn the attack onto negative gearing and capital gains tax breaks.', { r: { IN: 0.6 }, n: { ALP: -0.3 } }, 'Shoebridge puts negative gearing back in the spotlight']
     ]],
-    ['LDR_ZALI_STEGGALL', 'IND', 'zali_steggall', 'COST_OF_LIVING', 'More Than Warringah', 'Critics say Community Strong is just a North Shore club that cannot speak to mortgage-belt voters outside the harbour.', [
+    ['LDR_ZALI_STEGGALL', 'IND', 'zali_steggall', 'COST_OF_LIVING', 'More than Warringah', 'Critics say Community Strong is just a North Shore club that cannot speak to mortgage-belt voters outside the harbour.', [
       ['Launch a suburban integrity and cost-of-living charter in outer seats.', { r: { OUT: 0.7, IN: 0.2 }, pp: -10 }, 'Steggall takes Community Strong into outer suburbs'],
       ['Stick to your strengths: climate, integrity and local accountability.', { r: { IN: 0.7 }, u: 3 }, 'Steggall doubles down on climate and integrity'],
       ['Hold joint town halls with country independents to broaden the movement.', { r: { RUR: 0.5, PROV: 0.4 } }, 'Steggall joins regional independents on the trail']

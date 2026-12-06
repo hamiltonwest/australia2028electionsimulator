@@ -1195,10 +1195,12 @@ window.CAMPAIGN = (() => {
   const promiseBn = o => 2 + ((hash(o.x) >>> 0) % 5);
   // a full card: a turn of its own. Interruptions are not, except the debate's opening question; the debate's closing exchange never is
   function fullOf(st, c) { const camp = st.phase === 'CAMPAIGN', op = camp && isDebOpener(st, c), fin = camp && c.id === 'DEB3' && !!(st.deb && st.deb.opener); return (!INTERRUPT.has(c.id) || op) && !fin; }
+  // policy cards: full cards, and the one interruption that asks for policy (world news). Their promises go on the ledger, and their answers get a kind
+  const policyCard = (st, c) => st.phase === 'CAMPAIGN' && (fullOf(st, c) || c.id === 'WORLD');
   // a new spending promise goes on the ledger: the same rule for the card's label and for the choice itself
-  function promiseOf(st, c, o) { return st.phase === 'CAMPAIGN' && fullOf(st, c) && C.isPromise(o) ? promiseBn(o) : 0; }
-  // what kind of answer this is: a promise (with its rough cost), a position on an issue, or a campaign tactic. Null off the campaign trail and on interruptions
-  function kindOf(st, c, o) { if (st.phase !== 'CAMPAIGN' || !fullOf(st, c)) return null; const bn = promiseOf(st, c, o);
+  function promiseOf(st, c, o) { return policyCard(st, c) && C.isPromise(o) ? promiseBn(o) : 0; }
+  // what kind of answer this is: a promise (with its rough cost), a position on an issue, or a campaign tactic. Null off the campaign trail and on interruptions other than world news
+  function kindOf(st, c, o) { if (!policyCard(st, c)) return null; const bn = promiseOf(st, c, o);
     return bn ? { k: 'promise', bn } : (typeof o.lean === 'number' || o.st) ? { k: 'position' } : { k: 'tactic' }; }
   function choose(st, i) {
     ens(st);
@@ -1206,7 +1208,7 @@ window.CAMPAIGN = (() => {
     if (o.cost && st.pp < o.cost) return null;
     const prBn = promiseOf(st, c, o), sts = (o.st || '').split(' ').filter(Boolean), onMsg = st.phase === 'CAMPAIGN' && st.platOn && st.platSt && sts.some(x => st.platSt[issOf(x)] === x.slice(-1)) && !sts.some(x => st.platSt[issOf(x)] && st.platSt[issOf(x)] !== x.slice(-1));
     const camp = st.phase === 'CAMPAIGN', debOpener = camp && isDebOpener(st, c), debFinish = camp && c.id === 'DEB3' && !!(st.deb && st.deb.opener);
-    const off = offBrand(st.party, o), ctx = { tag: o.tag || c.tag, gaffe: c.gaffe, onMsg, offBrand: off }, u0 = st.unity, interrupt = (INTERRUPT.has(c.id) || debOpener) && !debFinish, s0 = (st.seats || {})[st.party] || 0, extra = {};
+    const off = st.phase === 'CAMPAIGN' && offBrand(st.party, o), ctx = { tag: o.tag || c.tag, gaffe: c.gaffe, onMsg, offBrand: off }, u0 = st.unity, interrupt = (INTERRUPT.has(c.id) || debOpener) && !debFinish, s0 = (st.seats || {})[st.party] || 0, extra = {};
     let ok = null, e = o.e || {};
     if (o.rng) { const p = chance(st, o.rng, ctx.tag); ok = rnd(st) < p; e = ok ? o.rng.ok : o.rng.no; if (!debOpener) st.nextBonus = 0; }
     if (debOpener && st.deb) {
@@ -1230,7 +1232,7 @@ window.CAMPAIGN = (() => {
     else fx = apply(st, e, ctx);
     if (extra.deb && extra.deb.opener && extra.deb.clash === 'clash' && extra.deb.win) fx.push(['Platforms clashed on energy: the contrast cut through', 0, true, 'sp']);
     else if (extra.deb && !extra.deb.opener && extra.deb.clash && (extra.deb.win ? extra.deb.clash !== 'them' : extra.deb.clash === 'them')) fx.push([extra.deb.clash === 'clash' ? 'Platforms clashed: the contrast cut through' : extra.deb.clash === 'me' ? 'Your promise on the topic gave you the edge' : 'Their promise on the topic gave them the edge', 0, extra.deb.win, 'sp']);
-    if (off && st.phase !== 'BYELECTION' && st.phase !== 'SPILL') { extra.offBrand = true; fx.push(['Off-brand for ' + offWho(st.party) + ': voters doubt you mean it', 0, false, 'sp']); const du = Math.min(OFF_U, st.unity); if (du) { st.unity -= du; fx.push(['Caucus unity', -du, false, 'u']); } }
+    if (off) { extra.offBrand = true; st.offBrands = (st.offBrands || 0) + 1; fx.push(['Off-brand for ' + offWho(st.party) + ': voters doubt you mean it', 0, false, 'sp']); const du = Math.min(OFF_U, st.unity); if (du) { st.unity -= du; fx.push(['Caucus unity', -du, false, 'u']); } }
     if (o.flag) setFlag(st, o.flag);   // a named flag on the answer itself, so follow-up cards survive reordering
     // leader-only answers go into the collection
     if (o.lo) { if (!st.lo.includes(o.lo)) st.lo.push(o.lo); loAdd(o.lo); }
@@ -1547,6 +1549,6 @@ window.CAMPAIGN = (() => {
     if (s.phase === 'CAMPAIGN' || s.phase === 'SPILL' || s.phase === 'BYELECTION' || s.phase === 'ELECTION') { const pr = project(s); s.central = pr.central; runPolls(s, false); } return s; } catch (e) { return null; } }
   function clear() { try { localStorage.removeItem(RUNKEY); } catch (e) {} }
 
-  return { offBrand, PARTY_LEAN, kindOf, tierFor, lever, newRun, role, cardFor, choose, chance, debate, decisionsFor, enact, setTour, election, exit, load, clear, save, project, projectSenate, buildS, ldrOf, ppGain, milestoneTurns, spirit, banked, hall, daily, today, DIFF, dOf, release, scenOf,
+  return { offBrand, offWho, OFF_K, OFF_U, PARTY_LEAN, kindOf, tierFor, lever, newRun, role, cardFor, choose, chance, debate, decisionsFor, enact, setTour, election, exit, load, clear, save, project, projectSenate, buildS, ldrOf, ppGain, milestoneTurns, spirit, banked, hall, daily, today, DIFF, dOf, release, scenOf,
     settle, abandon, mastery, coalitionMate, newBn, LEDGER, AUDIT_T: AUDIT, policiesFor, platformCost, TRE_USUAL, treUsual, partyOf, roleOk, LIKELY, likelyPlatform, likelyTeam, rivalTicket, ticketSynergy, activeSynergies, rivalTourFor, reshuffle, RESHUFFLE, AUDIT, teamPool, mateInfo, mateOnly, setup, clashOf: (id, ids) => { const p = POLICIES.find(x => x.id === id); return p ? clashOf(p, ids) : null; }, STANCE_L, promiseOf, platOn: st => !!(st.platform && st.platOn !== false), rivalAI, PLAT: { min: PLAT_MIN, max: PLAT_MAX, free: PLAT_FREE, pp: PLAT_PP }, AI, loGet, exportCode, importCode, rivalOf, rivals, incOf, keyOf, dailyScen: () => C.scenarios[(hash('es2028-' + today()) >>> 0) % C.scenarios.length], dailyLeader };
 })();

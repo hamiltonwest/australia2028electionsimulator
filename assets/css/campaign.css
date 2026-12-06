@@ -3019,7 +3019,11 @@ html:not(.claude-host) .cmp [data-a="board"],html:not(.claude-host) .pf-cloud{di
 .oddsx.ow.keep{color:color-mix(in srgb,var(--grn) 75%,var(--ink));background:color-mix(in srgb,var(--grn) 9%,transparent)}
 .oddsx.ow.break{color:var(--alp-t,var(--alp));background:color-mix(in srgb,var(--alp) 9%,transparent)}
 .oddsx.ow.flip{color:color-mix(in srgb,#d98a1c 85%,var(--ink));background:color-mix(in srgb,#d98a1c 10%,transparent)}
-.oddsx.ow.prom{color:var(--muted);background:var(--soft)}
+.oddsx.ow.off{color:color-mix(in srgb,#7b3fbf 80%,var(--ink));background:color-mix(in srgb,#7b3fbf 9%,transparent)}
+.cmp .okind{display:block;width:fit-content;margin:0 0 5px;padding:1px 8px;border-radius:9px;font:700 11px/1.5 var(--mono);letter-spacing:.03em;font-style:normal}
+.cmp .okind.k-promise{color:color-mix(in srgb,#b8860b 75%,var(--ink));background:color-mix(in srgb,#d9a21c 15%,transparent)}
+.cmp .okind.k-position{color:color-mix(in srgb,var(--accent) 80%,var(--ink));background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.cmp .okind.k-tactic{color:var(--muted);background:var(--soft)}
 .cmp-build{min-width:0;max-width:100%;overflow:hidden}.cmp-build .su-sec,.cmp-build .su-detail,.cmp-build .sd-body,.cmp-build .sp-main{min-width:0}
 .su-strip{width:100%;max-width:100%}
 .sd-traits,.sp-tags{min-width:0}.sp-tags em{max-width:100%;white-space:normal}
@@ -3378,7 +3382,9 @@ body{--p-grn-t:#14803d;--p-alp-t:#b3232a;--p-bg:var(--bg);--p-panel:var(--panel)
 .cmp.tbl .cmp-hand .cmp-opt .ot>em:first-of-type{margin-top:auto}
 .cmp.tbl .cmp-hand .oddsx{font:600 10.5px/1.4 var(--mono);color:#6b6455;letter-spacing:.03em}
 .cmp.tbl .cmp-hand .oddsx.ow{display:block;padding:4px 7px;border-radius:6px;font-size:10px;border-left:0}
-.cmp.tbl .cmp-hand .oddsx.ow.keep{background:#e3f1e3;color:#1f6b3a}.cmp.tbl .cmp-hand .oddsx.ow.break,.cmp.tbl .cmp-hand .oddsx.ow.flip{background:#f8e0df;color:#9b1c24}.cmp.tbl .cmp-hand .oddsx.ow.prom{background:#ece3cd;color:#5f584a}
+.cmp.tbl .cmp-hand .oddsx.ow.keep{background:#e3f1e3;color:#1f6b3a}.cmp.tbl .cmp-hand .oddsx.ow.break,.cmp.tbl .cmp-hand .oddsx.ow.flip{background:#f8e0df;color:#9b1c24}.cmp.tbl .cmp-hand .oddsx.ow.off{background:#ece2f6;color:#5b2c83}
+.cmp.tbl .cmp-hand .okind{font-size:10px;border-radius:6px}.cmp.tbl .cmp-hand .okind.k-promise{background:#f3e3b5;color:#6b4e00}.cmp.tbl .cmp-hand .okind.k-position{background:#dfe8f3;color:#1f4e79}.cmp.tbl .cmp-hand .okind.k-tactic{background:#ece3cd;color:#5f584a}
+.cmp.tbl .cmp-hand .cmp-opt.mv .okind{background:rgba(255,255,255,.18);color:#fff}
 .cmp.tbl .cmp-hand .oddsx.odds .og{display:block;height:4px;border-radius:2px;background:#e2d7bd;margin-bottom:4px;overflow:hidden}
 .cmp.tbl .cmp-hand .oddsx.odds .og i{display:block;height:100%;background:#3f8a3a}.cmp.tbl .cmp-hand .oddsx.odds.mid .og i{background:#c08a12}.cmp.tbl .cmp-hand .oddsx.odds.lo .og i{background:#b02a30}
 /* a line only this leader would say: a holo-edged card */

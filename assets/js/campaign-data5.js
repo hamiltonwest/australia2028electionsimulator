@@ -144,7 +144,7 @@
       plus: ['Parliamentary Closer', 'Debate skill 2; +2 Political Power a turn; health and workplace choices land 25% harder; teal preferences +2.'],
       minus: ['Carbon-Price Scars', 'Starts with 6 less unity; energy setbacks hit 35% harder; cost-of-living setbacks hit 25% harder. Carbon-tax scar: your gains land 15% weaker and setbacks hit 18% harder.'] },
     [4, 'Deliver a forensic, unblinking debate performance on schools, the NDIS and standing up to bullies.', 'Gillard dominates the leaders’ debate', { o: 0.8, r: { IN: 0.7, OUT: 0.5 }, m: 2 }, 'HEALTH'],
-    [2, 'Use the costings launch to float an economy-wide carbon price for heavy industry.', 'Gillard revisits carbon pricing at costings', ['d', 4, { r: { IN: 0.9 }, o: 0.4 }, { o: -1.3, r: { OUT: -1.1, RUR: -0.8 }, m: -3 }], 'ENERGY', 'carbon+'],
+    [2, 'Use the costings launch to float an economy-wide carbon price for heavy industry.', 'Gillard revisits carbon pricing at costings', ['d', 4, { r: { IN: 0.9 }, o: 0.4 }, { o: -1.3, r: { OUT: -1.1, RUR: -0.8 }, m: -3 }], 'ENERGY', 'tax+'],
     ['The Minority-Government Playbook', 'Polls tighten and reporters ask whether you could negotiate another hung parliament if Labor falls short of 76.', 'HEALTH', [
       E('Point to the hundreds of laws passed from 2010 to 2013, including the NDIS and Gonski.', 'Gillard campaigns on legislative delivery', { o: 0.5, r: { IN: 0.5 }, u: 3 }),
       E('Rule out any formal coalition and campaign solely for a clear majority.', 'Gillard rules out deals and hunts a majority', { r: { OUT: 0.7 }, m: 1 }),
@@ -529,7 +529,7 @@
       plus: ['Climate-Architect Tenacity', '+2 Political Power a turn; climate choices and Tasmania gains land 35% harder.'],
       minus: ['Hard-Line Carbon Baggage', 'Rural setbacks hit 35% harder; outer-suburban setbacks hit 25% harder. Out-of-time distance: your gains land 5% weaker and setbacks hit 5% harder.'] },
     [1, 'Launch in Hobart demanding an immediate end to native-forest logging and a legislated carbon budget.', 'Milne launches in Hobart on forests and climate', { s: { TAS: 1.4 }, r: { IN: 0.8 }, m: 1 }, 'CLIMATE'],
-    [2, 'Insist at the costings launch on bringing back a fixed-price carbon tax with zero industry exemptions.', 'Milne calls for a fixed carbon tax', ['d', 3, { r: { IN: 0.8 }, o: 0.4 }, { o: -1.1, r: { OUT: -1.0, RUR: -0.9 }, m: -2 }], 'CLIMATE', 'carbon+'],
+    [2, 'Insist at the costings launch on bringing back a fixed-price carbon tax with zero industry exemptions.', 'Milne calls for a fixed carbon tax', ['d', 3, { r: { IN: 0.8 }, o: 0.4 }, { o: -1.1, r: { OUT: -1.0, RUR: -0.9 }, m: -2 }], 'CLIMATE', 'tax+'],
     ['The Climate Emergency Pitch', 'Severe bushfires and marine heatwaves put climate back on the front page. Opponents warn your targets will hit regional jobs.', 'CLIMATE', [
       E('Fund a massive clean-manufacturing transition package for regional timber and coal towns.', 'Milne backs regional clean-industry jobs', { o: 0.5, r: { PROV: 0.6, IN: 0.5 } }),
       E('Refuse to compromise on 2030 emissions cuts and native-forest protection.', 'Milne holds firm on forests and emissions', { s: { TAS: 1.1 }, r: { IN: 0.8 }, u: 4 }),

@@ -480,7 +480,7 @@
       E('Put Liberal and Nationals ministers side by side on regional freight.', 'McEwen steadies the Coalition front', { pact: 6, u: 3 })
     ]],
     [
-      'BLACK_JACK_MANDATE', 'More Than Three Weeks',
+      'BLACK_JACK_MANDATE', 'More than Three Weeks',
       'As John McEwen, win Nicholls and lead the Coalition to a majority.',
       (st, r) => !!st.by && st.by.res >= 50 && maj(st, r),
       '<path class="k" d="M12 20V5M12 8c-3 0-4.5-1.5-4.5-3.5 2 0 3.5 1 4.5 3.5zM12 12c3 0 4.5-1.5 4.5-3.5-2 0-3.5 1-4.5 3.5z"/>',
