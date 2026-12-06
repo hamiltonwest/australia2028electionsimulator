@@ -4,3 +4,5 @@ const B=JSON.parse(JSON.stringify(ctx.window.BOOTHS2025));
 test('booths: 150 divisions, two finalists each',()=>{assert.equal(Object.keys(B).length,150);for(const d of Object.values(B))assert.equal(d.f.length,2);});
 test('booths: shares and positions are sane',()=>{let n=0,g=0,bad=0;for(const d of Object.values(B))for(const [la,lo,v,s,ty,nm,sw] of d.b){n++;assert.ok(v>0&&s>=0&&s<=1000&&nm);if(la!=null){g++;if(!(la<-8&&la>-45&&lo>110&&lo<155))bad++;}}assert.ok(n>8500&&g/n>0.9&&bad/g<0.01,'bad coordinates '+bad);});
 test('booths: booth + special votes reproduce the real two-candidate margin for Bean',()=>{const d=B.Bean,t=d.t;const w=Object.values(t).reduce((a,x)=>a+x[0],0),l=Object.values(t).reduce((a,x)=>a+x[1],0);assert.ok(w>l);assert.equal(d.f[0][0],'SMITH');});
+test('local spread scale: bounded and variance-neutral',()=>{const m=fs.readFileSync(__dirname+'/engine.js','utf8').match(/const LOCAL_SD = (\{.*?\});/);const L=JSON.parse(m[1]),v=Object.values(L);
+  assert.ok(v.length>=145&&Math.min(...v)>=0.6&&Math.max(...v)<=1.5);assert.ok(Math.abs(Math.sqrt(v.reduce((a,x)=>a+x*x,0)/v.length)-1)<0.02);});
