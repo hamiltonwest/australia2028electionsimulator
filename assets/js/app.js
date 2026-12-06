@@ -891,6 +891,7 @@ const elYear=()=>elDate().getFullYear();
 // The real 2025 count for a seat (AEC distribution of preferences), with flags for how fragile it was
 const DOPKEY=n=>n==="O'Donoghue"?'Grey':n;
 const DOPCOL=ab=>({ALP:'#d6322f',LP:'#1f5fa8',LNP:'#1f5fa8',NP:'#1f5fa8',CLP:'#1f5fa8',GRN:'#2c9a3f',GVIC:'#2c9a3f',ON:'#e8742a',KAP:'#b5321c',XEN:'#6b4fa1'})[ab]||'#8a8576';
+const DOPPTY=ab=>({ALP:'Labor',LP:'Liberal',LNP:'Liberal National',NP:'Nationals',CLP:'Country Liberal',GRN:'Greens',GVIC:'Greens',ON:'One Nation',IND:'Independent',KAP:'Katter\'s Australian',XEN:'Centre Alliance'})[ab]||ab;
 const dopFlags=s=>{const q=window.DOP2025&&DOP2025[DOPKEY(s.n)];return q?q.fl:[];};
 const dopFragile=s=>dopFlags(s).some(f=>f[0]==='close'||f[0]==='spot');
 function dopHTML(s){
@@ -904,7 +905,7 @@ function dopHTML(s){
   q.s.forEach(([ex,tr],k)=>{const pile=tot[ex];tr.forEach((v,j)=>{tot[j]+=v;});tot[ex]=0;
     const g=tr.map((v,j)=>[v,j]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,3);
     steps+=`<li><div class="cchd"><span class="ccn">${k+2}</span><span><b style="color:${cl(ex)}">${nm(ex)}</b> excluded (${fmt(pile)} votes)</span><small>${g.map(([v,j])=>`${nm(j)} +${fmt(v)}`).join(' · ')}</small></div>${bar(tot)}</li>`;});
-  return `<div class="bars ccount dopreal"><strong>How 2025 actually went</strong><p class="status" style="margin:4px 0 6px">${nm(q.w)} (${q.c[q.w][1]}) won ${fmt(q.t[0])} to ${fmt(q.t[1])} against ${nm(q.r)}, from the AEC's published distribution of preferences.</p>${chips?`<ul class="dopflags">${chips}</ul>`:''}<details class="ccsteps"><summary>The real count, step by step</summary><ol>${steps}</ol></details></div>`;
+  return `<div class="bars ccount dopreal"><strong>How 2025 actually went</strong><p class="status" style="margin:4px 0 6px">${nm(q.w)} (${DOPPTY(q.c[q.w][1])}) won ${fmt(q.t[0])} to ${fmt(q.t[1])} against ${nm(q.r)} (${DOPPTY(q.c[q.r][1])}), from the AEC's published distribution of preferences.</p>${chips?`<ul class="dopflags">${chips}</ul>`:''}<details class="ccsteps"><summary>The real count, step by step</summary><ol>${steps}</ol></details></div>`;
 }
 function countHTML(i){
   const count = R?.seatCounts?.[i];

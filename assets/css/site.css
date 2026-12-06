@@ -1317,3 +1317,4 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 .cabsw .chip:is(:hover,:focus,:active){color:var(--ink);background:var(--soft);border-color:var(--line)}
 .cabsw .chip.on:is(:hover,:focus,:active){color:var(--bg);background:var(--ink);border-color:var(--ink)}
 .dopflags{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:5px}.dopflags li{font-size:13px;line-height:1.4;padding:6px 9px;border-left:3px solid var(--gilt,#c9a24a);background:color-mix(in srgb,var(--gilt,#c9a24a) 10%,transparent);border-radius:0 4px 4px 0}.dopreal .cclab{margin-left:28px}
+.bars.dopreal ul.dopflags{margin:0 0 6px;padding:0;list-style:none}.bars.dopreal ul.dopflags li{margin:0;padding:6px 9px;list-style:none}
