@@ -892,12 +892,16 @@ const elYear=()=>elDate().getFullYear();
 const DOPKEY=n=>n==="O'Donoghue"?'Grey':n;
 const DOPCOL=ab=>({ALP:'#d6322f',LP:'#1f5fa8',LNP:'#1f5fa8',NP:'#1f5fa8',CLP:'#1f5fa8',GRN:'#2c9a3f',GVIC:'#2c9a3f',ON:'#e8742a',KAP:'#b5321c',XEN:'#6b4fa1'})[ab]||'#8a8576';
 const DOPPTY=ab=>({ALP:'Labor',LP:'Liberal',LNP:'Liberal National',NP:'Nationals',CLP:'Country Liberal',GRN:'Greens',GVIC:'Greens',ON:'One Nation',IND:'Independent',KAP:'Katter\'s Australian',XEN:'Centre Alliance'})[ab]||ab;
-const dopFlags=s=>{const q=window.DOP2025&&DOP2025[DOPKEY(s.n)];return q?q.fl:[];};
-const dopFragile=s=>dopFlags(s).some(f=>f[0]==='close'||f[0]==='spot');
+const leanGrp=j=>COUNTNIGHT.groupOf(j===DLPI?'ALP':P[j].ab);
+// seats where the first-preference leader on ordinary votes was not the leader once every vote was counted (postal, absent and provisional votes arrive later and lean differently)
+const vtLate=s=>{const L=window.VT2025&&COUNTNIGHT.leaders(VT2025,DOPKEY(s.n));return L&&L.ord!==L.all?L:null;};
+const dopFlags=s=>{const q=window.DOP2025&&DOP2025[DOPKEY(s.n)];if(!q)return [];const L=vtLate(s);return L?q.fl.concat([['late',L.ord[0],L.all[0]]]):q.fl;};
+const dopFragile=s=>dopFlags(s).some(f=>f[0]==='close'||f[0]==='spot'||f[0]==='late');
 function dopHTML(s){
   const q=window.DOP2025&&DOP2025[DOPKEY(s.n)];if(!q)return '';
   const T=q.f.reduce((a,b)=>a+b,0),N=q.c.length,nm=j=>q.c[j][0],cl=j=>DOPCOL(q.c[j][1]),fmt=v=>v.toLocaleString('en-AU');
   const chips=q.fl.map(f=>f[0]==='prefs'?`<li><b>Won on preferences.</b> ${f[1]} trailed ${f[2]} on first preferences and came from behind.</li>`
+    :f[0]==='late'?`<li><b>Changed with the late count.</b> ${f[1]} led on first preferences among ordinary votes, but ${f[2]} led once postal, absent and provisional votes were counted.</li>`
     :f[0]==='close'?`<li><b>Close finish.</b> The final margin was ${fmt(Math.abs(q.t[0]-q.t[1]))} votes (${(f[1]*2).toFixed(2)} points). A small shift in preferences would flip it.</li>`
     :`<li><b>Close race for the final two.</b> ${f[1]} beat ${f[2]} for second place by ${fmt(f[4])} votes, so a slightly different exclusion order could have changed who made the final.</li>`).join('');
   const tot=q.f.slice(),bar=(t,w)=>{const al=t.map((v,j)=>[v,j]).filter(x=>x[0]>0).sort((x,y)=>y[0]-x[0]);return `<div class="ccbar">${al.map(([v,j])=>`<i style="width:${(v/T*100).toFixed(2)}%;background:${cl(j)}" title="${nm(j)} ${(v/T*100).toFixed(1)}"></i>`).join('')}<em></em></div><div class="cclab">${al.slice(0,4).map(([v,j])=>`<span><i style="background:${cl(j)}"></i>${nm(j)} <b>${(v/T*100).toFixed(1)}</b></span>`).join('')}</div>`;};
@@ -907,6 +911,16 @@ function dopHTML(s){
     steps+=`<li><div class="cchd"><span class="ccn">${k+2}</span><span><b style="color:${cl(ex)}">${nm(ex)}</b> excluded (${fmt(pile)} votes)</span><small>${g.map(([v,j])=>`${nm(j)} +${fmt(v)}`).join(' · ')}</small></div>${bar(tot)}</li>`;});
   return `<div class="bars ccount dopreal"><strong>How 2025 actually went</strong><p class="status" style="margin:4px 0 6px">${nm(q.w)} (${DOPPTY(q.c[q.w][1])}) won ${fmt(q.t[0])} to ${fmt(q.t[1])} against ${nm(q.r)} (${DOPPTY(q.c[q.r][1])}), from the AEC's published distribution of preferences.</p>${chips?`<ul class="dopflags">${chips}</ul>`:''}<details class="ccsteps"><summary>The real count, step by step</summary><ol>${steps}</ol></details></div>`;
 }
+function vtHTML(s){
+  const q=window.DOP2025&&DOP2025[DOPKEY(s.n)],d=window.VT2025&&COUNTNIGHT.seatOf(VT2025,s.n);if(!q||!d)return '';
+  const fmt=v=>v.toLocaleString('en-AU'),tot=c=>c.slice(2).reduce((x,y)=>x+y,0),find=j=>d.c.find(c=>tot(c)===q.f[j]&&c[0].toLowerCase()===q.c[j][0].toLowerCase())||d.c.find(c=>tot(c)===q.f[j]);
+  const W=find(q.w),Rn=find(q.r);if(!W||!Rn)return '';
+  const m=COUNTNIGHT.mix(VT2025,s.n),N=d.c.reduce((a,c)=>a+tot(c),0),pct=(c,i)=>{const t=d.c.reduce((a,x)=>a+x[2+i],0);return t?(c[2+i]/t*100).toFixed(1):'–';};
+  const rows=[[0,'Ordinary votes','counted first'],[3,'Pre-poll, from another division',''],[4,'Postal',`${fmt(d.rec[3])} returned of ${fmt(d.iss[3])} issued`],[1,'Absent',''],[2,'Provisional','']];
+  const gap=i=>{const t=d.c.reduce((a,x)=>a+x[2+i],0);return t?(W[2+i]-Rn[2+i])/t*100:0;},gall=(W.slice(2).reduce((a,b)=>a+b,0)-Rn.slice(2).reduce((a,b)=>a+b,0))/N*100;
+  const lateShare=(1-m[0])*100,go=gap(0),dir=v=>`${v>=0?W[0]:Rn[0]} led ${v>=0?Rn[0]:W[0]} by ${Math.abs(v).toFixed(1)} points`;
+  return `<div class="bars vtype"><strong>How each type of vote went in 2025</strong><p class="status" style="margin:4px 0 6px">${lateShare.toFixed(0)}% of the votes here were postal, absent, provisional or pre-poll votes from another division, which are counted after the ordinary votes. On first preferences, ${dir(go)} among ordinary votes, and ${dir(gall)} once every vote was counted.</p>
+    <table class="vtt"><thead><tr><th>Votes</th><th class="r">Share</th><th class="r">${W[0]}<br><small>${DOPPTY(W[1])}</small></th><th class="r">${Rn[0]}<br><small>${DOPPTY(Rn[1])}</small></th></tr></thead><tbody>${rows.map(([i,l,n])=>`<tr><td>${l}${n?`<small>${n}</small>`:''}</td><td class="r">${(m[i]*100).toFixed(1)}%</td><td class="r">${pct(W,i)}</td><td class="r">${pct(Rn,i)}</td></tr>`).join('')}</tbody></table></div>`;}
 function countHTML(i){
   const count = R?.seatCounts?.[i];
   if (!count) return '';
@@ -940,7 +954,7 @@ function countHTML(i){
     const g=x.gain.map((v,j)=>[v,j]).filter(y=>y[0]>0.05).sort((p,q)=>q[0]-p[0]);
     h+=`<li><div class="cchd"><span class="ccn">${k+1}</span><span><b style="color:${cl(x.ex)}">${nm(x.ex)}</b> excluded (${x.pile.toFixed(1)})</span><small>${g.map(([v,j])=>`${nm(j)} +${v.toFixed(1)}`).join(' · ')}</small></div>${bar(x.t)}</li>`;});
   h+='</ol></details></div>';
-  return h+dopHTML(s);}
+  return h+dopHTML(s)+vtHTML(s);}
 let CMP=-1;
 function cmpHTML(a,b){const S_=[a,b].map(i=>{const s=D.seats[i],M=seatMargin(i),g=grpV(R.base[i],s),w=R.likely[i];return {i,s,M,g,w,mem:HELDBY[s.n]||s.mem||'—'};});
   const cell=f=>S_.map(x=>`<td>${f(x)}</td>`).join('');
@@ -2724,8 +2738,9 @@ function liveRender(){if(!REPLAY)return;const R0=REPLAY.R0;R=liveR();try{chamber
 // when each seat is called on the night (minutes after midnight AEST): polls close by state, safe seats first, the closest last
 function callPlan(){const CL={NSW:1080,VIC:1080,QLD:1080,TAS:1080,ACT:1080,SA:1110,NT:1110,WA:1200},h=s=>{let x=0;for(const ch of s)x=(x*31+ch.charCodeAt(0))%997;return x/997;},T1=1470;
   return D.seats.map((s,i)=>{const M=seatMargin(i),m=M?M.m:0,hh=h(s.n),h2=h(s.n+'x');
-    const at=m<0.6?Math.min(T1-5,T1-95+(1-m/0.6)*80+8*hh):CL[s.st]+28+175*Math.exp(-m/4)+25*hh;
-    return {i,at,start:CL[s.st]+10+30*h2,w:M?M.w:R.likely[i],r:M?M.r:R.likely[i],m,amp:4+7*h2+(m<3?3:0),ph1:hh*40,ph2:h2*40};});}
+    // the late votes (postal, absent, provisional) are not in the count on the night: the ordinary-vote margin is the final margin less their effect
+    const lt=M&&window.VT2025?COUNTNIGHT.late(VT2025,s.n,leanGrp(M.w),leanGrp(M.r)):0,mn=m-lt,at=(m<0.6||mn<0.3)?Math.min(T1-5,T1-95+(1-m/0.6)*80+8*hh):CL[s.st]+28+175*Math.exp(-m/4)+25*hh;
+    return {i,at,start:CL[s.st]+10+30*h2,w:M?M.w:R.likely[i],r:M?M.r:R.likely[i],m,lt,amp:4+7*h2+(m<3?3:0),ph1:hh*40,ph2:h2*40};});}
 const clock12=tm=>{const mins=tm%1440,hh=Math.floor(mins/60),mm=Math.floor(mins%60);return `${((hh+11)%12)+1}:${String(mm).padStart(2,'0')}${hh>=12?'pm':'am'}`;};
 function replayStart(auto){if(REPLAY){replaySkip();return;}
   const CL={NSW:1080,VIC:1080,QLD:1080,TAS:1080,ACT:1080,SA:1110,NT:1110,WA:1200}, h=s=>{let x=0;for(const ch of s)x=(x*31+ch.charCodeAt(0))%997;return x/997;};
@@ -2750,7 +2765,7 @@ function replayStep(now){const RP=REPLAY;if(!RP||RP.paused)return;const R0=RP.R0
   RP.plan.forEach(p=>{if(p.at<=tm&&!RP.done.has(p.i)){RP.done.add(p.i);calls.push(p);}
     if(RP.done.has(p.i)||tm<p.start){RP.lead.delete(p.i);return;}
     const q=Math.min(1,(tm-p.start)/Math.max(10,p.at-p.start)),
-      nz=(Math.sin(tm/9+p.ph1)*0.65+Math.sin(tm/23+p.ph2)*0.35)*p.amp*Math.pow(1-q,0.8),ldr=p.m+nz>=0?p.w:p.r,prev=RP.lead.get(p.i);
+      nz=(Math.sin(tm/9+p.ph1)*0.65+Math.sin(tm/23+p.ph2)*0.35)*p.amp*Math.pow(1-q,0.8),ldr=p.m+nz-p.lt*(1-q)>=0?p.w:p.r,prev=RP.lead.get(p.i);
     if(prev!=null&&prev!==ldr&&q>0.05)flips.push([p,ldr]);RP.lead.set(p.i,ldr);});
   rtlHead(tm);
   if(calls.length&&ANIM&&now-(RP.buzzT||0)>260){RP.buzzT=now;try{if(navigator.vibrate)navigator.vibrate(calls.length>2?[6,30,6]:6);}catch(e){}}
@@ -3425,6 +3440,7 @@ $('how').insertAdjacentHTML('beforeend',`<h3 class="art">Checked Against 2025</h
   <ul>
   <li><b>Polls move together.</b> Each run shares a national polling error across seats, but real polling misses can be bigger and more lopsided than any one run allows (2019 is the reminder).</li>
   <li><b>Preference flows are estimates.</b> They are fitted to the AEC's published 2025 distribution of preferences for all 150 divisions and vary by seat type. Replaying 2025 from its first preferences, the model picks the same winner in 144 divisions. But a party's voters can behave very differently when it becomes a contender, as One Nation now is, and 2025 shows only how its voters behaved when it was a minor candidate.</li>
+  <li><b>Results night shows the late votes.</b> On election night only ordinary votes are in the count. Postal, absent, provisional and out-of-division pre-poll votes arrive later and lean differently: in 2025 postal votes ran about 5 points more Coalition than ordinary votes, and absent votes about 7 points more Greens. The live count builds this in from the AEC's 2025 first preferences by vote type, so a close seat can lead one way on the night and finish the other. The national lean explains roughly 40% of how seats actually moved (the typical error falls from 1.3 to 1.0 points), so treat it as a guide for close seats, not a prediction.</li>
   <li><b>New parties have no history.</b> Community Strong Australia and any party standing in new seats start from judgement-based figures, not results.</li>
   <li><b>Candidates matter and are not modelled.</b> Retirements, scandals and star recruits can move a seat by many points.</li>
   <li><b>The Coalition is one vote.</b> Liberal, National, LNP and CLP seats are shown separately, but the model treats the Coalition vote as a single bloc unless you split it.</li>
