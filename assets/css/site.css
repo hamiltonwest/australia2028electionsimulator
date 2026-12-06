@@ -1466,3 +1466,8 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 @keyframes swin{0%{opacity:0}100%{opacity:1}}
 @media (prefers-reduced-motion:reduce){#swingsvg.swflip #swarcs,#swingsvg.swflip .sw25{animation:none}#swarcs path{transition:none}}
 .lead-side .swing svg{margin-top:-12px}
+.lead-side .swing{justify-content:flex-start}
+.lead-side .swing svg{margin-top:0;margin-bottom:0}
+.lead-side .swing{padding-top:0}
+.swpick{margin-bottom:-4px}
+.swpick{margin-bottom:-5px}
