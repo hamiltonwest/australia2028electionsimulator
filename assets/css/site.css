@@ -1336,3 +1336,4 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 .ldlogo.lg-dlp img{width:38px}
 .bzoom button{color:#222}
 .vtype .bseg{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;width:100%;margin:6px 0 8px}.vtype .bseg .chip{width:100%;min-height:44px;border-radius:0;text-align:center;justify-content:center;border:1px solid var(--line);font:600 .75rem var(--mono)}.vtype .bseg .chip.on{border-color:var(--ink)}
+.btip .leaflet-popup-content{width:272px!important;max-width:calc(100vw - 84px)}.btip table.sttip td:first-child{white-space:nowrap}

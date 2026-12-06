@@ -959,7 +959,7 @@ function factsHTML(s){
 function boothLoad(){if(window.BOOTHS2025)return Promise.resolve();if(boothLoad.p)return boothLoad.p;
   return boothLoad.p=new Promise(ok=>{const e=document.createElement('script');e.src='assets/js/booths-2025.js';e.onload=ok;e.onerror=()=>{boothLoad.p=null;ok();};document.head.appendChild(e);});}
 let BOOTH_YR='2028';
-const boothNorm=g=>g===NATI?1:g, boothBc=ab=>ab==='IND'?'#0f8f9e':DOPCOL(ab);
+const boothNorm=g=>g===NATI?1:g, BOOTH_ON='#f2b100',boothBc=ab=>ab==='IND'?'#0f8f9e':ab==='ON'?BOOTH_ON:DOPCOL(ab);
 const boothSg=v=>v==null?'':`<span class="${v>=0?'swu':'swd'}">${v>=0?'+':'−'}${Math.abs(v).toFixed(1)}</span>`;
 function boothCan28(s){const i=D.seats.indexOf(s),q=window.BOOTHS2025&&BOOTHS2025[DOPKEY(s.n)];return !!(q&&R&&R.margin&&i>=0&&R.margin[i]&&R.likely[i]===R.margin[i].w&&R.base&&R.base[i]&&window.BOOTHPROJ);}
 // one view of a seat's polling places: A and B are the two finalists, sh the share of A at each place (percent), tip builds the popup
@@ -970,13 +970,12 @@ function boothView(s,yr){
     const grpOf=ab=>{const m={ALP:0,LP:1,LNP:1,NP:1,CLP:1,GRN:2,GVIC:2,ON:3,IND:4}[ab];if(m!=null)return m;const k=P.findIndex(g=>g.ab===ab);return boothNorm(k>=0?k:P.findIndex(g=>g.ab==='OTH'));};
     const g28=new Array(NG).fill(0);bs.forEach((v,j)=>{g28[boothNorm(DATA.colG[j])]+=v;});const gt=g28.reduce((x,y)=>x+y,0)||1;for(let k=0;k<NG;k++)g28[k]=g28[k]*100/gt;
     const late=window.VT2025?COUNTNIGHT.late(VT2025,s.n,leanGrp(M.w),leanGrp(M.r)):0,tpp=TPPS?TPPS[i]*100:null;
-    const proj=BOOTHPROJ.project({b,c:q.c,f:q.f,grp:grpOf,g28,w,r,target:50+M.m,late,tpp}),party=g=>mapName(s,g,bs),col=g=>g===4?'#0f8f9e':mapCol(s,g,bs);
-    // a name is shown only for a party that has a candidate in this seat: the sitting member's party, or a named new candidate
-    const nameFor=g=>{g=boothNorm(g);const nc=(S.cand||{})[s.n];if(nc&&nc.n&&boothNorm(nc.g)===g)return nc.n;const mn=HELDBY[s.n]||s.mem;return mn&&boothNorm(gOf(s))===g?mn:null;};
-    const lab=(g)=>{const n=nameFor(g);return `<i class="sw" style="background:${col(g)}"></i>${n?`${n}<span class="status" style="display:block;margin:0 0 0 13px">${party(g)}</span>`:party(g)}`;};
+    const proj=BOOTHPROJ.project({b,c:q.c,f:q.f,grp:grpOf,g28,w,r,target:50+M.m,late,tpp}),party=g=>mapName(s,g,bs),col=g=>g===4?'#0f8f9e':g===3?BOOTH_ON:mapCol(s,g,bs);
+    // the 2028 popup names parties only
+    const lab=g=>`<i class="sw" style="background:${col(g)}"></i>${party(g)}`;
     const row=(g,v,d)=>`<tr><td>${lab(g)}</td><td><b>${v.toFixed(1)}%</b></td><td>${boothSg(d)}</td></tr>`,hd=t=>`<div class="tfc" style="margin-top:6px"><b style="display:inline;font-size:13px">${t}</b></div>`;
-    const classic=(w===0&&r===1)||(w===1&&r===0),tip=k=>{const x=b[k],p=proj[k],lead=p.a>=50?w:r,ln=nameFor(lead),top=p.fp.slice(0,4),oth=p.fp.slice(4),ov=oth.reduce((u,t)=>u+t[1],0);
-      return `<div class="tiphead" style="margin-bottom:2px"><div><b>${x[5]}</b><span class="status" style="margin:0">${s.n} · 2028 projection · ${fmt(x[2])} votes in 2025</span><div><span style="color:${col(lead)};font-weight:700">${ln?`${ln} (${party(lead)})`:party(lead)}</span> projected to win here</div></div></div>
+    const classic=(w===0&&r===1)||(w===1&&r===0),tip=k=>{const x=b[k],p=proj[k],lead=p.a>=50?w:r,top=p.fp.slice(0,4),oth=p.fp.slice(4),ov=oth.reduce((u,t)=>u+t[1],0);
+      return `<div class="tiphead" style="margin-bottom:2px"><div><b>${x[5]}</b><span class="status" style="margin:0">${s.n} · 2028 projection · ${fmt(x[2])} votes in 2025</span><div><span style="color:${col(lead)};font-weight:700">${party(lead)}</span> projected to win here</div></div></div>
       ${hd('Projected First Preferences')}<table class="sttip">${top.map(([g,v,d])=>row(g,v,d)).join('')}${ov>0.05?`<tr><td>Other (${oth.length})</td><td><b>${ov.toFixed(1)}%</b></td><td></td></tr>`:''}</table>
       ${classic&&p.tpp!=null?`${hd('Projected Two-Party Preferred')}<table class="sttip"><tr><td><i class="sw" style="background:${col(0)}"></i>${party(0)}</td><td><b>${p.tpp.toFixed(1)}%</b></td><td>${boothSg(p.tppd)}</td></tr><tr><td><i class="sw" style="background:${col(1)}"></i>${party(1)}</td><td><b>${(100-p.tpp).toFixed(1)}%</b></td><td>${boothSg(-p.tppd)}</td></tr></table>`:!classic?`${hd('Projected Two-Party Preferred')}<table class="sttip"><tr><td><i class="sw" style="background:${col(w)}"></i>${party(w)}</td><td><b>${p.a.toFixed(1)}%</b></td><td>${boothSg(p.d)}</td></tr><tr><td><i class="sw" style="background:${col(r)}"></i>${party(r)}</td><td><b>${(100-p.a).toFixed(1)}%</b></td><td>${boothSg(p.d==null?null:-p.d)}</td></tr></table>`:''}`;};
     return {yr:'2028',A:{col:col(w),name:party(w)},B:{col:col(r),name:party(r)},sh:proj.map(p=>p.a),delta:proj.map(p=>p.d),tip,seat:{w:50+M.m,r:50-M.m,late}};}
@@ -1051,7 +1050,7 @@ function boothMap(id,s,tries){
     vt._mk=[];const pts=[];
     q.b.forEach((x,i)=>{if(x[0]==null||x[1]==null)return;const d=(V.sh[i]-50)/50;
       const c=L.circleMarker([x[0],x[1]],{radius:4+11*Math.sqrt(x[2]/mx),color:'#fff',weight:1,fillColor:d>=0?V.A.col:V.B.col,fillOpacity:.35+.6*Math.min(1,Math.abs(d)*2.2)}).addTo(m);
-      c.bindPopup(()=>V.tip(i),{className:'btip',maxWidth:270,minWidth:235,autoPanPadding:[8,8]});c.on('click',()=>sel(box,i));vt._mk[i]=c;pts.push([x[0],x[1]]);});
+      c.bindPopup(()=>V.tip(i),{className:'btip',maxWidth:300,minWidth:270,autoPanPadding:[8,8]});c.on('click',()=>sel(box,i));vt._mk[i]=c;pts.push([x[0],x[1]]);});
     const ys=pts.map(p=>p[0]).sort((a,b)=>a-b),xs=pts.map(p=>p[1]).sort((a,b)=>a-b),pc=(a,f)=>a[Math.min(a.length-1,Math.floor(f*a.length))];
     const fit=()=>{m.invalidateSize();m.fitBounds([[pc(ys,.03),pc(xs,.03)],[pc(ys,.97),pc(xs,.97)]],{padding:[14,14]});};
     let first=true;new ResizeObserver(()=>{if(box.clientWidth>0){if(first){first=false;fit();}else m.invalidateSize();}}).observe(box);});}
@@ -1059,10 +1058,11 @@ const boothHead=y=>y==='2028'?'How Each Polling Place Could Vote in 2028':'How E
 function boothRender(vt){const s=D.seats[+vt.dataset.s],yr=vt.dataset.yr;if(!s)return;if(vt._lm){vt._lm.remove();vt._lm=null;vt._mk=null;}
   vt.innerHTML=`<strong>${boothHead(yr)}</strong>${boothSeg(s,yr)}${boothBody(s,yr)}`;boothMap(vt.id,s,0);}
 function boothHTML(s){
+  if(boothHTML.last!==s.n){BOOTH_YR='2028';boothHTML.last=s.n;}
   const id='bt'+Math.random().toString(36).slice(2,8),idx=D.seats.indexOf(s),yr=BOOTH_YR==='2028'&&boothCan28(s)?'2028':'2025',h=boothBody(s,yr),open=`<div class="bars vtype" id="${id}" data-s="${idx}" data-yr="${yr}">`;
   if(h){boothMap(id,s);return `${open}<strong>${boothHead(yr)}</strong>${boothSeg(s,yr)}${h}</div>`;}
   if(!(window.DOP2025&&DOP2025[DOPKEY(s.n)]))return '';
-  boothLoad().then(()=>{const e=document.getElementById(id);if(e&&boothBody(s,yr))boothRender(e);else if(e)e.remove();});
+  boothLoad().then(()=>{const e=document.getElementById(id);if(e&&boothBody(s,'2025')){e.dataset.yr=BOOTH_YR==='2028'&&boothCan28(s)?'2028':'2025';boothRender(e);}else if(e)e.remove();});
   return `${open}<strong>${boothHead(yr)}</strong><p class="status">Loading…</p></div>`;}
 function countHTML(i){
   const count = R?.seatCounts?.[i];
