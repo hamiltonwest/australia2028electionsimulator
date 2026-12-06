@@ -3412,6 +3412,8 @@ function swingometer(){
   const isAC=!isLaborSplit()&&((gv===0&&op===1)||(gv===1&&op===0));
   const pk=gv===0&&op===1||gv===1&&op===0?'ac':gv===0&&op===3?'ao':gv===3&&op===1||gv===1&&op===3?'oc':'';
   document.querySelectorAll('#swpick [data-sw]').forEach(b=>{const on=b.dataset.sw===pk;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
+  {const fmt=(x,y)=>{const v=(x===0&&y===1&&!isLaborSplit()?twoPP().a:tppPair(x,y))*100;return v.toFixed(1)+'–'+(100-v).toFixed(1);};
+   const e1=$('swv-ac'),e2=$('swv-ao'),e3=$('swv-oc');if(e1){e1.textContent=fmt(0,1);e2.textContent=fmt(0,3);e3.textContent=fmt(3,1);}}
   const v0=(isAC?(gv===0?a:1-a):tppPair(gv,op))*100, opp=op;
   // during the live count the needle starts at 50 and settles on the estimate as seats are counted
   const v=REPLAY?50+(v0-50)*Math.min(1,(REPLAY.done.size+REPLAY.lead.size*0.5)/150*1.15):v0;
