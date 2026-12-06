@@ -1559,3 +1559,5 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
   .sf-nav{display:grid!important;grid-template-columns:repeat(3,auto);justify-content:start!important;gap:10px 22px!important}
 }
 @media (min-width:761px){.frq-btns{grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,1.3fr)}.frq-b{font-size:12px;padding-right:8px}.frq-b.rand{padding:4px 8px}}
+/* Opening a seat fold must grow the page downwards, not make the browser scroll past it */
+html,body,#seatcard,#seatcard *{overflow-anchor:none}
