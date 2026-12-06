@@ -1218,7 +1218,7 @@ window.CAMPAIGN = (() => {
     else fx = apply(st, e, ctx);
     if (extra.deb && extra.deb.opener && extra.deb.clash === 'clash' && extra.deb.win) fx.push(['Platforms clashed on energy: the contrast cut through', 0, true, 'sp']);
     else if (extra.deb && !extra.deb.opener && extra.deb.clash && (extra.deb.win ? extra.deb.clash !== 'them' : extra.deb.clash === 'them')) fx.push([extra.deb.clash === 'clash' ? 'Platforms clashed: the contrast cut through' : extra.deb.clash === 'me' ? 'Your promise on the topic gave you the edge' : 'Their promise on the topic gave them the edge', 0, extra.deb.win, 'sp']);
-    setFlag(st, c.id + '#' + i);
+    if (o.flag) setFlag(st, o.flag);   // a named flag on the answer itself, so follow-up cards survive reordering
     // leader-only answers go into the collection
     if (o.lo) { if (!st.lo.includes(o.lo)) st.lo.push(o.lo); loAdd(o.lo); }
     // a backflip: taking the other side of an issue you have already taken a side on

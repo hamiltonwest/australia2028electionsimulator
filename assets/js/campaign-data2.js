@@ -48,7 +48,7 @@
   // ---- extra deck cards
   const cards = [];
   const add = (x) => cards.push(x);
-  // follow-up chains: req = flags (a chosen option sets "<CARD>#<n>"), after = turns to wait
+  // follow-up chains: req = flags (set by an answer's own flag, or its effects), after = turns to wait
   [
     ['FU_BIG_SPEND', ['PROMISED_BIG_SPENDING'], 4, 'Treasury Finds a Hole in Your Relief Package', 'Treasury’s pre-election update says your relief package is several billion dollars short.', [
       ['Trim the package and own the correction.', { o: -0.3, u: 4, sp: [['REDUCE', 'RBA_485_SQUEEZE']] }, 'Relief package trimmed after costings hole'],
@@ -98,55 +98,55 @@
       ['Promise a rescue package on the spot.', { r: { PROV: 0.9 }, pp: -15, m: 1 }, '{surname} promises factory rescue'],
       ['Promise retraining and a new industry hub.', { r: { PROV: 0.5, IN: 0.2 } }, 'Retraining hub for closed factory'],
       ['Blame energy prices and your rivals.', { r: { RUR: 0.4 }, attack: 0.3 }, 'Factory closure blamed on power prices']], { tag: 'ECONOMY' }],
-    ['FU_RBA_ATTACK', ['CAMP_ECON_01#1'], 4, 'Former Treasury Chiefs Warn You', 'Former Treasury secretaries publicly warn that attacking the Reserve Bank risks its independence.', [
+    ['FU_RBA_ATTACK', ['ATTACKED_RBA'], 4, 'Former Treasury Chiefs Warn You', 'Former Treasury secretaries publicly warn that attacking the Reserve Bank risks its independence.', [
       ['Clarify: the bank is independent, the pain is real.', { o: 0.2, u: 2 }, '{surname} clarifies RBA attack'],
       ['Keep attacking.', { r: { OUT: 0.6, IN: -0.6 }, m: 1 }, 'RBA attacks continue'],
       ['Promise a review of the bank’s mandate.', { r: { OUT: 0.3 }, sp: [['EXPAND', 'RBA_485_SQUEEZE']] }, 'Review of RBA mandate promised']], { tag: 'ECONOMY' }],
-    ['FU_SECOND_POSTS', ['CAMP_CRIS_02#1'], 3, 'A Second Batch of Posts', 'More posts by the candidate you defended surface, and they are worse.', [
+    ['FU_SECOND_POSTS', ['DEFENDED_CANDIDATE'], 3, 'A Second Batch of Posts', 'More posts by the candidate you defended surface, and they are worse.', [
       ['Disendorse now.', { o: -0.3, u: 2 }, 'Candidate finally dumped'],
       ['Keep defending.', { r: { RUR: 0.3, IN: -1, OUT: -0.8 }, sp: [['EXPAND', 'ANTI_ESTABLISHMENT_CYNICISM']] }, '{surname} digs in over candidate'],
       ['Say the party will review all candidates.', { o: -0.4, shield: 3 }, 'Candidate vetting review ordered']], { gaffe: true, tag: 'CRISIS' }],
-    ['FU_FLOOD_MAYORS', ['CAMP_CRIS_01#2'], 2, 'Flood-Zone Mayors Boycott Your Visit', 'Mayors in the flood zone refuse to meet you after your attack ads kept running through the disaster.', [
+    ['FU_FLOOD_MAYORS', ['ADS_THROUGH_DISASTER'], 2, 'Flood-Zone Mayors Boycott Your Visit', 'Mayors in the flood zone refuse to meet you after your attack ads kept running through the disaster.', [
       ['Apologise publicly and pledge recovery money.', { s: { QLD: 0.4, NSW: 0.2 }, pp: -10 }, '{surname} apologises to flood mayors'],
       ['Visit anyway.', { s: { QLD: -0.5 }, m: -1 }, 'Awkward visit to flood zone'],
       ['Send a senior colleague instead.', { o: -0.1 }, 'Deputy sent to the flood zone']]],
-    ['FU_VISA_WORKERS', ['CAMP_HOUS_01#1'], 4, 'Who Will Pick the Fruit?', 'Farm and aged-care groups warn your visa freeze will leave them without workers.', [
+    ['FU_VISA_WORKERS', ['VISA_FREEZE'], 4, 'Who Will Pick the Fruit?', 'Farm and aged-care groups warn your visa freeze will leave them without workers.', [
       ['Exempt farm and care workers.', { r: { RUR: 0.6 }, u: -2 }, 'Visa freeze softened for farms and care'],
       ['Hold the line.', { r: { OUT: 0.4, RUR: -0.6 } }, 'Visa freeze stays'],
       ['Promise local-worker incentives instead.', { pp: -10, r: { RUR: 0.3, OUT: 0.2 } }, 'Local-worker incentives promised']], { tag: 'MIGRATION' }],
-    ['FU_HEATWAVE2', ['CAMP_ENER_01#1'], 5, 'A Second Heatwave, and the Grid Holds', 'Another heatwave hits, and this time the grid holds up fine. Your coal-closure warnings look shaky.', [
+    ['FU_HEATWAVE2', ['BLAMED_COAL_CLOSURES'], 5, 'A Second Heatwave, and the Grid Holds', 'Another heatwave hits, and this time the grid holds up fine. Your coal-closure warnings look shaky.', [
       ['Say you were right to warn.', { r: { RUR: 0.3, IN: -0.5 } }, '{surname} stands by grid warnings'],
       ['Pivot to bills, not blackouts.', { r: { OUT: 0.4 } }, 'Campaign pivots to power bills'],
       ['Credit the workers who kept the lights on.', { o: 0.2, u: 2 }, '{surname} thanks grid workers']], { tag: 'ENERGY' }],
-    ['FU_APS', ['CAMP_IR_01#2'], 3, 'Public Servants Hit Back', 'The public-sector union launches an ad blitz in Canberra and Queanbeyan against your return-to-office mandate.', [
+    ['FU_APS', ['OFFICE_MANDATE'], 3, 'Public Servants Hit Back', 'The public-sector union launches an ad blitz in Canberra and Queanbeyan against your return-to-office mandate.', [
       ['Exempt carers and parents.', { s: { ACT: 0.8 }, u: -2 }, 'Office mandate softened'],
       ['Hold firm.', { s: { ACT: -0.8 }, r: { RUR: 0.3 } }, 'Office mandate stays'],
       ['Take the fight to the union.', { s: { ACT: -1 }, r: { RUR: 0.5, OUT: 0.2 }, m: 1 }, '{surname} takes on public-sector union']]],
-    ['FU_PREF_PARTNER', ['CAMP_PREF_01#0'], 4, 'Your Preference Partner’s Scandal', 'A candidate from a party you swapped preferences with is caught in a scandal of their own.', [
+    ['FU_PREF_PARTNER', ['PREF_SWAPS_DONE'], 4, 'Your Preference Partner’s Scandal', 'A candidate from a party you swapped preferences with is caught in a scandal of their own.', [
       ['Cancel the deal in that seat.', { prefDeal: -1, u: 2 }, 'Preference deal cancelled'],
       ['Say preferences are not endorsements.', { o: -0.3 }, 'Preferences are not endorsements, says {surname}'],
       ['Cancel every deal.', { prefDeal: -3, o: 0.3, u: 3 }, 'All preference deals scrapped']], { gaffe: true, tag: 'CRISIS' }],
-    ['FU_AUKUS_REVIEW', ['CAMP_SEC_01#1'], 3, 'Washington Signals Concern', 'Officials in Washington let it be known they are uneasy about your AUKUS review.', [
+    ['FU_AUKUS_REVIEW', ['AUKUS_REVIEW_ORDERED'], 3, 'Washington Signals Concern', 'Officials in Washington let it be known they are uneasy about your AUKUS review.', [
       ['Reassure allies: the review is about cost, not commitment.', { o: 0.2, u: 2 }, 'AUKUS commitment reaffirmed'],
       ['Stand firm on sovereignty.', { n: { ONP: -0.2, IND: 0.2 }, r: { IN: 0.4, OUT: -0.3 } }, 'Sovereignty first on AUKUS'],
       ['Drop the review.', { u: -3, s: { SA: 0.4, WA: 0.3 } }, 'AUKUS review dropped']], { tag: 'NATIONAL_SECURITY' }],
-    ['FU_MODERATES', ['CAMP_LNP_02#0'], 3, 'Moderate Liberals Break Ranks', 'Three moderate Liberal candidates say they will put One Nation last on their own how-to-vote cards.', [
+    ['FU_MODERATES', ['ONE_NATION_PREFERENCED'], 3, 'Moderate Liberals Break Ranks', 'Three moderate Liberal candidates say they will put One Nation last on their own how-to-vote cards.', [
       ['Let them.', { r: { IN: 0.6 }, pf: { on: -1 }, u: -4 }, 'Moderates allowed to go their own way'],
       ['Enforce the party line.', { r: { IN: -0.6 }, u: 2, nats: 5 }, 'Party line enforced on preferences'],
       ['Find a compromise: open tickets in those seats.', { r: { IN: 0.3 } }, 'Compromise on preferences']], { party: 'LNP' }],
-    ['FU_EMPLOYERS', ['CAMP_ALP_02#0'], 3, 'Employer Groups Launch Attack Ads', 'Business groups launch ads accusing Labor of handing the unions the keys.', [
+    ['FU_EMPLOYERS', ['BACKED_UNIONS'], 3, 'Employer Groups Launch Attack Ads', 'Business groups launch ads accusing Labor of handing the unions the keys.', [
       ['Hit back: wages need to grow.', { r: { PROV: 0.4, IN: 0.2, OUT: -0.2 } }, 'Labor hits back at business ads'],
       ['Reassure business with a small-business package.', { r: { OUT: 0.5 }, u: -3 }, 'Small-business package to calm employers'],
       ['Ignore them.', { o: -0.2 }, 'Labor ignores business ads']], { party: 'ALP', tag: 'IR' }],
-    ['FU_BUSH_COSTS', ['CAMP_ONP_01#0'], 4, 'Who Pays for the Bush Package?', 'Economists say your bush infrastructure package does not add up without new taxes.', [
+    ['FU_BUSH_COSTS', ['BUSH_PACKAGE_PROMISED'], 4, 'Who Pays for the Bush Package?', 'Economists say your bush infrastructure package does not add up without new taxes.', [
       ['Publish your own costings.', { o: 0.3, pp: -10 }, 'One Nation publishes its costings'],
       ['Call the economists city elites.', { r: { RUR: 0.5, IN: -0.6 } }, 'Economists dismissed as elites'],
       ['Scale the package back.', { u: -4, o: 0.1 }, 'Bush package scaled back']], { party: 'ONP' }],
-    ['FU_SUPERMARKETS', ['CAMP_ECON_02#0'], 3, 'Supermarkets Threaten an Investment Freeze', 'The big supermarkets say divestiture powers will freeze new stores and jobs.', [
+    ['FU_SUPERMARKETS', ['BACKED_DIVESTITURE'], 3, 'Supermarkets Threaten an Investment Freeze', 'The big supermarkets say divestiture powers will freeze new stores and jobs.', [
       ['Call their bluff.', { r: { RUR: 0.5, OUT: 0.4 }, m: 1 }, '{surname} calls supermarkets’ bluff'],
       ['Add safeguards for jobs.', { o: 0.2, u: 2 }, 'Job safeguards added to grocery code'],
       ['Shelve divestiture.', { r: { OUT: -0.3 }, u: 3 }, 'Divestiture powers shelved']], { tag: 'COST_OF_LIVING' }],
-    ['FU_REACTOR_SITES', ['CAMP_B2_25#0'], 3, 'Reactor Towns Push Back', 'Residents near the retired coal sites you named for nuclear plants hold angry public meetings.', [
+    ['FU_REACTOR_SITES', ['NAMED_REACTOR_SITES'], 3, 'Reactor Towns Push Back', 'Residents near the retired coal sites you named for nuclear plants hold angry public meetings.', [
       ['Promise a local referendum before any build.', { r: { RUR: 0.4 }, u: 2 }, 'Reactor towns promised a vote'],
       ['Promise cheaper power for host towns.', { pp: -10, r: { PROV: 0.5 } }, 'Power discounts for reactor towns'],
       ['Stay the course.', { r: { RUR: -0.5, OUT: 0.2 } }, 'Nuclear sites stay on the list']], { tag: 'ENERGY' }]
