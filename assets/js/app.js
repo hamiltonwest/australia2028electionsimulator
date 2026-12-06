@@ -1014,10 +1014,10 @@ function boothMap(id,s,tries){
     let first=true;new ResizeObserver(()=>{if(box.clientWidth>0){if(first){first=false;fit();}else m.invalidateSize();}}).observe(box);});}
 function boothHTML(s){
   const id='bt'+Math.random().toString(36).slice(2,8),h=boothBody(s);
-  if(h){boothMap(id,s);return `<div class="bars vtype" id="${id}"><strong>How Each Polling Place Voted</strong>${h}</div>`;}
+  if(h){boothMap(id,s);return `<div class="bars vtype" id="${id}"><strong>How Each Polling Place Voted in 2025</strong>${h}</div>`;}
   if(!(window.DOP2025&&DOP2025[DOPKEY(s.n)]))return '';
-  boothLoad().then(()=>{const e=document.getElementById(id),b=boothBody(s);if(e&&b){e.innerHTML='<strong>How Each Polling Place Voted</strong>'+b;boothMap(id,s);}else if(e)e.remove();});
-  return `<div class="bars vtype" id="${id}"><strong>How Each Polling Place Voted</strong><p class="status">Loading…</p></div>`;}
+  boothLoad().then(()=>{const e=document.getElementById(id),b=boothBody(s);if(e&&b){e.innerHTML='<strong>How Each Polling Place Voted in 2025</strong>'+b;boothMap(id,s);}else if(e)e.remove();});
+  return `<div class="bars vtype" id="${id}"><strong>How Each Polling Place Voted in 2025</strong><p class="status">Loading…</p></div>`;}
 function countHTML(i){
   const count = R?.seatCounts?.[i];
   if (!count) return '';
