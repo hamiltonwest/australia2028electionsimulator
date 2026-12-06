@@ -919,7 +919,7 @@ function vtHTML(s){
   const rows=[[0,'Ordinary votes','counted first'],[3,'Pre-poll, from another division',''],[4,'Postal',`${fmt(d.rec[3])} returned of ${fmt(d.iss[3])} issued`],[1,'Absent',''],[2,'Provisional','']];
   const gap=i=>{const t=d.c.reduce((a,x)=>a+x[2+i],0);return t?(W[2+i]-Rn[2+i])/t*100:0;},gall=(W.slice(2).reduce((a,b)=>a+b,0)-Rn.slice(2).reduce((a,b)=>a+b,0))/N*100;
   const lateShare=(1-m[0])*100,go=gap(0),dir=v=>`${v>=0?W[0]:Rn[0]} led ${v>=0?Rn[0]:W[0]} by ${Math.abs(v).toFixed(1)} points`;
-  return `<div class="bars vtype"><strong>How each type of vote went in 2025</strong><p class="status" style="margin:4px 0 6px">${lateShare.toFixed(0)}% of the votes here were postal, absent, provisional or pre-poll votes from another division, which are counted after the ordinary votes. On first preferences, ${dir(go)} among ordinary votes, and ${dir(gall)} once every vote was counted.</p>
+  return `<div class="bars vtype"><strong>How each type of vote went in 2025</strong><p class="status" style="margin:4px 0 6px">${lateShare.toFixed(0)}% of the votes here were postal, absent, provisional or pre-poll votes from another division, which are counted after the ordinary votes. On first preferences, ${dir(go)} among ordinary votes, and ${dir(gall)} once every vote was counted. In the table, the two candidate columns are each one's percentage of the first preferences within that type of vote.</p>
     <table class="vtt"><thead><tr><th>Votes</th><th class="r">Share</th><th class="r">${W[0]}<br><small>${DOPPTY(W[1])}</small></th><th class="r">${Rn[0]}<br><small>${DOPPTY(Rn[1])}</small></th></tr></thead><tbody>${rows.map(([i,l,n])=>`<tr><td>${l}${n?`<small>${n}</small>`:''}</td><td class="r">${(m[i]*100).toFixed(1)}%</td><td class="r">${pct(W,i)}</td><td class="r">${pct(Rn,i)}</td></tr>`).join('')}</tbody></table></div>`;}
 function boothLoad(){if(window.BOOTHS2025)return Promise.resolve();if(boothLoad.p)return boothLoad.p;
   return boothLoad.p=new Promise(ok=>{const e=document.createElement('script');e.src='assets/js/booths-2025.js';e.onload=ok;e.onerror=()=>{boothLoad.p=null;ok();};document.head.appendChild(e);});}
@@ -930,20 +930,62 @@ function boothBody(s){
   const g=b.filter(x=>x[0]!=null&&x[1]!=null);let map='';
   if(g.length>=3){const xs=g.map(x=>x[1]).sort((a,c)=>a-c),ys=g.map(x=>x[0]).sort((a,c)=>a-c),pc=(a,f)=>a[Math.min(a.length-1,Math.floor(f*a.length))];
     const k=Math.cos(pc(ys,.5)*Math.PI/180),x0=pc(xs,.03),x1=pc(xs,.97),y0=pc(ys,.03),y1=pc(ys,.97),w=Math.max((x1-x0)*k,1e-3),h=Math.max(y1-y0,1e-3),VW=330,sc=Math.min(VW/w,260/h),VH=h*sc+24,mx=big[0][2];
-    const dots=g.filter(x=>x[1]>=x0&&x[1]<=x1&&x[0]>=y0&&x[0]<=y1).sort((a,c)=>c[2]-a[2]).map(x=>{const d=(x[3]-500)/500,col=d>=0?cw:cr;
-      return `<circle cx="${(12+(x[1]-x0)*k*sc).toFixed(1)}" cy="${(12+(y1-x[0])*sc).toFixed(1)}" r="${(2+7*Math.sqrt(x[2]/mx)).toFixed(1)}" fill="${col}" fill-opacity="${(.3+.7*Math.min(1,Math.abs(d)*2.2)).toFixed(2)}" stroke="#fff" stroke-width=".5"><title>${x[5]}: ${pt(x[3])}% ${W[0]}, ${fmt(x[2])} votes</title></circle>`;}).join('');
-    map=`<svg class="bmap" viewBox="0 0 ${(w*sc+24).toFixed(0)} ${VH.toFixed(0)}" role="img" aria-label="Polling places in ${s.n}, coloured by who won the two-candidate vote there">${dots}</svg><div class="cclab"><span><i style="background:${cw}"></i>${W[0]} ahead</span><span><i style="background:${cr}"></i>${R[0]} ahead</span><span>Bigger dot = more votes</span></div>`;}
+    const dots=g.map(x=>[x,b.indexOf(x)]).filter(([x])=>x[1]>=x0&&x[1]<=x1&&x[0]>=y0&&x[0]<=y1).sort((a,c)=>c[0][2]-a[0][2]).map(([x,ix])=>{const d=(x[3]-500)/500,col=d>=0?cw:cr,r0=(2+7*Math.sqrt(x[2]/mx)).toFixed(1);
+      return `<circle class="bdot" data-i="${ix}" data-r="${r0}" cx="${(12+(x[1]-x0)*k*sc).toFixed(1)}" cy="${(12+(y1-x[0])*sc).toFixed(1)}" r="${r0}" fill="${col}" fill-opacity="${(.3+.7*Math.min(1,Math.abs(d)*2.2)).toFixed(2)}" stroke="#fff" stroke-width=".5"><title>${x[5]}: ${pt(x[3])}% ${W[0]}, ${fmt(x[2])} votes</title></circle>`;}).join('');
+    const BW_=(w*sc+24).toFixed(0),BH_=VH.toFixed(0);map=`<div class="bmapl" data-k="${DOPKEY(s.n)}" hidden></div><div class="bwrap" data-k="${DOPKEY(s.n)}"><svg class="bmap" viewBox="0 0 ${BW_} ${BH_}" data-w="${BW_}" data-h="${BH_}" role="img" aria-label="Polling places in ${s.n}, coloured by who won the two-candidate vote there">${dots}</svg><div class="bzoom"><button type="button" data-bz="1" aria-label="Zoom in">+</button><button type="button" data-bz="-1" aria-label="Zoom out">−</button><button type="button" data-bz="0" aria-label="Reset map">⟲</button></div></div><div class="binfo" aria-live="polite">Tap a dot or a row for the polling place. Pinch, scroll or use + and − to zoom, drag to move.</div><div class="cclab"><span><i style="background:${cw}"></i>${W[0]} ahead</span><span><i style="background:${cr}"></i>${R[0]} ahead</span><span>Bigger dot = more votes</span></div>`;}
   const won=b.filter(x=>x[3]>500).length,sp=q.t,lab={a:'Absent',po:'Postal',pp:'Pre-poll, other division',pv:'Provisional'},sh=a=>a[0]+a[1]?pt(a[0]/(a[0]+a[1])*1000):'–';
   const sw=b.filter(x=>x[6]!=null);
   return `<p class="status" style="margin:4px 0 6px">${W[0]} (${DOPPTY(W[1])}) won ${fmt(won)} of ${fmt(b.length)} polling places against ${R[0]} (${DOPPTY(R[1])}). ${sw.length?`Among them, Labor's two-party vote moved ${(()=>{const m=sw.reduce((a,x)=>a+x[6]*x[2],0)/sw.reduce((a,x)=>a+x[2],0);return `${m>=0?'up':'down'} ${Math.abs(m).toFixed(1)} points on average`;})()} since 2022, with the booths ranging from ${Math.min(...sw.map(x=>x[6])).toFixed(1)} to ${Math.max(...sw.map(x=>x[6])).toFixed(1)}.`:''}</p>${map}
-    <table class="vtt"><thead><tr><th>Biggest polling places</th><th class="r">Votes</th><th class="r">${W[0]}</th><th class="r">Swing</th></tr></thead><tbody>${big.slice(0,6).map(x=>`<tr><td>${x[5]}</td><td class="r">${fmt(x[2])}</td><td class="r">${pt(x[3])}%</td><td class="r">${x[6]==null?'–':(x[6]>0?'+':'')+x[6].toFixed(1)}</td></tr>`).join('')}</tbody></table>
+    <table class="vtt btab" data-k="${DOPKEY(s.n)}"><thead><tr><th>Biggest polling places</th><th class="r">Votes</th><th class="r">${W[0]}</th><th class="r">Swing</th></tr></thead><tbody>${big.slice(0,6).map(x=>`<tr data-i="${b.indexOf(x)}" tabindex="0"><td>${x[5]}</td><td class="r">${fmt(x[2])}</td><td class="r">${pt(x[3])}%</td><td class="r">${x[6]==null?'–':(x[6]>0?'+':'')+x[6].toFixed(1)}</td></tr>`).join('')}</tbody></table>
     <table class="vtt" style="margin-top:8px"><thead><tr><th>Where the count went</th><th class="r">Votes</th><th class="r">${W[0]}</th></tr></thead><tbody><tr><td>Polling places (${fmt(b.length)})</td><td class="r">${fmt(tot)}</td><td class="r">${sh(sp.o)}%</td></tr>${Object.keys(lab).map(c=>`<tr><td>${lab[c]}</td><td class="r">${fmt(sp[c][0]+sp[c][1])}</td><td class="r">${sh(sp[c])}%</td></tr>`).join('')}</tbody></table>
     <p class="status" style="margin:6px 0 0">Shares are of the two-candidate vote between the final two.</p>`;}
+(function(){
+  const sel=(root,i)=>{const k=(root.closest('[data-k]')||{}).dataset?.k,q=window.BOOTHS2025&&BOOTHS2025[k];if(!q)return;const x=q.b[i],[W,R]=q.f,fmt=v=>v.toLocaleString('en-AU'),w=Math.round(x[2]*x[3]/1000),box=root.closest('.vtype').querySelector('.binfo');if(!x||!box)return;
+    box.innerHTML=`<b>${x[5]}</b><br>${fmt(x[2])} two-candidate votes: ${W[0]} ${(x[3]/10).toFixed(1)}% (${fmt(w)}), ${R[0]} ${((1000-x[3])/10).toFixed(1)}% (${fmt(x[2]-w)})${x[6]==null?'':`<br>Labor two-party swing ${x[6]>0?'+':''}${x[6].toFixed(1)} points`}`;
+    root.closest('.vtype').querySelectorAll('.bdot').forEach(c=>{const on=+c.dataset.i===+i;c.setAttribute('stroke',on?'#111':'#fff');c.setAttribute('stroke-width',on?2:.5);if(on)c.parentNode.appendChild(c);});
+    const vt=root.closest('.vtype'),mk=vt._mk;if(mk){mk.forEach(c=>c.setStyle({color:'#fff',weight:1}));if(mk[i]){mk[i].setStyle({color:'#111',weight:3}).bringToFront();vt._lm.panTo(mk[i].getLatLng());}}};
+  const view=sv=>sv._v||(sv._v=[0,0,+sv.dataset.w,+sv.dataset.h]);
+  const apply=sv=>{const v=view(sv),W0=+sv.dataset.w,H0=+sv.dataset.h;v[2]=Math.min(W0,Math.max(W0/12,v[2]));v[3]=v[2]*H0/W0;v[0]=Math.min(W0-v[2],Math.max(0,v[0]));v[1]=Math.min(H0-v[3],Math.max(0,v[1]));
+    sv.setAttribute('viewBox',v.map(n=>n.toFixed(1)).join(' '));const f=Math.sqrt(v[2]/W0);sv.querySelectorAll('.bdot').forEach(c=>c.setAttribute('r',(c.dataset.r*f).toFixed(2)));};
+  const zoom=(sv,k,cx,cy)=>{const v=view(sv),nw=v[2]/k;v[0]+=(cx??.5)*(v[2]-nw);v[1]+=(cy??.5)*(v[3]-nw*v[3]/v[2]);v[3]=v[3]*nw/v[2];v[2]=nw;apply(sv);};
+  const pts=new Map();let moved=0,pd=0;
+  document.addEventListener('wheel',e=>{const sv=e.target.closest&&e.target.closest('.bmap');if(!sv)return;e.preventDefault();const r=sv.getBoundingClientRect();zoom(sv,e.deltaY<0?1.25:.8,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);},{passive:false});
+  document.addEventListener('pointerdown',e=>{const sv=e.target.closest&&e.target.closest('.bmap');if(!sv)return;pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;pd=0;if(pts.size===2){const a=[...pts.values()];pd=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);}});
+  document.addEventListener('pointermove',e=>{const sv=e.target.closest&&e.target.closest('.bmap')||document.querySelector('.bmap.bdrag');if(!sv||!pts.has(e.pointerId))return;const o=pts.get(e.pointerId),r=sv.getBoundingClientRect(),v=view(sv);
+    if(pts.size===2){pts.set(e.pointerId,[e.clientX,e.clientY]);const a=[...pts.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pd)zoom(sv,d/pd,((a[0][0]+a[1][0])/2-r.left)/r.width,((a[0][1]+a[1][1])/2-r.top)/r.height);pd=d;moved=9;return;}
+    const dx=e.clientX-o[0],dy=e.clientY-o[1];moved+=Math.abs(dx)+Math.abs(dy);if(moved<6)return;sv.classList.add('bdrag');v[0]-=dx*v[2]/r.width;v[1]-=dy*v[3]/r.height;apply(sv);pts.set(e.pointerId,[e.clientX,e.clientY]);});
+  const up=e=>{pts.delete(e.pointerId);document.querySelectorAll('.bmap.bdrag').forEach(x=>x.classList.remove('bdrag'));};
+  document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
+  document.addEventListener('click',e=>{const t=e.target,z=t.closest&&t.closest('[data-bz]');
+    if(z){const sv=z.closest('.bwrap').querySelector('.bmap');if(z.dataset.bz==='0'){sv._v=null;apply(sv);}else zoom(sv,z.dataset.bz>0?1.6:1/1.6);return;}
+    const d=t.closest&&t.closest('.bdot');if(d){if(moved<6)sel(d,d.dataset.i);return;}
+    const r=t.closest&&t.closest('.btab tbody tr');if(r)sel(r,r.dataset.i);});
+  document.addEventListener('keydown',e=>{const r=e.target.closest&&e.target.closest('.btab tbody tr');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sel(r,r.dataset.i);}});
+})();
+function leafletLoad(){if(window.L)return Promise.resolve(true);if(leafletLoad.p)return leafletLoad.p;
+  return leafletLoad.p=new Promise(ok=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(c);
+    const e=document.createElement('script');e.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';e.onload=()=>ok(!!window.L);e.onerror=()=>{leafletLoad.p=null;ok(false);};document.head.appendChild(e);});}
+function boothMap(id,s,tries){
+  const vt=document.getElementById(id),q=window.BOOTHS2025&&BOOTHS2025[DOPKEY(s.n)];
+  if(!vt){if((tries||0)<20)setTimeout(()=>boothMap(id,s,(tries||0)+1),150);return;}
+  const box=vt.querySelector('.bmapl');if(!box||!q||vt._lm)return;
+  leafletLoad().then(ok=>{if(!ok||vt._lm)return;
+    const bc=ab=>ab==='IND'?'#0f8f9e':DOPCOL(ab),[W,R]=q.f,cw=bc(W[1]),cr=bc(R[1]),mx=Math.max(...q.b.map(x=>x[2]));
+    box.hidden=false;const sv=vt.querySelector('.bwrap');if(sv)sv.hidden=true;
+    const m=vt._lm=L.map(box,{scrollWheelZoom:true,tap:true,zoomSnap:.25});
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors © CARTO'}).addTo(m);
+    vt._mk=[];const pts=[];
+    q.b.forEach((x,i)=>{if(x[0]==null||x[1]==null)return;const d=(x[3]-500)/500;
+      const c=L.circleMarker([x[0],x[1]],{radius:4+11*Math.sqrt(x[2]/mx),color:'#fff',weight:1,fillColor:d>=0?cw:cr,fillOpacity:.35+.6*Math.min(1,Math.abs(d)*2.2)}).addTo(m);
+      c.bindTooltip(`${x[5]}: ${(x[3]/10).toFixed(1)}% ${W[0]}`);c.on('click',()=>sel(box,i));vt._mk[i]=c;pts.push([x[0],x[1]]);});
+    const ys=pts.map(p=>p[0]).sort((a,b)=>a-b),xs=pts.map(p=>p[1]).sort((a,b)=>a-b),pc=(a,f)=>a[Math.min(a.length-1,Math.floor(f*a.length))];
+    const fit=()=>{m.invalidateSize();m.fitBounds([[pc(ys,.03),pc(xs,.03)],[pc(ys,.97),pc(xs,.97)]],{padding:[14,14]});};
+    let first=true;new ResizeObserver(()=>{if(box.clientWidth>0){if(first){first=false;fit();}else m.invalidateSize();}}).observe(box);});}
 function boothHTML(s){
   const id='bt'+Math.random().toString(36).slice(2,8),h=boothBody(s);
-  if(h)return `<div class="bars vtype" id="${id}"><strong>Polling place by polling place</strong>${h}</div>`;
+  if(h){boothMap(id,s);return `<div class="bars vtype" id="${id}"><strong>Polling place by polling place</strong>${h}</div>`;}
   if(!(window.DOP2025&&DOP2025[DOPKEY(s.n)]))return '';
-  boothLoad().then(()=>{const e=document.getElementById(id),b=boothBody(s);if(e&&b)e.innerHTML='<strong>Polling place by polling place</strong>'+b;else if(e)e.remove();});
+  boothLoad().then(()=>{const e=document.getElementById(id),b=boothBody(s);if(e&&b){e.innerHTML='<strong>Polling place by polling place</strong>'+b;boothMap(id,s);}else if(e)e.remove();});
   return `<div class="bars vtype" id="${id}"><strong>Polling place by polling place</strong><p class="status">Loading…</p></div>`;}
 function countHTML(i){
   const count = R?.seatCounts?.[i];
@@ -1023,7 +1065,7 @@ function seat(){
        <div class="seat-finalists"><span>${mapName(s,w,base)} <b>${share.toFixed(1)}%</b></span><span>${mapName(s,sm.r,base)} <b>${(50-sm.m).toFixed(1)}%</b></span></div>
        <div class="seat-result-bar" aria-hidden="true" style="background:${mapCol(s,sm.r,base)}"><i style="width:${share}%;background:${mapCol(s,w,base)}"></i></div>
        <p class="seat-margin-note">${bandOf(sm.m)} · ${sm.m.toFixed(2)}-point margin after preferences</p></div>`;})()}
-   <details class="seat-fold"><summary>Preference count</summary>${countHTML(sel)}</details>
+   <details class="seat-fold"><summary>Preference count and polling booths</summary>${countHTML(sel)}</details>
    <details class="seat-fold"><summary>First preferences and win chances</summary>
    <div class="bars"><strong>Chance of winning</strong>${ORD.filter(j=>pr[j]>0.004||j<2).map(j=>`<div class="bar"><span>${P[j].n}</span><span class="tr"><i style="width:${pr[j]*100}%;background:${col(j)}"></i></span><span class="num">${pct(pr[j])}</span></div>`).join('')}</div>
    <div class="bars"><strong>First-preference vote: now v ${isLaborSplit()?'2025 (PLP succeeds Labor)':'2025'}</strong>${prim.map(r=>{const was=g25[r[2]]||0,dv=r[1]-was;return `<div class="bar pv"><span>${r[0]}</span><span class="tr pvt"><i style="width:${Math.min(100,r[1]*2)}%;background:${col(r[2])}"></i><i class="was" style="width:${Math.min(100,was*2)}%"></i></span><span class="num">${r[1].toFixed(1)}% <small class="${dv>=0?'up':'dn'}">${dv>=0?'+':'−'}${Math.abs(dv).toFixed(1)}</small></span></div>`;}).join('')}<span class="status">Thin grey bar = ${isLaborSplit()?'2025 result; PLP inherits Labor’s vote and DLP starts from zero':'2025 result'}. Figures are the central estimate.</span></div>
