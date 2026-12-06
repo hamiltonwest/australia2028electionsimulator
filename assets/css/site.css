@@ -1381,3 +1381,34 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 .pend-dock .pendmsg{margin:0}
 @media (max-width:700px){.sbx-in{padding-bottom:12px}}
 .sbx .range-editor button[hidden]{display:inline-block;visibility:hidden}
+
+/* Spacing and centring pass */
+#lede{align-items:flex-start;margin:4px 0 8px}
+@media (max-width:560px){#lede{min-height:2.06em}}
+.lead-copy{display:grid;gap:8px}
+#forecast-source{margin:0}
+.sbx-in .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.sbx-in .btns button{width:100%;display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;margin:0}
+.sbx-badge{display:flex;align-items:center;justify-content:center;padding:0 5px;line-height:1;font-variant-numeric:tabular-nums}
+@media (max-width:560px){#lede{margin-bottom:0}}
+.sbx-in .btns button{padding-left:8px;padding-right:8px;letter-spacing:0;font-size:14px;white-space:nowrap}
+/* Skip-live-count row styled as a sibling of the Randomise and Share folds */
+.sbx-in .skiplive{margin:0;border-top:1px dashed var(--line);padding:12px 4px 12px 2px;gap:10px;font:inherit;font-size:15px;color:var(--muted);align-items:center;width:100%;box-sizing:border-box}
+.sbx-in .skiplive input{margin:0 0 0 3px;flex:none}
+.sbx-in .skiplive:hover{color:var(--ink)}
+.sbx-in .btns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.sbx-in .btns button{font-size:12.5px;padding-left:4px;padding-right:4px}
+.sbx-in .skiplive{font-size:14px;font-weight:600}
+.sbx-in input[type=checkbox]{accent-color:var(--ink)}
+/* Home forecast strip: odds, bar, seats and source as four calm rows */
+.fr-odds{align-items:start;row-gap:10px}
+.fo-v{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;font-size:14px}
+.fo-trio{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;column-gap:28px;row-gap:6px}
+.fo-p{display:flex;flex-direction:column;gap:1px;white-space:normal}
+.fo-p b{font-size:22px;line-height:1;margin:0}
+.fo-l{font:600 10.5px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.fo-bar{flex:none;width:100%;min-width:0}
+.fo-seats{flex-basis:auto;gap:2px 14px}
+.fo-src{font:11px/1.35 var(--mono);color:var(--muted);opacity:.85}
+@media (max-width:700px){.fo-trio{column-gap:18px;grid-template-columns:repeat(3,minmax(0,auto))}.fo-p b{font-size:20px}.fo-l{font-size:9.5px;letter-spacing:.05em}}
+@media (max-width:700px){.fo-seats{gap:2px 9px;font-size:10.5px}.fo-seats b{font-size:12px}}

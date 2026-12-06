@@ -25,10 +25,10 @@
     playMap();
     const n = { ALP: 0, LNP: 0, GRN: 0, ONP: 0, IND: 0 }; cen.forEach(g => { n[KEY(g)]++; });
     const pc = x => Math.round(x * 100), ov = $('frov'), NM = { ALP: 'Labor', LNP: 'Coalition', ONP: 'One Nation', GRN: 'Greens', IND: 'Others' }, CL = { ALP: 'alp', LNP: 'coa', ONP: 'on', GRN: 'grn', IND: 'ind' };
-    if (ov) { ov.innerHTML = `<span class="fo-p"><b>${pc(r.pA)}%</b> <span data-info="@majority">Labor majority</span></span><span class="fo-p"><b>${pc(r.pH)}%</b> <span data-info="@hung">hung parliament</span></span><span class="fo-p"><b>${pc(r.pC)}%</b> <span data-info="@majority">Coalition majority</span></span>
+    if (ov) { ov.innerHTML = `<span class="fo-trio"><span class="fo-p"><b>${pc(r.pA)}%</b><span class="fo-l">Labor majority</span></span><span class="fo-p"><b>${pc(r.pH)}%</b><span class="fo-l">Hung parliament</span></span><span class="fo-p"><b>${pc(r.pC)}%</b><span class="fo-l">Coalition majority</span></span></span>
       <span class="fo-bar" role="img" aria-label="Projected seats: ${Object.keys(n).map(k => NM[k] + ' ' + n[k]).join(', ')}">${Object.keys(n).filter(k => n[k]).map(k => `<i style="flex:1 1 0;background:var(--${CL[k]})" data-f="${n[k]}" title="${NM[k]} ${n[k]}"></i>`).join('')}<u aria-hidden="true"></u></span>
       <span class="fo-seats">${Object.keys(n).filter(k => n[k]).map(k => `<span style="--c:var(--${CL[k]})"><b>${n[k]}</b> ${NM[k]}</span>`).join('')}</span>`; const source = document.createElement('span');
-      source.className = 'fo-seats';
+      source.className = 'fo-src';
       source.textContent = r.forecastSource;
       ov.appendChild(source);
       if (window.SiteBar) SiteBar.infoize(ov);

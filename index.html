@@ -59,17 +59,17 @@
   <div class="sbx-in controls" id="sbxin">
     <header class="sbx-head"><div class="sbx-flag">The Sandbox</div><h2 id="h-sand" tabindex="-1">Change the Election</h2><p class="sbx-dek">Polls, events, preferences and the model. Party leaders are set beside the map.</p></header>
       <div class="btns"><button id="run" type="button">Run again</button><button id="reset" class="ghost" type="button">Reset to baseline</button></div>
-      <details class="sub" id="g-rand"><summary><svg class="ic ic-dice" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1.3" class="f"/><circle cx="15.5" cy="8.5" r="1.3" class="f"/><circle cx="12" cy="12" r="1.3" class="f"/><circle cx="8.5" cy="15.5" r="1.3" class="f"/><circle cx="15.5" cy="15.5" r="1.3" class="f"/></svg> Randomise the Election</summary>
-        <p class="hint">Pick what to shake up, then roll. Anything left unticked stays as it is.</p>
-        <div class="randchk"><label><input type="checkbox" data-r="prim" checked> First preferences</label><label><input type="checkbox" data-r="ldr" checked> Party leaders</label><label><input type="checkbox" data-r="ev" checked> Events</label><label><input type="checkbox" data-r="demo" checked> Demographic swings</label><label><input type="checkbox" data-r="pref"> Preferences</label><label><input type="checkbox" data-r="unc"> Uncertainty</label><label><input type="checkbox" data-r="cont"> Minor parties and independents standing</label><label class="chaos"><input type="checkbox" data-r="chaos"> <svg class="ic ic-storm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 6h17M5.5 10h13M8 14h9M10 18h5M12 21.5v-1.5"/></svg> Chaos mode: huge swings, upheaval everywhere</label></div>
-        <button id="randbtn" type="button" class="ghost"><svg class="ic ic-dice" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1.3" class="f"/><circle cx="15.5" cy="8.5" r="1.3" class="f"/><circle cx="12" cy="12" r="1.3" class="f"/><circle cx="8.5" cy="15.5" r="1.3" class="f"/><circle cx="15.5" cy="15.5" r="1.3" class="f"/></svg> Randomise and run</button></details>
-      <label class="skiplive"><input type="checkbox" id="skiplive"> Skip the live count (show results instantly)</label>
       <div class="status" id="status" role="status"></div>
       <div class="ctl"><label for="preset">Start from a Scenario</label><select id="preset"></select></div>
       <details class="sub" id="g-share"><summary>Share or Load a Scenario</summary>
         <p class="hint">Copy the code (or link) to send someone exactly what you’ve set up. Paste a code here to load it.</p>
         <div class="sharebox"><input id="code" type="text" aria-label="Scenario code or link" placeholder="Scenario code or link"><button id="copylink" type="button" class="ghost">Copy link</button><button id="copy" type="button" class="ghost">Copy code</button><button id="load" type="button" class="ghost">Load</button></div>
         <span class="status" id="shareMsg"></span></details>
+      <details class="sub" id="g-rand"><summary><svg class="ic ic-dice" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1.3" class="f"/><circle cx="15.5" cy="8.5" r="1.3" class="f"/><circle cx="12" cy="12" r="1.3" class="f"/><circle cx="8.5" cy="15.5" r="1.3" class="f"/><circle cx="15.5" cy="15.5" r="1.3" class="f"/></svg> Randomise the Election</summary>
+        <p class="hint">Pick what to shake up, then roll. Anything left unticked stays as it is.</p>
+        <div class="randchk"><label><input type="checkbox" data-r="prim" checked> First preferences</label><label><input type="checkbox" data-r="ldr" checked> Party leaders</label><label><input type="checkbox" data-r="ev" checked> Events</label><label><input type="checkbox" data-r="demo" checked> Demographic swings</label><label><input type="checkbox" data-r="pref"> Preferences</label><label><input type="checkbox" data-r="unc"> Uncertainty</label><label><input type="checkbox" data-r="cont"> Minor parties and independents standing</label><label class="chaos"><input type="checkbox" data-r="chaos"> <svg class="ic ic-storm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 6h17M5.5 10h13M8 14h9M10 18h5M12 21.5v-1.5"/></svg> Chaos mode: huge swings, upheaval everywhere</label></div>
+        <button id="randbtn" type="button" class="ghost"><svg class="ic ic-dice" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1.3" class="f"/><circle cx="15.5" cy="8.5" r="1.3" class="f"/><circle cx="12" cy="12" r="1.3" class="f"/><circle cx="8.5" cy="15.5" r="1.3" class="f"/><circle cx="15.5" cy="15.5" r="1.3" class="f"/></svg> Randomise and run</button></details>
+      <label class="skiplive"><input type="checkbox" id="skiplive"> Skip the live count (show results instantly)</label>
       <details class="grp" open id="g-prim"><summary><span>First Preferences</span><em class="chg" data-g="prim"></em></summary>
         <p class="hint">Points added to each party’s national vote, on top of the current poll average.</p>
         <div id="sliders" class="stack"></div></details>
@@ -158,9 +158,9 @@
       </div>
       <div class="lead-odds">
     <div class="odds">
-      <div class="odd alp"><span class="v num" id="pA">-</span><span class="l"><span data-info="@majority">Labor majority</span></span></div>
+      <div class="odd alp"><span class="v num" id="pA">-</span><span class="l">Labor majority</span></div>
       <div class="odd dlp" id="dlp-odds" data-labor-split-only hidden><span class="v num" id="pD">-</span><span class="l">Democratic Labor majority</span></div>
-      <div class="odd hung"><span class="v num" id="pH">-</span><span class="l"><span data-info="@hung">Hung parliament</span></span></div>
+      <div class="odd hung"><span class="v num" id="pH">-</span><span class="l">Hung parliament</span></div>
       <div class="odd coa"><span class="v num" id="pC">-</span><span class="l"><span data-info="@majority">Coalition majority</span></span></div>
     </div>
       </div>
