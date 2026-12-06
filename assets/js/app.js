@@ -1051,7 +1051,7 @@ function boothMap(id,s,tries){
     vt._mk=[];const pts=[];
     q.b.forEach((x,i)=>{if(x[0]==null||x[1]==null)return;const d=(V.sh[i]-50)/50;
       const c=L.circleMarker([x[0],x[1]],{radius:4+11*Math.sqrt(x[2]/mx),color:'#fff',weight:1,fillColor:d>=0?V.A.col:V.B.col,fillOpacity:.35+.6*Math.min(1,Math.abs(d)*2.2)}).addTo(m);
-      c.bindPopup(()=>V.tip(i),{className:'btip',maxWidth:225,minWidth:190,autoPanPadding:[8,8]});c.on('click',()=>sel(box,i));vt._mk[i]=c;pts.push([x[0],x[1]]);});
+      c.bindPopup(()=>V.tip(i),{className:'btip',maxWidth:270,minWidth:235,autoPanPadding:[8,8]});c.on('click',()=>sel(box,i));vt._mk[i]=c;pts.push([x[0],x[1]]);});
     const ys=pts.map(p=>p[0]).sort((a,b)=>a-b),xs=pts.map(p=>p[1]).sort((a,b)=>a-b),pc=(a,f)=>a[Math.min(a.length-1,Math.floor(f*a.length))];
     const fit=()=>{m.invalidateSize();m.fitBounds([[pc(ys,.03),pc(xs,.03)],[pc(ys,.97),pc(xs,.97)]],{padding:[14,14]});};
     let first=true;new ResizeObserver(()=>{if(box.clientWidth>0){if(first){first=false;fit();}else m.invalidateSize();}}).observe(box);});}
