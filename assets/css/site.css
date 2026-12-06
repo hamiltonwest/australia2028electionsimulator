@@ -1459,8 +1459,10 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 .swpick button.on{background:color-mix(in srgb,var(--ink) 8%,var(--panel));border-color:var(--ink)}
 .swpick button.on .swl{color:var(--ink)}
 @media (max-width:420px){.swpick{gap:6px}.swpick button{padding:11px 8px 9px}.swpick .swv{font-size:16px}.swpick .swl{font-size:9.5px;letter-spacing:.05em}}
-#swbg{transition:opacity .3s}
-#swingsvg.swflip #swbg{animation:swfade .6s ease both}
-@keyframes swfade{0%{opacity:.1}100%{opacity:1}}
-@media (prefers-reduced-motion:reduce){#swingsvg.swflip #swbg{animation:none}}
+#swarcs path{opacity:.28;transition:stroke .6s ease}
+#swingsvg.swflip #swarcs{animation:swblur .7s ease both}
+@keyframes swblur{0%{filter:blur(0);opacity:1}40%{filter:blur(7px);opacity:.55}100%{filter:blur(0);opacity:1}}
+#swingsvg.swflip .sw25{animation:swin .6s ease both}
+@keyframes swin{0%{opacity:0}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#swingsvg.swflip #swarcs,#swingsvg.swflip .sw25{animation:none}#swarcs path{transition:none}}
 .lead-side .swing svg{margin-top:-12px}
