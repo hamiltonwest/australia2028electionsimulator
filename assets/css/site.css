@@ -1632,3 +1632,14 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 @container (max-height:128px){.cm-res{gap:3px}.chmini .mpic.cm-pic{width:40px;height:50px}.cm-pw{width:40px}.cm-id h3{font-size:1.1rem}}
 /* How the Count Went beside How 2025 Actually Went when the seat card is wide enough */
 @container (min-width:700px){.ccpair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:start}.ccpair>:only-child{grid-column:1/-1}}
+/* paired counts share rows: headings, note, chart, flags and "Step by Step" line up across both */
+@container (min-width:700px){
+  .ccpair:has(>.dopreal){grid-template-rows:auto auto auto auto auto}
+  .ccpair>.bars.ccount{display:grid;grid-template-rows:subgrid;grid-row:1/span 5;row-gap:0;align-content:start;margin-top:0}
+  .ccpair>.bars>strong{grid-row:1}
+  .ccpair>.dopreal>p.status{grid-row:2}
+  .ccpair>.ccount:not(.dopreal)>:nth-child(2){grid-row:3}
+  .ccpair>.dopreal>:nth-child(3){grid-row:3}
+  .ccpair>.dopreal>ul.dopflags{grid-row:4}
+  .ccpair>.bars>details.ccsteps{grid-row:5;align-self:start}
+}
