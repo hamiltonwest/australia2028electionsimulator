@@ -332,6 +332,8 @@
     const tally = []; const cen = []; let majA = 0, majC = 0, majD = 0;
     const w = S.mrpW == null ? (D.mix || 0) : S.mrpW;
     const start = D.seats.map(s => { if(S.historicalYear)return s.b.slice();const q = s.ex.map((v, j) => w * s.ct[j] + (1 - w) * v); const t = q.reduce((a, b) => a + b, 0); return q.map(v => v * 100 / t); });
+    // the Australian Federation Party without Clive Palmer's money: scale its vote and spread what it loses across the others in proportion
+    if (!S.historicalYear && S.afpK != null && S.afpK !== 1) { const a = D.groups.findIndex(g => g.ab === 'AFP'); if (a >= 0) start.forEach(q => { if (q[a] <= 0) return; const take = q[a] * (1 - S.afpK), rest = 100 - q[a]; if (rest <= 0) return; q.forEach((v, j) => { q[j] = j === a ? q[a] - take : v + take * v / rest; }); }); }
     // a minor party standing in seats it did not contest in 2025: seed its vote there (part of the independent vote moves across,
     // plus a starting share taken from the others, a little more from the Coalition), and lift its national base to match
     let DS = D;

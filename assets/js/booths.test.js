@@ -24,3 +24,13 @@ test('sandbox sliders: defaults are neutral, extremes change the forecast',()=>{
   assert.notEqual(run({}),run({localSd:0}));
   assert.notEqual(run({}),run({senGamma:2}));
 });
+
+test('roster: every seat lists its candidates and matches the nomination count',()=>{const c={window:{}};vm.createContext(c);vm.runInContext(fs.readFileSync(__dirname+'/facts-2025.js','utf8'),c);const F=c.window.FACTS2025;
+  let cya=0;for(const v of Object.values(F)){assert.equal(v.r.length,v.n);assert.equal(v.r.filter(x=>x[3]).length,1);if(v.r.some(x=>x[2]==='CYA'))cya++;}
+  assert.equal(cya,100);assert.deepEqual(F.Mayo.r.find(x=>x[0]==='Sharkie').slice(0,3),['Sharkie','Rebekha','XEN']);assert.ok(F.Hindmarsh.r.some(x=>x[0]==='DeAngelis'));});
+test('Federation Party strength: 1 leaves the forecast alone, lower values change it',()=>{
+  const engine=require('./engine'),c={window:{},document:{createElement:()=>({}),head:{appendChild(){}}}};vm.createContext(c);vm.runInContext(fs.readFileSync(__dirname+'/sim-data.js','utf8'),c);
+  const d=JSON.parse(JSON.stringify(c.window.SIM.DATA));engine.prepare(d);engine.calibrate(d);
+  const st={trials:60,days:180,seed:5,errScale:1,bigP:0,onBias:0,flowScale:1,coaON:0.75,d:[0,0,0,0,0]};
+  const run=o=>JSON.stringify(engine.simulate(d,{...st,...o}));
+  assert.equal(run({}),run({afpK:1}));assert.notEqual(run({}),run({afpK:0}));});

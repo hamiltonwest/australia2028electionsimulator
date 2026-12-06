@@ -274,7 +274,7 @@ function lcOvFor(S){if(!S.cind)return null;const col=DATA.colG.indexOf(P.findInd
 function seedsFor(S){const out=[];
   if(S.cind){const col=DATA.colG.indexOf(P.findIndex(g=>g.ab==='CSA'));out.push({c:col,f:D.seats.map(s=>CINDS[s.n]?1:0),a:D.seats.map(()=>0)});}Object.entries(CONT).forEach(([ab,c])=>{let lv=(S.cont||{})[ab]||0;if(ab==='CSA'&&S.ldr['Community Strong']==='Malcolm Turnbull')lv=Math.max(lv,1);if(!lv)return;
   const colIdx=DATA.colG.indexOf(P.findIndex(g=>g.ab===ab));if(colIdx<0)return;const f=[],a=[];D.seats.forEach((s,i)=>{const r=c.seed(lv,s);f.push(r?r[0]:0);a.push(r?r[1]:0);});out.push({c:colIdx,f,a});});return out;}
-const BASE = {localSd:1,lateK:1,senK:1,laborSplit:0,incumbentFrydenberg:0,historicalYear:0,pocockCSA:0,greensCSA:0,spec:{}, pErr:{on:1,grn:1,ind:1}, retire:{Capricornia:1,'New England':1}, cand:{Capricornia:{g:1,q:'star',n:'Matt Canavan',top:1},Grayndler:{g:4,q:'',n:'Hannah Ferguson',top:1}}, form:{pm:-1,arr:'minority',part:-1}, regf:1, cont:{CSA:0,XEN:0,KAP:0,VNS:0,SAL:0,AUD:0}, cname:0, cind:0, called:{}, senD:{}, dd:0, d:new Array(NG).fill(0), coaON:D.coaON, trials:2000, ev:Object.fromEntries(EV.map(e=>[e.name,e.opts[0]])), mrpW:+DATA.mix.toFixed(2), split:0, err:1, big:0.1,
+const BASE = {afpK:0.6,localSd:1,lateK:1,senK:1,laborSplit:0,incumbentFrydenberg:0,historicalYear:0,pocockCSA:0,greensCSA:0,spec:{}, pErr:{on:1,grn:1,ind:1}, retire:{Capricornia:1,'New England':1}, cand:{Capricornia:{g:1,q:'star',n:'Matt Canavan',top:1},Grayndler:{g:4,q:'',n:'Hannah Ferguson',top:1}}, form:{pm:-1,arr:'minority',part:-1}, regf:1, cont:{CSA:0,XEN:0,KAP:0,VNS:0,SAL:0,AUD:0}, cname:0, cind:0, called:{}, senD:{}, dd:0, d:new Array(NG).fill(0), coaON:D.coaON, trials:2000, ev:Object.fromEntries(EV.map(e=>[e.name,e.opts[0]])), mrpW:+DATA.mix.toFixed(2), split:0, err:1, big:0.1,
   demo:[{f:7,party:2,amt:0},{f:2,party:3,amt:0}], dpre:'None', dfac:DATA.dfac.map(()=>0), preset:'Current polls (baseline)', seatAdj:(()=>{const i=DATA.seats.findIndex(x=>x.n==='Capricornia');return i>=0?[{i,g:1,amt:8}]:[];})()  /* Matt Canavan's personal vote, on top of his star-candidate +3: tuned so he is a slight favourite (about 57%) in Capricornia */,
   pf:{...window.LABOR_SPLIT.preferenceDefaults,onCoa:+(D.MC[3][1]/(D.MC[3][0]+D.MC[3][1])).toFixed(2), grnAlp:+(D.MC[2][0]/(D.MC[2][0]+D.MC[2][1]+D.MC[2][3])).toFixed(2), indAlp:+(D.MC[4][0]/(D.MC[4][0]+D.MC[4][1])).toFixed(2), lg:0, minorOn:1}, ldr:Object.fromEntries(LP.map(p=>[p,(DATA.leaders.find(l=>l.party===p&&l.sel)||DATA.leaders.find(l=>l.party===p)).name]))};
 BASE.ldr.DemocraticLabor='Richard Marles';
@@ -672,7 +672,7 @@ $('dpre').addEventListener('change',e=>{S.dpre=e.target.value;const r=DP[S.dpre]
 $('mrp').addEventListener('input',e=>{S.mrpW=+e.target.value;sync();schedule();});
 $('split').addEventListener('change',e=>{S.split=+e.target.value;sync();schedule();});
 $('err').addEventListener('input',e=>{S.err=+e.target.value;sync();schedule();});
-[['lsd','localSd'],['lateK','lateK'],['senK','senK']].forEach(([id,k])=>$(id).addEventListener('input',e=>{S[k]=+e.target.value;sync();schedule();}));
+[['lsd','localSd'],['lateK','lateK'],['senK','senK'],['afpK','afpK']].forEach(([id,k])=>$(id).addEventListener('input',e=>{S[k]=+e.target.value;sync();schedule();}));
 [['peOn','on'],['peGrn','grn'],['peInd','ind']].forEach(([id,k])=>$(id).addEventListener('input',e=>{S.pErr={...S.pErr,[k]:+e.target.value};sync();schedule();}));
 $('big').addEventListener('input',e=>{S.big=+e.target.value;sync();schedule();});
 $('trials').addEventListener('input',e=>{S.trials=+e.target.value;sync();schedule();});
@@ -724,7 +724,7 @@ function sync(){
   DATA.dfac.forEach((f,k)=>{$('df_'+k).value=S.dfac[k];$('df_'+k+'o').textContent=(S.dfac[k]>0?'+':'')+S.dfac[k].toFixed(1);});
   $('dpre').value=S.dpre;[0,1].forEach(i=>{$('df'+i).value=S.demo[i].f;$('dp'+i).value=S.demo[i].party;$('da'+i).value=S.demo[i].amt;$('da'+i+'o').textContent=(S.demo[i].amt>0?'+':'')+S.demo[i].amt.toFixed(2)+' pts';});
   $('mrp').value=S.mrpW;$('mrpO').textContent=Math.round(S.mrpW*100)+'%';$('split').value=S.split;
-  $('err').value=S.err;$('errO').textContent='x'+S.err.toFixed(1);[['lsd','localSd'],['lateK','lateK'],['senK','senK']].forEach(([id,k])=>{$(id).value=S[k];$(id+'O').textContent='x'+S[k].toFixed(1);});[['peOn','on'],['peGrn','grn'],['peInd','ind']].forEach(([id,k])=>{const v=(S.pErr||{})[k];$(id).value=v;$(id+'O').textContent='x'+v.toFixed(1);});$('big').value=S.big;$('bigO').textContent=Math.round(S.big*100)+'%';
+  $('err').value=S.err;$('errO').textContent='x'+S.err.toFixed(1);[['lsd','localSd'],['lateK','lateK'],['senK','senK'],['afpK','afpK']].forEach(([id,k])=>{$(id).value=S[k];$(id+'O').textContent='x'+S[k].toFixed(1);});[['peOn','on'],['peGrn','grn'],['peInd','ind']].forEach(([id,k])=>{const v=(S.pErr||{})[k];$(id).value=v;$(id+'O').textContent='x'+v.toFixed(1);});$('big').value=S.big;$('bigO').textContent=Math.round(S.big*100)+'%';
   $('trials').value=S.trials;$('trialsO').textContent=nf(S.trials);
   const mark=(id,on)=>{const e=$(id);if(e)e.closest('.ctl').classList.toggle('changed',!!on);};
   const cnt={prim:0,minor:0,ldr:0,ev:0,demo:0,pref:0,unc:0,mod:0,sen:0,cand:0};
@@ -739,7 +739,7 @@ function sync(){
   EV.forEach((e,i)=>{const c=S.ev[e.name]!==e.opts[0];mark('e'+i,c);cnt[evg[e.name]||'ev']+=c;});
   DATA.dfac.forEach((f,k)=>{const c=S.dfac[k]!==0;mark('df_'+k,c);cnt.demo+=c;});
   const dc=S.demo.some(r=>r.amt);mark('dpre',dc);[0,1].forEach(i=>mark('da'+i,S.demo[i].amt));cnt.demo+=dc;
-  [['pfOn',S.pf.onCoa!==BASE.pf.onCoa,'pref'],['pfGrn',S.pf.grnAlp!==BASE.pf.grnAlp,'pref'],['pfInd',S.pf.indAlp!==BASE.pf.indAlp,'pref'],['pfLg',S.pf.lg!==BASE.pf.lg,'pref'],['pfMin',S.pf.minorOn!==BASE.pf.minorOn,'pref'],['coa',S.coaON!==BASE.coaON,'pref'],['split',S.split!==BASE.split,'pref'],['err',S.err!==BASE.err,'unc'],['lsd',S.localSd!==BASE.localSd,'unc'],['senK',S.senK!==BASE.senK,'pref'],['lateK',S.lateK!==BASE.lateK,'mod'],['big',S.big!==BASE.big,'unc'],['mrp',S.mrpW!==BASE.mrpW,'mod'],['trials',S.trials!==BASE.trials,'mod']].forEach(([id,c,g])=>{mark(id,c);cnt[g]+=c;});
+  [['pfOn',S.pf.onCoa!==BASE.pf.onCoa,'pref'],['pfGrn',S.pf.grnAlp!==BASE.pf.grnAlp,'pref'],['pfInd',S.pf.indAlp!==BASE.pf.indAlp,'pref'],['pfLg',S.pf.lg!==BASE.pf.lg,'pref'],['pfMin',S.pf.minorOn!==BASE.pf.minorOn,'pref'],['coa',S.coaON!==BASE.coaON,'pref'],['split',S.split!==BASE.split,'pref'],['err',S.err!==BASE.err,'unc'],['lsd',S.localSd!==BASE.localSd,'unc'],['afpK',S.afpK!==BASE.afpK,'unc'],['senK',S.senK!==BASE.senK,'pref'],['lateK',S.lateK!==BASE.lateK,'mod'],['big',S.big!==BASE.big,'unc'],['mrp',S.mrpW!==BASE.mrpW,'mod'],['trials',S.trials!==BASE.trials,'mod']].forEach(([id,c,g])=>{mark(id,c);cnt[g]+=c;});
   document.querySelectorAll('.chg').forEach(e=>{const n=cnt[e.dataset.g];e.textContent=n?n+' changed':'';});
   sandboxEdits.refresh();
 }
@@ -781,7 +781,7 @@ function settings(){
       for(const [who,sign] of [[name,1],[baseline,-1]])(TR.A[who+'|Labor']||TR.A[who]||[]).forEach(id=>{const t=TR.L[id];if(!t)return;laborSplit[key]+=(t[3]||0)*sign;t[4].forEach(([measure,value])=>{const rule={col:column,amt:value*sign};if(measure.startsWith('st:'))rule.st=measure.slice(3);else rule.f=TR.M[measure];laborSplit.rules.push(rule);});});
     }
   }
-  return {minorChaos:S.preset==='Minor party chaos'&&!S.campaign,laborSplit,historicalYear:S.historicalYear||0,pocockCSA:!!S.pocockCSA, pErr:S.pErr, d, coaON:Math.min(0.95,Math.max(0.05,coa)), errScale:err, localSd:S.localSd, senGamma:S.senK, flowScale:flow, bigP, bigX, days, trials:S.trials, seed, onBias:0, mrpW:S.mrpW, regFlows:S.regf!==0, split:!!split, demo:S.demo.filter(r=>r.amt).concat(trRules), pf:{...S.pf,natRealignment:split?S.pf.natRealignment:0}, seatAdj:TBW(), senD:S.senD, dd:!!S.dd, called:S.called, libD, natD, senBoost, seeds:seedsFor(S), lcOv:lcOvFor(S), dfac:DATA.dfac.map((f,k)=>({i:k,v:S.dfac[k],load:f.load,one:f.one})).filter(f=>f.v)};
+  return {minorChaos:S.preset==='Minor party chaos'&&!S.campaign,laborSplit,historicalYear:S.historicalYear||0,pocockCSA:!!S.pocockCSA, pErr:S.pErr, d, coaON:Math.min(0.95,Math.max(0.05,coa)), errScale:err, localSd:S.localSd, afpK:S.afpK, senGamma:S.senK, flowScale:flow, bigP, bigX, days, trials:S.trials, seed, onBias:0, mrpW:S.mrpW, regFlows:S.regf!==0, split:!!split, demo:S.demo.filter(r=>r.amt).concat(trRules), pf:{...S.pf,natRealignment:split?S.pf.natRealignment:0}, seatAdj:TBW(), senD:S.senD, dd:!!S.dd, called:S.called, libD, natD, senBoost, seeds:seedsFor(S), lcOv:lcOvFor(S), dfac:DATA.dfac.map((f,k)=>({i:k,v:S.dfac[k],load:f.load,one:f.one})).filter(f=>f.v)};
 }
 let forecastId = 0, forecastWorker = null;
 let sandboxVisible = !document.documentElement.classList.contains('fr-on') && !/^#(?:campaign$|play=)/.test(location.hash);
@@ -950,13 +950,24 @@ function factsHTML(s){
     sg=v=>`${v>=0?'+':'−'}${Math.abs(v).toFixed(1)}`,
     tn=[...all].sort((a,b)=>b.n-a.n).findIndex(x=>x.n===q.n)+1;
   const h=q.h?(q.h[3]?`${q.h[1]} ${q.h[0].charAt(0)+q.h[0].slice(1).toLowerCase()} (${DOPPTY(q.h[2])}), who held the seat before the election, stood again and kept it.`:`${q.h[1]} ${q.h[0].charAt(0)+q.h[0].slice(1).toLowerCase()} (${DOPPTY(q.h[2])}), who held the seat before the election, stood again and lost it.`):'The member who held the seat before the election did not stand again.';
-  return `<div class="bars vtype"><strong>Turnout, Informal Votes and Candidates in 2025</strong><p class="status" style="margin:4px 0 6px">${h}</p>
+  return `<div class="bars vtype"><strong>Turnout and Informal Votes in 2025</strong><p class="status" style="margin:4px 0 6px">${h}</p>
     <table class="vtt"><thead><tr><th>Measure</th><th class="r">This Seat</th><th class="r">All Seats</th><th class="r">Rank of 150</th></tr></thead><tbody>
     <tr><td>Enrolled voters</td><td class="r">${fmt(q.e)}</td><td class="r">${fmt(Math.round(W/all.length))}</td><td class="r">${ord(rk('e',true))}</td></tr>
     <tr><td>Turnout<small>${sg(q.ts)} points on 2022</small></td><td class="r">${q.t.toFixed(1)}%</td><td class="r">${av('t').toFixed(1)}%</td><td class="r">${ord(rk('t',true))}</td></tr>
     <tr><td>Informal votes<small>${sg(q.is)} points on 2022</small></td><td class="r">${q.i.toFixed(1)}%</td><td class="r">${av('i').toFixed(1)}%</td><td class="r">${ord(rk('i',true))}</td></tr>
     <tr><td>Candidates</td><td class="r">${q.n}</td><td class="r">${(all.reduce((a,x)=>a+x.n,0)/all.length).toFixed(1)}</td><td class="r">${ord(tn)}</td></tr></tbody></table>
     <p class="status" style="margin:6px 0 0">Rank 1st is the highest. ${q.d} seat. Averages are weighted by enrolment.</p></div>`;}
+// every candidate who stood in a seat in 2025, grouped by party, with the winner and the member the seat had going into the election marked
+const ROSTER_PTY={AJP:'Animal Justice',AUC:'Australian Christians',AUD:'Australian Democrats',ASP:"Shooters, Fishers and Farmers",CEC:'Citizens Party',CYA:'Trumpet of Patriots (now the Australian Federation Party)',FFPA:'Family First',GAP:'Great Australian Party',GRPF:'Gerard Rennick People First',HMP:'Legalise Cannabis',IAP:'Indigenous-Aboriginal Party',IMO:'HEART Party',LTP:'Libertarian',SAL:'Socialist Alliance',SOPA:'FUSION',VNS:'Victorian Socialists',JLN:'Jacqui Lambie Network',IND:'Independent'};
+function rosterHTML(s){
+  const F=window.FACTS2025,q=F&&F[DOPKEY(s.n)];if(!q||!q.r)return '';
+  const g={},order=[];q.r.forEach(c=>{const k=({GVIC:'GRN'})[c[2]]||c[2];if(!g[k]){g[k]=[];order.push(k);}g[k].push(c);});
+  const nm=k=>ROSTER_PTY[k]||DOPPTY(k),mark=c=>c[3]?' <b class="rst-w">Elected</b>':'',sit=c=>c[4]?' <small>(sitting member)</small>':'';
+  const rows=order.map(k=>`<tr><td>${nm(k)}</td><td>${g[k].map(c=>`${c[1]} ${c[0]}${mark(c)}${sit(c)}`).join('<br>')}</td></tr>`).join('');
+  const has=a=>order.includes(a),notes=[];
+  notes.push(has('CYA')?'The Trumpet of Patriots stood here in 2025. It is now the Australian Federation Party, and the forecast assumes it does worse without Clive Palmer funding it.':'The Trumpet of Patriots did not stand here in 2025, so the Australian Federation Party starts from nothing in this seat.');
+  return `<div class="bars vtype"><strong>Who Stood in 2025</strong><p class="status" style="margin:4px 0 6px">${q.r.length} candidates stood in ${s.n}. Labor, the Coalition parties and the Greens are listed first, then One Nation, the other parties and independents.</p>
+    <table class="vtt"><thead><tr><th>Party</th><th>Candidates</th></tr></thead><tbody>${rows}</tbody></table><p class="status" style="margin:6px 0 0">${notes.join(' ')}</p></div>`;}
 function boothLoad(){if(window.BOOTHS2025)return Promise.resolve();if(boothLoad.p)return boothLoad.p;
   return boothLoad.p=new Promise(ok=>{const e=document.createElement('script');e.src='assets/js/booths-2025.js';e.onload=ok;e.onerror=()=>{boothLoad.p=null;ok();};document.head.appendChild(e);});}
 let BOOTH_YR='2028';
@@ -1125,7 +1136,7 @@ function seat(){
        <div class="seat-finalists"><span>${mapName(s,w,base)} <b>${share.toFixed(1)}%</b></span><span>${mapName(s,sm.r,base)} <b>${(50-sm.m).toFixed(1)}%</b></span></div>
        <div class="seat-result-bar" aria-hidden="true" style="background:${mapCol(s,sm.r,base)}"><i style="width:${share}%;background:${mapCol(s,w,base)}"></i></div>
        <p class="seat-margin-note">${bandOf(sm.m)} · ${sm.m.toFixed(2)}-point margin after preferences</p></div>`;})()}
-   <details class="seat-fold"><summary>Preference Count</summary>${countHTML(sel)}</details>${(()=>{const h=boothHTML(D.seats[sel]);return h?`<details class="seat-fold"><summary>Polling Booths</summary>${h}</details>`:'';})()}${(()=>{const h=factsHTML(D.seats[sel]);return h?`<details class="seat-fold"><summary>Turnout and Informal Votes</summary>${h}</details>`:'';})()}
+   <details class="seat-fold"><summary>Preference Count</summary>${countHTML(sel)}</details>${(()=>{const h=boothHTML(D.seats[sel]);return h?`<details class="seat-fold"><summary>Polling Booths</summary>${h}</details>`:'';})()}${(()=>{const h=factsHTML(D.seats[sel]);return h?`<details class="seat-fold"><summary>Turnout and Informal Votes</summary>${h}</details>`:'';})()}${(()=>{const h=rosterHTML(D.seats[sel]);return h?`<details class="seat-fold"><summary>Candidates in 2025</summary>${h}</details>`:'';})()}
    <details class="seat-fold"><summary>First Preferences and Win Chances</summary>
    <div class="bars"><strong>Chance of Winning</strong>${ORD.filter(j=>pr[j]>0.004||j<2).map(j=>`<div class="bar"><span>${P[j].n}</span><span class="tr"><i style="width:${pr[j]*100}%;background:${col(j)}"></i></span><span class="num">${pct(pr[j])}</span></div>`).join('')}</div>
    <div class="bars"><strong>First-preference vote: now v ${isLaborSplit()?'2025 (Labor vote before the split)':'2025'}</strong>${prim.map(r=>{const was=g25[r[2]]||0,dv=r[1]-was;return `<div class="bar pv"><span>${r[0]}</span><span class="tr pvt"><i style="width:${Math.min(100,r[1]*2)}%;background:${col(r[2])}"></i><i class="was" style="width:${Math.min(100,was*2)}%"></i></span><span class="num">${r[1].toFixed(1)}% <small class="${dv>=0?'up':'dn'}">${dv>=0?'+':'−'}${Math.abs(dv).toFixed(1)}</small></span></div>`;}).join('')}<span class="status">Thin grey bar = ${isLaborSplit()?'2025 result; PLP inherits Labor’s vote and DLP starts from zero':'2025 result'}. Figures are the central estimate.</span></div>
