@@ -1033,7 +1033,7 @@ function countHTML(i){
     const g=x.gain.map((v,j)=>[v,j]).filter(y=>y[0]>0.05).sort((p,q)=>q[0]-p[0]);
     h+=`<li><div class="cchd"><span class="ccn">${k+1}</span><span><b style="color:${cl(x.ex)}">${nm(x.ex)}</b> excluded (${x.pile.toFixed(1)})</span><small>${g.map(([v,j])=>`${nm(j)} +${v.toFixed(1)}`).join(' · ')}</small></div>${bar(x.t)}</li>`;});
   h+='</ol></details></div>';
-  return h+dopHTML(s)+vtHTML(s)+boothHTML(s);}
+  return h+dopHTML(s)+vtHTML(s);}
 let CMP=-1;
 function cmpHTML(a,b){const S_=[a,b].map(i=>{const s=D.seats[i],M=seatMargin(i),g=grpV(R.base[i],s),w=R.likely[i];return {i,s,M,g,w,mem:HELDBY[s.n]||s.mem||'—'};});
   const cell=f=>S_.map(x=>`<td>${f(x)}</td>`).join('');
@@ -1078,7 +1078,7 @@ function seat(){
        <div class="seat-finalists"><span>${mapName(s,w,base)} <b>${share.toFixed(1)}%</b></span><span>${mapName(s,sm.r,base)} <b>${(50-sm.m).toFixed(1)}%</b></span></div>
        <div class="seat-result-bar" aria-hidden="true" style="background:${mapCol(s,sm.r,base)}"><i style="width:${share}%;background:${mapCol(s,w,base)}"></i></div>
        <p class="seat-margin-note">${bandOf(sm.m)} · ${sm.m.toFixed(2)}-point margin after preferences</p></div>`;})()}
-   <details class="seat-fold"><summary>Preference count and polling booths</summary>${countHTML(sel)}</details>
+   <details class="seat-fold"><summary>Preference count</summary>${countHTML(sel)}</details>${(()=>{const h=boothHTML(D.seats[sel]);return h?`<details class="seat-fold"><summary>Polling booths</summary>${h}</details>`:'';})()}
    <details class="seat-fold"><summary>First preferences and win chances</summary>
    <div class="bars"><strong>Chance of winning</strong>${ORD.filter(j=>pr[j]>0.004||j<2).map(j=>`<div class="bar"><span>${P[j].n}</span><span class="tr"><i style="width:${pr[j]*100}%;background:${col(j)}"></i></span><span class="num">${pct(pr[j])}</span></div>`).join('')}</div>
    <div class="bars"><strong>First-preference vote: now v ${isLaborSplit()?'2025 (PLP succeeds Labor)':'2025'}</strong>${prim.map(r=>{const was=g25[r[2]]||0,dv=r[1]-was;return `<div class="bar pv"><span>${r[0]}</span><span class="tr pvt"><i style="width:${Math.min(100,r[1]*2)}%;background:${col(r[2])}"></i><i class="was" style="width:${Math.min(100,was*2)}%"></i></span><span class="num">${r[1].toFixed(1)}% <small class="${dv>=0?'up':'dn'}">${dv>=0?'+':'−'}${Math.abs(dv).toFixed(1)}</small></span></div>`;}).join('')}<span class="status">Thin grey bar = ${isLaborSplit()?'2025 result; PLP inherits Labor’s vote and DLP starts from zero':'2025 result'}. Figures are the central estimate.</span></div>
