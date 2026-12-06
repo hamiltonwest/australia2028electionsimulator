@@ -242,7 +242,7 @@ window.CAMPAIGN_ACH = (() => {
       ['The Campaign', 'The National Mood', ['INFLATION_SLAYER', 'YIMBY_IN_CHIEF', 'RESTORED_TRUST', 'CLEAN_SWEEP_SPIRITS']],
       ['The Campaign', 'Collections and Challenges', ['NO_SECOND_CHANCES', 'CURSED_AND_CROWNED', 'ONLY_YOU', 'THE_GRAND_TOUR', 'LEADERSHIP_MATERIAL', 'THE_FULL_BENCH', 'EVERY_FACE', 'BINDER_QUARTER', 'BINDER_HALF', 'BINDER_THREE_QUARTERS', 'BINDER_COMPLETE']]
     ];
-    const PARTY = [['ALP', 'Labor Leaders'], ['LNP', 'Coalition Leaders'], ['NAT', 'Nationals Leaders'], ['ONP', 'One Nation Leaders'], ['GRN', 'Greens Leaders'], ['IND', 'Teal Leaders'], ['KAP', "Katter's Australian Party"], ['DEM', 'Australian Democrats']];
+    const PARTY = [['ALP', 'Labor Leaders'], ['LNP', 'Coalition Leaders'], ['NAT', 'Nationals Leaders'], ['ONP', 'One Nation Leaders'], ['GRN', 'Greens Leaders'], ['IND', 'Teal Leaders'], ['KAP', 'Katter’s Australian Party'], ['DEM', 'Australian Democrats']];
     const ls = D.leaders || [], li = id => { const k = ls.findIndex(l => l.id === id); return k < 0 ? 999 : (ls[k].more ? 100 : 0) + k; }, side = L => L.sb === 'Nationals' ? 'NAT' : L.party;
     const order = new Map(); let n = 0;
     SEC.forEach(([part, cat, ids]) => ids.forEach(id => { const a = list.find(x => x.id === id); if (a) { a.part = part; a.cat = cat; order.set(a, n++); } }));

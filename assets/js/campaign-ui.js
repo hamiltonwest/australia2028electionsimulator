@@ -4,7 +4,7 @@
   if (!C || !E || !A || !APP) return;
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const PN = p => ({ ALP: 'Labor', LNP: 'Coalition', ONP: 'One Nation', GRN: 'Greens', IND: 'Independents', KAP: "Katter's Australian Party", DEM: 'Australian Democrats', OTH: 'Others' })[p];
+  const PN = p => ({ ALP: 'Labor', LNP: 'Coalition', ONP: 'One Nation', GRN: 'Greens', IND: 'Independents', KAP: 'Katter’s Australian Party', DEM: 'Australian Democrats', OTH: 'Others' })[p];
   const PS = p => ({ ALP: 'Labor', LNP: 'Coal.', ONP: 'ON', GRN: 'Greens', IND: 'Ind.', KAP: 'KAP', DEM: 'Dem.', OTH: 'Oth.' })[p];
   const PNL = p => `<span class="lf">${PN(p)}</span><span class="ls" aria-hidden="true">${PS(p)}</span>`;
   const PC = p => ({ ALP: 'var(--alp)', LNP: 'var(--coa)', ONP: 'var(--on)', GRN: 'var(--grn)', IND: 'var(--ind)', KAP: 'var(--kap)', DEM: 'var(--dem)', OTH: 'var(--oth)' })[p];
@@ -592,7 +592,7 @@
       <div class="gl-tpp-n"><span style="color:${PC(A)}"><b class="num">${a.toFixed(1)}%</b> ${arw(d)}</span><span style="color:${PC(B)}">${arw(-d)} <b class="num">${(100 - a).toFixed(1)}%</b></span></div>
       <div class="gl-tpp-bar"><i style="width:${a.toFixed(1)}%;background:${PC(A)}"></i><i style="width:${(100 - a).toFixed(1)}%;background:${PC(B)}"></i><b></b></div></div>`; }
   // seats to watch: three close seats with their own (noisy) local polls
-  const PFULL = p => ({ ALP: 'Labor', LNP: 'the Coalition', ONP: 'One Nation', GRN: 'the Greens', IND: 'an independent', KAP: "Katter's Australian Party", DEM: 'the Australian Democrats' })[p] || p;
+  const PFULL = p => ({ ALP: 'Labor', LNP: 'the Coalition', ONP: 'One Nation', GRN: 'the Greens', IND: 'an independent', KAP: 'Katter’s Australian Party', DEM: 'the Australian Democrats' })[p] || p;
   function pinnedSeat() {
     const seats = st.spot || [];
     return seats.find(x => x.i === st.pinnedSeat) || seats[0];
@@ -1173,10 +1173,10 @@
       <div class="night-count" role="status"><span class="spin" aria-hidden="true"></span><span>Counting…</span></div></article>`;
   }
   function epilogue() {
-    const r = st.result, L = E.ldrOf(st), sn = surname(L.name), P = { ALP: 'Labor', LNP: 'the Coalition', ONP: 'One Nation', GRN: 'the Greens', IND: 'the teal independents', KAP: "Katter's Australian Party", DEM: 'the Australian Democrats' }[st.party], k = st.tier.k, me = r.seats[st.party];
+    const r = st.result, L = E.ldrOf(st), sn = surname(L.name), P = { ALP: 'Labor', LNP: 'the Coalition', ONP: 'One Nation', GRN: 'the Greens', IND: 'the teal independents', KAP: 'Katter’s Australian Party', DEM: 'the Australian Democrats' }[st.party], k = st.tier.k, me = r.seats[st.party];
     const cleared = C.startSpirits.filter(id => !st.spirits.some(s => E.spirit(s).grp === E.spirit(id).grp)).map(id => E.spirit(id).n.toLowerCase());
     const won = r.gov === st.party, best = st.log.filter(e => e.ok === true).map(e => e.t)[0];
-    const govName = r.gov === 'ALP' ? 'Labor' : r.gov === 'LNP' ? 'the Coalition' : r.gov === 'KAP' ? "Katter's Australian Party" : r.gov === 'DEM' ? 'the Australian Democrats' : 'One Nation';
+    const govName = r.gov === 'ALP' ? 'Labor' : r.gov === 'LNP' ? 'the Coalition' : r.gov === 'KAP' ? 'Katter’s Australian Party' : r.gov === 'DEM' ? 'the Australian Democrats' : 'One Nation';
     const neg = r.neg || st.neg, kmDeal = !!(r.hung && neg && neg.mode === 'king' && neg.out && neg.out.kingOk && neg.out.back === r.gov);
     const tGov = kmDeal ? (r.gov === neg.A ? neg.out.tA : neg.out.tB) : 0;
     const lines = [];
@@ -1676,7 +1676,7 @@
     if (!APP.replay.active() && countRun !== st.result) APP.replay.start();
     countRun = st.result;
     const LK = st.result.likely, key = E.keyOf, seen = new Set(), gseen = new Set(), gains = []; let projected = false;
-    const PNm = p => ({ ALP: 'Labor', LNP: 'Coalition', ONP: 'One Nation', GRN: 'Greens', IND: 'Independent', KAP: "Katter's Australian Party", DEM: 'Australian Democrats', OTH: 'Other' }[p] || p);
+    const PNm = p => ({ ALP: 'Labor', LNP: 'Coalition', ONP: 'One Nation', GRN: 'Greens', IND: 'Independent', KAP: 'Katter’s Australian Party', DEM: 'Australian Democrats', OTH: 'Other' }[p] || p);
     let previousCalls, previousSize = -1;
     const tick = () => { const live = APP.replay.active(), done = live ? APP.replay.done() : null;
       if (live && done === previousCalls && done.size === previousSize) return;
@@ -1743,7 +1743,7 @@
   // every leader's signature and cursed answers: the ones you have tried, and how many are left
   function collection() { const vl = visLeaders(), visIds = new Set(vl.map(L => L.id)), got = E.loGet(), seen = new Set(), all = (C.LO || []).filter(o => visIds.has(o.only) && !seen.has(o.lo) && seen.add(o.lo)), n = all.filter(o => got[o.lo]).length;
     const MILE = ['', 'the launch', 'the costings', 'the Press Club', 'the debate', 'the final pitch'], side = L => L.sb === 'Nationals' ? 'NAT' : L.party;
-    const SIDES = [['ALP', 'Labor'], ['LNP', 'Coalition'], ['NAT', 'Nationals'], ['ONP', 'One Nation'], ['GRN', 'Greens'], ['IND', 'Teal Independents'], ['KAP', "Katter's Australian Party"], ['DEM', 'Australian Democrats']];
+    const SIDES = [['ALP', 'Labor'], ['LNP', 'Coalition'], ['NAT', 'Nationals'], ['ONP', 'One Nation'], ['GRN', 'Greens'], ['IND', 'Teal Independents'], ['KAP', 'Katter’s Australian Party'], ['DEM', 'Australian Democrats']];
     const by = vl.map(L => ({ L, os: all.filter(o => o.only === L.id).sort((a, b) => (a.cursed ? 1 : 0) - (b.cursed ? 1 : 0)) })).filter(x => x.os.length);
     const ldr = ({ L, os }) => `<div class="lo-ldr" style="--pc:${cardPC(L)}"><b>${esc(L.name)}</b><small class="lo-n">${os.filter(o => got[o.lo]).length} of ${os.length}</small><ul>${os.map(o => `<li class="${got[o.lo] ? 'got' : ''}${o.cursed ? ' cursed' : ''}"><small>${o.cursed ? 'Cursed' : 'Signature'} · ${(() => { const m = /:m(\d)$/.exec(o.lo); return m ? MILE[+m[1]] : 'one card'; })()}</small>${got[o.lo] ? esc(o.x) : '<i>Not tried yet</i>'}</li>`).join('')}</ul></div>`;
     return `<h3 class="ach-part">Leader-Only Answers<small>${n} of ${all.length} tried</small></h3><p class="cmp-note">Each leader has a signature answer and a cursed one (off-brand, or a big gamble), on one of the five milestone days. Grouped by side; leaders you can pick straight away come first.</p>`
