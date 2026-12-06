@@ -965,9 +965,9 @@ function rosterHTML(s){
   const nm=k=>ROSTER_PTY[k]||DOPPTY(k),mark=c=>c[3]?' <b class="rst-w">Elected</b>':'',sit=c=>c[4]?' <small>(sitting member)</small>':'';
   const rows=order.map(k=>`<tr><td>${nm(k)}</td><td>${g[k].map(c=>`${c[1]} ${c[0]}${mark(c)}${sit(c)}`).join('<br>')}</td></tr>`).join('');
   const has=a=>order.includes(a),notes=[];
-  notes.push(has('CYA')?'The Trumpet of Patriots stood here in 2025. It is now the Australian Federation Party, and the forecast assumes it does worse without Clive Palmer funding it.':'The Trumpet of Patriots did not stand here in 2025, so the Australian Federation Party starts from nothing in this seat.');
+  notes.push(has('CYA')?'The Trumpet of Patriots stood here in 2025. It is now the Australian Federation Party, and the forecast assumes it does worse without Clive Palmer funding it.':'');
   return `<div class="bars vtype"><strong>Who Stood in 2025</strong><p class="status" style="margin:4px 0 6px">${q.r.length} candidates stood in ${s.n}. Labor, the Coalition parties and the Greens are listed first, then One Nation, the other parties and independents.</p>
-    <table class="vtt"><thead><tr><th>Party</th><th>Candidates</th></tr></thead><tbody>${rows}</tbody></table><p class="status" style="margin:6px 0 0">${notes.join(' ')}</p></div>`;}
+    <table class="vtt"><thead><tr><th>Party</th><th>Candidates</th></tr></thead><tbody>${rows}</tbody></table>${notes.join('')?`<p class="status" style="margin:6px 0 0">${notes.join(' ')}</p>`:''}</div>`;}
 function boothLoad(){if(window.BOOTHS2025)return Promise.resolve();if(boothLoad.p)return boothLoad.p;
   return boothLoad.p=new Promise(ok=>{const e=document.createElement('script');e.src='assets/js/booths-2025.js';e.onload=ok;e.onerror=()=>{boothLoad.p=null;ok();};document.head.appendChild(e);});}
 let BOOTH_YR='2028';
