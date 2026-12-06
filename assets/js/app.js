@@ -1154,9 +1154,11 @@ ${countHTML(sel)}</details>${(()=>{const h=boothHTML(D.seats[sel]);return h?`<de
   const index=rank.indexOf(sel), watched=watchedSeats.has(s.n);
   const nav=document.createElement('div');
   nav.className='seat-tools';
-  nav.innerHTML=`<button type="button" data-watch aria-pressed="${watched}">${watched?'★ Watching':'☆ Watch seat'}</button><span data-watch-status="${sel}">${watched?watchStatus(sel):''}</span>
-    <button type="button" data-step="-1" ${index===0?'disabled':''}>← Previous closest</button>
-    <button type="button" data-step="1" ${index===rank.length-1?'disabled':''}>Next closest →</button>`;
+  const tip=watched?'Watching this seat. It is pinned at the top of Seats to Watch and flagged when it is called in the election-night replay. Click to stop.':'Watch this seat. It is pinned at the top of Seats to Watch and flagged when it is called in the election-night replay.';
+  nav.innerHTML=`<button type="button" data-step="-1" ${index===0?'disabled':''}>← Previous closest</button>
+    <button type="button" data-watch aria-pressed="${watched}" aria-label="${watched?'Stop watching this seat':'Watch this seat'}" data-tip="${tip}">★</button>
+    <button type="button" data-step="1" ${index===rank.length-1?'disabled':''}>Next closest →</button>
+    <span data-watch-status="${sel}">${watched?watchStatus(sel):''}</span>`;
   c.querySelector('.seat-verdict').after(nav);
   nav.querySelector('[data-watch]').onclick=()=>{
     if(watched)watchedSeats.delete(s.n);else watchedSeats.add(s.n);
