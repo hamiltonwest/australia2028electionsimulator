@@ -26,12 +26,13 @@
     const gw25 = o.grp(o.f[0][1]), gr25 = o.grp(o.f[1][1]), same = (gw25 === o.w && gr25 === o.r) || (gw25 === o.r && gr25 === o.w);
     const base = o.b.map(x => (gw25 === o.w ? x[3] / 1000 : 1 - x[3] / 1000));
     const z = same ? base.map(logit) : g.map(r => 0.9 * Math.log((r[o.w] + 0.5) / (r[o.r] + 0.5)));
+    const z25 = same ? null : g25.map(r => 0.9 * Math.log((r[o.w] + 0.5) / (r[o.r] + 0.5)));
     const votes = o.b.map(x => x[2]), c = calibrate(z, votes, (o.target - o.late) / 100);
     let tz = null, c2 = 0;
     const hasT = o.tpp != null && o.b.some(x => x[8]);
     if (hasT) { tz = o.b.map(x => (x[8] ? logit(x[8][0] / (x[8][0] + x[8][1])) : 0)); c2 = calibrate(tz, o.b.map((x, i) => (x[8] ? x[2] : 0)), o.tpp / 100); }
     return o.b.map((x, i) => ({
-      a: sig(z[i] + c) * 100, d: same ? (sig(z[i] + c) - base[i]) * 100 : null,
+      a: sig(z[i] + c) * 100, d: same ? (sig(z[i] + c) - base[i]) * 100 : (sig(z[i] + c) - sig(z25[i] + c)) * 100,
       fp: g[i].map((v, k) => [k, v, v - g25[i][k]]).filter(t => t[1] > 0.05).sort((p, q) => q[1] - p[1]),
       tpp: hasT && x[8] ? sig(tz[i] + c2) * 100 : null, tppd: hasT && x[8] ? (sig(tz[i] + c2) - x[8][0] / (x[8][0] + x[8][1])) * 100 : null
     }));
