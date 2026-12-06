@@ -1285,9 +1285,11 @@ function chamber(){
   const rects=ch.querySelectorAll('#chseats rect'), prev=ch._fills||[];
   rects.forEach((el,k)=>{el.dataset.i=seatAt[k];});
   if(!ch._wired){ch._wired=1;const hide=()=>{$('chtip').hidden=true;};
-    ch.addEventListener('pointermove',e=>{const el=e.target,i=el.dataset?+el.dataset.i:-1;if(el.tagName==='rect'&&i>=0)showTip(i,e.clientX,e.clientY,'chtip','chwrap');else hide();});
-    ch.addEventListener('pointerleave',hide);
-    ch.addEventListener('click',e=>{const el=e.target,i=el.dataset?+el.dataset.i:-1;if(el.tagName==='rect'&&i>=0){sel=i;render();if(e.pointerType!=='mouse'){showTip(i,e.clientX,e.clientY,'chtip','chwrap');clearTimeout(window._ct);window._ct=setTimeout(hide,2500);}}});}
+    // a fingertip is wider than a seat: take the seat under the tap, or the nearest one within reach
+    const seatAt2=e=>{const el=e.target;if(el&&el.tagName==='rect'&&el.dataset&&el.dataset.i>=0)return +el.dataset.i;let best=-1,bd=18*18;ch.querySelectorAll('#chseats rect').forEach(r=>{const q=r.getBoundingClientRect(),dx=e.clientX-(q.left+q.width/2),dy=e.clientY-(q.top+q.height/2),d=dx*dx+dy*dy;if(d<bd){bd=d;best=+r.dataset.i;}});return best;};
+    ch.addEventListener('pointermove',e=>{if(e.pointerType&&e.pointerType!=='mouse')return;const i=e.target.tagName==='rect'&&e.target.dataset?+e.target.dataset.i:-1;if(i>=0)showTip(i,e.clientX,e.clientY,'chtip','chwrap');else hide();});
+    ch.addEventListener('pointerleave',e=>{if(!e.pointerType||e.pointerType==='mouse')hide();});
+    ch.addEventListener('click',e=>{const i=seatAt2(e);if(i>=0){sel=i;render();if(e.pointerType!=='mouse'){showTip(i,e.clientX,e.clientY,'chtip','chwrap');clearTimeout(window._ct);window._ct=setTimeout(hide,4000);}}});}
   rects.forEach((el,k)=>{const f=fills[k];if(prev[k]!==f){el.style.transitionDelay=(ANIM&&prev.length?Math.min(k*4,500):0)+'ms';el.style.fill=f;}});
   ch._fills=fills;
   ch.querySelector('#chlab').innerHTML=lbl('Speaker',23,cy+22,'middle')
