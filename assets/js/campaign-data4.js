@@ -384,9 +384,9 @@
   LD({ ...N, id: 'michael_mccormack', name: 'Michael McCormack', votes0: 36, mates: ['Michelle Landry', 'Angus Taylor'], deb: 0, pp: 2, unityAdj: 2,
       plus: ['Safe Pair of Hands', 'Scandal setbacks hit 30% softer; +2 Political Power a turn.'], pos: { all: 0.7 }, neg: { all: 1.43, tag: { CRISIS: 0.7 } },
       minus: ['Charisma Deficit', 'Debate skill 0; media blitzes cost 25% more; starts the spill on 36%. Leadership-stumble stigma: your gains land 30% weaker and setbacks hit 43% harder.'], disc: { DEC_MEDIA_BLITZ: 1.25 } },
-    [1, 'Launch in Wagga Wagga with a finish date for the inland rail.', 'McCormack launches in Wagga', { r: { RUR: 0.8, PROV: 0.6 } }],
-    [4, 'Promise the debate audience the inland rail will reach Brisbane by 2030.', 'McCormack’s inland-rail promise', ['d', 3, { s: { QLD: 0.6 }, r: { RUR: 0.6 } }, { o: -0.8, m: -2 }]],
-    ['The Inland Rail', 'The inland rail is billions over budget and years late.', 'ECONOMY', [
+    [1, 'Launch in Wagga Wagga with a finish date for Inland Rail.', 'McCormack launches in Wagga', { r: { RUR: 0.8, PROV: 0.6 } }],
+    [4, 'Promise the debate audience Inland Rail will reach Brisbane by 2030.', 'McCormack’s Inland Rail promise', ['d', 3, { s: { QLD: 0.6 }, r: { RUR: 0.6 } }, { o: -0.8, m: -2 }]],
+    ['The Inland Rail', 'Inland Rail is billions over budget and years late.', 'ECONOMY', [
       E('Fund it all the way to Brisbane.', 'McCormack funds the whole line', { r: { RUR: 0.6 }, pp: -5 }, 'spending+'),
       E('Finish the southern half first.', 'McCormack finishes the south first', { r: { RUR: 0.3 } }),
       E('Hand it to a private operator.', 'McCormack privatises the rail', { o: 0.2, r: { RUR: -0.3 } })]],
@@ -883,7 +883,7 @@
   // a late scandal in the final days: early votes already banked are safe from it
   C.special.LATE = { id: 'LATE', t: 'The Late Scandal', k: 'Three days out', tag: 'CRISIS', q: 'A story breaks about one of your candidates, three days before polling day. Plenty of your voters have already voted.', opts: [
     O('Disendorse the candidate at once.', 'Candidate dumped three days out', { o: -0.3, u: -3 }),
-    R('Stand by them until the facts are known.', 'Leader stands by candidate', 'm', 2, { o: 0 }, { o: -1.2, m: -2 }),
+    R('Stand by them until the facts are known.', '{surname} stands by candidate', 'm', 2, { o: 0 }, { o: -1.2, m: -2 }),
     O('Bury it with a big announcement.', 'A big announcement to change the story', { o: -0.6, pp: -10, m: 1 })] };
   // mastery across a whole side
   const side = L => L.sb === 'Nationals' ? 'NAT' : L.party, M = window.CAMPAIGN_DATA;

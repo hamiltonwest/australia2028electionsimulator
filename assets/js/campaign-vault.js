@@ -132,15 +132,15 @@
     },
     [4, 'Turn the debate into a masterclass on productivity, superannuation and Australia’s place in Asia.', 'Keating turns the debate into an economic clinic', { o: 0.9, r: { IN: 0.7, OUT: 0.4 }, m: 2 }, 'ECONOMY'],
     [3, 'Use the mid-campaign spotlight to declare that a tough slowdown is the recession Australia had to have.', 'Keating revives his most infamous line', ['d', 4, { o: 0.7, m: 3 }, { o: -1.3, r: { OUT: -1.1 }, m: -3 }], 'ECONOMY'],
-    ['The big picture', 'Business leaders want tax reform; the caucus wants a small target that protects marginals.', 'ECONOMY', [
+    ['The Big Picture', 'Business leaders want tax reform; the caucus wants a small target that protects marginals.', 'ECONOMY', [
       E('Unveil a bold productivity and super reform package.', 'Keating pitches the big picture', { o: 0.7, r: { IN: 0.6 }, u: -4, m: 2 }, 'tax+'),
       G('Challenge the opposition leader to a one-on-one economic debate.', 'Keating dares rivals to debate economics', 'd', 2, { o: 0.8, m: 2 }, { o: -0.5, u: -3 }),
       E('Keep the caucus happy and stick to cost-of-living relief.', 'Keating plays a smaller target', { r: { OUT: 0.5 }, u: 4 })
     ]],
-    ['The 1996 ghosts', 'Opposition attack ads replay interest-rate headlines from the early nineties and call you yesterday’s arrogance.', [
+    ['The 1996 Ghosts', 'Opposition attack ads replay interest-rate headlines from the early nineties and brand you yesterday’s man.', [
       G('Mock the ads on live television and rattle off thirty years of super growth.', 'Keating demolishes the attack ads live', 'd', 2, { o: 0.6, m: 2 }, { o: -0.6, r: { OUT: -0.5 } }),
       E('Own the reforms and pivot to wages and housing.', 'Keating owns his record and pivots', { o: 0.3, u: 2 }),
-      E('Let the Treasurer front the cameras for two days.', 'Keating hands the mic to Treasury', { u: 4, m: -1 })
+      E('Let the Treasurer front the cameras for two days.', 'Keating hands the mic to his Treasurer', { u: 4, m: -1 })
     ]],
     [
       'SWEETEST_VICTORY', 'The Sweetest Victory of All',
@@ -163,7 +163,7 @@
     },
     [1, 'Launch in outer-suburban Sydney with a promise of lower interest rates, strong borders and family tax relief.', 'Howard rallies the outer-suburban battlers', { r: { OUT: 1.3, PROV: 0.5 }, m: 2 }, 'COST_OF_LIVING'],
     [2, 'Dust off a sweeping workplace deregulation overhaul in the middle of the costings launch.', 'Howard revives workplace deregulation', ['d', 3, { o: 0.6, r: { OUT: 0.5 } }, { o: -1.2, r: { OUT: -1.1 }, m: -3 }], 'IR'],
-    ['The broad church', 'Conservatives want a tougher line on energy and migration; urban moderates warn the inner cities are slipping away.', 'ECONOMY', [
+    ['The Broad Church', 'Conservatives want a tougher line on energy and migration; urban moderates warn the inner cities are slipping away.', 'ECONOMY', [
       E('Unite both wings behind an interest-rate and small-business crusade.', 'Howard unites the broad church on rates', { r: { OUT: 0.9 }, u: 6, m: 1 }),
       E('Court outer-suburban families with a home-buyer grant.', 'Howard targets mortgage-belt families', { r: { OUT: 1.1, IN: -0.4 } }),
       G('Hold an unscripted morning walk and radio blitz across Sydney and Melbourne.', 'Howard’s tracksuit walk dominates talkback', 'm', 1, { o: 0.5, m: 2 }, { o: -0.4 })
@@ -194,12 +194,12 @@
     },
     [1, 'Pack Blacktown Civic Centre and unveil a sweeping nation-building program for cities, health and universities.', 'Whitlam’s Blacktown rally electrifies the suburbs', { r: { OUT: 1.2, IN: 0.8 }, m: 3 }, 'HOUSING', 'spending+'],
     [2, 'Dismiss the Treasury costings warnings and promise to crash through with bold borrowing.', 'Whitlam vows to crash through on spending', ['m', 3, { o: 0.8, m: 3 }, { o: -1.4, m: -3, u: -6 }], 'ECONOMY', 'spending+'],
-    ['Crash through or crash', 'Treasury warns your reform agenda will widen the deficit. Your base wants Medicare, dental and public housing all at once.', 'HEALTH', [
+    ['Crash Through or Crash', 'Treasury warns your reform agenda will widen the deficit. Your base wants Medicare, dental and public housing all at once.', 'HEALTH', [
       E('Fund universal dental, free TAFE and a public housing blitz together.', 'Whitlam launches a sweeping social package', { r: { OUT: 0.9, IN: 0.7 }, m: 2, ledger: 12 }, 'spending+'),
       E('Stage the reforms over two terms to reassure the bond markets.', 'Whitlam stages his reform program', { o: 0.4, u: 3 }),
       G('Take on the Senate crossbench directly and threaten a double dissolution.', 'Whitlam dares the Senate to block supply', 'd', 2, { o: 0.7, m: 2 }, { o: -0.7, u: -5 })
     ]],
-    ['The Dismissal shadow', 'Opponents warn a Whitlam comeback means runaway spending, constitutional chaos and a Senate supply standoff.', [
+    ['The Dismissal Shadow', 'Opponents warn a Whitlam comeback means runaway spending, constitutional chaos and a Senate supply standoff.', [
       G('Turn the attack into a thunderous rally speech on democracy and Medicare.', 'Whitlam turns 1975 into a rallying cry', 'd', 2, { o: 0.6, m: 2, r: { IN: 0.5 } }, { o: -0.6, r: { OUT: -0.5 } }),
       E('Publish an independent fiscal charter to calm middle Australia.', 'Whitlam releases a fiscal charter', { o: 0.3, r: { OUT: 0.4 }, pp: -5 }),
       E('Point to the hospitals, universities and suburbs your program built.', 'Whitlam points to lasting reforms', { o: 0.3, u: 2 })
@@ -225,12 +225,12 @@
     },
     [3, 'Deliver a mid-campaign address for the Forgotten People: homeowners, savers and small enterprises.', 'Menzies invokes the Forgotten People', { r: { IN: 0.8, OUT: 0.9 }, u: 5, m: 2 }, 'ECONOMY'],
     [4, 'Treat a rowdy televised debate like a town-hall heckler and lecture the moderator on constitutional propriety.', 'Menzies spars with the debate moderator', ['d', 3, { o: 0.7, m: 2 }, { o: -1.1, r: { IN: -0.8 }, m: -2 }]],
-    ['Rebuilding the Liberal tent', 'Teals hold Kooyong and Bradfield while One Nation bites at regional flanks. You founded this party to unite the non-Labor side.', 'ECONOMY', [
+    ['Rebuilding the Liberal Tent', 'Teals hold Kooyong and Bradfield while One Nation bites at regional flanks. You founded this party to unite the non-Labor side.', 'ECONOMY', [
       E('Pitch home ownership, university excellence and enterprise to reclaim the teal belt.', 'Menzies rebuilds the blue-ribbon heartland', { r: { IN: 1.1, OUT: 0.4 }, pf: { ind: 2 } }),
-      E('Lock in a joint Liberal-Nationals stability charter for regional infrastructure.', 'Menzies cements Coalition stability', { r: { RUR: 0.8, PROV: 0.5 }, u: 6 }),
+      E('Lock in a joint Liberal–Nationals stability charter for regional infrastructure.', 'Menzies cements Coalition stability', { r: { RUR: 0.8, PROV: 0.5 }, u: 6 }),
       G('Take to regional radio and suburban halls to rebuild middle-Australia trust.', 'Menzies tours middle Australia', 'd', 2, { o: 0.6, m: 2 }, { o: -0.4 })
     ]],
-    ['A relic of the fifties?', 'Younger voters and podcasters poke fun at a leader from another century trying to navigate 2028 politics.', [
+    ['A Relic of the Fifties?', 'Younger voters and podcasters poke fun at a leader from another century trying to navigate 2028 politics.', [
       G('Turn the wit back on the press gallery in a sharp, self-deprecating interview.', 'Menzies disarms critics with dry wit', 'd', 2, { o: 0.6, m: 2 }, { o: -0.5, r: { IN: -0.4 } }),
       E('Let younger Liberal MPs front the housing and technology announcements.', 'Menzies showcases the next generation', { r: { OUT: 0.5 }, u: 4 }),
       E('Stand on timeless principles of thrift, defence and home ownership.', 'Menzies stands on timeless principles', { o: 0.2, u: 3 })
@@ -256,7 +256,7 @@
     },
     [1, 'Launch in Mount Isa under an Akubra banner: unveil a 150-seat Katter’s Australian Party crusade to take Canberra.', 'Katter launches 150-seat crusade from Mount Isa', { o: 2.2, s: { QLD: 3.5 }, r: { RUR: 2.2, PROV: 1.6 }, m: 3 }, 'ECONOMY'],
     [4, 'Spend half your leaders’ debate time pivoting from tax brackets straight to crocodile attacks in North Queensland.', 'Katter pivots the national debate to crocodiles', ['m', 3, { o: 2.4, m: 3, s: { QLD: 2.5 } }, { o: -1.6, r: { IN: -1.8 }, m: -3 }]],
-    ['The crocodile clip', 'A fiery doorstop rant goes viral worldwide overnight. City commentators call it unhinged; regional talkback lights up.', 'CRISIS', [
+    ['The Crocodile Clip', 'A fiery doorstop rant goes viral worldwide overnight. City commentators call it unhinged; regional talkback lights up.', 'CRISIS', [
       G('Double down in the Akubra and pivot straight to supermarket prices and fuel.', 'Katter turns viral rant into cost-of-living gold', 'm', 2, { o: 2.0, r: { OUT: 1.4, RUR: 1.8 }, m: 2 }, { o: -1.1, r: { IN: -1.2 }, m: -2 }),
       E('Keep the cameras rolling on local farmers and regional mechanics.', 'Katter puts farmers on camera', { r: { RUR: 1.8, PROV: 1.2 }, s: { QLD: 1.5 } }),
       E('Hand the next two interviews to Robbie Katter to calm the headlines.', 'Robbie Katter steadies the ship', { u: 6, r: { OUT: 0.6 } })
@@ -283,12 +283,12 @@
     },
     [1, 'Call a National Economic Summit on day one, putting unions, employers and state premiers around the same table.', 'Hawke revives the National Economic Summit', { o: 0.9, r: { OUT: 1.0, IN: 0.5 }, u: 6, m: 2 }, 'IR'],
     [3, 'Promise in the mid-campaign spotlight that no Australian child will live in poverty within three years.', 'Hawke revives his famous child-poverty pledge', ['m', 3, { o: 0.8, m: 3 }, { o: -1.1, r: { OUT: -0.9 }, m: -2 }], 'COST_OF_LIVING'],
-    ['The new Prices and Incomes Accord', 'Inflation is biting and business wants wage restraint while unions demand cost-of-living pay rises.', 'IR', [
+    ['The New Prices and Incomes Accord', 'Inflation is biting and business wants wage restraint while unions demand cost-of-living pay rises.', 'IR', [
       E('Broker a fresh Accord: wage growth tied to productivity plus Medicare and super boosts.', 'Hawke brokers a modern Prices and Incomes Accord', { o: 0.8, r: { OUT: 0.9 }, u: 5, m: 2 }),
       E('Back small-business tax relief alongside higher minimum wages.', 'Hawke pairs small-business relief with wage rises', { o: 0.5, r: { PROV: 0.5 } }),
       G('Turn up at the cricket and pull a beer with voters to steal the whole evening news.', 'Hawke works the crowd like nobody else', 'm', 2, { o: 0.7, m: 3 }, { o: -0.4, r: { IN: -0.4 } })
     ]],
-    ['The Kirribilli shadow', 'Commentators remind caucus of the leadership deal that split your final term and ask who gets the keys next.', [
+    ['The Kirribilli Shadow', 'Commentators remind caucus of the leadership deal that split your final term and ask who gets the keys next.', [
       E('Laugh warmly and say the caucus is united behind winning four more years.', 'Hawke disarms the Kirribilli questions', { u: 5, o: 0.3 }),
       G('Remind voters that Labor under Hawke won four elections on the trot.', 'Hawke runs on four straight wins', 'd', 2, { o: 0.6, m: 2 }, { o: -0.4 }),
       E('Campaign shoulder to shoulder with the Treasurer across Sydney and Melbourne.', 'Hawke campaigns alongside the Treasurer', { u: 6, r: { OUT: 0.4 } })
@@ -314,12 +314,12 @@
     },
     [4, 'Deliver a sober, unshakeable debate address on national self-reliance, Pacific alliances and shared sacrifice.', 'Curtin commands the debate on national resolve', { o: 0.9, s: { WA: 1.2 }, r: { OUT: 0.7 }, m: 2 }, 'NATIONAL_SECURITY'],
     [2, 'Call for temporary wartime-style rationing and higher income taxes to fund defence and hospitals.', 'Curtin pitches austerity and higher taxes', ['d', 4, { o: 0.6, u: 4 }, { o: -1.3, r: { OUT: -1.1 }, m: -3 }], 'TAX', 'tax+'],
-    ['An independent Indo-Pacific line', 'Regional tensions spike and allies press Australia to commit forces before Parliament has voted.', 'NATIONAL_SECURITY', [
+    ['An Independent Indo-Pacific Line', 'Regional tensions spike and allies press Australia to commit forces before Parliament has voted.', 'NATIONAL_SECURITY', [
       E('Insist Australia decides its own defence priorities in our own region first.', 'Curtin puts Australia’s regional defence first', { o: 0.7, r: { OUT: 0.6, IN: 0.5 }, m: 2 }),
       E('Build domestic shipbuilding, fuel reserves and sovereign supply chains.', 'Curtin backs sovereign defence industry', { s: { WA: 0.9, SA: 0.8 }, r: { PROV: 0.6 } }),
       E('Seek bipartisan parliamentary approval before any overseas commitment.', 'Curtin insists on a parliamentary vote', { o: 0.4, u: 4 })
     ]],
-    ['A leader from 1945?', 'Opponents ask whether an austere wartime premier belongs in the age of vertical video and 24-hour outrage.', [
+    ['A Leader from 1945?', 'Opponents ask whether an austere wartime prime minister belongs in the age of vertical video and 24-hour outrage.', [
       E('Tell voters the country has had enough theatre and needs serious leadership.', 'Curtin turns seriousness into his pitch', { o: 0.5, r: { OUT: 0.4 }, m: 1 }),
       E('Let younger Western Australian and suburban MPs run the digital blitz.', 'Curtin pairs gravitas with young campaigners', { u: 4, s: { WA: 0.5 } }),
       E('Deliver a single quiet radio address direct to households.', 'Curtin speaks directly to households on radio', { o: 0.4, m: 1 })
@@ -345,12 +345,12 @@
     },
     [1, 'Launch in Bathurst with a post-war nation-building pitch: public housing, local car and rail factories, and full employment.', 'Chifley launches nation-building pitch in Bathurst', { r: { PROV: 1.1, OUT: 1.0 }, s: { NSW: 0.9 }, m: 2 }, 'HOUSING'],
     [2, 'Propose taking one of the major retail banks into public ownership during the costings launch.', 'Chifley floats public bank ownership at costings', ['d', 4, { r: { OUT: 0.8 }, o: 0.5 }, { o: -1.4, r: { IN: -1.1, OUT: -0.9 }, m: -3 }], 'ECONOMY'],
-    ['The Snowy-scale nation-building fund', 'Economists warn that giant public infrastructure schemes risk overheating inflation, while regional towns cheer.', 'ECONOMY', [
+    ['The Snowy-Scale Nation-Building Fund', 'Economists warn that giant public infrastructure schemes risk overheating inflation, while regional towns cheer.', 'ECONOMY', [
       E('Fund a modern Snowy-scale hydro, rail and public-housing authority.', 'Chifley launches modern nation-building authority', { r: { PROV: 0.9, OUT: 0.8 }, m: 2, ledger: 10 }, 'spending+'),
       E('Create a public banking option through Australia Post branches.', 'Chifley backs a postal public bank', { r: { RUR: 0.8, PROV: 0.8, OUT: 0.6 } }),
       E('Pair full-employment guarantees with strict Treasury discipline.', 'Chifley pairs full employment with tight books', { o: 0.5, u: 4 })
     ]],
-    ['The 1949 scare campaign', 'Business groups dust off 1949-style ads warning of socialism, red tape and bank nationalisation.', [
+    ['The 1949 Scare Campaign', 'Business groups dust off 1949-style ads warning of socialism, red tape and bank nationalisation.', [
       E('Rule out nationalising private banks and focus on housing, wages and power.', 'Chifley rules out bank takeovers plainly', { o: 0.5, r: { OUT: 0.5 } }),
       G('Speak plainly about the Light on the Hill and why working people need a fair go.', 'Chifley’s plain-spoken reply wins hearts', 'd', 2, { o: 0.6, m: 2 }, { o: -0.5 }),
       E('Stand on your track record of building Australian manufacturing and the Snowy.', 'Chifley points to the Snowy and jobs', { r: { PROV: 0.6, OUT: 0.4 } })
@@ -376,12 +376,12 @@
     },
     [1, 'Launch in western Victoria with a disciplined pitch uniting country heartlands, multicultural Australia and fiscal restraint.', 'Fraser unites country and city liberals', { r: { RUR: 0.9, IN: 0.8 }, s: { VIC: 1.0 }, m: 2 }, 'ECONOMY'],
     [4, 'Tell struggling mortgage holders in the leaders’ debate that life was never meant to be easy.', 'Fraser revives his sternest line in the debate', ['d', 4, { o: 0.6, m: 2 }, { o: -1.3, r: { OUT: -1.2 }, m: -3 }], 'COST_OF_LIVING'],
-    ['Multiculturalism and the Liberal right', 'Your record on refugees, SBS and anti-apartheid diplomacy thrills moderate suburbs, while hard-right MPs urge a tougher populist line.', 'NATIONAL_SECURITY', [
+    ['Multiculturalism and the Liberal Right', 'Your record on refugees, SBS and anti-apartheid diplomacy thrills moderate suburbs, while hard-right MPs urge a tougher populist line.', 'NATIONAL_SECURITY', [
       E('Defend multicultural Australia proudly alongside firm budget and border discipline.', 'Fraser defends multicultural Liberalism', { r: { IN: 0.9, OUT: 0.5 }, pf: { ind: 2 }, u: -3 }),
       E('Focus the campaign on inflation, debt and small-business confidence.', 'Fraser narrows focus to inflation and debt', { o: 0.5, r: { OUT: 0.6 }, u: 4 }),
       E('Put regional exports and farm security at the centre of the week.', 'Fraser campaigns hard in the regions', { r: { RUR: 0.9, PROV: 0.5 } })
     ]],
-    ['The Dismissal never fades', 'Labor runs relentless ads reminding voters of November 1975 and warning against handing you the Lodge again.', [
+    ['The Dismissal Never Fades', 'Labor runs relentless ads reminding voters of November 1975 and warning against handing you the Lodge again.', [
       E('Say 1975 belongs to historians and 2028 belongs to fixing living costs.', 'Fraser moves past 1975 to living costs', { o: 0.4, r: { OUT: 0.4 } }),
       G('Deliver a commanding press-club defence of constitutional accountability.', 'Fraser commands the Press Club', 'd', 2, { o: 0.6, m: 2 }, { o: -0.6, r: { OUT: -0.5 } }),
       E('Highlight your later years advocating for human rights and unity.', 'Fraser highlights his human-rights record', { r: { IN: 0.6 }, u: -2 })
@@ -407,12 +407,12 @@
     },
     [3, 'Use the mid-campaign spotlight to back Australian ownership of strategic ports, grids and resources.', 'Gorton pitches blunt economic nationalism', { o: 0.8, r: { OUT: 0.9, PROV: 0.8 }, m: 2 }, 'ECONOMY'],
     [4, 'Ignore your speechwriters during the debate and pick a live fight with state Liberal premiers.', 'Gorton goes off-script against state premiers', ['m', 3, { o: 0.7, m: 3 }, { u: -10, o: -0.9, m: -2 }]],
-    ['Canberra versus the states', 'Your plan to use federal powers for national infrastructure, housing and offshore resources infuriates state premiers.', 'ECONOMY', [
+    ['Canberra versus the States', 'Your plan to use federal powers for national infrastructure, housing and offshore resources infuriates state premiers.', 'ECONOMY', [
       E('Back Canberra taking charge of national energy and housing bottlenecks.', 'Gorton backs strong national leadership', { o: 0.6, r: { OUT: 0.7 }, u: -4 }),
       E('Cut a practical funding deal with state premiers to calm the party room.', 'Gorton brokers a funding deal with states', { o: 0.3, u: 6 }),
       G('Tell critics on live radio that Australia is one nation, not six fiefdoms.', 'Gorton’s one-nation radio blast goes viral', 'm', 2, { o: 0.7, m: 2 }, { u: -6, o: -0.5 })
     ]],
-    ['The casting-vote ghosts', 'Reporters recall the 1971 party-room deadlock when you cast the deciding vote against yourself.', [
+    ['The Casting-Vote Ghosts', 'Reporters recall the 1971 party-room deadlock when you cast the deciding vote against yourself.', [
       E('Grin and say at least nobody can ever accuse you of clinging on unfairly.', 'Gorton disarms 1971 questions with humour', { o: 0.4, m: 2 }),
       E('Keep senior colleagues close on the campaign bus to project discipline.', 'Gorton puts cabinet discipline on display', { u: 6 }),
       E('Change the subject straight to Australian industry and defence.', 'Gorton pivots to industry and defence', { r: { OUT: 0.4 } })
@@ -438,12 +438,12 @@
     },
     [1, 'Launch in inner Melbourne with an optimistic pitch on Asian trade, modern currency and opening Australia to the world.', 'Holt pitches modern trade and optimism', { s: { VIC: 1.1 }, r: { IN: 1.0, OUT: 0.5 }, m: 2 }, 'ECONOMY'],
     [4, 'Declare unreserved, unconditional backing for Washington in every global flashpoint during the debate.', 'Holt revives an all-the-way alliance line', ['d', 3, { o: 0.5, r: { OUT: 0.4 } }, { o: -1.1, r: { IN: -1.0 }, m: -2 }], 'NATIONAL_SECURITY'],
-    ['Rebuilding Melbourne’s blue ribbon', 'Inner-Melbourne seats have drifted away to Labor, teals and the Greens. Your sunny, reformist brand is built for bayside suburbs.', 'ECONOMY', [
+    ['Rebuilding Melbourne’s Blue Ribbon', 'Inner-Melbourne seats have drifted away to Labor, teals and the Greens. Your sunny, reformist brand is built for bayside suburbs.', 'ECONOMY', [
       E('Campaign on trade openness, small-business innovation and multicultural inclusion.', 'Holt campaigns on open trade and inclusion', { r: { IN: 0.9, OUT: 0.4 }, s: { VIC: 0.7 } }),
       E('Pair urban enterprise with a big regional export-infrastructure fund.', 'Holt balances city enterprise with regional exports', { o: 0.5, r: { RUR: 0.6 }, u: 3 }),
       G('Host a sunlit bayside rally reminding voters of the 1966 landslide.', 'Holt rallies bayside Melbourne', 'm', 2, { s: { VIC: 1.0 }, m: 2 }, { o: -0.4 })
     ]],
-    ['Stepping out of Menzies’ shadow', 'Commentators ask whether your easygoing charm can hold a fractious modern Coalition together under fire.', [
+    ['Stepping Out of Menzies’ Shadow', 'Commentators ask whether your easygoing charm can hold a fractious modern Coalition together under fire.', [
       E('Point to your 1966 landslide, the biggest Coalition win of its era.', 'Holt points to his 1966 election record', { o: 0.4, m: 1 }),
       E('Lock in a united front with the Nationals and senior Liberals.', 'Holt projects quiet cabinet unity', { u: 5 }),
       E('Keep the tone upbeat and focused on jobs and trade.', 'Holt keeps the campaign optimistic', { r: { IN: 0.4, OUT: 0.3 } })
@@ -469,12 +469,12 @@
     },
     [1, 'Launch in the Goulburn Valley vowing to protect Australian farms, local factories and regional towns from foreign dumping.', 'McEwen launches protectionist crusade in Victoria', { r: { RUR: 1.4, PROV: 1.0 }, s: { VIC: 0.9 }, m: 2 }, 'ECONOMY'],
     [2, 'Unveil a sweeping wall of tariffs on imported goods at the costings launch while city retailers panic.', 'McEwen proposes sweeping import tariffs', ['d', 4, { r: { RUR: 1.2, PROV: 0.9 }, n: { ONP: -0.7 } }, { o: -1.3, r: { IN: -1.3 }, pact: -10 }], 'ECONOMY'],
-    ['The Coalition iron fist', 'Liberal free-traders in Sydney and Melbourne revolt over your industry subsidies and tariff shields.', 'ECONOMY', [
+    ['The Coalition Iron Fist', 'Liberal free-traders in Sydney and Melbourne revolt over your industry subsidies and tariff shields.', 'ECONOMY', [
       E('Stand your ground on regional manufacturing while offering urban small-business tax cuts.', 'McEwen pairs regional shields with metro tax cuts', { r: { RUR: 0.9, OUT: 0.6 }, pact: 5 }),
       E('Launch a sovereign Australian industry development bank.', 'McEwen launches an industry development bank', { r: { PROV: 0.9, OUT: 0.6 }, m: 1 }),
       E('Dare the Liberals to break the Coalition and lose regional Australia.', 'McEwen stares down Liberal free-traders', { r: { RUR: 1.1 }, u: 4, pact: -10 })
     ]],
-    ['The 23-day Prime Minister', 'Critics joke you only held The Lodge for three weeks in 1967 and never won it in your own right.', [
+    ['The 23-Day Prime Minister', 'Critics joke you only held the Lodge for three weeks in 1967 and never won it in your own right.', [
       E('Reply dryly that this time you intend to stay for the full three years.', 'McEwen vows a full term this time', { o: 0.5, m: 2 }),
       E('Remind voters you forged the Japan trade treaty that built modern Australia.', 'McEwen points to his trade-treaty legacy', { r: { RUR: 0.7, PROV: 0.5 } }),
       E('Put Liberal and Nationals ministers side by side on regional freight.', 'McEwen steadies the Coalition front', { pact: 6, u: 3 })
@@ -500,12 +500,12 @@
     },
     [1, 'Launch in Murwillumbah calling for practical energy security, regional exports and a rock-solid Coalition partnership.', 'Anthony launches Coalition unity pitch on the North Coast', { s: { NSW: 1.1 }, r: { RUR: 1.1, PROV: 0.8 }, pact: 6, m: 1 }, 'ENERGY'],
     [4, 'Back big resource exports in the debate without offering a single line for inner-city climate voters.', 'Anthony brushes off inner-city climate questions', ['d', 3, { r: { RUR: 1.0, PROV: 0.6 } }, { o: -1.0, r: { IN: -1.1 }, m: -2 }], 'CLIMATE'],
-    ['Holding the two-party coalition together', 'Modern Nationals want louder independence while city Liberals fear losing teal seats. You mastered this balance for twelve years.', 'ECONOMY', [
+    ['Holding the Coalition Together', 'Modern Nationals want louder independence while city Liberals fear losing teal seats. You mastered this balance for thirteen years.', 'ECONOMY', [
       E('Draft a formal ten-point Coalition charter protecting both regional and urban priorities.', 'Anthony locks in a ten-point Coalition charter', { o: 0.5, r: { RUR: 0.6, OUT: 0.5 }, pact: 8, u: 4 }),
       E('Invest heavily in regional export corridors, ports and agricultural research.', 'Anthony funds export ports and farm R&D', { r: { RUR: 1.0, PROV: 0.7 } }),
       E('Target One Nation seats directly across northern NSW and Queensland.', 'Anthony pushes back against One Nation', { s: { NSW: 0.7, QLD: 0.6 }, n: { ONP: -0.7 } })
     ]],
-    ['A political dynasty?', 'Opponents mock the return of a three-generation political name as proof the Nationals are stuck in the past.', [
+    ['A Political Dynasty?', 'Opponents mock the return of a three-generation political name as proof the Nationals are stuck in the past.', [
       E('Say regional families trust people who actually know the land and stay the course.', 'Anthony turns family roots into trust', { r: { RUR: 0.6 }, s: { NSW: 0.5 } }),
       E('Put first-term Nationals and Liberals at the front of every press conference.', 'Anthony spotlights new-generation MPs', { u: 4, pact: 4 }),
       E('Keep the spotlight on fuel, freight and regional hospitals.', 'Anthony sticks to regional bread and butter', { r: { RUR: 0.5, PROV: 0.4 } })
@@ -531,12 +531,12 @@
     },
     [1, 'Launch on a regional train platform in Albury with an Akubra and a blueprint for fast rail, trade and country towns.', 'Fischer launches fast-rail campaign in Albury', { r: { RUR: 1.1, PROV: 1.1 }, s: { NSW: 0.8 }, pact: 6, m: 2 }, 'ECONOMY'],
     [3, 'Spend an entire mid-campaign media doorstop debating regional rail timetables while cost-of-living headlines roll on.', 'Fischer gets sidetracked on train timetables', ['m', 3, { r: { PROV: 0.8 }, m: 2 }, { o: -0.9, r: { OUT: -0.7 }, m: -2 }]],
-    ['Standing up to populism in the bush', 'One Nation is surging across regional Queensland and NSW, attacking your past support for tough national gun laws.', 'NATIONAL_SECURITY', [
+    ['Standing Up to Populism in the Bush', 'One Nation is surging across regional Queensland and NSW, attacking your past support for tough national gun laws.', 'NATIONAL_SECURITY', [
       E('Stand squarely behind public safety and tell country towns the Nationals fight for real results, not slogans.', 'Fischer stands firm on safety and delivery', { o: 0.6, r: { IN: 0.6, PROV: 0.6 }, pact: 6, m: 1 }),
-      E('Unveil a $10 billion regional rail, mobile-tower and drought-proofing fund.', 'Fischer commits $10bn to regional infrastructure', { r: { RUR: 1.1, PROV: 0.8 }, ledger: 10 }),
+      E('Unveil a $10 billion regional rail, mobile-tower and drought-proofing fund.', 'Fischer commits $10 billion to regional infrastructure', { r: { RUR: 1.1, PROV: 0.8 }, ledger: 10 }),
       G('Ride the XPT across regional NSW holding two-minute whistle-stop rallies at every station.', 'Fischer’s whistle-stop train tour delights voters', 'm', 2, { s: { NSW: 1.0 }, r: { RUR: 1.0 }, m: 2 }, { o: -0.4 })
     ]],
-    ['The 1996 firearm-law ads', 'Fringe groups flood regional radio attacking the 1996 gun buyback you backed as Deputy Prime Minister.', [
+    ['The 1996 Firearm-Law Ads', 'Fringe groups flood regional radio attacking the 1996 gun buyback you backed as Deputy Prime Minister.', [
       E('Defend it without flinching: keeping Australians safe was the right call then and now.', 'Fischer defends the 1996 laws without flinching', { o: 0.5, r: { IN: 0.6, OUT: 0.4 }, m: 1 }),
       E('Point to your lifetime fighting for farmers, veterans and regional rail.', 'Fischer points to his regional record', { r: { RUR: 0.6, PROV: 0.5 } }),
       E('Stay relentlessly focused on regional exports and cheaper freight.', 'Fischer pivots to exports and freight', { r: { RUR: 0.4 } })
@@ -562,15 +562,15 @@
     },
     [1, 'Launch in Kingaroy with a flat-25%-tax crusade, zero death duties and an all-out war on Canberra red tape.', 'Bjelke-Petersen launches flat-tax crusade from Kingaroy', { s: { QLD: 1.8 }, r: { RUR: 1.3, OUT: 0.6 }, n: { ONP: -1.0 }, m: 2 }, 'TAX'],
     [4, 'Tell journalists during the debate not to worry about the detail and feed them vague slogans.', 'Bjelke-Petersen’s “don’t you worry about that” backfires', ['m', 3, { s: { QLD: 1.2 }, m: 2 }, { o: -1.4, r: { IN: -1.3 }, s: { VIC: -1.1 }, m: -3 }]],
-    ['The flat-tax storm', 'Economists and southern Liberals warn a 25% flat tax blows a hole in the budget and wrecks Coalition discipline.', 'TAX', [
+    ['The Flat-Tax Storm', 'Economists and southern Liberals warn a 25% flat tax blows a hole in the budget and wrecks Coalition discipline.', 'TAX', [
       E('Go all in on the flat-tax pitch and dare Canberra economists to stop you.', 'Bjelke-Petersen doubles down on flat tax', { s: { QLD: 1.2 }, r: { RUR: 1.1 }, n: { ONP: -0.9 }, pact: -10, m: 2 }, 'tax-'),
       E('Keep the slogan, soften the thresholds and fund it through deep Canberra cuts.', 'Bjelke-Petersen trims the flat-tax costings', { o: 0.5, r: { OUT: 0.6 }, pact: 3 }),
       E('Shift focus to fast-tracking dams, coal mines and highways across northern Australia.', 'Bjelke-Petersen pitches mega-projects', { s: { QLD: 1.0 }, r: { RUR: 0.9, PROV: 0.6 } })
     ]],
-    ['The Fitzgerald inquiry replay', 'Every television network runs archival specials on the Fitzgerald inquiry and 1980s Queensland politics.', [
+    ['The Fitzgerald Inquiry Replay', 'Every television network runs archival specials on the Fitzgerald inquiry and 1980s Queensland politics.', [
       E('Dismiss it as southern media bias and hammer living costs and power bills.', 'Bjelke-Petersen blasts southern media bias', { s: { QLD: 0.7 }, r: { RUR: 0.6, IN: -0.6 } }),
       E('Promise a lean, transparent federal cabinet with strict conflict rules.', 'Bjelke-Petersen promises cabinet transparency', { o: 0.3, pact: 4 }),
-      G('Take your campaign plane straight to five regional Queensland towns in one day.', 'Bjelke-Petersen’s five-town blitz dominates QLD', 'm', 2, { s: { QLD: 1.2 }, m: 2 }, { s: { VIC: -0.7, NSW: -0.5 } })
+      G('Take your campaign plane straight to five regional Queensland towns in one day.', 'Bjelke-Petersen’s five-town blitz dominates Queensland', 'm', 2, { s: { QLD: 1.2 }, m: 2 }, { s: { VIC: -0.7, NSW: -0.5 } })
     ]],
     [
       'JOH_FOR_CANBERRA', 'Joh for Canberra',
@@ -593,7 +593,7 @@
     },
     [1, 'Pack Melbourne Town Hall and relaunch the Australian Democrats nationwide with one promise: keep the bastards honest.', 'Chipp packs Melbourne Town Hall for national relaunch', { o: 2.6, s: { VIC: 2.4, SA: 2.0 }, r: { IN: 2.4, OUT: 1.8 }, m: 3 }, 'ECONOMY'],
     [4, 'Turn the leaders’ debate into a scathing roast of both major-party machines, daring voters to walk out on two-party politics.', 'Chipp tears into both major-party machines live', ['d', 3, { o: 2.8, n: { ALP: -1.4, LNP: -1.4 }, m: 3 }, { o: -1.5, r: { OUT: -1.3 }, m: -3 }]],
-    ['The broad middle revolt', 'Disillusioned Liberal moderates and frustrated Labor voters are flooding Democrat town halls, but activists argue over whether to lean left or stay strictly centrist.', 'ECONOMY', [
+    ['The Broad Middle Revolt', 'Disillusioned Liberal moderates and frustrated Labor voters are flooding Democrat town halls, but activists argue over whether to lean left or stay strictly centrist.', 'ECONOMY', [
       E('Hold the pragmatic centre: clean politics, small-business fairness and climate sanity.', 'Chipp plants the Democrats firmly in the centre', { o: 2.4, r: { IN: 2.0, OUT: 1.8 }, u: 6, m: 2 }),
       G('Challenge both the Prime Minister and Opposition Leader to sign an anti-corruption pledge live on air.', 'Chipp corners both major leaders on integrity', 'd', 2, { o: 2.8, n: { ALP: -1.1, LNP: -1.1 }, m: 3 }, { o: -1.0, m: -2 }),
       E('Let every Democrat branch ballot its own policy priorities to showcase grassroots democracy.', 'Democrats hold open membership policy ballots', { o: 1.7, r: { IN: 1.6 }, u: 4 })
@@ -620,10 +620,10 @@
     },
     [1, 'Launch in Adelaide with students, young families and teal-belt defectors: paid parental leave, clean energy and truth in advertising.', 'Stott Despoja launches Democrats revival in Adelaide', { o: 2.6, s: { SA: 3.4, VIC: 1.8 }, r: { IN: 2.5, OUT: 1.6 }, m: 3 }, 'CLIMATE'],
     [2, 'Face a hostile press pack at the costings launch asking whether the Democrats would ever strike another GST-style deal.', 'Stott Despoja confronts the ghost of the 1999 GST deal', ['d', 3, { o: 2.5, r: { IN: 2.0, OUT: 1.4 }, m: 3 }, { o: -1.6, u: -6, m: -3 }], 'TAX'],
-    ['The Doc Martens comeback', 'Social media lights up as young voters discover the Democrats’ record on HECS, paid parental leave and privacy, while old-guard critics warn of party splits.', 'HOUSING', [
+    ['The Doc Martens Comeback', 'Social media lights up as young voters discover the Democrats’ record on HECS, paid parental leave and privacy, while old-guard critics warn of party splits.', 'HOUSING', [
       E('Unveil a flagship youth package: HECS relief, paid parental leave and renters’ rights.', 'Stott Despoja unveils flagship generational package', { o: 2.4, r: { IN: 2.2, OUT: 1.8 }, m: 2 }),
       G('Turn up on youth radio, podcasts and morning TV in a 48-hour media blitz.', 'Stott Despoja owns the youth and suburban media cycle', 'm', 2, { o: 2.7, r: { IN: 2.0, OUT: 1.6 }, m: 3 }, { o: -1.0, m: -2 }),
-      E('Unite party branches with a clear binding rule against ever backing regressive taxes.', 'Democrats lock in an anti-GST-repeat charter', { o: 1.8, u: 8 })
+      E('Bind the party never again to back a regressive tax like the GST.', 'Democrats rule out another GST-style deal', { o: 1.8, u: 8 })
     ]],
     null,
     [
@@ -638,32 +638,32 @@
   // ---- Bespoke KAP Campaign Deck (6 events exclusively for Bob Katter's majority run)
   const kapCard = (id, tag, t, q, opts) => ({ id, party: 'KAP', tag, t, q, opts });
   C.cards.push(
-    kapCard('KAP_BRADFIELD', 'ECONOMY', 'The revised Bradfield Scheme', 'Your flagship nation-building dream: turn the northern rivers inland to irrigate drought-proof farmland and build hydro power.', [
+    kapCard('KAP_BRADFIELD', 'ECONOMY', 'The Revised Bradfield Scheme', 'Your flagship nation-building dream: turn the northern rivers inland to irrigate drought-proof farmland and build hydro power.', [
       E('Commit $30 billion to build Bradfield, rail lines and northern hydro, with no half measures.', 'Katter pledges full Bradfield Scheme build', { o: 1.8, s: { QLD: 2.8, NSW: 1.0 }, r: { RUR: 2.2, PROV: 1.6 }, m: 2, ledger: 14 }, 'spending+'),
       G('Pitch Bradfield as a national food-security and cost-of-living breakthrough to suburban voters.', 'Katter sells Bradfield to the suburbs', 'd', 2, { o: 2.4, r: { OUT: 1.8, PROV: 1.2 }, m: 2 }, { o: -0.8, m: -1 }),
       E('Start with a $5 billion Stage One irrigation corridor to keep costings tighter.', 'Katter scales Bradfield to Stage One', { o: 0.9, s: { QLD: 1.5 }, u: 3 })
     ]),
-    kapCard('KAP_SUPERMARKETS', 'COST_OF_LIVING', 'Busting the supermarket duopoly', 'Farmers are paid pennies while families in the suburbs pay record grocery bills. Both majors hesitate to force divestiture.', [
+    kapCard('KAP_SUPERMARKETS', 'COST_OF_LIVING', 'Busting the Supermarket Duopoly', 'Farmers are paid pennies while families in the suburbs pay record grocery bills. Both majors hesitate to force divestiture.', [
       E('Promise forced divestiture powers and a 20% market-share cap on supermarket chains.', 'Katter vows to smash supermarket duopoly', { o: 2.2, r: { OUT: 2.0, PROV: 1.6, RUR: 1.5 }, m: 2 }),
       G('Stage a live checkout price protest outside Parliament House with farmers and suburban families.', 'Katter’s trolley protest dominates evening news', 'm', 2, { o: 2.6, r: { OUT: 2.2, IN: 0.8 }, m: 3 }, { o: -0.9, m: -2 }),
       E('Propose a mandatory farm-gate pricing code enforced by the ACCC.', 'Katter backs farm-gate pricing code', { o: 1.1, r: { RUR: 1.4 }, u: 3 })
     ]),
-    kapCard('KAP_ETHANOL', 'ENERGY', 'Fuel security and an ethanol mandate', 'Petrol spikes past $2.30 a litre and refineries are scarce. You have fought for Australian-made ethanol and local refining for thirty years.', [
+    kapCard('KAP_ETHANOL', 'ENERGY', 'Fuel Security and an Ethanol Mandate', 'Petrol spikes past $2.30 a litre and refineries are scarce. You have fought for Australian-made ethanol and local refining for thirty years.', [
       E('Mandate E10 Australian biofuels and underwrite two sovereign fuel refineries.', 'Katter backs sovereign refineries and ethanol', { o: 1.9, r: { OUT: 1.6, RUR: 2.0, PROV: 1.4 }, m: 1 }, 'fossil+'),
-      E('Slash fuel excise in half and cap wholesale electricity for manufacturers.', 'Katter promises half-price fuel excise', { o: 2.1, r: { OUT: 1.8, RUR: 1.5 }, ledger: 10 }),
+      E('Halve the fuel excise and cap wholesale electricity for manufacturers.', 'Katter promises to halve the fuel excise', { o: 2.1, r: { OUT: 1.8, RUR: 1.5 }, ledger: 10 }),
       E('Focus on coal and hydro baseload power to drive power bills down.', 'Katter pushes coal and hydro baseload', { o: 1.5, r: { RUR: 1.6, PROV: 1.2, IN: -0.7 } }, 'fossil+')
     ]),
-    kapCard('KAP_CANDIDATES', 'PREFS', 'Fielding 150 candidates nationwide', 'Going from one Queensland seat to a 76-seat majority requires credible local candidates in suburban Sydney, Melbourne, Perth and Adelaide.', [
+    kapCard('KAP_CANDIDATES', 'PREFS', 'Fielding 150 Candidates Nationwide', 'Going from one Queensland seat to a 76-seat majority requires credible local candidates in suburban Sydney, Melbourne, Perth and Adelaide.', [
       G('Recruit independent mayors, nurses, mechanics and ex-soldiers across all 150 seats.', 'KAP unveils grassroots 150-seat ticket', 'u', 65, { o: 2.6, r: { OUT: 2.0, PROV: 1.6, IN: 1.0 }, m: 2, pp: -10 }, { o: -0.9, u: -8, m: -2 }),
       E('Focus your best candidates on regional Australia and the outer mortgage belts.', 'KAP targets the bush and outer suburbs', { o: 1.8, r: { RUR: 2.0, OUT: 1.6, PROV: 1.4 } }),
       E('Strike preference swaps with disaffected independents and One Nation branches.', 'KAP brokers populist preference pact', { o: 1.4, n: { LNP: -1.0, ONP: -0.8 }, u: -4 })
     ]),
-    kapCard('KAP_TARIFFS', 'ECONOMY', 'Make it here again', 'Australian manufacturing is at historic lows. Economists warn tariffs raise prices; blue-collar towns cheer the fightback.', [
+    kapCard('KAP_TARIFFS', 'ECONOMY', 'Make It Here Again', 'Australian manufacturing is at historic lows. Economists warn tariffs raise prices; blue-collar towns cheer the fightback.', [
       E('Bring back strategic tariffs and a Commonwealth Development Bank for Australian factories.', 'Katter backs tariffs and a national development bank', { o: 2.0, r: { OUT: 1.8, PROV: 2.0, RUR: 1.4, IN: -0.5 }, m: 2 }),
       E('Mandate 75% Australian content on every federal rail, road and defence contract.', 'Katter demands 75% Australian-made contracts', { o: 1.7, r: { OUT: 1.5, PROV: 1.5 }, u: 4 }),
       E('Offer tax holidays to manufacturers relocating to regional hubs.', 'Katter pitches regional factory zones', { o: 1.2, r: { PROV: 1.4, RUR: 1.2 } })
     ]),
-    kapCard('KAP_NORTHQLD', 'COST_OF_LIVING', 'The Canberra establishment hits back', 'Both Labor and the Coalition run coordinated ads warning a Katter government would spark economic chaos and wreck interest rates.', [
+    kapCard('KAP_NORTHQLD', 'COST_OF_LIVING', 'The Canberra Establishment Hits Back', 'Both Labor and the Coalition run coordinated ads warning a Katter government would spark economic chaos and wreck interest rates.', [
       G('Go on national prime-time and brand both majors “two heads of the same Canberra beast”.', 'Katter’s prime-time blitz shakes both majors', 'd', 2, { o: 2.5, n: { ALP: -1.2, LNP: -1.2 }, m: 3 }, { o: -1.2, m: -2 }),
       E('Release a full Commonwealth Bank and resource-royalty funding sheet.', 'KAP answers critics with royalty costings', { o: 1.6, r: { OUT: 1.2, IN: 0.6 }, u: 4 }),
       E('Rally 10,000 supporters in Townsville and broadcast it nationwide.', 'Townsville mega-rally broadcasts nationwide', { s: { QLD: 3.0 }, o: 1.3, m: 2 })
@@ -678,27 +678,27 @@
       G('Publish an open live tracker debunking both major parties’ ads every evening.', 'Democrats’ live ad-check goes viral nationwide', 'd', 2, { o: 2.8, n: { ALP: -1.2, LNP: -1.2 }, m: 3 }, { o: -1.0, m: -2 }),
       E('Demand public hearings and expanded powers for the National Anti-Corruption Commission.', 'Democrats push public anti-corruption hearings', { o: 1.8, r: { IN: 1.6, OUT: 1.2 }, u: 4 })
     ]),
-    demCard('DEM_GST', 'TAX', 'Rewriting the tax bargain', 'Voters want genuine tax reform that eases bracket creep and funds hospitals without hurting low-income families.', [
+    demCard('DEM_GST', 'TAX', 'Rewriting the Tax Bargain', 'Voters want genuine tax reform that eases bracket creep and funds hospitals without hurting low-income families.', [
       E('Pitch a clean tax-reform package: close corporate loopholes, cut income tax and keep essentials GST-free.', 'Democrats pitch fair tax reform with GST-free essentials', { o: 2.3, r: { IN: 2.0, OUT: 2.0, PROV: 1.4 }, m: 2 }),
       E('Use multinational resource royalties to wipe student debt and fund dental in Medicare.', 'Democrats fund dental and HECS relief from royalties', { o: 2.1, r: { IN: 2.2, OUT: 1.5 }, ledger: 10 }),
       E('Commit to a Productivity Commission tax summit before any change to rates.', 'Democrats promise an independent tax summit', { o: 1.4, u: 5 })
     ]),
-    demCard('DEM_SENATE', 'ECONOMY', 'Beyond the Senate watchdog', 'Commentators say the Democrats were built to hold the balance of power in the Senate, not to run Treasury and Defence from the House.', [
+    demCard('DEM_SENATE', 'ECONOMY', 'Beyond the Senate Watchdog', 'Commentators say the Democrats were built to hold the balance of power in the Senate, not to run Treasury and Defence from the House.', [
       G('Unveil a full shadow ministry of respected economists, doctors, mayors and ex-diplomats.', 'Democrats unveil credible shadow cabinet', 'u', 65, { o: 2.8, r: { IN: 2.2, OUT: 2.0, PROV: 1.5 }, m: 2, pp: -10 }, { o: -1.0, u: -6, m: -2 }),
       E('Publish fully costed Parliamentary Budget Office figures two weeks early.', 'Democrats release early PBO costings', { o: 2.0, r: { IN: 1.8, OUT: 1.6 }, u: 4 }),
       E('Campaign openly as the grown-up governing centre that ends Canberra gridlock.', 'Democrats campaign as the governing centre', { o: 1.8, n: { ALP: -0.9, LNP: -0.9 }, m: 2 })
     ]),
-    demCard('DEM_CLIMATE', 'CLIMATE', 'Clean energy without the culture war', 'Suburban families want lower power bills and credible climate action, but are exhausted by twenty years of Canberra energy brawls.', [
+    demCard('DEM_CLIMATE', 'CLIMATE', 'Clean Energy Without the Culture War', 'Suburban families want lower power bills and credible climate action, but are exhausted by twenty years of Canberra energy brawls.', [
       E('Back household battery rebates, transmission investment and a predictable industrial carbon budget.', 'Democrats back household batteries and grid certainty', { o: 2.3, r: { IN: 2.2, OUT: 2.0, PROV: 1.5 }, m: 2 }),
       E('Pair rapid renewables with regional clean-manufacturing grants for coal and gas towns.', 'Democrats back clean-industry transition hubs', { o: 2.0, r: { PROV: 2.0, RUR: 1.6, IN: 1.4 } }),
       E('Legislate independent climate advice that neither major party can bury.', 'Democrats legislate independent climate reporting', { o: 1.6, r: { IN: 1.8 }, u: 3 })
     ]),
-    demCard('DEM_CANDIDATES', 'PREFS', 'A 150-seat suburban and regional ticket', 'Winning 76 House seats from zero requires convincing teal voters, moderate Liberals and swing Labor suburbs to put a Democrat number one.', [
+    demCard('DEM_CANDIDATES', 'PREFS', 'A 150-Seat Suburban and Regional Ticket', 'Winning 76 House seats from zero requires convincing teal voters, moderate Liberals and swing Labor suburbs to put a Democrat number one.', [
       E('Recruit local doctors, teachers, engineers and small-business owners across all 150 electorates.', 'Democrats field community ticket in all 150 seats', { o: 2.4, r: { IN: 2.0, OUT: 2.0, PROV: 1.6 }, m: 2 }),
       E('Coordinate open preference flows with community independents across metro Australia.', 'Democrats and independents align suburban preferences', { o: 2.0, n: { LNP: -1.2, ALP: -0.8 }, r: { IN: 2.2 } }),
       E('Concentrate your ground war in Adelaide, Melbourne, Sydney and Brisbane marginals.', 'Democrats blitz metro capital marginals', { s: { SA: 2.6, VIC: 2.0, NSW: 1.8, QLD: 1.6 }, o: 1.6 })
     ]),
-    demCard('DEM_CENTRE', 'COST_OF_LIVING', 'The two-party machine strikes back', 'Both Labor and the Coalition warn that voting Democrat will cause chaos and split the vote in marginal seats.', [
+    demCard('DEM_CENTRE', 'COST_OF_LIVING', 'The Two-Party Machine Strikes Back', 'Both Labor and the Coalition warn that voting Democrat will cause chaos and split the vote in marginal seats.', [
       G('Go on prime-time television and ask Australians if the last twenty years of two-party politics felt stable.', 'Democrats flip the stability attack live on air', 'd', 2, { o: 2.7, n: { ALP: -1.3, LNP: -1.3 }, m: 3 }, { o: -1.1, m: -2 }),
       E('Point to preferential voting: voters can put Democrats first without wasting a single vote.', 'Democrats educate voters on preferential voting', { o: 2.1, r: { OUT: 1.8, IN: 1.8 }, u: 4 }),
       E('Stage simultaneous town halls in Adelaide, Melbourne, Sydney and Perth.', 'Four-city Democrats town-hall blitz hits the news', { s: { SA: 2.0, VIC: 1.6, NSW: 1.6, WA: 1.6 }, o: 1.5, m: 2 })

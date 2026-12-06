@@ -146,7 +146,7 @@
     [4, 'Deliver a forensic, unblinking debate performance on schools, the NDIS and standing up to bullies.', 'Gillard dominates the leaders’ debate', { o: 0.8, r: { IN: 0.7, OUT: 0.5 }, m: 2 }, 'HEALTH'],
     [2, 'Use the costings launch to float an economy-wide carbon price for heavy industry.', 'Gillard revisits carbon pricing at costings', ['d', 4, { r: { IN: 0.9 }, o: 0.4 }, { o: -1.3, r: { OUT: -1.1, RUR: -0.8 }, m: -3 }], 'ENERGY', 'carbon+'],
     ['The Minority-Government Playbook', 'Polls tighten and reporters ask whether you could negotiate another hung parliament if Labor falls short of 76.', 'HEALTH', [
-      E('Point to the hundreds of laws passed in 2010 to 2013, including the NDIS and Gonski.', 'Gillard campaigns on legislative delivery', { o: 0.5, r: { IN: 0.5 }, u: 3 }),
+      E('Point to the hundreds of laws passed from 2010 to 2013, including the NDIS and Gonski.', 'Gillard campaigns on legislative delivery', { o: 0.5, r: { IN: 0.5 }, u: 3 }),
       E('Rule out any formal coalition and campaign solely for a clear majority.', 'Gillard rules out deals and hunts a majority', { r: { OUT: 0.7 }, m: 1 }),
       G('Turn the question onto Coalition instability and three Liberal leaders in one term.', 'Gillard skewers Coalition chaos', 'd', 2, { o: 0.6, m: 2 }, { o: -0.5 })]],
     ['NO_LECTURES', 'Not Now, Not Ever', 'As Julia Gillard, return through Lalor and win a Labor majority.', (st, r) => !!st.by && st.by.res >= 50 && maj(st, r), 'gavel', (st, r) => `Won Lalor and delivered ${S(r, 'ALP')} seats for Labor.`]);
@@ -266,7 +266,7 @@
       plus: ['Next-Generation Moderate', 'Debate skill 2; +2 unity; +2 Political Power a turn; inner-metro +25% and Victoria +20%; teal preferences +3.'],
       minus: ['Untested Profile', 'Crisis and rural setbacks hit 25% harder. New-member anonymity: your gains land 25% weaker and setbacks hit 33% harder.'] },
     [1, 'Launch on the Mornington Peninsula with a modern pitch on trade, skills and clean technology.', 'McKenzie launches on the Mornington Peninsula', { s: { VIC: 1.0 }, r: { IN: 0.8, OUT: 0.5 }, m: 1 }, 'ECONOMY'],
-    [4, 'Spend too much debate time hedging between net-zero targets and coal-seat MPs.', 'McKenzie hedges on energy in the debate', ['d', 3, { r: { IN: 0.5, OUT: 0.3 } }, { o: -0.9, u: -4, m: -2 }], 'ENERGY'],
+    [4, 'Spend too much debate time hedging between Net Zero targets and coal-seat MPs.', 'McKenzie hedges on energy in the debate', ['d', 3, { r: { IN: 0.5, OUT: 0.3 } }, { o: -0.9, u: -4, m: -2 }], 'ENERGY'],
     ['Winning Back the Bayside Belt', 'Victorian business leaders want a clear path back into Kooyong, Goldstein and Chisholm, while regional MPs demand roads and power-bill relief.', 'CLIMATE', [
       E('Back pragmatic clean-tech incentives paired with gas firming for industry.', 'McKenzie pitches clean tech and gas firming', { r: { IN: 0.7, OUT: 0.5 }, s: { VIC: 0.6 } }),
       E('Put women, small business and childcare affordability at the centre of the campaign.', 'McKenzie focuses on families and enterprise', { r: { IN: 0.6, OUT: 0.6 }, m: 1 }),
@@ -363,7 +363,7 @@
       neg: { all: 1.54, r: { IN: 1.35 } },
       plus: ['Regional Health Champion', '+2 unity; +1 Political Power a turn; health gains +30% and rural gains +25%.'],
       minus: ['Country-Only Brand', 'Inner-metro setbacks hit 35% harder. Newcomer’s anonymity: your gains land 35% weaker and setbacks hit 54% harder.'] },
-    [1, 'Launch in Mildura promising regional doctor incentives, mobile blackspot towers and fairer water buybacks.', 'Webster launches regional health plan in Mildura', { r: { RUR: 1.1, PROV: 0.6 }, s: { VIC: 0.7 }, m: 1 }, 'HEALTH'],
+    [1, 'Launch in Mildura promising regional doctor incentives, mobile black spot towers and fairer water buybacks.', 'Webster launches regional health plan in Mildura', { r: { RUR: 1.1, PROV: 0.6 }, s: { VIC: 0.7 }, m: 1 }, 'HEALTH'],
     [3, 'Spend the mid-campaign spotlight attacking city hospital spending while Melbourne commuters bristle.', 'Webster blasts city hospital funding', ['d', 3, { r: { RUR: 0.9 } }, { r: { IN: -0.9, OUT: -0.7 }, o: -0.6 }], 'HEALTH'],
     ['Doctors for the Bush', 'Country towns are losing obstetric wards and GPs. City Liberals warn the Coalition needs an urban health message too.', 'HEALTH', [
       E('Fund 1,500 rural medical training places alongside suburban bulk-billing clinics.', 'Webster pairs country doctors with suburban clinics', { o: 0.5, r: { RUR: 0.8, OUT: 0.4 }, pact: 4 }),
@@ -377,8 +377,8 @@
       neg: { all: 1.43, tag: { CRISIS: 1.35 }, r: { IN: 1.35 } },
       plus: ['Murray-Darling Defender', '+1 Political Power a turn; rural gains +30% and NSW gains +20%.'],
       minus: ['Scandal Vulnerability', 'Crisis and inner-metro setbacks hit 35% harder. Murray-basin controversy: your gains land 30% weaker and setbacks hit 43% harder.'] },
-    [3, 'Turn the mid-campaign spotlight onto basin water security, irrigators and keeping country towns alive.', 'Davey rallies Murray-Darling basin communities', { r: { RUR: 1.2, PROV: 0.6 }, s: { NSW: 0.7 } }],
-    [4, 'Get bogged down in a testy exchange over South Australian river flows during the national debate.', 'Davey clashes over Murray-Darling flows', ['d', 3, { r: { RUR: 0.8 } }, { s: { SA: -1.1 }, r: { IN: -0.7 }, o: -0.6 }]],
+    [3, 'Turn the mid-campaign spotlight onto basin water security, irrigators and keeping country towns alive.', 'Davey rallies Murray–Darling Basin communities', { r: { RUR: 1.2, PROV: 0.6 }, s: { NSW: 0.7 } }],
+    [4, 'Get bogged down in a testy exchange over South Australian river flows during the national debate.', 'Davey clashes over Murray–Darling flows', ['d', 3, { r: { RUR: 0.8 } }, { s: { SA: -1.1 }, r: { IN: -0.7 }, o: -0.6 }]],
     ['Water Buybacks Showdown', 'Federal water buybacks divide upstream NSW and Victorian irrigators from South Australian Liberals.', 'CRISIS', [
       E('Halt compulsory buybacks and fund efficient irrigation upgrades instead.', 'Davey halts buybacks for irrigation upgrades', { r: { RUR: 1.0 }, s: { SA: -0.3 }, pact: 3 }),
       E('Negotiate a basin-wide compact backed by both NSW farmers and SA Liberals.', 'Davey brokers a basin-wide water compact', { o: 0.4, r: { RUR: 0.5 }, pact: 6 }),
@@ -408,7 +408,7 @@
     [2, 'Call for a moratorium on all new wind and solar subsidies at the campaign costings launch.', 'Pitt calls for a renewables freeze', ['d', 3, { r: { RUR: 1.0 }, n: { ONP: -0.6 } }, { o: -1.1, r: { IN: -1.2 }, pact: -8 }], 'ENERGY', 'fossil+'],
     ['Coal, Gas and the Liberal Moderates', 'Urban Liberals beg you to keep Net Zero on the books, while central Queensland branches demand a clean break.', 'ENERGY', [
       E('Keep a long-term technology goal while fast-tracking new gas and coal life extensions.', 'Pitt balances gas approvals with technology targets', { r: { RUR: 0.8, OUT: 0.4 }, pact: 5 }),
-      E('Scrap Net Zero outright and campaign hard on cheap baseload power.', 'Pitt scraps net zero for baseload power', { r: { RUR: 1.2 }, n: { ONP: -0.7 }, pact: -10 }, 'fossil+'),
+      E('Scrap Net Zero outright and campaign hard on cheap baseload power.', 'Pitt scraps Net Zero for baseload power', { r: { RUR: 1.2 }, n: { ONP: -0.7 }, pact: -10 }, 'fossil+'),
       E('Focus on fuel excise cuts and regional manufacturing zones.', 'Pitt cuts fuel excise for regional towns', { r: { OUT: 0.6, RUR: 0.7 }, u: 2 })]],
     ['BASELOAD_VICTORY', 'Keep the Lights On', 'As Keith Pitt, win Hinkler and deliver a Coalition majority.', (st, r) => !!st.by && st.by.res >= 50 && maj(st, r), 'pick', (st, r) => `Won Hinkler and delivered ${S(r, 'LNP')} Coalition seats.`]);
 
@@ -435,7 +435,7 @@
     [4, 'Deliver a long philosophical reflection on Western civilisation when voters are asking about rent.', 'Anderson goes philosophical on rent questions', ['d', 3, { o: 0.5, r: { RUR: 0.6 } }, { o: -1.0, r: { IN: -0.9, OUT: -0.7 }, m: -2 }], 'HOUSING'],
     ['The Broad Coalition Compact', 'Younger MPs ask whether a former Deputy Prime Minister from the Howard era can rebuild the Coalition for 2028.', 'ECONOMY', [
       E('Pair veteran cabinet discipline with younger Liberals in Treasury and Housing.', 'Anderson pairs veteran steadiness with young talent', { o: 0.5, r: { OUT: 0.5 }, pact: 6, u: 4 }),
-      E('Put inland rail, regional dams and farm-export security at the heart of the budget.', 'Anderson backs inland rail and regional dams', { r: { RUR: 1.0, PROV: 0.6 } }),
+      E('Put Inland Rail, regional dams and farm-export security at the heart of the budget.', 'Anderson backs Inland Rail and regional dams', { r: { RUR: 1.0, PROV: 0.6 } }),
       G('Host a calm long-form town hall answering tough questions from university students.', 'Anderson fronts a student town hall', 'd', 2, { r: { IN: 0.6, OUT: 0.4 }, m: 2 }, { o: -0.5 })]],
     ['THE_STATESMAN', 'A Steady Hand from Parkes', 'As John Anderson, win Parkes and deliver a Coalition majority.', (st, r) => !!st.by && st.by.res >= 50 && maj(st, r), 'wheat', (st, r) => `Won Parkes and delivered ${S(r, 'LNP')} Coalition seats.`]);
 
@@ -448,7 +448,7 @@
     [2, 'Present a trade-and-export costings plan backed by farm groups, port operators and regional chambers.', 'Vaile pitches an export-led recovery', { o: 0.6, r: { RUR: 0.9, PROV: 0.8 }, s: { NSW: 0.6 } }, 'ECONOMY'],
     [3, 'Defend your corporate coal-company chairmanship in a combative breakfast interview.', 'Vaile clashes over his coal-board record', ['d', 3, { r: { RUR: 0.7 } }, { o: -1.0, r: { IN: -1.0 }, m: -2 }], 'CLIMATE'],
     ['Export Markets Under Pressure', 'Global tariffs threaten Australian beef, wheat and mineral exports. Voters want to know how Canberra protects regional jobs.', 'ECONOMY', [
-      E('Promise rapid new trade pacts across Southeast Asia and India alongside port upgrades.', 'Vaile pledges new Asian trade corridors', { o: 0.6, r: { RUR: 0.8, PROV: 0.6 }, pact: 4 }),
+      E('Promise rapid new trade pacts across South-East Asia and India alongside port upgrades.', 'Vaile pledges new Asian trade corridors', { o: 0.6, r: { RUR: 0.8, PROV: 0.6 }, pact: 4 }),
       E('Back domestic coastal shipping and regional export-credit guarantees.', 'Vaile backs export credit for regional firms', { r: { PROV: 0.8, OUT: 0.4 } }),
       E('Keep the pitch focused on cheaper freight, diesel and regional highways.', 'Vaile campaigns on freight and fuel costs', { r: { RUR: 0.9, OUT: 0.5 } })]],
     ['TRADE_ROUTE_MAJORITY', 'The Trade Minister’s Return', 'As Mark Vaile, win Lyne and lead the Coalition to a majority.', (st, r) => !!st.by && st.by.res >= 50 && maj(st, r), 'ship', (st, r) => `Won Lyne and delivered ${S(r, 'LNP')} Coalition seats.`]);
@@ -504,7 +504,7 @@
     [3, 'Refuse to budge on a federal housing bill in the Senate while Labor runs ads accusing you of blocking homes.', 'Chandler-Mather digs in on housing standoff', ['m', 3, { r: { IN: 1.0 }, m: 2 }, { o: -1.1, r: { OUT: -1.0 }, u: -4 }], 'HOUSING'],
     ['The Rent-Freeze Battle', 'Labor points out you lost Griffith in 2025 after months of Senate housing standoffs. Renters still love the fight; homeowners are wary.', 'HOUSING', [
       E('Double down on a national two-year rent cap and a public home builder.', 'Chandler-Mather doubles down on rent caps', { r: { IN: 1.0, OUT: -0.3 }, m: 2 }, 'supply+'),
-      E('Pair renter rights with capping mortgage-rate hikes for first-home buyers.', 'Chandler-Mather pitches renters and mortgagees', { o: 0.5, r: { OUT: 0.6, IN: 0.6 } }),
+      E('Pair renter rights with capping mortgage-rate hikes for first-home buyers.', 'Chandler-Mather pitches to renters and mortgage holders', { o: 0.5, r: { OUT: 0.6, IN: 0.6 } }),
       G('Knock on 20,000 doors across Griffith and Brisbane in ten days.', 'Chandler-Mather leads mega door-knock blitz', 'm', 2, { s: { QLD: 1.3 }, m: 2 }, { o: -0.4 })]],
     ['GRIFFITH_RECLAIMED', 'Renters’ Revenge', 'As Max Chandler-Mather, win back Griffith and lead the Greens to at least 6 House seats.', (st, r) => !!st.by && st.by.res >= 50 && S(r, 'GRN') >= 6, 'house', (st, r) => `Won Griffith and took the Greens to ${S(r, 'GRN')} House seats.`]);
 
@@ -533,7 +533,7 @@
     ['The Climate Emergency Pitch', 'Severe bushfires and marine heatwaves put climate back on the front page. Opponents warn your targets will hit regional jobs.', 'CLIMATE', [
       E('Fund a massive clean-manufacturing transition package for regional timber and coal towns.', 'Milne backs regional clean-industry jobs', { o: 0.5, r: { PROV: 0.6, IN: 0.5 } }),
       E('Refuse to compromise on 2030 emissions cuts and native-forest protection.', 'Milne holds firm on forests and emissions', { s: { TAS: 1.1 }, r: { IN: 0.8 }, u: 4 }),
-      E('Point to the clean-energy finance agency your 2011 negotiations built.', 'Milne campaigns on the Clean Energy Finance Corp', { o: 0.4, r: { IN: 0.5 } })]],
+      E('Point to the clean-energy finance agency your 2011 negotiations built.', 'Milne campaigns on the Clean Energy Finance Corporation', { o: 0.4, r: { IN: 0.5 } })]],
     ['TASMANIAN_TIGRESS', 'Climate Architect', 'As Christine Milne, win Clark and take the Greens to at least 5 House seats.', (st, r) => !!st.by && st.by.res >= 50 && S(r, 'GRN') >= 5, 'tree', (st, r) => `Won Clark and delivered ${S(r, 'GRN')} Greens seats.`]);
 
   // ---- By-election seats for all 19 new comeback / out-of-Parliament regular leaders
@@ -637,7 +637,7 @@
       O('Put your GP background and public-health record front and centre.', 'Di Natale leans on medical credibility', { o: 0.3, r: { IN: 0.4 } }),
       O('Laugh it off as ancient history.', 'Di Natale brushes off old headlines', { m: 1 })]],
     ['christine_milne', 'GRN', 'The 2013 Carbon-Deal Scars', 'Labor and the Coalition both replay the bitter end of the 2010 to 2013 carbon-pricing era.', [
-      O('Remind voters that emissions actually fell when the carbon price was in place.', 'Milne defends the 2011 emissions drop', { r: { IN: 0.5 }, s: { TAS: 0.5 } }),
+      O('Remind voters that emissions actually fell when the carbon price was in place.', 'Milne defends the carbon price’s record', { r: { IN: 0.5 }, s: { TAS: 0.5 } }),
       O('Focus on future clean-industry jobs and lower power bills from batteries.', 'Milne pitches batteries and clean jobs', { o: 0.3, r: { OUT: 0.3 } }),
       O('Attack both major parties for approving new gas fields.', 'Milne attacks both majors on gas', { r: { IN: 0.5 }, u: 3 })]]
   ];
@@ -725,29 +725,29 @@
   const P = (id, plat, tag, t, q, keep, brk, dodge) => C.cards.push({ id, plat, tag, t, q, opts: [
     { x: keep[0], e: keep[1], st: plat, h: keep[2] }, { x: brk[0], e: brk[1], st: plat.slice(0, -1) + (plat.slice(-1) === '+' ? '-' : '+'), h: brk[2] }, { x: dodge[0], e: dodge[1], h: dodge[2] }] });
   P('PLAT_BUYERS', 'buyers+', 'HOUSING', 'Deposit Scheme Blamed for Prices', 'Economists say first-home deposit guarantees are pushing up prices in the outer suburbs.',
-    ['Stand by the deposit guarantee: young buyers need a foot in the door.', { r: { OUT: 0.8, IN: -0.4 } }, 'Deposit guarantee stays, leader insists'],
+    ['Stand by the deposit guarantee: young buyers need a foot in the door.', { r: { OUT: 0.8, IN: -0.4 } }, 'Deposit guarantee stays, {surname} insists'],
     ['Scrap the guarantee and put the money into building homes.', { r: { IN: 0.6, OUT: -0.3 } }, 'Deposit guarantee dumped'],
-    ['Promise a review after the election.', { o: -0.15 }, 'Leader punts deposit scheme to a review']);
+    ['Promise a review after the election.', { o: -0.15 }, '{surname} punts deposit scheme to a review']);
   P('PLAT_SMALLBIZ', 'smallbiz+', 'ECONOMY', 'Write-Off Used for Luxury Utes', 'A report says the instant asset write-off is being used to buy luxury utes.',
     ['Defend the write-off: tradies and small firms rely on it.', { r: { OUT: 0.6, RUR: 0.4, IN: -0.3 } }, 'Hands off the write-off'],
     ['Cap the write-off and close the ute loophole.', { r: { IN: 0.5 }, o: 0.1 }, 'Write-off capped after ute report'],
-    ['Say the rules are a matter for the Tax Office.', { o: -0.1 }, 'Leader passes the buck to the ATO']);
+    ['Say the rules are a matter for the Tax Office.', { o: -0.1 }, '{surname} passes the buck to the ATO']);
   P('PLAT_REGIONS', 'regions+', 'COST_OF_LIVING', 'City Callers Want Their Share', 'Suburban talkback callers want to know why congestion money is going to country roads.',
     ['Back the regional fund: the bush builds the nation’s wealth.', { r: { RUR: 0.9, PROV: 0.4, IN: -0.5 } }, 'Regional fund stays, bush cheers'],
     ['Move part of the fund to busting city congestion.', { r: { OUT: 0.6, RUR: -0.6 } }, 'Regional money diverted to the cities'],
     ['Promise more for everyone without saying where it comes from.', { o: 0.05, ledger: 3 }, 'A promise for everyone, costings to come']);
-  P('PLAT_DEFENCE', 'defence+', 'NATIONAL_SECURITY', 'Defence or the Household Budget', 'Treasury says three per cent of GDP on defence means about $20 billion more a year.',
-    ['Hold the line: security comes first in a dangerous region.', { r: { RUR: 0.4, PROV: 0.4, IN: -0.4 }, o: 0.1 }, 'Leader holds firm on defence'],
+  P('PLAT_DEFENCE', 'defence+', 'NATIONAL_SECURITY', 'Defence or the Household Budget', 'Treasury says 3% of GDP on defence means about $20 billion more a year.',
+    ['Hold the line: security comes first in a dangerous region.', { r: { RUR: 0.4, PROV: 0.4, IN: -0.4 }, o: 0.1 }, '{surname} holds firm on defence'],
     ['Phase it in more slowly and put the difference into cost-of-living relief.', { r: { OUT: 0.6 } }, 'Defence boost slowed for household relief'],
     ['Say the defence review will set the timetable.', { o: -0.1 }, 'Defence timetable left to a review']);
   P('PLAT_NUCLEAR', 'nuclear+', 'ENERGY', 'Reactor Town Revolt', 'Locals near a proposed reactor site pack a public meeting against it.',
-    ['Go to the meeting and make the case for nuclear in person.', { r: { RUR: 0.5, PROV: 0.3, IN: -0.6 } }, 'Leader fronts the reactor town'],
+    ['Go to the meeting and make the case for nuclear in person.', { r: { RUR: 0.5, PROV: 0.3, IN: -0.6 } }, '{surname} fronts the reactor town'],
     ['Drop the site and say nuclear only goes where communities want it.', { r: { IN: 0.5, PROV: 0.2 } }, 'Reactor site dumped'],
-    ['Send a junior minister.', { o: -0.1 }, 'Leader a no-show at reactor meeting']);
+    ['Send a junior minister.', { o: -0.1 }, '{surname} a no-show at reactor meeting']);
   P('PLAT_HOMES', 'supply+', 'HOUSING', 'Neighbours Against the Towers', 'Residents in a marginal seat are fighting a medium-density project your homes plan would fund.',
-    ['Back the homes: the next generation needs somewhere to live.', { r: { IN: 0.6, OUT: 0.3 } }, 'Leader backs the new homes'],
+    ['Back the homes: the next generation needs somewhere to live.', { r: { IN: 0.6, OUT: 0.3 } }, '{surname} backs the new homes'],
     ['Side with the residents and promise to protect neighbourhood character.', { r: { OUT: 0.5, IN: -0.4 } }, 'Homes plan bends to the residents'],
-    ['Say it is a matter for the local council.', { o: -0.1 }, 'Leader leaves it to council']);
+    ['Say it is a matter for the local council.', { o: -0.1 }, '{surname} leaves it to council']);
   P('PLAT_MIGRATION', 'migration+', 'MIGRATION', 'Builders Warn of Worker Shortages', 'Builders and hospitals say a lower migration cap will leave them short of workers.',
     ['Hold the cap and train Australians instead.', { r: { OUT: 0.5, RUR: 0.4, IN: -0.6 } }, 'Migration cap holds'],
     ['Lift the cap for builders and nurses.', { r: { IN: 0.5, PROV: 0.2 } }, 'Migration cap loosened for key workers'],
@@ -759,7 +759,7 @@
   P('PLAT_TAFE', 'tafe+', 'COST_OF_LIVING', 'Free TAFE Places Left Empty', 'A report finds many fee-free TAFE places went unfilled last year.',
     ['Back free TAFE: fix the courses and keep the promise.', { r: { OUT: 0.5, PROV: 0.4 } }, 'Free TAFE stays'],
     ['Means-test the free places and target only shortage trades.', { o: 0.1, r: { IN: 0.2 } }, 'Free TAFE wound back'],
-    ['Blame the states, which run TAFE.', { o: -0.1 }, 'Leader blames the states for TAFE']);
+    ['Blame the states, which run TAFE.', { o: -0.1 }, '{surname} blames the states for TAFE']);
   P('PLAT_INTEGRITY', 'integrity+', 'CRISIS', 'Minor Parties Attack Donation Caps', 'Small parties say your donation caps will lock out newcomers and favour the big parties.',
     ['Keep the caps: big money is the problem.', { r: { IN: 0.6 } }, 'Donation caps stay'],
     ['Water the caps down to win crossbench support.', { o: 0.05, u: 2 }, 'Donation caps softened'],
@@ -834,10 +834,10 @@
     { x: 'Announce drought payments today.', e: { r: { RUR: 1.0 }, ledger: 4 }, h: 'Anthony announces drought aid' },
     { x: 'Fund water infrastructure for the long term.', e: { r: { RUR: 0.6, PROV: 0.3 }, pp: -6 }, h: 'Anthony backs new dams and pipes' },
     { x: 'Say states handle drought relief.', e: { r: { RUR: -0.8 } }, h: 'Anthony passes drought to the states' });
-  V('LEG_FISCHER_TRAINS', 'tim_fischer', 'LNP', 'ECONOMY', 'The Inland Railway', 'Your love of trains is famous. Engineers say the inland rail line is billions over budget.',
-    { x: 'Ride the line and back it to the hilt.', rng: { k: 'm', min: 0, ok: { o: 0.3, r: { RUR: 0.7 }, m: 2 }, no: { o: -0.3, r: { IN: -0.3 } } }, h: 'Fischer rides the inland rail' },
+  V('LEG_FISCHER_TRAINS', 'tim_fischer', 'LNP', 'ECONOMY', 'The Inland Railway', 'Your love of trains is famous. Engineers say Inland Rail is billions over budget.',
+    { x: 'Ride the line and back it to the hilt.', rng: { k: 'm', min: 0, ok: { o: 0.3, r: { RUR: 0.7 }, m: 2 }, no: { o: -0.3, r: { IN: -0.3 } } }, h: 'Fischer rides Inland Rail' },
     { x: 'Order a review and finish the useful stretches.', e: { o: 0.2, r: { RUR: 0.3 } }, h: 'Fischer orders a rail review' },
-    { x: 'Shelve it.', e: { r: { RUR: -0.6 }, u: -3 }, h: 'Fischer shelves inland rail' });
+    { x: 'Shelve it.', e: { r: { RUR: -0.6 }, u: -3 }, h: 'Fischer shelves Inland Rail' });
   V('LEG_JOH_ROADS', 'joh_bjelke_petersen', 'LNP', 'COST_OF_LIVING', 'Roads for the North', 'Queensland wants a highway duplicated. Your answer to every question is usually a road.',
     { x: 'Promise the highway, all of it.', e: { s: { QLD: 0.9 }, ledger: 6 }, h: 'Joh promises the highway' },
     { x: 'Tell reporters not to worry about the cost.', rng: { k: 'm', min: 1, ok: { s: { QLD: 0.6 }, m: 2 }, no: { o: -0.4, m: -2 } }, h: 'Joh waves off the cost' },
@@ -876,7 +876,7 @@
     CAMP_B2_11: ["{surname} backs salmon jobs, caps stadium money", "{surname} backs the Hobart stadium", "Federal inquiry into Bass Strait ferries"],
     CAMP_B2_12: ["“Tasmanians First” power-price cap promised", "{surname} scraps Marinus Link", "Marinus Link goes ahead as planned"],
     CAMP_B2_13: ["{surname} protects Canberra jobs, cuts consultants", "Agencies to move out of Canberra", "Public service trimmed by attrition"],
-    CAMP_B2_14: ["{surname} backs Darwin port, gas and remote housing", "Middle Arm subsidies frozen for remote microgrids", "{surname} brings back the cashless welfare card"],
+    CAMP_B2_14: ["{surname} backs Darwin port, gas and remote housing", "Middle Arm money moved to remote microgrids", "{surname} brings back the cashless welfare card"],
     CAMP_B2_15: ["{surname} launches on the household-budget test", "{surname} takes on the banks and supermarkets", "{surname} launches on manufacturing and small business"],
     CAMP_B2_16: ["{surname} sets a binding spending rule", "Windfall tax on gas and tech giants", "{surname} targets aid and climate funds for cuts"],
     CAMP_B2_17: ["{surname} lays out a detailed housing plan", "Two-year migration pause headlines housing pitch", "{surname} dodges the housing numbers"],
@@ -904,7 +904,7 @@
     CAMP_B2_39: ["Penalty rates to be written into law", "Four-day week trials for public servants", "{surname} rules out a four-day week mandate"],
     CAMP_B2_40: ["Former premiers join an advisory panel", "{surname} brushes off the old premiers", "{surname} pivots to bold tax and climate reform"],
     CAMP_B2_41: ["City Liberals free to run their own message", "{surname} enforces one national message", "Women frontbenchers lead on childcare"],
-    CAMP_B2_42: ["Coalition backs a big-tech levy for the bush", "$1 billion for satellite blackspot grants", "{surname} rules out new digital taxes"],
+    CAMP_B2_42: ["Coalition backs a big-tech levy for the bush", "$1 billion for satellite black spot grants", "{surname} rules out new digital taxes"],
     CAMP_B2_43: ["{surname} doubles down on super for housing", "Super withdrawals limited to new homes", "{surname} pivots to tax-deductible mortgages"],
     CAMP_B2_44: ["{surname} backs Joyce’s professional campaign teams", "Branches keep the say on preselections", "Hanson and Joyce share candidate vetting"],
     CAMP_B2_45: ["One Nation signs a micro-party preference pact", "{surname} calls micro-parties “spoilers”", "{surname} ignores the micro-parties"],
@@ -914,7 +914,7 @@
     CAMP_B3_04: ["{surname} backs storage and green jobs", "{surname} pitches more coal and gas", "Bill rebates win the debate night"],
     CAMP_B3_05: ["Booth army sent to the marginals", "{surname} closes on a unifying note", "{surname} closes with a rallying cry"],
     CAMP_B3_06: ["Big fines for platforms, no compulsory digital ID", "{surname} backs age checks online", "{surname} would scrap age verification"],
-    CAMP_B3_07: ["AI layoffs must be consulted on", "Tax breaks for Australian AI start-ups", "No subsidies for firms automating jobs away"],
+    CAMP_B3_07: ["Workers to be consulted on AI layoffs", "Tax breaks for Australian AI start-ups", "No subsidies for firms automating jobs away"],
     CAMP_B3_08: ["More free TAFE and a cap on HECS indexation", "Free TAFE narrowed to apprenticeships", "{surname} abolishes HECS indexation"],
     CAMP_B3_09: ["Full Gonski funding tied to phonics", "{surname} backs school choice", "Housing allowances for country teachers"],
     CAMP_B3_10: ["Deeming rates frozen for two years", "Pensioners can earn $400 a fortnight", "Dental vouchers for seniors"],
@@ -931,7 +931,7 @@
     CAMP_B3_21: ["Diesel rebate guaranteed in full", "Big miners’ diesel rebate capped", "{surname} phases down fuel tax credits"],
     CAMP_B3_22: ["Carbon injection banned under the Artesian Basin", "Scientists to check carbon capture first", "{surname} backs carbon capture"],
     CAMP_B3_23: ["{surname} backs regional forestry", "Logging bans stay, with $500 million for towns", "Carbon credits for farm forestry"],
-    CAMP_B3_24: ["Big four levy to save country banking", "A People’s Post Office Bank", "Tax breaks to keep country branches open"],
+    CAMP_B3_24: ["Big-four bank levy to save country banking", "A People’s Post Office Bank", "Tax breaks to keep country branches open"],
     CAMP_B3_25: ["Truck charges frozen for two years", "Safe pay rates for owner-drivers", "Truck charge rises go ahead"],
     CAMP_B3_26: ["Solar and wind banned on prime farmland", "Neighbour payments for solar farms", "{surname} speeds up renewable approvals"],
     CAMP_B3_27: ["HECS wiped for country doctors and nurses", "Overseas GPs fast-tracked for the bush", "More nurse practitioners and telehealth"],
@@ -947,7 +947,7 @@
     CAMP_B3_37: ["{surname} owns the leak and moves on", "{surname} blames rogue staffers", "{surname} attacks “palace intrigue” coverage"],
     CAMP_B3_38: ["{surname} freezes non-essential spending", "Emergency relief on power bills and rent", "{surname} blames price gouging for inflation"],
     CAMP_B3_39: ["Emergency regional flights underwritten", "No bailout for the collapsed airline", "Government takes a stake to keep planes flying"],
-    CAMP_B3_40: ["{surname} laughs off the hot-mic gaffe", "“Taken out of context”, says {surname}", "{surname} goes to ground after gaffe"],
+    CAMP_B3_40: ["{surname} laughs off the hot-mic gaffe", "“Taken out of context,” says {surname}", "{surname} goes to ground after gaffe"],
     CAMP_B3_41: ["Every promise to be offset, says {surname}", "“Families can’t wait,” says {surname}", "{surname} dismisses the economists"],
     CAMP_B3_42: ["Seat-by-seat preference deals in the outer suburbs", "{surname} warns of hung-parliament chaos", "{surname} adopts independents’ local projects"],
     CAMP_B3_43: ["Grants to be merit-assessed from now on", "Local packages fast-tracked through the states", "Local grants on hold until the budget"],
@@ -965,7 +965,7 @@
     CAMP_B4_05: ["Incentives for states to lift payroll-tax thresholds", "Paperwork cut for small business", "A free bookkeeping portal for small firms"],
     CAMP_B4_06: ["Super stays at 12%", "Lower earners can take part of super as cash", "Super funds to invest in affordable housing"],
     CAMP_B4_07: ["Buy-now-pay-later lenders reined in", "Zero-interest micro-loans", "Payday lenders in the sights"],
-    CAMP_B4_08: ["Trust accounts to protect home builders’ clients", "Building code frozen for five years", "Loans to finish stranded homes"],
+    CAMP_B4_08: ["Trust accounts to protect home buyers", "Building code frozen for five years", "Loans to finish stranded homes"],
     CAMP_B4_09: ["Alcohol excise frozen for two years", "Draught beer tax cut for pubs", "Alcohol excise stays, says {surname}"],
     CAMP_B4_10: ["ACCC to police toll-road pricing", "Toll credits for shift workers", "Busways and rail instead of toll relief"],
     CAMP_B4_11: ["More childcare inspections and a fee cap", "Tax credits for grandparent care", "New childcare centres for underserved suburbs"],
@@ -993,7 +993,7 @@
     CAMP_B4_33: ["Grants for farmers to protect the reef", "Runoff caps and bigger marine parks", "Reef runoff audits scrapped"],
     CAMP_B4_34: ["Wildlife bridges, and the estates go ahead", "Clearing banned in koala habitat", "Housing first, says {surname}"],
     CAMP_B4_35: ["Fishing access guaranteed", "{surname} backs no-take sanctuary zones", "Fishers get a veto on lockouts"],
-    CAMP_B4_36: ["Tax credit to keep critical minerals mines open", "Allied stockpile deals for lithium and nickel", "No mining bailouts, says {surname}"],
+    CAMP_B4_36: ["Tax credit to keep critical-minerals mines open", "Allied stockpile deals for lithium and nickel", "No mining bailouts, says {surname}"],
     CAMP_B4_37: ["Power-line hosts paid, nearby towns’ bills halved", "Power lines to go underground near towns", "{surname} pauses new transmission lines"],
     CAMP_B4_38: ["Supermarkets made to fund recycling", "Regional recycling plants funded", "No packaging mandates, says {surname}"],
     CAMP_B4_39: ["Snowy 2.0 to be finished under tight oversight", "Snowy 2.0 audit, with batteries and gas next", "{surname} attacks Snowy 2.0 blowouts"],
@@ -1003,7 +1003,7 @@
     CAMP_B4_43: ["Geelong rail duplication funded", "Clean manufacturing for Geelong", "Princes Highway upgrades funded"],
     CAMP_B4_44: ["New trains and cancer centres for Ballarat and Bendigo", "Payroll-tax help for regional Victoria", "{surname} demands a state infrastructure audit"],
     CAMP_B4_45: ["80:20 Bruce Highway funding restored", "Bruce Highway to be flood-proofed", "Highway funding stays at 50:50"],
-    CAMP_B4_46: ["Flights, roads and cyclone cover for the far north", "Reef and green-tourism grants", "Tax relief for far north Queensland"],
+    CAMP_B4_46: ["Flights, roads and cyclone cover for the far north", "Reef and green-tourism grants", "Tax relief for Far North Queensland"],
     CAMP_B4_47: ["Joondalup and Midland hospitals expanded", "Temporary migration cut to ease Perth rents", "Modular homes and trade training for Perth"],
     CAMP_B4_48: ["Lithium refining and batteries for the South-West", "Collie keeps its coal and gas backup", "Bigger forest and marine reserves in the South-West"],
     CAMP_B4_49: ["Defence tech college for northern Adelaide", "Bill relief and bulk-billing for northern Adelaide", "Torrens-to-Darlington fully funded"],
