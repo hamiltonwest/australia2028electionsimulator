@@ -1065,7 +1065,15 @@ function boothMap(id,s,tries){
       c.bindPopup(()=>V.tip(i),{className:'btip',maxWidth:300,minWidth:270,autoPanPadding:[8,8]});c.on('click',()=>sel(box,i));vt._mk[i]=c;pts.push([x[0],x[1]]);});
     const ys=pts.map(p=>p[0]).sort((a,b)=>a-b),xs=pts.map(p=>p[1]).sort((a,b)=>a-b),pc=(a,f)=>a[Math.min(a.length-1,Math.floor(f*a.length))];
     const fit=()=>{m.invalidateSize();m.fitBounds([[pc(ys,.03),pc(xs,.03)],[pc(ys,.97),pc(xs,.97)]],{padding:[14,14]});};
-    let first=true;new ResizeObserver(()=>{if(box.clientWidth>0){if(first){first=false;fit();}else m.invalidateSize();}}).observe(box);});}
+    let first=true;new ResizeObserver(()=>{if(box.clientWidth>0){if(first){first=false;fit();}else m.invalidateSize();}}).observe(box);
+    // the electorate’s boundary (ABS approximation of the AEC 2025 divisions), drawn under the polling places
+    cedOutline(s.n).then(gj=>{if(!gj||vt._lm!==m)return;const ink=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#1a1814';
+      L.geoJSON(gj,{interactive:false,style:{color:ink,weight:2.5,opacity:.85,fill:true,fillColor:ink,fillOpacity:.04}}).addTo(m).bringToBack();});});}
+// electorate outlines come from the ABS geography service on demand, one seat at a time, and are cached for the visit
+function cedOutline(name){const c=cedOutline.c||(cedOutline.c={});if(c[name])return c[name];
+  const q=encodeURIComponent(`ced_name_2025='${String(name).replace(/'/g,"''")}'`);
+  const u=`https://geo.abs.gov.au/arcgis/rest/services/ASGS2025/CED/MapServer/1/query?where=${q}&outFields=ced_name_2025&returnGeometry=true&outSR=4326&geometryPrecision=5&f=geojson`;
+  return c[name]=fetch(u).then(r=>r.ok?r.json():null).then(j=>j&&j.features&&j.features.length?j:null).catch(()=>{delete c[name];return null;});}
 const boothHead=y=>y==='2028'?'How Each Polling Place Could Vote in 2028':'How Each Polling Place Voted in 2025';
 function boothRender(vt){const s=D.seats[+vt.dataset.s],yr=vt.dataset.yr;if(!s)return;if(vt._lm){vt._lm.remove();vt._lm=null;vt._mk=null;}
   vt.innerHTML=`<strong>${boothHead(yr)}</strong>${boothSeg(s,yr)}${boothBody(s,yr)}`;boothMap(vt.id,s,0);}
