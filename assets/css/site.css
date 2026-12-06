@@ -1333,3 +1333,5 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 .bmapl{height:400px}.btip .leaflet-popup-content{margin:6px 8px;font-size:12px;line-height:1.25;min-width:0!important;width:auto!important}.btip b{font-size:12.5px}.btip table.sttip td{padding:0 2px;font-size:12px}.btip .tfc{margin-top:4px!important}.btip .status{font-size:11px}.btip .sw{width:8px;height:8px;margin-right:4px}.btip .tiphead{margin-bottom:0!important}.btip .leaflet-popup-content-wrapper{max-height:300px;overflow:auto}.btip a.leaflet-popup-close-button{padding:3px 3px 0 0}
 .btip .leaflet-popup-content-wrapper{max-height:none;overflow:visible}.btip .leaflet-popup-content{max-height:none!important}
 .bseg{margin:6px 0 4px}.bseg .chip{cursor:pointer}.bseg .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.bseg .chip[disabled]{opacity:.45;cursor:not-allowed}
+.ldlogo.lg-dlp img{width:38px}
+.bzoom button{color:#222}

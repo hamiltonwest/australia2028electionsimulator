@@ -47,7 +47,7 @@
     'Hung parliament':['tide','Nobody Wins','Labor sags, community independents surge and 76 drifts out of everyone’s reach. The crossbench names its price.',['i:scales'],'var(--ind)'],
 
     'Labor leadership spill mid-2027':['party','The Chalmers Coup','Mid-2027. A tired government, a Treasurer who finally moves, and Andrew Hastie waiting across the dispatch box.',['alp'],'var(--alp)'],
-    'Labor splits':['party','Labor Tears in Two','Left and Right stop pretending. Progressive Labor and Democratic Labor go to the polls on rival tickets.',['alp'],'var(--alp)'],
+    'Labor splits':['party','Labor Tears in Two','Left and Right stop pretending. Labor and Democratic Labor go to the polls on rival tickets.',['alp'],'var(--alp)'],
     'Coalition splits':['party','The Coalition Calls It Quits','Ley’s Liberals and Littleproud’s Nationals run as strangers, with three-cornered fights from the bush to the suburbs.',['lnp','nat'],'var(--coa)'],
     'Liberal moderates fight back':['party','The Moderates Strike Back','A moderate seizes the Liberal leadership and drags the party back to the centre. Sam Birrell takes the Nationals.',['lnp','nat'],'var(--coa)'],
     'One Nation and Coalition swap preferences':['party','The Deal on the Right','A National Right leader takes the Liberals out of the Coalition and into a preference pact with One Nation. Littleproud’s Nationals are left behind.',['lnp','onp'],'var(--coa)'],

@@ -32,7 +32,7 @@
   })});
   api.apply=(on,d,fac,senators)=>{
     const g=api.group,sg=api.senate,sen=d.sen2;
-    Object.assign(d.groups[0],on?{n:'Progressive Labor',full:'Progressive Labor Party'}:api.original.party);
+    Object.assign(d.groups[0],on?{n:'Labor',full:'Labor Party'}:api.original.party);
     sen.groups[0].n=d.groups[0].n;
     sen.cont=api.original.cont.concat(0);sen.before=api.original.before.concat(0);
     senators.forEach(s=>{

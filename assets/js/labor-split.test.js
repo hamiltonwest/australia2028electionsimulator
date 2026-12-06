@@ -39,7 +39,7 @@ test('Labor splits preserve each seat vote, record both tickets and retain one c
   assert.equal(result.likeCount.reduce((a,b)=>a+b,0),150);
   assert.equal(result.senCentral.tot.reduce((a,b)=>a+b,0),76);
 });
-test('Greens prefer Progressive Labor, Coalition prefers Democratic Labor, and reciprocal flows lean accordingly',()=>{
+test('Greens prefer Labor, Coalition prefers Democratic Labor, and reciprocal flows lean accordingly',()=>{
   const {d,api,fac}=load(),laborSplit=api.options(d,fac),model=engine.adjustFlows(d,{laborSplit});
   function count(entries){const p=new Array(d.nat.length).fill(0);for(const [col,v] of entries)p[col]=v;const trace=[];const c=engine.count(p,1,0,model,{coaON:0.75,dCoa:0,dLG:0},false,8,trace);return {c,trace};}
   const greens=count([[0,35],[api.column,35],[3,30]]);assert.equal(greens.c.share<0.5?greens.c.lo:greens.c.hi,0);
@@ -143,7 +143,7 @@ test('split reporting uses selected leaders without renaming sitting members in 
   const {d,api,fac}=load(),g=api.group,counts=new Array(d.groups.length).fill(0);counts[0]=30;counts[g]=30;counts[1]=80;counts[3]=10;
   const result=d.seats.map(s=>s.mem==='Tanya Plibersek'?0:s.mem==='Jim Chalmers'?g:1);
   const html=context.window.LABOR_SPLIT_NEWS.render({counts,parties:d.groups,right:g,seats:d.seats,results:result,national:counts.map(v=>v/150),col:()=> '#123',portrait:()=> 'portrait.jpg',cabinet:[],incumbent:s=>fac[s.mem]==='LR'?g:0,seatName:s=>s,sub:s=>`<h4>${s}</h4>`,hero:'',closest:'<p>Anthony Albanese in Grayndler; Richard Marles in Corio.</p>',swings:'',date:'Sunday',form:null,leader:()=> 'Angus Taylor',contests:90,states:d.sen2.states,senate:{tot:new Array(d.sen2.groups.length).fill(2)},rightSenate:api.senate,leftLeader:'Tanya Plibersek',rightLeader:'Jim Chalmers',preferences:api.preferenceDefaults});
-  assert.match(html,/Tanya Plibersek's Progressive Labor Party/);assert.match(html,/Jim Chalmers's Democratic Labor Party/);
+  assert.match(html,/Tanya Plibersek's Labor Party/);assert.match(html,/Jim Chalmers's Democratic Labor Party/);
   assert.match(html,/Plibersek and Chalmers face different tests/);
   assert.match(html,/Anthony Albanese in Grayndler; Richard Marles in Corio/);
   assert.match(html,/90 per cent/);assert.doesNotMatch(html,/NaN|undefined/);
