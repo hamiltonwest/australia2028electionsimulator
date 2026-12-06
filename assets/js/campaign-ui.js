@@ -905,7 +905,7 @@
     DEC_ALP_DELIVERY: 'field', DEC_ONP_JOYCE_RALLY: 'field', DEC_GRN_DOORS: 'field', DEC_GRN_YOUTH: 'field',
     DEC_IND_LOCAL: 'field', DEC_IND_TOWNHALL: 'field', DEC_KAP_NATIONAL_FIELD: 'field', DEC_KAP_BUSH_BLITZ: 'field',
     DEC_DEM_FIELD: 'field', DEC_DEM_MODERATES: 'field',
-    DEC_MEDIA_BLITZ: 'media', DEC_ATTACK_SATURATION: 'media', DEC_FISCAL_RESTRAINT: 'media', DEC_CYNICISM_RESET: 'media',
+    DEC_MEDIA_BLITZ: 'media', DEC_ATTACK_SATURATION: 'media', DEC_FISCAL_RESTRAINT: 'media', DEC_ALT_BUDGET: 'media', DEC_CYNICISM_RESET: 'media',
     DEC_KAP_BRADFIELD: 'media', DEC_DEM_WATCHDOG: 'media',
     DEC_REST_DAY: 'party', DEC_UNITY_SUMMIT: 'party', DEC_INTERNAL_POLL: 'party',
     DEC_LNP_NATS_PACT: 'party', DEC_NATS_PEACE: 'party', DEC_ONP_VETTING_SWEEP: 'party'
@@ -916,8 +916,9 @@
     if (d.id === 'DEC_UNITY_SUMMIT' && st.unity < 45) return 'Unity is low';
     if (d.id === 'DEC_REST_DAY' && st.stamina < 45) return 'Stamina is low';
     if (d.id === 'DEC_FISCAL_RESTRAINT' && st.spirits.includes('RBA_485_SQUEEZE')) return 'Eases rate squeeze';
+    if (d.id === 'DEC_ALT_BUDGET' && (st.spirits.includes('SHOW_US_THE_PLAN') || st.spirits.includes('BLACK_HOLE_STORIES'))) return 'Shores up your plan';
     if (d.id === 'DEC_CYNICISM_RESET' && (st.spirits.includes('ANTI_ESTABLISHMENT_CYNICISM') || st.spirits.includes('THROW_THE_BUMS_OUT'))) return 'Eases voter cynicism';
-    if (d.id === 'DEC_MORTGAGE_BLITZ' && st.spirits.includes('HOUSING_SHORTFALL_400K') && !st.flags.includes('MORTGAGE_BLITZ')) return 'Targets housing mood';
+    if (d.id === 'DEC_MORTGAGE_BLITZ' && st.party === 'ALP' && st.spirits.includes('HOUSING_SHORTFALL_400K') && !st.flags.includes('MORTGAGE_BLITZ')) return 'Targets housing mood';
     if (d.id === 'DEC_PREFERENCE_DEAL' && st.party === 'LNP' && st.spirits.includes('THREE_WAY_RIGHT_FRACTURE')) return 'Tightens right prefs';
     if (d.id === 'DEC_MEDIA_BLITZ' && st.mom <= -2) return 'Rebuilds momentum';
     if (d.id === 'DEC_TEAM_TRE' && (E.newBn(st) >= 18 || (st.ledger && st.ledger.bn >= 60))) return 'Trims costings risk';

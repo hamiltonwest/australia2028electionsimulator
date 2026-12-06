@@ -204,15 +204,7 @@ body.cmp-open{overflow:hidden}
 .cmp-map path.flip{stroke:var(--ink);stroke-width:4;animation:cmpflip 1.2s ease 2}
 @keyframes cmpflip{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.cmp-map path.flip{animation:none}.cmp-map path{transition:none}}
-.cmp-spirits{display:grid}
-.spc{border-bottom:1px solid var(--line)}
-.spc summary{cursor:pointer;display:flex;align-items:center;gap:10px;padding:7px 0;list-style:none;font:15px/1.3 var(--body)}
-.spc summary::-webkit-details-marker{display:none}
 .sp-tier{flex:none;display:grid;place-items:center;width:30px;height:22px;font:700 12px var(--mono);border:1px solid var(--line)}
-.spc.n2 .sp-tier{background:var(--alp);color:#fff;border-color:var(--alp)}.spc.n1 .sp-tier{color:var(--alp-t,var(--alp));border-color:var(--alp)}
-.spc.p2 .sp-tier{background:var(--grn);color:#fff;border-color:var(--grn)}.spc.p1 .sp-tier{color:var(--grn-t,var(--grn));border-color:var(--grn)}
-.spc.own .sp-n{font-weight:700}
-.spc p{margin:0 0 8px 40px;font:14px/1.45 var(--body);color:var(--muted)}
 .cmp-fig.lead .lc{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 12px;font:14px/1.45 var(--body)}
 .lc-ph{grid-row:span 2;width:64px;aspect-ratio:4/5;object-fit:cover;border:1px solid var(--ink);background:var(--soft)}
 .lc p{margin:0}.lc b{font-family:var(--display);color:var(--grn-t,var(--grn))}.lc b.bad{color:var(--alp-t,var(--alp))}
@@ -1016,23 +1008,13 @@ details.lo-col>summary strong::after{content:' +';font:400 18px var(--mono);colo
 @media (max-width:600px){.cmp-track:not(.spill){flex-wrap:wrap}.cmp-track:not(.spill) .tk-l{order:0;flex:1 0 100%;margin:4px 0 0}}
 
 /* ---- national mood rows: issue kicker, tier for your side, ringed icons */
-.cmp-spirits{display:grid;gap:0}
-.spc{border-bottom:1px solid var(--line)}
-.spc summary{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;padding:9px 0}
 .cmp .sp-ic{width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--tc,var(--muted)) 12%,var(--panel));border:2px solid var(--tc,var(--line));box-shadow:inset 0 0 0 3px var(--panel);color:var(--tc,var(--ink));display:grid;place-items:center}
 .cmp .sp-ic .mi{width:22px;height:22px;overflow:visible}
 .cmp .sp-ic .mi .k{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.spc.n2,.spc.n1{--tc:var(--alp)}.spc.p2,.spc.p1{--tc:var(--grn)}.spc.z{--tc:var(--muted)}
-.spc.own .sp-ic{border-style:double;border-width:3px}
 .sp-t{display:grid;gap:1px;min-width:0}
 .sp-k{font:700 10.5px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--tc,var(--muted))}
-.spc.z .sp-k{color:var(--muted)}
 .sp-lock{font-style:normal;font-weight:600;letter-spacing:.04em;text-transform:none;color:var(--muted);border:1px solid var(--line);padding:0 5px;margin-left:4px;white-space:nowrap}
 .sp-n{font:600 15px/1.3 var(--body);color:var(--ink)}
-.spc .sp-tier{width:34px;height:24px}
-.spc.z .sp-tier{color:var(--muted)}
-.spc p{margin:0 0 10px 52px}
-.spc summary:hover .sp-n{text-decoration:underline;text-decoration-color:var(--tc);text-underline-offset:3px}
 .cmp-fx li.nil{color:var(--muted)}
 /* hover smoothness: no sticky scroll box around the right column, and the map paints on its own layer */
 @media (min-width:861px){.cmp-right{position:static;max-height:none;overflow:visible;padding:0}}

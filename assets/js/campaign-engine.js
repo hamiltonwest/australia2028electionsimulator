@@ -1478,7 +1478,7 @@ window.CAMPAIGN = (() => {
       : st.party === 'ALP'
         ? '+2.5 points of Greens preferences to Labor. Friction: −0.45 in outer metro, −0.4 in rural seats and −3 unity.'
         : '+2.5 points of preference flow on your flank. Friction: −0.35 national primary and −3 unity among purists.';
-    return C.decisions.concat(mates).filter(d => (!d.party || d.party === st.party) && (!d.rally || L.rally || (L.id === 'barnaby_joyce' && st.flags.includes('SPILL_HANSON_BLESSING')))).map(d => {
+    return C.decisions.concat(mates).filter(d => (!d.party || d.party === st.party) && (!d.side || d.side === sideOf(st)) && (!d.rally || L.rally || (L.id === 'barnaby_joyce' && st.flags.includes('SPILL_HANSON_BLESSING')))).map(d => {
       const u = st.dec[d.id] || { n: 0, last: -99 }; let cost = st.party === 'ONP' && d.costONP ? d.costONP : d.cost; if (L.disc && L.disc[d.id]) cost = Math.round(cost * L.disc[d.id]);
       const wait = Math.max(0, u.last + d.cd - st.turn, (d.from || 0) - st.turn), left = d.max - u.n, eff = Math.pow(0.6, u.n);
       const natCoa = d.id === 'DEC_NATS_PEACE' && st.pact != null && st.nats == null;

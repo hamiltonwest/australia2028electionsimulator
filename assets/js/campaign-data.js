@@ -128,13 +128,14 @@ window.CAMPAIGN_DATA = (() => {
 
   // ---- Political Power decisions
   const decisions = [
-    { id: 'DEC_MORTGAGE_BLITZ', n: 'Outer-Suburbs Digital Blitz', cost: 30, cd: 3, max: 3, d: '+1.2 in outer-metro seats; helps clear the housing shortfall.', e: { r: { OUT: 1.2 }, f: ['MORTGAGE_BLITZ'] } },
+    { id: 'DEC_MORTGAGE_BLITZ', n: 'Outer-Suburbs Digital Blitz', cost: 30, cd: 3, max: 3, d: '+1.2 in outer-metro seats. In government, with a housing compact at the Press Club, it clears the housing shortfall.', e: { r: { OUT: 1.2 }, f: ['MORTGAGE_BLITZ'] } },
+    { id: 'DEC_ALT_BUDGET', side: 'opp', n: 'Costed Alternative Budget', cost: 35, cd: 6, max: 2, d: 'Moves your plan a step better (Show Us the Plan becomes A Credible Plan); −1 momentum.', e: { m: -1, sp: [['REDUCE', 'SHOW_US_THE_PLAN'], ['REDUCE', 'BLACK_HOLE_STORIES']] } },
     { id: 'DEC_UNITY_SUMMIT', n: 'Backbench Peace Summit', cost: 35, cd: 4, max: 3, d: '+16 caucus unity.', e: { u: 16 } },
     { id: 'DEC_ATTACK_SATURATION', n: 'Attack-Ad Saturation', cost: 40, cd: 3, max: 3, d: '−1.1 on your strongest rival nationally; costs 5 unity if unity is under 50.', e: { attack: 1.1 } },
     { id: 'DEC_PREFERENCE_DEAL', n: 'How-to-Vote Preference Deal', cost: 40, cd: 6, max: 2, d: '+2.5 points of preference flow (Greens to Labor, or One Nation to the Coalition), at a cost to caucus unity and swing-seat primary vote; for the Coalition, it also ends the split on the right.', e: { prefDeal: 2.5 } },
     { id: 'DEC_REGIONAL_CONVOY', n: 'Regional and Mining Listening Convoy', cost: 25, costONP: 15, cd: 3, max: 3, d: '+1.5 in rural seats, +0.8 in provincial seats.', e: { r: { RUR: 1.5, PROV: 0.8 } } },
     { id: 'DEC_MEDIA_BLITZ', n: 'Breakfast TV and Talkback Blitz', cost: 25, cd: 2, max: 4, d: '+2 momentum, and +1 to your odds the next time an answer is a gamble.', e: { m: 2, nextBonus: 1 } },
-    { id: 'DEC_FISCAL_RESTRAINT', n: 'Fiscal Restraint Statement', cost: 35, cd: 6, max: 2, d: 'Turns the 4.85% rates squeeze into rate relief on the horizon; −1 momentum.', e: { m: -1, sp: [['REDUCE', 'RBA_485_SQUEEZE']] } },
+    { id: 'DEC_FISCAL_RESTRAINT', side: 'gov', n: 'Fiscal Restraint Statement', cost: 35, cd: 6, max: 2, d: 'Turns the 4.85% rates squeeze into rate relief on the horizon; −1 momentum.', e: { m: -1, sp: [['REDUCE', 'RBA_485_SQUEEZE']] } },
     { id: 'DEC_CYNICISM_RESET', n: 'Integrity and Policy Charter', cost: 35, cd: 6, max: 2, d: 'Eases Canberra cynicism; +8 unity.', e: { u: 8, sp: [['REDUCE', 'ANTI_ESTABLISHMENT_CYNICISM'], ['REDUCE', 'THROW_THE_BUMS_OUT']] } },
     { id: 'DEC_ALP_DELIVERY', party: 'ALP', n: 'Medicare and PBS Bulk-Billing Blitz', cost: 35, cd: 4, max: 2, d: '+1.0 in provincial and outer-metro seats; turns the bulk-billing expansion into a Medicare fortress.', e: { r: { PROV: 1, OUT: 1 }, sp: [['EXPAND', 'MEDICARE_JULY_PACKAGE']] } },
     { id: 'DEC_LNP_NATS_PACT', party: 'LNP', n: 'Joint Coalition Regional Infrastructure Pact', cost: 25, cd: 5, max: 2, d: '+12 unity; +1.4 for the Coalition and −0.6 for One Nation in rural seats.', e: { u: 12, r: { RUR: { LNP: 1.4, ONP: -0.6 } } } },
