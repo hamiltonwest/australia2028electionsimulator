@@ -362,7 +362,13 @@
         }
       }
     }
-    (S.seatAdj || []).forEach(a => { if (base[a.i] && a.amt) base[a.i] = seatShift(base[a.i], D.seats[a.i], a.g, a.amt, D); });
+    // {i, g, amt} moves a party's vote in one seat; {i, g, standAside: true, to, frac} has the party not run there at all,
+    // with a share (frac) of its vote going to an allied party (to) and the rest spread across the field
+    (S.seatAdj || []).forEach(a => { if (!base[a.i]) return;
+      if (a.standAside) { const own = base[a.i].reduce((t, v, j) => t + (D.colG[j] === a.g ? v : 0), 0);
+        if (own > 0 && a.to != null && a.frac > 0) base[a.i] = seatShift(base[a.i], D.seats[a.i], a.to, own * a.frac, D);
+        base[a.i] = seatShift(base[a.i], D.seats[a.i], a.g, -100, D); return; }
+      if (a.amt) base[a.i] = seatShift(base[a.i], D.seats[a.i], a.g, a.amt, D); });
     // Chaos rerolls the balance between minor parties, nationally and by state.
     // Keep each seat's total minor vote intact so this changes who benefits from fragmentation.
     const chaosGroups=S.minorChaos?D.groups.map((party,g)=>g).filter(g=>g>=4&&!['NAT','DLP','OTH'].includes(D.groups[g].ab)):[];

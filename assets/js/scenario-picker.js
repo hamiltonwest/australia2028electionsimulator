@@ -97,7 +97,7 @@
 
   const dlg=document.createElement('dialog');dlg.className='sp-dlg';dlg.id='scenario-library';dlg.setAttribute('aria-labelledby','sp-title');
   dlg.innerHTML=`<div class="sp-sheet">
-    <header class="sp-head"><div class="sp-head-t"><span class="sp-kick">The Sandbox · Scenario desk</span><h2 id="sp-title">Rewrite the election</h2></div><button type="button" class="sp-x" aria-label="Close scenarios">×</button></header>
+    <header class="sp-head"><div class="sp-head-t"><span class="sp-kick">The Sandbox · Scenario Desk</span><h2 id="sp-title">Rewrite the Election</h2></div><button type="button" class="sp-x" aria-label="Close scenarios">×</button></header>
     <div class="sp-tools">
       <label class="sp-search">${svg('search')}<span class="sr">Search scenarios</span><input type="search" placeholder="Search leaders, parties, ideas…" autocomplete="off" enterkeyhint="search" spellcheck="false"></label>
       <div class="sp-chips" role="group" aria-label="Scenario categories"><button type="button" class="sp-chip" data-cat="" aria-pressed="true">All <i>${sorted.length}</i></button>${cats.map(([id,n])=>`<button type="button" class="sp-chip" data-cat="${id}" aria-pressed="false">${esc(n)} <i>${sorted.filter(k=>meta(k)[0]===id).length}</i></button>`).join('')}</div>

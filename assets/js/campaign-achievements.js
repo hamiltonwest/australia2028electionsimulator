@@ -101,10 +101,10 @@ window.CAMPAIGN_ACH = (() => {
     ['LONG_KNIVES', 'Night of the Long Knives', 'Campaign craft', '', 'Reshuffle your deputy or treasurer mid-campaign and still win.', 0, (st, r) => okRun(st, r) && !!st.reshuffled],
     ['ON_MESSAGE', 'Relentlessly On Message', 'Campaign craft', '', 'Give eight answers that match your platform in one campaign.', 0, st => Object.values(st.platHits || {}).reduce((a, b) => a + b, 0) >= 8],
     // collection milestones: a share of the Series One cards collected (checked whenever a card is added, not only on election night)
-    ['BINDER_QUARTER', 'Starter Binder', 'Collections and challenges', '', 'Collect a quarter of the standard leader cards across all three series.', 0, () => collPct() >= 0.25],
-    ['BINDER_HALF', 'Half the Album', 'Collections and challenges', '', 'Collect half of the standard leader cards across all three series.', 0, () => collPct() >= 0.5],
-    ['BINDER_THREE_QUARTERS', 'Three-Quarter Time', 'Collections and challenges', '', 'Collect three-quarters of the standard leader cards across all three series.', 0, () => collPct() >= 0.75],
-    ['BINDER_COMPLETE', 'The Full Set', 'Collections and challenges', '', 'Collect every Series One leader card.', 0, () => collPct() >= 1]
+    ['BINDER_QUARTER', 'Starter Binder', 'Collections and Challenges', '', 'Collect a quarter of the standard leader cards across all three series.', 0, () => collPct() >= 0.25],
+    ['BINDER_HALF', 'Half the Album', 'Collections and Challenges', '', 'Collect half of the standard leader cards across all three series.', 0, () => collPct() >= 0.5],
+    ['BINDER_THREE_QUARTERS', 'Three-Quarter Time', 'Collections and Challenges', '', 'Collect three-quarters of the standard leader cards across all three series.', 0, () => collPct() >= 0.75],
+    ['BINDER_COMPLETE', 'The Full Set', 'Collections and Challenges', '', 'Collect every Series One leader card.', 0, () => collPct() >= 1]
   ];
   // how a run earned each one, in a sentence (shown when an achievement is opened on the verdict screen)
   const PN = { ALP: 'Labor', LNP: 'the Coalition', ONP: 'One Nation', GRN: 'the Greens', IND: 'the teals', KAP: 'Katter’s Australian Party', DEM: 'the Australian Democrats' };
@@ -230,27 +230,27 @@ window.CAMPAIGN_ACH = (() => {
       TEAL_REVIVAL_ANGUS: 'angus_taylor', IRON_AND_STEEL: 'andrew_hastie', BLUE_RIBBON_REVIVAL: 'josh_frydenberg', GOLDSTEIN_COUP: 'tim_wilson', TEAL_EXTINCTION: 'tim_wilson',
       HANSON_JOYCE_JUGGERNAUT: 'pauline_hanson', ET_TU_BARNABY: 'barnaby_joyce', EMPIRICAL_PROOF: 'malcolm_roberts' };
     const SEC = [
-      ['The result', 'Landslides and breakthroughs', ['CENTURY_CLUB', 'MENZIES_REBORN', 'FRASER_PROPORTION', 'FIFTY_SEVEN_PERCENT_2PP', 'MIRACLE_ON_MACQUARIE', 'SEVENTY_SIX_AND_A_PRAYER', 'ONE_NATION_OFFICIAL_OPPOSITION', 'ONE_NATION_MAJORITY', 'GREENSLIDE', 'TEAL_TSUNAMI']],
-      ['The result', 'Wipeouts and heartbreak', ['WHITLAMS_GHOST', 'RUMP_PARLIAMENT', 'CANADIAN_1993', 'FLASH_IN_THE_PAN', 'PORTILLO_MOMENT', 'PYRRHIC_VICTORY', 'SO_CLOSE_YET_SO_FAR']],
-      ['The result', 'The map', ['QUEENSLANDER', 'FORTRESS_VICTORIA', 'KING_OF_THE_BUSH', 'DONUT_GOVERNMENT', 'WATCHED_AND_WON']],
-      ['The result', 'Hung parliament and the Senate', ['KINGMAKER_OF_CANBERRA', 'MINORITY_TIGHTROPE', 'SEVENTEEN_DAYS', 'CONFIDENCE_AND_SUPPLY', 'NO_DEALS', 'PRICE_OF_POWER', 'LEFT_AT_THE_ALTAR', 'BALANCE_OF_POWER', 'OUT_OF_THE_HUNG', 'BOTH_HOUSES', 'GREEN_SENATE']],
-      ['The campaign', 'The party room', ['SKIN_OF_YOUR_TEETH', 'IRON_CAUCUS', 'BRINK_OF_REVOLT', 'GOOD_GOVERNMENT', 'THIRTY_NEWSPOLLS']],
-      ['The campaign', 'By-elections and comebacks', ['BY_ELECTION_LANDSLIDE', 'EVERY_VOTE_COUNTS', 'REJECTED_AT_HOME', 'THE_COMEBACK_TRAIL', 'CLASS_REUNION']],
-      ['The campaign', 'Debates and doorstops', ['FEEDING_THE_WORM', 'OUT_THOUGHT', 'QUICK_ON_YOUR_FEET', 'THE_LONG_SILENCE', 'DOUBLING_DOWN']],
-      ['The campaign', 'The ticket and the platform', ['PROMISE_IS_A_PROMISE', 'FULL_MANIFESTO', 'OFF_SCRIPT', 'BALANCED_TICKET', 'SAME_DESK', 'FULLY_COSTED', 'BLACK_HOLE', 'CLEAR_CONTRAST', 'LONG_KNIVES', 'ON_MESSAGE']],
-      ['The campaign', 'Promises and positions', ['CONVICTION', 'BACKFLIP_WITH_PIKE', 'CORE_PROMISES', 'BROAD_CHURCH', 'OXLEY_1996', 'PP_HOARDER', 'TICKING_EVERY_BOX']],
-      ['The campaign', 'The national mood', ['INFLATION_SLAYER', 'YIMBY_IN_CHIEF', 'RESTORED_TRUST', 'CLEAN_SWEEP_SPIRITS']],
-      ['The campaign', 'Collections and challenges', ['NO_SECOND_CHANCES', 'CURSED_AND_CROWNED', 'ONLY_YOU', 'THE_GRAND_TOUR', 'LEADERSHIP_MATERIAL', 'THE_FULL_BENCH', 'EVERY_FACE', 'BINDER_QUARTER', 'BINDER_HALF', 'BINDER_THREE_QUARTERS', 'BINDER_COMPLETE']]
+      ['The Result', 'Landslides and Breakthroughs', ['CENTURY_CLUB', 'MENZIES_REBORN', 'FRASER_PROPORTION', 'FIFTY_SEVEN_PERCENT_2PP', 'MIRACLE_ON_MACQUARIE', 'SEVENTY_SIX_AND_A_PRAYER', 'ONE_NATION_OFFICIAL_OPPOSITION', 'ONE_NATION_MAJORITY', 'GREENSLIDE', 'TEAL_TSUNAMI']],
+      ['The Result', 'Wipeouts and Heartbreak', ['WHITLAMS_GHOST', 'RUMP_PARLIAMENT', 'CANADIAN_1993', 'FLASH_IN_THE_PAN', 'PORTILLO_MOMENT', 'PYRRHIC_VICTORY', 'SO_CLOSE_YET_SO_FAR']],
+      ['The Result', 'The Map', ['QUEENSLANDER', 'FORTRESS_VICTORIA', 'KING_OF_THE_BUSH', 'DONUT_GOVERNMENT', 'WATCHED_AND_WON']],
+      ['The Result', 'Hung Parliament and the Senate', ['KINGMAKER_OF_CANBERRA', 'MINORITY_TIGHTROPE', 'SEVENTEEN_DAYS', 'CONFIDENCE_AND_SUPPLY', 'NO_DEALS', 'PRICE_OF_POWER', 'LEFT_AT_THE_ALTAR', 'BALANCE_OF_POWER', 'OUT_OF_THE_HUNG', 'BOTH_HOUSES', 'GREEN_SENATE']],
+      ['The Campaign', 'The Party Room', ['SKIN_OF_YOUR_TEETH', 'IRON_CAUCUS', 'BRINK_OF_REVOLT', 'GOOD_GOVERNMENT', 'THIRTY_NEWSPOLLS']],
+      ['The Campaign', 'By-Elections and Comebacks', ['BY_ELECTION_LANDSLIDE', 'EVERY_VOTE_COUNTS', 'REJECTED_AT_HOME', 'THE_COMEBACK_TRAIL', 'CLASS_REUNION']],
+      ['The Campaign', 'Debates and Doorstops', ['FEEDING_THE_WORM', 'OUT_THOUGHT', 'QUICK_ON_YOUR_FEET', 'THE_LONG_SILENCE', 'DOUBLING_DOWN']],
+      ['The Campaign', 'The Ticket and the Platform', ['PROMISE_IS_A_PROMISE', 'FULL_MANIFESTO', 'OFF_SCRIPT', 'BALANCED_TICKET', 'SAME_DESK', 'FULLY_COSTED', 'BLACK_HOLE', 'CLEAR_CONTRAST', 'LONG_KNIVES', 'ON_MESSAGE']],
+      ['The Campaign', 'Promises and Positions', ['CONVICTION', 'BACKFLIP_WITH_PIKE', 'CORE_PROMISES', 'BROAD_CHURCH', 'OXLEY_1996', 'PP_HOARDER', 'TICKING_EVERY_BOX']],
+      ['The Campaign', 'The National Mood', ['INFLATION_SLAYER', 'YIMBY_IN_CHIEF', 'RESTORED_TRUST', 'CLEAN_SWEEP_SPIRITS']],
+      ['The Campaign', 'Collections and Challenges', ['NO_SECOND_CHANCES', 'CURSED_AND_CROWNED', 'ONLY_YOU', 'THE_GRAND_TOUR', 'LEADERSHIP_MATERIAL', 'THE_FULL_BENCH', 'EVERY_FACE', 'BINDER_QUARTER', 'BINDER_HALF', 'BINDER_THREE_QUARTERS', 'BINDER_COMPLETE']]
     ];
-    const PARTY = [['ALP', 'Labor leaders'], ['LNP', 'Coalition leaders'], ['NAT', 'Nationals leaders'], ['ONP', 'One Nation leaders'], ['GRN', 'Greens leaders'], ['IND', 'Teal leaders'], ['KAP', "Katter's Australian Party"], ['DEM', 'Australian Democrats']];
+    const PARTY = [['ALP', 'Labor Leaders'], ['LNP', 'Coalition Leaders'], ['NAT', 'Nationals Leaders'], ['ONP', 'One Nation Leaders'], ['GRN', 'Greens Leaders'], ['IND', 'Teal Leaders'], ['KAP', "Katter's Australian Party"], ['DEM', 'Australian Democrats']];
     const ls = D.leaders || [], li = id => { const k = ls.findIndex(l => l.id === id); return k < 0 ? 999 : (ls[k].more ? 100 : 0) + k; }, side = L => L.sb === 'Nationals' ? 'NAT' : L.party;
     const order = new Map(); let n = 0;
     SEC.forEach(([part, cat, ids]) => ids.forEach(id => { const a = list.find(x => x.id === id); if (a) { a.part = part; a.cat = cat; order.set(a, n++); } }));
-    list.filter(a => !order.has(a) && a.part === 'The campaign').forEach(a => order.set(a, n++));
+    list.filter(a => !order.has(a) && a.part === 'The Campaign').forEach(a => order.set(a, n++));
     list.forEach(a => { if (LEAD[a.id]) a.leader = LEAD[a.id]; if (a.id === 'COUNTRY_PARTY_PM') a.side = 'NAT'; if (a.id === 'GREEN_COUP') a.side = 'GRN'; });
     PARTY.forEach(([p, cat]) => { list.filter(a => !order.has(a) && ((a.leader && (() => { const L = ls.find(l => l.id === a.leader); return L && side(L) === p; })()) || a.side === p))
-      .sort((x, y) => li(x.leader) - li(y.leader)).forEach(a => { a.part = 'The leaders'; a.cat = cat; const L = ls.find(l => l.id === a.leader); a.sub = L ? L.name : 'Any leader'; order.set(a, n++); }); });
-    list.forEach(a => { if (!order.has(a)) { a.part = a.part || 'The campaign'; order.set(a, n++); } });
+      .sort((x, y) => li(x.leader) - li(y.leader)).forEach(a => { a.part = 'The Leaders'; a.cat = cat; const L = ls.find(l => l.id === a.leader); a.sub = L ? L.name : 'Any leader'; order.set(a, n++); }); });
+    list.forEach(a => { if (!order.has(a)) { a.part = a.part || 'The Campaign'; order.set(a, n++); } });
     list.sort((x, y) => order.get(x) - order.get(y)); })();
   // secret-vault honours stay hidden until their faction is unlocked; all other honours are shown openly
   const unlockedFactions = () => window.CAMPAIGN_ECON?.browserUnlockedMap?.() || {};

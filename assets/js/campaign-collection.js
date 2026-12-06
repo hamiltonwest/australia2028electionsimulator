@@ -276,7 +276,7 @@ window.CAMPAIGN_COLL = (() => {
     };
     const sealed = vpNext ? `<section class="bd-summary store-pack store-vpack locked mystery" aria-label="Locked Vault pack" style="--pc:#7a6234">
         <div class="store-art" aria-hidden="true"><span class="bdv-pk-art store-wrapper v-sealed"><span class="bdv-pk-foil"></span><b>?</b><small>Vault</small></span><span class="store-lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Sealed Vault</span></span></div>
-        <h3>Sealed pack</h3><p class="num">Locked · ${vpNext.k === 'KAP' ? 'Major vaults required' : 'Previous vault required'}</p>
+        <h3>Sealed Pack</h3><p class="num">Locked · ${vpNext.k === 'KAP' ? 'Major vaults required' : 'Previous vault required'}</p>
         <span class="bdv-pk-bar store-progress"><i style="width:0%"></i></span>
         <p class="store-vault-hint">${vpNext.k === 'KAP' ? 'Collect every Labor, Liberal, National and Greens legend to reveal it.' : 'Complete the last Vault pack to reveal it.'}</p>
         <button type="button" class="store-locked-btn" disabled>Complete prior vaults to unlock</button>
@@ -759,7 +759,7 @@ window.CAMPAIGN_COLL = (() => {
           </div>
         </section>`
       + `<section class="cp-section" aria-labelledby="cp-h-bench">
-          <div class="cmp-fighead"><span class="fig">Fig. 1</span><strong id="cp-h-bench">Tier-list difficulty and campaign benchmarks</strong><small>Measured across 1,200 simulated campaigns in the current 2028 scenario.</small></div>
+          <div class="cmp-fighead"><span class="fig">Fig. 1</span><strong id="cp-h-bench">Tier-List Difficulty and Campaign Benchmarks</strong><small>Measured across 1,200 simulated campaigns in the current 2028 scenario.</small></div>
           <div class="cp-colhead">
             <span style="--pc:${pcOf(A)}"><i class="sw" style="background:${pcOf(A)}"></i>${esc(A.name)}</span>
             <span class="cp-chm">Metric</span>
@@ -775,7 +775,7 @@ window.CAMPAIGN_COLL = (() => {
           </div>
         </section>`
       + `<section class="cp-section" aria-labelledby="cp-h-mech">
-          <div class="cmp-fighead"><span class="fig">Fig. 2</span><strong id="cp-h-mech">Campaign route and starting mechanics</strong><small>How each leader enters the race and what tools they start with.</small></div>
+          <div class="cmp-fighead"><span class="fig">Fig. 2</span><strong id="cp-h-mech">Campaign Route and Starting Mechanics</strong><small>How each leader enters the race and what tools they start with.</small></div>
           <div class="cp-table">
             ${metricRow('Route to campaign', esc(A.routeShort), esc(B.routeShort), A.routeSteps, B.routeSteps, { lowerBetter: true })}
             ${metricRow('Political Power a turn', `+${mA.ppPerTurn}${esc(mA.ppBonusNote)}`, `+${mB.ppPerTurn}${esc(mB.ppBonusNote)}`, mA.ppPerTurn, mB.ppPerTurn, { bar: true, max: 6 })}
@@ -786,14 +786,14 @@ window.CAMPAIGN_COLL = (() => {
           </div>
         </section>`
       + `<section class="cp-section" aria-labelledby="cp-h-perks">
-          <div class="cmp-fighead"><span class="fig">Fig. 3</span><strong id="cp-h-perks">Signature perks and weaknesses</strong><small>Campaign-specific rules on each leader’s card.</small></div>
+          <div class="cmp-fighead"><span class="fig">Fig. 3</span><strong id="cp-h-perks">Signature Perks and Weaknesses</strong><small>Campaign-specific rules on each leader’s card.</small></div>
           <div class="cp-split">
             <div class="cp-box"><h4 style="--pc:${pcOf(A)}">${esc(A.name)}</h4>${perkBlock(A)}</div>
             <div class="cp-box"><h4 style="--pc:${pcOf(B)}">${esc(B.name)}</h4>${perkBlock(B)}</div>
           </div>
         </section>`
       + `<section class="cp-section" aria-labelledby="cp-h-reach">
-          <div class="cmp-fighead"><span class="fig">Fig. 4</span><strong id="cp-h-reach">Sandbox vote reach and character traits</strong><small>Net national vote swing plus every state and Census demographic modifier (points per SD).</small></div>
+          <div class="cmp-fighead"><span class="fig">Fig. 4</span><strong id="cp-h-reach">Sandbox Vote Reach and Character Traits</strong><small>Net national vote swing plus every state and Census demographic modifier (points per SD).</small></div>
           <div class="cp-table">
             ${metricRow('Net national vote effect', `<b>${fmtSign(A.netNat, 2)} pts</b>`, `<b>${fmtSign(B.netNat, 2)} pts</b>`, A.netNat, B.netNat)}
             ${allDemKeys.map(k => {
@@ -806,15 +806,15 @@ window.CAMPAIGN_COLL = (() => {
             }).join('')}
           </div>
           <div class="cp-split cp-traits-split">
-            <div class="cp-box"><h4 style="--pc:${pcOf(A)}">${esc(A.name)}’s traits</h4>${traitsList(A)}</div>
-            <div class="cp-box"><h4 style="--pc:${pcOf(B)}">${esc(B.name)}’s traits</h4>${traitsList(B)}</div>
+            <div class="cp-box"><h4 style="--pc:${pcOf(A)}">${esc(A.name)}’s Traits</h4>${traitsList(A)}</div>
+            <div class="cp-box"><h4 style="--pc:${pcOf(B)}">${esc(B.name)}’s Traits</h4>${traitsList(B)}</div>
           </div>
         </section>`
       + `<section class="cp-section" aria-labelledby="cp-h-ticket">
-          <div class="cmp-fighead"><span class="fig">Fig. 5</span><strong id="cp-h-ticket">The ticket and your personal record</strong><small>Running mates and your own saved Hall of Fame history in this browser.</small></div>
+          <div class="cmp-fighead"><span class="fig">Fig. 5</span><strong id="cp-h-ticket">The Ticket and Your Personal Record</strong><small>Running mates and your own saved Hall of Fame history in this browser.</small></div>
           <div class="cp-split">
-            <div class="cp-box"><h4 style="--pc:${pcOf(A)}">${esc(A.name)}’s ticket</h4>${matesBlock(A)}</div>
-            <div class="cp-box"><h4 style="--pc:${pcOf(B)}">${esc(B.name)}’s ticket</h4>${matesBlock(B)}</div>
+            <div class="cp-box"><h4 style="--pc:${pcOf(A)}">${esc(A.name)}’s Ticket</h4>${matesBlock(A)}</div>
+            <div class="cp-box"><h4 style="--pc:${pcOf(B)}">${esc(B.name)}’s Ticket</h4>${matesBlock(B)}</div>
           </div>
           <div class="cp-table cp-rec-table">
             ${metricRow('Collection status', esc(statusLine(A)), esc(statusLine(B)), null, null)}

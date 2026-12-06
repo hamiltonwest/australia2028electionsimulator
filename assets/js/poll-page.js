@@ -70,7 +70,7 @@
   if (previous) {
     const heading = document.createElement('h3');
     heading.className = 'art';
-    heading.textContent = 'Latest movement · ' + dateLabel(history[movement].date);
+    heading.textContent = 'Latest Movement · ' + dateLabel(history[movement].date);
     $('poll-movement').append(heading);
     paragraph($('poll-movement'), history[movement].changes.join(' · '));
   }

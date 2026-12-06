@@ -21,193 +21,193 @@ window.CAMPAIGN_DATA = (() => {
   // perks here are campaign-only mechanics: Political Power per turn, debate skill, caucus unity and special rules.
   const leaders = [
     { id: 'anthony_albanese', name: 'Anthony Albanese', party: 'ALP', inc: true, mates: ['Richard Marles'], deb: 1, pp: 5, unity: 72,
-      plus: ['Incumbency machine', '+5 Political Power a turn; the Medicare and PBS blitz costs 25% less. Prime ministerial command: your gains land 5% harder and setbacks hit 5% softer.'], pos: { all: 1.05 },
-      minus: ['Third-term fatigue', 'Cost-of-living and housing setbacks hit 20% harder.'],
+      plus: ['Incumbency Machine', '+5 Political Power a turn; the Medicare and PBS blitz costs 25% less. Prime ministerial command: your gains land 5% harder and setbacks hit 5% softer.'], pos: { all: 1.05 },
+      minus: ['Third-Term Fatigue', 'Cost-of-living and housing setbacks hit 20% harder.'],
       neg: { all: 0.95, tag: { COST_OF_LIVING: 1.2, HOUSING: 1.2 } }, disc: { DEC_ALP_DELIVERY: 0.75 } },
     { id: 'jim_chalmers', name: 'Jim Chalmers', party: 'ALP', inc: false, votes0: 42, mates: ['Katy Gallagher'], deb: 2, pp: 3, unity: 0, unityAdj: -2,
-      plus: ['Treasury communicator', 'Debate skill 2; +3 Political Power a turn; economy (+25%) and cost-of-living (+15%) choices land harder; +1 on economy checks.'], debTag: { ECONOMY: 1, COST_OF_LIVING: 1 }, pos: { all: 0.95, tag: { ECONOMY: 1.25, COST_OF_LIVING: 1.15 } },
-      minus: ['Coup scar', 'Starts the campaign with 2 less caucus unity. Coup-scar drag: your gains land 5% weaker and setbacks hit 5% harder.'], neg: { all: 1.05 } },
+      plus: ['Treasury Communicator', 'Debate skill 2; +3 Political Power a turn; economy (+25%) and cost-of-living (+15%) choices land harder; +1 on economy checks.'], debTag: { ECONOMY: 1, COST_OF_LIVING: 1 }, pos: { all: 0.95, tag: { ECONOMY: 1.25, COST_OF_LIVING: 1.15 } },
+      minus: ['Coup Scar', 'Starts the campaign with 2 less caucus unity. Coup-scar drag: your gains land 5% weaker and setbacks hit 5% harder.'], neg: { all: 1.05 } },
     { id: 'tanya_plibersek', name: 'Tanya Plibersek', party: 'ALP', inc: false, votes0: 42, mates: ['Jason Clare'], deb: 2, pp: 3, unityAdj: 0,
-      plus: ['Inner-city firewall', 'Debate skill 2; +3 Political Power a turn; Greens preferences +3; health (+25%) and inner-metro (+20%) choices land harder.'], pf: { grn: 3 }, pos: { all: 0.85, tag: { HEALTH: 1.25 }, r: { IN: 1.2 } },
-      minus: ['Resource-state friction', 'Setbacks in WA and Queensland hit 20% harder. Factional crosswinds: your gains land 15% weaker and setbacks hit 18% harder.'],
+      plus: ['Inner-City Firewall', 'Debate skill 2; +3 Political Power a turn; Greens preferences +3; health (+25%) and inner-metro (+20%) choices land harder.'], pf: { grn: 3 }, pos: { all: 0.85, tag: { HEALTH: 1.25 }, r: { IN: 1.2 } },
+      minus: ['Resource-State Friction', 'Setbacks in WA and Queensland hit 20% harder. Factional crosswinds: your gains land 15% weaker and setbacks hit 18% harder.'],
       neg: { all: 1.18, st: { WA: 1.2, QLD: 1.2 } } },
     { id: 'chris_bowen', name: 'Chris Bowen', party: 'ALP', inc: false, mates: ['Mark Butler'], deb: 1, pp: 0, unityAdj: 0, spill: 'bowen',
-      plus: ['COP31 statesman', '+1 on energy and security checks; +4 Political Power a turn while the clean-energy boom is on.'], pos: { all: 0.95 },
+      plus: ['COP31 Statesman', '+1 on energy and security checks; +4 Political Power a turn while the clean-energy boom is on.'], pos: { all: 0.95 },
       debTag: { ENERGY: 1, NATIONAL_SECURITY: 1 }, ppSpirit: { FUTURE_MADE_IN_AUSTRALIA_BOOM: 4 },
-      minus: ['Power-bill lightning rod', 'Energy setbacks hit 35% harder in provincial and rural seats; tax-scare setbacks hit twice as hard. Power-bill backlash: your gains land 5% weaker and setbacks hit 5% harder.'],
+      minus: ['Power-Bill Lightning Rod', 'Energy setbacks hit 35% harder in provincial and rural seats; tax-scare setbacks hit twice as hard. Power-bill backlash: your gains land 5% weaker and setbacks hit 5% harder.'],
       neg: { all: 1.05, tagR: { ENERGY: { RUR: 1.35, PROV: 1.35 } }, tag: { TAX: 2 } } },
     { id: 'angus_taylor', name: 'Angus Taylor', party: 'LNP', inc: true, mates: ['Jane Hume', 'Matt Canavan'], deb: 2, pp: 4, unity: 68,
-      plus: ['Inflation hawk', '+4 Political Power a turn; +1 on economy checks.'], pos: { all: 0.8 }, debTag: { ECONOMY: 1, COST_OF_LIVING: 1 },
-      minus: ['Two-front squeeze', 'Setbacks in inner-metro and rural seats hit 15% harder. Honeymoon wobble: your gains land 20% weaker and setbacks hit 25% harder.'], neg: { all: 1.25, r: { IN: 1.15, RUR: 1.15 } } },
+      plus: ['Inflation Hawk', '+4 Political Power a turn; +1 on economy checks.'], pos: { all: 0.8 }, debTag: { ECONOMY: 1, COST_OF_LIVING: 1 },
+      minus: ['Two-Front Squeeze', 'Setbacks in inner-metro and rural seats hit 15% harder. Honeymoon wobble: your gains land 20% weaker and setbacks hit 25% harder.'], neg: { all: 1.25, r: { IN: 1.15, RUR: 1.15 } } },
     { id: 'andrew_hastie', name: 'Andrew Hastie', party: 'LNP', inc: false, mates: ['Jacinta Nampijinpa Price', 'Matt Canavan'], deb: 2, pp: 2, unityAdj: 0,
-      plus: ['Sovereign right surge', '+2 Political Power a turn; One Nation preferences flow 4 points more strongly to the Coalition.'], pos: { all: 0.8 }, pf: { on: 4 },
-      minus: ['Inner-metro alienation', 'Inner-metro setbacks hit 30% harder; teal-seat preferences 3 points weaker. Hard-man image problem: your gains land 20% weaker and setbacks hit 25% harder.'], neg: { all: 1.25, r: { IN: 1.3 } }, pfMinus: { ind: -3 } },
+      plus: ['Sovereign Right Surge', '+2 Political Power a turn; One Nation preferences flow 4 points more strongly to the Coalition.'], pos: { all: 0.8 }, pf: { on: 4 },
+      minus: ['Inner-Metro Alienation', 'Inner-metro setbacks hit 30% harder; teal-seat preferences 3 points weaker. Hard-man image problem: your gains land 20% weaker and setbacks hit 25% harder.'], neg: { all: 1.25, r: { IN: 1.3 } }, pfMinus: { ind: -3 } },
     { id: 'josh_frydenberg', name: 'Josh Frydenberg', party: 'LNP', inc: false, votes0: 42, mates: ['Jane Hume', 'Matt Canavan'], deb: 2, pp: 3, unityAdj: 0,
-      plus: ['Blue-ribbon rebuild', '+3 Political Power a turn; teal-seat preferences 3 points stronger; economy (+25%) and inner-metro (+20%) gains land harder; +1 on economy checks.'], pf: { ind: 3 }, debTag: { ECONOMY: 1 }, pos: { all: 0.8, tag: { ECONOMY: 1.25 }, r: { IN: 1.2 } },
-      minus: ['Nationals restlessness', 'Rural setbacks hit 20% harder. Kooyong-defeat shadow: your gains land 20% weaker and setbacks hit 25% harder.'], neg: { all: 1.25, r: { RUR: 1.2 } } },
+      plus: ['Blue-Ribbon Rebuild', '+3 Political Power a turn; teal-seat preferences 3 points stronger; economy (+25%) and inner-metro (+20%) gains land harder; +1 on economy checks.'], pf: { ind: 3 }, debTag: { ECONOMY: 1 }, pos: { all: 0.8, tag: { ECONOMY: 1.25 }, r: { IN: 1.2 } },
+      minus: ['Nationals Restlessness', 'Rural setbacks hit 20% harder. Kooyong-defeat shadow: your gains land 20% weaker and setbacks hit 25% harder.'], neg: { all: 1.25, r: { RUR: 1.2 } } },
     { id: 'tim_wilson', name: 'Tim Wilson', party: 'LNP', inc: false, mates: ['Julian Leeser', 'Matt Canavan'], deb: 1, pp: 2, unityAdj: -6, spill: 'wilson',
-      plus: ['Teal-belt reclaimer', '+2 Political Power a turn; teal-seat preferences 3 points stronger; clean costings add 2 momentum.'], pos: { all: 0.95 }, pf: { ind: 3 }, pboBonus: 2,
-      minus: ['Nationals friction', 'Starts with 6 less unity; rural setbacks hit 25% harder. Careerist-rebel baggage: your gains land 5% weaker and setbacks hit 5% harder.'], neg: { all: 1.05, r: { RUR: 1.25 } } },
+      plus: ['Teal-Belt Reclaimer', '+2 Political Power a turn; teal-seat preferences 3 points stronger; clean costings add 2 momentum.'], pos: { all: 0.95 }, pf: { ind: 3 }, pboBonus: 2,
+      minus: ['Nationals Friction', 'Starts with 6 less unity; rural setbacks hit 25% harder. Careerist-rebel baggage: your gains land 5% weaker and setbacks hit 5% harder.'], neg: { all: 1.05, r: { RUR: 1.25 } } },
     { id: 'pauline_hanson', name: 'Pauline Hanson', party: 'ONP', inc: true, mates: ['Barnaby Joyce'], deb: 1, pp: 2, unity: 63,
-      plus: ['Hanson–Joyce ticket', '+2 Political Power a turn; the joint bush rally tour is unlocked.'], pos: { all: 0.7 }, rally: true,
-      minus: ['Two alphas', 'Unity drifts down 0.9 a turn, and each week brings a 24% chance of an off-message clash on the trail. Outrage-cycle fatigue: your gains land 30% weaker and setbacks hit 43% harder.'], neg: { all: 1.43 }, unityDrift: -0.9, clash: 0.24 },
+      plus: ['Hanson–Joyce Ticket', '+2 Political Power a turn; the joint bush rally tour is unlocked.'], pos: { all: 0.7 }, rally: true,
+      minus: ['Two Alphas', 'Unity drifts down 0.9 a turn, and each week brings a 24% chance of an off-message clash on the trail. Outrage-cycle fatigue: your gains land 30% weaker and setbacks hit 43% harder.'], neg: { all: 1.43 }, unityDrift: -0.9, clash: 0.24 },
     { id: 'barnaby_joyce', name: 'Barnaby Joyce', party: 'ONP', inc: false, mates: ['Pauline Hanson'], deb: 0, pp: 2, unityAdj: -18, votes0: 38, unityDrift: -1, clash: 0.25, damp: 0.85,
-      plus: ['New England kingmaker', '+2 Political Power a turn from rural donors; starts the spill on 38%.'],
-      minus: ['Founder schism', 'Starts with 18 less unity (10 back with Hanson’s blessing); unity drifts down 1 a turn; 25% weekly clash chance; choices move your vote 15% less; city setbacks hit harder.'], schism: 10, neg: { r: { IN: 1.4, OUT: 1.25 } } },
+      plus: ['New England Kingmaker', '+2 Political Power a turn from rural donors; starts the spill on 38%.'],
+      minus: ['Founder Schism', 'Starts with 18 less unity (10 back with Hanson’s blessing); unity drifts down 1 a turn; 25% weekly clash chance; choices move your vote 15% less; city setbacks hit harder.'], schism: 10, neg: { r: { IN: 1.4, OUT: 1.25 } } },
     { id: 'malcolm_roberts', name: 'Malcolm Roberts', party: 'ONP', inc: false, mates: ['Tyron Whitten'], deb: 0, pp: 0, unityAdj: -18, schism: 8, votes0: 34, unityDrift: -1.5, damp: 0.72,
-      plus: ['Grassroots purity', 'No extra Political Power; loyal to the Queensland Senate base.'],
-      minus: ['Unvetted ticket', 'Spill starts on 34%; −18 unity (8 back with Hanson’s blessing); unity drifts down 1.5 a turn; choices move your vote 28% less; scandals hit 2.5× as hard; Coalition preferences 4 points weaker.'], neg: { tag: { CRISIS: 2.5 }, r: { OUT: 1.35, IN: 1.4 } }, pfMinus: { on: -4 } }
+      plus: ['Grassroots Purity', 'No extra Political Power; loyal to the Queensland Senate base.'],
+      minus: ['Unvetted Ticket', 'Spill starts on 34%; −18 unity (8 back with Hanson’s blessing); unity drifts down 1.5 a turn; choices move your vote 28% less; scandals hit 2.5× as hard; Coalition preferences 4 points weaker.'], neg: { tag: { CRISIS: 2.5 }, r: { OUT: 1.35, IN: 1.4 } }, pfMinus: { on: -4 } }
   ];
 
   // ---- national spirits: shared conditions every run starts with. drift: [who, points a turn, seat type?]; who = INC (the government), a party, MAJ (Labor and Coalition)
   const S = (id, n, tier, d, x) => ({ id, n, tier, d, ...x });
   const spirits = {};
   [
-    S('RBA_485_SQUEEZE', '4.85% cash rate and sticky inflation', -2, 'Cost-of-living swings ×1.35; the government loses 0.3 points a turn.', { mult: { COST_OF_LIVING: 1.35 }, drift: [['INC', -0.3]], expandTo: 'RBA_STAGFLATION_CRISIS', reduceTo: 'RBA_RATE_RELIEF_HORIZON', removable: true, grp: 'RBA' }),
-    S('RBA_STAGFLATION_CRISIS', 'Stagflation crisis', -3, 'Cost-of-living swings ×1.65; the government loses 0.5 points a turn.', { mult: { COST_OF_LIVING: 1.65 }, drift: [['INC', -0.5]], reduceTo: 'RBA_485_SQUEEZE', removable: false, grp: 'RBA' }),
-    S('RBA_RATE_RELIEF_HORIZON', 'Rate relief on the horizon', -1, 'Cost-of-living swings ×1.15; the government loses 0.1 points a turn.', { mult: { COST_OF_LIVING: 1.15 }, drift: [['INC', -0.1]], expandTo: 'RBA_485_SQUEEZE', removable: true, grp: 'RBA' }),
-    S('HOUSING_SHORTFALL_400K', 'Housing shortfall and rental squeeze', -2, 'Housing and migration swings ×1.3; One Nation and the Greens gain 0.15 points a turn.', { mult: { HOUSING: 1.3, MIGRATION: 1.3 }, drift: [['ONP', 0.15], ['GRN', 0.15]], expandTo: 'HOUSING_REVOLT', reduceTo: 'HOUSING_ACCORD_TRACTION', removable: true, grp: 'HOUSING' }),
-    S('HOUSING_REVOLT', 'Housing revolt', -3, 'Housing swings ×1.55; One Nation and the Greens gain 0.3 a turn, the majors lose 0.25.', { mult: { HOUSING: 1.55, MIGRATION: 1.55 }, drift: [['ONP', 0.3], ['GRN', 0.3], ['MAJ', -0.25]], reduceTo: 'HOUSING_SHORTFALL_400K', removable: false, grp: 'HOUSING' }),
-    S('HOUSING_ACCORD_TRACTION', 'Housing accord gaining traction', -1, 'Housing swings ×1.1.', { mult: { HOUSING: 1.1, MIGRATION: 1.1 }, expandTo: 'HOUSING_SHORTFALL_400K', removable: true, grp: 'HOUSING' }),
-    S('GRID_TRANSITION_CROSSROADS', 'Energy grid and power-bill crossroads', 0, 'Energy swings ×1.25: every energy call wins one kind of seat and loses another.', { mult: { ENERGY: 1.25 }, expandTo: 'GRID_RELIABILITY_SCARE', reduceTo: 'ENERGY_PRICE_STABILISATION', removable: false, grp: 'GRID' }),
-    S('GRID_RELIABILITY_SCARE', 'Grid reliability scare', -2, 'Energy swings ×1.5; the government loses 0.45 points a turn.', { mult: { ENERGY: 1.5 }, drift: [['INC', -0.45]], reduceTo: 'GRID_TRANSITION_CROSSROADS', removable: false, grp: 'GRID' }),
-    S('ENERGY_PRICE_STABILISATION', 'Power prices stabilising', 1, 'Energy swings ×0.65.', { mult: { ENERGY: 0.65 }, expandTo: 'GRID_TRANSITION_CROSSROADS', removable: true, grp: 'GRID' }),
-    S('FUTURE_MADE_IN_AUSTRALIA_BOOM', 'Clean-energy manufacturing boom', 2, 'Labor gains 0.2 a turn in inner-metro and provincial seats.', { drift: [['ALP', 0.2, 'IN'], ['ALP', 0.2, 'PROV']], removable: true, grp: 'GRID' }),
-    S('ENERGY_ABUNDANCE_RESET', 'Energy abundance reset', 2, 'The Coalition and One Nation gain 0.15 a turn in rural and outer-metro seats.', { drift: [['LNP', 0.15, 'RUR'], ['ONP', 0.15, 'RUR'], ['LNP', 0.15, 'OUT'], ['ONP', 0.1, 'OUT']], removable: true, grp: 'GRID' }),
-    S('MEDICARE_JULY_PACKAGE', 'Bulk-billing expansion', 1, 'Labor gains 0.15 a turn in outer-metro and provincial seats; +1 for the Coalition and One Nation on spending attacks.', { drift: [['ALP', 0.15, 'OUT'], ['ALP', 0.15, 'PROV']], deb: [['LNP', 1, 'ECONOMY'], ['ONP', 1, 'ECONOMY']], expandTo: 'MEDICARE_FORTRESS', reduceTo: 'MEDICARE_GAP_STRAIN', removable: true, grp: 'MEDICARE' }),
-    S('MEDICARE_FORTRESS', 'Medicare fortress', 2, 'Labor gains 0.3 a turn in outer-metro and provincial seats.', { drift: [['ALP', 0.3, 'OUT'], ['ALP', 0.3, 'PROV']], reduceTo: 'MEDICARE_JULY_PACKAGE', removable: false, grp: 'MEDICARE' }),
-    S('MEDICARE_GAP_STRAIN', 'GP gap-fee strain', 0, 'Labor gains 0.05 a turn in outer-metro seats.', { drift: [['ALP', 0.05, 'OUT']], expandTo: 'MEDICARE_JULY_PACKAGE', removable: true, grp: 'MEDICARE' }),
-    S('TAX_AND_PROPERTY_FLASHPOINT', 'Negative gearing and aspiration flashpoint', 0, 'The Coalition gains 0.35 a turn in outer-metro seats and 0.15 in provincial seats.', { drift: [['LNP', 0.35, 'OUT'], ['LNP', 0.15, 'PROV']], expandTo: 'ASPIRATION_BACKLASH', reduceTo: 'TAX_COMPROMISE_SETTLED', removable: true, grp: 'TAX' }),
-    S('ASPIRATION_BACKLASH', 'Aspiration backlash', -2, 'Labor loses 0.55 and the Coalition gains 0.45 a turn in outer-metro seats.', { drift: [['ALP', -0.55, 'OUT'], ['LNP', 0.45, 'OUT']], reduceTo: 'TAX_AND_PROPERTY_FLASHPOINT', removable: false, grp: 'TAX' }),
-    S('TAX_COMPROMISE_SETTLED', 'Tax compromise settled', 0, 'The Coalition gains 0.08 a turn in outer-metro seats.', { drift: [['LNP', 0.08, 'OUT']], removable: true, grp: 'TAX' }),
-    S('THREE_WAY_RIGHT_FRACTURE', 'Fractured right and regional populist surge', 0, 'One Nation preferences 2.5 points weaker to the Coalition; in rural seats One Nation gains 0.3 a turn and the Coalition loses 0.05.', { pf: { on: -2.5 }, drift: [['ONP', 0.3, 'RUR'], ['LNP', -0.05, 'RUR']], expandTo: 'RIGHT_WING_CIVIL_WAR', reduceTo: 'CONSERVATIVE_TRUCE', removable: true, grp: 'RIGHT' }),
-    S('RIGHT_WING_CIVIL_WAR', 'Right-wing civil war', -2, 'One Nation preferences 8.5 points weaker to the Coalition; One Nation gains 0.5 a turn in rural seats.', { pf: { on: -8.5 }, drift: [['ONP', 0.5, 'RUR'], ['LNP', -0.3, 'RUR']], reduceTo: 'THREE_WAY_RIGHT_FRACTURE', removable: false, grp: 'RIGHT' }),
-    S('CONSERVATIVE_TRUCE', 'Conservative truce', 0, 'One Nation preferences 1.5 points weaker to the Coalition.', { pf: { on: -1.5 }, removable: true, grp: 'RIGHT' }),
-    S('NEW_RIGHT_REALIGNMENT', 'New right realignment', 1, 'One Nation has overtaken the Coalition: One Nation gains 0.25 a turn in outer-metro and rural seats.', { drift: [['ONP', 0.25, 'OUT'], ['ONP', 0.25, 'RUR'], ['LNP', -0.2]], removable: false, grp: 'RIGHT' }),
-    S('AUKUS_AND_REGIONAL_DETERRENCE', 'AUKUS and Indo-Pacific deterrence', 1, '+1 for the government on national-security checks.', { deb: [['INC', 1, 'NATIONAL_SECURITY']], expandTo: 'INDO_PACIFIC_FLASHPOINT', reduceTo: 'DEFENCE_REVIEW_DEBATE', removable: true, grp: 'AUKUS' }),
-    S('INDO_PACIFIC_FLASHPOINT', 'Indo-Pacific flashpoint', 0, 'National-security swings ×1.55; +2 for the government on security checks.', { mult: { NATIONAL_SECURITY: 1.55 }, deb: [['INC', 2, 'NATIONAL_SECURITY']], reduceTo: 'AUKUS_AND_REGIONAL_DETERRENCE', removable: false, grp: 'AUKUS' }),
-    S('DEFENCE_REVIEW_DEBATE', 'Defence review debate', 0, 'No incumbency bonus on security.', { removable: true, grp: 'AUKUS' }),
-    S('ANTI_ESTABLISHMENT_CYNICISM', 'Canberra cynicism and minor-party drift', -1, 'Scandal penalties for the majors ×1.25; independents and minor parties 1.2 points stickier.', { gaffe: 1.25, floor: 1.2, expandTo: 'THROW_THE_BUMS_OUT', reduceTo: 'CAUTIOUS_REENGAGEMENT', removable: true, grp: 'CYNIC' }),
-    S('THROW_THE_BUMS_OUT', 'Throw the bums out', -3, 'Scandal penalties ×1.6; independents 2.4 points stickier; the government loses 0.4 a turn.', { gaffe: 1.6, floor: 2.4, drift: [['INC', -0.4]], reduceTo: 'ANTI_ESTABLISHMENT_CYNICISM', removable: false, grp: 'CYNIC' }),
+    S('RBA_485_SQUEEZE', '4.85% Cash Rate and Sticky Inflation', -2, 'Cost-of-living swings ×1.35; the government loses 0.3 points a turn.', { mult: { COST_OF_LIVING: 1.35 }, drift: [['INC', -0.3]], expandTo: 'RBA_STAGFLATION_CRISIS', reduceTo: 'RBA_RATE_RELIEF_HORIZON', removable: true, grp: 'RBA' }),
+    S('RBA_STAGFLATION_CRISIS', 'Stagflation Crisis', -3, 'Cost-of-living swings ×1.65; the government loses 0.5 points a turn.', { mult: { COST_OF_LIVING: 1.65 }, drift: [['INC', -0.5]], reduceTo: 'RBA_485_SQUEEZE', removable: false, grp: 'RBA' }),
+    S('RBA_RATE_RELIEF_HORIZON', 'Rate Relief on the Horizon', -1, 'Cost-of-living swings ×1.15; the government loses 0.1 points a turn.', { mult: { COST_OF_LIVING: 1.15 }, drift: [['INC', -0.1]], expandTo: 'RBA_485_SQUEEZE', removable: true, grp: 'RBA' }),
+    S('HOUSING_SHORTFALL_400K', 'Housing Shortfall and Rental Squeeze', -2, 'Housing and migration swings ×1.3; One Nation and the Greens gain 0.15 points a turn.', { mult: { HOUSING: 1.3, MIGRATION: 1.3 }, drift: [['ONP', 0.15], ['GRN', 0.15]], expandTo: 'HOUSING_REVOLT', reduceTo: 'HOUSING_ACCORD_TRACTION', removable: true, grp: 'HOUSING' }),
+    S('HOUSING_REVOLT', 'Housing Revolt', -3, 'Housing swings ×1.55; One Nation and the Greens gain 0.3 a turn, the majors lose 0.25.', { mult: { HOUSING: 1.55, MIGRATION: 1.55 }, drift: [['ONP', 0.3], ['GRN', 0.3], ['MAJ', -0.25]], reduceTo: 'HOUSING_SHORTFALL_400K', removable: false, grp: 'HOUSING' }),
+    S('HOUSING_ACCORD_TRACTION', 'Housing Accord Gaining Traction', -1, 'Housing swings ×1.1.', { mult: { HOUSING: 1.1, MIGRATION: 1.1 }, expandTo: 'HOUSING_SHORTFALL_400K', removable: true, grp: 'HOUSING' }),
+    S('GRID_TRANSITION_CROSSROADS', 'Energy Grid and Power-Bill Crossroads', 0, 'Energy swings ×1.25: every energy call wins one kind of seat and loses another.', { mult: { ENERGY: 1.25 }, expandTo: 'GRID_RELIABILITY_SCARE', reduceTo: 'ENERGY_PRICE_STABILISATION', removable: false, grp: 'GRID' }),
+    S('GRID_RELIABILITY_SCARE', 'Grid Reliability Scare', -2, 'Energy swings ×1.5; the government loses 0.45 points a turn.', { mult: { ENERGY: 1.5 }, drift: [['INC', -0.45]], reduceTo: 'GRID_TRANSITION_CROSSROADS', removable: false, grp: 'GRID' }),
+    S('ENERGY_PRICE_STABILISATION', 'Power Prices Stabilising', 1, 'Energy swings ×0.65.', { mult: { ENERGY: 0.65 }, expandTo: 'GRID_TRANSITION_CROSSROADS', removable: true, grp: 'GRID' }),
+    S('FUTURE_MADE_IN_AUSTRALIA_BOOM', 'Clean-Energy Manufacturing Boom', 2, 'Labor gains 0.2 a turn in inner-metro and provincial seats.', { drift: [['ALP', 0.2, 'IN'], ['ALP', 0.2, 'PROV']], removable: true, grp: 'GRID' }),
+    S('ENERGY_ABUNDANCE_RESET', 'Energy Abundance Reset', 2, 'The Coalition and One Nation gain 0.15 a turn in rural and outer-metro seats.', { drift: [['LNP', 0.15, 'RUR'], ['ONP', 0.15, 'RUR'], ['LNP', 0.15, 'OUT'], ['ONP', 0.1, 'OUT']], removable: true, grp: 'GRID' }),
+    S('MEDICARE_JULY_PACKAGE', 'Bulk-Billing Expansion', 1, 'Labor gains 0.15 a turn in outer-metro and provincial seats; +1 for the Coalition and One Nation on spending attacks.', { drift: [['ALP', 0.15, 'OUT'], ['ALP', 0.15, 'PROV']], deb: [['LNP', 1, 'ECONOMY'], ['ONP', 1, 'ECONOMY']], expandTo: 'MEDICARE_FORTRESS', reduceTo: 'MEDICARE_GAP_STRAIN', removable: true, grp: 'MEDICARE' }),
+    S('MEDICARE_FORTRESS', 'Medicare Fortress', 2, 'Labor gains 0.3 a turn in outer-metro and provincial seats.', { drift: [['ALP', 0.3, 'OUT'], ['ALP', 0.3, 'PROV']], reduceTo: 'MEDICARE_JULY_PACKAGE', removable: false, grp: 'MEDICARE' }),
+    S('MEDICARE_GAP_STRAIN', 'GP Gap-Fee Strain', 0, 'Labor gains 0.05 a turn in outer-metro seats.', { drift: [['ALP', 0.05, 'OUT']], expandTo: 'MEDICARE_JULY_PACKAGE', removable: true, grp: 'MEDICARE' }),
+    S('TAX_AND_PROPERTY_FLASHPOINT', 'Negative Gearing and Aspiration Flashpoint', 0, 'The Coalition gains 0.35 a turn in outer-metro seats and 0.15 in provincial seats.', { drift: [['LNP', 0.35, 'OUT'], ['LNP', 0.15, 'PROV']], expandTo: 'ASPIRATION_BACKLASH', reduceTo: 'TAX_COMPROMISE_SETTLED', removable: true, grp: 'TAX' }),
+    S('ASPIRATION_BACKLASH', 'Aspiration Backlash', -2, 'Labor loses 0.55 and the Coalition gains 0.45 a turn in outer-metro seats.', { drift: [['ALP', -0.55, 'OUT'], ['LNP', 0.45, 'OUT']], reduceTo: 'TAX_AND_PROPERTY_FLASHPOINT', removable: false, grp: 'TAX' }),
+    S('TAX_COMPROMISE_SETTLED', 'Tax Compromise Settled', 0, 'The Coalition gains 0.08 a turn in outer-metro seats.', { drift: [['LNP', 0.08, 'OUT']], removable: true, grp: 'TAX' }),
+    S('THREE_WAY_RIGHT_FRACTURE', 'Fractured Right and Regional Populist Surge', 0, 'One Nation preferences 2.5 points weaker to the Coalition; in rural seats One Nation gains 0.3 a turn and the Coalition loses 0.05.', { pf: { on: -2.5 }, drift: [['ONP', 0.3, 'RUR'], ['LNP', -0.05, 'RUR']], expandTo: 'RIGHT_WING_CIVIL_WAR', reduceTo: 'CONSERVATIVE_TRUCE', removable: true, grp: 'RIGHT' }),
+    S('RIGHT_WING_CIVIL_WAR', 'Right-Wing Civil War', -2, 'One Nation preferences 8.5 points weaker to the Coalition; One Nation gains 0.5 a turn in rural seats.', { pf: { on: -8.5 }, drift: [['ONP', 0.5, 'RUR'], ['LNP', -0.3, 'RUR']], reduceTo: 'THREE_WAY_RIGHT_FRACTURE', removable: false, grp: 'RIGHT' }),
+    S('CONSERVATIVE_TRUCE', 'Conservative Truce', 0, 'One Nation preferences 1.5 points weaker to the Coalition.', { pf: { on: -1.5 }, removable: true, grp: 'RIGHT' }),
+    S('NEW_RIGHT_REALIGNMENT', 'New Right Realignment', 1, 'One Nation has overtaken the Coalition: One Nation gains 0.25 a turn in outer-metro and rural seats.', { drift: [['ONP', 0.25, 'OUT'], ['ONP', 0.25, 'RUR'], ['LNP', -0.2]], removable: false, grp: 'RIGHT' }),
+    S('AUKUS_AND_REGIONAL_DETERRENCE', 'AUKUS and Indo-Pacific Deterrence', 1, '+1 for the government on national-security checks.', { deb: [['INC', 1, 'NATIONAL_SECURITY']], expandTo: 'INDO_PACIFIC_FLASHPOINT', reduceTo: 'DEFENCE_REVIEW_DEBATE', removable: true, grp: 'AUKUS' }),
+    S('INDO_PACIFIC_FLASHPOINT', 'Indo-Pacific Flashpoint', 0, 'National-security swings ×1.55; +2 for the government on security checks.', { mult: { NATIONAL_SECURITY: 1.55 }, deb: [['INC', 2, 'NATIONAL_SECURITY']], reduceTo: 'AUKUS_AND_REGIONAL_DETERRENCE', removable: false, grp: 'AUKUS' }),
+    S('DEFENCE_REVIEW_DEBATE', 'Defence Review Debate', 0, 'No incumbency bonus on security.', { removable: true, grp: 'AUKUS' }),
+    S('ANTI_ESTABLISHMENT_CYNICISM', 'Canberra Cynicism and Minor-Party Drift', -1, 'Scandal penalties for the majors ×1.25; independents and minor parties 1.2 points stickier.', { gaffe: 1.25, floor: 1.2, expandTo: 'THROW_THE_BUMS_OUT', reduceTo: 'CAUTIOUS_REENGAGEMENT', removable: true, grp: 'CYNIC' }),
+    S('THROW_THE_BUMS_OUT', 'Throw the Bums Out', -3, 'Scandal penalties ×1.6; independents 2.4 points stickier; the government loses 0.4 a turn.', { gaffe: 1.6, floor: 2.4, drift: [['INC', -0.4]], reduceTo: 'ANTI_ESTABLISHMENT_CYNICISM', removable: false, grp: 'CYNIC' }),
     // momentum spirits: won and lost by the player's own campaign (not part of the starting set)
-    S('CAMPAIGN_WAVE', 'Your campaign is a wave', 2, 'Sustained momentum: you gain 0.2 points a turn. It breaks if momentum falls to 2 or less.', { drift: [['ME', 0.4]], removable: true, grp: 'WAVE', own: true }),
-    S('CAMPAIGN_FREEFALL', 'Your campaign is in freefall', -2, 'Sustained bad news: you lose 0.2 points a turn until momentum recovers to −1 or better.', { drift: [['ME', -0.4]], removable: true, grp: 'WAVE', own: true }),
-    S('CAUTIOUS_REENGAGEMENT', 'Cautious re-engagement', 0, 'Scandal penalties ×1.05.', { gaffe: 1.05, removable: true, grp: 'CYNIC' })
+    S('CAMPAIGN_WAVE', 'Your Campaign Is a Wave', 2, 'Sustained momentum: you gain 0.2 points a turn. It breaks if momentum falls to 2 or less.', { drift: [['ME', 0.4]], removable: true, grp: 'WAVE', own: true }),
+    S('CAMPAIGN_FREEFALL', 'Your Campaign Is in Freefall', -2, 'Sustained bad news: you lose 0.2 points a turn until momentum recovers to −1 or better.', { drift: [['ME', -0.4]], removable: true, grp: 'WAVE', own: true }),
+    S('CAUTIOUS_REENGAGEMENT', 'Cautious Re-Engagement', 0, 'Scandal penalties ×1.05.', { gaffe: 1.05, removable: true, grp: 'CYNIC' })
   ].forEach(x => { spirits[x.id] = x; });
   const startSpirits = ['RBA_485_SQUEEZE', 'HOUSING_SHORTFALL_400K', 'GRID_TRANSITION_CROSSROADS', 'MEDICARE_JULY_PACKAGE', 'TAX_AND_PROPERTY_FLASHPOINT', 'THREE_WAY_RIGHT_FRACTURE', 'AUKUS_AND_REGIONAL_DETERRENCE', 'ANTI_ESTABLISHMENT_CYNICISM'];
 
   // ---- Political Power decisions
   const decisions = [
-    { id: 'DEC_MORTGAGE_BLITZ', n: 'Outer-suburbs digital blitz', cost: 30, cd: 3, max: 3, d: '+1.2 in outer-metro seats; helps clear the housing shortfall.', e: { r: { OUT: 1.2 }, f: ['MORTGAGE_BLITZ'] } },
-    { id: 'DEC_UNITY_SUMMIT', n: 'Backbench peace summit', cost: 35, cd: 4, max: 3, d: '+16 caucus unity.', e: { u: 16 } },
-    { id: 'DEC_ATTACK_SATURATION', n: 'Attack-ad saturation', cost: 40, cd: 3, max: 3, d: '−1.1 on your strongest rival nationally; costs 5 unity if unity is under 50.', e: { attack: 1.1 } },
-    { id: 'DEC_PREFERENCE_DEAL', n: 'How-to-vote preference deal', cost: 40, cd: 6, max: 2, d: '+2.5 points of preference flow (Greens to Labor, or One Nation to the Coalition), at a cost to caucus unity and swing-seat primary vote; for the Coalition, it also ends the split on the right.', e: { prefDeal: 2.5 } },
-    { id: 'DEC_REGIONAL_CONVOY', n: 'Regional and mining listening convoy', cost: 25, costONP: 15, cd: 3, max: 3, d: '+1.5 in rural seats, +0.8 in provincial seats.', e: { r: { RUR: 1.5, PROV: 0.8 } } },
-    { id: 'DEC_MEDIA_BLITZ', n: 'Breakfast TV and talkback blitz', cost: 25, cd: 2, max: 4, d: '+2 momentum, and +1 to your odds the next time an answer is a gamble.', e: { m: 2, nextBonus: 1 } },
-    { id: 'DEC_FISCAL_RESTRAINT', n: 'Fiscal restraint statement', cost: 35, cd: 6, max: 2, d: 'Turns the 4.85% rates squeeze into rate relief on the horizon; −1 momentum.', e: { m: -1, sp: [['REDUCE', 'RBA_485_SQUEEZE']] } },
-    { id: 'DEC_CYNICISM_RESET', n: 'Integrity and policy charter', cost: 35, cd: 6, max: 2, d: 'Eases Canberra cynicism; +8 unity.', e: { u: 8, sp: [['REDUCE', 'ANTI_ESTABLISHMENT_CYNICISM'], ['REDUCE', 'THROW_THE_BUMS_OUT']] } },
-    { id: 'DEC_ALP_DELIVERY', party: 'ALP', n: 'Medicare and PBS bulk-billing blitz', cost: 35, cd: 4, max: 2, d: '+1.0 in provincial and outer-metro seats; turns the bulk-billing expansion into a Medicare fortress.', e: { r: { PROV: 1, OUT: 1 }, sp: [['EXPAND', 'MEDICARE_JULY_PACKAGE']] } },
-    { id: 'DEC_LNP_NATS_PACT', party: 'LNP', n: 'Joint Coalition regional infrastructure pact', cost: 25, cd: 5, max: 2, d: '+12 unity; +1.4 for the Coalition and −0.6 for One Nation in rural seats.', e: { u: 12, r: { RUR: { LNP: 1.4, ONP: -0.6 } } } },
-    { id: 'DEC_ONP_VETTING_SWEEP', party: 'ONP', n: 'Emergency candidate vetting sweep', cost: 25, cd: 5, max: 2, d: 'Shields you from candidate scandals for 5 turns.', e: { shield: 5 } },
-    { id: 'DEC_ONP_JOYCE_RALLY', party: 'ONP', rally: true, n: 'Joint bush rally tour', cost: 30, cd: 3, max: 3, d: '+2.0 in rural seats, +1.0 in Queensland and NSW, +2 momentum.', e: { r: { RUR: 2 }, s: { QLD: 1, NSW: 1 }, m: 2 } }
+    { id: 'DEC_MORTGAGE_BLITZ', n: 'Outer-Suburbs Digital Blitz', cost: 30, cd: 3, max: 3, d: '+1.2 in outer-metro seats; helps clear the housing shortfall.', e: { r: { OUT: 1.2 }, f: ['MORTGAGE_BLITZ'] } },
+    { id: 'DEC_UNITY_SUMMIT', n: 'Backbench Peace Summit', cost: 35, cd: 4, max: 3, d: '+16 caucus unity.', e: { u: 16 } },
+    { id: 'DEC_ATTACK_SATURATION', n: 'Attack-Ad Saturation', cost: 40, cd: 3, max: 3, d: '−1.1 on your strongest rival nationally; costs 5 unity if unity is under 50.', e: { attack: 1.1 } },
+    { id: 'DEC_PREFERENCE_DEAL', n: 'How-to-Vote Preference Deal', cost: 40, cd: 6, max: 2, d: '+2.5 points of preference flow (Greens to Labor, or One Nation to the Coalition), at a cost to caucus unity and swing-seat primary vote; for the Coalition, it also ends the split on the right.', e: { prefDeal: 2.5 } },
+    { id: 'DEC_REGIONAL_CONVOY', n: 'Regional and Mining Listening Convoy', cost: 25, costONP: 15, cd: 3, max: 3, d: '+1.5 in rural seats, +0.8 in provincial seats.', e: { r: { RUR: 1.5, PROV: 0.8 } } },
+    { id: 'DEC_MEDIA_BLITZ', n: 'Breakfast TV and Talkback Blitz', cost: 25, cd: 2, max: 4, d: '+2 momentum, and +1 to your odds the next time an answer is a gamble.', e: { m: 2, nextBonus: 1 } },
+    { id: 'DEC_FISCAL_RESTRAINT', n: 'Fiscal Restraint Statement', cost: 35, cd: 6, max: 2, d: 'Turns the 4.85% rates squeeze into rate relief on the horizon; −1 momentum.', e: { m: -1, sp: [['REDUCE', 'RBA_485_SQUEEZE']] } },
+    { id: 'DEC_CYNICISM_RESET', n: 'Integrity and Policy Charter', cost: 35, cd: 6, max: 2, d: 'Eases Canberra cynicism; +8 unity.', e: { u: 8, sp: [['REDUCE', 'ANTI_ESTABLISHMENT_CYNICISM'], ['REDUCE', 'THROW_THE_BUMS_OUT']] } },
+    { id: 'DEC_ALP_DELIVERY', party: 'ALP', n: 'Medicare and PBS Bulk-Billing Blitz', cost: 35, cd: 4, max: 2, d: '+1.0 in provincial and outer-metro seats; turns the bulk-billing expansion into a Medicare fortress.', e: { r: { PROV: 1, OUT: 1 }, sp: [['EXPAND', 'MEDICARE_JULY_PACKAGE']] } },
+    { id: 'DEC_LNP_NATS_PACT', party: 'LNP', n: 'Joint Coalition Regional Infrastructure Pact', cost: 25, cd: 5, max: 2, d: '+12 unity; +1.4 for the Coalition and −0.6 for One Nation in rural seats.', e: { u: 12, r: { RUR: { LNP: 1.4, ONP: -0.6 } } } },
+    { id: 'DEC_ONP_VETTING_SWEEP', party: 'ONP', n: 'Emergency Candidate Vetting Sweep', cost: 25, cd: 5, max: 2, d: 'Shields you from candidate scandals for 5 turns.', e: { shield: 5 } },
+    { id: 'DEC_ONP_JOYCE_RALLY', party: 'ONP', rally: true, n: 'Joint Bush Rally Tour', cost: 30, cd: 3, max: 3, d: '+2.0 in rural seats, +1.0 in Queensland and NSW, +2 momentum.', e: { r: { RUR: 2 }, s: { QLD: 1, NSW: 1 }, m: 2 } }
   ];
 
   // ---- leadership spill cards (challengers only). Turn S4 ends with the party-room ballot: under 50% and the challenge fails.
   const spill = [
     // Labor, generic (Jim Chalmers, Tanya Plibersek)
-    { id: 'ALP_SPILL_1', party: 'ALP', turn: 1, t: 'Shadows over the Lodge', q: 'Internal polling has Labor bleeding outer-suburban mortgage seats while progressive voters drift to the Greens and teals. What case do you make to colleagues for a spill against the Prime Minister?', opts: [
+    { id: 'ALP_SPILL_1', party: 'ALP', turn: 1, t: 'Shadows Over the Lodge', q: 'Internal polling has Labor bleeding outer-suburban mortgage seats while progressive voters drift to the Greens and teals. What case do you make to colleagues for a spill against the Prime Minister?', opts: [
       { x: 'Argue the big majority is built on sand without a sharp economic reset.', e: { v: 3, u: 2, m: 1, o: 0.3 }, h: 'Challenger warns caucus the majority is softer than it looks' },
       { x: 'Argue the government has lost touch with families crushed by rents, power bills and rates.', e: { v: 6, u: -6, m: 2, r: { OUT: 0.6 }, o: -0.4 }, h: 'Leadership camp goes for the jugular on cost of living' },
       { x: 'Pitch bold reform on climate, housing and workers’ rights instead of managing decline.', e: { v: 2, u: -4, pp: 10, r: { IN: 0.8, RUR: -0.6 } }, h: 'Reform pitch thrills the Left, worries the regions' }] },
-    { id: 'ALP_SPILL_2', party: 'ALP', turn: 2, t: 'The sub-faction numbers game', q: 'NSW Right, Victorian Right and National Left convenors want assurances before they deliver their blocs.', opts: [
+    { id: 'ALP_SPILL_2', party: 'ALP', turn: 2, t: 'The Sub-Faction Numbers Game', q: 'NSW Right, Victorian Right and National Left convenors want assurances before they deliver their blocs.', opts: [
       { x: 'Cut a binding portfolio-and-policy deal with the rival faction’s heavyweights.', e: { v: 8, u: 4, f: ['FACTIONAL_IOU'] }, h: 'Factional deal locks in a bloc, at a price' },
       { x: 'Offer broad Cabinet representation without rigid policy vetoes.', e: { v: 4, u: 2, pp: 5 }, h: 'Big-tent offer wins cautious support' },
       { x: 'Bypass the factional bosses and appeal straight to marginal-seat MPs.', e: { v: 1, u: -8, m: 2, o: 0.8 }, h: 'Challenger goes over the heads of the factions' }] },
-    { id: 'ALP_SPILL_3', party: 'ALP', turn: 3, t: 'Midnight leaks to the gallery', q: 'Loyalists are briefing that the challenge is reckless vanity. Your camp holds damaging marginal-seat tracking.', opts: [
+    { id: 'ALP_SPILL_3', party: 'ALP', turn: 3, t: 'Midnight Leaks to the Gallery', q: 'Loyalists are briefing that the challenge is reckless vanity. Your camp holds damaging marginal-seat tracking.', opts: [
       { x: 'Leak the marginal-seat tracking to the press gallery before caucus meets.', e: { v: 5, u: -7, o: -0.8, f: ['LEAKED_INTERNAL_POLLING'] }, h: 'Leaked tracking shows Labor marginals in peril' },
       { x: 'Refuse to leak; hold a disciplined press conference praising the PM while pitching renewal.', e: { v: 2, u: 6, m: 1 }, h: 'Challenger takes the high road' },
       { x: 'Challenge the PM to an open policy pitch in the caucus room.', e: { v: 3, u: 1, pp: 5 }, h: 'Caucus to hear rival pitches' }] },
-    { id: 'ALP_SPILL_4', party: 'ALP', turn: 4, ballot: true, t: 'The caucus spill motion', q: 'The spill motion is on. Caucus votes by secret ballot after your final pitch. You need 50%.', opts: [
+    { id: 'ALP_SPILL_4', party: 'ALP', turn: 4, ballot: true, t: 'The Caucus Spill Motion', q: 'The spill motion is on. Caucus votes by secret ballot after your final pitch. You need 50%.', opts: [
       { x: 'Make a laser-focused pitch on holding the outer suburbs against One Nation and the Coalition.', e: { v: 4, r: { OUT: 0.6 }, m: 1 }, h: 'Final pitch: hold the suburbs' },
       { x: 'Pitch a bold progressive agenda to win back the inner city and inspire the base.', e: { v: 3, r: { IN: 0.7 }, pf: { grn: 2 } }, h: 'Final pitch: a progressive reset' },
       { x: 'Make an emotional appeal to party unity, pledging no retribution.', e: { v: 2, u: 8, pp: 10 }, h: 'Final pitch: no retribution' }] },
-    { id: 'ALP_SPILL_5', party: 'ALP', turn: 5, t: 'The new ministry', q: 'You have the numbers. How do you shape the new ministry before the campaign begins?', opts: [
+    { id: 'ALP_SPILL_5', party: 'ALP', turn: 5, t: 'The New Ministry', q: 'You have the numbers. How do you shape the new ministry before the campaign begins?', opts: [
       { x: 'Keep Richard Marles as deputy and retain senior loyalists of the former PM.', e: { u: 15, o: 0.5 }, h: 'New PM keeps the old guard close' },
       { x: 'Stack Cabinet with allies and sideline the old guard.', e: { u: -12, pp: 20 }, h: 'Night of the long knives in Canberra' },
       { x: 'Announce an immediate cost-of-living and energy mini-statement.', e: { o: 1, m: 2, u: 4 }, h: 'New PM hits the ground running on bills' }] },
 
     // Labor, Chris Bowen
-    { id: 'ALP_BOWEN_SPILL_1', party: 'ALP', cands: ['chris_bowen'], turn: 1, t: 'Reformist nerve or small-target drift', q: 'You are weighing a challenge built on energy and economic transformation. What is the opening case?', opts: [
+    { id: 'ALP_BOWEN_SPILL_1', party: 'ALP', cands: ['chris_bowen'], turn: 1, t: 'Reformist Nerve or Small-Target Drift', q: 'You are weighing a challenge built on energy and economic transformation. What is the opening case?', opts: [
       { x: 'Argue that Labor wins when it leads bold economic and energy change, not from a defensive crouch.', e: { v: 4, u: 2, m: 2, r: { IN: 0.5 } }, h: 'Energy minister pitches a braver Labor' },
       { x: 'Lean on your Western Sydney base: you know how to hold the outer suburbs.', e: { v: 5, u: -2, r: { OUT: 0.7 }, s: { NSW: 0.5 } }, h: 'McMahon MP sells his heartland credentials' },
       { x: 'Argue caution on power bills and housing has left Labor exposed: time for a handover.', e: { v: 6, u: -7, o: -0.5, m: 2 }, h: 'Generational-change push rattles the government' }] },
-    { id: 'ALP_BOWEN_SPILL_2', party: 'ALP', cands: ['chris_bowen'], turn: 2, t: 'The Right–Left pact', q: 'The Left will back you, for a price. Mark Butler is ready to run your numbers.', opts: [
+    { id: 'ALP_BOWEN_SPILL_2', party: 'ALP', cands: ['chris_bowen'], turn: 2, t: 'The Right–Left Pact', q: 'The Left will back you, for a price. Mark Butler is ready to run your numbers.', opts: [
       { x: 'Sign a binding climate-and-renewables charter with the Left and give Mark Butler campaign control.', e: { v: 8, u: 4, f: ['CLIMATE_PURIST_PLEDGE'] }, h: 'Climate charter seals Left support' },
       { x: 'Offer broad Left representation in Cabinet without policy vetoes.', e: { v: 4, u: 2, pp: 8 }, h: 'Cabinet seats on offer for the Left' },
       { x: 'Run purely on NSW and Queensland marginal survival and tell the Left to fall in line.', e: { v: 1, u: -9, r: { OUT: 0.6, IN: -0.6 } }, h: 'Challenger snubs the Left' }] },
-    { id: 'ALP_BOWEN_SPILL_3', party: 'ALP', cands: ['chris_bowen'], turn: 3, t: 'Power-bill attack ads', q: 'Opposition ads are hammering you on power bills just as caucus wavers.', opts: [
+    { id: 'ALP_BOWEN_SPILL_3', party: 'ALP', cands: ['chris_bowen'], turn: 3, t: 'Power-Bill Attack Ads', q: 'Opposition ads are hammering you on power bills just as caucus wavers.', opts: [
       { x: 'Unveil a $500 household battery and bill-relief blitz to turn energy into a weapon.', e: { v: 4, m: 2, r: { OUT: 0.6 }, pp: -5 }, tag: 'ENERGY', h: 'Battery rebate blitz lands mid-challenge' },
       { x: 'Stay off TV, work the phones and let Mark Butler run the count.', e: { v: 5, u: 4 }, h: 'Quiet numbers operation gathers pace' },
       { x: 'Attack the Coalition’s nuclear and coal costings on breakfast television.', e: { v: 2, m: 2, n: { LNP: -0.4 } }, h: 'Challenger takes the fight to the Opposition' }] },
-    { id: 'ALP_BOWEN_SPILL_4', party: 'ALP', cands: ['chris_bowen'], turn: 4, ballot: true, t: 'The caucus ballot', q: 'The ballot is called. One last pitch to the room. You need 50%.', opts: [
+    { id: 'ALP_BOWEN_SPILL_4', party: 'ALP', cands: ['chris_bowen'], turn: 4, ballot: true, t: 'The Caucus Ballot', q: 'The ballot is called. One last pitch to the room. You need 50%.', opts: [
       { x: 'Promise to hold Western Sydney and turn the clean-energy push into lower bills.', e: { v: 4, r: { OUT: 0.5, IN: 0.5 }, m: 1 }, h: 'Final pitch: bills down, seats held' },
       { x: 'Promise the sharpest economic and climate contrast in a generation.', e: { v: 4, r: { IN: 0.8 }, pf: { grn: 2 } }, h: 'Final pitch: a real contest of ideas' },
       { x: 'Pledge zero retribution and a united front from the moment the ballot closes.', e: { v: 2, u: 8, pp: 10 }, h: 'Final pitch: unity first' }] },
-    { id: 'ALP_BOWEN_SPILL_5', party: 'ALP', cands: ['chris_bowen'], turn: 5, t: 'Forming the ministry', q: 'You have won. Who goes where?', opts: [
+    { id: 'ALP_BOWEN_SPILL_5', party: 'ALP', cands: ['chris_bowen'], turn: 5, t: 'Forming the Ministry', q: 'You have won. Who goes where?', opts: [
       { x: 'Keep Jim Chalmers as Treasurer and Richard Marles in Defence for continuity.', e: { u: 16, o: 0.5, sp: [['REDUCE', 'RBA_485_SQUEEZE']] }, h: 'Continuity ministry calms markets' },
       { x: 'Promote loyal reformers into Treasury and Energy and make Mark Butler deputy.', e: { u: -10, pp: 18, m: 2 }, h: 'New PM remakes the frontbench' },
       { x: 'Unveil a cost-of-living and power-bill mini-package on day one.', e: { r: { OUT: 0.9, PROV: 0.6 }, u: 4, m: 2 }, h: 'Day-one bill relief from the new PM' }] },
 
     // Coalition, generic (Andrew Hastie, Josh Frydenberg)
-    { id: 'LNP_SPILL_1', party: 'LNP', turn: 1, t: 'Crossroads in the party room', q: 'The Coalition is stuck in the 30s on seats and One Nation is surging. What is your case for change?', opts: [
+    { id: 'LNP_SPILL_1', party: 'LNP', turn: 1, t: 'Crossroads in the Party Room', q: 'The Coalition is stuck in the 30s on seats and One Nation is surging. What is your case for change?', opts: [
       { x: 'Argue half-measures can’t win: the party must pick a clear lane and fight.', e: { v: 4, u: -2, m: 2, o: 0.4 }, h: 'Challenger demands a clear lane' },
       { x: 'Argue the cities walked away because the party stopped listening to aspirational Australia.', e: { v: 3, u: -5, r: { IN: { LNP: 0.9 }, RUR: { ONP: 0.4 } } }, h: 'Pitch to win back the cities' },
       { x: 'Argue working voters are defecting to One Nation because the party has been timid on energy and borders.', e: { v: 5, u: -5, r: { OUT: { LNP: 0.7, ONP: -0.5 }, IN: { LNP: -0.6 } } }, h: 'Challenger targets One Nation’s surge' }] },
-    { id: 'LNP_SPILL_2', party: 'LNP', turn: 2, t: 'The Nationals’ ultimatum', q: 'Nationals leader Matt Canavan wants commitments before his party room supports a new Coalition leader.', opts: [
+    { id: 'LNP_SPILL_2', party: 'LNP', turn: 2, t: 'The Nationals’ Ultimatum', q: 'Nationals leader Matt Canavan wants commitments before his party room supports a new Coalition leader.', opts: [
       { x: 'Sign a binding regional energy and infrastructure pact with the Nationals.', e: { v: 7, u: 5, r: { RUR: 0.8 }, n: { ONP: -0.5 }, f: ['FACTIONAL_IOU'] }, h: 'Regional pact keeps the Nationals onside' },
       { x: 'Guarantee the usual Nationals portfolio share while keeping climate policy under review.', e: { v: 4, u: 3, pp: 5 }, h: 'Portfolio guarantee for the Nationals' },
       { x: 'Tell the Nationals the Liberals will set their own metropolitan platform first.', e: { v: 1, u: -10, r: { IN: 1.2, RUR: -0.8 }, n: { ONP: 0.8 } }, h: 'Coalition partners bristle at city-first pitch' }] },
-    { id: 'LNP_SPILL_3', party: 'LNP', turn: 3, t: 'Donors and talkback', q: 'The donors and the talkback hosts both want to hear from you before the vote.', opts: [
+    { id: 'LNP_SPILL_3', party: 'LNP', turn: 3, t: 'Donors and Talkback', q: 'The donors and the talkback hosts both want to hear from you before the vote.', opts: [
       { x: 'Hold closed-door donor briefings promising a disciplined war chest.', e: { v: 4, pp: 15, u: 2 }, h: 'Donors briefed as challenge firms' },
       { x: 'Take the pitch straight to talkback radio and evening TV.', e: { v: 3, m: 2, o: 0.5, u: -3 }, h: 'Challenger goes on air' },
       { x: 'Stay off air and work the phones one-on-one with wavering MPs.', e: { v: 5, u: 4 }, h: 'Phones run hot in the party room' }] },
-    { id: 'LNP_SPILL_4', party: 'LNP', turn: 4, ballot: true, t: 'Secret ballot in the party room', q: 'The party room meets. Final pitch, then the ballot. You need 50%.', opts: [
+    { id: 'LNP_SPILL_4', party: 'LNP', turn: 4, ballot: true, t: 'Secret Ballot in the Party Room', q: 'The party room meets. Final pitch, then the ballot. You need 50%.', opts: [
       { x: 'Promise an energy and borders crusade to win back One Nation voters.', e: { v: 4, o: 0.4, n: { ONP: -0.4 }, m: 1 }, h: 'Final pitch: take back the base' },
       { x: 'Pitch a disciplined economic platform to reclaim suburban families and teal seats.', e: { v: 4, r: { IN: 0.6, OUT: 0.4 } }, h: 'Final pitch: the sensible centre' },
       { x: 'Pledge a united shadow cabinet that keeps Angus Taylor in a senior economic role.', e: { v: 2, u: 8, pp: 10 }, h: 'Final pitch: a broad church' }] },
-    { id: 'LNP_SPILL_5', party: 'LNP', turn: 5, t: 'Rebuilding the alternative government', q: 'You are leader. How do you build the shadow cabinet?', opts: [
+    { id: 'LNP_SPILL_5', party: 'LNP', turn: 5, t: 'Rebuilding the Alternative Government', q: 'You are leader. How do you build the shadow cabinet?', opts: [
       { x: 'Appoint a broad-church shadow cabinet featuring every wing of the Coalition.', e: { u: 15, o: 0.6 }, h: 'Broad church restored' },
       { x: 'Promote ideological loyalists into the economic and energy portfolios.', e: { u: -12, pp: 20 }, h: 'Loyalists rewarded in reshuffle' },
       { x: 'Unveil a five-point power-bill and cost-of-living plan straight away.', e: { o: 1.1, m: 2, u: 4 }, h: 'New leader opens with bill-relief plan' }] },
 
     // Coalition, Tim Wilson
-    { id: 'LNP_WILSON_SPILL_1', party: 'LNP', cands: ['tim_wilson'], turn: 1, t: 'Reclaiming urban Australia', q: 'You won Goldstein back from a teal. Now you want the leadership. What is the pitch?', opts: [
+    { id: 'LNP_WILSON_SPILL_1', party: 'LNP', cands: ['tim_wilson'], turn: 1, t: 'Reclaiming Urban Australia', q: 'You won Goldstein back from a teal. Now you want the leadership. What is the pitch?', opts: [
       { x: 'Argue the party must reclaim aspirational suburban and inner-city Australia with sharp economic reform.', e: { v: 4, r: { IN: 0.8, OUT: 0.4 }, m: 2 }, h: 'Goldstein MP pitches an urban comeback' },
       { x: 'Promise the boldest income-tax, super-for-housing and deregulation agenda in decades.', e: { v: 5, u: 2, r: { OUT: 0.7 }, pp: 5 }, h: 'Tax-and-deregulation pitch wins the dries' },
       { x: 'Argue chasing One Nation has failed: restore modern, mainstream Liberal leadership.', e: { v: 4, u: -8, r: { IN: 1, RUR: -0.6 }, n: { ONP: 0.5 } }, h: 'Moderate challenger takes on the populist turn' }] },
-    { id: 'LNP_WILSON_SPILL_2', party: 'LNP', cands: ['tim_wilson'], turn: 2, t: 'The Coalition agreement', q: 'The Nationals want guarantees before they will work with a city Liberal as Coalition leader.', opts: [
+    { id: 'LNP_WILSON_SPILL_2', party: 'LNP', cands: ['tim_wilson'], turn: 2, t: 'The Coalition Agreement', q: 'The Nationals want guarantees before they will work with a city Liberal as Coalition leader.', opts: [
       { x: 'Guarantee portfolio parity, gas and resources backing and no urban climate mandates on country seats.', e: { v: 8, u: 6, r: { RUR: 0.7 }, f: ['NATS_COALITION_PACT'] }, h: 'Wilson buys peace with the Nationals' },
       { x: 'Offer regional infrastructure and water guarantees, but keep climate policy under Liberal leadership.', e: { v: 3, u: -3, r: { IN: 0.5 } }, h: 'Half a deal for the Nationals' },
       { x: 'Say the Liberals will set their own platform and review the Coalition agreement after the election.', e: { v: 1, u: -14, r: { IN: 1.3, RUR: -1 }, n: { ONP: 0.8 } }, h: 'Coalition agreement put on notice' }] },
-    { id: 'LNP_WILSON_SPILL_3', party: 'LNP', cands: ['tim_wilson'], turn: 3, t: 'Winning over the conservatives', q: 'The conservative wing holds the balance in the party room.', opts: [
+    { id: 'LNP_WILSON_SPILL_3', party: 'LNP', cands: ['tim_wilson'], turn: 3, t: 'Winning Over the Conservatives', q: 'The conservative wing holds the balance in the party room.', opts: [
       { x: 'Offer James Paterson a senior security portfolio and commit to higher defence spending.', e: { v: 7, u: 5, r: { OUT: 0.5 } }, h: 'Security pledge brings conservatives across' },
       { x: 'Pitch a united small-government, lower-tax platform every faction can campaign on.', e: { v: 4, u: 3, pp: 10 }, h: 'Small-government pitch unites the room' },
       { x: 'Promise donors in Melbourne and Sydney you will win back teal-seat fundraising.', e: { v: 2, pp: 15, r: { IN: 0.5 } }, h: 'Wilson courts the donor class' }] },
-    { id: 'LNP_WILSON_SPILL_4', party: 'LNP', cands: ['tim_wilson'], turn: 4, ballot: true, t: 'The party-room ballot', q: 'Final pitch before the ballot. You need 50%.', opts: [
+    { id: 'LNP_WILSON_SPILL_4', party: 'LNP', cands: ['tim_wilson'], turn: 4, ballot: true, t: 'The Party-Room Ballot', q: 'Final pitch before the ballot. You need 50%.', opts: [
       { x: 'Argue that without the cities and outer suburbs the party is in permanent opposition.', e: { v: 4, r: { IN: 0.7, OUT: 0.5 }, m: 2 }, h: 'Final pitch: fight on every front' },
       { x: 'Promise a credible economic alternative that beats Labor on inflation and takes on the teals.', e: { v: 4, r: { IN: 0.8 }, pf: { ind: 2.5 } }, h: 'Final pitch: the inflation fighter' },
       { x: 'Promise Angus Taylor a senior economic role in a unity shadow cabinet.', e: { v: 2, u: 9, pp: 10 }, h: 'Final pitch: unite and win' }] },
-    { id: 'LNP_WILSON_SPILL_5', party: 'LNP', cands: ['tim_wilson'], turn: 5, t: 'The Wilson shadow cabinet', q: 'You are leader. Shape the team.', opts: [
+    { id: 'LNP_WILSON_SPILL_5', party: 'LNP', cands: ['tim_wilson'], turn: 5, t: 'The Wilson Shadow Cabinet', q: 'You are leader. Shape the team.', opts: [
       { x: 'Keep Angus Taylor and Andrew Hastie in senior roles, with Julian Leeser as deputy.', e: { u: 16, o: 0.5, sp: [['REDUCE', 'THREE_WAY_RIGHT_FRACTURE']] }, h: 'Wilson keeps rivals inside the tent' },
       { x: 'Elevate a modern, metropolitan frontbench to signal a clean break.', e: { u: -12, r: { IN: 1.5 }, pf: { ind: 3 }, pp: 12 }, h: 'Generational break on the frontbench' },
       { x: 'Launch a home-ownership, lower-tax and clean-tech charter immediately.', e: { r: { IN: 0.8, OUT: 0.8 }, u: 4, m: 2 }, h: 'Five-point charter launched' }] },
 
     // One Nation (Barnaby Joyce or Malcolm Roberts challenging Pauline Hanson)
-    { id: 'ONP_SPILL_1', party: 'ONP', turn: 1, t: 'Who leads the insurgency?', q: 'One Nation is polling at record highs. Some in the party think its founder should hand over before the election.', opts: [
+    { id: 'ONP_SPILL_1', party: 'ONP', turn: 1, t: 'Who Leads the Insurgency?', q: 'One Nation is polling at record highs. Some in the party think its founder should hand over before the election.', opts: [
       { x: 'Argue One Nation must be led from the House of Representatives to turn polls into seats.', e: { v: 4, u: -3, m: 2, r: { RUR: 0.8 }, n: { LNP: -0.5 } }, h: 'Push for a House-based One Nation leader' },
       { x: 'Argue the party was not built to become Nationals 2.0 and needs uncompromising leadership.', e: { v: 3, u: -4, pp: 10, r: { OUT: 0.6 } }, h: 'Purists stir in One Nation' },
       { x: 'Honour the founder’s legacy while arguing the campaign needs a fresh frontline leader.', e: { v: 2, u: 5, o: 0.4 }, h: 'A respectful challenge in One Nation' }] },
-    { id: 'ONP_SPILL_2', party: 'ONP', turn: 2, t: 'The branches', q: 'State branches want a say before they back a change of leader.', opts: [
+    { id: 'ONP_SPILL_2', party: 'ONP', turn: 2, t: 'The Branches', q: 'State branches want a say before they back a change of leader.', opts: [
       { x: 'Guarantee branch autonomy, candidate vetoes and a big Senate role for Queensland.', e: { v: 7, u: 4, f: ['FACTIONAL_IOU'] }, h: 'Branches won over with autonomy pledge' },
       { x: 'Bring regional farm and mining donors in to fund a 150-seat blitz.', e: { v: 5, pp: 15, r: { RUR: 0.6 } }, h: 'Donor money lines up behind the challenger' },
       { x: 'Demand an immediate secret ballot of every MP, senator and candidate.', e: { v: 2, u: -7, m: 2, o: 0.6 }, h: 'Snap ballot demanded' }] },
@@ -215,11 +215,11 @@ window.CAMPAIGN_DATA = (() => {
       { x: 'Preference whoever delivers for the bush and caps immigration.', e: { v: 5, m: 2, o: 0.6, u: 2 }, h: 'Preferences up for grabs, says challenger' },
       { x: 'Set out to replace the Coalition as the voice of conservative Australia, seat by seat.', e: { v: 4, o: 0.9, n: { LNP: -0.9 }, pf: { on: -3 }, u: -3 }, h: 'One Nation eyes the Coalition’s seats' },
       { x: 'Work with the Coalition where it stands with One Nation on coal, nuclear and borders.', e: { v: 2, pf: { on: 4 }, u: -6, r: { RUR: 0.5 } }, h: 'Challenger opens door to Coalition deal' }] },
-    { id: 'ONP_SPILL_4', party: 'ONP', turn: 4, ballot: true, t: 'High noon in Brisbane', q: 'The national executive and party room vote today. You need 50%.', opts: [
+    { id: 'ONP_SPILL_4', party: 'ONP', turn: 4, ballot: true, t: 'High Noon in Brisbane', q: 'The national executive and party room vote today. You need 50%.', opts: [
       { x: 'Promise a dozen House seats, with you leading in Canberra and the founder campaigning nationwide.', e: { v: 4, u: 5, r: { RUR: 0.6 }, m: 1 }, h: 'Final pitch: a dozen seats' },
       { x: 'Promise to stop being a protest vote and shake Canberra to its foundations.', e: { v: 4, o: 0.7, m: 2 }, h: 'Final pitch: no more protest votes' },
       { x: 'Pledge loyalty to the founding principles, proper candidate vetting and unity.', e: { v: 2, u: 8, pp: 10 }, h: 'Final pitch: discipline and loyalty' }] },
-    { id: 'ONP_SPILL_5', party: 'ONP', turn: 5, t: 'Defining the new ticket', q: 'You lead One Nation. What role does the founder play?', opts: [
+    { id: 'ONP_SPILL_5', party: 'ONP', turn: 5, t: 'Defining the New Ticket', q: 'You lead One Nation. What role does the founder play?', opts: [
       { x: 'Stand beside Pauline Hanson and name her campaign patron and Senate leader.', e: { u: 18, o: 0.8, f: ['SPILL_HANSON_BLESSING'] }, h: 'Founder blesses the new leader' },
       { x: 'Rebrand around your own leadership and enforce central message discipline.', e: { u: -12, pp: 20 }, h: 'New leader puts own stamp on One Nation' },
       { x: 'Launch a regional roadshow across NSW and Queensland targeting Coalition seats.', e: { r: { RUR: 1.5 }, n: { LNP: -1 }, m: 2, u: 4 }, h: 'Roadshow targets Coalition heartland' }] }
@@ -232,105 +232,105 @@ window.CAMPAIGN_DATA = (() => {
       sp: [['TRANSFORM', 'GRID_TRANSITION_CROSSROADS', 'ENERGY_ABUNDANCE_RESET'], ['TRANSFORM', 'ENERGY_PRICE_STABILISATION', 'ENERGY_ABUNDANCE_RESET'], ['TRANSFORM', 'GRID_RELIABILITY_SCARE', 'ENERGY_ABUNDANCE_RESET']], f: ['SCRAPPED_NET_ZERO'] },
     h: 'Labor dumps Net Zero in stunning campaign pivot' };
   const cards = [
-    { id: 'CAMP_M01_LAUNCH', mile: 1, t: 'Official campaign launch', tag: 'ECONOMY', q: 'The writs are issued. Your launch sets the theme for the whole campaign.', opts: [
+    { id: 'CAMP_M01_LAUNCH', mile: 1, t: 'Official Campaign Launch', tag: 'ECONOMY', q: 'The writs are issued. Your launch sets the theme for the whole campaign.', opts: [
       { x: 'A disciplined, costed plan to bring down inflation and ease mortgage pain.', e: { o: 0.7, u: 4, m: 1, f: ['PITCH_ECONOMIC_DISCIPLINE'] }, h: 'Steady-as-she-goes launch' },
       { x: 'Bold hip-pocket relief: power-bill rebates, fuel-excise cuts and direct household support.', e: { r: { OUT: 1.2, PROV: 0.8 }, m: 2, f: ['PROMISED_BIG_SPENDING'] }, h: 'Launch showers voters with relief' },
       { x: 'Tear up the Canberra consensus: slash immigration, scrap Net Zero, put Australians first.', e: { r: { RUR: 1.5, OUT: 0.8, IN: -1.2 }, m: 2, f: ['PITCH_HARDLINE_POPULIST'] }, h: 'Populist launch electrifies the base' }] },
-    { id: 'CAMP_M06_PBO_COSTINGS', mile: 2, t: 'Treasury and PBO costings', tag: 'ECONOMY', q: 'The Parliamentary Budget Office is ready to release costings. Everyone wants to see the numbers.', opts: [
+    { id: 'CAMP_M06_PBO_COSTINGS', mile: 2, t: 'Treasury and PBO Costings', tag: 'ECONOMY', q: 'The Parliamentary Budget Office is ready to release costings. Everyone wants to see the numbers.', opts: [
       { x: 'Release fully audited costings showing net savings, and lock in super and property tax settings.', e: { o: 0.6, pp: 10, f: ['PASSED_PBO_CLEAN'], sp: [['REDUCE', 'RBA_485_SQUEEZE'], ['REMOVE', 'TAX_AND_PROPERTY_FLASHPOINT']] }, h: 'Costings add up, say budget office' },
       { x: 'Fund new relief by tightening negative gearing, capital-gains concessions and corporate loopholes.', e: { r: { IN: 1.2, OUT: -1 }, u: 3, sp: [['EXPAND', 'TAX_AND_PROPERTY_FLASHPOINT']] }, tag: 'TAX', h: 'Tax-break crackdown pays for relief' },
       { x: 'Dismiss Treasury modelling as guesswork and promise deep public-service and subsidy cuts.', rng: { k: 'm', min: 2, ok: { o: 0.9, m: 2 }, no: { o: -1.1, m: -2, sp: [['EXPAND', 'RBA_485_SQUEEZE']] } }, h: 'Costings row erupts' }] },
-    { id: 'CAMP_M12_PRESS_CLUB', mile: 3, t: 'National Press Club address', tag: 'HOUSING', q: 'Midway through the campaign, the Press Club wants your housing plan in detail.', opts: [
+    { id: 'CAMP_M12_PRESS_CLUB', mile: 3, t: 'National Press Club Address', tag: 'HOUSING', q: 'Midway through the campaign, the Press Club wants your housing plan in detail.', opts: [
       { x: 'Unveil a supply and infrastructure compact with states and councils, tied to migration and housing benchmarks.', rng: { k: 'm', min: 1, ok: { o: 1.1, m: 2, f: ['PRESS_CLUB_HOUSING', 'M12_WIN'], sp: [['REMOVE', 'HOUSING_SHORTFALL_400K'], ['REDUCE', 'HOUSING_REVOLT']] }, no: { o: 0.3, sp: [['REDUCE', 'HOUSING_SHORTFALL_400K'], ['REDUCE', 'HOUSING_REVOLT']] } }, h: 'Housing compact unveiled at the Press Club' },
       { x: 'Announce a two-year freeze on net overseas migration and a ban on foreign home purchases.', e: { r: { OUT: 1.4, RUR: 1.2, IN: -1.1 }, m: 1, f: ['M12_WIN'], sp: [['REDUCE', 'HOUSING_SHORTFALL_400K']] }, tag: 'MIGRATION', h: 'Migration freeze headlines Press Club speech' },
       { x: 'Stay on talking points, dodge the housing numbers and attack your opponents’ records.', e: { o: -0.5, m: -2, sp: [['EXPAND', 'HOUSING_SHORTFALL_400K']] }, h: 'Press Club speech short on detail' }] },
-    { id: 'CAMP_M18_GREAT_DEBATE', mile: 4, t: 'The leaders’ debate', tag: 'ENERGY', q: 'The big debate. The moderator opens on energy.', opts: [
+    { id: 'CAMP_M18_GREAT_DEBATE', mile: 4, t: 'The Leaders’ Debate', tag: 'ENERGY', q: 'The big debate. The moderator opens on energy.', opts: [
       { x: 'Champion clean-energy manufacturing, household battery rebates and cheap solar and wind.', rng: { k: 'd', min: 2, ok: { r: { IN: 1.5, OUT: 0.9 }, m: 3, f: ['M18_WIN'], sp: [['TRANSFORM', 'GRID_TRANSITION_CROSSROADS', 'FUTURE_MADE_IN_AUSTRALIA_BOOM'], ['TRANSFORM', 'ENERGY_PRICE_STABILISATION', 'FUTURE_MADE_IN_AUSTRALIA_BOOM']] }, no: { r: { IN: 0.7, RUR: -0.9 }, m: -1 } }, h: 'Clean-energy pitch dominates the debate' },
       { x: 'Pitch an energy abundance reset: extend coal and gas, scrap Net Zero mandates, slash power prices.', rng: { k: 'd', min: 2, ok: { r: { RUR: 1.6, OUT: 1.1, IN: -0.6 }, m: 3, f: ['M18_WIN'], sp: [['TRANSFORM', 'GRID_TRANSITION_CROSSROADS', 'ENERGY_ABUNDANCE_RESET'], ['TRANSFORM', 'ENERGY_PRICE_STABILISATION', 'ENERGY_ABUNDANCE_RESET']] }, no: { r: { IN: -1.3, RUR: 0.6 }, m: -1 } }, h: 'Energy abundance pitch lands with the outer suburbs' },
       { x: 'Run a disciplined, low-risk performance attacking your rivals’ instability.', e: { o: 0.5, u: 6, m: 1 }, h: 'A safe, steady debate night' }] },
-    { id: 'CAMP_M25_FINAL_PITCH', mile: 5, t: 'Election eve', tag: 'PREFS', q: 'The last night of the campaign. One final push.', opts: [
+    { id: 'CAMP_M25_FINAL_PITCH', mile: 5, t: 'Election Eve', tag: 'PREFS', q: 'The last night of the campaign. One final push.', opts: [
       { x: 'Pour everything into marginal-seat turnout and disciplined how-to-vote execution.', e: { r: { OUT: 1, PROV: 1 }, pf: { grn: 3, on: 3 }, m: 2 }, h: 'Ground game goes into overdrive' },
       { x: 'Deliver an inspirational, unifying national address aimed at wavering centrist and moderate voters.', e: { r: { IN: 1.2 }, pf: { ind: 3 }, u: 5, m: 2 }, h: 'Election-eve address strikes a unifying note' },
       { x: 'Go all-out populist on the final night to rally the base.', e: { o: 1.1, pf: { on: -3 }, m: 3 }, h: 'Fiery final rally' }] },
 
-    { id: 'CAMP_ECON_01', t: 'RBA statement on monetary policy', tag: 'COST_OF_LIVING', q: 'The Reserve Bank warns inflation is still too high. Mortgage holders are hurting.', opts: [
+    { id: 'CAMP_ECON_01', t: 'RBA Statement on Monetary Policy', tag: 'COST_OF_LIVING', q: 'The Reserve Bank warns inflation is still too high. Mortgage holders are hurting.', opts: [
       { x: 'Back the Reserve Bank’s independence and promise matching budget savings.', e: { o: 0.5, m: -1, sp: [['REDUCE', 'RBA_485_SQUEEZE']] }, h: 'Responsible-economics line on rates' },
       { x: 'Attack the rate rises for hurting mortgage holders.', e: { r: { OUT: 1.1 }, m: 2, sp: [['EXPAND', 'RBA_485_SQUEEZE']] }, h: 'Rates row as campaign targets the RBA' },
       { x: 'Offer targeted mortgage-offset and small-business overdraft relief.', e: { r: { OUT: 0.8 }, pp: -15 }, h: 'Mortgage relief package announced' }] },
-    { id: 'CAMP_ECON_02', t: 'Supermarket price inquiry', tag: 'COST_OF_LIVING', q: 'A new report finds grocery margins far above global peers.', opts: [
+    { id: 'CAMP_ECON_02', t: 'Supermarket Price Inquiry', tag: 'COST_OF_LIVING', q: 'A new report finds grocery margins far above global peers.', opts: [
       { x: 'Back a mandatory grocery code with divestiture powers.', e: { r: { RUR: 0.9, OUT: 0.7 }, u: -4 }, h: 'Break-up powers for the supermarkets' },
       { x: 'Cut fuel excise and supply-chain energy costs instead.', e: { r: { PROV: 0.8, OUT: 0.6 } }, h: 'Fuel excise cut to ease grocery bills' },
       { x: 'Warn against heavy-handed price controls.', e: { r: { IN: 0.6, OUT: -0.5 }, pp: 10 }, h: 'No price controls, campaign insists' }] },
-    { id: 'CAMP_ECON_03', t: 'Negative gearing and super tax scare', tag: 'TAX', q: 'A scare campaign claims you will come for property investors and super balances.', opts: [
+    { id: 'CAMP_ECON_03', t: 'Negative Gearing and Super Tax Scare', tag: 'TAX', q: 'A scare campaign claims you will come for property investors and super balances.', opts: [
       { x: 'Rule out any property or super tax changes.', e: { r: { OUT: 0.8 }, u: -4, sp: [['REDUCE', 'TAX_AND_PROPERTY_FLASHPOINT'], ['REDUCE', 'ASPIRATION_BACKLASH']] }, h: 'Tax changes ruled out' },
       { x: 'Curb tax breaks for multi-property investors.', e: { r: { IN: 1.1, OUT: -0.9 }, sp: [['EXPAND', 'TAX_AND_PROPERTY_FLASHPOINT']] }, h: 'Investor tax breaks in the sights' },
       { x: 'Announce an inquiry into foreign buyers and land banking.', e: { r: { OUT: 0.7, RUR: 0.6 } }, h: 'Foreign-buyer inquiry promised' }] },
-    { id: 'CAMP_HOUS_01', t: 'Migration and the skills shortage', tag: 'MIGRATION', q: 'Builders say they need more tradies; voters say there are too many people and not enough homes.', opts: [
+    { id: 'CAMP_HOUS_01', t: 'Migration and the Skills Shortage', tag: 'MIGRATION', q: 'Builders say they need more tradies; voters say there are too many people and not enough homes.', opts: [
       { x: 'Cut migration sharply while exempting rural health workers and trades.', e: { r: { OUT: 1.1, RUR: 0.8 }, sp: [['REDUCE', 'HOUSING_SHORTFALL_400K']] }, h: 'Migration cut, with exemptions' },
       { x: 'Impose a hard freeze on non-essential visas.', e: { r: { OUT: 1.5, RUR: 1.3, IN: -1.2 } }, h: 'Visa freeze promised' },
       { x: 'Focus on zoning reform and TAFE trade training rather than blunt caps.', e: { r: { IN: 0.9, OUT: -0.6 } }, h: 'Zoning and TAFE over caps' }] },
-    { id: 'CAMP_HOUS_02', t: 'The renters’ crisis', tag: 'HOUSING', q: 'Rents in the inner and middle suburbs are up again. Renters are now a voting bloc.', opts: [
+    { id: 'CAMP_HOUS_02', t: 'The Renters’ Crisis', tag: 'HOUSING', q: 'Rents in the inner and middle suburbs are up again. Renters are now a voting bloc.', opts: [
       { x: 'Expand Rent Assistance and back build-to-rent.', e: { r: { IN: 0.8 }, pf: { grn: 2.5 } }, h: 'Rent relief for the inner suburbs' },
       { x: 'Let first-home buyers use up to $50,000 of their super for a deposit.', e: { r: { OUT: 1.2, IN: -0.5 } }, h: 'Super-for-housing pitch' },
       { x: 'Offer tax incentives for five-year capped leases.', e: { r: { OUT: 0.6 }, pp: 5 }, h: 'Long leases rewarded' }] },
-    { id: 'CAMP_ENER_01', t: 'Heatwave and grid alert', tag: 'ENERGY', q: 'An unseasonal heatwave has the market operator warning of blackouts.', opts: [
+    { id: 'CAMP_ENER_01', t: 'Heatwave and Grid Alert', tag: 'ENERGY', q: 'An unseasonal heatwave has the market operator warning of blackouts.', opts: [
       { x: 'Fast-track gas firming and delay coal closures until storage is built.', e: { r: { PROV: 0.9, OUT: 0.7 }, sp: [['REDUCE', 'GRID_TRANSITION_CROSSROADS']] }, h: 'Gas and coal kept on as insurance' },
       { x: 'Blame premature coal closures and back coal, gas and nuclear.', e: { r: { RUR: 1.3, IN: -0.8 }, sp: [['EXPAND', 'GRID_TRANSITION_CROSSROADS']] }, h: 'Blackout blame game' },
       { x: 'Double down on batteries, solar and transmission.', e: { r: { IN: 1.1, RUR: -1 } }, h: 'Batteries to the rescue, campaign says' }] },
-    { id: 'CAMP_ENER_02', t: 'East-coast gas and manufacturing', tag: 'ENERGY', q: 'Manufacturers say gas prices are shutting factories.', opts: [
+    { id: 'CAMP_ENER_02', t: 'East-Coast Gas and Manufacturing', tag: 'ENERGY', q: 'Manufacturers say gas prices are shutting factories.', opts: [
       { x: 'Enforce a domestic gas reservation and fast-track new gas basins.', e: { r: { PROV: 1.3, RUR: 0.9 } }, h: 'Gas reserved for local industry' },
       { x: 'Offer co-investment grants to electrify smelters.', e: { r: { IN: 0.9, PROV: 0.4 }, pp: -15 }, h: 'Green smelter grants' },
       { x: 'Cut green tape and resource taxes.', e: { s: { WA: 1, QLD: 1 }, pp: 10 }, h: 'Green tape slashed' }] },
-    { id: 'CAMP_HLTH_01', t: 'Hospital ramping and GP gap fees', tag: 'HEALTH', q: 'Ambulances are ramped outside emergency departments and gap fees are rising.', opts: [
+    { id: 'CAMP_HLTH_01', t: 'Hospital Ramping and GP Gap Fees', tag: 'HEALTH', q: 'Ambulances are ramped outside emergency departments and gap fees are rising.', opts: [
       { x: 'Fund joint urgent-care clinics and hospital beds with the states.', e: { r: { OUT: 0.9, PROV: 0.9 }, sp: [['EXPAND', 'MEDICARE_JULY_PACKAGE', null, 'ALP']] }, h: 'Urgent-care clinics expanded' },
       { x: 'Audit the health bureaucracy and boost rural GP rebates.', e: { r: { RUR: 0.8 }, sp: [['REDUCE', 'MEDICARE_JULY_PACKAGE', null, 'LNP'], ['REDUCE', 'MEDICARE_JULY_PACKAGE', null, 'ONP']] }, h: 'Health bureaucracy in the gun' },
       { x: 'Blame the states while funding mental health.', e: { o: 0.3, r: { PROV: -0.4 } }, h: 'States blamed for hospital crisis' }] },
-    { id: 'CAMP_SEC_01', t: 'Tariffs and AUKUS timelines', tag: 'NATIONAL_SECURITY', q: 'New US tariffs land as the submarine timeline slips again.', opts: [
+    { id: 'CAMP_SEC_01', t: 'Tariffs and AUKUS Timelines', tag: 'NATIONAL_SECURITY', q: 'New US tariffs land as the submarine timeline slips again.', opts: [
       { x: 'Stand firm on AUKUS and use critical minerals to win tariff exemptions.', e: { s: { SA: 0.8, WA: 0.8 }, m: 1 }, h: 'Critical minerals as trade leverage' },
       { x: 'Review AUKUS costs and invest in sovereign missiles and drones.', e: { n: { ONP: 0.45, IND: 0.45 }, o: 0.3, sp: [['REDUCE', 'AUKUS_AND_REGIONAL_DETERRENCE'], ['REDUCE', 'INDO_PACIFIC_FLASHPOINT']] }, h: 'AUKUS review on the table' },
       { x: 'Announce retaliatory trade safeguards and local-steel rules.', e: { r: { PROV: 1, RUR: 0.7 } }, h: 'Steel safeguards in tariff fight' }] },
-    { id: 'CAMP_CRIS_01', t: 'Cyclone and flood emergency', tag: 'CRISIS', q: 'A severe cyclone and flooding hit Queensland and northern NSW mid-campaign.', opts: [
+    { id: 'CAMP_CRIS_01', t: 'Cyclone and Flood Emergency', tag: 'CRISIS', q: 'A severe cyclone and flooding hit Queensland and northern NSW mid-campaign.', opts: [
       { x: 'Suspend attack ads and back bipartisan disaster payments.', e: { s: { QLD: 1, NSW: 1 }, u: 5, m: 2 }, h: 'Campaign pauses for the flood zone' },
       { x: 'Promise a royal commission into dam infrastructure.', e: { r: { RUR: 0.9, IN: -0.5 } }, h: 'Royal commission into dams promised' },
       { x: 'Keep the attack ads running through the disaster.', noPromise: true, e: { o: -1.2, m: -3 }, h: 'Attack ads during floods spark backlash' }] },
-    { id: 'CAMP_CRIS_02', t: 'Candidate social-media scandal', tag: 'CRISIS', gaffe: true, q: 'Old posts by one of your candidates surface on the front pages.', opts: [
+    { id: 'CAMP_CRIS_02', t: 'Candidate Social-Media Scandal', tag: 'CRISIS', gaffe: true, q: 'Old posts by one of your candidates surface on the front pages.', opts: [
       { x: 'Disendorse within the hour and apologise.', e: { o: -0.4, u: 4 }, h: 'Candidate dumped within the hour' },
       { x: 'Defend the candidate against cancel culture.', e: { r: { RUR: 0.7, IN: -1.1, OUT: -1.1 }, sp: [['EXPAND', 'ANTI_ESTABLISHMENT_CYNICISM']] }, h: 'Leader stands by embattled candidate' },
       { x: 'Quietly drop the candidate from public appearances.', e: { o: -0.7, u: -4 }, h: 'Candidate goes missing' }] },
-    { id: 'CAMP_PREF_01', t: 'The preference swap', tag: 'PREFS', q: 'Minor parties offer preference swaps across 18 marginal seats.', opts: [
+    { id: 'CAMP_PREF_01', t: 'The Preference Swap', tag: 'PREFS', q: 'Minor parties offer preference swaps across 18 marginal seats.', opts: [
       { x: 'Do pragmatic preference deals across the marginals.', e: { prefDeal: 4, u: -6, sp: [['REDUCE', 'THREE_WAY_RIGHT_FRACTURE', null, 'LNP']] }, h: 'Preference deals done in marginals' },
       { x: 'Run open tickets to protect the brand.', e: { r: { IN: 0.6 }, prefDeal: -3.5 }, h: 'Open tickets, no deals' },
       { x: 'Put ideological rivals last everywhere.', e: { u: 5, o: 0.5, sp: [['EXPAND', 'THREE_WAY_RIGHT_FRACTURE', null, 'LNP'], ['EXPAND', 'THREE_WAY_RIGHT_FRACTURE', null, 'ONP']] }, h: 'Rivals put last' }] },
-    { id: 'CAMP_IR_01', t: 'Working from home showdown', tag: 'IR', q: 'Employers want staff back in the office; workers want flexibility in law.', opts: [
+    { id: 'CAMP_IR_01', t: 'Working from Home Showdown', tag: 'IR', q: 'Employers want staff back in the office; workers want flexibility in law.', opts: [
       { x: 'Enshrine enforceable flexible work and a right to disconnect.', e: { r: { OUT: 1.2 }, pp: -5 }, h: 'Flexible work to be written into law' },
       { x: 'Exempt small businesses with fewer than 50 staff.', e: { r: { OUT: 0.7, PROV: 0.5 } }, h: 'Small-business carve-out' },
       { x: 'Mandate a public-service return to the office and repeal the new rules.', e: { r: { RUR: 0.8, OUT: -1.3 }, s: { ACT: -1.3 } }, h: 'Back to the office, public servants told' }] },
 
-    { id: 'CAMP_ALP_01', party: 'ALP', t: 'Greens and teals versus mining', tag: 'ENERGY', q: 'Inner-city voters want tougher environment laws; WA and Queensland want the mines left alone.', opts: [
+    { id: 'CAMP_ALP_01', party: 'ALP', t: 'Greens and Teals versus Mining', tag: 'ENERGY', q: 'Inner-city voters want tougher environment laws; WA and Queensland want the mines left alone.', opts: [
       { x: 'Tighten environment laws and speed up renewables.', e: { r: { IN: 1.3 }, pf: { grn: 3 }, s: { WA: -1.2, QLD: -1.2 }, u: -5 }, h: 'Tougher green laws anger the west' },
       { x: 'Protect WA and Queensland resource exports.', e: { s: { WA: 0.8, QLD: 0.8 }, r: { IN: -0.9 }, pf: { grn: -2.5 } }, h: 'Mines protected, Greens furious' },
       { x: 'Offer an integrity and gambling-ad ban package instead.', e: { r: { IN: 0.9 }, u: 3 }, h: 'Gambling ads banned in integrity push' }] },
-    { id: 'CAMP_ALP_02', party: 'ALP', t: 'Union pushback', tag: 'IR', q: 'Heavy-industry unions demand pay guarantees and local-content rules.', opts: [
+    { id: 'CAMP_ALP_02', party: 'ALP', t: 'Union Pushback', tag: 'IR', q: 'Heavy-industry unions demand pay guarantees and local-content rules.', opts: [
       { x: 'Stand firmly with the unions on pay and local steel.', e: { r: { PROV: 1, OUT: -0.7 }, u: 6 }, h: 'Labor stands with the unions' },
       { x: 'Pair wage growth with anti-corruption oversight.', e: { r: { OUT: 0.6 }, u: -4 }, h: 'Wage pledge comes with strings' },
       { x: 'Distance the campaign from militant union officials.', e: { r: { OUT: 0.9 }, u: -10 }, h: 'Labor keeps union bosses at arm’s length' }] },
-    { id: 'CAMP_ALP_03', party: 'ALP', t: 'The Greens’ accord offer', tag: 'PREFS', q: 'The Greens offer a formal environmental accord in exchange for a strong preference recommendation.', opts: [
+    { id: 'CAMP_ALP_03', party: 'ALP', t: 'The Greens’ Accord Offer', tag: 'PREFS', q: 'The Greens offer a formal environmental accord in exchange for a strong preference recommendation.', opts: [
       { x: 'Sign the accord.', e: { pf: { grn: 4 }, r: { IN: 0.8, RUR: -0.7 }, u: -4, f: ['GREENS_DEAL_SIGNED'] }, h: 'Labor and Greens sign environmental accord' },
       { x: 'Decline, but promise a climate review in the first term.', e: { pf: { grn: 1 }, u: 2 }, h: 'Accord declined, review promised' },
       { x: 'Rule out any deal with the Greens, ever.', e: { r: { OUT: 0.6, PROV: 0.5, IN: -0.8 }, pf: { grn: -2 }, u: 4 }, h: 'No deals with the Greens' }] },
-    { id: 'CAMP_LNP_01', party: 'LNP', t: 'The Nationals’ coal and nuclear demand', tag: 'ENERGY', q: 'The Nationals want coal, gas and nuclear front and centre.', opts: [
+    { id: 'CAMP_LNP_01', party: 'LNP', t: 'The Nationals’ Coal and Nuclear Demand', tag: 'ENERGY', q: 'The Nationals want coal, gas and nuclear front and centre.', opts: [
       { x: 'Back the Nationals on coal, gas and nuclear baseload.', e: { r: { RUR: { LNP: 1.4 }, IN: { LNP: -1.5 } }, n: { ONP: -0.8 }, u: 6 }, h: 'Coalition goes all in on baseload' },
       { x: 'Stick to technology-neutral energy and lower bills.', e: { r: { OUT: 0.5 }, u: -3 }, h: 'Technology-neutral line holds' },
       { x: 'Let urban Liberals campaign on clean tech and emissions cuts.', e: { r: { IN: 1.3 }, u: -12, sp: [['EXPAND', 'THREE_WAY_RIGHT_FRACTURE']] }, h: 'City Liberals go green' }] },
-    { id: 'CAMP_LNP_02', party: 'LNP', t: 'The One Nation preference trap', tag: 'PREFS', q: 'Where should One Nation go on your how-to-vote cards?', opts: [
+    { id: 'CAMP_LNP_02', party: 'LNP', t: 'The One Nation Preference Trap', tag: 'PREFS', q: 'Where should One Nation go on your how-to-vote cards?', opts: [
       { x: 'Put One Nation ahead of Labor everywhere.', e: { pf: { on: 4.5 }, r: { IN: -1.3 }, sp: [['REDUCE', 'THREE_WAY_RIGHT_FRACTURE'], ['REDUCE', 'RIGHT_WING_CIVIL_WAR']] }, h: 'Coalition preferences One Nation over Labor' },
       { x: 'Put One Nation last in teal seats, deal in the regions.', e: { r: { IN: 0.8 }, pf: { on: -3 }, u: -5 }, h: 'Split preference strategy' },
       { x: 'Put One Nation last everywhere.', e: { r: { IN: 1.4 }, sp: [['EXPAND', 'THREE_WAY_RIGHT_FRACTURE']] }, h: 'One Nation put last' }] },
-    { id: 'CAMP_ONP_01', party: 'ONP', t: 'Two alphas on the trail', tag: 'ECONOMY', q: 'Your two biggest names want different messages: one wants to spend big in the bush, the other wants to talk only about debt and tax cuts.', opts: [
+    { id: 'CAMP_ONP_01', party: 'ONP', t: 'Two Alphas on the Trail', tag: 'ECONOMY', q: 'Your two biggest names want different messages: one wants to spend big in the bush, the other wants to talk only about debt and tax cuts.', opts: [
       { x: 'Embrace a bush infrastructure package paid for by scrapping Net Zero subsidies.', e: { r: { RUR: 1.6, PROV: 0.8 }, u: 4, m: 2 }, h: 'Bush infrastructure package unveiled' },
       { x: 'Stick strictly to the debt-and-tax-cut message.', e: { r: { OUT: 0.8 }, u: -7 }, h: 'Tax cuts and debt, and nothing else' },
       { x: 'Hold a joint press conference: cut city waste to build the bush.', e: { r: { RUR: 1.1 }, u: 6 }, h: 'Joint pitch: cut city waste, build the bush' }] },
-    { id: 'CAMP_ONP_02', party: 'ONP', t: 'Unvetted candidates', tag: 'CRISIS', gaffe: true, q: 'With candidates in every seat, the media is combing through social-media histories.', opts: [
+    { id: 'CAMP_ONP_02', party: 'ONP', t: 'Unvetted Candidates', tag: 'CRISIS', gaffe: true, q: 'With candidates in every seat, the media is combing through social-media histories.', opts: [
       { x: 'Run a full vetting audit and drop anyone who fails it.', e: { o: -0.3, u: 3, pp: -10 }, h: 'One Nation purges its candidate list' },
       { x: 'Tell voters the media is running a smear campaign.', e: { r: { RUR: 0.6, OUT: -0.7 }, m: 1, sp: [['EXPAND', 'ANTI_ESTABLISHMENT_CYNICISM']] }, h: 'One Nation cries smear' },
       { x: 'Ignore it and keep campaigning on cost of living.', rng: { k: 'm', min: 1, ok: { o: 0.4 }, no: { o: -0.9, m: -2 } }, h: 'Candidate row rumbles on' }] }
@@ -424,7 +424,7 @@ window.CAMPAIGN_DATA = (() => {
     {"id": "CAMP_B3_38", "t": "Quarterly CPI Inflation Spike", "tag": "CRISIS", "q": "Breaking news on the trail. The cameras want an answer now.", "opts": [{"x": "Announce an immediate freeze on non-essential federal spending.", "e": {"sp": [["REDUCE", "RBA_485_SQUEEZE"]], "r": {"OUT": 0.7}, "m": -1}}, {"x": "Roll out emergency power-bill and rent relief.", "e": {"sp": [["EXPAND", "RBA_485_SQUEEZE"]], "r": {"OUT": 0.9}}}, {"x": "Blame global supply shocks and corporate price gouging.", "e": {"r": {"RUR": 0.5, "IN": -0.7}}}]},
     {"id": "CAMP_B3_39", "t": "Major Domestic Airline Enters Administration", "tag": "CRISIS", "q": "Breaking news on the trail. The cameras want an answer now.", "opts": [{"x": "Underwrite emergency regional flights and protect worker entitlements.", "e": {"r": {"RUR": 1.2, "PROV": 1.2}, "pp": -10, "m": 2}}, {"x": "Oppose airline bailouts and open routes to rival carriers.", "e": {"r": {"OUT": 0.6, "RUR": -0.8}}}, {"x": "Take a temporary public equity stake to keep planes flying.", "e": {"r": {"PROV": 0.9, "IN": 0.9}, "pp": -15}}]},
     {"id": "CAMP_B3_40", "t": "Live Hot-Mic Gaffe at a Suburban Bakery", "tag": "CRISIS", "gaffe": true, "q": "Breaking news on the trail. The cameras want an answer now.", "opts": [{"x": "Front the cameras within an hour and apologise with self-deprecating humour.", "e": {"o": -0.3, "m": 1}}, {"x": "Claim the remark was “taken out of context”.", "e": {"o": -1.0, "m": -2, "sp": [["EXPAND", "ANTI_ESTABLISHMENT_CYNICISM"]]}}, {"x": "Go silent and duck the cameras for 24 hours.", "e": {"o": -0.8, "u": -4}}]},
-    {"id": "CAMP_B3_41", "t": "Leading economists blast campaign handouts", "tag": "CRISIS", "q": "Breaking news on the trail. The cameras want an answer now.", "opts": [{"x": "Commit every new policy to strict budget offsets.", "e": {"sp": [["REDUCE", "RBA_485_SQUEEZE"]], "r": {"IN": 0.6, "OUT": 0.6}}}, {"x": "Argue that families cannot wait while rates sit at 4.85%.", "e": {"r": {"OUT": 0.8, "IN": -0.5}}}, {"x": "Dismiss the economists as out of touch with household grocery bills.", "e": {"r": {"RUR": 1.0, "IN": -0.9}}}]},
+    {"id": "CAMP_B3_41", "t": "Leading Economists Blast Campaign Handouts", "tag": "CRISIS", "q": "Breaking news on the trail. The cameras want an answer now.", "opts": [{"x": "Commit every new policy to strict budget offsets.", "e": {"sp": [["REDUCE", "RBA_485_SQUEEZE"]], "r": {"IN": 0.6, "OUT": 0.6}}}, {"x": "Argue that families cannot wait while rates sit at 4.85%.", "e": {"r": {"OUT": 0.8, "IN": -0.5}}}, {"x": "Dismiss the economists as out of touch with household grocery bills.", "e": {"r": {"RUR": 1.0, "IN": -0.9}}}]},
     {"id": "CAMP_B3_42", "t": "Outer-Suburban Minor Party & Independent Scramble", "tag": "PREFS", "q": "The how-to-vote cards are being printed. Where do you land?", "opts": [{"x": "Tailor seat-by-seat preference deals across outer-suburban marginals.", "e": {"prefDeal": 4.0, "u": -5}}, {"x": "Run a disciplined “Vote 1” message warning against hung-parliament chaos.", "e": {"r": {"OUT": 0.8}, "pf": {"ind": -2.5}}}, {"x": "Adopt two local independents’ flagship infrastructure demands.", "e": {"r": {"OUT": 0.9}, "pf": {"ind": 3.0}, "pp": -10}}]},
     {"id": "CAMP_B3_43", "t": "Marginal-Seat Grants Row", "party": "ALP", "q": "Party-room pressure is building. How do you handle it?", "opts": [{"x": "Commit to independent, merit-assessed grant rules.", "e": {"sp": [["REDUCE", "ANTI_ESTABLISHMENT_CYNICISM"]], "r": {"IN": 0.7}, "u": -5}}, {"x": "Fast-track outer-suburban and regional packages through state programs.", "e": {"r": {"OUT": 1.0, "PROV": 1.0}, "u": 4}}, {"x": "Defer discretionary local grants until the post-election budget.", "e": {"r": {"IN": 0.4, "OUT": -0.8}}}]},
     {"id": "CAMP_B3_44", "t": "Left Backbenchers Push Coal Levy & Wealth Tax", "party": "ALP", "tag": "ENERGY", "q": "Party-room pressure is building. How do you handle it?", "opts": [{"x": "Reject wealth or coal levies to protect WA and Queensland seats.", "e": {"s": {"WA": 0.9, "QLD": 0.9}, "r": {"OUT": 0.6, "IN": -1.1}, "u": -6}}, {"x": "Close family-trust loopholes and boost social-housing funding.", "e": {"r": {"IN": 0.9, "OUT": -0.5}, "pf": {"grn": 2.5}}}, {"x": "Back a targeted windfall levy on multinational gas and coal profits.", "e": {"r": {"IN": 1.2}, "s": {"WA": -1.5, "QLD": -1.5}, "u": 5}}]},
@@ -491,7 +491,7 @@ window.CAMPAIGN_DATA = (() => {
     {"id": "CAMP_B4_55", "t": "High Court Immigration Detention & Preventive Orders", "tag": "NATIONAL_SECURITY", "q": "The issue of the day. Where do you stand?", "opts": [{"x": "Enforce strict preventive detention, curfews and electronic monitoring.", "e": {"r": {"OUT": 1.2, "RUR": 1.2, "IN": -0.6}}}, {"x": "Pursue a legislative or constitutional override to restore mandatory detention.", "e": {"r": {"RUR": 1.4, "OUT": 1.4, "IN": -1.2}}}, {"x": "Rely on individualised judicial assessments and community supervision.", "e": {"r": {"IN": 0.8, "OUT": -1.3, "RUR": -1.3}}}]},
     {"id": "CAMP_B4_56", "t": "Social Cohesion, Campus Safety & Anti-Vilification Laws", "q": "The issue of the day. Where do you stand?", "opts": [{"x": "Enact tough criminal penalties against hate symbols, doxxing and campus intimidation.", "e": {"r": {"IN": 1.1, "OUT": 1.1}, "u": 5}}, {"x": "Tie university funding to enforceable campus anti-harassment codes.", "e": {"r": {"IN": 1.2, "OUT": 0.7}}}, {"x": "Enforce existing criminal laws while defending broad free speech.", "e": {"r": {"RUR": 0.8, "IN": -0.8}}}]},
     {"id": "CAMP_B4_57", "t": "Religious Discrimination Protections & Faith Schools", "q": "The issue of the day. Where do you stand?", "opts": [{"x": "Protect schools’ faith-based ethos while banning student discrimination.", "e": {"r": {"OUT": 1.0, "RUR": 1.0}, "u": 4}}, {"x": "Remove all Sex Discrimination Act exemptions for schools immediately.", "e": {"r": {"IN": 1.2, "OUT": -1.3, "RUR": -1.3}, "pf": {"grn": 2.5}}}, {"x": "Enact a comprehensive Religious Discrimination Act.", "e": {"r": {"OUT": 1.2, "RUR": 1.2, "IN": -1.1}}}]},
-    {"id": "CAMP_B4_58", "t": "Fighting the $2.7 billion scam epidemic", "tag": "COST_OF_LIVING", "q": "The issue of the day. Where do you stand?", "opts": [{"x": "Mandate scam-victim reimbursement by banks, telcos and social media platforms.", "e": {"r": {"OUT": 1.3, "PROV": 1.3, "RUR": 1.3, "IN": 0.8}, "m": 1}}, {"x": "Launch a national register of SMS senders, with fines of up to 10% of revenue for tech platforms.", "e": {"r": {"OUT": 1.0, "RUR": 1.0}, "u": 4}}, {"x": "Focus on consumer awareness and voluntary banking checks.", "e": {"r": {"OUT": -0.8, "PROV": -0.8}, "pp": 5}}]},
+    {"id": "CAMP_B4_58", "t": "Fighting the $2.7 Billion Scam Epidemic", "tag": "COST_OF_LIVING", "q": "The issue of the day. Where do you stand?", "opts": [{"x": "Mandate scam-victim reimbursement by banks, telcos and social media platforms.", "e": {"r": {"OUT": 1.3, "PROV": 1.3, "RUR": 1.3, "IN": 0.8}, "m": 1}}, {"x": "Launch a national register of SMS senders, with fines of up to 10% of revenue for tech platforms.", "e": {"r": {"OUT": 1.0, "RUR": 1.0}, "u": 4}}, {"x": "Focus on consumer awareness and voluntary banking checks.", "e": {"r": {"OUT": -0.8, "PROV": -0.8}, "pp": 5}}]},
     {"id": "CAMP_B4_59", "t": "Sovereign Pharmaceutical & Medical Manufacturing", "tag": "COST_OF_LIVING", "q": "The issue of the day. Where do you stand?", "opts": [{"x": "Invest $1.5 billion in onshore mRNA, antibiotic and medical-device factories.", "e": {"s": {"VIC": 1.1, "QLD": 1.1}, "r": {"IN": 0.9, "OUT": 0.9}, "pp": -10}}, {"x": "Prioritise Australian-made medical supplies in public hospitals.", "e": {"r": {"PROV": 1.0, "OUT": 1.0}, "u": 4}}, {"x": "Keep hospital procurement open to the lowest-cost global suppliers.", "e": {"r": {"IN": 0.4, "PROV": -0.7}}}]},
     {"id": "CAMP_B4_60", "t": "Quad Security, ASEAN Trade & Indian Ocean Diplomacy", "tag": "NATIONAL_SECURITY", "q": "The issue of the day. Where do you stand?", "opts": [{"x": "Champion an Indo-Pacific trade and maritime security compact.", "e": {"r": {"IN": 1.0}, "s": {"WA": 1.0}, "u": 4}}, {"x": "Pursue bilateral trade deals for Australian beef, grain, wine and minerals.", "e": {"r": {"RUR": 1.2}, "s": {"SA": 1.2, "WA": 0.7}}}, {"x": "Prioritise border sovereignty and reciprocal tariff protections.", "e": {"r": {"RUR": 1.0, "PROV": 1.0, "IN": -0.7}}}]},
     {"id": "CAMP_B4_61", "t": "Grassroots Community Sport Grants & 2032 Olympic Legacy", "q": "The issue of the day. Where do you stand?", "opts": [{"x": "Fund $400 million for women’s change rooms and $150 vouchers for junior sport.", "e": {"r": {"OUT": 1.3, "PROV": 1.3, "RUR": 0.8}, "pp": -10}}, {"x": "Require independent Sport Australia merit assessment for all grants.", "e": {"r": {"IN": 0.9}, "sp": [["REDUCE", "ANTI_ESTABLISHMENT_CYNICISM"]], "u": 4}}, {"x": "Focus Olympic legacy grants on regional Queensland and NSW sporting hubs.", "e": {"s": {"QLD": 1.1, "VIC": -0.4}, "r": {"RUR": 1.1}}}]},
@@ -521,10 +521,10 @@ window.CAMPAIGN_DATA = (() => {
 
   // ---- victory tiers (seat counts: Coalition = Liberals and Nationals together)
   const tiers = {
-    ALP: [['Landslide re-election', r => r.seats.ALP >= 95], ['Majority government', r => r.seats.ALP >= 76], ['Minority survival', r => r.gov === 'ALP'], ['Lost government', () => true]],
-    LNP: [['Blue-ribbon wave', r => r.seats.LNP >= 82], ['Majority government', r => r.seats.LNP >= 76], ['Minority Coalition', r => r.gov === 'LNP'], ['Opposition stagnation', () => true]],
+    ALP: [['Landslide Re-Election', r => r.seats.ALP >= 95], ['Majority Government', r => r.seats.ALP >= 76], ['Minority Survival', r => r.gov === 'ALP'], ['Lost Government', () => true]],
+    LNP: [['Blue-Ribbon Wave', r => r.seats.LNP >= 82], ['Majority Government', r => r.seats.LNP >= 76], ['Minority Coalition', r => r.gov === 'LNP'], ['Opposition Stagnation', () => true]],
     // One Nation's tiers are set against its high 2026 polling: holding a big crossbench is the floor, not the goal
-    ONP: [['Populist earthquake', r => r.seats.ONP >= 76 || r.gov === 'ONP'], ['New official Opposition', r => r.seats.ONP > r.seats.LNP && r.gov !== 'ONP'], ['Parliamentary kingmaker', r => r.hung && r.seats.ONP >= 6], ['Fringe containment', () => true]]
+    ONP: [['Populist Earthquake', r => r.seats.ONP >= 76 || r.gov === 'ONP'], ['New Official Opposition', r => r.seats.ONP > r.seats.LNP && r.gov !== 'ONP'], ['Parliamentary Kingmaker', r => r.hung && r.seats.ONP >= 6], ['Fringe Containment', () => true]]
   };
   const TEAL = ['Bradfield', 'Wentworth', 'Mackellar', 'Warringah', 'Kooyong', 'Curtin'];
 

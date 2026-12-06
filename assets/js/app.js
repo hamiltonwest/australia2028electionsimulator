@@ -448,7 +448,10 @@ const PRESETS={'Current polls (baseline)':s=>{},
   'One Nation and Coalition swap preferences':s=>{s.split=1;s.pf.natRealignment=1;
     // a random National Right frontbencher from the House leads the Liberals out of the Coalition and towards One Nation
     const right=DATA.leaders.filter(l=>l.party==='Coalition'&&FAC[l.name]==='NR'&&!l.vaultOnly&&SHADOW.some(([name,,seat])=>name===l.name&&!seat.startsWith('S:')));
-    s.ldr.Coalition=right.length?right[Math.floor(Math.random()*right.length)].name:'Dan Tehan';s.ldr.Nationals='David Littleproud';s.coaON=Math.min(0.9,s.coaON+0.12);s.pf.onCoa=Math.min(0.95,s.pf.onCoa+0.10);},
+    s.ldr.Coalition=right.length?right[Math.floor(Math.random()*right.length)].name:'Dan Tehan';
+    // part of the deal: One Nation stands aside in the new Liberal leader's own seat, and most of its vote goes to the Liberals
+    {const seat=(SHADOW.find(([name])=>name===s.ldr.Coalition)||[])[2],i=seat?D.seats.findIndex(x=>x.n===seat):-1;
+     s.seatAdj=(s.seatAdj||[]).filter(a=>!a.standAside);if(i>=0)s.seatAdj.push({i,g:3,standAside:true,to:1,frac:0.7});}s.ldr.Nationals='David Littleproud';s.coaON=Math.min(0.9,s.coaON+0.12);s.pf.onCoa=Math.min(0.95,s.pf.onCoa+0.10);},
   'Polls badly wrong (wider uncertainty)':s=>{s.err=1.5;s.big=0.3;},
   'Labor leadership spill mid-2027':s=>{s.ldr['Labor']='Jim Chalmers';s.ldr['Coalition']='Andrew Hastie';s.ev['Government']='Long-term government fatigue';s.d[0]-=1.5;s.d[3]+=1;},
   'Greens–teal alliance':s=>{
@@ -945,7 +948,7 @@ function updateWatchedCalls() {
   });
 }
 function seat(){
-  const c=$('seatcard'); if(sel===null){c.innerHTML='<h2 id="h-seat">Select a seat</h2><p class="sub">Choose a seat on the map, in Seats to watch or in the full list to see that seat\'s odds and first-preference estimate.</p>';return;}
+  const c=$('seatcard'); if(sel===null){c.innerHTML='<h2 id="h-seat">Select a Seat</h2><p class="sub">Choose a seat on the map, in Seats to watch or in the full list to see that seat\'s odds and first-preference estimate.</p>';return;}
   const previousDetails = new Map();
   if(c.dataset.seat===String(sel)) {
     for(const detail of c.querySelectorAll('details')) previousDetails.set(detail.querySelector('summary')?.textContent,detail.open);
@@ -1013,7 +1016,7 @@ ${named.filter(v=>v.top).map(v=>`<div class="candrow"><i style="background:${map
       <div class="adjrow"><span class="adjl">Candidate</span><select id="cqP" aria-label="Party">${opts.map(j=>`<option value="${j}"${j===cq.g?' selected':''}>${P[j].n}</option>`).join('')}</select>
         <select id="cqQ" aria-label="Candidate quality"><option value="">Ordinary candidate</option><option value="star"${cq.q==='star'?' selected':''}>Star candidate (+3)</option><option value="local"${cq.q==='local'?' selected':''}>Strong local profile (+1.5)</option><option value="scandal"${cq.q==='scandal'?' selected':''}>Scandal (−4)</option></select><button id="cqGo" type="button" class="ghost">Apply</button></div>
       <div class="adjrow"><span class="adjl">Local swing</span><select id="ovP" aria-label="Party">${opts.map(j=>`<option value="${j}">${P[j].n}</option>`).join('')}</select><span class="adjsl"><input id="ovA" type="range" min="-15" max="15" step="0.5" value="3" aria-label="Points"><output id="ovO">+3.0</output></span><button id="ovAdd" type="button" class="ghost">Apply</button></div>
-      ${mine.length?`<div class="ovlist">${mine.map(a=>`<button type="button" data-g="${a.g}" title="Remove">${P[a.g].n} ${a.amt>0?'+':''}${a.amt.toFixed(1)} ${ICON('close')}</button>`).join('')}</div>`:''}
+      ${mine.length?`<div class="ovlist">${mine.map(a=>`<button type="button" data-g="${a.g}" title="Remove">${a.standAside?`${P[a.g].n} not standing`:`${P[a.g].n} ${a.amt>0?'+':''}${a.amt.toFixed(1)}`} ${ICON('close')}</button>`).join('')}</div>`:''}
       <span class="status">A retiring member costs their party about 2.5 points of personal vote. A local swing adds points to one party in this seat only.</span></div></div>`;
   const slot=c.querySelector('#candslot');if(slot)slot.outerHTML=candHTML;else c.insertAdjacentHTML('beforeend',candHTML);
   $('retChk').addEventListener('change',e=>{S.retire={...(S.retire||{})};if(e.target.checked)S.retire[s.n]=1;else delete S.retire[s.n];sync();go();});
@@ -1123,7 +1126,7 @@ function chamber(){
     +lbl('Crossbench '+crossSeats.length,cx+gap+rowsA*st+6,cy+4,'start');
   $('chamber').setAttribute('viewBox',`0 0 ${(cx+gap+rowsA*st+86).toFixed(0)} ${H.toFixed(0)}`);
   $('chamber').setAttribute('aria-label',`House of Representatives seating chart: ${P.map((_,j)=>[c[j],j]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).map(([v,j])=>P[j].n+' '+v).join(', ')}. Government: ${P[gov].n}; Opposition: ${P[opp].n}.`);
-  $('chamber-view').textContent = REPLAY ? 'House seats called on election night' : 'Winner of each House seat count';
+  $('chamber-view').textContent = REPLAY ? 'House Seats Called on Election Night' : 'Winner of Each House Seat Count';
   if(REPLAY){const n=c.reduce((x,y)=>x+y,0);$('chamcap').textContent=`Live count: ${n} of 150 seats called`;$('lede').textContent=n===0?'Polls have closed. The count begins':c[gov]>=76?`${P[gov].n} wins: ${c[gov]} seats and counting`:`${P[gov].n} leads: ${c[gov]} of ${n} seats called`;return;}
   $('chamcap').textContent=(c[gov]>=76?P[gov].n+' majority':'No party reaches 76')+' in the central forecast';
   {const n=P[gov].n, s=c[gov], o=P[opp].n, so=c[opp];
@@ -2372,7 +2375,7 @@ function renderArticle(){
        if(pkey&&!(S.dd&&pkey==='Early double dissolution')){const mp=P.map((_,j)=>j).filter(j=>j>4&&j!==NATI&&c[j]>0).sort((x,y)=>c[y]-c[x]),mj=a+co+(c[NATI]||0);
          const v={...V0(),...pv(L),maj2:mj,rest:150-mj-on,ind:c[4]?sN(c[4]).replace(/ seats?$/,''):'no',Parties:mp.length?cap(list(mp.map(j=>`${P[j].n} (${c[j]})`))):'Several minor parties',
            'CSA leader':CL,otherMajority:a>=76||co>=76||on>=76,majorityParty:a>=76?'Labor':co>=76?(SPLIT?'the Liberals':'the Coalition'):'One Nation',csaSeats:sN(csa),indSeats:sN(ind),onSeats:sN(on),allianceSeats:gr+csa,allianceSeatText:sN(gr+csa),allianceShortText:sN(Math.max(0,76-gr-csa)),allianceMajority:gr+csa>=76,allianceShort:Math.max(0,76-gr-csa),
-           both:c[2]+c[4]+c[iCSA],tn:c[4]+c[iCSA],natKing:co+on<76&&co+on+(c[NATI]||0)>=76,rightSeats:sN(co+on),rightShort:sN(Math.max(0,76-co-on)),short:a<76,notAlbo:L!=='Anthony Albanese',hastie:C==='Andrew Hastie'};
+           both:c[2]+c[4]+c[iCSA],tn:c[4]+c[iCSA],'Coalition seat':(SHADOW.find(([name])=>name===C)||[])[2]||'their own seat',natKing:co+on<76&&co+on+(c[NATI]||0)>=76,rightSeats:sN(co+on),rightShort:sN(Math.max(0,76-co-on)),short:a<76,notAlbo:L!=='Anthony Albanese',hastie:C==='Andrew Hastie'};
          let t=fillT(PRE[pkey],v);if(pkey==='Minor party chaos'&&!c[4])t=t.replace(/ Independents won no seats\./,'');
           t.split(/\s*(?:—|¶)\s*/).forEach(x=>{if(x.trim())ps.push(x.trim());});}}
       if(S.dd&&(pre||'').startsWith('Early double dissolution'))ps.push(fillT(XT.PRESET['Early double dissolution'],V0()));
@@ -2436,7 +2439,7 @@ ${window.LABOR_SPLIT_NEWS.render({counts:c,parties:P,right:DLPI,seats:D.seats,re
       <span class="news-tag">Federal Election 2028</span>
       <p class="news-time">Posted <b>${dfmt(next)} at ${posted} AEST</b>, updated <b>${dfmt(next)} at ${updated} AEST</b></p>
       <figure class="news-fig"><img src="${PHOTO._hero}" alt="The House of Representatives chamber at Parliament House, Canberra"><figcaption>The new Parliament will sit in the House of Representatives chamber at Parliament House, Canberra. <i>(Photo: Wikimedia Commons)</i></figcaption></figure>
-      <div class="news-short"><h4 class="ns-h">In short:</h4><ul>${inShort.map(s=>`<li>${s}</li>`).join('')}</ul><h4 class="ns-h">What's next?</h4><p>${whatsNext}</p></div>
+      <div class="news-short"><h4 class="ns-h">In Short:</h4><ul>${inShort.map(s=>`<li>${s}</li>`).join('')}</ul><h4 class="ns-h">What's Next?</h4><p>${whatsNext}</p></div>
       ${paras.map(p=>`<p class="news-p">${p}</p>`).join('')}
       ${wipe.map(p=>`<p class="news-p">${p}</p>`).join('')}
 
@@ -2466,7 +2469,7 @@ ${window.LABOR_SPLIT_NEWS.render({counts:c,parties:P,right:DLPI,seats:D.seats,re
   if (livePanel) {
     articleEl.querySelector('.qf').outerHTML = box;
   } else {
-    articleEl.innerHTML = `<div class="sechead"><div class="kicker">The result · as it would be reported</div><h2 class="art" id="h-art">The morning after</h2><p class="figcap">The encyclopedia entry and the XYZ News report, both written from this run of the simulation.</p></div>${box}${story}`;
+    articleEl.innerHTML = `<div class="sechead"><div class="kicker">The result · as it would be reported</div><h2 class="art" id="h-art">The Morning After</h2><p class="figcap">The encyclopedia entry and the XYZ News report, both written from this run of the simulation.</p></div>${box}${story}`;
   }
   if (REPLAY) {
     const panel = articleEl.querySelector('.newsload');
@@ -2996,11 +2999,11 @@ function pendulum(){
     const cc=c=>{const [p1,p2]=ord(c),n1=c.arr.filter(x=>x.w===p1).length;c.arr.sort((u,v)=>u.m-v.m);
       return `<div class="pcol"><h4>${tn(p1)} v ${tn(p2)} (${c.arr.length})</h4><div class="ptally"><span style="color:${col(p1)}">${tn(p1)} ${n1}</span><span style="color:${col(p2)}">${tn(p2)} ${c.arr.length-n1}</span></div>${col1(c.arr,false)}</div>`;};
     $('pendsum').innerHTML=`Seats grouped by the two candidates expected to finish first and second. ${main.length} main contests${other.length?`, plus ${other.length} seats in rarer match-ups`:''}. The dot shows who leads; the figure is their margin over 50%.`;
-    $('pend').innerHTML=main.map(cc).join('')+(other.length?`<div class="pcol"><h4>Other contests (${other.length})</h4>${col1(other.sort((u,v)=>u.m-v.m),false)}</div>`:'');
+    $('pend').innerHTML=main.map(cc).join('')+(other.length?`<div class="pcol"><h4>Other Contests (${other.length})</h4>${col1(other.sort((u,v)=>u.m-v.m),false)}</div>`:'');
     $('pend').querySelectorAll('.prow').forEach(r=>r.addEventListener('click',()=>{sel=+r.dataset.i;render();$('seatcard').scrollIntoView({behavior:'smooth',block:'nearest'});}));return;}
   const colOf=j=>{const arr=j===gov?L:rows.filter(x=>x.w===j).sort((a,b)=>a.m-b.m);return `<div class="pcol"><h4>${P[j].n} (${arr.length})</h4>${col1(arr,j===gov)}</div>`;};
   const order=[gov,...big].filter(j=>j!==4).sort((a,b)=>c[b]-c[a]||(a===gov?-1:1));
-  $('pend').innerHTML=order.map(colOf).join('')+(rest.length?`<div class="pcol"><h4>All others (${rest.length})</h4>${col1(rest,false)}</div>`:'')+(gov===4?'':'');   // independents sit with all others
+  $('pend').innerHTML=order.map(colOf).join('')+(rest.length?`<div class="pcol"><h4>All Others (${rest.length})</h4>${col1(rest,false)}</div>`:'')+(gov===4?'':'');   // independents sit with all others
   $('pend').querySelectorAll('.prow').forEach(r=>r.addEventListener('click',()=>{sel=+r.dataset.i;render();$('seatcard').scrollIntoView({behavior:'smooth',block:'nearest'});}));
 }
 // ---- shareable result card (1080 x 1350 PNG drawn on a canvas)
@@ -3145,14 +3148,14 @@ function dataTab(){
   const byState=ST.map(st=>{const t=new Array(NG).fill(0);D.seats.forEach((s,i)=>{if(s.st===st)t[R.likely[i]]++;});return t;});
   const nat=natCentral(), SC2=ORD.filter(j=>j<5||R.likeCount[j]>0);
   $('data').innerHTML=`<h2 class="art" id="h-data">Data</h2>
-   <h3 class="art">First-preference vote</h3><div style="overflow-x:auto"><table class="dtable"><thead><tr><th class="l">Party</th><th>2025 result</th><th>Now (your settings)</th><th>Change</th></tr></thead><tbody>
+   <h3 class="art">First-Preference Vote</h3><div style="overflow-x:auto"><table class="dtable"><thead><tr><th class="l">Party</th><th>2025 result</th><th>Now (your settings)</th><th>Change</th></tr></thead><tbody>
    ${P.map((g,j)=>j).filter(j=>DATA.prim25[j]>0).sort((a,b)=>DATA.prim25[b]-DATA.prim25[a]).map(j=>`<tr><td class="l"><span class="ps" style="background:${col(j)}"></span>${P[j].full||P[j].n}</td><td>${(DATA.prim25[j]*100).toFixed(2)}%</td><td>${(nat[j]*100).toFixed(2)}%</td><td>${((nat[j]-DATA.prim25[j])*100>0?'+':'')+((nat[j]-DATA.prim25[j])*100).toFixed(1)}</td></tr>`).join('')}</tbody></table></div>
-   <h3 class="art">Seats by state (forecast winner)</h3><div style="overflow-x:auto"><table class="dtable"><thead><tr><th class="l">State</th>${SC2.map(j=>`<th><span class="ps" style="background:${col(j)}"></span>${P[j].n}</th>`).join('')}<th>Total</th></tr></thead><tbody>
+   <h3 class="art">Seats by State (Forecast Winner)</h3><div style="overflow-x:auto"><table class="dtable"><thead><tr><th class="l">State</th>${SC2.map(j=>`<th><span class="ps" style="background:${col(j)}"></span>${P[j].n}</th>`).join('')}<th>Total</th></tr></thead><tbody>
    ${ST.map((st,k)=>`<tr><td class="l">${stN(st)}</td>${SC2.map(j=>`<td>${byState[k][j]}</td>`).join('')}<td><b>${byState[k].reduce((a,b)=>a+b,0)}</b></td></tr>`).join('')}</tbody></table></div>
-   <h3 class="art">Poll tracker</h3>${(()=>{const q=DATA.polls[0];if(!q)return "";const v=q.v,co=(v[1]||0)+(v[2]||0);return `<p class="figcap"><span class="fig">Fig. 12</span><b class="pchk">Latest fieldwork ended ${nationalPolls.cutoff}.</b> Latest poll: ${q.p}, ${q.d.replace(/^0/,"")}. Labor ${(+v[0]).toFixed(1)}, Coalition ${co.toFixed(1)}, One Nation ${(+v[4]).toFixed(1)}, Greens ${(+v[3]).toFixed(1)}.</p>`;})()}${pollChart()}
-   <h3 class="art">Changes since the 2025 election</h3><div style="overflow-x:auto"><table class="dtable"><thead><tr><th class="l">Date</th><th class="l">Seat</th><th class="l">Change</th></tr></thead><tbody>
+   <h3 class="art">Poll Tracker</h3>${(()=>{const q=DATA.polls[0];if(!q)return "";const v=q.v,co=(v[1]||0)+(v[2]||0);return `<p class="figcap"><span class="fig">Fig. 12</span><b class="pchk">Latest fieldwork ended ${nationalPolls.cutoff}.</b> Latest poll: ${q.p}, ${q.d.replace(/^0/,"")}. Labor ${(+v[0]).toFixed(1)}, Coalition ${co.toFixed(1)}, One Nation ${(+v[4]).toFixed(1)}, Greens ${(+v[3]).toFixed(1)}.</p>`;})()}${pollChart()}
+   <h3 class="art">Changes Since the 2025 Election</h3><div style="overflow-x:auto"><table class="dtable"><thead><tr><th class="l">Date</th><th class="l">Seat</th><th class="l">Change</th></tr></thead><tbody>
    ${CHANGES.filter(c=>!(originalIncumbent('Coalition',S.ldr.Coalition)==='Farrer'&&c[2].includes('Sussan Ley'))).map(c=>`<tr><td class="l" style="white-space:nowrap">${c[0]}</td><td class="l">${c[3]?`<span class="ps" style="background:${col(P.findIndex(g=>g.ab===c[3]))}"></span>`:''}${c[1]}</td><td class="l">${c[2]}</td></tr>`).join('')}</tbody></table></div>
-   <h3 class="art" id="polls">Opinion polls (first preferences, %)</h3><div style="overflow-x:auto"><table class="dtable"><thead><tr><th class="l">Date</th><th class="l">Pollster</th><th>Sample</th><th>ALP</th><th>L/NP</th><th>GRN</th><th>ON</th><th>OTH</th></tr></thead><tbody>
+   <h3 class="art" id="polls">Opinion Polls (First Preferences, %)</h3><div style="overflow-x:auto"><table class="dtable"><thead><tr><th class="l">Date</th><th class="l">Pollster</th><th>Sample</th><th>ALP</th><th>L/NP</th><th>GRN</th><th>ON</th><th>OTH</th></tr></thead><tbody>
    ${DATA.polls.map(p=>{const v=p.v;const coa=(v[1]||0)+(v[2]||0);const cell=(x,j)=>`<td${x===Math.max(v[0]||0,coa,v[4]||0)?` class="pcv" style="--c:${col(j)}"`:''}>${x==null?'–':(+x).toFixed(1)}</td>`;
      return `<tr><td class="l">${p.d.replace(/^0/,'')}</td><td class="l">${p.p}</td><td>${p.n?nf(p.n):'–'}</td>${cell(v[0],0)}${cell(coa,1)}${cell(v[3],2)}${cell(v[4],3)}${cell(v[5],4)}</tr>`;}).join('')}</tbody></table></div>`;
 }
@@ -3337,22 +3340,22 @@ function watch(){
   $('watch').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{sel=+b.dataset.i;render();$('seatcard').scrollIntoView({behavior:'smooth',block:'nearest'});}));
 }
 function how(){
-  $('how').innerHTML=`<h2 class="art" id="h-how">How this works</h2>
+  $('how').innerHTML=`<h2 class="art" id="h-how">How This Works</h2>
   <p>The simulator plays out the next federal election thousands of times, seat by seat, and adds up the winners. How often each result comes up tells you how likely it is.</p>
-  <h3 class="art">Each simulated election</h3>
+  <h3 class="art">Each Simulated Election</h3>
   <ol><li><b>Starting point.</b> By default, each House electorate starts with a blend of 68% DemosAU’s August–September 2026 seat estimate and 32% of the model’s projection from the 2025 result. You can change this with the “Weight on the MRP seat poll” slider. The model then adjusts first preferences using the <a href="data.html">national polling average</a>. Each firm contributes its latest eligible national poll within 90 days, with its weight halving every 28 days. The daily refresh updates that national input. The seat estimates retain their original fieldwork dates and default weight.</li>
   <li><b>Your changes.</b> Anything you set in the sandbox (vote shifts, leaders, events, demographic swings, local factors) is added on top. Demographic swings use each seat's 2021 Census profile (${DATA.census.f.length} measures, from age and income to religion, ancestry and jobs) and move each party in line with how its 2025 vote varied across those communities.</li>
   <li><b>Random error.</b> Polls miss, and they miss in patterns, so each run adds a national error plus state, regional and seat-level errors.</li>
   <li><b>The count.</b> Each seat is counted the way the AEC does it: the lowest candidates drop out and their preferences flow on, based on 2025 flows, until someone has a majority.</li></ol>
-  <h3 class="art">Reading the results</h3>
+  <h3 class="art">Reading the Results</h3>
   <ul><li><b>Chances</b>: the share of runs ending in a Labor majority, a Coalition majority or a hung parliament (76 seats wins a majority).</li>
   <li><b>Map and central forecast</b>: each seat shows the winner of its central preference count. Win chances come from the repeated simulations.</li>
   <li><b>Ranges</b>: the middle 90% of runs.</li></ul>
   <h3 class="art">The Senate</h3>
   <p>Each state's Senate seats are filled with a party-level quota count using estimated preference flows. Sitting senators are assumed to keep their 2022 ticket order.</p>
-  <h3 class="art">Results night and the news story</h3>
+  <h3 class="art">Results Night and the News Story</h3>
   <p>The live count replays the central result seat by seat in the order seats would be called. XYZ News, its reporters and its studio guests are fictional, and the story is written automatically from each run. It contains no real quotes.</p>
-  <h3 class="art">Factions and new leaders</h3>
+  <h3 class="art">Factions and New Leaders</h3>
   <p>Labor and Liberal MPs and senators are tagged with the faction they are reported to belong to; the Nationals have no formal factions, so they are grouped by state branch. If a leader loses their seat or their party loses badly, the party room picks a new leader from its surviving frontbench (the cabinet for Labor, the shadow cabinet for the Coalition), most often from the largest faction but not always. If the whole frontbench is gone, the field opens up to the backbench. Parties without factions turn to their most senior figure left.</p>
   <h3 class="art">Limits</h3>
   <p>It cannot know about candidates who have not yet been chosen, local campaigns or future boundary changes, and the effects of leaders and events are judgement calls. Treat it as a guide to what could happen, not a prediction.</p>`;
@@ -3396,10 +3399,10 @@ function check2025(){
   const csa=GI('CSA'), act=s=>{let g=s.inc==='IND'?DATA.colG[s.lc]:INC[s.inc];return g===csa?4:g;};
   const miss=D.seats.map((s,i)=>{let w=r.likely[i];if(w===csa)w=4;return {s,w,a:act(s),p:r.prob[i][w]};}).filter(x=>x.w!==x.a);
   return {ok:150-miss.length,miss};}
-$('how').insertAdjacentHTML('beforeend',`<h3 class="art">Checked against 2025</h3>
+$('how').insertAdjacentHTML('beforeend',`<h3 class="art">Checked Against 2025</h3>
   <p>A forecast is only as good as its counting. This test feeds the model the actual 2025 national first preferences (and nothing from the 2026 seat poll), runs it, and compares each seat's most likely winner with who actually won in 2025. It checks the preference flows and the seat-by-seat count, not the polls.</p>
   <div class="btns"><button type="button" id="chk25">Run the 2025 check</button></div><div id="chk25out" class="status" aria-live="polite"></div>
-  <h3 class="art">Known weaknesses</h3>
+  <h3 class="art">Known Weaknesses</h3>
   <ul>
   <li><b>Polls move together.</b> Each run shares a national polling error across seats, but real polling misses can be bigger and more lopsided than any one run allows (2019 is the reminder).</li>
   <li><b>Preference flows are estimates.</b> They are fitted to 2025 and vary by seat type, but a party's voters can behave very differently when it becomes a contender, as One Nation now is.</li>
@@ -3539,12 +3542,12 @@ function csCard(c,k,ex,nav,hidden,tab){const esc=csEsc,nf=v=>v.toLocaleString('e
     <div class="cs-top"><div><h3>${esc(c.n)} <small>${esc(c.st)}</small></h3><div class="cs-pills"><span style="background:${c.win.col}">${esc(c.win.ab)} ${c.gain?'GAIN':'RETAIN'}</span>${c.gain?`<span class="from" style="--c:${c.heldCol}">FROM ${esc(c.held)}</span>`:''}</div></div>${dial}</div>
     <p class="cs-ct">${esc(ex.ct||'100% counted, final result')}</p>
     <div class="cs-proj"><b>XYZ News</b> Result<svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6M12 7.3v.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></div>
-    <h4>Result based on preference count</h4>
+    <h4>Result Based on Preference Count</h4>
     <div class="cs-who"><div>${av(A)}<b class="num">${A.pct.toFixed(1)}%</b></div><div><b class="num">${B.pct.toFixed(1)}%</b>${av(B)}</div></div>
     <div class="cs-bar ${A.pct>=B.pct?'wl':'wr'}" style="--a:${A.pct.toFixed(2)}%" role="img" aria-label="${esc(A.party)} ${A.pct.toFixed(1)}%, ${esc(B.party)} ${B.pct.toFixed(1)}%"><i class="l" style="background:${A.col}"></i><i class="r" style="background:${B.col}"></i><em></em></div>
     <div class="cs-names${lng}"><div><span style="--c:${A.col}">${esc(A.party)}</span><b>${esc(A.who)}</b></div><div><span style="--c:${B.col}">${esc(B.party)}</span><b>${esc(B.who)}</b></div></div>
     <ul>${pts.map(t=>`<li>${t}</li>`).join('')}</ul>
-    ${c.i!=null&&typeof countHTML==='function'?(()=>{const h=countHTML(c.i);return h?`<div class="cs-morew"><button type="button" class="cs-more" data-csmore aria-expanded="false">More details <span aria-hidden="true">→</span></button></div><div class="cs-det" hidden><h5>Full preference count</h5>${h}</div>`:'';})():''}${nav}</article>`;}
+    ${c.i!=null&&typeof countHTML==='function'?(()=>{const h=countHTML(c.i);return h?`<div class="cs-morew"><button type="button" class="cs-more" data-csmore aria-expanded="false">More details <span aria-hidden="true">→</span></button></div><div class="cs-det" hidden><h5>Full Preference Count</h5>${h}</div>`:'';})():''}${nav}</article>`;}
 // the five closest seats as a results-app card deck: tabs, one card at a time, arrows to step through
 function closeDeck(L,extra){if(!L.length)return '';const n=L.length;
   return `<div class="cs-deck"><div class="cs-tabs" role="tablist" aria-label="Closest seats">${L.map((x,j)=>`<button type="button" role="tab" class="cs-tab${j?'':' on'}" aria-selected="${!j}" data-csk="${j}"><b>${csEsc(x.n)}</b><small>${csMg(x.m)}% margin</small></button>`).join('')}</div>${L.map((c,k)=>csCard(c,k,(extra&&extra(c))||{},csNav(k,n,(k+n-1)%n,(k+1)%n),k>0,k)).join('')}</div>`;}

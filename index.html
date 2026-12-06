@@ -57,7 +57,7 @@
 
 <aside id="sandbox" class="sbx" aria-labelledby="h-sand" data-open="0">
   <div class="sbx-in controls" id="sbxin">
-    <header class="sbx-head"><div class="sbx-flag">The Sandbox</div><h2 id="h-sand" tabindex="-1">Change the election</h2><p class="sbx-dek">Polls, events, preferences and the model. Party leaders are set beside the map.</p></header>
+    <header class="sbx-head"><div class="sbx-flag">The Sandbox</div><h2 id="h-sand" tabindex="-1">Change the Election</h2><p class="sbx-dek">Polls, events, preferences and the model. Party leaders are set beside the map.</p></header>
       <div class="btns"><button id="run" type="button">Run again</button><button id="reset" class="ghost" type="button">Reset to baseline</button></div>
       <details class="sub" id="g-rand"><summary><svg class="ic ic-dice" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1.3" class="f"/><circle cx="15.5" cy="8.5" r="1.3" class="f"/><circle cx="12" cy="12" r="1.3" class="f"/><circle cx="8.5" cy="15.5" r="1.3" class="f"/><circle cx="15.5" cy="15.5" r="1.3" class="f"/></svg> Randomise the election</summary>
         <p class="hint">Pick what to shake up, then roll. Anything left unticked stays as it is.</p>
@@ -135,7 +135,7 @@
 <div class="wrap">
   <header class="mast">
     <div class="ph-kick">Australia 2028 · The Sandbox</div>
-    <h1>Run the election</h1>
+    <h1>Run the Election</h1>
     <p class="ph-dek">Move the polls, swap the leaders, add events. Every seat recalculates.</p>
     <nav class="mast-nav" aria-label="On this page"><span class="mn-k">On this page</span><a href="#h-odds">Forecast</a><a href="#h-map">Seat map</a><a href="#h-art">The result</a><a href="#h-watch">Seats to watch</a><a href="#h-sen">Senate</a></nav>
   </header>
@@ -161,19 +161,19 @@
     </div>
     <div class="lead-grid">
       <div class="lead-cham">
-        <div class="strip-head"><strong><span class="fig">Fig. 2</span> <span id="chamber-view">Forecast winner in each House seat</span></strong><span class="status num" id="chamcap"></span></div>
+        <div class="strip-head"><strong><span class="fig">Fig. 2</span> <span id="chamber-view">Forecast Winner in Each House Seat</span></strong><span class="status num" id="chamcap"></span></div>
     <div id="chwrap" style="position:relative"><svg id="chamber" viewBox="0 0 520 260" style="max-width:760px;margin-inline:auto" role="img" aria-label="House of Representatives seating chart"></svg><div class="maptip" id="chtip" hidden></div></div>
     <div class="legend num" id="legend"></div>
       </div>
       <div class="lead-side">
-        <div class="strip-head"><strong><span class="fig">Fig. 1</span> Two-party preferred</strong><span class="status num" id="swinghd"></span></div>
+        <div class="strip-head"><strong><span class="fig">Fig. 1</span> Two-Party Preferred</strong><span class="status num" id="swinghd"></span></div>
         <figure class="swing"><svg id="swingsvg" viewBox="0 0 340 200" role="img" aria-label="Swingometer"></svg><figcaption class="figcap"><span id="swingcap"></span><span class="infotip" id="swinginfo" tabindex="0" role="button" aria-describedby="swingnote" hidden><span class="ii" aria-hidden="true">i</span><span class="tipbox" role="tooltip" id="swingnote"></span></span></figcaption></figure>
       </div>
     </div>
   </section>
 
   <details class="panel drop cabdrop" aria-labelledby="h-cab">
-    <summary><h2 id="h-cab"><span class="fig">Fig. 2a</span> Who keeps their seat</h2><span class="dsub cabsub" id="dsub-cab">Cabinet, shadow cabinet and crossbench in the central forecast. Senators are counted against the 2028 half-Senate result.</span></summary>
+    <summary><h2 id="h-cab"><span class="fig">Fig. 2a</span> Who Keeps Their Seat</h2><span class="dsub cabsub" id="dsub-cab">Cabinet, shadow cabinet and crossbench in the central forecast. Senators are counted against the 2028 half-Senate result.</span></summary>
     <div class="pgrp cabsw" role="group" aria-label="Show"><button type="button" class="chip on" data-c="cab" aria-pressed="true">Cabinet</button><button type="button" class="chip" data-c="shad" aria-pressed="false">Shadow cabinet</button><button type="button" class="chip" data-c="xb" aria-pressed="false">House crossbench</button><button type="button" class="chip" data-c="sen" aria-pressed="false">Senate (all 76)</button></div>
     <p class="status" id="cabsum"></p>
     <div class="tablewrap cabwrap"><table class="cabt"><thead id="cabhead"><tr><th>Member</th><th>Seat</th><th class="r">2025 2PP<br><small>Labor v Coalition</small></th><th class="r">Primary vote<br><small>forecast (change)</small></th><th>Forecast two-candidate</th><th class="r">Chance<br><small>of holding</small></th><th>Result</th></tr></thead><tbody id="cabbody"></tbody></table></div>
@@ -182,7 +182,7 @@
 
   <div class="main">
     <aside class="panel controls ldrcol" aria-labelledby="h-ldr">
-      <div><div class="kicker">The contenders</div><h2 id="h-ldr" data-ih="leaders">Who leads each party</h2></div>
+      <div><div class="kicker">The contenders</div><h2 id="h-ldr" data-ih="leaders">Who Leads Each Party</h2></div>
       <p class="ldnote">Pick a portrait to change a party's leader. The line under each shows their faction (the Nationals by state branch); hover for the estimated effect on the vote.</p>
       <ul class="ldkey" aria-label="Faction colours"><li><i style="--fc:#b3202a"></i>Labor Left</li><li><i style="--fc:#ef7d84"></i>Labor Right</li><li><i style="--fc:#c9a3a6"></i>Unaligned</li><li><i style="--fc:#6a9be0"></i>Moderates</li><li><i style="--fc:#3a72c0"></i>Centre Right</li><li><i style="--fc:#14336a"></i>National Right</li><li><i style="--fc:#2f8a55"></i>NSW Nats</li><li><i style="--fc:#7cbf86"></i>Vic Nats</li><li><i style="--fc:#145c3a"></i>Qld LNP</li></ul>
       <details class="grp" open id="g-ldr"><summary><span>Party leaders</span><em class="chg" data-g="ldr"></em></summary>
@@ -193,7 +193,7 @@
 
     <div class="right">
       <section class="panel" aria-labelledby="h-map">
-        <div class="maphead"><h2 id="h-map" data-ih="seatmap">Seat map</h2><span class="status">Pinch, scroll or use the buttons to zoom into the cities. Paler = less certain. Select a seat.</span></div>
+        <div class="maphead"><h2 id="h-map" data-ih="seatmap">Seat Map</h2><span class="status">Pinch, scroll or use the buttons to zoom into the cities. Paler = less certain. Select a seat.</span></div>
         <div class="map-tools">
           <div class="map-search-row"><div class="mapsearch">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
@@ -211,10 +211,10 @@
         <p class="figcap" id="mapcap"></p>
       </section>
       <section class="panel seatcard" aria-labelledby="h-seat" id="seatcard">
-        <h2 id="h-seat">Select a seat</h2>
+        <h2 id="h-seat">Select a Seat</h2>
       </section>
       <details class="panel drop" aria-labelledby="h-watch">
-        <summary><h2 id="h-watch" data-ih="watch">Seats to watch</h2><span class="dsub" id="dsub-watch">The 20 closest seats in the simulations</span></summary>
+        <summary><h2 id="h-watch" data-ih="watch">Seats to Watch</h2><span class="dsub" id="dsub-watch">The 20 closest seats in the simulations</span></summary>
         <p class="status">Select a seat for detail.</p>
         <p class="figcap" id="watchcap"></p>
         <div class="watch" id="watch"></div>
@@ -226,7 +226,7 @@
         <div class="watch" id="path"></div>
       </details>
       <details class="panel drop" aria-labelledby="h-night" hidden style="display:none">
-        <summary><h2 id="h-night">Election night mode</h2><span class="dsub" id="nightsum"></span></summary>
+        <summary><h2 id="h-night">Election Night Mode</h2><span class="dsub" id="nightsum"></span></summary>
         <p class="status">Call seats as results come in. Called seats are locked to that winner and every other seat is re-forecast around them.</p>
         <div class="closes" aria-label="When polls close"><span class="fig">Polls close</span><span><b>6:00pm AEST</b> NSW · Vic · Qld · Tas · ACT</span><span><b>6:30pm AEST</b> SA · NT <small>(6:00pm local)</small></span><span><b>8:00pm AEST</b> WA <small>(6:00pm local)</small></span></div>
         <div class="callrow"><input id="callq" list="seatlist" placeholder="Seat" aria-label="Seat to call"><datalist id="seatlist"></datalist><select id="callp" aria-label="Winner"></select><button id="callbtn" type="button">Call seat</button></div>
@@ -234,7 +234,7 @@
         <div class="btns" style="margin-top:8px"><button id="callclear" type="button" class="ghost">Clear all calls</button></div>
       </details>
       <details class="panel drop" aria-labelledby="h-gov">
-        <summary><h2 id="h-gov" data-ih="gov">Who forms government?</h2><span class="dsub" id="dsub-gov">Likely governments across all simulations</span></summary>
+        <summary><h2 id="h-gov" data-ih="gov">Who Forms Government?</h2><span class="dsub" id="dsub-gov">Likely governments across all simulations</span></summary>
         <div class="bars" id="gov" style="margin-top:10px"></div>
         <p class="status" id="opp"></p>
         <p class="figcap" id="govcap"></p>
@@ -244,7 +244,7 @@
           <p class="status" id="fnum" aria-live="polite"></p></div>
       </details>
       <details class="panel drop" aria-labelledby="h-dist">
-        <summary><h2 id="h-dist" data-ih="dist">How many seats?</h2><span class="dsub" id="dsub-dist">Range of seats for each party across all simulations</span></summary>
+        <summary><h2 id="h-dist" data-ih="dist">How Many Seats?</h2><span class="dsub" id="dsub-dist">Range of seats for each party across all simulations</span></summary>
         <p class="figcap" id="distcap"></p>
         <div class="dists" id="dists"></div>
       </details>
@@ -252,20 +252,20 @@
   </div>
 
   <section class="panel deep" id="deep" aria-labelledby="h-deep">
-    <div class="kicker">Behind the result</div><h2 id="h-deep">More from this run</h2>
+    <div class="kicker">Behind the result</div><h2 id="h-deep">More from This Run</h2>
     <div class="tabs" role="tablist" id="deeptabs" aria-label="Analysis"></div>
     <div id="deeppanes"></div>
-    <section class="panel" aria-labelledby="h-res" id="ressec"><h2 id="h-res" data-ih="results">Projected results by party</h2><div id="restab"></div></section>
+    <section class="panel" aria-labelledby="h-res" id="ressec"><h2 id="h-res" data-ih="results">Projected Results by Party</h2><div id="restab"></div></section>
   </section>
-  <details class="panel aboutdrop" id="aboutdrop"><summary><h2>How it works, sources and credits</h2><span class="dsub">The model, the data behind it and photo credits</span></summary><div id="aboutin"></div></details>
+  <details class="panel aboutdrop" id="aboutdrop"><summary><h2>How It Works, Sources and Credits</h2><span class="dsub">The model, the data behind it and photo credits</span></summary><div id="aboutin"></div></details>
   <section class="panel" aria-labelledby="h-states">
-    <div class="maphead"><h2 id="h-states" data-ih="states">State by state</h2><span class="status">Forecast winner in each seat. Hover over a state's name for its totals, or select a seat for detail.</span></div>
+    <div class="maphead"><h2 id="h-states" data-ih="states">State by State</h2><span class="status">Forecast winner in each seat. Hover over a state's name for its totals, or select a seat for detail.</span></div>
     <p class="figcap" id="statecap"></p>
     <div class="states" id="states"></div>
   </section>
 
   <section class="panel" aria-labelledby="h-pend">
-    <div class="maphead"><h2 id="h-pend" data-ih="pendulum">Electoral pendulum</h2><span class="status">Two-candidate margins after preferences</span></div>
+    <div class="maphead"><h2 id="h-pend" data-ih="pendulum">Electoral Pendulum</h2><span class="status">Two-candidate margins after preferences</span></div>
     <div class="pgrp" role="group" aria-label="Group the pendulum by"><span class="fig">Group by</span><button type="button" class="chip on" data-g="party" aria-pressed="true">Party</button><button type="button" class="chip" data-g="contest" aria-pressed="false">Contest (who v who)</button></div>
     <p class="status" id="pendsum"></p>
     <p class="figcap" id="pendcap"></p>
@@ -277,15 +277,15 @@
     <svg id="senchamber" viewBox="0 0 520 300" role="img" aria-label="Senate seating chart" style="max-width:640px;margin:8px auto 0;display:block;width:100%;height:auto"></svg>
     <div class="legend num" id="senlegend"></div>
     <p class="figcap" id="sencap"></p>
-    <h3 class="art" style="margin-top:18px">Who controls the Senate?</h3>
+    <h3 class="art" style="margin-top:18px">Who Controls the Senate?</h3>
     <div class="bars" id="senbloc" style="margin-top:6px"></div>
     <p class="status" id="senpass"></p>
-    <h3 class="art" style="margin-top:18px">Party totals</h3>
+    <h3 class="art" style="margin-top:18px">Party Totals</h3>
     <div class="tablewrap"><table class="sentab"><thead><tr><th>Party</th><th>Before</th><th>Continuing</th><th>Projected</th><th>Change</th><th>90% range</th></tr></thead><tbody id="senbody"></tbody></table></div>
-    <h3 class="art" style="margin-top:18px">State by state</h3>
+    <h3 class="art" style="margin-top:18px">State by State</h3>
     <p class="figcap" id="sencardcap"></p>
     <div class="sencards" id="sencards"></div>
-    <h3 class="art" style="margin-top:18px">How the Senate count went</h3>
+    <h3 class="art" style="margin-top:18px">How the Senate Count Went</h3>
     <div class="pgrp sencsw" role="group" aria-label="State" id="sencsw"></div>
     <div class="ccount" id="sencount"></div>
   </section>
@@ -295,14 +295,14 @@
   <section aria-labelledby="h-how" class="article how" id="how"></section>
 
   <section aria-labelledby="h-about" class="article how" id="about">
-    <h2 class="art" id="h-about">About the simulator</h2>
+    <h2 class="art" id="h-about">About the Simulator</h2>
     <p>An independent, non-commercial Australian federal election simulator with two modes: <b>The Sandbox</b> (seat-by-seat House and Senate Monte Carlo simulation and results-night replay) and <b>Campaign Mode</b> (116 playable leaders, including 18 craft-only Vault Legends, across a five-week campaign). It is not affiliated with any political party, pollster, broadcaster, the Parliament of Australia or the Australian Electoral Commission. <b>XYZ News</b> and its reporters are fictional, every result is a simulation rather than a prediction, and the news stories contain no real quotes.</p>
     <h3 class="art">Sources</h3>
     <ul><li><b>Results and boundaries:</b> Australian Electoral Commission, 2025 House and Senate results, preference flows and electoral boundaries.</li>
     <li><b>Polls:</b> national first-preference polls (see the <a href="data.html">current fieldwork dates, sources and weights</a>) and the DemosAU seat-by-seat MRP poll, August–September 2026.</li>
     <li><b>Seat profiles:</b> ABS 2021 Census (35 electorate measures) and ATO HELP-debt statistics by electorate.</li>
     <li><b>Leaders, party changes and factions:</b> parliamentary records, Wikipedia factional listings (Labor Left, Labor Right, Moderates, Centre Right and National Right) and news reports, checked November 2026.</li></ul>
-    <h3 class="art">Image credits</h3>
+    <h3 class="art">Image Credits</h3>
     <ul><li><b>Members and Senators</b> (and former Members Sussan Ley, Bill Shorten, Josh Frydenberg, Warren Truss, Adam Bandt, Cathy McGowan and Kerryn Phelps): official portraits, &copy; Commonwealth of Australia, AUSPIC / Department of Parliamentary Services, from the Parliament of Australia website under CC BY-NC-ND 4.0, shown unaltered.</li>
     <li><b>Wikimedia Commons and adapted portraits:</b> Malcolm Turnbull and Robbie Katter (Wikimedia Commons, edited with a House green background to match), plus the House of Representatives chamber photo.</li>
     <li><b>Editorial, archival and trading-card photography:</b> former-leader portraits, historical Vault Legend portraits, and Campaign trading cards are drawn from Wikimedia Commons and attributed editorial and archival sources.</li>
@@ -311,7 +311,7 @@
   </section>
 
   <section class="panel" aria-labelledby="h-list">
-    <div class="tools"><h2 id="h-list" style="margin-right:auto">Every seat</h2><div class="pgrp seatfilt" id="seatfilt" role="group" aria-label="Filter seats"><button type="button" class="chip on" data-f="all" aria-pressed="true">All</button><button type="button" class="chip" data-f="flip" aria-pressed="false">Changed hands</button><button type="button" class="chip" data-f="close" aria-pressed="false">Close (&lt;2%)</button><button type="button" class="chip" data-f="nonclassic" aria-pressed="false">Non-classic 2CP</button></div><input id="q" type="search" placeholder="Search seat or state" aria-label="Search seats"></div>
+    <div class="tools"><h2 id="h-list" style="margin-right:auto">Every Seat</h2><div class="pgrp seatfilt" id="seatfilt" role="group" aria-label="Filter seats"><button type="button" class="chip on" data-f="all" aria-pressed="true">All</button><button type="button" class="chip" data-f="flip" aria-pressed="false">Changed hands</button><button type="button" class="chip" data-f="close" aria-pressed="false">Close (&lt;2%)</button><button type="button" class="chip" data-f="nonclassic" aria-pressed="false">Non-classic 2CP</button></div><input id="q" type="search" placeholder="Search seat or state" aria-label="Search seats"></div>
     <div class="tablewrap"><table><thead><tr><th data-s="n">Seat</th><th data-s="st">State</th><th data-s="inc">Held (2025)</th><th data-s="fav">Favourite</th><th data-s="pf">Chance</th><th>All parties</th></tr></thead><tbody id="tbody"></tbody></table></div>
   </section>
 

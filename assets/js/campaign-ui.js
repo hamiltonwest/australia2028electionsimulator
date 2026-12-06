@@ -232,10 +232,10 @@
   const fig = (n, t, sub) => `<div class="cmp-fighead">${n ? `<span class="fig">Fig. ${n}</span>` : ''}<strong>${t}</strong>${sub ? `<small>${sub}</small>` : ''}</div>`;
   function medal(a, opts) { const got = A.get()[a.id], hid = a.secret && !got && !(opts && opts.run);
     return `<button type="button" class="medal-tile${got ? ' got' : ''}${opts && opts.fresh ? ' fresh' : ''}${achOpen === a.id ? ' on' : ''}" data-achv="${a.id}" aria-expanded="${achOpen === a.id}">
-      <span class="medal ${A.rim().cls}">${mIcon(a, hid)}</span><span class="mt-txt"><b>${hid ? 'Secret honour' : esc(a.title)}</b><small>${[a.sub, opts && opts.fresh ? 'new' : got ? 'earned' : a.sub ? '' : 'not earned yet'].filter(Boolean).map(esc).join(' · ')}</small></span>${a.hard ? '<em class="hard">Hard</em>' : ''}</button>`; }
+      <span class="medal ${A.rim().cls}">${mIcon(a, hid)}</span><span class="mt-txt"><b>${hid ? 'Secret Honour' : esc(a.title)}</b><small>${[a.sub, opts && opts.fresh ? 'new' : got ? 'earned' : a.sub ? '' : 'not earned yet'].filter(Boolean).map(esc).join(' · ')}</small></span>${a.hard ? '<em class="hard">Hard</em>' : ''}</button>`; }
   function achDetail(a, why) { const got = A.get()[a.id], hid = a.secret && !got;
     return `<div class="ach-detail" role="region" aria-label="${esc(a.title)}"><span class="medal lg ${A.rim().cls}">${mIcon(a, hid)}</span><div>
-      <div class="kick">${esc(a.cat)}${a.secret ? ' · secret' : ''}${a.hard ? ' <em class="hard">Hard</em>' : ''}</div><h4>${hid ? 'Secret honour' : esc(a.title)}</h4><p>${hid ? 'Keep playing to find out what this one takes.' : esc(a.d)}</p>
+      <div class="kick">${esc(a.cat)}${a.secret ? ' · secret' : ''}${a.hard ? ' <em class="hard">Hard</em>' : ''}</div><h4>${hid ? 'Secret Honour' : esc(a.title)}</h4><p>${hid ? 'Keep playing to find out what this one takes.' : esc(a.d)}</p>
       ${why || (got && got.w) ? `<p class="how"><b>How you earned it:</b> ${esc(why || got.w)}</p>` : ''}
       ${got ? `<p class="when">Earned ${new Date(got.at).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' })}${got.by ? ' as ' + esc((C.leaders.find(l => l.id === got.by) || {}).name || '') : ''}</p>` : '<p class="when">Not earned yet.</p>'}</div>
       <button type="button" class="cmp-link close" data-achv="${a.id}" aria-label="Close">${ICON('close')}</button></div>`; }
@@ -642,7 +642,7 @@
     const f = (x.h.find(y => y.v != null) || {}).v, d = v != null && f != null ? v - f : null;
     return `<li class="spot ${v == null ? 'out' : v >= 50 ? 'up' : 'dn'}"><span class="sp-name"><b>${esc(x.n)}</b><small>${x.st} · held by ${PFULL(x.inc)}${d != null && Math.abs(d) >= 0.1 ? ` · <span class="${d > 0 ? 'up' : 'dn'}">${sgn(d, 1)} since the start</span>` : ''}</small></span><span class="sp-v">${v == null ? '<small>Not in the top two</small>' : `<b class="num">${s2}</b><small>${v >= 50 ? 'You lead' : 'You trail'}</small>`}</span></li>`; }
   function spotFig(n) { if (!st.spot || !st.spot.length) return '';
-    return `<section class="cmp-fig">${fig(n, 'Seats to watch', 'Local seat polls: your two-candidate share. Small samples, so allow five points either way.')}<ul class="cmp-spots">${st.spot.map(spotRow).join('')}</ul></section>`; }
+    return `<section class="cmp-fig">${fig(n, 'Seats to Watch', 'Local seat polls: your two-candidate share. Small samples, so allow five points either way.')}<ul class="cmp-spots">${st.spot.map(spotRow).join('')}</ul></section>`; }
   // ---- tips: what each part of the top bar means, on hover, focus or tap; and seat names on the map
   function tipText(k) {
     const L = E.ldrOf(st), g = E.ppGain(st), coa = st.party === 'LNP';
@@ -666,7 +666,7 @@
       tour: ['This week’s tour', `You are touring ${(st.tour || []).join(' and ')}${st.tourHard ? ' at a hard pace' : ''}. Your state-level gains there count half again, and you build a little support each day. A hard pace adds a point of momentum a day but burns more stamina. You pick again each week.`],
       pre: ['Early voting', 'In the final week early voting is open, so each day’s news reaches fewer undecided voters: everything you do counts for less, by up to half on the last day. An early-voting drive (from turn 16) banks more of your own vote ahead of time, so later bad news hurts you less.'],
       internal: ['Internal polling', 'Your own polling, far more accurate than the public polls. It appears in Fig. 1 while it lasts.'],
-      track: ['The campaign', `Turn ${Math.min(st.turn, st.T)} of ${st.T}: five weeks of five days. Diamonds are milestones, the big set pieces, and a rival answers each one. Each week ends with a weekend review and a new tour.`],
+      track: ['The Campaign', `Turn ${Math.min(st.turn, st.T)} of ${st.T}: five weeks of five days. Diamonds are milestones, the big set pieces, and a rival answers each one. Each week ends with a weekend review and a new tour.`],
       spilltrack: ['The spill', 'Five questions. The ballot comes after question 4: you need 50% of the caucus votes to win the leadership.'],
       target: ['This week’s target', `${targetText(st.target)} Meet it by the end of the week for 10 Political Power and a point of momentum.`],
       ledger: ['The promise ledger', `Every spending promise adds to the bill: about $${Math.round(st.ledger.bn)} billion from ${st.ledger.n} promise${st.ledger.n === 1 ? '' : 's'} so far${st.ledger.plat ? `, of which your launch platform is $${Math.round(st.ledger.plat)} billion` : ''}. Promises on top of the platform: about $${Math.round(E.newBn(st))} billion. Past $${E.LEDGER.attack} billion of those your rivals will come after your costings; past $${E.LEDGER.ugly} billion without clean costings, the final days turn ugly. The Budget Office calls the whole bill fully funded up to $${E.AUDIT_T.ok} billion and a black hole past $${E.AUDIT_T.bad} billion.`],
@@ -801,7 +801,7 @@
         <button type="button" class="cmp-go" data-a="next">${nextLbl} <span class="go-ar" aria-hidden="true">→</span></button></div></article>`;
     } else {
       const c = E.cardFor(st), tag = c.tag, shown = c.opts.filter(o => !o.timeout), mt = E.milestoneTurns(st.T);
-      const tom = st.phase === 'CAMPAIGN' && !c.door && !c.deb && !/^DEB/.test(c.id) && st.miles[st.turn + 1] ? (st.turn + 1 === mt[3] ? 'The leaders’ debate' : (E.cardFor({ ...st, cur: st.miles[st.turn + 1], queue: [] }) || {}).t) : null;
+      const tom = st.phase === 'CAMPAIGN' && !c.door && !c.deb && !/^DEB/.test(c.id) && st.miles[st.turn + 1] ? (st.turn + 1 === mt[3] ? 'The Leaders’ Debate' : (E.cardFor({ ...st, cur: st.miles[st.turn + 1], queue: [] }) || {}).t) : null;
       const kick = c.k || (st.phase === 'SPILL' ? (c.ballot ? 'The ballot · you need 50%' : 'Leadership spill') : c.mile ? 'Campaign milestone' : c.req ? 'Consequences' : c.party ? C.PARTIES[c.party].n + ' only' : 'On the trail');
       const ftLeft = st.phase === 'SPILL' ? `Spill · question ${st.turn} of 5` : st.phase === 'BYELECTION' ? `By-election · question ${st.turn} of 5` : c.deb ? (c.debOpener ? `Debate night · opening question` : c.deb === (c.debTotal || 4) ? `Debate night · final exchange` : `Debate night · exchange ${c.deb} of ${c.debTotal || 4}`) : `Week ${Math.min(5, Math.ceil(st.turn / (st.T / 5)))} · day ${((st.turn - 1) % (st.T / 5)) + 1}`;
       main = `<section class="cmp-play">${tom ? `<p class="cmp-tomorrow"><span class="kick">Tomorrow</span> <b>${esc(tom)}</b> <small>a milestone day</small></p>` : ''}${(() => { evc = evKind(c, tag); return ''; })()}<article class="cmp-card ev${c.mile && !c.deb ? ' mile' : ''}${c.debOpener ? ' deb-open' : ''}${c.ballot ? ' ballot' : ''}${c.door ? ' door' : ''}${c.deb ? ' deb' : ''}" style="--ec:${evc.col}"><div class="ev-in"><header class="ev-hd"><span class="ev-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${evc.ic}</svg></span><div class="ev-ht"><div class="kick"><span class="rolep">${esc(c.role)}</span>${kick}<span class="ev-iss">${esc(evc.n)}</span></div></div></header>
@@ -818,9 +818,9 @@
     updateDeskRegion('log', campaignLog());
     updateDeskRegion('run', runPanel(L));
     deskAside.dataset.rt = rtab();
-    updateDeskRegion('head', st.iron ? `<section class="cmp-fig">${fig(1, 'The polls, roughly', 'Ironman: no pollster table, no seat map, no exact numbers.')}${ironPoll()}</section>
-        <section class="cmp-fig">${fig(2, 'The national mood', 'Signs show what each mood does for your side. Tap one for its effect.')}${spiritRows()}</section>`
-        : `${st.phase === 'SPILL' ? caucusFig() : ''}<section class="cmp-fig rt-head">${fig(st.phase === 'SPILL' ? 2 : 1, 'The latest polls, as seats', 'Each pollster leans a little; the real result is counted on election night.')}${seatbar(st.poll.seats, st.poll0)}</section>
+    updateDeskRegion('head', st.iron ? `<section class="cmp-fig">${fig(1, 'The Polls, Roughly', 'Ironman: no pollster table, no seat map, no exact numbers.')}${ironPoll()}</section>
+        <section class="cmp-fig">${fig(2, 'The National Mood', 'Signs show what each mood does for your side. Tap one for its effect.')}${spiritRows()}</section>`
+        : `${st.phase === 'SPILL' ? caucusFig() : ''}<section class="cmp-fig rt-head">${fig(st.phase === 'SPILL' ? 2 : 1, 'The Latest Polls, as Seats', 'Each pollster leans a little; the real result is counted on election night.')}${seatbar(st.poll.seats, st.poll0)}</section>
         <div class="rt-tabs" role="tablist" aria-label="Campaign data">${RTABS.map(([k, n]) => `<button type="button" role="tab" class="rt-tab${rtab() === k ? ' on' : ''}" data-rt="${k}" aria-selected="${rtab() === k}">${n}</button>`).join('')}</div>`);
     deskTabs.clear();
     showDeskTab();
@@ -865,7 +865,7 @@
       case 'vote': return `<section class="cmp-fig rt-p rt-glance">${glance({ seats: st.poll.seats, nat: st.poll.nat, central: st.poll.central, inner: null, innerLab: '', chamberCap: 'Solid: seats in the poll. Faded: the 2025 result.' })}</section>`;
       case 'polls': return `<section class="cmp-fig rt-p rt-polls">${pollTable()}</section>`;
       case 'sen': return `<section class="cmp-fig rt-p rt-sen">${senateLivePanel()}</section>`;
-      case 'trail': return `<div class="rt-p rt-trail">${spotFig(0)}<section class="cmp-fig">${fig(0, 'The national mood', 'Signs show what each mood does for your side. Tap one for its effect.')}${spiritRows()}</section></div>`;
+      case 'trail': return `<div class="rt-p rt-trail">${spotFig(0)}<section class="cmp-fig">${fig(0, 'The National Mood', 'Signs show what each mood does for your side. Tap one for its effect.')}${spiritRows()}</section></div>`;
     }
   }
   function showDeskTab() {
@@ -967,7 +967,7 @@
       if (src) { const pos = art && art.src === src && art.pos ? art.pos : '50% 18%';
         return `<div class="ev-art gen lc${c.mate ? ' mt' : ''}" aria-hidden="true"><span class="ea-rays"></span><span class="lc-card"><img src="${esc(src)}" alt="" loading="lazy" style="object-position:${esc(pos)}"><span class="lc-band">${esc(c.mate ? 'Running mate' : PN(st.party))}</span></span><span class="lc-k">${c.mate ? 'Your deputy' : 'Only you get this one'}</span><span class="ea-word">${esc(who.split(' ').slice(-1)[0])}</span></div>`; } }
     const sp = (PHOTOS.tags || {})[photoSlot(c, tag)]; if (sp && sp.src) return photoFig(sp);
-    const where = st.phase === 'BYELECTION' && st.by ? st.by.seat : st.phase === 'SPILL' ? 'The party room' : c.deb ? '' : (st.tour && st.tour.length ? st.tour.join(' · ') : '');
+    const where = st.phase === 'BYELECTION' && st.by ? st.by.seat : st.phase === 'SPILL' ? 'The Party Room' : c.deb ? '' : (st.tour && st.tour.length ? st.tour.join(' · ') : '');
     return `<div class="ev-art gen" aria-hidden="true"><span class="ea-rays"></span><span class="ea-med"><svg viewBox="0 0 24 24">${evc.ic}</svg></span><span class="ea-word">${esc(evc.n)}</span>${where ? `<span class="ea-where">${esc(where)}</span>` : ''}</div>`; }
   // the audience worm: one wandering line through the debate questions so far, above the line when the room is with you
   function debWorm() {
@@ -1002,7 +1002,7 @@
   }
   // during a spill: the party room as 100 seats, filled with your votes, against the 50% line
   function caucusFig() { const v = Math.round(st.votes); setTimeout(() => { lastVotes = v; }, 0); const inc = E.incOf ? E.incOf(st.party) : null, P = C.PARTIES[st.party];
-    return `<section class="cmp-fig cau-fig" style="--pc:${PC(st.party)}">${fig(1, 'The party room', 'Each square is one per cent of the caucus. You need half to win the ballot.')}
+    return `<section class="cmp-fig cau-fig" style="--pc:${PC(st.party)}">${fig(1, 'The Party Room', 'Each square is one per cent of the caucus. You need half to win the ballot.')}
       <div class="cau-head"><span><b class="num">${v}%</b><small>with you</small></span><span class="cau-need ${v >= 50 ? 'ok' : ''}">${v >= 50 ? 'Enough to win, if it holds' : `${50 - v} more to win`}</span><span><b class="num">${100 - v}%</b><small>with ${esc(inc ? inc.name.split(' ').slice(-1)[0] : 'the leader')}</small></span></div>
       <div class="cau-waffle" role="img" aria-label="${v} per cent of the ${esc(P.n)} caucus with you">${Array.from({ length: 100 }, (_, i) => `<i class="${i < v ? 'me' : ''}${i < v && i >= lastVotes ? ' new' : ''}" style="--d:${Math.max(0, i - lastVotes) * 25}ms"></i>`).join('')}</div></section>`; }
   let lastVotes = 0;
@@ -1055,7 +1055,7 @@
     const chamber = `<div class="hp-ch" role="img" aria-label="${PN(n.A)} ${n.sA}, ${PN(n.B)} ${n.sB}, crossbench ${cross}. 76 seats are needed to govern."><div class="hp-chbar">${[[n.A, n.sA]].concat(n.blocs.map(b => [b.k, b.seats]), [[n.B, n.sB]]).map(([k, v]) => seg(k, v)).join('')}<span class="hp-76" aria-hidden="true"><em>76 to govern</em></span></div>
       <div class="hp-key"><span style="--c:${bcol(n.A)}"><i></i>${PN(n.A)} <b class="num">${n.sA}</b></span>${n.blocs.map(b => `<span class="bl" style="--c:${bcol(b.k)}"><i></i>${esc(b.n)} <b class="num">${b.seats}</b></span>`).join('')}<span style="--c:${bcol(n.B)}"><i></i>${PN(n.B)} <b class="num">${n.sB}</b></span></div></div>`;
     const head = `<article class="cmp-front hung hp"><div class="fp-mast"><span class="xyzlogo">XYZ News</span><span class="fp-ed">Hung parliament · the deals</span></div>
-      <h2 id="cmp-title" class="fp-hl sm" tabindex="-1">Nobody has 76</h2>
+      <h2 id="cmp-title" class="fp-hl sm" tabindex="-1">Nobody Has 76</h2>
       <p class="fp-deck">${PN(n.A)} ${n.sA} seats, ${PN(n.B)} ${n.sB}. The crossbench holds ${cross} seats, and the next government needs them.</p>${chamber}`;
     if (n.mode === 'form') {
       const counted = n.blocs.filter(b => (negOff[b.k] || 0) > 0 || b.lean[me] >= 0.6), all = counted.reduce((a, b) => a + b.seats, mine), cost = n.blocs.reduce((a, b) => a + (C.offers[negOff[b.k] || 0].u || 0), 0), gap = 76 - all, ok = all >= 76;
@@ -1105,14 +1105,14 @@
       `Decided by about ${nf(c.votes)} votes after preferences.`,
       c.gain ? (c.mem ? `${esc(c.mem)} loses the seat.` : `${esc(c.win.party)} take the seat.`) : `${esc(c.lose.party)} fall just short.`];
     const tabs = L.map((x, j) => `<button type="button" role="tab" class="cs-tab${j === k ? ' on' : ''}" aria-selected="${j === k}" data-close="${j}"><b>${esc(x.n)}</b><small>${x.m < 0.1 ? x.m.toFixed(2) : x.m.toFixed(1)}% margin</small></button>`).join('');
-    return `<section class="fp-close">${fig('#', 'The five closest seats', 'Ordered by two-candidate margin after the full count, closest first.')}
+    return `<section class="fp-close">${fig('#', 'The Five Closest Seats', 'Ordered by two-candidate margin after the full count, closest first.')}
       <div class="cs-tabs" role="tablist" aria-label="Closest seats">${tabs}</div>
       <article class="cs-card" role="tabpanel" aria-label="${esc(c.n)}">
         <div class="cs-top"><div><h3>${esc(c.n)} <small>${esc(c.st)}</small></h3><div class="cs-pills"><span style="background:${c.win.col}">${esc(c.win.ab)} ${c.gain ? 'GAIN' : 'RETAIN'}</span>${c.gain ? `<span class="from" style="--c:${c.heldCol}">FROM ${esc(c.held)}</span>` : ''}</div></div>
           <div class="cs-dial"><svg width="50" height="28" viewBox="0 0 50 28" aria-hidden="true"><path d="M3 25 A22 22 0 0 1 47 25" fill="none" stroke="#4a4d54" stroke-width="5"/><path d="M3 25 A22 22 0 0 1 47 25" fill="none" stroke="${c.win.col}" stroke-width="5" stroke-dasharray="${(ARC * Math.max(0.04, f)).toFixed(1)} 200"/></svg><span>${mg(c.m)}% margin to ${esc(c.win.ab)}</span></div></div>
         <p class="cs-ct">100% counted, final result</p>
         <div class="cs-proj"><b>XYZ News</b> Result</div>
-        <h4>Result after preferences</h4>
+        <h4>Result After Preferences</h4>
         <div class="cs-who"><div>${av(A)}<b class="num">${A.pct.toFixed(1)}%</b></div><div><b class="num">${B.pct.toFixed(1)}%</b>${av(B)}</div></div>
         <div class="cs-bar"><i style="width:${A.pct}%;background:${A.col}"></i><i style="flex:1;background:${B.col}"></i><em></em></div>
         <div class="cs-names${(A.party.length + B.party.length > 30 || A.who.length + B.who.length > 28) ? ' long' : ''}"><div><span style="color:${A.col}">${esc(A.party)}</span><b>${esc(A.who)}</b></div><div><span style="color:${B.col}">${esc(B.party)}</span><b>${esc(B.who)}</b></div></div>
@@ -1140,7 +1140,7 @@
     const tiles = [['Turns', turns, `${ents.filter(e => e.tone === 'up').length} good · ${ents.filter(e => e.tone === 'dn').length} bad`],
       ['Political Power left', st.pp, `${st.ppEarned || 0} earned · ${spent} spent on decisions`],
       ['Promises', `$${Math.round(st.ledger.bn)}bn`, `${st.ledger.n} promise${st.ledger.n === 1 ? '' : 's'}`],
-      ['The leaders’ debate', st.debWins == null ? '—' : `${st.debWins}/${st.debTotal || (st.deb && st.deb.total) || ((st.log || []).filter(e => e.deb).length || 4)}`, st.debWins == null ? 'not reached' : 'questions won'],
+      ['The Leaders’ Debate', st.debWins == null ? '—' : `${st.debWins}/${st.debTotal || (st.deb && st.deb.total) || ((st.log || []).filter(e => e.deb).length || 4)}`, st.debWins == null ? 'not reached' : 'questions won'],
       ['Doorstops', dd.n ? `${dd.n - dd.t}/${dd.n}` : '—', dd.n ? 'answered in time' : 'none'],
       ['Weekly targets', tg.length ? `${tg.filter(t => t.ok).length}/${tg.length}` : '—', tg.length ? 'met' : 'none'],
       ['Positions', np, `${st.backflips} backflip${st.backflips === 1 ? '' : 's'}`],
@@ -1149,7 +1149,7 @@
       ['Endorsements', st.endorse.length ? (C.endorsers || []).filter(x => st.endorse.includes(x.id)).map(x => esc(x.n)).join(', ') : 'None', '', ''],
       ['Closest seat', r.close ? `${esc(r.close.n)} (${r.close.st}): ${PN(r.close.w)}` : '—', r.close ? `${(r.close.m * 2).toFixed(1)} pts` : '', '']];
     if (!best) wide[0][1] = 'None that moved the polls';
-    return `<section class="fp-stats">${fig('#', 'The campaign in numbers')}<div class="st-tiles">${tiles.map(([k, v, sub]) => `<div class="st-tile"><span class="kick">${kw(k)}</span><b class="num">${v}</b><small>${sub}</small></div>`).join('')}</div>
+    return `<section class="fp-stats">${fig('#', 'The Campaign in Numbers')}<div class="st-tiles">${tiles.map(([k, v, sub]) => `<div class="st-tile"><span class="kick">${kw(k)}</span><b class="num">${v}</b><small>${sub}</small></div>`).join('')}</div>
       <dl class="st-wide">${wide.map(([k, v, n, c]) => `<div><dt>${k}</dt><dd>${v}</dd>${n ? `<dd class="st-n ${c}">${n}</dd>` : ''}</div>`).join('')}</dl></section>`; }
   function byTab(b) { if (!b || !b.tab) return ''; const rows = b.tab.slice().sort((x, y) => y[1] - x[1]), NM = { ALP: 'Labor', LNP: 'Liberal', GRN: 'Greens', ONP: 'One Nation', IND: 'Independent', OTH: 'Other' };
     return `<div class="by-tab" role="table" aria-label="The count in ${esc(b.seat)}"><div class="bt-cap">The count in ${esc(b.seat)}</div><div class="bt-row bt-h" role="row"><span role="columnheader">Candidate</span><span role="columnheader">First prefs</span><span role="columnheader">Final</span></div>${rows.map(([p, pv, fv]) => `<div class="bt-row${p === st.party ? ' me' : ''}" role="row" style="--pc:${PC(p)}"><span role="cell"><i class="mq-dot" aria-hidden="true"></i>${p === st.party ? esc(E.ldrOf(st).name) : (APP.randCand ? esc(APP.randCand(b.seat, p, nameSalt())) + ` <small class="bt-pty">${NM[p] || esc(PN(p))}</small>` : (NM[p] || esc(PN(p))) + ' candidate')}</span><span role="cell" class="num">${pv.toFixed(1)}%</span><span role="cell" class="num">${fv != null ? '<b>' + fv.toFixed(1) + '%</b>' : '–'}</span></div>`).join('')}</div>`; }
@@ -1158,18 +1158,18 @@
   function vFailed() {
     const L = E.ldrOf(st), rolled = st.failWhy === 'rolled';
     if (st.failWhy === 'by') return toolbar() + `<article class="cmp-front"><div class="fp-mast"><span class="xyzlogo">XYZ News</span><span class="fp-ed">By-election special</span></div>
-      <h2 id="cmp-title" class="fp-hl" tabindex="-1">${esc(st.by.seat)} says no</h2><p class="fp-deck">${esc(L.name)} loses the ${esc(st.by.seat)} by-election, ${st.by.res.toFixed(1)}% to ${(100 - st.by.res).toFixed(1)}% after preferences. ${st.inc ? 'The comeback is over before the general election even starts.' : 'The comeback is over before the leadership is even in play.'}</p>
+      <h2 id="cmp-title" class="fp-hl" tabindex="-1">${esc(st.by.seat)} Says No</h2><p class="fp-deck">${esc(L.name)} loses the ${esc(st.by.seat)} by-election, ${st.by.res.toFixed(1)}% to ${(100 - st.by.res).toFixed(1)}% after preferences. ${st.inc ? 'The comeback is over before the general election even starts.' : 'The comeback is over before the leadership is even in play.'}</p>
       ${byTab(st.by)}<p class="fp-body">You started on ${st.by.m0.toFixed(1)}%. Local promises and time in the seat are the safest gains; national-profile gambles and attacks can swing it either way.</p>
       ${failHon()}<div class="cmp-endbtns"><button type="button" data-a="retry">Try the by-election again</button><button type="button" class="ghost" data-a="new">Pick another leader</button></div></article>`;
     return toolbar() + `<article class="cmp-front"><div class="fp-mast"><span class="xyzlogo">XYZ News</span><span class="fp-ed">Leadership special</span></div>
-      <h2 id="cmp-title" class="fp-hl" tabindex="-1">${rolled ? 'Rolled mid-campaign' : 'The spill fails'}</h2><p class="fp-deck">${rolled ? `${esc(L.name)} loses a snap party-room vote in the middle of the campaign. A new leader takes over for the run home.` : `${esc(L.name)} finished on ${Math.round(st.votes)}% in the party-room ballot and goes to the backbench. The ${esc(C.PARTIES[st.party].n)} campaign goes ahead without you.`}</p>
+      <h2 id="cmp-title" class="fp-hl" tabindex="-1">${rolled ? 'Rolled Mid-Campaign' : 'The Spill Fails'}</h2><p class="fp-deck">${rolled ? `${esc(L.name)} loses a snap party-room vote in the middle of the campaign. A new leader takes over for the run home.` : `${esc(L.name)} finished on ${Math.round(st.votes)}% in the party-room ballot and goes to the backbench. The ${esc(C.PARTIES[st.party].n)} campaign goes ahead without you.`}</p>
       ${ballotSlip(false, rolled ? null : st.votes)}<p class="fp-body">${rolled ? 'Caucus unity under 30 invites a challenge. Calling a snap vote is a gamble on unity; buying quiet with Political Power is safer.' : 'You needed 50%. Every question in the spill moves caucus votes: deals with the factions and the Nationals usually buy the most, at a cost to unity.'}</p>
       ${failHon()}<div class="cmp-endbtns"><button type="button" data-a="retry">${rolled ? 'Try again' : 'Try the spill again'}</button><button type="button" class="ghost" data-a="new">Pick another leader</button></div></article>`;
   }
   function vNight() {
     return toolbar() + `<article class="cmp-front night live-count"><div class="fp-mast"><span class="xyzlogo">XYZ News</span><span class="fp-ed">Election night · live</span></div>
       <div class="night-clock" aria-hidden="true"><span class="nc-face"><i class="nc-h"></i><i class="nc-m"></i></span><b class="nc-t num">5:59:50<small>pm AEST</small></b></div>
-      <h2 id="cmp-title" class="fp-hl" tabindex="-1">Polls have closed</h2><p class="fp-deck">Voting has ended in the eastern states. The simulator is counting every seat thousands of times, with your campaign built in.</p>
+      <h2 id="cmp-title" class="fp-hl" tabindex="-1">Polls Have Closed</h2><p class="fp-deck">Voting has ended in the eastern states. The simulator is counting every seat thousands of times, with your campaign built in.</p>
       <div class="night-count" role="status"><span class="spin" aria-hidden="true"></span><span>Counting…</span></div></article>`;
   }
   function epilogue() {
@@ -1266,7 +1266,7 @@
     if (st.party === 'KAP' || (r.seats.KAP || 0) >= 2) rows.push('KAP');
     if (st.party === 'DEM' || (r.seats.DEM || 0) >= 2) rows.push('DEM');
     const miss = Math.max(...rows.map(p => Math.abs((r.seats[p] || 0) - (f.seats[p] || 0)))), mx = Math.max(10, ...rows.flatMap(p => [r.seats[p] || 0, f.seats[p] || 0])) * 1.08, X = v => (v / mx * 100).toFixed(1);
-    return `<section class="fp-polls">${fig('#', 'How wrong were the polls?', 'Seats in the final poll average against the count. Hollow: the final poll. Solid: the result.')}
+    return `<section class="fp-polls">${fig('#', 'How Wrong Were the Polls?', 'Seats in the final poll average against the count. Hollow: the final poll. Solid: the result.')}
       <p class="pw-say">${miss >= 12 ? 'A big miss. The pollsters will be writing apologies for weeks.' : miss >= 6 ? 'A respectable miss: close enough to argue about.' : 'The polls were close this time.'}${st.spirits.includes('POLL_HERDING') ? ' They all agreed with each other, which turned out to mean less than it seemed.' : ''}</p>
       <div class="pw-rows">${rows.map(p => { const rs = r.seats[p] || 0, fs = f.seats[p] || 0, d = rs - fs, a = Math.min(rs, fs), w = Math.abs(d);
         return `<div class="pw-row${p === st.party ? ' me' : ''}" style="--pc:${PC(p)}"><span class="pw-p"><b>${PN(p)}</b><small>vote ${(f.nat[p] || 0).toFixed(1)}→${(r.nat[p] || 0).toFixed(1)}%</small></span>
@@ -1291,7 +1291,7 @@
     const pts = ents.filter(e => !e.dec), rank = e => (e.pd || 0) + (e.dn || 0) / 10, best = pts.filter(e => e.tone === 'up').sort((a, b) => rank(b) - rank(a)).slice(0, 3), worst = pts.filter(e => e.tone === 'dn').sort((a, b) => rank(a) - rank(b)).slice(0, 3);
     const tp = e => `<li class="t-${e.tone}"><span class="lg-t">${esc(dayOf(e.turn))}</span><b>${esc(e.h || e.t)}</b><em class="num">${e.pd > 0 ? '+' + e.pd : e.pd < 0 ? '−' + Math.abs(e.pd) : '±0'}</em></li>`;
     const miss = hasC ? last.c - last.s : null;
-    return `<section class="fp-recap" style="--pc:${PC(st.party)}">${fig(n, 'How the campaign unfolded', 'Your seats in the poll average after each turn. Each dot is a turn: green if it gained you seats, black if it cost you, hollow if nothing moved. Squares are campaign decisions; diamonds are milestones.')}
+    return `<section class="fp-recap" style="--pc:${PC(st.party)}">${fig(n, 'How the Campaign Unfolded', 'Your seats in the poll average after each turn. Each dot is a turn: green if it gained you seats, black if it cost you, hollow if nothing moved. Squares are campaign decisions; diamonds are milestones.')}
       <div class="rc-wrap"><svg class="rc" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Your seats in the polls went from ${H[0].s} to ${last.s} over the campaign; the count gave you ${me}.">
         <line class="rc-76" x1="${L}" x2="${W - R + 30}" y1="${Y(76).toFixed(1)}" y2="${Y(76).toFixed(1)}"/><text class="rc-ax b" x="${W - R + 34}" y="${(Y(76) + 4).toFixed(1)}">76</text>
         ${hasC ? `<path class="rc-true" d="${line('c')}"/>` : ''}<path class="rc-poll" d="${line('s')}"/>${dots}${decs}${mt}${ticks}${yt}
@@ -1307,7 +1307,7 @@
     const add = (t, txt, cls) => { if (out.length >= 10 || seen.has(txt)) return; seen.add(txt); out.push({ t, txt, cls }); };
     ents.forEach(e => { const k = mt.indexOf(e.turn); if (k >= 0 && st.miles && e.card === st.miles[e.turn] && !e.deb) add(e.turn, `${MN[k]}: ${e.h || e.t}`, e.tone || 'flat');
       if (e.deb && (e.deb.ex === 3 || (!e.deb.ex && e.deb.n === 3))) { const tot = e.deb.total || st.debTotal || (st.deb && st.deb.total) || 3, w = st.debWins != null ? st.debWins : 0; add(e.turn, `Debate night: you won ${st.debWins != null ? st.debWins : '?'} of ${tot} ${tot === 4 ? 'questions' : 'exchanges'}`, w > tot / 2 ? 'up' : w < tot / 2 ? 'dn' : 'flat'); }
-      if (e.card === 'WORLD') add(e.turn, `World news: ${e.t}`, e.tone || 'flat'); if (e.card === 'LATE') add(e.turn, 'The late scandal', 'dn'); if (e.card === 'MONEY') add(e.turn, 'The costings attack', e.tone || 'flat');
+      if (e.card === 'WORLD') add(e.turn, `World news: ${e.t}`, e.tone || 'flat'); if (e.card === 'LATE') add(e.turn, 'The Late Scandal', 'dn'); if (e.card === 'MONEY') add(e.turn, 'The costings attack', e.tone || 'flat');
       if (e.backflip) add(e.turn, `Backflip on ${C.stanceNames[e.backflip] || e.backflip}`, 'dn'); if (e.card === 'REVOLT' || e.card === 'SPEC') add(e.turn, 'Leadership trouble', 'dn'); });
     const pts = ents.filter(e => !e.dec && !e.interrupt), rk = e => (e.pd || 0) + (e.dn || 0) / 10;
     const best = pts.slice().sort((a, b) => rk(b) - rk(a))[0], worst = pts.slice().sort((a, b) => rk(a) - rk(b))[0];
@@ -1317,7 +1317,7 @@
     const X = t => L + t / (st.T + 1) * (W - L - R), Y = v => T + (hi - v) / (hi - lo || 1) * (Hh - T - B), vAt = t => (H.filter(x => x.t <= t).pop() || H[0]).v;
     const path = H.map((x, j) => `${j ? 'L' : 'M'}${X(x.t).toFixed(1)} ${Y(x.v).toFixed(1)}`).join(''), ex = X(st.T + 1), ey = Y(r.nat[st.party]);
     const yt = [lo, (lo + hi) / 2, hi].map(v => `<text class="rc-ax" x="${L - 6}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${v.toFixed(v % 1 ? 1 : 0)}%</text>`).join('');
-    return `<section class="fp-recap mo" style="--pc:${PC(st.party)}">${fig(n, 'Your vote, and the moments that moved it', 'Your first-preference vote in the poll average after each turn, with the campaign’s key moments numbered. The dot at the end is the count.')}
+    return `<section class="fp-recap mo" style="--pc:${PC(st.party)}">${fig(n, 'Your Vote, and the Moments That Moved It', 'Your first-preference vote in the poll average after each turn, with the campaign’s key moments numbered. The dot at the end is the count.')}
       <div class="rc-wrap"><svg class="rc" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Your vote went from ${H[0].v.toFixed(1)}% to ${r.nat[st.party].toFixed(1)}% on the night.">${yt}
         <path class="rc-poll" d="${path}"/><line class="rc-end" x1="${X(H[H.length - 1].t).toFixed(1)}" y1="${Y(H[H.length - 1].v).toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}"/><circle class="rc-res" cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="6"/><text class="rc-lab" x="${(ex + 9).toFixed(1)}" y="${(ey + 5).toFixed(1)}">${r.nat[st.party].toFixed(1)}%</text>
         ${out.map((m, k) => `<g class="mo-m ${m.cls}"><line x1="${X(m.t).toFixed(1)}" x2="${X(m.t).toFixed(1)}" y1="${(Y(vAt(m.t)) + 8).toFixed(1)}" y2="${Hh - B + 4}"/><circle cx="${X(m.t).toFixed(1)}" cy="${Y(vAt(m.t)).toFixed(1)}" r="9"/><text x="${X(m.t).toFixed(1)}" y="${(Y(vAt(m.t)) + 4).toFixed(1)}" text-anchor="middle">${k + 1}</text><title>${esc(m.txt)}</title></g>`).join('')}
@@ -1338,13 +1338,13 @@
     if (st.bank) F.push(['up', `Your early-voting drive banked ${Math.round(st.bank * 100)}% of your vote before the last days.`]);
     if (st.pp >= 50) { F.push(['dn', `You finished with ${st.pp} Political Power unspent.`]); tips.push('Spend your Political Power: decisions like blitzes and drives are worth more than a full war chest.'); }
     if (!tips.length) tips.push(won ? 'Do it again from a harder opening, or on Hard.' : 'Try a different week-one tour: the states you visit early decide where your momentum lands.');
-    return `<section class="fp-inq ${won ? 'won' : 'lost'}" style="--pc:${PC(me)}"><span class="inq-stamp">${won ? 'Won' : 'Lost'}</span><div class="kick">The inquiry</div><h3>${won ? `Why ${esc(N)} won` : `Why ${esc(N)} ${C.PARTIES[me].cross ? 'fell short' : 'lost'}`}</h3>
+    return `<section class="fp-inq ${won ? 'won' : 'lost'}" style="--pc:${PC(me)}"><span class="inq-stamp">${won ? 'Won' : 'Lost'}</span><div class="kick">The inquiry</div><h3>${won ? `Why ${esc(N)} Won` : `Why ${esc(N)} ${C.PARTIES[me].cross ? 'Fell Short' : 'Lost'}`}</h3>
       <ul class="inq-f">${F.map(([c, t]) => `<li class="${c}">${esc(t)}</li>`).join('')}</ul><div class="kick">Next time</div><ol class="inq-t">${tips.slice(0, 3).map(t => `<li>${esc(t)}</li>`).join('')}</ol></section>`; }
   // the count's seat-by-seat winners, if still in memory (a reloaded run only keeps the totals)
   const lastLikely = () => (st.result && st.result.likely) || null;
   // the seats to watch, settled
   function spotsOut() { const sp = st.result.spots; if (!sp || !sp.length) return '';
-    return `<section class="fp-spots">${fig('#', 'The seats to watch', 'The seats you followed through the campaign, and how they fell.')}<ul class="spot-cards">${sp.map(x => `<li class="${x.mine ? 'up' : 'dn'}" style="--wc:${PC(x.win)}">
+    return `<section class="fp-spots">${fig('#', 'The Seats to Watch', 'The seats you followed through the campaign, and how they fell.')}<ul class="spot-cards">${sp.map(x => `<li class="${x.mine ? 'up' : 'dn'}" style="--wc:${PC(x.win)}">
       <span class="sc-st">${x.st} · held by ${PFULL(x.inc)}</span><b class="sc-n">${esc(x.n)}</b><span class="sc-stamp">${x.mine ? 'Won' : 'Lost'}</span>
       <span class="sc-res"><i></i>${PN(x.win)} ${x.inc === x.win ? 'hold' : 'gain'}</span>
       ${x.poll != null ? `<span class="sc-poll"><span class="sc-bar"><i style="width:${Math.max(0, Math.min(100, x.poll)).toFixed(1)}%"></i><b></b></span><small>Last local poll had you ${x.poll >= 50 ? 'ahead' : 'behind'}, ${x.poll.toFixed(1)}%</small></span>` : ''}</li>`).join('')}</ul></section>`; }
@@ -1421,9 +1421,9 @@
     const det = achOpen && met.find(a => a.id === achOpen);
     const neg0 = r.neg || st.neg, kmDeal0 = !!(r.hung && neg0 && neg0.mode === 'king' && neg0.out && neg0.out.kingOk && neg0.out.back === r.gov);
     const secretBanner = st.secretUnlock === 'DEM'
-      ? `<section class="verdict-secret-unlock" role="status"><div class="kick">Secret Vault unlocked</div><h3>The Australian Democrats have entered the Vault</h3><p>Winning a majority government as Katter’s Australian Party unlocked a hidden playable party: the <b>Australian Democrats</b>, led by <b>Don Chipp</b> and <b>Natasha Stott Despoja</b>. Find their cards in the Democrats Vault pack in the Store.</p><div class="cmp-endbtns"><button type="button" data-a="pack">Open Card Store</button></div></section>`
+      ? `<section class="verdict-secret-unlock" role="status"><div class="kick">Secret Vault unlocked</div><h3>The Australian Democrats Have Entered the Vault</h3><p>Winning a majority government as Katter’s Australian Party unlocked a hidden playable party: the <b>Australian Democrats</b>, led by <b>Don Chipp</b> and <b>Natasha Stott Despoja</b>. Find their cards in the Democrats Vault pack in the Store.</p><div class="cmp-endbtns"><button type="button" data-a="pack">Open Card Store</button></div></section>`
       : '';
-    const mateBanner = st.mateUnlock ? `<section class="verdict-mate-unlock" role="status">${matePic(st.mateUnlock, st.party)}<div><div class="kick">Running mate unlocked</div><h3>${esc(st.mateUnlock)} joins your bench</h3><p>Won with ${esc(st.mateUnlock)} as deputy, so any ${esc(PN(st.party))} leader can now pick them as deputy or ${esc(treTitle().toLowerCase())}.</p></div></section>` : '';
+    const mateBanner = st.mateUnlock ? `<section class="verdict-mate-unlock" role="status">${matePic(st.mateUnlock, st.party)}<div><div class="kick">Running mate unlocked</div><h3>${esc(st.mateUnlock)} Joins Your Bench</h3><p>Won with ${esc(st.mateUnlock)} as deputy, so any ${esc(PN(st.party))} leader can now pick them as deputy or ${esc(treTitle().toLowerCase())}.</p></div></section>` : '';
     return toolbar() + `<article class="cmp-front verdict" style="--pc:${PC(st.party)}"><div class="fp-mast"><span class="xyzlogo">XYZ News</span><span class="fp-ed">Election special · final result</span></div>
       <div class="kick">${esc(C.PARTIES[st.party].n)} · ${esc(L.name)} · ${st.tier.k < 3 ? 'Tier ' + (st.tier.k + 1) : 'Defeat'}${st.scen && st.scen !== 'std' && E.scenOf(st.scen) ? ' · ' + esc(E.scenOf(st.scen).n) : ''}</div>
       <h2 id="cmp-title" class="fp-hl" tabindex="-1">${esc(st.tier.n)}<span class="v-stamp t${st.tier.k}" aria-hidden="true">${st.tier.k < 3 ? 'Tier ' + (st.tier.k + 1) : 'Defeat'}</span></h2>
@@ -1443,7 +1443,7 @@
           ${st.packEarned ? `<dt>Prestige pack token${st.prestigeRun ? ` (run #${st.prestigeRun})` : ''}</dt><dd class="num">+1</dd>` : ''}
           <dt>${SX('unity', 'in')}<span data-info="@unity">Lowest caucus unity</span></dt><dd class="num">${Math.round(st.minUnity)}</dd><dt>${SX('pp', 'in')}<span data-info="@pp">Political Power left</span></dt><dd class="num">${st.pp}</dd></dl></aside></div>
       ${hungOut()}
-      <section class="fp-glance">${fig(1, 'The result at a glance', r.sen ? 'Outer ring: the House. Inner ring: the Senate. Solid bands are this election; the faded bands behind them are the chamber before it.' : 'Solid: this election. Faded: 2025.')}${glance({ seats: r.seats, nat: r.nat, central: lastLikely(), tpp: lastLikely() && APP.tpps ? APP.tpps() : null, inner: r.sen ? { ALP: r.sen.ALP, LNP: r.sen.LNP, GRN: r.sen.GRN, ONP: r.sen.ONP, OTH: r.sen.OTH } : null, prevIn: senBefore(), innerLab: 'Senate', chamberCap: r.sen ? 'House, and the Senate inside it' : 'The House' })}</section>
+      <section class="fp-glance">${fig(1, 'The Result at a Glance', r.sen ? 'Outer ring: the House. Inner ring: the Senate. Solid bands are this election; the faded bands behind them are the chamber before it.' : 'Solid: this election. Faded: 2025.')}${glance({ seats: r.seats, nat: r.nat, central: lastLikely(), tpp: lastLikely() && APP.tpps ? APP.tpps() : null, inner: r.sen ? { ALP: r.sen.ALP, LNP: r.sen.LNP, GRN: r.sen.GRN, ONP: r.sen.ONP, OTH: r.sen.OTH } : null, prevIn: senBefore(), innerLab: 'Senate', chamberCap: r.sen ? 'House, and the Senate inside it' : 'The House' })}</section>
       <section class="fp-report">${seatCall(pinnedResult())}<div id="cmpartslot"></div></section>
       ${promiseTracker()}
       ${recap('#')}
@@ -1491,7 +1491,7 @@
     const mom = (e, good) => `<div class="wk-mo ${good ? 'up' : 'dn'}">${TM(good ? 2 : -2)}<span><small>${good ? 'Best moment' : 'Worst moment'}</small><b>${esc(e.h || e.t)}</b>${e.pd ? `<em>${e.pd > 0 ? '+' : '−'}${Math.abs(e.pd)} seat${Math.abs(e.pd) === 1 ? '' : 's'}</em>` : ''}</span></div>`;
     const t = (st.targets || []).find(x => x.w === w);
     return `<article class="cmp-front week wk-v2 t-${tone}"><div class="wk-in"><div class="wk-mast"><span class="xyzlogo">XYZ News</span><span class="wk-ed">Weekend edition</span><span class="wk-no">Week ${w} of 5</span></div>
-      <h2 id="cmp-title" class="wk-hl" tabindex="-1">${d > 0 ? 'A good week' : d < 0 ? 'A rough week' : 'A week of trench warfare'} for ${esc(surname(L.name))}</h2>
+      <h2 id="cmp-title" class="wk-hl" tabindex="-1">${d > 0 ? 'A Good Week' : d < 0 ? 'A Rough Week' : 'A Week of Trench Warfare'} for ${esc(surname(L.name))}</h2>
       <div class="wk-hero"><div class="wk-chartbox"><div class="kick">Your seats, day by day</div>${chart}</div>
         <div class="wk-delta"><span class="wk-med">${d > 0 ? '+' : d < 0 ? '−' : '±'}${Math.abs(d)}</span><p><b class="num">${s0} → ${s1}</b> seats in the poll average</p></div></div>
       <div class="wk-stats">${stat('poll', 'Your vote', start.v, end.v, v => (+v).toFixed(1) + '%')}${stat('unity', 'Caucus unity', start.u, end.u, v => Math.round(v))}${stat('mom', 'Momentum', start.m, end.m, v => Math.round(v))}</div>
@@ -1550,7 +1550,7 @@
     const ready = sel.dep && sel.tre && sel.dep !== L.name && sel.tre !== L.name && !pool.find(x => x.n === sel.dep).lock && !pool.find(x => x.n === sel.tre).lock && sel.pol.length >= Pl.min && sel.pol.length <= Pl.max && cost.pp <= st.pp;
     const syns = E.ticketSynergy ? E.ticketSynergy(st, sel.dep, sel.tre) : [];
     return toolbar() + `<div class="cmp-game">${hud()}</div><section class="cmp-build" style="--ec:${PC(st.party)}">
-      <header class="su-hd"><button type="button" class="cmp-link su-back" data-su="back">← Back to leaders</button><span class="kick">Before the writs are issued</span><h3 class="su-h" tabindex="-1">Build your campaign</h3>${st.daily ? '<p class="su-daily"><b>Today’s challenge:</b> everyone runs the same ticket and platform, so these are locked in. Tap a portrait to see who else you could have picked.</p>' : '<p>Pick who stands beside you and what you promise. Both shape your vote for the whole campaign.</p>'}</header>
+      <header class="su-hd"><button type="button" class="cmp-link su-back" data-su="back">← Back to leaders</button><span class="kick">Before the writs are issued</span><h3 class="su-h" tabindex="-1">Build Your Campaign</h3>${st.daily ? '<p class="su-daily"><b>Today’s challenge:</b> everyone runs the same ticket and platform, so these are locked in. Tap a portrait to see who else you could have picked.</p>' : '<p>Pick who stands beside you and what you promise. Both shape your vote for the whole campaign.</p>'}</header>
       ${role('dep', 1, 'Your deputy', 'Brings a third of their traits, good and bad. One from the other faction steadies the party room.')}
       ${role('tre', 2, 'Your ' + treTitle().toLowerCase(), 'Brings a third of their traits and +1 Political Power a turn. Your deputy can do both jobs.')}
       ${synergyBox(syns, true)}
@@ -1633,7 +1633,7 @@
     const rObj = E.incOf ? E.incOf(riv) : null;
     const rSn = rObj ? surname(rObj.name) : PN(riv);
     const rivTour = (st.rivTour && st.rivTour.length ? st.rivTour : (E.rivalTourFor ? E.rivalTourFor(st, nextW) : [])) || [];
-    return toolbar() + `<div class="cmp-game">${hud()}</div>` + (st.review && !st.iron ? `<details class="brief-archive"><summary>Read last week’s XYZ News review</summary>${weekReview()}</details>` : '') + `<div class="tour-grid"><section class="cmp-tour tv2" style="--ec:${PC(st.party)}"><div class="tv-in"><header class="tv-hd"><span class="ev-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${EVI.pin}</svg></span><div><div class="kick"><span class="tv-wk">Week ${nextW} of 5</span>The tour</div><h3 class="tour-h" tabindex="-1">Where does the leader go this week?</h3></div></header><div class="tv-body">
+    return toolbar() + `<div class="cmp-game">${hud()}</div>` + (st.review && !st.iron ? `<details class="brief-archive"><summary>Read last week’s XYZ News review</summary>${weekReview()}</details>` : '') + `<div class="tour-grid"><section class="cmp-tour tv2" style="--ec:${PC(st.party)}"><div class="tv-in"><header class="tv-hd"><span class="ev-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${EVI.pin}</svg></span><div><div class="kick"><span class="tv-wk">Week ${nextW} of 5</span>The tour</div><h3 class="tour-h" tabindex="-1">Where Does the Leader Go This Week?</h3></div></header><div class="tv-body">
       ${seatDispatch()}
       <p class="q">Pick two states. Your state-level gains there count half again, and you build a little each day you are there. A hard pace adds a point of momentum a day but burns stamina (now ${Math.round(st.stamina)}).</p>
       <div class="tour-states sc-row">${STATES.map(([k, n]) => { const hasRiv = rivTour.includes(k); return `<button type="button" class="tst sc${tourSel.includes(k) ? ' on' : ''}${hasRiv ? ' has-riv' : ''}" data-tour="${k}" aria-pressed="${tourSel.includes(k)}" aria-label="${STNAME[k]}, ${n} seats${st.iron ? '' : `, you lead ${lead[k] || 0}`}${hasRiv ? `, ${rSn} touring here this week` : ''}" style="--pc:${PC(st.party)};--rc:${PC(riv)};--s1:${STCOL[k][0]};--s2:${STCOL[k][1]}"><span class="sc-top" aria-hidden="true"><b class="sc-n num">${n}</b><small>seats</small></span><span class="sc-band" aria-hidden="true">${stMini(k)}<b>${k}</b><small>${STNAME[k]}</small></span>${st.iron ? '<span class="sc-lead" aria-hidden="true"></span>' : `<span class="sc-lead" aria-hidden="true"><span class="sc-bar"><i style="width:${Math.round(100 * (lead[k] || 0) / n)}%"></i></span><small class="tst-lead"><span class="lw">You </span>lead <b class="num">${lead[k] || 0}</b></small></span>`}${hasRiv ? `<span class="tst-riv" title="${esc(rSn)} (${esc(PN(riv))}) is touring ${k} this week"><i aria-hidden="true"></i>${esc(rSn)}</span>` : ''}<span class="sc-stamp" aria-hidden="true">On tour</span>${spot[k] ? `<em class="tst-w" title="${spot[k]} of your seats to watch" aria-label="${spot[k]} of your seats to watch">${spot[k]}</em>` : ''}</button>`; }).join('')}</div>
@@ -1666,7 +1666,7 @@
   }
   function vCount() {
     return toolbar() + `<article class="cmp-front night live-count"><div class="fp-mast"><span class="xyzlogo">XYZ News</span><span class="fp-ed">Election night · live</span></div>
-      <h2 id="cmp-title" class="fp-hl sm" tabindex="-1">The count</h2><p class="fp-deck" id="cntclock">Seats are called as each state’s polls close, east to west. Change the speed or skip ahead in the results panel.</p>
+      <h2 id="cmp-title" class="fp-hl sm" tabindex="-1">The Count</h2><p class="fp-deck" id="cntclock">Seats are called as each state’s polls close, east to west. Change the speed or skip ahead in the results panel.</p>
       <div class="cnt-tally" id="cnttally" aria-live="off"></div><div class="cnt-gains" id="cntgains" aria-live="off"><span class="cg-k">Seats changing hands</span><div class="cg-row" id="cntgrow"><span class="cg-none">None called yet</span></div></div><p class="cnt-proj" id="cntproj" role="status" hidden></p><div id="pinned-call" role="status"></div><div id="cmpmapslot" class="count-map live"></div>${st.spot && st.spot.length ? `<div class="cnt-spots"><div class="kick">Seats to watch</div><ul id="cntspots" aria-live="polite">${st.spot.map(x => `<li data-i="${x.i}"><b>${esc(x.n)}</b> <small>${x.st}</small> <span>Counting…</span></li>`).join('')}</ul></div>` : ''}${countSenateCard()}
       <div class="cmp-endbtns"><button type="button" data-a="verdictgo" id="cntgo" hidden>See the verdict →</button></div></article>`;
   }
@@ -1746,7 +1746,7 @@
     const SIDES = [['ALP', 'Labor'], ['LNP', 'Coalition'], ['NAT', 'Nationals'], ['ONP', 'One Nation'], ['GRN', 'Greens'], ['IND', 'Teal Independents'], ['KAP', "Katter's Australian Party"], ['DEM', 'Australian Democrats']];
     const by = vl.map(L => ({ L, os: all.filter(o => o.only === L.id).sort((a, b) => (a.cursed ? 1 : 0) - (b.cursed ? 1 : 0)) })).filter(x => x.os.length);
     const ldr = ({ L, os }) => `<div class="lo-ldr" style="--pc:${cardPC(L)}"><b>${esc(L.name)}</b><small class="lo-n">${os.filter(o => got[o.lo]).length} of ${os.length}</small><ul>${os.map(o => `<li class="${got[o.lo] ? 'got' : ''}${o.cursed ? ' cursed' : ''}"><small>${o.cursed ? 'Cursed' : 'Signature'} · ${(() => { const m = /:m(\d)$/.exec(o.lo); return m ? MILE[+m[1]] : 'one card'; })()}</small>${got[o.lo] ? esc(o.x) : '<i>Not tried yet</i>'}</li>`).join('')}</ul></div>`;
-    return `<h3 class="ach-part">Leader-only answers<small>${n} of ${all.length} tried</small></h3><p class="cmp-note">Each leader has a signature answer and a cursed one (off-brand, or a big gamble), on one of the five milestone days. Grouped by side; leaders you can pick straight away come first.</p>`
+    return `<h3 class="ach-part">Leader-Only Answers<small>${n} of ${all.length} tried</small></h3><p class="cmp-note">Each leader has a signature answer and a cursed one (off-brand, or a big gamble), on one of the five milestone days. Grouped by side; leaders you can pick straight away come first.</p>`
       + SIDES.map(([k, name]) => { const g = by.filter(x => side(x.L) === k); if (!g.length) return ''; const os = g.flatMap(x => x.os), m = os.filter(o => got[o.lo]).length;
         return `<details class="ach-cat lo-col"${m ? ' open' : ''}><summary class="cmp-fighead"><strong>${name}</strong><small>${m} of ${os.length} tried · ${g.length} leader${g.length > 1 ? 's' : ''}</small></summary><div class="lo-grid">${g.map(ldr).join('')}</div></details>`; }).join(''); }
 
@@ -2193,7 +2193,7 @@
       + `<div class="store-wallet"><button type="button" class="ghost" data-a="storeback">← Back</button><span>${ICON('star')} <b>${tokens.toLocaleString()}</b> pack token${tokens === 1 ? '' : 's'}</span><span>${ICON('diamond')} <b>${(state.dust || 0).toLocaleString()}</b> Card Dust</span></div>`
       + prestigeBanner
       + `<div class="store-series">${series}</div>`
-      + `<section class="store-vault-sec"><div class="store-sec-hd"><h3>Vault packs</h3><p>1,000 Card Dust buys one unowned legend from the chosen party.</p></div><div class="store-series store-vault">${window.CAMPAIGN_COLL.vaultStore(collCtx())}</div></section>`;
+      + `<section class="store-vault-sec"><div class="store-sec-hd"><h3>Vault Packs</h3><p>1,000 Card Dust buys one unowned legend from the chosen party.</p></div><div class="store-series store-vault">${window.CAMPAIGN_COLL.vaultStore(collCtx())}</div></section>`;
   }
   function collBar() {
     const leaders = visLeaders(), c = coll(), owned = leaders.filter(l => c.owned[l.id]).length;
@@ -2430,7 +2430,7 @@
     ov.setAttribute('aria-modal', 'true');
     ov.setAttribute('aria-label', 'Bulk open leader packs');
     ov.innerHTML = `<div class="pk-bulk-modal pk-confirm-modal">
-      <div class="pkb-hd"><div><span class="kick">Bulk open · Series ${selectedSeries}</span><h3>Choose how many packs to open</h3></div><button type="button" class="bd-x" data-a="pkclose" aria-label="Cancel">&times;</button></div>
+      <div class="pkb-hd"><div><span class="kick">Bulk open · Series ${selectedSeries}</span><h3>Choose How Many Packs to Open</h3></div><button type="button" class="bd-x" data-a="pkclose" aria-label="Cancel">&times;</button></div>
       <div class="pkb-qty">
         <div class="pkb-presets" role="group" aria-label="Pack quantity presets">${presets.map(p => `<button type="button" class="pkb-preset${p.n === def ? ' on' : ''}" data-pkqty="${p.n}" aria-pressed="${p.n === def}">${p.lbl}</button>`).join('')}</div>
         <div class="pkb-slider-row">
@@ -2526,7 +2526,7 @@
     ov.setAttribute('aria-modal', 'true');
     ov.setAttribute('aria-label', 'Bulk pack opening summary');
     ov.innerHTML = `<div class="pk-bulk-modal">
-      <div class="pkb-hd"><div><span class="kick">Bulk pack summary · Series ${selectedSeries}</span><h3>Opened ${count.toLocaleString()} leader pack${count === 1 ? '' : 's'}</h3></div><button type="button" class="bd-x" data-a="pkclose" aria-label="Close summary">&times;</button></div>
+      <div class="pkb-hd"><div><span class="kick">Bulk pack summary · Series ${selectedSeries}</span><h3>Opened ${count.toLocaleString()} Leader Pack${count === 1 ? '' : 's'}</h3></div><button type="button" class="bd-x" data-a="pkclose" aria-label="Close summary">&times;</button></div>
       <div class="pkb-kpis num">
         <span><b>${newLeaders.length}</b><small>New leaders</small></span>
         <span><b>${dupCount}</b><small>Duplicates</small></span>

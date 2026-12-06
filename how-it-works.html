@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Australia 2028 Election Simulator – How it works</title>
+<title>Australia 2028 Election Simulator – How It Works</title>
 <meta name="description" content="How the simulator models first preferences, preference flows, uncertainty and the Senate.">
 <meta property="og:title" content="Australia 2028 Election Simulator – How it works">
 <meta property="og:description" content="How the simulator models first preferences, preference flows, uncertainty and the Senate.">
@@ -20,11 +20,11 @@
 <body data-page="how">
 <div data-topbar></div>
 <main class="page article guide">
-  <header class="pagehead"><div class="ph-kick">Australia 2028 · Model guide</div><h1 class="art">How it works</h1><p class="ph-dek">Follow a vote from the national polls to the final two candidates in a seat, then see how 150 local contests add up to a government.</p></header>
+  <header class="pagehead"><div class="ph-kick">Australia 2028 · Model guide</div><h1 class="art">How It Works</h1><p class="ph-dek">Follow a vote from the national polls to the final two candidates in a seat, then see how 150 local contests add up to a government.</p></header>
   <nav class="guide-nav" aria-label="On this page"><a href="#baseline">Starting point</a><a href="#preferences">Preferences &amp; 2PP</a><a href="#results">Reading results</a><a href="#assumptions">Model limits</a></nav>
 
   <section class="guide-baseline" id="baseline" aria-labelledby="baseline-title">
-    <h2 class="art" id="baseline-title">Where each seat starts</h2>
+    <h2 class="art" id="baseline-title">Where Each Seat Starts</h2>
     <p>Two sources give each electorate its own starting vote. The default House blend is adjustable in the Sandbox.</p>
     <div class="guide-blend" aria-hidden="true"></div>
     <dl class="guide-sources">
@@ -35,7 +35,7 @@
     <a href="data.html">See the current polls and their weights →</a>
   </section>
 
-  <section class="guide-section"><h2 class="art">From first preferences to a winner</h2>
+  <section class="guide-section"><h2 class="art">From First Preferences to a Winner</h2>
     <ol class="guide-steps">
       <li><strong>Set the scenario.</strong> Move national support, choose leaders, or change an individual seat. Demographic settings use 35 measures from the 2021 Census to vary swings across communities. Campaign Mode keeps the polling baseline saved with your campaign and applies your decisions to it.</li>
       <li><strong>Allow for a polling miss.</strong> Each simulated election draws national, state, regional and seat-level errors. Nearby seats can move together, and a national miss can shift many seats at once.</li>
@@ -43,17 +43,17 @@
     </ol>
   </section>
 
-  <section class="guide-section" id="preferences"><h2 class="art">Why the poll and simulated 2PP can differ</h2>
+  <section class="guide-section" id="preferences"><h2 class="art">Why the Poll and Simulated 2PP Can Differ</h2>
     <p>Two-party-preferred (2PP) asks where votes end up in a Labor–Coalition contest once preferences are distributed.</p>
     <div class="guide-pair">
-      <div><h3 class="art">A pollster’s 2PP</h3><p>One survey supplies the first preferences. The pollster reports a two-party figure using its own method, which can draw on voters’ stated preferences or flows from a previous election.</p></div>
-      <div><h3 class="art">The simulator’s 2PP</h3><p>Several polls inform the starting vote. The model applies its preference settings to each seat’s projected first preferences, then combines the seat estimates weighted by formal votes. A published 2PP is available for comparison and does not set the model’s target.</p></div>
+      <div><h3 class="art">A Pollster’s 2PP</h3><p>One survey supplies the first preferences. The pollster reports a two-party figure using its own method, which can draw on voters’ stated preferences or flows from a previous election.</p></div>
+      <div><h3 class="art">The Simulator’s 2PP</h3><p>Several polls inform the starting vote. The model applies its preference settings to each seat’s projected first preferences, then combines the seat estimates weighted by formal votes. A published 2PP is available for comparison and does not set the model’s target.</p></div>
     </div>
     <p><strong>Try the arithmetic.</strong> If One Nation has 25% of first preferences, increasing the fraction of its voters who prefer Labor to the Coalition from 18% to 28% adds about 2.5 percentage points to Labor’s national 2PP, holding everything else fixed.</p>
     <p>For a like-for-like comparison, check the two party names. A seat’s <em>two-candidate-preferred</em> result uses its actual projected finalists. The Sandbox swingometer can also show a different national pairing when the projected opposition changes.</p>
   </section>
 
-  <section class="guide-section" id="results"><h2 class="art">Reading the results</h2>
+  <section class="guide-section" id="results"><h2 class="art">Reading the Results</h2>
     <dl class="guide-terms">
       <div><dt>Chance of winning</dt><dd>A seat won by Labor in 600 of 1,000 simulations has a 60% Labor win chance. Its estimated vote share is a separate figure.</dd></div>
       <div><dt>The House map</dt><dd>Each seat is coloured for the winner of its central preference count. A majority requires 76 seats. The national majority chance counts how often a party reaches that threshold across whole simulated elections.</dd></div>
@@ -63,7 +63,7 @@
     <details><summary>Results night, the news story and leadership changes</summary><p>Results night reveals the central seat map in a simulated call order. The XYZ News report and its fictional reporters describe that run. If a leader loses their seat or suffers a heavy defeat, the model can choose a successor from the surviving frontbench, then the backbench. Reported Labor and Liberal factions influence the choice. Nationals are grouped by state branch.</p></details>
   </section>
 
-  <section class="guide-section" id="assumptions"><h2 class="art">What the model can miss</h2>
+  <section class="guide-section" id="assumptions"><h2 class="art">What the Model Can Miss</h2>
     <p>Preference patterns can change when a minor party becomes a leading contender. A large, uneven polling miss can also move more seats than the simulated range suggests. Leader effects, events, new-party support and local candidate adjustments rely on judgement. Future preselections, local campaigns and boundary changes add uncertainty.</p>
     <details><summary>Coalition and Senate assumptions</summary><p>The default House model groups Coalition support. The Sandbox can split Liberal and National contests. The Senate count models parties and ticket order rather than individual ballot papers. Its 2025 calibration includes a one-point adjustment in New South Wales. Starting support for Lidia Thorpe and Tammy Tyrrell is estimated because neither stood in 2025.</p></details>
     <details><summary>What the 2025 check tests</summary><p>Feed the model the actual 2025 national first preferences, switch off the 2026 seat-poll contribution, then compare its most likely seat winners with the election result. This checks the count and preference assumptions with known inputs. Forecasting future polling error is a different test.</p><a href="index.html#how">Open the 2025 check in the Sandbox →</a></details>
