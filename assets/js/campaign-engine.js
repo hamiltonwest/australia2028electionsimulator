@@ -1257,7 +1257,8 @@ window.CAMPAIGN = (() => {
       p2 = project(st).seats[st.party]; }
     if (fullCard && c.id !== 'QUIET') { st.used.push(c.id); st.lastTag = c.tag || null; const k = TOPIC[c.id];
       if (k) { st.topics = st.topics || {}; const u = st.topics[k] = st.topics[k] || { n: 0, last: -99 }; u.n++; u.last = st.turn; } }
-    if (st.leader === 'tim_wilson' && /PBO|B2_16|B3_02/.test(c.id) && c.mile === 2 && i === 0) { st.mom = clamp(st.mom + 2, -10, 10); fx.push(['Momentum', 2, true, 'm']); }
+    if (st.leader === 'tim_wilson' && /PBO|B2_16|B3_02/.test(c.id) && c.mile === 2 && ((o.e || {}).f || []).includes('PASSED_PBO_CLEAN')) {   // clean costings: Wilson's home ground
+      st.mom = clamp(st.mom + 2, -10, 10); fx.push(['Momentum', 2, true, 'm']); }
     const notes = [], entry = { phase: st.phase, turn: st.turn, card: c.id, t: c.t, opt: o.x, h: o.h || (c.id.startsWith('CAMP_') || c.id.startsWith('SEAT_') ? headline(st, o.x) : c.t), ok, fx, interrupt, ...extra };
     const rivalMile = (rivalNotes) => {
       const riv = rivalOf(st), base = cardById(c.id), wf = x => fitW(riv, x, x.rng ? 0.55 * worth(x.rng.ok, riv) + 0.45 * worth(x.rng.no, riv) : worth(x.e, riv));

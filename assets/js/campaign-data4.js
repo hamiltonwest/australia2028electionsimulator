@@ -639,9 +639,9 @@
       E('Argue only a Nationals leader can hold off One Nation.', 'Nationals say they can stop One Nation', { v: 5, n: { ONP: -0.5 }, u: -2 }),
       E('Offer the Liberals the Treasury in return.', 'Nationals offer the Liberals Treasury', { v: 3, u: 4, pp: 5 })]),
     sp('NAT_SPILL_2', 'LNP', NATS, 2, 'The Liberal Moderates', 'City Liberals fear a Nationals leader will cost them every teal seat.', [
-      E('Promise the moderates a climate target they can sell.', 'Nationals offer moderates a climate target', { v: 6, u: -4, r: { IN: 0.6 } }),
-      E('Promise them a free hand in the cities.', 'Nationals promise a free hand in the cities', { v: 4, u: 2 }),
-      E('Tell them the cities are lost anyway.', 'Nationals write off the cities', { v: 1, u: -8, r: { RUR: 0.6 } })]),
+      E('Promise the moderates a climate target they can sell.', 'Nationals offer moderates a climate target', { v: 6, u: -4, r: { IN: 0.6 }, pact: 10 }),
+      E('Promise them a free hand in the cities.', 'Nationals promise a free hand in the cities', { v: 4, u: 2, pact: 6 }),
+      E('Tell them the cities are lost anyway.', 'Nationals write off the cities', { v: 1, u: -8, r: { RUR: 0.6 }, pact: -15 })]),
     sp('NAT_SPILL_3', 'LNP', NATS, 3, 'Talkback and the Base', 'Country talkback loves the idea. The city papers are horrified.', [
       E('Do a week of country radio.', 'Nationals hit country radio', { v: 3, r: { RUR: 0.8 }, m: 1 }),
       E('Do a city press club and reassure business.', 'Nationals reassure business', { v: 4, o: 0.3 }),
@@ -651,8 +651,8 @@
       E('Promise a regional infrastructure blitz.', 'Nationals promise a regional blitz', { v: 3, r: { RUR: 0.6, PROV: 0.4 } }),
       E('Promise to win back One Nation voters.', 'Nationals promise to win back One Nation voters', { v: 3, n: { ONP: -0.5 } })], true),
     sp('NAT_SPILL_5', 'LNP', NATS, 5, 'A Country Leader', 'You lead the Coalition from the Nationals side. Shape the team.', [
-      E('Give the Liberals the Treasury and Defence.', 'Liberals get the big portfolios', { u: 16, o: 0.4 }),
-      E('Put Nationals in the economic jobs.', 'Nationals take the economy', { u: -12, pp: 18, r: { RUR: 0.6 } }),
+      E('Give the Liberals the Treasury and Defence.', 'Liberals get the big portfolios', { u: 16, o: 0.4, pact: 12 }),
+      E('Put Nationals in the economic jobs.', 'Nationals take the economy', { u: -12, pp: 18, r: { RUR: 0.6 }, pact: -12 }),
       E('Launch a bush jobs and dams plan on day one.', 'Day-one plan for the bush', { r: { RUR: 1.2, PROV: 0.6 }, u: 2, m: 2 })]),
     sp('GRN_SPILL_1', 'GRN', null, 1, 'The Party Room Stirs', 'The Greens are polling well, but some MPs and senators think a new leader would win more House seats.', [
       E('Argue the Greens must win House seats, not just Senate votes.', 'Greens challenger wants House seats', { v: 4, m: 1 }),
@@ -841,9 +841,6 @@
       O('Say you are fighting for the values the party left behind.', 'Turnbull fights for old values', { r: { IN: 0.6 }, u: -2 }), O('Refuse to talk about 2018.', 'Turnbull will not talk about 2018', { o: -0.1 }), R('Name the people who brought you down.', 'Turnbull names names', 'd', 3, { m: 2, r: { IN: 0.5 } }, { o: -0.6, u: -5 })]]
   ];
   BAG.forEach(([id, party, t, q, opts]) => C.cards.push({ id: 'BAG_' + id.toUpperCase(), party, only: id, minTurn: 8, tag: 'CRISIS', t, q, opts }));
-  // the Coalition agreement: in a Nationals-led run the Liberal party room has to be kept on side as well
-  const nat = C.spill.filter(c => /^NAT_SPILL_[25]$/.test(c.id));
-  nat.forEach(c => { if (c.id === 'NAT_SPILL_2') { c.opts[0].e.pact = 10; c.opts[1].e.pact = 6; c.opts[2].e.pact = -15; } else { c.opts[0].e.pact = 12; c.opts[1].e.pact = -12; } });
   // a by-election winner who holds the seat at the general election
   C.extraAch = C.extraAch || [];
   C.extraAch.push({ id: 'HOLD_THE_LINE', title: 'Hold the Line', cat: 'By-Elections and Comebacks', d: 'Win your by-election, then hold the seat at the general election.', check: (st, r) => !!st.by && st.by.res >= 50 && !!r && r.leaderSeatWon === true,
