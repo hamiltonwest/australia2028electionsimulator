@@ -72,7 +72,7 @@ window.CAMPAIGN = (() => {
     // the daily challenge also deals everyone the same opening scenario
     const scen = daily ? C.scenarios[(seed >>> 0) % C.scenarios.length].id : (opt.scen && scenOf(opt.scen) ? opt.scen : 'std');
     const T = 25, BY = (C.byElect || {})[id], st = { v: 2, leader: id, party: L.party, inc: L.inc, phase: BY ? 'BYELECTION' : L.inc ? 'CAMPAIGN' : 'SPILL', turn: 1, T, diff: opt.diff || 'std', daily: daily ? today() : null, rs: seed, seed,
-      votes: L.votes0 || 39, unity: L.inc ? L.unity : 60, minUnity: 100, mom: 0, pp: 15, spirits: C.startSpirits.slice(), flags: [], flagTurn: {},
+      votes: L.votes0 || 39, unity: L.inc ? L.unity : 60, minUnity: 100, mom: 0, pp: 15, spirits: C.startSpirits.concat((C.startSuite || {})[C.PARTIES[L.party].gov ? 'gov' : 'opp'] || []), flags: [], flagTurn: {},
       acc: { n: {}, r: {}, s: {}, seat: {}, pf: { grn: 0, on: 0, ind: 0 } }, used: [], cur: null, dec: {}, nextBonus: 0, shield: 0, revolt: false, queue: [],
       stamina: 100, nats: L.party === 'LNP' && L.sb !== 'Nationals' ? 65 : null, tour: [], tourHard: false, base: { OUT: 0, RUR: 0, IN: 0 }, baseRun: { OUT: 0, RUR: 0, IN: 0 },
       internal: 0, hist: [], log: [], spillWon: false, result: null, started: Date.now(), scen, scnFx: { n: {}, r: {} }, iron: !!opt.iron };
@@ -734,7 +734,7 @@ window.CAMPAIGN = (() => {
   // today's challenge: one leader for everyone, drawn from standard Series One leaders (excluding craft-only Vault Legends)
   function dailyLeader() { const pool = C.leaders.filter(l => !l.craftOnly && !l.secretVault); return pool[(hash('es2028-leader-' + today()) >>> 0) % pool.length]; }
   function applyScen(st) { const sc = scenOf(st.scen); if (!sc || !sc.e) return; const e = sc.e;
-    (e.sp || []).forEach(([from, to]) => { const k = st.spirits.indexOf(from); if (k >= 0) { if (to) st.spirits[k] = to; else st.spirits.splice(k, 1); } else if (to && !st.spirits.includes(to)) st.spirits.push(to); });
+    (e.sp || []).filter(([from, to]) => moodFor(st, from) && (!to || moodFor(st, to))).forEach(([from, to]) => { const k = st.spirits.indexOf(from); if (k >= 0) { if (to) st.spirits[k] = to; else st.spirits.splice(k, 1); } else if (to && !st.spirits.includes(to)) st.spirits.push(to); });
     Object.assign(st.scnFx.n, e.n || {}); Object.entries(e.r || {}).forEach(([k, o]) => { st.scnFx.r[k] = { ...o }; });
     if (e.u != null) st.unity = clamp(e.u, 0, 100); if (e.m) st.mom = clamp(st.mom + e.m, -10, 10); if (e.pp) st.pp = Math.max(0, st.pp + e.pp); }
   // fields added in later rounds, filled in for runs saved before them
@@ -748,7 +748,7 @@ window.CAMPAIGN = (() => {
     st.pollBaseline = { average: average.slice(), cutoff, id: history[history.length - 1].id };
     return true;
   }
-  function ens(st) { pinPolls(st); const d = { stances: {}, backflips: 0, ledger: { n: 0, bn: 0 }, debWins: null, debTotal: null, doors: { n: 0, t: 0, used: [] }, endorse: [], targets: [], target: null, ppEarned: 0, lo: [], specWarn: false };
+  function ens(st) { pinPolls(st); if (Array.isArray(st.spirits)) st.spirits = st.spirits.filter(id => spirit(id)); const d = { stances: {}, backflips: 0, ledger: { n: 0, bn: 0 }, debWins: null, debTotal: null, doors: { n: 0, t: 0, used: [] }, endorse: [], targets: [], target: null, ppEarned: 0, lo: [], specWarn: false };
     Object.entries(d).forEach(([k, v]) => { if (st[k] === undefined) st[k] = v; }); const L = C.leaders.find(l => l.id === st.leader); if (L && L.sb === 'Nationals') { st.nats = null; if (st.pact == null) st.pact = 60; } else if (st.pact === undefined) st.pact = null;
     if (st.phase === 'CAMPAIGN' && (!Array.isArray(st.rivTour) || !st.rivTour.length)) { const wk = st.T ? Math.min(5, Math.ceil((st.turn || 1) / (st.T / 5))) : 1; st.rivTour = rivalTourFor(st, wk); }
     return st; }
@@ -959,8 +959,11 @@ window.CAMPAIGN = (() => {
   // your job: Labor governs; the Coalition is the Opposition; One Nation sits on the crossbench
   function role(st) { return st.phase === 'BYELECTION' ? 'Candidate' : st.phase === 'SPILL' && !st.spillWon ? 'Challenger' : st.party === 'ALP' ? 'Prime Minister' : st.party === 'LNP' ? 'Opposition Leader' : st.party === 'KAP' ? 'KAP leader' : st.party === 'DEM' ? 'Democrats leader' : 'Crossbench leader'; }
   // out of government you can only promise: shared cards' government actions read as promises for the Opposition and crossbench
-  const ACTS = new Set(['commit', 'fund', 'guarantee', 'enforce', 'expand', 'ban', 'freeze', 'cut', 'halt', 'repeal', 'restore', 'abolish', 'lift', 'build', 'inject', 'open', 'underwrite', 'introduce', 'mandate', 'extend', 'co-fund', 'co-invest', 'phase', 'scrap', 'exempt', 'tie', 'allow', 'deny', 'double', 'triple', 'reinstate', 'proceed', 'protect', 'uphold', 'lower', 'complete', 'redirect', 'block', 'raise', 'halve', 'wipe', 'boost', 'establish', 'accelerate', 'fast-track', 'cap', 'impose', 'lock', 'enshrine', 'legislate', 'tighten', 'curb', 'offer', 'pair', 'convert', 'subsidise', 'audit', 'match', 'maintain', 'focus', 'prioritise', 'emphasise', 'invest', 'regulate', 'create', 'deliver', 'provide', 'require', 'launch', 'set', 'strengthen', 'write', 'streamline', 'replace', 'remove', 'enact', 'support', 'roll', 'order', 'bring', 'shelve', 'ease', 'crack', 'link', 'include', 'defer', 'suspend', 'refocus', 'balance', 'partner', 'carve', 'grant', 'move', 'press', 'trim', 'rationalise', 'underground', 'offset', 'close', 'appoint', 'empower']);
+  const ACTS = new Set(['commit', 'fund', 'guarantee', 'enforce', 'expand', 'ban', 'freeze', 'cut', 'halt', 'repeal', 'restore', 'abolish', 'lift', 'build', 'inject', 'open', 'underwrite', 'introduce', 'mandate', 'extend', 'co-fund', 'co-invest', 'phase', 'scrap', 'exempt', 'tie', 'allow', 'deny', 'double', 'triple', 'reinstate', 'proceed', 'protect', 'uphold', 'lower', 'complete', 'redirect', 'block', 'raise', 'halve', 'wipe', 'boost', 'establish', 'accelerate', 'fast-track', 'cap', 'impose', 'lock', 'enshrine', 'legislate', 'tighten', 'curb', 'offer', 'pair', 'convert', 'subsidise', 'audit', 'match', 'maintain', 'focus', 'prioritise', 'emphasise', 'invest', 'regulate', 'create', 'deliver', 'provide', 'require', 'launch', 'set', 'strengthen', 'write', 'streamline', 'replace', 'remove', 'enact', 'support', 'roll', 'order', 'bring', 'shelve', 'ease', 'crack', 'link', 'include', 'defer', 'suspend', 'refocus', 'balance', 'partner', 'carve', 'grant', 'move', 'press', 'trim', 'rationalise', 'underground', 'offset', 'close', 'appoint', 'empower', 'index']);
   function promiseFor(party, x, c, o) { if (party === 'ALP' || c.party || !/^CAMP_/.test(c.id) || c.mile === 1 || c.mile === 5 || (o && (o.only || o.noPromise)) || /\b(promise|pitch|speech|rallies|rallying)\b/i.test(x)) return x; const w = x.split(' '), v = w[0].toLowerCase();
+    if (v === 'double' && w[1] === 'down') return x;   // a figure of speech, not a commitment
+    if (v === 'commit') return 'Pledge ' + w.slice(1).join(' ');   // “Commit $3 billion to …” becomes “Pledge $3 billion to …”
+    if (v === 'offer') return 'Promise ' + w.slice(1).join(' ');   // “Offer rebates …” becomes “Promise rebates …”
     return ACTS.has(v) ? 'Promise to ' + v + ' ' + w.slice(1).join(' ') : x; }
   const promiseText = (st, x, c, o) => promiseFor(st.party, x, c, o);
   function cardFor(st) { const c = cardById(st.cur, st); if (!c) return null;
@@ -970,11 +973,11 @@ window.CAMPAIGN = (() => {
     const cl = opener && c.tag === 'ENERGY' ? debClash(st, 'energy prices') : c.clash;
     const clashLine = opener && cl && cl.k === 'clash' ? ` Your platforms clash on energy: you are ${STANCE_L[cl.iss + st.platSt[cl.iss]] || ''}, they are ${STANCE_L[cl.iss + st.rivT.sts[cl.iss]] || ''}.` : '';
     const debMeta = opener ? { k: `The leaders’ debate · question 1 of ${tot}`, deb: 1, debOpener: true, debTotal: tot, clash: cl } : {};
-    return { ...c, ...debMeta, role: role(st), t: fill(c.t), q: fill(c.q) + clashLine, opts: c.opts.map((o, i) => ({ ...o, x: promiseText(st, fill(o.x), c, o), h: fill(o.h), i })).filter(o => !o.only || o.only === L.id) }; }
+    return { ...c, ...debMeta, role: role(st), t: fill(c.t), q: fill(c.q) + clashLine, opts: c.opts.map((o, i) => ({ ...o, x0: fill(o.x), x: promiseText(st, fill(o.x), c, o), h: fill(o.h), i })).filter(o => !o.only || o.only === L.id) }; }
 
   // ---- checks
   function debate(st, tag) { const L = ldrOf(st); let d = L.deb + ((L.debTag || {})[tag] || 0) + (st.unity >= 75 ? 1 : 0) - (st.stamina < 30 ? 1 : 0);
-    st.spirits.forEach(id => (spirit(id).deb || []).forEach(([who, b, t]) => { if (t && t !== tag) return; if (who === st.party || (who === 'INC' && C.PARTIES[st.party].gov)) d += b; }));
+    st.spirits.forEach(id => (spirit(id).deb || []).forEach(([who, b, t]) => { if (t && t !== tag) return; if (who === st.party || who === 'ME' || (who === 'INC' && C.PARTIES[st.party].gov)) d += b; }));
     return d; }
   function chance(st, rng, tag) {
     let p = rng.k === 'u' ? 0.55 + (st.unity - rng.min) / 50 : 0.55 + 0.13 * ((rng.k === 'd' ? debate(st, tag) : st.mom) + (st.nextBonus || 0) - rng.min);
@@ -991,6 +994,7 @@ window.CAMPAIGN = (() => {
         if (ctx.tag && rg && n.tagR && n.tagR[ctx.tag] && n.tagR[ctx.tag][rg]) m *= n.tagR[ctx.tag][rg]; }
       if (ctx.gaffe || ctx.tag === 'CRISIS') { st.spirits.forEach(id => { const s = spirit(id); if (s.gaffe) m *= s.gaffe; }); if (st.shield > st.turn) m *= 0.3; }
     }
+    if (amt > 0 && party === st.party) st.spirits.forEach(id => { const s = spirit(id); if (s && s.gain) m *= s.gain; });   // the mood: how well your good news lands
     if (amt > 0 && party === st.party && ctx.onMsg) m *= 1.1;   // on message: an answer that matches your platform
     if (amt > 0 && party === st.party && ctx.offBrand) m *= OFF_K;   // off-brand: voters doubt you mean it
     if (amt > 0 && party === st.party) { const p = ldrOf(st).pos || {}; if (p.all) m *= p.all; if (ctx.tag && p.tag && p.tag[ctx.tag]) m *= p.tag[ctx.tag]; if (rg && p.r && p.r[rg]) m *= p.r[rg]; const ps = p.s || p.st; if (sta && ps && ps[sta]) m *= ps[sta]; }
@@ -1064,7 +1068,40 @@ window.CAMPAIGN = (() => {
   const pfGood = (k, own, v) => k === 'ind' ? v > 0 : k === 'grn' ? (own === 'ALP' ? v > 0 : v < 0) : (own === 'LNP' ? v > 0 : v < 0);
   function spGood(st, from, to) { const a = tierFor(st, from), b = to ? tierFor(st, to) : 0; return to ? b >= a : a < 0; }
   // how a spirit sits for the side you are playing: the national mood helps one side and hurts another
-  function tierFor(st, id) { const s = spirit(id); if (!s) return 0; if (s.own) return s.tier; const t = (C.spiritSide || {})[id]; return t && t[st.party] != null ? t[st.party] : s.tier; }
+  function tierFor(st, id) { const s = spirit(id); if (!s) return 0; if (s.own || s.side) return s.tier; const t = (C.spiritSide || {})[id]; return t && t[st.party] != null ? t[st.party] : s.tier; }
+  // whether a mood can appear in this run: shared moods always; the government's suite only in government, the other suite only out of it
+  const sideOf = st => C.PARTIES[st.party].gov ? 'gov' : 'opp';
+  function moodFor(st, id) { const s = spirit(id); return !!s && (!s.side || s.side === sideOf(st)); }
+  // where a mood can go next for your side: the better and the worse state, by how each sits for you
+  function moodPath(st, id) { const s = spirit(id); if (!s) return {}; const opts = [s.expandTo, s.reduceTo].filter(Boolean), t = tierFor(st, id);
+    return { better: opts.filter(x => tierFor(st, x) > t).sort((a, b) => tierFor(st, b) - tierFor(st, a))[0] || null, worse: opts.filter(x => tierFor(st, x) < t).sort((a, b) => tierFor(st, a) - tierFor(st, b))[0] || null }; }
+  // move a whole issue one step better or worse for your side; returns the line for the news, or null
+  function moodStep(st, grp, dir, why) { const id = st.spirits.find(x => spirit(x).grp === grp); if (!id) return null; const to = moodPath(st, id)[dir]; if (!to) return null;
+    st.spirits[st.spirits.indexOf(id)] = to; return `${why}: ${spirit(id).n} → ${spirit(to).n}.`; }
+  // what an answer would do to the national mood, before you pick it: each move, and whether it is out of your hands
+  function moodPreview(st, o) { const e = o.e || (o.rng && o.rng.ok) || {}, out = [], sp = st.spirits.slice();
+    (e.sp || []).forEach(([act, id, tgt, only]) => { if (only && only !== st.party) return; if (!sp.includes(id)) return;
+      if (!canMove(st, act, id, tgt)) { out.push({ locked: true, n: spirit(id).n }); return; }
+      const tmp = { ...st, spirits: sp.slice() }; if (!mutate(tmp, act, id, tgt)) return; const now = tmp.spirits.find(x => !sp.includes(x));
+      out.push({ from: spirit(id).n, to: now ? spirit(now).n : null, good: spGood(st, id, now), risky: !o.e && !!o.rng }); sp.splice(0, sp.length, ...tmp.spirits); });
+    return out; }
+  // what a mood does, written out from its effects so the words always match the numbers
+  const MOOD_TAG = { COST_OF_LIVING: 'cost-of-living', HOUSING: 'housing', MIGRATION: 'migration', ENERGY: 'energy', NATIONAL_SECURITY: 'security', ECONOMY: 'economy', HEALTH: 'health', CRISIS: 'crisis' };
+  const MOOD_RG = { IN: 'inner-metro', OUT: 'outer-metro', PROV: 'provincial', RUR: 'rural' };
+  function moodFx(st, id) { const s = spirit(id); if (!s) return []; const gov = C.PARTIES[st.party].gov, out = [], n2 = v => (Math.round(v * 100) / 100).toString(), list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0];
+    const who = w => w === 'ME' ? 'you' : w === 'INC' ? (gov ? 'you (the government)' : 'the government') : w === 'MAJ' ? 'Labor and the Coalition' : w === st.party ? 'you' : ({ ALP: 'Labor', LNP: 'the Coalition', ONP: 'One Nation', GRN: 'the Greens', IND: 'the teals', KAP: 'Katter’s party', DEM: 'the Democrats' })[w] || w;
+    const verb = (w, v) => (who(w).startsWith('you') ? (v > 0 ? 'gain' : 'lose') : (v > 0 ? 'gains' : 'loses'));
+    const byF = {}; Object.entries(s.mult || {}).forEach(([t, f]) => { (byF[f] = byF[f] || []).push(MOOD_TAG[t] || t.toLowerCase()); });
+    Object.entries(byF).forEach(([f, ts]) => { const w = list(ts); out.push(`${w[0].toUpperCase() + w.slice(1)} news swings ×${f} for everyone`); });
+    (s.drift || []).forEach(([w, v, rg]) => out.push(`${who(w)[0].toUpperCase() + who(w).slice(1)} ${verb(w, v)} ${n2(Math.abs(v * DSCALE))} points a turn${rg ? ' in ' + MOOD_RG[rg] + ' seats' : ''}`));
+    (s.deb || []).forEach(([w, b, t]) => out.push(`${b > 0 ? '+' : '−'}${Math.abs(b)} debate skill on ${MOOD_TAG[t] || 'every'} calls for ${who(w)}`));
+    Object.entries(s.pf || {}).forEach(([k, v]) => out.push(`${({ on: 'One Nation preferences to the Coalition', grn: 'Greens preferences to Labor', ind: 'Teal-seat preferences' })[k]} ${n2(Math.abs(v))} points ${v > 0 ? 'stronger' : 'weaker'}`));
+    if (s.gaffe) out.push(`Scandals hit ×${s.gaffe}`);
+    if (s.floor) out.push(`Independents and minor parties ${s.floor} points harder to shift`);
+    if (s.gain) out.push(`Your good news lands at ${Math.round(s.gain * 100)}%`);
+    if (s.pp) out.push(`${s.pp > 0 ? '+' : '−'}${Math.abs(s.pp)} Political Power a turn`);
+    (s.fxText || []).forEach(x => out.push(x));
+    return out; }
   // only the government can move the policy outcomes: the cash rate, the grid, Medicare and defence, and fixing the housing shortfall.
   // Oppositions and the crossbench can still stoke the mood: housing anger, tax, the right's split and cynicism, and win the energy argument.
   const LEVER = ['RBA', 'GRID', 'MEDICARE', 'AUKUS'];
@@ -1078,7 +1115,7 @@ window.CAMPAIGN = (() => {
   // ---- turn flow
   // Political Power is deliberately scarce: about 8–12 a turn
   function ppGain(st) { const L = ldrOf(st); let g = 6 + Math.floor(st.unity / 20) + Math.ceil((L.pp || 0) / 2) + (st.unity >= 75 ? 2 : 0);
-    Object.entries(L.ppSpirit || {}).forEach(([id, v]) => { if (st.spirits.includes(id)) g += Math.ceil(v / 2); }); if (st.team && st.team.tre) g += 1; return Math.round(g * dOf(st).pp); }
+    Object.entries(L.ppSpirit || {}).forEach(([id, v]) => { if (st.spirits.includes(id)) g += Math.ceil(v / 2); }); st.spirits.forEach(id => { const s = spirit(id); if (s && s.pp) g += s.pp; }); if (st.team && st.team.tre) g += 1; return Math.round(g * dOf(st).pp); }
   function drift(st) {
     const out = [], a = st.acc, gov = 'ALP', own = st.party;
     const fade = o => Object.keys(o).forEach(p => { o[p] *= 1 - FADE; });
@@ -1138,13 +1175,21 @@ window.CAMPAIGN = (() => {
   function autoSpirits(st, pr) {
     const out = [], has = id => st.spirits.includes(id), fl = f => st.flags.includes(f), mt = milestoneTurns(st.T);
     const rm = (ids, why) => ids.forEach(id => { if (has(id) && mutate(st, 'FORCE', id)) out.push(why + ': ' + spirit(id).n + ' cleared.'); });
-    if (st.turn === mt[2] && fl('PASSED_PBO_CLEAN') && st.unity >= 65) rm(['RBA_485_SQUEEZE', 'RBA_RATE_RELIEF_HORIZON'], 'Clean costings and a united team');
-    if (fl('PRESS_CLUB_HOUSING') && fl('MORTGAGE_BLITZ')) rm(['HOUSING_SHORTFALL_400K', 'HOUSING_ACCORD_TRACTION', 'HOUSING_REVOLT'], 'Housing compact plus the suburbs blitz');
+    const gov = sideOf(st) === 'gov', G = gov ? { voice: 'TERM', money: 'BUDGET' } : { voice: 'CHANGE', money: 'PLAN' };
+    st.moodDone = st.moodDone || []; const once = k => !st.moodDone.includes(k) && !!st.moodDone.push(k), say = x => { if (x) out.push(x); };
+    // only the government can move the cash rate and the housing shortfall
+    if (gov && st.turn === mt[2] && fl('PASSED_PBO_CLEAN') && st.unity >= 65) rm(['RBA_485_SQUEEZE', 'RBA_RATE_RELIEF_HORIZON'], 'Clean costings and a united team');
+    if (gov && fl('PRESS_CLUB_HOUSING') && fl('MORTGAGE_BLITZ')) rm(['HOUSING_SHORTFALL_400K', 'HOUSING_ACCORD_TRACTION', 'HOUSING_REVOLT'], 'Housing compact plus the suburbs blitz');
+    // your side's own moods. In government: the third term and the budget. Out of it: the mood for change and your plan
+    [['M12_WIN', 'The Press Club landed'], ['M18_WIN', 'You won the debate']].forEach(([f, why]) => { if (fl(f) && once('win:' + f)) say(moodStep(st, G.voice, 'better', why)); });
+    if (st.unity < 35 && once('divided')) say(moodStep(st, G.voice, 'worse', 'A divided team'));
+    if (fl('PASSED_PBO_CLEAN') && once('costed')) say(moodStep(st, G.money, 'better', 'Clean costings'));
+    if (!fl('PASSED_PBO_CLEAN') && newBn(st) >= LEDGER.attack && once('uncosted')) say(moodStep(st, G.money, 'worse', `$${Math.round(newBn(st))} billion in promises and no clean costings`));
     if (st.party !== 'ALP' && fl('PASSED_PBO_CLEAN') && st.turn >= mt[1] && !fl('MEDICARE_AUDITED')) { setFlag(st, 'MEDICARE_AUDITED'); rm(['MEDICARE_JULY_PACKAGE', 'MEDICARE_GAP_STRAIN'], 'Your costings audit of Labor’s spending'); }
     const gain = pr && st.nat0 ? (pr.nat[st.party] - st.nat0[st.party]) : 0;
     if (!has('CAMPAIGN_WAVE') && st.mom >= 6 && gain >= 1.5) { mutate(st, 'FORCE', 'CAMPAIGN_FREEFALL'); st.spirits.push('CAMPAIGN_WAVE'); out.push('Your campaign has caught a wave: sustained momentum now adds to your vote every turn.'); }
     else if (has('CAMPAIGN_WAVE') && st.mom <= 2) { mutate(st, 'FORCE', 'CAMPAIGN_WAVE'); out.push('The wave has broken: momentum has stalled.'); }
-    if (!has('CAMPAIGN_FREEFALL') && st.mom <= -5 && gain <= -1.5) { mutate(st, 'FORCE', 'CAMPAIGN_WAVE'); st.spirits.push('CAMPAIGN_FREEFALL'); out.push('Your campaign is in freefall: bad news now costs you votes every turn.'); }
+    if (!has('CAMPAIGN_FREEFALL') && st.mom <= -5 && gain <= -1.5) { mutate(st, 'FORCE', 'CAMPAIGN_WAVE'); st.spirits.push('CAMPAIGN_FREEFALL'); out.push('Your campaign is in freefall: bad news now costs you votes every turn.'); say(moodStep(st, G.voice, 'worse', 'The freefall')); }
     else if (has('CAMPAIGN_FREEFALL') && st.mom >= -1) { mutate(st, 'FORCE', 'CAMPAIGN_FREEFALL'); out.push('The freefall has stopped.'); }
     if (has('ANTI_ESTABLISHMENT_CYNICISM') && st.unity < 35) { mutate(st, 'EXPAND', 'ANTI_ESTABLISHMENT_CYNICISM'); out.push('A divided team feeds the mood: Canberra cynicism becomes “throw the bums out”.'); }
     if (st.turn === mt[3] && fl('M12_WIN') && fl('M18_WIN') && st.unity >= 60) rm(['ANTI_ESTABLISHMENT_CYNICISM', 'CAUTIOUS_REENGAGEMENT'], 'Two big wins with a united team');
@@ -1192,7 +1237,10 @@ window.CAMPAIGN = (() => {
   const tone = (pd, net) => pd > 0 ? 'up' : pd < 0 ? 'dn' : net > 0.15 ? 'up' : net < -0.15 ? 'dn' : 'flat';
   // choose an option on the current card
   // a spending promise: an answer that funds, subsidises, rebates or cuts a tax adds a rough cost to the ledger
-  const promiseBn = o => 2 + ((hash(o.x) >>> 0) % 5);
+  // what a promise costs, in billions: the amount the answer names, or a rough $2–6 billion when it names none.
+  // Read from the answer as written for everyone (x0), so a promise costs the same whoever makes it
+  const statedBn = x => { let t = 0; (x || '').replace(/\$(\d+(?:\.\d+)?)\s*(billion|million)\b/gi, (m, v, u) => { t += u.toLowerCase() === 'billion' ? +v : +v / 1000; return m; }); return t ? Math.max(0.1, Math.round(t * 10) / 10) : 0; };
+  const promiseBn = o => statedBn(o.x0 || o.x) || 2 + ((hash(o.x0 || o.x) >>> 0) % 5);
   // a full card: a turn of its own. Interruptions are not, except the debate's opening question; the debate's closing exchange never is
   function fullOf(st, c) { const camp = st.phase === 'CAMPAIGN', op = camp && isDebOpener(st, c), fin = camp && c.id === 'DEB3' && !!(st.deb && st.deb.opener); return (!INTERRUPT.has(c.id) || op) && !fin; }
   // policy cards: full cards, and the one interruption that asks for policy (world news). Their promises go on the ledger, and their answers get a kind
@@ -1201,12 +1249,12 @@ window.CAMPAIGN = (() => {
   function promiseOf(st, c, o) { return policyCard(st, c) && C.isPromise(o) ? promiseBn(o) : 0; }
   // what kind of answer this is: a promise (with its rough cost), a position on an issue, or a campaign tactic. Null off the campaign trail and on interruptions other than world news
   function kindOf(st, c, o) { if (!policyCard(st, c)) return null; const bn = promiseOf(st, c, o);
-    return bn ? { k: 'promise', bn } : (typeof o.lean === 'number' || o.st) ? { k: 'position' } : { k: 'tactic' }; }
+    return bn ? { k: 'promise', bn, stated: !!statedBn(o.x0 || o.x) } : (typeof o.lean === 'number' || o.st) ? { k: 'position' } : { k: 'tactic' }; }
   function choose(st, i) {
     ens(st);
     const c = cardFor(st), o = c && c.opts.find(x => x.i === i); if (!o) return null;
     if (o.cost && st.pp < o.cost) return null;
-    const prBn = promiseOf(st, c, o), sts = (o.st || '').split(' ').filter(Boolean), onMsg = st.phase === 'CAMPAIGN' && st.platOn && st.platSt && sts.some(x => st.platSt[issOf(x)] === x.slice(-1)) && !sts.some(x => st.platSt[issOf(x)] && st.platSt[issOf(x)] !== x.slice(-1));
+    const kd = kindOf(st, c, o), prBn = promiseOf(st, c, o), sts = (o.st || '').split(' ').filter(Boolean), onMsg = st.phase === 'CAMPAIGN' && st.platOn && st.platSt && sts.some(x => st.platSt[issOf(x)] === x.slice(-1)) && !sts.some(x => st.platSt[issOf(x)] && st.platSt[issOf(x)] !== x.slice(-1));
     const camp = st.phase === 'CAMPAIGN', debOpener = camp && isDebOpener(st, c), debFinish = camp && c.id === 'DEB3' && !!(st.deb && st.deb.opener);
     const off = st.phase === 'CAMPAIGN' && offBrand(st.party, o), ctx = { tag: o.tag || c.tag, gaffe: c.gaffe, onMsg, offBrand: off }, u0 = st.unity, interrupt = (INTERRUPT.has(c.id) || debOpener) && !debFinish, s0 = (st.seats || {})[st.party] || 0, extra = {};
     let ok = null, e = o.e || {};
@@ -1246,7 +1294,7 @@ window.CAMPAIGN = (() => {
       st.stances[iss] = sg; });
     const fullCard = (!interrupt || debOpener) && !debFinish;
     // the promise ledger
-    if (prBn) { st.ledger.n++; st.ledger.bn += prBn; extra.promise = prBn; }
+    if (prBn) { st.ledger.n++; st.ledger.bn = Math.round((st.ledger.bn + prBn) * 10) / 10; extra.promise = prBn; if (statedBn(o.x0 || o.x)) extra.promiseStated = true; }
     if (c.id === 'LATE' && (banked(st) + (st.bank || 0)) > 0) extra.banked = Math.round((banked(st) + (st.bank || 0)) * 100);
     if (c.id === 'DOOR') { st.doors.n++; if (o.timeout) st.doors.t++; extra.door = o.timeout ? 'timeout' : 'answered'; }
     if (c.id === 'RECOVER' && o.recover === 'double' && ok) setFlag(st, 'DOUBLED_DOWN');
@@ -1259,7 +1307,7 @@ window.CAMPAIGN = (() => {
       if (k) { st.topics = st.topics || {}; const u = st.topics[k] = st.topics[k] || { n: 0, last: -99 }; u.n++; u.last = st.turn; } }
     if (st.leader === 'tim_wilson' && /PBO|B2_16|B3_02/.test(c.id) && c.mile === 2 && ((o.e || {}).f || []).includes('PASSED_PBO_CLEAN')) {   // clean costings: Wilson's home ground
       st.mom = clamp(st.mom + 2, -10, 10); fx.push(['Momentum', 2, true, 'm']); }
-    const notes = [], entry = { phase: st.phase, turn: st.turn, card: c.id, t: c.t, opt: o.x, h: o.h || (c.id.startsWith('CAMP_') || c.id.startsWith('SEAT_') ? headline(st, o.x) : c.t), ok, fx, interrupt, ...extra };
+    const notes = [], entry = { phase: st.phase, turn: st.turn, card: c.id, t: c.t, opt: o.x, h: o.h || (c.id.startsWith('CAMP_') || c.id.startsWith('SEAT_') ? headline(st, o.x) : c.t), ok, fx, interrupt, kind: kd ? kd.k : null, ...extra };
     const rivalMile = (rivalNotes) => {
       const riv = rivalOf(st), base = cardById(c.id), wf = x => fitW(riv, x, x.rng ? 0.55 * worth(x.rng.ok, riv) + 0.45 * worth(x.rng.no, riv) : worth(x.e, riv));
       // your rival plays the same milestone, picking what suits them best (with a little noise)
@@ -1550,6 +1598,6 @@ window.CAMPAIGN = (() => {
     if (s.phase === 'CAMPAIGN' || s.phase === 'SPILL' || s.phase === 'BYELECTION' || s.phase === 'ELECTION') { const pr = project(s); s.central = pr.central; runPolls(s, false); } return s; } catch (e) { return null; } }
   function clear() { try { localStorage.removeItem(RUNKEY); } catch (e) {} }
 
-  return { offBrand, offWho, OFF_K, OFF_U, PARTY_LEAN, kindOf, tierFor, lever, newRun, role, cardFor, choose, chance, debate, decisionsFor, enact, setTour, election, exit, load, clear, save, project, projectSenate, buildS, ldrOf, ppGain, milestoneTurns, spirit, banked, hall, daily, today, DIFF, dOf, release, scenOf,
+  return { moodFor, moodPath, moodPreview, moodFx, sideOf, offBrand, offWho, OFF_K, OFF_U, PARTY_LEAN, kindOf, tierFor, lever, newRun, role, cardFor, choose, chance, debate, decisionsFor, enact, setTour, election, exit, load, clear, save, project, projectSenate, buildS, ldrOf, ppGain, milestoneTurns, spirit, banked, hall, daily, today, DIFF, dOf, release, scenOf,
     settle, abandon, mastery, coalitionMate, newBn, LEDGER, AUDIT_T: AUDIT, policiesFor, platformCost, TRE_USUAL, treUsual, partyOf, roleOk, LIKELY, likelyPlatform, likelyTeam, rivalTicket, ticketSynergy, activeSynergies, rivalTourFor, reshuffle, RESHUFFLE, AUDIT, teamPool, mateInfo, mateOnly, setup, clashOf: (id, ids) => { const p = POLICIES.find(x => x.id === id); return p ? clashOf(p, ids) : null; }, STANCE_L, promiseOf, platOn: st => !!(st.platform && st.platOn !== false), rivalAI, PLAT: { min: PLAT_MIN, max: PLAT_MAX, free: PLAT_FREE, pp: PLAT_PP }, AI, loGet, exportCode, importCode, rivalOf, rivals, incOf, keyOf, dailyScen: () => C.scenarios[(hash('es2028-' + today()) >>> 0) % C.scenarios.length], dailyLeader };
 })();

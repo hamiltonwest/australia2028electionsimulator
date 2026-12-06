@@ -129,3 +129,29 @@ test('promise overrides are booleans, and the promise rule reads the right answe
   no.forEach(x => assert.equal(C.isPromise({ x }), false, `should not be a promise: ${x}`));
   assert.equal(C.isPromise({ x: 'Fund it all.', st: 'spending-' }), false);
 });
+
+test('every national mood is complete and consistent', () => {
+  const S = C.spirits, ids = Object.keys(S), bad = [];
+  ids.forEach(id => { const s = S[id];
+    if (!s.n || /[.!?]$/.test(s.n) || /['"]/.test(s.n)) bad.push(`${id}: name`);
+    if (!s.d || !/[.!?]$/.test(s.d) || /['"]/.test(s.d)) bad.push(`${id}: description must be a sentence with curly quotes`);
+    ['expandTo', 'reduceTo'].forEach(k => { if (s[k] && !S[s[k]]) bad.push(`${id}: ${k} ${s[k]} does not exist`); if (s[k] && S[s[k]].grp !== s.grp) bad.push(`${id}: ${k} leaves its issue`); if (s[k] && S[s[k]].side !== s.side) bad.push(`${id}: ${k} changes side`); });
+    if (!(C.spiritIssue || {})[s.grp]) bad.push(`${id}: no issue name for ${s.grp}`);
+    if (!(C.moodArt || {})[s.grp]) bad.push(`${id}: no art for ${s.grp}`);
+    if (s.side && !['gov', 'opp'].includes(s.side)) bad.push(`${id}: side ${s.side}`);
+    if (s.side && (s.pf || s.floor)) bad.push(`${id}: a side's own mood may not change preferences or the minor-party floor`);
+    if (!s.side && !s.own && !['POLL', 'NATS'].includes(s.grp) && !(C.spiritSide || {})[id]) bad.push(`${id}: shared mood has no row in spiritSide`);
+    (s.drift || []).forEach(([w]) => { if (!['INC', 'MAJ', 'ME', 'ALP', 'LNP', 'ONP', 'GRN', 'IND', 'KAP', 'DEM'].includes(w)) bad.push(`${id}: drift for ${w}`); });
+  });
+  Object.keys(C.spiritSide || {}).forEach(id => { if (!S[id]) bad.push(`spiritSide lists ${id}, which does not exist`); });
+  [...C.startSpirits, ...C.startSuite.gov, ...C.startSuite.opp].forEach(id => { if (!S[id]) bad.push(`start set lists ${id}`); });
+  C.startSuite.gov.forEach(id => { if (S[id].side !== 'gov') bad.push(`${id} starts a government run but is not a government mood`); });
+  C.startSuite.opp.forEach(id => { if (S[id].side !== 'opp') bad.push(`${id} starts an opposition run but is not an opposition mood`); });
+  C.startSpirits.forEach(id => { if (S[id].side) bad.push(`${id} is in the shared start set but belongs to one side`); });
+  // every mood an answer or opening refers to exists
+  const refs = [];
+  const walk = v => { if (!v || typeof v !== 'object') return; if (Array.isArray(v)) return v.forEach(walk); if (Array.isArray(v.sp)) v.sp.forEach(x => refs.push(x)); Object.values(v).forEach(walk); };
+  walk(C.cards); walk(C.world); walk(C.special); walk(C.decisions); walk(C.scenarios);
+  refs.forEach(x => { if (Array.isArray(x)) x.forEach(y => { if (typeof y === 'string' && /^[A-Z0-9_]{6,}$/.test(y) && !['EXPAND', 'REDUCE', 'REMOVE', 'TRANSFORM', 'FORCE', 'ADD'].includes(y) && !['ALP', 'LNP', 'ONP', 'GRN', 'IND', 'KAP', 'DEM'].includes(y) && !S[y]) bad.push(`a mood move refers to ${y}, which does not exist`); }); });
+  fail([...new Set(bad)], 'National moods');
+});

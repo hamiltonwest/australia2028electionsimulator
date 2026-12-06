@@ -14,8 +14,8 @@
   ];
   const S = (id, n, tier, d, x) => ({ id, n, tier, d, ...x });
   [
-    S('POLL_HERDING', 'Pollsters Herding', 0, 'Every poll says much the same thing. That does not mean they are right.', { removable: false, grp: 'POLL' }),
-    S('THREE_CORNERED_CONTESTS', 'Three-Cornered Contests', -2, 'The Nationals are running against the Liberals in regional seats, splitting the Coalition vote.', { removable: false, grp: 'NATS' })
+    S('POLL_HERDING', 'Pollsters Herding', 0, 'Every poll says much the same thing. That does not mean they are right.', { fxText: ['The polls agree with each other more than with the voters, so election night can surprise everyone'], removable: false, grp: 'POLL' }),
+    S('THREE_CORNERED_CONTESTS', 'Three-Cornered Contests', -2, 'The Nationals are running against the Liberals in regional seats.', { fxText: ['Liberals and Nationals both stand in Coalition-held regional seats, splitting the Coalition vote'], removable: false, grp: 'NATS' })
   ].forEach(x => { C.spirits[x.id] = x; });
 
   C.decisions.push(
@@ -432,8 +432,8 @@
       e: { n: { ALP: -2.2, LNP: -0.8, IND: 1.4, GRN: 0.8, ONP: 0.6 } } },
     { id: 'siege', n: 'Leader Under Siege', d: 'The press gallery smells blood before a vote is cast. Your caucus unity starts at 34 and your momentum is negative.', sc: 1.15,
       e: { u: 34, m: -2 } },
-    { id: 'honeymoon', n: 'Honeymoon Start', d: 'A clean start and a clear message: unity 85, three points of momentum and 15 extra Political Power. The easy way in.', sc: 0.85,
-      e: { u: 85, m: 3, pp: 15 } },
+    { id: 'honeymoon', n: 'Honeymoon Start', d: 'A clean start and a clear message: unity 85, three points of momentum, 15 extra Political Power, and voters in a mood to listen. The easy way in.', sc: 0.85,
+      e: { u: 85, m: 3, pp: 15, sp: [['THIRD_TERM_ITCH', 'STEADY_HANDS'], ['MOOD_FOR_CHANGE', 'ITS_TIME']] } },
     { id: 'surge', n: 'One Nation Surge', d: 'One Nation opens the campaign ahead of the Coalition in Queensland polling, and the right is at war with itself.', sc: 1.05,
       e: { sp: [['THREE_WAY_RIGHT_FRACTURE', 'RIGHT_WING_CIVIL_WAR']], n: { ONP: 3, LNP: -2.2, ALP: -0.8 } } },
     { id: 'blackout', n: 'Winter Blackout', d: 'A cold snap trips the eastern grid in the first week. Energy dominates the campaign, and the government owns the blame.', sc: 1.05,
@@ -442,19 +442,19 @@
       e: { r: { IN: { IND: 2.5 }, RUR: { IND: 1 } }, n: { IND: 0.4 } } },
     // added openings (all unlocked with honours)
     { id: 'security', n: 'Stand-Off in the Region', d: 'A naval stand-off in the region dominates the first week. Voters rally to steady hands, and defence and foreign policy lead every bulletin.', sc: 1.0,
-      e: { n: { ALP: 0.4, LNP: 0.4, GRN: -0.6, ONP: -0.2 } } },
-    { id: 'housing', n: 'Rent Shock', d: 'Rents jump again in the outer suburbs as the campaign opens. Housing is the issue in every marginal seat, and the government wears it.', sc: 1.05,
-      e: { n: { ALP: -0.8, GRN: 0.5, ONP: 0.3 }, r: { OUT: { ALP: -0.8, ONP: 0.5 } } } },
+      e: { n: { ALP: 0.4, LNP: 0.4, GRN: -0.6, ONP: -0.2 }, sp: [['AUKUS_AND_REGIONAL_DETERRENCE', 'INDO_PACIFIC_FLASHPOINT']] } },
+    { id: 'housing', n: 'Rent Shock', d: 'Rents jump again in the outer suburbs as the campaign opens. Housing is the issue in every marginal seat, the shortfall has become a revolt, and the government wears it.', sc: 1.05,
+      e: { n: { ALP: -0.8, GRN: 0.5, ONP: 0.3 }, r: { OUT: { ALP: -0.8, ONP: 0.5 } }, sp: [['HOUSING_SHORTFALL_400K', 'HOUSING_REVOLT']] } },
     { id: 'climate', n: 'Climate Summer', d: 'Fires in the south and floods in the north before the writs are issued. Climate is back, and the Greens and teals are surging.', sc: 1.05,
       e: { n: { GRN: 1.4, IND: 0.4, ALP: -0.5, LNP: -0.8 }, r: { IN: { GRN: 1 } } } },
     { id: 'migration', n: 'Migration Flashpoint', d: 'Record arrivals figures land in week one. Migration and housing collide, and One Nation sets the terms of debate.', sc: 1.05,
       e: { n: { ONP: 1.5, LNP: 0.2, ALP: -1.0, GRN: -0.3 } } },
     { id: 'drought', n: 'Drought in the Bush', d: 'A failed season across the eastern states. Farmers feel forgotten, and the regions are up for grabs.', sc: 1.05,
       e: { r: { RUR: { LNP: -1.2, ONP: 1.0, IND: 0.5 }, PROV: { LNP: -0.5, ONP: 0.5 } } } },
-    { id: 'budget', n: 'Budget Blowout', d: 'Treasury revises the deficit up by billions on day one. Every promise is costed twice, and Political Power starts tight.', sc: 1.1,
-      e: { n: { ALP: -0.6, LNP: 0.3 }, pp: -8 } },
-    { id: 'scandal', n: 'Scandal on Day One', d: 'A frontbencher’s expenses story breaks the morning the writs are issued. Your caucus is rattled before the first doorstop.', sc: 1.15,
-      e: { u: 52, m: -2 } }
+    { id: 'budget', n: 'Budget Blowout', d: 'Treasury revises the deficit up by billions on day one. Every promise is costed twice, Political Power starts tight, and a government campaign opens under deficit fears.', sc: 1.1,
+      e: { n: { ALP: -0.6, LNP: 0.3 }, pp: -8, sp: [['BUDGET_BOTTOM_LINE', 'DEFICIT_FEARS']] } },
+    { id: 'scandal', n: 'Scandal on Day One', d: 'A frontbencher’s expenses story breaks the morning the writs are issued. Your caucus is rattled before the first doorstop, and voters have stopped giving you the benefit of the doubt.', sc: 1.15,
+      e: { u: 52, m: -2, sp: [['THIRD_TERM_ITCH', 'VOTERS_STOP_LISTENING'], ['MOOD_FOR_CHANGE', 'BETTER_THE_DEVIL']] } }
   ];
   // leader-only answers: a signature move for each leader, and a cursed one (off-brand, or a big gamble). Attached to every version of a
   // milestone (mile: n) or to one card (card: id). Only the named leader sees them.

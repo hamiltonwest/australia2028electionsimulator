@@ -4513,3 +4513,57 @@ body{--p-grn-t:#14803d;--p-alp-t:#b3232a;--p-bg:var(--bg);--p-panel:var(--panel)
 
 .tv2 .tour-key { display:flex; align-items:baseline; gap:8px; line-height:1.5; }
 .tv2 .tour-key-dot { flex:0 0 12px; height:12px; align-self:flex-start; margin-top:calc(.75em - 6px); border-radius:50%; background:var(--accent); }
+
+/* ---- the national mood: a ribbon across the desk, illustrated cards, and what an answer does to the mood */
+.mtok,.mood-card{--mt:#b8860b}
+.mtok.n2,.mood-card.n2{--mt:#b3262e}.mtok.n1,.mood-card.n1{--mt:#cf5a2e}.mtok.p1,.mood-card.p1{--mt:#3f9a4a}.mtok.p2,.mood-card.p2{--mt:#1f7a3a}
+.mood-art .mb{fill:color-mix(in srgb,var(--mt) 16%,var(--panel))}
+.mood-art .m1{fill:var(--panel)}
+.mood-art .m2{fill:var(--mt)}
+.mood-art .m3{fill:var(--ink)}
+.mood-art .ms{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mood-art .ms.a{stroke:var(--mt)}
+.mood-art .mw{fill:none;stroke:var(--panel);stroke-width:2;stroke-linecap:round}
+.mood-art .mwf{fill:var(--panel)}
+.mood-art .k{fill:none;stroke:var(--ink);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.cmp .mood-rib{margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--line)}
+.cmp .mr-hd{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:0 0 6px}
+.cmp .mr-hd small{color:var(--muted);font:12px/1.3 var(--body)}
+.cmp .mr-row{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:3px 3px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.cmp .mtok{flex:0 0 auto;scroll-snap-align:start;display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:8px;width:212px;padding:6px 10px 6px 6px;border:1px solid color-mix(in srgb,var(--mt) 45%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--mt) 7%,var(--panel));color:var(--ink);text-align:left;cursor:pointer;font:inherit;transition:transform .15s,box-shadow .15s}
+@media (hover:hover){.cmp .mtok:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,.1)}}
+.cmp .mtok:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.cmp .mtok.on{box-shadow:0 0 0 2px var(--mt)}
+.cmp .mtok .mood-art{width:40px;height:40px}
+.cmp .mt-t{display:grid;min-width:0}
+.cmp .mt-t small{font:600 9.5px/1.3 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:color-mix(in srgb,var(--mt) 70%,var(--ink));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmp .mt-t b{font:600 13px/1.25 var(--body);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cmp .mt-s{font:700 12px/1 var(--mono);font-style:normal;color:var(--mt);white-space:nowrap}
+.cmp .mtok.chg{animation:moodchg 1.5s ease 2}
+@keyframes moodchg{0%,100%{box-shadow:0 0 0 0 transparent}40%{box-shadow:0 0 0 5px color-mix(in srgb,var(--mt) 45%,transparent)}}
+.cmp.nomotion .mtok.chg{animation:none;box-shadow:0 0 0 2px var(--mt)}
+@media (prefers-reduced-motion:reduce){.cmp .mtok.chg{animation:none;box-shadow:0 0 0 2px var(--mt)}}
+.cmp .mr-pop{margin-top:4px}
+.cmp .mood-cards{display:grid;gap:10px}
+.cmp .mood-card{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:start;padding:12px 14px 12px 12px;border:1px solid color-mix(in srgb,var(--mt) 40%,var(--line));border-left:4px solid var(--mt);border-radius:12px;background:color-mix(in srgb,var(--mt) 5%,var(--panel));color:var(--ink)}
+.cmp .mood-card .mood-art.big{width:72px;height:72px}
+.cmp .mc-k{font:600 10px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:color-mix(in srgb,var(--mt) 70%,var(--ink))}
+.cmp .mood-card h4{margin:2px 0 4px;font:700 17px/1.2 var(--display);letter-spacing:0}
+.cmp .mc-d{margin:0 0 6px;font:italic 14px/1.4 var(--body);color:var(--muted)}
+.cmp .mc-tier{margin:0 0 4px;font:13px/1.4 var(--body)}
+.cmp .mc-tier b{color:var(--mt)}
+.cmp .mc-fx{margin:0 0 8px;padding-left:18px;font:13.5px/1.45 var(--body)}
+.cmp .mc-fx li::marker{color:var(--mt)}
+.cmp .mc-path{display:flex;flex-wrap:wrap;gap:6px;margin:0;font:600 11px/1.4 var(--mono)}
+.cmp .mc-path span{padding:2px 8px;border-radius:8px;background:var(--soft)}
+.cmp .mc-path .up{color:#2f7d3a}.cmp .mc-path .dn{color:#b3262e}
+.cmp .mc-note{margin:8px 0 0;font:12.5px/1.4 var(--body);color:var(--muted)}
+@media (max-width:520px){.cmp .mtok{width:176px}.cmp .mood-card{grid-template-columns:56px minmax(0,1fr);gap:10px}.cmp .mood-card .mood-art.big{width:56px;height:56px}}
+.oddsx.ow.mood.good{color:color-mix(in srgb,var(--grn) 75%,var(--ink));background:color-mix(in srgb,var(--grn) 9%,transparent)}
+.oddsx.ow.mood.bad{color:var(--alp-t,var(--alp));background:color-mix(in srgb,var(--alp) 9%,transparent)}
+.oddsx.ow.mlock{color:var(--muted);background:var(--soft)}
+.cmp.tbl .cmp-hand .oddsx.ow.mood.good{background:#e3f1e3;color:#1f6b3a}.cmp.tbl .cmp-hand .oddsx.ow.mood.bad{background:#f8e0df;color:#9b1c24}.cmp.tbl .cmp-hand .oddsx.ow.mlock{background:#ece3cd;color:#5f584a}
+.cmp .clip-kind{margin:0 0 4px;font:700 11px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ec,var(--accent))}
+@media (min-width:861px){.cmp .mr-row{flex-wrap:wrap;overflow:visible}}
+.cmp .mood-rib{grid-column:1/-1;min-width:0;max-width:100%;width:100%;contain:inline-size}
+.cmp .mood-rib .mr-row,.cmp .mood-rib .mr-pop{min-width:0;max-width:100%}

@@ -509,11 +509,24 @@
     const G = window.SIM.GEO;
     st.poll.central.forEach((g, i) => { const p = el.querySelector('#cmpc' + i); if (p) { const nf = `var(--${APP.P[g].k})`; if (p.style.fill && p.style.fill !== nf && prefs.motion) { const c = (G.cells[APP.D.seats[i].n] || {}).c; p.style.transitionDelay = c ? Math.round((1 - c[0] / G.w) * 700) + 'ms' : '0ms'; } else p.style.transitionDelay = '0ms'; p.style.fill = nf; const s = APP.D.seats[i];
       const sp = (st.spot || []).find(x => x.i === i); p.dataset.lab = `<b>${esc(s.n)} <small>${s.st}</small></b>${esc(APP.P[g].n)} ahead in the latest poll${sp ? ' · one of your seats to watch' : ''}${s.mem ? `<small>Held by ${esc(s.mem)} (${esc(PFULL(s.inc))})</small>` : ''}`; } }); }
-  function spiritRows() {
-    const tierCls = t => t <= -2 ? 'n2' : t < 0 ? 'n1' : t >= 2 ? 'p2' : t > 0 ? 'p1' : 'z', TW = t => t <= -2 ? 'Hurts you badly' : t < 0 ? 'Hurts you' : t >= 2 ? 'Helps you a lot' : t > 0 ? 'Helps you' : 'Cuts both ways';
-    return `<div class="cmp-spirits">${st.spirits.map(id => { const s = E.spirit(id), t = E.tierFor(st, id), ic = (C.spiritIcon || {})[s.grp], lock = E.lever(st, id);
-      return `<details class="spc ${tierCls(t)}${s.own ? ' own' : ''}"><summary><span class="sp-ic">${ic ? `<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>` : ''}</span><span class="sp-t"><small class="sp-k">${esc((C.spiritIssue || {})[s.grp] || 'The mood')}${lock ? ` <i class="sp-lock">Government’s call</i>` : ''}</small><span class="sp-n">${esc(s.n)}</span></span><span class="sp-tier" title="${TW(t)}" aria-label="${TW(t)}">${TIERSYM[Math.max(-2, Math.min(2, t))]}</span></summary><p><b>${TW(t)}.</b> ${esc(s.d)}${lock ? ' Only the government can move this one; your answers on it shape your own vote, not the mood.' : ''}</p></details>`; }).join('')}</div>`;
-  }
+  // ---- the national mood: illustrated cards in the side panel, and a ribbon across the top of the desk that is always in view
+  const moodCls = t => t <= -2 ? 'n2' : t < 0 ? 'n1' : t >= 2 ? 'p2' : t > 0 ? 'p1' : 'z';
+  const moodWord = t => t <= -2 ? 'Hurts you badly' : t < 0 ? 'Hurts you' : t >= 2 ? 'Helps you a lot' : t > 0 ? 'Helps you' : 'Cuts both ways';
+  const moodSuite = s => s.own ? 'Your campaign' : s.side === 'gov' ? 'Government' : s.side === 'opp' ? (st.party === 'LNP' ? 'Opposition' : 'Crossbench') : 'The country';
+  function moodArt(s, cls) { const a = (C.moodArt || {})[s.grp], ic = (C.spiritIcon || {})[s.grp];
+    return a ? `<svg class="mood-art ${cls || ''}" viewBox="0 0 64 64" aria-hidden="true">${a}</svg>` : `<svg class="mood-art ${cls || ''}" viewBox="0 0 64 64" aria-hidden="true"><circle class="mb" cx="32" cy="32" r="30"/>${ic ? `<g transform="translate(14 14) scale(1.5)">${ic}</g>` : ''}</svg>`; }
+  function moodCard(id) { const s = E.spirit(id), t = E.tierFor(st, id), lock = E.lever(st, id), fx = E.moodFx(st, id), path = E.moodPath(st, id);
+    return `<article class="mood-card ${moodCls(t)}${s.own ? ' own' : ''}">${moodArt(s, 'big')}<div class="mc-t"><small class="mc-k">${esc((C.spiritIssue || {})[s.grp] || 'The mood')} · ${moodSuite(s)}</small><h4>${esc(s.n)}</h4><p class="mc-d">${esc(s.d)}</p>
+      <p class="mc-tier"><b>${moodWord(t)}</b>${lock ? '<i class="sp-lock">Government’s call</i>' : ''}</p>${fx.length ? `<ul class="mc-fx">${fx.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      ${path.better || path.worse ? `<p class="mc-path">${path.better ? `<span class="up">Better for you: ${esc(E.spirit(path.better).n)}</span>` : ''}${path.worse ? `<span class="dn">Worse for you: ${esc(E.spirit(path.worse).n)}</span>` : ''}</p>` : ''}
+      ${lock ? '<p class="mc-note">Only the government can move this one. Your answers on it shape your own vote, not the mood.</p>' : ''}</div></article>`; }
+  function spiritRows() { return `<div class="mood-cards">${st.spirits.filter(id => E.spirit(id)).map(moodCard).join('')}</div>`; }
+  let moodSeen = null, moodOpen = null;
+  function moodRibbon() { if (!st || st.phase !== 'CAMPAIGN') return ''; const ids = st.spirits.filter(id => E.spirit(id)), prev = moodSeen && moodSeen.run === st.started ? moodSeen.ids : ids;
+    moodSeen = { run: st.started, ids: ids.slice() }; if (moodOpen && !ids.includes(moodOpen)) moodOpen = null;
+    return `<section class="mood-rib" aria-label="The national mood"><div class="mr-hd"><span class="kick">The national mood</span><small>Tap a mood to see what it does</small></div><div class="mr-row">${ids.map(id => { const s = E.spirit(id), t = E.tierFor(st, id);
+      return `<button type="button" class="mtok ${moodCls(t)}${s.own ? ' own' : ''}${prev.includes(id) ? '' : ' chg'}${moodOpen === id ? ' on' : ''}" data-mood="${id}" aria-expanded="${moodOpen === id}" aria-label="${esc(s.n)}: ${moodWord(t)}">${moodArt(s)}<span class="mt-t"><small>${esc((C.spiritIssue || {})[s.grp] || 'The mood')}</small><b>${esc(s.n)}</b></span><i class="mt-s" aria-hidden="true">${TIERSYM[Math.max(-3, Math.min(3, t))]}</i></button>`; }).join('')}</div>
+      <div class="mr-pop"${moodOpen ? '' : ' hidden'}>${moodOpen ? moodCard(moodOpen) : ''}</div></section>`; }
   function track() {
     if (st.phase === 'BYELECTION') return `<div class="cmp-track spill" data-tip="bytrack" tabindex="0" aria-describedby="cmptip" aria-label="By-election question ${st.turn} of 5">${[1, 2, 3, 4, 5].map(t => `<i class="${t < st.turn ? 'done' : t === st.turn ? 'now' : ''}${t === 5 ? ' mile' : ''}" title="${t === 5 ? 'Polling day' : 'Question ' + t}"></i>`).join('')}<span class="tk-l">By-election in ${esc(st.by.seat)} · count after question 5${st.inc ? '' : ', then the spill'}</span></div>`;
     if (st.phase === 'SPILL') return `<div class="cmp-track spill" data-tip="spilltrack" tabindex="0" aria-describedby="cmptip" aria-label="Spill question ${st.turn} of 5">${[1, 2, 3, 4, 5].map(t => `<i class="${t < st.turn ? 'done' : t === st.turn ? 'now' : ''}${t === 4 ? ' mile' : ''}" title="${t === 4 ? 'The ballot' : 'Question ' + t}"></i>`).join('')}<span class="tk-l">Spill · ballot after question 4</span></div>`;
@@ -723,7 +736,7 @@
         ${st.internal >= st.turn ? `<span class="hm" data-tip="internal" tabindex="0" aria-describedby="cmptip"><small>Internal polling</small><b>${st.internal - st.turn + 1} turn${st.internal - st.turn ? 's' : ''} left</b></span>` : ''}
         ${targetStrip()}<span class="hm ledger" data-tip="ledger" tabindex="0" aria-describedby="cmptip">${SX('prom', 'sub')}<small>Promises</small><b class="num">${st.ledger.n} · $${Math.round(st.ledger.bn)}bn</b></span>
         ${Object.keys(st.stances).length ? `<span class="hm flips" data-tip="backflip" tabindex="0" aria-describedby="cmptip">${SX('pos', 'sub')}<small>Positions taken</small><b class="num">${Object.keys(st.stances).length}${st.backflips ? ` · ${st.backflips} backflip${st.backflips > 1 ? 's' : ''}` : ''}</b></span>` : ''}</div></details>`}
-      ${track()}</div>`;
+      ${track()}${moodRibbon()}</div>`;
   }
   // this week's target as a strip under the turn track, with how close you are
   function targetStrip() { const t = st.target; if (!t) return '';
@@ -755,11 +768,12 @@
       if (pl && pl === sg) out.push(`<em class="oddsx ow keep">Keeps your platform promise on ${esc(names[iss] || iss)}</em>`);
       else if (pl && pl !== sg) out.push(`<em class="oddsx ow break">Breaks your platform promise on ${esc(names[iss] || iss)}: a backflip that wipes out your platform</em>`);
       else if (prev && prev !== sg) out.push(`<em class="oddsx ow flip">Backflip on ${esc(names[iss] || iss)}</em>`); });
+    E.moodPreview(st, o).forEach(m => out.push(m.locked ? `<em class="oddsx ow mlock">Only the government can move ${esc(m.n)}</em>` : `<em class="oddsx ow mood ${m.good ? 'good' : 'bad'}">${m.risky ? 'If it lands: ' : ''}${m.to ? `${esc(m.from)} → ${esc(m.to)}` : `Clears ${esc(m.from)}`}</em>`));
     if (E.offBrand(st.party, o)) out.push(`<em class="oddsx ow off">Off-brand for ${esc(E.offWho(st.party))}: vote gains cut by ${Math.round((1 - E.OFF_K) * 100)}% and caucus unity −${E.OFF_U}</em>`);
     return out.join(''); }
   // what kind of answer: a spending promise (with its rough cost), a position on an issue, or a campaign tactic
   function optKind(c, o) { const k = st && E.kindOf(st, c, o); if (!k) return '';
-    const T = { promise: ['Promise · about $' + k.bn + 'bn', 'New spending: it goes on your promise ledger'], position: ['Position', 'Takes a side on the issue, with no new spending'], tactic: ['Tactic', 'A campaign call: no new spending and no side taken on policy'] }[k.k];
+    const T = { promise: ['Promise · ' + (k.stated ? '' : 'about ') + '$' + k.bn + 'bn', 'New spending: it goes on your promise ledger'], position: ['Position', 'Takes a side on the issue, with no new spending'], tactic: ['Tactic', 'A campaign call: no new spending and no side taken on policy'] }[k.k];
     return `<span class="okind k-${k.k}" title="${T[1]}">${T[0]}</span>`; }
   function renderDesk() {
     const L = E.ldrOf(st);
@@ -784,7 +798,7 @@
       const debDone = !!(fb.deb && (fb.deb.ex === 3 || (!fb.deb.ex && fb.deb.n === 3)));
       const nextLbl = st.phase === 'FAILED' ? 'See what happened' : st.phase === 'ELECTION' ? 'On to election night' : fb.dec ? 'Back to the campaign' : (nextQ && st.deb && nextQ === st.deb.opener) ? 'Take the podium' : nextQ === 'DEB3' ? 'Final exchange' : (nextQ && /^DEB[12]$/.test(nextQ)) ? (fb.deb && fb.deb.opener ? 'Into the exchanges' : 'Next exchange') : debDone ? 'Back to the campaign' : 'Next turn';
       main = `<article class="cmp-clip t-${fb.tone || 'flat'}${fb.deb ? ' deb-clip' : ''}" style="--ec:${PC(st.party)}"><div class="clip-in"><span class="tone-glyph" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr">${fb.tone === 'up' ? 'A good turn.' : fb.tone === 'dn' ? 'A bad turn.' : 'A neutral turn.'}</span><div class="clip-mast"><span class="xyzlogo">XYZ News</span><span class="clip-date">${clipDate}</span>${fb.deb ? `<span class="stamp ${fb.deb.win ? 'ok' : 'no'}">${fb.deb.opener ? (fb.deb.win ? 'Won the opener' : 'Lost the opener') : (fb.deb.win ? 'Won the exchange' : 'Lost the exchange')}</span>` : fb.ok === true ? '<span class="stamp ok">It landed</span>' : fb.ok === false ? '<span class="stamp no">It backfired</span>' : ''}${fb.backflip ? '<span class="stamp no">Backflip</span>' : ''}${fb.door === 'timeout' ? '<span class="stamp no">Walked away</span>' : ''}</div>
-        <h3 class="clip-hl" tabindex="-1">${esc(fb.dec ? fb.t : (fb.h || fb.t))}</h3>
+        ${!fb.dec && (fb.kind === 'promise' || fb.kind === 'position') ? `<p class="clip-kind k-${fb.kind}">${st.party === 'ALP' ? 'Government' : st.party === 'LNP' ? 'Opposition' : 'Crossbench'} ${fb.kind === 'promise' ? (st.party === 'ALP' ? 'commitment' : 'pledge') : 'position'}</p>` : ''}<h3 class="clip-hl" tabindex="-1">${esc(fb.dec ? fb.t : (fb.h || fb.t))}</h3>
         ${turnLine(fb)}
         ${fb.phase === 'SPILL' && (fb.shift != null || st.failWhy === 'spill') ? ballotSlip(fb.shift != null, st.votes) : fb.card === 'SPEC' && (st.failWhy === 'rolled' || fb.ok === true) ? ballotSlip(fb.ok === true) : ''}
         <div class="clip-play${fb.opt ? '' : ' solo'}">${fb.opt ? `<p class="clip-you"><span class="kick">You played</span><span class="cy-t">${esc(fb.opt)}</span><span class="cy-pip" aria-hidden="true"></span></p>` : ''}${(() => { if (fb.phase === 'BYELECTION') { const m = fb.by && fb.by.res != null ? fb.by.res : fb.bym; return m == null ? '' : `<p class="pd ${m >= 50 ? 'up' : 'dn'}"><b class="num">${m.toFixed(1)}%</b> ${fb.by && fb.by.res != null ? 'Your final two-candidate vote in ' : 'Your two-candidate vote in the latest poll of '}${esc(st.by.seat)}</p>`; }
@@ -795,7 +809,7 @@
         ${fb.deb ? debWorm() : ''}${debSum ? `<p class="clip-deb">${debSum}</p>` : ''}${chips(fb.fx || [])}
         ${fb.rival ? `<p class="clip-rival" style="--rc:${PC(fb.rival.p)}">${fb.rival.who ? `<span class="cr-pic" aria-hidden="true">${matePic(fb.rival.who, fb.rival.p, 'sm')}</span>` : ''}<span class="cr-t"><span class="kick">Meanwhile</span> ${fb.rival.x ? `${esc(fb.rival.who)} chose: ${esc(fb.rival.x)}` : esc(fb.rival.t)} </span><b class="cr-v pcv" style="--c:${PC(fb.rival.p)}"><small>${PN(fb.rival.p)}</small>${sgn(fb.rival.amt, 2)}</b></p>` : ''}
         ${fb.endorse ? `<p class="clip-end"><span class="kick">Endorsed</span> ${fb.endorse.map(esc).join(' · ')}</p>` : ''}
-        ${fb.promise ? `<p class="clip-dim">A spending promise: about $${fb.promise} billion. The ledger now stands at about $${Math.round(st.ledger.bn)} billion.</p>` : ''}
+        ${fb.promise ? `<p class="clip-dim">A spending promise: ${fb.promiseStated ? '' : 'about '}$${fb.promise} billion. The ledger now stands at about $${Math.round(st.ledger.bn)} billion.</p>` : ''}
         ${fb.eff && fb.eff < 1 ? `<p class="clip-dim">Used before, so it works ${Math.round(fb.eff * 100)}% as well this time.</p>` : ''}
         ${fb.by && fb.by.res != null ? byTab(fb.by) : ''}
         ${fb.banked ? `<p class="clip-dim">About ${fb.banked}% of your vote was already banked at pre-poll, so the damage was smaller than it would have been.</p>` : ''}
@@ -823,7 +837,7 @@
     updateDeskRegion('run', runPanel(L));
     deskAside.dataset.rt = rtab();
     updateDeskRegion('head', st.iron ? `<section class="cmp-fig">${fig(1, 'The Polls, Roughly', 'Ironman: no pollster table, no seat map, no exact numbers.')}${ironPoll()}</section>
-        <section class="cmp-fig">${fig(2, 'The National Mood', 'Signs show what each mood does for your side. Tap one for its effect.')}${spiritRows()}</section>`
+        <section class="cmp-fig">${fig(2, 'The National Mood', 'What each mood does, and whether it helps or hurts you.')}${spiritRows()}</section>`
         : `${st.phase === 'SPILL' ? caucusFig() : ''}<section class="cmp-fig rt-head">${fig(st.phase === 'SPILL' ? 2 : 1, 'The Latest Polls, as Seats', 'Each pollster leans a little; the real result is counted on election night.')}${seatbar(st.poll.seats, st.poll0)}</section>
         <div class="rt-tabs" role="tablist" aria-label="Campaign data">${RTABS.map(([k, n]) => `<button type="button" role="tab" class="rt-tab${rtab() === k ? ' on' : ''}" data-rt="${k}" aria-selected="${rtab() === k}">${n}</button>`).join('')}</div>`);
     deskTabs.clear();
@@ -869,7 +883,7 @@
       case 'vote': return `<section class="cmp-fig rt-p rt-glance">${glance({ seats: st.poll.seats, nat: st.poll.nat, central: st.poll.central, inner: null, innerLab: '', chamberCap: 'Solid: seats in the poll. Faded: the 2025 result.' })}</section>`;
       case 'polls': return `<section class="cmp-fig rt-p rt-polls">${pollTable()}</section>`;
       case 'sen': return `<section class="cmp-fig rt-p rt-sen">${senateLivePanel()}</section>`;
-      case 'trail': return `<div class="rt-p rt-trail">${spotFig(0)}<section class="cmp-fig">${fig(0, 'The National Mood', 'Signs show what each mood does for your side. Tap one for its effect.')}${spiritRows()}</section></div>`;
+      case 'trail': return `<div class="rt-p rt-trail">${spotFig(0)}<section class="cmp-fig">${fig(0, 'The National Mood', 'What each mood does, and whether it helps or hurts you.')}${spiritRows()}</section></div>`;
     }
   }
   function showDeskTab() {
@@ -2643,6 +2657,7 @@
     if (window.CAMPAIGN_COLL && window.CAMPAIGN_COLL.handleClick(b, collCtx(), collApi)) return;
     if (b.hasAttribute('data-flip')) { const c = b.closest('.tcard'); if (c) flipCard(c); return; }
     if (b.dataset.lead) { if (window.CAMPAIGN_COLL) window.CAMPAIGN_COLL.state.bOpen = null; const c = b.closest('.tcard'); if (c && prefs.motion) { c.classList.add('chosen'); sfx(); setTimeout(() => start(b.dataset.lead), 380); return; } return start(b.dataset.lead); }
+    if (b.dataset.mood) { moodOpen = moodOpen === b.dataset.mood ? null : b.dataset.mood; const rib = b.closest('.mood-rib'); if (rib) { rib.querySelectorAll('.mtok').forEach(x => { const on = x.dataset.mood === moodOpen; x.classList.toggle('on', on); x.setAttribute('aria-expanded', on); }); const pop = rib.querySelector('.mr-pop'); pop.hidden = !moodOpen; pop.innerHTML = moodOpen ? moodCard(moodOpen) : ''; } return; }
     if (b.dataset.opt != null) { const k = +b.dataset.opt; if (!prefs.motion) return after(E.choose(st, k)); if (inn.querySelector('.cmp-opts.picking')) return; clearDoor();
       const box = b.closest('.cmp-opts'); if (box) box.classList.add('picking'); b.classList.add('picked'); sfx(); setTimeout(() => { if (st) after(E.choose(st, k)); }, 260); return; }
     if (b.dataset.dec) { const r = E.enact(st, b.dataset.dec); if (r) { decOpen = false; after(r); } return; }
