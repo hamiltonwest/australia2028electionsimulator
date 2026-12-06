@@ -53,7 +53,7 @@
     ['FU_BIG_SPEND', ['PROMISED_BIG_SPENDING'], 4, 'Treasury Finds a Hole in Your Relief Package', 'Treasury’s pre-election update says your relief package is several billion dollars short.', [
       ['Trim the package and own the correction.', { o: -0.3, u: 4, sp: [['REDUCE', 'RBA_485_SQUEEZE']] }, 'Relief package trimmed after costings hole'],
       ['Fund the gap with more borrowing.', { r: { OUT: 0.6 }, sp: [['EXPAND', 'RBA_485_SQUEEZE']] }, 'Borrowing to cover relief package'],
-      ['Accuse Treasury of political modelling.', { rng: { k: 'm', min: 2, ok: { o: 0.4, m: 1 }, no: { o: -0.9, m: -2 } } }, 'Campaign turns on Treasury']]],
+      ['Accuse Treasury of political modelling.', { rng: { k: 'm', min: 2, ok: { o: 0.4, m: 1 }, no: { o: -0.9, m: -2 } } }, 'Campaign turns on Treasury']], { tag: 'ECONOMY' }],
     ['FU_POPULIST', ['PITCH_HARDLINE_POPULIST'], 5, 'Community Leaders Push Back', 'Multicultural community leaders in the outer suburbs say your launch pitch made them feel unwelcome.', [
       ['Meet them, listen and soften the language.', { r: { OUT: 0.6, RUR: -0.3 }, u: 2 }, '{surname} meets community leaders'],
       ['Stand firm: the pitch was about numbers, not people.', { r: { RUR: 0.6, OUT: -0.5 }, m: 1 }, '{surname} stands by launch pitch'],
@@ -69,7 +69,7 @@
     ['FU_CLIMATE_PLEDGE', ['CLIMATE_PURIST_PLEDGE'], 4, 'The Left Wants a Coal Date', 'The climate charter you signed to win the spill has no coal phase-out date. The Left wants one, now.', [
       ['Name a date.', { r: { IN: 0.8, RUR: -0.8, PROV: -0.4 }, pf: { grn: 2 }, u: 5 }, 'Coal phase-out date named'],
       ['Promise a date after an independent review.', { u: -3 }, 'Coal date sent to review'],
-      ['Tear up the charter.', { u: -14, r: { PROV: 0.5 } }, 'Climate charter torn up']]],
+      ['Tear up the charter.', { u: -14, r: { PROV: 0.5 } }, 'Climate charter torn up']], { tag: 'ENERGY' }],
     ['FU_NATS_PACT', ['NATS_COALITION_PACT'], 5, 'The Nationals Want It in Writing', 'The Nationals want the gas guarantee you promised them signed before polling day.', [
       ['Sign it.', { r: { RUR: 0.7, IN: -0.6 }, nats: 15, u: 3 }, 'Gas guarantee signed'],
       ['Promise to sign after the election.', { nats: -12 }, 'Nationals told to wait'],
@@ -81,15 +81,15 @@
     ['FU_PBO_GOOD', ['PASSED_PBO_CLEAN'], 8, 'Economists Back Your Costings', 'A group of leading economists says your costings are the most credible on offer.', [
       ['Put them in your ads.', { o: 0.6, pp: -10 }, 'Economists star in campaign ads'],
       ['Use it in the debate.', { nextBonus: 1, o: 0.2 }, 'Costings praise heads into the debate'],
-      ['Stay humble and keep moving.', { u: 3, o: 0.2 }, 'Campaign stays humble']]],
+      ['Stay humble and keep moving.', { u: 3, o: 0.2 }, 'Campaign stays humble']], { tag: 'ECONOMY' }],
     ['FU_GREENS_UNIONS', ['GREENS_DEAL_SIGNED'], 3, 'Mining Unions Revolt Over the Greens Accord', 'Mining and energy unions say the Greens accord sells out their members.', [
       ['Guarantee no forced closures.', { s: { QLD: 0.5, WA: 0.4 }, pf: { grn: -1 } }, 'No forced closures, unions told'],
       ['Stand by the accord.', { r: { IN: 0.5 }, s: { QLD: -0.7, WA: -0.5 }, u: -4 }, 'Accord stays despite union anger'],
-      ['Fund a transition jobs package.', { pp: -15, r: { PROV: 0.5 } }, 'Transition jobs package unveiled']]],
+      ['Fund a transition jobs package.', { pp: -15, r: { PROV: 0.5 } }, 'Transition jobs package unveiled']], { tag: 'ENERGY' }],
     ['FU_NET_ZERO', ['SCRAPPED_NET_ZERO'], 2, 'An Open Letter from the Scientists', 'Hundreds of climate scientists sign an open letter condemning your Net Zero reversal.', [
       ['Double down: affordability first.', { r: { RUR: 0.6, IN: -0.8 }, m: 1 }, '{surname} doubles down on baseload'],
       ['Promise a new, “realistic” emissions target.', { r: { IN: 0.4 }, u: -3 }, 'New emissions target promised'],
-      ['Ignore it.', { r: { IN: -0.4 } }, 'Campaign ignores open letter']]],
+      ['Ignore it.', { r: { IN: -0.4 } }, 'Campaign ignores open letter']], { tag: 'ENERGY' }],
     ['FU_COUNCILS', ['PRESS_CLUB_HOUSING'], 5, 'Councils Push Back', 'Local councils say your housing compact overrides their planning powers.', [
       ['Offer councils infrastructure money to sign up.', { pp: -15, r: { OUT: 0.6 } }, 'Councils offered cash to build'],
       ['Override them: homes come first.', { r: { IN: 0.5, OUT: -0.3 }, sp: [['REDUCE', 'HOUSING_SHORTFALL_400K']] }, 'Councils overridden on housing'],
@@ -97,11 +97,11 @@
     ['FU_FACTORY', ['PITCH_HEARTLAND_INDUSTRY'], 6, 'A Factory Closes', 'A regional manufacturer announces it will close, testing your manufacturing pitch.', [
       ['Promise a rescue package on the spot.', { r: { PROV: 0.9 }, pp: -15, m: 1 }, '{surname} promises factory rescue'],
       ['Promise retraining and a new industry hub.', { r: { PROV: 0.5, IN: 0.2 } }, 'Retraining hub for closed factory'],
-      ['Blame energy prices and your rivals.', { r: { RUR: 0.4 }, attack: 0.3 }, 'Factory closure blamed on power prices']]],
+      ['Blame energy prices and your rivals.', { r: { RUR: 0.4 }, attack: 0.3 }, 'Factory closure blamed on power prices']], { tag: 'ECONOMY' }],
     ['FU_RBA_ATTACK', ['CAMP_ECON_01#1'], 4, 'Former Treasury Chiefs Warn You', 'Former Treasury secretaries publicly warn that attacking the Reserve Bank risks its independence.', [
       ['Clarify: the bank is independent, the pain is real.', { o: 0.2, u: 2 }, '{surname} clarifies RBA attack'],
       ['Keep attacking.', { r: { OUT: 0.6, IN: -0.6 }, m: 1 }, 'RBA attacks continue'],
-      ['Promise a review of the bank’s mandate.', { r: { OUT: 0.3 }, sp: [['EXPAND', 'RBA_485_SQUEEZE']] }, 'Review of RBA mandate promised']]],
+      ['Promise a review of the bank’s mandate.', { r: { OUT: 0.3 }, sp: [['EXPAND', 'RBA_485_SQUEEZE']] }, 'Review of RBA mandate promised']], { tag: 'ECONOMY' }],
     ['FU_SECOND_POSTS', ['CAMP_CRIS_02#1'], 3, 'A Second Batch of Posts', 'More posts by the candidate you defended surface, and they are worse.', [
       ['Disendorse now.', { o: -0.3, u: 2 }, 'Candidate finally dumped'],
       ['Keep defending.', { r: { RUR: 0.3, IN: -1, OUT: -0.8 }, sp: [['EXPAND', 'ANTI_ESTABLISHMENT_CYNICISM']] }, '{surname} digs in over candidate'],
@@ -109,11 +109,11 @@
     ['FU_FLOOD_MAYORS', ['CAMP_CRIS_01#2'], 2, 'Flood-Zone Mayors Boycott Your Visit', 'Mayors in the flood zone refuse to meet you after your attack ads kept running through the disaster.', [
       ['Apologise publicly and pledge recovery money.', { s: { QLD: 0.4, NSW: 0.2 }, pp: -10 }, '{surname} apologises to flood mayors'],
       ['Visit anyway.', { s: { QLD: -0.5 }, m: -1 }, 'Awkward visit to flood zone'],
-      ['Send a senior colleague instead.', { o: -0.1 }, 'Deputy sent to the flood zone']], { tag: 'CRISIS' }],
+      ['Send a senior colleague instead.', { o: -0.1 }, 'Deputy sent to the flood zone']]],
     ['FU_VISA_WORKERS', ['CAMP_HOUS_01#1'], 4, 'Who Will Pick the Fruit?', 'Farm and aged-care groups warn your visa freeze will leave them without workers.', [
       ['Exempt farm and care workers.', { r: { RUR: 0.6 }, u: -2 }, 'Visa freeze softened for farms and care'],
       ['Hold the line.', { r: { OUT: 0.4, RUR: -0.6 } }, 'Visa freeze stays'],
-      ['Promise local-worker incentives instead.', { pp: -10, r: { RUR: 0.3, OUT: 0.2 } }, 'Local-worker incentives promised']]],
+      ['Promise local-worker incentives instead.', { pp: -10, r: { RUR: 0.3, OUT: 0.2 } }, 'Local-worker incentives promised']], { tag: 'MIGRATION' }],
     ['FU_HEATWAVE2', ['CAMP_ENER_01#1'], 5, 'A Second Heatwave, and the Grid Holds', 'Another heatwave hits, and this time the grid holds up fine. Your coal-closure warnings look shaky.', [
       ['Say you were right to warn.', { r: { RUR: 0.3, IN: -0.5 } }, '{surname} stands by grid warnings'],
       ['Pivot to bills, not blackouts.', { r: { OUT: 0.4 } }, 'Campaign pivots to power bills'],
@@ -137,7 +137,7 @@
     ['FU_EMPLOYERS', ['CAMP_ALP_02#0'], 3, 'Employer Groups Launch Attack Ads', 'Business groups launch ads accusing Labor of handing the unions the keys.', [
       ['Hit back: wages need to grow.', { r: { PROV: 0.4, IN: 0.2, OUT: -0.2 } }, 'Labor hits back at business ads'],
       ['Reassure business with a small-business package.', { r: { OUT: 0.5 }, u: -3 }, 'Small-business package to calm employers'],
-      ['Ignore them.', { o: -0.2 }, 'Labor ignores business ads']], { party: 'ALP' }],
+      ['Ignore them.', { o: -0.2 }, 'Labor ignores business ads']], { party: 'ALP', tag: 'IR' }],
     ['FU_BUSH_COSTS', ['CAMP_ONP_01#0'], 4, 'Who Pays for the Bush Package?', 'Economists say your bush infrastructure package does not add up without new taxes.', [
       ['Publish your own costings.', { o: 0.3, pp: -10 }, 'One Nation publishes its costings'],
       ['Call the economists city elites.', { r: { RUR: 0.5, IN: -0.6 } }, 'Economists dismissed as elites'],
@@ -169,25 +169,25 @@
 
   // state spillover
   [
-    ['NSW', 'A State Hospital Pay Strike in New South Wales', 'Nurses and doctors walk off the job in a pay fight with the state government. Voters are not drawing fine lines between state and federal.'],
-    ['VIC', 'A State Debt Warning in Victoria', 'The credit agencies warn about Victoria’s state debt, and your rivals are tying it to you.'],
-    ['QLD', 'Queensland’s Crime Laws Hit the Federal Campaign', 'A row over Queensland’s state youth-crime laws spills into the federal campaign.'],
-    ['WA', 'The West Picks a Fight with Canberra', 'Western Australia’s government picks a fight with Canberra over GST and mining approvals.'],
-    ['SA', 'A Shipbuilding Row in South Australia', 'The South Australian government warns that federal delays put shipyard jobs at risk.']
-  ].forEach(([st, t, q]) => add({ id: 'STATE_' + st, t, k: `State spillover · ${st}`, q, opts: [
+    ['NSW', 'A State Hospital Pay Strike in New South Wales', 'Nurses and doctors walk off the job in a pay fight with the state government. Voters are not drawing fine lines between state and federal.', 'HEALTH'],
+    ['VIC', 'A State Debt Warning in Victoria', 'The credit agencies warn about Victoria’s state debt, and your rivals are tying it to you.', 'ECONOMY'],
+    ['QLD', 'Queensland’s Crime Laws Hit the Federal Campaign', 'A row over Queensland’s state youth-crime laws spills into the federal campaign.', ''],
+    ['WA', 'The West Picks a Fight with Canberra', 'Western Australia’s government picks a fight with Canberra over GST and mining approvals.', ''],
+    ['SA', 'A Shipbuilding Row in South Australia', 'The South Australian government warns that federal delays put shipyard jobs at risk.', 'NATIONAL_SECURITY']
+  ].forEach(([st, t, q, tag]) => add({ id: 'STATE_' + st, t, k: `State spillover · ${st}`, ...(tag ? { tag } : {}), q, opts: [
     { x: 'Stand with the state government and share the problem.', e: { s: { [st]: 0.5 }, u: 2 }, h: `Federal campaign backs the ${({ NSW: 'NSW', VIC: 'Victorian', QLD: 'Queensland', WA: 'WA', SA: 'SA' })[st]} government` },
     { x: 'Distance yourself: this is a state matter.', e: { s: { [st]: -0.3 }, o: 0.2 }, h: `“A matter for the state,” says {surname}` },
     { x: 'Promise a federal fix and take the credit.', e: { s: { [st]: 0.9 }, pp: -15 }, h: `Federal fix promised for ${({ NSW: 'New South Wales', VIC: 'Victoria', QLD: 'Queensland', WA: 'Western Australia', SA: 'South Australia' })[st]}` }] }));
 
   // international shocks: no good answers, only trade-offs
   [
-    ['INTL_TRADE', 'Trade Sanctions Return', 'Beijing reimposes tariffs on Australian wine, barley and lobster.', [['Seek talks immediately.', { r: { RUR: 0.3, IN: 0.3 }, n: { ONP: 0.2 } }, '{surname} seeks immediate trade talks with Beijing'], ['Hold firm and find new markets.', { r: { RUR: -0.3 }, o: 0.3 }, '{surname} holds firm on tariffs and hunts new markets'], ['Compensate exporters.', { r: { RUR: 0.6 }, pp: -15 }, '{surname} pledges compensation for hit exporters']]],
-    ['INTL_PACIFIC', 'A Crisis in the Pacific', 'Unrest in a Pacific island neighbour threatens Australian citizens and regional security.', [['Send police and aid at once.', { o: 0.4, pp: -10 }, '{surname} backs immediate police and aid for Pacific neighbour'], ['Wait for a formal request.', { o: -0.2, u: 2 }, '{surname} waits for a formal request from Pacific leaders'], ['Make it a test of your rivals’ judgement.', { attack: 0.4, u: -3 }, '{surname} turns Pacific unrest into a test of rival judgement']]],
-    ['INTL_OIL', 'Oil Price Spike', 'Attacks on Gulf shipping send petrol prices soaring.', [['Halve fuel excise for six months.', { r: { OUT: 0.6, RUR: 0.6 }, sp: [['EXPAND', 'RBA_485_SQUEEZE']] }, '{surname} backs halving fuel excise for six months'], ['Release fuel from the national reserve and leave the excise as it is.', { o: 0.2 }, '{surname} urges releasing fuel reserves over an excise cut'], ['Promise a faster switch to electric cars and public transport.', { r: { IN: 0.5, RUR: -0.5 } }, '{surname} pitches electric vehicles and public transport as the answer']]],
-    ['INTL_MARKETS', 'Global Markets Slide', 'A global sharemarket fall hits super balances in the final weeks.', [['Steady hands: no panic, no new spending.', { o: 0.3, u: 2 }, '{surname} urges calm and rules out new spending'], ['Guarantee retirees’ pensions are safe.', { r: { PROV: 0.5, OUT: 0.3 }, pp: -10 }, '{surname} guarantees retirees’ pensions are safe'], ['Blame your rivals’ economic record.', { attack: 0.5 }, '{surname} blames rivals’ economic record as markets slide']]],
-    ['INTL_BIRDFLU', 'Bird Flu Reaches Australian Farms', 'A dangerous strain of bird flu is found on Australian poultry farms.', [['Declare a national biosecurity emergency.', { r: { RUR: 0.6 }, pp: -15 }, '{surname} backs national biosecurity emergency response'], ['Leave it to the states.', { r: { RUR: -0.4 } }, '{surname} leaves bird-flu response to the states'], ['Close borders to imported poultry products.', { r: { RUR: 0.4 }, n: { ONP: 0.2 } }, '{surname} moves to ban imported poultry products']]],
-    ['INTL_BOATS', 'Boat Arrivals', 'Several boats carrying asylum seekers reach the north-west in one week.', [['Turn back the boats where safe.', { r: { OUT: 0.5, RUR: 0.5, IN: -0.6 } }, '{surname} backs turning back boats where safe'], ['Process them offshore under existing policy.', { o: 0.2 }, '{surname} sticks with offshore processing'], ['Process them onshore, humanely and fast.', { r: { IN: 0.6, OUT: -0.6 }, pf: { grn: 2 } }, '{surname} backs fast, humane onshore processing']]]
-  ].forEach(([id, t, q, os]) => add({ id, t, q, k: 'The world intrudes', tag: 'NATIONAL_SECURITY', opts: os.map(([x, e, h]) => ({ x, e, h })) }));
+    ['INTL_TRADE', 'Trade Sanctions Return', 'Beijing reimposes tariffs on Australian wine, barley and lobster.', [['Seek talks immediately.', { r: { RUR: 0.3, IN: 0.3 }, n: { ONP: 0.2 } }, '{surname} seeks immediate trade talks with Beijing'], ['Hold firm and find new markets.', { r: { RUR: -0.3 }, o: 0.3 }, '{surname} holds firm on tariffs and hunts new markets'], ['Compensate exporters.', { r: { RUR: 0.6 }, pp: -15 }, '{surname} pledges compensation for hit exporters']], 'NATIONAL_SECURITY'],
+    ['INTL_PACIFIC', 'A Crisis in the Pacific', 'Unrest in a Pacific island neighbour threatens Australian citizens and regional security.', [['Send police and aid at once.', { o: 0.4, pp: -10 }, '{surname} backs immediate police and aid for Pacific neighbour'], ['Wait for a formal request.', { o: -0.2, u: 2 }, '{surname} waits for a formal request from Pacific leaders'], ['Make it a test of your rivals’ judgement.', { attack: 0.4, u: -3 }, '{surname} turns Pacific unrest into a test of rival judgement']], 'NATIONAL_SECURITY'],
+    ['INTL_OIL', 'Oil Price Spike', 'Attacks on Gulf shipping send petrol prices soaring.', [['Halve fuel excise for six months.', { r: { OUT: 0.6, RUR: 0.6 }, sp: [['EXPAND', 'RBA_485_SQUEEZE']] }, '{surname} backs halving fuel excise for six months', 'fuel+'], ['Release fuel from the national reserve and leave the excise as it is.', { o: 0.2 }, '{surname} urges releasing fuel reserves over an excise cut', 'fuel-'], ['Promise a faster switch to electric cars and public transport.', { r: { IN: 0.5, RUR: -0.5 } }, '{surname} pitches electric vehicles and public transport as the answer']], 'COST_OF_LIVING'],
+    ['INTL_MARKETS', 'Global Markets Slide', 'A global sharemarket fall hits super balances in the final weeks.', [['Steady hands: no panic, no new spending.', { o: 0.3, u: 2 }, '{surname} urges calm and rules out new spending'], ['Guarantee retirees’ pensions are safe.', { r: { PROV: 0.5, OUT: 0.3 }, pp: -10 }, '{surname} guarantees retirees’ pensions are safe'], ['Blame your rivals’ economic record.', { attack: 0.5 }, '{surname} blames rivals’ economic record as markets slide']], 'ECONOMY'],
+    ['INTL_BIRDFLU', 'Bird Flu Reaches Australian Farms', 'A dangerous strain of bird flu is found on Australian poultry farms.', [['Declare a national biosecurity emergency.', { r: { RUR: 0.6 }, pp: -15 }, '{surname} backs national biosecurity emergency response'], ['Leave it to the states.', { r: { RUR: -0.4 } }, '{surname} leaves bird-flu response to the states'], ['Close borders to imported poultry products.', { r: { RUR: 0.4 }, n: { ONP: 0.2 } }, '{surname} moves to ban imported poultry products']], ''],
+    ['INTL_BOATS', 'Boat Arrivals', 'Several boats carrying asylum seekers reach the north-west in one week.', [['Turn back the boats where safe.', { r: { OUT: 0.5, RUR: 0.5, IN: -0.6 } }, '{surname} backs turning back boats where safe', 'border+'], ['Process them offshore under existing policy.', { o: 0.2 }, '{surname} sticks with offshore processing'], ['Process them onshore, humanely and fast.', { r: { IN: 0.6, OUT: -0.6 }, pf: { grn: 2 } }, '{surname} backs fast, humane onshore processing', 'border-']], 'MIGRATION']
+  ].forEach(([id, t, q, os, tag]) => add({ id, t, q, k: 'The world intrudes', ...(tag ? { tag } : {}), opts: os.map(([x, e, h, st]) => ({ x, e, h, ...(st ? { st } : {}) })) }));
 
   // personality moments (light relief)
   [
@@ -214,7 +214,7 @@
     ['MATE_OFFSCRIPT', '{mate} Goes Off-Script', '{mate} contradicts your tax policy in a morning interview.', [['Back {mate}: it was a fair point.', { u: 2, o: -0.3 }, '{surname} backs {mate} after tax slip'], ['Correct the record, firmly.', { u: -4, o: 0.2 }, '{surname} pulls {mate} back into line on tax'], ['Laugh it off together on camera.', { rng: { k: 'm', min: 1, ok: { m: 1, u: 2 }, no: { o: -0.4 } } }, '{surname} and {mate} laugh off tax mix-up']]],
     ['MATE_STAR', '{mate} Has a Star Turn', '{mate} lands a crushing line on your rivals in a regional debate.', [['Put {mate} on every bulletin this week.', { o: 0.4, m: 1 }, '{mate} takes centre stage after debate win'], ['Keep the spotlight on yourself.', { u: -3, o: 0.2 }, '{surname} keeps the spotlight'], ['Send {mate} to the marginals.', { r: { OUT: 0.4, PROV: 0.3 }, sta: 6 }, '{mate} dispatched on a marginal-seat blitz']]],
     ['MATE_AMBITION', '{mate} Wants More', 'Reports say {mate} wants a promise of a senior portfolio after the election.', [['Promise it.', { u: 4, pp: -5 }, '{surname} promises {mate} a senior portfolio'], ['Refuse: no deals before the votes are counted.', { u: -5 }, '{surname} refuses portfolio deals before polling day'], ['Deny the reports outright.', { rng: { k: 'u', min: 55, ok: { u: 2 }, no: { u: -8, o: -0.3 } } }, '{surname} denies portfolio rift with {mate}']]],
-    ['MATE_OLDCOMMENTS', '{mate}’s Old Comments', 'A decade-old speech by {mate} resurfaces, sharply at odds with your policy.', [['Say people change, and so do policies.', { o: -0.2, u: 2 }, '{surname} defends {mate} over old speech'], ['Have {mate} apologise.', { u: -3, o: 0.1 }, '{mate} apologises for decade-old speech'], ['Say nothing.', { o: -0.3 }, '{surname} stays silent on {mate}’s old speech']], { gaffe: true }],
+    ['MATE_OLDCOMMENTS', '{mate}’s Old Comments', 'A decade-old speech by {mate} resurfaces, sharply at odds with your policy.', [['Say people change, and so do policies.', { o: -0.2, u: 2 }, '{surname} defends {mate} over old speech'], ['Have {mate} apologise.', { u: -3, o: 0.1 }, '{mate} apologises for decade-old speech'], ['Say nothing.', { o: -0.3 }, '{surname} stays silent on {mate}’s old speech']], { gaffe: true, tag: 'CRISIS' }],
     ['MATE_DEBATE', '{mate} Offers to Help', '{mate} offers to play your rival in debate prep and front the Sunday shows.', [['Accept both.', { nextBonus: 1, sta: 10 }, '{mate} takes on debate prep and Sunday TV'], ['Accept the debate prep only.', { nextBonus: 1 }, '{mate} plays rival in secret debate prep'], ['Decline politely: you have it covered.', { sta: -4, u: -1 }, '{surname} goes it alone before the debate']]]
   ].forEach(([id, t, q, os, x]) => add({ id, t, q, mate: true, k: 'Your running mate', ...(x || {}), opts: os.map(([tx, e, h]) => e.rng ? { x: tx, rng: e.rng, h } : { x: tx, e, h }) }));
 
@@ -260,7 +260,7 @@
     ['LDR_JIM_CHALMERS', 'ALP', 'jim_chalmers', 'ECONOMY', 'The Treasurer’s Ledger', 'Business groups and talkback hosts pin every price rise of the past six years on the man who signed every budget.', [
       ['Own the budgets and propose a new national productivity compact.', { o: 0.4, r: { IN: 0.4, OUT: 0.3 } }, 'Chalmers pitches national productivity compact'],
       ['Point to global inflation and expand targeted household relief.', { r: { OUT: 0.6, PROV: 0.3 }, pp: -10 }, 'Chalmers widens cost-of-living relief package'],
-      ['Announce an instant small-business tax write-off.', { r: { OUT: 0.4, RUR: 0.3 }, u: -2 }, 'Chalmers offers small-business tax write-off']
+      ['Announce an instant small-business tax write-off.', { r: { OUT: 0.4, RUR: 0.3 }, u: -2 }, 'Chalmers offers small-business tax write-off', 'smallbiz+']
     ]],
     ['LDR_TANYA_PLIBERSEK', 'ALP', 'tanya_plibersek', 'ENERGY', 'The Nature Laws Return', 'Environment groups demand you revive the stalled nature-positive laws; Western Australian miners warn they will run attack ads across Perth.', [
       ['Back a federal EPA with strict, fast approval timelines for projects.', { r: { IN: 0.5 }, s: { WA: -0.3 }, o: 0.2 }, 'Plibersek pledges federal EPA with fast-track rules'],
@@ -322,7 +322,7 @@
       ['Narrow the pitch to stamp-duty relief and cutting small-business red tape.', { r: { IN: 0.4, OUT: 0.5 } }, 'Spender focuses tax pitch on stamp duty and small business'],
       ['Challenge both major-party leaders to a televised tax debate.', { rng: { k: 'm', min: 1, ok: { o: 0.5, m: 2 }, no: { o: -0.3 } } }, 'Spender challenges major parties to a tax debate']
     ]]
-  ].forEach(([id, party, only, tag, t, q, os]) => add({ id, party, only, minTurn: 4, ...(tag ? { tag } : {}), t, q, opts: os.map(([x, e, h]) => e.rng ? { x, rng: e.rng, h } : { x, e, h }) }));
+  ].forEach(([id, party, only, tag, t, q, os]) => add({ id, party, only, minTurn: 4, ...(tag ? { tag } : {}), t, q, opts: os.map(([x, e, h, st]) => ({ x, ...(e.rng ? { rng: e.rng } : { e }), h, ...(st ? { st } : {}) })) }));
 
   // role cards: being the government, the Opposition or the crossbench is a different job
   [
@@ -369,100 +369,6 @@
     NATS: '<path class="k" d="M12 20V9M12 12c-2-.5-3-2-3-4 2 .5 3 2 3 4zM12 12c2-.5 3-2 3-4-2 .5-3 2-3 4zM6 4.5l12 15"/>'
   };
 
-  // ---- prompts for the Part 2 cards (the bank supplied titles and options only)
-  const Q = {
-    B2_01: 'South-east Queensland is choking on traffic ahead of the 2032 Olympics, and flood-hit households cannot afford insurance.', B2_02: 'Bowen Basin towns want the coal royalties to flow back to them, and they want something done about crime.',
-    B2_03: 'Western Australia wants iron-clad protection for its GST deal and faster mine approvals.', B2_04: 'Wheatbelt farmers are furious about the end of live sheep exports by sea.',
-    B2_05: 'Western Sydney commuters are paying hundreds a week in tolls, and the new airport still has no train.', B2_06: 'Offshore wind zones off the Hunter and Illawarra are splitting coastal towns and heavy-industry workers.',
-    B2_07: 'Melbourne’s Suburban Rail Loop is costing billions while the outer suburbs ask for roads and police.', B2_08: 'Victorian farmers want water buybacks stopped, and manufacturers want more gas.',
-    B2_09: 'Adelaide’s submarine yard and the Whyalla steelworks are both looking to Canberra.', B2_10: 'Adelaide’s ambulances are ramped and families are squeezed.',
-    B2_11: 'Tasmania is arguing about a stadium, salmon farms and its Bass Strait ferries all at once.', B2_12: 'Tasmanians want cheap Hydro power for themselves before any of it goes to the mainland.',
-    B2_13: 'Canberra wants its public-service jobs protected; the regions want some of them moved out.', B2_14: 'Darwin’s defence build-up, the Middle Arm precinct and remote services are all on the table.',
-    B2_15: 'The writs are issued. Your kitchen-table launch in the suburbs sets the theme for the whole campaign.', B2_16: 'Midway through the campaign, your mini-budget costings face scrutiny from Treasury and the press gallery.',
-    B2_17: 'Midway through the campaign, a prime-time television interview puts your housing plan under the microscope.', B2_18: 'A hundred undecided voters fill the studio for the big debate. The first question is on energy and power bills.',
-    B2_19: 'Twenty-four hours to polling day, with a three-state dash left on the clock. Where do you make your final push?',
-    B2_20: 'Small businesses are folding at the fastest rate in a decade.', B2_21: 'Inflation is pushing workers into higher tax brackets without a real pay rise.',
-    B2_22: 'Childcare is the second mortgage for young families, and single-income families feel left out.', B2_23: 'Universities say student caps will gut them; renters say students are filling the rentals.',
-    B2_24: 'State planners want apartments around suburban train stations, and the locals are not happy.', B2_25: 'You are asked, again, exactly where the nuclear reactors would go.',
-    B2_26: 'Vehicle-efficiency rules have tradies and farmers worried about the price of a ute.', B2_27: 'The NDIS is growing faster than the budget can bear.',
-    B2_28: 'Country aged-care homes are closing because they cannot find nurses.', B2_29: 'A close encounter between warships in the South China Sea puts defence spending on the front page.',
-    B2_30: 'Foreign buyers are snapping up farmland and critical-mineral deposits.', B2_31: 'Gambling ads, donation caps and lies in political ads: integrity is suddenly a campaign issue.',
-    B2_32: 'Bond markets are jittery about your spending promises.', B2_33: 'The Business Council says your hardline pitch would wreck the economy.',
-    B2_34: 'A nationwide telecom and banking outage leaves millions unable to pay or call.', B2_35: 'Fire ants and a biosecurity scare are spreading along the east coast.',
-    B2_36: 'The teal crossbench says it will decide who governs if the result is close.', B2_37: 'The Senate is blocking everything, and the talk is of a double dissolution.',
-    B2_38: 'The war in the Middle East is splitting Labor’s base: inner-city voters want a tougher line on Israel and more aid for Gaza, while outer-suburban voters want community tensions calmed.', B2_39: 'The ACTU wants a four-day week and protected penalty rates.',
-    B2_40: 'Two former Labor premiers say the government has lost its reform ambition.', B2_41: 'Moderate women candidates in teal seats want to run their own campaigns.',
-    B2_42: 'The Nationals want a levy on big tech to pay for regional mobile coverage.', B2_43: 'Super funds are running ads against your super-for-housing plan.',
-    B2_44: 'Barnaby Joyce’s professional recruits are clashing with One Nation’s old-guard branches.', B2_45: 'Right-wing micro-parties are poaching One Nation voters and preferences.',
-    B3_01: 'The writs are issued. Your heartland launch sets the theme for the entire race.', B3_02: 'Business editors and economists put your budget numbers through the Financial Review stress test.',
-    B3_03: 'Midway through the campaign, young voters and first-home buyers pack a town hall demanding answers on housing.', B3_04: 'The commercial networks broadcast the big leaders’ debate. The moderator opens on energy and power bills.',
-    B3_05: 'It is election eve, and the cameras are ready for your closing national pitch.',
-    B3_06: 'Parents back the under-16 social media ban; plenty of adults hate the age checks.', B3_07: 'AI is coming for office jobs and the data centres want the power grid.',
-    B3_08: 'Graduates are drowning in student debt and tradies want more TAFE places.', B3_09: 'Teachers are leaving and classroom behaviour is the talk of the staffroom.',
-    B3_10: 'Pensioners say the deeming rates are eating their savings.', B3_11: 'Youth crime and bail laws dominate talkback.',
-    B3_12: 'Domestic violence services are turning women away for lack of beds.', B3_13: 'Young couples say they cannot afford children.',
-    B3_14: 'The ABC wants secure funding, and regional newspapers keep closing.', B3_15: 'Gangs are firebombing tobacconists, and the excise is fuelling the black market.',
-    B3_16: 'Closing the Gap targets are slipping in remote communities.', B3_17: 'A national service corps is floated for disasters and defence.',
-    B3_18: 'Inland Rail’s cost keeps climbing and it still does not reach Brisbane.', B3_19: 'High-speed rail or fixing the highways: you cannot afford both.',
-    B3_20: 'Regional airfares are sky-high and Sydney Airport slots are hoarded.', B3_21: 'Miners and farmers want their diesel rebate; the budget wants the money.',
-    B3_22: 'Farmers fear carbon capture projects will poison the Great Artesian Basin.', B3_23: 'Timber towns are reeling from native forest logging bans.',
-    B3_24: 'Another country town has lost its last bank branch.', B3_25: 'Truckies say road-user charges are crushing freight costs.',
-    B3_26: 'Solar and wind farms are going up on prime cropping land.', B3_27: 'Country towns cannot find a GP who bulk-bills.',
-    B3_28: 'Trade with China is back on track, but critical minerals are a security question.', B3_29: 'The Pacific wants climate finance, security help and more work visas.',
-    B3_30: 'Australia holds only weeks of fuel, and its last refineries are struggling.', B3_31: 'Security agencies warn about foreign interference in university research.',
-    B3_32: 'A local space, satellite and drone industry wants a sovereign capability fund.', B3_33: 'Multinationals and tech giants pay little tax here, and voters know it.',
-    B3_34: 'Border protection and detention are back in the headlines.', B3_35: 'Veterans are still waiting months for claims to be processed.',
-    B3_36: 'Your rivals say your clean costings hide secret cuts.', B3_37: 'The leak from the leadership spill is back in the news.',
-    B3_38: 'The quarterly inflation figure has come in hot.', B3_39: 'A major domestic airline has collapsed into administration.',
-    B3_40: 'A hot microphone caught your unguarded comment at a suburban bakery.', B3_41: 'A group of leading economists says the campaign handouts will keep rates high.',
-    B3_42: 'Minor parties and independents are scrambling for outer-suburban preferences.', B3_43: 'Your marginal-seat grants are being called a rort.',
-    B3_44: 'Left backbenchers want a coal levy and a wealth tax.', B3_45: 'Outer-suburban Labor MPs want action on migration and bills.',
-    B3_46: 'The Business Council has publicly rebuked the Coalition.', B3_47: 'The Nationals want to campaign under their own banner in the bush.',
-    B3_48: 'Your party room is split: tax cuts now, or pay down debt first.', B3_49: 'Hanson and Joyce disagree in public about preferencing the Coalition.',
-    B3_50: 'The base wants citizen-initiated referendums and stronger property rights.',
-    B4_01: 'The big four banks have posted record profits while mortgage holders struggle.', B4_02: 'Home and strata insurance bills have doubled in flood- and fire-prone suburbs.',
-    B4_03: 'The minimum wage decision is due, and small businesses are nervous.', B4_04: 'Rideshare and delivery riders want minimum pay and insurance.',
-    B4_05: 'Payroll tax and paperwork are smothering small employers.', B4_06: 'Some workers would rather have the super guarantee as cash in hand.',
-    B4_07: 'Buy-now-pay-later debt is piling up among young Australians.', B4_08: 'Builders are collapsing and leaving families with half-built homes.',
-    B4_09: 'The twice-yearly beer and spirits excise rise has pubs up in arms.', B4_10: 'Commuters want to know who really profits from the toll roads.',
-    B4_11: 'A childcare safety scandal has parents demanding audits and fee caps.', B4_12: 'Pharmacies are running out of common medicines.',
-    B4_13: 'Private health premiums keep rising, and country maternity wards keep closing.', B4_14: 'Dental care is the one big gap in Medicare.',
-    B4_15: 'Power-bill relief is ending, and network charges are the real problem.', B4_16: 'Holiday rentals are hollowing out coastal towns.',
-    B4_17: 'Social housing waitlists are years long.', B4_18: 'First-home buyers want help with the deposit.',
-    B4_19: 'Factory-built homes and trade visas are pitched as the way to build faster.', B4_20: 'Electric cars pay no fuel excise, and the roads still need fixing.',
-    B4_21: 'Outer suburbs want buses, ferries and car parks at the station.', B4_22: 'Land is ready for 100,000 homes, but the pipes and power are not.',
-    B4_23: 'Thousands of homes sit empty while people sleep in cars.', B4_24: 'Western suburbs swelter several degrees hotter than the coast.',
-    B4_25: 'Regional councils are hiking rates to pay for airport security and roads.', B4_26: 'Older Australians would downsize if the pension rules let them.',
-    B4_27: 'Outer-suburban emergency departments are overflowing.', B4_28: 'Household batteries could cut bills, if anyone could afford one.',
-    B4_29: 'Solar owners are furious about being charged to export power.', B4_30: 'Green hydrogen and solar factories need public money to get going.',
-    B4_31: 'Heavy industry wants protection from cheap, high-emissions imports.', B4_32: 'New nature laws could include a climate trigger: a check on a project’s emissions before it is approved.',
-    B4_33: 'Farm runoff is still reaching the Great Barrier Reef.', B4_34: 'Koala habitat and new housing estates want the same land.',
-    B4_35: 'Recreational fishers fear being locked out of new marine parks.', B4_36: 'Lithium and nickel prices have crashed and mines are closing.',
-    B4_37: 'Farmers want to be paid for the transmission lines across their land.', B4_38: 'Soft-plastic recycling has collapsed and packaging rules are a mess.',
-    B4_39: 'Snowy 2.0 is years late and billions over budget.', B4_40: 'Farmers fear methane rules for livestock.',
-    B4_41: 'The Central Coast wants rail, hospitals and protection from coastal erosion.', B4_42: 'Labor, the Coalition and One Nation are fighting a three-way battle across the Riverina, Farrer and New England.',
-    B4_43: 'Geelong is booming and wants fast rail and an expanded Avalon Airport.', B4_44: 'Ballarat and Bendigo want better trains and health services.',
-    B4_45: 'The Bruce Highway is still a killer, and the Sunshine Coast wants rail.', B4_46: 'Far North Queensland wants tourism support and cheaper insurance.',
-    B4_47: 'Perth’s outer suburbs need hospitals and roads.', B4_48: 'Collie’s coal workers and Bunbury’s lithium plants are both looking to Canberra.',
-    B4_49: 'Northern Adelaide wants the jobs from the defence build-up.', B4_50: 'Hobart needs housing, and wants its Antarctic science and ferries.',
-    B4_51: 'Canberra and Queanbeyan want cross-border health funding and a quieter airport.', B4_52: 'The Northern Territory wants RAAF Tindal contracts, beef roads and reliable power.',
-    B4_53: 'The anti-corruption commission holds most of its hearings in private.', B4_54: 'Freedom-of-information requests take months and cost a fortune.',
-    B4_55: 'A High Court ruling has freed detainees, and voters are alarmed.', B4_56: 'Hate symbols, doxxing and campus intimidation are on the rise.',
-    B4_57: 'Religious schools and equality campaigners are both demanding laws.', B4_58: 'Scammers stole $2.7 billion from Australians last year.',
-    B4_59: 'The pandemic showed Australia cannot make its own medicines.', B4_60: 'Regional diplomacy is shifting fast across the Indian Ocean and South-East Asia.',
-    B4_61: 'Junior sport is booming ahead of the Brisbane Olympics, but the clubs are broke.', B4_62: 'Australian drama is vanishing from streaming services.',
-    B4_63: 'An iron ore and coal price slump has blown an $8 billion hole in the budget.', B4_64: 'A retail data breach has exposed six million identity documents.',
-    B4_65: 'Your campaign bus has broken down in the outback, with the press pack on board.', B4_66: 'A former party heavyweight attacks your strategy on Sunday television.',
-    B4_67: 'Pre-poll centres are swamped on day one.', B4_68: 'The Greens say they want coal bans and rent freezes in return for support.',
-    B4_69: 'Bob Katter says North Queensland’s support comes at a price.', B4_70: 'Your corflutes use your rivals’ colours, and the electoral commission is looking at it.',
-    B4_71: 'State premiers want an emergency hospital top-up.', B4_72: 'WA and Queensland Labor MPs want a long-term gas guarantee.',
-    B4_73: 'Labor members want caps on rent increases.', B4_74: 'Catholic and independent schools want their funding locked in.',
-    B4_75: 'Conservative senators want a crackdown on the ABC and diversity programs.', B4_76: 'Suburban moderates want childcare and paid parental leave at the centre of the campaign.',
-    B4_77: 'Nationals threaten revolt over compulsory access to farmland for power lines.', B4_78: 'Joyce wants dams; Hanson wants a flat tax. You cannot fund both.',
-    B4_79: 'One Nation has 150 candidates, and the media is checking every one.', B4_80: 'Do you go after the Coalition in the bush or Labor in the outer suburbs?'
-  };
-  const T = { B4_58: 'Fighting the $2.7 Billion Scam Epidemic', B4_63: 'Iron Ore and Coal Slump Blows an $8 Billion Hole', B4_70: 'AEC colour-scheme corflute row' };
-  C.cards.forEach(c => { const k = c.id.replace('CAMP_', ''); if (Q[k]) c.q = Q[k]; if (T[k]) c.t = T[k]; });
   // topic groups: cards that ask about the same issue. At most `cap` per campaign, at least `cd` turns apart. Follow-ups are never limited.
   C.topics = {
     rates: { cap: 2, cd: 6, ids: ["CAMP_ECON_01", "CAMP_B3_38", "CAMP_B4_01"] },
@@ -537,45 +443,39 @@
     { id: 'scandal', n: 'Scandal on Day One', d: 'A frontbencher’s expenses story breaks the morning the writs are issued. Your caucus is rattled before the first doorstop.', sc: 1.15,
       e: { u: 52, m: -2 } }
   ];
-  // policy tags, corrected: the tag decides which national-mood multipliers, leader weaknesses and debate bonuses apply to a card.
-  // CRISIS means a scandal or gaffe (scandal multipliers apply); a disaster or outage is not one. An empty tag means none applies.
-  const RETAG = {"CAMP_CRIS_01": "", "CAMP_B2_01": "ECONOMY", "CAMP_B2_03": "ECONOMY", "CAMP_B2_07": "ECONOMY", "CAMP_B2_09": "NATIONAL_SECURITY", "CAMP_B2_10": "HEALTH", "CAMP_B2_13": "ECONOMY", "CAMP_B2_22": "COST_OF_LIVING", "CAMP_B2_27": "HEALTH", "CAMP_B2_32": "ECONOMY", "CAMP_B2_34": "NATIONAL_SECURITY", "CAMP_B2_35": "", "CAMP_B2_39": "IR", "CAMP_B2_45": "PREFS", "CAMP_B3_07": "ECONOMY", "CAMP_B3_08": "COST_OF_LIVING", "CAMP_B3_13": "COST_OF_LIVING", "CAMP_B3_15": "TAX", "CAMP_B3_16": "", "CAMP_B3_18": "ECONOMY", "CAMP_B3_19": "ECONOMY", "CAMP_B3_21": "TAX", "CAMP_B3_27": "HEALTH", "CAMP_B3_34": "MIGRATION", "CAMP_B3_36": "ECONOMY", "CAMP_B3_37": "CRISIS", "CAMP_B3_38": "COST_OF_LIVING", "CAMP_B3_39": "ECONOMY", "CAMP_B3_41": "ECONOMY", "CAMP_B3_43": "CRISIS", "CAMP_B3_44": "TAX", "CAMP_B3_45": "MIGRATION", "CAMP_B3_46": "ECONOMY", "CAMP_B3_49": "PREFS", "CAMP_B4_01": "COST_OF_LIVING", "CAMP_B4_02": "COST_OF_LIVING", "CAMP_B4_03": "IR", "CAMP_B4_04": "IR", "CAMP_B4_06": "COST_OF_LIVING", "CAMP_B4_07": "COST_OF_LIVING", "CAMP_B4_09": "TAX", "CAMP_B4_10": "COST_OF_LIVING", "CAMP_B4_12": "HEALTH", "CAMP_B4_13": "HEALTH", "CAMP_B4_14": "HEALTH", "CAMP_B4_20": "TAX", "CAMP_B4_21": "COST_OF_LIVING", "CAMP_B4_25": "COST_OF_LIVING", "CAMP_B4_27": "HEALTH", "CAMP_B4_34": "HOUSING", "CAMP_B4_36": "ECONOMY", "CAMP_B4_47": "HEALTH", "CAMP_B4_52": "", "CAMP_B4_53": "CRISIS", "CAMP_B4_55": "MIGRATION", "CAMP_B4_59": "HEALTH", "CAMP_B4_63": "ECONOMY", "CAMP_B4_64": "NATIONAL_SECURITY", "CAMP_B4_67": "", "CAMP_B4_70": "CRISIS", "CAMP_B4_77": "ENERGY", "CAMP_B4_79": "CRISIS", "CAMP_B4_80": "", "FU_BIG_SPEND": "ECONOMY", "FU_PBO_GOOD": "ECONOMY", "FU_RBA_ATTACK": "ECONOMY", "FU_FACTORY": "ECONOMY", "FU_VISA_WORKERS": "MIGRATION", "FU_CLIMATE_PLEDGE": "ENERGY", "FU_NET_ZERO": "ENERGY", "FU_GREENS_UNIONS": "ENERGY", "FU_EMPLOYERS": "IR", "FU_FLOOD_MAYORS": "", "INTL_OIL": "COST_OF_LIVING", "INTL_MARKETS": "ECONOMY", "INTL_BIRDFLU": "", "INTL_BOATS": "MIGRATION", "MATE_OLDCOMMENTS": "CRISIS", "STATE_NSW": "HEALTH", "STATE_VIC": "ECONOMY", "STATE_SA": "NATIONAL_SECURITY"};
-  C.cards.forEach(c => { if (c.id in RETAG) { if (RETAG[c.id]) c.tag = RETAG[c.id]; else delete c.tag; } });
   // leader-only answers: a signature move for each leader, and a cursed one (off-brand, or a big gamble). Attached to every version of a
   // milestone (mile: n) or to one card (card: id). Only the named leader sees them.
   const LO = [
     // Labor
     { mile: 1, only: 'anthony_albanese', x: 'Launch back home in Marrickville: the boy from public housing asks for a third term.', e: { o: 0.9, r: { OUT: 0.6 }, u: 5, m: 1 }, h: 'Albanese goes home to Marrickville for the launch' },
-    { mile: 3, only: 'anthony_albanese', x: 'Announce a second referendum on an Indigenous Voice to Parliament.', rng: { k: 'd', min: 3, ok: { o: 0.3, r: { IN: 1.5 }, m: 1 }, no: { o: -1.1, r: { OUT: -0.8, RUR: -1 }, m: -2, u: -4 } }, h: 'Albanese revives the Voice, and the campaign stops' },
+    { mile: 3, only: 'anthony_albanese', cursed: true, x: 'Announce a second referendum on an Indigenous Voice to Parliament.', rng: { k: 'd', min: 3, ok: { o: 0.3, r: { IN: 1.5 }, m: 1 }, no: { o: -1.1, r: { OUT: -0.8, RUR: -1 }, m: -2, u: -4 } }, h: 'Albanese revives the Voice, and the campaign stops' },
     { mile: 5, only: 'anthony_albanese', tag: 'HEALTH', x: 'Close on Medicare: bulk billing in every suburb and every town.', e: { o: 0.7, r: { OUT: 0.7, PROV: 0.7 } }, h: 'Albanese bets the house on Medicare' },
     { mile: 2, only: 'jim_chalmers', x: 'Turn the costings into a Treasurer’s lock-up: every chart, every number, live on the news.', e: { o: 1, pp: 6, m: 1, f: ['PASSED_PBO_CLEAN'] }, h: 'Chalmers turns the costings into a budget night' },
-    { mile: 4, only: 'jim_chalmers', x: 'Open the debate with a long essay-style case for “values-based capitalism”.', rng: { k: 'd', min: 3, ok: { o: 0.6, r: { IN: 1 } }, no: { o: -1.2, m: -3 } }, h: 'Chalmers lectures, and the audience drifts' },
+    { mile: 4, only: 'jim_chalmers', cursed: true, x: 'Open the debate with a long essay-style case for “values-based capitalism”.', rng: { k: 'd', min: 3, ok: { o: 0.6, r: { IN: 1 } }, no: { o: -1.2, m: -3 } }, h: 'Chalmers lectures, and the audience drifts' },
     { mile: 3, only: 'tanya_plibersek', x: 'Make it Labor’s green heart: an inner-city address on housing, nature and schools.', e: { r: { IN: { ALP: 2, GRN: -1.4 }, RUR: -0.8 }, pf: { grn: 3 } }, h: 'Plibersek wins back the inner city' },
-    { mile: 2, only: 'tanya_plibersek', tag: 'ENERGY', x: 'Promise to block every new coal and gas approval under stronger nature laws.', e: { u: -8, r: { IN: { ALP: 2.5, GRN: -2 }, RUR: -2, PROV: -1.5 } }, h: 'Plibersek’s approvals freeze rocks the resource states' },
-    { mile: 1, only: 'chris_bowen', tag: 'ENERGY', x: 'Launch at a wind-turbine factory in the Hunter: Australia, the renewable-energy superpower.', e: { r: { PROV: 1.2, IN: 1, RUR: -0.8 }, m: 1, sp: [['TRANSFORM', 'GRID_TRANSITION_CROSSROADS', 'FUTURE_MADE_IN_AUSTRALIA_BOOM']] }, h: 'Bowen bets the launch on clean-energy jobs' },
-    { mile: 5, only: 'chris_bowen', x: 'Spend the final day abroad at a climate summit, beamed back to the rally on a big screen.', rng: { k: 'd', min: 3, ok: { o: 0.5, r: { IN: 1 } }, no: { o: -1, r: { OUT: -0.8, RUR: -1 }, m: -2 } }, h: 'Bowen is overseas on the last day of the campaign' },
+    { mile: 2, only: 'tanya_plibersek', cursed: true, st: 'fossil-', tag: 'ENERGY', x: 'Promise to block every new coal and gas approval under stronger nature laws.', e: { u: -8, r: { IN: { ALP: 2.5, GRN: -2 }, RUR: -2, PROV: -1.5 } }, h: 'Plibersek’s approvals freeze rocks the resource states' },
+    { mile: 1, only: 'chris_bowen', st: 'fossil-', tag: 'ENERGY', x: 'Launch at a wind-turbine factory in the Hunter: Australia, the renewable-energy superpower.', e: { r: { PROV: 1.2, IN: 1, RUR: -0.8 }, m: 1, sp: [['TRANSFORM', 'GRID_TRANSITION_CROSSROADS', 'FUTURE_MADE_IN_AUSTRALIA_BOOM']] }, h: 'Bowen bets the launch on clean-energy jobs' },
+    { mile: 5, only: 'chris_bowen', cursed: true, x: 'Spend the final day abroad at a climate summit, beamed back to the rally on a big screen.', rng: { k: 'd', min: 3, ok: { o: 0.5, r: { IN: 1 } }, no: { o: -1, r: { OUT: -0.8, RUR: -1 }, m: -2 } }, h: 'Bowen is overseas on the last day of the campaign' },
     // Coalition
     { mile: 2, only: 'angus_taylor', x: 'Release your own audit of every Labor program, line by line, the Rhodes Scholar way.', e: { o: 1, pp: 6, m: 1, r: { OUT: 0.6 } }, h: 'Taylor’s line-by-line audit lands' },
-    { mile: 3, only: 'angus_taylor', tag: 'ENERGY', x: 'Promise to keep named coal-fired power stations open, whatever it costs.', rng: { k: 'm', min: 2, ok: { r: { RUR: 2, PROV: 1 }, m: 2 }, no: { r: { IN: -2.5, OUT: -1 }, m: -3, pf: { ind: -3 } } }, h: 'Taylor backs coal by name' },
+    { mile: 3, only: 'angus_taylor', cursed: true, st: 'fossil+', tag: 'ENERGY', x: 'Promise to keep named coal-fired power stations open, whatever it costs.', rng: { k: 'm', min: 2, ok: { r: { RUR: 2, PROV: 1 }, m: 2 }, no: { r: { IN: -2.5, OUT: -1 }, m: -3, pf: { ind: -3 } } }, h: 'Taylor backs coal by name' },
     { mile: 5, only: 'angus_taylor', tag: 'COST_OF_LIVING', x: 'End with a tax-cut calculator: every household, their number.', e: { o: 0.4, r: { OUT: 1.2 } }, h: 'Taylor ends with your tax cut, to the dollar' },
     { mile: 4, only: 'andrew_hastie', tag: 'NATIONAL_SECURITY', x: 'Make the debate about defence: a nation that can look after itself.', e: { o: 0.8, r: { RUR: 0.8, OUT: 0.6, IN: -0.8 }, m: 1 }, h: 'The former soldier owns debate night' },
-    { mile: 1, only: 'andrew_hastie', x: 'Launch with a vow to slash immigration and take on “the woke elites”.', rng: { k: 'm', min: 3, ok: { r: { OUT: 1.2, RUR: 1.5 }, n: { ONP: -1 } }, no: { r: { IN: -3, OUT: -0.8 }, pf: { ind: -4 }, u: -6, m: -3 } }, h: 'Hastie’s culture-war launch splits the room' },
+    { mile: 1, only: 'andrew_hastie', cursed: true, st: 'migration+', x: 'Launch with a vow to slash immigration and take on “the woke elites”.', rng: { k: 'm', min: 3, ok: { r: { OUT: 1.2, RUR: 1.5 }, n: { ONP: -1 } }, no: { r: { IN: -3, OUT: -0.8 }, pf: { ind: -4 }, u: -6, m: -3 } }, h: 'Hastie’s culture-war launch splits the room' },
     { mile: 1, only: 'josh_frydenberg', x: 'Launch in Kooyong: the Liberal Party of Menzies is back, and so am I.', e: { r: { IN: { LNP: 2.2, IND: -1.8 } }, pf: { ind: 3 }, u: -3 }, h: 'Frydenberg’s comeback starts at home' },
-    { mile: 5, only: 'josh_frydenberg', x: 'Close by reminding voters you were the pandemic Treasurer who spent big to save jobs.', rng: { k: 'd', min: 3, ok: { o: 0.6 }, no: { o: -1.2, m: -2, r: { OUT: -0.6 } } }, h: 'Frydenberg relitigates the pandemic' },
+    { mile: 5, only: 'josh_frydenberg', cursed: true, x: 'Close by reminding voters you were the pandemic Treasurer who spent big to save jobs.', rng: { k: 'd', min: 3, ok: { o: 0.6 }, no: { o: -1.2, m: -2, r: { OUT: -0.6 } } }, h: 'Frydenberg relitigates the pandemic' },
     { mile: 3, only: 'tim_wilson', x: 'Give the liberal case for the teal seats: smaller government, freer markets, cleaner energy.', e: { r: { IN: { LNP: 2, IND: -1.5 }, RUR: -1 } }, h: 'Wilson speaks to the teal belt' },
-    { mile: 2, only: 'tim_wilson', tag: 'TAX', x: 'Reopen the franking-credits fight: promise to block every Labor “retiree tax”, forever.', rng: { k: 'd', min: 2, ok: { o: 0.4, r: { OUT: 0.8, PROV: 0.8 }, m: 1 }, no: { o: -1, r: { IN: -1 }, m: -2, u: -4 } }, h: 'Wilson goes back to 2019' },
+    { mile: 2, only: 'tim_wilson', cursed: true, st: 'tax-', tag: 'TAX', x: 'Reopen the franking-credits fight: promise to block every Labor “retiree tax”, forever.', rng: { k: 'd', min: 2, ok: { o: 0.4, r: { OUT: 0.8, PROV: 0.8 }, m: 1 }, no: { o: -1, r: { IN: -1 }, m: -2, u: -4 } }, h: 'Wilson goes back to 2019' },
     // One Nation
     { mile: 1, only: 'pauline_hanson', x: 'Launch in Ipswich, where it all began in 1996: thirty years of “please explain”.', e: { r: { OUT: 1.2, PROV: 1 }, m: 2, u: 3 }, h: 'Hanson goes back to Ipswich' },
-    { mile: 4, only: 'pauline_hanson', x: 'Pull a Senate-style stunt on live television to make your point.', rng: { k: 'm', min: 3, ok: { o: 0.6, m: 3 }, no: { o: -1.3, m: -3, r: { OUT: -0.8 } } }, h: 'Hanson stunt takes over debate night' },
+    { mile: 4, only: 'pauline_hanson', cursed: true, x: 'Pull a Senate-style stunt on live television to make your point.', rng: { k: 'm', min: 3, ok: { o: 0.6, m: 3 }, no: { o: -1.3, m: -3, r: { OUT: -0.8 } } }, h: 'Hanson stunt takes over debate night' },
     { mile: 1, only: 'barnaby_joyce', x: 'Launch from a ute tray in Tamworth: dams, coal and the bush.', e: { r: { RUR: 1.8, PROV: 0.6, IN: -1 }, m: 2 }, h: 'Joyce launches from the back of a ute' },
-    { mile: 3, only: 'barnaby_joyce', x: 'Go off-script with a long, colourful riff on everything from Net Zero to the price of beef.', rng: { k: 'd', min: 3, ok: { m: 3, r: { RUR: 1 } }, no: { o: -1.2, m: -3, u: -5 } }, h: 'Joyce riff goes viral' },
+    { mile: 3, only: 'barnaby_joyce', cursed: true, x: 'Go off-script with a long, colourful riff on everything from Net Zero to the price of beef.', rng: { k: 'd', min: 3, ok: { m: 3, r: { RUR: 1 } }, no: { o: -1.2, m: -3, u: -5 } }, h: 'Joyce riff goes viral' },
     { mile: 2, only: 'malcolm_roberts', x: 'Release “the empirical evidence”: a 400-page costings audit.', rng: { k: 'd', min: 2, ok: { o: 0.8, m: 1, f: ['PASSED_PBO_CLEAN'] }, no: { o: -1, m: -2 } }, h: 'Roberts tables the evidence' },
-    { mile: 4, only: 'malcolm_roberts', tag: 'ENERGY', x: 'Ask the moderator, live, for the empirical evidence that the climate is changing.', rng: { k: 'd', min: 4, ok: { r: { RUR: 1.5 }, m: 2 }, no: { o: -1.5, r: { IN: -1.5, OUT: -1 }, m: -3 } }, h: 'Roberts demands evidence on live television' }
+    { mile: 4, only: 'malcolm_roberts', cursed: true, tag: 'ENERGY', x: 'Ask the moderator, live, for the empirical evidence that the climate is changing.', rng: { k: 'd', min: 4, ok: { r: { RUR: 1.5 }, m: 2 }, no: { o: -1.5, r: { IN: -1.5, OUT: -1 }, m: -3 } }, h: 'Roberts demands evidence on live television' }
   ];
-  // the cursed ones, and an id for each answer so the collection can track it
-  const CURSED = ['anthony_albanese:m3', 'jim_chalmers:m4', 'tanya_plibersek:m2', 'chris_bowen:m5', 'angus_taylor:m3', 'andrew_hastie:m1', 'josh_frydenberg:m5', 'tim_wilson:m2', 'pauline_hanson:m4', 'barnaby_joyce:m3', 'malcolm_roberts:m4'];
-  const STANCE = { 'tanya_plibersek:m2': 'fossil-', 'chris_bowen:m1': 'fossil-', 'angus_taylor:m3': 'fossil+', 'andrew_hastie:m1': 'migration+', 'tim_wilson:m2': 'tax-' };
-  LO.forEach(o => { o.lo = o.only + ':' + (o.mile ? 'm' + o.mile : o.card); if (CURSED.includes(o.lo)) o.cursed = true; if (STANCE[o.lo]) o.st = STANCE[o.lo]; });
+  // an id for each answer so the collection can track it
+  LO.forEach(o => { o.lo = o.only + ':' + (o.mile ? 'm' + o.mile : o.card); });
   C.LO = LO;
   if (!(window.CAMPAIGN_TUNE || {}).noLO) C.cards.forEach(c => LO.forEach(o => { if ((o.mile && c.mile === o.mile) || (o.card && c.id === o.card)) { const { mile, card, ...opt } = o; c.opts.push({ tag: 'GENERAL', ...opt }); } }));
 })();

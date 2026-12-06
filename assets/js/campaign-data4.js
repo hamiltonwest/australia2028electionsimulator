@@ -62,7 +62,7 @@
     [1, 'Launch at your old public school in Western Sydney: education as the way up.', 'Clare launches at his old school', { r: { OUT: 1 }, m: 1, u: 2 }],
     [5, 'Spend the last day on a positive-only bus tour, without one word about the opposition.', 'Clare’s positive-only final day', ['m', 2, { m: 2, o: 0.4 }, { o: -0.6, m: -2 }]],
     ['Free TAFE for Life', 'The unions want free TAFE made permanent; the universities want their share.', 'ECONOMY', [
-      E('Make TAFE free for every course, permanently.', 'Clare makes TAFE free for good', { r: { OUT: 0.7, PROV: 0.5 } }),
+      E('Make TAFE free for every course, permanently.', 'Clare makes TAFE free for good', { r: { OUT: 0.7, PROV: 0.5 } }, 'tafe+'),
       E('Cap university fees for teaching and nursing degrees.', 'Clare caps fees for teachers and nurses', { r: { IN: 0.6 } }),
       G('Wipe a fifth of every student debt.', 'Clare wipes a fifth of student debt', 'd', 2, { o: 0.6, r: { IN: 0.5 } }, { o: -0.5 }, 'spending+')]],
     ['EDUCATION_PM', 'The Education Prime Minister', 'As Jason Clare, win the spill and 85 or more seats.', (st, r) => S(r, 'ALP') >= 85, 'book']);
@@ -127,7 +127,7 @@
     [3, 'Use the mid-campaign spotlight to argue for lower migration, against your party’s line.', 'Keneally breaks with Labor on migration', ['d', 3, { r: { OUT: 1 }, n: { ONP: -0.6 } }, { u: -8, r: { IN: -1 }, m: -2 }], 'MIGRATION', 'migration+'],
     ['The NSW Labor Ghosts', 'Your opponents are dredging up old scandals from your time in state politics.', 'CRISIS', [
       G('Front it: a long press conference on what you changed.', 'Keneally fronts the past', 'd', 2, { m: 2, o: 0.3 }, { o: -0.5, m: -1 }),
-      E('Promise more powers for the national anti-corruption commission.', 'Keneally promises a stronger anti-corruption body', { r: { IN: 0.6 }, m: 1 }),
+      E('Promise more powers for the national anti-corruption commission.', 'Keneally promises a stronger anti-corruption body', { r: { IN: 0.6 }, m: 1 }, 'integrity+'),
       E('Refuse to engage.', 'Keneally refuses to talk about the past', { o: -0.2 })]],
     ['THE_SECOND_ACT', 'The Second Act', 'As Kristina Keneally, win a Labor majority with 25 or more New South Wales seats.', (st, r) => maj(st, r) && ST(r, 'NSW', 'ALP') >= 25, 'curtain']);
 
@@ -409,7 +409,7 @@
     [1, 'Launch in Kingaroy with a roads and trucking package.', 'Truss launches in Kingaroy', { r: { RUR: 1 }, s: { QLD: 0.6 } }],
     [4, 'Spend the debate explaining freight logistics in exhaustive detail.', 'Truss explains freight', ['d', 3, { r: { RUR: 0.6 } }, { o: -0.8, m: -2 }]],
     ['The Truckies', 'Truck drivers are blockading a highway over fuel prices.', 'COST_OF_LIVING', [
-      E('Cut the fuel excise for a year.', 'Truss cuts the fuel excise', { o: 0.5, pp: -5 }),
+      E('Cut the fuel excise for a year.', 'Truss cuts the fuel excise', { o: 0.5, pp: -5 }, 'fuel+'),
       E('Meet the drivers on the highway.', 'Truss meets the truckies', { r: { RUR: 0.5 }, m: 1 }),
       E('Call in the police to clear the road.', 'Truss clears the blockade', { r: { OUT: 0.3, RUR: -0.5 } })]],
     ['OLD_HANDS', 'Old Hands', 'As Warren Truss, form government with caucus unity at 70 or more on polling day.', (st, r) => won(st, r) && st.unity >= 70, 'hand']);
@@ -472,12 +472,12 @@
   LD({ id: 'mehreen_faruqi', name: 'Mehreen Faruqi', party: 'GRN', inc: false, votes0: 39, mates: ['David Shoebridge'], deb: 1, pp: 3, unityAdj: 0,
       plus: ['Inner-City Darling', 'Housing choices land 20% harder for you; +3 Political Power a turn.'], pos: { all: 0.85, tag: { HOUSING: 1.2 } },
       minus: ['Radical Reputation', 'Outer-suburban setbacks hit 40% harder. Single-issue-label risk: your gains land 15% weaker and setbacks hit 18% harder.'], neg: { all: 1.18, r: { OUT: 1.4 } } },
-    [3, 'Turn the mid-campaign spotlight into a pitch for free university and TAFE.', 'Faruqi’s free-education pitch', { r: { IN: 1.2 }, m: 1 }],
+    [3, 'Turn the mid-campaign spotlight into a pitch for free university and TAFE.', 'Faruqi’s free-education pitch', { r: { IN: 1.2 }, m: 1 }, null, 'tafe+'],
     [4, 'Spend the debate attacking Labor harder than the Coalition.', 'Faruqi goes after Labor', ['d', 3, { r: { IN: 1.2 } }, { pf: { grn: -3 }, o: -0.6, m: -2 }]],
     ['Free Education', 'Student debt is rising faster than wages.', '', [
       E('Promise to wipe all student debt.', 'Faruqi wipes student debt', { r: { IN: 1 }, pp: -5 }, 'spending+'),
       E('Freeze indexation on student debt.', 'Faruqi freezes student debt', { r: { IN: 0.5 } }),
-      E('Make TAFE free and leave uni fees alone.', 'Faruqi backs free TAFE', { r: { OUT: 0.4 } })]],
+      E('Make TAFE free and leave uni fees alone.', 'Faruqi backs free TAFE', { r: { OUT: 0.4 } }, 'tafe+')]],
     ['FOUR_IN_THE_HOUSE', 'Four in the House', 'As Mehreen Faruqi, win four or more House seats for the Greens.', (st, r) => S(r, 'GRN') >= 4, 'book']);
 
   LD({ id: 'penny_allman_payne', name: 'Penny Allman-Payne', party: 'GRN', inc: false, votes0: 39, mates: ['Larissa Waters'], deb: 1, pp: 2, unityAdj: 6,

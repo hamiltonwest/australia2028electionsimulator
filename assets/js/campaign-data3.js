@@ -52,7 +52,7 @@
       { x: 'Focus on the Senate vote instead.', e: { o: 0.2, pp: 10 }, h: 'Greens play for the Senate' }]),
     card('IND_FUNDS', 'IND', '', 'Climate 200 Money', 'A big donor network will fund your candidates, but the major parties say it makes you a party in disguise.', [
       { x: 'Take the money and fund twenty new candidates.', e: { r: { IN: { IND: 1.2 }, OUT: { IND: 0.5 } }, pp: 10, u: -3 }, h: 'Teals take big money for a bigger field' },
-      { x: 'Cap donations and publish every dollar.', e: { r: { IN: { IND: 0.7 } }, u: 3 }, h: 'Teals cap donations' },
+      { x: 'Cap donations and publish every dollar.', st: 'integrity+', e: { r: { IN: { IND: 0.7 } }, u: 3 }, h: 'Teals cap donations' },
       { x: 'Refuse the money and run on volunteers.', e: { r: { IN: { IND: 0.3 } }, pp: -5, m: 1 }, h: 'Teals refuse the donor network' }]),
     card('IND_INTEGRITY', 'IND', 'CRISIS', 'Truth in Political Advertising', 'A misleading ad campaign is running against you in five seats.', [
       { x: 'Promise truth-in-advertising laws with real fines.', e: { r: { IN: { IND: 1 } }, m: 1 }, h: 'Teals push truth-in-advertising laws' },
@@ -84,18 +84,6 @@
 
   // ---- stances: options that take a side on an issue. Taking the other side later in the same campaign is a backflip.
   C.stanceNames = { fossil: 'coal and gas', migration: 'migration', border: 'border protection', tax: 'tax', spending: 'spending', rba: 'the Reserve Bank', supply: 'new housing' };
-  const ST = {
-    'fossil+': 'CAMP_M01_LAUNCH#2 CAMP_M18_GREAT_DEBATE#1 CAMP_ENER_01#1 CAMP_LNP_01#0 CAMP_B2_06#0 CAMP_B2_08#0 CAMP_B2_18#1 CAMP_B2_25#0 CAMP_B3_04#1 CAMP_B4_37#2 CAMP_B4_39#2 CAMP_B4_72#0 CAMP_B4_78#0 CAMP_B4_28#2 CAMP_B3_26#0',
-    'fossil-': 'CAMP_M18_GREAT_DEBATE#0 CAMP_ENER_01#2 CAMP_ALP_01#0 CAMP_B2_06#2 CAMP_B2_18#0 CAMP_B3_04#0 CAMP_B4_28#0 CAMP_B2_25#1 CAMP_B3_44#2 CAMP_B2_14#1',
-    'migration+': 'CAMP_M01_LAUNCH#2 CAMP_M12_PRESS_CLUB#1 CAMP_HOUS_01#0 CAMP_HOUS_01#1 CAMP_B2_17#1 CAMP_B3_03#1 CAMP_B3_34#2 CAMP_B4_47#1 CAMP_B3_45#0 CAMP_B2_23#0 CAMP_B4_19#2',
-    'migration-': 'CAMP_HOUS_01#2 CAMP_B2_23#2',
-    'border+': 'CAMP_B3_34#0 INTL_BOATS#0', 'border-': 'CAMP_B3_34#1 INTL_BOATS#2',
-    'tax+': 'CAMP_ECON_03#1 CAMP_M06_PBO_COSTINGS#1 CAMP_B2_16#1 CAMP_B3_02#1 CAMP_B2_21#0 CAMP_B3_44#1 CAMP_B3_44#2 CAMP_B3_33#1',
-    'tax-': 'CAMP_ECON_03#0 CAMP_M06_PBO_COSTINGS#0 CAMP_B2_16#0 CAMP_B3_02#0 CAMP_B3_44#0 CAMP_B3_33#2',
-    'spending+': 'CAMP_M01_LAUNCH#1 CAMP_B3_41#1 CAMP_B2_32#1', 'spending-': 'CAMP_M06_PBO_COSTINGS#2 CAMP_B2_16#2 CAMP_B3_01#1 CAMP_B3_41#0 CAMP_B2_32#0 CAMP_B3_48#1',
-    'rba+': 'CAMP_ECON_01#0', 'rba-': 'CAMP_ECON_01#1 CAMP_B3_41#2'
-  };
-  Object.entries(ST).forEach(([s, refs]) => refs.split(' ').forEach(ref => { const [id, i] = ref.split('#'), c = C.cards.find(x => x.id === id); if (c && c.opts[+i] && !c.opts[+i].st) c.opts[+i].st = s; }));
 
   // ---- the promise ledger: a spending promise is an option that funds, subsidises, rebates or cuts a tax. Costs are rough, in billions.
   C.promiseRx = /\b(rebates?|subsid(y|ies|ise|ised)|bonus|co-?fund|co-?invest|fund(s|ed|ing)?|free|relief|tax cuts?|cut .{0,12}tax|grants?|invest|underwrite|build|guarantee|\$\d)/i;
@@ -197,60 +185,9 @@
   // the full list, gathered from the cards so nothing is missed (Bowen’s Net Zero pivot is defined in campaign-data.js)
   const seen = {}; C.cards.forEach(c => c.opts.forEach(o => { if (o.lo && !seen[o.lo]) seen[o.lo] = o; })); C.LO = Object.values(seen);
 })();
-// ---- card titles in the house style: sentence case, short, no ampersands (the Part 2 cards came in title case)
+// ---- how each national mood sits for each side
 (() => {
   const C = window.CAMPAIGN_DATA; if (!C) return;
-  const T = {
-    B2_01: 'South-East Queensland: Olympics and Congestion', B2_02: 'Coal Royalties, Jobs and Crime in the Bowen Basin', B2_03: 'Defending the WA GST Deal', B2_04: 'The Live Sheep Export Ban',
-    B2_05: 'Western Sydney Tolls and Airport Rail', B2_06: 'Offshore Wind versus Heavy Industry', B2_07: 'The Suburban Rail Loop or Outer-Suburban Roads', B2_08: 'Bass Strait Gas and Murray–Darling Water',
-    B2_09: 'The Osborne Sub Yard and Whyalla Steelworks', B2_10: 'Hospital Ramping in Adelaide', B2_11: 'Hobart’s Stadium, Salmon and Ferries', B2_12: 'Marinus Link and Tasmanian Power Bills',
-    B2_13: 'Public Service Caps and Decentralisation', B2_14: 'Darwin: Defence, Middle Arm and Remote Services', B2_15: 'The Kitchen-Table Launch', B2_16: 'The Mid-Campaign Mini-Budget',
-    B2_17: 'The Big Housing Interview', B2_18: 'The People’s Forum: 100 Undecided Voters', B2_19: 'The Final 24-Hour Blitz', B2_20: 'Small-Business Insolvencies',
-    B2_21: 'Bracket Creep and Tax Indexation', B2_22: 'Childcare Subsidies or Family Tax Splitting', B2_23: 'International Student Caps', B2_24: 'Rezoning Around Train Stations',
-    B2_25: 'Where to Put the Nuclear Reactors', B2_26: 'Vehicle Standards and the “Ute Tax” Scare', B2_27: 'The NDIS Cost Blowout', B2_28: 'Regional Aged Care Closures',
-    B2_29: 'An Incident in the South China Sea', B2_30: 'Foreign Ownership of Farms and Minerals', B2_31: 'Truth in Advertising and Donation Caps', B2_32: 'Bond Market Jitters',
-    B2_33: 'The Business Council Revolts', B2_34: 'A Nationwide Cyber Outage', B2_35: 'A Fire Ant Outbreak', B2_36: 'The Teals’ Kingmaker Demands',
-    B2_37: 'Senate Gridlock and a Double-Dissolution Threat', B2_38: 'The Middle East Splits Labor’s Base', B2_39: 'The Unions Push a Four-Day Week', B2_40: 'Former Labor Premiers Go Public',
-    B2_41: 'Moderate Women for the Teal Seats', B2_42: 'The Nationals Want a Big-Tech Levy', B2_43: 'Super for Housing', B2_44: 'Joyce’s Recruits versus the Old Guard', B2_45: 'Micro-Parties Poach Your Preferences',
-    B3_01: 'The Heartland Launch', B3_02: 'The AFR Stress Test', B3_03: 'The First-Home Buyers’ Town Hall', B3_04: 'The Commercial Network Debate', B3_05: 'The Election-Eve Address',
-    B3_06: 'The Under-16 Social Media Ban', B3_07: 'AI, White-Collar Jobs and Data Centres', B3_08: 'Student Debt and Free TAFE', B3_09: 'Public School Funding', B3_10: 'Pension Deeming Rates',
-    B3_11: 'Youth Crime and Bail Laws', B3_12: 'Domestic Violence and Emergency Housing', B3_13: 'Super on Parental Leave', B3_14: 'ABC Funding and Regional Newspapers', B3_15: 'Illicit Tobacco and Vaping Taxes',
-    B3_16: 'Closing the Gap', B3_17: 'A National Service Corps', B3_18: 'Inland Rail Cost Blowouts', B3_19: 'High-Speed Rail or Highway Blackspots', B3_20: 'Airline Competition and Regional Airfares',
-    B3_21: 'The Diesel Fuel Rebate', B3_22: 'The Great Artesian Basin and Carbon Capture', B3_23: 'Native Forest Logging Bans', B3_24: 'Regional Bank Branch Closures', B3_25: 'Road-User Charges for Trucks',
-    B3_26: 'Food or Energy: Solar on Farmland', B3_27: 'Regional Doctor Shortages', B3_28: 'China Trade or Minerals Security', B3_29: 'Pacific Security and Climate Finance', B3_30: 'Sovereign Fuel Reserves',
-    B3_31: 'Foreign Interference in Universities', B3_32: 'A Sovereign Space and Drone Industry', B3_33: 'A Global Minimum Tax', B3_34: 'Border Protection and Detention', B3_35: 'The Veterans’ Claims Backlog',
-    B3_36: 'The “Hidden Cuts” Scare', B3_37: 'The Spill Leak Resurfaces', B3_38: 'A Quarterly Inflation Spike', B3_39: 'A Major Airline Collapses', B3_40: 'A Hot-Mic Gaffe at a Bakery',
-    B3_42: 'An Outer-Suburban Scramble', B3_43: 'The Marginal-Seat Grants Row', B3_44: 'The Left Pushes a Coal Levy and Wealth Tax', B3_45: 'Outer-Suburban MPs Want Action',
-    B3_46: 'The Business Council Rebukes You', B3_47: 'The Nationals Want Their Own Brand', B3_48: 'Tax Cuts Now, or Debt First', B3_49: 'Hanson and Joyce Fight Over Preferences', B3_50: 'Citizen-Initiated Referendums',
-    B4_01: 'Bank Profits and Switching Fees', B4_02: 'The Insurance Affordability Crisis', B4_03: 'The Minimum Wage', B4_04: 'Rules for the Gig Economy', B4_05: 'Payroll Tax and Red Tape',
-    B4_06: 'Super at 12%, or Take-Home Pay', B4_07: 'Buy-Now-Pay-Later Debt', B4_08: 'Builder Collapses', B4_09: 'The “Pub Tax”', B4_10: 'Toll-Road Transparency',
-    B4_11: 'Childcare Safety and Fee Caps', B4_12: 'Medicine Shortages', B4_13: 'Private Health Rebates and Regional Maternity', B4_14: 'Dental Care in Medicare', B4_15: 'Power Bill Rebates or Tariff Reform',
-    B4_16: 'Short-Stay Rentals in Coastal Towns', B4_17: 'Public Housing Targets or Private Supply', B4_18: 'The 5% Deposit Guarantee', B4_19: 'Modular Housing and Trade Visas', B4_20: 'A Road-User Charge for Electric Cars',
-    B4_21: 'Buses, Ferries and Commuter Car Parks', B4_22: 'Pipes Before Houses', B4_23: 'Vacant Home Taxes', B4_24: 'Heat and Tree Cover in the Western Suburbs', B4_25: 'Council Rates and Airport Security Costs',
-    B4_26: 'Downsizing and the Pension Asset Test', B4_27: 'Outer-Suburban Hospitals and Urgent Care', B4_28: 'Household Battery Rebates', B4_29: 'The “Sun Tax” Row', B4_30: 'Future Made in Australia',
-    B4_31: 'The Safeguard Mechanism and Carbon Tariffs', B4_32: 'New Nature Laws and a Climate Trigger', B4_33: 'Reef Water Quality and North Queensland Farms', B4_34: 'Koala Corridors or New Housing',
-    B4_35: 'Fishing Access and Marine Parks', B4_36: 'The Critical Minerals Price Slump', B4_37: 'Payments for Transmission-Line Neighbours', B4_38: 'Packaging Rules and Soft-Plastics Recycling',
-    B4_39: 'Snowy 2.0 Cost Blowouts', B4_40: 'Farm Emissions and Soil Carbon', B4_41: 'The Central Coast: Rail, Hospitals and the Seawall', B4_42: 'Three-Way Battles in the Bush',
-    B4_43: 'Geelong Fast Rail and the Surf Coast', B4_44: 'Ballarat and Bendigo: Trains and Health', B4_45: 'The Sunshine Coast and the Bruce Highway', B4_46: 'Far North Queensland: Tourism and Insurance',
-    B4_47: 'Outer Perth’s Hospitals', B4_48: 'Bunbury, Lithium and Collie', B4_49: 'A Defence Tech College for Northern Adelaide', B4_50: 'Hobart: Housing, Science and the Derwent Ferry',
-    B4_51: 'Cross-Border Health and the Airport Curfew', B4_52: 'Tindal, Beef Roads and Remote Power', B4_53: 'Corruption Commission Public Hearings', B4_54: 'Freedom of Information and Ministers’ Diaries',
-    B4_55: 'The High Court and Immigration Detention', B4_56: 'Social Cohesion and Campus Safety', B4_57: 'Religious Discrimination and Faith Schools', B4_59: 'Making Medicines in Australia',
-    B4_60: 'The Quad, ASEAN and the Indian Ocean', B4_61: 'Community Sport Grants and the 2032 Legacy', B4_62: 'Local Content Quotas for Streaming', B4_64: 'A Huge Retail Data Breach',
-    B4_65: 'The Campaign Bus Breaks Down in the Outback', B4_66: 'A Former Party Titan Goes on Sunday TV', B4_67: 'Pre-Poll Opens to Record Queues', B4_68: 'The Greens Demand Coal Bans and Rent Freezes',
-    B4_69: 'Bob Katter’s Demands', B4_70: 'The AEC Corflute Colour Row', B4_71: 'Premiers Demand Hospital Money', B4_72: 'Resource MPs Demand a Gas Guarantee', B4_73: 'The Rank and File Push Rent Caps',
-    B4_74: 'Catholic and Independent School Funding', B4_75: 'Conservative Senators Target the ABC', B4_76: 'Moderate MPs Demand Childcare and Parental Leave', B4_77: 'The Nationals Threaten Revolt Over Farm Access',
-    B4_78: 'Joyce’s Dams or Hanson’s Flat Tax', B4_79: 'Managing 150 Grassroots Candidates', B4_80: 'Rural Coalition Seats or Labor’s Outer Suburbs?'
-  };
-  // and in the text of those cards: “and” for “&”, money written out
-  const tidy = s => typeof s !== 'string' ? s : s.replace(/\bR&D\b/g, 'research and development').replace(/ & /g, ' and ').replace(/&/g, ' and ').replace(/\$(\d+(?:\.\d+)?)B\b/g, '$$$1 billion').replace(/\$(\d+(?:\.\d+)?)M\b/g, '$$$1 million').replace(/(\d+(?:\.\d+)?)M IDs/g, '$1 million IDs').replace(/\s{2,}/g, ' ');
-  C.cards.forEach(c => { const m = c.id.match(/^CAMP_(B[234]_\d+)$/); if (!m) return; if (T[m[1]]) c.t = T[m[1]]; c.q = tidy(c.q); c.opts.forEach(o => { if (o.only) return; o.x = tidy(o.x); o.h = tidy(o.h); }); });
-})();
-// ---- no @ signs anywhere in card text
-(() => {
-  const C = window.CAMPAIGN_DATA; if (!C) return;
-  const fix = s => typeof s !== 'string' ? s : s.replace(/Bank@Post/g, 'post-office banking').replace(/\s*@\s*/g, ' at ');
-  C.cards.concat(C.spill || [], Object.values(C.special || {})).forEach(c => { if (!c) return; c.t = fix(c.t); c.q = fix(c.q); (c.opts || []).forEach(o => { o.x = fix(o.x); o.h = fix(o.h); }); });
-
   // how each mood sits for each side (the spirit's own tier is the government's view): [Labor, Coalition, One Nation, Greens, teals]
   C.spiritSide = {}; Object.entries({
     RBA_485_SQUEEZE: [-2, 1, 1, 0, 0], RBA_STAGFLATION_CRISIS: [-3, 2, 2, 1, 1], RBA_RATE_RELIEF_HORIZON: [-1, 0, 0, 0, 0],
