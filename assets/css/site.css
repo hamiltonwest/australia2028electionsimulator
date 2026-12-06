@@ -1366,3 +1366,18 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 #h-cab .fig{display:block;margin:0 0 4px}
 .cabdrop>summary{padding-top:6px}
 #h-cab+.dsub{display:block;margin-top:6px}
+/* one readout per slider: the number box carries the value, so the separate red figure is hidden */
+.sbx .ctl.has-editor>label output{display:none}
+.sbx .range-editor{gap:2px}
+.sbx .range-editor .unit{font:600 14px var(--mono);color:var(--accent)}
+.sbx .range-editor input[type=number]{width:3.9em;padding:2px 3px;border:0;border-bottom:1px solid var(--rule,#cfc4ab);border-radius:0;background:transparent;color:var(--accent);font:600 14px var(--mono);text-align:right;-moz-appearance:textfield;appearance:textfield}
+.sbx .range-editor input[type=number]::-webkit-outer-spin-button,.sbx .range-editor input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.sbx .range-editor input[type=number]:focus{outline:none;border-bottom-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.sbx .ctl.changed .range-editor input[type=number]{border-bottom-color:var(--accent)}
+
+/* the pending-changes notice sits at the foot of the drawer so it never pushes the controls down while a slider is being dragged */
+.pend-dock{position:sticky;bottom:0;z-index:2;margin:0 -2px;padding:6px 2px 8px;background:var(--bg);box-shadow:0 -10px 10px -8px color-mix(in srgb,var(--ink) 25%,transparent)}
+.pend-dock:has(>#pendmsg[hidden]):has(>#pending-review[hidden]){display:none}
+.pend-dock .pendmsg{margin:0}
+@media (max-width:700px){.sbx-in{padding-bottom:12px}}
+.sbx .range-editor button[hidden]{display:inline-block;visibility:hidden}

@@ -99,7 +99,11 @@ const sandboxEdits = (() => {
       number.onchange=()=>{if(number.value!=='' && Number.isFinite(number.valueAsNumber)){range.value=(number.valueAsNumber-offset)/factor;range.dispatchEvent(new Event('input',{bubbles:true}));}number.value=+(range.value*factor+offset).toFixed(3);};
       reset.type='button';reset.textContent='↶';reset.title='Reset '+entry.label;reset.setAttribute('aria-label',reset.title);
       reset.onclick=()=>{restore(entry,BASE);sync();schedule();};
-      tools.className='range-editor';tools.append(number);if(percent)tools.append('%');tools.append(reset);range.after(tools);
+      tools.className='range-editor';
+      const unit=t=>{const u=document.createElement('span');u.className='unit';u.textContent=t;u.setAttribute('aria-hidden','true');return u;};
+      const pre=['err','lsd','senK','lateK','afpK','peOn','peGrn','peInd','pfMin'].includes(range.id)?'×':'',post=percent?'%':/^da\d$/.test(range.id)?'pts':'';
+      if(pre)tools.append(unit(pre));tools.append(number);if(post)tools.append(unit(post));tools.append(reset);range.after(tools);
+      range.closest('.ctl')?.classList.add('has-editor');
       sliders.push({entry,range,number,reset,factor,offset});
     }
   }
