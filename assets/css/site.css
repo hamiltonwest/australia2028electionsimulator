@@ -1446,3 +1446,6 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 #lede{margin-top:8px}
 .wrap>.mast+.panel.lead{margin-top:-29px}
 #lede{margin-top:11px}
+/* iOS Safari only fires delegated click events on elements that look clickable */
+#chamber rect,#chamber [data-i],#mapsvg .cell,#mapsvg path[data-i]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#chamber,#mapsvg{touch-action:manipulation}
