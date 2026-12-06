@@ -883,7 +883,7 @@ function render(){
   $('opp').textContent=isLaborSplit()?'One Nation wins more seats than the Coalition in '+pct(G.onOpp)+' of simulations; either Labor party may also finish ahead.':'One Nation wins more seats than the Coalition (and would lead the opposition) in '+pct(G.onOpp)+' of simulations.';
   senate();
   {const c=R.likeCount,top=P.map((_,j)=>[c[j],j]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]);const s=`Updated forecast. ${top.slice(0,4).map(([v,j])=>P[j].n+' '+v+' seats').join(', ')}. ${P[0].n} majority in ${pct(R.pA)} of simulations, hung parliament ${pct(R.pH)}, Coalition majority ${pct(R.pC)}.`;if($('srsum').textContent!==s){clearTimeout(window._srt);window._srt=setTimeout(()=>{$('srsum').textContent=s;},800);}}
-  seat(); table(); watch(); pathTo(); dfEffects(); dfPreview(); night(); formUI(); cabinet(); senCountTrace(); pendulum(); swingometer(); states(); figs();
+  seat(); chMini(); table(); watch(); pathTo(); dfEffects(); dfPreview(); night(); formUI(); cabinet(); senCountTrace(); pendulum(); swingometer(); states(); figs();
   [['dsub-watch','watchcap'],['dsub-path','pathsum'],['dsub-gov','govcap'],['dsub-dist','distcap']].forEach(([d,c])=>{const e=$(c);if(e&&$(d)){const s=e.textContent.replace(/^Fig\. \d+\s*/,'').split(/(?<=\.)\s/)[0];if(s)$(d).textContent=s;}});
 }
 // Follow the central vote through each exclusion, then show the reported seat forecast.
@@ -1125,6 +1125,26 @@ function updateWatchedCalls() {
     if(node.textContent!==status)node.textContent=status;
   });
 }
+// Click an MP on the seating chart: a compact breakdown of that seat appears under the swingometer
+let CHMINI=null;
+function chMini(){const box=$('chmini');if(!box)return;
+  if(CHMINI==null||!D.seats[CHMINI]){box.hidden=true;box.innerHTML='';return;}
+  const i=CHMINI,s=D.seats[i],pr=R.prob[i],base=R.base[i],sm=seatMargin(i),w=sm.w,hd=gOf(s),share=50+sm.m;
+  const mem=HELDBY[s.n]||s.mem||'',pic=phOf(mem),ini=mem.replace(/'/g,'').split(' ').filter(Boolean).map(x=>x[0]).join('').slice(0,2);
+  const gv=new Array(NG).fill(0),cg=cgFor(s);base.forEach((v,j)=>gv[cg[j]]+=v);
+  const top=gv.map((v,j)=>[j,v]).filter(r=>r[1]>0.05).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  const verdict=w===hd?`${P[w].n} retain`:`${P[w].n} gain from ${P[hd].n==='Independents'?'independent':P[hd].n}`;
+  const cw=mapCol(s,w,base),cr=mapCol(s,sm.r,base),manual=w!==R.margin[i].w;
+  box.innerHTML=`<div class="cm-head"><div class="cm-pic" style="border-color:${mapCol(s,hd,base)}">${pic?`<img src="${pic}" alt="">`:`<span>${ini}</span>`}</div><div class="cm-id"><span class="fig">${stN(s.st)}</span><h3>${s.n}</h3><span class="cm-mem">${mem||'—'}</span></div><button type="button" class="cm-x" aria-label="Close seat summary">×</button></div>
+    <div class="cm-call"><b style="color:${cw}">${verdict}</b>${manual?'':`<span>${pct(pr[w])} win chance</span>`}</div>
+    <div class="cm-two"><span><i style="background:${cw}"></i>${mapName(s,w,base)} <b>${share.toFixed(1)}%</b></span><span><i style="background:${cr}"></i>${mapName(s,sm.r,base)} <b>${(50-sm.m).toFixed(1)}%</b></span></div>
+    <div class="seat-result-bar" aria-hidden="true" style="background:${cr}"><i style="width:${share}%;background:${cw}"></i></div>
+    <div class="cm-fp"><span class="cm-k">First preferences</span>${top.map(([j,v])=>`<span><i style="background:${mapCol(s,j,base)}"></i>${mapName(s,j,base)} <b>${v.toFixed(1)}%</b></span>`).join('')}</div>
+    <p class="cm-note">${bandOf(sm.m)} seat · ${sm.m.toFixed(1)}-point margin</p>
+    <button type="button" class="cm-go">View in detail on the map <i aria-hidden="true">→</i></button>`;
+  box.hidden=false;
+  box.querySelector('.cm-x').onclick=()=>{CHMINI=null;chMini();};
+  box.querySelector('.cm-go').onclick=()=>{sel=i;render();if(MAPZOOM)MAPZOOM(s.n);$('h-map').scrollIntoView({behavior:ANIM?'smooth':'auto',block:'start'});};}
 function seat(){
   const c=$('seatcard'); if(sel===null){c.innerHTML='<h2 id="h-seat">Select a Seat</h2><p class="sub">Choose a seat on the map, in Seats to watch or in the full list to see that seat’s odds and first-preference estimate.</p>';return;}
   const previousDetails = new Map();
@@ -1297,7 +1317,7 @@ function chamber(){
     const seatAt2=e=>{const el=e.target;if(el&&el.tagName==='rect'&&el.dataset&&el.dataset.i>=0)return +el.dataset.i;let best=-1,bd=18*18;ch.querySelectorAll('#chseats rect').forEach(r=>{const q=r.getBoundingClientRect(),dx=e.clientX-(q.left+q.width/2),dy=e.clientY-(q.top+q.height/2),d=dx*dx+dy*dy;if(d<bd){bd=d;best=+r.dataset.i;}});return best;};
     ch.addEventListener('pointermove',e=>{if(e.pointerType&&e.pointerType!=='mouse')return;const i=e.target.tagName==='rect'&&e.target.dataset?+e.target.dataset.i:-1;if(i>=0)showTip(i,e.clientX,e.clientY,'chtip','chwrap');else hide();});
     ch.addEventListener('pointerleave',e=>{if(!e.pointerType||e.pointerType==='mouse')hide();});
-    ch.addEventListener('click',e=>{const i=seatAt2(e);if(i>=0){sel=i;render();if(e.pointerType!=='mouse'){showTip(i,e.clientX,e.clientY,'chtip','chwrap');clearTimeout(window._ct);window._ct=setTimeout(hide,4000);}}});}
+    ch.addEventListener('click',e=>{const i=seatAt2(e);if(i>=0){CHMINI=i;sel=i;render();if(e.pointerType!=='mouse'){showTip(i,e.clientX,e.clientY,'chtip','chwrap');clearTimeout(window._ct);window._ct=setTimeout(hide,4000);}}});}
   rects.forEach((el,k)=>{const f=fills[k];if(prev[k]!==f){el.style.transitionDelay=(ANIM&&prev.length?Math.min(k*4,500):0)+'ms';el.style.fill=f;}});
   ch._fills=fills;
   if(HLG!=null){rects.forEach(e=>e.classList.toggle('hlon',e.dataset.i>=0&&hlMatch(+e.dataset.i)));ch.classList.add('hl');}else ch.classList.remove('hl');
