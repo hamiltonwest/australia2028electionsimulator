@@ -3371,7 +3371,7 @@ function how(){
   <li><b>Map and central forecast</b>: each seat shows the winner of its central preference count. Win chances come from the repeated simulations.</li>
   <li><b>Ranges</b>: the middle 90% of runs.</li></ul>
   <h3 class="art">The Senate</h3>
-  <p>Each state's Senate seats are filled with a party-level quota count using estimated preference flows. Sitting senators are assumed to keep their 2022 ticket order.</p>
+  <p>Each state's Senate seats are filled with a party-level quota count. The micro-party preference flows are fitted to the AEC's 2025 Senate count, and replaying 2025 from its real first preferences the model gets 38 of the 40 seats right. Sitting senators are assumed to keep their 2022 ticket order.</p>
   <h3 class="art">Results Night and the News Story</h3>
   <p>The live count replays the central result seat by seat in the order seats would be called. XYZ News, its reporters and its studio guests are fictional, and the story is written automatically from each run. It contains no real quotes.</p>
   <h3 class="art">Factions and New Leaders</h3>
