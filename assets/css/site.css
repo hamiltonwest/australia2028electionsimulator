@@ -1489,3 +1489,17 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 #legend .lgn{min-width:0}
 #legend .lgn .cbk{display:inline;margin:0 0 0 6px;white-space:nowrap}
 #legend .lgn .cbk{margin-left:2px}
+/* Two-party switcher: flat segmented control, like the page's other toggles */
+.swpick{gap:0;border:1px solid var(--ink)}
+.swpick button{border:0;border-left:1px solid var(--ink);background:transparent;padding:9px 8px 8px;gap:3px;text-align:center;justify-items:center}
+.swpick button:first-child{border-left:0}
+.swpick button::before{display:none}
+.swpick .swl{color:var(--ink);font-size:10px;letter-spacing:.06em}
+.swpick .swv{font:600 12.5px/1 var(--mono);color:var(--muted);display:inline-flex;align-items:center;gap:5px}
+.swpick .swv::before{content:'';width:14px;height:6px;flex:none;background:linear-gradient(90deg,var(--a) 50%,var(--b) 50%)}
+.swpick button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.swpick button.on{background:var(--ink);border-color:var(--ink)}
+.swpick button.on .swl{color:var(--bg)}
+.swpick button.on .swv{color:color-mix(in srgb,var(--bg) 75%,transparent)}
+@media (max-width:420px){.swpick button{padding:8px 4px 7px}.swpick .swv{font-size:11.5px}.swpick .swl{font-size:9.5px;letter-spacing:.04em}}
+.swpick .swl{line-height:1.35}.swpick button{align-content:center;gap:5px}
