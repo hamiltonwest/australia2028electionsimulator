@@ -1503,3 +1503,13 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 .swpick button.on .swv{color:color-mix(in srgb,var(--bg) 75%,transparent)}
 @media (max-width:420px){.swpick button{padding:8px 4px 7px}.swpick .swv{font-size:11.5px}.swpick .swl{font-size:9.5px;letter-spacing:.04em}}
 .swpick .swl{line-height:1.35}.swpick button{align-content:center;gap:5px}
+/* Two-party switcher: tiles in the style of the Who Keeps Their Seat cards, labels only */
+.swpick{gap:8px;border:0}
+.swpick button,.swpick button:first-child{position:relative;display:flex;align-items:center;justify-content:center;min-height:50px;padding:10px 8px 8px;border:1px solid var(--line);border-top:0;background:var(--panel);text-align:center}
+.swpick button::before{display:block;content:'';position:absolute;left:-1px;right:-1px;top:0;height:3px;background:linear-gradient(90deg,var(--a) 50%,var(--b) 50%)}
+.swpick .swl{font:600 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.swpick .swl em{font-style:normal;text-transform:lowercase;opacity:.7}
+.swpick button:hover{background:color-mix(in srgb,var(--ink) 4%,var(--panel))}
+.swpick button.on{background:color-mix(in srgb,var(--ink) 8%,var(--panel));border-color:var(--line)}
+.swpick button.on .swl{color:var(--ink)}
+@media (max-width:420px){.swpick{gap:6px}.swpick .swl{font-size:10px;letter-spacing:.05em}}
