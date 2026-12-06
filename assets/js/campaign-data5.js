@@ -78,7 +78,7 @@
       plus: ['Diplomatic Authority', 'Debate skill 2; +2 unity; +1 Political Power a turn; security gains +30%; Greens preferences +2. Senate-leader authority: your gains land 5% harder and setbacks hit 5% softer.'],
       minus: ['Senate Seat and Left Label', 'Cost-of-living and rural setbacks hit 25% harder.'] },
     [4, 'Turn the national debate onto Pacific stability, regional alliances and disciplined government.', 'Wong commands the debate on foreign affairs', { o: 0.7, r: { IN: 0.6 }, s: { SA: 0.8 }, m: 2 }, 'NATIONAL_SECURITY'],
-    [1, 'Launch in Adelaide with a long, measured speech on global supply shocks and grocery prices.', 'Wong lectures voters on global shocks', ['d', 3, { o: 0.4, m: 1 }, { o: -1.0, r: { OUT: -0.9 }, m: -2 }], 'COST_OF_LIVING'],
+    [1, 'Give a long, measured speech on global supply shocks and grocery prices.', 'Wong lectures voters on global shocks', ['d', 3, { o: 0.4, m: 1 }, { o: -1.0, r: { OUT: -0.9 }, m: -2 }], 'COST_OF_LIVING'],
     ['The Senate Seat Question', 'Critics argue a prime minister cannot govern from the Senate and demand to know which South Australian MP will step aside.', 'CRISIS', [
       E('Commit to contesting a safe Adelaide lower-house seat within three months.', 'Wong maps out a House transition', { o: 0.4, s: { SA: 0.6 }, u: 3 }),
       G('Remind voters that John Gorton governed from the Senate while he moved across.', 'Wong cites the Gorton precedent', 'd', 2, { o: 0.5, m: 1 }, { o: -0.5, u: -2 }),
@@ -116,7 +116,7 @@
       neg: { all: 1.43, tag: { CRISIS: 1.25, CLIMATE: 1.2 } },
       plus: ['Western Sydney Roots', '+2 unity; +1 Political Power a turn; outer-suburban gains land 25% harder.'],
       minus: ['Communications Scars', 'Crisis setbacks hit 25% harder; climate setbacks hit 20% harder. Communications-scar drag: your gains land 30% weaker and setbacks hit 43% harder.'] },
-    [1, 'Launch in Blacktown with young families, promising cheaper childcare, faster regional fibre and safer phones for kids.', 'Rowland launches in Western Sydney', { s: { NSW: 0.9 }, r: { OUT: 1.0 }, m: 1 }, 'COST_OF_LIVING'],
+    [1, 'Promise young families cheaper childcare, faster regional fibre and safer phones for kids.', 'Rowland speaks to young families', { s: { NSW: 0.9 }, r: { OUT: 1.0 }, m: 1 }, 'COST_OF_LIVING'],
     [3, 'Use the mid-campaign spotlight to announce strict new licensing rules on streaming platforms and podcasts.', 'Rowland floats sweeping media rules', ['d', 3, { o: 0.4, r: { OUT: 0.4 } }, { o: -1.0, r: { IN: -0.8 }, m: -2 }]],
     ['Telco Outage in Week Four', 'A major mobile network goes down across regional NSW and outer Sydney for fourteen hours, reviving memories of past outages.', 'CRISIS', [
       E('Enforce automatic customer compensation and roaming mandates during emergencies.', 'Rowland mandates emergency roaming and rebates', { o: 0.5, r: { RUR: 0.6, OUT: 0.5 } }),
@@ -171,7 +171,7 @@
       neg: { all: 1.05, r: { IN: 1.25 } }, pfMinus: { grn: -2 },
       plus: ['Build-More-Homes Premier', 'Debate skill 2; +1 Political Power a turn; housing and NSW gains land 30% harder.'],
       minus: ['Left-Flank Friction', 'Greens preferences 2 points weaker; inner-metro setbacks hit 25% harder. Federal-novice nerves: your gains land 5% weaker and setbacks hit 5% harder.'] },
-    [1, 'Launch at a Sydney train station with a national density-around-transit housing blitz.', 'Minns launches transit-oriented housing plan', { s: { NSW: 1.2 }, r: { OUT: 0.9 }, m: 2 }, 'HOUSING', 'supply+'],
+    [1, 'Unveil a national density-around-transit housing blitz.', 'Minns launches transit-oriented housing plan', { s: { NSW: 1.2 }, r: { OUT: 0.9 }, m: 2 }, 'HOUSING', 'supply+'],
     [3, 'Pick a public fight with inner-city councils and public-sector unions over wage caps and zoning.', 'Minns clashes with unions and councils', ['d', 3, { r: { OUT: 0.8 }, o: 0.5 }, { r: { IN: -1.0 }, u: -6, m: -2 }], 'IR'],
     ['The Toll-Road and Density Trade-Off', 'Outer Sydney wants toll relief yesterday; leafy inner suburbs are furious about six-storey apartments near stations.', 'HOUSING', [
       E('Back both: federal toll caps alongside mandatory station-precinct housing targets.', 'Minns pairs toll relief with transit housing', { s: { NSW: 0.9 }, r: { OUT: 0.8, IN: -0.3 } }, 'supply+'),
@@ -185,7 +185,7 @@
       neg: { all: 1.11, s: { NSW: 1.3, VIC: 1.3 } },
       plus: ['Adelaide Powerhouse', 'Debate skill 2; +1 Political Power a turn; SA gains +35% and health choices +20%.'],
       minus: ['Eastern-Seaboard Gap', 'Setbacks in NSW and Victoria hit 30% harder. State-leader inexperience: your gains land 10% weaker and setbacks hit 11% harder.'] },
-    [1, 'Launch at the Osborne naval shipyard with a national pitch on AUKUS manufacturing, ambulances and clean steel.', 'Malinauskas launches at Osborne shipyards', { s: { SA: 1.6 }, r: { OUT: 0.7, PROV: 0.6 }, m: 2 }, 'NATIONAL_SECURITY'],
+    [1, 'Make a national pitch on AUKUS manufacturing, ambulances and clean steel.', 'Malinauskas pitches shipyards, ambulances and steel', { s: { SA: 1.6 }, r: { OUT: 0.7, PROV: 0.6 }, m: 2 }, 'NATIONAL_SECURITY'],
     [4, 'Spend half the debate talking up Adelaide events and South Australian hydrogen while east-coast voters tune out.', 'Malinauskas overplays the Adelaide pitch', ['m', 3, { s: { SA: 1.4 }, o: 0.4 }, { s: { NSW: -0.8, VIC: -0.8 }, o: -0.7, m: -2 }]],
     ['Ramping and Hospital Waits', 'Emergency-department waits dominate headlines across the country. Opponents ask if your state record proves fixing hospitals is harder than promising to.', 'HEALTH', [
       E('Commit federal funding for 2,000 new acute beds and urgent-care clinics nationwide.', 'Malinauskas pledges 2,000 hospital beds', { o: 0.6, r: { OUT: 0.6, PROV: 0.5 } }),
@@ -199,7 +199,7 @@
       neg: { s: { NSW: 1.35, VIC: 1.35 } }, disc: { DEC_MEDIA_BLITZ: 1.2 },
       plus: ['West Australian Anchor', '+1 Political Power a turn; WA gains +35% and health choices +20%.'],
       minus: ['Low Eastern-States Profile', 'Setbacks in NSW and Victoria hit 35% harder; media blitzes cost 20% more.'] },
-    [1, 'Launch in Perth with a pitch built on critical minerals, GST fairness and practical health delivery.', 'Cook launches in Perth on resources and health', { s: { WA: 1.5 }, r: { OUT: 0.6, PROV: 0.5 }, m: 1 }, 'ECONOMY'],
+    [1, 'Build the speech on critical minerals, GST fairness and practical health delivery.', 'Cook pitches resources and health', { s: { WA: 1.5 }, r: { OUT: 0.6, PROV: 0.5 }, m: 1 }, 'ECONOMY'],
     [4, 'Insist during the leaders’ debate that the WA GST floor is non-negotiable while east-coast premiers fume.', 'Cook digs in on the WA GST floor', ['d', 3, { s: { WA: 1.5 }, o: 0.3 }, { s: { NSW: -0.9, VIC: -0.9 }, o: -0.7, m: -2 }], 'ECONOMY'],
     ['The Gas and Critical-Minerals Balancing Act', 'Eastern cities want faster coal and gas exits; Western Australia wants gas reservation and mining certainty.', 'ENERGY', [
       E('Back domestic gas reservation alongside big battery and critical-minerals subsidies.', 'Cook backs gas reservation and critical minerals', { s: { WA: 0.8 }, r: { PROV: 0.5, OUT: 0.4 } }),
@@ -213,7 +213,7 @@
       neg: { all: 1.33, r: { IN: 1.45 }, tag: { CLIMATE: 1.3 } },
       plus: ['Talkback Juggernaut', 'Debate skill 2; +2 Political Power a turn; rural and outer-suburban gains +20–30%; One Nation preferences +3.'],
       minus: ['Polarising Lightning Rod', 'Starts with 6 less unity; inner-metro setbacks hit 45% harder; teal preferences 3 points weaker. Controversy-magnet exposure: your gains land 25% weaker and setbacks hit 33% harder.'] },
-    [1, 'Launch in Alice Springs with a blunt pitch on law and order, practical outcomes and scrapping Canberra bureaucracy.', 'Price launches in Alice Springs', { s: { NT: 2.5, QLD: 0.8 }, r: { RUR: 1.1, OUT: 0.7 }, m: 2 }],
+    [1, 'Give a blunt speech on law and order, practical outcomes and scrapping Canberra bureaucracy.', 'Price’s blunt law-and-order speech', { s: { NT: 2.5, QLD: 0.8 }, r: { RUR: 1.1, OUT: 0.7 }, m: 2 }],
     [4, 'Spend the leaders’ debate fighting culture-war headlines instead of mortgage rates.', 'Price turns the debate into a culture war', ['m', 3, { r: { RUR: 1.0, OUT: 0.6 }, n: { ONP: -0.6 }, m: 2 }, { o: -1.1, r: { IN: -1.1 }, m: -3 }]],
     ['Senate Seat and Party-Room Tension', 'Liberal moderates warn a Northern Territory senator cannot win back Sydney and Melbourne, while country branches rally behind you.', 'CRISIS', [
       E('Put urban moderates front and centre on cost-of-living and housing policy.', 'Price balances the ticket with urban moderates', { r: { IN: 0.5, OUT: 0.4 }, u: 4 }),
@@ -252,7 +252,7 @@
       neg: { all: 1.33, tag: { CRISIS: 1.35 }, r: { IN: 1.25 } }, disc: { DEC_MEDIA_BLITZ: 1.25 },
       plus: ['Numbers Man', '+2 unity; +1 Political Power a turn; NSW gains land 20% harder; One Nation preferences +1.'],
       minus: ['Backroom Baggage', 'Crisis setbacks hit 35% harder; inner-metro setbacks hit 25% harder; media blitzes cost 25% more. Machine-man mistrust: your gains land 25% weaker and setbacks hit 33% harder.'] },
-    [1, 'Launch in north-western Sydney with a disciplined family-tax and mortgage-belt pitch.', 'Hawke launches in north-western Sydney', { s: { NSW: 0.9 }, r: { OUT: 0.8 }, u: 4 }, 'COST_OF_LIVING'],
+    [1, 'Give a disciplined speech on family tax and the mortgage belt.', 'Hawke pitches the mortgage belt', { s: { NSW: 0.9 }, r: { OUT: 0.8 }, u: 4 }, 'COST_OF_LIVING'],
     [3, 'Get drawn into a bitter NSW Liberal preselection feud on live radio during week three.', 'Hawke embroiled in NSW preselection row', ['d', 3, { u: 5, o: 0.2 }, { o: -1.0, s: { NSW: -0.8 }, m: -2 }], 'CRISIS'],
     ['The NSW Division Rebuild', 'Factional warfare over preselections in Sydney marginals threatens to spill onto the front pages.', 'CRISIS', [
       E('Broker a clean peace deal giving local branches open plebiscites.', 'Hawke backs local branch plebiscites', { s: { NSW: 0.6 }, u: 5, pp: -5 }),
@@ -265,7 +265,7 @@
       neg: { all: 1.33, tag: { CRISIS: 1.25 }, r: { RUR: 1.25 } },
       plus: ['Next-Generation Moderate', 'Debate skill 2; +2 unity; +2 Political Power a turn; inner-metro +25% and Victoria +20%; teal preferences +3.'],
       minus: ['Untested Profile', 'Crisis and rural setbacks hit 25% harder. New-member anonymity: your gains land 25% weaker and setbacks hit 33% harder.'] },
-    [1, 'Launch on the Mornington Peninsula with a modern pitch on trade, skills and clean technology.', 'McKenzie launches on the Mornington Peninsula', { s: { VIC: 1.0 }, r: { IN: 0.8, OUT: 0.5 }, m: 1 }, 'ECONOMY'],
+    [1, 'Give a modern speech on trade, skills and clean technology.', 'McKenzie’s modern Liberal pitch', { s: { VIC: 1.0 }, r: { IN: 0.8, OUT: 0.5 }, m: 1 }, 'ECONOMY'],
     [4, 'Spend too much debate time hedging between Net Zero targets and coal-seat MPs.', 'McKenzie hedges on energy in the debate', ['d', 3, { r: { IN: 0.5, OUT: 0.3 } }, { o: -0.9, u: -4, m: -2 }], 'ENERGY'],
     ['Winning Back the Bayside Belt', 'Victorian business leaders want a clear path back into Kooyong, Goldstein and Chisholm, while regional MPs demand roads and power-bill relief.', 'CLIMATE', [
       E('Back pragmatic clean-tech incentives paired with gas firming for industry.', 'McKenzie pitches clean tech and gas firming', { r: { IN: 0.7, OUT: 0.5 }, s: { VIC: 0.6 } }),
@@ -279,7 +279,7 @@
       neg: { all: 1.4, r: { IN: 1.4 }, tag: { CLIMATE: 1.25 } },
       plus: ['Law-and-Order Comeback', 'Debate skill 1; +1 Political Power a turn; security +15% and outer-suburban +10%; One Nation preferences +2.'],
       minus: ['2025 Defeat Shadow', 'Starts with 8 less unity and 33% of the party room; inner-metro setbacks hit 40% harder; climate +25%; teal preferences 3 points weaker. Polarising-image ceiling: your gains land 30% weaker and setbacks hit 40% harder.'] },
-    [1, 'Launch back in outer Brisbane with a stark message on borders, power bills and restoring suburban confidence.', 'Dutton launches a comeback in outer Brisbane', { s: { QLD: 1.2 }, r: { OUT: 1.0, RUR: 0.6 }, m: 1 }, 'NATIONAL_SECURITY'],
+    [1, 'Give a stark speech on borders, power bills and restoring suburban confidence.', 'Dutton’s stark comeback speech', { s: { QLD: 1.2 }, r: { OUT: 1.0, RUR: 0.6 }, m: 1 }, 'NATIONAL_SECURITY'],
     [2, 'Put seven government-funded nuclear reactors back at the top of the campaign costings sheet.', 'Dutton revives the seven-reactor nuclear plan', ['d', 4, { r: { RUR: 0.8, OUT: 0.6 }, o: 0.4 }, { o: -1.3, r: { IN: -1.2, OUT: -0.8 }, m: -3 }], 'ENERGY', 'nuclear+'],
     ['Lessons from 2025', 'Every interviewer asks what has changed since Labor’s 2025 landslide, when you lost Dickson.', 'CRISIS', [
       E('Acknowledge the mistakes on work-from-home and big promises, and run a leaner campaign.', 'Dutton owns the 2025 lessons plainly', { o: 0.6, r: { OUT: 0.7 }, u: 3 }),
@@ -289,10 +289,10 @@
 
   LD({ id: 'peter_costello', name: 'Peter Costello', party: 'LNP', inc: false, cb: true, votes0: 41,
       mates: ['Josh Frydenberg', 'John Anderson'], deb: 3, pp: 3, unityAdj: 2,
-      debTag: { ECONOMY: 1, TAX: 1 }, pos: { all: 0.75, tag: { ECONOMY: 1.35, TAX: 1.3 } }, pf: { ind: 3 },
-      neg: { all: 1.33, r: { OUT: 1.2 }, tag: { COST_OF_LIVING: 1.25 } },
+      debTag: { ECONOMY: 1, TAX: 1 }, pos: { all: 0.6, tag: { ECONOMY: 1.35, TAX: 1.3 } }, pf: { ind: 3 },
+      neg: { all: 1.5, r: { OUT: 1.2 }, tag: { COST_OF_LIVING: 1.25 } },
       plus: ['Master of the Dispatch Box', 'Debate skill 3; +2 unity; +3 Political Power a turn; economy and tax gains +30–35%; teal preferences +3.'],
-      minus: ['Long Out of the House', 'Cost-of-living setbacks hit 25% harder; outer-suburban setbacks hit 20% harder. Never-was-leader regret: your gains land 25% weaker and setbacks hit 33% harder.'] },
+      minus: ['Long Out of the House', 'Cost-of-living setbacks hit 25% harder; outer-suburban setbacks hit 20% harder. Never-was-leader regret: your gains land 40% weaker and setbacks hit 50% harder.'] },
     [2, 'Deliver a ruthless, line-by-line economic indictment of deficits and bracket creep at the costings launch.', 'Costello turns costings into an economic clinic', { o: 0.9, r: { IN: 0.7, OUT: 0.6 }, m: 2 }, 'ECONOMY'],
     [4, 'Use the debate to float lifting the GST rate to fund company and income tax cuts.', 'Costello floats a GST increase in the debate', ['d', 4, { o: 0.6, r: { IN: 0.5 } }, { o: -1.4, r: { OUT: -1.3, PROV: -0.9 }, m: -3 }], 'TAX', 'tax+'],
     ['The Future Fund Pitch', 'Business cheers your return, while opponents claim you are offering 1999 economics for 2028 mortgages.', 'ECONOMY', [
@@ -307,7 +307,7 @@
       neg: { all: 1.18, r: { RUR: 1.3 }, tag: { CRISIS: 1.25 } },
       plus: ['Northern Beaches Appeal', '+2 Political Power a turn; inner-metro gains +30% and NSW gains +25%; teal preferences +3.'],
       minus: ['Regional Scepticism', 'Rural setbacks hit 30% harder; crisis setbacks hit 25% harder. Gone-to-the-bank fade: your gains land 15% weaker and setbacks hit 18% harder.'] },
-    [1, 'Launch on Sydney’s northern beaches with an optimistic infrastructure and hospital-building pitch.', 'Baird launches on the northern beaches', { s: { NSW: 1.1 }, r: { IN: 1.0, OUT: 0.5 }, m: 2 }, 'ECONOMY'],
+    [1, 'Give an optimistic speech on infrastructure and hospital building.', 'Baird’s optimistic infrastructure pitch', { s: { NSW: 1.1 }, r: { IN: 1.0, OUT: 0.5 }, m: 2 }, 'ECONOMY'],
     [3, 'Propose a sudden national ban on greyhound racing without consulting country MPs.', 'Baird’s sudden ban sparks regional backlash', ['m', 3, { r: { IN: 0.6 }, o: 0.3 }, { r: { RUR: -1.3, PROV: -0.9 }, u: -6, m: -2 }]],
     ['Asset Recycling 2.0', 'You built Sydney’s metro by leasing state assets. Labor runs ads warning you will privatise federal services next.', 'ECONOMY', [
       E('Rule out selling Medicare or Australia Post and back public-private rail partnerships.', 'Baird rules out health sales and pitches rail', { o: 0.5, s: { NSW: 0.6 }, r: { OUT: 0.5 } }),
@@ -321,7 +321,7 @@
       neg: { r: { RUR: 1.35 } },
       plus: ['Teal-Belt Magnet', 'Debate skill 2; +3 Political Power a turn; climate and inner-metro gains +35%; teal preferences +4.'],
       minus: ['Party-Room Friction', 'Starts with 4 less unity; rural setbacks hit 35% harder; One Nation preferences 3 points weaker.'] },
-    [1, 'Launch in northern Sydney promising cheaper clean power, grid upgrades and a modern Liberal Party.', 'Kean launches a clean-energy Liberal campaign', { r: { IN: 1.3 }, s: { NSW: 0.8 }, m: 2 }, 'CLIMATE'],
+    [1, 'Promise cheaper clean power, grid upgrades and a modern Liberal Party.', 'Kean launches a clean-energy Liberal campaign', { r: { IN: 1.3 }, s: { NSW: 0.8 }, m: 2 }, 'CLIMATE'],
     [3, 'Call out the Coalition’s own coal-seat MPs on national television for living in the past.', 'Kean blasts his own party room on climate', ['d', 3, { r: { IN: 1.1 }, m: 2 }, { u: -10, r: { RUR: -1.1 }, o: -0.7 }], 'CLIMATE'],
     ['The Clean-Energy Revolt', 'Nationals MPs and conservative talkback threaten open rebellion over your renewable-energy zones and 2035 emissions target.', 'ENERGY', [
       E('Offer regional transmission royalties directly to farmers and shire councils.', 'Kean pays farmers hosting grid lines', { r: { RUR: 0.7, IN: 0.5 }, u: 4 }),
@@ -335,7 +335,7 @@
       neg: { all: 1.67, s: { VIC: 1.25 }, r: { IN: 1.2 } },
       plus: ['Disciplined Queensland Winner', 'Debate skill 2; +6 unity (+0.5 a turn); +3 Political Power a turn; Queensland +35% and outer-suburban +25%.'],
       minus: ['Southern-State Gap', 'Setbacks in Victoria hit 25% harder; inner-metro setbacks hit 20% harder. Rookie-in-Canberra shock: your gains land 40% weaker and setbacks hit 67% harder.'] },
-    [1, 'Launch in suburban Brisbane with a tight four-point plan on crime, health, housing and living costs.', 'Crisafulli launches disciplined four-point plan', { s: { QLD: 1.3 }, r: { OUT: 0.9, PROV: 0.6 }, u: 4, m: 1 }, 'COST_OF_LIVING'],
+    [1, 'Set out a tight four-point plan on crime, health, housing and living costs.', 'Crisafulli launches disciplined four-point plan', { s: { QLD: 1.3 }, r: { OUT: 0.9, PROV: 0.6 }, u: 4, m: 1 }, 'COST_OF_LIVING'],
     [5, 'Stick so rigidly to scripted slogans on the final day that voters accuse you of hiding policy detail.', 'Crisafulli sticks strictly to the script', ['m', 3, { o: 0.5, u: 4 }, { o: -0.8, r: { IN: -0.6 }, m: -2 }]],
     ['Taking Queensland Discipline Nationwide', 'Southern journalists press you on culture wars and abortion laws, trying to break your tight cost-of-living script.', 'CRISIS', [
       E('Shut the issue down on day one: no social-policy changes, full focus on budgets and crime.', 'Crisafulli locks down social issues immediately', { o: 0.6, r: { IN: 0.5, OUT: 0.5 }, u: 3 }),
@@ -349,7 +349,7 @@
       neg: { all: 1.33, tag: { HEALTH: 1.35, IR: 1.35 } },
       plus: ['Shock-Therapy Campaigner', 'Debate skill 2; +3 Political Power a turn; economy and Victoria gains land 30% harder.'],
       minus: ['Austerity Ghosts and Temper', 'Starts with 8 less unity (−0.5 a turn); health and workplace setbacks hit 35% harder. Cuts-and-closures memory: your gains land 25% weaker and setbacks hit 33% harder.'] },
-    [1, 'Launch in Melbourne promising big-bang debt repair, major events and getting Canberra out of business’s way.', 'Kennett launches big-bang reform pitch in Melbourne', { s: { VIC: 1.3 }, r: { IN: 0.6, OUT: 0.6 }, m: 2 }, 'ECONOMY'],
+    [1, 'Promise big-bang debt repair, major events and getting Canberra out of business’s way.', 'Kennett launches big-bang reform pitch', { s: { VIC: 1.3 }, r: { IN: 0.6, OUT: 0.6 }, m: 2 }, 'ECONOMY'],
     [4, 'Tell a debate audience that public-sector unions have had it too good for too long and need a haircut.', 'Kennett targets public-sector unions live on air', ['m', 3, { o: 0.7, m: 3 }, { o: -1.3, r: { OUT: -1.0, PROV: -0.9 }, m: -3 }], 'IR'],
     ['The 1990s Cuts Replay', 'Labor floods Victoria with ads showing shuttered schools and regional train lines from thirty years ago.', 'HEALTH', [
       E('Argue boldly that tough budgets saved Victoria from bankruptcy and funded modern growth.', 'Kennett defends his 1990s turnaround', { s: { VIC: 0.5 }, r: { IN: 0.4 }, m: 1 }),
@@ -363,7 +363,7 @@
       neg: { all: 1.54, r: { IN: 1.35 } },
       plus: ['Regional Health Champion', '+2 unity; +1 Political Power a turn; health gains +30% and rural gains +25%.'],
       minus: ['Country-Only Brand', 'Inner-metro setbacks hit 35% harder. Newcomer’s anonymity: your gains land 35% weaker and setbacks hit 54% harder.'] },
-    [1, 'Launch in Mildura promising regional doctor incentives, mobile black spot towers and fairer water buybacks.', 'Webster launches regional health plan in Mildura', { r: { RUR: 1.1, PROV: 0.6 }, s: { VIC: 0.7 }, m: 1 }, 'HEALTH'],
+    [1, 'Promise regional doctor incentives, mobile black spot towers and fairer water buybacks.', 'Webster launches regional health plan', { r: { RUR: 1.1, PROV: 0.6 }, s: { VIC: 0.7 }, m: 1 }, 'HEALTH'],
     [3, 'Spend the mid-campaign spotlight attacking city hospital spending while Melbourne commuters bristle.', 'Webster blasts city hospital funding', ['d', 3, { r: { RUR: 0.9 } }, { r: { IN: -0.9, OUT: -0.7 }, o: -0.6 }], 'HEALTH'],
     ['Doctors for the Bush', 'Country towns are losing obstetric wards and GPs. City Liberals warn the Coalition needs an urban health message too.', 'HEALTH', [
       E('Fund 1,500 rural medical training places alongside suburban bulk-billing clinics.', 'Webster pairs country doctors with suburban clinics', { o: 0.5, r: { RUR: 0.8, OUT: 0.4 }, pact: 4 }),
@@ -390,7 +390,7 @@
       neg: { all: 1.67, r: { IN: 1.3 } }, disc: { DEC_MEDIA_BLITZ: 1.2 },
       plus: ['Former Detective and Magistrate', '+4 unity; +1 Political Power a turn; provincial gains +25%; rural and NSW gains +20%.'],
       minus: ['Low National Profile', 'Inner-metro setbacks hit 30% harder; media blitzes cost 20% more. Backbench obscurity: your gains land 40% weaker and setbacks hit 67% harder.'] },
-    [1, 'Launch in Coffs Harbour with a plain-spoken pitch on regional crime, scam protection and highway upgrades.', 'Conaghan launches law-and-order pitch in Coffs Harbour', { s: { NSW: 0.9 }, r: { PROV: 0.9, RUR: 0.8 }, u: 3 }, 'NATIONAL_SECURITY'],
+    [1, 'Give a plain-spoken speech on regional crime, scam protection and highway upgrades.', 'Conaghan’s law-and-order pitch', { s: { NSW: 0.9 }, r: { PROV: 0.9, RUR: 0.8 }, u: 3 }, 'NATIONAL_SECURITY'],
     [4, 'Treat the leaders’ debate like a courtroom cross-examination that misses the human story.', 'Conaghan cross-examines rivals in the debate', ['d', 3, { o: 0.5, m: 1 }, { o: -0.8, r: { IN: -0.6 }, m: -2 }]],
     ['Regional Crime and Scam Wave', 'Regional towns want tougher bail laws while families lose billions to online banking scams.', 'NATIONAL_SECURITY', [
       E('Force banks and tech platforms to reimburse scam victims alongside federal policing grants.', 'Conaghan backs mandatory bank scam refunds', { o: 0.6, r: { OUT: 0.6, PROV: 0.6, RUR: 0.5 } }),
@@ -404,7 +404,7 @@
       neg: { all: 1.82, r: { IN: 1.45 }, tag: { CLIMATE: 1.35 } },
       plus: ['Resources Hawk', 'Debate skill 2; +2 Political Power a turn; energy and rural gains +30%; Queensland +25%; One Nation preferences +3.'],
       minus: ['City Climate Friction', 'Starts with 2 less unity; inner-metro setbacks hit 45% harder; teal preferences 3 points weaker. Sidelined-minister frost: your gains land 45% weaker and setbacks hit 82% harder.'] },
-    [1, 'Launch in Bundaberg promising baseload coal, gas approvals and cheaper power bills for regional industry.', 'Pitt launches baseload energy pitch in Bundaberg', { s: { QLD: 1.2 }, r: { RUR: 1.1, PROV: 0.7 }, m: 1 }, 'ENERGY', 'fossil+'],
+    [1, 'Promise baseload coal, gas approvals and cheaper power bills for regional industry.', 'Pitt launches baseload energy pitch', { s: { QLD: 1.2 }, r: { RUR: 1.1, PROV: 0.7 }, m: 1 }, 'ENERGY', 'fossil+'],
     [2, 'Call for a moratorium on all new wind and solar subsidies at the campaign costings launch.', 'Pitt calls for a renewables freeze', ['d', 3, { r: { RUR: 1.0 }, n: { ONP: -0.6 } }, { o: -1.1, r: { IN: -1.2 }, pact: -8 }], 'ENERGY', 'fossil+'],
     ['Coal, Gas and the Liberal Moderates', 'Urban Liberals beg you to keep Net Zero on the books, while central Queensland branches demand a clean break.', 'ENERGY', [
       E('Keep a long-term technology goal while fast-tracking new gas and coal life extensions.', 'Pitt balances gas approvals with technology targets', { r: { RUR: 0.8, OUT: 0.4 }, pact: 5 }),
@@ -431,7 +431,7 @@
       neg: { all: 1.82, r: { IN: 1.3 }, tag: { HOUSING: 1.25 } },
       plus: ['Elder Statesman of the Bush', 'Debate skill 2; +6 unity (+0.5 a turn); +2 Political Power a turn; rural gains +30% and economy +20%.'],
       minus: ['Generational Gap', 'Inner-metro setbacks hit 30% harder; housing setbacks hit 25% harder. Out-of-office fade: your gains land 45% weaker and setbacks hit 82% harder.'] },
-    [1, 'Launch in Tamworth calling for civic renewal, water infrastructure and a serious Coalition built to last.', 'Anderson launches a civic-renewal pitch in Tamworth', { r: { RUR: 1.1, PROV: 0.7 }, u: 5, pact: 6 }, 'ECONOMY'],
+    [1, 'Call for civic renewal, water infrastructure and a serious Coalition built to last.', 'Anderson launches a civic-renewal pitch', { r: { RUR: 1.1, PROV: 0.7 }, u: 5, pact: 6 }, 'ECONOMY'],
     [4, 'Deliver a long philosophical reflection on Western civilisation when voters are asking about rent.', 'Anderson goes philosophical on rent questions', ['d', 3, { o: 0.5, r: { RUR: 0.6 } }, { o: -1.0, r: { IN: -0.9, OUT: -0.7 }, m: -2 }], 'HOUSING'],
     ['The Broad Coalition Compact', 'Younger MPs ask whether a former Deputy Prime Minister from the Howard era can rebuild the Coalition for 2028.', 'ECONOMY', [
       E('Pair veteran cabinet discipline with younger Liberals in Treasury and Housing.', 'Anderson pairs veteran steadiness with young talent', { o: 0.5, r: { OUT: 0.5 }, pact: 6, u: 4 }),
@@ -459,7 +459,7 @@
       neg: { all: 1.67, s: { VIC: 1.2, WA: 1.2 }, r: { IN: 1.3 } },
       plus: ['Country Broadcaster', '+2 unity; +2 Political Power a turn; NSW and rural gains +25%; provincial gains +20%.'],
       minus: ['State-Politics Newcomer', 'Setbacks in Victoria and WA hit 20% harder; inner-metro setbacks hit 30% harder. State-politics tag: your gains land 40% weaker and setbacks hit 67% harder.'] },
-    [1, 'Launch in Dubbo and Orange with a plain-speaking regional roads, health and cost-of-living blitz.', 'Saunders launches in central-west NSW', { s: { NSW: 1.1 }, r: { RUR: 1.0, PROV: 0.7 }, m: 1 }, 'COST_OF_LIVING'],
+    [1, 'Give a plain-speaking speech on regional roads, health and the cost of living.', 'Saunders pitches the central west', { s: { NSW: 1.1 }, r: { RUR: 1.0, PROV: 0.7 }, m: 1 }, 'COST_OF_LIVING'],
     [4, 'Spend too much debate time fighting NSW state politics while interstate voters ask who you are.', 'Saunders gets stuck on NSW state rows', ['m', 3, { s: { NSW: 0.9 }, o: 0.3 }, { s: { VIC: -0.7, QLD: -0.6 }, o: -0.8, m: -2 }]],
     ['Reclaiming Calare from the Crossbench', 'Country independents argue the Nationals stopped listening to central-west communities. Your own seat battle is the test.', 'COST_OF_LIVING', [
       E('Guarantee dedicated regional road and hospital funding audited by local councils.', 'Saunders guarantees audited regional grants', { s: { NSW: 0.7 }, r: { RUR: 0.9 }, pact: 4 }),
@@ -486,7 +486,7 @@
       neg: { all: 1.11, r: { RUR: 1.3 }, tag: { CRISIS: 1.2 } },
       plus: ['Fresh Victorian Organiser', '+4 unity; +2 Political Power a turn; climate and Victoria gains +25%; inner-metro +20%.'],
       minus: ['Low National Profile', 'Rural setbacks hit 30% harder; crisis setbacks hit 20% harder. Overnight-newcomer risk: your gains land 10% weaker and setbacks hit 11% harder.'] },
-    [1, 'Launch in inner Melbourne with young parents and climate volunteers promising free childcare and clean energy.', 'Hodgins-May launches in inner Melbourne', { s: { VIC: 1.1 }, r: { IN: 0.9, OUT: 0.4 }, m: 1 }, 'CLIMATE'],
+    [1, 'Bring young parents and climate volunteers on stage, and promise free childcare and clean energy.', 'Hodgins-May launches with young parents', { s: { VIC: 1.1 }, r: { IN: 0.9, OUT: 0.4 }, m: 1 }, 'CLIMATE'],
     [4, 'Spend the debate reciting party-platform slogans instead of landing a sharp contrast with Labor.', 'Hodgins-May sticks too closely to party script', ['d', 3, { o: 0.4, u: 3 }, { o: -0.9, m: -2 }]],
     ['Free Early Learning and Climate Law', 'Families in inner Melbourne and Brisbane want free childcare and tougher emissions laws, while Labor warns both blow the budget.', 'CLIMATE', [
       E('Pay for free universal childcare by ending diesel fuel rebates for miners.', 'Hodgins-May funds childcare from fuel rebates', { o: 0.6, r: { IN: 0.8, OUT: 0.5, RUR: -0.5 } }),
@@ -500,7 +500,7 @@
       neg: { all: 1.05, r: { OUT: 1.3, RUR: 1.35 } },
       plus: ['Door-Knocking Dynamo', 'Debate skill 2; +3 Political Power a turn; housing +35%, inner-metro +30% and Queensland +25%.'],
       minus: ['Obstruction Backlash', 'Starts with 4 less unity; outer-suburban setbacks hit 30% harder; rural setbacks hit 35% harder. Brisbane-bubble remove: your gains land 5% weaker and setbacks hit 5% harder.'] },
-    [1, 'Launch on the streets of south Brisbane with thousands of renters demanding a rent freeze and a public developer.', 'Chandler-Mather rallies renters in Brisbane', { s: { QLD: 1.2 }, r: { IN: 1.1 }, m: 2 }, 'HOUSING'],
+    [1, 'Bring thousands of renters into the hall to demand a rent freeze and a public developer.', 'Chandler-Mather rallies renters', { s: { QLD: 1.2 }, r: { IN: 1.1 }, m: 2 }, 'HOUSING'],
     [3, 'Refuse to budge on a federal housing bill in the Senate while Labor runs ads accusing you of blocking homes.', 'Chandler-Mather digs in on housing standoff', ['m', 3, { r: { IN: 1.0 }, m: 2 }, { o: -1.1, r: { OUT: -1.0 }, u: -4 }], 'HOUSING'],
     ['The Rent-Freeze Battle', 'Labor points out you lost Griffith in 2025 after months of Senate housing standoffs. Renters still love the fight; homeowners are wary.', 'HOUSING', [
       E('Double down on a national two-year rent cap and a public home builder.', 'Chandler-Mather doubles down on rent caps', { r: { IN: 1.0, OUT: -0.3 }, m: 2 }, 'supply+'),
@@ -528,7 +528,7 @@
       neg: { all: 1.05, r: { RUR: 1.35, OUT: 1.25 } },
       plus: ['Climate-Architect Tenacity', '+2 Political Power a turn; climate choices and Tasmania gains land 35% harder.'],
       minus: ['Hard-Line Carbon Baggage', 'Rural setbacks hit 35% harder; outer-suburban setbacks hit 25% harder. Out-of-time distance: your gains land 5% weaker and setbacks hit 5% harder.'] },
-    [1, 'Launch in Hobart demanding an immediate end to native-forest logging and a legislated carbon budget.', 'Milne launches in Hobart on forests and climate', { s: { TAS: 1.4 }, r: { IN: 0.8 }, m: 1 }, 'CLIMATE'],
+    [1, 'Demand an immediate end to native-forest logging and a legislated carbon budget.', 'Milne launches on forests and climate', { s: { TAS: 1.4 }, r: { IN: 0.8 }, m: 1 }, 'CLIMATE'],
     [2, 'Insist at the costings launch on bringing back a fixed-price carbon tax with zero industry exemptions.', 'Milne calls for a fixed carbon tax', ['d', 3, { r: { IN: 0.8 }, o: 0.4 }, { o: -1.1, r: { OUT: -1.0, RUR: -0.9 }, m: -2 }], 'CLIMATE', 'tax+'],
     ['The Climate Emergency Pitch', 'Severe bushfires and marine heatwaves put climate back on the front page. Opponents warn your targets will hit regional jobs.', 'CLIMATE', [
       E('Fund a massive clean-manufacturing transition package for regional timber and coal towns.', 'Milne backs regional clean-industry jobs', { o: 0.5, r: { PROV: 0.6, IN: 0.5 } }),

@@ -161,7 +161,7 @@
       plus: ['Broad-church discipline', 'Debate skill 3; +8 unity (+0.5 a turn); +3 Political Power a turn; economy and security +25%; One Nation preferences +4.'],
       minus: ['Inner-city headwind', 'Inner-metro setbacks hit 30% harder; teal-seat preferences 2 points weaker. GST-ghost drag: your gains land 5% weaker and setbacks hit 5% harder.']
     },
-    [1, 'Launch in outer-suburban Sydney with a promise of lower interest rates, strong borders and family tax relief.', 'Howard rallies the outer-suburban battlers', { r: { OUT: 1.3, PROV: 0.5 }, m: 2 }, 'COST_OF_LIVING'],
+    [1, 'Promise lower interest rates, strong borders and family tax relief to the outer suburbs.', 'Howard rallies the outer-suburban battlers', { r: { OUT: 1.3, PROV: 0.5 }, m: 2 }, 'COST_OF_LIVING'],
     [2, 'Dust off a sweeping workplace deregulation overhaul in the middle of the costings launch.', 'Howard revives workplace deregulation', ['d', 3, { o: 0.6, r: { OUT: 0.5 } }, { o: -1.2, r: { OUT: -1.1 }, m: -3 }], 'IR'],
     ['The Broad Church', 'Conservatives want a tougher line on energy and migration; urban moderates warn the inner cities are slipping away.', 'ECONOMY', [
       E('Unite both wings behind an interest-rate and small-business crusade.', 'Howard unites the broad church on rates', { r: { OUT: 0.9 }, u: 6, m: 1 }),
@@ -192,7 +192,7 @@
       plus: ['It’s Time wave', 'Debate skill 3; +3 Political Power a turn; health and housing choices land 30% harder.'],
       minus: ['Supply and inflation', 'Starts with 4 less unity; economy (+30%), tax (+25%) and cost-of-living (+20%) setbacks hit harder. Dismissal shadow: your gains land 5% weaker and setbacks hit 5% harder.']
     },
-    [1, 'Pack Blacktown Civic Centre and unveil a sweeping nation-building program for cities, health and universities.', 'Whitlam’s Blacktown rally electrifies the suburbs', { r: { OUT: 1.2, IN: 0.8 }, m: 3 }, 'HOUSING', 'spending+'],
+    [1, 'Unveil a sweeping nation-building program for cities, health and universities.', 'Whitlam’s nation-building speech electrifies the suburbs', { r: { OUT: 1.2, IN: 0.8 }, m: 3 }, 'HOUSING', 'spending+'],
     [2, 'Dismiss the Treasury costings warnings and promise to crash through with bold borrowing.', 'Whitlam vows to crash through on spending', ['m', 3, { o: 0.8, m: 3 }, { o: -1.4, m: -3, u: -6 }], 'ECONOMY', 'spending+'],
     ['Crash Through or Crash', 'Treasury warns your reform agenda will widen the deficit. Your base wants Medicare, dental and public housing all at once.', 'HEALTH', [
       E('Fund universal dental, free TAFE and a public housing blitz together.', 'Whitlam launches a sweeping social package', { r: { OUT: 0.9, IN: 0.7 }, m: 2, ledger: 12 }, 'spending+'),
@@ -254,7 +254,7 @@
       plus: ['Akubra juggernaut', '150-seat KAP field; +4 Political Power a turn; energy, cost-of-living and regional gains land harder. Bush-battler theatre: your gains land 10% harder and setbacks hit 9% softer.'],
       minus: ['One seat to 76+', '76-seat goal from Kennedy; unity drifts down 1 a turn; inner-metro and scandal setbacks hit 30–35% harder.']
     },
-    [1, 'Launch in Mount Isa under an Akubra banner: unveil a 150-seat Katter’s Australian Party crusade to take Canberra.', 'Katter launches 150-seat crusade from Mount Isa', { o: 2.2, s: { QLD: 3.5 }, r: { RUR: 2.2, PROV: 1.6 }, m: 3 }, 'ECONOMY'],
+    [1, 'Stand under an Akubra banner and unveil a 150-seat crusade to take Canberra.', 'Katter launches 150-seat crusade', { o: 2.2, s: { QLD: 3.5 }, r: { RUR: 2.2, PROV: 1.6 }, m: 3 }, 'ECONOMY'],
     [4, 'Spend half your leaders’ debate time pivoting from tax brackets straight to crocodile attacks in North Queensland.', 'Katter pivots the national debate to crocodiles', ['m', 3, { o: 2.4, m: 3, s: { QLD: 2.5 } }, { o: -1.6, r: { IN: -1.8 }, m: -3 }]],
     ['The Crocodile Clip', 'A fiery doorstop rant goes viral worldwide overnight. City commentators call it unhinged; regional talkback lights up.', 'CRISIS', [
       G('Double down in the Akubra and pivot straight to supermarket prices and fuel.', 'Katter turns viral rant into cost-of-living gold', 'm', 2, { o: 2.0, r: { OUT: 1.4, RUR: 1.8 }, m: 2 }, { o: -1.1, r: { IN: -1.2 }, m: -2 }),
@@ -343,7 +343,7 @@
       plus: ['Light on the Hill', 'Debate skill 2; +6 unity; +3 Political Power a turn; workplace +30%, housing, provincial and outer-suburban +25%.'],
       minus: ['Big-state backlash', 'Tax setbacks hit 30% harder; inner-metro setbacks hit 25% harder. Postwar-fatigue drag: your gains land 10% weaker and setbacks hit 11% harder.']
     },
-    [1, 'Launch in Bathurst with a post-war nation-building pitch: public housing, local car and rail factories, and full employment.', 'Chifley launches nation-building pitch in Bathurst', { r: { PROV: 1.1, OUT: 1.0 }, s: { NSW: 0.9 }, m: 2 }, 'HOUSING'],
+    [1, 'Make a post-war nation-building pitch: public housing, local car and rail factories, and full employment.', 'Chifley launches nation-building pitch', { r: { PROV: 1.1, OUT: 1.0 }, s: { NSW: 0.9 }, m: 2 }, 'HOUSING'],
     [2, 'Propose taking one of the major retail banks into public ownership during the costings launch.', 'Chifley floats public bank ownership at costings', ['d', 4, { r: { OUT: 0.8 }, o: 0.5 }, { o: -1.4, r: { IN: -1.1, OUT: -0.9 }, m: -3 }], 'ECONOMY'],
     ['The Snowy-Scale Nation-Building Fund', 'Economists warn that giant public infrastructure schemes risk overheating inflation, while regional towns cheer.', 'ECONOMY', [
       E('Fund a modern Snowy-scale hydro, rail and public-housing authority.', 'Chifley launches modern nation-building authority', { r: { PROV: 0.9, OUT: 0.8 }, m: 2, ledger: 10 }, 'spending+'),
@@ -374,7 +374,7 @@
       plus: ['Broad-shoulder Liberalism', 'Debate skill 2; +6 unity; +3 Political Power a turn; security and rural gains +25%; teal preferences +4.'],
       minus: ['1975 backlash', 'Workplace setbacks hit 25% harder; cost-of-living setbacks hit 20% harder. Aloof-patrician problem: your gains land 15% weaker and setbacks hit 18% harder.']
     },
-    [1, 'Launch in western Victoria with a disciplined pitch uniting country heartlands, multicultural Australia and fiscal restraint.', 'Fraser unites country and city liberals', { r: { RUR: 0.9, IN: 0.8 }, s: { VIC: 1.0 }, m: 2 }, 'ECONOMY'],
+    [1, 'Give a disciplined speech uniting country heartlands, multicultural Australia and fiscal restraint.', 'Fraser unites country and city liberals', { r: { RUR: 0.9, IN: 0.8 }, s: { VIC: 1.0 }, m: 2 }, 'ECONOMY'],
     [4, 'Tell struggling mortgage holders in the leaders’ debate that life was never meant to be easy.', 'Fraser revives his sternest line in the debate', ['d', 4, { o: 0.6, m: 2 }, { o: -1.3, r: { OUT: -1.2 }, m: -3 }], 'COST_OF_LIVING'],
     ['Multiculturalism and the Liberal Right', 'Your record on refugees, SBS and anti-apartheid diplomacy thrills moderate suburbs, while hard-right MPs urge a tougher populist line.', 'NATIONAL_SECURITY', [
       E('Defend multicultural Australia proudly alongside firm budget and border discipline.', 'Fraser defends multicultural Liberalism', { r: { IN: 0.9, OUT: 0.5 }, pf: { ind: 2 }, u: -3 }),
@@ -436,7 +436,7 @@
       plus: ['Modernising optimism', 'Debate skill 2; +6 unity; +3 Political Power a turn; inner-metro +30% and economy +25%; teal preferences +4.'],
       minus: ['Alliance scrutiny', 'Security setbacks hit 20% harder; rural setbacks hit 15% harder.']
     },
-    [1, 'Launch in inner Melbourne with an optimistic pitch on Asian trade, modern currency and opening Australia to the world.', 'Holt pitches modern trade and optimism', { s: { VIC: 1.1 }, r: { IN: 1.0, OUT: 0.5 }, m: 2 }, 'ECONOMY'],
+    [1, 'Give an optimistic speech on Asian trade, modern currency and opening Australia to the world.', 'Holt pitches modern trade and optimism', { s: { VIC: 1.1 }, r: { IN: 1.0, OUT: 0.5 }, m: 2 }, 'ECONOMY'],
     [4, 'Declare unreserved, unconditional backing for Washington in every global flashpoint during the debate.', 'Holt revives an all-the-way alliance line', ['d', 3, { o: 0.5, r: { OUT: 0.4 } }, { o: -1.1, r: { IN: -1.0 }, m: -2 }], 'NATIONAL_SECURITY'],
     ['Rebuilding Melbourne’s Blue Ribbon', 'Inner-Melbourne seats have drifted away to Labor, teals and the Greens. Your sunny, reformist brand is built for bayside suburbs.', 'ECONOMY', [
       E('Campaign on trade openness, small-business innovation and multicultural inclusion.', 'Holt campaigns on open trade and inclusion', { r: { IN: 0.9, OUT: 0.4 }, s: { VIC: 0.7 } }),
@@ -467,7 +467,7 @@
       plus: ['Black Jack authority', 'Debate skill 2; +4 unity; +3 Political Power a turn; rural +40% and provincial +30%; One Nation preferences +3.'],
       minus: ['Protectionist city clash', 'Inner-metro setbacks hit 40% harder. Country-party obstinacy: your gains land 25% weaker and setbacks hit 33% harder.']
     },
-    [1, 'Launch in the Goulburn Valley vowing to protect Australian farms, local factories and regional towns from foreign dumping.', 'McEwen launches protectionist crusade in Victoria', { r: { RUR: 1.4, PROV: 1.0 }, s: { VIC: 0.9 }, m: 2 }, 'ECONOMY'],
+    [1, 'Vow to protect Australian farms, local factories and regional towns from foreign dumping.', 'McEwen launches protectionist crusade', { r: { RUR: 1.4, PROV: 1.0 }, s: { VIC: 0.9 }, m: 2 }, 'ECONOMY'],
     [2, 'Unveil a sweeping wall of tariffs on imported goods at the costings launch while city retailers panic.', 'McEwen proposes sweeping import tariffs', ['d', 4, { r: { RUR: 1.2, PROV: 0.9 }, n: { ONP: -0.7 } }, { o: -1.3, r: { IN: -1.3 }, pact: -10 }], 'ECONOMY'],
     ['The Coalition Iron Fist', 'Liberal free-traders in Sydney and Melbourne revolt over your industry subsidies and tariff shields.', 'ECONOMY', [
       E('Stand your ground on regional manufacturing while offering urban small-business tax cuts.', 'McEwen pairs regional shields with metro tax cuts', { r: { RUR: 0.9, OUT: 0.6 }, pact: 5 }),
@@ -498,7 +498,7 @@
       plus: ['Coalition architect', 'Debate skill 2; +6 unity (+0.5 a turn); +3 Political Power a turn; rural +35%, provincial and NSW +25%; One Nation preferences +3.'],
       minus: ['Inner-city distance', 'Inner-metro setbacks hit 30% harder. Junior-partner squeeze: your gains land 25% weaker and setbacks hit 33% harder.']
     },
-    [1, 'Launch in Murwillumbah calling for practical energy security, regional exports and a rock-solid Coalition partnership.', 'Anthony launches Coalition unity pitch on the North Coast', { s: { NSW: 1.1 }, r: { RUR: 1.1, PROV: 0.8 }, pact: 6, m: 1 }, 'ENERGY'],
+    [1, 'Call for practical energy security, regional exports and a rock-solid Coalition partnership.', 'Anthony launches Coalition unity pitch', { s: { NSW: 1.1 }, r: { RUR: 1.1, PROV: 0.8 }, pact: 6, m: 1 }, 'ENERGY'],
     [4, 'Back big resource exports in the debate without offering a single line for inner-city climate voters.', 'Anthony brushes off inner-city climate questions', ['d', 3, { r: { RUR: 1.0, PROV: 0.6 } }, { o: -1.0, r: { IN: -1.1 }, m: -2 }], 'CLIMATE'],
     ['Holding the Coalition Together', 'Modern Nationals want louder independence while city Liberals fear losing teal seats. You mastered this balance for thirteen years.', 'ECONOMY', [
       E('Draft a formal ten-point Coalition charter protecting both regional and urban priorities.', 'Anthony locks in a ten-point Coalition charter', { o: 0.5, r: { RUR: 0.6, OUT: 0.5 }, pact: 8, u: 4 }),
@@ -529,7 +529,7 @@
       plus: ['Two-Minute Tim', 'Debate skill 2; +6 unity (+0.5 a turn); +3 Political Power a turn; rural +35% and provincial +30%; teal preferences +3.'],
       minus: ['Rural flank test', 'Crisis setbacks hit 20% harder. Small-party ceiling: your gains land 30% weaker and setbacks hit 43% harder.']
     },
-    [1, 'Launch on a regional train platform in Albury with an Akubra and a blueprint for fast rail, trade and country towns.', 'Fischer launches fast-rail campaign in Albury', { r: { RUR: 1.1, PROV: 1.1 }, s: { NSW: 0.8 }, pact: 6, m: 2 }, 'ECONOMY'],
+    [1, 'Put on the Akubra and unveil a blueprint for fast rail, trade and country towns.', 'Fischer launches fast-rail campaign', { r: { RUR: 1.1, PROV: 1.1 }, s: { NSW: 0.8 }, pact: 6, m: 2 }, 'ECONOMY'],
     [3, 'Spend an entire mid-campaign media doorstop debating regional rail timetables while cost-of-living headlines roll on.', 'Fischer gets sidetracked on train timetables', ['m', 3, { r: { PROV: 0.8 }, m: 2 }, { o: -0.9, r: { OUT: -0.7 }, m: -2 }]],
     ['Standing Up to Populism in the Bush', 'One Nation is surging across regional Queensland and NSW, attacking your past support for tough national gun laws.', 'NATIONAL_SECURITY', [
       E('Stand squarely behind public safety and tell country towns the Nationals fight for real results, not slogans.', 'Fischer stands firm on safety and delivery', { o: 0.6, r: { IN: 0.6, PROV: 0.6 }, pact: 6, m: 1 }),
@@ -560,7 +560,7 @@
       plus: ['Joh for Canberra', 'Debate skill 2; +3 Political Power a turn; Queensland +45%, rural +35% and tax +30%; One Nation preferences +4.'],
       minus: ['Southern and Coalition chaos', 'Starts with 6 less unity (−0.5 a turn); inner-metro +45%, crisis +30% and Victoria +25%; teal preferences 3 points weaker. Gerrymander baggage: your gains land 5% weaker and setbacks hit 5% harder.']
     },
-    [1, 'Launch in Kingaroy with a flat-25%-tax crusade, zero death duties and an all-out war on Canberra red tape.', 'Bjelke-Petersen launches flat-tax crusade from Kingaroy', { s: { QLD: 1.8 }, r: { RUR: 1.3, OUT: 0.6 }, n: { ONP: -1.0 }, m: 2 }, 'TAX'],
+    [1, 'Declare a flat-25%-tax crusade, zero death duties and all-out war on Canberra red tape.', 'Bjelke-Petersen launches flat-tax crusade', { s: { QLD: 1.8 }, r: { RUR: 1.3, OUT: 0.6 }, n: { ONP: -1.0 }, m: 2 }, 'TAX'],
     [4, 'Tell journalists during the debate not to worry about the detail and feed them vague slogans.', 'Bjelke-Petersen’s “don’t you worry about that” backfires', ['m', 3, { s: { QLD: 1.2 }, m: 2 }, { o: -1.4, r: { IN: -1.3 }, s: { VIC: -1.1 }, m: -3 }]],
     ['The Flat-Tax Storm', 'Economists and southern Liberals warn a 25% flat tax blows a hole in the budget and wrecks Coalition discipline.', 'TAX', [
       E('Go all in on the flat-tax pitch and dare Canberra economists to stop you.', 'Bjelke-Petersen doubles down on flat tax', { s: { QLD: 1.2 }, r: { RUR: 1.1 }, n: { ONP: -0.9 }, pact: -10, m: 2 }, 'tax-'),
@@ -591,7 +591,7 @@
       plus: ['Keep the bastards honest', '150-seat Democrats field; Debate skill 3; +4 Political Power a turn; economy, tax, cost-of-living and metro gains land harder. Balance-of-power broker’s brand: your gains land 5% harder and setbacks hit 5% softer.'],
       minus: ['By-election, then 76+', 'Hotham by-election first; unity drifts down 0.5 a turn; crisis and rural setbacks hit 35–40% harder.']
     },
-    [1, 'Pack Melbourne Town Hall and relaunch the Australian Democrats nationwide with one promise: keep the bastards honest.', 'Chipp packs Melbourne Town Hall for national relaunch', { o: 2.6, s: { VIC: 2.4, SA: 2.0 }, r: { IN: 2.4, OUT: 1.8 }, m: 3 }, 'ECONOMY'],
+    [1, 'Relaunch the Australian Democrats nationwide with one promise: keep the bastards honest.', 'Chipp relaunches the Democrats', { o: 2.6, s: { VIC: 2.4, SA: 2.0 }, r: { IN: 2.4, OUT: 1.8 }, m: 3 }, 'ECONOMY'],
     [4, 'Turn the leaders’ debate into a scathing roast of both major-party machines, daring voters to walk out on two-party politics.', 'Chipp tears into both major-party machines live', ['d', 3, { o: 2.8, n: { ALP: -1.4, LNP: -1.4 }, m: 3 }, { o: -1.5, r: { OUT: -1.3 }, m: -3 }]],
     ['The Broad Middle Revolt', 'Disillusioned Liberal moderates and frustrated Labor voters are flooding Democrat town halls, but activists argue over whether to lean left or stay strictly centrist.', 'ECONOMY', [
       E('Hold the pragmatic centre: clean politics, small-business fairness and climate sanity.', 'Chipp plants the Democrats firmly in the centre', { o: 2.4, r: { IN: 2.0, OUT: 1.8 }, u: 6, m: 2 }),
@@ -618,7 +618,7 @@
       plus: ['Next-generation Democrats', '150-seat Democrats field; Debate skill 3; +4 Political Power a turn; SA +40%, inner-metro +35% and climate +30%.'],
       minus: ['By-election, then 76+', 'Boothby by-election first; unity drifts down 0.5 a turn; tax and rural setbacks hit 35–40% harder.']
     },
-    [1, 'Launch in Adelaide with students, young families and teal-belt defectors: paid parental leave, clean energy and truth in advertising.', 'Stott Despoja launches Democrats revival in Adelaide', { o: 2.6, s: { SA: 3.4, VIC: 1.8 }, r: { IN: 2.5, OUT: 1.6 }, m: 3 }, 'CLIMATE'],
+    [1, 'Promise students and young families paid parental leave, clean energy and truth in advertising.', 'Stott Despoja launches Democrats revival', { o: 2.6, s: { SA: 3.4, VIC: 1.8 }, r: { IN: 2.5, OUT: 1.6 }, m: 3 }, 'CLIMATE'],
     [2, 'Face a hostile press pack at the costings launch asking whether the Democrats would ever strike another GST-style deal.', 'Stott Despoja confronts the ghost of the 1999 GST deal', ['d', 3, { o: 2.5, r: { IN: 2.0, OUT: 1.4 }, m: 3 }, { o: -1.6, u: -6, m: -3 }], 'TAX'],
     ['The Doc Martens Comeback', 'Social media lights up as young voters discover the Democrats’ record on HECS, paid parental leave and privacy, while old-guard critics warn of party splits.', 'HOUSING', [
       E('Unveil a flagship youth package: HECS relief, paid parental leave and renters’ rights.', 'Stott Despoja unveils flagship generational package', { o: 2.4, r: { IN: 2.2, OUT: 1.8 }, m: 2 }),

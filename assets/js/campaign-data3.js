@@ -181,7 +181,7 @@
   const LO = [
     { mile: 3, only: 'david_shoebridge', x: 'Turn the mid-campaign showcase into a renters’ manifesto: a freeze, a cap and a national renters’ commissioner.', tag: 'HOUSING', e: { r: { IN: { GRN: 1.6 }, OUT: { GRN: 0.5 } }, m: 1 }, h: 'Shoebridge’s renters’ manifesto' },
     { mile: 4, only: 'david_shoebridge', cursed: true, x: 'Open the debate by calling for an end to negative gearing, the tax cuts and private-school funding, all at once.', st: 'tax+', rng: { k: 'd', min: 3, ok: { o: 0.6, m: 2 }, no: { o: -0.8, r: { OUT: -1 }, m: -2 } }, h: 'Shoebridge goes for everything at once' },
-    { mile: 1, only: 'zali_steggall', x: 'Launch on Manly beach with every sitting teal: a movement, not a party.', e: { r: { IN: { IND: 1.4 } }, m: 2, u: 3 }, h: 'The teals launch together on Manly beach' },
+    { mile: 1, only: 'zali_steggall', x: 'Bring every sitting teal on stage: a movement, not a party.', e: { r: { IN: { IND: 1.4 } }, m: 2, u: 3 }, h: 'The teals launch together' },
     { mile: 5, only: 'zali_steggall', cursed: true, x: 'Announce on election eve which side you would back in a hung parliament.', rng: { k: 'm', min: 2, ok: { r: { IN: { IND: 0.8 } }, m: 2 }, no: { r: { IN: { IND: -1.2 } }, m: -3 } }, h: 'Steggall picks a side on election eve' },
     { mile: 2, only: 'allegra_spender', x: 'Release a fully costed tax-reform plan: the economist’s case for change.', e: { o: 0.7, pp: 5, f: ['PASSED_PBO_CLEAN'] }, h: 'Spender’s tax plan adds up' },
     { mile: 3, only: 'allegra_spender', cursed: true, x: 'Back a broader GST as the price of income-tax relief.', tag: 'TAX', rng: { k: 'd', min: 3, ok: { o: 0.5, r: { IN: 0.8 } }, no: { o: -1, r: { OUT: -1 }, m: -2 } }, h: 'Spender backs a broader GST' }
