@@ -1292,6 +1292,7 @@ function chamber(){
     ch.addEventListener('click',e=>{const i=seatAt2(e);if(i>=0){sel=i;render();if(e.pointerType!=='mouse'){showTip(i,e.clientX,e.clientY,'chtip','chwrap');clearTimeout(window._ct);window._ct=setTimeout(hide,4000);}}});}
   rects.forEach((el,k)=>{const f=fills[k];if(prev[k]!==f){el.style.transitionDelay=(ANIM&&prev.length?Math.min(k*4,500):0)+'ms';el.style.fill=f;}});
   ch._fills=fills;
+  if(HLG!=null){rects.forEach(e=>e.classList.toggle('hlon',e.dataset.i>=0&&hlMatch(+e.dataset.i)));ch.classList.add('hl');}else ch.classList.remove('hl');
   ch.querySelector('#chlab').innerHTML=lbl('Speaker',23,cy+22,'middle')
     +lbl(c[gov]>0?'Government: '+P[gov].n+' '+c[gov]:'Government',x0,cy+gap+rows*st+14)+lbl(c[opp]>0?'Opposition: '+P[opp].n+' '+c[opp]:'Opposition',x0,cy-gap-rows*st-6)
     +lbl('Crossbench '+crossSeats.length,cx+gap+rowsA*st+6,cy+4,'start');
@@ -1432,10 +1433,20 @@ function hatch(c,blank){const svg=$('mapsvg');let d=svg.querySelector('#hatchdef
 // the map legend: hover or tap a party to light up every seat it holds
 let HLG=null,RIPPLE=0;
 function hlMatch(i){const w=REPLAY?(REPLAY.done.has(i)?REPLAY.R0.likely[i]:REPLAY.lead.get(i)):R.likely[i];if(w==null)return false;return w===HLG||(HLG===1&&!SPLIT&&w===NATI);}
-function setHL(g){HLG=g;$('mapsvg').querySelectorAll('.cell').forEach(e=>e.classList.toggle('hlon',g!=null&&hlMatch(+e.dataset.i)));$('mapsvg').classList.toggle('hl',g!=null);document.querySelectorAll('#legend [data-g]').forEach(x=>x.classList.toggle('on',g!=null&&+x.dataset.g===g));}
-{const lg=$('legend');if(lg){lg.addEventListener('mouseover',e=>{const x=e.target.closest('[data-g]');if(x)setHL(+x.dataset.g);});lg.addEventListener('mouseleave',()=>setHL(null));
-  lg.addEventListener('focusin',e=>{const x=e.target.closest('[data-g]');if(x)setHL(+x.dataset.g);});lg.addEventListener('focusout',()=>setHL(null));
-  lg.addEventListener('click',e=>{const x=e.target.closest('[data-g]');if(!x)return;const g=+x.dataset.g;setHL(HLG===g?null:g);});}}
+// one party picked in the legend: every other seat greys out on the map and the seating chart.
+// A tap or click pins the choice; hover and keyboard focus only preview it while nothing is pinned.
+let HLPIN=null;
+function setHL(g){HLG=g;$('mapsvg').querySelectorAll('.cell').forEach(e=>e.classList.toggle('hlon',g!=null&&hlMatch(+e.dataset.i)));$('mapsvg').classList.toggle('hl',g!=null);
+  const ch=$('chamber');if(ch){ch.querySelectorAll('#chseats rect').forEach(e=>e.classList.toggle('hlon',g!=null&&e.dataset.i>=0&&hlMatch(+e.dataset.i)));ch.classList.toggle('hl',g!=null);}
+  document.querySelectorAll('#legend [data-g]').forEach(x=>{const on=g!=null&&+x.dataset.g===g;x.classList.toggle('on',on);x.setAttribute('aria-pressed',HLPIN!=null&&on);});
+  const lg=$('legend');if(lg)lg.classList.toggle('pinned',HLPIN!=null);}
+{const lg=$('legend');if(lg){const fine=()=>matchMedia('(hover:hover)').matches;
+  lg.addEventListener('mouseover',e=>{if(HLPIN!=null||!fine())return;const x=e.target.closest('[data-g]');if(x)setHL(+x.dataset.g);});
+  lg.addEventListener('mouseleave',()=>{if(HLPIN==null)setHL(null);});
+  lg.addEventListener('focusin',e=>{if(HLPIN!=null)return;const x=e.target.closest('[data-g]');if(x&&e.target.matches(':focus-visible'))setHL(+x.dataset.g);});
+  lg.addEventListener('focusout',()=>{if(HLPIN==null)setHL(null);});
+  lg.addEventListener('click',e=>{const x=e.target.closest('[data-g]');if(!x)return;const g=+x.dataset.g;HLPIN=HLPIN===g?null:g;setHL(HLPIN);});
+  lg.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const x=e.target.closest('[data-g]');if(!x)return;e.preventDefault();x.click();});}}
 // a ring spreads across the map when a run with events lands
 function mapRipple(){if(!ANIM)return;const m=$('map');if(!m)return;const r=document.createElement('span');r.className='map-ripple';r.setAttribute('aria-hidden','true');r.innerHTML='<i></i><i></i><i></i>';m.appendChild(r);setTimeout(()=>r.remove(),2200);}
 function drawMap(){
