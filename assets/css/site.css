@@ -1632,34 +1632,21 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 @container (max-height:128px){.cm-res{gap:3px}.chmini .mpic.cm-pic{width:40px;height:50px}.cm-pw{width:40px}.cm-id h3{font-size:1.1rem}}
 /* How the Count Went beside How 2025 Actually Went when the seat card is wide enough */
 @container (min-width:700px){.ccpair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:start}.ccpair>:only-child{grid-column:1/-1}}
-/* paired counts share rows: headings, note, chart, flags and "Step by Step" line up across both */
+/* paired counts share rows: headings, charts, flags and "Step by Step" line up across both */
 @container (min-width:700px){
-  .ccpair:has(>.dopreal){grid-template-rows:auto auto auto auto auto}
-  .ccpair>.bars.ccount{display:grid;grid-template-rows:subgrid;grid-row:1/span 5;row-gap:0;align-content:start;margin-top:0}
+  .ccpair:has(>.dopreal){grid-template-rows:auto auto auto auto}
+  .ccpair>.bars.ccount{display:grid;grid-template-rows:subgrid;grid-row:1/span 4;row-gap:0;align-content:start;margin-top:0}
   .ccpair>.bars>strong{grid-row:1}
-  .ccpair>.dopreal>p.status{grid-row:2}
-  .ccpair>.ccount:not(.dopreal)>:nth-child(2){grid-row:3}
-  .ccpair>.dopreal>:nth-child(3){grid-row:3}
-  .ccpair>.dopreal>ul.dopflags{grid-row:4}
-  .ccpair>.bars>details.ccsteps{grid-row:5;align-self:start}
+  .ccpair>.bars>:nth-child(2){grid-row:2}
+  .ccpair>.dopreal>ul.dopflags{grid-row:3}
+  .ccpair>.bars>details.ccsteps{grid-row:4;align-self:start}
 }
-/* seat snapshot: identical geometry empty or filled, centred, and animated in */
-@media (min-width:861px){
-  #legend{min-height:150px}
-  .chmini{justify-content:center;gap:8px}
-  .cm-foot{margin-top:0;padding-top:0}
-  .chmini .cm-id{min-height:60px;justify-content:center}
-}
-.chmini .seat-result-bar i{transition:width .7s cubic-bezier(.2,.8,.2,1)}
-.chmini .cm-a,.chmini .cm-b,.chmini .cm-c{animation:cmin .45s cubic-bezier(.2,.8,.2,1) both}
-.chmini .cm-b{animation-delay:.06s}.chmini .cm-c{animation-delay:.12s}
-@keyframes cmin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.chmini .cm-pic img,.chmini .cm-pic svg{animation:cmpic .5s ease both}
-@keyframes cmpic{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
-.cm-lost .cm-pic img,.cm-lost .cm-pic svg{animation-name:cmgrey}
-@keyframes cmgrey{from{opacity:1;filter:none}to{opacity:.5;filter:grayscale(1) contrast(.9) brightness(1.05)}}
-.cm-stamp{animation:cmstamp .45s .3s cubic-bezier(.2,1.4,.4,1) both}
-@keyframes cmstamp{from{opacity:0;transform:translate(-50%,-50%) rotate(-16deg) scale(1.9)}to{opacity:.92;transform:translate(-50%,-50%) rotate(-16deg) scale(1)}}
-.cm-empty .cm-note,.cm-empty .cm-two span{color:var(--muted);opacity:.6}
-.cm-empty .cm-go{opacity:.35;pointer-events:none}
-@media (prefers-reduced-motion:reduce){.chmini *{animation:none!important;transition:none!important}}
+.seat-fold>.ccpair{margin-top:20px}
+.vtype .vtlede{margin:4px 0 10px;font:italic .92rem/1.45 var(--body);color:var(--muted)}
+.vtfacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:0 0 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.vtfacts>div{padding:10px 12px 10px 0;display:flex;flex-direction:column;gap:3px}
+.vtfacts>div+div{padding-left:12px;border-left:1px solid var(--line)}
+.vtfacts dt{font:600 .62rem/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.vtfacts dd{margin:0;font:700 1.02rem/1.25 var(--display)}
+.vtfacts small{font:.74rem/1.35 var(--body);color:var(--muted)}
+@container (max-width:520px){.vtfacts{grid-template-columns:1fr}.vtfacts>div+div{padding-left:0;border-left:0;border-top:1px solid var(--line)}}
