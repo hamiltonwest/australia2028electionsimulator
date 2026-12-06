@@ -167,17 +167,30 @@
     { x: `Make a local infrastructure promise tailored to ${n}.`, e: { seat: { [n]: 1.8 }, pp: -10 }, h: `${n} gets its own promise` },
     { x: `Write ${n} off and move the money to seats you can win.`, e: { seat: { [n]: -1.5 }, pp: 12 }, h: `${n} quietly written off` }] }));
 
-  // state spillover
+  // state spillover: a fight in one state that the federal campaign cannot dodge. One answer from the left, one from the centre, one from the right
+  const SO = (x, lean, e, h) => ({ x, lean, e, h });
   [
-    ['NSW', 'A State Hospital Pay Strike in New South Wales', 'Nurses and doctors walk off the job in a pay fight with the state government. Voters are not drawing fine lines between state and federal.', 'HEALTH'],
-    ['VIC', 'A State Debt Warning in Victoria', 'The credit agencies warn about Victoria’s state debt, and your rivals are tying it to you.', 'ECONOMY'],
-    ['QLD', 'Queensland’s Crime Laws Hit the Federal Campaign', 'A row over Queensland’s state youth-crime laws spills into the federal campaign.', ''],
-    ['WA', 'The West Picks a Fight with Canberra', 'Western Australia’s government picks a fight with Canberra over GST and mining approvals.', ''],
-    ['SA', 'A Shipbuilding Row in South Australia', 'The South Australian government warns that federal delays put shipyard jobs at risk.', 'NATIONAL_SECURITY']
-  ].forEach(([st, t, q, tag]) => add({ id: 'STATE_' + st, t, k: `State spillover · ${st}`, ...(tag ? { tag } : {}), q, opts: [
-    { x: 'Stand with the state government and share the problem.', e: { s: { [st]: 0.5 }, u: 2 }, h: `Federal campaign backs the ${({ NSW: 'NSW', VIC: 'Victorian', QLD: 'Queensland', WA: 'WA', SA: 'SA' })[st]} government` },
-    { x: 'Distance yourself: this is a state matter.', e: { s: { [st]: -0.3 }, o: 0.2 }, h: `“A matter for the state,” says {surname}` },
-    { x: 'Promise a federal fix and take the credit.', e: { s: { [st]: 0.9 }, pp: -15 }, h: `Federal fix promised for ${({ NSW: 'New South Wales', VIC: 'Victoria', QLD: 'Queensland', WA: 'Western Australia', SA: 'South Australia' })[st]}` }] }));
+    ['NSW', 'A State Hospital Pay Strike in New South Wales', 'Nurses and doctors walk off the job in a pay fight with the state government. Voters are not drawing fine lines between state and federal.', 'HEALTH', [
+      SO('Back the nurses and doctors, and co-fund a pay deal to end the strike.', -1, { s: { NSW: 0.9 }, r: { OUT: 0.3 }, pp: -15 }, 'Federal money on the table to end the NSW hospital strike'),
+      SO('Tell both sides to take it to the industrial umpire.', 0, { s: { NSW: 0.4 }, u: 2 }, '{surname} tells both sides to take it to the umpire'),
+      SO('Say hospital pay is a state matter and the state must pay its own way.', 1, { s: { NSW: -0.3 }, o: 0.2 }, '“A matter for the state,” says {surname}')]],
+    ['VIC', 'A State Debt Warning in Victoria', 'The credit agencies warn about Victoria’s state debt, and your rivals are tying it to you.', 'ECONOMY', [
+      SO('Defend the borrowing: it paid for Victoria’s hospitals, schools and rail.', -1, { s: { VIC: 0.5 }, r: { IN: 0.4 }, u: -2 }, '{surname} defends Victoria’s borrowing'),
+      SO('Co-fund Victoria’s major projects, with strict budget conditions attached.', 0, { s: { VIC: 0.8 }, pp: -15 }, 'Federal help for Victoria comes with conditions'),
+      SO('Tell Victoria to cut spending and sell assets before Canberra helps.', 1, { s: { VIC: -0.4 }, o: 0.3 }, '{surname} tells Victoria to cut spending first')]],
+    ['QLD', 'Queensland’s Crime Laws Hit the Federal Campaign', 'A row over Queensland’s state youth-crime laws spills into the federal campaign.', '', [
+      SO('Back youth diversion over detention, and say locking up children does not stop crime.', -1, { s: { QLD: -0.2 }, r: { IN: 0.6 }, pf: { grn: 1 } }, '{surname} backs diversion over detention'),
+      SO('Fund extra police and youth diversion, and leave sentencing to the state.', 0, { s: { QLD: 0.6 }, pp: -10 }, 'Police and diversion money for Queensland'),
+      SO('Back Queensland’s tough laws and call for the same across the country.', 2, { s: { QLD: 0.7 }, r: { OUT: 0.3, RUR: 0.3, IN: -0.4 } }, '{surname} backs “adult crime, adult time” nationwide')]],
+    ['WA', 'The West Picks a Fight with Canberra', 'Western Australia’s government picks a fight with Canberra over GST and mining approvals.', 'ECONOMY', [
+      SO('Say the West already does well from the GST, and federal approvals stay as they are.', -1, { s: { WA: -0.6 }, r: { IN: 0.3 }, o: 0.2 }, '{surname} refuses to give ground to Perth'),
+      SO('Guarantee the West’s GST floor and set up a joint approvals office.', 0, { s: { WA: 0.9 }, pp: -15 }, 'The West’s GST floor guaranteed'),
+      SO('Hand mining approvals back to the state and cut federal green tape.', 1, { s: { WA: 0.8 }, r: { RUR: 0.3, IN: -0.5 } }, '{surname} sides with the West against federal red tape')]],
+    ['SA', 'A Shipbuilding Row in South Australia', 'The South Australian government warns that federal delays put shipyard jobs at risk.', 'NATIONAL_SECURITY', [
+      SO('Guarantee the Osborne shipbuilding program and every local job in it.', -1, { s: { SA: 1 }, pp: -15 }, 'Osborne shipyard jobs guaranteed'),
+      SO('Set up a joint federal–state taskforce to fix the delays.', 0, { s: { SA: 0.5 }, u: 2 }, 'Joint taskforce to fix the Osborne delays'),
+      SO('Say the navy needs ships on time, even if some are built overseas.', 1, { s: { SA: -0.7 }, r: { OUT: 0.3 }, o: 0.2 }, '{surname} open to building ships overseas')]]
+  ].forEach(([st, t, q, tag, opts]) => add({ id: 'STATE_' + st, t, k: `State spillover · ${st}`, ...(tag ? { tag } : {}), q, opts }));
 
   // international shocks: no good answers, only trade-offs
   [

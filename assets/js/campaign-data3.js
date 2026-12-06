@@ -85,9 +85,13 @@
   // ---- stances: options that take a side on an issue. Taking the other side later in the same campaign is a backflip.
   C.stanceNames = { fossil: 'coal and gas', migration: 'migration', border: 'border protection', tax: 'tax', spending: 'spending', rba: 'the Reserve Bank', supply: 'new housing' };
 
-  // ---- the promise ledger: a spending promise is an option that funds, subsidises, rebates or cuts a tax. Costs are rough, in billions.
-  C.promiseRx = /\b(rebates?|subsid(y|ies|ise|ised)|bonus|co-?fund|co-?invest|fund(s|ed|ing)?|free|relief|tax cuts?|cut .{0,12}tax|grants?|invest|underwrite|build|guarantee|\$\d)/i;
-  C.promiseNo = /\b(cut .{0,15}(spending|programs|public)|offsets?|savings|austerity|freeze|trim|reject|scrap .{0,12}subsid|end .{0,12}subsid)/i;
+  // ---- the promise ledger: a spending promise is an answer that funds, builds, subsidises, rebates or cuts a tax, even one paid for by a saving.
+  // Phrases that cut, redirect, tie or keep existing money are taken out first; answers that only argue or sign a deal never count.
+  // An answer can settle it itself with pr: true or pr: false. Costs are rough, in billions.
+  C.promiseRx = /\b(rebates?|subsidi[sz](e|es|ed|ing)|subsid(y|ies)|bonus(es)?|co-?fund(s|ed|ing)?|co-?invest(ment|ing)?|fund(s|ed|ing)?|free|relief|tax cuts?|cut [\w’ -]{0,20}tax(es)?|grants?|invest(ing|s)? ([\w-]+ )?(in|\$)|underwrite|build|(nation|hospital)-building|public (home )?builder|guarantee[sd]?|(infrastructure|rescue|jobs|business|childcare|trucking|transition|relief|clean-tech|support|stimulus) package|\$\d)\b/i;
+  C.promiseStrip = /\b((scrap|scrapping|end|ending|abolish|cut|cutting|trim|axe|phase (out|down)|redirect|restrict|defer|audit|freeze|freezing|tie|moratorium on)\b[\w’ -]{0,30}?\b(subsid(y|ies)|grants?|funding|funds|rebates?|tax credits|bonuses)\b(?! deal)|\b(keep|maintain|stand by|defend|protect|uphold|hold firm on)\b[\w’%:-]*( [\w’%:-]+){0,6}? (guarantee|funding|rebates?|relief|grants)\b|funding sheet|\bguarantee (no|retirees)\b|before any build|fund the gap|free (speech|trade|markets?)|(debt|GST)-free|(super|future) funds?\b|fundraiser|before (committing|releasing) (new )?funds|\baudit(ed)?\b)/gi;
+  C.promiseVeto = /^(say|remind|argue|sign|issue|grant the|take the money|stay off|order)\b/i;
+  C.isPromise = o => o.pr != null ? !!o.pr : !(o.st || '').split(' ').includes('spending-') && !C.promiseVeto.test(o.x) && C.promiseRx.test(o.x.replace(C.promiseStrip, ' '));
   C.special = C.special || {};
   C.special.MONEY = { id: 'MONEY', t: 'Where’s the Money?', k: 'Costings attack', q: 'Your rivals say your promises add up to about ${bn} billion with no way to pay for them. The story is leading every bulletin.', opts: [
     { x: 'Release independent costings, line by line.', cost: 20, e: { o: 0.3, pp: -20, f: ['PASSED_PBO_CLEAN'] }, h: 'Costings released: the numbers add up' },

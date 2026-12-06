@@ -865,21 +865,39 @@
   // early voting: bank your supporters' votes before anything can go wrong in the last days
   C.decisions.push({ id: 'DEC_EARLY_VOTE', n: 'Early-Voting Drive', from: 16, cost: 20, cd: 3, max: 2,
     d: 'Volunteers get your supporters to the pre-poll centres. Each drive banks another 12% of your vote, which later bad news can no longer touch (up to 24%).', e: { bank: 0.12 } });
-  // something happens overseas in week 3 or 4. The government acts; everyone else responds.
-  const gov = (tag) => [
-    R('Suspend the campaign for a day and lead the national response.', 'Prime Minister suspends the campaign to lead the response', 'd', 2, { o: 0.7, m: 2 }, { o: -0.3 }),
-    O('Keep campaigning and send ministers to handle it.', 'Ministers handle the crisis as the campaign rolls on', { o: 0.1 }),
-    R('Say the crisis shows why experience matters.', 'Government says the crisis proves experience counts', 'm', 2, { o: 0.4, m: 1 }, { o: -0.6, m: -1 })];
-  const opp = (tag) => [
-    O('Offer the government bipartisan support and pause your attacks.', 'Bipartisan support offered as the crisis unfolds', { o: 0.3, u: 2 }),
-    R('Set out calmly what you would do differently.', 'An alternative response, set out calmly', 'd', 2, { o: 0.5, m: 1 }, { o: -0.4 }),
-    R('Attack the government’s handling of it.', 'Attacks on the government’s handling', 'm', 3, { o: 0.5, m: 2 }, { o: -0.9, m: -2 })];
+  // something happens overseas in week 3 or 4. The government (Labor) acts; everyone else responds.
+  // Each side gets one answer that rises above politics, one from the left and one from the right.
+  const P = (o, lean, st) => ({ ...o, lean, ...(st ? { st } : {}) });
   C.world = [
-    { t: 'A Tsunami in the Pacific', tag: 'NATIONAL_SECURITY', q: 'A tsunami has hit three Pacific neighbours. Australian aid flights are leaving tonight, and the campaign stops to watch.' },
-    { t: 'Tariffs from Washington', tag: 'ECONOMY', q: 'The United States slaps steep tariffs on Australian beef, aluminium and wine. Exporters want to know what happens next.' },
-    { t: 'A Stand-Off at Sea', tag: 'NATIONAL_SECURITY', q: 'Warships face off in the South China Sea, and an Australian frigate is nearby. The region is on edge.' },
-    { t: 'A Crash on Wall Street', tag: 'ECONOMY', q: 'Global markets fall sharply overnight. Super balances are down and the dollar is sliding.' }
-  ].map(w => ({ ...w, gov: gov(w.tag), opp: opp(w.tag) }));
+    { t: 'A Tsunami in the Pacific', tag: 'NATIONAL_SECURITY', q: 'A tsunami has hit three Pacific neighbours. Australian aid flights are leaving tonight, and the campaign stops to watch.',
+      gov: [R('Suspend the campaign for a day and lead the relief effort from Canberra.', 'Prime Minister suspends the campaign to lead the Pacific relief effort', 'd', 2, { o: 0.7, m: 2 }, { o: -0.3 }),
+        P(O('Send the ADF, double emergency aid and offer a climate visa to the worst-hit islands.', 'Aid doubled and a climate visa offered to Pacific neighbours', { o: 0.2, r: { IN: 0.6 }, pf: { grn: 1 } }), -1),
+        P(O('Send the ADF with aid from the existing budget, and keep campaigning.', 'ADF flies aid to the Pacific as the campaign rolls on', { o: 0.2, r: { OUT: 0.3, RUR: 0.2 } }), 1)],
+      opp: [O('Back the government’s relief effort and pause your attacks for a day.', 'Bipartisan support as aid flights leave for the Pacific', { o: 0.3, u: 2 }),
+        P(R('Call for a standing Pacific disaster force and a bigger aid budget.', '{surname} calls for a standing Pacific disaster force', 'd', 2, { o: 0.4, r: { IN: 0.3 }, m: 1 }, { o: -0.4 }), -1),
+        P(R('Say the government has let China win influence in the Pacific.', '{surname} says Labor has lost ground to Beijing in the Pacific', 'm', 3, { o: 0.5, m: 2 }, { o: -0.9, m: -2 }), 1)] },
+    { t: 'Tariffs from Washington', tag: 'ECONOMY', q: 'The United States slaps steep tariffs on Australian beef, aluminium and wine. Exporters want to know what happens next.',
+      gov: [R('Fly to Washington and fight for an exemption, campaign or no campaign.', 'Prime Minister flies to Washington to fight the tariffs', 'd', 2, { o: 0.7, m: 2 }, { o: -0.3 }),
+        P(O('Offer exporters emergency support and fast-track new markets in Asia.', 'Emergency support for beef, aluminium and wine exporters', { r: { RUR: 0.6, PROV: 0.4 }, s: { SA: 0.3 }, pp: -10 }), -1),
+        P(R('Hit back with matching tariffs on American goods.', 'Australia hits back with tariffs on American goods', 'm', 2, { r: { OUT: 0.6, RUR: 0.6 }, m: 1 }, { o: -0.6, m: -1 }), 1)],
+      opp: [O('Back the government’s push for an exemption.', 'A united front against the tariffs', { o: 0.3, u: 2 }),
+        P(R('Promise exporters a rescue fund and a trade push into Asia.', '{surname} promises a rescue fund for exporters', 'd', 2, { o: 0.3, r: { RUR: 0.4 }, m: 1 }, { o: -0.4 }), -1),
+        P(R('Blame Labor’s diplomacy and vow to match Washington tariff for tariff.', '{surname} vows to match Washington tariff for tariff', 'm', 3, { o: 0.5, m: 2 }, { o: -0.9, m: -2 }), 1)] },
+    { t: 'A Stand-Off at Sea', tag: 'NATIONAL_SECURITY', q: 'Warships face off in the South China Sea, and an Australian frigate is nearby. The region is on edge.',
+      gov: [R('Convene the National Security Committee and address the nation tonight.', 'Prime Minister addresses the nation on the stand-off', 'd', 2, { o: 0.7, m: 2 }, { o: -0.3 }),
+        P(O('Urge restraint on all sides and open a direct line to Beijing.', 'Calls for calm and a direct line to Beijing', { o: 0.1, r: { IN: 0.4 }, u: 2 }), -1),
+        P(R('Send a second warship and bring forward AUKUS spending.', 'Second warship sent as AUKUS spending is brought forward', 'm', 2, { r: { OUT: 0.6, RUR: 0.6 }, m: 1 }, { o: -0.6, m: -1 }), 1, 'defence+')],
+      opp: [O('Back the government and say politics stops at the water’s edge.', 'Politics stops at the water’s edge, says {surname}', { o: 0.3, u: 2 }),
+        P(R('Call for calm diplomacy and no new deployments.', '{surname} urges diplomacy over deployments', 'd', 2, { o: 0.4, r: { IN: 0.3 }, m: 1 }, { o: -0.4 }), -1),
+        P(R('Accuse the government of weakness and call for a bigger defence budget.', '{surname} accuses Labor of weakness at sea', 'm', 3, { o: 0.5, m: 2 }, { o: -0.9, m: -2 }), 1, 'defence+')] },
+    { t: 'A Crash on Wall Street', tag: 'ECONOMY', q: 'Global markets fall sharply overnight. Super balances are down and the dollar is sliding.',
+      gov: [R('Meet the Reserve Bank and the Treasurer tonight, and tell markets the banks are sound.', 'Prime Minister moves to calm the markets', 'd', 2, { o: 0.7, m: 2 }, { o: -0.3 }),
+        P(O('Promise a stimulus of household payments and fast-tracked public works.', 'Stimulus promised as markets tumble', { r: { OUT: 0.7, PROV: 0.4 }, pp: -15 }), -1, 'spending+'),
+        P(R('Rule out stimulus and promise to hold the budget line.', 'Government rules out stimulus and holds the budget line', 'm', 2, { o: 0.4, m: 1 }, { o: -0.6, m: -1 }), 1, 'spending-')],
+      opp: [O('Offer bipartisan support to steady the markets.', 'Bipartisan support to steady the markets', { o: 0.3, u: 2 }),
+        P(R('Call for stimulus to protect jobs before the slide becomes a recession.', '{surname} calls for stimulus to protect jobs', 'd', 2, { o: 0.4, r: { OUT: 0.3 }, m: 1 }, { o: -0.4 }), -1, 'spending+'),
+        P(R('Blame Labor’s spending for leaving Australia exposed.', '{surname} blames Labor’s spending for the exposure', 'm', 3, { o: 0.5, m: 2 }, { o: -0.9, m: -2 }), 1, 'spending-')] }
+  ];
   // a late scandal in the final days: early votes already banked are safe from it
   C.special.LATE = { id: 'LATE', t: 'The Late Scandal', k: 'Three days out', tag: 'CRISIS', q: 'A story breaks about one of your candidates, three days before polling day. Plenty of your voters have already voted.', opts: [
     O('Disendorse the candidate at once.', 'Candidate dumped three days out', { o: -0.3, u: -3 }),
