@@ -1444,3 +1444,5 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 @media (min-width:861px){#forecast-source{margin-top:0}}
 .wrap>.mast+.panel.lead{margin-top:-26px}
 #lede{margin-top:8px}
+.wrap>.mast+.panel.lead{margin-top:-29px}
+#lede{margin-top:11px}
