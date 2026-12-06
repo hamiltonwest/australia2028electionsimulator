@@ -958,19 +958,47 @@ function factsHTML(s){
     <p class="status" style="margin:6px 0 0">Rank 1st is the highest. ${q.d} seat. Averages are weighted by enrolment.</p></div>`;}
 function boothLoad(){if(window.BOOTHS2025)return Promise.resolve();if(boothLoad.p)return boothLoad.p;
   return boothLoad.p=new Promise(ok=>{const e=document.createElement('script');e.src='assets/js/booths-2025.js';e.onload=ok;e.onerror=()=>{boothLoad.p=null;ok();};document.head.appendChild(e);});}
-function boothBody(s){
-  const q=window.BOOTHS2025&&BOOTHS2025[DOPKEY(s.n)];if(!q)return '';
-  const fmt=v=>v.toLocaleString('en-AU'),[W,R]=q.f,bc=ab=>ab==='IND'?'#0f8f9e':DOPCOL(ab),cw=bc(W[1]),cr=bc(R[1]),pt=v=>(v/10).toFixed(1);
-  const b=q.b,tot=b.reduce((a,x)=>a+x[2],0),big=b.slice().sort((x,y)=>y[2]-x[2]);
-  const g=b.filter(x=>x[0]!=null&&x[1]!=null);let map='';
+let BOOTH_YR='2025';
+const boothNorm=g=>g===NATI?1:g, boothBc=ab=>ab==='IND'?'#0f8f9e':DOPCOL(ab);
+const boothSg=v=>v==null?'':`<span class="${v>=0?'swu':'swd'}">${v>=0?'+':'−'}${Math.abs(v).toFixed(1)}</span>`;
+function boothCan28(s){const i=D.seats.indexOf(s),q=window.BOOTHS2025&&BOOTHS2025[DOPKEY(s.n)];return !!(q&&R&&R.margin&&i>=0&&R.margin[i]&&R.likely[i]===R.margin[i].w&&R.base&&R.base[i]&&window.BOOTHPROJ);}
+// one view of a seat's polling places: A and B are the two finalists, sh the share of A at each place (percent), tip builds the popup
+function boothView(s,yr){
+  const q=window.BOOTHS2025&&BOOTHS2025[DOPKEY(s.n)];if(!q)return null;const b=q.b,fmt=v=>v.toLocaleString('en-AU');
+  if(yr==='2028'&&boothCan28(s)){
+    const i=D.seats.indexOf(s),M=seatMargin(i),bs=R.base[i],w=boothNorm(M.w),r=boothNorm(M.r),NG=P.length;
+    const grpOf=ab=>{const m={ALP:0,LP:1,LNP:1,NP:1,CLP:1,GRN:2,GVIC:2,ON:3,IND:4}[ab];if(m!=null)return m;const k=P.findIndex(g=>g.ab===ab);return boothNorm(k>=0?k:P.findIndex(g=>g.ab==='OTH'));};
+    const g28=new Array(NG).fill(0);bs.forEach((v,j)=>{g28[boothNorm(DATA.colG[j])]+=v;});const gt=g28.reduce((x,y)=>x+y,0)||1;for(let k=0;k<NG;k++)g28[k]=g28[k]*100/gt;
+    const late=window.VT2025?COUNTNIGHT.late(VT2025,s.n,leanGrp(M.w),leanGrp(M.r)):0,tpp=TPPS?TPPS[i]*100:null;
+    const proj=BOOTHPROJ.project({b,c:q.c,f:q.f,grp:grpOf,g28,w,r,target:50+M.m,late,tpp}),party=g=>mapName(s,g,bs),col=g=>mapCol(s,g,bs);
+    // a name is shown only for a party that has a candidate in this seat: the sitting member's party, or a named new candidate
+    const nameFor=g=>{g=boothNorm(g);const nc=(S.cand||{})[s.n];if(nc&&nc.n&&boothNorm(nc.g)===g)return nc.n;const mn=HELDBY[s.n]||s.mem;return mn&&boothNorm(gOf(s))===g?mn:null;};
+    const lab=(g)=>{const n=nameFor(g);return `<i class="sw" style="background:${col(g)}"></i>${n?`${n}<span class="status" style="display:block;margin:0 0 0 13px">${party(g)}</span>`:party(g)}`;};
+    const row=(g,v,d)=>`<tr><td>${lab(g)}</td><td><b>${v.toFixed(1)}%</b></td><td>${boothSg(d)}</td></tr>`,hd=t=>`<div class="tfc" style="margin-top:6px"><b style="display:inline;font-size:13px">${t}</b></div>`;
+    const tip=k=>{const x=b[k],p=proj[k],lead=p.a>=50?w:r,ln=nameFor(lead),top=p.fp.slice(0,4),oth=p.fp.slice(4),ov=oth.reduce((u,t)=>u+t[1],0);
+      return `<div class="tiphead" style="margin-bottom:2px"><div><b>${x[5]}</b><span class="status" style="margin:0">${s.n} · 2028 projection · ${fmt(x[2])} votes in 2025</span><div><span style="color:${col(lead)};font-weight:700">${ln?`${ln} (${party(lead)})`:party(lead)}</span> projected to win here</div></div></div>
+      ${hd('Projected Two-Candidate Result')}<table class="sttip">${row(w,p.a,p.d)}${row(r,100-p.a,p.d==null?null:-p.d)}</table>
+      ${hd('Projected First Preferences')}<table class="sttip">${top.map(([g,v,d])=>row(g,v,d)).join('')}${ov>0.05?`<tr><td>Other (${oth.length})</td><td><b>${ov.toFixed(1)}%</b></td><td></td></tr>`:''}</table>
+      ${p.tpp!=null?`${hd('Projected Two-Party Preferred')}<table class="sttip"><tr><td><i class="sw" style="background:${DOPCOL('ALP')}"></i>Labor</td><td><b>${p.tpp.toFixed(1)}%</b></td><td>${boothSg(p.tppd)}</td></tr><tr><td><i class="sw" style="background:${DOPCOL('LP')}"></i>Coalition</td><td><b>${(100-p.tpp).toFixed(1)}%</b></td><td>${boothSg(-p.tppd)}</td></tr></table>`:''}`;};
+    return {yr:'2028',A:{col:col(w),name:party(w)},B:{col:col(r),name:party(r)},sh:proj.map(p=>p.a),delta:proj.map(p=>p.d),tip,seat:{w:50+M.m,r:50-M.m,late}};}
+  const [W,R_]=q.f;
+  return {yr:'2025',A:{col:boothBc(W[1]),name:W[0]},B:{col:boothBc(R_[1]),name:R_[0]},sh:b.map(x=>x[3]/10),delta:b.map(x=>x[6]),tip:k=>boothTip(q,k,s.n)};}
+function boothSeg(s,yr){const can=boothCan28(s);return `<div class="pgrp bseg" role="group" aria-label="Year shown"><button type="button" class="chip${yr==='2025'?' on':''}" data-byr="2025" aria-pressed="${yr==='2025'}">2025 Result</button><button type="button" class="chip${yr==='2028'?' on':''}" data-byr="2028" aria-pressed="${yr==='2028'}"${can?'':' disabled title="No forecast result for this seat"'}>2028 Projection</button></div>`;}
+function boothBody(s,yr){
+  const q=window.BOOTHS2025&&BOOTHS2025[DOPKEY(s.n)];if(!q)return '';yr=yr==='2028'&&boothCan28(s)?'2028':'2025';
+  const V=boothView(s,yr),fmt=v=>v.toLocaleString('en-AU'),[W,R_]=q.f,pt=v=>(v/10).toFixed(1),b=q.b,tot=b.reduce((a,x)=>a+x[2],0),big=b.slice().sort((x,y)=>y[2]-x[2]),g=b.filter(x=>x[0]!=null&&x[1]!=null);let map='';
   if(g.length>=3){const xs=g.map(x=>x[1]).sort((a,c)=>a-c),ys=g.map(x=>x[0]).sort((a,c)=>a-c),pc=(a,f)=>a[Math.min(a.length-1,Math.floor(f*a.length))];
     const k=Math.cos(pc(ys,.5)*Math.PI/180),x0=pc(xs,.03),x1=pc(xs,.97),y0=pc(ys,.03),y1=pc(ys,.97),w=Math.max((x1-x0)*k,1e-3),h=Math.max(y1-y0,1e-3),VW=330,sc=Math.min(VW/w,260/h),VH=h*sc+24,mx=big[0][2];
-    const dots=g.map(x=>[x,b.indexOf(x)]).filter(([x])=>x[1]>=x0&&x[1]<=x1&&x[0]>=y0&&x[0]<=y1).sort((a,c)=>c[0][2]-a[0][2]).map(([x,ix])=>{const d=(x[3]-500)/500,col=d>=0?cw:cr,r0=(2+7*Math.sqrt(x[2]/mx)).toFixed(1);
-      return `<circle class="bdot" data-i="${ix}" data-r="${r0}" cx="${(12+(x[1]-x0)*k*sc).toFixed(1)}" cy="${(12+(y1-x[0])*sc).toFixed(1)}" r="${r0}" fill="${col}" fill-opacity="${(.3+.7*Math.min(1,Math.abs(d)*2.2)).toFixed(2)}" stroke="#fff" stroke-width=".5"><title>${x[5]}: ${pt(x[3])}% ${W[0]}, ${fmt(x[2])} votes</title></circle>`;}).join('');
-    const BW_=(w*sc+24).toFixed(0),BH_=VH.toFixed(0);map=`<div class="bmapl" data-k="${DOPKEY(s.n)}" hidden></div><div class="bwrap" data-k="${DOPKEY(s.n)}"><svg class="bmap" viewBox="0 0 ${BW_} ${BH_}" data-w="${BW_}" data-h="${BH_}" role="img" aria-label="Polling places in ${s.n}, coloured by who won the two-candidate vote there">${dots}</svg><div class="bzoom"><button type="button" data-bz="1" aria-label="Zoom in">+</button><button type="button" data-bz="-1" aria-label="Zoom out">−</button><button type="button" data-bz="0" aria-label="Reset map">⟲</button></div></div><div class="binfo" aria-live="polite">Tap a dot or a row for the polling place. Pinch, scroll or use + and − to zoom, drag to move.</div><div class="cclab"><span><i style="background:${cw}"></i>${W[0]} ahead</span><span><i style="background:${cr}"></i>${R[0]} ahead</span><span>Bigger dot = more votes</span></div>`;}
-  const won=b.filter(x=>x[3]>500).length,sp=q.t,lab={a:'Absent',po:'Postal',pp:'Pre-Poll, Other Division',pv:'Provisional'},sh=a=>a[0]+a[1]?pt(a[0]/(a[0]+a[1])*1000):'–';
-  const sw=b.filter(x=>x[6]!=null);
-  return `<p class="status" style="margin:4px 0 6px">${W[0]} (${DOPPTY(W[1])}) won ${fmt(won)} of ${fmt(b.length)} polling places against ${R[0]} (${DOPPTY(R[1])}). ${sw.length?`Among them, Labor's two-party vote moved ${(()=>{const m=sw.reduce((a,x)=>a+x[6]*x[2],0)/sw.reduce((a,x)=>a+x[2],0);return `${m>=0?'up':'down'} ${Math.abs(m).toFixed(1)} points on average`;})()} since 2022, with the booths ranging from ${Math.min(...sw.map(x=>x[6])).toFixed(1)} to ${Math.max(...sw.map(x=>x[6])).toFixed(1)}.`:''}</p>${map}
+    const dots=g.map(x=>[x,b.indexOf(x)]).filter(([x])=>x[1]>=x0&&x[1]<=x1&&x[0]>=y0&&x[0]<=y1).sort((a,c)=>c[0][2]-a[0][2]).map(([x,ix])=>{const d=(V.sh[ix]-50)/50,col=d>=0?V.A.col:V.B.col,r0=(2+7*Math.sqrt(x[2]/mx)).toFixed(1);
+      return `<circle class="bdot" data-i="${ix}" data-r="${r0}" cx="${(12+(x[1]-x0)*k*sc).toFixed(1)}" cy="${(12+(y1-x[0])*sc).toFixed(1)}" r="${r0}" fill="${col}" fill-opacity="${(.3+.7*Math.min(1,Math.abs(d)*2.2)).toFixed(2)}" stroke="#fff" stroke-width=".5"><title>${x[5]}: ${V.sh[ix].toFixed(1)}% ${V.A.name}</title></circle>`;}).join('');
+    const BW_=(w*sc+24).toFixed(0),BH_=VH.toFixed(0);map=`<div class="bmapl" data-k="${DOPKEY(s.n)}" hidden></div><div class="bwrap" data-k="${DOPKEY(s.n)}"><svg class="bmap" viewBox="0 0 ${BW_} ${BH_}" data-w="${BW_}" data-h="${BH_}" role="img" aria-label="Polling places in ${s.n}, coloured by who ${yr==='2028'?'is projected to win':'won'} the two-candidate vote there">${dots}</svg><div class="bzoom"><button type="button" data-bz="1" aria-label="Zoom in">+</button><button type="button" data-bz="-1" aria-label="Zoom out">−</button><button type="button" data-bz="0" aria-label="Reset map">⟲</button></div></div><div class="binfo" aria-live="polite">Tap a dot or a row for the polling place. Pinch, scroll or use + and − to zoom, drag to move.</div><div class="cclab"><span><i style="background:${V.A.col}"></i>${V.A.name} ahead</span><span><i style="background:${V.B.col}"></i>${V.B.name} ahead</span><span>Bigger dot = more votes</span></div>`;}
+  const won=V.sh.filter(v=>v>50).length,sp=q.t,lab={a:'Absent',po:'Postal',pp:'Pre-Poll, Other Division',pv:'Provisional'},sh=a=>a[0]+a[1]?pt(a[0]/(a[0]+a[1])*1000):'–',sw=b.filter(x=>x[6]!=null);
+  if(yr==='2028'){const S_=V.seat,pa=V.A.name,pb=V.B.name,dv=V.delta.some(v=>v!=null);
+    return `<p class="status" style="margin:4px 0 6px">In the central forecast ${pa} leads at ${fmt(won)} of ${fmt(b.length)} polling places and ${pb} at the rest. Each place starts from its 2025 result and moves with the seat's forecast, so this shows where the seat is strong, not surprises at single places. Votes shown are 2025 votes.</p>${map}
+    <table class="vtt btab" data-k="${DOPKEY(s.n)}"><thead><tr><th>Biggest Polling Places</th><th class="r">Votes</th><th class="r">${pa}</th><th class="r">Since 2025</th></tr></thead><tbody>${big.slice(0,6).map(x=>{const ix=b.indexOf(x),d=V.delta[ix];return `<tr data-i="${ix}" tabindex="0"><td>${x[5]}</td><td class="r">${fmt(x[2])}</td><td class="r">${V.sh[ix].toFixed(1)}%</td><td class="r">${d==null?'–':(d>0?'+':'')+d.toFixed(1)}</td></tr>`;}).join('')}</tbody></table>
+    <table class="vtt" style="margin-top:8px"><thead><tr><th>Forecast for the Seat</th><th class="r">Two-Candidate Share</th></tr></thead><tbody><tr><td><i class="sw" style="background:${V.A.col}"></i>${pa}</td><td class="r">${S_.w.toFixed(1)}%</td></tr><tr><td><i class="sw" style="background:${V.B.col}"></i>${pb}</td><td class="r">${S_.r.toFixed(1)}%</td></tr><tr><td>Late votes add<small>postal, absent, provisional and pre-poll</small></td><td class="r">${S_.late>=0?'+':'−'}${Math.abs(S_.late).toFixed(1)} for ${pa}</td></tr></tbody></table>
+    <p class="status" style="margin:6px 0 0">Shares are of the two-candidate vote between the forecast final two${dv?'; the change is on the 2025 result at the same place':'; the final two differ from 2025, so there is no like-for-like change'}.</p>`;}
+  return `<p class="status" style="margin:4px 0 6px">${W[0]} (${DOPPTY(W[1])}) won ${fmt(won)} of ${fmt(b.length)} polling places against ${R_[0]} (${DOPPTY(R_[1])}). ${sw.length?`Among them, Labor's two-party vote moved ${(()=>{const m=sw.reduce((a,x)=>a+x[6]*x[2],0)/sw.reduce((a,x)=>a+x[2],0);return `${m>=0?'up':'down'} ${Math.abs(m).toFixed(1)} points on average`;})()} since 2022, with the booths ranging from ${Math.min(...sw.map(x=>x[6])).toFixed(1)} to ${Math.max(...sw.map(x=>x[6])).toFixed(1)}.`:''}</p>${map}
     <table class="vtt btab" data-k="${DOPKEY(s.n)}"><thead><tr><th>Biggest Polling Places</th><th class="r">Votes</th><th class="r">${W[0]}</th><th class="r">Swing</th></tr></thead><tbody>${big.slice(0,6).map(x=>`<tr data-i="${b.indexOf(x)}" tabindex="0"><td>${x[5]}</td><td class="r">${fmt(x[2])}</td><td class="r">${pt(x[3])}%</td><td class="r">${x[6]==null?'–':(x[6]>0?'+':'')+x[6].toFixed(1)}</td></tr>`).join('')}</tbody></table>
     <table class="vtt" style="margin-top:8px"><thead><tr><th>Where the Count Went</th><th class="r">Votes</th><th class="r">${W[0]}</th></tr></thead><tbody><tr><td>Polling Places (${fmt(b.length)})</td><td class="r">${fmt(tot)}</td><td class="r">${sh(sp.o)}%</td></tr>${Object.keys(lab).map(c=>`<tr><td>${lab[c]}</td><td class="r">${fmt(sp[c][0]+sp[c][1])}</td><td class="r">${sh(sp[c])}%</td></tr>`).join('')}</tbody></table>
     <p class="status" style="margin:6px 0 0">Shares are of the two-candidate vote between the final two.</p>`;}
@@ -985,10 +1013,10 @@ function boothTip(q,i,divn){
   return `<div class="tiphead" style="margin-bottom:2px"><div><b>${x[5]}</b><span class="status" style="margin:0">${divn} · ${fmt(x[2])} two-candidate votes</span><div><span style="color:${bc(lead[1])};font-weight:700">${nm(lead[0])} (${DOPPTY(lead[1])})</span> won here</div></div></div>
     <div class="tfc" style="margin-top:6px"><b style="display:inline;font-size:13px">Two-Candidate Result</b></div><table class="sttip"><tr><td><i class="sw" style="background:${bc(W[1])}"></i>${nm(W[0])}<span class="status" style="display:block;margin:0 0 0 13px">${DOPPTY(W[1])}</span></td><td><b>${(x[3]/10).toFixed(1)}%</b></td><td>${fmt(w)}</td></tr><tr><td><i class="sw" style="background:${bc(R[1])}"></i>${nm(R[0])}<span class="status" style="display:block;margin:0 0 0 13px">${DOPPTY(R[1])}</span></td><td><b>${((1000-x[3])/10).toFixed(1)}%</b></td><td>${fmt(x[2]-w)}</td></tr></table>${fp}${tp}`;}
 (function(){
-  const sel=(root,i)=>{const k=(root.closest('[data-k]')||{}).dataset?.k,q=window.BOOTHS2025&&BOOTHS2025[k];if(!q)return;const x=q.b[i],[W,R]=q.f,fmt=v=>v.toLocaleString('en-AU'),w=Math.round(x[2]*x[3]/1000),box=root.closest('.vtype').querySelector('.binfo');if(!x||!box)return;
-    box.innerHTML=boothTip(q,i,k);
-    root.closest('.vtype').querySelectorAll('.bdot').forEach(c=>{const on=+c.dataset.i===+i;c.setAttribute('stroke',on?'#111':'#fff');c.setAttribute('stroke-width',on?2:.5);if(on)c.parentNode.appendChild(c);});
-    const vt=root.closest('.vtype'),mk=vt._mk;if(mk){mk.forEach(c=>c.setStyle({color:'#fff',weight:1}));if(mk[i]){mk[i].setStyle({color:'#111',weight:3}).bringToFront();mk[i].openPopup();}}};
+  const sel=(root,i)=>{const vt=root.closest('.vtype'),ss=vt&&D.seats[+vt.dataset.s],V=ss&&boothView(ss,vt.dataset.yr||'2025'),box=vt&&vt.querySelector('.binfo');if(!V||!box)return;
+    box.innerHTML=V.tip(i);
+    vt.querySelectorAll('.bdot').forEach(c=>{const on=+c.dataset.i===+i;c.setAttribute('stroke',on?'#111':'#fff');c.setAttribute('stroke-width',on?2:.5);if(on)c.parentNode.appendChild(c);});
+    const mk=vt._mk;if(mk){mk.forEach(c=>c.setStyle({color:'#fff',weight:1}));if(mk[i]){mk[i].setStyle({color:'#111',weight:3}).bringToFront();mk[i].openPopup();}}};
   const view=sv=>sv._v||(sv._v=[0,0,+sv.dataset.w,+sv.dataset.h]);
   const apply=sv=>{const v=view(sv),W0=+sv.dataset.w,H0=+sv.dataset.h;v[2]=Math.min(W0,Math.max(W0/12,v[2]));v[3]=v[2]*H0/W0;v[0]=Math.min(W0-v[2],Math.max(0,v[0]));v[1]=Math.min(H0-v[3],Math.max(0,v[1]));
     sv.setAttribute('viewBox',v.map(n=>n.toFixed(1)).join(' '));const f=Math.sqrt(v[2]/W0);sv.querySelectorAll('.bdot').forEach(c=>c.setAttribute('r',(c.dataset.r*f).toFixed(2)));};
@@ -1001,7 +1029,9 @@ function boothTip(q,i,divn){
     const dx=e.clientX-o[0],dy=e.clientY-o[1];moved+=Math.abs(dx)+Math.abs(dy);if(moved<6)return;sv.classList.add('bdrag');v[0]-=dx*v[2]/r.width;v[1]-=dy*v[3]/r.height;apply(sv);pts.set(e.pointerId,[e.clientX,e.clientY]);});
   const up=e=>{pts.delete(e.pointerId);document.querySelectorAll('.bmap.bdrag').forEach(x=>x.classList.remove('bdrag'));};
   document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
-  document.addEventListener('click',e=>{const t=e.target,z=t.closest&&t.closest('[data-bz]');
+  document.addEventListener('click',e=>{const t=e.target,yb=t.closest&&t.closest('[data-byr]');
+    if(yb){if(!yb.disabled){const vt=yb.closest('.vtype');BOOTH_YR=yb.dataset.byr;vt.dataset.yr=BOOTH_YR;boothRender(vt);}return;}
+    const z=t.closest&&t.closest('[data-bz]');
     if(z){const sv=z.closest('.bwrap').querySelector('.bmap');if(z.dataset.bz==='0'){sv._v=null;apply(sv);}else zoom(sv,z.dataset.bz>0?1.6:1/1.6);return;}
     const d=t.closest&&t.closest('.bdot');if(d){if(moved<6)sel(d,d.dataset.i);return;}
     const r=t.closest&&t.closest('.btab tbody tr');if(r)sel(r,r.dataset.i);});
@@ -1014,24 +1044,27 @@ function boothMap(id,s,tries){
   const vt=document.getElementById(id),q=window.BOOTHS2025&&BOOTHS2025[DOPKEY(s.n)];
   if(!vt){if((tries||0)<20)setTimeout(()=>boothMap(id,s,(tries||0)+1),150);return;}
   const box=vt.querySelector('.bmapl');if(!box||!q||vt._lm)return;
-  leafletLoad().then(ok=>{if(!ok||vt._lm)return;
-    const bc=ab=>ab==='IND'?'#0f8f9e':DOPCOL(ab),[W,R]=q.f,cw=bc(W[1]),cr=bc(R[1]),mx=Math.max(...q.b.map(x=>x[2]));
+  leafletLoad().then(ok=>{if(!ok||vt._lm)return;const V=boothView(s,vt.dataset.yr||'2025');if(!V)return;
+    const mx=Math.max(...q.b.map(x=>x[2]));
     box.hidden=false;const sv=vt.querySelector('.bwrap');if(sv)sv.hidden=true;const bi=vt.querySelector('.binfo');if(bi)bi.hidden=true;
     const m=vt._lm=L.map(box,{scrollWheelZoom:true,tap:true,zoomSnap:.25});
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(m);
     vt._mk=[];const pts=[];
-    q.b.forEach((x,i)=>{if(x[0]==null||x[1]==null)return;const d=(x[3]-500)/500;
-      const c=L.circleMarker([x[0],x[1]],{radius:4+11*Math.sqrt(x[2]/mx),color:'#fff',weight:1,fillColor:d>=0?cw:cr,fillOpacity:.35+.6*Math.min(1,Math.abs(d)*2.2)}).addTo(m);
-      c.bindPopup(()=>boothTip(q,i,s.n),{className:'btip',maxWidth:225,minWidth:190,autoPanPadding:[8,8]});c.on('click',()=>sel(box,i));vt._mk[i]=c;pts.push([x[0],x[1]]);});
+    q.b.forEach((x,i)=>{if(x[0]==null||x[1]==null)return;const d=(V.sh[i]-50)/50;
+      const c=L.circleMarker([x[0],x[1]],{radius:4+11*Math.sqrt(x[2]/mx),color:'#fff',weight:1,fillColor:d>=0?V.A.col:V.B.col,fillOpacity:.35+.6*Math.min(1,Math.abs(d)*2.2)}).addTo(m);
+      c.bindPopup(()=>V.tip(i),{className:'btip',maxWidth:225,minWidth:190,autoPanPadding:[8,8]});c.on('click',()=>sel(box,i));vt._mk[i]=c;pts.push([x[0],x[1]]);});
     const ys=pts.map(p=>p[0]).sort((a,b)=>a-b),xs=pts.map(p=>p[1]).sort((a,b)=>a-b),pc=(a,f)=>a[Math.min(a.length-1,Math.floor(f*a.length))];
     const fit=()=>{m.invalidateSize();m.fitBounds([[pc(ys,.03),pc(xs,.03)],[pc(ys,.97),pc(xs,.97)]],{padding:[14,14]});};
     let first=true;new ResizeObserver(()=>{if(box.clientWidth>0){if(first){first=false;fit();}else m.invalidateSize();}}).observe(box);});}
+const boothHead=y=>y==='2028'?'How Each Polling Place Could Vote in 2028':'How Each Polling Place Voted in 2025';
+function boothRender(vt){const s=D.seats[+vt.dataset.s],yr=vt.dataset.yr;if(!s)return;if(vt._lm){vt._lm.remove();vt._lm=null;vt._mk=null;}
+  vt.innerHTML=`<strong>${boothHead(yr)}</strong>${boothSeg(s,yr)}${boothBody(s,yr)}`;boothMap(vt.id,s,0);}
 function boothHTML(s){
-  const id='bt'+Math.random().toString(36).slice(2,8),h=boothBody(s);
-  if(h){boothMap(id,s);return `<div class="bars vtype" id="${id}"><strong>How Each Polling Place Voted in 2025</strong>${h}</div>`;}
+  const id='bt'+Math.random().toString(36).slice(2,8),idx=D.seats.indexOf(s),yr=BOOTH_YR==='2028'&&boothCan28(s)?'2028':'2025',h=boothBody(s,yr),open=`<div class="bars vtype" id="${id}" data-s="${idx}" data-yr="${yr}">`;
+  if(h){boothMap(id,s);return `${open}<strong>${boothHead(yr)}</strong>${boothSeg(s,yr)}${h}</div>`;}
   if(!(window.DOP2025&&DOP2025[DOPKEY(s.n)]))return '';
-  boothLoad().then(()=>{const e=document.getElementById(id),b=boothBody(s);if(e&&b){e.innerHTML='<strong>How Each Polling Place Voted in 2025</strong>'+b;boothMap(id,s);}else if(e)e.remove();});
-  return `<div class="bars vtype" id="${id}"><strong>How Each Polling Place Voted in 2025</strong><p class="status">Loading…</p></div>`;}
+  boothLoad().then(()=>{const e=document.getElementById(id);if(e&&boothBody(s,yr))boothRender(e);else if(e)e.remove();});
+  return `${open}<strong>${boothHead(yr)}</strong><p class="status">Loading…</p></div>`;}
 function countHTML(i){
   const count = R?.seatCounts?.[i];
   if (!count) return '';
