@@ -1128,7 +1128,7 @@ function seat(){
    <details class="seat-fold"><summary>Preference Count</summary>${countHTML(sel)}</details>${(()=>{const h=boothHTML(D.seats[sel]);return h?`<details class="seat-fold"><summary>Polling Booths</summary>${h}</details>`:'';})()}${(()=>{const h=factsHTML(D.seats[sel]);return h?`<details class="seat-fold"><summary>Turnout and Informal Votes</summary>${h}</details>`:'';})()}
    <details class="seat-fold"><summary>First Preferences and Win Chances</summary>
    <div class="bars"><strong>Chance of Winning</strong>${ORD.filter(j=>pr[j]>0.004||j<2).map(j=>`<div class="bar"><span>${P[j].n}</span><span class="tr"><i style="width:${pr[j]*100}%;background:${col(j)}"></i></span><span class="num">${pct(pr[j])}</span></div>`).join('')}</div>
-   <div class="bars"><strong>First-preference vote: now v ${isLaborSplit()?'2025 (PLP succeeds Labor)':'2025'}</strong>${prim.map(r=>{const was=g25[r[2]]||0,dv=r[1]-was;return `<div class="bar pv"><span>${r[0]}</span><span class="tr pvt"><i style="width:${Math.min(100,r[1]*2)}%;background:${col(r[2])}"></i><i class="was" style="width:${Math.min(100,was*2)}%"></i></span><span class="num">${r[1].toFixed(1)}% <small class="${dv>=0?'up':'dn'}">${dv>=0?'+':'−'}${Math.abs(dv).toFixed(1)}</small></span></div>`;}).join('')}<span class="status">Thin grey bar = ${isLaborSplit()?'2025 result; PLP inherits Labor’s vote and DLP starts from zero':'2025 result'}. Figures are the central estimate.</span></div>
+   <div class="bars"><strong>First-preference vote: now v ${isLaborSplit()?'2025 (Labor vote before the split)':'2025'}</strong>${prim.map(r=>{const was=g25[r[2]]||0,dv=r[1]-was;return `<div class="bar pv"><span>${r[0]}</span><span class="tr pvt"><i style="width:${Math.min(100,r[1]*2)}%;background:${col(r[2])}"></i><i class="was" style="width:${Math.min(100,was*2)}%"></i></span><span class="num">${r[1].toFixed(1)}% <small class="${dv>=0?'up':'dn'}">${dv>=0?'+':'−'}${Math.abs(dv).toFixed(1)}</small></span></div>`;}).join('')}<span class="status">Thin grey bar = ${isLaborSplit()?'2025 result; PLP inherits Labor’s vote and DLP starts from zero':'2025 result'}. Figures are the central estimate.</span></div>
    </details>
    <details class="seat-fold"><summary>Candidates and Local Adjustments</summary><div id="candslot"></div></details>
    <details class="seat-fold"><summary>Electorate Profile and Comparisons</summary>
@@ -2160,7 +2160,7 @@ function renderArticle(){
     const swings=SWE.map(e=>{const pool=sw2.filter(o=>stood(o,e));if(!pool.length)return null;const j=e.ix,up=pool.slice().sort((x,y)=>y.d[j]-x.d[j])[0],dn=pool.slice().sort((x,y)=>x.d[j]-y.d[j])[0];return {e,j,up,dn};}).filter(o=>o&&(o.up.d[o.j]>0.5||o.dn.d[o.j]<-0.5));
     const swMax=Math.max(1,...swings.map(o=>Math.max(Math.abs(o.up.d[o.j]),Math.abs(o.dn.d[o.j]))));
     const sgn=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1);
-    const swAb=e=>e.id==='LIB'?'LIB':e.id==='NAT'?'NAT':e.ix===0?(isLaborSplit()?'PLP':'ALP'):e.ix===2?'GRN':e.ix===3?'ON':e.ix===4?'IND':(P[e.ix]&&P[e.ix].ab)||'OTH';
+    const swAb=e=>e.id==='LIB'?'LIB':e.id==='NAT'?'NAT':e.ix===0?(isLaborSplit()?'ALP':'ALP'):e.ix===2?'GRN':e.ix===3?'ON':e.ix===4?'IND':(P[e.ix]&&P[e.ix].ab)||'OTH';
     const swPick=(o,j)=>{const nv=grpV(R.base[o.i],o.s),ov=grpV(swingBase(o.s),o.s),t1=nv.reduce((a,b)=>a+b,0)||1,t0=ov.reduce((a,b)=>a+b,0)||1;return {d:o.d[j],now:nv[j]/t1*100,was:ov[j]/t0*100,c:seatInfo(o.i)};};
     const swRows=swings.map(o=>{const j=o.j,u=o.up.d[j],dn=o.dn.d[j];return {name:o.e.name,c:o.e.c,g:j,ab:swAb(o.e),up:u>0.05?swPick(o.up,j):null,dn:dn<-0.05?swPick(o.dn,j):null};}).filter(r=>(r.up||r.dn)&&(!r.up||r.up.c)&&(!r.dn||r.dn.c));
     const swingCard=swRows.length?`<div class="more" style="margin:4px 0 16px"><div class="mcard closecard cs-news"><div class="mkick">Swings of the night</div><div class="mh">Where each party gained and lost the most</div>${swingDeck(swRows)}</div></div>`:'';
@@ -2693,7 +2693,7 @@ async function shareResult(btn){if(!R)return;const c=R.likeCount,nat=natCentral(
   g.font=`700 30px ${F}`;g.fillStyle=mut;g.fillText('XYZ NEWS · FEDERAL ELECTION 2028',72,96);
   const hl=(document.querySelector('#article .news-h')||{}).textContent||'The result';g.font=`700 60px ${FD}`;g.fillStyle=ink;
   const words=hl.split(' ');let line='',y=176;const lines=[];words.forEach(w=>{const t=line?line+' '+w:w;if(g.measureText(t).width>W-144&&line){lines.push(line);line=w;}else line=t;});lines.push(line);lines.slice(0,3).forEach(t=>{g.fillText(t,72,y);y+=70;});
-  y+=24;const name=j=>j===1?(SPLIT?'LIB':'L/NP'):j===NATI?'NAT':j===4?'IND':j===0?(isLaborSplit()?'PLP':'ALP'):j===2?'GRN':j===3?'ONP':P[j].ab==='XEN'?'CA':(P[j].ab||'OTH');
+  y+=24;const name=j=>j===1?(SPLIT?'LIB':'L/NP'):j===NATI?'NAT':j===4?'IND':j===0?(isLaborSplit()?'ALP':'ALP'):j===2?'GRN':j===3?'ONP':P[j].ab==='XEN'?'CA':(P[j].ab||'OTH');
   const ids=P.map((_,j)=>j).filter(j=>(c[j]||0)>0||(nat[j]||0)>=0.02).sort((a,b)=>(c[b]||0)-(c[a]||0)||nat[b]-nat[a]).slice(0,8),lead=ids[0],scale=Math.max(76*1.45,(c[lead]||0)*1.08);
   const x0=72,lw=120,tw=W-144-lw-150,rowH=86;g.font=`600 26px ${F}`;g.fillStyle=mut;const tx=x0+lw+tw*76/scale;g.textAlign='center';g.fillText('76 to win',tx,y+4);g.textAlign='left';y+=22;
   const rr=(x,yy,w,h,r)=>{g.beginPath();g.roundRect?g.roundRect(x,yy,w,h,r):g.rect(x,yy,w,h);};
@@ -3263,7 +3263,7 @@ async function shareImage(o){
     let sx=0,sy=0,sw=ch.width,sh=ch.height;if(d0){let x0=1e9,y0=1e9,x1=-1,y1=-1;for(let yy=0;yy<oc.height;yy++)for(let xx=0;xx<oc.width;xx++)if(d0[(yy*oc.width+xx)*4+3]>20){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy;}if(x1>x0){sx=x0;sy=y0;sw=x1-x0+1;sh=y1-y0+1;}}
     const cTop=ry+4,cBot=senY-40,r=Math.min((RW-40)/sw,(cBot-cTop-16)/sh),iw=sw*r,ih=sh*r;x.drawImage(oc,sx,sy,sw,sh,RX+(RW-iw)/2,cTop+(cBot-cTop-ih)/2,iw,ih);}
   {const T=R.senCentral.tot,ix=k=>SK.indexOf(k),g=k=>ix(k)>=0?T[ix(k)]:0,coaS=g('COA')+g('NAT'),oth=76-g('ALP')-coaS-g('ON')-g('GRN')-(isLaborSplit()?g('DLP'):0);x.fillStyle=INK;x.font=`600 15px ${SANS}`;
-    x.fillStyle=MUT;x.font=`600 13px ${MONO}`;ctr('SENATE · ALL 76 SEATS AFTER THE ELECTION',cxR,senY-22);x.fillStyle=INK;x.font=`600 16px ${SANS}`;ctr(`${isLaborSplit()?'PLP':'Labor'} ${g('ALP')}${isLaborSplit()?' · DLP '+g('DLP'):''} · Coalition ${coaS} · One Nation ${g('ON')} · Greens ${g('GRN')} · Others ${oth}`,cxR,senY);}
+    x.fillStyle=MUT;x.font=`600 13px ${MONO}`;ctr('SENATE · ALL 76 SEATS AFTER THE ELECTION',cxR,senY-22);x.fillStyle=INK;x.font=`600 16px ${SANS}`;ctr(`${isLaborSplit()?'ALP':'Labor'} ${g('ALP')}${isLaborSplit()?' · DLP '+g('DLP'):''} · Coalition ${coaS} · One Nation ${g('ON')} · Greens ${g('GRN')} · Others ${oth}`,cxR,senY);}
   const ow=(RW-28)/3;x.fillStyle=LINE;x.fillRect(RX+14,oy-16,RW-28,1.5);
   (CM?[['YOUR SEATS',String(CM.seats),rv(CM.col)],[CM.tierN,CM.tierV,INK],['SCORE',String(CM.score),ACC]]:[['LABOR MAJORITY',pct(R.pA),colr(0)],['HUNG',pct(R.pH),INK],['COALITION MAJORITY',pct(R.pC),colr(1)]]).forEach((o,k)=>{const ocx=RX+14+k*ow+ow/2;x.fillStyle=MUT;x.font=`600 13px ${MONO}`;ctr(o[0],ocx,oy+8);x.fillStyle=o[2];x.font=`900 44px ${SER}`;ctr(o[1],ocx,oy+58);});
   // numbered list of every seat with the winner's two-candidate share, as on the encyclopedia maps
@@ -3648,13 +3648,13 @@ function pairShare(i,p,x,y){const st=D.seats[i],X=ENGINE.adjustFlows(D,LS.pf),dI
   return tot>0?tx/tot:0.5;}
 let CS_R=null,CS_SALT='';
 function closestSeats(n,salt){if(!R||!R.margin)return [];if(R!==CS_R){CS_R=R;CS_SALT=Math.random().toString(36).slice(2,10);}if(!salt)salt=(window.APP&&APP.nameSaltV)||CS_SALT;
-  const sh=(s,g)=>{const k=coaSub(s,g,null);return k||(g===0&&isLaborSplit()?'PLP':g===3?'ON':(P[g]&&P[g].ab)||'OTH');};
+  const sh=(s,g)=>{const k=coaSub(s,g,null);return k||(g===0&&isLaborSplit()?'ALP':g===3?'ON':(P[g]&&P[g].ab)||'OTH');};
   const full=(s,g)=>{const k=coaSub(s,g,null);return k==='LIB'?'Liberal Party':k==='NAT'?'Nationals':k==='LNP'?'Liberal National Party':k==='CLP'?'Country Liberal Party':g===0?P[0].full:g===2?'Greens':g===3?'One Nation':g===4?'Independent':mapName(s,g,null);};
   const out=D.seats.map((s,i)=>{const M=R.margin[i];if(!M)return null;const m=seatMargin(i);return {i,m:m.m,w:m.w,r:m.r};}).filter(Boolean).sort((a,b)=>a.m-b.m).slice(0,n||5);
   return out.map(({i})=>seatInfo(i,salt));}
 // one seat's final result in the shape the results cards draw
 function seatInfo(i,salt){if(!salt)salt=(window.APP&&APP.nameSaltV)||CS_SALT;
-  const sh=(s,g)=>{const k=coaSub(s,g,null);return k||(g===0&&isLaborSplit()?'PLP':g===3?'ON':(P[g]&&P[g].ab)||'OTH');};
+  const sh=(s,g)=>{const k=coaSub(s,g,null);return k||(g===0&&isLaborSplit()?'ALP':g===3?'ON':(P[g]&&P[g].ab)||'OTH');};
   const full=(s,g)=>{const k=coaSub(s,g,null);return k==='LIB'?'Liberal Party':k==='NAT'?'Nationals':k==='LNP'?'Liberal National Party':k==='CLP'?'Country Liberal Party':g===0?P[0].full:g===2?'Greens':g===3?'One Nation':g===4?'Independent':mapName(s,g,null);};
   {const mm=seatMargin(i);if(!mm)return null;var m=mm.m,w=mm.w,r=mm.r;}
   {const s=D.seats[i],held=gOf(s),mem=HELDBY[s.n]||s.mem||'',c=(S.cand||{})[s.n];
@@ -3671,7 +3671,7 @@ function heroCard(){if(!R||!R.likeCount)return '';const c=R.likeCount.slice(),na
   if(alliance){c[csa]+=c[2];nat[csa]+=nat[2];c[2]=0;nat[2]=0;}
   const barColour=j=>alliance&&j===csa?`color-mix(in srgb,${col(2)} 50%,${col(csa)})`:col(j);
   const name=j=>alliance&&j===csa?'Progressive–Community Alliance':j===1?(SPLIT?'Liberal':'Coalition'):j===NATI?'Nationals':j===4?'Independents':P[j].n;
-  const abv=j=>alliance&&j===csa?'PCA':j===1?(SPLIT?'LIB':'L/NP'):j===NATI?'NAT':j===4?'IND':j===0?(isLaborSplit()?'PLP':'ALP'):j===2?'GRN':j===3?'ONP':P[j].ab==='XEN'?'CA':(P[j].ab||'OTH');
+  const abv=j=>alliance&&j===csa?'PCA':j===1?(SPLIT?'LIB':'L/NP'):j===NATI?'NAT':j===4?'IND':j===0?(isLaborSplit()?'ALP':'ALP'):j===2?'GRN':j===3?'ONP':P[j].ab==='XEN'?'CA':(P[j].ab||'OTH');
   const vote=j=>(nat[j]||0)*100;
   // every party with a seat, by vote share; then any party on 2% or more without one
   const all=P.map((_,j)=>j);
