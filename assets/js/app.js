@@ -921,6 +921,30 @@ function vtHTML(s){
   const lateShare=(1-m[0])*100,go=gap(0),dir=v=>`${v>=0?W[0]:Rn[0]} led ${v>=0?Rn[0]:W[0]} by ${Math.abs(v).toFixed(1)} points`;
   return `<div class="bars vtype"><strong>How each type of vote went in 2025</strong><p class="status" style="margin:4px 0 6px">${lateShare.toFixed(0)}% of the votes here were postal, absent, provisional or pre-poll votes from another division, which are counted after the ordinary votes. On first preferences, ${dir(go)} among ordinary votes, and ${dir(gall)} once every vote was counted.</p>
     <table class="vtt"><thead><tr><th>Votes</th><th class="r">Share</th><th class="r">${W[0]}<br><small>${DOPPTY(W[1])}</small></th><th class="r">${Rn[0]}<br><small>${DOPPTY(Rn[1])}</small></th></tr></thead><tbody>${rows.map(([i,l,n])=>`<tr><td>${l}${n?`<small>${n}</small>`:''}</td><td class="r">${(m[i]*100).toFixed(1)}%</td><td class="r">${pct(W,i)}</td><td class="r">${pct(Rn,i)}</td></tr>`).join('')}</tbody></table></div>`;}
+function boothLoad(){if(window.BOOTHS2025)return Promise.resolve();if(boothLoad.p)return boothLoad.p;
+  return boothLoad.p=new Promise(ok=>{const e=document.createElement('script');e.src='assets/js/booths-2025.js';e.onload=ok;e.onerror=()=>{boothLoad.p=null;ok();};document.head.appendChild(e);});}
+function boothBody(s){
+  const q=window.BOOTHS2025&&BOOTHS2025[DOPKEY(s.n)];if(!q)return '';
+  const fmt=v=>v.toLocaleString('en-AU'),[W,R]=q.f,bc=ab=>ab==='IND'?'#0f8f9e':DOPCOL(ab),cw=bc(W[1]),cr=bc(R[1]),pt=v=>(v/10).toFixed(1);
+  const b=q.b,tot=b.reduce((a,x)=>a+x[2],0),big=b.slice().sort((x,y)=>y[2]-x[2]);
+  const g=b.filter(x=>x[0]!=null&&x[1]!=null);let map='';
+  if(g.length>=3){const xs=g.map(x=>x[1]).sort((a,c)=>a-c),ys=g.map(x=>x[0]).sort((a,c)=>a-c),pc=(a,f)=>a[Math.min(a.length-1,Math.floor(f*a.length))];
+    const k=Math.cos(pc(ys,.5)*Math.PI/180),x0=pc(xs,.03),x1=pc(xs,.97),y0=pc(ys,.03),y1=pc(ys,.97),w=Math.max((x1-x0)*k,1e-3),h=Math.max(y1-y0,1e-3),VW=330,sc=Math.min(VW/w,260/h),VH=h*sc+24,mx=big[0][2];
+    const dots=g.filter(x=>x[1]>=x0&&x[1]<=x1&&x[0]>=y0&&x[0]<=y1).sort((a,c)=>c[2]-a[2]).map(x=>{const d=(x[3]-500)/500,col=d>=0?cw:cr;
+      return `<circle cx="${(12+(x[1]-x0)*k*sc).toFixed(1)}" cy="${(12+(y1-x[0])*sc).toFixed(1)}" r="${(2+7*Math.sqrt(x[2]/mx)).toFixed(1)}" fill="${col}" fill-opacity="${(.3+.7*Math.min(1,Math.abs(d)*2.2)).toFixed(2)}" stroke="#fff" stroke-width=".5"><title>${x[5]}: ${pt(x[3])}% ${W[0]}, ${fmt(x[2])} votes</title></circle>`;}).join('');
+    map=`<svg class="bmap" viewBox="0 0 ${(w*sc+24).toFixed(0)} ${VH.toFixed(0)}" role="img" aria-label="Polling places in ${s.n}, coloured by who won the two-candidate vote there">${dots}</svg><div class="cclab"><span><i style="background:${cw}"></i>${W[0]} ahead</span><span><i style="background:${cr}"></i>${R[0]} ahead</span><span>Bigger dot = more votes</span></div>`;}
+  const won=b.filter(x=>x[3]>500).length,sp=q.t,lab={a:'Absent',po:'Postal',pp:'Pre-poll, other division',pv:'Provisional'},sh=a=>a[0]+a[1]?pt(a[0]/(a[0]+a[1])*1000):'–';
+  const sw=b.filter(x=>x[6]!=null);
+  return `<p class="status" style="margin:4px 0 6px">${W[0]} (${DOPPTY(W[1])}) won ${fmt(won)} of ${fmt(b.length)} polling places against ${R[0]} (${DOPPTY(R[1])}). ${sw.length?`Among them, Labor's two-party vote moved ${(()=>{const m=sw.reduce((a,x)=>a+x[6]*x[2],0)/sw.reduce((a,x)=>a+x[2],0);return `${m>=0?'up':'down'} ${Math.abs(m).toFixed(1)} points on average`;})()} since 2022, with the booths ranging from ${Math.min(...sw.map(x=>x[6])).toFixed(1)} to ${Math.max(...sw.map(x=>x[6])).toFixed(1)}.`:''}</p>${map}
+    <table class="vtt"><thead><tr><th>Biggest polling places</th><th class="r">Votes</th><th class="r">${W[0]}</th><th class="r">Swing</th></tr></thead><tbody>${big.slice(0,6).map(x=>`<tr><td>${x[5]}</td><td class="r">${fmt(x[2])}</td><td class="r">${pt(x[3])}%</td><td class="r">${x[6]==null?'–':(x[6]>0?'+':'')+x[6].toFixed(1)}</td></tr>`).join('')}</tbody></table>
+    <table class="vtt" style="margin-top:8px"><thead><tr><th>Where the count went</th><th class="r">Votes</th><th class="r">${W[0]}</th></tr></thead><tbody><tr><td>Polling places (${fmt(b.length)})</td><td class="r">${fmt(tot)}</td><td class="r">${sh(sp.o)}%</td></tr>${Object.keys(lab).map(c=>`<tr><td>${lab[c]}</td><td class="r">${fmt(sp[c][0]+sp[c][1])}</td><td class="r">${sh(sp[c])}%</td></tr>`).join('')}</tbody></table>
+    <p class="status" style="margin:6px 0 0">Shares are of the two-candidate vote between the final two.</p>`;}
+function boothHTML(s){
+  const id='bt'+Math.random().toString(36).slice(2,8),h=boothBody(s);
+  if(h)return `<div class="bars vtype" id="${id}"><strong>Polling place by polling place</strong>${h}</div>`;
+  if(!(window.DOP2025&&DOP2025[DOPKEY(s.n)]))return '';
+  boothLoad().then(()=>{const e=document.getElementById(id),b=boothBody(s);if(e&&b)e.innerHTML='<strong>Polling place by polling place</strong>'+b;else if(e)e.remove();});
+  return `<div class="bars vtype" id="${id}"><strong>Polling place by polling place</strong><p class="status">Loading…</p></div>`;}
 function countHTML(i){
   const count = R?.seatCounts?.[i];
   if (!count) return '';
@@ -954,7 +978,7 @@ function countHTML(i){
     const g=x.gain.map((v,j)=>[v,j]).filter(y=>y[0]>0.05).sort((p,q)=>q[0]-p[0]);
     h+=`<li><div class="cchd"><span class="ccn">${k+1}</span><span><b style="color:${cl(x.ex)}">${nm(x.ex)}</b> excluded (${x.pile.toFixed(1)})</span><small>${g.map(([v,j])=>`${nm(j)} +${v.toFixed(1)}`).join(' · ')}</small></div>${bar(x.t)}</li>`;});
   h+='</ol></details></div>';
-  return h+dopHTML(s)+vtHTML(s);}
+  return h+dopHTML(s)+vtHTML(s)+boothHTML(s);}
 let CMP=-1;
 function cmpHTML(a,b){const S_=[a,b].map(i=>{const s=D.seats[i],M=seatMargin(i),g=grpV(R.base[i],s),w=R.likely[i];return {i,s,M,g,w,mem:HELDBY[s.n]||s.mem||'—'};});
   const cell=f=>S_.map(x=>`<td>${f(x)}</td>`).join('');
