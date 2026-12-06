@@ -1142,7 +1142,7 @@ function chMini(){const box=$('chmini');if(!box)return;
     <button type="button" class="cm-x" aria-label="Close seat snapshot">×</button></div>
     <div class="cm-res"><div class="cm-two"><span><i style="background:${cw}"></i>${mapName(s,w,base)} <b>${share.toFixed(1)}%</b></span><span>${mapName(s,sm.r,base)} <b>${(50-sm.m).toFixed(1)}%</b><i style="background:${cr}"></i></span></div>
     <div class="seat-result-bar" aria-hidden="true" style="background:${cr}"><i style="width:${share}%;background:${cw}"></i></div></div>
-    <div class="cm-foot"><span class="cm-note">${stN(s.st)} · ${bandOf(sm.m)} · <span style="white-space:nowrap">${Math.abs(sm.m).toFixed(1)}-pt margin</span></span><button type="button" class="cm-go">Full seat on the map <i aria-hidden="true">→</i></button></div>`;
+    <div class="cm-foot"><span class="cm-note">${stN(s.st)} · ${bandOf(sm.m)} · <span style="white-space:nowrap"><span style="white-space:nowrap">${Math.abs(sm.m).toFixed(1)}-pt margin</span></span></span><button type="button" class="cm-go">Full seat on the map <i aria-hidden="true">→</i></button></div>`;
   box.querySelector('.cm-x').onclick=()=>{CHMINI=null;chMini();};
   box.querySelector('.cm-go').onclick=()=>{sel=i;render();if(MAPZOOM)MAPZOOM(s.n);$('h-map').scrollIntoView({behavior:ANIM?'smooth':'auto',block:'start'});};}
 function seat(){
