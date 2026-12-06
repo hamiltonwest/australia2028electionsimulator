@@ -979,7 +979,7 @@
     if (st.phase === 'BYELECTION') return 'BY_ELECTION'; if (c.id === 'WORLD') return 'WORLD';
     return tag || 'ON_THE_TRAIL'; }
   const photoFig = ph => `<figure class="ev-art ph"><img src="${esc(ph.src)}" alt="${esc(ph.alt || '')}" style="object-position:${esc(ph.pos || '50% 50%')}" decoding="async" fetchpriority="high"></figure>`;
-  function evArt(c, tag) { const own = (PHOTOS.cards || {})[c.id]; if (own && own.src) return photoFig(own);
+  function evArt(c, tag) { const own = (PHOTOS.cards || {})[c.photo || c.id] || (c.photo && (PHOTOS.tags || {})[c.photo]); if (own && own.src) return photoFig(own);
     const Lr = E.ldrOf(st), who = c.only && Lr && c.only === Lr.id ? Lr.name : c.mate && Lr ? (st.team && st.team.dep) || (Lr.mates || [])[0] : null;
     if (who) { const art = (window.CARD_ART || {})[who], p = APP.phOf(who), src = art && art.src ? art.src : p && !/^data:image\/svg/.test(p) ? p : null;
       if (src) { const pos = art && art.src === src && art.pos ? art.pos : '50% 18%';

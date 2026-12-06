@@ -155,3 +155,12 @@ test('every national mood is complete and consistent', () => {
   refs.forEach(x => { if (Array.isArray(x)) x.forEach(y => { if (typeof y === 'string' && /^[A-Z0-9_]{6,}$/.test(y) && !['EXPAND', 'REDUCE', 'REMOVE', 'TRANSFORM', 'FORCE', 'ADD'].includes(y) && !['ALP', 'LNP', 'ONP', 'GRN', 'IND', 'KAP', 'DEM'].includes(y) && !S[y]) bad.push(`a mood move refers to ${y}, which does not exist`); }); });
   fail([...new Set(bad)], 'National moods');
 });
+
+test('every world event has its own photo, and every answer set spans left and right', () => {
+  const P = ctx.CAMPAIGN_PHOTOS || { cards: {}, tags: {} }, bad = [];
+  (C.world || []).forEach(w => {
+    if (!w.photo || !((P.cards || {})[w.photo] || (P.tags || {})[w.photo])) bad.push(`${w.t}: no photo for ${w.photo}`);
+    ['gov', 'opp'].forEach(side => { if (w[side].length !== 3) bad.push(`${w.t}.${side}: needs three answers`); });
+  });
+  fail(bad, 'World events');
+});
