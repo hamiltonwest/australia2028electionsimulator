@@ -1513,3 +1513,4 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 .swpick button.on{background:color-mix(in srgb,var(--ink) 8%,var(--panel));border-color:var(--line)}
 .swpick button.on .swl{color:var(--ink)}
 @media (max-width:420px){.swpick{gap:6px}.swpick .swl{font-size:10px;letter-spacing:.05em}}
+#legend>span[data-g].on,#legend>span[data-g].on:hover{border:1px solid var(--ink)}
