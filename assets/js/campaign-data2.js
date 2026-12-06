@@ -175,9 +175,9 @@
     ['WA', 'The West Picks a Fight with Canberra', 'Western Australia’s government picks a fight with Canberra over GST and mining approvals.'],
     ['SA', 'A Shipbuilding Row in South Australia', 'The South Australian government warns that federal delays put shipyard jobs at risk.']
   ].forEach(([st, t, q]) => add({ id: 'STATE_' + st, t, k: `State spillover · ${st}`, q, opts: [
-    { x: 'Stand with the state government and share the problem.', e: { s: { [st]: 0.5 }, u: 2 }, h: `Federal campaign backs ${st} government` },
+    { x: 'Stand with the state government and share the problem.', e: { s: { [st]: 0.5 }, u: 2 }, h: `Federal campaign backs the ${({ NSW: 'NSW', VIC: 'Victorian', QLD: 'Queensland', WA: 'WA', SA: 'SA' })[st]} government` },
     { x: 'Distance yourself: this is a state matter.', e: { s: { [st]: -0.3 }, o: 0.2 }, h: `“A matter for the state,” says {surname}` },
-    { x: 'Promise a federal fix and take the credit.', e: { s: { [st]: 0.9 }, pp: -15 }, h: `Federal fix promised for ${st}` }] }));
+    { x: 'Promise a federal fix and take the credit.', e: { s: { [st]: 0.9 }, pp: -15 }, h: `Federal fix promised for ${({ NSW: 'New South Wales', VIC: 'Victoria', QLD: 'Queensland', WA: 'Western Australia', SA: 'South Australia' })[st]}` }] }));
 
   // international shocks: no good answers, only trade-offs
   [
