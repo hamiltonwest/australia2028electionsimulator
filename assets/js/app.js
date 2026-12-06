@@ -919,28 +919,28 @@ function sankeyHTML(tr,nm,cl,win,run,s){if(tr.length<2)return '';const VW=660,VH
 function dopHTML(s){
   const q=window.DOP2025&&DOP2025[DOPKEY(s.n)];if(!q)return '';
   const T=q.f.reduce((a,b)=>a+b,0),N=q.c.length,nm=j=>q.c[j][0],cl=j=>DOPCOL(q.c[j][1]),fmt=v=>v.toLocaleString('en-AU');
-  const chips=q.fl.map(f=>f[0]==='prefs'?`<li><b>Won on preferences.</b> ${f[1]} trailed ${f[2]} on first preferences and came from behind.</li>`
-    :f[0]==='late'?`<li><b>Changed with the late count.</b> ${f[1]} led on first preferences among ordinary votes, but ${f[2]} led once postal, absent and provisional votes were counted.</li>`
-    :f[0]==='close'?`<li><b>Close finish.</b> The final margin was ${fmt(Math.abs(q.t[0]-q.t[1]))} votes (${(f[1]*2).toFixed(2)} points). A small shift in preferences would flip it.</li>`
-    :`<li><b>Close race for the final two.</b> ${f[1]} beat ${f[2]} for second place by ${fmt(f[4])} votes, so a slightly different exclusion order could have changed who made the final.</li>`).join('');
+  const chips=q.fl.map(f=>f[0]==='prefs'?`<li><b>Won on Preferences.</b> ${f[1]} trailed ${f[2]} on first preferences and came from behind.</li>`
+    :f[0]==='late'?`<li><b>Changed with the Late Count.</b> ${f[1]} led on first preferences among ordinary votes, but ${f[2]} led once postal, absent and provisional votes were counted.</li>`
+    :f[0]==='close'?`<li><b>Close Finish.</b> The final margin was ${fmt(Math.abs(q.t[0]-q.t[1]))} votes (${(f[1]*2).toFixed(2)} points). A small shift in preferences would flip it.</li>`
+    :`<li><b>Close Race for the Final Two.</b> ${f[1]} beat ${f[2]} for second place by ${fmt(f[4])} votes, so a slightly different exclusion order could have changed who made the final.</li>`).join('');
   const tot=q.f.slice(),bar=(t,w)=>{const al=t.map((v,j)=>[v,j]).filter(x=>x[0]>0).sort((x,y)=>y[0]-x[0]);return `<div class="ccbar">${al.map(([v,j])=>`<i style="width:${(v/T*100).toFixed(2)}%;background:${cl(j)}" title="${nm(j)} ${(v/T*100).toFixed(1)}"></i>`).join('')}<em></em></div><div class="cclab">${al.slice(0,4).map(([v,j])=>`<span><i style="background:${cl(j)}"></i>${nm(j)} <b>${(v/T*100).toFixed(1)}</b></span>`).join('')}</div>`;};
   const rt=[{t:q.f.map(v=>v/T*100),ex:-1,gain:[],pile:0}];{const cur=q.f.slice();q.s.forEach(([ex,tr])=>{const pile=cur[ex];tr.forEach((v,j)=>{cur[j]+=v;});cur[ex]=0;rt.push({t:cur.map(v=>v/T*100),ex,gain:tr.map(v=>v/T*100),pile:pile/T*100});});}
   const rsank=sankeyHTML(rt,nm,cl,q.w,q.r,s);
-  let steps=`<li><div class="cchd"><span class="ccn">1</span>First preferences<small>${fmt(T)} formal votes</small></div>${bar(tot)}</li>`;
+  let steps=`<li><div class="cchd"><span class="ccn">1</span>First Preferences<small>${fmt(T)} formal votes</small></div>${bar(tot)}</li>`;
   q.s.forEach(([ex,tr],k)=>{const pile=tot[ex];tr.forEach((v,j)=>{tot[j]+=v;});tot[ex]=0;
     const g=tr.map((v,j)=>[v,j]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,3);
     steps+=`<li><div class="cchd"><span class="ccn">${k+2}</span><span><b style="color:${cl(ex)}">${nm(ex)}</b> excluded (${fmt(pile)} votes)</span><small>${g.map(([v,j])=>`${nm(j)} +${fmt(v)}`).join(' · ')}</small></div>${bar(tot)}</li>`;});
-  return `<div class="bars ccount dopreal"><strong>How 2025 actually went</strong><p class="status" style="margin:4px 0 6px">${nm(q.w)} (${DOPPTY(q.c[q.w][1])}) won ${fmt(q.t[0])} to ${fmt(q.t[1])} against ${nm(q.r)} (${DOPPTY(q.c[q.r][1])}), from the AEC's published distribution of preferences.</p>${rsank}${chips?`<ul class="dopflags">${chips}</ul>`:''}<details class="ccsteps"><summary>The real count, step by step</summary><ol>${steps}</ol></details></div>`;
+  return `<div class="bars ccount dopreal"><strong>How 2025 Actually Went</strong><p class="status" style="margin:4px 0 6px">${nm(q.w)} (${DOPPTY(q.c[q.w][1])}) won ${fmt(q.t[0])} to ${fmt(q.t[1])} against ${nm(q.r)} (${DOPPTY(q.c[q.r][1])}), from the AEC's published distribution of preferences.</p>${rsank}${chips?`<ul class="dopflags">${chips}</ul>`:''}<details class="ccsteps"><summary>The Real Count, Step by Step</summary><ol>${steps}</ol></details></div>`;
 }
 function vtHTML(s){
   const q=window.DOP2025&&DOP2025[DOPKEY(s.n)],d=window.VT2025&&COUNTNIGHT.seatOf(VT2025,s.n);if(!q||!d)return '';
   const fmt=v=>v.toLocaleString('en-AU'),tot=c=>c.slice(2).reduce((x,y)=>x+y,0),find=j=>d.c.find(c=>tot(c)===q.f[j]&&c[0].toLowerCase()===q.c[j][0].toLowerCase())||d.c.find(c=>tot(c)===q.f[j]);
   const W=find(q.w),Rn=find(q.r);if(!W||!Rn)return '';
   const m=COUNTNIGHT.mix(VT2025,s.n),N=d.c.reduce((a,c)=>a+tot(c),0),pct=(c,i)=>{const t=d.c.reduce((a,x)=>a+x[2+i],0);return t?(c[2+i]/t*100).toFixed(1):'–';};
-  const rows=[[0,'Ordinary votes','counted first'],[3,'Pre-poll, from another division',''],[4,'Postal',`${fmt(d.rec[3])} returned of ${fmt(d.iss[3])} issued`],[1,'Absent',''],[2,'Provisional','']];
+  const rows=[[0,'Ordinary Votes','counted first'],[3,'Pre-Poll, from Another Division',''],[4,'Postal',`${fmt(d.rec[3])} returned of ${fmt(d.iss[3])} issued`],[1,'Absent',''],[2,'Provisional','']];
   const gap=i=>{const t=d.c.reduce((a,x)=>a+x[2+i],0);return t?(W[2+i]-Rn[2+i])/t*100:0;},gall=(W.slice(2).reduce((a,b)=>a+b,0)-Rn.slice(2).reduce((a,b)=>a+b,0))/N*100;
   const lateShare=(1-m[0])*100,go=gap(0),dir=v=>`${v>=0?W[0]:Rn[0]} led ${v>=0?Rn[0]:W[0]} by ${Math.abs(v).toFixed(1)} points`;
-  return `<div class="bars vtype"><strong>How each type of vote went in 2025</strong><p class="status" style="margin:4px 0 6px">${lateShare.toFixed(0)}% of the votes here were postal, absent, provisional or pre-poll votes from another division, which are counted after the ordinary votes. On first preferences, ${dir(go)} among ordinary votes, and ${dir(gall)} once every vote was counted. In the table, the two candidate columns are each one's percentage of the first preferences within that type of vote.</p>
+  return `<div class="bars vtype"><strong>How Each Type of Vote Went in 2025</strong><p class="status" style="margin:4px 0 6px">${lateShare.toFixed(0)}% of the votes here were postal, absent, provisional or pre-poll votes from another division, which are counted after the ordinary votes. On first preferences, ${dir(go)} among ordinary votes, and ${dir(gall)} once every vote was counted. In the table, the two candidate columns are each one's percentage of the first preferences within that type of vote.</p>
     <table class="vtt"><thead><tr><th>Votes</th><th class="r">Share</th><th class="r">${W[0]}<br><small>${DOPPTY(W[1])}</small></th><th class="r">${Rn[0]}<br><small>${DOPPTY(Rn[1])}</small></th></tr></thead><tbody>${rows.map(([i,l,n])=>`<tr><td>${l}${n?`<small>${n}</small>`:''}</td><td class="r">${(m[i]*100).toFixed(1)}%</td><td class="r">${pct(W,i)}</td><td class="r">${pct(Rn,i)}</td></tr>`).join('')}</tbody></table></div>`;}
 function boothLoad(){if(window.BOOTHS2025)return Promise.resolve();if(boothLoad.p)return boothLoad.p;
   return boothLoad.p=new Promise(ok=>{const e=document.createElement('script');e.src='assets/js/booths-2025.js';e.onload=ok;e.onerror=()=>{boothLoad.p=null;ok();};document.head.appendChild(e);});}
@@ -954,11 +954,11 @@ function boothBody(s){
     const dots=g.map(x=>[x,b.indexOf(x)]).filter(([x])=>x[1]>=x0&&x[1]<=x1&&x[0]>=y0&&x[0]<=y1).sort((a,c)=>c[0][2]-a[0][2]).map(([x,ix])=>{const d=(x[3]-500)/500,col=d>=0?cw:cr,r0=(2+7*Math.sqrt(x[2]/mx)).toFixed(1);
       return `<circle class="bdot" data-i="${ix}" data-r="${r0}" cx="${(12+(x[1]-x0)*k*sc).toFixed(1)}" cy="${(12+(y1-x[0])*sc).toFixed(1)}" r="${r0}" fill="${col}" fill-opacity="${(.3+.7*Math.min(1,Math.abs(d)*2.2)).toFixed(2)}" stroke="#fff" stroke-width=".5"><title>${x[5]}: ${pt(x[3])}% ${W[0]}, ${fmt(x[2])} votes</title></circle>`;}).join('');
     const BW_=(w*sc+24).toFixed(0),BH_=VH.toFixed(0);map=`<div class="bmapl" data-k="${DOPKEY(s.n)}" hidden></div><div class="bwrap" data-k="${DOPKEY(s.n)}"><svg class="bmap" viewBox="0 0 ${BW_} ${BH_}" data-w="${BW_}" data-h="${BH_}" role="img" aria-label="Polling places in ${s.n}, coloured by who won the two-candidate vote there">${dots}</svg><div class="bzoom"><button type="button" data-bz="1" aria-label="Zoom in">+</button><button type="button" data-bz="-1" aria-label="Zoom out">−</button><button type="button" data-bz="0" aria-label="Reset map">⟲</button></div></div><div class="binfo" aria-live="polite">Tap a dot or a row for the polling place. Pinch, scroll or use + and − to zoom, drag to move.</div><div class="cclab"><span><i style="background:${cw}"></i>${W[0]} ahead</span><span><i style="background:${cr}"></i>${R[0]} ahead</span><span>Bigger dot = more votes</span></div>`;}
-  const won=b.filter(x=>x[3]>500).length,sp=q.t,lab={a:'Absent',po:'Postal',pp:'Pre-poll, other division',pv:'Provisional'},sh=a=>a[0]+a[1]?pt(a[0]/(a[0]+a[1])*1000):'–';
+  const won=b.filter(x=>x[3]>500).length,sp=q.t,lab={a:'Absent',po:'Postal',pp:'Pre-Poll, Other Division',pv:'Provisional'},sh=a=>a[0]+a[1]?pt(a[0]/(a[0]+a[1])*1000):'–';
   const sw=b.filter(x=>x[6]!=null);
   return `<p class="status" style="margin:4px 0 6px">${W[0]} (${DOPPTY(W[1])}) won ${fmt(won)} of ${fmt(b.length)} polling places against ${R[0]} (${DOPPTY(R[1])}). ${sw.length?`Among them, Labor's two-party vote moved ${(()=>{const m=sw.reduce((a,x)=>a+x[6]*x[2],0)/sw.reduce((a,x)=>a+x[2],0);return `${m>=0?'up':'down'} ${Math.abs(m).toFixed(1)} points on average`;})()} since 2022, with the booths ranging from ${Math.min(...sw.map(x=>x[6])).toFixed(1)} to ${Math.max(...sw.map(x=>x[6])).toFixed(1)}.`:''}</p>${map}
-    <table class="vtt btab" data-k="${DOPKEY(s.n)}"><thead><tr><th>Biggest polling places</th><th class="r">Votes</th><th class="r">${W[0]}</th><th class="r">Swing</th></tr></thead><tbody>${big.slice(0,6).map(x=>`<tr data-i="${b.indexOf(x)}" tabindex="0"><td>${x[5]}</td><td class="r">${fmt(x[2])}</td><td class="r">${pt(x[3])}%</td><td class="r">${x[6]==null?'–':(x[6]>0?'+':'')+x[6].toFixed(1)}</td></tr>`).join('')}</tbody></table>
-    <table class="vtt" style="margin-top:8px"><thead><tr><th>Where the count went</th><th class="r">Votes</th><th class="r">${W[0]}</th></tr></thead><tbody><tr><td>Polling places (${fmt(b.length)})</td><td class="r">${fmt(tot)}</td><td class="r">${sh(sp.o)}%</td></tr>${Object.keys(lab).map(c=>`<tr><td>${lab[c]}</td><td class="r">${fmt(sp[c][0]+sp[c][1])}</td><td class="r">${sh(sp[c])}%</td></tr>`).join('')}</tbody></table>
+    <table class="vtt btab" data-k="${DOPKEY(s.n)}"><thead><tr><th>Biggest Polling Places</th><th class="r">Votes</th><th class="r">${W[0]}</th><th class="r">Swing</th></tr></thead><tbody>${big.slice(0,6).map(x=>`<tr data-i="${b.indexOf(x)}" tabindex="0"><td>${x[5]}</td><td class="r">${fmt(x[2])}</td><td class="r">${pt(x[3])}%</td><td class="r">${x[6]==null?'–':(x[6]>0?'+':'')+x[6].toFixed(1)}</td></tr>`).join('')}</tbody></table>
+    <table class="vtt" style="margin-top:8px"><thead><tr><th>Where the Count Went</th><th class="r">Votes</th><th class="r">${W[0]}</th></tr></thead><tbody><tr><td>Polling Places (${fmt(b.length)})</td><td class="r">${fmt(tot)}</td><td class="r">${sh(sp.o)}%</td></tr>${Object.keys(lab).map(c=>`<tr><td>${lab[c]}</td><td class="r">${fmt(sp[c][0]+sp[c][1])}</td><td class="r">${sh(sp[c])}%</td></tr>`).join('')}</tbody></table>
     <p class="status" style="margin:6px 0 0">Shares are of the two-candidate vote between the final two.</p>`;}
 function boothTip(q,i,divn){
   const x=q.b[i],[W,R]=q.f,fmt=v=>v.toLocaleString('en-AU'),bc=ab=>ab==='IND'?'#0f8f9e':DOPCOL(ab),sg=v=>v==null?'':`<span class="${v>=0?'swu':'swd'}">${v>=0?'+':'−'}${Math.abs(v).toFixed(1)}</span>`,
@@ -966,10 +966,10 @@ function boothTip(q,i,divn){
   let fp='';
   if(x[7]&&q.c){const rows=q.c.map((c,j)=>({c,v:x[7][2*j],sw:x[7][2*j+1]})),T=rows.reduce((a,r)=>a+r.v,0);
     if(T>0){rows.sort((a,b)=>b.v-a.v);const top=rows.slice(0,4),oth=rows.slice(4),ov=oth.reduce((a,r)=>a+r.v,0);
-      fp=`<div class="tfc" style="margin-top:6px"><b style="display:inline;font-size:13px">First preferences</b> <span class="status" style="display:inline;margin:0">(${fmt(T)} votes)</span></div><table class="sttip">${top.map(r=>`<tr><td><i class="sw" style="background:${bc(r.c[1])}"></i>${nm(r.c[0])} <span class="status" style="display:inline;margin:0">${DOPPTY(r.c[1])}</span></td><td><b>${(r.v/T*100).toFixed(1)}%</b></td><td>${sg(r.sw==null?null:r.sw/10)}</td></tr>`).join('')}${ov?`<tr><td>Other (${oth.length})</td><td><b>${(ov/T*100).toFixed(1)}%</b></td><td></td></tr>`:''}</table>`;}}
-  const t=x[8],tp=t?`<div class="tfc" style="margin-top:6px"><b style="display:inline;font-size:13px">Two-party preferred</b></div><table class="sttip"><tr><td><i class="sw" style="background:${DOPCOL('ALP')}"></i>Labor</td><td><b>${(t[0]/(t[0]+t[1])*100).toFixed(1)}%</b></td><td>${fmt(t[0])}</td><td>${sg(x[6])}</td></tr><tr><td><i class="sw" style="background:${DOPCOL('LP')}"></i>Coalition</td><td><b>${(t[1]/(t[0]+t[1])*100).toFixed(1)}%</b></td><td>${fmt(t[1])}</td><td></td></tr></table>`:'';
+      fp=`<div class="tfc" style="margin-top:6px"><b style="display:inline;font-size:13px">First Preferences</b> <span class="status" style="display:inline;margin:0">(${fmt(T)} votes)</span></div><table class="sttip">${top.map(r=>`<tr><td><i class="sw" style="background:${bc(r.c[1])}"></i>${nm(r.c[0])} <span class="status" style="display:inline;margin:0">${DOPPTY(r.c[1])}</span></td><td><b>${(r.v/T*100).toFixed(1)}%</b></td><td>${sg(r.sw==null?null:r.sw/10)}</td></tr>`).join('')}${ov?`<tr><td>Other (${oth.length})</td><td><b>${(ov/T*100).toFixed(1)}%</b></td><td></td></tr>`:''}</table>`;}}
+  const t=x[8],tp=t?`<div class="tfc" style="margin-top:6px"><b style="display:inline;font-size:13px">Two-Party Preferred</b></div><table class="sttip"><tr><td><i class="sw" style="background:${DOPCOL('ALP')}"></i>Labor</td><td><b>${(t[0]/(t[0]+t[1])*100).toFixed(1)}%</b></td><td>${fmt(t[0])}</td><td>${sg(x[6])}</td></tr><tr><td><i class="sw" style="background:${DOPCOL('LP')}"></i>Coalition</td><td><b>${(t[1]/(t[0]+t[1])*100).toFixed(1)}%</b></td><td>${fmt(t[1])}</td><td></td></tr></table>`:'';
   return `<div class="tiphead" style="margin-bottom:2px"><div><b>${x[5]}</b><span class="status" style="margin:0">${divn} · ${fmt(x[2])} two-candidate votes</span><div><span style="color:${bc(lead[1])};font-weight:700">${nm(lead[0])} (${DOPPTY(lead[1])})</span> won here</div></div></div>
-    <div class="tfc" style="margin-top:6px"><b style="display:inline;font-size:13px">Two-candidate result</b></div><table class="sttip"><tr><td><i class="sw" style="background:${bc(W[1])}"></i>${nm(W[0])}</td><td><b>${(x[3]/10).toFixed(1)}%</b></td><td>${fmt(w)}</td></tr><tr><td><i class="sw" style="background:${bc(R[1])}"></i>${nm(R[0])}</td><td><b>${((1000-x[3])/10).toFixed(1)}%</b></td><td>${fmt(x[2]-w)}</td></tr></table>${fp}${tp}`;}
+    <div class="tfc" style="margin-top:6px"><b style="display:inline;font-size:13px">Two-Candidate Result</b></div><table class="sttip"><tr><td><i class="sw" style="background:${bc(W[1])}"></i>${nm(W[0])}</td><td><b>${(x[3]/10).toFixed(1)}%</b></td><td>${fmt(w)}</td></tr><tr><td><i class="sw" style="background:${bc(R[1])}"></i>${nm(R[0])}</td><td><b>${((1000-x[3])/10).toFixed(1)}%</b></td><td>${fmt(x[2]-w)}</td></tr></table>${fp}${tp}`;}
 (function(){
   const sel=(root,i)=>{const k=(root.closest('[data-k]')||{}).dataset?.k,q=window.BOOTHS2025&&BOOTHS2025[k];if(!q)return;const x=q.b[i],[W,R]=q.f,fmt=v=>v.toLocaleString('en-AU'),w=Math.round(x[2]*x[3]/1000),box=root.closest('.vtype').querySelector('.binfo');if(!x||!box)return;
     box.innerHTML=boothTip(q,i,k);
@@ -1014,10 +1014,10 @@ function boothMap(id,s,tries){
     let first=true;new ResizeObserver(()=>{if(box.clientWidth>0){if(first){first=false;fit();}else m.invalidateSize();}}).observe(box);});}
 function boothHTML(s){
   const id='bt'+Math.random().toString(36).slice(2,8),h=boothBody(s);
-  if(h){boothMap(id,s);return `<div class="bars vtype" id="${id}"><strong>How each polling place voted</strong>${h}</div>`;}
+  if(h){boothMap(id,s);return `<div class="bars vtype" id="${id}"><strong>How Each Polling Place Voted</strong>${h}</div>`;}
   if(!(window.DOP2025&&DOP2025[DOPKEY(s.n)]))return '';
-  boothLoad().then(()=>{const e=document.getElementById(id),b=boothBody(s);if(e&&b){e.innerHTML='<strong>How each polling place voted</strong>'+b;boothMap(id,s);}else if(e)e.remove();});
-  return `<div class="bars vtype" id="${id}"><strong>How each polling place voted</strong><p class="status">Loading…</p></div>`;}
+  boothLoad().then(()=>{const e=document.getElementById(id),b=boothBody(s);if(e&&b){e.innerHTML='<strong>How Each Polling Place Voted</strong>'+b;boothMap(id,s);}else if(e)e.remove();});
+  return `<div class="bars vtype" id="${id}"><strong>How Each Polling Place Voted</strong><p class="status">Loading…</p></div>`;}
 function countHTML(i){
   const count = R?.seatCounts?.[i];
   if (!count) return '';
@@ -1028,8 +1028,8 @@ function countHTML(i){
     <div class="cclab">${al.map(([v,j])=>`<span><i style="background:${cl(j)}"></i>${nm(j)} <b>${v.toFixed(1)}</b></span>`).join('')}</div>`;};
   // preference flows (Sankey): one column per count, bands showing votes that stay and votes that move when a candidate is excluded
   const sank=sankeyHTML(tr,nm,cl,count.winner,count.runner,s);
-  let h=`<div class="bars ccount"><strong>How the count went</strong>${sank}<details class="ccsteps"><summary>Step by step</summary><ol>`;
-  tr.forEach((x,k)=>{if(x.ex<0){h+=`<li><div class="cchd"><span class="ccn">1</span>First preferences<small>the smallest candidates' votes already spread to the main contenders</small></div>${bar(x.t)}</li>`;return;}
+  let h=`<div class="bars ccount"><strong>How the Count Went</strong>${sank}<details class="ccsteps"><summary>Step by Step</summary><ol>`;
+  tr.forEach((x,k)=>{if(x.ex<0){h+=`<li><div class="cchd"><span class="ccn">1</span>First Preferences<small>the smallest candidates' votes already spread to the main contenders</small></div>${bar(x.t)}</li>`;return;}
     const g=x.gain.map((v,j)=>[v,j]).filter(y=>y[0]>0.05).sort((p,q)=>q[0]-p[0]);
     h+=`<li><div class="cchd"><span class="ccn">${k+1}</span><span><b style="color:${cl(x.ex)}">${nm(x.ex)}</b> excluded (${x.pile.toFixed(1)})</span><small>${g.map(([v,j])=>`${nm(j)} +${v.toFixed(1)}`).join(' · ')}</small></div>${bar(x.t)}</li>`;});
   h+='</ol></details></div>';
@@ -1078,22 +1078,22 @@ function seat(){
        <div class="seat-finalists"><span>${mapName(s,w,base)} <b>${share.toFixed(1)}%</b></span><span>${mapName(s,sm.r,base)} <b>${(50-sm.m).toFixed(1)}%</b></span></div>
        <div class="seat-result-bar" aria-hidden="true" style="background:${mapCol(s,sm.r,base)}"><i style="width:${share}%;background:${mapCol(s,w,base)}"></i></div>
        <p class="seat-margin-note">${bandOf(sm.m)} · ${sm.m.toFixed(2)}-point margin after preferences</p></div>`;})()}
-   <details class="seat-fold"><summary>Preference count</summary>${countHTML(sel)}</details>${(()=>{const h=boothHTML(D.seats[sel]);return h?`<details class="seat-fold"><summary>Polling booths</summary>${h}</details>`:'';})()}
-   <details class="seat-fold"><summary>First preferences and win chances</summary>
-   <div class="bars"><strong>Chance of winning</strong>${ORD.filter(j=>pr[j]>0.004||j<2).map(j=>`<div class="bar"><span>${P[j].n}</span><span class="tr"><i style="width:${pr[j]*100}%;background:${col(j)}"></i></span><span class="num">${pct(pr[j])}</span></div>`).join('')}</div>
+   <details class="seat-fold"><summary>Preference Count</summary>${countHTML(sel)}</details>${(()=>{const h=boothHTML(D.seats[sel]);return h?`<details class="seat-fold"><summary>Polling Booths</summary>${h}</details>`:'';})()}
+   <details class="seat-fold"><summary>First Preferences and Win Chances</summary>
+   <div class="bars"><strong>Chance of Winning</strong>${ORD.filter(j=>pr[j]>0.004||j<2).map(j=>`<div class="bar"><span>${P[j].n}</span><span class="tr"><i style="width:${pr[j]*100}%;background:${col(j)}"></i></span><span class="num">${pct(pr[j])}</span></div>`).join('')}</div>
    <div class="bars"><strong>First-preference vote: now v ${isLaborSplit()?'2025 (PLP succeeds Labor)':'2025'}</strong>${prim.map(r=>{const was=g25[r[2]]||0,dv=r[1]-was;return `<div class="bar pv"><span>${r[0]}</span><span class="tr pvt"><i style="width:${Math.min(100,r[1]*2)}%;background:${col(r[2])}"></i><i class="was" style="width:${Math.min(100,was*2)}%"></i></span><span class="num">${r[1].toFixed(1)}% <small class="${dv>=0?'up':'dn'}">${dv>=0?'+':'−'}${Math.abs(dv).toFixed(1)}</small></span></div>`;}).join('')}<span class="status">Thin grey bar = ${isLaborSplit()?'2025 result; PLP inherits Labor’s vote and DLP starts from zero':'2025 result'}. Figures are the central estimate.</span></div>
    </details>
-   <details class="seat-fold"><summary>Candidates and local adjustments</summary><div id="candslot"></div></details>
-   <details class="seat-fold"><summary>Electorate profile and comparisons</summary>
+   <details class="seat-fold"><summary>Candidates and Local Adjustments</summary><div id="candslot"></div></details>
+   <details class="seat-fold"><summary>Electorate Profile and Comparisons</summary>
    ${(()=>{// who lives here: the seat's 2021 Census profile, grouped, each bar showing how far it sits from the average seat
      const fmt=j=>{const v=s.cr[j];return j===1?'$'+nf(Math.round(v)):j===0?v.toFixed(0):v.toFixed(1)+'%';};
      const row=j=>{const z=Math.max(-3,Math.min(3,s.cz[j]));return `<span>${CF[j].replace(/ \(.*$/,'')}</span><span class="z" title="vs average seat"><i style="${z>=0?'left:50%':'right:50%'};width:${Math.abs(z)/3*50}%"></i></span><span class="num">${fmt(j)}</span>`;};
-     const G=[['People',[0,9,10,6,19]],['Money and housing',[1,33,32,5,2,3,30,31]],['Work and education',[7,34,25,23,24,27,26,28,29,8]],['Background and belief',[12,13,20,21,22,14,16,17,18]]];
+     const G=[['People',[0,9,10,6,19]],['Money and Housing',[1,33,32,5,2,3,30,31]],['Work and Education',[7,34,25,23,24,27,26,28,29,8]],['Background and Belief',[12,13,20,21,22,14,16,17,18]]];
      // the most similar seats across every Census measure
      const sim=D.seats.map((x,k)=>{if(k===sel)return null;let d=0;for(let j=0;j<s.cz.length;j++){const a=Math.max(-3,Math.min(3,s.cz[j])),b=Math.max(-3,Math.min(3,x.cz[j]));d+=(a-b)*(a-b);}return [k,d];}).filter(Boolean).sort((a,b)=>a[1]-b[1]).slice(0,5);
-     return `<div class="bars"><strong>Who lives here (2021 Census)</strong>${G.map(([h,js],gi)=>`<details class="cengrp"${gi<2?' open':''}><summary>${h}</summary><div class="cen">${js.filter(j=>s.cr[j]!=null).map(row).join('')}</div></details>`).join('')}
+     return `<div class="bars"><strong>Who Lives Here (2021 Census)</strong>${G.map(([h,js],gi)=>`<details class="cengrp"${gi<2?' open':''}><summary>${h}</summary><div class="cen">${js.filter(j=>s.cr[j]!=null).map(row).join('')}</div></details>`).join('')}
        <span class="status">Bar = how far above or below the average seat (centre line).</span>
-       <div class="simseats"><b>Most similar seats</b> ${sim.map(([k])=>`<button type="button" class="simbtn" data-k="${k}">${D.seats[k].n}</button>`).join('')}<span class="status">Closest match across all ${s.cz.length} Census measures. Select one to compare.</span></div></div>`;})()}<div id="seat-comparison"></div></details>`;
+       <div class="simseats"><b>Most Similar Seats</b> ${sim.map(([k])=>`<button type="button" class="simbtn" data-k="${k}">${D.seats[k].n}</button>`).join('')}<span class="status">Closest match across all ${s.cz.length} Census measures. Select one to compare.</span></div></div>`;})()}<div id="seat-comparison"></div></details>`;
   const rank=D.seats.map((_,i)=>i).sort((a,b)=>seatMargin(a).m-seatMargin(b).m || D.seats[a].n.localeCompare(D.seats[b].n));
   const index=rank.indexOf(sel), watched=watchedSeats.has(s.n);
   const nav=document.createElement('div');
@@ -1141,7 +1141,7 @@ ${named.filter(v=>v.top).map(v=>`<div class="candrow"><i style="background:${map
     if(previousDetails.has(label)) detail.open=previousDetails.get(label);
   }
   // compare with another seat
-  $('seat-comparison').innerHTML=`<div class="bars"><strong>Compare with another seat</strong><div class="ovr"><select id="cmpSel" aria-label="Seat to compare"><option value="-1">Choose a seat…</option>${D.seats.map((x,k)=>k===sel?'':`<option value="${k}"${k===CMP?' selected':''}>${x.n} (${stN(x.st)})</option>`).join('')}</select></div><div id="cmpOut">${CMP>=0&&CMP!==sel?cmpHTML(sel,CMP):''}</div></div>`;
+  $('seat-comparison').innerHTML=`<div class="bars"><strong>Compare with Another Seat</strong><div class="ovr"><select id="cmpSel" aria-label="Seat to compare"><option value="-1">Choose a seat…</option>${D.seats.map((x,k)=>k===sel?'':`<option value="${k}"${k===CMP?' selected':''}>${x.n} (${stN(x.st)})</option>`).join('')}</select></div><div id="cmpOut">${CMP>=0&&CMP!==sel?cmpHTML(sel,CMP):''}</div></div>`;
   $('cmpSel').addEventListener('change',e=>{CMP=+e.target.value;$('cmpOut').innerHTML=CMP>=0?cmpHTML(sel,CMP):'';});
   c.querySelectorAll('.simbtn').forEach(b=>b.addEventListener('click',()=>{CMP=+b.dataset.k;$('cmpSel').value=CMP;$('cmpOut').innerHTML=cmpHTML(sel,CMP);$('cmpSel').scrollIntoView({behavior:'smooth',block:'nearest'});}));
 }
