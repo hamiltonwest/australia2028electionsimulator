@@ -25,9 +25,9 @@
   const lo = (st, id) => (st.lo || []).includes(id);
 
   // ================= Labor =================
-  LD({ id: 'richard_marles', name: 'Richard Marles', party: 'ALP', inc: false, mates: ['Pat Conroy'], deb: 1, pp: 0, unityAdj: -4,
-      plus: ['Defence Minister', '+1 on security checks; security choices land 25% harder for you. Defence-chief gravitas: your gains land 15% harder and setbacks hit 13% softer.'], debTag: { NATIONAL_SECURITY: 1 }, pos: { all: 1.15, tag: { NATIONAL_SECURITY: 1.25 } },
-      minus: ['The Submarine Bill', 'Economy and tax setbacks hit 25% harder; starts with 4 less unity.'], neg: { all: 0.87, tag: { ECONOMY: 1.25, TAX: 1.25 } } },
+  LD({ id: 'richard_marles', name: 'Richard Marles', party: 'ALP', inc: false, votes0: 45, mates: ['Pat Conroy'], deb: 1, pp: 2, unityAdj: -4,
+      plus: ['Defence Minister', 'Starts the spill on 45%; +2 Political Power a turn; +1 on security checks; security choices land 25% harder for you. Deputy Prime Minister’s gravitas: your gains land 35% harder and setbacks hit 20% softer.'], debTag: { NATIONAL_SECURITY: 1 }, pos: { all: 1.35, tag: { NATIONAL_SECURITY: 1.25 } },
+      minus: ['The Submarine Bill', 'Economy and tax setbacks hit 25% harder; starts with 4 less unity.'], neg: { all: 0.8, tag: { ECONOMY: 1.25, TAX: 1.25 } } },
     [4, 'Make the debate about the Pacific: a steady hand in a dangerous region.', 'Marles makes the debate about security', { o: 0.6, r: { OUT: 0.5 }, m: 1 }, 'NATIONAL_SECURITY'],
     [2, 'Defend the full submarine price tag at the costings launch, line by line.', 'Marles defends the submarine bill', ['d', 3, { o: 0.4, pp: 5 }, { o: -1, m: -2, u: -3 }], 'NATIONAL_SECURITY'],
     ['The Acting Prime Minister', 'The press gallery jokes that you have been acting prime minister more than anyone. Your opponents say you are the understudy, never the star.', '', [

@@ -1436,13 +1436,17 @@ window.CAMPAIGN = (() => {
     const styles = [style(), style(), style()], tell = styles.map(x => rnd(st) < 0.7 ? x : pick(st, ['a', 'd', 'z'].filter(y => y !== x)));
     st.deb = { rival: riv, topics: topics.slice(0, 3), styles, tell, wins: 0, total: opener ? 4 : 3, opener: opener || null }; }
   // endorsements: each group scores your campaign; two points or more and they endorse you
-  function endorse(st, out) { const got = st.endorse;
-    (C.endorsers || []).forEach(x => { if (got.includes(x.id)) return; let sc = (x.base || {})[st.party] || 0;
+  function endorse(st, out) { const got = st.endorse, cand = [];
+    (C.endorsers || []).forEach(x => { if (got.includes(x.id) || (x.rival && got.includes(x.rival))) return; let sc = (x.base || {})[st.party] || 0;
       Object.entries(x.st || {}).forEach(([iss, [pl, mi]]) => { const v = st.stances[iss]; if (v === '+') sc += pl; else if (v === '-') sc += mi; });
       Object.entries(x.flags || {}).forEach(([f, v]) => { if (st.flags.includes(f)) sc += v; });
       if (x.nats && (st.nats != null ? st.nats >= x.nats : ldrOf(st).sb === 'Nationals')) sc += 1;
       if (x.lead) { const sp = (st.poll || st).seats, top = ['ALP', 'LNP', 'ONP', 'GRN', 'IND', 'KAP', 'DEM'].sort((a, b) => (sp[b] || 0) - (sp[a] || 0))[0]; if (top === st.party) sc += x.lead + (st.mom > 0 ? 1 : 0); }
-      if (sc >= 2) { got.push(x.id); out.fx.push(...apply(st, x.fx, {})); out.notes.push(`${x.n} endorses you.`); out.endorse.push(x.n); } }); }
+      if (sc >= 2) cand.push([x, sc]); });
+    // the strongest backers first; a rival only if its opposite number is not coming out too; two at most today
+    cand.sort((a, b) => b[1] - a[1]).forEach(([x, sc]) => { if (out.endorse.length >= 2) return; const r = x.rival && cand.find(([y]) => y.id === x.rival);
+      if (r && (r[1] > sc || (r[1] === sc && got.includes(r[0].id)))) return; if (x.rival && got.includes(x.rival)) return;
+      got.push(x.id); out.fx.push(...apply(st, x.fx, {})); out.notes.push(`${x.n} endorse${x.plural ? '' : 's'} you.`); out.endorse.push(x.n); }); }
   // weekly targets: one goal a week, judged on the Friday; meeting it is worth Political Power and a point of momentum
   function targetDue(st) { if (!st.needTarget || st.phase !== 'CAMPAIGN' || !st.poll) return; st.needTarget = 0;
     const big = ['ALP', 'LNP', 'ONP'].includes(st.party), ks = ['seats', 'vote']; if (st.mom < 3) ks.push('mom'); if (st.unity < 75) ks.push('unity');

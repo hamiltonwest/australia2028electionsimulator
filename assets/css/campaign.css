@@ -4549,3 +4549,22 @@ body{--p-grn-t:#14803d;--p-alp-t:#b3232a;--p-bg:var(--bg);--p-panel:var(--panel)
 @media (min-width:861px){.cmp .mr-row{flex-wrap:wrap;overflow:visible}}
 .cmp .mood-rib{grid-column:1/-1;min-width:0;max-width:100%;width:100%;contain:inline-size}
 .cmp .mood-rib .mr-row,.cmp .mood-rib .mr-pop{min-width:0;max-width:100%}
+/* ---- answer cards coloured by kind: a promise (gold), a position (blue) or a tactic (grey) */
+.cmp .cmp-opt.k-promise{--kc:#b07d0b}.cmp .cmp-opt.k-position{--kc:#2f6aa3}.cmp .cmp-opt.k-tactic{--kc:#7a7262}
+.cmp .cmp-opt[class*=" k-"]{border-top:3px solid var(--kc)}
+.cmp .cmp-card.ev .cmp-opt[class*=" k-"]:not(.mv){background:linear-gradient(180deg,color-mix(in srgb,var(--kc) 11%,#fff) 0,#fff 58%)}
+.cmp .cmp-opt[class*=" k-"] .ol{box-shadow:0 0 0 2px var(--kc)}
+.cmp .okind{display:flex;align-items:center;gap:6px;width:auto;margin:0 0 4px;padding:0;border-radius:0;background:none!important;font:700 10.5px/1.4 var(--mono);letter-spacing:.06em;color:var(--kc)!important}
+.cmp .okind i{display:block;width:8px;height:8px;border-radius:50%;background:var(--kc)}
+.cmp .okind.k-tactic i{border-radius:2px}.cmp .okind.k-position i{transform:rotate(45deg);border-radius:1px}
+.cmp.tbl .cmp-hand .cmp-opt[class*=" k-"]:not(.mv){--gilt:var(--kc);border-top:0;background:linear-gradient(180deg,color-mix(in srgb,var(--kc) 16%,#fbf6e9),#f1e8d0 70%)}
+.cmp.tbl .cmp-hand .okind{font-size:10px;color:var(--kc)!important}
+/* ---- the notes under an answer (platform, backflip, off-brand, the mood): quiet lines that sit in the card rather than coloured blocks */
+.cmp .oddsx.ow{--wc:var(--muted);display:flex;align-items:baseline;gap:7px;margin-top:6px;padding:5px 0 0;border:0;border-top:1px dashed color-mix(in srgb,var(--ink) 18%,transparent);border-radius:0;background:none!important;color:color-mix(in srgb,var(--wc) 85%,var(--ink))!important;font:600 11px/1.4 var(--mono);letter-spacing:.02em}
+.cmp .oddsx.ow::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--wc);transform:translateY(-1px)}
+.cmp .oddsx.ow.keep,.cmp .oddsx.ow.mood.good{--wc:#2f7d3a}
+.cmp .oddsx.ow.break,.cmp .oddsx.ow.flip,.cmp .oddsx.ow.mood.bad{--wc:#b3262e}
+.cmp .oddsx.ow.off{--wc:#7b3fbf}
+.cmp .oddsx.ow.mlock{--wc:#8a8170}
+.cmp .oddsx.ow.break::before,.cmp .oddsx.ow.flip::before{border-radius:1px;transform:translateY(-1px) rotate(45deg)}
+.cmp.tbl .cmp-hand .oddsx.ow{padding:5px 0 0;border-radius:0;font-size:10.5px}

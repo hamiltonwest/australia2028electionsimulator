@@ -14,7 +14,7 @@
   ];
   const S = (id, n, tier, d, x) => ({ id, n, tier, d, ...x });
   [
-    S('POLL_HERDING', 'Pollsters Herding', 0, 'Every poll says much the same thing. That does not mean they are right.', { fxText: ['The polls agree with each other more than with the voters, so election night can surprise everyone'], removable: false, grp: 'POLL' }),
+    S('POLL_HERDING', 'Pollsters Herding', 0, 'Every poll says much the same thing. That does not mean they are right.', { fxText: ['The polls agree with each other more than with the voters, so election night can surprise everyone', 'It does not move anyone’s vote, and nothing in the campaign can shift it', 'Commissioned internal polling (a Political Power decision) sees through it for three turns'], removable: false, grp: 'POLL' }),
     S('THREE_CORNERED_CONTESTS', 'Three-Cornered Contests', -2, 'The Nationals are running against the Liberals in regional seats.', { fxText: ['Liberals and Nationals both stand in Coalition-held regional seats, splitting the Coalition vote'], removable: false, grp: 'NATS' })
   ].forEach(x => { C.spirits[x.id] = x; });
 
