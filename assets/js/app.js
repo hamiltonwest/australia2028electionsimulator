@@ -3402,15 +3402,21 @@ document.querySelectorAll('a[href^="#h-"],a[href="#about"]').forEach(a=>a.addEve
 if(location.hash)openDrop(location.hash.slice(1));
 // ---- swingometer: national two-party preferred, Labor against the main opponent
 const TPP25=55.22;
+let SWMODE=null;
+{const pk=document.getElementById('swpick');if(pk)pk.addEventListener('click',e=>{const b=e.target.closest('[data-sw]');if(!b||b.dataset.sw===SWMODE)return;SWMODE=b.dataset.sw;const sv=document.getElementById('swingsvg');sv.classList.remove('swflip');void sv.getBoundingClientRect();sv.classList.add('swflip');swingometer();});}
 function swingometer(){
   const {a}=twoPP(), lc=(REPLAY?REPLAY.R0:R).likeCount, cnt=g=>g===1?lc[1]+(SPLIT?lc[NATI]:0):lc[g];
-  const rk=P.map((_,g)=>g).filter(g=>g!==4&&g!==NATI).sort((p,q)=>cnt(q)-cnt(p)), gv=rk[0], op=rk[1];
+  const rk=P.map((_,g)=>g).filter(g=>g!==4&&g!==NATI).sort((p,q)=>cnt(q)-cnt(p));
+  const PAIRS={ac:[0,1],ao:[0,3],oc:[3,1]}, forced=SWMODE&&PAIRS[SWMODE];
+  const gv=forced?forced[0]:rk[0], op=forced?forced[1]:rk[1];
   const isAC=!isLaborSplit()&&((gv===0&&op===1)||(gv===1&&op===0));
+  const pk=gv===0&&op===1||gv===1&&op===0?'ac':gv===0&&op===3?'ao':gv===3&&op===1||gv===1&&op===3?'oc':'';
+  document.querySelectorAll('#swpick [data-sw]').forEach(b=>{const on=b.dataset.sw===pk;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
   const v0=(isAC?(gv===0?a:1-a):tppPair(gv,op))*100, opp=op;
   // during the live count the needle starts at 50 and settles on the estimate as seats are counted
   const v=REPLAY?50+(v0-50)*Math.min(1,(REPLAY.done.size+REPLAY.lead.size*0.5)/150*1.15):v0;
   const nm=g=>g===1&&SPLIT?'Liberal–National':P[g].n;
-  const cx=170,cy=178,r=140,lo=35,hi=65,ang=x=>Math.PI*(1-(Math.min(hi,Math.max(lo,x))-lo)/(hi-lo));
+  const cx=170,cy=178,r=140,lo=forced&&!isAC?30:35,hi=forced&&!isAC?70:65,ang=x=>Math.PI*(1-(Math.min(hi,Math.max(lo,x))-lo)/(hi-lo));
   const pt=(x,rr)=>[cx+rr*Math.cos(ang(x)),cy-rr*Math.sin(ang(x))];
   const arc=(x0,x1,rr)=>{const p0=pt(x0,rr),p1=pt(x1,rr);return `M${p0[0].toFixed(1)},${p0[1].toFixed(1)} A${rr},${rr} 0 0 1 ${p1[0].toFixed(1)},${p1[1].toFixed(1)}`;};
   let g=`<path d="${arc(lo,50,r-14)}" fill="none" stroke="${col(opp)}" stroke-width="20" opacity=".28"/><path d="${arc(50,hi,r-14)}" fill="none" stroke="${col(gv)}" stroke-width="20" opacity=".28"/>`;
@@ -3422,7 +3428,7 @@ function swingometer(){
   const sv=$('swingsvg');if(!sv.querySelector('#swbg'))sv.innerHTML=`<g id="swbg"></g><g id="swneedle" style="transform-origin:${cx}px ${cy}px;transform:rotate(0deg)"><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-r+8}" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="7" fill="currentColor"/></g>`;
   sv.querySelector('#swbg').innerHTML=g; sv.querySelector('#swneedle').style.transform=`rotate(${deg.toFixed(2)}deg)`; $('swingsvg').setAttribute('aria-label',`Two-party preferred: ${nm(gv)} ${v.toFixed(1)}, ${nm(opp)} ${(100-v).toFixed(1)}`);
   const d=v-T25, gw=cnt(gv)>=76?'government and Opposition':'two largest parties';
-  $('swingcap').innerHTML=`Two-party preferred estimate between the projected ${gw}, ${nm(gv)} v ${nm(opp)}. `+(!isAC?`There is no national 2025 figure for this contest to compare against.`
+  $('swingcap').innerHTML=(forced?`Two-party preferred estimate if every seat were a ${nm(gv)} v ${nm(opp)} contest, using each party’s preference flows. `:`Two-party preferred estimate between the projected ${gw}, ${nm(gv)} v ${nm(opp)}. `)+(!isAC?`There is no national 2025 figure for this contest to compare against.`
     :Math.abs(d)<0.05?`No swing since 2025 (Labor 55.2).`:`A swing of <b>${Math.abs(d).toFixed(1)} points</b> to ${(gv===0)===(d>0)?'Labor':'the Coalition'} since 2025, when Labor won 55.2.`);
   // explainer: Labor ahead on seats while behind the Coalition on the two-party vote
   const labTop=lc[0]>=Math.max(...lc.filter((_,j)=>j!==0)), ac=a*100;

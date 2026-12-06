@@ -1449,3 +1449,14 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 /* iOS Safari only fires delegated click events on elements that look clickable */
 #chamber rect,#chamber [data-i],#mapsvg .cell,#mapsvg path[data-i]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 #chamber,#mapsvg{touch-action:manipulation}
+/* Two-party contest switcher above the swingometer */
+.swpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 8px}
+.swpick button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:52px;padding:7px 4px;border:1px solid var(--ink);background:transparent;color:var(--ink);font:600 10.5px/1.15 var(--mono);letter-spacing:.03em;text-align:center;text-transform:uppercase;cursor:pointer;transition:background .2s,color .2s}
+.swpick button i{display:inline-block;width:20px;height:6px;margin:0}
+.swpick button i+i{margin-top:-3px}
+.swpick button.on{background:var(--ink);color:var(--bg)}
+.swpick button:not(.on):hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+#swbg{transition:opacity .3s}
+#swingsvg.swflip #swbg{animation:swfade .6s ease both}
+@keyframes swfade{0%{opacity:.1}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#swingsvg.swflip #swbg{animation:none}}
