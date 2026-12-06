@@ -1,5 +1,5 @@
 // The front page: choose the sandbox or campaign mode. Shown on a plain visit (no #section in the address) and from Home.
-// It also carries today's forecast and a live seat map once the model has counted, and quick starts for both modes.
+// It also carries today’s forecast and a live seat map once the model has counted, and quick starts for both modes.
 (() => {
   const fr = document.getElementById('front'); if (!fr) return;
   const root = document.documentElement, $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -38,9 +38,9 @@
         const f = t => { const q = Math.max(0, Math.min(1, (t - t0) / d)); b.textContent = Math.round(end * (1 - Math.pow(1 - q, 3))) + m[2]; if (q < 1) requestAnimationFrame(f); }; b.textContent = '0' + m[2]; requestAnimationFrame(f); }); } }
   const pt = setInterval(() => { paint(); if (painted) clearInterval(pt); }, 250);
 
-  // the map plays out one election night: a fresh result each time, drawn from each seat's chances in the model with a
+  // the map plays out one election night: a fresh result each time, drawn from each seat’s chances in the model with a
   // national lean per party (so a good night for a party shows up across the map), called east to west, safe seats first.
-  // One style write per seat; the browser's own transitions do the animating, and a light timer keeps the tally.
+  // One style write per seat; the browser’s own transitions do the animating, and a light timer keeps the tally.
   let mapT = null, loopT = null;
   function playMap() { if (!hexEl || !ready()) return; const r = APP.getR(), D = APP.D, P = APP.P, prob = r.prob; if (!prob) return;
     const paths = [...hexEl.querySelectorAll('path[data-i]')], still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -60,7 +60,7 @@
       if (k >= 150) { clearInterval(mapT); mapT = null; clearTimeout(loopT); if (span) loopT = setTimeout(() => { if (!fr.hidden && !document.hidden) playMap(); }, 7000); } };
     tick(); if (span) mapT = setInterval(tick, 180); }
 
-  // the campaign's faces, and the quick starts
+  // the campaign’s faces, and the quick starts
   const COL = { ALP: 'alp', LNP: 'coa', ONP: 'on', GRN: 'grn', IND: 'ind' };
   const L5 = [['Anthony Albanese','ALP'], ['Angus Taylor','LNP'], ['Pauline Hanson','ONP'], ['David Shoebridge','GRN'], ['Zali Steggall','IND']]
     .map(([name,party]) => ({ name, party, id: name.toLowerCase().replaceAll(' ', '_') }));

@@ -378,7 +378,7 @@
   const VAULT_PACK_COST = 1000;
   const VAULT_PACKS = [
     { k: 'ALP', n: 'Labor' }, { k: 'LIB', n: 'Liberal' }, { k: 'NAT', n: 'National' }, { k: 'GRN', n: 'Greens' },
-    { k: 'KAP', n: "Katter's Australian", gate: ['ALP', 'LIB', 'NAT', 'GRN'] }, { k: 'DEM', n: 'Australian Democrats', gate: ['KAP'] }
+    { k: 'KAP', n: "Katter’s Australian", gate: ['ALP', 'LIB', 'NAT', 'GRN'] }, { k: 'DEM', n: 'Australian Democrats', gate: ['KAP'] }
   ];
   function vaultPackOf(L) {
     if (!L || !L.craftOnly) return null;

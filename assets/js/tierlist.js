@@ -20,7 +20,7 @@
   const owned = (() => { try { return (JSON.parse(localStorage.getItem('es2028_campaign_cards_v1') || '{}') || {}).owned || {}; } catch (e) { return {}; } })();
   const vis = T.leaders.filter(L => !(L.vault || L.secretVault) || owned[L.id]);
   const ini = n => n.split(' ').map(w => w[0]).join('').slice(0, 2);
-  // a parliamentary portrait where there is one, otherwise the leader's trading-card photo
+  // a parliamentary portrait where there is one, otherwise the leader’s trading-card photo
   const face = L => { const art = (window.CARD_ART || {})[L.name], src = L.ph || (art && art.src), pos = !L.ph && art ? ` class="ca" style="object-position:${esc(art.pos || '50% 22%')};transform-origin:${esc(art.pos || '50% 22%')}"` : '';
     return `<span class="tl-ph" style="--pc:${COL[L.party] || 'var(--oth)'}">${src ? `<img src="${esc(src)}" alt="" loading="lazy"${pos} onerror="this.remove()">` : ''}<em>${esc(ini(L.name))}</em></span>`; };
   const tags = L => [L.vault ? 'Vault Legend' : '', L.cb ? 'Comeback' : '', L.fresh ? 'Fresh face' : '', L.by ? 'By-election first' : '', L.spill ? 'Spill first' : ''].filter(Boolean).map(t => `<span class="tl-tag">${t}</span>`).join('');

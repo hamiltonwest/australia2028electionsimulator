@@ -2,7 +2,7 @@
 // cursed one at a milestone, a card of their own, and an honour. New spill decks cover comebacks from outside parliament, Nationals leaders
 // taking the Coalition leadership, and a Greens party-room challenge.
 // All game content: options describe what the player chooses to do, and nothing is presented as a quote from a real person.
-// Headlines are from XYZ News, a fictional outlet. Vote effects still come from each leader's sandbox traits (traits.js).
+// Headlines are from XYZ News, a fictional outlet. Vote effects still come from each leader’s sandbox traits (traits.js).
 (() => {
   const C = window.CAMPAIGN_DATA; if (!C) return;
   const E = (x, h, e, st) => ({ x, h, e, ...(st ? { st } : {}) });
@@ -726,7 +726,7 @@
   };
   C.extraAch = ACH.map(a => ({ ...a, svg: ICON[a.icon] || ICON.people, why: why[a.id] }));
   C.CB = NEW.filter(l => l.cb).map(l => l.id);
-  // factions for historical deputies who are not in the site's faction list (app.js FAC)
+  // factions for historical deputies who are not in the site’s faction list (app.js FAC)
   C.FACX = { 'Julia Gillard': 'LL', 'Carmel Tebbutt': 'LL', 'Jacinta Allan': 'LL', 'Steven Miles': 'LL', 'Roger Cook': 'LL', 'Wayne Swan': 'LR' };
 })();
 // ---- by-elections: leaders who start without a seat in the House win one first, over five questions. The bigger the win, the more
@@ -745,7 +745,7 @@
     bob_brown: ['Franklin', 'TAS', 'c'], adam_bandt: ['Melbourne', 'VIC', 'h'],
     cathy_mcgowan: ['Indi', 'VIC', 'h'], kerryn_phelps: ['Wentworth', 'NSW', 'h'], simon_holmes_a_court: ['Kooyong', 'VIC', 'h'], malcolm_turnbull: ['Wentworth', 'NSW', 'h']
   };
-  // where each race starts, two-candidate preferred for you: a seat your side holds starts ahead, Labor carries a government's by-election swing
+  // where each race starts, two-candidate preferred for you: a seat your side holds starts ahead, Labor carries a government’s by-election swing
   C.byStart = (party, t) => t === 'h' ? (party === 'ALP' ? 53 : 55) : 49;
   // b: points on your two-candidate vote in the seat
   const O = (x, h, e) => ({ x, h, e }), R = (x, h, k, min, ok, no) => ({ x, h, rng: { k, min, ok, no } });
@@ -785,7 +785,7 @@
 (() => {
   const C = window.CAMPAIGN_DATA; if (!C) return;
   const O = (x, h, e) => ({ x, h, e }), R = (x, h, k, min, ok, no) => ({ x, h, rng: { k, min, ok, no } });
-  // each comeback leader's past comes back once, mid-campaign. Records are described plainly; options are what you choose to do about them.
+  // each comeback leader’s past comes back once, mid-campaign. Records are described plainly; options are what you choose to do about them.
   const BAG = [
     ['stephen_conroy', 'ALP', 'The Broadband Bill', 'Your opponents dig up the cost blowouts on the national broadband network from your time as minister.', [
       O('Defend it: fibre was the right call and the country knows it now.', 'Conroy stands by fibre', { r: { OUT: 0.4 }, m: 1 }), O('Admit the rollout went over budget and say you learned from it.', 'Conroy owns the blowout', { o: 0.2, u: 2 }), O('Change the subject to power bills.', 'Conroy changes the subject', { o: -0.1 })]],

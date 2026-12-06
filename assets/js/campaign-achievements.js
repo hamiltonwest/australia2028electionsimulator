@@ -9,7 +9,7 @@ window.CAMPAIGN_ACH = (() => {
   function collPct() { try { const ls = ((window.CAMPAIGN_DATA || {}).leaders || []).filter(l => !l.craftOnly && !l.secretVault), own = (JSON.parse(localStorage.getItem('es2028_campaign_cards_v1') || '{}') || {}).owned || {};
     return ls.length ? ls.filter(l => own[l.id]).length / ls.length : 0; } catch (e) { return 0; } }
   const won = (st, r) => !!r && r.gov === st.party;
-  // a successful run: forming government, or your side's success tier for the minor parties
+  // a successful run: forming government, or your side’s success tier for the minor parties
   const okRun = (st, r) => !!r && (r.gov === st.party || (!!st.tier && st.tier.k === 0));
   const L = [
     // landslides and historic wins

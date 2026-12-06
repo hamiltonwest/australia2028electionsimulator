@@ -3,7 +3,7 @@
 // Headlines (h) are from XYZ News, a fictional outlet.
 //
 // Effect shorthand used by options, decisions and spirits (read by campaign-engine.js):
-//   o: points on the player's own national first-preference vote      n: {ALP|LNP|ONP|GRN|IND: points} national
+//   o: points on the player’s own national first-preference vote      n: {ALP|LNP|ONP|GRN|IND: points} national
 //   r: {IN|OUT|PROV|RUR: points for the player, or {party: points}}    seat types: inner metro, outer metro, provincial, rural (AEC classes)
 //   s: {NSW|VIC|...: points for the player, or {party: points}}        pf: {grn, on, ind} preference-flow shifts in percentage points
 //   u: caucus unity   m: momentum   pp: Political Power   v: caucus votes (spill only)   f: flags set
@@ -17,7 +17,7 @@ window.CAMPAIGN_DATA = (() => {
     ONP: { n: 'One Nation', ldr: 'One Nation', g: [3], c: 'on' }
   };
 
-  // ---- leaders. Vote effects come from each leader's traits in traits.js (the sandbox's trait system takes precedence);
+  // ---- leaders. Vote effects come from each leader’s traits in traits.js (the sandbox’s trait system takes precedence);
   // perks here are campaign-only mechanics: Political Power per turn, debate skill, caucus unity and special rules.
   const leaders = [
     { id: 'anthony_albanese', name: 'Anthony Albanese', party: 'ALP', inc: true, mates: ['Richard Marles'], deb: 2, pp: 6, unity: 72,
@@ -547,14 +547,14 @@ window.CAMPAIGN_DATA = (() => {
     {"id": "CAMP_B4_80", "t": "Rural Coalition Seats or Labor’s Outer Suburbs?", "party": "ONP", "q": "Do you go after the Coalition in the bush or Labor in the outer suburbs?", "opts": [{"x": "Blitz rural Coalition seats with Barnaby Joyce to displace the Nationals.", "e": {"r": {"RUR": {"LNP": -1.4, "ONP": 2.0}}, "pf": {"on": -3.5}}, "h": "Joyce targets Nationals seats"}, {"x": "Target outer-suburban and industrial Labor seats.", "e": {"r": {"OUT": 1.8, "PROV": 1.8}, "n": {"ALP": -1.2}}, "h": "One Nation goes after Labor’s heartland"}, {"x": "Split the ticket: Joyce in rural NSW and Queensland, Hanson in the outer suburbs.", "e": {"r": {"RUR": 1.3, "OUT": 1.2}, "u": 5}, "h": "Joyce in the bush, Hanson in the suburbs"}]}
   ].forEach(c => cards.push(c));
 
-  // Chris Bowen's fourth option at every version of the costings milestone and the debate milestone
+  // Chris Bowen’s fourth option at every version of the costings milestone and the debate milestone
   cards.filter(c => c.mile === 2 || c.mile === 4).forEach(c => c.opts.push(BOWEN_PIVOT));
 
   // ---- victory tiers (seat counts: Coalition = Liberals and Nationals together)
   const tiers = {
     ALP: [['Landslide Re-Election', r => r.seats.ALP >= 95], ['Majority Government', r => r.seats.ALP >= 76], ['Minority Survival', r => r.gov === 'ALP'], ['Lost Government', () => true]],
     LNP: [['Blue-Ribbon Wave', r => r.seats.LNP >= 82], ['Majority Government', r => r.seats.LNP >= 76], ['Minority Coalition', r => r.gov === 'LNP'], ['Opposition Stagnation', () => true]],
-    // One Nation's tiers are set against its high 2026 polling: holding a big crossbench is the floor, not the goal
+    // One Nation’s tiers are set against its high 2026 polling: holding a big crossbench is the floor, not the goal
     ONP: [['Populist Earthquake', r => r.seats.ONP >= 76 || r.gov === 'ONP'], ['New Official Opposition', r => r.seats.ONP > r.seats.LNP && r.gov !== 'ONP'], ['Parliamentary Kingmaker', r => r.hung && r.seats.ONP >= 6], ['Fringe Containment', () => true]]
   };
   const TEAL = ['Bradfield', 'Wentworth', 'Mackellar', 'Warringah', 'Kooyong', 'Curtin'];

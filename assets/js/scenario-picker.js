@@ -4,7 +4,7 @@
 (function(){
   const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-  // general-purpose glyphs for scenarios that do not belong to one party (24×24, stroked like the site's other icons)
+  // general-purpose glyphs for scenarios that do not belong to one party (24×24, stroked like the site’s other icons)
   const IC={
     polls:'<path d="M5 20v-8M10 20V5M15 20v-11M20 20v-6"/><path d="M3 20h18"/>',
     cart:'<path d="M3 4h2.2l2.3 11h10.3L20 8H6.3"/><circle cx="9" cy="19.3" r="1.4" class="f"/><circle cx="17" cy="19.3" r="1.4" class="f"/>',
@@ -24,7 +24,7 @@
   };
   const svg=(n,cls)=>`<svg class="ic${cls?' '+cls:''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${IC[n]||''}</svg>`;
   // party crests: white logos on the party colour
-  const LOGO={alp:['alp','var(--alp)','Labor'],lnp:['lnp','var(--coa)','Liberal'],nat:['nat','var(--nat)','Nationals'],grn:['grn','var(--grn)','Greens'],onp:['onp','var(--on)','One Nation'],csa:['csa','var(--csa)','Community Strong'],kap:['kap','var(--kap)',"Katter's Australian"]};
+  const LOGO={alp:['alp','var(--alp)','Labor'],lnp:['lnp','var(--coa)','Liberal'],nat:['nat','var(--nat)','Nationals'],grn:['grn','var(--grn)','Greens'],onp:['onp','var(--on)','One Nation'],csa:['csa','var(--csa)','Community Strong'],kap:['kap','var(--kap)',"Katter’s Australian"]};
 
   const CATS=[
     ['now','Right Now'],
@@ -54,7 +54,7 @@
     'One Nation implodes':['party','One Nation Implodes','Hanson walks, Barnaby Joyce inherits the wreckage and fifteen points of the vote go looking for a new home.',['onp'],'var(--on)'],
     'Comeback election: every former leader runs':['party','The Comeback Election','Every former leader and premier with a grudge and a pulse puts their hand up. Old rivalries, new seats.',['i:comeback'],'var(--ink)'],
 
-    "Turnbull's teal revolt":['insurg','Turnbull’s Revenge','The man the Liberals knifed now leads Community Strong. The Coalition splits, Pocock signs on and the teals hit double digits.',['csa'],'var(--csa)'],
+    "Turnbull’s teal revolt":['insurg','Turnbull’s Revenge','The man the Liberals knifed now leads Community Strong. The Coalition splits, Pocock signs on and the teals hit double digits.',['csa'],'var(--csa)'],
     'Teal wave 2.0':['insurg','Teal Wave 2.0','A sitting teal takes the Community Strong leadership, Pocock comes aboard and community candidates spring up in forty more city seats.',['csa'],'var(--csa)'],
     'Greens–teal alliance':['insurg','The Progressive Pact','The Greens and Community Strong sign a formal coalition. Watson-Brown runs again in Ryan and the inner cities start doing sums.',['grn','csa'],'var(--grn)'],
     'Greens breakthrough':['insurg','The Greens Break Through','Six points richer, the Greens chase renters in every inner city against a Labor Right leader and Hastie’s Coalition.',['grn'],'var(--grn)'],
@@ -66,9 +66,9 @@
     'Bush revolt':['kitchen','The Bush Revolt','Ted O’Brien takes the Coalition while the farms and mining towns turn hard toward One Nation.',['i:wheat'],'var(--nat)'],
     'Multicultural backlash against Labor':['kitchen','The Multicultural Backlash','Western Sydney and Melbourne’s north turn on Labor. Independents and the Coalition hoover up the votes.',['i:globe'],'var(--ink)'],
 
-    "Recreate 2019: the Coalition's surprise win":['history','2019: The Miracle','Shorten’s unlosable election, lost all over again. Morrison’s 2019 vote and the leaders of the day, on today’s seats.',['lnp'],'var(--coa)'],
+    "Recreate 2019: the Coalition’s surprise win":['history','2019: The Miracle','Shorten’s unlosable election, lost all over again. Morrison’s 2019 vote and the leaders of the day, on today’s seats.',['lnp'],'var(--coa)'],
     'Recreate 2022: Labor returns, the teals arrive':['history','2022: The Teals Arrive','Albanese ends nine years of Coalition rule as the teals storm Liberal heartland. The 2022 vote on today’s seats.',['alp'],'var(--alp)'],
-    "Recreate 2025: Labor's landslide":['history','2025: The Landslide','Dutton loses Dickson and Labor romps to 94 seats. The 2025 vote, replayed on today’s seats.',['alp'],'var(--alp)'],
+    "Recreate 2025: Labor’s landslide":['history','2025: The Landslide','Dutton loses Dickson and Labor romps to 94 seats. The 2025 vote, replayed on today’s seats.',['alp'],'var(--alp)'],
 
     'Polls badly wrong (wider uncertainty)':['stress','The Polls Get It Wrong','Polling error up by half and shocks far more often. Find out how wild election night can really get.',['i:wave'],'var(--ink)'],
     'Stress test: Victoria 2026 result nationwide':['stress','Victoria Goes National','November’s Victorian state result, played out on federal seats. Can One Nation’s 20 per cent buy anything?',['i:pin'],'var(--ink)'],
@@ -156,7 +156,7 @@
     select.addEventListener('change',update);new MutationObserver(update).observe(select,{childList:true});
   };
   enhance(main,false);enhance($('frpre'),true);update();
-  // the front page's separate "Open" button is redundant once picking a card opens the sandbox
+  // the front page’s separate "Open" button is redundant once picking a card opens the sandbox
   const frGo=document.querySelector('#frquick [data-go="preset"]');if(frGo)frGo.classList.add('sp-hide');
 
   // picking a scenario runs it, and on a narrow screen the drawer gets out of the way of the count

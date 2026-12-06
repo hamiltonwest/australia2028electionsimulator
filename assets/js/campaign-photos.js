@@ -1,4 +1,4 @@
-// Shared question photos: one per topic slot. A question shows its own photo (cards) if it has one, otherwise its slot's photo (tags), otherwise the issue's engraved art.
+// Shared question photos: one per topic slot. A question shows its own photo (cards) if it has one, otherwise its slot’s photo (tags), otherwise the issue’s engraved art.
 // Credits are listed in full on about.html.
 window.CAMPAIGN_PHOTOS = {
   tags: {
@@ -846,7 +846,7 @@ window.CAMPAIGN_PHOTOS = {
   },
   "CAMP_B4_20": {
     "src": "assets/img/qcards/camp_b4_20.webp",
-    "alt": "Interior view of the Australian House of Representatives chamber with tiered seating and desks facing the speaker's chair.",
+    "alt": "Interior view of the Australian House of Representatives chamber with tiered seating and desks facing the speaker’s chair.",
     "pos": "50% 30%",
     "credit": "Photo: JJ Harrison (https://www.jjharrison.com.au/) · Wikimedia Commons · CC BY-SA 3.0"
   },
@@ -1566,7 +1566,7 @@ window.CAMPAIGN_PHOTOS = {
   },
   "NATS_CLIMATE": {
     "src": "assets/img/qcards/nats_climate.webp",
-    "alt": "A crowded indoor Australian election rally with supporters holding up large posters of a candidate's face.",
+    "alt": "A crowded indoor Australian election rally with supporters holding up large posters of a candidate’s face.",
     "pos": "50% 75%",
     "credit": "Photo: Australian News and Information Bureau · Wikimedia Commons · Public domain"
   },

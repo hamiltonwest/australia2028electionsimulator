@@ -1,6 +1,6 @@
-// Projects each polling place's 2025 result to the 2028 forecast for its seat.
-// Each place keeps its own 2025 pattern and moves with the seat: first preferences are scaled party by party so the places add up to the seat's forecast,
-// and the two-candidate result is shifted in log-odds by one common amount so the places add up to the seat's forecast result (less the late votes counted after the booths).
+// Projects each polling place’s 2025 result to the 2028 forecast for its seat.
+// Each place keeps its own 2025 pattern and moves with the seat: first preferences are scaled party by party so the places add up to the seat’s forecast,
+// and the two-candidate result is shifted in log-odds by one common amount so the places add up to the seat’s forecast result (less the late votes counted after the booths).
 (function (root) {
   const sig = z => 1 / (1 + Math.exp(-z)), logit = p => { p = Math.min(0.99, Math.max(0.01, p)); return Math.log(p / (1 - p)); };
   // find the common shift c so that the vote-weighted mean of sig(z + c) equals the target (a proportion)
@@ -11,7 +11,7 @@
   }
   // o.b: polling places [lat, lon, two-candidate votes, share of the 2025 winner x1000, type, name, swing, first preferences [votes, swing]..., [Labor, Coalition] two-party votes]
   // o.c: candidates [surname, party]; o.f: the 2025 finalists [[surname, party], ...] winner first; o.grp(party) -> group index
-  // o.g28: the seat's forecast first-preference share by group (percent); o.w, o.r: forecast finalist groups; o.target: forecast share of o.w (percent);
+  // o.g28: the seat’s forecast first-preference share by group (percent); o.w, o.r: forecast finalist groups; o.target: forecast share of o.w (percent);
   // o.late: points the late votes add for o.w; o.tpp: forecast Labor two-party share (percent) or null
   function project(o) {
     const NG = o.g28.length, N = o.b.length;

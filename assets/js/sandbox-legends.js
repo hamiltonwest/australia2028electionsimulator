@@ -50,8 +50,8 @@
     T.A['John Howard|Coalition'] = ['vault_battlers', 'vault_discipline', 'security_hawk', 'city_cold', 'vault_workchoices'];
     T.A['Gough Whitlam|Labor'] = ['vault_crash_through', 'vault_medibank', 'wsyd', 'old_news', 'vault_supply'];
     T.A['Robert Menzies|Coalition'] = ['vault_forgotten', 'vault_founder_lib', 'vic_roots', 'vault_pig_iron', 'vault_timewarp'];
-    T.A["Bob Katter|Katter's Australian"] = ['vault_kennedy', 'vault_nationalist', 'bush_champ', 'vault_maverick'];
-    T.A['Bob Katter'] = T.A["Bob Katter|Katter's Australian"];
+    T.A["Bob Katter|Katter’s Australian"] = ['vault_kennedy', 'vault_nationalist', 'bush_champ', 'vault_maverick'];
+    T.A['Bob Katter'] = T.A["Bob Katter|Katter’s Australian"];
     T.A['Bob Hawke|Labor'] = ['vault_hawke_charm', 'vault_accord', 'vic_roots', 'old_news', 'vault_hawke_tears'];
     T.A['John Curtin|Labor'] = ['vault_wartime', 'wa_hero', 'vault_austere', 'vault_timewarp'];
     T.A['Ben Chifley|Labor'] = ['vault_light_hill', 'bluecollar_hero', 'vault_bank_nat', 'vault_timewarp'];

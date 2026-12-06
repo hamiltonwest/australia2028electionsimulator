@@ -436,7 +436,7 @@ window.CAMPAIGN_COLL = (() => {
       + `<section class="bd-vault" aria-label="Vault Legends">
           <div class="bdv-head">
             <div><span class="kick">Archive edition · Vault packs</span><h4>Vault Legends</h4></div>
-            <p>Never in regular leader packs. Each party's Vault pack costs <b>1,000 Dust</b> and holds one legend you don't have yet.</p>
+            <p>Never in regular leader packs. Each party’s Vault pack costs <b>1,000 Dust</b> and holds one legend you don’t have yet.</p>
           </div>
           <div class="bdv-packs">${ctx.packBtn()}</div>
           ${vaultProfs.length || vpLeft ? `<div class="bdv-row">${vaultProfs.map(vaultCard).join('')}${Array.from({ length: vpLeft }, () => `<span class="bdv-card bdv-q" aria-hidden="true"><span class="bdv-art"><b>?</b></span><span class="bdv-info"><b>Vault Legend</b><small>Still in a pack</small></span></span>`).join('')}</div>` : ''}

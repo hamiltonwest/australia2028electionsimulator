@@ -48,7 +48,7 @@
   // ---- extra deck cards
   const cards = [];
   const add = (x) => cards.push(x);
-  // follow-up chains: req = flags (set by an answer's own flag, or its effects), after = turns to wait
+  // follow-up chains: req = flags (set by an answer’s own flag, or its effects), after = turns to wait
   [
     ['FU_BIG_SPEND', ['PROMISED_BIG_SPENDING'], 4, 'Treasury Finds a Hole in Your Relief Package', 'Treasury’s pre-election update says your relief package is several billion dollars short.', [
       ['Trim the package and own the correction.', { o: -0.3, u: 4, sp: [['REDUCE', 'RBA_485_SQUEEZE']] }, 'Relief package trimmed after costings hole'],
@@ -222,7 +222,7 @@
     { x: `Swap preferences in a handful of seats only.`, e: { r: { OUT: 0.2, RUR: 0.2 } }, h: `Limited preference swap with ${n}` },
     { x: `Refuse: you do not trade on values.`, e: { u: 3, r: { IN: 0.2 } }, h: `Deal with ${n} refused` }] }));
 
-  // running-mate events ({mate} is filled in with the leader's first running mate)
+  // running-mate events ({mate} is filled in with the leader’s first running mate)
   [
     ['MATE_OFFSCRIPT', '{mate} Goes Off-Script', '{mate} contradicts your tax policy in a morning interview.', [['Back {mate}: it was a fair point.', { u: 2, o: -0.3 }, '{surname} backs {mate} after tax slip'], ['Correct the record, firmly.', { u: -4, o: 0.2 }, '{surname} pulls {mate} back into line on tax'], ['Laugh it off together on camera.', { rng: { k: 'm', min: 1, ok: { m: 1, u: 2 }, no: { o: -0.4 } } }, '{surname} and {mate} laugh off tax mix-up']]],
     ['MATE_STAR', '{mate} Has a Star Turn', '{mate} lands a crushing line on your rivals in a regional debate.', [['Put {mate} on every bulletin this week.', { o: 0.4, m: 1 }, '{mate} takes centre stage after debate win'], ['Keep the spotlight on yourself.', { u: -3, o: 0.2 }, '{surname} keeps the spotlight'], ['Send {mate} to the marginals.', { r: { OUT: 0.4, PROV: 0.3 }, sta: 6 }, '{mate} dispatched on a marginal-seat blitz']]],

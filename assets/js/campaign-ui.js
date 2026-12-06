@@ -126,7 +126,7 @@
   document.body.appendChild(root);
   const bar = document.createElement('div'); bar.className = 'cmp-lockbar'; bar.id = 'cmpbar'; bar.hidden = true; document.body.appendChild(bar);
   const inn = $('cmpin');
-  // the site's top bar, the same as on every other page
+  // the site’s top bar, the same as on every other page
   if (window.SiteBar) SiteBar.mount(root);
   if (window.SiteBar) { const f = document.createElement('div'); f.className = 'cmp-foot'; root.insertBefore(f, $('cmptoasts')); SiteBar.mountFoot(f); }
 
@@ -139,7 +139,7 @@
       bar.innerHTML = `<span class="lb-flag">Campaign result</span><span class="lb-txt"><b>${esc(L.name)}</b>${st.tier ? ' · ' + esc(st.tier.n) : st.phase === 'HUNG' ? ' · hung parliament, deals to do' : ''}. The sandbox is locked to your campaign.</span><button type="button" data-a="verdict">${st.phase === 'HUNG' ? 'Back to the deals' : 'Back to the verdict'}</button><button type="button" class="ghost" data-a="sandbox">Explore it in the sandbox</button><button type="button" class="ghost" data-a="exit">Exit campaign</button>`; }
   }
   bar.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'verdict') { view = viewFor(); show(); } else if (b.dataset.a === 'sandbox') toSandbox(); else exitRun(); });
-  // take the finished campaign into the sandbox: the run ends, the lock lifts, and the sandbox opens on the campaign's settings
+  // take the finished campaign into the sandbox: the run ends, the lock lifts, and the sandbox opens on the campaign’s settings
   function toSandbox() { if (window.APP) { APP.govOv = null; APP.negOv = null; APP.nameSaltV = null; APP.cmpParty = null; } E.release(st); st = null; fb = null; achOpen = null; view = 'select'; document.body.classList.remove('cmp-lock'); bar.hidden = true; if (open) hide();
     APP.sync(); const sb = document.getElementById('sandbox'), tab = document.getElementById('sbxtab'); if (sb && tab && sb.dataset.open !== '1') tab.click();
     setTimeout(() => { const h = document.getElementById('h-sand'); if (h) { if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } if (sb) sb.scrollIntoView({ block: 'start', behavior: prefs.motion ? 'smooth' : 'auto' }); }, 300); }
@@ -161,7 +161,7 @@
   const viewFor = () => !st ? 'select' : st.phase === 'FAILED' ? 'failed' : st.phase === 'ENDED' ? 'verdict' : st.phase === 'HUNG' ? 'hung' : st.phase === 'ELECTION' ? 'night' : st.phase === 'CAMPAIGN' && st.needSetup ? 'setup' : st.phase === 'CAMPAIGN' && st.needTour && !st.queue.length ? 'tour' : 'game';
 
   // ---- pop-up notices: a small card dealt onto the corner of the table. Honours get a foil card, Card Dust a coin card,
-  // a campaign launch a card in the party's colour; anything else a plain gilt card. Tap a card to clear it.
+  // a campaign launch a card in the party’s colour; anything else a plain gilt card. Tap a card to clear it.
   const DEAL_IC = { ok: '<path d="M5 12l4 4 10-10"/>', dust: '<path d="M12 3l7 9-7 9-7-9z"/><path d="M5 12h14"/>', star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/>', swap: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>', pack: '<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M5 8h14"/>' };
   function dealNote(o) { const box = $('cmptoasts'); if (!box) return; [...box.children].forEach(c => { if (!c.classList.contains('out')) c.classList.add('back'); });
     while (box.children.length >= 2) box.firstChild.remove();
@@ -181,11 +181,11 @@
   const photo = (n, cls) => { const p = APP.phOf(n); return p && !/^data:image\/svg/.test(p) ? `<img class="${cls || 'ph'}" src="${esc(p)}" alt="" decoding="async" loading="${cls === 'hud-ph' ? 'eager' : 'lazy'}">` : `<span class="${cls || 'ph'} noph" aria-hidden="true"><i>${esc(inits(n))}</i></span>`; };
   // openings unlock with honours
   function scenNeed(id) { const k = (C.scenLock || {})[id]; return k ? Math.max(0, k - achCount()) : 0; }
-  // a leader's progress: their own honours and leader-only answers
+  // a leader’s progress: their own honours and leader-only answers
   function ldrProg(L) { const g = A.get(), lo = E.loGet(), hs = A.list.filter(a => a.leader === L.id), os = (C.LO || []).filter(o => o.only === L.id);
     const a = hs.filter(x => g[x.id]).length, b = os.filter(o => lo[o.lo]).length, t = hs.length + os.length; return { a, b, h: hs.length, o: os.length, f: t ? (a + b) / t : 0 }; }
   function ldrTags(L) { const t = []; if (L.craftOnly) t.push('vault'); if (EC && EC.foilTierOf(coll(), L.id) > 0) t.push('foil'); if (exMP(L)) t.push('comeback'); if (L.fresh) t.push('fresh'); if ((C.byElect || {})[L.id]) t.push('byelection'); if (L.sb === 'Nationals') t.push('nationals'); const f = facOf(L.name); if (f === 'Labor Left') t.push('left'); if (f === 'Labor Right') t.push('right'); if (L.party === 'LNP' && L.sb !== 'Nationals') { if (f === 'Liberal moderate') t.push('mod'); if (f === 'National Right') t.push('natright'); if (f === 'Centre Right') t.push('centre'); } if (L.more) t.push('more'); else t.push('main'); return t.join(' '); }
-  // the tier-list difficulty dial (chrome.js DIAL; it replaced the old star ratings); Mark Latham's wears an L plate instead (a nod to the 2004 "Latham and the economy" billboards)
+  // the tier-list difficulty dial (chrome.js DIAL; it replaced the old star ratings); Mark Latham’s wears an L plate instead (a nod to the 2004 "Latham and the economy" billboards)
   const starRow = g => window.DIAL.svg(g) || esc(g);
   const starLabel = g => window.DIAL.label(g);
   // on the trading card the difficulty sits as a ribbon on the foot of the portrait, mirroring the LEADER / CHALLENGER tag;
@@ -205,7 +205,7 @@
   const traitRank = t => t === 2 ? 0 : t === 1 ? 1 : t === -1 ? 2 : t === -2 ? 3 : 4;
   function siteTraits(L) { const T = window.TRAITS; if (!T) return []; const ids = T.A[L.name + '|' + (L.sb || C.PARTIES[L.party].ldr)] || T.A[L.name] || [];
     return ids.map(id => T.L[id]).filter(Boolean).slice().sort((a, b) => traitRank(a[1]) - traitRank(b[1])).map(t => ({ n: t[0], tier: t[1], d: t[2], fx: traitFx(t) })); }
-  // a trait's vote effects in words: national points for your party, then extras by kind of seat or by state
+  // a trait’s vote effects in words: national points for your party, then extras by kind of seat or by state
   function traitFx(t) { const T = window.TRAITS, f = v => (v > 0 ? '+' : '−') + Math.abs(v).toFixed(Math.abs(v) < 1 && Math.round(Math.abs(v) * 10) !== Math.abs(v) * 10 ? 2 : 1).replace(/\.0$/, ''), out = [];
     if (t[3]) out.push(`${f(t[3])} nationally`);
     (t[4] || []).forEach(([m, v]) => { if (!v) return; out.push(`${f(v)} in ${(T.ML || {})[m] || m.replace(/^st:/, '')}`); });
@@ -241,7 +241,7 @@
       <button type="button" class="cmp-link close" data-achv="${a.id}" aria-label="Close">${ICON('close')}</button></div>`; }
 
   // ---- leader select
-  // today's challenge: one leader and one opening for everyone, shown in place of the leader grid
+  // today’s challenge: one leader and one opening for everyone, shown in place of the leader grid
   function dailyCard() { const L = E.dailyLeader(), S = E.dailyScen(), P = C.PARTIES[L.party], dd = E.daily()[E.today()];
     const seat = ((APP.DATA.leaders.find(x => x.name === L.name && x.party === (L.sb || P.ldr)) || {}).seat || '').replace(' (candidate)', ' (running)');
     const g = ((window.TIERLIST || {}).leaders || []).find(x => x.id === L.id), when = new Date().toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -414,7 +414,7 @@
       // sitting members of parliament show straight away; anyone who would need a by-election to get in sits behind one clear toggle
       const outP = L => !!((C.byElect || {})[L.id] || L.cb || L.fresh);
       const inn0 = ls.filter(L => !outP(L)), out = ls.filter(outP);
-      // within each group: the party's real current leader first, then by tier-list grade (A to F), strongest first
+      // within each group: the party’s real current leader first, then by tier-list grade (A to F), strongest first
       const TLs = ((window.TIERLIST || {}).leaders || []), rk = L => { const i = TLs.findIndex(x => x.id === L.id); return i < 0 ? 1e4 : i; };
       const ord = g => g.slice().sort((a, b) => (b.inc && !b.more ? 1 : 0) - (a.inc && !a.more ? 1 : 0) || rk(a) - rk(b));
       const innG = [[null, ord(inn0.filter(L => L.sb !== 'Nationals'))], ['Nationals', ord(inn0.filter(L => L.sb === 'Nationals'))]].filter(g => g[1].length);
@@ -466,7 +466,7 @@
       return `<span class="sn${p === st.party ? ' me' : ''}" style="--pc:${PC(p)}"><small>${lbl}</small><b class="num">${seats[p] || 0}</b>${d ? `<em class="${(p === st.party) === (d > 0) ? 'up' : 'dn'}">${d > 0 ? '▲' : '▼'}${Math.abs(d)}</em>` : '<em>&nbsp;</em>'}</span>`; }).join('');
     return `<div class="cmp-seatnums${showP.length > 5 ? ' n6' : ''}" style="--cols:${showP.length}">${nums}</div><div class="cmp-seatbar" role="img" aria-label="Projected seats: ${showP.map(p => PN(p) + ' ' + (seats[p] || 0)).join(', ')}"><div class="sb-track">${seg}</div><span class="sb-76" aria-hidden="true"><span>76</span></span></div>`;
   }
-  // the site's own AEC boundary map, built once and recoloured each turn, with city insets drawn from the same paths
+  // the site’s own AEC boundary map, built once and recoloured each turn, with city insets drawn from the same paths
   let MAPEL = null;
   function mapEl() {
     if (MAPEL) return MAPEL;
@@ -577,7 +577,7 @@
       ${inner ? `<path class="ch-track" d="${band(46, 78, Math.PI, 0)}"/>${ring(inner, opt.prevIn, 46, 62, 78)}${ticks(inner, 42, 82, false)}` : ''}
       <circle class="ch-hub" cx="${cx}" cy="${cy}" r="7"/><text class="ch-in" x="${cx}" y="${cy + 24}">${inner ? esc(innerLab) : maj + ' to win'}</text>
       ${endTxt(L, 6, 'start')}${R !== L ? endTxt(R, W - 6, 'end') : ''}</svg>`; }
-  // first preferences as a ledger: this election's bar, the 2025 vote as a striped bar under it, then the seats
+  // first preferences as a ledger: this election’s bar, the 2025 vote as a striped bar under it, then the seats
   const LOGO = { ALP: 'alp', LNP: 'lnp', GRN: 'grn', ONP: 'onp', IND: 'csa' };
   function ledger(o, nat, b, cols, arw) { const top = Math.max(...cols.map(p => Math.max(nat[p] || 0, b.v[p] || 0)), 1) / 0.56;
     return `<div class="gl-ledger" role="table" aria-label="First preferences and seats by party"><div class="lg-h" role="row"><span role="columnheader">First preferences <i class="lg-k now"></i>2028 <i class="lg-k was"></i>2025</span><span role="columnheader">Seats</span></div>
@@ -588,14 +588,14 @@
   function glance(o) { const b = base25(), nat = { ...o.nat }; nat.OTH = Math.max(0, 100 - ['ALP', 'LNP', 'GRN', 'ONP', 'IND', 'KAP', 'DEM'].reduce((a, p) => a + (nat[p] || 0), 0));
     const cols = KEYS6.filter(p => (p !== 'OTH' || nat.OTH >= 1 || o.seats.OTH) && (p !== 'KAP' || st.party === 'KAP' || (o.seats.KAP || 0) >= 2 || (nat.KAP || 0) >= 1.5) && (p !== 'DEM' || st.party === 'DEM' || (o.seats.DEM || 0) >= 2 || (nat.DEM || 0) >= 1.5)).sort((a, c) => (nat[c] || 0) - (nat[a] || 0));
     const arw = (d, k) => d > 0.05 ? `<i class="up">↗ ${Math.abs(d).toFixed(k)}</i>` : d < -0.05 ? `<i class="dn">↙ ${Math.abs(d).toFixed(k)}</i>` : '<i>=</i>';
-    // on the final page the two-party figures come straight from the count, the same numbers as the sandbox's gauge
+    // on the final page the two-party figures come straight from the count, the same numbers as the sandbox’s gauge
     const X = o.tpp, tpp = X ? X.ac : Math.max(0, Math.min(100, tppEst(nat) + b.off)), dt = tpp - b.tpp;
     return `<div class="glance${o.iron ? ' iron' : ''}">${o.map ? `<div class="gl-map">${o.map}</div>` : ''}
       <figure class="gl-chf">${chamber(o.seats, o.inner, o.innerLab, { name: 'The House', prev: b.s, prevIn: o.prevIn, prevWord: '2025' })}<figcaption>${esc(o.chamberCap)}</figcaption></figure>
       ${ledger(o, nat, b, cols, arw)}
       <div class="gl-tpps">${tppRow('Labor v Coalition', 'ALP', 'LNP', tpp, dt)}${X ? tppRow('Labor v One Nation', 'ALP', 'ONP', X.ao, null) + tppRow('Coalition v One Nation', 'LNP', 'ONP', X.co, null) : tppRow('Labor v One Nation', 'ALP', 'ONP', ...two(nat, b.v, ALPON)) + tppRow('Coalition v One Nation', 'LNP', 'ONP', ...two(nat, b.v, LNPON))}</div>
       <p class="cmp-note gl-note">Arrows compare with the 2025 election; the striped bar under each party is its 2025 vote. ${X ? 'Two-party figures are counted seat by seat from the result, the same way as the sandbox’s two-party gauge. Only Labor v Coalition has a 2025 figure to compare against.' : 'Two-party figures are estimates from first preferences and the usual preference flows.'}</p></div>`; }
-  // the other two contests: who each party's voters would put ahead, as a share going to the first-named side
+  // the other two contests: who each party’s voters would put ahead, as a share going to the first-named side
   const ALPON = { ALP: 1, GRN: 0.9, LNP: 0.3, ONP: 0, IND: 0.75, KAP: 0.4, DEM: 0.72, OTH: 0.5 }, LNPON = { LNP: 1, ALP: 0.85, GRN: 0.85, ONP: 0, IND: 0.8, KAP: 0.55, DEM: 0.78, OTH: 0.5 };
   function flow(n, F) { let a = 0, t = 0; for (const p of KEYS6) { const v = n[p] || 0; a += v * F[p]; t += v; } return t ? a / t * 100 : 50; }
   function two(n, n0, F) { const a = flow(n, F); return [a, a - flow(n0, F)]; }
@@ -695,7 +695,7 @@
     const tw = tipEl.offsetWidth, th = tipEl.offsetHeight; let x = r.left + r.width / 2 - tw / 2; x = Math.max(8, Math.min(window.innerWidth - tw - 8, x));
     let y = r.bottom + 8; if (y + th > window.innerHeight - 8) y = Math.max(8, r.top - th - 8); tipEl.style.left = x + 'px'; tipEl.style.top = y + 'px'; }
   function hideTip() { tipFor = null; tipEl.hidden = true; }
-  // the election-night map is the sandbox's: label its seats with what the count has shown so far, never the final result early
+  // the election-night map is the sandbox’s: label its seats with what the count has shown so far, never the final result early
   function liveLab(i) { const s = APP.D.seats[i], LK = st && st.result && st.result.likely; if (!s) return '';
     const live = APP.replay && APP.replay.active(), done = live ? APP.replay.done() : null, lead = live ? APP.replay.lead() : null; let txt = 'Not counted yet';
     if (LK && (!live || (done && done.has(i)))) { const g = LK[i], w = E.keyOf(g); txt = `<span class="lt-w" style="--pc:var(--${APP.P[g].k})">${esc(APP.P[g].n)} ${s.inc === w ? 'hold' : 'gain from ' + esc(PN(s.inc))}</span>`; }
@@ -738,12 +738,12 @@
         ${Object.keys(st.stances).length ? `<span class="hm flips" data-tip="backflip" tabindex="0" aria-describedby="cmptip">${SX('pos', 'sub')}<small>Positions taken</small><b class="num">${Object.keys(st.stances).length}${st.backflips ? ` · ${st.backflips} backflip${st.backflips > 1 ? 's' : ''}` : ''}</b></span>` : ''}</div></details>`}
       ${track()}${moodRibbon()}</div>`;
   }
-  // this week's target as a strip under the turn track, with how close you are
+  // this week’s target as a strip under the turn track, with how close you are
   function targetStrip() { const t = st.target; if (!t) return '';
     const cur = t.k === 'seats' ? st.poll.seats[st.party] : t.k === 'vote' ? +st.poll.nat[st.party].toFixed(1) : t.k === 'mom' ? st.mom : Math.round(st.unity);
     const span = { seats: 6, vote: 2, mom: 6, unity: 25 }[t.k], f = Math.max(0, Math.min(1, (cur - (t.v - span)) / span)), ok = cur >= t.v, fmt = v => t.k === 'vote' ? (+v).toFixed(1) + '%' : t.k === 'mom' ? sgn(v, 0) : v;
     const goal = t.k === 'seats' ? `${t.v}+ seats` : t.k === 'vote' ? `${t.v.toFixed(1)}% vote` : t.k === 'mom' ? `momentum ${sgn(t.v, 0)}` : `unity ${t.v}+`;
-    return `<span class="hm tgt-pill${ok ? ' ok' : ''}" data-tip="target" tabindex="0" aria-describedby="cmptip">${SX('tgt', 'sub')}<small>Target</small><b>${goal}</b><span class="tgt-bar" role="meter" aria-label="Progress to this week's target" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(f * 100)}"><i style="width:${Math.round(f * 100)}%"></i></span><em>${ok ? 'On track ✓' : 'now ' + fmt(cur)}</em></span>`; }
+    return `<span class="hm tgt-pill${ok ? ' ok' : ''}" data-tip="target" tabindex="0" aria-describedby="cmptip">${SX('tgt', 'sub')}<small>Target</small><b>${goal}</b><span class="tgt-bar" role="meter" aria-label="Progress to this week’s target" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(f * 100)}"><i style="width:${Math.round(f * 100)}%"></i></span><em>${ok ? 'On track ✓' : 'now ' + fmt(cur)}</em></span>`; }
   function chips(fx) {
     return fx.length ? `<ul class="cmp-fx">${fx.map(([l, v, good, k]) => `<li class="${good == null && k === 'sp' ? 'nil' : good ? 'good' : 'bad'}">${good == null && k === 'sp' ? TM(0) : TM(good ? 1 : -1)}${k === 'sp' || k === 'sh' || k === 'nb' ? kw(esc(l)) + (k === 'sh' ? ` (${v} turns)` : k === 'nb' ? ' +' + v : '') : `${kw(esc(l))} <b>${k === 'v' ? sgn(+v.toFixed(2), 2) : k === 'pf' ? sgn(v) + ' pts' : sgn(v)}</b>`}</li>`).join('')}</ul>` : '';
   }
@@ -971,7 +971,7 @@
     if (st.phase === 'SPILL' || c.ballot) return { n: 'Party room', col: PC(st.party), ic: EVI.ballot }; if (st.phase === 'BYELECTION') return { n: 'By-election', col: PC(st.party), ic: EVI.pin };
     const t = T[tag]; if (c.mile) return { n: t ? t[0] : 'Milestone', col: '#9a7414', ic: EVI.star };
     return t ? { n: t[0], col: t[1], ic: t[2] || EVI.pin } : { n: 'On the trail', col: PC(st.party), ic: EVI.pin }; }
-  // the card's picture: a sourced photo for this question or its topic when there is one, otherwise the issue's own engraved art
+  // the card’s picture: a sourced photo for this question or its topic when there is one, otherwise the issue’s own engraved art
   const PHOTOS = window.CAMPAIGN_PHOTOS || { tags: {}, cards: {} };
   // which shared photo slot a question belongs to: its own topic, or where it happens (doorstop, party room, by-election, world news)
   function photoSlot(c, tag) {
@@ -1048,7 +1048,7 @@
         ${z.cross && z.cross.length ? `<p class="cmp-note">Projected crossbench: ${z.cross.map(([n, v]) => `${esc(n)} ${v}`).join(', ')}.</p>` : ''}
       </div>`;
   }
-  // leader perks and the run's housekeeping, under the play area
+  // leader perks and the run’s housekeeping, under the play area
   function runPanel(L) {
     const art = (window.CARD_ART || {})[L.name], ph = APP.phOf(L.name), src = art ? art.src : ph && !/^data:image\/svg/.test(ph) ? ph : null, pos = art && art.pos ? art.pos : '50% 18%';
     const trait = (good, t) => `<li class="rt ${good ? 'good' : 'bad'}"><span class="rt-ic" aria-hidden="true">${good ? '+' : '−'}</span><div><b>${esc(t[0])}</b><p>${kw(esc(t[1]))}</p></div></li>`;
@@ -1139,7 +1139,7 @@
         <div class="cs-nav"><button type="button" class="cs-arw" data-close="${(k + L.length - 1) % L.length}" aria-label="Previous seat">←</button><span class="cs-dots">${L.map((x, j) => `<i class="${j === k ? 'on' : ''}"></i>`).join('')}</span><span class="cs-pos">${k + 1} of ${L.length}</span><button type="button" class="cs-arw" data-close="${(k + 1) % L.length}" aria-label="Next seat">→</button></div>
       </article></section>`; }
   // the Senate, from the same count
-  // the Senate before the election, grouped the same way as the campaign's Senate result
+  // the Senate before the election, grouped the same way as the campaign’s Senate result
   function senBefore() { const B = APP.senBefore, SK = APP.SK || [], o = { ALP: 0, LNP: 0, GRN: 0, ONP: 0, OTH: 0 }; if (!B) return null;
     SK.forEach((k, i) => { const v = B[i] || 0, q = k === 'COA' ? 'LNP' : k === 'ON' ? 'ONP' : ['ALP', 'GRN'].includes(k) ? k : 'OTH'; o[q] += v; }); return o; }
   function senateOut() { const z = st.result.sen; if (!z) return ''; const t = ['ALP', 'LNP', 'GRN', 'ONP'].map(p => [p, z[p]]).concat([['OTH', z.OTH]]);
@@ -1291,7 +1291,7 @@
         return `<div class="pw-row${p === st.party ? ' me' : ''}" style="--pc:${PC(p)}"><span class="pw-p"><b>${PN(p)}</b><small>vote ${(f.nat[p] || 0).toFixed(1)}→${(r.nat[p] || 0).toFixed(1)}%</small></span>
           <span class="pw-db" aria-label="${esc(PN(p))}: final poll ${fs} seats, result ${rs}"><i class="ln" style="left:${X(a)}%;width:${X(w)}%"></i><i class="po" style="left:${X(fs)}%"></i><i class="rs" style="left:${X(rs)}%"></i></span>
           <span class="pw-m"><b class="${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d ? sgn(d, 0) : '±0'}</b><small>${fs} → ${rs}</small></span></div>`; }).join('')}</div></section>`; }
-  // the campaign in one picture: your seats in the poll average each turn, what the model really had (hidden until now), every turn's
+  // the campaign in one picture: your seats in the poll average each turn, what the model really had (hidden until now), every turn’s
   // tone as a dot, and the count at the end. Below it, the turning points.
   const dayOf = t => { const wk = st.T / 5; return `Week ${Math.min(5, Math.ceil(t / wk))}, day ${((t - 1) % wk) + 1}`; };
   function recap(n) {
@@ -1319,7 +1319,7 @@
       <p class="rc-key"><span><i class="k-poll"></i>The polls</span>${hasC ? '<span><i class="k-true"></i>What the model really had (hidden during the campaign)</span>' : ''}<span><i class="k-res"></i>The count</span></p>
       ${hasC && Math.abs(miss) >= 3 ? `<p class="cmp-note">By the final week the polls had you ${Math.abs(miss)} seats too ${miss > 0 ? 'low' : 'high'}. ${miss > 0 ? 'You were doing better than anyone could see.' : 'The polls flattered you.'}</p>` : ''}
       ${best.length || worst.length ? `<div class="rc-tp">${best.length ? `<div><div class="kick">Where you won it</div><ol class="log-list">${best.map(tp).join('')}</ol></div>` : ''}${worst.length ? `<div><div class="kick">Where it hurt</div><ol class="log-list">${worst.map(tp).join('')}</ol></div>` : ''}</div>` : ''}</section>`; }
-  // the campaign's key moments on your vote line
+  // the campaign’s key moments on your vote line
   function momentsOut(n) {
     const H = (st.hist || []).filter(x => x.v != null), r = st.result; if (H.length < 3) return '';
     const ents = st.log.filter(e => e.phase === 'CAMPAIGN'), mt = E.milestoneTurns(st.T), MN = ['The launch', 'The costings', 'The Press Club', 'The debate', 'The final pitch'], out = [], seen = new Set();
@@ -1360,7 +1360,7 @@
     if (!tips.length) tips.push(won ? 'Do it again from a harder opening, or on Hard.' : 'Try a different week-one tour: the states you visit early decide where your momentum lands.');
     return `<section class="fp-inq ${won ? 'won' : 'lost'}" style="--pc:${PC(me)}"><span class="inq-stamp">${won ? 'Won' : 'Lost'}</span><div class="kick">The inquiry</div><h3>${won ? `Why ${esc(N)} Won` : `Why ${esc(N)} ${C.PARTIES[me].cross ? 'Fell Short' : 'Lost'}`}</h3>
       <ul class="inq-f">${F.map(([c, t]) => `<li class="${c}">${esc(t)}</li>`).join('')}</ul><div class="kick">Next time</div><ol class="inq-t">${tips.slice(0, 3).map(t => `<li>${esc(t)}</li>`).join('')}</ol></section>`; }
-  // the count's seat-by-seat winners, if still in memory (a reloaded run only keeps the totals)
+  // the count’s seat-by-seat winners, if still in memory (a reloaded run only keeps the totals)
   const lastLikely = () => (st.result && st.result.likely) || null;
   // the seats to watch, settled
   function spotsOut() { const sp = st.result.spots; if (!sp || !sp.length) return '';
@@ -1368,7 +1368,7 @@
       <span class="sc-st">${x.st} · held by ${PFULL(x.inc)}</span><b class="sc-n">${esc(x.n)}</b><span class="sc-stamp">${x.mine ? 'Won' : 'Lost'}</span>
       <span class="sc-res"><i></i>${PN(x.win)} ${x.inc === x.win ? 'hold' : 'gain'}</span>
       ${x.poll != null ? `<span class="sc-poll"><span class="sc-bar"><i style="width:${Math.max(0, Math.min(100, x.poll)).toFixed(1)}%"></i><b></b></span><small>Last local poll had you ${x.poll >= 50 ? 'ahead' : 'behind'}, ${x.poll.toFixed(1)}%</small></span>` : ''}</li>`).join('')}</ul></section>`; }
-  // a shareable result card, drawn on a canvas in the site's broadsheet style
+  // a shareable result card, drawn on a canvas in the site’s broadsheet style
   function shareText() { const r = st.result, L = E.ldrOf(st); return `Australia 2028 Election Simulator, campaign mode: ${L.name} (${C.PARTIES[st.party].n}): ${st.tier.n}, ${r.seats[st.party]} seats. Score ${st.score}${st.daily ? ' in the daily challenge for ' + st.daily : ''}.`; }
   function shareCard() {
     const r = st.result, L = E.ldrOf(st), cv = document.createElement('canvas'), W = 1200, H = 630; cv.width = W; cv.height = H; const g = cv.getContext('2d');
@@ -1494,7 +1494,7 @@
   const AUD = Object.fromEntries(Object.entries(AUPOLY).map(([k, pts]) => [k, 'M' + pts.map(([x, y]) => `${((x - 112.5) * .89).toFixed(1)},${(-y - 10.3).toFixed(1)}`).join('L') + 'Z']));
   const stMini = k => `<svg class="sc-map" viewBox="0 0 37 34" aria-hidden="true">${Object.keys(AUD).filter(s => s !== k && s !== 'ACT').map(s => `<path d="${AUD[s]}"/>`).join('')}<path class="me" d="${AUD[k]}"/>${k === 'ACT' ? `<circle class="me-r" cx="${((149.1 - 112.5) * .89).toFixed(1)}" cy="${(35.5 - 10.3).toFixed(1)}" r="2.6"/>` : ''}</svg>`;
   const STNAME = { NSW: 'New South Wales', VIC: 'Victoria', QLD: 'Queensland', WA: 'Western Australia', SA: 'South Australia', TAS: 'Tasmania', ACT: 'Canberra', NT: 'Northern Territory' };
-  // each state's sporting colours, for the band on its tour card
+  // each state’s sporting colours, for the band on its tour card
   const STCOL = { NSW: ['#1f6fb2', '#0b2f5e'], VIC: ['#16305f', '#0a1730'], QLD: ['#7a1f3d', '#4a0f24'], WA: ['#1d1d1d', '#c99a06'], SA: ['#b3122b', '#0b2a5c'], TAS: ['#0b6b4f', '#c9930d'], ACT: ['#0057a8', '#c9a400'], NT: ['#b4521a', '#2a1a10'] };
   function weekReview() {
     const wk = st.T / 5, w = st.review, ents = st.log.filter(e => e.phase === 'CAMPAIGN' && !e.dec && !e.interrupt && Math.ceil(e.turn / wk) === w);
@@ -1502,7 +1502,7 @@
     const rank = e => (e.pd || 0) + (e.dn || 0) / 10, best = ents.slice().sort((a, b) => rank(b) - rank(a))[0], worst = ents.slice().sort((a, b) => rank(a) - rank(b))[0];
     const start = st.hist.find(x => x.t === (w - 1) * wk) || st.hist[0], h = st.hist.filter(x => x.t > (w - 1) * wk && x.t <= w * wk), end = h.length ? h[h.length - 1] : start;
     const s0 = start.s, s1 = end.s, d = s1 - s0, tone = d > 0 ? 'up' : d < 0 ? 'dn' : 'flat', L = E.ldrOf(st);
-    // the week's seat line
+    // the week’s seat line
     const pts = [start].concat(h), lo = Math.min(...pts.map(p => p.s)) - 2, hi = Math.max(...pts.map(p => p.s)) + 2, W = 620, H = 150, X = k => 14 + k * (W - 28) / Math.max(1, pts.length - 1), Y = v => H - 16 - (v - lo) / Math.max(1, hi - lo) * (H - 34);
     const line = pts.map((p, k) => `${k ? 'L' : 'M'}${X(k).toFixed(1)} ${Y(p.s).toFixed(1)}`).join(''), area = line + `L${X(pts.length - 1).toFixed(1)} ${H - 10}L${X(0).toFixed(1)} ${H - 10}Z`;
     const maj = 76 >= lo && 76 <= hi ? `<line class="wk-76" x1="8" x2="${W - 8}" y1="${Y(76).toFixed(1)}" y2="${Y(76).toFixed(1)}"/><text class="wk-76t" x="${W - 10}" y="${(Y(76) - 4).toFixed(1)}" text-anchor="end">76 to win</text>` : '';
@@ -1526,7 +1526,7 @@
   const likelyTeam = () => E.likelyTeam(st, tPool());
   function suInit() { if (suSel && suSel.run === st.started && suSel.leader === E.ldrOf(st).name) return suSel; const L = E.ldrOf(st);
     suSel = { run: st.started, leader: L.name, ...likelyTeam(), pol: likelyPlatform() }; return suSel; }
-  // a running mate's portrait: square-cut like the sandbox's leader tiles, with their faction's colour under it
+  // a running mate’s portrait: square-cut like the sandbox’s leader tiles, with their faction’s colour under it
   const facCol = (n, party) => { const k = (APP.FAC || {})[n] || (C.FACX || {})[n], F = (APP.FACN || {})[k]; return F ? F[1] : E.partyOf(n).col; };
   const facName = n => { const k = (APP.FAC || {})[n] || (C.FACX || {})[n], F = (APP.FACN || {})[k]; return F ? F[0] : ''; };
   const matePic = (n, party, cls) => { const p = APP.phOf(n), ok = p && !/^data:image\/svg/.test(p); return `<span class="mp-tile ${cls || ''}"><span class="mp-pic">${ok ? `<img src="${esc(p)}" alt="" loading="lazy">` : `<b aria-hidden="true">${esc(inits(n))}</b>`}</span><i class="mp-fac" style="background:${facCol(n, party)}"></i></span>`; };
@@ -1550,7 +1550,7 @@
     return `<section class="fp-promises"><div class="kick">Promise tracker</div><p class="pt-sum">${lines.join(' ')}</p><div class="pt-wrap"><table class="pt-tbl"><thead><tr><th scope="col">Promise</th><th scope="col">Status</th><th scope="col">On message</th><th scope="col">What it moved</th></tr></thead><tbody>${rows}</tbody></table></div></section>`; }
   function vSetup() { const sel = suInit(), L = E.ldrOf(st), pool = tPool(), pols = E.policiesFor(st), cost = E.platformCost(st, sel.pol), ai = E.rivalAI(st), Pl = E.PLAT, R = E.incOf(ai.riv);
     sel.peek = sel.peek || {};
-    // one role: a strip of portrait tiles like the sandbox's leader picker, and the chosen (or previewed) person in detail beneath
+    // one role: a strip of portrait tiles like the sandbox’s leader picker, and the chosen (or previewed) person in detail beneath
     const role = (r, n, title, blurb) => { const shown = sel.peek[r] && pool.find(x => x.n === sel.peek[r]) || pool.find(x => x.n === sel[r]) || pool.find(x => E.roleOk(L, x.n, r)), inf = shown ? shown[r] : null, both = sel.dep && sel.dep === sel.tre;
       const rp = pool.filter(x => E.roleOk(L, x.n, r)), tiles = (r === 'tre' ? rp.filter(x => x.utre).concat(rp.filter(x => !x.utre)) : rp.filter(x => x.udep).concat(rp.filter(x => !x.udep))).map(x => `<button type="button" class="su-tile${sel[r] === x.n ? ' on' : ''}${x.lock ? ' locked' : ''}${shown && shown.n === x.n && sel[r] !== x.n ? ' peek' : ''}" data-su="${r}" data-n="${esc(x.n)}" aria-pressed="${sel[r] === x.n}" aria-label="${esc(x.n)}${x.lock ? ', locked' : ''}">${matePic(x.n, st.party)}<span class="st-n">${esc(surname(x.n))}</span>${x.lock ? '<span class="st-lock" aria-hidden="true"><span class="su-lock"></span></span>' : (r === 'tre' ? x.utre || (x.def && !pool.some(y => y.utre)) : x.udep) ? '<span class="st-def">Usual</span>' : ''}</button>`).join('');
       const fn = shown ? facName(shown.n) : '', src = !shown ? '' : shown.lock ? 'Locked' : shown.utre ? 'Your party’s ' + treTitle().toLowerCase() : shown.n === E.coalitionMate(L) ? (L.sb === 'Nationals' ? 'Liberal leader' : 'Nationals leader') + ' · Coalition deputy' : shown.def ? 'Your usual ticket' : shown.how === 'mate' ? 'Unlocked running mate' : shown.how === 'stand' ? 'Party default' : 'From your Binder';
@@ -1575,7 +1575,7 @@
       ${role('tre', 2, 'Your ' + treTitle().toLowerCase(), 'Brings a third of their traits and +1 Political Power a turn. Your deputy can do both jobs.')}
       ${synergyBox(syns, true)}
       <div class="su-sec"><div class="su-sh"><span class="su-n">3</span><div><b>Your platform</b><small>Pick ${Pl.min}–${Pl.max}. The first ${Pl.free} are free, then ${Pl.pp} Political Power each. Answers that match a promise land 10% harder; a backflip on one wipes out the whole platform’s bonuses.</small></div></div>
-        <div class="su-bar" role="status" aria-label="${sel.pol.length} policies picked, ${Pl.min} to ${Pl.max} allowed; ${cost.bn >= 0 ? '$' + cost.bn : 'minus $' + -cost.bn} billion promised; unity ${cost.u >= 0 ? '+' : '−'}${Math.abs(cost.u)}; ${cost.pp} of ${st.pp} Political Power"><span class="sb-i"><b class="num">${sel.pol.length}</b><small>of ${Pl.min}–${Pl.max}</small></span><span class="sb-i"><b class="num">${cost.bn >= 0 ? '$' + cost.bn : '−$' + -cost.bn}bn</b><small>promised</small></span><span class="sb-i ${cost.u < 0 ? 'dn' : cost.u > 0 ? 'up' : ''}"><b class="num">${cost.u > 0 ? '+' : cost.u < 0 ? '−' : '±'}${Math.abs(cost.u)}</b><small>unity</small></span><span class="sb-i ${cost.pp > st.pp ? 'dn' : ''}"><b class="num">${cost.pp}</b><small>of ${st.pp} Power</small></span>${st.daily ? '' : `<button type="button" class="su-auto" data-su="auto" title="Put back the card's usual deputy and treasurer and the party's most likely platform">Auto-pick</button>`}</div>
+        <div class="su-bar" role="status" aria-label="${sel.pol.length} policies picked, ${Pl.min} to ${Pl.max} allowed; ${cost.bn >= 0 ? '$' + cost.bn : 'minus $' + -cost.bn} billion promised; unity ${cost.u >= 0 ? '+' : '−'}${Math.abs(cost.u)}; ${cost.pp} of ${st.pp} Political Power"><span class="sb-i"><b class="num">${sel.pol.length}</b><small>of ${Pl.min}–${Pl.max}</small></span><span class="sb-i"><b class="num">${cost.bn >= 0 ? '$' + cost.bn : '−$' + -cost.bn}bn</b><small>promised</small></span><span class="sb-i ${cost.u < 0 ? 'dn' : cost.u > 0 ? 'up' : ''}"><b class="num">${cost.u > 0 ? '+' : cost.u < 0 ? '−' : '±'}${Math.abs(cost.u)}</b><small>unity</small></span><span class="sb-i ${cost.pp > st.pp ? 'dn' : ''}"><b class="num">${cost.pp}</b><small>of ${st.pp} Power</small></span>${st.daily ? '' : `<button type="button" class="su-auto" data-su="auto" title="Put back the card’s usual deputy and treasurer and the party’s most likely platform">Auto-pick</button>`}</div>
         ${cats.map(c => `<div class="su-cat"><h4>${esc(c)}</h4><div class="su-pols">${pols.filter(p => p.cat === c).map(pol).join('')}</div></div>`).join('')}</div>
       <div class="su-sec su-riv"><div class="su-sh"><span class="su-n">4</span><div><b>Your opponents</b><small>How they will campaign against you. The first is the one you face in the debates, all campaign.</small></div></div>
         ${(() => { const mine = {}; sel.pol.forEach(id => { const p = pols.find(x => x.id === id); if (p && p.st) mine[p.st.slice(0, -1)] = p.st.slice(-1); });
@@ -1595,7 +1595,7 @@
       <div class="syn-col warn${bad.length ? ' has-items' : ' is-empty'}"><div class="syn-col-hd"><span class="kick">Anti-synergies</span><small class="num">${bad.length} active</small></div>${renderItems(bad, 'None active. Your ticket avoids factional, single-state or role-overlap penalties.')}</div>
     </div></div>`;
   }
-  // the rival's ticket and platform, with the promises that clash with yours marked
+  // the rival’s ticket and platform, with the promises that clash with yours marked
   function rivBlock(rt, mySt, key = true) { if (!rt) return ''; const ps = E.policiesFor(st);
     const chips = rt.pol.map(id => { const p = ps.find(x => x.id === id), iss = p && p.st ? p.st.slice(0, -1) : null, cl = iss && mySt[iss] && mySt[iss] !== p.st.slice(-1);
       return p ? `<em class="rv-p${cl ? ' cl' : ''}"${cl ? ` title="Clashes with your platform: debates on this land harder"` : ''}>${esc(p.n)}${cl ? ' <b aria-label="clashes with yours">⚡</b>' : ''}</em>` : ''; }).join('');
@@ -1611,14 +1611,14 @@
     else if (k === 'auto') { Object.assign(sel, likelyTeam(), { pol: likelyPlatform(), peek: {} }); }
     else if (k === 'go') { const r = E.setup(st, { dep: sel.dep, tre: sel.tre, pol: sel.pol, owned: coll().owned, mates: coll().mates || {} }); if (!r) return; sfx('good'); buzz([14, 40, 20]); notice('Campaign launched', `${sel.dep} as deputy, ${sel.tre} as ${treTitle().toLowerCase()}, ${sel.pol.length} policies`); view = viewFor(); render(); root.scrollTop = 0; focusTitle(); return; }
     const y = root.scrollTop, xs = [...inn.querySelectorAll('.su-strip')].map(e => e.scrollLeft); render(); root.scrollTop = y; inn.querySelectorAll('.su-strip').forEach((e, i) => { e.scrollLeft = xs[i] || 0; }); }
-  // the ticket, the platform and the opponent's style, kept in view during the campaign
-  // the ticket, the platform and the opponent's style, kept in view during the campaign; "See all" opens the deputy,
+  // the ticket, the platform and the opponent’s style, kept in view during the campaign
+  // the ticket, the platform and the opponent’s style, kept in view during the campaign; "See all" opens the deputy,
   // the treasurer and a swipeable deck of every policy (your platform first)
   let tkOpen = false, tkAll = false, rshRole = null;
   function rshBlock() { if (st.phase !== 'CAMPAIGN' || !st.team) return '';
     if (st.reshuffled) { const r = st.reshuffled; return `<p class="rsh-done"><b>Reshuffled in week ${Math.ceil(r.turn / (st.T / 5))}:</b> ${esc(r.in)} replaced ${esc(r.out)} as ${r.role === 'dep' ? 'deputy' : treTitle().toLowerCase()}. One reshuffle per campaign.</p>`; }
     const R = E.RESHUFFLE, can = st.pp >= R.pp, pool = tPool().filter(x => !x.lock && x.n !== (rshRole ? st.team[rshRole] : '') && (!rshRole || E.roleOk(E.ldrOf(st), x.n, rshRole)));
-    return `<div class="rsh"><div class="rsh-hd"><b>Reshuffle</b><small>Once per campaign. Costs ${R.pp} Political Power, ${-R.u} unity (${-R.u - R.usual} if you drop someone from your usual ticket), ${-R.m} momentum and a day of bad press. The newcomer's traits replace the outgoing one's.</small></div>
+    return `<div class="rsh"><div class="rsh-hd"><b>Reshuffle</b><small>Once per campaign. Costs ${R.pp} Political Power, ${-R.u} unity (${-R.u - R.usual} if you drop someone from your usual ticket), ${-R.m} momentum and a day of bad press. The newcomer’s traits replace the outgoing one’s.</small></div>
       <div class="tk-seg" role="group" aria-label="Who to replace"><button type="button" class="seg${rshRole === 'dep' ? ' on' : ''}" data-a="rsh" data-r="dep" aria-pressed="${rshRole === 'dep'}"${can ? '' : ' disabled'}>Replace deputy</button><button type="button" class="seg${rshRole === 'tre' ? ' on' : ''}" data-a="rsh" data-r="tre" aria-pressed="${rshRole === 'tre'}"${can ? '' : ' disabled'}>Replace ${esc(treTitle().toLowerCase())}</button></div>
       ${!can ? `<small class="rsh-no">You need ${R.pp} Political Power.</small>` : rshRole ? `<div class="su-strip rsh-strip" role="group" aria-label="Pick the new ${rshRole === 'dep' ? 'deputy' : treTitle().toLowerCase()}">${pool.map(x => { const inf = x[rshRole]; return `<button type="button" class="su-tile" data-a="rshgo" data-n="${esc(x.n)}" aria-label="Make ${esc(x.n)} ${rshRole === 'dep' ? 'deputy' : treTitle().toLowerCase()}: ${inf.traits.map(t => t.n).join(', ') || 'no traits'}">${matePic(x.n, st.party)}<span class="st-n">${esc(surname(x.n))}</span></button>`; }).join('')}</div><small class="rsh-no">Tap a portrait to make the swap.</small>` : ''}</div>`; }
   function tkPerson(n, r) { const inf = E.mateInfo(st, n, r), both = st.team.dep === st.team.tre, fn = facName(n);
@@ -1661,7 +1661,7 @@
       ${Object.keys(spot).length ? `<p class="tour-note tour-key"><i class="tour-key-dot" aria-hidden="true"></i><span>The red badge counts your watched seats in each state.</span></p>` : ''}<div class="tour-pace"><button type="button" class="seg${!tourHard ? ' on' : ''}" data-pace="0" aria-pressed="${!tourHard}">Normal pace</button><button type="button" class="seg${tourHard ? ' on' : ''}" data-pace="1" aria-pressed="${tourHard}">Hard pace</button></div>
       <button type="button" class="cmp-go" data-a="tourgo"${tourSel.length === 2 ? '' : ' disabled'}>${tourSel.length === 2 ? `Tour ${tourSel.join(' and ')}` : `Pick ${2 - tourSel.length} more state${tourSel.length === 1 ? '' : 's'}`} <span class="go-ar" aria-hidden="true">→</span></button></div></div></section>${st.iron ? '' : `<section class="tour-map tv2" style="--ec:${PC(st.party)}"><div class="cmp-fighead"><strong>Pick on the map</strong><small>Tap a seat to choose its state. Coloured by who leads in the latest poll.</small></div><div id="cmpmapslot"></div></section>`}</div>`;
   }
-  // election night: the sandbox's own results-night replay (clock, speed, live feed, skip), borrowed onto this page
+  // election night: the sandbox’s own results-night replay (clock, speed, live feed, skip), borrowed onto this page
   // borrow a sandbox element into the campaign page and put it back where it came from
   const BORROW = {};
   function borrow(id, slot) { const el = document.getElementById(id); if (!el || !slot) return; if (!BORROW[id]) BORROW[id] = { el, parent: el.parentNode, next: el.nextSibling }; slot.appendChild(el); }
@@ -1760,7 +1760,7 @@
         return ph + `<section class="ach-cat"><div class="cmp-fighead"><strong>${c}</strong><small>${items.filter(a => A.get()[a.id]).length} of ${items.length}</small></div><div class="medal-row">${items.map(a => medal(a)).join('')}</div>${det ? achDetail(det) : ''}</section>`; }).join('')
       + collection();
   }
-  // every leader's signature and cursed answers: the ones you have tried, and how many are left
+  // every leader’s signature and cursed answers: the ones you have tried, and how many are left
   function collection() { const vl = visLeaders(), visIds = new Set(vl.map(L => L.id)), got = E.loGet(), seen = new Set(), all = (C.LO || []).filter(o => visIds.has(o.only) && !seen.has(o.lo) && seen.add(o.lo)), n = all.filter(o => got[o.lo]).length;
     const MILE = ['', 'the launch', 'the costings', 'the Press Club', 'the debate', 'the final pitch'], side = L => L.sb === 'Nationals' ? 'NAT' : L.party;
     const SIDES = [['ALP', 'Labor'], ['LNP', 'Coalition'], ['NAT', 'Nationals'], ['ONP', 'One Nation'], ['GRN', 'Greens'], ['IND', 'Teal Independents'], ['KAP', 'Katter’s Australian Party'], ['DEM', 'Australian Democrats']];
@@ -2017,7 +2017,7 @@
     const t0 = performance.now(), f = now => { const k = Math.min(1, (now - t0) / 1500), sec = 50 + Math.floor(k * 10); t.firstChild.nodeValue = sec >= 60 ? '6:00:00' : `5:59:${sec}`; box.style.setProperty('--sec', sec);
       if (k < 1 && t.isConnected) requestAnimationFrame(f); else { box.classList.add('closed'); sfx('bell'); } }; requestAnimationFrame(f); }
   function exitRun() { if (window.APP) { APP.govOv = null; APP.negOv = null; APP.nameSaltV = null; APP.cmpParty = null; } E.exit(st); st = null; fb = null; achOpen = null; view = 'select'; document.body.classList.remove('cmp-lock'); bar.hidden = true; if (open) render(); }
-  // ---- leaderboards: today's challenge, Ironman, each difficulty and each leader
+  // ---- leaderboards: today’s challenge, Ironman, each difficulty and each leader
   let lbTab = 'daily', lbLdr = null;
   const LBT = [['daily', 'Today’s challenge'], ['iron', 'Ironman'], ['diff:easy', 'Easy'], ['diff:std', 'Standard'], ['diff:hard', 'Hard'], ['ldr', 'By leader']];
   function lbKey() { return lbTab === 'daily' ? 'daily:' + E.today() : lbTab === 'ldr' ? 'ldr:' + (lbLdr || C.leaders[0].id) : lbTab; }
@@ -2223,7 +2223,7 @@
   const PACKW = { A: 1, B: 2, C: 3, D: 3, E: 3, F: 3, N: 3 };
   function closePack() { const ov = root.querySelector('.pk-ov'); if (ov) { const torn = ov.classList.contains('torn'); ov.remove(); if (torn && (view === 'select' || view === 'binder' || view === 'store')) { const y = root.scrollTop; render(); root.scrollTop = y; } } document.removeEventListener('keydown', packKey); }
   function packKey(e) { if (e.key === 'Escape') closePack(); }
-  // a Vault pack uses the same tear-open animation: one legend, its party's pack art, 1,000 Dust taken when the pack is torn
+  // a Vault pack uses the same tear-open animation: one legend, its party’s pack art, 1,000 Dust taken when the pack is torn
   const VPK = { ALP: ['alp', 'Labor'], LIB: ['lnp', 'Liberal'], NAT: ['nat', 'National'], GRN: ['grn', 'Greens'], KAP: ['kap', 'Katter'], DEM: ['dem', 'Democrats'] };
   function openPack(vk) { closePack(); if (!vk && packsLeft() < 1) return; const c0 = coll(), rarOf = rarOfId, opened = c0.opened || 0;
     if (!vk && EC && EC.isSeriesUnlocked && !EC.isSeriesUnlocked(c0, C.leaders, selectedSeries)) { notice('Card Store', `Complete Series ${selectedSeries - 1} to unlock Series ${selectedSeries}`); return; }
@@ -2758,7 +2758,7 @@
     else if (a === 'loadcode') { const t = ($('cmpcode') || {}).value || ''; codeMsg = 'Loading…'; E.importCode(t).then(s2 => { if (!s2) { codeMsg = 'That code did not work. Check it was copied in full.'; render(); return; }
         st = s2; codeMsg = ''; fb = null; view = viewFor(); render(); root.scrollTop = 0; focusTitle(); }); }
     else if (a === 'share' && APP.shareImage && lastLikely()) { const L = E.ldrOf(st);
-      // the sandbox's result card, relabelled for this run (the sandbox still holds this campaign's count)
+      // the sandbox’s result card, relabelled for this run (the sandbox still holds this campaign’s count)
       APP.shareImage({ campaign: { leader: L.name, party: C.PARTIES[st.party].n, col: PC(st.party), tier: st.tier.n, tierN: 'OUTCOME', tierV: st.tier.k < 3 ? 'Tier ' + (st.tier.k + 1) : 'Defeat', seats: st.result.seats[st.party], score: st.score || 0, text: shareText() } }); }
     else if (a === 'share') { shareURL = shareCard(); render(); const m = inn.querySelector('.share-modal'); if (m) m.scrollIntoView({ block: 'center' }); }
     else if (a === 'shareclose') { shareURL = null; render(); }

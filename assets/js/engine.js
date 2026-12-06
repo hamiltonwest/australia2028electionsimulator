@@ -12,7 +12,7 @@
     return { u, n };
   }
   // one count. p = primaries by column (0 ALP 1 LIB 2 NAT 3 GRN 4 ON 5 TOP 6 FFP 7 HMP 8 IND 9 OTH, 10+ other parties), in points
-  // contenders: 0 ALP, 1 COA, 2 GRN, 3 ON, 4 the seat's lead crossbencher (column lc), 5 the strongest other minor candidate (column mm)
+  // contenders: 0 ALP, 1 COA, 2 GRN, 3 ON, 4 the seat’s lead crossbencher (column lc), 5 the strongest other minor candidate (column mm)
   const MINOR_IN = [0.06, 0.12, 0.06, 0.15, 0.12];
   const LABOR_OUT=[0.55,0.65,0.12,0.08,0.25,0.12,0],LABOR_IN=[0.55,0.40,0.08,0.24,0.25,0.18,0];
   // Each slider sets a pairwise ratio; multi-candidate counts normalise the same weights.
@@ -103,7 +103,7 @@
     if (e === 3 && j === 4) return v * D.RegF[k][e * 5 + j] * (fl.onXb != null ? fl.onXb : D.onXb != null ? D.onXb : 0.5);
     return v * D.RegF[k][e * 5 + j];
   }
-  // Hypothetical two-party estimates for the split use the count's directional weights.
+  // Hypothetical two-party estimates for the split use the count’s directional weights.
   function laborPairShare(p,x,y,s,D,fl){
     const contender=g=>g===D.laborSplit.g?6:g<4?g:4,dx=contender(x),dy=contender(y);
     let first=0,total=0;
@@ -138,7 +138,7 @@
     const rX = othNat > 0 ? Math.max(0, (othNat + (d.oth || 0)) / othNat) : 1;
     const gn = D.gNat;
     // crossbench groups: a national gain is shared out as points in the seats the group contests, not multiplied on its best seats,
-    // so a small party's surge can't turn a 25% seat into an implausible 80% primary
+    // so a small party’s surge can’t turn a 25% seat into an implausible 80% primary
     const gs = {}; for (let i = 5; i < q.length; i++) gs[G[i]] = (gs[G[i]] || 0) + q[i];
     for (let i = 5; i < q.length; i++) { const gi = G[i], dg = g[gi] || 0; const rg = dg && gn[gi] > 0 ? Math.max(0, (gn[gi] + dg) / gn[gi]) : 1;
       const gc = D.gCont && D.gCont[gi];
@@ -152,7 +152,7 @@
   }
   // demographic rules: {f: factor index, party: 0 ALP 1 COA 2 GRN 3 ON 4 IND, amt: points per standard deviation}
   // also: {rg: AEC seat type, amt} adds a flat amount in seats of that type (used by campaign mode)
-  // also: {st: state, amt} adds a flat amount in that state's seats; {col: vote column} targets one column (only where that party stands)
+  // also: {st: state, amt} adds a flat amount in that state’s seats; {col: vote column} targets one column (only where that party stands)
   function demo(p, cz, rules, st, rg) {
     if (!rules.length || !cz) return p;
     const q = p.slice();
@@ -180,19 +180,19 @@
     const ic = D.colG[s.lc] === 4 ? s.lc : 8; if (q[ic] > 0) q[ic] = Math.max(0, q[ic] + add[4]);
     const t = q.reduce((a, b) => a + b, 0); return q.map(v => v * 100 / t);
   }
-  // Flows refitted to the AEC's 2025 distribution-of-preferences reports for all 150 divisions (every exclusion, 2025 primaries):
+  // Flows refitted to the AEC’s 2025 distribution-of-preferences reports for all 150 divisions (every exclusion, 2025 primaries):
   // One Nation voters (a single row from 1.5 million transferred votes) and the Australian Federation, Family First, Libertarian,
   // People First and Shooters, Fishers and Farmers voters, whose preferences mostly head to One Nation and the Coalition rather than Labor.
   // Back-tested on the 2025 count, the refit cuts the average final-count error from 1.61 to 1.22 points and gets the winner right in 144 divisions, up from 138.
   const DOP_ON = [0.13, 0.401, 0.124, 0, 0.345];
   const DOP_MINOR = { 5: [0.106, 0.17, 0.083, 0.448, 0.194], 6: [0.122, 0.196, 0.134, 0.347, 0.2], 11: [0.099, 0.218, 0.07, 0.401, 0.212], 12: [0.082, 0.138, 0.081, 0.505, 0.194], 15: [0.158, 0.172, 0.069, 0.377, 0.223] };
-  // Senate micro-party flows refitted to the AEC's 2025 Senate distribution of preferences (eight states and territories, 961 exclusions):
+  // Senate micro-party flows refitted to the AEC’s 2025 Senate distribution of preferences (eight states and territories, 961 exclusions):
   // preference weights between the groups still in the count, and the share of votes that exhaust, for each micro-party group with enough data.
   // Held out one state at a time, the fitted flows predict where preferences go about twice as well as the earlier estimates.
   const SEN_ROWS = {"JLN":[0.0721,0.0555,0.0429,0.0536,0.0,0.022,0.0261,0.0306,0.0182,0.0158,0.0041,0.0287,0.0198,0.0108,0.0581,0.0015,0.0015,0.0548,0.1108,0.0298,0.0305,0.0421,0.0155,0.0262,0.0128,0.0314,0.0375,0.0015,0.0916,0.0542],"HMP":[0.0569,0.0287,0.0757,0.0414,0.0709,0.0299,0.0,0.0223,0.0301,0.0231,0.0051,0.013,0.1017,0.0173,0.0074,0.0056,0.007,0.0121,0.0058,0.0164,0.0641,0.0078,0.045,0.0358,0.0086,0.0428,0.025,0.002,0.125,0.0738],"AFP":[0.037,0.0603,0.0257,0.1375,0.0857,0.0022,0.0416,0.0,0.0385,0.0423,0.006,0.0582,0.022,0.0217,0.0233,0.0253,0.02,0.0106,0.0249,0.0225,0.0618,0.0193,0.0125,0.0027,0.1344,0.0032,0.046,0.0002,0.0092,0.0055],"FFP":[0.0428,0.0689,0.0392,0.1024,0.0155,0.003,0.0375,0.0423,0.0,0.0358,0.0155,0.0564,0.0533,0.0584,0.0076,0.0027,0.0522,0.0074,0.0149,0.0103,0.0172,0.0342,0.1058,0.0035,0.0877,0.0042,0.0614,0.0002,0.0123,0.0073],"AV":[0.0603,0.0298,0.1578,0.0278,0.0323,0.0746,0.0302,0.0414,0.0975,0.0,0.0057,0.025,0.0475,0.0131,0.0063,0.016,0.0248,0.005,0.0176,0.034,0.0589,0.0237,0.0106,0.0624,0.0012,0.0522,0.0036,0.0214,0.0179,0.0013],"LTP":[0.039,0.0839,0.0743,0.0949,0.0181,0.0679,0.0326,0.0247,0.0395,0.008,0.0,0.0661,0.0188,0.0205,0.0445,0.0041,0.0171,0.0312,0.0657,0.0043,0.0041,0.0141,0.0334,0.0055,0.0664,0.0065,0.095,0.0003,0.019,0.0005],"GRPF":[0.0285,0.0418,0.0277,0.2192,0.0274,0.0025,0.0448,0.0696,0.133,0.0167,0.0091,0.0,0.011,0.0194,0.0361,0.0076,0.0181,0.0185,0.0277,0.001,0.0159,0.0311,0.0154,0.003,0.1074,0.0036,0.0525,0.0002,0.0106,0.0008],"AJP":[0.0541,0.0254,0.1088,0.0379,0.0319,0.1076,0.0932,0.0206,0.059,0.0429,0.0067,0.0249,0.0,0.0122,0.0367,0.0137,0.0063,0.0749,0.017,0.0337,0.0203,0.007,0.0011,0.0445,0.0009,0.0372,0.0025,0.0445,0.0127,0.022],"AUC":[0.041,0.2125,0.0216,0.058,0.0102,0.0027,0.0229,0.0246,0.174,0.0244,0.0064,0.0218,0.021,0.0,0.0568,0.0002,0.0002,0.0066,0.0192,0.0011,0.0136,0.0064,0.0955,0.0032,0.0792,0.0038,0.0554,0.0002,0.0111,0.0066],"ASP":[0.0571,0.062,0.0294,0.1105,0.0636,0.0066,0.0757,0.035,0.0458,0.0033,0.0086,0.028,0.0229,0.0687,0.0,0.0005,0.0142,0.0091,0.033,0.0027,0.014,0.0084,0.0564,0.0078,0.0468,0.0094,0.1365,0.0005,0.0274,0.0162],"VNS":[0.0298,0.0035,0.2388,0.0091,0.003,0.0166,0.0355,0.003,0.0116,0.0036,0.0024,0.0084,0.02,0.0004,0.006,0.2444,0.0,0.007,0.0034,0.0411,0.0181,0.0144,0.0003,0.0139,0.0003,0.0116,0.0008,0.2422,0.004,0.0069],"IAP":[0.0758,0.0287,0.0905,0.0108,0.0536,0.0639,0.0816,0.0259,0.0347,0.0335,0.003,0.0184,0.0589,0.0149,0.0101,0.0137,0.0286,0.0267,0.013,0.1581,0.0,0.0096,0.0013,0.0535,0.0011,0.0447,0.0031,0.0262,0.0153,0.0007],"OTH":[0.0528,0.0222,0.098,0.0293,0.0284,0.0532,0.0506,0.0159,0.0403,0.0355,0.0189,0.0276,0.0412,0.0109,0.0353,0.0178,0.0397,0.0225,0.0229,0.0077,0.0275,0.031,0.0311,0.0636,0.0052,0.0761,0.0153,0.0037,0.0761,0.0]};
   const SEN_EX = {"JLN":0.046,"HMP":0.373,"AFP":0.132,"FFP":0.135,"AV":0.042,"LTP":0.029,"GRPF":0.047,"AJP":0.057,"AUC":0.057,"ASP":0.034,"VNS":0.026,"IAP":0.037,"OTH":0.04};
-  // Ballot-level flow weights fitted to the AEC's 12.3 million formal Senate ballots (scripts/fit-senate-ballots.py). They replace the count-level rows above for the groups listed; exhaust rates stay with the count-level fit.
-  // how much each seat's polling places swung differently from one another in 2025, as a scale on seat-level noise (scripts/fit-local-spread.py)
+  // Ballot-level flow weights fitted to the AEC’s 12.3 million formal Senate ballots (scripts/fit-senate-ballots.py). They replace the count-level rows above for the groups listed; exhaust rates stay with the count-level fit.
+  // how much each seat’s polling places swung differently from one another in 2025, as a scale on seat-level noise (scripts/fit-local-spread.py)
   const LOCAL_SD = {"Adelaide":0.86,"Aston":0.78,"Ballarat":0.87,"Banks":1.14,"Barker":0.89,"Barton":1.31,"Bass":0.86,"Bean":0.77,"Bendigo":1.32,"Bennelong":1.06,"Berowra":1.08,"Blair":0.95,"Blaxland":1.32,"Bonner":0.85,"Boothby":0.97,"Bowman":0.82,"Braddon":0.96,"Bradfield":1.14,"Brand":0.77,"Brisbane":1.32,"Bruce":0.92,"Bullwinkel":1.04,"Burt":0.99,"Calare":0.92,"Calwell":1.14,"Canberra":1.1,"Canning":1.18,"Capricornia":0.78,"Casey":0.93,"Chifley":1.32,"Chisholm":0.9,"Clark":0.99,"Cook":0.87,"Cooper":0.96,"Corangamite":0.98,"Corio":0.95,"Cowan":1.13,"Cowper":1.15,"Cunningham":0.91,"Curtin":1.04,"Dawson":0.85,"Deakin":0.82,"Dickson":0.93,"Dobell":0.86,"Dunkley":0.74,"Durack":1.1,"Eden-Monaro":0.95,"Fadden":0.86,"Fairfax":0.83,"Farrer":0.94,"Fenner":0.88,"Fisher":0.94,"Flinders":0.86,"Flynn":1.11,"Forde":0.95,"Forrest":0.89,"Fowler":1.32,"Franklin":0.83,"Fraser":0.9,"Fremantle":0.81,"Gellibrand":0.9,"Gilmore":0.82,"Gippsland":0.82,"Goldstein":1.32,"Gorton":0.97,"Grayndler":0.86,"Greenway":1.32,"Grey":1.02,"Griffith":0.96,"Groom":1.05,"Hasluck":0.99,"Hawke":0.79,"Herbert":0.79,"Hindmarsh":1.0,"Hinkler":0.8,"Holt":0.9,"Hotham":0.93,"Hughes":1.01,"Hume":0.9,"Hunter":0.89,"Indi":1.32,"Isaacs":0.93,"Jagajaga":0.94,"Kennedy":1.14,"Kingsford Smith":0.84,"Kingston":1.32,"Kooyong":1.32,"La Trobe":0.98,"Lalor":1.11,"Leichhardt":1.32,"Lilley":0.79,"Lindsay":0.87,"Lingiari":1.32,"Longman":0.93,"Lyne":0.89,"Lyons":1.05,"Macarthur":0.91,"Mackellar":1.17,"Macnamara":0.98,"Macquarie":0.99,"Makin":0.95,"Mallee":0.92,"Maranoa":0.86,"Maribyrnong":0.87,"Mayo":0.94,"McEwen":0.94,"McMahon":1.32,"McPherson":0.84,"Melbourne":1.19,"Menzies":1.03,"Mitchell":0.79,"Monash":0.87,"Moncrieff":0.75,"Moore":0.89,"Moreton":1.01,"New England":1.01,"Newcastle":0.79,"Nicholls":1.32,"O'Connor":1.19,"Oxley":0.89,"Page":1.15,"Parkes":0.96,"Parramatta":1.08,"Paterson":0.89,"Pearce":1.06,"Perth":0.9,"Petrie":0.92,"Rankin":1.02,"Reid":1.06,"Richmond":1.23,"Riverina":1.23,"Robertson":0.81,"Ryan":1.06,"Scullin":0.83,"Shortland":0.81,"Solomon":0.89,"Spence":1.01,"Sturt":0.91,"Swan":0.79,"Sydney":0.9,"Tangney":1.04,"Wannon":1.32,"Warringah":1.05,"Watson":0.93,"Wentworth":0.92,"Werriwa":1.0,"Whitlam":1.03,"Wide Bay":0.78,"Wills":1.29,"Wright":0.97};
   const SEN_PL = {"HMP":[0.1036,0.0566,0.1255,0.0614,0.0297,0.0001,0.0001,0.0001,0.0693,0.0334,0.011,0.0153,0.1179,0.0181,0.0682,0.0148,0.0252,0.0389,0.0204,0.0267,0.0568,0.0151,0.0229,0.0001,0.0356,0.0001,0.0269,0.0014,0.0001,0.0051],"UAP":[0.0548,0.1048,0.0321,0.2032,0.0593,0.0001,0.0654,0.0001,0.0872,0.0337,0.0156,0.0378,0.035,0.0449,0.0598,0.0086,0.0085,0.0108,0.0188,0.0101,0.0137,0.0286,0.0208,0.0001,0.0001,0.0001,0.0437,0.0007,0.0001,0.0024],"GRPF":[0.0233,0.0552,0.0148,0.2142,0.0295,0.0001,0.0302,0.0001,0.1585,0.012,0.1064,0.0001,0.0153,0.0835,0.0342,0.0031,0.0071,0.0084,0.0192,0.0065,0.0084,0.0108,0.0297,0.0001,0.0978,0.0001,0.03,0.0007,0.0001,0.0013],"FFP":[0.0591,0.1058,0.047,0.1129,0.0197,0.0001,0.0375,0.0001,0.0001,0.0438,0.0405,0.0643,0.0463,0.1417,0.0266,0.0065,0.0161,0.021,0.0238,0.0102,0.0207,0.0249,0.0194,0.0001,0.0563,0.0001,0.0495,0.0009,0.0001,0.0053],"AJP":[0.0814,0.0433,0.1291,0.0386,0.0312,0.1106,0.1136,0.0001,0.072,0.0397,0.0084,0.0119,0.0001,0.0173,0.0246,0.0194,0.032,0.0378,0.0152,0.0467,0.0443,0.0167,0.0183,0.0001,0.0199,0.0001,0.0221,0.0011,0.0001,0.0047],"JLN":[0.1376,0.1119,0.08,0.1157,0.0001,0.0001,0.0499,0.0001,0.0528,0.0265,0.008,0.0288,0.0453,0.0202,0.0583,0.009,0.0001,0.0189,0.0181,0.0175,0.0299,0.0538,0.0122,0.0001,0.044,0.0001,0.0569,0.0001,0.0001,0.0047],"AV":[0.0667,0.0313,0.1673,0.0287,0.0215,0.0001,0.0365,0.0001,0.0815,0.0001,0.005,0.0184,0.0448,0.0208,0.0091,0.0519,0.1559,0.0208,0.0209,0.0342,0.0904,0.0247,0.0226,0.0001,0.0191,0.0001,0.017,0.0008,0.0001,0.01],"AUC":[0.0658,0.1481,0.0347,0.1228,0.0206,0.0001,0.0234,0.0001,0.2253,0.0182,0.0136,0.0501,0.0237,0.0001,0.0001,0.0036,0.0001,0.0178,0.0173,0.0075,0.0233,0.0228,0.0335,0.0001,0.0601,0.0001,0.0647,0.0001,0.0001,0.0031],"ASP":[0.089,0.1064,0.0261,0.1468,0.1138,0.0001,0.1216,0.0001,0.0774,0.0258,0.022,0.0205,0.0474,0.0001,0.0001,0.0001,0.0122,0.0244,0.0295,0.0135,0.019,0.0226,0.0001,0.0001,0.0745,0.0001,0.0001,0.0026,0.0001,0.0046],"VNS":[0.0785,0.007,0.5307,0.0047,0.0001,0.0001,0.0783,0.0001,0.0102,0.0791,0.0044,0.0051,0.0737,0.0001,0.0051,0.0001,0.0001,0.0237,0.0043,0.0202,0.0571,0.0135,0.0001,0.0001,0.003,0.0001,0.0001,0.0004,0.0001,0.0009],"LTP":[0.0504,0.0905,0.0331,0.1275,0.0228,0.0944,0.0371,0.0001,0.0809,0.0135,0.0001,0.0766,0.0269,0.0491,0.0621,0.0079,0.0133,0.0188,0.0243,0.0214,0.0077,0.0266,0.0247,0.0001,0.0512,0.0001,0.0367,0.0011,0.0001,0.0014],"IAP":[0.1171,0.0463,0.1272,0.0235,0.0524,0.0001,0.1173,0.0001,0.0718,0.0667,0.0058,0.0206,0.0862,0.0231,0.0212,0.0247,0.0375,0.0281,0.0164,0.0405,0.0001,0.0257,0.0166,0.0001,0.0207,0.0001,0.0001,0.0013,0.0001,0.0092],"SPP":[0.0719,0.0403,0.0859,0.0238,0.0337,0.156,0.079,0.0001,0.044,0.0264,0.0187,0.0238,0.0636,0.0167,0.0245,0.0267,0.0516,0.0001,0.0231,0.0495,0.0339,0.0383,0.0252,0.0001,0.0217,0.0001,0.0175,0.0015,0.0001,0.0029],"AUD":[0.1549,0.0932,0.1216,0.0341,0.0588,0.0001,0.0355,0.0001,0.0489,0.0319,0.0215,0.0237,0.0385,0.0273,0.0197,0.0173,0.0471,0.0336,0.0249,0.022,0.0282,0.0001,0.0286,0.0001,0.0185,0.0001,0.065,0.0019,0.0001,0.0033],"SAL":[0.0704,0.0146,0.1759,0.0093,0.0284,0.0001,0.0719,0.0001,0.0117,0.0548,0.0053,0.015,0.0481,0.0065,0.0001,0.0001,0.0001,0.0388,0.0142,0.1046,0.1933,0.0214,0.0064,0.0001,0.0944,0.0001,0.0105,0.0001,0.0001,0.0045],"CEC":[0.0594,0.0436,0.0714,0.0637,0.0405,0.0001,0.0472,0.0001,0.0891,0.0461,0.037,0.0663,0.0388,0.0371,0.0443,0.0277,0.0409,0.0382,0.0001,0.0172,0.0313,0.0369,0.0456,0.0001,0.0426,0.0001,0.0265,0.0048,0.0001,0.0037],"SOPA":[0.0932,0.031,0.1058,0.0311,0.0474,0.0001,0.0921,0.0001,0.0428,0.0405,0.0137,0.0251,0.1001,0.0212,0.0207,0.0345,0.0527,0.069,0.016,0.0001,0.0488,0.0435,0.0201,0.0001,0.0187,0.0001,0.019,0.0015,0.0001,0.0117],"GAP":[0.0427,0.0344,0.0484,0.0643,0.0265,0.0001,0.0507,0.0001,0.1189,0.0248,0.0258,0.0525,0.0389,0.1335,0.0001,0.0084,0.0001,0.0344,0.1144,0.0112,0.0189,0.0337,0.0001,0.0001,0.0936,0.0001,0.0242,0.0001,0.0001,0.0001],"ALP":[0.0001,0.0511,0.1894,0.0205,0.0543,0.3034,0.0754,0.0001,0.0384,0.0147,0.0051,0.0069,0.0548,0.0132,0.0129,0.0074,0.0136,0.0128,0.0084,0.0112,0.0235,0.0289,0.0091,0.0001,0.0104,0.0001,0.03,0.0005,0.0001,0.0043],"GRN":[0.1835,0.0282,0.0001,0.0073,0.0226,0.2058,0.0906,0.0001,0.0222,0.0272,0.004,0.0048,0.0797,0.005,0.0068,0.0477,0.1002,0.0277,0.0063,0.0168,0.0681,0.0199,0.0046,0.0001,0.0039,0.0001,0.015,0.0006,0.0001,0.0015],"POC":[0.4196,0.107,0.2522,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0389,0.0001,0.0935,0.0001,0.0001,0.0001,0.0001,0.0889,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001,0.0001],"NAT":[0.0488,0.3554,0.0449,0.1483,0.0815,0.0001,0.0371,0.0001,0.0994,0.0158,0.0332,0.0084,0.0172,0.0232,0.0001,0.0024,0.0001,0.0057,0.0072,0.0037,0.0001,0.0293,0.0181,0.0001,0.0205,0.0001,0.0001,0.0001,0.0001,0.0001]};
   const SEN_EX_POOL = 0.081;
@@ -229,8 +229,8 @@
       if (!s.xb) s.key = 12;
       if (c.key === s.key) s.off = target - c.share;
       else {
-        // the model's final two differ from the spreadsheet's: keep the model's pair, but set the margin so the
-        // spreadsheet's win chances for those two parties carry over
+        // the model’s final two differ from the spreadsheet’s: keep the model’s pair, but set the margin so the
+        // spreadsheet’s win chances for those two parties carry over
         mism++; s.miss = s.key;
         const wb = (s.wb || []).concat([0]); const pa = wb[c.lo] || 0, pb = wb[c.hi] || 0;
         if (pa + pb > 0) { const p = Math.min(0.98, Math.max(0.02, pb / (pa + pb))); s.key = c.key; s.off = 0.5 + 0.06 * Math.log(p / (1 - p)) / 1.702 - c.share; }
@@ -293,7 +293,7 @@
     X.lgShift = pf.lg || 0;
     return X;
   }
-  // move one party's vote in one seat by amt points (taken proportionally from everyone else)
+  // move one party’s vote in one seat by amt points (taken proportionally from everyone else)
   function seatShift(p, s, g, amt, D) {
     const q = p.slice(), G = D.colG; let cols = []; for (let j = 0; j < q.length; j++) if (G[j] === g) cols.push(j);
     if (!cols.length) return q;
@@ -305,7 +305,7 @@
     if (rest > 0) for (let j = 0; j < q.length; j++) if (!cols.includes(j)) q[j] = Math.max(0, q[j] - add * q[j] / rest);
     const t = q.reduce((a, b) => a + b, 0); return q.map(v => v * 100 / t);
   }
-  // Senate preference discipline: raise each party's preference flows to a power, so 1 leaves them as fitted, below 1 spreads them more evenly and above 1 follows the main flow more strictly
+  // Senate preference discipline: raise each party’s preference flows to a power, so 1 leaves them as fitted, below 1 spreads them more evenly and above 1 follows the main flow more strictly
   function sharpenSenate(D, k) {
     if (!D.sen2 || !k || k === 1) return D;
     const flows = D.sen2.flows.map(r => { const t = r.reduce((a, b) => a + b, 0); if (t <= 0) return r.slice(); const w = r.map(v => (v > 0 ? Math.pow(v, k) : 0)), u = w.reduce((a, b) => a + b, 0) || 1; return w.map(v => v / u * t); });
@@ -332,7 +332,7 @@
     const tally = []; const cen = []; let majA = 0, majC = 0, majD = 0;
     const w = S.mrpW == null ? (D.mix || 0) : S.mrpW;
     const start = D.seats.map(s => { if(S.historicalYear)return s.b.slice();const q = s.ex.map((v, j) => w * s.ct[j] + (1 - w) * v); const t = q.reduce((a, b) => a + b, 0); return q.map(v => v * 100 / t); });
-    // the Australian Federation Party without Clive Palmer's money: scale its vote and spread what it loses across the others in proportion
+    // the Australian Federation Party without Clive Palmer’s money: scale its vote and spread what it loses across the others in proportion
     if (!S.historicalYear && S.afpK != null && S.afpK !== 1) { const a = D.groups.findIndex(g => g.ab === 'AFP'); if (a >= 0) start.forEach(q => { if (q[a] <= 0) return; const take = q[a] * (1 - S.afpK), rest = 100 - q[a]; if (rest <= 0) return; q.forEach((v, j) => { q[j] = j === a ? q[a] - take : v + take * v / rest; }); }); }
     // a minor party standing in seats it did not contest in 2025: seed its vote there (part of the independent vote moves across,
     // plus a starting share taken from the others, a little more from the Coalition), and lift its national base to match
@@ -362,13 +362,13 @@
       DS = Object.create(DS); DS.gCont = gc.map(v => v / Wt); }
     const base = start.map((p, i) => demo(shiftSeat(p, S.d, DS.nat100, DS), D.seats[i].cz, S.demo || [], D.seats[i].st, D.seats[i].rg));
     if (S.dfac && S.dfac.length) for (let i = 0; i < base.length; i++) base[i] = demoF(base[i], D.seats[i], S.dfac, D);
-    // Coalition split: separate Liberal and National primary-vote changes (points of the national vote), applied to each party's own columns
+    // Coalition split: separate Liberal and National primary-vote changes (points of the national vote), applied to each party’s own columns
     if (S.split && (S.libD || S.natD)) {
       const natCols = s => (s.nr && s.st === 'QLD') ? [1, 2] : [2], libCols = s => (s.nr && s.st === 'QLD') ? [] : [1];
       let L = 0, Nn = 0, W = 0;
       D.seats.forEach((s, i) => { W += s.fv; libCols(s).forEach(j => L += base[i][j] * s.fv); natCols(s).forEach(j => Nn += base[i][j] * s.fv); });
       L /= W; Nn /= W;
-      // scale each party's columns, renormalise each seat, and repeat so the national shares land on the target after renormalising
+      // scale each party’s columns, renormalise each seat, and repeat so the national shares land on the target after renormalising
       const tL = Math.max(0, L + (S.libD || 0)), tN = Math.max(0, Nn + (S.natD || 0)), b0 = base.map(q => q.slice());
       let rL = L > 0 ? tL / L : 1, rN = Nn > 0 ? tN / Nn : 1;
       for (let it = 0; it < 6; it++) {
@@ -397,7 +397,7 @@
         }
       }
     }
-    // {i, g, amt} moves a party's vote in one seat; {i, g, standAside: true, to, frac} has the party not run there at all,
+    // {i, g, amt} moves a party’s vote in one seat; {i, g, standAside: true, to, frac} has the party not run there at all,
     // with a share (frac) of its vote going to an allied party (to) and the rest spread across the field
     (S.seatAdj || []).forEach(a => { if (!base[a.i]) return;
       if (a.standAside) { const own = base[a.i].reduce((t, v, j) => t + (D.colG[j] === a.g ? v : 0), 0);
@@ -405,7 +405,7 @@
         base[a.i] = seatShift(base[a.i], D.seats[a.i], a.g, -100, D); return; }
       if (a.amt) base[a.i] = seatShift(base[a.i], D.seats[a.i], a.g, a.amt, D); });
     // Chaos rerolls the balance between minor parties, nationally and by state.
-    // Keep each seat's total minor vote intact so this changes who benefits from fragmentation.
+    // Keep each seat’s total minor vote intact so this changes who benefits from fragmentation.
     const chaosGroups=S.minorChaos?D.groups.map((party,g)=>g).filter(g=>g>=4&&!['NAT','DLP','OTH'].includes(D.groups[g].ab)):[];
     const chaosColumns=chaosGroups.length?D.colG.map((g,j)=>chaosGroups.includes(g)?j:-1).filter(j=>j>=0):[];
     const redistribute=(p,weights)=>{
@@ -519,7 +519,7 @@
     Object.keys(gov).forEach(k => gov[k] /= S.trials);
     return { seatCounts, margin, prob, likely, likeCount, central, cenCount, dist, pA: majA / S.trials, pC: majC / S.trials, pD:majD/S.trials,pH: 1 - (majA + majC + majD) / S.trials, tf, base, sen, senPass, senState, senCentral, senTot, gov };
   }
-  // ---- Senate: each state's 2025 Senate vote moved by the House vote change for the matching party, plus Senate-only shifts
+  // ---- Senate: each state’s 2025 Senate vote moved by the House vote change for the matching party, plus Senate-only shifts
   function senShares(D, S, natG, st, rn, m) {
     const S2 = D.sen2, b = S2.base[st], NSg = b.length, out = new Array(NSg);
     const sd = S.senD || {};

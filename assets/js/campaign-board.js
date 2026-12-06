@@ -1,9 +1,9 @@
 // Campaign leaderboards and profile transfer.
-// Leaderboards live in the artifact's shared database: one document per player at scores/<id>, holding that player's best run on
-// each board (today's challenge, Ironman, each difficulty, each leader). Everyone who can open the page while signed in reads them;
-// only people the platform lets write (the owner, invited editors, and members of the owner's organisation) can post.
+// Leaderboards live in the artifact’s shared database: one document per player at scores/<id>, holding that player’s best run on
+// each board (today’s challenge, Ironman, each difficulty, each leader). Everyone who can open the page while signed in reads them;
+// only people the platform lets write (the owner, invited editors, and members of the owner’s organisation) can post.
 // Profiles (honours, hall of fame, daily results, leader-only answers) can be moved between browsers as a code or a .txt file, and are
-// backed up automatically to the player's private space in the database when they are signed in.
+// backed up automatically to the player’s private space in the database when they are signed in.
 (() => {
   // the leaderboards and account backup only exist when the page runs inside Claude; elsewhere (your own website) they are hidden
   const mark = () => { const on = !!(window.claude && window.claude.use); document.documentElement.classList.toggle('claude-host', on); return on; };
@@ -52,7 +52,7 @@
     if (d) { await d.save({ filename, data }); return; }
     // no platform download here: an ordinary browser download, which works when the page is opened directly
     const url = URL.createObjectURL(new Blob([data], { type: 'text/plain' })), a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); }
-  // ---- account backup: the player's own private space in the database
+  // ---- account backup: the player’s own private space in the database
   async function cloudSave() { const r = await ready; if (!r || !r.id) return false; try { await r.db.doc('data/users/' + r.id + '/profile').set({ code: code(), at: Date.now() }); return true; } catch (e) { return false; } }
   async function cloudLoad() { const r = await ready; if (!r || !r.id) return null; try { const s = await r.db.doc('data/users/' + r.id + '/profile').get(); return s.exists ? s.data() : null; } catch (e) { return null; } }
 

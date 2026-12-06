@@ -143,7 +143,7 @@ test('split reporting uses selected leaders without renaming sitting members in 
   const {d,api,fac}=load(),g=api.group,counts=new Array(d.groups.length).fill(0);counts[0]=30;counts[g]=30;counts[1]=80;counts[3]=10;
   const result=d.seats.map(s=>s.mem==='Tanya Plibersek'?0:s.mem==='Jim Chalmers'?g:1);
   const html=context.window.LABOR_SPLIT_NEWS.render({counts,parties:d.groups,right:g,seats:d.seats,results:result,national:counts.map(v=>v/150),col:()=> '#123',portrait:()=> 'portrait.jpg',cabinet:[],incumbent:s=>fac[s.mem]==='LR'?g:0,seatName:s=>s,sub:s=>`<h4>${s}</h4>`,hero:'',closest:'<p>Anthony Albanese in Grayndler; Richard Marles in Corio.</p>',swings:'',date:'Sunday',form:null,leader:()=> 'Angus Taylor',contests:90,states:d.sen2.states,senate:{tot:new Array(d.sen2.groups.length).fill(2)},rightSenate:api.senate,leftLeader:'Tanya Plibersek',rightLeader:'Jim Chalmers',preferences:api.preferenceDefaults});
-  assert.match(html,/Tanya Plibersek's Labor Party/);assert.match(html,/Jim Chalmers's Democratic Labor Party/);
+  assert.match(html,/Tanya Plibersek’s Labor Party/);assert.match(html,/Jim Chalmers’s Democratic Labor Party/);
   assert.match(html,/Plibersek and Chalmers face different tests/);
   assert.match(html,/Anthony Albanese in Grayndler; Richard Marles in Corio/);
   assert.match(html,/90 per cent/);assert.doesNotMatch(html,/NaN|undefined/);

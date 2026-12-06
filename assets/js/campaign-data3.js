@@ -194,7 +194,7 @@
 // ---- how each national mood sits for each side
 (() => {
   const C = window.CAMPAIGN_DATA; if (!C) return;
-  // how each mood sits for each side (the spirit's own tier is the government's view): [Labor, Coalition, One Nation, Greens, teals]
+  // how each mood sits for each side (the spirit’s own tier is the government’s view): [Labor, Coalition, One Nation, Greens, teals]
   // how each shared mood sits for each side: [Labor, Coalition, One Nation, Greens, teals, Katter’s party, Democrats], from −3 (hurts badly) to +2
   C.spiritSide = {}; Object.entries({
     RBA_RATES_FALLING: [1, -1, -1, 0, 0, 0, 0], RBA_RATE_RELIEF_HORIZON: [-1, 0, 0, 0, 0, 0, 0], RBA_485_SQUEEZE: [-2, 1, 1, 0, 0, 1, 0], RBA_STAGFLATION_CRISIS: [-3, 2, 2, 1, 1, 2, 1],
@@ -207,7 +207,7 @@
     DEFENCE_REVIEW_DEBATE: [0, 0, 0, 0, 0, 0, 0], AUKUS_AND_REGIONAL_DETERRENCE: [1, -1, 0, 0, 0, 0, 0], INDO_PACIFIC_FLASHPOINT: [1, -1, 0, -1, 0, 0, 0],
     CAUTIOUS_REENGAGEMENT: [0, 0, 0, 0, -1, 0, -1], ANTI_ESTABLISHMENT_CYNICISM: [-1, -1, 1, 1, 2, 1, 2], THROW_THE_BUMS_OUT: [-3, -1, 2, 1, 2, 2, 2], THREE_CORNERED_CONTESTS: [1, -2, 1, 0, 0, 1, 0]
   }).forEach(([id, t]) => { C.spiritSide[id] = { ALP: t[0], LNP: t[1], ONP: t[2], GRN: t[3], IND: t[4], KAP: t[5], DEM: t[6] }; });
-  // illustrated art for each mood's issue (64 × 64). Classes: mb backdrop, m1 paper, m2 the mood's colour, m3 ink, ms ink line, ms a coloured line, mw paper line, mwf paper dot
+  // illustrated art for each mood’s issue (64 × 64). Classes: mb backdrop, m1 paper, m2 the mood’s colour, m3 ink, ms ink line, ms a coloured line, mw paper line, mwf paper dot
   C.moodArt = {
     RBA: '<circle class="mb" cx="32" cy="32" r="30"/><path class="m1" d="M16 33L33 16h15v15L31 48z"/><path class="ms" d="M16 33L33 16h15v15L31 48z"/><circle class="m3" cx="42" cy="22" r="2.3"/><path class="ms a" d="M26 38l9-9M29.5 29H35v5.5"/>',
     HOUSING: '<circle class="mb" cx="32" cy="32" r="30"/><path class="m1" d="M17 31L32 18.5 47 31v17H17z"/><path class="ms" d="M14 32.5L32 17l18 15.5M18 30v18h28V30"/><path class="m2" d="M28 48V38h8v10z"/><path class="ms" d="M28 48V38h8v10"/><rect class="m3" x="20.5" y="34" width="4.5" height="4.5"/><rect class="m3" x="39" y="34" width="4.5" height="4.5"/>',

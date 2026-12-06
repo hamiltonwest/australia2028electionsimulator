@@ -71,7 +71,7 @@ const sandboxEdits = (() => {
     SPLIT_PREF_CONTROLS.forEach(([key,label])=>add('pf_'+key,['pf',key],label,'pref'));
     EV.forEach((e,i)=>add('e'+i,['ev',e.name],e.name,$('e'+i).closest('.grp').id.slice(2)));
     DATA.dfac.forEach((f,i)=>add('df_'+i,['dfac',i],f.n,'demo'));
-    for(const k of Object.keys(CONT)) add('ct_'+k,['cont',k],k+' seats contested','prim');
+    for(const k of Object.keys(CONT)) add('ct_'+k,['cont',k],((P.find(p=>p.ab===k)||{}).n||k)+' seats contested','prim');
     SSL.forEach(k=>add('ss_'+k,['senD',SK.indexOf(k)],k+' Senate swing','sen'));
     for(const [id,k] of [['pfOn','onCoa'],['pfGrn','grnAlp'],['pfInd','indAlp'],['pfLg','lg'],['pfMin','minorOn']]) add(id,['pf',k],$(id).labels[0].firstChild.textContent.trim(),'pref');
     for(const [id,k] of [['peOn','on'],['peGrn','grn'],['peInd','ind']]) add(id,['pErr',k],$(id).labels[0].firstChild.textContent.trim(),'unc');

@@ -28,17 +28,17 @@
       <h1 id="fr-h" tabindex="-1">The Election Simulator</h1>
       <p class="fr-dek">All 150 seats. Every vote counted. Your call.</p>
     </header>
-    <div class="fr-odds fr-a" id="frodds" role="status" aria-live="polite"><span class="fo-k" data-ih="forecast">Today’s forecast</span><span class="fo-v" id="frov"><span class="fo-wait">Counting every seat…</span></span></div>
+    <div class="fr-odds fr-a" id="frodds" role="status" aria-live="polite"><span class="fo-k" data-ih="forecast">Today’s Forecast</span><span class="fo-v" id="frov"><span class="fo-wait">Counting every seat…</span></span></div>
     <div class="fr-pick">
       <button type="button" class="fr-card fr-a" data-go="sim" aria-describedby="fr-d1">
         <span class="fr-art fr-mapart"><span class="fr-hex" id="frhex" aria-hidden="true"></span><span class="fr-tally" id="frtally" aria-hidden="true"></span><span class="fr-cap">One election night, a fresh result every visit</span></span>
-        <span class="fr-tag">The Sandbox</span><b class="fr-t">Run the election</b>
+        <span class="fr-tag">The Sandbox</span><b class="fr-t">Run the Election</b>
         <span class="fr-d" id="fr-d1">Move the polls, swap the leaders, throw in a scandal or a rate rise, then watch all 150 seats counted live on results night.</span>
         <span class="fr-feat"><span><b>150</b> seats</span><span><b>Live</b> count</span><span><b>Senate</b> too</span></span>
         <span class="fr-go"><span class="gl">Open the sandbox</span><span class="gs">Open</span> <i aria-hidden="true">→</i></span></button>
       <button type="button" class="fr-card fr-a" data-go="campaign" aria-describedby="fr-d2">
         <span class="fr-art fr-ldrart"><span class="fr-faces" id="frfaces" aria-hidden="true"></span><span class="fr-cap">Five weeks. Twenty-five calls. One count.</span></span>
-        <span class="fr-tag">Campaign Mode</span><b class="fr-t">Fight the campaign</b>
+        <span class="fr-tag">Campaign Mode</span><b class="fr-t">Fight the Campaign</b>
         <span class="fr-d" id="fr-d2">Lead one of 116 leaders through debates, doorstops, scandals and a hung parliament. Every call moves the vote, and the full model counts the result.</span>
         <span class="fr-feat"><span><b>116</b> leaders</span><span><b>215</b> honours</span><span><b>Daily</b> challenge</span></span>
         <span class="fr-go"><span class="gl">Start a campaign</span><span class="gs">Play</span> <i aria-hidden="true">→</i></span></button>
@@ -59,7 +59,7 @@
   <div class="sbx-in controls" id="sbxin">
     <header class="sbx-head"><div class="sbx-flag">The Sandbox</div><h2 id="h-sand" tabindex="-1">Change the Election</h2><p class="sbx-dek">Polls, events, preferences and the model. Party leaders are set beside the map.</p></header>
       <div class="btns"><button id="run" type="button">Run again</button><button id="reset" class="ghost" type="button">Reset to baseline</button></div>
-      <details class="sub" id="g-rand"><summary><svg class="ic ic-dice" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1.3" class="f"/><circle cx="15.5" cy="8.5" r="1.3" class="f"/><circle cx="12" cy="12" r="1.3" class="f"/><circle cx="8.5" cy="15.5" r="1.3" class="f"/><circle cx="15.5" cy="15.5" r="1.3" class="f"/></svg> Randomise the election</summary>
+      <details class="sub" id="g-rand"><summary><svg class="ic ic-dice" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1.3" class="f"/><circle cx="15.5" cy="8.5" r="1.3" class="f"/><circle cx="12" cy="12" r="1.3" class="f"/><circle cx="8.5" cy="15.5" r="1.3" class="f"/><circle cx="15.5" cy="15.5" r="1.3" class="f"/></svg> Randomise the Election</summary>
         <p class="hint">Pick what to shake up, then roll. Anything left unticked stays as it is.</p>
         <div class="randchk"><label><input type="checkbox" data-r="prim" checked> First preferences</label><label><input type="checkbox" data-r="ldr" checked> Party leaders</label><label><input type="checkbox" data-r="ev" checked> Events</label><label><input type="checkbox" data-r="demo" checked> Demographic swings</label><label><input type="checkbox" data-r="pref"> Preferences</label><label><input type="checkbox" data-r="unc"> Uncertainty</label><label><input type="checkbox" data-r="cont"> Minor parties and independents standing</label><label class="chaos"><input type="checkbox" data-r="chaos"> <svg class="ic ic-storm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 6h17M5.5 10h13M8 14h9M10 18h5M12 21.5v-1.5"/></svg> Chaos mode: huge swings, upheaval everywhere</label></div>
         <button id="randbtn" type="button" class="ghost"><svg class="ic ic-dice" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1.3" class="f"/><circle cx="15.5" cy="8.5" r="1.3" class="f"/><circle cx="12" cy="12" r="1.3" class="f"/><circle cx="8.5" cy="15.5" r="1.3" class="f"/><circle cx="15.5" cy="15.5" r="1.3" class="f"/></svg> Randomise and run</button></details>
@@ -67,23 +67,23 @@
       <p class="pendmsg" id="pendmsg" hidden>Changes made. Press <b>Run with changes</b> to see the new result.</p>
       <label class="skiplive"><input type="checkbox" id="skiplive"> Skip the live count (show results instantly)</label>
       <div class="status" id="status" role="status"></div>
-      <div class="ctl"><label for="preset">Start from a scenario</label><select id="preset"></select></div>
-      <details class="sub" id="g-share"><summary>Share or load a scenario</summary>
-        <p class="hint">Copy the code (or link) to send someone exactly what you've set up. Paste a code here to load it.</p>
+      <div class="ctl"><label for="preset">Start from a Scenario</label><select id="preset"></select></div>
+      <details class="sub" id="g-share"><summary>Share or Load a Scenario</summary>
+        <p class="hint">Copy the code (or link) to send someone exactly what you’ve set up. Paste a code here to load it.</p>
         <div class="sharebox"><input id="code" type="text" aria-label="Scenario code or link" placeholder="Scenario code or link"><button id="copylink" type="button" class="ghost">Copy link</button><button id="copy" type="button" class="ghost">Copy code</button><button id="load" type="button" class="ghost">Load</button></div>
         <span class="status" id="shareMsg"></span></details>
-      <details class="grp" open id="g-prim"><summary><span>First preferences</span><em class="chg" data-g="prim"></em></summary>
-        <p class="hint">Points added to each party's national vote, on top of the current poll average.</p>
+      <details class="grp" open id="g-prim"><summary><span>First Preferences</span><em class="chg" data-g="prim"></em></summary>
+        <p class="hint">Points added to each party’s national vote, on top of the current poll average.</p>
         <div id="sliders" class="stack"></div></details>
 
       <details class="grp" open id="g-ev"><summary><span>Events</span><em class="chg" data-g="ev"></em></summary>
         <p class="sublbl">Politics</p><div id="ev-pol" class="stack"></div>
         <p class="sublbl">Economy and the world</p><div id="ev-eco" class="stack"></div></details>
-      <details class="grp" id="g-demo"><summary><span>Demographic swings</span><em class="chg" data-g="demo"></em></summary>
-        <p class="hint">Each slider widens or narrows a divide between seats. Seats above average on that measure move one way and seats below average move the other, so the national vote barely changes. Party movements follow each party's 2025 pattern.</p>
+      <details class="grp" id="g-demo"><summary><span>Demographic Swings</span><em class="chg" data-g="demo"></em></summary>
+        <p class="hint">Each slider widens or narrows a divide between seats. Seats above average on that measure move one way and seats below average move the other, so the national vote barely changes. Party movements follow each party’s 2025 pattern.</p>
         <div id="dfacs" class="stack"></div>
-        <details class="sub"><summary>Custom rules (advanced)</summary>
-        <p class="hint">Each rule moves one party's vote in seats that score higher (or lower) than average on a single Census measure: points per standard deviation from the average seat.</p>
+        <details class="sub"><summary>Custom Rules (Advanced)</summary>
+        <p class="hint">Each rule moves one party’s vote in seats that score higher (or lower) than average on a single Census measure: points per standard deviation from the average seat.</p>
         <div id="demos" class="stack"><div class="ctl"><label for="dpre">Scenario</label><select id="dpre"></select></div></div><p class="desc dfx" id="demox"></p></details>
         <p class="desc dfx" id="dfall"></p></details>
       <details class="grp" id="g-pref"><summary><span>Preferences</span><em class="chg" data-g="pref"></em></summary>
@@ -104,21 +104,21 @@
         <div id="ev-unc" class="stack"></div>
         <div class="stack">
           <div class="ctl"><label for="err">Size of polling errors <output id="errO"></output></label><input id="err" type="range" min="0.5" max="2" step="0.1"></div>
-          <div class="ctl"><label for="lsd">Seat-level surprises <output id="lsdO"></output></label><input id="lsd" type="range" min="0" max="2" step="0.1"><p class="desc">How far individual seats stray from their forecast. Each seat's share is scaled by how differently its polling places swung in 2025. At 0 every seat follows the forecast.</p></div>
-          <div class="ctl"><label for="afpK">Federation Party strength <output id="afpKO"></output></label><input id="afpK" type="range" min="0" max="1.5" step="0.1"><p class="desc">The Australian Federation Party (Trumpet of Patriots in 2025) stood in 100 seats with Clive Palmer's money behind it. This scales its vote from the 2025 share in those seats. At 1.0 it holds that share, at 0 it vanishes. The default assumes it does a lot worse without him.</p></div>
+          <div class="ctl"><label for="lsd">Seat-level surprises <output id="lsdO"></output></label><input id="lsd" type="range" min="0" max="2" step="0.1"><p class="desc">How far individual seats stray from their forecast. Each seat’s share is scaled by how differently its polling places swung in 2025. At 0 every seat follows the forecast.</p></div>
+          <div class="ctl"><label for="afpK">Federation Party strength <output id="afpKO"></output></label><input id="afpK" type="range" min="0" max="1.5" step="0.1"><p class="desc">The Australian Federation Party (Trumpet of Patriots in 2025) stood in 100 seats with Clive Palmer’s money behind it. This scales its vote from the 2025 share in those seats. At 1.0 it holds that share, at 0 it vanishes. The default assumes it does a lot worse without him.</p></div>
           <div class="ctl"><label for="peOn">One Nation polling miss <output id="peOnO"></output></label><input id="peOn" type="range" min="0" max="3" step="0.1"></div>
           <div class="ctl"><label for="peGrn">Greens polling miss <output id="peGrnO"></output></label><input id="peGrn" type="range" min="0" max="3" step="0.1"></div>
           <div class="ctl"><label for="peInd">Independents' polling miss <output id="peIndO"></output></label><input id="peInd" type="range" min="0" max="3" step="0.1"></div>
           <div class="ctl"><label for="big">Chance of a 2019-style miss <output id="bigO"></output></label><input id="big" type="range" min="0" max="0.4" step="0.05"></div>
         </div></details>
-      <details class="grp" id="g-cand"><summary><span>Sandbox candidates</span><em class="chg" data-g="cand"></em></summary>
-        <p class="hint">Former leaders and premiers who have not declared. All off by default. Picking one as party leader switches their candidacy on; switching it off while they lead restores the current leader. Load the "Comeback election" scenario to run them all at once.</p>
+      <details class="grp" id="g-cand"><summary><span>Sandbox Candidates</span><em class="chg" data-g="cand"></em></summary>
+        <p class="hint">Former leaders and premiers who have not declared. All off by default. Picking one as party leader switches their candidacy on; switching it off while they lead restores the current leader. Load the The Comeback Election scenario to run them all at once.</p>
         <div id="speccands" class="stack"></div></details>
       <details class="grp" id="g-sen"><summary><span>Senate</span><em class="chg" data-g="sen"></em></summary>
         <div class="stack"><div class="ctl"><label for="dd">Senate election</label><select id="dd"><option value="0">Half-Senate (40 seats; 36 senators continue)</option><option value="1">Double dissolution (all 76 seats)</option></select><p class="desc">A double dissolution puts every senator up for election: 12 per state, with a quota of 7.7% instead of 14.3%, which is much easier for minor parties.</p></div></div>
-        <p class="hint">Points added to a party's Senate vote only, on top of its House swing. Senate voters back minor parties and personal brands more than House voters do.</p>
+        <p class="hint">Points added to a party’s Senate vote only, on top of its House swing. Senate voters back minor parties and personal brands more than House voters do.</p>
         <div id="sensliders" class="stack"></div></details>
-      <details class="grp" id="g-mod"><summary><span>Election and model</span><em class="chg" data-g="mod"></em></summary>
+      <details class="grp" id="g-mod"><summary><span>Election and Model</span><em class="chg" data-g="mod"></em></summary>
         <div id="ev-time" class="stack"></div>
         <div class="stack">
           <div class="ctl"><label for="mrp">Weight on the MRP seat poll <output id="mrpO"></output></label><input id="mrp" type="range" min="0" max="1" step="0.05"></div>
@@ -141,7 +141,7 @@
     <div class="ph-kick">Australia 2028 · The Sandbox</div>
     <h1>Run the Election</h1>
     <p class="ph-dek">Move the polls, swap the leaders, add events. Every seat recalculates.</p>
-    <nav class="mast-nav" aria-label="On this page"><span class="mn-k">On this page</span><a href="#h-odds">Forecast</a><a href="#h-map">Seat map</a><a href="#h-art">The result</a><a href="#h-watch">Seats to watch</a><a href="#h-sen">Senate</a></nav>
+    <nav class="mast-nav" aria-label="On this page"><span class="mn-k">On this page</span><a href="#h-odds">Forecast</a><a href="#h-map">Seat Map</a><a href="#h-art">The Result</a><a href="#h-watch">Seats to Watch</a><a href="#h-sen">Senate</a></nav>
   </header>
 
   <section class="panel lead" aria-labelledby="h-odds">
@@ -187,9 +187,9 @@
   <div class="main">
     <aside class="panel controls ldrcol" aria-labelledby="h-ldr">
       <div><div class="kicker">The contenders</div><h2 id="h-ldr" data-ih="leaders">Who Leads Each Party</h2></div>
-      <p class="ldnote">Pick a portrait to change a party's leader. The line under each shows their faction (the Nationals by state branch); hover for the estimated effect on the vote.</p>
+      <p class="ldnote">Pick a portrait to change a party’s leader. The line under each shows their faction (the Nationals by state branch); hover for the estimated effect on the vote.</p>
       <ul class="ldkey" aria-label="Faction colours"><li><i style="--fc:#b3202a"></i>Labor Left</li><li><i style="--fc:#ef7d84"></i>Labor Right</li><li><i style="--fc:#c9a3a6"></i>Unaligned</li><li><i style="--fc:#6a9be0"></i>Moderates</li><li><i style="--fc:#3a72c0"></i>Centre Right</li><li><i style="--fc:#14336a"></i>National Right</li><li><i style="--fc:#2f8a55"></i>NSW Nats</li><li><i style="--fc:#7cbf86"></i>Vic Nats</li><li><i style="--fc:#145c3a"></i>Qld LNP</li></ul>
-      <details class="grp" open id="g-ldr"><summary><span>Party leaders</span><em class="chg" data-g="ldr"></em></summary>
+      <details class="grp" open id="g-ldr"><summary><span>Party Leaders</span><em class="chg" data-g="ldr"></em></summary>
         <div id="leaders" class="stack"></div></details>
     </aside>
 
@@ -208,7 +208,7 @@
           <div class="map-actions"><button type="button" id="map-display" aria-expanded="false" aria-controls="map-display-options">Map display</button><div class="mapmode" id="map-display-options" hidden><select id="mlayout" aria-label="Map layout"><option value="geo">Geographic</option><option value="hex">Hex (equal seats)</option></select><select id="mmode" aria-label="Map shows"><option value="win">Forecast winner</option><option value="chance">Chance of winning</option><option value="share">First-preference vote</option><option value="swing">Swing since 2025</option><option value="tpp">Forecast two-candidate preferred</option><option value="tswing">Two-party swing since 2025 (Labor v Coalition)</option></select><select id="mparty" aria-label="Party" hidden></select></div>
           <button type="button" id="replaybtn" class="ghost rbtn" title="Watch seats being called in the order the count would come in"><svg class="ic ic-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.5 5.5l11 6.5-11 6.5z" class="f"/></svg> Replay results night</button><div class="zoom"><button id="zin" type="button" class="ghost" aria-label="Zoom in">+</button><button id="zout" type="button" class="ghost" aria-label="Zoom out">−</button></div></div>
         </div>
-        <div id="map"><svg id="mapsvg" role="img" aria-label="Map of Australia's 150 electorates"></svg><div class="maptip" id="maptip" hidden></div><div class="whatif" id="whatif" hidden></div><div class="replay" id="replay" hidden><p class="status">Election night · One simulated count</p><div class="rclock" id="rclock">6:00pm</div><div class="rsub" id="rsub"></div><div class="rbar"><i id="rprog"></i></div><div class="rtally" id="rtally"></div><ul class="rfeed" id="rfeed" aria-hidden="true"></ul><p class="rtip">Tip: click any seat to call it yourself.</p><div class="rspeed" role="group" aria-label="Count speed"><span>Speed</span><button type="button" data-sp="0.5">½×</button><button type="button" data-sp="1">1×</button><button type="button" data-sp="2">2×</button><button type="button" data-sp="4">4×</button><button type="button" data-sp="8">8×</button></div><div class="rbtns"><button type="button" id="rcont" class="ghost" hidden>Continue counting <svg class="ic ic-next" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.5 6l6 6-6 6"/></svg></button><button type="button" id="rskip" class="ghost">Skip to results <svg class="ic ic-skip" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 6.5l7 5.5-7 5.5zM11.5 6.5l7 5.5-7 5.5z" class="f"/><path d="M19.5 6v12"/></svg></button></div></div></div>
+        <div id="map"><svg id="mapsvg" role="img" aria-label="Map of Australia’s 150 electorates"></svg><div class="maptip" id="maptip" hidden></div><div class="whatif" id="whatif" hidden></div><div class="replay" id="replay" hidden><p class="status">Election night · One simulated count</p><div class="rclock" id="rclock">6:00pm</div><div class="rsub" id="rsub"></div><div class="rbar"><i id="rprog"></i></div><div class="rtally" id="rtally"></div><ul class="rfeed" id="rfeed" aria-hidden="true"></ul><p class="rtip">Tip: click any seat to call it yourself.</p><div class="rspeed" role="group" aria-label="Count speed"><span>Speed</span><button type="button" data-sp="0.5">½×</button><button type="button" data-sp="1">1×</button><button type="button" data-sp="2">2×</button><button type="button" data-sp="4">4×</button><button type="button" data-sp="8">8×</button></div><div class="rbtns"><button type="button" id="rcont" class="ghost" hidden>Continue counting <svg class="ic ic-next" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.5 6l6 6-6 6"/></svg></button><button type="button" id="rskip" class="ghost">Skip to results <svg class="ic ic-skip" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 6.5l7 5.5-7 5.5zM11.5 6.5l7 5.5-7 5.5z" class="f"/><path d="M19.5 6v12"/></svg></button></div></div></div>
         <p class="sr-only" id="replaylive" aria-live="polite"></p><p class="sr-only" id="srsum" aria-live="polite" aria-atomic="true"></p>
         <div class="status"><span id="mapkey"></span><span id="mapkeylay"></span></div>
         <div class="insets" id="insets"></div>
@@ -263,7 +263,7 @@
   </section>
   <details class="panel aboutdrop" id="aboutdrop"><summary><h2>How It Works, Sources and Credits</h2><span class="dsub">The model, the data behind it and photo credits</span></summary><div id="aboutin"></div></details>
   <section class="panel" aria-labelledby="h-states">
-    <div class="maphead"><h2 id="h-states" data-ih="states">State by State</h2><span class="status">Forecast winner in each seat. Hover over a state's name for its totals, or select a seat for detail.</span></div>
+    <div class="maphead"><h2 id="h-states" data-ih="states">State by State</h2><span class="status">Forecast winner in each seat. Hover over a state’s name for its totals, or select a seat for detail.</span></div>
     <p class="figcap" id="statecap"></p>
     <div class="states" id="states"></div>
   </section>
@@ -311,7 +311,7 @@
     <li><b>Wikimedia Commons and adapted portraits:</b> Malcolm Turnbull and Robbie Katter (Wikimedia Commons, edited with a House green background to match), plus the House of Representatives chamber photo.</li>
     <li><b>Editorial, archival and trading-card photography:</b> former-leader portraits, historical Vault Legend portraits, and Campaign trading cards are drawn from Wikimedia Commons and attributed editorial and archival sources.</li>
     <li><b>Party logos and placeholders:</b> Labor, Liberal, Centre Alliance and Community Strong Australia logos are Wikipedia placeholder files used only for identification; unpictured candidates use an illustrated placeholder portrait.</li></ul>
-    <p class="status">See the <a href="about.html#photo-credits">full About and credits page</a> for every Member, Senator and trading-card attribution, or flip any trading card in Campaign Mode to see its credit on the back.</p>
+    <p class="status">See the <a href="about.html#photo-credits">full About and Credits page</a> for every Member, Senator and trading-card attribution, or flip any trading card in Campaign Mode to see its credit on the back.</p>
   </section>
 
   <section class="panel" aria-labelledby="h-list">
@@ -320,7 +320,7 @@
   </section>
 
   <div class="methnote">
-    <p><a href="about.html">About and credits</a> · The default House baseline blends DemosAU’s August–September 2026 seat estimates (68%) with projections from the 2025 AEC result (32%), then adjusts first preferences using the current <a href="data.html">national polling average</a>. Preference flows are fitted to 2025 results. The Senate model counts parties by state and territory. Continuing senators retain their seats at a half-Senate election. All Senate places are contested at a double dissolution. Leader and event effects are judgement-based. Independent, non-commercial simulator; not affiliated with any party, pollster or electoral authority.</p>
+    <p><a href="about.html">About and Credits</a> · The default House baseline blends DemosAU’s August–September 2026 seat estimates (68%) with projections from the 2025 AEC result (32%), then adjusts first preferences using the current <a href="data.html">national polling average</a>. Preference flows are fitted to 2025 results. The Senate model counts parties by state and territory. Continuing senators retain their seats at a half-Senate election. All Senate places are contested at a double dissolution. Leader and event effects are judgement-based. Independent, non-commercial simulator; not affiliated with any party, pollster or electoral authority.</p>
   </div>
 <div id="ntipwrap" style="position:fixed;inset:0;pointer-events:none;z-index:70"><div class="maptip" id="ntip" hidden></div></div>
 </div>

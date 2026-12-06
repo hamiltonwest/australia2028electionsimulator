@@ -1,6 +1,6 @@
-// Leader traits. Each trait: [name, tier (2 ++, 1 +, -1 −, -2 −−, 0 neutral), flavour, national points for the leader's party, [[measure, points per SD] or ['st:XX', flat points in that state]]].
+// Leader traits. Each trait: [name, tier (2 ++, 1 +, -1 −, -2 −−, 0 neutral), flavour, national points for the leader’s party, [[measure, points per SD] or ['st:XX', flat points in that state]]].
 // A leader can have different traits per party: 'Name|Party' overrides 'Name'.
-// A leader's traits only count against the current leader's: picking the current leader changes nothing.
+// A leader’s traits only count against the current leader’s: picking the current leader changes nothing.
 window.TRAITS={
 M:{age:0,inc:1,mstress:2,rstress:3,mort:4,rent:5,fam:6,deg:7,unemp:8,young:9,old:10,help:11,ovs:12,lote:13,norel:14,farm:15,chr:16,fn:19,chn:20,sas:21,tradie:23,lab:24,prof:25,mine:26,constr:27,pubadm:28,care:29,apt:30,social:31,lowinc:32,hiinc:33,cert:34},
 ML:{age:'older seats',inc:'wealthier seats',mstress:'mortgage-stressed seats',rstress:'rent-stressed seats',mort:'mortgage-belt seats',rent:'renter-heavy seats',fam:'family suburbs',deg:'graduate-heavy seats',unemp:'high-unemployment seats',young:'young seats',old:'retiree seats',help:'student-debt seats',ovs:'migrant-heavy seats',lote:'multilingual seats',norel:'secular seats',farm:'farming seats',chr:'churchgoing seats',fn:'First Nations seats',chn:'Chinese-Australian communities',sas:'South Asian communities',tradie:'tradie seats',lab:'blue-collar seats',prof:'professional seats',mine:'mining seats',constr:'construction seats',pubadm:'public-service seats',care:'health and education workforce seats',apt:'apartment seats',social:'social-housing seats',lowinc:'low-income seats',hiinc:'high-income seats',cert:'trade-qualified seats',
@@ -12,13 +12,13 @@ L:{
  mort_whisper:['Mortgage Belt Whisperer',2,'Speaks fluent interest rates.',0.5,[['mstress',1.2],['fam',0.5]]],
  wsyd:['Son of Western Sydney',2,'Grew up where the marginals are.',0.5,[['lote',1.0],['lab',0.6]]],
  wa_hero:['Pride of the West',2,'Perth would follow them anywhere.',0.5,[['st:WA',3.0]]],
- qld_own:["Queensland's Own",2,'A Queenslander at the top, and the state knows it.',0.5,[['st:QLD',2.2]]],
- vic_machine:['Spring Street Machine',2,"Commands Victoria's campaign apparatus.",0.5,[['st:VIC',2.0]]],
- tas_hero:['Apple Isle Icon',2,"Tasmania's own, and proud of it.",0.5,[['st:TAS',3.0]]],
- sa_fav:["Adelaide's Favourite",2,'South Australia turns out for one of its own.',0.5,[['st:SA',2.5]]],
+ qld_own:["Queensland’s Own",2,'A Queenslander at the top, and the state knows it.',0.5,[['st:QLD',2.2]]],
+ vic_machine:['Spring Street Machine',2,"Commands Victoria’s campaign apparatus.",0.5,[['st:VIC',2.0]]],
+ tas_hero:['Apple Isle Icon',2,"Tasmania’s own, and proud of it.",0.5,[['st:TAS',3.0]]],
+ sa_fav:["Adelaide’s Favourite",2,'South Australia turns out for one of its own.',0.5,[['st:SA',2.5]]],
  nsw_hero:['The Gladys Effect',2,'Still enormously popular in New South Wales.',0.5,[['st:NSW',2.0]]],
  teal_whisper:['Teal Whisperer',2,'Wins back the leafy, educated suburbs.',0.5,[['deg',1.0],['hiinc',0.8]]],
- tradie_hero:["Tradie's Hero",2,'Hi-vis is not a costume.',0.5,[['tradie',1.2],['constr',0.6]]],
+ tradie_hero:["Tradie’s Hero",2,'Hi-vis is not a costume.',0.5,[['tradie',1.2],['constr',0.6]]],
  bush_champ:['Champion of the Bush',2,'Farm gates and country pubs are home turf.',0.5,[['farm',1.4],['mine',0.5]]],
  miners_mate:['Mates with the Miners',2,'Fly-in fly-out workers know the name.',0.5,[['mine',1.6]]],
  youth_icon:['Youth Whisperer',2,'Cuts through on the apps the young actually use.',0.5,[['young',1.2],['help',0.6]]],
@@ -26,7 +26,7 @@ L:{
  multi_bridge:['Multicultural Bridge',2,'At home in every community hall.',0.5,[['ovs',0.8],['lote',0.8]]],
  medicare:['Medicare Defender',2,'Bulk-billing is a sacred cow, and they own it.',0.5,[['care',0.8],['old',0.5]]],
  health_champ:['Doctor in the House',2,'A clinician voters trust on health.',0.5,[['care',1.0],['old',0.4]]],
- edu_champ:["Teacher's Pet",2,"A classroom background parents warm to.",0.5,[['care',1.0],['fam',0.4]]],
+ edu_champ:["Teacher’s Pet",2,"A classroom background parents warm to.",0.5,[['care',1.0],['fam',0.4]]],
  econ_cred:['Economic Credibility',2,'Business and markets take them seriously.',0.5,[['hiinc',0.5],['prof',0.4]]],
  long_gone:['Long Gone',-2,'Out of federal politics since 2013: half the electorate has never heard of him.',-0.9,[['young',-0.5]]],
   iron_disc:['Iron Discipline',1,'One message, no leaks, no surprises.',0,[]],
@@ -76,11 +76,11 @@ L:{
  grassroots:['Grassroots Army',1,'Volunteers on every booth.',0.4,[]],
  renters_friend:["Renters' Friend",1,'Rent caps poll well with tenants.',0.2,[['rent',0.6]]],
  climate_cred:['Climate Credentials',1,'Trusted on emissions.',0.2,[['deg',0.5],['young',0.3]]],
- harbour:['Harbourside Network',1,"Sydney's money and media know the number.",0.2,[['hiinc',0.6]]],
+ harbour:['Harbourside Network',1,"Sydney’s money and media know the number.",0.2,[['hiinc',0.6]]],
  comeback:['Comeback Kid',1,'Voters like a second act.',0.4,[]],
  miracle_lite:['Miracle of 2019',1,'Has won from behind before.',0.4,[]],
  // ---- negatives
- factional_knife:['Factional Knife',-1,"Seen as the Right's enforcer when Ed Husic was dumped from cabinet in 2025, and Husic's community hasn't forgotten.",-0.2,[['lote',-0.6]]],
+ factional_knife:['Factional Knife',-1,"Seen as the Right’s enforcer when Ed Husic was dumped from cabinet in 2025, and Husic’s community hasn’t forgotten.",-0.2,[['lote',-0.6]]],
  prodigal:['Prodigal Son',1,'Back in the fold, and the old base is willing to forgive.',0.4,[]],
  turncoat:['Turncoat',-1,'Former colleagues call him a traitor, and older conservatives agree.',-0.2,[['old',-0.4]]],
  gaffe:['Gaffe Prone',-1,'Every press conference is a risk.',-0.4,[]],
@@ -91,7 +91,7 @@ L:{
  city_cold:['Cold in the Cities',-1,'The inner suburbs never warmed to them.',-0.2,[['apt',-0.6],['deg',-0.4]]],
  bush_only:['Bush-Only Brand',-1,'Means nothing south of the Great Dividing Range.',-0.2,[['apt',-0.6],['deg',-0.4]]],
  senate_seat:['No House Seat',-1,'Leads from the Senate, and voters notice.',-0.4,[]],
- old_news:["Yesterday's News",-1,'Voters remember the last time.',-0.2,[['young',-0.6]]],
+ old_news:["Yesterday’s News",-1,'Voters remember the last time.',-0.2,[['young',-0.6]]],
  divisive:['Divisive',-1,'Loved by some, loathed by more.',-0.2,[['deg',-0.4]]],
  hard_right:['Hard-Right Edge',-1,'Moderates flinch.',-0.2,[['deg',-0.6],['apt',-0.3]]],
  leaks:['Leaky Party Room',-1,'Every cabinet meeting ends up in the papers.',-0.4,[]],
@@ -111,16 +111,16 @@ L:{
  split_blame:['Split the Coalition',-1,'Presided over the walkout.',-0.4,[]],
  eccentric:['Eccentric',-1,'Brilliant theatre; city voters wince.',-0.2,[['deg',-0.5]]],
  absentee:['Absentee MP',-1,'Spent long stretches away from the electorate.',-0.4,[]],
- leaderless:["Who's in Charge?",-1,'Voters like to know who the prime minister would be.',-0.4,[]],
+ leaderless:["Who’s in Charge?",-1,'Voters like to know who the prime minister would be.',-0.4,[]],
  holiday:['Holiday in a Crisis',-1,'Away overseas while the country burned.',-0.2,[['farm',-0.3]]],
  state_loss_nsw:['Lost Macquarie Street',-1,'Lost government in New South Wales in 2023.',-0.2,[['st:NSW',-0.8]]],
  state_loss_sa:['Lost South Australia',-1,'Lost government in South Australia in 2022.',-0.2,[['st:SA',-1.0]]],
  // ---- double negatives
- defectors_pull:["Defector's Pull",2,'Brought his New England base, and a slice of the bush, with him.',0.5,[['farm',1.0],['lab',0.4]]],
+ defectors_pull:["Defector’s Pull",2,'Brought his New England base, and a slice of the bush, with him.',0.5,[['farm',1.0],['lab',0.4]]],
  party_hopper:['Party Hopper',-2,'A second party in a decade; voters wonder where he lands next.',-0.8,[]],
  cost_living_blame:['Cost-of-Living Lightning Rod',-2,'Every grocery bill is blamed on them.',-0.4,[['mstress',-1.2]]],
  third_term:['Third-Term Fatigue',-1,'Voters are tired of the same face.',-0.35,[['young',-0.3]]],
- ghost_2019:['Ghost of 2019',-2,"Retirees haven't forgotten the 'retiree tax'.",-0.4,[['old',-1.2]]],
+ ghost_2019:['Ghost of 2019',-2,"Retirees haven’t forgotten the 'retiree tax'.",-0.4,[['old',-1.2]]],
  bleeds_right:['Bleeds to the Right',-2,'Blue-collar voters walk to One Nation.',-0.4,[['lab',-1.0],['cert',-0.8]]],
  lockdown:['Lockdown Legacy',-2,'The longest lockdowns in the world are not forgotten.',-1.0,[]],
  polarising:['Polarising Figure',-2,'The other side turns out just to vote against them.',-0.4,[['deg',-0.8]]],
@@ -326,7 +326,7 @@ A:{
  'Max Chandler-Mather':['renter_champ','grassroots','lost_seat','blocking_blame'],
  'Richard Di Natale':['medical_voice','vic_roots','old_news','out_of_game'],
  'Christine Milne':['climate','tas_roots','old_news','mining_clash'],
- // Katter's Australian
+ // Katter’s Australian
  'Bob Katter':['bush_champ','tough_talker','eccentric','getting_on','big_hat'],
  'Robbie Katter':['bush_champ','qld_roots','unknown','no_profile'],
  // Community Strong
@@ -367,7 +367,7 @@ Object.assign(window.TRAITS.L, {
  dp_vic_premier:['Victorian Premier',2,'Runs the state; her machine runs the campaign.',0.2,[['st:VIC',1.4]]],
  dp_big_build:['The Big Build',1,'Tunnels, rail and level crossings across the suburbs.',0.1,[['constr',0.6],['mort',0.3]]],
  dp_overruns:['Project Overruns',-1,'Cost blowouts follow the big projects around.',-0.2,[['inc',-0.3]]],
- dp_wa_suburbs:["Perth's Outer Suburbs",1,'A marginal-seat MP from Perth’s north.',0.1,[['st:WA',0.8],['ovs',0.5]]],
+ dp_wa_suburbs:["Perth’s Outer Suburbs",1,'A marginal-seat MP from Perth’s north.',0.1,[['st:WA',0.8],['ovs',0.5]]],
  dp_expert:['Expert Voice',1,'An academic expert before entering parliament.',0.1,[['deg',0.3]]],
  dp_marginal:['Marginal Nerves',-1,'Has to spend half the campaign at home.',-0.1,[]],
  dp_ex_premier:['Former Premier',1,'Led Queensland, and still has a following there.',0.1,[['st:QLD',1.0]]],
@@ -376,7 +376,7 @@ Object.assign(window.TRAITS.L, {
  dp_culture:['Outspoken Conservative',-1,'Loves a public fight; inner-city voters do not.',-0.1,[['deg',-0.4],['young',-0.3]]],
  dp_fixer:['The Fixer',-1,'Best known as a backroom operator for a former PM.',-0.2,[]],
  dp_moderate:['Moderate Voice',2,'Wins a hearing in leafy, educated seats.',0.3,[['deg',0.6],['hiinc',0.4]]],
- dp_adelaide:["Adelaide's Own",1,'South Australia turns out for its own.',0.1,[['st:SA',1.0]]],
+ dp_adelaide:["Adelaide’s Own",1,'South Australia turns out for its own.',0.1,[['st:SA',1.0]]],
  dp_left_senate:['Left the Senate',-1,'Has moved on from federal politics.',-0.1,[]],
  dp_suburban:['Suburban Fighter',1,'Door-knocks the mortgage belt relentlessly.',0.1,[['mort',0.4],['fam',0.3]]],
  dp_lightning:['Lightning Rod',-1,'Draws fire from progressive voters.',-0.1,[['deg',-0.4]]],
@@ -395,7 +395,7 @@ Object.assign(window.TRAITS.L, {
  dp_indi:['The Indi Model',2,'Proof that a country independent can win and hold a seat.',0.2,[['farm',0.5],['care',0.4]]],
  dp_integrity:['Integrity Crusader',1,'Fought for a national anti-corruption commission.',0.1,[['deg',0.3]]],
  dp_regional_only:['Regional Base Only',-1,'Less known in the capital cities.',0,[['apt',-0.3]]],
- dp_whitlam_dep:["Whitlam's Deputy",1,'Deputy prime minister in the first Whitlam ministry.',0.1,[['st:TAS',1.0]]],
+ dp_whitlam_dep:["Whitlam’s Deputy",1,'Deputy prime minister in the first Whitlam ministry.',0.1,[['st:TAS',1.0]]],
  dp_defence_min:['Defence Minister',1,'Ran defence through the end of the Vietnam years.',0.1,[['old',0.3]]],
  dp_other_era:['From Another Era',-1,'Half a century out of politics.',-0.3,[['young',-0.4]]]
 });

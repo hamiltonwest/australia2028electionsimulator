@@ -1,4 +1,4 @@
-// Vault Legends & Katter's Australian Party (KAP): five rare craft-only leaders (No. 001–005),
+// Vault Legends & Katter’s Australian Party (KAP): five rare craft-only leaders (No. 001–005),
 // bespoke event decks, KAP Political Power decisions, sandbox traits, archival card art, and Honours.
 // All game content: options describe what the player chooses to do; nothing is presented as a quote from a real person.
 (() => {
@@ -12,12 +12,12 @@
   const maj = (st, r) => S(r, st.party) >= 76;
   const ST = (r, s, p) => (r && r.st[s] && r.st[s][p]) || 0;
 
-  // ---- Katter's Australian Party (KAP) as a full playable party banner
+  // ---- Katter’s Australian Party (KAP) as a full playable party banner
   const kapG = window.APP && window.APP.P ? window.APP.P.findIndex(p => p.ab === 'KAP') : 9;
   C.PARTIES.KAP = {
-    n: "Katter's Australian Party",
+    n: "Katter’s Australian Party",
     short: 'KAP',
-    ldr: "Katter's Australian",
+    ldr: "Katter’s Australian",
     setLdr: true,
     g: [kapG >= 0 ? kapG : 9],
     c: 'kap'
@@ -34,7 +34,7 @@
   C.blocs = C.blocs || {};
   if (!C.blocs.KAP) {
     C.blocs.KAP = {
-      n: "Katter's Australian Party",
+      n: "Katter’s Australian Party",
       lean: { ALP: 0.45, LNP: 0.45, ONP: 0.5 },
       ask: 'Dams, ethanol mandates, supermarket divestiture and north Queensland rail.'
     };
@@ -100,7 +100,7 @@
     }
     if (ach) {
       const [aid, title, d, chk, svg, why, hard] = ach;
-      const cat = L.party === 'KAP' ? "Katter's Australian Party"
+      const cat = L.party === 'KAP' ? "Katter’s Australian Party"
         : L.party === 'DEM' ? 'Australian Democrats'
         : L.sb === 'Nationals' ? 'Nationals Leaders'
         : L.party === 'ALP' ? 'Labor Leaders'
@@ -635,7 +635,7 @@
     ]
   );
 
-  // ---- Bespoke KAP Campaign Deck (6 events exclusively for Bob Katter's majority run)
+  // ---- Bespoke KAP Campaign Deck (6 events exclusively for Bob Katter’s majority run)
   const kapCard = (id, tag, t, q, opts) => ({ id, party: 'KAP', tag, t, q, opts });
   C.cards.push(
     kapCard('KAP_BRADFIELD', 'ECONOMY', 'The Revised Bradfield Scheme', 'Your flagship nation-building dream: turn the northern rivers inland to irrigate drought-proof farmland and build hydro power.', [
@@ -812,7 +812,7 @@
     addTL({"id":"john_howard","name":"John Howard","party":"LNP","pn":"Coalition","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"assets/img/members/john-howard.jpg","score":1.43,"grade":"A","typ":"Minority Coalition","top":"Blue-Ribbon Wave","win":8,"fail":17,"seatsR":40,"seatsB":98,"rand":0.58,"best":3,"seatsBc":98,"seatsRc":48,"why":"Easy (1 of 6): strongest pick\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 2 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 20 of 24 by-elections; won 20 of 20 leadership spills reached.\nMid-campaign spill: rolled in 0 of 24 runs."});
     addTL({"id":"gough_whitlam","name":"Gough Whitlam","party":"ALP","pn":"Labor","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"assets/img/members/gough-whitlam.jpg","score":1.43,"grade":"A","typ":"Majority Government","top":"Landslide Re-Election","win":33,"fail":13,"seatsR":51,"seatsB":97,"rand":0.69,"best":2.8,"seatsBc":97,"seatsRc":65,"why":"Easy (1 of 6): strongest pick\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 8 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 22 of 24 by-elections; won 21 of 22 leadership spills reached.\nMid-campaign spill: rolled in 2 of 24 runs."});
     addTL({"id":"robert_menzies","name":"Robert Menzies","party":"LNP","pn":"Coalition","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"assets/img/members/robert-menzies.jpg","score":1.13,"grade":"C","typ":"Opposition Stagnation","top":"Blue-Ribbon Wave","win":0,"fail":0,"seatsR":31,"seatsB":90,"rand":0.13,"best":3,"seatsBc":90,"seatsRc":31,"why":"Fair (3 of 6): a real contest\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 0 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 24 of 24 by-elections; won 24 of 24 leadership spills reached.\nMid-campaign spill: rolled in 0 of 24 runs."});
-    addTL({"id":"bob_katter","name":"Bob Katter","party":"KAP","pn":"Katter's Australian Party","cb":false,"fresh":false,"by":false,"spill":false,"vault":true,"ph":"assets/img/members/bob-katter.jpg","score":0.63,"grade":"E","typ":"Still Just Kennedy","top":"Majority Government","win":0,"fail":0,"seatsR":1,"seatsB":44,"rand":0,"best":1.8,"seatsBc":44,"seatsRc":1,"why":"Hard (5 of 6)\nSuccess means 25 or more seats, or balance of power with 12+.\nSub-optimal selections succeeded in 0 of 24 runs; optimal selections in 4 of 5.\nPre-campaign gate: starts directly in the campaign (no by-election or spill).\nMid-campaign spill: rolled in 0 of 24 runs."});
+    addTL({"id":"bob_katter","name":"Bob Katter","party":"KAP","pn":"Katter’s Australian Party","cb":false,"fresh":false,"by":false,"spill":false,"vault":true,"ph":"assets/img/members/bob-katter.jpg","score":0.63,"grade":"E","typ":"Still Just Kennedy","top":"Majority Government","win":0,"fail":0,"seatsR":1,"seatsB":44,"rand":0,"best":1.8,"seatsBc":44,"seatsRc":1,"why":"Hard (5 of 6)\nSuccess means 25 or more seats, or balance of power with 12+.\nSub-optimal selections succeeded in 0 of 24 runs; optimal selections in 4 of 5.\nPre-campaign gate: starts directly in the campaign (no by-election or spill).\nMid-campaign spill: rolled in 0 of 24 runs."});
     addTL({"id":"bob_hawke","name":"Bob Hawke","party":"ALP","pn":"Labor","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"","score":1.84,"grade":"A","typ":"Majority Government","top":"Landslide Re-Election","win":50,"fail":8,"seatsR":68,"seatsB":103,"rand":1.21,"best":3,"seatsBc":103,"seatsRc":74,"why":"Easy (1 of 6): strongest pick\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 12 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 22 of 24 by-elections; won 22 of 22 leadership spills reached.\nMid-campaign spill: rolled in 0 of 24 runs."});
     addTL({"id":"john_curtin","name":"John Curtin","party":"ALP","pn":"Labor","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"","score":1.56,"grade":"A","typ":"Majority Government","top":"Landslide Re-Election","win":38,"fail":17,"seatsR":59,"seatsB":98,"rand":1,"best":2.6,"seatsBc":98,"seatsRc":70,"why":"Easy (1 of 6): strongest pick\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 9 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 20 of 24 by-elections; won 20 of 20 leadership spills reached.\nMid-campaign spill: rolled in 0 of 24 runs."});
     addTL({"id":"ben_chifley","name":"Ben Chifley","party":"ALP","pn":"Labor","cb":true,"fresh":false,"by":true,"spill":true,"vault":true,"ph":"","score":1.52,"grade":"A","typ":"Lost Government","top":"Landslide Re-Election","win":29,"fail":4,"seatsR":59,"seatsB":102,"rand":0.73,"best":3,"seatsBc":102,"seatsRc":61,"why":"Easy (1 of 6): strongest pick\nSuccess means a majority, 76+ seats.\nSub-optimal selections succeeded in 7 of 24 runs; optimal selections in 5 of 5.\nPre-campaign gates: won 23 of 24 by-elections; won 23 of 23 leadership spills reached.\nMid-campaign spill: rolled in 0 of 24 runs."});

@@ -709,7 +709,7 @@
 (function () {
   const C = window.CAMPAIGN_DATA; if (!C) return;
   Object.assign(C.stanceNames, { buyers: 'help for first-home buyers', smallbiz: 'the small-business write-off', tafe: 'free TAFE', fuel: 'the fuel excise', integrity: 'donation caps', regions: 'the regional fund', defence: 'defence spending', nuclear: 'nuclear power' });
-  // promises under pressure: one answer keeps the promise, one breaks it, one dodges. The platform's cost is already on the ledger, so none is a new promise
+  // promises under pressure: one answer keeps the promise, one breaks it, one dodges. The platform’s cost is already on the ledger, so none is a new promise
   const P = (id, plat, tag, t, q, keep, brk, dodge) => C.cards.push({ id, plat, tag, t, q, opts: [
     { x: keep[0], pr: false, e: keep[1], st: plat, h: keep[2] }, { x: brk[0], pr: false, e: brk[1], st: plat.slice(0, -1) + (plat.slice(-1) === '+' ? '-' : '+'), h: brk[2] }, { x: dodge[0], pr: false, e: dodge[1], h: dodge[2] }] });
   P('PLAT_BUYERS', 'buyers+', 'HOUSING', 'Deposit Scheme Blamed for Prices', 'Economists say first-home deposit guarantees are pushing up prices in the outer suburbs.',

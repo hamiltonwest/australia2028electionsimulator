@@ -6,8 +6,8 @@ window.CAMPAIGN = (() => {
   const RUNKEY = 'es2028_campaign_run_v2', HOFKEY = 'es2028_campaign_hof_v1', DAILYKEY = 'es2028_campaign_daily_v1';
   const GRP = { ALP: 0, LNP: 1, GRN: 2, ONP: 3, IND: 4 };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  // Balance. Card and decision vote effects are scaled; spirit drifts are halved; the campaign's accumulated swings fade a little each
-  // turn; and the rivals answer back: each card's average option is taken off your vote, so a choice only gains on balance if it beats
+  // Balance. Card and decision vote effects are scaled; spirit drifts are halved; the campaign’s accumulated swings fade a little each
+  // turn; and the rivals answer back: each card’s average option is taken off your vote, so a choice only gains on balance if it beats
   // the typical answer. Good picks build a lead, bad picks dig a hole, and an average run lands near the starting polls.
   const TUNE = Object.assign({ v: 0.85, dv: 0.225, d: 0.5, fade: 0.025, k: 1, mom: 0.03, onp: 1.7, grn: 0.69, ind: 0.68, kap: 2.48, dem: 1.99 }, window.CAMPAIGN_TUNE || {});
   const VSCALE = TUNE.v, DSCALE = TUNE.d, FADE = TUNE.fade;
@@ -15,7 +15,7 @@ window.CAMPAIGN = (() => {
   const DIFF = { easy: { n: 'Easy', k: 0.6, pe: 0, rival: 0.5, pp: 1.3, score: 0.7 }, std: { n: 'Standard', k: 1, pe: 1, rival: 1, pp: 1, score: 1 }, hard: { n: 'Hard', k: 1.25, pe: 1.4, rival: 1.5, pp: 0.8, score: 1.35 } };
   const dOf = st => DIFF[st.diff] || DIFF.std;
   const RGW = { IN: 37 / 150, OUT: 58 / 150, PROV: 18 / 150, RUR: 37 / 150 }, STW = { NSW: 46, VIC: 38, QLD: 30, WA: 16, SA: 10, TAS: 5, ACT: 3, NT: 2 };
-  // a choice's value to the player, in points of their own national vote (seat-type and state shifts weighted by seats)
+  // a choice’s value to the player, in points of their own national vote (seat-type and state shifts weighted by seats)
   function worth(e, own) { if (!e) return 0; let v = (e.o || 0); const n = e.n || {};
     Object.entries(n).forEach(([p, x]) => { v += p === own ? x : (['ALP', 'LNP', 'ONP'].includes(p) ? -0.5 * x : 0); });
     Object.entries(e.r || {}).forEach(([k, x]) => { if (typeof x === 'number') v += x * RGW[k]; else Object.entries(x).forEach(([p, y]) => { v += (p === own ? y : ['ALP', 'LNP', 'ONP'].includes(p) ? -0.5 * y : 0) * RGW[k]; }); });
@@ -24,7 +24,7 @@ window.CAMPAIGN = (() => {
     const pf = e.pf || {}; v += 0.05 * ((own === 'ALP' ? (pf.grn || 0) : own === 'LNP' ? (pf.on || 0) : -(pf.on || 0)) + (pf.ind || 0)) + 0.05 * (e.prefDeal || 0);
     v += 0.04 * (e.m || 0) + 0.1 * (e.attack || 0);
     return v; }
-  // party fit: each policy answer carries a lean from -2 (hard left) to +2 (hard right); three or more steps from your party's home ground is off-brand
+  // party fit: each policy answer carries a lean from -2 (hard left) to +2 (hard right); three or more steps from your party’s home ground is off-brand
   const PARTY_LEAN = { GRN: -2, ALP: -1, IND: -1, DEM: 0, LNP: 1, KAP: 1, ONP: 2 }, OFF_K = 0.6, OFF_U = 2;
   function offBrand(party, o) { return !!o && typeof o.lean === 'number' && PARTY_LEAN[party] != null && Math.abs(o.lean - PARTY_LEAN[party]) >= 3; }
   const offWho = p => ({ ALP: 'Labor', LNP: 'the Coalition', ONP: 'One Nation', GRN: 'the Greens', IND: 'an independent', KAP: 'Katter’s party', DEM: 'the Democrats' })[p] || p;
@@ -96,7 +96,7 @@ window.CAMPAIGN = (() => {
   }
 
   // ---- the platform: five to eight policies chosen before the campaign. Each moves your vote in the kinds of seats it speaks to
-  // (measures as in the sandbox's leader traits, points per standard deviation), costs money on the promises ledger, and sits
+  // (measures as in the sandbox’s leader traits, points per standard deviation), costs money on the promises ledger, and sits
   // well or badly with your party: on-brand policies lift caucus unity, off-brand ones cost it and land a little softer.
   const POLICIES = [
     { id: 'homes', st: 'supply+', n: 'Build 1.2 million homes', cat: 'Housing', cost: 10, d: 'A national housing build, with states paid per home approved.', fit: { ALP: 1, GRN: 0, LNP: 0 }, fx: [['rent', 0.5], ['young', 0.4], ['mstress', 0.3]] },
@@ -119,7 +119,7 @@ window.CAMPAIGN = (() => {
     { id: 'integrity', st: 'integrity+', n: 'Truth in political ads and donation caps', cat: 'Community', cost: 0, d: 'Caps on political donations and penalties for false advertising.', fit: { IND: 1, GRN: 1, DEM: 1, ALP: 0, LNP: -1 }, fx: [['deg', 0.4], ['hiinc', 0.2], ['norel', 0.2]] },
     { id: 'regions', st: 'regions+', n: 'Regional infrastructure fund', cat: 'Community', cost: 7, d: 'Roads, water and phone towers for country towns.', fit: { KAP: 1, LNP: 1, ONP: 1, ALP: 0 }, fx: [['farm', 0.5], ['mine', 0.3], ['unemp', 0.2]] },
     { id: 'defence', st: 'defence+', n: 'Defence spending to 3% of GDP', cat: 'Security', cost: 14, d: 'Lift defence spending to 3% of GDP within the decade.', fit: { LNP: 1, ONP: 1, ALP: 0, GRN: -1 }, fx: [['old', 0.3], ['chr', 0.2], ['young', -0.2]] }];
-  // the stance each policy commits you to, in the campaign's own stance system (see C.stanceNames)
+  // the stance each policy commits you to, in the campaign’s own stance system (see C.stanceNames)
   const STANCE_L = { 'fossil+': 'for coal and gas', 'fossil-': 'against coal and gas', 'tax+': 'for new taxes', 'tax-': 'against new taxes', 'spending+': 'for more spending', 'spending-': 'for spending restraint',
     'migration+': 'for lower migration', 'migration-': 'against migration cuts', 'supply+': 'for building more homes', 'supply-': 'against forcing new housing', 'border+': 'for tough borders', 'border-': 'for softer borders', 'rba+': 'for an independent Reserve Bank', 'rba-': 'for pressure on the Reserve Bank',
     'buyers+': 'for helping first-home buyers', 'buyers-': 'against first-home buyer schemes', 'smallbiz+': 'for the small-business write-off', 'smallbiz-': 'for capping the write-off', 'tafe+': 'for free TAFE', 'tafe-': 'against free TAFE for all',
@@ -131,14 +131,14 @@ window.CAMPAIGN = (() => {
   const PLAT_K = 0.35, PLAT_MIN = 5, PLAT_MAX = 8, PLAT_FREE = 5, PLAT_PP = 4;
   const fitOf = (p, party) => (p.fit && p.fit[party] != null ? p.fit[party] : 0);
   function policiesFor(st) { return POLICIES.map(p => ({ ...p, fitK: fitOf(p, st.party), stL: p.st ? STANCE_L[p.st] : null })); }
-  // the platform's cost before you commit: unity, Political Power and the promises ledger
+  // the platform’s cost before you commit: unity, Political Power and the promises ledger
   function platformCost(st, ids) { const ps = POLICIES.filter(p => ids.includes(p.id)); let u = 0; ps.forEach(p => { const f = fitOf(p, st.party); u += f > 0 ? 1 : f < 0 ? -4 : 0; });
     return { u, pp: Math.max(0, ps.length - PLAT_FREE) * PLAT_PP, bn: ps.reduce((a, p) => a + p.cost, 0), n: ps.length }; }
 
   // ---- the ticket: a deputy and a treasurer (or shadow treasurer). Each brings their own sandbox traits at a third of their strength,
   // good and bad, nationally and in the seats each trait speaks to. The deputy steadies or unsettles the party room by faction,
   // the treasurer adds a point of Political Power a turn, and each can be sent out once the campaign starts.
-  // Who you can pick: your leader's usual ticket, the cards of your party you own, and running mates who have no card of their
+  // Who you can pick: your leader’s usual ticket, the cards of your party you own, and running mates who have no card of their
   // own once you have won a campaign with them as deputy to the leader they usually serve.
   const TEAM_K = 0.33;
   const homeOf = n => { const APP = window.APP; if (!APP) return null; const s = APP.D.seats.find(x => x.mem === n || (APP.HELDBY || {})[x.n] === n); if (s) return s.st;
@@ -153,9 +153,9 @@ window.CAMPAIGN = (() => {
     return { n, role, party: partyOf(n), card: card ? card.id : null, traits: tr.map(t => ({ n: t.n, tier: t.tier })), fx, nat, u, uWhy, home: homeOf(n), fac: facKey(n), pp: role === 'tre' ? 1 : 0 }; }
   // running mates with no card of their own, and the party they belong to (from the leaders they serve)
   function mateOnly() { const out = {}; C.leaders.forEach(l => (l.mates || []).forEach(m => { if (!C.leaders.some(x => x.name === m)) (out[m] = out[m] || { party: l.party, with: [] }).with.push(l); })); return out; }
-  // each party's sitting treasurer or economic spokesperson (re-checked 30 November 2026: Chalmers, Wilson, McKim, Joyce): the usual treasurer on every ticket, always open
+  // each party’s sitting treasurer or economic spokesperson (re-checked 30 November 2026: Chalmers, Wilson, McKim, Joyce): the usual treasurer on every ticket, always open
   const TRE_USUAL = { ALP: 'Jim Chalmers', LNP: 'Tim Wilson', GRN: 'Nick McKim', ONP: 'Barnaby Joyce' };
-  // everyone on a ticket has their own party, not the leader's: a Coalition ticket is one Liberal and one National
+  // everyone on a ticket has their own party, not the leader’s: a Coalition ticket is one Liberal and one National
   const PTY = { ALP: ['Labor', 'alp'], LIB: ['Liberal', 'coa'], NAT: ['Nationals', 'nat'], ONP: ['One Nation', 'on'], GRN: ['Greens', 'grn'], IND: ['Independent', 'ind'], KAP: ['Katter’s Australian', 'kap'], DEM: ['Democrats', 'dem'], OTH: ['Other', 'oth'] };
   const PTY_RAW = { ALP: 'ALP', LNP: 'LIB', COA: 'LIB', LIB: 'LIB', NAT: 'NAT', NATS: 'NAT', ON: 'ONP', ONP: 'ONP', GRN: 'GRN', IND: 'IND', KAP: 'KAP', DEM: 'DEM' };
   function partyOf(n) { const APP = window.APP || {}, nat = () => /^N_/.test(facKey(n) || ''); let k = null;
@@ -167,17 +167,17 @@ window.CAMPAIGN = (() => {
     k = PTY[k] ? k : 'OTH'; return { k, n: PTY[k][0], col: 'var(--' + PTY[k][1] + ')' }; }
   const isNat = n => partyOf(n).k === 'NAT';
   const isLegend = L => !!(L && (L.vaultOnly || L.secretVault || L.craftOnly));
-  // Coalition rule: the deputy is always from the other party, the treasurer always from the leader's own. Nationals leaders' usual treasurer is Bridget McKenzie
-  // (a legend keeps their own era's same-party mate instead).
+  // Coalition rule: the deputy is always from the other party, the treasurer always from the leader’s own. Nationals leaders' usual treasurer is Bridget McKenzie
+  // (a legend keeps their own era’s same-party mate instead).
   const TRE_NAT = 'Bridget McKenzie';
   function treUsual(L) { if (!L) return null; if (L.party !== 'LNP') return TRE_USUAL[L.party] || null;
     const nat = L.sb === 'Nationals', same = (L.mates || []).filter(n => n !== L.name && isNat(n) === nat), dflt = nat ? TRE_NAT : TRE_USUAL.LNP, dep = coalitionMate(L);
     return (isLegend(L) ? same.concat(dflt) : [dflt].concat(same)).find(n => n !== L.name && n !== dep) || null; }
-  // who may fill which job: on a Coalition ticket the deputy must come from the other party and the treasurer from the leader's own
+  // who may fill which job: on a Coalition ticket the deputy must come from the other party and the treasurer from the leader’s own
   function roleOk(L, n, role) { if (!L || L.party !== 'LNP' || !n) return true; const nat = L.sb === 'Nationals'; return role === 'dep' ? isNat(n) !== nat : isNat(n) === nat; }
   function teamPool(st, owned, mates) { const L = ldrOf(st), MO = mateOnly(), seen = new Set(), out = [];
     const add = (n, how) => { if (!n || n === L.name || seen.has(n) || /^No /.test(n)) return; seen.add(n); const card = (C.leaders.find(l => l.name === n) || {}).id || null;
-      // today's challenge is the same for everyone, so nobody's Binder decides who they can pick
+      // today’s challenge is the same for everyone, so nobody’s Binder decides who they can pick
       const lock = st.daily ? false : how === 'card' ? !(owned && owned[card]) : how === 'mate' ? !(mates && mates[n]) : false;
       const why = how === 'card' ? 'Collect this card in the Binder' : how === 'mate' ? `Win a campaign as ${MO[n].with.map(x => x.name).join(' or ')} with ${n} as deputy` : '';
       out.push({ n, def: how === 'def', how, card, lock, why, dep: mateInfo(st, n, 'dep'), tre: mateInfo(st, n, 'tre') }); };
@@ -188,7 +188,7 @@ window.CAMPAIGN = (() => {
     { const ud = out.find(x => x.def && !x.utre) || out.find(x => x.def); if (ud) ud.udep = true; }
     Object.entries(MO).forEach(([n, o]) => { if (o.party === st.party) add(n, 'mate'); });
     C.leaders.forEach(l => { if (l.party === st.party && !l.vaultOnly && !l.secretVault) add(l.name, 'card'); });
-    // a ticket needs two people: if fewer than two are open, the party's first cards stand in until you collect more
+    // a ticket needs two people: if fewer than two are open, the party’s first cards stand in until you collect more
     let open = out.filter(x => !x.lock).length; out.forEach(x => { if (open < 2 && x.lock && x.how === 'card') { x.lock = false; x.how = 'stand'; x.why = ''; open++; } });
     return out.sort((a, b) => a.lock - b.lock || b.def - a.def); }
   // a won campaign unlocks the running mate who stood beside you, if they have no card of their own
@@ -196,7 +196,7 @@ window.CAMPAIGN = (() => {
     if (!won || !MO[st.team.dep] || !(L.mates || []).includes(st.team.dep)) return null;
     try { const ck = 'es2028_campaign_cards_v1', raw = JSON.parse(localStorage.getItem(ck) || '{}') || {}; raw.mates = raw.mates && typeof raw.mates === 'object' ? raw.mates : {};
       if (raw.mates[st.team.dep]) return null; raw.mates[st.team.dep] = Date.now(); localStorage.setItem(ck, JSON.stringify(raw)); return st.team.dep; } catch (e) { return null; } }
-  // each party's most likely platform: what it would actually take to an election (clashes and the Power budget checked, topped up with on-brand picks)
+  // each party’s most likely platform: what it would actually take to an election (clashes and the Power budget checked, topped up with on-brand picks)
   const LIKELY = { ALP: ['homes', 'firsthome', 'bulkbill', 'tafe', 'hecs', 'renewables'], LNP: ['nuclear', 'fuel', 'firsthome', 'gasres', 'defence', 'smallbiz'],
     NAT: ['regions', 'nuclear', 'fuel', 'gasres', 'smallbiz'], ONP: ['migration', 'nuclear', 'fuel', 'gasres', 'taxcut', 'regions'],
     GRN: ['gearing', 'superprofits', 'dental', 'childcare', 'hecs', 'renewables'], IND: ['integrity', 'renewables', 'childcare', 'homes', 'bulkbill'],
@@ -207,13 +207,13 @@ window.CAMPAIGN = (() => {
       .forEach(p => { if (out.length < PLAT_MIN && fitOf(p, party) >= 0 && !out.includes(p.id) && !clashOf(p, out)) out.push(p.id); });
     if (budget !== false) while (out.length > PLAT_MIN && platformCost(st, out).pp > st.pp) out.pop();
     return out; }
-  // the card's usual ticket: its running mates as deputy, the party's treasurer (or economic spokesperson) as treasurer
+  // the card’s usual ticket: its running mates as deputy, the party’s treasurer (or economic spokesperson) as treasurer
   function likelyTeam(st, pool) { const L = ldrOf(st), open = n => pool.some(x => x.n === n && !x.lock), us = [coalitionMate(L)].concat(L.mates || []).filter(n => n && n !== L.name && open(n)), ut = treUsual(L), ok = r => n => roleOk(L, n, r);
     const free = pool.filter(x => !x.lock).map(x => x.n), dep = us.filter(ok('dep')).find(n => n !== ut) || us.filter(ok('dep'))[0] || free.filter(ok('dep'))[0] || null;
     const tre = (ut && ut !== L.name && open(ut) && ut !== dep && roleOk(L, ut, 'tre') ? ut : null) || us.filter(ok('tre')).find(n => n !== dep) || free.filter(ok('tre')).find(n => n !== dep) || (L.party === 'LNP' ? null : dep); return { dep, tre }; }
   // a mid-campaign reshuffle: once per campaign, swap your deputy or treasurer. The swap itself is a bad day of press
-  // (Political Power, unity, momentum and a national dip); the newcomer's traits replace the outgoing one's from the next projection,
-  // and a new deputy's faction balance replaces the old one's. Dropping someone from your usual ticket costs extra in the party room.
+  // (Political Power, unity, momentum and a national dip); the newcomer’s traits replace the outgoing one’s from the next projection,
+  // and a new deputy’s faction balance replaces the old one’s. Dropping someone from your usual ticket costs extra in the party room.
   const RESHUFFLE = { pp: 8, u: -4, m: -2, o: -0.2, usual: -2 };
   function reshuffle(st, role, n, owned, mates) { if (st.phase !== 'CAMPAIGN' || st.reshuffled || !st.team || (role !== 'dep' && role !== 'tre')) return null;
     if (st.pp < RESHUFFLE.pp) return null; const L = ldrOf(st), old = st.team[role]; if (!n || n === old || n === L.name) return null;
@@ -676,10 +676,10 @@ window.CAMPAIGN = (() => {
     }
     return picked;
   }
-  // your opponent's ticket and platform: their card's usual deputy, their party's treasurer and its most likely promises
-  // the Coalition's deputy is the other party's leader, not the Liberal deputy: the Nationals leader under a Liberal, the Liberal leader under a National (checked 30 November 2026)
+  // your opponent’s ticket and platform: their card’s usual deputy, their party’s treasurer and its most likely promises
+  // the Coalition’s deputy is the other party’s leader, not the Liberal deputy: the Nationals leader under a Liberal, the Liberal leader under a National (checked 30 November 2026)
   const COALITION_PARTNER = { Liberal: 'Matt Canavan', Nationals: 'Angus Taylor' };
-  // a Coalition leader's usual running mate is the partner party's leader (the Coalition deputy); legends keep their own era's mates
+  // a Coalition leader’s usual running mate is the partner party’s leader (the Coalition deputy); legends keep their own era’s mates
   function coalitionMate(L) { if (!L || L.party !== 'LNP' || !C.leaders.some(l => l.id === L.id)) return null; const nat = L.sb === 'Nationals'; if (isLegend(L)) return (L.mates || []).find(n => n !== L.name && isNat(n) !== nat) || null; const n = COALITION_PARTNER[nat ? 'Nationals' : 'Liberal']; return n && n !== L.name ? n : null; }
   function rivalTicket(st, rv) { const riv = rv || rivalOf(st), R = incOf(riv); if (!R) return null; const ut = treUsual(R);
     const cp = riv === 'LNP' ? COALITION_PARTNER[R.sb === 'Nationals' ? 'Nationals' : 'Liberal'] : null;
@@ -687,7 +687,7 @@ window.CAMPAIGN = (() => {
     const pol = likelyPlatform(st, riv, R.sb === 'Nationals', false), sts = {}; pol.forEach(id => { const p = POLICIES.find(x => x.id === id); if (p.st) sts[issOf(p.st)] = p.st.slice(-1); });
     return { party: riv, who: R.name, id: R.id, dep, tre, pol, sts }; }
   function setup(st, ch) { if (!st.needSetup) return null;
-    // today's challenge: everyone runs the same ticket and platform, so the leaderboard stays level
+    // today’s challenge: everyone runs the same ticket and platform, so the leaderboard stays level
     if (st.daily) ch = { ...ch, ...likelyTeam(st, teamPool(st, {}, {})), pol: likelyPlatform(st, st.party, ldrOf(st).sb === 'Nationals') };
     const ids = [...new Set(ch.pol || [])].filter(id => POLICIES.some(p => p.id === id));
     if (!ch.dep || !ch.tre || ch.dep === ldrOf(st).name || ch.tre === ldrOf(st).name || ids.length < PLAT_MIN || ids.length > PLAT_MAX) return null;
@@ -713,7 +713,7 @@ window.CAMPAIGN = (() => {
     st.needSetup = 0; const pr = project(st); st.seats = pr.seats; st.nat = pr.nat; st.central = pr.central; runPolls(st, false); save(st);
     return { cost, dep, tre, syn }; }
 
-  // ---- your opponent's style: how the rival leader campaigns between the milestones and how they answer them
+  // ---- your opponent’s style: how the rival leader campaigns between the milestones and how they answer them
   const AI = {
     attack: { n: 'Attack dog', d: 'Goes negative often. Each turn there is a chance of attack ads that cost you votes; they answer milestones by hitting you too.' },
     small: { n: 'Small target', d: 'Says little and gains a little every day. Hard to land a blow on; their milestone answers are cautious.' },
@@ -729,9 +729,9 @@ window.CAMPAIGN = (() => {
       else if (r < 0.26) { addPty(a.n, rv, -0.25 * VSCALE); out.push(`${nm} makes a gaffe on live radio, and it costs them.`); } }
     else if (ai.k === 'wonk' && st.turn % wk === wk - 1) { addPty(a.n, rv, 0.16 * VSCALE * k); out.push(`${nm} releases another fully costed policy.`); }
     return out; }
-  // ---- opening scenarios: a different starting position for replays. Vote shifts sit outside the campaign's own swings, so they do not fade
+  // ---- opening scenarios: a different starting position for replays. Vote shifts sit outside the campaign’s own swings, so they do not fade
   const scenOf = id => (C.scenarios || []).find(x => x.id === id);
-  // today's challenge: one leader for everyone, drawn from standard Series One leaders (excluding craft-only Vault Legends)
+  // today’s challenge: one leader for everyone, drawn from standard Series One leaders (excluding craft-only Vault Legends)
   function dailyLeader() { const pool = C.leaders.filter(l => !l.craftOnly && !l.secretVault); return pool[(hash('es2028-leader-' + today()) >>> 0) % pool.length]; }
   function applyScen(st) { const sc = scenOf(st.scen); if (!sc || !sc.e) return; const e = sc.e;
     (e.sp || []).filter(([from, to]) => moodFor(st, from) && (!to || moodFor(st, to))).forEach(([from, to]) => { const k = st.spirits.indexOf(from); if (k >= 0) { if (to) st.spirits[k] = to; else st.spirits.splice(k, 1); } else if (to && !st.spirits.includes(to)) st.spirits.push(to); });
@@ -764,7 +764,7 @@ window.CAMPAIGN = (() => {
     const leads = (st.phase !== 'SPILL' && !(st.phase === 'BYELECTION' && !st.inc)) || st.spillWon;
     if (st.party === 'KAP') x.cont = { ...(x.cont || {}), KAP: 2 };
     if (st.party === 'DEM') x.cont = { ...(x.cont || {}), AUD: 2 };
-    // a leader from another sandbox party (a Nationals leader running the Coalition campaign, a named teal) changes that party's leader
+    // a leader from another sandbox party (a Nationals leader running the Coalition campaign, a named teal) changes that party’s leader
     if (L.sb) { if (leads) { x.ldr[L.sb] = L.name; if (L.sb === 'Nationals' && st.party === 'LNP') x.ldr['Coalition'] = L.name; } } else if (P.ldr && P.setLdr !== false) x.ldr[P.ldr] = leads ? L.name : incOf(st.party).name;
     if (x.ldr['Nationals'] === 'Barnaby Joyce' && x.ldr['One Nation'] === 'Barnaby Joyce') x.ldr['Nationals'] = 'Matt Canavan';
     APP.withS(x, () => APP.ldrCands());
@@ -792,7 +792,7 @@ window.CAMPAIGN = (() => {
         if (sy.r) Object.entries(sy.r).forEach(([k, v]) => pushDemo({ rg: C.RG[k] }, st.party, v));
         if (sy.s) Object.entries(sy.s).forEach(([k, v]) => pushDemo({ st: k }, st.party, v));
       }); }
-    // preference flows: campaign shifts, spirits and the leader's perk; static spirit effects count relative to the starting set
+    // preference flows: campaign shifts, spirits and the leader’s perk; static spirit effects count relative to the starting set
     const pf = { ...a.pf }, sgn = (ids, w) => ids.forEach(id => { const s = spirit(id); if (s && s.pf) Object.entries(s.pf).forEach(([k, v]) => pf[k] = (pf[k] || 0) + w * v); });
     sgn(st.spirits, 1); sgn(C.startSpirits, -1);
     if (leads) [L.pf, L.pfMinus].forEach(o => o && Object.entries(o).forEach(([k, v]) => pf[k] = (pf[k] || 0) + v));
@@ -912,9 +912,9 @@ window.CAMPAIGN = (() => {
     // consequences come first when they are due
     const pool = C.cards.filter(c => eligible(c, st)), due = pool.filter(c => c.req && c.after);
     if (due.length && rnd(st) < 0.7) return pick(st, due).id;
-    // a leader's own card comes round once the campaign is under way
+    // a leader’s own card comes round once the campaign is under way
     const own = pool.filter(c => c.only); if (own.length && st.turn >= 6 && rnd(st) < 0.3) return pick(st, own).id;
-    // your platform's promises come under pressure from the second week
+    // your platform’s promises come under pressure from the second week
     const pl = pool.filter(c => c.plat); if (pl.length && st.turn >= 6 && rnd(st) < 0.25) return pick(st, pl).id;
     // and not two cards on the same broad issue back to back, if there is any choice
     const prev = st.lastTag, fresh = prev ? pool.filter(c => c.tag !== prev) : pool;
@@ -940,7 +940,7 @@ window.CAMPAIGN = (() => {
     { x: 'Work the donor phones.', e: { pp: 10 }, h: 'Fundraising day' }] };
   const INTERRUPT = new Set(['REVOLT', 'VENUE', 'PREP', 'SPEC', 'DEB1', 'DEB2', 'DEB3', 'DOOR', 'RECOVER', 'MONEY', 'WORLD', 'LATE']);
   // the leaders' debate: opening forum question plus three tactical exchanges, built for this run when the debate comes round
-  // which platform stances a debate topic touches, and whether your promises and your rival's clash there
+  // which platform stances a debate topic touches, and whether your promises and your rival’s clash there
   const DEB_ISS = { 'the cost of living': ['fuel', 'tax', 'spending'], housing: ['supply', 'buyers', 'tax'], 'energy prices': ['fossil', 'nuclear'], 'the economy': ['tax', 'smallbiz', 'spending'],
     'trust in government': ['integrity'], health: ['spending'], 'national security': ['defence', 'migration'], 'the leadership': [] };
   const isDebOpener = (st, c) => !!(st && st.deb && st.deb.opener && c && c.id === st.deb.opener);
@@ -1008,7 +1008,7 @@ window.CAMPAIGN = (() => {
     if (sta && party === st.party && st.tour.includes(sta) && st.phase === 'CAMPAIGN') m *= 1.5;   // you are touring there this week
     return m;
   }
-  // final week: pre-poll is open, so each day's news reaches fewer undecided voters
+  // final week: pre-poll is open, so each day’s news reaches fewer undecided voters
   function banked(st) { return st.phase === 'CAMPAIGN' && st.turn > st.T - 5 ? Math.min(0.5, (st.turn - (st.T - 5)) * 0.1) : 0; }
   function mutate(st, act, id, target) {
     const k = st.spirits.indexOf(id), cur = spirit(id);
@@ -1076,7 +1076,7 @@ window.CAMPAIGN = (() => {
   function spGood(st, from, to) { const a = tierFor(st, from), b = to ? tierFor(st, to) : 0; return to ? b >= a : a < 0; }
   // how a spirit sits for the side you are playing: the national mood helps one side and hurts another
   function tierFor(st, id) { const s = spirit(id); if (!s) return 0; if (s.own || s.side) return s.tier; const t = (C.spiritSide || {})[id]; return t && t[st.party] != null ? t[st.party] : s.tier; }
-  // whether a mood can appear in this run: shared moods always; the government's suite only in government, the other suite only out of it
+  // whether a mood can appear in this run: shared moods always; the government’s suite only in government, the other suite only out of it
   const sideOf = st => C.PARTIES[st.party].gov ? 'gov' : 'opp';
   function moodFor(st, id) { const s = spirit(id); return !!s && (!s.side || s.side === sideOf(st)); }
   // where a mood can go next for your side: the better and the worse state, by how each sits for you
@@ -1110,7 +1110,7 @@ window.CAMPAIGN = (() => {
     (s.fxText || []).forEach(x => out.push(x));
     return out; }
   // only the government can move the policy outcomes: the cash rate, the grid, Medicare and defence, and fixing the housing shortfall.
-  // Oppositions and the crossbench can still stoke the mood: housing anger, tax, the right's split and cynicism, and win the energy argument.
+  // Oppositions and the crossbench can still stoke the mood: housing anger, tax, the right’s split and cynicism, and win the energy argument.
   const LEVER = ['RBA', 'GRID', 'MEDICARE', 'AUKUS'];
   function canMove(st, act, id, tgt) { const s = spirit(id); if (!s || s.own || C.PARTIES[st.party].gov) return true;
     if (s.grp === 'GRID' && act === 'TRANSFORM' && tgt === 'ENERGY_ABUNDANCE_RESET') return true;
@@ -1187,7 +1187,7 @@ window.CAMPAIGN = (() => {
     // only the government can move the cash rate and the housing shortfall
     if (gov && st.turn === mt[2] && fl('PASSED_PBO_CLEAN') && st.unity >= 65) rm(['RBA_485_SQUEEZE', 'RBA_RATE_RELIEF_HORIZON'], 'Clean costings and a united team');
     if (gov && fl('PRESS_CLUB_HOUSING') && fl('MORTGAGE_BLITZ')) rm(['HOUSING_SHORTFALL_400K', 'HOUSING_ACCORD_TRACTION', 'HOUSING_REVOLT'], 'Housing compact plus the suburbs blitz');
-    // your side's own moods. In government: the third term and the budget. Out of it: the mood for change and your plan
+    // your side’s own moods. In government: the third term and the budget. Out of it: the mood for change and your plan
     [['M12_WIN', 'The Press Club landed'], ['M18_WIN', 'You won the debate']].forEach(([f, why]) => { if (fl(f) && once('win:' + f)) say(moodStep(st, G.voice, 'better', why)); });
     if (st.unity < 35 && once('divided')) say(moodStep(st, G.voice, 'worse', 'A divided team'));
     if (fl('PASSED_PBO_CLEAN') && once('costed')) say(moodStep(st, G.money, 'better', 'Clean costings'));
@@ -1204,7 +1204,7 @@ window.CAMPAIGN = (() => {
       const k = st.spirits.findIndex(id => spirit(id).grp === 'RIGHT'); if (k >= 0) { st.spirits[k] = 'NEW_RIGHT_REALIGNMENT'; out.push('One Nation has overtaken the Coalition: the right realigns.'); } }
     return out;
   }
-  // a headline for cards that came without one: the leader's surname and the option, turned into a news verb
+  // a headline for cards that came without one: the leader’s surname and the option, turned into a news verb
   const HL_IRR = { have: 'has', do: 'does', go: 'goes', be: 'is' };
   const HL_VERBS = new Set([...ACTS, 'back', 'keep', 'hold', 'put', 'scale', 'promise', 'target', 'take', 'warn', 'deflect', 'defend', 'attack', 'champion', 'deploy', 'avoid', 'reject', 'oppose', 'ignore', 'let', 'run', 'rule', 'signal', 'urge', 'threaten', 'brush', 'pivot', 'blame', 'accuse', 'wear', 'soften', 'convene', 'reassure', 'stand', 'insist', 'embrace', 'split', 'blitz', 'restrict', 'pull', 'replace', 'buy', 'charter', 'thank', 'fire', 'adopt', 'surge', 'stay', 'lead', 'crack', 'front', 'claim', 'point', 'dismiss', 'tailor', 'counter-attack', 'demand', 'seek', 'send', 'wait', 'make', 'release', 'turn', 'process', 'have', 'do', 'go', 'shout', 'talk', 'skip', 'cook', 'bring', 'play', 'hang', 'complain', 'correct', 'laugh', 'accept', 'decline', 'agree', 'refuse', 'give', 'drop', 'find', 'name', 'say', 'concede', 'tell', 'unveil', 'announce', 'deliver', 'spend', 'pour', 'call', 'end', 'start', 'pass', 'stop', 'join', 'water', 'rely', 'stick', 'rein', 'broker', 'crush', 'pause', 'reward', 'publish', 'use', 'pitch', 'win', 'issue', 'invite', 'denounce', 'propose', 'pursue', 'argue', 'direct', 'negotiate', 'delay', 'reserve', 'relocate', 'train', 'apologise', 'privatise', 'slash', 'tax', 'deport', 'seal', 'upgrade', 'speed', 'ring-fence', 'fix']);
   const HL_CONJ = v => { const lc = v.toLowerCase(); if (HL_IRR[lc]) return HL_IRR[lc]; return /(s|sh|ch|x|z|o)$/.test(lc) ? lc + 'es' : /[^aeiou]y$/.test(lc) ? lc.slice(0, -1) + 'ies' : lc + 's'; };
@@ -1240,7 +1240,7 @@ window.CAMPAIGN = (() => {
     return `${sn} backs ${body}`;
   }
 
-  // the clipping's colour follows the seat change it reports; only when the seats do not move does it judge the pick against the card's typical answer
+  // the clipping’s colour follows the seat change it reports; only when the seats do not move does it judge the pick against the card’s typical answer
   const tone = (pd, net) => pd > 0 ? 'up' : pd < 0 ? 'dn' : net > 0.15 ? 'up' : net < -0.15 ? 'dn' : 'flat';
   // choose an option on the current card
   // a spending promise: an answer that funds, subsidises, rebates or cuts a tax adds a rough cost to the ledger
@@ -1248,11 +1248,11 @@ window.CAMPAIGN = (() => {
   // Read from the answer as written for everyone (x0), so a promise costs the same whoever makes it
   const statedBn = x => { let t = 0; (x || '').replace(/\$(\d+(?:\.\d+)?)\s*(billion|million)\b/gi, (m, v, u) => { t += u.toLowerCase() === 'billion' ? +v : +v / 1000; return m; }); return t ? Math.max(0.1, Math.round(t * 10) / 10) : 0; };
   const promiseBn = o => statedBn(o.x0 || o.x) || 2 + ((hash(o.x0 || o.x) >>> 0) % 5);
-  // a full card: a turn of its own. Interruptions are not, except the debate's opening question; the debate's closing exchange never is
+  // a full card: a turn of its own. Interruptions are not, except the debate’s opening question; the debate’s closing exchange never is
   function fullOf(st, c) { const camp = st.phase === 'CAMPAIGN', op = camp && isDebOpener(st, c), fin = camp && c.id === 'DEB3' && !!(st.deb && st.deb.opener); return (!INTERRUPT.has(c.id) || op) && !fin; }
   // policy cards: full cards, and the one interruption that asks for policy (world news). Their promises go on the ledger, and their answers get a kind
   const policyCard = (st, c) => st.phase === 'CAMPAIGN' && (fullOf(st, c) || c.id === 'WORLD');
-  // a new spending promise goes on the ledger: the same rule for the card's label and for the choice itself
+  // a new spending promise goes on the ledger: the same rule for the card’s label and for the choice itself
   function promiseOf(st, c, o) { return policyCard(st, c) && C.isPromise(o) ? promiseBn(o) : 0; }
   // what kind of answer this is: a promise (with its rough cost), a position on an issue, or a campaign tactic. Null off the campaign trail and on interruptions other than world news
   function kindOf(st, c, o) { if (!policyCard(st, c)) return null; const bn = promiseOf(st, c, o);
@@ -1312,7 +1312,7 @@ window.CAMPAIGN = (() => {
       p2 = project(st).seats[st.party]; }
     if (fullCard && c.id !== 'QUIET') { st.used.push(c.id); st.lastTag = c.tag || null; const k = TOPIC[c.id];
       if (k) { st.topics = st.topics || {}; const u = st.topics[k] = st.topics[k] || { n: 0, last: -99 }; u.n++; u.last = st.turn; } }
-    if (st.leader === 'tim_wilson' && /PBO|B2_16|B3_02/.test(c.id) && c.mile === 2 && ((o.e || {}).f || []).includes('PASSED_PBO_CLEAN')) {   // clean costings: Wilson's home ground
+    if (st.leader === 'tim_wilson' && /PBO|B2_16|B3_02/.test(c.id) && c.mile === 2 && ((o.e || {}).f || []).includes('PASSED_PBO_CLEAN')) {   // clean costings: Wilson’s home ground
       st.mom = clamp(st.mom + 2, -10, 10); fx.push(['Momentum', 2, true, 'm']); }
     const notes = [], entry = { phase: st.phase, turn: st.turn, card: c.id, t: c.t, opt: o.x, h: o.h || (c.id.startsWith('CAMP_') || c.id.startsWith('SEAT_') ? headline(st, o.x) : c.t), ok, fx, interrupt, kind: kd ? kd.k : null, ...extra };
     const rivalMile = (rivalNotes) => {
@@ -1404,7 +1404,7 @@ window.CAMPAIGN = (() => {
     if (camp && !interrupt && entry.turn === 3 * (st.T / 5) && !st.audit) costings(st, entry);
     targetDue(st);
     if (!interrupt && st.phase !== 'SPILL' && entry.phase !== 'BYELECTION' && entry.phase !== 'SPILL') histPush(st, entry.turn);
-    // the clipping's tone: did this pick beat the card's typical answer?
+    // the clipping’s tone: did this pick beat the card’s typical answer?
     { const sc = x => ((x.e || {}).v || 0) + ((x.e || {}).u || 0) / 3 + ((x.e || {}).o || 0) * 2;
       let net;
       if (entry.phase === 'BYELECTION') { const bb = x => x.rng ? 0.5 * ((x.rng.ok.b || 0) + (x.rng.no.b || 0)) : ((x.e || {}).b || 0), all = c.opts.map(bb), m = all.reduce((a, b) => a + b, 0) / all.length; net = ((e.b || 0) - m) / 2; }
@@ -1422,7 +1422,7 @@ window.CAMPAIGN = (() => {
     st.tourWeeks = { ...st.tourWeeks, [week]: states.slice(0, 2) };
     st.tour = states.slice(0, 2); st.tourHard = !!hard; st.needTour = 0; st.review = 0; st.needTarget = 1; targetDue(st); st.cur = drawCard(st); save(st); }
   // ---- the pieces around a pick
-  // why the seat count moved: your choice, the rivals answering back, the rest of the day's news, and the polls themselves
+  // why the seat count moved: your choice, the rivals answering back, the rest of the day’s news, and the polls themselves
   function whyOf(st, entry, s0, p1, p2, p3, full) { if (entry.phase === 'SPILL' || entry.phase === 'BYELECTION') return;
     entry.why = full ? { choice: p1 - s0, back: p2 - p1, news: p3 - p2, polls: entry.pd - (p3 - s0) } : { choice: p3 - s0, polls: entry.pd - (p3 - s0) }; }
   // the seats whose poll leader changed, so the map can flash them (gained for you, lost by you, or changed between others)
@@ -1500,7 +1500,7 @@ window.CAMPAIGN = (() => {
     entry.ach = A.check(st, null); st.log.push(entry); save(st); return entry;
   }
 
-  // ---- election night: the full count with the campaign's sandbox state
+  // ---- election night: the full count with the campaign’s sandbox state
   function election(st, done) {
     const APP = window.APP; if (!st.saved) st.saved = clone(APP.getS());
     st.pollFinal = st.poll ? { seats: st.poll.seats, nat: st.poll.nat } : null;
@@ -1577,7 +1577,7 @@ window.CAMPAIGN = (() => {
   }
   function tierOf(st) { const t = C.tiers[st.party], k = t.findIndex(([, f]) => f(st.result)); return { k, n: t[k][0] }; }
   function scoreOf(st) { return Math.round((st.result.seats[st.party] * 10 + [400, 250, 100, 0][st.tier.k] + (st.ach || []).reduce((a, x) => a + (x.hard ? 25 : 10), 0)) * dOf(st).score * ((scenOf(st.scen) || {}).sc || 1) * (st.iron ? 1.5 : 1)); }
-  // hand the finished campaign to the sandbox: the run ends, but the sandbox keeps the campaign's settings to explore
+  // hand the finished campaign to the sandbox: the run ends, but the sandbox keeps the campaign’s settings to explore
   function release(st) { const APP = window.APP, x = APP.getS(); if (x) { x.preset = 'From your campaign'; delete x.campaign; } clear(); }
   // Ironman: walking away is recorded as a loss
   function abandon(st) { if (st && st.iron && st.phase !== 'ENDED') { try { const h = hall(); h.unshift({ at: Date.now(), leader: st.leader, party: st.party, tier: 'Abandoned', k: 3, seats: 0, score: 0, diff: st.diff, scen: st.scen, iron: true, ab: true }); localStorage.setItem(HOFKEY, JSON.stringify(h.slice(0, 60))); } catch (e) {} } clear(); }
@@ -1588,7 +1588,7 @@ window.CAMPAIGN = (() => {
   function hallAdd(st) { try { const h = hall(); h.unshift({ at: Date.now(), leader: st.leader, party: st.party, tier: st.tier.n, k: st.tier.k, seats: st.result.seats[st.party], score: st.score, diff: st.diff, daily: st.daily, scen: st.scen, iron: !!st.iron, gov: st.result.gov === st.party });
     localStorage.setItem(HOFKEY, JSON.stringify(h.slice(0, 60)));
     if (st.daily) { const d = daily(); if (!d[st.daily] || d[st.daily].score < st.score) { d[st.daily] = { score: st.score, leader: st.leader, seats: st.result.seats[st.party] }; localStorage.setItem(DAILYKEY, JSON.stringify(d)); } } } catch (e) {} }
-  // leader mastery: each leader's best tier across finished campaigns (0 is the top tier)
+  // leader mastery: each leader’s best tier across finished campaigns (0 is the top tier)
   function mastery() { const m = {}; hall().forEach(x => { if (x.ab) return; if (m[x.leader] == null || x.k < m[x.leader]) m[x.leader] = x.k; }); return m; }
   // the leader-only answers you have tried, across every campaign
   const LOKEY = 'es2028_campaign_lo_v1';
