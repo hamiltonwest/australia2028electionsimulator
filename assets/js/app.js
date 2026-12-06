@@ -897,6 +897,25 @@ const leanGrp=j=>COUNTNIGHT.groupOf(j===DLPI?'ALP':P[j].ab);
 const vtLate=s=>{const L=window.VT2025&&COUNTNIGHT.leaders(VT2025,DOPKEY(s.n));return L&&L.ord!==L.all?L:null;};
 const dopFlags=s=>{const q=window.DOP2025&&DOP2025[DOPKEY(s.n)];if(!q)return [];const L=vtLate(s);return L?q.fl.concat([['late',L.ord[0],L.all[0]]]):q.fl;};
 const dopFragile=s=>dopFlags(s).some(f=>f[0]==='close'||f[0]==='spot'||f[0]==='late');
+function sankeyHTML(tr,nm,cl,win,run,s){if(tr.length<2)return '';const VW=660,VH=330,top=8,usable=VH-top-8,BW=14,GAP=5,L0=150,R0=VW-150,ncol=tr.length,cx=k=>L0+(R0-L0-BW)*k/(ncol-1);
+    const order=tr[0].t.map((v,j)=>[v,j]).sort((a,b)=>b[0]-a[0]).map(z=>z[1]),pres=k=>order.filter(j=>tr[k].t[j]>0.05);
+    const pos=tr.map((x,k)=>{const ps=pres(k),tot=ps.reduce((a,j)=>a+x.t[j],0),sc=(usable-GAP*(ps.length-1))/tot;let y=top;const o={};ps.forEach(j=>{o[j]={y,h:x.t[j]*sc};y+=x.t[j]*sc+GAP;});o.sc=sc;return o;});
+    const band=(x1,y1,h1,x2,y2,h2,c)=>{const m=(x1+x2)/2;return `<path d="M${x1},${y1}C${m},${y1} ${m},${y2} ${x2},${y2}L${x2},${y2+h2}C${m},${y2+h2} ${m},${y1+h1} ${x1},${y1+h1}Z" fill="${c}" fill-opacity=".42"/>`;};
+    let svg='';
+    for(let k=0;k<ncol-1;k++){const A=pos[k],B=pos[k+1],nx=tr[k+1],ex=nx.ex,used={};
+      pres(k+1).forEach(j=>{if(!A[j])return;const h1=tr[k].t[j]*A.sc,h2=tr[k].t[j]*B.sc;svg+=band(cx(k)+BW,A[j].y,h1,cx(k+1),B[j].y,h2,cl(j));used[j]=h2;});
+      if(ex>=0&&A[ex]){let sy=A[ex].y;order.forEach(j=>{const g=nx.gain[j]||0;if(g<=0.05||!B[j])return;const h1=g*A.sc,h2=g*B.sc,ty=B[j].y+(used[j]||0);svg+=band(cx(k)+BW,sy,h1,cx(k+1),ty,h2,cl(ex));used[j]=(used[j]||0)+h2;sy+=h1;});}}
+    pos.forEach((o,k)=>pres(k).forEach(j=>{svg+=`<rect x="${cx(k)}" y="${o[j].y}" width="${BW}" height="${Math.max(1,o[j].h)}" fill="${cl(j)}"><title>${nm(j)} ${tr[k].t[j].toFixed(1)}</title></rect>`;}));
+    // First preferences on the left, reported two-candidate result on the right.
+    pres(0).forEach(j=>{const o=pos[0][j];if(o.h<9)return;svg+=`<text x="${L0-8}" y="${o.y+o.h/2+4}" text-anchor="end" class="sk-l"><tspan font-weight="700" fill="${cl(j)}">${nm(j)}</tspan> ${tr[0].t[j].toFixed(1)}</text>`;});
+    const last=ncol-1;
+    for(const j of [win,run]){
+      const o=pos[last][j]; if(!o)continue;
+      svg+=`<text x="${R0+8}" y="${o.y+o.h/2+4}" class="sk-l"><tspan font-weight="700" fill="${cl(j)}">${nm(j)}</tspan> ${tr[last].t[j].toFixed(1)}%${j===win?' ✓':''}</text>`;
+    }
+    const labels=tr.map((_,k)=>k===0?'1st':k===last?'Result':k+1);
+    const hd=labels.map((label,k)=>`<text x="${cx(k)+BW/2}" y="${VH+14}" text-anchor="middle" class="sk-h">${label}</text>`).join('');
+    return `<div class="sankey"><svg viewBox="0 0 ${VW} ${VH+20}" role="img" aria-label="Preference flows in ${s.n}">${svg}${hd}</svg></div>`;}
 function dopHTML(s){
   const q=window.DOP2025&&DOP2025[DOPKEY(s.n)];if(!q)return '';
   const T=q.f.reduce((a,b)=>a+b,0),N=q.c.length,nm=j=>q.c[j][0],cl=j=>DOPCOL(q.c[j][1]),fmt=v=>v.toLocaleString('en-AU');
@@ -905,11 +924,13 @@ function dopHTML(s){
     :f[0]==='close'?`<li><b>Close finish.</b> The final margin was ${fmt(Math.abs(q.t[0]-q.t[1]))} votes (${(f[1]*2).toFixed(2)} points). A small shift in preferences would flip it.</li>`
     :`<li><b>Close race for the final two.</b> ${f[1]} beat ${f[2]} for second place by ${fmt(f[4])} votes, so a slightly different exclusion order could have changed who made the final.</li>`).join('');
   const tot=q.f.slice(),bar=(t,w)=>{const al=t.map((v,j)=>[v,j]).filter(x=>x[0]>0).sort((x,y)=>y[0]-x[0]);return `<div class="ccbar">${al.map(([v,j])=>`<i style="width:${(v/T*100).toFixed(2)}%;background:${cl(j)}" title="${nm(j)} ${(v/T*100).toFixed(1)}"></i>`).join('')}<em></em></div><div class="cclab">${al.slice(0,4).map(([v,j])=>`<span><i style="background:${cl(j)}"></i>${nm(j)} <b>${(v/T*100).toFixed(1)}</b></span>`).join('')}</div>`;};
+  const rt=[{t:q.f.map(v=>v/T*100),ex:-1,gain:[],pile:0}];{const cur=q.f.slice();q.s.forEach(([ex,tr])=>{const pile=cur[ex];tr.forEach((v,j)=>{cur[j]+=v;});cur[ex]=0;rt.push({t:cur.map(v=>v/T*100),ex,gain:tr.map(v=>v/T*100),pile:pile/T*100});});}
+  const rsank=sankeyHTML(rt,nm,cl,q.w,q.r,s);
   let steps=`<li><div class="cchd"><span class="ccn">1</span>First preferences<small>${fmt(T)} formal votes</small></div>${bar(tot)}</li>`;
   q.s.forEach(([ex,tr],k)=>{const pile=tot[ex];tr.forEach((v,j)=>{tot[j]+=v;});tot[ex]=0;
     const g=tr.map((v,j)=>[v,j]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,3);
     steps+=`<li><div class="cchd"><span class="ccn">${k+2}</span><span><b style="color:${cl(ex)}">${nm(ex)}</b> excluded (${fmt(pile)} votes)</span><small>${g.map(([v,j])=>`${nm(j)} +${fmt(v)}`).join(' · ')}</small></div>${bar(tot)}</li>`;});
-  return `<div class="bars ccount dopreal"><strong>How 2025 actually went</strong><p class="status" style="margin:4px 0 6px">${nm(q.w)} (${DOPPTY(q.c[q.w][1])}) won ${fmt(q.t[0])} to ${fmt(q.t[1])} against ${nm(q.r)} (${DOPPTY(q.c[q.r][1])}), from the AEC's published distribution of preferences.</p>${chips?`<ul class="dopflags">${chips}</ul>`:''}<details class="ccsteps"><summary>The real count, step by step</summary><ol>${steps}</ol></details></div>`;
+  return `<div class="bars ccount dopreal"><strong>How 2025 actually went</strong><p class="status" style="margin:4px 0 6px">${nm(q.w)} (${DOPPTY(q.c[q.w][1])}) won ${fmt(q.t[0])} to ${fmt(q.t[1])} against ${nm(q.r)} (${DOPPTY(q.c[q.r][1])}), from the AEC's published distribution of preferences.</p>${rsank}${chips?`<ul class="dopflags">${chips}</ul>`:''}<details class="ccsteps"><summary>The real count, step by step</summary><ol>${steps}</ol></details></div>`;
 }
 function vtHTML(s){
   const q=window.DOP2025&&DOP2025[DOPKEY(s.n)],d=window.VT2025&&COUNTNIGHT.seatOf(VT2025,s.n);if(!q||!d)return '';
@@ -1006,25 +1027,7 @@ function countHTML(i){
   const bar=t=>{const al=t.map((v,j)=>[v,j]).filter(x=>x[0]>0.05).sort((x,y)=>y[0]-x[0]);return `<div class="ccbar">${al.map(([v,j])=>`<i style="width:${v.toFixed(2)}%;background:${cl(j)}" title="${nm(j)} ${v.toFixed(1)}"></i>`).join('')}<em></em></div>
     <div class="cclab">${al.map(([v,j])=>`<span><i style="background:${cl(j)}"></i>${nm(j)} <b>${v.toFixed(1)}</b></span>`).join('')}</div>`;};
   // preference flows (Sankey): one column per count, bands showing votes that stay and votes that move when a candidate is excluded
-  const sank=(()=>{if(tr.length<2)return '';const VW=660,VH=330,top=8,usable=VH-top-8,BW=14,GAP=5,L0=150,R0=VW-150,ncol=tr.length,cx=k=>L0+(R0-L0-BW)*k/(ncol-1);
-    const order=tr[0].t.map((v,j)=>[v,j]).sort((a,b)=>b[0]-a[0]).map(z=>z[1]),pres=k=>order.filter(j=>tr[k].t[j]>0.05);
-    const pos=tr.map((x,k)=>{const ps=pres(k),tot=ps.reduce((a,j)=>a+x.t[j],0),sc=(usable-GAP*(ps.length-1))/tot;let y=top;const o={};ps.forEach(j=>{o[j]={y,h:x.t[j]*sc};y+=x.t[j]*sc+GAP;});o.sc=sc;return o;});
-    const band=(x1,y1,h1,x2,y2,h2,c)=>{const m=(x1+x2)/2;return `<path d="M${x1},${y1}C${m},${y1} ${m},${y2} ${x2},${y2}L${x2},${y2+h2}C${m},${y2+h2} ${m},${y1+h1} ${x1},${y1+h1}Z" fill="${c}" fill-opacity=".42"/>`;};
-    let svg='';
-    for(let k=0;k<ncol-1;k++){const A=pos[k],B=pos[k+1],nx=tr[k+1],ex=nx.ex,used={};
-      pres(k+1).forEach(j=>{if(!A[j])return;const h1=tr[k].t[j]*A.sc,h2=tr[k].t[j]*B.sc;svg+=band(cx(k)+BW,A[j].y,h1,cx(k+1),B[j].y,h2,cl(j));used[j]=h2;});
-      if(ex>=0&&A[ex]){let sy=A[ex].y;order.forEach(j=>{const g=nx.gain[j]||0;if(g<=0.05||!B[j])return;const h1=g*A.sc,h2=g*B.sc,ty=B[j].y+(used[j]||0);svg+=band(cx(k)+BW,sy,h1,cx(k+1),ty,h2,cl(ex));used[j]=(used[j]||0)+h2;sy+=h1;});}}
-    pos.forEach((o,k)=>pres(k).forEach(j=>{svg+=`<rect x="${cx(k)}" y="${o[j].y}" width="${BW}" height="${Math.max(1,o[j].h)}" fill="${cl(j)}"><title>${nm(j)} ${tr[k].t[j].toFixed(1)}</title></rect>`;}));
-    // First preferences on the left, reported two-candidate result on the right.
-    pres(0).forEach(j=>{const o=pos[0][j];if(o.h<9)return;svg+=`<text x="${L0-8}" y="${o.y+o.h/2+4}" text-anchor="end" class="sk-l"><tspan font-weight="700" fill="${cl(j)}">${nm(j)}</tspan> ${tr[0].t[j].toFixed(1)}</text>`;});
-    const last=ncol-1;
-    for(const j of [count.winner,count.runner]){
-      const o=pos[last][j]; if(!o)continue;
-      svg+=`<text x="${R0+8}" y="${o.y+o.h/2+4}" class="sk-l"><tspan font-weight="700" fill="${cl(j)}">${nm(j)}</tspan> ${tr[last].t[j].toFixed(1)}%${j===count.winner?' ✓':''}</text>`;
-    }
-    const labels=tr.map((_,k)=>k===0?'1st':k===last?'Result':k+1);
-    const hd=labels.map((label,k)=>`<text x="${cx(k)+BW/2}" y="${VH+14}" text-anchor="middle" class="sk-h">${label}</text>`).join('');
-    return `<div class="sankey"><svg viewBox="0 0 ${VW} ${VH+20}" role="img" aria-label="Preference flows in ${s.n}">${svg}${hd}</svg></div>`;})();
+  const sank=sankeyHTML(tr,nm,cl,count.winner,count.runner,s);
   let h=`<div class="bars ccount"><strong>How the count went</strong>${sank}<details class="ccsteps"><summary>Step by step</summary><ol>`;
   tr.forEach((x,k)=>{if(x.ex<0){h+=`<li><div class="cchd"><span class="ccn">1</span>First preferences<small>the smallest candidates' votes already spread to the main contenders</small></div>${bar(x.t)}</li>`;return;}
     const g=x.gain.map((v,j)=>[v,j]).filter(y=>y[0]>0.05).sort((p,q)=>q[0]-p[0]);
