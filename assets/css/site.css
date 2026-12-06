@@ -1483,3 +1483,9 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 #chamber #chseats rect{transition:fill .5s,opacity .25s}
 #chamber.hl #chseats rect:not(.hlon){opacity:.15}
 #chamber.hl #chseats rect:not(.hlon),#mapsvg.hl .cell:not(.hlon){filter:grayscale(1);opacity:.3}
+/* Seat legend: light rules above and below, equal gaps to the list */
+#legend{border-top:1px solid var(--line);padding:10px 0 0}
+@media (max-width:860px){.lead-grid{row-gap:0!important}.lead-side{margin-top:0!important}.lead-side>.strip-head:first-child{margin-top:10px}}
+#legend .lgn{min-width:0}
+#legend .lgn .cbk{display:inline;margin:0 0 0 6px;white-space:nowrap}
+#legend .lgn .cbk{margin-left:2px}
