@@ -1514,3 +1514,19 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 .swpick button.on .swl{color:var(--ink)}
 @media (max-width:420px){.swpick{gap:6px}.swpick .swl{font-size:10px;letter-spacing:.05em}}
 #legend>span[data-g].on,#legend>span[data-g].on:hover{border:1px solid var(--ink)}
+/* Seat forecast card: verdict and odds share a baseline; finalists as label-over-number pairs */
+.seat-verdict{padding:14px 0 12px}
+.seat-outcome{align-items:flex-end;margin-bottom:12px}
+.seat-verdict h3{margin:4px 0 0;line-height:1.05}
+.seat-odds{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.seat-odds b{font-size:1.6rem;line-height:1}
+.seat-odds small{font-size:.68rem;letter-spacing:.06em;text-transform:uppercase}
+.seat-finalists{align-items:flex-end}
+.seat-finalists span{display:flex;flex-direction:column;gap:2px}
+.seat-finalists span:last-child{align-items:flex-end}
+.seat-finalists small{display:inline-flex;align-items:center;gap:6px;font:600 .68rem/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.seat-finalists small i{width:9px;height:9px;flex:none}
+.seat-finalists b{font:700 1.15rem/1 var(--display)}
+.seat-result-bar{height:8px;margin:8px 0 8px}
+.seat-result-bar::after{inset-block:-4px;width:2px;margin-left:-1px;background:var(--ink)}
+.seat-margin-note{margin:0;font-size:.72rem}

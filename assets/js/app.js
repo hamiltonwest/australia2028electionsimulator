@@ -1141,9 +1141,9 @@ function seat(){
      if(w!==R.margin[sel].w)return `<div class="seat-verdict"><span class="fig">Manual call</span><h3>${verdict}</h3></div>`;
      const share=50+sm.m;
      return `<div class="seat-verdict"><div class="seat-outcome"><div><span class="fig">Seat forecast</span><h3>${verdict}</h3></div><div class="seat-odds"><b>${pct(pr[w])}</b><small>win chance</small></div></div>
-       <div class="seat-finalists"><span>${mapName(s,w,base)} <b>${share.toFixed(1)}%</b></span><span>${mapName(s,sm.r,base)} <b>${(50-sm.m).toFixed(1)}%</b></span></div>
+       <div class="seat-finalists"><span><small><i style="background:${mapCol(s,w,base)}"></i>${mapName(s,w,base)}</small><b>${share.toFixed(1)}%</b></span><span><small><i style="background:${mapCol(s,sm.r,base)}"></i>${mapName(s,sm.r,base)}</small><b>${(50-sm.m).toFixed(1)}%</b></span></div>
        <div class="seat-result-bar" aria-hidden="true" style="background:${mapCol(s,sm.r,base)}"><i style="width:${share}%;background:${mapCol(s,w,base)}"></i></div>
-       <p class="seat-margin-note">${bandOf(sm.m)} · ${sm.m.toFixed(2)}-point margin after preferences</p></div>`;})()}
+       <p class="seat-margin-note">${bandOf(sm.m)} seat · ${sm.m.toFixed(1)}-point margin</p></div>`;})()}
    <details class="seat-fold"><summary>Preferences and Win Chances</summary>
    <div class="bars"><strong>Chance of Winning</strong>${ORD.filter(j=>pr[j]>0.004||j<2).map(j=>`<div class="bar"><span>${P[j].n}</span><span class="tr"><i style="width:${pr[j]*100}%;background:${col(j)}"></i></span><span class="num">${pct(pr[j])}</span></div>`).join('')}</div>
    <div class="bars"><strong>First-preference vote: now v ${isLaborSplit()?'2025 (Labor vote before the split)':'2025'}</strong>${prim.map(r=>{const was=g25[r[2]]||0,dv=r[1]-was;return `<div class="bar pv"><span>${r[0]}</span><span class="tr pvt"><i style="width:${Math.min(100,r[1]*2)}%;background:${col(r[2])}"></i><i class="was" style="width:${Math.min(100,was*2)}%"></i></span><span class="num">${r[1].toFixed(1)}% <small class="${dv>=0?'up':'dn'}">${dv>=0?'+':'−'}${Math.abs(dv).toFixed(1)}</small></span></div>`;}).join('')}<span class="status">Thin grey bar = ${isLaborSplit()?'2025 result; PLP inherits Labor’s vote and DLP starts from zero':'2025 result'}. Figures are the central estimate.</span></div>
