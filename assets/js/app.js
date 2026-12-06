@@ -1128,21 +1128,21 @@ function updateWatchedCalls() {
 // Click an MP on the seating chart: a compact breakdown of that seat appears under the swingometer
 let CHMINI=null;
 function chMini(){const box=$('chmini');if(!box)return;
-  if(CHMINI==null||!D.seats[CHMINI]){box.className='chmini cm-empty';box.innerHTML='<h3>Select an MP</h3><p>Click a seat on the chart above to see its odds, the two-candidate count and the first-preference estimate in this scenario.</p>';return;}
+  const sil='<svg viewBox="0 0 120 160" aria-hidden="true"><rect width="120" height="160" fill="#c8ccd1"/><circle cx="60" cy="60" r="26" fill="#a2a9b1"/><path d="M14 160c4-38 24-56 46-56s42 18 46 56z" fill="#a2a9b1"/></svg>';
+  if(CHMINI==null||!D.seats[CHMINI]){box.className='chmini cm-empty';
+    box.innerHTML=`<div class="cm-head"><div class="cm-pw"><div class="mpic cm-pic">${sil}</div></div><div class="cm-id"><h3>Select an MP</h3><span class="cm-mem">Click a seat in Fig. 1 to see who holds it, their odds and the two-candidate count in this scenario.</span></div></div>
+    <div class="cm-sk" aria-hidden="true"><span><em>Two-candidate count</em></span><i></i></div><div class="cm-foot"><span class="cm-note">Or pick a party in the key to grey out the rest</span></div>`;return;}
   const i=CHMINI,s=D.seats[i],pr=R.prob[i],base=R.base[i],sm=seatMargin(i),w=sm.w,hd=gOf(s),share=50+sm.m;
   const mem=HELDBY[s.n]||s.mem||'',pic=phOf(mem),ini=mem.replace(/'/g,'').split(' ').filter(Boolean).map(x=>x[0]).join('').slice(0,2);
-  const gv=new Array(NG).fill(0),cg=cgFor(s);base.forEach((v,j)=>gv[cg[j]]+=v);
-  const top=gv.map((v,j)=>[j,v]).filter(r=>r[1]>0.05).sort((a,b)=>b[1]-a[1]).slice(0,3);
   const lost=w!==hd,verdict=lost?`${P[w].n} gain from ${P[hd].n==='Independents'?'independent':P[hd].n}`:`${P[w].n} retain`;
   const cw=mapCol(s,w,base),cr=mapCol(s,sm.r,base),manual=w!==R.margin[i].w;
   box.className='chmini'+(lost?' cm-lost':'');
-  box.innerHTML=`<div class="cm-head"><div class="cm-pw"><div class="mpic cm-pic" style="border-bottom-color:${mapCol(s,hd,base)}">${pic?`<img src="${pic}" alt="${mem}">`:`<svg viewBox="0 0 120 160" aria-hidden="true"><rect width="120" height="160" fill="#c8ccd1"/><circle cx="60" cy="60" r="26" fill="#a2a9b1"/><path d="M14 160c4-38 24-56 46-56s42 18 46 56z" fill="#a2a9b1"/></svg><span>${ini}</span>`}</div>${lost?'<b class="cm-stamp" role="img" aria-label="Lost their seat">Lost</b>':''}</div>
-    <div class="cm-id"><span class="fig">${stN(s.st)}</span><h3>${s.n}</h3><span class="cm-mem">${mem||'—'}${lost?' · loses the seat':''}</span><div class="cm-call"><b style="color:${cw}">${verdict}</b>${manual?'':`<span>${pct(pr[w])}</span>`}</div></div>
-    <button type="button" class="cm-x" aria-label="Close seat summary">×</button></div>
-    <div class="cm-two"><span><i style="background:${cw}"></i>${mapName(s,w,base)} <b>${share.toFixed(1)}%</b></span><span><i style="background:${cr}"></i>${mapName(s,sm.r,base)} <b>${(50-sm.m).toFixed(1)}%</b></span></div>
-    <div class="seat-result-bar" aria-hidden="true" style="background:${cr}"><i style="width:${share}%;background:${cw}"></i></div>
-    <div class="cm-fp">${top.map(([j,v])=>`<span><i style="background:${mapCol(s,j,base)}"></i>${mapName(s,j,base)} <b>${v.toFixed(1)}%</b></span>`).join('')}</div>
-    <button type="button" class="cm-go">View in detail on the map <i aria-hidden="true">→</i></button>`;
+  box.innerHTML=`<div class="cm-head"><div class="cm-pw"><div class="mpic cm-pic" style="border-bottom-color:${mapCol(s,hd,base)}">${pic?`<img src="${pic}" alt="${mem}">`:`${sil}<span>${ini}</span>`}</div>${lost?'<b class="cm-stamp" role="img" aria-label="Lost their seat">Lost</b>':''}</div>
+    <div class="cm-id"><h3>${s.n}</h3><span class="cm-mem">${mem||'Vacant'}${lost?' · loses the seat':''}</span><div class="cm-call"><b style="color:${cw}">${verdict}</b><small>${manual?'Manual call':pct(pr[w])+' win chance'}</small></div></div>
+    <button type="button" class="cm-x" aria-label="Close seat snapshot">×</button></div>
+    <div class="cm-res"><div class="cm-two"><span><i style="background:${cw}"></i>${mapName(s,w,base)} <b>${share.toFixed(1)}%</b></span><span>${mapName(s,sm.r,base)} <b>${(50-sm.m).toFixed(1)}%</b><i style="background:${cr}"></i></span></div>
+    <div class="seat-result-bar" aria-hidden="true" style="background:${cr}"><i style="width:${share}%;background:${cw}"></i></div></div>
+    <div class="cm-foot"><span class="cm-note">${stN(s.st)} · ${bandOf(sm.m)} · <span style="white-space:nowrap">${Math.abs(sm.m).toFixed(1)}-pt margin</span></span><button type="button" class="cm-go">Full seat on the map <i aria-hidden="true">→</i></button></div>`;
   box.querySelector('.cm-x').onclick=()=>{CHMINI=null;chMini();};
   box.querySelector('.cm-go').onclick=()=>{sel=i;render();if(MAPZOOM)MAPZOOM(s.n);$('h-map').scrollIntoView({behavior:ANIM?'smooth':'auto',block:'start'});};}
 function seat(){
