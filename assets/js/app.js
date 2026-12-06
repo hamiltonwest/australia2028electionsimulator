@@ -888,6 +888,24 @@ function render(){
 // Follow the central vote through each exclusion, then show the reported seat forecast.
 function elDate(){const d=new Date(2028,4,20);d.setDate(d.getDate()+((typeof LS!=='undefined'&&LS&&LS.days!=null?LS.days:DATA.days)-DATA.days));return d;}
 const elYear=()=>elDate().getFullYear();
+// The real 2025 count for a seat (AEC distribution of preferences), with flags for how fragile it was
+const DOPKEY=n=>n==="O'Donoghue"?'Grey':n;
+const DOPCOL=ab=>({ALP:'#d6322f',LP:'#1f5fa8',LNP:'#1f5fa8',NP:'#1f5fa8',CLP:'#1f5fa8',GRN:'#2c9a3f',GVIC:'#2c9a3f',ON:'#e8742a',KAP:'#b5321c',XEN:'#6b4fa1'})[ab]||'#8a8576';
+const dopFlags=s=>{const q=window.DOP2025&&DOP2025[DOPKEY(s.n)];return q?q.fl:[];};
+const dopFragile=s=>dopFlags(s).some(f=>f[0]==='close'||f[0]==='spot');
+function dopHTML(s){
+  const q=window.DOP2025&&DOP2025[DOPKEY(s.n)];if(!q)return '';
+  const T=q.f.reduce((a,b)=>a+b,0),N=q.c.length,nm=j=>q.c[j][0],cl=j=>DOPCOL(q.c[j][1]),fmt=v=>v.toLocaleString('en-AU');
+  const chips=q.fl.map(f=>f[0]==='prefs'?`<li><b>Won on preferences.</b> ${f[1]} trailed ${f[2]} on first preferences and came from behind.</li>`
+    :f[0]==='close'?`<li><b>Close finish.</b> The final margin was ${fmt(Math.abs(q.t[0]-q.t[1]))} votes (${(f[1]*2).toFixed(2)} points). A small shift in preferences would flip it.</li>`
+    :`<li><b>Close race for the final two.</b> ${f[1]} beat ${f[2]} for second place by ${fmt(f[4])} votes, so a slightly different exclusion order could have changed who made the final.</li>`).join('');
+  const tot=q.f.slice(),bar=(t,w)=>{const al=t.map((v,j)=>[v,j]).filter(x=>x[0]>0).sort((x,y)=>y[0]-x[0]);return `<div class="ccbar">${al.map(([v,j])=>`<i style="width:${(v/T*100).toFixed(2)}%;background:${cl(j)}" title="${nm(j)} ${(v/T*100).toFixed(1)}"></i>`).join('')}<em></em></div><div class="cclab">${al.slice(0,4).map(([v,j])=>`<span><i style="background:${cl(j)}"></i>${nm(j)} <b>${(v/T*100).toFixed(1)}</b></span>`).join('')}</div>`;};
+  let steps=`<li><div class="cchd"><span class="ccn">1</span>First preferences<small>${fmt(T)} formal votes</small></div>${bar(tot)}</li>`;
+  q.s.forEach(([ex,tr],k)=>{const pile=tot[ex];tr.forEach((v,j)=>{tot[j]+=v;});tot[ex]=0;
+    const g=tr.map((v,j)=>[v,j]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,3);
+    steps+=`<li><div class="cchd"><span class="ccn">${k+2}</span><span><b style="color:${cl(ex)}">${nm(ex)}</b> excluded (${fmt(pile)} votes)</span><small>${g.map(([v,j])=>`${nm(j)} +${fmt(v)}`).join(' · ')}</small></div>${bar(tot)}</li>`;});
+  return `<div class="bars ccount dopreal"><strong>How 2025 actually went</strong><p class="status" style="margin:4px 0 6px">${nm(q.w)} (${q.c[q.w][1]}) won ${fmt(q.t[0])} to ${fmt(q.t[1])} against ${nm(q.r)}, from the AEC's published distribution of preferences.</p>${chips?`<ul class="dopflags">${chips}</ul>`:''}<details class="ccsteps"><summary>The real count, step by step</summary><ol>${steps}</ol></details></div>`;
+}
 function countHTML(i){
   const count = R?.seatCounts?.[i];
   if (!count) return '';
@@ -921,7 +939,7 @@ function countHTML(i){
     const g=x.gain.map((v,j)=>[v,j]).filter(y=>y[0]>0.05).sort((p,q)=>q[0]-p[0]);
     h+=`<li><div class="cchd"><span class="ccn">${k+1}</span><span><b style="color:${cl(x.ex)}">${nm(x.ex)}</b> excluded (${x.pile.toFixed(1)})</span><small>${g.map(([v,j])=>`${nm(j)} +${v.toFixed(1)}`).join(' · ')}</small></div>${bar(x.t)}</li>`;});
   h+='</ol></details></div>';
-  return h;}
+  return h+dopHTML(s);}
 let CMP=-1;
 function cmpHTML(a,b){const S_=[a,b].map(i=>{const s=D.seats[i],M=seatMargin(i),g=grpV(R.base[i],s),w=R.likely[i];return {i,s,M,g,w,mem:HELDBY[s.n]||s.mem||'—'};});
   const cell=f=>S_.map(x=>`<td>${f(x)}</td>`).join('');
@@ -1035,8 +1053,8 @@ ${named.filter(v=>v.top).map(v=>`<div class="candrow"><i style="background:${map
 }
 function table(){
   const q=$('q').value.trim().toLowerCase();
-  const all=D.seats.map((s,i)=>{const inc=gOf(s),fav=R.likely[i],M=seatMargin(i),flip=fav!==inc,close=!!(M&&M.m<2),nonclassic=!!(M&&!((M.w===0&&(M.r===1||M.r===NATI))||(M.r===0&&(M.w===1||M.w===NATI))));return {i,n:s.n,st:s.st,inc,fav,pf:R.prob[i][fav],flip,close,nonclassic};});
-  if($('seatfilt')){const cnt={all:all.length,flip:all.filter(r=>r.flip).length,close:all.filter(r=>r.close).length,nonclassic:all.filter(r=>r.nonclassic).length},lbl={all:'All',flip:'Changed hands',close:'Close (<2%)',nonclassic:'Non-classic 2CP'};
+  const all=D.seats.map((s,i)=>{const inc=gOf(s),fav=R.likely[i],M=seatMargin(i),flip=fav!==inc,close=!!(M&&M.m<2),nonclassic=!!(M&&!((M.w===0&&(M.r===1||M.r===NATI))||(M.r===0&&(M.w===1||M.w===NATI))));return {i,n:s.n,st:s.st,inc,fav,pf:R.prob[i][fav],flip,close,nonclassic,fragile:dopFragile(s)};});
+  if($('seatfilt')){const cnt={all:all.length,flip:all.filter(r=>r.flip).length,close:all.filter(r=>r.close).length,nonclassic:all.filter(r=>r.nonclassic).length,fragile:all.filter(r=>r.fragile).length},lbl={all:'All',flip:'Changed hands',close:'Close (<2%)',nonclassic:'Non-classic 2CP',fragile:'Fragile 2025 count'};
     $('seatfilt').querySelectorAll('button[data-f]').forEach(b=>{const f=b.dataset.f;if(lbl[f])b.textContent=`${lbl[f]} (${cnt[f]})`;});}
   const rows=all.filter(r=>(seatFilter==='all'||r[seatFilter])&&(!q||r.n.toLowerCase().includes(q)||r.st.toLowerCase().includes(q)||stN(r.st).toLowerCase().includes(q)));
   rows.sort((a,b)=>{const k=sortKey;const va=a[k],vb=b[k];return (va<vb?-1:va>vb?1:0)*sortDir;});
@@ -3405,7 +3423,7 @@ $('how').insertAdjacentHTML('beforeend',`<h3 class="art">Checked Against 2025</h
   <h3 class="art">Known Weaknesses</h3>
   <ul>
   <li><b>Polls move together.</b> Each run shares a national polling error across seats, but real polling misses can be bigger and more lopsided than any one run allows (2019 is the reminder).</li>
-  <li><b>Preference flows are estimates.</b> They are fitted to 2025 and vary by seat type, but a party's voters can behave very differently when it becomes a contender, as One Nation now is.</li>
+  <li><b>Preference flows are estimates.</b> They are fitted to the AEC's published 2025 distribution of preferences for all 150 divisions and vary by seat type. Replaying 2025 from its first preferences, the model picks the same winner in 144 divisions. But a party's voters can behave very differently when it becomes a contender, as One Nation now is, and 2025 shows only how its voters behaved when it was a minor candidate.</li>
   <li><b>New parties have no history.</b> Community Strong Australia and any party standing in new seats start from judgement-based figures, not results.</li>
   <li><b>Candidates matter and are not modelled.</b> Retirements, scandals and star recruits can move a seat by many points.</li>
   <li><b>The Coalition is one vote.</b> Liberal, National, LNP and CLP seats are shown separately, but the model treats the Coalition vote as a single bloc unless you split it.</li>
