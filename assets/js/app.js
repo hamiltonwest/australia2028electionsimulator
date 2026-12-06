@@ -942,6 +942,20 @@ function vtHTML(s){
   const lateShare=(1-m[0])*100,go=gap(0),dir=v=>`${v>=0?W[0]:Rn[0]} led ${v>=0?Rn[0]:W[0]} by ${Math.abs(v).toFixed(1)} points`;
   return `<div class="bars vtype"><strong>How Each Type of Vote Went in 2025</strong><p class="status" style="margin:4px 0 6px">${lateShare.toFixed(0)}% of the votes here were postal, absent, provisional or pre-poll votes from another division, which are counted after the ordinary votes. On first preferences, ${dir(go)} among ordinary votes, and ${dir(gall)} once every vote was counted. In the table, the two candidate columns are each one's percentage of the first preferences within that type of vote.</p>
     <table class="vtt"><thead><tr><th>Votes</th><th class="r">Share</th><th class="r">${W[0]}<br><small>${DOPPTY(W[1])}</small></th><th class="r">${Rn[0]}<br><small>${DOPPTY(Rn[1])}</small></th></tr></thead><tbody>${rows.map(([i,l,n])=>`<tr><td>${l}${n?`<small>${n}</small>`:''}</td><td class="r">${(m[i]*100).toFixed(1)}%</td><td class="r">${pct(W,i)}</td><td class="r">${pct(Rn,i)}</td></tr>`).join('')}</tbody></table></div>`;}
+function factsHTML(s){
+  const F=window.FACTS2025,q=F&&F[DOPKEY(s.n)];if(!q)return '';
+  const all=Object.values(F),W=all.reduce((a,x)=>a+x.e,0),av=k=>all.reduce((a,x)=>a+x[k]*x.e,0)/W,fmt=v=>v.toLocaleString('en-AU'),
+    rk=(k,desc)=>{const v=all.map(x=>x[k]).sort((a,b)=>desc?b-a:a-b);return v.indexOf(q[k])+1;},ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:(n%10<4?n%10:0)]),
+    sg=v=>`${v>=0?'+':'−'}${Math.abs(v).toFixed(1)}`,
+    tn=[...all].sort((a,b)=>b.n-a.n).findIndex(x=>x.n===q.n)+1;
+  const h=q.h?(q.h[3]?`${q.h[1]} ${q.h[0].charAt(0)+q.h[0].slice(1).toLowerCase()} (${DOPPTY(q.h[2])}), who held the seat before the election, stood again and kept it.`:`${q.h[1]} ${q.h[0].charAt(0)+q.h[0].slice(1).toLowerCase()} (${DOPPTY(q.h[2])}), who held the seat before the election, stood again and lost it.`):'The member who held the seat before the election did not stand again.';
+  return `<div class="bars vtype"><strong>Turnout, Informal Votes and Candidates in 2025</strong><p class="status" style="margin:4px 0 6px">${h}</p>
+    <table class="vtt"><thead><tr><th>Measure</th><th class="r">This Seat</th><th class="r">All Seats</th><th class="r">Rank of 150</th></tr></thead><tbody>
+    <tr><td>Enrolled voters</td><td class="r">${fmt(q.e)}</td><td class="r">${fmt(Math.round(W/all.length))}</td><td class="r">${ord(rk('e',true))}</td></tr>
+    <tr><td>Turnout<small>${sg(q.ts)} points on 2022</small></td><td class="r">${q.t.toFixed(1)}%</td><td class="r">${av('t').toFixed(1)}%</td><td class="r">${ord(rk('t',true))}</td></tr>
+    <tr><td>Informal votes<small>${sg(q.is)} points on 2022</small></td><td class="r">${q.i.toFixed(1)}%</td><td class="r">${av('i').toFixed(1)}%</td><td class="r">${ord(rk('i',true))}</td></tr>
+    <tr><td>Candidates</td><td class="r">${q.n}</td><td class="r">${(all.reduce((a,x)=>a+x.n,0)/all.length).toFixed(1)}</td><td class="r">${ord(tn)}</td></tr></tbody></table>
+    <p class="status" style="margin:6px 0 0">Rank 1st is the highest. ${q.d} seat. Averages are weighted by enrolment.</p></div>`;}
 function boothLoad(){if(window.BOOTHS2025)return Promise.resolve();if(boothLoad.p)return boothLoad.p;
   return boothLoad.p=new Promise(ok=>{const e=document.createElement('script');e.src='assets/js/booths-2025.js';e.onload=ok;e.onerror=()=>{boothLoad.p=null;ok();};document.head.appendChild(e);});}
 function boothBody(s){
@@ -1078,7 +1092,7 @@ function seat(){
        <div class="seat-finalists"><span>${mapName(s,w,base)} <b>${share.toFixed(1)}%</b></span><span>${mapName(s,sm.r,base)} <b>${(50-sm.m).toFixed(1)}%</b></span></div>
        <div class="seat-result-bar" aria-hidden="true" style="background:${mapCol(s,sm.r,base)}"><i style="width:${share}%;background:${mapCol(s,w,base)}"></i></div>
        <p class="seat-margin-note">${bandOf(sm.m)} · ${sm.m.toFixed(2)}-point margin after preferences</p></div>`;})()}
-   <details class="seat-fold"><summary>Preference Count</summary>${countHTML(sel)}</details>${(()=>{const h=boothHTML(D.seats[sel]);return h?`<details class="seat-fold"><summary>Polling Booths</summary>${h}</details>`:'';})()}
+   <details class="seat-fold"><summary>Preference Count</summary>${countHTML(sel)}</details>${(()=>{const h=boothHTML(D.seats[sel]);return h?`<details class="seat-fold"><summary>Polling Booths</summary>${h}</details>`:'';})()}${(()=>{const h=factsHTML(D.seats[sel]);return h?`<details class="seat-fold"><summary>Turnout and Candidates</summary>${h}</details>`:'';})()}
    <details class="seat-fold"><summary>First Preferences and Win Chances</summary>
    <div class="bars"><strong>Chance of Winning</strong>${ORD.filter(j=>pr[j]>0.004||j<2).map(j=>`<div class="bar"><span>${P[j].n}</span><span class="tr"><i style="width:${pr[j]*100}%;background:${col(j)}"></i></span><span class="num">${pct(pr[j])}</span></div>`).join('')}</div>
    <div class="bars"><strong>First-preference vote: now v ${isLaborSplit()?'2025 (PLP succeeds Labor)':'2025'}</strong>${prim.map(r=>{const was=g25[r[2]]||0,dv=r[1]-was;return `<div class="bar pv"><span>${r[0]}</span><span class="tr pvt"><i style="width:${Math.min(100,r[1]*2)}%;background:${col(r[2])}"></i><i class="was" style="width:${Math.min(100,was*2)}%"></i></span><span class="num">${r[1].toFixed(1)}% <small class="${dv>=0?'up':'dn'}">${dv>=0?'+':'−'}${Math.abs(dv).toFixed(1)}</small></span></div>`;}).join('')}<span class="status">Thin grey bar = ${isLaborSplit()?'2025 result; PLP inherits Labor’s vote and DLP starts from zero':'2025 result'}. Figures are the central estimate.</span></div>

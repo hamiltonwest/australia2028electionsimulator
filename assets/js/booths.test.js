@@ -6,3 +6,6 @@ test('booths: shares and positions are sane',()=>{let n=0,g=0,bad=0;for(const d 
 test('booths: booth + special votes reproduce the real two-candidate margin for Bean',()=>{const d=B.Bean,t=d.t;const w=Object.values(t).reduce((a,x)=>a+x[0],0),l=Object.values(t).reduce((a,x)=>a+x[1],0);assert.ok(w>l);assert.equal(d.f[0][0],'SMITH');});
 test('local spread scale: bounded and variance-neutral',()=>{const m=fs.readFileSync(__dirname+'/engine.js','utf8').match(/const LOCAL_SD = (\{.*?\});/);const L=JSON.parse(m[1]),v=Object.values(L);
   assert.ok(v.length>=145&&Math.min(...v)>=0.6&&Math.max(...v)<=1.5);assert.ok(Math.abs(Math.sqrt(v.reduce((a,x)=>a+x*x,0)/v.length)-1)<0.02);});
+test('facts: 150 divisions with turnout, informal and candidate counts',()=>{const c={window:{}};vm.createContext(c);vm.runInContext(fs.readFileSync(__dirname+'/facts-2025.js','utf8'),c);const F=c.window.FACTS2025;
+  assert.equal(Object.keys(F).length,150);for(const v of Object.values(F)){assert.ok(v.e>50000&&v.t>50&&v.t<100&&v.i>0&&v.i<25&&v.n>=3);}
+  assert.equal(F.Werriwa.i,17.26);assert.equal(F.Corio.h[0],'MARLES');});
