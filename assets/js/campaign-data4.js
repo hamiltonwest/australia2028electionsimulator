@@ -249,9 +249,9 @@
       E('Get tougher on Chinese investment.', 'Tehan gets tough on investment', { r: { OUT: 0.4, RUR: -0.3 } })]],
     ['STEADY_AS_SHE_GOES', 'Steady as She Goes', 'As Dan Tehan, form government with clean costings and no backflips.', (st, r) => won(st, r) && st.flags.includes('PASSED_PBO_CLEAN') && !st.backflips, 'hand']);
 
-  LD({ id: 'scott_morrison', name: 'Scott Morrison', party: 'LNP', inc: false, cb: true, votes0: 33, mates: ['Josh Frydenberg', 'Matt Canavan'], deb: 1, pp: 2, unityAdj: -12,
-      plus: ['The 2019 Upset', '+2 Political Power a turn; outer-suburban gains land 20% harder; +1 on economy checks. Campaign-machine instincts: your gains land 5% harder and setbacks hit 5% softer.'], debTag: { ECONOMY: 1 }, pos: { all: 1.05, r: { OUT: 1.2 } },
-      minus: ['Trust Deficit', 'Starts the spill on 33%; 12 less unity; scandal setbacks hit 45% harder; teal-seat preferences 3 points weaker.'], neg: { all: 0.95, tag: { CRISIS: 1.45 } }, pfMinus: { ind: -3 } },
+  LD({ id: 'scott_morrison', name: 'Scott Morrison', party: 'LNP', inc: false, cb: true, votes0: 33, mates: ['Josh Frydenberg', 'Matt Canavan'], deb: 1, pp: 1, unityAdj: -12,
+      plus: ['The 2019 Upset', '+1 Political Power a turn; outer-suburban gains land 10% harder; +1 on economy checks.'], debTag: { ECONOMY: 1 }, pos: { all: 0.65, r: { OUT: 1.1 } },
+      minus: ['Trust Deficit', 'Starts the spill on 33%; 12 less unity; scandal setbacks hit 45% harder; teal-seat preferences 3 points weaker. Robodebt and Hawaii baggage: your gains land 35% weaker and setbacks hit 45% harder.'], neg: { all: 1.45, tag: { CRISIS: 1.45 } }, pfMinus: { ind: -3 } },
     [5, 'Spend the last day in hi-vis on a Sydney building site, then at a suburban barbecue.', 'Morrison’s hi-vis final day', { r: { OUT: 1.2 }, m: 2 }],
     [3, 'Declare that you would take on extra ministries yourself again to get things done.', 'Morrison would run extra ministries', ['d', 4, { o: 0.3 }, { o: -1.3, r: { IN: -1.2 }, m: -3, u: -5 }]],
     ['The Weekend Away', 'A bushfire breaks out while you are on a long-planned family weekend away.', 'CRISIS', [
@@ -513,9 +513,9 @@
       E('Take it to court.', 'Brown goes to court over forests', { o: 0.1 })]],
     ['NO_DAMS', 'Where It Began', 'As Bob Brown, win four or more House seats for the Greens.', (st, r) => S(r, 'GRN') >= 4, 'leaf']);
 
-  LD({ id: 'adam_bandt', name: 'Adam Bandt', party: 'GRN', inc: false, cb: true, votes0: 45, mates: ['Max Chandler-Mather'], deb: 2, pp: 3, unityAdj: 2,
-      plus: ['Inner-City Darling', 'Starts the spill on 45%; debate skill 2; +3 Political Power a turn; housing (+30%) and inner-metro (+25%) choices land harder.'], pos: { all: 0.85, tag: { HOUSING: 1.3 }, r: { IN: 1.25 } },
-      minus: ['Lost His Own Seat', 'Outer-suburban setbacks hit 25% harder. Lost-seat shadow: your gains land 15% weaker and setbacks hit 18% harder.'], neg: { all: 1.18, r: { OUT: 1.25 } } },
+  LD({ id: 'adam_bandt', name: 'Adam Bandt', party: 'GRN', inc: false, cb: true, votes0: 40, mates: ['Max Chandler-Mather'], deb: 2, pp: 2, unityAdj: 2,
+      plus: ['Inner-City Darling', 'Starts the spill on 40%; debate skill 2; +2 Political Power a turn; housing (+30%) and inner-metro (+25%) choices land harder.'], pos: { all: 0.75, tag: { HOUSING: 1.3 }, r: { IN: 1.25 } },
+      minus: ['Lost His Own Seat', 'Outer-suburban setbacks hit 25% harder. Lost-seat shadow: your gains land 25% weaker and setbacks hit 33% harder.'], neg: { all: 1.33, r: { OUT: 1.25 } } },
     [1, 'Launch in Melbourne with the Greens’ biggest-ever housing plan.', 'Bandt launches in Melbourne', { s: { VIC: 0.6 }, r: { IN: 1.2 }, m: 1 }, 'HOUSING'],
     [3, 'Use the mid-campaign spotlight to call for a four-day week.', 'Bandt wants a four-day week', ['d', 3, { r: { IN: 1 }, m: 2 }, { r: { OUT: -1 }, o: -0.4, m: -2 }], 'IR'],
     ['Melbourne', 'You lost Melbourne in 2025, and you want it back.', '', [

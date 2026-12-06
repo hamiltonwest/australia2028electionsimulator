@@ -273,12 +273,12 @@
       E('Let the Nationals lead the regional energy pitch while you own the cities.', 'McKenzie splits the city and country pitch', { r: { IN: 0.7, RUR: 0.3 }, u: -3 })]],
     ['BAYSIDE_REVIVAL', 'Peninsula to Parliament', 'As Zoe McKenzie, win a Coalition majority with at least 16 Victorian seats.', (st, r) => maj(st, r) && ST(r, 'VIC', 'LNP') >= 16, 'anchor', (st, r) => `Coalition won ${S(r, 'LNP')} seats (${ST(r, 'VIC', 'LNP')} in Victoria).`]);
 
-  LD({ id: 'peter_dutton', name: 'Peter Dutton', party: 'LNP', inc: false, cb: true, again: true, votes0: 38,
-      mates: ['Angus Taylor', 'David Littleproud'], deb: 2, pp: 2, unityAdj: -4,
-      debTag: { NATIONAL_SECURITY: 1, ENERGY: 1 }, pos: { all: 0.8, tag: { NATIONAL_SECURITY: 1.3 }, r: { OUT: 1.25 } }, pf: { on: 3 }, pfMinus: { ind: -3 },
-      neg: { all: 1.25, r: { IN: 1.4 }, tag: { CLIMATE: 1.25 } },
-      plus: ['Law-and-Order Comeback', 'Debate skill 2; +2 Political Power a turn; security +30% and outer-suburban +25%; One Nation preferences +3.'],
-      minus: ['2025 Defeat Shadow', 'Starts with 4 less unity; inner-metro setbacks hit 40% harder; climate +25%; teal preferences 3 points weaker. Polarising-image ceiling: your gains land 20% weaker and setbacks hit 25% harder.'] },
+  LD({ id: 'peter_dutton', name: 'Peter Dutton', party: 'LNP', inc: false, cb: true, again: true, votes0: 33,
+      mates: ['Angus Taylor', 'David Littleproud'], deb: 1, pp: 1, unityAdj: -8,
+      debTag: { NATIONAL_SECURITY: 1, ENERGY: 1 }, pos: { all: 0.7, tag: { NATIONAL_SECURITY: 1.15 }, r: { OUT: 1.1 } }, pf: { on: 2 }, pfMinus: { ind: -3 },
+      neg: { all: 1.4, r: { IN: 1.4 }, tag: { CLIMATE: 1.25 } },
+      plus: ['Law-and-Order Comeback', 'Debate skill 1; +1 Political Power a turn; security +15% and outer-suburban +10%; One Nation preferences +2.'],
+      minus: ['2025 Defeat Shadow', 'Starts with 8 less unity and 33% of the party room; inner-metro setbacks hit 40% harder; climate +25%; teal preferences 3 points weaker. Polarising-image ceiling: your gains land 30% weaker and setbacks hit 40% harder.'] },
     [1, 'Launch back in outer Brisbane with a stark message on borders, power bills and restoring suburban confidence.', 'Dutton launches a comeback in outer Brisbane', { s: { QLD: 1.2 }, r: { OUT: 1.0, RUR: 0.6 }, m: 1 }, 'NATIONAL_SECURITY'],
     [2, 'Put seven government-funded nuclear reactors back at the top of the campaign costings sheet.', 'Dutton revives the seven-reactor nuclear plan', ['d', 4, { r: { RUR: 0.8, OUT: 0.6 }, o: 0.4 }, { o: -1.3, r: { IN: -1.2, OUT: -0.8 }, m: -3 }], 'ENERGY', 'nuclear+'],
     ['Lessons from 2025', 'Every interviewer asks what has changed since Labor’s 2025 landslide, when you lost Dickson.', 'CRISIS', [
@@ -288,11 +288,11 @@
     ['DICKSON_REDEMPTION', 'Back from Dickson', 'As Peter Dutton, reclaim Dickson and lead the Coalition to a majority.', (st, r) => !!st.by && st.by.res >= 50 && maj(st, r), 'shield', (st, r) => `Won Dickson and delivered ${S(r, 'LNP')} Coalition seats.`]);
 
   LD({ id: 'peter_costello', name: 'Peter Costello', party: 'LNP', inc: false, cb: true, votes0: 41,
-      mates: ['Josh Frydenberg', 'John Anderson'], deb: 3, pp: 3, unityAdj: 6,
-      debTag: { ECONOMY: 1, TAX: 1 }, pos: { all: 0.8, tag: { ECONOMY: 1.35, TAX: 1.3 } }, pf: { ind: 3 },
-      neg: { all: 1.25, r: { OUT: 1.2 }, tag: { COST_OF_LIVING: 1.25 } },
-      plus: ['Master of the Dispatch Box', 'Debate skill 3; +6 unity; +3 Political Power a turn; economy and tax gains +30–35%; teal preferences +3.'],
-      minus: ['Long Out of the House', 'Cost-of-living setbacks hit 25% harder; outer-suburban setbacks hit 20% harder. Never-was-leader regret: your gains land 20% weaker and setbacks hit 25% harder.'] },
+      mates: ['Josh Frydenberg', 'John Anderson'], deb: 3, pp: 3, unityAdj: 2,
+      debTag: { ECONOMY: 1, TAX: 1 }, pos: { all: 0.75, tag: { ECONOMY: 1.35, TAX: 1.3 } }, pf: { ind: 3 },
+      neg: { all: 1.33, r: { OUT: 1.2 }, tag: { COST_OF_LIVING: 1.25 } },
+      plus: ['Master of the Dispatch Box', 'Debate skill 3; +2 unity; +3 Political Power a turn; economy and tax gains +30–35%; teal preferences +3.'],
+      minus: ['Long Out of the House', 'Cost-of-living setbacks hit 25% harder; outer-suburban setbacks hit 20% harder. Never-was-leader regret: your gains land 25% weaker and setbacks hit 33% harder.'] },
     [2, 'Deliver a ruthless, line-by-line economic indictment of deficits and bracket creep at the costings launch.', 'Costello turns costings into an economic clinic', { o: 0.9, r: { IN: 0.7, OUT: 0.6 }, m: 2 }, 'ECONOMY'],
     [4, 'Use the debate to float lifting the GST rate to fund company and income tax cuts.', 'Costello floats a GST increase in the debate', ['d', 4, { o: 0.6, r: { IN: 0.5 } }, { o: -1.4, r: { OUT: -1.3, PROV: -0.9 }, m: -3 }], 'TAX', 'tax+'],
     ['The Future Fund Pitch', 'Business cheers your return, while opponents claim you are offering 1999 economics for 2028 mortgages.', 'ECONOMY', [

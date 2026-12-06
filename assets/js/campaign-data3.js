@@ -10,8 +10,8 @@
   C.PARTIES.IND = { n: 'Teal Independents', ldr: 'Community Strong', setLdr: false, g: [4], c: 'ind', cross: true };
   C.leaders.push(
     { id: 'david_shoebridge', name: 'David Shoebridge', party: 'GRN', inc: true, mates: ['Steph Hodgins-May'], deb: 1, pp: 3, unity: 74,
-      plus: ['Renters’ Champion', '+3 Political Power a turn; housing and renters choices land 25% harder for you.'], pos: { all: 0.75, tag: { HOUSING: 1.25 } },
-      minus: ['Senate Firebrand', 'Setbacks in outer-suburban and provincial seats hit 30% harder. Firebrand-rhetoric backlash: your gains land 25% weaker and setbacks hit 33% harder.'], neg: { all: 1.33, r: { OUT: 1.3, PROV: 1.3 } } },
+      plus: ['Renters’ Champion', '+3 Political Power a turn; housing and renters choices land 25% harder for you.'], pos: { all: 0.85, tag: { HOUSING: 1.25 } },
+      minus: ['Senate Firebrand', 'Setbacks in outer-suburban and provincial seats hit 30% harder. Firebrand-rhetoric backlash: your gains land 15% weaker and setbacks hit 18% harder.'], neg: { all: 1.18, r: { OUT: 1.3, PROV: 1.3 } } },
     { id: 'zali_steggall', name: 'Zali Steggall', party: 'IND', inc: true, mates: ['Allegra Spender'], deb: 2, pp: 2, unity: 70,
       plus: ['Warringah Veteran', 'Teal-seat preferences 4 points stronger; +1 on debate checks.'], pos: { all: 0.8 }, pf: { ind: 4 },
       minus: ['No Party Machine', 'Outer-suburban and rural setbacks hit 30% harder. Crossbench isolation: your gains land 20% weaker and setbacks hit 25% harder.'], neg: { all: 1.25, r: { OUT: 1.3, RUR: 1.3 } } },
