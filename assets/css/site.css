@@ -1326,3 +1326,7 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 .bzoom{position:absolute;top:10px;right:6px;display:flex;flex-direction:column;gap:4px}.bzoom button{width:34px;height:34px;border:1px solid #bbb;border-radius:8px;background:#fff;font-size:18px;line-height:1;cursor:pointer}
 .binfo{margin:4px 0 8px;padding:8px 10px;border-left:3px solid #8a8576;background:rgba(0,0,0,.04);font-size:.9em}.btab tbody tr{cursor:pointer}.btab tbody tr:hover{background:rgba(0,0,0,.05)}
 .bmapl{height:320px;margin:6px 0 4px;border-radius:8px;overflow:hidden;z-index:0}.bmapl[hidden]{display:none}.bwrap[hidden]{display:none}
+.btip .leaflet-popup-content-wrapper{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.22)}.btip .leaflet-popup-tip{background:var(--panel)}
+.btip .leaflet-popup-content{margin:8px 10px;font:13px/1.35 var(--body);min-width:220px}.btip b{display:block;font-size:14px}.btip table.sttip{width:100%;min-width:0;table-layout:auto;margin:2px 0}.btip table.sttip td{padding:1px 3px;border:0;font-size:13px;white-space:nowrap}.btip table.sttip td:first-child{white-space:normal}.btip table.sttip td:not(:first-child){text-align:right}
+.btip .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}.swu{color:#2c7a3f}.swd{color:#b5321c}.binfo table.sttip{width:100%;min-width:0}
+.binfo b{display:block;font-size:14px}.binfo .tiphead b{display:block}.binfo .tfc b{display:inline}.binfo .status{display:block}

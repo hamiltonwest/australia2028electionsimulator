@@ -939,11 +939,21 @@ function boothBody(s){
     <table class="vtt btab" data-k="${DOPKEY(s.n)}"><thead><tr><th>Biggest polling places</th><th class="r">Votes</th><th class="r">${W[0]}</th><th class="r">Swing</th></tr></thead><tbody>${big.slice(0,6).map(x=>`<tr data-i="${b.indexOf(x)}" tabindex="0"><td>${x[5]}</td><td class="r">${fmt(x[2])}</td><td class="r">${pt(x[3])}%</td><td class="r">${x[6]==null?'–':(x[6]>0?'+':'')+x[6].toFixed(1)}</td></tr>`).join('')}</tbody></table>
     <table class="vtt" style="margin-top:8px"><thead><tr><th>Where the count went</th><th class="r">Votes</th><th class="r">${W[0]}</th></tr></thead><tbody><tr><td>Polling places (${fmt(b.length)})</td><td class="r">${fmt(tot)}</td><td class="r">${sh(sp.o)}%</td></tr>${Object.keys(lab).map(c=>`<tr><td>${lab[c]}</td><td class="r">${fmt(sp[c][0]+sp[c][1])}</td><td class="r">${sh(sp[c])}%</td></tr>`).join('')}</tbody></table>
     <p class="status" style="margin:6px 0 0">Shares are of the two-candidate vote between the final two.</p>`;}
+function boothTip(q,i,divn){
+  const x=q.b[i],[W,R]=q.f,fmt=v=>v.toLocaleString('en-AU'),bc=ab=>ab==='IND'?'#0f8f9e':DOPCOL(ab),sg=v=>v==null?'':`<span class="${v>=0?'swu':'swd'}">${v>=0?'+':'−'}${Math.abs(v).toFixed(1)}</span>`,
+    nm=n=>n.toLowerCase().replace(/(^|[\s'-])\S/g,m=>m.toUpperCase()),w=Math.round(x[2]*x[3]/1000),lead=x[3]>=500?W:R;
+  let fp='';
+  if(x[7]&&q.c){const rows=q.c.map((c,j)=>({c,v:x[7][2*j],sw:x[7][2*j+1]})),T=rows.reduce((a,r)=>a+r.v,0);
+    if(T>0){rows.sort((a,b)=>b.v-a.v);const top=rows.slice(0,5),oth=rows.slice(5),ov=oth.reduce((a,r)=>a+r.v,0);
+      fp=`<div class="tfc" style="margin-top:6px"><b style="display:inline;font-size:13px">First preferences</b> <span class="status" style="display:inline;margin:0">(${fmt(T)} votes)</span></div><table class="sttip">${top.map(r=>`<tr><td><i class="sw" style="background:${bc(r.c[1])}"></i>${nm(r.c[0])} <span class="status" style="display:inline;margin:0">${DOPPTY(r.c[1])}</span></td><td><b>${(r.v/T*100).toFixed(1)}%</b></td><td>${sg(r.sw==null?null:r.sw/10)}</td></tr>`).join('')}${ov?`<tr><td>Other (${oth.length})</td><td><b>${(ov/T*100).toFixed(1)}%</b></td><td></td></tr>`:''}</table>`;}}
+  const t=x[8],tp=t?`<div class="tfc" style="margin-top:6px"><b style="display:inline;font-size:13px">Two-party preferred</b></div><table class="sttip"><tr><td><i class="sw" style="background:${DOPCOL('ALP')}"></i>Labor</td><td><b>${(t[0]/(t[0]+t[1])*100).toFixed(1)}%</b></td><td>${fmt(t[0])}</td><td>${sg(x[6])}</td></tr><tr><td><i class="sw" style="background:${DOPCOL('LP')}"></i>Coalition</td><td><b>${(t[1]/(t[0]+t[1])*100).toFixed(1)}%</b></td><td>${fmt(t[1])}</td><td></td></tr></table>`:'';
+  return `<div class="tiphead" style="margin-bottom:2px"><div><b>${x[5]}</b><span class="status" style="margin:0">${divn} · ${fmt(x[2])} two-candidate votes</span><div><span style="color:${bc(lead[1])};font-weight:700">${nm(lead[0])} (${DOPPTY(lead[1])})</span> won here</div></div></div>
+    <div class="tfc" style="margin-top:6px"><b style="display:inline;font-size:13px">Two-candidate result</b></div><table class="sttip"><tr><td><i class="sw" style="background:${bc(W[1])}"></i>${nm(W[0])}</td><td><b>${(x[3]/10).toFixed(1)}%</b></td><td>${fmt(w)}</td></tr><tr><td><i class="sw" style="background:${bc(R[1])}"></i>${nm(R[0])}</td><td><b>${((1000-x[3])/10).toFixed(1)}%</b></td><td>${fmt(x[2]-w)}</td></tr></table>${fp}${tp}`;}
 (function(){
   const sel=(root,i)=>{const k=(root.closest('[data-k]')||{}).dataset?.k,q=window.BOOTHS2025&&BOOTHS2025[k];if(!q)return;const x=q.b[i],[W,R]=q.f,fmt=v=>v.toLocaleString('en-AU'),w=Math.round(x[2]*x[3]/1000),box=root.closest('.vtype').querySelector('.binfo');if(!x||!box)return;
-    box.innerHTML=`<b>${x[5]}</b><br>${fmt(x[2])} two-candidate votes: ${W[0]} ${(x[3]/10).toFixed(1)}% (${fmt(w)}), ${R[0]} ${((1000-x[3])/10).toFixed(1)}% (${fmt(x[2]-w)})${x[6]==null?'':`<br>Labor two-party swing ${x[6]>0?'+':''}${x[6].toFixed(1)} points`}`;
+    box.innerHTML=boothTip(q,i,k);
     root.closest('.vtype').querySelectorAll('.bdot').forEach(c=>{const on=+c.dataset.i===+i;c.setAttribute('stroke',on?'#111':'#fff');c.setAttribute('stroke-width',on?2:.5);if(on)c.parentNode.appendChild(c);});
-    const vt=root.closest('.vtype'),mk=vt._mk;if(mk){mk.forEach(c=>c.setStyle({color:'#fff',weight:1}));if(mk[i]){mk[i].setStyle({color:'#111',weight:3}).bringToFront();vt._lm.panTo(mk[i].getLatLng());}}};
+    const vt=root.closest('.vtype'),mk=vt._mk;if(mk){mk.forEach(c=>c.setStyle({color:'#fff',weight:1}));if(mk[i]){mk[i].setStyle({color:'#111',weight:3}).bringToFront();mk[i].openPopup();}}};
   const view=sv=>sv._v||(sv._v=[0,0,+sv.dataset.w,+sv.dataset.h]);
   const apply=sv=>{const v=view(sv),W0=+sv.dataset.w,H0=+sv.dataset.h;v[2]=Math.min(W0,Math.max(W0/12,v[2]));v[3]=v[2]*H0/W0;v[0]=Math.min(W0-v[2],Math.max(0,v[0]));v[1]=Math.min(H0-v[3],Math.max(0,v[1]));
     sv.setAttribute('viewBox',v.map(n=>n.toFixed(1)).join(' '));const f=Math.sqrt(v[2]/W0);sv.querySelectorAll('.bdot').forEach(c=>c.setAttribute('r',(c.dataset.r*f).toFixed(2)));};
@@ -971,13 +981,13 @@ function boothMap(id,s,tries){
   const box=vt.querySelector('.bmapl');if(!box||!q||vt._lm)return;
   leafletLoad().then(ok=>{if(!ok||vt._lm)return;
     const bc=ab=>ab==='IND'?'#0f8f9e':DOPCOL(ab),[W,R]=q.f,cw=bc(W[1]),cr=bc(R[1]),mx=Math.max(...q.b.map(x=>x[2]));
-    box.hidden=false;const sv=vt.querySelector('.bwrap');if(sv)sv.hidden=true;
+    box.hidden=false;const sv=vt.querySelector('.bwrap');if(sv)sv.hidden=true;const bi=vt.querySelector('.binfo');if(bi)bi.hidden=true;
     const m=vt._lm=L.map(box,{scrollWheelZoom:true,tap:true,zoomSnap:.25});
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(m);
     vt._mk=[];const pts=[];
     q.b.forEach((x,i)=>{if(x[0]==null||x[1]==null)return;const d=(x[3]-500)/500;
       const c=L.circleMarker([x[0],x[1]],{radius:4+11*Math.sqrt(x[2]/mx),color:'#fff',weight:1,fillColor:d>=0?cw:cr,fillOpacity:.35+.6*Math.min(1,Math.abs(d)*2.2)}).addTo(m);
-      c.bindTooltip(`${x[5]}: ${(x[3]/10).toFixed(1)}% ${W[0]}`);c.on('click',()=>sel(box,i));vt._mk[i]=c;pts.push([x[0],x[1]]);});
+      c.bindTooltip(`${x[5]}: ${(x[3]/10).toFixed(1)}% ${W[0]}`);c.bindPopup(()=>boothTip(q,i,s.n),{className:'btip',maxWidth:270,autoPanPadding:[10,10]});c.on('click',()=>sel(box,i));vt._mk[i]=c;pts.push([x[0],x[1]]);});
     const ys=pts.map(p=>p[0]).sort((a,b)=>a-b),xs=pts.map(p=>p[1]).sort((a,b)=>a-b),pc=(a,f)=>a[Math.min(a.length-1,Math.floor(f*a.length))];
     const fit=()=>{m.invalidateSize();m.fitBounds([[pc(ys,.03),pc(xs,.03)],[pc(ys,.97),pc(xs,.97)]],{padding:[14,14]});};
     let first=true;new ResizeObserver(()=>{if(box.clientWidth>0){if(first){first=false;fit();}else m.invalidateSize();}}).observe(box);});}
