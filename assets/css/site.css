@@ -1561,3 +1561,13 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 @media (min-width:761px){.frq-btns{grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,1.3fr)}.frq-b{font-size:12px;padding-right:8px}.frq-b.rand{padding:4px 8px}}
 /* Opening a seat fold must grow the page downwards, not make the browser scroll past it */
 html,body,#seatcard,#seatcard *{overflow-anchor:none}
+/* Desktop: the two-party gauge fills its column so it balances the seat chart */
+@media (min-width:861px){
+  .lead-side .swing svg{max-width:none;width:100%;height:auto}
+  .lead-side .swing{justify-content:flex-start}
+  .lead-side .swing figcaption,#swingcap{font-size:14px;line-height:1.5}
+  .lead-top .lead-copy{align-self:end}
+  .lead-odds{align-self:end}
+  .lead-cham .strip-head,.lead-side>.strip-head{min-height:30px}
+}
+@media (min-width:861px){.lead-grid,.lead-top{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)!important;column-gap:40px!important}.lead-cham{max-width:620px}#chamber{margin-inline:auto}}
