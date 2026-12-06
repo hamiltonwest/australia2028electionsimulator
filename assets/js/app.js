@@ -749,7 +749,7 @@ let PENDING=false;
 // the pop-out run button: "Run" while changes are waiting, "Run again" once a run has finished, off while one is calculating
 function sbxRunState(){const b=$('sbx-run');if(!b)return;const again=!PENDING&&!calculating&&!!R,lab=PENDING?'Run with changes':again?'Run again':'Run';
   b.disabled=!(PENDING||again);b.classList.toggle('again',again);b.setAttribute('aria-label',lab);b.title=lab;
-  b.innerHTML=again?'<span aria-hidden="true">↻</span><span>Run again</span>':'<span aria-hidden="true">▶</span><span>Run</span>';}
+  b.innerHTML=again?'<span aria-hidden="true">↻</span><span>Run</span>':'<span aria-hidden="true">▶</span><span>Run</span>';}
 function schedule(){
   PENDING=!!sandboxEdits.refresh();
   sbxRunState();

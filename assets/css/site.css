@@ -1343,3 +1343,26 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 .vtt .rst-w{display:inline-block;margin-left:4px;padding:0 6px;border-radius:9px;background:var(--ink,#1a1a1a);color:var(--paper,#f4efe4);font:600 10px/16px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;vertical-align:1px}
 
 .seat-fold>.bars+.bars{margin-top:20px}
+
+/* sandbox controls: slider and number box share a row */
+.sbx .ctl{grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:6px}
+.sbx .ctl>*{grid-column:1/-1}
+.sbx .ctl>input[type=range]{grid-column:1;align-self:center}
+.sbx .ctl>.range-editor{grid-column:2;display:flex;align-items:center;gap:4px;margin:0}
+.sbx .range-editor input[type=number]{width:4.6em;text-align:right}
+.sbx-ic{display:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+@media (max-width:700px){
+  .sbx-dock{width:44px}
+  .sbx:not([data-open="1"]) .sbx-tablabel,.sbx-quick button span:last-child{display:none}
+  .sbx:not([data-open="1"]) .sbx-ic{display:block}
+  .sbx:not([data-open="1"]) .sbx-arrow{display:none}
+  .sbx-tab{width:44px;justify-content:center;padding:11px 0}
+  .sbx-quick button{min-height:40px}
+}
+.sbx .evctl label{justify-content:flex-start;align-items:center;gap:8px}
+.sbx .evctl label .ev-on-tag{margin-left:auto}
+.sbx .range-editor input[type=number]{width:5.2em}
+/* figure tags sit on their own line above section headings, like the kickers elsewhere */
+#h-cab .fig{display:block;margin:0 0 4px}
+.cabdrop>summary{padding-top:6px}
+#h-cab+.dsub{display:block;margin-top:6px}
