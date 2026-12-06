@@ -1460,8 +1460,7 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 .swpick button.on .swl{color:var(--ink)}
 @media (max-width:420px){.swpick{gap:6px}.swpick button{padding:11px 8px 9px}.swpick .swv{font-size:16px}.swpick .swl{font-size:9.5px;letter-spacing:.05em}}
 #swarcs path{opacity:.28;transition:stroke .6s ease}
-#swingsvg.swflip #swarcs{animation:swblur .7s ease both}
-@keyframes swblur{0%{filter:blur(0);opacity:1}40%{filter:blur(7px);opacity:.55}100%{filter:blur(0);opacity:1}}
+#swaL,#swaR{transition:stroke .8s ease}
 #swingsvg.swflip .sw25{animation:swin .6s ease both}
 @keyframes swin{0%{opacity:0}100%{opacity:1}}
 @media (prefers-reduced-motion:reduce){#swingsvg.swflip #swarcs,#swingsvg.swflip .sw25{animation:none}#swarcs path{transition:none}}
@@ -1623,5 +1622,13 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 @media (max-width:860px){.chmini{flex:none;container-type:normal;padding-bottom:4px}.cm-foot{margin-top:4px}}
 .cm-sk em{font-style:normal}
 @media (max-width:860px){.cm-note{white-space:normal;font-size:.66rem}}
-/* Coalition always takes a full row, so the key does not change height when the count finishes */
-#legend>span[data-g="1"]{grid-column:1/-1}
+/* seat snapshot: top line level with the key's line, content centred between it and the section's foot */
+@media (min-width:861px){
+  .chmini{flex:none;height:var(--lgh,146px);margin-top:auto;padding:0;justify-content:center;gap:7px;container-type:size;overflow:hidden;border-top:1px solid var(--line)}
+  .lead-side{display:flex;flex-direction:column}
+  #legend{margin-top:14px}
+}
+@container (max-height:150px){.cm-note{display:none}.cm-foot{justify-content:flex-end;margin-top:0}.cm-go{min-height:26px}.cm-res{gap:4px}}
+@container (max-height:128px){.cm-res{gap:3px}.chmini .mpic.cm-pic{width:40px;height:50px}.cm-pw{width:40px}.cm-id h3{font-size:1.1rem}}
+/* How the Count Went beside How 2025 Actually Went when the seat card is wide enough */
+@container (min-width:700px){.ccpair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:start}.ccpair>:only-child{grid-column:1/-1}}

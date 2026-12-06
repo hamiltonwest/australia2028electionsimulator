@@ -1099,7 +1099,7 @@ function countHTML(i){
     const g=x.gain.map((v,j)=>[v,j]).filter(y=>y[0]>0.05).sort((p,q)=>q[0]-p[0]);
     h+=`<li><div class="cchd"><span class="ccn">${k+1}</span><span><b style="color:${cl(x.ex)}">${nm(x.ex)}</b> excluded (${x.pile.toFixed(1)})</span><small>${g.map(([v,j])=>`${nm(j)} +${v.toFixed(1)}`).join(' · ')}</small></div>${bar(x.t)}</li>`;});
   h+='</ol></details></div>';
-  return h+dopHTML(s)+vtHTML(s);}
+  return `<div class="ccpair">${h}${dopHTML(s)}</div>`+vtHTML(s);}
 let CMP=-1;
 function cmpHTML(a,b){const S_=[a,b].map(i=>{const s=D.seats[i],M=seatMargin(i),g=grpV(R.base[i],s),w=R.likely[i];return {i,s,M,g,w,mem:HELDBY[s.n]||s.mem||'—'};});
   const cell=f=>S_.map(x=>`<td>${f(x)}</td>`).join('');
@@ -1126,12 +1126,12 @@ function updateWatchedCalls() {
   });
 }
 // Click an MP on the seating chart: a compact breakdown of that seat appears under the swingometer
-let CHMINI=null;
+let CHMINI=null;{const lg=document.getElementById('legend');if(lg&&window.ResizeObserver)new ResizeObserver(()=>document.documentElement.style.setProperty('--lgh',lg.offsetHeight+'px')).observe(lg);}
 function chMini(){const box=$('chmini');if(!box)return;
   const sil='<svg viewBox="0 0 120 160" aria-hidden="true"><rect width="120" height="160" fill="#c8ccd1"/><circle cx="60" cy="60" r="26" fill="#a2a9b1"/><path d="M14 160c4-38 24-56 46-56s42 18 46 56z" fill="#a2a9b1"/></svg>';
   if(CHMINI==null||!D.seats[CHMINI]){box.className='chmini cm-empty';
     box.innerHTML=`<div class="cm-head"><div class="cm-pw"><div class="mpic cm-pic">${sil}</div></div><div class="cm-id"><h3>Select an MP</h3><span class="cm-mem">Click a seat in Fig. 1 to see who holds it, their odds and the two-candidate count in this scenario.</span></div></div>
-    <div class="cm-sk" aria-hidden="true"><span><em>Two-candidate count</em></span><i></i></div><div class="cm-foot"><span class="cm-note">Or pick a party in the key to grey out the rest</span></div>`;return;}
+    <div class="cm-sk" aria-hidden="true"><span><em>Two-candidate count</em></span><i></i></div>`;return;}
   const i=CHMINI,s=D.seats[i],pr=R.prob[i],base=R.base[i],sm=seatMargin(i),w=sm.w,hd=gOf(s),share=50+sm.m;
   const mem=HELDBY[s.n]||s.mem||'',pic=phOf(mem),ini=mem.replace(/'/g,'').split(' ').filter(Boolean).map(x=>x[0]).join('').slice(0,2);
   const lost=w!==hd,verdict=lost?`${P[w].n} gain from ${P[hd].n==='Independents'?'independent':P[hd].n}`:`${P[w].n} retain`;
@@ -2911,7 +2911,7 @@ function liveRender(){if(!REPLAY)return;const R0=REPLAY.R0;R=liveR();try{chamber
     {// odds tiles move from the pre-election chance towards the result as seats are called; a party past 76 is certain
      const c=R.likeCount,f=Math.pow(REPLAY.done.size/150,1.6),cw=c[0]>=76?'A':c[DLPI]>=76?'D':(c[1]+(SPLIT?c[NATI]:0))>=76?'C':null,fin=R0.likeCount,out=fin[0]>=76?'A':fin[DLPI]>=76?'D':(fin[1]+(SPLIT?fin[NATI]:0))>=76?'C':'H',
        pv=k=>cw?(cw===k?1:0):R0['p'+k]*(1-f)+(out===k?1:0)*f;tickTo($('pA'),pct(pv('A')));if(isLaborSplit())tickTo($('pD'),pct(pv('D')));tickTo($('pH'),pct(pv('H')));tickTo($('pC'),pct(pv('C')));}
-    $('legend').innerHTML=ORD.filter(j=>j<5||R0.likeCount[j]>0).map(j=>`<span data-g="${j}" tabindex="0" role="button" aria-pressed="${HLG===j}" class="${HLG===j?'on':''}"><i class="sw" style="background:${col(j)}"></i><span class="lgn">${P[j].n}</span><b class="num">${R.likeCount[j]}</b></span>`).join('');}finally{R=R0;}}
+    $('legend').innerHTML=ORD.filter(j=>j<5||R0.likeCount[j]>0).map(j=>`<span data-g="${j}" tabindex="0" role="button" aria-pressed="${HLG===j}" class="${HLG===j?'on':''}"><i class="sw" style="background:${col(j)}"></i><span class="lgn">${P[j].n}${j===1?' <small class="cbk">&nbsp;</small>':''}</span><b class="num">${R.likeCount[j]}</b></span>`).join('');}finally{R=R0;}}
 // when each seat is called on the night (minutes after midnight AEST): polls close by state, safe seats first, the closest last
 function callPlan(){const CL={NSW:1080,VIC:1080,QLD:1080,TAS:1080,ACT:1080,SA:1110,NT:1110,WA:1200},h=s=>{let x=0;for(const ch of s)x=(x*31+ch.charCodeAt(0))%997;return x/997;},T1=1470;
   return D.seats.map((s,i)=>{const M=seatMargin(i),m=M?M.m:0,hh=h(s.n),h2=h(s.n+'x');
