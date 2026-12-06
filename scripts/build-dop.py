@@ -4,7 +4,7 @@ Usage: pdftotext -layout each state's PDF (e.g. NSW_DistributionOfPrefsReports.p
   python3 scripts/build-dop.py <folder> assets/js/dop-2025.js
 It checks every exclusion's transferred votes against the AEC's own totals and stops if any division fails to parse."""
 import re,json,glob,sys,collections,os,subprocess
-SRC=sys.argv[1]; OUT=sys.argv[2]
+SRC=sys.argv[1]; OUT=sys.argv[2]; MISMATCH=[]
 out={}
 for f in sorted(glob.glob(SRC+'/*_DistributionOfPrefsReports.txt')):
     st=f.split('/')[-1].split('_')[0]
@@ -30,13 +30,24 @@ for f in sorted(glob.glob(SRC+'/*_DistributionOfPrefsReports.txt')):
         # surnames could contain spaces (e.g. 'VAN DER'); use party line starts instead
         pstarts=[m.start() for m in re.finditer(r'\([^)]*\)',lines[pi])]
         starts=pstarts
+        # Assign each word of the header lines to the column it starts in (the party line sits a few columns right of the names, so allow 4).
+        # A surname can be several words and can wrap onto a second line ("DE" / "LORENZO", "GALLI-" / "McROSTIE"): when a column has three
+        # lines and the second is all upper case, the first two are the surname and the third holds the given names. Otherwise line one is the surname.
+        # the party line can drift right of the names, so use the surname line's own columns when it splits cleanly into one chunk per candidate
+        ch0=[m.start() for m in re.finditer(r'\S+(?: \S+)*',lines[sep+1])]
+        if len(ch0)==len(starts): starts=ch0; TOL=2
+        else: TOL=4; MISMATCH.append(len(starts)-len(ch0))
+        cols=[[[] for _ in range(pi-sep-1)] for _ in starts]
+        for j in range(sep+1,pi):
+            for m in re.finditer(r'\S+',lines[j]):
+                k=max([i for i,s0 in enumerate(starts) if s0<=m.start()+TOL] or [0]); cols[k][j-sep-1].append(m.group())
+        isup=lambda ws: bool(ws) and all(any(c.isalpha() for c in w) and not any(c.islower() for c in (w[2:] if w.startswith('Mc') else w)) for w in ws)
+        join=lambda ws: ''.join((w if w.endswith('-') else w+' ') for w in ws).strip()
         names=[]
-        for s in starts:
-            parts=[]
-            for j in range(sep+1,pi):
-                seg=lines[j][s:s+14].strip()
-                parts.append(seg)
-            names.append(' | '.join(p for p in parts if p))
+        for ls in cols:
+            ls=[l for l in ls if l]
+            n=2 if len(ls)>=3 and isup(ls[1]) else 1
+            names.append(join([w for l in ls[:n] for w in l])+' | '+join([w for l in ls[n:] for w in l]))
         parties=re.findall(r'\(([^)]*)\)',lines[pi])
         # count rows
         ci=[j for j,l in enumerate(lines) if l.startswith('Count')][0]
