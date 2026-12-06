@@ -1530,3 +1530,32 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 .seat-result-bar{height:8px;margin:8px 0 8px}
 .seat-result-bar::after{inset-block:-4px;width:2px;margin-left:-1px;background:var(--ink)}
 .seat-margin-note{margin:0;font-size:.72rem}
+/* ---- Front page quick-start rows: a label column and an even button grid */
+.fr-quick{display:grid;gap:12px;padding:16px 0 4px}
+.frq-row{display:grid;grid-template-columns:11.5em minmax(0,1fr);align-items:center;gap:8px 16px}
+.frq-k{min-width:0;display:inline-flex;align-items:center;gap:8px}
+.frq-btns{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.frq-btns>*{min-width:0;margin:0}
+.frq-b{justify-content:flex-start;min-height:42px;width:100%;box-sizing:border-box}
+.frq-b>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frq-b.rand{justify-content:center}
+.frq-btns>:not(.frq-b):not(.sr){grid-column:span 3}
+.frq-btns>:not(.frq-b):not(.sr)>button,.frq-btns>button:not(.frq-b){width:100%;min-height:42px;box-sizing:border-box}
+@media (max-width:760px){
+  .fr-quick{gap:16px}
+  .frq-row{grid-template-columns:minmax(0,1fr);gap:8px}
+  .frq-btns{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .frq-btns>:not(.frq-b):not(.sr){grid-column:1/-1}
+}
+/* ---- Footer: disclaimer and credits side by side on wide screens, left-aligned and compact on phones */
+.sitefoot{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);column-gap:40px}
+.sitefoot>.sf-top{grid-column:1/-1}
+.sitefoot p{margin-top:12px;max-width:none}
+.sitefoot .credit{font-size:12px;line-height:1.5}
+@media (max-width:760px){
+  .sitefoot{grid-template-columns:minmax(0,1fr);text-align:left!important;font-size:13px}
+  .sitefoot p{margin:10px 0 0!important}
+  .sf-top{display:grid!important;grid-template-columns:minmax(0,1fr);justify-items:start;gap:10px}
+  .sf-nav{display:grid!important;grid-template-columns:repeat(3,auto);justify-content:start!important;gap:10px 22px!important}
+}
+@media (min-width:761px){.frq-btns{grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,1.3fr)}.frq-b{font-size:12px;padding-right:8px}.frq-b.rand{padding:4px 8px}}
