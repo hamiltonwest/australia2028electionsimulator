@@ -9,3 +9,8 @@ test('local spread scale: bounded and variance-neutral',()=>{const m=fs.readFile
 test('facts: 150 divisions with turnout, informal and candidate counts',()=>{const c={window:{}};vm.createContext(c);vm.runInContext(fs.readFileSync(__dirname+'/facts-2025.js','utf8'),c);const F=c.window.FACTS2025;
   assert.equal(Object.keys(F).length,150);for(const v of Object.values(F)){assert.ok(v.e>50000&&v.t>50&&v.t<100&&v.i>0&&v.i<25&&v.n>=3);}
   assert.equal(F.Werriwa.i,17.26);assert.equal(F.Corio.h[0],'MARLES');});
+test('late-vote model beats no adjustment on the real two-candidate counts',()=>{const CN=require('./count-night.js'),c2={window:{}};vm.createContext(c2);vm.runInContext(fs.readFileSync(__dirname+'/votetype-2025.js','utf8'),c2);
+  const VT=c2.window.VT2025,PG=a=>CN.partyGroup(a);let e0=0,e1=0,n=0;
+  for(const [k,d] of Object.entries(B)){const t=d.t,sh=a=>a[0]/(a[0]+a[1])*100,tot=[0,0];for(const x of Object.values(t)){tot[0]+=x[0];tot[1]+=x[1];}
+    const act=tot[0]/(tot[0]+tot[1])*100-sh(t.o),pred=CN.late(VT,k,PG(d.f[0][1]),PG(d.f[1][1]));e0+=act*act;e1+=(act-pred)**2;n++;}
+  assert.ok(Math.sqrt(e1/n)<0.8*Math.sqrt(e0/n),`${Math.sqrt(e1/n)} vs ${Math.sqrt(e0/n)}`);});
