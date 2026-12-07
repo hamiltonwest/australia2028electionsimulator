@@ -3971,7 +3971,7 @@ function htvOn(e,c,moved){const [L,seat]=htvOnWho(),house=true,hp=HTV_PHOTO[L],c
       <span class="on-giv">${giv}</span><h3 class="on-sur">${sur}</h3></div>
     <div class="alp-mid on-mid">${pic?`<div class="on-photo${hp&&hp.cut?' fit':''}"><img src="${pic}" alt="" decoding="async" style="object-position:${ppos}"${cr?` title="${cr}"`:''}></div>`:''}<span class="on-line"></span>
       <span class="on-seat">${seat.toUpperCase()}</span>
-      <div class="on-side"><div class="on-step"><b>Step 1</b><strong>Remember to number every box</strong></div><span class="on-badge">Number<br>every<br>box</span></div></div>${hp&&hp.cut?`<div class="on-cut" aria-hidden="true"><img src="${hp.cut}" alt="" decoding="async"></div>`:''}</div>
+      <div class="on-side"><div class="on-step"><b>Step 1</b><strong>Remember to number every box</strong></div></div></div>${hp&&hp.cut?`<div class="on-cut" aria-hidden="true"><img src="${hp.cut}" alt="" decoding="async"></div>`:''}</div>
     <div class="alp-ballot on-ballot"><p class="on-bh">House of Representatives · Division of <b>${seat}</b></p><ol>${HTV_BALLOT.map(row).join('')}</ol><p class="on-note"><i>Number the box</i> next to your One Nation candidate with a <b>1</b>, then number every other box.</p></div>
     <div class="alp-foot"><label class="htvf"><span>One Nation voters who follow the card <b>${Math.round(c.f*100)}%</b></span><input type="range" min="0" max="1" step="0.05" value="${c.f}" data-f aria-label="Share of One Nation voters who follow the card"></label>
       <div class="htvft"><button type="button" class="htvrs" ${htvEdited(e)?'':'disabled'}>Reset</button><button type="button" class="htvrn">Random order</button></div></div>

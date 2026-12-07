@@ -2088,3 +2088,4 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .htv-on .on-side .on-badge{width:60px;height:60px;font-size:.56rem}
 .htv-on .on-top .on-logo{width:104px;top:14px;right:14px}
 .on-photo.fit img,.on-cut img{width:106%;left:-3%}
+.htv-on .on-mid .on-side{justify-content:flex-start}
