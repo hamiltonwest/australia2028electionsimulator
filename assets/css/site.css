@@ -2060,3 +2060,12 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .on-photo{z-index:1;clip-path:polygon(0 4px,100% calc(4px + 58px * .62),100% 100%,0 100%)}
 .htv-on .on-mid::before{z-index:1}
 .on-hero::before{z-index:0}
+/* One Nation (decluttered): right column holds a compact Step 1 panel with the badge centred beneath it; photo and seat tag on the left */
+.on-side{position:absolute;right:10px;top:30px;bottom:10px;width:38%;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.htv-on .on-side .on-step{position:static;width:100%}
+.htv-on .on-step strong{margin:6px 8px 7px;padding:0;border:0;font-size:.66rem;line-height:1.25}
+.htv-on .on-side .on-badge{position:static;width:64px;height:64px}
+.on-photo{width:58%}
+.on-photo img{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+.on-photo{clip-path:polygon(0 4px,100% calc(4px + 58px * .58),100% 100%,0 100%)}
+.htv-on .on-mid::before{right:42%}
