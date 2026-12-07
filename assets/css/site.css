@@ -1921,3 +1921,6 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .htv-alp:not(.htv-lib) .alp-photo{height:200px}
 .htv-alp:not(.htv-lib) .alp-photo img,.htv-alp:not(.htv-lib) .alp-photo.wide img{height:270px;clip-path:ellipse(78% 200px at 50% 200px);-webkit-mask-image:linear-gradient(#000 205px,transparent 262px);mask-image:linear-gradient(#000 205px,transparent 262px)}
 .htv-alp:not(.htv-lib) .alp-photo{display:block;align-items:flex-start}
+/* Coalition Step 1 tag points down to the ballot */
+.htv-lib .lib-step{padding:8px 12px 20px;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(50% + 12px) calc(100% - 12px),50% 100%,calc(50% - 12px) calc(100% - 12px),0 calc(100% - 12px))}
+.lib-hero.hp .lib-step{bottom:6px}
