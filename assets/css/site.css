@@ -1850,3 +1850,4 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 /* Labor logo: no box, larger */
 .htv-alp .alp-logo{border:0;padding:0;width:96px;height:auto;top:10px;right:12px}
 .htv-alp .alp-logo img{width:100%;height:auto;display:block}
+.htv-alp .alp-pill{padding:7px 16px 4px 14px}
