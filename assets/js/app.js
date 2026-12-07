@@ -3913,8 +3913,8 @@ function htvAlp(e,c,moved){const L=S.ldr.Labor||'Anthony Albanese',rec=DATA.lead
       <h3 class="alp-name">${L}</h3><p class="alp-sub">Labor${seat?' for '+seat:''}</p></div>
     <div class="alp-mid">${pic?`<div class="alp-photo${ca?' wide':''}"><img src="${pic}" alt="" style="${ppos?'object-position:'+ppos:''}"></div>`:''}<div class="alp-step"><b>Step 1</b><span>House of Representatives</span><small>Clearly number <em>every box</em> exactly as shown.</small></div></div>
     <div class="alp-ballot"><h4>${(seat||'Your Electorate').toUpperCase()}</h4><small>Number every box.</small><ol>${HTV_BALLOT.map(row).join('')}</ol></div>
-    <div class="alp-foot"><label class="htvf"><span>Labor voters who follow the card <b>${Math.round(c.f*100)}%</b></span><input type="range" min="0" max="1" step="0.05" value="${c.f}" data-f aria-label="Share of Labor voters who follow the card"><small>Today’s estimate ${Math.round(HTV_F0[e]*100)}%.</small></label>
-      <div class="htvft">${htvEdited(e)?'<button type="button" class="ghost htvrs">Reset card</button>':''}</div></div>
+    <div class="alp-foot"><label class="htvf"><span>Labor voters who follow the card <b>${Math.round(c.f*100)}%</b></span><input type="range" min="0" max="1" step="0.05" value="${c.f}" data-f aria-label="Share of Labor voters who follow the card"></label>
+      <div class="htvft"><button type="button" class="htvrs" ${htvEdited(e)?'':'disabled'}>Reset</button><button type="button" class="htvrn">Random order</button></div></div>
     <p class="alp-auth">Sandbox card for this simulation · not an official Labor how-to-vote card</p></div>`;}
 function htvRender(){const box=$('htv');if(!box||!HTV_D)return;
   const bar=`<div class="htvbar" role="tablist" aria-label="Party how-to-vote cards">${HTV_G.filter(([j])=>j<4).map(([j,n])=>`<button type="button" role="tab" class="htvtab${htvEdited(j)?' ed':''}" data-e="${j}" aria-selected="${HTV_SEL===j}" style="--pc:${htvCol(j)}"><i></i>${n}</button>`).join('')}</div>`;
@@ -3923,8 +3923,8 @@ function htvRender(){const box=$('htv');if(!box||!HTV_D)return;
     if(e===0)card=htvAlp(e,c,moved);else card=`<div class="htvcard" style="--pc:${htvCol(e)}" role="tabpanel">
       <div class="htvhd"><span class="htvk">How to Vote</span><b>${htvName(e)}</b></div>
       <ol class="htvlist"><li class="htv1"><span class="htvn">1</span><span class="htvp">${htvName(e)}</span></li>${c.o.map((j,k)=>`<li style="--qc:${htvCol(j)}"><span class="htvn">${k+2}</span><span class="htvp">${htvName(j)}</span><span class="htvmv"><button type="button" data-mv="-1" data-k="${k}" ${k===0?'disabled':''} aria-label="Move ${htvName(j)} up">▲</button><button type="button" data-mv="1" data-k="${k}" ${k===c.o.length-1?'disabled':''} aria-label="Move ${htvName(j)} down">▼</button></span></li>`).join('')}</ol>
-      <label class="htvf"><span>Voters who follow the card <b>${Math.round(c.f*100)}%</b></span><input type="range" min="0" max="1" step="0.05" value="${c.f}" data-f aria-label="Share of ${htvName(e)} voters who follow the card"><small>Today’s estimate ${Math.round(HTV_F0[e]*100)}%. Higher sends more ${htvName(e)} preferences to whoever ranks highest on the card and is still in the count.</small></label>
-      <div class="htvft">${htvEdited(e)?'<button type="button" class="ghost htvrs">Reset card</button>':''}</div></div>`;}
+      <label class="htvf"><span>Voters who follow the card <b>${Math.round(c.f*100)}%</b></span><input type="range" min="0" max="1" step="0.05" value="${c.f}" data-f aria-label="Share of ${htvName(e)} voters who follow the card"></label>
+      <div class="htvft"><button type="button" class="htvrs" ${htvEdited(e)?'':'disabled'}>Reset</button><button type="button" class="htvrn">Random order</button></div></div>`;}
   htvMorph(box,bar+card);}
 // Patch the existing card in place instead of rebuilding it, so the photo, logos and slider don't reload or flicker when a number changes.
 function htvMorph(box,html){const t=document.createElement('div');t.innerHTML=html;
@@ -3945,7 +3945,8 @@ $('htv')&&$('htv').addEventListener('click',ev=>{const t=ev.target.closest('.htv
     const top=$('htv').getBoundingClientRect().top;htvSet(HTV_SEL,c);
     const fix=()=>{const dy=$('htv').getBoundingClientRect().top-top;if(Math.abs(dy)>0.5)window.scrollBy(0,dy);};fix();
     requestAnimationFrame(()=>{fix();const b=$('htv').querySelector(`[data-mv="${d}"][data-k="${k+d}"]`);if(b&&!b.disabled)b.focus({preventScroll:true});});return;}
-  if(ev.target.closest('.htvrs')&&HTV_SEL!=null){const x={...S.htv};delete x[HTV_SEL];S.htv=x;sync();schedule();}});
+  if(ev.target.closest('.htvrn')&&HTV_SEL!=null){const c=htvCard(HTV_SEL),was=c.o.join();let n=0;do{for(let i=c.o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c.o[i],c.o[j]]=[c.o[j],c.o[i]];}}while(c.o.join()===was&&++n<20);htvSet(HTV_SEL,c);return;}
+  if(ev.target.closest('.htvrs')&&!ev.target.closest('.htvrs').disabled&&HTV_SEL!=null){const x={...S.htv};delete x[HTV_SEL];S.htv=x;sync();schedule();}});
 $('htv')&&$('htv').addEventListener('input',ev=>{if(!ev.target.matches('[data-f]')||HTV_SEL==null)return;const c=htvCard(HTV_SEL);c.f=+ev.target.value;
   const lbl=ev.target.closest('.htvf').querySelector('b');if(lbl)lbl.textContent=Math.round(c.f*100)+'%';S.htv={...(S.htv||{}),[HTV_SEL]:c};schedule();});
 $('htv')&&$('htv').addEventListener('change',ev=>{if(ev.target.matches('[data-f]'))sync();});

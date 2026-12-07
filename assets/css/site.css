@@ -1835,3 +1835,13 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .htv-alp .alp-mid{position:relative;z-index:0}
 .htv-alp .alp-step,.htv-alp .alp-photo.wide+.alp-step{position:absolute;right:12px;bottom:18px;width:52%;margin:0;z-index:1}
 .htvft{justify-content:flex-end}.htvft:empty{display:none}
+/* Reset / Random order: same size, centred under the card */
+.htvft{display:flex;justify-content:center;gap:10px;padding:0 14px 14px}
+.htvft:empty{display:block}
+.htvft button{flex:1 1 0;max-width:150px;padding:8px 6px;font:700 .72rem/1 var(--body);text-transform:uppercase;letter-spacing:.04em;border:1px solid var(--line,#ccc);border-radius:3px;background:transparent;color:inherit;cursor:pointer;text-align:center}
+.htvft button:hover:not(:disabled){border-color:var(--pc,currentColor);color:var(--pc,currentColor)}
+.htvft button:disabled{opacity:.35;cursor:default}
+.htv-alp .htvft{padding:2px 12px 12px}
+.htv-alp .htvft button{font:800 .72rem/1 var(--alpf);letter-spacing:.03em;color:#1d1b1b;border:1.5px solid #1d1b1b;border-radius:2px;background:rgba(255,255,255,.55);padding:9px 6px}
+.htv-alp .htvft button:hover:not(:disabled){border-color:var(--r);color:var(--r)}
+.htvft button{flex:none;width:132px;max-width:none}
