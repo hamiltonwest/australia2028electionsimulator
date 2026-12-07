@@ -1639,6 +1639,8 @@ function renderArticle(){
   const wsw=(v,link)=>`${TRI(v>=0)} ${Math.abs(v*100).toFixed(2)} ${link?lk('pp','Percentage point'):'pp'}`;
   const tppCell=(j,swing,first)=>{if(j!==tppTm[0]&&j!==tppTm[1])return '';const v=j===tppTm[0]?tppA:100-tppA;if(!swing)return v>=50?`<b>${v.toFixed(2)}%</b>`:`${v.toFixed(2)}%`;
     if(!((tppTm[0]===0&&tppTm[1]===1)||(tppTm[0]===1&&tppTm[1]===0))||isLaborSplit())return '';const d=(j===0?v-TPP25:v-(100-TPP25))/100;return wsw(d,first);};
+  // TPP only where it is well defined: not after a Labor split; the swing only for a Labor v Coalition contest (the 2025 baseline)
+  const tppSwingOK=(tppTm[0]===0&&tppTm[1]===1)||(tppTm[0]===1&&tppTm[1]===0);
   const WIN=[...P.map((_,k)=>k)].filter(k=>k!==4).sort((a,b)=>boxCount(b)-boxCount(a))[0], B=(j,x)=>j===WIN?`<b>${x}</b>`:x;
   const ROWS=[['Leader',boxLeader],['Party',j=>alliance&&j===allianceGroup?lk('Progressive–Community Alliance','Teal independents'):lk(P[j].ab==='AFP'?'Federation Party':P[j].n,P[j].n)],['Leader&nbsp;since',j=>alliance&&j===allianceGroup?TODAY:wSince(j)],["Leader’s&nbsp;seat",boxSeat],
     ['Last&nbsp;election',j=>{if(alliance&&j===allianceGroup)return '<i>New alliance</i>';const w=wLast(j);return /seats?$/.test(w)?`${w}, ${(boxVote(DATA.prim25,j)*100).toFixed(2)}%`:w;}],['Seats&nbsp;before',boxCurrent],
@@ -1651,7 +1653,7 @@ function renderArticle(){
       const cols=g.concat(new Array(n-g.length).fill(-1)),has=ROWS.length&&g.some(j=>j===tppTm[0]||j===tppTm[1]);
       return (gi?`<tr><td colspan="${n+1}"><hr></td></tr>`:'')
       +`<tr><td></td>${cols.map(j=>j<0?'<td></td>':`<td class="wpic" style="border-bottom:6px solid ${j===4?'#888888':alliance&&j===allianceGroup?allianceColour:col(j)}">${boxPic(j)}</td>`).join('')}</tr>`
-      +ROWS.filter(([lab])=>!/TPP/.test(lab)||has).map(([lab,f])=>`<tr><th>${lab}</th>${cols.map((j,k)=>j<0?'<td></td>':`<td>${f(j,gi===0?k:-1)}</td>`).join('')}</tr>`).join('');}).join('')}</tbody></table></td></tr>`;
+      +ROWS.filter(([lab])=>!/TPP/.test(lab)||(has&&!isLaborSplit()&&(!/swing/.test(lab)||tppSwingOK))).map(([lab,f])=>`<tr><th>${lab}</th>${cols.map((j,k)=>j<0?'<td></td>':`<td>${f(j,gi===0?k:-1)}</td>`).join('')}</tr>`).join('');}).join('')}</tbody></table></td></tr>`;
   // columns follow the projection: most projected seats first (ties: projected vote), any party winning a seat or
   // holding one now is shown, independents always last
   const shown=P.map((_,j)=>j).filter(j=>j!==4&&(!alliance||j!==2)&&(j<4||c[j]>0||DATA.current[j]>0));
