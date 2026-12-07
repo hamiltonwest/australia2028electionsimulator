@@ -1182,7 +1182,7 @@ function updateWatchedCalls() {
 // Click an MP on the seating chart: a compact breakdown of that seat appears under the swingometer
 let CHMINI=null,CMPREV=null;{const lg=document.getElementById('legend');if(lg&&window.ResizeObserver){const fit=()=>{const st=document.documentElement.style,pn=document.querySelector('.panel.lead'),nx=pn&&pn.nextElementSibling;st.setProperty('--lgh',lg.offsetHeight+'px');if(nx&&lg.offsetHeight){const d=Math.round(nx.getBoundingClientRect().top-lg.getBoundingClientRect().bottom);if(d>=0&&d<120)st.setProperty('--cmx',d+'px');}};new ResizeObserver(fit).observe(lg);addEventListener('resize',fit);addEventListener('load',fit);}}
 function chMini(){const box=$('chmini');if(!box)return;
-  const sil='<svg viewBox="0 0 120 160" aria-hidden="true"><rect width="120" height="160" fill="#c8ccd1"/><circle cx="60" cy="60" r="26" fill="#a2a9b1"/><path d="M14 160c4-38 24-56 46-56s42 18 46 56z" fill="#a2a9b1"/></svg>';
+  const sil='<img src="assets/img/portrait-placeholder.png" alt="" decoding="async">';
   if(CHMINI==null||!D.seats[CHMINI]){box.className='chmini cm-empty';box.dataset.anim='in';CMPREV=null;
     box.innerHTML=`<div class="cm-head cm-a"><div class="cm-pw"><div class="mpic cm-pic">${sil}</div></div><div class="cm-id"><h3>Select an MP</h3><span class="cm-mem">Click a seat in Fig. 1 to see who holds it, their odds and the two-candidate count in this scenario.</span></div></div>
     <div class="cm-res cm-b"><div class="cm-two"><span>Two-candidate count</span></div><div class="seat-result-bar" aria-hidden="true" style="background:var(--line)"><i style="width:50%;background:var(--line)"></i></div></div>
