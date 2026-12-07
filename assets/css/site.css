@@ -2103,3 +2103,12 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .on-line{clip-path:polygon(0 37px,100% -1px,100% 4px,0 42px)}
 .htv-on .on-mid .on-side{top:16px}
 .htv-alp .alp-mini.on-mini{height:22px;margin-right:4px}
+/* One Nation: slope lifted to sit just under the name — the slope, photo and line are now placed against the whole masthead+photo block */
+.htv-on .alp-mid.on-mid{position:static;overflow:visible}
+.htv-on .on-mid::after{display:none}
+.on-photo.fit{top:0;bottom:0;height:auto;clip-path:polygon(0 104px,100% 62px,100% 100%,0 100%)}
+.on-line{top:0;height:120px;clip-path:polygon(0 101px,100% 59px,100% 64px,0 106px)}
+.on-cut{height:100%}
+.htv-on .on-mid .on-side{top:78px;bottom:auto}
+.htv-on .on-top .on-logo{width:90px;top:14px}
+.htv-alp .alp-mini.on-mini{height:16px}
