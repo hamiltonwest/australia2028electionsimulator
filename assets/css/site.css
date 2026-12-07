@@ -1989,3 +1989,7 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .grn-name{font-size:2.75rem;margin-left:0;padding:10px 16px 8px;max-width:66%;box-shadow:-40px 0 0 #fff}
 .grn-name.long{font-size:2.2rem;padding:10px 14px 8px}
 .grn-for{margin-left:0;padding:7px 16px 6px;font-size:1.2rem;box-shadow:-40px 0 0 var(--r)}
+/* Coalition card: slogan over the photo, above the Step 1 tag; lighter blue fade so more of Taylor's face shows */
+.lib-slogan{position:absolute;right:10px;bottom:86px;width:46%;margin:0;color:#fff;font:700 1.12rem/1.08 Georgia,"Times New Roman",serif;text-shadow:0 1px 6px rgba(10,30,80,.7),0 0 2px rgba(10,30,80,.6);z-index:1}
+.lib-slogan span{display:block;margin-top:5px;font:600 .7rem/1.25 var(--alpf);text-shadow:0 1px 4px rgba(10,30,80,.8)}
+.lib-hero.hp::before{background:linear-gradient(180deg,rgba(24,70,158,1) 0%,rgba(26,74,160,.88) 14%,rgba(28,79,160,.45) 27%,rgba(28,79,160,.12) 38%,rgba(28,79,160,0) 48%,rgba(28,79,160,0) 100%),linear-gradient(270deg,rgba(18,50,120,.55) 0%,rgba(18,50,120,0) 50%)}
