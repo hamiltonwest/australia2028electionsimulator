@@ -1266,7 +1266,7 @@ function chamber(){
   // fixed chamber of 150 places: the Speaker plus 149 seats laid along one path (government bench left to right,
   // round the curve, opposition bench right to left). Government fills from its start, opposition from its end,
   // crossbench in between, so the government can roll round the curve and the places never move.
-  const c=R.likeCount.slice(), sz=11, st=14.5, gap=26, rows=5, cols=8, ARC=[8,11,14,17,19];
+  const c=R.likeCount.slice(), sz=11, st=14.5, gap=26, rows=5, cols=8, ARC=[8,11,13,16,19];
   // independents (and non-affiliated MPs) are never drawn as the government or the opposition, however many seats
   // they hold: they always sit on the crossbench, and the largest parties take the two benches instead
   let {gov,opp}=govSides();
@@ -1275,7 +1275,7 @@ function chamber(){
    if(!ok(gov)){gov=rk[0];if(!ok(opp)||opp===gov)opp=rk.find(j=>j!==gov);}
    else if(!ok(opp))opp=rk.find(j=>j!==gov);}
   const cross=P.map((_,j)=>j).filter(j=>j!==gov&&j!==opp);
-  const govN=c[gov]-1, oppN=c[opp], crossSeats=[]; cross.forEach(j=>{for(let k=0;k<c[j];k++) crossSeats.push(j);});
+  const govN=Math.max(0,c[gov]-2), oppN=Math.max(0,c[opp]-1), crossSeats=[]; cross.forEach(j=>{for(let k=0;k<c[j];k++) crossSeats.push(j);});
   const x0=58, benchEnd=x0+cols*st+Math.floor((cols-1)/4)*5, cx=benchEnd+4, cy=gap+rows*st+30;
   const colX=k=>x0+k*st+Math.floor(k/4)*5;
   const path=[];
@@ -1285,6 +1285,8 @@ function chamber(){
   for(let k=cols-1;k>=0;k--)for(let r=0;r<rows;r++)path.push([colX(k),cy-gap-sz-r*st]);
   const sq=[], fills=[]; const put=(p,j)=>{sq.push(`<rect class="chs" x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" width="${sz}" height="${sz}" rx="2"/>`);fills.push(j<0?(REPLAY?'url(#chhatch)':'var(--empty)'):col(j));};
   put([18,cy-sz/2],c[gov]>0?gov:-1);   // the Speaker comes from the governing side
+  // the two leaders sit apart from their benches, facing each other across the dispatch boxes
+  const tx=colX(3)+sz/2;put([tx-sz/2,cy+7],c[gov]>1?gov:-1);put([tx-sz/2,cy-7-sz],c[opp]>0?opp:-1);
   const fill=new Array(path.length).fill(-1);
   for(let k=0;k<govN&&k<path.length;k++)fill[k]=gov;
   for(let k=0;k<oppN;k++){const q=path.length-1-k;if(q>=0&&fill[q]<0)fill[q]=opp;}
@@ -1292,23 +1294,27 @@ function chamber(){
   let q=govN; crossSeats.forEach(j=>{while(q<path.length&&fill[q]>=0)q++; if(q<path.length)fill[q++]=j;});
   path.forEach((p,k)=>put(p,fill[k]));
   // who sits where: frontbenchers along the front row nearest the Speaker and the table (leaders first), backbenchers behind by state
-  const seatAt=new Array(path.length+1).fill(-1);
+  const seatAt=new Array(path.length+3).fill(-1);
   {const NB=40,PL=path.length,STO=['NSW','VIC','QLD','WA','SA','TAS','ACT','NT'];
    // as in the real chamber, the leaders face each other across the dispatch boxes at the middle of the table, the frontbench spreading out from them on both sides
-   const CO=[3,4,2,5,1,6,0,7],posPri=(q,j)=>{if(q<NB)return (q%5)*100+CO.indexOf(Math.floor(q/5));if(q>=PL-NB){const o=q-(PL-NB);return (o%5)*100+CO.indexOf(cols-1-Math.floor(o/5));}return 1000+(j===opp?PL-q:q);};
+   // the front two rows fill outwards from the dispatch box; the back three rows fill column by column away from the Speaker, so a party bloc (the Nationals) ends up seated together
+   const CO=[3,4,2,5,1,6,0,7],bp=(r,k)=>r<2?r*100+CO.indexOf(k):200+k*10+r,posPri=(q,j)=>{if(q<NB)return bp(q%5,Math.floor(q/5));if(q>=PL-NB){const o=q-(PL-NB);return bp(o%5,cols-1-Math.floor(o/5));}return 1000+(j===opp?PL-q:q);};
    const LDRS=new Set(Object.values(S.ldr||{}));
    // who leads in the House when the party leader is not there (a senator, or lost their seat): deputies and the party’s senior MP
    const HDEP=new Set(['Richard Marles','Andrew Hastie','Barnaby Joyce','Darren Chester','Allegra Spender','Bob Katter','Rebekha Sharkie','Elizabeth Watson-Brown']);
    const rankOf=i=>{const s=D.seats[i],mn=HELDBY[s.n]||s.mem||'',holds=R.likely[i]===gOf(s);
      if(holds){if(S.ldr&&S.ldr[P[R.likely[i]].n]===mn)return -2;if(LDRS.has(mn))return -1;if(HDEP.has(mn))return -0.5;let k=CABINET.findIndex(r=>r[0]===mn);if(k>=0)return k;k=SHADOW.findIndex(r=>r[0]===mn);if(k>=0)return k;}
-     return 100+STO.indexOf(s.st)*200+(holds?0:100);};
+     // backbench: Coalition MPs sit by party (Liberal, CLP, LNP, then the Nationals as one block), everyone else by state
+     const sub=coaSub(s,R.likely[i],R.base[i]),sk=sub?['LIB','CLP','LNP','NAT'].indexOf(sub):0;
+     return 100+sk*2000+STO.indexOf(s.st)*200+(holds?0:100);};
    const done=i=>!REPLAY||REPLAY.done.has(i);
    const mine=j=>D.seats.map((_,i)=>i).filter(i=>R.likely[i]===j&&done(i)).sort((a,b)=>rankOf(a)-rankOf(b)||D.seats[a].n.localeCompare(D.seats[b].n));
    const groups=[...new Set(fill.filter(j=>j>=0))];
    groups.forEach(j=>{let ss=mine(j);
      if(j===gov&&ss.length){let sp=ss.findIndex(i=>D.seats[i].n==='Oxley');if(sp<0)sp=ss.length-1;seatAt[0]=ss[sp];ss.splice(sp,1);}
+     if((j===gov||j===opp)&&ss.length)seatAt[j===gov?1:2]=ss.shift();
      const qs=fill.map((f,q)=>f===j?q:-1).filter(q=>q>=0).sort((a,b)=>posPri(a,j)-posPri(b,j));
-     qs.forEach((q,k)=>{seatAt[q+1]=ss[k]!=null?ss[k]:-1;});});}
+     qs.forEach((q,k)=>{seatAt[q+3]=ss[k]!=null?ss[k]:-1;});});}
   const rowsA=ARC.length;
   const W=cx+gap+rowsA*st+10, H=cy*2;
   const lbl=(t,x,y,a)=>`<text x="${x}" y="${y}" font-size="11" fill="currentColor" font-family="var(--body)"${a?` text-anchor="${a}"`:''}>${t}</text>`;
@@ -1326,8 +1332,8 @@ function chamber(){
   rects.forEach((el,k)=>{const f=fills[k];if(prev[k]!==f){el.style.transitionDelay=(ANIM&&prev.length?Math.min(k*4,500):0)+'ms';el.style.fill=f;}});
   ch._fills=fills;
   if(HLG!=null){rects.forEach(e=>e.classList.toggle('hlon',e.dataset.i>=0&&hlMatch(+e.dataset.i)));ch.classList.add('hl');}else ch.classList.remove('hl');
-  const tx=colX(3)+sz/2,tw=st*4.6;
-  ch.querySelector('#chlab').innerHTML=`<g class="chtable" aria-hidden="true"><rect x="${(tx-tw/2).toFixed(1)}" y="${cy-11}" width="${tw.toFixed(1)}" height="22" rx="1.5"/><rect class="dbx" x="${tx-5}" y="${cy-9}" width="10" height="3.5"/><rect class="dbx" x="${tx-5}" y="${cy+5.5}" width="10" height="3.5"/></g>`+lbl('Speaker',23,cy+22,'middle')
+  const tw=st*4.6;
+  ch.querySelector('#chlab').innerHTML=`<g class="chtable" aria-hidden="true"><rect x="${(tx-tw/2).toFixed(1)}" y="${cy-4}" width="${tw.toFixed(1)}" height="8" rx="1"/><rect class="dbx" x="${tx-6}" y="${cy-3}" width="12" height="2"/><rect class="dbx" x="${tx-6}" y="${cy+1}" width="12" height="2"/></g>`+lbl('Speaker',23,cy+22,'middle')
     +lbl(c[gov]>0?'Government: '+P[gov].n+' '+c[gov]:'Government',x0,cy+gap+rows*st+14)+lbl(c[opp]>0?'Opposition: '+P[opp].n+' '+c[opp]:'Opposition',x0,cy-gap-rows*st-6)
     +lbl('Crossbench '+crossSeats.length,cx+gap+rowsA*st+6,cy+4,'start');
   $('chamber').setAttribute('viewBox',`0 0 ${(cx+gap+rowsA*st+86).toFixed(0)} ${H.toFixed(0)}`);
