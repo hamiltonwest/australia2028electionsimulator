@@ -321,10 +321,11 @@
     const RG = S.regFlows === false ? {} : { 'Inner Metro': [0.04, 0.05, -0.06], 'Outer Metro': [0, -0.015, -0.02], 'Provincial': [0.015, -0.01, 0.03], 'Rural': [-0.01, -0.01, 0.06] };
     const cl = v => Math.min(0.97, Math.max(0.03, v)), on0 = D.MC[3][1] / (D.MC[3][0] + D.MC[3][1]), g0 = D.MC[2][0] / (D.MC[2][0] + D.MC[2][1] + D.MC[2][3]);
     const DV = {}; Object.entries(RG).forEach(([k, a]) => { DV[k] = adjustFlows(D, { onCoa: cl(on0 + a[0]), grnAlp: cl(g0 + a[1]), lg: D.lgShift || 0 }); });
-    // each seat's own lean from the AEC's 2025 flow of preferences by polling place (s.lf, Labor v Coalition finals only), given half weight
-    // against the seat-type figure: it cuts the 2025 final-count error in those seats from 0.93 to 0.76 points, but one election may overstate how local it is
-    const SLW = 0.5, DSL = S.regFlows === false || S.seatFlows === false || S.historicalYear ? null : D.seats.map(s => { if (!s.lf) return null; const r = RG[s.rg] || [0, 0];
-      const on = s.lf[1] == null ? r[0] : (1 - SLW) * r[0] + SLW * s.lf[1] / 1000, g = s.lf[0] == null ? r[1] : (1 - SLW) * r[1] + SLW * s.lf[0] / 1000;
+    // each seat's own lean from the AEC's 2025 flow of preferences by polling place (s.lf, Labor v Coalition finals only), weighted against the seat-type figure.
+    // The weights come from how far a seat's lean in 2022 carried into 2025 (112 and 109 Labor v Coalition seats in both): Greens to Labor correlation 0.69, slope 0.78,
+    // so three-quarters weight; One Nation to the Coalition correlation 0.43, slope 0.33, so a quarter. Predicting each 2025 lean from 2022 at these weights beats the seat-type figure alone
+    const SLG = 0.75, SLO = 0.25, DSL = S.regFlows === false || S.seatFlows === false || S.historicalYear ? null : D.seats.map(s => { if (!s.lf) return null; const r = RG[s.rg] || [0, 0];
+      const on = s.lf[1] == null ? r[0] : (1 - SLO) * r[0] + SLO * s.lf[1] / 1000, g = s.lf[0] == null ? r[1] : (1 - SLG) * r[1] + SLG * s.lf[0] / 1000;
       return adjustFlows(D, { onCoa: cl(on0 + on), grnAlp: cl(g0 + g), lg: D.lgShift || 0 }); });
     const Dof = s => (DSL && DSL[s.i]) || DV[s.rg] || D, dON = s => (RG[s.rg] ? RG[s.rg][2] : 0);
     const tf = Math.min(1.5, Math.max(0.6, Math.sqrt((Math.max(0, S.days) + 90) / 455)));

@@ -26,7 +26,7 @@ test('seat preference leans keep the 2025 final-count error at or below the seat
   const cl = v => Math.min(0.97, Math.max(0.03, v)), on0 = D.MC[3][1] / (D.MC[3][0] + D.MC[3][1]), g0 = D.MC[2][0] / (D.MC[2][0] + D.MC[2][1] + D.MC[2][3]);
   const mae = lean => { let a = 0, n = 0; D.seats.forEach(s => {
     const k = s.n === "O'Donoghue" ? 'Grey' : s.n, q = DOP[k], lf = FL[k] && FL[k].lf; if (!lf) return; const r = RG[s.rg] || [0, 0];
-    const on = lean && lf[1] != null ? 0.5 * r[0] + 0.5 * lf[1] / 1000 : r[0], g = lean && lf[0] != null ? 0.5 * r[1] + 0.5 * lf[0] / 1000 : r[1];
+    const on = lean && lf[1] != null ? 0.75 * r[0] + 0.25 * lf[1] / 1000 : r[0], g = lean && lf[0] != null ? 0.25 * r[1] + 0.75 * lf[0] / 1000 : r[1];
     const c = engine.count(s.b, s.lead, s.k, engine.adjustFlows(D, { onCoa: cl(on0 + on), grnAlp: cl(g0 + g), lg: D.lgShift || 0 }), { coaON: D.coaON, dCoa: 0, dLG: 0 }, false, s.lc);
     const fin = [q.w, q.r].map(j => ({ c: cls(q.c[j][1]), v: q.t[[q.w, q.r].indexOf(j)] }));
     const hc = c.hi >= 4 ? 4 : c.hi, m = fin.find(x => x.c === hc); if (!m) return;
