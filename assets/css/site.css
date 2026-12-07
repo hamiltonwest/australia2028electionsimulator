@@ -1834,3 +1834,4 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .htv-alp .alp-photo::before{content:'';position:absolute;left:0;right:0;top:-6px;height:206px;background:#f8c9c4;clip-path:ellipse(78% 100% at 50% 100%);z-index:-1}
 .htv-alp .alp-mid{position:relative;z-index:0}
 .htv-alp .alp-step,.htv-alp .alp-photo.wide+.alp-step{position:absolute;right:12px;bottom:18px;width:52%;margin:0;z-index:1}
+.htvft{justify-content:flex-end}.htvft:empty{display:none}
