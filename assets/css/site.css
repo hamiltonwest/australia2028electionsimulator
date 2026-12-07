@@ -2445,3 +2445,23 @@ nav.mast-nav[aria-label="On this page"] a{display:inline-flex;align-items:center
 .news-share .ns-dis{font-weight:600}
 .news-rel{margin:18px 0 6px}.news-rel h4{margin:0 0 10px;font-size:17px;font-weight:800}
 .news-rel>div{display:flex;flex-wrap:wrap;gap:8px}
+/* XYZ News type, from ABC News' own Typography classes on the saved article (phone / desktop ≥48em):
+   headline serif bold 24px → 32/40; byline and timestamp 12px; caption 12/20; In short heading 20/24 black → 32/40;
+   subheadings sans bold 20/24 → 32/40; body 16/24 with 1rem between paragraphs; Related topics heading 16/24 bold */
+.news .news-h{font-weight:700;font-size:24px;line-height:1.25;letter-spacing:0;margin:0 0 12px}
+.news .news-by{font-size:12px;line-height:24px;margin:0 0 6px}
+.news .news-by .nb-av{width:24px;height:24px;font-size:10px}
+.news .news-topic{margin:4px 0 8px}
+.news .news-topic>span:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.news .news-time{font-size:12px;line-height:20px;margin:0 0 16px}
+.news .news-fig figcaption{font-size:12px;line-height:20px;padding:8px 0}
+.news .news-short .ns-h{font-size:20px;line-height:24px;font-weight:800;margin:0 0 8px}
+.news .news-short .ns-h:not(:first-child){margin-top:16px}
+.news .news-p{font-size:16px;line-height:24px;margin:0 0 1rem}
+.news .news-sub{font-family:var(--news-sans,inherit);font-weight:700;font-size:20px;line-height:24px;margin:24px 0 8px}
+.news .news-rel h4{font-size:16px;line-height:24px;font-weight:700}
+@media (min-width:48em){
+  .news .news-h{font-size:32px;line-height:40px}
+  .news .news-short .ns-h{font-size:32px;line-height:40px}
+  .news .news-sub{font-size:32px;line-height:40px}
+}
