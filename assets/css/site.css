@@ -2415,3 +2415,13 @@ nav.mast-nav[aria-label="On this page"] a{display:inline-flex;align-items:center
 .infobox .ibenr>b{text-align:left;padding-left:8px;font-weight:700}
 .infobox .ibenr>span{text-align:center;padding:0 6px 0 3px}
 .infobox .ibblk tr.ibbar td{padding-top:0}.infobox .ibblk tr.ibpic td{padding-bottom:0}.infobox .ibblk tr.ibpic .portrait{display:block;margin-bottom:0}
+/* infobox type, as on Wikipedia: mobile (Minerva) system font at 14px; desktop (Vector) sans-serif at 88% of 14px; title 125% bold; nothing inside sets its own size */
+.infobox{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Lato,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5}
+@media (min-width:721px){.infobox{font-family:Arial,"Helvetica Neue",Helvetica,"Liberation Sans",sans-serif;font-size:12.32px}}
+.infobox *:not(.ibtitle):not(.indtxt):not(small){font-size:inherit;font-family:inherit;letter-spacing:normal}
+.infobox th.ibtitle,.infobox .ibtitle{font-size:125%;font-weight:700;line-height:1.5}
+.infobox th.ibsen{font-size:100%;font-weight:700}
+.infobox small{font-size:100%}
+.infobox .pmp{font-size:inherit;color:#54595d}
+.infobox .stdy{font-size:inherit}
+.infobox .ibblk th.rl,.infobox .ibblk td{vertical-align:top}.infobox .ibblk tr.ibpic td{vertical-align:bottom}

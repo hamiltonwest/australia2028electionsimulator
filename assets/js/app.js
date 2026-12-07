@@ -4077,7 +4077,7 @@ $('htv')&&['pointerover','touchstart','focusin'].forEach(t=>$('htv').addEventLis
 const IBDL_CSS=`
 .ibshot{width:470px;background:#fff;padding:0}
 .ibshot *{box-sizing:border-box;animation:none!important;transition:none!important}
-.ibshot table.infobox{width:100%;border:1px solid #a2a9b1;background:#f8f9fa;color:#202122;font:12.32px/1.5 Arial,"Helvetica Neue",Helvetica,sans-serif;border-collapse:separate;border-spacing:0;padding:3px;table-layout:fixed;margin:0}
+.ibshot table.infobox{width:100%;border:1px solid #a2a9b1;background:#f8f9fa;color:#202122;font:12.32px/1.5 Arial,"Helvetica Neue",Helvetica,"Liberation Sans",sans-serif;border-collapse:separate;border-spacing:0;padding:3px;table-layout:fixed;margin:0}
 .ibshot td,.ibshot th{padding:2px 3px;text-align:center;vertical-align:top;color:#202122;font:inherit;border:0;background:none;letter-spacing:normal;text-transform:none}
 .ibshot a,.ibshot .lk,.ibshot .pollink{color:#3366cc;text-decoration:none}
 .ibshot b,.ibshot strong{font-weight:700}
