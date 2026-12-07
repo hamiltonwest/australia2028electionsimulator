@@ -1907,3 +1907,5 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .lib-hero.hp .lib-step{left:auto;right:10px;top:auto;bottom:16px;transform:none;width:44%}
 .lib-hero-img{object-position:50% 0%}
 .lib-hero.hp::before{background:linear-gradient(180deg,rgba(26,74,158,.95) 0%,rgba(28,79,160,.78) 14%,rgba(28,79,160,.25) 32%,rgba(28,79,160,0) 50%,rgba(28,79,160,0) 78%,rgba(22,63,133,.5) 100%)}
+/* Taylor photo: fixed zoom anchored bottom-left, so he sits low on the left with the trees above and to the right */
+.lib-hero.hp .lib-hero-img{inset:auto;left:-42%;bottom:0;width:156%;height:auto;object-fit:fill}
