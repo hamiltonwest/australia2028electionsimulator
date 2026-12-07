@@ -2162,3 +2162,9 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .htv-alp:not(.htv-lib) .alp-step.alp-step b{font-size:1.02rem;top:-19px}
 .htv-alp:not(.htv-lib) .alp-mid .alp-photo.wide+.alp-step.alp-step,.htv-alp:not(.htv-lib) .alp-mid .alp-step.alp-step{bottom:1px;padding-bottom:16px}
 .htv-alp:not(.htv-lib) .alp-step.alp-step::before{clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),50% 100%,0 calc(100% - 12px))}
+/* Labor Step 1: half width, from the middle of the card to its right edge */
+.htv-alp:not(.htv-lib) .alp-mid .alp-photo.wide+.alp-step.alp-step,.htv-alp:not(.htv-lib) .alp-mid .alp-step.alp-step{left:50%;right:10px;padding:5px 7px 16px}
+.htv-alp:not(.htv-lib) .alp-step.alp-step span{font-size:.76rem;line-height:1.1}
+.htv-alp:not(.htv-lib) .alp-step.alp-step small{white-space:normal;font-size:.6rem;line-height:1.2;margin-top:2px}
+.htv-alp:not(.htv-lib) .alp-step.alp-step b{font-size:.92rem;top:-17px;padding:4px 12px 1px}
+.htv-alp:not(.htv-lib) .alp-step.alp-step::before{clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),50% 100%,0 calc(100% - 9px))}
