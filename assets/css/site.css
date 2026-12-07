@@ -1929,3 +1929,10 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 /* Labor card: no pale pink rim on the arch, red meets the photo directly */
 .htv-alp:not(.htv-lib) .alp-photo::before{display:none}
 .lib-hero.hp .lib-hero-img{transform:translateY(calc(25.06% - 56px))}
+/* Labor card: smaller Step 1 tag, tucked into the lower right so Albo can sit centred */
+.htv-alp:not(.htv-lib) .alp-step{width:40%;right:8px;bottom:12px;padding:6px 8px 7px}
+.htv-alp:not(.htv-lib) .alp-step b{font-size:.74rem;top:-12px;padding:2px 8px 1px}
+.htv-alp:not(.htv-lib) .alp-step span{font-size:.66rem;margin-top:2px}
+.htv-alp:not(.htv-lib) .alp-step small{font-size:.56rem}
+.htv-alp:not(.htv-lib) .alp-step::after{bottom:-6px;margin-left:-6px;border-width:6px}
+.htv-alp:not(.htv-lib) .alp-photo.wide+.alp-step,.htv-alp:not(.htv-lib) .alp-mid .alp-step{width:36%;right:8px;bottom:12px}
