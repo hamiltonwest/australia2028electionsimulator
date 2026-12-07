@@ -3919,7 +3919,7 @@ function htvAlp(e,c,moved){const L=S.ldr.Labor||'Anthony Albanese',rec=DATA.lead
 // Coalition card, styled after a Victorian Liberal card: blue backdrop, the candidate's name in big white capitals, "How to vote Liberal in <seat>" with a
 // ballot-box icon, a yellow arrow "Step 1" tag and a pale green ballot panel. Same blocks and sizes as the Labor card so the two line up.
 // Campaign photos for the how-to-vote cards (solo, outdoor shots like the ones parties print). Credit shown as the image's tooltip.
-const HTV_PHOTO={'Angus Taylor':{src:'assets/img/htv/angus-taylor.webp',credit:'Photo: NSW Liberal Party (nswliberal.org.au/angus-taylor/meet-angus) · Supplied by the site owner · Edit: resized'}};
+const HTV_PHOTO={'Angus Taylor':{src:'assets/img/htv/angus-taylor.webp',credit:'Photo: Not credited by the source · Source: NSW Liberal Party (nswliberal.org.au/angus-taylor/meet-angus) · Licence: Not stated · Edit: resized'}};
 const HTV_BOXSVG='<svg viewBox="0 0 48 40" aria-hidden="true"><path d="M4 20h40v18H4z M4 20l6-8h28l6 8 M18 6l12-4 4 12-12 4z M15 26h18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>';
 function htvLib(e,c,moved){const L=S.ldr.Coalition||'Angus Taylor',rec=DATA.leaders.find(l=>l.name===L&&l.party==='Coalition'),seat=rec&&rec.seat&&!/Senat/.test(rec.seat)?rec.seat.replace(/\s*\(.*\)$/,''):'',
     nat=DATA.leaders.some(l=>l.party==='Nationals'&&l.name===L),pn=nat?'Nationals':'Liberal',hp=HTV_PHOTO[L],pic=hp?hp.src:(phOf(L)||(window.CARD_ART&&CARD_ART[L]&&CARD_ART[L].src)),ppos='',
@@ -3927,9 +3927,9 @@ function htvLib(e,c,moved){const L=S.ldr.Coalition||'Angus Taylor',rec=DATA.lead
   const row=j=>{if(j===e)return `<li class="alp-me"><span class="alp-box">1</span><span class="alp-cand"><b>${sur}</b>, ${giv}<small>${pn.toUpperCase()}</small></span><img class="alp-mini lib-mini" src="assets/img/logo-lib.png" alt=""></li>`;
     const k=c.o.indexOf(j);return `<li style="--qc:${htvCol(j)}"><span class="alp-box">${k+2}</span><span class="alp-cand">${HTV_BN[j]}</span><span class="htvmv"><button type="button" data-mv="-1" data-k="${k}" ${k===0?'disabled':''} aria-label="Give ${htvName(j)} a higher preference">▲</button><button type="button" data-mv="1" data-k="${k}" ${k===c.o.length-1?'disabled':''} aria-label="Give ${htvName(j)} a lower preference">▼</button></span></li>`;};
   return `<div class="htvcard htv-alp htv-lib" role="tabpanel" aria-label="Coalition how-to-vote card">
-    <div class="alp-top lib-top"><h3 class="lib-name"><span>${giv.toUpperCase()}</span>${sur}</h3>
+    <div class="lib-hero">${pic?`<div class="lib-bg" style="background-image:url('${pic}')"></div>`:''}<div class="alp-top lib-top"><h3 class="lib-name"><span>${giv.toUpperCase()}</span>${sur}</h3>
       <div class="lib-how"><span class="lib-ico">${HTV_BOXSVG}</span><span>How to vote<br>${pn} in</span><b>${seat||'Your Electorate'}</b></div></div>
-    <div class="alp-mid">${pic?`<div class="alp-photo lib-photo${hp?' hp':''}"><img src="${pic}" alt=""${hp?` title="${hp.credit}"`:''}></div>`:''}<div class="alp-step lib-step"><b>Step 1.</b><small>Start here and number <em>every box</em>.</small></div></div>
+    <div class="alp-mid">${pic?`<div class="alp-photo lib-photo${hp?' hp':''}"><img src="${pic}" alt=""${hp?` title="${hp.credit}"`:''}></div>`:''}<div class="alp-step lib-step"><b>Step 1.</b><small>Start here and number <em>every box</em>.</small></div></div></div>
     <div class="alp-ballot lib-ballot"><p class="lib-bh"><small>(Green ballot paper)</small><b>You must number every box.</b><small>Electoral Division of <strong>${seat||'Your Electorate'}</strong></small></p><ol>${HTV_BALLOT.map(row).join('')}</ol></div>
     <div class="alp-foot"><label class="htvf"><span>Coalition voters who follow the card <b>${Math.round(c.f*100)}%</b></span><input type="range" min="0" max="1" step="0.05" value="${c.f}" data-f aria-label="Share of Coalition voters who follow the card"></label>
       <div class="htvft"><button type="button" class="htvrs" ${htvEdited(e)?'':'disabled'}>Reset</button><button type="button" class="htvrn">Random order</button></div></div>

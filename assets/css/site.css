@@ -1890,3 +1890,10 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .htv-lib .lib-photo.hp~.lib-step{left:54%;width:42%}
 .htv-lib .alp-photo.lib-photo.hp{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 72%,transparent),linear-gradient(#000 80%,transparent);mask-image:linear-gradient(90deg,#000 72%,transparent),linear-gradient(#000 80%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
 .htv-lib .lib-photo.hp img{-webkit-mask-image:none;mask-image:none;transform:scale(1.45);transform-origin:50% 12%}
+/* Coalition card: the photo's own background, blown up and blurred, runs behind the header and photo band under a blue tint */
+.lib-hero{position:relative;overflow:hidden;isolation:isolate}
+.lib-bg{position:absolute;inset:-30px;z-index:-2;background-size:cover;background-position:50% 30%;filter:blur(14px) saturate(1.1)}
+.lib-hero::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(24,70,160,.82) 0%,rgba(28,79,160,.55) 45%,rgba(22,63,133,.78) 100%)}
+.htv-lib .lib-top{background:none}
+.htv-lib .alp-mid{z-index:0}
+.htv-lib .alp-photo.lib-photo.hp{-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent),linear-gradient(transparent,#000 14%,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 70%,transparent),linear-gradient(transparent,#000 14%,#000 80%,transparent)}
