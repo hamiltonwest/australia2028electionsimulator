@@ -2414,3 +2414,4 @@ nav.mast-nav[aria-label="On this page"] a{display:inline-flex;align-items:center
 .infobox .ibenr{display:grid;grid-template-columns:30% minmax(0,1fr);align-items:center;padding:5px 0}
 .infobox .ibenr>b{text-align:left;padding-left:8px;font-weight:700}
 .infobox .ibenr>span{text-align:center;padding:0 6px 0 3px}
+.infobox .ibblk tr.ibbar td{padding-top:0}.infobox .ibblk tr.ibpic td{padding-bottom:0}.infobox .ibblk tr.ibpic .portrait{display:block;margin-bottom:0}
