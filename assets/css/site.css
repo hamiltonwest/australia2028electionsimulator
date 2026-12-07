@@ -2119,3 +2119,11 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .on-photo.fit img,.on-cut img{transform:translateY(26px)}
 .htv-on .alp-me .alp-box{border:2px solid #1d1b1b;background:#fff;box-shadow:0 0 0 1.5px #fff}
 .htv-on .on-top .on-logo{width:74px;top:16px;right:14px}
+/* One Nation: "How to Vote" box closer to the printed card (bigger, heavier, thick white frame); Step 1 header points down into its panel */
+.htv-on .on-pill{padding:6px 12px 5px;border-width:3px;font:900 1.12rem/1 var(--alpf);letter-spacing:.005em;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.htv-on .on-step b{position:relative;border-radius:3px 3px 0 0}
+.htv-on .on-step b::after{content:'';position:absolute;left:50%;bottom:-9px;margin-left:-10px;border:10px solid transparent;border-bottom:0;border-top:9px solid var(--r)}
+.htv-on .on-step strong{margin-top:12px}
+.htv-on .alp-top.on-top{padding-top:9px;padding-bottom:2px}
+.htv-on .on-giv{margin-top:5px;font-size:1rem}
+.htv-on .on-sur{font-size:1.9rem;margin-top:1px}
