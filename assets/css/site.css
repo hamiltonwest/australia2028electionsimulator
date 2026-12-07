@@ -2081,3 +2081,10 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 /* white line along the slope */
 .on-line{position:absolute;left:0;right:0;top:0;height:70px;z-index:1;background:#fff;clip-path:polygon(0 1px,100% 59px,100% 64px,0 6px);pointer-events:none}
 .htv-on .on-mid::before{display:none}
+/* One Nation (reorganised): photo runs the full width of the band, Step 1 panel and badge stacked over the park on the right, bigger logo */
+.on-photo.fit{width:100%;-webkit-mask-image:none;mask-image:none;clip-path:polygon(0 4px,100% 62px,100% 100%,0 100%)}
+.on-cut{width:100%;-webkit-mask-image:none;mask-image:none}
+.htv-on .on-mid .on-side{top:44px;bottom:12px;right:10px;width:36%}
+.htv-on .on-side .on-badge{width:60px;height:60px;font-size:.56rem}
+.htv-on .on-top .on-logo{width:104px;top:14px;right:14px}
+.on-photo.fit img,.on-cut img{width:106%;left:-3%}
