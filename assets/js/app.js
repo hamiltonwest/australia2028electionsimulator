@@ -1652,7 +1652,7 @@ function renderArticle(){
   // TPP only where it is well defined: not after a Labor split; the swing only for a Labor v Coalition contest (the 2025 baseline)
   const tppSwingOK=(tppTm[0]===0&&tppTm[1]===1)||(tppTm[0]===1&&tppTm[1]===0);
   const WIN=[...P.map((_,k)=>k)].filter(k=>k!==4).sort((a,b)=>boxCount(b)-boxCount(a))[0], B=(j,x)=>j===WIN?`<b>${x}</b>`:x;
-  const partyIcons=n=>{const m={'Labor':['alp'],'Coalition':['lib','nat'],'Liberal':['lib'],'Nationals':['nat'],'National':['nat'],'Greens':['grn'],'One Nation':['onp'],'Community Strong':['csa'],'Green Communities Alliance':['grn','csa'],'Centre Alliance':['xen'],'Independents':['ind'],'Independent':['ind'],'Katter’s Australian':['kap'],'Katter’s Australian Party':['kap'],'Progressive Labor':['alp'],'Democratic Labor':['dlp']}[n];return m?` <span class="wpicos">${m.map(k=>`<img class="wpico ${k}" src="assets/img/party-icons/${k}.png" alt="">`).join('')}</span>`:'';};
+  const partyIcons=n=>{if(isLaborSplit()&&(n==='Labor'||n==='Progressive Labor'))return ` <span class="wpicos"><span class="wpico wpbx" style="background:var(--alp)"><img src="assets/img/party-icons/alps.png" alt=""></span></span>`;const m={'Labor':['alp'],'Coalition':['lib','nat'],'Liberal':['lib'],'Nationals':['nat'],'National':['nat'],'Greens':['grn'],'One Nation':['onp'],'Community Strong':['csa'],'Green Communities Alliance':['grn','csa'],'Centre Alliance':['xen'],'Independents':['ind'],'Independent':['ind'],'Katter’s Australian':['kap'],'Katter’s Australian Party':['kap'],'Progressive Labor':['alp'],'Democratic Labor':['dlp']}[n];return m?` <span class="wpicos">${m.map(k=>`<img class="wpico ${k}" src="assets/img/party-icons/${k}.png" alt="">`).join('')}</span>`:'';};
   const ROWS=[['Leader',boxLeader],['Party',j=>alliance&&j===allianceGroup?lk('Green Communities','Teal independents')+'<br>'+lk('Alliance','Teal independents')+partyIcons('Green Communities Alliance'):lk(P[j].ab==='AFP'?'Federation Party':P[j].n,P[j].n)+partyIcons(P[j].n)],['Leader&nbsp;since',j=>alliance&&j===allianceGroup?TODAY:wSince(j)],["Leader’s&nbsp;seat",boxSeat],
     ['Last&nbsp;election',j=>{if(alliance&&j===allianceGroup)return '<i>New alliance</i>';const w=wLast(j);return /seats?$/.test(w)?`${w}, ${(boxVote(DATA.prim25,j)*100).toFixed(2)}%`:w;}],['Seats&nbsp;before',boxCurrent],
     ['Seats&nbsp;won',j=>B(j,boxCount(j))],REPLAY?['Leading',j=>{let n=0;REPLAY.lead.forEach(v=>{if(v===j||(alliance&&j===allianceGroup&&v===2))n++;});return n||'–';}]:['Seat&nbsp;change',j=>wsg(boxCount(j)-boxCurrent(j))],
@@ -4138,6 +4138,8 @@ const WPIB_CSS=`
 .wpib .wpico:first-child{margin-left:2px}
 .wpib .wnw{white-space:nowrap}
 .wpib .wflag{height:12px;width:23px;vertical-align:-1px;margin:0;border:0}
+.wpib .wpbx{display:inline-block;width:20px;height:20px;box-sizing:border-box;margin-left:2px}
+.wpib .wpbx img{display:block;width:100%;height:100%;margin:0}
 .wpib .wpico.lib{height:16px;margin-top:-4px;margin-bottom:-4px}
 .wpib .wpico.xen{height:16px;margin-top:-4px;margin-bottom:-4px}
 .wpib .wpico.dlp{height:12px;margin-top:-4px;margin-bottom:-4px}
