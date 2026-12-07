@@ -3912,7 +3912,7 @@ function htvAlp(e,c,moved){const L=S.ldr.Labor||'Anthony Albanese',rec=DATA.lead
     <div class="alp-top"><span class="alp-pill">How to Vote</span><span class="alp-logo"><img src="${partyLogoSource('alp')}" alt="Labor"></span>
       <h3 class="alp-name">${L}</h3><p class="alp-sub">Labor${seat?' for '+seat:''}</p></div>
     <div class="alp-mid">${pic?`<div class="alp-photo${ca||hp?' wide':''}"><img src="${pic}" alt=""${hp?` title="${hp.credit}"`:''} style="${ppos?'object-position:'+ppos:''}"></div>`:''}<div class="alp-step"><b>Step 1</b><span>House of Representatives</span><small>Clearly number <em>every box</em> exactly as shown.</small></div></div>
-    <div class="alp-ballot"><h4>${(seat||'Your Electorate').toUpperCase()}</h4><small>Number every box.</small><ol>${HTV_BALLOT.map(row).join('')}</ol></div>
+    <div class="alp-ballot alp-bal2"><p class="alp-bh"><small>(Small green ballot paper)</small><b>You must <u>number every box.</u></b><span>Electoral division of</span><strong>${(seat||'Your Electorate').toUpperCase()}</strong></p><ol>${HTV_BALLOT.map(row).join('')}</ol></div>
     <div class="alp-foot"><label class="htvf"><span>Labor voters who follow the card <b>${Math.round(c.f*100)}%</b></span><input type="range" min="0" max="1" step="0.05" value="${c.f}" data-f aria-label="Share of Labor voters who follow the card"></label>
       <div class="htvft"><button type="button" class="htvrs" ${htvEdited(e)?'':'disabled'}>Reset</button><button type="button" class="htvrn">Random order</button></div></div>
     <p class="alp-auth">Sandbox card for this simulation · not an official Labor how-to-vote card</p></div>`;}

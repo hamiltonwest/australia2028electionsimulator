@@ -2176,3 +2176,18 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .htv-alp:not(.htv-lib) .alp-step.alp-step::before{clip-path:polygon(0 0,100% 0,100% calc(100% - 7px),50% 100%,0 calc(100% - 7px))}
 .htv-alp:not(.htv-lib) .alp-logo{top:12.75px}
 .lib-hero.hp .lib-hero-img{left:-46%}
+/* Labor ballot header, like the printed card: centred ballot-paper note, "You must number every box", "Electoral division of" and the seat in heavy capitals */
+.alp-bh{margin:0 0 4px;text-align:center;color:#1d1b1b;font-family:"Montserrat","Avenir Next","Proxima Nova",var(--alpf)}
+.alp-bh small{display:block;font:400 .62rem/1.2 inherit;font-family:inherit}
+.alp-bh b{display:block;margin-top:1px;font:800 .78rem/1.2 inherit;font-family:inherit}
+.alp-bh b u{text-underline-offset:2px;text-decoration-thickness:1.5px}
+.alp-bh span{display:block;margin-top:2px;font:500 .78rem/1.1 inherit;font-family:inherit}
+.alp-bh strong{display:block;font:900 1.3rem/1 inherit;font-family:inherit;letter-spacing:-.01em}
+.alp-bal2 li{padding:2px 0}
+.alp-bh small{font-size:.6rem;font-weight:400;line-height:1.2}
+.alp-bh b{font-size:.76rem;font-weight:800;line-height:1.2;margin-top:1px}
+.alp-bh span{font-size:.74rem;font-weight:500;line-height:1.1;margin-top:2px}
+.alp-bh strong{font-size:1.22rem;font-weight:900;line-height:1}
+.htv-alp .alp-ballot.alp-bal2{padding-top:6px}
+.alp-bal2 li{padding:2px 0}
+.htv-alp .alp-ballot.alp-bal2{padding-bottom:10px}
