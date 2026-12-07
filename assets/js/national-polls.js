@@ -1,100 +1,137 @@
 window.NATIONAL_POLLS = {
- "cutoff": "1 December 2026",
- "checked": "2026-12-03",
+ "cutoff": "5 December 2026",
+ "checked": "2026-12-07",
  "average": [
-  25.6485,
-  24.1813,
-  13.5748,
-  25.4453,
-  11.1501
+  25.2122,
+  24.6847,
+  13.4689,
+  25.7362,
+  10.8979
  ],
  "half": 28,
  "firms": [
+  "Resolve",
+  "RedBridge/Accent",
   "YouGov",
   "Roy Morgan",
   "Essential",
   "DemosAU",
   "Newspoll",
-  "Resolve",
-  "RedBridge/Accent",
   "Spectre Strategy"
  ],
  "weights": [
-  0.1693223188785814,
-  0.16114323017326446,
-  0.13890108473729987,
-  0.1355047645951023,
-  0.12580599943849866,
-  0.09347349835238757,
-  0.09118794438557513,
-  0.0846611594392907
+  0.1584025278179239,
+  0.15075091794894804,
+  0.14346891792391547,
+  0.13653867379586876,
+  0.11769262586114579,
+  0.11481488133844234,
+  0.10659699635179798,
+  0.07173445896195774
  ],
  "sensitivity": [
   [
-   25.9846,
-   24.4221,
-   13.4881,
-   25.1284,
-   10.9768
+   25.2522,
+   24.4372,
+   13.7454,
+   25.6865,
+   10.8787
   ],
   [
-   26.0613,
-   23.7359,
-   13.2049,
-   26.2032,
-   10.7947
+   25.2499,
+   24.6288,
+   13.3747,
+   25.3343,
+   11.4123
   ],
   [
-   25.5918,
-   24.0493,
-   13.6675,
-   25.3558,
-   11.3356
+   25.4153,
+   24.9669,
+   13.38,
+   25.5245,
+   10.7133
   ],
   [
-   25.4367,
-   24.053,
-   13.8216,
-   25.8286,
-   10.8601
+   25.483,
+   24.3977,
+   13.1478,
+   26.406,
+   10.5655
   ],
   [
-   25.454,
-   24.4953,
-   13.5136,
-   25.2216,
-   11.3156
+   25.1072,
+   24.6427,
+   13.5315,
+   25.701,
+   11.0177
   ],
   [
-   25.3769,
-   24.3834,
-   13.6205,
-   25.4652,
-   11.1541
+   24.9804,
+   24.6439,
+   13.6595,
+   26.0911,
+   10.6252
   ],
   [
-   25.6133,
-   24.0992,
-   13.6324,
-   25.189,
-   11.4661
+   24.9989,
+   25.0051,
+   13.4056,
+   25.5854,
+   11.005
   ],
   [
-   25.7085,
-   24.1981,
-   13.6279,
-   25.209,
-   11.2564
+   25.2286,
+   24.7377,
+   13.5052,
+   25.5612,
+   10.9673
   ]
  ],
  "benchmark": {
-  "0": 1.512,
-  "14": 1.502,
-  "21": 1.498,
-  "28": 1.496
+  "0": 1.509,
+  "14": 1.498,
+  "21": 1.494,
+  "28": 1.491
  },
- "cases": 137,
+ "cases": 139,
  "polls": [
+  {
+   "p": "Resolve",
+   "d": "05 Dec 2026",
+   "ts": 1796428800,
+   "n": 2250,
+   "v": [
+    25.0,
+    26.0,
+    null,
+    12.0,
+    26.0,
+    11.0
+   ],
+   "fieldwork": "1\u20135 Dec 2026",
+   "source": "https://www.theage.com.au/politics/federal/labor-s-primary-vote-crashes-to-its-lowest-point-this-term-20261207-p61k5c.html"
+  },
+  {
+   "p": "RedBridge/Accent",
+   "d": "03 Dec 2026",
+   "ts": 1796256000,
+   "n": 3007,
+   "v": [
+    25.0,
+    25.0,
+    null,
+    14.0,
+    28.0,
+    8.0
+   ],
+   "fieldwork": "23 Nov - 3 Dec 2026",
+   "source": "https://www.afr.com/politics/federal/labor-hits-record-low-as-voters-warm-to-angus-taylor-20261206-p61k5l",
+   "tpp": [
+    44.0,
+    56.0
+   ],
+   "method": "See source for method"
+  },
   {
    "p": "YouGov",
    "d": "01 Dec 2026",
@@ -2963,6 +3000,135 @@ window.NATIONAL_POLLS = {
    ],
    "changes": [
     "Updated polling inputs or weights"
+   ]
+  },
+  {
+   "id": "bf431c5fbd6bc98034d09d9b7167741552aba1286c37da8578430db7568a6c3b",
+   "date": "2026-12-07",
+   "average": [
+    25.2122,
+    24.6847,
+    13.4689,
+    25.7362,
+    10.8979
+   ],
+   "contributors": [
+    {
+     "p": "Resolve",
+     "d": "1\u20135 Dec 2026",
+     "weight": 0.1584025278179239,
+     "votes": [
+      25.0,
+      26.0,
+      null,
+      12.0,
+      26.0,
+      11.0
+     ],
+     "source": "https://www.theage.com.au/politics/federal/labor-s-primary-vote-crashes-to-its-lowest-point-this-term-20261207-p61k5c.html"
+    },
+    {
+     "p": "RedBridge/Accent",
+     "d": "23 Nov - 3 Dec 2026",
+     "weight": 0.15075091794894804,
+     "votes": [
+      25.0,
+      25.0,
+      null,
+      14.0,
+      28.0,
+      8.0
+     ],
+     "source": "https://www.afr.com/politics/federal/labor-hits-record-low-as-voters-warm-to-angus-taylor-20261206-p61k5l"
+    },
+    {
+     "p": "YouGov",
+     "d": "24 Nov\u20131 Dec 2026",
+     "weight": 0.14346891792391547,
+     "votes": [
+      24.0,
+      23.0,
+      null,
+      14.0,
+      27.0,
+      12.0
+     ],
+     "source": "https://www.news24.com.au/politics/australian-politics/rock-bottom-albanese-government-crashes-as-labor-reels-from-victorian-wipeout-pms-popularity-hits-new-low/news-story/3bf86c6f6bca62f3cce464e44db0ede8"
+    },
+    {
+     "p": "Roy Morgan",
+     "d": "16\u201329 Nov 2026",
+     "weight": 0.13653867379586876,
+     "votes": [
+      23.5,
+      22.5,
+      4.0,
+      15.5,
+      21.5,
+      13.0
+     ],
+     "source": "https://www.roymorgan.com/findings/10401-federal-voting-intention-november-30-2026"
+    },
+    {
+     "p": "Essential",
+     "d": "18\u201323 Nov 2026",
+     "weight": 0.11769262586114579,
+     "votes": [
+      26.0,
+      25.0,
+      null,
+      13.0,
+      26.0,
+      10.0
+     ],
+     "source": "https://www.theguardian.com/australia-news/2026/nov/25/guardian-essential-poll-anthony-albaneses-ai-datacentres-labor-one-nation-coalition"
+    },
+    {
+     "p": "DemosAU",
+     "d": "18\u201322 Nov 2026",
+     "weight": 0.11481488133844234,
+     "votes": [
+      27.0,
+      25.0,
+      null,
+      12.0,
+      23.0,
+      13.0
+     ],
+     "source": "https://demosau.com/news/labor-lead-over-coalition-despite-taylor-edging-out-albanese-as-preferred-pm/"
+    },
+    {
+     "p": "Newspoll",
+     "d": "16\u201319 Nov 2026",
+     "weight": 0.10659699635179798,
+     "votes": [
+      27.0,
+      22.0,
+      null,
+      14.0,
+      27.0,
+      10.0
+     ],
+     "source": "https://www.theaustralian.com.au/subscribe/news/1/?sourceCode=TAWEB_WRE170_a&dest=https%3A%2F%2F"
+    },
+    {
+     "p": "Spectre Strategy",
+     "d": "28 Oct \u2013 3 Nov 2026",
+     "weight": 0.07173445896195774,
+     "votes": [
+      25.0,
+      24.0,
+      null,
+      13.0,
+      28.0,
+      10.0
+     ],
+     "source": "https://www.spectrestrategy.com/blog-3-1/australian-federal-political-update-november-2026-lrxjw-682xb"
+    }
+   ],
+   "changes": [
+    "Added Resolve \u00b7 05 Dec 2026 (previous fieldwork ended 07 Nov 2026)",
+    "Added RedBridge/Accent \u00b7 03 Dec 2026 (previous fieldwork ended 06 Nov 2026)"
    ]
   }
  ]
