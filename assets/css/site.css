@@ -2140,3 +2140,7 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .htv-on .on-step strong{margin:4px 8px 9px;font:800 .66rem/1.25 var(--onf)}
 .htv-on .on-pill{mix-blend-mode:normal;color:#f3822a}
 .on-photo.fit img,.on-cut img{transform:translateY(36px)}
+/* Labor "How to Vote" tab: trim the text box to the capitals so even padding centres it on every device and font */
+@supports (text-box: trim-both cap alphabetic){
+  .htv-alp .alp-pill{line-height:1;text-box:trim-both cap alphabetic;padding:7px 13.5px 7px 16.5px}
+}
