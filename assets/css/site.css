@@ -1928,3 +1928,4 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .htv-lib .lib-mini{background:none;padding:0;border-radius:0;width:30px;height:24px;object-fit:cover;mix-blend-mode:multiply}
 /* Labor card: no pale pink rim on the arch, red meets the photo directly */
 .htv-alp:not(.htv-lib) .alp-photo::before{display:none}
+.lib-hero.hp .lib-hero-img{transform:translateY(calc(25.06% - 56px))}
