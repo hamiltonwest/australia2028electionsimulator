@@ -1851,3 +1851,5 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .htv-alp .alp-logo{border:0;padding:0;width:96px;height:auto;top:10px;right:12px}
 .htv-alp .alp-logo img{width:100%;height:auto;display:block}
 .htv-alp .alp-pill{padding:7px 16px 4px 14px}
+.htv-alp .alp-pill{padding:7px 15px 4px 15px;letter-spacing:.06em;text-indent:.06em}
+.htv-alp .alp-pill{padding:7px 13.5px 4px 16.5px}
