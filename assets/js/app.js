@@ -1634,13 +1634,13 @@ function renderArticle(){
   const tppTm=tppTeams(),tppA=(tppTm[0]===0&&tppTm[1]===1&&!isLaborSplit()?twoPP().a:tppPair(tppTm[0],tppTm[1]))*100;
   const tppCell=(j,swing)=>{if(j!==tppTm[0]&&j!==tppTm[1])return '–';const v=j===tppTm[0]?tppA:100-tppA;if(!swing)return `<b>${v.toFixed(1)}%</b>`;
     if(!((tppTm[0]===0&&tppTm[1]===1)||(tppTm[0]===1&&tppTm[1]===0))||isLaborSplit())return '–';const d=j===0?v-TPP25:v-(100-TPP25);return d>=0?`<span class="up">▲ ${d.toFixed(1)} pp</span>`:`<span class="dn">▼ ${(-d).toFixed(1)} pp</span>`;};
-  const ROWS=[['Leader',boxLeader],['Party',j=>alliance&&j===allianceGroup?lk('Progressive–Community Alliance','Teal independents'):lk(P[j].ab==='AFP'?'Federation Party':P[j].n,P[j].n)],['Leader since',j=>alliance&&j===allianceGroup?TODAY:wSince(j)],["Leader’s seat",boxSeat],['Last election',j=>alliance&&j===allianceGroup?'<i>New alliance</i>':wLast(j)],['Current seats',boxCurrent],
-    ['Seats won',j=>`<b>${boxCount(j)}</b>`,'proj'],REPLAY?['Leading',j=>{let n=0;REPLAY.lead.forEach(v=>{if(v===j||(alliance&&j===allianceGroup&&v===2))n++;});return n||'–';}]:['Seat change',j=>sg(boxCount(j)-boxCurrent(j))],['Projected vote',j=>fmt1(boxVote(nat,j))+'%'],['Swing',j=>isLaborSplit()&&j===DLPI?'<i>New party</i>':sw(boxVote(nat,j)-boxVote(DATA.prim25,j))],
-    ['TPP',j=>tppCell(j,false)],['TPP swing',j=>tppCell(j,true)]];
+  const ROWS=[['Leader',boxLeader],['Party',j=>alliance&&j===allianceGroup?lk('Progressive–Community Alliance','Teal independents'):lk(P[j].ab==='AFP'?'Federation Party':P[j].n,P[j].n)],['Leader since',j=>alliance&&j===allianceGroup?TODAY:wSince(j)],["Leader’s seat",boxSeat],['Last election',j=>{if(alliance&&j===allianceGroup)return '<i>New alliance</i>';const w=wLast(j);return /seats?$/.test(w)?`${w}, ${(boxVote(DATA.prim25,j)*100).toFixed(2)}%`:w;}],['Seats before',boxCurrent],['Seats needed',j=>{const n=76-boxCurrent(j);return n>0?`<span class="up">▲</span> ${n}`:'<span class="stdy">▬</span>';}],
+    ['Seats won',j=>`<b>${boxCount(j)}</b>`,'proj'],REPLAY?['Leading',j=>{let n=0;REPLAY.lead.forEach(v=>{if(v===j||(alliance&&j===allianceGroup&&v===2))n++;});return n||'–';}]:['Seat change',j=>sg(boxCount(j)-boxCurrent(j))],[lk('First preference vote'),j=>{const E=elEnrol(R);return E?Math.round(E.reg*E.to/100*boxVote(nat,j)).toLocaleString('en-AU'):'–';}],['Percentage',j=>(boxVote(nat,j)*100).toFixed(2)+'%'],['Swing',j=>isLaborSplit()&&j===DLPI?'<i>New party</i>':sw(boxVote(nat,j)-boxVote(DATA.prim25,j))],
+    [lk('TPP','Two-party-preferred vote'),j=>tppCell(j,false)],[lk('TPP')+' swing',j=>tppCell(j,true)]];
   const block=(cols0,n=2)=>{const cols=cols0.concat(new Array(n-cols0.length).fill(-1));const cell=(j,f)=>j<0?'<td class="ibpad"></td>':f(j);return `<tr class="ibg${n}"><td colspan="2" class="ibwrap"><div class="ibscroll"><table class="ibblk"><tbody>
     <tr class="ibpic"><th class="rl"></th>${cols.map(j=>cell(j,j=>`<td>${boxPic(j)}</td>`)).join('')}</tr>
     <tr class="ibbar"><th class="rl"></th>${cols.map(j=>cell(j,j=>`<td><i style="background:${j===4?'#a2a9b1':alliance&&j===allianceGroup?allianceColour:col(j)}"></i></td>`)).join('')}</tr>
-    ${ROWS.filter(([lab,f])=>!/^TPP/.test(lab)||cols.some(j=>j>=0&&f(j)!=='–')).map(([lab,f,cls])=>`<tr${cls?` class="${cls}"`:''}><th class="rl">${lab}</th>${cols.map(j=>cell(j,j=>`<td title="${lab}">${f(j)}</td>`)).join('')}</tr>`).join('')}
+    ${ROWS.filter(([lab,f])=>!/TPP/.test(lab)||cols.some(j=>j>=0&&f(j)!=='–')).map(([lab,f,cls])=>`<tr${cls?` class="${cls}"`:''}><th class="rl">${lab}</th>${cols.map(j=>cell(j,j=>`<td title="${lab.replace(/<[^>]*>/g,'')}">${f(j)}</td>`)).join('')}</tr>`).join('')}
     </tbody></table></div></td></tr>`;};
   // columns follow the projection: most projected seats first (ties: projected vote), any party winning a seat or
   // holding one now is shown, independents always last
@@ -1684,6 +1684,7 @@ function renderArticle(){
             +(isC?subs.map(k=>`<tr class="ibsub"><td class="ibsw" style="background:${COASUB[k][1]}"></td><td>${lk(COASUB[k][0].replace(/ \(.*\)/,''))}</td><td>${sb[k]}</td><td>${sa[k]}</td><td>${sg(sa[k]-sb[k])}</td></tr>`).join(''):'');}).join('');})()}</tbody></table></td></tr>`;})()}
     <tr class="ib-sec"><td class="pm"><b>${lk('Prime Minister')} before election</b><br>${lk('Anthony Albanese')}<br>${lk(P[0].n)}</td><td class="pm"><b>Prime Minister after election</b><br>${[0,1,3].includes(govP)?lk(ld(govP)):(noL(govP)||ld(govP)==='—'||ld(govP).startsWith('Collective')?'<i>To be determined</i>':lk(ld(govP)))}<br>${lk(P[govP].n)} ${c[govP]>=76||!(govOv!=null||formOK())?'':`<span class="pmp">(minority deal)</span>`}</td></tr>
    </tbody></table>
+   <button type="button" class="ibdl" data-ibdl>Download infobox</button>
    </div>`;
   const lead=`<p>The <b>2028 Australian federal election</b> is expected to elect all 150 members of the House of Representatives and 40 of the 76 senators. This page simulates it ${nf(S.trials)} times from current polling. In the central forecast ${P[order[0]].n} wins ${c[order[0]]} seats, ${P[order[1]].n} ${c[order[1]]} and ${P[order[2]].n} ${c[order[2]]}. ${P[0].n} forms a majority government in ${pct(R.pA)} of simulations; ${pct(R.pH)} end in a hung parliament.</p>
    <p>One Nation’s rise to about ${fmt1(nat[3])}% of the first-preference vote, from ${fmt1(DATA.prim25[3])}% in 2025, is the main source of change. It wins more seats than the Coalition in ${pct(R.gov.onOpp)} of simulations, which would make it the official opposition.</p>`;
@@ -3824,7 +3825,7 @@ function heroCard(){if(!R||!R.likeCount)return '';const c=R.likeCount.slice(),na
   return `<div class="mcard herocard" id="nx-res"><div class="mkick">Results</div><div class="mh">${S.greensCSA&&formOK()?`Progressive–Community Alliance · ${formOK().n} seats`:maj?esc(name(lead))+' wins majority':'Hung parliament'}</div>
     <p class="hb-ct"><b>100% counted, final result</b><span>${won.length} parties and groups won seats</span></p>
     <div class="hbars" style="--tickn:${(tick/100).toFixed(4)}"><div class="hb-win"><span>76 to win</span></div>${rows}<i class="hb-line" aria-hidden="true"></i></div>
-    <p class="hb-key">Seats won. Right: share of the national primary vote and seat change ${isLaborSplit()?'from the allocated pre-election seats':'since 2025'}.</p><div class="hb-share"><button type="button" class="hb-sharebtn" data-share-result>Share this result <span aria-hidden="true">↗</span></button></div></div>`;}
+    <p class="hb-key">Seats won. Right: share of the national primary vote and seat change ${isLaborSplit()?'from the allocated pre-election seats':'since 2025'}.</p></div>`;}
 // the results-app card: shared by the closest seats and the swings of the night
 const csEsc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const csMg=m=>m<0.1?m.toFixed(2):m.toFixed(1);
@@ -4070,3 +4071,26 @@ $('htv')&&['pointerover','touchstart','focusin'].forEach(t=>$('htv').addEventLis
     t.forEach((x,i)=>{x.style.order=i*2;});
     t.forEach((x,i)=>{const d=x.querySelector('.ldd');if(d&&d.open&&i%2===1)x.style.order=(i-1)*2-1;});};
   box.addEventListener('toggle',lay,true);new MutationObserver(lay).observe(box,{childList:true,subtree:false,attributes:true,attributeFilter:['hidden']});lay();})();
+
+// "Download infobox": renders a three-wide copy of the infobox (portraits and styles inlined) to a PNG
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ibdl]');if(!b)return;
+  const src=document.querySelector('.qf table.infobox');if(!src)return;const old=b.textContent;b.disabled=true;b.textContent='Preparing…';
+  try{
+    const W=760,clone=src.cloneNode(true);
+    const toData=async u=>{const r=await fetch(u);const bl=await r.blob();return await new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(bl);});};
+    await Promise.all([...clone.querySelectorAll('img')].map(async im=>{try{im.setAttribute('src',await toData(im.getAttribute('src')));}catch(e){}im.removeAttribute('loading');}));
+    clone.querySelectorAll('a').forEach(a=>a.removeAttribute('href'));
+    let css='';for(const sh of document.styleSheets){try{for(const r of sh.cssRules)css+=r.cssText+'\n';}catch(e){}}
+    const rs=getComputedStyle(document.documentElement),vars=['--ib-bg','--ib-line','--ib-ink','--ib-link','--ib-head','--grn','--alp','--ink','--muted','--bg','--panel','--line','--mono','--body','--display'].map(v=>`${v}:${rs.getPropertyValue(v)}`).join(';');
+    const wrap=document.createElement('div');wrap.setAttribute('xmlns','http://www.w3.org/1999/xhtml');wrap.style.cssText=`width:${W}px;padding:0;background:var(--ib-bg);${vars}`;wrap.className='ibshot';
+    clone.style.width='100%';wrap.appendChild(clone);
+    const forced='.ibshot tr.ibg2{display:none!important}.ibshot tr.ibg3{display:table-row!important}.ibshot .ibscroll{overflow:visible}.ibshot,.ibshot *{animation:none!important;transition:none!important}';
+    const host=document.createElement('div');host.style.cssText='position:fixed;left:-9999px;top:0;visibility:hidden';const st=document.createElement('style');st.textContent=css+forced;host.append(st,wrap);document.body.appendChild(host);
+    const H=Math.ceil(wrap.getBoundingClientRect().height);
+    const xml=new XMLSerializer().serializeToString(wrap);host.remove();
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>${css.replace(/&/g,'&amp;').replace(/</g,'&lt;')}${forced}</style>${xml}</div></foreignObject></svg>`;
+    const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});
+    const k=2,cv=document.createElement('canvas');cv.width=W*k;cv.height=H*k;const x=cv.getContext('2d');x.scale(k,k);x.fillStyle=rs.getPropertyValue('--ib-bg')||'#f8f9fa';x.fillRect(0,0,W,H);x.drawImage(img,0,0);
+    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='2028-election-infobox.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+  }catch(e){console.error(e);b.textContent='Download failed';setTimeout(()=>{b.textContent=old;b.disabled=false;},2500);return;}
+  b.textContent=old;b.disabled=false;});
