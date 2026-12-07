@@ -1625,23 +1625,33 @@ function renderArticle(){
     return PHOTO[n]||PHOTO[P[j].ab]||PH_CAND;};
   // Prefer leader portraits, then party logos; use coloured initials only when both are unavailable.
   const minorInitials={AFP:'AFP',FFP:'FF',HMP:'LCA',XEN:'CA',KAP:'KAP',CSA:'CSA',LTP:'LP',GRPF:'PFP',AJP:'AJP',AUC:'AC',ASP:'SFF',SAL:'SA',VNS:'VS',CEC:'ACP',SOPA:'FUS',IAP:'IAP',IMO:'HEART',AUD:'AD',GAP:'GAP',NAFD:'NA',OTH:'OTH'};
-  const pic=j=>j>=5&&j!==NATI&&j!==DLPI&&photoOf(j)===PH_CAND?`<div class="portrait ind party-initials" role="img" aria-label="${P[j].n}"><span class="indtxt" style="color:${col(j)}${minorInitials[P[j].ab]?.length>3?';font-size:20px':''}">${minorInitials[P[j].ab]||P[j].ab}</span></div>`:j===4?`<div class="portrait ind" aria-hidden="true"><span class="indtxt">IND</span></div>`:`<div class="portrait"><img src="${photoOf(j)}" alt="${noL(j)?P[j].full:ld(j)}"></div>`;
+  const pic=j=>j>=5&&j!==NATI&&j!==DLPI&&photoOf(j)===PH_CAND?`<div class="portrait ind party-initials" role="img" aria-label="${P[j].n}"><span class="indtxt" style="color:${col(j)}${minorInitials[P[j].ab]?.length>3?';font-size:20px':''}">${minorInitials[P[j].ab]||P[j].ab}</span></div>`:j===4?`<div class="portrait ind" aria-hidden="true"><span class="indtxt">IND</span></div>`:`<div class="portrait"><img src="${photoOf(j)}"${/logo|placeholder/.test(photoOf(j))?' data-logo':''} alt="${noL(j)?P[j].full:ld(j)}"></div>`;
   const singlePic=pic;
   const boxPic=j=>alliance&&j===allianceGroup?`<div class="portrait alliance-portrait" role="img" aria-label="${ld(2)} and ${ld(allianceGroup)}"><span><img src="${photoOf(2)}" alt=""></span><span><img src="${photoOf(allianceGroup)}" alt=""></span></div>`:singlePic(j);
   const boxLeader=j=>alliance&&j===allianceGroup?`${wLeader(2)}<br>&amp; ${wLeader(j)}`:wLeader(j);
   const boxSeat=j=>alliance&&j===allianceGroup?`${wSeat(2)}<br>${wSeat(j)}`:wSeat(j);
   // two-party preferred for the two biggest parties (the contest the two-party figures describe); swing only where 2025 had the same contest (Labor v Coalition)
   const tppTm=tppTeams(),tppA=(tppTm[0]===0&&tppTm[1]===1&&!isLaborSplit()?twoPP().a:tppPair(tppTm[0],tppTm[1]))*100;
-  const tppCell=(j,swing)=>{if(j!==tppTm[0]&&j!==tppTm[1])return '–';const v=j===tppTm[0]?tppA:100-tppA;if(!swing)return `<b>${v.toFixed(1)}%</b>`;
-    if(!((tppTm[0]===0&&tppTm[1]===1)||(tppTm[0]===1&&tppTm[1]===0))||isLaborSplit())return '–';const d=j===0?v-TPP25:v-(100-TPP25);return d>=0?`<span class="up">▲ ${d.toFixed(1)} pp</span>`:`<span class="dn">▼ ${(-d).toFixed(1)} pp</span>`;};
-  const ROWS=[['Leader',boxLeader],['Party',j=>alliance&&j===allianceGroup?lk('Progressive–Community Alliance','Teal independents'):lk(P[j].ab==='AFP'?'Federation Party':P[j].n,P[j].n)],['Leader since',j=>alliance&&j===allianceGroup?TODAY:wSince(j)],["Leader’s seat",boxSeat],['Last election',j=>{if(alliance&&j===allianceGroup)return '<i>New alliance</i>';const w=wLast(j);return /seats?$/.test(w)?`${w}, ${(boxVote(DATA.prim25,j)*100).toFixed(2)}%`:w;}],['Seats before',boxCurrent],['Seats needed',j=>{const n=76-boxCurrent(j);return n>0?`<span class="up">▲</span> ${n}`:'<span class="stdy">▬</span>';}],
-    ['Seats won',j=>`<b>${boxCount(j)}</b>`,'proj'],REPLAY?['Leading',j=>{let n=0;REPLAY.lead.forEach(v=>{if(v===j||(alliance&&j===allianceGroup&&v===2))n++;});return n||'–';}]:['Seat change',j=>sg(boxCount(j)-boxCurrent(j))],[lk('First preference vote'),j=>{const E=elEnrol(R);return E?Math.round(E.reg*E.to/100*boxVote(nat,j)).toLocaleString('en-AU'):'–';}],['Percentage',j=>(boxVote(nat,j)*100).toFixed(2)+'%'],['Swing',j=>isLaborSplit()&&j===DLPI?'<i>New party</i>':sw(boxVote(nat,j)-boxVote(DATA.prim25,j))],
-    [lk('TPP','Two-party-preferred vote'),j=>tppCell(j,false)],[lk('TPP')+' swing',j=>tppCell(j,true)]];
-  const block=(cols0,n=2)=>{const cols=cols0.concat(new Array(n-cols0.length).fill(-1));const cell=(j,f)=>j<0?'<td class="ibpad"></td>':f(j);return `<tr class="ibg${n}"><td colspan="2" class="ibwrap"><div class="ibscroll"><table class="ibblk"><tbody>
-    <tr class="ibpic"><th class="rl"></th>${cols.map(j=>cell(j,j=>`<td>${boxPic(j)}</td>`)).join('')}</tr>
-    <tr class="ibbar"><th class="rl"></th>${cols.map(j=>cell(j,j=>`<td><i style="background:${j===4?'#a2a9b1':alliance&&j===allianceGroup?allianceColour:col(j)}"></i></td>`)).join('')}</tr>
-    ${ROWS.filter(([lab,f])=>!/TPP/.test(lab)||cols.some(j=>j>=0&&f(j)!=='–')).map(([lab,f,cls])=>`<tr${cls?` class="${cls}"`:''}><th class="rl">${lab}</th>${cols.map(j=>cell(j,j=>`<td title="${lab.replace(/<[^>]*>/g,'')}">${f(j)}</td>`)).join('')}</tr>`).join('')}
-    </tbody></table></div></td></tr>`;};
+  // Wikipedia's {{increase}}/{{decrease}}/{{steady}} icons: 11px images, the figure after them stays in the text colour
+  const TRI=u=>`<svg class="wtri" width="11" height="11" viewBox="0 0 11 11" role="img" aria-label="${u?'Increase':'Decrease'}"><path d="${u?'M5.5 1 10.6 10H.4z':'M5.5 10 10.6 1H.4z'}" fill="${u?'#58c848':'#e8301f'}"/></svg>`;
+  const STEADY='<svg class="wtri" width="11" height="11" viewBox="0 0 11 11" role="img" aria-label="Steady"><rect x="1" y="3.5" width="9" height="4" fill="#4a7fd4"/></svg>';
+  const wsg=v=>v>0?`${TRI(1)} ${v}`:v<0?`${TRI(0)} ${-v}`:STEADY;
+  const wsw=(v,link)=>`${TRI(v>=0)} ${Math.abs(v*100).toFixed(2)} ${link?lk('pp','Percentage point'):'pp'}`;
+  const tppCell=(j,swing,first)=>{if(j!==tppTm[0]&&j!==tppTm[1])return '';const v=j===tppTm[0]?tppA:100-tppA;if(!swing)return v>=50?`<b>${v.toFixed(2)}%</b>`:`${v.toFixed(2)}%`;
+    if(!((tppTm[0]===0&&tppTm[1]===1)||(tppTm[0]===1&&tppTm[1]===0))||isLaborSplit())return '';const d=(j===0?v-TPP25:v-(100-TPP25))/100;return wsw(d,first);};
+  const WIN=[...P.map((_,k)=>k)].filter(k=>k!==4).sort((a,b)=>boxCount(b)-boxCount(a))[0], B=(j,x)=>j===WIN?`<b>${x}</b>`:x;
+  const ROWS=[['Leader',boxLeader],['Party',j=>alliance&&j===allianceGroup?lk('Progressive–Community Alliance','Teal independents'):lk(P[j].ab==='AFP'?'Federation Party':P[j].n,P[j].n)],['Leader&nbsp;since',j=>alliance&&j===allianceGroup?TODAY:wSince(j)],["Leader’s&nbsp;seat",boxSeat],
+    ['Last&nbsp;election',j=>{if(alliance&&j===allianceGroup)return '<i>New alliance</i>';const w=wLast(j);return /seats?$/.test(w)?`${w}, ${(boxVote(DATA.prim25,j)*100).toFixed(2)}%`:w;}],['Seats&nbsp;before',boxCurrent],
+    ['Seats&nbsp;won',j=>B(j,boxCount(j))],REPLAY?['Leading',j=>{let n=0;REPLAY.lead.forEach(v=>{if(v===j||(alliance&&j===allianceGroup&&v===2))n++;});return n||'–';}]:['Seat&nbsp;change',j=>wsg(boxCount(j)-boxCurrent(j))],
+    [`${lk('Primary','Primary vote')}&nbsp;vote`,j=>{const E=elEnrol(R);return E?B(j,Math.round(E.reg*E.to/100*boxVote(nat,j)).toLocaleString('en-AU')):'–';}],['Percentage',j=>B(j,(boxVote(nat,j)*100).toFixed(2)+'%')],
+    ['Swing',(j,k)=>isLaborSplit()&&j===DLPI?'<i>New party</i>':wsw(boxVote(nat,j)-boxVote(DATA.prim25,j),k===0)],
+    [lk('TPP','Two-party-preferred vote'),j=>tppCell(j,false)],[`${lk('TPP','Two-party-preferred vote')} swing`,(j,k)=>tppCell(j,true,k===0)]];
+  // one table holds every party, in groups of n separated by a rule, as Template:Infobox election does
+  const ptab=(groups,n,cls)=>`<tr class="${cls}"><td colspan="2" class="wfull"><table class="wpp"><tbody>${groups.map((g,gi)=>{
+      const cols=g.concat(new Array(n-g.length).fill(-1)),has=ROWS.length&&g.some(j=>j===tppTm[0]||j===tppTm[1]);
+      return (gi?`<tr><td colspan="${n+1}"><hr></td></tr>`:'')
+      +`<tr><td></td>${cols.map(j=>j<0?'<td></td>':`<td class="wpic" style="border-bottom:6px solid ${j===4?'#888888':alliance&&j===allianceGroup?allianceColour:col(j)}">${boxPic(j)}</td>`).join('')}</tr>`
+      +ROWS.filter(([lab])=>!/TPP/.test(lab)||has).map(([lab,f])=>`<tr><th>${lab}</th>${cols.map((j,k)=>j<0?'<td></td>':`<td>${f(j,gi===0?k:-1)}</td>`).join('')}</tr>`).join('');}).join('')}</tbody></table></td></tr>`;
   // columns follow the projection: most projected seats first (ties: projected vote), any party winning a seat or
   // holding one now is shown, independents always last
   const shown=P.map((_,j)=>j).filter(j=>j!==4&&(!alliance||j!==2)&&(j<4||c[j]>0||DATA.current[j]>0));
@@ -1652,20 +1662,18 @@ function renderArticle(){
   const govOv=window.APP&&APP.govOv!=null&&c[APP.govOv]>0&&!REPLAY?APP.govOv:null;
   const govL=R.gov.la+R.gov.lg>=R.gov.ca+R.gov.co, rkP=P.map((_,j)=>j).sort((x,y)=>c[y]-c[x]), govP=formOK()?formOK().pm:govOv!=null?govOv:[0,1,3].includes(rkP[0])||c[rkP[0]]<1?(govL?0:(c[3]>c[1]?3:1)):rkP[0];
   const box=`<div class="qf">
-   <table class="infobox"><tbody>
-    <tr><th colspan="2" class="ibtitle">${elYear()} Australian Federal Election</th></tr>
-    <tr><td colspan="2">${flag}</td></tr>
-    <tr class="ib-sec"><td colspan="2"><div class="ibnav">${wl('← 2025','2025 Australian federal election')}<b>${(LS&&LS.days!=null&&LS.days!==DATA.days)?`${elDate().toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'})}<br>(${S.dd?'Full House and Senate: double dissolution':'House and half-Senate'})`:EL_RANDOM_DATE}</b><span class="ibnext"><i>Next</i> →</span></div></td></tr>
-    <tr class="ib-sec"><td colspan="2" class="ibmem"><div class="ibmemrow"><span>${wl('← outgoing members','Members of the Australian House of Representatives, 2025–2028')}</span><span class="ibnext"><i>elected members</i> →</span></div></td></tr>
-    <tr class="ib-sec"><td colspan="2">All 150 seats in the ${lk('House of Representatives')}<br>76 seats needed for a majority<br>40 of 76 seats in the ${lk('Senate')}</td></tr>
-    <tr class="ib-sec"><td colspan="2"><a href="#data" class="pollink" title="Go to the Polls and data tab">Opinion polls</a></td></tr>
-    ${(()=>{const E=elEnrol(R);if(!E)return '';const arr=v=>v>=0?'<span class="up">▲</span>':'<span class="dn">▼</span>',cast=Math.round(E.reg*E.to/100);return `<tr class="ibenrol"><td colspan="2"><div class="ibenr"><b>Registered</b><span>${E.reg.toLocaleString('en-AU')} ${arr(E.rc)} <small>${Math.abs(E.rc).toFixed(2)}%</small></span></div></td></tr><tr class="ibenrol"><td colspan="2"><div class="ibenr"><b>Turnout</b><span>${cast.toLocaleString('en-AU')} (${E.to.toFixed(2)}%)<br>(${arr(E.tc)}${Math.abs(E.tc).toFixed(2)} <span class="lk">pp</span>)</span></div></td></tr>`;})()}
-    ${groups3.map(g=>block(g,2)).join('')}${groups3b.map(g=>block(g,3)).join('')}
-    ${REPLAY?`<tr class="ib-sec"><th colspan="2" class="ibsen">Senate</th></tr><tr><td colspan="2" style="padding:10px 8px;color:#54595d"><i>The Senate count begins once the House results are in.</i></td></tr>`:(()=>{const T=R.senCentral.tot, ddm=!!S.dd, rows=laborAdjacent(S2.groups.map((_,g)=>g).filter(g=>(!S.pocockCSA||SK[g]!=='POC')&&(T[g]>0||S2.before[g]>0||(alliance&&['GRN','CSA'].includes(SK[g])))).sort((a,b)=>T[b]-T[a]||S2.before[b]-S2.before[a]),true);
-      return `<tr class="ib-sec ibsenrow"><th colspan="2" class="ibsen">${elYear()} Australian Senate Election</th></tr>
-      <tr class="ibsenrow"><td colspan="2">${ddm?'All 76 seats':'40 of the 76 seats'} in the ${wl('Australian Senate','Australian Senate')}${ddm?' (double dissolution)':''}<br>39 seats needed for a majority</td></tr>
-      <tr><td colspan="2" style="padding:10px 14px 8px"><svg class="ibsenhemi" viewBox="0 6 520 286" style="width:88%;height:auto;display:block;margin:0 auto">${senHemi(T,ddm?null:S2.cont,520,280,9.2,true)}</svg></td></tr>
-      <tr><td colspan="2" style="padding:0"><table class="ibsent ibsent2"><thead><tr><th colspan="3" class="ibpty">Party</th><th>Seats<br>before</th><th>Seats<br>after</th><th>Seat<br>change</th></tr></thead><tbody>${(()=>{
+   <table class="wpib"><caption>${elYear()} Australian federal election</caption><tbody>
+    <tr><td colspan="2" class="wsub">${flag}<hr></td></tr>
+    <tr><td colspan="2" class="wsub"><div class="wnav"><div>←&nbsp;${wl('2025','2025 Australian federal election')}</div><div><b>${(LS&&LS.days!=null&&LS.days!==DATA.days)?`${elDate().toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'})}<br>(${S.dd?'Full House and Senate: double dissolution':'House and half-Senate'})`:EL_RANDOM_DATE}</b></div><div><span class="wlk"><i>Next</i></span>&nbsp;→</div></div></td></tr>
+    <tr><td colspan="2" class="wsub"><div class="wmem"><div>←&nbsp;${wl('outgoing members','Members of the Australian House of Representatives, 2025–2028')}</div><div><span class="wlk">elected members</span>&nbsp;→</div></div></td></tr>
+    <tr><th colspan="2" class="whdr"><hr>${wl('All 150 seats','Australian House of Representatives')} in the ${lk('House of Representatives')}<br>76 seats needed for a majority<br>${wl('40 of 76 seats','Australian Senate')} in the ${lk('Senate')}</th></tr>
+    <tr><td colspan="2" class="wfull"><a href="#data" class="pollink" title="Go to the Polls and data tab">Opinion&nbsp;polls</a></td></tr>
+    ${(()=>{const E=elEnrol(R);if(!E)return '';const cast=Math.round(E.reg*E.to/100);return `<tr><th class="wlab">Registered</th><td class="wdat">${E.reg.toLocaleString('en-AU')} ${TRI(E.rc>=0)} ${Math.abs(E.rc).toFixed(2)}%</td></tr><tr><th class="wlab">Turnout</th><td class="wdat">${cast.toLocaleString('en-AU')} (${E.to.toFixed(2)}%)<br>(${TRI(E.tc>=0)}${Math.abs(E.tc).toFixed(2)} ${lk('pp','Percentage point')})</td></tr>`;})()}
+    ${ptab(groups3,2,'wg2')}${ptab(groups3b,3,'wg3')}
+    ${REPLAY?`<tr><td colspan="2" class="wfull wsen"><hr><b>Senate</b><br><i>The Senate count begins once the House results are in.</i></td></tr>`:(()=>{const T=R.senCentral.tot, ddm=!!S.dd, rows=laborAdjacent(S2.groups.map((_,g)=>g).filter(g=>(!S.pocockCSA||SK[g]!=='POC')&&(T[g]>0||S2.before[g]>0||(alliance&&['GRN','CSA'].includes(SK[g])))).sort((a,b)=>T[b]-T[a]||S2.before[b]-S2.before[a]),true);
+      return `<tr><td colspan="2" class="wfull wsen"><hr><b>${elYear()} Australian Senate election</b><br>${ddm?'All 76 seats':'40 of the 76 seats'} in the ${wl('Australian Senate','Australian Senate')}${ddm?' (double dissolution)':''}<br>39 seats needed for a majority
+      <svg class="ibsenhemi" viewBox="0 6 520 286">${senHemi(T,ddm?null:S2.cont,520,280,9.2,true)}</svg></td></tr>
+      <tr><td colspan="2" class="wfull"><table class="ibsent ibsent2"><thead><tr><th colspan="3" class="ibpty">Party</th><th>Seats<br>before</th><th>Seats<br>after</th><th>Seat<br>change</th></tr></thead><tbody>${(()=>{
         // the Coalition broken into its parties, as in the House results
         const gC=SK.indexOf('COA'),subS=x=>x.st==='QLD'?'LNP':x.st==='NT'?'CLP':x.room==='N'?'NAT':'LIB',sb={},sa={};['LIB','LNP','NAT','CLP'].forEach(k=>{sb[k]=0;sa[k]=0;});
         SENATE.filter(x=>x.k==='COA').forEach(x=>{sb[subS(x)]++;const F=senFate(x);if(F.cont||F.hold)sa[subS(x)]++;});
@@ -1676,13 +1684,13 @@ function renderArticle(){
             const partners=rows.filter(i=>['GRN','CSA'].includes(SK[i]));
             if(g!==partners[0])return '';
             const before=partners.reduce((n,i)=>n+S2.before[i],0),after=partners.reduce((n,i)=>n+T[i],0);
-            return `<tr><td class="ibsw iballiance" style="background:${allianceColour}" rowspan="${partners.length+1}"></td><td colspan="2">${lk('Progressive–Community Alliance','Teal independents')}</td><td>${before}</td><td><b>${after}</b></td><td>${sg(after-before)}</td></tr>`
-              +partners.map(i=>`<tr class="ibsub"><td class="ibsw" style="background:${scol(i)}"></td><td>${lk(S2.groups[i].n)}</td><td>${S2.before[i]}</td><td>${T[i]}</td><td>${sg(T[i]-S2.before[i])}</td></tr>`).join('');
+            return `<tr><td class="ibsw iballiance" style="background:${allianceColour}" rowspan="${partners.length+1}"></td><td colspan="2">${lk('Progressive–Community Alliance','Teal independents')}</td><td>${before}</td><td><b>${after}</b></td><td>${wsg(after-before)}</td></tr>`
+              +partners.map(i=>`<tr class="ibsub"><td class="ibsw" style="background:${scol(i)}"></td><td>${lk(S2.groups[i].n)}</td><td>${S2.before[i]}</td><td>${T[i]}</td><td>${wsg(T[i]-S2.before[i])}</td></tr>`).join('');
           }
           const isC=g===gC&&subs.length>1;
-          return `<tr><td class="ibsw" style="background:${scol(g)}"${isC?` rowspan="${subs.length+1}"`:''}></td><td colspan="2">${lk(S2.groups[g].n)}</td><td>${S2.before[g]}</td><td><b>${T[g]}</b></td><td>${sg(T[g]-S2.before[g])}</td></tr>`
-            +(isC?subs.map(k=>`<tr class="ibsub"><td class="ibsw" style="background:${COASUB[k][1]}"></td><td>${lk(COASUB[k][0].replace(/ \(.*\)/,''))}</td><td>${sb[k]}</td><td>${sa[k]}</td><td>${sg(sa[k]-sb[k])}</td></tr>`).join(''):'');}).join('');})()}</tbody></table></td></tr>`;})()}
-    <tr class="ib-sec"><td class="pm"><b>${lk('Prime Minister')} before election</b><br>${lk('Anthony Albanese')}<br>${lk(P[0].n)}</td><td class="pm"><b>Prime Minister after election</b><br>${[0,1,3].includes(govP)?lk(ld(govP)):(noL(govP)||ld(govP)==='—'||ld(govP).startsWith('Collective')?'<i>To be determined</i>':lk(ld(govP)))}<br>${lk(P[govP].n)} ${c[govP]>=76||!(govOv!=null||formOK())?'':`<span class="pmp">(minority deal)</span>`}</td></tr>
+          return `<tr><td class="ibsw" style="background:${scol(g)}"${isC?` rowspan="${subs.length+1}"`:''}></td><td colspan="2">${lk(S2.groups[g].n)}</td><td>${S2.before[g]}</td><td><b>${T[g]}</b></td><td>${wsg(T[g]-S2.before[g])}</td></tr>`
+            +(isC?subs.map(k=>`<tr class="ibsub"><td class="ibsw" style="background:${COASUB[k][1]}"></td><td>${lk(COASUB[k][0].replace(/ \(.*\)/,''))}</td><td>${sb[k]}</td><td>${sa[k]}</td><td>${wsg(sa[k]-sb[k])}</td></tr>`).join(''):'');}).join('');})()}</tbody></table></td></tr>`;})()}
+    <tr><td colspan="2" class="wfull"><hr><table class="wpm" role="presentation"><tbody><tr><td class="wpml"><b>${lk('Prime Minister')} before election</b><br><p>${lk('Anthony Albanese')}<br>${lk(P[0].n)}</p></td><td class="wpmr"><b>Prime Minister after election</b><br><p>${[0,1,3].includes(govP)?lk(ld(govP)):(noL(govP)||ld(govP)==='—'||ld(govP).startsWith('Collective')?'<i>To be determined</i>':lk(ld(govP)))}<br>${lk(P[govP].n)}${c[govP]>=76||!(govOv!=null||formOK())?'':` <span class="pmp">(minority deal)</span>`}</p></td></tr></tbody></table></td></tr>
    </tbody></table>
    <button type="button" class="ibdl" data-ibdl>Download infobox</button>
    </div>`;
@@ -4072,80 +4080,80 @@ $('htv')&&['pointerover','touchstart','focusin'].forEach(t=>$('htv').addEventLis
     t.forEach((x,i)=>{const d=x.querySelector('.ldd');if(d&&d.open&&i%2===1)x.style.order=(i-1)*2-1;});};
   box.addEventListener('toggle',lay,true);new MutationObserver(lay).observe(box,{childList:true,subtree:false,attributes:true,attributeFilter:['hidden']});lay();})();
 
-// "Download infobox": renders a three-wide copy of the infobox with a stylesheet built to Wikipedia's infobox measurements
-// (not the page's responsive styles): 470px wide, 88% type, 120×160 portraits, 1px inset rules, Senate chart capped
-const IBDL_CSS=`
-.ibshot{width:470px;background:#fff;padding:0}
-.ibshot *{box-sizing:border-box;animation:none!important;transition:none!important}
-.ibshot table.infobox{width:100%;border:1px solid #a2a9b1;background:#f8f9fa;color:#202122;font:12.32px/1.5 Arial,"Helvetica Neue",Helvetica,"Liberation Sans",sans-serif;border-collapse:separate;border-spacing:0;padding:3px;table-layout:fixed;margin:0}
-.ibshot td,.ibshot th{padding:2px 3px;text-align:center;vertical-align:top;color:#202122;font:inherit;border:0;background:none;letter-spacing:normal;text-transform:none}
-.ibshot a,.ibshot .lk,.ibshot .pollink{color:#3366cc;text-decoration:none}
-.ibshot b,.ibshot strong{font-weight:700}
-.ibshot i{font-style:italic}
-.ibshot .up{color:#14866d}.ibshot .dn{color:#d33}.ibshot .stdy{color:#72777d}
-.ibshot .ibenrol .up,.ibshot .ibenrol .dn{font-size:1em}
-.ibshot small{font-size:100%}
-.ibshot th.ibtitle{font-size:125%;font-weight:700;padding:2px 3px 3px}
-.ibshot svg.flag{width:50px;height:25px;display:inline-block;vertical-align:middle;margin:2px 0}
-.ibshot tr.ib-sec:has(.ibnav)>td{padding-top:5px;background:linear-gradient(#a2a9b1,#a2a9b1) 50% 0/calc(100% - 8px) 1px no-repeat}
-.ibshot .ibnav{display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;gap:6px}
-.ibshot .ibnav>*:first-child{text-align:left}.ibshot .ibnav>*:last-child{text-align:right}
-.ibshot td.ibmem{padding-bottom:5px;background:linear-gradient(#a2a9b1,#a2a9b1) 50% 100%/calc(100% - 8px) 1px no-repeat}
-.ibshot .ibmemrow{display:flex;justify-content:space-between;padding:0 14px}
-.ibshot tr.ib-sec:has(.ibmem)+tr>td{padding-top:5px}
-.ibshot .ibenr{display:grid;grid-template-columns:26% minmax(0,1fr);align-items:start;padding:0}
-.ibshot .ibenr>b{text-align:left;padding-left:2px}
-.ibshot .ibenr>span{text-align:center}
-.ibshot tr.ibenrol>td{padding:2px 3px}
-.ibshot tr.ibg2{display:none}
-.ibshot td.ibwrap{padding:4px 0 0}.ibshot tr.ibg3+tr.ibg3 td.ibwrap{padding-top:10px}.ibshot table.ibblk th.rl,.ibshot table.ibblk td{vertical-align:top}.ibshot table.ibblk tr.ibpic td{vertical-align:bottom}
-.ibshot .ibscroll{overflow:visible}
-.ibshot table.ibblk{width:100%;table-layout:fixed;border-collapse:collapse;margin:0}
-.ibshot table.ibblk th.rl{width:26%;text-align:left;font-weight:700;padding:2px 3px 2px 5px;vertical-align:top}
-.ibshot table.ibblk td{padding:2px 3px;vertical-align:top;overflow-wrap:break-word}
-.ibshot table.ibblk td.ibpad{padding:0}
-.ibshot tr.ibpic td{padding:0 2px;vertical-align:bottom}
-.ibshot .portrait{position:relative;width:120px;height:160px;max-width:100%;margin:0 auto;padding:0;overflow:hidden;background:#f8f9fa}
-.ibshot .portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
-.ibshot .portrait img[src*="logo"],.ibshot .portrait img[src*="placeholder"]{object-fit:contain;object-position:50% 50%;padding:18px 10px}
-.ibshot .portrait.ind{display:flex;align-items:center;justify-content:center}
-.ibshot .portrait .indtxt{font:700 30px Arial,sans-serif;color:#a2a9b1}
-.ibshot .alliance-portrait{display:flex}.ibshot .alliance-portrait>span{position:relative;flex:1;overflow:hidden}
-.ibshot tr.ibbar td{padding:0 2px 2px}
-.ibshot tr.ibbar i{display:block;height:5px;width:120px;max-width:100%;margin:0 auto}
-.ibshot .ibsenrow th,.ibshot th.ibsen{font-size:100%;font-weight:700;padding:6px 3px 0;background:linear-gradient(#a2a9b1,#a2a9b1) 50% 0/calc(100% - 8px) 1px no-repeat}
-.ibshot tr.ibsenrow+tr td svg,.ibshot svg:not(.flag){display:block;width:300px;max-width:100%;height:auto;margin:4px auto}
-.ibshot table.ibsent{width:100%;border-collapse:collapse;font-size:95%;margin:2px 0}
-.ibshot table.ibsent th,.ibshot table.ibsent td{padding:1px 4px;text-align:right;border:1px solid #a2a9b1;vertical-align:middle}
-.ibshot table.ibsent thead th{background:#eaecf0;text-align:center;font-weight:700;line-height:1.25}
-.ibshot table.ibsent th:first-child,.ibshot table.ibsent td:first-child,.ibshot table.ibsent td:nth-child(2){text-align:left}
-.ibshot table.ibsent td.ibsw{width:5px;padding:0}
-.ibshot table.ibsent tr.ibsub td{font-style:italic}
-.ibshot td.pm{padding:5px 5px 3px;text-align:left;vertical-align:top;line-height:1.5;background:linear-gradient(#a2a9b1,#a2a9b1) 100% 0/calc(100% - 4px) 1px no-repeat}
-.ibshot td.pm+td.pm{text-align:right;background-position:0 0}
-.ibshot td.pm>b{display:inline;margin:0}
-.ibshot .pmp{color:#54595d}
-.ibshot [data-ibdl],.ibshot .hyp{display:none}
+// The infobox, styled to the rendered Wikipedia page: the site's infobox rules (Module:Infobox), the election
+// template's TemplateStyles (.ib-election) and the Vector 2022 skin defaults they sit on (88% type, 1px <hr> rules,
+// 3px cell spacing, 120×160 portraits with a 6px party border, 11px change icons). Phones use the mobile skin's system font.
+const WPIB_CSS=`
+.wpib,.wpib table{min-width:0}
+.wpib{width:100%;margin:0;border:1px solid var(--ib-line,#a2a9b1);background:var(--ib-bg,#f8f9fa);color:var(--ib-ink,#202122);padding:.2em;border-spacing:3px;border-collapse:separate;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Lato,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5em;text-align:left;table-layout:auto;box-sizing:border-box}
+@media (min-width:721px){.wpib{font-family:sans-serif;font-size:12.32px}}
+.wpib.wpib-desk{font-family:Arial,Helvetica,"Liberation Sans",sans-serif;font-size:12.32px}
+.wpib *{letter-spacing:normal;text-transform:none}
+.wpib th,.wpib td{padding:1px;vertical-align:top;text-align:left;border:0;background:none;color:inherit;font:inherit;font-weight:inherit;line-height:inherit;white-space:normal}
+.wpib th,.wpib b{font-weight:bold}.wpib i{font-style:italic}
+.wpib a,.wpib .wlk{color:var(--ib-link,#3366cc);text-decoration:none}.wpib a:hover{text-decoration:underline}
+.wpib caption{caption-side:top;font-size:125%;font-weight:bold;text-align:center;padding:.2em;color:var(--ib-ink,#202122);background:none}
+.wpib hr{display:block;height:1px;background:var(--ib-line,#a2a9b1);border:0;margin:.2em 0;padding:0}
+.wpib p{margin:.4em 0 .5em}
+.wpib .wsub{text-align:center;line-height:130%}
+.wpib .whdr{text-align:center;font-weight:normal}
+.wpib .wfull{text-align:center}
+.wpib .wlab{width:5em;white-space:nowrap;text-align:left}
+.wpib .wdat{text-align:center}
+.wpib svg.flag{width:50px;height:25px;border:1px solid #eaecf0;vertical-align:middle;display:inline-block;margin:0}
+.wpib .wnav{width:100%;margin:1px;display:inline-table}
+.wpib .wnav>div{display:table-cell;vertical-align:middle}
+.wpib .wnav>div:nth-child(1){text-align:left;padding:0 .5em 0 0;width:20%}
+.wpib .wnav>div:nth-child(2){text-align:center;padding:0 1px;width:60%}
+.wpib .wnav>div:nth-child(3){text-align:right;padding:0 0 0 .5em;width:20%}
+.wpib .wmem{width:100%;display:flow-root}
+.wpib .wmem>div{width:40%;text-align:center}
+.wpib .wmem>div:first-child{float:left;padding-right:.5em}
+.wpib .wmem>div:last-child{float:right;padding-left:.5em}
+.wpib .wtri{width:11px;height:11px;vertical-align:middle;display:inline-block}
+.wpib table.wpp{background:transparent;color:inherit;width:100%;border-collapse:separate;border-spacing:2px;margin:0;font-size:inherit}
+.wpib .wpp th{width:75px;text-align:left;white-space:nowrap}
+.wpib .wpp td{width:75px;text-align:center}
+.wpib .wpp td.wpic{padding:1px}
+.wpib .portrait{position:relative;width:120px;height:160px;overflow:hidden;margin:0 auto;padding:0;background:none}
+.wpib .portrait img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block;max-width:none}
+.wpib .portrait img[data-logo]{object-fit:contain;object-position:50% 50%;padding:20px 8px;box-sizing:border-box}
+.wpib .portrait.ind{display:flex;align-items:center;justify-content:center}
+.wpib .portrait .indtxt{position:static;font-size:35px;font-weight:bold;color:#888;line-height:150px}
+.wpib .alliance-portrait{display:flex}.wpib .alliance-portrait>span{position:relative;flex:1;overflow:hidden}
+.wpib tr.wg3{display:none}
+@media (min-width:721px){.wpib tr.wg2{display:none}.wpib tr.wg3{display:table-row}}
+.wpib.wpib-desk tr.wg2{display:none!important}.wpib.wpib-desk tr.wg3{display:table-row!important}
+.wpib .wsen svg{display:block;width:100%;max-width:300px;height:auto;margin:4px auto 0}
+.wpib table.ibsent{width:100%;border-collapse:collapse;margin:0;background:transparent;font-size:inherit}
+.wpib table.ibsent th,.wpib table.ibsent td{border:1px solid var(--ib-line,#a2a9b1);padding:1px 4px;text-align:right;vertical-align:middle}
+.wpib table.ibsent thead th{background:var(--ib-head,#eaecf0);text-align:center;font-weight:bold}
+.wpib table.ibsent td:nth-child(2),.wpib table.ibsent tr.ibsub td:nth-child(2),.wpib table.ibsent th.ibpty{text-align:left}
+.wpib table.ibsent td.ibsw{width:4px;min-width:4px;padding:0}
+.wpib table.ibsent tr.ibsub td{font-style:italic}
+.wpib table.wpm{width:100%;border-collapse:collapse;border-spacing:0;background:transparent;color:inherit;font-size:inherit}
+.wpib table.wpm td{padding:0;width:50%}.wpib .wpml{text-align:left}.wpib .wpmr{text-align:right}
+.wpib .pmp{color:#54595d}
+.wpib .ibnote{color:var(--ib-link,#3366cc);font-size:80%;vertical-align:super;line-height:0;cursor:help;position:relative}
 `;
+{const st=document.createElement('style');st.id='wpib-css';st.textContent=WPIB_CSS;document.head.appendChild(st);}
+// "Download infobox": the same infobox in its desktop form (three parties across), on a white page as on Wikipedia
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ibdl]');if(!b)return;
-  const src=document.querySelector('.qf table.infobox');if(!src)return;const old=b.textContent;b.disabled=true;b.textContent='Preparing…';
+  const src=document.querySelector('.qf table.wpib');if(!src)return;const old=b.textContent;b.disabled=true;b.textContent='Preparing…';
   try{
-    const clone=src.cloneNode(true);
-    // copy the live SVGs' computed paint onto the copy, so the flag and Senate chart need none of the page's styles
+    const clone=src.cloneNode(true);clone.classList.add('wpib-desk');
     const os=[...src.querySelectorAll('svg *')],cs=[...clone.querySelectorAll('svg *')];
-    os.forEach((e,k)=>{const c=cs[k];if(!c)return;const st=getComputedStyle(e);['fill','stroke','stroke-width','opacity','fill-opacity'].forEach(p=>{const v=st.getPropertyValue(p);if(v&&v!=='none'||p==='fill')c.setAttribute(p,v);});});
-    [...clone.querySelectorAll('svg')].forEach((sv,k)=>{const o=src.querySelectorAll('svg')[k];if(o&&!sv.getAttribute('viewBox')){const r=o.getBoundingClientRect();sv.setAttribute('viewBox',`0 0 ${r.width} ${r.height}`);}});
+    os.forEach((e,k)=>{const c=cs[k];if(!c)return;const st=getComputedStyle(e);['fill','stroke','stroke-width','opacity','fill-opacity'].forEach(p=>{const v=st.getPropertyValue(p);if(v)c.setAttribute(p,v);});});
     const toData=async u=>{const r=await fetch(u);const bl=await r.blob();return await new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(bl);});};
-    await Promise.all([...clone.querySelectorAll('img')].map(async im=>{const u=im.getAttribute('src');im.dataset.src=u;try{im.setAttribute('src',await toData(u));}catch(e){}im.removeAttribute('loading');}));
-    clone.querySelectorAll('img').forEach(im=>{if(/logo|placeholder/.test(im.dataset.src||''))im.setAttribute('data-logo','');});
+    await Promise.all([...clone.querySelectorAll('img')].map(async im=>{try{im.setAttribute('src',await toData(im.getAttribute('src')));}catch(e){}im.removeAttribute('loading');}));
     clone.querySelectorAll('a').forEach(a=>a.removeAttribute('href'));clone.querySelectorAll('[title]').forEach(e=>e.removeAttribute('title'));
-    const css=IBDL_CSS.replace('img[src*="logo"],.ibshot .portrait img[src*="placeholder"]','img[data-logo]');
-    const wrap=document.createElement('div');wrap.className='ibshot';wrap.appendChild(clone);
-    const host=document.createElement('div');host.style.cssText='position:fixed;left:-9999px;top:0';const sh=host.attachShadow({mode:'open'});const st=document.createElement('style');st.textContent=css;sh.append(st,wrap);document.body.appendChild(host);
+    const vars='--ib-bg:#f8f9fa;--ib-line:#a2a9b1;--ib-ink:#202122;--ib-link:#3366cc;--ib-head:#eaecf0';
+    const wrap=document.createElement('div');wrap.style.cssText=`display:inline-block;background:#fff;padding:8px;${vars}`;clone.style.width='auto';wrap.appendChild(clone);
+    const host=document.createElement('div');host.style.cssText='position:fixed;left:-9999px;top:0';const sh=host.attachShadow({mode:'open'});const st=document.createElement('style');st.textContent=WPIB_CSS;sh.append(st,wrap);document.body.appendChild(host);
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-    const W=470,H=Math.ceil(wrap.getBoundingClientRect().height);host.remove();
+    const rc=wrap.getBoundingClientRect(),W=Math.ceil(rc.width),H=Math.ceil(rc.height);host.remove();
     const xml=new XMLSerializer().serializeToString(wrap);
-    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>${css.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</style>${xml}</div></foreignObject></svg>`;
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>${WPIB_CSS.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</style>${xml}</div></foreignObject></svg>`;
     const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});
     const k=3,cv=document.createElement('canvas');cv.width=W*k;cv.height=H*k;const x=cv.getContext('2d');x.scale(k,k);x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(img,0,0);
     const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='2028-election-infobox.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);

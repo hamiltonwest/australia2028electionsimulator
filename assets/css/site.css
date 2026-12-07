@@ -2429,3 +2429,6 @@ nav.mast-nav[aria-label="On this page"] a{display:inline-flex;align-items:center
 @media (max-width:720px){.infobox .ibenr{grid-template-columns:21% minmax(0,1fr)}}
 /* phones: infobox runs nearly edge to edge, as on Wikipedia mobile */
 @media (max-width:720px){.qf{margin-left:-16px;margin-right:-16px;width:auto;max-width:none}.infobox .ibblk th.rl{width:24%}.infobox .ibenr{grid-template-columns:24% minmax(0,1fr)}}
+/* the infobox sizes itself as on Wikipedia: natural width on wide screens, full width on phones */
+@media (min-width:721px){.qf{width:auto;max-width:100%}.qf table.wpib{width:auto}}
+.qf .ibdl{margin-top:6px}
