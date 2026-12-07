@@ -2279,7 +2279,18 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 #leaders .ldd[open]>summary::after{bottom:auto;top:calc(34px + 27px - 1px)}
 #leaders .ldparty .ldlogo.lg-lnp img,#leaders .ldparty .ldlogo.lg-grn img,#leaders .ldparty .ldlogo.lg-csa img{max-height:28px}
 
-/* leader tiles: names on one line; the no-leader tile shows the party logo like the infobox */
-.ldn{white-space:nowrap;overflow:hidden}
+/* leader tiles: the no-leader tile shows the party logo like the infobox */
 .ldpic.ldlogo-pic{background:#fff}
 .ldpic.ldlogo-pic img{object-fit:contain;object-position:50% 50%;padding:4px;box-sizing:border-box}
+
+/* Party Leaders summary tiles: one fixed height, portrait and text block both dead centre */
+#leaders .ldcur{display:grid;grid-template-columns:30px minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:9px;row-gap:3px;align-items:center;height:82px;min-height:0;box-sizing:border-box;padding:0 26px 0 10px;flex-wrap:nowrap}
+#leaders .ldcur img{grid-row:1/5;grid-column:1;align-self:center}
+#leaders .ldcur>span{grid-column:2;grid-row:2;align-self:end}
+#leaders .ldcur>em{grid-column:2;grid-row:3;align-self:start}
+#leaders .ldcur:not(:has(img))>span,#leaders .ldcur:not(:has(img))>em{grid-column:1/-1}
+#leaders .ldd>summary::after{top:calc(34px + 41px - 4px)}
+#leaders .ldd[open]>summary::after{top:calc(34px + 41px - 1px)}
+/* touch screens: no sticky hover lift, so the first tap opens the tile straight away */
+@media (hover:none){#leaders>.ldctl:not(:has(.ldd[open])):hover{transform:none;border-color:var(--line)}#leaders>.ldctl{transition:none}}
+#leaders .ldd>summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}

@@ -3923,7 +3923,7 @@ function htvSet(e,c){S.htv={...(S.htv||{}),[e]:c};if(!htvEdited(e)){const x={...
 // Party-styled cards. Labor: red masthead with the leader and their seat, a dark "Step 1" tag, and a mint ballot panel listing the contenders in a fixed ballot order
 // with the preference number in each box (▲ ranks a contender higher, ▼ lower). Styled after a Victorian Labor card; marked as a Sandbox card, not an official one.
 const HTV_BALLOT=[2,3,0,4,1,5],HTV_BN={0:'LABOR',1:'COALITION',2:'GREENS',3:'ONE NATION',4:'INDEPENDENT',5:'MINOR PARTIES'};
-function htvAlp(e,c,moved){const L=S.ldr.Labor||'Anthony Albanese',rec=DATA.leaders.find(l=>l.name===L&&l.party==='Labor'),seat=rec&&rec.seat,hp=HTV_PHOTO[L],ca=window.CARD_ART&&CARD_ART[L],pic=hp?hp.src:ca?ca.src:phOf(L),ppos=hp?'50% 0%':ca?(ca.pos||''):'',sur=L.split(' ').slice(-1)[0].toUpperCase(),giv=L.split(' ').slice(0,-1).join(' ');
+function htvAlp(e,c,moved){const L='Anthony Albanese',rec=DATA.leaders.find(l=>l.name===L&&l.party==='Labor'),seat=rec&&rec.seat,hp=HTV_PHOTO[L],ca=window.CARD_ART&&CARD_ART[L],pic=hp?hp.src:ca?ca.src:phOf(L),ppos=hp?'50% 0%':ca?(ca.pos||''):'',sur=L.split(' ').slice(-1)[0].toUpperCase(),giv=L.split(' ').slice(0,-1).join(' ');
   const row=j=>{if(j===e)return `<li class="alp-me"><span class="alp-box"><i class="alp-n">1</i></span><span class="alp-cand"><b>${sur}</b>, ${giv}<small>Australian Labor Party</small></span><img class="alp-mini htv-logo" src="assets/img/htv/alp-red.png" alt=""></li>`;
     const k=c.o.indexOf(j);return `<li style="--qc:${htvCol(j)}"><span class="alp-box"><i class="alp-n">${k+2}</i></span><span class="alp-cand">${HTV_BN[j]}</span><span class="htvmv"><button type="button" data-mv="-1" data-k="${k}" ${k===0?'disabled':''} aria-label="Give ${htvName(j)} a higher preference">▲</button><button type="button" data-mv="1" data-k="${k}" ${k===c.o.length-1?'disabled':''} aria-label="Give ${htvName(j)} a lower preference">▼</button></span></li>`;};
   return `<div class="htvcard htv-alp" role="tabpanel" aria-label="Labor how-to-vote card">
@@ -3939,7 +3939,7 @@ function htvAlp(e,c,moved){const L=S.ldr.Labor||'Anthony Albanese',rec=DATA.lead
 // Campaign photos for the how-to-vote cards (solo, outdoor shots like the ones parties print). Credit shown as the image's tooltip.
 const HTV_PHOTO={'Barnaby Joyce':{src:'assets/img/htv/barnaby-joyce.webp',cut:'assets/img/htv/barnaby-joyce-cut.webp',credit:'Photo: Not credited by the source · Source: Region Riverina (Barnaby Joyce to introduce his own bill to repeal net zero target) · Licence: Not stated · Edit: cropped; cut-out of the head laid over the card edge'},'Elizabeth Watson-Brown':{src:'assets/img/htv/elizabeth-watson-brown.webp',pos:'50% 0%',credit:'Photo: Not credited by the source · Source: Australian Greens (2025 annual report: Elizabeth Watson-Brown) · Licence: Not stated · Edit: cropped'},'Anthony Albanese':{src:'assets/img/htv/anthony-albanese.webp',credit:'Photo: Australian Government · Source: Wikimedia Commons (File:Anthony_Albanese_official_portrait_2022.jpg) · Licence: CC BY 4.0 · Edit: cropped'},'Angus Taylor':{src:'assets/img/htv/angus-taylor.webp',credit:'Photo: Not credited by the source · Source: The Nightly (Angus Taylor interview: how the man who would be Treasurer plans to set things right if the Coalition wins the election) · Licence: Not stated · Edit: cropped'}};
 const HTV_BOXSVG='<svg viewBox="0 0 56 56" fill="none" stroke="currentColor" aria-hidden="true" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M20.8 26.5H9.8L5.4 41.3H51.6L47.6 26.5H37.3"/><path d="M5.4 41.3V44.6H51.6V41.3M7 44.6V52M50 44.6V52"/><path d="M16.8 35.5H40.8"/><path d="M20.8 35.5V21.6H24"/><path d="M37.3 26.6V35.5"/><path d="M22.8 21.6C24.5 17.6 27.5 15.6 31 14.8L33.6 14L34.8 10.8"/><path d="M44.5 19.5L41 23.8L36.6 27.4C35 28.8 32.5 28.6 31.6 26.8C30.8 25.2 31.8 23.6 33.4 23.2L34.2 23C33.6 20.8 31 20.1 29.4 21.4"/><path d="M34.8 10.8L40.5 6.2M44.5 19.5L50 15.2M36.8 9.2L46.4 17.9M38.7 7.6L48.3 16.4"/></svg>';
-function htvLib(e,c,moved){const L=S.ldr.Coalition||'Angus Taylor',rec=DATA.leaders.find(l=>l.name===L&&l.party==='Coalition'),seat=rec&&rec.seat&&!/Senat/.test(rec.seat)?rec.seat.replace(/\s*\(.*\)$/,''):'',
+function htvLib(e,c,moved){const L='Angus Taylor',rec=DATA.leaders.find(l=>l.name===L&&l.party==='Coalition'),seat=rec&&rec.seat&&!/Senat/.test(rec.seat)?rec.seat.replace(/\s*\(.*\)$/,''):'',
     nat=DATA.leaders.some(l=>l.party==='Nationals'&&l.name===L),pn=nat?'Nationals':'Liberal',hp=HTV_PHOTO[L],pic=hp?hp.src:(phOf(L)||(window.CARD_ART&&CARD_ART[L]&&CARD_ART[L].src)),ppos='',
     sur=L.split(' ').slice(-1)[0].toUpperCase(),giv=L.split(' ').slice(0,-1).join(' ');
   const row=j=>{if(j===e)return `<li class="alp-me"><span class="alp-box"><i class="alp-n">1</i></span><span class="alp-cand"><b>${sur}</b>, ${giv}<small>${pn.toUpperCase()}</small></span><img class="alp-mini lib-mini" src="assets/img/logo-lib.png" alt=""></li>`;
@@ -3955,7 +3955,7 @@ function htvLib(e,c,moved){const L=S.ldr.Coalition||'Angus Taylor',rec=DATA.lead
 // Greens card, styled after a Queensland Greens card: photo across the whole top, a green "In the House of Representatives" banner, "Vote 1",
 // the candidate's name in big green condensed capitals on a white panel, a green "for <seat>" tag, an orange Step 1 box and a mint ballot paper.
 // A House card needs a House candidate: the leader when they are running for a House seat, otherwise the Greens' sitting MP.
-function htvGrnWho(){let L=S.ldr.Greens||'',rec=DATA.leaders.find(l=>l.name===L&&l.party==='Greens');
+function htvGrnWho(){let L='Elizabeth Watson-Brown',rec=DATA.leaders.find(l=>l.name===L&&l.party==='Greens');
   if(!rec||!rec.seat||/Senat/.test(rec.seat)){L='Elizabeth Watson-Brown';rec=DATA.leaders.find(l=>l.name===L&&l.party==='Greens');}return [L,rec];}
 function htvGrn(e,c,moved){const [L,rec]=htvGrnWho();
   const seat=rec&&rec.seat?rec.seat.replace(/\s*\(.*\)$/,''):'Your Electorate',hp=HTV_PHOTO[L],ca=window.CARD_ART&&CARD_ART[L],pic=hp?hp.src:ca?ca.src:phOf(L),ppos=hp&&hp.pos?hp.pos:ca?(ca.pos||''):'50% 20%',
@@ -3977,8 +3977,7 @@ function htvGrn(e,c,moved){const [L,rec]=htvGrnWho();
 // in orange, over a navy lower half. One Nation has no sitting House MPs, so unless the leader is running for a House seat the card is fronted by the leader
 // as a party card and the ballot row reads "One Nation, your candidate".
 // Fronted by the leader when they are running for a House seat; otherwise by Barnaby Joyce in New England.
-function htvOnWho(){const L0=S.ldr['One Nation']||'Pauline Hanson',r0=DATA.leaders.find(l=>l.name===L0&&l.party==='One Nation');
-  return r0&&r0.seat&&!/Senat/.test(r0.seat)?[L0,r0.seat.replace(/\s*\(.*\)$/,'')]:['Barnaby Joyce','New England'];}
+function htvOnWho(){return ['Barnaby Joyce','New England'];}
 function htvOn(e,c,moved){const [L,seat]=htvOnWho(),house=true,hp=HTV_PHOTO[L],ca=window.CARD_ART&&CARD_ART[L],pic=hp?hp.src:ca?ca.src:phOf(L),
     ppos=hp&&hp.pos?hp.pos:L==='Barnaby Joyce'?'68% 0%':'50% 0%',cr=hp?hp.credit:ca?ca.credit:'',sur=L.split(' ').slice(-1)[0].toUpperCase(),giv=L.split(' ').slice(0,-1).join(' ');
   const me=house?`<b>${sur}, ${giv.toUpperCase()}</b><small>One Nation</small>`:`<b>ONE NATION</b><small>Your One Nation candidate</small>`;
@@ -4043,7 +4042,7 @@ htvRender();
 var HTV_WARM=null;
 function htvPreload(){const L=S.ldr||{},urls=new Set(['assets/img/logo-lib.png',partyLogoSource('alp'),'assets/img/htv/alp-red.png','assets/img/htv/grn-green.png']);
   const add=n=>{if(!n)return;const hp=HTV_PHOTO[n],ca=window.CARD_ART&&CARD_ART[n];urls.add(hp?hp.src:ca?ca.src:phOf(n));};
-  add(L.Labor||'Anthony Albanese');add(L.Coalition||'Angus Taylor');add(htvGrnWho()[0]);add(htvOnWho()[0]);urls.add(partyLogoSource('onp'));Object.values(HTV_PHOTO).forEach(h=>{urls.add(h.src);if(h.cut)urls.add(h.cut);});
+  add('Anthony Albanese');add('Angus Taylor');add(htvGrnWho()[0]);add(htvOnWho()[0]);urls.add(partyLogoSource('onp'));Object.values(HTV_PHOTO).forEach(h=>{urls.add(h.src);if(h.cut)urls.add(h.cut);});
   HTV_WARM=HTV_WARM||{};urls.forEach(u=>{if(!u||/^data:/.test(u)||HTV_WARM[u])return;const i=new Image();i.decoding='async';i.src=u;HTV_WARM[u]=i;if(i.decode)i.decode().catch(()=>{});});}
 (window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>{try{htvPreload();}catch(e){}},{timeout:4000});
 $('htv')&&['pointerover','touchstart','focusin'].forEach(t=>$('htv').addEventListener(t,()=>{try{htvPreload();}catch(e){}},{passive:true}));
@@ -4054,9 +4053,3 @@ $('htv')&&['pointerover','touchstart','focusin'].forEach(t=>$('htv').addEventLis
     t.forEach((x,i)=>{x.style.order=i*2;});
     t.forEach((x,i)=>{const d=x.querySelector('.ldd');if(d&&d.open&&i%2===1)x.style.order=(i-1)*2-1;});};
   box.addEventListener('toggle',lay,true);new MutationObserver(lay).observe(box,{childList:true,subtree:false,attributes:true,attributeFilter:['hidden']});lay();})();
-
-// leader tile names stay on one line: shrink the text until each fits its tile (re-run when a list opens or the window resizes)
-(function(){const box=document.getElementById('leaders');if(!box)return;
-const fit=()=>{box.querySelectorAll('.ldt .ldn').forEach(n=>{if(!n.offsetParent)return;n.style.fontSize='';let f=parseFloat(getComputedStyle(n).fontSize);while(n.scrollWidth>n.clientWidth+0.5&&f>7){f-=0.5;n.style.fontSize=f+'px';}});};
-box.addEventListener('toggle',()=>requestAnimationFrame(fit),true);addEventListener('resize',()=>requestAnimationFrame(fit));
-new MutationObserver(()=>requestAnimationFrame(fit)).observe(box,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','aria-checked']});fit();})();
