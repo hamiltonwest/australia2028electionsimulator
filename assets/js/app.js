@@ -299,7 +299,7 @@ const bandOf=m=>m<6?'Marginal':m<10?'Fairly safe':'Safe';
     x.querySelector('select').addEventListener('change',e=>{S.cont[P[i].ab]=+e.target.value;sync();schedule();});}});}
 const EVIC={Economy:'<path d="M4 18h16M6 15l4-4 3 3 5-6"/><path d="M15 8h3v3"/>',Government:'<path d="M4 19h16M5 10h14M12 4l8 5H4zM7 10v8M12 10v8M17 10v8"/>',Coalition:'<circle cx="9" cy="8" r="2.6"/><circle cx="16" cy="9" r="2.2"/><path d="M4 19c0-3 2.2-5.2 5-5.2S14 16 14 19M13.6 14.5c2.8-.8 6 .8 6 4.5"/>','One Nation':'<path d="M6 20V4M6 5h11l-2 4 2 4H6"/>','Greens and independents':'<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l7-7"/>',Campaign:'<path d="M4 10v4l10 4V6zM14 9h3a3 3 0 0 1 0 6h-3"/>','Outside shock':'<path d="M12 4l9 15H3zM12 10v4M12 16.5v.3"/>','Preference climate':'<path d="M5 11h14v8H5zM8.5 11V5h7v6M10 8l1.3 1.2 2.4-2.6"/>','Polling environment':'<path d="M5 19h14M7 17v-5M11 17V8M15 17v-6M19 17V6"/>','Election timing':'<circle cx="12" cy="13" r="7"/><path d="M12 9v4l3 2M9 3h6"/>'};
 EV.forEach((e,i)=>{const d=document.createElement('div');d.className='ctl evctl';d.innerHTML=`<label for="e${i}"><span class="ev-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${EVIC[e.name]||EVIC.Campaign}</svg></span>${e.name}<em class="ev-on-tag">On</em></label><select id="e${i}">${e.opts.map(o=>`<option>${o}</option>`).join('')}</select>`;$({'Economy':'ev-eco','Outside shock':'ev-eco','Preference climate':'ev-pref','Polling environment':'ev-unc','Election timing':'ev-time'}[e.name]||'ev-pol').appendChild(d);
-  d.querySelector('select').addEventListener('change',ev=>{S.ev[e.name]=ev.target.value;sync();schedule();});});
+  d.querySelector('select').addEventListener('change',ev=>{S.ev[e.name]=ev.target.value;if(e.name==='Preference climate')htvApplyScenario(S,ev.target.value);sync();schedule();});});
 $('coa').addEventListener('input',e=>{S.coaON=+e.target.value;sync();schedule();});
 const SPLIT_PREF_CONTROLS=[
   ['plpGreens','Labor voters: Greens ahead of Coalition'],
@@ -404,6 +404,24 @@ function historicalSetup(s,year){
   s.ldr['Community Strong']='No formal leader';
   s.ldr['Australian Democrats']='Leonie Green';
 }
+// Preference scenarios expressed as how-to-vote cards, so a deal is visible on (and editable from) the cards themselves.
+// Each entry gives, per party card (0 Labor, 1 Coalition, 2 Greens, 3 One Nation), who moves to the top or bottom of the card and the share of voters following it.
+// Follow shares were tuned so each scenario's seat results stay close to what the older hidden preference settings produced.
+var HTV_SCEN_T={
+  'Strong anti-One Nation preferencing':{1:{last:3,f:0.10}},
+  'One Nation–Coalition preference swap':{1:{first:3,f:0.66},3:{first:1,f:0.42}},
+  'Preferences scatter (less predictable)':{0:{f:0.27},1:{f:0.41},2:{f:0.18},3:{f:0.09}},
+  'One Nation and Coalition swap preferences':{1:{first:3,f:0.64},3:{first:1,f:0.44}}
+};
+function HTV_WIRED(name){return !!HTV_SCEN_T[name];}
+function htvApplyScenario(st,name){const D0=(typeof HTV_D!=='undefined'&&HTV_D)||(typeof ENGINE!=='undefined'&&ENGINE.htvDefault(D));if(!D0)return;
+  const x={...(st.htv||{})};
+  // switching Preference climate clears whatever an earlier climate option put on the cards
+  if(name!=='One Nation and Coalition swap preferences')Object.keys(HTV_SCEN_T).forEach(k=>{if(k==='One Nation and Coalition swap preferences')return;Object.keys(HTV_SCEN_T[k]).forEach(e=>{if(x[e]&&x[e].scen)delete x[e];});});
+  const T=HTV_SCEN_T[name];
+  if(T)Object.entries(T).forEach(([e,t])=>{const o=D0[e].slice();if(t.first!=null){o.splice(o.indexOf(t.first),1);o.unshift(t.first);}if(t.last!=null){o.splice(o.indexOf(t.last),1);o.push(t.last);}
+    x[e]={o,f:t.f,scen:name};});
+  st.htv=x;}
 const PRESETS={'Current polls (baseline)':s=>{},
   // past elections replayed on today’s seats: national first preferences set to that election’s result, seats swing uniformly from 2025
   'Recreate 2019: the Coalition’s surprise win':s=>{historicalSetup(s,2019);HIST(s,{0:33.34,1:41.44,2:10.40,3:3.08,4:3.37});historicalLocal(s);},
@@ -451,7 +469,7 @@ const PRESETS={'Current polls (baseline)':s=>{},
     s.ldr.Coalition=right.length?right[Math.floor(Math.random()*right.length)].name:'Dan Tehan';
     // part of the deal: One Nation stands aside in the new Liberal leader’s own seat, and most of its vote goes to the Liberals
     {const seat=(SHADOW.find(([name])=>name===s.ldr.Coalition)||[])[2],i=seat?D.seats.findIndex(x=>x.n===seat):-1;
-     s.seatAdj=(s.seatAdj||[]).filter(a=>!a.standAside);if(i>=0)s.seatAdj.push({i,g:3,standAside:true,to:1,frac:0.7});}s.ldr.Nationals='David Littleproud';s.coaON=Math.min(0.9,s.coaON+0.12);s.pf.onCoa=Math.min(0.95,s.pf.onCoa+0.10);},
+     s.seatAdj=(s.seatAdj||[]).filter(a=>!a.standAside);if(i>=0)s.seatAdj.push({i,g:3,standAside:true,to:1,frac:0.7});}s.ldr.Nationals='David Littleproud';htvApplyScenario(s,'One Nation and Coalition swap preferences');},
   'Polls badly wrong (wider uncertainty)':s=>{s.err=1.5;s.big=0.3;},
   'Labor leadership spill mid-2027':s=>{s.ldr['Labor']='Jim Chalmers';s.ldr['Coalition']='Andrew Hastie';s.ev['Government']='Long-term government fatigue';s.d[0]-=1.5;s.d[3]+=1;},
   'Greens–teal alliance':s=>{
@@ -760,8 +778,8 @@ function schedule(){
 }
 function settings(){
   const d={g:S.d.slice(),oth:0}; const add5=(v,f)=>{v.forEach((x,i)=>{if(i<4)d.g[i]+=x*f;else d.oth+=x*f;});}; let coa=S.coaON, err=S.err, bigP=S.big, bigX=2, days=DATA.days, flow=1, split=S.split;
-  EV.forEach(e=>{const o=e.eff[S.ev[e.name]]; if(!o) return;
-    if(o.d) add5(o.d,1); if(o.coa) coa+=o.coa; if(o.err) err*=o.err; if(o.bigP!=null) bigP=o.bigP; if(o.bigX) bigX=o.bigX; if(o.days!=null) days=o.days; if(o.flow) flow*=o.flow;});
+  EV.forEach(e=>{const o=e.eff[S.ev[e.name]]; if(!o) return; const wired=e.name==='Preference climate'&&HTV_WIRED(S.ev[e.name]);
+    if(o.d) add5(o.d,1); if(o.coa&&!wired) coa+=o.coa; if(o.err) err*=o.err; if(o.bigP!=null) bigP=o.bigP; if(o.bigX) bigX=o.bigX; if(o.days!=null) days=o.days; if(o.flow&&!wired) flow*=o.flow;});
   if(S.ev['Coalition']&&S.ev['Coalition'].startsWith('Coalition splits')) split=1;
   let libD=0,natD=0; d.g[NATI]=0; if(split){libD=S.d[1];natD=S.d[NATI];d.g[1]-=libD;}
   if(!S.historicalYear)add5((S.pollBaseline || nationalPolls).average.map((share, i) => share - D.nat5[i] * 100), 1);
