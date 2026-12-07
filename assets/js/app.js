@@ -1644,7 +1644,7 @@ function renderArticle(){
   // TPP only where it is well defined: not after a Labor split; the swing only for a Labor v Coalition contest (the 2025 baseline)
   const tppSwingOK=(tppTm[0]===0&&tppTm[1]===1)||(tppTm[0]===1&&tppTm[1]===0);
   const WIN=[...P.map((_,k)=>k)].filter(k=>k!==4).sort((a,b)=>boxCount(b)-boxCount(a))[0], B=(j,x)=>j===WIN?`<b>${x}</b>`:x;
-  const partyIcons=n=>{const m={'Labor':['alp'],'Coalition':['lib','nat'],'Liberal':['lib'],'Nationals':['nat'],'National':['nat'],'Greens':['grn'],'One Nation':['onp']}[n];return m?` <span class="wpicos">${m.map(k=>`<img class="wpico" src="assets/img/party-icons/${k}.png" alt="">`).join('')}</span>`:'';};
+  const partyIcons=n=>{const m={'Labor':['alp'],'Coalition':['lib','nat'],'Liberal':['lib'],'Nationals':['nat'],'National':['nat'],'Greens':['grn'],'One Nation':['onp'],'Community Strong':['csa']}[n];return m?` <span class="wpicos">${m.map(k=>`<img class="wpico ${k}" src="assets/img/party-icons/${k}.png" alt="">`).join('')}</span>`:'';};
   const ROWS=[['Leader',boxLeader],['Party',j=>alliance&&j===allianceGroup?lk('Progressive–Community Alliance','Teal independents'):lk(P[j].ab==='AFP'?'Federation Party':P[j].n,P[j].n)+partyIcons(P[j].n)],['Leader&nbsp;since',j=>alliance&&j===allianceGroup?TODAY:wSince(j)],["Leader’s&nbsp;seat",boxSeat],
     ['Last&nbsp;election',j=>{if(alliance&&j===allianceGroup)return '<i>New alliance</i>';const w=wLast(j);return /seats?$/.test(w)?`${w}, ${(boxVote(DATA.prim25,j)*100).toFixed(2)}%`:w;}],['Seats&nbsp;before',boxCurrent],
     ['Seats&nbsp;won',j=>B(j,boxCount(j))],REPLAY?['Leading',j=>{let n=0;REPLAY.lead.forEach(v=>{if(v===j||(alliance&&j===allianceGroup&&v===2))n++;});return n||'–';}]:['Seat&nbsp;change',j=>wsg(boxCount(j)-boxCurrent(j))],
@@ -4126,6 +4126,7 @@ const WPIB_CSS=`
 .wpib .wpicos{white-space:nowrap}
 .wpib .wpico{height:20px;width:auto;margin:-6px 0 -6px 3px;vertical-align:middle;position:relative;top:-1px}
 .wpib .wpico:first-child{margin-left:2px}
+.wpib .wpico.lib{height:16px;margin-top:-4px;margin-bottom:-4px}
 .wpib .portrait{position:relative;width:100%;min-width:120px;height:auto;aspect-ratio:3/4;overflow:hidden;margin:0;padding:0;background:none}
 .wpib .portrait img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block;max-width:none}
 .wpib .portrait img[data-logo]{object-fit:contain;object-position:50% 50%;padding:20px 8px;box-sizing:border-box}
