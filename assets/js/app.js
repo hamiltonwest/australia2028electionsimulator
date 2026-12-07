@@ -571,7 +571,7 @@ document.addEventListener('click',e=>{const el=$('ldpop');if(el&&!el.hidden&&!e.
 document.addEventListener('keydown',e=>{if(e.key==='Escape')ldPopHide(true);});
 addEventListener('scroll',ldPos,{passive:true});addEventListener('resize',ldPos);
 function ldTiles(){
-  const labLabel=$('lh0');if(labLabel){if(!labLabel.dataset.original)labLabel.dataset.original=labLabel.innerHTML;labLabel.innerHTML=isLaborSplit()?`<span class="ldlogo lg-plp" style="background:var(--plp)" aria-hidden="true"><img src="${partyLogoSource('plp')}" alt=""></span>Labor`:labLabel.dataset.original;}
+  const labLabel=$('lh0');if(labLabel){if(!labLabel.dataset.original)labLabel.dataset.original=labLabel.innerHTML;labLabel.innerHTML=isLaborSplit()?`<span class="ldlogo lg-plp" style="background:var(--plp)" aria-hidden="true"><img src="${partyLogoSource('plp')}" alt=""></span><span class="ldpn">Labor</span>`:labLabel.dataset.original;}
   const splitLeader=$('dlp-leader');if(splitLeader)splitLeader.hidden=!isLaborSplit();
   if($('lDlp'))$('lDlp').value=S.ldr.DemocraticLabor||'Richard Marles';
   const demUnlocked=!!(window.CAMPAIGN_ECON&&typeof window.CAMPAIGN_ECON.browserUnlockedMap==='function'&&window.CAMPAIGN_ECON.browserUnlockedMap().DEM);
@@ -625,7 +625,7 @@ function createLeaderControl(p,i,pool){const d=document.createElement('div');d.c
   const tile=l=>{const fk=facOf(l.name),c=fk&&FACN[fk]?FACN[fk][1]:(LDCOL[p]||'var(--ink)'),pic=/^No /.test(l.name)?null:phOf(l.name),eff=ldrChg(l);
     return `<button type="button" class="ldt" role="radio" aria-checked="false" data-n="${ldEsc(l.name)}" data-p="${ldEsc(p)}" aria-label="${ldEsc(l.name)}${fk&&FACN[fk]?', '+FACN[fk][0]:''}"><span class="ldpic">${pic?`<img src="${pic}" alt="" loading="lazy" decoding="async">`:'<b aria-hidden="true">—</b>'}</span><i class="ldfac" style="background:${c}"></i><span class="ldn">${ldEsc(ldSur(l.name,names))}</span></button>`;};
   const grp=(t,arr)=>arr.length?`<div class="ldgrp"><div class="ldgh">${t}</div><div class="ldrow">${arr.map(tile).join('')}</div></div>`:'';
-  d.innerHTML=`<details class="ldd"><summary><span class="ldparty" id="lh${i}">${SBLOGO[p]?`<span class="ldlogo lg-${SBLOGO[p]}" style="background:${LDCOL[p]||'var(--ink)'}" aria-hidden="true"><img src="${partyLogoSource(SBLOGO[p])}" alt=""></span>`:''}${p==='DemocraticLabor'?'Democratic Labor':p}</span><span class="ldcur" id="lc${i}"></span></summary><select id="l${i}" hidden aria-hidden="true" tabindex="-1">${ls.map(l=>`<option value="${ldEsc(l.name)}">${l.name} ${ldrChg(l)}</option>`).join('')}</select>
+  d.innerHTML=`<details class="ldd"><summary><span class="ldparty" id="lh${i}">${SBLOGO[p]?`<span class="ldlogo lg-${SBLOGO[p]}" style="background:${LDCOL[p]||'var(--ink)'}" aria-hidden="true"><img src="${partyLogoSource(SBLOGO[p])}" alt=""></span>`:''}<span class="ldpn">${p==='DemocraticLabor'?'Democratic Labor':p}</span></span><span class="ldcur" id="lc${i}"></span></summary><select id="l${i}" hidden aria-hidden="true" tabindex="-1">${ls.map(l=>`<option value="${ldEsc(l.name)}">${l.name} ${ldrChg(l)}</option>`).join('')}</select>
     <div class="ldtiles" role="radiogroup" aria-labelledby="lh${i}" data-sel="l${i}">${grp('Parliamentary',ls.filter(l=>!ldOut(l)))}${grp('Extra-Parliamentary',ls.filter(ldOut))}</div></details>`;
   $('leaders').appendChild(d);
   const sel=d.querySelector('select'),tw=d.querySelector('.ldtiles');

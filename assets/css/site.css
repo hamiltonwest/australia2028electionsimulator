@@ -2247,3 +2247,34 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .alp-box{display:flex;align-items:center;justify-content:center}
 .alp-n{display:block;font-style:normal;line-height:1}
 @supports (text-box: trim-both cap alphabetic){.alp-box{text-box:normal}.alp-n{text-box:trim-both cap alphabetic}}
+/* ── Party Leaders list as a 2-column grid of party tiles: a coloured band carrying the party logo, then the current leader.
+   Opening a tile stretches it across both columns so the leader picker has the full width. ── */
+#leaders.stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#leaders>.ldctl{border:1px solid var(--line);border-radius:6px;padding:0;background:var(--panel);overflow:hidden;transition:border-color .2s,box-shadow .2s,transform .2s}
+#leaders>.ldctl:first-child{padding-top:0;border-top:1px solid var(--line)}
+#leaders>.ldctl:hover{border-color:var(--muted);transform:translateY(-1px)}
+#leaders>.ldctl:has(.ldd[open]){grid-column:1/-1;transform:none;border-color:var(--ink)}
+#leaders .ldd>summary{display:block;padding:0}
+#leaders .ldd>summary::before{display:none}
+#leaders .ldd>summary .ldparty{display:flex;width:100%;font-size:0}
+#leaders .ldparty .ldpn{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#leaders .ldparty .ldlogo{width:100%;min-width:0;height:34px;border-radius:0;justify-content:center}
+#leaders .ldparty .ldlogo img{max-width:70%;max-height:22px;width:auto!important;height:auto}
+#leaders .ldparty .ldlogo.lg-alp img,#leaders .ldparty .ldlogo.lg-onp img,#leaders .ldparty .ldlogo.lg-kap img{max-height:18px}
+#leaders .ldcur{padding:8px 10px 9px;gap:8px;font-size:13px;line-height:1.2;flex-wrap:wrap}
+#leaders .ldcur img{width:30px;height:36px}
+#leaders .ldd>summary::after{content:'';position:absolute;right:10px;bottom:16px;width:6px;height:6px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);transition:transform .2s}
+#leaders .ldd>summary{position:relative}
+#leaders .ldd[open]>summary::after{transform:rotate(-135deg);bottom:13px}
+#leaders .ldd[open]>summary{margin-bottom:0}
+#leaders .ldd[open]>summary~*{margin-left:10px;margin-right:10px}
+#leaders .ldd[open]{padding-bottom:10px}
+#leaders .ldcur{padding-right:22px}
+#leaders .ldcur{display:grid;grid-template-columns:30px minmax(0,1fr);grid-template-rows:auto auto;column-gap:9px;row-gap:3px;align-items:center;align-content:center;min-height:54px;box-sizing:border-box;padding:9px 22px 9px 10px}
+#leaders .ldcur img{grid-row:1/3;grid-column:1;width:30px;height:36px}
+#leaders .ldcur>span{grid-column:2;align-self:end;font-size:13.5px;line-height:1.15;overflow-wrap:anywhere}
+#leaders .ldcur>em{grid-column:2;align-self:start;font-size:9.5px}
+#leaders .ldcur:not(:has(img))>span,#leaders .ldcur:not(:has(img))>em{grid-column:1/-1}
+#leaders .ldd>summary::after{bottom:auto;top:calc(34px + 27px - 4px)}
+#leaders .ldd[open]>summary::after{bottom:auto;top:calc(34px + 27px - 1px)}
+#leaders .ldparty .ldlogo.lg-lnp img,#leaders .ldparty .ldlogo.lg-grn img,#leaders .ldparty .ldlogo.lg-csa img{max-height:28px}
