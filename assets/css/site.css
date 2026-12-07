@@ -2319,3 +2319,5 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 #g-htv>summary{display:none}
 .htvhead{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
 #g-htv.grp{border-top:0;padding-top:0;margin-top:0}
+/* squared corners to match the rest of the site */
+.ldkey2 section,.ldkey2 i,#leaders>.ldctl,#g-ldr .ldall button,#g-htv .htvall button,#g-htv .htvtab{border-radius:0}
