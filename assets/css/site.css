@@ -1983,3 +1983,9 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 /* Party logos on the candidate's ballot row: no backing box, sitting straight on the row like the Liberal one */
 .htv-alp .alp-mini.htv-logo{background:none;padding:0;border-radius:0;width:auto;height:15px;margin-right:2px}
 .htv-alp .alp-mini.grn-logo{height:24px}
+/* Greens: bigger Vote 1 / name / seat, text centred with even padding; the left bleed is a shadow so it doesn't push the text off-centre */
+.grn-v1{font-size:1.3rem;gap:6px;margin:14px 0 9px 16px}
+.grn-v1 i{width:25px;height:25px;font-size:1.1rem;border-width:2.5px}
+.grn-name{font-size:2.75rem;margin-left:0;padding:10px 16px 8px;max-width:66%;box-shadow:-40px 0 0 #fff}
+.grn-name.long{font-size:2.2rem;padding:10px 14px 8px}
+.grn-for{margin-left:0;padding:7px 16px 6px;font-size:1.2rem;box-shadow:-40px 0 0 var(--r)}
