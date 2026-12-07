@@ -1323,6 +1323,8 @@ function chamber(){
   if(!ch.querySelector('#chseats')){ch.innerHTML=`<defs><pattern id="chhatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" style="fill:var(--empty)"/><line x1="0" y1="0" x2="0" y2="4" style="stroke:var(--muted);stroke-width:1.6;stroke-opacity:.45"/></pattern></defs><g id="chseats">${sq.join('')}</g><g id="chlab"></g>`;}
   const rects=ch.querySelectorAll('#chseats rect'), prev=ch._fills||[];
   rects.forEach((el,k)=>{el.dataset.i=seatAt[k];});
+  // Nationals sitting within the Coalition: a darker shade of the Coalition colour so the party room shows
+  seatAt.forEach((i,k)=>{if(i>=0&&R.likely[i]===1&&fills[k]===col(1)&&coaSub(D.seats[i],1,R.base[i])==='NAT')fills[k]=`color-mix(in srgb,${col(1)} 62%,#000)`;});
   if(!ch._wired){ch._wired=1;const hide=()=>{$('chtip').hidden=true;};
     // a fingertip is wider than a seat: take the seat under the tap, or the nearest one within reach
     const seatAt2=e=>{const el=e.target;if(el&&el.tagName==='rect'&&el.dataset&&el.dataset.i>=0)return +el.dataset.i;let best=-1,bd=18*18;ch.querySelectorAll('#chseats rect').forEach(r=>{const q=r.getBoundingClientRect(),dx=e.clientX-(q.left+q.width/2),dy=e.clientY-(q.top+q.height/2),d=dx*dx+dy*dy;if(d<bd){bd=d;best=+r.dataset.i;}});return best;};
