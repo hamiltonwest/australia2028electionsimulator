@@ -1652,8 +1652,8 @@ function renderArticle(){
   // TPP only where it is well defined: not after a Labor split; the swing only for a Labor v Coalition contest (the 2025 baseline)
   const tppSwingOK=(tppTm[0]===0&&tppTm[1]===1)||(tppTm[0]===1&&tppTm[1]===0);
   const WIN=[...P.map((_,k)=>k)].filter(k=>k!==4).sort((a,b)=>boxCount(b)-boxCount(a))[0], B=(j,x)=>j===WIN?`<b>${x}</b>`:x;
-  const partyIcons=n=>{const m={'Labor':['alp'],'Coalition':['lib','nat'],'Liberal':['lib'],'Nationals':['nat'],'National':['nat'],'Greens':['grn'],'One Nation':['onp'],'Community Strong':['csa'],'Green–Community Alliance':['grn','csa'],'Centre Alliance':['xen'],'Independents':['ind'],'Independent':['ind'],'Katter’s Australian':['kap'],'Katter’s Australian Party':['kap'],'Progressive Labor':['alp'],'Democratic Labor':['dlp']}[n];return m?` <span class="wpicos">${m.map(k=>`<img class="wpico ${k}" src="assets/img/party-icons/${k}.png" alt="">`).join('')}</span>`:'';};
-  const ROWS=[['Leader',boxLeader],['Party',j=>alliance&&j===allianceGroup?lk('Green–Community','Teal independents')+'<br>'+lk('Alliance','Teal independents')+partyIcons('Green–Community Alliance'):lk(P[j].ab==='AFP'?'Federation Party':P[j].n,P[j].n)+partyIcons(P[j].n)],['Leader&nbsp;since',j=>alliance&&j===allianceGroup?TODAY:wSince(j)],["Leader’s&nbsp;seat",boxSeat],
+  const partyIcons=n=>{const m={'Labor':['alp'],'Coalition':['lib','nat'],'Liberal':['lib'],'Nationals':['nat'],'National':['nat'],'Greens':['grn'],'One Nation':['onp'],'Community Strong':['csa'],'Green Communities Alliance':['grn','csa'],'Centre Alliance':['xen'],'Independents':['ind'],'Independent':['ind'],'Katter’s Australian':['kap'],'Katter’s Australian Party':['kap'],'Progressive Labor':['alp'],'Democratic Labor':['dlp']}[n];return m?` <span class="wpicos">${m.map(k=>`<img class="wpico ${k}" src="assets/img/party-icons/${k}.png" alt="">`).join('')}</span>`:'';};
+  const ROWS=[['Leader',boxLeader],['Party',j=>alliance&&j===allianceGroup?lk('Green Communities','Teal independents')+'<br>'+lk('Alliance','Teal independents')+partyIcons('Green Communities Alliance'):lk(P[j].ab==='AFP'?'Federation Party':P[j].n,P[j].n)+partyIcons(P[j].n)],['Leader&nbsp;since',j=>alliance&&j===allianceGroup?TODAY:wSince(j)],["Leader’s&nbsp;seat",boxSeat],
     ['Last&nbsp;election',j=>{if(alliance&&j===allianceGroup)return '<i>New alliance</i>';const w=wLast(j);return /seats?$/.test(w)?`${w}, ${(boxVote(DATA.prim25,j)*100).toFixed(2)}%`:w;}],['Seats&nbsp;before',boxCurrent],
     ['Seats&nbsp;won',j=>B(j,boxCount(j))],REPLAY?['Leading',j=>{let n=0;REPLAY.lead.forEach(v=>{if(v===j||(alliance&&j===allianceGroup&&v===2))n++;});return n||'–';}]:['Seat&nbsp;change',j=>wsg(boxCount(j)-boxCurrent(j))],
     [`${lk('Primary','Primary vote')}&nbsp;vote`,j=>{const E=elEnrol(R);return E?B(j,Math.round(E.reg*E.to/100*boxVote(nat,j)).toLocaleString('en-AU')):'–';}],['Percentage',j=>B(j,(boxVote(nat,j)*100).toFixed(2)+'%')],
@@ -1697,7 +1697,7 @@ function renderArticle(){
             const partners=rows.filter(i=>['GRN','CSA'].includes(SK[i]));
             if(g!==partners[0])return '';
             const before=partners.reduce((n,i)=>n+S2.before[i],0),after=partners.reduce((n,i)=>n+T[i],0);
-            return `<tr><td class="ibsw iballiance" style="background:${allianceColour}" rowspan="${partners.length+1}"></td><td colspan="2">${lk('Green–Community Alliance','Teal independents')}</td><td>${before}</td><td><b>${after}</b></td><td>${wsg(after-before)}</td></tr>`
+            return `<tr><td class="ibsw iballiance" style="background:${allianceColour}" rowspan="${partners.length+1}"></td><td colspan="2">${lk('Green Communities Alliance','Teal independents')}</td><td>${before}</td><td><b>${after}</b></td><td>${wsg(after-before)}</td></tr>`
               +partners.map(i=>`<tr class="ibsub"><td class="ibsw" style="background:${scol(i)}"></td><td>${lk(S2.groups[i].n)}</td><td>${S2.before[i]}</td><td>${T[i]}</td><td>${wsg(T[i]-S2.before[i])}</td></tr>`).join('');
           }
           const isC=g===gC&&subs.length>1;
@@ -2195,7 +2195,7 @@ function renderArticle(){
     if(c.every(v=>v<76)){
       const pl2=n=>n===1?'':'s';
       let allianceNegotiationReported=false;
-      const allianceNegotiation=()=>{if(allianceNegotiationReported)return '';allianceNegotiationReported=true;return `The Green–Community Alliance brings the Greens' ${sN(gr)} and Community Strong’s ${sN(csa)} together under a formal coalition agreement. Its ${gr+csa} MPs enter negotiations as an allied bloc.`;};
+      const allianceNegotiation=()=>{if(allianceNegotiationReported)return '';allianceNegotiationReported=true;return `The Green Communities Alliance brings the Greens' ${sN(gr)} and Community Strong’s ${sN(csa)} together under a formal coalition agreement. Its ${gr+csa} MPs enter negotiations as an allied bloc.`;};
       const KM={GRN:n=>!S.campaign&&S.greensCSA?allianceNegotiation():`With ${n} seat${pl2(n)}, the Greens hold real power in the House for the first time since Adam Bandt’s lone vote helped keep Julia Gillard in office in 2010, and they will not hand it over cheaply.`,
         CSA:n=>{csaKM=true;return !S.campaign&&S.greensCSA?allianceNegotiation():csaL.km(n);},
         IND:n=>`The ${n===1?'lone independent becomes':nums(n)+' independents, from the teal suburbs to the bush, become'} the most courted ${n===1?'MP':'MPs'} in the country.`,
@@ -2586,7 +2586,7 @@ function renderArticle(){
     // ABC-style "In short" box: two or three plain sentences, then "What’s next?"
     const hon=n=>(SHE.includes(n)?'Ms ':'Mr ')+sur(n), poss=n=>n+(n.endsWith('s')?"'":"'s");
     const gw=govSides().gov,gwL=ld(gw),gwHas=gwL&&gwL!=='—'&&!noL(gw)&&!gwL.startsWith('Collective');
-    const sLead=FM&&!S.campaign&&S.greensCSA?`The Green–Community Alliance will form ${FM.n>=76?'a majority':'a minority'} government with ${sN(FM.n)}, bringing together the Greens and Community Strong under their formal coalition agreement.`:FM?`${gwHas?gwL:cap(PN(gw))} will form government after ${PN(gw)} ${FM.arr==='coalition'?`struck a coalition deal with ${PN(FM.part)}`:FM.arr==='cs'?`secured a confidence-and-supply agreement with ${PN(FM.part)}`:'chose to govern in minority'}, with no party winning the 76 seats needed for a majority.`
+    const sLead=FM&&!S.campaign&&S.greensCSA?`The Green Communities Alliance will form ${FM.n>=76?'a majority':'a minority'} government with ${sN(FM.n)}, bringing together the Greens and Community Strong under their formal coalition agreement.`:FM?`${gwHas?gwL:cap(PN(gw))} will form government after ${PN(gw)} ${FM.arr==='coalition'?`struck a coalition deal with ${PN(FM.part)}`:FM.arr==='cs'?`secured a confidence-and-supply agreement with ${PN(FM.part)}`:'chose to govern in minority'}, with no party winning the 76 seats needed for a majority.`
       :negDeal?`${gwHas?gwL:cap(PN(gw))} will form a ${negDeal.kapBacked&&negDeal.govKey==='ALP'?'Labor–Katter ':negDeal.kapBacked&&negDeal.govKey==='LNP'?'Coalition–Katter ':''}minority government on ${negDeal.tGov} votes${negDeal.allB.length?`, backed by ${list(negDeal.allB)}`:''}, after no party won the 76 seats needed for a majority.`
       :maj&&top===0?fillT(pk(XT.IS.labMaj,'is_lab'),{Leader:L,a,albo:isAlbo})
       :maj&&top===1?fillT(pk(XT.IS.coaMaj,'is_coa'),{leader:C,co})
@@ -2740,7 +2740,7 @@ ${window.LABOR_SPLIT_NEWS.render({counts:c,parties:P,right:DLPI,seats:D.seats,re
     return `<article class="news"><div class="nbar"><span class="nmark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6"><ellipse cx="16" cy="16" rx="13" ry="5.2" transform="rotate(45 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="5.2" transform="rotate(-45 16 16)"/></g><circle cx="16" cy="16" r="2.6" fill="currentColor"/></svg><b>XYZ</b></span><span class="ntab ntab-n">NEWS</span><span class="ntab ntab-w">watch</span><span class="ntab ntab-l">listen</span><span class="nuser" aria-hidden="true">${ico.user}</span></div>
       <div class="nbar2"><span class="nbrand"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2.6"><ellipse cx="16" cy="16" rx="13" ry="5.2" transform="rotate(45 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="5.2" transform="rotate(-45 16 16)"/></g><circle cx="16" cy="16" r="2.6" fill="#fff"/></svg><span>XYZ NEWS</span></span><span class="nnav" aria-hidden="true"><span>Just In</span><span>For You</span><span class="on">Politics</span><span>World</span><span>Business</span><span>Analysis</span><span>Sport</span></span><span class="nbtn" aria-hidden="true">${ico.search}</span><span class="nbtn" aria-hidden="true">${ico.menu}</span></div>
       <div class="news-in">
-      <h3 class="news-h">${S.greensCSA&&FM?`Green–Community Alliance forms ${FM.n>=76?'majority':'minority'} government, ${ld(FM.pm)} to become prime minister`:oppNew&&sec!==3?`${top===0?labHL():`Coalition wins election, ${C} to become prime minister`} as ${PN(sec)==='the Coalition'?'Coalition':PN(sec)==='the independents'?'independents':PN(sec).replace(/^the /,'')} replace${PN(sec)==='the independents'||sec===NATI||/s$/.test(PN(sec))?'':'s'} ${top===0?'Coalition':'Labor'} as Opposition`:(HL[head]||head)}</h3>
+      <h3 class="news-h">${S.greensCSA&&FM?`Green Communities Alliance forms ${FM.n>=76?'majority':'minority'} government, ${ld(FM.pm)} to become prime minister`:oppNew&&sec!==3?`${top===0?labHL():`Coalition wins election, ${C} to become prime minister`} as ${PN(sec)==='the Coalition'?'Coalition':PN(sec)==='the independents'?'independents':PN(sec).replace(/^the /,'')} replace${PN(sec)==='the independents'||sec===NATI||/s$/.test(PN(sec))?'':'s'} ${top===0?'Coalition':'Labor'} as Opposition`:(HL[head]||head)}</h3>
       <p class="news-by">By ${r1} <b>${n1}</b> and ${r2} <b>${n2}</b></p>
       <p class="news-topic"><span>Topic:</span> <span class="news-tag">Federal Elections</span></p>
       <p class="news-time">Posted <b>${dfmt(next)} at ${posted}</b>, updated <b>${dfmt(next)} at ${updated}</b></p>
@@ -2749,7 +2749,7 @@ ${window.LABOR_SPLIT_NEWS.render({counts:c,parties:P,right:DLPI,seats:D.seats,re
       ${paras.map(p=>`<p class="news-p">${p}</p>`).join('')}
       ${wipe.map(p=>`<p class="news-p">${p}</p>`).join('')}
 
-      ${S.campaign&&S.greensCSA?`<p class="news-p"><b>Green–Community Alliance.</b> The Greens and ${P[GI('CSA')].n} are contesting as coalition partners. Together they win ${c[2]+c[GI('CSA')]} seats, with ${c[2]>=c[GI('CSA')]?ld(2):ld(GI('CSA'))} leading the alliance.</p>`:''}
+      ${S.campaign&&S.greensCSA?`<p class="news-p"><b>Green Communities Alliance.</b> The Greens and ${P[GI('CSA')].n} are contesting as coalition partners. Together they win ${c[2]+c[GI('CSA')]} seats, with ${c[2]>=c[GI('CSA')]?ld(2):ld(GI('CSA'))} leading the alliance.</p>`:''}
       ${heroCard()}
       ${SUB('How the night unfolded')}<p class="news-p">${nightP}</p>
       ${(()=>{const txt=[...paras,...campP,...pparas,...kparas].join(' ').replace(/<[^>]+>/g,'');const m=txt.match(/“([^”]{30,170})”/)||txt.match(/"([^"]{30,170})"/);if(m)return `<blockquote class="news-pq"><p>“${m[1]}”</p></blockquote>`;const pool=[...kparas,...pparas,...campP,...paras.slice(1)].map(x=>x.replace(/<[^>]+>/g,''));for(const t of pool){const ss=t.match(/[^.!?]+[.!?]/g)||[];const q=ss.map(x=>x.trim()).find(x=>x.length>=60&&x.length<=170&&!/\d{2,}/.test(x));if(q)return `<blockquote class="news-pq"><p>${q}</p></blockquote>`;}return '';})()}
@@ -2814,7 +2814,7 @@ ${window.LABOR_SPLIT_NEWS.render({counts:c,parties:P,right:DLPI,seats:D.seats,re
        const trials=R.dist[2].hist.map((v,i)=>v+R.dist[csa].hist[i]).sort((a,b)=>a-b);
        const quantile=q=>trials[Math.min(trials.length-1,Math.floor(q*trials.length))];
        const colour=`color-mix(in srgb,${col(2)} 50%,${col(csa)})`;
-       return `<tr><td class="stp alliance-group" style="background:${colour}" rowspan="3"></td><td class="l" colspan="2">Green–Community Alliance</td><td>${nf(Math.round(vote*Wt))}</td><td>${(vote*100).toFixed(2)}%</td><td>${sw2(vote-DATA.prim25[2]-DATA.prim25[csa])}</td><td><b>${quantile(0.5)}</b></td><td>${quantile(0.05)}–${quantile(0.95)}</td><td>${seats}</td><td>${sg(seats-before)}</td></tr>`
+       return `<tr><td class="stp alliance-group" style="background:${colour}" rowspan="3"></td><td class="l" colspan="2">Green Communities Alliance</td><td>${nf(Math.round(vote*Wt))}</td><td>${(vote*100).toFixed(2)}%</td><td>${sw2(vote-DATA.prim25[2]-DATA.prim25[csa])}</td><td><b>${quantile(0.5)}</b></td><td>${quantile(0.05)}–${quantile(0.95)}</td><td>${seats}</td><td>${sg(seats-before)}</td></tr>`
          +members.sort((a,b)=>c[b]-c[a]).map(j=>row(j).replace('<tr>','<tr class="subrow">').replace(' colspan="2"','')).join('');
      };
      const total=j=>alliance&&j===csa?c[2]+c[csa]:c[j];
@@ -2950,7 +2950,7 @@ function senate(){
   const sg=v=>v>0?`<span class="up">▲ ${v}</span>`:v<0?`<span class="dn">▼ ${-v}</span>`:'0';
   $('senbody').innerHTML=shown.filter(g=>tot[g]>0||S2.before[g]>0||R.sen[g].p95>0).map(g=>`<tr><td><i class="sw" style="background:${scol(g)}"></i>${S2.groups[g].n}</td><td class="num">${S2.before[g]}</td><td class="num">${cont[g]}</td><td class="num"><strong>${tot[g]}</strong></td><td class="num">${sg(tot[g]-S2.before[g])}</td><td class="num">${R.sen[g].p5}–${R.sen[g].p95}</td></tr>`).join('');
   const ix=k=>SK.indexOf(k), N=R.senTot.length;
-  $('senbloc').innerHTML=SBLOCS.filter(([,ks])=>!S.pocockCSA||!ks.includes('POC')).concat(S.greensCSA?[['Green–Community Alliance',['GRN','CSA']]]:[]).map(([lab,ks])=>{const p=R.senTot.filter(r=>ks.reduce((s,k)=>s+r[ix(k)],0)>=39).length/N, c=ks.reduce((s,k)=>s+tot[ix(k)],0);
+  $('senbloc').innerHTML=SBLOCS.filter(([,ks])=>!S.pocockCSA||!ks.includes('POC')).concat(S.greensCSA?[['Green Communities Alliance',['GRN','CSA']]]:[]).map(([lab,ks])=>{const p=R.senTot.filter(r=>ks.reduce((s,k)=>s+r[ix(k)],0)>=39).length/N, c=ks.reduce((s,k)=>s+tot[ix(k)],0);
     return `<div class="bar sbloc"><span>${lab} <small class="status">(${c} in forecast)</small></span><span class="tr"><i style="width:${p*100}%;background:${scol(ix(ks[0]))}"></i></span><span class="num">${pct(p)}</span></div>`;}).join('');
   const lg=tot[ix('ALP')]+tot[ix('GRN')], co=tot[ix('COA')]+tot[ix('ON')];
   const xb=S2.groups.map((_,g)=>g).filter(g=>!['ALP','GRN','COA','ON'].includes(SK[g])&&tot[g]>0);
@@ -3199,7 +3199,7 @@ function senFate(s){const dd=!!S.dd;if(s.term===2031&&!dd)return {cont:true};
   if(s.ret||(s.n==='Pauline Hanson'&&S.ev['One Nation']==='Pauline Hanson retires'))return {won,rank,g,hold:false,retire:true,avg,lastSeat:false};
   return {won,rank,g,hold:rank<=won,avg,lastSeat:rank===won&&st.last===g};}
 // Wikipedia links for the infobox: known article titles, otherwise a Wikipedia search for the text
-const WIKI={'Teal independents':'Teal independents','Green–Community Alliance':'Teal independents','Labor':'Australian Labor Party','Coalition':'Coalition (Australia)','Liberal':'Liberal Party of Australia','Liberals':'Liberal Party of Australia','Nationals':'National Party of Australia','National':'National Party of Australia',
+const WIKI={'Teal independents':'Teal independents','Green Communities Alliance':'Teal independents','Labor':'Australian Labor Party','Coalition':'Coalition (Australia)','Liberal':'Liberal Party of Australia','Liberals':'Liberal Party of Australia','Nationals':'National Party of Australia','National':'National Party of Australia',
   'One Nation':"Pauline Hanson’s One Nation",'Greens':'Australian Greens','Independents':'Independent politician','Independent':'Independent politician',"Katter’s Australian":"Katter’s Australian Party",'Centre Alliance':'Centre Alliance',
   'Australian Federation Party':'Australian Federation Party','Family First':'Family First Party (2021)','Legalise Cannabis':'Legalise Cannabis Australia','Libertarians':'Libertarian Party (Australia)','People First':'Gerard Rennick People First',
   'Animal Justice':'Animal Justice Party','Australian Christians':'Australian Christians','Shooters, Fishers & Farmers':'Shooters, Fishers and Farmers Party','Socialist Alliance':'Socialist Alliance (Australia)','Victorian Socialists':'Victorian Socialists',
@@ -3836,7 +3836,7 @@ function heroCard(){if(!R||!R.likeCount)return '';const c=R.likeCount.slice(),na
   const alliance=!!S.greensCSA;
   if(alliance){c[csa]+=c[2];nat[csa]+=nat[2];c[2]=0;nat[2]=0;}
   const barColour=j=>alliance&&j===csa?`color-mix(in srgb,${col(2)} 50%,${col(csa)})`:col(j);
-  const name=j=>alliance&&j===csa?'Green–Community Alliance':j===1?(SPLIT?'Liberal':'Coalition'):j===NATI?'Nationals':j===4?'Independents':P[j].n;
+  const name=j=>alliance&&j===csa?'Green Communities Alliance':j===1?(SPLIT?'Liberal':'Coalition'):j===NATI?'Nationals':j===4?'Independents':P[j].n;
   const abv=j=>alliance&&j===csa?'PCA':j===1?(SPLIT?'LIB':'L/NP'):j===NATI?'NAT':j===4?'IND':j===0?(isLaborSplit()?'ALP':'ALP'):j===2?'GRN':j===3?'ONP':P[j].ab==='XEN'?'CA':(P[j].ab||'OTH');
   const vote=j=>(nat[j]||0)*100;
   // every party with a seat, by vote share; then any party on 2% or more without one
@@ -3848,7 +3848,7 @@ function heroCard(){if(!R||!R.likeCount)return '';const c=R.likeCount.slice(),na
   const scale=Math.max(76*1.45,(c[lead]||0)*1.08),tick=(76/scale*100).toFixed(2);
   const rows=ids.map(j=>{const n=c[j]||0,w=n/scale*100,ch=n-(DATA.current[j]||0)-(alliance&&j===csa?DATA.current[2]||0:0),inside=w>=18;
     return `<div class="hb-row" style="--c:${barColour(j)}"><span class="hb-bar"><span class="hb-lab" title="${esc(name(j))}">${esc(abv(j))}</span><span class="hb-trk"><span class="hb-fill" style="width:${w.toFixed(2)}%"></span><b class="hb-n${inside?' in':''}" style="${inside?`right:${(100-w).toFixed(2)}%`:`left:${w.toFixed(2)}%`}">${n}</b></span></span><span class="hb-meta">${vote(j).toFixed(1)}%<i class="${ch>0?'up':ch<0?'dn':''}">${ch>0?'+'+ch:ch<0?'−'+Math.abs(ch):'±0'}</i></span></div>`;}).join('');
-  return `<div class="mcard herocard" id="nx-res"><div class="mkick">Results</div><div class="mh">${S.greensCSA&&formOK()?`Green–Community Alliance · ${formOK().n} seats`:maj?esc(name(lead))+' wins majority':'Hung parliament'}</div>
+  return `<div class="mcard herocard" id="nx-res"><div class="mkick">Results</div><div class="mh">${S.greensCSA&&formOK()?`Green Communities Alliance · ${formOK().n} seats`:maj?esc(name(lead))+' wins majority':'Hung parliament'}</div>
     <p class="hb-ct"><b>100% counted, final result</b><span>${won.length} parties and groups won seats</span></p>
     <div class="hbars" style="--tickn:${(tick/100).toFixed(4)}"><div class="hb-win"><span>76 to win</span></div>${rows}<i class="hb-line" aria-hidden="true"></i></div>
     <p class="hb-key">Seats won. Right: share of the national primary vote and seat change ${isLaborSplit()?'from the allocated pre-election seats':'since 2025'}.</p></div>`;}
