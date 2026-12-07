@@ -3919,7 +3919,7 @@ function htvAlp(e,c,moved){const L=S.ldr.Labor||'Anthony Albanese',rec=DATA.lead
 // Coalition card, styled after a Victorian Liberal card: blue backdrop, the candidate's name in big white capitals, "How to vote Liberal in <seat>" with a
 // ballot-box icon, a yellow arrow "Step 1" tag and a pale green ballot panel. Same blocks and sizes as the Labor card so the two line up.
 // Campaign photos for the how-to-vote cards (solo, outdoor shots like the ones parties print). Credit shown as the image's tooltip.
-const HTV_PHOTO={'Anthony Albanese':{src:'assets/img/htv/anthony-albanese.webp',credit:'Photo: Australian Government · Source: Wikimedia Commons (File:Anthony_Albanese_official_portrait_2022.jpg) · Licence: CC BY 4.0 · Edit: cropped, background extended'},'Angus Taylor':{src:'assets/img/htv/angus-taylor.webp',credit:'Photo: Not credited by the source · Source: The Nightly (Angus Taylor interview: how the man who would be Treasurer plans to set things right if the Coalition wins the election) · Licence: Not stated · Edit: cropped'}};
+const HTV_PHOTO={'Elizabeth Watson-Brown':{src:'assets/img/cards/elizabeth-watson-brown.webp',pos:'0% 25%',credit:'Photo: Not credited by the source · Source: greens.org.au · Licence: Not stated · Edit: cropped'},'Anthony Albanese':{src:'assets/img/htv/anthony-albanese.webp',credit:'Photo: Australian Government · Source: Wikimedia Commons (File:Anthony_Albanese_official_portrait_2022.jpg) · Licence: CC BY 4.0 · Edit: cropped, background extended'},'Angus Taylor':{src:'assets/img/htv/angus-taylor.webp',credit:'Photo: Not credited by the source · Source: The Nightly (Angus Taylor interview: how the man who would be Treasurer plans to set things right if the Coalition wins the election) · Licence: Not stated · Edit: cropped'}};
 const HTV_BOXSVG='<svg viewBox="0 0 48 40" aria-hidden="true"><path d="M4 20h40v18H4z M4 20l6-8h28l6 8 M18 6l12-4 4 12-12 4z M15 26h18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>';
 function htvLib(e,c,moved){const L=S.ldr.Coalition||'Angus Taylor',rec=DATA.leaders.find(l=>l.name===L&&l.party==='Coalition'),seat=rec&&rec.seat&&!/Senat/.test(rec.seat)?rec.seat.replace(/\s*\(.*\)$/,''):'',
     nat=DATA.leaders.some(l=>l.party==='Nationals'&&l.name===L),pn=nat?'Nationals':'Liberal',hp=HTV_PHOTO[L],pic=hp?hp.src:(phOf(L)||(window.CARD_ART&&CARD_ART[L]&&CARD_ART[L].src)),ppos='',
@@ -3934,18 +3934,38 @@ function htvLib(e,c,moved){const L=S.ldr.Coalition||'Angus Taylor',rec=DATA.lead
     <div class="alp-foot"><label class="htvf"><span>Coalition voters who follow the card <b>${Math.round(c.f*100)}%</b></span><input type="range" min="0" max="1" step="0.05" value="${c.f}" data-f aria-label="Share of Coalition voters who follow the card"></label>
       <div class="htvft"><button type="button" class="htvrs" ${htvEdited(e)?'':'disabled'}>Reset</button><button type="button" class="htvrn">Random order</button></div></div>
     <p class="alp-auth">Sandbox card for this simulation · not an official Liberal how-to-vote card</p></div>`;}
+// Greens card, styled after a Queensland Greens card: photo across the whole top, a green "In the House of Representatives" banner, "Vote 1",
+// the candidate's name in big green condensed capitals on a white panel, a green "for <seat>" tag, an orange Step 1 box and a mint ballot paper.
+// A House card needs a House candidate: the leader when they are running for a House seat, otherwise the Greens' sitting MP.
+function htvGrnWho(){let L=S.ldr.Greens||'',rec=DATA.leaders.find(l=>l.name===L&&l.party==='Greens');
+  if(!rec||!rec.seat||/Senat/.test(rec.seat)){L='Elizabeth Watson-Brown';rec=DATA.leaders.find(l=>l.name===L&&l.party==='Greens');}return [L,rec];}
+function htvGrn(e,c,moved){const [L,rec]=htvGrnWho();
+  const seat=rec&&rec.seat?rec.seat.replace(/\s*\(.*\)$/,''):'Your Electorate',hp=HTV_PHOTO[L],ca=window.CARD_ART&&CARD_ART[L],pic=hp?hp.src:ca?ca.src:phOf(L),ppos=hp&&hp.pos?hp.pos:ca?(ca.pos||''):'50% 20%',
+    sur=L.split(' ').slice(-1)[0].toUpperCase(),giv=L.split(' ').slice(0,-1).join(' '),cr=hp?hp.credit:ca?ca.credit:'';
+  const row=j=>{if(j===e)return `<li class="alp-me"><span class="alp-box">1</span><span class="alp-cand"><b>${sur}</b>, ${giv}<small>THE GREENS</small></span></li>`;
+    const k=c.o.indexOf(j);return `<li style="--qc:${htvCol(j)}"><span class="alp-box">${k+2}</span><span class="alp-cand">${HTV_BN[j]}</span><span class="htvmv"><button type="button" data-mv="-1" data-k="${k}" ${k===0?'disabled':''} aria-label="Give ${htvName(j)} a higher preference">▲</button><button type="button" data-mv="1" data-k="${k}" ${k===c.o.length-1?'disabled':''} aria-label="Give ${htvName(j)} a lower preference">▼</button></span></li>`;};
+  return `<div class="htvcard htv-alp htv-grn htv-eq" role="tabpanel" aria-label="Greens how-to-vote card">
+    <div class="grn-hero">${pic?`<img class="grn-img" src="${pic}" alt="" decoding="async" style="object-position:${ppos}"${cr?` title="${cr}"`:''}>`:''}
+      <div class="alp-top grn-top"></div><div class="alp-mid grn-mid"></div>
+      <div class="grn-over"><span class="grn-ban">In the House of Representatives</span><span class="grn-v1">Vote <i>1</i></span>
+        <h3 class="grn-name${sur.length>9?' long':''}"><span>${giv.toUpperCase()}</span>${sur}</h3><span class="grn-for">for <b>${seat.toUpperCase()}</b></span></div>
+      <div class="grn-step"><b>Step 1</b><small>On the green paper <strong>put ‘1’ in this box</strong>, then number <u>all the other boxes</u>.</small></div></div>
+    <div class="alp-ballot grn-ballot"><p class="grn-bh">House of Representatives Ballot Paper</p><ol>${HTV_BALLOT.map(row).join('')}</ol><p class="grn-rem">Number <u>every</u> box so your vote counts</p></div>
+    <div class="alp-foot"><label class="htvf"><span>Greens voters who follow the card <b>${Math.round(c.f*100)}%</b></span><input type="range" min="0" max="1" step="0.05" value="${c.f}" data-f aria-label="Share of Greens voters who follow the card"></label>
+      <div class="htvft"><button type="button" class="htvrs" ${htvEdited(e)?'':'disabled'}>Reset</button><button type="button" class="htvrn">Random order</button></div></div>
+    <p class="alp-auth">♻ Sandbox card for this simulation · not an official Greens how-to-vote card</p></div>`;}
 function htvRender(){const box=$('htv');if(!box||!HTV_D)return;
   const bar=`<div class="htvbar" role="tablist" aria-label="Party how-to-vote cards">${HTV_G.filter(([j])=>j<4).map(([j,n])=>`<button type="button" role="tab" class="htvtab${htvEdited(j)?' ed':''}" data-e="${j}" aria-selected="${HTV_SEL===j}" style="--pc:${htvCol(j)}"><i></i>${n}</button>`).join('')}</div>`;
   let card='';
   if(HTV_SEL!=null){const e=HTV_SEL,c=htvCard(e),moved=c.o.join()!==HTV_D[e].join();
-    if(e===0)card=htvAlp(e,c,moved);else if(e===1)card=htvLib(e,c,moved);else card=`<div class="htvcard" style="--pc:${htvCol(e)}" role="tabpanel">
+    if(e===0)card=htvAlp(e,c,moved);else if(e===1)card=htvLib(e,c,moved);else if(e===2)card=htvGrn(e,c,moved);else card=`<div class="htvcard" style="--pc:${htvCol(e)}" role="tabpanel">
       <div class="htvhd"><span class="htvk">How to Vote</span><b>${htvName(e)}</b></div>
       <ol class="htvlist"><li class="htv1"><span class="htvn">1</span><span class="htvp">${htvName(e)}</span></li>${c.o.map((j,k)=>`<li style="--qc:${htvCol(j)}"><span class="htvn">${k+2}</span><span class="htvp">${htvName(j)}</span><span class="htvmv"><button type="button" data-mv="-1" data-k="${k}" ${k===0?'disabled':''} aria-label="Move ${htvName(j)} up">▲</button><button type="button" data-mv="1" data-k="${k}" ${k===c.o.length-1?'disabled':''} aria-label="Move ${htvName(j)} down">▼</button></span></li>`).join('')}</ol>
       <label class="htvf"><span>Voters who follow the card <b>${Math.round(c.f*100)}%</b></span><input type="range" min="0" max="1" step="0.05" value="${c.f}" data-f aria-label="Share of ${htvName(e)} voters who follow the card"></label>
       <div class="htvft"><button type="button" class="htvrs" ${htvEdited(e)?'':'disabled'}>Reset</button><button type="button" class="htvrn">Random order</button></div></div>`;}
   htvMorph(box,bar+card);
   // Keep the Coalition card the same shape as Labor's: measure a hidden Labor card at the same width and match its header and ballot heights.
-  if(HTV_SEL===1){const lib=box.querySelector('.htv-lib');if(lib){const m=document.createElement('div');m.style.cssText=`position:absolute;visibility:hidden;left:-9999px;width:${lib.offsetWidth}px`;
+  if(HTV_SEL===1||HTV_SEL===2){const lib=box.querySelector('.htv-lib,.htv-eq');if(lib){const m=document.createElement('div');m.style.cssText=`position:absolute;visibility:hidden;left:-9999px;width:${lib.offsetWidth}px`;
     m.innerHTML=htvAlp(0,htvCard(0),false);box.appendChild(m);
     [['.alp-top'],['.alp-ballot']].forEach(([q])=>{const h=m.querySelector(q).offsetHeight,t=lib.querySelector(q);t.style.minHeight='';if(t.offsetHeight<h)t.style.minHeight=h+'px';});m.remove();}}}
 // Patch the existing card in place instead of rebuilding it, so the photo, logos and slider don't reload or flicker when a number changes.
@@ -3973,3 +3993,12 @@ $('htv')&&$('htv').addEventListener('input',ev=>{if(!ev.target.matches('[data-f]
   const lbl=ev.target.closest('.htvf').querySelector('b');if(lbl)lbl.textContent=Math.round(c.f*100)+'%';S.htv={...(S.htv||{}),[HTV_SEL]:c};schedule();});
 $('htv')&&$('htv').addEventListener('change',ev=>{if(ev.target.matches('[data-f]'))sync();});
 htvRender();
+// Quick load for the how-to-vote cards: fetch and decode every photo and logo they use once the page is idle (or as soon as the pointer
+// reaches the cards), so a card's pictures are already in memory when it opens.
+var HTV_WARM=null;
+function htvPreload(){const L=S.ldr||{},urls=new Set(['assets/img/logo-lib.png',partyLogoSource('alp')]);
+  const add=n=>{if(!n)return;const hp=HTV_PHOTO[n],ca=window.CARD_ART&&CARD_ART[n];urls.add(hp?hp.src:ca?ca.src:phOf(n));};
+  add(L.Labor||'Anthony Albanese');add(L.Coalition||'Angus Taylor');add(htvGrnWho()[0]);Object.values(HTV_PHOTO).forEach(h=>urls.add(h.src));
+  HTV_WARM=HTV_WARM||{};urls.forEach(u=>{if(!u||/^data:/.test(u)||HTV_WARM[u])return;const i=new Image();i.decoding='async';i.src=u;HTV_WARM[u]=i;if(i.decode)i.decode().catch(()=>{});});}
+(window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>{try{htvPreload();}catch(e){}},{timeout:4000});
+$('htv')&&['pointerover','touchstart','focusin'].forEach(t=>$('htv').addEventListener(t,()=>{try{htvPreload();}catch(e){}},{passive:true}));
