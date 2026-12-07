@@ -1305,7 +1305,7 @@ function chamber(){
    const rankOf=i=>{const s=D.seats[i],mn=HELDBY[s.n]||s.mem||'',holds=R.likely[i]===gOf(s);
      if(holds){if(S.ldr&&S.ldr[P[R.likely[i]].n]===mn)return -2;if(LDRS.has(mn))return -1;if(HDEP.has(mn))return -0.5;let k=CABINET.findIndex(r=>r[0]===mn);if(k>=0)return k;k=SHADOW.findIndex(r=>r[0]===mn);if(k>=0)return k;}
      // backbench: Coalition MPs sit by party (Liberal, CLP, LNP, then the Nationals as one block), everyone else by state
-     const sub=coaSub(s,R.likely[i],R.base[i]),sk=sub?['LIB','CLP','LNP','NAT'].indexOf(sub):0;
+     const sub=coaSub(s,R.likely[i],R.base[i]),sk=sub?(R.likely[i]===1&&(sub==='NAT'||(holds&&isNationalsMember(mn)))?4:['LIB','CLP','LNP','NAT'].indexOf(sub)):0;
      return 100+sk*2000+STO.indexOf(s.st)*200+(holds?0:100);};
    const done=i=>!REPLAY||REPLAY.done.has(i);
    const mine=j=>D.seats.map((_,i)=>i).filter(i=>R.likely[i]===j&&done(i)).sort((a,b)=>rankOf(a)-rankOf(b)||D.seats[a].n.localeCompare(D.seats[b].n));
@@ -1323,8 +1323,9 @@ function chamber(){
   if(!ch.querySelector('#chseats')){ch.innerHTML=`<defs><pattern id="chhatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" style="fill:var(--empty)"/><line x1="0" y1="0" x2="0" y2="4" style="stroke:var(--muted);stroke-width:1.6;stroke-opacity:.45"/></pattern></defs><g id="chseats">${sq.join('')}</g><g id="chlab"></g>`;}
   const rects=ch.querySelectorAll('#chseats rect'), prev=ch._fills||[];
   rects.forEach((el,k)=>{el.dataset.i=seatAt[k];});
+  const natRoom=i=>{const s=D.seats[i];return coaSub(s,1,R.base[i])==='NAT'||(gOf(s)===1&&isNationalsMember(HELDBY[s.n]||s.mem||''));};
   // Nationals sitting within the Coalition: a darker shade of the Coalition colour so the party room shows
-  seatAt.forEach((i,k)=>{if(i>=0&&R.likely[i]===1&&fills[k]===col(1)&&coaSub(D.seats[i],1,R.base[i])==='NAT')fills[k]=`color-mix(in srgb,${col(1)} 62%,#000)`;});
+  seatAt.forEach((i,k)=>{if(i>=0&&R.likely[i]===1&&fills[k]===col(1)&&natRoom(i))fills[k]=`color-mix(in srgb,${col(1)} 62%,#000)`;});
   if(!ch._wired){ch._wired=1;const hide=()=>{$('chtip').hidden=true;};
     // a fingertip is wider than a seat: take the seat under the tap, or the nearest one within reach
     const seatAt2=e=>{const el=e.target;if(el&&el.tagName==='rect'&&el.dataset&&el.dataset.i>=0)return +el.dataset.i;let best=-1,bd=18*18;ch.querySelectorAll('#chseats rect').forEach(r=>{const q=r.getBoundingClientRect(),dx=e.clientX-(q.left+q.width/2),dy=e.clientY-(q.top+q.height/2),d=dx*dx+dy*dy;if(d<bd){bd=d;best=+r.dataset.i;}});return best;};
