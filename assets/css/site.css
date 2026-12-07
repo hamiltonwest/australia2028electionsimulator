@@ -2192,3 +2192,13 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .alp-bal2 li{padding:2px 0}
 .htv-alp .alp-ballot.alp-bal2{padding-bottom:10px}
 .htv-alp:not(.htv-lib) .alp-ballot.alp-bal2{border-top:0;padding-top:11px}
+/* Coalition masthead, matched to the printed Liberal card: lighter given name over a heavy surname, tight leading;
+   on the right, "How to vote / Liberal in / SEAT" as one left-aligned column with the ballot-box icon beside it */
+.htv-lib .lib-top{align-items:center;padding:14px 12px 6px 14px}
+.lib-name{font:900 2.35rem/.9 var(--alpf);letter-spacing:-.03em}
+.lib-name span{font-weight:500;font-size:.6em;letter-spacing:-.01em;margin-bottom:3px}
+.lib-how{display:flex;align-items:center;gap:9px;max-width:none;padding-top:0}
+.lib-how-t{display:flex;flex-direction:column}
+.lib-how-t span{font:400 .8rem/1.12 var(--alpf);letter-spacing:-.01em}
+.lib-how-t b{margin-top:2px;font:800 1.1rem/1 var(--alpf);letter-spacing:-.01em;text-transform:uppercase}
+.htv-lib .lib-ico{width:40px;margin:0;flex:none;opacity:1}
