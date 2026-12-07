@@ -2364,3 +2364,7 @@ nav.mast-nav[aria-label="On this page"] a{display:inline-flex;align-items:center
 .rbtns:has(#rcont[hidden]){grid-template-columns:minmax(0,1fr)}
 /* Registered / Turnout: label and figures centred in their halves, middle-aligned */
 .infobox tr.ibenrol>th,.infobox tr.ibenrol>td{text-align:center;vertical-align:middle;width:50%}
+.infobox tr.ibenrol>th{text-align:left;width:32%;padding:8px 10px 8px 12px}
+.infobox tr.ibenrol>td{text-align:center;width:auto;padding:8px 12px 8px 4px}
+.infobox tr.ibenrol>td small{font-size:.88em}
+.infobox tr.ibenrol .up,.infobox tr.ibenrol .dn{font-size:1.3em;line-height:1;vertical-align:-1px}.infobox tr.ibenrol .up{color:#43c456}
