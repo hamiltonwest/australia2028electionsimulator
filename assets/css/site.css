@@ -1924,3 +1924,5 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 /* Coalition Step 1 tag points down to the ballot */
 .htv-lib .lib-step{padding:8px 12px 20px;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(50% + 12px) calc(100% - 12px),50% 100%,calc(50% - 12px) calc(100% - 12px),0 calc(100% - 12px))}
 .lib-hero.hp .lib-step{bottom:6px}
+/* Liberal logo on the ballot row: drop its white backing so it sits straight on the green */
+.htv-lib .lib-mini{background:none;padding:0;border-radius:0;width:30px;height:24px;object-fit:cover;mix-blend-mode:multiply}
