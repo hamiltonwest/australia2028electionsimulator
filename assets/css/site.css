@@ -2168,3 +2168,11 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .htv-alp:not(.htv-lib) .alp-step.alp-step small{white-space:normal;font-size:.6rem;line-height:1.2;margin-top:2px}
 .htv-alp:not(.htv-lib) .alp-step.alp-step b{font-size:.92rem;top:-17px;padding:4px 12px 1px}
 .htv-alp:not(.htv-lib) .alp-step.alp-step::before{clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),50% 100%,0 calc(100% - 9px))}
+/* Labor Step 1: smaller and shorter, so it sits lower and clear of the chin */
+.htv-alp:not(.htv-lib) .alp-mid .alp-photo.wide+.alp-step.alp-step,.htv-alp:not(.htv-lib) .alp-mid .alp-step.alp-step{left:56%;padding:3px 6px 12px}
+.htv-alp:not(.htv-lib) .alp-step.alp-step b{font-size:.8rem;top:-15px;padding:3px 10px 1px}
+.htv-alp:not(.htv-lib) .alp-step.alp-step span{font-size:.66rem;line-height:1.1}
+.htv-alp:not(.htv-lib) .alp-step.alp-step small{font-size:.54rem;line-height:1.15;margin-top:1px}
+.htv-alp:not(.htv-lib) .alp-step.alp-step::before{clip-path:polygon(0 0,100% 0,100% calc(100% - 7px),50% 100%,0 calc(100% - 7px))}
+.htv-alp:not(.htv-lib) .alp-logo{top:12.75px}
+.lib-hero.hp .lib-hero-img{left:-46%}
