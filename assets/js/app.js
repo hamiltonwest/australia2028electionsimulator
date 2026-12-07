@@ -4172,4 +4172,4 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ib
     const base=im.getAttribute('src').replace(/[?&]r=\d+$/,'');setTimeout(()=>{im.src=base+(base.includes('?')?'&':'?')+'r='+(n+1);},400*(n+1));},true);
   // a frame left blank after a redraw: re-request its picture
   const fix=()=>document.querySelectorAll('.wpib .portrait img').forEach(im=>{if(im.complete&&im.naturalWidth===0&&!im.dataset.retry){im.dataset.retry=1;const u=im.getAttribute('src');im.src='';im.src=u;}});
-  new MutationObserver(()=>setTimeout(fix,1200)).observe(document.body,{childList:true,subtree:true});})();
+  let fixT=0;new MutationObserver(()=>{clearTimeout(fixT);fixT=setTimeout(fix,1200);}).observe(document.body,{childList:true,subtree:true});})();
