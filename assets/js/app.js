@@ -4092,7 +4092,7 @@ const WPIB_CSS=`
 .wpib th,.wpib td{padding:1px;vertical-align:top;text-align:left;border:0;background:none;color:inherit;font:inherit;font-weight:inherit;line-height:inherit;white-space:normal}
 .wpib th,.wpib b{font-weight:bold}.wpib i{font-style:italic}
 .wpib a,.wpib .wlk{color:var(--ib-link,#3366cc);text-decoration:none}.wpib a:hover{text-decoration:underline}
-.wpib caption{caption-side:top;font-size:125%;font-weight:bold;text-align:center;padding:.2em;color:var(--ib-ink,#202122);background:none}
+.wpib caption{caption-side:top;font-size:125%;font-weight:bold;text-align:center;padding:.2em;color:var(--ib-ink,#202122);background:var(--art-bg,#fff)}
 .wpib hr{display:block;height:1px;background:var(--ib-line,#a2a9b1);border:0;margin:.2em 0;padding:0}
 .wpib p{margin:.4em 0 .5em}
 .wpib .wsub{text-align:center;line-height:130%}
