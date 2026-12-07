@@ -2331,3 +2331,6 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .infobox td.ibmem{display:table-cell;padding:4px 8px}.infobox td.ibmem .ibmemrow{display:flex;justify-content:space-between;align-items:center;gap:6px;white-space:nowrap}
 .infobox .ibnav{width:100%}
 .infobox td.pm{padding:18px 14px 22px;line-height:1.75;font-size:1.05em}.infobox td.pm>b{display:block;margin-bottom:12px;line-height:1.5}.infobox td.pm .lk b,.infobox td.pm b .lk{font-weight:700}
+/* seat legend (i): smaller and black so it stands out less */
+#legend .lgtip .ii{width:13px;height:13px;border-width:1px;border-color:var(--ink);color:var(--ink);font-size:9px}
+#legend .lgtip:hover .ii,#legend .lgtip:focus .ii{background:var(--ink);color:var(--bg)}
