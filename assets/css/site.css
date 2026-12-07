@@ -2302,7 +2302,7 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 #g-ldr .ldall button:disabled{opacity:.4;cursor:default}
 
 /* faction key grouped by party */
-.ldkey2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 2px}
+.ldkey2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
 .ldkey2 section{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:10px 12px}
 .ldkey2 .wide{grid-column:1/-1}
 .ldkey2 h4{margin:0 0 7px;font:700 11px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
