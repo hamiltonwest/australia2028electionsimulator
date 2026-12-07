@@ -2294,3 +2294,9 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 /* touch screens: no sticky hover lift, so the first tap opens the tile straight away */
 @media (hover:none){#leaders>.ldctl:not(:has(.ldd[open])):hover{transform:none;border-color:var(--line)}#leaders>.ldctl{transition:none}}
 #leaders .ldd>summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+
+/* Party Leaders: Reset / Randomise row, styled like the How-to-Vote Cards buttons and centred between the last tile and the rule below */
+#g-ldr .ldall{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 -14px}
+#g-ldr .ldall button{width:100%;margin:0;padding:11px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:700 .72rem/1 var(--body);text-transform:uppercase;letter-spacing:.06em;cursor:pointer;transition:border-color .2s,color .2s,transform .2s,opacity .2s}
+@media (hover:hover){#g-ldr .ldall button:hover:not(:disabled){border-color:var(--ink);transform:translateY(-1px)}}
+#g-ldr .ldall button:disabled{opacity:.4;cursor:default}

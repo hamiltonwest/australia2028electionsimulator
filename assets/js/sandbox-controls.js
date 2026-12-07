@@ -44,7 +44,7 @@ const sandboxEdits = (() => {
     }
     document.querySelectorAll('[data-reset-group]').forEach(button=>{
       const n=baseline.filter(e=>e.group===button.dataset.resetGroup).length;
-      button.hidden=!n;
+      if(button.closest('.ldall'))button.disabled=!n;else button.hidden=!n;
       const badge=button.closest('details').querySelector('summary .chg');
       if (badge) badge.textContent=n?n+' changed':'';
     });
@@ -86,7 +86,15 @@ const sandboxEdits = (() => {
       button.type='button';button.className='ghost reset-group';button.dataset.resetGroup=id;
       button.textContent='Reset this group';button.hidden=true;
       button.onclick=()=>{changed(BASE).filter(e=>e.group===id).forEach(e=>restore(e,BASE));if(id==='ldr')ldrCands();sync();schedule();};
-      group.append(button);
+      if(id==='ldr'){
+        const row=document.createElement('div'),rn=document.createElement('button');
+        row.className='ldall';rn.type='button';rn.className='ghost ldall-rn';rn.textContent='Randomise all';
+        rn.onclick=()=>{LP.forEach((p,i)=>{if(p==='Australian Democrats')return;const sel=$('l'+i);if(!sel)return;
+          const ok=[...sel.options].filter(o=>!o.hidden&&!o.disabled&&!/^No /.test(o.value));if(ok.length<2)return;
+          let o;let n=0;do{o=ok[Math.floor(Math.random()*ok.length)];}while(o.value===sel.value&&++n<20);
+          sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}));});};
+        button.hidden=false;button.disabled=true;row.append(button,rn);group.append(row);
+      }else group.append(button);
     }
     for(const entry of entries) {
       const range=entry.id && $(entry.id);
