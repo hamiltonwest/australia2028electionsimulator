@@ -3471,6 +3471,8 @@ function swingometer(){
   const v0=(isAC?(gv===0?a:1-a):tppPair(gv,op))*100, opp=op;
   // during the live count the needle starts at 50 and settles on the estimate as seats are counted
   const v=REPLAY?50+(v0-50)*Math.min(1,(REPLAY.done.size+REPLAY.lead.size*0.5)/150*1.15):v0;
+  // the party on the larger share always sits on the left of the gauge, the other on the right
+  const fl=v0>50,Rg=fl?op:gv,Lg=fl?gv:op,u=fl?100-v:v;
   const nm=g=>g===1&&SPLIT?'Liberal–National':P[g].n;
   const wide=[[0,1],[0,3],[3,1]].some(([x,y])=>{const q=(x===0&&y===1&&!isLaborSplit()?twoPP().a:tppPair(x,y))*100;return q<36||q>64;});
   const cx=170,cy=178,r=140,lo=wide?30:35,hi=wide?70:65,ang=x=>Math.PI*(1-(Math.min(hi,Math.max(lo,x))-lo)/(hi-lo));
@@ -3479,13 +3481,14 @@ function swingometer(){
   let g='';
   for(let x=lo;x<=hi;x+=5){const p0=pt(x,r-26),p1=pt(x,r-2),pl=pt(x,r+10);g+=`<line x1="${p0[0].toFixed(1)}" y1="${p0[1].toFixed(1)}" x2="${p1[0].toFixed(1)}" y2="${p1[1].toFixed(1)}" stroke="currentColor" stroke-width="${x===50?2:1}" opacity="${x===50?.9:.45}"/><text x="${pl[0].toFixed(1)}" y="${(pl[1]+3).toFixed(1)}" font-size="10" text-anchor="middle" fill="currentColor" opacity=".7" font-family="IBM Plex Mono, monospace">${x}</text>`;}
   const T25=gv===0?TPP25:100-TPP25;
-  if(isAC){const p0=pt(T25,r-30),p1=pt(T25,r+2),pl=pt(T25,r-40);g+=`<line x1="${p0[0].toFixed(1)}" y1="${p0[1].toFixed(1)}" x2="${p1[0].toFixed(1)}" y2="${p1[1].toFixed(1)}" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/><text x="${pl[0].toFixed(1)}" y="${(pl[1]+3).toFixed(1)}" font-size="10" text-anchor="middle" fill="currentColor" font-family="IBM Plex Mono, monospace">2025</text>`;g=g.replace(/(<line[^>]*stroke-dasharray="3 2"\/>)(<text[^>]*>2025<\/text>)$/,'<g class="sw25">$1$2</g>');}
-  const deg=90-ang(v)*180/Math.PI;   // 0 = pointing straight up at 50
-  g+=`<text x="6" y="196" font-size="15" fill="${col(opp)}" font-weight="700" font-family="Fraunces, Georgia, serif">${nm(opp)} ${(100-v).toFixed(1)}</text><text x="334" y="196" font-size="15" text-anchor="end" fill="${col(gv)}" font-weight="700" font-family="Fraunces, Georgia, serif">${nm(gv)} ${v.toFixed(1)}</text>`;
+  const U25=fl?100-T25:T25;
+  if(isAC){const p0=pt(U25,r-30),p1=pt(U25,r+2),pl=pt(U25,r-40);g+=`<line x1="${p0[0].toFixed(1)}" y1="${p0[1].toFixed(1)}" x2="${p1[0].toFixed(1)}" y2="${p1[1].toFixed(1)}" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/><text x="${pl[0].toFixed(1)}" y="${(pl[1]+3).toFixed(1)}" font-size="10" text-anchor="middle" fill="currentColor" font-family="IBM Plex Mono, monospace">2025</text>`;g=g.replace(/(<line[^>]*stroke-dasharray="3 2"\/>)(<text[^>]*>2025<\/text>)$/,'<g class="sw25">$1$2</g>');}
+  const deg=90-ang(u)*180/Math.PI;   // 0 = pointing straight up at 50
+  g+=`<text x="6" y="196" font-size="15" fill="${col(Lg)}" font-weight="700" font-family="Fraunces, Georgia, serif">${nm(Lg)} ${(100-u).toFixed(1)}</text><text x="334" y="196" font-size="15" text-anchor="end" fill="${col(Rg)}" font-weight="700" font-family="Fraunces, Georgia, serif">${nm(Rg)} ${u.toFixed(1)}</text>`;
   const sv=$('swingsvg');if(!sv.querySelector('#swbg'))sv.innerHTML=`<g id="swbg"></g><g id="swneedle" style="transform-origin:${cx}px ${cy}px;transform:rotate(0deg)"><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-r+8}" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="7" fill="currentColor"/></g>`;
   sv.querySelector('#swbg').innerHTML=g;
   {let ar=sv.querySelector('#swarcs');if(!ar){ar=document.createElementNS('http://www.w3.org/2000/svg','g');ar.id='swarcs';ar.innerHTML='<path id="swaL" fill="none" stroke-width="20"/><path id="swaR" fill="none" stroke-width="20"/>';sv.insertBefore(ar,sv.firstChild);}
-   const aL=ar.querySelector('#swaL'),aR=ar.querySelector('#swaR');aL.setAttribute('d',arc(lo,50,r-14));aR.setAttribute('d',arc(50,hi,r-14));aL.style.stroke=col(opp);aR.style.stroke=col(gv);} sv.querySelector('#swneedle').style.transform=`rotate(${deg.toFixed(2)}deg)`; $('swingsvg').setAttribute('aria-label',`Two-party preferred: ${nm(gv)} ${v.toFixed(1)}, ${nm(opp)} ${(100-v).toFixed(1)}`);
+   const aL=ar.querySelector('#swaL'),aR=ar.querySelector('#swaR');aL.setAttribute('d',arc(lo,50,r-14));aR.setAttribute('d',arc(50,hi,r-14));aL.style.stroke=col(Lg);aR.style.stroke=col(Rg);} sv.querySelector('#swneedle').style.transform=`rotate(${deg.toFixed(2)}deg)`; $('swingsvg').setAttribute('aria-label',`Two-party preferred: ${nm(gv)} ${v.toFixed(1)}, ${nm(opp)} ${(100-v).toFixed(1)}`);
   const d=v-T25, gw=cnt(gv)>=76?'government and Opposition':'two largest parties';
   $('swingcap').innerHTML=(forced?`Two-party preferred estimate if every seat were a ${nm(gv)} v ${nm(opp)} contest, using each party’s preference flows. `:`Two-party preferred estimate between the projected ${gw}, ${nm(gv)} v ${nm(opp)}. `)+(!isAC?`There is no national 2025 figure for this contest to compare against.`
     :Math.abs(d)<0.05?`No swing since 2025 (Labor 55.2).`:`A swing of <b>${Math.abs(d).toFixed(1)} points</b> to ${(gv===0)===(d>0)?'Labor':'the Coalition'} since 2025, when Labor won 55.2.`);

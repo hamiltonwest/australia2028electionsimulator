@@ -1720,3 +1720,4 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 /* the table between the benches, with a dispatch box on each side */
 #chamber .chtable rect{fill:color-mix(in srgb,var(--ink) 4%,transparent);stroke:var(--line);stroke-width:1}
 #chamber .chtable .dbx{fill:var(--muted);stroke:none;opacity:.55}
+.lead-odds .odds-hint{margin:0 0 7px}
