@@ -2564,3 +2564,8 @@ article.news .news-in .news-note{font-size:12px;line-height:20px}
 :root article.news .news-in .sw-deck .cs-tab .ldlogo{background:transparent!important}
 :root article.news .news-in .sw-deck .cs-tab:not(.on){opacity:.82}
 :root article.news .news-in .sw-deck .cs-tab.on{opacity:1;box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--pc)!important}
+/* infobox on desktop: a Wikipedia-style box at the right of the article, not the full page width (portraits were huge) */
+@media (min-width:721px){.qf{width:500px;max-width:100%;margin:0 0 14px 22px}.qf table.wpib{width:100%}}
+@media (min-width:721px) and (max-width:999px){.qf{float:none;margin:0 auto 14px}}
+/* desktop: a wider controls column so the how-to-vote cards aren't squeezed */
+@media (min-width:1100px){.main{grid-template-columns:minmax(0,410px) minmax(0,1fr);gap:36px}.ldrcol #htv{max-width:410px}.ldrcol .htvbar{gap:8px}.ldrcol .htvtab{flex:1 1 0}}
