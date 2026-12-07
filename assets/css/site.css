@@ -1721,3 +1721,9 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 #chamber .chtable rect{fill:color-mix(in srgb,var(--ink) 4%,transparent);stroke:var(--line);stroke-width:1}
 #chamber .chtable .dbx{fill:var(--muted);stroke:none;opacity:.55}
 .lead-odds .odds-hint{margin:0 0 7px}
+/* mobile: the seat snapshot sits between the seat key and Fig. 2, so a tapped seat is answered where you are looking */
+@media (max-width:860px){
+  .lead-side{display:flex!important;flex-direction:column}
+  .lead-side>#chmini{order:-1;margin-top:0;margin-bottom:0;margin-top:12px;padding:14px 0 4px;border-top:1px solid var(--line);gap:10px}
+  .lead-side>#chmini .cm-foot{padding-top:2px}
+}
