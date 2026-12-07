@@ -2334,3 +2334,12 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 /* seat legend (i): smaller and black so it stands out less */
 #legend .lgtip .ii{width:13px;height:13px;border-width:1px;border-color:var(--ink);color:var(--ink);font-size:9px}
 #legend .lgtip:hover .ii,#legend .lgtip:focus .ii{background:var(--ink);color:var(--bg)}
+/* Sandbox buttons: one face for all of them — mono, uppercase, same size, spacing and ink colour */
+#mapgo,#map-place,#map-display,#replaybtn,.zoom button,#g-ldr .ldall button,#g-htv .htvall button,.cm-go,.wrap>.mast .mast-nav a,.mast-nav a,.mast-nav .mn-k{font:600 .72rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+#map-place,#map-display,#replaybtn,.zoom button,#g-ldr .ldall button,#g-htv .htvall button{color:var(--ink);min-height:44px;box-sizing:border-box}
+#g-ldr .ldall button:disabled,#g-htv .htvall button:disabled{color:var(--muted)}
+#map-display{padding:0 12px}
+.map-actions #map-display::after,.map-actions #map-display>*{font:inherit}
+.zoom button{font-size:1rem;letter-spacing:0}
+#map-place,#map-display,#replaybtn,.zoom button,#g-ldr .ldall button,#g-htv .htvall button,#mapgo,nav.mast-nav[aria-label="On this page"] a{min-height:40px;box-sizing:border-box}
+nav.mast-nav[aria-label="On this page"] a{display:inline-flex;align-items:center}
