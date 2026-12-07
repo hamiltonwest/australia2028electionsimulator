@@ -1650,3 +1650,42 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .vtfacts dd{margin:0;font:700 1.02rem/1.25 var(--display)}
 .vtfacts small{font:.74rem/1.35 var(--body);color:var(--muted)}
 @container (max-width:520px){.vtfacts{grid-template-columns:1fr}.vtfacts>div+div{padding-left:0;border-left:0;border-top:1px solid var(--line)}}
+/* seat snapshot: centre between its top line and the section's rule; let the stamp overhang the portrait */
+@media (min-width:861px){
+  .chmini{height:calc(var(--lgh,150px) + var(--cmx,32px));margin-bottom:calc(-1 * var(--cmx,32px));overflow:visible}
+}
+.chmini .seat-result-bar,.chmini .seat-result-bar i{transition:background-color .6s ease}
+.chmini .seat-result-bar i{transition:width .75s cubic-bezier(.22,.9,.25,1),background-color .6s ease}
+/* clicking from seat to seat: text swaps quickly, the bar slides and recolours */
+.chmini[data-anim=swap] .cm-b,.chmini[data-anim=swap] .cm-c{animation:none}
+.chmini[data-anim=swap] .cm-a,.chmini[data-anim=swap] .cm-two,.chmini[data-anim=swap] .cm-note{animation:cmswap .32s ease both}
+.chmini[data-anim=swap] .cm-pic img,.chmini[data-anim=swap] .cm-pic svg{animation-duration:.32s}
+@keyframes cmswap{from{opacity:.15}to{opacity:1}}
+.cm-pw{overflow:visible}
+/* seat snapshot: identical geometry empty or filled, centred, and animated in */
+@media (min-width:861px){
+  #legend{min-height:150px}
+  .chmini{justify-content:center;gap:8px}
+  .cm-foot{margin-top:0;padding-top:0}
+  .chmini .cm-id{min-height:60px;justify-content:center}
+}
+.chmini .cm-a,.chmini .cm-b,.chmini .cm-c{animation:cmin .45s cubic-bezier(.2,.8,.2,1) both}
+.chmini .cm-b{animation-delay:.06s}.chmini .cm-c{animation-delay:.12s}
+@keyframes cmin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.chmini .cm-pic img,.chmini .cm-pic svg{animation:cmpic .5s ease both}
+@keyframes cmpic{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
+.cm-lost .cm-pic img,.cm-lost .cm-pic svg{animation-name:cmgrey}
+@keyframes cmgrey{from{opacity:1;filter:none}to{opacity:.5;filter:grayscale(1) contrast(.9) brightness(1.05)}}
+.cm-stamp{animation:cmstamp .45s .3s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes cmstamp{from{opacity:0;transform:translate(-50%,-50%) rotate(-16deg) scale(1.9)}to{opacity:.92;transform:translate(-50%,-50%) rotate(-16deg) scale(1)}}
+.cm-empty .cm-note,.cm-empty .cm-two span{color:var(--muted);opacity:.6}
+.cm-empty .cm-go{opacity:.35;pointer-events:none}
+.chmini[data-anim=swap] .cm-b,.chmini[data-anim=swap] .cm-c{animation:none}
+.chmini[data-anim=swap] .cm-a,.chmini[data-anim=swap] .cm-two,.chmini[data-anim=swap] .cm-note{animation:cmswap .32s ease both}
+.chmini[data-anim=swap] .cm-pic img,.chmini[data-anim=swap] .cm-pic svg{animation-duration:.32s}
+@media (prefers-reduced-motion:reduce){.chmini *{animation:none!important;transition:none!important}}
+@media (min-width:861px){
+  .lead-cham{display:flex;flex-direction:column}
+  .lead-cham>:nth-last-child(2){margin-bottom:14px}
+  .lead-cham>#legend{margin-top:auto}
+}

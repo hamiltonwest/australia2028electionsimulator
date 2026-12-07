@@ -898,7 +898,7 @@ const leanGrp=j=>COUNTNIGHT.groupOf(j===DLPI?'ALP':P[j].ab);
 const vtLate=s=>{const L=window.VT2025&&COUNTNIGHT.leaders(VT2025,DOPKEY(s.n));return L&&L.ord!==L.all?L:null;};
 const dopFlags=s=>{const q=window.DOP2025&&DOP2025[DOPKEY(s.n)];if(!q)return [];const L=vtLate(s);return L?q.fl.concat([['late',L.ord[0],L.all[0]]]):q.fl;};
 const dopFragile=s=>dopFlags(s).some(f=>f[0]==='close'||f[0]==='spot'||f[0]==='late');
-function sankeyHTML(tr,nm,cl,win,run,s){if(tr.length<2)return '';const VW=560,VH=350,top=8,usable=VH-top-8,BW=14,GAP=5,L0=122,R0=VW-132,ncol=tr.length,cx=k=>L0+(R0-L0-BW)*k/(ncol-1);
+function sankeyHTML(tr,nm,cl,win,run,s){if(tr.length<2)return '';const wd=t=>String(t).length*6.7+14,lmx=Math.max(...tr[0].t.map((v,j)=>v>0.05?wd(nm(j)+' '+v.toFixed(1)):0)),rmx=Math.max(...[win,run].map(j=>wd(nm(j)+' '+(tr[tr.length-1].t[j]||0).toFixed(1)+'% ✓'))),L0=Math.max(122,Math.ceil(lmx)),RM=Math.max(132,Math.ceil(rmx)),VW=L0+306+RM,VH=350,top=8,usable=VH-top-8,BW=14,GAP=5,R0=VW-RM,ncol=tr.length,cx=k=>L0+(R0-L0-BW)*k/(ncol-1);
     const order=tr[0].t.map((v,j)=>[v,j]).sort((a,b)=>b[0]-a[0]).map(z=>z[1]),pres=k=>order.filter(j=>tr[k].t[j]>0.05);
     const pos=tr.map((x,k)=>{const ps=pres(k),tot=ps.reduce((a,j)=>a+x.t[j],0),sc=(usable-GAP*(ps.length-1))/tot;let y=top;const o={};ps.forEach(j=>{o[j]={y,h:x.t[j]*sc};y+=x.t[j]*sc+GAP;});o.sc=sc;return o;});
     const band=(x1,y1,h1,x2,y2,h2,c)=>{const m=(x1+x2)/2;return `<path d="M${x1},${y1}C${m},${y1} ${m},${y2} ${x2},${y2}L${x2},${y2+h2}C${m},${y2+h2} ${m},${y1+h1} ${x1},${y1+h1}Z" fill="${c}" fill-opacity=".42"/>`;};
@@ -1127,10 +1127,10 @@ function updateWatchedCalls() {
   });
 }
 // Click an MP on the seating chart: a compact breakdown of that seat appears under the swingometer
-let CHMINI=null;{const lg=document.getElementById('legend');if(lg&&window.ResizeObserver)new ResizeObserver(()=>document.documentElement.style.setProperty('--lgh',lg.offsetHeight+'px')).observe(lg);}
+let CHMINI=null,CMPREV=null;{const lg=document.getElementById('legend');if(lg&&window.ResizeObserver){const fit=()=>{const st=document.documentElement.style,pn=document.querySelector('.panel.lead'),nx=pn&&pn.nextElementSibling;st.setProperty('--lgh',lg.offsetHeight+'px');if(nx&&lg.offsetHeight){const d=Math.round(nx.getBoundingClientRect().top-lg.getBoundingClientRect().bottom);if(d>=0&&d<120)st.setProperty('--cmx',d+'px');}};new ResizeObserver(fit).observe(lg);addEventListener('resize',fit);addEventListener('load',fit);}}
 function chMini(){const box=$('chmini');if(!box)return;
   const sil='<svg viewBox="0 0 120 160" aria-hidden="true"><rect width="120" height="160" fill="#c8ccd1"/><circle cx="60" cy="60" r="26" fill="#a2a9b1"/><path d="M14 160c4-38 24-56 46-56s42 18 46 56z" fill="#a2a9b1"/></svg>';
-  if(CHMINI==null||!D.seats[CHMINI]){box.className='chmini cm-empty';box.removeAttribute('data-seat');
+  if(CHMINI==null||!D.seats[CHMINI]){box.className='chmini cm-empty';box.dataset.anim='in';CMPREV=null;
     box.innerHTML=`<div class="cm-head cm-a"><div class="cm-pw"><div class="mpic cm-pic">${sil}</div></div><div class="cm-id"><h3>Select an MP</h3><span class="cm-mem">Click a seat in Fig. 1 to see who holds it, their odds and the two-candidate count in this scenario.</span></div></div>
     <div class="cm-res cm-b"><div class="cm-two"><span>Two-candidate count</span></div><div class="seat-result-bar" aria-hidden="true" style="background:var(--line)"><i style="width:50%;background:var(--line)"></i></div></div>
     <div class="cm-foot cm-c"><span class="cm-note">Nothing selected</span><button type="button" class="cm-go" disabled tabindex="-1">Full seat details <i aria-hidden="true">→</i></button></div>`;return;}
@@ -1138,14 +1138,15 @@ function chMini(){const box=$('chmini');if(!box)return;
   const mem=HELDBY[s.n]||s.mem||'',pic=phOf(mem),ini=mem.replace(/'/g,'').split(' ').filter(Boolean).map(x=>x[0]).join('').slice(0,2);
   const lost=w!==hd,verdict=lost?`${P[w].n} gain from ${P[hd].n==='Independents'?'independent':P[hd].n}`:`${P[w].n} retain`;
   const cw=mapCol(s,w,base),cr=mapCol(s,sm.r,base),manual=w!==R.margin[i].w;
+  const pv=CMPREV,from=pv?pv.share:50;box.dataset.anim=pv?'swap':'in';
   box.className='chmini'+(lost?' cm-lost':'');
   box.innerHTML=`<div class="cm-head cm-a"><div class="cm-pw"><div class="mpic cm-pic" style="border-bottom-color:${mapCol(s,hd,base)}">${pic?`<img src="${pic}" alt="${mem}">`:`${sil}<span>${ini}</span>`}</div>${lost?'<b class="cm-stamp" role="img" aria-label="Lost their seat">Lost</b>':''}</div>
     <div class="cm-id"><h3>${s.n}</h3><span class="cm-mem">${mem||'Vacant'}${lost?' · loses the seat':''}</span><div class="cm-call"><b style="color:${cw}">${verdict}</b><small>${manual?'Manual call':pct(pr[w])+' win chance'}</small></div></div>
     <button type="button" class="cm-x" aria-label="Close seat snapshot">×</button></div>
     <div class="cm-res cm-b"><div class="cm-two"><span><i style="background:${cw}"></i>${mapName(s,w,base)} <b>${share.toFixed(1)}%</b></span><span>${mapName(s,sm.r,base)} <b>${(50-sm.m).toFixed(1)}%</b><i style="background:${cr}"></i></span></div>
-    <div class="seat-result-bar" aria-hidden="true" style="background:${cr}"><i data-w="${share}" style="width:50%;background:${cw}"></i></div></div>
+    <div class="seat-result-bar" aria-hidden="true" style="background:${pv?pv.cr:cr}"><i data-w="${share}" data-c="${cw}" data-r="${cr}" style="width:${from}%;background:${pv?pv.cw:cw}"></i></div></div>
     <div class="cm-foot cm-c"><span class="cm-note">${stN(s.st)} · ${bandOf(sm.m)} · <span style="white-space:nowrap"><span style="white-space:nowrap">${Math.abs(sm.m).toFixed(1)}-pt margin</span></span></span><button type="button" class="cm-go">Full seat details <i aria-hidden="true">→</i></button></div>`;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{const f=box.querySelector('.seat-result-bar i[data-w]');if(f)f.style.width=f.dataset.w+'%';}));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const f=box.querySelector('.seat-result-bar i[data-w]');if(f){f.style.width=f.dataset.w+'%';f.style.background=f.dataset.c;f.parentNode.style.background=f.dataset.r;}}));CMPREV={share,cw,cr};
   box.querySelector('.cm-x').onclick=()=>{CHMINI=null;chMini();};
   box.querySelector('.cm-go').onclick=()=>{sel=i;render();if(MAPZOOM)MAPZOOM(s.n);const t=$('seatcard')||$('h-map');t.scrollIntoView({behavior:ANIM?'smooth':'auto',block:'start'});};}
 function seat(){
