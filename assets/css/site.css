@@ -2139,3 +2139,4 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .htv-on .on-step b::after{display:none}
 .htv-on .on-step strong{margin:4px 8px 9px;font:800 .66rem/1.25 var(--onf)}
 .htv-on .on-pill{mix-blend-mode:normal;color:#f3822a}
+.on-photo.fit img,.on-cut img{transform:translateY(36px)}
