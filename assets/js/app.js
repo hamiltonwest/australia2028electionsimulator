@@ -908,6 +908,8 @@ function render(){
   [['dsub-watch','watchcap'],['dsub-path','pathsum'],['dsub-gov','govcap'],['dsub-dist','distcap']].forEach(([d,c])=>{const e=$(c);if(e&&$(d)){const s=e.textContent.replace(/^Fig\. \d+\s*/,'').split(/(?<=\.)\s/)[0];if(s)$(d).textContent=s;}});
 }
 // Follow the central vote through each exclusion, then show the reported seat forecast.
+// the infobox shows one possible polling day: a random Saturday in the last two months before the latest date the House can be elected (23 September 2028), picked once per page load
+const EL_RANDOM_DATE=(()=>{const d=new Date(2028,8,23);d.setDate(d.getDate()-7*Math.floor(Math.random()*9));return d.toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'});})();
 function elDate(){const d=new Date(2028,4,20);d.setDate(d.getDate()+((typeof LS!=='undefined'&&LS&&LS.days!=null?LS.days:DATA.days)-DATA.days));return d;}
 const elYear=()=>elDate().getFullYear();
 // The real 2025 count for a seat (AEC distribution of preferences), with flags for how fragile it was
@@ -1641,8 +1643,8 @@ function renderArticle(){
    <table class="infobox"><tbody>
     <tr><th colspan="2" class="ibtitle">${elYear()} Australian Federal Election</th></tr>
     <tr><td colspan="2">${flag}</td></tr>
-    <tr class="ib-sec"><td colspan="2"><div class="ibnav">${wl('← 2025','2025 Australian federal election')}<b>${(LS&&LS.days!=null&&LS.days!==DATA.days)?`${elDate().toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'})}<br>(${S.dd?'Full House and Senate: double dissolution':'House and half-Senate'})`:'On or before 20 May 2028<br>(House and half-Senate)<br>On or before 23 September 2028<br>(House)'}</b><span></span></div></td></tr>
-    <tr class="ib-sec"><td colspan="2" style="text-align:left;padding-left:12px">${wl('← outgoing members','Members of the Australian House of Representatives, 2025–2028')}</td></tr>
+    <tr class="ib-sec"><td colspan="2"><div class="ibnav">${wl('← 2025','2025 Australian federal election')}<b>${(LS&&LS.days!=null&&LS.days!==DATA.days)?`${elDate().toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'})}<br>(${S.dd?'Full House and Senate: double dissolution':'House and half-Senate'})`:EL_RANDOM_DATE}</b><span class="ibnext"><i>Next</i> →</span></div></td></tr>
+    <tr class="ib-sec"><td colspan="2" class="ibmem"><span>${wl('← outgoing members','Members of the Australian House of Representatives, 2025–2028')}</span><span class="ibnext"><i>elected members</i> →</span></td></tr>
     <tr class="ib-sec"><td colspan="2">All 150 seats in the ${lk('House of Representatives')}<br>76 seats needed for a majority<br>40 of 76 seats in the ${lk('Senate')}</td></tr>
     <tr class="ib-sec"><td colspan="2"><a href="#data" class="pollink" title="Go to the Polls and data tab">Opinion polls</a></td></tr>
     ${groups3.map(block).join('')}

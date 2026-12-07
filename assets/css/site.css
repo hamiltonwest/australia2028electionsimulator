@@ -2324,3 +2324,6 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 /* faction key: party headings styled as the city tabs on the map insets */
 .ldkey2 section{position:relative;border:1px solid var(--rule);padding:30px 12px 12px;background:var(--bg)}
 .ldkey2 h4{position:absolute;left:0;top:0;margin:0;background:var(--ink);color:var(--bg);font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:3px 7px}
+.infobox .ibnav{grid-template-columns:64px 1fr 64px}.infobox .ibnav .ibnext{text-align:right;color:var(--ib-link);white-space:nowrap}
+.infobox td.ibmem{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:4px 12px}
+.infobox td.ibmem{white-space:nowrap;padding:4px 8px;gap:6px}.infobox td.ibmem span{white-space:nowrap}.infobox td.ibmem .ibnext{color:var(--ib-link)}
