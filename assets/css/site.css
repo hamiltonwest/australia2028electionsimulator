@@ -1909,3 +1909,5 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .lib-hero.hp::before{background:linear-gradient(180deg,rgba(26,74,158,.95) 0%,rgba(28,79,160,.78) 14%,rgba(28,79,160,.25) 32%,rgba(28,79,160,0) 50%,rgba(28,79,160,0) 78%,rgba(22,63,133,.5) 100%)}
 /* Taylor photo: fixed zoom anchored bottom-left, so he sits low on the left with the trees above and to the right */
 .lib-hero.hp .lib-hero-img{inset:auto;left:-42%;bottom:0;width:156%;height:auto;object-fit:fill}
+.lib-hero.hp .lib-hero-img{transform:translateY(calc(13.97% - 24px))}
+.lib-hero.hp::before{background:linear-gradient(180deg,rgba(24,70,158,1) 0%,rgba(26,74,160,.9) 18%,rgba(28,79,160,.55) 34%,rgba(28,79,160,.18) 50%,rgba(28,79,160,0) 62%,rgba(28,79,160,0) 80%,rgba(22,63,133,.55) 100%)}
