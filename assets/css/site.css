@@ -2354,3 +2354,13 @@ nav.mast-nav[aria-label="On this page"] a{display:inline-flex;align-items:center
 #rcont,#rskip{padding:0 16px}
 #map-place{text-align:center;text-align-last:center}
 .rspeed button.on,.rspeed button[aria-pressed="true"]{color:var(--bg)}
+/* Continue counting + Skip to results: side by side, equal size */
+.rbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rbtns button{width:100%;margin:0;padding:0 8px;white-space:nowrap}
+.rbtns button[hidden]{display:none}
+.rbtns:has(#rcont[hidden]){grid-template-columns:1fr}
+.rbtns{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rbtns button{white-space:normal;line-height:1.25;padding:6px 8px;min-height:44px}
+.rbtns:has(#rcont[hidden]){grid-template-columns:minmax(0,1fr)}
+/* Registered / Turnout: label and figures centred in their halves, middle-aligned */
+.infobox tr.ibenrol>th,.infobox tr.ibenrol>td{text-align:center;vertical-align:middle;width:50%}
