@@ -2118,3 +2118,4 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .htv-on .on-mid .on-side{top:90px}
 .on-photo.fit img,.on-cut img{transform:translateY(26px)}
 .htv-on .alp-me .alp-box{border:2px solid #1d1b1b;background:#fff;box-shadow:0 0 0 1.5px #fff}
+.htv-on .on-top .on-logo{width:74px;top:16px;right:14px}
