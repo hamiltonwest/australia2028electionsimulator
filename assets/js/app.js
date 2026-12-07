@@ -3925,7 +3925,20 @@ function htvRender(){const box=$('htv');if(!box||!HTV_D)return;
       <ol class="htvlist"><li class="htv1"><span class="htvn">1</span><span class="htvp">${htvName(e)}</span></li>${c.o.map((j,k)=>`<li style="--qc:${htvCol(j)}"><span class="htvn">${k+2}</span><span class="htvp">${htvName(j)}</span><span class="htvmv"><button type="button" data-mv="-1" data-k="${k}" ${k===0?'disabled':''} aria-label="Move ${htvName(j)} up">▲</button><button type="button" data-mv="1" data-k="${k}" ${k===c.o.length-1?'disabled':''} aria-label="Move ${htvName(j)} down">▼</button></span></li>`).join('')}</ol>
       <label class="htvf"><span>Voters who follow the card <b>${Math.round(c.f*100)}%</b></span><input type="range" min="0" max="1" step="0.05" value="${c.f}" data-f aria-label="Share of ${htvName(e)} voters who follow the card"><small>Today’s estimate ${Math.round(HTV_F0[e]*100)}%. Higher sends more ${htvName(e)} preferences to whoever ranks highest on the card and is still in the count.</small></label>
       <div class="htvft"><small>${moved?'Changed from 2025: ':'Starting order: how '}${moved?`${htvName(e)} voters who follow the card now go to ${htvName(c.o[0])} before ${htvName(HTV_D[e][0])}.`:`${htvName(e)} voters’ preferences ran in 2025.`}</small>${htvEdited(e)?'<button type="button" class="ghost htvrs">Reset card</button>':''}</div></div>`;}
-  box.innerHTML=bar+card;}
+  htvMorph(box,bar+card);}
+// Patch the existing card in place instead of rebuilding it, so the photo, logos and slider don't reload or flicker when a number changes.
+function htvMorph(box,html){const t=document.createElement('div');t.innerHTML=html;
+  const same=(a,b)=>a.nodeType===b.nodeType&&(a.nodeType!==1||a.tagName===b.tagName);
+  (function walk(a,b){const A=[...a.childNodes],B=[...b.childNodes];
+    B.forEach((nb,i)=>{const na=A[i];
+      if(!na){a.appendChild(nb.cloneNode(true));return;}
+      if(!same(na,nb)){a.replaceChild(nb.cloneNode(true),na);return;}
+      if(nb.nodeType!==1){if(na.nodeValue!==nb.nodeValue)na.nodeValue=nb.nodeValue;return;}
+      [...na.attributes].forEach(x=>{if(!nb.hasAttribute(x.name))na.removeAttribute(x.name);});
+      [...nb.attributes].forEach(x=>{if(x.name==='value'&&na===document.activeElement)return;if(na.getAttribute(x.name)!==x.value)na.setAttribute(x.name,x.value);});
+      if(na.tagName==='INPUT'){if(na!==document.activeElement&&na.value!==nb.getAttribute('value'))na.value=nb.getAttribute('value');return;}
+      walk(na,nb);});
+    for(let i=A.length-1;i>=B.length;i--)a.removeChild(A[i]);})(box,t);}
 $('htv')&&$('htv').addEventListener('click',ev=>{const t=ev.target.closest('.htvtab');if(t){const e=+t.dataset.e;HTV_SEL=HTV_SEL===e?null:e;htvRender();return;}
   const m=ev.target.closest('[data-mv]');if(m&&HTV_SEL!=null){const c=htvCard(HTV_SEL),k=+m.dataset.k,d=+m.dataset.mv;[c.o[k],c.o[k+d]]=[c.o[k+d],c.o[k]];htvSet(HTV_SEL,c);
     requestAnimationFrame(()=>{const b=$('htv').querySelector(`[data-mv="${d}"][data-k="${k+d}"]`);if(b&&!b.disabled)b.focus();});return;}
