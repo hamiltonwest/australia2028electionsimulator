@@ -3905,7 +3905,11 @@ function htvSet(e,c){S.htv={...(S.htv||{}),[e]:c};if(!htvEdited(e)){const x={...
 // Party-styled cards. Labor: red masthead with the leader and their seat, a dark "Step 1" tag, and a mint ballot panel listing the contenders in a fixed ballot order
 // with the preference number in each box (▲ ranks a contender higher, ▼ lower). Styled after a Victorian Labor card; marked as a Sandbox card, not an official one.
 const HTV_BALLOT=[2,3,0,4,1,5],HTV_BN={0:'LABOR',1:'COALITION',2:'GREENS',3:'ONE NATION',4:'INDEPENDENT',5:'MINOR PARTIES'};
-function htvAlp(e,c,moved){const L=S.ldr.Labor||'Anthony Albanese',rec=DATA.leaders.find(l=>l.name===L&&l.party==='Labor'),seat=rec&&rec.seat,ca=window.CARD_ART&&CARD_ART[L],pic=ca?ca.src:phOf(L),ppos=ca?(ca.pos||''):'',sur=L.split(' ').slice(-1)[0].toUpperCase(),giv=L.split(' ').slice(0,-1).join(' ');
+// Each time the Labor card is opened it features a different sitting Labor House member who has card art (no senators, no historic or comeback figures).
+var HTV_PICK=null;
+function htvPickLabor(){const pool=DATA.leaders.filter(l=>l.party==='Labor'&&window.CARD_ART&&CARD_ART[l.name]&&!l.scenarioOnly&&l.seat&&!/Senat|\(/.test(l.seat)).map(l=>l.name);
+  const opts=pool.filter(n=>n!==HTV_PICK);HTV_PICK=opts.length?opts[Math.floor(Math.random()*opts.length)]:(pool[0]||null);}
+function htvAlp(e,c,moved){const L=HTV_PICK||S.ldr.Labor||'Anthony Albanese',rec=DATA.leaders.find(l=>l.name===L&&l.party==='Labor'),seat=rec&&rec.seat,ca=window.CARD_ART&&CARD_ART[L],pic=ca?ca.src:phOf(L),ppos=ca?(ca.pos||''):'',sur=L.split(' ').slice(-1)[0].toUpperCase(),giv=L.split(' ').slice(0,-1).join(' ');
   const row=j=>{if(j===e)return `<li class="alp-me"><span class="alp-box">1</span><span class="alp-cand"><b>${sur}</b>, ${giv}<small>Australian Labor Party</small></span><img class="alp-mini" src="${partyLogoSource('alp')}" alt=""></li>`;
     const k=c.o.indexOf(j);return `<li style="--qc:${htvCol(j)}"><span class="alp-box">${k+2}</span><span class="alp-cand">${HTV_BN[j]}</span><span class="htvmv"><button type="button" data-mv="-1" data-k="${k}" ${k===0?'disabled':''} aria-label="Give ${htvName(j)} a higher preference">▲</button><button type="button" data-mv="1" data-k="${k}" ${k===c.o.length-1?'disabled':''} aria-label="Give ${htvName(j)} a lower preference">▼</button></span></li>`;};
   return `<div class="htvcard htv-alp" role="tabpanel" aria-label="Labor how-to-vote card">
@@ -3939,7 +3943,7 @@ function htvMorph(box,html){const t=document.createElement('div');t.innerHTML=ht
       if(na.tagName==='INPUT'){if(na!==document.activeElement&&na.value!==nb.getAttribute('value'))na.value=nb.getAttribute('value');return;}
       walk(na,nb);});
     for(let i=A.length-1;i>=B.length;i--)a.removeChild(A[i]);})(box,t);}
-$('htv')&&$('htv').addEventListener('click',ev=>{const t=ev.target.closest('.htvtab');if(t){const e=+t.dataset.e;HTV_SEL=HTV_SEL===e?null:e;htvRender();return;}
+$('htv')&&$('htv').addEventListener('click',ev=>{const t=ev.target.closest('.htvtab');if(t){const e=+t.dataset.e;HTV_SEL=HTV_SEL===e?null:e;if(HTV_SEL===0)htvPickLabor();htvRender();return;}
   const m=ev.target.closest('[data-mv]');if(m&&HTV_SEL!=null){const c=htvCard(HTV_SEL),k=+m.dataset.k,d=+m.dataset.mv;[c.o[k],c.o[k+d]]=[c.o[k+d],c.o[k]];
     // Keep the page still: remember where the card sits, then put it back after the update (the footer and counts can change height).
     const top=$('htv').getBoundingClientRect().top;htvSet(HTV_SEL,c);
