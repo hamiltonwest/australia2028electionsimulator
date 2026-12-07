@@ -2529,3 +2529,22 @@ article.news .news-in .cs-more{color:var(--abc-link)}
 article.news .news-in .mcard .mkick{font:700 12px/20px var(--abc-sans);letter-spacing:.03125rem;text-transform:uppercase;color:var(--abc-acc);margin:0 0 4px}
 article.news .news-in .mcard .mh{font:700 1.125rem/1.5rem var(--abc-serif);color:var(--abc-ink);border:0;padding:0;margin:0 0 16px}
 :root article.news .news-in .closecard.cs-news .cs-card,:root article.news .news-in .mcard .cs-card{background:var(--panel)}
+
+/* sweep: iOS must not inflate small text; the top of the article follows ABC's measured rhythm
+   (headline, 12px gap, byline row, 14px gap, 32px topic pill, 13px gaps, time row, figure) */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+article.news .news-in .news-by{line-height:24px;margin:0 0 14px}
+article.news .news-in .news-topic{margin:0 0 13px}
+article.news .news-in .news-tag{min-height:32px;padding:4px 12px;margin-left:2px;font:700 14px/24px var(--abc-sans)}
+article.news .news-in .news-time{line-height:24px;margin:0 0 13px}
+
+/* sweep: every card, quote, share row and related block sits 24px from the text above and below it;
+   section headings sit 25px below the previous block and 16px above their text (ABC's measured values) */
+:root article.news .news-in .mcard,:root article.news .news-in .news-pq,:root article.news .news-in>.more,:root article.news .news-in .news-short{margin-top:24px;margin-bottom:24px}
+:root article.news .news-in .news-short{margin-top:0}
+article.news .news-in .news-sub{margin:25px 0 16px}
+article.news .news-in .news-share,article.news .news-in .news-rel{margin-top:24px;margin-bottom:0}
+article.news .news-in .news-note{margin-top:18px}
+:root article.news .news-in>.more{margin-top:24px!important}
+.news .news-tabs{margin-bottom:13px}
+:root article.news .news-in>.more{margin-bottom:24px!important}
