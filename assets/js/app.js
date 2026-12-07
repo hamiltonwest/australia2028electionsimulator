@@ -3902,11 +3902,25 @@ var htvCard=e=>{const c=S.htv&&S.htv[e];return {o:c&&c.o?c.o.slice():HTV_D[e].sl
 var htvEdited=e=>{const c=htvCard(e);return c.o.join()!==HTV_D[e].join()||Math.abs(c.f-HTV_F0[e])>1e-9;};
 function htvFor(){const o={};if(!HTV_D)return o;for(let e=0;e<4;e++)if(S.htv&&S.htv[e]&&htvEdited(e)){const c=htvCard(e);o[e]={o:c.o,o0:HTV_D[e],f:c.f,f0:HTV_F0[e]};}return o;}
 function htvSet(e,c){S.htv={...(S.htv||{}),[e]:c};if(!htvEdited(e)){const x={...S.htv};delete x[e];S.htv=x;}sync();schedule();}
+// Party-styled cards. Labor: red masthead with the leader and their seat, a dark "Step 1" tag, and a mint ballot panel listing the contenders in a fixed ballot order
+// with the preference number in each box (▲ ranks a contender higher, ▼ lower). Styled after a Victorian Labor card; marked as a Sandbox card, not an official one.
+const HTV_BALLOT=[2,3,0,4,1,5],HTV_BN={0:'LABOR',1:'COALITION',2:'GREENS',3:'ONE NATION',4:'INDEPENDENT',5:'MINOR PARTIES'};
+function htvAlp(e,c,moved){const L=S.ldr.Labor||'Anthony Albanese',rec=DATA.leaders.find(l=>l.name===L&&l.party==='Labor'),seat=rec&&rec.seat,pic=phOf(L),sur=L.split(' ').slice(-1)[0].toUpperCase(),giv=L.split(' ').slice(0,-1).join(' ');
+  const row=j=>{if(j===e)return `<li class="alp-me"><span class="alp-box">1</span><span class="alp-cand"><b>${sur}</b>, ${giv}<small>Australian Labor Party</small></span><img class="alp-mini" src="${partyLogoSource('alp')}" alt=""></li>`;
+    const k=c.o.indexOf(j);return `<li style="--qc:${htvCol(j)}"><span class="alp-box">${k+2}</span><span class="alp-cand">${HTV_BN[j]}</span><span class="htvmv"><button type="button" data-mv="-1" data-k="${k}" ${k===0?'disabled':''} aria-label="Give ${htvName(j)} a higher preference">▲</button><button type="button" data-mv="1" data-k="${k}" ${k===c.o.length-1?'disabled':''} aria-label="Give ${htvName(j)} a lower preference">▼</button></span></li>`;};
+  return `<div class="htvcard htv-alp" role="tabpanel" aria-label="Labor how-to-vote card">
+    <div class="alp-top"><span class="alp-pill">How to Vote</span><span class="alp-logo"><img src="${partyLogoSource('alp')}" alt="Labor"></span>
+      <h3 class="alp-name">${L}</h3><p class="alp-sub">Labor${seat?' for '+seat:''}</p></div>
+    <div class="alp-mid">${pic?`<div class="alp-photo"><img src="${pic}" alt=""></div>`:''}<div class="alp-step"><b>Step 1</b><span>House of Representatives</span><small>Clearly number <em>every box</em> exactly as shown.</small></div></div>
+    <div class="alp-ballot"><h4>${(seat||'Your Electorate').toUpperCase()}</h4><small>Number every box.</small><ol>${HTV_BALLOT.map(row).join('')}</ol></div>
+    <div class="alp-foot"><label class="htvf"><span>Labor voters who follow the card <b>${Math.round(c.f*100)}%</b></span><input type="range" min="0" max="1" step="0.05" value="${c.f}" data-f aria-label="Share of Labor voters who follow the card"><small>Today’s estimate ${Math.round(HTV_F0[e]*100)}%.</small></label>
+      <div class="htvft"><small>${moved?`Followers now go to ${htvName(c.o[0])} before ${htvName(HTV_D[e][0])}.`:'Starting order: how Labor voters’ preferences ran in 2025.'}</small>${htvEdited(e)?'<button type="button" class="ghost htvrs">Reset card</button>':''}</div></div>
+    <p class="alp-auth">Sandbox card for this simulation · not an official Labor how-to-vote card</p></div>`;}
 function htvRender(){const box=$('htv');if(!box||!HTV_D)return;
   const bar=`<div class="htvbar" role="tablist" aria-label="Party how-to-vote cards">${HTV_G.filter(([j])=>j<4).map(([j,n])=>`<button type="button" role="tab" class="htvtab${htvEdited(j)?' ed':''}" data-e="${j}" aria-selected="${HTV_SEL===j}" style="--pc:${htvCol(j)}"><i></i>${n}</button>`).join('')}</div>`;
   let card='';
   if(HTV_SEL!=null){const e=HTV_SEL,c=htvCard(e),moved=c.o.join()!==HTV_D[e].join();
-    card=`<div class="htvcard" style="--pc:${htvCol(e)}" role="tabpanel">
+    if(e===0)card=htvAlp(e,c,moved);else card=`<div class="htvcard" style="--pc:${htvCol(e)}" role="tabpanel">
       <div class="htvhd"><span class="htvk">How to Vote</span><b>${htvName(e)}</b></div>
       <ol class="htvlist"><li class="htv1"><span class="htvn">1</span><span class="htvp">${htvName(e)}</span></li>${c.o.map((j,k)=>`<li style="--qc:${htvCol(j)}"><span class="htvn">${k+2}</span><span class="htvp">${htvName(j)}</span><span class="htvmv"><button type="button" data-mv="-1" data-k="${k}" ${k===0?'disabled':''} aria-label="Move ${htvName(j)} up">▲</button><button type="button" data-mv="1" data-k="${k}" ${k===c.o.length-1?'disabled':''} aria-label="Move ${htvName(j)} down">▼</button></span></li>`).join('')}</ol>
       <label class="htvf"><span>Voters who follow the card <b>${Math.round(c.f*100)}%</b></span><input type="range" min="0" max="1" step="0.05" value="${c.f}" data-f aria-label="Share of ${htvName(e)} voters who follow the card"><small>Today’s estimate ${Math.round(HTV_F0[e]*100)}%. Higher sends more ${htvName(e)} preferences to whoever ranks highest on the card and is still in the count.</small></label>

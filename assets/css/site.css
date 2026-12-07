@@ -1784,3 +1784,45 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .htvf small,.htvft small{font:.72rem/1.35 var(--body);color:var(--muted)}
 .htvft{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px 12px}
 .htvft .htvrs{flex:none;padding:5px 10px;font-size:.72rem}
+
+/* Labor-styled how-to-vote card */
+.htv-alp{--alpf:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;font-family:var(--alpf);--r:#e2343b;--mint:#dcf1e7;border:0;border-radius:4px;overflow:hidden;background:var(--r);color:#fff;box-shadow:0 10px 26px rgba(120,10,15,.22)}
+.alp-top{position:relative;padding:14px 14px 4px;background:radial-gradient(120% 90% at 85% 0%,#f0545b 0%,transparent 60%),var(--r)}
+.alp-pill{display:inline-block;padding:4px 10px 3px;border-radius:5px;background:#fff;color:var(--r);font:800 .7rem/1 var(--alpf);letter-spacing:.06em;text-transform:uppercase}
+.alp-logo{position:absolute;top:12px;right:12px;width:62px;height:54px;border:2px solid #fff;display:grid;place-items:center;padding:6px}
+.alp-logo img{width:100%;height:auto}
+.alp-name{margin:8px 74px 0 0;font:900 1.55rem/1.02 var(--alpf);letter-spacing:-.02em;color:#fff}
+.alp-sub{margin:3px 0 0;font:500 .95rem/1.2 var(--alpf);color:#fff}
+.alp-mid{position:relative;display:flex;align-items:flex-end;min-height:132px;padding:0 12px;margin-top:6px}
+.alp-photo{width:46%;align-self:stretch;display:flex;align-items:flex-end}
+.alp-photo img{display:block;width:100%;height:132px;object-fit:cover;object-position:50% 18%;border-radius:4px 4px 0 0;-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent)}
+.alp-step{position:relative;margin:0 0 14px auto;width:52%;background:#1d1b1b;color:#fff;padding:8px 10px 9px;text-align:center;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.alp-step::after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#1d1b1b}
+.alp-step b{position:absolute;left:50%;top:-15px;transform:translateX(-50%);background:#1d1b1b;padding:3px 10px 2px;font:900 .9rem/1 var(--alpf);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.alp-step span{display:block;margin-top:4px;font:700 .78rem/1.15 var(--alpf)}
+.alp-step small{display:block;margin-top:3px;font:.66rem/1.25 var(--alpf);opacity:.85}
+.alp-step em{font-style:normal;font-weight:800}
+.alp-ballot{position:relative;margin:0 10px;background:var(--mint);color:#1d1b1b;border-top:5px solid #2b9ed9;padding:8px 10px 6px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.alp-ballot h4{margin:0;font:800 1.05rem/1.1 var(--alpf);letter-spacing:.01em}
+.alp-ballot>small{font:.68rem/1.2 var(--alpf)}
+.alp-ballot ol{list-style:none;margin:6px 0 0;padding:0}
+.alp-ballot li{display:flex;align-items:center;gap:9px;padding:4px 0;border-top:1px solid rgba(0,0,0,.07)}
+.alp-box{flex:none;width:24px;height:24px;display:grid;place-items:center;background:#fff;border:1.5px solid #1d1b1b;font:700 .9rem/1 var(--alpf);font-variant-numeric:tabular-nums}
+.alp-cand{flex:1;font:500 .78rem/1.15 var(--alpf);letter-spacing:.02em;display:flex;align-items:center;gap:6px}
+.alp-ballot li:not(.alp-me) .alp-cand::before{content:'';width:3px;height:14px;background:var(--qc)}
+.alp-me .alp-cand{display:block;font-size:.86rem;letter-spacing:0}
+.alp-me .alp-cand small{display:block;font:.62rem/1.2 var(--alpf);opacity:.8}
+.alp-me .alp-box{border-width:2px;font-weight:900}
+.alp-mini{width:28px;height:auto;background:#1d1b1b;padding:4px 3px;border-radius:2px}
+.htv-alp .htvmv button{width:24px;height:22px;border-color:rgba(0,0,0,.18);color:#1d1b1b;background:rgba(255,255,255,.55)}
+.htv-alp .htvmv button:hover:not(:disabled){border-color:var(--r);color:var(--r)}
+.alp-foot{margin:10px 10px 0;background:var(--mint);color:#1d1b1b;border-radius:2px}
+.htv-alp .htvf{border-top:0;padding:10px 12px 6px}
+.htv-alp .htvf b{color:var(--r)}
+.htv-alp .htvf input{accent-color:var(--r)}
+.htv-alp .htvf small,.htv-alp .htvft small{color:#4a4545}
+.htv-alp .htvft{padding:0 12px 10px}
+.htv-alp .htvrs{color:#1d1b1b;border-color:#1d1b1b}
+.alp-auth{margin:0;padding:7px 12px 8px;font:.6rem/1.3 var(--alpf);color:rgba(255,255,255,.85);text-align:center}
+.htv-alp .htvf>span{font-family:var(--alpf)}
+.htv-alp .htvf b{font:800 1rem/1 var(--alpf)}.htv-alp .htvf small,.htv-alp .htvft small{font-family:var(--alpf)}.htv-alp .htvrs{font-family:var(--alpf);letter-spacing:0}
