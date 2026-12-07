@@ -2278,3 +2278,8 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 #leaders .ldd>summary::after{bottom:auto;top:calc(34px + 27px - 4px)}
 #leaders .ldd[open]>summary::after{bottom:auto;top:calc(34px + 27px - 1px)}
 #leaders .ldparty .ldlogo.lg-lnp img,#leaders .ldparty .ldlogo.lg-grn img,#leaders .ldparty .ldlogo.lg-csa img{max-height:28px}
+
+/* leader tiles: names on one line; the no-leader tile shows the party logo like the infobox */
+.ldn{white-space:nowrap;overflow:hidden}
+.ldpic.ldlogo-pic{background:#fff}
+.ldpic.ldlogo-pic img{object-fit:contain;object-position:50% 50%;padding:4px;box-sizing:border-box}

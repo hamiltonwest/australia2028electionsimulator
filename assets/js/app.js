@@ -581,7 +581,7 @@ function ldTiles(){
   [...sel.options].forEach(o=>{const l=DATA.leaders.find(x=>x.name===o.value&&x.party===sourceParty);if(l){const wrongSide=isLaborSplit()&&party==='Labor'&&(FAC[l.name]==='LR'||ldOut(l));const hide=wrongSide||((l.vaultOnly||l.scenarioOnly)&&S.ldr[party]!==l.name);o.hidden=hide;o.disabled=hide;}});
   tw.querySelectorAll('.ldt').forEach(b=>{const fk=isLaborSplit()&&(party==='Labor'||party==='DemocraticLabor')?null:facOf(b.dataset.n),stripe=b.querySelector('.ldfac');b.setAttribute('aria-label',b.dataset.n+(fk?', '+FACN[fk][0]:''));if(stripe)stripe.style.background=fk?FACN[fk][1]:LDCOL[party]||'var(--ink)';const o=[...sel.options].find(o=>o.value===b.dataset.n),on=sel.value===b.dataset.n;b.hidden=!!(o&&o.hidden);const pp=b.dataset.p,oth=pp==='Nationals'?'One Nation':pp==='One Nation'?'Nationals':null,lock=!on&&b.dataset.n==='Barnaby Joyce'&&oth&&S.ldr[oth]==='Barnaby Joyce';b.classList.toggle('lock',!!lock);b.setAttribute('aria-disabled',lock?'true':'false');b.title=lock?'Leading '+oth+'. Pick someone else there first.':'';b.setAttribute('aria-checked',on?'true':'false');b.tabIndex=on?0:-1;});
   tw.querySelectorAll('.ldgrp').forEach(g=>{g.hidden=![...g.querySelectorAll('.ldt')].some(b=>!b.hidden);});
-  const lc=$(tw.dataset.sel.replace('l','lc'));if(lc){const n=sel.value||S.ldr[party]||'',pic=/^No /.test(n)?null:phOf(n),cur=DATA.leaders.find(l=>l.name===n&&l.party===party);
+  const lc=$(tw.dataset.sel.replace('l','lc'));if(lc){const n=sel.value||S.ldr[party]||'',pic=/^No /.test(n)?(party==='Community Strong'&&PHOTO.CSA||null):phOf(n),cur=DATA.leaders.find(l=>l.name===n&&l.party===party);
     const swapped=lc.dataset.n&&lc.dataset.n!==n;lc.dataset.n=n;
     lc.innerHTML=`${pic?`<img src="${pic}" alt=""${swapped?' class="swap"':''}>`:''}<span${swapped?' class="swap"':''}>${ldEsc(n)}</span>${(party==='DemocraticLabor'?n==='Richard Marles':cur&&cur.sel)?'<em>current</em>':'<em class="chg1">changed</em>'}`;}});}
 function registerVaultLeaders(entries){
@@ -622,8 +622,8 @@ function specPics(){document.querySelectorAll('#speccands img[data-n]').forEach(
   const src=PHOTO[n]||(ca&&ca.src);if(!src||img.getAttribute('src')===src)return;img.src=src;img.style.objectPosition=PHOTO[n]?'':(ca.pos||'');});}
 document.addEventListener('DOMContentLoaded',()=>specPics());
 function createLeaderControl(p,i,pool){const d=document.createElement('div');d.className='ctl ldctl';d.dataset.p=p;const ls=pool||DATA.leaders.filter(l=>l.party===p),names=ls.map(l=>l.name);
-  const tile=l=>{const fk=facOf(l.name),c=fk&&FACN[fk]?FACN[fk][1]:(LDCOL[p]||'var(--ink)'),pic=/^No /.test(l.name)?null:phOf(l.name),eff=ldrChg(l);
-    return `<button type="button" class="ldt" role="radio" aria-checked="false" data-n="${ldEsc(l.name)}" data-p="${ldEsc(p)}" aria-label="${ldEsc(l.name)}${fk&&FACN[fk]?', '+FACN[fk][0]:''}"><span class="ldpic">${pic?`<img src="${pic}" alt="" loading="lazy" decoding="async">`:'<b aria-hidden="true">—</b>'}</span><i class="ldfac" style="background:${c}"></i><span class="ldn">${ldEsc(ldSur(l.name,names))}</span></button>`;};
+  const tile=l=>{const fk=facOf(l.name),c=fk&&FACN[fk]?FACN[fk][1]:(LDCOL[p]||'var(--ink)'),pic=/^No /.test(l.name)?(p==='Community Strong'&&PHOTO.CSA||null):phOf(l.name),eff=ldrChg(l);
+    return `<button type="button" class="ldt" role="radio" aria-checked="false" data-n="${ldEsc(l.name)}" data-p="${ldEsc(p)}" aria-label="${ldEsc(l.name)}${fk&&FACN[fk]?', '+FACN[fk][0]:''}"><span class="ldpic${/^No /.test(l.name)&&pic?' ldlogo-pic':''}">${pic?`<img src="${pic}" alt="" loading="lazy" decoding="async">`:'<b aria-hidden="true">—</b>'}</span><i class="ldfac" style="background:${c}"></i><span class="ldn">${ldEsc(ldSur(l.name,names))}</span></button>`;};
   const grp=(t,arr)=>arr.length?`<div class="ldgrp"><div class="ldgh">${t}</div><div class="ldrow">${arr.map(tile).join('')}</div></div>`:'';
   d.innerHTML=`<details class="ldd"><summary><span class="ldparty" id="lh${i}">${SBLOGO[p]?`<span class="ldlogo lg-${SBLOGO[p]}" style="background:${LDCOL[p]||'var(--ink)'}" aria-hidden="true"><img src="${partyLogoSource(SBLOGO[p])}" alt=""></span>`:''}<span class="ldpn">${p==='DemocraticLabor'?'Democratic Labor':p}</span></span><span class="ldcur" id="lc${i}"></span></summary><select id="l${i}" hidden aria-hidden="true" tabindex="-1">${ls.map(l=>`<option value="${ldEsc(l.name)}">${l.name} ${ldrChg(l)}</option>`).join('')}</select>
     <div class="ldtiles" role="radiogroup" aria-labelledby="lh${i}" data-sel="l${i}">${grp('Parliamentary',ls.filter(l=>!ldOut(l)))}${grp('Extra-Parliamentary',ls.filter(ldOut))}</div></details>`;
@@ -4054,3 +4054,9 @@ $('htv')&&['pointerover','touchstart','focusin'].forEach(t=>$('htv').addEventLis
     t.forEach((x,i)=>{x.style.order=i*2;});
     t.forEach((x,i)=>{const d=x.querySelector('.ldd');if(d&&d.open&&i%2===1)x.style.order=(i-1)*2-1;});};
   box.addEventListener('toggle',lay,true);new MutationObserver(lay).observe(box,{childList:true,subtree:false,attributes:true,attributeFilter:['hidden']});lay();})();
+
+// leader tile names stay on one line: shrink the text until each fits its tile (re-run when a list opens or the window resizes)
+(function(){const box=document.getElementById('leaders');if(!box)return;
+const fit=()=>{box.querySelectorAll('.ldt .ldn').forEach(n=>{if(!n.offsetParent)return;n.style.fontSize='';let f=parseFloat(getComputedStyle(n).fontSize);while(n.scrollWidth>n.clientWidth+0.5&&f>7){f-=0.5;n.style.fontSize=f+'px';}});};
+box.addEventListener('toggle',()=>requestAnimationFrame(fit),true);addEventListener('resize',()=>requestAnimationFrame(fit));
+new MutationObserver(()=>requestAnimationFrame(fit)).observe(box,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','aria-checked']});fit();})();
