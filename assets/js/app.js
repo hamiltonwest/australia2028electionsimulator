@@ -4098,7 +4098,7 @@ const IBDL_CSS=`
 .ibshot .ibenr>span{text-align:center}
 .ibshot tr.ibenrol>td{padding:2px 3px}
 .ibshot tr.ibg2{display:none}
-.ibshot td.ibwrap{padding:4px 0 0}
+.ibshot td.ibwrap{padding:4px 0 0}.ibshot tr.ibg3+tr.ibg3 td.ibwrap{padding-top:10px}.ibshot table.ibblk th.rl,.ibshot table.ibblk td{vertical-align:top}.ibshot table.ibblk tr.ibpic td{vertical-align:bottom}
 .ibshot .ibscroll{overflow:visible}
 .ibshot table.ibblk{width:100%;table-layout:fixed;border-collapse:collapse;margin:0}
 .ibshot table.ibblk th.rl{width:26%;text-align:left;font-weight:700;padding:2px 3px 2px 5px;vertical-align:top}
