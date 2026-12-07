@@ -1706,3 +1706,4 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .vtt2 .vts i{background:var(--ink);opacity:.35}
 .vtt2 .vtv::after,.vtt2 .vts::after{content:'';position:absolute;left:8px;right:8px;bottom:10px;height:4px;background:var(--line);z-index:-1;opacity:.6}
 .vtt2 .vtv i,.vtt2 .vts i{margin-left:0;margin-right:auto}
+.vtype .vtnote{text-align:right}
