@@ -898,7 +898,7 @@ const leanGrp=j=>COUNTNIGHT.groupOf(j===DLPI?'ALP':P[j].ab);
 const vtLate=s=>{const L=window.VT2025&&COUNTNIGHT.leaders(VT2025,DOPKEY(s.n));return L&&L.ord!==L.all?L:null;};
 const dopFlags=s=>{const q=window.DOP2025&&DOP2025[DOPKEY(s.n)];if(!q)return [];const L=vtLate(s);return L?q.fl.concat([['late',L.ord[0],L.all[0]]]):q.fl;};
 const dopFragile=s=>dopFlags(s).some(f=>f[0]==='close'||f[0]==='spot'||f[0]==='late');
-function sankeyHTML(tr,nm,cl,win,run,s){if(tr.length<2)return '';const wd=t=>String(t).length*6.7+14,lmx=Math.max(...tr[0].t.map((v,j)=>v>0.05?wd(nm(j)+' '+v.toFixed(1)):0)),rmx=Math.max(...[win,run].map(j=>wd(nm(j)+' '+(tr[tr.length-1].t[j]||0).toFixed(1)+'% ✓'))),L0=Math.max(122,Math.ceil(lmx)),RM=Math.max(132,Math.ceil(rmx)),VW=L0+306+RM,VH=350,top=8,usable=VH-top-8,BW=14,GAP=5,R0=VW-RM,ncol=tr.length,cx=k=>L0+(R0-L0-BW)*k/(ncol-1);
+function sankeyHTML(tr,nm,cl,win,run,s){if(tr.length<2)return '';const cv=sankeyHTML.cv||(sankeyHTML.cv=document.createElement('canvas').getContext('2d')),fitFs=(name,rest,avail)=>{cv.font='700 12px "Source Serif 4", Georgia, serif';const w1=cv.measureText(name).width;cv.font='400 12px "Source Serif 4", Georgia, serif';const w=w1+cv.measureText(' '+rest).width;return w>avail?Math.max(7.5,12*avail/w).toFixed(1):'';};const L0=122,RM=146,VW=L0+306+RM,VH=350,top=8,usable=VH-top-8,BW=14,GAP=5,R0=VW-RM,ncol=tr.length,cx=k=>L0+(R0-L0-BW)*k/(ncol-1);
     const order=tr[0].t.map((v,j)=>[v,j]).sort((a,b)=>b[0]-a[0]).map(z=>z[1]),pres=k=>order.filter(j=>tr[k].t[j]>0.05);
     const pos=tr.map((x,k)=>{const ps=pres(k),tot=ps.reduce((a,j)=>a+x.t[j],0),sc=(usable-GAP*(ps.length-1))/tot;let y=top;const o={};ps.forEach(j=>{o[j]={y,h:x.t[j]*sc};y+=x.t[j]*sc+GAP;});o.sc=sc;return o;});
     const band=(x1,y1,h1,x2,y2,h2,c)=>{const m=(x1+x2)/2;return `<path d="M${x1},${y1}C${m},${y1} ${m},${y2} ${x2},${y2}L${x2},${y2+h2}C${m},${y2+h2} ${m},${y1+h1} ${x1},${y1+h1}Z" fill="${c}" fill-opacity=".42"/>`;};
@@ -908,11 +908,11 @@ function sankeyHTML(tr,nm,cl,win,run,s){if(tr.length<2)return '';const wd=t=>Str
       if(ex>=0&&A[ex]){let sy=A[ex].y;order.forEach(j=>{const g=nx.gain[j]||0;if(g<=0.05||!B[j])return;const h1=g*A.sc,h2=g*B.sc,ty=B[j].y+(used[j]||0);svg+=band(cx(k)+BW,sy,h1,cx(k+1),ty,h2,cl(ex));used[j]=(used[j]||0)+h2;sy+=h1;});}}
     pos.forEach((o,k)=>pres(k).forEach(j=>{svg+=`<rect x="${cx(k)}" y="${o[j].y}" width="${BW}" height="${Math.max(1,o[j].h)}" fill="${cl(j)}"><title>${nm(j)} ${tr[k].t[j].toFixed(1)}</title></rect>`;}));
     // First preferences on the left, reported two-candidate result on the right.
-    pres(0).forEach(j=>{const o=pos[0][j];if(o.h<9)return;svg+=`<text x="${L0-8}" y="${o.y+o.h/2+4}" text-anchor="end" class="sk-l"><tspan font-weight="700" fill="${cl(j)}">${nm(j)}</tspan> ${tr[0].t[j].toFixed(1)}</text>`;});
+    pres(0).forEach(j=>{const o=pos[0][j];if(o.h<9)return;svg+=`<text x="${L0-8}" y="${o.y+o.h/2+4}" text-anchor="end" class="sk-l"${(f=>f?` style="font-size:${f}px"`:'')(fitFs(nm(j),tr[0].t[j].toFixed(1),L0-12))}><tspan font-weight="700" fill="${cl(j)}">${nm(j)}</tspan> ${tr[0].t[j].toFixed(1)}</text>`;});
     const last=ncol-1;
     for(const j of [win,run]){
       const o=pos[last][j]; if(!o)continue;
-      svg+=`<text x="${R0+8}" y="${o.y+o.h/2+4}" class="sk-l"><tspan font-weight="700" fill="${cl(j)}">${nm(j)}</tspan> ${tr[last].t[j].toFixed(1)}%${j===win?' ✓':''}</text>`;
+      svg+=`<text x="${R0+8}" y="${o.y+o.h/2+4}" class="sk-l"${(f=>f?` style="font-size:${f}px"`:'')(fitFs(nm(j),tr[last].t[j].toFixed(1)+'%'+(j===win?' ✓':''),RM-12))}><tspan font-weight="700" fill="${cl(j)}">${nm(j)}</tspan> ${tr[last].t[j].toFixed(1)}%${j===win?' ✓':''}</text>`;
     }
     const labels=tr.map((_,k)=>k===0?'1st':k===last?'Result':k+1);
     const hd=labels.map((label,k)=>`<text x="${cx(k)+BW/2}" y="${VH+14}" text-anchor="middle" class="sk-h">${label}</text>`).join('');
