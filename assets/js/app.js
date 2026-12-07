@@ -1644,7 +1644,7 @@ function renderArticle(){
   // TPP only where it is well defined: not after a Labor split; the swing only for a Labor v Coalition contest (the 2025 baseline)
   const tppSwingOK=(tppTm[0]===0&&tppTm[1]===1)||(tppTm[0]===1&&tppTm[1]===0);
   const WIN=[...P.map((_,k)=>k)].filter(k=>k!==4).sort((a,b)=>boxCount(b)-boxCount(a))[0], B=(j,x)=>j===WIN?`<b>${x}</b>`:x;
-  const partyIcons=n=>{const m={'Labor':['alp'],'Coalition':['lib','nat'],'Liberal':['lib'],'Nationals':['nat'],'National':['nat'],'Greens':['grn'],'One Nation':['onp'],'Community Strong':['csa'],'Independents':['ind'],'Independent':['ind'],'Katter’s Australian':['kap'],'Katter’s Australian Party':['kap'],'Progressive Labor':['alp'],'Democratic Labor':['dlp']}[n];return m?` <span class="wpicos${['Democratic Labor','Community Strong','Katter’s Australian','Katter’s Australian Party'].includes(n)?' ov':''}">${m.map(k=>`<img class="wpico ${k}" src="assets/img/party-icons/${k}.png" alt="">`).join('')}</span>`:'';};
+  const partyIcons=n=>{const m={'Labor':['alp'],'Coalition':['lib','nat'],'Liberal':['lib'],'Nationals':['nat'],'National':['nat'],'Greens':['grn'],'One Nation':['onp'],'Community Strong':['csa'],'Centre Alliance':['xen'],'Independents':['ind'],'Independent':['ind'],'Katter’s Australian':['kap'],'Katter’s Australian Party':['kap'],'Progressive Labor':['alp'],'Democratic Labor':['dlp']}[n];return m?` <span class="wpicos${['Democratic Labor','Community Strong','Katter’s Australian','Katter’s Australian Party'].includes(n)?' ov':''}">${m.map(k=>`<img class="wpico ${k}" src="assets/img/party-icons/${k}.png" alt="">`).join('')}</span>`:'';};
   const ROWS=[['Leader',boxLeader],['Party',j=>alliance&&j===allianceGroup?lk('Progressive–Community Alliance','Teal independents'):(['Democratic Labor','Community Strong','Katter’s Australian','Katter’s Australian Party'].includes(P[j].n)?'<span style="white-space:nowrap">'+lk(P[j].n,P[j].n)+partyIcons(P[j].n).replace(' <span','&nbsp;<span')+'</span>':lk(P[j].ab==='AFP'?'Federation Party':P[j].n,P[j].n)+partyIcons(P[j].n))],['Leader&nbsp;since',j=>alliance&&j===allianceGroup?TODAY:wSince(j)],["Leader’s&nbsp;seat",boxSeat],
     ['Last&nbsp;election',j=>{if(alliance&&j===allianceGroup)return '<i>New alliance</i>';const w=wLast(j);return /seats?$/.test(w)?`${w}, ${(boxVote(DATA.prim25,j)*100).toFixed(2)}%`:w;}],['Seats&nbsp;before',boxCurrent],
     ['Seats&nbsp;won',j=>B(j,boxCount(j))],REPLAY?['Leading',j=>{let n=0;REPLAY.lead.forEach(v=>{if(v===j||(alliance&&j===allianceGroup&&v===2))n++;});return n||'–';}]:['Seat&nbsp;change',j=>wsg(boxCount(j)-boxCurrent(j))],
@@ -1652,11 +1652,11 @@ function renderArticle(){
     ['Swing',(j,k)=>isLaborSplit()&&j===DLPI?'<i>New party</i>':wsw(boxVote(nat,j)-boxVote(DATA.prim25,j),k===0)],
     [lk('TPP','Two-party-preferred vote'),j=>tppCell(j,false)],[`${lk('TPP','Two-party-preferred vote')} swing`,(j,k)=>tppCell(j,true,k===0)]];
   // one table holds every party, in groups of n separated by a rule, as Template:Infobox election does
-  const ptab=(groups,n,cls)=>`<tr class="${cls}"><td colspan="2" class="wfull"><table class="wpp"><tbody>${groups.map((g,gi)=>{
+  const ptab=(groups,n,cls)=>{const LW=n===2?27:24;return `<tr class="${cls}"><td colspan="2" class="wfull"><table class="wpp"><tbody>${groups.map((g,gi)=>{
       const cols=g.concat(new Array(n-g.length).fill(-1)),has=ROWS.length&&g.some(j=>j===tppTm[0]||j===tppTm[1]);
       return (gi?`<tr><td colspan="${n+1}"><hr></td></tr>`:'')
-      +`<tr><td></td>${cols.map(j=>j<0?'<td></td>':`<td class="wpic" style="border-bottom:6px solid ${j===4?'#888888':alliance&&j===allianceGroup?allianceColour:col(j)}">${boxPic(j)}</td>`).join('')}</tr>`
-      +ROWS.filter(([lab])=>!/TPP/.test(lab)||(has&&!isLaborSplit()&&(!/swing/.test(lab)||tppSwingOK))).map(([lab,f])=>`<tr><th>${lab}</th>${cols.map((j,k)=>j<0?'<td></td>':`<td>${f(j,gi===0?k:-1)}</td>`).join('')}</tr>`).join('');}).join('')}</tbody></table></td></tr>`;
+      +`<tr><td style="width:${LW}%"></td>${cols.map(j=>j<0?`<td style="width:${(100-LW)/n}%"></td>`:`<td class="wpic" style="width:${(100-LW)/n}%;border-bottom:6px solid ${j===4?'#888888':alliance&&j===allianceGroup?allianceColour:col(j)}">${boxPic(j)}</td>`).join('')}</tr>`
+      +ROWS.filter(([lab])=>!/TPP/.test(lab)||(has&&!isLaborSplit()&&(!/swing/.test(lab)||tppSwingOK))).map(([lab,f])=>`<tr><th>${lab}</th>${cols.map((j,k)=>j<0?'<td></td>':`<td>${f(j,gi===0?k:-1)}</td>`).join('')}</tr>`).join('');}).join('')}</tbody></table></td></tr>`;}
   // columns follow the projection: most projected seats first (ties: projected vote), any party winning a seat or
   // holding one now is shown, independents always last
   const shown=P.map((_,j)=>j).filter(j=>j!==4&&(!alliance||j!==2)&&(j<4||c[j]>0||DATA.current[j]>0));
@@ -4119,16 +4119,18 @@ const WPIB_CSS=`
 .wpib .wmem>div:first-child{float:left;padding-right:.5em}
 .wpib .wmem>div:last-child{float:right;padding-left:.5em}
 .wpib .wtri{width:11px;height:11px;vertical-align:middle;display:inline-block}
-.wpib table.wpp{background:transparent;color:inherit;width:100%;border-collapse:separate;border-spacing:2px;margin:0;font-size:inherit}
-.wpib .wpp th{width:75px;text-align:left;white-space:nowrap}
-.wpib .wpp td{width:75px;text-align:center}
+.wpib table.wpp{table-layout:fixed;background:transparent;color:inherit;width:100%;border-collapse:separate;border-spacing:2px;margin:0;font-size:inherit}
+.wpib .wpp th{text-align:left;white-space:nowrap}
+.wpib .wpp td{text-align:center}
 .wpib .wpp td.wpic{padding:1px 0}
 .wpib .wpicos{white-space:nowrap}
 .wpib .wpico{height:20px;width:auto;margin:-6px 0 -6px 3px;vertical-align:middle;position:relative;top:-1px}
 .wpib .wpico:first-child{margin-left:2px}
 .wpib .wpicos.ov .wpico.dlp{height:11px;margin-top:-6px;margin-bottom:-6px}
 .wpib .wpicos.ov .wpico{height:14px;margin:-6px 0 -6px 2px;top:0}
-.wpib .wpico.lib,.wpib .wpico.ind{height:16px;margin-top:-4px;margin-bottom:-4px}
+.wpib .wpico.lib{height:16px;margin-top:-4px;margin-bottom:-4px}
+.wpib .wpico.xen{height:16px;margin-top:-4px;margin-bottom:-4px}
+.wpib .wpico.ind{height:12px;margin:-4px 0 -4px 0}
 .wpib .portrait{position:relative;width:100%;min-width:120px;height:auto;aspect-ratio:3/4;overflow:hidden;margin:0;padding:0;background:none}
 .wpib .portrait img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block;max-width:none}
 .wpib .portrait img[data-logo]{object-fit:contain;object-position:50% 50%;padding:20px 8px;box-sizing:border-box}
@@ -4165,23 +4167,15 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ib
     await Promise.all([...clone.querySelectorAll('img')].map(async im=>{try{im.setAttribute('src',await toData(im.getAttribute('src')));}catch(e){}im.removeAttribute('loading');}));
     clone.querySelectorAll('a').forEach(a=>a.removeAttribute('href'));clone.querySelectorAll('[title]').forEach(e=>e.removeAttribute('title'));
     const vars='--ib-bg:#f8f9fa;--ib-line:#a2a9b1;--ib-ink:#202122;--ib-link:#3366cc;--ib-head:#eaecf0';
-    const wrap=document.createElement('div');wrap.style.cssText=`display:inline-block;background:#fff;padding:8px;${vars}`;clone.style.width='auto';wrap.appendChild(clone);
+    const wrap=document.createElement('div');wrap.style.cssText=`display:inline-block;background:#fff;padding:8px;${vars}`;clone.style.width='479px';wrap.appendChild(clone);
     const host=document.createElement('div');host.style.cssText='position:fixed;left:-9999px;top:0';const sh=host.attachShadow({mode:'open'});const st=document.createElement('style');st.textContent=WPIB_CSS;sh.append(st,wrap);document.body.appendChild(host);
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
     const rc=wrap.getBoundingClientRect(),W=Math.ceil(rc.width),H=Math.ceil(rc.height);
-    // where each portrait sits, so it can be painted straight onto the canvas (Safari can leave a picture blank
-    // when it rasterises the page before that picture has decoded)
-    const shots=[...wrap.querySelectorAll('.portrait img')].map(im=>{const r=im.getBoundingClientRect();return {src:im.getAttribute('src'),logo:im.hasAttribute('data-logo'),x:r.left-rc.left,y:r.top-rc.top,w:r.width,h:r.height};});
     host.remove();
     const xml=new XMLSerializer().serializeToString(wrap);
     const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>${WPIB_CSS.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</style>${xml}</div></foreignObject></svg>`;
     const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});
     const k=3,cv=document.createElement('canvas');cv.width=W*k;cv.height=H*k;const x=cv.getContext('2d');x.scale(k,k);x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(img,0,0);
-    for(const p of shots){try{const im=new Image();im.src=p.src;await im.decode();const iw=im.naturalWidth,ih=im.naturalHeight;if(!iw||!ih)continue;
-      x.save();x.beginPath();x.rect(p.x,p.y,p.w,p.h);x.clip();
-      if(p.logo){x.fillStyle='#f8f9fa';x.fillRect(p.x,p.y,p.w,p.h);const bw=p.w-16,bh=p.h-40,k=Math.min(bw/iw,bh/ih),dw=iw*k,dh=ih*k;x.drawImage(im,p.x+(p.w-dw)/2,p.y+(p.h-dh)/2,dw,dh);}
-      else{const k=Math.max(p.w/iw,p.h/ih),dw=iw*k,dh=ih*k;x.drawImage(im,p.x+(p.w-dw)*0.5,p.y+(p.h-dh)*0.2,dw,dh);}
-      x.restore();}catch(e){}}
     const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='2028-election-infobox.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
   }catch(e){console.error(e);b.textContent='Download failed';setTimeout(()=>{b.textContent=old;b.disabled=false;},2500);return;}
   b.textContent=old;b.disabled=false;});
