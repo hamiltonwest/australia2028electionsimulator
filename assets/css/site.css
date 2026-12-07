@@ -2487,3 +2487,45 @@ article.news .news-in .news-topic>span:first-child{position:absolute;width:1px;h
 :root article.news .news-in .news-short{background:var(--abc-tint);color:var(--abc-ink)}
 article.news .news-in .news-short h4.ns-h,article.news .news-in .news-short p{font-family:var(--abc-sans)}
 :root article.news .news-in .news-short p{font-size:16px;line-height:24px;margin:8px 0 0}:root article.news .news-in .news-short h4.ns-h+p{margin-top:0}
+/* ── Seat cards in the news report (closest seats, swings), styled to ABC's Victorian results page (Electorate, GainRetain,
+   SwingDial, RadioPill): 1px 10%-black border, 0.75rem radius, 1rem padding (1.5rem from 34em); name 1.2rem/600; state 0.75rem
+   utility grey #484b51; result badge 0.75rem/600 uppercase, 1.5rem tall, 0.5rem radius, party fill; "from" badge on the held
+   party's light tint; dial label 0.75rem utility; counted line 0.75rem; switch pills 1px 70%-black border, light fill when on. ── */
+article.news{--abc-util:#484b51;--abc-track:hsl(0,0%,90%);--abc-pill-on:#e7eaf0;--abc-pill-line:#000000b2}
+:root[data-theme="dark"] article.news{--abc-util:#c9cbcf;--abc-track:#3a3d42;--abc-pill-on:#373f4c;--abc-pill-line:#ffffffb2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) article.news{--abc-util:#c9cbcf;--abc-track:#3a3d42;--abc-pill-on:#373f4c;--abc-pill-line:#ffffffb2}}
+article.news .news-in .cs-tabs{gap:8px;padding:4px 2px 12px}
+article.news .news-in .cs-deck .cs-tab{border:1px solid var(--abc-pill-line)!important;border-radius:9999px!important;background:transparent;color:var(--abc-ink);padding:6px 16px;min-height:44px}
+article.news .news-in .cs-deck .cs-tab.on{background:var(--abc-pill-on);color:var(--abc-ink)}
+article.news .news-in .cs-tab b{font:700 14px/1.25 var(--abc-sans)}article.news .news-in .cs-tab small{font:400 12px/1.4 var(--abc-sans);color:var(--abc-util)}
+article.news .news-in .cs-tab.on small{color:var(--abc-util)}
+:root article.news .news-in .closecard.cs-news .cs-card,:root article.news .news-in .cs-card{border:1px solid var(--abc-line);border-radius:12px;background:transparent;color:var(--abc-ink);padding:16px;gap:12px;font-family:var(--abc-sans)}
+@media (min-width:34em){:root article.news .news-in .closecard.cs-news .cs-card,:root article.news .news-in .cs-card{padding:16px 24px}}
+article.news .news-in .cs-top{align-items:center;gap:12px}
+article.news .news-in .cs-card h3{font:600 1.2rem/1.25 var(--abc-sans);color:var(--abc-ink);margin:0 0 6px}
+article.news .news-in .cs-card h3 small{font-size:.75rem;font-weight:400;color:var(--abc-util);margin-left:8px}
+article.news .news-in .cs-pills{gap:8px;flex-wrap:wrap}
+article.news .news-in .cs-pills span{font:600 .75rem/1.5rem var(--abc-sans);text-transform:uppercase;letter-spacing:0;padding:0 8px;border-radius:8px;color:#fff}
+article.news .news-in .cs-pills .from{background:color-mix(in srgb,var(--c) 22%,#fff);color:#000}
+:root[data-theme="dark"] article.news .news-in .cs-pills .from{background:color-mix(in srgb,var(--c) 40%,#1a1a1a);color:#ebebeb}
+article.news .news-in .cs-dial{width:35%;max-width:132px;gap:2px;color:var(--abc-util)}
+article.news .news-in .cs-dial svg{width:64px;height:auto}
+article.news .news-in .cs-dial svg path:first-child{stroke:var(--abc-track)}
+article.news .news-in .cs-dial span{font:400 .75rem/1.5 var(--abc-sans);letter-spacing:.0313rem;color:var(--abc-util)}
+article.news .news-in .cs-ct{font:400 .75rem/2rem var(--abc-sans);color:var(--abc-util);margin:0}
+article.news .news-in .cs-card h4{font:700 1rem/1.5 var(--abc-sans);color:var(--abc-ink)}
+article.news .news-in .cs-card ul{font:400 .875rem/1.5 var(--abc-sans);color:var(--abc-ink)}
+article.news .news-in .cs-card li::marker{color:var(--abc-ink)}
+article.news .news-in .cs-proj{background:var(--abc-tint);color:var(--abc-acc);border-radius:9999px}
+article.news .news-in .cs-names span{font-family:var(--abc-sans)}article.news .news-in .cs-names b{color:var(--abc-ink)}
+article.news .news-in .cs-card .num{font-family:var(--abc-sans);color:var(--abc-ink)}
+article.news .news-in .cs-deck .cs-arw{background:transparent;border:1px solid var(--abc-pill-line);color:var(--abc-ink)}
+article.news .news-in .cs-dots i{background:var(--abc-track)}article.news .news-in .cs-dots i.on{background:var(--abc-acc)}
+article.news .news-in .cs-pos{color:var(--abc-util);font-family:var(--abc-sans)}
+article.news .news-in .cs-more{color:var(--abc-link)}
+/* embedded panels in the news report (results, closest seats, states, swings, timeline): ABC RelatedCard — surface tint,
+   1.5rem radius, 1.5rem × 1rem padding, heading 1.125rem/1.5rem serif bold; kicker as ABC's small accent label */
+:root article.news .news-in .mcard{background:var(--abc-tint);border:0;border-radius:24px;padding:24px 16px;color:var(--abc-ink);box-shadow:none}
+article.news .news-in .mcard .mkick{font:700 12px/20px var(--abc-sans);letter-spacing:.03125rem;text-transform:uppercase;color:var(--abc-acc);margin:0 0 4px}
+article.news .news-in .mcard .mh{font:700 1.125rem/1.5rem var(--abc-serif);color:var(--abc-ink);border:0;padding:0;margin:0 0 16px}
+:root article.news .news-in .closecard.cs-news .cs-card,:root article.news .news-in .mcard .cs-card{background:var(--panel)}
