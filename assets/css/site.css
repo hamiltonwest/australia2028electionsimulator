@@ -1717,3 +1717,6 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 #legend>span[data-g]:has(.infotip:hover),#legend>span[data-g]:has(.infotip:focus){z-index:30}
 #legend .tipbox b{text-align:left;font-size:15px;line-height:1.2}
 .infotip .ii{box-sizing:border-box;padding:0 .6px .125px 0}
+/* the table between the benches, with a dispatch box on each side */
+#chamber .chtable rect{fill:color-mix(in srgb,var(--ink) 4%,transparent);stroke:var(--line);stroke-width:1}
+#chamber .chtable .dbx{fill:var(--muted);stroke:none;opacity:.55}

@@ -1294,12 +1294,13 @@ function chamber(){
   // who sits where: frontbenchers along the front row nearest the Speaker and the table (leaders first), backbenchers behind by state
   const seatAt=new Array(path.length+1).fill(-1);
   {const NB=40,PL=path.length,STO=['NSW','VIC','QLD','WA','SA','TAS','ACT','NT'];
-   const posPri=(q,j)=>{if(q<NB)return (q%5)*100+Math.floor(q/5);if(q>=PL-NB){const o=q-(PL-NB);return (o%5)*100+(cols-1-Math.floor(o/5));}return 1000+(j===opp?PL-q:q);};
+   // as in the real chamber, the leaders face each other across the dispatch boxes at the middle of the table, the frontbench spreading out from them on both sides
+   const CO=[3,4,2,5,1,6,0,7],posPri=(q,j)=>{if(q<NB)return (q%5)*100+CO.indexOf(Math.floor(q/5));if(q>=PL-NB){const o=q-(PL-NB);return (o%5)*100+CO.indexOf(cols-1-Math.floor(o/5));}return 1000+(j===opp?PL-q:q);};
    const LDRS=new Set(Object.values(S.ldr||{}));
    // who leads in the House when the party leader is not there (a senator, or lost their seat): deputies and the party’s senior MP
    const HDEP=new Set(['Richard Marles','Andrew Hastie','Barnaby Joyce','Darren Chester','Allegra Spender','Bob Katter','Rebekha Sharkie','Elizabeth Watson-Brown']);
    const rankOf=i=>{const s=D.seats[i],mn=HELDBY[s.n]||s.mem||'',holds=R.likely[i]===gOf(s);
-     if(holds){if(LDRS.has(mn))return -1;if(HDEP.has(mn))return -0.5;let k=CABINET.findIndex(r=>r[0]===mn);if(k>=0)return k;k=SHADOW.findIndex(r=>r[0]===mn);if(k>=0)return k;}
+     if(holds){if(S.ldr&&S.ldr[P[R.likely[i]].n]===mn)return -2;if(LDRS.has(mn))return -1;if(HDEP.has(mn))return -0.5;let k=CABINET.findIndex(r=>r[0]===mn);if(k>=0)return k;k=SHADOW.findIndex(r=>r[0]===mn);if(k>=0)return k;}
      return 100+STO.indexOf(s.st)*200+(holds?0:100);};
    const done=i=>!REPLAY||REPLAY.done.has(i);
    const mine=j=>D.seats.map((_,i)=>i).filter(i=>R.likely[i]===j&&done(i)).sort((a,b)=>rankOf(a)-rankOf(b)||D.seats[a].n.localeCompare(D.seats[b].n));
@@ -1325,7 +1326,8 @@ function chamber(){
   rects.forEach((el,k)=>{const f=fills[k];if(prev[k]!==f){el.style.transitionDelay=(ANIM&&prev.length?Math.min(k*4,500):0)+'ms';el.style.fill=f;}});
   ch._fills=fills;
   if(HLG!=null){rects.forEach(e=>e.classList.toggle('hlon',e.dataset.i>=0&&hlMatch(+e.dataset.i)));ch.classList.add('hl');}else ch.classList.remove('hl');
-  ch.querySelector('#chlab').innerHTML=lbl('Speaker',23,cy+22,'middle')
+  const tx=colX(3)+sz/2,tw=st*4.6;
+  ch.querySelector('#chlab').innerHTML=`<g class="chtable" aria-hidden="true"><rect x="${(tx-tw/2).toFixed(1)}" y="${cy-11}" width="${tw.toFixed(1)}" height="22" rx="1.5"/><rect class="dbx" x="${tx-5}" y="${cy-9}" width="10" height="3.5"/><rect class="dbx" x="${tx-5}" y="${cy+5.5}" width="10" height="3.5"/></g>`+lbl('Speaker',23,cy+22,'middle')
     +lbl(c[gov]>0?'Government: '+P[gov].n+' '+c[gov]:'Government',x0,cy+gap+rows*st+14)+lbl(c[opp]>0?'Opposition: '+P[opp].n+' '+c[opp]:'Opposition',x0,cy-gap-rows*st-6)
     +lbl('Crossbench '+crossSeats.length,cx+gap+rowsA*st+6,cy+4,'start');
   $('chamber').setAttribute('viewBox',`0 0 ${(cx+gap+rowsA*st+86).toFixed(0)} ${H.toFixed(0)}`);
