@@ -2558,3 +2558,5 @@ article.news .news-in .news-time b{font-weight:700;letter-spacing:0}
 article.news .news-in .news-note{font-size:12px;line-height:20px}
 @media (min-width:48em){article.news .news-in .news-time{font-size:14px;font-weight:700}}
 :root .news .news-tabs{margin-bottom:13px}
+/* party boxes in the swings card: tall boxes with a logo, so rounded rectangles (a full pill turned them into ellipses) */
+:root article.news .news-in .sw-deck .cs-tab{border-radius:16px!important;padding:8px 6px 6px;min-height:0}
