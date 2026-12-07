@@ -3954,18 +3954,38 @@ function htvGrn(e,c,moved){const [L,rec]=htvGrnWho();
     <div class="alp-foot"><label class="htvf"><span>Greens voters who follow the card <b>${Math.round(c.f*100)}%</b></span><input type="range" min="0" max="1" step="0.05" value="${c.f}" data-f aria-label="Share of Greens voters who follow the card"></label>
       <div class="htvft"><button type="button" class="htvrs" ${htvEdited(e)?'':'disabled'}>Reset</button><button type="button" class="htvrn">Random order</button></div></div>
     <p class="alp-auth">♻ Sandbox card for this simulation · not an official Greens how-to-vote card</p></div>`;}
+// One Nation card, styled after a Victorian One Nation card: orange masthead with a red "How to Vote" box, the name in white (given name in italics),
+// the white One Nation logo, a photo with a navy "Number every box" badge, an orange seat tag, a "Step 1" panel and a white ballot with the One Nation row
+// in orange, over a navy lower half. One Nation has no sitting House MPs, so unless the leader is running for a House seat the card is fronted by the leader
+// as a party card and the ballot row reads "One Nation, your candidate".
+function htvOn(e,c,moved){const L=S.ldr['One Nation']||'Pauline Hanson',rec=DATA.leaders.find(l=>l.name===L&&l.party==='One Nation'),
+    house=rec&&rec.seat&&!/Senat/.test(rec.seat),seat=house?rec.seat.replace(/\s*\(.*\)$/,''):'',hp=HTV_PHOTO[L],ca=window.CARD_ART&&CARD_ART[L],pic=hp?hp.src:ca?ca.src:phOf(L),
+    ppos=hp&&hp.pos?hp.pos:'50% 0%',cr=hp?hp.credit:ca?ca.credit:'',sur=L.split(' ').slice(-1)[0].toUpperCase(),giv=L.split(' ').slice(0,-1).join(' ');
+  const me=house?`<b>${sur}, ${giv.toUpperCase()}</b><small>One Nation</small>`:`<b>ONE NATION</b><small>Your One Nation candidate</small>`;
+  const row=j=>{if(j===e)return `<li class="alp-me"><span class="alp-box">1</span><span class="alp-cand">${me}</span></li>`;
+    const k=c.o.indexOf(j);return `<li style="--qc:${htvCol(j)}"><span class="alp-box">${k+2}</span><span class="alp-cand">${HTV_BN[j]}</span><span class="htvmv"><button type="button" data-mv="-1" data-k="${k}" ${k===0?'disabled':''} aria-label="Give ${htvName(j)} a higher preference">▲</button><button type="button" data-mv="1" data-k="${k}" ${k===c.o.length-1?'disabled':''} aria-label="Give ${htvName(j)} a lower preference">▼</button></span></li>`;};
+  return `<div class="htvcard htv-alp htv-on htv-eq" role="tabpanel" aria-label="One Nation how-to-vote card">
+    <div class="on-hero"><div class="alp-top on-top"><span class="on-pill">How to Vote</span><img class="on-logo" src="${partyLogoSource('onp')}" alt="One Nation">
+      <span class="on-giv">${giv}</span><h3 class="on-sur">${sur}</h3></div>
+    <div class="alp-mid on-mid">${pic?`<div class="on-photo"><img src="${pic}" alt="" decoding="async" style="object-position:${ppos}"${cr?` title="${cr}"`:''}></div>`:''}
+      <span class="on-badge">Number<br>every<br>box</span><span class="on-seat">${house?seat.toUpperCase():'Vote 1 One Nation'}</span>
+      <div class="on-step"><b>Step 1</b><strong>Remember to number every box</strong><small>House of Representatives</small><em>${house?'Division of '+seat:'Your Electorate'}</em></div></div></div>
+    <div class="alp-ballot on-ballot"><p class="on-bh">House of Representatives · <b>${house?seat:"Your Electorate"}</b></p><ol>${HTV_BALLOT.map(row).join('')}</ol><p class="on-note"><i>Number the box</i> next to your One Nation candidate with a <b>1</b>, then number every other box.</p></div>
+    <div class="alp-foot"><label class="htvf"><span>One Nation voters who follow the card <b>${Math.round(c.f*100)}%</b></span><input type="range" min="0" max="1" step="0.05" value="${c.f}" data-f aria-label="Share of One Nation voters who follow the card"></label>
+      <div class="htvft"><button type="button" class="htvrs" ${htvEdited(e)?'':'disabled'}>Reset</button><button type="button" class="htvrn">Random order</button></div></div>
+    <p class="alp-auth">Sandbox card for this simulation · not an official One Nation how-to-vote card</p></div>`;}
 function htvRender(){const box=$('htv');if(!box||!HTV_D)return;
   const bar=`<div class="htvbar" role="tablist" aria-label="Party how-to-vote cards">${HTV_G.filter(([j])=>j<4).map(([j,n])=>`<button type="button" role="tab" class="htvtab${htvEdited(j)?' ed':''}" data-e="${j}" aria-selected="${HTV_SEL===j}" style="--pc:${htvCol(j)}"><i></i>${n}</button>`).join('')}</div>`;
   let card='';
   if(HTV_SEL!=null){const e=HTV_SEL,c=htvCard(e),moved=c.o.join()!==HTV_D[e].join();
-    if(e===0)card=htvAlp(e,c,moved);else if(e===1)card=htvLib(e,c,moved);else if(e===2)card=htvGrn(e,c,moved);else card=`<div class="htvcard" style="--pc:${htvCol(e)}" role="tabpanel">
+    if(e===0)card=htvAlp(e,c,moved);else if(e===1)card=htvLib(e,c,moved);else if(e===2)card=htvGrn(e,c,moved);else if(e===3)card=htvOn(e,c,moved);else card=`<div class="htvcard" style="--pc:${htvCol(e)}" role="tabpanel">
       <div class="htvhd"><span class="htvk">How to Vote</span><b>${htvName(e)}</b></div>
       <ol class="htvlist"><li class="htv1"><span class="htvn">1</span><span class="htvp">${htvName(e)}</span></li>${c.o.map((j,k)=>`<li style="--qc:${htvCol(j)}"><span class="htvn">${k+2}</span><span class="htvp">${htvName(j)}</span><span class="htvmv"><button type="button" data-mv="-1" data-k="${k}" ${k===0?'disabled':''} aria-label="Move ${htvName(j)} up">▲</button><button type="button" data-mv="1" data-k="${k}" ${k===c.o.length-1?'disabled':''} aria-label="Move ${htvName(j)} down">▼</button></span></li>`).join('')}</ol>
       <label class="htvf"><span>Voters who follow the card <b>${Math.round(c.f*100)}%</b></span><input type="range" min="0" max="1" step="0.05" value="${c.f}" data-f aria-label="Share of ${htvName(e)} voters who follow the card"></label>
       <div class="htvft"><button type="button" class="htvrs" ${htvEdited(e)?'':'disabled'}>Reset</button><button type="button" class="htvrn">Random order</button></div></div>`;}
   htvMorph(box,bar+card);
   // Keep the Coalition card the same shape as Labor's: measure a hidden Labor card at the same width and match its header and ballot heights.
-  if(HTV_SEL===1||HTV_SEL===2){const lib=box.querySelector('.htv-lib,.htv-eq');if(lib){const m=document.createElement('div');m.style.cssText=`position:absolute;visibility:hidden;left:-9999px;width:${lib.offsetWidth}px`;
+  if(HTV_SEL>=1&&HTV_SEL<=3){const lib=box.querySelector('.htv-lib,.htv-eq');if(lib){const m=document.createElement('div');m.style.cssText=`position:absolute;visibility:hidden;left:-9999px;width:${lib.offsetWidth}px`;
     m.innerHTML=htvAlp(0,htvCard(0),false);box.appendChild(m);
     [['.alp-top'],['.alp-ballot']].forEach(([q])=>{const h=m.querySelector(q).offsetHeight,t=lib.querySelector(q);t.style.minHeight='';if(t.offsetHeight<h)t.style.minHeight=h+'px';});m.remove();}}}
 // Patch the existing card in place instead of rebuilding it, so the photo, logos and slider don't reload or flicker when a number changes.
@@ -3998,7 +4018,7 @@ htvRender();
 var HTV_WARM=null;
 function htvPreload(){const L=S.ldr||{},urls=new Set(['assets/img/logo-lib.png',partyLogoSource('alp'),'assets/img/htv/alp-red.png','assets/img/htv/grn-green.png']);
   const add=n=>{if(!n)return;const hp=HTV_PHOTO[n],ca=window.CARD_ART&&CARD_ART[n];urls.add(hp?hp.src:ca?ca.src:phOf(n));};
-  add(L.Labor||'Anthony Albanese');add(L.Coalition||'Angus Taylor');add(htvGrnWho()[0]);Object.values(HTV_PHOTO).forEach(h=>urls.add(h.src));
+  add(L.Labor||'Anthony Albanese');add(L.Coalition||'Angus Taylor');add(htvGrnWho()[0]);add(L['One Nation']||'Pauline Hanson');urls.add(partyLogoSource('onp'));Object.values(HTV_PHOTO).forEach(h=>urls.add(h.src));
   HTV_WARM=HTV_WARM||{};urls.forEach(u=>{if(!u||/^data:/.test(u)||HTV_WARM[u])return;const i=new Image();i.decoding='async';i.src=u;HTV_WARM[u]=i;if(i.decode)i.decode().catch(()=>{});});}
 (window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>{try{htvPreload();}catch(e){}},{timeout:4000});
 $('htv')&&['pointerover','touchstart','focusin'].forEach(t=>$('htv').addEventListener(t,()=>{try{htvPreload();}catch(e){}},{passive:true}));

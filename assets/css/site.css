@@ -1998,3 +1998,65 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .lib-hero.hp .lib-slogan span{margin-top:4px;font:500 .66rem/1.3 var(--alpf);letter-spacing:0;opacity:.95}
 .lib-name{font-size:2.3rem}
 .lib-how b{font-size:1.25rem}
+/* One Nation-styled how-to-vote card: same blocks and sizes as the other three */
+.htv-on{--r:#ee6a1f;--onr:#e23b26;--onn:#1f3f7a;--mint:#fff;background:var(--onn);box-shadow:0 10px 26px rgba(20,30,70,.28)}
+.on-hero{position:relative;background:linear-gradient(160deg,#f58a2a 0%,#ee6a1f 45%,#e5521f 100%)}
+.htv-on .alp-top.on-top{position:relative;background:none;padding:12px 14px 6px;box-sizing:border-box}
+.on-pill{display:inline-block;background:var(--onr);color:#fff;border:2px solid #fff;padding:5px 10px 4px;font:900 .9rem/1 var(--alpf);text-transform:uppercase;letter-spacing:.02em}
+.on-logo{position:absolute;top:10px;right:12px;width:78px;height:auto}
+.on-giv{display:block;margin-top:7px;color:#fff;font:italic 700 1.05rem/1 var(--alpf);text-transform:uppercase;letter-spacing:.02em}
+.on-sur{margin:2px 0 0;color:#fff;font:900 2.1rem/.95 var(--alpf);text-transform:uppercase;letter-spacing:-.02em}
+.htv-on .alp-mid.on-mid{position:relative;height:200px;padding:0;background:linear-gradient(180deg,#fff 0%,#f6f3ef 100%);overflow:hidden}
+.htv-on .on-mid::before{content:'';position:absolute;left:-10%;right:30%;bottom:-40px;height:110px;background:var(--r);transform:skewY(-9deg);z-index:1}
+.on-photo{position:absolute;left:0;top:0;bottom:0;width:58%}
+.on-photo img{width:100%;height:100%;object-fit:cover;display:block;-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+.on-badge{position:absolute;left:41%;top:64px;z-index:3;width:62px;height:62px;border-radius:50%;background:var(--onn);border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.3);color:#fff;display:grid;place-items:center;text-align:center;font:900 .62rem/1.05 var(--alpf);text-transform:uppercase}
+.on-seat{position:absolute;left:0;bottom:12px;z-index:2;background:var(--r);color:#fff;padding:7px 14px 6px;font:900 1.02rem/1 var(--alpf);text-transform:uppercase;letter-spacing:.01em;transform:skewY(-4deg);box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.on-step{position:absolute;right:10px;top:12px;z-index:3;width:41%;background:#fff;border:2px solid var(--r);text-align:center;color:#1d1b1b;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.on-step b{display:block;background:var(--r);color:#fff;padding:5px 0 4px;font:900 1rem/1 var(--alpf);text-transform:uppercase;letter-spacing:.03em}
+.on-step strong{display:block;margin:6px 6px 0;padding-bottom:6px;border-bottom:1.5px solid #1d1b1b;font:800 .62rem/1.2 var(--alpf);text-transform:uppercase}
+.on-step small{display:block;margin-top:5px;font:.66rem/1.2 var(--alpf)}
+.on-step em{display:block;margin:2px 6px 7px;font:700 .74rem/1.2 var(--alpf);font-style:normal;text-decoration:underline;text-underline-offset:2px}
+.htv-on .alp-ballot.on-ballot{margin-top:0;border-top:0;background:#fff;box-sizing:border-box;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.htv-on .alp-ballot li:not(.alp-me) .alp-cand::before{background:var(--qc)}
+.htv-on .alp-me{margin:2px -10px;padding:4px 10px;background:var(--r);color:#fff;border-top:0}
+.htv-on .alp-me .alp-box{border-color:#fff;border-width:2px;color:#1d1b1b;font-weight:900}
+.htv-on .alp-me .alp-cand{color:#fff;flex-direction:column;align-items:flex-start;gap:1px}
+.htv-on .alp-me .alp-cand b{font:900 .84rem/1.1 var(--alpf);letter-spacing:.01em}
+.htv-on .alp-me .alp-cand small{font:600 .62rem/1.1 var(--alpf);opacity:.95}
+.on-note{margin:5px 0 0;padding-top:5px;border-top:1.5px solid #1d1b1b;font:.6rem/1.25 var(--alpf);color:#333}
+.on-note i{font-weight:800}
+.htv-on .alp-foot{background:#fff}
+.htv-on .htvf b{color:var(--r)}.htv-on .htvf input{accent-color:var(--r)}
+.htv-on .htvmv button:hover:not(:disabled),.htv-on .htvft button:hover:not(:disabled){border-color:var(--r);color:var(--r)}
+.htv-on .alp-auth{color:rgba(255,255,255,.85)}
+.htv-on .alp-top.on-top{padding:10px 14px 4px}
+.on-giv{margin-top:6px}
+.on-sur{font-size:2rem}
+.htv-on .on-mid::before{left:-10%;right:38%;bottom:-34px;height:74px}
+.on-seat{bottom:10px;padding:6px 13px 5px;font-size:.95rem}
+.on-badge{width:68px;height:68px;left:calc(58% - 46px);top:auto;bottom:58px;font-size:.58rem}
+.on-photo{width:62%}
+.on-bh{margin:0 0 4px;padding-bottom:5px;border-bottom:2.5px solid #1d1b1b;text-align:center;font:600 .68rem/1.2 var(--alpf);color:#1d1b1b}
+.on-bh b{font-weight:900;text-transform:uppercase}
+.htv-on .htvf input{accent-color:#d4520f}
+.on-badge{left:auto;right:calc(38% - 30px);bottom:10px;z-index:4}
+.on-bh{margin-bottom:2px;padding-bottom:4px;font-size:.62rem}
+.htv-on .alp-me{margin:1px -10px;padding:3px 10px}
+.on-note{margin-top:3px;padding-top:4px;font-size:.58rem}
+.htv-on .alp-ballot.on-ballot{padding-top:6px;padding-bottom:5px}
+/* One Nation: angled masthead — the orange runs on down to the right in a slant over the photo band, with a lighter diagonal stripe */
+.htv-on .alp-mid.on-mid{margin-top:0}
+.htv-on .alp-top.on-top{padding-bottom:14px}
+.htv-on .on-mid::after{content:'';position:absolute;left:0;right:0;top:-1px;height:70px;z-index:2;background:linear-gradient(160deg,#ee6a1f 0%,#e5521f 100%);clip-path:polygon(0 0,100% 0,100% 100%,0 22%)}
+.on-hero::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(118deg,transparent 0 52%,rgba(255,255,255,.16) 52% 64%,transparent 64%)}
+.htv-on .on-top,.htv-on .on-mid{z-index:auto}
+.htv-on .on-top>*{position:relative;z-index:1}.htv-on .on-top .on-logo{position:absolute}
+.on-step{top:26px}
+/* (revised) angled masthead: the photo band is cut on the slant so the masthead's orange and stripe carry straight through */
+.htv-on .alp-mid.on-mid{margin-top:10px;background:none}
+.htv-on .alp-top.on-top{padding-bottom:4px}
+.htv-on .on-mid::after{top:0;bottom:0;height:auto;z-index:0;background:linear-gradient(180deg,#fff 0%,#f6f3ef 100%);clip-path:polygon(0 4px,100% 62px,100% 100%,0 100%)}
+.on-photo{z-index:1;clip-path:polygon(0 4px,100% calc(4px + 58px * .62),100% 100%,0 100%)}
+.htv-on .on-mid::before{z-index:1}
+.on-hero::before{z-index:0}
