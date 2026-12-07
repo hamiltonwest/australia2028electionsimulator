@@ -2147,3 +2147,18 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 /* Labor masthead type, matched to the printed card: geometric heavy name in title case with tight tracking, light seat line close beneath */
 .htv-alp:not(.htv-lib) .alp-name{margin:9px 0 0;font:800 1.72rem/1 "Montserrat","Avenir Next","Proxima Nova","Helvetica Neue",Arial,sans-serif;letter-spacing:-.025em}
 .htv-alp:not(.htv-lib) .alp-sub{margin:3px 0 0;font:400 1.08rem/1.1 "Montserrat","Avenir Next","Proxima Nova","Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em}
+/* Labor: smaller logo; Step 1 rebuilt like the printed card — a wide black panel sitting right on the ballot, a "STEP 1" tab rising from its middle,
+   "House of Representatives" and the instruction on one line each, and a shallow chevron across its full width pointing down at the ballot */
+.htv-alp:not(.htv-lib) .alp-logo{width:82px}
+.htv-alp:not(.htv-lib) .alp-mid .alp-photo.wide+.alp-step.alp-step,.htv-alp:not(.htv-lib) .alp-mid .alp-step.alp-step{left:10px;right:10px;bottom:-1px;width:auto;margin:0;padding:6px 8px 15px;background:none;box-shadow:none;text-align:center;z-index:2}
+.htv-alp:not(.htv-lib) .alp-step.alp-step::before{content:'';position:absolute;inset:0;z-index:-1;background:#1d1b1b;clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),50% 100%,0 calc(100% - 9px))}
+.htv-alp:not(.htv-lib) .alp-step.alp-step::after{display:none}
+.htv-alp:not(.htv-lib) .alp-step.alp-step b{top:-21px;padding:5px 16px 1px;border-radius:2px 2px 0 0;font:900 1.12rem/1 "Montserrat","Avenir Next","Proxima Nova",var(--alpf);letter-spacing:.01em}
+.htv-alp:not(.htv-lib) .alp-step.alp-step span{margin-top:1px;font:700 .9rem/1.15 "Montserrat","Avenir Next","Proxima Nova",var(--alpf)}
+.htv-alp:not(.htv-lib) .alp-step.alp-step small{margin-top:2px;font:400 .66rem/1.2 var(--alpf);white-space:nowrap;opacity:.95}
+.htv-alp:not(.htv-lib) .alp-step.alp-step em{font-weight:800}
+.htv-alp:not(.htv-lib) .alp-mid .alp-photo.wide+.alp-step.alp-step,.htv-alp:not(.htv-lib) .alp-mid .alp-step.alp-step{bottom:5px;padding:5px 8px 14px}
+.htv-alp:not(.htv-lib) .alp-step.alp-step span{font-size:.84rem}
+.htv-alp:not(.htv-lib) .alp-step.alp-step b{font-size:1.02rem;top:-19px}
+.htv-alp:not(.htv-lib) .alp-mid .alp-photo.wide+.alp-step.alp-step,.htv-alp:not(.htv-lib) .alp-mid .alp-step.alp-step{bottom:1px;padding-bottom:16px}
+.htv-alp:not(.htv-lib) .alp-step.alp-step::before{clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),50% 100%,0 calc(100% - 12px))}
