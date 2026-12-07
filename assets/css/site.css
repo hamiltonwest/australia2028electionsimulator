@@ -2327,3 +2327,6 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .infobox .ibnav{grid-template-columns:64px 1fr 64px}.infobox .ibnav .ibnext{text-align:right;color:var(--ib-link);white-space:nowrap}
 .infobox td.ibmem{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:4px 12px}
 .infobox td.ibmem{white-space:nowrap;padding:4px 8px;gap:6px}.infobox td.ibmem span{white-space:nowrap}.infobox td.ibmem .ibnext{color:var(--ib-link)}
+.infobox tr.ibenrol>th{text-align:left;padding:8px 12px;font-weight:700;width:30%}.infobox tr.ibenrol>td{text-align:right;padding:8px 12px}.infobox tr.ibenrol{border-top:1px solid var(--ib-line)}.infobox tr.ibenrol .lk{color:var(--ib-link)}
+.infobox td.ibmem{display:table-cell;padding:4px 8px}.infobox td.ibmem .ibmemrow{display:flex;justify-content:space-between;align-items:center;gap:6px;white-space:nowrap}
+.infobox .ibnav{width:100%}

@@ -910,6 +910,13 @@ function render(){
 // Follow the central vote through each exclusion, then show the reported seat forecast.
 // the infobox shows one possible polling day: a random Saturday in the last two months before the latest date the House can be elected (23 September 2028), picked once per page load
 const EL_RANDOM_DATE=(()=>{const d=new Date(2028,8,23);d.setDate(d.getDate()-7*Math.floor(Math.random()*9));return d.toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'});})();
+// enrolment and turnout for the infobox: the 2025 AEC totals (summed from the seat data) rolled forward with random noise, drawn once per simulation run
+const EL_ENROL=new WeakMap();
+function elEnrol(R){if(!R||typeof R!=='object')return null;if(EL_ENROL.has(R))return EL_ENROL.get(R);
+  const F=window.FACTS2025;if(!F)return null;const all=Object.values(F),e0=all.reduce((a,x)=>a+x.e,0),t0=all.reduce((a,x)=>a+x.t*x.e,0)/e0;
+  const nrm=()=>{let u=0,v=0;while(!u)u=Math.random();v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+  const rc=2.1+0.5*nrm(),reg=Math.round(e0*(1+rc/100)),el=Math.min(99.4,Math.max(96.5,98.3+0.35*nrm())),to=Math.min(94,Math.max(86,t0+0.5*nrm()));
+  const o={reg,rc,el,to,tc:to-t0};EL_ENROL.set(R,o);return o;}
 function elDate(){const d=new Date(2028,4,20);d.setDate(d.getDate()+((typeof LS!=='undefined'&&LS&&LS.days!=null?LS.days:DATA.days)-DATA.days));return d;}
 const elYear=()=>elDate().getFullYear();
 // The real 2025 count for a seat (AEC distribution of preferences), with flags for how fragile it was
@@ -1644,9 +1651,10 @@ function renderArticle(){
     <tr><th colspan="2" class="ibtitle">${elYear()} Australian Federal Election</th></tr>
     <tr><td colspan="2">${flag}</td></tr>
     <tr class="ib-sec"><td colspan="2"><div class="ibnav">${wl('← 2025','2025 Australian federal election')}<b>${(LS&&LS.days!=null&&LS.days!==DATA.days)?`${elDate().toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'})}<br>(${S.dd?'Full House and Senate: double dissolution':'House and half-Senate'})`:EL_RANDOM_DATE}</b><span class="ibnext"><i>Next</i> →</span></div></td></tr>
-    <tr class="ib-sec"><td colspan="2" class="ibmem"><span>${wl('← outgoing members','Members of the Australian House of Representatives, 2025–2028')}</span><span class="ibnext"><i>elected members</i> →</span></td></tr>
+    <tr class="ib-sec"><td colspan="2" class="ibmem"><div class="ibmemrow"><span>${wl('← outgoing members','Members of the Australian House of Representatives, 2025–2028')}</span><span class="ibnext"><i>elected members</i> →</span></div></td></tr>
     <tr class="ib-sec"><td colspan="2">All 150 seats in the ${lk('House of Representatives')}<br>76 seats needed for a majority<br>40 of 76 seats in the ${lk('Senate')}</td></tr>
     <tr class="ib-sec"><td colspan="2"><a href="#data" class="pollink" title="Go to the Polls and data tab">Opinion polls</a></td></tr>
+    ${(()=>{const E=elEnrol(R);return E?`<tr class="ibenrol"><th>Registered</th><td>${E.reg.toLocaleString('en-AU')} ${E.rc>=0?'<span class="up">▲':'<span class="dn">▼'} ${Math.abs(E.rc).toFixed(1)}%</span> (${E.el.toFixed(1)}% of eligible)</td></tr><tr class="ibenrol"><th>Turnout</th><td>${E.to.toFixed(2)}% (${E.tc>=0?'<span class="up">▲':'<span class="dn">▼'} ${Math.abs(E.tc).toFixed(2)}</span> <span class="lk">pp</span>)</td></tr>`:'';})()}
     ${groups3.map(block).join('')}
     ${REPLAY?`<tr class="ib-sec"><th colspan="2" class="ibsen">Senate</th></tr><tr><td colspan="2" style="padding:10px 8px;color:#54595d"><i>The Senate count begins once the House results are in.</i></td></tr>`:(()=>{const T=R.senCentral.tot, ddm=!!S.dd, rows=laborAdjacent(S2.groups.map((_,g)=>g).filter(g=>(!S.pocockCSA||SK[g]!=='POC')&&(T[g]>0||S2.before[g]>0||(alliance&&['GRN','CSA'].includes(SK[g])))).sort((a,b)=>T[b]-T[a]||S2.before[b]-S2.before[a]),true);
       return `<tr class="ib-sec ibsenrow"><th colspan="2" class="ibsen">${elYear()} Australian Senate Election</th></tr>
