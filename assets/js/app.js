@@ -3977,7 +3977,8 @@ function htvOn(e,c,moved){const [L,seat]=htvOnWho(),house=true,hp=HTV_PHOTO[L],c
       <div class="htvft"><button type="button" class="htvrs" ${htvEdited(e)?'':'disabled'}>Reset</button><button type="button" class="htvrn">Random order</button></div></div>
     <p class="alp-auth">Sandbox card for this simulation · not an official One Nation how-to-vote card</p></div>`;}
 function htvRender(){const box=$('htv');if(!box||!HTV_D)return;
-  const bar=`<div class="htvbar" role="tablist" aria-label="Party how-to-vote cards">${HTV_G.filter(([j])=>j<4).map(([j,n])=>`<button type="button" role="tab" class="htvtab${htvEdited(j)?' ed':''}" data-e="${j}" aria-selected="${HTV_SEL===j}" style="--pc:${htvCol(j)}"><i></i>${n}</button>`).join('')}</div>`;
+  const bar=`<div class="htvbar" role="tablist" aria-label="Party how-to-vote cards">${HTV_G.filter(([j])=>j<4).map(([j,n])=>`<button type="button" role="tab" class="htvtab${htvEdited(j)?' ed':''}" data-e="${j}" aria-selected="${HTV_SEL===j}" style="--pc:${htvCol(j)}"><span class="htvt-band"></span><span class="htvt-box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M7.2 6.6 10.8 4.2V16"/><path d="M7.6 16h6.4"/></svg></span><span class="htvt-name">${n}</span><span class="htvt-ed" title="Changed"></span></button>`).join('')}</div>
+    <div class="htvall"><button type="button" class="htvall-rs" ${[0,1,2,3].some(htvEdited)?'':'disabled'}>Reset all cards</button><button type="button" class="htvall-rn">Randomise all</button></div>`;
   let card='';
   if(HTV_SEL!=null){const e=HTV_SEL,c=htvCard(e),moved=c.o.join()!==HTV_D[e].join();
     if(e===0)card=htvAlp(e,c,moved);else if(e===1)card=htvLib(e,c,moved);else if(e===2)card=htvGrn(e,c,moved);else if(e===3)card=htvOn(e,c,moved);else card=`<div class="htvcard" style="--pc:${htvCol(e)}" role="tabpanel">
@@ -3991,6 +3992,7 @@ function htvRender(){const box=$('htv');if(!box||!HTV_D)return;
     m.innerHTML=htvAlp(0,htvCard(0),false);box.appendChild(m);
     [['.alp-top'],['.alp-ballot']].forEach(([q])=>{const h=m.querySelector(q).offsetHeight,t=lib.querySelector(q);t.style.minHeight='';if(t.offsetHeight<h)t.style.minHeight=h+'px';});m.remove();}}}
 // Patch the existing card in place instead of rebuilding it, so the photo, logos and slider don't reload or flicker when a number changes.
+function htvEnter(){const cd=$('htv')&&$('htv').querySelector('.htvcard');if(!cd)return;cd.classList.remove('htv-in');void cd.offsetWidth;cd.classList.add('htv-in');}
 function htvMorph(box,html){const t=document.createElement('div');t.innerHTML=html;
   const same=(a,b)=>a.nodeType===b.nodeType&&(a.nodeType!==1||a.tagName===b.tagName);
   (function walk(a,b){const A=[...a.childNodes],B=[...b.childNodes];
@@ -4003,7 +4005,10 @@ function htvMorph(box,html){const t=document.createElement('div');t.innerHTML=ht
       if(na.tagName==='INPUT'){if(na!==document.activeElement&&na.value!==nb.getAttribute('value'))na.value=nb.getAttribute('value');return;}
       walk(na,nb);});
     for(let i=A.length-1;i>=B.length;i--)a.removeChild(A[i]);})(box,t);}
-$('htv')&&$('htv').addEventListener('click',ev=>{const t=ev.target.closest('.htvtab');if(t){const e=+t.dataset.e;HTV_SEL=HTV_SEL===e?null:e;htvRender();return;}
+$('htv')&&$('htv').addEventListener('click',ev=>{const t=ev.target.closest('.htvtab');if(t){const e=+t.dataset.e;HTV_SEL=HTV_SEL===e?null:e;htvRender();htvEnter();return;}
+  if(ev.target.closest('.htvall-rs')){S.htv={};sync();schedule();return;}
+  if(ev.target.closest('.htvall-rn')){const x={...(S.htv||{})};for(let e=0;e<4;e++){const c=htvCard(e),was=c.o.join();let n=0;do{for(let i=c.o.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[c.o[i],c.o[k]]=[c.o[k],c.o[i]];}}while(c.o.join()===was&&++n<20);x[e]=c;}
+    S.htv=x;sync();schedule();const cd=$('htv').querySelector('.htvcard');if(cd){cd.classList.remove('htv-shuf');void cd.offsetWidth;cd.classList.add('htv-shuf');}return;}
   const m=ev.target.closest('[data-mv]');if(m&&HTV_SEL!=null){const c=htvCard(HTV_SEL),k=+m.dataset.k,d=+m.dataset.mv;[c.o[k],c.o[k+d]]=[c.o[k+d],c.o[k]];
     // Keep the page still: remember where the card sits, then put it back after the update (the footer and counts can change height).
     const top=$('htv').getBoundingClientRect().top;htvSet(HTV_SEL,c);

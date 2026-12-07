@@ -2203,3 +2203,38 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .lib-how-t b{margin-top:2px;font:800 1.1rem/1 var(--alpf);letter-spacing:-.01em;text-transform:uppercase}
 .htv-lib .lib-ico{width:40px;margin:0;flex:none;opacity:1}
 .htv-lib .lib-ico{width:46px;margin-top:-4px}
+/* ── How-to-vote card selector: each party is a little ballot slip (party-colour stripe, a vote box, the name).
+   Picking one lifts the slip, fills its box with the party colour and draws a "1" in it with a small stamp; the card below slides up into place. ── */
+#g-htv .htvbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px}
+#g-htv .htvtab{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px 9px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);
+  font:700 .74rem/1.1 var(--body);cursor:pointer;overflow:hidden;box-shadow:0 1px 0 var(--line);transition:transform .22s cubic-bezier(.3,1.4,.5,1),box-shadow .22s,border-color .22s,background .22s}
+#g-htv .htvtab i{display:none}
+#g-htv .htvtab::after{display:none}
+.htvt-band{position:absolute;left:0;right:0;top:0;height:4px;background:var(--pc);transition:height .25s ease}
+.htvt-box{display:grid;place-items:center;width:26px;height:26px;border:1.6px solid var(--ink);border-radius:2px;background:var(--panel);transition:background .25s,border-color .25s,transform .25s}
+.htvt-box svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.htvt-box path{stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .35s ease .08s}
+.htvt-box path+path{transition-delay:.32s}
+.htvt-name{white-space:nowrap;letter-spacing:.01em}
+.htvt-ed{position:absolute;top:9px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--accent);transform:scale(0);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+#g-htv .htvtab.ed .htvt-ed{transform:scale(1)}
+#g-htv .htvtab:hover{transform:translateY(-2px);border-color:var(--pc);box-shadow:0 6px 14px rgba(0,0,0,.1)}
+#g-htv .htvtab:hover .htvt-box{border-color:var(--pc)}
+#g-htv .htvtab:focus-visible{outline:2px solid var(--pc);outline-offset:2px}
+#g-htv .htvtab[aria-selected=true]{transform:translateY(-3px);border-color:var(--pc);background:color-mix(in srgb,var(--pc) 9%,var(--panel));color:var(--ink);box-shadow:0 8px 18px color-mix(in srgb,var(--pc) 28%,transparent)}
+#g-htv .htvtab[aria-selected=true] .htvt-band{height:6px}
+#g-htv .htvtab[aria-selected=true] .htvt-box{background:var(--pc);border-color:var(--pc);animation:htvStamp .45s cubic-bezier(.3,1.5,.5,1)}
+#g-htv .htvtab[aria-selected=true] .htvt-box path{stroke-dashoffset:0}
+#g-htv .htvtab[aria-selected=true] .htvt-ed{background:var(--pc)}
+@keyframes htvStamp{0%{transform:scale(1)}35%{transform:scale(.78) rotate(-8deg)}70%{transform:scale(1.12) rotate(3deg)}100%{transform:scale(1) rotate(0)}}
+/* Reset all / Randomise all: two equal buttons spanning the full width under the slips */
+#g-htv .htvall{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}
+#g-htv .htvall button{width:100%;padding:9px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:700 .72rem/1 var(--body);text-transform:uppercase;letter-spacing:.06em;cursor:pointer;transition:border-color .2s,color .2s,transform .2s,opacity .2s}
+#g-htv .htvall button:hover:not(:disabled){border-color:var(--ink);transform:translateY(-1px)}
+#g-htv .htvall button:disabled{opacity:.4;cursor:default}
+/* card entrance and shuffle */
+.htvcard.htv-in{animation:htvIn .42s cubic-bezier(.2,.9,.3,1.15) both;transform-origin:50% 0}
+@keyframes htvIn{from{opacity:0;transform:translateY(14px) scale(.97) rotate(-.8deg)}to{opacity:1;transform:none}}
+.htvcard.htv-shuf .alp-ballot ol{animation:htvShuf .5s ease}
+@keyframes htvShuf{0%{transform:none}25%{transform:translateX(-4px) rotate(-.6deg)}55%{transform:translateX(4px) rotate(.6deg)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){#g-htv .htvtab,.htvt-box,.htvt-box path,.htvt-band,.htvt-ed{transition:none}#g-htv .htvtab[aria-selected=true] .htvt-box,.htvcard.htv-in,.htvcard.htv-shuf .alp-ballot ol{animation:none}}
