@@ -2347,3 +2347,10 @@ nav.mast-nav[aria-label="On this page"] a{display:inline-flex;align-items:center
 #seatcard>p.sub:last-child{margin-bottom:0}
 #seatcard{padding-bottom:0}
 #seatcard{margin-bottom:-21px}
+/* replay controls join the same button face; every button centres its content both ways */
+.rspeed button,#rcont,#rskip,#rpause,.rspeed .rpause{font:600 .72rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);min-height:40px;box-sizing:border-box}
+.rspeed button,#rcont,#rskip,#mapgo,#map-display,#replaybtn,.zoom button,#g-ldr .ldall button,#g-htv .htvall button,nav.mast-nav[aria-label="On this page"] a{display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:8px}
+.rspeed button{min-width:40px;padding:0 12px}
+#rcont,#rskip{padding:0 16px}
+#map-place{text-align:center;text-align-last:center}
+.rspeed button.on,.rspeed button[aria-pressed="true"]{color:var(--bg)}
