@@ -1644,8 +1644,8 @@ function renderArticle(){
   // TPP only where it is well defined: not after a Labor split; the swing only for a Labor v Coalition contest (the 2025 baseline)
   const tppSwingOK=(tppTm[0]===0&&tppTm[1]===1)||(tppTm[0]===1&&tppTm[1]===0);
   const WIN=[...P.map((_,k)=>k)].filter(k=>k!==4).sort((a,b)=>boxCount(b)-boxCount(a))[0], B=(j,x)=>j===WIN?`<b>${x}</b>`:x;
-  const partyIcons=n=>{const m={'Labor':['alp'],'Coalition':['lib','nat'],'Liberal':['lib'],'Nationals':['nat'],'National':['nat'],'Greens':['grn'],'One Nation':['onp'],'Community Strong':['csa'],'Progressive Labor':['alp'],'Democratic Labor':['dlp']}[n];return m?` <span class="wpicos${n==='Democratic Labor'||n==='Community Strong'?' ov':''}">${m.map(k=>`<img class="wpico ${k}" src="assets/img/party-icons/${k}.png" alt="">`).join('')}</span>`:'';};
-  const ROWS=[['Leader',boxLeader],['Party',j=>alliance&&j===allianceGroup?lk('Progressive–Community Alliance','Teal independents'):(['Democratic Labor','Community Strong'].includes(P[j].n)?'<span style="white-space:nowrap">'+lk(P[j].n,P[j].n)+partyIcons(P[j].n).replace(' <span','&nbsp;<span')+'</span>':lk(P[j].ab==='AFP'?'Federation Party':P[j].n,P[j].n)+partyIcons(P[j].n))],['Leader&nbsp;since',j=>alliance&&j===allianceGroup?TODAY:wSince(j)],["Leader’s&nbsp;seat",boxSeat],
+  const partyIcons=n=>{const m={'Labor':['alp'],'Coalition':['lib','nat'],'Liberal':['lib'],'Nationals':['nat'],'National':['nat'],'Greens':['grn'],'One Nation':['onp'],'Community Strong':['csa'],'Katter’s Australian':['kap'],'Katter’s Australian Party':['kap'],'Progressive Labor':['alp'],'Democratic Labor':['dlp']}[n];return m?` <span class="wpicos${['Democratic Labor','Community Strong','Katter’s Australian','Katter’s Australian Party'].includes(n)?' ov':''}">${m.map(k=>`<img class="wpico ${k}" src="assets/img/party-icons/${k}.png" alt="">`).join('')}</span>`:'';};
+  const ROWS=[['Leader',boxLeader],['Party',j=>alliance&&j===allianceGroup?lk('Progressive–Community Alliance','Teal independents'):(['Democratic Labor','Community Strong','Katter’s Australian','Katter’s Australian Party'].includes(P[j].n)?'<span style="white-space:nowrap">'+lk(P[j].n,P[j].n)+partyIcons(P[j].n).replace(' <span','&nbsp;<span')+'</span>':lk(P[j].ab==='AFP'?'Federation Party':P[j].n,P[j].n)+partyIcons(P[j].n))],['Leader&nbsp;since',j=>alliance&&j===allianceGroup?TODAY:wSince(j)],["Leader’s&nbsp;seat",boxSeat],
     ['Last&nbsp;election',j=>{if(alliance&&j===allianceGroup)return '<i>New alliance</i>';const w=wLast(j);return /seats?$/.test(w)?`${w}, ${(boxVote(DATA.prim25,j)*100).toFixed(2)}%`:w;}],['Seats&nbsp;before',boxCurrent],
     ['Seats&nbsp;won',j=>B(j,boxCount(j))],REPLAY?['Leading',j=>{let n=0;REPLAY.lead.forEach(v=>{if(v===j||(alliance&&j===allianceGroup&&v===2))n++;});return n||'–';}]:['Seat&nbsp;change',j=>wsg(boxCount(j)-boxCurrent(j))],
     [`${lk('Primary','Primary vote')}&nbsp;vote`,j=>{const E=elEnrol(R);return E?B(j,Math.round(E.reg*E.to/100*boxVote(nat,j)).toLocaleString('en-AU')):'–';}],['Percentage',j=>B(j,(boxVote(nat,j)*100).toFixed(2)+'%')],
@@ -4126,6 +4126,7 @@ const WPIB_CSS=`
 .wpib .wpicos{white-space:nowrap}
 .wpib .wpico{height:20px;width:auto;margin:-6px 0 -6px 3px;vertical-align:middle;position:relative;top:-1px}
 .wpib .wpico:first-child{margin-left:2px}
+.wpib .wpicos.ov .wpico.dlp{height:11px;margin-top:-6px;margin-bottom:-6px}
 .wpib .wpicos.ov .wpico{height:14px;margin:-6px 0 -6px 2px;top:0}
 .wpib .wpico.lib{height:16px;margin-top:-4px;margin-bottom:-4px}
 .wpib .portrait{position:relative;width:100%;min-width:120px;height:auto;aspect-ratio:3/4;overflow:hidden;margin:0;padding:0;background:none}
