@@ -2548,3 +2548,13 @@ article.news .news-in .news-note{margin-top:18px}
 :root article.news .news-in>.more{margin-top:24px!important}
 .news .news-tabs{margin-bottom:13px}
 :root article.news .news-in>.more{margin-bottom:24px!important}
+/* type taken from the ABC article's own CSS: byline 12/20 with 0.5px tracking, "Posted" regular and the date bold
+   (12px phone, 14px desktop, no tracking), topic pill 14/17.5 bold, notes 12/20 */
+article.news .news-in .news-by{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 0;margin:0 0 14px}
+article.news .news-in .news-by b{letter-spacing:.5px}
+article.news .news-in .news-tag{font:700 14px/17.5px var(--abc-sans);letter-spacing:0}
+article.news .news-in .news-time{font-size:12px;line-height:24px;font-weight:400;letter-spacing:0;margin:0 0 13px}
+article.news .news-in .news-time b{font-weight:700;letter-spacing:0}
+article.news .news-in .news-note{font-size:12px;line-height:20px}
+@media (min-width:48em){article.news .news-in .news-time{font-size:14px;font-weight:700}}
+:root .news .news-tabs{margin-bottom:13px}
