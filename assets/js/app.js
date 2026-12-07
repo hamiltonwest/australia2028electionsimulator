@@ -2764,12 +2764,14 @@ ${window.LABOR_SPLIT_NEWS.render({counts:c,parties:P,right:DLPI,seats:D.seats,re
   if(S.cname){const nm=CNAMES[S.cname]||CNAMES[0];
     story=story.replace(/(^|[.!?]\s+|>\s*)?(Community Strong Australia|Community Strong)/g,(m,pre,w)=>{let r=w==='Community Strong Australia'?nm[1]:nm[2];r=pre!=null?r.replace(/^the /,'The '):r.replace(/^The /,'the ');return (pre||'')+r;});}
   const articleEl = $('article');
+  const ibOld=(()=>{const w=articleEl.querySelector('.wpib');return w?w.cloneNode(true):null;})();
   const livePanel = REPLAY && articleEl.querySelector('.newsload');
   if (livePanel) {
     articleEl.querySelector('.qf').outerHTML = box;
   } else {
     articleEl.innerHTML = `<div class="sechead"><div class="kicker">The result · as it would be reported</div><h2 class="art" id="h-art">The Morning After</h2><p class="figcap">The encyclopedia entry and the XYZ News report, both written from this run of the simulation.</p></div>${box}${story}`;
   }
+  try{window.ibTick&&window.ibTick(ibOld,articleEl.querySelector('.wpib'));}catch(e){}
   if (REPLAY) {
     const panel = articleEl.querySelector('.newsload');
     const count = REPLAY.done.size;
@@ -4154,7 +4156,34 @@ const WPIB_CSS=`
 `;
 {const st=document.createElement('style');st.id='wpib-css';st.textContent=WPIB_CSS;document.head.appendChild(st);}
 // "Download infobox": the same infobox in its desktop form (three parties across), on a white page as on Wikipedia
-document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ibdl]');if(!b)return;
+// infobox numbers: when the infobox is redrawn with new figures, count them up or down to the new value
+(function(){
+  const NUM=/\d[\d,]*(?:\.\d+)?/g;let cur=null;
+  const texts=el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),a=[];let n;while(n=w.nextNode())a.push(n);return a;};
+  window.ibFinish=()=>{if(cur){cur.stop();cur=null;}};
+  window.ibTick=(oldEl,newEl)=>{
+    window.ibFinish();
+    if(!oldEl||!newEl||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+    const jobs=[],ot=[oldEl,...oldEl.querySelectorAll('table')],nt=[newEl,...newEl.querySelectorAll('table')];
+    ot.forEach((t,ti)=>{const u=nt[ti];if(!u)return;const orows=[...t.rows],nrows=[...u.rows];
+      nrows.forEach((nr,ri)=>{const or=orows[ri];if(!or||or.cells.length!==nr.cells.length||(or.cells[0].textContent.trim()!==nr.cells[0].textContent.trim()&&nr.cells[0].tagName==='TH'))return;
+        [...nr.cells].forEach((nc,ci)=>{const oc=or.cells[ci];if(nc.querySelector('table'))return;
+          const a=texts(oc),b=texts(nc);if(a.length!==b.length)return;
+          b.forEach((node,k)=>{const from=a[k].nodeValue,to=node.nodeValue,fa=from.match(NUM),fb=to.match(NUM);
+            if(!fa||!fb||fa.length!==fb.length||from===to||from.replace(NUM,'#')!==to.replace(NUM,'#'))return;
+            const f=fa.map(x=>parseFloat(x.replace(/,/g,''))),g=fb.map(x=>parseFloat(x.replace(/,/g,'')));
+            if(f.every((v,i)=>v===g[i])||f.some(isNaN)||g.some(isNaN))return;
+            jobs.push({node,to,f,g,dec:fb.map(x=>(x.split('.')[1]||'').length),com:fb.map((x,i)=>/,/.test(x)||/,/.test(fa[i])),parts:to.split(NUM)});});});});});
+    if(!jobs.length)return;
+    const build=(j,e)=>{let out=j.parts[0];j.g.forEach((v,i)=>{const x=j.f[i]+(v-j.f[i])*e;out+=(j.com[i]?x.toLocaleString('en-AU',{minimumFractionDigits:j.dec[i],maximumFractionDigits:j.dec[i]}):x.toFixed(j.dec[i]))+j.parts[i+1];});return out;};
+    jobs.forEach(j=>{j.node.nodeValue=build(j,0);});
+    const t0=performance.now(),D=450;let raf=0,done=false;
+    const stop=()=>{if(done)return;done=true;cancelAnimationFrame(raf);jobs.forEach(j=>{j.node.nodeValue=j.to;});};
+    const step=now=>{if(done)return;const p=Math.min(1,(now-t0)/D),e=1-Math.pow(1-p,3);if(p>=1){stop();cur=null;return;}jobs.forEach(j=>{j.node.nodeValue=build(j,e);});raf=requestAnimationFrame(step);};
+    cur={stop};raf=requestAnimationFrame(step);
+  };
+})();
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ibdl]');if(!b)return;window.ibFinish&&window.ibFinish();
   const src=document.querySelector('.qf table.wpib');if(!src)return;const old=b.textContent;b.disabled=true;b.textContent='Preparing…';
   try{
     const clone=src.cloneNode(true);clone.classList.add('wpib-desk');
