@@ -3964,7 +3964,7 @@ function htvOnWho(){const L0=S.ldr['One Nation']||'Pauline Hanson',r0=DATA.leade
 function htvOn(e,c,moved){const [L,seat]=htvOnWho(),house=true,hp=HTV_PHOTO[L],ca=window.CARD_ART&&CARD_ART[L],pic=hp?hp.src:ca?ca.src:phOf(L),
     ppos=hp&&hp.pos?hp.pos:L==='Barnaby Joyce'?'68% 0%':'50% 0%',cr=hp?hp.credit:ca?ca.credit:'',sur=L.split(' ').slice(-1)[0].toUpperCase(),giv=L.split(' ').slice(0,-1).join(' ');
   const me=house?`<b>${sur}, ${giv.toUpperCase()}</b><small>One Nation</small>`:`<b>ONE NATION</b><small>Your One Nation candidate</small>`;
-  const row=j=>{if(j===e)return `<li class="alp-me"><span class="alp-box">1</span><span class="alp-cand">${me}</span></li>`;
+  const row=j=>{if(j===e)return `<li class="alp-me"><span class="alp-box">1</span><span class="alp-cand">${me}</span><img class="alp-mini htv-logo on-mini" src="${partyLogoSource('onp')}" alt=""></li>`;
     const k=c.o.indexOf(j);return `<li style="--qc:${htvCol(j)}"><span class="alp-box">${k+2}</span><span class="alp-cand">${HTV_BN[j]}</span><span class="htvmv"><button type="button" data-mv="-1" data-k="${k}" ${k===0?'disabled':''} aria-label="Give ${htvName(j)} a higher preference">▲</button><button type="button" data-mv="1" data-k="${k}" ${k===c.o.length-1?'disabled':''} aria-label="Give ${htvName(j)} a lower preference">▼</button></span></li>`;};
   return `<div class="htvcard htv-alp htv-on htv-eq" role="tabpanel" aria-label="One Nation how-to-vote card">
     <div class="on-hero"><div class="alp-top on-top"><span class="on-pill">How to Vote</span><img class="on-logo" src="${partyLogoSource('onp')}" alt="One Nation">
