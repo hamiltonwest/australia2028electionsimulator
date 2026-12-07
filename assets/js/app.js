@@ -4114,8 +4114,8 @@ const WPIB_CSS=`
 .wpib table.wpp{background:transparent;color:inherit;width:100%;border-collapse:separate;border-spacing:2px;margin:0;font-size:inherit}
 .wpib .wpp th{width:75px;text-align:left;white-space:nowrap}
 .wpib .wpp td{width:75px;text-align:center}
-.wpib .wpp td.wpic{padding:1px}
-.wpib .portrait{position:relative;width:120px;height:160px;overflow:hidden;margin:0 auto;padding:0;background:none}
+.wpib .wpp td.wpic{padding:1px 0 0}
+.wpib .portrait{position:relative;width:100%;min-width:120px;height:auto;aspect-ratio:3/4;overflow:hidden;margin:0;padding:0;background:none}
 .wpib .portrait img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block;max-width:none}
 .wpib .portrait img[data-logo]{object-fit:contain;object-position:50% 50%;padding:20px 8px;box-sizing:border-box}
 .wpib .portrait.ind{display:flex;align-items:center;justify-content:center}
