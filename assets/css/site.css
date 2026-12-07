@@ -1716,3 +1716,4 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 #legend .tiprow span:last-child{font:700 .95rem/1.2 var(--display);font-variant-numeric:tabular-nums}
 #legend>span[data-g]:has(.infotip:hover),#legend>span[data-g]:has(.infotip:focus){z-index:30}
 #legend .tipbox b{text-align:left;font-size:15px;line-height:1.2}
+.infotip .ii{box-sizing:border-box;padding:0 .6px .125px 0}
