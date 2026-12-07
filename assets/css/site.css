@@ -2112,3 +2112,9 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .htv-on .on-mid .on-side{top:78px;bottom:auto}
 .htv-on .on-top .on-logo{width:90px;top:14px}
 .htv-alp .alp-mini.on-mini{height:16px}
+/* One Nation: slope down a touch, Joyce lower still; the 1 box keeps a dark outline on the orange row */
+.on-photo.fit{clip-path:polygon(0 116px,100% 74px,100% 100%,0 100%)}
+.on-line{height:130px;clip-path:polygon(0 113px,100% 71px,100% 76px,0 118px)}
+.htv-on .on-mid .on-side{top:90px}
+.on-photo.fit img,.on-cut img{transform:translateY(26px)}
+.htv-on .alp-me .alp-box{border:2px solid #1d1b1b;background:#fff;box-shadow:0 0 0 1.5px #fff}
