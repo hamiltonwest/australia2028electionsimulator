@@ -3896,20 +3896,20 @@ window.APP={BASE,D,P,NATI,LP,DATA,phOf,FAC,FACN,HELDBY,HELD,SENATE,phCred:n=>PHC
 var HTV_G=[[0,'Labor','ALP'],[1,'Coalition','LP'],[2,'Greens','GRN'],[3,'One Nation','ON'],[4,'Independents','IND'],[5,'Minor Parties','OTH']];
 var HTV_F0={0:0.30,1:0.45,2:0.20,3:0.10,4:0.05,5:0.10};
 var HTV_D=ENGINE.htvDefault(D);
-var HTV_SEL=null;
+var HTV_SEL=null;   // cards for Labor, the Coalition, the Greens and One Nation only: independents and minor parties vary too much seat by seat for one national card
 var htvName=j=>HTV_G[j][1];var htvCol=j=>j===4?'#6b4fa1':j===5?'#8a8576':DOPCOL(HTV_G[j][2]);
 var htvCard=e=>{const c=S.htv&&S.htv[e];return {o:c&&c.o?c.o.slice():HTV_D[e].slice(),f:c&&c.f!=null?c.f:HTV_F0[e]};};
 var htvEdited=e=>{const c=htvCard(e);return c.o.join()!==HTV_D[e].join()||Math.abs(c.f-HTV_F0[e])>1e-9;};
-function htvFor(){const o={};if(!HTV_D)return o;for(let e=0;e<6;e++)if(S.htv&&S.htv[e]&&htvEdited(e)){const c=htvCard(e);o[e]={o:c.o,o0:HTV_D[e],f:c.f,f0:HTV_F0[e]};}return o;}
+function htvFor(){const o={};if(!HTV_D)return o;for(let e=0;e<4;e++)if(S.htv&&S.htv[e]&&htvEdited(e)){const c=htvCard(e);o[e]={o:c.o,o0:HTV_D[e],f:c.f,f0:HTV_F0[e]};}return o;}
 function htvSet(e,c){S.htv={...(S.htv||{}),[e]:c};if(!htvEdited(e)){const x={...S.htv};delete x[e];S.htv=x;}sync();schedule();}
 function htvRender(){const box=$('htv');if(!box||!HTV_D)return;
-  const bar=`<div class="htvbar" role="tablist" aria-label="Party how-to-vote cards">${HTV_G.map(([j,n])=>`<button type="button" role="tab" class="htvtab${htvEdited(j)?' ed':''}" data-e="${j}" aria-selected="${HTV_SEL===j}" style="--pc:${htvCol(j)}"><i></i>${n}</button>`).join('')}</div>`;
+  const bar=`<div class="htvbar" role="tablist" aria-label="Party how-to-vote cards">${HTV_G.filter(([j])=>j<4).map(([j,n])=>`<button type="button" role="tab" class="htvtab${htvEdited(j)?' ed':''}" data-e="${j}" aria-selected="${HTV_SEL===j}" style="--pc:${htvCol(j)}"><i></i>${n}</button>`).join('')}</div>`;
   let card='';
   if(HTV_SEL!=null){const e=HTV_SEL,c=htvCard(e),moved=c.o.join()!==HTV_D[e].join();
     card=`<div class="htvcard" style="--pc:${htvCol(e)}" role="tabpanel">
       <div class="htvhd"><span class="htvk">How to Vote</span><b>${htvName(e)}</b></div>
       <ol class="htvlist"><li class="htv1"><span class="htvn">1</span><span class="htvp">${htvName(e)}</span></li>${c.o.map((j,k)=>`<li style="--qc:${htvCol(j)}"><span class="htvn">${k+2}</span><span class="htvp">${htvName(j)}</span><span class="htvmv"><button type="button" data-mv="-1" data-k="${k}" ${k===0?'disabled':''} aria-label="Move ${htvName(j)} up">▲</button><button type="button" data-mv="1" data-k="${k}" ${k===c.o.length-1?'disabled':''} aria-label="Move ${htvName(j)} down">▼</button></span></li>`).join('')}</ol>
-      <label class="htvf"><span>Voters who follow the card <b>${Math.round(c.f*100)}%</b></span><input type="range" min="0" max="1" step="0.05" value="${c.f}" data-f aria-label="Share of ${htvName(e)} voters who follow the card"><small>Today’s estimate ${Math.round(HTV_F0[e]*100)}%. Higher sends more of ${htvName(e)}’s preferences to whoever ranks highest on the card and is still in the count.</small></label>
+      <label class="htvf"><span>Voters who follow the card <b>${Math.round(c.f*100)}%</b></span><input type="range" min="0" max="1" step="0.05" value="${c.f}" data-f aria-label="Share of ${htvName(e)} voters who follow the card"><small>Today’s estimate ${Math.round(HTV_F0[e]*100)}%. Higher sends more ${htvName(e)} preferences to whoever ranks highest on the card and is still in the count.</small></label>
       <div class="htvft"><small>${moved?'Changed from 2025: ':'Starting order: how '}${moved?`${htvName(e)} voters who follow the card now go to ${htvName(c.o[0])} before ${htvName(HTV_D[e][0])}.`:`${htvName(e)} voters’ preferences ran in 2025.`}</small>${htvEdited(e)?'<button type="button" class="ghost htvrs">Reset card</button>':''}</div></div>`;}
   box.innerHTML=bar+card;}
 $('htv')&&$('htv').addEventListener('click',ev=>{const t=ev.target.closest('.htvtab');if(t){const e=+t.dataset.e;HTV_SEL=HTV_SEL===e?null:e;htvRender();return;}
