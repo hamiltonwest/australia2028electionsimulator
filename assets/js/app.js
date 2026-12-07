@@ -274,7 +274,7 @@ function lcOvFor(S){if(!S.cind)return null;const col=DATA.colG.indexOf(P.findInd
 function seedsFor(S){const out=[];
   if(S.cind){const col=DATA.colG.indexOf(P.findIndex(g=>g.ab==='CSA'));out.push({c:col,f:D.seats.map(s=>CINDS[s.n]?1:0),a:D.seats.map(()=>0)});}Object.entries(CONT).forEach(([ab,c])=>{let lv=(S.cont||{})[ab]||0;if(ab==='CSA'&&S.ldr['Community Strong']==='Malcolm Turnbull')lv=Math.max(lv,1);if(!lv)return;
   const colIdx=DATA.colG.indexOf(P.findIndex(g=>g.ab===ab));if(colIdx<0)return;const f=[],a=[];D.seats.forEach((s,i)=>{const r=c.seed(lv,s);f.push(r?r[0]:0);a.push(r?r[1]:0);});out.push({c:colIdx,f,a});});return out;}
-const BASE = {afpK:0.6,localSd:1,lateK:1,senK:1,laborSplit:0,incumbentFrydenberg:0,historicalYear:0,pocockCSA:0,greensCSA:0,spec:{}, pErr:{on:1,grn:1,ind:1}, retire:{Capricornia:1,'New England':1}, cand:{Capricornia:{g:1,q:'star',n:'Matt Canavan',top:1},Grayndler:{g:4,q:'',n:'Hannah Ferguson',top:1}}, form:{pm:-1,arr:'minority',part:-1}, regf:1, cont:{CSA:0,XEN:0,KAP:0,VNS:0,SAL:0,AUD:0}, cname:0, cind:0, called:{}, senD:{}, dd:0, d:new Array(NG).fill(0), coaON:D.coaON, trials:2000, ev:Object.fromEntries(EV.map(e=>[e.name,e.opts[0]])), mrpW:+DATA.mix.toFixed(2), split:0, err:1, big:0.1,
+const BASE = {htv:{},afpK:0.6,localSd:1,lateK:1,senK:1,laborSplit:0,incumbentFrydenberg:0,historicalYear:0,pocockCSA:0,greensCSA:0,spec:{}, pErr:{on:1,grn:1,ind:1}, retire:{Capricornia:1,'New England':1}, cand:{Capricornia:{g:1,q:'star',n:'Matt Canavan',top:1},Grayndler:{g:4,q:'',n:'Hannah Ferguson',top:1}}, form:{pm:-1,arr:'minority',part:-1}, regf:1, cont:{CSA:0,XEN:0,KAP:0,VNS:0,SAL:0,AUD:0}, cname:0, cind:0, called:{}, senD:{}, dd:0, d:new Array(NG).fill(0), coaON:D.coaON, trials:2000, ev:Object.fromEntries(EV.map(e=>[e.name,e.opts[0]])), mrpW:+DATA.mix.toFixed(2), split:0, err:1, big:0.1,
   demo:[{f:7,party:2,amt:0},{f:2,party:3,amt:0}], dpre:'None', dfac:DATA.dfac.map(()=>0), preset:'Current polls (baseline)', seatAdj:(()=>{const i=DATA.seats.findIndex(x=>x.n==='Capricornia');return i>=0?[{i,g:1,amt:8}]:[];})()  /* Matt Canavan’s personal vote, on top of his star-candidate +3: tuned so he is a slight favourite (about 57%) in Capricornia */,
   pf:{...window.LABOR_SPLIT.preferenceDefaults,onCoa:+(D.MC[3][1]/(D.MC[3][0]+D.MC[3][1])).toFixed(2), grnAlp:+(D.MC[2][0]/(D.MC[2][0]+D.MC[2][1]+D.MC[2][3])).toFixed(2), indAlp:+(D.MC[4][0]/(D.MC[4][0]+D.MC[4][1])).toFixed(2), lg:0, minorOn:1}, ldr:Object.fromEntries(LP.map(p=>[p,(DATA.leaders.find(l=>l.party===p&&l.sel)||DATA.leaders.find(l=>l.party===p)).name]))};
 BASE.ldr.DemocraticLabor='Richard Marles';
@@ -740,6 +740,7 @@ function sync(){
   DATA.dfac.forEach((f,k)=>{const c=S.dfac[k]!==0;mark('df_'+k,c);cnt.demo+=c;});
   const dc=S.demo.some(r=>r.amt);mark('dpre',dc);[0,1].forEach(i=>mark('da'+i,S.demo[i].amt));cnt.demo+=dc;
   [['pfOn',S.pf.onCoa!==BASE.pf.onCoa,'pref'],['pfGrn',S.pf.grnAlp!==BASE.pf.grnAlp,'pref'],['pfInd',S.pf.indAlp!==BASE.pf.indAlp,'pref'],['pfLg',S.pf.lg!==BASE.pf.lg,'pref'],['pfMin',S.pf.minorOn!==BASE.pf.minorOn,'pref'],['coa',S.coaON!==BASE.coaON,'pref'],['split',S.split!==BASE.split,'pref'],['err',S.err!==BASE.err,'unc'],['lsd',S.localSd!==BASE.localSd,'unc'],['afpK',S.afpK!==BASE.afpK,'unc'],['senK',S.senK!==BASE.senK,'pref'],['lateK',S.lateK!==BASE.lateK,'mod'],['big',S.big!==BASE.big,'unc'],['mrp',S.mrpW!==BASE.mrpW,'mod'],['trials',S.trials!==BASE.trials,'mod']].forEach(([id,c,g])=>{mark(id,c);cnt[g]+=c;});
+  cnt.htv=Object.keys(htvFor()).length;htvRender();
   document.querySelectorAll('.chg').forEach(e=>{const n=cnt[e.dataset.g];e.textContent=n?n+' changed':'';});
   sandboxEdits.refresh();
 }
@@ -781,7 +782,7 @@ function settings(){
       for(const [who,sign] of [[name,1],[baseline,-1]])(TR.A[who+'|Labor']||TR.A[who]||[]).forEach(id=>{const t=TR.L[id];if(!t)return;laborSplit[key]+=(t[3]||0)*sign;t[4].forEach(([measure,value])=>{const rule={col:column,amt:value*sign};if(measure.startsWith('st:'))rule.st=measure.slice(3);else rule.f=TR.M[measure];laborSplit.rules.push(rule);});});
     }
   }
-  return {minorChaos:S.preset==='Minor party chaos'&&!S.campaign,laborSplit,historicalYear:S.historicalYear||0,pocockCSA:!!S.pocockCSA, pErr:S.pErr, d, coaON:Math.min(0.95,Math.max(0.05,coa)), errScale:err, localSd:S.localSd, afpK:S.afpK, senGamma:S.senK, flowScale:flow, bigP, bigX, days, trials:S.trials, seed, onBias:0, mrpW:S.mrpW, regFlows:S.regf!==0, split:!!split, demo:S.demo.filter(r=>r.amt).concat(trRules), pf:{...S.pf,natRealignment:split?S.pf.natRealignment:0}, seatAdj:TBW(), senD:S.senD, dd:!!S.dd, called:S.called, libD, natD, senBoost, seeds:seedsFor(S), lcOv:lcOvFor(S), dfac:DATA.dfac.map((f,k)=>({i:k,v:S.dfac[k],load:f.load,one:f.one})).filter(f=>f.v)};
+  return {minorChaos:S.preset==='Minor party chaos'&&!S.campaign,laborSplit,historicalYear:S.historicalYear||0,pocockCSA:!!S.pocockCSA, pErr:S.pErr, d, coaON:Math.min(0.95,Math.max(0.05,coa)), errScale:err, localSd:S.localSd, afpK:S.afpK, senGamma:S.senK, flowScale:flow, bigP, bigX, days, trials:S.trials, seed, onBias:0, mrpW:S.mrpW, regFlows:S.regf!==0, split:!!split, demo:S.demo.filter(r=>r.amt).concat(trRules), pf:{...S.pf,natRealignment:split?S.pf.natRealignment:0,htv:htvFor()}, seatAdj:TBW(), senD:S.senD, dd:!!S.dd, called:S.called, libD, natD, senBoost, seeds:seedsFor(S), lcOv:lcOvFor(S), dfac:DATA.dfac.map((f,k)=>({i:k,v:S.dfac[k],load:f.load,one:f.one})).filter(f=>f.v)};
 }
 let forecastId = 0, forecastWorker = null;
 let sandboxVisible = !document.documentElement.classList.contains('fr-on') && !/^#(?:campaign$|play=)/.test(location.hash);
@@ -3887,3 +3888,35 @@ window.APP={BASE,D,P,NATI,LP,DATA,phOf,FAC,FACN,HELDBY,HELD,SENATE,phCred:n=>PHC
   box.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('input[type=range]');if(!el)return;cur=el;if(!bub){bub=document.createElement('span');bub.className='rng-bub';bub.setAttribute('aria-hidden','true');document.body.appendChild(bub);}
     const c=el.style.getPropertyValue('--rc');bub.style.setProperty('--rc',c||'');bub.classList.add('on');requestAnimationFrame(place);});
   const off=()=>{if(bub)bub.classList.remove('on');cur=null;};addEventListener('pointerup',off);addEventListener('pointercancel',off);box.addEventListener('scroll',place,{passive:true});})();
+
+// ── How-to-vote cards ──
+// One national card per group. The starting order is the order the group's 2025 preferences actually ran in; the starting follow rate is
+// an estimate of how many of its voters copy the card (the Parliamentary Library puts it near half for Liberal voters and under 5% for One Nation's,
+// Poll Bludger about 30% for Labor in 2025). The engine moves only the difference from today's card, so an untouched card changes nothing.
+var HTV_G=[[0,'Labor','ALP'],[1,'Coalition','LP'],[2,'Greens','GRN'],[3,'One Nation','ON'],[4,'Independents','IND'],[5,'Minor Parties','OTH']];
+var HTV_F0={0:0.30,1:0.45,2:0.20,3:0.10,4:0.05,5:0.10};
+var HTV_D=ENGINE.htvDefault(D);
+var HTV_SEL=null;
+var htvName=j=>HTV_G[j][1];var htvCol=j=>j===4?'#6b4fa1':j===5?'#8a8576':DOPCOL(HTV_G[j][2]);
+var htvCard=e=>{const c=S.htv&&S.htv[e];return {o:c&&c.o?c.o.slice():HTV_D[e].slice(),f:c&&c.f!=null?c.f:HTV_F0[e]};};
+var htvEdited=e=>{const c=htvCard(e);return c.o.join()!==HTV_D[e].join()||Math.abs(c.f-HTV_F0[e])>1e-9;};
+function htvFor(){const o={};if(!HTV_D)return o;for(let e=0;e<6;e++)if(S.htv&&S.htv[e]&&htvEdited(e)){const c=htvCard(e);o[e]={o:c.o,o0:HTV_D[e],f:c.f,f0:HTV_F0[e]};}return o;}
+function htvSet(e,c){S.htv={...(S.htv||{}),[e]:c};if(!htvEdited(e)){const x={...S.htv};delete x[e];S.htv=x;}sync();schedule();}
+function htvRender(){const box=$('htv');if(!box||!HTV_D)return;
+  const bar=`<div class="htvbar" role="tablist" aria-label="Party how-to-vote cards">${HTV_G.map(([j,n])=>`<button type="button" role="tab" class="htvtab${htvEdited(j)?' ed':''}" data-e="${j}" aria-selected="${HTV_SEL===j}" style="--pc:${htvCol(j)}"><i></i>${n}</button>`).join('')}</div>`;
+  let card='';
+  if(HTV_SEL!=null){const e=HTV_SEL,c=htvCard(e),moved=c.o.join()!==HTV_D[e].join();
+    card=`<div class="htvcard" style="--pc:${htvCol(e)}" role="tabpanel">
+      <div class="htvhd"><span class="htvk">How to Vote</span><b>${htvName(e)}</b></div>
+      <ol class="htvlist"><li class="htv1"><span class="htvn">1</span><span class="htvp">${htvName(e)}</span></li>${c.o.map((j,k)=>`<li style="--qc:${htvCol(j)}"><span class="htvn">${k+2}</span><span class="htvp">${htvName(j)}</span><span class="htvmv"><button type="button" data-mv="-1" data-k="${k}" ${k===0?'disabled':''} aria-label="Move ${htvName(j)} up">▲</button><button type="button" data-mv="1" data-k="${k}" ${k===c.o.length-1?'disabled':''} aria-label="Move ${htvName(j)} down">▼</button></span></li>`).join('')}</ol>
+      <label class="htvf"><span>Voters who follow the card <b>${Math.round(c.f*100)}%</b></span><input type="range" min="0" max="1" step="0.05" value="${c.f}" data-f aria-label="Share of ${htvName(e)} voters who follow the card"><small>Today’s estimate ${Math.round(HTV_F0[e]*100)}%. Higher sends more of ${htvName(e)}’s preferences to whoever ranks highest on the card and is still in the count.</small></label>
+      <div class="htvft"><small>${moved?'Changed from 2025: ':'Starting order: how '}${moved?`${htvName(e)} voters who follow the card now go to ${htvName(c.o[0])} before ${htvName(HTV_D[e][0])}.`:`${htvName(e)} voters’ preferences ran in 2025.`}</small>${htvEdited(e)?'<button type="button" class="ghost htvrs">Reset card</button>':''}</div></div>`;}
+  box.innerHTML=bar+card;}
+$('htv')&&$('htv').addEventListener('click',ev=>{const t=ev.target.closest('.htvtab');if(t){const e=+t.dataset.e;HTV_SEL=HTV_SEL===e?null:e;htvRender();return;}
+  const m=ev.target.closest('[data-mv]');if(m&&HTV_SEL!=null){const c=htvCard(HTV_SEL),k=+m.dataset.k,d=+m.dataset.mv;[c.o[k],c.o[k+d]]=[c.o[k+d],c.o[k]];htvSet(HTV_SEL,c);
+    requestAnimationFrame(()=>{const b=$('htv').querySelector(`[data-mv="${d}"][data-k="${k+d}"]`);if(b&&!b.disabled)b.focus();});return;}
+  if(ev.target.closest('.htvrs')&&HTV_SEL!=null){const x={...S.htv};delete x[HTV_SEL];S.htv=x;sync();schedule();}});
+$('htv')&&$('htv').addEventListener('input',ev=>{if(!ev.target.matches('[data-f]')||HTV_SEL==null)return;const c=htvCard(HTV_SEL);c.f=+ev.target.value;
+  const lbl=ev.target.closest('.htvf').querySelector('b');if(lbl)lbl.textContent=Math.round(c.f*100)+'%';S.htv={...(S.htv||{}),[HTV_SEL]:c};schedule();});
+$('htv')&&$('htv').addEventListener('change',ev=>{if(ev.target.matches('[data-f]'))sync();});
+htvRender();

@@ -27,6 +27,18 @@
     if(e===1&&j===6)return flow(1,0,k,D,fl)*ratio(p.coalitionDlp);
     return null;
   }
+  // How-to-vote cards (Sandbox): D.htv[e] = {o: card order, o0: the order the party's 2025 flows imply, f: share of its voters who follow the card, f0: the share assumed to follow it now}
+  // over contenders 0 Labor, 1 Coalition, 2 Greens, 3 One Nation, 4 independent, 5 the leading minor candidate. The modelled flow already includes today's card followers,
+  // so take f0 of the pile off the card's highest surviving pick, let the rest flow as before, and send f to the new card's highest surviving pick.
+  function htvMix(e, w, ok, D) {
+    const H = D.htv && D.htv[e]; if (!H) return false;
+    let den = 0; for (let j = 0; j < w.length; j++) if (ok(j)) den += w[j]; if (den <= 0) return false;
+    const top = o => o.find(j => j !== e && j < w.length && ok(j)), t0 = top(H.o0 || []), t1 = top(H.o || []);
+    const free = w.map((v, j) => ok(j) ? v / den : 0); if (t0 != null) free[t0] = Math.max(0, free[t0] - (H.f0 || 0));
+    const fs = free.reduce((a, b) => a + b, 0) || 1, f = t1 == null ? 0 : Math.min(1, Math.max(0, H.f));
+    for (let j = 0; j < w.length; j++) w[j] = ok(j) ? (1 - f) * free[j] / fs + (j === t1 ? f : 0) : 0;
+    return true;
+  }
   function count(p, lead, k, D, fl, split, lc, tr, bias) {
     lc = lc == null ? 8 : lc;
     const natShare = D.natRealignment ? p[2] / Math.max(1e-9, p[1] + p[2]) : 0;
@@ -46,7 +58,8 @@
     const add = [0, 0, 0, 0, 0];
     for (let m = 5; m < NC; m++) {
       if (minors[m] <= 0) continue;
-      const row = D.colRow && D.colRow[m] ? D.colRow[m][k] : D.MMR[k * 5 + CT[m]];
+      let row = D.colRow && D.colRow[m] ? D.colRow[m][k] : D.MMR[k * 5 + CT[m]];
+      if (D.htv && D.htv[5]) { row = row.slice(0, 5); htvMix(5, row, j => present[j], D); }
       let den = 0; for (let j = 0; j < 5; j++) if (present[j]) den += row[j];
       if (den <= 0) continue;
       for (let j = 0; j < 5; j++) if (present[j]) add[j] += minors[m] * row[j] / den;
@@ -77,6 +90,7 @@
         if (bias && j === bias.candidate) w[j] *= bias.weight;
         den += w[j];
       }
+      if (e < 6 && D.htv && htvMix(e, w, j => alive[j], D)) den = 1;
       if (den <= 0) continue;
       for (let j = 0; j < contenders; j++) if (alive[j]) t[j] += pile * w[j] / den;
       if (tr) tr.push({ ex: e, pile, gain: t.map((v, j) => alive[j] ? v - before[j] : 0), t: t.slice() });
@@ -246,6 +260,7 @@
     const X = Object.create(D);
     X.laborSplit=pf.laborSplit===undefined?D.laborSplit:pf.laborSplit;
     X.MC = D.MC.map(r => r.slice());
+    if (pf.htv !== undefined) X.htv = pf.htv && Object.keys(pf.htv).length ? pf.htv : null;
     if (pf.onCoa != null) { const r = X.MC[3], s = r[0] + r[1]; r[1] = s * pf.onCoa; r[0] = s * (1 - pf.onCoa); }
     if (pf.indAlp != null) { const r = X.MC[4], t = r[0] + r[1]; r[0] = t * pf.indAlp; r[1] = t * (1 - pf.indAlp); }
     if (pf.grnAlp != null) { const o = D.MC[2], r = X.MC[2], s = o[0] + o[1] + o[3], ot = o[1] + o[3]; r[0] = s * pf.grnAlp; r[1] = s * (1 - pf.grnAlp) * (ot > 0 ? o[1] / ot : 0.5); r[3] = s * (1 - pf.grnAlp) * (ot > 0 ? o[3] / ot : 0.5); }
@@ -623,6 +638,15 @@
     }
     return won;
   }
-  const API = { laborPairShare, senShares, senCount, demoF, adjustFlows, seatShift, senateCount, demo, count, simulate, prepare, calibrate, shiftSeat, STATES, TYPES };
+  // the order each group's 2025 preferences actually ran in (strongest flow first), used as the starting how-to-vote card
+  function htvDefault(D) {
+    const fl = { coaON: D.coaON, dCoa: 0, dLG: D.lgShift || 0 }, mi = D.minorIn || MINOR_IN, out = {};
+    for (let e = 0; e < 6; e++) {
+      const wt = j => { if (e === 5) { let a = 0; D.MMR.forEach(r => a += r[j] || 0); return j < 5 ? a : 0; } if (j === 5) return mi[e]; let a = 0; D.RegF.forEach((_, k) => a += flow(e, j, k, D, fl)); return a / D.RegF.length; };
+      out[e] = [0, 1, 2, 3, 4, 5].filter(j => j !== e).sort((a, b) => wt(b) - wt(a));
+    }
+    return out;
+  }
+  const API = { htvDefault, laborPairShare, senShares, senCount, demoF, adjustFlows, seatShift, senateCount, demo, count, simulate, prepare, calibrate, shiftSeat, STATES, TYPES };
   if (typeof module !== 'undefined') module.exports = API; else root.ENGINE = API;
 })(this);
