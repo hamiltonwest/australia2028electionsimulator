@@ -2127,3 +2127,15 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .htv-on .alp-top.on-top{padding-top:9px;padding-bottom:2px}
 .htv-on .on-giv{margin-top:5px;font-size:1rem}
 .htv-on .on-sur{font-size:1.9rem;margin-top:1px}
+/* One Nation, matched to the printed card:
+   "How to Vote" is a plain white box with the letters cut out (the orange shows through), the given name thin italic caps, the surname heavy caps;
+   Step 1's orange header ends in a shallow chevron across its full width, over a white panel with rounded lower corners and a soft shadow */
+.htv-on{--onf:"Montserrat","Avenir Next","Proxima Nova","Helvetica Neue",Arial,sans-serif}
+.htv-on .on-pill{background:#fff;color:#000;mix-blend-mode:screen;border:0;box-shadow:none;padding:5px 9px 3px;font:900 1.2rem/1 var(--onf);letter-spacing:-.005em}
+.htv-on .on-giv{margin-top:6px;font:italic 400 1.12rem/1 var(--onf);letter-spacing:.01em}
+.htv-on .on-sur{margin-top:0;font:900 2.05rem/.95 var(--onf);letter-spacing:-.025em}
+.htv-on .on-step{border:0;border-radius:3px 3px 10px 10px;overflow:visible;box-shadow:0 6px 14px rgba(0,0,0,.28)}
+.htv-on .on-step b{padding:6px 0 14px;border-radius:3px 3px 0 0;font:900 1.08rem/1 var(--onf);clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),50% 100%,0 calc(100% - 9px))}
+.htv-on .on-step b::after{display:none}
+.htv-on .on-step strong{margin:4px 8px 9px;font:800 .66rem/1.25 var(--onf)}
+.htv-on .on-pill{mix-blend-mode:normal;color:#f3822a}
