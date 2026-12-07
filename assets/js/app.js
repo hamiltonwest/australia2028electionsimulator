@@ -532,7 +532,7 @@ const SBLOGO={ProgressiveLabor:'plp','Progressive Labor':'plp',DemocraticLabor:'
 const LDCOL={DemocraticLabor:'var(--dlp)','Labor':'var(--alp)','Coalition':'var(--coa)','Greens':'var(--grn)','One Nation':'var(--on)','Nationals':'var(--nat,#2f8a55)','Community Strong':'var(--csa,#16a39a)',"Katter’s Australian":'var(--kap)','Australian Democrats':'var(--dem,#c59a28)'};
 const ldOut=l=>/\(candidate\)|state seat/.test(l.seat||'')||(NEWL[l.name]&&NEWL[l.name].p===l.party&&NEWL[l.name].t!=='j')||l.name==='Malcolm Turnbull';
 const ldEsc=t=>String(t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-const ldSur=(n,all)=>{if(/^No /.test(n))return 'No leader';const w=n.split(' '),i=w.findIndex((x,k)=>k>0&&/^(à|de|van|von)$/.test(x)),sn=i>0?w.slice(i-1).join(' '):w[w.length-1];
+const ldSur=(n,all)=>{if(/^No /.test(n))return 'No Leader';const w=n.split(' '),i=w.findIndex((x,k)=>k>0&&/^(à|de|van|von)$/.test(x)),sn=i>0?w.slice(i-1).join(' '):w[w.length-1];
   return all.filter(m=>m!==n&&ldSur0(m)===sn).length?`${w[0][0]}. ${sn}`:sn;};
 const ldSur0=n=>{const w=n.split(' '),i=w.findIndex((x,k)=>k>0&&/^(à|de|van|von)$/.test(x));return i>0?w.slice(i-1).join(' '):w[w.length-1];};
 // ---- trait cards
@@ -583,7 +583,7 @@ function ldTiles(){
   tw.querySelectorAll('.ldgrp').forEach(g=>{g.hidden=![...g.querySelectorAll('.ldt')].some(b=>!b.hidden);});
   const lc=$(tw.dataset.sel.replace('l','lc'));if(lc){const n=sel.value||S.ldr[party]||'',pic=/^No /.test(n)?(party==='Community Strong'&&PHOTO.CSA||null):phOf(n),cur=DATA.leaders.find(l=>l.name===n&&l.party===party);
     const swapped=lc.dataset.n&&lc.dataset.n!==n;lc.dataset.n=n;
-    lc.innerHTML=`${pic?`<img src="${pic}" alt=""${swapped?' class="swap"':''}>`:''}<span${swapped?' class="swap"':''}>${ldEsc(n)}</span>${(party==='DemocraticLabor'?n==='Richard Marles':cur&&cur.sel)?'<em>current</em>':'<em class="chg1">changed</em>'}`;}});}
+    lc.innerHTML=`${pic?`<img src="${pic}" alt=""${swapped?' class="swap"':''}>`:''}<span${swapped?' class="swap"':''}>${ldEsc(ldDisp(n))}</span>${(party==='DemocraticLabor'?n==='Richard Marles':cur&&cur.sel)?'<em>current</em>':'<em class="chg1">changed</em>'}`;}});}
 function registerVaultLeaders(entries){
   (entries||[]).forEach(entry=>{
     entry.vaultOnly=true;
@@ -621,12 +621,14 @@ function registerPhotos(map,credits){
 function specPics(){document.querySelectorAll('#speccands img[data-n]').forEach(img=>{const n=img.dataset.n,ca=window.CARD_ART&&window.CARD_ART[n];
   const src=PHOTO[n]||(ca&&ca.src);if(!src||img.getAttribute('src')===src)return;img.src=src;img.style.objectPosition=PHOTO[n]?'':(ca.pos||'');});}
 document.addEventListener('DOMContentLoaded',()=>specPics());
+const LD_OOP=['Monique Ryan'];   // sitting independent, not (yet) a Community Strong member: shown in her own row
+const ldDisp=n=>/^No /.test(n)?n.replace(/\b[a-z]/g,m=>m.toUpperCase()):n;
 function createLeaderControl(p,i,pool){const d=document.createElement('div');d.className='ctl ldctl';d.dataset.p=p;const ls=pool||DATA.leaders.filter(l=>l.party===p),names=ls.map(l=>l.name);
   const tile=l=>{const fk=facOf(l.name),c=fk&&FACN[fk]?FACN[fk][1]:(LDCOL[p]||'var(--ink)'),pic=/^No /.test(l.name)?(p==='Community Strong'&&PHOTO.CSA||null):phOf(l.name),eff=ldrChg(l);
     return `<button type="button" class="ldt" role="radio" aria-checked="false" data-n="${ldEsc(l.name)}" data-p="${ldEsc(p)}" aria-label="${ldEsc(l.name)}${fk&&FACN[fk]?', '+FACN[fk][0]:''}"><span class="ldpic${/^No /.test(l.name)&&pic?' ldlogo-pic':''}">${pic?`<img src="${pic}" alt="" loading="lazy" decoding="async">`:'<b aria-hidden="true">—</b>'}</span><i class="ldfac" style="background:${c}"></i><span class="ldn">${ldEsc(ldSur(l.name,names))}</span></button>`;};
   const grp=(t,arr)=>arr.length?`<div class="ldgrp"><div class="ldgh">${t}</div><div class="ldrow">${arr.map(tile).join('')}</div></div>`:'';
   d.innerHTML=`<details class="ldd"><summary><span class="ldparty" id="lh${i}">${SBLOGO[p]?`<span class="ldlogo lg-${SBLOGO[p]}" style="background:${LDCOL[p]||'var(--ink)'}" aria-hidden="true"><img src="${partyLogoSource(SBLOGO[p])}" alt=""></span>`:''}<span class="ldpn">${p==='DemocraticLabor'?'Democratic Labor':p}</span></span><span class="ldcur" id="lc${i}"></span></summary><select id="l${i}" hidden aria-hidden="true" tabindex="-1">${ls.map(l=>`<option value="${ldEsc(l.name)}">${l.name} ${ldrChg(l)}</option>`).join('')}</select>
-    <div class="ldtiles" role="radiogroup" aria-labelledby="lh${i}" data-sel="l${i}">${grp('Parliamentary',ls.filter(l=>!ldOut(l)))}${grp('Extra-Parliamentary',ls.filter(ldOut))}</div></details>`;
+    <div class="ldtiles" role="radiogroup" aria-labelledby="lh${i}" data-sel="l${i}">${grp('Parliamentary',ls.filter(l=>!ldOut(l)&&!LD_OOP.includes(l.name)))}${grp('Out of Party',ls.filter(l=>LD_OOP.includes(l.name)&&!ldOut(l)))}${grp('Extra-Parliamentary',ls.filter(ldOut))}</div></details>`;
   $('leaders').appendChild(d);
   const sel=d.querySelector('select'),tw=d.querySelector('.ldtiles');
   tw.addEventListener('click',e=>{const b=e.target.closest('.ldt');if(!b)return;
