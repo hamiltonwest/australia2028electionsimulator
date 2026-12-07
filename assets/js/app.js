@@ -4047,3 +4047,10 @@ function htvPreload(){const L=S.ldr||{},urls=new Set(['assets/img/logo-lib.png',
   HTV_WARM=HTV_WARM||{};urls.forEach(u=>{if(!u||/^data:/.test(u)||HTV_WARM[u])return;const i=new Image();i.decoding='async';i.src=u;HTV_WARM[u]=i;if(i.decode)i.decode().catch(()=>{});});}
 (window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>{try{htvPreload();}catch(e){}},{timeout:4000});
 $('htv')&&['pointerover','touchstart','focusin'].forEach(t=>$('htv').addEventListener(t,()=>{try{htvPreload();}catch(e){}},{passive:true}));
+// Party Leaders tiles: an opened tile spans both columns. When it was the right-hand tile of its row, move it ahead of its left-hand neighbour
+// so the neighbour drops below it (the same way a right-hand tile drops when the left one opens), instead of leaving a gap beside the neighbour.
+(function(){const box=$('leaders');if(!box)return;
+  const lay=()=>{const t=[...box.children].filter(x=>x.classList.contains('ldctl')&&!x.hidden&&x.offsetParent!==null);
+    t.forEach((x,i)=>{x.style.order=i*2;});
+    t.forEach((x,i)=>{const d=x.querySelector('.ldd');if(d&&d.open&&i%2===1)x.style.order=(i-1)*2-1;});};
+  box.addEventListener('toggle',lay,true);new MutationObserver(lay).observe(box,{childList:true,subtree:false,attributes:true,attributeFilter:['hidden']});lay();})();
