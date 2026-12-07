@@ -462,6 +462,8 @@ const PRESETS={'Current polls (baseline)':s=>{},
     s.laborSplit=1;s.ldr.Labor=left[Math.floor(Math.random()*left.length)].name;
     s.ldr.DemocraticLabor=right[Math.floor(Math.random()*right.length)].name;
   },
+  // every party's voters number the boxes exactly as their how-to-vote card says: each card's follow rate set to 100%
+  'Every voter follows the how-to-vote card':s=>{const D0=(typeof HTV_D!=='undefined'&&HTV_D)||ENGINE.htvDefault(D);const x={...(s.htv||{})};Object.keys(D0).forEach(e=>{x[e]={o:(x[e]&&x[e].o||D0[e]).slice(),f:1,scen:'Every voter follows the how-to-vote card'};});s.htv=x;},
   'Coalition splits':s=>{s.split=1;s.ldr.Coalition='Sussan Ley';s.ldr.Nationals='David Littleproud';s.d[1]-=1.5;s.d[3]+=1.5;},
   'One Nation and Coalition swap preferences':s=>{s.split=1;s.pf.natRealignment=1;
     // a random National Right frontbencher from the House leads the Liberals out of the Coalition and towards One Nation

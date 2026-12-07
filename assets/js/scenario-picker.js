@@ -72,6 +72,7 @@
 
     'Polls badly wrong (wider uncertainty)':['stress','The Polls Get It Wrong','Polling error up by half and shocks far more often. Find out how wild election night can really get.',['i:wave'],'var(--ink)'],
     'Stress test: Victoria 2026 result nationwide':['stress','Victoria Goes National','November’s Victorian state result, played out on federal seats. Can One Nation’s 20 per cent buy anything?',['i:pin'],'var(--ink)'],
+    'Every voter follows the how-to-vote card':['stress','Follow the Card','Every voter numbers the ballot exactly as their party’s how-to-vote card says. No leakage, no strays, just the deals on paper.',['i:ballot'],'var(--ink)'],
     'Early double dissolution':['stress','Double Dissolution','October 2027, a broken promise and both houses sent packing. All 76 Senate seats are up for grabs.',['i:ballot'],'var(--ink)']
   };
   // states that are not one of the presets (a random roll, a campaign hand-off)
