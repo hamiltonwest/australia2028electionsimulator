@@ -2241,3 +2241,9 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 /* party leader headings: every logo badge the same width, logo centred inside */
 .ldlogo{width:58px;min-width:58px;padding:0;box-sizing:border-box;justify-content:center}
 .ldlogo img{max-width:48px}
+/* every preference number box on every card: digits trimmed to their own height so they sit dead centre whatever the font */
+.alp-box{line-height:1;padding:0}
+@supports (text-box: trim-both cap alphabetic){.alp-box{text-box:trim-both cap alphabetic}}
+.alp-box{display:flex;align-items:center;justify-content:center}
+.alp-n{display:block;font-style:normal;line-height:1}
+@supports (text-box: trim-both cap alphabetic){.alp-box{text-box:normal}.alp-n{text-box:trim-both cap alphabetic}}
