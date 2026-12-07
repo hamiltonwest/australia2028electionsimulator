@@ -1853,3 +1853,34 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .htv-alp .alp-pill{padding:7px 16px 4px 14px}
 .htv-alp .alp-pill{padding:7px 15px 4px 15px;letter-spacing:.06em;text-indent:.06em}
 .htv-alp .alp-pill{padding:7px 13.5px 4px 16.5px}
+/* Coalition (Liberal-styled) card: shares the Labor card's blocks and sizes, recoloured blue with a pale green ballot and a yellow Step 1 arrow */
+.htv-lib{--r:#1c4fa0;--mint:#d9ecd2;--libg:#bfdcb3;--liby:#f6c21c;background:linear-gradient(180deg,#1d58b0 0%,#163f85 100%);box-shadow:0 10px 26px rgba(10,30,80,.25)}
+.htv-lib .lib-top{display:flex;align-items:flex-start;gap:10px;padding:14px 14px 4px;background:radial-gradient(120% 90% at 15% 0%,#3b78cf 0%,transparent 60%)}
+.lib-name{flex:1;min-width:0;margin:0;font:900 2rem/.92 var(--alpf);letter-spacing:-.025em;color:#fff;text-transform:uppercase;overflow-wrap:anywhere}
+.lib-name span{display:block;font-weight:500;font-size:.62em;letter-spacing:-.01em;margin-bottom:2px}
+.lib-how{flex:none;max-width:42%;text-align:left;color:#fff;font:500 .82rem/1.1 var(--alpf);padding-top:2px}
+.lib-how span{display:block}
+.lib-how b{display:block;margin-top:2px;font:900 1.05rem/1.05 var(--alpf);text-transform:uppercase;overflow-wrap:anywhere}
+.lib-ico{position:absolute;right:12px;bottom:-34px;width:40px;color:#fff;opacity:.9}.lib-ico svg{display:block;width:100%}
+.htv-lib .alp-photo img,.htv-lib .alp-photo.wide img{clip-path:none;-webkit-mask-image:linear-gradient(#000 70%,rgba(0,0,0,.1));mask-image:linear-gradient(#000 70%,rgba(0,0,0,.1))}
+.htv-lib .alp-photo::before{display:none}
+.htv-lib .lib-step{left:auto;right:16px;bottom:22px;width:auto;max-width:46%;background:var(--liby);color:#163f85;padding:8px 26px 8px 12px;text-align:left;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%);box-shadow:none}
+.htv-lib .lib-step::after{display:none}
+.htv-lib .lib-step b{position:static;transform:none;display:block;background:none;padding:0;color:#163f85;font:900 .95rem/1 var(--alpf);letter-spacing:0;text-transform:none}
+.htv-lib .lib-step small{margin-top:3px;font:600 .7rem/1.2 var(--alpf);opacity:1}
+.htv-lib .alp-ballot{border-top:0;background:var(--mint)}
+.lib-bh{margin:0 0 2px;text-align:center;font:.72rem/1.25 var(--alpf);color:#1d1b1b}
+.lib-bh small,.lib-bh b{display:block}.lib-bh b{font:800 .86rem/1.3 var(--alpf)}.lib-bh strong{font-weight:800}
+.htv-lib .alp-me{background:var(--libg);margin:0 -10px;padding-left:10px;padding-right:10px}
+.htv-lib .alp-me .alp-cand small{letter-spacing:.04em}
+.htv-lib .lib-mini{background:#fff;width:24px;padding:2px;border-radius:2px}
+.htv-lib .htvmv button:hover:not(:disabled),.htv-lib .htvft button:hover:not(:disabled){border-color:var(--r);color:var(--r)}
+.htv-lib .lib-top{box-sizing:border-box}
+.htv-lib .alp-ballot{box-sizing:border-box}
+.lib-how{position:relative}
+.lib-ico{position:static;display:block;width:34px;margin:0 0 4px;color:#fff;opacity:.95}
+.htv-lib .alp-mid{display:flex;align-items:flex-end;height:200px;padding:0}
+.htv-lib .alp-photo.lib-photo{width:50%;height:200px;margin:0;align-self:stretch}
+.htv-lib .lib-photo img{width:100%;height:200px;object-fit:cover;object-position:50% 18%;clip-path:none;-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent),linear-gradient(#000 75%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#000 70%,transparent),linear-gradient(#000 75%,transparent);mask-composite:intersect}
+.htv-lib .lib-step{position:absolute;right:auto;left:44%;bottom:auto;top:50%;transform:translateY(-50%);max-width:none;width:44%}
+.lib-ico{width:28px;margin:0 0 2px}

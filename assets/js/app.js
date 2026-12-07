@@ -3916,16 +3916,36 @@ function htvAlp(e,c,moved){const L=S.ldr.Labor||'Anthony Albanese',rec=DATA.lead
     <div class="alp-foot"><label class="htvf"><span>Labor voters who follow the card <b>${Math.round(c.f*100)}%</b></span><input type="range" min="0" max="1" step="0.05" value="${c.f}" data-f aria-label="Share of Labor voters who follow the card"></label>
       <div class="htvft"><button type="button" class="htvrs" ${htvEdited(e)?'':'disabled'}>Reset</button><button type="button" class="htvrn">Random order</button></div></div>
     <p class="alp-auth">Sandbox card for this simulation · not an official Labor how-to-vote card</p></div>`;}
+// Coalition card, styled after a Victorian Liberal card: blue backdrop, the candidate's name in big white capitals, "How to vote Liberal in <seat>" with a
+// ballot-box icon, a yellow arrow "Step 1" tag and a pale green ballot panel. Same blocks and sizes as the Labor card so the two line up.
+const HTV_BOXSVG='<svg viewBox="0 0 48 40" aria-hidden="true"><path d="M4 20h40v18H4z M4 20l6-8h28l6 8 M18 6l12-4 4 12-12 4z M15 26h18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>';
+function htvLib(e,c,moved){const L=S.ldr.Coalition||'Angus Taylor',rec=DATA.leaders.find(l=>l.name===L&&l.party==='Coalition'),seat=rec&&rec.seat&&!/Senat/.test(rec.seat)?rec.seat.replace(/\s*\(.*\)$/,''):'',
+    nat=DATA.leaders.some(l=>l.party==='Nationals'&&l.name===L),pn=nat?'Nationals':'Liberal',pic=phOf(L)||(window.CARD_ART&&CARD_ART[L]&&CARD_ART[L].src),ppos='',
+    sur=L.split(' ').slice(-1)[0].toUpperCase(),giv=L.split(' ').slice(0,-1).join(' ');
+  const row=j=>{if(j===e)return `<li class="alp-me"><span class="alp-box">1</span><span class="alp-cand"><b>${sur}</b>, ${giv}<small>${pn.toUpperCase()}</small></span><img class="alp-mini lib-mini" src="assets/img/logo-lib.png" alt=""></li>`;
+    const k=c.o.indexOf(j);return `<li style="--qc:${htvCol(j)}"><span class="alp-box">${k+2}</span><span class="alp-cand">${HTV_BN[j]}</span><span class="htvmv"><button type="button" data-mv="-1" data-k="${k}" ${k===0?'disabled':''} aria-label="Give ${htvName(j)} a higher preference">▲</button><button type="button" data-mv="1" data-k="${k}" ${k===c.o.length-1?'disabled':''} aria-label="Give ${htvName(j)} a lower preference">▼</button></span></li>`;};
+  return `<div class="htvcard htv-alp htv-lib" role="tabpanel" aria-label="Coalition how-to-vote card">
+    <div class="alp-top lib-top"><h3 class="lib-name"><span>${giv.toUpperCase()}</span>${sur}</h3>
+      <div class="lib-how"><span class="lib-ico">${HTV_BOXSVG}</span><span>How to vote<br>${pn} in</span><b>${seat||'Your Electorate'}</b></div></div>
+    <div class="alp-mid">${pic?`<div class="alp-photo lib-photo"><img src="${pic}" alt=""></div>`:''}<div class="alp-step lib-step"><b>Step 1.</b><small>Start here and number <em>every box</em>.</small></div></div>
+    <div class="alp-ballot lib-ballot"><p class="lib-bh"><small>(Green ballot paper)</small><b>You must number every box.</b><small>Electoral Division of <strong>${seat||'Your Electorate'}</strong></small></p><ol>${HTV_BALLOT.map(row).join('')}</ol></div>
+    <div class="alp-foot"><label class="htvf"><span>Coalition voters who follow the card <b>${Math.round(c.f*100)}%</b></span><input type="range" min="0" max="1" step="0.05" value="${c.f}" data-f aria-label="Share of Coalition voters who follow the card"></label>
+      <div class="htvft"><button type="button" class="htvrs" ${htvEdited(e)?'':'disabled'}>Reset</button><button type="button" class="htvrn">Random order</button></div></div>
+    <p class="alp-auth">Sandbox card for this simulation · not an official Liberal how-to-vote card</p></div>`;}
 function htvRender(){const box=$('htv');if(!box||!HTV_D)return;
   const bar=`<div class="htvbar" role="tablist" aria-label="Party how-to-vote cards">${HTV_G.filter(([j])=>j<4).map(([j,n])=>`<button type="button" role="tab" class="htvtab${htvEdited(j)?' ed':''}" data-e="${j}" aria-selected="${HTV_SEL===j}" style="--pc:${htvCol(j)}"><i></i>${n}</button>`).join('')}</div>`;
   let card='';
   if(HTV_SEL!=null){const e=HTV_SEL,c=htvCard(e),moved=c.o.join()!==HTV_D[e].join();
-    if(e===0)card=htvAlp(e,c,moved);else card=`<div class="htvcard" style="--pc:${htvCol(e)}" role="tabpanel">
+    if(e===0)card=htvAlp(e,c,moved);else if(e===1)card=htvLib(e,c,moved);else card=`<div class="htvcard" style="--pc:${htvCol(e)}" role="tabpanel">
       <div class="htvhd"><span class="htvk">How to Vote</span><b>${htvName(e)}</b></div>
       <ol class="htvlist"><li class="htv1"><span class="htvn">1</span><span class="htvp">${htvName(e)}</span></li>${c.o.map((j,k)=>`<li style="--qc:${htvCol(j)}"><span class="htvn">${k+2}</span><span class="htvp">${htvName(j)}</span><span class="htvmv"><button type="button" data-mv="-1" data-k="${k}" ${k===0?'disabled':''} aria-label="Move ${htvName(j)} up">▲</button><button type="button" data-mv="1" data-k="${k}" ${k===c.o.length-1?'disabled':''} aria-label="Move ${htvName(j)} down">▼</button></span></li>`).join('')}</ol>
       <label class="htvf"><span>Voters who follow the card <b>${Math.round(c.f*100)}%</b></span><input type="range" min="0" max="1" step="0.05" value="${c.f}" data-f aria-label="Share of ${htvName(e)} voters who follow the card"></label>
       <div class="htvft"><button type="button" class="htvrs" ${htvEdited(e)?'':'disabled'}>Reset</button><button type="button" class="htvrn">Random order</button></div></div>`;}
-  htvMorph(box,bar+card);}
+  htvMorph(box,bar+card);
+  // Keep the Coalition card the same shape as Labor's: measure a hidden Labor card at the same width and match its header and ballot heights.
+  if(HTV_SEL===1){const lib=box.querySelector('.htv-lib');if(lib){const m=document.createElement('div');m.style.cssText=`position:absolute;visibility:hidden;left:-9999px;width:${lib.offsetWidth}px`;
+    m.innerHTML=htvAlp(0,htvCard(0),false);box.appendChild(m);
+    [['.alp-top'],['.alp-ballot']].forEach(([q])=>{const h=m.querySelector(q).offsetHeight,t=lib.querySelector(q);t.style.minHeight='';if(t.offsetHeight<h)t.style.minHeight=h+'px';});m.remove();}}}
 // Patch the existing card in place instead of rebuilding it, so the photo, logos and slider don't reload or flicker when a number changes.
 function htvMorph(box,html){const t=document.createElement('div');t.innerHTML=html;
   const same=(a,b)=>a.nodeType===b.nodeType&&(a.nodeType!==1||a.tagName===b.tagName);
