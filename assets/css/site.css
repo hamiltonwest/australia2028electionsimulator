@@ -2144,3 +2144,6 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 @supports (text-box: trim-both cap alphabetic){
   .htv-alp .alp-pill{line-height:1;text-box:trim-both cap alphabetic;padding:7px 13.5px 7px 16.5px}
 }
+/* Labor masthead type, matched to the printed card: geometric heavy name in title case with tight tracking, light seat line close beneath */
+.htv-alp:not(.htv-lib) .alp-name{margin:9px 0 0;font:800 1.72rem/1 "Montserrat","Avenir Next","Proxima Nova","Helvetica Neue",Arial,sans-serif;letter-spacing:-.025em}
+.htv-alp:not(.htv-lib) .alp-sub{margin:3px 0 0;font:400 1.08rem/1.1 "Montserrat","Avenir Next","Proxima Nova","Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em}
