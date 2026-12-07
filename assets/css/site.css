@@ -2310,3 +2310,8 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .ldkey2 .wide ul{flex-direction:row;flex-wrap:wrap;gap:5px 16px}
 .ldkey2 li{display:flex;align-items:center;gap:8px}
 .ldkey2 i{width:12px;height:12px;border-radius:2px;background:var(--fc);flex:none}
+/* Party Leaders is no longer a drop-down: the tiles start straight under the faction key */
+#g-ldr>summary{display:none}
+.ldrcol #g-ldr,#g-ldr.grp{border-top:0;padding-top:0;margin-top:0}
+#g-ldr>.stack,#g-ldr>#leaders{margin-top:0}
+#g-ldr{margin-top:-6px!important}
