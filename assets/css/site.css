@@ -1916,3 +1916,4 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .htv-lib{position:relative}
 .lib-hero.hp .lib-hero-img{bottom:-80px;transform:translateY(calc(25.06% - 80px));-webkit-mask-image:linear-gradient(to top,transparent 0,transparent calc(25.06% - 60px),#000 calc(25.06% + 10px));mask-image:linear-gradient(to top,transparent 0,transparent calc(25.06% - 60px),#000 calc(25.06% + 10px))}
 .lib-hero.hp::before{background:linear-gradient(180deg,rgba(24,70,158,1) 0%,rgba(26,74,160,.9) 18%,rgba(28,79,160,.55) 34%,rgba(28,79,160,.18) 50%,rgba(28,79,160,0) 62%,rgba(28,79,160,0) 100%)}
+.lib-hero.hp .lib-hero-img{transform:translateY(calc(25.06% - 68px))}
