@@ -45,7 +45,7 @@ DATA.leaders.push(...[{"party": "Labor", "name": "Stephen Conroy", "seat": "Gell
   {"party": "Australian Democrats", "name": "Leonie Green", "seat": "Not in Parliament", "d": [0, 0, 0, 0, 0], "sel": true, "rk": 124}]);
 window.LABOR_SPLIT.install(DATA);
 const DLPI=window.LABOR_SPLIT.group;
-const D = ENGINE.prepare(DATA); ENGINE.calibrate(D);
+const D = ENGINE.prepare(DATA); if(window.FLOWS2025)D.seats.forEach(s=>{const f=FLOWS2025[s.n==="O'Donoghue"?'Grey':s.n];if(f&&f.lf)s.lf=f.lf;}); ENGINE.calibrate(D);
 const P = DATA.groups;              // every party that stood in 2025: 0 ALP 1 COA 2 GRN 3 ON 4 IND, then minor parties
 const NG = P.length, CG = DATA.colG;
 const NATI = P.findIndex(g=>g.ab==='NAT');
@@ -933,6 +933,24 @@ function dopHTML(s){
     steps+=`<li><div class="cchd"><span class="ccn">${k+2}</span><span><b style="color:${cl(ex)}">${nm(ex)}</b> excluded (${fmt(pile)} votes)</span><small>${g.map(([v,j])=>`${nm(j)} +${fmt(v)}`).join(' · ')}</small></div>${bar(tot)}</li>`;});
   return `<div class="bars ccount dopreal"><strong>How 2025 Actually Went</strong>${rsank}${chips?`<ul class="dopflags">${chips}</ul>`:''}<details class="ccsteps"><summary>The Real Count, Step by Step</summary><ol>${steps}</ol></details></div>`;
 }
+// where each other candidate's votes ended up between the final two in 2025, seat-wide and the spread across booths (AEC flow of preferences by polling place)
+const PFWPTY={FFPA:'Family First',CYA:'Trumpet of Patriots',HMP:'Legalise Cannabis',LTP:'Libertarian',GRPF:'People First',AJP:'Animal Justice',AUC:'Australian Christians',ASP:'Shooters, Fishers and Farmers',VNS:'Victorian Socialists',CEC:'Citizens Party',SAL:'Socialist Alliance',SOPA:'Sustainable Australia',IAP:'Indigenous-Aboriginal',IMO:'Independent',GAP:'Great Australian',AUD:'Australian Democrats'};
+function pfwHTML(s){
+  const f=window.FLOWS2025&&FLOWS2025[DOPKEY(s.n)];if(!f||!f.p.length)return '';
+  const q=window.DOP2025&&DOP2025[DOPKEY(s.n)],nm=(sur,ab)=>{const k=sur.toLowerCase().replace(/[^a-z]/g,''),c=q&&q.c.find(c=>c[0].toLowerCase().replace(/[^a-z]/g,'')===k);return c?c[0]:sur;};
+  const ty=ab=>PFWPTY[ab]||DOPPTY(ab),[A,B]=f.f,ca=DOPCOL(A[1]),cb=DOPCOL(B[1]),pc=v=>(v/10).toFixed(0)+'%';
+  const rows=f.p.map(([sur,ab,n,sh,lo,hi,nb])=>`<li><div class="pfw-who"><b style="color:${DOPCOL(ab)}">${nm(sur,ab)}</b><small>${ty(ab)} · ${n.toLocaleString('en-AU')}</small></div>
+    <div class="pfw-bar" role="img" aria-label="${pc(sh)} to ${nm(A[0],A[1])}, ${pc(1000-sh)} to ${nm(B[0],B[1])}"><i style="width:${sh/10}%;background:${ca}"></i><i style="background:${cb}"></i>${lo!=null&&nb>=3?`<em style="left:${lo/10}%;width:${Math.max(0.6,(hi-lo)/10)}%"></em>`:''}</div>
+    <div class="pfw-n"><span style="color:${ca}">${pc(sh)}</span><span style="color:${cb}">${pc(1000-sh)}</span></div></li>`).join('');
+  let lean='';
+  if(f.lf){const bits=[];const[g,o]=f.lf;
+    if(g!=null&&Math.abs(g)>=15)bits.push(`Greens preferences favoured Labor ${(Math.abs(g)/10).toFixed(1)} points ${g>0?'more':'less'} than across the country`);
+    if(o!=null&&Math.abs(o)>=15)bits.push(`One Nation preferences favoured the Coalition ${(Math.abs(o)/10).toFixed(1)} points ${o>0?'more':'less'}`);
+    if(bits.length)lean=`<p class="status pfw-lean">${bits.join('; ')}. The forecast carries half of this local lean into 2028.</p>`;}
+  return `<div class="bars pfw"><strong>Where Preferences Went in 2025</strong>
+    <div class="pfw-key"><span><i style="background:${ca}"></i>${nm(A[0],A[1])} <small>${DOPPTY(A[1])}</small></span><span>${nm(B[0],B[1])} <small>${DOPPTY(B[1])}</small><i style="background:${cb}"></i></span></div>
+    <ul class="pfw-list">${rows}</ul>
+    <p class="status pfw-note">Each candidate’s votes followed to the final two. The faint band marks the range across booths with 20 or more of their preferences.</p>${lean}</div>`;}
 function vtHTML(s){
   const q=window.DOP2025&&DOP2025[DOPKEY(s.n)],d=window.VT2025&&COUNTNIGHT.seatOf(VT2025,s.n);if(!q||!d)return '';
   const fmt=v=>v.toLocaleString('en-AU'),tot=c=>c.slice(2).reduce((x,y)=>x+y,0),find=j=>d.c.find(c=>tot(c)===q.f[j]&&c[0].toLowerCase()===q.c[j][0].toLowerCase())||d.c.find(c=>tot(c)===q.f[j]);
@@ -1100,7 +1118,7 @@ function countHTML(i){
     const g=x.gain.map((v,j)=>[v,j]).filter(y=>y[0]>0.05).sort((p,q)=>q[0]-p[0]);
     h+=`<li><div class="cchd"><span class="ccn">${k+1}</span><span><b style="color:${cl(x.ex)}">${nm(x.ex)}</b> excluded (${x.pile.toFixed(1)})</span><small>${g.map(([v,j])=>`${nm(j)} +${v.toFixed(1)}`).join(' · ')}</small></div>${bar(x.t)}</li>`;});
   h+='</ol></details></div>';
-  return `<div class="ccpair">${h}${dopHTML(s)}</div>`+vtHTML(s);}
+  return `<div class="ccpair">${h}${dopHTML(s)}</div>`+pfwHTML(s)+vtHTML(s);}
 let CMP=-1;
 function cmpHTML(a,b){const S_=[a,b].map(i=>{const s=D.seats[i],M=seatMargin(i),g=grpV(R.base[i],s),w=R.likely[i];return {i,s,M,g,w,mem:HELDBY[s.n]||s.mem||'—'};});
   const cell=f=>S_.map(x=>`<td>${f(x)}</td>`).join('');

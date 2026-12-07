@@ -321,7 +321,12 @@
     const RG = S.regFlows === false ? {} : { 'Inner Metro': [0.04, 0.05, -0.06], 'Outer Metro': [0, -0.015, -0.02], 'Provincial': [0.015, -0.01, 0.03], 'Rural': [-0.01, -0.01, 0.06] };
     const cl = v => Math.min(0.97, Math.max(0.03, v)), on0 = D.MC[3][1] / (D.MC[3][0] + D.MC[3][1]), g0 = D.MC[2][0] / (D.MC[2][0] + D.MC[2][1] + D.MC[2][3]);
     const DV = {}; Object.entries(RG).forEach(([k, a]) => { DV[k] = adjustFlows(D, { onCoa: cl(on0 + a[0]), grnAlp: cl(g0 + a[1]), lg: D.lgShift || 0 }); });
-    const Dof = s => DV[s.rg] || D, dON = s => (RG[s.rg] ? RG[s.rg][2] : 0);
+    // each seat's own lean from the AEC's 2025 flow of preferences by polling place (s.lf, Labor v Coalition finals only), given half weight
+    // against the seat-type figure: it cuts the 2025 final-count error in those seats from 0.93 to 0.76 points, but one election may overstate how local it is
+    const SLW = 0.5, DSL = S.regFlows === false || S.seatFlows === false || S.historicalYear ? null : D.seats.map(s => { if (!s.lf) return null; const r = RG[s.rg] || [0, 0];
+      const on = s.lf[1] == null ? r[0] : (1 - SLW) * r[0] + SLW * s.lf[1] / 1000, g = s.lf[0] == null ? r[1] : (1 - SLW) * r[1] + SLW * s.lf[0] / 1000;
+      return adjustFlows(D, { onCoa: cl(on0 + on), grnAlp: cl(g0 + g), lg: D.lgShift || 0 }); });
+    const Dof = s => (DSL && DSL[s.i]) || DV[s.rg] || D, dON = s => (RG[s.rg] ? RG[s.rg][2] : 0);
     const tf = Math.min(1.5, Math.max(0.6, Math.sqrt((Math.max(0, S.days) + 90) / 455)));
     const N = D.seats.length, NG = D.NG, G = D.colG, wins = new Array(N).fill(0).map(() => new Array(NG).fill(0));
     const NATG = D.groups ? D.groups.findIndex(g => g.ab === 'NAT') : -1, SPL = !!S.split && NATG >= 0;
@@ -428,20 +433,25 @@
     const fl0 = { coaON: S.coaON, dCoa: 0, dLG: D.lgShift || 0 };
     const margin = [];
     const seatCounts = [];
+    // the seat calibration already carries each seat's 2025 result, so the local lean must not move today's margin a second time:
+    // take out the difference it makes at the calibration primaries, leaving only how the seat responds as the vote moves
+    const OFF = D.seats.map((s, i) => { if (!DSL || !DSL[s.i] || S.laborSplit) return s.off; const f = { ...fl0, coaON: cl(fl0.coaON + dON(s)) };
+      const a = count(s.p, s.lead, s.k, DV[s.rg] || D, f, split[i], lcOf(s)), b = count(s.p, s.lead, s.k, DSL[s.i], f, split[i], lcOf(s));
+      return a.key === s.key && b.key === s.key ? s.off + a.share - b.share : s.off; });
     const central = D.seats.map((s, i) => {
       const p = base[i], args = [p, s.lead, s.k, Dof(s), { ...fl0, coaON: cl(fl0.coaON + dON(s)) }, split[i], lcOf(s)];
       const raw = count(...args);
       let bias;
       // Fit the seat calibration through real transfers. Only accept a fit from
       // the calibrated pairing; retain the nearest attainable count on a boundary.
-      if (!S.laborSplit && raw.key === s.key && Math.abs(s.off) > 0.00001) {
-        const target = Math.min(1, Math.max(0, raw.share + s.off));
-        let error = Math.abs(raw.share - target), low = s.off > 0 ? 0 : -12, high = s.off > 0 ? 12 : 0;
+      if (!S.laborSplit && raw.key === s.key && Math.abs(OFF[i]) > 0.00001) {
+        const target = Math.min(1, Math.max(0, raw.share + OFF[i]));
+        let error = Math.abs(raw.share - target), low = OFF[i] > 0 ? 0 : -12, high = OFF[i] > 0 ? 12 : 0;
         for (let n = 0; n < 16 && error > 0.00001; n++) {
           const mid = (low + high) / 2, candidateBias = { candidate: raw.hi, weight: Math.exp(mid) };
           const trial = count(...args, null, candidateBias);
           if (trial.key !== raw.key) {
-            if (s.off > 0) high = mid; else low = mid;
+            if (OFF[i] > 0) high = mid; else low = mid;
             continue;
           }
           const distance = Math.abs(trial.share - target);
@@ -486,7 +496,7 @@
         const ps = p.reduce((a, b) => a + b, 0) || 1, wv = s.fv / fvT / ps;
         natT[0] += p[0] * wv; natT[1] += (p[1] + p[2]) * wv; natT[2] += p[3] * wv; natT[3] += p[4] * wv; for (let j = 5; j < p.length; j++) natT[4] += p[j] * wv;
         for (let j = 0; j < p.length; j++) natG[G[j]] += p[j] * wv;
-        let sh = !S.laborSplit && c.key === s.key ? c.share + s.off : c.share;
+        let sh = !S.laborSplit && c.key === s.key ? c.share + OFF[i] : c.share;
         sh += R.n() * 0.028 * m * lsd[i] * (c.key === 12 ? 1 : 0.6);
         const w = S.called && S.called[i] != null ? S.called[i] : grp(s, c, sh > 0.5 ? c.hi : c.lo, p);   // seats called on election night are fixed
         wins[i][w]++; seats[w]++;
