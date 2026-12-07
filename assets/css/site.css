@@ -2191,3 +2191,4 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .htv-alp .alp-ballot.alp-bal2{padding-top:6px}
 .alp-bal2 li{padding:2px 0}
 .htv-alp .alp-ballot.alp-bal2{padding-bottom:10px}
+.htv-alp:not(.htv-lib) .alp-ballot.alp-bal2{border-top:0;padding-top:11px}
