@@ -1826,3 +1826,4 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .alp-auth{margin:0;padding:7px 12px 8px;font:.6rem/1.3 var(--alpf);color:rgba(255,255,255,.85);text-align:center}
 .htv-alp .htvf>span{font-family:var(--alpf)}
 .htv-alp .htvf b{font:800 1rem/1 var(--alpf)}.htv-alp .htvf small,.htv-alp .htvft small{font-family:var(--alpf)}.htv-alp .htvrs{font-family:var(--alpf);letter-spacing:0}
+.alp-photo.wide{width:64%;margin-left:-12px}.alp-photo.wide img{height:168px;border-radius:0 4px 0 0}.alp-photo.wide+.alp-step{width:48%;margin-left:-12%;z-index:1}
