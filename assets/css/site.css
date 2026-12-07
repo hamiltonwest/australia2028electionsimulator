@@ -1744,3 +1744,6 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .pfw-n{display:flex;gap:10px;font:700 .95rem/1 var(--display);font-variant-numeric:tabular-nums;min-width:84px;justify-content:flex-end}
 .pfw-note{margin:8px 0 0}.pfw-lean{margin:4px 0 0;font-style:italic}
 @container (max-width:520px){.pfw-list li{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}.pfw-bar{grid-column:1/-1;grid-row:2}}
+
+.vtt2 .vtp{display:block;margin-top:3px;font:.66rem/1.2 var(--mono);letter-spacing:.02em;color:var(--muted);font-variant-numeric:tabular-nums}
+@container (max-width:520px){.vtt2 .vtd{display:none}.vtt2 .vtp{font-size:.62rem}}
