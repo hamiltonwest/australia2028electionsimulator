@@ -1631,7 +1631,15 @@ function renderArticle(){
   const singlePic=pic;
   const boxPic=j=>alliance&&j===allianceGroup?`<div class="portrait alliance-portrait" role="img" aria-label="${ld(2)} and ${ld(allianceGroup)}"><span><img src="${photoOf(2)}" alt=""></span><span><img src="${photoOf(allianceGroup)}" alt=""></span></div>`:singlePic(j);
   const boxLeader=j=>alliance&&j===allianceGroup?`${wLeader(2)}<br>&amp; ${wLeader(j)}`:wLeader(j);
-  const boxSeat=j=>alliance&&j===allianceGroup?`${wSeat(2)}<br>${wSeat(j)}`:wSeat(j);
+  // the state or territory flag goes after the seat, as on Wikipedia
+  const stFlag=h=>{const t=h.replace(/<[^>]*>/g,'');let k=(t.match(/\((NSW|Vic|Qld|SA|WA|Tas|ACT|NT)\b/)||[])[1];
+    if(!k){const e=Object.entries({'New South Wales':'nsw','Victoria':'vic','Queensland':'qld','South Australia':'sa','Western Australia':'wa','Tasmania':'tas','Australian Capital Territory':'act','Northern Territory':'nt'}).find(([nm])=>t.startsWith(nm));k=e&&e[0];if(e)k=e[1];}
+    else k=k.toLowerCase();
+    if(!k||!/^(nsw|vic|qld|sa|wa|tas|act|nt)$/.test(k))return h;
+    const img=`&nbsp;<img class="wflag" src="assets/img/flags/${k}.png" alt="" width="23" height="12">`,i=h.search(/<br>|<span class="ibnote"/);
+    const cut=i<0?h.length:i,head=h.slice(0,cut),q=head.lastIndexOf('(');
+    return (q<0?head+img:head.slice(0,q).replace(/\s+$/,'')+(/^\((NSW|Vic|Qld|SA|WA|Tas|ACT|NT)\)/.test(head.slice(q))?'<br>':' ')+'<span class="wnw">'+head.slice(q)+img+'</span>')+h.slice(cut);};
+  const boxSeat=j=>alliance&&j===allianceGroup?`${stFlag(wSeat(2))}<br>${stFlag(wSeat(j))}`:stFlag(wSeat(j));
   // two-party preferred for the two biggest parties (the contest the two-party figures describe); swing only where 2025 had the same contest (Labor v Coalition)
   const tppTm=tppTeams(),tppA=(tppTm[0]===0&&tppTm[1]===1&&!isLaborSplit()?twoPP().a:tppPair(tppTm[0],tppTm[1]))*100;
   // Wikipedia's {{increase}}/{{decrease}}/{{steady}} icons: 11px images, the figure after them stays in the text colour
@@ -1652,11 +1660,11 @@ function renderArticle(){
     ['Swing',(j,k)=>isLaborSplit()&&j===DLPI?'<i>New party</i>':wsw(boxVote(nat,j)-boxVote(DATA.prim25,j),k===0)],
     [lk('TPP','Two-party-preferred vote'),j=>tppCell(j,false)],[`${lk('TPP','Two-party-preferred vote')} swing`,(j,k)=>tppCell(j,true,k===0)]];
   // one table holds every party, in groups of n separated by a rule, as Template:Infobox election does
-  const ptab=(groups,n,cls)=>`<tr class="${cls}"><td colspan="2" class="wfull"><table class="wpp"><tbody>${groups.map((g,gi)=>{
+  const ptab=(groups,n,cls)=>{const LW=n===2?27:25,CW=((100-LW)/n).toFixed(3);return `<tr class="${cls}"><td colspan="2" class="wfull"><table class="wpp"><tbody>${groups.map((g,gi)=>{
       const cols=g.concat(new Array(n-g.length).fill(-1)),has=ROWS.length&&g.some(j=>j===tppTm[0]||j===tppTm[1]);
       return (gi?`<tr><td colspan="${n+1}"><hr></td></tr>`:'')
-      +`<tr><td></td>${cols.map(j=>j<0?'<td></td>':`<td class="wpic" style="border-bottom:6px solid ${j===4?'#888888':alliance&&j===allianceGroup?allianceColour:col(j)}">${boxPic(j)}</td>`).join('')}</tr>`
-      +ROWS.filter(([lab])=>!/TPP/.test(lab)||(has&&!isLaborSplit()&&(!/swing/.test(lab)||tppSwingOK))).map(([lab,f])=>`<tr><th>${lab}</th>${cols.map((j,k)=>j<0?'<td></td>':`<td>${f(j,gi===0?k:-1)}</td>`).join('')}</tr>`).join('');}).join('')}</tbody></table></td></tr>`;
+      +`<tr><td style="width:${LW}%"></td>${cols.map(j=>j<0?`<td style="width:${CW}%"></td>`:`<td class="wpic" style="width:${CW}%;border-bottom:6px solid ${j===4?'#888888':alliance&&j===allianceGroup?allianceColour:col(j)}">${boxPic(j)}</td>`).join('')}</tr>`
+      +ROWS.filter(([lab])=>!/TPP/.test(lab)||(has&&!isLaborSplit()&&(!/swing/.test(lab)||tppSwingOK))).map(([lab,f])=>`<tr><th>${lab}</th>${cols.map((j,k)=>j<0?'<td></td>':`<td>${f(j,gi===0?k:-1)}</td>`).join('')}</tr>`).join('');}).join('')}</tbody></table></td></tr>`;}
   // columns follow the projection: most projected seats first (ties: projected vote), any party winning a seat or
   // holding one now is shown, independents always last
   const shown=P.map((_,j)=>j).filter(j=>j!==4&&(!alliance||j!==2)&&(j<4||c[j]>0||DATA.current[j]>0));
@@ -4121,13 +4129,15 @@ const WPIB_CSS=`
 .wpib .wmem>div:first-child{float:left;padding-right:.5em}
 .wpib .wmem>div:last-child{float:right;padding-left:.5em}
 .wpib .wtri{width:11px;height:11px;vertical-align:middle;display:inline-block}
-.wpib table.wpp{background:transparent;color:inherit;width:100%;border-collapse:separate;border-spacing:2px;margin:0;font-size:inherit}
+.wpib table.wpp{table-layout:fixed;background:transparent;color:inherit;width:100%;border-collapse:separate;border-spacing:2px;margin:0;font-size:inherit}
 .wpib .wpp th{width:75px;text-align:left;white-space:nowrap}
 .wpib .wpp td{width:75px;text-align:center}
 .wpib .wpp td.wpic{padding:1px 0}
 .wpib .wpicos{white-space:nowrap}
 .wpib .wpico{height:20px;width:auto;margin:-6px 0 -6px 3px;vertical-align:middle;position:relative;top:-1px}
 .wpib .wpico:first-child{margin-left:2px}
+.wpib .wnw{white-space:nowrap}
+.wpib .wflag{height:12px;width:23px;vertical-align:-1px;margin:0;border:0}
 .wpib .wpico.lib{height:16px;margin-top:-4px;margin-bottom:-4px}
 .wpib .wpico.xen{height:16px;margin-top:-4px;margin-bottom:-4px}
 .wpib .wpico.dlp{height:12px;margin-top:-4px;margin-bottom:-4px}
@@ -4196,7 +4206,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ib
     await Promise.all([...clone.querySelectorAll('img')].map(async im=>{try{im.setAttribute('src',await toData(im.getAttribute('src')));}catch(e){}im.removeAttribute('loading');}));
     clone.querySelectorAll('a').forEach(a=>a.removeAttribute('href'));clone.querySelectorAll('[title]').forEach(e=>e.removeAttribute('title'));
     const vars='--ib-bg:#f8f9fa;--ib-line:#a2a9b1;--ib-ink:#202122;--ib-link:#3366cc;--ib-head:#eaecf0';
-    const wrap=document.createElement('div');wrap.style.cssText=`display:inline-block;background:#fff;padding:8px;${vars}`;clone.style.width='auto';wrap.appendChild(clone);
+    const wrap=document.createElement('div');wrap.style.cssText=`display:inline-block;background:#fff;padding:8px;${vars}`;clone.style.width='479px';wrap.appendChild(clone);
     const host=document.createElement('div');host.style.cssText='position:fixed;left:-9999px;top:0';const sh=host.attachShadow({mode:'open'});const st=document.createElement('style');st.textContent=WPIB_CSS;sh.append(st,wrap);document.body.appendChild(host);
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
     const rc=wrap.getBoundingClientRect(),W=Math.ceil(rc.width),H=Math.ceil(rc.height);
