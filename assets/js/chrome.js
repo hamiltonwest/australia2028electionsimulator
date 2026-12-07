@@ -94,6 +94,7 @@
     states: 'Each state’s seats, coloured by their most likely winner, with the state totals.',
     pendulum: 'Every seat ranked by how much the winner leads by after preferences. A uniform swing knocks over every seat below that margin.',
     senate: '40 of the 76 senators are elected in 2028 (6 per state, 2 per territory); the rest continue. 39 seats control the chamber.',
+    htv: 'The card each party hands out at the booth, ranking the other parties. Change a card’s order or how many of its voters follow it and every seat’s preference flow, and its result, is recalculated. A card you haven’t touched leaves the model unchanged.',
     leaders: 'Changing a party’s leader changes its vote: each leader carries an estimated effect, strongest in their home state.',
     pp: 'Political Power: earned each turn and spent on campaign decisions such as blitzes and drives.',
     unity: 'Caucus unity\nBelow 40: the leaks start.\nBelow 30: your leadership is under threat.',
