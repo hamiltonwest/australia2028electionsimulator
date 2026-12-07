@@ -2238,3 +2238,6 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .htvcard.htv-shuf .alp-ballot ol{animation:htvShuf .5s ease}
 @keyframes htvShuf{0%{transform:none}25%{transform:translateX(-4px) rotate(-.6deg)}55%{transform:translateX(4px) rotate(.6deg)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){#g-htv .htvtab,.htvt-box,.htvt-box path,.htvt-band,.htvt-ed{transition:none}#g-htv .htvtab[aria-selected=true] .htvt-box,.htvcard.htv-in,.htvcard.htv-shuf .alp-ballot ol{animation:none}}
+/* party leader headings: every logo badge the same width, logo centred inside */
+.ldlogo{width:58px;min-width:58px;padding:0;box-sizing:border-box;justify-content:center}
+.ldlogo img{max-width:48px}
