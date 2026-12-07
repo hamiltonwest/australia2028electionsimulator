@@ -1662,7 +1662,7 @@ function renderArticle(){
   const govOv=window.APP&&APP.govOv!=null&&c[APP.govOv]>0&&!REPLAY?APP.govOv:null;
   const govL=R.gov.la+R.gov.lg>=R.gov.ca+R.gov.co, rkP=P.map((_,j)=>j).sort((x,y)=>c[y]-c[x]), govP=formOK()?formOK().pm:govOv!=null?govOv:[0,1,3].includes(rkP[0])||c[rkP[0]]<1?(govL?0:(c[3]>c[1]?3:1)):rkP[0];
   const box=`<div class="qf">
-   <table class="wpib"><caption>${elYear()} Australian federal election</caption><tbody>
+   <table class="wpib"><caption>${elYear()} Australian Federal Election</caption><tbody>
     <tr><td colspan="2" class="wsub">${flag}<hr></td></tr>
     <tr><td colspan="2" class="wsub"><div class="wnav"><div>←&nbsp;${wl('2025','2025 Australian federal election')}</div><div><b>${(LS&&LS.days!=null&&LS.days!==DATA.days)?`${elDate().toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'})}<br>(${S.dd?'Full House and Senate: double dissolution':'House and half-Senate'})`:EL_RANDOM_DATE}</b></div><div><span class="wlk"><i>Next</i></span>&nbsp;→</div></div></td></tr>
     <tr><td colspan="2" class="wsub"><div class="wmem"><div>←&nbsp;${wl('outgoing members','Members of the Australian House of Representatives, 2025–2028')}</div><div><span class="wlk">elected members</span>&nbsp;→</div></div></td></tr>
@@ -4092,7 +4092,7 @@ const WPIB_CSS=`
 .wpib th,.wpib td{padding:1px;vertical-align:top;text-align:left;border:0;background:none;color:inherit;font:inherit;font-weight:inherit;line-height:inherit;white-space:normal}
 .wpib th,.wpib b{font-weight:bold}.wpib i{font-style:italic}
 .wpib a,.wpib .wlk{color:var(--ib-link,#3366cc);text-decoration:none}.wpib a:hover{text-decoration:underline}
-.wpib caption{caption-side:top;font-family:"Linux Libertine","Georgia","Times",serif;font-size:140%;font-weight:normal;line-height:1.3;text-align:center;padding:.3em .2em;color:var(--ib-ink,#202122);background:var(--art-bg,#fff);border:1px solid var(--ib-line,#a2a9b1);border-bottom:0}
+.wpib caption{caption-side:top;font-size:125%;font-weight:bold;text-align:center;padding:.3em .2em;color:var(--ib-ink,#202122);background:var(--art-bg,#fff);border:1px solid var(--ib-line,#a2a9b1);border-bottom:0}
 .wpib hr{display:block;height:1px;background:var(--ib-line,#a2a9b1);border:0;margin:.2em 0;padding:0}
 .wpib p{margin:.4em 0 .5em}
 .wpib .wsub{text-align:center;line-height:130%}
