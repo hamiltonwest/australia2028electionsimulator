@@ -4161,11 +4161,20 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ib
     const wrap=document.createElement('div');wrap.style.cssText=`display:inline-block;background:#fff;padding:8px;${vars}`;clone.style.width='auto';wrap.appendChild(clone);
     const host=document.createElement('div');host.style.cssText='position:fixed;left:-9999px;top:0';const sh=host.attachShadow({mode:'open'});const st=document.createElement('style');st.textContent=WPIB_CSS;sh.append(st,wrap);document.body.appendChild(host);
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-    const rc=wrap.getBoundingClientRect(),W=Math.ceil(rc.width),H=Math.ceil(rc.height);host.remove();
+    const rc=wrap.getBoundingClientRect(),W=Math.ceil(rc.width),H=Math.ceil(rc.height);
+    // where each portrait sits, so it can be painted straight onto the canvas (Safari can leave a picture blank
+    // when it rasterises the page before that picture has decoded)
+    const shots=[...wrap.querySelectorAll('.portrait img')].map(im=>{const r=im.getBoundingClientRect();return {src:im.getAttribute('src'),logo:im.hasAttribute('data-logo'),x:r.left-rc.left,y:r.top-rc.top,w:r.width,h:r.height};});
+    host.remove();
     const xml=new XMLSerializer().serializeToString(wrap);
     const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>${WPIB_CSS.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</style>${xml}</div></foreignObject></svg>`;
     const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});
     const k=3,cv=document.createElement('canvas');cv.width=W*k;cv.height=H*k;const x=cv.getContext('2d');x.scale(k,k);x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(img,0,0);
+    for(const p of shots){try{const im=new Image();im.src=p.src;await im.decode();const iw=im.naturalWidth,ih=im.naturalHeight;if(!iw||!ih)continue;
+      x.save();x.beginPath();x.rect(p.x,p.y,p.w,p.h);x.clip();
+      if(p.logo){x.fillStyle='#f8f9fa';x.fillRect(p.x,p.y,p.w,p.h);const bw=p.w-16,bh=p.h-40,k=Math.min(bw/iw,bh/ih),dw=iw*k,dh=ih*k;x.drawImage(im,p.x+(p.w-dw)/2,p.y+(p.h-dh)/2,dw,dh);}
+      else{const k=Math.max(p.w/iw,p.h/ih),dw=iw*k,dh=ih*k;x.drawImage(im,p.x+(p.w-dw)*0.5,p.y+(p.h-dh)*0.2,dw,dh);}
+      x.restore();}catch(e){}}
     const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='2028-election-infobox.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
   }catch(e){console.error(e);b.textContent='Download failed';setTimeout(()=>{b.textContent=old;b.disabled=false;},2500);return;}
   b.textContent=old;b.disabled=false;});
