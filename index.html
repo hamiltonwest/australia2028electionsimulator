@@ -193,8 +193,12 @@
   <div class="main">
     <aside class="panel controls ldrcol" aria-labelledby="h-ldr">
       <div><div class="kicker">The contenders</div><h2 id="h-ldr" data-ih="leaders">Who Leads Each Party</h2></div>
-      <p class="ldnote">Pick a portrait to change a party’s leader. The line under each shows their faction (the Nationals by state branch); hover for the estimated effect on the vote.</p>
-      <ul class="ldkey" aria-label="Faction colours"><li><i style="--fc:#b3202a"></i>Labor Left</li><li><i style="--fc:#ef7d84"></i>Labor Right</li><li><i style="--fc:#c9a3a6"></i>Unaligned</li><li><i style="--fc:#6a9be0"></i>Moderates</li><li><i style="--fc:#3a72c0"></i>Centre Right</li><li><i style="--fc:#14336a"></i>National Right</li><li><i style="--fc:#2f8a55"></i>NSW Nats</li><li><i style="--fc:#7cbf86"></i>Vic Nats</li><li><i style="--fc:#145c3a"></i>Qld LNP</li></ul>
+      <p class="ldnote">Pick a portrait to change a party’s leader. The stripe under it shows their faction.</p>
+      <div class="ldkey2" role="group" aria-label="Faction colours">
+        <section><h4>Labor</h4><ul><li><i style="--fc:#b3202a"></i>Left</li><li><i style="--fc:#ef7d84"></i>Right</li><li><i style="--fc:#c9a3a6"></i>Unaligned</li></ul></section>
+        <section><h4>Coalition</h4><ul><li><i style="--fc:#6a9be0"></i>Moderates</li><li><i style="--fc:#3a72c0"></i>Centre Right</li><li><i style="--fc:#14336a"></i>National Right</li></ul></section>
+        <section class="wide"><h4>Nationals, by branch</h4><ul><li><i style="--fc:#2f8a55"></i>NSW</li><li><i style="--fc:#7cbf86"></i>Vic</li><li><i style="--fc:#145c3a"></i>Qld LNP</li></ul></section>
+      </div>
       <details class="grp" open id="g-ldr"><summary><span>Party Leaders</span><em class="chg" data-g="ldr"></em></summary>
         <div id="leaders" class="stack"></div></details>
       <details class="grp" open id="g-htv"><summary><span>How-to-Vote Cards</span><em class="chg" data-g="htv"></em></summary>

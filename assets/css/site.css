@@ -2300,3 +2300,13 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 #g-ldr .ldall button{width:100%;margin:0;padding:11px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:700 .72rem/1 var(--body);text-transform:uppercase;letter-spacing:.06em;cursor:pointer;transition:border-color .2s,color .2s,transform .2s,opacity .2s}
 @media (hover:hover){#g-ldr .ldall button:hover:not(:disabled){border-color:var(--ink);transform:translateY(-1px)}}
 #g-ldr .ldall button:disabled{opacity:.4;cursor:default}
+
+/* faction key grouped by party */
+.ldkey2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 2px}
+.ldkey2 section{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:10px 12px}
+.ldkey2 .wide{grid-column:1/-1}
+.ldkey2 h4{margin:0 0 7px;font:700 11px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.ldkey2 ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;font:12px/1.3 var(--mono);color:var(--muted)}
+.ldkey2 .wide ul{flex-direction:row;flex-wrap:wrap;gap:5px 16px}
+.ldkey2 li{display:flex;align-items:center;gap:8px}
+.ldkey2 i{width:12px;height:12px;border-radius:2px;background:var(--fc);flex:none}
