@@ -4143,7 +4143,10 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ib
   try{
     const clone=src.cloneNode(true);clone.classList.add('wpib-desk');
     const os=[...src.querySelectorAll('svg *')],cs=[...clone.querySelectorAll('svg *')];
-    os.forEach((e,k)=>{const c=cs[k];if(!c)return;const st=getComputedStyle(e);['fill','stroke','stroke-width','opacity','fill-opacity'].forEach(p=>{const v=st.getPropertyValue(p);if(v)c.setAttribute(p,v);});});
+    // paint as plain colours: Safari can't resolve CSS variables inside an image, so var(--x) becomes its value
+    const rootCS=getComputedStyle(document.documentElement),plain=v=>{let n=0;while(v&&/var\(/.test(v)&&n++<5)v=v.replace(/var\((--[\w-]+)(?:,([^)]*))?\)/g,(m,k,d)=>rootCS.getPropertyValue(k).trim()||(d||'').trim());return v;};
+    os.forEach((e,k)=>{const c=cs[k];if(!c)return;const st=getComputedStyle(e);['fill','stroke','stroke-width','opacity','fill-opacity'].forEach(p=>{let v=st.getPropertyValue(p);if(!v||/var\(/.test(v))v=plain(e.getAttribute(p)||v);if(v)c.setAttribute(p,v);});c.removeAttribute('style');c.removeAttribute('class');});
+    clone.querySelectorAll('[style*="var("]').forEach(e=>e.setAttribute('style',plain(e.getAttribute('style'))));
     const toData=async u=>{const r=await fetch(u);const bl=await r.blob();return await new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(bl);});};
     await Promise.all([...clone.querySelectorAll('img')].map(async im=>{try{im.setAttribute('src',await toData(im.getAttribute('src')));}catch(e){}im.removeAttribute('loading');}));
     clone.querySelectorAll('a').forEach(a=>a.removeAttribute('href'));clone.querySelectorAll('[title]').forEach(e=>e.removeAttribute('title'));
