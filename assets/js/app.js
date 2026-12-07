@@ -4164,3 +4164,12 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ib
     const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='2028-election-infobox.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
   }catch(e){console.error(e);b.textContent='Download failed';setTimeout(()=>{b.textContent=old;b.disabled=false;},2500);return;}
   b.textContent=old;b.disabled=false;});
+// infobox portraits: keep every leader photo warm in the cache, and retry any image that fails to load (Safari can
+// abort a load when the infobox is redrawn mid-run, leaving an empty frame)
+(function(){const keep=[];const warm=()=>{try{const seen=new Set();Object.values(PHOTO||{}).forEach(u=>{if(typeof u!=='string'||seen.has(u)||!/\.(jpe?g|png|webp)/i.test(u))return;seen.add(u);const im=new Image();im.decoding='async';im.src=u;keep.push(im);});}catch(e){}};
+  (window.requestIdleCallback||(f=>setTimeout(f,1500)))(warm);
+  document.addEventListener('error',ev=>{const im=ev.target;if(!(im instanceof HTMLImageElement)||!im.closest('.wpib'))return;const n=+(im.dataset.retry||0);if(n>=3)return;im.dataset.retry=n+1;
+    const base=im.getAttribute('src').replace(/[?&]r=\d+$/,'');setTimeout(()=>{im.src=base+(base.includes('?')?'&':'?')+'r='+(n+1);},400*(n+1));},true);
+  // a frame left blank after a redraw: re-request its picture
+  const fix=()=>document.querySelectorAll('.wpib .portrait img').forEach(im=>{if(im.complete&&im.naturalWidth===0&&!im.dataset.retry){im.dataset.retry=1;const u=im.getAttribute('src');im.src='';im.src=u;}});
+  new MutationObserver(()=>setTimeout(fix,1200)).observe(document.body,{childList:true,subtree:true});})();
