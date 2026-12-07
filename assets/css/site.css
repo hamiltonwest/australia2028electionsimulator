@@ -1845,3 +1845,5 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .htv-alp .htvft button{font:800 .72rem/1 var(--alpf);letter-spacing:.03em;color:#1d1b1b;border:1.5px solid #1d1b1b;border-radius:2px;background:rgba(255,255,255,.55);padding:9px 6px}
 .htv-alp .htvft button:hover:not(:disabled){border-color:var(--r);color:var(--r)}
 .htvft button{flex:none;width:132px;max-width:none}
+/* "How to Vote" tab sits flush against the left edge, rounded on the right like the printed card */
+.htv-alp .alp-pill{margin-left:-14px;padding:6px 16px 5px 14px;border-radius:0 999px 999px 0;font-size:.74rem}
