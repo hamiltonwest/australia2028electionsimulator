@@ -3940,8 +3940,11 @@ function htvMorph(box,html){const t=document.createElement('div');t.innerHTML=ht
       walk(na,nb);});
     for(let i=A.length-1;i>=B.length;i--)a.removeChild(A[i]);})(box,t);}
 $('htv')&&$('htv').addEventListener('click',ev=>{const t=ev.target.closest('.htvtab');if(t){const e=+t.dataset.e;HTV_SEL=HTV_SEL===e?null:e;htvRender();return;}
-  const m=ev.target.closest('[data-mv]');if(m&&HTV_SEL!=null){const c=htvCard(HTV_SEL),k=+m.dataset.k,d=+m.dataset.mv;[c.o[k],c.o[k+d]]=[c.o[k+d],c.o[k]];htvSet(HTV_SEL,c);
-    requestAnimationFrame(()=>{const b=$('htv').querySelector(`[data-mv="${d}"][data-k="${k+d}"]`);if(b&&!b.disabled)b.focus();});return;}
+  const m=ev.target.closest('[data-mv]');if(m&&HTV_SEL!=null){const c=htvCard(HTV_SEL),k=+m.dataset.k,d=+m.dataset.mv;[c.o[k],c.o[k+d]]=[c.o[k+d],c.o[k]];
+    // Keep the page still: remember where the card sits, then put it back after the update (the footer and counts can change height).
+    const top=$('htv').getBoundingClientRect().top;htvSet(HTV_SEL,c);
+    const fix=()=>{const dy=$('htv').getBoundingClientRect().top-top;if(Math.abs(dy)>0.5)window.scrollBy(0,dy);};fix();
+    requestAnimationFrame(()=>{fix();const b=$('htv').querySelector(`[data-mv="${d}"][data-k="${k+d}"]`);if(b&&!b.disabled)b.focus({preventScroll:true});});return;}
   if(ev.target.closest('.htvrs')&&HTV_SEL!=null){const x={...S.htv};delete x[HTV_SEL];S.htv=x;sync();schedule();}});
 $('htv')&&$('htv').addEventListener('input',ev=>{if(!ev.target.matches('[data-f]')||HTV_SEL==null)return;const c=htvCard(HTV_SEL);c.f=+ev.target.value;
   const lbl=ev.target.closest('.htvf').querySelector('b');if(lbl)lbl.textContent=Math.round(c.f*100)+'%';S.htv={...(S.htv||{}),[HTV_SEL]:c};schedule();});
