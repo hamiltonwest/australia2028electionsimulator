@@ -3894,7 +3894,7 @@ function swingDeck(rows){const cards=[],tabs=[];
     const logo=SBLOGO[r.ab==='LIB'?'Coalition':r.ab==='CSA'?'Community Strong':r.name];
     return logo?`<span class="ldlogo lg-${logo}" style="background:${r.c}"><img src="${partyLogoSource(logo)}" alt="${csEsc(r.name)}"></span>`:`<b>${csEsc(r.name)}</b>`;
   };
-  return `<div class="cs-deck sw-deck"><div class="cs-tabs" role="tablist" aria-label="Swings by party">${rows.map((r,t)=>`<button type="button" role="tab" class="cs-tab${t?'':' on'}" aria-selected="${!t}" data-csk="${tabs[t]}">${partyMark(r)}<small>${r.up?'+'+r.up.d.toFixed(1):'–'} / ${r.dn?'−'+Math.abs(r.dn.d).toFixed(1):'–'}</small></button>`).join('')}</div>${html}</div>`;}
+  return `<div class="cs-deck sw-deck"><div class="cs-tabs" role="tablist" aria-label="Swings by party">${rows.map((r,t)=>`<button type="button" role="tab" class="cs-tab${t?'':' on'}" aria-selected="${!t}" data-csk="${tabs[t]}" style="--pc:${r.c}">${partyMark(r)}<small>${r.up?'+'+r.up.d.toFixed(1):'–'} / ${r.dn?'−'+Math.abs(r.dn.d).toFixed(1):'–'}</small></button>`).join('')}</div>${html}</div>`;}
 function csGo(d,k,dir){const cards=d.querySelectorAll('.cs-card'),tabs=d.querySelectorAll('.cs-tab'),old=[...cards].findIndex(c=>!c.hidden);if(k===old||!cards[k])return;
   if(dir==null)dir=k>old?1:-1;const tk=cards[k].dataset.tab!=null?+cards[k].dataset.tab:k;tabs.forEach((t,j)=>{t.classList.toggle('on',j===tk);t.setAttribute('aria-selected',j===tk);});
   const was=cards[old],nu=cards[k],still=matchMedia('(prefers-reduced-motion: reduce)').matches;
