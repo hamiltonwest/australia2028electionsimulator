@@ -2569,3 +2569,7 @@ article.news .news-in .news-note{font-size:12px;line-height:20px}
 @media (min-width:721px) and (max-width:999px){.qf{float:none;margin:0 auto 14px}}
 /* desktop: a wider controls column so the how-to-vote cards aren't squeezed */
 @media (min-width:1100px){.main{grid-template-columns:minmax(0,410px) minmax(0,1fr);gap:36px}.ldrcol #htv{max-width:410px}.ldrcol .htvbar{gap:8px}.ldrcol .htvtab{flex:1 1 0}}
+/* round 2: slimmer infobox (smaller portraits), roomier how-to-vote column */
+@media (min-width:721px){.qf{width:420px}}
+@media (min-width:1100px){.main{grid-template-columns:minmax(0,450px) minmax(0,1fr)}.ldrcol #htv{max-width:450px}.ldrcol .htvlist li{padding-block:7px}.ldrcol .htvtab{padding-block:12px}.ldrcol .htvall{margin-top:10px}.ldrcol .htvcard{margin-top:16px}}
+@media (min-width:721px){.qf{width:460px}.qf .wpib .portrait{min-width:0}}
