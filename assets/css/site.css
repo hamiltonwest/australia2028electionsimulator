@@ -1827,3 +1827,10 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .htv-alp .htvf>span{font-family:var(--alpf)}
 .htv-alp .htvf b{font:800 1rem/1 var(--alpf)}.htv-alp .htvf small,.htv-alp .htvft small{font-family:var(--alpf)}.htv-alp .htvrs{font-family:var(--alpf);letter-spacing:0}
 .alp-photo.wide{width:64%;margin-left:-12px}.alp-photo.wide img{height:168px;border-radius:0 4px 0 0}.alp-photo.wide+.alp-step{width:48%;margin-left:-12%;z-index:1}
+/* Labor card: full-width photo under a domed top edge, Step 1 tag laid over its lower right */
+.htv-alp .alp-mid{padding:0;margin-top:10px;min-height:0;display:block}
+.htv-alp .alp-photo,.htv-alp .alp-photo.wide{width:100%;margin:0}
+.htv-alp .alp-photo img,.htv-alp .alp-photo.wide img{width:100%;height:200px;border-radius:0;clip-path:ellipse(78% 100% at 50% 100%);-webkit-mask-image:linear-gradient(#000 80%,rgba(0,0,0,.15));mask-image:linear-gradient(#000 80%,rgba(0,0,0,.15))}
+.htv-alp .alp-photo::before{content:'';position:absolute;left:0;right:0;top:-6px;height:206px;background:#f8c9c4;clip-path:ellipse(78% 100% at 50% 100%);z-index:-1}
+.htv-alp .alp-mid{position:relative;z-index:0}
+.htv-alp .alp-step,.htv-alp .alp-photo.wide+.alp-step{position:absolute;right:12px;bottom:18px;width:52%;margin:0;z-index:1}
