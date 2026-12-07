@@ -2202,3 +2202,4 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .lib-how-t span{font:400 .8rem/1.12 var(--alpf);letter-spacing:-.01em}
 .lib-how-t b{margin-top:2px;font:800 1.1rem/1 var(--alpf);letter-spacing:-.01em;text-transform:uppercase}
 .htv-lib .lib-ico{width:40px;margin:0;flex:none;opacity:1}
+.htv-lib .lib-ico{width:46px;margin-top:-4px}
