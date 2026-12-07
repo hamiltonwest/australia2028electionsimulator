@@ -1630,18 +1630,23 @@ function renderArticle(){
   const boxPic=j=>alliance&&j===allianceGroup?`<div class="portrait alliance-portrait" role="img" aria-label="${ld(2)} and ${ld(allianceGroup)}"><span><img src="${photoOf(2)}" alt=""></span><span><img src="${photoOf(allianceGroup)}" alt=""></span></div>`:singlePic(j);
   const boxLeader=j=>alliance&&j===allianceGroup?`${wLeader(2)}<br>&amp; ${wLeader(j)}`:wLeader(j);
   const boxSeat=j=>alliance&&j===allianceGroup?`${wSeat(2)}<br>${wSeat(j)}`:wSeat(j);
+  // two-party preferred for the two biggest parties (the contest the two-party figures describe); swing only where 2025 had the same contest (Labor v Coalition)
+  const tppTm=tppTeams(),tppA=(tppTm[0]===0&&tppTm[1]===1&&!isLaborSplit()?twoPP().a:tppPair(tppTm[0],tppTm[1]))*100;
+  const tppCell=(j,swing)=>{if(j!==tppTm[0]&&j!==tppTm[1])return '–';const v=j===tppTm[0]?tppA:100-tppA;if(!swing)return `<b>${v.toFixed(1)}%</b>`;
+    if(!((tppTm[0]===0&&tppTm[1]===1)||(tppTm[0]===1&&tppTm[1]===0))||isLaborSplit())return '–';const d=j===0?v-TPP25:v-(100-TPP25);return d>=0?`<span class="up">▲ ${d.toFixed(1)} pp</span>`:`<span class="dn">▼ ${(-d).toFixed(1)} pp</span>`;};
   const ROWS=[['Leader',boxLeader],['Party',j=>alliance&&j===allianceGroup?lk('Progressive–Community Alliance','Teal independents'):lk(P[j].ab==='AFP'?'Federation Party':P[j].n,P[j].n)],['Leader since',j=>alliance&&j===allianceGroup?TODAY:wSince(j)],["Leader’s seat",boxSeat],['Last election',j=>alliance&&j===allianceGroup?'<i>New alliance</i>':wLast(j)],['Current seats',boxCurrent],
-    ['Seats won',j=>`<b>${boxCount(j)}</b>`,'proj'],REPLAY?['Leading',j=>{let n=0;REPLAY.lead.forEach(v=>{if(v===j||(alliance&&j===allianceGroup&&v===2))n++;});return n||'–';}]:['Seat change',j=>sg(boxCount(j)-boxCurrent(j))],['Projected vote',j=>fmt1(boxVote(nat,j))+'%'],['Swing',j=>isLaborSplit()&&j===DLPI?'<i>New party</i>':sw(boxVote(nat,j)-boxVote(DATA.prim25,j))]];
-  const block=cols0=>{const cols=cols0.concat(new Array(3-cols0.length).fill(-1));const cell=(j,f)=>j<0?'<td class="ibpad"></td>':f(j);return `<tr><td colspan="2" class="ibwrap"><div class="ibscroll"><table class="ibblk"><tbody>
+    ['Seats won',j=>`<b>${boxCount(j)}</b>`,'proj'],REPLAY?['Leading',j=>{let n=0;REPLAY.lead.forEach(v=>{if(v===j||(alliance&&j===allianceGroup&&v===2))n++;});return n||'–';}]:['Seat change',j=>sg(boxCount(j)-boxCurrent(j))],['Projected vote',j=>fmt1(boxVote(nat,j))+'%'],['Swing',j=>isLaborSplit()&&j===DLPI?'<i>New party</i>':sw(boxVote(nat,j)-boxVote(DATA.prim25,j))],
+    ['TPP',j=>tppCell(j,false)],['TPP swing',j=>tppCell(j,true)]];
+  const block=(cols0,n=2)=>{const cols=cols0.concat(new Array(n-cols0.length).fill(-1));const cell=(j,f)=>j<0?'<td class="ibpad"></td>':f(j);return `<tr class="ibg${n}"><td colspan="2" class="ibwrap"><div class="ibscroll"><table class="ibblk"><tbody>
     <tr class="ibpic"><th class="rl"></th>${cols.map(j=>cell(j,j=>`<td>${boxPic(j)}</td>`)).join('')}</tr>
     <tr class="ibbar"><th class="rl"></th>${cols.map(j=>cell(j,j=>`<td><i style="background:${j===4?'#a2a9b1':alliance&&j===allianceGroup?allianceColour:col(j)}"></i></td>`)).join('')}</tr>
-    ${ROWS.map(([lab,f,cls])=>`<tr${cls?` class="${cls}"`:''}><th class="rl">${lab}</th>${cols.map(j=>cell(j,j=>`<td title="${lab}">${f(j)}</td>`)).join('')}</tr>`).join('')}
+    ${ROWS.filter(([lab,f])=>!/^TPP/.test(lab)||cols.some(j=>j>=0&&f(j)!=='–')).map(([lab,f,cls])=>`<tr${cls?` class="${cls}"`:''}><th class="rl">${lab}</th>${cols.map(j=>cell(j,j=>`<td title="${lab}">${f(j)}</td>`)).join('')}</tr>`).join('')}
     </tbody></table></div></td></tr>`;};
   // columns follow the projection: most projected seats first (ties: projected vote), any party winning a seat or
   // holding one now is shown, independents always last
   const shown=P.map((_,j)=>j).filter(j=>j!==4&&(!alliance||j!==2)&&(j<4||c[j]>0||DATA.current[j]>0));
   shown.sort((a,b)=>boxCount(b)-boxCount(a)||nat[b]-nat[a]);
-  const wcols=[...shown,4], groups3=[];for(let k=0;k<wcols.length;k+=3)groups3.push(wcols.slice(k,k+3));
+  const wcols=[...shown,4], groups3=[];for(let k=0;k<wcols.length;k+=2)groups3.push(wcols.slice(k,k+2));const groups3b=[];for(let k=0;k<wcols.length;k+=3)groups3b.push(wcols.slice(k,k+3));
   const flag=`<svg class="flag" viewBox="0 0 60 30" aria-label="Flag of Australia"><rect width="60" height="30" fill="#012169"/><path d="M0,0 30,15M30,0 0,15" stroke="#fff" stroke-width="3"/><path d="M0,0 30,15M30,0 0,15" stroke="#C8102E" stroke-width="1.2"/><path d="M15,0V15M0,7.5H30" stroke="#fff" stroke-width="5"/><path d="M15,0V15M0,7.5H30" stroke="#C8102E" stroke-width="3"/>
     ${[[15,23,3.2],[45,24.5,1.7],[39,14,1.7],[45,5.5,1.7],[50.5,12,1.7],[48,17.5,0.9]].map(([x,y,r])=>{let p='';for(let k=0;k<14;k++){const a=Math.PI/7*k-Math.PI/2,rr=k%2?r*0.45:r;p+=(k?'L':'M')+(x+rr*Math.cos(a)).toFixed(2)+','+(y+rr*Math.sin(a)).toFixed(2);}return `<path d="${p}Z" fill="#fff"/>`;}).join('')}</svg>`;
   const govOv=window.APP&&APP.govOv!=null&&c[APP.govOv]>0&&!REPLAY?APP.govOv:null;
@@ -1655,7 +1660,7 @@ function renderArticle(){
     <tr class="ib-sec"><td colspan="2">All 150 seats in the ${lk('House of Representatives')}<br>76 seats needed for a majority<br>40 of 76 seats in the ${lk('Senate')}</td></tr>
     <tr class="ib-sec"><td colspan="2"><a href="#data" class="pollink" title="Go to the Polls and data tab">Opinion polls</a></td></tr>
     ${(()=>{const E=elEnrol(R);if(!E)return '';const arr=v=>v>=0?'<span class="up">▲</span>':'<span class="dn">▼</span>',cast=Math.round(E.reg*E.to/100);return `<tr class="ibenrol"><th>Registered</th><td>${E.reg.toLocaleString('en-AU')} ${arr(E.rc)} <small>${Math.abs(E.rc).toFixed(2)}%</small></td></tr><tr class="ibenrol"><th>Turnout</th><td>${cast.toLocaleString('en-AU')} (${E.to.toFixed(2)}%)<br>(${arr(E.tc)}${Math.abs(E.tc).toFixed(2)} <span class="lk">pp</span>)</td></tr>`;})()}
-    ${groups3.map(block).join('')}
+    ${groups3.map(g=>block(g,2)).join('')}${groups3b.map(g=>block(g,3)).join('')}
     ${REPLAY?`<tr class="ib-sec"><th colspan="2" class="ibsen">Senate</th></tr><tr><td colspan="2" style="padding:10px 8px;color:#54595d"><i>The Senate count begins once the House results are in.</i></td></tr>`:(()=>{const T=R.senCentral.tot, ddm=!!S.dd, rows=laborAdjacent(S2.groups.map((_,g)=>g).filter(g=>(!S.pocockCSA||SK[g]!=='POC')&&(T[g]>0||S2.before[g]>0||(alliance&&['GRN','CSA'].includes(SK[g])))).sort((a,b)=>T[b]-T[a]||S2.before[b]-S2.before[a]),true);
       return `<tr class="ib-sec ibsenrow"><th colspan="2" class="ibsen">${elYear()} Australian Senate Election</th></tr>
       <tr class="ibsenrow"><td colspan="2">${ddm?'All 76 seats':'40 of the 76 seats'} in the ${wl('Australian Senate','Australian Senate')}${ddm?' (double dissolution)':''}<br>39 seats needed for a majority</td></tr>
