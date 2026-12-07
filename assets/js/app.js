@@ -4072,25 +4072,82 @@ $('htv')&&['pointerover','touchstart','focusin'].forEach(t=>$('htv').addEventLis
     t.forEach((x,i)=>{const d=x.querySelector('.ldd');if(d&&d.open&&i%2===1)x.style.order=(i-1)*2-1;});};
   box.addEventListener('toggle',lay,true);new MutationObserver(lay).observe(box,{childList:true,subtree:false,attributes:true,attributeFilter:['hidden']});lay();})();
 
-// "Download infobox": renders a three-wide copy of the infobox (portraits and styles inlined) to a PNG
+// "Download infobox": renders a three-wide copy of the infobox with a stylesheet built to Wikipedia's infobox measurements
+// (not the page's responsive styles): 470px wide, 88% type, 120×160 portraits, 1px inset rules, Senate chart capped
+const IBDL_CSS=`
+.ibshot{width:470px;background:#fff;padding:0}
+.ibshot *{box-sizing:border-box;animation:none!important;transition:none!important}
+.ibshot table.infobox{width:100%;border:1px solid #a2a9b1;background:#f8f9fa;color:#202122;font:12.32px/1.5 Arial,"Helvetica Neue",Helvetica,sans-serif;border-collapse:separate;border-spacing:0;padding:3px;table-layout:fixed;margin:0}
+.ibshot td,.ibshot th{padding:2px 3px;text-align:center;vertical-align:top;color:#202122;font:inherit;border:0;background:none;letter-spacing:normal;text-transform:none}
+.ibshot a,.ibshot .lk,.ibshot .pollink{color:#3366cc;text-decoration:none}
+.ibshot b,.ibshot strong{font-weight:700}
+.ibshot i{font-style:italic}
+.ibshot .up{color:#14866d}.ibshot .dn{color:#d33}.ibshot .stdy{color:#72777d}
+.ibshot .ibenrol .up,.ibshot .ibenrol .dn{font-size:1em}
+.ibshot small{font-size:100%}
+.ibshot th.ibtitle{font-size:125%;font-weight:700;padding:2px 3px 3px}
+.ibshot svg.flag{width:50px;height:25px;display:inline-block;vertical-align:middle;margin:2px 0}
+.ibshot tr.ib-sec:has(.ibnav)>td{padding-top:5px;background:linear-gradient(#a2a9b1,#a2a9b1) 50% 0/calc(100% - 8px) 1px no-repeat}
+.ibshot .ibnav{display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;gap:6px}
+.ibshot .ibnav>*:first-child{text-align:left}.ibshot .ibnav>*:last-child{text-align:right}
+.ibshot td.ibmem{padding-bottom:5px;background:linear-gradient(#a2a9b1,#a2a9b1) 50% 100%/calc(100% - 8px) 1px no-repeat}
+.ibshot .ibmemrow{display:flex;justify-content:space-between;padding:0 14px}
+.ibshot tr.ib-sec:has(.ibmem)+tr>td{padding-top:5px}
+.ibshot .ibenr{display:grid;grid-template-columns:26% minmax(0,1fr);align-items:start;padding:0}
+.ibshot .ibenr>b{text-align:left;padding-left:2px}
+.ibshot .ibenr>span{text-align:center}
+.ibshot tr.ibenrol>td{padding:2px 3px}
+.ibshot tr.ibg2{display:none}
+.ibshot td.ibwrap{padding:4px 0 0}
+.ibshot .ibscroll{overflow:visible}
+.ibshot table.ibblk{width:100%;table-layout:fixed;border-collapse:collapse;margin:0}
+.ibshot table.ibblk th.rl{width:26%;text-align:left;font-weight:700;padding:2px 3px 2px 5px;vertical-align:top}
+.ibshot table.ibblk td{padding:2px 3px;vertical-align:top;overflow-wrap:break-word}
+.ibshot table.ibblk td.ibpad{padding:0}
+.ibshot tr.ibpic td{padding:0 2px;vertical-align:bottom}
+.ibshot .portrait{position:relative;width:120px;height:160px;max-width:100%;margin:0 auto;padding:0;overflow:hidden;background:#f8f9fa}
+.ibshot .portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+.ibshot .portrait img[src*="logo"],.ibshot .portrait img[src*="placeholder"]{object-fit:contain;object-position:50% 50%;padding:18px 10px}
+.ibshot .portrait.ind{display:flex;align-items:center;justify-content:center}
+.ibshot .portrait .indtxt{font:700 30px Arial,sans-serif;color:#a2a9b1}
+.ibshot .alliance-portrait{display:flex}.ibshot .alliance-portrait>span{position:relative;flex:1;overflow:hidden}
+.ibshot tr.ibbar td{padding:0 2px 2px}
+.ibshot tr.ibbar i{display:block;height:5px;width:120px;max-width:100%;margin:0 auto}
+.ibshot .ibsenrow th,.ibshot th.ibsen{font-size:100%;font-weight:700;padding:6px 3px 0;background:linear-gradient(#a2a9b1,#a2a9b1) 50% 0/calc(100% - 8px) 1px no-repeat}
+.ibshot tr.ibsenrow+tr td svg,.ibshot svg:not(.flag){display:block;width:300px;max-width:100%;height:auto;margin:4px auto}
+.ibshot table.ibsent{width:100%;border-collapse:collapse;font-size:95%;margin:2px 0}
+.ibshot table.ibsent th,.ibshot table.ibsent td{padding:1px 4px;text-align:right;border:1px solid #a2a9b1;vertical-align:middle}
+.ibshot table.ibsent thead th{background:#eaecf0;text-align:center;font-weight:700;line-height:1.25}
+.ibshot table.ibsent th:first-child,.ibshot table.ibsent td:first-child,.ibshot table.ibsent td:nth-child(2){text-align:left}
+.ibshot table.ibsent td.ibsw{width:5px;padding:0}
+.ibshot table.ibsent tr.ibsub td{font-style:italic}
+.ibshot td.pm{padding:5px 5px 3px;text-align:left;vertical-align:top;line-height:1.5;background:linear-gradient(#a2a9b1,#a2a9b1) 100% 0/calc(100% - 4px) 1px no-repeat}
+.ibshot td.pm+td.pm{text-align:right;background-position:0 0}
+.ibshot td.pm>b{display:inline;margin:0}
+.ibshot .pmp{color:#54595d}
+.ibshot [data-ibdl],.ibshot .hyp{display:none}
+`;
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ibdl]');if(!b)return;
   const src=document.querySelector('.qf table.infobox');if(!src)return;const old=b.textContent;b.disabled=true;b.textContent='Preparing…';
   try{
-    const W=760,clone=src.cloneNode(true);
+    const clone=src.cloneNode(true);
+    // copy the live SVGs' computed paint onto the copy, so the flag and Senate chart need none of the page's styles
+    const os=[...src.querySelectorAll('svg *')],cs=[...clone.querySelectorAll('svg *')];
+    os.forEach((e,k)=>{const c=cs[k];if(!c)return;const st=getComputedStyle(e);['fill','stroke','stroke-width','opacity','fill-opacity'].forEach(p=>{const v=st.getPropertyValue(p);if(v&&v!=='none'||p==='fill')c.setAttribute(p,v);});});
+    [...clone.querySelectorAll('svg')].forEach((sv,k)=>{const o=src.querySelectorAll('svg')[k];if(o&&!sv.getAttribute('viewBox')){const r=o.getBoundingClientRect();sv.setAttribute('viewBox',`0 0 ${r.width} ${r.height}`);}});
     const toData=async u=>{const r=await fetch(u);const bl=await r.blob();return await new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(bl);});};
-    await Promise.all([...clone.querySelectorAll('img')].map(async im=>{try{im.setAttribute('src',await toData(im.getAttribute('src')));}catch(e){}im.removeAttribute('loading');}));
-    clone.querySelectorAll('a').forEach(a=>a.removeAttribute('href'));
-    let css='';for(const sh of document.styleSheets){try{for(const r of sh.cssRules)css+=r.cssText+'\n';}catch(e){}}
-    const rs=getComputedStyle(document.documentElement),vars=['--ib-bg','--ib-line','--ib-ink','--ib-link','--ib-head','--grn','--alp','--ink','--muted','--bg','--panel','--line','--mono','--body','--display'].map(v=>`${v}:${rs.getPropertyValue(v)}`).join(';');
-    const wrap=document.createElement('div');wrap.setAttribute('xmlns','http://www.w3.org/1999/xhtml');wrap.style.cssText=`width:${W}px;padding:0;background:var(--ib-bg);${vars}`;wrap.className='ibshot';
-    clone.style.width='100%';wrap.appendChild(clone);
-    const forced='.ibshot tr.ibg2{display:none!important}.ibshot tr.ibg3{display:table-row!important}.ibshot .ibscroll{overflow:visible}.ibshot,.ibshot *{animation:none!important;transition:none!important}';
-    const host=document.createElement('div');host.style.cssText='position:fixed;left:-9999px;top:0;visibility:hidden';const st=document.createElement('style');st.textContent=css+forced;host.append(st,wrap);document.body.appendChild(host);
-    const H=Math.ceil(wrap.getBoundingClientRect().height);
-    const xml=new XMLSerializer().serializeToString(wrap);host.remove();
-    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>${css.replace(/&/g,'&amp;').replace(/</g,'&lt;')}${forced}</style>${xml}</div></foreignObject></svg>`;
+    await Promise.all([...clone.querySelectorAll('img')].map(async im=>{const u=im.getAttribute('src');im.dataset.src=u;try{im.setAttribute('src',await toData(u));}catch(e){}im.removeAttribute('loading');}));
+    clone.querySelectorAll('img').forEach(im=>{if(/logo|placeholder/.test(im.dataset.src||''))im.setAttribute('data-logo','');});
+    clone.querySelectorAll('a').forEach(a=>a.removeAttribute('href'));clone.querySelectorAll('[title]').forEach(e=>e.removeAttribute('title'));
+    const css=IBDL_CSS.replace('img[src*="logo"],.ibshot .portrait img[src*="placeholder"]','img[data-logo]');
+    const wrap=document.createElement('div');wrap.className='ibshot';wrap.appendChild(clone);
+    const host=document.createElement('div');host.style.cssText='position:fixed;left:-9999px;top:0';const sh=host.attachShadow({mode:'open'});const st=document.createElement('style');st.textContent=css;sh.append(st,wrap);document.body.appendChild(host);
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    const W=470,H=Math.ceil(wrap.getBoundingClientRect().height);host.remove();
+    const xml=new XMLSerializer().serializeToString(wrap);
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>${css.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</style>${xml}</div></foreignObject></svg>`;
     const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});
-    const k=2,cv=document.createElement('canvas');cv.width=W*k;cv.height=H*k;const x=cv.getContext('2d');x.scale(k,k);x.fillStyle=rs.getPropertyValue('--ib-bg')||'#f8f9fa';x.fillRect(0,0,W,H);x.drawImage(img,0,0);
+    const k=3,cv=document.createElement('canvas');cv.width=W*k;cv.height=H*k;const x=cv.getContext('2d');x.scale(k,k);x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(img,0,0);
     const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='2028-election-infobox.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
   }catch(e){console.error(e);b.textContent='Download failed';setTimeout(()=>{b.textContent=old;b.disabled=false;},2500);return;}
   b.textContent=old;b.disabled=false;});
