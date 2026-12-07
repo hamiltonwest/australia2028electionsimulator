@@ -1707,3 +1707,12 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .vtt2 .vtv::after,.vtt2 .vts::after{content:'';position:absolute;left:8px;right:8px;bottom:10px;height:4px;background:var(--line);z-index:-1;opacity:.6}
 .vtt2 .vtv i,.vtt2 .vts i{margin-left:0;margin-right:auto}
 .vtype .vtnote{text-align:right}
+/* legend: Coalition breakdown lives in an info tip so every row is one line */
+#legend>span[data-g]{position:relative}
+#legend .lgtip{margin-left:7px;vertical-align:1px}
+#legend .lgtip .tipbox{left:-6px;right:-6px;top:calc(100% + 4px);white-space:normal}
+#legend .tipbox b{margin-bottom:6px}
+#legend .tiprow{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-top:1px solid var(--line);font:600 .8rem/1.3 var(--body)}
+#legend .tiprow span:last-child{font:700 .95rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+#legend>span[data-g]:has(.infotip:hover),#legend>span[data-g]:has(.infotip:focus){z-index:30}
+#legend .tipbox b{text-align:left;font-size:15px;line-height:1.2}

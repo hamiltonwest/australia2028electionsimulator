@@ -869,7 +869,7 @@ function render(){
   const laborOdds=document.querySelector('.odd.alp [data-info]');if(laborOdds)laborOdds.textContent=isLaborSplit()?'Labor majority':'Labor majority';
   if(isLaborSplit())tickTo($('pD'),pct(R.pD||0));
   tickTo($('pA'),pct(R.pA));tickTo($('pC'),pct(R.pC));tickTo($('pH'),pct(R.pH));
-  const cb=coaBreak(), cbTxt=g=>{const parts=Object.entries(cb[g]||{}).filter(([,v])=>v).sort((a,b)=>b[1]-a[1]);return parts.length>1?` <small class="cbk">(${parts.map(([k,v])=>`${{LIB:'Lib',NAT:'Nat',LNP:'LNP',CLP:'CLP'}[k]} ${v}`).join(' · ')})</small>`:'';};
+  const cb=coaBreak(), cbTxt=g=>{const parts=Object.entries(cb[g]||{}).filter(([,v])=>v).sort((a,b)=>b[1]-a[1]);if(parts.length<2)return '';const N={LIB:'Liberal',NAT:'National',LNP:'LNP (Qld)',CLP:'CLP (NT)'},tot=parts.reduce((a,[,v])=>a+v,0);return `<span class="infotip lgtip" tabindex="0" role="button" aria-label="${P[g].n} seats by party"><span class="ii" aria-hidden="true">i</span><span class="tipbox" role="tooltip"><b>${P[g].n}: ${tot} seats</b>${parts.map(([k,v])=>`<span class="tiprow"><span>${N[k]}</span><span>${v}</span></span>`).join('')}</span></span>`;};
   $('legend').innerHTML=ORD.filter(j=>j<5||R.likeCount[j]>0).map(j=>`<span data-g="${j}" tabindex="0" role="button" aria-pressed="${HLG===j}" class="${HLG===j?'on':''}"><i class="sw" style="background:${col(j)}"></i><span class="lgn">${P[j].n}${j===1||j===NATI?cbTxt(j):''}</span><b class="num">${R.likeCount[j]}</b></span>`).join('');
   if(REPLAY){drawMap();liveRender();}else{chamber(); drawMap(); article();} dataTab();setTimeout(renumberFigs,0);
   // distributions
@@ -1477,8 +1477,8 @@ function setHL(g){HLG=g;$('mapsvg').querySelectorAll('.cell').forEach(e=>e.class
   lg.addEventListener('mouseleave',()=>{if(HLPIN==null)setHL(null);});
   lg.addEventListener('focusin',e=>{if(HLPIN!=null)return;const x=e.target.closest('[data-g]');if(x&&e.target.matches(':focus-visible'))setHL(+x.dataset.g);});
   lg.addEventListener('focusout',()=>{if(HLPIN==null)setHL(null);});
-  lg.addEventListener('click',e=>{const x=e.target.closest('[data-g]');if(!x)return;const g=+x.dataset.g;HLPIN=HLPIN===g?null:g;setHL(HLPIN);});
-  lg.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const x=e.target.closest('[data-g]');if(!x)return;e.preventDefault();x.click();});}}
+  lg.addEventListener('click',e=>{if(e.target.closest('.infotip'))return;const x=e.target.closest('[data-g]');if(!x)return;const g=+x.dataset.g;HLPIN=HLPIN===g?null:g;setHL(HLPIN);});
+  lg.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;if(e.target.closest('.infotip'))return;const x=e.target.closest('[data-g]');if(!x)return;e.preventDefault();x.click();});}}
 // a ring spreads across the map when a run with events lands
 function mapRipple(){if(!ANIM)return;const m=$('map');if(!m)return;const r=document.createElement('span');r.className='map-ripple';r.setAttribute('aria-hidden','true');r.innerHTML='<i></i><i></i><i></i>';m.appendChild(r);setTimeout(()=>r.remove(),2200);}
 function drawMap(){
@@ -2915,7 +2915,7 @@ function liveRender(){if(!REPLAY)return;const R0=REPLAY.R0;R=liveR();try{chamber
     {// odds tiles move from the pre-election chance towards the result as seats are called; a party past 76 is certain
      const c=R.likeCount,f=Math.pow(REPLAY.done.size/150,1.6),cw=c[0]>=76?'A':c[DLPI]>=76?'D':(c[1]+(SPLIT?c[NATI]:0))>=76?'C':null,fin=R0.likeCount,out=fin[0]>=76?'A':fin[DLPI]>=76?'D':(fin[1]+(SPLIT?fin[NATI]:0))>=76?'C':'H',
        pv=k=>cw?(cw===k?1:0):R0['p'+k]*(1-f)+(out===k?1:0)*f;tickTo($('pA'),pct(pv('A')));if(isLaborSplit())tickTo($('pD'),pct(pv('D')));tickTo($('pH'),pct(pv('H')));tickTo($('pC'),pct(pv('C')));}
-    $('legend').innerHTML=ORD.filter(j=>j<5||R0.likeCount[j]>0).map(j=>`<span data-g="${j}" tabindex="0" role="button" aria-pressed="${HLG===j}" class="${HLG===j?'on':''}"><i class="sw" style="background:${col(j)}"></i><span class="lgn">${P[j].n}${j===1?' <small class="cbk">&nbsp;</small>':''}</span><b class="num">${R.likeCount[j]}</b></span>`).join('');}finally{R=R0;}}
+    $('legend').innerHTML=ORD.filter(j=>j<5||R0.likeCount[j]>0).map(j=>`<span data-g="${j}" tabindex="0" role="button" aria-pressed="${HLG===j}" class="${HLG===j?'on':''}"><i class="sw" style="background:${col(j)}"></i><span class="lgn">${P[j].n}</span><b class="num">${R.likeCount[j]}</b></span>`).join('');}finally{R=R0;}}
 // when each seat is called on the night (minutes after midnight AEST): polls close by state, safe seats first, the closest last
 function callPlan(){const CL={NSW:1080,VIC:1080,QLD:1080,TAS:1080,ACT:1080,SA:1110,NT:1110,WA:1200},h=s=>{let x=0;for(const ch of s)x=(x*31+ch.charCodeAt(0))%997;return x/997;},T1=1470;
   return D.seats.map((s,i)=>{const M=seatMargin(i),m=M?M.m:0,hh=h(s.n),h2=h(s.n+'x');
