@@ -2407,3 +2407,10 @@ nav.mast-nav[aria-label="On this page"] a{display:inline-flex;align-items:center
 .infobox td.pm+td.pm{background-position:0 0}
 .infobox .ibwrap{border-top:0}
 .infobox .stdy{color:#72777d;font-size:.9em}
+/* Registered / Turnout: figures centred over the portrait columns (between the two portraits, or on the middle one of three) */
+.infobox tr.ibenrol>th{width:30%;box-sizing:border-box}
+.infobox tr.ibenrol>td{padding:5px 6px 5px 3px}
+.infobox tr.ibenrol>td{padding:0}
+.infobox .ibenr{display:grid;grid-template-columns:30% minmax(0,1fr);align-items:center;padding:5px 0}
+.infobox .ibenr>b{text-align:left;padding-left:8px;font-weight:700}
+.infobox .ibenr>span{text-align:center;padding:0 6px 0 3px}
