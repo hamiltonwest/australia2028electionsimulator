@@ -2343,3 +2343,7 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 .zoom button{font-size:1rem;letter-spacing:0}
 #map-place,#map-display,#replaybtn,.zoom button,#g-ldr .ldall button,#g-htv .htvall button,#mapgo,nav.mast-nav[aria-label="On this page"] a{min-height:40px;box-sizing:border-box}
 nav.mast-nav[aria-label="On this page"] a{display:inline-flex;align-items:center}
+/* Select a Seat (empty state): same space from the top rule to the heading as from the last line to the next rule */
+#seatcard>p.sub:last-child{margin-bottom:0}
+#seatcard{padding-bottom:0}
+#seatcard{margin-bottom:-21px}
