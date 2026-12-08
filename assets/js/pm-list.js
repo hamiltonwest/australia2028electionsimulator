@@ -64,7 +64,7 @@ window.pmListHTML=function(info){
   const LN=['Lowe','Okafor','Natarajan','Whitaker','Chau','Fennessy','Brandt','Murray','Castellano','Ngata','Pemberton','Kowalski','McTavish','Rao','Nguyen','Gallagher','Singh','Bellamy','Tran','Hollis','Mahmoud','Doyle','Fitzgerald','Kaur','Sorensen','Barlow','Haddad','Quinlan','Mendoza','Ashby','Petrovic','Chen','Donnelly','Ward','Ibrahim','Larkin','Moretti','Hughes','Tanaka','Vella'];
   const run=typeof RUNNO==='number'?RUNNO:0,seats=(typeof D!=='undefined'&&D.seats)||[];
   // successors are drawn from the simulator's existing leaders, never invented
-  const used=new Set([info.name,'Anthony Albanese']);
+  const used=new Set([info.name,'Anthony Albanese',...(info.lost||[]).filter(n=>n!==info.name)]);
   const gOfP=pt=>pt==='Labor'?0:/Liberal|Nationals|Coalition/.test(pt)?1:pt==='Greens'?2:pt==='One Nation'?3:-1;
   const LDR=(typeof DATA!=='undefined'&&DATA.leaders)||[];
   const SENIOR=['Jim Chalmers','Richard Marles','Chris Bowen','Tony Burke','Tanya Plibersek','Mark Butler'],YOUNG=['Anika Wells',"Clare O'Neil",'Madeleine King','Jason Clare','Michelle Rowland'];
