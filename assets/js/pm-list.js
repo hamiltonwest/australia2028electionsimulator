@@ -74,7 +74,7 @@ function pmRows(p,skipEl,spanNext){const N=p.els.length,mid=p.mid||null,L=N+(mid
   const starts=[],sizes=[];for(let j=0;j<L;j++){if(j===0||JSON.stringify(exs[j])!==JSON.stringify(exs[j-1])){starts.push(j);sizes.push(1);}else sizes[sizes.length-1]++;}
   const partyAt=j=>{const q=starts.indexOf(j);return q<0?'':partyCells(p.g,p.nat,sizes[q],exs[j]);};
   const dsplit=mid&&mid.dep2,d1=dsplit?mid.k+1:L;
-  const rowOf=(i)=>{const e=p.els[i],span=1+(mid&&mid.k===i?1:0)+(i===N-1&&spanNext?1:0),ms=1+(mid&&mid.k===i?1:0);return elc(e,i,i===0&&skipEl,span,ms);};
+  const rowOf=(i)=>{const e=p.els[i],span=1+(mid&&mid.k===i?1:0)+(i===N-1?(spanNext||0):0),ms=1+(mid&&mid.k===i?1:0);return elc(e,i,i===0&&skipEl,span,ms);};
   p.st=stFor(p.seat,p.st);let out=`<tr><th${r} scope="row">${p.no}</th><td${r}>${pic}</td><td${r}>${nameH}${p.birth?`<br><span style="font-size: 85%;">(b. ${p.birth})</span>`:''}<br><span style="font-size: 85%;">MP for ${a(p.real?WP+'Division_of_'+p.seat.replace(/ /g,'_'):u,p.seat)}${p.st?', '+p.st+flagH(p.st):''}</span>${facT(p.name,p.g)}</td>${term}${partyAt(0)}${rowOf(0)}${depCells(p.dep,d1)}</tr>`;
   let j=1;
   if(mid&&mid.k===0){out+=`<tr>${partyAt(1)}${dsplit?depCells(mid.dep2,L-1):''}</tr>`;j=2;}
@@ -236,11 +236,12 @@ window.pmListHTML=function(info){
   const m1x=fixSeat(addCols(par1(PML.m1),T(66,10,null),'')).replace(/rowspan="2"/g,'rowspan="3"');
   const m2x=`<tr>${rs2(me)}${seatsCell(T(67,10,1),2)}${rs2(mm)}</tr><tr style="height:100px">${depCells(DEP.joyce,1)}</tr>`;
   const total=3+plan.reduce((n,p)=>n+p.els.length,0)-0;
+  const AS=2+(plan[0]&&plan[0].mid&&plan[0].mid.k===0?1:0);
   const albRows=a1+a2.replace(/<td>(<a[^>]*>Charles III<\/a>.*?)<\/td>/,`<td rowspan="${1+plan.reduce((n,p)=>n+p.els.length+(p.mid?1:0),0)+(alb?1:0)}">$1</td>`)
-    +(!alb?'':`<tr><td${plan[0]&&plan[0].els[0].y==null?' rowspan="2"':''}>${a(WP+'2028_Australian_federal_election','2028')} (${a(WP+'49th_Parliament_of_Australia','49th')})</td>${seatsCell(plan.alb.s28,plan[0]&&plan[0].els[0].y==null?2:0)}<td>${a(HOME,'Albanese III')}</td></tr>`);
+    +(!alb?'':`<tr><td${plan[0]&&plan[0].els[0].y==null?` rowspan="${AS}"`:''}>${a(WP+'2028_Australian_federal_election','2028')} (${a(WP+'49th_Parliament_of_Australia','49th')})</td>${seatsCell(plan.alb.s28,plan[0]&&plan[0].els[0].y==null?AS:0)}<td>${a(HOME,'Albanese III')}</td></tr>`);
   // Elizabeth II spans Turnbull, Morrison and Albanese's first row (5 rows)
   const t1=t1x.replace(/<\/tr>\s*$/,'<td rowspan="7"><a href="'+WP+'Elizabeth_II">Elizabeth II</a><sup class="mw-ref reference"><a class="mw-selflink-fragment" href="#cite_note-35"><span class="mw-reflink-text"><span class="cite-bracket">[</span>g<span class="cite-bracket">]</span></span></a></sup><br><span style="font-size: 85%;">r. 1952–2022</span></td></tr>');
-  const body=t1+t2x+m1x+m2x+albRows.replace(/^/,'')+plan.map((p,i)=>pmRows(p,p.els[0].y==null,!!plan[i+1]&&plan[i+1].els[0].y==null)).join('');
+  const body=t1+t2x+m1x+m2x+albRows.replace(/^/,'')+plan.map((p,i)=>pmRows(p,p.els[0].y==null,(plan[i+1]&&plan[i+1].els[0].y==null?1+(plan[i+1].mid&&plan[i+1].mid.k===0?1:0):0))).join('');
   return `<section class="pmlist" id="pmlist"><button type="button" class="pmdl" data-pmdl>Download list</button><h2 class="pmh"><span>List of prime ministers</span></h2><div class="pmscroll"><table class="wikitable pmt"><tbody>${PML.head}${PML.head2}${body}</tbody></table></div></section>`;};
 
 // "Download list": the whole table as one PNG, like "Download infobox"
