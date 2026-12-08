@@ -1754,7 +1754,8 @@ function renderArticle(){
   const govL=R.gov.la+R.gov.lg>=R.gov.ca+R.gov.co, rkP=P.map((_,j)=>j).sort((x,y)=>c[y]-c[x]), govP=formOK()?formOK().pm:govOv!=null?govOv:[0,1,3].includes(rkP[0])||c[rkP[0]]<1?(govL?0:(c[3]>c[1]?3:1)):rkP[0];
   const prevY=S.historicalYear===2019?2016:S.historicalYear===2022?2019:S.historicalYear===2025?2022:2025;
   const dateHdr=S.historicalYear||(LS&&LS.days!=null&&LS.days!==DATA.days)?`${elDate().toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'})}<br>(${S.dd?'Full House and Senate: double dissolution':'House and half-Senate'})`:EL_RANDOM_DATE;
-  const prePM=S.historicalYear&&S.historicalYear<=2022?`${lk('Scott Morrison')}<br>${lk('Coalition')}`:`${lk('Anthony Albanese')}<br>${lk(P[0].n)}`;
+  const prePMLdr=!S.historicalYear&&!noL(0)&&ld(0)&&ld(0)!=='—'?ld(0):'Anthony Albanese';
+  const prePM=S.historicalYear&&S.historicalYear<=2022?`${lk('Scott Morrison')}<br>${lk('Coalition')}`:`${lk(prePMLdr)}<br>${lk(P[0].n)}`;
   const box=`<div class="qf">
    <table class="wpib"><caption>${elYear()} Australian Federal Election</caption><tbody>
     <tr><td colspan="2" class="wsub">${flag}<hr></td></tr>
@@ -1789,20 +1790,32 @@ function renderArticle(){
    ${byeBoxesHTML()}
    ${(()=>{const F=formOK(),n=ld(govP),ok=n&&n!=='—'&&!n.startsWith('Collective')&&!noL(govP),L=ok&&DATA.leaders.find(x=>x.name===n);
      const STABB={'New South Wales':'NSW','Victoria':'VIC','Queensland':'QLD','Western Australia':'WA','South Australia':'SA','Tasmania':'TAS','Australian Capital Territory':'ACT','Northern Territory':'NT'};
-     const rawSeat=(L&&L.seat)||(ok&&NEWL&&NEWL[n]&&NEWL[n].s)||(n==='Malcolm Turnbull'?'Wentworth (candidate)':'');
-     let ch='none',sn='',st=(ok&&NEWL&&NEWL[n]&&NEWL[n].st)||'';
-     if(ok&&rawSeat&&!/Not in|former senator|Legislative Council/i.test(rawSeat)){
-       if(/state seat/i.test(rawSeat)||n==='Robbie Katter'){ch='mla';sn=(rawSeat.match(/^([^(]+)/)||[])[1]?.trim()||'Traeger';st='QLD';}
-       else{const sm=rawSeat.match(/^Senator for (?:the )?(.+)$|^Senate candidate \(([^)]+)\)$/i);
-         if(sm){ch='sen';const rawSt=(sm[1]||sm[2]||'').trim();st=STABB[rawSt]||rawSt.toUpperCase();sn=rawSt;}
-         else{sn=rawSeat.replace(/ \([^)]*\)$/,'');const si=D.seats.findIndex(x=>x.n===sn),sd=si>=0?D.seats[si]:null;
-           if(sd){st=sd.st;const won=R.likely[si]===govP||(govP===1&&!SPLIT&&R.likely[si]===NATI)||(SPLIT&&govP===NATI&&R.likely[si]===1);
-             ch=(won||(!/(candidate|former)/i.test(rawSeat)&&!(NEWL&&NEWL[n]&&NEWL[n].t==='c')&&n!=='Malcolm Turnbull'&&(!S.cand||!S.cand[sn]||S.cand[sn].n!==n)))?(won?'mp':'none'):'none';
-             if(ch==='none')sn='';}else if(sn){ch='mp';}}}
-     }
+     const parseAusDate=str=>{const m=String(str||'').replace(/<[^>]*>/g,'').trim().match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);if(!m)return null;const mi=['january','february','march','april','may','june','july','august','september','october','november','december'].indexOf(m[2].toLowerCase());if(mi<0)return null;const d=new Date(+m[3],mi,+m[1]);return Number.isNaN(d.getTime())?null:d;};
+     const resolveSeat=(nm,ldrRec,checkWin)=>{
+       const raw=(ldrRec&&ldrRec.seat)||(nm&&NEWL&&NEWL[nm]&&NEWL[nm].s)||(nm==='Malcolm Turnbull'?'Wentworth (candidate)':'');
+       let ch='none',sn='',st=(nm&&NEWL&&NEWL[nm]&&NEWL[nm].st)||'';
+       if(nm&&raw&&!/Not in|former senator|Legislative Council/i.test(raw)){
+         if(/state seat/i.test(raw)||nm==='Robbie Katter'){ch='mla';sn=(raw.match(/^([^(]+)/)||[])[1]?.trim()||'Traeger';st='QLD';}
+         else{const sm=raw.match(/^Senator for (?:the )?(.+)$|^Senate candidate \(([^)]+)\)$/i);
+           if(sm){ch='sen';const rawSt=(sm[1]||sm[2]||'').trim();st=STABB[rawSt]||rawSt.toUpperCase();sn=rawSt;}
+           else{sn=raw.replace(/ \([^)]*\)$/,'');const si=D.seats.findIndex(x=>x.n===sn),sd=si>=0?D.seats[si]:null;
+             if(sd){st=sd.st;if(checkWin){const won=R.likely[si]===govP||(govP===1&&!SPLIT&&R.likely[si]===NATI)||(SPLIT&&govP===NATI&&R.likely[si]===1);
+                 ch=(won||(!/(candidate|former)/i.test(raw)&&!(NEWL&&NEWL[nm]&&NEWL[nm].t==='c')&&nm!=='Malcolm Turnbull'&&(!S.cand||!S.cand[sn]||S.cand[sn].n!==nm)))?(won?'mp':'none'):'none';
+                 if(ch==='none')sn='';}else ch='mp';}else if(sn){ch='mp';}}}
+       }
+       return {seat:sn,st,chamber:ch};
+     };
+     const govSeat=resolveSeat(ok?n:'',L,true),sn=govSeat.seat,st=govSeat.st,ch=govSeat.chamber;
      const isHouseAlive=nm=>{if(!nm||nm==='—')return false;const ld0=DATA.leaders.find(x=>x.name===nm);if(ld0&&/Senat|Not in|former senator|Legislative Council|state seat/i.test(ld0.seat||''))return false;const sn0=ld0&&ld0.seat?ld0.seat.replace(/ \([^)]*\)$/,''):((NEWL&&NEWL[nm]&&NEWL[nm].s)||'');if(!sn0)return false;const si0=D.seats.findIndex(x=>x.n===sn0);if(si0<0)return false;const w0=R.likely[si0];return w0===govP||(govP===1&&!SPLIT&&w0===NATI)||(SPLIT&&govP===NATI&&w0===1);};
      const lostArr=(()=>{try{return DATA.leaders.filter(l=>l.seat&&!/Senat|Not in|state seat|former senator|Legislative Council/.test(l.seat)).filter(l=>{const sn0=l.seat.replace(/ \([^)]*\)$/,''),i=D.seats.findIndex(x=>x.n===sn0);if(i<0)return false;const j=l.party==='Labor'?0:l.party==='Coalition'?1:l.party==='Nationals'?(SPLIT?NATI:1):l.party==='Greens'?2:l.party==='One Nation'?3:P.findIndex(q=>q.n===l.party);return j>=0&&R.likely[i]!==j;}).map(l=>l.name);}catch(e){return [];}})();
+     const prePMInfo=(()=>{if(S.historicalYear||!prePMLdr||prePMLdr==='Anthony Albanese')return null;
+       const pL=DATA.leaders.find(x=>x.name===prePMLdr),ps=resolveSeat(prePMLdr,pL,false);
+       const minD=new Date(2025,4,4),maxD=new Date(elDate());maxD.setDate(maxD.getDate()-1);
+       const parsed=parseAusDate(wSince(0)),nowD=new Date();nowD.setHours(0,0,0,0);
+       const d=(parsed&&parsed>=minD&&parsed<=maxD)?parsed:(nowD>=minD&&nowD<=maxD?nowD:minD);
+       return {name:prePMLdr,real:!!pL||!!(typeof NEWL!=='undefined'&&NEWL[prePMLdr]),seat:ps.seat,st:ps.st,chamber:ps.chamber,date:d};})();
      window.__pmInfo={name:ok?n:'',real:!!L||!!(typeof NEWL!=='undefined'&&NEWL[n]),g:govP,nat:govP===NATI||(!SPLIT&&!!(L&&L.party==='Nationals')),seat:sn,st,chamber:ch,date:elDate(),historicalYear:S.historicalYear||0,split:!!SPLIT,laborSplit:isLaborSplit(),dlpG:isLaborSplit()?DLPI:-1,
+       prePM:prePMInfo,
        sc:govP===1&&!SPLIT?{a:c[1]||0,b:0}:{a:c[govP]||0,b:0},
        keep:(()=>{try{return D.seats.map((s,i)=>{const g=gOf(s);return R.likely[i]===g&&s.mem&&s.mem!=='—'&&(g===0||g===1||g===NATI)?[s.mem,(g===NATI||(FAC[s.mem]||'').startsWith('N_'))?'N':g,s.n,s.st]:null;}).filter(Boolean);}catch(e){return [];}})(),
        lost:lostArr,

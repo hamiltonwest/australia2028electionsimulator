@@ -291,3 +291,113 @@ test('Labor Split news and Scenario Picker have fixed copy and index CSS math', 
   assert.doesNotMatch(spSrc, /list\.innerHTML=cats\.map\(\(\[id,n\]\)=>/);
   assert.match(spSrc, /list\.innerHTML=cats\.map\(\(\[id,label\]\)=>/);
 });
+
+test('Sandbox pre-2028 Labor PM change (e.g. Chalmers Coup loss & win) syncs exact infobox date and geometry', () => {
+  const { ctx, render } = loadContext();
+  const chgDate = new Date(2026, 11, 8);
+
+  // Case 1: Chalmers Coup -> Andrew Hastie wins 2028
+  const coupLose = render({
+    name: 'Andrew Hastie',
+    real: true,
+    g: 1,
+    nat: false,
+    seat: 'Canning',
+    st: 'WA',
+    chamber: 'mp',
+    date: new Date(2028, 4, 20),
+    historicalYear: 0,
+    split: false,
+    prePM: { name: 'Jim Chalmers', real: true, seat: 'Rankin', st: 'QLD', chamber: 'mp', date: chgDate },
+    sc: { a: 79, b: 0 },
+    keep: [['Jim Chalmers', 0, 'Rankin', 'QLD'], ['Richard Marles', 0, 'Corio', 'VIC'], ['David Littleproud', 'N', 'Maranoa', 'QLD']],
+    lost: [],
+    pt: null,
+    dep: 'David Littleproud',
+  });
+  assertTableGeometry(coupLose);
+  assert.doesNotMatch(coupLose, /Albanese III|undefined|NaN|>-\d+<\/span>/);
+  assert.match(coupLose, /Anthony Albanese[\s\S]*23 May 2022<\/td><td[^>]*>8 December 2026<\/td>/);
+  assert.match(coupLose, />32<\/th>[\s\S]*Jim Chalmers[\s\S]*Rankin[\s\S]*8 December 2026<\/td><td[^>]*>30 May 2028<\/td>[\s\S]*Chalmers I[\s\S]*Richard Marles/);
+  assert.match(coupLose, />33<\/th>[\s\S]*Andrew Hastie[\s\S]*30 May 2028<\/td>[\s\S]*2028/);
+  assert.equal(coupLose.match(/Jim Chalmers<\/a><br><span/g)?.length || 0, 1);
+
+  // Case 2: Replacement PM (Tanya Plibersek) wins 2028, while Marles loses Corio so 2028 deputy changes
+  const chgDate2 = new Date(2027, 6, 14);
+  const plibWin = render({
+    name: 'Tanya Plibersek',
+    real: true,
+    g: 0,
+    nat: false,
+    seat: 'Sydney',
+    st: 'NSW',
+    chamber: 'mp',
+    date: new Date(2028, 4, 20),
+    historicalYear: 0,
+    split: false,
+    prePM: { name: 'Tanya Plibersek', real: true, seat: 'Sydney', st: 'NSW', chamber: 'mp', date: chgDate2 },
+    sc: { a: 84, b: 0 },
+    keep: [['Tanya Plibersek', 0, 'Sydney', 'NSW'], ['Mark Butler', 0, 'Hindmarsh', 'SA']],
+    lost: ['Richard Marles'],
+    pt: null,
+    dep: 'Jim Chalmers',
+  });
+  assertTableGeometry(plibWin);
+  assert.doesNotMatch(plibWin, /Albanese III|undefined|NaN|>-\d+<\/span>/);
+  assert.match(plibWin, /Anthony Albanese[\s\S]*14 July 2027<\/td>/);
+  assert.match(plibWin, />32<\/th>[\s\S]*Tanya Plibersek[\s\S]*14 July 2027<\/td>/);
+  assert.match(plibWin, /Plibersek I[\s\S]*Richard Marles[\s\S]*2028[\s\S]*Plibersek II[\s\S]*Jim Chalmers/);
+  assert.doesNotMatch(plibWin, />33<\/th>[\s\S]*2028/);
+
+  // Case 3: Richard Marles as pre-2028 PM gets Jim Chalmers (not Marles himself) as 48th Deputy PM
+  ctx.RUNNO = 2;
+  const marlesPre = render({
+    name: 'Angus Taylor',
+    real: true,
+    g: 1,
+    nat: false,
+    seat: 'Hume',
+    st: 'NSW',
+    chamber: 'mp',
+    date: new Date(2028, 4, 20),
+    historicalYear: 0,
+    split: false,
+    prePM: { name: 'Richard Marles', real: true, seat: 'Corio', st: 'VIC', chamber: 'mp', date: chgDate },
+    sc: { a: 78, b: 0 },
+    keep: [],
+    lost: [],
+    pt: null,
+    dep: 'Matt Canavan',
+  });
+  assertTableGeometry(marlesPre);
+  const row32 = marlesPre.slice(marlesPre.indexOf('>32<'), marlesPre.indexOf('>33<'));
+  assert.match(row32, /Richard Marles[\s\S]*Marles I[\s\S]*Jim Chalmers/);
+});
+
+test('Nationals never leave the Coalition into confidence-and-supply or replacement while in government', () => {
+  const { ctx, render } = loadContext();
+  for (let seed = 1; seed <= 40; seed++) {
+    ctx.RUNNO = seed;
+    const html = render({
+      name: 'Angus Taylor',
+      real: true,
+      g: 1,
+      nat: false,
+      seat: 'Hume',
+      st: 'NSW',
+      chamber: 'mp',
+      date: new Date(2028, 4, 20),
+      historicalYear: 0,
+      split: false,
+      sc: { a: 60, b: 0 },
+      keep: [['Angus Taylor', 1, 'Hume', 'NSW'], ['Matt Canavan', 'N', 'Queensland', 'QLD']],
+      lost: [],
+      pt: { g: 3, n: 18, co: false },
+      dep: 'Michael McCormack',
+    });
+    assertTableGeometry(html);
+    assert.doesNotMatch(html, /supported by\s*(?:<[^>]+>\s*)*National\b/i);
+    assert.doesNotMatch(html, /with\s*(?:<[^>]+>\s*)*One Nation\b/i);
+  }
+});
+
