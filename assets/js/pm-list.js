@@ -67,9 +67,9 @@ window.pmListHTML=function(info){
   const used=new Set([info.name,'Anthony Albanese']);
   const gOfP=pt=>pt==='Labor'?0:/Liberal|Nationals|Coalition/.test(pt)?1:pt==='Greens'?2:pt==='One Nation'?3:-1;
   const LDR=(typeof DATA!=='undefined'&&DATA.leaders)||[];
-  const gen=(k)=>{const h=hash('pm|'+k+'|'+run+'|'+info.date.getTime()),g=[0,0,1,1,1,0,3,2][(h>>>4)%8];
+  const gen=(k,gw)=>{const h=hash('pm|'+k+'|'+run+'|'+info.date.getTime()+'|'+(info.sc?info.sc.a+'.'+info.sc.b:'')),g=gw!=null?gw:[0,0,1,1,1,0,3,2][(h>>>4)%8];
     const sitting=x=>{const sn=x.seat&&!/Senat|Not in|state seat/.test(x.seat)?x.seat.replace(/ \(.*\)$/,''):'',sd=sn&&seats.find(y=>y.n===sn);return !!sd&&(sd.mem===x.name||(typeof HELDBY!=='undefined'&&HELDBY[sn]===x.name));};
-    let pool=LDR.filter(x=>gOfP(x.party)===g&&!used.has(x.name)&&sitting(x));if(!pool.length)pool=LDR.filter(x=>gOfP(x.party)>=0&&!used.has(x.name)&&sitting(x));
+    let pool=LDR.filter(x=>gOfP(x.party)===g&&!used.has(x.name)&&sitting(x));if(g===1&&(h>>>12)%10<7){const lp=pool.filter(x=>x.party!=='Nationals');if(lp.length)pool=lp;}if(!pool.length)pool=LDR.filter(x=>gOfP(x.party)>=0&&!used.has(x.name)&&sitting(x));
     const L=pool.length?pool[(h>>>8)%pool.length]:{name:'—',party:'Labor',seat:''};used.add(L.name);
     const sn=L.seat&&!/Senat|Not in|state seat/.test(L.seat)?L.seat.replace(/ \(.*\)$/,''):'',sd=sn&&seats.find(x=>x.n===sn);
     return {name:L.name,real:L.name!=='—',birth:BORN[L.name]||0,seat:sn||'—',st:sd&&typeof SEATBOX_FLAG!=='undefined'&&typeof stN==='function'?(SEATBOX_ST[SEATBOX_FLAG[stN(sd.st)]]||''):'',g:gOfP(L.party),nat:L.party==='Nationals'};};
@@ -88,25 +88,44 @@ window.pmListHTML=function(info){
     if(g===1){const nt=Math.round(tot*(0.2+((h>>>5)%8)/100));segs=p.nat?[[nt,COL.nat],[tot-nt,COL[1]]]:[[tot-nt,COL[1]],[nt,COL.nat]];}else segs=[[tot,COL[g]||COL.oth]];
     const pt=prev&&prev.g===g?prev.tot:52+((h>>>9)%26);return {segs,tot,g,chg:tot-pt};};
   const inherit=(p,prev,key)=>prev&&prev.g===p.g?{segs:prev.segs,tot:prev.tot,g:prev.g,chg:null}:Object.assign(mkSc(p,key,null),{chg:null});
-  const yrs=(y)=>new Date(E.getFullYear()+y,E.getMonth(),E.getDate());
-  const E31=yrs(3),E34=yrs(6);
-  if(alb){
-    const S1=addD(E31,-(150+hash('s1'+run)%300));
-    const p33=Object.assign(gen(1),{no:32,start:S1,end:addD(E34,10),els:[{par:ORD(49)},{y:E31.getFullYear(),par:ORD(50)}]});
-    const p34=Object.assign(gen(2),{no:33,start:addD(E34,10),end:null,els:[{y:E34.getFullYear(),par:ORD(51)}]});
-    const s28=sc28||mkSc({g:0,nat:false},'x28',null);
-    p33.dep=depFor(p33,1);p34.dep=depFor(p34,2);
-    p33.els[0].sc=inherit(p33,s28,'i33');p33.els[1].sc=mkSc(p33,'e31',p33.els[0].sc);p34.els[0].sc=mkSc(p34,'e34',p33.els[1].sc);
-    plan.push(p33,p34);plan.alb={left:S1,s28};
-  }else{
-    const S1=addD(E,500+hash('s1'+run)%360);
-    const p32=Object.assign(P0,{pt:info.pt||null,no:32,start:E1,end:S1,els:[{y:E.getFullYear(),par:ORD(49)}]});
-    const p33=Object.assign(gen(1),{no:33,start:S1,end:addD(E34,10),els:[{par:ORD(49)},{y:E31.getFullYear(),par:ORD(50)}]});
-    const p34=Object.assign(gen(2),{no:34,start:addD(E34,10),end:null,els:[{y:E34.getFullYear(),par:ORD(51)}]});
-    const s28=sc28||mkSc(p32,'x28',{g:-9,tot:60});
-    p32.dep=info.dep?lookup(info.dep):depFor(p32,0);p33.dep=depFor(p33,1);p34.dep=depFor(p34,2);
-    p32.els[0].sc=s28;p33.els[0].sc=inherit(p33,s28,'i33');p33.els[1].sc=mkSc(p33,'e31',p33.els[0].sc);p34.els[0].sc=mkSc(p34,'e34',p33.els[1].sc);
-    plan.push(p32,p33,p34);plan.alb={left:E1};}
+  // Successors respond to how strong the 2028 result was and to every later result: weak wins mean shorter terms, earlier leadership changes and a better chance of losing office
+  const sig=run+'|'+info.date.getTime()+'|'+info.g+'|'+(info.name||'')+'|'+(sc28?sc28.tot+':'+sc28.segs.map(x=>x[0]).join('.'):'-');
+  const R=k=>(hash(k+'|'+sig)%100000)/100000,clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
+  const strength=sc=>clamp(((sc?sc.tot:78)-76)/22,-1,1);
+  const addM=(d,m)=>{const x=new Date(d);const dd=x.getDate();x.setDate(1);x.setMonth(x.getMonth()+Math.floor(m));x.setDate(Math.min(dd,28));return addD(x,Math.round((m%1)*30));};
+  const mk=(g,nat,tot,key)=>{let segs;if(g===1){const nt=Math.round(tot*(0.2+R('nt'+key)*0.1));segs=nat?[[nt,COL.nat],[tot-nt,COL[1]]]:[[tot-nt,COL[1]],[nt,COL.nat]];}else segs=[[tot,COL[g]||COL.oth]];return {segs,tot,g};};
+  const lastTot={0:94,1:43,2:1,3:0};
+  const s28=sc28||Object.assign(mk(info.g,!!info.nat,info.g<=1?78:40,'x28'),{chg:null});lastTot[info.g]=s28.tot;
+  let cur=null,curSc=s28,curE=E,pn=49;
+  if(!alb){cur=Object.assign(P0,{pt:info.pt||null,no:32,start:E1,end:null,els:[{y:E.getFullYear(),par:ORD(49),sc:s28}]});plan.push(cur);}
+  let leftAlb=E1,swappedAny=false;
+  for(let t=0;t<2;t++){
+    const f=(strength(curSc)+1)/2,nat=curSc.segs[0][1]===COL.nat;
+    const nextE=addM(curE,clamp(Math.round(20+16*f+(R('tm'+t)-.5)*10),16,36));
+    // leadership change during the term (Albanese always hands over)
+    let swapped=false;
+    if(t<2&&((alb&&t===0)||R('sw'+t)<0.4+0.4*(1-f))){
+      const fr=clamp(0.2+0.6*f+(R('sf'+t)-.5)*0.4,0.15,0.9),sd=addD(curE,Math.round(fr*(nextE-curE)/864e5));
+      const np=Object.assign(gen(t+1,curSc.g),{no:32+plan.length,start:sd,end:null,els:[{par:ORD(pn),sc:{segs:curSc.segs,tot:curSc.tot,g:curSc.g,chg:null}}]});
+      np.dep=depFor(np,t+1);if(cur){cur.end=sd;}else leftAlb=sd;plan.push(np);cur=np;swapped=true;swappedAny=true;}
+    else if(t===0&&alb){}
+    // election
+    const y=nextE.getFullYear(),pr=clamp(0.2+0.68*f-(swapped?0.07:0),0.1,0.9),g=curSc.g;
+    if(R('ret'+t)<pr){
+      const tot=clamp(curSc.tot+Math.round((R('d'+t)-0.62)*18),g<=1?64:25,g<=1?112:60),res=Object.assign(mk(g,cur.nat,tot,'r'+t),{chg:tot-curSc.tot});
+      cur.els.push({y,par:ORD(pn+1),sc:res});curSc=res;lastTot[g]=tot;
+    }else{
+      const w=g===0?[[1,.82],[3,.1],[2,.08]]:g===1?[[0,.84],[3,.09],[2,.07]]:[[0,.5],[1,.5]];let x=R('ng'+t),g2=w[w.length-1][0];for(const [gg,pw] of w){if(x<pw){g2=gg;break;}x-=pw;}
+      const tot=g2<=1?Math.round(72+R('nt2'+t)*26):Math.round(30+R('nt2'+t)*18);
+      const np=Object.assign(gen(t+1,g2),{no:32+plan.length,start:addD(nextE,10),end:null,els:[]});
+      const res=Object.assign(mk(g2,np.nat,tot,'n'+t),{chg:tot-(lastTot[g2]||(40+Math.round(R('lt'+t)*14)))});
+      np.els.push({y,par:ORD(pn+1),sc:res});np.dep=depFor(np,t+1);if(cur)cur.end=addD(nextE,10);else leftAlb=addD(nextE,10);
+      plan.push(np);cur=np;curSc=res;lastTot[g2]=tot;
+    }
+    curE=nextE;pn++;
+  }
+  plan.alb={left:leftAlb,s28};
+  if(!alb)plan[0].dep=info.dep?lookup(info.dep):depFor(plan[0],0);
   const last=plan[plan.length-1];last.asof=addD(last.start,90+hash('as'+run)%700);
   // Anthony Albanese (31): left office when the next PM took over (or Incumbent, with a third ministry, if he won 2028)
   const left=plan.alb.left,A='<td rowspan="3">';
