@@ -4145,7 +4145,7 @@ const WPIB_CSS=`
 .wpib .wpico.dlp{height:12px;margin-top:-4px;margin-bottom:-4px}
 .wpib .wpico.csa,.wpib .wpico.kap{height:16px;margin-top:-4px;margin-bottom:-4px}
 .wpib .wpico.ind{height:12px;margin:-4px 0 -4px 0}
-.wpib .portrait{position:relative;width:100%;min-width:120px;height:auto;aspect-ratio:3/4;overflow:hidden;margin:0;padding:0;background:none}
+.wpib .portrait{position:relative;width:100%;min-width:0;height:auto;aspect-ratio:3/4;overflow:hidden;margin:0;padding:0;background:none}
 .wpib .portrait img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block;max-width:none}
 .wpib .portrait img[data-logo]{object-fit:contain;object-position:50% 50%;padding:20px 8px;box-sizing:border-box}
 .wpib .portrait.ind{display:flex;align-items:center;justify-content:center}
@@ -4208,7 +4208,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ib
     await Promise.all([...clone.querySelectorAll('img')].map(async im=>{try{im.setAttribute('src',await toData(im.getAttribute('src')));}catch(e){}im.removeAttribute('loading');}));
     clone.querySelectorAll('a').forEach(a=>a.removeAttribute('href'));clone.querySelectorAll('[title]').forEach(e=>e.removeAttribute('title'));
     const vars='--ib-bg:#f8f9fa;--ib-line:#a2a9b1;--ib-ink:#202122;--ib-link:#3366cc;--ib-head:#eaecf0';
-    const wrap=document.createElement('div');wrap.style.cssText=`display:inline-block;background:#fff;padding:8px;${vars}`;clone.style.width='479px';wrap.appendChild(clone);
+    const wrap=document.createElement('div');wrap.style.cssText=`display:inline-block;background:#fff;padding:8px;${vars}`;clone.style.width='440px';wrap.appendChild(clone);
     const host=document.createElement('div');host.style.cssText='position:fixed;left:-9999px;top:0';const sh=host.attachShadow({mode:'open'});const st=document.createElement('style');st.textContent=WPIB_CSS;sh.append(st,wrap);document.body.appendChild(host);
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
     const rc=wrap.getBoundingClientRect(),W=Math.ceil(rc.width),H=Math.ceil(rc.height);
