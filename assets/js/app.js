@@ -2849,11 +2849,13 @@ ${window.LABOR_SPLIT_NEWS.render({counts:c,parties:P,right:DLPI,seats:D.seats,re
   const ibOld=(()=>{const w=articleEl.querySelector('.wpib');return w?w.cloneNode(true):null;})();
   const livePanel = REPLAY && articleEl.querySelector('.newsload');
   if (livePanel) {
-    articleEl.querySelector('.qf').outerHTML = box;
+    {const old=articleEl.querySelector('.qf'),st=old?old.scrollTop:0;old.outerHTML = box;const nq=articleEl.querySelector('.qf');if(nq&&st)nq.scrollTop=st;}
   } else {
+    var _st=(articleEl.querySelector('.qf')||{}).scrollTop||0,_pst=(articleEl.querySelector('#pmlist')||{}).scrollTop||0;
     articleEl.innerHTML = `<div class="sechead"><div class="kicker">The result · as it would be reported</div><h2 class="art" id="h-art">The Morning After</h2><p class="figcap">The encyclopedia entry and the XYZ News report, both written from this run of the simulation.</p></div>${box}${story}`;
   }
   try{const o=articleEl.querySelector('#pmlist');if(o)o.remove();if(window.__pmInfo&&!REPLAY){const nw=articleEl.querySelector('.qf')||articleEl.querySelector('article.news');if(nw)nw.insertAdjacentHTML('beforebegin',pmListHTML(window.__pmInfo));else articleEl.insertAdjacentHTML('beforeend',pmListHTML(window.__pmInfo));}}catch(e){console.error(e);}
+  try{if(typeof _st!=='undefined'){const q=articleEl.querySelector('.qf'),m=articleEl.querySelector('#pmlist');if(q&&_st)q.scrollTop=_st;if(m&&_pst)m.scrollTop=_pst;}}catch(e){}
   try{window.ibTick&&window.ibTick(ibOld,articleEl.querySelector('.wpib'));}catch(e){}
   if (REPLAY) {
     const panel = articleEl.querySelector('.newsload');
