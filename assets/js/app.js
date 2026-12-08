@@ -965,7 +965,7 @@ function seatBox(o){
    ${o.reg?`<tr><th class="wlab">Registered</th><td class="wdat">${nf(o.reg)}${o.regTri==null?'':` ${tri(o.regTri>=0)} ${Math.abs(o.regPct).toFixed(2)}%`}</td></tr>`:''}
    ${o.to!=null?`<tr><th class="wlab">Turnout</th><td class="wdat">${o.to.toFixed(2)}%${o.toTri==null?'':` (${tri(o.toTri>=0)}${Math.abs(o.toTri).toFixed(2)})`}</td></tr>`:''}
    <tr><td colspan="2" class="wfull"><table class="wpp"><tbody>${gs.map(grp).join('')}</tbody></table></td></tr>
-   ${o.before&&o.after?`<tr><td colspan="2" class="wfull"><hr><table class="wpm" role="presentation"><tbody><tr><td class="wpml"><b>Member before election</b><br><p>${o.before[0]}<br>${wl(o.before[1],o.before[1])}</p></td><td class="wpmr"><b>Member after election</b><br><p>${o.afterHTML||o.after[0]}<br>${wl(o.after[1],o.after[1])}</p></td></tr></tbody></table></td></tr>`:''}</tbody></table></div>`;}
+   ${o.before&&o.after?`<tr><td colspan="2" class="wfull"><hr><table class="wpm" role="presentation"><tbody><tr><td class="wpml"><b>Member before election</b><br><p>${o.before[0]==='—'?'—':`<a class="lk" href="https://en.wikipedia.org/wiki/${encodeURIComponent(o.before[0].replace(/ /g,'_'))}" target="_blank" rel="noopener">${o.before[0]}</a>`}<br>${wl(o.before[1],o.before[1])}</p></td><td class="wpmr"><b>Member after election</b><br><p>${o.afterHTML||o.after[0]}<br>${wl(o.after[1],o.after[1])}</p></td></tr></tbody></table></td></tr>`:''}</tbody></table></div>`;}
 // the box for a by-election: the seat's central-estimate result, the two finalists first (with the two-candidate count), then the next two
 function seatBoxHTML(i,o){
   o=o||{};const s=D.seats[i],base=R.base[i],q=window.FACTS2025&&FACTS2025[DOPKEY(s.n)],E=elEnrol(R);
