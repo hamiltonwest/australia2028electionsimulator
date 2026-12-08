@@ -153,7 +153,7 @@ window.pmListHTML=function(info){
     const early=R('er'+t)<0.1+0.3*(1-f),nextE=addM(curE,early?clamp(Math.round(16+17*f+(R('tm'+t)-.5)*8),14,33):34+Math.round(R('tm'+t)*2));
     if(nextE>HORIZON)break;
     let swapped=false;
-    if((alb&&t===0)||(cur&&R('sw'+t)<(REV?.45:DYN?.06:0.1+0.25*(1-f)))){
+    if((alb&&t===0)||(cur&&R('sw'+t)<(REV?.3:DYN?.03:0.05+0.15*(1-f)))){
       const fr=clamp(0.2+0.6*f+(R('sf'+t)-.5)*0.4,0.15,0.9),sd=addD(curE,Math.round(fr*(nextE-curE)/864e5));
       AGEY=sd.getFullYear();const np=Object.assign(gen(t+1,curSc.g,curSc.g===0?(alb&&t===0?SENIOR:(!alb?YOUNG:null)):null),{no:32+plan.length,start:sd,end:null,els:[{par:ORD(pn),sc:cp(curSc)}]});if(cur&&cur.pt)np.pt=cur.pt;
       np.dep=depFor(np,t+1);if(cur){cur.end=sd;}else leftAlb=sd;plan.push(np);cur=np;swapped=true;swappedAny=true;}
