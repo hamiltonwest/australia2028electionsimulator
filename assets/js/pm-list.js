@@ -95,7 +95,7 @@ window.pmListHTML=function(info){
   let AGEY=E.getFullYear();const ageOK=n=>{const b=BORN[n];return !b||(AGEY-b>=34&&AGEY-b<=64);};
   const gen=(k,gw,pref)=>{const h=hash('pm|'+k+'|'+run+'|'+info.date.getTime()+'|'+(info.sc?info.sc.a+'.'+info.sc.b:'')),g=gw!=null?gw:[0,0,1,1,1,0,3,2][(h>>>4)%8];
     const sitting=x=>{const sn=x.seat&&!/Senat|Not in|state seat/.test(x.seat)?x.seat.replace(/ \(.*\)$/,''):'',sd=sn&&seats.find(y=>y.n===sn);return !!sd&&(sd.mem===x.name||(typeof HELDBY!=='undefined'&&HELDBY[sn]===x.name));};
-    let pool=LDR.filter(x=>gOfP(x.party)===g&&!used.has(x.name)&&sitting(x));const ext=(info.keep||[]).filter(e=>(g===0?e[1]===0:g===1?e[1]===1||e[1]==='N':false)&&!used.has(e[0])&&ageOK(e[0])&&!(info.lost||[]).includes(e[0])&&(g!==0||facOf(e[0])));if(ext.length&&((h>>>20)%100)<Math.min(10*k,70)&&pref!==SENIOR&&ext.some(e=>!FB.has(e[0]))){const ee=ext.filter(e=>!FB.has(e[0])),e=ee[(h>>>9)%ee.length];pool=[{name:e[0],party:g===0?'Labor':e[1]==='N'?'Nationals':'Liberal',seat:e[2]}];}if(g===0){const kp=pool.filter(x=>facOf(x.name));if(kp.length)pool=kp;}if(pref){const pp=pref.map(n=>pool.find(x=>x.name===n&&ageOK(x.name))).filter(Boolean);if(pp.length){const r=((h>>>6)%1000)/1000;pool=[pp[Math.floor(r*r*pp.length)]];}}if(g===1&&(h>>>12)%10<7){const lp=pool.filter(x=>x.party!=='Nationals');if(lp.length)pool=lp;}if(!pool.length)pool=LDR.filter(x=>gOfP(x.party)>=0&&!used.has(x.name)&&sitting(x));
+    let pool=LDR.filter(x=>gOfP(x.party)===g&&!used.has(x.name)&&sitting(x));const ext=(info.keep||[]).filter(e=>(g===0?e[1]===0:g===1?e[1]===1||e[1]==='N':false)&&!used.has(e[0])&&ageOK(e[0])&&!(info.lost||[]).includes(e[0])&&(g!==0||facOf(e[0])));if(ext.length&&((h>>>20)%100)<Math.min(10*k,70)&&pref!==SENIOR&&ext.some(e=>!FB.has(e[0]))){const ee=ext.filter(e=>!FB.has(e[0])),e=ee[(h>>>9)%ee.length];pool=[{name:e[0],party:g===0?'Labor':e[1]==='N'?'Nationals':'Liberal',seat:e[2]}];}if(g===0){const kp=pool.filter(x=>facOf(x.name));if(kp.length)pool=kp;}if(pref){const pp=pref.map(n=>pool.find(x=>x.name===n&&ageOK(x.name))).filter(Boolean);if(pp.length){const r=((h>>>6)%1000)/1000;pool=[pp[Math.floor(Math.pow(r,5)*pp.length)]];}}if(g===1&&(h>>>12)%10<7){const lp=pool.filter(x=>x.party!=='Nationals');if(lp.length)pool=lp;}if(!pool.length)pool=LDR.filter(x=>gOfP(x.party)>=0&&!used.has(x.name)&&sitting(x));
     {const ok=pool.filter(x=>ageOK(x.name));if(ok.length)pool=ok;}
     {const fb=pool.filter(x=>FB.has(x.name));if(fb.length&&(h>>>16)%100<88)pool=fb;}
     const L=pool.length?pool[(h>>>8)%pool.length]:{name:'—',party:'Labor',seat:''};used.add(L.name);
@@ -148,14 +148,17 @@ window.pmListHTML=function(info){
   const cp=s=>({segs:s.segs,tot:s.tot,g:s.g,chg:null,pn:s.pn,pg:s.pg,pco:s.pco,repl:s.repl,brk:s.brk});
   let cur=null,curSc=s28,curE=E,pn=49;
   if(!alb){cur=Object.assign(P0,{pt:info.pt||null,no:32,start:E1,end:null,els:[{y:E.getFullYear(),par:ORD(49),sc:s28}]});plan.push(cur);}
-  let leftAlb=E1,swappedAny=false;
+  let leftAlb=E1,swappedAny=false,terms=alb?3:1;
   const HORIZON=addM(E,120);
   for(let t=0;t<nE;t++){
     const f=(strength(curSc)+1)/2;
     const early=R('er'+t)<0.03+0.12*(1-f),nextE=addM(curE,early?clamp(Math.round(22+10*f+(R('tm'+t)-.5)*6),20,33):35+Math.round(R('tm'+t)*2));
     if(nextE>HORIZON)break;
+    // spills follow instability and time in power: messy governments (minorities, supply deals, a broken Coalition) and long-running ones lose leaders and elections more often; stable ones stay stable until the years drag on
+    const mess=(curSc.tot<76?.15:0)+(curSc.tot<72?.1:0)+(curSc.pn&&!curSc.pco?.1:0)+(curSc.pn&&curSc.pco?.05:0)+(curSc.brk?.12:0)+(curSc.g>=2?.1:0),
+      yrsPM=Math.max(0,(curE-(cur?cur.start:E))/(365.25*864e5)),ten=Math.min(.4,Math.max(0,.1*(terms-2)))+Math.min(.2,Math.max(0,.04*(yrsPM-5)));
     let swapped=false;
-    if((alb&&t===0)||(cur&&R('sw'+t)<(REV?.3:DYN?.03:0.05+0.15*(1-f)))){
+    if((alb&&t===0)||(cur&&R('sw'+t)<clamp((0.05+0.12*(1-f)+mess+ten)*(REV?1.6:DYN?.4:1),0.02,.85))){
       const fr=clamp(0.2+0.6*f+(R('sf'+t)-.5)*0.4,0.15,0.9),sd=addD(curE,Math.round(fr*(nextE-curE)/864e5));
       AGEY=sd.getFullYear();const np=Object.assign(gen(t+1,curSc.g,curSc.g===0?(alb&&t===0?SENIOR:(!alb?YOUNG:null)):null),{no:32+plan.length,start:sd,end:null,els:[{par:ORD(pn),sc:cp(curSc)}]});if(cur&&cur.pt)np.pt=cur.pt;
       np.dep=depFor(np,t+1);if(cur){cur.end=sd;}else leftAlb=sd;plan.push(np);cur=np;swapped=true;swappedAny=true;}
@@ -163,7 +166,7 @@ window.pmListHTML=function(info){
     if(cur&&curSc.g===1&&!cur.nat&&!curSc.repl&&!curSc.brk&&!curSc.pn&&FRAC&&R('bk'+t)<.5){const nt=curSc.segs.filter(x=>x[1]===COL.nat).reduce((n,x)=>n+x[0],0);
       if(nt>=4){curSc={segs:[[curSc.tot-nt,COL[1]],[nt,COL.nat]],tot:curSc.tot,g:1,chg:null,pn:nt,pg:'N',pco:false,brk:true};cur.pt={g:'N',n:nt,co:false};cur.dep=null;}}
     const y=nextE.getFullYear(),g=curSc.g,first=cur&&cur.els.length<=1;
-    let pr=(0.2+0.68*f-(swapped?0.07:0))*(g===3?0.55:1)+(DYN?.3:0)-(REV?.3:0)-(curSc.brk?.1:0);
+    let pr=(0.2+0.68*f-(swapped?0.07:0))*(g===3?0.55:1)+(DYN?.3:0)-(REV?.3:0)-(curSc.brk?.1:0)-mess*.5-ten*.4;
     if(REV&&first&&!swapped)pr*=0.4;
     pr=clamp(pr,0.05,0.95);if(g<=1&&curSc.tot<76&&!REV)pr=Math.max(pr,0.42);
     if(R('ret'+t)<pr){
@@ -181,7 +184,7 @@ window.pmListHTML=function(info){
       const res=build(g,cur.nat,own,'r'+t,part,{repl:curSc.repl,brk});res.chg=res.tot-curSc.tot;
       if(part)cur.pt={g:part.g,n:part.n,co:part.co};
       if(g===1&&!cur.nat&&!curSc.repl&&!brk&&!part&&R('rp'+t)<0.06){cur.pt={g:3,n:0,co:true,repl:true};cur.dep=null;res.repl=true;res.segs=res.segs.map(x=>x[1]===COL.nat?[x[0],COL[3]]:x);}
-      cur.els.push({y,par:ORD(pn+1),sc:res});curSc=res;lastTot[g]=res.tot;
+      cur.els.push({y,par:ORD(pn+1),sc:res});curSc=res;lastTot[g]=res.tot;terms++;
     }else{
       const w=g===0?[[1,.88],[2,.08],[3,.04]]:g===1?[[0,.88],[2,.07],[3,.05]]:[[0,.5],[1,.5]];let x=R('ng'+t),g2=w[w.length-1][0];for(const [gg,pw] of w){if(x<pw){g2=gg;break;}x-=pw;}
       if(g2===3&&!LDR.some(l=>gOfP(l.party)===3&&!used.has(l.name)&&sitting(l)))g2=g===0?1:0;
@@ -191,7 +194,7 @@ window.pmListHTML=function(info){
       const res=build(g2,np.nat,own,'n'+t,part,null);res.chg=res.tot-(lastTot[g2]||(40+Math.round(R('lt'+t)*14)));
       if(part)np.pt={g:part.g,n:part.n,co:part.co};
       np.els.push({y,par:ORD(pn+1),sc:res});np.dep=depFor(np,t+1);if(cur)cur.end=addD(nextE,10);else leftAlb=addD(nextE,10);
-      plan.push(np);cur=np;curSc=res;lastTot[g2]=res.tot;
+      plan.push(np);cur=np;curSc=res;lastTot[g2]=res.tot;terms=1;
     }
     curE=nextE;pn++;
   }
