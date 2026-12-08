@@ -2618,7 +2618,9 @@ body .qf>summary{display:none!important}
 .sptabs button:hover{background:#fff;color:#447ff5}
 .sptabs button[aria-pressed=true]{background:#fff;color:#202122;font-weight:700;border-left-color:#202122;box-shadow:none;margin-right:-1px;position:relative;z-index:1}
 .sptabs button[hidden]{display:none}
-.spclose{position:fixed;top:8px;right:10px;z-index:62;width:32px;height:32px;border:1px solid #a2a9b1;border-radius:2px;background:#f8f9fa;color:#54595d;font:22px/1 Arial,sans-serif;cursor:pointer}
+.spclose{position:fixed;top:8px;right:10px;z-index:62;width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid #a2a9b1;border-radius:2px;background:#f8f9fa;color:#54595d;font:0/0 Arial;cursor:pointer}
+.spclose::before,.spclose::after{content:'';position:absolute;left:50%;top:50%;width:16px;height:2px;margin:-1px 0 0 -8px;background:currentColor;transform:rotate(45deg)}
+.spclose::after{transform:rotate(-45deg)}
 .spclose:hover{background:#fff;color:#202122}
 body.sp-ib .sptabs{right:min(540px,100vw)}
 body.sp-pm .sptabs{right:min(980px,100vw)}
