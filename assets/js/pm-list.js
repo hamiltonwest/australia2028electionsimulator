@@ -59,15 +59,17 @@ function depCells(d,r){const rs=r>1?` rowspan="${r}"`:'';
   d=Object.assign({},d,{st:stFor(d.seat,d.st)});const seat=d.seat&&d.seat!=='—'?`<br><span style="font-size: 85%;">MP for ${a(d.real?WP+'Division_of_'+d.seat.replace(/ /g,'_'):HOME,d.seat)}${d.st?', '+d.st+flagH(d.st):''}</span>`:'';
   return `<td${rs}>${pic}</td><td${rs}>${a(u,d.name)}${d.birth?`<br><span style="font-size: 85%;">(b. ${d.birth})</span>`:''}${seat}${facT(d.name,d.g)}${d.note?`<br><span style="font-size: 85%;"><i>${d.note}</i></span>`:''}</td>${partyCells(d.g,d.nat,r)}`;}
 // one prime minister's rows. p: {no,name,real,birth,seat,st,start,end,g,nat,dep,els:[{y,par,sc}]}
-function pmRows(p){const N=p.els.length,r=N>1?` rowspan="${N}"`:'',u=HOME,pu=wpu(p.name,p.real);
+function pmRows(p,skipEl,spanNext){const N=p.els.length,r=N>1?` rowspan="${N}"`:'',u=HOME,pu=wpu(p.name,p.real);
   const nameH=a(pu,p.name);
   const img=(typeof phOf==='function'&&phOf(p.name))||'';
   const pic=`<span class="mw-default-size"><a href="${pu}" class="mw-file-description"><img class="mw-file-element mw-file-upright" src="${img}" width="100" height="133" style="--mw-file-upright: 0.4;object-fit:cover"></a></span>`;
   const term=`<td${r}>${fmtD(p.start)}</td><td${r}>${p.end?fmtD(p.end):'Incumbent'}</td><td${r}>${dur(p.start,p.end||p.asof)}</td>`;
   const sur=p.name.split(' ').slice(-1)[0];
-  const elc=(e,k)=>`<td>${e.y?`${a(WP+e.y+'_Australian_federal_election',e.y)} (${a(WP+e.par+'_Parliament_of_Australia',e.par)})`:`— (${a(WP+e.par+'_Parliament_of_Australia',e.par)})`}</td>${seatsCell(e.sc)}<td>${a(u,sur+' '+['I','II','III','IV','V','VI'][k])}</td>`;
-  p.st=stFor(p.seat,p.st);let out=`<tr><th${r} scope="row">${p.no}</th><td${r}>${pic}</td><td${r}>${nameH}${p.birth?`<br><span style="font-size: 85%;">(b. ${p.birth})</span>`:''}<br><span style="font-size: 85%;">MP for ${a(p.real?WP+'Division_of_'+p.seat.replace(/ /g,'_'):u,p.seat)}${p.st?', '+p.st+flagH(p.st):''}</span>${facT(p.name,p.g)}</td>${term}${partyCells(p.g,p.nat,N,p.pt)}${elc(p.els[0],0)}${depCells(p.dep,N)}</tr>`;
-  for(let k=1;k<N;k++)out+=`<tr>${elc(p.els[k],k)}</tr>`;
+  const elc=(e,k,skip,span)=>{const sp=span?` rowspan="${span}"`:'',mn=`<td>${a(u,sur+' '+['I','II','III','IV','V','VI'][k])}</td>`;
+    if(skip)return mn;
+    return `<td${sp}>${e.y?`${a(WP+e.y+'_Australian_federal_election',e.y)} (${a(WP+e.par+'_Parliament_of_Australia',e.par)})`:`— (${a(WP+e.par+'_Parliament_of_Australia',e.par)})`}</td>${seatsCell(e.sc,span)}${mn}`;};
+  p.st=stFor(p.seat,p.st);let out=`<tr><th${r} scope="row">${p.no}</th><td${r}>${pic}</td><td${r}>${nameH}${p.birth?`<br><span style="font-size: 85%;">(b. ${p.birth})</span>`:''}<br><span style="font-size: 85%;">MP for ${a(p.real?WP+'Division_of_'+p.seat.replace(/ /g,'_'):u,p.seat)}${p.st?', '+p.st+flagH(p.st):''}</span>${facT(p.name,p.g)}</td>${term}${partyCells(p.g,p.nat,N,p.pt)}${elc(p.els[0],0,skipEl,N===1&&spanNext?2:0)}${depCells(p.dep,N)}</tr>`;
+  for(let k=1;k<N;k++)out+=`<tr>${elc(p.els[k],k,false,k===N-1&&spanNext?2:0)}</tr>`;
   return out;}
 // add Seats after the election cell and the deputy cells after the ministry cell of a copied Wikipedia row
 function addCols(h,sc,dh){const m=h.match(/<td>(?:(?!<\/td>)[^])*?_Parliament_of_Australia(?:(?!<\/td>)[^])*<\/td>/);if(!m)return h;
@@ -78,13 +80,15 @@ const DEP={truss:{name:'Warren Truss',real:true,birth:1948,seat:'Wide Bay',st:'Q
   mcc:{name:'Michael McCormack',real:true,birth:1964,seat:'Riverina',st:'NSW',g:1,nat:true},
   marles:{name:'Richard Marles',real:true,birth:1967,seat:'Corio',st:'VIC',g:0,nat:false}};
 const BORN={'Anika Wells':1985,"Ted O'Brien":1974,'Elizabeth Watson-Brown':1956,'Kevin Hogan':1963,'Monique Ryan':1967,'Michelle Rowland':1971,'Alex Hawke':1977,'Zoe McKenzie':1972,'Anne Webster':1959,'Pat Conaghan':1971,'Sam Birrell':1975,'Matt Canavan':1980,'Warren Truss':1948,'Anthony Albanese':1963,'Chris Bowen':1973,'Tony Burke':1969,'Mark Butler':1970,'Jim Chalmers':1978,'Jason Clare':1972,'Ed Husic':1970,'Madeleine King':1973,'Richard Marles':1967,"Clare O'Neil":1980,'Tanya Plibersek':1969,'Andrew Leigh':1972,'Josh Frydenberg':1971,'Andrew Hastie':1982,'Julian Leeser':1976,'Sussan Ley':1961,'Angus Taylor':1966,'Dan Tehan':1968,'Tim Wilson':1980,'Barnaby Joyce':1967,'Bob Katter':1945,'Darren Chester':1967,'David Littleproud':1976,'Michael McCormack':1964,'Allegra Spender':1978,'Zali Steggall':1974,'Malcolm Turnbull':1954,'Peter Dutton':1970,'Scott Morrison':1968,'Pauline Hanson':1954,'Adam Bandt':1972};
+// per page-load salt: the baseline result is identical on every visit, so without it every reload drew the same leaders
+const PMSALT=Math.random().toString(36).slice(2,8);
 window.pmListHTML=function(info){
   // info: {name, real, g, nat, seat, st, date (election day)}
   const E=info.date,alb=info.name==='Anthony Albanese';
   const par=y=>ORD(48+(y-2025)/3|0);
   const FN=['Harriet','Sam','Priya','Tom','Mei','Jack','Olivia','Lachlan','Ruby','Daniel','Grace','Aaron','Isla','Nikhil','Chloe','Hamish','Aisha','Ben','Sienna','Matilda','Josh','Anika','Liam','Zara','Declan','Hannah','Callum','Leila','Oscar','Bridget','Tariq','Ella','Fergus','Yasmin','Ned','Georgia','Kai','Imogen','Dominic','Mia'];
   const LN=['Lowe','Okafor','Natarajan','Whitaker','Chau','Fennessy','Brandt','Murray','Castellano','Ngata','Pemberton','Kowalski','McTavish','Rao','Nguyen','Gallagher','Singh','Bellamy','Tran','Hollis','Mahmoud','Doyle','Fitzgerald','Kaur','Sorensen','Barlow','Haddad','Quinlan','Mendoza','Ashby','Petrovic','Chen','Donnelly','Ward','Ibrahim','Larkin','Moretti','Hughes','Tanaka','Vella'];
-  const run=typeof RUNNO==='number'?RUNNO:0,seats=(typeof D!=='undefined'&&D.seats)||[];
+  const run=(typeof RUNNO==='number'?RUNNO:0)+'-'+PMSALT,seats=(typeof D!=='undefined'&&D.seats)||[];
   // successors are drawn from the simulator's existing leaders, never invented
   const used=new Set([info.name,'Anthony Albanese',...(info.lost||[]).filter(n=>n!==info.name)]);
   const gOfP=pt=>pt==='Labor'?0:/Liberal|Nationals|Coalition/.test(pt)?1:pt==='Greens'?2:pt==='One Nation'?3:-1;
@@ -187,7 +191,7 @@ window.pmListHTML=function(info){
       cur.els.push({y,par:ORD(pn+1),sc:res});curSc=res;lastTot[g]=res.tot;terms++;
     }else{
       const w=g===0?[[1,.88],[2,.08],[3,.04]]:g===1?[[0,.88],[2,.07],[3,.05]]:[[0,.5],[1,.5]];let x=R('ng'+t),g2=w[w.length-1][0];for(const [gg,pw] of w){if(x<pw){g2=gg;break;}x-=pw;}
-      if(g2===3&&!LDR.some(l=>gOfP(l.party)===3&&!used.has(l.name)&&sitting(l)))g2=g===0?1:0;
+      if((g2===3||g2===2)&&!LDR.some(l=>gOfP(l.party)===g2&&!used.has(l.name)&&sitting(l)))g2=g===0?1:0;
       const messy=curSc.tot<76||(curSc.pn&&!curSc.pco),hung=R('hg'+t)<(messy?.5:1)*(g2===0?.04:.1),own=(g2<=1&&messy?Math.round(2+R('bs'+t)*4):0)+(g2<=1?Math.round((hung?71:(g2===0?76:72))+R('nt2'+t)*(hung?5:(g2===0?22:28))):Math.round(58+R('nt2'+t)*14));
       AGEY=nextE.getFullYear()+1;const np=Object.assign(gen(t+1,g2,g2===0&&!alb?YOUNG:null),{no:32+plan.length,start:addD(nextE,10),end:null,els:[]});
       const part=g2<=1?partnerFor(g2,own,t+1,'n'+t):bigPart(g2,own,'n'+t);
@@ -220,9 +224,9 @@ window.pmListHTML=function(info){
   const m2x=`<tr>${rs2(me)}${seatsCell(T(67,10,1),2)}${rs2(mm)}</tr><tr style="height:100px">${depCells(DEP.joyce,1)}</tr>`;
   const total=3+plan.reduce((n,p)=>n+p.els.length,0)-0;
   const albRows=a1+a2.replace(/<td>(<a[^>]*>Charles III<\/a>.*?)<\/td>/,`<td rowspan="${1+plan.reduce((n,p)=>n+p.els.length,0)+(alb?1:0)}">$1</td>`)
-    +(!alb?'':`<tr><td>${a(WP+'2028_Australian_federal_election','2028')} (${a(WP+'49th_Parliament_of_Australia','49th')})</td>${seatsCell(plan.alb.s28)}<td>${a(HOME,'Albanese III')}</td></tr>`);
+    +(!alb?'':`<tr><td${plan[0]&&plan[0].els[0].y==null?' rowspan="2"':''}>${a(WP+'2028_Australian_federal_election','2028')} (${a(WP+'49th_Parliament_of_Australia','49th')})</td>${seatsCell(plan.alb.s28,plan[0]&&plan[0].els[0].y==null?2:0)}<td>${a(HOME,'Albanese III')}</td></tr>`);
   // Elizabeth II spans Turnbull, Morrison and Albanese's first row (5 rows)
   const t1=t1x.replace(/<\/tr>\s*$/,'<td rowspan="7"><a href="'+WP+'Elizabeth_II">Elizabeth II</a><sup class="mw-ref reference"><a class="mw-selflink-fragment" href="#cite_note-35"><span class="mw-reflink-text"><span class="cite-bracket">[</span>g<span class="cite-bracket">]</span></span></a></sup><br><span style="font-size: 85%;">r. 1952–2022</span></td></tr>');
-  const body=t1+t2x+m1x+m2x+albRows.replace(/^/,'')+plan.map(p=>pmRows(p)).join('');
+  const body=t1+t2x+m1x+m2x+albRows.replace(/^/,'')+plan.map((p,i)=>pmRows(p,p.els[0].y==null,!!plan[i+1]&&plan[i+1].els[0].y==null)).join('');
   return `<section class="pmlist" id="pmlist"><h2 class="pmh"><span>List of prime ministers</span></h2><div class="pmscroll"><table class="wikitable pmt"><tbody>${PML.head}${PML.head2}${body}</tbody></table></div></section>`;};
 })();
