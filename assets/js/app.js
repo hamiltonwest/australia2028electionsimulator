@@ -934,7 +934,7 @@ const dopFragile=s=>dopFlags(s).some(f=>f[0]==='close'||f[0]==='spot'||f[0]==='l
 const SEATBOX_FLAG={'New South Wales':'nsw','Victoria':'vic','Queensland':'qld','South Australia':'sa','Western Australia':'wa','Tasmania':'tas','Australian Capital Territory':'act','Northern Territory':'nt'};
 const SEATBOX_ST={nsw:'NSW',vic:'Vic',qld:'Qld',sa:'SA',wa:'WA',tas:'Tas',act:'ACT',nt:'NT'};
 // invented but stable names for candidates not yet chosen: the same seat and party get the same name for a whole run
-const SEATBOX_STUB={ALP:'alp',LIB:'lib',LNP:'lib',NAT:'nat',GRN:'grn',ON:'onp',IND:'ind',CSA:'csa',KAP:'kap',XEN:'xen',DLP:'dlp'};
+const SEATBOX_STUB={ALP:'alp',LIB:'lib',LNP:'lnp',NAT:'nat',GRN:'grn',ON:'onp',IND:'ind',CSA:'csa',KAP:'kap',XEN:'xen',DLP:'dlp'};
 Object.keys(SEATBOX_STUB).forEach(k=>SEATBOX_STUB[k]=`assets/img/party-icons/${SEATBOX_STUB[k]}.png`);
 function seatGenName(seat,j,fresh){
   const FN=['Harriet','Sam','Priya','Tom','Mei','Jack','Olivia','Lachlan','Ruby','Daniel','Grace','Aaron','Isla','Nikhil','Chloe','Hamish','Aisha','Ben','Sienna','Matilda','Josh','Anika','Liam','Zara','Declan','Hannah','Callum','Leila','Oscar','Bridget','Tariq','Ella','Fergus','Yasmin','Ned','Georgia','Kai','Imogen','Dominic','Mia','Rhys','Talia','Hugo','Sophie','Arjun','Lucy','Finn','Nadia'];
