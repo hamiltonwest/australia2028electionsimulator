@@ -1777,6 +1777,8 @@ function renderArticle(){
     <tr><td colspan="2" class="wfull"><hr><table class="wpm" role="presentation"><tbody><tr><td class="wpml"><b>${lk('Prime Minister')} before election</b><br><p>${lk('Anthony Albanese')}<br>${lk(P[0].n)}</p></td><td class="wpmr"><b>Prime Minister after election</b><br><p>${[0,1,3].includes(govP)?lk(ld(govP)):(noL(govP)||ld(govP)==='—'||ld(govP).startsWith('Collective')?'<i>To be determined</i>':lk(ld(govP)))}<br>${govP===1&&!SPLIT?lk('Liberal–National Coalition'):lk(P[govP].n)}${c[govP]>=76||!(govOv!=null||formOK())?'':` <span class="pmp">(minority deal)</span>`}</p></td></tr></tbody></table></td></tr>
    </tbody></table>
    ${byeBoxesHTML()}
+   ${(()=>{const n=ld(govP),ok=n&&n!=='—'&&!n.startsWith('Collective')&&!noL(govP),L=ok&&DATA.leaders.find(x=>x.name===n),sn=L&&L.seat&&!/Senat|Not in|state seat/.test(L.seat)?L.seat.replace(/ \(.*\)$/,''):'',sd=sn&&D.seats.find(x=>x.n===sn);
+     window.__pmInfo={name:ok?n:'',real:!!L||!!(typeof NEWL!=='undefined'&&NEWL[n]),g:govP,nat:!!(L&&L.party==='Nationals'),seat:sn||(ok&&NEWL&&NEWL[n]&&NEWL[n].s)||'',st:sd&&typeof SEATBOX_FLAG!=='undefined'?(SEATBOX_ST[SEATBOX_FLAG[stN(sd.st)]]||''):((ok&&NEWL&&NEWL[n]&&NEWL[n].st)||''),date:elDate()};return '';})()}
    <button type="button" class="ibdl" data-ibdl>Download infobox</button>
    </div>`;
   const lead=`<p>The <b>2028 Australian federal election</b> is expected to elect all 150 members of the House of Representatives and 40 of the 76 senators. This page simulates it ${nf(S.trials)} times from current polling. In the central forecast ${P[order[0]].n} wins ${c[order[0]]} seats, ${P[order[1]].n} ${c[order[1]]} and ${P[order[2]].n} ${c[order[2]]}. ${P[0].n} forms a majority government in ${pct(R.pA)} of simulations; ${pct(R.pH)} end in a hung parliament.</p>
@@ -2851,6 +2853,7 @@ ${window.LABOR_SPLIT_NEWS.render({counts:c,parties:P,right:DLPI,seats:D.seats,re
   } else {
     articleEl.innerHTML = `<div class="sechead"><div class="kicker">The result · as it would be reported</div><h2 class="art" id="h-art">The Morning After</h2><p class="figcap">The encyclopedia entry and the XYZ News report, both written from this run of the simulation.</p></div>${box}${story}`;
   }
+  try{const o=articleEl.querySelector('#pmlist');if(o)o.remove();if(window.__pmInfo&&!REPLAY)articleEl.insertAdjacentHTML('beforeend',pmListHTML(window.__pmInfo));}catch(e){console.error(e);}
   try{window.ibTick&&window.ibTick(ibOld,articleEl.querySelector('.wpib'));}catch(e){}
   if (REPLAY) {
     const panel = articleEl.querySelector('.newsload');
