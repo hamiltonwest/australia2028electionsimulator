@@ -25,11 +25,24 @@ function partyCells(g,nat,n,ex){const r=n>1?` rowspan="${n}"`:'',cols=[],names=[
   const bg=cols.length>1?`linear-gradient(to bottom,${cols.map((c,k)=>`${c} ${(k/cols.length*100).toFixed(1)}% ${((k+1)/cols.length*100).toFixed(1)}%`).join(',')})`:main;
   return `<th${r} style="background:${bg};"></th><td${r}>${mainN}${w?`<br><span style="font-size: 85%;">${w}</span>`:''}</td>`;}
 // seats bar (after the Mock Elections Wiki table): coloured party segments, grey remainder of the 150, change and majority label
+let SBU=0;
 function seatsCell(sc,r){const rs=r>1?` rowspan="${r}"`:'';if(!sc)return `<td${rs}></td>`;
-  const segs=sc.segs.filter(x=>x[0]>0),tot=segs.reduce((n,x)=>n+x[0],0),rest=Math.max(0,150-tot);
-  const td=(n,c,fg)=>{const w=(n/150*100).toFixed(2);return `<td style="width:${w}%;background-color:${c};color:${fg};">${n/150>.06?n:''}</td>`;};
+  const segs=sc.segs.filter(x=>x[0]>0),tot=segs.reduce((n,x)=>n+x[0],0),W=150,M=76,id='pmh'+(++SBU);
+  const pn=sc.pn||0,pcol=pn?(COL[sc.pg]||COL.oth):'',csOnly=pn&&!sc.pco;
+  let x=0,bars='',txt='',cx0=0,cx1=0,cs0=0,cs1=0;
+  segs.forEach((g,k)=>{const last=k===segs.length-1,isP=pn&&last&&g[0]===pn,hat=isP&&csOnly,w=g[0];
+    bars+=`<rect x="${x}" y="16" width="${Math.max(0,w-1)}" height="24" fill="${hat?`url(#${id})`:g[1]}"/>`;
+    if(w>=14)txt+=`<text x="${x+(w-1)/2}" y="32" font-size="11" text-anchor="middle" fill="#fff"${hat?' stroke="#7a3a00" stroke-width="3" paint-order="stroke"':''}>${w}</text>`;
+    if(isP&&csOnly){cs0=x;cs1=x+w;}else if(sc.g===1||isP){if(!cx1&&!cx0&&k===0)cx0=0;cx1=x+w;}
+    x+=w;});
+  if(x<W)bars+=`<rect x="${x}" y="16" width="${W-x}" height="24" fill="#e0e0e0"/>`+(W-x>=14?`<text x="${x+(W-x)/2}" y="32" font-size="11" text-anchor="middle" fill="#202122">${W-x}</text>`:'');
+  const coalOut=(sc.g===1&&cx1)?`<rect x="0.75" y="15.75" width="${cx1-1.5}" height="24.5" fill="none" stroke="#202122" stroke-width="1.5"/>`:'';
+  const csOut=cs1?`<rect x="${cs0+.75}" y="15.75" width="${cs1-cs0-1.5}" height="24.5" fill="none" stroke="#202122" stroke-width="1.5" stroke-dasharray="4 2"/>`:'';
+  const def=csOnly?`<defs><pattern id="${id}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="${pcol}"/><rect width="2" height="5" fill="#fff" fill-opacity=".55"/></pattern></defs>`:'';
+  const mk=`<line x1="${M}" x2="${M}" y1="5" y2="44" stroke="#202122" stroke-dasharray="2 2"/><path d="M${M-4} 2h8l-4 6z" fill="#202122"/><text x="${M+7}" y="9" font-size="10" fill="#202122">majority</text>`;
   const chg=sc.chg?`<span style="color:${sc.chg>0?'#00823b':'#d33'};">${sc.chg>0?'▲':'▼'} ${Math.abs(sc.chg)}</span><br>`:'';
-  return `<td${rs}><table class="pmbar"><tbody><tr>${segs.map(x=>td(x[0],x[1],'#fff')).join('')}${rest?td(rest,'#e0e0e0','#202122'):''}</tr></tbody></table>${chg}<span style="font-size: 85%;"><i>${tot>=76?'Majority':'Minority'}</i></span></td>`;}
+  const lab=tot>=76?'Majority':(csOnly?'Minority, c&amp;s':'Minority');
+  return `<td${rs}><svg class="pmbar" viewBox="0 0 ${W} 46" role="img" aria-label="${tot} seats of 150, 76 for a majority">${def}${bars}${coalOut}${csOut}${mk}${txt}</svg>${chg}<span style="font-size: 85%;"><i>${lab}</i></span></td>`;}
 // deputy PM: portrait, name, party (+ coalition partner)
 function depCells(d,r){const rs=r>1?` rowspan="${r}"`:'';
   if(!d)return `<td${rs}></td><td${rs}>—</td><th${rs} style="background:#e0e0e0;"></th><td${rs}></td>`;
@@ -85,7 +98,7 @@ window.pmListHTML=function(info){
   const gn=info.name?null:gen(0),P0={name:info.name||gn.name,real:info.name?info.real:false,birth:info.name?(BORN[info.name]||0):0,seat:info.name?(info.seat||'—'):gn.seat,st:info.name?(info.st||''):gn.st,g:info.g,nat:!!info.nat};
   const plan=[];let E1=addD(E,10);
   const BASE={0:94,1:43,2:1,3:0},prim=(g,nat)=>g===1?(nat?COL.nat:COL[1]):(COL[g]||COL.oth),part=(g,nat)=>nat?COL[1]:COL.nat;
-  const sc28=(()=>{const q=info.sc;if(!q)return null;const segs=[[q.a,prim(info.g,info.nat)]];if(info.g===1&&q.b>0)segs.push([q.b,part(info.g,info.nat)]);const tot=segs.reduce((n,x)=>n+x[0],0);const pn0=info.pt&&info.pt.n>0?info.pt.n:0;if(pn0)segs.push([pn0,COL[info.pt.g]||COL.oth]);const tot2=segs.reduce((n,x)=>n+x[0],0);return {segs,tot:tot2,g:info.g,chg:tot2-(BASE[info.g]||0),pn:pn0,pg:pn0?info.pt.g:-1};})();
+  const sc28=(()=>{const q=info.sc;if(!q)return null;const segs=[[q.a,prim(info.g,info.nat)]];if(info.g===1&&q.b>0)segs.push([q.b,part(info.g,info.nat)]);const tot=segs.reduce((n,x)=>n+x[0],0);const pn0=info.pt&&info.pt.n>0?info.pt.n:0;if(pn0)segs.push([pn0,COL[info.pt.g]||COL.oth]);const tot2=segs.reduce((n,x)=>n+x[0],0);return {segs,tot:tot2,g:info.g,chg:tot2-(BASE[info.g]||0),pn:pn0,pg:pn0?info.pt.g:-1,pco:!!(info.pt&&info.pt.co)};})();
   const mkSc=(p,key,prev)=>{const h=hash('sc|'+key+'|'+run+'|'+info.date.getTime()),g=p.g,tot=g<=1?72+h%22:(g===2?24+h%16:28+h%18);let segs;
     if(g===1){const nt=Math.round(tot*(0.2+((h>>>5)%8)/100));segs=p.nat?[[nt,COL.nat],[tot-nt,COL[1]]]:[[tot-nt,COL[1]],[nt,COL.nat]];}else segs=[[tot,COL[g]||COL.oth]];
     const pt=prev&&prev.g===g?prev.tot:52+((h>>>9)%26);return {segs,tot,g,chg:tot-pt};};
@@ -108,13 +121,13 @@ window.pmListHTML=function(info){
     let swapped=false;
     if(t<2&&((alb&&t===0)||R('sw'+t)<0.4+0.4*(1-f))){
       const fr=clamp(0.2+0.6*f+(R('sf'+t)-.5)*0.4,0.15,0.9),sd=addD(curE,Math.round(fr*(nextE-curE)/864e5));
-      const np=Object.assign(gen(t+1,curSc.g,curSc.g===0?(alb&&t===0?SENIOR:(!alb?YOUNG:null)):null),{no:32+plan.length,start:sd,end:null,els:[{par:ORD(pn),sc:{segs:curSc.segs,tot:curSc.tot,g:curSc.g,chg:null,pn:curSc.pn,pg:curSc.pg}}]});if(cur&&cur.pt)np.pt=cur.pt;
+      const np=Object.assign(gen(t+1,curSc.g,curSc.g===0?(alb&&t===0?SENIOR:(!alb?YOUNG:null)):null),{no:32+plan.length,start:sd,end:null,els:[{par:ORD(pn),sc:{segs:curSc.segs,tot:curSc.tot,g:curSc.g,chg:null,pn:curSc.pn,pg:curSc.pg,pco:curSc.pco}}]});if(cur&&cur.pt)np.pt=cur.pt;
       np.dep=depFor(np,t+1);if(cur){cur.end=sd;}else leftAlb=sd;plan.push(np);cur=np;swapped=true;swappedAny=true;}
     else if(t===0&&alb){}
     // election
     const y=nextE.getFullYear(),pr=clamp(0.2+0.68*f-(swapped?0.07:0),0.1,0.9),g=curSc.g;
     if(R('ret'+t)<pr){
-      const pn0=curSc.pn||0,pn1=pn0?clamp(pn0+Math.round((R('pp'+t)-.5)*8),2,40):0,own=clamp(curSc.tot-pn0+Math.round((R('d'+t)-0.62)*18),g<=1?50:25,g<=1?112:60),tot=own+pn1,res=Object.assign(mk(g,cur.nat,own,'r'+t),{chg:tot-curSc.tot,pn:pn1,pg:curSc.pg});if(pn1)res.segs=res.segs.concat([[pn1,COL[curSc.pg]||COL.oth]]);res.tot=tot;
+      const pn0=curSc.pn||0,pn1=pn0?clamp(pn0+Math.round((R('pp'+t)-.5)*8),2,40):0,own=clamp(curSc.tot-pn0+Math.round((R('d'+t)-0.62)*18),g<=1?50:25,g<=1?112:60),tot=own+pn1,res=Object.assign(mk(g,cur.nat,own,'r'+t),{chg:tot-curSc.tot,pn:pn1,pg:curSc.pg,pco:curSc.pco});if(pn1)res.segs=res.segs.concat([[pn1,COL[curSc.pg]||COL.oth]]);res.tot=tot;
       cur.els.push({y,par:ORD(pn+1),sc:res});curSc=res;lastTot[g]=tot;
     }else{
       const w=g===0?[[1,.82],[3,.1],[2,.08]]:g===1?[[0,.84],[3,.09],[2,.07]]:[[0,.5],[1,.5]];let x=R('ng'+t),g2=w[w.length-1][0];for(const [gg,pw] of w){if(x<pw){g2=gg;break;}x-=pw;}

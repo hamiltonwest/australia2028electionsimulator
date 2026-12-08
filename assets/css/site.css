@@ -2603,3 +2603,4 @@ article.news .news-in .news-note{font-size:12px;line-height:20px}
 .pmlist table.wikitable td:has(>table.pmbar){min-width:140px}
 .pmlist table.wikitable .mw-default-size img{width:100px;height:133px;object-fit:cover;object-position:top;max-width:none}
 .pmlist table.wikitable .mw-default-size.dp img{width:70px;height:93px}
+.pmlist table.wikitable svg.pmbar{display:block;width:100%;min-width:150px;height:auto;margin:0 0 2px;overflow:visible}
