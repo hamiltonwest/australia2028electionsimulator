@@ -1631,7 +1631,7 @@ html,body,#seatcard,#seatcard *{overflow-anchor:none}
 @container (max-height:150px){.cm-note{display:none}.cm-foot{justify-content:flex-end;margin-top:0}.cm-go{min-height:26px}.cm-res{gap:4px}}
 @container (max-height:128px){.cm-res{gap:3px}.chmini .mpic.cm-pic{width:40px;height:50px}.cm-pw{width:40px}.cm-id h3{font-size:1.1rem}}
 /* How the Count Went beside How 2025 Actually Went when the seat card is wide enough */
-@container (min-width:700px){.ccpair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:start}.ccpair>:only-child{grid-column:1/-1}}
+@container (min-width:1600px){.ccpair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:start}.ccpair>:only-child{grid-column:1/-1}}
 /* paired counts share rows: headings, charts, flags and "Step by Step" line up across both */
 @container (min-width:700px){
   .ccpair:has(>.dopreal){grid-template-rows:auto auto auto auto}
@@ -2571,5 +2571,6 @@ article.news .news-in .news-note{font-size:12px;line-height:20px}
 @media (min-width:1100px){.main{grid-template-columns:minmax(0,410px) minmax(0,1fr);gap:36px}.ldrcol #htv{max-width:410px}.ldrcol .htvbar{gap:8px}.ldrcol .htvtab{flex:1 1 0}}
 /* round 2: slimmer infobox (smaller portraits), roomier how-to-vote column */
 @media (min-width:721px){.qf{width:420px}}
-@media (min-width:1100px){.main{grid-template-columns:minmax(0,450px) minmax(0,1fr)}.ldrcol #htv{max-width:450px}.ldrcol .htvlist li{padding-block:7px}.ldrcol .htvtab{padding-block:12px}.ldrcol .htvall{margin-top:10px}.ldrcol .htvcard{margin-top:16px}}
+@media (min-width:1100px){.main{grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:36px}.ldrcol #htv{width:341px;max-width:100%;margin-inline:auto}}
 @media (min-width:721px){.qf{width:460px}.qf .wpib .portrait{min-width:0}}
+.ccpair .sankey{max-width:640px}.ccpair>.bars+.bars,.ccpair>.dopreal{margin-top:22px}
