@@ -193,7 +193,7 @@ window.pmListHTML=function(info){
   }
   plan.alb={left:leftAlb,s28};
   if(!alb)plan[0].dep=(info.g===0?depFor(plan[0],0):null)||(info.dep?lookup(info.dep):depFor(plan[0],0));
-  const last=plan[plan.length-1];last.asof=addD(last.start,90+hash('as'+run)%700);if(last.asof>HORIZON)last.asof=HORIZON;
+  const last=plan[plan.length-1];{const lim=new Date(Math.min(addM(curE,36),HORIZON)),span=Math.max(2,Math.round((lim-last.start)/864e5));last.asof=addD(last.start,Math.min(span,30+Math.floor(R('asof')*Math.max(1,span-30))));}
   // Anthony Albanese (31): left office when the next PM took over (or Incumbent, with a third ministry, if he won 2028)
   const left=plan.alb.left,A='<td rowspan="3">';
     const T=(l,n,c)=>({segs:[[l,COL[1]],[n,COL.nat]],tot:l+n,g:1,chg:c});
