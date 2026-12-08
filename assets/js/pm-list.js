@@ -152,7 +152,7 @@ window.pmListHTML=function(info){
   const HORIZON=addM(E,120);
   for(let t=0;t<nE;t++){
     const f=(strength(curSc)+1)/2;
-    const early=R('er'+t)<0.1+0.3*(1-f),nextE=addM(curE,early?clamp(Math.round(16+17*f+(R('tm'+t)-.5)*8),14,33):34+Math.round(R('tm'+t)*2));
+    const early=R('er'+t)<0.03+0.12*(1-f),nextE=addM(curE,early?clamp(Math.round(22+10*f+(R('tm'+t)-.5)*6),20,33):35+Math.round(R('tm'+t)*2));
     if(nextE>HORIZON)break;
     let swapped=false;
     if((alb&&t===0)||(cur&&R('sw'+t)<(REV?.3:DYN?.03:0.05+0.15*(1-f)))){
