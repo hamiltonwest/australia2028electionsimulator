@@ -18,9 +18,9 @@ const PNAME=g=>g===0?a(WP+'Australian_Labor_Party','Labor'):g===1?a(WP+'Liberal_
 function partyCells(g,nat,n,ex){const r=n>1?` rowspan="${n}"`:'',cols=[],names=[];
   const main=g===1?(nat?COL.nat:COL[1]):(COL[g]||COL.oth);cols.push(main);
   const mainN=g===1?(nat?a(WP+'National_Party_of_Australia','National'):a(WP+'Liberal_Party_of_Australia','Liberal')):PNAME(g);
-  if(g===1){cols.push(nat?COL[1]:COL.nat);names.push(nat?a(WP+'Liberal_Party_of_Australia','Liberal'):a(WP+'National_Party_of_Australia','National'));}
+  if(g===1&&!(ex&&ex.repl)){cols.push(nat?COL[1]:COL.nat);names.push(nat?a(WP+'Liberal_Party_of_Australia','Liberal'):a(WP+'National_Party_of_Australia','National'));}
   if(ex){cols.push(COL[ex.g]||COL.oth);names.push(PNAME(ex.g));}
-  const co=g===1?[names[0]].concat(ex&&ex.co?[names[1]]:[]):(ex&&ex.co?[names[0]]:[]),su=ex&&!ex.co?names[names.length-1]:'';
+  const co=ex&&ex.repl?[names[0]]:g===1?[names[0]].concat(ex&&ex.co?[names[1]]:[]):(ex&&ex.co?[names[0]]:[]),su=ex&&!ex.co?names[names.length-1]:'';
   const w=(co.length?`with ${co.join(' and ')}`:'')+(su?`${co.length?'<br>':''}supported by ${su}`:'');
   const bg=cols.length>1?`linear-gradient(to bottom,${cols.map((c,k)=>`${c} ${(k/cols.length*100).toFixed(1)}% ${((k+1)/cols.length*100).toFixed(1)}%`).join(',')})`:main;
   return `<th${r} style="background:${bg};"></th><td${r}>${mainN}${w?`<br><span style="font-size: 85%;">${w}</span>`:''}</td>`;}
@@ -93,7 +93,7 @@ window.pmListHTML=function(info){
     return {name:n,real:true,birth:BORN[n]||0,seat:sn||'—',st:sd&&typeof SEATBOX_FLAG!=='undefined'&&typeof stN==='function'?(SEATBOX_ST[SEATBOX_FLAG[stN(sd.st)]]||''):'',g:gOfP(L.party),nat:L.party==='Nationals'};};
   const sitting=x=>{const sn=x.seat&&!/Senat|Not in|state seat/.test(x.seat)?x.seat.replace(/ \(.*\)$/,''):'',sd=sn&&seats.find(y=>y.n===sn);return !!sd&&(sd.mem===x.name||(typeof HELDBY!=='undefined'&&HELDBY[sn]===x.name));};
   // deputy from the opposite coalition partner, or another sitting Labor leader; none for Greens / One Nation / independents
-  const depFor=(p,k)=>{if(p.g!==0&&p.g!==1)return null;const h=hash('dep|'+k+'|'+run+'|'+info.date.getTime());
+  const depFor=(p,k)=>{if((p.g!==0&&p.g!==1)||(p.pt&&p.pt.repl))return null;const h=hash('dep|'+k+'|'+run+'|'+info.date.getTime());
     let pool=LDR.filter(x=>sitting(x)&&x.name!==p.name&&!used.has(x.name)&&(p.g===0?gOfP(x.party)===0:(p.nat?x.party==='Liberal':x.party==='Nationals')));
     if(!pool.length)return null;return lookup(pool[h%pool.length].name);};
   const gn=info.name?null:gen(0),P0={name:info.name||gn.name,real:info.name?info.real:false,birth:info.name?(BORN[info.name]||0):0,seat:info.name?(info.seat||'—'):gn.seat,st:info.name?(info.st||''):gn.st,g:info.g,nat:!!info.nat};
@@ -126,13 +126,15 @@ window.pmListHTML=function(info){
       np.dep=depFor(np,t+1);if(cur){cur.end=sd;}else leftAlb=sd;plan.push(np);cur=np;swapped=true;swappedAny=true;}
     else if(t===0&&alb){}
     // election
-    const y=nextE.getFullYear(),pr=clamp(0.2+0.68*f-(swapped?0.07:0),0.1,0.9),g=curSc.g;
+    const y=nextE.getFullYear(),pr=clamp((0.2+0.68*f-(swapped?0.07:0))*(curSc.g===3?0.55:1),0.08,0.9),g=curSc.g;
     if(R('ret'+t)<pr){
-      const pn0=curSc.pn||0,pn1=pn0?clamp(pn0+Math.round((R('pp'+t)-.5)*8),2,40):0,own=clamp(curSc.tot-pn0+Math.round((R('d'+t)-0.62)*18),g<=1?50:25,g<=1?112:60),tot=own+pn1,res=Object.assign(mk(g,cur.nat,own,'r'+t),{chg:tot-curSc.tot,pn:pn1,pg:curSc.pg,pco:curSc.pco});if(pn1)res.segs=res.segs.concat([[pn1,COL[curSc.pg]||COL.oth]]);res.tot=tot;
+      const pn0=curSc.pn||0,pn1=pn0?(curSc.pg===3?(()=>{const v=Math.round(pn0*(0.3+0.35*R('pp'+t)));return v<6?0:v;})():clamp(pn0+Math.round((R('pp'+t)-.5)*8),2,40)):0,own=clamp(curSc.tot-pn0+Math.round((R('d'+t)-0.62)*18),g<=1?50:25,g<=1?112:60),tot=own+pn1,res=Object.assign(mk(g,cur.nat,own,'r'+t),{chg:tot-curSc.tot,pn:pn1,pg:curSc.pg,pco:curSc.pco});if(curSc.repl)res.segs=res.segs.map(x=>x[1]===COL.nat?[x[0],COL[3]]:x);if(pn1)res.segs=res.segs.concat([[pn1,COL[curSc.pg]||COL.oth]]);res.tot=tot;res.repl=curSc.repl;
+      if(g===1&&!cur.nat&&!curSc.repl&&R('rp'+t)<0.06){cur.pt={g:3,n:0,co:true,repl:true};cur.dep=null;res.repl=true;res.segs=res.segs.map(x=>x[1]===COL.nat?[x[0],COL[3]]:x);}
       cur.els.push({y,par:ORD(pn+1),sc:res});curSc=res;lastTot[g]=tot;
     }else{
-      const w=g===0?[[1,.82],[3,.1],[2,.08]]:g===1?[[0,.84],[3,.09],[2,.07]]:[[0,.5],[1,.5]];let x=R('ng'+t),g2=w[w.length-1][0];for(const [gg,pw] of w){if(x<pw){g2=gg;break;}x-=pw;}
-      const tot=g2<=1?Math.round(72+R('nt2'+t)*26):Math.round(30+R('nt2'+t)*18);
+      const w=g===0?[[1,.9],[2,.08],[3,.02]]:g===1?[[0,.9],[2,.07],[3,.03]]:[[0,.5],[1,.5]];let x=R('ng'+t),g2=w[w.length-1][0];for(const [gg,pw] of w){if(x<pw){g2=gg;break;}x-=pw;}
+      if(g2===3&&!LDR.some(l=>gOfP(l.party)===3&&!used.has(l.name)&&sitting(l)))g2=g===0?1:0;
+      const tot=g2<=1?Math.round(72+R('nt2'+t)*26):g2===3?Math.round(52+R('nt2'+t)*16):Math.round(30+R('nt2'+t)*18);
       const np=Object.assign(gen(t+1,g2,g2===0&&!alb?YOUNG:null),{no:32+plan.length,start:addD(nextE,10),end:null,els:[]});
       const res=Object.assign(mk(g2,np.nat,tot,'n'+t),{chg:tot-(lastTot[g2]||(40+Math.round(R('lt'+t)*14)))});
       np.els.push({y,par:ORD(pn+1),sc:res});np.dep=depFor(np,t+1);if(cur)cur.end=addD(nextE,10);else leftAlb=addD(nextE,10);
