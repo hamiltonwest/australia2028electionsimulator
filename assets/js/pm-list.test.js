@@ -40,17 +40,22 @@ function loadContext() {
   return { ctx, render: ctx.window.pmListHTML, DATA, P, NATI, DLPI, fac };
 }
 
-// Verify every HTML <tr> in tbody resolves to the exact column count of the header (16)
+// Verify every HTML <tr> in tbody resolves to the exact column count of the header (16), returning grid[r][col]
 function assertTableGeometry(html) {
   const tbody = html.match(/<tbody>([\s\S]*)<\/tbody>/)[1];
   const rows = [...tbody.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].map(m => m[1]);
   assert.ok(rows.length >= 6, `expected >= 6 rows, got ${rows.length}`);
-  const activeSpans = new Array(16).fill(0);
+  const active = new Array(16).fill(null);
+  const grid = [];
   rows.forEach((rowHtml, rIdx) => {
-    const cells = [...rowHtml.matchAll(/<(th|td)([^>]*)>/g)];
+    const cells = [...rowHtml.matchAll(/<(th|td)([^>]*)>([\s\S]*?)<\/\1>/g)];
+    const row = new Array(16).fill(null);
     let col = 0;
     const nextFree = () => {
-      while (col < 16 && activeSpans[col] > 0) col++;
+      while (col < 16 && active[col] && active[col].rem > 0) {
+        row[col] = active[col].obj;
+        col++;
+      }
     };
     for (const c of cells) {
       nextFree();
@@ -59,18 +64,22 @@ function assertTableGeometry(html) {
       const rs = Number((attrs.match(/rowspan="(\d+)"/) || [])[1] || 1);
       const cs = Number((attrs.match(/colspan="(\d+)"/) || [])[1] || 1);
       assert.ok(col + cs <= 16, `row ${rIdx} cell colspan=${cs} at col=${col} exceeded 16`);
+      const obj = { r0: rIdx, rs, cs, html: c[3].replace(/<svg[\s\S]*?<\/svg>/g, '<SVG>') };
       for (let k = 0; k < cs; k++) {
-        activeSpans[col + k] = rs;
+        row[col + k] = obj;
+        active[col + k] = { obj, rem: rs };
       }
       col += cs;
     }
     nextFree();
     assert.equal(col, 16, `row ${rIdx} ended at col=${col} instead of 16`);
+    grid.push(row);
     for (let k = 0; k < 16; k++) {
-      if (activeSpans[k] > 0) activeSpans[k]--;
+      if (active[k] && active[k].rem > 0) active[k].rem--;
     }
   });
-  assert.deepEqual(activeSpans, new Array(16).fill(0), 'dangling rowspans left at bottom of table');
+  assert.deepEqual(active.map(x => (x ? x.rem : 0)), new Array(16).fill(0), 'dangling rowspans left at bottom of table');
+  return grid;
 }
 
 test('PM list handles unnamed candidate/leaderless party without real/birth bugs or MP for em-dash', () => {
@@ -238,8 +247,12 @@ test('Historical recreations (2019, 2022, 2025) render valid table geometry and 
     });
     assertTableGeometry(html);
     assert.doesNotMatch(html, />-\d+<\/span>|2028|2031|2034|undefined|NaN/);
+    assert.doesNotMatch(html, /— \(<a[^>]+>45th<\/a>\)/);
     if (c.historicalYear <= 2022) assert.doesNotMatch(html, /Charles III/);
     if (c.historicalYear === 2019 && c.name === 'Scott Morrison') assert.doesNotMatch(html, /Albanese/);
+    if (c.historicalYear === 2022 && c.name === 'Scott Morrison') {
+      assert.equal(html.match(/Barnaby Joyce<\/a>/g)?.length || 0, 2); // Turnbull II + Morrison II/III merged
+    }
   }
 });
 
@@ -292,7 +305,7 @@ test('Labor Split news and Scenario Picker have fixed copy and index CSS math', 
   assert.match(spSrc, /list\.innerHTML=cats\.map\(\(\[id,label\]\)=>/);
 });
 
-test('Sandbox pre-2028 Labor PM change (e.g. Chalmers Coup loss & win) syncs exact infobox date and geometry', () => {
+test('Sandbox pre-2028 Labor PM change (e.g. Chalmers Coup loss & win) syncs exact infobox date, merges Marles and 48th Parliament, and never duplicates cells', () => {
   const { ctx, render } = loadContext();
   const chgDate = new Date(2026, 11, 8);
 
@@ -317,8 +330,12 @@ test('Sandbox pre-2028 Labor PM change (e.g. Chalmers Coup loss & win) syncs exa
   });
   assertTableGeometry(coupLose);
   assert.doesNotMatch(coupLose, /Albanese III|undefined|NaN|>-\d+<\/span>/);
+  assert.doesNotMatch(coupLose, /— \(<a[^>]+>4[5-9]th<\/a>\)|— \(<a[^>]+>5\dth<\/a>\)/);
   assert.match(coupLose, /Anthony Albanese[\s\S]*23 May 2022<\/td><td[^>]*>8 December 2026<\/td>/);
-  assert.match(coupLose, />32<\/th>[\s\S]*Jim Chalmers[\s\S]*Rankin[\s\S]*8 December 2026<\/td><td[^>]*>30 May 2028<\/td>[\s\S]*Chalmers I[\s\S]*Richard Marles/);
+  assert.match(coupLose, /<td rowspan="3">.*?Richard Marles/);
+  assert.equal(coupLose.match(/Richard Marles<\/a>/g)?.length || 0, 1);
+  assert.match(coupLose, /<td rowspan="2"><a[^>]+>2025<\/a> \(<a[^>]+>48th<\/a>\)<\/td><td rowspan="2"[^>]*><svg class="pmbar"[^>]*aria-label="94 seats of 150/);
+  assert.match(coupLose, />32<\/th>[\s\S]*Jim Chalmers[\s\S]*Rankin[\s\S]*8 December 2026<\/td><td[^>]*>30 May 2028<\/td>[\s\S]*Chalmers I<\/a><\/td><\/tr>/);
   assert.match(coupLose, />33<\/th>[\s\S]*Andrew Hastie[\s\S]*30 May 2028<\/td>[\s\S]*2028/);
   assert.equal(coupLose.match(/Jim Chalmers<\/a><br><span/g)?.length || 0, 1);
 
@@ -344,12 +361,37 @@ test('Sandbox pre-2028 Labor PM change (e.g. Chalmers Coup loss & win) syncs exa
   });
   assertTableGeometry(plibWin);
   assert.doesNotMatch(plibWin, /Albanese III|undefined|NaN|>-\d+<\/span>/);
+  assert.doesNotMatch(plibWin, /— \(<a[^>]+>4[5-9]th<\/a>\)|— \(<a[^>]+>5\dth<\/a>\)/);
   assert.match(plibWin, /Anthony Albanese[\s\S]*14 July 2027<\/td>/);
-  assert.match(plibWin, />32<\/th>[\s\S]*Tanya Plibersek[\s\S]*14 July 2027<\/td>/);
-  assert.match(plibWin, /Plibersek I[\s\S]*Richard Marles[\s\S]*2028[\s\S]*Plibersek II[\s\S]*Jim Chalmers/);
+  assert.match(plibWin, /<td rowspan="3">.*?Richard Marles/);
+  assert.equal(plibWin.match(/Richard Marles<\/a>/g)?.length || 0, 1);
+  assert.match(plibWin, />32<\/th>[\s\S]*Tanya Plibersek[\s\S]*14 July 2027<\/td>[\s\S]*Plibersek I<\/a><\/td><\/tr>[\s\S]*2028[\s\S]*Plibersek II[\s\S]*Jim Chalmers/);
   assert.doesNotMatch(plibWin, />33<\/th>[\s\S]*2028/);
 
-  // Case 3: Richard Marles as pre-2028 PM gets Jim Chalmers (not Marles himself) as 48th Deputy PM
+  // Case 3: Replacement PM (Tanya Plibersek) wins 2028 AND Marles keeps Corio -> Marles merges across 4+ rows (Albanese I, II + Plibersek I, II)
+  const plibKeepMarles = render({
+    name: 'Tanya Plibersek',
+    real: true,
+    g: 0,
+    nat: false,
+    seat: 'Sydney',
+    st: 'NSW',
+    chamber: 'mp',
+    date: new Date(2028, 4, 20),
+    historicalYear: 0,
+    split: false,
+    prePM: { name: 'Tanya Plibersek', real: true, seat: 'Sydney', st: 'NSW', chamber: 'mp', date: chgDate2 },
+    sc: { a: 84, b: 0 },
+    keep: [['Tanya Plibersek', 0, 'Sydney', 'NSW'], ['Richard Marles', 0, 'Corio', 'VIC'], ['Mark Butler', 0, 'Hindmarsh', 'SA']],
+    lost: [],
+    pt: null,
+    dep: 'Richard Marles',
+  });
+  assertTableGeometry(plibKeepMarles);
+  assert.match(plibKeepMarles, /<td rowspan="[4-9]">.*?Richard Marles/);
+  assert.equal(plibKeepMarles.match(/Richard Marles<\/a>/g)?.length || 0, 1);
+
+  // Case 4: Richard Marles as pre-2028 PM gets Jim Chalmers (not Marles himself) as 48th Deputy PM
   ctx.RUNNO = 2;
   const marlesPre = render({
     name: 'Angus Taylor',
@@ -372,6 +414,54 @@ test('Sandbox pre-2028 Labor PM change (e.g. Chalmers Coup loss & win) syncs exa
   assertTableGeometry(marlesPre);
   const row32 = marlesPre.slice(marlesPre.indexOf('>32<'), marlesPre.indexOf('>33<'));
   assert.match(row32, /Richard Marles[\s\S]*Marles I[\s\S]*Jim Chalmers/);
+});
+
+test('Anthony Albanese never reappears as PM or Deputy PM across any simulated post-removal terms, and no mid-table em-dash parliaments or duplicate adjacent deputies occur', () => {
+  const { ctx, render, DATA } = loadContext();
+  const chgDate = new Date(2026, 11, 8);
+  const configs = [
+    { name: 'Andrew Hastie', g: 1, seat: 'Canning', st: 'WA', dep: 'David Littleproud', prePM: { name: 'Jim Chalmers', real: true, seat: 'Rankin', st: 'QLD', chamber: 'mp', date: chgDate } },
+    { name: 'Jim Chalmers', g: 0, seat: 'Rankin', st: 'QLD', dep: 'Richard Marles', prePM: { name: 'Jim Chalmers', real: true, seat: 'Rankin', st: 'QLD', chamber: 'mp', date: chgDate } },
+    { name: 'Tanya Plibersek', g: 0, seat: 'Sydney', st: 'NSW', dep: 'Mark Butler', prePM: { name: 'Jim Chalmers', real: true, seat: 'Rankin', st: 'QLD', chamber: 'mp', date: chgDate } },
+    { name: 'Angus Taylor', g: 1, seat: 'Hume', st: 'NSW', dep: 'David Littleproud', prePM: null },
+  ];
+  const allKeep = DATA.seats.filter(s => s.mem && s.mem !== '—').slice(0, 12).map(s => [s.mem, 0, s.n, s.st]);
+  for (const cfg of configs) {
+    for (let seed = 1; seed <= 30; seed++) {
+      ctx.RUNNO = seed;
+      const html = render({
+        name: cfg.name,
+        real: true,
+        g: cfg.g,
+        nat: false,
+        seat: cfg.seat,
+        st: cfg.st,
+        chamber: 'mp',
+        date: new Date(2028, 4, 20),
+        historicalYear: 0,
+        split: false,
+        prePM: cfg.prePM,
+        sc: { a: 80, b: 0 },
+        keep: allKeep,
+        lost: ['Chris Bowen', 'Tony Burke', 'Jason Clare'],
+        pt: null,
+        dep: cfg.dep,
+      });
+      const grid = assertTableGeometry(html);
+      // After #31 Albanese, Anthony Albanese must NEVER appear again in any cell
+      const after31 = html.slice(html.indexOf('>32<'));
+      assert.doesNotMatch(after31, /Anthony Albanese/, `Anthony Albanese reappeared in seed=${seed}, cfg=${cfg.name}`);
+      // No mid-table em-dash parliaments (44th in Turnbull I is the only allowed one)
+      const emDashes = html.match(/<td>— \(<a[^>]+>\d+th<\/a>\)<\/td>/g) || [];
+      assert.equal(emDashes.length, 1, `unexpected mid-table em-dash parliament in seed=${seed}: ${emDashes.join(', ')}`);
+      // No adjacent unmerged duplicate Deputy PM cells in sequential data rows (rows 2+)
+      for (let r = 3; r < grid.length; r++) {
+        if (grid[r][12] !== grid[r - 1][12]) {
+          assert.notEqual(grid[r][12].html, grid[r - 1][12].html, `adjacent duplicate deputy cell at row=${r} in seed=${seed}, cfg=${cfg.name}`);
+        }
+      }
+    }
+  }
 });
 
 test('Nationals never leave the Coalition into confidence-and-supply or replacement while in government', () => {
@@ -400,4 +490,5 @@ test('Nationals never leave the Coalition into confidence-and-supply or replacem
     assert.doesNotMatch(html, /with\s*(?:<[^>]+>\s*)*One Nation\b/i);
   }
 });
+
 
