@@ -2596,3 +2596,8 @@ article.news .news-in .news-note{font-size:12px;line-height:20px}
 .pmlist table.wikitable td a,.pmlist table.wikitable td sup a{color:#0645ad}
 .pmlist table.wikitable{width:auto;background:#f8f9fa;box-shadow:none}
 .pmlist table.wikitable tbody tr:hover{background:transparent}
+/* PM list: seats bar + coalition colour line (after the Mock Elections Wiki table) */
+.pmlist table.wikitable>*>tr>th[style*="gradient"]{padding:0;width:5px}
+.pmlist table.wikitable table.pmbar{width:100%;min-width:130px;table-layout:fixed;border-collapse:collapse;border:1px solid #ccc;margin:0 0 2px;background:none}
+.pmlist table.wikitable table.pmbar td{padding:0;border:0;height:22px;font:12px/22px sans-serif;text-align:center;overflow:hidden;white-space:nowrap}
+.pmlist table.wikitable td:has(>table.pmbar){min-width:140px}
