@@ -44,8 +44,8 @@ function seatsCell(sc,r){const rs=r>1?` rowspan="${r}"`:'';if(!sc)return `<td${r
     x+=w;});
   if(x<W)bars+=`<rect x="${x}" y="16" width="${W-x}" height="24" fill="#e0e0e0"/>`+(W-x>=14?`<text x="${x+(W-x)/2}" y="32" font-size="11" text-anchor="middle" fill="#202122">${W-x}</text>`:'');
   const br=(a,b,d)=>`<path d="M${a+.5} 43v4h${b-a-1}v-4" fill="none" stroke="#202122" stroke-width="1.2"${d?' stroke-dasharray="3 2"':''}/>`;
-  const coalOut=((sc.g===1||(pn&&sc.pco))&&cx1)?br(0,cx1-(cs1?1.5:0),false):'';
-  const csOut=cs1?br(cs0+1.5,cs1,true):'';
+  const coalOut=((sc.g===1||(pn&&sc.pco))&&cx1)?br(0,cx1,false):'';
+  const csOut='';
   const def=csOnly?`<defs><pattern id="${id}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="${pcol}"/><rect width="2" height="5" fill="#fff" fill-opacity=".4"/></pattern></defs>`:'';
   const mk=`<line x1="${M}" x2="${M}" y1="8" y2="42" stroke="#202122" stroke-width="1"/><path d="M${M-4} 2h8l-4 6z" fill="#202122"/><text x="${M+7}" y="9" font-size="10" fill="#202122">majority</text>`;
   const chg=sc.chg?`<span style="color:${sc.chg>0?'#00823b':'#d33'};">${sc.chg>0?'▲':'▼'} ${Math.abs(sc.chg)}</span><br>`:'';
@@ -139,6 +139,8 @@ window.pmListHTML=function(info){
     if(g===0)pg=r<.2?2:r<.45?4:-1;else if(g===1)pg=t<=1&&r<.35?3:r<(t<=1?.7:.5)?4:-1;
     if(pg<0)return null;const n=clamp(76-own+Math.floor(R('pn'+key)*5),2,24);if(own+n<74)return null;
     return {g:pg,n,co:pg===2?R('pc'+key)<(GRNC?.45:.1):pg===3?R('pc'+key)<.35:false};};
+  // a Greens or One Nation led government governs in coalition with a major party, so the pair sits just short of or over 76
+  const bigPart=(g,own,key)=>({g:g===3?1:0,n:clamp(76-own+Math.floor(R('bp'+key)*4),4,24),co:true});
   const build=(g,nat,own,key,part,flags)=>{let segs;const rp=flags&&flags.repl,brk=flags&&flags.brk;
     if(brk&&part)segs=[[own,COL[1]]];else{segs=mk(g,nat,own,key).segs;if(rp)segs=segs.map(x=>x[1]===COL.nat?[x[0],COL[3]]:x);}
     if(part)segs=segs.concat([[part.n,COL[part.g]||COL.oth]]);
@@ -174,6 +176,8 @@ window.pmListHTML=function(info){
         else if(own<76&&!(prev.g===2&&R('gk'+t)>=.6))part={g:prev.g,n:clamp(prev.n+Math.round((R('pp'+t)-.5)*8),2,40),co:prev.co};
       }
       if(!part&&!brk&&own<76)part=partnerFor(g,own,t+1,'r'+t);
+      if(g>=2){if(own<58)own=58+Math.round(R('fl2'+t)*8);if(!part)part=bigPart(g,own,'r'+t);}
+      if(g<=1&&own<76){const pt0=part?part.n:0;if(own+pt0<73)own=73-pt0+Math.round(R('fl'+t)*2);}
       const res=build(g,cur.nat,own,'r'+t,part,{repl:curSc.repl,brk});res.chg=res.tot-curSc.tot;
       if(part)cur.pt={g:part.g,n:part.n,co:part.co};
       if(g===1&&!cur.nat&&!curSc.repl&&!brk&&!part&&R('rp'+t)<0.06){cur.pt={g:3,n:0,co:true,repl:true};cur.dep=null;res.repl=true;res.segs=res.segs.map(x=>x[1]===COL.nat?[x[0],COL[3]]:x);}
@@ -181,9 +185,9 @@ window.pmListHTML=function(info){
     }else{
       const w=g===0?[[1,.88],[2,.08],[3,.04]]:g===1?[[0,.88],[2,.07],[3,.05]]:[[0,.5],[1,.5]];let x=R('ng'+t),g2=w[w.length-1][0];for(const [gg,pw] of w){if(x<pw){g2=gg;break;}x-=pw;}
       if(g2===3&&!LDR.some(l=>gOfP(l.party)===3&&!used.has(l.name)&&sitting(l)))g2=g===0?1:0;
-      const hung=R('hg'+t)<(g2===0?.1:.3),own=g2<=1?Math.round((hung?64:(g2===0?76:72))+R('nt2'+t)*(hung?14:(g2===0?22:28))):g2===3?Math.round(52+R('nt2'+t)*16):Math.round(30+R('nt2'+t)*18);
+      const hung=R('hg'+t)<(g2===0?.1:.3),own=g2<=1?Math.round((hung?71:(g2===0?76:72))+R('nt2'+t)*(hung?5:(g2===0?22:28))):Math.round(58+R('nt2'+t)*14);
       AGEY=nextE.getFullYear()+1;const np=Object.assign(gen(t+1,g2,g2===0&&!alb?YOUNG:null),{no:32+plan.length,start:addD(nextE,10),end:null,els:[]});
-      const part=g2<=1?partnerFor(g2,own,t+1,'n'+t):null;
+      const part=g2<=1?partnerFor(g2,own,t+1,'n'+t):bigPart(g2,own,'n'+t);
       const res=build(g2,np.nat,own,'n'+t,part,null);res.chg=res.tot-(lastTot[g2]||(40+Math.round(R('lt'+t)*14)));
       if(part)np.pt={g:part.g,n:part.n,co:part.co};
       np.els.push({y,par:ORD(pn+1),sc:res});np.dep=depFor(np,t+1);if(cur)cur.end=addD(nextE,10);else leftAlb=addD(nextE,10);
