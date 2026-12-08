@@ -25,6 +25,7 @@ function pmRows(p,extra){const N=p.els.length,r=N>1?` rowspan="${N}"`:'',u=HOME;
   let out=`<tr><th${r} scope="row">${p.no}</th><td${r}>${pic}</td><td${r}>${nameH}${p.birth?`<br><span style="font-size: 85%;">(b. ${p.birth})</span>`:''}<br><span style="font-size: 85%;">MP for ${a(p.real?WP+'Division_of_'+p.seat.replace(/ /g,'_'):u,p.seat+(p.st?', '+p.st:''))}</span></td>${term}${partyCells(p.g,p.nat,N)}${elc(p.els[0],0)}${(extra&&extra.first)||''}<td${r}></td></tr>`;
   for(let k=1;k<N;k++)out+=`<tr>${elc(p.els[k],k)}</tr>`;
   return out;}
+const BORN={'Anthony Albanese':1963,'Chris Bowen':1973,'Tony Burke':1970,'Mark Butler':1970,'Jim Chalmers':1978,'Jason Clare':1972,'Ed Husic':1970,'Madeleine King':1971,'Richard Marles':1967,"Clare O'Neil":1981,'Tanya Plibersek':1969,'Andrew Leigh':1972,'Josh Frydenberg':1971,'Andrew Hastie':1982,'Julian Leeser':1976,'Sussan Ley':1961,'Angus Taylor':1966,'Dan Tehan':1968,'Tim Wilson':1980,'Barnaby Joyce':1967,'Bob Katter':1945,'Darren Chester':1964,'David Littleproud':1976,'Michael McCormack':1964,'Allegra Spender':1978,'Zali Steggall':1973,'Malcolm Turnbull':1954,'Peter Dutton':1970,'Scott Morrison':1968,'Pauline Hanson':1954,'Adam Bandt':1972};
 window.pmListHTML=function(info){
   // info: {name, real, g, nat, seat, st, date (election day)}
   const E=info.date,alb=info.name==='Anthony Albanese';
@@ -41,8 +42,8 @@ window.pmListHTML=function(info){
     let pool=LDR.filter(x=>gOfP(x.party)===g&&!used.has(x.name)&&sitting(x));if(!pool.length)pool=LDR.filter(x=>gOfP(x.party)>=0&&!used.has(x.name)&&sitting(x));
     const L=pool.length?pool[(h>>>8)%pool.length]:{name:'—',party:'Labor',seat:''};used.add(L.name);
     const sn=L.seat&&!/Senat|Not in|state seat/.test(L.seat)?L.seat.replace(/ \(.*\)$/,''):'',sd=sn&&seats.find(x=>x.n===sn);
-    return {name:L.name,real:L.name!=='—',birth:0,seat:sn||'—',st:sd&&typeof SEATBOX_FLAG!=='undefined'&&typeof stN==='function'?(SEATBOX_ST[SEATBOX_FLAG[stN(sd.st)]]||''):'',g:gOfP(L.party),nat:L.party==='Nationals'};};
-  const gn=info.name?null:gen(0),P0={name:info.name||gn.name,real:info.name?info.real:false,birth:0,seat:info.name?(info.seat||'—'):gn.seat,st:info.name?(info.st||''):gn.st,g:info.g,nat:!!info.nat};
+    return {name:L.name,real:L.name!=='—',birth:BORN[L.name]||0,seat:sn||'—',st:sd&&typeof SEATBOX_FLAG!=='undefined'&&typeof stN==='function'?(SEATBOX_ST[SEATBOX_FLAG[stN(sd.st)]]||''):'',g:gOfP(L.party),nat:L.party==='Nationals'};};
+  const gn=info.name?null:gen(0),P0={name:info.name||gn.name,real:info.name?info.real:false,birth:info.name?(BORN[info.name]||0):0,seat:info.name?(info.seat||'—'):gn.seat,st:info.name?(info.st||''):gn.st,g:info.g,nat:!!info.nat};
   const plan=[];let E1=addD(E,10);
   const yrs=(y)=>new Date(E.getFullYear()+y,E.getMonth(),E.getDate());
   const E31=yrs(3),E34=yrs(6);
