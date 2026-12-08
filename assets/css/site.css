@@ -2574,3 +2574,10 @@ article.news .news-in .news-note{font-size:12px;line-height:20px}
 @media (min-width:1100px){.main{grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:36px}.ldrcol #htv{width:341px;max-width:100%;margin-inline:auto}}
 @media (min-width:721px){.qf{width:460px}.qf .wpib .portrait{min-width:0}}
 .ccpair .sankey{max-width:640px}.ccpair>.bars+.bars,.ccpair>.dopreal{margin-top:22px}
+/* the per-seat Wikipedia infobox sits in the seat card, not floated beside an article */
+.seatwb .qf{float:none;width:100%;max-width:440px;margin:6px auto 4px}
+.seatwb .qf .wpib{width:100%}
+.seatwb .qf{max-width:380px}
+.seatwb .qf .wpic .portrait{width:100px;min-width:0;max-width:100%;margin:0 auto}
+.seatwb .qf .wpic .portrait.ind{height:133px;aspect-ratio:auto;display:flex;align-items:center;justify-content:center}
+.seatwb .qf .wpic .portrait .indtxt{position:static;font:700 28px/1 Arial,Helvetica,sans-serif;line-height:1}
