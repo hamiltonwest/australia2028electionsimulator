@@ -14,9 +14,9 @@ const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul
 const WPT={"Ted O'Brien":"Ted_O'Brien_(Australian_politician)",'Kevin Hogan':'Kevin_Hogan_(Australian_politician)','Anne Webster':'Anne_Webster','Angus Taylor':'Angus_Taylor_(politician)','Tim Wilson':'Tim_Wilson_(Australian_politician)','Michael McCormack':'Michael_McCormack_(Australian_politician)'};
 const wpu=(n,real)=>real?WP+(WPT[n]||encodeURIComponent(n.replace(/ /g,'_'))):HOME;
 const GRAD=(a,b)=>`linear-gradient(to bottom,${a} 50%,${b} 50%)`;
-const FACL=['Anthony Albanese','Mark Butler','Tanya Plibersek','Penny Wong','Katy Gallagher','Catherine King','Andrew Giles','Murray Watt','Pat Conroy'],FACR=['Richard Marles','Jim Chalmers','Chris Bowen',"Clare O'Neil",'Anika Wells','Amanda Rishworth','Matt Keogh','Daniel Mulino','Sam Rae','Don Farrell','Tony Burke','Jason Clare','Michelle Rowland','Madeleine King','Ed Husic'];
-const facOf=n=>FACL.includes(n)?'L':FACR.includes(n)?'R':null;
-const facT=(n,g)=>g===0&&facOf(n)?`<br><span style="font-size: 85%;"><i>Labor ${facOf(n)==='L'?'Left':'Right'}</i></span>`:'';
+const FK=n=>(typeof FAC!=='undefined'&&FAC[n])||null;
+const facOf=n=>FK(n)==='LL'?'L':FK(n)==='LR'?'R':null;
+const facT=(n,g)=>{const k=FK(n);return g===0&&k&&/^L[LRU]$/.test(k)&&typeof FACN!=='undefined'?`<br><span style="font-size: 85%;"><i>${FACN[k][0]}</i></span>`:'';};
 const ico=k=>k?` <img class="pmico" src="assets/img/party-icons/${k}.png" alt="">`:'';
 const LIBN=()=>a(WP+'Liberal_Party_of_Australia','Liberal')+ico('lib'),NATN=()=>a(WP+'National_Party_of_Australia','National')+ico('nat');
 const PNAME=g=>g===0?a(WP+'Australian_Labor_Party','Labor')+ico('alp'):g===1?LIBN():g===2?a(WP+'Australian_Greens','Greens')+ico('grn'):g===3?a(WP+"Pauline_Hanson's_One_Nation",'One Nation')+ico('onp'):a(HOME,(typeof P!=='undefined'&&P[g]?P[g].n:'Independent'))+ico((typeof P!=='undefined'&&P[g]&&typeof SEATBOX_STUB!=='undefined'&&SEATBOX_STUB[P[g].ab]||'').replace(/^assets\/img\/party-icons\/|\.png$/g,''));
