@@ -112,13 +112,13 @@ window.pmListHTML=function(info){
   const depFor=(p,k)=>{if((p.g!==0&&p.g!==1)||(p.pt&&p.pt.repl))return null;const h=hash('dep|'+k+'|'+run+'|'+info.date.getTime());
     // backbench deputies: 20% more likely with every election
     if(k>0&&((h>>>3)%100)<Math.min(20*k,80)){const f0=facOf(p.name),w0=f0==='L'?'R':f0==='R'?'L':null;
-      const bb=(info.keep||[]).filter(e=>e[0]!==p.name&&!FB.has(e[0])&&!used.has(e[0])&&ageOK(e[0])&&!(info.lost||[]).includes(e[0])&&(p.g===0?e[1]===0&&facOf(e[0])&&(!w0||facOf(e[0])===w0):(p.nat?e[1]===1:e[1]==='N')));
+      const bb=(info.keep||[]).filter(e=>e[0]!==p.name&&!FB.has(e[0])&&!used.has(e[0])&&ageOK(e[0])&&!(info.lost||[]).includes(e[0])&&(p.g===0?e[1]===0&&facOf(e[0])&&(!w0||facOf(e[0])===w0):((p.nat||(p.pt&&p.pt.g==='N'))?e[1]===1:e[1]==='N')));
       if(bb.length){const e=bb[(h>>>11)%bb.length];return {name:e[0],real:true,birth:BORN[e[0]]||0,seat:e[2]||'—',st:e[3]||'',g:p.g===0?0:(p.nat?1:1),nat:!p.nat&&p.g===1};}}
     if(p.g===0){const f=facOf(p.name),want=f==='L'?'R':f==='R'?'L':null;let lp=LDR.filter(x=>sitting(x)&&ageOK(x.name)&&gOfP(x.party)===0&&x.name!==p.name&&!used.has(x.name)&&!(info.lost||[]).includes(x.name)&&facOf(x.name)&&(!want||facOf(x.name)===want));
       if(!lp.length)lp=LDR.filter(x=>sitting(x)&&gOfP(x.party)===0&&x.name!==p.name&&!(info.lost||[]).includes(x.name)&&facOf(x.name)&&(!want||facOf(x.name)===want));
       {const fb=lp.filter(x=>FB.has(x.name));if(fb.length&&(h>>>7)%100<88)lp=fb;}
       if(lp.length)return lookup(lp[h%lp.length].name);}
-    let pool=LDR.filter(x=>sitting(x)&&ageOK(x.name)&&x.name!==p.name&&!used.has(x.name)&&(p.g===0?gOfP(x.party)===0:(p.nat?x.party==='Liberal':x.party==='Nationals')));
+    let pool=LDR.filter(x=>sitting(x)&&ageOK(x.name)&&x.name!==p.name&&!used.has(x.name)&&(p.g===0?gOfP(x.party)===0:((p.nat||(p.pt&&p.pt.g==='N'))?x.party==='Liberal':x.party==='Nationals')));
     {const fb=pool.filter(x=>FB.has(x.name));if(fb.length&&(h>>>7)%100<88)pool=fb;}
     if(!pool.length)return null;return lookup(pool[h%pool.length].name);};
   const gn=info.name?null:gen(0),P0={name:info.name||gn.name,real:info.name?info.real:false,birth:info.name?(BORN[info.name]||0):0,seat:info.name?(info.seat||'—'):gn.seat,st:info.name?(info.st||''):gn.st,g:info.g,nat:!!info.nat};
@@ -168,7 +168,7 @@ window.pmListHTML=function(info){
       np.dep=depFor(np,t+1);if(cur){cur.end=sd;}else leftAlb=sd;plan.push(np);cur=np;swapped=true;swappedAny=true;}
     // the Coalition can break up mid-term: the Nationals leave and the Liberals govern with them on confidence and supply
     if(cur&&curSc.g===1&&!cur.nat&&!curSc.repl&&!curSc.brk&&!curSc.pn&&FRAC&&R('bk'+t)<.5){const nt=curSc.segs.filter(x=>x[1]===COL.nat).reduce((n,x)=>n+x[0],0);
-      if(nt>=4){curSc={segs:[[curSc.tot-nt,COL[1]],[nt,COL.nat]],tot:curSc.tot,g:1,chg:null,pn:nt,pg:'N',pco:false,brk:true};cur.pt={g:'N',n:nt,co:false};cur.dep=null;}}
+      if(nt>=4){curSc={segs:[[curSc.tot-nt,COL[1]],[nt,COL.nat]],tot:curSc.tot,g:1,chg:null,pn:nt,pg:'N',pco:false,brk:true};cur.pt={g:'N',n:nt,co:false};cur.dep=depFor(cur,t+1);}}
     const y=nextE.getFullYear(),g=curSc.g,first=cur&&cur.els.length<=1,dom=g<=1?clamp((curSc.tot-88)/20,0,1):0; // landslide fatigue: a dominant government is due a fall, sometimes a wipeout
     let pr=(0.2+0.68*f-(swapped?0.07:0))*(g===3?0.55:1)+(DYN?.3:0)-(REV?.3:0)-(curSc.brk?.1:0)-mess*.5-ten*.4-dom*.35;
     if(REV&&first&&!swapped)pr*=0.4;
