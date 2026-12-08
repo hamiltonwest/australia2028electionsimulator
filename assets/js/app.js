@@ -942,7 +942,7 @@ function seatGenName(seat,j,fresh){
   let h=2166136261;for(const ch of `${seat}|${j}|${fresh?Math.random():(typeof RUNNO==='number'?RUNNO:0)}`){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0;}
   return FN[h%FN.length]+' '+LN[(h>>>8)%LN.length];}
 // the winner is linked to their own Wikipedia page when they are a real person, or to Wikipedia's home page when the name is invented
-const seatWinLink=c=>c.real?wl(c.name,c.name):`<a class="lk" href="https://en.wikipedia.org/" target="_blank" rel="noopener">${c.name}</a>`;
+const seatWinLink=c=>c.real?`<a class="lk" href="https://en.wikipedia.org/wiki/${encodeURIComponent(c.name.replace(/ /g,'_'))}" target="_blank" rel="noopener">${c.name}</a>`:`<a class="lk" href="https://en.wikipedia.org/" target="_blank" rel="noopener">${c.name}</a>`;
 function seatBox(o){
   // o: {title, prev, date, seat, st (flag key), reg, regTri, to, toTri, cands:[{name,party,col,img,ab,vote,pct,sw,tcp,tcpPct}]}
   const tri=u=>`<svg class="wtri" width="11" height="11" viewBox="0 0 11 11" role="img" aria-label="${u?'Increase':'Decrease'}"><path d="${u?'M5.5 1 10.6 10H.4z':'M5.5 10 10.6 1H.4z'}" fill="${u?'#58c848':'#e8301f'}"/></svg>`;
