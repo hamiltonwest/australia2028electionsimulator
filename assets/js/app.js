@@ -941,7 +941,7 @@ function seatBox(o){
   const grp=(g,gi)=>{const cols=g.concat(new Array(2-g.length).fill(null));
     const R_=(lab,f)=>`<tr><th>${lab}</th>${cols.map(c=>c?`<td>${f(c)}</td>`:'<td></td>').join('')}</tr>`;
     return (gi?'<tr><td colspan="3"><hr></td></tr>':'')
-    +`<tr><td style="width:27%"></td>${cols.map((c,k)=>`<th class="whdr" style="width:36.5%;text-align:center">${c?ord[gi*2+k]+' party':''}</th>`).join('')}</tr>`
+    +`<tr><td style="width:27%"></td>${cols.map(()=>`<td style="width:36.5%"></td>`).join('')}</tr>`
     +`<tr><td></td>${cols.map(c=>c?`<td class="wpic" style="border-bottom:6px solid ${c.col}"><div class="portrait${c.img?'':' ind'}">${c.img?`<img src="${c.img}"${/logo|placeholder/.test(c.img)?' data-logo':''} alt="${c.name||''}">`:`<span class="indtxt" style="color:${c.col}">${c.ab||''}</span>`}</div></td>`:'<td></td>').join('')}</tr>`
     +R_('Candidate',c=>c.name?`<b>${c.name}</b>`:'<i>TBA</i>')+R_('Party',c=>wl(c.party,c.party))
     +R_(`${wl('Primary','Primary vote')}&nbsp;vote`,c=>c.vote==null?'–':c.top?`<b>${nf(c.vote)}</b>`:nf(c.vote))+R_('Percentage',c=>c.top?`<b>${c.pct.toFixed(1)}%</b>`:`${c.pct.toFixed(1)}%`)
@@ -955,20 +955,29 @@ function seatBox(o){
    ${o.reg?`<tr><th class="wlab">Registered</th><td class="wdat">${nf(o.reg)}${o.regTri==null?'':` ${tri(o.regTri>=0)} ${Math.abs(o.regPct).toFixed(2)}%`}</td></tr>`:''}
    ${o.to!=null?`<tr><th class="wlab">Turnout</th><td class="wdat">${o.to.toFixed(2)}%${o.toTri==null?'':` (${tri(o.toTri>=0)}${Math.abs(o.toTri).toFixed(2)})`}</td></tr>`:''}
    <tr><td colspan="2" class="wfull"><table class="wpp"><tbody>${gs.map(grp).join('')}</tbody></table></td></tr></tbody></table></div>`;}
-// the box for the simulated 2028 contest in a seat: the four biggest first-preference totals, central estimate
-function seatBoxHTML(i){
-  const s=D.seats[i],base=R.base[i],q=window.FACTS2025&&FACTS2025[DOPKEY(s.n)],E=elEnrol(R);
+// the box for a by-election: the seat's central-estimate result, the two finalists first (with the two-candidate count), then the next two
+function seatBoxHTML(i,o){
+  o=o||{};const s=D.seats[i],base=R.base[i],q=window.FACTS2025&&FACTS2025[DOPKEY(s.n)],E=elEnrol(R);
   const cg=cgFor(s),gv=new Array(NG).fill(0);base.forEach((v,j)=>gv[cg[j]]+=v);
-  const g25=grpV(referencePrimaries(s),s),sm=seatMargin(i),held=gOf(s),mem=HELDBY[s.n]||s.mem||'',ret=!!(S.retire||{})[s.n],cq=(S.cand||{})[s.n];
-  const reg=q?Math.round(q.e*(1+(E?E.rc:2.1)/100)):null,to=q?q.t+(E?E.tc:0):null,formal=reg&&to?reg*to/100*(1-(q.i||0)/100):null;
-  const top=gv.map((v,j)=>[v,j]).filter(r=>r[0]>0.05).sort((a,b)=>b[0]-a[0]).slice(0,4);
-  const fin=[sm.w,sm.r];
-  const cands=top.map(([v,j],k)=>{const nm=cq&&cq.n&&cq.g===j?cq.n:(j===held&&!ret&&mem&&mem!=='—'?mem:null),isT=fin.includes(j);
-    const share=isT?(j===sm.w?50+sm.m:50-sm.m):null;
-    return {name:nm,party:mapName(s,j,base),col:j===4?'#888888':mapCol(s,j,base),img:nm?phOf(nm):null,ab:j===4?'IND':j===1?(/Nation/.test(mapName(s,j,base))&&!/Liberal/.test(mapName(s,j,base))?'NAT':/Liberal National/.test(mapName(s,j,base))?'LNP':/National/.test(mapName(s,j,base))?'NAT':'LIB'):P[j].ab,top:k===0,vote:formal?formal*v/100:null,pct:v,sw:v-(g25[j]||0),
-      tcp:isT&&formal?formal*share/100:null,tcpPct:share,tcpSw:null};});
+  const g25=grpV(referencePrimaries(s),s),sm=seatMargin(i),held=gOf(s),mem=HELDBY[s.n]||s.mem||'',cq=(S.cand||{})[s.n];
+  const dT=o.turnoutDrop||0,reg=q?Math.round(q.e*(1+(E?E.rc:2.1)/100)):null,to=q?q.t+(E?E.tc:0)-dT:null,formal=reg&&to?reg*to/100*(1-(q.i||0)/100):null;
+  const rows=gv.map((v,j)=>[v,j]).filter(r=>r[0]>0.05).sort((a,b)=>b[0]-a[0]),fin=[sm.w,sm.r];
+  const f2=fin.map(j=>rows.find(r=>r[1]===j)).filter(Boolean),rest=rows.filter(r=>!fin.includes(r[1]));
+  const top=f2.concat(rest).slice(0,4);
+  const cands=top.map(([v,j],k)=>{const nm=o.leaderGroup===j&&o.leader?o.leader:cq&&cq.n&&cq.g===j?cq.n:null,isT=fin.includes(j);
+    const share=isT?(j===sm.w?50+sm.m:50-sm.m):null,mn=mapName(s,j,base);
+    return {name:nm,party:mn,col:j===4?'#888888':mapCol(s,j,base),img:nm?phOf(nm):null,ab:j===4?'IND':j===1?(/Liberal National/.test(mn)?'LNP':/National/.test(mn)&&!/Liberal/.test(mn)?'NAT':'LIB'):P[j].ab,top:k===0,vote:formal?formal*v/100:null,pct:v,sw:v-(g25[j]||0),
+      tcp:isT&&formal?formal*share/100:null,tcpPct:share,tcpSw:share};});
   const st=SEATBOX_FLAG[stN(s.st)]||(SEATBOX_ST[String(s.st).toLowerCase()]?String(s.st).toLowerCase():null);
-  return seatBox({title:`${elYear()} ${s.n} election`,prev:'2025',date:EL_RANDOM_DATE,seat:s.n,st,reg,regTri:E?E.rc:null,regPct:E?E.rc:0,to,toTri:E?E.tc:null,cands});}
+  return seatBox({title:o.title||`${elYear()} ${s.n} by-election`,prev:'2025',date:o.date||new Date().toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'}),seat:s.n,st,reg,regTri:null,to,toTri:E?E.tc-dT:null,cands});}
+// one box per leader who entered the House at a by-election this run (leaders picked from outside parliament)
+function byeBoxesHTML(){
+  const out=[],seen=new Set();
+  Object.entries(S.ldr||{}).forEach(([p,n])=>{const r=NEWL[n];if(!(r&&r.p===p&&r.t==='h'&&!originalLeadership(p,n))||seen.has(n))return;seen.add(n);
+    const i=D.seats.findIndex(x=>x.n===r.s);if(i<0||!R.base[i])return;
+    const lg=P.findIndex(x=>x.n===p);
+    out.push(seatBoxHTML(i,{title:`2027 ${r.s} by-election`,leader:n,leaderGroup:lg<0?null:lg,turnoutDrop:5}));});
+  return out.join('');}
 // the real Farrer by-election (9 May 2026), from Wikipedia
 const FARRER_BYE=()=>seatBox({title:'2026 Farrer by-election',prev:'2025',date:'9 May 2026',seat:'Farrer',st:'nsw',reg:124447,to:87.50,toTri:-6.55,cands:[
   {name:'David Farley',party:'One Nation',col:'#f47920',ab:'ON',top:true,vote:39978,pct:39.5,sw:32.9,tcp:58199,tcpPct:57.5,tcpSw:57.5,img:PHOTO['David Farley']||null},
@@ -1750,7 +1759,7 @@ function renderArticle(){
             +(isC?subs.map(k=>`<tr class="ibsub"><td class="ibsw" style="background:${COASUB[k][1]}"></td><td>${lk(COASUB[k][0].replace(/ \(.*\)/,''))}</td><td>${sb[k]}</td><td>${sa[k]}</td><td>${wsg(sa[k]-sb[k])}</td></tr>`).join(''):'');}).join('');})()}</tbody></table></td></tr>`;})()}
     <tr><td colspan="2" class="wfull"><hr><table class="wpm" role="presentation"><tbody><tr><td class="wpml"><b>${lk('Prime Minister')} before election</b><br><p>${lk('Anthony Albanese')}<br>${lk(P[0].n)}</p></td><td class="wpmr"><b>Prime Minister after election</b><br><p>${[0,1,3].includes(govP)?lk(ld(govP)):(noL(govP)||ld(govP)==='—'||ld(govP).startsWith('Collective')?'<i>To be determined</i>':lk(ld(govP)))}<br>${govP===1&&!SPLIT?lk('Liberal–National Coalition'):lk(P[govP].n)}${c[govP]>=76||!(govOv!=null||formOK())?'':` <span class="pmp">(minority deal)</span>`}</p></td></tr></tbody></table></td></tr>
    </tbody></table>
-   ${(()=>{const ci=D.seats.findIndex(x=>x.n==='Corio');return ci>=0&&R.base[ci]?seatBoxHTML(ci):'';})()}
+   ${byeBoxesHTML()}
    <button type="button" class="ibdl" data-ibdl>Download infobox</button>
    </div>`;
   const lead=`<p>The <b>2028 Australian federal election</b> is expected to elect all 150 members of the House of Representatives and 40 of the 76 senators. This page simulates it ${nf(S.trials)} times from current polling. In the central forecast ${P[order[0]].n} wins ${c[order[0]]} seats, ${P[order[1]].n} ${c[order[1]]} and ${P[order[2]].n} ${c[order[2]]}. ${P[0].n} forms a majority government in ${pct(R.pA)} of simulations; ${pct(R.pH)} end in a hung parliament.</p>
