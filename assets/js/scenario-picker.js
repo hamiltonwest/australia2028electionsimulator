@@ -118,8 +118,8 @@
     const q=input.value.trim().toLocaleLowerCase();
     const hit=k=>{const m=meta(k);return (!cat||m[0]===cat)&&(!q||`${k} ${m[1]} ${m[2]} ${CAT[m[0]]||''}`.toLocaleLowerCase().includes(q));};
     const shown=sorted.filter(hit);let n=0;
-    list.innerHTML=cats.map(([id,n])=>{const ks=shown.filter(k=>meta(k)[0]===id);if(!ks.length)return '';
-      return `<section class="sp-sec"><h3><span>${esc(n)}</span></h3><div class="sp-grid">${ks.map(k=>card(k,source.value===k,n++)).join('')}</div></section>`;}).join('');
+    list.innerHTML=cats.map(([id,label])=>{const ks=shown.filter(k=>meta(k)[0]===id);if(!ks.length)return '';
+      return `<section class="sp-sec"><h3><span>${esc(label)}</span></h3><div class="sp-grid">${ks.map(k=>card(k,source.value===k,n++)).join('')}</div></section>`;}).join('');
     dlg.querySelector('.sp-empty').hidden=!!shown.length;
     status.textContent=`${shown.length} scenario${shown.length===1?'':'s'}`;
     chips.querySelectorAll('.sp-chip').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.cat===cat)));

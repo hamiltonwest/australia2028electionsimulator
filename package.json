@@ -8,7 +8,7 @@
     "start": "node server.js",
     "build": "node scripts/build-reference-css.js && node --check server.js",
     "lint": "node --check server.js",
-    "test": "node --test server.test.js assets/js/campaign-content.test.js assets/js/campaign-engine.test.js assets/js/dop-backtest.test.js assets/js/count-night.test.js assets/js/booths.test.js assets/js/senate-backtest.test.js assets/js/campaign-economy.test.js assets/js/seat-count.test.js assets/js/labor-split.test.js assets/js/flows.test.js assets/js/votetype-2022.test.js assets/js/htv.test.js"
+    "test": "node --test server.test.js assets/js/campaign-content.test.js assets/js/campaign-engine.test.js assets/js/dop-backtest.test.js assets/js/count-night.test.js assets/js/booths.test.js assets/js/senate-backtest.test.js assets/js/campaign-economy.test.js assets/js/seat-count.test.js assets/js/labor-split.test.js assets/js/flows.test.js assets/js/votetype-2022.test.js assets/js/htv.test.js assets/js/pm-list.test.js"
   },
   "dependencies": {
     "express": "^4.21.2"

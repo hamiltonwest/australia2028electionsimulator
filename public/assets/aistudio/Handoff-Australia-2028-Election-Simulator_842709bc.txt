@@ -1,0 +1,136 @@
+# Handoff: Australia 2028 Election Simulator
+
+## 1. Project Overview & Tech Stack
+
+Purpose. Static web app at electionsimulator2028.au (repo hamiltonwest/australia2028electionsimulator). It simulates the 2028 Australian federal election: 150 House seats, polls, a sandbox of sliders and events, a live count replay, a generated XYZ News report styled on ABC News, a Wikipedia-style infobox, and a Wikipedia-style "List of prime ministers" projected up to ten years ahead.
+
+Stack.
+- Plain HTML, CSS and JS. No framework, no bundler.
+- Scripts are browser-global classic scripts, not ES modules.
+- index.html loads, in order: assets/js/pm-list.js, assets/js/app.js, assets/js/sidepanel.js. Other scripts are listed in index.html.
+- Tests are *.test.js, run with node (see package.json).
+- server.js and server.test.js are a small Node server, not needed for deploy.
+- Deploy: GitHub Actions workflow "Deploy to GitHub Pages" on every push to main (about 30 seconds). CNAME sets the domain.
+- Workflow rule: no branches. Commit to main, push, then check `gh run list -L1`.
+- Commit trailers (required):
+  Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_019CQ3J56TQ7hmA2CcYRGJjb
+
+Key files.
+- index.html: main page. Sandbox drawer (#sbxtab, #sbx-run, #sbx-skip), #article result section.
+- assets/js/app.js: main app. Seat data, simulation glue, DATA.leaders, FAC/FACN/FACORD (factions), CABINET/SHADOW (frontbench lists, about line 3211), the infobox template (const box=`<div class="qf">...`), the news report, replay (REPLAY) and count logic.
+- assets/js/pm-list.js: IIFE exposing window.pmListHTML(info). Generates the prime-minister table (details in sections 3 and 5).
+- assets/js/sidepanel.js: right-hand drawer. Tabs "Infobox" and "Prime ministers", close button, Esc, MutationObserver on #article.
+- assets/js/news-text.js: news copy variants (window.XYZT).
+- assets/css/site.css: main styles. The side panel, PM list and news-column rules are appended at the end of the file.
+- assets/css/reference.css, results-report.css, campaign.css, scenario-picker.css: other styling. campaign.css is a separate campaign mode.
+- about.html: credits, including the Wikipedia CC BY-SA table credit for the PM list.
+
+## 2. Consistent Factors & Conventions (Do Not Break)
+
+Design.
+- Site chrome is a newsprint look: serif display font, mono small caps, --ink, --accent and --line variables.
+- The news report (article.news) copies ABC News: --abc-* variables, sans and serif fonts, pill tags, blue tint cards (.mcard).
+- Infobox and PM list copy Wikipedia (Vector styling): #36c links, #f8f9fa and #a2a9b1 neutrals, wikitable.
+- Party colours: Labor #E03A40, Liberal #1C4F9C, National #006644, Greens #10C25B, One Nation #F47920. The PM-list COL object holds these (COL.N and COL.nat = National).
+- The Liberal stripe is always blue and the Nationals stripe always green, even in coalition or c&s deals.
+- STANDING INSTRUCTION: do not change any font sizes across the infobox.
+
+Layout.
+- Infobox (.qf) and PM list (#pmlist, class pmlist) are position:fixed panels sliding in from the right. Body classes sp-ib and sp-pm open them. They are not in the page flow.
+- The tab bar .sptabs is transform-translated by the panel width so it moves in lockstep with the panel.
+  - Widths live in two places in site.css: body .qf is 540px and body .pmlist is 1400px. The tab transforms must match.
+  - Tabs match the sandbox tab: 36px wide, top:min(132px,16vh).
+  - At 720px and below, the tabs become a bottom bar only while a panel is open.
+- The news report is capped at 880px and centred (viewport 900px and up). Running text, quotes, byline and "in short" boxes are capped at 680px, ABC-style.
+
+Conventions.
+- Deterministic randomness in the PM list: R(key) = (hash(key+'|'+sig) % 100000) / 100000 with sig = run|date|g|name|seats. Use R('unique-key'+t) for new random draws. Never use Math.random().
+- Successors are drawn only from existing DATA.leaders and the retained MPs in info.keep. Names are never invented. Birth years come from the BORN table (verified).
+- Faction data comes from existing FAC/FACN. Do not add a separate faction list.
+- Labor PM and deputy must come from opposing factions. Faction labels are no longer displayed (facT returns ''), but the selection logic still uses them.
+- Constituencies always show state and flag (stFor, flagH).
+- Cells holding party logos or state flags are sized to the text (.pmico, .pmflag in em).
+
+## 3. Core Data Structures & Schemas
+
+window.__pmInfo (built in the app.js infobox template, input to pmListHTML):
+{ name, real, g, nat, seat, st, date: Date,
+  sc: { a, b },                 // 2028 seats: lead party a, coalition partner b
+  keep: [[name, group, seatName, state]],  // group: 0 Labor, 1 Liberal, 'N' National
+  lost: [names],                // leaders who lost their seats (never eligible)
+  pt: { g, n, co } | null,      // 2028 partner: g party, n seats, co=true formal coalition, false = c&s
+  dep }
+g: 0 Labor, 1 Coalition, 2 Greens, 3 One Nation, 4 independents. A partner g may also be 'N' (Nationals outside the Coalition).
+
+Seat bar score object (sc, used by seatsCell):
+{ segs: [[seats, colour]...], tot, g, chg, pn, pg, pco, repl, brk }
+- pn: partner seats. pg: partner party. pco: true means formal coalition, false means confidence-and-supply (shown hatched).
+- repl: One Nation has replaced the Nationals in the Coalition. brk: Coalition broken, Nationals outside it.
+- chg is still computed but no longer displayed (const chg=false?).
+
+Plan entry (one per PM after 2028, in the plan array):
+{ name, real, birth, seat, st, g, nat, no, start, end, pt, dep, els: [{y, par, sc}], asof }
+
+Other. The static Wikipedia rows (Turnbull to Albanese) live in the PML constant: head, head2, t1, t2, m1, m2, a1, a2. They are string templates carrying rowspans. The "Ref." column was removed from them by regex.
+
+## 4. Current State (Complete & Working)
+
+- Side panel: infobox and PM list open from edge tabs, slide with the panel, and the close cross is centred and shows only when open. The infobox keeps its scroll position during live count updates (restored around the outerHTML swap in app.js). The PM tab appears only after the count finishes, because the list is skipped during REPLAY.
+- News report: ABC-style reading column (880px widgets, 680px text). It was previously stretched when the infobox moved out of the page flow.
+- PM list table: columns are No., Portrait, Name, Term of office, Party and coalition partner, Election, Seats bar, Ministry, Deputy portrait and name, Deputy party, Monarch(s).
+  - The Ref column is removed.
+  - Seat bar (seatsCell): SVG with a majority marker at 76 of 150, one solid bracket under coalition parties, and a hatched block for c&s partners. Seat-change arrows are removed.
+  - The seat cell is centred and labelled Majority, Minority or Minority, c&s.
+- PM list generation (pm-list.js):
+  - 2 to 4 later elections (weights 0.2/0.35/0.45), capped at a ten-year HORIZON. Normal gaps are 35 to 37 months and early elections are rare.
+  - Archetypes per run: dynasty DYN, revolving REV, fractured FRAC and Greens-friendly GRNC.
+  - Government changes after a loss: Labor is replaced by the Coalition 88%, Greens 8%, One Nation 4%. The Coalition is replaced by Labor 88%, Greens 7%, One Nation 5%.
+  - Retention probability scales with win strength, dynasty and revolving flags, messiness and tenure.
+  - Coalition breakdown (Nationals leave the Coalition and become c&s) happens in about 40% of runs, with reunification possible.
+  - Minority governments are about 5% of post-2028 elections. A new government after a messy minority gets a small seat boost.
+  - Totals are kept close to 76: minorities sit at 71 to 75 or more. Greens-led or One Nation-led governments form in coalition (bigPart).
+  - Labor-Greens formal coalitions are rare (partnerFor).
+- Leadership selection (gen, depFor):
+  - Candidates must be 34 to 64 in the takeover year (ageOK, AGEY).
+  - Cabinet, outer ministry and shadow ministry (FB, built from CABINET and SHADOW) are chosen about 88% of the time.
+  - Backbench chance for PM is 10% x the election index (capped at 70%). For deputy it is 20% x the election index (capped at 80%).
+  - After Albanese, the successor comes from SENIOR (['Jim Chalmers','Richard Marles','Chris Bowen','Tanya Plibersek','Mark Butler']) with an index-0 bias (Math.pow(r,5)). Chalmers is chosen about 63% of the time in tests.
+  - Anyone in info.lost is never eligible.
+- Leadership spill odds: per-term swap probability is clamp((0.05+0.12*(1-f)+mess+ten) * (REV?1.6:DYN?0.4:1), 0.02, 0.85).
+  - mess adds for minority totals, c&s or coalition partners, a broken Coalition and small-party governments.
+  - ten adds for terms in office (terms) beyond 2 and for PM years beyond 5.
+- Incumbent row: asof is a random point between 30 days after the PM took office and min(next election, HORIZON). It no longer repeats "0 years, 195 days".
+- Verification so far: a 300-seed test loop passed with no errors and every output unique. Visual checks were done at 1280, 1400, 1800 and 1900px desktop and 390px mobile.
+
+## 5. Active Work & Immediate Next Steps
+
+Both most recent requests are pushed and the deploy succeeded.
+1. PM panel width (done, pushed): body .pmlist is now min(1400px,100vw), with the matching tab transform. The full table is 1360px wide, so the whole list fits on a PC.
+2. Spill odds (done, pushed): driven by instability and tenure, as above. Albanese's third-term successor is Chalmers about 63% of the time (the user asked for "highly likely", so consider raising it).
+
+Suggested next steps:
+- Check the PM list on a narrow desktop (about 1100px) and on tablets. The panel will scroll horizontally there.
+- Re-check minority frequency and Albanese third-term turnover (terms starts at 3 when he wins 2028) with a multi-seed test loop.
+- If the user wants Chalmers more likely, change the exponent in pool=[pp[Math.floor(Math.pow(r,5)*pp.length)]] in gen (in pm-list.js).
+
+## 6. Known Bugs, Edge Cases & Gotchas
+
+- Replay skips the PM list. window.__pmInfo is set during replay and the list is built only when !REPLAY. The #pmlist node is removed on each render and re-added after the final render.
+- Re-runs reuse the same date and scores. In the baseline sandbox the election date and seat result are identical across runs. Leaders vary only through RUNNO, which feeds sig. Many runs end with a single PM for the whole decade because the retention and swap odds are low. Raising the odds or adding variety to sig is the lever.
+- The 2028 bar comes from the simulator. It is not generated, so it can be a weak minority.
+- Rowspan table fragility: the static rows use regex surgery on rowspans (rs2, par1, .replace(/rowspan="2"/g, ...)). The monarch cell for Elizabeth II is appended to the end of the first row (t1, rowspan 7). Charles III is a computed rowspan on the Albanese row (albRows). Any new column must be added consistently in every row template and pmRows.
+- Local test server (python3 -m http.server 8765) dies between commands. Restart with: (setsid nohup python3 -m http.server 8765 >/dev/null 2>&1 &)
+- WebFetch: Wikipedia plain /wiki/... URLs work, API URLs with pipes do not.
+- Sandbox network: Playwright is available. Package installs are blocked.
+- Past approaches that failed:
+  - Moving the infobox with float, which stretched the news.
+  - Offsetting the tabs with a CSS right transition. It drifted from the panel, so use a shared transform instead.
+  - The hidden attribute is overridden by display:flex, so .spclose[hidden] needs its own rule.
+
+## 7. Open Decisions / Pending Questions
+
+- How often Albanese's third-term successor should be Chalmers (currently about 63%; the user said "highly likely").
+- The target frequency of mid-term spills. The user wants it lower than history but higher for messy or long-lived governments. The numbers are estimates and untuned.
+- Whether post-2028 One Nation-led or Greens-led governments should exist beyond rare cases, and how minority frequency compares with Australian history (about 5% now).
+- Mobile layout of the side panel (bottom tab bar) has not been reviewed by the user.
