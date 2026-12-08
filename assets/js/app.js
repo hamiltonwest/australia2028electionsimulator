@@ -2853,7 +2853,7 @@ ${window.LABOR_SPLIT_NEWS.render({counts:c,parties:P,right:DLPI,seats:D.seats,re
   } else {
     articleEl.innerHTML = `<div class="sechead"><div class="kicker">The result · as it would be reported</div><h2 class="art" id="h-art">The Morning After</h2><p class="figcap">The encyclopedia entry and the XYZ News report, both written from this run of the simulation.</p></div>${box}${story}`;
   }
-  try{const o=articleEl.querySelector('#pmlist');if(o)o.remove();if(window.__pmInfo&&!REPLAY)articleEl.insertAdjacentHTML('beforeend',pmListHTML(window.__pmInfo));}catch(e){console.error(e);}
+  try{const o=articleEl.querySelector('#pmlist');if(o)o.remove();if(window.__pmInfo&&!REPLAY){const nw=articleEl.querySelector('article.news');if(nw)nw.insertAdjacentHTML('beforebegin',pmListHTML(window.__pmInfo));else articleEl.insertAdjacentHTML('beforeend',pmListHTML(window.__pmInfo));}}catch(e){console.error(e);}
   try{window.ibTick&&window.ibTick(ibOld,articleEl.querySelector('.wpib'));}catch(e){}
   if (REPLAY) {
     const panel = articleEl.querySelector('.newsload');
