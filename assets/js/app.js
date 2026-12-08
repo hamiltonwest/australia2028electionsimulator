@@ -936,11 +936,13 @@ const SEATBOX_ST={nsw:'NSW',vic:'Vic',qld:'Qld',sa:'SA',wa:'WA',tas:'Tas',act:'A
 // invented but stable names for candidates not yet chosen: the same seat and party get the same name for a whole run
 const SEATBOX_STUB={ALP:'alp',LIB:'lib',LNP:'lib',NAT:'nat',GRN:'grn',ON:'onp',IND:'ind',CSA:'csa',KAP:'kap',XEN:'xen',DLP:'dlp'};
 Object.keys(SEATBOX_STUB).forEach(k=>SEATBOX_STUB[k]=`assets/img/party-icons/${SEATBOX_STUB[k]}.png`);
-function seatGenName(seat,j){
+function seatGenName(seat,j,fresh){
   const FN=['Harriet','Sam','Priya','Tom','Mei','Jack','Olivia','Lachlan','Ruby','Daniel','Grace','Aaron','Isla','Nikhil','Chloe','Hamish','Aisha','Ben','Sienna','Matilda','Josh','Anika','Liam','Zara','Declan','Hannah','Callum','Leila','Oscar','Bridget','Tariq','Ella','Fergus','Yasmin','Ned','Georgia','Kai','Imogen','Dominic','Mia','Rhys','Talia','Hugo','Sophie','Arjun','Lucy','Finn','Nadia'];
   const LN=['Lowe','Okafor','Natarajan','Whitaker','Chau','Fennessy','Brandt','Murray','Castellano','Ngata','Pemberton','Kowalski','McTavish','Rao','Nguyen','Papadopoulos','Gallagher','Singh','Bellamy','Tran','Hollis','Mahmoud','Doyle','Fitzgerald','Kaur','Sorensen','Barlow','Haddad','Quinlan','Mendoza','Ashby','Petrovic','Chen','Donnelly','Ward','Ibrahim','Larkin','Moretti','Hughes','Tanaka','O\'Brien','Vella','Kerr','Abboud','Sutherland','Lim','Costa','Reid'];
-  let h=2166136261;for(const ch of `${seat}|${j}|${typeof RUNNO==='number'?RUNNO:0}`){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0;}
+  let h=2166136261;for(const ch of `${seat}|${j}|${fresh?Math.random():(typeof RUNNO==='number'?RUNNO:0)}`){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0;}
   return FN[h%FN.length]+' '+LN[(h>>>8)%LN.length];}
+// the winner is linked to their own Wikipedia page when they are a real person, or to Wikipedia's home page when the name is invented
+const seatWinLink=c=>c.real?wl(c.name,c.name):`<a class="lk" href="https://en.wikipedia.org/" target="_blank" rel="noopener">${c.name}</a>`;
 function seatBox(o){
   // o: {title, prev, date, seat, st (flag key), reg, regTri, to, toTri, cands:[{name,party,col,img,ab,vote,pct,sw,tcp,tcpPct}]}
   const tri=u=>`<svg class="wtri" width="11" height="11" viewBox="0 0 11 11" role="img" aria-label="${u?'Increase':'Decrease'}"><path d="${u?'M5.5 1 10.6 10H.4z':'M5.5 10 10.6 1H.4z'}" fill="${u?'#58c848':'#e8301f'}"/></svg>`;
@@ -951,7 +953,7 @@ function seatBox(o){
     return (gi?'<tr><td colspan="3"><hr></td></tr>':'')
     +`<tr><td style="width:27%"></td>${cols.map(()=>`<td style="width:36.5%"></td>`).join('')}</tr>`
     +`<tr><td></td>${cols.map(c=>c?`<td class="wpic" style="border-bottom:6px solid ${c.col}"><div class="portrait${c.img||c.stub?'':' ind'}">${c.img?`<img src="${c.img}"${/logo|placeholder/.test(c.img)?' data-logo':''} alt="${c.name||''}">`:c.stub?`<img src="${c.stub}" data-logo alt="${c.party}">`:`<span class="indtxt" style="color:${c.col}">${c.ab||''}</span>`}</div></td>`:'<td></td>').join('')}</tr>`
-    +R_('Candidate',c=>c.name?`<b>${c.name}</b>`:'<i>TBA</i>')+R_('Party',c=>wl(c.party,c.party))
+    +R_('Candidate',c=>c.name?`<b>${c.top?seatWinLink(c):c.name}</b>`:'<i>TBA</i>')+R_('Party',c=>wl(c.party,c.party))
     +R_(`${wl('Primary','Primary vote')}&nbsp;vote`,c=>c.vote==null?'–':c.top?`<b>${nf(c.vote)}</b>`:nf(c.vote))+R_('Percentage',c=>c.top?`<b>${c.pct.toFixed(1)}%</b>`:`${c.pct.toFixed(1)}%`)
     +R_('Swing',c=>sw(c.sw))
     +(g.some(c=>c.tcp!=null)?R_(wl('TCP','Two-candidate-preferred'),c=>c.tcp==null?'':nf(c.tcp))+R_(`${wl('TCP','Two-candidate-preferred')}&nbsp;%`,c=>c.tcp==null?'':c.top?`<b>${c.tcpPct.toFixed(1)}%</b>`:`${c.tcpPct.toFixed(1)}%`)+R_(`${wl('TCP','Two-candidate-preferred')} swing`,c=>c.tcp==null?'':sw(c.tcpSw)):'');};
@@ -963,7 +965,7 @@ function seatBox(o){
    ${o.reg?`<tr><th class="wlab">Registered</th><td class="wdat">${nf(o.reg)}${o.regTri==null?'':` ${tri(o.regTri>=0)} ${Math.abs(o.regPct).toFixed(2)}%`}</td></tr>`:''}
    ${o.to!=null?`<tr><th class="wlab">Turnout</th><td class="wdat">${o.to.toFixed(2)}%${o.toTri==null?'':` (${tri(o.toTri>=0)}${Math.abs(o.toTri).toFixed(2)})`}</td></tr>`:''}
    <tr><td colspan="2" class="wfull"><table class="wpp"><tbody>${gs.map(grp).join('')}</tbody></table></td></tr>
-   ${o.before&&o.after?`<tr><td colspan="2" class="wfull"><hr><table class="wpm" role="presentation"><tbody><tr><td class="wpml"><b>Member before election</b><br><p>${o.before[0]}<br>${wl(o.before[1],o.before[1])}</p></td><td class="wpmr"><b>Member after election</b><br><p>${o.after[0]}<br>${wl(o.after[1],o.after[1])}</p></td></tr></tbody></table></td></tr>`:''}</tbody></table></div>`;}
+   ${o.before&&o.after?`<tr><td colspan="2" class="wfull"><hr><table class="wpm" role="presentation"><tbody><tr><td class="wpml"><b>Member before election</b><br><p>${o.before[0]}<br>${wl(o.before[1],o.before[1])}</p></td><td class="wpmr"><b>Member after election</b><br><p>${o.afterHTML||o.after[0]}<br>${wl(o.after[1],o.after[1])}</p></td></tr></tbody></table></td></tr>`:''}</tbody></table></div>`;}
 // the box for a by-election: the seat's central-estimate result, the two finalists first (with the two-candidate count), then the next two
 function seatBoxHTML(i,o){
   o=o||{};const s=D.seats[i],base=R.base[i],q=window.FACTS2025&&FACTS2025[DOPKEY(s.n)],E=elEnrol(R);
@@ -977,14 +979,14 @@ function seatBoxHTML(i,o){
   const dq=window.DOP2025&&DOP2025[DOPKEY(s.n)],tg=code=>code==='ALP'?0:['LP','LNP','NP','CLP'].includes(code)?1:['GRN','GVIC'].includes(code)?2:P.findIndex(x=>x.ab===code),old={};
   if(dq&&dq.t){const tot=dq.t[0]+dq.t[1];old[tg(dq.c[dq.w][1])]=dq.t[0]/tot*100;old[tg(dq.c[dq.r][1])]=dq.t[1]/tot*100;}
   const tswing=(j,share)=>{const o1=old[j],oth=fin.find(x=>x!==j),o2=old[oth];if(o1!=null)return share-o1;if(o2!=null)return share-(100-o2);return share;};
-  const cands=top.map(([v,j],k)=>{const nm=o.leaderGroup===j&&o.leader?o.leader:cq&&cq.n&&cq.g===j?cq.n:seatGenName(s.n,j),isT=fin.includes(j);
+  const cands=top.map(([v,j],k)=>{const nm=o.leaderGroup===j&&o.leader?o.leader:cq&&cq.n&&cq.g===j?cq.n:seatGenName(s.n,j,k>0),isT=fin.includes(j);
     const share=isT?(j===sm.w?50+sm.m:50-sm.m):null,mn=mapName(s,j,base);
     const ab0=j===4?'IND':j===1?(/Liberal National/.test(mn)?'LNP':/National/.test(mn)&&!/Liberal/.test(mn)?'NAT':'LIB'):P[j].ab,real=nm&&(o.leaderGroup===j&&o.leader===nm||cq&&cq.n===nm);
-    return {name:nm,party:mn,col:j===4?'#888888':mapCol(s,j,base),img:real?phOf(nm):null,stub:SEATBOX_STUB[ab0]||null,ab:j===4?'IND':j===1?(/Liberal National/.test(mn)?'LNP':/National/.test(mn)&&!/Liberal/.test(mn)?'NAT':'LIB'):P[j].ab,top:k===0,vote:formal?formal*v/100:null,pct:v,sw:v-(g25[j]||0),
+    return {name:nm,party:mn,col:j===4?'#888888':mapCol(s,j,base),real,img:real?phOf(nm):null,stub:SEATBOX_STUB[ab0]||null,ab:j===4?'IND':j===1?(/Liberal National/.test(mn)?'LNP':/National/.test(mn)&&!/Liberal/.test(mn)?'NAT':'LIB'):P[j].ab,top:k===0,vote:formal?formal*v/100:null,pct:v,sw:v-(g25[j]||0),
       tcp:isT&&formal?formal*share/100:null,tcpPct:share,tcpSw:isT?tswing(j,share):null};});
   const st=SEATBOX_FLAG[stN(s.st)]||(SEATBOX_ST[String(s.st).toLowerCase()]?String(s.st).toLowerCase():null);
   const win=cands.find(c=>c.top),prevN=o.inc||mem||'—';
-  return seatBox({before:[prevN,mapName(s,held,base)],after:[win.name||'—',win.party],title:o.title||`${elYear()} ${s.n} by-election`,prev:'2025',date:o.date||new Date().toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'}),seat:s.n,st,reg,regTri:null,to,toTri:E?E.tc-dT:null,cands});}
+  return seatBox({before:[prevN,mapName(s,held,base)],after:[win.name||'—',win.party],afterHTML:win.name?seatWinLink(win):null,title:o.title||`${elYear()} ${s.n} by-election`,prev:'2025',date:o.date||new Date().toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'}),seat:s.n,st,reg,regTri:null,to,toTri:E?E.tc-dT:null,cands});}
 // one box per leader who entered the House at a by-election this run (leaders picked from outside parliament)
 function byeBoxesHTML(){
   const out=[],seen=new Set();
