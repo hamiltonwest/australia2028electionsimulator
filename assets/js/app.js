@@ -953,7 +953,7 @@ function seatBox(o){
     return (gi?'<tr><td colspan="3"><hr></td></tr>':'')
     +`<tr><td style="width:27%"></td>${cols.map(()=>`<td style="width:36.5%"></td>`).join('')}</tr>`
     +`<tr><td></td>${cols.map(c=>c?`<td class="wpic" style="border-bottom:6px solid ${c.col}"><div class="portrait${c.img||c.stub?'':' ind'}">${c.img?`<img src="${c.img}"${/logo|placeholder/.test(c.img)?' data-logo':''} alt="${c.name||''}">`:c.stub?`<img src="${c.stub}" data-logo alt="${c.party}">`:`<span class="indtxt" style="color:${c.col}">${c.ab||''}</span>`}</div></td>`:'<td></td>').join('')}</tr>`
-    +R_('Candidate',c=>c.name?`<b>${c.top?seatWinLink(c):c.name}</b>`:'<i>TBA</i>')+R_('Party',c=>wl(c.party,c.party))
+    +R_('Candidate',c=>c.name?(c.top?`<b>${seatWinLink(c)}</b>`:c.name):'<i>TBA</i>')+R_('Party',c=>wl(c.party,c.party))
     +R_(`${wl('Primary','Primary vote')}&nbsp;vote`,c=>c.vote==null?'–':c.top?`<b>${nf(c.vote)}</b>`:nf(c.vote))+R_('Percentage',c=>c.top?`<b>${c.pct.toFixed(1)}%</b>`:`${c.pct.toFixed(1)}%`)
     +R_('Swing',c=>sw(c.sw))
     +(g.some(c=>c.tcp!=null)?R_(wl('TCP','Two-candidate-preferred'),c=>c.tcp==null?'':nf(c.tcp))+R_(`${wl('TCP','Two-candidate-preferred')}&nbsp;%`,c=>c.tcp==null?'':c.top?`<b>${c.tcpPct.toFixed(1)}%</b>`:`${c.tcpPct.toFixed(1)}%`)+R_(`${wl('TCP','Two-candidate-preferred')} swing`,c=>c.tcp==null?'':sw(c.tcpSw)):'');};
