@@ -14,16 +14,19 @@ const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul
 const WPT={"Ted O'Brien":"Ted_O'Brien_(Australian_politician)",'Kevin Hogan':'Kevin_Hogan_(Australian_politician)','Anne Webster':'Anne_Webster','Angus Taylor':'Angus_Taylor_(politician)','Tim Wilson':'Tim_Wilson_(Australian_politician)','Michael McCormack':'Michael_McCormack_(Australian_politician)'};
 const wpu=(n,real)=>real?WP+(WPT[n]||encodeURIComponent(n.replace(/ /g,'_'))):HOME;
 const GRAD=(a,b)=>`linear-gradient(to bottom,${a} 50%,${b} 50%)`;
-const PNAME=g=>g===0?a(WP+'Australian_Labor_Party','Labor'):g===1?a(WP+'Liberal_Party_of_Australia','Liberal'):g===2?a(WP+'Australian_Greens','Greens'):g===3?a(WP+"Pauline_Hanson's_One_Nation",'One Nation'):a(HOME,(typeof P!=='undefined'&&P[g]?P[g].n:'Independent'));
-function partyCells(g,nat,n,ex){const r=n>1?` rowspan="${n}"`:'',cols=[],names=[];
-  const main=g===1?(nat?COL.nat:COL[1]):(COL[g]||COL.oth);cols.push(main);
-  const mainN=g===1?(nat?a(WP+'National_Party_of_Australia','National'):a(WP+'Liberal_Party_of_Australia','Liberal')):PNAME(g);
-  if(g===1&&!(ex&&ex.repl)){cols.push(nat?COL[1]:COL.nat);names.push(nat?a(WP+'Liberal_Party_of_Australia','Liberal'):a(WP+'National_Party_of_Australia','National'));}
-  if(ex){cols.push(COL[ex.g]||COL.oth);names.push(PNAME(ex.g));}
+const ico=k=>k?` <img class="pmico" src="assets/img/party-icons/${k}.png" alt="">`:'';
+const LIBN=()=>a(WP+'Liberal_Party_of_Australia','Liberal')+ico('lib'),NATN=()=>a(WP+'National_Party_of_Australia','National')+ico('nat');
+const PNAME=g=>g===0?a(WP+'Australian_Labor_Party','Labor')+ico('alp'):g===1?LIBN():g===2?a(WP+'Australian_Greens','Greens')+ico('grn'):g===3?a(WP+"Pauline_Hanson's_One_Nation",'One Nation')+ico('onp'):a(HOME,(typeof P!=='undefined'&&P[g]?P[g].n:'Independent'))+ico((typeof P!=='undefined'&&P[g]&&typeof SEATBOX_STUB!=='undefined'&&SEATBOX_STUB[P[g].ab]||'').replace(/^assets\/img\/party-icons\/|\.png$/g,''));
+const flagH=st=>{const k=(st||'').toLowerCase();return /^(nsw|vic|qld|sa|wa|tas|act|nt)$/.test(k)?` <img class="pmflag" src="assets/img/flags/${k}.png" alt="">`:'';};
+const fixSeat=h=>h.replace(/(MP for )<a ([^>]*)>([^<]*?), (NSW|VIC|QLD|SA|WA|TAS|ACT|NT)<\/a>/,(m,a1,at,nm,st)=>`${a1}<a ${at}>${nm}</a>, ${st}${flagH(st)}`);
+function partyCells(g,nat,n,ex){const r=n>1?` rowspan="${n}"`:'',names=[];
+  const main=g===1?(nat?COL.nat:COL[1]):(COL[g]||COL.oth);
+  const mainN=g===1?(nat?NATN():LIBN()):PNAME(g);
+  if(g===1&&!(ex&&ex.repl))names.push(nat?LIBN():NATN());
+  if(ex)names.push(PNAME(ex.g));
   const co=ex&&ex.repl?[names[0]]:g===1?[names[0]].concat(ex&&ex.co?[names[1]]:[]):(ex&&ex.co?[names[0]]:[]),su=ex&&!ex.co?names[names.length-1]:'';
   const w=(co.length?`with ${co.join(' and ')}`:'')+(su?`${co.length?'<br>':''}supported by ${su}`:'');
-  const bg=cols.length>1?`linear-gradient(to bottom,${cols.map((c,k)=>`${c} ${(k/cols.length*100).toFixed(1)}% ${((k+1)/cols.length*100).toFixed(1)}%`).join(',')})`:main;
-  return `<th${r} style="background:${bg};"></th><td${r}>${mainN}${w?`<br><span style="font-size: 85%;">${w}</span>`:''}</td>`;}
+  return `<th${r} style="background:${main};"></th><td${r}>${mainN}${w?`<br><span style="font-size: 85%;">${w}</span>`:''}</td>`;}
 // seats bar (after the Mock Elections Wiki table): coloured party segments, grey remainder of the 150, change and majority label
 let SBU=0;
 function seatsCell(sc,r){const rs=r>1?` rowspan="${r}"`:'';if(!sc)return `<td${rs}></td>`;
@@ -49,7 +52,7 @@ function depCells(d,r){const rs=r>1?` rowspan="${r}"`:'';
   if(!d)return `<td${rs}></td><td${rs}>—</td><th${rs} style="background:#e0e0e0;"></th><td${rs}></td>`;
   const u=wpu(d.name,d.real),img=(typeof phOf==='function'&&phOf(d.name))||'';
   const pic=`<span class="mw-default-size dp"><a href="${u}" class="mw-file-description"><img class="mw-file-element mw-file-upright" src="${img}" width="70" height="93" style="--mw-file-upright: 0.4;object-fit:cover"></a></span>`;
-  const seat=d.seat&&d.seat!=='—'?`<br><span style="font-size: 85%;">MP for ${a(d.real?WP+'Division_of_'+d.seat.replace(/ /g,'_'):HOME,d.seat+(d.st?', '+d.st:''))}</span>`:'';
+  const seat=d.seat&&d.seat!=='—'?`<br><span style="font-size: 85%;">MP for ${a(d.real?WP+'Division_of_'+d.seat.replace(/ /g,'_'):HOME,d.seat)}${d.st?', '+d.st+flagH(d.st):''}</span>`:'';
   return `<td${rs}>${pic}</td><td${rs}>${a(u,d.name)}${d.birth?`<br><span style="font-size: 85%;">(b. ${d.birth})</span>`:''}${seat}${d.note?`<br><span style="font-size: 85%;"><i>${d.note}</i></span>`:''}</td>${partyCells(d.g,d.nat,r)}`;}
 // one prime minister's rows. p: {no,name,real,birth,seat,st,start,end,g,nat,dep,els:[{y,par,sc}]}
 function pmRows(p){const N=p.els.length,r=N>1?` rowspan="${N}"`:'',u=HOME,pu=wpu(p.name,p.real);
@@ -59,7 +62,7 @@ function pmRows(p){const N=p.els.length,r=N>1?` rowspan="${N}"`:'',u=HOME,pu=wpu
   const term=`<td${r}>${fmtD(p.start)}</td><td${r}>${p.end?fmtD(p.end):'Incumbent'}</td><td${r}>${dur(p.start,p.end||p.asof)}</td>`;
   const sur=p.name.split(' ').slice(-1)[0];
   const elc=(e,k)=>`<td>${e.y?`${a(WP+e.y+'_Australian_federal_election',e.y)} (${a(WP+e.par+'_Parliament_of_Australia',e.par)})`:`— (${a(WP+e.par+'_Parliament_of_Australia',e.par)})`}</td>${seatsCell(e.sc)}<td>${a(u,sur+' '+['I','II','III'][k])}</td>`;
-  let out=`<tr><th${r} scope="row">${p.no}</th><td${r}>${pic}</td><td${r}>${nameH}${p.birth?`<br><span style="font-size: 85%;">(b. ${p.birth})</span>`:''}<br><span style="font-size: 85%;">MP for ${a(p.real?WP+'Division_of_'+p.seat.replace(/ /g,'_'):u,p.seat+(p.st?', '+p.st:''))}</span></td>${term}${partyCells(p.g,p.nat,N,p.pt)}${elc(p.els[0],0)}${depCells(p.dep,N)}<td${r}></td></tr>`;
+  let out=`<tr><th${r} scope="row">${p.no}</th><td${r}>${pic}</td><td${r}>${nameH}${p.birth?`<br><span style="font-size: 85%;">(b. ${p.birth})</span>`:''}<br><span style="font-size: 85%;">MP for ${a(p.real?WP+'Division_of_'+p.seat.replace(/ /g,'_'):u,p.seat)}${p.st?', '+p.st+flagH(p.st):''}</span></td>${term}${partyCells(p.g,p.nat,N,p.pt)}${elc(p.els[0],0)}${depCells(p.dep,N)}<td${r}></td></tr>`;
   for(let k=1;k<N;k++)out+=`<tr>${elc(p.els[k],k)}</tr>`;
   return out;}
 // add Seats after the election cell and the deputy cells after the ministry cell of a copied Wikipedia row
@@ -154,7 +157,7 @@ window.pmListHTML=function(info){
   const left=plan.alb.left,A='<td rowspan="3">';
     const T=(l,n,c)=>({segs:[[l,COL[1]],[n,COL.nat]],tot:l+n,g:1,chg:c});
   const LB=(n,c)=>({segs:[[n,COL[0]]],tot:n,g:0,chg:c});
-  let a1=addCols(PML.a1,LB(77,9),depCells(DEP.marles,alb?3:2)),a2=addCols(PML.a2,LB(94,17),'');const R3=alb?3:2;
+  let a1=fixSeat(addCols(PML.a1,LB(77,9),depCells(DEP.marles,alb?3:2))),a2=addCols(PML.a2,LB(94,17),'');const R3=alb?3:2;
   const albStart=new Date(2022,4,23);
   const dd=(s)=>s.replace(/<td rowspan="2"><span>4<\/span>.*?<\/td>/,`<td rowspan="3">${dur(albStart,left)}</td>`);
   a1=a1.replace(/rowspan="2"/g,`rowspan="${R3}"`).replace('>Incumbent<','>'+fmtD(left)+'<');
@@ -162,10 +165,10 @@ window.pmListHTML=function(info){
   const par1=h=>h.replace(/<th rowspan="2" style="background:#1C4F9C;"><\/th><td rowspan="2">.*?<\/i>\)<\/td>/,partyCells(1,false,2));
   // deputies run across the rows they actually served: McCormack covers Turnbull II (from Feb 2018) to Morrison II, Joyce has two stints
   const tds=h=>h.match(/<td>.*?<\/td>/gs),rs2=t=>t.replace('<td>','<td rowspan="2">');
-  const t1x=addCols(par1(PML.t1),T(80,10,null),depCells(DEP.truss,1)).replace(/rowspan="2"/g,'rowspan="3"');
+  const t1x=fixSeat(addCols(par1(PML.t1),T(80,10,null),depCells(DEP.truss,1))).replace(/rowspan="2"/g,'rowspan="3"');
   const [te,tm]=tds(PML.t2),[me,mm]=tds(PML.m2);
   const t2x=`<tr>${rs2(te)}${seatsCell(T(66,10,-14),2)}${rs2(tm)}${depCells(DEP.joyce,1)}</tr><tr style="height:100px">${depCells(DEP.mcc,3)}</tr>`;
-  const m1x=addCols(par1(PML.m1),T(66,10,null),'').replace(/rowspan="2"/g,'rowspan="3"');
+  const m1x=fixSeat(addCols(par1(PML.m1),T(66,10,null),'')).replace(/rowspan="2"/g,'rowspan="3"');
   const m2x=`<tr>${rs2(me)}${seatsCell(T(67,10,1),2)}${rs2(mm)}</tr><tr style="height:100px">${depCells(DEP.joyce,1)}</tr>`;
   const total=3+plan.reduce((n,p)=>n+p.els.length,0)-0;
   const albRows=a1+a2.replace(/<td>(<a[^>]*>Charles III<\/a>.*?)<\/td>/,`<td rowspan="${1+plan.reduce((n,p)=>n+p.els.length,0)+(alb?1:0)}">$1</td>`)

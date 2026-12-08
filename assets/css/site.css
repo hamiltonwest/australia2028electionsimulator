@@ -2604,3 +2604,5 @@ article.news .news-in .news-note{font-size:12px;line-height:20px}
 .pmlist table.wikitable .mw-default-size img{width:100px;height:133px;object-fit:cover;object-position:top;max-width:none}
 .pmlist table.wikitable .mw-default-size.dp img{width:70px;height:93px}
 .pmlist table.wikitable svg.pmbar{display:block;width:100%;min-width:150px;height:auto;margin:0 0 2px;overflow:visible}
+.pmlist table.wikitable .pmico{height:1.1em;width:auto;max-width:none;display:inline-block;vertical-align:-.3em;margin:0 0 0 .2em}
+.pmlist table.wikitable .pmflag{height:.85em;width:auto;max-width:none;display:inline-block;vertical-align:-.05em;margin:0 0 0 .2em;border:1px solid rgba(0,0,0,.15)}
