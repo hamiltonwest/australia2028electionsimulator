@@ -2626,10 +2626,15 @@ body.sp-ib .sptabs{transform:translateX(calc(-1*min(540px,100vw)))}
 body.sp-pm .sptabs{transform:translateX(calc(-1*min(980px,100vw)))}
 @media (max-width:720px){
  body.sp-ib .sptabs,body.sp-pm .sptabs{right:0;left:0;top:auto;bottom:0;transform:none;flex-direction:row;gap:0;transition:none;background:#f8f9fa;border-top:1px solid #a2a9b1}
- .sptabs button{writing-mode:horizontal-tb;flex:1;padding:12px 6px;border:0;border-top:3px solid #36c;border-radius:0;box-shadow:none}
- .sptabs button[aria-pressed=true]{border-top-color:#202122;margin:0}
+ body.sp-ib .sptabs button,body.sp-pm .sptabs button{writing-mode:horizontal-tb;flex:1;width:auto;padding:12px 6px;border:0;border-top:3px solid #36c;border-radius:0;box-shadow:none}
+ body.sp-ib .sptabs button[aria-pressed=true],body.sp-pm .sptabs button[aria-pressed=true]{border-top-color:#202122;margin:0}
  body.sp-ib .qf,body.sp-pm .pmlist{bottom:46px}
  body.sp-ib .sptabs,body.sp-pm .sptabs{z-index:63}
 }
-@media (max-width:720px){.sptabs button{width:auto}}
 .spclose[hidden]{display:none}
+
+/* the news report keeps an ABC-style reading column: widgets up to 880px, running text about 680px */
+@media (min-width:900px){
+  #article article.news{max-width:880px;margin-left:auto;margin-right:auto}
+  article.news .news-in>.news-p,article.news .news-in>.news-sub,article.news .news-in>.news-pq,article.news .news-in>.news-note,article.news .news-in>.news-short,article.news .news-in>.news-by,article.news .news-in>.news-topic,article.news .news-in>.news-time{max-width:680px}
+}
