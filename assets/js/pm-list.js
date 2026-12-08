@@ -185,7 +185,7 @@ window.pmListHTML=function(info){
     }else{
       const w=g===0?[[1,.88],[2,.08],[3,.04]]:g===1?[[0,.88],[2,.07],[3,.05]]:[[0,.5],[1,.5]];let x=R('ng'+t),g2=w[w.length-1][0];for(const [gg,pw] of w){if(x<pw){g2=gg;break;}x-=pw;}
       if(g2===3&&!LDR.some(l=>gOfP(l.party)===3&&!used.has(l.name)&&sitting(l)))g2=g===0?1:0;
-      const hung=R('hg'+t)<(g2===0?.04:.1),own=g2<=1?Math.round((hung?71:(g2===0?76:72))+R('nt2'+t)*(hung?5:(g2===0?22:28))):Math.round(58+R('nt2'+t)*14);
+      const messy=curSc.tot<76||(curSc.pn&&!curSc.pco),hung=R('hg'+t)<(messy?.5:1)*(g2===0?.04:.1),own=(g2<=1&&messy?Math.round(2+R('bs'+t)*4):0)+(g2<=1?Math.round((hung?71:(g2===0?76:72))+R('nt2'+t)*(hung?5:(g2===0?22:28))):Math.round(58+R('nt2'+t)*14));
       AGEY=nextE.getFullYear()+1;const np=Object.assign(gen(t+1,g2,g2===0&&!alb?YOUNG:null),{no:32+plan.length,start:addD(nextE,10),end:null,els:[]});
       const part=g2<=1?partnerFor(g2,own,t+1,'n'+t):bigPart(g2,own,'n'+t);
       const res=build(g2,np.nat,own,'n'+t,part,null);res.chg=res.tot-(lastTot[g2]||(40+Math.round(R('lt'+t)*14)));
