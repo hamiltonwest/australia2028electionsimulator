@@ -31,7 +31,7 @@ function seatsCell(sc,r){const rs=r>1?` rowspan="${r}"`:'';if(!sc)return `<td${r
   const pn=sc.pn||0,pcol=pn?(COL[sc.pg]||COL.oth):'',csOnly=pn&&!sc.pco;
   let x=0,bars='',txt='',cx0=0,cx1=0,cs0=0,cs1=0;
   segs.forEach((g,k)=>{const last=k===segs.length-1,isP=pn&&last&&g[0]===pn,hat=isP&&csOnly,w=g[0];
-    bars+=`<rect x="${x}" y="16" width="${Math.max(0,w-1)}" height="24" fill="${hat?`url(#${id})`:g[1]}"/>`;
+    const joined=sc.g===1&&k<segs.length-1&&!(csOnly&&k+1===segs.length-1);bars+=`<rect x="${x}" y="16" width="${Math.max(0,w-(joined?0:1))}" height="24" fill="${hat?`url(#${id})`:g[1]}"/>`;
     if(w>=14)txt+=hat?`<rect x="${x+(w-1)/2-8}" y="22" width="16" height="12" fill="#fff" fill-opacity=".9"/><text x="${x+(w-1)/2}" y="32" font-size="11" text-anchor="middle" fill="#202122">${w}</text>`:`<text x="${x+(w-1)/2}" y="32" font-size="11" text-anchor="middle" fill="#fff">${w}</text>`;
     if(isP&&csOnly){cs0=x;cs1=x+w;}else if(sc.g===1||isP){if(!cx1&&!cx0&&k===0)cx0=0;cx1=x+w;}
     x+=w;});
