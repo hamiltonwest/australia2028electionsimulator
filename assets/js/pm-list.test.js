@@ -1335,6 +1335,17 @@ test('Green Communities Alliance (Greens + Community Strong) preserves chosen le
       assert.match(grid[r28][9].rawHtml, /<path d="M0\.5 43v4/, `${c.label} seed=${seed}: expected coalition bracket`);
       assert.match(grid[r28][12].html, c.expDepName, `${c.label} seed=${seed}: expected deputy ${c.expDepName}`);
       assert.equal((grid[r28][13].attrs.match(/background:(#[0-9a-fA-F]+)/) || [])[1]?.toLowerCase(), c.expDepSw, `${c.label} seed=${seed}: expected deputy swatch ${c.expDepSw}`);
+      for (let r = r28; r < grid.length; r++) {
+        const pHtml = grid[r][7].html;
+        if (/^<a[^>]+>Greens<\/a>/.test(pHtml)) {
+          assert.match(pHtml, /with <a[^>]+>Community Strong<\/a>/, `${c.label} seed=${seed} row=${r}: Greens must stay with CSA (${pHtml})`);
+          assert.equal((grid[r][13].attrs.match(/background:(#[0-9a-fA-F]+)/) || [])[1]?.toLowerCase(), '#0fa3b1');
+        }
+        if (/^<a[^>]+>Community Strong<\/a>/.test(pHtml)) {
+          assert.match(pHtml, /with <a[^>]+>Greens<\/a>/, `${c.label} seed=${seed} row=${r}: CSA must stay with Greens (${pHtml})`);
+          assert.equal((grid[r][13].attrs.match(/background:(#[0-9a-fA-F]+)/) || [])[1]?.toLowerCase(), '#10c25b');
+        }
+      }
     }
   }
 });

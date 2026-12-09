@@ -1053,8 +1053,8 @@ window.pmListHTML=function(info){
       if(g===2||(gca&&isCsaG(g))){
         grnGovWins++;
         if(gca&&csaG>=0){
-          if(grnGovWins>=2&&R('gmj'+t)<0.65){own=76+Math.round(R('gmn'+t)*12);part=null;}
-          else{own=grnGovWins===1?Math.min(isCsaG(g)?48:38,own):clamp(ownPrev+Math.round(14+R('gd'+t)*26),46,74);part=bigPart(g,own,'r'+t);}
+          own=grnGovWins===1?Math.min(isCsaG(g)?48:38,own):clamp(ownPrev+Math.round((R('gd'+t)-0.25)*20),34,68);
+          part=bigPart(g,own,'r'+t);
         }else if(grnGovWins>=2){
           if(R('gmj'+t)<0.65){own=76+Math.round(R('gmn'+t)*12);part=null;}
           else{own=clamp(ownPrev+Math.round(14+R('gd'+t)*26),46,74);part=bigPart(2,own,'r'+t);}
@@ -1094,7 +1094,10 @@ window.pmListHTML=function(info){
       if(g2===2){
         grnGovWins++;
         if(gca&&csaG>=0&&R('gcaLdr'+t)<0.5)g2=csaG;
-        if(grnGovWins===1){
+        if(gca&&csaG>=0){
+          own=grnGovWins===1?Math.round(22+R('nt2'+t)*16):Math.round(36+R('nt2'+t)*28);
+          part=bigPart(g2,own,'n'+t);
+        }else if(grnGovWins===1){
           own=Math.round(22+R('nt2'+t)*16);
           part=bigPart(g2,own,'n'+t);
         }else{
