@@ -1867,7 +1867,7 @@ function renderArticle(){
        const d=(parsed&&parsed>=minD&&parsed<=maxD)?parsed:(nowD>=minD&&nowD<=maxD?nowD:minD);
        return {name:prePMLdr,real:!!pL||!!(typeof NEWL!=='undefined'&&NEWL[prePMLdr]),seat:ps.seat,st:ps.st,chamber:ps.chamber,date:d};})();
      window.__pmInfo={name:ok?n:'',real:!!L||!!(typeof NEWL!=='undefined'&&NEWL[n]),g:govP,nat:govP===NATI||(!SPLIT&&!!(L&&L.party==='Nationals')),seat:sn,st,chamber:ch,date:elDate(),historicalYear:S.historicalYear||0,split:!!SPLIT,laborSplit:isLaborSplit(),dlpG:isLaborSplit()?DLPI:-1,
-       greensCSA:!!S.greensCSA,csaG:GI('CSA'),grnLeader:ld(2)||'',csaLeader:ld(GI('CSA'))||'',
+       greensCSA:!!S.greensCSA,csaG:GI('CSA'),grnLeader:ld(2)||'',csaLeader:ld(GI('CSA'))||'',grnSeats:c[2]||0,csaSeats:c[GI('CSA')]||0,
        splitOther:isLaborSplit()?(govP===0?(c[DLPI]||0):govP===DLPI?(c[0]||0):0):0,
        splitLeftLdr:isLaborSplit()?(S.ldr.Labor||''):'',
        splitRightLdr:isLaborSplit()?(S.ldr.DemocraticLabor||''):'',

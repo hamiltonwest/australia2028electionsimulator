@@ -382,7 +382,7 @@ if(typeof window!=='undefined')window.PM_CARD_MATES=CARD_MATES;
 const PMSALT=Math.random().toString(36).slice(2,8);
 window.pmListHTML=function(info){
   // info: {name, real, g, nat, seat, st, chamber, date (election day), historicalYear, split, laborSplit, dlpG}
-  const E=info.date,hy=info.historicalYear||0,split=!!info.split,ls=!!info.laborSplit,gca=!!info.greensCSA;
+  const E=info.date,hy=info.historicalYear||0,split=!!info.split,ls=!!info.laborSplit;
   const pre=(!hy&&info.prePM&&info.prePM.name&&info.prePM.name!=='Anthony Albanese')?info.prePM:null;
   const alb=!pre&&info.name==='Anthony Albanese';
   const dlpG=(info.dlpG!=null&&info.dlpG>=0)?info.dlpG:(typeof DLPI!=='undefined'?DLPI:-1);
@@ -390,6 +390,11 @@ window.pmListHTML=function(info){
   const natG=(typeof NATI!=='undefined'?NATI:-1);
   const par=y=>ORD(48+Math.round((y-2025)/3));
   const run=(typeof RUNNO==='number'?RUNNO:0)+'-'+PMSALT,seats=(typeof D!=='undefined'&&D.seats)||[];
+  const grn28=info.grnSeats!=null?info.grnSeats:(info.g===2&&info.sc?info.sc.a:(info.pt&&info.pt.g===2?info.pt.n:0));
+  const csa28=info.csaSeats!=null?info.csaSeats:(csaG>=0&&info.g===csaG&&info.sc?info.sc.a:(csaG>=0&&info.pt&&info.pt.g===csaG?info.pt.n:0));
+  const gcaProb=(!hy&&!info.greensCSA&&csaG>=0&&grn28>=2&&csa28>=2&&(grn28+csa28)>=6)?Math.min(0.25,Math.max(0.015,((grn28+csa28)-5)*0.01)):0;
+  const gcaDraw=(hash('gcaEmerg|'+run+'|'+E.getTime()+'|'+(info.sc?info.sc.a+'.'+info.sc.b:''))%100000)/100000;
+  const gca=!!info.greensCSA||(gcaProb>0&&gcaDraw<gcaProb);
   // successors are drawn from the simulator's existing leaders and sitting MPs/Senators, never across parties
   const BLOCKED=new Set(['Anthony Albanese','Jordon Steele-John','Jordan Steele-John']);
   const used=new Set([...(info.name?[info.name]:[]),...(pre?[pre.name]:[]),'Anthony Albanese']);
@@ -747,7 +752,7 @@ window.pmListHTML=function(info){
   };
   const onPair=!hy&&info.g===3&&!info.hansonRetired&&(!info.name||info.name==='Pauline Hanson'||info.name==='Barnaby Joyce');
   const rawCh=info.name?(info.chamber||(info.seat&&info.seat!=='—'?'mp':'none')):'none';
-  const needGrnHouse=!hy&&info.g===2&&(!info.name||BLOCKED.has(info.name)||(!gca&&rawCh!=='mp'));
+  const needGrnHouse=!hy&&info.g===2&&(!info.name||BLOCKED.has(info.name)||(!info.greensCSA&&rawCh!=='mp'));
   const gn=(info.name&&!needGrnHouse)?null:gen(0,info.g,null,E.getFullYear());
   let p0Name=gn?gn.name:info.name,p0Real=gn?gn.real:!!info.real,p0Birth=gn?gn.birth:(BORN[info.name]||0),p0Seat=gn?gn.seat:(info.seat||'—'),p0St=gn?gn.st:(info.st||''),p0Ch=gn?gn.chamber:rawCh;
   if(onPair&&p0Name!=='Barnaby Joyce'){
@@ -1040,9 +1045,9 @@ window.pmListHTML=function(info){
       if(cur&&cur.pt)np.pt=cur.pt;else if(alb&&t===0&&ls&&reunPt)np.pt=reunPt;
       if(rb)np.rebrand=rb;
       np.dep=depFor(np,t+1,sdYr);if(cur){cur.end=sd;}else leftAlb=sd;plan.push(np);cur=np;swapped=true;}
-    const y=nextE.getFullYear(),g=curSc.g,first=cur&&cur.els.length<=1,dom=isMaj(g)?clamp((curSc.tot-88)/20,0,1):0; // landslide fatigue: a dominant government is due a fall, sometimes a wipeout
-    let pr=(0.2+0.68*f-(swapped?0.07:0))*(g===3?0.55:1)+(DYN?.3:0)-(REV?.3:0)-mess*.5-ten*.4-dom*.35;
-    if(REV&&first&&!swapped)pr*=0.4;
+    const y=nextE.getFullYear(),g=curSc.g,first=cur&&cur.els.length<=1,dom=(isMaj(g)&&terms>=2)?clamp((curSc.tot-88)/20,0,1):0; // landslide fatigue: a multi-term dominant government is due a fall, sometimes a wipeout
+    let pr=(0.38+0.52*f+(first&&!mess?0.20:0)-(swapped?0.06:0))*(g===3?0.55:1)+(DYN?.25:0)-(REV?.22:0)-mess*.65-ten*.45-dom*.30;
+    if(REV&&first&&!swapped)pr*=0.7;
     pr=clamp(pr,0.05,0.95);if(isMaj(g)&&curSc.tot<76&&!REV)pr=Math.max(pr,0.42);
     if(!onNow&&R('ret'+t)<pr){
       const prev=curSc.pn?{g:curSc.pg,n:curSc.pn,co:curSc.pco}:null,bump=isMaj(g)&&curSc.tot<76&&R('mj'+t)<0.65;
@@ -1114,7 +1119,7 @@ window.pmListHTML=function(info){
       const np=Object.assign(gen(t+1,g2,(g2===0&&!alb)||isDlpG(g2)?YOUNG:null,nextYr,isCoalForce,nextRebrand),{no:32+plan.length,start:addD(nextE,10),end:null,els:[]});
       if(nextRebrand)np.rebrand=nextRebrand;
       if(g2!==2&&!(gca&&isCsaG(g2))){
-        if(isMaj(np.g)&&dom>0&&R('wp'+t)<.25+.5*dom)own=Math.round(88+R('wps'+t)*16);
+        if(isMaj(np.g)&&dom>0&&R('wp'+t)<.15+.35*dom)own=Math.round(88+R('wps'+t)*16);
         part=isMaj(np.g)?partnerFor(np.g,own,t+1,'n'+t,nextRebrand):bigPart(np.g,own,'n'+t);
       }
       const res=build(np.g,np.nat,own,'n'+t,part,nextRebrand);res.chg=res.tot-(lastTot[np.g]||(40+Math.round(R('lt'+t)*14)));

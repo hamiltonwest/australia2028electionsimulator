@@ -1350,4 +1350,53 @@ test('Green Communities Alliance (Greens + Community Strong) preserves chosen le
   }
 });
 
+test('Emergent Green Communities Alliance appears rarely in non-alliance scenarios only when both Greens and CSA perform well in 2028', () => {
+  const { ctx, render, P } = loadContext();
+  const csaG = P.findIndex(x => x.ab === 'CSA');
+  const countEmergent = (grnSeats, csaSeats, seeds = 400) => {
+    let hits = 0;
+    for (let seed = 1; seed <= seeds; seed++) {
+      ctx.RUNNO = seed;
+      const html = render({
+        name: 'Anthony Albanese',
+        real: true,
+        g: 0,
+        nat: false,
+        seat: 'Grayndler',
+        st: 'NSW',
+        chamber: 'mp',
+        date: new Date(2028, 4, 20),
+        historicalYear: 0,
+        split: false,
+        greensCSA: false,
+        csaG,
+        grnSeats,
+        csaSeats,
+        sc: { a: 78, b: 0 },
+        keep: [
+          ['Elizabeth Watson-Brown', 2, 'Ryan', 'QLD'],
+          ['Monique Ryan', csaG, 'Kooyong', 'VIC'],
+          ['Allegra Spender', csaG, 'Wentworth', 'NSW'],
+        ],
+        lost: [],
+        pt: null,
+        dep: 'Richard Marles',
+      });
+      const grid = assertTableGeometry(html);
+      const hasAlliance = grid.some((r, idx) => idx >= 5 && (
+        (/Greens<\/a>.*with <a[^>]+>Community Strong<\/a>/.test(r[7].html)) ||
+        (/Community Strong<\/a>.*with <a[^>]+>Greens<\/a>/.test(r[7].html))
+      ));
+      if (hasAlliance) hits++;
+    }
+    return hits;
+  };
+  assert.equal(countEmergent(1, 2, 150), 0, 'baseline Greens+CSA should not trigger emergent alliance');
+  const midHits = countEmergent(6, 8, 500);
+  const strongHits = countEmergent(15, 15, 500);
+  assert.ok(midHits >= 1, `expected rare emergent alliance when Greens+CSA win 6+8 seats, got ${midHits}`);
+  assert.ok(strongHits > midHits, `expected stronger 2028 Greens+CSA result (15+15 -> ${strongHits}) to trigger more often than 6+8 (${midHits})`);
+});
+
+
 
