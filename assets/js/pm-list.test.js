@@ -801,15 +801,13 @@ test('Party column merges across consecutive identical PMs, Incumbent tracks 10y
   assert.ok(MON.length === 12 && NATI >= 0);
 });
 
-test('Greens exclude Jordon Steele-John, use equally weighted House MPs/returning 2025 MPs as PM, always appoint a Greens Senator as Deputy PM, cap 1st gov term at <=38 with Labor, and allow 2nd-term solo majority', () => {
+test('Greens exclude Jordon Steele-John, use equally weighted House MPs/returning 2025 MPs as PM, always appoint a Greens Senator as Deputy PM, play 2028 Greens majorities normally, and cap post-2028 1st-term Greens wins at <=38 with Labor while allowing 2nd-term solo majorities', () => {
   const { ctx, render } = loadContext();
   const grnSens = new Set(['David Shoebridge', 'Larissa Waters', 'Sarah Hanson-Young', 'Mehreen Faruqi', 'Penny Allman-Payne', 'Steph Hodgins-May', 'Barbara Pocock', 'Vanessa Bleyer', 'Nick McKim']);
   const grnHousePool = new Set(['Elizabeth Watson-Brown', 'Adam Bandt', 'Max Chandler-Mather', 'Stephen Bates']);
   const pmCounts = new Map();
-  let hadSecondWin = false;
-  let hadSecondSoloMajority = false;
 
-  // 1. Greens win 2028 with Senator leader passed in (e.g. David Shoebridge or Jordon Steele-John) -> replaced with Greens House MP; capped at <=38 with Labor; Senator Deputy; can win solo majority on 2nd term
+  // 1. 2028 Greens majority victory plays out normally (e.g. 80 seats Majority without 38-seat cap or forced Labor coalition), while leader rules still apply
   for (let seed = 1; seed <= 240; seed++) {
     ctx.RUNNO = seed;
     const html = render({
@@ -823,11 +821,11 @@ test('Greens exclude Jordon Steele-John, use equally weighted House MPs/returnin
       date: new Date(2028, 4, 20),
       historicalYear: 0,
       split: false,
-      sc: { a: 45, b: 0 }, // tests that 1st election win is capped at <= 38
+      sc: { a: 80, b: 0 },
       keep: [['Elizabeth Watson-Brown', 2, 'Ryan', 'QLD']],
       lost: [],
-      pt: null, // ensures Labor coalition is formed on 1st Greens gov win
-      dep: 'Jordon Steele-John', // must be blocked!
+      pt: null,
+      dep: 'Jordon Steele-John',
     });
     const grid = assertTableGeometry(html);
     assert.doesNotMatch(html, /Jordon Steele-John|Jordan Steele-John/, `Jordon Steele-John appeared in Greens seed=${seed}`);
@@ -839,27 +837,20 @@ test('Greens exclude Jordon Steele-John, use equally weighted House MPs/returnin
     }
     assert.ok(greensRows.length >= 1, `expected >=1 Greens PM row in seed=${seed}`);
 
-    // Track 1st Greens election row (index 0) and any 2nd Greens election win row
     for (let idx = 0; idx < greensRows.length; idx++) {
       const r = greensRows[idx];
-      const pmNameMatch = grid[r][2].html.match(/<a[^>]+>([^<]+)<\/a>/);
-      const pmName = pmNameMatch ? pmNameMatch[1] : '';
+      const pmName = grid[r][2].html.match(/<a[^>]+>([^<]+)<\/a>/)?.[1] || '';
       assert.ok(grnHousePool.has(pmName), `expected Greens House PM in seed=${seed} row=${r}, got ${pmName}`);
       if (idx === 0) pmCounts.set(pmName, (pmCounts.get(pmName) || 0) + 1);
 
-      const depNameMatch = grid[r][12].html.match(/<a[^>]+>([^<]+)<\/a>/);
-      const depName = depNameMatch ? depNameMatch[1] : '';
+      const depName = grid[r][12].html.match(/<a[^>]+>([^<]+)<\/a>/)?.[1] || '';
       assert.ok(grnSens.has(depName), `expected Greens Senator Deputy PM in seed=${seed} row=${r}, got ${depName}`);
       assert.match(grid[r][12].html, /Senator for <a[^>]+Australian_Senate/, `Deputy ${depName} missing Senator title in seed=${seed}`);
 
-      const barSvg = grid[r][9].rawHtml.replace(/<defs>[\s\S]*?<\/defs>/, '');
-      const grnRectW = Number((barSvg.match(/<rect[^>]*fill="#10[cC]25[bB]"[^>]*\/?>/)?.[0]?.match(/width="(\d+)"/) || [])[1] || 0);
       if (idx === 0) {
-        assert.ok(grnRectW > 0 && grnRectW <= 38, `1st Greens gov win exceeded 38 MPs: got ${grnRectW} in seed=${seed}`);
-        assert.match(grid[r][7].html, /with <a[^>]+>Labor<\/a>/, `1st Greens gov win must work with Labor in seed=${seed}`);
-      } else {
-        hadSecondWin = true;
-        if (grnRectW >= 76 && !/with |supported by /.test(grid[r][7].html)) hadSecondSoloMajority = true;
+        assert.match(grid[r][9].rawHtml, /aria-label="80 seats of 150/, `2028 Greens majority should play out at 80 seats normally in seed=${seed}`);
+        assert.match(grid[r][9].rawHtml, /<i>Majority<\/i>/);
+        assert.doesNotMatch(grid[r][7].html, /with <a[^>]+>Labor<\/a>/, `2028 Greens majority should not be forced into Labor coalition in seed=${seed}`);
       }
     }
   }
@@ -868,12 +859,11 @@ test('Greens exclude Jordon Steele-John, use equally weighted House MPs/returnin
     const cnt = pmCounts.get(cand) || 0;
     assert.ok(cnt >= 35 && cnt <= 85, `expected ~equal weight (~60/240) for Greens PM ${cand}, got ${cnt}`);
   }
-  assert.ok(hadSecondWin, 'expected Greens to win re-election in at least some runs');
-  assert.ok(hadSecondSoloMajority, 'expected Greens to be able to form a solo majority (>=76) on second gov win');
 
-  // 2. Post-2028 Greens government win (starting from Labor 2028) also obeys <=38 + Labor on 1st win & House PM + Senator Deputy
-  let post28GrnCount = 0;
-  for (let seed = 1; seed <= 120; seed++) {
+  // 2. When another party wins 2028 and Greens win in the future, 1st Greens win obeys <=38 + with Labor, and 2nd Greens win can form a >=76 solo majority
+  let post28FirstGrnWins = 0;
+  let post28SecondSoloMajority = 0;
+  for (let seed = 1; seed <= 800; seed++) {
     ctx.RUNNO = seed;
     const html = render({
       name: 'Anthony Albanese',
@@ -894,24 +884,27 @@ test('Greens exclude Jordon Steele-John, use equally weighted House MPs/returnin
     });
     const grid = assertTableGeometry(html);
     assert.doesNotMatch(html, /Jordon Steele-John|Jordan Steele-John/);
-    let sawFirstGrn = false;
+    let termIdx = 0;
     for (let r = 5; r < grid.length; r++) {
       if (!/Greens<\/a>/.test(grid[r][7].html.split('<br>')[0])) continue;
-      post28GrnCount++;
       const pmName = grid[r][2].html.match(/<a[^>]+>([^<]+)<\/a>/)?.[1] || '';
       const depName = grid[r][12].html.match(/<a[^>]+>([^<]+)<\/a>/)?.[1] || '';
       assert.ok(grnHousePool.has(pmName), `post-2028 Greens PM must be House rep, got ${pmName}`);
       assert.ok(grnSens.has(depName), `post-2028 Greens Deputy must be Senator, got ${depName}`);
-      if (!sawFirstGrn) {
-        sawFirstGrn = true;
-        const barSvg = grid[r][9].rawHtml.replace(/<defs>[\s\S]*?<\/defs>/, '');
-        const grnRectW = Number((barSvg.match(/<rect[^>]*fill="#10[cC]25[bB]"[^>]*\/?>/)?.[0]?.match(/width="(\d+)"/) || [])[1] || 0);
-        assert.ok(grnRectW <= 38, `post-2028 1st Greens win exceeded 38 MPs: got ${grnRectW}`);
+      const barSvg = grid[r][9].rawHtml.replace(/<defs>[\s\S]*?<\/defs>/, '');
+      const grnSeats = Number((barSvg.match(/<text[^>]*fill="#fff"[^>]*>(\d+)<\/text>/) || [])[1] || 0);
+      if (termIdx === 0) {
+        post28FirstGrnWins++;
+        assert.ok(grnSeats > 0 && grnSeats <= 38, `post-2028 1st Greens win exceeded 38 MPs: got ${grnSeats}`);
         assert.match(grid[r][7].html, /with <a[^>]+>Labor<\/a>/);
+      } else if (grnSeats >= 76 && !/with |supported by /.test(grid[r][7].html)) {
+        post28SecondSoloMajority++;
       }
+      termIdx++;
     }
   }
-  assert.ok(post28GrnCount >= 1, 'expected at least one post-2028 Greens government across 120 Labor seeds');
+  assert.ok(post28FirstGrnWins >= 10, `expected multiple post-2028 Greens wins across 800 seeds, got ${post28FirstGrnWins}`);
+  assert.ok(post28SecondSoloMajority >= 1, 'expected post-2028 Greens to be able to form a solo majority (>=76) on a second win');
 });
 
 test('Coalition out of power >=8.5 years (including Albanese years since May 2022) can return as unified LNP (#2E8FD9) or reformed UAP (#081E42) with Nationals merged, Liberal PM, and Nationals Deputy', () => {
@@ -1007,7 +1000,187 @@ test('Coalition out of power >=8.5 years (including Albanese years since May 202
   assert.doesNotMatch(row32, /#2E8FD9|#081E42/);
 });
 
+test('Labor Split renders pre-2028 splintering (#E03A40 -> #ef7d84 pmbx supported by #b3202a DLP), reunifies 2028 solo/coalition wins into United Labor (#E03A40), and credits post-2028 wins to United Labor', () => {
+  const { ctx, render, DATA, DLPI, fac } = loadContext();
+  const appCode = fs.readFileSync(require.resolve('./app'), 'utf8');
+  assert.match(appCode, /labCo28=.*c\[0\]\+c\[DLPI\]>=76/);
+  assert.match(appCode, /splitOther:isLaborSplit\(\)/);
+  assert.match(appCode, /splitLeftLdr:isLaborSplit\(\)/);
+  assert.match(appCode, /splitRightLdr:isLaborSplit\(\)/);
 
+  const eDate = new Date(2028, 4, 20);
+  const keepLeft = DATA.seats.filter(s => s.inc === 'ALP' && fac[s.mem] !== 'LR').map(s => [s.mem, 0, s.n, s.st]);
+  const keepRight = DATA.seats.filter(s => s.inc === 'ALP' && fac[s.mem] === 'LR').map(s => [s.mem, DLPI, s.n, s.st]);
 
+  const checkPreSplit48 = (splitRow, contextLabel) => {
+    assert.equal((splitRow[6].attrs.match(/background:(#[0-9a-fA-F]+)/) || [])[1]?.toLowerCase(), '#ef7d84', `${contextLabel}: expected #ef7d84 swatch`);
+    assert.match(splitRow[7].html, /class="pmico pmbx".*?alps\.png/, `${contextLabel}: expected pmbx alps.png`);
+    assert.match(splitRow[7].html, /supported by <a[^>]+>Democratic Labor<\/a> <img[^>]*dlp\.png/, `${contextLabel}: expected supported by Democratic Labor`);
+    assert.match(splitRow[9].rawHtml, /aria-label="94 seats of 150/, `${contextLabel}: expected 48+46=94 bar`);
+    assert.match(splitRow[9].rawHtml, />48</, `${contextLabel}: expected 48 Left Labor seats`);
+    assert.match(splitRow[9].rawHtml, />46</, `${contextLabel}: expected 46 DLP seats`);
+    assert.equal((splitRow[13].attrs.match(/background:(#[0-9a-fA-F]+)/) || [])[1]?.toLowerCase(), '#ef7d84', `${contextLabel}: expected #ef7d84 deputy swatch`);
+    const depName = splitRow[12].html.match(/<a[^>]+>([^<]+)<\/a>/)?.[1] || '';
+    assert.notEqual(fac[depName], 'LR', `${contextLabel}: pre-2028 Left Labor split deputy must not be LR (${depName})`);
+  };
 
+  // 1. Non-Labor 2028 win (Angus Taylor): Albanese shows pre-2028 splintering in 48th, post-2028 Labor wins go to United Labor (#E03A40, alp.png, LL+LR pool, zero DLP post-2028)
+  let post28UnitedLaborCount = 0;
+  let post28RightInUnitedLabor = 0;
+  for (let seed = 1; seed <= 80; seed++) {
+    ctx.RUNNO = seed;
+    const html = render({
+      name: 'Angus Taylor',
+      real: true,
+      g: 1,
+      nat: false,
+      seat: 'Hume',
+      st: 'NSW',
+      chamber: 'mp',
+      date: eDate,
+      historicalYear: 0,
+      split: false,
+      laborSplit: true,
+      dlpG: DLPI,
+      splitOther: 12,
+      splitLeftLdr: 'Tanya Plibersek',
+      splitRightLdr: 'Richard Marles',
+      sc: { a: 82, b: 0 },
+      keep: [],
+      lost: [],
+      pt: null,
+      dep: 'David Littleproud',
+    });
+    const grid = assertTableGeometry(html);
+    assert.doesNotMatch(html, /undefined|NaN|\(b\. 0\)/);
+    // 2022 (47th) and 2025 (48th) pre-split are normal Labor (#E03A40), followed by 48th splintering (#ef7d84)
+    const r47 = grid.findIndex((r, idx) => idx >= 2 && />2022<\/a>.*>47th<\/a>/.test(r[8].html));
+    assert.ok(r47 >= 7, 'expected 2022 (47th) row');
+    assert.equal((grid[r47][6].attrs.match(/background:(#[0-9a-fA-F]+)/) || [])[1]?.toLowerCase(), '#e03a40');
+    assert.match(grid[r47][7].html, /Labor<\/a> <img class="pmico" src="assets\/img\/party-icons\/alp\.png"/);
+    const rSplit = r47 + 2;
+    checkPreSplit48(grid[rSplit], `non-Labor 2028 seed=${seed}`);
+    for (let r = rSplit + 1; r < grid.length; r++) {
+      assert.doesNotMatch(grid[r][7].html, /Democratic Labor|alps\.png/, `post-2028 DLP should not win/split after non-Labor 2028 in seed=${seed} row=${r}`);
+      if (/United Labor<\/a>/.test(grid[r][7].html)) {
+        post28UnitedLaborCount++;
+        assert.equal((grid[r][6].attrs.match(/background:(#[0-9a-fA-F]+)/) || [])[1]?.toLowerCase(), '#e03a40');
+        assert.match(grid[r][7].html, /United Labor<\/a> <img class="pmico" src="assets\/img\/party-icons\/alp\.png"/);
+        const pmName = grid[r][2].html.match(/<a[^>]+>([^<]+)<\/a>/)?.[1] || '';
+        const depName = grid[r][12].html.match(/<a[^>]+>([^<]+)<\/a>/)?.[1] || '';
+        assert.notEqual(depName, '—');
+        if (fac[pmName] === 'LR' || fac[depName] === 'LR') post28RightInUnitedLabor++;
+      }
+    }
+  }
+  assert.ok(post28UnitedLaborCount >= 10, `expected multiple post-2028 United Labor rows, got ${post28UnitedLaborCount}`);
+  assert.ok(post28RightInUnitedLabor >= 2, `expected combined LL+LR pool in post-2028 United Labor, got ${post28RightInUnitedLabor}`);
 
+  // 2. Solo Left Labor 2028 win (with Albanese staying, AND with prePM Plibersek winning/losing)
+  for (const scCase of [
+    { label: 'Albanese wins 2028 solo', name: 'Anthony Albanese', prePM: null, dep: 'Tanya Plibersek', keep: keepLeft },
+    { label: 'PrePM Plibersek wins 2028 solo', name: 'Tanya Plibersek', prePM: { name: 'Tanya Plibersek', real: true, seat: 'Sydney', st: 'NSW', chamber: 'mp', date: new Date(2026, 5, 1) }, dep: 'Mark Butler', keep: keepLeft },
+    { label: 'PrePM Plibersek replaced before 2028, Butler wins', name: 'Mark Butler', prePM: { name: 'Tanya Plibersek', real: true, seat: 'Sydney', st: 'NSW', chamber: 'mp', date: new Date(2026, 5, 1) }, dep: 'Anika Wells', keep: keepLeft },
+  ]) {
+    for (let seed = 1; seed <= 10; seed++) {
+      ctx.RUNNO = seed;
+      const html = render({
+        name: scCase.name,
+        real: true,
+        g: 0,
+        nat: false,
+        seat: scCase.name === 'Anthony Albanese' ? 'Grayndler' : 'Sydney',
+        st: 'NSW',
+        chamber: 'mp',
+        date: eDate,
+        historicalYear: 0,
+        split: false,
+        laborSplit: true,
+        dlpG: DLPI,
+        splitOther: 11,
+        splitLeftLdr: 'Tanya Plibersek',
+        splitRightLdr: 'Richard Marles',
+        prePM: scCase.prePM,
+        sc: { a: 78, b: 0 },
+        keep: scCase.keep,
+        lost: [],
+        pt: null,
+        dep: scCase.dep,
+      });
+      const grid = assertTableGeometry(html);
+      assert.doesNotMatch(html, /undefined|NaN|\(b\. 0\)/);
+      const r47 = grid.findIndex((r, idx) => idx >= 2 && />2022<\/a>.*>47th<\/a>/.test(r[8].html));
+      const rSplit = r47 + 2;
+      checkPreSplit48(grid[rSplit], `${scCase.label} seed=${seed}`);
+      const r28 = grid.findIndex((r, idx) => idx >= 2 && />2028<\/a>.*>49th<\/a>/.test(r[8].html));
+      assert.equal(r28, rSplit + 1, `${scCase.label}: 2028 row follows pre-2028 48th split row`);
+      assert.equal((grid[r28][6].attrs.match(/background:(#[0-9a-fA-F]+)/) || [])[1]?.toLowerCase(), '#ef7d84');
+      assert.match(grid[r28][8].html, />2028<\/a>.*>49th<\/a>/);
+      assert.match(grid[r28][9].rawHtml, /aria-label="78 seats of 150/);
+      // Quick reunification sub-row in the same 49th parliament absorbing 11 DLP MPs (78 + 11 = 89)
+      const rReun = r28 + 1;
+      assert.equal(grid[rReun][8], grid[r28][8], 'reunification row must share 2028 (49th) election cell');
+      assert.equal((grid[rReun][6].attrs.match(/background:(#[0-9a-fA-F]+)/) || [])[1]?.toLowerCase(), '#e03a40');
+      assert.match(grid[rReun][7].html, /United Labor<\/a> <img class="pmico" src="assets\/img\/party-icons\/alp\.png"/);
+      assert.match(grid[rReun][9].rawHtml, /aria-label="89 seats of 150/);
+      assert.match(grid[rReun][9].rawHtml, /fill="#E03A40"/);
+      assert.equal((grid[rReun][13].attrs.match(/background:(#[0-9a-fA-F]+)/) || [])[1]?.toLowerCase(), '#e03a40');
+    }
+  }
+
+  // 3. Left Labor + DLP Coalition AND DLP + Left Labor Coalition -> starts as coalition with partner Deputy, quickly forms United Labor
+  for (const coCase of [
+    { label: 'Left Labor + DLP Coalition', name: 'Tanya Plibersek', g: 0, seat: 'Sydney', st: 'NSW', scA: 64, ptG: DLPI, ptN: 16, expSw: '#ef7d84', expPartSw: '#b3202a', expDepName: 'Richard Marles' },
+    { label: 'DLP + Left Labor Coalition', name: 'Richard Marles', g: DLPI, seat: 'Corio', st: 'VIC', scA: 62, ptG: 0, ptN: 18, expSw: '#b3202a', expPartSw: '#ef7d84', expDepName: 'Tanya Plibersek' },
+    { label: 'Solo DLP 2028 win', name: 'Richard Marles', g: DLPI, seat: 'Corio', st: 'VIC', scA: 81, ptG: null, ptN: 0, expSw: '#b3202a', expPartSw: null, expDepName: 'Chris Bowen' },
+  ]) {
+    for (let seed = 1; seed <= 12; seed++) {
+      ctx.RUNNO = seed;
+      const html = render({
+        name: coCase.name,
+        real: true,
+        g: coCase.g,
+        nat: false,
+        seat: coCase.seat,
+        st: coCase.st,
+        chamber: 'mp',
+        date: eDate,
+        historicalYear: 0,
+        split: false,
+        laborSplit: true,
+        dlpG: DLPI,
+        splitOther: coCase.ptN || 9,
+        splitLeftLdr: 'Tanya Plibersek',
+        splitRightLdr: 'Richard Marles',
+        sc: { a: coCase.scA, b: 0 },
+        keep: coCase.g === DLPI ? keepRight : keepLeft,
+        lost: [],
+        pt: coCase.ptG != null ? { g: coCase.ptG, n: coCase.ptN, co: true } : null,
+        dep: coCase.expDepName,
+      });
+      const grid = assertTableGeometry(html);
+      assert.doesNotMatch(html, /undefined|NaN|\(b\. 0\)/);
+      const r47 = grid.findIndex((r, idx) => idx >= 2 && />2022<\/a>.*>47th<\/a>/.test(r[8].html));
+      const rSplit = r47 + 2;
+      checkPreSplit48(grid[rSplit], `${coCase.label} seed=${seed}`);
+      const r28 = rSplit + 1, rReun = rSplit + 2;
+      assert.equal((grid[r28][6].attrs.match(/background:(#[0-9a-fA-F]+)/) || [])[1]?.toLowerCase(), coCase.expSw);
+      if (coCase.ptG != null) {
+        assert.match(grid[r28][7].html, coCase.g === 0 ? /with <a[^>]+>Democratic Labor<\/a>/ : /with <a[^>]+>Labor<\/a>/);
+        assert.equal((grid[r28][13].attrs.match(/background:(#[0-9a-fA-F]+)/) || [])[1]?.toLowerCase(), coCase.expPartSw);
+        assert.ok(grid[r28][12].html.includes(coCase.expDepName), `expected coalition partner deputy ${coCase.expDepName}`);
+        assert.match(grid[r28][9].rawHtml, /<path d="M0\.5 43v4/, 'coalition bar bracket expected');
+        assert.match(grid[r28][9].rawHtml, /aria-label="80 seats of 150/);
+        // Partner stays as United Labor deputy with merged person cell across 2028 & reunification rows, party cell shifts to #E03A40
+        assert.equal(grid[rReun][12], grid[r28][12], 'coalition deputy person cell should merge into United Labor');
+      }
+      assert.equal(grid[rReun][8], grid[r28][8], 'reunification row shares 49th Parliament');
+      assert.equal((grid[rReun][6].attrs.match(/background:(#[0-9a-fA-F]+)/) || [])[1]?.toLowerCase(), '#e03a40');
+      assert.match(grid[rReun][7].html, /United Labor<\/a> <img class="pmico" src="assets\/img\/party-icons\/alp\.png"/);
+      assert.equal((grid[rReun][13].attrs.match(/background:(#[0-9a-fA-F]+)/) || [])[1]?.toLowerCase(), '#e03a40');
+      assert.match(grid[rReun][14].html, /United Labor<\/a> <img class="pmico" src="assets\/img\/party-icons\/alp\.png"/);
+      const expectedTot = coCase.scA + (coCase.ptN || 9);
+      assert.match(grid[rReun][9].rawHtml, new RegExp(`aria-label="${expectedTot} seats of 150`));
+    }
+  }
+});

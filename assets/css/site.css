@@ -2605,6 +2605,8 @@ article.news .news-in .news-note{font-size:12px;line-height:20px}
 .pmlist table.wikitable .mw-default-size.dp img{width:70px;height:93px}
 .pmlist table.wikitable svg.pmbar{display:block;width:100%;min-width:150px;height:auto;margin:0 0 2px;overflow:visible}
 .pmlist table.wikitable .pmico{height:1.1em;width:auto;max-width:none;display:inline-block;vertical-align:-.3em;margin:0 0 0 .2em}
+.pmlist table.wikitable .pmico.pmbx{display:inline-flex;align-items:center;justify-content:center;width:1.1em;height:1.1em;padding:0;box-sizing:border-box;vertical-align:-.22em}
+.pmlist table.wikitable .pmico.pmbx img{width:100%;height:100%;display:block;margin:0;object-fit:contain}
 .pmlist table.wikitable .pmflag{height:.85em;width:auto;max-width:none;display:inline-block;vertical-align:-.05em;margin:0 0 0 .2em;border:1px solid rgba(0,0,0,.15)}
 
 /* side panel: infobox and prime-minister list slide in from the right; the news report takes the full width */

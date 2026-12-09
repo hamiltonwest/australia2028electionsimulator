@@ -549,3 +549,1328 @@ body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 .ctile{-webkit-tap-highlight-color:transparent}
 .cabsw .chip:is(:hover,:focus,:active){color:var(--ink);background:var(--soft);border-color:var(--line)}
 .cabsw .chip.on:is(:hover,:focus,:active){color:var(--bg);background:var(--ink);border-color:var(--ink)}
+.dopflags{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:5px}.dopflags li{font-size:13px;line-height:1.4;padding:6px 9px;border-left:3px solid var(--gilt,#c9a24a);background:color-mix(in srgb,var(--gilt,#c9a24a) 10%,transparent);border-radius:0 4px 4px 0}.dopreal .cclab{margin-left:28px}
+.bars.dopreal ul.dopflags{margin:0 0 6px;padding:0;list-style:none}.bars.dopreal ul.dopflags li{margin:0;padding:6px 9px;list-style:none}
+
+.vtype{margin-top:10px;grid-template-columns:minmax(0,1fr)}.vtt{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;font-size:13px}.vtt th:first-child{width:46%}.vtt td:first-child{overflow-wrap:anywhere}.vtt th,.vtt td{padding:5px 6px;border-bottom:1px solid var(--line,#ddd8cc);text-align:left;vertical-align:top}.vtt .r{text-align:right}.vtt th{font-weight:600;line-height:1.25;white-space:normal;text-transform:none;letter-spacing:0;cursor:default;font-size:12px}.vtt small{display:block;color:var(--muted,#6b6659);font-weight:400;font-size:11px}
+
+.bmap{display:block;width:100%;max-height:300px;margin:6px 0 4px;background:var(--surface-2,#f4f5f7);border-radius:8px}
+.bwrap{position:relative}.bmap{touch-action:none;cursor:grab}.bmap.bdrag{cursor:grabbing}.bdot{cursor:pointer}
+.bzoom{position:absolute;top:10px;right:6px;display:flex;flex-direction:column;gap:4px}.bzoom button{width:34px;height:34px;border:1px solid #bbb;border-radius:8px;background:#fff;font-size:18px;line-height:1;cursor:pointer}
+.binfo{margin:4px 0 8px;padding:8px 10px;border-left:3px solid #8a8576;background:rgba(0,0,0,.04);font-size:.9em}.btab tbody tr{cursor:pointer}.btab tbody tr:hover{background:rgba(0,0,0,.05)}
+.bmapl{height:320px;margin:6px 0 4px;border-radius:8px;overflow:hidden;z-index:0}.bmapl[hidden]{display:none}.bwrap[hidden]{display:none}
+.btip .leaflet-popup-content-wrapper{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.22)}.btip .leaflet-popup-tip{background:var(--panel)}
+.btip .leaflet-popup-content{margin:8px 10px;font:13px/1.35 var(--body);min-width:220px}.btip b{display:block;font-size:14px}.btip table.sttip{width:100%;min-width:0;table-layout:auto;margin:2px 0}.btip table.sttip td{padding:1px 3px;border:0;font-size:13px;white-space:nowrap}.btip table.sttip td:first-child{white-space:normal}.btip table.sttip td:not(:first-child){text-align:right}
+.btip .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}.swu{color:#2c7a3f}.swd{color:#b5321c}.binfo table.sttip{width:100%;min-width:0}
+.binfo b{display:block;font-size:14px}.binfo .tiphead b{display:block}.binfo .tfc b{display:inline}.binfo .status{display:block}
+.bmapl{height:400px}.btip .leaflet-popup-content{margin:6px 8px;font-size:12px;line-height:1.25;min-width:0!important;width:auto!important}.btip b{font-size:12.5px}.btip table.sttip td{padding:0 2px;font-size:12px}.btip .tfc{margin-top:4px!important}.btip .status{font-size:11px}.btip .sw{width:8px;height:8px;margin-right:4px}.btip .tiphead{margin-bottom:0!important}.btip .leaflet-popup-content-wrapper{max-height:300px;overflow:auto}.btip a.leaflet-popup-close-button{padding:3px 3px 0 0}
+.btip .leaflet-popup-content-wrapper{max-height:none;overflow:visible}.btip .leaflet-popup-content{max-height:none!important}
+.bseg{margin:6px 0 4px}.bseg .chip{cursor:pointer}.bseg .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.bseg .chip[disabled]{opacity:.45;cursor:not-allowed}
+.ldlogo.lg-dlp img{width:38px}
+.bzoom button{color:#222}
+.vtype .bseg{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;width:100%;margin:6px 0 8px}.vtype .bseg .chip{width:100%;min-height:44px;border-radius:0;text-align:center;justify-content:center;border:1px solid var(--line);font:600 .75rem var(--mono)}.vtype .bseg .chip.on{border-color:var(--ink)}
+.btip .leaflet-popup-content{width:272px!important;max-width:calc(100vw - 84px)}.btip table.sttip td:first-child{white-space:nowrap}
+
+.vtt .rst-w{display:inline-block;margin-left:4px;padding:0 6px;border-radius:9px;background:var(--ink,#1a1a1a);color:var(--paper,#f4efe4);font:600 10px/16px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;vertical-align:1px}
+
+.seat-fold>.bars+.bars{margin-top:20px}
+
+/* sandbox controls: slider and number box share a row */
+.sbx .ctl{grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:6px}
+.sbx .ctl>*{grid-column:1/-1}
+.sbx .ctl>input[type=range]{grid-column:1;align-self:center}
+.sbx .ctl>.range-editor{grid-column:2;display:flex;align-items:center;gap:4px;margin:0}
+.sbx .range-editor input[type=number]{width:4.6em;text-align:right}
+.sbx-ic{display:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+@media (max-width:700px){
+  .sbx-dock{width:44px}
+  .sbx:not([data-open="1"]) .sbx-tablabel,.sbx-quick button span:last-child{display:none}
+  .sbx:not([data-open="1"]) .sbx-ic{display:block}
+  .sbx:not([data-open="1"]) .sbx-arrow{display:none}
+  .sbx-tab{width:44px;justify-content:center;padding:11px 0}
+  .sbx-quick button{min-height:40px}
+}
+.sbx .evctl label{justify-content:flex-start;align-items:center;gap:8px}
+.sbx .evctl label .ev-on-tag{margin-left:auto}
+.sbx .range-editor input[type=number]{width:5.2em}
+/* figure tags sit on their own line above section headings, like the kickers elsewhere */
+#h-cab .fig{display:block;margin:0 0 4px}
+.cabdrop>summary{padding-top:6px}
+#h-cab+.dsub{display:block;margin-top:6px}
+/* one readout per slider: the number box carries the value, so the separate red figure is hidden */
+.sbx .ctl.has-editor>label output{display:none}
+.sbx .range-editor{gap:2px}
+.sbx .range-editor .unit{font:600 14px var(--mono);color:var(--accent)}
+.sbx .range-editor input[type=number]{width:3.9em;padding:2px 3px;border:0;border-bottom:1px solid var(--rule,#cfc4ab);border-radius:0;background:transparent;color:var(--accent);font:600 14px var(--mono);text-align:right;-moz-appearance:textfield;appearance:textfield}
+.sbx .range-editor input[type=number]::-webkit-outer-spin-button,.sbx .range-editor input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.sbx .range-editor input[type=number]:focus{outline:none;border-bottom-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.sbx .ctl.changed .range-editor input[type=number]{border-bottom-color:var(--accent)}
+
+/* the pending-changes notice sits at the foot of the drawer so it never pushes the controls down while a slider is being dragged */
+.pend-dock{position:sticky;bottom:0;z-index:2;margin:0 -2px;padding:6px 2px 8px;background:var(--bg);box-shadow:0 -10px 10px -8px color-mix(in srgb,var(--ink) 25%,transparent)}
+.pend-dock:has(>#pendmsg[hidden]):has(>#pending-review[hidden]){display:none}
+.pend-dock .pendmsg{margin:0}
+@media (max-width:700px){.sbx-in{padding-bottom:12px}}
+.sbx .range-editor button[hidden]{display:inline-block;visibility:hidden}
+
+/* Spacing and centring pass */
+#lede{align-items:flex-start;margin:4px 0 8px}
+@media (max-width:560px){#lede{min-height:2.06em}}
+.lead-copy{display:grid;gap:8px}
+#forecast-source{margin:0}
+.sbx-in .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.sbx-in .btns button{width:100%;display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;margin:0}
+.sbx-badge{display:flex;align-items:center;justify-content:center;padding:0 5px;line-height:1;font-variant-numeric:tabular-nums}
+@media (max-width:560px){#lede{margin-bottom:0}}
+.sbx-in .btns button{padding-left:8px;padding-right:8px;letter-spacing:0;font-size:14px;white-space:nowrap}
+/* Skip-live-count row styled as a sibling of the Randomise and Share folds */
+.sbx-in .skiplive{margin:0;border-top:1px dashed var(--line);padding:12px 4px 12px 2px;gap:10px;font:inherit;font-size:15px;color:var(--muted);align-items:center;width:100%;box-sizing:border-box}
+.sbx-in .skiplive input{margin:0 0 0 3px;flex:none}
+.sbx-in .skiplive:hover{color:var(--ink)}
+.sbx-in .btns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.sbx-in .btns button{font-size:12.5px;padding-left:4px;padding-right:4px}
+.sbx-in .skiplive{font-size:14px;font-weight:600}
+.sbx-in input[type=checkbox]{accent-color:var(--ink)}
+/* Home forecast strip: odds, bar, seats and source as four calm rows */
+.fr-odds{align-items:start;row-gap:10px}
+.fo-v{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;font-size:14px}
+.fo-trio{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;column-gap:28px;row-gap:6px}
+.fo-p{display:flex;flex-direction:column;gap:1px;white-space:normal}
+.fo-p b{font-size:22px;line-height:1;margin:0}
+.fo-l{font:600 10.5px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.fo-bar{flex:none;width:100%;min-width:0}
+.fo-seats{flex-basis:auto;gap:2px 14px}
+.fo-src{font:11px/1.35 var(--mono);color:var(--muted);opacity:.85}
+@media (max-width:700px){.fo-trio{column-gap:18px;grid-template-columns:repeat(3,minmax(0,auto))}.fo-p b{font-size:20px}.fo-l{font-size:9.5px;letter-spacing:.05em}}
+@media (max-width:700px){.fo-seats{gap:2px 9px;font-size:10.5px}.fo-seats b{font-size:12px}}
+/* House seat legend: aligned rows, name left, count right */
+#legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:0 22px;margin-top:14px;border-top:1px solid var(--rule,#cfc4ab)}
+#legend>span{display:grid;grid-template-columns:14px minmax(0,1fr) auto;column-gap:10px;align-items:center;margin:0!important;padding:9px 6px;border:0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.2}
+#legend>span:has(.cbk){grid-column:1/-1}
+#legend .sw{display:block;width:12px;height:12px;margin:0}
+#legend b{margin:0;font-size:19px;line-height:1;text-align:right;font-variant-numeric:tabular-nums}
+#legend .cbk{grid-column:2/-1;font-size:12.5px;color:var(--muted);margin-top:3px}
+#legend>span[data-g]:hover,#legend>span[data-g].on{transform:none;border-bottom-color:var(--line)}
+.sbx .range-editor input[type=number]{border-bottom:0!important;padding:2px 3px;box-shadow:none}
+.sbx .range-editor input[type=number]:focus{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.sbx .range-editor{align-self:center}
+.sbx .ctl .range-editor input[type=number]{line-height:1.2;height:24px}
+.sbx summary .ic-dice{width:1.1em;height:1.1em}
+/* Today's Forecast label: centred box, equal padding, icon on the text's centreline */
+.fo-k{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:8px 14px;line-height:1}
+.fo-k .info-b{display:inline-flex;align-items:center;justify-content:center;margin:0;vertical-align:0;width:18px;height:18px}
+.fo-k .info-b .ic{width:16px;height:16px;vertical-align:0;margin:0}
+@media (max-width:700px){
+  .fr-odds{justify-items:center;text-align:center}
+  .fo-k{justify-self:center}
+  .fo-v{justify-items:center;width:100%}
+  .fo-trio{justify-content:center;text-align:center}
+  .fo-p{align-items:center}
+  .fo-seats{justify-content:center}
+  .fo-src{text-align:center}
+}
+.wrap>.mast+.panel.lead{margin-top:-14px}
+.lead-copy{gap:10px}
+#forecast-source{margin-top:-4px}
+@media (min-width:861px){#forecast-source{margin-top:0}}
+.wrap>.mast+.panel.lead{margin-top:-26px}
+#lede{margin-top:8px}
+.wrap>.mast+.panel.lead{margin-top:-29px}
+#lede{margin-top:11px}
+/* iOS Safari only fires delegated click events on elements that look clickable */
+#chamber rect,#chamber [data-i],#mapsvg .cell,#mapsvg path[data-i]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#chamber,#mapsvg{touch-action:manipulation}
+/* Two-party contest switcher: same tiles as the "Who Keeps Their Seat" cards */
+.swpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 10px}
+.swpick button{position:relative;display:grid;align-content:start;gap:4px;text-align:left;padding:12px 10px 10px;margin:0;border:1px solid var(--line);border-top:0;background:var(--panel);color:var(--ink);cursor:pointer;font:inherit;border-radius:0;-webkit-tap-highlight-color:transparent;transition:background .2s,border-color .2s}
+.swpick button::before{content:'';position:absolute;left:-1px;right:-1px;top:0;height:3px;background:linear-gradient(90deg,var(--a) 50%,var(--b) 50%)}
+.swpick .swl{font:600 10px/1.25 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.swpick .swv{font:900 18px/1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.swpick button:hover{background:color-mix(in srgb,var(--ink) 4%,var(--panel))}
+.swpick button.on{background:color-mix(in srgb,var(--ink) 8%,var(--panel));border-color:var(--ink)}
+.swpick button.on .swl{color:var(--ink)}
+@media (max-width:420px){.swpick{gap:6px}.swpick button{padding:11px 8px 9px}.swpick .swv{font-size:16px}.swpick .swl{font-size:9.5px;letter-spacing:.05em}}
+#swarcs path{opacity:.28;transition:stroke .6s ease}
+#swaL,#swaR{transition:stroke .8s ease}
+#swingsvg.swflip .sw25{animation:swin .6s ease both}
+@keyframes swin{0%{opacity:0}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#swingsvg.swflip #swarcs,#swingsvg.swflip .sw25{animation:none}#swarcs path{transition:none}}
+.lead-side .swing svg{margin-top:-12px}
+.lead-side .swing{justify-content:flex-start}
+.lead-side .swing svg{margin-top:0;margin-bottom:0}
+.lead-side .swing{padding-top:0}
+.swpick{margin-bottom:-4px}
+.swpick{margin-bottom:-5px}
+/* Seat legend: one tidy list, breakdown stays inside its own row */
+#legend{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));column-gap:28px}
+#legend>span:has(.cbk){grid-column:auto}
+#legend>span{grid-template-columns:12px minmax(0,1fr) 3ch;cursor:pointer;transition:opacity .25s,background .2s}
+#legend .cbk{font-size:12px;line-height:1.3}
+@media (max-width:560px){#legend{grid-template-columns:minmax(0,1fr)}}
+#legend.pinned>span:not(.on){opacity:.45}
+#legend>span.on{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+/* Seating chart greys out every other seat while a party is picked */
+#chamber #chseats rect{transition:fill .5s,opacity .25s}
+#chamber.hl #chseats rect:not(.hlon){opacity:.15}
+#chamber.hl #chseats rect:not(.hlon),#mapsvg.hl .cell:not(.hlon){filter:grayscale(1);opacity:.3}
+/* Seat legend: light rules above and below, equal gaps to the list */
+#legend{border-top:1px solid var(--line);padding:10px 0 0}
+@media (max-width:860px){.lead-grid{row-gap:0!important}.lead-side{margin-top:0!important}.lead-side>.strip-head:first-child{margin-top:10px}}
+#legend .lgn{min-width:0}
+#legend .lgn .cbk{display:inline;margin:0 0 0 6px;white-space:nowrap}
+#legend .lgn .cbk{margin-left:2px}
+/* Two-party switcher: flat segmented control, like the page's other toggles */
+.swpick{gap:0;border:1px solid var(--ink)}
+.swpick button{border:0;border-left:1px solid var(--ink);background:transparent;padding:9px 8px 8px;gap:3px;text-align:center;justify-items:center}
+.swpick button:first-child{border-left:0}
+.swpick button::before{display:none}
+.swpick .swl{color:var(--ink);font-size:10px;letter-spacing:.06em}
+.swpick .swv{font:600 12.5px/1 var(--mono);color:var(--muted);display:inline-flex;align-items:center;gap:5px}
+.swpick .swv::before{content:'';width:14px;height:6px;flex:none;background:linear-gradient(90deg,var(--a) 50%,var(--b) 50%)}
+.swpick button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.swpick button.on{background:var(--ink);border-color:var(--ink)}
+.swpick button.on .swl{color:var(--bg)}
+.swpick button.on .swv{color:color-mix(in srgb,var(--bg) 75%,transparent)}
+@media (max-width:420px){.swpick button{padding:8px 4px 7px}.swpick .swv{font-size:11.5px}.swpick .swl{font-size:9.5px;letter-spacing:.04em}}
+.swpick .swl{line-height:1.35}.swpick button{align-content:center;gap:5px}
+/* Two-party switcher: tiles in the style of the Who Keeps Their Seat cards, labels only */
+.swpick{gap:8px;border:0}
+.swpick button,.swpick button:first-child{position:relative;display:flex;align-items:center;justify-content:center;min-height:50px;padding:10px 8px 8px;border:1px solid var(--line);border-top:0;background:var(--panel);text-align:center}
+.swpick button::before{display:block;content:'';position:absolute;left:-1px;right:-1px;top:0;height:3px;background:linear-gradient(90deg,var(--a) 50%,var(--b) 50%)}
+.swpick .swl{font:600 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.swpick .swl em{font-style:normal;text-transform:lowercase;opacity:.7}
+.swpick button:hover{background:color-mix(in srgb,var(--ink) 4%,var(--panel))}
+.swpick button.on{background:color-mix(in srgb,var(--ink) 8%,var(--panel));border-color:var(--line)}
+.swpick button.on .swl{color:var(--ink)}
+@media (max-width:420px){.swpick{gap:6px}.swpick .swl{font-size:10px;letter-spacing:.05em}}
+#legend>span[data-g].on,#legend>span[data-g].on:hover{border:1px solid var(--ink)}
+/* Seat forecast card: verdict and odds share a baseline; finalists as label-over-number pairs */
+.seat-verdict{padding:14px 0 12px}
+.seat-outcome{align-items:flex-end;margin-bottom:12px}
+.seat-verdict h3{margin:4px 0 0;line-height:1.05}
+.seat-odds{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.seat-odds b{font-size:1.6rem;line-height:1}
+.seat-odds small{font-size:.68rem;letter-spacing:.06em;text-transform:uppercase}
+.seat-finalists{align-items:flex-end}
+.seat-finalists span{display:flex;flex-direction:column;gap:2px}
+.seat-finalists span:last-child{align-items:flex-end}
+.seat-finalists small{display:inline-flex;align-items:center;gap:6px;font:600 .68rem/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.seat-finalists small i{width:9px;height:9px;flex:none}
+.seat-finalists b{font:700 1.15rem/1 var(--display)}
+.seat-result-bar{height:8px;margin:8px 0 8px}
+.seat-result-bar::after{inset-block:-4px;width:2px;margin-left:-1px;background:var(--ink)}
+.seat-margin-note{margin:0;font-size:.72rem}
+/* ---- Front page quick-start rows: a label column and an even button grid */
+.fr-quick{display:grid;gap:12px;padding:16px 0 4px}
+.frq-row{display:grid;grid-template-columns:11.5em minmax(0,1fr);align-items:center;gap:8px 16px}
+.frq-k{min-width:0;display:inline-flex;align-items:center;gap:8px}
+.frq-btns{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.frq-btns>*{min-width:0;margin:0}
+.frq-b{justify-content:flex-start;min-height:42px;width:100%;box-sizing:border-box}
+.frq-b>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frq-b.rand{justify-content:center}
+.frq-btns>:not(.frq-b):not(.sr){grid-column:span 3}
+.frq-btns>:not(.frq-b):not(.sr)>button,.frq-btns>button:not(.frq-b){width:100%;min-height:42px;box-sizing:border-box}
+@media (max-width:760px){
+  .fr-quick{gap:16px}
+  .frq-row{grid-template-columns:minmax(0,1fr);gap:8px}
+  .frq-btns{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .frq-btns>:not(.frq-b):not(.sr){grid-column:1/-1}
+}
+/* ---- Footer: disclaimer and credits side by side on wide screens, left-aligned and compact on phones */
+.sitefoot{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);column-gap:40px}
+.sitefoot>.sf-top{grid-column:1/-1}
+.sitefoot p{margin-top:12px;max-width:none}
+.sitefoot .credit{font-size:12px;line-height:1.5}
+@media (max-width:760px){
+  .sitefoot{grid-template-columns:minmax(0,1fr);text-align:left!important;font-size:13px}
+  .sitefoot p{margin:10px 0 0!important}
+  .sf-top{display:grid!important;grid-template-columns:minmax(0,1fr);justify-items:start;gap:10px}
+  .sf-nav{display:grid!important;grid-template-columns:repeat(3,auto);justify-content:start!important;gap:10px 22px!important}
+}
+@media (min-width:761px){.frq-btns{grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,1.3fr)}.frq-b{font-size:12px;padding-right:8px}.frq-b.rand{padding:4px 8px}}
+/* Opening a seat fold must grow the page downwards, not make the browser scroll past it */
+html,body,#seatcard,#seatcard *{overflow-anchor:none}
+/* Desktop: the two-party gauge fills its column so it balances the seat chart */
+@media (min-width:861px){
+  .lead-side .swing svg{max-width:none;width:100%;height:auto}
+  .lead-side .swing{justify-content:flex-start}
+  .lead-side .swing figcaption,#swingcap{font-size:14px;line-height:1.5}
+  .lead-top .lead-copy{align-self:end}
+  .lead-odds{align-self:end}
+  .lead-cham .strip-head,.lead-side>.strip-head{min-height:30px}
+}
+@media (min-width:861px){.lead-grid,.lead-top{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)!important;column-gap:40px!important}.lead-cham{max-width:620px}#chamber{margin-inline:auto}}
+/* Mini seat breakdown: fills the gap under the swingometer, never taller than it */
+.lead-side .swing{flex:0 0 auto}
+@media (min-width:861px){.lead-side .swing svg{max-width:480px;margin-inline:auto}}
+@media (min-width:861px) and (max-width:1180px){.lead-side .swing svg{max-width:400px}}
+
+/* Mini seat snapshot under the swingometer (fits the gap, never grows it) */
+.lead-side .swing{flex:0 0 auto}
+.chmini{flex:1 1 0;min-height:0;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px;overflow:hidden;container-type:size}
+.cm-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:14px;align-items:start}
+.cm-pw{position:relative;width:50px}
+.chmini .mpic.cm-pic{width:50px;height:64px;border-bottom-width:4px}
+.chmini .mpic.cm-pic span{font-size:12px;bottom:4px}
+.cm-id{min-width:0;display:flex;flex-direction:column;gap:2px;padding-top:1px}
+.cm-id h3{margin:0;font:700 1.2rem/1.1 var(--display);letter-spacing:normal;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-mem{font:italic .8rem/1.3 var(--body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-call{display:flex;flex-wrap:wrap;column-gap:10px;align-items:baseline;margin-top:1px}
+.cm-call b{font:700 .9rem/1.25 var(--display)}
+.cm-call small{font:600 .64rem/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.cm-x{width:26px;height:26px;display:grid;place-items:center;border:1px solid var(--line);background:transparent;color:var(--muted);font:400 17px/1 var(--body);cursor:pointer;padding:0;transition:color .15s,border-color .15s}
+.cm-x:hover,.cm-x:focus-visible{color:var(--ink);border-color:var(--ink)}
+.cm-res{display:flex;flex-direction:column;gap:5px}
+.cm-two{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.cm-two span{display:inline-flex;align-items:baseline;gap:6px;min-width:0;font:600 .66rem/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.cm-two i{width:8px;height:8px;flex:none;align-self:center}
+.cm-two b{font:700 .98rem/1 var(--display);letter-spacing:0;color:var(--ink);font-variant-numeric:tabular-nums}
+.chmini .seat-result-bar{margin:0;flex:none;height:8px}
+.cm-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:2px}
+.cm-note{font:.7rem/1.3 var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-go{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:30px;padding:0 12px;border:1px solid var(--ink);background:transparent;color:var(--ink);font:600 .68rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:background .15s,color .15s}
+.cm-go:hover,.cm-go:focus-visible{background:var(--ink);color:var(--bg)}
+.cm-go i{font-style:normal;transition:transform .15s}.cm-go:hover i{transform:translateX(2px)}
+/* lost: greyed portrait with a red rubber stamp */
+.cm-lost .cm-pic img,.cm-lost .cm-pic svg{filter:grayscale(1) contrast(.9) brightness(1.05);opacity:.5}
+.cm-stamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-16deg);padding:3px 5px 2px;border:2.5px solid #d42a1f;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(212,42,31,.35);color:#d42a1f;font:800 13.5px/1 var(--mono);letter-spacing:.1em;text-indent:.1em;text-transform:uppercase;white-space:nowrap;pointer-events:none;mix-blend-mode:multiply;opacity:.92;
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='40'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.6 2.15'/%3E%3C/filter%3E%3Crect width='90' height='40' filter='url(%23g)'/%3E%3C/svg%3E");
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='40'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.6 2.15'/%3E%3C/filter%3E%3Crect width='90' height='40' filter='url(%23g)'/%3E%3C/svg%3E");
+  -webkit-mask-size:90px 40px;mask-size:90px 40px}
+/* empty: a quiet skeleton in the same shape as a filled snapshot */
+.cm-empty .cm-pic{border-bottom-color:var(--line)!important}
+.cm-empty .cm-pic svg{opacity:.45}
+.cm-empty .cm-id h3{white-space:normal}
+.cm-empty .cm-mem{white-space:normal;font-style:normal;font-size:.84rem;line-height:1.4}
+.cm-sk{display:flex;flex-direction:column;gap:5px}
+.cm-sk span{display:flex;justify-content:space-between;font:600 .66rem/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);opacity:.75}
+.cm-sk>i{position:relative;display:block;height:8px;background:var(--line);opacity:.7}
+.cm-sk>i::after{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--muted)}
+.cm-empty .cm-note{white-space:normal}
+@container (max-height:138px){.cm-pw{width:44px}.chmini .mpic.cm-pic{width:44px;height:55px}.cm-id{gap:1px}.cm-note{display:none}.cm-foot{justify-content:flex-end}.cm-go{min-height:26px}.cm-foot{padding-top:0}.cm-res{gap:4px}}
+@container (max-height:104px){.cm-res,.cm-sk{display:none}}
+@media (max-width:860px){.chmini{flex:none;container-type:normal;padding-bottom:4px}.cm-foot{margin-top:4px}}
+.cm-sk em{font-style:normal}
+@media (max-width:860px){.cm-note{white-space:normal;font-size:.66rem}}
+/* seat snapshot: top line level with the key's line, content centred between it and the section's foot */
+@media (min-width:861px){
+  .chmini{flex:none;height:var(--lgh,146px);margin-top:auto;padding:0;justify-content:center;gap:7px;container-type:size;overflow:hidden;border-top:1px solid var(--line)}
+  .lead-side{display:flex;flex-direction:column}
+  #legend{margin-top:14px}
+}
+@container (max-height:150px){.cm-note{display:none}.cm-foot{justify-content:flex-end;margin-top:0}.cm-go{min-height:26px}.cm-res{gap:4px}}
+@container (max-height:128px){.cm-res{gap:3px}.chmini .mpic.cm-pic{width:40px;height:50px}.cm-pw{width:40px}.cm-id h3{font-size:1.1rem}}
+/* How the Count Went beside How 2025 Actually Went when the seat card is wide enough */
+@container (min-width:1600px){.ccpair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:start}.ccpair>:only-child{grid-column:1/-1}}
+/* paired counts share rows: headings, charts, flags and "Step by Step" line up across both */
+@container (min-width:700px){
+  .ccpair:has(>.dopreal){grid-template-rows:auto auto auto auto}
+  .ccpair>.bars.ccount{display:grid;grid-template-rows:subgrid;grid-row:1/span 4;row-gap:0;align-content:start;margin-top:0}
+  .ccpair>.bars>strong{grid-row:1}
+  .ccpair>.bars>:nth-child(2){grid-row:2}
+  .ccpair>.dopreal>ul.dopflags{grid-row:3}
+  .ccpair>.bars>details.ccsteps{grid-row:4;align-self:start}
+}
+.seat-fold>.ccpair{margin-top:20px}
+.vtype .vtlede{margin:4px 0 10px;font:italic .92rem/1.45 var(--body);color:var(--muted)}
+.vtfacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:0 0 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.vtfacts>div{padding:10px 12px 10px 0;display:flex;flex-direction:column;gap:3px}
+.vtfacts>div+div{padding-left:12px;border-left:1px solid var(--line)}
+.vtfacts dt{font:600 .62rem/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.vtfacts dd{margin:0;font:700 1.02rem/1.25 var(--display)}
+.vtfacts small{font:.74rem/1.35 var(--body);color:var(--muted)}
+@container (max-width:520px){.vtfacts{grid-template-columns:1fr}.vtfacts>div+div{padding-left:0;border-left:0;border-top:1px solid var(--line)}}
+/* seat snapshot: centre between its top line and the section's rule; let the stamp overhang the portrait */
+@media (min-width:861px){
+  .chmini{height:calc(var(--lgh,150px) + var(--cmx,32px));margin-bottom:calc(-1 * var(--cmx,32px));overflow:visible}
+}
+.chmini .seat-result-bar,.chmini .seat-result-bar i{transition:background-color .6s ease}
+.chmini .seat-result-bar i{transition:width .75s cubic-bezier(.22,.9,.25,1),background-color .6s ease}
+/* clicking from seat to seat: text swaps quickly, the bar slides and recolours */
+.chmini[data-anim=swap] .cm-b,.chmini[data-anim=swap] .cm-c{animation:none}
+.chmini[data-anim=swap] .cm-a,.chmini[data-anim=swap] .cm-two,.chmini[data-anim=swap] .cm-note{animation:cmswap .32s ease both}
+.chmini[data-anim=swap] .cm-pic img,.chmini[data-anim=swap] .cm-pic svg{animation-duration:.32s}
+@keyframes cmswap{from{opacity:.15}to{opacity:1}}
+.cm-pw{overflow:visible}
+/* seat snapshot: identical geometry empty or filled, centred, and animated in */
+@media (min-width:861px){
+  #legend{min-height:150px}
+  .chmini{justify-content:center;gap:8px}
+  .cm-foot{margin-top:0;padding-top:0}
+  .chmini .cm-id{min-height:60px;justify-content:center}
+}
+.chmini .cm-a,.chmini .cm-b,.chmini .cm-c{animation:cmin .45s cubic-bezier(.2,.8,.2,1) both}
+.chmini .cm-b{animation-delay:.06s}.chmini .cm-c{animation-delay:.12s}
+@keyframes cmin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.chmini .cm-pic img,.chmini .cm-pic svg{animation:cmpic .5s ease both}
+@keyframes cmpic{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
+.cm-lost .cm-pic img,.cm-lost .cm-pic svg{animation-name:cmgrey}
+@keyframes cmgrey{from{opacity:1;filter:none}to{opacity:.5;filter:grayscale(1) contrast(.9) brightness(1.05)}}
+.cm-stamp{animation:cmstamp .45s .3s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes cmstamp{from{opacity:0;transform:translate(-50%,-50%) rotate(-16deg) scale(1.9)}to{opacity:.92;transform:translate(-50%,-50%) rotate(-16deg) scale(1)}}
+.cm-empty .cm-note,.cm-empty .cm-two span{color:var(--muted);opacity:.6}
+.cm-empty .cm-go{opacity:.35;pointer-events:none}
+.chmini[data-anim=swap] .cm-b,.chmini[data-anim=swap] .cm-c{animation:none}
+.chmini[data-anim=swap] .cm-a,.chmini[data-anim=swap] .cm-two,.chmini[data-anim=swap] .cm-note{animation:cmswap .32s ease both}
+.chmini[data-anim=swap] .cm-pic img,.chmini[data-anim=swap] .cm-pic svg{animation-duration:.32s}
+@media (prefers-reduced-motion:reduce){.chmini *{animation:none!important;transition:none!important}}
+@media (min-width:861px){
+  .lead-cham{display:flex;flex-direction:column}
+  .lead-cham>:nth-last-child(2){margin-bottom:14px}
+  .lead-cham>#legend{margin-top:auto}
+}
+/* vote-type table: same voice as the fact boxes above it */
+.vtt2{border-collapse:separate;border-spacing:0}
+.vtt2 thead th{padding:10px 8px 8px;font:600 .62rem/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);border-bottom:1px solid var(--ink);vertical-align:bottom}
+.vtt2 thead th.vtc{font:700 1.02rem/1.15 var(--display);letter-spacing:0;text-transform:none;color:var(--ink);border-top:3px solid var(--pc);padding-top:8px}
+.vtt2 thead th.vtc small{display:block;margin-top:2px;font:600 .62rem/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--pc)}
+.vtt2 tbody td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.vtt2 tbody tr:last-child td{border-bottom:0}
+.vtt2 tbody td:first-child{font:600 .95rem/1.25 var(--display)}
+.vtt2 tbody td:first-child small{display:block;margin-top:2px;font:.72rem/1.3 var(--body);color:var(--muted)}
+.vtt2 .vtv,.vtt2 .vts{position:relative}
+.vtt2 .vtv b,.vtt2 .vts b{display:block;font:700 1.08rem/1.1 var(--display);font-variant-numeric:tabular-nums}
+.vtt2 .vtv b{color:var(--pc)}
+.vtt2 .vtv i,.vtt2 .vts i{display:block;height:4px;margin:5px 0 0 auto;background:var(--pc,var(--muted))}
+.vtt2 .vtv i{opacity:.85}
+.vtt2 .vts i{background:var(--ink);opacity:.35}
+.vtt2 .vtv::after,.vtt2 .vts::after{content:'';position:absolute;left:8px;right:8px;bottom:10px;height:4px;background:var(--line);z-index:-1;opacity:.6}
+.vtt2 .vtv i,.vtt2 .vts i{margin-left:0;margin-right:auto}
+.vtype .vtnote{text-align:right}
+/* legend: Coalition breakdown lives in an info tip so every row is one line */
+#legend>span[data-g]{position:relative}
+#legend .lgtip{margin-left:7px;vertical-align:1px}
+#legend .lgtip .tipbox{left:-6px;right:-6px;top:calc(100% + 4px);white-space:normal}
+#legend .tipbox b{margin-bottom:6px}
+#legend .tiprow{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-top:1px solid var(--line);font:600 .8rem/1.3 var(--body)}
+#legend .tiprow span:last-child{font:700 .95rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+#legend>span[data-g]:has(.infotip:hover),#legend>span[data-g]:has(.infotip:focus){z-index:30}
+#legend .tipbox b{text-align:left;font-size:15px;line-height:1.2}
+.infotip .ii{box-sizing:border-box;padding:0 .6px .125px 0}
+/* the table between the benches, with a dispatch box on each side */
+#chamber .chtable rect{fill:color-mix(in srgb,var(--ink) 4%,transparent);stroke:var(--line);stroke-width:1}
+#chamber .chtable .dbx{fill:var(--muted);stroke:none;opacity:.55}
+.lead-odds .odds-hint{margin:0 0 7px}
+/* mobile: the seat snapshot sits between the seat key and Fig. 2, so a tapped seat is answered where you are looking */
+@media (max-width:860px){
+  .lead-side{display:flex!important;flex-direction:column}
+  .lead-side>#chmini{order:-1;margin-top:0;margin-bottom:0;margin-top:12px;padding:14px 0 4px;border-top:1px solid var(--line);gap:10px}
+  .lead-side>#chmini .cm-foot{padding-top:2px}
+}
+/* Where Preferences Went in 2025 */
+.pfw{margin-top:20px}
+.pfw-key{display:flex;justify-content:space-between;gap:12px;margin:8px 0 6px;padding-bottom:6px;border-bottom:1px solid var(--ink);font:700 .95rem/1.2 var(--display)}
+.pfw-key span{display:inline-flex;align-items:center;gap:7px}
+.pfw-key small{font:600 .62rem/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.pfw-key i{width:10px;height:10px;display:inline-block}
+.pfw-list{list-style:none;margin:0;padding:0}
+.pfw-list li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) auto;gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.pfw-who{min-width:0;display:flex;flex-direction:column;gap:1px}
+.pfw-who b{font:700 .95rem/1.2 var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfw-who small{font:.72rem/1.3 var(--body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfw-bar{position:relative;display:flex;height:12px;background:var(--line)}
+.pfw-bar i{display:block;height:100%}.pfw-bar i+i{flex:1}
+.pfw-bar em{position:absolute;top:-3px;bottom:-3px;background:rgba(255,255,255,.38);border-left:1px solid rgba(0,0,0,.35);border-right:1px solid rgba(0,0,0,.35)}
+.pfw-n{display:flex;gap:10px;font:700 .95rem/1 var(--display);font-variant-numeric:tabular-nums;min-width:84px;justify-content:flex-end}
+.pfw-note{margin:8px 0 0}.pfw-lean{margin:4px 0 0;font-style:italic}
+@container (max-width:520px){.pfw-list li{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}.pfw-bar{grid-column:1/-1;grid-row:2}}
+
+.vtt2 .vtd{margin-left:6px;font:500 .64rem/1 var(--mono);letter-spacing:0;color:var(--muted);vertical-align:2px}
+.vtt2 .vtk{position:absolute;bottom:8px;left:calc(8px + (100% - 16px) * var(--x) / 100);width:2px;height:8px;margin-left:-1px;background:var(--ink);opacity:.6}
+@container (max-width:520px){.vtt2 .vtd{display:block;margin:3px 0 0}}
+
+/* How-to-vote cards */
+.ldrcol #g-htv{border-top:1px solid var(--line);margin-top:14px}
+.htvnote{margin:8px 0 10px}
+.htvbar{display:flex;flex-wrap:wrap;gap:6px}
+.htvtab{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font:600 .74rem/1.1 var(--body);cursor:pointer;transition:background .15s,border-color .15s}
+.htvtab i{width:9px;height:9px;border-radius:50%;background:var(--pc)}
+.htvtab:hover{border-color:var(--pc)}
+.htvtab[aria-selected=true]{background:var(--pc);border-color:var(--pc);color:#fff}
+.htvtab[aria-selected=true] i{background:#fff}
+.htvtab.ed::after{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);margin-left:2px}
+.htvtab[aria-selected=true].ed::after{background:#fff}
+.htvcard{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-top:6px solid var(--pc);box-shadow:0 1px 0 var(--line),0 6px 18px rgba(0,0,0,.06);animation:htvIn .22s ease-out}
+@keyframes htvIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.htvcard{animation:none}}
+.htvhd{display:flex;flex-direction:column;gap:2px;padding:10px 14px 8px;background:color-mix(in srgb,var(--pc) 10%,transparent);border-bottom:1px dashed color-mix(in srgb,var(--pc) 45%,transparent)}
+.htvk{font:600 .62rem/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--pc)}
+.htvhd b{font:700 1.15rem/1.15 var(--display)}
+.htvlist{list-style:none;margin:0;padding:6px 10px}
+.htvlist li{display:flex;align-items:center;gap:10px;padding:5px 4px;border-bottom:1px solid var(--line)}
+.htvlist li:last-child{border-bottom:0}
+.htvn{flex:none;width:28px;height:28px;display:grid;place-items:center;border:2px solid var(--ink);font:700 .95rem/1 var(--mono);background:var(--bg)}
+.htv1 .htvn{background:var(--pc);border-color:var(--pc);color:#fff}
+.htvp{flex:1;font:600 .9rem/1.2 var(--display);display:flex;align-items:center;gap:7px}
+.htvlist li:not(.htv1) .htvp::before{content:'';width:4px;height:16px;background:var(--qc)}
+.htvmv{display:flex;gap:2px}
+.htvmv button{width:26px;height:24px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:.62rem;cursor:pointer;line-height:1}
+.htvmv button:hover:not(:disabled){border-color:var(--pc);color:var(--pc)}
+.htvmv button:disabled{opacity:.25;cursor:default}
+.htvf{display:flex;flex-direction:column;gap:4px;padding:10px 14px;border-top:1px solid var(--line)}
+.htvf>span{display:flex;justify-content:space-between;font:600 .78rem/1.2 var(--body)}
+.htvf b{font:700 .95rem/1 var(--display);color:var(--pc)}
+.htvf input{width:100%;accent-color:var(--pc)}
+.htvf small,.htvft small{font:.72rem/1.35 var(--body);color:var(--muted)}
+.htvft{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px 12px}
+.htvft .htvrs{flex:none;padding:5px 10px;font-size:.72rem}
+
+/* Labor-styled how-to-vote card */
+.htv-alp{--alpf:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;font-family:var(--alpf);--r:#e2343b;--mint:#dcf1e7;border:0;border-radius:4px;overflow:hidden;background:var(--r);color:#fff;box-shadow:0 10px 26px rgba(120,10,15,.22)}
+.alp-top{position:relative;padding:14px 14px 4px;background:radial-gradient(120% 90% at 85% 0%,#f0545b 0%,transparent 60%),var(--r)}
+.alp-pill{display:inline-block;padding:4px 10px 3px;border-radius:5px;background:#fff;color:var(--r);font:800 .7rem/1 var(--alpf);letter-spacing:.06em;text-transform:uppercase}
+.alp-logo{position:absolute;top:12px;right:12px;width:62px;height:54px;border:2px solid #fff;display:grid;place-items:center;padding:6px}
+.alp-logo img{width:100%;height:auto}
+.alp-name{margin:8px 74px 0 0;font:900 1.55rem/1.02 var(--alpf);letter-spacing:-.02em;color:#fff}
+.alp-sub{margin:3px 0 0;font:500 .95rem/1.2 var(--alpf);color:#fff}
+.alp-mid{position:relative;display:flex;align-items:flex-end;min-height:132px;padding:0 12px;margin-top:6px}
+.alp-photo{width:46%;align-self:stretch;display:flex;align-items:flex-end}
+.alp-photo img{display:block;width:100%;height:132px;object-fit:cover;object-position:50% 18%;border-radius:4px 4px 0 0;-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent)}
+.alp-step{position:relative;margin:0 0 14px auto;width:52%;background:#1d1b1b;color:#fff;padding:8px 10px 9px;text-align:center;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.alp-step::after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#1d1b1b}
+.alp-step b{position:absolute;left:50%;top:-15px;transform:translateX(-50%);background:#1d1b1b;padding:3px 10px 2px;font:900 .9rem/1 var(--alpf);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.alp-step span{display:block;margin-top:4px;font:700 .78rem/1.15 var(--alpf)}
+.alp-step small{display:block;margin-top:3px;font:.66rem/1.25 var(--alpf);opacity:.85}
+.alp-step em{font-style:normal;font-weight:800}
+.alp-ballot{position:relative;margin:0 10px;background:var(--mint);color:#1d1b1b;border-top:5px solid #2b9ed9;padding:8px 10px 6px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.alp-ballot h4{margin:0;font:800 1.05rem/1.1 var(--alpf);letter-spacing:.01em}
+.alp-ballot>small{font:.68rem/1.2 var(--alpf)}
+.alp-ballot ol{list-style:none;margin:6px 0 0;padding:0}
+.alp-ballot li{display:flex;align-items:center;gap:9px;padding:4px 0;border-top:1px solid rgba(0,0,0,.07)}
+.alp-box{flex:none;width:24px;height:24px;display:grid;place-items:center;background:#fff;border:1.5px solid #1d1b1b;font:700 .9rem/1 var(--alpf);font-variant-numeric:tabular-nums}
+.alp-cand{flex:1;font:500 .78rem/1.15 var(--alpf);letter-spacing:.02em;display:flex;align-items:center;gap:6px}
+.alp-ballot li:not(.alp-me) .alp-cand::before{content:'';width:3px;height:14px;background:var(--qc)}
+.alp-me .alp-cand{display:block;font-size:.86rem;letter-spacing:0}
+.alp-me .alp-cand small{display:block;font:.62rem/1.2 var(--alpf);opacity:.8}
+.alp-me .alp-box{border-width:2px;font-weight:900}
+.alp-mini{width:28px;height:auto;background:#1d1b1b;padding:4px 3px;border-radius:2px}
+.htv-alp .htvmv button{width:24px;height:22px;border-color:rgba(0,0,0,.18);color:#1d1b1b;background:rgba(255,255,255,.55)}
+.htv-alp .htvmv button:hover:not(:disabled){border-color:var(--r);color:var(--r)}
+.alp-foot{margin:10px 10px 0;background:var(--mint);color:#1d1b1b;border-radius:2px}
+.htv-alp .htvf{border-top:0;padding:10px 12px 6px}
+.htv-alp .htvf b{color:var(--r)}
+.htv-alp .htvf input{accent-color:var(--r)}
+.htv-alp .htvf small,.htv-alp .htvft small{color:#4a4545}
+.htv-alp .htvft{padding:0 12px 10px}
+.htv-alp .htvrs{color:#1d1b1b;border-color:#1d1b1b}
+.alp-auth{margin:0;padding:7px 12px 8px;font:.6rem/1.3 var(--alpf);color:rgba(255,255,255,.85);text-align:center}
+.htv-alp .htvf>span{font-family:var(--alpf)}
+.htv-alp .htvf b{font:800 1rem/1 var(--alpf)}.htv-alp .htvf small,.htv-alp .htvft small{font-family:var(--alpf)}.htv-alp .htvrs{font-family:var(--alpf);letter-spacing:0}
+.alp-photo.wide{width:64%;margin-left:-12px}.alp-photo.wide img{height:168px;border-radius:0 4px 0 0}.alp-photo.wide+.alp-step{width:48%;margin-left:-12%;z-index:1}
+/* Labor card: full-width photo under a domed top edge, Step 1 tag laid over its lower right */
+.htv-alp .alp-mid{padding:0;margin-top:10px;min-height:0;display:block}
+.htv-alp .alp-photo,.htv-alp .alp-photo.wide{width:100%;margin:0}
+.htv-alp .alp-photo img,.htv-alp .alp-photo.wide img{width:100%;height:200px;border-radius:0;clip-path:ellipse(78% 100% at 50% 100%);-webkit-mask-image:linear-gradient(#000 80%,rgba(0,0,0,.15));mask-image:linear-gradient(#000 80%,rgba(0,0,0,.15))}
+.htv-alp .alp-photo::before{content:'';position:absolute;left:0;right:0;top:-6px;height:206px;background:#f8c9c4;clip-path:ellipse(78% 100% at 50% 100%);z-index:-1}
+.htv-alp .alp-mid{position:relative;z-index:0}
+.htv-alp .alp-step,.htv-alp .alp-photo.wide+.alp-step{position:absolute;right:12px;bottom:18px;width:52%;margin:0;z-index:1}
+.htvft{justify-content:flex-end}.htvft:empty{display:none}
+/* Reset / Random order: same size, centred under the card */
+.htvft{display:flex;justify-content:center;gap:10px;padding:0 14px 14px}
+.htvft:empty{display:block}
+.htvft button{flex:1 1 0;max-width:150px;padding:8px 6px;font:700 .72rem/1 var(--body);text-transform:uppercase;letter-spacing:.04em;border:1px solid var(--line,#ccc);border-radius:3px;background:transparent;color:inherit;cursor:pointer;text-align:center}
+.htvft button:hover:not(:disabled){border-color:var(--pc,currentColor);color:var(--pc,currentColor)}
+.htvft button:disabled{opacity:.35;cursor:default}
+.htv-alp .htvft{padding:2px 12px 12px}
+.htv-alp .htvft button{font:800 .72rem/1 var(--alpf);letter-spacing:.03em;color:#1d1b1b;border:1.5px solid #1d1b1b;border-radius:2px;background:rgba(255,255,255,.55);padding:9px 6px}
+.htv-alp .htvft button:hover:not(:disabled){border-color:var(--r);color:var(--r)}
+.htvft button{flex:none;width:132px;max-width:none}
+/* "How to Vote" tab sits flush against the left edge, rounded on the right like the printed card */
+.htv-alp .alp-pill{margin-left:-14px;padding:6px 16px 5px 14px;border-radius:0 999px 999px 0;font-size:.74rem}
+/* Labor logo: no box, larger */
+.htv-alp .alp-logo{border:0;padding:0;width:96px;height:auto;top:10px;right:12px}
+.htv-alp .alp-logo img{width:100%;height:auto;display:block}
+.htv-alp .alp-pill{padding:7px 16px 4px 14px}
+.htv-alp .alp-pill{padding:7px 15px 4px 15px;letter-spacing:.06em;text-indent:.06em}
+.htv-alp .alp-pill{padding:7px 13.5px 4px 16.5px}
+/* Coalition (Liberal-styled) card: shares the Labor card's blocks and sizes, recoloured blue with a pale green ballot and a yellow Step 1 arrow */
+.htv-lib{--r:#1c4fa0;--mint:#d9ecd2;--libg:#bfdcb3;--liby:#f6c21c;background:linear-gradient(180deg,#1d58b0 0%,#163f85 100%);box-shadow:0 10px 26px rgba(10,30,80,.25)}
+.htv-lib .lib-top{display:flex;align-items:flex-start;gap:10px;padding:14px 14px 4px;background:radial-gradient(120% 90% at 15% 0%,#3b78cf 0%,transparent 60%)}
+.lib-name{flex:1;min-width:0;margin:0;font:900 2rem/.92 var(--alpf);letter-spacing:-.025em;color:#fff;text-transform:uppercase;overflow-wrap:anywhere}
+.lib-name span{display:block;font-weight:500;font-size:.62em;letter-spacing:-.01em;margin-bottom:2px}
+.lib-how{flex:none;max-width:42%;text-align:left;color:#fff;font:500 .82rem/1.1 var(--alpf);padding-top:2px}
+.lib-how span{display:block}
+.lib-how b{display:block;margin-top:2px;font:900 1.05rem/1.05 var(--alpf);text-transform:uppercase;overflow-wrap:anywhere}
+.lib-ico{position:absolute;right:12px;bottom:-34px;width:40px;color:#fff;opacity:.9}.lib-ico svg{display:block;width:100%}
+.htv-lib .alp-photo img,.htv-lib .alp-photo.wide img{clip-path:none;-webkit-mask-image:linear-gradient(#000 70%,rgba(0,0,0,.1));mask-image:linear-gradient(#000 70%,rgba(0,0,0,.1))}
+.htv-lib .alp-photo::before{display:none}
+.htv-lib .lib-step{left:auto;right:16px;bottom:22px;width:auto;max-width:46%;background:var(--liby);color:#163f85;padding:8px 26px 8px 12px;text-align:left;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%);box-shadow:none}
+.htv-lib .lib-step::after{display:none}
+.htv-lib .lib-step b{position:static;transform:none;display:block;background:none;padding:0;color:#163f85;font:900 .95rem/1 var(--alpf);letter-spacing:0;text-transform:none}
+.htv-lib .lib-step small{margin-top:3px;font:600 .7rem/1.2 var(--alpf);opacity:1}
+.htv-lib .alp-ballot{border-top:0;background:var(--mint)}
+.lib-bh{margin:0 0 2px;text-align:center;font:.72rem/1.25 var(--alpf);color:#1d1b1b}
+.lib-bh small,.lib-bh b{display:block}.lib-bh b{font:800 .86rem/1.3 var(--alpf)}.lib-bh strong{font-weight:800}
+.htv-lib .alp-me{background:var(--libg);margin:0 -10px;padding-left:10px;padding-right:10px}
+.htv-lib .alp-me .alp-cand small{letter-spacing:.04em}
+.htv-lib .lib-mini{background:#fff;width:24px;padding:2px;border-radius:2px}
+.htv-lib .htvmv button:hover:not(:disabled),.htv-lib .htvft button:hover:not(:disabled){border-color:var(--r);color:var(--r)}
+.htv-lib .lib-top{box-sizing:border-box}
+.htv-lib .alp-ballot{box-sizing:border-box}
+.lib-how{position:relative}
+.lib-ico{position:static;display:block;width:34px;margin:0 0 4px;color:#fff;opacity:.95}
+.htv-lib .alp-mid{display:flex;align-items:flex-end;height:200px;padding:0}
+.htv-lib .alp-photo.lib-photo{width:50%;height:200px;margin:0;align-self:stretch}
+.htv-lib .lib-photo img{width:100%;height:200px;object-fit:cover;object-position:50% 18%;clip-path:none;-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent),linear-gradient(#000 75%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#000 70%,transparent),linear-gradient(#000 75%,transparent);mask-composite:intersect}
+.htv-lib .lib-step{position:absolute;right:auto;left:44%;bottom:auto;top:50%;transform:translateY(-50%);max-width:none;width:44%}
+.lib-ico{width:28px;margin:0 0 2px}
+/* Coalition card with a campaign photo: photo takes the left 60%, fading into the blue */
+.htv-lib .alp-photo.lib-photo.hp{width:60%}
+.htv-lib .lib-photo.hp img{object-position:50% 8%;-webkit-mask-image:linear-gradient(90deg,#000 72%,transparent),linear-gradient(#000 80%,transparent);mask-image:linear-gradient(90deg,#000 72%,transparent),linear-gradient(#000 80%,transparent)}
+.htv-lib .lib-photo.hp~.lib-step{left:54%;width:42%}
+.htv-lib .alp-photo.lib-photo.hp{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 72%,transparent),linear-gradient(#000 80%,transparent);mask-image:linear-gradient(90deg,#000 72%,transparent),linear-gradient(#000 80%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
+.htv-lib .lib-photo.hp img{-webkit-mask-image:none;mask-image:none;transform:scale(1.45);transform-origin:50% 12%}
+/* Coalition card: the photo's own background, blown up and blurred, runs behind the header and photo band under a blue tint */
+.lib-hero{position:relative;overflow:hidden;isolation:isolate}
+.lib-bg{position:absolute;inset:-30px;z-index:-2;background-size:cover;background-position:50% 30%;filter:blur(14px) saturate(1.1)}
+.lib-hero::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(24,70,160,.82) 0%,rgba(28,79,160,.55) 45%,rgba(22,63,133,.78) 100%)}
+.htv-lib .lib-top{background:none}
+.htv-lib .alp-mid{z-index:0}
+.htv-lib .alp-photo.lib-photo.hp{-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent),linear-gradient(transparent,#000 14%,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 70%,transparent),linear-gradient(transparent,#000 14%,#000 80%,transparent)}
+.htv-lib .lib-top{background:radial-gradient(120% 90% at 15% 0%,#3b78cf 0%,transparent 60%)}
+.htv-lib .lib-photo.hp img{transform:scale(1.2);transform-origin:50% 20%}
+/* Coalition card with a campaign photo: the photo fills the whole top half (header + photo band), with a blue overlay that fades in from the top */
+.lib-hero{position:relative;overflow:hidden;isolation:isolate}
+.lib-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 10%;z-index:-2}
+.lib-hero.hp::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(26,74,158,.96) 0%,rgba(28,79,160,.82) 22%,rgba(28,79,160,.35) 48%,rgba(28,79,160,0) 70%,rgba(22,63,133,.55) 100%)}
+.lib-hero.hp .lib-top{background:none}
+.lib-hero.hp .lib-step{left:auto;right:10px;top:auto;bottom:16px;transform:none;width:44%}
+.lib-hero-img{object-position:50% 0%}
+.lib-hero.hp::before{background:linear-gradient(180deg,rgba(26,74,158,.95) 0%,rgba(28,79,160,.78) 14%,rgba(28,79,160,.25) 32%,rgba(28,79,160,0) 50%,rgba(28,79,160,0) 78%,rgba(22,63,133,.5) 100%)}
+/* Taylor photo: fixed zoom anchored bottom-left, so he sits low on the left with the trees above and to the right */
+.lib-hero.hp .lib-hero-img{inset:auto;left:-42%;bottom:0;width:156%;height:auto;object-fit:fill}
+.lib-hero.hp .lib-hero-img{transform:translateY(calc(13.97% - 24px))}
+.lib-hero.hp::before{background:linear-gradient(180deg,rgba(24,70,158,1) 0%,rgba(26,74,160,.9) 18%,rgba(28,79,160,.55) 34%,rgba(28,79,160,.18) 50%,rgba(28,79,160,0) 62%,rgba(28,79,160,0) 80%,rgba(22,63,133,.55) 100%)}
+/* Photo runs on past the header, down behind the top of the ballot panel, then fades quickly into plain blue */
+.lib-hero.hp{overflow:visible}
+.htv-lib{position:relative}
+.lib-hero.hp .lib-hero-img{bottom:-80px;transform:translateY(calc(25.06% - 80px));-webkit-mask-image:linear-gradient(to top,transparent 0,transparent calc(25.06% - 60px),#000 calc(25.06% + 10px));mask-image:linear-gradient(to top,transparent 0,transparent calc(25.06% - 60px),#000 calc(25.06% + 10px))}
+.lib-hero.hp::before{background:linear-gradient(180deg,rgba(24,70,158,1) 0%,rgba(26,74,160,.9) 18%,rgba(28,79,160,.55) 34%,rgba(28,79,160,.18) 50%,rgba(28,79,160,0) 62%,rgba(28,79,160,0) 100%)}
+.lib-hero.hp .lib-hero-img{transform:translateY(calc(25.06% - 68px))}
+/* Labor card: Albo's photo runs on down behind the top of the ballot panel, then fades quickly into the red */
+.htv-alp:not(.htv-lib) .alp-photo{height:200px}
+.htv-alp:not(.htv-lib) .alp-photo img,.htv-alp:not(.htv-lib) .alp-photo.wide img{height:270px;clip-path:ellipse(78% 200px at 50% 200px);-webkit-mask-image:linear-gradient(#000 205px,transparent 262px);mask-image:linear-gradient(#000 205px,transparent 262px)}
+.htv-alp:not(.htv-lib) .alp-photo{display:block;align-items:flex-start}
+/* Coalition Step 1 tag points down to the ballot */
+.htv-lib .lib-step{padding:8px 12px 20px;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(50% + 12px) calc(100% - 12px),50% 100%,calc(50% - 12px) calc(100% - 12px),0 calc(100% - 12px))}
+.lib-hero.hp .lib-step{bottom:6px}
+/* Liberal logo on the ballot row: drop its white backing so it sits straight on the green */
+.htv-lib .lib-mini{background:none;padding:0;border-radius:0;width:30px;height:24px;object-fit:cover;mix-blend-mode:multiply}
+/* Labor card: no pale pink rim on the arch, red meets the photo directly */
+.htv-alp:not(.htv-lib) .alp-photo::before{display:none}
+.lib-hero.hp .lib-hero-img{transform:translateY(calc(25.06% - 56px))}
+/* Labor card: smaller Step 1 tag, tucked into the lower right so Albo can sit centred */
+.htv-alp:not(.htv-lib) .alp-step{width:40%;right:8px;bottom:12px;padding:6px 8px 7px}
+.htv-alp:not(.htv-lib) .alp-step b{font-size:.74rem;top:-12px;padding:2px 8px 1px}
+.htv-alp:not(.htv-lib) .alp-step span{font-size:.66rem;margin-top:2px}
+.htv-alp:not(.htv-lib) .alp-step small{font-size:.56rem}
+.htv-alp:not(.htv-lib) .alp-step::after{bottom:-6px;margin-left:-6px;border-width:6px}
+.htv-alp:not(.htv-lib) .alp-photo.wide+.alp-step,.htv-alp:not(.htv-lib) .alp-mid .alp-step{width:36%;right:8px;bottom:12px}
+/* Greens-styled how-to-vote card: same blocks and sizes as the Labor and Coalition cards */
+.htv-grn{--r:#2f8a3e;--mint:#d7ecd2;--go:#ef8a2e;--gc:"HelveticaNeue-CondensedBlack","HelveticaNeue-CondensedBold","Arial Narrow","Roboto Condensed",var(--alpf);background:#3a8d47;box-shadow:0 10px 26px rgba(10,60,20,.25)}
+.grn-hero{position:relative;overflow:hidden;isolation:isolate}
+.grn-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.grn-hero::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(58,141,71,0) 68%,rgba(58,141,71,.9) 100%),linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,0) 55%)}
+.htv-grn .alp-top.grn-top{background:none;padding:0;box-sizing:border-box}
+.htv-grn .alp-mid.grn-mid{height:200px;padding:0}
+.grn-over{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:flex-start}
+.grn-ban{background:var(--r);color:#fff;padding:6px 12px 5px;font:900 .78rem/1 var(--gc);text-transform:uppercase;letter-spacing:.01em;font-stretch:condensed}
+.grn-v1{margin:12px 0 6px 14px;color:#fff;font:900 1rem/1 var(--gc);text-transform:uppercase;display:flex;align-items:center;gap:5px;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.grn-v1 i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border:2px solid #fff;font-size:.9rem;text-shadow:none}
+.grn-name{margin:0;background:#fff;color:var(--r);padding:8px 16px 8px 14px;font:900 2.35rem/.88 var(--gc);text-transform:uppercase;font-stretch:condensed;letter-spacing:-.01em;clip-path:polygon(0 0,100% 6px,100% 100%,0 100%);max-width:62%}
+.grn-name span{display:block}.grn-name .sm{font-size:.8em}
+.grn-for{margin-top:-2px;background:var(--r);color:#fff;padding:6px 12px 5px 14px;font:500 .95rem/1 var(--gc);text-transform:uppercase;clip-path:polygon(0 0,100% 0,100% 100%,0 calc(100% - 5px))}
+.grn-for b{font-weight:900}
+.grn-step{position:absolute;right:10px;bottom:16px;width:44%;background:#fff;border:3px solid var(--go);border-radius:4px;color:#1d1b1b;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.grn-step b{display:block;background:var(--go);color:#fff;padding:4px 0 3px;font:900 1rem/1 var(--gc);text-transform:uppercase;letter-spacing:.02em}
+.grn-step small{display:block;padding:5px 6px 6px;font:.64rem/1.25 var(--alpf)}.grn-step strong{font-weight:800;text-transform:uppercase}
+.grn-step::after{content:'';position:absolute;left:18px;bottom:-11px;border:8px solid transparent;border-bottom:0;border-top-color:var(--go)}
+.htv-grn .alp-ballot.grn-ballot{border-top:0;background:var(--mint);box-shadow:0 3px 10px rgba(0,0,0,.25);box-sizing:border-box}
+.grn-bh{margin:0 0 4px;padding-bottom:5px;border-bottom:3px solid #2b2b2b;font:.6rem/1.2 var(--alpf);color:#333}
+.grn-rem{margin:6px 0 0;padding-top:5px;border-top:2px solid #2b2b2b;text-align:center;font:.62rem/1.25 var(--alpf);color:#333}
+.htv-grn .alp-me{position:relative;background:#fff;margin:2px -16px;padding:5px 16px;border:2.5px solid var(--r);box-shadow:0 3px 8px rgba(0,0,0,.18)}
+.htv-grn .alp-me .alp-cand{font-size:.86rem}.htv-grn .alp-me .alp-cand small{font-weight:700;letter-spacing:.03em}
+.htv-grn .htvf b{color:var(--r)}.htv-grn .htvf input{accent-color:var(--r)}
+.htv-grn .htvmv button:hover:not(:disabled),.htv-grn .htvft button:hover:not(:disabled){border-color:var(--r);color:var(--r)}
+.grn-bh{margin:0 0 2px;padding-bottom:4px;border-bottom-width:2.5px}
+.grn-rem{margin:3px 0 0;padding-top:4px}
+.htv-grn .alp-me{margin:1px -16px;padding:3px 16px}
+.htv-grn .alp-ballot.grn-ballot{padding-top:6px;padding-bottom:5px}
+.grn-name.long{font-size:1.85rem;padding-right:12px}
+/* Vote 1, the name panel and the "for <seat>" tag tilt up to the right like the printed card, with their text centred in each box */
+.grn-over{align-items:stretch;width:max-content;max-width:64%}
+.grn-ban{align-self:flex-start}
+.grn-v1,.grn-name,.grn-for{transform:rotate(-4deg);transform-origin:0 50%;clip-path:none;text-align:center;justify-content:center}
+.grn-v1{align-self:flex-start;margin:14px 0 8px 14px}
+.grn-name{max-width:none;padding:9px 14px 7px;margin-left:-6px}
+.grn-name.long{padding:9px 12px 7px}
+.grn-for{align-self:center;margin-top:-3px;padding:6px 14px 5px;margin-left:8px}
+.grn-ban{white-space:nowrap}
+.grn-over{max-width:none}
+.grn-name{margin-left:-20px;padding-left:34px;padding-right:14px;max-width:calc(62% + 20px)}
+.grn-name.long{padding-left:32px;padding-right:12px}
+.grn-for{align-self:flex-start;margin-left:-20px;padding-left:34px;padding-right:16px}
+/* Party logos on the candidate's ballot row: no backing box, sitting straight on the row like the Liberal one */
+.htv-alp .alp-mini.htv-logo{background:none;padding:0;border-radius:0;width:auto;height:15px;margin-right:2px}
+.htv-alp .alp-mini.grn-logo{height:24px}
+/* Greens: bigger Vote 1 / name / seat, text centred with even padding; the left bleed is a shadow so it doesn't push the text off-centre */
+.grn-v1{font-size:1.3rem;gap:6px;margin:14px 0 9px 16px}
+.grn-v1 i{width:25px;height:25px;font-size:1.1rem;border-width:2.5px}
+.grn-name{font-size:2.75rem;margin-left:0;padding:10px 16px 8px;max-width:66%;box-shadow:-40px 0 0 #fff}
+.grn-name.long{font-size:2.2rem;padding:10px 14px 8px}
+.grn-for{margin-left:0;padding:7px 16px 6px;font-size:1.2rem;box-shadow:-40px 0 0 var(--r)}
+/* Coalition card: slogan over the photo, above the Step 1 tag; lighter blue fade so more of Taylor's face shows */
+.lib-slogan{position:absolute;right:10px;bottom:86px;width:46%;margin:0;color:#fff;font:700 1.12rem/1.08 Georgia,"Times New Roman",serif;text-shadow:0 1px 6px rgba(10,30,80,.7),0 0 2px rgba(10,30,80,.6);z-index:1}
+.lib-slogan span{display:block;margin-top:5px;font:600 .7rem/1.25 var(--alpf);text-shadow:0 1px 4px rgba(10,30,80,.8)}
+.lib-hero.hp::before{background:linear-gradient(180deg,rgba(24,70,158,1) 0%,rgba(26,74,160,.88) 14%,rgba(28,79,160,.45) 27%,rgba(28,79,160,.12) 38%,rgba(28,79,160,0) 48%,rgba(28,79,160,0) 100%),linear-gradient(270deg,rgba(18,50,120,.55) 0%,rgba(18,50,120,0) 50%)}
+/* Coalition slogan: lined up with the Step 1 tag (same width, same left text edge), in the card's own sans, with a yellow rule tying it to the tag */
+.lib-hero.hp .lib-slogan{right:10px;bottom:84px;width:44%;box-sizing:border-box;padding:0 0 0 12px;border-left:3px solid var(--liby);font:800 .98rem/1.1 var(--alpf);letter-spacing:-.01em;text-shadow:0 1px 5px rgba(10,30,80,.75)}
+.lib-hero.hp .lib-slogan span{margin-top:4px;font:500 .66rem/1.3 var(--alpf);letter-spacing:0;opacity:.95}
+.lib-name{font-size:2.3rem}
+.lib-how b{font-size:1.25rem}
+/* One Nation-styled how-to-vote card: same blocks and sizes as the other three */
+.htv-on{--r:#ee6a1f;--onr:#e23b26;--onn:#1f3f7a;--mint:#fff;background:var(--onn);box-shadow:0 10px 26px rgba(20,30,70,.28)}
+.on-hero{position:relative;background:linear-gradient(160deg,#f58a2a 0%,#ee6a1f 45%,#e5521f 100%)}
+.htv-on .alp-top.on-top{position:relative;background:none;padding:12px 14px 6px;box-sizing:border-box}
+.on-pill{display:inline-block;background:var(--onr);color:#fff;border:2px solid #fff;padding:5px 10px 4px;font:900 .9rem/1 var(--alpf);text-transform:uppercase;letter-spacing:.02em}
+.on-logo{position:absolute;top:10px;right:12px;width:78px;height:auto}
+.on-giv{display:block;margin-top:7px;color:#fff;font:italic 700 1.05rem/1 var(--alpf);text-transform:uppercase;letter-spacing:.02em}
+.on-sur{margin:2px 0 0;color:#fff;font:900 2.1rem/.95 var(--alpf);text-transform:uppercase;letter-spacing:-.02em}
+.htv-on .alp-mid.on-mid{position:relative;height:200px;padding:0;background:linear-gradient(180deg,#fff 0%,#f6f3ef 100%);overflow:hidden}
+.htv-on .on-mid::before{content:'';position:absolute;left:-10%;right:30%;bottom:-40px;height:110px;background:var(--r);transform:skewY(-9deg);z-index:1}
+.on-photo{position:absolute;left:0;top:0;bottom:0;width:58%}
+.on-photo img{width:100%;height:100%;object-fit:cover;display:block;-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+.on-badge{position:absolute;left:41%;top:64px;z-index:3;width:62px;height:62px;border-radius:50%;background:var(--onn);border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.3);color:#fff;display:grid;place-items:center;text-align:center;font:900 .62rem/1.05 var(--alpf);text-transform:uppercase}
+.on-seat{position:absolute;left:0;bottom:12px;z-index:2;background:var(--r);color:#fff;padding:7px 14px 6px;font:900 1.02rem/1 var(--alpf);text-transform:uppercase;letter-spacing:.01em;transform:skewY(-4deg);box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.on-step{position:absolute;right:10px;top:12px;z-index:3;width:41%;background:#fff;border:2px solid var(--r);text-align:center;color:#1d1b1b;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.on-step b{display:block;background:var(--r);color:#fff;padding:5px 0 4px;font:900 1rem/1 var(--alpf);text-transform:uppercase;letter-spacing:.03em}
+.on-step strong{display:block;margin:6px 6px 0;padding-bottom:6px;border-bottom:1.5px solid #1d1b1b;font:800 .62rem/1.2 var(--alpf);text-transform:uppercase}
+.on-step small{display:block;margin-top:5px;font:.66rem/1.2 var(--alpf)}
+.on-step em{display:block;margin:2px 6px 7px;font:700 .74rem/1.2 var(--alpf);font-style:normal;text-decoration:underline;text-underline-offset:2px}
+.htv-on .alp-ballot.on-ballot{margin-top:0;border-top:0;background:#fff;box-sizing:border-box;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.htv-on .alp-ballot li:not(.alp-me) .alp-cand::before{background:var(--qc)}
+.htv-on .alp-me{margin:2px -10px;padding:4px 10px;background:var(--r);color:#fff;border-top:0}
+.htv-on .alp-me .alp-box{border-color:#fff;border-width:2px;color:#1d1b1b;font-weight:900}
+.htv-on .alp-me .alp-cand{color:#fff;flex-direction:column;align-items:flex-start;gap:1px}
+.htv-on .alp-me .alp-cand b{font:900 .84rem/1.1 var(--alpf);letter-spacing:.01em}
+.htv-on .alp-me .alp-cand small{font:600 .62rem/1.1 var(--alpf);opacity:.95}
+.on-note{margin:5px 0 0;padding-top:5px;border-top:1.5px solid #1d1b1b;font:.6rem/1.25 var(--alpf);color:#333}
+.on-note i{font-weight:800}
+.htv-on .alp-foot{background:#fff}
+.htv-on .htvf b{color:var(--r)}.htv-on .htvf input{accent-color:var(--r)}
+.htv-on .htvmv button:hover:not(:disabled),.htv-on .htvft button:hover:not(:disabled){border-color:var(--r);color:var(--r)}
+.htv-on .alp-auth{color:rgba(255,255,255,.85)}
+.htv-on .alp-top.on-top{padding:10px 14px 4px}
+.on-giv{margin-top:6px}
+.on-sur{font-size:2rem}
+.htv-on .on-mid::before{left:-10%;right:38%;bottom:-34px;height:74px}
+.on-seat{bottom:10px;padding:6px 13px 5px;font-size:.95rem}
+.on-badge{width:68px;height:68px;left:calc(58% - 46px);top:auto;bottom:58px;font-size:.58rem}
+.on-photo{width:62%}
+.on-bh{margin:0 0 4px;padding-bottom:5px;border-bottom:2.5px solid #1d1b1b;text-align:center;font:600 .68rem/1.2 var(--alpf);color:#1d1b1b}
+.on-bh b{font-weight:900;text-transform:uppercase}
+.htv-on .htvf input{accent-color:#d4520f}
+.on-badge{left:auto;right:calc(38% - 30px);bottom:10px;z-index:4}
+.on-bh{margin-bottom:2px;padding-bottom:4px;font-size:.62rem}
+.htv-on .alp-me{margin:1px -10px;padding:3px 10px}
+.on-note{margin-top:3px;padding-top:4px;font-size:.58rem}
+.htv-on .alp-ballot.on-ballot{padding-top:6px;padding-bottom:5px}
+/* One Nation: angled masthead — the orange runs on down to the right in a slant over the photo band, with a lighter diagonal stripe */
+.htv-on .alp-mid.on-mid{margin-top:0}
+.htv-on .alp-top.on-top{padding-bottom:14px}
+.htv-on .on-mid::after{content:'';position:absolute;left:0;right:0;top:-1px;height:70px;z-index:2;background:linear-gradient(160deg,#ee6a1f 0%,#e5521f 100%);clip-path:polygon(0 0,100% 0,100% 100%,0 22%)}
+.on-hero::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(118deg,transparent 0 52%,rgba(255,255,255,.16) 52% 64%,transparent 64%)}
+.htv-on .on-top,.htv-on .on-mid{z-index:auto}
+.htv-on .on-top>*{position:relative;z-index:1}.htv-on .on-top .on-logo{position:absolute}
+.on-step{top:26px}
+/* (revised) angled masthead: the photo band is cut on the slant so the masthead's orange and stripe carry straight through */
+.htv-on .alp-mid.on-mid{margin-top:10px;background:none}
+.htv-on .alp-top.on-top{padding-bottom:4px}
+.htv-on .on-mid::after{top:0;bottom:0;height:auto;z-index:0;background:linear-gradient(180deg,#fff 0%,#f6f3ef 100%);clip-path:polygon(0 4px,100% 62px,100% 100%,0 100%)}
+.on-photo{z-index:1;clip-path:polygon(0 4px,100% calc(4px + 58px * .62),100% 100%,0 100%)}
+.htv-on .on-mid::before{z-index:1}
+.on-hero::before{z-index:0}
+/* One Nation (decluttered): right column holds a compact Step 1 panel with the badge centred beneath it; photo and seat tag on the left */
+.on-side{position:absolute;right:10px;top:30px;bottom:10px;width:38%;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.htv-on .on-side .on-step{position:static;width:100%}
+.htv-on .on-step strong{margin:6px 8px 7px;padding:0;border:0;font-size:.66rem;line-height:1.25}
+.htv-on .on-side .on-badge{position:static;width:64px;height:64px}
+.on-photo{width:58%}
+.on-photo img{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+.on-photo{clip-path:polygon(0 4px,100% calc(4px + 58px * .58),100% 100%,0 100%)}
+.htv-on .on-mid::before{right:42%}
+/* One Nation: photo sized by width and anchored to the bottom of the photo band; a cut-out copy laid exactly over it lets the head rise above the slant */
+.on-photo.fit img{position:absolute;left:0;bottom:0;width:100%;height:auto;object-fit:fill;-webkit-mask-image:none;mask-image:none}
+.on-photo.fit{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.on-hero{position:relative}
+.on-cut{position:absolute;left:0;bottom:0;width:58%;height:300px;z-index:2;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.on-cut img{position:absolute;left:0;bottom:0;width:100%;height:auto}
+.htv-on .on-mid .on-seat{z-index:3}.htv-on .on-side{z-index:4}
+.htv-on .on-top{position:relative;z-index:3}
+.htv-on .on-top{pointer-events:none}.htv-on .on-top *{pointer-events:auto}
+/* white line along the slope */
+.on-line{position:absolute;left:0;right:0;top:0;height:70px;z-index:1;background:#fff;clip-path:polygon(0 1px,100% 59px,100% 64px,0 6px);pointer-events:none}
+.htv-on .on-mid::before{display:none}
+/* One Nation (reorganised): photo runs the full width of the band, Step 1 panel and badge stacked over the park on the right, bigger logo */
+.on-photo.fit{width:100%;-webkit-mask-image:none;mask-image:none;clip-path:polygon(0 4px,100% 62px,100% 100%,0 100%)}
+.on-cut{width:100%;-webkit-mask-image:none;mask-image:none}
+.htv-on .on-mid .on-side{top:44px;bottom:12px;right:10px;width:36%}
+.htv-on .on-side .on-badge{width:60px;height:60px;font-size:.56rem}
+.htv-on .on-top .on-logo{width:104px;top:14px;right:14px}
+.on-photo.fit img,.on-cut img{width:106%;left:-3%}
+.htv-on .on-mid .on-side{justify-content:flex-start}
+/* One Nation: slope now runs down to the left (high on the right); Joyce a touch smaller */
+.htv-on .on-mid::after{clip-path:polygon(0 62px,100% 4px,100% 100%,0 100%)}
+.on-photo.fit{clip-path:polygon(0 62px,100% 4px,100% 100%,0 100%)}
+.on-line{clip-path:polygon(0 59px,100% 1px,100% 6px,0 64px)}
+.on-photo.fit img,.on-cut img{width:100%;left:0}
+.htv-on .on-mid .on-side{top:22px}
+.on-hero::before{background:linear-gradient(62deg,transparent 0 46%,rgba(255,255,255,.16) 46% 58%,transparent 58%)}
+.on-hero::before{background:linear-gradient(62deg,transparent 0 60%,rgba(255,255,255,.16) 60% 70%,transparent 70%)}
+/* One Nation: slope raised */
+.htv-on .on-mid::after{clip-path:polygon(0 40px,100% 2px,100% 100%,0 100%)}
+.on-photo.fit{clip-path:polygon(0 40px,100% 2px,100% 100%,0 100%)}
+.on-line{clip-path:polygon(0 37px,100% -1px,100% 4px,0 42px)}
+.htv-on .on-mid .on-side{top:16px}
+.htv-alp .alp-mini.on-mini{height:22px;margin-right:4px}
+/* One Nation: slope lifted to sit just under the name — the slope, photo and line are now placed against the whole masthead+photo block */
+.htv-on .alp-mid.on-mid{position:static;overflow:visible}
+.htv-on .on-mid::after{display:none}
+.on-photo.fit{top:0;bottom:0;height:auto;clip-path:polygon(0 104px,100% 62px,100% 100%,0 100%)}
+.on-line{top:0;height:120px;clip-path:polygon(0 101px,100% 59px,100% 64px,0 106px)}
+.on-cut{height:100%}
+.htv-on .on-mid .on-side{top:78px;bottom:auto}
+.htv-on .on-top .on-logo{width:90px;top:14px}
+.htv-alp .alp-mini.on-mini{height:16px}
+/* One Nation: slope down a touch, Joyce lower still; the 1 box keeps a dark outline on the orange row */
+.on-photo.fit{clip-path:polygon(0 116px,100% 74px,100% 100%,0 100%)}
+.on-line{height:130px;clip-path:polygon(0 113px,100% 71px,100% 76px,0 118px)}
+.htv-on .on-mid .on-side{top:90px}
+.on-photo.fit img,.on-cut img{transform:translateY(26px)}
+.htv-on .alp-me .alp-box{border:2px solid #1d1b1b;background:#fff;box-shadow:0 0 0 1.5px #fff}
+.htv-on .on-top .on-logo{width:74px;top:16px;right:14px}
+/* One Nation: "How to Vote" box closer to the printed card (bigger, heavier, thick white frame); Step 1 header points down into its panel */
+.htv-on .on-pill{padding:6px 12px 5px;border-width:3px;font:900 1.12rem/1 var(--alpf);letter-spacing:.005em;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.htv-on .on-step b{position:relative;border-radius:3px 3px 0 0}
+.htv-on .on-step b::after{content:'';position:absolute;left:50%;bottom:-9px;margin-left:-10px;border:10px solid transparent;border-bottom:0;border-top:9px solid var(--r)}
+.htv-on .on-step strong{margin-top:12px}
+.htv-on .alp-top.on-top{padding-top:9px;padding-bottom:2px}
+.htv-on .on-giv{margin-top:5px;font-size:1rem}
+.htv-on .on-sur{font-size:1.9rem;margin-top:1px}
+/* One Nation, matched to the printed card:
+   "How to Vote" is a plain white box with the letters cut out (the orange shows through), the given name thin italic caps, the surname heavy caps;
+   Step 1's orange header ends in a shallow chevron across its full width, over a white panel with rounded lower corners and a soft shadow */
+.htv-on{--onf:"Montserrat","Avenir Next","Proxima Nova","Helvetica Neue",Arial,sans-serif}
+.htv-on .on-pill{background:#fff;color:#000;mix-blend-mode:screen;border:0;box-shadow:none;padding:5px 9px 3px;font:900 1.2rem/1 var(--onf);letter-spacing:-.005em}
+.htv-on .on-giv{margin-top:6px;font:italic 400 1.12rem/1 var(--onf);letter-spacing:.01em}
+.htv-on .on-sur{margin-top:0;font:900 2.05rem/.95 var(--onf);letter-spacing:-.025em}
+.htv-on .on-step{border:0;border-radius:3px 3px 10px 10px;overflow:visible;box-shadow:0 6px 14px rgba(0,0,0,.28)}
+.htv-on .on-step b{padding:6px 0 14px;border-radius:3px 3px 0 0;font:900 1.08rem/1 var(--onf);clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),50% 100%,0 calc(100% - 9px))}
+.htv-on .on-step b::after{display:none}
+.htv-on .on-step strong{margin:4px 8px 9px;font:800 .66rem/1.25 var(--onf)}
+.htv-on .on-pill{mix-blend-mode:normal;color:#f3822a}
+.on-photo.fit img,.on-cut img{transform:translateY(36px)}
+/* Labor "How to Vote" tab: trim the text box to the capitals so even padding centres it on every device and font */
+@supports (text-box: trim-both cap alphabetic){
+  .htv-alp .alp-pill{line-height:1;text-box:trim-both cap alphabetic;padding:7px 13.5px 7px 16.5px}
+}
+/* Labor masthead type, matched to the printed card: geometric heavy name in title case with tight tracking, light seat line close beneath */
+.htv-alp:not(.htv-lib) .alp-name{margin:9px 0 0;font:800 1.72rem/1 "Montserrat","Avenir Next","Proxima Nova","Helvetica Neue",Arial,sans-serif;letter-spacing:-.025em}
+.htv-alp:not(.htv-lib) .alp-sub{margin:3px 0 0;font:400 1.08rem/1.1 "Montserrat","Avenir Next","Proxima Nova","Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em}
+/* Labor: smaller logo; Step 1 rebuilt like the printed card — a wide black panel sitting right on the ballot, a "STEP 1" tab rising from its middle,
+   "House of Representatives" and the instruction on one line each, and a shallow chevron across its full width pointing down at the ballot */
+.htv-alp:not(.htv-lib) .alp-logo{width:82px}
+.htv-alp:not(.htv-lib) .alp-mid .alp-photo.wide+.alp-step.alp-step,.htv-alp:not(.htv-lib) .alp-mid .alp-step.alp-step{left:10px;right:10px;bottom:-1px;width:auto;margin:0;padding:6px 8px 15px;background:none;box-shadow:none;text-align:center;z-index:2}
+.htv-alp:not(.htv-lib) .alp-step.alp-step::before{content:'';position:absolute;inset:0;z-index:-1;background:#1d1b1b;clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),50% 100%,0 calc(100% - 9px))}
+.htv-alp:not(.htv-lib) .alp-step.alp-step::after{display:none}
+.htv-alp:not(.htv-lib) .alp-step.alp-step b{top:-21px;padding:5px 16px 1px;border-radius:2px 2px 0 0;font:900 1.12rem/1 "Montserrat","Avenir Next","Proxima Nova",var(--alpf);letter-spacing:.01em}
+.htv-alp:not(.htv-lib) .alp-step.alp-step span{margin-top:1px;font:700 .9rem/1.15 "Montserrat","Avenir Next","Proxima Nova",var(--alpf)}
+.htv-alp:not(.htv-lib) .alp-step.alp-step small{margin-top:2px;font:400 .66rem/1.2 var(--alpf);white-space:nowrap;opacity:.95}
+.htv-alp:not(.htv-lib) .alp-step.alp-step em{font-weight:800}
+.htv-alp:not(.htv-lib) .alp-mid .alp-photo.wide+.alp-step.alp-step,.htv-alp:not(.htv-lib) .alp-mid .alp-step.alp-step{bottom:5px;padding:5px 8px 14px}
+.htv-alp:not(.htv-lib) .alp-step.alp-step span{font-size:.84rem}
+.htv-alp:not(.htv-lib) .alp-step.alp-step b{font-size:1.02rem;top:-19px}
+.htv-alp:not(.htv-lib) .alp-mid .alp-photo.wide+.alp-step.alp-step,.htv-alp:not(.htv-lib) .alp-mid .alp-step.alp-step{bottom:1px;padding-bottom:16px}
+.htv-alp:not(.htv-lib) .alp-step.alp-step::before{clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),50% 100%,0 calc(100% - 12px))}
+/* Labor Step 1: half width, from the middle of the card to its right edge */
+.htv-alp:not(.htv-lib) .alp-mid .alp-photo.wide+.alp-step.alp-step,.htv-alp:not(.htv-lib) .alp-mid .alp-step.alp-step{left:50%;right:10px;padding:5px 7px 16px}
+.htv-alp:not(.htv-lib) .alp-step.alp-step span{font-size:.76rem;line-height:1.1}
+.htv-alp:not(.htv-lib) .alp-step.alp-step small{white-space:normal;font-size:.6rem;line-height:1.2;margin-top:2px}
+.htv-alp:not(.htv-lib) .alp-step.alp-step b{font-size:.92rem;top:-17px;padding:4px 12px 1px}
+.htv-alp:not(.htv-lib) .alp-step.alp-step::before{clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),50% 100%,0 calc(100% - 9px))}
+/* Labor Step 1: smaller and shorter, so it sits lower and clear of the chin */
+.htv-alp:not(.htv-lib) .alp-mid .alp-photo.wide+.alp-step.alp-step,.htv-alp:not(.htv-lib) .alp-mid .alp-step.alp-step{left:56%;padding:3px 6px 12px}
+.htv-alp:not(.htv-lib) .alp-step.alp-step b{font-size:.8rem;top:-15px;padding:3px 10px 1px}
+.htv-alp:not(.htv-lib) .alp-step.alp-step span{font-size:.66rem;line-height:1.1}
+.htv-alp:not(.htv-lib) .alp-step.alp-step small{font-size:.54rem;line-height:1.15;margin-top:1px}
+.htv-alp:not(.htv-lib) .alp-step.alp-step::before{clip-path:polygon(0 0,100% 0,100% calc(100% - 7px),50% 100%,0 calc(100% - 7px))}
+.htv-alp:not(.htv-lib) .alp-logo{top:12.75px}
+.lib-hero.hp .lib-hero-img{left:-46%}
+/* Labor ballot header, like the printed card: centred ballot-paper note, "You must number every box", "Electoral division of" and the seat in heavy capitals */
+.alp-bh{margin:0 0 4px;text-align:center;color:#1d1b1b;font-family:"Montserrat","Avenir Next","Proxima Nova",var(--alpf)}
+.alp-bh small{display:block;font:400 .62rem/1.2 inherit;font-family:inherit}
+.alp-bh b{display:block;margin-top:1px;font:800 .78rem/1.2 inherit;font-family:inherit}
+.alp-bh b u{text-underline-offset:2px;text-decoration-thickness:1.5px}
+.alp-bh span{display:block;margin-top:2px;font:500 .78rem/1.1 inherit;font-family:inherit}
+.alp-bh strong{display:block;font:900 1.3rem/1 inherit;font-family:inherit;letter-spacing:-.01em}
+.alp-bal2 li{padding:2px 0}
+.alp-bh small{font-size:.6rem;font-weight:400;line-height:1.2}
+.alp-bh b{font-size:.76rem;font-weight:800;line-height:1.2;margin-top:1px}
+.alp-bh span{font-size:.74rem;font-weight:500;line-height:1.1;margin-top:2px}
+.alp-bh strong{font-size:1.22rem;font-weight:900;line-height:1}
+.htv-alp .alp-ballot.alp-bal2{padding-top:6px}
+.alp-bal2 li{padding:2px 0}
+.htv-alp .alp-ballot.alp-bal2{padding-bottom:10px}
+.htv-alp:not(.htv-lib) .alp-ballot.alp-bal2{border-top:0;padding-top:11px}
+/* Coalition masthead, matched to the printed Liberal card: lighter given name over a heavy surname, tight leading;
+   on the right, "How to vote / Liberal in / SEAT" as one left-aligned column with the ballot-box icon beside it */
+.htv-lib .lib-top{align-items:center;padding:14px 12px 6px 14px}
+.lib-name{font:900 2.35rem/.9 var(--alpf);letter-spacing:-.03em}
+.lib-name span{font-weight:500;font-size:.6em;letter-spacing:-.01em;margin-bottom:3px}
+.lib-how{display:flex;align-items:center;gap:9px;max-width:none;padding-top:0}
+.lib-how-t{display:flex;flex-direction:column}
+.lib-how-t span{font:400 .8rem/1.12 var(--alpf);letter-spacing:-.01em}
+.lib-how-t b{margin-top:2px;font:800 1.1rem/1 var(--alpf);letter-spacing:-.01em;text-transform:uppercase}
+.htv-lib .lib-ico{width:40px;margin:0;flex:none;opacity:1}
+.htv-lib .lib-ico{width:46px;margin-top:-4px}
+/* ── How-to-vote card selector: each party is a little ballot slip (party-colour stripe, a vote box, the name).
+   Picking one lifts the slip, fills its box with the party colour and draws a "1" in it with a small stamp; the card below slides up into place. ── */
+#g-htv .htvbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px}
+#g-htv .htvtab{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px 9px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);
+  font:700 .74rem/1.1 var(--body);cursor:pointer;overflow:hidden;box-shadow:0 1px 0 var(--line);transition:transform .22s cubic-bezier(.3,1.4,.5,1),box-shadow .22s,border-color .22s,background .22s}
+#g-htv .htvtab i{display:none}
+#g-htv .htvtab::after{display:none}
+.htvt-band{position:absolute;left:0;right:0;top:0;height:4px;background:var(--pc);transition:height .25s ease}
+.htvt-box{display:grid;place-items:center;width:26px;height:26px;border:1.6px solid var(--ink);border-radius:2px;background:var(--panel);transition:background .25s,border-color .25s,transform .25s}
+.htvt-box svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.htvt-box path{stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .35s ease .08s}
+.htvt-box path+path{transition-delay:.32s}
+.htvt-name{white-space:nowrap;letter-spacing:.01em}
+.htvt-ed{position:absolute;top:9px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--accent);transform:scale(0);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+#g-htv .htvtab.ed .htvt-ed{transform:scale(1)}
+#g-htv .htvtab:hover{transform:translateY(-2px);border-color:var(--pc);box-shadow:0 6px 14px rgba(0,0,0,.1)}
+#g-htv .htvtab:hover .htvt-box{border-color:var(--pc)}
+#g-htv .htvtab:focus-visible{outline:2px solid var(--pc);outline-offset:2px}
+#g-htv .htvtab[aria-selected=true]{transform:translateY(-3px);border-color:var(--pc);background:color-mix(in srgb,var(--pc) 9%,var(--panel));color:var(--ink);box-shadow:0 8px 18px color-mix(in srgb,var(--pc) 28%,transparent)}
+#g-htv .htvtab[aria-selected=true] .htvt-band{height:6px}
+#g-htv .htvtab[aria-selected=true] .htvt-box{background:var(--pc);border-color:var(--pc);animation:htvStamp .45s cubic-bezier(.3,1.5,.5,1)}
+#g-htv .htvtab[aria-selected=true] .htvt-box path{stroke-dashoffset:0}
+#g-htv .htvtab[aria-selected=true] .htvt-ed{background:var(--pc)}
+@keyframes htvStamp{0%{transform:scale(1)}35%{transform:scale(.78) rotate(-8deg)}70%{transform:scale(1.12) rotate(3deg)}100%{transform:scale(1) rotate(0)}}
+/* Reset all / Randomise all: two equal buttons spanning the full width under the slips */
+#g-htv .htvall{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}
+#g-htv .htvall button{width:100%;padding:9px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:700 .72rem/1 var(--body);text-transform:uppercase;letter-spacing:.06em;cursor:pointer;transition:border-color .2s,color .2s,transform .2s,opacity .2s}
+#g-htv .htvall button:hover:not(:disabled){border-color:var(--ink);transform:translateY(-1px)}
+#g-htv .htvall button:disabled{opacity:.4;cursor:default}
+/* card entrance and shuffle */
+.htvcard.htv-in{animation:htvIn .42s cubic-bezier(.2,.9,.3,1.15) both;transform-origin:50% 0}
+@keyframes htvIn{from{opacity:0;transform:translateY(14px) scale(.97) rotate(-.8deg)}to{opacity:1;transform:none}}
+.htvcard.htv-shuf .alp-ballot ol{animation:htvShuf .5s ease}
+@keyframes htvShuf{0%{transform:none}25%{transform:translateX(-4px) rotate(-.6deg)}55%{transform:translateX(4px) rotate(.6deg)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){#g-htv .htvtab,.htvt-box,.htvt-box path,.htvt-band,.htvt-ed{transition:none}#g-htv .htvtab[aria-selected=true] .htvt-box,.htvcard.htv-in,.htvcard.htv-shuf .alp-ballot ol{animation:none}}
+/* party leader headings: every logo badge the same width, logo centred inside */
+.ldlogo{width:58px;min-width:58px;padding:0;box-sizing:border-box;justify-content:center}
+.ldlogo img{max-width:48px}
+/* every preference number box on every card: digits trimmed to their own height so they sit dead centre whatever the font */
+.alp-box{line-height:1;padding:0}
+@supports (text-box: trim-both cap alphabetic){.alp-box{text-box:trim-both cap alphabetic}}
+.alp-box{display:flex;align-items:center;justify-content:center}
+.alp-n{display:block;font-style:normal;line-height:1}
+@supports (text-box: trim-both cap alphabetic){.alp-box{text-box:normal}.alp-n{text-box:trim-both cap alphabetic}}
+/* ── Party Leaders list as a 2-column grid of party tiles: a coloured band carrying the party logo, then the current leader.
+   Opening a tile stretches it across both columns so the leader picker has the full width. ── */
+#leaders.stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#leaders>.ldctl{border:1px solid var(--line);border-radius:6px;padding:0;background:var(--panel);overflow:hidden;transition:border-color .2s,box-shadow .2s,transform .2s}
+#leaders>.ldctl:first-child{padding-top:0;border-top:1px solid var(--line)}
+#leaders>.ldctl:hover{border-color:var(--muted);transform:translateY(-1px)}
+#leaders>.ldctl:has(.ldd[open]){grid-column:1/-1;transform:none;border-color:var(--ink)}
+#leaders .ldd>summary{display:block;padding:0}
+#leaders .ldd>summary::before{display:none}
+#leaders .ldd>summary .ldparty{display:flex;width:100%;font-size:0}
+#leaders .ldparty .ldpn{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#leaders .ldparty .ldlogo{width:100%;min-width:0;height:34px;border-radius:0;justify-content:center}
+#leaders .ldparty .ldlogo img{max-width:70%;max-height:22px;width:auto!important;height:auto}
+#leaders .ldparty .ldlogo.lg-alp img,#leaders .ldparty .ldlogo.lg-onp img,#leaders .ldparty .ldlogo.lg-kap img{max-height:18px}
+#leaders .ldcur{padding:8px 10px 9px;gap:8px;font-size:13px;line-height:1.2;flex-wrap:wrap}
+#leaders .ldcur img{width:30px;height:36px}
+#leaders .ldd>summary::after{content:'';position:absolute;right:10px;bottom:16px;width:6px;height:6px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);transition:transform .2s}
+#leaders .ldd>summary{position:relative}
+#leaders .ldd[open]>summary::after{transform:rotate(-135deg);bottom:13px}
+#leaders .ldd[open]>summary{margin-bottom:0}
+#leaders .ldd[open]>summary~*{margin-left:10px;margin-right:10px}
+#leaders .ldd[open]{padding-bottom:10px}
+#leaders .ldcur{padding-right:22px}
+#leaders .ldcur{display:grid;grid-template-columns:30px minmax(0,1fr);grid-template-rows:auto auto;column-gap:9px;row-gap:3px;align-items:center;align-content:center;min-height:54px;box-sizing:border-box;padding:9px 22px 9px 10px}
+#leaders .ldcur img{grid-row:1/3;grid-column:1;width:30px;height:36px}
+#leaders .ldcur>span{grid-column:2;align-self:end;font-size:13.5px;line-height:1.15;overflow-wrap:anywhere}
+#leaders .ldcur>em{grid-column:2;align-self:start;font-size:9.5px}
+#leaders .ldcur:not(:has(img))>span,#leaders .ldcur:not(:has(img))>em{grid-column:1/-1}
+#leaders .ldd>summary::after{bottom:auto;top:calc(34px + 27px - 4px)}
+#leaders .ldd[open]>summary::after{bottom:auto;top:calc(34px + 27px - 1px)}
+#leaders .ldparty .ldlogo.lg-lnp img,#leaders .ldparty .ldlogo.lg-grn img,#leaders .ldparty .ldlogo.lg-csa img{max-height:28px}
+
+/* leader tiles: the no-leader tile shows the party logo like the infobox */
+.ldpic.ldlogo-pic{background:#fff}
+.ldpic.ldlogo-pic img{object-fit:contain;object-position:50% 50%;padding:4px;box-sizing:border-box}
+
+/* Party Leaders summary tiles: one fixed height, portrait and text block both dead centre */
+#leaders .ldcur{display:grid;grid-template-columns:30px minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:9px;row-gap:3px;align-items:center;height:82px;min-height:0;box-sizing:border-box;padding:0 26px 0 10px;flex-wrap:nowrap}
+#leaders .ldcur img{grid-row:1/5;grid-column:1;align-self:center}
+#leaders .ldcur>span{grid-column:2;grid-row:2;align-self:end}
+#leaders .ldcur>em{grid-column:2;grid-row:3;align-self:start}
+#leaders .ldcur:not(:has(img))>span,#leaders .ldcur:not(:has(img))>em{grid-column:1/-1}
+#leaders .ldd>summary::after{top:calc(34px + 41px - 4px)}
+#leaders .ldd[open]>summary::after{top:calc(34px + 41px - 1px)}
+/* touch screens: no sticky hover lift, so the first tap opens the tile straight away */
+@media (hover:none){#leaders>.ldctl:not(:has(.ldd[open])):hover{transform:none;border-color:var(--line)}#leaders>.ldctl{transition:none}}
+#leaders .ldd>summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+
+/* Party Leaders: Reset / Randomise row, styled like the How-to-Vote Cards buttons and centred between the last tile and the rule below */
+#g-ldr .ldall{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 -14px}
+#g-ldr .ldall button{width:100%;margin:0;padding:11px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:700 .72rem/1 var(--body);text-transform:uppercase;letter-spacing:.06em;cursor:pointer;transition:border-color .2s,color .2s,transform .2s,opacity .2s}
+@media (hover:hover){#g-ldr .ldall button:hover:not(:disabled){border-color:var(--ink);transform:translateY(-1px)}}
+#g-ldr .ldall button:disabled{opacity:.4;cursor:default}
+
+/* faction key grouped by party */
+.ldkey2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+.ldkey2 section{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:10px 12px}
+.ldkey2 .wide{grid-column:1/-1}
+.ldkey2 h4{margin:0 0 7px;font:700 11px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.ldkey2 ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;font:12px/1.3 var(--mono);color:var(--muted)}
+.ldkey2 .wide ul{flex-direction:row;flex-wrap:wrap;gap:5px 16px}
+.ldkey2 li{display:flex;align-items:center;gap:8px}
+.ldkey2 i{width:12px;height:12px;border-radius:2px;background:var(--fc);flex:none}
+/* Party Leaders is no longer a drop-down: the tiles start straight under the faction key */
+#g-ldr>summary{display:none}
+.ldrcol #g-ldr,#g-ldr.grp{border-top:0;padding-top:0;margin-top:0}
+#g-ldr>.stack,#g-ldr>#leaders{margin-top:0}
+#g-ldr{margin-top:-6px!important}
+/* How-to-Vote Cards: its own headed section, no drop-down */
+#g-htv>summary{display:none}
+.htvhead{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+#g-htv.grp{border-top:0;padding-top:0;margin-top:0}
+/* squared corners to match the rest of the site */
+.ldkey2 section,.ldkey2 i,#leaders>.ldctl,#g-ldr .ldall button,#g-htv .htvall button,#g-htv .htvtab{border-radius:0}
+/* faction key: party headings styled as the city tabs on the map insets */
+.ldkey2 section{position:relative;border:1px solid var(--rule);padding:30px 12px 12px;background:var(--bg)}
+.ldkey2 h4{position:absolute;left:0;top:0;margin:0;background:var(--ink);color:var(--bg);font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:3px 7px}
+.infobox .ibnav{grid-template-columns:64px 1fr 64px}.infobox .ibnav .ibnext{text-align:right;color:var(--ib-link);white-space:nowrap}
+.infobox td.ibmem{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:4px 12px}
+.infobox td.ibmem{white-space:nowrap;padding:4px 8px;gap:6px}.infobox td.ibmem span{white-space:nowrap}.infobox td.ibmem .ibnext{color:var(--ib-link)}
+.infobox tr.ibenrol>th{text-align:left;padding:8px 12px;font-weight:700;width:30%}.infobox tr.ibenrol>td{text-align:right;padding:8px 12px}.infobox tr.ibenrol{border-top:1px solid var(--ib-line)}.infobox tr.ibenrol .lk{color:var(--ib-link)}
+.infobox td.ibmem{display:table-cell;padding:4px 8px}.infobox td.ibmem .ibmemrow{display:flex;justify-content:space-between;align-items:center;gap:6px;white-space:nowrap}
+.infobox .ibnav{width:100%}
+.infobox td.pm{padding:18px 14px 22px;line-height:1.75;font-size:1.05em}.infobox td.pm>b{display:block;margin-bottom:12px;line-height:1.5}.infobox td.pm .lk b,.infobox td.pm b .lk{font-weight:700}
+/* seat legend (i): smaller and black so it stands out less */
+#legend .lgtip .ii{width:13px;height:13px;border-width:1px;border-color:var(--ink);color:var(--ink);font-size:9px}
+#legend .lgtip:hover .ii,#legend .lgtip:focus .ii{background:var(--ink);color:var(--bg)}
+/* Sandbox buttons: one face for all of them — mono, uppercase, same size, spacing and ink colour */
+#mapgo,#map-place,#map-display,#replaybtn,.zoom button,#g-ldr .ldall button,#g-htv .htvall button,.cm-go,.wrap>.mast .mast-nav a,.mast-nav a,.mast-nav .mn-k{font:600 .72rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+#map-place,#map-display,#replaybtn,.zoom button,#g-ldr .ldall button,#g-htv .htvall button{color:var(--ink);min-height:44px;box-sizing:border-box}
+#g-ldr .ldall button:disabled,#g-htv .htvall button:disabled{color:var(--muted)}
+#map-display{padding:0 12px}
+.map-actions #map-display::after,.map-actions #map-display>*{font:inherit}
+.zoom button{font-size:1rem;letter-spacing:0}
+#map-place,#map-display,#replaybtn,.zoom button,#g-ldr .ldall button,#g-htv .htvall button,#mapgo,nav.mast-nav[aria-label="On this page"] a{min-height:40px;box-sizing:border-box}
+nav.mast-nav[aria-label="On this page"] a{display:inline-flex;align-items:center}
+/* Select a Seat (empty state): same space from the top rule to the heading as from the last line to the next rule */
+#seatcard>p.sub:last-child{margin-bottom:0}
+#seatcard{padding-bottom:0}
+#seatcard{margin-bottom:-21px}
+/* replay controls join the same button face; every button centres its content both ways */
+.rspeed button,#rcont,#rskip,#rpause,.rspeed .rpause{font:600 .72rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);min-height:40px;box-sizing:border-box}
+.rspeed button,#rcont,#rskip,#mapgo,#map-display,#replaybtn,.zoom button,#g-ldr .ldall button,#g-htv .htvall button,nav.mast-nav[aria-label="On this page"] a{display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:8px}
+.rspeed button{min-width:40px;padding:0 12px}
+#rcont,#rskip{padding:0 16px}
+#map-place{text-align:center;text-align-last:center}
+.rspeed button.on,.rspeed button[aria-pressed="true"]{color:var(--bg)}
+/* Continue counting + Skip to results: side by side, equal size */
+.rbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rbtns button{width:100%;margin:0;padding:0 8px;white-space:nowrap}
+.rbtns button[hidden]{display:none}
+.rbtns:has(#rcont[hidden]){grid-template-columns:1fr}
+.rbtns{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rbtns button{white-space:normal;line-height:1.25;padding:6px 8px;min-height:44px}
+.rbtns:has(#rcont[hidden]){grid-template-columns:minmax(0,1fr)}
+/* Registered / Turnout: label and figures centred in their halves, middle-aligned */
+.infobox tr.ibenrol>th,.infobox tr.ibenrol>td{text-align:center;vertical-align:middle;width:50%}
+.infobox tr.ibenrol>th{text-align:left;width:32%;padding:8px 10px 8px 12px}
+.infobox tr.ibenrol>td{text-align:center;width:auto;padding:8px 12px 8px 4px}
+.infobox tr.ibenrol>td small{font-size:.88em}
+.infobox tr.ibenrol .up,.infobox tr.ibenrol .dn{font-size:1.3em;line-height:1;vertical-align:-1px}.infobox tr.ibenrol .up{color:#43c456}
+/* infobox: row-label column always shown, two parties per block */
+.infobox .ibblk{border-spacing:6px 0}
+.infobox .ibblk th.rl{width:30%;padding:5px 4px 5px 8px;font-size:inherit;border-top:1px solid var(--ib-line);overflow:visible;vertical-align:middle;line-height:1.3}
+.infobox .ibblk tr.ibpic th.rl,.infobox .ibblk tr.ibbar th.rl{border-top:0}
+.infobox .ibblk td{padding:5px 3px;vertical-align:middle}
+/* two parties per block on phones, three from tablet width up */
+.infobox tr.ibg3{display:none}
+@media (min-width:700px){.infobox tr.ibg2{display:none}.infobox tr.ibg3{display:table-row}}
+/* ── infobox: match the Wikipedia template. No rules between data rows; only the indented rule under the flag and the full-width rule under the members row. ── */
+.infobox{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Lato,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;border:1px solid var(--ib-line);background:var(--ib-bg);color:var(--ib-ink)}
+.infobox tr.ib-sec>td,.infobox .ibwrap{border-top:0}
+.infobox tr.ib-sec>td{padding:3px 8px}
+.infobox tr.ib-sec:has(.ibnav)>td{padding:6px 8px 4px;background:linear-gradient(var(--ib-line),var(--ib-line)) 50% 0/calc(100% - 20px) 2px no-repeat}
+.infobox td.ibmem{border-bottom:1px solid var(--ib-line);padding:6px 8px 6px}
+.infobox .ibblk td,.infobox .ibblk th.rl,.infobox tr.ibenrol,.infobox tr.ibenrol>th,.infobox tr.ibenrol>td{border-top:0}
+.infobox .ibblk td{padding:3px 4px}
+.infobox .ibblk th.rl{padding:3px 4px 3px 6px;font-weight:700;color:var(--ib-ink)}
+.infobox tr.ibenrol>th{padding:4px 10px 4px 8px}.infobox tr.ibenrol>td{padding:4px 8px 4px 4px}
+.infobox tr.ibpic td{padding:6px 0 0}
+.infobox .ibtitle{font-size:1.2em}
+.infobox td.pm{border-top:1px solid var(--ib-line);padding:10px 8px 12px}
+.infobox .lk,.infobox a{color:var(--ib-link)}
+.infobox .up{color:#14866d}.infobox .dn{color:#d33}
+/* Download infobox button: shared button face */
+.ibdl{display:flex;align-items:center;justify-content:center;width:100%;min-height:40px;margin-top:8px;box-sizing:border-box;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 .72rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;border-radius:0}
+.ibdl:disabled{color:var(--muted);cursor:default}
+@media (hover:hover){.ibdl:hover:not(:disabled){border-color:var(--ink)}}
+/* infobox vertical rhythm: every row has the same space above and below its text */
+.infobox tr.ib-sec>td,.infobox .ibblk td,.infobox .ibblk th.rl,.infobox tr.ibenrol>th,.infobox tr.ibenrol>td{padding-top:5px;padding-bottom:5px}
+.infobox tr.ib-sec:has(.ibnav)>td{padding-top:8px}
+.infobox td.ibmem{padding-top:5px;padding-bottom:7px}
+.infobox{line-height:1.4}
+/* infobox rules, as on Wikipedia: 1px, inset 4px from each side, only under the flag, under the members row and above the Prime Minister footer */
+.infobox tr.ib-sec:has(.ibnav)>td{background:linear-gradient(var(--ib-line),var(--ib-line)) 50% 0/calc(100% - 8px) 1px no-repeat}
+.infobox td.ibmem{border-bottom:0;background:linear-gradient(var(--ib-line),var(--ib-line)) 50% 100%/calc(100% - 8px) 1px no-repeat}
+.infobox td.pm{border-top:0;background:linear-gradient(var(--ib-line),var(--ib-line)) 100% 0/calc(100% - 4px) 1px no-repeat}
+.infobox td.pm+td.pm{background-position:0 0}
+.infobox .ibwrap{border-top:0}
+.infobox .stdy{color:#72777d;font-size:.9em}
+/* Registered / Turnout: figures centred over the portrait columns (between the two portraits, or on the middle one of three) */
+.infobox tr.ibenrol>th{width:30%;box-sizing:border-box}
+.infobox tr.ibenrol>td{padding:5px 6px 5px 3px}
+.infobox tr.ibenrol>td{padding:0}
+.infobox .ibenr{display:grid;grid-template-columns:30% minmax(0,1fr);align-items:center;padding:5px 0}
+.infobox .ibenr>b{text-align:left;padding-left:8px;font-weight:700}
+.infobox .ibenr>span{text-align:center;padding:0 6px 0 3px}
+.infobox .ibblk tr.ibbar td{padding-top:0}.infobox .ibblk tr.ibpic td{padding-bottom:0}.infobox .ibblk tr.ibpic .portrait{display:block;margin-bottom:0}
+/* infobox type, as on Wikipedia: mobile (Minerva) system font at 14px; desktop (Vector) sans-serif at 88% of 14px; title 125% bold; nothing inside sets its own size */
+.infobox{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Lato,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5}
+@media (min-width:721px){.infobox{font-family:Arial,"Helvetica Neue",Helvetica,"Liberation Sans",sans-serif;font-size:12.32px}}
+.infobox *:not(.ibtitle):not(.indtxt):not(small){font-size:inherit;font-family:inherit;letter-spacing:normal}
+.infobox th.ibtitle,.infobox .ibtitle{font-size:125%;font-weight:700;line-height:1.5}
+.infobox th.ibsen{font-size:100%;font-weight:700}
+.infobox small{font-size:100%}
+.infobox .pmp{font-size:inherit;color:#54595d}
+.infobox .stdy{font-size:inherit}
+.infobox .ibblk th.rl,.infobox .ibblk td{vertical-align:top}.infobox .ibblk tr.ibpic td{vertical-align:bottom}
+@media (max-width:720px){.infobox .ibblk{border-spacing:2px 0}.infobox .ibblk th.rl{width:21%;padding-left:4px;padding-right:2px}.infobox .ibblk td{padding-left:1px;padding-right:1px}.qf{margin-left:0;margin-right:0}}
+@media (max-width:720px){.infobox .ibenr{grid-template-columns:21% minmax(0,1fr)}}
+/* phones: infobox runs nearly edge to edge, as on Wikipedia mobile */
+@media (max-width:720px){.qf{margin-left:-16px;margin-right:-16px;width:auto;max-width:none}.infobox .ibblk th.rl{width:24%}.infobox .ibenr{grid-template-columns:24% minmax(0,1fr)}}
+/* the infobox sizes itself as on Wikipedia: natural width on wide screens, full width on phones */
+@media (min-width:721px){.qf{width:auto;max-width:100%}.qf table.wpib{width:auto}}
+.qf .ibdl{margin-top:6px}
+/* Download infobox: the shared button face (beats the older .qf button rule) */
+.qf .ibdl{display:flex;align-items:center;justify-content:center;width:100%;min-height:40px;margin-top:8px;padding:0 12px;box-sizing:border-box;border:1px solid var(--line);border-radius:0;background:var(--panel);color:var(--ink);font:600 .72rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.qf .ibdl:disabled{color:var(--muted);cursor:default}
+@media (hover:hover){.qf .ibdl:hover:not(:disabled){border-color:var(--ink);transform:translateY(-1px)}}
+/* XYZ News: ABC article furniture — topic line, credit, share row, related topics */
+.news-topic{margin:4px 0 0;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.news-fig .news-cr{color:var(--muted);white-space:nowrap}
+.news-share{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:22px 0 0;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14px;color:var(--muted)}
+.news-share>span:first-child{font-weight:700;color:var(--ink)}
+.news-share .ns-copy{background:none;border:0;padding:0;font:inherit;font-weight:600;color:#0058cc;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.news-share .ns-dis{font-weight:600}
+.news-rel{margin:18px 0 6px}.news-rel h4{margin:0 0 10px;font-size:17px;font-weight:800}
+.news-rel>div{display:flex;flex-wrap:wrap;gap:8px}
+/* ── XYZ News article, laid out to ABC News' own stylesheet (news-web, Dec 2026). Tokens: text #000 / secondary #60646c /
+   accent #10316a / tag #d1e0f5 / tint #ecf2fb / rule 10% black / link #0058cc; dark: #ebebeb / #c9cbcf / #d1e0f5 / #373f4c / #252930.
+   Article margin 1.5rem 1rem; header parts 0.75rem apart; body 16/24 with 1.125rem paragraph margins (1.5rem from 768px). ── */
+article.news{--abc-ink:#000;--abc-sec:#60646c;--abc-acc:#10316a;--abc-tag:#d1e0f5;--abc-tint:#ecf2fb;--abc-line:#0000001a;--abc-link:#0058cc;
+  --abc-sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Roboto","Helvetica Neue",Arial,sans-serif;--abc-serif:"Book Antiqua","Palatino Linotype",Palatino,serif}
+:root[data-theme="dark"] article.news{--abc-ink:#ebebeb;--abc-sec:#c9cbcf;--abc-acc:#d1e0f5;--abc-tag:#373f4c;--abc-tint:#252930;--abc-line:#ffffff1a;--abc-link:#8fbfff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) article.news{--abc-ink:#ebebeb;--abc-sec:#c9cbcf;--abc-acc:#d1e0f5;--abc-tag:#373f4c;--abc-tint:#252930;--abc-line:#ffffff1a;--abc-link:#8fbfff}}
+article.news .news-in{padding:24px 16px 16px;font-family:var(--abc-sans);font-size:16px;line-height:24px;color:var(--abc-ink)}
+/* header: headline, byline, topic, timestamp, 0.75rem apart */
+article.news .news-in .news-h{font-family:var(--abc-serif);font-weight:700;font-size:24px;line-height:1.25;letter-spacing:0;margin:0 0 12px;color:var(--abc-ink)}
+article.news .news-in .news-by{display:block;font-size:12px;line-height:20px;margin:0 0 12px;color:var(--abc-ink)}
+article.news .news-in .news-by b{font-weight:700;color:var(--abc-acc)}
+article.news .news-in .news-topic{display:block;margin:0 0 12px}
+article.news .news-in .news-tag{display:inline-flex;align-items:center;min-height:24px;padding:4px 12px;border-radius:999px;background:var(--abc-tag);color:var(--abc-acc);font:700 14px/1.25 var(--abc-sans)}
+article.news .news-in .news-time{font-size:12px;line-height:20px;letter-spacing:.03125rem;font-weight:700;color:var(--abc-acc);margin:0 0 16px}
+article.news .news-in .news-time b{font-weight:700;color:inherit}
+/* lead image: picture, then caption 0.5rem below; 1rem to the summary */
+article.news .news-in .news-fig{margin:0 0 16px}
+article.news .news-in .news-fig figcaption{font-size:12px;line-height:20px;padding:8px 0 0;border:0;color:var(--abc-ink)}
+article.news .news-in .news-fig .news-cr{color:inherit;white-space:normal}
+/* In short: tinted panel, small accent headings, plain paragraphs */
+article.news .news-in .news-short{background:var(--abc-tint);color:var(--abc-ink);border-radius:12px;padding:16px;margin:0 0 24px}
+article.news .news-in .news-short h4.ns-h{font-size:16px;line-height:1.5;font-weight:700;color:var(--abc-acc);margin:0 0 8px}
+article.news .news-in .news-short h4.ns-h:not(:first-child){margin-top:24px}
+article.news .news-in .news-short p{margin:8px 0 0;font-size:16px;line-height:24px}article.news .news-in .news-short .ns-h+p{margin-top:0}
+/* body */
+article.news .news-in .news-p{font-size:16px;line-height:24px;margin:0 0 18px;color:var(--abc-ink)}
+article.news .news-in .news-sub{font-family:var(--abc-sans);font-weight:700;font-size:20px;line-height:24px;margin:24px 0 16px;color:var(--abc-ink)}
+article.news .news-in .news-share{border-color:var(--abc-line)}article.news .news-in .news-share .ns-copy{color:var(--abc-link)}
+article.news .news-in .news-rel h4{font-size:16px;line-height:24px;font-weight:700}
+@media (min-width:34em){article.news .news-in .news-short{padding:24px}}
+@media (min-width:48em){
+  article.news .news-in{padding:32px 32px 16px}
+  article.news .news-in .news-h{font-size:32px;line-height:40px}
+  article.news .news-in .news-short h4.ns-h{font-size:20px}
+  article.news .news-in .news-p{margin-bottom:24px}
+  article.news .news-in .news-sub{font-size:32px;line-height:40px}
+}
+article.news .news-in .news-topic>span:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:root article.news .news-in .news-short{background:var(--abc-tint);color:var(--abc-ink)}
+article.news .news-in .news-short h4.ns-h,article.news .news-in .news-short p{font-family:var(--abc-sans)}
+:root article.news .news-in .news-short p{font-size:16px;line-height:24px;margin:8px 0 0}:root article.news .news-in .news-short h4.ns-h+p{margin-top:0}
+/* ── Seat cards in the news report (closest seats, swings), styled to ABC's Victorian results page (Electorate, GainRetain,
+   SwingDial, RadioPill): 1px 10%-black border, 0.75rem radius, 1rem padding (1.5rem from 34em); name 1.2rem/600; state 0.75rem
+   utility grey #484b51; result badge 0.75rem/600 uppercase, 1.5rem tall, 0.5rem radius, party fill; "from" badge on the held
+   party's light tint; dial label 0.75rem utility; counted line 0.75rem; switch pills 1px 70%-black border, light fill when on. ── */
+article.news{--abc-util:#484b51;--abc-track:hsl(0,0%,90%);--abc-pill-on:#e7eaf0;--abc-pill-line:#000000b2}
+:root[data-theme="dark"] article.news{--abc-util:#c9cbcf;--abc-track:#3a3d42;--abc-pill-on:#373f4c;--abc-pill-line:#ffffffb2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) article.news{--abc-util:#c9cbcf;--abc-track:#3a3d42;--abc-pill-on:#373f4c;--abc-pill-line:#ffffffb2}}
+article.news .news-in .cs-tabs{gap:8px;padding:4px 2px 12px}
+article.news .news-in .cs-deck .cs-tab{border:1px solid var(--abc-pill-line)!important;border-radius:9999px!important;background:transparent;color:var(--abc-ink);padding:6px 16px;min-height:44px}
+article.news .news-in .cs-deck .cs-tab.on{background:var(--abc-pill-on);color:var(--abc-ink)}
+article.news .news-in .cs-tab b{font:700 14px/1.25 var(--abc-sans)}article.news .news-in .cs-tab small{font:400 12px/1.4 var(--abc-sans);color:var(--abc-util)}
+article.news .news-in .cs-tab.on small{color:var(--abc-util)}
+:root article.news .news-in .closecard.cs-news .cs-card,:root article.news .news-in .cs-card{border:1px solid var(--abc-line);border-radius:12px;background:transparent;color:var(--abc-ink);padding:16px;gap:12px;font-family:var(--abc-sans)}
+@media (min-width:34em){:root article.news .news-in .closecard.cs-news .cs-card,:root article.news .news-in .cs-card{padding:16px 24px}}
+article.news .news-in .cs-top{align-items:center;gap:12px}
+article.news .news-in .cs-card h3{font:600 1.2rem/1.25 var(--abc-sans);color:var(--abc-ink);margin:0 0 6px}
+article.news .news-in .cs-card h3 small{font-size:.75rem;font-weight:400;color:var(--abc-util);margin-left:8px}
+article.news .news-in .cs-pills{gap:8px;flex-wrap:wrap}
+article.news .news-in .cs-pills span{font:600 .75rem/1.5rem var(--abc-sans);text-transform:uppercase;letter-spacing:0;padding:0 8px;border-radius:8px;color:#fff}
+article.news .news-in .cs-pills .from{background:color-mix(in srgb,var(--c) 22%,#fff);color:#000}
+:root[data-theme="dark"] article.news .news-in .cs-pills .from{background:color-mix(in srgb,var(--c) 40%,#1a1a1a);color:#ebebeb}
+article.news .news-in .cs-dial{width:35%;max-width:132px;gap:2px;color:var(--abc-util)}
+article.news .news-in .cs-dial svg{width:64px;height:auto}
+article.news .news-in .cs-dial svg path:first-child{stroke:var(--abc-track)}
+article.news .news-in .cs-dial span{font:400 .75rem/1.5 var(--abc-sans);letter-spacing:.0313rem;color:var(--abc-util)}
+article.news .news-in .cs-ct{font:400 .75rem/2rem var(--abc-sans);color:var(--abc-util);margin:0}
+article.news .news-in .cs-card h4{font:700 1rem/1.5 var(--abc-sans);color:var(--abc-ink)}
+article.news .news-in .cs-card ul{font:400 .875rem/1.5 var(--abc-sans);color:var(--abc-ink)}
+article.news .news-in .cs-card li::marker{color:var(--abc-ink)}
+article.news .news-in .cs-proj{background:var(--abc-tint);color:var(--abc-acc);border-radius:9999px}
+article.news .news-in .cs-names span{font-family:var(--abc-sans)}article.news .news-in .cs-names b{color:var(--abc-ink)}
+article.news .news-in .cs-card .num{font-family:var(--abc-sans);color:var(--abc-ink)}
+article.news .news-in .cs-deck .cs-arw{background:transparent;border:1px solid var(--abc-pill-line);color:var(--abc-ink)}
+article.news .news-in .cs-dots i{background:var(--abc-track)}article.news .news-in .cs-dots i.on{background:var(--abc-acc)}
+article.news .news-in .cs-pos{color:var(--abc-util);font-family:var(--abc-sans)}
+article.news .news-in .cs-more{color:var(--abc-link)}
+/* embedded panels in the news report (results, closest seats, states, swings, timeline): ABC RelatedCard — surface tint,
+   1.5rem radius, 1.5rem × 1rem padding, heading 1.125rem/1.5rem serif bold; kicker as ABC's small accent label */
+:root article.news .news-in .mcard{background:var(--abc-tint);border:0;border-radius:24px;padding:24px 16px;color:var(--abc-ink);box-shadow:none}
+article.news .news-in .mcard .mkick{font:700 12px/20px var(--abc-sans);letter-spacing:.03125rem;text-transform:uppercase;color:var(--abc-acc);margin:0 0 4px}
+article.news .news-in .mcard .mh{font:700 1.125rem/1.5rem var(--abc-serif);color:var(--abc-ink);border:0;padding:0;margin:0 0 16px}
+:root article.news .news-in .closecard.cs-news .cs-card,:root article.news .news-in .mcard .cs-card{background:var(--panel)}
+
+/* sweep: iOS must not inflate small text; the top of the article follows ABC's measured rhythm
+   (headline, 12px gap, byline row, 14px gap, 32px topic pill, 13px gaps, time row, figure) */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+article.news .news-in .news-by{line-height:24px;margin:0 0 14px}
+article.news .news-in .news-topic{margin:0 0 13px}
+article.news .news-in .news-tag{min-height:32px;padding:4px 12px;margin-left:2px;font:700 14px/24px var(--abc-sans)}
+article.news .news-in .news-time{line-height:24px;margin:0 0 13px}
+
+/* sweep: every card, quote, share row and related block sits 24px from the text above and below it;
+   section headings sit 25px below the previous block and 16px above their text (ABC's measured values) */
+:root article.news .news-in .mcard,:root article.news .news-in .news-pq,:root article.news .news-in>.more,:root article.news .news-in .news-short{margin-top:24px;margin-bottom:24px}
+:root article.news .news-in .news-short{margin-top:0}
+article.news .news-in .news-sub{margin:25px 0 16px}
+article.news .news-in .news-share,article.news .news-in .news-rel{margin-top:24px;margin-bottom:0}
+article.news .news-in .news-note{margin-top:18px}
+:root article.news .news-in>.more{margin-top:24px!important}
+.news .news-tabs{margin-bottom:13px}
+:root article.news .news-in>.more{margin-bottom:24px!important}
+/* type taken from the ABC article's own CSS: byline 12/20 with 0.5px tracking, "Posted" regular and the date bold
+   (12px phone, 14px desktop, no tracking), topic pill 14/17.5 bold, notes 12/20 */
+article.news .news-in .news-by{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 0;margin:0 0 14px}
+article.news .news-in .news-by b{letter-spacing:.5px}
+article.news .news-in .news-tag{font:700 14px/17.5px var(--abc-sans);letter-spacing:0}
+article.news .news-in .news-time{font-size:12px;line-height:24px;font-weight:400;letter-spacing:0;margin:0 0 13px}
+article.news .news-in .news-time b{font-weight:700;letter-spacing:0}
+article.news .news-in .news-note{font-size:12px;line-height:20px}
+@media (min-width:48em){article.news .news-in .news-time{font-size:14px;font-weight:700}}
+:root .news .news-tabs{margin-bottom:13px}
+/* swings card party tabs: full pills filled with the party colour */
+:root article.news .news-in .sw-deck .cs-tab{border-radius:30px!important;padding:6px 8px 5px;min-height:0;background:var(--pc,var(--panel));border:2px solid var(--pc,var(--line))!important;color:#fff}
+:root article.news .news-in .sw-deck .cs-tab small,:root article.news .news-in .sw-deck .cs-tab b{color:#fff}
+:root article.news .news-in .sw-deck .cs-tab .ldlogo{background:transparent!important}
+:root article.news .news-in .sw-deck .cs-tab:not(.on){opacity:.82}
+:root article.news .news-in .sw-deck .cs-tab.on{opacity:1;box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--pc)!important}
+/* infobox on desktop: a Wikipedia-style box at the right of the article, not the full page width (portraits were huge) */
+@media (min-width:721px){.qf{width:500px;max-width:100%;margin:0 0 14px 22px}.qf table.wpib{width:100%}}
+@media (min-width:721px) and (max-width:999px){.qf{float:none;margin:0 auto 14px}}
+/* desktop: a wider controls column so the how-to-vote cards aren't squeezed */
+@media (min-width:1100px){.main{grid-template-columns:minmax(0,410px) minmax(0,1fr);gap:36px}.ldrcol #htv{max-width:410px}.ldrcol .htvbar{gap:8px}.ldrcol .htvtab{flex:1 1 0}}
+/* round 2: slimmer infobox (smaller portraits), roomier how-to-vote column */
+@media (min-width:721px){.qf{width:420px}}
+@media (min-width:1100px){.main{grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:36px}.ldrcol #htv{width:341px;max-width:100%;margin-inline:auto}}
+@media (min-width:721px){.qf{width:460px}.qf .wpib .portrait{min-width:0}}
+.ccpair .sankey{max-width:640px}.ccpair>.bars+.bars,.ccpair>.dopreal{margin-top:22px}
+
+.qf .seatbox{margin-top:12px}
+.qf .seatbox .wpic .portrait img[data-logo]{padding:34px 22px}
+/* List of prime ministers of Australia, after the Wikipedia table */
+.pmlist{clear:both;margin:28px 0 8px;color:#202122;font:14px/1.6 sans-serif}
+.pmlist .pmh{font:400 1.5em/1.3 "Linux Libertine","Georgia","Times",serif;margin:0 0 10px;padding:0 0 3px;border-bottom:1px solid #a2a9b1;color:#000}
+.pmlist .pmscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pmlist table.wikitable{background-color:#f8f9fa;color:#202122;margin:1em 0;border:1px solid #a2a9b1;border-collapse:collapse;font-size:14px;text-align:center}
+.pmlist table.wikitable>*>tr>th,.pmlist table.wikitable>*>tr>td{border:1px solid #a2a9b1;padding:.2em .4em}
+.pmlist table.wikitable>*>tr>th{background-color:#eaecf0;color:#202122;text-align:center;font-weight:700}
+.pmlist table.wikitable>*>tr>th[style*="background:#"]{padding:0;width:5px}
+.pmlist table.wikitable a{color:#0645ad;text-decoration:none}
+.pmlist table.wikitable a:hover{text-decoration:underline}
+.pmlist table.wikitable img{display:block;margin:0 auto;max-width:none;vertical-align:middle}
+.pmlist table.wikitable sup.reference{font-size:80%;line-height:1;vertical-align:super}
+.pmlist table.wikitable sup.reference a{color:#0645ad}
+.pmlist table.wikitable th,.pmlist table.wikitable td{font:14px/1.6 sans-serif;letter-spacing:normal;text-transform:none;color:#202122}
+.pmlist table.wikitable th{font-weight:700}
+.pmlist table.wikitable th abbr{text-decoration:underline dotted;cursor:help;border:0}
+.pmlist table.wikitable td a,.pmlist table.wikitable td sup a{color:#0645ad}
+.pmlist table.wikitable{width:auto;background:#f8f9fa;box-shadow:none}
+.pmlist table.wikitable tbody tr:hover{background:transparent}
+/* PM list: seats bar + coalition colour line (after the Mock Elections Wiki table) */
+.pmlist table.wikitable>*>tr>th[style*="gradient"]{padding:0;width:5px}
+.pmlist table.wikitable table.pmbar{width:100%;min-width:130px;table-layout:fixed;border-collapse:collapse;border:1px solid #ccc;margin:0 0 2px;background:none}
+.pmlist table.wikitable table.pmbar td{padding:0;border:0;height:22px;font:12px/22px sans-serif;text-align:center;overflow:hidden;white-space:nowrap}
+.pmlist table.wikitable td:has(>table.pmbar){min-width:140px}
+.pmlist table.wikitable .mw-default-size img{width:100px;height:133px;object-fit:cover;object-position:top;max-width:none}
+.pmlist table.wikitable .mw-default-size.dp img{width:70px;height:93px}
+.pmlist table.wikitable svg.pmbar{display:block;width:100%;min-width:150px;height:auto;margin:0 0 2px;overflow:visible}
+.pmlist table.wikitable .pmico{height:1.1em;width:auto;max-width:none;display:inline-block;vertical-align:-.3em;margin:0 0 0 .2em}
+.pmlist table.wikitable .pmico.pmbx{display:inline-flex;align-items:center;justify-content:center;width:1.1em;height:1.1em;padding:0;box-sizing:border-box;vertical-align:-.22em}
+.pmlist table.wikitable .pmico.pmbx img{width:100%;height:100%;display:block;margin:0;object-fit:contain}
+.pmlist table.wikitable .pmflag{height:.85em;width:auto;max-width:none;display:inline-block;vertical-align:-.05em;margin:0 0 0 .2em;border:1px solid rgba(0,0,0,.15)}
+
+/* side panel: infobox and prime-minister list slide in from the right; the news report takes the full width */
+body .qf,body .pmlist{position:fixed!important;top:0;right:0;bottom:0;z-index:60;float:none!important;clear:none;margin:0!important;box-sizing:border-box;overflow:auto;background:#fff;box-shadow:-6px 0 24px rgba(0,0,0,.22);padding:16px 14px 40px;transform:translateX(100%);visibility:hidden;transition:transform .25s ease,visibility 0s linear .25s;-webkit-overflow-scrolling:touch}
+body .qf{width:min(540px,100vw)!important;max-width:100vw!important}
+body .pmlist{width:min(1400px,100vw)}
+body.sp-ib .qf,body.sp-pm .pmlist{transform:none;visibility:visible;transition:transform .25s ease}
+body .qf>summary{display:none!important}
+.sptabs{position:fixed;right:0;top:min(132px,16vh);z-index:61;display:flex;flex-direction:column;gap:4px;transition:transform .25s ease}
+.sptabs button{writing-mode:vertical-rl;width:36px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:16px 0 14px;border:1px solid #a2a9b1;border-right:0;border-radius:2px 0 0 2px;background:#f8f9fa;color:#36c;font:14px/1 -apple-system,"Segoe UI","Helvetica Neue",Arial,sans-serif;letter-spacing:.2px;cursor:pointer;box-shadow:-1px 1px 3px rgba(0,0,0,.18);border-left:3px solid #36c}
+.sptabs button:hover{background:#fff;color:#447ff5}
+.sptabs button[aria-pressed=true]{background:#fff;color:#202122;font-weight:700;border-left-color:#202122;box-shadow:none;margin-right:-1px;position:relative;z-index:1}
+.sptabs button[hidden]{display:none}
+.spclose{position:fixed;top:8px;right:10px;z-index:62;width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid #a2a9b1;border-radius:2px;background:#f8f9fa;color:#54595d;font:0/0 Arial;cursor:pointer}
+.spclose::before,.spclose::after{content:'';position:absolute;left:50%;top:50%;width:16px;height:2px;margin:-1px 0 0 -8px;background:currentColor;transform:rotate(45deg)}
+.spclose::after{transform:rotate(-45deg)}
+.spclose:hover{background:#fff;color:#202122}
+body.sp-ib .sptabs{transform:translateX(calc(-1*min(540px,100vw)))}
+body.sp-pm .sptabs{transform:translateX(calc(-1*min(1400px,100vw)))}
+@media (max-width:720px){
+ body.sp-ib .sptabs,body.sp-pm .sptabs{right:0;left:0;top:auto;bottom:0;transform:none;flex-direction:row;gap:0;transition:none;background:#f8f9fa;border-top:1px solid #a2a9b1}
+ body.sp-ib .sptabs button,body.sp-pm .sptabs button{writing-mode:horizontal-tb;flex:1;width:auto;padding:12px 6px;border:0;border-top:3px solid #36c;border-radius:0;box-shadow:none}
+ body.sp-ib .sptabs button[aria-pressed=true],body.sp-pm .sptabs button[aria-pressed=true]{border-top-color:#202122;margin:0}
+ body.sp-ib .qf,body.sp-pm .pmlist{bottom:46px}
+ body.sp-ib .sptabs,body.sp-pm .sptabs{z-index:63}
+}
+.spclose[hidden]{display:none}
+
+/* the news report keeps an ABC-style reading column: widgets up to 880px, running text about 680px */
+@media (min-width:900px){
+  #article article.news{max-width:880px;margin-left:auto;margin-right:auto}
+  article.news .news-in>.news-p,article.news .news-in>.news-sub,article.news .news-in>.news-pq,article.news .news-in>.news-note,article.news .news-in>.news-short,article.news .news-in>.news-by,article.news .news-in>.news-topic,article.news .news-in>.news-time{max-width:680px}
+}
+.pmlist .pmdl{float:right;margin:2px 44px 0 0;padding:6px 12px;border:1px solid #a2a9b1;border-radius:2px;background:#f8f9fa;color:#36c;font:600 13px -apple-system,"Segoe UI",Arial,sans-serif;cursor:pointer}
+.pmlist .pmdl:hover{background:#fff}.pmlist .pmdl:disabled{color:#72777d;cursor:default}
+.pmshot .pmdl{display:none}
