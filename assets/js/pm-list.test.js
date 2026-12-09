@@ -247,7 +247,19 @@ test('Historical recreations (2019, 2022, 2025) render valid table geometry and 
       pt: null,
       dep: '',
     });
-    assertTableGeometry(html);
+    const hGrid = assertTableGeometry(html);
+    for (let r = 3; r < hGrid.length; r++) {
+      if (hGrid[r][6] !== hGrid[r - 1][6]) {
+        const curK = hGrid[r][6].attrs.match(/background:([^;]+)/)?.[1] + '|' + hGrid[r][7].html;
+        const prevK = hGrid[r - 1][6].attrs.match(/background:([^;]+)/)?.[1] + '|' + hGrid[r - 1][7].html;
+        assert.notEqual(curK, prevK, `historical ${c.historicalYear} (${c.name}) unmerged PM party at row=${r}: ${curK}`);
+      }
+      if (hGrid[r][13] !== hGrid[r - 1][13]) {
+        const curDK = hGrid[r][13].attrs.match(/background:([^;]+)/)?.[1] + '|' + hGrid[r][14].html;
+        const prevDK = hGrid[r - 1][13].attrs.match(/background:([^;]+)/)?.[1] + '|' + hGrid[r - 1][14].html;
+        assert.notEqual(curDK, prevDK, `historical ${c.historicalYear} (${c.name}) unmerged Deputy party at row=${r}: ${curDK}`);
+      }
+    }
     assert.doesNotMatch(html, />-\d+<\/span>|2028|2031|2034|undefined|NaN/);
     assert.doesNotMatch(html, /— \(<a[^>]+>45th<\/a>\)/);
     if (c.historicalYear <= 2022) assert.doesNotMatch(html, /Charles III/);
@@ -746,12 +758,17 @@ test('Party column merges across consecutive identical PMs, Incumbent tracks 10y
       const grid = assertTableGeometry(html);
       assert.doesNotMatch(html, /MP for —|Division_of_—|undefined|NaN|\(b\. 0\)|>-\d+<\/span>/);
 
-      // 1. Every PM row from Albanese onward (row 5+) merges adjacent identical Party swatch+label cells
-      for (let r = 6; r < grid.length; r++) {
+      // 1. Every PM and Deputy PM row from Turnbull onward (row 2+) merges adjacent identical Party swatch+label cells
+      for (let r = 3; r < grid.length; r++) {
         if (grid[r][6] !== grid[r - 1][6]) {
           const curK = grid[r][6].attrs.match(/background:([^;]+)/)?.[1] + '|' + grid[r][7].html;
           const prevK = grid[r - 1][6].attrs.match(/background:([^;]+)/)?.[1] + '|' + grid[r - 1][7].html;
-          assert.notEqual(curK, prevK, `unmerged adjacent identical party cell at row=${r} seed=${seed} (${cfg.name}): ${curK}`);
+          assert.notEqual(curK, prevK, `unmerged adjacent identical PM party cell at row=${r} seed=${seed} (${cfg.name}): ${curK}`);
+        }
+        if (grid[r][13] !== grid[r - 1][13]) {
+          const curDK = grid[r][13].attrs.match(/background:([^;]+)/)?.[1] + '|' + grid[r][14].html;
+          const prevDK = grid[r - 1][13].attrs.match(/background:([^;]+)/)?.[1] + '|' + grid[r - 1][14].html;
+          assert.notEqual(curDK, prevDK, `unmerged adjacent identical Deputy party cell at row=${r} seed=${seed} (${cfg.name}): ${curDK}`);
         }
       }
 
