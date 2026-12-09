@@ -205,7 +205,7 @@ test('selecting Labor splits independently randomises both leaders from their cu
     const state={laborSplit:0,ldr:{Labor:'Anthony Albanese',DemocraticLabor:'Richard Marles',Coalition:'Angus Taylor'},d:[0,0,0,0,0]};
     vm.runInNewContext('((s)=>{'+body+'})(state)',{state,DATA:d,FAC:fac,CABINET,Math:math});
     assert.equal(state.ldr.Labor,left[l].name);assert.equal(state.ldr.DemocraticLabor,right[r].name);
-    assert.equal(state.laborSplit,1);assert.equal(state.ldr.Coalition,'Angus Taylor');assert.deepEqual(state.d,[0,0,0,0,0]);
+    assert.equal(state.laborSplit,1);assert.equal(state.ev['Election timing'],'Snap election (March 2027)');assert.equal(state.ldr.Coalition,'Angus Taylor');assert.deepEqual(state.d,[0,0,0,0,0]);
     selectedLeft.add(state.ldr.Labor);selectedRight.add(state.ldr.DemocraticLabor);
   }
   assert.equal(selectedLeft.size,left.length);assert.equal(selectedRight.size,right.length);

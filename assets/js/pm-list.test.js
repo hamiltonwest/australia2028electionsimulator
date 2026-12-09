@@ -1184,3 +1184,156 @@ test('Labor Split renders pre-2028 splintering (#E03A40 -> #ef7d84 pmbx supporte
     }
   }
 });
+
+test('Labor Split snap election places the leadership spill 40 days before the March 2027 election in both infobox and PM list', () => {
+  const { ctx, render, DLPI } = loadContext();
+  const appCode = fs.readFileSync(require.resolve('./app'), 'utf8');
+  assert.match(appCode, /s\.ev\['Election timing'\]='Snap election \(March 2027\)'/);
+  assert.match(appCode, /const laborSplitDate=\(\)=>\{const d=new Date\(elDate\(\)\);d\.setDate\(d\.getDate\(\)-40\)/);
+  assert.match(appCode, /if\(isLaborSplit\(\)&&\(j===0\|\|j===DLPI\)\)return laborSplitDate\(\)\.toLocaleDateString\('en-AU'/);
+
+  const eDate = new Date(2027, 2, 20);
+  const spillDate = new Date(2027, 1, 8);
+  ctx.RUNNO = 7;
+  const html = render({
+    name: 'Angus Taylor',
+    real: true,
+    g: 1,
+    nat: false,
+    seat: 'Hume',
+    st: 'NSW',
+    chamber: 'mp',
+    date: eDate,
+    historicalYear: 0,
+    split: false,
+    laborSplit: true,
+    dlpG: DLPI,
+    splitOther: 12,
+    splitLeftLdr: 'Tanya Plibersek',
+    splitRightLdr: 'Richard Marles',
+    prePM: { name: 'Tanya Plibersek', real: true, seat: 'Sydney', st: 'NSW', chamber: 'mp', date: spillDate },
+    sc: { a: 82, b: 0 },
+    keep: [],
+    lost: [],
+    pt: null,
+    dep: 'David Littleproud',
+  });
+  const grid = assertTableGeometry(html);
+  const r47 = grid.findIndex((r, idx) => idx >= 2 && />2022<\/a>.*>47th<\/a>/.test(r[8].html));
+  assert.ok(r47 >= 7);
+  assert.match(grid[r47][4].html, /8 February 2027/);
+  const rPre = r47 + 2;
+  assert.match(grid[rPre][2].html, /Tanya Plibersek/);
+  assert.match(grid[rPre][3].html, /8 February 2027/);
+  assert.match(grid[rPre][4].html, /30 March 2027/);
+  assert.match(grid[rPre][5].html, /50.*days/);
+  const rSnap = rPre + 1;
+  assert.match(grid[rSnap][8].html, />2027<\/a>.*>49th<\/a>/);
+});
+
+test('Green Communities Alliance (Greens + Community Strong) preserves chosen leaders, picks coalition partner Deputy PM, and maintains coalition in PM list and infobox', () => {
+  const { ctx, render, P } = loadContext();
+  const csaG = P.findIndex(x => x.ab === 'CSA');
+  assert.ok(csaG >= 4, 'expected CSA party index');
+
+  const appCode = fs.readFileSync(require.resolve('./app'), 'utf8');
+  assert.match(appCode, /greensCSA:!!S\.greensCSA,csaG:GI\('CSA'\),grnLeader:ld\(2\)\|\|'',csaLeader:ld\(GI\('CSA'\)\)\|\|''/);
+  assert.match(appCode, /\(F&&F\.arr==='coalition'&&F\.part>=0\)\?` <span class="pmp">\(coalition with \$\{P\[F\.part\]\.n\}\)<\/span>`/);
+
+  const cases = [
+    {
+      label: 'Greens House PM + CSA House Deputy (2028)',
+      g: 2,
+      name: 'Elizabeth Watson-Brown',
+      seat: 'Ryan',
+      st: 'QLD',
+      chamber: 'mp',
+      scA: 42,
+      ptG: csaG,
+      ptN: 36,
+      dep: 'Monique Ryan',
+      grnLeader: 'Elizabeth Watson-Brown',
+      csaLeader: 'Monique Ryan',
+      expParty: /Greens<\/a>.*with <a[^>]+>Community Strong<\/a>/,
+      expDepSw: '#0fa3b1',
+      expDepName: /Monique Ryan/,
+    },
+    {
+      label: 'Greens Senator PM + David Pocock Deputy (2028)',
+      g: 2,
+      name: 'Larissa Waters',
+      seat: 'Queensland',
+      st: 'QLD',
+      chamber: 'sen',
+      scA: 40,
+      ptG: csaG,
+      ptN: 38,
+      dep: 'David Pocock',
+      grnLeader: 'Larissa Waters',
+      csaLeader: 'David Pocock',
+      expParty: /Greens<\/a>.*with <a[^>]+>Community Strong<\/a>/,
+      expDepSw: '#0fa3b1',
+      expDepName: /David Pocock/,
+    },
+    {
+      label: 'CSA Senator PM (David Pocock) + Greens House Deputy (2028)',
+      g: csaG,
+      name: 'David Pocock',
+      seat: 'Australian Capital Territory',
+      st: 'ACT',
+      chamber: 'sen',
+      scA: 41,
+      ptG: 2,
+      ptN: 37,
+      dep: 'Elizabeth Watson-Brown',
+      grnLeader: 'Elizabeth Watson-Brown',
+      csaLeader: 'David Pocock',
+      expParty: /Community Strong<\/a>.*with <a[^>]+>Greens<\/a>/,
+      expDepSw: '#10c25b',
+      expDepName: /Elizabeth Watson-Brown/,
+    },
+  ];
+
+  for (const c of cases) {
+    for (let seed = 1; seed <= 25; seed++) {
+      ctx.RUNNO = seed;
+      const html = render({
+        name: c.name,
+        real: true,
+        g: c.g,
+        nat: false,
+        seat: c.seat,
+        st: c.st,
+        chamber: c.chamber,
+        date: new Date(2028, 4, 20),
+        historicalYear: 0,
+        split: false,
+        greensCSA: true,
+        csaG,
+        grnLeader: c.grnLeader,
+        csaLeader: c.csaLeader,
+        sc: { a: c.scA, b: 0 },
+        keep: [
+          ['Elizabeth Watson-Brown', 2, 'Ryan', 'QLD'],
+          ['Monique Ryan', csaG, 'Kooyong', 'VIC'],
+          ['Allegra Spender', csaG, 'Wentworth', 'NSW'],
+          ['Zali Steggall', csaG, 'Warringah', 'NSW'],
+        ],
+        lost: [],
+        pt: { g: c.ptG, n: c.ptN, co: true },
+        dep: c.dep,
+      });
+      const grid = assertTableGeometry(html);
+      assert.doesNotMatch(html, /undefined|NaN|\(b\. 0\)/, `${c.label} seed=${seed}`);
+      const r28 = grid.findIndex((r, idx) => idx >= 2 && />2028<\/a>.*>49th<\/a>/.test(r[8].html));
+      assert.ok(r28 >= 8, `${c.label} seed=${seed}: expected 2028 row`);
+      assert.ok(grid[r28][2].html.includes(c.name), `${c.label} seed=${seed}: expected PM ${c.name}`);
+      assert.match(grid[r28][7].html, c.expParty, `${c.label} seed=${seed}: expected alliance party cell`);
+      assert.match(grid[r28][9].rawHtml, /<path d="M0\.5 43v4/, `${c.label} seed=${seed}: expected coalition bracket`);
+      assert.match(grid[r28][12].html, c.expDepName, `${c.label} seed=${seed}: expected deputy ${c.expDepName}`);
+      assert.equal((grid[r28][13].attrs.match(/background:(#[0-9a-fA-F]+)/) || [])[1]?.toLowerCase(), c.expDepSw, `${c.label} seed=${seed}: expected deputy swatch ${c.expDepSw}`);
+    }
+  }
+});
+
+
