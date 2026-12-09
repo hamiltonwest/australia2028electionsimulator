@@ -1789,7 +1789,7 @@ function renderArticle(){
           const isC=g===gC&&subs.length>1;
           return `<tr><td class="ibsw" style="background:${scol(g)}"${isC?` rowspan="${subs.length+1}"`:''}></td><td colspan="2">${lk(S2.groups[g].n)}</td><td>${S2.before[g]}</td><td><b>${T[g]}</b></td><td>${wsg(T[g]-S2.before[g])}</td></tr>`
             +(isC?subs.map(k=>`<tr class="ibsub"><td class="ibsw" style="background:${COASUB[k][1]}"></td><td>${lk(COASUB[k][0].replace(/ \(.*\)/,''))}</td><td>${sb[k]}</td><td>${sa[k]}</td><td>${wsg(sa[k]-sb[k])}</td></tr>`).join(''):'');}).join('');})()}</tbody></table></td></tr>`;})()}
-    <tr><td colspan="2" class="wfull"><hr><table class="wpm" role="presentation"><tbody><tr><td class="wpml"><b>${lk('Prime Minister')} before election</b><br><p>${prePM}</p></td><td class="wpmr"><b>Prime Minister after election</b><br><p>${(()=>{const hansonRet=S.ev['One Nation']==='Pauline Hanson retires';const rawN=ld(govP);const pmN=(!S.historicalYear&&govP===3&&!hansonRet&&(rawN==='Pauline Hanson'||rawN==='Barnaby Joyce'||!rawN||rawN==='—'))?'Barnaby Joyce':rawN;return ([0,1,3].includes(govP)||(isLaborSplit()&&govP===DLPI))?lk(pmN):(noL(govP)||pmN==='—'||pmN.startsWith('Collective')?'<i>To be determined</i>':lk(pmN));})()}<br>${govP===1&&!SPLIT?lk('Liberal–National Coalition'):lk(P[govP].n)}${c[govP]>=76?'':labCo28?` <span class="pmp">(coalition with ${P[govP===0?DLPI:0].n})</span>`:(F&&F.arr==='coalition'&&F.part>=0)?` <span class="pmp">(coalition with ${P[F.part].n})</span>`:!(govOv!=null||formOK())?'':` <span class="pmp">(minority deal)</span>`}</p></td></tr></tbody></table></td></tr>
+    <tr><td colspan="2" class="wfull"><hr><table class="wpm" role="presentation"><tbody><tr><td class="wpml"><b>${lk('Prime Minister')} before election</b><br><p>${prePM}</p></td><td class="wpmr"><b>Prime Minister after election</b><br><p>${(()=>{const hansonRet=S.ev['One Nation']==='Pauline Hanson retires';const rawN=ld(govP);const pmN=(!S.historicalYear&&govP===3&&!hansonRet&&(rawN==='Pauline Hanson'||rawN==='Barnaby Joyce'||!rawN||rawN==='—'))?'Barnaby Joyce':rawN;return ([0,1,3].includes(govP)||(isLaborSplit()&&govP===DLPI))?lk(pmN):(noL(govP)||pmN==='—'||pmN.startsWith('Collective')?'<i>To be determined</i>':lk(pmN));})()}<br>${govP===1&&!SPLIT?lk('Liberal–National Coalition'):lk(P[govP].n)}${(()=>{const F=formOK();return c[govP]>=76?'':labCo28?` <span class="pmp">(coalition with ${P[govP===0?DLPI:0].n})</span>`:(F&&F.arr==='coalition'&&F.part>=0)?` <span class="pmp">(coalition with ${P[F.part].n})</span>`:!(govOv!=null||F)?'':` <span class="pmp">(minority deal)</span>`;})()}</p></td></tr></tbody></table></td></tr>
    </tbody></table>
    ${byeBoxesHTML()}
    ${(()=>{const F=formOK(),hansonRet=S.ev['One Nation']==='Pauline Hanson retires',rawN=ld(govP),n=(!S.historicalYear&&govP===3&&!hansonRet&&(rawN==='Pauline Hanson'||rawN==='Barnaby Joyce'||!rawN||rawN==='—'))?'Barnaby Joyce':rawN,ok=n&&n!=='—'&&!n.startsWith('Collective')&&(!noL(govP)||(govP===3&&n==='Barnaby Joyce'));
@@ -3012,7 +3012,7 @@ ${window.LABOR_SPLIT_NEWS.render({counts:c,parties:P,right:DLPI,seats:D.seats,re
   const articleEl = $('article');
   try{window.ibFinish&&window.ibFinish();}catch(e){}
   const ibOld=(()=>{const w=articleEl.querySelector('.wpib');return w?w.cloneNode(true):null;})();
-  const livePanel = REPLAY && articleEl.querySelector('.newsload');
+  const livePanel = REPLAY && articleEl.querySelector('.newsload') && articleEl.querySelector('.qf');
   if (livePanel) {
     {const old=articleEl.querySelector('.qf'),st=old?old.scrollTop:0;old.outerHTML = box;const nq=articleEl.querySelector('.qf');if(nq&&st)nq.scrollTop=st;}
   } else {
@@ -3250,11 +3250,11 @@ let REPLAY=null;
 // "Continue counting" (later days). The news report stays blank until every seat is called; the infobox fills in as seats fall.
 const NIGHT_MS=95000, POST_MS=26000, FEED_MS=1600;
 function liveR(){const R0=REPLAY.R0,cnt=new Array(NG).fill(0);REPLAY.done.forEach(i=>cnt[R0.likely[i]]++);const RR=Object.create(R0);RR.likeCount=cnt;return RR;}
-function liveRender(){if(!REPLAY)return;const R0=REPLAY.R0;R=liveR();try{chamber();article();swingometer();
+function liveRender(){if(!REPLAY)return;const R0=REPLAY.R0,editable=S;R=liveR();if(R0.scenarioState)S=R0.scenarioState;try{chamber();article();swingometer();
     {// odds tiles move from the pre-election chance towards the result as seats are called; a party past 76 is certain
      const c=R.likeCount,f=Math.pow(REPLAY.done.size/150,1.6),cw=c[0]>=76?'A':c[DLPI]>=76?'D':(c[1]+(SPLIT?c[NATI]:0))>=76?'C':null,fin=R0.likeCount,out=fin[0]>=76?'A':fin[DLPI]>=76?'D':(fin[1]+(SPLIT?fin[NATI]:0))>=76?'C':'H',
        pv=k=>cw?(cw===k?1:0):R0['p'+k]*(1-f)+(out===k?1:0)*f;tickTo($('pA'),pct(pv('A')));if(isLaborSplit())tickTo($('pD'),pct(pv('D')));tickTo($('pH'),pct(pv('H')));tickTo($('pC'),pct(pv('C')));}
-    $('legend').innerHTML=ORD.filter(j=>j<5||R0.likeCount[j]>0).map(j=>`<span data-g="${j}" tabindex="0" role="button" aria-pressed="${HLG===j}" class="${HLG===j?'on':''}"><i class="sw" style="background:${col(j)}"></i><span class="lgn">${P[j].n}</span><b class="num">${R.likeCount[j]}</b></span>`).join('');}finally{R=R0;}}
+    $('legend').innerHTML=ORD.filter(j=>j<5||R0.likeCount[j]>0).map(j=>`<span data-g="${j}" tabindex="0" role="button" aria-pressed="${HLG===j}" class="${HLG===j?'on':''}"><i class="sw" style="background:${col(j)}"></i><span class="lgn">${P[j].n}</span><b class="num">${R.likeCount[j]}</b></span>`).join('');}catch(e){console.error(e);}finally{R=R0;S=editable;}}
 // when each seat is called on the night (minutes after midnight AEST): polls close by state, safe seats first, the closest last
 function callPlan(){const CL={NSW:1080,VIC:1080,QLD:1080,TAS:1080,ACT:1080,SA:1110,NT:1110,WA:1200},h=s=>{let x=0;for(const ch of s)x=(x*31+ch.charCodeAt(0))%997;return x/997;},T1=1470;
   return D.seats.map((s,i)=>{const M=seatMargin(i),m=M?M.m:0,hh=h(s.n),h2=h(s.n+'x');
@@ -3369,7 +3369,7 @@ function whatIf(i,x,y){const RP=REPLAY;if(!RP)return;const R0=RP.R0,s=D.seats[i]
 function replayContinue(){const RP=REPLAY;if(!RP||RP.stage!=='paused')return;RP.stage='post';$('rcont').hidden=true;RP.proj=RP.proj||0;
   RP.seg0=RP.tm;RP.seg1=RP.lastAt+5;RP.segMs=ANIM?POST_MS:2500;RP.t0=performance.now();RP.raf=requestAnimationFrame(replayStep);}
 function replayFinish(){const RP=REPLAY;if(!RP)return;$('sbx-skip').disabled=true;$('whatif').hidden=true;cancelAnimationFrame(RP.raf);REPLAY=null;
-  $('replay').hidden=true;$('replaybtn').innerHTML=ICON('play')+' Replay results night';R=RP.R0;render();if(window.APP&&APP.onReplayEnd){try{APP.onReplayEnd();}catch(e){console.error(e);}}}
+  $('replay').hidden=true;$('replaybtn').innerHTML=ICON('play')+' Replay results night';R=RP.R0;const editable=S;if(RP.R0.scenarioState)S=RP.R0.scenarioState;try{render();}finally{S=editable;}if(window.APP&&APP.onReplayEnd){try{APP.onReplayEnd();}catch(e){console.error(e);}}}
 function replaySkip(){replayFinish();}
 function replayStop(){replayFinish();}
 
