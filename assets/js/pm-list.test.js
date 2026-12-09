@@ -1000,7 +1000,7 @@ test('Coalition out of power >=8.5 years (including Albanese years since May 202
   assert.doesNotMatch(row32, /#2E8FD9|#081E42/);
 });
 
-test('Labor Split renders pre-2028 splintering (#E03A40 -> #ef7d84 pmbx supported by #b3202a DLP), reunifies 2028 solo/coalition wins into United Labor (#E03A40), and credits post-2028 wins to United Labor', () => {
+test('Labor Split renders pre-2028 splintering (#E03A40 -> #ef7d84 pmbx 48-seat minority without DLP c&s), reunifies 2028 solo/coalition wins into United Labor (#E03A40), and credits post-2028 wins to United Labor', () => {
   const { ctx, render, DATA, DLPI, fac } = loadContext();
   const appCode = fs.readFileSync(require.resolve('./app'), 'utf8');
   assert.match(appCode, /labCo28=.*c\[0\]\+c\[DLPI\]>=76/);
@@ -1015,10 +1015,10 @@ test('Labor Split renders pre-2028 splintering (#E03A40 -> #ef7d84 pmbx supporte
   const checkPreSplit48 = (splitRow, contextLabel) => {
     assert.equal((splitRow[6].attrs.match(/background:(#[0-9a-fA-F]+)/) || [])[1]?.toLowerCase(), '#ef7d84', `${contextLabel}: expected #ef7d84 swatch`);
     assert.match(splitRow[7].html, /class="pmico pmbx".*?alps\.png/, `${contextLabel}: expected pmbx alps.png`);
-    assert.match(splitRow[7].html, /supported by <a[^>]+>Democratic Labor<\/a> <img[^>]*dlp\.png/, `${contextLabel}: expected supported by Democratic Labor`);
-    assert.match(splitRow[9].rawHtml, /aria-label="94 seats of 150/, `${contextLabel}: expected 48+46=94 bar`);
+    assert.doesNotMatch(splitRow[7].html, /supported by|Democratic Labor|dlp\.png/, `${contextLabel}: expected rump Labor without DLP c&s`);
+    assert.match(splitRow[9].rawHtml, /aria-label="48 seats of 150/, `${contextLabel}: expected 48-seat rump Labor bar`);
     assert.match(splitRow[9].rawHtml, />48</, `${contextLabel}: expected 48 Left Labor seats`);
-    assert.match(splitRow[9].rawHtml, />46</, `${contextLabel}: expected 46 DLP seats`);
+    assert.match(splitRow[9].html, /<i>Minority<\/i>/, `${contextLabel}: expected Minority label without c&s`);
     assert.equal((splitRow[13].attrs.match(/background:(#[0-9a-fA-F]+)/) || [])[1]?.toLowerCase(), '#ef7d84', `${contextLabel}: expected #ef7d84 deputy swatch`);
     const depName = splitRow[12].html.match(/<a[^>]+>([^<]+)<\/a>/)?.[1] || '';
     assert.notEqual(fac[depName], 'LR', `${contextLabel}: pre-2028 Left Labor split deputy must not be LR (${depName})`);
@@ -1227,6 +1227,9 @@ test('Labor Split snap election places the leadership spill 40 days before the M
   assert.match(grid[rPre][3].html, /8 February 2027/);
   assert.match(grid[rPre][4].html, /30 March 2027/);
   assert.match(grid[rPre][5].html, /50.*days/);
+  assert.doesNotMatch(grid[rPre][7].html, /supported by|Democratic Labor/);
+  assert.match(grid[rPre][9].rawHtml, /aria-label="48 seats of 150/);
+  assert.match(grid[rPre][9].html, /<i>Minority<\/i>/);
   const rSnap = rPre + 1;
   assert.match(grid[rSnap][8].html, />2027<\/a>.*>49th<\/a>/);
 });

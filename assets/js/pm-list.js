@@ -902,7 +902,7 @@ window.pmListHTML=function(info){
     if(!Number.isNaN(raw.getTime())&&raw>=minD&&raw<=maxD)return raw;
     const nowD=new Date();nowD.setHours(0,0,0,0);return (nowD>=minD&&nowD<=maxD)?nowD:minD;})():null;
   const preWins=!!(pre&&info.g===0&&info.name===pre.name);
-  const split48Sc=ls?{segs:[[48,COL.plp],[46,COL.dlp]],tot:94,g:0,split,rebrand:'plp',chg:null,pn:46,pg:dlpG,pco:false,prb:null}:null;
+  const split48Sc=ls?{segs:[[48,COL.plp]],tot:48,g:0,split,rebrand:'plp',chg:null,pn:0,pg:-1,pco:false,prb:null}:null;
   const ls28Wins=!hy&&ls&&(info.g===0||isDlpG(info.g));
   let reunPt=null,reunSc=null;
   if(ls28Wins){
