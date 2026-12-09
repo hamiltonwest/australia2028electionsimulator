@@ -1052,7 +1052,7 @@ window.pmListHTML=function(info){
     if(!onNow&&R('ret'+t)<pr){
       const prev=curSc.pn?{g:curSc.pg,n:curSc.pn,co:curSc.pco}:null,bump=isMaj(g)&&curSc.tot<76&&R('mj'+t)<0.65;
       const ownPrev=curSc.tot-(curSc.pn||0);
-      let own=bump?76+Math.round(R('mjn'+t)*14):clamp(ownPrev+Math.round((R('d'+t)-(DYN?0.42:0.5))*16)-(ownPrev>88?Math.round((ownPrev-88)*0.4):0),isMaj(g)?50:25,isMaj(g)?104:60);
+      let own=bump?76+Math.round(R('mjn'+t)*12):clamp(ownPrev+Math.round((R('d'+t)-(DYN?0.44:0.5))*14)-(ownPrev>85?Math.round((ownPrev-85)*0.45):0),isMaj(g)?50:25,isMaj(g)?96:60);
       let part=null;
       const keepRb=(cur&&cur.rebrand)?cur.rebrand:(ls&&g===0?'ulp':null);
       if(g===2||(gca&&isCsaG(g))){
@@ -1112,14 +1112,14 @@ window.pmListHTML=function(info){
         }
       }else{
         let messy=curSc.tot<76||(curSc.pn&&!curSc.pco),hung=R('hg'+t)<(messy?.5:1)*((g2===0||isDlpG(g2))?.04:.1);
-        own=(isMaj(g2)&&messy?Math.round(2+R('bs'+t)*4):0)+(isMaj(g2)?Math.round((hung?71:((g2===0||isDlpG(g2))?76:72))+R('nt2'+t)*(hung?5:((g2===0||isDlpG(g2))?22:28))):Math.round(58+R('nt2'+t)*14));
+        own=isMaj(g2)?Math.min(96,(messy?Math.round(1+R('bs'+t)*3):0)+(hung?Math.round(71+R('nt2'+t)*5):Math.round(76+Math.pow(R('nt2'+t),1.35)*19))):Math.round(58+R('nt2'+t)*14);
       }
       const nextYr=nextE.getFullYear()+1;
       const isCoalForce=(nextRebrand==='lnp'||nextRebrand==='uap');
       const np=Object.assign(gen(t+1,g2,(g2===0&&!alb)||isDlpG(g2)?YOUNG:null,nextYr,isCoalForce,nextRebrand),{no:32+plan.length,start:addD(nextE,10),end:null,els:[]});
       if(nextRebrand)np.rebrand=nextRebrand;
       if(g2!==2&&!(gca&&isCsaG(g2))){
-        if(isMaj(np.g)&&dom>0&&R('wp'+t)<.15+.35*dom)own=Math.round(88+R('wps'+t)*16);
+        if(isMaj(np.g)&&dom>0&&R('wp'+t)<.15+.35*dom)own=Math.round(86+R('wps'+t)*10);
         part=isMaj(np.g)?partnerFor(np.g,own,t+1,'n'+t,nextRebrand):bigPart(np.g,own,'n'+t);
       }
       const res=build(np.g,np.nat,own,'n'+t,part,nextRebrand);res.chg=res.tot-(lastTot[np.g]||(40+Math.round(R('lt'+t)*14)));
