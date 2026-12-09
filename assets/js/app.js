@@ -1892,6 +1892,13 @@ function renderArticle(){
            if(ll&&ll!==n&&ll!=='—'&&isParlAlive(ll,NATI))return ll;
            const m=mates[1];return m&&m!==n&&isParlAlive(m,NATI)?m:'';
          }
+         if(govP===2){
+           const isBlockedGrn=nm=>nm==='Jordon Steele-John'||nm==='Jordan Steele-John';
+           const isGrnSenAlive=nm=>{const sr=SENBY[nm];return !isBlockedGrn(nm)&&!!sr&&sr.k==='GRN'&&isParlAlive(nm,2);};
+           for(const m of mates){if(m!==n&&isGrnSenAlive(m))return m;}
+           const altS=SENATE.find(s=>s.k==='GRN'&&s.n!==n&&!isBlockedGrn(s.n)&&isParlAlive(s.n,2));
+           return altS?altS.n:'';
+         }
          const m=mates[0];return m&&m!==n&&isParlAlive(m,govP)?m:'';
        })()};return '';})()}
    <button type="button" class="ibdl" data-ibdl>Download infobox</button>
@@ -2721,7 +2728,7 @@ function renderArticle(){
         const past=[...new Set(DATA.leaders.filter(l=>l.party===pty&&l.sel).map(l=>l.name).concat(BASE.ldr&&BASE.ldr[pty]?[BASE.ldr[pty]]:[]).concat(FORMER[pty]||[]))].filter(x=>x!==(S.ldr||{})[pty]);const ok=DATA.leaders.filter(l=>l.party===pty&&(pty!=='Coalition'||!isNationalsMember(l.name))&&!l.vaultOnly&&!l.scenarioOnly&&l.name!==cur&&!past.includes(l.name)&&!/^No /.test(l.name)&&(/Senat/.test(l.seat||'')||!lostSeat(l.name,j))).sort((x,y)=>(x.rk??99)-(y.rk??99));const okH=ok.filter(l=>!/Senat/.test(l.seat||''));if((c[j]||0)>=5&&okH.length)return okH[0].name;if(ok.length)return ok[0].name;
         const g=j===NATI?NATI:j,mps=D.seats.map((s,i)=>[s,i]).filter(([s,i])=>gOf(s)===g&&R.likely[i]===g&&(HELDBY[s.n]||s.mem)).map(([s])=>HELDBY[s.n]||s.mem);
         const sk=pty==='Labor'?'ALP':pty==='Greens'?'GRN':pty==='One Nation'?'ON':'COA',room=pty==='Nationals'?'N':pty==='Coalition'?'L':null;
-        const sens=SENATE.filter(s=>s.k===sk&&(!room||s.room===room)&&s.n!==cur).filter(s=>{const F=senFate(s);return F.cont||F.hold;}).map(s=>s.n);
+        const sens=SENATE.filter(s=>s.k===sk&&(!room||s.room===room)&&s.n!==cur&&s.n!=='Jordon Steele-John'&&s.n!=='Jordan Steele-John').filter(s=>{const F=senFate(s);return F.cont||F.hold;}).map(s=>s.n);
         const pool=mps.concat(sens).filter(n=>n!==cur&&!past.includes(n)&&(pty!=='Coalition'||!isNationalsMember(n)));if(pool.length)return pool[0];
         // a former leader comes back only when nobody else is left
         const back=(FORMER[pty]||[]).filter(n=>n!==cur&&n!==(S.ldr||{})[pty]&&(pty!=='Coalition'||!isNationalsMember(n))&&!lostSeat(n,j)&&!senLost(n));return back[0]||null;};

@@ -801,6 +801,213 @@ test('Party column merges across consecutive identical PMs, Incumbent tracks 10y
   assert.ok(MON.length === 12 && NATI >= 0);
 });
 
+test('Greens exclude Jordon Steele-John, use equally weighted House MPs/returning 2025 MPs as PM, always appoint a Greens Senator as Deputy PM, cap 1st gov term at <=38 with Labor, and allow 2nd-term solo majority', () => {
+  const { ctx, render } = loadContext();
+  const grnSens = new Set(['David Shoebridge', 'Larissa Waters', 'Sarah Hanson-Young', 'Mehreen Faruqi', 'Penny Allman-Payne', 'Steph Hodgins-May', 'Barbara Pocock', 'Vanessa Bleyer', 'Nick McKim']);
+  const grnHousePool = new Set(['Elizabeth Watson-Brown', 'Adam Bandt', 'Max Chandler-Mather', 'Stephen Bates']);
+  const pmCounts = new Map();
+  let hadSecondWin = false;
+  let hadSecondSoloMajority = false;
+
+  // 1. Greens win 2028 with Senator leader passed in (e.g. David Shoebridge or Jordon Steele-John) -> replaced with Greens House MP; capped at <=38 with Labor; Senator Deputy; can win solo majority on 2nd term
+  for (let seed = 1; seed <= 240; seed++) {
+    ctx.RUNNO = seed;
+    const html = render({
+      name: seed % 2 === 0 ? 'David Shoebridge' : 'Jordon Steele-John',
+      real: true,
+      g: 2,
+      nat: false,
+      seat: 'New South Wales',
+      st: 'NSW',
+      chamber: 'sen',
+      date: new Date(2028, 4, 20),
+      historicalYear: 0,
+      split: false,
+      sc: { a: 45, b: 0 }, // tests that 1st election win is capped at <= 38
+      keep: [['Elizabeth Watson-Brown', 2, 'Ryan', 'QLD']],
+      lost: [],
+      pt: null, // ensures Labor coalition is formed on 1st Greens gov win
+      dep: 'Jordon Steele-John', // must be blocked!
+    });
+    const grid = assertTableGeometry(html);
+    assert.doesNotMatch(html, /Jordon Steele-John|Jordan Steele-John/, `Jordon Steele-John appeared in Greens seed=${seed}`);
+    assert.doesNotMatch(html, /undefined|NaN|\(b\. 0\)/);
+
+    const greensRows = [];
+    for (let r = 5; r < grid.length; r++) {
+      if (/Greens<\/a>/.test(grid[r][7].html.split('<br>')[0])) greensRows.push(r);
+    }
+    assert.ok(greensRows.length >= 1, `expected >=1 Greens PM row in seed=${seed}`);
+
+    // Track 1st Greens election row (index 0) and any 2nd Greens election win row
+    for (let idx = 0; idx < greensRows.length; idx++) {
+      const r = greensRows[idx];
+      const pmNameMatch = grid[r][2].html.match(/<a[^>]+>([^<]+)<\/a>/);
+      const pmName = pmNameMatch ? pmNameMatch[1] : '';
+      assert.ok(grnHousePool.has(pmName), `expected Greens House PM in seed=${seed} row=${r}, got ${pmName}`);
+      if (idx === 0) pmCounts.set(pmName, (pmCounts.get(pmName) || 0) + 1);
+
+      const depNameMatch = grid[r][12].html.match(/<a[^>]+>([^<]+)<\/a>/);
+      const depName = depNameMatch ? depNameMatch[1] : '';
+      assert.ok(grnSens.has(depName), `expected Greens Senator Deputy PM in seed=${seed} row=${r}, got ${depName}`);
+      assert.match(grid[r][12].html, /Senator for <a[^>]+Australian_Senate/, `Deputy ${depName} missing Senator title in seed=${seed}`);
+
+      const barSvg = grid[r][9].rawHtml.replace(/<defs>[\s\S]*?<\/defs>/, '');
+      const grnRectW = Number((barSvg.match(/<rect[^>]*fill="#10[cC]25[bB]"[^>]*\/?>/)?.[0]?.match(/width="(\d+)"/) || [])[1] || 0);
+      if (idx === 0) {
+        assert.ok(grnRectW > 0 && grnRectW <= 38, `1st Greens gov win exceeded 38 MPs: got ${grnRectW} in seed=${seed}`);
+        assert.match(grid[r][7].html, /with <a[^>]+>Labor<\/a>/, `1st Greens gov win must work with Labor in seed=${seed}`);
+      } else {
+        hadSecondWin = true;
+        if (grnRectW >= 76 && !/with |supported by /.test(grid[r][7].html)) hadSecondSoloMajority = true;
+      }
+    }
+  }
+
+  for (const cand of grnHousePool) {
+    const cnt = pmCounts.get(cand) || 0;
+    assert.ok(cnt >= 35 && cnt <= 85, `expected ~equal weight (~60/240) for Greens PM ${cand}, got ${cnt}`);
+  }
+  assert.ok(hadSecondWin, 'expected Greens to win re-election in at least some runs');
+  assert.ok(hadSecondSoloMajority, 'expected Greens to be able to form a solo majority (>=76) on second gov win');
+
+  // 2. Post-2028 Greens government win (starting from Labor 2028) also obeys <=38 + Labor on 1st win & House PM + Senator Deputy
+  let post28GrnCount = 0;
+  for (let seed = 1; seed <= 120; seed++) {
+    ctx.RUNNO = seed;
+    const html = render({
+      name: 'Anthony Albanese',
+      real: true,
+      g: 0,
+      nat: false,
+      seat: 'Grayndler',
+      st: 'NSW',
+      chamber: 'mp',
+      date: new Date(2028, 4, 20),
+      historicalYear: 0,
+      split: false,
+      sc: { a: 78, b: 0 },
+      keep: [['Elizabeth Watson-Brown', 2, 'Ryan', 'QLD']],
+      lost: [],
+      pt: null,
+      dep: 'Richard Marles',
+    });
+    const grid = assertTableGeometry(html);
+    assert.doesNotMatch(html, /Jordon Steele-John|Jordan Steele-John/);
+    let sawFirstGrn = false;
+    for (let r = 5; r < grid.length; r++) {
+      if (!/Greens<\/a>/.test(grid[r][7].html.split('<br>')[0])) continue;
+      post28GrnCount++;
+      const pmName = grid[r][2].html.match(/<a[^>]+>([^<]+)<\/a>/)?.[1] || '';
+      const depName = grid[r][12].html.match(/<a[^>]+>([^<]+)<\/a>/)?.[1] || '';
+      assert.ok(grnHousePool.has(pmName), `post-2028 Greens PM must be House rep, got ${pmName}`);
+      assert.ok(grnSens.has(depName), `post-2028 Greens Deputy must be Senator, got ${depName}`);
+      if (!sawFirstGrn) {
+        sawFirstGrn = true;
+        const barSvg = grid[r][9].rawHtml.replace(/<defs>[\s\S]*?<\/defs>/, '');
+        const grnRectW = Number((barSvg.match(/<rect[^>]*fill="#10[cC]25[bB]"[^>]*\/?>/)?.[0]?.match(/width="(\d+)"/) || [])[1] || 0);
+        assert.ok(grnRectW <= 38, `post-2028 1st Greens win exceeded 38 MPs: got ${grnRectW}`);
+        assert.match(grid[r][7].html, /with <a[^>]+>Labor<\/a>/);
+      }
+    }
+  }
+  assert.ok(post28GrnCount >= 1, 'expected at least one post-2028 Greens government across 120 Labor seeds');
+});
+
+test('Coalition out of power >=8.5 years (including Albanese years since May 2022) can return as unified LNP (#2E8FD9) or reformed UAP (#081E42) with Nationals merged, Liberal PM, and Nationals Deputy', () => {
+  const { ctx, render, DATA } = loadContext();
+  const libs = new Set(DATA.leaders.filter(l => l.party === 'Coalition').map(l => l.name)
+    .concat(DATA.seats.filter(s => s.inc === 'LNP' && !s.nr).map(s => s.mem)));
+  const nats = new Set(DATA.leaders.filter(l => l.party === 'Nationals').map(l => l.name)
+    .concat(DATA.seats.filter(s => s.inc === 'LNP' && s.nr).map(s => s.mem))
+    .concat(['Bridget McKenzie', 'Susan McDonald', 'Ross Cadell']));
+
+  let lnpCount = 0;
+  let uapCount = 0;
+
+  for (const splitMode of [false, true]) {
+    for (let seed = 1; seed <= 120; seed++) {
+      ctx.RUNNO = seed;
+      const html = render({
+        name: 'Anthony Albanese',
+        real: true,
+        g: 0,
+        nat: false,
+        seat: 'Grayndler',
+        st: 'NSW',
+        chamber: 'mp',
+        date: new Date(2028, 4, 20),
+        historicalYear: 0,
+        split: splitMode,
+        sc: { a: 84, b: 0 },
+        keep: [],
+        lost: [],
+        pt: null,
+        dep: 'Richard Marles',
+      });
+      const grid = assertTableGeometry(html);
+      assert.doesNotMatch(html, /undefined|NaN|\(b\. 0\)/);
+
+      for (let r = 5; r < grid.length; r++) {
+        const pColHex = (grid[r][6].attrs.match(/background:(#[0-9a-fA-F]+)/) || [])[1]?.toUpperCase();
+        if (pColHex !== '#2E8FD9' && pColHex !== '#081E42') continue;
+
+        if (pColHex === '#2E8FD9') {
+          lnpCount++;
+          assert.match(grid[r][7].html, /Liberal–National<\/a> <img class="pmico" src="assets\/img\/party-icons\/lnp\.png"/);
+          assert.match(grid[r][14].html, /Liberal–National<\/a> <img class="pmico" src="assets\/img\/party-icons\/lnp\.png"/);
+        } else {
+          uapCount++;
+          assert.match(grid[r][7].html, /United Australia<\/a> <img class="pmico" src="assets\/img\/party-icons\/uap\.png"/);
+          assert.match(grid[r][14].html, /United Australia<\/a> <img class="pmico" src="assets\/img\/party-icons\/uap\.png"/);
+        }
+
+        // Nationals are merged into the unified party (never "with National")
+        assert.doesNotMatch(grid[r][7].html, /with <a[^>]+>National/);
+        assert.doesNotMatch(grid[r][14].html, /with <a[^>]+>Liberal|with <a[^>]+>National/);
+        assert.equal((grid[r][13].attrs.match(/background:(#[0-9a-fA-F]+)/) || [])[1]?.toUpperCase(), pColHex);
+
+        // Seat bar color matches LNP / UAP color with zero Nationals green split bar
+        const barSvg = grid[r][9].rawHtml.replace(/<defs>[\s\S]*?<\/defs>/, '');
+        const firstRectCol = (barSvg.match(/<rect[^>]*fill="(#[0-9a-fA-F]+)"/) || [])[1]?.toUpperCase();
+        assert.equal(firstRectCol, pColHex);
+        assert.doesNotMatch(barSvg, /fill="#006644"/i, 'Nationals green segment should be merged in unified LNP/UAP');
+
+        // PM is always Liberal, Deputy PM is always National
+        const pmName = grid[r][2].html.match(/<a[^>]+>([^<]+)<\/a>/)?.[1] || '';
+        const depName = grid[r][12].html.match(/<a[^>]+>([^<]+)<\/a>/)?.[1] || '';
+        assert.ok(libs.has(pmName) && !nats.has(pmName), `expected Liberal PM in ${pColHex}, got ${pmName}`);
+        assert.ok(nats.has(depName), `expected Nationals Deputy PM in ${pColHex}, got ${depName}`);
+      }
+    }
+  }
+  assert.ok(lnpCount >= 5, `expected multiple unified LNP returns across seeds, got ${lnpCount}`);
+  assert.ok(uapCount >= 5, `expected multiple reformed UAP returns across seeds, got ${uapCount}`);
+
+  // When Coalition already wins in 2028 (out only 6y since 2022) and holds office, it must NOT immediately return as LNP/UAP in 2028
+  ctx.RUNNO = 1;
+  const immediateWin = render({
+    name: 'Angus Taylor',
+    real: true,
+    g: 1,
+    nat: false,
+    seat: 'Hume',
+    st: 'NSW',
+    chamber: 'mp',
+    date: new Date(2028, 4, 20),
+    historicalYear: 0,
+    split: false,
+    sc: { a: 80, b: 0 },
+    keep: [],
+    lost: [],
+    pt: null,
+    dep: 'David Littleproud',
+  });
+  const row32 = immediateWin.slice(immediateWin.indexOf('>32<'), immediateWin.indexOf('>33<') > 0 ? immediateWin.indexOf('>33<') : undefined);
+  assert.doesNotMatch(row32, /#2E8FD9|#081E42/);
+});
+
+
 
 
 
