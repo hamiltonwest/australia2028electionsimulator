@@ -907,7 +907,7 @@ test('Greens exclude Jordon Steele-John, use equally weighted House MPs/returnin
   assert.ok(post28SecondSoloMajority >= 1, 'expected post-2028 Greens to be able to form a solo majority (>=76) on a second win');
 });
 
-test('Coalition out of power >=8.5 years (including Albanese years since May 2022) can return as unified LNP (#2E8FD9) or reformed UAP (#081E42) with Nationals merged, Liberal PM, and Nationals Deputy', () => {
+test('Coalition out of power >=8.5 years (including Albanese years since May 2022) can return as unified LNP (#2E8FD9) or reformed UAP (#091C39) with Nationals merged, Liberal PM, and Nationals Deputy', () => {
   const { ctx, render, DATA } = loadContext();
   const libs = new Set(DATA.leaders.filter(l => l.party === 'Coalition').map(l => l.name)
     .concat(DATA.seats.filter(s => s.inc === 'LNP' && !s.nr).map(s => s.mem)));
@@ -943,7 +943,7 @@ test('Coalition out of power >=8.5 years (including Albanese years since May 202
 
       for (let r = 5; r < grid.length; r++) {
         const pColHex = (grid[r][6].attrs.match(/background:(#[0-9a-fA-F]+)/) || [])[1]?.toUpperCase();
-        if (pColHex !== '#2E8FD9' && pColHex !== '#081E42') continue;
+        if (pColHex !== '#2E8FD9' && pColHex !== '#091C39') continue;
 
         if (pColHex === '#2E8FD9') {
           lnpCount++;
@@ -997,7 +997,7 @@ test('Coalition out of power >=8.5 years (including Albanese years since May 202
     dep: 'David Littleproud',
   });
   const row32 = immediateWin.slice(immediateWin.indexOf('>32<'), immediateWin.indexOf('>33<') > 0 ? immediateWin.indexOf('>33<') : undefined);
-  assert.doesNotMatch(row32, /#2E8FD9|#081E42/);
+  assert.doesNotMatch(row32, /#2E8FD9|#091C39/);
 });
 
 test('Labor Split renders pre-2028 splintering (#E03A40 -> #ef7d84 pmbx 48-seat minority without DLP c&s), reunifies 2028 solo/coalition wins into United Labor (#E03A40), and credits post-2028 wins to United Labor', () => {
