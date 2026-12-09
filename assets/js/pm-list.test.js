@@ -16,8 +16,9 @@ function loadContext() {
   const fac = JSON.parse(appSrc.match(/const FAC=(\{[^\n]+\});/)[1]);
   const cabDecl = appSrc.match(/const CABINET=([\s\S]*?\n\s*[^\n]*?\]);/)[0];
   const shdDecl = appSrc.match(/const SHADOW=([\s\S]*?\n\s*[^\n]*?\]);/)[0];
+  const senDecl = appSrc.match(/const SENATE=\[[\s\S]*?\)\);/)[0];
   const frontCtx = {};
-  vm.runInNewContext(`${cabDecl.replace(/^const /, 'var ')}\n${shdDecl.replace(/^const /, 'var ')}`, frontCtx);
+  vm.runInNewContext(`${cabDecl.replace(/^const /, 'var ')}\n${shdDecl.replace(/^const /, 'var ')}\n${senDecl.replace(/^const /, 'var ')}`, frontCtx);
 
   const ctx = {
     window: {},
@@ -31,6 +32,7 @@ function loadContext() {
     FAC: fac,
     CABINET: frontCtx.CABINET,
     SHADOW: frontCtx.SHADOW,
+    SENATE: frontCtx.SENATE,
     HELDBY: {},
     phOf: n => `assets/img/members/${String(n || '').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.jpg`,
   };
@@ -64,7 +66,7 @@ function assertTableGeometry(html) {
       const rs = Number((attrs.match(/rowspan="(\d+)"/) || [])[1] || 1);
       const cs = Number((attrs.match(/colspan="(\d+)"/) || [])[1] || 1);
       assert.ok(col + cs <= 16, `row ${rIdx} cell colspan=${cs} at col=${col} exceeded 16`);
-      const obj = { r0: rIdx, rs, cs, html: c[3].replace(/<svg[\s\S]*?<\/svg>/g, '<SVG>') };
+      const obj = { r0: rIdx, rs, cs, attrs, html: c[3].replace(/<svg[\s\S]*?<\/svg>/g, '<SVG>'), rawHtml: c[3] };
       for (let k = 0; k < cs; k++) {
         row[col + k] = obj;
         active[col + k] = { obj, rem: rs };
@@ -305,11 +307,11 @@ test('Labor Split news and Scenario Picker have fixed copy and index CSS math', 
   assert.match(spSrc, /list\.innerHTML=cats\.map\(\(\[id,label\]\)=>/);
 });
 
-test('Sandbox pre-2028 Labor PM change (e.g. Chalmers Coup loss & win) syncs exact infobox date, merges Marles and 48th Parliament, and never duplicates cells', () => {
+test('Sandbox pre-2028 Labor PM change (e.g. Chalmers Coup loss & win) syncs exact infobox date, uses campaign-card mates, and never duplicates cells', () => {
   const { ctx, render } = loadContext();
   const chgDate = new Date(2026, 11, 8);
 
-  // Case 1: Chalmers Coup -> Andrew Hastie wins 2028
+  // Case 1: Chalmers Coup -> Andrew Hastie wins 2028 -> Chalmers I has Katy Gallagher (campaign-card mate)
   const coupLose = render({
     name: 'Andrew Hastie',
     real: true,
@@ -328,18 +330,19 @@ test('Sandbox pre-2028 Labor PM change (e.g. Chalmers Coup loss & win) syncs exa
     pt: null,
     dep: 'David Littleproud',
   });
-  assertTableGeometry(coupLose);
+  const coupGrid = assertTableGeometry(coupLose);
   assert.doesNotMatch(coupLose, /Albanese III|undefined|NaN|>-\d+<\/span>/);
   assert.doesNotMatch(coupLose, /— \(<a[^>]+>4[5-9]th<\/a>\)|— \(<a[^>]+>5\dth<\/a>\)/);
   assert.match(coupLose, /Anthony Albanese[\s\S]*23 May 2022<\/td><td[^>]*>8 December 2026<\/td>/);
-  assert.match(coupLose, /<td rowspan="3">.*?Richard Marles/);
-  assert.equal(coupLose.match(/Richard Marles<\/a>/g)?.length || 0, 1);
+  const coupAlb = coupGrid.findIndex(r => /Anthony Albanese/.test(r[2].html));
+  assert.equal(coupGrid[coupAlb][12], coupGrid[coupAlb + 1][12]);
+  assert.ok(coupGrid[coupAlb][12].rs >= 2 && /Richard Marles/.test(coupGrid[coupAlb][12].html));
   assert.match(coupLose, /<td rowspan="2"><a[^>]+>2025<\/a> \(<a[^>]+>48th<\/a>\)<\/td><td rowspan="2"[^>]*><svg class="pmbar"[^>]*aria-label="94 seats of 150/);
-  assert.match(coupLose, />32<\/th>[\s\S]*Jim Chalmers[\s\S]*Rankin[\s\S]*8 December 2026<\/td><td[^>]*>30 May 2028<\/td>[\s\S]*Chalmers I<\/a><\/td><\/tr>/);
+  assert.match(coupLose, />32<\/th>[\s\S]*Jim Chalmers[\s\S]*Rankin[\s\S]*8 December 2026<\/td><td[^>]*>30 May 2028<\/td>[\s\S]*Chalmers I<\/a><\/td>[\s\S]*Katy Gallagher/);
   assert.match(coupLose, />33<\/th>[\s\S]*Andrew Hastie[\s\S]*30 May 2028<\/td>[\s\S]*2028/);
   assert.equal(coupLose.match(/Jim Chalmers<\/a><br><span/g)?.length || 0, 1);
 
-  // Case 2: Replacement PM (Tanya Plibersek) wins 2028, while Marles loses Corio so 2028 deputy changes
+  // Case 2: Replacement PM (Tanya Plibersek) wins 2028 while Jason Clare loses Blaxland -> Plibersek I has Jason Clare, Plibersek II changes to 2028 deputy
   const chgDate2 = new Date(2027, 6, 14);
   const plibWin = render({
     name: 'Tanya Plibersek',
@@ -355,21 +358,22 @@ test('Sandbox pre-2028 Labor PM change (e.g. Chalmers Coup loss & win) syncs exa
     prePM: { name: 'Tanya Plibersek', real: true, seat: 'Sydney', st: 'NSW', chamber: 'mp', date: chgDate2 },
     sc: { a: 84, b: 0 },
     keep: [['Tanya Plibersek', 0, 'Sydney', 'NSW'], ['Mark Butler', 0, 'Hindmarsh', 'SA']],
-    lost: ['Richard Marles'],
+    lost: ['Jason Clare'],
     pt: null,
-    dep: 'Jim Chalmers',
+    dep: 'Mark Butler',
   });
-  assertTableGeometry(plibWin);
+  const plibGrid = assertTableGeometry(plibWin);
   assert.doesNotMatch(plibWin, /Albanese III|undefined|NaN|>-\d+<\/span>/);
   assert.doesNotMatch(plibWin, /— \(<a[^>]+>4[5-9]th<\/a>\)|— \(<a[^>]+>5\dth<\/a>\)/);
   assert.match(plibWin, /Anthony Albanese[\s\S]*14 July 2027<\/td>/);
-  assert.match(plibWin, /<td rowspan="3">.*?Richard Marles/);
-  assert.equal(plibWin.match(/Richard Marles<\/a>/g)?.length || 0, 1);
-  assert.match(plibWin, />32<\/th>[\s\S]*Tanya Plibersek[\s\S]*14 July 2027<\/td>[\s\S]*Plibersek I<\/a><\/td><\/tr>[\s\S]*2028[\s\S]*Plibersek II[\s\S]*Jim Chalmers/);
+  const plibAlb = plibGrid.findIndex(r => /Anthony Albanese/.test(r[2].html));
+  assert.equal(plibGrid[plibAlb][12], plibGrid[plibAlb + 1][12]);
+  assert.ok(plibGrid[plibAlb][12].rs >= 2 && /Richard Marles/.test(plibGrid[plibAlb][12].html));
+  assert.match(plibWin, />32<\/th>[\s\S]*Tanya Plibersek[\s\S]*14 July 2027<\/td>[\s\S]*Plibersek I<\/a><\/td>[\s\S]*Jason Clare[\s\S]*2028[\s\S]*Plibersek II[\s\S]*Mark Butler/);
   assert.doesNotMatch(plibWin, />33<\/th>[\s\S]*2028/);
 
-  // Case 3: Replacement PM (Tanya Plibersek) wins 2028 AND Marles keeps Corio -> Marles merges across 4+ rows (Albanese I, II + Plibersek I, II)
-  const plibKeepMarles = render({
+  // Case 3: Replacement PM (Tanya Plibersek) wins 2028 AND Jason Clare keeps Blaxland -> Jason Clare merges across Plibersek I & II
+  const plibKeepClare = render({
     name: 'Tanya Plibersek',
     real: true,
     g: 0,
@@ -382,16 +386,16 @@ test('Sandbox pre-2028 Labor PM change (e.g. Chalmers Coup loss & win) syncs exa
     split: false,
     prePM: { name: 'Tanya Plibersek', real: true, seat: 'Sydney', st: 'NSW', chamber: 'mp', date: chgDate2 },
     sc: { a: 84, b: 0 },
-    keep: [['Tanya Plibersek', 0, 'Sydney', 'NSW'], ['Richard Marles', 0, 'Corio', 'VIC'], ['Mark Butler', 0, 'Hindmarsh', 'SA']],
+    keep: [['Tanya Plibersek', 0, 'Sydney', 'NSW'], ['Jason Clare', 0, 'Blaxland', 'NSW'], ['Mark Butler', 0, 'Hindmarsh', 'SA']],
     lost: [],
     pt: null,
-    dep: 'Richard Marles',
+    dep: '',
   });
-  assertTableGeometry(plibKeepMarles);
-  assert.match(plibKeepMarles, /<td rowspan="[4-9]">.*?Richard Marles/);
-  assert.equal(plibKeepMarles.match(/Richard Marles<\/a>/g)?.length || 0, 1);
+  assertTableGeometry(plibKeepClare);
+  assert.match(plibKeepClare, /<td rowspan="2">.*?Jason Clare/);
+  assert.equal(plibKeepClare.match(/Jason Clare<\/a>/g)?.length || 0, 1);
 
-  // Case 4: Richard Marles as pre-2028 PM gets Jim Chalmers (not Marles himself) as 48th Deputy PM
+  // Case 4: Richard Marles as pre-2028 PM gets Pat Conroy (campaign-card mate, not Marles himself) as 48th Deputy PM
   ctx.RUNNO = 2;
   const marlesPre = render({
     name: 'Angus Taylor',
@@ -413,7 +417,7 @@ test('Sandbox pre-2028 Labor PM change (e.g. Chalmers Coup loss & win) syncs exa
   });
   assertTableGeometry(marlesPre);
   const row32 = marlesPre.slice(marlesPre.indexOf('>32<'), marlesPre.indexOf('>33<'));
-  assert.match(row32, /Richard Marles[\s\S]*Marles I[\s\S]*Jim Chalmers/);
+  assert.match(row32, /Richard Marles[\s\S]*Marles I[\s\S]*Pat Conroy/);
 });
 
 test('Anthony Albanese never reappears as PM or Deputy PM across any simulated post-removal terms, and no mid-table em-dash parliaments or duplicate adjacent deputies occur', () => {
@@ -421,7 +425,7 @@ test('Anthony Albanese never reappears as PM or Deputy PM across any simulated p
   const chgDate = new Date(2026, 11, 8);
   const configs = [
     { name: 'Andrew Hastie', g: 1, seat: 'Canning', st: 'WA', dep: 'David Littleproud', prePM: { name: 'Jim Chalmers', real: true, seat: 'Rankin', st: 'QLD', chamber: 'mp', date: chgDate } },
-    { name: 'Jim Chalmers', g: 0, seat: 'Rankin', st: 'QLD', dep: 'Richard Marles', prePM: { name: 'Jim Chalmers', real: true, seat: 'Rankin', st: 'QLD', chamber: 'mp', date: chgDate } },
+    { name: 'Jim Chalmers', g: 0, seat: 'Rankin', st: 'QLD', dep: 'Katy Gallagher', prePM: { name: 'Jim Chalmers', real: true, seat: 'Rankin', st: 'QLD', chamber: 'mp', date: chgDate } },
     { name: 'Tanya Plibersek', g: 0, seat: 'Sydney', st: 'NSW', dep: 'Mark Butler', prePM: { name: 'Jim Chalmers', real: true, seat: 'Rankin', st: 'QLD', chamber: 'mp', date: chgDate } },
     { name: 'Angus Taylor', g: 1, seat: 'Hume', st: 'NSW', dep: 'David Littleproud', prePM: null },
   ];
@@ -490,5 +494,296 @@ test('Nationals never leave the Coalition into confidence-and-supply or replacem
     assert.doesNotMatch(html, /with\s*(?:<[^>]+>\s*)*One Nation\b/i);
   }
 });
+
+test('One Nation wins make Barnaby Joyce PM and Pauline Hanson Deputy PM, never swap party mid-term, and always lose next election within 1.5-2.0 years', () => {
+  const { ctx, render, DATA } = loadContext();
+  const parseD = s => {
+    const clean = s.replace(/<[^>]+>/g, '').trim();
+    return new Date(clean);
+  };
+  const lostAllNat = DATA.leaders.filter(l => l.party === 'Nationals').map(l => l.name);
+  for (let seed = 1; seed <= 60; seed++) {
+    ctx.RUNNO = seed;
+    const html = render({
+      name: 'Pauline Hanson',
+      real: true,
+      g: 3,
+      nat: false,
+      seat: 'Queensland',
+      st: 'QLD',
+      chamber: 'sen',
+      date: new Date(2028, 4, 20),
+      historicalYear: 0,
+      split: false,
+      hansonRetired: false,
+      sc: { a: 80, b: 0 },
+      keep: [],
+      lost: lostAllNat,
+      pt: null,
+      dep: 'Pauline Hanson',
+    });
+    const grid = assertTableGeometry(html);
+    assert.doesNotMatch(html, /undefined|NaN|\(b\. 0\)|>-\d+<\/span>/);
+    const pm32 = html.slice(html.indexOf('>32<'), html.indexOf('>33<'));
+    assert.match(pm32, /Barnaby Joyce/);
+    assert.match(pm32, /Pauline Hanson/);
+    assert.doesNotMatch(pm32, /Incumbent/);
+    assert.match(pm32, /<td[^>]*>30 May 2028<\/td><td[^>]*>([^<]+)<\/td>/);
+    const left32 = parseD(pm32.match(/<td[^>]*>30 May 2028<\/td><td[^>]*>([^<]+)<\/td>/)[1]);
+    const days = Math.round((left32 - new Date(2028, 4, 20)) / 864e5) - 10;
+    assert.ok(days >= 550 && days <= 725, `seed=${seed}: expected ON election interval in 550..725 days (1.5-2.0y), got ${days}`);
+    // Ensure subsequent PMs (Coalition/Labor/One Nation even after 2028 wipeout of Nationals) all have a valid Deputy PM (no —)
+    for (let r = 4; r < grid.length; r++) {
+      const mainPty = grid[r][7].html.split('<br>')[0];
+      if (/Labor|Liberal|National|One Nation/.test(mainPty)) {
+        assert.notEqual(grid[r][12].html.trim(), '—', `seed=${seed} row=${r} had missing deputy (—) for ${mainPty}`);
+      }
+    }
+  }
+
+  // Hanson retired scenario falls back cleanly without breaking Joyce PM or 1.5-2.0y defeat
+  ctx.RUNNO = 7;
+  const retHtml = render({
+    name: 'Barnaby Joyce',
+    real: true,
+    g: 3,
+    nat: false,
+    seat: 'New South Wales',
+    st: 'NSW',
+    chamber: 'sen',
+    date: new Date(2028, 4, 20),
+    historicalYear: 0,
+    split: false,
+    hansonRetired: true,
+    sc: { a: 79, b: 0 },
+    keep: [],
+    lost: [],
+    pt: null,
+    dep: 'Malcolm Roberts',
+  });
+  assertTableGeometry(retHtml);
+  const pm32r = retHtml.slice(retHtml.indexOf('>32<'), retHtml.indexOf('>33<'));
+  assert.match(pm32r, /Barnaby Joyce/);
+  assert.match(pm32r, /Malcolm Roberts/);
+  assert.doesNotMatch(pm32r, /Pauline Hanson/);
+});
+
+test('Coalition PMs (including Tim Wilson post-2028 and split Nationals coalition) and post-2028 Labor PMs (Chalmers) always get proper deputies', () => {
+  const { ctx, render, DATA, NATI } = loadContext();
+  const lostAllNat = DATA.leaders.filter(l => l.party === 'Nationals').map(l => l.name);
+
+  // Tim Wilson winning 2028 when all House Nationals MPs lost their seats still gets Nationals deputy via Senators/seats
+  for (let seed = 1; seed <= 30; seed++) {
+    ctx.RUNNO = seed;
+    const wHtml = render({
+      name: 'Tim Wilson',
+      real: true,
+      g: 1,
+      nat: false,
+      seat: 'Goldstein',
+      st: 'VIC',
+      chamber: 'mp',
+      date: new Date(2028, 4, 20),
+      historicalYear: 0,
+      split: false,
+      sc: { a: 79, b: 0 },
+      keep: [['Tim Wilson', 1, 'Goldstein', 'VIC'], ['Pat Conroy', 0, 'Shortland', 'NSW']],
+      lost: lostAllNat,
+      pt: null,
+      dep: '',
+    });
+    const grid = assertTableGeometry(wHtml);
+    for (let r = 4; r < grid.length; r++) {
+      const mainPty = grid[r][7].html.split('<br>')[0];
+      if (/Labor|Liberal|National|One Nation/.test(mainPty)) {
+        assert.notEqual(grid[r][12].html.trim(), '—', `Wilson run seed=${seed} row=${r} missing deputy for ${mainPty}`);
+      }
+    }
+  }
+
+  // Split Coalition: Liberal PM with Nationals formal coalition gets a Nationals deputy (never Liberal)
+  ctx.RUNNO = 3;
+  const splitCoHtml = render({
+    name: 'Angus Taylor',
+    real: true,
+    g: 1,
+    nat: false,
+    seat: 'Hume',
+    st: 'NSW',
+    chamber: 'mp',
+    date: new Date(2028, 4, 20),
+    historicalYear: 0,
+    split: true,
+    sc: { a: 66, b: 0 },
+    keep: [['Angus Taylor', 1, 'Hume', 'NSW'], ['Julian Leeser', 1, 'Berowra', 'NSW']],
+    lost: [],
+    pt: { g: NATI, n: 14, co: true },
+    dep: 'David Littleproud',
+  });
+  const sGrid = assertTableGeometry(splitCoHtml);
+  const tailIdx = splitCoHtml.indexOf('>32<');
+  const row32 = splitCoHtml.slice(tailIdx, splitCoHtml.indexOf('>33<') > 0 ? splitCoHtml.indexOf('>33<') : undefined);
+  assert.match(row32, /David Littleproud/);
+  assert.ok(sGrid.length >= 6);
+
+  // Post-2028 Chalmers win (when Albanese held until 2028 and lost) uses depFor(), not forced Katy Gallagher every time
+  const postChalmersDeps = new Set();
+  for (let seed = 1; seed <= 80; seed++) {
+    ctx.RUNNO = seed;
+    const html = render({
+      name: 'Angus Taylor',
+      real: true,
+      g: 1,
+      nat: false,
+      seat: 'Hume',
+      st: 'NSW',
+      chamber: 'mp',
+      date: new Date(2028, 4, 20),
+      historicalYear: 0,
+      split: false,
+      sc: { a: 78, b: 0 },
+      keep: [],
+      lost: [],
+      pt: null,
+      dep: 'David Littleproud',
+    });
+    assertTableGeometry(html);
+    const m = html.match(/Jim Chalmers[\s\S]*?<\/tr>/);
+    if (m) {
+      const dm = m[0].match(/class="mw-file-description"><img[^>]+><\/a><\/span><\/td><td[^>]*><a[^>]+>([^<]+)<\/a>/);
+      if (dm) postChalmersDeps.add(dm[1]);
+    }
+  }
+  assert.ok(!postChalmersDeps.has('Anthony Albanese'));
+  if (postChalmersDeps.size > 0) {
+    assert.ok([...postChalmersDeps].some(n => n !== 'Katy Gallagher'), `expected normal depFor() diversity post-2028, only got ${[...postChalmersDeps]}`);
+  }
+});
+
+test('Every leader and campaign-card deputy mate resolves with valid birth/links and table geometry', () => {
+  const { ctx, render } = loadContext();
+  const mates = ctx.window.PM_CARD_MATES;
+  for (const [leader, list] of Object.entries(mates)) {
+    const dep = list[0];
+    if (!dep || dep === 'Anthony Albanese') continue;
+    const html = render({
+      name: leader === 'Anthony Albanese' ? 'Anthony Albanese' : leader,
+      real: true,
+      g: 0,
+      nat: false,
+      seat: 'Grayndler',
+      st: 'NSW',
+      chamber: 'mp',
+      date: new Date(2028, 4, 20),
+      historicalYear: 0,
+      split: false,
+      sc: { a: 80, b: 0 },
+      keep: [],
+      lost: [],
+      pt: null,
+      dep,
+    });
+    assertTableGeometry(html);
+    assert.doesNotMatch(html, /MP for —|Division_of_—|undefined|NaN|\(b\. 0\)/, `bad output for ${leader} -> ${dep}`);
+  }
+});
+
+test('Party column merges across consecutive identical PMs, Incumbent tracks 10y from 2028 election day, zero party/seat-bar color mismatches, Greens/minors get deputies, and Labor Split DLP works end-to-end', () => {
+  const { ctx, render, DATA, NATI, DLPI, fac } = loadContext();
+  const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const parseAus = s => new Date(s.replace(/<[^>]+>/g, '').trim());
+  const durStr = (a, b) => {
+    let y = b.getFullYear() - a.getFullYear();
+    const m = new Date(a);
+    m.setFullYear(a.getFullYear() + y);
+    if (m > b) { y--; }
+    m.setFullYear(a.getFullYear() + y);
+    const d = Math.round((b - m) / 864e5);
+    return `${y} year${y === 1 ? '' : 's'}, ${d} day${d === 1 ? '' : 's'}`;
+  };
+
+  // All Labor LDR lose in 2028 Coalition landslide -> post-2028 Labor return MUST still pick a Labor MP/Senator (NEVER a Liberal in red!)
+  const lostAllAlpLdr = DATA.leaders.filter(l => l.party === 'Labor' && l.name !== 'Anthony Albanese').map(l => l.name);
+  const keepSomeAlpBackbench = DATA.seats.filter(s => s.inc === 'ALP' && !lostAllAlpLdr.includes(s.mem)).slice(0, 15).map(s => [s.mem, 0, s.n, s.st]);
+  const keepDlpAll = DATA.seats.filter(s => s.inc === 'ALP' && fac[s.mem] === 'LR').map(s => [s.mem, DLPI, s.n, s.st]);
+  const keepGrn = [['Elizabeth Watson-Brown', 2, 'Ryan', 'QLD']];
+
+  const scenarios = [
+    { name: 'Anthony Albanese', g: 0, seat: 'Grayndler', st: 'NSW', dep: 'Richard Marles', keep: keepSomeAlpBackbench, lost: [] },
+    { name: 'Angus Taylor', g: 1, seat: 'Hume', st: 'NSW', dep: 'David Littleproud', keep: keepSomeAlpBackbench, lost: lostAllAlpLdr, sc: { a: 121, b: 0 } },
+    { name: 'Elizabeth Watson-Brown', g: 2, seat: 'Ryan', st: 'QLD', dep: '', keep: keepGrn, lost: [], sc: { a: 45, b: 0 }, pt: { g: 0, n: 35, co: true } },
+    { name: 'Bob Katter', g: 9, seat: 'Kennedy', st: 'QLD', dep: '', keep: [['Bob Katter', 9, 'Kennedy', 'QLD']], lost: [], sc: { a: 42, b: 0 }, pt: { g: 1, n: 38, co: true } },
+    { name: 'Richard Marles', g: DLPI, seat: 'Corio', st: 'VIC', dep: 'Chris Bowen', keep: keepDlpAll, lost: [], laborSplit: true, dlpG: DLPI, sc: { a: 82, b: 0 } },
+    { name: 'Tanya Plibersek', g: 0, seat: 'Sydney', st: 'NSW', dep: 'Mark Butler', keep: DATA.seats.filter(s => s.inc === 'ALP' && fac[s.mem] !== 'LR').map(s => [s.mem, 0, s.n, s.st]), lost: [], laborSplit: true, dlpG: DLPI, sc: { a: 80, b: 0 } },
+    { name: 'Angus Taylor', g: 1, seat: 'Hume', st: 'NSW', dep: 'Jane Hume', keep: [['Angus Taylor', 1, 'Hume', 'NSW'], ['Julian Leeser', 1, 'Berowra', 'NSW']], lost: [], split: true, sc: { a: 79, b: 0 } },
+  ];
+
+  const eDate = new Date(2028, 4, 20);
+  const horizon = new Date(2038, 4, 20);
+
+  for (const cfg of scenarios) {
+    for (let seed = 1; seed <= 40; seed++) {
+      ctx.RUNNO = seed;
+      const html = render({
+        name: cfg.name,
+        real: true,
+        g: cfg.g,
+        nat: false,
+        seat: cfg.seat,
+        st: cfg.st,
+        chamber: 'mp',
+        date: eDate,
+        historicalYear: 0,
+        split: !!cfg.split,
+        laborSplit: !!cfg.laborSplit,
+        dlpG: cfg.dlpG ?? DLPI,
+        sc: cfg.sc || { a: 80, b: 0 },
+        keep: cfg.keep || [],
+        lost: cfg.lost || [],
+        pt: cfg.pt || null,
+        dep: cfg.dep || '',
+      });
+      const grid = assertTableGeometry(html);
+      assert.doesNotMatch(html, /MP for —|Division_of_—|undefined|NaN|\(b\. 0\)|>-\d+<\/span>/);
+
+      // 1. Every PM row from Albanese onward (row 5+) merges adjacent identical Party swatch+label cells
+      for (let r = 6; r < grid.length; r++) {
+        if (grid[r][6] !== grid[r - 1][6]) {
+          const curK = grid[r][6].attrs.match(/background:([^;]+)/)?.[1] + '|' + grid[r][7].html;
+          const prevK = grid[r - 1][6].attrs.match(/background:([^;]+)/)?.[1] + '|' + grid[r - 1][7].html;
+          assert.notEqual(curK, prevK, `unmerged adjacent identical party cell at row=${r} seed=${seed} (${cfg.name}): ${curK}`);
+        }
+      }
+
+      // 2. Primary Party swatch color MUST match the first SVG rect fill in Seats column (zero blue Libs with red bars, etc.)
+      for (let r = 5; r < grid.length; r++) {
+        const swCol = (grid[r][6].attrs.match(/background:(#[0-9a-fA-F]+)/) || [])[1]?.toLowerCase();
+        const barSvg = grid[r][9].rawHtml.replace(/<defs>[\s\S]*?<\/defs>/, '');
+        const firstRectCol = (barSvg.match(/<rect[^>]*fill="(#[0-9a-fA-F]+)"/) || [])[1]?.toLowerCase();
+        if (swCol && firstRectCol) {
+          assert.equal(firstRectCol, swCol, `seat bar color mismatch at row=${r} seed=${seed} (${cfg.name}): party=${swCol} bar=${firstRectCol} (${grid[r][2].html.slice(0, 60)})`);
+        }
+      }
+
+      // 3. Incumbent duration MUST equal E + 10y (20 May 2038) - startDate
+      const incRow = grid.find(r => r[4] && r[4].html.trim() === 'Incumbent');
+      assert.ok(incRow, `missing Incumbent row for seed=${seed} (${cfg.name})`);
+      const startD = parseAus(incRow[3].html);
+      if (horizon > startD) {
+        const expectedDur = durStr(startD, horizon);
+        const actualDur = incRow[5].html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+        assert.equal(actualDur, expectedDur, `Incumbent duration mismatch for seed=${seed} (${cfg.name})`);
+      }
+
+      // 4. Every PM row MUST have a non-empty Deputy PM (even Greens, minors, solo Lib/Nat, DLP, PLP)
+      for (let r = 5; r < grid.length; r++) {
+        assert.notEqual(grid[r][12].html.trim(), '—', `missing Deputy PM (—) at row=${r} seed=${seed} (${cfg.name}) for ${grid[r][7].html}`);
+      }
+    }
+  }
+  assert.ok(MON.length === 12 && NATI >= 0);
+});
+
+
 
 
