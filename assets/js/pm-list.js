@@ -1014,7 +1014,33 @@ window.pmListHTML=function(info){
     if(R('opst'+key)>=stayP)return false;
     return R('opsp'+key)>=0.25;
   };
-  const oppPartyName=(og,rb)=>og===1?(rb==='lnp'?'Liberal National':rb==='uap'?'United Australia':rb==='cons'?'Conservatives':rb==='natp'?'National':(split?'Liberal':'Coalition')):og===0?(rb==='newlab'?'New Labor':rb==='sdp'?'Social Democratic':rb==='prog'?'Progressive Labor':(ls&&united?'United Labor':'Labor')):og===3?'One Nation':(typeof P!=='undefined'&&P[og]?P[og].n:'Opposition');
+  const oppPartyName=(og,rb)=>og===1?(rb==='lnp'?'Liberal National':rb==='uap'?'United Australia':rb==='cons'?'Conservatives':rb==='natp'?'National':(split?'Liberal':'Coalition')):og===0?(rb==='newlab'?'New Labor':rb==='sdp'?'Social Democratic':rb==='prog'?'Progressive Labor':(ls&&united?'United Labor':'Labor')):og===3?'One Nation':(isCsaG(og)&&rb==='dem')?'Australian Democrats':(typeof P!=='undefined'&&P[og]?P[og].n:'Opposition');
+  const maybeRebrandOpp=(og,baseDt,key,seatsWon)=>{
+    const yr=baseDt.getFullYear();
+    if(og===1&&!coaRebrand){
+      const yrsOutCoa=(baseDt-lastCoaOut)/(365.25*864e5);
+      if(yrsOutCoa>=8.5&&R('coarb_op'+key)<(yrsOutCoa>=11?0.55:0.35)){
+        const rw=R('coarbw_op'+key);
+        coaRebrand=rw<0.34?'lnp':rw<0.68?'uap':(split||natRealign)?'cons':(yrsOutCoa>=10||rw<0.84)?'natp':'cons';
+        return {rb:coaRebrand,label:oppPartyName(1,coaRebrand)};
+      }
+    }
+    if(og===0&&!ls&&!labRebrand&&lastLabOut){
+      const yrsOutLab=(baseDt-lastLabOut)/(365.25*864e5);
+      if(yrsOutLab>=8.5&&R('labrb_op'+key)<(yrsOutLab>=11?0.55:0.35)){
+        const lw=R('labrbw_op'+key);
+        labRebrand=lw<0.45?'newlab':lw<0.75?'sdp':'prog';
+        return {rb:labRebrand,label:oppPartyName(0,labRebrand)};
+      }
+    }
+    if(!gca&&isCsaG(og)&&!cenRebrand&&yr>=2034&&R('demrb_op'+key)<0.22){
+      cenRebrand='dem';
+      return {rb:'dem',label:'Australian Democrats'};
+    }
+    if(!split&&og===1&&seatsWon<38&&yr<2036&&R('coabrk_op'+key)<0.16)split=true;
+    else if(split&&!natRealign&&!playerNat28&&og===1&&yr>=2033&&R('coareun_op'+key)<0.16)split=false;
+    return null;
+  };
   const cycleOpp=(og,rb,baseDt,seatsWon,lostOwnSeat,key,curLdr)=>{
     const chg=[],pref=(og===0&&!alb)||isDlpG(og)?YOUNG:null,yr0=baseDt.getFullYear();
     const d1=addD(baseDt,Math.round(14+R('opd1'+key)*(lostOwnSeat||seatsWon<=45?25:220)));
@@ -1081,7 +1107,9 @@ window.pmListHTML=function(info){
     const nmO=oppPartyName(og,rb),colO=pCol(og,rb),icoO=oppIcoKey(og,rb,false);
     if(defeated&&defeated.g===og&&defeated.p&&defeated.p.name&&defeated.p.name!=='—'){
       const dp=defeated.p;
-      const chg=cycleOpp(og,rb,baseDt,on,!!defeated.lostSeat,key,dp.name);
+      const ref=maybeRebrandOpp(og,baseDt,key,on);
+      const chg=cycleOpp(og,ref?ref.rb:rb,baseDt,on,!!defeated.lostSeat,key,dp.name);
+      if(ref&&chg.length)chg[0].tag=ref.label;
       return {g:og,name:nmO,ico:icoO,ldr:dp.name,st:oppSeatFmt(dp,dp.name,og),n:on,dt,col:colO,chg};
     }
     const tr=oppTrack[og];
@@ -1090,9 +1118,13 @@ window.pmListHTML=function(info){
     if(okPrev){candObj=tr.p;tries=tr.tries+1;}
     else{candObj=gen('opp|'+key,og,(og===0&&!alb)||isDlpG(og)?YOUNG:null,yr,isCoaRb(rb),rb);tries=1;}
     const pickO=candObj&&candObj.name?candObj.name:(og===0?'Jim Chalmers':og===1?'Angus Taylor':og===3?'Pauline Hanson':'—');
+    const ref=maybeRebrandOpp(og,baseDt,key,on);
     let chg=[];
-    if(oppShouldStay(og,pickO,on,tries,false,yr,key,false))oppTrack[og]={p:candObj,tries,stayed:true};
-    else chg=cycleOpp(og,rb,baseDt,on,false,key,pickO);
+    if(!ref&&oppShouldStay(og,pickO,on,tries,false,yr,key,false))oppTrack[og]={p:candObj,tries,stayed:true};
+    else{
+      chg=cycleOpp(og,ref?ref.rb:rb,baseDt,on,false,key,pickO);
+      if(ref&&chg.length)chg[0].tag=ref.label;
+    }
     return {g:og,name:nmO,ico:icoO,ldr:pickO,st:oppSeatFmt(candObj,pickO,og),n:on,dt,col:colO,chg};
   };
   const preDate=pre?(()=>{const raw=pre.date instanceof Date?pre.date:new Date(pre.date),minD=new Date(2025,4,4),maxD=addD(E,-1);
