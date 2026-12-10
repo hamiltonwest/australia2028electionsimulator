@@ -466,7 +466,7 @@ const PRESETS={'Current polls (baseline)':s=>{},
     s.ev=s.ev||{};s.ev['Election timing']='Snap election (March 2027)';
   },
   'Coalition splits':s=>{s.split=1;s.ldr.Coalition='Sussan Ley';s.ldr.Nationals='David Littleproud';s.d[1]-=1.5;s.d[3]+=1.5;},
-  'One Nation and Coalition swap preferences':s=>{s.split=1;s.pf.natRealignment=1;
+  'One Nation and Coalition swap preferences':s=>{s.split=1;s.pf.natRealignment=1;s.d[1]+=2;s.d[3]+=1;
     // a random National Right frontbencher from the House leads the Liberals out of the Coalition and towards One Nation
     const right=DATA.leaders.filter(l=>l.party==='Coalition'&&FAC[l.name]==='NR'&&!l.vaultOnly&&SHADOW.some(([name,,seat])=>name===l.name&&!seat.startsWith('S:')));
     s.ldr.Coalition=right.length?right[Math.floor(Math.random()*right.length)].name:'Dan Tehan';
