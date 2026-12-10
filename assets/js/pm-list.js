@@ -589,18 +589,20 @@ window.pmListHTML=function(info){
     const seatPartyName=s=>isDlpG(g)?'Democratic Labor':g===0?'Labor':s.nr?'Nationals':g===2?'Greens':g===3?'One Nation':isCsaG(g)?'Community Strong':'Liberal';
     const senPartyName=sn=>isDlpG(g)?'Democratic Labor':g===0?'Labor':sn.room==='N'?'Nationals':g===2?'Greens':g===3?'One Nation':isCsaG(g)?'Community Strong':'Coalition';
     const canReturnLost=yNow>=E.getFullYear()+3;
-    let pool=LDR.filter(x=>isRealCont(x)&&matchG(x)&&okBase(x.name)&&!lost28.has(x.name)&&sitting(x)&&(yNow>=2033||!x.nextGen));
-    if(yNow<2033){const nonNg=pool.filter(x=>!x.nextGen);if(nonNg.length)pool=nonNg;}
+    let pool=LDR.filter(x=>isRealCont(x)&&matchG(x)&&okBase(x.name)&&!lost28.has(x.name)&&sitting(x)&&(yNow>=2031||!x.nextGen));
+    if(yNow<2031){const nonNg=pool.filter(x=>!x.nextGen);if(nonNg.length)pool=nonNg;}
     const ext=(info.keep||[]).filter(e=>(!forceLib||e[1]!=='N')&&keepMatchG(e,g,rb)&&okBase(e[0])&&!lost28.has(e[0])&&ageOK(e[0],yNow)&&(g!==0||facOf(e[0])));
     const seenP=new Set(pool.map(x=>x.name));
     ext.filter(e=>FB.has(e[0])&&!seenP.has(e[0])).forEach(e=>{seenP.add(e[0]);pool.push({name:e[0],party:keepPartyName(e),seat:e[2]});});
-    if(ext.length&&((h>>>20)%100)<Math.min(5*k,25)&&pref!==SENIOR&&ext.some(e=>!FB.has(e[0]))){
-      const ee=ext.filter(e=>!FB.has(e[0])),e=ee[(h>>>9)%ee.length];
+    const ngSet=new Set(NEXTGEN.map(x=>x[0]));
+    if(ext.length&&((h>>>20)%100)<Math.min(2*k,10)&&pref!==SENIOR&&ext.some(e=>!FB.has(e[0])&&!ngSet.has(e[0]))){
+      const ee=ext.filter(e=>!FB.has(e[0])&&!ngSet.has(e[0])),e=ee[(h>>>9)%ee.length];
       pool=[{name:e[0],party:keepPartyName(e),seat:e[2]}];
     }
     if(g===0||isDlpG(g)){const kp=pool.filter(x=>facOf(x.name)&&laborSideOk(x.name,g,rb));if(kp.length)pool=kp;}
-    if(pref===YOUNG){const yg=pool.filter(x=>(FB.has(x.name)||x.nextGen)&&(BORN[x.name]||0)>=1966);if(yg.length>=4)pool=yg;}
+    if(pref===YOUNG){const yg=pool.filter(x=>(FB.has(x.name)&&(BORN[x.name]||0)>=1966)||x.nextGen);if(yg.length>=4)pool=yg;}
     else if(pref){const pp=pref.map(n=>pool.find(x=>x.name===n&&ageOK(x.name,yNow))).filter(Boolean);if(pp.length){const r=((h>>>6)%1000)/1000;pool=[pp[Math.floor(Math.pow(r,2.5)*pp.length)]];}}
+    if(yNow>=2031&&pref!==SENIOR){const wantNg=((h>>>18)%100)<30;const sub=pool.filter(x=>wantNg?x.nextGen:!x.nextGen);if(sub.length)pool=sub;}
     if(!forceLib&&!split&&g===1&&(h>>>12)%10<7){const lp=pool.filter(x=>x.party!=='Nationals');if(lp.length)pool=lp;}
     if(forceLib)pool=pool.filter(x=>x.party!=='Nationals');
     if(!pool.length&&ext.length){
