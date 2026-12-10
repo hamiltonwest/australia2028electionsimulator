@@ -929,11 +929,12 @@ window.pmListHTML=function(info){
       const albWins=alb&&info.g===0;
       const swDate=E1,albStart=new Date(2022,4,23);
       const t1e=t1x.replace(/<\/tr>\s*$/,elizCell(7));
+      const charlesPic=`<span class="mw-default-size dp"><a href="${WP}Charles_III" class="mw-file-description"><img class="mw-file-element mw-file-upright" src="assets/img/members/charles-iii.jpg" width="70" height="93" style="--mw-file-upright: 0.4;object-fit:cover"></a></span><br>`;
       if(albWins){
         const aAsOf=addD(E,90);
         let a1=fixSeat(addCols(PML.a1,LB(77,9),depCells(DEP.marles,2)));
         a1=a1.replace(/<td rowspan="2"><span>4<\/span>.*?<\/td>/,`<td rowspan="2">${dur(albStart,aAsOf)}</td>`);
-        let a2=`<tr><td>${a(WP+'2025_Australian_federal_election','2025')} (${a(WP+'48th_Parliament_of_Australia','48th')})</td>${seatsCell(sRes,1)}<td>${a(WP+'Second_Albanese_ministry','Albanese II')}</td><td>${a(WP+'Charles_III','Charles III')}<sup class="mw-ref reference"><a class="mw-selflink-fragment" href="#cite_note-54"><span class="mw-reflink-text"><span class="cite-bracket">[</span>j<span class="cite-bracket">]</span></span></a></sup><br><span style="font-size: 85%;">r. 2022–present</span></td></tr>`;
+        let a2=`<tr><td>${a(WP+'2025_Australian_federal_election','2025')} (${a(WP+'48th_Parliament_of_Australia','48th')})</td>${seatsCell(sRes,1)}<td>${a(WP+'Second_Albanese_ministry','Albanese II')}</td><td>${charlesPic}${a(WP+'Charles_III','Charles III')}<sup class="mw-ref reference"><a class="mw-selflink-fragment" href="#cite_note-54"><span class="mw-reflink-text"><span class="cite-bracket">[</span>j<span class="cite-bracket">]</span></span></a></sup><br><span style="font-size: 85%;">r. 2022–present</span></td></tr>`;
         body=t1e+t2x+m1x+m2x+a1+a2;
       }else{
         const dep0=(info.g===0?((info.dep&&!(info.lost||[]).includes(info.dep)&&lookup(info.dep))||depFor(P0,0,2025)):((info.dep&&lookup(info.dep))||depFor(P0,0,2025)));
@@ -945,7 +946,7 @@ window.pmListHTML=function(info){
         const pWin=Object.assign(P0,{pt:info.pt||null,no:32,start:swDate,end:null,asof:addD(swDate,90),dep:dep0,els:[{y:2025,par:'48th',sc:sRes}]});
         if(a1sameP)pWin._partyHtml=[''];
         if(a1sameD)pWin._depHtml=[depCells(dep0,1,split,'')];
-        const winRow=pmRows(pWin,false,0,split).replace(/<\/tr>\s*$/,`<td>${a(WP+'Charles_III','Charles III')}<sup class="mw-ref reference"><a class="mw-selflink-fragment" href="#cite_note-54"><span class="mw-reflink-text"><span class="cite-bracket">[</span>j<span class="cite-bracket">]</span></span></a></sup><br><span style="font-size: 85%;">r. 2022–present</span></td></tr>`);
+        const winRow=pmRows(pWin,false,0,split).replace(/<\/tr>\s*$/,`<td>${charlesPic}${a(WP+'Charles_III','Charles III')}<sup class="mw-ref reference"><a class="mw-selflink-fragment" href="#cite_note-54"><span class="mw-reflink-text"><span class="cite-bracket">[</span>j<span class="cite-bracket">]</span></span></a></sup><br><span style="font-size: 85%;">r. 2022–present</span></td></tr>`);
         body=t1e+t2x+m1x+m2x+a1+winRow;
       }
     }
@@ -1760,7 +1761,7 @@ window.pmListHTML=function(info){
   }
   const albFlt=[(pre||(alb&&left))?'spill':'',(hasAlbSplit48||(alb&&plan.alb.s28&&(plan.alb.s28.tot<76||(plan.alb.s28.pn&&!plan.alb.s28.pco))))?'minority':'',(albOpp&&albOpp.g>=2)?'thirdopp':''].filter(Boolean).join(' ');
   const tagTr=(h,t)=>t?h.replace(/<tr([^>]*)>/g,`<tr$1 data-pmf="${t}">`):h;
-  let albRows=tagTr(a1+a2.replace(/<td>(<a[^>]*>Charles III<\/a>.*?)<\/td>/,`<td rowspan="${charlesSpan}">$1</td>`),albFlt);
+  let albRows=tagTr(a1+a2.replace(/<td>(<a[^>]*>Charles III<\/a>.*?)<\/td>/,`<td rowspan="${charlesSpan}"><span class="mw-default-size dp"><a href="${WP}Charles_III" class="mw-file-description"><img class="mw-file-element mw-file-upright" src="assets/img/members/charles-iii.jpg" width="70" height="93" style="--mw-file-upright: 0.4;object-fit:cover"></a></span><br>$1</td>`),albFlt);
   if(hasAlbSplit48){
     albRows+=`<tr${albFlt?` data-pmf="${albFlt}"`:''}>${albPartyHtml[2]}${seatsCell(split48Sc,0)}${depCellAt(2)}</tr>`;
   }
