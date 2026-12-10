@@ -188,7 +188,7 @@ function seatsCell(sc,r){const rs=r>1?` rowspan="${r}"`:'';if(!sc)return `<td${r
   const csOut='';
   const def=csOnly?`<defs><pattern id="${id}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="${pcol}"/><rect width="2" height="5" fill="#fff" fill-opacity=".4"/></pattern></defs>`:'';
   const mk=`<line x1="${M}" x2="${M}" y1="8" y2="42" stroke="#202122" stroke-width="1"/><path d="M${M-4} 2h8l-4 6z" fill="#202122"/><text x="${M+7}" y="9" font-size="10" fill="#202122">majority</text>`;
-  const chg=(sc.chg!=null&&sc.chg!==0)?`<span style="font-size: 85%; color:${sc.chg>0?'#00823b':'#d33'};">${sc.chg>0?'▲':'▼'} ${Math.abs(sc.chg)}</span><br>`:'';
+  const chg=(Array.isArray(sc.chgs)&&sc.chgs.length)?`<span style="font-size: 80%; white-space: nowrap;">${sc.chgs.map(c=>`${c.ab} <span style="color:${c.d>0?'#00823b':(c.d<0?'#d33':'#54595d')};">${c.d>0?'▲':(c.d<0?'▼':'–')} ${c.d===0?'0':Math.abs(c.d)}</span>`).join(' · ')}</span><br>`:((sc.chg!=null&&sc.chg!==0)?`<span style="font-size: 85%; color:${sc.chg>0?'#00823b':'#d33'};">${sc.chg>0?'▲':'▼'} ${Math.abs(sc.chg)}</span><br>`:'');
   const lab=csOnly?'Minority, c&amp;s':(tot>=76?'Majority':'Minority');
   return `<td${rs} style="text-align:center;"><svg class="pmbar" viewBox="0 0 ${W} 50" role="img" aria-label="${tot} seats of 150, 76 for a majority">${def}${bars}${coalOut}${csOut}${mk}${txt}</svg>${chg}<span style="font-size: 85%;"><i>${lab}</i></span></td>`;}
 // deputy PM: portrait, name, party (+ coalition partner)
@@ -846,8 +846,10 @@ window.pmListHTML=function(info){
   const init28Rb=!hy&&ls&&info.g===0?'plp':null;
   const P0={name:p0Name,real:p0Real,birth:p0Birth,seat:p0Seat,st:p0St,chamber:p0Ch,g:info.g,nat:!!info.nat,rebrand:init28Rb};
   const plan=[];let E1=addD(E,10);
+  const lib25=seats.filter(s=>s.inc==='LNP'&&!s.nr).length||28,nat25=seats.filter(s=>s.inc==='LNP'&&!!s.nr).length||15;
   const BASE={0:94,1:43,2:1,3:0},prim=(g,nat,rb)=>g===1?(nat?COL.nat:COL[1]):pCol(g,rb),part=(g,nat)=>nat?COL[1]:COL.nat;
-  const sc28=(()=>{const q=info.sc;if(!q)return null;let qa=q.a,qb=q.b;if(!split&&info.g===1&&!info.nat&&qb===0&&qa>0){qb=Math.round(qa*0.3);qa-=qb;}const segs=[[qa,prim(info.g,info.nat,init28Rb)]];if(!split&&info.g===1&&qb>0)segs.push([qb,part(info.g,info.nat)]);if(split&&info.g===1&&qb>0)segs.push([qb,COL.nat]);const tot=segs.reduce((n,x)=>n+x[0],0);const pn0=info.pt&&info.pt.n>0?info.pt.n:0;const prb0=pn0&&!hy&&ls&&info.pt.g===0?'plp':null;if(pn0)segs.push([pn0,pCol(info.pt.g,prb0)]);const tot2=segs.reduce((n,x)=>n+x[0],0);return {segs,tot:tot2,g:info.g,split,rebrand:init28Rb,chg:tot2-(BASE[info.g]||0),pn:pn0,pg:pn0?info.pt.g:-1,pco:!!(info.pt&&info.pt.co),prb:prb0};})();
+  const ab28=(g,rb)=>g===0?(rb==='plp'?'PLP':'ALP'):g===1?'Lib':g===2?'Grn':g===3?'ON':isNatG(g)?'Nat':isCsaG(g)?'CSA':isDlpG(g)?'DLP':((typeof P!=='undefined'&&P[g]&&P[g].ab)||'Oth');
+  const sc28=(()=>{const q=info.sc;if(!q)return null;let qa=q.a,qb=q.b;if(!split&&info.g===1&&!info.nat&&qb===0&&qa>0){qb=Math.round(qa*0.3);qa-=qb;}const segs=[[qa,prim(info.g,info.nat,init28Rb)]];if(!split&&info.g===1&&qb>0)segs.push([qb,part(info.g,info.nat)]);if(split&&info.g===1&&qb>0)segs.push([qb,COL.nat]);const tot=segs.reduce((n,x)=>n+x[0],0);const pn0=info.pt&&info.pt.n>0?info.pt.n:0;const prb0=pn0&&!hy&&ls&&info.pt.g===0?'plp':null;if(pn0)segs.push([pn0,pCol(info.pt.g,prb0)]);const tot2=segs.reduce((n,x)=>n+x[0],0);let chgs=null;if(!split&&info.g===1&&init28Rb!=='lnp'&&init28Rb!=='uap'&&init28Rb!=='natp'&&init28Rb!=='cons'){const lb=info.nat?qb:qa,nt=info.nat?qa:qb;chgs=info.nat?[{ab:'Nat',d:nt-nat25},{ab:'Lib',d:lb-lib25}]:[{ab:'Lib',d:lb-lib25},{ab:'Nat',d:nt-nat25}];if(pn0&&info.pt&&info.pt.co)chgs.push({ab:ab28(info.pt.g,prb0),d:pn0-(BASE[info.pt.g]||0)});}else if(pn0&&info.pt&&info.pt.co){chgs=[{ab:ab28(info.g,init28Rb),d:tot-(BASE[info.g]||0)},{ab:ab28(info.pt.g,prb0),d:pn0-(BASE[info.pt.g]||0)}];}return {segs,tot:tot2,g:info.g,split,rebrand:init28Rb,chg:tot2-(BASE[info.g]||0),chgs,pn:pn0,pg:pn0?info.pt.g:-1,pco:!!(info.pt&&info.pt.co),prb:prb0};})();
   const mkSc=(p,key,prev)=>{const h=hash('sc|'+key+'|'+run+'|'+info.date.getTime()),g=p.g,tot=(g<=1||(natG>=0&&g===natG)||(dlpG>=0&&g===dlpG))?72+h%22:(g===2?24+h%16:28+h%18);let segs;
     if(!split&&g===1){const nt=Math.round(tot*(0.2+((h>>>5)%8)/100));segs=p.nat?[[nt,COL.nat],[tot-nt,COL[1]]]:[[tot-nt,COL[1]],[nt,COL.nat]];}else segs=[[tot,pCol(g,p.rebrand)]];
     const pt=prev&&prev.g===g?prev.tot:52+((h>>>9)%26);return {segs,tot,g,split,rebrand:p.rebrand||null,chg:tot-pt};};
@@ -1053,6 +1055,25 @@ window.pmListHTML=function(info){
     if(info.opp28&&!info.opp28.gca&&info.opp28.g>=0)mp.parl[info.opp28.g]=info.opp28.n;
     return mp.parl;
   })();
+  let curLib=lib25,curNat=nat25;
+  const segCount=(sc,col)=>(sc&&sc.segs?sc.segs.filter(x=>x[1]===col).reduce((n,x)=>n+x[0],0):0);
+  const syncLibNat=(sc,parl)=>{
+    if(sc&&sc.g===1&&!sc.split&&!isCoaRb(sc.rebrand)){curLib=segCount(sc,COL[1]);curNat=segCount(sc,COL.nat);}
+    else if(parl){const tot1=parl[1]||0;if(split&&natG>=0){curLib=tot1;curNat=parl[natG]||0;}else{curNat=Math.round(tot1*0.30);curLib=tot1-curNat;}}
+  };
+  syncLibNat(s28,curParl);
+  const abShort=(g,rb)=>g===0?(rb==='newlab'?'NL':rb==='sdp'?'SDP':rb==='prog'?'Prog':(ls&&united?'ULP':'ALP')):g===1?(rb==='lnp'?'LNP':rb==='uap'?'UAP':rb==='natp'?'Nat':rb==='cons'?'Con':'Lib'):g===2?'Grn':g===3?'ON':isNatG(g)?'Nat':isCsaG(g)?(rb==='dem'?'Dem':'CSA'):isDlpG(g)?'DLP':((typeof P!=='undefined'&&P[g]&&P[g].ab)||'Oth');
+  const coalChgs=(res,natFlag,ownN,part,prevOwnN,prevPartN,rb)=>{
+    let chgs=null;
+    if(res.g===1&&!res.split&&!isCoaRb(rb)){
+      const lb=segCount(res,COL[1]),nt=segCount(res,COL.nat);
+      chgs=natFlag?[{ab:'Nat',d:nt-curNat},{ab:'Lib',d:lb-curLib}]:[{ab:'Lib',d:lb-curLib},{ab:'Nat',d:nt-curNat}];
+      if(part&&part.co&&part.g>=0)chgs.push({ab:abShort(part.g,res.prb),d:part.n-prevPartN});
+    }else if(part&&part.co&&part.g>=0){
+      chgs=[{ab:abShort(res.g,rb),d:ownN-prevOwnN},{ab:abShort(part.g,res.prb),d:part.n-prevPartN}];
+    }
+    return chgs;
+  };
   const oppIcoKey=(og,rb,isGca)=>isGca?'grn':rb==='lnp'?'lnp':rb==='uap'?'uap':rb==='natp'?'natp':rb==='cons'?'cons':rb==='newlab'?'newlab':rb==='sdp'?'sdp':rb==='prog'?'prog':rb==='dem'?'dem':og===1?'lib':og===0||isDlpG(og)?'alp':og===2?'grn':og===3?'on':isNatG(og)?'nat':isCsaG(og)?'csa':'';
   const oppSeatFmt=(obj,nm,og)=>{
     const p=obj||(nm&&nm!=='—'?lookup(nm,og,null):null);
@@ -1415,7 +1436,7 @@ window.pmListHTML=function(info){
         if(!isMaj(g)){if(own<58)own=58+Math.round(R('fl2'+t)*8);if(!part)part=bigPart(g,own,'r'+t);}
         if(isMaj(g)&&own<76){const pt0=part?part.n:0;if(own+pt0<73)own=73-pt0+Math.round(R('fl'+t)*2);}
       }
-      const res=build(g,cur.nat,own,'r'+t,part,keepRb);res.chg=res.tot-curSc.tot;
+      const res=build(g,cur.nat,own,'r'+t,part,keepRb);res.chg=res.tot-curSc.tot;res.chgs=coalChgs(res,cur.nat,own,part,ownPrev,(part&&curSc.pg===part.g)?curSc.pn:(part?(curParl[part.g]||0):0),keepRb);
       if(part)cur.pt={g:part.g,n:part.n,co:part.co,repl:!!part.repl};else cur.pt=null;
       if(keepRb)cur.rebrand=keepRb;
       let elDep;
@@ -1423,7 +1444,7 @@ window.pmListHTML=function(info){
       if(part&&part.co&&part.g>=0&&part.g!==g&&(!cur.dep||(cur.dep.g!==part.g&&!(g===1&&!split&&part.g===natG&&cur.dep.nat)))){elDep=depFor(cur,t+1,y+1);if(elDep){savePrevDep();cur.dep=elDep;}}
       else if((!part||!part.co)&&cur.dep&&cur.dep.g!==g&&!(g===1&&!split&&cur.dep.nat)){elDep=depFor(cur,t+1,y+1);if(elDep){savePrevDep();cur.dep=elDep;}}
       else if(cur.els.some(e=>e.dep))elDep=cur.dep;
-      cur.els.push(Object.assign({y,par:ORD(pn+1),sc:res,dd:isDD,ddNote,opp:oppForEl(g,res.tot,res.pg,y,'r'+t,false,cur.name,null,part)},elDep?{dep:elDep}:{}));curSc=res;lastTot[g]=res.tot;terms++;
+      cur.els.push(Object.assign({y,par:ORD(pn+1),sc:res,dd:isDD,ddNote,opp:oppForEl(g,res.tot,res.pg,y,'r'+t,false,cur.name,null,part)},elDep?{dep:elDep}:{}));curSc=res;lastTot[g]=res.tot;syncLibNat(res,curParl);terms++;
     }else{
       const lsSplitNow=ls&&!united&&dlpG>=0;
       let w=g===0?(lsSplitNow?[[1,.75],[dlpG,.13],[2,.08],[3,.04]]:[[1,.88],[2,.08],[3,.04]]):g===1?(lsSplitNow?[[0,.44],[dlpG,.44],[2,.07],[3,.05]]:[[0,.88],[2,.07],[3,.05]]):isDlpG(g)?[[1,.55],[0,.35],[2,.06],[3,.04]]:lsSplitNow?[[0,.35],[dlpG,.20],[1,.45]]:[[0,.5],[1,.5]];
@@ -1522,8 +1543,9 @@ window.pmListHTML=function(info){
         if(!part&&onCoaPact&&np.g===3){part={g:1,n:clamp(76-own+Math.floor(R('oncp'+t)*6),12,32),co:true};}
       }
       const res=build(np.g,np.nat,own,'n'+t,part,nextRebrand);
-      const prevGovN=(curParl[np.g]!=null?curParl[np.g]:(lastTot[np.g]||(40+Math.round(R('lt'+t)*14))))+(part&&part.co&&part.g>=0?(curParl[part.g]||0):0);
-      res.chg=res.tot-prevGovN;
+      const prevGovOwn=(curParl[np.g]!=null?curParl[np.g]:(lastTot[np.g]||(40+Math.round(R('lt'+t)*14)))),prevPartOwn=(part&&part.co&&part.g>=0?(curParl[part.g]||0):0);
+      res.chg=res.tot-(prevGovOwn+prevPartOwn);
+      res.chgs=coalChgs(res,np.nat,own,part,prevGovOwn,prevPartOwn,nextRebrand);
       if(part)np.pt={g:part.g,n:part.n,co:part.co,repl:!!part.repl};
       if(cur){
         cur.end=addD(nextE,10);
@@ -1533,7 +1555,7 @@ window.pmListHTML=function(info){
         }
       }else leftAlb=addD(nextE,10);
       np.els.push({y,par:ORD(pn+1),sc:res,dd:isDD,ddNote:(ddNote||'')+splitNote+rebNote,opp:oppForEl(np.g,res.tot,res.pg,y,'n'+t,false,np.name,cur?{g:cur.g,p:cur,lostSeat:!!cur.lostSeat}:null,part)});np.dep=depFor(np,t+1,nextYr);
-      plan.push(np);cur=np;curSc=res;lastTot[np.g]=res.tot;terms=1;
+      plan.push(np);cur=np;curSc=res;lastTot[np.g]=res.tot;syncLibNat(res,curParl);terms=1;
     }
     curE=nextE;pn++;
   }
