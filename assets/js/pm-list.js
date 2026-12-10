@@ -469,7 +469,6 @@ window.pmListHTML=function(info){
   const LDR_BASE=(typeof DATA!=='undefined'&&DATA.leaders)||[];
   const LDR_EXTRA=NEXTGEN.map(([name,party,seat])=>({name,party,seat,nextGen:true}));
   const LDR=LDR_BASE.concat(LDR_EXTRA.filter(e=>!LDR_BASE.some(x=>x.name===e.name)));
-  const isRealCont=x=>x&&!x.vaultOnly&&!x.scenarioOnly&&!/^No |^N\/A$|^Collective/i.test(x.name);
   const SENIOR=['Jim Chalmers','Richard Marles','Chris Bowen','Tanya Plibersek','Mark Butler'],YOUNG=['Anika Wells',"Clare O'Neil"];
   // Cabinet and outer ministry (Labor) and shadow ministry (Coalition) come first; backbenchers are the rare exception
   const FB=new Set([].concat(typeof CABINET!=='undefined'?CABINET:[],typeof SHADOW!=='undefined'?SHADOW:[]).map(r=>r[0]));
@@ -485,6 +484,7 @@ window.pmListHTML=function(info){
     const sd=seats.find(y=>y.n===pi.seat);
     return !!sd&&(sd.mem===x.name||hb[pi.seat]===x.name);
   };
+  const isRealCont=x=>x&&!x.vaultOnly&&!x.scenarioOnly&&(!(x.rk>=60)||sitting(x)||senArr.some(sn=>sn.n===x.name))&&!/^No |^N\/A$|^Collective/i.test(x.name);
   const seatG=sd=>{
     const mem=seatMem(sd);
     if(sd.inc==='ALP')return (ls&&dlpG>=0&&facOf(mem)==='R')?dlpG:0;
