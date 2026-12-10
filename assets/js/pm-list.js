@@ -1827,7 +1827,13 @@ window.pmListHTML=function(info){
   const topOpp=Object.entries(oppDurs).map(([name,ms])=>({name,ms})).sort((a,b)=>b.ms-a.ms)[0]||null;
   const thirdPMs=plan.filter(p=>p.g!==0&&p.g!==1&&!isNatG(p.g)).length;
   const spillPMs=plan.filter(p=>p.isSpill||(p.els[0]&&p.els[0].y==null)).length;
-  const eraTitle=elTerms&&minTerms>=elTerms*0.45?'Hung Parliament Era':thirdPMs>=2?'Multi-Party Realignment':spillPMs>=Math.max(3,Math.ceil(plan.length*0.45))?'Revolving-Door Premierships':(totMs&&labMs/totMs>=0.68)?'Era of Labor Dominance':(totMs&&coaMs/totMs>=0.68)?'Era of Coalition Dominance':'Competitive Two-Party Era';
+  const thirdMs=Math.max(0,totMs-labMs-coaMs);
+  const blocOf=p=>(gca&&p.pt&&p.pt.co&&isGcaPair(p.g,p.pt.g))?'gca':isNatG(p.g)?(split?'nat':1):p.g;
+  const govParties=new Set(tlPMs.map(blocOf));
+  let govChanges=0;for(let i=1;i<tlPMs.length;i++){if(blocOf(tlPMs[i])!==blocOf(tlPMs[i-1]))govChanges++;}
+  const hasGrandCo=plan.some(p=>p.els.some(e=>e.sc&&e.sc.pg>=0&&e.sc.pco&&((e.sc.g===0&&e.sc.pg===1)||(e.sc.g===1&&e.sc.pg===0))));
+  const hasRebrand=!!(coaRebrand||labRebrand||cenRebrand);
+  const eraTitle=hasGrandCo?'Grand Coalition Era':(elTerms&&minTerms>=elTerms*0.45)?'Hung Parliament Era':(totMs&&thirdMs/totMs>=0.35)?'Third-Party Ascendancy':((govParties.size>=3&&thirdPMs>=1)||thirdPMs>=2)?'Multi-Party Realignment':spillPMs>=Math.max(3,Math.ceil(plan.length*0.45))?'Revolving-Door Premierships':govChanges>=3?'Volatile Pendulum Era':(totMs&&labMs/totMs>=0.68)?(labMs/totMs>=0.88?'Era of Labor Hegemony':'Era of Labor Dominance'):(totMs&&coaMs/totMs>=0.68)?(coaMs/totMs>=0.88?'Era of Coalition Hegemony':'Era of Coalition Dominance'):(hasRebrand||ls||(split&&thirdOppSet.size))?'Party System Realignment':(thirdOppSet.size>=2||thirdPMs>=1)?'Fractured Three-Party Era':split?'Divided Right Era':'Competitive Two-Party Era';
   const tlSegs=tlPMs.map(p=>{
     const s=p.start<E?E:p.start,e=p.end||p.asof||HORIZON,days=Math.max(1,Math.round((e-s)/864e5));
     const col=(gca&&p.pt&&p.pt.co&&isGcaPair(p.g,p.pt.g))?COL.gca:pCol(p.g,p.rebrand),cls='pmtl-seg'+(p.isSpill?' pmtl-sp':'');
