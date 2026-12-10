@@ -1850,7 +1850,7 @@ document.addEventListener('click',ev=>{const seg=ev.target.closest('#pmlist .pmt
 });
 (()=>{
   if(typeof document==='undefined'||!document.body)return;
-  let pop=null,curBtn=null;
+  let pop=null,curBtn=null,openedAt=0,touchTs=0;
   const hide=()=>{if(pop)pop.hidden=true;curBtn=null;};
   const show=btn=>{
     const raw=btn&&btn.getAttribute('data-opp');if(!raw)return;
@@ -1860,17 +1860,22 @@ document.addEventListener('click',ev=>{const seg=ev.target.closest('#pmlist .pmt
     const dtH=d.dt!=null?`<span class="pmopp-dt">(${d.dt>0?`▲${d.dt}`:d.dt<0?`▼${Math.abs(d.dt)}`:'—'})</span>`:'';
     const chgH=Array.isArray(d.chg)&&d.chg.length?`<div class="pmopp-chg-hd">Leader changes</div>${d.chg.map(c=>`<div class="pmopp-chg">${c.p?`<img class="pmopp-cpic" src="${c.p}" alt="">`:''}<span><b>${c.l}</b> <span class="pmopp-cd">(${c.d})</span>${c.tag?`<span class="pmopp-ctag">${c.tag}</span>`:''}</span></div>`).join('')}`:'';
     pop.innerHTML=`<div class="pmopp-row">${d.p?`<img class="pmopp-pic" src="${d.p}" alt="">`:''}<div class="pmopp-info"><div class="pmopp-hd">Official Opposition</div><div class="pmopp-p">${d.ico?`<img class="pmopp-ico" src="${d.ico}" alt="">`:''}<span>${d.n}</span></div><div class="pmopp-m"><b>Leader:</b> ${d.l}</div>${d.st?`<div class="pmopp-st">${d.st}</div>`:''}<div class="pmopp-m"><b>Seats won:</b> ${d.s} / 150 ${dtH}</div></div></div>${chgH}`;
-    pop.hidden=false;curBtn=btn;
-    const rc=btn.getBoundingClientRect(),pw=pop.offsetWidth||185,ph=pop.offsetHeight||78;
+    pop.hidden=false;curBtn=btn;openedAt=Date.now();
+    const rc=btn.getBoundingClientRect(),pw=pop.offsetWidth||195,ph=pop.offsetHeight||90;
     const x=Math.max(8,Math.min(innerWidth-pw-8,rc.left+rc.width/2-pw/2));
     const y=rc.top-ph-8>8?(rc.top-ph-8):Math.min(innerHeight-ph-8,rc.bottom+8);
     pop.style.left=x+'px';pop.style.top=y+'px';
   };
-  document.addEventListener('mouseover',ev=>{const b=ev.target.closest&&ev.target.closest('#pmlist .pmopp');if(b)show(b);});
-  document.addEventListener('mouseout',ev=>{const b=ev.target.closest&&ev.target.closest('#pmlist .pmopp');if(b&&(!ev.relatedTarget||!b.contains(ev.relatedTarget)))hide();});
-  document.addEventListener('focusin',ev=>{const b=ev.target.closest&&ev.target.closest('#pmlist .pmopp');if(b)show(b);});
-  document.addEventListener('focusout',ev=>{const b=ev.target.closest&&ev.target.closest('#pmlist .pmopp');if(b)hide();});
-  document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('#pmlist .pmopp');if(b){ev.preventDefault();if(curBtn===b&&pop&&!pop.hidden)hide();else show(b);return;}if(pop&&!pop.hidden&&!ev.target.closest('.pmopp-pop'))hide();});
+  document.addEventListener('touchstart',ev=>{
+    touchTs=Date.now();
+    if(pop&&!pop.hidden&&!ev.target.closest('#pmlist .pmopp')&&!ev.target.closest('.pmopp-pop'))hide();
+  },{passive:true});
+  document.addEventListener('mouseover',ev=>{if(Date.now()-touchTs<700)return;const b=ev.target.closest&&ev.target.closest('#pmlist .pmopp');if(b)show(b);});
+  document.addEventListener('mouseout',ev=>{if(Date.now()-touchTs<700)return;const b=ev.target.closest&&ev.target.closest('#pmlist .pmopp');if(b&&(!ev.relatedTarget||!b.contains(ev.relatedTarget)))hide();});
+  document.addEventListener('focusin',ev=>{if(Date.now()-touchTs<700)return;const b=ev.target.closest&&ev.target.closest('#pmlist .pmopp');if(b)show(b);});
+  document.addEventListener('focusout',ev=>{if(Date.now()-touchTs<700)return;const b=ev.target.closest&&ev.target.closest('#pmlist .pmopp');if(b)hide();});
+  document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('#pmlist .pmopp');if(b){ev.preventDefault();if(curBtn===b&&pop&&!pop.hidden&&Date.now()-openedAt>350)hide();else show(b);return;}if(pop&&!pop.hidden&&!ev.target.closest('.pmopp-pop'))hide();});
+  document.addEventListener('scroll',()=>{if(pop&&!pop.hidden)hide();},true);
   document.addEventListener('keydown',ev=>{if(ev.key==='Escape')hide();});
 })();
 })();

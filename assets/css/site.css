@@ -2685,10 +2685,11 @@ body.sp-pm .sptabs{transform:translateX(calc(-1*min(1400px,100vw)))}
 .pmlist .pmopp{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:14px;height:14px;padding:0;margin:0 0 1px 3px;border:0;background:transparent;color:#36c;cursor:help;opacity:.85}
 .pmlist .pmopp:hover,.pmlist .pmopp:focus-visible{color:#202122;opacity:1}
 .pmlist .pmopp svg{width:13px;height:13px;display:block}
+@media (pointer:coarse){.pmlist .pmopp{width:24px;height:24px;margin:-4px 0 -4px 1px}.pmlist .pmopp svg{width:14px;height:14px}}
 .pmlist .pmopp.pmopp-3p{position:relative}
 .pmlist .pmopp.pmopp-3p::after{content:"";position:absolute;top:-1px;right:-2px;width:5px;height:5px;border-radius:50%;background:var(--oppc,#54595d);border:1px solid #fff}
 .pmshot .pmopp{display:none}
-.pmopp-pop{position:fixed;z-index:80;min-width:195px;max-width:280px;padding:7px 9px;background:#fff;color:#202122;border:1px solid #a2a9b1;border-left:4px solid #54595d;box-shadow:0 3px 10px rgba(0,0,0,.2);font:400 12.5px/1.4 -apple-system,"Segoe UI",Arial,sans-serif;pointer-events:none}
+.pmopp-pop{position:fixed;z-index:80;min-width:195px;max-width:min(280px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow-y:auto;padding:7px 9px;background:#fff;color:#202122;border:1px solid #a2a9b1;border-left:4px solid #54595d;box-shadow:0 3px 10px rgba(0,0,0,.2);font:400 12.5px/1.4 -apple-system,"Segoe UI",Arial,sans-serif;pointer-events:auto}
 .pmopp-pop .pmopp-row{display:flex;align-items:center;gap:8px}
 .pmopp-pop .pmopp-pic{width:38px;height:50px;object-fit:cover;border-radius:2px;border:1px solid #c8ccd1;flex:0 0 auto;background:#eaecf0}
 .pmopp-pop .pmopp-info{min-width:0}
