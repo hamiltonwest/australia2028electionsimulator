@@ -881,9 +881,10 @@ window.pmListHTML=function(info){
   if(hy===2019||hy===2022||hy===2025){
     const sRes=sc28||{segs:[[info.g<=1?77:40,prim(info.g,info.nat)]],tot:info.g<=1?77:40,g:info.g,split,chg:null,pn:0,pg:-1,pco:false};
     let body='';
+    const elizCell=n=>`<td rowspan="${n}"><span class="mw-default-size dp"><a href="${WP}Elizabeth_II" class="mw-file-description"><img class="mw-file-element mw-file-upright" src="assets/img/members/elizabeth-ii.jpg" width="70" height="93" style="--mw-file-upright: 0.4;object-fit:cover"></a></span><br>${a(WP+'Elizabeth_II','Elizabeth II')}<sup class="mw-ref reference"><a class="mw-selflink-fragment" href="#cite_note-35"><span class="mw-reflink-text"><span class="cite-bracket">[</span>g<span class="cite-bracket">]</span></span></a></sup><br><span style="font-size: 85%;">r. 1952–2022</span></td></tr>`;
     if(hy===2019){
       const morrisonWins=info.name==='Scott Morrison'&&info.g===1;
-      const t1e=t1Row(morrisonWins?5:4,morrisonWins?5:4).replace(/<\/tr>\s*$/,'<td rowspan="5">'+a(WP+'Elizabeth_II','Elizabeth II')+'<sup class="mw-ref reference"><a class="mw-selflink-fragment" href="#cite_note-35"><span class="mw-reflink-text"><span class="cite-bracket">[</span>g<span class="cite-bracket">]</span></span></a></sup><br><span style="font-size: 85%;">r. 1952–2022</span></td></tr>');
+      const t1e=t1Row(morrisonWins?5:4,morrisonWins?5:4).replace(/<\/tr>\s*$/,elizCell(5));
       if(morrisonWins){
         const morStart=new Date(2018,7,24),mAsOf=addD(E,90);
         const mor1=m1strip
@@ -894,7 +895,7 @@ window.pmListHTML=function(info){
       }else{
         const dep0=(info.dep&&!(info.lost||[]).includes(info.dep)&&lookup(info.dep))||depFor(P0,0,2019);
         const pWinCo=!split&&info.g===1&&!info.pt,dWinNat=!split&&dep0&&dep0.g===1&&dep0.nat;
-        const t1e2=t1Row(4+(pWinCo?1:0),4+(dWinNat?1:0)).replace(/<\/tr>\s*$/,'<td rowspan="5">'+a(WP+'Elizabeth_II','Elizabeth II')+'<sup class="mw-ref reference"><a class="mw-selflink-fragment" href="#cite_note-35"><span class="mw-reflink-text"><span class="cite-bracket">[</span>g<span class="cite-bracket">]</span></span></a></sup><br><span style="font-size: 85%;">r. 1952–2022</span></td></tr>');
+        const t1e2=t1Row(4+(pWinCo?1:0),4+(dWinNat?1:0)).replace(/<\/tr>\s*$/,elizCell(5));
         const pWin=Object.assign(P0,{pt:info.pt||null,no:31,start:E1,end:null,asof:addD(E1,90),dep:dep0,els:[{y:2019,par:'46th',sc:sRes}]});
         if(pWinCo)pWin._partyHtml=[''];
         if(dWinNat)pWin._depHtml=[depCells(dep0,1,split,'')];
@@ -907,7 +908,7 @@ window.pmListHTML=function(info){
     }else if(hy===2022){
       const morrisonWins=info.name==='Scott Morrison'&&info.g===1;
       if(morrisonWins){
-        const t1e=t1Row(7,7).replace(/<\/tr>\s*$/,'<td rowspan="7">'+a(WP+'Elizabeth_II','Elizabeth II')+'<sup class="mw-ref reference"><a class="mw-selflink-fragment" href="#cite_note-35"><span class="mw-reflink-text"><span class="cite-bracket">[</span>g<span class="cite-bracket">]</span></span></a></sup><br><span style="font-size: 85%;">r. 1952–2022</span></td></tr>');
+        const t1e=t1Row(7,7).replace(/<\/tr>\s*$/,elizCell(7));
         const morStart=new Date(2018,7,24),mAsOf=addD(E,90);
         const m1k=m1x.replace(/rowspan="3"/g,'rowspan="4"').replace('>23 May 2022<','>Incumbent<').replace(/<td rowspan="4"><span>3<\/span>.*?<\/td>/,`<td rowspan="4">${dur(morStart,mAsOf)}</td>`);
         const m3=`<tr><td>${a(WP+'2022_Australian_federal_election','2022')} (${a(WP+'47th_Parliament_of_Australia','47th')})</td>${seatsCell(sRes,1)}<td>${a(HOME,'Morrison III')}</td></tr>`;
@@ -915,7 +916,7 @@ window.pmListHTML=function(info){
       }else{
         const dep0=(info.g===0?((info.dep&&!(info.lost||[]).includes(info.dep)&&lookup(info.dep))||depFor(P0,0,2022)):((info.dep&&lookup(info.dep))||depFor(P0,0,2022)));
         const pWinCo=!split&&info.g===1&&!info.pt,dWinNat=!split&&dep0&&dep0.g===1&&dep0.nat;
-        const t1e=t1Row(6+(pWinCo?1:0),6+(dWinNat?1:0)).replace(/<\/tr>\s*$/,'<td rowspan="7">'+a(WP+'Elizabeth_II','Elizabeth II')+'<sup class="mw-ref reference"><a class="mw-selflink-fragment" href="#cite_note-35"><span class="mw-reflink-text"><span class="cite-bracket">[</span>g<span class="cite-bracket">]</span></span></a></sup><br><span style="font-size: 85%;">r. 1952–2022</span></td></tr>');
+        const t1e=t1Row(6+(pWinCo?1:0),6+(dWinNat?1:0)).replace(/<\/tr>\s*$/,elizCell(7));
         const swDate=info.name==='Anthony Albanese'?new Date(2022,4,23):E1;
         const morStart=new Date(2018,7,24);
         const m1k=m1x.replace('>23 May 2022<','>'+fmtD(swDate)+'<').replace(/<td rowspan="3"><span>3<\/span>.*?<\/td>/,`<td rowspan="3">${dur(morStart,swDate)}</td>`);
@@ -927,7 +928,7 @@ window.pmListHTML=function(info){
     }else{
       const albWins=alb&&info.g===0;
       const swDate=E1,albStart=new Date(2022,4,23);
-      const t1e=t1x.replace(/<\/tr>\s*$/,'<td rowspan="7">'+a(WP+'Elizabeth_II','Elizabeth II')+'<sup class="mw-ref reference"><a class="mw-selflink-fragment" href="#cite_note-35"><span class="mw-reflink-text"><span class="cite-bracket">[</span>g<span class="cite-bracket">]</span></span></a></sup><br><span style="font-size: 85%;">r. 1952–2022</span></td></tr>');
+      const t1e=t1x.replace(/<\/tr>\s*$/,elizCell(7));
       if(albWins){
         const aAsOf=addD(E,90);
         let a1=fixSeat(addCols(PML.a1,LB(77,9),depCells(DEP.marles,2)));
@@ -1822,7 +1823,7 @@ window.pmListHTML=function(info){
     p._flt=ft.join(' ');
   }
   // Elizabeth II spans Turnbull, Morrison and Albanese's first row (7 rows)
-  const t1=tagTr(t1x.replace(/<\/tr>\s*$/,'<td rowspan="7"><a href="'+WP+'Elizabeth_II">Elizabeth II</a><sup class="mw-ref reference"><a class="mw-selflink-fragment" href="#cite_note-35"><span class="mw-reflink-text"><span class="cite-bracket">[</span>g<span class="cite-bracket">]</span></span></a></sup><br><span style="font-size: 85%;">r. 1952–2022</span></td></tr>'),'spill');
+  const t1=tagTr(t1x.replace(/<\/tr>\s*$/,'<td rowspan="7"><span class="mw-default-size dp"><a href="'+WP+'Elizabeth_II" class="mw-file-description"><img class="mw-file-element mw-file-upright" src="assets/img/members/elizabeth-ii.jpg" width="70" height="93" style="--mw-file-upright: 0.4;object-fit:cover"></a></span><br><a href="'+WP+'Elizabeth_II">Elizabeth II</a><sup class="mw-ref reference"><a class="mw-selflink-fragment" href="#cite_note-35"><span class="mw-reflink-text"><span class="cite-bracket">[</span>g<span class="cite-bracket">]</span></span></a></sup><br><span style="font-size: 85%;">r. 1952–2022</span></td></tr>'),'spill');
   const body=t1+tagTr(t2x,'spill')+tagTr(m1x,'spill')+m2x+albRows.replace(/^/,'')+plan.map((p,i)=>{const np=plan[i+1],ne=np&&np.els[0],nEl=ne&&ne.y==null?rowsInE(ne):0,nSc=ne&&ne.y==null&&!ne.ownSc?leadNoSubSc(ne):0;return pmRows(p,p.els[0].y==null,nEl,split,nSc);}).join('');
   const allPMs=(alb?[{name:'Anthony Albanese',g:0,rebrand:ls&&!united?'plp':(ls?'ulp':null),start:albStart,end:left,asof:HORIZON}]:[{name:'Anthony Albanese',g:0,start:albStart,end:left}]).concat(plan);
   const elCount=1+plan.reduce((n,p)=>n+p.els.filter(e=>e.y!=null).length,0);
