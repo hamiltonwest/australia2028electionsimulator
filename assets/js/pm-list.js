@@ -1082,7 +1082,7 @@ window.pmListHTML=function(info){
     }
     if(og===0&&!ls&&!labRebrand&&lastLabOut){
       const yrsOutLab=(baseDt-lastLabOut)/(365.25*864e5);
-      if(yrsOutLab>=8.5&&R('labrb_op'+key)<(yrsOutLab>=11?0.55:0.35)){
+      if(yrsOutLab>=5.5&&R('labrb_op'+key)<(yrsOutLab>=8?0.55:0.35)){
         const lw=R('labrbw_op'+key);
         labRebrand=lw<0.45?'newlab':lw<0.75?'sdp':'prog';
         return {rb:labRebrand,label:oppPartyName(0,labRebrand)};
@@ -1453,13 +1453,13 @@ window.pmListHTML=function(info){
       }
       if(!ls&&g!==0&&g2===0){
         if(labRebrand)nextRebrand=labRebrand;
-        else if(yrsOutLab>=8.5){
-          const lrbP=yrsOutLab>=11?0.55:0.35;
+        else if(yrsOutLab>=5.5){
+          const lrbP=yrsOutLab>=8?0.55:0.35;
           if(R('labrb'+t)<lrbP){
             const lw=R('labrbw'+t);
             labRebrand=lw<0.45?'newlab':lw<0.75?'sdp':'prog';
             nextRebrand=labRebrand;
-            rebNote=addNote('Rebranded after nearly a decade in opposition following consecutive election losses.');
+            rebNote=addNote('Rebranded in opposition following consecutive election losses.');
           }
         }
       }
