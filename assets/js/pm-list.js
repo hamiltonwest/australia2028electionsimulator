@@ -1063,12 +1063,14 @@ window.pmListHTML=function(info){
     curSc=reunSc;united=true;lastTot[0]=reunSc.tot;
   }
   const HORIZON=new Date(E.getFullYear()+10,E.getMonth(),E.getDate());
+  const formerPMs=[];
   for(let t=0;t<nE||(curSc&&curSc.g===3&&!(curSc.pn&&curSc.pg===1&&curSc.pco));t++){
     const f=(strength(curSc)+1)/2,onNow=curSc.g===3&&!(curSc.pn&&curSc.pg===1&&curSc.pco);
     const isMessyNow=curSc.tot<76||(curSc.pn&&!curSc.pco);
     const csSnap=!onNow&&isMessyNow&&R('cscol'+t)<(curSc.tot<72?0.14:0.08);
     const early=csSnap||R('er'+t)<0.03+0.12*(1-f)+(isMessyNow?0.08:0);
-    const isDD=!onNow&&early&&isMessyNow&&R('dd'+t)<0.45;
+    const senDD=!onNow&&early&&!isMessyNow&&terms<=1&&R('senDD'+t)<0.35;
+    const isDD=(!onNow&&early&&isMessyNow&&R('dd'+t)<0.45)||senDD;
     const nextE=onNow?addD(curE,550+Math.floor(R('ontm'+t)*175)):addM(curE,early?clamp(Math.round(22+10*f+(R('tm'+t)-.5)*6),20,33):35+Math.round(R('tm'+t)*2));
     if(!onNow&&nextE>HORIZON)break;
     // spills follow instability and time in power: messy governments (minorities, supply deals) and long-running ones lose leaders and elections more often; stable ones stay stable until the years drag on
@@ -1138,7 +1140,7 @@ window.pmListHTML=function(info){
     let pr=(0.38+0.52*f+(first&&!mess?0.20:0)-(swapped?0.06:0))*(g===3?0.55:1)+(DYN?.25:0)-(REV?.22:0)-mess*.65-ten*.45-dom*.30;
     if(REV&&first&&!swapped)pr*=0.7;
     pr=clamp(pr,0.05,0.95);if(isMaj(g)&&curSc.tot<76&&!REV)pr=Math.max(pr,0.42);
-    const ddNote=isDD?addNote('Double dissolution election called following parliamentary deadlock.'):(csSnap?addNote('Early election called after confidence-and-supply support collapsed.'):'');
+    const ddNote=senDD?addNote('Double dissolution election called to resolve Senate deadlock.'):(isDD?addNote('Double dissolution election called following parliamentary deadlock.'):(csSnap?addNote('Early election called after confidence-and-supply support collapsed.'):''));
     if(!onNow&&R('ret'+t)<pr){
       const prev=curSc.pn?{g:curSc.pg,n:curSc.pn,co:curSc.pco}:null,bump=isMaj(g)&&curSc.tot<76&&R('mj'+t)<0.65;
       const ownPrev=curSc.tot-(curSc.pn||0);
@@ -1215,7 +1217,15 @@ window.pmListHTML=function(info){
       }
       const nextYr=nextE.getFullYear()+1;
       const isCoalForce=(nextRebrand==='lnp'||nextRebrand==='uap');
-      const np=Object.assign(gen(t+1,g2,(g2===0&&!alb)||isDlpG(g2)?YOUNG:null,nextYr,isCoalForce,nextRebrand),{no:32+plan.length,start:addD(nextE,10),end:null,els:[]});
+      const cb=(g2===0||g2===1)?formerPMs.find(f=>f.g===g2&&!f.returned&&(t-f.lostAtTerm===1)&&ageOK(f.p.name,nextYr)&&(!isCoalForce||!f.p.nat)&&(!ls||nextRebrand==='ulp'||laborSideOk(f.p.name,g2,nextRebrand))&&R('comeback'+t)<0.22):null;
+      let basePM;
+      if(cb){
+        cb.returned=true;
+        basePM=Object.assign({},cb.p,{minOffset:cb.prevTerms,isComeback:true,nameNote:(cb.p.nameNote||'')+addNote('Returned for a non-consecutive term as Prime Minister.')});
+      }else{
+        basePM=gen(t+1,g2,(g2===0&&!alb)||isDlpG(g2)?YOUNG:null,nextYr,isCoalForce,nextRebrand);
+      }
+      const np=Object.assign(basePM,{no:32+plan.length,start:addD(nextE,10),end:null,els:[]});
       if(nextRebrand)np.rebrand=nextRebrand;
       if(g2!==2&&!(gca&&isCsaG(g2))&&!part){
         if(isMaj(np.g)&&dom>0&&R('wp'+t)<.15+.35*dom)own=Math.round(86+R('wps'+t)*10);
@@ -1227,6 +1237,7 @@ window.pmListHTML=function(info){
       np.els.push({y,par:ORD(pn+1),sc:res,dd:isDD,ddNote});np.dep=depFor(np,t+1,nextYr);
       if(cur){
         cur.end=addD(nextE,10);
+        if(!cur.isComeback&&(cur.g===0||cur.g===1)&&cur.els.length<=2)formerPMs.push({p:cur,g:cur.g,lostAtTerm:t,prevTerms:cur.els.length,returned:false});
         if(!cur.endNote&&cur.chamber==='mp'&&cur.seat&&cur.seat!=='—'&&R('lseat'+t)<(own>=88?0.25:0.06)){
           cur.lostSeat=true;cur.endNote=addNote(`Lost the seat of ${cur.seat} at the ${y} election.`);
         }
@@ -1468,32 +1479,67 @@ window.pmListHTML=function(info){
   const fltHtml=`<div class="pmflt" role="group" aria-label="Highlight prime ministers"><span class="pmflt-lbl">Highlight:</span><button type="button" data-pmflt="all" aria-pressed="true">All</button><button type="button" data-pmflt="spill" aria-pressed="false">Spills &amp; Retirements</button><button type="button" data-pmflt="lostseat" aria-pressed="false">Seat Losses</button><button type="button" data-pmflt="minority" aria-pressed="false">Minority / Hung</button><button type="button" data-pmflt="third" aria-pressed="false">Third-Party</button></div>`;
   const sumHtml=`<div class="pmsum"><strong class="pmsum-hd">${eraTitle} (${y0}–${yH})</strong>${allPMs.length} prime ministers · ${elCount} election${elCount===1?'':'s'}${durs.length?` · Shortest term: ${durs[0].name} (${fmtSpan(durs[0].ms)}) · Longest: ${durs[durs.length-1].name} (${fmtSpan(durs[durs.length-1].ms)})`:''}${tags.map(t=>`<span class="pmtag">${t}</span>`).join('')}${tlHtml}</div>`;
   const notesHtml=noteList.length?`<ol class="pmnotes">${noteList.map(n=>`<li id="pmnote-${n.ch}"><b>^ <sup>${n.ch}</sup></b> ${n.txt}</li>`).join('')}</ol>`:'';
-  return `<section class="pmlist" id="pmlist"><button type="button" class="pmdl" data-pmdl>Download list</button><h2 class="pmh"><span>List of prime ministers</span></h2>${fltHtml}<div class="pmscroll"><table class="wikitable pmt"><tbody>${PML.head}${PML.head2}${body}</tbody></table></div>${sumHtml}${notesHtml}</section>`;};
+  let recHtml='';
+  try{
+    if(typeof localStorage!=='undefined'){
+      const RK='aus28_pm_records_v1',rawR=localStorage.getItem(RK);
+      const rec=rawR?JSON.parse(rawR):{runs:0,longest:null,shortest:null,mostPMs:0,rare:[]};
+      rec.runs=(rec.runs||0)+1;
+      if(allPMs.length>(rec.mostPMs||0))rec.mostPMs=allPMs.length;
+      if(durs.length){
+        const sd=Math.round(durs[0].ms/864e5),ld=Math.round(durs[durs.length-1].ms/864e5);
+        if(!rec.shortest||sd<rec.shortest.days)rec.shortest={name:durs[0].name,days:sd};
+        if(!rec.longest||ld>rec.longest.days)rec.longest={name:durs[durs.length-1].name,days:ld};
+      }
+      const rSet=new Set(rec.rare||[]);
+      plan.forEach(p=>{if(p.g===2)rSet.add('Greens');else if(p.g===3)rSet.add('One Nation');else if(isCsaG(p.g))rSet.add('Community Strong');else if(isDlpG(p.g))rSet.add('Democratic Labor');else if(p.g===4)rSet.add('Independent');});
+      rec.rare=[...rSet];
+      localStorage.setItem(RK,JSON.stringify(rec));
+      const fmtD2=d=>d>=365?`${Math.floor(d/365)}y ${d%365}d`:`${d}d`;
+      recHtml=`<details class="pmrec"><summary>Simulator records (across ${rec.runs} run${rec.runs===1?'':'s'})</summary><div class="pmrec-grid">${rec.longest?`<span><b>Longest PM:</b> ${rec.longest.name} (${fmtD2(rec.longest.days)})</span>`:''}${rec.shortest?`<span><b>Shortest PM:</b> ${rec.shortest.name} (${fmtD2(rec.shortest.days)})</span>`:''}<span><b>Most PMs in 1 run:</b> ${rec.mostPMs}</span><span><b>Rare PM parties seen:</b> ${rec.rare.length?rec.rare.join(', '):'None yet'}</span></div></details>`;
+    }
+  }catch(e){}
+  return `<section class="pmlist" id="pmlist"><button type="button" class="pmdl" data-pmdl>Download list</button><h2 class="pmh"><span>List of prime ministers</span></h2>${fltHtml}<div class="pmscroll"><table class="wikitable pmt"><tbody>${PML.head}${PML.head2}${body}</tbody></table></div>${sumHtml}${notesHtml}${recHtml}</section>`;};
 
-// "Download list": the whole table as one PNG, like "Download infobox"
+// "Download list": the whole table (+ summary & footnotes) as one PNG, like "Download infobox"
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-pmdl]');if(!b)return;
-  const src=document.querySelector('#pmlist table.pmt');if(!src)return;const old=b.textContent;b.disabled=true;b.textContent='Preparing…';
+  const sec=document.querySelector('#pmlist'),src=sec&&sec.querySelector('table.pmt');if(!src)return;const old=b.textContent;b.disabled=true;b.textContent='Preparing…';
   try{
     const rootCS=getComputedStyle(document.documentElement),plain=v=>{let n=0;while(v&&/var\(/.test(v)&&n++<5)v=v.replace(/var\((--[\w-]+)(?:,([^)]*))?\)/g,(m,k,d)=>rootCS.getPropertyValue(k).trim()||(d||'').trim());return v;};
     let css='';for(const sh of document.styleSheets){let rules;try{rules=sh.cssRules;}catch(e){continue;}
-      const walk=rs=>{for(const r of rs){if(r.type!==1)continue;if(r.selectorText&&/pmlist|\.pmt|wikitable|pmbar|pmico|pmflag|mw-default-size|\.dp\b/.test(r.selectorText)&&!/position:\s*fixed/.test(r.cssText))css+=r.cssText+'\n';}};walk(rules);}
+      const walk=rs=>{for(const r of rs){if(r.type!==1)continue;if(r.selectorText&&/pmlist|\.pmt|wikitable|pmbar|pmico|pmflag|pmsum|pmtl|pmtag|pmnotes|mw-default-size|\.dp\b/.test(r.selectorText)&&!/position:\s*fixed/.test(r.cssText))css+=r.cssText+'\n';}};walk(rules);}
     const clone=src.cloneNode(true);
     clone.querySelectorAll('th[style*="background:"]').forEach(th=>{th.style.width='5px';th.style.minWidth='5px';th.style.maxWidth='5px';th.style.padding='0';});
     const os=[...src.querySelectorAll('svg *')],cs=[...clone.querySelectorAll('svg *')];
     os.forEach((e,k)=>{const c=cs[k];if(!c)return;const st=getComputedStyle(e);['fill','stroke','stroke-width','opacity','fill-opacity'].forEach(p=>{let v=st.getPropertyValue(p);if(!v||/var\(/.test(v))v=plain(e.getAttribute(p)||v);if(v)c.setAttribute(p,v);});c.removeAttribute('style');c.removeAttribute('class');});
     clone.querySelectorAll('[style*="var("]').forEach(e=>e.setAttribute('style',plain(e.getAttribute('style'))));
-    const toData=async u=>{const r=await fetch(u);const bl=await r.blob();return await new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(bl);});};
-    await Promise.all([...clone.querySelectorAll('img')].map(async im=>{try{im.setAttribute('src',await toData(im.currentSrc||im.getAttribute('src')));}catch(e){}im.removeAttribute('loading');}));
+    const toData=async(u,orig)=>{
+      if(orig&&orig.complete&&orig.naturalWidth>0&&!/\.svg(\?|$)/i.test(u)){
+        try{const cw=Math.min(orig.naturalWidth,240),ch=Math.round(orig.naturalHeight*(cw/orig.naturalWidth)),cv0=document.createElement('canvas');cv0.width=cw;cv0.height=ch;cv0.getContext('2d').drawImage(orig,0,0,cw,ch);return cv0.toDataURL('image/png');}catch(e){}
+      }
+      const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);const bl=await r.blob();
+      return await new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(bl);});
+    };
+    const origImgs=[...src.querySelectorAll('img')],cloneImgs=[...clone.querySelectorAll('img')];
+    await Promise.all(cloneImgs.map(async(im,idx)=>{im.removeAttribute('loading');im.decoding='sync';try{im.setAttribute('src',await toData(im.currentSrc||im.getAttribute('src'),origImgs[idx]));}catch(e){}}));
     clone.querySelectorAll('a').forEach(a=>a.removeAttribute('href'));clone.querySelectorAll('[title]').forEach(e=>e.removeAttribute('title'));
     css=plain(css);
     const wrap=document.createElement('div');wrap.className='pmlist pmshot';wrap.style.cssText='position:static;display:inline-block;background:#fff;padding:14px;box-shadow:none;transform:none;visibility:visible;overflow:visible;width:auto;margin:0;color:#202122;font:14px/1.6 sans-serif';
     const h=document.createElement('h2');h.className='pmh';h.innerHTML='<span>List of prime ministers</span>';wrap.append(h,clone);
+    const sumEl=sec.querySelector('.pmsum'),notesEl=sec.querySelector('.pmnotes');
+    if(sumEl){const sc=sumEl.cloneNode(true);sc.querySelectorAll('a').forEach(a=>a.removeAttribute('href'));wrap.appendChild(sc);}
+    if(notesEl){const nc=notesEl.cloneNode(true);nc.querySelectorAll('a').forEach(a=>a.removeAttribute('href'));wrap.appendChild(nc);}
     const host=document.createElement('div');host.style.cssText='position:fixed;left:-99999px;top:0';const sh=host.attachShadow({mode:'open'});const st=document.createElement('style');st.textContent=css;sh.append(st,wrap);document.body.appendChild(host);
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    const tblW=Math.ceil(clone.getBoundingClientRect().width);
+    if(tblW>0)wrap.style.maxWidth=(tblW+28)+'px';
+    await new Promise(r=>requestAnimationFrame(r));
     const rc=wrap.getBoundingClientRect(),W=Math.ceil(rc.width),H=Math.ceil(rc.height);host.remove();
     const xml=new XMLSerializer().serializeToString(wrap);
     const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>${css.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</style>${xml}</div></foreignObject></svg>`;
     const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});
+    if(img.decode)await img.decode().catch(()=>{});
+    await new Promise(r=>setTimeout(r,80));
     const k=Math.min(2,Math.floor(16000/Math.max(W,H))||1)||1,cv=document.createElement('canvas');cv.width=W*k;cv.height=H*k;const x=cv.getContext('2d');x.scale(k,k);x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(img,0,0);
     const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='prime-ministers-list.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
   }catch(e){console.error(e);b.textContent='Download failed';setTimeout(()=>{b.textContent=old;b.disabled=false;},2500);return;}

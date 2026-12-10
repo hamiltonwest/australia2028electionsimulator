@@ -4454,8 +4454,15 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ib
     const rootCS=getComputedStyle(document.documentElement),plain=v=>{let n=0;while(v&&/var\(/.test(v)&&n++<5)v=v.replace(/var\((--[\w-]+)(?:,([^)]*))?\)/g,(m,k,d)=>rootCS.getPropertyValue(k).trim()||(d||'').trim());return v;};
     os.forEach((e,k)=>{const c=cs[k];if(!c)return;const st=getComputedStyle(e);['fill','stroke','stroke-width','opacity','fill-opacity'].forEach(p=>{let v=st.getPropertyValue(p);if(!v||/var\(/.test(v))v=plain(e.getAttribute(p)||v);if(v)c.setAttribute(p,v);});c.removeAttribute('style');c.removeAttribute('class');});
     clone.querySelectorAll('[style*="var("]').forEach(e=>e.setAttribute('style',plain(e.getAttribute('style'))));
-    const toData=async u=>{const r=await fetch(u);const bl=await r.blob();return await new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(bl);});};
-    await Promise.all([...clone.querySelectorAll('img')].map(async im=>{try{im.setAttribute('src',await toData(im.getAttribute('src')));}catch(e){}im.removeAttribute('loading');}));
+    const toData=async(u,orig)=>{
+      if(orig&&orig.complete&&orig.naturalWidth>0&&!/\.svg(\?|$)/i.test(u)){
+        try{const cw=Math.min(orig.naturalWidth,320),ch=Math.round(orig.naturalHeight*(cw/orig.naturalWidth)),cv0=document.createElement('canvas');cv0.width=cw;cv0.height=ch;cv0.getContext('2d').drawImage(orig,0,0,cw,ch);return cv0.toDataURL('image/png');}catch(e){}
+      }
+      const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);const bl=await r.blob();
+      return await new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(bl);});
+    };
+    const origImgs=[...src.querySelectorAll('img')],cloneImgs=[...clone.querySelectorAll('img')];
+    await Promise.all(cloneImgs.map(async(im,idx)=>{im.removeAttribute('loading');im.decoding='sync';try{im.setAttribute('src',await toData(im.getAttribute('src'),origImgs[idx]));}catch(e){}}));
     clone.querySelectorAll('a').forEach(a=>a.removeAttribute('href'));clone.querySelectorAll('[title]').forEach(e=>e.removeAttribute('title'));
     const vars='--ib-bg:#f8f9fa;--ib-line:#a2a9b1;--ib-ink:#202122;--ib-link:#3366cc;--ib-head:#eaecf0';
     const wrap=document.createElement('div');wrap.style.cssText=`display:inline-block;background:#fff;padding:8px;${vars}`;clone.style.width='440px';wrap.appendChild(clone);
@@ -4466,6 +4473,8 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ib
     const xml=new XMLSerializer().serializeToString(wrap);
     const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>${WPIB_CSS.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</style>${xml}</div></foreignObject></svg>`;
     const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});
+    if(img.decode)await img.decode().catch(()=>{});
+    await new Promise(r=>setTimeout(r,80));
     const k=3,cv=document.createElement('canvas');cv.width=W*k;cv.height=H*k;const x=cv.getContext('2d');x.scale(k,k);x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(img,0,0);
     const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='2028-election-infobox.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
   }catch(e){console.error(e);b.textContent='Download failed';setTimeout(()=>{b.textContent=old;b.disabled=false;},2500);return;}

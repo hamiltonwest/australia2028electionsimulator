@@ -1524,9 +1524,9 @@ test('Coalition Nationals Deputy PMs stay across Liberal PM spills and change in
     const grid = assertTableGeometry(html);
     if (/National Party leadership change;/.test(html)) sawIndepNatChange = true;
     for (let r = 6; r < grid.length; r++) {
-      if (grid[r][2] !== grid[r - 1][2] && /Liberal<\/a>/.test(grid[r][7].html) && /Liberal<\/a>/.test(grid[r - 1][7].html)) {
+      if (grid[r][2] !== grid[r - 1][2] && />Liberal<\/a>/.test(grid[r][7].html.split('<br>')[0]) && />Liberal<\/a>/.test(grid[r - 1][7].html.split('<br>')[0])) {
         const isMidTermSpill = grid[r][8] === grid[r - 1][8];
-        if (isMidTermSpill && /National<\/a>/.test(grid[r - 1][14].html)) {
+        if (isMidTermSpill && />National<\/a>/.test(grid[r - 1][14].html)) {
           assert.equal(grid[r][12], grid[r - 1][12], `Nationals Deputy PM swapped alongside Liberal spill in seed=${seed} row=${r}`);
           sawKeptAcrossLibSpill = true;
         }
@@ -1604,6 +1604,42 @@ test('Nationals never take Coalition leadership unless the player won 2028 as Na
   }
   assert.ok(sawOngoingNatPM, 'expected Nationals PM to be able to win ongoing 2030s elections after 2028 player Nationals win');
 });
+
+test('Hostile-Senate double dissolutions, non-consecutive comeback PMs, and all-time records navbox (.pmrec)', () => {
+  const { ctx, render, DATA } = loadContext();
+  const store = {};
+  ctx.localStorage = { getItem: k => store[k] || null, setItem: (k, v) => { store[k] = v; } };
+  const keep = DATA.seats.filter(s => s.mem && s.mem !== '—').slice(0, 12).map(s => [s.mem, s.g ?? 0, s.n, s.st]);
+  let sawSenDD = false, sawComeback = false, sawRec = false;
+  for (let seed = 1; seed <= 160; seed++) {
+    ctx.RUNNO = seed;
+    const html = render({
+      name: 'Angus Taylor',
+      real: true,
+      g: 1,
+      nat: false,
+      seat: 'Hume',
+      st: 'NSW',
+      chamber: 'mp',
+      date: new Date(2028, 4, 20),
+      historicalYear: 0,
+      split: false,
+      sc: { a: 66, b: 14 },
+      keep,
+      lost: [],
+      pt: null,
+      dep: 'David Littleproud',
+    });
+    assertTableGeometry(html);
+    if (/Double dissolution election called to resolve Senate deadlock\./.test(html)) sawSenDD = true;
+    if (/Returned for a non-consecutive term as Prime Minister\./.test(html)) sawComeback = true;
+    if (/<details class="pmrec"><summary>Simulator records \(across \d+ runs?\)<\/summary>/.test(html)) sawRec = true;
+  }
+  assert.ok(sawSenDD, 'expected hostile-Senate double dissolution across 160 majority runs');
+  assert.ok(sawComeback, 'expected at least one non-consecutive comeback PM across 160 runs');
+  assert.ok(sawRec, 'expected .pmrec records navbox when localStorage is present');
+});
+
 
 
 
