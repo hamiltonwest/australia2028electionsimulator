@@ -168,8 +168,10 @@ test('PM list handles Coalition split and Nationals PM without fabricating 30% N
   });
   assertTableGeometry(libWithNatCS);
   const tail28 = libWithNatCS.slice(libWithNatCS.indexOf('>32<'));
-  assert.match(tail28, /supported by <a[^>]+National/);
-  assert.doesNotMatch(tail28, /with <a[^>]+National/);
+  const nextPmIdx = tail28.indexOf('>33<');
+  const row32 = nextPmIdx > 0 ? tail28.slice(0, nextPmIdx) : tail28;
+  assert.match(row32, /supported by <a[^>]+National/);
+  assert.doesNotMatch(row32, /with <a[^>]+National/);
 });
 
 test('PM list separates Labor and Democratic Labor pools on Labor Split', () => {
