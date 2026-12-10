@@ -382,7 +382,7 @@ test('Sandbox pre-2028 Labor PM change (e.g. Chalmers Coup loss & win) syncs exa
   assert.equal(plibGrid[plibAlb][12], plibGrid[plibAlb + 1][12]);
   assert.ok(plibGrid[plibAlb][12].rs >= 2 && /Richard Marles/.test(plibGrid[plibAlb][12].html));
   assert.match(plibWin, />32<\/th>[\s\S]*Tanya Plibersek[\s\S]*14 July 2027<\/td>[\s\S]*Plibersek I<\/a><\/td>[\s\S]*Jason Clare[\s\S]*2028[\s\S]*Plibersek II[\s\S]*Mark Butler/);
-  assert.doesNotMatch(plibWin, />33<\/th>[\s\S]*2028/);
+  assert.doesNotMatch(plibWin.slice(0, plibWin.indexOf('</table>')), />33<\/th>[\s\S]*2028/);
 
   // Case 3: Replacement PM (Tanya Plibersek) wins 2028 AND Jason Clare keeps Blaxland -> Jason Clare merges across Plibersek I & II
   const plibKeepClare = render({
@@ -540,8 +540,8 @@ test('One Nation wins make Barnaby Joyce PM and Pauline Hanson Deputy PM, never 
     assert.match(pm32, /Barnaby Joyce/);
     assert.match(pm32, /Pauline Hanson/);
     assert.doesNotMatch(pm32, /Incumbent/);
-    assert.match(pm32, /<td[^>]*>30 May 2028<\/td><td[^>]*>([^<]+)<\/td>/);
-    const left32 = parseD(pm32.match(/<td[^>]*>30 May 2028<\/td><td[^>]*>([^<]+)<\/td>/)[1]);
+    assert.match(pm32, /<td[^>]*>30 May 2028<\/td><td[^>]*>([^<]+)(?:<sup[\s\S]*?<\/sup>)?<\/td>/);
+    const left32 = parseD(pm32.match(/<td[^>]*>30 May 2028<\/td><td[^>]*>([^<]+)(?:<sup[\s\S]*?<\/sup>)?<\/td>/)[1]);
     const days = Math.round((left32 - new Date(2028, 4, 20)) / 864e5) - 10;
     assert.ok(days >= 550 && days <= 725, `seed=${seed}: expected ON election interval in 550..725 days (1.5-2.0y), got ${days}`);
     // Ensure subsequent PMs (Coalition/Labor/One Nation even after 2028 wipeout of Nationals) all have a valid Deputy PM (no —)
@@ -1397,6 +1397,50 @@ test('Emergent Green Communities Alliance appears rarely in non-alliance scenari
   assert.ok(midHits >= 1, `expected rare emergent alliance when Greens+CSA win 6+8 seats, got ${midHits}`);
   assert.ok(strongHits > midHits, `expected stronger 2028 Greens+CSA result (15+15 -> ${strongHits}) to trigger more often than 6+8 (${midHits})`);
 });
+
+test('PM list depth features: natRealign Liberal–One Nation pact, footnotes (.pmnotes), double dissolution, and era summary (.pmsum)', () => {
+  const { ctx, render, DATA } = loadContext();
+  let sawPact = false;
+  let sawPactTag = false;
+  let sawNotes = false;
+  let sawDD = false;
+  let sawSum = false;
+  const keep = DATA.seats.filter(s => s.mem && s.mem !== '—').slice(0, 12).map(s => [s.mem, s.g ?? 0, s.n, s.st]);
+  for (let seed = 1; seed <= 150; seed++) {
+    ctx.RUNNO = seed;
+    const html = render({
+      name: 'Angus Taylor',
+      real: true,
+      g: 1,
+      nat: false,
+      seat: 'Hume',
+      st: 'NSW',
+      chamber: 'mp',
+      date: new Date(2028, 4, 20),
+      historicalYear: 0,
+      split: true,
+      natRealign: true,
+      onSeats: 16,
+      sc: { a: 64, b: 10 },
+      keep,
+      lost: ['David Littleproud'],
+      pt: 'Liberal–One Nation',
+      dep: 'Pauline Hanson',
+    });
+    assertTableGeometry(html);
+    if (/class="pmsum"/.test(html) && /Summary \(2028–/.test(html)) sawSum = true;
+    if (/Liberal–One Nation pact/.test(html)) sawPactTag = true;
+    if (/One Nation<\/a>/.test(html)) sawPact = true;
+    if (/<ol class="pmnotes">/.test(html) && /<li id="pmnote-/.test(html)) sawNotes = true;
+    if (/Double dissolution/.test(html) || /double dissolution/i.test(html)) sawDD = true;
+  }
+  assert.ok(sawSum, 'expected .pmsum era summary strip');
+  assert.ok(sawPactTag, 'expected Liberal–One Nation pact tag in .pmsum when natRealign is active');
+  assert.ok(sawPact, 'expected One Nation coalition partner in table when natRealign is active');
+  assert.ok(sawNotes, 'expected .pmnotes footnotes to be generated across runs');
+  assert.ok(sawDD, 'expected at least one double dissolution across 80 runs');
+});
+
 
 
 

@@ -2643,3 +2643,8 @@ body.sp-pm .sptabs{transform:translateX(calc(-1*min(1400px,100vw)))}
 .pmlist .pmdl{float:right;margin:2px 44px 0 0;padding:6px 12px;border:1px solid #a2a9b1;border-radius:2px;background:#f8f9fa;color:#36c;font:600 13px -apple-system,"Segoe UI",Arial,sans-serif;cursor:pointer}
 .pmlist .pmdl:hover{background:#fff}.pmlist .pmdl:disabled{color:#72777d;cursor:default}
 .pmshot .pmdl{display:none}
+.pmlist .pmsum{margin:10px 0 6px;padding:8px 10px;background:#f8f9fa;border:1px solid #a2a9b1;font-size:13px;line-height:1.45;color:#202122}
+.pmlist .pmsum .pmtag{display:inline-block;margin:2px 0 0 6px;padding:1px 6px;background:#eaecf0;border:1px solid #c8ccd1;border-radius:2px;font-size:11.5px;color:#202122}
+.pmlist .pmnotes{margin:8px 0 4px;padding:0 0 0 18px;list-style:none;font-size:12.5px;line-height:1.5;color:#54595d}
+.pmlist .pmnotes li{margin:2px 0}
+.pmlist .pmnotes li b{color:#202122;font-weight:600}

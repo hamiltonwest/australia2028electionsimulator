@@ -1868,6 +1868,7 @@ function renderArticle(){
        return {name:prePMLdr,real:!!pL||!!(typeof NEWL!=='undefined'&&NEWL[prePMLdr]),seat:ps.seat,st:ps.st,chamber:ps.chamber,date:d};})();
      window.__pmInfo={name:ok?n:'',real:!!L||!!(typeof NEWL!=='undefined'&&NEWL[n]),g:govP,nat:govP===NATI||(!SPLIT&&!!(L&&L.party==='Nationals')),seat:sn,st,chamber:ch,date:elDate(),historicalYear:S.historicalYear||0,split:!!SPLIT,laborSplit:isLaborSplit(),dlpG:isLaborSplit()?DLPI:-1,
        greensCSA:!!S.greensCSA,csaG:GI('CSA'),grnLeader:ld(2)||'',csaLeader:ld(GI('CSA'))||'',grnSeats:c[2]||0,csaSeats:c[GI('CSA')]||0,
+       natRealign:!!(SPLIT&&S.pf&&S.pf.natRealignment),onSeats:c[3]||0,
        splitOther:isLaborSplit()?(govP===0?(c[DLPI]||0):govP===DLPI?(c[0]||0):0):0,
        splitLeftLdr:isLaborSplit()?(S.ldr.Labor||''):'',
        splitRightLdr:isLaborSplit()?(S.ldr.DemocraticLabor||''):'',
@@ -1876,7 +1877,7 @@ function renderArticle(){
        sc:govP===1&&!SPLIT?{a:c[1]||0,b:0}:{a:c[govP]||0,b:0},
        keep:(()=>{try{return D.seats.map((s,i)=>{const mem=HELDBY[s.n]||s.mem;const g=gOf(s);return R.likely[i]===g&&mem&&mem!=='—'?[mem,(g===NATI||(FAC[mem]||'').startsWith('N_'))?'N':g,s.n,s.st]:null;}).filter(Boolean);}catch(e){return [];}})(),
        lost:lostArr,
-       pt:(()=>{if(F&&F.pm===govP&&F.part>=0&&F.part!==govP&&(SPLIT||!(govP===1&&F.part===NATI)))return {g:F.part,n:c[F.part]||0,co:F.arr==='coalition'};if(F)return null;const tt=c[govP];if(tt>=76)return null;if(isLaborSplit()&&(govP===0||govP===DLPI)){const otherL=govP===0?DLPI:0;if(c[otherL]>0&&tt+c[otherL]>=76)return {g:otherL,n:c[otherL],co:true};}if(SPLIT&&govP===1&&c[NATI]>0&&c[1]+c[NATI]>=76)return {g:NATI,n:c[NATI],co:R.gov.co>=R.gov.ca};if(SPLIT&&govP===NATI&&c[1]>0&&c[1]+c[NATI]>=76)return {g:1,n:c[1],co:R.gov.co>=R.gov.ca};if(govP===1&&c[3]>0&&R.gov.co>=R.gov.ca)return {g:3,n:c[3],co:false};if(govP===0&&c[2]>0&&R.gov.lg>=R.gov.la)return {g:2,n:c[2],co:false};return null;})(),
+       pt:(()=>{if(F&&F.pm===govP&&F.part>=0&&F.part!==govP&&(SPLIT||!(govP===1&&F.part===NATI)))return {g:F.part,n:c[F.part]||0,co:F.arr==='coalition'};if(F)return null;const tt=c[govP];if(tt>=76)return null;if(isLaborSplit()&&(govP===0||govP===DLPI)){const otherL=govP===0?DLPI:0;if(c[otherL]>0&&tt+c[otherL]>=76)return {g:otherL,n:c[otherL],co:true};}if(SPLIT&&S.pf&&S.pf.natRealignment&&govP===1&&c[3]>0&&(c[1]+c[3]>=76||R.gov.co>=R.gov.ca))return {g:3,n:c[3],co:true,repl:true};if(SPLIT&&govP===1&&c[NATI]>0&&c[1]+c[NATI]>=76)return {g:NATI,n:c[NATI],co:R.gov.co>=R.gov.ca};if(SPLIT&&govP===NATI&&c[1]>0&&c[1]+c[NATI]>=76)return {g:1,n:c[1],co:R.gov.co>=R.gov.ca};if(govP===1&&c[3]>0&&R.gov.co>=R.gov.ca)return {g:3,n:c[3],co:false};if(govP===0&&c[2]>0&&R.gov.lg>=R.gov.la)return {g:2,n:c[2],co:false};return null;})(),
        dep:(()=>{if(!ok)return '';const MATES=(typeof window!=='undefined'&&window.PM_CARD_MATES)||{};const mates=MATES[n]||[];
          if(govP===3){if(!hansonRet&&(n==='Pauline Hanson'||n==='Barnaby Joyce'))return isParlAlive('Pauline Hanson',3)?'Pauline Hanson':'';for(const m of mates){if(m!==n&&!(hansonRet&&m==='Pauline Hanson')&&isParlAlive(m,3))return m;}return '';}
          if(govP===0||(isLaborSplit()&&govP===DLPI)){
@@ -1897,6 +1898,11 @@ function renderArticle(){
            return isParlAlive(fb,0)?fb:'';
          }
          if(govP===1){
+           if(SPLIT&&S.pf&&S.pf.natRealignment&&c[1]<76&&c[3]>0){
+             const onL=ld(3);if(onL&&onL!=='—'&&onL!==n&&isParlAlive(onL,3))return onL;
+             if(!hansonRet&&isParlAlive('Pauline Hanson',3))return 'Pauline Hanson';
+             if(isParlAlive('Barnaby Joyce',3))return 'Barnaby Joyce';
+           }
            if(SPLIT&&!(F&&F.pm===1&&F.part===NATI&&F.arr==='coalition')){const m=mates[0];return m&&m!==n&&isParlAlive(m,1)?m:'';}
            const nl=S.ldr['Nationals'],ll=ld(1),x=(L&&L.party==='Nationals')?ll:nl;
            if(x&&x!==n&&x!=='—'&&isParlAlive(x,1))return x;
