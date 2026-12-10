@@ -152,7 +152,7 @@ const CONSN=()=>a(WP+'Liberal_Party_of_Australia','Conservative')+ico('cons');
 const NEWLABN=()=>a(WP+'Australian_Labor_Party','New Labor')+ico('newlab');
 const SDPN=()=>a(WP+'Australian_Labor_Party','Social Democratic')+ico('sdp');
 const PROGN=()=>a(WP+'Australian_Labor_Party','Progressive')+ico('prog');
-const DEMN=()=>a(WP+'Australian_Democrats','Australian Democrats')+ico('csa'); // TODO: custom icon for Australian Democrats
+const DEMN=()=>a(WP+'Australian_Democrats','Australian Democrats')+ico('dem');
 const GCAN=()=>a(WP+'Teal_independents','Green Communities Alliance')+ico('grn')+ico('csa');
 const isGcaCo=(g,ex)=>{const cg=typeof GI==='function'?GI('CSA'):-1;return cg>=0&&ex&&ex.co&&((g===2&&ex.g===cg)||(g===cg&&ex.g===2));};
 function partyCells(g,nat,n,ex,splitFlag,rebrand){
@@ -998,7 +998,7 @@ window.pmListHTML=function(info){
   const oppTrack={};
   const lastOppSeats={0:94,1:43,2:1,3:0};
   let curOppG=(!hy&&info.opp28)?info.opp28.g:-1;
-  const oppIcoKey=(og,rb,isGca)=>isGca?'grn':rb==='lnp'?'lnp':rb==='uap'?'uap':rb==='natp'?'natp':rb==='cons'?'cons':rb==='newlab'?'newlab':rb==='sdp'?'sdp':rb==='prog'?'prog':og===1?'lib':og===0||isDlpG(og)?'alp':og===2?'grn':og===3?'on':isNatG(og)?'nat':isCsaG(og)?'csa':'';
+  const oppIcoKey=(og,rb,isGca)=>isGca?'grn':rb==='lnp'?'lnp':rb==='uap'?'uap':rb==='natp'?'natp':rb==='cons'?'cons':rb==='newlab'?'newlab':rb==='sdp'?'sdp':rb==='prog'?'prog':rb==='dem'?'dem':og===1?'lib':og===0||isDlpG(og)?'alp':og===2?'grn':og===3?'on':isNatG(og)?'nat':isCsaG(og)?'csa':'';
   const oppSeatFmt=(obj,nm,og)=>{
     const p=obj||(nm&&nm!=='—'?lookup(nm,og,null):null);
     if(!p)return '';
