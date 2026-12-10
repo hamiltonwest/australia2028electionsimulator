@@ -350,7 +350,7 @@ test('Sandbox pre-2028 Labor PM change (e.g. Chalmers Coup loss & win) syncs exa
   assert.equal(coupGrid[coupAlb][12], coupGrid[coupAlb + 1][12]);
   assert.ok(coupGrid[coupAlb][12].rs >= 2 && /Richard Marles/.test(coupGrid[coupAlb][12].html));
   assert.match(coupLose, /<td rowspan="2"><a[^>]+>2025<\/a> \(<a[^>]+>48th<\/a>\)<\/td><td rowspan="2"[^>]*><svg class="pmbar"[^>]*aria-label="94 seats of 150/);
-  assert.match(coupLose, />32<\/th>[\s\S]*Jim Chalmers[\s\S]*Rankin[\s\S]*8 December 2026<\/td><td[^>]*>30 May 2028<\/td>[\s\S]*Chalmers I<\/a><\/td>[\s\S]*Katy Gallagher/);
+  assert.match(coupLose, />32<\/th>[\s\S]*Jim Chalmers[\s\S]*Rankin[\s\S]*8 December 2026<\/td><td[^>]*>30 May 2028<\/td>[\s\S]*Chalmers<\/a><\/td>[\s\S]*Katy Gallagher/);
   assert.match(coupLose, />33<\/th>[\s\S]*Andrew Hastie[\s\S]*30 May 2028<\/td>[\s\S]*2028/);
   assert.equal(coupLose.match(/Jim Chalmers<\/a><br><span/g)?.length || 0, 1);
 
@@ -405,7 +405,7 @@ test('Sandbox pre-2028 Labor PM change (e.g. Chalmers Coup loss & win) syncs exa
   });
   assertTableGeometry(plibKeepClare);
   assert.match(plibKeepClare, /<td rowspan="2">.*?Jason Clare/);
-  assert.equal(plibKeepClare.match(/Jason Clare<\/a>/g)?.length || 0, 1);
+  assert.equal(plibKeepClare.slice(0, plibKeepClare.indexOf('>33<')).match(/Jason Clare<\/a>/g)?.length || 0, 1);
 
   // Case 4: Richard Marles as pre-2028 PM gets Pat Conroy (campaign-card mate, not Marles himself) as 48th Deputy PM
   ctx.RUNNO = 2;
@@ -429,7 +429,7 @@ test('Sandbox pre-2028 Labor PM change (e.g. Chalmers Coup loss & win) syncs exa
   });
   assertTableGeometry(marlesPre);
   const row32 = marlesPre.slice(marlesPre.indexOf('>32<'), marlesPre.indexOf('>33<'));
-  assert.match(row32, /Richard Marles[\s\S]*Marles I[\s\S]*Pat Conroy/);
+  assert.match(row32, /Richard Marles[\s\S]*Marles<\/a>[\s\S]*Pat Conroy/);
 });
 
 test('Anthony Albanese never reappears as PM or Deputy PM across any simulated post-removal terms, and no mid-table em-dash parliaments or duplicate adjacent deputies occur', () => {
@@ -868,7 +868,7 @@ test('Greens exclude Jordon Steele-John, use equally weighted House MPs/returnin
   // 2. When another party wins 2028 and Greens+Labor form an official coalition, the bigger party gets PM and smaller party gets Deputy PM; 2nd Greens win can form a >=76 solo majority
   let post28FirstGrnWins = 0;
   let post28SecondSoloMajority = 0;
-  for (let seed = 1; seed <= 1500; seed++) {
+  for (let seed = 1; seed <= 2500; seed++) {
     ctx.RUNNO = seed;
     const html = render({
       name: 'Anthony Albanese',
@@ -1610,8 +1610,8 @@ test('Hostile-Senate double dissolutions, non-consecutive comeback PMs, and all-
   const store = {};
   ctx.localStorage = { getItem: k => store[k] || null, setItem: (k, v) => { store[k] = v; } };
   const keep = DATA.seats.filter(s => s.mem && s.mem !== '—').slice(0, 12).map(s => [s.mem, s.g ?? 0, s.n, s.st]);
-  let sawSenDD = false, sawComeback = false, sawRec = false;
-  for (let seed = 1; seed <= 160; seed++) {
+  let sawSenDD = false, sawComeback = false, sawRec = false, sawNoNumeral = false;
+  for (let seed = 1; seed <= 320; seed++) {
     ctx.RUNNO = seed;
     const html = render({
       name: 'Angus Taylor',
@@ -1630,13 +1630,15 @@ test('Hostile-Senate double dissolutions, non-consecutive comeback PMs, and all-
       pt: null,
       dep: 'David Littleproud',
     });
-    assertTableGeometry(html);
+    const grid = assertTableGeometry(html);
+    if (grid.some((r, idx) => idx >= 10 && />[A-Za-z'-]+<\/a>/.test(r[10].html))) sawNoNumeral = true;
     if (/Double dissolution election called to resolve Senate deadlock\./.test(html)) sawSenDD = true;
     if (/Returned for a non-consecutive term as Prime Minister\./.test(html)) sawComeback = true;
     if (/<details class="pmrec"><summary>Simulator records \(across \d+ runs?\)<\/summary>/.test(html)) sawRec = true;
   }
-  assert.ok(sawSenDD, 'expected hostile-Senate double dissolution across 160 majority runs');
-  assert.ok(sawComeback, 'expected at least one non-consecutive comeback PM across 160 runs');
+  assert.ok(sawNoNumeral, 'expected single-cabinet PMs to omit Roman numeral');
+  assert.ok(sawSenDD, 'expected hostile-Senate double dissolution across 320 majority runs');
+  assert.ok(sawComeback, 'expected at least one non-consecutive comeback PM across 320 runs');
   assert.ok(sawRec, 'expected .pmrec records navbox when localStorage is present');
 });
 

@@ -212,7 +212,9 @@ function pmRows(p,skipEl,nextElSpan,splitFlag,nextScSpan){
       const eSpan=mCount+(rw.i===N-1?(nextElSpan||0):0),sp=eSpan>1?` rowspan="${eSpan}"`:'',ms=mCount>1?` rowspan="${mCount}"`:'';
       const elCell=(rw.i===0&&skipEl)?'':`<td${sp}>${e.y?`${a(WP+e.y+'_Australian_federal_election',e.y)} (${a(WP+e.par+'_Parliament_of_Australia',e.par)})${e.ddNote||''}`:`— (${a(WP+e.par+'_Parliament_of_Australia',e.par)})`}</td>`;
       const scCell=(rw.i===0&&skipEl&&!e.ownSc)?'':seatsCell(rw.sc,sSpanAt(idx));
-      const mnCell=`<td${ms}>${a(u,sur+' '+(ROM[rw.i+minOffset]||String(rw.i+1+minOffset)))}</td>`;
+      const multiCab=N>1||minOffset>0||!!p.hasLaterComeback;
+      const mnLabel=multiCab?(sur+' '+(ROM[rw.i+minOffset]||String(rw.i+1+minOffset))):sur;
+      const mnCell=`<td${ms}>${a(u,mnLabel)}</td>`;
       midCells=elCell+scCell+mnCell;
     }else if(rw.sc){
       midCells=seatsCell(rw.sc,sSpanAt(idx));
@@ -1217,10 +1219,10 @@ window.pmListHTML=function(info){
       }
       const nextYr=nextE.getFullYear()+1;
       const isCoalForce=(nextRebrand==='lnp'||nextRebrand==='uap');
-      const cb=(g2===0||g2===1)?formerPMs.find(f=>f.g===g2&&!f.returned&&(t-f.lostAtTerm===1)&&ageOK(f.p.name,nextYr)&&(!isCoalForce||!f.p.nat)&&(!ls||nextRebrand==='ulp'||laborSideOk(f.p.name,g2,nextRebrand))&&R('comeback'+t)<0.22):null;
+      const cb=(g2===0||g2===1)?formerPMs.find(f=>f.g===g2&&!f.returned&&(t-f.lostAtTerm>=1&&t-f.lostAtTerm<=2)&&(!f.p.birth||(nextYr-f.p.birth)<=70)&&(!isCoalForce||!f.p.nat)&&(!ls||nextRebrand==='ulp'||laborSideOk(f.p.name,g2,nextRebrand))&&R('comeback'+t)<0.28):null;
       let basePM;
       if(cb){
-        cb.returned=true;
+        cb.returned=true;cb.p.hasLaterComeback=true;
         basePM=Object.assign({},cb.p,{minOffset:cb.prevTerms,isComeback:true,nameNote:(cb.p.nameNote||'')+addNote('Returned for a non-consecutive term as Prime Minister.')});
       }else{
         basePM=gen(t+1,g2,(g2===0&&!alb)||isDlpG(g2)?YOUNG:null,nextYr,isCoalForce,nextRebrand);
