@@ -1784,11 +1784,26 @@ window.pmListHTML=function(info){
     else if(isDlpG(p.g)&&!seenMile.has('dlp')){seenMile.add('dlp');p.nameNote=(p.nameNote||'')+addNote('First Democratic Labor Prime Minister.');}
     else if(p.g===4&&!seenMile.has('ind')){seenMile.add('ind');p.nameNote=(p.nameNote||'')+addNote('First independent Prime Minister.');}
     if(p.chamber==='sen'){
-      const pCode=p.g===0?'ALP':p.g===1?'LNP':p.g===2?'GRN':p.g===3?'ON':null;
-      const candS=seats.filter(s=>(!pCode||s.inc===pCode)&&seatMem(s)!==p.name&&(!p.dep||seatMem(s)!==p.dep.name));
-      const picked=candS.length?candS[hash('sen2h|'+p.name+'|'+run)%candS.length]:null;
+      const pCode=p.g===0?'ALP':(p.g===1||isNatG(p.g))?'LNP':p.g===2?'GRN':p.g===3?'ON':null;
+      const homeSt=p.st||stFor(p.seat,p.st);
       const byeYr=Math.min(HORIZON.getFullYear(),p.start.getFullYear()+1);
-      p.senToHouse={seat:picked?picked.n:(p.g===0?'Chifley':p.g===1?'Higgins':'Gippsland'),st:picked?picked.st:(p.g===0?'NSW':'VIC'),yr:byeYr};
+      const candS=seats.filter(s=>(!pCode||s.inc===pCode)&&!(p.g===1&&!p.nat&&s.nr)&&!(isNatG(p.g)&&!s.nr)&&seatMem(s)!==p.name&&(!p.dep||seatMem(s)!==p.dep.name));
+      const marginOf=s=>s.inc==='ALP'?(s.b2||0.5):s.inc==='LNP'?(1-(s.b2||0.5)):0.55;
+      const isOldOrLdr=s=>{const hm=seatMem(s);return !!(hm&&((BORN[hm]&&(byeYr-BORN[hm])>=62)||used.has(hm)||(typeof formerPMs!=='undefined'&&formerPMs.some(f=>f.p&&f.p.name===hm))));};
+      const tiers=[
+        candS.filter(s=>s.st===homeSt&&marginOf(s)>=0.56&&!FB.has(seatMem(s))),
+        candS.filter(s=>s.st===homeSt&&!FB.has(seatMem(s))),
+        candS.filter(s=>s.st===homeSt&&marginOf(s)>=0.56&&FB.has(seatMem(s))&&isOldOrLdr(s)),
+        candS.filter(s=>s.st===homeSt&&FB.has(seatMem(s))&&isOldOrLdr(s)),
+        candS.filter(s=>s.st===homeSt&&marginOf(s)>=0.56),
+        candS.filter(s=>s.st===homeSt),
+        candS.filter(s=>marginOf(s)>=0.56&&!FB.has(seatMem(s))),
+        candS
+      ];
+      const pool=(tiers.find(t=>t.length)||[]).slice().sort((a,b)=>marginOf(b)-marginOf(a));
+      const top=pool.slice(0,Math.min(3,pool.length));
+      const picked=top.length?top[hash('sen2h|'+p.name+'|'+run)%top.length]:null;
+      p.senToHouse={seat:picked?picked.n:(p.g===0?'Chifley':p.g===1?'Higgins':'Gippsland'),st:picked?picked.st:(homeSt||(p.g===0?'NSW':'VIC')),yr:byeYr};
       if(!seenMile.has('sen')){seenMile.add('sen');p.nameNote=(p.nameNote||'')+addNote(`Served as Prime Minister while sitting in the Senate before resigning to win the ${p.senToHouse.seat} by-election.`);}
       else p.nameNote=(p.nameNote||'')+addNote(`Resigned from the Senate and entered the House of Representatives at the ${p.senToHouse.seat} by-election.`);
     }
