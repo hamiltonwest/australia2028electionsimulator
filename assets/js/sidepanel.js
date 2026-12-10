@@ -4,7 +4,9 @@
   bar.innerHTML='<button type="button" data-sp="ib"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2 5.5h12M6.5 5.5v8.5" stroke="currentColor" stroke-width="1.3"/></svg><span>Infobox</span></button><button type="button" data-sp="pm"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M3 8h10M3 11.5h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="12.5" cy="11.5" r="1.2" fill="currentColor"/></svg><span>Prime ministers</span></button>';
   const x=document.createElement('button');x.type='button';x.className='spclose';x.setAttribute('aria-label','Close side panel');x.textContent='×';x.hidden=true;
   document.body.append(bar,x);
+  const tc=document.querySelector('meta[name="theme-color"]');
   const set=v=>{document.body.classList.remove('sp-ib','sp-pm');if(v)document.body.classList.add('sp-'+v);
+    if(tc)tc.setAttribute('content',v?'#ffffff':'#f3eee3');
     bar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sp===v?'true':'false'));x.hidden=!v;};
   bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(document.body.classList.contains('sp-'+b.dataset.sp)?'':b.dataset.sp);});
   x.addEventListener('click',()=>set(''));

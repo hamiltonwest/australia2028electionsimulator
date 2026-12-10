@@ -2631,12 +2631,14 @@ body.sp-pm .sptabs{transform:translateX(calc(-1*min(1400px,100vw)))}
 @media (max-width:720px){
  .sptabs{top:auto;bottom:max(12px,env(safe-area-inset-bottom,0px))}
  @supports (height:100svh){.sptabs{top:calc(100svh - 12px);bottom:auto;transform:translateY(-100%)}}
- body.sp-ib .sptabs,body.sp-pm .sptabs{right:0;left:0;top:auto;bottom:0;transform:none!important;flex-direction:row;gap:0;background:#f8f9fa;border-top:1px solid #a2a9b1;box-shadow:0 -2px 8px rgba(21,25,31,.12);z-index:63}
+ body.sp-ib,body.sp-pm{background:#fff}
+ body.sp-ib .qf,body.sp-pm .pmlist{bottom:0;padding-top:max(16px,env(safe-area-inset-top,0px));padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
+ .spclose{top:max(8px,env(safe-area-inset-top,0px))}
+ body.sp-ib .sptabs,body.sp-pm .sptabs{right:0;left:0;top:auto;bottom:0;transform:none!important;flex-direction:row;gap:0;padding-bottom:env(safe-area-inset-bottom,0px);background:#f8f9fa;border-top:1px solid #a2a9b1;box-shadow:0 -2px 8px rgba(21,25,31,.12);z-index:63}
  body.sp-ib .sptabs button,body.sp-pm .sptabs button{writing-mode:horizontal-tb;flex:1;width:auto;padding:11px 8px;border:0;border-top:3px solid #3366cc;border-radius:0;box-shadow:none;background:transparent}
  body.sp-ib .sptabs button svg,body.sp-pm .sptabs button svg{transform:none}
  body.sp-ib .sptabs button:hover,body.sp-pm .sptabs button:hover{transform:none}
  body.sp-ib .sptabs button[aria-pressed=true],body.sp-pm .sptabs button[aria-pressed=true]{border-top-color:#202122;background:#fff;margin:0}
- body.sp-ib .qf,body.sp-pm .pmlist{bottom:46px}
 }
 .spclose[hidden]{display:none}
 
