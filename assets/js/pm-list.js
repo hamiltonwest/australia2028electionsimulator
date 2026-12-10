@@ -309,6 +309,7 @@ const CARD_MATES={
   'Chris Minns':['Jason Clare'],'Peter Malinauskas':['Mark Butler'],'Roger Cook':['Madeleine King'],
   'Paul Keating':['Jim Chalmers'],'Gough Whitlam':['Lance Barnard'],'Bob Hawke':['Paul Keating'],
   'John Curtin':['Ben Chifley'],'Ben Chifley':['John Curtin'],
+  'Libby Coker':['Richard Marles','Jim Chalmers'],
   'Angus Taylor':['Jane Hume','Matt Canavan'],'Andrew Hastie':['Jacinta Nampijinpa Price','Matt Canavan'],
   'Josh Frydenberg':['Jane Hume','Matt Canavan'],'Tim Wilson':['Julian Leeser','Matt Canavan'],
   'Sussan Ley':["Ted O'Brien",'Matt Canavan'],"Ted O'Brien":['Sussan Ley','Matt Canavan'],
@@ -351,6 +352,7 @@ const CARD_MATES={
   'Bob Katter':['Robbie Katter'],'Don Chipp':['Natasha Stott Despoja'],'Natasha Stott Despoja':['Don Chipp']
 };
 const EXTRAMATE={
+  'Libby Coker':{party:'Labor',seat:'Corangamite (Vic)'},
   'Don Farrell':{party:'Labor',seat:'Senator for South Australia'},
   'Sarah Henderson':{party:'Coalition',seat:'Senator for Victoria'},
   'Tyron Whitten':{party:'One Nation',seat:'Senator for Western Australia'},
@@ -434,12 +436,13 @@ window.pmListHTML=function(info){
     if(typeof P!=='undefined'){const k=P.findIndex(x=>x.n===pt||x.full===pt);if(k>=0)return k;}
     return -1;
   };
-  const LDR=(typeof DATA!=='undefined'&&DATA.leaders)||[];
+  const LDR_BASE=(typeof DATA!=='undefined'&&DATA.leaders)||[];
+  const LDR=LDR_BASE.some(x=>x.name==='Libby Coker')?LDR_BASE:LDR_BASE.concat([{name:'Libby Coker',party:'Labor',seat:'Corangamite (Vic)'}]);
   const isRealCont=x=>x&&!x.vaultOnly&&!x.scenarioOnly&&!/^No |^N\/A$|^Collective/i.test(x.name);
   const SENIOR=['Jim Chalmers','Richard Marles','Chris Bowen','Tanya Plibersek','Mark Butler'],YOUNG=['Anika Wells',"Clare O'Neil"];
   // Cabinet and outer ministry (Labor) and shadow ministry (Coalition) come first; backbenchers are the rare exception
   const FB=new Set([].concat(typeof CABINET!=='undefined'?CABINET:[],typeof SHADOW!=='undefined'?SHADOW:[]).map(r=>r[0]));
-  const ageOK=(n,yr)=>{const b=BORN[n];return !b||(yr-b>=34&&yr-b<=64);};
+  const ageOK=(n,yr)=>{const b=BORN[n];return !b||(yr-b>=34&&yr-b<=68);};
   const laborSideOk=(n,g,rb)=>{
     if(!ls||rb==='ulp')return true;
     if(rb==='plp'||g===0)return facOf(n)!=='R';
