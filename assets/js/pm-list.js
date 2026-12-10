@@ -148,7 +148,7 @@ const seatLine=(obj,u)=>{
 const LNPN=()=>a(WP+'Liberal_National_Party_of_Queensland','Liberal–National')+ico('lnp');
 const UAPN=()=>a(WP+'United_Australia_Party','United Australia')+ico('uap');
 const NATPN=()=>a(WP+'Nationalist_Party_(Australia)','Nationalist')+ico('natp');
-const CONSN=()=>a(WP+'Liberal_Party_of_Australia','Conservative')+ico('lib'); // TODO: custom icon for Conservative
+const CONSN=()=>a(WP+'Liberal_Party_of_Australia','Conservative')+ico('cons');
 const NEWLABN=()=>a(WP+'Australian_Labor_Party','New Labor')+ico('alp'); // TODO: custom icon for New Labor
 const SDPN=()=>a(WP+'Australian_Labor_Party','Social Democratic')+ico('alp'); // TODO: custom icon for Social Democratic
 const PROGN=()=>a(WP+'Australian_Labor_Party','Progressive')+ico('alp')+ico('grn'); // TODO: custom icon for Progressive Coalition
@@ -998,7 +998,7 @@ window.pmListHTML=function(info){
   const oppTrack={};
   const lastOppSeats={0:94,1:43,2:1,3:0};
   let curOppG=(!hy&&info.opp28)?info.opp28.g:-1;
-  const oppIcoKey=(og,rb,isGca)=>isGca?'grn':rb==='lnp'?'lnp':rb==='uap'?'uap':rb==='natp'?'natp':og===1?'lib':og===0||isDlpG(og)?'alp':og===2?'grn':og===3?'on':isNatG(og)?'nat':isCsaG(og)?'csa':'';
+  const oppIcoKey=(og,rb,isGca)=>isGca?'grn':rb==='lnp'?'lnp':rb==='uap'?'uap':rb==='natp'?'natp':rb==='cons'?'cons':og===1?'lib':og===0||isDlpG(og)?'alp':og===2?'grn':og===3?'on':isNatG(og)?'nat':isCsaG(og)?'csa':'';
   const oppSeatFmt=(obj,nm,og)=>{
     const p=obj||(nm&&nm!=='—'?lookup(nm,og,null):null);
     if(!p)return '';
