@@ -1048,7 +1048,7 @@ window.pmListHTML=function(info){
       const dt28=lastOppSeats[o2.g]!=null?(o2.n-lastOppSeats[o2.g]):null;
       lastOppSeats[o2.g]=o2.n;
       let chg=[],p0=null;
-      if(o2.ldr&&o2.ldr!=='—'&&!BLOCKED.has(o2.ldr)){
+      if(o2.ldr&&o2.ldr!=='—'){
         used.add(o2.ldr);
         p0=lookup(o2.ldr,o2.g,null)||{name:o2.ldr,real:true,birth:BORN[o2.ldr]||0,seat:'—',st:'',chamber:'mp',g:o2.g,nat:false,rebrand:null};
         const isSittingPM=!!(o2.wasPM||o2.ldr==='Anthony Albanese'||(pre&&o2.ldr===pre.name));
@@ -1642,9 +1642,10 @@ window.pmListHTML=function(info){
         if(!el.opp)return;
         let sDt=el.y?new Date(el.y,E.getMonth(),E.getDate()):p.start;
         if(sDt<E)sDt=E;
-        const nx=p.els[ei+1];
-        const eDt=(nx&&nx.y)?new Date(nx.y,E.getMonth(),E.getDate()):pEnd;
-        const isCur=(pi===plan.length-1&&ei===p.els.length-1&&!p.end);
+        let nxEl=p.els.slice(ei+1).find(x=>x.y!=null);
+        if(!nxEl){for(let pj=pi+1;pj<plan.length&&!nxEl;pj++)nxEl=plan[pj].els.find(x=>x.y!=null);}
+        const eDt=nxEl?new Date(nxEl.y,E.getMonth(),E.getDate()):pEnd;
+        const isCur=!nxEl&&!p.end;
         setOppRng(el.opp,sDt,isCur?'present':fmtD(eDt));
       });
     });
