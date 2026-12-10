@@ -2698,11 +2698,12 @@ body.sp-pm .sptabs{transform:translateX(calc(-1*min(1400px,100vw)))}
 .pmopp-pop .pmopp-ico{width:14px;height:14px;object-fit:contain;flex:0 0 auto}
 .pmopp-pop .pmopp-m{font-size:12px;color:#202122}
 .pmopp-pop .pmopp-st{font-size:11px;color:#54595d;margin-bottom:2px}
+.pmopp-pop .pmopp-rng{font-size:11px;color:#54595d;margin-bottom:2px}
 .pmopp-pop .pmopp-dt{font-size:11px;font-weight:600;color:#54595d;margin-left:3px}
 .pmopp-pop .pmopp-chg-hd{margin-top:6px;padding-top:5px;border-top:1px solid #eaecf0;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.35px;color:#54595d;margin-bottom:3px}
-.pmopp-pop .pmopp-chg{display:flex;align-items:center;gap:6px;font-size:11.5px;line-height:1.25;margin-top:3px;color:#202122}
+.pmopp-pop .pmopp-chg{display:flex;align-items:center;gap:6px;font-size:11.5px;line-height:1.25;margin-top:4px;color:#202122}
 .pmopp-pop .pmopp-cpic{width:20px;height:26px;object-fit:cover;border-radius:2px;border:1px solid #c8ccd1;flex:0 0 auto;background:#eaecf0}
-.pmopp-pop .pmopp-cd{color:#54595d;font-size:11px;white-space:nowrap}
+.pmopp-pop .pmopp-cd{display:block;color:#54595d;font-size:10.5px}
 .pmopp-pop .pmopp-ctag{display:inline-block;padding:0 4px;border-radius:2px;background:#eaf3ff;color:#1c4f9c;font-size:10px;font-weight:700;margin-left:3px}
 
 

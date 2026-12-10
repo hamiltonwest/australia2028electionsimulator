@@ -202,7 +202,7 @@ function depCells(d,r,splitFlag,partyHtml){const rs=r>1?` rowspan="${r}"`:'';
   const pHtml=partyHtml!==undefined?partyHtml:(!d?`<th${rs} style="background:#e0e0e0;"></th><td${rs}></td>`:partyCells(d.g,d.nat,r,null,splitFlag,d.rebrand));
   return depPersonCells(d,r)+pHtml;}
 // one prime minister's rows. p: {no,name,real,birth,seat,st,chamber,start,end,g,nat,dep,els:[{y,par,sc,g,rb,dep,ownSc,subs}]}
-const oppBadge=o=>{if(!o)return '';const img=(typeof phOf==='function'&&phOf(o.ldr))||'';const chg=Array.isArray(o.chg)&&o.chg.length?o.chg.map(c=>{const ci=(typeof phOf==='function'&&phOf(c.l))||'';return Object.assign({l:c.l,d:c.d},ci?{p:ci}:{},c.tag?{tag:c.tag}:{});}):null;const d=JSON.stringify(Object.assign({n:o.name,l:o.ldr||'—',s:o.n,c:o.col||'#54595d'},img?{p:img}:{},o.ico?{ico:`assets/img/party-icons/${o.ico}.png`}:{},o.st?{st:o.st}:{},o.dt!=null?{dt:o.dt}:{},chg?{chg}:{})).replace(/"/g,'&quot;');const cls=o.g>=2?'pmopp pmopp-3p':'pmopp',st=o.g>=2?` style="--oppc:${o.col||'#54595d'}"`:'';return ` <button type="button" class="${cls}"${st} data-opp="${d}" aria-label="Official Opposition"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="4.7" r=".95" fill="currentColor"/><path d="M8 7.1v4.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>`;};
+const oppBadge=o=>{if(!o)return '';const img=(typeof phOf==='function'&&phOf(o.ldr))||'';const chg=Array.isArray(o.chg)&&o.chg.length?o.chg.map(c=>{const ci=(typeof phOf==='function'&&phOf(c.l))||'';return Object.assign({l:c.l,d:c.d},c.rng?{rng:c.rng}:{},ci?{p:ci}:{},c.tag?{tag:c.tag}:{});}):null;const d=JSON.stringify(Object.assign({n:o.name,l:o.ldr||'—',s:o.n,c:o.col||'#54595d'},o.rng?{rng:o.rng}:{},img?{p:img}:{},o.ico?{ico:`assets/img/party-icons/${o.ico}.png`}:{},o.st?{st:o.st}:{},o.dt!=null?{dt:o.dt}:{},chg?{chg}:{})).replace(/"/g,'&quot;');const cls=o.g>=2?'pmopp pmopp-3p':'pmopp',st=o.g>=2?` style="--oppc:${o.col||'#54595d'}"`:'';return ` <button type="button" class="${cls}"${st} data-opp="${d}" aria-label="Official Opposition"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="4.7" r=".95" fill="currentColor"/><path d="M8 7.1v4.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>`;};
 function pmRows(p,skipEl,nextElSpan,splitFlag,nextScSpan){
   const N=p.els.length,rows=[];
   for(let i=0;i<N;i++){
@@ -866,13 +866,13 @@ window.pmListHTML=function(info){
   };
   const t1x=t1Row(6,6);
   const addOpp=(td,o)=>td.replace(/<\/td>\s*$/,oppBadge(o)+'</td>');
-  const t2k=r=>`<tr>${addOpp(rs3(te),{g:0,name:'Labor',ico:'alp',ldr:'Bill Shorten',st:'MP for Maribyrnong, VIC',n:69,dt:14,col:COL[0]})}${seatsCell(T(66,10,-14),3)}${rs2(tm)}${depCells(DEP.joyce,1,false,'')}</tr><tr style="height:100px">${depCells(DEP.mcc,r,false,'')}</tr>`;
+  const t2k=r=>`<tr>${addOpp(rs3(te),{g:0,name:'Labor',ico:'alp',ldr:'Bill Shorten',st:'MP for Maribyrnong, VIC',rng:'2 July 2016 – 18 May 2019',n:69,dt:14,col:COL[0]})}${seatsCell(T(66,10,-14),3)}${rs2(tm)}${depCells(DEP.joyce,1,false,'')}</tr><tr style="height:100px">${depCells(DEP.mcc,r,false,'')}</tr>`;
   const t2x=t2k(3);
   const m1raw=fixSeat(PML.m1).replace(/<td>— \(<a[^>]*>45th<\/a>\)<\/td>/,'');
   const m1base=par1(m1raw,2);
   const m1strip=parStrip(m1raw);
   const m1x=m1strip.replace(/rowspan="2"/g,'rowspan="3"');
-  const m2k=r=>`<tr>${addOpp(rs2(me),{g:0,name:'Labor',ico:'alp',ldr:'Bill Shorten',st:'MP for Maribyrnong, VIC',n:68,dt:-1,col:COL[0],chg:[{l:'Anthony Albanese',d:'30 May 2019'}]})}${seatsCell(T(67,10,1),2)}${rs2(mm)}</tr><tr style="height:100px">${depCells(DEP.joyce,r,false,'')}</tr>`;
+  const m2k=r=>`<tr>${addOpp(rs2(me),{g:0,name:'Labor',ico:'alp',ldr:'Bill Shorten',st:'MP for Maribyrnong, VIC',rng:'18 May 2019 – 30 May 2019',n:68,dt:-1,col:COL[0],chg:[{l:'Anthony Albanese',d:'30 May 2019',rng:'30 May 2019 – 21 May 2022'}]})}${seatsCell(T(67,10,1),2)}${rs2(mm)}</tr><tr style="height:100px">${depCells(DEP.joyce,r,false,'')}</tr>`;
   const m2x=m2k(1);
 
   // Historical election recreations (2019, 2022, 2025): render coherent historical timeline up to the recreated election
@@ -1007,10 +1007,10 @@ window.pmListHTML=function(info){
     if(p.seat&&p.seat!=='—')return 'MP for '+p.seat+(p.st?', '+p.st:'');
     return '';
   };
-  const oppShouldStay=(og,nm,seatsWon,tries,lostOwnSeat,yr,key)=>{
-    if(!nm||nm==='—'||BLOCKED.has(nm)||lostOwnSeat||!ageOK(nm,yr+3))return false;
-    if(R('opls'+key)<(seatsWon<=45?0.18:0.04))return false;
-    const stayP=tries===1?(seatsWon>=62?0.55:seatsWon>=52?0.30:0.10):(tries===2&&seatsWon>=58?0.06:0);
+  const oppShouldStay=(og,nm,seatsWon,tries,lostOwnSeat,yr,key,wasPM)=>{
+    if(wasPM||!nm||nm==='—'||BLOCKED.has(nm)||lostOwnSeat||seatsWon<65||!ageOK(nm,yr+3))return false;
+    if(R('opls'+key)<0.04)return false;
+    const stayP=tries===1?0.55:(tries===2&&seatsWon>=68?0.06:0);
     if(R('opst'+key)>=stayP)return false;
     return R('opsp'+key)>=0.25;
   };
@@ -1051,7 +1051,8 @@ window.pmListHTML=function(info){
       if(o2.ldr&&o2.ldr!=='—'&&!BLOCKED.has(o2.ldr)){
         used.add(o2.ldr);
         p0=lookup(o2.ldr,o2.g,null)||{name:o2.ldr,real:true,birth:BORN[o2.ldr]||0,seat:'—',st:'',chamber:'mp',g:o2.g,nat:false,rebrand:null};
-        if(oppShouldStay(o2.g,o2.ldr,o2.n,1,!!o2.lost,yr,'x28')){
+        const isSittingPM=!!(o2.wasPM||o2.ldr==='Anthony Albanese'||(pre&&o2.ldr===pre.name));
+        if(oppShouldStay(o2.g,o2.ldr,o2.n,1,!!o2.lost,yr,'x28',isSittingPM)){
           oppTrack[o2.g]={p:p0,tries:1,stayed:true};
         }else{
           chg=cycleOpp(o2.g,null,baseDt,o2.n,!!o2.lost,'x28',o2.ldr);
@@ -1080,12 +1081,7 @@ window.pmListHTML=function(info){
     const nmO=oppPartyName(og,rb),colO=pCol(og,rb),icoO=oppIcoKey(og,rb,false);
     if(defeated&&defeated.g===og&&defeated.p&&defeated.p.name&&defeated.p.name!=='—'){
       const dp=defeated.p;
-      let chg=[];
-      if(!defeated.lostSeat&&on>=50&&!dp.isComeback&&!BLOCKED.has(dp.name)&&ageOK(dp.name,yr+3)&&R('pmstay|'+key)<0.12){
-        oppTrack[og]={p:Object.assign({},dp),tries:1,stayed:true};
-      }else{
-        chg=cycleOpp(og,rb,baseDt,on,!!defeated.lostSeat,key,dp.name);
-      }
+      const chg=cycleOpp(og,rb,baseDt,on,!!defeated.lostSeat,key,dp.name);
       return {g:og,name:nmO,ico:icoO,ldr:dp.name,st:oppSeatFmt(dp,dp.name,og),n:on,dt,col:colO,chg};
     }
     const tr=oppTrack[og];
@@ -1095,7 +1091,7 @@ window.pmListHTML=function(info){
     else{candObj=gen('opp|'+key,og,(og===0&&!alb)||isDlpG(og)?YOUNG:null,yr,isCoaRb(rb),rb);tries=1;}
     const pickO=candObj&&candObj.name?candObj.name:(og===0?'Jim Chalmers':og===1?'Angus Taylor':og===3?'Pauline Hanson':'—');
     let chg=[];
-    if(oppShouldStay(og,pickO,on,tries,false,yr,key))oppTrack[og]={p:candObj,tries,stayed:true};
+    if(oppShouldStay(og,pickO,on,tries,false,yr,key,false))oppTrack[og]={p:candObj,tries,stayed:true};
     else chg=cycleOpp(og,rb,baseDt,on,false,key,pickO);
     return {g:og,name:nmO,ico:icoO,ldr:pickO,st:oppSeatFmt(candObj,pickO,og),n:on,dt,col:colO,chg};
   };
@@ -1287,8 +1283,7 @@ window.pmListHTML=function(info){
       cur.end=sd;
       cur.endNote=addNote(`Resigned after losing confidence of the House; Governor-General commissioned ${np.name} without an election.`);
       curOppG=curSc.g;
-      if(!cur.isComeback&&!BLOCKED.has(cur.name)&&ageOK(cur.name,sd.getFullYear()+3)&&R('pmstay|gg'+t)<0.25)oppTrack[curSc.g]={p:Object.assign({},cur),tries:1,stayed:true};
-      else oppTrack[curSc.g]=null;
+      oppTrack[curSc.g]=null;
       plan.push(np);cur=np;curSc=oppSc;lastTot[oppG]=oppSc.tot;terms=1;curE=sd;
       continue;
     }else if(!swapped&&!onNow&&cur&&cur.els.length&&cur.els[cur.els.length-1].y!=null&&(curSc.g===0||curSc.g===1)&&curSc.tot>=76&&curSc.tot<=77&&R('byel'+t)<0.14){
@@ -1615,17 +1610,45 @@ window.pmListHTML=function(info){
   let a1=PML.a1.replace(/rowspan="2"/g,`rowspan="${R3}"`);
   a1=a1.replace(/<th rowspan="\d+" style="background:#E03A40;"><\/th><td rowspan="\d+"><a[^>]*>Labor<\/a>.*?<\/td>/,albPartyHtml[0]);
   a1=fixSeat(addCols(a1,LB(77,9),depCellAt(0)));
-  a1=a1.replace(/(47th<\/a>\))(<\/td>)/,`$1${oppBadge({g:1,name:'Coalition',ico:'lib',ldr:'Scott Morrison',st:'MP for Cook, NSW',n:58,dt:-19,col:COL[1],chg:[{l:'Peter Dutton',d:'30 May 2022'}]})}$2`);
+  a1=a1.replace(/(47th<\/a>\))(<\/td>)/,`$1${oppBadge({g:1,name:'Coalition',ico:'lib',ldr:'Scott Morrison',st:'MP for Cook, NSW',rng:'21 May 2022 – 30 May 2022',n:58,dt:-19,col:COL[1],chg:[{l:'Peter Dutton',d:'30 May 2022',rng:'30 May 2022 – 3 May 2025'}]})}$2`);
   let a2=addCols(PML.a2,LB(94,17),'',a2Espan,a2Sspan,a2Mspan);
-  const chg25=[{l:'Sussan Ley',d:'13 May 2025'},{l:'Angus Taylor',d:'13 Feb 2026'}];
-  if(info.opp28&&info.opp28.g===1&&info.opp28.ldr&&info.opp28.ldr!=='Angus Taylor'&&info.opp28.ldr!=='—')chg25.push({l:info.opp28.ldr,d:'2027'});
-  a2=a2.replace(/(48th<\/a>\))(<\/td>)/,`$1${oppBadge({g:1,name:'Coalition',ico:'lib',ldr:'Peter Dutton',st:'MP for Dickson, QLD',n:43,dt:-15,col:COL[1],chg:chg25})}$2`);
+  const end25=fmtD(E);
+  const chg25=[{l:'Sussan Ley',d:'13 May 2025',rng:'13 May 2025 – 13 Feb 2026'},{l:'Angus Taylor',d:'13 Feb 2026',rng:'13 Feb 2026 – '+end25}];
+  if(info.opp28&&info.opp28.g===1&&info.opp28.ldr&&info.opp28.ldr!=='Angus Taylor'&&info.opp28.ldr!=='—'){
+    chg25[1].rng='13 Feb 2026 – 2027';
+    chg25.push({l:info.opp28.ldr,d:'2027',rng:'2027 – '+end25});
+  }
+  a2=a2.replace(/(48th<\/a>\))(<\/td>)/,`$1${oppBadge({g:1,name:'Coalition',ico:'lib',ldr:'Peter Dutton',st:'MP for Dickson, QLD',rng:'3 May 2025 – 13 May 2025',n:43,dt:-15,col:COL[1],chg:chg25})}$2`);
   const albStart=new Date(2022,4,23);
   if(left)a1=a1.replace('>Incumbent<','>'+fmtD(left)+'<');
   a1=a1.replace(/<td rowspan="\d+"><span>4<\/span>.*?<\/td>/,`<td rowspan="${R3}">${dur(albStart,left||HORIZON)}</td>`);
   const planTotalRows=plan.reduce((n,p)=>n+p.els.reduce((m,e)=>m+rowsInE(e),0),0);
   const charlesSpan=(R3-1)+planTotalRows;
   const albOpp=alb?oppForEl(P0.g,plan.alb.s28.tot,plan.alb.s28.pg,E.getFullYear(),'x28',true,P0.name):null;
+  {
+    const setOppRng=(o,sDt,endLbl)=>{
+      if(!o)return;
+      const ch=o.chg||[];
+      o.rng=`${fmtD(sDt)} – ${ch.length?ch[0].d:endLbl}`;
+      for(let k=0;k<ch.length;k++)ch[k].rng=`${ch[k].d} – ${k+1<ch.length?ch[k+1].d:endLbl}`;
+    };
+    if(albOpp){
+      const e0=plan.length?plan[0].start:HORIZON;
+      setOppRng(albOpp,E,plan.length?fmtD(e0):'present');
+    }
+    plan.forEach((p,pi)=>{
+      const pEnd=p.end||p.asof||HORIZON;
+      p.els.forEach((el,ei)=>{
+        if(!el.opp)return;
+        let sDt=el.y?new Date(el.y,E.getMonth(),E.getDate()):p.start;
+        if(sDt<E)sDt=E;
+        const nx=p.els[ei+1];
+        const eDt=(nx&&nx.y)?new Date(nx.y,E.getMonth(),E.getDate()):pEnd;
+        const isCur=(pi===plan.length-1&&ei===p.els.length-1&&!p.end);
+        setOppRng(el.opp,sDt,isCur?'present':fmtD(eDt));
+      });
+    });
+  }
   const albFlt=[(pre||(alb&&left))?'spill':'',(hasAlbSplit48||(alb&&plan.alb.s28&&(plan.alb.s28.tot<76||(plan.alb.s28.pn&&!plan.alb.s28.pco))))?'minority':'',(albOpp&&albOpp.g>=2)?'thirdopp':''].filter(Boolean).join(' ');
   const tagTr=(h,t)=>t?h.replace(/<tr([^>]*)>/g,`<tr$1 data-pmf="${t}">`):h;
   let albRows=tagTr(a1+a2.replace(/<td>(<a[^>]*>Charles III<\/a>.*?)<\/td>/,`<td rowspan="${charlesSpan}">$1</td>`),albFlt);
@@ -1858,8 +1881,8 @@ document.addEventListener('click',ev=>{const seg=ev.target.closest('#pmlist .pmt
     if(!pop){pop=document.createElement('div');pop.className='pmopp-pop';pop.hidden=true;document.body.appendChild(pop);}
     pop.style.borderLeftColor=d.c||'#54595d';
     const dtH=d.dt!=null?`<span class="pmopp-dt">(${d.dt>0?`▲${d.dt}`:d.dt<0?`▼${Math.abs(d.dt)}`:'—'})</span>`:'';
-    const chgH=Array.isArray(d.chg)&&d.chg.length?`<div class="pmopp-chg-hd">Leader changes</div>${d.chg.map(c=>`<div class="pmopp-chg">${c.p?`<img class="pmopp-cpic" src="${c.p}" alt="">`:''}<span><b>${c.l}</b> <span class="pmopp-cd">(${c.d})</span>${c.tag?`<span class="pmopp-ctag">${c.tag}</span>`:''}</span></div>`).join('')}`:'';
-    pop.innerHTML=`<div class="pmopp-row">${d.p?`<img class="pmopp-pic" src="${d.p}" alt="">`:''}<div class="pmopp-info"><div class="pmopp-hd">Official Opposition</div><div class="pmopp-p">${d.ico?`<img class="pmopp-ico" src="${d.ico}" alt="">`:''}<span>${d.n}</span></div><div class="pmopp-m"><b>Leader:</b> ${d.l}</div>${d.st?`<div class="pmopp-st">${d.st}</div>`:''}<div class="pmopp-m"><b>Seats won:</b> ${d.s} / 150 ${dtH}</div></div></div>${chgH}`;
+    const chgH=Array.isArray(d.chg)&&d.chg.length?`<div class="pmopp-chg-hd">Leader changes</div>${d.chg.map(c=>`<div class="pmopp-chg">${c.p?`<img class="pmopp-cpic" src="${c.p}" alt="">`:''}<span><b>${c.l}</b>${c.tag?`<span class="pmopp-ctag">${c.tag}</span>`:''}<span class="pmopp-cd">${c.rng||c.d}</span></span></div>`).join('')}`:'';
+    pop.innerHTML=`<div class="pmopp-row">${d.p?`<img class="pmopp-pic" src="${d.p}" alt="">`:''}<div class="pmopp-info"><div class="pmopp-hd">Official Opposition</div><div class="pmopp-p">${d.ico?`<img class="pmopp-ico" src="${d.ico}" alt="">`:''}<span>${d.n}</span></div><div class="pmopp-m"><b>Leader:</b> ${d.l}</div>${d.st?`<div class="pmopp-st">${d.st}</div>`:''}${d.rng?`<div class="pmopp-rng">${d.rng}</div>`:''}<div class="pmopp-m"><b>Seats won:</b> ${d.s} / 150 ${dtH}</div></div></div>${chgH}`;
     pop.hidden=false;curBtn=btn;openedAt=Date.now();
     const rc=btn.getBoundingClientRect(),pw=pop.offsetWidth||195,ph=pop.offsetHeight||90;
     const x=Math.max(8,Math.min(innerWidth-pw-8,rc.left+rc.width/2-pw/2));

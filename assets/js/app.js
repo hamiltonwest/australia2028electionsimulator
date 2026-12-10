@@ -1972,7 +1972,7 @@ function renderArticle(){
          if(og<0)return null;
          const oLdr=ld(og)||'—';
          const oName=og===1?(SPLIT?'Liberal':'Coalition'):(P[og]?P[og].n:'Opposition');
-         return {g:og,name:oName,ldr:oLdr,n:best,gca:false,lost:lostArr.includes(oLdr)};
+         return {g:og,name:oName,ldr:oLdr,n:best,gca:false,lost:lostArr.includes(oLdr),wasPM:oLdr===(prePMLdr||'Anthony Albanese')};
        })()};return '';})()}
    <button type="button" class="ibdl" data-ibdl>Download infobox</button>
    </div>`;
