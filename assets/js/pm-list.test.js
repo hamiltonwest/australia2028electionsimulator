@@ -844,8 +844,13 @@ test('Greens exclude Jordon Steele-John, use equally weighted House MPs/returnin
       if (idx === 0) pmCounts.set(pmName, (pmCounts.get(pmName) || 0) + 1);
 
       const depName = grid[r][12].html.match(/<a[^>]+>([^<]+)<\/a>/)?.[1] || '';
-      assert.ok(grnSens.has(depName), `expected Greens Senator Deputy PM in seed=${seed} row=${r}, got ${depName}`);
-      assert.match(grid[r][12].html, /Senator for <a[^>]+Australian_Senate/, `Deputy ${depName} missing Senator title in seed=${seed}`);
+      const isGrnLabCo = /with <a[^>]+>Labor<\/a>/.test(grid[r][7].html);
+      if (isGrnLabCo) {
+        assert.match(grid[r][14].html, /Labor<\/a>/, `expected Labor Deputy PM in Greens-Labor coalition in seed=${seed} row=${r}`);
+      } else {
+        assert.ok(grnSens.has(depName), `expected Greens Senator Deputy PM in seed=${seed} row=${r}, got ${depName}`);
+        assert.match(grid[r][12].html, /Senator for <a[^>]+Australian_Senate/, `Deputy ${depName} missing Senator title in seed=${seed}`);
+      }
 
       if (idx === 0) {
         assert.match(grid[r][9].rawHtml, /aria-label="80 seats of 150/, `2028 Greens majority should play out at 80 seats normally in seed=${seed}`);
@@ -860,7 +865,7 @@ test('Greens exclude Jordon Steele-John, use equally weighted House MPs/returnin
     assert.ok(cnt >= 35 && cnt <= 85, `expected ~equal weight (~60/240) for Greens PM ${cand}, got ${cnt}`);
   }
 
-  // 2. When another party wins 2028 and Greens win in the future, 1st Greens win obeys <=38 + with Labor, and 2nd Greens win can form a >=76 solo majority
+  // 2. When another party wins 2028 and Greens+Labor form an official coalition, the bigger party gets PM and smaller party gets Deputy PM; 2nd Greens win can form a >=76 solo majority
   let post28FirstGrnWins = 0;
   let post28SecondSoloMajority = 0;
   for (let seed = 1; seed <= 800; seed++) {
@@ -886,18 +891,30 @@ test('Greens exclude Jordon Steele-John, use equally weighted House MPs/returnin
     assert.doesNotMatch(html, /Jordon Steele-John|Jordan Steele-John/);
     let termIdx = 0;
     for (let r = 5; r < grid.length; r++) {
-      if (!/Greens<\/a>/.test(grid[r][7].html.split('<br>')[0])) continue;
+      const pHtml = grid[r][7].html;
+      const isGrnPM = /Greens<\/a>/.test(pHtml.split('<br>')[0]);
+      const isLabGrnCo = /Labor<\/a>/.test(pHtml.split('<br>')[0]) && /with <a[^>]+>Greens<\/a>/.test(pHtml);
+      if (!isGrnPM && !isLabGrnCo) continue;
+      if (isLabGrnCo) {
+        post28FirstGrnWins++;
+        assert.match(grid[r][14].html, /Greens<\/a>/, `Labor+Greens coalition must give Deputy PM to Greens`);
+        termIdx++;
+        continue;
+      }
       const pmName = grid[r][2].html.match(/<a[^>]+>([^<]+)<\/a>/)?.[1] || '';
       const depName = grid[r][12].html.match(/<a[^>]+>([^<]+)<\/a>/)?.[1] || '';
       assert.ok(grnHousePool.has(pmName), `post-2028 Greens PM must be House rep, got ${pmName}`);
-      assert.ok(grnSens.has(depName), `post-2028 Greens Deputy must be Senator, got ${depName}`);
+      if (/with <a[^>]+>Labor<\/a>/.test(pHtml)) {
+        assert.match(grid[r][14].html, /Labor<\/a>/, `Greens+Labor coalition must give Deputy PM to Labor`);
+      } else {
+        assert.ok(grnSens.has(depName), `post-2028 solo Greens Deputy must be Senator, got ${depName}`);
+      }
       const barSvg = grid[r][9].rawHtml.replace(/<defs>[\s\S]*?<\/defs>/, '');
       const grnSeats = Number((barSvg.match(/<text[^>]*fill="#fff"[^>]*>(\d+)<\/text>/) || [])[1] || 0);
       if (termIdx === 0) {
         post28FirstGrnWins++;
-        assert.ok(grnSeats > 0 && grnSeats <= 38, `post-2028 1st Greens win exceeded 38 MPs: got ${grnSeats}`);
-        assert.match(grid[r][7].html, /with <a[^>]+>Labor<\/a>/);
-      } else if (grnSeats >= 76 && !/with |supported by /.test(grid[r][7].html)) {
+        assert.match(pHtml, /with <a[^>]+>Labor<\/a>/);
+      } else if (grnSeats >= 76 && !/with |supported by /.test(pHtml)) {
         post28SecondSoloMajority++;
       }
       termIdx++;
@@ -1468,7 +1485,7 @@ test('Wikipedia-style timeline bar, filter chips, historic milestones, by-electi
     });
     assertTableGeometry(html);
     if (/class="pmtl-bar"/.test(html) && /class="pmtl-seg/.test(html)) sawTl = true;
-    if (/class="pmflt"/.test(html) && /data-pmflt="spill"/.test(html)) sawFlt = true;
+    if (/class="pmflt"/.test(html) && /data-pmflt="spill"/.test(html) && /<tr data-pmf="spill">[\s\S]*Malcolm Turnbull/.test(html)) sawFlt = true;
     if (/by-election defeat/.test(html)) sawBye = true;
     if (/Governor-General commissioned/.test(html)) sawGG = true;
     if (/First (Australian Greens|One Nation|Community Strong|independent) Prime Minister/.test(html)) sawMile = true;

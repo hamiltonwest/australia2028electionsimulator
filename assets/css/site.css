@@ -2584,7 +2584,7 @@ article.news .news-in .news-note{font-size:12px;line-height:20px}
 .pmlist table.wikitable{background-color:#f8f9fa;color:#202122;margin:1em 0;border:1px solid #a2a9b1;border-collapse:collapse;font-size:14px;text-align:center}
 .pmlist table.wikitable>*>tr>th,.pmlist table.wikitable>*>tr>td{border:1px solid #a2a9b1;padding:.2em .4em}
 .pmlist table.wikitable>*>tr>th{background-color:#eaecf0;color:#202122;text-align:center;font-weight:700}
-.pmlist table.wikitable>*>tr>th[style*="background:#"]{padding:0;width:5px}
+.pmlist table.wikitable>*>tr>th[style*="background:#"]{padding:0;width:5px;min-width:5px}
 .pmlist table.wikitable a{color:#0645ad;text-decoration:none}
 .pmlist table.wikitable a:hover{text-decoration:underline}
 .pmlist table.wikitable img{display:block;margin:0 auto;max-width:none;vertical-align:middle}
@@ -2597,7 +2597,7 @@ article.news .news-in .news-note{font-size:12px;line-height:20px}
 .pmlist table.wikitable{width:auto;background:#f8f9fa;box-shadow:none}
 .pmlist table.wikitable tbody tr:hover{background:transparent}
 /* PM list: seats bar + coalition colour line (after the Mock Elections Wiki table) */
-.pmlist table.wikitable>*>tr>th[style*="gradient"]{padding:0;width:5px}
+.pmlist table.wikitable>*>tr>th[style*="gradient"]{padding:0;width:5px;min-width:5px}
 .pmlist table.wikitable table.pmbar{width:100%;min-width:130px;table-layout:fixed;border-collapse:collapse;border:1px solid #ccc;margin:0 0 2px;background:none}
 .pmlist table.wikitable table.pmbar td{padding:0;border:0;height:22px;font:12px/22px sans-serif;text-align:center;overflow:hidden;white-space:nowrap}
 .pmlist table.wikitable td:has(>table.pmbar){min-width:140px}
