@@ -9,7 +9,7 @@ const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x;};
 const dur=(a,b)=>{let y=b.getFullYear()-a.getFullYear(),m=new Date(a);m.setFullYear(a.getFullYear()+y);if(m>b){y--;m=new Date(a);m.setFullYear(a.getFullYear()+y);}const d=Math.round((b-m)/864e5);return `<span>${y}</span><span> </span><span>year${y===1?'':'s'}, ${d}</span><span> </span><span>day${d===1?'':'s'}</span>`;};
 const ORD=n=>{const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);};
 const ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV'];
-const COL={0:'#E03A40',1:'#1C4F9C',2:'#10C25B',3:'#F47920',4:'#888888',nat:'#006644',N:'#006644',lnp:'#2E8FD9',uap:'#091C39',alp:'#E03A40',dlp:'#b3202a',plp:'#ef7d84',coa:'#1C4F9C',grn:'#10C25B',on:'#F47920',ind:'#888888',csa:'#0fa3b1',kap:'#8b2635',xen:'#FFA24C',afp:'#FFD100',ffp:'#2b8fd6',hmp:'#7ab51d',ltp:'#c4904a',grpf:'#1aa6a6',ajp:'#0b7b5b',auc:'#5b2c83',asp:'#5a6b2b',sal:'#C4161C',vns:'#e0457b',cec:'#2c4d75',sopa:'#7b3fbf',iap:'#b5651d',imo:'#7a8b99',aud:'#FFCC00',dem:'#b88200',gap:'#8b6f47',nafd:'#9e9e9e',oth:'#8a7560'};
+const COL={0:'#E03A40',1:'#1C4F9C',2:'#10C25B',3:'#F47920',4:'#888888',nat:'#006644',N:'#006644',lnp:'#2E8FD9',uap:'#091C39',gca:'#10b386',alp:'#E03A40',dlp:'#b3202a',plp:'#ef7d84',coa:'#1C4F9C',grn:'#10C25B',on:'#F47920',ind:'#888888',csa:'#0fa3b1',kap:'#8b2635',xen:'#FFA24C',afp:'#FFD100',ffp:'#2b8fd6',hmp:'#7ab51d',ltp:'#c4904a',grpf:'#1aa6a6',ajp:'#0b7b5b',auc:'#5b2c83',asp:'#5a6b2b',sal:'#C4161C',vns:'#e0457b',cec:'#2c4d75',sopa:'#7b3fbf',iap:'#b5651d',imo:'#7a8b99',aud:'#FFCC00',dem:'#b88200',gap:'#8b6f47',nafd:'#9e9e9e',oth:'#8a7560'};
 const STFULL={NSW:'New South Wales',VIC:'Victoria',QLD:'Queensland',WA:'Western Australia',SA:'South Australia',TAS:'Tasmania',ACT:'Australian Capital Territory',NT:'Northern Territory'};
 const STMAP={nsw:'NSW',vic:'VIC',qld:'QLD',wa:'WA',sa:'SA',tas:'TAS',act:'ACT',nt:'NT','new south wales':'NSW',victoria:'VIC',queensland:'QLD','western australia':'WA','south australia':'SA',tasmania:'TAS','australian capital territory':'ACT','the act':'ACT','northern territory':'NT','the northern territory':'NT'};
 const normSt=s=>STMAP[String(s||'').trim().toLowerCase()]||( /^(NSW|VIC|QLD|WA|SA|TAS|ACT|NT)$/i.test(String(s||'').trim())?String(s).trim().toUpperCase():'' );
@@ -19,6 +19,7 @@ const pCol=(g,rb)=>{
   if(rb==='ulp')return COL[0];
   if(rb==='lnp')return COL.lnp;
   if(rb==='uap')return COL.uap;
+  if(rb==='gca')return COL.gca;
   if(g===0)return COL[0];
   if(g==='N'||g==='nat')return COL.nat;
   if(typeof NATI!=='undefined'&&g===NATI)return COL.nat;
@@ -140,17 +141,20 @@ const seatLine=(obj,u)=>{
 };
 const LNPN=()=>a(WP+'Liberal_National_Party_of_Queensland','Liberal–National')+ico('lnp');
 const UAPN=()=>a(WP+'United_Australia_Party','United Australia')+ico('uap');
+const GCAN=()=>a(WP+'Teal_independents','Green Communities Alliance')+ico('grn')+ico('csa');
+const isGcaCo=(g,ex)=>{const cg=typeof GI==='function'?GI('CSA'):-1;return cg>=0&&ex&&ex.co&&((g===2&&ex.g===cg)||(g===cg&&ex.g===2));};
 function partyCells(g,nat,n,ex,splitFlag,rebrand){
   const r=n>1?` rowspan="${n}"`:'',names=[];
   const isN=g==='N'||(typeof NATI!=='undefined'&&g===NATI);
   const isLnp=rebrand==='lnp',isUap=rebrand==='uap',isCoalReb=isLnp||isUap;
-  const main=isLnp?COL.lnp:isUap?COL.uap:g===1?(nat?COL.nat:COL[1]):isN?COL.nat:pCol(g,rebrand);
-  const mainN=isLnp?LNPN():isUap?UAPN():g===1?(nat?NATN():LIBN()):isN?NATN():PNAME(g,rebrand);
+  const isGca=rebrand==='gca'||isGcaCo(g,ex);
+  const main=isGca?COL.gca:isLnp?COL.lnp:isUap?COL.uap:g===1?(nat?COL.nat:COL[1]):isN?COL.nat:pCol(g,rebrand);
+  const mainN=isGca?GCAN():isLnp?LNPN():isUap?UAPN():g===1?(nat?NATN():LIBN()):isN?NATN():PNAME(g,rebrand);
   const exIsN=ex&&(ex.g==='N'||(typeof NATI!=='undefined'&&ex.g===NATI));
-  if(!isCoalReb&&!splitFlag&&g===1&&!(ex&&(ex.repl||exIsN)))names.push(nat?LIBN():NATN());
-  if(ex&&!(isCoalReb&&exIsN))names.push(PNAME(ex.g,ex.rb||null));
-  const co=isCoalReb?(ex&&ex.co&&names.length?[names[0]]:[]):ex&&!splitFlag&&exIsN?[]:ex&&ex.repl?[names[0]]:(!splitFlag&&g===1)?[names[0]].concat(ex&&ex.co?[names[1]]:[]):(ex&&ex.co&&names.length?[names[0]]:[]);
-  const su=ex&&!ex.co&&names.length?names[names.length-1]:'';
+  if(!isGca&&!isCoalReb&&!splitFlag&&g===1&&!(ex&&(ex.repl||exIsN)))names.push(nat?LIBN():NATN());
+  if(!isGca&&ex&&!(isCoalReb&&exIsN))names.push(PNAME(ex.g,ex.rb||null));
+  const co=isGca?[]:isCoalReb?(ex&&ex.co&&names.length?[names[0]]:[]):ex&&!splitFlag&&exIsN?[]:ex&&ex.repl?[names[0]]:(!splitFlag&&g===1)?[names[0]].concat(ex&&ex.co?[names[1]]:[]):(ex&&ex.co&&names.length?[names[0]]:[]);
+  const su=!isGca&&ex&&!ex.co&&names.length?names[names.length-1]:'';
   const w=(co.length?`with ${co.join(' and ')}`:'')+(su?`${co.length?'<br>':''}supported by ${su}`:'');
   return `<th${r} style="background:${main};"></th><td${r}>${mainN}${w?`<br><span style="font-size: 85%;">${w}</span>`:''}</td>`;}
 // seats bar (after the Mock Elections Wiki table): coloured party segments, grey remainder of the 150, change and majority label
@@ -1469,7 +1473,7 @@ window.pmListHTML=function(info){
   const eraTitle=elTerms&&minTerms>=elTerms*0.45?'Hung Parliament Era':thirdPMs>=2?'Multi-Party Realignment':spillPMs>=Math.max(3,Math.ceil(plan.length*0.45))?'Revolving-Door Premierships':(totMs&&labMs/totMs>=0.68)?'Era of Labor Dominance':(totMs&&coaMs/totMs>=0.68)?'Era of Coalition Dominance':'Competitive Two-Party Era';
   const tlSegs=tlPMs.map(p=>{
     const s=p.start<E?E:p.start,e=p.end||p.asof||HORIZON,days=Math.max(1,Math.round((e-s)/864e5));
-    const col=pCol(p.g,p.rebrand),cls='pmtl-seg'+(p.isSpill?' pmtl-sp':'');
+    const col=(gca&&p.pt&&p.pt.co&&isGcaPair(p.g,p.pt.g))?COL.gca:pCol(p.g,p.rebrand),cls='pmtl-seg'+(p.isSpill?' pmtl-sp':'');
     return `<div class="${cls}" style="flex:${days};background:${col}" title="${p.name} (${fmtD(s)}–${p.end?fmtD(p.end):'Incumbent'})"></div>`;
   }).join('');
   const y0=E.getFullYear(),yH=HORIZON.getFullYear(),tlTicks=[y0,y0+3,y0+6,y0+9,yH].filter((v,i,ar)=>v<=yH&&ar.indexOf(v)===i);

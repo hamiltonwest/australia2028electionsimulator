@@ -1389,9 +1389,10 @@ function formOK(){
   return null;const f=S.form,c=R&&R.likeCount;if(!f||f.pm==null||f.pm<0||!c)return null;if(Math.max(...c)>=76||!(c[f.pm]>0))return null;
   const part=f.arr!=='minority'&&f.part>=0&&f.part!==f.pm&&c[f.part]>0?f.part:-1;return {pm:f.pm,arr:part<0?'minority':f.arr,part,n:c[f.pm]+(part>=0?c[part]:0)};}
 function govSides(){const c=R.likeCount;const F=formOK();
-  {const OV=window.APP&&APP.govOv;if(OV!=null&&c[OV]>0&&!REPLAY){const opp=P.map((_,j)=>j).filter(j=>j!==OV&&j!==4).sort((a,b)=>c[b]-c[a])[0];return {gov:OV,opp,cross:P.map((_,j)=>j).filter(j=>j!==OV&&j!==opp)};}}
-  if(F){const rk=P.map((_,j)=>j).filter(j=>j!==F.pm&&!(F.arr==='coalition'&&j===F.part)&&j!==4).sort((a,b)=>c[b]-c[a]);const opp=rk[0];return {gov:F.pm,opp,cross:P.map((_,j)=>j).filter(j=>j!==F.pm&&j!==opp),F};}
-  const rk=P.map((_,j)=>j).sort((a,b)=>c[b]-c[a]||[0,1,3,2].indexOf(b)-[0,1,3,2].indexOf(a));const gov=rk[0],opp=rk[1];return {gov,opp,cross:P.map((_,j)=>j).filter(j=>j!==gov&&j!==opp)};}
+  const csa=GI('CSA'),gca=!!S.greensCSA&&csa>=0,eff=j=>(gca&&j===csa)?(c[2]+c[csa]):c[j],isGM=j=>gca&&(j===2||j===csa);
+  {const OV=window.APP&&APP.govOv;if(OV!=null&&c[OV]>0&&!REPLAY){const opp=P.map((_,j)=>j).filter(j=>j!==OV&&j!==4&&!(gca&&j===2)&&!(isGM(OV)&&isGM(j))).sort((a,b)=>eff(b)-eff(a))[0];return {gov:OV,opp,cross:P.map((_,j)=>j).filter(j=>j!==OV&&j!==opp&&!(isGM(OV)&&isGM(j))&&!(isGM(opp)&&isGM(j)))};}}
+  if(F){const rk=P.map((_,j)=>j).filter(j=>j!==F.pm&&!(F.arr==='coalition'&&j===F.part)&&j!==4&&!(gca&&j===2)).sort((a,b)=>eff(b)-eff(a));const opp=rk[0];return {gov:F.pm,opp,cross:P.map((_,j)=>j).filter(j=>j!==F.pm&&j!==opp&&!(F.arr==='coalition'&&j===F.part)&&!(isGM(opp)&&isGM(j))),F};}
+  const rk=P.map((_,j)=>j).filter(j=>!(gca&&j===2)).sort((a,b)=>eff(b)-eff(a)||[0,1,3,2].indexOf(b)-[0,1,3,2].indexOf(a));const gov=rk[0],opp=rk[1]===4?rk[2]:rk[1];return {gov,opp,cross:P.map((_,j)=>j).filter(j=>j!==gov&&j!==opp&&!(isGM(gov)&&isGM(j))&&!(isGM(opp)&&isGM(j)))};}
 const ANIM=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 function tickTo(el,txt){if(!el)return;const m=/^(<?)(\d+)(%)$/.exec(txt),o=/^(<?)(\d+)(%)$/.exec(el.textContent);
   if(!ANIM||!m||!o||m[1]||o[1]){el.textContent=txt;return;}const a=+o[2],b=+m[2];if(a===b){el.textContent=txt;return;}
@@ -1404,12 +1405,14 @@ function chamber(){
   // independents (and non-affiliated MPs) are never drawn as the government or the opposition, however many seats
   // they hold: they always sit on the crossbench, and the largest parties take the two benches instead
   let {gov,opp}=govSides();
+  const csa=GI('CSA'),gca=!!S.greensCSA&&csa>=0,isGM=j=>gca&&(j===2||j===csa);
   {const XB=new Set([4,GI('NAFD')]),ok=j=>j>=0&&!XB.has(j),PRI=[0,1,3,2];
-   const rk=P.map((_,j)=>j).filter(ok).sort((a,b)=>c[b]-c[a]||PRI.indexOf(b)-PRI.indexOf(a));
-   if(!ok(gov)){gov=rk[0];if(!ok(opp)||opp===gov)opp=rk.find(j=>j!==gov);}
-   else if(!ok(opp))opp=rk.find(j=>j!==gov);}
-  const cross=P.map((_,j)=>j).filter(j=>j!==gov&&j!==opp);
-  const govN=Math.max(0,c[gov]-2), oppN=Math.max(0,c[opp]-1), crossSeats=[]; cross.forEach(j=>{for(let k=0;k<c[j];k++) crossSeats.push(j);});
+   const rk=P.map((_,j)=>j).filter(j=>ok(j)&&!(gca&&j===2)).sort((a,b)=>(gca&&b===csa?c[2]+c[csa]:c[b])-(gca&&a===csa?c[2]+c[csa]:c[a])||PRI.indexOf(b)-PRI.indexOf(a));
+   if(!ok(gov)){gov=rk[0];if(!ok(opp)||opp===gov)opp=rk.find(j=>j!==gov&&!(isGM(gov)&&isGM(j)));}
+   else if(!ok(opp))opp=rk.find(j=>j!==gov&&!(isGM(gov)&&isGM(j)));}
+  const cross=P.map((_,j)=>j).filter(j=>j!==gov&&j!==opp&&!(isGM(gov)&&isGM(j))&&!(isGM(opp)&&isGM(j)));
+  const govSeats=isGM(gov)?(c[2]+c[csa]):c[gov],oppSeats=isGM(opp)?(c[2]+c[csa]):c[opp];
+  const govN=Math.max(0,govSeats-2), oppN=Math.max(0,oppSeats-1), crossSeats=[]; cross.forEach(j=>{for(let k=0;k<c[j];k++) crossSeats.push(j);});
   const x0=58, benchEnd=x0+cols*st+Math.floor((cols-1)/4)*5, cx=benchEnd+4, cy=gap+rows*st+30;
   const colX=k=>x0+k*st+Math.floor(k/4)*5;
   const path=[];
@@ -2019,7 +2022,8 @@ function renderArticle(){
     const P1=(cond,txt)=>cond?txt:'';
     let head, body;
     const sN=n=>n+(n===1?' seat':' seats');
-    const rk=P.map((_,j)=>j).sort((x,y)=>c[y]-c[x]), top=rk[0], sec=rk[1], tn=c[top], maj=tn>=76;
+    const gcaNews=!!S.greensCSA&&iCSA>=0,effN=j=>(gcaNews&&j===iCSA)?(c[2]+c[iCSA]):c[j];
+    const rk=P.map((_,j)=>j).filter(j=>!(gcaNews&&j===2)).sort((x,y)=>effN(y)-effN(x)), top=rk[0], sec=rk[1], tn=effN(top), maj=tn>=76;
     const PN=j=>j===4?'the independents':j===1?'the Coalition':j===2?'the Greens':P[j].n;
     if(top===3&&maj){
       head='One Nation wins government';
