@@ -1448,7 +1448,7 @@ window.pmListHTML=function(info){
   }
   // Elizabeth II spans Turnbull, Morrison and Albanese's first row (7 rows)
   const t1=tagTr(t1x.replace(/<\/tr>\s*$/,'<td rowspan="7"><a href="'+WP+'Elizabeth_II">Elizabeth II</a><sup class="mw-ref reference"><a class="mw-selflink-fragment" href="#cite_note-35"><span class="mw-reflink-text"><span class="cite-bracket">[</span>g<span class="cite-bracket">]</span></span></a></sup><br><span style="font-size: 85%;">r. 1952–2022</span></td></tr>'),'spill');
-  const body=t1+tagTr(t2x,'spill')+tagTr(m1x,'spill minority')+tagTr(m2x,'spill minority')+albRows.replace(/^/,'')+plan.map((p,i)=>{const np=plan[i+1],ne=np&&np.els[0],nEl=ne&&ne.y==null?rowsInE(ne):0,nSc=ne&&ne.y==null&&!ne.ownSc?leadNoSubSc(ne):0;return pmRows(p,p.els[0].y==null,nEl,split,nSc);}).join('');
+  const body=t1+tagTr(t2x,'spill')+tagTr(m1x,'spill minority')+m2x+albRows.replace(/^/,'')+plan.map((p,i)=>{const np=plan[i+1],ne=np&&np.els[0],nEl=ne&&ne.y==null?rowsInE(ne):0,nSc=ne&&ne.y==null&&!ne.ownSc?leadNoSubSc(ne):0;return pmRows(p,p.els[0].y==null,nEl,split,nSc);}).join('');
   const allPMs=(alb?[{name:'Anthony Albanese',g:0,rebrand:ls&&!united?'plp':(ls?'ulp':null),start:albStart,end:left,asof:HORIZON}]:[{name:'Anthony Albanese',g:0,start:albStart,end:left}]).concat(plan);
   const elCount=1+plan.reduce((n,p)=>n+p.els.filter(e=>e.y!=null).length,0);
   const durs=(alb?allPMs:plan).map(p=>({name:p.name,ms:(p.end||p.asof||HORIZON)-p.start})).filter(x=>x.ms>0).sort((a,b)=>a.ms-b.ms);
