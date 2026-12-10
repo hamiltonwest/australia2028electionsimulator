@@ -349,7 +349,7 @@ test('Sandbox pre-2028 Labor PM change (e.g. Chalmers Coup loss & win) syncs exa
   const coupAlb = coupGrid.findIndex(r => /Anthony Albanese/.test(r[2].html));
   assert.equal(coupGrid[coupAlb][12], coupGrid[coupAlb + 1][12]);
   assert.ok(coupGrid[coupAlb][12].rs >= 2 && /Richard Marles/.test(coupGrid[coupAlb][12].html));
-  assert.match(coupLose, /<td rowspan="2"><a[^>]+>2025<\/a> \(<a[^>]+>48th<\/a>\)<\/td><td rowspan="2"[^>]*><svg class="pmbar"[^>]*aria-label="94 seats of 150/);
+  assert.match(coupLose, /<td rowspan="2"><a[^>]+>2025<\/a> \(<a[^>]+>48th<\/a>\)(?: <button[^>]*class="pmopp"[\s\S]*?<\/button>)?<\/td><td rowspan="2"[^>]*><svg class="pmbar"[^>]*aria-label="94 seats of 150/);
   assert.match(coupLose, />32<\/th>[\s\S]*Jim Chalmers[\s\S]*Rankin[\s\S]*8 December 2026<\/td><td[^>]*>30 May 2028<\/td>[\s\S]*Chalmers<\/a><\/td>[\s\S]*Katy Gallagher/);
   assert.match(coupLose, />33<\/th>[\s\S]*Andrew Hastie[\s\S]*30 May 2028<\/td>[\s\S]*2028/);
   assert.equal(coupLose.match(/Jim Chalmers<\/a><br><span/g)?.length || 0, 1);
