@@ -1952,6 +1952,27 @@ function renderArticle(){
            if(csaSeat)return HELDBY[csaSeat.n]||csaSeat.mem;
          }
          const m=mates[0];return m&&m!==n&&isParlAlive(m,govP)?m:'';
+       })(),
+       opp28:(()=>{
+         const ptObj=(F&&F.pm===govP&&F.part>=0&&F.part!==govP&&(SPLIT||!(govP===1&&F.part===NATI)))?{g:F.part,co:F.arr==='coalition'}:null;
+         const exCoalG=ptObj&&ptObj.co?ptObj.g:-1;
+         const isInGov=j=>j===govP||j===exCoalG||(!SPLIT&&govP===1&&j===NATI);
+         const csaG=GI('CSA');
+         if(S.greensCSA&&csaG>=0&&!isInGov(2)&&!isInGov(csaG)){
+           const gcaN=(c[2]||0)+(c[csaG]||0);
+           let bestOther=0;
+           for(let j=0;j<P.length;j++){if(j!==4&&j!==2&&j!==csaG&&!isInGov(j)&&(c[j]||0)>bestOther)bestOther=c[j]||0;}
+           if(gcaN>bestOther&&gcaN>0){
+             const ldr=(c[2]||0)>=(c[csaG]||0)?(ld(2)||ld(csaG)):(ld(csaG)||ld(2));
+             return {g:2,name:'Green Communities',ldr:ldr||'—',n:gcaN,gca:true,lost:lostArr.includes(ldr)};
+           }
+         }
+         let og=-1,best=-1;
+         for(let j=0;j<P.length;j++){if(j!==4&&!isInGov(j)&&(c[j]||0)>best){best=c[j]||0;og=j;}}
+         if(og<0)return null;
+         const oLdr=ld(og)||'—';
+         const oName=og===1?(SPLIT?'Liberal':'Coalition'):(P[og]?P[og].n:'Opposition');
+         return {g:og,name:oName,ldr:oLdr,n:best,gca:false,lost:lostArr.includes(oLdr)};
        })()};return '';})()}
    <button type="button" class="ibdl" data-ibdl>Download infobox</button>
    </div>`;
