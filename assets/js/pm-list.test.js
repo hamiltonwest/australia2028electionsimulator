@@ -169,7 +169,9 @@ test('PM list handles Coalition split and Nationals PM without fabricating 30% N
   assertTableGeometry(libWithNatCS);
   const tail28 = libWithNatCS.slice(libWithNatCS.indexOf('>32<'));
   const nextPmIdx = tail28.indexOf('>33<');
-  const row32 = nextPmIdx > 0 ? tail28.slice(0, nextPmIdx) : tail28;
+  const yr31Idx = tail28.indexOf('>2031<');
+  const end28 = [nextPmIdx, yr31Idx].filter(i => i > 0).reduce((a, b) => Math.min(a, b), tail28.length);
+  const row32 = tail28.slice(0, end28);
   assert.match(row32, /supported by <a[^>]+National/);
   assert.doesNotMatch(row32, /with <a[^>]+National/);
 });

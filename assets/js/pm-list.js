@@ -709,7 +709,7 @@ window.pmListHTML=function(info){
         if(gSen.length){const sn=gSen[h%gSen.length];return {name:sn.n,real:true,birth:BORN[sn.n]||0,seat:STFULL[sn.st]||sn.st,st:sn.st,chamber:'sen',g:2,nat:false};}
       }
     }
-    const coGrnLab=(p.pt&&p.pt.co&&((p.g===2&&p.pt.g===0)||(p.g===0&&p.pt.g===2)))||(p.g===0&&p.rebrand==='prog');
+    const coGrnLab=p.pt&&p.pt.co&&((p.g===2&&p.pt.g===0)||(p.g===0&&p.pt.g===2));
     if((p.g===2&&!coGrnLab)||(p.g===0&&coGrnLab)){
       let gs=[];const seenGS=new Set();
       const addGS=(nm,st)=>{if(!nm||!validCand(nm)||seenGS.has(nm))return;seenGS.add(nm);const l=lookup(nm,2);if(l&&l.chamber==='sen')gs.push(l);else if(st)gs.push({name:nm,real:true,birth:BORN[nm]||0,seat:STFULL[st]||st,st,chamber:'sen',g:2,nat:false});};
@@ -1625,22 +1625,23 @@ window.pmListHTML=function(info){
   const hasAlbSplit48=!pre&&ls&&!hy;
   const hasAlbReun49=!!alb&&ls&&!hy;
   const exOf=sc=>!sc?null:sc.repl?{g:3,n:0,co:true,repl:true}:(sc.pn>0&&sc.pg!=null&&sc.pg!==-1)?{g:sc.pg,n:sc.pn,co:!!sc.pco,rb:sc.prb||null}:null;
-  const pKey=(g,nat,ex,rb)=>partyCells(g,nat,1,ex,split,rb);
+  const initSplit=!!info.split;
+  const pKey=(g,nat,ex,rb,sp)=>partyCells(g,nat,1,ex,sp,rb);
   const albPartySlots=[
-    {g:0,nat:false,rb:null,ex:null},
-    {g:0,nat:false,rb:null,ex:null},
+    {g:0,nat:false,rb:null,ex:null,sp:initSplit},
+    {g:0,nat:false,rb:null,ex:null,sp:initSplit},
   ];
-  const albSlots=[{d:DEP.marles},{d:DEP.marles}];
+  const albSlots=[{d:DEP.marles,sp:initSplit},{d:DEP.marles,sp:initSplit}];
   if(hasAlbSplit48){
-    albPartySlots.push({g:0,nat:false,rb:'plp',ex:exOf(split48Sc)});
-    albSlots.push({d:albSplitDep});
+    albPartySlots.push({g:0,nat:false,rb:'plp',ex:exOf(split48Sc),sp:initSplit});
+    albSlots.push({d:albSplitDep,sp:initSplit});
   }
   if(alb){
-    albPartySlots.push({g:0,nat:false,rb:ls?'plp':null,ex:exOf(plan.alb.s28)});
-    albSlots.push({d:ls?alb28Dep:DEP.marles});
+    albPartySlots.push({g:0,nat:false,rb:ls?'plp':null,ex:exOf(plan.alb.s28),sp:initSplit});
+    albSlots.push({d:ls?alb28Dep:DEP.marles,sp:initSplit});
     if(hasAlbReun49){
-      albPartySlots.push({g:0,nat:false,rb:'ulp',ex:exOf(plan.alb.reunSc)});
-      albSlots.push({d:albReunDep});
+      albPartySlots.push({g:0,nat:false,rb:'ulp',ex:exOf(plan.alb.reunSc),sp:initSplit});
+      albSlots.push({d:albReunDep,sp:initSplit});
     }
   }
   const albPartyHtml=new Array(albPartySlots.length).fill('');
@@ -1651,31 +1652,33 @@ window.pmListHTML=function(info){
       const baseG=e.g!==undefined?e.g:p.g;
       const baseRb=e.rb!==undefined?e.rb:(p.rebrand||null);
       const baseEx=exOf(e.sc);
+      const baseSp=(e.sc&&e.sc.split!==undefined)?!!e.sc.split:initSplit;
       const baseD=e.dep!==undefined?e.dep:((p.deps&&p.deps[i]!==undefined)?p.deps[i]:p.dep);
-      pArr.push({g:baseG,nat:p.nat,rb:baseRb,ex:baseEx});
-      dArr.push(baseD);
+      pArr.push({g:baseG,nat:p.nat,rb:baseRb,ex:baseEx,sp:baseSp});
+      dArr.push({d:baseD,sp:baseSp});
       if(e.subs)e.subs.forEach(sub=>{
         const sg=sub.g!==undefined?sub.g:baseG;
         const srb=sub.rb!==undefined?sub.rb:baseRb;
         const sex=sub.ex!==undefined?sub.ex:exOf(sub.sc||e.sc);
-        pArr.push({g:sg,nat:p.nat,rb:srb,ex:sex});
-        dArr.push(sub.dep!==undefined?sub.dep:baseD);
+        const ssp=(sub.sc&&sub.sc.split!==undefined)?!!sub.sc.split:baseSp;
+        pArr.push({g:sg,nat:p.nat,rb:srb,ex:sex,sp:ssp});
+        dArr.push({d:sub.dep!==undefined?sub.dep:baseD,sp:ssp});
       });
     });
     p._partyHtml=new Array(pArr.length).fill('');
     p._depHtml=new Array(dArr.length).fill('');
     pArr.forEach((x,j)=>planPartySlots.push(Object.assign({p,j},x)));
-    dArr.forEach((d,j)=>planSlots.push({p,j,d}));
+    dArr.forEach((x,j)=>planSlots.push({p,j,d:x.d,sp:x.sp}));
   });
   const allPartySlots=albPartySlots.concat(planPartySlots);
-  for(let s=0;s<allPartySlots.length;){const curS=allPartySlots[s],k=pKey(curS.g,curS.nat,curS.ex,curS.rb);let e=s+1;while(e<allPartySlots.length&&pKey(allPartySlots[e].g,allPartySlots[e].nat,allPartySlots[e].ex,allPartySlots[e].rb)===k)e++;const span=e-s,cellHtml=partyCells(curS.g,curS.nat,span,curS.ex,split,curS.rb);if(s<albPartySlots.length)albPartyHtml[s]=cellHtml;else curS.p._partyHtml[curS.j]=cellHtml;s=e;}
+  for(let s=0;s<allPartySlots.length;){const curS=allPartySlots[s],k=pKey(curS.g,curS.nat,curS.ex,curS.rb,curS.sp);let e=s+1;while(e<allPartySlots.length&&pKey(allPartySlots[e].g,allPartySlots[e].nat,allPartySlots[e].ex,allPartySlots[e].rb,allPartySlots[e].sp)===k)e++;const span=e-s,cellHtml=partyCells(curS.g,curS.nat,span,curS.ex,curS.sp,curS.rb);if(s<albPartySlots.length)albPartyHtml[s]=cellHtml;else curS.p._partyHtml[curS.j]=cellHtml;s=e;}
   const dPersonKey=d=>d?`${d.name}|${d.note||''}`:'NONE';
-  const dpKey=d=>d?partyCells(d.g,d.nat,1,null,split,d.rebrand):'NONE';
+  const dpKey=(d,sp)=>d?partyCells(d.g,d.nat,1,null,sp,d.rebrand):'NONE';
   const allSlots=albSlots.concat(planSlots);
   const depPersonHtml=new Array(allSlots.length).fill('');
   const depPartyHtml=new Array(allSlots.length).fill('');
   for(let s=0;s<allSlots.length;){const dd=allSlots[s].d,k=dPersonKey(dd);let e=s+1;while(e<allSlots.length&&dPersonKey(allSlots[e].d)===k)e++;depPersonHtml[s]=depPersonCells(dd,e-s);s=e;}
-  for(let s=0;s<allSlots.length;){const dd=allSlots[s].d,k=dpKey(dd);let e=s+1;while(e<allSlots.length&&dpKey(allSlots[e].d)===k)e++;const sp=e-s;depPartyHtml[s]=!dd?`<th rowspan="${sp}" style="background:#e0e0e0;"></th><td rowspan="${sp}"></td>`:partyCells(dd.g,dd.nat,sp,null,split,dd.rebrand);s=e;}
+  for(let s=0;s<allSlots.length;){const dd=allSlots[s].d,sp0=allSlots[s].sp,k=dpKey(dd,sp0);let e=s+1;while(e<allSlots.length&&dpKey(allSlots[e].d,allSlots[e].sp)===k)e++;const sp=e-s;depPartyHtml[s]=!dd?`<th rowspan="${sp}" style="background:#e0e0e0;"></th><td rowspan="${sp}"></td>`:partyCells(dd.g,dd.nat,sp,null,sp0,dd.rebrand);s=e;}
   const depCellAt=s=>(depPersonHtml[s]||'')+(depPartyHtml[s]||'');
   for(let s=albSlots.length;s<allSlots.length;s++){allSlots[s].p._depHtml[allSlots[s].j]=depCellAt(s);}
   // Anthony Albanese (31): left office when the next PM took over (or Incumbent to 10y horizon if he won 2028 and never left)
