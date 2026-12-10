@@ -1501,7 +1501,7 @@ window.pmListHTML=function(info){
       recHtml=`<details class="pmrec"><summary>Simulator records (across ${rec.runs} run${rec.runs===1?'':'s'})</summary><div class="pmrec-grid">${rec.longest?`<span><b>Longest PM:</b> ${rec.longest.name} (${fmtD2(rec.longest.days)})</span>`:''}${rec.shortest?`<span><b>Shortest PM:</b> ${rec.shortest.name} (${fmtD2(rec.shortest.days)})</span>`:''}<span><b>Most PMs in 1 run:</b> ${rec.mostPMs}</span><span><b>Rare PM parties seen:</b> ${rec.rare.length?rec.rare.join(', '):'None yet'}</span></div></details>`;
     }
   }catch(e){}
-  return `<section class="pmlist" id="pmlist"><button type="button" class="pmdl" data-pmdl>Download list</button><h2 class="pmh"><span>List of prime ministers</span></h2>${fltHtml}<div class="pmscroll"><table class="wikitable pmt"><tbody>${PML.head}${PML.head2}${body}</tbody></table></div>${sumHtml}${notesHtml}${recHtml}</section>`;};
+  return `<section class="pmlist" id="pmlist"><div class="pmhead"><h2 class="pmh"><span>List of prime ministers</span></h2><button type="button" class="pmdl" data-pmdl>Download list</button></div>${fltHtml}<div class="pmscroll"><table class="wikitable pmt"><tbody>${PML.head}${PML.head2}${body}</tbody></table></div>${sumHtml}${notesHtml}${recHtml}</section>`;};
 
 // "Download list": the whole table (+ summary & footnotes) as one PNG, like "Download infobox"
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-pmdl]');if(!b)return;

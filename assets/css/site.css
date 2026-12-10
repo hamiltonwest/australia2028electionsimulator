@@ -2579,9 +2579,10 @@ article.news .news-in .news-note{font-size:12px;line-height:20px}
 .qf .seatbox .wpic .portrait img[data-logo]{padding:34px 22px}
 /* List of prime ministers of Australia, after the Wikipedia table */
 .pmlist{clear:both;margin:28px 0 8px;color:#202122;font:14px/1.6 sans-serif}
-.pmlist .pmh{font:400 1.5em/1.3 "Linux Libertine","Georgia","Times",serif;margin:0 0 10px;padding:0 0 3px;border-bottom:1px solid #a2a9b1;color:#000}
+.pmlist .pmhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 42px 6px 0;margin:0 0 8px;border-bottom:1px solid #a2a9b1}
+.pmlist .pmh{font:400 clamp(1.25em,4.5vw,1.5em)/1.25 "Linux Libertine","Georgia","Times",serif;margin:0;padding:0;border-bottom:0;color:#000}
 .pmlist .pmscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.pmlist table.wikitable{background-color:#f8f9fa;color:#202122;margin:1em 0;border:1px solid #a2a9b1;border-collapse:collapse;font-size:14px;text-align:center}
+.pmlist table.wikitable{background-color:#f8f9fa;color:#202122;margin:6px 0 10px;border:1px solid #a2a9b1;border-collapse:collapse;font-size:14px;text-align:center}
 .pmlist table.wikitable>*>tr>th,.pmlist table.wikitable>*>tr>td{border:1px solid #a2a9b1;padding:.2em .4em}
 .pmlist table.wikitable>*>tr>th{background-color:#eaecf0;color:#202122;text-align:center;font-weight:700}
 .pmlist table.wikitable>*>tr>th[style*="background:#"]{padding:0;width:5px;min-width:5px}
@@ -2642,7 +2643,7 @@ body.sp-pm .sptabs{transform:translateX(calc(-1*min(1400px,100vw)))}
   #article article.news{max-width:880px;margin-left:auto;margin-right:auto}
   article.news .news-in>.news-p,article.news .news-in>.news-sub,article.news .news-in>.news-pq,article.news .news-in>.news-note,article.news .news-in>.news-short,article.news .news-in>.news-by,article.news .news-in>.news-topic,article.news .news-in>.news-time{max-width:680px}
 }
-.pmlist .pmdl{float:right;margin:2px 44px 0 0;padding:6px 12px;border:1px solid #a2a9b1;border-radius:2px;background:#f8f9fa;color:#36c;font:600 13px -apple-system,"Segoe UI",Arial,sans-serif;cursor:pointer}
+.pmlist .pmdl{flex:none;margin:0;padding:5px 10px;border:1px solid #a2a9b1;border-radius:2px;background:#f8f9fa;color:#36c;font:600 12.5px/1.2 -apple-system,"Segoe UI",Arial,sans-serif;cursor:pointer;white-space:nowrap}
 .pmlist .pmdl:hover{background:#fff}.pmlist .pmdl:disabled{color:#72777d;cursor:default}
 .pmshot .pmdl{display:none}
 .pmlist .pmsum{margin:10px 0 6px;padding:8px 10px;background:#f8f9fa;border:1px solid #a2a9b1;font-size:13px;line-height:1.45;color:#202122}
@@ -2650,9 +2651,10 @@ body.sp-pm .sptabs{transform:translateX(calc(-1*min(1400px,100vw)))}
 .pmlist .pmnotes{margin:8px 0 4px;padding:0 0 0 18px;list-style:none;font-size:12.5px;line-height:1.5;color:#54595d}
 .pmlist .pmnotes li{margin:2px 0}
 .pmlist .pmnotes li b{color:#202122;font-weight:600}
-.pmlist .pmflt{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:0 0 6px;font-size:12.5px}
-.pmlist .pmflt-lbl{color:#54595d;margin-right:4px;font-weight:600}
-.pmlist .pmflt button{padding:2px 8px;border:1px solid #a2a9b1;border-radius:2px;background:#f8f9fa;color:#202122;font:12px/1.4 -apple-system,"Segoe UI",Arial,sans-serif;cursor:pointer}
+.pmlist .pmflt{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;margin:0 0 6px;padding-bottom:2px;font-size:12.5px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.pmlist .pmflt::-webkit-scrollbar{display:none}
+.pmlist .pmflt-lbl{color:#54595d;margin-right:2px;font-weight:600;white-space:nowrap;flex:none}
+.pmlist .pmflt button{flex:none;white-space:nowrap;padding:2px 8px;border:1px solid #a2a9b1;border-radius:2px;background:#f8f9fa;color:#202122;font:12px/1.4 -apple-system,"Segoe UI",Arial,sans-serif;cursor:pointer}
 .pmlist .pmflt button:hover{background:#fff;border-color:#72777d}
 .pmlist .pmflt button[aria-pressed=true]{background:#36c;border-color:#36c;color:#fff;font-weight:600}
 .pmlist.pm-filtering tbody tr.pm-dim{opacity:.28}
