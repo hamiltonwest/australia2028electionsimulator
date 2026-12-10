@@ -188,7 +188,7 @@ function seatsCell(sc,r){const rs=r>1?` rowspan="${r}"`:'';if(!sc)return `<td${r
   const csOut='';
   const def=csOnly?`<defs><pattern id="${id}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="${pcol}"/><rect width="2" height="5" fill="#fff" fill-opacity=".4"/></pattern></defs>`:'';
   const mk=`<line x1="${M}" x2="${M}" y1="8" y2="42" stroke="#202122" stroke-width="1"/><path d="M${M-4} 2h8l-4 6z" fill="#202122"/><text x="${M+7}" y="9" font-size="10" fill="#202122">majority</text>`;
-  const chg=false?`<span style="color:${sc.chg>0?'#00823b':'#d33'};">${sc.chg>0?'▲':'▼'} ${Math.abs(sc.chg)}</span><br>`:'';
+  const chg=(sc.chg!=null&&sc.chg!==0)?`<span style="font-size: 85%; color:${sc.chg>0?'#00823b':'#d33'};">${sc.chg>0?'▲':'▼'} ${Math.abs(sc.chg)}</span><br>`:'';
   const lab=csOnly?'Minority, c&amp;s':(tot>=76?'Majority':'Minority');
   return `<td${rs} style="text-align:center;"><svg class="pmbar" viewBox="0 0 ${W} 50" role="img" aria-label="${tot} seats of 150, 76 for a majority">${def}${bars}${coalOut}${csOut}${mk}${txt}</svg>${chg}<span style="font-size: 85%;"><i>${lab}</i></span></td>`;}
 // deputy PM: portrait, name, party (+ coalition partner)
