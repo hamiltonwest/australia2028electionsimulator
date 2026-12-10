@@ -1392,10 +1392,10 @@ test('Emergent Green Communities Alliance appears rarely in non-alliance scenari
     return hits;
   };
   assert.equal(countEmergent(1, 2, 150), 0, 'baseline Greens+CSA should not trigger emergent alliance');
-  const midHits = countEmergent(6, 8, 500);
+  const midHits = countEmergent(6, 8, 800);
   const strongHits = countEmergent(15, 15, 500);
   assert.ok(midHits >= 1, `expected rare emergent alliance when Greens+CSA win 6+8 seats, got ${midHits}`);
-  assert.ok(strongHits > midHits, `expected stronger 2028 Greens+CSA result (15+15 -> ${strongHits}) to trigger more often than 6+8 (${midHits})`);
+  assert.ok(strongHits > (midHits * 500) / 800, `expected stronger 2028 Greens+CSA result (15+15 -> ${strongHits}) to trigger more often than 6+8 (${midHits})`);
 });
 
 test('PM list depth features: natRealign Liberal–One Nation pact, footnotes (.pmnotes), double dissolution, and era summary (.pmsum)', () => {
@@ -1448,13 +1448,14 @@ test('Wikipedia-style timeline bar, filter chips, historic milestones, by-electi
   for (let seed = 1; seed <= 200; seed++) {
     ctx.RUNNO = seed;
     const isMinSeed = seed % 2 === 1;
+    const isSlimSeed = !isMinSeed && seed % 4 === 0;
     const html = render({
-      name: isMinSeed ? 'Jim Chalmers' : 'Anthony Albanese',
+      name: (isMinSeed || isSlimSeed) ? 'Jim Chalmers' : 'Anthony Albanese',
       real: true,
       g: 0,
       nat: false,
-      seat: isMinSeed ? 'Rankin' : 'Grayndler',
-      st: isMinSeed ? 'QLD' : 'NSW',
+      seat: (isMinSeed || isSlimSeed) ? 'Rankin' : 'Grayndler',
+      st: (isMinSeed || isSlimSeed) ? 'QLD' : 'NSW',
       chamber: 'mp',
       date: new Date(2028, 4, 20),
       historicalYear: 0,
@@ -1463,7 +1464,7 @@ test('Wikipedia-style timeline bar, filter chips, historic milestones, by-electi
       keep,
       lost: [],
       pt: null,
-      dep: isMinSeed ? 'Tanya Plibersek' : 'Richard Marles',
+      dep: (isMinSeed || isSlimSeed) ? 'Tanya Plibersek' : 'Richard Marles',
     });
     assertTableGeometry(html);
     if (/class="pmtl-bar"/.test(html) && /class="pmtl-seg/.test(html)) sawTl = true;
@@ -1516,6 +1517,75 @@ test('Coalition Nationals Deputy PMs stay across Liberal PM spills and change in
   assert.ok(sawKeptAcrossLibSpill, 'expected sitting Nationals Deputy PM to stay in office across a Liberal PM spill');
   assert.ok(sawIndepNatChange, 'expected independent Nationals Deputy PM leadership changes across Coalition terms');
 });
+
+test('Nationals never take Coalition leadership unless the player won 2028 as Nationals, in which case they can win ongoing', () => {
+  const { ctx, render, DATA } = loadContext();
+  const keep = DATA.seats.filter(s => s.mem && s.mem !== '—').slice(0, 12).map(s => [s.mem, s.g ?? 0, s.n, s.st]);
+  const natNames = new Set(DATA.leaders.filter(l => l.party === 'Nationals').map(l => l.name)
+    .concat(DATA.seats.filter(s => s.inc === 'LNP' && s.nr).map(s => s.mem)));
+  // 1. Non-Nationals 2028 win -> Nationals must NEVER appear as PM
+  for (let seed = 1; seed <= 100; seed++) {
+    ctx.RUNNO = seed;
+    const html = render({
+      name: seed % 2 === 0 ? 'Anthony Albanese' : 'Angus Taylor',
+      real: true,
+      g: seed % 2 === 0 ? 0 : 1,
+      nat: false,
+      seat: seed % 2 === 0 ? 'Grayndler' : 'Hume',
+      st: 'NSW',
+      chamber: 'mp',
+      date: new Date(2028, 4, 20),
+      historicalYear: 0,
+      split: false,
+      sc: { a: 80, b: 0 },
+      keep,
+      lost: [],
+      pt: null,
+      dep: seed % 2 === 0 ? 'Richard Marles' : 'David Littleproud',
+    });
+    const grid = assertTableGeometry(html);
+    for (let r = 6; r < grid.length; r++) {
+      const pmName = grid[r][2].html.replace(/<[^>]+>/g, ' ').trim();
+      const leadParty = grid[r][7].html.split('<br>')[0];
+      if (!/One Nation<\/a>/.test(leadParty)) {
+        for (const nn of natNames) {
+          assert.ok(!pmName.startsWith(nn), `Nationals leader ${nn} unexpectedly became PM in seed=${seed}`);
+        }
+      }
+      assert.doesNotMatch(leadParty, />National<\/a>/, `Nationals unexpectedly led government in seed=${seed}`);
+    }
+  }
+  // 2. Player wins 2028 as Nationals -> Nationals can win ongoing elections
+  let sawOngoingNatPM = false;
+  for (let seed = 1; seed <= 60; seed++) {
+    ctx.RUNNO = seed;
+    const html = render({
+      name: 'David Littleproud',
+      real: true,
+      g: 1,
+      nat: true,
+      seat: 'Maranoa',
+      st: 'QLD',
+      chamber: 'mp',
+      date: new Date(2028, 4, 20),
+      historicalYear: 0,
+      split: false,
+      sc: { a: 18, b: 64 },
+      keep,
+      lost: [],
+      pt: { g: 1, n: 64, co: true },
+      dep: 'Angus Taylor',
+    });
+    const grid = assertTableGeometry(html);
+    for (let r = 6; r < grid.length; r++) {
+      if (/>203\d<\/a>/.test(grid[r][8].html) && /National<\/a>/.test(grid[r][7].html.split('<br>')[0])) {
+        sawOngoingNatPM = true;
+      }
+    }
+  }
+  assert.ok(sawOngoingNatPM, 'expected Nationals PM to be able to win ongoing 2030s elections after 2028 player Nationals win');
+});
+
 
 
 

@@ -406,6 +406,7 @@ window.pmListHTML=function(info){
   const used=new Set([...(info.name?[info.name]:[]),...(pre?[pre.name]:[]),'Anthony Albanese']);
   const lost28=new Set((info.lost||[]).filter(n=>n!==info.name));
   const isNatG=g=>g==='N'||(natG>=0&&g===natG);
+  const playerNat28=!hy&&(!!info.nat||isNatG(info.g));
   const isDlpG=g=>dlpG>=0&&g===dlpG;
   const isCsaG=g=>csaG>=0&&g===csaG;
   const isGcaPair=(g1,g2)=>gca&&((g1===2&&isCsaG(g2))||(isCsaG(g1)&&g2===2));
@@ -527,6 +528,7 @@ window.pmListHTML=function(info){
     const yNow=yr||E.getFullYear();
     const h=hash('pm|'+k+'|'+run+'|'+info.date.getTime()+'|'+(info.sc?info.sc.a+'.'+info.sc.b:''));
     const g=gw!=null?gw:[0,0,1,1,1,0,3,2][(h>>>4)%8];
+    if(g===1&&!playerNat28)forceLib=true;
     const matchG=x=>{
       const xg=gOfP(x.party);
       if(forceLib&&x.party==='Nationals')return false;
@@ -906,7 +908,7 @@ window.pmListHTML=function(info){
     }
     else if(isNatG(g))pg=r<.5?1:4;
     if(pg<0)return null;const n=clamp(76-own+Math.floor(R('pn'+key)*5),2,24);if(own+n<74)return null;
-    return {g:pg,n,co:pg===2?R('pc'+key)<(GRNC?.45:.1):pg===3?R('pc'+key)<.35:(pg===natG||pg===1||(ls&&!united&&isDlpG(pg)))?true:false};};
+    return {g:pg,n,co:pg===2?R('pc'+key)<(GRNC?.45:.1):pg===3?(!(rebrand==='lnp'||rebrand==='uap')&&R('pc'+key)<.35):(pg===natG||pg===1||(ls&&!united&&isDlpG(pg)))?true:false};};
   // a Greens (1st term) or One Nation led government governs in coalition with a major party, so the pair sits just short of or over 76
   const bigPart=(g,own,key)=>{if(gca&&(g===2||isCsaG(g))){const pg=g===2?csaG:2;if(pg>=0)return {g:pg,n:clamp(76-own+Math.floor(R('bp'+key)*4),4,56),co:true};}return {g:g===3?1:0,n:clamp(76-own+Math.floor(R('bp'+key)*4),4,g===2?56:24),co:true};};
   const build=(g,nat,own,key,part,rebrand)=>{let segs=mk(g,nat,own,key,rebrand).segs;
@@ -1158,6 +1160,7 @@ window.pmListHTML=function(info){
       const w=g===0?(lsSplitNow?[[1,.75],[dlpG,.13],[2,.08],[3,.04]]:[[1,.88],[2,.08],[3,.04]]):g===1?(lsSplitNow?[[0,.44],[dlpG,.44],[2,.07],[3,.05]]:[[0,.88],[2,.07],[3,.05]]):isDlpG(g)?[[1,.55],[0,.35],[2,.06],[3,.04]]:lsSplitNow?[[0,.35],[dlpG,.20],[1,.45]]:[[0,.5],[1,.5]];
       let x=R('ng'+t),g2=w[w.length-1][0];for(const [gg,pw] of w){if(x<pw){g2=gg;break;}x-=pw;}
       if(g2===3&&(onNow||used.has('Barnaby Joyce')))g2=g===0?1:0;
+      if(split&&playerNat28&&natG>=0&&g2===1&&R('natw'+t)<0.35)g2=natG;
       const yrsOutCoa=(nextE-lastCoaOut)/(365.25*864e5);
       let nextRebrand=null;
       if(ls&&g2===0)nextRebrand='ulp';
