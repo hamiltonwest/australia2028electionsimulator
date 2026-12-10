@@ -2579,10 +2579,10 @@ article.news .news-in .news-note{font-size:12px;line-height:20px}
 .qf .seatbox .wpic .portrait img[data-logo]{padding:34px 22px}
 /* List of prime ministers of Australia, after the Wikipedia table */
 .pmlist{clear:both;margin:28px 0 8px;color:#202122;font:14px/1.6 sans-serif}
-.pmlist .pmhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 42px 6px 0;margin:0 0 8px;border-bottom:1px solid #a2a9b1}
-.pmlist .pmh{font:400 clamp(1.25em,4.5vw,1.5em)/1.25 "Linux Libertine","Georgia","Times",serif;margin:0;padding:0;border-bottom:0;color:#000}
-.pmlist .pmscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.pmlist table.wikitable{background-color:#f8f9fa;color:#202122;margin:6px 0 10px;border:1px solid #a2a9b1;border-collapse:collapse;font-size:14px;text-align:center}
+.pmlist .pmhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;padding:0 42px 8px 0;margin:0 0 8px;border-bottom:1px solid #a2a9b1}
+.pmlist .pmh{font:400 clamp(1.25em,4.5vw,1.5em)/1.25 "Linux Libertine","Georgia","Times",serif;margin:0;padding:0;border-bottom:0;color:#000;white-space:nowrap}
+.pmlist .pmscroll{overflow:auto;overscroll-behavior:none;-webkit-overflow-scrolling:touch;background:#fff}
+.pmlist table.wikitable{background-color:#f8f9fa;color:#202122;margin:0 0 10px;border:1px solid #a2a9b1;border-collapse:collapse;font-size:14px;text-align:center}
 .pmlist table.wikitable>*>tr>th,.pmlist table.wikitable>*>tr>td{border:1px solid #a2a9b1;padding:.2em .4em}
 .pmlist table.wikitable>*>tr>th{background-color:#eaecf0;color:#202122;text-align:center;font-weight:700}
 .pmlist table.wikitable>*>tr>th[style*="background:#"]{padding:0;width:5px;min-width:5px}
@@ -2611,7 +2611,7 @@ article.news .news-in .news-note{font-size:12px;line-height:20px}
 .pmlist table.wikitable .pmflag{height:.85em;width:auto;max-width:none;display:inline-block;vertical-align:-.05em;margin:0 0 0 .2em;border:1px solid rgba(0,0,0,.15)}
 
 /* side panel: infobox and prime-minister list slide in from the right; the news report takes the full width */
-body .qf,body .pmlist{position:fixed!important;top:0;right:0;bottom:0;z-index:60;float:none!important;clear:none;margin:0!important;box-sizing:border-box;overflow:auto;background:#fff;box-shadow:-6px 0 24px rgba(0,0,0,.22);padding:16px 14px 40px;transform:translateX(100%);visibility:hidden;transition:transform .25s ease,visibility 0s linear .25s;-webkit-overflow-scrolling:touch}
+body .qf,body .pmlist{position:fixed!important;top:0;right:0;bottom:0;z-index:60;float:none!important;clear:none;margin:0!important;box-sizing:border-box;overflow:auto;overscroll-behavior:none;background:#fff;box-shadow:-6px 0 24px rgba(0,0,0,.22);padding:16px 14px 40px;transform:translateX(100%);visibility:hidden;transition:transform .25s ease,visibility 0s linear .25s;-webkit-overflow-scrolling:touch}
 body .qf{width:min(540px,100vw)!important;max-width:100vw!important}
 body .pmlist{width:min(1400px,100vw)}
 body.sp-ib .qf,body.sp-pm .pmlist{transform:none;visibility:visible;transition:transform .25s ease}
@@ -2674,9 +2674,10 @@ body.sp-pm .sptabs{transform:translateX(calc(-1*min(1400px,100vw)))}
 .pmlist .pmtl-seg.pmtl-sp::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:rgba(255,255,255,.85)}
 .pmlist .pmtl-ticks{display:flex;justify-content:space-between;font-size:11px;line-height:1.3;color:#54595d;margin-top:2px}
 .pmlist table.pmt tbody tr.pmtl-hi>td,.pmlist table.pmt tbody tr.pmtl-hi>th[scope=row]{background-color:#eaf3ff!important;transition:background-color .3s ease}
-.pmlist .pmscroll{max-height:72vh;overflow:auto;position:relative;background:#fff}
-.pmlist table.pmt tbody tr:first-child th{position:sticky;top:0;z-index:3;background:#eaecf0;background-clip:padding-box;box-shadow:0 -4px 0 #fff,inset 0 1px 0 #a2a9b1,inset 0 -1px 0 #a2a9b1}
-.pmlist table.pmt tbody tr:nth-child(2) th{position:sticky;top:calc(var(--pm-h1,30px) - 0.5px);z-index:2;background:#eaecf0;background-clip:padding-box;box-shadow:inset 0 -1px 0 #a2a9b1}
+.pmlist .pmscroll{max-height:72vh;overflow:auto;overscroll-behavior:none;position:relative;background:#fff}
+.pmlist table.pmt tbody tr:first-child th{position:sticky;top:0;z-index:3;background:#eaecf0;background-clip:padding-box;box-shadow:inset 0 1px 0 #a2a9b1,inset 0 -1px 0 #a2a9b1,inset -1px 0 0 #a2a9b1}
+.pmlist table.pmt tbody tr:first-child th:first-child{box-shadow:inset 1px 1px 0 #a2a9b1,inset -1px -1px 0 #a2a9b1}
+.pmlist table.pmt tbody tr:nth-child(2) th{position:sticky;top:calc(var(--pm-h1,30px) - 0.5px);z-index:2;background:#eaecf0;background-clip:padding-box;box-shadow:inset 0 -1px 0 #a2a9b1,inset -1px 0 0 #a2a9b1}
 @media (max-width:720px){.pmlist .pmacts{gap:5px}.pmlist .pmdl{padding:3px 8px;font-size:12px}.pmlist .pmflt{margin-bottom:6px}}
 .pmlist .pmsum-hd{display:block;font-size:13.5px;margin-bottom:2px}
 .pmlist .pmrec{margin:8px 0 4px;border:1px solid #a2a9b1;background:#fdfdfd;padding:3px;font-size:12.5px;color:#202122}
