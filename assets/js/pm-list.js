@@ -996,8 +996,63 @@ window.pmListHTML=function(info){
   };
   const cp=(s,natOverride)=>({segs:(natOverride!=null&&!split&&s.g===1&&!isCoaRb(s.rebrand))?orientCoal(s.segs,natOverride):s.segs.map(x=>x.slice()),tot:s.tot,g:s.g,split:s.split,rebrand:s.rebrand||null,chg:null,pn:s.pn,pg:s.pg,pco:s.pco,prb:s.prb||null});
   const oppTrack={};
-  const lastOppSeats={0:94,1:43,2:1,3:0};
+  const prev25={0:94,1:43,2:1,3:0,4:12};
   let curOppG=(!hy&&info.opp28)?info.opp28.g:-1;
+  const makeParl=(govG,govOwn,partObj,key,defeatedG)=>{
+    const parl={0:0,1:0,2:0,3:0,4:0};
+    if(natG>=0)parl[natG]=0;
+    if(dlpG>=0)parl[dlpG]=0;
+    if(csaG>=0)parl[csaG]=0;
+    const pG=(partObj&&partObj.g>=0&&partObj.g!==govG&&partObj.n>0)?partObj.g:-1;
+    const pN=pG>=0?partObj.n:0;
+    parl[govG]=Math.max(0,govOwn);
+    if(pG>=0)parl[pG]=pN;
+    const inAlloc=j=>j===govG||j===pG;
+    let rem=Math.max(0,150-parl[govG]-pN);
+    const take=(g,want)=>{const v=Math.min(rem,Math.max(0,Math.round(want)));parl[g]=(parl[g]||0)+v;rem-=v;};
+    take(4,6+R('pi4'+key)*7);
+    if(split&&natG>=0&&!inAlloc(natG))take(natG,7+R('pin'+key)*5);
+    if(ls&&!united&&dlpG>=0&&!inAlloc(dlpG))take(dlpG,4+R('pid'+key)*10);
+    if(csaG>=0&&!inAlloc(csaG))take(csaG,(gca?8:3)+R('pic'+key)*(gca?10:6));
+    let og=-1;
+    const govTot=parl[govG]+pN;
+    if(curOppG===3&&!inAlloc(3)&&R('op3'+key)<(govTot>=76?0.36:0.44))og=3;
+    else if(curOppG===2&&!inAlloc(2)&&R('op2'+key)<0.35)og=2;
+    else if(govG===0){
+      if(!inAlloc(1)&&(defeatedG!==1&&!inAlloc(3)&&R('op3'+key)<(govTot>=76?0.07:0.14)))og=3;
+      else if(!inAlloc(1))og=1;
+      else if(!inAlloc(3))og=3;
+      else if(!inAlloc(2))og=2;
+    }else if(govG===1){
+      if(curOppG>=2&&!inAlloc(curOppG)&&R('op3c'+key)<0.34)og=curOppG;
+      else if(!inAlloc(0))og=0;
+      else if(!inAlloc(3))og=3;
+      else if(!inAlloc(2))og=2;
+    }else{
+      if(defeatedG===0&&!inAlloc(0))og=0;
+      else if(defeatedG===1&&!inAlloc(1))og=1;
+      else if(!inAlloc(0)&&!inAlloc(1))og=R('op01'+key)<0.55?0:1;
+      else if(!inAlloc(0))og=0;
+      else if(!inAlloc(1))og=1;
+      else og=!inAlloc(3)?3:(!inAlloc(2)?2:4);
+    }
+    if(!inAlloc(2)&&og!==2)take(2,1+R('pi2'+key)*6);
+    if(!inAlloc(3)&&og!==3)take(3,1+R('pi3'+key)*10);
+    if(og>=2){
+      const majO=!inAlloc(0)&&!inAlloc(1)?(R('opm01'+key)<0.5?0:1):(!inAlloc(0)?0:(!inAlloc(1)?1:-1));
+      if(majO>=0&&rem>4)take(majO,Math.floor(rem*(0.26+R('opm'+key)*0.12)));
+    }
+    if(og>=0)take(og,rem);
+    if(rem>0)take(4,rem);
+    return {parl,og,on:og>=0?(parl[og]||0):0};
+  };
+  let curParl=(()=>{
+    if(!hy&&info.seats28)return Object.assign({0:0,1:0,2:0,3:0,4:0},info.seats28);
+    const p28=s28.pn>0?{g:s28.pg,n:s28.pn,co:!!s28.pco}:null;
+    const mp=makeParl(s28.g,s28.tot-(s28.pn||0),p28,'x28',-1);
+    if(info.opp28&&!info.opp28.gca&&info.opp28.g>=0)mp.parl[info.opp28.g]=info.opp28.n;
+    return mp.parl;
+  })();
   const oppIcoKey=(og,rb,isGca)=>isGca?'grn':rb==='lnp'?'lnp':rb==='uap'?'uap':rb==='natp'?'natp':rb==='cons'?'cons':rb==='newlab'?'newlab':rb==='sdp'?'sdp':rb==='prog'?'prog':rb==='dem'?'dem':og===1?'lib':og===0||isDlpG(og)?'alp':og===2?'grn':og===3?'on':isNatG(og)?'nat':isCsaG(og)?'csa':'';
   const oppSeatFmt=(obj,nm,og)=>{
     const p=obj||(nm&&nm!=='—'?lookup(nm,og,null):null);
@@ -1066,13 +1121,12 @@ window.pmListHTML=function(info){
     oppTrack[og]={p:lastL,tries:0,stayed:true};
     return chg;
   };
-  const oppForEl=(govG,govTot,resPartG,yr,key,is28,govName,defeated)=>{
+  const oppForEl=(govG,govTot,resPartG,yr,key,is28,govName,defeated,partObj)=>{
     const baseDt=is28?E:new Date(yr,E.getMonth(),E.getDate());
     if(is28&&info.opp28){
       const o2=info.opp28;
       curOppG=o2.g;
-      const dt28=lastOppSeats[o2.g]!=null?(o2.n-lastOppSeats[o2.g]):null;
-      lastOppSeats[o2.g]=o2.n;
+      const dt28=prev25[o2.g]!=null?(o2.n-prev25[o2.g]):null;
       let chg=[],p0=null;
       if(o2.ldr&&o2.ldr!=='—'){
         used.add(o2.ldr);
@@ -1086,23 +1140,15 @@ window.pmListHTML=function(info){
       }
       return {g:o2.g,name:o2.name,ico:oppIcoKey(o2.g,null,o2.gca),ldr:o2.ldr,st:oppSeatFmt(p0,o2.ldr,o2.g),n:o2.n,dt:dt28,col:o2.gca?COL.gca:pCol(o2.g,null),chg};
     }
-    let og;
-    if(govG===0){
-      if(curOppG===3&&resPartG!==3&&R('op3'+key)<(govTot>=76?0.36:0.44))og=3;
-      else if(curOppG===2&&resPartG!==2&&R('op2'+key)<0.35)og=2;
-      else og=(resPartG!==1&&R('op3'+key)<(govTot>=76?0.07:0.14))?3:1;
-    }else if(govG===1){
-      if(curOppG>=2&&curOppG!==resPartG&&R('op3c'+key)<0.34)og=curOppG;
-      else og=0;
-    }else{
-      og=resPartG===0?1:(resPartG===1?0:(R('op01'+key)<0.55?0:1));
-    }
-    if(defeated&&(defeated.g===0||defeated.g===1)&&og!==defeated.g&&R('opdef'+key)<0.85)og=defeated.g;
-    if(og===govG)og=govG===0?1:0;
+    const pObj=partObj||(resPartG>=0?{g:resPartG,n:0}:null);
+    const govOwn=Math.max(0,govTot-(pObj?pObj.n:0));
+    const mp=makeParl(govG,govOwn,pObj,key,defeated?defeated.g:-1);
+    const prevParl=curParl;
+    curParl=mp.parl;
+    Object.keys(curParl).forEach(k=>{lastTot[k]=curParl[k];});
+    const og=mp.og,on=mp.on;
     curOppG=og;
-    const on=clamp(150-govTot-Math.round(10+R('opx'+key)*14),12,74);
-    const dt=lastOppSeats[og]!=null?(on-lastOppSeats[og]):null;
-    lastOppSeats[og]=on;
+    const dt=prevParl[og]!=null?(on-prevParl[og]):null;
     const rb=og===1?coaRebrand:og===0?labRebrand:(isCsaG(og)?cenRebrand:null);
     const nmO=oppPartyName(og,rb),colO=pCol(og,rb),icoO=oppIcoKey(og,rb,false);
     if(defeated&&defeated.g===og&&defeated.p&&defeated.p.name&&defeated.p.name!=='—'){
@@ -1377,7 +1423,7 @@ window.pmListHTML=function(info){
       if(part&&part.co&&part.g>=0&&part.g!==g&&(!cur.dep||(cur.dep.g!==part.g&&!(g===1&&!split&&part.g===natG&&cur.dep.nat)))){elDep=depFor(cur,t+1,y+1);if(elDep){savePrevDep();cur.dep=elDep;}}
       else if((!part||!part.co)&&cur.dep&&cur.dep.g!==g&&!(g===1&&!split&&cur.dep.nat)){elDep=depFor(cur,t+1,y+1);if(elDep){savePrevDep();cur.dep=elDep;}}
       else if(cur.els.some(e=>e.dep))elDep=cur.dep;
-      cur.els.push(Object.assign({y,par:ORD(pn+1),sc:res,dd:isDD,ddNote,opp:oppForEl(g,res.tot,res.pg,y,'r'+t,false,cur.name)},elDep?{dep:elDep}:{}));curSc=res;lastTot[g]=res.tot;terms++;
+      cur.els.push(Object.assign({y,par:ORD(pn+1),sc:res,dd:isDD,ddNote,opp:oppForEl(g,res.tot,res.pg,y,'r'+t,false,cur.name,null,part)},elDep?{dep:elDep}:{}));curSc=res;lastTot[g]=res.tot;terms++;
     }else{
       const lsSplitNow=ls&&!united&&dlpG>=0;
       let w=g===0?(lsSplitNow?[[1,.75],[dlpG,.13],[2,.08],[3,.04]]:[[1,.88],[2,.08],[3,.04]]):g===1?(lsSplitNow?[[0,.44],[dlpG,.44],[2,.07],[3,.05]]:[[0,.88],[2,.07],[3,.05]]):isDlpG(g)?[[1,.55],[0,.35],[2,.06],[3,.04]]:lsSplitNow?[[0,.35],[dlpG,.20],[1,.45]]:[[0,.5],[1,.5]];
@@ -1475,7 +1521,9 @@ window.pmListHTML=function(info){
         part=isMaj(np.g)?partnerFor(np.g,own,t+1,'n'+t,nextRebrand):bigPart(np.g,own,'n'+t);
         if(!part&&onCoaPact&&np.g===3){part={g:1,n:clamp(76-own+Math.floor(R('oncp'+t)*6),12,32),co:true};}
       }
-      const res=build(np.g,np.nat,own,'n'+t,part,nextRebrand);res.chg=res.tot-(lastTot[np.g]||(40+Math.round(R('lt'+t)*14)));
+      const res=build(np.g,np.nat,own,'n'+t,part,nextRebrand);
+      const prevGovN=(curParl[np.g]!=null?curParl[np.g]:(lastTot[np.g]||(40+Math.round(R('lt'+t)*14))))+(part&&part.co&&part.g>=0?(curParl[part.g]||0):0);
+      res.chg=res.tot-prevGovN;
       if(part)np.pt={g:part.g,n:part.n,co:part.co,repl:!!part.repl};
       if(cur){
         cur.end=addD(nextE,10);
@@ -1484,7 +1532,7 @@ window.pmListHTML=function(info){
           cur.lostSeat=true;cur.endNote=addNote(`Lost the seat of ${cur.seat} at the ${y} election.`);
         }
       }else leftAlb=addD(nextE,10);
-      np.els.push({y,par:ORD(pn+1),sc:res,dd:isDD,ddNote:(ddNote||'')+splitNote+rebNote,opp:oppForEl(np.g,res.tot,res.pg,y,'n'+t,false,np.name,cur?{g:cur.g,p:cur,lostSeat:!!cur.lostSeat}:null)});np.dep=depFor(np,t+1,nextYr);
+      np.els.push({y,par:ORD(pn+1),sc:res,dd:isDD,ddNote:(ddNote||'')+splitNote+rebNote,opp:oppForEl(np.g,res.tot,res.pg,y,'n'+t,false,np.name,cur?{g:cur.g,p:cur,lostSeat:!!cur.lostSeat}:null,part)});np.dep=depFor(np,t+1,nextYr);
       plan.push(np);cur=np;curSc=res;lastTot[np.g]=res.tot;terms=1;
     }
     curE=nextE;pn++;

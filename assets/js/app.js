@@ -1973,7 +1973,8 @@ function renderArticle(){
          const oLdr=ld(og)||'—';
          const oName=og===1?(SPLIT?'Liberal':'Coalition'):(P[og]?P[og].n:'Opposition');
          return {g:og,name:oName,ldr:oLdr,n:best,gca:false,lost:lostArr.includes(oLdr),wasPM:oLdr===(prePMLdr||'Anthony Albanese')};
-       })()};return '';})()}
+       })(),
+       seats28:Object.fromEntries(P.map((_,j)=>[j,c[j]||0]))};return '';})()}
    <button type="button" class="ibdl" data-ibdl>Download infobox</button>
    </div>`;
   const lead=`<p>The <b>${elYear()} Australian federal election</b> ${S.historicalYear?'was held':'is expected'} to elect all 150 members of the House of Representatives and ${S.dd?'all 76 senators':'40 of the 76 senators'}. This page simulates it ${nf(S.trials)} times from current polling. In the central forecast ${P[order[0]].n} wins ${c[order[0]]} seats, ${P[order[1]].n} ${c[order[1]]} and ${P[order[2]].n} ${c[order[2]]}. ${P[0].n} forms a majority government in ${pct(R.pA)} of simulations; ${pct(R.pH)} end in a hung parliament.</p>
