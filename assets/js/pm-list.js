@@ -352,6 +352,7 @@ const CARD_MATES={
   'Bob Katter':['Robbie Katter'],'Don Chipp':['Natasha Stott Despoja'],'Natasha Stott Despoja':['Don Chipp']
 };
 const NEXTGEN=[
+  ['Libby Coker','Labor','Corangamite (Vic)'],
   ['Josh Burns','Labor','Macnamara (Vic)'],['Andrew Charlton','Labor','Parramatta (NSW)'],
   ['Julian Hill','Labor','Bruce (Vic)'],['Kate Thwaites','Labor','Jagajaga (Vic)'],
   ['Daniel Mulino','Labor','Fraser (Vic)'],['Sam Rae','Labor','Hawke (Vic)'],
@@ -363,7 +364,6 @@ const NEXTGEN=[
   ['Ben Small','Coalition','Forrest (WA)'],['Mary Aldred','Coalition','Monash (Vic)']
 ];
 const EXTRAMATE={
-  'Libby Coker':{party:'Labor',seat:'Corangamite (Vic)'},
   ...Object.fromEntries(NEXTGEN.map(([n,p,s])=>[n,{party:p,seat:s}])),
   'Don Farrell':{party:'Labor',seat:'Senator for South Australia'},
   'Sarah Henderson':{party:'Coalition',seat:'Senator for Victoria'},
@@ -449,7 +449,7 @@ window.pmListHTML=function(info){
     return -1;
   };
   const LDR_BASE=(typeof DATA!=='undefined'&&DATA.leaders)||[];
-  const LDR_EXTRA=[{name:'Libby Coker',party:'Labor',seat:'Corangamite (Vic)'}].concat(NEXTGEN.map(([name,party,seat])=>({name,party,seat,nextGen:true})));
+  const LDR_EXTRA=NEXTGEN.map(([name,party,seat])=>({name,party,seat,nextGen:true}));
   const LDR=LDR_BASE.concat(LDR_EXTRA.filter(e=>!LDR_BASE.some(x=>x.name===e.name)));
   const isRealCont=x=>x&&!x.vaultOnly&&!x.scenarioOnly&&!/^No |^N\/A$|^Collective/i.test(x.name);
   const SENIOR=['Jim Chalmers','Richard Marles','Chris Bowen','Tanya Plibersek','Mark Butler'],YOUNG=['Anika Wells',"Clare O'Neil"];
