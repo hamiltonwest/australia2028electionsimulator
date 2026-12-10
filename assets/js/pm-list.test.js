@@ -1428,7 +1428,7 @@ test('PM list depth features: natRealign Liberal–One Nation pact, footnotes (.
       dep: 'Pauline Hanson',
     });
     assertTableGeometry(html);
-    if (/class="pmsum"/.test(html) && /Summary \(2028–/.test(html)) sawSum = true;
+    if (/class="pmsum"/.test(html) && /class="pmsum-hd"/.test(html)) sawSum = true;
     if (/Liberal–One Nation pact/.test(html)) sawPactTag = true;
     if (/One Nation<\/a>/.test(html)) sawPact = true;
     if (/<ol class="pmnotes">/.test(html) && /<li id="pmnote-/.test(html)) sawNotes = true;
@@ -1439,6 +1439,44 @@ test('PM list depth features: natRealign Liberal–One Nation pact, footnotes (.
   assert.ok(sawPact, 'expected One Nation coalition partner in table when natRealign is active');
   assert.ok(sawNotes, 'expected .pmnotes footnotes to be generated across runs');
   assert.ok(sawDD, 'expected at least one double dissolution across 80 runs');
+});
+
+test('Wikipedia-style timeline bar, filter chips, historic milestones, by-election erosion, and C&S collapse / GG commission', () => {
+  const { ctx, render, DATA } = loadContext();
+  const keep = DATA.seats.filter(s => s.mem && s.mem !== '—').slice(0, 12).map(s => [s.mem, s.g ?? 0, s.n, s.st]);
+  let sawTl = false, sawFlt = false, sawBye = false, sawGG = false, sawMile = false;
+  for (let seed = 1; seed <= 200; seed++) {
+    ctx.RUNNO = seed;
+    const isMinSeed = seed % 2 === 1;
+    const html = render({
+      name: isMinSeed ? 'Jim Chalmers' : 'Anthony Albanese',
+      real: true,
+      g: 0,
+      nat: false,
+      seat: isMinSeed ? 'Rankin' : 'Grayndler',
+      st: isMinSeed ? 'QLD' : 'NSW',
+      chamber: 'mp',
+      date: new Date(2028, 4, 20),
+      historicalYear: 0,
+      split: false,
+      sc: { a: isMinSeed ? 68 : 76, b: 0 },
+      keep,
+      lost: [],
+      pt: null,
+      dep: isMinSeed ? 'Tanya Plibersek' : 'Richard Marles',
+    });
+    assertTableGeometry(html);
+    if (/class="pmtl-bar"/.test(html) && /class="pmtl-seg/.test(html)) sawTl = true;
+    if (/class="pmflt"/.test(html) && /data-pmflt="spill"/.test(html)) sawFlt = true;
+    if (/by-election defeat/.test(html)) sawBye = true;
+    if (/Governor-General commissioned/.test(html)) sawGG = true;
+    if (/First (Australian Greens|One Nation|Community Strong|independent) Prime Minister/.test(html)) sawMile = true;
+  }
+  assert.ok(sawTl, 'expected Wikipedia-style .pmtl-bar governing timeline');
+  assert.ok(sawFlt, 'expected .pmflt highlight filter chips');
+  assert.ok(sawBye, 'expected slim-majority by-election erosion across 120 runs');
+  assert.ok(sawGG, 'expected Governor-General commission without election across 120 runs');
+  assert.ok(sawMile, 'expected historic firsts milestone footnote across 120 runs');
 });
 
 
