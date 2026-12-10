@@ -1425,8 +1425,10 @@ function chamber(){
   // the two leaders sit apart from their benches, facing each other across the dispatch boxes
   const tx=colX(3)+sz/2;put([tx-sz/2,cy+7],c[gov]>1?gov:-1);put([tx-sz/2,cy-7-sz],c[opp]>0?opp:-1);
   const fill=new Array(path.length).fill(-1);
-  for(let k=0;k<govN&&k<path.length;k++)fill[k]=gov;
-  for(let k=0;k<oppN;k++){const q=path.length-1-k;if(q>=0&&fill[q]<0)fill[q]=opp;}
+  if(isGM(gov)){const gA=gov===2?Math.max(0,c[2]-2):Math.max(0,c[csa]-2),pA=gov===2?csa:2;for(let k=0;k<govN&&k<path.length;k++)fill[k]=k<gA?gov:pA;}
+  else for(let k=0;k<govN&&k<path.length;k++)fill[k]=gov;
+  if(isGM(opp)){const oA=opp===2?Math.max(0,c[2]-1):Math.max(0,c[csa]-1),pO=opp===2?csa:2;for(let k=0;k<oppN;k++){const q=path.length-1-k;if(q>=0&&fill[q]<0)fill[q]=k<oA?opp:pO;}}
+  else for(let k=0;k<oppN;k++){const q=path.length-1-k;if(q>=0&&fill[q]<0)fill[q]=opp;}
   {const F=formOK(),pt=F?F.part:-2;crossSeats.sort((a,b)=>(b===pt)-(a===pt)||ORD.indexOf(a)-ORD.indexOf(b));}
   let q=govN; crossSeats.forEach(j=>{while(q<path.length&&fill[q]>=0)q++; if(q<path.length)fill[q++]=j;});
   path.forEach((p,k)=>put(p,fill[k]));
@@ -2024,7 +2026,7 @@ function renderArticle(){
     const sN=n=>n+(n===1?' seat':' seats');
     const gcaNews=!!S.greensCSA&&iCSA>=0,effN=j=>(gcaNews&&j===iCSA)?(c[2]+c[iCSA]):c[j];
     const rk=P.map((_,j)=>j).filter(j=>!(gcaNews&&j===2)).sort((x,y)=>effN(y)-effN(x)), top=rk[0], sec=rk[1], tn=effN(top), maj=tn>=76;
-    const PN=j=>j===4?'the independents':j===1?'the Coalition':j===2?'the Greens':P[j].n;
+    const PN=j=>j===4?'the independents':j===1?'the Coalition':(gcaNews&&j===iCSA)?'the Green Communities Alliance':j===2?'the Greens':P[j].n;
     if(top===3&&maj){
       head='One Nation wins government';
       body=`The unthinkable has happened. ${onName} wins majority government in its own right with ${sN(on)}, a feat no minor party has achieved since Federation. ${(XT.ST.onGov||{})[O]||`${O} will be sworn in as Prime Minister, leading the party the major parties spent a generation trying to contain.`} ${a===0&&co===0?`Labor and the Coalition, which between them have governed Australia since 1910, are both wiped out of the House.`:a===0?`Labor is wiped out of the House altogether, and ${C}'s Coalition is reduced to ${sN(co)}.`:co===0?`The Coalition is wiped out of the House altogether, and Labor is reduced to ${sN(a)}.`:`Labor is reduced to ${sN(a)} and ${C}'s Coalition to ${sN(co)}.`}${fallTxt} Canberra, and the region, will be watching closely.`;

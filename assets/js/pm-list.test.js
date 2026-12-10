@@ -1401,6 +1401,7 @@ test('Emergent Green Communities Alliance appears rarely in non-alliance scenari
       });
       const grid = assertTableGeometry(html);
       const hasAlliance = grid.some((r, idx) => idx >= 5 && (
+        (/Green Communities Alliance/.test(r[7].html)) ||
         (/Greens<\/a>.*with <a[^>]+>Community Strong<\/a>/.test(r[7].html)) ||
         (/Community Strong<\/a>.*with <a[^>]+>Greens<\/a>/.test(r[7].html))
       ));

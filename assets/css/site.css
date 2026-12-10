@@ -2647,13 +2647,15 @@ body.sp-pm .sptabs{transform:translateX(calc(-1*min(1400px,100vw)))}
   #article article.news{max-width:880px;margin-left:auto;margin-right:auto}
   article.news .news-in>.news-p,article.news .news-in>.news-sub,article.news .news-in>.news-pq,article.news .news-in>.news-note,article.news .news-in>.news-short,article.news .news-in>.news-by,article.news .news-in>.news-topic,article.news .news-in>.news-time{max-width:680px}
 }
+.pmlist .pmacts{display:flex;align-items:center;gap:6px;flex:none}
 .pmlist .pmdl{flex:none;margin:0;padding:5px 10px;border:1px solid #a2a9b1;border-radius:2px;background:#f8f9fa;color:#36c;font:600 12.5px/1.2 -apple-system,"Segoe UI",Arial,sans-serif;cursor:pointer;white-space:nowrap}
 .pmlist .pmdl:hover{background:#fff}.pmlist .pmdl:disabled{color:#72777d;cursor:default}
-.pmshot .pmdl{display:none}
+.pmshot .pmacts,.pmshot .pmdl{display:none}
 .pmlist .pmsum{margin:10px 0 6px;padding:8px 10px;background:#f8f9fa;border:1px solid #a2a9b1;font-size:13px;line-height:1.45;color:#202122}
 .pmlist .pmsum .pmtag{display:inline-block;margin:2px 0 0 6px;padding:1px 6px;background:#eaecf0;border:1px solid #c8ccd1;border-radius:2px;font-size:11.5px;color:#202122}
 .pmlist .pmnotes{margin:8px 0 4px;padding:0 0 0 18px;list-style:none;font-size:12.5px;line-height:1.5;color:#54595d}
-.pmlist .pmnotes li{margin:2px 0}
+.pmlist .pmnotes li{margin:2px 0;border-radius:3px;transition:background .3s ease}
+.pmlist .pmnotes li.pmnote-hi{background:#eaf3ff;padding:1px 4px}
 .pmlist .pmnotes li b{color:#202122;font-weight:600}
 .pmlist .pmflt{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;margin:0 0 6px;padding-bottom:2px;font-size:12.5px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .pmlist .pmflt::-webkit-scrollbar{display:none}

@@ -386,8 +386,10 @@ const EXTRAMATE={
 if(typeof window!=='undefined')window.PM_CARD_MATES=CARD_MATES;
 // per page-load salt: the baseline result is identical on every visit, so without it every reload drew the same leaders
 const PMSALT=Math.random().toString(36).slice(2,8);
+let pmLastInfo=null,pmReroll=0;
 window.pmListHTML=function(info){
   // info: {name, real, g, nat, seat, st, chamber, date (election day), historicalYear, split, laborSplit, dlpG}
+  if(!info._reroll){pmLastInfo=info;pmReroll=0;}
   const E=info.date,hy=info.historicalYear||0,split=!!info.split,ls=!!info.laborSplit;
   const pre=(!hy&&info.prePM&&info.prePM.name&&info.prePM.name!=='Anthony Albanese')?info.prePM:null;
   const alb=!pre&&info.name==='Anthony Albanese';
@@ -395,7 +397,7 @@ window.pmListHTML=function(info){
   const csaG=(info.csaG!=null&&info.csaG>=0)?info.csaG:(typeof P!=='undefined'?P.findIndex(x=>x.ab==='CSA'):-1);
   const natG=(typeof NATI!=='undefined'?NATI:-1);
   const par=y=>ORD(48+Math.round((y-2025)/3));
-  const run=(typeof RUNNO==='number'?RUNNO:0)+'-'+PMSALT,seats=(typeof D!=='undefined'&&D.seats)||[];
+  const run=(typeof RUNNO==='number'?RUNNO:0)+(info._reroll?'-r'+info._reroll:'')+'-'+PMSALT,seats=(typeof D!=='undefined'&&D.seats)||[];
   const noteList=[];
   const addNote=txt=>{const ch=String.fromCharCode(107+noteList.length);noteList.push({ch,txt});return `<sup class="mw-ref reference"><a class="mw-selflink-fragment" href="#pmnote-${ch}"><span class="mw-reflink-text"><span class="cite-bracket">[</span>${ch}<span class="cite-bracket">]</span></span></a></sup>`;};
   const natRealign=!hy&&!!info.natRealign;
@@ -1493,23 +1495,27 @@ window.pmListHTML=function(info){
   try{
     if(typeof localStorage!=='undefined'){
       const RK='aus28_pm_records_v1',rawR=localStorage.getItem(RK);
-      const rec=rawR?JSON.parse(rawR):{runs:0,longest:null,shortest:null,mostPMs:0,rare:[]};
+      const rec=rawR?JSON.parse(rawR):{runs:0,longest:null,shortest:null,mostPMs:0,mostMin:0,bestStreak:null,rare:[]};
       rec.runs=(rec.runs||0)+1;
       if(allPMs.length>(rec.mostPMs||0))rec.mostPMs=allPMs.length;
+      if(minTerms>(rec.mostMin||0))rec.mostMin=minTerms;
       if(durs.length){
         const sd=Math.round(durs[0].ms/864e5),ld=Math.round(durs[durs.length-1].ms/864e5);
         if(!rec.shortest||sd<rec.shortest.days)rec.shortest={name:durs[0].name,days:sd};
         if(!rec.longest||ld>rec.longest.days)rec.longest={name:durs[durs.length-1].name,days:ld};
       }
+      {const blocOf=p=>p.g===0?'Labor':(p.g===1||isNatG(p.g))?'Coalition':p.g===2?'Greens':p.g===3?'One Nation':isCsaG(p.g)?'Community Strong':isDlpG(p.g)?'Democratic Labor':'Independent';
+       let curB='',curD=0;
+       allPMs.forEach(p=>{const b=blocOf(p),d=Math.max(0,Math.round(((p.end||p.asof||HORIZON)-p.start)/864e5));if(b===curB)curD+=d;else{curB=b;curD=d;}if(!rec.bestStreak||curD>rec.bestStreak.days)rec.bestStreak={label:curB,days:curD};});}
       const rSet=new Set(rec.rare||[]);
       plan.forEach(p=>{if(p.g===2)rSet.add('Greens');else if(p.g===3)rSet.add('One Nation');else if(isCsaG(p.g))rSet.add('Community Strong');else if(isDlpG(p.g))rSet.add('Democratic Labor');else if(p.g===4)rSet.add('Independent');});
       rec.rare=[...rSet];
       localStorage.setItem(RK,JSON.stringify(rec));
       const fmtD2=d=>d>=365?`${Math.floor(d/365)}y ${d%365}d`:`${d}d`;
-      recHtml=`<details class="pmrec"><summary>Simulator records (across ${rec.runs} run${rec.runs===1?'':'s'})</summary><div class="pmrec-grid">${rec.longest?`<span><b>Longest PM:</b> ${rec.longest.name} (${fmtD2(rec.longest.days)})</span>`:''}${rec.shortest?`<span><b>Shortest PM:</b> ${rec.shortest.name} (${fmtD2(rec.shortest.days)})</span>`:''}<span><b>Most PMs in 1 run:</b> ${rec.mostPMs}</span><span><b>Rare PM parties seen:</b> ${rec.rare.length?rec.rare.join(', '):'None yet'}</span></div></details>`;
+      recHtml=`<details class="pmrec"><summary>Simulator records (across ${rec.runs} run${rec.runs===1?'':'s'})</summary><div class="pmrec-grid">${rec.longest?`<span><b>Longest PM:</b> ${rec.longest.name} (${fmtD2(rec.longest.days)})</span>`:''}${rec.shortest?`<span><b>Shortest PM:</b> ${rec.shortest.name} (${fmtD2(rec.shortest.days)})</span>`:''}<span><b>Most PMs in 1 run:</b> ${rec.mostPMs}</span><span><b>Most minority terms:</b> ${rec.mostMin||0}</span>${rec.bestStreak?`<span><b>Longest party streak:</b> ${rec.bestStreak.label} (${fmtD2(rec.bestStreak.days)})</span>`:''}<span><b>Rare PM parties seen:</b> ${rec.rare.length?rec.rare.join(', '):'None yet'}</span></div></details>`;
     }
   }catch(e){}
-  return `<section class="pmlist" id="pmlist"><div class="pmhead"><h2 class="pmh"><span>List of prime ministers</span></h2><button type="button" class="pmdl" data-pmdl>Download list</button></div>${fltHtml}<div class="pmscroll"><table class="wikitable pmt"><tbody>${PML.head}${PML.head2}${body}</tbody></table></div>${sumHtml}${notesHtml}${recHtml}</section>`;};
+  return `<section class="pmlist" id="pmlist"><div class="pmhead"><h2 class="pmh"><span>List of prime ministers</span></h2><div class="pmacts">${!hy?'<button type="button" class="pmdl" data-pmreroll>Re-roll timeline</button>':''}<button type="button" class="pmdl" data-pmdl>Download list</button></div></div>${fltHtml}<div class="pmscroll"><table class="wikitable pmt"><tbody>${PML.head}${PML.head2}${body}</tbody></table></div>${sumHtml}${notesHtml}${recHtml}</section>`;};
 
 // "Download list": the whole table (+ summary & footnotes) as one PNG, like "Download infobox"
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-pmdl]');if(!b)return;
@@ -1562,5 +1568,15 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-pmflt]')
   if(f==='all'){sec.classList.remove('pm-filtering');rows.forEach(r=>{r.classList.remove('pm-hit','pm-dim');});return;}
   sec.classList.add('pm-filtering');
   rows.forEach(r=>{const tags=(r.getAttribute('data-pmf')||'').split(/\s+/);const hit=tags.includes(f);r.classList.toggle('pm-hit',hit);r.classList.toggle('pm-dim',!hit);});
+});
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-pmreroll]');if(!b||!pmLastInfo)return;
+  const sec=b.closest('#pmlist');if(!sec)return;
+  pmReroll++;sec.outerHTML=window.pmListHTML(Object.assign({},pmLastInfo,{_reroll:pmReroll}));
+});
+document.addEventListener('click',ev=>{const a=ev.target.closest('#pmlist a[href^="#pmnote-"]');if(!a)return;
+  const sec=a.closest('#pmlist'),li=sec&&sec.querySelector(a.getAttribute('href'));if(!li)return;
+  ev.preventDefault();li.scrollIntoView({behavior:'smooth',block:'nearest'});
+  li.classList.remove('pmnote-hi');void li.offsetWidth;li.classList.add('pmnote-hi');
+  setTimeout(()=>li.classList.remove('pmnote-hi'),1800);
 });
 })();
