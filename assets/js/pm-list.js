@@ -1068,7 +1068,7 @@ window.pmListHTML=function(info){
       const rb=cur&&cur.rebrand?cur.rebrand:(ls&&curSc.g===0?'ulp':null);
       const isCoalRb=rb==='lnp'||rb==='uap';
       const isRetire=!alb&&terms>=3&&(DYN?R('retire'+t)<0.45:R('retire'+t)<0.18);
-      const depCanSucc=cur&&cur.dep&&cur.dep.name&&cur.dep.name!=='—'&&!BLOCKED.has(cur.dep.name)&&!used.has(cur.dep.name)&&cur.dep.g===curSc.g&&ageOK(cur.dep.name,sdYr)&&!(cur.dep.g===2&&!gca&&cur.dep.chamber!=='mp')&&!(isCoalRb&&cur.dep.nat);
+      const depCanSucc=cur&&cur.dep&&cur.dep.name&&cur.dep.name!=='—'&&!BLOCKED.has(cur.dep.name)&&!used.has(cur.dep.name)&&cur.dep.g===curSc.g&&ageOK(cur.dep.name,sdYr)&&!(cur.dep.g===2&&!gca&&cur.dep.chamber!=='mp')&&!(isCoalRb&&cur.dep.nat)&&!(curSc.g===1&&!cur.nat&&cur.dep.nat);
       let nextLeader;
       if(depCanSucc&&(isRetire||R('dsu'+t)<0.45)){
         used.add(cur.dep.name);
@@ -1082,7 +1082,8 @@ window.pmListHTML=function(info){
       curSc=np.els[0].sc;
       if(cur&&cur.pt)np.pt=cur.pt;else if(alb&&t===0&&ls&&reunPt)np.pt=reunPt;
       if(rb)np.rebrand=rb;
-      np.dep=depFor(np,t+1,sdYr);
+      const keepNatDep=cur&&curSc.g===1&&!cur.nat&&np.g===1&&!np.nat&&!split&&!isCoalRb&&cur.dep&&cur.dep.nat&&!used.has(cur.dep.name)&&ageOK(cur.dep.name,sdYr);
+      np.dep=keepNatDep?Object.assign({},cur.dep):depFor(np,t+1,sdYr);
       if(cur){
         cur.end=sd;
         cur.endNote=addNote(isRetire?`Retired from office; succeeded by ${np.name}.`:`Replaced as leader in a party-room spill by ${np.name}.`);
@@ -1107,7 +1108,7 @@ window.pmListHTML=function(info){
       le.ddNote=(le.ddNote||'')+addNote('Lost majority mid-term following a by-election defeat, governing in minority with crossbench support.');
       if(byePart)cur.pt={g:byePart.g,n:byePart.n,co:false,repl:!!byePart.repl};
       curSc=byeSc;
-    }else if(!swapped&&!onNow&&cur&&cur.els.length&&cur.els[cur.els.length-1].y!=null&&curSc.g===1&&!split&&cur.rebrand!=='lnp'&&cur.rebrand!=='uap'&&cur.dep&&cur.dep.nat&&R('natdep'+t)<0.08){
+    }else if(!swapped&&!onNow&&cur&&cur.els.length&&cur.els[cur.els.length-1].y!=null&&curSc.g===1&&!split&&cur.rebrand!=='lnp'&&cur.rebrand!=='uap'&&cur.dep&&cur.dep.nat&&R('natdep'+t)<0.32){
       const ndYr=addD(curE,Math.round(0.45*(nextE-curE)/864e5)).getFullYear();
       const newDep=depFor(cur,t+1,ndYr,cur.dep.name);
       if(newDep&&newDep.name!==cur.dep.name){
@@ -1270,13 +1271,13 @@ window.pmListHTML=function(info){
         wp.els[0].subs[0].dep=rDep;
         wp.dep=rDep;
       }else{
-        wp.dep=d0;
+        if(wp.els[0]&&wp.els[0].subs&&wp.els[0].subs.some(s=>s.dep)&&wp.dep){wp.els[0].dep=d0;}else{wp.dep=d0;}
       }
     }
   }
   // a deputy can change mid-term (as Joyce gave way to McCormack under Turnbull); the second deputy takes the rest of the PM's rows
   plan.forEach((p,ix)=>{
-    if(p.preOnly||!p.dep||!isMaj(p.g)||(p.pt&&p.pt.repl)||R('dc'+ix)>=0.3)return;
+    if(p.preOnly||!p.dep||!isMaj(p.g)||(p.pt&&p.pt.repl)||(p.g===1&&!split&&p.rebrand!=='lnp'&&p.rebrand!=='uap'&&p.dep.nat)||R('dc'+ix)>=0.3)return;
     const minK=(preWins&&ls28Wins&&ix===0)?2:((p.els[0].subs&&p.els[0].subs.length||p.deps||(preWins&&ix===0))?1:0);
     if(minK>=p.els.length)return;
     const k=minK+Math.floor(R('dk'+ix)*(p.els.length-minK));

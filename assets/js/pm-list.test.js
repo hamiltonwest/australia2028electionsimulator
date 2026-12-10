@@ -1479,6 +1479,45 @@ test('Wikipedia-style timeline bar, filter chips, historic milestones, by-electi
   assert.ok(sawMile, 'expected historic firsts milestone footnote across 120 runs');
 });
 
+test('Coalition Nationals Deputy PMs stay across Liberal PM spills and change independently across Coalition terms', () => {
+  const { ctx, render, DATA } = loadContext();
+  const keep = DATA.seats.filter(s => s.mem && s.mem !== '—').slice(0, 12).map(s => [s.mem, s.g ?? 0, s.n, s.st]);
+  let sawKeptAcrossLibSpill = false;
+  let sawIndepNatChange = false;
+  for (let seed = 1; seed <= 150; seed++) {
+    ctx.RUNNO = seed;
+    const html = render({
+      name: 'Angus Taylor',
+      real: true,
+      g: 1,
+      nat: false,
+      seat: 'Hume',
+      st: 'NSW',
+      chamber: 'mp',
+      date: new Date(2028, 4, 20),
+      historicalYear: 0,
+      split: false,
+      sc: { a: 66, b: 14 },
+      keep,
+      lost: [],
+      pt: null,
+      dep: 'David Littleproud',
+    });
+    const grid = assertTableGeometry(html);
+    if (/National Party leadership change;/.test(html)) sawIndepNatChange = true;
+    for (let r = 6; r < grid.length; r++) {
+      if (grid[r][2] !== grid[r - 1][2] && /Liberal<\/a>/.test(grid[r][7].html) && /Liberal<\/a>/.test(grid[r - 1][7].html)) {
+        if (grid[r][12] === grid[r - 1][12] && /National<\/a>/.test(grid[r][14].html)) {
+          sawKeptAcrossLibSpill = true;
+        }
+      }
+    }
+  }
+  assert.ok(sawKeptAcrossLibSpill, 'expected sitting Nationals Deputy PM to stay in office across a Liberal PM spill');
+  assert.ok(sawIndepNatChange, 'expected independent Nationals Deputy PM leadership changes across Coalition terms');
+});
+
+
 
 
 
