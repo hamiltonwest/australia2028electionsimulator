@@ -918,8 +918,8 @@ window.pmListHTML=function(info){
     if(pg<0)return null;const n=clamp(76-own+Math.floor(R('pn'+key)*5),2,24);if(own+n<74)return null;
     return {g:pg,n,co:pg===2?R('pc'+key)<(GRNC?.45:.1):pg===3?(!(rebrand==='lnp'||rebrand==='uap')&&R('pc'+key)<.35):(pg===natG||pg===1||(ls&&!united&&isDlpG(pg)))?true:false};};
   // a Greens (1st term) or One Nation led government governs in coalition with a major party, so the pair sits just short of or over 76
-  const bigPart=(g,own,key)=>{if(gca&&(g===2||isCsaG(g))){const pg=g===2?csaG:2;if(pg>=0)return {g:pg,n:clamp(76-own+Math.floor(R('bp'+key)*4),4,56),co:true};}return {g:g===3?1:0,n:clamp(76-own+Math.floor(R('bp'+key)*4),4,g===2?56:24),co:true};};
-  const build=(g,nat,own,key,part,rebrand)=>{let segs=mk(g,nat,own,key,rebrand).segs;
+  const bigPart=(g,own,key)=>{if(gca&&(g===2||isCsaG(g))){const pg=g===2?csaG:2;if(pg>=0)return {g:pg,n:clamp(76-own+Math.floor(R('bp'+key)*4),4,56),co:true};}const pg=g===3?1:(g===0?(R('bp'+key)<0.4?2:4):(g===1?4:0));return {g:pg,n:clamp(76-own+Math.floor(R('bp'+key)*4),4,g===2?56:24),co:true};};
+  const build=(g,nat,own,key,part,rebrand)=>{if(part&&part.g===g)part=null;let segs=mk(g,nat,own,key,rebrand).segs;
     const prb=part&&(part.rb||(ls&&!united&&part.g===0?'plp':null))||null;
     if(part)segs=segs.concat([[part.n,pCol(part.g,prb)]]);
     return {segs,tot:own+(part?part.n:0),g,split,rebrand:rebrand||null,pn:part?part.n:0,pg:part?part.g:-1,pco:part?!!part.co:false,prb,repl:!!(part&&part.repl)};};
@@ -1110,7 +1110,7 @@ window.pmListHTML=function(info){
       plan.push(np);cur=np;swapped=true;
     }else if(!swapped&&csSnap&&cur&&cur.els.length&&cur.els[cur.els.length-1].y!=null&&curSc.tot<76&&R('ggcom'+t)<0.40){
       const sd=addD(curE,Math.round((0.35+0.35*R('ggf'+t))*(nextE-curE)/864e5));
-      const oppG=curSc.g===0?1:0,oppOwn=Math.round(62+R('ggo'+t)*10),oppPart=bigPart(oppG,oppOwn,'gg'+t);
+      const oppG=curSc.g===0?1:0,oppOwn=Math.round(62+R('ggo'+t)*10),oppPart=partnerFor(oppG,oppOwn,t+1,'gg'+t,null)||{g:4,n:clamp(76-oppOwn+Math.floor(R('bpgg'+t)*4),2,16),co:false};
       const oppSc=build(oppG,false,oppOwn,'gg'+t,oppPart,null);
       const np=Object.assign(gen(t+1,oppG,oppG===0?YOUNG:null,sd.getFullYear(),false,null),{no:32+plan.length,start:sd,end:null,isSpill:true,els:[{par:ORD(pn),ownSc:true,sc:oppSc}]});
       if(oppPart)np.pt={g:oppPart.g,n:oppPart.n,co:oppPart.co,repl:!!oppPart.repl};
@@ -1120,12 +1120,13 @@ window.pmListHTML=function(info){
       plan.push(np);cur=np;curSc=oppSc;lastTot[oppG]=oppSc.tot;terms=1;curE=sd;
       continue;
     }else if(!swapped&&!onNow&&cur&&cur.els.length&&cur.els[cur.els.length-1].y!=null&&(curSc.g===0||curSc.g===1)&&curSc.tot>=76&&curSc.tot<=77&&R('byel'+t)<0.14){
-      const newOwn=curSc.tot-(curSc.pn||0)-2,bp0=bigPart(curSc.g,newOwn,'bye'+t),byePart=bp0?Object.assign({},bp0,{co:false}):null;
+      const newOwn=curSc.tot-(curSc.pn||0)-2;
+      const byePart=(curSc.pn>0&&curSc.pg>=0&&curSc.pg!==curSc.g)?{g:curSc.pg,n:curSc.pn,co:!!curSc.pco,repl:!!curSc.repl}:{g:4,n:clamp(76-newOwn+Math.floor(R('bpbye'+t)*3),2,12),co:false};
       const byeSc=build(curSc.g,cur.nat,newOwn,'bye'+t,byePart,cur.rebrand||null);
       const le=cur.els[cur.els.length-1];le.subs=le.subs||[];
       le.subs.push({g:curSc.g,rb:cur.rebrand||null,dep:cur.dep,sc:byeSc});
       le.ddNote=(le.ddNote||'')+addNote('Lost majority mid-term following a by-election defeat, governing in minority with crossbench support.');
-      if(byePart)cur.pt={g:byePart.g,n:byePart.n,co:false,repl:!!byePart.repl};
+      if(byePart)cur.pt={g:byePart.g,n:byePart.n,co:!!byePart.co,repl:!!byePart.repl};
       curSc=byeSc;
     }else if(!swapped&&!onNow&&cur&&cur.els.length&&cur.els[cur.els.length-1].y!=null&&curSc.g===1&&!split&&cur.rebrand!=='lnp'&&cur.rebrand!=='uap'&&cur.dep&&cur.dep.nat&&R('natdep'+t)<0.32){
       const ndYr=addD(curE,Math.round(0.45*(nextE-curE)/864e5)).getFullYear();
