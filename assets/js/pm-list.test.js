@@ -868,7 +868,7 @@ test('Greens exclude Jordon Steele-John, use equally weighted House MPs/returnin
   // 2. When another party wins 2028 and Greens+Labor form an official coalition, the bigger party gets PM and smaller party gets Deputy PM; 2nd Greens win can form a >=76 solo majority
   let post28FirstGrnWins = 0;
   let post28SecondSoloMajority = 0;
-  for (let seed = 1; seed <= 800; seed++) {
+  for (let seed = 1; seed <= 1500; seed++) {
     ctx.RUNNO = seed;
     const html = render({
       name: 'Anthony Albanese',
@@ -1525,7 +1525,9 @@ test('Coalition Nationals Deputy PMs stay across Liberal PM spills and change in
     if (/National Party leadership change;/.test(html)) sawIndepNatChange = true;
     for (let r = 6; r < grid.length; r++) {
       if (grid[r][2] !== grid[r - 1][2] && /Liberal<\/a>/.test(grid[r][7].html) && /Liberal<\/a>/.test(grid[r - 1][7].html)) {
-        if (grid[r][12] === grid[r - 1][12] && /National<\/a>/.test(grid[r][14].html)) {
+        const isMidTermSpill = grid[r][8] === grid[r - 1][8];
+        if (isMidTermSpill && /National<\/a>/.test(grid[r - 1][14].html)) {
+          assert.equal(grid[r][12], grid[r - 1][12], `Nationals Deputy PM swapped alongside Liberal spill in seed=${seed} row=${r}`);
           sawKeptAcrossLibSpill = true;
         }
       }

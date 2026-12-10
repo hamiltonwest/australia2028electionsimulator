@@ -1051,6 +1051,13 @@ window.pmListHTML=function(info){
     }else if(ls){
       united=true;if(info.splitOther!=null)lastTot[0]=Math.max(40,(info.splitOther||0)+25);
     }
+    if(!ls28Wins){
+      const wPt0=info.pt||cur.pt||null,isGca0=gca&&wPt0&&wPt0.co&&isGcaPair(cur.g,wPt0.g),depCG0=isGca0?wPt0.g:cur.g;
+      const rawD0=info.dep&&!BLOCKED.has(info.dep)&&!lost28.has(info.dep)&&(!(depCG0===0||isDlpG(depCG0))||laborSideOk(info.dep,depCG0,cur.rebrand||null))&&lookup(info.dep,depCG0,cur.rebrand||null);
+      const dOk0=rawD0&&(isGca0||cur.g!==2||rawD0.chamber==='sen');
+      if(dOk0){rawD0.g=depCG0;if(cur.rebrand)rawD0.rebrand=cur.rebrand;}
+      cur.dep=(dOk0?rawD0:null)||cardDepLookup(cur)||depFor(cur,0,E.getFullYear());
+    }
     plan.push(cur);
   }else if(ls){
     curSc=reunSc;united=true;lastTot[0]=reunSc.tot;
@@ -1090,7 +1097,7 @@ window.pmListHTML=function(info){
       curSc=np.els[0].sc;
       if(cur&&cur.pt)np.pt=cur.pt;else if(alb&&t===0&&ls&&reunPt)np.pt=reunPt;
       if(rb)np.rebrand=rb;
-      const keepNatDep=cur&&curSc.g===1&&!cur.nat&&np.g===1&&!np.nat&&!split&&!isCoalRb&&cur.dep&&cur.dep.nat&&!used.has(cur.dep.name)&&ageOK(cur.dep.name,sdYr);
+      const keepNatDep=cur&&curSc.g===1&&!cur.nat&&np.g===1&&!np.nat&&!split&&!isCoalRb&&cur.dep&&cur.dep.nat&&!used.has(cur.dep.name);
       np.dep=keepNatDep?Object.assign({},cur.dep):depFor(np,t+1,sdYr);
       if(cur){
         cur.end=sd;
@@ -1123,6 +1130,7 @@ window.pmListHTML=function(info){
         const le=cur.els[cur.els.length-1];le.subs=le.subs||[];
         le.subs.push({g:cur.g,rb:cur.rebrand||null,dep:newDep});
         le.ddNote=(le.ddNote||'')+addNote(`National Party leadership change; ${newDep.name} appointed Deputy Prime Minister.`);
+        for(let i=0;i<cur.els.length;i++){if(!cur.els[i].dep)cur.els[i].dep=cur.dep;}
         cur.dep=newDep;
       }
     }
@@ -1161,7 +1169,7 @@ window.pmListHTML=function(info){
       if(part)cur.pt={g:part.g,n:part.n,co:part.co,repl:!!part.repl};else cur.pt=null;
       if(keepRb)cur.rebrand=keepRb;
       let elDep;
-      const savePrevDep=()=>{if(!cur.dep){cur.els.forEach(e=>{if(!e.dep)e._useD0=true;});return;}const s0=(!alb&&cur===plan[(pre&&!preWins)?1:0])?1:0;for(let i=s0;i<cur.els.length;i++){if(!cur.els[i].dep&&!cur.els[i]._useD0)cur.els[i].dep=cur.dep;}};
+      const savePrevDep=()=>{if(!cur.dep){cur.els.forEach(e=>{if(!e.dep)e._useD0=true;});return;}for(let i=0;i<cur.els.length;i++){if(!cur.els[i].dep&&!cur.els[i]._useD0)cur.els[i].dep=cur.dep;}};
       if(part&&part.co&&((g===2&&part.g===0)||(g===0&&part.g===2))&&(!cur.dep||cur.dep.g!==part.g)){elDep=depFor(cur,t+1,y+1);if(elDep){savePrevDep();cur.dep=elDep;}}
       else if(!part&&cur.dep&&cur.dep.g!==g){elDep=depFor(cur,t+1,y+1);if(elDep){savePrevDep();cur.dep=elDep;}}
       else if(cur.els.some(e=>e.dep))elDep=cur.dep;
@@ -1289,7 +1297,7 @@ window.pmListHTML=function(info){
         wp.dep=rDep;
       }else{
         wp.els.forEach(e=>{if(e._useD0)e.dep=d0;});
-        if(wp.els[0]&&wp.els[0].subs&&wp.els[0].subs.some(s=>s.dep)&&wp.dep){wp.els[0].dep=d0;}else{wp.dep=d0;}
+        if(!wp.dep){if(wp.els[0]&&wp.els[0].subs&&wp.els[0].subs.some(s=>s.dep)&&wp.dep){wp.els[0].dep=d0;}else{wp.dep=d0;}}
       }
     }
   }
