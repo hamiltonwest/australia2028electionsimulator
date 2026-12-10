@@ -581,7 +581,7 @@ window.pmListHTML=function(info){
     };
     if(g===3&&!used.has('Barnaby Joyce')){
       used.add('Barnaby Joyce');
-      return lookup('Barnaby Joyce',3)||{name:'Barnaby Joyce',real:true,birth:BORN['Barnaby Joyce']||1967,seat:'New South Wales',st:'NSW',chamber:'sen',g:3,nat:false};
+      return lookup('Barnaby Joyce',3)||{name:'Barnaby Joyce',real:true,birth:BORN['Barnaby Joyce']||1967,seat:'New England',st:'NSW',chamber:'mp',g:3,nat:false};
     }
     const okBase=nm=>nm&&nm!=='—'&&!BLOCKED.has(nm)&&!used.has(nm)&&(g!==3||!info.hansonRetired||nm!=='Pauline Hanson')&&(!(g===0||isDlpG(g))||laborSideOk(nm,g,rb))&&(!(isNatG(g)||(g===1&&!split))||nm!=='Barnaby Joyce'||info.natLeader==='Barnaby Joyce');
     if(g===2){
@@ -840,7 +840,7 @@ window.pmListHTML=function(info){
   if(onPair&&p0Name!=='Barnaby Joyce'){
     const bj=lookup('Barnaby Joyce',3);
     p0Name='Barnaby Joyce';p0Real=true;p0Birth=BORN['Barnaby Joyce']||1967;
-    p0Seat=bj?bj.seat:'New South Wales';p0St=bj?bj.st:'NSW';p0Ch=bj?bj.chamber:'sen';
+    p0Seat=bj?bj.seat:'New England';p0St=bj?bj.st:'NSW';p0Ch=bj?bj.chamber:'mp';
     used.add('Barnaby Joyce');
   }else if(p0Name&&p0Name!=='—')used.add(p0Name);
   const init28Rb=!hy&&ls&&info.g===0?'plp':null;
