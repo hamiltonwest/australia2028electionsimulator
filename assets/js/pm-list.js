@@ -1046,10 +1046,10 @@ window.pmListHTML=function(info){
     const inAlloc=j=>j===govG||j===pG;
     let rem=Math.max(0,150-parl[govG]-pN);
     const take=(g,want)=>{const v=Math.min(rem,Math.max(0,Math.round(want)));parl[g]=(parl[g]||0)+v;rem-=v;};
-    take(4,6+R('pi4'+key)*7);
+    take(4,2+R('pi4'+key)*6);
     if(split&&natG>=0&&!inAlloc(natG))take(natG,7+R('pin'+key)*5);
     if(ls&&!united&&dlpG>=0&&!inAlloc(dlpG))take(dlpG,4+R('pid'+key)*10);
-    if(csaG>=0&&!inAlloc(csaG))take(csaG,(gca?8:3)+R('pic'+key)*(gca?10:6));
+    if(csaG>=0&&!inAlloc(csaG))take(csaG,(gca?7:1)+R('pic'+key)*(gca?9:5));
     let og=-1;
     const govTot=parl[govG]+pN;
     if(curOppG===3&&!inAlloc(3)&&R('op3'+key)<(govTot>=76?0.36:0.44))og=3;
@@ -1072,8 +1072,8 @@ window.pmListHTML=function(info){
       else if(!inAlloc(1))og=1;
       else og=!inAlloc(3)?3:(!inAlloc(2)?2:4);
     }
-    if(!inAlloc(2)&&og!==2)take(2,1+R('pi2'+key)*6);
-    if(!inAlloc(3)&&og!==3)take(3,1+R('pi3'+key)*10);
+    if(!inAlloc(2)&&og!==2)take(2,1+Math.pow(R('pi2'+key),1.4)*4);
+    if(!inAlloc(3)&&og!==3)take(3,1+Math.pow(R('pi3'+key),1.6)*7);
     if(og>=2){
       const majO=!inAlloc(0)&&!inAlloc(1)?(R('opm01'+key)<0.5?0:1):(!inAlloc(0)?0:(!inAlloc(1)?1:-1));
       if(majO>=0&&rem>4)take(majO,Math.floor(rem*(0.26+R('opm'+key)*0.12)));
@@ -1494,7 +1494,7 @@ window.pmListHTML=function(info){
     if(!onNow&&R('ret'+t)<pr){
       const prev=curSc.pn?{g:curSc.pg,n:curSc.pn,co:curSc.pco}:null,bump=isMaj(g)&&curSc.tot<76&&R('mj'+t)<0.65;
       const ownPrev=curSc.tot-(curSc.pn||0);
-      let own=bump?76+Math.round(R('mjn'+t)*12):clamp(ownPrev+Math.round((R('d'+t)-(DYN?0.44:0.5))*14)-(ownPrev>85?Math.round((ownPrev-85)*0.45):0),isMaj(g)?50:25,isMaj(g)?96:60);
+      let own=bump?76+Math.round(R('mjn'+t)*12):clamp(ownPrev+Math.round((R('d'+t)-(DYN?0.47:0.55))*13)-(ownPrev>85?Math.round((ownPrev-85)*0.45):0),isMaj(g)?50:25,isMaj(g)?96:60);
       let part=null;
       const keepRb=(cur&&cur.rebrand)?cur.rebrand:(ls&&g===0?'ulp':null);
       if(g===2||(gca&&isCsaG(g))){
@@ -1617,8 +1617,8 @@ window.pmListHTML=function(info){
           const grnN=own;own=part.n;part={g:2,n:grnN,co:true};g2=0;if(ls)nextRebrand='ulp';
         }
       }else{
-        let messy=curSc.tot<76||(curSc.pn&&!curSc.pco),hung=R('hg'+t)<(messy?.5:1)*((g2===0||isDlpG(g2))?.04:.1);
-        own=isMaj(g2)?Math.min(96,(messy?Math.round(1+R('bs'+t)*3):0)+(hung?Math.round(71+R('nt2'+t)*5):Math.round(76+Math.pow(R('nt2'+t),1.35)*19))):Math.round(58+R('nt2'+t)*14);
+        let messy=curSc.tot<76||(curSc.pn&&!curSc.pco),hung=R('hg'+t)<(messy?.75:1)*((g2===0||isDlpG(g2))?.06:.12);
+        own=isMaj(g2)?Math.min(96,(messy?Math.round(R('bs'+t)*2):0)+(hung?Math.round(71+R('nt2'+t)*5):Math.round(76+Math.pow(R('nt2'+t),2.2)*13))):Math.round(58+R('nt2'+t)*14);
       }
       const oppMatchesWin=prevOpp&&(prevOpp.g===g2||(!split&&prevOpp.g===1&&isNatG(g2))||(prevOpp.gca&&(g2===2||isCsaG(g2))));
       if(oppMatchesWin&&newlyRebranded){
@@ -1669,7 +1669,7 @@ window.pmListHTML=function(info){
       const np=Object.assign(basePM,{no:32+plan.length,start:addD(nextE,10),end:null,els:[]});
       if(nextRebrand)np.rebrand=nextRebrand;
       if(g2!==2&&!(gca&&isCsaG(g2))&&!part){
-        if(isMaj(np.g)&&dom>0&&R('wp'+t)<.15+.35*dom)own=Math.round(86+R('wps'+t)*10);
+        if(isMaj(np.g)&&dom>0&&R('wp'+t)<.10+.25*dom)own=Math.round(85+R('wps'+t)*10);
         part=isMaj(np.g)?partnerFor(np.g,own,t+1,'n'+t,nextRebrand):bigPart(np.g,own,'n'+t);
         if(!part&&onCoaPact&&np.g===3){part={g:1,n:clamp(76-own+Math.floor(R('oncp'+t)*6),12,32),co:true};}
       }
