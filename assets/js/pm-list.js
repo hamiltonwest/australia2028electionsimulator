@@ -1714,15 +1714,16 @@ window.pmListHTML=function(info){
     const repDate=(cand1>=minOk&&cand1<=maxOk)?cand1:((cand2>=minOk&&cand2<=maxOk)?cand2:addD(winSt,Math.max(14,Math.floor((HORIZON-winSt)/(2*864e5)))));
     const repYr=repDate.getFullYear();
     const REP_PRES=[
-      {name:'Malcolm Turnbull',img:'assets/img/members/malcolm-turnbull-commons.jpg',wp:'Malcolm_Turnbull'},
-      {name:'Julia Gillard',img:'assets/img/members/julia-gillard.jpg',wp:'Julia_Gillard'},
-      {name:'Bill Shorten',img:'assets/img/members/bill-shorten.jpg',wp:'Bill_Shorten'},
-      {name:'Penny Wong',img:'assets/img/members/sen-penny-wong.jpg',wp:'Penny_Wong'},
-      {name:'Cathy McGowan',img:'assets/img/members/cathy-mcgowan.jpg',wp:'Cathy_McGowan_(politician)'},
-      {name:'Julie Bishop',img:'assets/img/members/julie-bishop.jpg',wp:'Julie_Bishop'},
-      {name:'Wayne Swan',img:'assets/img/members/wayne-swan.jpg',wp:'Wayne_Swan'},
-      {name:'Sue Lines',img:'assets/img/members/sen-sue-lines.jpg',wp:'Sue_Lines'},
-      {name:'Milton Dick',img:'assets/img/members/milton-dick.jpg',wp:'Milton_Dick'}
+      {name:'Sam Mostyn',img:'assets/img/members/sam-mostyn.jpg',wp:'Sam_Mostyn'},
+      {name:'Cathy Freeman',img:'assets/img/members/cathy-freeman.jpg',wp:'Cathy_Freeman'},
+      {name:'Ash Barty',img:'assets/img/members/ash-barty.jpg',wp:'Ashleigh_Barty'},
+      {name:'Dylan Alcott',img:'assets/img/members/dylan-alcott.jpg',wp:'Dylan_Alcott'},
+      {name:'Ian Thorpe',img:'assets/img/members/ian-thorpe.jpg',wp:'Ian_Thorpe'},
+      {name:'Fiona Wood',img:'assets/img/members/fiona-wood.jpg',wp:'Fiona_Wood'},
+      {name:'Eddie Woo',img:'assets/img/members/eddie-woo.jpg',wp:'Eddie_Woo'},
+      {name:'Anh Do',img:'assets/img/members/anh-do.jpg',wp:'Anh_Do'},
+      {name:'Adam Gilchrist',img:'assets/img/members/adam-gilchrist.jpg',wp:'Adam_Gilchrist'},
+      {name:'Hugh Jackman',img:'assets/img/members/hugh-jackman.jpg',wp:'Hugh_Jackman'}
     ];
     const usedInRun=new Set(['Anthony Albanese',...used]);
     plan.forEach(p=>{usedInRun.add(p.name);if(p.dep&&p.dep.name)usedInRun.add(p.dep.name);(p.els||[]).forEach(e=>{if(e.dep&&e.dep.name)usedInRun.add(e.dep.name);(e.subs||[]).forEach(sb=>{if(sb.dep&&sb.dep.name)usedInRun.add(sb.dep.name);});});});

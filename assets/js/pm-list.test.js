@@ -1687,7 +1687,10 @@ test('Labor staying in power throughout abolishes the monarchy and proclaims a r
       assert.doesNotMatch(html, /r\. 2022–present/);
       const lastCell = grid[grid.length - 1][15].rawHtml;
       assert.match(lastCell, /<i>President<\/i><br>t\. 203\d–present/);
-      assert.match(lastCell, /assets\/img\/members\/[a-z0-9-]+\.jpg/);
+      const imgM = lastCell.match(/assets\/img\/members\/([a-z0-9-]+\.jpg)/);
+      assert.ok(imgM, 'expected President portrait path');
+      assert.ok(fs.existsSync(require('path').join(__dirname, '../img/members', imgM[1])), `missing portrait file ${imgM[1]}`);
+      assert.match(lastCell, /(Sam Mostyn|Cathy Freeman|Ash Barty|Dylan Alcott|Ian Thorpe|Fiona Wood|Eddie Woo|Anh Do|Adam Gilchrist|Hugh Jackman)/);
       assert.match(html, /Australian Republic proclaimed on .*? abolishing the monarchy; .*? took office as inaugural President\./);
       assert.ok(!hasCoalOrThird, 'republic must only trigger when Labor never loses government');
     } else {
