@@ -1968,7 +1968,7 @@ window.pmListHTML=function(info){
   if(plan.some(p=>p.els.some(e=>e.dd)))tags.push('Double dissolution');
   if(plan.some(p=>p.els.some(e=>e.sc&&e.sc.pg>=0&&e.sc.pco&&((e.sc.g===0&&e.sc.pg===1)||(e.sc.g===1&&e.sc.pg===0)))))tags.push('Grand coalition');
   if(thirdOppSet.size)tags.push('Third-party opposition');
-  const fltHtml=`<div class="pmflt" role="group" aria-label="Highlight prime ministers"><span class="pmflt-lbl">Highlight:</span><button type="button" data-pmflt="all" aria-pressed="true">All</button><button type="button" data-pmflt="spill" aria-pressed="false">Spills &amp; Retirements</button><button type="button" data-pmflt="lostseat" aria-pressed="false">Seat Losses</button><button type="button" data-pmflt="minority" aria-pressed="false">Minority / Hung</button><button type="button" data-pmflt="third" aria-pressed="false">Third-Party</button><button type="button" data-pmflt="thirdopp" aria-pressed="false">Third-Party Opp</button><button type="button" class="pmflt-opp" data-pmoppcol aria-pressed="false">Opp. column</button></div>`;
+  const fltHtml=`<div class="pmflt" role="group" aria-label="Highlight prime ministers"><span class="pmflt-lbl">Highlight:</span><button type="button" data-pmflt="all" aria-pressed="true">All</button><button type="button" data-pmflt="spill" aria-pressed="false">Spills &amp; Retirements</button><button type="button" data-pmflt="lostseat" aria-pressed="false">Seat Losses</button><button type="button" data-pmflt="minority" aria-pressed="false">Minority / Hung</button><button type="button" data-pmflt="third" aria-pressed="false">Third-Party</button><button type="button" data-pmflt="thirdopp" aria-pressed="false">Third-Party Opp</button></div>`;
   const oppSumStr=oppSet.size?` · ${oppSet.size} opposition leader${oppSet.size===1?'':'s'}${topOpp?` (longest: ${topOpp.name}, ${fmtSpan(topOpp.ms)})`:''}`:'';
   const sumHtml=`<div class="pmsum"><strong class="pmsum-hd">${eraTitle} (${y0}–${yH})</strong>${allPMs.length} prime ministers · ${elCount} election${elCount===1?'':'s'}${durs.length?` · Shortest term: ${durs[0].name} (${fmtSpan(durs[0].ms)}) · Longest: ${durs[durs.length-1].name} (${fmtSpan(durs[durs.length-1].ms)})`:''}${oppSumStr}${tags.map(t=>`<span class="pmtag">${t}</span>`).join('')}${tlHtml}</div>`;
   const notesHtml=noteList.length?`<ol class="pmnotes">${noteList.map(n=>`<li id="pmnote-${n.ch}"><b>^ <sup>${n.ch}</sup></b> ${n.txt}</li>`).join('')}</ol>`:'';
@@ -2095,48 +2095,6 @@ document.addEventListener('click',ev=>{const seg=ev.target.closest('#pmlist .pmt
     const days=Math.round((b-a)/864e5),y=Math.floor(days/365),rem=days%365;
     return y?`${y}y ${rem}d`:`${days}d`;
   };
-  const syncOppCol=(sec,on)=>{
-    const tbl=sec&&sec.querySelector('table.pmt');if(!tbl)return;
-    tbl.querySelectorAll('.pmopp-col').forEach(el=>el.remove());
-    sec.classList.toggle('pm-show-opp',on);
-    const btn=sec.querySelector('[data-pmoppcol]');
-    if(btn)btn.setAttribute('aria-pressed',on?'true':'false');
-    if(!on)return;
-    const trs=[...tbl.querySelectorAll('tbody tr')];
-    const h0=trs[0];
-    if(h0){
-      const elTh=[...h0.children].find(th=>/Election/.test(th.textContent));
-      const newTh=document.createElement('th');
-      newTh.className='pmopp-col';newTh.rowSpan=2;newTh.scope='col';
-      newTh.innerHTML='Official Opposition<br><span style="font-size: 85%;">Leader · Party (Seats)</span>';
-      if(elTh)elTh.after(newTh);else h0.appendChild(newTh);
-    }
-    trs.slice(2).forEach(tr=>{
-      const aPar=[...tr.children].filter(c=>c.tagName==='TD').find(td=>td.querySelector('a[href*="_Parliament_of_Australia"]'));
-      if(!aPar)return;
-      const td=document.createElement('td');
-      td.className='pmopp-col';
-      if(aPar.rowSpan>1)td.rowSpan=aPar.rowSpan;
-      const ob=aPar.querySelector('[data-opp]');
-      if(ob){
-        let o=null;try{o=JSON.parse(ob.getAttribute('data-opp'));}catch(e){}
-        if(o){
-          const ch=Array.isArray(o.chg)?o.chg:[];
-          const fin=ch.length?ch[ch.length-1].l:o.l;
-          const prevTxt=ch.length?`<div class="pmopp-cprev">Earlier: ${o.l}${ch.slice(0,-1).map(x=>', '+x.l).join('')}</div>`:'';
-          td.innerHTML=`<div class="pmopp-cell" style="border-left-color:${o.c||'#54595d'}"><div class="pmopp-cn">${o.n} (${o.s})</div><div class="pmopp-cl"><b>${fin}</b></div>${prevTxt}</div>`;
-        }
-      }else{
-        td.innerHTML='<span style="color:#72777d">—</span>';
-      }
-      aPar.after(td);
-    });
-  };
-  document.addEventListener('click',ev=>{
-    const b=ev.target.closest('[data-pmoppcol]');if(!b)return;
-    const sec=b.closest('#pmlist');if(!sec)return;
-    syncOppCol(sec,!sec.classList.contains('pm-show-opp'));
-  });
   let pop=null,curBtn=null,openedAt=0,touchTs=0;
   const hide=()=>{if(pop)pop.hidden=true;curBtn=null;};
   const show=btn=>{

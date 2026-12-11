@@ -1641,7 +1641,6 @@ test('Hostile-Senate double dissolutions, non-consecutive comeback PMs, and all-
     if (/Returned for a non-consecutive term as Prime Minister\./.test(html)) sawComeback = true;
     if (/<details class="pmrec"><summary>Simulator records \(across \d+ runs?\)<\/summary>/.test(html)) sawRec = true;
     if (seed === 1) {
-      assert.match(html, /data-pmoppcol/);
       const mOpp = html.match(/data-opp="([^"]+)"/g) || [];
       assert.ok(mOpp.length >= 2, 'expected opposition pills');
       for (const attr of mOpp) {
