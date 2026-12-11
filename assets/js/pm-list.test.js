@@ -1691,8 +1691,10 @@ test('Labor staying in power throughout abolishes the monarchy and proclaims a r
       const imgM = lastCell.match(/assets\/img\/members\/([a-z0-9-]+\.jpg)/);
       assert.ok(imgM, 'expected President portrait path');
       assert.ok(fs.existsSync(require('path').join(__dirname, '../img/members', imgM[1])), `missing portrait file ${imgM[1]}`);
-      assert.match(lastCell, /(Sam Mostyn|Cathy Freeman|Ash Barty|Dylan Alcott|Ian Thorpe|Fiona Wood|Eddie Woo|Anh Do|Adam Gilchrist|Hugh Jackman)/);
-      assert.match(html, /Australian Republic proclaimed on .*? abolishing the monarchy; .*? took office as inaugural President\./);
+      assert.match(lastCell, /data-hos="([^"]+)"/);
+      const hosObj = JSON.parse(lastCell.match(/data-hos="([^"]+)"/)[1].replace(/&quot;/g, '"'));
+      assert.ok(hosObj.bio && hosObj.mod && Number(hosObj.pct) >= 50 && Number(hosObj.st) >= 4, 'expected valid .pmhos referendum metadata');
+      assert.match(html, /Australian Republic proclaimed on .*? after a constitutional referendum carried with \d+\.\d+% nationally across [456] of 6 states; .*? took office as inaugural President/);
       assert.ok(!hasCoalOrThird, 'republic must only trigger when Labor never loses government');
     } else {
       sawNonRep = true;
@@ -1724,4 +1726,50 @@ test('Labor staying in power throughout abolishes the monarchy and proclaims a r
   assert.doesNotMatch(coaHtml, /Australian Republic/);
   assert.match(coaHtml, /Monarch\(s\)/);
   assert.match(coaHtml, /r\. 2022–present/);
+});
+
+test('Interactive Ministry cabinets, Deputy Opp Leaders, C&S House tags, and constitutional footnotes', () => {
+  const { ctx, render } = loadContext();
+  let sawCab = false, sawDepOpp = false, sawCSParl = false, sawConstNote = false;
+  for (let seed = 1; seed <= 200; seed++) {
+    ctx.RUNNO = seed;
+    const isMin = seed % 2 === 0;
+    const html = render({
+      name: isMin ? 'Anthony Albanese' : 'Angus Taylor',
+      real: true,
+      g: isMin ? 0 : 1,
+      nat: false,
+      seat: isMin ? 'Grayndler' : 'Hume',
+      st: 'NSW',
+      chamber: 'mp',
+      date: new Date(2028, 4, 20),
+      historicalYear: 0,
+      split: false,
+      counts: isMin ? [72, 58, 4, 2, 14] : [60, 74, 2, 2, 12],
+      pt: isMin ? { g: 2, n: 4, co: false } : { g: 4, n: 4, co: false },
+      dep: isMin ? 'Richard Marles' : 'David Littleproud',
+    });
+    assertTableGeometry(html);
+    const mins = html.match(/data-min="([^"]+)"/g) || [];
+    if (mins.length) {
+      sawCab = true;
+      for (const attr of mins) {
+        const cab = JSON.parse(attr.slice(10, -1).replace(/&quot;/g, '"'));
+        assert.ok(cab.mn && cab.pm && Array.isArray(cab.rows) && cab.rows.length >= 3, 'expected cabinet portfolios');
+        const names = [cab.pm, cab.dp, ...cab.rows.map(r => r[1])].filter(x => x && x !== '—');
+        assert.equal(new Set(names).size, names.length, `duplicate minister in ${cab.mn}: ${names.join(', ')}`);
+      }
+    }
+    const opps = html.match(/data-opp="([^"]+)"/g) || [];
+    for (const attr of opps) {
+      const opp = JSON.parse(attr.slice(10, -1).replace(/&quot;/g, '"'));
+      if (opp.dl && opp.dl.l) sawDepOpp = true;
+      if (Array.isArray(opp.parl) && opp.parl.some(p => p[3] === 1)) sawCSParl = true;
+    }
+    if (/High Court Section 44 ruling|Speaker exercised a casting vote|Republic referendum failed/.test(html)) sawConstNote = true;
+  }
+  assert.ok(sawCab, 'expected simulated .pmmin cabinet popovers');
+  assert.ok(sawDepOpp, 'expected Deputy Opposition Leader (dl) metadata');
+  assert.ok(sawCSParl, 'expected c&s marker inside House parl breakdown on minority governments');
+  assert.ok(sawConstNote, 'expected rare constitutional/parliamentary milestone footnotes across 200 runs');
 });
