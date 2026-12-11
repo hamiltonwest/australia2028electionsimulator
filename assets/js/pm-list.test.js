@@ -1682,11 +1682,12 @@ test('Labor staying in power throughout abolishes the monarchy and proclaims a r
     const hasCoalOrThird = grid.some((r, idx) => idx >= 10 && /Liberal|Greens|One Nation|National/.test(r[6].html) && !/Anthony Albanese/.test(r[2].html));
     if (/Australian Republic \(203\d\)/.test(html)) {
       sawRep = true;
-      assert.match(html, /Monarch \/<br>Head of state/);
+      assert.match(html, /<th[^>]*>Monarch<\/th>/);
       assert.match(html, /r\. 2022–203\d/);
       assert.doesNotMatch(html, /r\. 2022–present/);
       const lastCell = grid[grid.length - 1][15].rawHtml;
-      assert.match(lastCell, /<i>President<\/i><br>t\. 203\d–present/);
+      assert.match(lastCell, /<div class="pmpres-hd">President<\/div>/);
+      assert.match(lastCell, /t\. 203\d–present/);
       const imgM = lastCell.match(/assets\/img\/members\/([a-z0-9-]+\.jpg)/);
       assert.ok(imgM, 'expected President portrait path');
       assert.ok(fs.existsSync(require('path').join(__dirname, '../img/members', imgM[1])), `missing portrait file ${imgM[1]}`);

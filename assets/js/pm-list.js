@@ -1936,7 +1936,7 @@ window.pmListHTML=function(info){
   // Elizabeth II spans Turnbull, Morrison and Albanese's first row (7 rows)
   const t1=tagTr(t1x.replace(/<\/tr>\s*$/,'<td rowspan="7"><span class="mw-default-size dp"><a href="'+WP+'Elizabeth_II" class="mw-file-description"><img class="mw-file-element mw-file-upright" src="assets/img/members/elizabeth-ii.jpg" width="70" height="93" style="--mw-file-upright: 0.4;object-fit:cover"></a></span><br><a href="'+WP+'Elizabeth_II">Elizabeth II</a><sup class="mw-ref reference"><a class="mw-selflink-fragment" href="#cite_note-35"><span class="mw-reflink-text"><span class="cite-bracket">[</span>g<span class="cite-bracket">]</span></span></a></sup><br><span style="font-size: 85%;">r. 1952–2022</span></td></tr>'),'spill');
   const repNote=repInfo?addNote(`Australian Republic proclaimed on ${fmtD(repInfo.date)} following a successful constitutional referendum abolishing the monarchy; ${repInfo.pres.name} took office as inaugural President.`):'';
-  const repTd=repInfo?`<td><span class="mw-default-size dp"><a href="${WP+repInfo.pres.wp}" class="mw-file-description"><img class="mw-file-element mw-file-upright" src="${repInfo.pres.img}" width="70" height="93" style="--mw-file-upright: 0.4;object-fit:cover"></a></span><br>${a(WP+repInfo.pres.wp,repInfo.pres.name)}${repNote}<br><span style="font-size: 85%;"><i>President</i><br>t. ${repInfo.yr}–present</span></td>`:'';
+  const repTd=repInfo?`<td class="pmpres-td"><div class="pmpres-hd">President</div><div class="pmpres-in"><span class="mw-default-size dp"><a href="${WP+repInfo.pres.wp}" class="mw-file-description"><img class="mw-file-element mw-file-upright" src="${repInfo.pres.img}" width="70" height="93" style="--mw-file-upright: 0.4;object-fit:cover"></a></span><br>${a(WP+repInfo.pres.wp,repInfo.pres.name)}${repNote}<br><span style="font-size: 85%;">t. ${repInfo.yr}–present</span></div></td>`:'';
   const body=t1+tagTr(t2x,'spill')+tagTr(m1x,'spill')+m2x+albRows.replace(/^/,'')+plan.map((p,i)=>{const np=plan[i+1],ne=np&&np.els[0],nEl=ne&&ne.y==null?rowsInE(ne):0,nSc=ne&&ne.y==null&&!ne.ownSc?leadNoSubSc(ne):0;return pmRows(p,p.els[0].y==null,nEl,split,nSc,i===plan.length-1?repTd:'');}).join('');
   const allPMs=(alb?[{name:'Anthony Albanese',g:0,rebrand:ls&&!united?'plp':(ls?'ulp':null),start:albStart,end:left,asof:HORIZON}]:[{name:'Anthony Albanese',g:0,start:albStart,end:left}]).concat(plan);
   const elCount=1+plan.reduce((n,p)=>n+p.els.filter(e=>e.y!=null).length,0);
@@ -2061,7 +2061,7 @@ window.pmListHTML=function(info){
       recHtml=`<details class="pmrec"><summary>Simulator records (across ${rec.runs} run${rec.runs===1?'':'s'})</summary><div class="pmrec-body">${rSec('Prime Ministers',pmItems)}${rSec('Governments',govItems)}${rSec('Opposition',oppItems)}</div></details>`;
     }
   }catch(e){}
-  const tblHead=repInfo?PML.head.replace('Monarch(s)','Monarch /<br>Head of state'):PML.head;
+  const tblHead=repInfo?PML.head.replace('Monarch(s)','Monarch'):PML.head;
   return `<section class="pmlist" id="pmlist"><div class="pmhead"><h2 class="pmh"><span>List of prime ministers</span></h2><div class="pmacts">${!hy?'<button type="button" class="pmdl" data-pmreroll>Re-roll timeline</button>':''}<button type="button" class="pmdl" data-pmdl>Download list</button></div></div>${fltHtml}<div class="pmscroll"><table class="wikitable pmt"><tbody>${tblHead}${PML.head2}${body}</tbody></table></div>${sumHtml}${notesHtml}${recHtml}</section>`;};
 
 // "Download list": the whole table (+ summary & footnotes) as one PNG, like "Download infobox"
