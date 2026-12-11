@@ -637,8 +637,9 @@ test('Coalition PMs (including Tim Wilson post-2028 and split Nationals coalitio
     dep: 'David Littleproud',
   });
   const sGrid = assertTableGeometry(splitCoHtml);
-  const tailIdx = splitCoHtml.indexOf('>32<');
-  const row32 = splitCoHtml.slice(tailIdx, splitCoHtml.indexOf('>33<') > 0 ? splitCoHtml.indexOf('>33<') : undefined);
+  const tailIdx = splitCoHtml.search(/<th[^>]*>32<\/th>/);
+  const nxtPm = tailIdx >= 0 ? splitCoHtml.slice(tailIdx + 1).search(/<th[^>]*>33<\/th>/) : -1;
+  const row32 = splitCoHtml.slice(tailIdx, nxtPm > 0 ? tailIdx + 1 + nxtPm : undefined);
   assert.match(row32, /David Littleproud/);
   assert.ok(sGrid.length >= 6);
 
@@ -1772,3 +1773,89 @@ test('Interactive Ministry cabinets, C&S House tags, and constitutional footnote
   assert.ok(sawCSParl, 'expected c&s marker inside House parl breakdown on minority governments');
   assert.ok(sawConstNote, 'expected rare constitutional/parliamentary milestone footnotes across 200 runs');
 });
+
+test('Pre-2028 ministries, consecutive minister retention, rising/backbench weighting, and coalition partners', () => {
+  const { ctx, render, P } = loadContext();
+  const csaIdx = P.findIndex(g => g.ab === 'CSA');
+  const FB = new Set([...ctx.CABINET, ...ctx.SHADOW].map(r => r[0]));
+  const preList = ['Turnbull I', 'Turnbull II', 'Morrison I', 'Morrison II', 'Albanese I', 'Albanese II'];
+
+  let retTotal = 0, retHits = 0, nonFbPicks = 0, totalFresh = 0;
+  for (let seed = 1; seed <= 80; seed++) {
+    ctx.RUNNO = seed;
+    const isLab = seed % 2 === 0;
+    const lost = isLab ? ['Tim Wilson'] : ['Jim Chalmers'];
+    const html = render({
+      name: isLab ? 'Anthony Albanese' : 'Angus Taylor',
+      real: true,
+      g: isLab ? 0 : 1,
+      nat: false,
+      seat: isLab ? 'Grayndler' : 'Hume',
+      st: 'NSW',
+      chamber: 'mp',
+      date: new Date(2028, 4, 20),
+      historicalYear: 0,
+      split: false,
+      counts: isLab ? [86, 48, 3, 2, 11] : [54, 80, 3, 2, 11],
+      pt: null,
+      lost,
+      dep: isLab ? 'Richard Marles' : 'David Littleproud',
+    });
+    const mins = (html.match(/data-min="([^"]+)"/g) || []).map(a => JSON.parse(a.slice(10, -1).replace(/&quot;/g, '"')));
+    if (seed === 1) {
+      for (const lbl of preList) assert.ok(mins.some(c => c.mn === lbl), `expected pre-2028 ministry popover for ${lbl}`);
+      const m2 = mins.find(c => c.mn === 'Morrison II');
+      assert.ok(m2.pt.includes('National') && m2.rows.some(r => r[3] === 'Nat'), 'expected Morrison II to include Nationals partner');
+    }
+    for (let i = 6; i < mins.length; i++) {
+      const cur = mins[i], prev = mins[i - 1];
+      const yrM = cur.rng.match(/\d{4}/);
+      const yr0 = yrM ? +yrM[0] : 2031;
+      const prevNames = new Set(prev.rows.map(r => r[1]));
+      const sameSide = (/Labor/.test(prev.pt) && /Labor/.test(cur.pt)) || (/Liberal|National|Coalition|United Australia|Conservatives/.test(prev.pt) && /Liberal|National|Coalition|United Australia|Conservatives/.test(cur.pt));
+      for (const [, nm] of cur.rows) {
+        assert.ok(!['Josh Frydenberg', 'Malcolm Turnbull', 'Robbie Katter', 'Jordon Steele-John', 'Anthony Albanese'].includes(nm), `unexpected non-parliamentary/blocked cabinet minister ${nm} in ${cur.mn}`);
+        if (yr0 === 2028) assert.ok(!lost.includes(nm), `2028 loser ${nm} must not appear in ${cur.mn}`);
+        if (sameSide) {
+          retTotal++;
+          if (prevNames.has(nm)) retHits++;
+        }
+        if (!sameSide || !prevNames.has(nm)) {
+          totalFresh++;
+          if (!FB.has(nm)) nonFbPicks++;
+        }
+      }
+      if (/Liberal \+ National/.test(cur.pt)) {
+        assert.ok(cur.rows.some(r => r[3] === 'Nat') && cur.rows.some(r => r[3] === 'Lib'), `expected Lib + Nat badges in ${cur.mn}`);
+      }
+    }
+  }
+  assert.ok(retTotal > 100 && retHits / retTotal >= 0.45, `expected strong retention across consecutive same-side ministries, got ${retHits}/${retTotal}`);
+  assert.ok(totalFresh > 100 && nonFbPicks / totalFresh >= 0.60, `expected >60% rising MPs/backbenchers among fresh cabinet picks, got ${nonFbPicks}/${totalFresh}`);
+
+  // External coalition partners (Liberal + One Nation, Greens + CSA, historical 2025)
+  ctx.RUNNO = 7;
+  const onCoaHtml = render({
+    name: 'Angus Taylor', real: true, g: 1, nat: false, seat: 'Hume', st: 'NSW', chamber: 'mp',
+    date: new Date(2028, 4, 20), historicalYear: 0, split: true, natRealign: true,
+    counts: [52, 68, 2, 16, 12], pt: { g: 3, n: 16, co: true }, dep: 'Pauline Hanson',
+  });
+  const onMin = onCoaHtml.match(/data-min="([^"]+)"/g).map(a => JSON.parse(a.slice(10, -1).replace(/&quot;/g, '"'))).find(c => /^Taylor/.test(c.mn));
+  assert.ok(onMin && onMin.pt.includes('One Nation') && onMin.rows.some(r => r[3] === 'ON'), 'expected One Nation coalition partner in Taylor cabinet');
+
+  const gcaHtml = render({
+    name: 'Elizabeth Watson-Brown', real: true, g: 2, nat: false, seat: 'Ryan', st: 'QLD', chamber: 'mp',
+    date: new Date(2028, 4, 20), historicalYear: 0, split: false, greensCSA: true,
+    counts: [58, 52, 22, 2, 16], pt: { g: csaIdx, n: 12, co: true }, dep: 'Allegra Spender',
+  });
+  const gcaMin = gcaHtml.match(/data-min="([^"]+)"/g).map(a => JSON.parse(a.slice(10, -1).replace(/&quot;/g, '"'))).find(c => /Watson-Brown/.test(c.mn));
+  assert.ok(gcaMin && gcaMin.pt.includes('Community Strong') && gcaMin.rows.some(r => r[3] === 'CSA'), 'expected CSA coalition partner in Greens+CSA cabinet');
+
+  const hy25Html = render({
+    name: 'Anthony Albanese', real: true, g: 0, nat: false, seat: 'Grayndler', st: 'NSW', chamber: 'mp',
+    date: new Date(2025, 4, 3), historicalYear: 2025, split: false, counts: [94, 43, 1, 0, 12], pt: null, dep: 'Richard Marles',
+  });
+  const hy25Mins = (hy25Html.match(/data-min="([^"]+)"/g) || []).map(a => JSON.parse(a.slice(10, -1).replace(/&quot;/g, '"')).mn);
+  for (const lbl of preList) assert.ok(hy25Mins.includes(lbl), `expected historical 2025 recreation to include ${lbl} cabinet popover`);
+});
+
