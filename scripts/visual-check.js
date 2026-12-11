@@ -272,7 +272,7 @@ async function main() {
           if (pm) pm.scrollIntoView({ behavior: 'instant' });
         }`,
         afterMs: 500,
-        assertExpr: `!!document.querySelector('.wpib') && !!document.querySelector('#pmlist table.pmt')`
+        assertExpr: `!!document.querySelector('.wpib') && !!document.querySelector('#pmlist table.pmt') && document.querySelectorAll('#ct_NAT option').length === 4`
       },
       {
         name: 'sim-mobile-dark',

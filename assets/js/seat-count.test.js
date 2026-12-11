@@ -135,3 +135,47 @@ test('minor-party chaos rerolls competing minor parties while conserving votes a
   assert.equal(first.likeCount.reduce((a,b)=>a+b,0),150);assert.equal(first.senCentral.tot.reduce((a,b)=>a+b,0),76);
   assert.deepEqual(engine.simulate(model,{...options,minorChaos:false}).base,baseline.base);
 });
+
+test('Nationals contesting options seed rural, semi-regional, and nationwide footprints and compete against Liberals when split', () => {
+  const window = {};
+  vm.runInNewContext(fs.readFileSync(require.resolve('./sim-data'), 'utf8'), { window });
+  const model = engine.prepare(window.SIM.DATA);
+  engine.calibrate(model);
+  const NATG = model.groups.findIndex(g => g.ab === 'NAT');
+  const buildNatSeed = (lv, split) => {
+    const f = [], a = [], from1 = [];
+    model.seats.forEach(s => {
+      let r = null;
+      if (lv && !(s.st === 'QLD' && s.nr) && !(lv === 1 && s.rg !== 'Rural') && !(lv === 2 && s.rg !== 'Rural' && s.rg !== 'Provincial') && (split || (s.st !== 'QLD' && s.inc !== 'LNP')) && !(s.b[2] > 0 || s.p[2] > 0)) {
+        r = s.rg === 'Rural' ? { f1: 0.42, a: split ? 1.8 : 1.2 }
+          : s.rg === 'Provincial' ? { f1: 0.30, a: split ? 1.2 : 0.8 }
+          : s.rg === 'Outer Metro' ? { f1: 0.15, a: split ? 0.6 : 0.4 }
+          : { f1: 0.08, a: split ? 0.3 : 0.2 };
+      }
+      f.push(0); a.push(r ? r.a : 0); from1.push(r ? r.f1 : 0);
+    });
+    return [{ c: 2, f, a, from1 }];
+  };
+  const base = { trials: 5, centralOnly: true, days: 180, seed: 17, errScale: 1, bigP: 0, onBias: 0, flowScale: 1, coaON: model.coaON, d: Array(model.NG).fill(0) };
+  // Level 1 unified: seeds non-Coalition Rural seats only, leaving Liberal-held Rural (e.g. Hume) and Metro untouched
+  const u1 = engine.simulate(model, { ...base, split: false, seeds: buildNatSeed(1, false) });
+  const eden = model.seats.findIndex(s => s.n === 'Eden-Monaro');
+  const hume = model.seats.findIndex(s => s.n === 'Hume');
+  const ballarat = model.seats.findIndex(s => s.n === 'Ballarat');
+  const grayndler = model.seats.findIndex(s => s.n === 'Grayndler');
+  assert.ok(u1.base[eden][2] > 5 && u1.base[eden][1] > 0);
+  assert.equal(u1.base[hume][2], 0);
+  assert.equal(u1.base[ballarat][2], 0);
+  assert.equal(u1.base[grayndler][2], 0);
+  // Level 2 split: runs against Liberals in both Rural and Provincial (semi-regional) seats including Hume & Ballarat, not Metro
+  const s2 = engine.simulate(model, { ...base, split: true, seeds: buildNatSeed(2, true) });
+  assert.ok(s2.base[hume][2] > 8 && s2.base[hume][1] > 8);
+  assert.ok(s2.base[ballarat][2] > 5 && s2.base[ballarat][1] > 8);
+  assert.equal(s2.base[grayndler][2], 0);
+  // Level 3 split + Nationals swing: runs in every seat nationwide including Metro and can win split seats as NAT
+  const s3 = engine.simulate(model, { ...base, centralOnly: false, split: true, natD: 6, seeds: buildNatSeed(3, true) });
+  assert.ok(s3.base[grayndler][2] > 0.5 && s3.base[grayndler][1] > 5);
+  assert.ok(s3.likeCount[NATG] > 15);
+  assert.equal(s3.likeCount.reduce((x, y) => x + y, 0), 150);
+});
+

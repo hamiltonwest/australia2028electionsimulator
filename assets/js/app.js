@@ -271,15 +271,27 @@ const CONT={CSA:{opts:['Current: 2 seats','Teal-style seats (30)','Every seat (1
   KAP:{opts:['Current: Kennedy only','Regional Queensland seats','Every seat (150)'],seed:(lv,s)=>{if(s.n==='Kennedy')return null;if(s.st==='QLD'&&(s.rg==='Rural'||s.rg==='Provincial'))return [0,4];if(lv>=2)return [0,0.8];return null;}},
   SAL:{opts:['Current: 2025 footprint','Inner-city seats nationwide','Every seat (150)'],seed:(lv,s)=>{const c=DATA.colG.indexOf(GI('SAL'));if(!lv||s.b[c]>0)return null;if(s.rg==='Inner Metro')return [0,1.5];if(lv>=2)return [0,s.rg==='Outer Metro'?1:0.6];return null;}},
   VNS:{opts:['Current: 4 Victorian seats','All Victorian seats (38)'],seed:(lv,s)=>{const c=DATA.colG.indexOf(GI('VNS'));if(!lv||s.st!=='VIC'||s.b[c]>0)return null;return [0,s.rg==='Inner Metro'||s.rg==='Outer Metro'?1.5:0.8];}},
-  AUD:{opts:['Current: 2025 footprint','Metro and SA seats','Every seat (150)'],seed:(lv,s)=>{if(s.st==='SA')return [0,3.5];if(lv>=1&&(s.rg==='Inner Metro'||s.rg==='Outer Metro'))return [0,2.2];if(lv>=2)return [0,1.0];return null;}}};
+  AUD:{opts:['Current: 2025 footprint','Metro and SA seats','Every seat (150)'],seed:(lv,s)=>{if(s.st==='SA')return [0,3.5];if(lv>=1&&(s.rg==='Inner Metro'||s.rg==='Outer Metro'))return [0,2.2];if(lv>=2)return [0,1.0];return null;}},
+  NAT:{opts:['Current: 2025 footprint','All regional (rural) seats (37)','All regional & semi-regional seats (55)','Every seat nationwide (150)'],seed:(lv,s,st)=>{
+    if(!lv)return null;
+    if(s.st==='QLD'&&s.nr)return null;
+    if(lv===1&&s.rg!=='Rural')return null;
+    if(lv===2&&s.rg!=='Rural'&&s.rg!=='Provincial')return null;
+    const sp=!!(st&&(st.split||(st.ev&&st.ev['Coalition']&&st.ev['Coalition'].startsWith('Coalition splits'))));
+    if(!sp&&(s.st==='QLD'||s.inc==='LNP'))return null;
+    if(s.b[2]>0||s.p[2]>0)return null;
+    if(s.rg==='Rural')return {f1:0.42,a:sp?1.8:1.2};
+    if(s.rg==='Provincial')return {f1:0.30,a:sp?1.2:0.8};
+    if(s.rg==='Outer Metro')return {f1:0.15,a:sp?0.6:0.4};
+    return {f1:0.08,a:sp?0.3:0.2};}}};
 const CNAMES=[['Community Strong','Community Strong Australia','Community Strong'],['Teal Party','The Teal Party','the Teal Party'],['Community Independents','Community Independents Australia','Community Independents'],['Australian Voices','Australian Voices Party','the Australian Voices Party'],['New Centre','New Centre Party','the New Centre Party']];
 // sitting community independents who can join the party
 const CINDS={'Kooyong':'Monique Ryan','Mackellar':'Sophie Scamps','Curtin':'Kate Chaney','Indi':'Helen Haines','Bradfield':'Nicolette Boele'};
 function lcOvFor(S){if(!S.cind)return null;const col=DATA.colG.indexOf(P.findIndex(g=>g.ab==='CSA')),o={};Object.keys(CINDS).forEach(n=>o[n]=col);return o;}
 function seedsFor(S){const out=[];
   if(S.cind){const col=DATA.colG.indexOf(P.findIndex(g=>g.ab==='CSA'));out.push({c:col,f:D.seats.map(s=>CINDS[s.n]?1:0),a:D.seats.map(()=>0)});}Object.entries(CONT).forEach(([ab,c])=>{let lv=(S.cont||{})[ab]||0;if(ab==='CSA'&&S.ldr['Community Strong']==='Malcolm Turnbull')lv=Math.max(lv,1);if(!lv)return;
-  const colIdx=DATA.colG.indexOf(P.findIndex(g=>g.ab===ab));if(colIdx<0)return;const f=[],a=[];D.seats.forEach((s,i)=>{const r=c.seed(lv,s);f.push(r?r[0]:0);a.push(r?r[1]:0);});out.push({c:colIdx,f,a});});return out;}
-const BASE = {htv:{},afpK:0.6,localSd:1,lateK:1,senK:1,laborSplit:0,incumbentFrydenberg:0,historicalYear:0,pocockCSA:0,greensCSA:0,spec:{}, pErr:{on:1,grn:1,ind:1}, retire:{Capricornia:1,'New England':1}, cand:{Capricornia:{g:1,q:'star',n:'Matt Canavan',top:1},Grayndler:{g:4,q:'',n:'Hannah Ferguson',top:1}}, form:{pm:-1,arr:'minority',part:-1}, regf:1, cont:{CSA:0,XEN:0,KAP:0,VNS:0,SAL:0,AUD:0}, cname:0, cind:0, called:{}, senD:{}, dd:0, d:new Array(NG).fill(0), coaON:D.coaON, trials:2000, ev:Object.fromEntries(EV.map(e=>[e.name,e.opts[0]])), mrpW:+DATA.mix.toFixed(2), split:0, err:1, big:0.1,
+  const colIdx=ab==='NAT'?2:DATA.colG.indexOf(P.findIndex(g=>g.ab===ab));if(colIdx<0)return;const f=[],a=[],from1=[];D.seats.forEach((s,i)=>{const r=c.seed(lv,s,S);if(Array.isArray(r)){f.push(r[0]);a.push(r[1]);from1.push(0);}else if(r){f.push(r.f||0);a.push(r.a||0);from1.push(r.f1||0);}else{f.push(0);a.push(0);from1.push(0);}});out.push({c:colIdx,f,a,from1});});return out;}
+const BASE = {htv:{},afpK:0.6,localSd:1,lateK:1,senK:1,laborSplit:0,incumbentFrydenberg:0,historicalYear:0,pocockCSA:0,greensCSA:0,spec:{}, pErr:{on:1,grn:1,ind:1}, retire:{Capricornia:1,'New England':1}, cand:{Capricornia:{g:1,q:'star',n:'Matt Canavan',top:1},Grayndler:{g:4,q:'',n:'Hannah Ferguson',top:1}}, form:{pm:-1,arr:'minority',part:-1}, regf:1, cont:{CSA:0,XEN:0,KAP:0,VNS:0,SAL:0,AUD:0,NAT:0}, cname:0, cind:0, called:{}, senD:{}, dd:0, d:new Array(NG).fill(0), coaON:D.coaON, trials:2000, ev:Object.fromEntries(EV.map(e=>[e.name,e.opts[0]])), mrpW:+DATA.mix.toFixed(2), split:0, err:1, big:0.1,
   demo:[{f:7,party:2,amt:0},{f:2,party:3,amt:0}], dpre:'None', dfac:DATA.dfac.map(()=>0), preset:'Current polls (baseline)', seatAdj:(()=>{const i=DATA.seats.findIndex(x=>x.n==='Capricornia');return i>=0?[{i,g:1,amt:8}]:[];})()  /* Matt Canavan’s personal vote, on top of his star-candidate +3: tuned so he is a slight favourite (about 57%) in Capricornia */,
   pf:{...window.LABOR_SPLIT.preferenceDefaults,onCoa:+(D.MC[3][1]/(D.MC[3][0]+D.MC[3][1])).toFixed(2), grnAlp:+(D.MC[2][0]/(D.MC[2][0]+D.MC[2][1]+D.MC[2][3])).toFixed(2), indAlp:+(D.MC[4][0]/(D.MC[4][0]+D.MC[4][1])).toFixed(2), lg:0, minorOn:1}, ldr:Object.fromEntries(LP.map(p=>[p,(DATA.leaders.find(l=>l.party===p&&l.sel)||DATA.leaders.find(l=>l.party===p)).name]))};
 BASE.ldr.DemocraticLabor='Richard Marles';
@@ -300,7 +312,9 @@ const bandOf=m=>m<6?'Marginal':m<10?'Fairly safe':'Safe';
   (big?mj:mn.querySelector('.stack')).appendChild(d);
   d.querySelector('input').addEventListener('input',e=>{S.d[i]=+e.target.value;sync();schedule();});
   if(CONT[P[i].ab]){const c=CONT[P[i].ab],x=document.createElement('div');x.className='contest';
-    x.innerHTML=`<label for="ct_${P[i].ab}">${P[i].ab==='IND'?'Community independents':P[i].n} seats contested</label><select id="ct_${P[i].ab}">${c.opts.map((o,k)=>`<option value="${k}">${o}</option>`).join('')}</select>`;d.appendChild(x);
+    x.innerHTML=`<label for="ct_${P[i].ab}">${P[i].ab==='IND'?'Community independents':P[i].n} seats contested</label><select id="ct_${P[i].ab}">${c.opts.map((o,k)=>`<option value="${k}">${o}</option>`).join('')}</select>`;
+    if(P[i].ab==='NAT'){x.style.marginTop='0';const wrap=document.createElement('div');wrap.className='ctl';wrap.id='nat-cont-ctl';wrap.appendChild(x);const note=document.createElement('p');note.className='desc';note.textContent='Runs in non-Coalition seats in the chosen area, or against the Liberals across all those seats when the Coalition is split.';wrap.appendChild(note);mj.appendChild(wrap);}
+    else d.appendChild(x);
     x.querySelector('select').addEventListener('change',e=>{S.cont[P[i].ab]=+e.target.value;sync();schedule();});}});}
 const EVIC={Economy:'<path d="M4 18h16M6 15l4-4 3 3 5-6"/><path d="M15 8h3v3"/>',Government:'<path d="M4 19h16M5 10h14M12 4l8 5H4zM7 10v8M12 10v8M17 10v8"/>',Coalition:'<circle cx="9" cy="8" r="2.6"/><circle cx="16" cy="9" r="2.2"/><path d="M4 19c0-3 2.2-5.2 5-5.2S14 16 14 19M13.6 14.5c2.8-.8 6 .8 6 4.5"/>','One Nation':'<path d="M6 20V4M6 5h11l-2 4 2 4H6"/>','Greens and independents':'<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l7-7"/>',Campaign:'<path d="M4 10v4l10 4V6zM14 9h3a3 3 0 0 1 0 6h-3"/>','Outside shock':'<path d="M12 4l9 15H3zM12 10v4M12 16.5v.3"/>','Preference climate':'<path d="M5 11h14v8H5zM8.5 11V5h7v6M10 8l1.3 1.2 2.4-2.6"/>','Polling environment':'<path d="M5 19h14M7 17v-5M11 17V8M15 17v-6M19 17V6"/>','Election timing':'<circle cx="12" cy="13" r="7"/><path d="M12 9v4l3 2M9 3h6"/>'};
 EV.forEach((e,i)=>{const d=document.createElement('div');d.className='ctl evctl';d.innerHTML=`<label for="e${i}"><span class="ev-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${EVIC[e.name]||EVIC.Campaign}</svg></span>${e.name}<em class="ev-on-tag">On</em></label><select id="e${i}">${e.opts.map(o=>`<option>${o}</option>`).join('')}</select>`;$({'Economy':'ev-eco','Outside shock':'ev-eco','Preference climate':'ev-pref','Polling environment':'ev-unc','Election timing':'ev-time'}[e.name]||'ev-pol').appendChild(d);
@@ -513,7 +527,7 @@ $('preset').innerHTML=['Current polls (baseline)'].concat(Object.keys(PRESETS).f
 $('preset').addEventListener('change',e=>{const k=e.target.value;S=JSON.parse(JSON.stringify(BASE));PRESETS[k](S);S.preset=k;sync();schedule();});
 // scenario codes: only what differs from the baseline, as base64 JSON
 const enc=()=>{const o={};Object.keys(S).forEach(k=>{if(JSON.stringify(S[k])!==JSON.stringify(BASE[k]))o[k]=S[k];});return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
-const dec=c=>{const o=JSON.parse(decodeURIComponent(escape(atob(c.trim().replace(/^.*#s=/,'').replace(/-/g,'+').replace(/_/g,'/')))));const s=JSON.parse(JSON.stringify(BASE));Object.keys(o).forEach(k=>{if(k in s)s[k]=o[k];});s.pf={...BASE.pf,...s.pf};s.ldr={...BASE.ldr,...s.ldr};if(s.d.length===NG-2)s.d.splice(NATI,0,0);if(s.d.length===NG-1)s.d.push(0);if(s.d.length!==NG)s.d=BASE.d.slice();EV.forEach(e=>{if(!e.opts.includes(s.ev[e.name]))s.ev[e.name]=e.opts[0];});if(!s.dfac||s.dfac.length!==DATA.dfac.length)s.dfac=BASE.dfac.slice();if(!s.senD)s.senD={};if(!s.called)s.called={};return s;};
+const dec=c=>{const o=JSON.parse(decodeURIComponent(escape(atob(c.trim().replace(/^.*#s=/,'').replace(/-/g,'+').replace(/_/g,'/')))));const s=JSON.parse(JSON.stringify(BASE));Object.keys(o).forEach(k=>{if(k in s)s[k]=o[k];});s.pf={...BASE.pf,...s.pf};s.ldr={...BASE.ldr,...s.ldr};s.cont={...BASE.cont,...(s.cont||{})};if(s.d.length===NG-2)s.d.splice(NATI,0,0);if(s.d.length===NG-1)s.d.push(0);if(s.d.length!==NG)s.d=BASE.d.slice();EV.forEach(e=>{if(!e.opts.includes(s.ev[e.name]))s.ev[e.name]=e.opts[0];});if(!s.dfac||s.dfac.length!==DATA.dfac.length)s.dfac=BASE.dfac.slice();if(!s.senD)s.senD={};if(!s.called)s.called={};return s;};
 const shareCopy=(txt,okMsg,fbMsg)=>{const done=m=>{$('shareMsg').textContent=m;};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(()=>done(okMsg),()=>{$('code').select();done(fbMsg);});else{$('code').select();done(fbMsg);}};
 $('copy').addEventListener('click',()=>{const c=enc();$('code').value=c;try{history.replaceState(null,'','#s='+c);}catch(e){}
@@ -762,6 +776,7 @@ function sync(){
   SSL.forEach(k=>{const g=SK.indexOf(k),v=S.senD[g]||0;$('ss_'+k).closest('.ctl').hidden=k==='POC'&&!!S.pocockCSA;$('ss_'+k).value=v;$('ss_'+k+'o').textContent=(v>0?'+':'')+v.toFixed(1);mark('ss_'+k,v);cnt.sen+=!!v;});
   $('dd').value=S.dd;mark('dd',S.dd);cnt.sen+=!!S.dd;
   P.forEach((_,i)=>{if(!$('s'+i))return;const c=S.d[i]!==0;mark('s'+i,c);cnt.prim+=c;if(i>=5)cnt.minor+=c;});
+  mark('ct_NAT',!!(S.cont&&S.cont.NAT));
   LP.forEach((p,i)=>{const c=S.ldr[p]!==BASE.ldr[p];mark('l'+i,c);cnt.ldr+=c;});if(isLaborSplit()){const changed=S.ldr.DemocraticLabor!=='Richard Marles';mark('lDlp',changed);cnt.ldr+=changed;}
   const evg={'Economy':'ev','Outside shock':'ev','Preference climate':'pref','Polling environment':'unc','Election timing':'mod'};
   EV.forEach((e,i)=>{const c=S.ev[e.name]!==e.opts[0];mark('e'+i,c);cnt[evg[e.name]||'ev']+=c;});

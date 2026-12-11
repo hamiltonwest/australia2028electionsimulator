@@ -368,11 +368,17 @@
     if (S.seeds && S.seeds.length) {
       const add = new Array(D.nat100.length).fill(0); let W = 0;
       start.forEach((p, i) => { const s = D.seats[i]; W += s.fv; const p0 = p.slice();
-        S.seeds.forEach(sd => { const f = sd.f[i] || 0, a = sd.a[i] || 0; if (!f && !a) return;
-          const mv = p[8] * f; p[8] -= mv; p[sd.c] += mv;
-          const w = p.map((v, j) => j === sd.c ? 0 : v * (j === 1 || j === 2 ? 1.6 : 1)), z = w.reduce((x, y) => x + y, 0) || 1;
-          for (let j = 0; j < p.length; j++) if (j !== sd.c) p[j] = Math.max(0, p[j] - a * w[j] / z);
-          p[sd.c] += a; });
+        S.seeds.forEach(sd => { const f = sd.f[i] || 0, a = sd.a[i] || 0, f1 = (sd.from1 && sd.from1[i]) || 0; if (!f && !a && !f1) return;
+          if (f1 && p[1] > 0) { const mv1 = p[1] * f1; p[1] -= mv1; p[sd.c] += mv1; }
+          if (f) { const mv = p[8] * f; p[8] -= mv; p[sd.c] += mv; }
+          if (a) {
+            const w = sd.c === 2
+              ? p.map((v, j) => j === sd.c ? 0 : v * (j === 1 ? 2.5 : j === 3 ? 2.0 : 0.7))
+              : p.map((v, j) => j === sd.c ? 0 : v * (j === 1 || j === 2 ? 1.6 : 1));
+            const z = w.reduce((x, y) => x + y, 0) || 1;
+            for (let j = 0; j < p.length; j++) if (j !== sd.c) p[j] = Math.max(0, p[j] - a * w[j] / z);
+            p[sd.c] += a;
+          } });
         p.forEach((v, j) => { add[j] += (v - p0[j]) * s.fv; }); });
       const nat100 = D.nat100.map((v, j) => Math.max(0.01, v + add[j] / W)), gNat = new Array(D.gNat.length).fill(0);
       nat100.forEach((v, j) => { gNat[D.colG[j]] += v; });
