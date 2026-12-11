@@ -1657,9 +1657,67 @@ test('Hostile-Senate double dissolutions, non-consecutive comeback PMs, and all-
   assert.ok(sawRec, 'expected .pmrec records navbox when localStorage is present');
 });
 
+test('Labor staying in power throughout abolishes the monarchy and proclaims a republic in its final term', () => {
+  let sawRep = false;
+  let sawNonRep = false;
+  for (let seed = 1; seed <= 80 && (!sawRep || !sawNonRep); seed++) {
+    const { ctx, render } = loadContext();
+    ctx.RUNNO = seed;
+    const html = render({
+      name: 'Anthony Albanese',
+      real: true,
+      g: 0,
+      nat: false,
+      seat: 'Grayndler',
+      st: 'NSW',
+      chamber: 'mp',
+      date: new Date(2028, 4, 20),
+      historicalYear: 0,
+      split: false,
+      counts: [96, 40, 2, 1, 11],
+      pt: null,
+      dep: 'Richard Marles',
+    });
+    const grid = assertTableGeometry(html);
+    const hasCoalOrThird = grid.some((r, idx) => idx >= 10 && /Liberal|Greens|One Nation|National/.test(r[6].html) && !/Anthony Albanese/.test(r[2].html));
+    if (/Australian Republic \(203\d\)/.test(html)) {
+      sawRep = true;
+      assert.match(html, /Monarch \/<br>Head of state/);
+      assert.match(html, /r\. 2022–203\d/);
+      assert.doesNotMatch(html, /r\. 2022–present/);
+      const lastCell = grid[grid.length - 1][15].rawHtml;
+      assert.match(lastCell, /<i>President<\/i><br>t\. 203\d–present/);
+      assert.match(lastCell, /assets\/img\/members\/[a-z0-9-]+\.jpg/);
+      assert.match(html, /Australian Republic proclaimed on .*? abolishing the monarchy; .*? took office as inaugural President\./);
+      assert.ok(!hasCoalOrThird, 'republic must only trigger when Labor never loses government');
+    } else {
+      sawNonRep = true;
+      assert.match(html, /<th[^>]*>Monarch\(s\)<\/th>/);
+      assert.match(html, /r\. 2022–present/);
+    }
+  }
+  assert.ok(sawRep, 'expected at least one 10-year continuous Labor run to abolish monarchy and declare a republic');
+  assert.ok(sawNonRep, 'expected runs where Labor loses power to retain the monarchy');
 
-
-
-
-
-
+  const { ctx, render } = loadContext();
+  ctx.RUNNO = 5;
+  const coaHtml = render({
+    name: 'Angus Taylor',
+    real: true,
+    g: 1,
+    nat: false,
+    seat: 'Hume',
+    st: 'NSW',
+    chamber: 'mp',
+    date: new Date(2028, 4, 20),
+    historicalYear: 0,
+    split: false,
+    counts: [52, 82, 2, 2, 12],
+    pt: null,
+    dep: 'David Littleproud',
+  });
+  assertTableGeometry(coaHtml);
+  assert.doesNotMatch(coaHtml, /Australian Republic/);
+  assert.match(coaHtml, /Monarch\(s\)/);
+  assert.match(coaHtml, /r\. 2022–present/);
+});

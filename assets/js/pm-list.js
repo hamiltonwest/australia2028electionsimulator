@@ -203,7 +203,7 @@ function depCells(d,r,splitFlag,partyHtml){const rs=r>1?` rowspan="${r}"`:'';
   return depPersonCells(d,r)+pHtml;}
 // one prime minister's rows. p: {no,name,real,birth,seat,st,chamber,start,end,g,nat,dep,els:[{y,par,sc,g,rb,dep,ownSc,subs}]}
 const oppBadge=o=>{if(!o)return '';const img=(typeof phOf==='function'&&phOf(o.ldr))||'';const chg=Array.isArray(o.chg)&&o.chg.length?o.chg.map(c=>{const ci=(typeof phOf==='function'&&phOf(c.l))||'';return Object.assign({l:c.l,d:c.d},c.rng?{rng:c.rng}:{},ci?{p:ci}:{},c.tag?{tag:c.tag}:{});}):null;const d=JSON.stringify(Object.assign({n:o.name,l:o.ldr||'—',s:o.n,c:o.col||'#54595d'},o.rng?{rng:o.rng}:{},img?{p:img}:{},o.ico?{ico:`assets/img/party-icons/${o.ico}.png`}:{},o.st?{st:o.st}:{},o.dt!=null?{dt:o.dt}:{},o.co?{co:o.co}:{},o.why?{why:o.why}:{},o.out?{out:o.out}:{},o.parl?{parl:o.parl}:{},chg?{chg}:{})).replace(/"/g,'&quot;');const cls=o.g>=2?'pmopp pmopp-3p':'pmopp',st=` style="--oppc:${o.col||'#54595d'}"`;return ` <button type="button" class="${cls}"${st} data-opp="${d}" aria-label="Official Opposition"><span class="pmopp-dot"></span><span class="pmopp-n">${o.n}</span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="4.7" r=".95" fill="currentColor"/><path d="M8 7.1v4.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>`;};
-function pmRows(p,skipEl,nextElSpan,splitFlag,nextScSpan){
+function pmRows(p,skipEl,nextElSpan,splitFlag,nextScSpan,endCells){
   const N=p.els.length,rows=[];
   for(let i=0;i<N;i++){
     const e=p.els[i];
@@ -238,7 +238,8 @@ function pmRows(p,skipEl,nextElSpan,splitFlag,nextScSpan){
       midCells=seatsCell(rw.sc,sSpanAt(idx));
     }
     const pmCols=idx===0?`<th${r} scope="row">${p.no}</th><td${r}>${pic}</td><td${r}>${nameH}${p.nameNote||''}${p.birth?`<br><span style="font-size: 85%;">(b. ${p.birth})</span>`:''}${pSeat}${facT(p.name,p.g)}</td>${term}`:'';
-    out+=`<tr${p._flt?` data-pmf="${p._flt}"`:''}>${pmCols}${partyAt(idx)}${midCells}${depAt(idx)}</tr>`;
+    const tail=(idx===L-1&&endCells)?endCells:'';
+    out+=`<tr${p._flt?` data-pmf="${p._flt}"`:''}>${pmCols}${partyAt(idx)}${midCells}${depAt(idx)}${tail}</tr>`;
   }
   return out;}
 // add Seats after the election cell and the deputy cells after the ministry cell of a copied Wikipedia row
@@ -750,8 +751,9 @@ window.pmListHTML=function(info){
       return anySittingDep();
     }
     const isRebNat=(p.rebrand==='lnp'||p.rebrand==='uap'||p.rebrand==='natp'||p.rebrand==='cons');
-    const isNatSplitPM=(!isRebNat&&split&&isNatG(p.g));
-    const hasCoalitionNat=isRebNat||(p.g===1&&(!split||(p.pt&&p.pt.co&&(p.pt.g==='N'||isNatG(p.pt.g)))));
+    const depSplit=(p.els&&p.els[0]&&p.els[0].sc&&p.els[0].sc.split!==undefined)?!!p.els[0].sc.split:split;
+    const isNatSplitPM=(!isRebNat&&depSplit&&isNatG(p.g));
+    const hasCoalitionNat=isRebNat||(p.g===1&&(!depSplit||(p.pt&&p.pt.co&&(p.pt.g==='N'||isNatG(p.pt.g)))));
     const hasCoalitionLib=(isNatSplitPM&&p.pt&&p.pt.co&&p.pt.g===1);
     const isALP=(p.g===0)||isDlpG(p.g)||(p.g===2&&coGrnLab);
     if(isALP){
@@ -806,12 +808,12 @@ window.pmListHTML=function(info){
       if(!pool.length)pool=LDR.filter(x=>sitting(x)&&validCand(x.name)&&notLost(x.name)&&matchParty(x));
       if(!pool.length)pool=LDR.filter(x=>validCand(x.name)&&!used.has(x.name)&&notLost(x.name)&&matchParty(x));
       if(!pool.length)pool=LDR.filter(x=>validCand(x.name)&&notLost(x.name)&&matchParty(x));
-      if(pool.length){const res=lookup(pool[h%pool.length].name,targetG);if(res&&!isRebNat&&split&&natG>=0&&res.nat)res.g=natG;return wrapReb(res);}
+      if(pool.length){const res=lookup(pool[h%pool.length].name,targetG);if(res&&!isRebNat&&depSplit&&natG>=0&&res.nat)res.g=natG;return wrapReb(res);}
       const mpPool=seats.filter(s=>s.inc==='LNP'&&(coOpp?!s.nr:!!s.nr)&&validCand(seatMem(s))&&(coOpp||seatMem(s)!=='Barnaby Joyce'));
       if(mpPool.length){const s=mpPool[h%mpPool.length],nm=seatMem(s);return wrapReb({name:nm,real:true,birth:BORN[nm]||0,seat:s.n,st:s.st,chamber:'mp',g:targetG,nat:!coOpp});}
       const senFallback=coOpp?['Jane Hume','Michaelia Cash','Sarah Henderson']:['Bridget McKenzie','Susan McDonald','Ross Cadell'];
       const sf=senFallback.find(nm=>validCand(nm));
-      if(sf){const res=lookup(sf,targetG);if(res&&!isRebNat&&split&&natG>=0&&res.nat)res.g=natG;return wrapReb(res);}
+      if(sf){const res=lookup(sf,targetG);if(res&&!isRebNat&&depSplit&&natG>=0&&res.nat)res.g=natG;return wrapReb(res);}
       return wrapReb(anySittingDep());
     }
     // Solo Liberal/Nationals, Independents, and Minor Parties: same-party sitting MP/Senator first (except generic IND), else any sitting House/Senate MP
@@ -1676,7 +1678,8 @@ window.pmListHTML=function(info){
   }
   // a deputy can change mid-term (as Joyce gave way to McCormack under Turnbull); the second deputy takes the rest of the PM's rows
   plan.forEach((p,ix)=>{
-    if(p.preOnly||!p.dep||!isMaj(p.g)||(p.pt&&p.pt.repl)||(p.g===1&&!split&&p.rebrand!=='lnp'&&p.rebrand!=='uap'&&p.dep.nat)||p.els.some(e=>e.dep||(e.sc&&e.sc.pco&&(e.sc.pg===2||p.g===2)))||R('dc'+ix)>=0.3)return;
+    const pSp=(p.els[0]&&p.els[0].sc&&p.els[0].sc.split!==undefined)?!!p.els[0].sc.split:split;
+    if(p.preOnly||!p.dep||!isMaj(p.g)||(p.pt&&p.pt.repl)||(p.g===1&&!pSp&&p.rebrand!=='lnp'&&p.rebrand!=='uap'&&p.dep.nat)||p.els.some(e=>e.dep||(e.sc&&e.sc.pco&&(e.sc.pg===2||p.g===2)))||R('dc'+ix)>=0.3)return;
     const minK=(preWins&&ls28Wins&&ix===0)?2:((p.els[0].subs&&p.els[0].subs.length||p.deps||(preWins&&ix===0))?1:0);
     if(minK>=p.els.length)return;
     const k=minK+Math.floor(R('dk'+ix)*(p.els.length-minK));
@@ -1696,6 +1699,47 @@ window.pmListHTML=function(info){
   const hasAlbSplit48=!pre&&ls&&!hy;
   const hasAlbReun49=!!alb&&ls&&!hy;
   const exOf=sc=>!sc?null:sc.repl?{g:3,n:0,co:true,repl:true}:(sc.pn>0&&sc.pg!=null&&sc.pg!==-1)?{g:sc.pg,n:sc.pn,co:!!sc.pco,rb:sc.prb||null}:null;
+  const isLabGov0=!hy&&(alb||P0.g===0||(ls&&isDlpG(P0.g)))&&!(info.pt&&info.pt.co&&info.pt.g===1);
+  const allLabThrough=isLabGov0&&plan.length>0&&plan.every(p=>(p.g===0||(ls&&isDlpG(p.g)))&&(!p.pt||!p.pt.co||p.pt.g!==1)&&p.els.every(e=>(!e.sc||e.sc.g===0||(ls&&isDlpG(e.sc.g)))&&(!e.subs||e.subs.every(sb=>!sb.sc||sb.sc.g===0||(ls&&isDlpG(sb.sc.g))))));
+  let repInfo=null;
+  if(allLabThrough){
+    const lastPM=plan[plan.length-1],lastEl=lastPM.els[lastPM.els.length-1];
+    let lastTermYr=E.getFullYear();
+    for(let pi=plan.length-1;pi>=0&&lastTermYr===E.getFullYear();pi--){const elY=plan[pi].els.slice().reverse().find(x=>x.y!=null);if(elY)lastTermYr=elY.y;}
+    const termSt=new Date(lastTermYr,E.getMonth(),E.getDate());
+    const winSt=lastPM.start>termSt?lastPM.start:termSt;
+    const midYr=Math.min(HORIZON.getFullYear(),Math.max(winSt.getFullYear()+1,Math.round((winSt.getFullYear()+HORIZON.getFullYear())/2)));
+    const cand1=new Date(midYr,0,26),cand2=new Date(HORIZON.getFullYear(),0,26);
+    const minOk=addD(winSt,14),maxOk=addD(HORIZON,-7);
+    const repDate=(cand1>=minOk&&cand1<=maxOk)?cand1:((cand2>=minOk&&cand2<=maxOk)?cand2:addD(winSt,Math.max(14,Math.floor((HORIZON-winSt)/(2*864e5)))));
+    const repYr=repDate.getFullYear();
+    const REP_PRES=[
+      {name:'Malcolm Turnbull',img:'assets/img/members/malcolm-turnbull-commons.jpg',wp:'Malcolm_Turnbull'},
+      {name:'Julia Gillard',img:'assets/img/members/julia-gillard.jpg',wp:'Julia_Gillard'},
+      {name:'Bill Shorten',img:'assets/img/members/bill-shorten.jpg',wp:'Bill_Shorten'},
+      {name:'Penny Wong',img:'assets/img/members/sen-penny-wong.jpg',wp:'Penny_Wong'},
+      {name:'Cathy McGowan',img:'assets/img/members/cathy-mcgowan.jpg',wp:'Cathy_McGowan_(politician)'},
+      {name:'Julie Bishop',img:'assets/img/members/julie-bishop.jpg',wp:'Julie_Bishop'},
+      {name:'Wayne Swan',img:'assets/img/members/wayne-swan.jpg',wp:'Wayne_Swan'},
+      {name:'Sue Lines',img:'assets/img/members/sen-sue-lines.jpg',wp:'Sue_Lines'},
+      {name:'Milton Dick',img:'assets/img/members/milton-dick.jpg',wp:'Milton_Dick'}
+    ];
+    const usedInRun=new Set(['Anthony Albanese',...used]);
+    plan.forEach(p=>{usedInRun.add(p.name);if(p.dep&&p.dep.name)usedInRun.add(p.dep.name);(p.els||[]).forEach(e=>{if(e.dep&&e.dep.name)usedInRun.add(e.dep.name);(e.subs||[]).forEach(sb=>{if(sb.dep&&sb.dep.name)usedInRun.add(sb.dep.name);});});});
+    const presPool=REP_PRES.filter(c=>!usedInRun.has(c.name));
+    const pres=(presPool.length?presPool:REP_PRES)[hash('rep_pres|'+run+'|'+(lastPM.name||''))%(presPool.length||REP_PRES.length)];
+    const lastSub=(lastEl.subs&&lastEl.subs.length)?lastEl.subs[lastEl.subs.length-1]:null;
+    const repSub={_rep:true};
+    if(lastSub){
+      if(lastSub.g!==undefined)repSub.g=lastSub.g;
+      if(lastSub.rb!==undefined)repSub.rb=lastSub.rb;
+      if(lastSub.dep!==undefined)repSub.dep=lastSub.dep;
+      if(lastSub.sc)repSub.ex=exOf(lastSub.sc);
+      else if(lastSub.ex!==undefined)repSub.ex=lastSub.ex;
+    }
+    lastEl.subs=(lastEl.subs||[]).concat([repSub]);
+    repInfo={date:repDate,yr:repYr,pres};
+  }
   const initSplit=!!info.split;
   const pKey=(g,nat,ex,rb,sp)=>partyCells(g,nat,1,ex,sp,rb);
   const albPartySlots=[
@@ -1780,7 +1824,7 @@ window.pmListHTML=function(info){
   if(left)a1=a1.replace('>Incumbent<','>'+fmtD(left)+'<');
   a1=a1.replace(/<td rowspan="\d+"><span>4<\/span>.*?<\/td>/,`<td rowspan="${R3}">${dur(albStart,left||HORIZON)}</td>`);
   const planTotalRows=plan.reduce((n,p)=>n+p.els.reduce((m,e)=>m+rowsInE(e),0),0);
-  const charlesSpan=(R3-1)+planTotalRows;
+  const charlesSpan=(R3-1)+planTotalRows-(repInfo?1:0);
   const albOpp=alb?oppForEl(P0.g,plan.alb.s28.tot,plan.alb.s28.pg,E.getFullYear(),'x28',true,P0.name):null;
   {
     const setOppRng=(o,sDt,endLbl,outTxt,wonTerm)=>{
@@ -1826,7 +1870,7 @@ window.pmListHTML=function(info){
   }
   const albFlt=[(pre||(alb&&left))?'spill':'',(hasAlbSplit48||(alb&&plan.alb.s28&&(plan.alb.s28.tot<76||(plan.alb.s28.pn&&!plan.alb.s28.pco))))?'minority':'',(albOpp&&albOpp.g>=2)?'thirdopp':''].filter(Boolean).join(' ');
   const tagTr=(h,t)=>t?h.replace(/<tr([^>]*)>/g,`<tr$1 data-pmf="${t}">`):h;
-  let albRows=tagTr(a1+a2.replace(/<td>(<a[^>]*>Charles III<\/a>.*?)<\/td>/,`<td rowspan="${charlesSpan}"><span class="mw-default-size dp"><a href="${WP}Charles_III" class="mw-file-description"><img class="mw-file-element mw-file-upright" src="assets/img/members/charles-iii.jpg" width="70" height="93" style="--mw-file-upright: 0.4;object-fit:cover"></a></span><br>$1</td>`),albFlt);
+  let albRows=tagTr(a1+a2.replace(/<td>(<a[^>]*>Charles III<\/a>.*?)<\/td>/,(m,c1)=>`<td rowspan="${charlesSpan}"><span class="mw-default-size dp"><a href="${WP}Charles_III" class="mw-file-description"><img class="mw-file-element mw-file-upright" src="assets/img/members/charles-iii.jpg" width="70" height="93" style="--mw-file-upright: 0.4;object-fit:cover"></a></span><br>${repInfo?c1.replace('r. 2022–present',`r. 2022–${repInfo.yr}`):c1}</td>`),albFlt);
   if(hasAlbSplit48){
     albRows+=`<tr${albFlt?` data-pmf="${albFlt}"`:''}>${albPartyHtml[2]}${seatsCell(split48Sc,0)}${depCellAt(2)}</tr>`;
   }
@@ -1890,7 +1934,9 @@ window.pmListHTML=function(info){
   }
   // Elizabeth II spans Turnbull, Morrison and Albanese's first row (7 rows)
   const t1=tagTr(t1x.replace(/<\/tr>\s*$/,'<td rowspan="7"><span class="mw-default-size dp"><a href="'+WP+'Elizabeth_II" class="mw-file-description"><img class="mw-file-element mw-file-upright" src="assets/img/members/elizabeth-ii.jpg" width="70" height="93" style="--mw-file-upright: 0.4;object-fit:cover"></a></span><br><a href="'+WP+'Elizabeth_II">Elizabeth II</a><sup class="mw-ref reference"><a class="mw-selflink-fragment" href="#cite_note-35"><span class="mw-reflink-text"><span class="cite-bracket">[</span>g<span class="cite-bracket">]</span></span></a></sup><br><span style="font-size: 85%;">r. 1952–2022</span></td></tr>'),'spill');
-  const body=t1+tagTr(t2x,'spill')+tagTr(m1x,'spill')+m2x+albRows.replace(/^/,'')+plan.map((p,i)=>{const np=plan[i+1],ne=np&&np.els[0],nEl=ne&&ne.y==null?rowsInE(ne):0,nSc=ne&&ne.y==null&&!ne.ownSc?leadNoSubSc(ne):0;return pmRows(p,p.els[0].y==null,nEl,split,nSc);}).join('');
+  const repNote=repInfo?addNote(`Australian Republic proclaimed on ${fmtD(repInfo.date)} following a successful constitutional referendum abolishing the monarchy; ${repInfo.pres.name} took office as inaugural President.`):'';
+  const repTd=repInfo?`<td><span class="mw-default-size dp"><a href="${WP+repInfo.pres.wp}" class="mw-file-description"><img class="mw-file-element mw-file-upright" src="${repInfo.pres.img}" width="70" height="93" style="--mw-file-upright: 0.4;object-fit:cover"></a></span><br>${a(WP+repInfo.pres.wp,repInfo.pres.name)}${repNote}<br><span style="font-size: 85%;"><i>President</i><br>t. ${repInfo.yr}–present</span></td>`:'';
+  const body=t1+tagTr(t2x,'spill')+tagTr(m1x,'spill')+m2x+albRows.replace(/^/,'')+plan.map((p,i)=>{const np=plan[i+1],ne=np&&np.els[0],nEl=ne&&ne.y==null?rowsInE(ne):0,nSc=ne&&ne.y==null&&!ne.ownSc?leadNoSubSc(ne):0;return pmRows(p,p.els[0].y==null,nEl,split,nSc,i===plan.length-1?repTd:'');}).join('');
   const allPMs=(alb?[{name:'Anthony Albanese',g:0,rebrand:ls&&!united?'plp':(ls?'ulp':null),start:albStart,end:left,asof:HORIZON}]:[{name:'Anthony Albanese',g:0,start:albStart,end:left}]).concat(plan);
   const elCount=1+plan.reduce((n,p)=>n+p.els.filter(e=>e.y!=null).length,0);
   const durs=(alb?allPMs:plan).map(p=>({name:p.name,ms:(p.end||p.asof||HORIZON)-p.start})).filter(x=>x.ms>0).sort((a,b)=>a.ms-b.ms);
@@ -1968,6 +2014,7 @@ window.pmListHTML=function(info){
   if(plan.some(p=>p.els.some(e=>e.dd)))tags.push('Double dissolution');
   if(plan.some(p=>p.els.some(e=>e.sc&&e.sc.pg>=0&&e.sc.pco&&((e.sc.g===0&&e.sc.pg===1)||(e.sc.g===1&&e.sc.pg===0)))))tags.push('Grand coalition');
   if(thirdOppSet.size)tags.push('Third-party opposition');
+  if(repInfo)tags.push(`Australian Republic (${repInfo.yr})`);
   const fltHtml=`<div class="pmflt" role="group" aria-label="Highlight prime ministers"><span class="pmflt-lbl">Highlight:</span><button type="button" data-pmflt="all" aria-pressed="true">All</button><button type="button" data-pmflt="spill" aria-pressed="false">Spills &amp; Retirements</button><button type="button" data-pmflt="lostseat" aria-pressed="false">Seat Losses</button><button type="button" data-pmflt="minority" aria-pressed="false">Minority / Hung</button><button type="button" data-pmflt="third" aria-pressed="false">Third-Party</button><button type="button" data-pmflt="thirdopp" aria-pressed="false">Third-Party Opp</button></div>`;
   const oppSumStr=oppSet.size?` · ${oppSet.size} opposition leader${oppSet.size===1?'':'s'}${topOpp?` (longest: ${topOpp.name}, ${fmtSpan(topOpp.ms)})`:''}`:'';
   const sumHtml=`<div class="pmsum"><strong class="pmsum-hd">${eraTitle} (${y0}–${yH})</strong>${allPMs.length} prime ministers · ${elCount} election${elCount===1?'':'s'}${durs.length?` · Shortest term: ${durs[0].name} (${fmtSpan(durs[0].ms)}) · Longest: ${durs[durs.length-1].name} (${fmtSpan(durs[durs.length-1].ms)})`:''}${oppSumStr}${tags.map(t=>`<span class="pmtag">${t}</span>`).join('')}${tlHtml}</div>`;
@@ -2013,7 +2060,8 @@ window.pmListHTML=function(info){
       recHtml=`<details class="pmrec"><summary>Simulator records (across ${rec.runs} run${rec.runs===1?'':'s'})</summary><div class="pmrec-body">${rSec('Prime Ministers',pmItems)}${rSec('Governments',govItems)}${rSec('Opposition',oppItems)}</div></details>`;
     }
   }catch(e){}
-  return `<section class="pmlist" id="pmlist"><div class="pmhead"><h2 class="pmh"><span>List of prime ministers</span></h2><div class="pmacts">${!hy?'<button type="button" class="pmdl" data-pmreroll>Re-roll timeline</button>':''}<button type="button" class="pmdl" data-pmdl>Download list</button></div></div>${fltHtml}<div class="pmscroll"><table class="wikitable pmt"><tbody>${PML.head}${PML.head2}${body}</tbody></table></div>${sumHtml}${notesHtml}${recHtml}</section>`;};
+  const tblHead=repInfo?PML.head.replace('Monarch(s)','Monarch /<br>Head of state'):PML.head;
+  return `<section class="pmlist" id="pmlist"><div class="pmhead"><h2 class="pmh"><span>List of prime ministers</span></h2><div class="pmacts">${!hy?'<button type="button" class="pmdl" data-pmreroll>Re-roll timeline</button>':''}<button type="button" class="pmdl" data-pmdl>Download list</button></div></div>${fltHtml}<div class="pmscroll"><table class="wikitable pmt"><tbody>${tblHead}${PML.head2}${body}</tbody></table></div>${sumHtml}${notesHtml}${recHtml}</section>`;};
 
 // "Download list": the whole table (+ summary & footnotes) as one PNG, like "Download infobox"
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-pmdl]');if(!b)return;
