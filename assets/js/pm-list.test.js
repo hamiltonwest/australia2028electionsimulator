@@ -1728,9 +1728,9 @@ test('Labor staying in power throughout abolishes the monarchy and proclaims a r
   assert.match(coaHtml, /r\. 2022–present/);
 });
 
-test('Interactive Ministry cabinets, Deputy Opp Leaders, C&S House tags, and constitutional footnotes', () => {
+test('Interactive Ministry cabinets, C&S House tags, and constitutional footnotes', () => {
   const { ctx, render } = loadContext();
-  let sawCab = false, sawDepOpp = false, sawCSParl = false, sawConstNote = false;
+  let sawCab = false, sawCSParl = false, sawConstNote = false;
   for (let seed = 1; seed <= 200; seed++) {
     ctx.RUNNO = seed;
     const isMin = seed % 2 === 0;
@@ -1763,13 +1763,12 @@ test('Interactive Ministry cabinets, Deputy Opp Leaders, C&S House tags, and con
     const opps = html.match(/data-opp="([^"]+)"/g) || [];
     for (const attr of opps) {
       const opp = JSON.parse(attr.slice(10, -1).replace(/&quot;/g, '"'));
-      if (opp.dl && opp.dl.l) sawDepOpp = true;
+      assert.equal(opp.dl, undefined, 'expected no Deputy Opposition Leader in opposition popup');
       if (Array.isArray(opp.parl) && opp.parl.some(p => p[3] === 1)) sawCSParl = true;
     }
     if (/High Court Section 44 ruling|Speaker exercised a casting vote|Republic referendum failed/.test(html)) sawConstNote = true;
   }
   assert.ok(sawCab, 'expected simulated .pmmin cabinet popovers');
-  assert.ok(sawDepOpp, 'expected Deputy Opposition Leader (dl) metadata');
   assert.ok(sawCSParl, 'expected c&s marker inside House parl breakdown on minority governments');
   assert.ok(sawConstNote, 'expected rare constitutional/parliamentary milestone footnotes across 200 runs');
 });
