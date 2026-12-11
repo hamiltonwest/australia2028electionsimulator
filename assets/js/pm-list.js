@@ -2070,11 +2070,13 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-pm
   try{
     const rootCS=getComputedStyle(document.documentElement),plain=v=>{let n=0;while(v&&/var\(/.test(v)&&n++<5)v=v.replace(/var\((--[\w-]+)(?:,([^)]*))?\)/g,(m,k,d)=>rootCS.getPropertyValue(k).trim()||(d||'').trim());return v;};
     let css='';for(const sh of document.styleSheets){let rules;try{rules=sh.cssRules;}catch(e){continue;}
-      const walk=rs=>{for(const r of rs){if(r.type!==1)continue;if(r.selectorText&&/pmlist|\.pmt|wikitable|pmbar|pmico|pmflag|pmsum|pmtl|pmtag|pmnotes|mw-default-size|\.dp\b/.test(r.selectorText)&&!/position:\s*fixed/.test(r.cssText))css+=r.cssText+'\n';}};walk(rules);}
+      const walk=rs=>{for(const r of rs){if(r.type!==1)continue;if(r.selectorText&&/pmlist|pmshot|\.pmt|wikitable|pmbar|pmico|pmflag|pmsum|pmtl|pmtag|pmnotes|pmpres|mw-default-size|\.dp\b/.test(r.selectorText)&&!/position:\s*fixed/.test(r.cssText))css+=r.cssText+'\n';}};walk(rules);}
     const clone=src.cloneNode(true);
+    clone.querySelectorAll('svg.pmbar').forEach(sv=>{sv.setAttribute('width','150');sv.setAttribute('height','50');sv.style.cssText='display:block;width:150px;min-width:150px;max-width:150px;height:50px;margin:0 auto 2px;overflow:visible';});
     clone.querySelectorAll('th[style*="background:"]').forEach(th=>{th.style.width='5px';th.style.minWidth='5px';th.style.maxWidth='5px';th.style.padding='0';});
     const os=[...src.querySelectorAll('svg *')],cs=[...clone.querySelectorAll('svg *')];
     os.forEach((e,k)=>{const c=cs[k];if(!c)return;const st=getComputedStyle(e);['fill','stroke','stroke-width','opacity','fill-opacity'].forEach(p=>{let v=st.getPropertyValue(p);if(!v||/var\(/.test(v))v=plain(e.getAttribute(p)||v);if(v)c.setAttribute(p,v);});c.removeAttribute('style');c.removeAttribute('class');});
+    clone.querySelectorAll('.pmopp').forEach(el=>el.remove());
     clone.querySelectorAll('[style*="var("]').forEach(e=>e.setAttribute('style',plain(e.getAttribute('style'))));
     const toData=async(u,orig)=>{
       if(orig&&orig.complete&&orig.naturalWidth>0&&!/\.svg(\?|$)/i.test(u)){
@@ -2087,17 +2089,17 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-pm
     await Promise.all(cloneImgs.map(async(im,idx)=>{im.removeAttribute('loading');im.decoding='sync';try{im.setAttribute('src',await toData(im.currentSrc||im.getAttribute('src'),origImgs[idx]));}catch(e){}}));
     clone.querySelectorAll('a').forEach(a=>a.removeAttribute('href'));clone.querySelectorAll('[title]').forEach(e=>e.removeAttribute('title'));
     css=plain(css);
-    const wrap=document.createElement('div');wrap.className='pmlist pmshot';wrap.style.cssText='position:static;display:inline-block;background:#fff;padding:14px;box-shadow:none;transform:none;visibility:visible;overflow:visible;width:auto;margin:0;color:#202122;font:14px/1.6 sans-serif';
+    const wrap=document.createElement('div');wrap.className='pmlist pmshot';wrap.style.cssText='position:static;display:inline-block;box-sizing:border-box;background:#fff;padding:14px 14px 18px;box-shadow:none;transform:none;visibility:visible;overflow:visible;width:auto;margin:0;color:#202122;font:14px/1.6 Arial,Helvetica,sans-serif';
     const h=document.createElement('h2');h.className='pmh';h.innerHTML='<span>List of prime ministers</span>';wrap.append(h,clone);
     const sumEl=sec.querySelector('.pmsum'),notesEl=sec.querySelector('.pmnotes');
     if(sumEl){const sc=sumEl.cloneNode(true);sc.querySelectorAll('a').forEach(a=>a.removeAttribute('href'));wrap.appendChild(sc);}
     if(notesEl){const nc=notesEl.cloneNode(true);nc.querySelectorAll('a').forEach(a=>a.removeAttribute('href'));wrap.appendChild(nc);}
-    const host=document.createElement('div');host.style.cssText='position:fixed;left:-99999px;top:0';const sh=host.attachShadow({mode:'open'});const st=document.createElement('style');st.textContent=css;sh.append(st,wrap);document.body.appendChild(host);
+    const host=document.createElement('div');host.style.cssText='position:fixed;left:-99999px;top:0;width:4000px;pointer-events:none';const sh=host.attachShadow({mode:'open'});const st=document.createElement('style');st.textContent=css;sh.append(st,wrap);document.body.appendChild(host);
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
     const tblW=Math.ceil(clone.getBoundingClientRect().width);
     if(tblW>0)wrap.style.maxWidth=(tblW+28)+'px';
     await new Promise(r=>requestAnimationFrame(r));
-    const rc=wrap.getBoundingClientRect(),W=Math.ceil(rc.width),H=Math.ceil(rc.height);host.remove();
+    const rc=wrap.getBoundingClientRect(),W=Math.ceil(rc.width),H=Math.ceil(rc.height)+20;host.remove();
     const xml=new XMLSerializer().serializeToString(wrap);
     const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>${css.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</style>${xml}</div></foreignObject></svg>`;
     const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});
