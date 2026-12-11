@@ -1640,6 +1640,17 @@ test('Hostile-Senate double dissolutions, non-consecutive comeback PMs, and all-
     if (/Double dissolution election called to resolve Senate deadlock\./.test(html)) sawSenDD = true;
     if (/Returned for a non-consecutive term as Prime Minister\./.test(html)) sawComeback = true;
     if (/<details class="pmrec"><summary>Simulator records \(across \d+ runs?\)<\/summary>/.test(html)) sawRec = true;
+    if (seed === 1) {
+      assert.match(html, /data-pmoppcol/);
+      const mOpp = html.match(/data-opp="([^"]+)"/g) || [];
+      assert.ok(mOpp.length >= 2, 'expected opposition pills');
+      for (const attr of mOpp) {
+        const obj = JSON.parse(attr.slice(10, -1).replace(/&quot;/g, '"'));
+        assert.ok(obj.why, 'expected opposition initial reason (why)');
+        assert.ok(obj.out, 'expected opposition term outcome (out)');
+        assert.ok(Array.isArray(obj.parl) && obj.parl.reduce((a, b) => a + b[1], 0) === 150, 'expected 150-seat House breakdown');
+      }
+    }
   }
   assert.ok(sawNoNumeral, 'expected single-cabinet PMs to omit Roman numeral');
   assert.ok(sawSenDD, 'expected hostile-Senate double dissolution across 320 majority runs');
