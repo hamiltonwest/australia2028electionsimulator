@@ -1862,3 +1862,56 @@ test('Pre-2028 ministries, consecutive minister retention, rising/backbench weig
   for (const lbl of preList) assert.ok(hy25Mins.includes(lbl), `expected historical 2025 recreation to include ${lbl} cabinet popover`);
 });
 
+test('Rebranded party wins sync previous term opposition popup with winning leader and party switch', () => {
+  const { ctx, render } = loadContext();
+  const rebrands = ['Liberal National', 'United Australia', 'Conservatives', 'New Labor', 'Social Democratic', 'Progressive Labor', 'Australian Democrats'];
+  let wonChecks = 0, rebrandWins = 0;
+  for (let seed = 1; seed <= 200; seed++) {
+    ctx.RUNNO = seed;
+    const isLab = seed % 2 === 0;
+    const html = render({
+      name: isLab ? 'Anthony Albanese' : 'Angus Taylor',
+      real: true,
+      g: isLab ? 0 : 1,
+      nat: false,
+      seat: isLab ? 'Grayndler' : 'Hume',
+      st: 'NSW',
+      chamber: 'mp',
+      date: new Date(2028, 4, 20),
+      historicalYear: 0,
+      split: false,
+      counts: isLab ? [86, 48, 3, 2, 11] : [54, 80, 3, 2, 11],
+      pt: null,
+      dep: isLab ? 'Richard Marles' : 'David Littleproud',
+    });
+    const rows = [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].map(m => m[1]);
+    const elRows = [];
+    for (const r of rows) {
+      const oM = r.match(/data-opp="([^"]+)"/), mM = r.match(/data-min="([^"]+)"/);
+      if (oM || mM) elRows.push({ opp: oM ? JSON.parse(oM[1].replace(/&quot;/g, '"')) : null, min: mM ? JSON.parse(mM[1].replace(/&quot;/g, '"')) : null });
+    }
+    for (let i = 0; i < elRows.length; i++) {
+      const opp = elRows[i].opp;
+      if (!opp || !/^Won \d{4} election/.test(opp.out || '')) continue;
+      let nextMin = null;
+      for (let j = i + 1; j < elRows.length; j++) {
+        if (elRows[j].opp && elRows[j].min) { nextMin = elRows[j].min; break; }
+      }
+      if (!nextMin) continue;
+      wonChecks++;
+      const finalOppLdr = (opp.chg && opp.chg.length) ? opp.chg[opp.chg.length - 1].l : opp.l;
+      assert.equal(finalOppLdr, nextMin.pm, `seed=${seed} opp final leader ${finalOppLdr} !== winning PM ${nextMin.pm}`);
+      const reb = rebrands.find(rb => nextMin.pt.includes(rb));
+      if (reb) {
+        rebrandWins++;
+        assert.ok(opp.n.includes(reb), `seed=${seed} expected previous opp party "${opp.n}" to show "${reb}"`);
+        const priorOrCurOpps = elRows.slice(0, i + 1).map(x => x.opp).filter(Boolean);
+        assert.ok(priorOrCurOpps.some(o => /Switched from/.test(o.co || '') || (o.chg && o.chg.some(c => /Switched to|Liberal National|United Australia|Conservatives|New Labor|Social Democratic|Progressive Labor|Australian Democrats|National/.test(c.tag || '')))), `seed=${seed} expected switch note/tag in opposition history for ${reb}`);
+      }
+    }
+  }
+  assert.ok(wonChecks >= 200, `expected >=200 winning opposition transitions, got ${wonChecks}`);
+  assert.ok(rebrandWins >= 10, `expected >=10 rebranded party wins across 200 seeds, got ${rebrandWins}`);
+});
+
+
