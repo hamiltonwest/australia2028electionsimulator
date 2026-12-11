@@ -1916,6 +1916,9 @@ window.pmListHTML=function(info){
   }
   const ngSet=new Set(NEXTGEN.map(x=>x[0]));
   const cabPriorPMs=new Set(['Anthony Albanese']);
+  const removedLeaders=new Set();
+  let prevMeta={g:0,co:[-1],dp:'Richard Marles',rb:null};
+  const cabBloc=(g,rb)=>(g===1||isNatG(g))?1:((g===0&&!ls)||rb==='ulp')?0:g;
   const cabinetFor=(pmNm,pmG,pmNat,pmRb,ptObj,depNm,yr,mnLabel,scObj,rngTxt,priorSet,prevCab)=>{
     const rowSplit=(scObj&&scObj.split!==undefined)?!!scObj.split:!!split;
     const isCoaRbNow=isCoaRb(pmRb);
@@ -1923,6 +1926,15 @@ window.pmListHTML=function(info){
     const isNatCoalition=isInternalCoa&&!!pmNat;
     const isLibCoalition=isInternalCoa&&!pmNat;
     const extCoPg=(scObj&&scObj.pco!==undefined)?((scObj.pco&&scObj.pg>=0&&scObj.pg!==pmG)?scObj.pg:-1):((ptObj&&ptObj.co&&ptObj.g>=0&&ptObj.g!==pmG)?ptObj.g:-1);
+    const curCo=[extCoPg,isInternalCoa?natG:-1];
+    const curBloc=cabBloc(pmG,pmRb);
+    const sameSide=cabBloc(prevMeta.g,prevMeta.rb)===curBloc||prevMeta.co.some(cg=>cg>=0&&cabBloc(cg,null)===curBloc)||curCo.some(cg=>cg>=0&&cabBloc(cg,null)===cabBloc(prevMeta.g,prevMeta.rb));
+    if(sameSide){
+      if(prevMeta.dp&&prevMeta.dp!=='—'&&prevMeta.dp!==pmNm&&prevMeta.dp!==depNm)removedLeaders.add(prevMeta.dp);
+    }else{
+      removedLeaders.clear();
+    }
+    prevMeta={g:pmG,co:curCo,dp:depNm||'—',rb:pmRb||null};
     const parts=[isNatCoalition?'National':((pmG===1&&!pmNat&&!pmRb)?'Liberal':oppPartyName(pmG,pmRb))];
     if(isNatCoalition)parts.push('Liberal');
     else if(isLibCoalition)parts.push('National');
@@ -1946,7 +1958,7 @@ window.pmListHTML=function(info){
       const rb=rbForG(tg);
       const h=hash('cab|'+run+'|'+pmNm+'|'+mnLabel+'|'+role);
       const h2=hash('cab2|'+run+'|'+pmNm+'|'+mnLabel+'|'+role);
-      const okBase=nm=>nm&&nm!=='—'&&!taken.has(nm)&&!BLOCKED.has(nm)&&(!priorSet||!priorSet.has(nm))&&!(tg===3&&info.hansonRetired&&nm==='Pauline Hanson')&&!((tg===1||isNatG(tg)||natOnly)&&nm==='Barnaby Joyce'&&info.natLeader!=='Barnaby Joyce')&&(!ls||rb==='ulp'||!(tg===0||isDlpG(tg))||laborSideOk(nm,tg,rb));
+      const okBase=nm=>nm&&nm!=='—'&&!taken.has(nm)&&!BLOCKED.has(nm)&&(!priorSet||!priorSet.has(nm))&&!removedLeaders.has(nm)&&!(tg===3&&info.hansonRetired&&nm==='Pauline Hanson')&&!((tg===1||isNatG(tg)||natOnly)&&nm==='Barnaby Joyce'&&info.natLeader!=='Barnaby Joyce')&&(!ls||rb==='ulp'||!(tg===0||isDlpG(tg))||laborSideOk(nm,tg,rb));
       const ldrMatch=x=>{
         if(libOnly)return gOfP(x.party)===1&&x.party!=='Nationals';
         if(natOnly)return x.party==='Nationals';
@@ -2000,7 +2012,13 @@ window.pmListHTML=function(info){
         seats.filter(seatMatch).forEach(s=>addC({name:seatMem(s),seat:s.n,st:s.st,chamber:'mp',nat:!!s.nr}));
       }
       const all=[...seenC.values()];
-      let pool=all.filter(x=>!lost28.has(x.name));
+      const marginLost=nm=>{
+        if(yr<=E.getFullYear()||!scObj||scObj.y==null||scObj.chg==null||scObj.chg>-8)return false;
+        const s=seats.find(x=>seatMem(x)===nm);if(!s)return false;
+        const mg=s.inc==='ALP'?(s.b2||0.5):s.inc==='LNP'?(1-(s.b2||0.5)):0.55;
+        return mg<0.525&&(hash('mlost|'+run+'|'+yr+'|'+nm)%100)<55;
+      };
+      let pool=all.filter(x=>!lost28.has(x.name)&&!marginLost(x.name));
       if(yr>=2034&&((h>>>24)%100)<7){
         const retL=all.filter(x=>lost28.has(x.name)&&ageOK(x.name,yr));
         if(retL.length)pool=pool.concat(retL);
@@ -2020,15 +2038,19 @@ window.pmListHTML=function(info){
         if(mps.length)pool=mps;
       }
       const prevRows=(prevCab&&Array.isArray(prevCab.rows))?prevCab.rows:[];
+      let exclName=null;
       if(prevRows.length){
         const samePM=prevCab.pm===pmNm;
-        const retSameP=samePM?72:56,retShiftP=samePM?38:28;
+        const retSameP=samePM?95:85,retShiftP=samePM?88:75;
         const hRet=hash('cabret|'+run+'|'+pmNm+'|'+mnLabel+'|'+role);
         const exact=prevRows.find(r=>r[0]===role&&pool.some(x=>x.name===r[1]));
-        if(exact&&(hRet%100)<retSameP){
-          const ch=pool.find(x=>x.name===exact[1]);
-          taken.add(ch.name);
-          return hasPartner?[role,ch.name,oppSeatFmt(ch,ch.name,tg),tagFor(ch,tg,rb,natOnly,libOnly)]:[role,ch.name,oppSeatFmt(ch,ch.name,tg)];
+        if(exact){
+          if((hRet%100)<retSameP){
+            const ch=pool.find(x=>x.name===exact[1]);
+            taken.add(ch.name);
+            return hasPartner?[role,ch.name,oppSeatFmt(ch,ch.name,tg),tagFor(ch,tg,rb,natOnly,libOnly)]:[role,ch.name,oppSeatFmt(ch,ch.name,tg)];
+          }
+          exclName=exact[1];
         }
         const shifted=prevRows.filter(r=>r[0]!==role&&!laterExact.has(r[0])&&pool.some(x=>x.name===r[1]));
         if(shifted.length&&((hRet>>>8)%100)<retShiftP){
@@ -2038,12 +2060,14 @@ window.pmListHTML=function(info){
           return hasPartner?[role,ch.name,oppSeatFmt(ch,ch.name,tg),tagFor(ch,tg,rb,natOnly,libOnly)]:[role,ch.name,oppSeatFmt(ch,ch.name,tg)];
         }
       }
-      const fbPool=pool.filter(x=>FB.has(x.name));
-      const ngPool=pool.filter(x=>!FB.has(x.name)&&ngSet.has(x.name));
-      const bbPool=pool.filter(x=>!FB.has(x.name)&&!ngSet.has(x.name));
-      const wFB=yr<2031?30:18,wNG=yr<2031?40:46,wBB=yr<2031?30:36;
+      const freshSub=exclName?pool.filter(x=>x.name!==exclName):pool;
+      const tierBase=freshSub.length?freshSub:pool;
+      const fbPool=tierBase.filter(x=>FB.has(x.name));
+      const ngPool=tierBase.filter(x=>!FB.has(x.name)&&ngSet.has(x.name));
+      const bbPool=tierBase.filter(x=>!FB.has(x.name)&&!ngSet.has(x.name));
+      const wFB=yr<2031?20:10,wNG=yr<2031?45:50,wBB=yr<2031?35:40;
       const tiers=[[fbPool,wFB],[ngPool,wNG],[bbPool,wBB]].filter(([arr])=>arr.length>0);
-      let chosenTier=pool;
+      let chosenTier=tierBase;
       if(tiers.length){
         const totW=tiers.reduce((s,x)=>s+x[1],0);
         let target=((h%1000)/1000)*totW;

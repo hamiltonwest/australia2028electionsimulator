@@ -1813,6 +1813,9 @@ test('Pre-2028 ministries, consecutive minister retention, rising/backbench weig
       const yr0 = yrM ? +yrM[0] : 2031;
       const prevNames = new Set(prev.rows.map(r => r[1]));
       const sameSide = (/Labor/.test(prev.pt) && /Labor/.test(cur.pt)) || (/Liberal|National|Coalition|United Australia|Conservatives/.test(prev.pt) && /Liberal|National|Coalition|United Australia|Conservatives/.test(cur.pt));
+      if (sameSide && prev.dp && prev.dp !== '—' && prev.dp !== cur.pm && prev.dp !== cur.dp) {
+        assert.ok(!cur.rows.some(r => r[1] === prev.dp), `removed Deputy PM ${prev.dp} must not appear in ${cur.mn} cabinet`);
+      }
       for (const [, nm] of cur.rows) {
         assert.ok(!['Josh Frydenberg', 'Malcolm Turnbull', 'Robbie Katter', 'Jordon Steele-John', 'Anthony Albanese'].includes(nm), `unexpected non-parliamentary/blocked cabinet minister ${nm} in ${cur.mn}`);
         if (yr0 === 2028) assert.ok(!lost.includes(nm), `2028 loser ${nm} must not appear in ${cur.mn}`);
@@ -1830,8 +1833,8 @@ test('Pre-2028 ministries, consecutive minister retention, rising/backbench weig
       }
     }
   }
-  assert.ok(retTotal > 100 && retHits / retTotal >= 0.45, `expected strong retention across consecutive same-side ministries, got ${retHits}/${retTotal}`);
-  assert.ok(totalFresh > 100 && nonFbPicks / totalFresh >= 0.60, `expected >60% rising MPs/backbenchers among fresh cabinet picks, got ${nonFbPicks}/${totalFresh}`);
+  assert.ok(retTotal > 100 && retHits / retTotal >= 0.75, `expected high retention (>=75%) across consecutive same-side ministries, got ${retHits}/${retTotal}`);
+  assert.ok(totalFresh > 100 && nonFbPicks / totalFresh >= 0.75, `expected >=75% rising MPs/backbenchers among fresh cabinet picks, got ${nonFbPicks}/${totalFresh}`);
 
   // External coalition partners (Liberal + One Nation, Greens + CSA, historical 2025)
   ctx.RUNNO = 7;
