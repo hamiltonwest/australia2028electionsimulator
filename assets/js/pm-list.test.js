@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const path = require('node:path');
 const vm = require('node:vm');
 
 function loadContext() {
@@ -1757,6 +1758,9 @@ test('Interactive Ministry cabinets, C&S House tags, and constitutional footnote
       for (const attr of mins) {
         const cab = JSON.parse(attr.slice(10, -1).replace(/&quot;/g, '"'));
         assert.ok(cab.mn && cab.pm && Array.isArray(cab.rows) && cab.rows.length >= 3, 'expected cabinet portfolios');
+        assert.ok(cab.pmSt, `expected pmSt for ${cab.mn}`);
+        if (cab.dp && cab.dp !== '—') assert.ok(cab.dpSt, `expected dpSt for ${cab.mn}`);
+        if (cab.ico) assert.ok(fs.existsSync(path.join(__dirname, '..', '..', cab.ico)), `missing cabinet icon ${cab.ico}`);
         const names = [cab.pm, cab.dp, ...cab.rows.map(r => r[1])].filter(x => x && x !== '—');
         assert.equal(new Set(names).size, names.length, `duplicate minister in ${cab.mn}: ${names.join(', ')}`);
       }

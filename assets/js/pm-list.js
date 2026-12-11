@@ -70,6 +70,7 @@ const WPT={
   'Stephen Bates':'Stephen_Bates_(politician)'
 };
 const wpu=(n,real)=>real&&n&&n!=='—'?WP+(WPT[n]||encodeURIComponent(n.replace(/ /g,'_'))):HOME;
+const picOf=n=>{if(!n||n==='—')return '';const lead=String(n).split('/')[0].trim();if(lead==='Peter Dutton')return 'assets/img/members/peter-dutton.jpg';if(lead==='Marise Payne'&&typeof PH_F!=='undefined')return PH_F;return (typeof phOf==='function'&&phOf(lead))||'';};
 const PWIKI={
   ALP:'Australian_Labor_Party',PLP:'Australian_Labor_Party',DLP:'Democratic_Labour_Party_(Australia,_1978)',
   COA:'Liberal_Party_of_Australia',LIB:'Liberal_Party_of_Australia',LNP:'Liberal_National_Party_of_Queensland',UAP:'United_Australia_Party',
@@ -202,7 +203,7 @@ function depCells(d,r,splitFlag,partyHtml){const rs=r>1?` rowspan="${r}"`:'';
   const pHtml=partyHtml!==undefined?partyHtml:(!d?`<th${rs} style="background:#e0e0e0;"></th><td${rs}></td>`:partyCells(d.g,d.nat,r,null,splitFlag,d.rebrand));
   return depPersonCells(d,r)+pHtml;}
 // one prime minister's rows. p: {no,name,real,birth,seat,st,chamber,start,end,g,nat,dep,els:[{y,par,sc,g,rb,dep,ownSc,subs}]}
-const oppBadge=o=>{if(!o)return '';const img=(typeof phOf==='function'&&phOf(o.ldr))||'';const chg=Array.isArray(o.chg)&&o.chg.length?o.chg.map(c=>{const ci=(typeof phOf==='function'&&phOf(c.l))||'';return Object.assign({l:c.l,d:c.d},c.rng?{rng:c.rng}:{},ci?{p:ci}:{},c.tag?{tag:c.tag}:{});}):null;const d=JSON.stringify(Object.assign({n:o.name,l:o.ldr||'—',s:o.n,c:o.col||'#54595d'},o.rng?{rng:o.rng}:{},img?{p:img}:{},o.ico?{ico:`assets/img/party-icons/${o.ico}.png`}:{},o.st?{st:o.st}:{},o.dt!=null?{dt:o.dt}:{},o.co?{co:o.co}:{},o.why?{why:o.why}:{},o.out?{out:o.out}:{},o.parl?{parl:o.parl}:{},chg?{chg}:{})).replace(/"/g,'&quot;');const cls=o.g>=2?'pmopp pmopp-3p':'pmopp',st=` style="--oppc:${o.col||'#54595d'}"`;return ` <button type="button" class="${cls}"${st} data-opp="${d}" aria-label="Official Opposition"><span class="pmopp-dot"></span><span class="pmopp-n">${o.n}</span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="4.7" r=".95" fill="currentColor"/><path d="M8 7.1v4.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>`;};
+const oppBadge=o=>{if(!o)return '';const img=picOf(o.ldr);const chg=Array.isArray(o.chg)&&o.chg.length?o.chg.map(c=>{const ci=picOf(c.l);return Object.assign({l:c.l,d:c.d},c.rng?{rng:c.rng}:{},ci?{p:ci}:{},c.tag?{tag:c.tag}:{});}):null;const d=JSON.stringify(Object.assign({n:o.name,l:o.ldr||'—',s:o.n,c:o.col||'#54595d'},o.rng?{rng:o.rng}:{},img?{p:img}:{},o.ico?{ico:`assets/img/party-icons/${o.ico}.png`}:{},o.st?{st:o.st}:{},o.dt!=null?{dt:o.dt}:{},o.co?{co:o.co}:{},o.why?{why:o.why}:{},o.out?{out:o.out}:{},o.parl?{parl:o.parl}:{},chg?{chg}:{})).replace(/"/g,'&quot;');const cls=o.g>=2?'pmopp pmopp-3p':'pmopp',st=` style="--oppc:${o.col||'#54595d'}"`;return ` <button type="button" class="${cls}"${st} data-opp="${d}" aria-label="Official Opposition"><span class="pmopp-dot"></span><span class="pmopp-n">${o.n}</span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="4.7" r=".95" fill="currentColor"/><path d="M8 7.1v4.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>`;};
 function pmRows(p,skipEl,nextElSpan,splitFlag,nextScSpan,endCells){
   const N=p.els.length,rows=[];
   for(let i=0;i<N;i++){
@@ -887,13 +888,13 @@ window.pmListHTML=function(info){
     });
   };
   const preCabDefs=(alb2End,mor1End,mor2End)=>({
-    'Turnbull I':{mn:'Turnbull I',pt:'Liberal + National',c:COL[1],pm:'Malcolm Turnbull',dp:'Warren Truss / Barnaby Joyce',rng:'15 September 2015 – 19 July 2016',rows:[['Treasurer','Scott Morrison','MP for Cook, NSW','Lib'],['Foreign Affairs','Julie Bishop','MP for Curtin, WA','Lib'],['Defence','Marise Payne','Senator for New South Wales','Lib'],['Immigration','Peter Dutton','MP for Dickson, QLD','Lib'],['Infrastructure','Darren Chester','MP for Gippsland, VIC','Nat']]},
-    'Turnbull II':{mn:'Turnbull II',pt:'Liberal + National',c:COL[1],pm:'Malcolm Turnbull',dp:'Barnaby Joyce / Michael McCormack',rng:'19 July 2016 – 24 August 2018',rows:[['Treasurer','Scott Morrison','MP for Cook, NSW','Lib'],['Foreign Affairs','Julie Bishop','MP for Curtin, WA','Lib'],['Defence','Marise Payne','Senator for New South Wales','Lib'],['Home Affairs','Peter Dutton','MP for Dickson, QLD','Lib'],['Resources','Matt Canavan','Senator for Queensland','Nat']]},
-    'Morrison I':{mn:'Morrison I',pt:'Liberal + National',c:COL[1],pm:'Scott Morrison',dp:'Michael McCormack',rng:`24 August 2018 – ${mor1End||'29 May 2019'}`,rows:[['Treasurer','Josh Frydenberg','MP for Kooyong, VIC','Lib'],['Foreign Affairs','Marise Payne','Senator for New South Wales','Lib'],['Defence','Christopher Pyne','MP for Sturt, SA','Lib'],['Home Affairs','Peter Dutton','MP for Dickson, QLD','Lib'],['Resources','Matt Canavan','Senator for Queensland','Nat']]},
-    'Morrison II':{mn:'Morrison II',pt:'Liberal + National',c:COL[1],pm:'Scott Morrison',dp:'Michael McCormack / Barnaby Joyce',rng:`29 May 2019 – ${mor2End||'23 May 2022'}`,rows:[['Treasurer','Josh Frydenberg','MP for Kooyong, VIC','Lib'],['Foreign Affairs','Marise Payne','Senator for New South Wales','Lib'],['Defence','Linda Reynolds','Senator for Western Australia','Lib'],['Home Affairs','Peter Dutton','MP for Dickson, QLD','Lib'],['Agriculture','David Littleproud','MP for Maranoa, QLD','Nat']]},
-    'Morrison III':{mn:'Morrison III',pt:'Liberal + National',c:COL[1],pm:'Scott Morrison',dp:'Barnaby Joyce',rng:`${mor2End||'21 May 2022'} – present`,rows:[['Treasurer','Josh Frydenberg','MP for Kooyong, VIC','Lib'],['Foreign Affairs','Marise Payne','Senator for New South Wales','Lib'],['Defence','Peter Dutton','MP for Dickson, QLD','Lib'],['Home Affairs','Karen Andrews','MP for McPherson, QLD','Lib'],['Agriculture','David Littleproud','MP for Maranoa, QLD','Nat']]},
-    'Albanese I':{mn:'Albanese I',pt:'Labor',c:COL[0],pm:'Anthony Albanese',dp:'Richard Marles',rng:'23 May 2022 – 13 May 2025',rows:[['Treasurer','Jim Chalmers','MP for Rankin, QLD'],['Foreign Affairs','Penny Wong','Senator for South Australia'],['Finance','Katy Gallagher','Senator for Australian Capital Territory'],['Home Affairs',"Clare O'Neil",'MP for Hotham, VIC']]},
-    'Albanese II':{mn:'Albanese II',pt:'Labor',c:COL[0],pm:'Anthony Albanese',dp:'Richard Marles',rng:`13 May 2025 – ${alb2End||'present'}`,rows:[['Treasurer','Jim Chalmers','MP for Rankin, QLD'],['Foreign Affairs','Penny Wong','Senator for South Australia'],['Finance','Katy Gallagher','Senator for Australian Capital Territory'],['Home Affairs','Tony Burke','MP for Watson, NSW']]}
+    'Turnbull I':{mn:'Turnbull I',pt:'Liberal + National',c:COL[1],ico:'assets/img/party-icons/lib.png',pm:'Malcolm Turnbull',pmSt:'MP for Wentworth, NSW',dp:'Warren Truss / Barnaby Joyce',dpSt:'MP for Wide Bay, QLD',rng:'15 September 2015 – 19 July 2016',rows:[['Treasurer','Scott Morrison','MP for Cook, NSW','Lib'],['Foreign Affairs','Julie Bishop','MP for Curtin, WA','Lib'],['Defence','Marise Payne','Senator for New South Wales','Lib'],['Immigration','Peter Dutton','MP for Dickson, QLD','Lib'],['Infrastructure','Darren Chester','MP for Gippsland, VIC','Nat']]},
+    'Turnbull II':{mn:'Turnbull II',pt:'Liberal + National',c:COL[1],ico:'assets/img/party-icons/lib.png',pm:'Malcolm Turnbull',pmSt:'MP for Wentworth, NSW',dp:'Barnaby Joyce / Michael McCormack',dpSt:'MP for New England, NSW',rng:'19 July 2016 – 24 August 2018',rows:[['Treasurer','Scott Morrison','MP for Cook, NSW','Lib'],['Foreign Affairs','Julie Bishop','MP for Curtin, WA','Lib'],['Defence','Marise Payne','Senator for New South Wales','Lib'],['Home Affairs','Peter Dutton','MP for Dickson, QLD','Lib'],['Resources','Matt Canavan','Senator for Queensland','Nat']]},
+    'Morrison I':{mn:'Morrison I',pt:'Liberal + National',c:COL[1],ico:'assets/img/party-icons/lib.png',pm:'Scott Morrison',pmSt:'MP for Cook, NSW',dp:'Michael McCormack',dpSt:'MP for Riverina, NSW',rng:`24 August 2018 – ${mor1End||'29 May 2019'}`,rows:[['Treasurer','Josh Frydenberg','MP for Kooyong, VIC','Lib'],['Foreign Affairs','Marise Payne','Senator for New South Wales','Lib'],['Defence','Christopher Pyne','MP for Sturt, SA','Lib'],['Home Affairs','Peter Dutton','MP for Dickson, QLD','Lib'],['Resources','Matt Canavan','Senator for Queensland','Nat']]},
+    'Morrison II':{mn:'Morrison II',pt:'Liberal + National',c:COL[1],ico:'assets/img/party-icons/lib.png',pm:'Scott Morrison',pmSt:'MP for Cook, NSW',dp:'Michael McCormack / Barnaby Joyce',dpSt:'MP for Riverina, NSW',rng:`29 May 2019 – ${mor2End||'23 May 2022'}`,rows:[['Treasurer','Josh Frydenberg','MP for Kooyong, VIC','Lib'],['Foreign Affairs','Marise Payne','Senator for New South Wales','Lib'],['Defence','Linda Reynolds','Senator for Western Australia','Lib'],['Home Affairs','Peter Dutton','MP for Dickson, QLD','Lib'],['Agriculture','David Littleproud','MP for Maranoa, QLD','Nat']]},
+    'Morrison III':{mn:'Morrison III',pt:'Liberal + National',c:COL[1],ico:'assets/img/party-icons/lib.png',pm:'Scott Morrison',pmSt:'MP for Cook, NSW',dp:'Barnaby Joyce',dpSt:'MP for New England, NSW',rng:`${mor2End||'21 May 2022'} – present`,rows:[['Treasurer','Josh Frydenberg','MP for Kooyong, VIC','Lib'],['Foreign Affairs','Marise Payne','Senator for New South Wales','Lib'],['Defence','Peter Dutton','MP for Dickson, QLD','Lib'],['Home Affairs','Karen Andrews','MP for McPherson, QLD','Lib'],['Agriculture','David Littleproud','MP for Maranoa, QLD','Nat']]},
+    'Albanese I':{mn:'Albanese I',pt:'Labor',c:COL[0],ico:'assets/img/party-icons/alp.png',pm:'Anthony Albanese',pmSt:'MP for Grayndler, NSW',dp:'Richard Marles',dpSt:'MP for Corio, VIC',rng:'23 May 2022 – 13 May 2025',rows:[['Treasurer','Jim Chalmers','MP for Rankin, QLD'],['Foreign Affairs','Penny Wong','Senator for South Australia'],['Finance','Katy Gallagher','Senator for Australian Capital Territory'],['Home Affairs',"Clare O'Neil",'MP for Hotham, VIC']]},
+    'Albanese II':{mn:'Albanese II',pt:'Labor',c:COL[0],ico:'assets/img/party-icons/alp.png',pm:'Anthony Albanese',pmSt:'MP for Grayndler, NSW',dp:'Richard Marles',dpSt:'MP for Corio, VIC',rng:`13 May 2025 – ${alb2End||'present'}`,rows:[['Treasurer','Jim Chalmers','MP for Rankin, QLD'],['Foreign Affairs','Penny Wong','Senator for South Australia'],['Finance','Katy Gallagher','Senator for Australian Capital Territory'],['Home Affairs','Tony Burke','MP for Watson, NSW']]}
   });
   const attachPreCabs=(html,alb2End,mor1End,mor2End)=>{
     const defs=preCabDefs(alb2End,mor1End,mor2End);
@@ -1126,7 +1127,7 @@ window.pmListHTML=function(info){
     return out.sort((a,b)=>b[1]-a[1]);
   };
   const oppCoLabel=(og,rb,isGca)=>isGca?'Greens + Community Strong':(og===1&&!split&&!isCoaRb(rb))?'Liberal + National':(rb==='lnp'?'Unified Liberal–National':(rb==='uap'?'Reformed Coalition':''));
-  const oppIcoKey=(og,rb,isGca)=>isGca?'grn':rb==='lnp'?'lnp':rb==='uap'?'uap':rb==='natp'?'natp':rb==='cons'?'cons':rb==='newlab'?'newlab':rb==='sdp'?'sdp':rb==='prog'?'prog':rb==='dem'?'dem':og===1?'lib':og===0||isDlpG(og)?'alp':og===2?'grn':og===3?'on':isNatG(og)?'nat':isCsaG(og)?'csa':'';
+  const oppIcoKey=(og,rb,isGca)=>isGca?'grn':rb==='lnp'?'lnp':rb==='uap'?'uap':rb==='natp'?'natp':rb==='cons'?'cons':rb==='newlab'?'newlab':rb==='sdp'?'sdp':rb==='prog'?'prog':rb==='dem'?'dem':og===1?'lib':og===0?'alp':isDlpG(og)?'dlp':og===2?'grn':og===3?'onp':isNatG(og)?'nat':isCsaG(og)?'csa':og===4?'ind':((typeof P!=='undefined'&&P[og]&&(P[og].ab==='KAP'?'kap':P[og].ab==='XEN'?'xen':''))||'');
   const oppSeatFmt=(obj,nm,og)=>{
     const p=obj||(nm&&nm!=='—'?lookup(nm,og,null):null);
     if(!p)return '';
@@ -1974,7 +1975,7 @@ window.pmListHTML=function(info){
   const removedLeaders=new Set();
   let prevMeta={g:0,co:[-1],dp:'Richard Marles',rb:null};
   const cabBloc=(g,rb)=>(g===1||isNatG(g))?1:((g===0&&!ls)||rb==='ulp')?0:g;
-  const cabinetFor=(pmNm,pmG,pmNat,pmRb,ptObj,depNm,yr,mnLabel,scObj,rngTxt,priorSet,prevCab)=>{
+  const cabinetFor=(pmNm,pmG,pmNat,pmRb,ptObj,depNm,yr,mnLabel,scObj,rngTxt,priorSet,prevCab,pmStTxt,dpStTxt)=>{
     const rowSplit=(scObj&&scObj.split!==undefined)?!!scObj.split:!!split;
     const isCoaRbNow=isCoaRb(pmRb);
     const isInternalCoa=(pmG===1&&!rowSplit&&!isCoaRbNow);
@@ -2154,7 +2155,10 @@ window.pmListHTML=function(info){
       const laterExact=new Set(roleSpecs.slice(ri+1).map(x=>x[0]));
       return pick(r,gSpec,pSen,laterExact);
     }).filter(Boolean);
-    return {mn:mnLabel,pt:ptLabel,c:pCol(pmG,pmRb),pm:pmNm,dp:depNm||'—',rng:rngTxt,rows};
+    const ik=(pmRb&&pmRb!=='ulp'&&pmRb!=='plp')?pmRb:(pmG===1&&pmNat?'nat':oppIcoKey(pmG,pmRb,gca&&extCoPg>=0&&isGcaPair(pmG,extCoPg)));
+    const pmSt=pmStTxt||oppSeatFmt(null,pmNm,pmG);
+    const dpSt=dpStTxt||(depNm&&depNm!=='—'?oppSeatFmt(null,depNm,extCoPg>=0?extCoPg:(isInternalCoa?natG:pmG)):'');
+    return {mn:mnLabel,pt:ptLabel,c:pCol(pmG,pmRb),ico:ik?`assets/img/party-icons/${ik}.png`:'',pm:pmNm,pmSt,dp:depNm||'—',dpSt,rng:rngTxt,rows};
   };
   const albFlt=[(pre||(alb&&left))?'spill':'',(hasAlbSplit48||(alb&&plan.alb.s28&&(plan.alb.s28.tot<76||(plan.alb.s28.pn&&!plan.alb.s28.pco))))?'minority':'',(albOpp&&albOpp.g>=2)?'thirdopp':''].filter(Boolean).join(' ');
   const tagTr=(h,t)=>t?h.replace(/<tr([^>]*)>/g,`<tr$1 data-pmf="${t}">`):h;
@@ -2171,7 +2175,8 @@ window.pmListHTML=function(info){
     const a3Sspan=hasAlbReun49?1:(1+spillSc);
     const a3Mspan=hasAlbReun49?2:1;
     const albPt=ls?(hasAlbReun49?(reunSc&&reunSc.pco?{g:reunSc.pg,co:reunSc.pco}:null):info.pt):info.pt;
-    const albCab=cabinetFor('Anthony Albanese',0,false,ls?(hasAlbReun49?'ulp':'plp'):null,albPt,(ls?alb28Dep:DEP.marles).name,E.getFullYear(),'Albanese III',plan.alb.s28,`${fmtD(E)} – ${left?fmtD(left):'present'}`,cabPriorPMs,prevCab);
+    const albDpObj=ls?alb28Dep:DEP.marles;
+    const albCab=cabinetFor('Anthony Albanese',0,false,ls?(hasAlbReun49?'ulp':'plp'):null,albPt,albDpObj.name,E.getFullYear(),'Albanese III',plan.alb.s28,`${fmtD(E)} – ${left?fmtD(left):'present'}`,cabPriorPMs,prevCab,'MP for Grayndler, NSW',oppSeatFmt(albDpObj,albDpObj.name,albDpObj.g!=null?albDpObj.g:0));
     prevCab=albCab;
     const albMinAt=` class="pmmin" data-min="${JSON.stringify(albCab).replace(/"/g,'&quot;')}"`;
     albRows+=`<tr${albFlt?` data-pmf="${albFlt}"`:''}>${albPartyHtml[s3]}<td${a3Espan>1?` rowspan="${a3Espan}"`:''}>${a(WP+E.getFullYear()+'_Australian_federal_election',String(E.getFullYear()))} (${a(WP+'49th_Parliament_of_Australia','49th')})${oppBadge(albOpp)}</td>${seatsCell(plan.alb.s28,a3Sspan>1?a3Sspan:0)}<td${a3Mspan>1?` rowspan="${a3Mspan}"`:''}><a href="${HOME}"${albMinAt}>Albanese III</a></td>${depCellAt(s3)}</tr>`;
@@ -2230,7 +2235,8 @@ window.pmListHTML=function(info){
       const depObj=e.dep||(p.deps&&p.deps[ei])||p.dep;
       const elYr=e.y||(p.start?p.start.getFullYear():E.getFullYear());
       const nxE=p.els[ei+1],eEndLbl=(nxE&&nxE.y)?String(nxE.y):(p.end?fmtD(p.end):'present');
-      e.cab=cabinetFor(p.name,e.g!==undefined?e.g:p.g,p.nat,e.rb!==undefined?e.rb:p.rebrand,p.pt,depObj&&depObj.name,elYr,mnLabel,e.sc,`${e.y?String(e.y):fmtD(p.start)} – ${eEndLbl}`,cabPriorPMs,prevCab);
+      const pmStTxt=oppSeatFmt(p,p.name,p.g),dpStTxt=depObj?oppSeatFmt(depObj,depObj.name,depObj.g!=null?depObj.g:p.g):'';
+      e.cab=cabinetFor(p.name,e.g!==undefined?e.g:p.g,p.nat,e.rb!==undefined?e.rb:p.rebrand,p.pt,depObj&&depObj.name,elYr,mnLabel,e.sc,`${e.y?String(e.y):fmtD(p.start)} – ${eEndLbl}`,cabPriorPMs,prevCab,pmStTxt,dpStTxt);
       prevCab=e.cab;
     });
     if(p.name&&p.name!=='—')cabPriorPMs.add(p.name);
@@ -2485,9 +2491,12 @@ document.addEventListener('click',ev=>{const seg=ev.target.closest('#pmlist .pmt
       pop.innerHTML=`<div class="pmopp-top"><div><div class="pmopp-hd">Official Opposition</div><div class="pmopp-p">${d.ico?`<img class="pmopp-ico" src="${d.ico}" alt="">`:''}<span>${d.n}</span></div>${d.co?`<div class="pmopp-co">${d.co}</div>`:''}</div><button type="button" class="pmopp-x" aria-label="Close">×</button></div><div class="pmopp-seats"><div class="pmopp-m"><b>${d.s}</b> / 150 seats ${dtH} <span class="pmopp-maj">· ${majTxt}</span></div><div class="pmopp-bar"><span class="pmopp-bfill" style="width:${barW}%;background:${d.c||'#54595d'}"></span><i class="pmopp-bmaj" title="76 seats for majority"></i></div></div>${tlH}${parlH}${outH}`;
     }else if(isMin){
       pop.style.borderLeftColor=d.c||'#1c4f9c';
-      const ldrH=`<div class="pmopp-dl"><b>PM:</b> ${d.pm} · <b>Deputy:</b> ${d.dp}</div>`;
-      const rowsH=Array.isArray(d.rows)&&d.rows.length?`<div class="pmcab-rows">${d.rows.map(([r,n,st,pt])=>`<div class="pmcab-row"><span class="pmcab-r">${r}</span><span class="pmcab-v"><b>${n}</b>${pt?`<span class="pmcab-pt">${pt}</span>`:''}${st?`<span class="pmopp-st"> · ${st}</span>`:''}</span></div>`).join('')}</div>`:'';
-      pop.innerHTML=`<div class="pmopp-top"><div><div class="pmopp-hd">Ministry Cabinet</div><div class="pmopp-p"><span>${d.mn} Ministry</span></div><div class="pmopp-co">${d.pt||''}${d.rng?` · ${d.rng}`:''}</div></div><button type="button" class="pmopp-x" aria-label="Close">×</button></div>${ldrH}${rowsH}`;
+      const sp=parseRngSpan(d.rng);
+      const pmPic=picOf(d.pm),dpPic=picOf(d.dp);
+      const leadCard=(nm,stTxt,pic,tag,accent)=>`<div class="pmcab-lead">${pic?`<img class="pmopp-npic" src="${pic}" alt="">`:''}<div class="pmopp-nb"><div class="pmopp-nn"><b>${nm}</b><span class="pmopp-ctag"${accent?` style="background:${accent};color:#fff"`:''}>${tag}</span></div>${stTxt?`<div class="pmopp-st">${stTxt}</div>`:''}</div></div>`;
+      const ldrH=`<div class="pmopp-seats pmcab-leads">${leadCard(d.pm||'—',d.pmSt||'',pmPic,'PM',d.c||'#1c4f9c')}${leadCard(d.dp||'—',d.dpSt||'',dpPic,'Deputy PM','')}</div>`;
+      const rowsH=Array.isArray(d.rows)&&d.rows.length?`<div class="pmopp-parl-hd">Senior Portfolios</div><div class="pmcab-list">${d.rows.map(([r,n,st,pt])=>{const mp=picOf(n);return `<div class="pmcab-item">${mp?`<img class="pmopp-npic pmcab-mpic" src="${mp}" alt="">`:''}<div class="pmopp-nb"><div class="pmopp-nn"><b>${n}</b><span class="pmopp-ctag">${r}</span>${pt?`<span class="pmcab-pt">${pt}</span>`:''}</div>${st?`<div class="pmopp-st">${st}</div>`:''}</div></div>`;}).join('')}</div>`:'';
+      pop.innerHTML=`<div class="pmopp-top"><div><div class="pmopp-hd">Ministry Cabinet</div><div class="pmopp-p">${d.ico?`<img class="pmopp-ico" src="${d.ico}" alt="">`:''}<span>${d.mn} Ministry</span></div><div class="pmopp-co">${d.pt||''}${d.rng?` · ${d.rng}`:''}${sp?` <em>(${sp})</em>`:''}</div></div><button type="button" class="pmopp-x" aria-label="Close">×</button></div>${ldrH}${rowsH}`;
     }else{
       pop.style.borderLeftColor='#1c4f9c';
       const barW=Math.min(100,Math.max(0,parseFloat(d.pct)||55)).toFixed(1);
