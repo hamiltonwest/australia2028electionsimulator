@@ -131,7 +131,7 @@
   </div>
   <div class="sbx-dock">
     <button type="button" id="sbxtab" class="sbx-tab" aria-controls="sandbox" aria-expanded="false"><svg class="ic sbx-ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="sbx-tablabel">Sandbox</span><span class="sbx-arrow" aria-hidden="true">▸</span></button>
-    <button type="button" class="sbx-badge" id="sbxbadge" aria-controls="pending-review" hidden></button>
+    <button type="button" class="sbx-badge" id="sbxbadge" aria-controls="pending-review" aria-label="Review pending sandbox changes" hidden></button>
     <div class="sbx-quick" role="group" aria-label="Sandbox quick actions">
       <button type="button" id="sbx-run" aria-label="Run with changes" title="Run with changes" disabled><span aria-hidden="true">▶</span><span>Run</span></button>
       <button type="button" id="sbx-skip" aria-label="Skip the count" title="Skip the count" disabled><span aria-hidden="true">▸│</span><span>Skip</span></button>
@@ -258,7 +258,7 @@
         <p class="figcap" id="govcap"></p>
         <div class="formbox" id="formbox" hidden style="display:none"><span class="fig">Form the government yourself</span>
           <p class="status" id="fnote">Used only when no party wins 76 seats in the central forecast.</p>
-          <div class="fmrow"><label>Prime Minister from <select id="fpm"></select></label><label>Arrangement <select id="farr"><option value="minority">Minority government</option><option value="cs">Confidence and supply</option><option value="coalition">Formal coalition</option></select></label><label>With <select id="fpart"></select></label></div>
+          <div class="fmrow"><label for="fpm">Prime Minister from <select id="fpm"></select></label><label for="farr">Arrangement <select id="farr"><option value="minority">Minority government</option><option value="cs">Confidence and supply</option><option value="coalition">Formal coalition</option></select></label><label for="fpart">With <select id="fpart"></select></label></div>
           <p class="status" id="fnum" aria-live="polite"></p></div>
       </details>
       <details class="panel drop" aria-labelledby="h-dist">
@@ -340,28 +340,28 @@
 </div>
 
 <div data-footer></div>
-<script src="assets/js/national-polls.js"></script>
-<script src="assets/js/sim-data.js"></script>
-<script src="assets/js/engine.js"></script>
-<script src="assets/js/news-text.js"></script>
-<script src="assets/js/traits.js"></script>
-<script src="assets/js/sandbox-controls.js"></script>
-<script src="assets/js/labor-split.js"></script>
-<script src="assets/js/labor-split-news.js"></script>
-<script src="assets/js/dop-2025.js"></script>
-<script src="assets/js/flows-2025.js"></script>
-<script src="assets/js/votetype-2025.js"></script>
-<script src="assets/js/votetype-2022.js"></script>
-<script src="assets/js/facts-2025.js"></script>
-<script src="assets/js/booth-projection.js"></script>
-<script src="assets/js/count-night.js"></script>
-<script src="assets/js/pm-list.js"></script>
-<script src="assets/js/app.js"></script>
-<script src="assets/js/sidepanel.js"></script>
-<script src="assets/js/card-art.js"></script>
-<script src="assets/js/campaign-economy.js"></script>
-<script src="assets/js/sandbox-legends.js"></script>
-<script src="assets/js/front.js"></script>
-<script src="assets/js/scenario-picker.js"></script>
+<script defer src="assets/js/national-polls.js"></script>
+<script defer src="assets/js/sim-data.js"></script>
+<script defer src="assets/js/engine.js"></script>
+<script defer src="assets/js/news-text.js"></script>
+<script defer src="assets/js/traits.js"></script>
+<script defer src="assets/js/sandbox-controls.js"></script>
+<script defer src="assets/js/labor-split.js"></script>
+<script defer src="assets/js/labor-split-news.js"></script>
+<script defer src="assets/js/dop-2025.js"></script>
+<script defer src="assets/js/flows-2025.js"></script>
+<script defer src="assets/js/votetype-2025.js"></script>
+<script defer src="assets/js/votetype-2022.js"></script>
+<script defer src="assets/js/facts-2025.js"></script>
+<script defer src="assets/js/booth-projection.js"></script>
+<script defer src="assets/js/count-night.js"></script>
+<script defer src="assets/js/pm-list.js"></script>
+<script defer src="assets/js/app.js"></script>
+<script defer src="assets/js/sidepanel.js"></script>
+<script defer src="assets/js/card-art.js"></script>
+<script defer src="assets/js/campaign-economy.js"></script>
+<script defer src="assets/js/sandbox-legends.js"></script>
+<script defer src="assets/js/front.js"></script>
+<script defer src="assets/js/scenario-picker.js"></script>
 </body>
 </html>

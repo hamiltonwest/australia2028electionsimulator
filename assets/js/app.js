@@ -83,12 +83,18 @@ function applyLaborSplit(on){
   const label=document.querySelector('label[for="s0"] span');if(label&&label.firstChild)label.firstChild.textContent=P[0].n+' ';
   const dl=$('s'+DLPI);if(dl)dl.closest('.ctl').hidden=!on;
   document.querySelectorAll('select option').forEach(option=>{
-    if(option.value===String(DLPI)&&option.textContent==='Democratic Labor'){option.hidden=!on;option.disabled=!on;}
+    if(option.value===String(DLPI)&&option.textContent==='Democratic Labor'){
+      option.hidden=!on;option.disabled=!on;
+      const sel=option.closest('select');
+      if(!on&&sel&&sel.value===String(DLPI)){sel.value='0';sel.dispatchEvent(new Event('change',{bubbles:true}));}
+    }
     if(option.value==='0'&&['Labor','Progressive Labor'].includes(option.textContent)){
       option.textContent=P[0].n;
-      const right=[...option.parentElement.options].find(o=>o.value===String(DLPI)&&o.textContent==='Democratic Labor');if(right)option.after(right);
+      const sel=option.closest('select');
+      const right=sel&&[...sel.options].find(o=>o.value===String(DLPI)&&o.textContent==='Democratic Labor');if(right)option.after(right);
     }
   });
+  if(window.__syncSbx)window.__syncSbx();
 }
 // changes since the 2025 election (seat holders)
 const HELD={'New England':'ON','Farrer':'ON','Wentworth':'CSA','Warringah':'CSA'}, HELDBY={'New England':'Barnaby Joyce','Farrer':'David Farley'};
@@ -570,8 +576,8 @@ function ldPos(){const el=$('ldpop'),b=ldAnchor;if(!el||el.hidden||!b)return;
   let y=Math.max(8,Math.min(vh-h-8,r.top-20));el.style.left=x+'px';el.style.top=y+'px';}
 function ldPopHide(force){const el=$('ldpop');if(!el)return;if(force){ldPinned=false;el.hidden=true;return;}if(ldPinned)return;clearTimeout(ldPopTimer);ldPopTimer=setTimeout(()=>{el.hidden=true;},180);}
 document.addEventListener('click',e=>{const el=$('ldpop');if(el&&!el.hidden&&!e.target.closest('#ldpop')&&!e.target.closest('.ldt'))ldPopHide(true);});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')ldPopHide(true);});
-addEventListener('scroll',ldPos,{passive:true});addEventListener('resize',ldPos);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const el=$('ldpop'),was=el&&!el.hidden,a=ldAnchor;ldPopHide(true);if(was&&a&&a.isConnected&&(!document.activeElement||document.activeElement===document.body||el.contains(document.activeElement)))try{a.focus({preventScroll:true});}catch(_){}}});
+{let ldRaf=0;const ldPosSoon=()=>{if(ldRaf)return;ldRaf=requestAnimationFrame(()=>{ldRaf=0;ldPos();});};addEventListener('scroll',ldPosSoon,{passive:true});addEventListener('resize',ldPosSoon);}
 function ldTiles(){
   const labLabel=$('lh0');if(labLabel){if(!labLabel.dataset.original)labLabel.dataset.original=labLabel.innerHTML;labLabel.innerHTML=isLaborSplit()?`<span class="ldlogo lg-plp" style="background:var(--plp)" aria-hidden="true"><img src="${partyLogoSource('plp')}" alt=""></span><span class="ldpn">Labor</span>`:labLabel.dataset.original;}
   const splitLeader=$('dlp-leader');if(splitLeader)splitLeader.hidden=!isLaborSplit();
@@ -765,6 +771,7 @@ function sync(){
   cnt.htv=Object.keys(htvFor()).length;htvRender();
   document.querySelectorAll('.chg').forEach(e=>{const n=cnt[e.dataset.g];e.textContent=n?n+' changed':'';});
   sandboxEdits.refresh();
+  if(window.__syncSbx)window.__syncSbx();
 }
 let seed=1, timer=null, LS=null, RUNNO=0; const BYSALT=(Math.random()*4294967296)>>>0;   // byline rotation: different reporters each visit and each run
 // sandbox changes wait for "Run again": nothing re-simulates until the reader asks
@@ -1201,7 +1208,7 @@ function boothMap(id,s,tries){
     const fit=()=>{m.invalidateSize();m.fitBounds([[pc(ys,.03),pc(xs,.03)],[pc(ys,.97),pc(xs,.97)]],{padding:[14,14]});};
     let first=true;new ResizeObserver(()=>{if(box.clientWidth>0){if(first){first=false;fit();}else m.invalidateSize();}}).observe(box);
     // the electorate’s boundary (ABS approximation of the AEC 2025 divisions), drawn under the polling places
-    cedOutline(s.n).then(gj=>{if(!gj||vt._lm!==m)return;const ink=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#1a1814';
+    cedOutline(DOPKEY(s.n)).then(gj=>{if(!gj||vt._lm!==m)return;const ink=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#1a1814';
       L.geoJSON(gj,{interactive:false,style:{color:ink,weight:2.5,opacity:.85,fill:true,fillColor:ink,fillOpacity:.04}}).addTo(m).bringToBack();});});}
 // electorate outlines come from the ABS geography service on demand, one seat at a time, and are cached for the visit
 function cedOutline(name){const c=cedOutline.c||(cedOutline.c={});if(c[name])return c[name];
@@ -1385,8 +1392,7 @@ function formOK(){
     const others=seats.filter((_,g)=>g!==2&&g!==csa);
     if(n>=Math.max(...others)&&Math.max(...others)<76)return {pm,part,n,arr:'coalition'};
   }
-  return null;const f=S.form,c=R&&R.likeCount;if(!f||f.pm==null||f.pm<0||!c)return null;if(Math.max(...c)>=76||!(c[f.pm]>0))return null;
-  const part=f.arr!=='minority'&&f.part>=0&&f.part!==f.pm&&c[f.part]>0?f.part:-1;return {pm:f.pm,arr:part<0?'minority':f.arr,part,n:c[f.pm]+(part>=0?c[part]:0)};}
+  return null;}
 function govSides(){const c=R.likeCount;const F=formOK();
   const csa=GI('CSA'),gca=!!S.greensCSA&&csa>=0,eff=j=>(gca&&j===csa)?(c[2]+c[csa]):c[j],isGM=j=>gca&&(j===2||j===csa);
   {const OV=window.APP&&APP.govOv;if(OV!=null&&c[OV]>0&&!REPLAY){const opp=P.map((_,j)=>j).filter(j=>j!==OV&&j!==4&&!(gca&&j===2)&&!(isGM(OV)&&isGM(j))).sort((a,b)=>eff(b)-eff(a))[0];return {gov:OV,opp,cross:P.map((_,j)=>j).filter(j=>j!==OV&&j!==opp&&!(isGM(OV)&&isGM(j))&&!(isGM(opp)&&isGM(j)))};}}
@@ -1736,7 +1742,7 @@ function renderArticle(){
   // TPP only where it is well defined: not after a Labor split; the swing only for a Labor v Coalition contest (the 2025 baseline)
   const tppSwingOK=(tppTm[0]===0&&tppTm[1]===1)||(tppTm[0]===1&&tppTm[1]===0);
   const WIN=[...P.map((_,k)=>k)].filter(k=>k!==4).sort((a,b)=>boxCount(b)-boxCount(a))[0], B=(j,x)=>j===WIN?`<b>${x}</b>`:x;
-  const partyIcons=n=>{if(isLaborSplit()&&(n==='Labor'||n==='Progressive Labor'))return ` <span class="wpicos"><span class="wpico wpbx" style="background:var(--alp)"><img src="assets/img/party-icons/alps.png" alt=""></span></span>`;const m={'Labor':['alp'],'Coalition':['lib','nat'],'Liberal':['lib'],'Nationals':['nat'],'National':['nat'],'Greens':['grn'],'One Nation':['onp'],'Community Strong':['csa'],'Green Communities Alliance':['grn','csa'],'Centre Alliance':['xen'],'Independents':['ind'],'Independent':['ind'],'Katter’s Australian':['kap'],'Katter’s Australian Party':['kap'],'Progressive Labor':['alp'],'Democratic Labor':['dlp']}[n];return m?` <span class="wpicos">${m.map(k=>`<img class="wpico ${k}" src="assets/img/party-icons/${k}.png" alt="">`).join('')}</span>`:'';};
+  const partyIcons=n=>{if(isLaborSplit()&&(n==='Labor'||n==='Progressive Labor'))return ` <span class="wpicos"><span class="wpico wpbx" style="background:var(--alp)"><img src="assets/img/party-icons/alps.png" alt=""></span></span>`;const m={'Labor':['alp'],'United Labor':['alp'],'Coalition':['lib','nat'],'Liberal':['lib'],'Nationals':['nat'],'National':['nat'],'Greens':['grn'],'One Nation':['onp'],'Community Strong':['csa'],'Green Communities Alliance':['grn','csa'],'Centre Alliance':['xen'],'Australian Democrats':['dem'],'Independents':['ind'],'Independent':['ind'],'Katter’s Australian':['kap'],'Katter’s Australian Party':['kap'],'Progressive Labor':['alp'],'Democratic Labor':['dlp']}[n];return m?` <span class="wpicos">${m.map(k=>`<img class="wpico ${k}" src="assets/img/party-icons/${k}.png" alt="">`).join('')}</span>`:'';};
   const ROWS=[['Leader',boxLeader],['Party',j=>alliance&&j===allianceGroup?lk('Green Communities','Teal independents')+'<br>'+lk('Alliance','Teal independents')+partyIcons('Green Communities Alliance'):lk(P[j].ab==='AFP'?'Federation Party':P[j].n,P[j].n)+partyIcons(P[j].n)],['Leader&nbsp;since',j=>alliance&&j===allianceGroup?TODAY:wSince(j)],["Leader’s&nbsp;seat",boxSeat],
     ['Last&nbsp;election',j=>{if(alliance&&j===allianceGroup)return '<i>New alliance</i>';const w=wLast(j);return /seats?$/.test(w)?`${w}, ${(boxVote(DATA.prim25,j)*100).toFixed(2)}%`:w;}],['Seats&nbsp;before',boxCurrent],
     ['Seats&nbsp;won',j=>B(j,boxCount(j))],REPLAY?['Leading',j=>{let n=0;REPLAY.lead.forEach(v=>{if(v===j||(alliance&&j===allianceGroup&&v===2))n++;});return n||'–';}]:['Seat&nbsp;change',j=>wsg(boxCount(j)-boxCurrent(j))],
@@ -3306,7 +3312,7 @@ function replayStart(auto){if(REPLAY){replaySkip();return;}
   $('rprog').style.width='0%';$('rtally').textContent='Waiting for the first results';$('rsub').textContent='Polls are closing';
   if(!auto)$('h-map').scrollIntoView({behavior:ANIM?'smooth':'auto',block:'start'});
   rtlBuild();liveRender();drawMap();REPLAY.raf=requestAnimationFrame(replayStep);}
-const cap0=s=>s[0].toUpperCase()+s.slice(1),SHE0=['Tanya Plibersek','Pauline Hanson','Larissa Waters','Sarah Hanson-Young','Mehreen Faruqi','Sussan Ley',"Clare O'Neil",'Bridget McKenzie','Zali Steggall','Allegra Spender'];
+const cap0=s=>s[0].toUpperCase()+s.slice(1);
 function clockTxt(tm){const day=Math.floor(tm/1440),mins=tm%1440,hh=Math.floor(mins/60),mm=Math.floor(mins%60),ap=hh>=12?'pm':'am',h12=((hh+11)%12)+1;
   const t=`${h12}:${String(mm).padStart(2,'0')}${ap}`;
   // once Western Australia’s polls have closed (6pm there, 8pm in the east), show its local time too
@@ -3336,7 +3342,7 @@ function replayStep(now){const RP=REPLAY;if(!RP||RP.paused)return;const R0=RP.R0
    cnt.forEach((v,j)=>{if(j!==4&&v>=50&&!said['h'+j]){said['h'+j]=1;const fin=R0.likeCount[j];Q('Marcus Teo, chief political correspondent',`${cap0(PN2(j))} through 50 seats. The path to 76 is starting to look ${fin>=76?'clear':'very narrow'}.`);}});
    const coa=cnt[1]+(SPLIT?cnt[NATI]:0);if(cnt[3]>coa&&cnt[3]>=10&&!said.on){said.on=1;Q('Dana Whitlock, XYZ election analyst','One Nation has now won more seats than the Coalition. Read that sentence again.');}
    Object.entries(S.ldr||{}).forEach(([pty,nm0])=>{const l=DATA.leaders.find(x=>x.name===nm0);if(!l||!l.seat||/Senat|Not in|state seat/.test(l.seat))return;const sn=l.seat.replace(/ \(.*\)$/,''),i=D.seats.findIndex(x=>x.n===sn);if(i<0||!RP.done.has(i)||said['l'+nm0])return;
-     const own=gOf(D.seats[i]);if(R0.likely[i]!==own&&(l.sel||own===R0.likely[i]||true)){const g=R0.likely[i];if(pty==='Labor'&&g===0)return;if((pty==='Coalition'||pty==='Nationals')&&(g===1||g===NATI))return;said['l'+nm0]=1;Q('Priya Nair, XYZ political reporter',`Big news out of ${sn}: ${nm0} has lost ${SHE0.includes(nm0)?'her':'his'} own seat to ${mapName(D.seats[i],g,R0.base[i])}.`);}});
+     const own=gOf(D.seats[i]);if(R0.likely[i]!==own&&(l.sel||own===R0.likely[i]||true)){const g=R0.likely[i];if(pty==='Labor'&&g===0)return;if((pty==='Coalition'||pty==='Nationals')&&(g===1||g===NATI))return;said['l'+nm0]=1;Q('Priya Nair, XYZ political reporter',`Big news out of ${sn}: ${nm0} has lost ${isFem(nm0)?'her':'his'} own seat to ${mapName(D.seats[i],g,R0.base[i])}.`);}});
    if(n>=140&&Math.max(...cnt)<76&&Math.max(...R0.likeCount)<76&&!said.hung){said.hung=1;Q('Marcus Teo, chief political correspondent','Nobody is getting to 76 tonight. The crossbench are about to become the most important people in the country.');}
    if(n===150&&!said.end){said.end=1;Q('Dana Whitlock, XYZ election analyst','That’s every seat called. What a night.');}}
   const watchedCalls=calls.filter(p=>watchedSeats.has(D.seats[p.i].n));
@@ -3348,7 +3354,7 @@ function replayStep(now){const RP=REPLAY;if(!RP||RP.paused)return;const R0=RP.R0
   if(RP.queue.length&&now-RP.feedT>Math.max(350,FEED_MS/RP.speed)){RP.feedT=now;RP.feed.unshift(`<li><b>${clockTxt(tm).replace(/ AEST.*$/,'')}</b> ${RP.queue.shift()}</li>`);RP.feed=RP.feed.slice(0,4);$('rfeed').innerHTML=RP.feed.join('');}
   const sig=RP.done.size+'|'+[...RP.lead.entries()].map(e=>e.join(':')).join(',');
   if(sig!==RP.sig){RP.sig=sig;drawMap();}
-  if(calls.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(()=>calls.forEach(p=>{const e=$('mapsvg').querySelector(`.cell[data-i="${p.i}"]`);if(e){e.classList.remove('callflash');void e.getBoundingClientRect();e.classList.add('callflash');setTimeout(()=>e.classList.remove('callflash'),1100);}}),30);
+  if(calls.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const fSet=RP.flashT||(RP.flashT=new Set());let t1=0;t1=setTimeout(()=>{fSet.delete(t1);if(REPLAY!==RP)return;calls.forEach(p=>{const e=$('mapsvg').querySelector(`.cell[data-i="${p.i}"]`);if(e){e.classList.remove('callflash');void e.getBoundingClientRect();e.classList.add('callflash');let t2=0;t2=setTimeout(()=>{fSet.delete(t2);e.classList.remove('callflash');},1100);fSet.add(t2);}});},30);fSet.add(t1);}
   if((RP.done.size!==RP.last&&now-(RP.lastR||0)>400)||k>=1){RP.last=RP.done.size;RP.lastR=now;const cnt=liveR().likeCount;liveRender();updateWatchedCalls();
     $('rprog').style.width=(RP.done.size/150*100).toFixed(1)+'%';
     const top=cnt.map((v,j)=>[v,j]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,4);
@@ -3378,7 +3384,7 @@ function replayRebase(tm){const RP=REPLAY;RP.seg0=tm;RP.t0=performance.now();RP.
 function replayPause(){const RP=REPLAY;if(!RP)return;const b=$('rpause');
   if(!RP.paused){const now=performance.now(),k=Math.min(1,(now-RP.t0)/RP.segMs);RP.tm=RP.seg0+(RP.seg1-RP.seg0)*k;RP.paused=true;cancelAnimationFrame(RP.raf);if(b){b.classList.add('paused');b.setAttribute('aria-label','Resume the count');}$('rsub').textContent='Count paused';}
   else{RP.paused=false;replayRebase(RP.tm);if(b){b.classList.remove('paused');b.setAttribute('aria-label','Pause the count');}RP.raf=requestAnimationFrame(replayStep);}}
-function replaySeek(f){const RP=REPLAY;if(!RP)return;const tm=RT0+f*(RT1-RT0);RP.done=new Set(RP.plan.filter(p=>p.at<=tm).map(p=>p.i));RP.lead=new Map();RP.sig='';RP.last=-1;RP.proj=0;
+function replaySeek(f){const RP=REPLAY;if(!RP)return;if(RP.flashT){RP.flashT.forEach(t=>clearTimeout(t));RP.flashT.clear();}const tm=RT0+f*(RT1-RT0);RP.done=new Set(RP.plan.filter(p=>p.at<=tm).map(p=>p.i));RP.lead=new Map();RP.sig='';RP.last=-1;RP.proj=0;
   RP.queue=[];RP.feed=[];RP.said={};RP.shown={};RP.say=0;RP.lastR=0;
   $('rfeed').replaceChildren();$('replaylive').textContent='';$('rsub').textContent='Counting';$('whatif').hidden=true;
   $('rtally').textContent=RP.done.size+' called';updateWatchedCalls();
@@ -3401,7 +3407,7 @@ function whatIf(i,x,y){const RP=REPLAY;if(!RP)return;const R0=RP.R0,s=D.seats[i]
     RP.queue.unshift(`<span class="rcall">WHAT IF</span> ${s.n}: <span style="color:${mapCol(s,g,b)}">${mapName(s,g,b)}</span>${old!==g?` instead of ${mapName(s,old,b)}`:''}`);drawMap();liveRender();}));}
 function replayContinue(){const RP=REPLAY;if(!RP||RP.stage!=='paused')return;RP.stage='post';$('rcont').hidden=true;RP.proj=RP.proj||0;
   RP.seg0=RP.tm;RP.seg1=RP.lastAt+5;RP.segMs=ANIM?POST_MS:2500;RP.t0=performance.now();RP.raf=requestAnimationFrame(replayStep);}
-function replayFinish(){const RP=REPLAY;if(!RP)return;$('sbx-skip').disabled=true;$('whatif').hidden=true;cancelAnimationFrame(RP.raf);REPLAY=null;
+function replayFinish(){const RP=REPLAY;if(!RP)return;if(RP.flashT){RP.flashT.forEach(t=>clearTimeout(t));RP.flashT.clear();}$('sbx-skip').disabled=true;$('whatif').hidden=true;cancelAnimationFrame(RP.raf);REPLAY=null;
   $('replay').hidden=true;$('replaybtn').innerHTML=ICON('play')+' Replay results night';R=RP.R0;const editable=S;if(RP.R0.scenarioState)S=RP.R0.scenarioState;try{render();}finally{S=editable;}if(window.APP&&APP.onReplayEnd){try{APP.onReplayEnd();}catch(e){console.error(e);}}}
 function replaySkip(){replayFinish();}
 function replayStop(){replayFinish();}
@@ -3707,14 +3713,18 @@ async function shareImage(o){
     ctr(`XYZ News and its reporters are fictional, and the story contains no real quotes. Not affiliated with or endorsed by the Parliament of Australia, the AEC or any party.`,W/2,dy+22);
     ctr(`Boundaries: AEC. Census: ABS 2021. Official portraits: AUSPIC / DPS, © Commonwealth of Australia, CC BY-NC-ND 4.0. Other portraits: Wikimedia Commons and attributed sources. electionsimulator2028.au`,W/2,dy+44);}
   const url=cv.toDataURL('image/png');
-  const ov=document.createElement('div');ov.className='shareimg';ov.innerHTML=`<img src="${url}" alt="Result card"><p>Long-press (phone) or right-click (computer) the image to save it.</p><div class="btns"><button type="button" id="shsave" class="ghost" style="border-color:#fff;color:#fff" hidden>Save image</button>${CM&&CM.text?'<button type="button" id="shcopy" class="ghost" style="border-color:#fff;color:#fff">Copy the result as text</button>':''}<button type="button" id="shclose">Close</button></div>`;
+  const prevFocus=document.activeElement,ov=document.createElement('div');ov.className='shareimg';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Election result card');ov.innerHTML=`<img src="${url}" alt="Result card"><p>Long-press (phone) or right-click (computer) the image to save it.</p><div class="btns"><button type="button" id="shsave" class="ghost" style="border-color:#fff;color:#fff" hidden>Save image</button>${CM&&CM.text?'<button type="button" id="shcopy" class="ghost" style="border-color:#fff;color:#fff">Copy the result as text</button>':''}<button type="button" id="shclose">Close</button></div>`;
   if(CM)ov.style.zIndex='400';
   document.body.appendChild(ov);
+  const closeOv=()=>{document.removeEventListener('keydown',onEsc);ov.remove();if(prevFocus&&prevFocus.isConnected)try{prevFocus.focus({preventScroll:true});}catch(e){}};
+  const onEsc=e=>{if(e.key==='Escape'){e.preventDefault();closeOv();}};
+  document.addEventListener('keydown',onEsc);
+  const shc=ov.querySelector('#shclose');if(shc)shc.focus({preventScroll:true});
   if(CM&&CM.text)ov.querySelector('#shcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(CM.text);ov.querySelector('p').textContent='Result copied.';}catch(e){ov.querySelector('p').textContent=CM.text;}});
   // saving goes through the viewer’s download prompt when the page is allowed to offer files
   try{const dl=window.claude&&claude.use?await claude.use('downloads'):null;const btn=ov.querySelector('#shsave');
     if(!dl){btn.hidden=false;btn.addEventListener('click',()=>{const l=document.createElement('a');l.href=url;l.download=CM?'campaign-result.png':'election-result.png';document.body.appendChild(l);l.click();l.remove();});}
-    if(dl){btn.hidden=false;btn.addEventListener('click',async()=>{const blob=await new Promise(r=>cv.toBlob(r,'image/png'));try{await dl.save({filename:CM?'campaign-result.png':'election-result.png',data:blob});ov.querySelector('p').textContent='Saved.';}catch(e){ov.querySelector('p').textContent=e&&e.code==='declined'?'Not saved.':'Saving is not available here: long-press or right-click the image instead.';}});}}catch(e){}ov.addEventListener('click',e=>{if(e.target===ov||e.target.id==='shclose')ov.remove();});
+    if(dl){btn.hidden=false;btn.addEventListener('click',async()=>{const blob=await new Promise(r=>cv.toBlob(r,'image/png'));try{await dl.save({filename:CM?'campaign-result.png':'election-result.png',data:blob});ov.querySelector('p').textContent='Saved.';}catch(e){ov.querySelector('p').textContent=e&&e.code==='declined'?'Not saved.':'Saving is not available here: long-press or right-click the image instead.';}});}}catch(e){}ov.addEventListener('click',e=>{if(e.target===ov||e.target.id==='shclose')closeOv();});
 }
 function pollChart(){
   const ps=DATA.polls.filter(p=>p.ts).slice().sort((a,b)=>a.ts-b.ts); if(ps.length<3)return '';
@@ -3910,6 +3920,7 @@ function figs(){
 }
 // seat effect of each demographic slider: central forecast with the slider v without it
 function dfEffects(){
+  if(!LS||!LS.dfac||!LS.dfac.length){DATA.dfac.forEach((_,k)=>{const el=$('df_'+k+'x');if(el)el.textContent='';});return;}
   const full=ENGINE.simulate(D,{...LS,centralOnly:true}).cenCount;
   DATA.dfac.forEach((f,k)=>{const el=$('df_'+k+'x');if(!el)return;if(!S.dfac[k]){el.textContent='';return;}
     const off=ENGINE.simulate(D,{...LS,centralOnly:true,dfac:LS.dfac.filter(x=>x.i!==k)}).cenCount;
@@ -3918,7 +3929,9 @@ function dfEffects(){
 }
 // live preview while the sliders move (before "Run with changes"): central forecast with v without each demographic setting
 let DFPT=0;function dfPreview(){clearTimeout(DFPT);DFPT=setTimeout(()=>{if(!R||REPLAY)return;try{
-  const ls=settings(),cen=x=>ENGINE.simulate(D,{...ls,centralOnly:true,...x}).cenCount,full=cen({});
+  const ls=settings();
+  if(!ls.dfac.length&&(!ls.demo||!ls.demo.length)){DATA.dfac.forEach((_,k)=>{const el=$('df_'+k+'x');if(el)el.textContent='';});$('dfall').textContent='';$('demox').textContent='';return;}
+  const cen=x=>ENGINE.simulate(D,{...ls,centralOnly:true,...x}).cenCount,full=cen({});
   const fmt=(off,lab)=>{const ch=full.map((v,j)=>[v-off[j],j]).filter(x=>x[0]).sort((a,b)=>Math.abs(b[0])-Math.abs(a[0]));
     return `${lab}: `+(ch.length?ch.map(([d,j])=>`<span class="pcv" style="--c:${col(j)}">${P[j].n} ${d>0?'+':'−'}${Math.abs(d)}</span>`).join(', '):'no seats change hands.');};
   DATA.dfac.forEach((f,k)=>{const el=$('df_'+k+'x');if(!el)return;if(!S.dfac[k]){el.textContent='';return;}el.innerHTML=fmt(cen({dfac:ls.dfac.filter(x=>x.i!==k)}),'Seat effect at this setting');});
@@ -4037,6 +4050,7 @@ sandboxEdits.init(); sync(); go();
  if(sb&&tab){
   const set=(o,save)=>{sb.dataset.open=o?'1':'0';tab.setAttribute('aria-expanded',o?'true':'false');tab.querySelector('.sbx-tablabel').textContent=o?'Close':'Sandbox';
     tab.setAttribute('aria-label',o?'Close the sandbox':'Open the sandbox');inn.inert=!o;scrim.hidden=!o||mq.matches;document.body.classList.toggle('sbx-docked',o&&mq.matches);
+    if(o&&window.__syncSbx)window.__syncSbx();
     if(save)try{localStorage.setItem('sbxOpen',o?'1':'0');}catch(e){}};
   let init=null;try{init=localStorage.getItem('sbxOpen');}catch(e){}
   set(init==null?mq.matches:init==='1',false);
@@ -4218,7 +4232,7 @@ window.APP={BASE,D,P,NATI,LP,DATA,phOf,FAC,FACN,HELDBY,HELD,SENATE,phCred:n=>PHC
   const pcol=el=>{const m=/^s(\d+)$/.exec(el.id);if(m&&window.APP&&APP.P){try{return getComputedStyle(document.documentElement).getPropertyValue('--'+APP.P[+m[1]].k).trim()||'';}catch(e){}}return '';};
   const sync=el=>{const lo=+el.min,hi=+el.max,v=+el.value,sp=hi-lo||1,p=(v-lo)/sp*100,z=lo<0&&hi>0?(0-lo)/sp*100:0;el.style.setProperty('--a',Math.min(p,z).toFixed(2)+'%');el.style.setProperty('--b',Math.max(p,z).toFixed(2)+'%');if(!el.dataset.rc){const c=pcol(el);el.dataset.rc=c||'-';if(c)el.style.setProperty('--rc',c);}};
   const all=()=>{box.querySelectorAll('input[type=range]').forEach(sync);box.querySelectorAll('.evctl').forEach(d=>{const s=d.querySelector('select');d.classList.toggle('ev-on',!!s&&s.selectedIndex>0);});};
-  all();setInterval(()=>{if(box.dataset.open!=='0'||matchMedia('(min-width: 1100px)').matches)all();},400);
+  all();window.__syncSbx=all;
   let bub=null,cur=null;const place=()=>{if(!cur||!bub)return;const o=cur.getBoundingClientRect(),p=(+cur.value-+cur.min)/((+cur.max-+cur.min)||1),out=document.getElementById(cur.id+'o')||(cur.id==='ovA'?document.getElementById('ovO'):null);
     bub.textContent=out&&out.textContent.trim()?out.textContent.trim():cur.value;bub.style.left=(o.left+9+p*(o.width-18))+'px';bub.style.top=(o.top-8)+'px';};
   box.addEventListener('input',e=>{if(e.target.type==='range'){sync(e.target);if(cur===e.target)requestAnimationFrame(place);}});
@@ -4419,7 +4433,7 @@ const WPIB_CSS=`
 .wpib .wpico.lib{height:16px;margin-top:-4px;margin-bottom:-4px}
 .wpib .wpico.xen{height:16px;margin-top:-4px;margin-bottom:-4px}
 .wpib .wpico.dlp{height:12px;margin-top:-4px;margin-bottom:-4px}
-.wpib .wpico.csa,.wpib .wpico.kap{height:16px;margin-top:-4px;margin-bottom:-4px}
+.wpib .wpico.csa,.wpib .wpico.kap,.wpib .wpico.dem{height:16px;margin-top:-4px;margin-bottom:-4px}
 .wpib .wpico.ind{height:12px;margin:-4px 0 -4px 0}
 .wpib .portrait{position:relative;width:100%;min-width:0;height:auto;aspect-ratio:3/4;overflow:hidden;margin:0;padding:0;background:none}
 .wpib .portrait img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block;max-width:none}
@@ -4478,21 +4492,25 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ib
     const clone=src.cloneNode(true);clone.classList.add('wpib-desk');
     const os=[...src.querySelectorAll('svg *')],cs=[...clone.querySelectorAll('svg *')];
     // paint as plain colours: Safari can't resolve CSS variables inside an image, so var(--x) becomes its value
-    const rootCS=getComputedStyle(document.documentElement),plain=v=>{let n=0;while(v&&/var\(/.test(v)&&n++<5)v=v.replace(/var\((--[\w-]+)(?:,([^)]*))?\)/g,(m,k,d)=>rootCS.getPropertyValue(k).trim()||(d||'').trim());return v;};
+    const srcCS=getComputedStyle(src),rootCS=getComputedStyle(document.documentElement);
+    const LIGHT={'--ib-bg':'#f8f9fa','--ib-line':'#a2a9b1','--ib-ink':'#202122','--ib-link':'#3366cc','--ib-head':'#eaecf0','--ink':'#202122','--ink2':'#202122','--mut':'#54595d','--line':'#a2a9b1','--bg':'#ffffff','--surf':'#f8f9fa'};
+    const plain=v=>{let n=0;while(v&&/var\(/.test(v)&&n++<5)v=v.replace(/var\((--[\w-]+)(?:,([^)]*))?\)/g,(m,k,d)=>LIGHT[k]||srcCS.getPropertyValue(k).trim()||rootCS.getPropertyValue(k).trim()||(d||'').trim());return v;};
     os.forEach((e,k)=>{const c=cs[k];if(!c)return;const st=getComputedStyle(e);['fill','stroke','stroke-width','opacity','fill-opacity'].forEach(p=>{let v=st.getPropertyValue(p);if(!v||/var\(/.test(v))v=plain(e.getAttribute(p)||v);if(v)c.setAttribute(p,v);});c.removeAttribute('style');c.removeAttribute('class');});
     clone.querySelectorAll('[style*="var("]').forEach(e=>e.setAttribute('style',plain(e.getAttribute('style'))));
     const toData=async(u,orig)=>{
+      if(!u)return null;
       if(orig&&orig.complete&&orig.naturalWidth>0&&!/\.svg(\?|$)/i.test(u)){
         try{const cw=Math.min(orig.naturalWidth,320),ch=Math.round(orig.naturalHeight*(cw/orig.naturalWidth)),cv0=document.createElement('canvas');cv0.width=cw;cv0.height=ch;cv0.getContext('2d').drawImage(orig,0,0,cw,ch);return cv0.toDataURL('image/png');}catch(e){}
       }
       const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);const bl=await r.blob();
-      return await new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(bl);});
+      return await new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=rej;f.readAsDataURL(bl);});
     };
     const origImgs=[...src.querySelectorAll('img')],cloneImgs=[...clone.querySelectorAll('img')];
-    await Promise.all(cloneImgs.map(async(im,idx)=>{im.removeAttribute('loading');im.decoding='sync';try{im.setAttribute('src',await toData(im.getAttribute('src'),origImgs[idx]));}catch(e){}}));
+    const PX1='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+    await Promise.all(cloneImgs.map(async(im,idx)=>{im.removeAttribute('loading');im.decoding='sync';const u=im.currentSrc||im.getAttribute('src');try{const d=await toData(u,origImgs[idx]);im.setAttribute('src',d||PX1);}catch(e){im.setAttribute('src',PX1);}}));
     clone.querySelectorAll('a').forEach(a=>a.removeAttribute('href'));clone.querySelectorAll('[title]').forEach(e=>e.removeAttribute('title'));
     const vars='--ib-bg:#f8f9fa;--ib-line:#a2a9b1;--ib-ink:#202122;--ib-link:#3366cc;--ib-head:#eaecf0';
-    const wrap=document.createElement('div');wrap.style.cssText=`display:inline-block;background:#fff;padding:8px;${vars}`;clone.style.width='440px';wrap.appendChild(clone);
+    const wrap=document.createElement('div');wrap.style.cssText=`display:inline-block;background:#fff;color:#202122;padding:8px;${vars}`;clone.style.width='440px';wrap.appendChild(clone);
     const host=document.createElement('div');host.style.cssText='position:fixed;left:-9999px;top:0';const sh=host.attachShadow({mode:'open'});const st=document.createElement('style');st.textContent=WPIB_CSS;sh.append(st,wrap);document.body.appendChild(host);
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
     const rc=wrap.getBoundingClientRect(),W=Math.ceil(rc.width),H=Math.ceil(rc.height);
@@ -4502,19 +4520,20 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ib
     const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});
     if(img.decode)await img.decode().catch(()=>{});
     await new Promise(r=>setTimeout(r,80));
-    const k=3,cv=document.createElement('canvas');cv.width=W*k;cv.height=H*k;const x=cv.getContext('2d');x.scale(k,k);x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(img,0,0);
-    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='2028-election-infobox.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+    const k=Math.min(3,Math.floor(8192/Math.max(1,W,H))||1,Math.floor(Math.sqrt(16000000/Math.max(1,W*H)))||1)||1,cv=document.createElement('canvas');cv.width=W*k;cv.height=H*k;const x=cv.getContext('2d');x.scale(k,k);x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(img,0,0);
+    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)throw new Error('Canvas export failed');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='2028-election-infobox.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
   }catch(e){console.error(e);b.textContent='Download failed';setTimeout(()=>{b.textContent=old;b.disabled=false;},2500);return;}
   b.textContent=old;b.disabled=false;});
 // infobox portraits: keep every leader photo warm in the cache, and retry any image that fails to load (Safari can
 // abort a load when the infobox is redrawn mid-run, leaving an empty frame)
-(function(){const keep=[];const warm=()=>{try{const seen=new Set();Object.values(PHOTO||{}).forEach(u=>{if(typeof u!=='string'||seen.has(u)||!/\.(jpe?g|png|webp)/i.test(u))return;seen.add(u);const im=new Image();im.decoding='async';im.src=u;keep.push(im);});}catch(e){}};
+(function(){const keep=[];const warm=()=>{try{const seen=new Set();const ld=typeof BASE!=='undefined'&&BASE&&BASE.ldr?Object.values(BASE.ldr):[];ld.forEach(nm=>{const u=PHOTO&&PHOTO[nm];if(typeof u!=='string'||seen.has(u)||!/\.(jpe?g|png|webp)/i.test(u))return;seen.add(u);const im=new Image();im.decoding='async';im.src=u;keep.push(im);});}catch(e){}};
   (window.requestIdleCallback||(f=>setTimeout(f,1500)))(warm);
   document.addEventListener('error',ev=>{const im=ev.target;if(!(im instanceof HTMLImageElement)||!im.closest('.wpib'))return;const n=+(im.dataset.retry||0);if(n>=3)return;im.dataset.retry=n+1;
     const base=im.getAttribute('src').replace(/[?&]r=\d+$/,'');setTimeout(()=>{im.src=base+(base.includes('?')?'&':'?')+'r='+(n+1);},400*(n+1));},true);
   // a frame left blank after a redraw: re-request its picture
   const fix=()=>document.querySelectorAll('.wpib .portrait img').forEach(im=>{if(im.complete&&im.naturalWidth===0&&!im.dataset.retry){im.dataset.retry=1;const u=im.getAttribute('src');im.src='';im.src=u;}});
-  let fixT=0;new MutationObserver(()=>{clearTimeout(fixT);fixT=setTimeout(fix,1200);}).observe(document.body,{childList:true,subtree:true});})();
+  let fixT=0;const root=document.getElementById('article')||document.querySelector('.qf')||document.body;
+  new MutationObserver(()=>{clearTimeout(fixT);fixT=setTimeout(fix,1200);}).observe(root,{childList:true,subtree:true});})();
 
 // news report "Copy link": copies this page's address, as on the ABC
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy-link]');if(!b)return;try{await navigator.clipboard.writeText(location.href.split('#')[0]);b.textContent='Link copied';}catch(_){b.textContent='Copy failed';}setTimeout(()=>{b.textContent='Copy link';},2000);});

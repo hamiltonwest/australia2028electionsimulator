@@ -8,8 +8,22 @@
     const saved = localStorage.getItem('theme');
     if (MODES.includes(saved)) m = saved;
   } catch (e) {}
+  const isDarkTheme = () => m === 'dark' || (m === 'auto' && !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches));
+  const syncThemeColor = () => {
+    const tc = document.querySelector('meta[name="theme-color"]');
+    if (!tc) return;
+    const sp = document.body && (document.body.classList.contains('sp-ib') || document.body.classList.contains('sp-pm'));
+    const dark = isDarkTheme();
+    tc.setAttribute('content', sp ? (dark ? '#1f2326' : '#ffffff') : (dark ? '#15130f' : '#f4efe4'));
+  };
   const applyTheme = () => { if (m === 'auto') delete root.dataset.theme; else root.dataset.theme = m;
+    syncThemeColor();
     document.querySelectorAll('.tb-theme').forEach(b => { b.innerHTML = (window.ICON ? ICON(LIC[m]) : '') + `<span>${LAB[m]}</span>`; b.setAttribute('aria-label', `Colour theme: ${m === 'auto' ? 'follows your device' : m}. Change`); }); };
+  if (window.matchMedia) {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onMq = () => { if (m === 'auto') syncThemeColor(); };
+    if (mq.addEventListener) mq.addEventListener('change', onMq);
+  }
 
   // ---- one set of line icons (24-unit grid, drawn in the text colour) used in place of emoji across the site
   const IC = {

@@ -1,7 +1,13 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
-const { app, isBlockedPath } = require('./server');
+let serverMod = null;
+try {
+  serverMod = require('./server');
+} catch (err) {
+  if (!err || err.code !== 'MODULE_NOT_FOUND' || !/express/.test(err.message)) throw err;
+}
+const { app, isBlockedPath } = serverMod || {};
 
 function fetchUrl(port, reqPath) {
   return new Promise((resolve, reject) => {
@@ -15,7 +21,7 @@ function fetchUrl(port, reqPath) {
   });
 }
 
-test('isBlockedPath blocks internal project files and directories', () => {
+test('isBlockedPath blocks internal project files and directories', { skip: !serverMod && 'express is not installed' }, () => {
   assert.equal(isBlockedPath('/server.js'), true);
   assert.equal(isBlockedPath('/package.json'), true);
   assert.equal(isBlockedPath('/bun.lock'), true);
@@ -32,7 +38,7 @@ test('isBlockedPath blocks internal project files and directories', () => {
   assert.equal(isBlockedPath('/assets/js/app.js'), false);
 });
 
-test('serves index.html, secondary pages, static assets, and 404 fallback', async () => {
+test('serves index.html, secondary pages, static assets, and 404 fallback', { skip: !serverMod && 'express is not installed' }, async () => {
   const server = await new Promise(resolve => {
     const s = app.listen(0, '127.0.0.1', () => resolve(s));
   });

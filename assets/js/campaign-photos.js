@@ -99,7 +99,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: AAP Image · Daily Mail · Not stated"
   },
   "DOORSTOP": {
-    "src": "assets/img/slots/doorstop.webp",
+    "src": "assets/img/slots/crisis.webp",
     "alt": "An Australian politician speaking into a cluster of Australian radio and television network microphones held by reporters during a doorstop interview.",
     "pos": "50% 90%",
     "credit": "Photo: Adam Carr (original uploader) · Wikimedia Commons · Public domain"
@@ -257,7 +257,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: U.S. Marine Corps photo by Master Sgt. Sarah Nadeau · Wikimedia Commons · Public domain"
   },
   "CAMP_B2_15": {
-    "src": "assets/img/qcards/camp_b2_15.webp",
+    "src": "assets/img/qcards/camp_b2_13.webp",
     "alt": "The front facade and iconic flagpole of Australian Parliament House under a blue sky with scattered white clouds.",
     "pos": "50% 70%",
     "credit": "Photo: Chris Olszewski · Wikimedia Commons · CC BY-SA 4.0"
@@ -275,7 +275,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: Tony 1212 · Wikimedia Commons · CC BY-SA 4.0"
   },
   "CAMP_B2_18": {
-    "src": "assets/img/qcards/camp_b2_18.webp",
+    "src": "assets/img/qcards/camp_alp_01.webp",
     "alt": "Silhouettes of wind turbines along a ridge at the Albany wind farm in Western Australia during a dramatic sunset.",
     "pos": "50% 50%",
     "credit": "Photo: Leon Brooks · Wikimedia Commons · Public domain"
@@ -287,7 +287,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: ZonkaWonka · Wikimedia Commons · Public domain"
   },
   "CAMP_B2_20": {
-    "src": "assets/img/qcards/camp_b2_20.webp",
+    "src": "assets/img/qcards/camp_b2_16.webp",
     "alt": "An upward-looking view of tall commercial skyscrapers in the Melbourne central business district under a cloudy sky.",
     "pos": "50% 100%",
     "credit": "Photo: Marek Ślusarczyk (Tupungato) Photo gallery · Wikimedia Commons · CC BY 3.0"
@@ -347,7 +347,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: JustARandomEditor123 · Wikimedia Commons · CC BY-SA 4.0"
   },
   "CAMP_B2_30": {
-    "src": "assets/img/qcards/camp_b2_30.webp",
+    "src": "assets/img/qcards/camp_b2_21.webp",
     "alt": "Exterior facade of Australian Parliament House in Canberra with its iconic flagpole under a partly cloudy sky.",
     "pos": "50% 90%",
     "credit": "Photo: Dietmar Rabich · Wikimedia Commons · CC BY-SA 4.0"
@@ -359,7 +359,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: Danausi · Wikimedia Commons · Public domain"
   },
   "CAMP_B2_33": {
-    "src": "assets/img/qcards/camp_b2_33.webp",
+    "src": "assets/img/qcards/camp_b2_16.webp",
     "alt": "An upward-facing view of modern high-rise office buildings in the Melbourne central business district.",
     "pos": "50% 100%",
     "credit": "Photo: Marek Ślusarczyk (Tupungato) Photo gallery · Wikimedia Commons · CC BY 3.0"
@@ -377,13 +377,13 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: queenslandcountrylife.com.au (see source) · queenslandcountrylife.com.au · Editorial / Check rights"
   },
   "CAMP_B2_36": {
-    "src": "assets/img/qcards/camp_b2_36.webp",
+    "src": "assets/img/qcards/camp_alp_03.webp",
     "alt": "The interior of the Australian House of Representatives chamber showing green seating benches arranged in a semi-circle beneath the white and glass architectural structure.",
     "pos": "50% 30%",
     "credit": "Photo: JJ Harrison (https://www.jjharrison.com.au/) · Wikimedia Commons · CC BY-SA 3.0"
   },
   "CAMP_B2_37": {
-    "src": "assets/img/qcards/camp_b2_37.webp",
+    "src": "assets/img/qcards/camp_alp_03.webp",
     "alt": "Interior view of the Australian House of Representatives chamber at Parliament House in Canberra showing tiered seating and desks.",
     "pos": "50% 30%",
     "credit": "Photo: JJ Harrison (https://www.jjharrison.com.au/) · Wikimedia Commons · CC BY-SA 3.0"
@@ -425,7 +425,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: canberratimes.com.au (see source) · canberratimes.com.au · Editorial / Check rights"
   },
   "CAMP_B2_45": {
-    "src": "assets/img/qcards/camp_b2_45.webp",
+    "src": "assets/img/qcards/camp_alp_03.webp",
     "alt": "The interior of the Australian House of Representatives chamber in Parliament House Canberra, showing rows of green and wooden desks arranged in a semicircle.",
     "pos": "50% 30%",
     "credit": "Photo: JJ Harrison (https://www.jjharrison.com.au/) · Wikimedia Commons · CC BY-SA 3.0"
@@ -437,7 +437,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: Jorge Láscar from Melbourne, Australia · Wikimedia Commons · CC BY 2.0"
   },
   "CAMP_B3_02": {
-    "src": "assets/img/qcards/camp_b3_02.webp",
+    "src": "assets/img/qcards/camp_b3_01.webp",
     "alt": "An aerial view of the Sydney CBD skyline and Opera House overlooking the harbour on a clear day.",
     "pos": "50% 100%",
     "credit": "Photo: Jorge Láscar from Melbourne, Australia · Wikimedia Commons · CC BY 2.0"
@@ -455,7 +455,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: LBM1948 · Wikimedia Commons · CC BY-SA 4.0"
   },
   "CAMP_B3_05": {
-    "src": "assets/img/qcards/camp_b3_05.webp",
+    "src": "assets/img/qcards/camp_b2_21.webp",
     "alt": "Exterior view of Australian Parliament House in Canberra, featuring its iconic flagpole and manicured lawns under a sky with light clouds.",
     "pos": "50% 90%",
     "credit": "Photo: Dietmar Rabich · Wikimedia Commons · CC BY-SA 4.0"
@@ -467,7 +467,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: cnn.com (see source) · cnn.com · Editorial / Check rights"
   },
   "CAMP_B3_07": {
-    "src": "assets/img/qcards/camp_b3_07.webp",
+    "src": "assets/img/qcards/camp_b2_16.webp",
     "alt": "A low-angle view looking straight up at modern corporate skyscrapers and glass office towers in the Melbourne central business district against a cloudy sky.",
     "pos": "50% 100%",
     "credit": "Photo: Marek Ślusarczyk (Tupungato) Photo gallery · Wikimedia Commons · CC BY 3.0"
@@ -485,7 +485,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: aspa.asn.au (see source) · aspa.asn.au · Editorial / Check rights"
   },
   "CAMP_B3_10": {
-    "src": "assets/img/qcards/camp_b3_10.webp",
+    "src": "assets/img/qcards/camp_b2_22.webp",
     "alt": "The brightly lit entrance of a Coles supermarket in Australia, featuring rows of red shopping carts and overhead signage.",
     "pos": "50% 35%",
     "credit": "Photo: Orderinchaos · Wikimedia Commons · CC BY-SA 4.0"
@@ -515,7 +515,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: denisbin from Adelaide, Australia · Wikimedia Commons · CC BY-SA 2.0"
   },
   "CAMP_B3_15": {
-    "src": "assets/img/qcards/camp_b3_15.webp",
+    "src": "assets/img/qcards/camp_alp_03.webp",
     "alt": "The interior chamber of the Australian House of Representatives with tiered green seating desks and a central speaker podium.",
     "pos": "50% 30%",
     "credit": "Photo: JJ Harrison (https://www.jjharrison.com.au/) · Wikimedia Commons · CC BY-SA 3.0"
@@ -539,7 +539,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: Bidgee · Wikimedia Commons · CC BY-SA 3.0 au"
   },
   "CAMP_B3_19": {
-    "src": "assets/img/qcards/camp_b3_19.webp",
+    "src": "assets/img/qcards/camp_b2_16.webp",
     "alt": "An upward-looking view of the modern skyscrapers in the Melbourne central business district.",
     "pos": "50% 100%",
     "credit": "Photo: Marek Ślusarczyk (Tupungato) Photo gallery · Wikimedia Commons · CC BY 3.0"
@@ -551,7 +551,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: theaustralian.com.au (see source) · theaustralian.com.au · Editorial / Check rights"
   },
   "CAMP_B3_21": {
-    "src": "assets/img/qcards/camp_b3_21.webp",
+    "src": "assets/img/qcards/camp_b2_21.webp",
     "alt": "The exterior facade of Australian Parliament House in Canberra under a partly cloudy sky, viewed from the front lawns.",
     "pos": "50% 90%",
     "credit": "Photo: Dietmar Rabich · Wikimedia Commons · CC BY-SA 4.0"
@@ -593,13 +593,13 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: bendigoadvertiser.com.au (see source) · bendigoadvertiser.com.au · Editorial / Check rights"
   },
   "CAMP_B3_28": {
-    "src": "assets/img/qcards/camp_b3_28.webp",
+    "src": "assets/img/qcards/camp_b2_29.webp",
     "alt": "Royal Australian Navy ships docked in Sydney Harbour under an overcast sky.",
     "pos": "50% 75%",
     "credit": "Photo: JustARandomEditor123 · Wikimedia Commons · CC BY-SA 4.0"
   },
   "CAMP_B3_29": {
-    "src": "assets/img/qcards/camp_b3_29.webp",
+    "src": "assets/img/qcards/camp_b2_29.webp",
     "alt": "Royal Australian Navy ships docked in Sydney Harbour under a cloudy sky.",
     "pos": "50% 75%",
     "credit": "Photo: JustARandomEditor123 · Wikimedia Commons · CC BY-SA 4.0"
@@ -623,7 +623,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: thedefensepost.com (see source) · thedefensepost.com · Editorial / Check rights"
   },
   "CAMP_B3_33": {
-    "src": "assets/img/qcards/camp_b3_33.webp",
+    "src": "assets/img/qcards/camp_alp_03.webp",
     "alt": "The interior chamber of the Australian House of Representatives with green leather benches and desks arranged in a semicircle.",
     "pos": "50% 30%",
     "credit": "Photo: JJ Harrison (https://www.jjharrison.com.au/) · Wikimedia Commons · CC BY-SA 3.0"
@@ -641,7 +641,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: canberratimes.com.au (see source) · canberratimes.com.au · Editorial / Check rights"
   },
   "CAMP_B3_36": {
-    "src": "assets/img/qcards/camp_b3_36.webp",
+    "src": "assets/img/qcards/camp_b2_32.webp",
     "alt": "The entrance signage for the Reserve Bank of Australia.",
     "pos": "50% 50%",
     "credit": "Photo: Danausi · Wikimedia Commons · Public domain"
@@ -671,7 +671,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: ABC News (see source) · ABC News · Editorial / Check rights"
   },
   "CAMP_B3_41": {
-    "src": "assets/img/qcards/camp_b3_41.webp",
+    "src": "assets/img/qcards/camp_b2_32.webp",
     "alt": "Exterior facade and signage reading Reserve Bank of Australia above an entrance.",
     "pos": "50% 50%",
     "credit": "Photo: Danausi · Wikimedia Commons · Public domain"
@@ -689,13 +689,13 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: ABC News (see source) · ABC News · Editorial / Check rights"
   },
   "CAMP_B3_44": {
-    "src": "assets/img/qcards/camp_b3_44.webp",
+    "src": "assets/img/qcards/camp_alp_03.webp",
     "alt": "The interior chamber of the Australian House of Representatives at Parliament House in Canberra, showing rows of green seating and desks arranged in a semicircle.",
     "pos": "50% 30%",
     "credit": "Photo: JJ Harrison (https://www.jjharrison.com.au/) · Wikimedia Commons · CC BY-SA 3.0"
   },
   "CAMP_B3_45": {
-    "src": "assets/img/qcards/camp_b3_45.webp",
+    "src": "assets/img/qcards/camp_b3_34.webp",
     "alt": "A smiling family holding a small Australian flag at an outdoor citizenship ceremony.",
     "pos": "50% 15%",
     "credit": "Photo: DIAC images · Wikimedia Commons · CC BY 2.0"
@@ -707,13 +707,13 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: Goran Has · Wikimedia Commons · CC BY 2.0"
   },
   "CAMP_B3_47": {
-    "src": "assets/img/qcards/camp_b3_47.webp",
+    "src": "assets/img/qcards/camp_b2_42.webp",
     "alt": "A National Party candidate speaking at a podium during an election campaign launch with campaign posters in the background.",
     "pos": "50% 45%",
     "credit": "Photo: Bidgee · Wikimedia Commons · CC BY-SA 2.5 au"
   },
   "CAMP_B3_48": {
-    "src": "assets/img/qcards/camp_b3_48.webp",
+    "src": "assets/img/qcards/camp_b2_21.webp",
     "alt": "Exterior facade and flagpole of Australian Parliament House in Canberra under a partly cloudy sky.",
     "pos": "50% 90%",
     "credit": "Photo: Dietmar Rabich · Wikimedia Commons · CC BY-SA 4.0"
@@ -755,19 +755,19 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: ABC News (see source) · ABC News · Editorial / Check rights"
   },
   "CAMP_B4_05": {
-    "src": "assets/img/qcards/camp_b4_05.webp",
+    "src": "assets/img/qcards/camp_b2_21.webp",
     "alt": "The exterior facade of Australian Parliament House in Canberra under a partly cloudy sky",
     "pos": "50% 90%",
     "credit": "Photo: Dietmar Rabich · Wikimedia Commons · CC BY-SA 4.0"
   },
   "CAMP_B4_06": {
-    "src": "assets/img/qcards/camp_b4_06.webp",
+    "src": "assets/img/qcards/camp_b2_22.webp",
     "alt": "The brightly lit entrance to a Coles supermarket in Australia, featuring the large red Coles logo, a row of shopping trolleys, and a view into the store aisles.",
     "pos": "50% 35%",
     "credit": "Photo: Orderinchaos · Wikimedia Commons · CC BY-SA 4.0"
   },
   "CAMP_B4_07": {
-    "src": "assets/img/qcards/camp_b4_07.webp",
+    "src": "assets/img/qcards/camp_b3_38.webp",
     "alt": "A Coles supermarket checkout area with self-service registers and aisles of groceries.",
     "pos": "50% 5%",
     "credit": "Photo: Chris Olszewski · Wikimedia Commons · CC BY-SA 3.0"
@@ -791,7 +791,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: Joninbrisbane at English Wikipedia · Wikimedia Commons · Public domain"
   },
   "CAMP_B4_11": {
-    "src": "assets/img/qcards/camp_b4_11.webp",
+    "src": "assets/img/qcards/camp_b3_13.webp",
     "alt": "A suburban Australian shopping strip with parked cars and local businesses under a clear blue sky.",
     "pos": "50% 40%",
     "credit": "Photo: Nick-D · Wikimedia Commons · CC BY-SA 4.0"
@@ -821,7 +821,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: Nick-D · Wikimedia Commons · CC BY-SA 4.0"
   },
   "CAMP_B4_16": {
-    "src": "assets/img/qcards/camp_b4_16.webp",
+    "src": "assets/img/qcards/camp_b2_24.webp",
     "alt": "An elevated view of apartment buildings under construction alongside established suburban homes and greenery in Redcliffe, Queensland.",
     "pos": "50% 60%",
     "credit": "Photo: Kgbo · Wikimedia Commons · CC BY-SA 4.0"
@@ -833,7 +833,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: OSX · Wikimedia Commons · Public domain"
   },
   "CAMP_B4_18": {
-    "src": "assets/img/qcards/camp_b4_18.webp",
+    "src": "assets/img/qcards/camp_b3_03.webp",
     "alt": "An aerial drone view looking down onto an Australian suburban street lined with modern houses and solar panel installations.",
     "pos": "50% 60%",
     "credit": "Photo: Benlisquare · Wikimedia Commons · CC BY-SA 4.0"
@@ -845,7 +845,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: australianmanufacturing.com.au (see source) · australianmanufacturing.com.au · Editorial / Check rights"
   },
   "CAMP_B4_20": {
-    "src": "assets/img/qcards/camp_b4_20.webp",
+    "src": "assets/img/qcards/camp_alp_03.webp",
     "alt": "Interior view of the Australian House of Representatives chamber with tiered seating and desks facing the speaker’s chair.",
     "pos": "50% 30%",
     "credit": "Photo: JJ Harrison (https://www.jjharrison.com.au/) · Wikimedia Commons · CC BY-SA 3.0"
@@ -857,7 +857,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: MDRX · Wikimedia Commons · CC BY-SA 4.0"
   },
   "CAMP_B4_22": {
-    "src": "assets/img/qcards/camp_b4_22.webp",
+    "src": "assets/img/qcards/camp_b3_03.webp",
     "alt": "Aerial view of an Australian suburban street showing modern houses with gray and white roofs, solar panels, and a dividing road.",
     "pos": "50% 60%",
     "credit": "Photo: Benlisquare · Wikimedia Commons · CC BY-SA 4.0"
@@ -875,19 +875,19 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: citygreen.com (see source) · citygreen.com · Editorial / Check rights"
   },
   "CAMP_B4_25": {
-    "src": "assets/img/qcards/camp_b4_25.webp",
+    "src": "assets/img/qcards/camp_b2_22.webp",
     "alt": "The illuminated red and white entrance sign for a Coles supermarket in Australia, with rows of shopping trolleys lined up outside.",
     "pos": "50% 35%",
     "credit": "Photo: Orderinchaos · Wikimedia Commons · CC BY-SA 4.0"
   },
   "CAMP_B4_26": {
-    "src": "assets/img/qcards/camp_b4_26.webp",
+    "src": "assets/img/qcards/camp_b3_03.webp",
     "alt": "An aerial view looking straight down onto a suburban street in Canberra, Australia, showing modern houses with tiled and Colorbond roofs and solar panels.",
     "pos": "50% 60%",
     "credit": "Photo: Benlisquare · Wikimedia Commons · CC BY-SA 4.0"
   },
   "CAMP_B4_27": {
-    "src": "assets/img/qcards/camp_b4_27.webp",
+    "src": "assets/img/qcards/camp_b4_13.webp",
     "alt": "Exterior view of the modern Fiona Stanley Hospital building under a cloudy sky.",
     "pos": "50% 55%",
     "credit": "Photo: Evad37 · Wikimedia Commons · CC0"
@@ -905,13 +905,13 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: Benlisquare · Wikimedia Commons · CC BY-SA 4.0"
   },
   "CAMP_B4_30": {
-    "src": "assets/img/qcards/camp_b4_30.webp",
+    "src": "assets/img/qcards/camp_alp_01.webp",
     "alt": "Silhouette of wind turbines at the Albany wind farm in Western Australia against a sunset sky.",
     "pos": "50% 50%",
     "credit": "Photo: Leon Brooks · Wikimedia Commons · Public domain"
   },
   "CAMP_B4_31": {
-    "src": "assets/img/qcards/camp_b4_31.webp",
+    "src": "assets/img/qcards/camp_alp_01.webp",
     "alt": "Silhouettes of wind turbines along a ridge at the Albany wind farm in Western Australia during a cloudy sunset.",
     "pos": "50% 50%",
     "credit": "Photo: Leon Brooks · Wikimedia Commons · Public domain"
@@ -941,13 +941,13 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: Sam Wilson  (taken with Sony RX100 mk.V) · Wikimedia Commons · CC BY-SA 4.0"
   },
   "CAMP_B4_36": {
-    "src": "assets/img/qcards/camp_b4_36.webp",
+    "src": "assets/img/qcards/camp_b2_16.webp",
     "alt": "Looking up at towering modern skyscrapers in the Melbourne central business district against a cloudy sky.",
     "pos": "50% 100%",
     "credit": "Photo: Marek Ślusarczyk (Tupungato) Photo gallery · Wikimedia Commons · CC BY 3.0"
   },
   "CAMP_B4_37": {
-    "src": "assets/img/qcards/camp_b4_37.webp",
+    "src": "assets/img/qcards/camp_b2_25.webp",
     "alt": "An electric power transmission tower standing in a rural field in Mardella, Western Australia under a cloudy blue sky.",
     "pos": "50% 50%",
     "credit": "Photo: Calistemon · Wikimedia Commons · CC BY-SA 4.0"
@@ -977,7 +977,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: Chris Olszewski · Wikimedia Commons · CC BY-SA 4.0"
   },
   "CAMP_B4_42": {
-    "src": "assets/img/qcards/camp_b4_42.webp",
+    "src": "assets/img/qcards/camp_b3_50.webp",
     "alt": "A street view of the historic sandstone Warwick Town Hall along Palmerin Street in regional Queensland, featuring palm trees and a clear blue sky.",
     "pos": "50% 80%",
     "credit": "Photo: Chris Olszewski · Wikimedia Commons · CC BY-SA 4.0"
@@ -1031,7 +1031,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: discovertasmania.com.au (see source) · discovertasmania.com.au · Editorial / Check rights"
   },
   "CAMP_B4_51": {
-    "src": "assets/img/qcards/camp_b4_51.webp",
+    "src": "assets/img/qcards/camp_b2_27.webp",
     "alt": "A modern glass and steel hospital building under a clear blue sky, featuring the sign for the Royal Adelaide Hospital.",
     "pos": "50% 100%",
     "credit": "Photo: Sandyx99 · Wikimedia Commons · CC BY-SA 4.0"
@@ -1055,7 +1055,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: theconversation.com (see source) · theconversation.com · Editorial / Check rights"
   },
   "CAMP_B4_55": {
-    "src": "assets/img/qcards/camp_b4_55.webp",
+    "src": "assets/img/qcards/camp_b3_34.webp",
     "alt": "A smiling family holding a small Australian flag at an Australian citizenship ceremony, with an Australian flag and banner in the background.",
     "pos": "50% 15%",
     "credit": "Photo: DIAC images · Wikimedia Commons · CC BY 2.0"
@@ -1073,7 +1073,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: ieuvictas.org.au (see source) · ieuvictas.org.au · Editorial / Check rights"
   },
   "CAMP_B4_58": {
-    "src": "assets/img/qcards/camp_b4_58.webp",
+    "src": "assets/img/qcards/camp_b2_22.webp",
     "alt": "The brightly lit entrance to a Coles supermarket in Australia, featuring shopping trolleys and aisle signage.",
     "pos": "50% 35%",
     "credit": "Photo: Orderinchaos · Wikimedia Commons · CC BY-SA 4.0"
@@ -1085,7 +1085,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: aussienutrapharma.com.au (see source) · aussienutrapharma.com.au · Editorial / Check rights"
   },
   "CAMP_B4_60": {
-    "src": "assets/img/qcards/camp_b4_60.webp",
+    "src": "assets/img/qcards/camp_b2_29.webp",
     "alt": "Royal Australian Navy ships docked in Sydney Harbour under a cloudy sky, with smaller boats navigating the water in the foreground.",
     "pos": "50% 75%",
     "credit": "Photo: JustARandomEditor123 · Wikimedia Commons · CC BY-SA 4.0"
@@ -1103,7 +1103,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: ABC News (see source) · ABC News · Editorial / Check rights"
   },
   "CAMP_B4_63": {
-    "src": "assets/img/qcards/camp_b4_63.webp",
+    "src": "assets/img/qcards/camp_b2_16.webp",
     "alt": "A low-angle view looking up at modern skyscrapers in the Melbourne central business district against a cloudy sky.",
     "pos": "50% 100%",
     "credit": "Photo: Marek Ślusarczyk (Tupungato) Photo gallery · Wikimedia Commons · CC BY 3.0"
@@ -1127,13 +1127,13 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: confer.com.au (see source) · confer.com.au · Editorial / Check rights"
   },
   "CAMP_B4_68": {
-    "src": "assets/img/qcards/camp_b4_68.webp",
+    "src": "assets/img/qcards/camp_alp_03.webp",
     "alt": "The interior of the Australian House of Representatives chamber at Parliament House in Canberra showing green seating and desks arranged in a semicircle.",
     "pos": "50% 30%",
     "credit": "Photo: JJ Harrison (https://www.jjharrison.com.au/) · Wikimedia Commons · CC BY-SA 3.0"
   },
   "CAMP_B4_69": {
-    "src": "assets/img/qcards/camp_b4_69.webp",
+    "src": "assets/img/qcards/camp_alp_03.webp",
     "alt": "The interior chamber of the Australian House of Representatives with tiered green seating desks arranged in a semicircle.",
     "pos": "50% 30%",
     "credit": "Photo: JJ Harrison (https://www.jjharrison.com.au/) · Wikimedia Commons · CC BY-SA 3.0"
@@ -1157,7 +1157,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: Marcus Wong · Wikimedia Commons · CC BY-SA 3.0"
   },
   "CAMP_B4_73": {
-    "src": "assets/img/qcards/camp_b4_73.webp",
+    "src": "assets/img/qcards/camp_b3_03.webp",
     "alt": "An aerial photograph of a typical Australian suburban street in Canberra showing residential houses and rooftops with solar panels.",
     "pos": "50% 60%",
     "credit": "Photo: Benlisquare · Wikimedia Commons · CC BY-SA 4.0"
@@ -1175,19 +1175,19 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: ABC News (see source) · ABC News · Editorial / Check rights"
   },
   "CAMP_B4_76": {
-    "src": "assets/img/qcards/camp_b4_76.webp",
+    "src": "assets/img/qcards/camp_b3_13.webp",
     "alt": "An outdoor view of the suburban Campbell shops in Australia, showing storefronts, parked cars, and modern apartment buildings.",
     "pos": "50% 40%",
     "credit": "Photo: Nick-D · Wikimedia Commons · CC BY-SA 4.0"
   },
   "CAMP_B4_77": {
-    "src": "assets/img/qcards/camp_b4_77.webp",
+    "src": "assets/img/qcards/camp_b2_25.webp",
     "alt": "A metal high-voltage power transmission tower standing in a dry rural field under a partly cloudy blue sky.",
     "pos": "50% 50%",
     "credit": "Photo: Calistemon · Wikimedia Commons · CC BY-SA 4.0"
   },
   "CAMP_B4_78": {
-    "src": "assets/img/qcards/camp_b4_78.webp",
+    "src": "assets/img/qcards/camp_alp_03.webp",
     "alt": "The interior chamber of the Australian House of Representatives in Parliament House, Canberra, featuring rows of green seating and desks arranged in a semicircle.",
     "pos": "50% 30%",
     "credit": "Photo: JJ Harrison (https://www.jjharrison.com.au/) · Wikimedia Commons · CC BY-SA 3.0"
@@ -1217,31 +1217,31 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: ABC News (see source) · ABC News · Editorial / Check rights"
   },
   "CAMP_ECON_01": {
-    "src": "assets/img/qcards/camp_econ_01.webp",
+    "src": "assets/img/qcards/camp_b3_13.webp",
     "alt": "A daytime outdoor view of the Campbell shops in Australia, showing local businesses, parking spaces, and modern low-rise apartment buildings in the background.",
     "pos": "50% 40%",
     "credit": "Photo: Nick-D · Wikimedia Commons · CC BY-SA 4.0"
   },
   "CAMP_ECON_02": {
-    "src": "assets/img/qcards/camp_econ_02.webp",
+    "src": "assets/img/qcards/camp_b2_22.webp",
     "alt": "The illuminated entrance to a Coles supermarket with red signage and rows of red shopping trolleys outside.",
     "pos": "50% 35%",
     "credit": "Photo: Orderinchaos · Wikimedia Commons · CC BY-SA 4.0"
   },
   "CAMP_ECON_03": {
-    "src": "assets/img/qcards/camp_econ_03.webp",
+    "src": "assets/img/qcards/camp_b2_21.webp",
     "alt": "The front exterior view of Australian Parliament House in Canberra with a prominent flagpole under a partly cloudy sky.",
     "pos": "50% 90%",
     "credit": "Photo: Dietmar Rabich · Wikimedia Commons · CC BY-SA 4.0"
   },
   "CAMP_ENER_01": {
-    "src": "assets/img/qcards/camp_ener_01.webp",
+    "src": "assets/img/qcards/camp_b2_25.webp",
     "alt": "A metal high-voltage electricity transmission tower stands in a dry field under a partly cloudy blue sky in Western Australia.",
     "pos": "50% 50%",
     "credit": "Photo: Calistemon · Wikimedia Commons · CC BY-SA 4.0"
   },
   "CAMP_ENER_02": {
-    "src": "assets/img/qcards/camp_ener_02.webp",
+    "src": "assets/img/qcards/camp_b4_72.webp",
     "alt": "The entrance and industrial structures of the Osborne Cogeneration power station behind a security fence.",
     "pos": "50% 40%",
     "credit": "Photo: Marcus Wong · Wikimedia Commons · CC BY-SA 3.0"
@@ -1253,13 +1253,13 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: Chris Olszewski · Wikimedia Commons · CC BY-SA 4.0"
   },
   "CAMP_HOUS_01": {
-    "src": "assets/img/qcards/camp_hous_01.webp",
+    "src": "assets/img/qcards/camp_b3_34.webp",
     "alt": "A smiling family holding an Australian flag at an outdoor citizenship ceremony.",
     "pos": "50% 15%",
     "credit": "Photo: DIAC images · Wikimedia Commons · CC BY 2.0"
   },
   "CAMP_HOUS_02": {
-    "src": "assets/img/qcards/camp_hous_02.webp",
+    "src": "assets/img/qcards/camp_b2_24.webp",
     "alt": "An elevated view of Australian suburban housing and apartment buildings under construction in Redcliffe, Queensland.",
     "pos": "50% 60%",
     "credit": "Photo: Kgbo · Wikimedia Commons · CC BY-SA 4.0"
@@ -1283,13 +1283,13 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: sbs.com.au (see source) · sbs.com.au · Editorial / Check rights"
   },
   "CAMP_M01_LAUNCH": {
-    "src": "assets/img/qcards/camp_m01_launch.webp",
+    "src": "assets/img/qcards/camp_b2_21.webp",
     "alt": "Exterior facade of Australian Parliament House in Canberra with the large flag flying from the central flagpole under a partly cloudy sky.",
     "pos": "50% 90%",
     "credit": "Photo: Dietmar Rabich · Wikimedia Commons · CC BY-SA 4.0"
   },
   "CAMP_M06_PBO_COSTINGS": {
-    "src": "assets/img/qcards/camp_m06_pbo_costings.webp",
+    "src": "assets/img/qcards/camp_b2_21.webp",
     "alt": "Exterior facade of Australian Parliament House in Canberra with its flagpole and flag against a partly cloudy blue sky.",
     "pos": "50% 90%",
     "credit": "Photo: Dietmar Rabich · Wikimedia Commons · CC BY-SA 4.0"
@@ -1301,19 +1301,19 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: Bidgee · Wikimedia Commons · CC BY-SA 3.0 au"
   },
   "CAMP_M18_GREAT_DEBATE": {
-    "src": "assets/img/qcards/camp_m18_great_debate.webp",
+    "src": "assets/img/qcards/camp_alp_01.webp",
     "alt": "Silhouetted wind turbines on a ridge overlooking water during a dramatic sunset.",
     "pos": "50% 50%",
     "credit": "Photo: Leon Brooks · Wikimedia Commons · Public domain"
   },
   "CAMP_M25_FINAL_PITCH": {
-    "src": "assets/img/qcards/camp_m25_final_pitch.webp",
+    "src": "assets/img/qcards/camp_b2_19.webp",
     "alt": "Voters waiting in line outside the Salvation Army Hall serving as an Australian federal election polling place, surrounded by campaign volunteers and signage.",
     "pos": "50% 80%",
     "credit": "Photo: ZonkaWonka · Wikimedia Commons · Public domain"
   },
   "CAMP_ONP_01": {
-    "src": "assets/img/qcards/camp_onp_01.webp",
+    "src": "assets/img/qcards/camp_b2_32.webp",
     "alt": "Close-up view of the entrance sign for the Reserve Bank of Australia building.",
     "pos": "50% 50%",
     "credit": "Photo: Danausi · Wikimedia Commons · Public domain"
@@ -1325,13 +1325,13 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: Gnangarra · Wikimedia Commons · CC BY 2.5 au"
   },
   "CAMP_PREF_01": {
-    "src": "assets/img/qcards/camp_pref_01.webp",
+    "src": "assets/img/qcards/camp_alp_03.webp",
     "alt": "The interior of the Australian House of Representatives chamber at Parliament House in Canberra, showing tiered desks and green seating arranged in a semicircle.",
     "pos": "50% 30%",
     "credit": "Photo: JJ Harrison (https://www.jjharrison.com.au/) · Wikimedia Commons · CC BY-SA 3.0"
   },
   "CAMP_SEC_01": {
-    "src": "assets/img/qcards/camp_sec_01.webp",
+    "src": "assets/img/qcards/camp_b2_29.webp",
     "alt": "Royal Australian Navy ships docked in Sydney Harbour under an overcast sky.",
     "pos": "50% 75%",
     "credit": "Photo: JustARandomEditor123 · Wikimedia Commons · CC BY-SA 4.0"
@@ -1343,13 +1343,13 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: theaustraliatoday.com.au (see source) · theaustraliatoday.com.au · Editorial / Check rights"
   },
   "FU_AUKUS_REVIEW": {
-    "src": "assets/img/qcards/fu_aukus_review.webp",
+    "src": "assets/img/qcards/camp_b2_29.webp",
     "alt": "Royal Australian Navy ships docked in Sydney Harbour under a cloudy sky.",
     "pos": "50% 75%",
     "credit": "Photo: JustARandomEditor123 · Wikimedia Commons · CC BY-SA 4.0"
   },
   "FU_BIG_SPEND": {
-    "src": "assets/img/qcards/fu_big_spend.webp",
+    "src": "assets/img/qcards/camp_b2_32.webp",
     "alt": "The entrance sign for the Reserve Bank of Australia displayed above a glass doorway.",
     "pos": "50% 50%",
     "credit": "Photo: Danausi · Wikimedia Commons · Public domain"
@@ -1367,19 +1367,19 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: Stephen Edmonds from Melbourne, Australia · Wikimedia Commons · CC BY-SA 2.0"
   },
   "FU_COUNCILS": {
-    "src": "assets/img/qcards/fu_councils.webp",
+    "src": "assets/img/qcards/camp_b3_50.webp",
     "alt": "A sunlit street scene in Australia featuring the historic stone Warwick Town Hall with a clock tower, palm trees, and people gathered on the sidewalk.",
     "pos": "50% 80%",
     "credit": "Photo: Chris Olszewski · Wikimedia Commons · CC BY-SA 4.0"
   },
   "FU_DISCIPLINE": {
-    "src": "assets/img/qcards/fu_discipline.webp",
+    "src": "assets/img/qcards/camp_b3_50.webp",
     "alt": "A sunlit street view of the historic Warwick Town Hall in Australia with palm trees and a small group of people gathered on the sidewalk.",
     "pos": "50% 80%",
     "credit": "Photo: Chris Olszewski · Wikimedia Commons · CC BY-SA 4.0"
   },
   "FU_EMPLOYERS": {
-    "src": "assets/img/qcards/fu_employers.webp",
+    "src": "assets/img/qcards/camp_ir_01.webp",
     "alt": "Crowd gathered at an Australian Services Union rally outside the Victorian Parliament building with union flags and protest banners.",
     "pos": "50% 90%",
     "credit": "Photo: Philip Mallis · Wikimedia Commons · CC BY-SA 4.0"
@@ -1397,7 +1397,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: ABC News (see source) · ABC News · Editorial / Check rights"
   },
   "FU_GREENS_UNIONS": {
-    "src": "assets/img/qcards/fu_greens_unions.webp",
+    "src": "assets/img/qcards/camp_lnp_01.webp",
     "alt": "A wide shot of Kwinana Power Station under a blue sky with scattered clouds, featuring tall industrial chimneys and electricity transmission towers.",
     "pos": "50% 85%",
     "credit": "Photo: Calistemon · Wikimedia Commons · CC BY-SA 4.0"
@@ -1409,7 +1409,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: 1Ink · Wikimedia Commons · CC BY 4.0"
   },
   "FU_IOU": {
-    "src": "assets/img/qcards/fu_iou.webp",
+    "src": "assets/img/qcards/camp_b4_79.webp",
     "alt": "An Australian politician speaking at a press conference podium with Australian flags, filmed by a camera operator in the foreground.",
     "pos": "50% 25%",
     "credit": "Photo: crikey.com.au (see source) · crikey.com.au · Editorial / Check rights"
@@ -1427,7 +1427,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: ntnews.com.au (see source) · ntnews.com.au · Editorial / Check rights"
   },
   "FU_NET_ZERO": {
-    "src": "assets/img/qcards/fu_net_zero.webp",
+    "src": "assets/img/qcards/camp_b4_15.webp",
     "alt": "Wind turbines standing across rolling green and brown hills with a winding country road under a clear blue sky at Crookwell 2 Wind Farm in New South Wales.",
     "pos": "50% 100%",
     "credit": "Photo: Nick-D · Wikimedia Commons · CC BY-SA 4.0"
@@ -1451,13 +1451,13 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: wsj.com (see source) · wsj.com · Editorial / Check rights"
   },
   "FU_PREF_PARTNER": {
-    "src": "assets/img/qcards/fu_pref_partner.webp",
+    "src": "assets/img/qcards/camp_onp_02.webp",
     "alt": "An Australian politician delivering a press conference flanked by staff and microphones with news logos.",
     "pos": "50% 50%",
     "credit": "Photo: Gnangarra · Wikimedia Commons · CC BY 2.5 au"
   },
   "FU_RBA_ATTACK": {
-    "src": "assets/img/qcards/fu_rba_attack.webp",
+    "src": "assets/img/qcards/camp_b2_32.webp",
     "alt": "Close-up view of the Reserve Bank of Australia entrance signage in Sydney.",
     "pos": "50% 50%",
     "credit": "Photo: Danausi · Wikimedia Commons · Public domain"
@@ -1469,13 +1469,13 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: ABC News (see source) · ABC News · Editorial / Check rights"
   },
   "FU_SECOND_POSTS": {
-    "src": "assets/img/qcards/fu_second_posts.webp",
+    "src": "assets/img/qcards/camp_onp_02.webp",
     "alt": "An Australian politician speaking into a cluster of microphones at an outdoor press conference with colleagues standing behind.",
     "pos": "50% 50%",
     "credit": "Photo: Gnangarra · Wikimedia Commons · CC BY 2.5 au"
   },
   "FU_SUPERMARKETS": {
-    "src": "assets/img/qcards/fu_supermarkets.webp",
+    "src": "assets/img/qcards/camp_b2_22.webp",
     "alt": "The illuminated red signage and entrance of a Coles supermarket in Australia, featuring rows of stacked shopping trolleys in the foreground.",
     "pos": "50% 35%",
     "credit": "Photo: Orderinchaos · Wikimedia Commons · CC BY-SA 4.0"
@@ -1487,7 +1487,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: farmonline.com.au (see source) · farmonline.com.au · Editorial / Check rights"
   },
   "GRN_COAL": {
-    "src": "assets/img/qcards/grn_coal.webp",
+    "src": "assets/img/qcards/camp_lnp_01.webp",
     "alt": "View of the Kwinana Power Station with tall industrial chimneys and power lines under a bright, cloudy blue sky in Western Australia.",
     "pos": "50% 85%",
     "credit": "Photo: Calistemon · Wikimedia Commons · CC BY-SA 4.0"
@@ -1499,19 +1499,19 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: Takver from Australia · Wikimedia Commons · CC BY-SA 2.0"
   },
   "GRN_LABOR": {
-    "src": "assets/img/qcards/grn_labor.webp",
+    "src": "assets/img/qcards/camp_b2_13.webp",
     "alt": "Exterior view of Australian Parliament House in Canberra with its iconic flagpole under a blue sky with white clouds.",
     "pos": "50% 70%",
     "credit": "Photo: Chris Olszewski · Wikimedia Commons · CC BY-SA 4.0"
   },
   "GRN_RENT": {
-    "src": "assets/img/qcards/grn_rent.webp",
+    "src": "assets/img/qcards/camp_b2_17.webp",
     "alt": "A panoramic photo of an Australian suburban street lined with traditional houses and greenery.",
     "pos": "50% 50%",
     "credit": "Photo: Tony 1212 · Wikimedia Commons · CC BY-SA 4.0"
   },
   "INTL_BIRDFLU": {
-    "src": "assets/img/qcards/intl_birdflu.webp",
+    "src": "assets/img/qcards/camp_b3_50.webp",
     "alt": "A group of people gathered outside the historic Warwick Town Hall on a sunny day in an Australian regional town.",
     "pos": "50% 80%",
     "credit": "Photo: Chris Olszewski · Wikimedia Commons · CC BY-SA 4.0"
@@ -1535,13 +1535,13 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: Calistemon · Wikimedia Commons · CC BY-SA 4.0"
   },
   "INTL_PACIFIC": {
-    "src": "assets/img/qcards/intl_pacific.webp",
+    "src": "assets/img/qcards/camp_b2_29.webp",
     "alt": "Royal Australian Navy ships docked in Sydney Harbour under a cloudy sky.",
     "pos": "50% 75%",
     "credit": "Photo: JustARandomEditor123 · Wikimedia Commons · CC BY-SA 4.0"
   },
   "INTL_TRADE": {
-    "src": "assets/img/qcards/intl_trade.webp",
+    "src": "assets/img/qcards/camp_b2_29.webp",
     "alt": "An aerial view of Royal Australian Navy ships docked in Sydney Harbour with city buildings in the background.",
     "pos": "50% 75%",
     "credit": "Photo: JustARandomEditor123 · Wikimedia Commons · CC BY-SA 4.0"
@@ -1553,7 +1553,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: ABC News (see source) · ABC News · Editorial / Check rights"
   },
   "LIB_METRO_TOUR": {
-    "src": "assets/img/qcards/lib_metro_tour.webp",
+    "src": "assets/img/qcards/base_out_card.webp",
     "alt": "Historical black and white photograph of political figures posing with an enthusiastic crowd waving at Waterloo Town Hall.",
     "pos": "50% 0%",
     "credit": "Photo: Sam Hood · Wikimedia Commons · Public domain"
@@ -1613,7 +1613,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: Kerry Raymond · Wikimedia Commons · CC BY 4.0"
   },
   "PREF_FFP": {
-    "src": "assets/img/qcards/pref_ffp.webp",
+    "src": "assets/img/qcards/camp_alp_03.webp",
     "alt": "The interior chamber of the Australian House of Representatives with tiered green seating and desks under a high ceiling.",
     "pos": "50% 30%",
     "credit": "Photo: JJ Harrison (https://www.jjharrison.com.au/) · Wikimedia Commons · CC BY-SA 3.0"
@@ -1625,7 +1625,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: ABC News (see source) · ABC News · Editorial / Check rights"
   },
   "PREF_LTP": {
-    "src": "assets/img/qcards/pref_ltp.webp",
+    "src": "assets/img/qcards/camp_b2_19.webp",
     "alt": "Voters lined up outside the Salvation Army Hall polling place with political volunteers and campaign signs.",
     "pos": "50% 80%",
     "credit": "Photo: ZonkaWonka · Wikimedia Commons · Public domain"
@@ -1637,7 +1637,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: RegionalQueenslander · Wikimedia Commons · CC BY-SA 4.0"
   },
   "ROLE_CARETAKER": {
-    "src": "assets/img/qcards/role_caretaker.webp",
+    "src": "assets/img/qcards/base_out_card.webp",
     "alt": "Politicians standing in front of an enthusiastic cheering crowd at Waterloo Town Hall.",
     "pos": "50% 0%",
     "credit": "Photo: Sam Hood · Wikimedia Commons · Public domain"
@@ -1655,7 +1655,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: apnews.com (see source) · apnews.com · Editorial / Check rights"
   },
   "ROLE_SENATE": {
-    "src": "assets/img/qcards/role_senate.webp",
+    "src": "assets/img/qcards/camp_b3_50.webp",
     "alt": "A sunlit street scene in front of the historic stone Warwick Town Hall featuring a clock tower, palm trees, and pedestrians walking along the sidewalk.",
     "pos": "50% 80%",
     "credit": "Photo: Chris Olszewski · Wikimedia Commons · CC BY-SA 4.0"
@@ -1667,7 +1667,7 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: ABC News (see source) · ABC News · Editorial / Check rights"
   },
   "SEAT_ASTON": {
-    "src": "assets/img/qcards/seat_aston.webp",
+    "src": "assets/img/qcards/grn_gaza.webp",
     "alt": "An Australian crowd holding protest banners during a political rally in Melbourne.",
     "pos": "50% 75%",
     "credit": "Photo: Takver from Australia · Wikimedia Commons · CC BY-SA 2.0"
@@ -1721,19 +1721,19 @@ window.CAMPAIGN_PHOTOS = {
     "credit": "Photo: Helitak430 · Wikimedia Commons · CC BY-SA 4.0"
   },
   "STATE_SA": {
-    "src": "assets/img/qcards/state_sa.webp",
+    "src": "assets/img/qcards/camp_b2_29.webp",
     "alt": "Royal Australian Navy ships docked in Sydney Harbour under an overcast sky.",
     "pos": "50% 75%",
     "credit": "Photo: JustARandomEditor123 · Wikimedia Commons · CC BY-SA 4.0"
   },
   "STATE_VIC": {
-    "src": "assets/img/qcards/state_vic.webp",
+    "src": "assets/img/qcards/camp_b2_07.webp",
     "alt": "A wide aerial view of the Melbourne skyline, featuring high-rise financial district buildings and the Yarra River during the day.",
     "pos": "50% 50%",
     "credit": "Photo: Diliff · Wikimedia Commons · CC BY-SA 3.0"
   },
   "STATE_WA": {
-    "src": "assets/img/qcards/state_wa.webp",
+    "src": "assets/img/qcards/camp_b2_03.webp",
     "alt": "A panoramic daytime view of the Perth city skyline from Kings Park, showing high-rise buildings and the Swan River.",
     "pos": "50% 50%",
     "credit": "Photo: Dietmar Rabich · Wikimedia Commons · CC BY-SA 4.0"

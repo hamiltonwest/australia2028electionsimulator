@@ -5,9 +5,12 @@
   const x=document.createElement('button');x.type='button';x.className='spclose';x.setAttribute('aria-label','Close side panel');x.textContent='×';x.hidden=true;
   document.body.append(bar,x);
   const tc=document.querySelector('meta[name="theme-color"]');
+  const isDark=()=>{const dt=document.documentElement.dataset.theme;return dt==='dark'||(!dt&&!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches));};
+  const syncTc=v=>{if(!tc)return;const d=isDark();tc.setAttribute('content',v?(d?'#1f2326':'#ffffff'):(d?'#15130f':'#f4efe4'));};
   const set=v=>{document.body.classList.remove('sp-ib','sp-pm');if(v)document.body.classList.add('sp-'+v);
-    if(tc)tc.setAttribute('content',v?'#ffffff':'#f3eee3');
+    syncTc(v);
     bar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sp===v?'true':'false'));x.hidden=!v;};
+  window.addEventListener('themechange',()=>syncTc(document.body.classList.contains('sp-ib')?'ib':document.body.classList.contains('sp-pm')?'pm':''));
   bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(document.body.classList.contains('sp-'+b.dataset.sp)?'':b.dataset.sp);});
   x.addEventListener('click',()=>set(''));
   document.addEventListener('keydown',e=>{if(e.key==='Escape')set('');});

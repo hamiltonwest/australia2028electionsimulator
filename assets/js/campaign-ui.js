@@ -2221,11 +2221,22 @@
   }
   // ---- a standard pack draws three cards from the selected series. Duplicates convert into Card Dust.
   const PACKW = { A: 1, B: 2, C: 3, D: 3, E: 3, F: 3, N: 3 };
-  function closePack() { const ov = root.querySelector('.pk-ov'); if (ov) { const torn = ov.classList.contains('torn'); ov.remove(); if (torn && (view === 'select' || view === 'binder' || view === 'store')) { const y = root.scrollTop; render(); root.scrollTop = y; } } document.removeEventListener('keydown', packKey); }
-  function packKey(e) { if (e.key === 'Escape') closePack(); }
+  let packOpener = null;
+  function closePack(keepOpener) { const ov = root.querySelector('.pk-ov'); if (ov) { const torn = ov.classList.contains('torn'); ov.remove(); if (torn && (view === 'select' || view === 'binder' || view === 'store')) { const y = root.scrollTop; render(); root.scrollTop = y; } } document.removeEventListener('keydown', packKey); if (!keepOpener && packOpener && packOpener.isConnected) { try { packOpener.focus({ preventScroll: true }); } catch (e) {} packOpener = null; } }
+  function packKey(e) {
+    if (e.key === 'Escape') { closePack(); return; }
+    if (e.key === 'Tab') {
+      const ov = root.querySelector('.pk-ov'); if (!ov) return;
+      const focusable = [...ov.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter(el => el.offsetParent !== null);
+      if (!focusable.length) return;
+      const first = focusable[0], last = focusable[focusable.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !ov.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (document.activeElement === last || !ov.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+    }
+  }
   // a Vault pack uses the same tear-open animation: one legend, its party’s pack art, 1,000 Dust taken when the pack is torn
   const VPK = { ALP: ['alp', 'Labor'], LIB: ['lnp', 'Liberal'], NAT: ['nat', 'National'], GRN: ['grn', 'Greens'], KAP: ['kap', 'Katter'], DEM: ['dem', 'Democrats'] };
-  function openPack(vk) { closePack(); if (!vk && packsLeft() < 1) return; const c0 = coll(), rarOf = rarOfId, opened = c0.opened || 0;
+  function openPack(vk) { if (!root.querySelector('.pk-ov')) packOpener = document.activeElement; closePack(true); if (!vk && packsLeft() < 1) return; const c0 = coll(), rarOf = rarOfId, opened = c0.opened || 0;
     if (!vk && EC && EC.isSeriesUnlocked && !EC.isSeriesUnlocked(c0, C.leaders, selectedSeries)) { notice('Card Store', `Complete Series ${selectedSeries - 1} to unlock Series ${selectedSeries}`); return; }
     const vres = vk && EC && EC.applyVaultPack ? EC.applyVaultPack(c0, C.leaders, vk) : null;
     if (vk && (!vres || !vres.ok)) { notice('Vault packs', vres && vres.reason === 'insufficient' ? `Need ${vres.shortfall} more Dust for this pack` : vres && vres.reason === 'locked' ? 'That pack is still sealed' : 'Every legend in that pack is already yours'); return vres; }
@@ -2245,7 +2256,7 @@
     const packDust = vk ? { sealDust: 0, dupDust: 0, totalDust: 0, perCard: [{ id: ids[0], rar: 'V', isDup: false, dust: 0 }] } : EC ? EC.computePackDust(ids, c0.owned, rarOf) : { sealDust: 20, dupDust: 0, totalDust: 20, perCard: ids.map(id => ({ id, rar: rarOf(id), isDup: !!c0.owned[id], dust: 0 })) };
     const isNew = id => !c0.owned[id], RO = 'NABCDEF', best = vk ? 'A' : ids.map(rarOf).sort((a, b) => RO.indexOf(a) - RO.indexOf(b)).find(g => g !== 'N') || 'N';
     const vLogo = vk && VPK[vk][0] ? `<img class="pk-vlogo" src="assets/img/logos/${VPK[vk][0]}.png" alt="">` : vk ? `<b class="pk-vtxt">${esc(vk)}</b>` : '';
-    const ov = document.createElement('div'); ov.className = 'pk-ov pk3 r-' + best + (vk ? ' vault v-' + vk : ' s-' + selectedSeries); if (vk) ov.dataset.vk = vk; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', vk ? `Open ${VPK[vk][1]} vault pack` : `Open a Series ${selectedSeries} leader pack`);
+    const ov = document.createElement('div'); ov.className = 'pk-ov pk3 r-' + best + (vk ? ' vault v-' + vk : ' s-' + selectedSeries); if (vk) ov.dataset.vk = vk; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', vk ? `Open ${VPK[vk][1]} vault pack` : `Open a Series ${selectedSeries} leader pack`);
     ov.innerHTML = `<div class="pk-stage"><div class="pk-slot"><span class="pk-glow" aria-hidden="true"></span><span class="pk-rays" aria-hidden="true"></span>
       <div class="pk-pack" role="button" tabindex="0" aria-label="Tear open the pack"><span class="pk-light" aria-hidden="true"></span>
         <span class="pk-body"><span class="pk-foil" aria-hidden="true"></span><span class="pk-seam l"></span><span class="pk-seam r"></span><span class="pk-crimp b" aria-hidden="true"></span><span class="pk-perf" aria-hidden="true"></span>
@@ -2434,7 +2445,8 @@
     pack.addEventListener('pointermove', e => { if (drag || !prefs.motion) return; const r2 = pack.getBoundingClientRect(); pack.style.setProperty('--px', ((e.clientX - r2.left) / r2.width * 100).toFixed(1) + '%'); pack.style.setProperty('--ry', (((e.clientX - r2.left) / r2.width - 0.5) * 16).toFixed(1) + 'deg'); pack.style.setProperty('--rx', ((0.5 - (e.clientY - r2.top) / r2.height) * 10).toFixed(1) + 'deg'); });
     pack.addEventListener('pointerleave', () => { pack.style.removeProperty('--ry'); pack.style.removeProperty('--rx'); }); }
   function confirmOpenAllPacks() {
-    closePack();
+    if (!root.querySelector('.pk-ov')) packOpener = document.activeElement;
+    closePack(true);
     const max = packsLeft();
     if (max < 1) return;
     if (EC && EC.isSeriesUnlocked && !EC.isSeriesUnlocked(coll(), C.leaders, selectedSeries)) {
@@ -2485,9 +2497,11 @@
     });
     root.appendChild(ov);
     document.addEventListener('keydown', packKey);
+    const firstCtrl = ov.querySelector('#pkbulkqty, .bd-x'); if (firstCtrl) firstCtrl.focus({ preventScroll: true });
   }
   function openAllPacks(qty) {
-    closePack();
+    if (!root.querySelector('.pk-ov')) packOpener = document.activeElement;
+    closePack(true);
     const avail = packsLeft();
     if (avail < 1) return;
     const count = Math.max(1, Math.min(avail, Math.round(Number(qty) || avail)));
@@ -2565,6 +2579,7 @@
     ov.addEventListener('click', e => { if (e.target === ov) closePack(); });
     root.appendChild(ov);
     document.addEventListener('keydown', packKey);
+    const xBtn = ov.querySelector('.bd-x'); if (xBtn) xBtn.focus({ preventScroll: true });
   }
   // ---- trading cards: tap a card to flip it; it tilts toward the pointer and the foil catches the light
   function flipCard(c) {

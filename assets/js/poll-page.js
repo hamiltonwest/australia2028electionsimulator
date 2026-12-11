@@ -106,31 +106,70 @@
       button.onclick = async () => {
         button.disabled = true;
         try {
-          const app = await comparisonModel();
-          const compare = entry => app.withS({...app.BASE, pollBaseline: entry}, () => {
-            const settings = {...app.settings(), trials: 1000, seed: 2028};
-            return model.contentWindow.ENGINE.simulate(app.D, settings).dist.map(x => x.mean);
-          });
-          const a = compare(before), b = compare(item);
+          const m = await comparisonModel();
+          const a = m.compare(before), b = m.compare(item);
           paragraph(comparison, 'Same current model, default settings and seed, 1,000 counts per baseline. ' +
-            app.P.map((party,j) => Math.abs(b[j]-a[j]) >= 0.05 ? party.n + ' ' + a[j].toFixed(1) + ' → ' + b[j].toFixed(1) : '').filter(Boolean).join(' · '));
+            m.P.map((party,j) => Math.abs(b[j]-a[j]) >= 0.05 ? party.n + ' ' + a[j].toFixed(1) + ' → ' + b[j].toFixed(1) : '').filter(Boolean).join(' · '));
         } catch { button.textContent = 'Comparison unavailable. Retry'; button.disabled = false; }
       };
     }
   }
-  let model;
+  let modelPromise;
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('Failed to load ' + src));
+      document.head.append(s);
+    });
+  }
   async function comparisonModel() {
-    if (!model) {
-      model = document.createElement('iframe');
-      model.hidden = true;
-      model.src = 'index.html';
-      document.body.append(model);
+    if (!modelPromise) {
+      modelPromise = (async () => {
+        if (!window.DATA) await loadScript('assets/js/sim-data.js');
+        if (!window.FLOWS2025) await loadScript('assets/js/flows-2025.js');
+        if (!window.ENGINE) await loadScript('assets/js/engine.js');
+        const DATA = window.DATA, ENGINE = window.ENGINE;
+        if (!DATA || !ENGINE) throw new Error('Model unavailable');
+        const D = ENGINE.prepare(DATA);
+        if (window.FLOWS2025) D.seats.forEach(s => { const f = window.FLOWS2025[s.n === "O'Donoghue" ? 'Grey' : s.n]; if (f && f.lf) s.lf = f.lf; });
+        ENGINE.calibrate(D);
+        const P = DATA.groups;
+        const onIdx = P.findIndex(g => g.ab === 'ON');
+        const held = { 'New England': onIdx, 'Farrer': onIdx };
+        const seatAdj = [];
+        const capIx = DATA.seats.findIndex(x => x.n === 'Capricornia');
+        if (capIx >= 0) seatAdj.push({ i: capIx, g: 1, amt: 8 }, { i: capIx, g: 1, amt: 3 });
+        ['Capricornia', 'New England'].forEach(nm => {
+          const i = D.seats.findIndex(s => s.n === nm);
+          if (i >= 0) seatAdj.push({ i, g: held[nm] != null && held[nm] >= 0 ? held[nm] : D.seats[i].g, amt: -2.5 });
+        });
+        const pf = {
+          onCoa: +(D.MC[3][1] / (D.MC[3][0] + D.MC[3][1])).toFixed(2),
+          grnAlp: +(D.MC[2][0] / (D.MC[2][0] + D.MC[2][1] + D.MC[2][3])).toFixed(2),
+          indAlp: +(D.MC[4][0] / (D.MC[4][0] + D.MC[4][1])).toFixed(2),
+          lg: 0, minorOn: 1, htv: {}
+        };
+        const compare = entry => {
+          const d = { g: new Array(P.length).fill(0), oth: 0 };
+          entry.average.forEach((share, i) => {
+            const v = share - D.nat5[i] * 100;
+            if (i < 4) d.g[i] += v; else d.oth += v;
+          });
+          return ENGINE.simulate(D, {
+            d, coaON: Math.min(0.95, Math.max(0.05, D.coaON)),
+            errScale: 1, localSd: 1, afpK: 0.6, senGamma: 1, flowScale: 1,
+            bigP: 0.1, bigX: 2, days: DATA.days, trials: 1000, seed: 2028,
+            onBias: 0, mrpW: +DATA.mix.toFixed(2), regFlows: true, split: false,
+            demo: [], pf, seatAdj, senD: {}, dd: false, called: {},
+            libD: 0, natD: 0, senBoost: {}, seeds: [], lcOv: null, dfac: []
+          }).dist.map(x => x.mean);
+        };
+        return { P, compare };
+      })();
     }
-    for (let i = 0; i < 150; i++) {
-      if (model.contentWindow.APP?.getR()) return model.contentWindow.APP;
-      await new Promise(resolve => setTimeout(resolve, 200));
-    }
-    throw new Error('Model timed out');
+    return modelPromise;
   }
   paragraph($('poll-tpp'), 'Published national two-party figures use pollster preference assumptions. In electorates with a different final pair, use the Sandbox seat’s two-candidate-preferred result.');
   const tpp = table($('poll-tpp'), ['Fieldwork','Firm / source','Labor','Coalition','Preference method']);

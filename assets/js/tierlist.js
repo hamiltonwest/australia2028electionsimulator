@@ -6,16 +6,6 @@
   const BAND = { A: ['Easy', 'Wins come easily. A good first campaign.'], B: ['Steady', 'Usually lands in the top two tiers with sensible play.'],
     C: ['Fair', 'A real contest: good decisions decide it.'], D: ['Tough', 'Random play tends to fall short; strong play still gets there.'],
     E: ['Hard', 'Little room for error, and some never reach the campaign.'], F: ['Brutal', 'For experienced players: even strong play often comes up short.'] };
-  const demUnlocked = (() => {
-    try {
-      const c = JSON.parse(localStorage.getItem('es2028_campaign_cards_v1') || '{}') || {};
-      if (c.secrets && c.secrets.dem) return true;
-      const a = JSON.parse(localStorage.getItem('es2028_campaign_achievements_v1') || '{}') || {};
-      if (a.VAULT_KATTER_PM) return true;
-      const h = JSON.parse(localStorage.getItem('es2028_campaign_hof_v1') || '[]') || [];
-      return Array.isArray(h) && h.some(x => x && !x.ab && x.party === 'KAP' && (x.seats || 0) >= 76);
-    } catch (e) { return false; }
-  })();
   // Vault Legends (including Bob Katter and the Democrats) only appear once they are in your campaign collection
   const owned = (() => { try { return (JSON.parse(localStorage.getItem('es2028_campaign_cards_v1') || '{}') || {}).owned || {}; } catch (e) { return {}; } })();
   const vis = T.leaders.filter(L => !(L.vault || L.secretVault) || owned[L.id]);

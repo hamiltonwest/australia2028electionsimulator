@@ -807,7 +807,18 @@ window.CAMPAIGN = (() => {
   }
   function seatsBy(central) { const c = { ALP: 0, LNP: 0, GRN: 0, ONP: 0, IND: 0, KAP: 0, DEM: 0, OTH: 0 }; central.forEach(w => { c[keyOf(w)]++; }); return c; }
   function natBy(nat) { const N = window.APP.NATI, k = csa(), kg = kapG(), dg = demG(); return { ALP: nat[0], LNP: nat[1] + (N >= 0 ? nat[N] : 0), GRN: nat[2], ONP: nat[3], IND: nat[4] + (k >= 0 ? nat[k] : 0), KAP: kg >= 0 ? (nat[kg] || 0) : 0, DEM: dg >= 0 ? (nat[dg] || 0) : 0 }; }
-  function project(st, shift) { const r = window.APP.project(buildS(st, null, shift)); return { central: r.central, seats: seatsBy(r.central), nat: natBy(r.nat), margin: r.margin }; }
+  const PROJ_CACHE = new Map();
+  function project(st, shift) {
+    const s = buildS(st, null, shift);
+    const k = (st.historicalYear || '') + '|' + (st.party || '') + '|' + JSON.stringify(s);
+    const hit = PROJ_CACHE.get(k);
+    if (hit) return { central: hit.central, seats: { ...hit.seats }, nat: { ...hit.nat }, margin: hit.margin };
+    const r = window.APP.project(s);
+    const res = { central: r.central, seats: seatsBy(r.central), nat: natBy(r.nat), margin: r.margin };
+    if (PROJ_CACHE.size >= 24) PROJ_CACHE.delete(PROJ_CACHE.keys().next().value);
+    PROJ_CACHE.set(k, res);
+    return { central: res.central, seats: { ...res.seats }, nat: { ...res.nat }, margin: res.margin };
+  }
   function senWorkability(party, o) {
     const lg = (o.ALP || 0) + (o.GRN || 0), co = (o.LNP || 0) + (o.ONP || 0);
     if (party === 'ALP') {

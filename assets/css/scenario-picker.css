@@ -121,6 +121,6 @@ html.scenario-open,html.scenario-open body{overflow:hidden;overscroll-behavior:n
  .sp-card,.sp-card::before,.sp-card-go,.sp-arrow{transition:none}
 }
 
-.odd.dlp .v{color:var(--dlp)}
+.odd.dlp .v{color:var(--dlp,#7a1c38)}
 .odds.labor-split-odds{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:600px){.odds.labor-split-odds{grid-template-columns:repeat(2,minmax(0,1fr))}}

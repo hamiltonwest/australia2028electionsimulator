@@ -5,7 +5,9 @@
   const root = document.documentElement, $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const mk = () => { if (window.SiteBar) SiteBar.mark(); };
   const show = () => { ++navigation; fr.hidden = false; root.classList.add('fr-on'); fr.scrollTop = 0; if (painted) playMap(); paint(); mk(); const h = $('fr-h'); if (h) h.focus({ preventScroll: true }); };
-  const hide = hash => { ++navigation; if (hash !== '#campaign') window.APP.openSandbox(); const w = document.querySelector('.wrap'); if (w && !fr.hidden) { w.classList.remove('pg-in'); void w.offsetWidth; w.classList.add('pg-in'); setTimeout(() => w.classList.remove('pg-in'), 600); } clearTimeout(loopT); fr.hidden = true; root.classList.remove('fr-on'); try { history.replaceState(null, '', hash); } catch (e) {} mk(); };
+  const stopMap = () => { if (mapT) { clearInterval(mapT); mapT = null; } clearTimeout(loopT); };
+  const hide = hash => { ++navigation; if (hash !== '#campaign') window.APP.openSandbox(); const w = document.querySelector('.wrap'); if (w && !fr.hidden) { w.classList.remove('pg-in'); void w.offsetWidth; w.classList.add('pg-in'); setTimeout(() => w.classList.remove('pg-in'), 600); } stopMap(); fr.hidden = true; root.classList.remove('fr-on'); try { history.replaceState(null, '', hash); } catch (e) {} mk(); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopMap(); else if (!fr.hidden && painted) playMap(); });
   if (window.SiteBar) SiteBar.mount(fr); if (window.SiteBar) SiteBar.mountFoot(fr.querySelector('.fr-in'));
   const ready = () => window.APP && window.APP.getR && window.APP.getR();
   const whenReady = (fn, btn) => { if (ready()) return fn(); if (btn) btn.classList.add('wait'); const t = setInterval(() => { if (ready()) { clearInterval(t); if (btn) btn.classList.remove('wait'); fn(); } }, 100); };
@@ -78,7 +80,7 @@
     if (!loaded.has(url)) {
       loaded.set(url, new Promise((resolve, reject) => {
         const el = document.createElement(style ? 'link' : 'script');
-        if (style) { el.rel = 'stylesheet'; el.href = url; } else el.src = url;
+        if (style) { el.rel = 'stylesheet'; el.href = url; } else { el.async = false; el.src = url; }
         el.onload = resolve;
         el.onerror = () => { loaded.delete(url); el.remove(); reject(new Error(url)); };
         document.head.append(el);
@@ -105,8 +107,10 @@
     button?.classList.add('wait');
     try {
       warmCampaign();
-      await asset('assets/css/campaign.css', true);
-      for (const name of campaignScripts) await asset('assets/js/' + name + '.js');
+      await Promise.all([
+        asset('assets/css/campaign.css', true),
+        ...campaignScripts.map(name => asset('assets/js/' + name + '.js'))
+      ]);
       if (!window.CampaignMode) throw new Error('Campaign initialisation failed');
       if (navigation === request) action();
     } catch (error) {
