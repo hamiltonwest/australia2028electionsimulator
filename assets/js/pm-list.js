@@ -893,8 +893,8 @@ window.pmListHTML=function(info){
     'Morrison I':{mn:'Morrison I',pt:'Liberal + National',c:COL[1],ico:'assets/img/party-icons/lib.png',pm:'Scott Morrison',pmSt:'MP for Cook, NSW',dp:'Michael McCormack',dpSt:'MP for Riverina, NSW',rng:`24 August 2018 – ${mor1End||'29 May 2019'}`,rows:[['Treasurer','Josh Frydenberg','MP for Kooyong, VIC','Lib'],['Foreign Affairs','Marise Payne','Senator for New South Wales','Lib'],['Defence','Christopher Pyne','MP for Sturt, SA','Lib'],['Home Affairs','Peter Dutton','MP for Dickson, QLD','Lib'],['Resources','Matt Canavan','Senator for Queensland','Nat']]},
     'Morrison II':{mn:'Morrison II',pt:'Liberal + National',c:COL[1],ico:'assets/img/party-icons/lib.png',pm:'Scott Morrison',pmSt:'MP for Cook, NSW',dp:'Michael McCormack / Barnaby Joyce',dpSt:'MP for Riverina, NSW',rng:`29 May 2019 – ${mor2End||'23 May 2022'}`,rows:[['Treasurer','Josh Frydenberg','MP for Kooyong, VIC','Lib'],['Foreign Affairs','Marise Payne','Senator for New South Wales','Lib'],['Defence','Linda Reynolds','Senator for Western Australia','Lib'],['Home Affairs','Peter Dutton','MP for Dickson, QLD','Lib'],['Agriculture','David Littleproud','MP for Maranoa, QLD','Nat']]},
     'Morrison III':{mn:'Morrison III',pt:'Liberal + National',c:COL[1],ico:'assets/img/party-icons/lib.png',pm:'Scott Morrison',pmSt:'MP for Cook, NSW',dp:'Barnaby Joyce',dpSt:'MP for New England, NSW',rng:`${mor2End||'21 May 2022'} – present`,rows:[['Treasurer','Josh Frydenberg','MP for Kooyong, VIC','Lib'],['Foreign Affairs','Marise Payne','Senator for New South Wales','Lib'],['Defence','Peter Dutton','MP for Dickson, QLD','Lib'],['Home Affairs','Karen Andrews','MP for McPherson, QLD','Lib'],['Agriculture','David Littleproud','MP for Maranoa, QLD','Nat']]},
-    'Albanese I':{mn:'Albanese I',pt:'Labor',c:COL[0],ico:'assets/img/party-icons/alp.png',pm:'Anthony Albanese',pmSt:'MP for Grayndler, NSW',dp:'Richard Marles',dpSt:'MP for Corio, VIC',rng:'23 May 2022 – 13 May 2025',rows:[['Treasurer','Jim Chalmers','MP for Rankin, QLD'],['Foreign Affairs','Penny Wong','Senator for South Australia'],['Finance','Katy Gallagher','Senator for Australian Capital Territory'],['Home Affairs',"Clare O'Neil",'MP for Hotham, VIC']]},
-    'Albanese II':{mn:'Albanese II',pt:'Labor',c:COL[0],ico:'assets/img/party-icons/alp.png',pm:'Anthony Albanese',pmSt:'MP for Grayndler, NSW',dp:'Richard Marles',dpSt:'MP for Corio, VIC',rng:`13 May 2025 – ${alb2End||'present'}`,rows:[['Treasurer','Jim Chalmers','MP for Rankin, QLD'],['Foreign Affairs','Penny Wong','Senator for South Australia'],['Finance','Katy Gallagher','Senator for Australian Capital Territory'],['Home Affairs','Tony Burke','MP for Watson, NSW']]}
+    'Albanese I':{mn:'Albanese I',pt:'Labor',c:COL[0],ico:'assets/img/party-icons/alp.png',pm:'Anthony Albanese',pmSt:'MP for Grayndler, NSW',dp:'Richard Marles',dpSt:'MP for Corio, VIC',rng:'23 May 2022 – 13 May 2025',rows:[['Treasurer','Jim Chalmers','MP for Rankin, QLD'],['Defence','Richard Marles','MP for Corio, VIC'],['Foreign Affairs','Penny Wong','Senator for South Australia'],['Finance','Katy Gallagher','Senator for Australian Capital Territory'],['Home Affairs',"Clare O'Neil",'MP for Hotham, VIC']]},
+    'Albanese II':{mn:'Albanese II',pt:'Labor',c:COL[0],ico:'assets/img/party-icons/alp.png',pm:'Anthony Albanese',pmSt:'MP for Grayndler, NSW',dp:'Richard Marles',dpSt:'MP for Corio, VIC',rng:`13 May 2025 – ${alb2End||'present'}`,rows:[['Treasurer','Jim Chalmers','MP for Rankin, QLD'],['Defence','Richard Marles','MP for Corio, VIC'],['Foreign Affairs','Penny Wong','Senator for South Australia'],['Finance','Katy Gallagher','Senator for Australian Capital Territory'],['Home Affairs','Tony Burke','MP for Watson, NSW']]}
   });
   const attachPreCabs=(html,alb2End,mor1End,mor2End)=>{
     const defs=preCabDefs(alb2End,mor1End,mor2End);
@@ -1996,7 +1996,7 @@ window.pmListHTML=function(info){
     else if(isLibCoalition)parts.push('National');
     if(extCoPg>=0){const extNm=extCoPg===natG?'National':oppPartyName(extCoPg,null);if(!parts.includes(extNm))parts.push(extNm);}
     const ptLabel=parts.join(' + '),hasPartner=parts.length>1;
-    const taken=new Set([pmNm,depNm].filter(Boolean));
+    const taken=new Set([pmNm].filter(Boolean));
     const canReturnLost=yr>=E.getFullYear()+3;
     const rbForG=tg=>(tg===pmG)?pmRb:(tg===0?labRebrand:(tg===1?coaRebrand:(isCsaG(tg)?cenRebrand:null)));
     const tagFor=(ch,tg,rb,natOnly,libOnly)=>{
@@ -2118,6 +2118,11 @@ window.pmListHTML=function(info){
       }
       const freshSub=exclName?pool.filter(x=>x.name!==exclName):pool;
       const tierBase=freshSub.length?freshSub:pool;
+      const depCand=(depNm&&depNm!=='—'&&!taken.has(depNm))?freshSub.find(x=>x.name===depNm):null;
+      if(depCand&&!(isLibCoalition&&role==='Treasurer'&&depCand.nat)&&!(prefSen&&depCand.chamber==='mp')&&((h2>>>16)%100)<(role==='Defence'?45:35)){
+        taken.add(depCand.name);
+        return hasPartner?[role,depCand.name,oppSeatFmt(depCand,depCand.name,tg),tagFor(depCand,tg,rb,natOnly,libOnly)]:[role,depCand.name,oppSeatFmt(depCand,depCand.name,tg)];
+      }
       const fbPool=tierBase.filter(x=>FB.has(x.name));
       const ngPool=tierBase.filter(x=>!FB.has(x.name)&&ngSet.has(x.name));
       const bbPool=tierBase.filter(x=>!FB.has(x.name)&&!ngSet.has(x.name));

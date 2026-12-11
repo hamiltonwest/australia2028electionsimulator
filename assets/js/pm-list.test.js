@@ -1761,8 +1761,9 @@ test('Interactive Ministry cabinets, C&S House tags, and constitutional footnote
         assert.ok(cab.pmSt, `expected pmSt for ${cab.mn}`);
         if (cab.dp && cab.dp !== '—') assert.ok(cab.dpSt, `expected dpSt for ${cab.mn}`);
         if (cab.ico) assert.ok(fs.existsSync(path.join(__dirname, '..', '..', cab.ico)), `missing cabinet icon ${cab.ico}`);
-        const names = [cab.pm, cab.dp, ...cab.rows.map(r => r[1])].filter(x => x && x !== '—');
-        assert.equal(new Set(names).size, names.length, `duplicate minister in ${cab.mn}: ${names.join(', ')}`);
+        const rowNames = cab.rows.map(r => r[1]).filter(x => x && x !== '—');
+        assert.ok(!rowNames.includes(cab.pm), `PM ${cab.pm} should not also hold a subordinate row in ${cab.mn}`);
+        assert.equal(new Set(rowNames).size, rowNames.length, `duplicate minister in ${cab.mn}: ${rowNames.join(', ')}`);
       }
     }
     const opps = html.match(/data-opp="([^"]+)"/g) || [];
@@ -1784,7 +1785,7 @@ test('Pre-2028 ministries, consecutive minister retention, rising/backbench weig
   const FB = new Set([...ctx.CABINET, ...ctx.SHADOW].map(r => r[0]));
   const preList = ['Turnbull I', 'Turnbull II', 'Morrison I', 'Morrison II', 'Albanese I', 'Albanese II'];
 
-  let retTotal = 0, retHits = 0, nonFbPicks = 0, totalFresh = 0;
+  let retTotal = 0, retHits = 0, nonFbPicks = 0, totalFresh = 0, depHoldCount = 0, alb3MarlesDef = 0;
   for (let seed = 1; seed <= 80; seed++) {
     ctx.RUNNO = seed;
     const isLab = seed % 2 === 0;
@@ -1810,6 +1811,10 @@ test('Pre-2028 ministries, consecutive minister retention, rising/backbench weig
       for (const lbl of preList) assert.ok(mins.some(c => c.mn === lbl), `expected pre-2028 ministry popover for ${lbl}`);
       const m2 = mins.find(c => c.mn === 'Morrison II');
       assert.ok(m2.pt.includes('National') && m2.rows.some(r => r[3] === 'Nat'), 'expected Morrison II to include Nationals partner');
+      for (const albLbl of ['Albanese I', 'Albanese II']) {
+        const ac = mins.find(c => c.mn === albLbl);
+        assert.ok(ac.rows.some(r => r[0] === 'Defence' && r[1] === 'Richard Marles'), `expected Richard Marles as Defence in ${albLbl}`);
+      }
     }
     for (let i = 6; i < mins.length; i++) {
       const cur = mins[i], prev = mins[i - 1];
@@ -1817,6 +1822,8 @@ test('Pre-2028 ministries, consecutive minister retention, rising/backbench weig
       const yr0 = yrM ? +yrM[0] : 2031;
       const prevNames = new Set(prev.rows.map(r => r[1]));
       const sameSide = (/Labor/.test(prev.pt) && /Labor/.test(cur.pt)) || (/Liberal|National|Coalition|United Australia|Conservatives/.test(prev.pt) && /Liberal|National|Coalition|United Australia|Conservatives/.test(cur.pt));
+      if (cur.dp && cur.dp !== '—' && cur.rows.some(r => r[1] === cur.dp)) depHoldCount++;
+      if (cur.mn === 'Albanese III' && cur.dp === 'Richard Marles' && cur.rows.some(r => r[0] === 'Defence' && r[1] === 'Richard Marles')) alb3MarlesDef++;
       if (sameSide && prev.dp && prev.dp !== '—' && prev.dp !== cur.pm && prev.dp !== cur.dp) {
         assert.ok(!cur.rows.some(r => r[1] === prev.dp), `removed Deputy PM ${prev.dp} must not appear in ${cur.mn} cabinet`);
       }
@@ -1837,6 +1844,8 @@ test('Pre-2028 ministries, consecutive minister retention, rising/backbench weig
       }
     }
   }
+  assert.ok(alb3MarlesDef >= 30, `expected Albanese III to retain Marles in Defence frequently, got ${alb3MarlesDef}/40`);
+  assert.ok(depHoldCount >= 40, `expected deputies to regularly hold a cabinet portfolio, got ${depHoldCount}`);
   assert.ok(retTotal > 100 && retHits / retTotal >= 0.75, `expected high retention (>=75%) across consecutive same-side ministries, got ${retHits}/${retTotal}`);
   assert.ok(totalFresh > 100 && nonFbPicks / totalFresh >= 0.75, `expected >=75% rising MPs/backbenchers among fresh cabinet picks, got ${nonFbPicks}/${totalFresh}`);
 
