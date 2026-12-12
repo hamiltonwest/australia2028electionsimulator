@@ -200,13 +200,22 @@
 .news .hbars .hb-row{border-top:0;padding-top:0}
 /* ==== visual additions, round three: the news report ==== */
 /* 4. section tabs that stay at the top while you read */
-.news .news-tabs{position:sticky;top:0;z-index:5;margin:0 -16px 14px;padding:0 16px;background:color-mix(in srgb,var(--panel) 92%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+/* Match the article gutters and seal the top edge during sticky scrolling. */
+.news .news-tabs{
+  --news-gutter:16px;
+  position:sticky;top:0;z-index:5;
+  margin:0 calc(-1 * var(--news-gutter)) 14px;
+  padding:env(safe-area-inset-top,0px) var(--news-gutter) 0;
+  background:var(--panel);
+  border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none
+}
+@media (min-width:48em){.news .news-tabs{--news-gutter:32px}}
 .news .news-tabs::-webkit-scrollbar{display:none}
 .news .nt-in{display:flex;gap:4px;padding:8px 0;width:max-content}
 .news .news-tabs a{display:inline-block;padding:7px 13px;border-radius:999px;font:600 14px/1 var(--body);color:var(--muted);text-decoration:none;white-space:nowrap;transition:background .2s,color .2s}
 .news .news-tabs a:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .news .news-tabs a.on{background:var(--ink);color:var(--panel)}
-.news .nx-target{scroll-margin-top:64px}
+.news .nx-target{scroll-margin-top:calc(64px + env(safe-area-inset-top,0px))}
 /* 11. byline portraits */
 .news .news-by{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .news .nb-avs{display:inline-flex}
