@@ -79,6 +79,8 @@ const sandboxEdits = (() => {
       }
       entries.push({id,path,label,group,format});
     }
+    add('coalName',['coalName'],'Coalition party name','coal');
+    add('laborName',['laborName'],'Labor party name','coal');
     add('cname',['cname'],'Community Strong party name','coal');
     add('cind',['cind'],'Community independents','coal');
     P.forEach((p,i)=>add('s'+i,['d',i],p.n+' primary','prim',v=>v+' pts'));

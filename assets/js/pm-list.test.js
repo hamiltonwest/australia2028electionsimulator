@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-function loadContext() {
+function loadContext({ fixedSalt = false } = {}) {
   const simCtx = { window: {} };
   vm.createContext(simCtx);
   vm.runInContext(fs.readFileSync(require.resolve('./sim-data'), 'utf8'), simCtx);
@@ -39,6 +39,7 @@ function loadContext() {
   };
   ctx.window = ctx;
   vm.createContext(ctx);
+  if (fixedSalt) vm.runInContext("Math.random = () => 0.5", ctx);
   vm.runInContext(fs.readFileSync(require.resolve('./pm-list'), 'utf8'), ctx);
   return { ctx, render: ctx.window.pmListHTML, DATA, P, NATI, DLPI, fac };
 }
@@ -809,6 +810,9 @@ test('Party column merges across consecutive identical PMs, Incumbent tracks 10y
 
 test('Greens exclude Jordon Steele-John, use equally weighted House MPs/returning 2025 MPs as PM, always appoint a Greens Senator as Deputy PM, play 2028 Greens majorities normally, and cap post-2028 1st-term Greens wins at <=38 with Labor while allowing 2nd-term solo majorities', () => {
   const { ctx, render } = loadContext();
+  const laborNames = ['Labor', ...ctx.PM_PARTIES.labor.map(([,name]) => name)].join('|');
+  const laborPartner = new RegExp('with <a[^>]+>(' + laborNames + ')</a>');
+  const laborLead = new RegExp('>(' + laborNames + ')</a>');
   const grnSens = new Set(['David Shoebridge', 'Larissa Waters', 'Sarah Hanson-Young', 'Mehreen Faruqi', 'Penny Allman-Payne', 'Steph Hodgins-May', 'Barbara Pocock', 'Vanessa Bleyer', 'Nick McKim']);
   const grnHousePool = new Set(['Elizabeth Watson-Brown', 'Adam Bandt', 'Max Chandler-Mather', 'Stephen Bates']);
   const pmCounts = new Map();
@@ -850,9 +854,9 @@ test('Greens exclude Jordon Steele-John, use equally weighted House MPs/returnin
       if (idx === 0) pmCounts.set(pmName, (pmCounts.get(pmName) || 0) + 1);
 
       const depName = grid[r][12].html.match(/<a[^>]+>([^<]+)<\/a>/)?.[1] || '';
-      const isGrnLabCo = /with <a[^>]+>Labor<\/a>/.test(grid[r][7].html);
+      const isGrnLabCo = grid[r][7].html.match(laborPartner);
       if (isGrnLabCo) {
-        assert.match(grid[r][14].html, /Labor<\/a>/, `expected Labor Deputy PM in Greens-Labor coalition in seed=${seed} row=${r}`);
+        assert.equal(grid[r][14].html.match(laborLead)?.[1], isGrnLabCo[1], `expected Labor Deputy PM in Greens-Labor coalition in seed=${seed} row=${r}`);
       } else {
         assert.ok(grnSens.has(depName), `expected Greens Senator Deputy PM in seed=${seed} row=${r}, got ${depName}`);
         assert.match(grid[r][12].html, /Senator for <a[^>]+Australian_Senate/, `Deputy ${depName} missing Senator title in seed=${seed}`);
@@ -861,7 +865,7 @@ test('Greens exclude Jordon Steele-John, use equally weighted House MPs/returnin
       if (idx === 0) {
         assert.match(grid[r][9].rawHtml, /aria-label="80 seats of 150/, `2028 Greens majority should play out at 80 seats normally in seed=${seed}`);
         assert.match(grid[r][9].rawHtml, /<i>Majority<\/i>/);
-        assert.doesNotMatch(grid[r][7].html, /with <a[^>]+>Labor<\/a>/, `2028 Greens majority should not be forced into Labor coalition in seed=${seed}`);
+        assert.doesNotMatch(grid[r][7].html, laborPartner, `2028 Greens majority should not be forced into Labor coalition in seed=${seed}`);
       }
     }
   }
@@ -899,7 +903,7 @@ test('Greens exclude Jordon Steele-John, use equally weighted House MPs/returnin
     for (let r = 5; r < grid.length; r++) {
       const pHtml = grid[r][7].html;
       const isGrnPM = /Greens<\/a>/.test(pHtml.split('<br>')[0]);
-      const isLabGrnCo = /Labor<\/a>/.test(pHtml.split('<br>')[0]) && /with <a[^>]+>Greens<\/a>/.test(pHtml);
+      const isLabGrnCo = laborLead.test(pHtml.split('<br>')[0]) && /with <a[^>]+>Greens<\/a>/.test(pHtml);
       if (!isGrnPM && !isLabGrnCo) continue;
       if (isLabGrnCo) {
         post28FirstGrnWins++;
@@ -910,8 +914,8 @@ test('Greens exclude Jordon Steele-John, use equally weighted House MPs/returnin
       const pmName = grid[r][2].html.match(/<a[^>]+>([^<]+)<\/a>/)?.[1] || '';
       const depName = grid[r][12].html.match(/<a[^>]+>([^<]+)<\/a>/)?.[1] || '';
       assert.ok(grnHousePool.has(pmName), `post-2028 Greens PM must be House rep, got ${pmName}`);
-      if (/with <a[^>]+>Labor<\/a>/.test(pHtml)) {
-        assert.match(grid[r][14].html, /Labor<\/a>/, `Greens+Labor coalition must give Deputy PM to Labor`);
+      if (laborPartner.test(pHtml)) {
+        assert.equal(grid[r][14].html.match(laborLead)?.[1], pHtml.match(laborPartner)[1], `Greens+Labor coalition must give Deputy PM to Labor`);
       } else {
         assert.ok(grnSens.has(depName), `post-2028 solo Greens Deputy must be Senator, got ${depName}`);
       }
@@ -919,7 +923,7 @@ test('Greens exclude Jordon Steele-John, use equally weighted House MPs/returnin
       const grnSeats = Number((barSvg.match(/<text[^>]*fill="#fff"[^>]*>(\d+)<\/text>/) || [])[1] || 0);
       if (termIdx === 0) {
         post28FirstGrnWins++;
-        assert.match(pHtml, /with <a[^>]+>Labor<\/a>/);
+        assert.match(pHtml, laborPartner);
       } else if (grnSeats >= 76 && !/with |supported by /.test(pHtml)) {
         post28SecondSoloMajority++;
       }
@@ -1264,7 +1268,7 @@ test('Green Communities Alliance (Greens + Community Strong) preserves chosen le
 
   const appCode = fs.readFileSync(require.resolve('./app'), 'utf8');
   assert.match(appCode, /greensCSA:!!S\.greensCSA,csaG:GI\('CSA'\),grnLeader:ld\(2\)\|\|'',csaLeader:ld\(GI\('CSA'\)\)\|\|''/);
-  assert.match(appCode, /\(F&&F\.arr==='coalition'&&F\.part>=0\)\?` <span class="pmp">\(coalition with \$\{P\[F\.part\]\.n\}\)<\/span>`/);
+  assert.match(appCode, /\(F&&F\.arr==='coalition'&&F\.part>=0\)\?` <span class="pmp">\(coalition with \$\{boxParty\(F\.part\)\}\)<\/span>`/);
 
   const cases = [
     {
@@ -1374,7 +1378,7 @@ test('Green Communities Alliance (Greens + Community Strong) preserves chosen le
 });
 
 test('Emergent Green Communities Alliance appears rarely in non-alliance scenarios only when both Greens and CSA perform well in 2028', () => {
-  const { ctx, render, P } = loadContext();
+  const { ctx, render, P } = loadContext({ fixedSalt: true });
   const csaG = P.findIndex(x => x.ab === 'CSA');
   const countEmergent = (grnSeats, csaSeats, seeds = 400) => {
     let hits = 0;
@@ -1388,7 +1392,7 @@ test('Emergent Green Communities Alliance appears rarely in non-alliance scenari
         seat: 'Grayndler',
         st: 'NSW',
         chamber: 'mp',
-        date: new Date(2028, 4, 20),
+        date: new Date('2028-05-20T00:00:00Z'),
         historicalYear: 0,
         split: false,
         greensCSA: false,
@@ -1928,3 +1932,121 @@ test('Rebranded party wins sync previous term opposition popup with winning lead
 });
 
 
+
+test('Crossbench leaders stay after House gains against the current Parliament', () => {
+  const { render, P } = loadContext();
+  const csa = P.findIndex(p => p.ab === 'CSA');
+  const green = { g: 2, name: 'Elizabeth Watson-Brown', party: 'Greens', current: 1 };
+  const teal = { g: csa, name: 'Zali Steggall', party: 'Community Strong', current: 2 };
+  const on = { g: 3, name: 'Barnaby Joyce', party: 'One Nation', current: 2 };
+  const projection = (grn, cs, extra = {}) => {
+    const html = render({
+      name: 'Anthony Albanese', real: true, g: 0, seat: 'Grayndler', st: 'NSW', chamber: 'mp',
+      date: new Date(2028, 4, 20), sc: { a: 80, b: 0 }, dep: 'Richard Marles',
+      opp28: { g: 1, name: 'Coalition', ldr: 'Angus Taylor', n: 50 },
+      seats28: { 0: 80, 1: 50, 2: grn, 3: 3, 4: 17 - grn - cs, [csa]: cs },
+      minorLeaders28: [green, teal, on], ...extra
+    });
+    const terms = [...html.matchAll(/data-opp="([^"]+)"/g)].map(m => JSON.parse(m[1].replace(/&quot;/g, '"')));
+    const term = terms.find(t => t.rng?.startsWith('20 May 2028'));
+    assert.ok(term);
+    return (term.crossbench || []).map(r => [r.name, r.won]);
+  };
+  assert.deepEqual(projection(2, 3), [[green.name, 2], [teal.name, 3], [on.name, 3]]);
+  assert.deepEqual(projection(3, 2), [[green.name, 3], [on.name, 3]]);
+  assert.deepEqual(projection(1, 3, { minorLeaders28: [green, { ...teal, current: 4 }] }), []);
+  assert.deepEqual(projection(2, 3, { lost: [green.name, teal.name] }), [[on.name, 3]]);
+  assert.deepEqual(projection(2, 3, { pt: { g: 2, n: 2, co: true } }), [[teal.name, 3], [on.name, 3]]);
+  assert.deepEqual(projection(2, 3, { pt: { g: 2, n: 2, co: false } }), [[green.name, 2], [teal.name, 3], [on.name, 3]]);
+  assert.deepEqual(projection(2, 3, { opp28: { g: 2, n: 5, name: 'Green Communities', gca: true, ldr: teal.name } }), [[on.name, 3]]);
+});
+
+test('Retained crossbench leaders can lead the next elected government', () => {
+  const { ctx, render, P } = loadContext({ fixedSalt: true });
+  const csa = P.findIndex(p => p.ab === 'CSA');
+  // This timeline brings the Green Communities Alliance to office in 2031.
+  ctx.RUNNO = 104;
+  const grnLeader = 'Elizabeth Watson-Brown', csaLeader = 'Zali Steggall';
+  const html = render({
+    name: 'Anthony Albanese', real: true, g: 0, seat: 'Grayndler', st: 'NSW', chamber: 'mp',
+    date: new Date('2028-05-20T00:00:00Z'), sc: { a: 80, b: 0 }, dep: 'Richard Marles',
+    opp28: { g: 1, name: 'Coalition', ldr: 'Angus Taylor', n: 50 },
+    seats28: { 0: 80, 1: 50, 2: 2, 3: 3, 4: 12, [csa]: 3 },
+    greensCSA: true, grnLeader, csaLeader,
+    minorLeaders28: [
+      { g: 2, name: grnLeader, party: 'Greens', current: 1 },
+      { g: csa, name: csaLeader, party: 'Community Strong', current: 2 }
+    ]
+  });
+  const cabinets = [...html.matchAll(/data-min="([^"]+)"/g)].map(m => JSON.parse(m[1].replace(/&quot;/g, '"')));
+  const next = cabinets.find(c => c.rng.startsWith('2031 '));
+  assert.equal(next.pm, grnLeader);
+  assert.equal(next.dp, csaLeader);
+});
+
+function challengerProjection(render, g, settings = {}) {
+  const grnLeader = 'Elizabeth Watson-Brown', csaLeader = 'Zali Steggall';
+  const [name, ldr] = {
+    2: ['Greens', grnLeader], 3: ['One Nation', 'Barnaby Joyce'], 10: ['Community Strong', csaLeader]
+  }[g];
+  const html = render({
+    name: 'Anthony Albanese', real: true, g: 0, seat: 'Grayndler', st: 'NSW', chamber: 'mp',
+    date: new Date('2028-05-20T00:00:00Z'), sc: { a: 80, b: 0 }, dep: 'Richard Marles',
+    opp28: { g, name, ldr, n: 45 },
+    seats28: { 0: 80, 1: 15, 2: 2, 3: 2, 4: 6, 10: 2, [g]: 45 },
+    grnLeader, csaLeader, csaG: 10, grnSeats: g === 2 ? 45 : 2,
+    csaSeats: g === 10 ? 45 : 2, onSeats: g === 3 ? 45 : 2, ...settings
+  });
+  const read = pattern => [...html.matchAll(pattern)].map(m => JSON.parse(m[1].replace(/&quot;/g, '"')));
+  const all = read(/data-opp="([^"]+)"/g);
+  const first = all.findIndex(t => t.rng?.startsWith('20 May 2028'));
+  assert.ok(first > 0);
+  return { html, terms: all.slice(first), cabinets: read(/data-min="([^"]+)"/g) };
+}
+
+test('Large third-party oppositions can grow, decline and govern across consecutive 150-seat elections', () => {
+  const { ctx, render } = loadContext({ fixedSalt: true });
+  for (const g of [2, 3, 10]) {
+    const outcomes = new Set();
+    for (let seed = 1; seed <= 40; seed++) {
+      ctx.RUNNO = seed;
+      const { terms } = challengerProjection(render, g);
+      const moves = terms.slice(1).flatMap(t => t.moves || []);
+      assert.equal(moves[0].from, 45);
+      assert.ok(moves[0].to >= 23 && moves[0].to <= 67, JSON.stringify(moves[0]));
+      outcomes.add(Math.sign(moves[0].to - 45));
+      for (const t of terms) assert.equal(t.parl.reduce((n, row) => n + row[1], 0), 150);
+      for (const m of moves) outcomes.add(m.role);
+    }
+    assert.ok(outcomes.has(1) && outcomes.has(-1) && outcomes.has('Official opposition'));
+    assert.ok(outcomes.has('Out of the House'));
+    if (g === 10) {
+      assert.ok(outcomes.has('Majority government'));
+      assert.ok(outcomes.has('Coalition with the Nationals'));
+    }
+  }
+});
+
+test('Sandbox names persist through elections, lock Coalition splits and preserve earlier ministries', () => {
+  const { ctx, render } = loadContext({ fixedSalt: true });
+  const { coalition, labor, csa } = ctx.PM_PARTIES;
+  ctx.RUNNO = 5; // Without the lock CSA takes office with the Nationals.
+  const pact = challengerProjection(render, 10, { cname: 4 });
+  assert.match(pact.html, /New Centre–Nationals coalition/);
+  assert.ok(pact.cabinets.some(c => c.pt === 'New Centre + National'));
+  for (let i = 0; i < coalition.length; i++) {
+    const [coalName, coalitionLabel] = coalition[i], [laborName, laborLabel] = labor[i];
+    const csaLabel = csa[i + 1][1];
+    const { terms, cabinets } = challengerProjection(render, 10, {
+      coalName, laborName, cname: i + 1, split: true, natRealign: true
+    });
+    assert.equal(cabinets.find(c => c.rng.startsWith('13 May 2025')).pt, 'Labor');
+    assert.equal(cabinets.find(c => c.rng.startsWith('20 May 2028')).pt, laborLabel);
+    assert.equal(terms[0].n, csaLabel);
+    for (const t of terms) {
+      const names = t.parl.map(row => row[4] || row[0]);
+      assert.ok(!names.includes('Nat') && !names.includes('Lib'));
+      for (const label of [coalitionLabel, laborLabel, csaLabel]) assert.ok(names.includes(label), label);
+    }
+  }
+});
