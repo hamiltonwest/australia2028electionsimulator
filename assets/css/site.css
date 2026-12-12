@@ -1138,13 +1138,15 @@ body.cmp-open #ntipwrap,body.cmp-open #maptipwrap{z-index:260!important}
 body.cmp-open .cmp:not([hidden]){animation:pgFade .28s ease-out both}
 /* 5. sandbox sliders: a track filled in the party's colour, a ring thumb, and a value bubble while dragging */
 .sbx input[type=range]{-webkit-appearance:none;appearance:none;height:24px;background:transparent;cursor:pointer;--rc:var(--accent)}
-.sbx input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,color-mix(in srgb,var(--ink) 13%,transparent) 0 var(--a,0%),var(--rc) var(--a,0%) var(--b,50%),color-mix(in srgb,var(--ink) 13%,transparent) var(--b,50%) 100%)}
-.sbx input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(to right,color-mix(in srgb,var(--ink) 13%,transparent) 0 var(--a,0%),var(--rc) var(--a,0%) var(--b,50%),color-mix(in srgb,var(--ink) 13%,transparent) var(--b,50%) 100%)}
+@property --sbx-start{syntax:"<percentage>";inherits:true;initial-value:0%}
+@property --sbx-end{syntax:"<percentage>";inherits:true;initial-value:50%}
+.sbx input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:0;background:linear-gradient(to right,color-mix(in srgb,var(--ink) 13%,transparent) 0 var(--sbx-start,0%),var(--rc) var(--sbx-start,0%) var(--sbx-end,50%),color-mix(in srgb,var(--ink) 13%,transparent) var(--sbx-end,50%) 100%)}
+.sbx input[type=range]::-moz-range-track{height:6px;border-radius:0;background:linear-gradient(to right,color-mix(in srgb,var(--ink) 13%,transparent) 0 var(--sbx-start,0%),var(--rc) var(--sbx-start,0%) var(--sbx-end,50%),color-mix(in srgb,var(--ink) 13%,transparent) var(--sbx-end,50%) 100%)}
 .sbx input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:var(--bg);border:3px solid var(--rc);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
 .sbx input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--bg);border:3px solid var(--rc);box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .sbx input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
 .rng-bub{position:fixed;z-index:400;transform:translate(-50%,-100%) scale(.6);opacity:0;pointer-events:none;padding:4px 8px;border-radius:6px;background:var(--ink);color:var(--bg);font:700 12px/1 var(--mono);white-space:nowrap;transition:opacity .15s,transform .15s;border-bottom:3px solid var(--rc,var(--accent))}
-.rng-bub::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-5px;border:5px solid transparent;border-top-color:var(--rc,var(--accent))}
+.rng-bub::after{content:"";position:absolute;left:50%;bottom:-12px;margin-left:calc(var(--tip,0px) - 5px);border:5px solid transparent;border-top-color:var(--rc,var(--accent))}
 .rng-bub.on{opacity:1;transform:translate(-50%,-100%) scale(1)}
 /* 6. event pickers: an icon each, and a mark when switched on */
 .evctl label{display:flex;align-items:center;gap:7px}
@@ -2790,9 +2792,9 @@ body.sp-pm .sptabs{transform:translateX(calc(-1*min(1400px,100vw)))}
 .sbx-pane{display:grid;gap:12px}
 .sbx-pane:not([hidden]){animation:sbxPaneIn .22s cubic-bezier(.2,.8,.2,1) both}
 .sbx-pane>.grp:first-child{border-top:0;padding-top:0}
-.sbx-pane .ctl{padding:4px 0 10px;border-bottom:1px dotted color-mix(in srgb,var(--line) 75%,transparent);transition:border-color .18s,padding-left .18s,background .18s}
+.sbx-pane .ctl{padding:4px 0 10px;border-bottom:1px dotted color-mix(in srgb,var(--line) 75%,transparent);transition:background-color .18s}
 .sbx-pane .ctl:last-child{border-bottom:0;padding-bottom:2px}
-.sbx-pane .ctl.changed{border-left:2px solid var(--accent);padding-left:8px;background:color-mix(in srgb,var(--accent) 4%,transparent)}
+.sbx-pane .ctl.changed{box-shadow:-5px 0 0 var(--field),-8px 0 0 var(--accent);background:color-mix(in srgb,var(--accent) 4%,transparent)}
 .sbx-pnm{display:inline-flex;align-items:center;gap:7px;min-width:0}
 .sbx-psw{display:inline-block;width:10px;height:10px;flex:none;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent)}
 .sbx .v25{font:500 10.5px/1 var(--mono);color:var(--muted);margin-left:3px}
@@ -2825,6 +2827,100 @@ body.sp-pm .sptabs{transform:translateX(calc(-1*min(1400px,100vw)))}
 @media (prefers-reduced-motion:reduce){.sbx-pane:not([hidden]),.sbx-pane details[open]>*,.sbx-utils details[open]>*,.sbx-tab-n:not([hidden]){animation:none!important}.sbx-tbtn,.sbx-tbtn .ic,.sbx-chg-btn,.sbx-jump,.sbx-utils details.sub,.sbx-pane .ctl,.sbx-clr{transition:none!important}}
 @media (max-width:700px){.sbx-in{padding-bottom:84px}}
 @media (max-width:460px){.sbx-in .btns{gap:6px}.sbx-in .btns button{font-size:10.5px;gap:4px;padding-inline:4px}.sbx-utils{gap:6px}.sbx-utils details.sub>summary{font-size:10px;padding:8px 4px;gap:5px}.sbx-tbtn{font-size:9.5px;letter-spacing:.03em;padding:7px 2px 6px;gap:3px}.sbx-tbtn .ic{width:12px;height:12px}}
+/* Sandbox masthead and action strip */
+.sbx-head .sbx-flag{display:flex;align-items:center;justify-content:center;gap:10px;border:0;padding:0}
+.sbx-flag::before,.sbx-flag::after{content:"";flex:1;border-block:1px solid var(--rule);height:4px}
+.sbx-flag svg{width:37px;height:23px;stroke:currentColor;stroke-width:1.6;fill:none}
+.sbx-head h2{margin:7px 0 5px;font-size:clamp(24px,7vw,30px);text-wrap:balance}
+.sbx-dek,.sbx .hint{text-wrap:pretty}
+.sbx-in .btns button{min-height:40px;border-radius:0}
+.sbx #status{margin:-5px 0 0;text-align:center;font:500 11px/1.45 var(--mono);color:var(--muted)}
+.sbx #status:empty{display:none}
+.sbx .sp-trig .sp-trig-main{padding:12px;gap:12px}
+.sbx .sp-trig .sp-trig-foot{min-height:38px}
+.sbx-utils details.sub>summary,.sbx .skiplive{min-height:38px}
+.sbx :is(.randchk label,.spec,.skiplive){cursor:pointer}
+.sbx :is(.randchk,.spec,.skiplive) input[type=checkbox]{width:16px;height:16px;flex:none;accent-color:var(--accent)}
+.sbx .randchk label{min-height:32px}
+.sbx .spec{padding:9px;border:1px solid var(--line);background:var(--bg);line-height:1.35}
+.sbx :is(.spec,.skiplive):has(:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--field))}
+.sbx-dock,.sbx-dock .sbx-tab,.sbx-quick,.sbx-badge,.sbx .chg,.sbx .ovlist button{border-radius:0}
+.sbx-badge{font-family:var(--mono);right:-4px;background:var(--accent);color:var(--bg)}
+.sbx-quick button{min-height:42px}
+.sbx #run.pending{color:var(--bg);animation-iteration-count:2}
+.sbx-in:has(.pend-dock>:not([hidden])){padding-bottom:0;scroll-padding-bottom:125px}
+.sbx .pend-dock{margin:0 -22px 0 -20px;padding:8px 22px max(10px,env(safe-area-inset-bottom)) 20px;box-shadow:none;border-top:1px solid var(--rule)}
+.sbx #pending-list{max-height:24dvh;overflow:auto;overscroll-behavior:contain}
+.sbx #pending-review{margin:0}
+.sbx #pending-review summary{padding:5px 0;font:600 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.sbx #pendmsg{font-size:14px;line-height:1.4}
+
+/* Reserve a separate line for the icon and count, even on narrow screens. */
+.sbx-tabs .sbx-tbtn{display:flex;flex-wrap:wrap;align-content:center;gap:4px;min-height:49px;padding:5px 1px;letter-spacing:.05em;font-size:10px}
+.sbx-tbtn>span:first-of-type{order:2;flex-basis:100%}
+.sbx-tabs .sbx-tbtn .ic{width:16px;height:16px;opacity:1}
+.sbx-tabs .sbx-tbtn[aria-selected=true]{color:var(--accent)}
+.sbx-in{scroll-padding-block:116px 80px}
+.sbx-pane>.grp>summary{min-height:32px;line-height:1.35;letter-spacing:.1em}
+.sbx-pane details.sub{border-left-width:3px;background:color-mix(in srgb,var(--bg) 82%,var(--field))}
+.sbx-pane details.sub>summary{min-height:24px;line-height:1.35}
+.sbx-pane details.sub:not([open])>summary::before{transform:rotate(-45deg)}
+.sbx-pane summary::before{flex:none}
+.sbx-pane .ctl{row-gap:5px;padding-block:6px 11px}
+.sbx .sbx-pane .ctl .desc{margin:1px 0 0!important;text-wrap:pretty}
+.sbx-psw{width:12px;height:12px;border-color:color-mix(in srgb,var(--ink) 42%,transparent)}
+.sbx .ev-ic{border-radius:0;background:var(--field);color:var(--accent);border-color:var(--line)}
+.sbx select:not([multiple]):not([size]){
+  appearance:none;border-radius:0;padding-inline:9px 26px;min-height:39px;max-width:100%;text-overflow:ellipsis;
+  background-image:linear-gradient(45deg,transparent 49%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 51%);
+  background-position:right 14px center,right 9px center;background-repeat:no-repeat;background-size:5px 5px
+}
+@media (forced-colors:active){.sbx select:not([multiple]):not([size]){appearance:auto;background-image:none}}
+.sbx :is(#pfReset,.sbx-micro-btn){min-height:38px;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:0}
+.sbx-in :is(button,summary,select,input,a):focus-visible,.sbx .range-editor input[type=number]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sbx-dock button:focus-visible{outline:2px solid var(--bg);outline-offset:-4px}
+
+/* Keep the track and reset slot stationary during edits. */
+.sbx .ctl>.range-editor{gap:2px;font-variant-numeric:tabular-nums}
+.sbx .ctl .range-editor input[type=number]{height:30px;text-align:center;border:1px solid var(--line)!important;background:var(--field);color:var(--ink)}
+.sbx .ctl.changed .range-editor input[type=number]{color:var(--accent);border-color:var(--accent)!important}
+.sbx .range-editor button{width:28px;height:30px;padding:0;border-radius:0;font-size:17px}
+.sbx input[type=range]{margin:0;height:30px;min-width:0;touch-action:pan-y}
+.sbx input[type=range]::-webkit-slider-thumb{background:var(--field);box-shadow:0 0 0 1px var(--field)}
+.sbx input[type=range]::-moz-range-thumb{background:var(--field);box-shadow:0 0 0 1px var(--field)}
+.rng-bub{border-radius:0;padding:6px 9px;transform:translate(-50%,-90%) scale(.94)}
+@media (hover:hover){
+  .sbx :is(.spec,select,#pfReset,.sbx-micro-btn):hover{border-color:var(--rule);box-shadow:2px 2px 0 var(--line)}
+  .sbx-pane details.sub:hover{border-left-color:var(--accent)}
+  .sbx input[type=range]:hover:not(:active)::-webkit-slider-thumb{transform:scale(1.1)}
+  .sbx input[type=range]:hover::-moz-range-thumb{transform:scale(1.1)}
+}
+
+@media (prefers-reduced-motion:no-preference){
+  .sbx{transition:transform .32s cubic-bezier(.22,.8,.24,1)}
+  .sbx:not([data-open="1"]){transition-duration:.23s}
+  .sbx :is(select,.spec,#pfReset,.sbx-micro-btn,.sbx-quick button){transition:background-color .16s,border-color .16s,box-shadow .16s}
+  .sbx input[type=range]:not(:active){transition:--sbx-start .14s ease-out,--sbx-end .14s ease-out}
+  .sbx input[type=range]::-moz-range-thumb{transition:transform .15s}
+  .sbx:not(.sbx-filtering) .sbx-pane:not([hidden])>.grp:nth-child(-n+3){animation:sbxPaneIn .2s ease-out backwards}
+  .sbx:not(.sbx-filtering) .sbx-pane:not([hidden])>.grp:nth-child(2){animation-delay:35ms}
+  .sbx:not(.sbx-filtering) .sbx-pane:not([hidden])>.grp:nth-child(3){animation-delay:70ms}
+  .sbx .sbx-pane .ctl.changed{animation:sbxEdit .45s ease-out}
+  .sbx-badge:not([hidden]),.sbx .chg:not(:empty){animation:sbxPop .2s ease-out}
+  #pendmsg:not([hidden]){animation:sbxFoldIn .2s ease-out}
+  @supports (interpolate-size:allow-keywords) and selector(details::details-content){
+    .sbx:not(.sbx-filtering) .sbx-pane details.sub::details-content{
+      interpolate-size:allow-keywords;block-size:0;overflow:clip;opacity:0;
+      transition:block-size .22s ease-out,opacity .16s,content-visibility .22s allow-discrete
+    }
+    .sbx:not(.sbx-filtering) .sbx-pane details.sub[open]::details-content{block-size:auto;opacity:1}
+  }
+}
+@keyframes sbxEdit{from{background-color:color-mix(in srgb,var(--accent) 15%,transparent)}}
+@media (prefers-reduced-motion:reduce){
+  .sbx,.sbx *,.sbx *::before,.sbx *::after,.rng-bub{animation:none!important;transition:none!important}
+  .sbx input[type=range]::-webkit-slider-thumb{transition:none}
+}
 /* simulator:end */
 
 

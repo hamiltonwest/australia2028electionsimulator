@@ -4095,7 +4095,10 @@ sandboxEdits.init(); sync(); go();
    let savedOpen=new WeakMap(),activeTab='votes',chgOnly=false,wasFilt=false;
    try{const st=localStorage.getItem('sbxTab');if(st&&panes.some(p=>p.dataset.sbxpane===st))activeTab=st;}catch(e){}
    const syncStuck=()=>{if(!nav||!inn)return;const topV=parseFloat(getComputedStyle(nav).top)||0;sb.classList.toggle('sbx-stuck',inn.scrollTop>8&&nav.getBoundingClientRect().top<=topV+2);};
-   const applyTab=(k,focus)=>{const wasStuck=sb.classList.contains('sbx-stuck');activeTab=k;tbtns.forEach(b=>{const on=b.dataset.sbxtab===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1;});if(!wasFilt)panes.forEach(p=>{p.hidden=p.dataset.sbxpane!==k;});if(wasStuck&&nav&&inn){const topV=parseFloat(getComputedStyle(nav).top)||0;inn.scrollTop=Math.max(0,nav.offsetTop-topV);}syncStuck();if(focus){const b=tbtns.find(x=>x.dataset.sbxtab===k);if(b)b.focus();}try{localStorage.setItem('sbxTab',k);}catch(e){}};
+   const applyTab=(k,focus)=>{const wasStuck=sb.classList.contains('sbx-stuck');activeTab=k;tbtns.forEach(b=>{const on=b.dataset.sbxtab===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1;});if(!wasFilt)panes.forEach(p=>{p.hidden=p.dataset.sbxpane!==k;});if(wasStuck&&nav&&inn){const topV=parseFloat(getComputedStyle(nav).top)||0;// A stuck nav's offsetTop follows the scroll position. Use its previous row instead.
+      const edge=nav.previousElementSibling.getBoundingClientRect().bottom;
+      inn.scrollTop+=edge+parseFloat(getComputedStyle(inn).rowGap)-inn.getBoundingClientRect().top-topV;
+    }syncStuck();if(focus){const b=tbtns.find(x=>x.dataset.sbxtab===k);if(b)b.focus();}try{localStorage.setItem('sbxTab',k);}catch(e){}};
    const refreshFilter=()=>{
     if(chgBtn&&chgBtn.hidden)chgOnly=false;
     const raw=srch?srch.value:'',q=raw.trim().toLowerCase(),filt=!!(q||chgOnly);
@@ -4340,16 +4343,20 @@ window.APP={BASE,D,P,NATI,LP,DATA,phOf,FAC,FACN,HELDBY,HELD,SENATE,phCred:n=>PHC
   const COLM={afpK:'--afp',coa:'--coa',pfOn:'--on',pfGrn:'--grn',pfInd:'--ind',peOn:'--on',peGrn:'--grn',peInd:'--ind',ss_ALP:'--alp',ss_COA:'--coa',ss_GRN:'--grn',ss_ON:'--on',ss_HMP:'--hmp',ss_AFP:'--afp',ss_FFP:'--ffp',ss_POC:'--ind'};
   const HEXM={ss_JLN:'#c2185b',ss_AV:'#5c6bc0'};
   const pcol=el=>{const m=/^s(\d+)$/.exec(el.id);if(m&&window.APP&&APP.P)return 'var(--'+APP.P[+m[1]].k+')';const k=COLM[el.id];if(k)return 'var('+k+')';return HEXM[el.id]||'';};
-  const sync=el=>{const lo=+el.min,hi=+el.max,v=+el.value,sp=hi-lo||1,p=(v-lo)/sp*100,z=lo<0&&hi>0?(0-lo)/sp*100:0;el.style.setProperty('--a',Math.min(p,z).toFixed(2)+'%');el.style.setProperty('--b',Math.max(p,z).toFixed(2)+'%');if(!el.dataset.rc){const c=pcol(el);el.dataset.rc=c||'-';if(c)el.style.setProperty('--rc',c);}};
+  const sync=el=>{const lo=+el.min,hi=+el.max,v=+el.value,sp=hi-lo||1,p=(v-lo)/sp*100,z=lo<0&&hi>0?(0-lo)/sp*100:0;el.style.setProperty('--sbx-start',Math.min(p,z).toFixed(2)+'%');el.style.setProperty('--sbx-end',Math.max(p,z).toFixed(2)+'%');if(!el.dataset.rc){const c=pcol(el);el.dataset.rc=c||'-';if(c)el.style.setProperty('--rc',c);}};
   const all=()=>{box.querySelectorAll('input[type=range]').forEach(sync);box.querySelectorAll('.evctl').forEach(d=>{const s=d.querySelector('select');d.classList.toggle('ev-on',!!s&&s.selectedIndex>0);});};
   all();window.__syncSbx=all;
   let bub=null,cur=null;const place=()=>{if(!cur||!bub)return;const o=cur.getBoundingClientRect(),p=(+cur.value-+cur.min)/((+cur.max-+cur.min)||1),out=document.getElementById(cur.id+'o')||(cur.id==='ovA'?document.getElementById('ovO'):null);
-    bub.textContent=out&&out.textContent.trim()?out.textContent.trim():cur.value;bub.style.left=(o.left+9+p*(o.width-18))+'px';bub.style.top=(o.top-8)+'px';};
+    bub.textContent=out&&out.textContent.trim()?out.textContent.trim():cur.value;const x=o.left+9+p*(o.width-18),pad=bub.offsetWidth/2+4;
+    const left=Math.max(pad,Math.min(innerWidth-pad,x));
+    bub.style.left=left+'px';
+    bub.style.setProperty('--tip',(x-left)+'px');
+    bub.style.top=(o.top-4)+'px';};
   box.addEventListener('input',e=>{if(e.target.type==='range'){sync(e.target);if(cur===e.target)requestAnimationFrame(place);}});
   box.addEventListener('change',e=>{if(e.target.tagName==='SELECT')all();});
   box.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('input[type=range]');if(!el)return;cur=el;if(!bub){bub=document.createElement('span');bub.className='rng-bub';bub.setAttribute('aria-hidden','true');document.body.appendChild(bub);}
     const c=el.style.getPropertyValue('--rc');bub.style.setProperty('--rc',c||'');bub.classList.add('on');requestAnimationFrame(place);});
-  const off=()=>{if(bub)bub.classList.remove('on');cur=null;};addEventListener('pointerup',off);addEventListener('pointercancel',off);box.addEventListener('scroll',place,{passive:true});})();
+  const off=()=>{if(bub)bub.classList.remove('on');cur=null;};addEventListener('pointerup',off);addEventListener('pointercancel',off);addEventListener('blur',off);box.addEventListener('scroll',place,{passive:true});})();
 
 // ── How-to-vote cards ──
 // One national card per group. The starting order is the order the group's 2025 preferences actually ran in; the starting follow rate is
