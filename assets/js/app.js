@@ -305,16 +305,18 @@ const nf=v=>(+v).toLocaleString('en-AU');
 DATA.leaders.forEach(l=>{if(l.seat)l.seat=l.seat.replace(/\((NSW|VIC|QLD|WA|SA|TAS|ACT|NT)\)/,(m,s)=>'('+stN(s)+')');});
 const bandOf=m=>m<6?'Marginal':m<10?'Fairly safe':'Safe';
 // ---- controls
-{const mj=document.createElement('div');mj.className='stack';const mn=document.createElement('details');mn.className='sub';const mnN=MINOR.filter(j=>DATA.prim25[j]>0).length;mn.innerHTML=`<summary><svg class="ic sbx-sub-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Minor Parties (${mnN})</span> <em class="chg" data-g="minor"></em></summary><div class="stack"></div>`;
+{const mj=document.createElement('div');mj.className='stack';const mn=document.createElement('details');mn.className='sub';const minorSliders=MINOR.filter(j=>j!==DLPI&&j!==CSAI&&DATA.prim25[j]>0);
+ const mnN=minorSliders.length;mn.innerHTML=`<summary><svg class="ic sbx-sub-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Minor Parties (${mnN})</span> <em class="chg" data-g="minor"></em></summary><div class="stack"></div>`;
  const mSt=mn.querySelector('.stack'),mbtn=document.createElement('button');mbtn.type='button';mbtn.className='ghost sbx-micro-btn';mn.appendChild(mbtn);
  let showAllMinor=false;
  $('sliders').append(mj,mn);
- const TOP_MIN=new Set(['KAP','XEN','CSA','AUD','AFP','FFP','HMP']);
- [0,DLPI,1,NATI,2,3,4,...MINOR.filter(j=>j!==DLPI&&DATA.prim25[j]>0)].forEach(i=>{const big=i<5||i===NATI||i===DLPI, v25=DATA.prim25[i]*100, lo=big?-20:-Math.max(0.1,Math.round(v25*2)/2), hi=big?20:20;
+ const TOP_MIN=new Set(['KAP','XEN','AUD','AFP','FFP','HMP']);
+ [0,DLPI,1,NATI,2,3,4,CSAI,...minorSliders].forEach(i=>{const big=i<5||i===NATI||i===DLPI, v25=DATA.prim25[i]*100, lo=big?-20:-Math.max(0.1,Math.round(v25*2)/2), hi=big?20:20;
   const d=document.createElement('div');d.className='ctl';if(i===DLPI){d.dataset.laborSplitOnly='';d.hidden=true;}
-  if(!big&&v25<0.35&&!TOP_MIN.has(P[i].ab)){d.dataset.micro='1';d.dataset.pi=String(i);}
+  const mainRow=big||i===CSAI; // Keep Community Strong’s existing range and 0.1-point steps.
+  if(!mainRow&&v25<0.35&&!TOP_MIN.has(P[i].ab)){d.dataset.micro='1';d.dataset.pi=String(i);}
   d.innerHTML=`<label for="s${i}"><span class="sbx-pnm"><i class="sbx-psw" style="background:var(--${P[i].k})" aria-hidden="true"></i><span class="sbx-lbl">${P[i].n}</span>${big?'':` <span class="v25">${v25<0.01?'<0.01':v25.toFixed(v25<1?2:1)}% in 2025</span>`}</span> <output id="s${i}o"></output></label><input id="s${i}" type="range" min="${lo}" max="${hi}" step="${big?0.5:0.1}">`;
-  (big?mj:mSt).appendChild(d);
+  (mainRow?mj:mSt).appendChild(d);
   if(P[i].ab==='AFP'&&$('afpK-ctl'))mSt.appendChild($('afpK-ctl'));
   d.querySelector('input').addEventListener('input',e=>{S.d[i]=+e.target.value;sync();schedule();});
   if(CONT[P[i].ab]){const c=CONT[P[i].ab],x=document.createElement('div');x.className='contest';x.style.marginTop='0';
