@@ -263,16 +263,16 @@ const DP = {'None':[], 'Graduates swing to the Greens and Labor':[{f:7,party:2,a
   'Apartment renters go Green':[{f:30,party:2,amt:1.5},{f:30,party:0,amt:-0.8}], 'Custom':null};
 // minor parties that stood in only a few seats in 2025 can be set to contest more: [share of the independent vote they take, extra starting share]
 const TEALS=['Goldstein','Wannon','Cowper','Monash','Flinders','Groom','Farrer','Forrest',"O'Donoghue",'Fisher','McPherson','Fairfax','Berowra','Casey','Moncrieff','Bean','Fremantle','Franklin','Bennelong','Hughes','Menzies','Chisholm','Ryan','Brisbane','Tangney','Moore','Sturt','Boothby'];
-const CONT={CSA:{opts:['Current: 2 seats','Teal-style seats (30)','Every seat (150)'],seed:(lv,s)=>{if(s.inc==='IND'&&!['Wentworth','Warringah'].includes(s.n))return null;if(['Wentworth','Warringah'].includes(s.n))return null;
+const CONT={CSA:{opts:['Current: 2025 footprint (2 seats)','Target metropolitan seats (30)','All seats nationwide (150)'],seed:(lv,s)=>{if(s.inc==='IND'&&!['Wentworth','Warringah'].includes(s.n))return null;if(['Wentworth','Warringah'].includes(s.n))return null;
       if(lv>=1&&TEALS.includes(s.n))return [0.7,2.5];if(lv>=2)return [0.5,1.2+(s.rg==='Inner Metro'?1.8:s.rg==='Outer Metro'?0.6:0)];return null;}},
-  XEN:{opts:['Current: Mayo only','All South Australian seats','Every seat (150)'],seed:(lv,s)=>{if(s.n==='Mayo')return null;if(s.st==='SA')return [0,3];if(lv>=2)return [0,0.8];return null;}},
-  IND:{opts:['Current: where they stood in 2025','Community independents in about 40 more city seats','A community independent in every seat'],seed:(lv,s)=>{if((s.b[8]||0)>3)return null;
+  XEN:{opts:['Current: 2025 footprint (Mayo)','All South Australian seats (10)','All seats nationwide (150)'],seed:(lv,s)=>{if(s.n==='Mayo')return null;if(s.st==='SA')return [0,3];if(lv>=2)return [0,0.8];return null;}},
+  IND:{opts:['Current: 2025 footprint','Expanded metropolitan seats (~40 more)','All seats nationwide (150)'],seed:(lv,s)=>{if((s.b[8]||0)>3)return null;
       if(s.rg==='Inner Metro'||s.rg==='Outer Metro')return [0,lv>=2?6:5];if(lv>=2)return [0,3.5];return null;}},
-  KAP:{opts:['Current: Kennedy only','Regional Queensland seats','Every seat (150)'],seed:(lv,s)=>{if(s.n==='Kennedy')return null;if(s.st==='QLD'&&(s.rg==='Rural'||s.rg==='Provincial'))return [0,4];if(lv>=2)return [0,0.8];return null;}},
-  SAL:{opts:['Current: 2025 footprint','Inner-city seats nationwide','Every seat (150)'],seed:(lv,s)=>{const c=DATA.colG.indexOf(GI('SAL'));if(!lv||s.b[c]>0)return null;if(s.rg==='Inner Metro')return [0,1.5];if(lv>=2)return [0,s.rg==='Outer Metro'?1:0.6];return null;}},
-  VNS:{opts:['Current: 4 Victorian seats','All Victorian seats (38)'],seed:(lv,s)=>{const c=DATA.colG.indexOf(GI('VNS'));if(!lv||s.st!=='VIC'||s.b[c]>0)return null;return [0,s.rg==='Inner Metro'||s.rg==='Outer Metro'?1.5:0.8];}},
-  AUD:{opts:['Current: 2025 footprint','Metro and SA seats','Every seat (150)'],seed:(lv,s)=>{if(s.st==='SA')return [0,3.5];if(lv>=1&&(s.rg==='Inner Metro'||s.rg==='Outer Metro'))return [0,2.2];if(lv>=2)return [0,1.0];return null;}},
-  NAT:{opts:['Current: 2025 footprint','All regional (rural) seats (37)','All regional & semi-regional seats (55)','Every seat nationwide (150)'],seed:(lv,s,st)=>{
+  KAP:{opts:['Current: 2025 footprint (Kennedy)','Regional Queensland seats (16)','All seats nationwide (150)'],seed:(lv,s)=>{if(s.n==='Kennedy')return null;if(s.st==='QLD'&&(s.rg==='Rural'||s.rg==='Provincial'))return [0,4];if(lv>=2)return [0,0.8];return null;}},
+  SAL:{opts:['Current: 2025 footprint','Inner-metropolitan seats (37)','All seats nationwide (150)'],seed:(lv,s)=>{const c=DATA.colG.indexOf(GI('SAL'));if(!lv||s.b[c]>0)return null;if(s.rg==='Inner Metro')return [0,1.5];if(lv>=2)return [0,s.rg==='Outer Metro'?1:0.6];return null;}},
+  VNS:{opts:['Current: 2025 footprint (4 Vic seats)','All Victorian seats (38)'],seed:(lv,s)=>{const c=DATA.colG.indexOf(GI('VNS'));if(!lv||s.st!=='VIC'||s.b[c]>0)return null;return [0,s.rg==='Inner Metro'||s.rg==='Outer Metro'?1.5:0.8];}},
+  AUD:{opts:['Current: 2025 footprint','Metropolitan & South Australian seats','All seats nationwide (150)'],seed:(lv,s)=>{if(s.st==='SA')return [0,3.5];if(lv>=1&&(s.rg==='Inner Metro'||s.rg==='Outer Metro'))return [0,2.2];if(lv>=2)return [0,1.0];return null;}},
+  NAT:{opts:['Current: 2025 footprint','All rural seats (37)','All rural & provincial seats (55)','All seats nationwide (150)'],seed:(lv,s,st)=>{
     if(!lv)return null;
     if(s.st==='QLD'&&s.nr)return null;
     if(lv===1&&s.rg!=='Rural')return null;
@@ -318,10 +318,12 @@ const bandOf=m=>m<6?'Marginal':m<10?'Fairly safe':'Safe';
   if(P[i].ab==='AFP'&&$('afpK-ctl'))mSt.appendChild($('afpK-ctl'));
   d.querySelector('input').addEventListener('input',e=>{S.d[i]=+e.target.value;sync();schedule();});
   if(CONT[P[i].ab]){const c=CONT[P[i].ab],x=document.createElement('div');x.className='contest';x.style.marginTop='0';
+    const CONTD={NAT:'Runs in non-Coalition seats in the chosen area, or against the Liberals across all those seats when split.',IND:'Seeds new local community independent campaigns across uncontested seats.',CSA:'Expands Community Strong candidates into Liberal-held metropolitan and target seats.',KAP:'Extends Katter’s Australian Party into regional Queensland or all divisions.',XEN:'Expands Centre Alliance beyond Mayo across South Australia or nationwide.',AUD:'Places the Australian Democrats on ballots across metropolitan centres or nationwide.',SAL:'Adds Socialist Alliance candidates to inner-metropolitan or all House ballots.',VNS:'Expands Victorian Socialists across every federal division in Victoria.'};
     x.innerHTML=`<label for="ct_${P[i].ab}"><span class="ev-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3" style="fill:var(--${P[i].k});stroke:none"/></svg></span><span>${P[i].ab==='IND'?'Community independents':P[i].n} seats contested</span></label><select id="ct_${P[i].ab}">${c.opts.map((o,k)=>`<option value="${k}">${o}</option>`).join('')}</select>`;
     const wrap=document.createElement('div');wrap.className='ctl evctl';if(P[i].ab==='NAT')wrap.id='nat-cont-ctl';wrap.appendChild(x);
-    if(P[i].ab==='NAT'){const note=document.createElement('p');note.className='desc';note.textContent='Runs in non-Coalition seats in the chosen area, or against the Liberals across all those seats when the Coalition is split.';wrap.appendChild(note);}
-    ($('coalopts')||mj).appendChild(wrap);
+    if(CONTD[P[i].ab]){const note=document.createElement('p');note.className='desc';note.textContent=CONTD[P[i].ab];wrap.appendChild(note);}
+    const host=(P[i].ab==='NAT'?$('coal-nat'):['IND','CSA'].includes(P[i].ab)?$('coal-csa'):$('coal-min'))?.querySelector('.stack');
+    (host||$('coalopts')||mj).appendChild(wrap);
     x.querySelector('select').addEventListener('change',e=>{S.cont[P[i].ab]=+e.target.value;sync();schedule();});}});
  const syncMinorVis=()=>{const micro=[...mn.querySelectorAll('.ctl[data-micro="1"]')];micro.forEach(c=>{const idx=+c.dataset.pi;c.classList.toggle('sbx-minor-micro',!showAllMinor&&!(S.d&&S.d[idx]));});mbtn.hidden=!micro.length;mbtn.textContent=showAllMinor?'− Show top minor parties only':`+ Show all ${mnN} minor parties (+${micro.length} micro)`;};
  window.__syncMinorVis=syncMinorVis;
@@ -551,10 +553,12 @@ const ldrChg=l=>{if(l.sel)return '(current)';const N=['Labor','Coalition','Green
   if(l.dg){const e=Object.entries(l.dg).map(([ab,v])=>`${P[GI(ab)].n} ${v>0?'+':'−'}${Math.abs(v).toFixed(2)}`);if(l.sen)Object.entries(l.sen).forEach(([st,v])=>e.push(`${stN(st)} Senate ${Math.round(v*100)}%`));l.d.forEach((v,k)=>{if(Math.abs(v)>=0.05)e.push(`${N[k]} ${v>0?'+':'−'}${Math.abs(v).toFixed(1)}`);});return '('+e.join(', ')+')';}
   const ch=l.d.map((v,k)=>[v,k]).filter(x=>Math.abs(x[0])>=0.05).sort((a,b)=>(b[1]===own)-(a[1]===own)||Math.abs(b[0])-Math.abs(a[0])).slice(0,2);
   return ch.length?'('+ch.map(([v,k])=>`${N[k]} ${v>0?'+':'−'}${Math.abs(v).toFixed(1)}`).join(', ')+')':'(no change)';};
-{const d=document.createElement('div');d.className='ctl evctl';d.innerHTML=`<label for="cname"><span class="ev-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h11l5 5-5 5H4V7z"/><circle cx="9" cy="12" r="1.4" class="f"/></svg></span><span class="sbx-lbl">Community Strong: party name</span></label><select id="cname">${CNAMES.map((n,k)=>`<option value="${k}">${n[1]}${k?'':' (current)'}</option>`).join('')}</select>`;
-  const d2=document.createElement('div');d2.className='ctl evctl';d2.innerHTML=`<label for="cind"><span class="ev-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="2.6"/><circle cx="16" cy="9" r="2.2"/><path d="M4 19c0-3 2.2-5.2 5-5.2S14 16 14 19M13.6 14.5c2.8-.8 6 .8 6 4.5"/></svg></span><span class="sbx-lbl">Community independents</span></label><select id="cind"><option value="0">Stay independent (current)</option><option value="1">Join Community Strong: Ryan, Scamps, Chaney, Haines, Boele</option></select>`;
-  const csaCtl=$('ct_CSA')&&$('ct_CSA').closest('.ctl');
-  if(csaCtl)csaCtl.after(d,d2);else($('coalopts')||$('leaders')).append(d,d2);
+{const d=document.createElement('div');d.className='ctl evctl';d.innerHTML=`<label for="cname"><span class="ev-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h11l5 5-5 5H4V7z"/><circle cx="9" cy="12" r="1.4" class="f"/></svg></span><span class="sbx-lbl">Community Strong: party name</span></label><select id="cname">${CNAMES.map((n,k)=>`<option value="${k}">${k?n[1]:'Current: '+n[0]}</option>`).join('')}</select><p class="desc">Renames Community Strong across tables, leader cards, and news reports.</p>`;
+  const d2=document.createElement('div');d2.className='ctl evctl';d2.innerHTML=`<label for="cind"><span class="ev-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="2.6"/><circle cx="16" cy="9" r="2.2"/><path d="M4 19c0-3 2.2-5.2 5-5.2S14 16 14 19M13.6 14.5c2.8-.8 6 .8 6 4.5"/></svg></span><span class="sbx-lbl">Community independents</span></label><select id="cind"><option value="0">Current: stay independent</option><option value="1">Join Community Strong: Ryan, Scamps, Chaney, Haines, Boele</option></select><p class="desc">Brings the five sitting community independents under the Community Strong banner.</p>`;
+  const csaStack=$('coal-csa')&&$('coal-csa').querySelector('.stack');
+  const indCtl=$('ct_IND')&&$('ct_IND').closest('.ctl'),csaCtl=$('ct_CSA')&&$('ct_CSA').closest('.ctl');
+  if(indCtl)indCtl.after(d2);else(csaStack||$('coalopts')||$('leaders')).append(d2);
+  if(csaCtl)csaCtl.after(d);else(csaStack||$('coalopts')||$('leaders')).append(d);
   d.querySelector('select').addEventListener('change',e=>{S.cname=+e.target.value;sync();schedule();});
   d2.querySelector('select').addEventListener('change',e=>{S.cind=+e.target.value;if(!S.cind&&CINDL.includes(S.ldr['Community Strong']))S.ldr['Community Strong']='No formal leader';sync();schedule();});}
 // Scamps, Ryan, Chaney and Haines can only lead Community Strong once they have joined it
@@ -4035,7 +4039,7 @@ EV.forEach((e,i)=>DESC['e'+i]=EVD[e.name]||'');
 LP.forEach((p,i)=>DESC['l'+i]='Each alternative leader carries an estimated effect on the vote; for Labor and the Coalition it fades as the election gets further away.');
 [0,1].forEach(i=>DESC['da'+i]='Points added per standard deviation above the average seat (negative = the party does worse there).');
 Object.entries(DESC).forEach(([id,txt])=>{const el=$(id);if(!el||!txt)return;const c=el.closest('.ctl');if(!c||c.querySelector('.desc'))return;c.insertAdjacentHTML('beforeend',`<p class="desc">${txt}</p>`);});
-{const mn=document.querySelector('details.sub .stack');if(mn)mn.insertAdjacentHTML('afterbegin','<p class="hint" style="margin:0">A minor party can only gain in seats where it stood in 2025, in proportion to its vote there.</p>');}
+{const mn=document.querySelector('#sliders details.sub .stack');if(mn)mn.insertAdjacentHTML('afterbegin','<p class="hint" style="margin:0">A minor party can only gain in seats where it stood in 2025, in proportion to its vote there.</p>');}
 // light / dark / follow the device: the switch lives in the site bar (chrome.js); redraw so canvas and SVG colours follow
 window.addEventListener('themechange',()=>{if(R)render();});
 how();
