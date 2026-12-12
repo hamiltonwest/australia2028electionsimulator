@@ -1,0 +1,846 @@
+/* Hidden Wikipedia Studio — UI: chrome, inline editing, drag & drop, sheets, pickers, cropper,
+   Wikipedia importer, profiles, exports, undo/redo. */
+(function(){
+'use strict';
+const WS = window.WS, U = WS.util, esc = U.esc;
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const S = WS.state = {profile:null, page:null, mode:'read', hist:new WS.History(), sel:null, focusPath:null};
+const el = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); Object.entries(attrs).forEach(([k, v]) => { if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); }); if (html) e.innerHTML = html; return e; };
+const toast = (msg, ms = 2400) => { const t = el('div', {class:'ws-toast', role:'status'}, esc(msg)); document.body.appendChild(t); setTimeout(() => t.remove(), ms); };
+WS.toast = toast;
+const ctx = () => WS.ctx(S.profile);
+const mod = (pg = S.page) => WS.registry.get(S.profile.country, pg.type);
+
+/* =================== saving =================== */
+const saveEl = () => $('#ws-save');
+let saving = false;
+const saveNow = async () => {
+  if (!S.profile) return;
+  try { saving = true; await WS.profiles.save(S.profile); saveEl().textContent = (await WS.store.persistent()) ? 'Saved' : 'Saved (session only)'; saveEl().className = 'vh-tool ws-save'; }
+  catch (e) { saveEl().textContent = 'Save failed'; saveEl().className = 'vh-tool ws-save err'; console.error(e); }
+  finally { saving = false; }
+};
+const saveSoon = U.debounce(saveNow, 450);
+const markDirty = () => { saveEl().textContent = 'Saving…'; saveEl().className = 'vh-tool ws-save dirty'; saveSoon(); };
+window.addEventListener('beforeunload', () => { if (S.profile) WS.profiles.save(S.profile); });
+
+/* =================== commits & history =================== */
+const snap = () => ({title:S.page.title, lead:S.page.lead, variant:S.page.variant, data:S.page.data});
+const apply = s => { S.page.title = s.title; S.page.lead = s.lead; S.page.variant = s.variant; S.page.data = s.data; };
+function commit(fn, o = {}) {
+  S.hist.push(S.page.id, U.clone(snap()));
+  fn(S.page);
+  S.page.updated = new Date().toISOString();
+  markDirty();
+  if (!o.noRender) renderAll();
+  else updateUR();
+}
+WS.commit = commit;
+const setPath = (path, v, o) => commit(pg => U.set(pg, path, v), o);
+function undo() { const s = S.hist.undo(S.page.id, U.clone(snap())); if (s) { apply(s); markDirty(); renderAll(); } }
+function redo() { const s = S.hist.redo(S.page.id, U.clone(snap())); if (s) { apply(s); markDirty(); renderAll(); } }
+function updateUR() { const c = S.hist.can(S.page.id); ['#ws-undo', '#ws-t-undo'].forEach(s => { const b = $(s); if (b) b.disabled = !c.u; }); ['#ws-redo', '#ws-t-redo'].forEach(s => { const b = $(s); if (b) b.disabled = !c.r; }); }
+const arrOf = path => { const k = path.lastIndexOf('.'); return {arr:path.slice(0, k), idx:+path.slice(k + 1)}; };
+
+/* =================== rendering =================== */
+function renderNav() {
+  const groups = {}; const order = ['Country Infoboxes', 'Federal Elections', 'By-Elections', 'State Elections', 'PM / DPM Lists', 'Officeholders', 'Legislatures', 'Custom & Imported'];
+  S.profile.pages.forEach((p, i) => { const m = mod(p); if (!m) return; (groups[m.group] = groups[m.group] || []).push([p, i]); });
+  $('#ws-nav').innerHTML = order.filter(g => groups[g]).map(g => `<div class="vside-g">${esc(g)}</div>` + groups[g].map(([p, i]) => `<a href="#" data-page="${p.id}" class="${p.id === S.page.id ? 'cur' : ''}">${esc(U.text(p.title) || 'Untitled')}</a>`).join('')).join('');
+  $('#ws-side-prof').textContent = S.profile.name;
+}
+function renderTitle() {
+  const t = U.text(S.page.title) || 'Untitled';
+  $('#ws-title').innerHTML = `<span class="ws-e" data-e="title">${U.safeHTML(S.page.title)}</span>`;
+  document.title = `${t} – Wikipedia`;
+  $('#ws-profile-name').textContent = S.profile.name;
+  const d = new Date(S.page.updated || S.page.created || Date.now());
+  $('#ws-foot-date').textContent = `${d.getDate()} ${U.MON[d.getMonth()]} ${d.getFullYear()}, at ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  const m = mod(); $('#ws-variant').innerHTML = Object.entries(m.variants).map(([k, v]) => `<option value="${k}"${k === S.page.variant ? ' selected' : ''}>${esc(v.label)}</option>`).join('');
+}
+function renderArticle() {
+  const m = mod(), c = ctx(), pg = S.page;
+  const box = m.render(pg, c);
+  const lead = `<p class="ws-lead">${`<span class="ws-e" data-e="lead" data-ph="Lead paragraph…">${U.safeHTML(pg.lead || '')}</span>`}</p>`;
+  const secs = (pg.sections || []).map((s, i) => `<div${WS.h.L('sections', i)}><h2>${WS.h.e(`sections.${i}.heading`, s.heading)}${WS.h.menu('row', `sections.${i}`)}</h2><p>${WS.h.e(`sections.${i}.body`, s.body, {ph:'Section text…'})}</p></div>`).join('');
+  const addSec = `<p class="ws-edit-only">${WS.h.add('sections', 'artsec', 'Article section')}</p>`;
+  const isTable = pg.type === 'pmlist' || pg.type === 'table';
+  $('#ws-article').innerHTML = isTable ? lead + box + secs + addSec : box + lead + secs + addSec;
+  resolveImages($('#ws-article'));
+  decorate();
+}
+function renderAll() {
+  const y = window.scrollY;
+  renderNav(); renderTitle(); renderArticle(); updateUR();
+  window.scrollTo(0, y);
+  if (S.focusPath) { const f = $(`[data-e="${CSS.escape(S.focusPath)}"]`); S.focusPath = null; if (f) { f.focus(); placeCaretEnd(f); } }
+}
+WS.renderAll = renderAll;
+function resolveImages(root) {
+  $$('img[data-ref]', root).forEach(im => {
+    const ref = im.getAttribute('data-ref'), c = WS.images.cached(ref);
+    const set = src => { if (src) { im.src = src; if (/^https?:/.test(src) && !src.startsWith(location.origin)) im.crossOrigin = null; } else { const w = im.closest('.ws-img'); if (w && w.dataset.ratio && w.dataset.ratio !== 'portrait') { im.remove(); if (!w.querySelector('.ws-imgph')) w.insertAdjacentHTML('beforeend', `<span class="ws-imgph">${w.dataset.ratio === 'flag' ? 'Flag' : w.dataset.ratio === 'square' ? 'Image' : 'Map / image'}</span>`); } else if (w && !w.querySelector('.ws-sil')) { im.remove(); w.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 120 150" class="ws-sil"><rect width="120" height="150" fill="#c8ccd1"/><circle cx="60" cy="56" r="26" fill="#a2a9b1"/><path d="M12 150c4-40 24-58 48-58s44 18 48 58z" fill="#a2a9b1"/></svg>'); } } };
+    im.onerror = () => set('');
+    if (c !== undefined) set(c); else WS.images.resolve(ref).then(set);
+  });
+}
+const placeCaretEnd = n => { try { const r = document.createRange(); r.selectNodeContents(n); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } catch (e) {} };
+
+/* edit-mode decoration: contenteditable, drag handles, swap buttons, selection */
+function decorate() {
+  const editing = S.mode === 'edit';
+  $$('[data-e]').forEach(n => { if (editing) { n.setAttribute('contenteditable', 'true'); n.setAttribute('spellcheck', 'false'); } else n.removeAttribute('contenteditable'); });
+  $$('.ws-handle,.ws-swap').forEach(n => n.remove());
+  if (!editing) { hideItemBar(); return; }
+  $$('#ws-article [data-list]').forEach(n => {
+    const axis = n.dataset.axis || 'y';
+    let host = n;
+    if (n.tagName === 'TR') host = n.querySelector('th,td');
+    else if (n.tagName === 'TBODY') host = n.querySelector('th,td');
+    if (!host) return;
+    const h = el('span', {class:`ws-handle ws-handle-${axis}`, 'aria-label':'Drag to reorder', title:'Drag to reorder'}, '⋮⋮');
+    h._item = n; if (getComputedStyle(host).position === 'static') host.style.position = 'relative'; host.appendChild(h);
+  });
+  $$('#ws-article [data-pol]').forEach(n => { const b = el('button', {type:'button', class:'ws-swap ws-menu', 'aria-label':'Swap politician', title:'Search & swap politician'}, '⇄'); b.dataset.swap = n.dataset.pol; n.after(b); });
+  if (S.sel) { const it = findItem(S.sel); if (it) selectItem(it, true); else hideItemBar(); }
+}
+const findItem = sel => $(`#ws-article [data-list="${CSS.escape(sel.arr)}"][data-idx="${sel.idx}"]`);
+
+/* =================== mode switching =================== */
+function setMode(m) {
+  S.mode = m;
+  document.body.classList.toggle('ws-editing', m === 'edit');
+  document.body.classList.toggle('ws-reading', m !== 'edit');
+  $$('.vtabs-r [data-mode]').forEach(b => b.classList.toggle('sel', b.dataset.mode === m));
+  $('#ws-thumb').hidden = !(m === 'edit' && U.isMobile());
+  if (m !== 'edit') S.sel = null;
+  decorate();
+}
+
+/* =================== inline editing =================== */
+const article = () => $('#ws-main');
+let editStart = null;
+function rawForEdit(n) {
+  if (n.hasAttribute('data-auto') && n.classList.contains('ws-autof')) return n.dataset.raw || n.dataset.auto || '';
+  if (n.hasAttribute('data-fmt')) return n.dataset.raw || '';
+  return null;
+}
+document.addEventListener('focusin', e => {
+  const n = e.target.closest && e.target.closest('[data-e]');
+  if (!n || S.mode !== 'edit') return;
+  const raw = rawForEdit(n);
+  if (raw !== null) n.textContent = raw;
+  editStart = {path:n.dataset.e, html:n.innerHTML};
+});
+const valueOf = n => {
+  if (n.hasAttribute('data-fmt') || n.classList.contains('ws-autof')) return n.textContent.replace(/ /g, ' ').trim();
+  let h = n.innerHTML.replace(/&nbsp;/g, ' ').replace(/<div>/gi, '<br>').replace(/<\/div>/gi, '').replace(/(<br\s*\/?>\s*)+$/i, '').trim();
+  return U.safeHTML(h);
+};
+function commitField(n, rerender = true) {
+  if (!editStart || editStart.path !== n.dataset.e) return false;
+  const path = n.dataset.e; let v = valueOf(n);
+  editStart = null;
+  if (n.hasAttribute('data-auto')) {
+    const norm = s => U.text(String(s).replace(/<br\s*\/?>/gi, '\n')).replace(/\s+/g, ' ').trim();
+    if (!v || norm(v) === norm(n.dataset.auto)) v = '';
+  }
+  const cur = U.get(S.page, path);
+  if (String(cur == null ? '' : cur) === String(v)) { if (rerender) renderAll(); return false; }
+  commit(pg => U.set(pg, path, v), {noRender:!rerender});
+  return true;
+}
+document.addEventListener('focusout', e => {
+  const n = e.target.closest && e.target.closest('[data-e]');
+  if (!n || S.mode !== 'edit' || !editStart) return;
+  setTimeout(() => { if (document.activeElement && document.activeElement.closest && document.activeElement.closest('[data-e]') === n) return; commitField(n); }, 0);
+});
+document.addEventListener('keydown', e => {
+  const n = e.target.closest && e.target.closest('[data-e]');
+  if (n && S.mode === 'edit') {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); n.blur(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); if (editStart) n.innerHTML = editStart.html; editStart = null; n.blur(); renderAll(); return; }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const all = $$('#ws-main [data-e]').filter(x => x.offsetParent !== null); const i = all.indexOf(n); const nx = all[i + (e.shiftKey ? -1 : 1)];
+      S.focusPath = nx ? nx.dataset.e : null;
+      if (!commitField(n)) { renderAll(); }
+      return;
+    }
+    return; // native undo inside a field
+  }
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && !e.altKey && $('.ws-modal,.ws-pop') == null) {
+    if (e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
+    else if (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey)) { e.preventDefault(); redo(); }
+  }
+  if (e.key === 'Escape') { closeLayer(); hideItemBar(); }
+});
+document.addEventListener('paste', e => {
+  const n = e.target.closest && e.target.closest('[data-e]');
+  if (!n || S.mode !== 'edit') return;
+  e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData('text/plain'); document.execCommand('insertText', false, t);
+});
+
+/* =================== click delegation (edit tools) =================== */
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('.ws-wl') && !t.closest('[data-e]')) { e.preventDefault(); }
+  if (t.closest('#ws-article a') && S.mode === 'edit') e.preventDefault();
+  if (S.mode !== 'edit' || !t.closest('#ws-article')) return;
+  if (t.closest('.ws-handle')) return;
+  let b;
+  if ((b = t.closest('[data-add]'))) { e.preventDefault(); return addItem(b.dataset.add, b.dataset.tpl); }
+  if ((b = t.closest('[data-toggle]'))) { e.preventDefault(); const p = b.dataset.toggle; return setPath(p, U.get(S.page, p) === false ? true : false); }
+  if ((b = t.closest('[data-menu]'))) { e.preventDefault(); return rowMenu(b.dataset.menu, b.dataset.path, b); }
+  if ((b = t.closest('[data-swap]'))) { e.preventDefault(); return polSearch(b.dataset.swap, b); }
+  if ((b = t.closest('[data-tbl]'))) { e.preventDefault(); return tableAct(b.dataset.tbl); }
+  if (t.closest('[data-e]')) return;
+  if ((b = t.closest('[data-img]'))) { e.preventDefault(); return imagePicker(b.dataset.img, b.dataset.ratio, b.dataset.q); }
+  if ((b = t.closest('[data-party]')) && b.dataset.party) { e.preventDefault(); return partyPicker(b.dataset.party, b); }
+  if ((b = t.closest('[data-state]'))) { e.preventDefault(); return flagPicker(b.dataset.state, b); }
+  if ((b = t.closest('[data-list]')) && !t.closest('select,input,button,label')) { selectItem(b); }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.matches('[data-set]')) { const v = t.value; setPath(t.dataset.set, /^\d+$/.test(v) ? +v : v); }
+  if (t.matches('[data-set-bool]')) setPath(t.dataset.setBool, t.checked);
+});
+
+function addItem(path, tpl) {
+  if (tpl === 'artsec') return commit(pg => { (pg.sections = pg.sections || []).push({heading:'New section', body:''}); });
+  const make = WS.tplNew[tpl]; if (!make) return;
+  const it = make();
+  commit(pg => {
+    let a = U.get(pg, path); if (!Array.isArray(a)) { a = []; U.set(pg, path, a); }
+    if (tpl === 'dpm') { const row = U.get(pg, path.replace(/\.dpms$/, '')); row.dpmStatus = 'normal'; }
+    if (tpl === 'pmrow' && a.length) { const last = a[a.length - 1]; it.no = String((U.num(last.no) || a.length) + 1); it.start = last.end || ''; }
+    a.push(it);
+  });
+  toast('Added');
+}
+function moveItem(arr, from, to) {
+  if (from === to) return;
+  commit(pg => { const a = U.get(pg, arr); if (!a || to < 0 || to >= a.length) return; const [x] = a.splice(from, 1); a.splice(to, 0, x); });
+  if (S.sel && S.sel.arr === arr) { S.sel.idx = to; const it = findItem(S.sel); if (it) selectItem(it, true); }
+}
+function dupItem(arr, i) { commit(pg => { const a = U.get(pg, arr); const c = U.clone(a[i]); if (c && c.id) c.id = 'r' + U.uid(); a.splice(i + 1, 0, c); }); }
+function delItem(arr, i) {
+  commit(pg => {
+    const a = U.get(pg, arr); const [x] = a.splice(i, 1);
+    if (arr === 'data.candidates' && pg.data.customRows) {/* custom cells live on the candidate, nothing else to clean */}
+    if (/\.dpms$/.test(arr) && !a.length) { const row = U.get(pg, arr.replace(/\.dpms$/, '')); row.dpmStatus = 'vacant'; }
+  });
+  S.sel = null; hideItemBar(); toast('Deleted — Undo to restore');
+}
+
+/* =================== item selection + edit bar =================== */
+const bar = () => $('#ws-itembar');
+function selectItem(n, quiet) {
+  $$('.ws-sel').forEach(x => x.classList.remove('ws-sel'));
+  n.classList.add('ws-sel');
+  S.sel = {arr:n.dataset.list, idx:+n.dataset.idx};
+  const x = n.dataset.axis === 'x', len = U.get(S.page, S.sel.arr).length;
+  const b = bar(); b.hidden = false;
+  b.innerHTML = `<button type="button" data-ib="prev" aria-label="Move ${x ? 'left' : 'up'}" ${S.sel.idx === 0 ? 'disabled' : ''}>${x ? '←' : '↑'}</button><button type="button" data-ib="next" aria-label="Move ${x ? 'right' : 'down'}" ${S.sel.idx >= len - 1 ? 'disabled' : ''}>${x ? '→' : '↓'}</button><button type="button" data-ib="dup" aria-label="Duplicate" title="Duplicate">⧉</button><button type="button" data-ib="del" aria-label="Delete" title="Delete">🗑</button><button type="button" data-ib="close" aria-label="Done">✓</button>`;
+  placeBar(n);
+}
+function placeBar(n) {
+  const b = bar(); if (b.hidden) return;
+  if (U.isMobile()) { b.style.left = '50%'; b.style.transform = 'translateX(-50%)'; b.style.top = 'auto'; b.style.bottom = (S.mode === 'edit' ? 70 : 12) + 'px'; return; }
+  const r = n.getBoundingClientRect(), bw = b.offsetWidth || 240;
+  b.style.transform = 'none'; b.style.bottom = 'auto';
+  b.style.left = Math.max(8, Math.min(innerWidth - bw - 8, r.left + r.width / 2 - bw / 2)) + 'px';
+  b.style.top = (r.top > 64 ? r.top - 56 : r.bottom + 8) + 'px';
+}
+function hideItemBar() { const b = bar(); if (b) b.hidden = true; $$('.ws-sel').forEach(x => x.classList.remove('ws-sel')); }
+document.addEventListener('scroll', () => { if (S.sel) { const n = findItem(S.sel); if (n) placeBar(n); } }, true);
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-ib]'); if (!b || !S.sel) return;
+  const {arr, idx} = S.sel, a = b.dataset.ib;
+  if (a === 'prev') moveItem(arr, idx, idx - 1);
+  else if (a === 'next') moveItem(arr, idx, idx + 1);
+  else if (a === 'dup') dupItem(arr, idx);
+  else if (a === 'del') delItem(arr, idx);
+  else { S.sel = null; hideItemBar(); }
+});
+
+/* =================== drag & drop (pointer events; touch waits for a short press) =================== */
+let drag = null;
+document.addEventListener('pointerdown', e => {
+  const h = e.target.closest('.ws-handle'); if (!h || S.mode !== 'edit') return;
+  e.preventDefault();
+  const item = h._item; const start = {x:e.clientX, y:e.clientY};
+  const begin = () => {
+    const arr = item.dataset.list, sibs = $$(`#ws-article [data-list="${CSS.escape(arr)}"]`).filter(s => s.dataset.axis === item.dataset.axis);
+    drag = {item, arr, from:+item.dataset.idx, sibs, axis:item.dataset.axis || 'y', to:+item.dataset.idx, pid:e.pointerId, mark:el('div', {class:'ws-dropmark'})};
+    document.body.appendChild(drag.mark); item.classList.add('ws-dragging'); document.body.classList.add('ws-dragmode');
+    if (navigator.vibrate && e.pointerType === 'touch') navigator.vibrate(10);
+    try { h.setPointerCapture(e.pointerId); } catch (x) {}
+  };
+  if (e.pointerType === 'touch') {
+    const timer = setTimeout(begin, 160);
+    const cancel = ev => { if (Math.hypot(ev.clientX - start.x, ev.clientY - start.y) > 10 && !drag) { clearTimeout(timer); off(); } };
+    const up = () => { clearTimeout(timer); off(); if (!drag) selectItem(item); };
+    const off = () => { document.removeEventListener('pointermove', cancel); document.removeEventListener('pointerup', up); };
+    document.addEventListener('pointermove', cancel); document.addEventListener('pointerup', up, {once:true});
+  } else begin();
+});
+document.addEventListener('pointermove', e => {
+  if (!drag) return; e.preventDefault();
+  const x = e.clientX, y = e.clientY;
+  if (y < 60) window.scrollBy(0, -12); else if (y > innerHeight - 60) window.scrollBy(0, 12);
+  let best = null, bd = Infinity;
+  drag.sibs.forEach((s, i) => {
+    const r = s.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const d = drag.axis === 'x' ? Math.hypot(x - cx, (y - cy) * 2) : Math.abs(y - cy) + (x < r.left || x > r.right ? 400 : 0);
+    if (d < bd) { bd = d; best = {i:+s.dataset.idx, r, after:drag.axis === 'x' ? x > cx : y > cy}; }
+  });
+  if (!best) return;
+  let to = best.i + (best.after ? 1 : 0); if (to > drag.from) to--;
+  drag.to = Math.max(0, Math.min(drag.sibs.length - 1, to));
+  const m = drag.mark.style, r = best.r;
+  if (drag.axis === 'x') { m.left = (best.after ? r.right : r.left) - 2 + 'px'; m.top = r.top + 'px'; m.width = '4px'; m.height = r.height + 'px'; }
+  else { m.left = r.left + 'px'; m.top = (best.after ? r.bottom : r.top) - 2 + 'px'; m.width = r.width + 'px'; m.height = '4px'; }
+}, {passive:false});
+const endDrag = () => {
+  if (!drag) return; const d = drag; drag = null;
+  d.mark.remove(); d.item.classList.remove('ws-dragging'); document.body.classList.remove('ws-dragmode');
+  if (d.to !== d.from) { S.sel = {arr:d.arr, idx:d.to}; moveItem(d.arr, d.from, d.to); } else selectItem(d.item);
+};
+document.addEventListener('pointerup', endDrag); document.addEventListener('pointercancel', endDrag);
+
+/* =================== layer: popovers (desktop) / bottom sheets (mobile) / modals =================== */
+function closeLayer() { $$('#ws-layer > *').forEach(n => { if (n.classList.contains('ws-sheet')) { n.classList.remove('on'); setTimeout(() => n.remove(), 220); } else n.remove(); }); }
+WS.closeLayer = closeLayer;
+function sheet(title, body, anchor, o = {}) {
+  closeLayer();
+  const layer = $('#ws-layer'), mob = U.isMobile() || o.sheet;
+  const scrim = el('div', {class:'ws-scrim'}); scrim.addEventListener('click', closeLayer);
+  const p = el('div', {class:'ws-pop' + (mob ? ' ws-sheet' : ''), role:'dialog', 'aria-label':title});
+  p.innerHTML = `<div class="ws-pop-h"><span>${esc(title)}</span><button type="button" class="ws-x" aria-label="Close">✕</button></div>`;
+  const b = el('div', {class:'ws-pop-b'}); typeof body === 'string' ? b.innerHTML = body : b.appendChild(body); p.appendChild(b);
+  p.querySelector('.ws-x').addEventListener('click', closeLayer);
+  if (mob) { layer.appendChild(scrim); requestAnimationFrame(() => scrim.classList.add('on')); }
+  layer.appendChild(p);
+  if (mob) requestAnimationFrame(() => p.classList.add('on'));
+  else {
+    const r = anchor ? anchor.getBoundingClientRect() : {left:innerWidth / 2 - 160, bottom:120, top:100};
+    const pw = p.offsetWidth, ph = p.offsetHeight;
+    p.style.left = Math.max(8, Math.min(innerWidth - pw - 8, r.left)) + 'px';
+    p.style.top = (r.bottom + ph + 8 < innerHeight ? r.bottom + 6 : Math.max(8, r.top - ph - 6)) + 'px';
+    setTimeout(() => document.addEventListener('pointerdown', function off(ev) { if (!p.isConnected) return document.removeEventListener('pointerdown', off, true); if (!p.contains(ev.target) && !ev.target.closest('.ws-modal')) { closeLayer(); document.removeEventListener('pointerdown', off, true); } }, true), 0);
+  }
+  const f = b.querySelector('input:not([type=color]):not([type=checkbox]),select'); if (f && !U.isMobile()) setTimeout(() => f.focus(), 30);
+  return b;
+}
+function modal(title, body, o = {}) {
+  closeLayer();
+  const layer = $('#ws-layer');
+  const scrim = el('div', {class:'ws-scrim on'}); if (!o.locked) scrim.addEventListener('click', closeLayer);
+  const p = el('div', {class:'ws-modal' + (o.small ? ' sm' : ''), role:'dialog', 'aria-modal':'true', 'aria-label':title});
+  p.innerHTML = `<div class="ws-pop-h"><span>${esc(title)}</span><button type="button" class="ws-x" aria-label="Close">✕</button></div>`;
+  const b = el('div', {class:'ws-pop-b'}); typeof body === 'string' ? b.innerHTML = body : b.appendChild(body); p.appendChild(b);
+  p.querySelector('.ws-x').addEventListener('click', closeLayer);
+  layer.appendChild(scrim); layer.appendChild(p);
+  return b;
+}
+const confirmBox = (title, html, okLabel, danger) => new Promise(res => {
+  const b = modal(title, `<div>${html}</div><div class="ws-row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="ws-btn" data-no>Cancel</button><button type="button" class="ws-btn ${danger ? 'ws-danger' : 'ws-primary'}" data-ok>${esc(okLabel)}</button></div>`, {small:true});
+  b.querySelector('[data-no]').onclick = () => { closeLayer(); res(false); };
+  b.querySelector('[data-ok]').onclick = () => { closeLayer(); res(true); };
+  const x = b.parentNode.querySelector('.ws-x'); x.onclick = () => { closeLayer(); res(false); };
+});
+const promptBox = (title, label, val) => new Promise(res => {
+  const b = modal(title, `<label>${esc(label)}<input class="ws-in" data-v value="${esc(val || '')}"></label><div class="ws-row" style="justify-content:flex-end;margin-top:12px"><button type="button" class="ws-btn" data-no>Cancel</button><button type="button" class="ws-btn ws-primary" data-ok>OK</button></div>`, {small:true});
+  const i = b.querySelector('[data-v]'); setTimeout(() => { i.focus(); i.select(); }, 30);
+  const ok = () => { const v = i.value.trim(); closeLayer(); res(v || null); };
+  b.querySelector('[data-ok]').onclick = ok; i.onkeydown = e => { if (e.key === 'Enter') ok(); };
+  b.querySelector('[data-no]').onclick = () => { closeLayer(); res(null); };
+});
+
+/* =================== row action menus =================== */
+function rowMenu(kind, path, anchor) {
+  const {arr, idx} = arrOf(path), a = U.get(S.page, arr) || [], item = a[idx];
+  const acts = [];
+  acts.push(['↑ Move up', () => moveItem(arr, idx, idx - 1), idx === 0], ['↓ Move down', () => moveItem(arr, idx, idx + 1), idx >= a.length - 1]);
+  if (kind === 'pmrow') {
+    const rows = a, nm = U.text(item.name), above = idx, below = rows.length - idx - 1;
+    acts.push(['Insert row above', () => commit(pg => U.get(pg, arr).splice(idx, 0, WS.tplNew.pmrow()))], ['Insert row below', () => commit(pg => U.get(pg, arr).splice(idx + 1, 0, WS.tplNew.pmrow()))], ['⧉ Duplicate row', () => dupItem(arr, idx)]);
+    if (S.page.variant !== 'pmonly') acts.push(['+ Add deputy', () => addItem(path + '.dpms', 'dpm')], ['Deputy: Vacant', () => setPath(path + '.dpmStatus', 'vacant')], ['Deputy: Office did not exist', () => setPath(path + '.dpmStatus', 'none')], ['Deputy: Show deputies', () => setPath(path + '.dpmStatus', 'normal'), !item.dpms.length]);
+    if (item.durOv) acts.push(['↺ Auto-calculate time in office', () => setPath(path + '.durOv', '')]);
+    acts.push(['⇄ Swap politician', () => polSearch(path, anchor)]);
+    acts.push(['🗑 Delete this row', () => delItem(arr, idx)]);
+    acts.push([`🗑 Delete all rows ABOVE this leader (${above})`, () => bulkDelete(arr, idx, 'above'), above === 0, true]);
+    acts.push([`🗑 Delete all rows BELOW this leader (${below})`, () => bulkDelete(arr, idx, 'below'), below === 0, true]);
+  } else if (kind === 'dpm') {
+    acts.push(['⇄ Swap politician', () => polSearch(path, anchor)], ['🗑 Remove deputy', () => delItem(arr, idx)]);
+  } else if (kind === 'trow') {
+    acts.push(['Insert row below', () => commit(pg => { const r = U.get(pg, arr); r.splice(idx + 1, 0, r[idx].map(() => ({h:false, text:''}))); })], ['Toggle header row', () => commit(pg => U.get(pg, arr)[idx].forEach(c => c.h = !c.h))], ['⧉ Duplicate', () => dupItem(arr, idx)], ['🗑 Delete row', () => delItem(arr, idx)]);
+  } else {
+    if (kind === 'row' && item && typeof item === 'object' && 'label' in item) acts.push([item.party !== undefined ? 'Remove party icon' : 'Add party icon', () => setPath(path + '.party', item.party !== undefined ? undefined : 'alp')], [item.state !== undefined ? 'Remove state flag' : 'Add state flag', () => setPath(path + '.state', item.state !== undefined ? undefined : 'NSW')]);
+    if (kind === 'section') acts.push([item && item.header == null ? 'Add section header' : 'Remove section header', () => setPath(path + '.header', item && item.header == null ? 'Section' : null)]);
+    if (kind === 'office') acts.push([item.state !== undefined ? 'Remove state flag' : 'Add state flag', () => setPath(path + '.state', item.state !== undefined ? undefined : 'NSW')], ['Header colour…', () => partyPicker(path, anchor, {headerOnly:true})]);
+    acts.push(['⧉ Duplicate', () => dupItem(arr, idx)], ['🗑 Delete', () => delItem(arr, idx)]);
+  }
+  const ul = el('ul', {class:'ws-list'});
+  acts.forEach(([label, fn, dis, danger]) => { const li = el('li', {tabindex:'0', role:'button'}, `<span${danger ? ' style="color:#d33"' : ''}>${esc(label)}</span>`); if (dis) { li.style.opacity = .4; li.style.pointerEvents = 'none'; } li.onclick = () => { closeLayer(); fn(); }; ul.appendChild(li); });
+  sheet(kind === 'pmrow' ? U.text(item.name) || 'Row' : 'Actions', ul, anchor);
+}
+async function bulkDelete(arr, idx, dir) {
+  const rows = U.get(S.page, arr), me = rows[idx], range = dir === 'above' ? rows.slice(0, idx) : rows.slice(idx + 1);
+  if (!range.length) return;
+  const nm = U.text(me.name), first = U.text(range[0].name), last = U.text(range[range.length - 1].name);
+  const ok1 = await confirmBox('Delete rows', `<p>Delete <b>${range.length}</b> row${range.length === 1 ? '' : 's'} ${dir} <b>${esc(nm)}</b> (${esc(first)} to ${esc(last)})?</p>`, 'Continue', false);
+  if (!ok1) return;
+  const ok2 = await confirmBox('Confirm deletion', `<p>This removes ${range.length} leader row${range.length === 1 ? '' : 's'} from the list. You can still Undo in this session.</p>`, `Delete ${range.length} row${range.length === 1 ? '' : 's'}`, true);
+  if (!ok2) return;
+  commit(pg => { const r = U.get(pg, arr); if (dir === 'above') r.splice(0, idx); else r.splice(idx + 1); });
+  toast(`Deleted ${range.length} rows — Undo to restore`);
+}
+function tableAct(a) {
+  commit(pg => { const rows = pg.data.rows; const n = Math.max(1, ...rows.map(r => r.length));
+    if (a === 'addrow') rows.push(Array.from({length:n}, () => ({h:false, text:''})));
+    if (a === 'addcol') rows.forEach((r, i) => r.push({h:i === 0 && r.every(c => c.h), text:i === 0 && r.every(c => c.h) ? 'Column ' + (n + 1) : ''}));
+    if (a === 'delcol' && n > 1) rows.forEach(r => r.pop());
+  });
+}
+
+/* =================== party / colour picker =================== */
+function partyPicker(path, anchor, o = {}) {
+  const obj = U.get(S.page, path) || {}; const c = ctx();
+  const cur = o.headerOnly ? (obj.headerColor || '#ddddff') : c.pcol(obj.party, obj.color);
+  const parties = WS.parties.all(S.profile);
+  const keys = Object.keys(parties);
+  const wrap = el('div');
+  wrap.innerHTML = `<div class="ws-hex"><input type="color" value="${esc(normHex(cur))}" aria-label="Colour"><input type="text" class="ws-in" value="${esc(normHex(cur).toUpperCase())}" maxlength="7" aria-label="Hex colour" spellcheck="false"><button type="button" class="ws-btn" data-copy title="Copy hex">Copy</button></div>
+  ${o.headerOnly ? '' : `<div class="ws-row"><label style="font-size:13px"><input type="checkbox" data-global> Apply colour to <b>${esc(c.pname(obj.party) || 'this party')}</b> everywhere in this profile</label></div><button type="button" class="ws-mini" data-reset>↺ Reset to party colour</button>`}
+  <div class="ws-note">Australian party swatches</div><div class="ws-swatches">${keys.filter(k => !parties[k].historical || k === 'cp').slice(0, 24).map(k => `<button type="button" data-sw="${esc(c.pcol(k))}" style="background:${esc(c.pcol(k))}" title="${esc(parties[k].name)} ${esc(c.pcol(k))}"></button>`).join('')}</div>
+  ${o.headerOnly ? '' : `<input class="ws-in" data-q placeholder="Search parties…" aria-label="Search parties"><ul class="ws-list" data-plist></ul><button type="button" class="ws-btn" data-custom style="margin-top:8px">+ Custom party</button>`}`;
+  const colIn = wrap.querySelector('input[type=color]'), hexIn = wrap.querySelector('input[type=text]');
+  const applyColor = U.debounce(v => {
+    if (!/^#[0-9a-f]{6}$/i.test(v)) return;
+    if (o.headerOnly) return setPath(path + '.headerColor', v, {noRender:false});
+    const g = wrap.querySelector('[data-global]');
+    if (g && g.checked && obj.party) commit(pg => { S.profile.customParties = S.profile.customParties || {}; const base = Object.assign({}, WS.parties.get(S.profile, obj.party)); base.color = v; base.wiki = v; S.profile.customParties[obj.party] = base; U.set(pg, path + '.color', ''); });
+    else setPath(path + '.color', v);
+  }, 120);
+  colIn.addEventListener('input', () => { hexIn.value = colIn.value.toUpperCase(); applyColor(colIn.value); });
+  hexIn.addEventListener('input', () => { let v = hexIn.value.trim(); if (!v.startsWith('#')) v = '#' + v; if (/^#[0-9a-f]{3}$/i.test(v)) v = '#' + v.slice(1).split('').map(x => x + x).join(''); if (/^#[0-9a-f]{6}$/i.test(v)) { colIn.value = v; applyColor(v); } });
+  wrap.querySelector('[data-copy]').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(hexIn.value.toUpperCase()).then(() => toast('Copied ' + hexIn.value.toUpperCase())); };
+  wrap.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => { colIn.value = normHex(b.dataset.sw); hexIn.value = colIn.value.toUpperCase(); applyColor(colIn.value); });
+  if (!o.headerOnly) {
+    wrap.querySelector('[data-reset]').onclick = () => { setPath(path + '.color', ''); closeLayer(); };
+    const list = wrap.querySelector('[data-plist]'), q = wrap.querySelector('[data-q]');
+    const draw = () => { const s = q.value.trim().toLowerCase(); list.innerHTML = keys.filter(k => !s || (parties[k].name + ' ' + parties[k].full + ' ' + parties[k].short).toLowerCase().includes(s)).map(k => `<li tabindex="0" data-k="${esc(k)}"><span class="sw" style="background:${esc(c.pcol(k))}"></span>${c.picon(k) ? `<img src="${esc(c.picon(k))}" alt="" style="width:20px;height:20px;object-fit:contain;flex:0 0 20px;background:none">` : ''}<span>${esc(parties[k].name)}<small>${esc(parties[k].full)}${parties[k].historical ? ' (historical)' : ''}</small></span></li>`).join(''); };
+    draw(); q.addEventListener('input', draw);
+    list.addEventListener('click', e => { const li = e.target.closest('[data-k]'); if (!li) return; commit(pg => { const t = U.get(pg, path); t.party = li.dataset.k; t.color = ''; if ('partyName' in t) t.partyName = ''; }); closeLayer(); });
+    wrap.querySelector('[data-custom]').onclick = () => customParty(path);
+  }
+  sheet(o.headerOnly ? 'Header colour' : 'Party & colour', wrap, anchor);
+}
+const normHex = v => { const t = WS.util.text(v || '').trim(); if (/^#[0-9a-f]{6}$/i.test(t)) return t; if (/^#[0-9a-f]{3}$/i.test(t)) return '#' + t.slice(1).split('').map(x => x + x).join(''); return '#a2a9b1'; };
+function customParty(path) {
+  const b = modal('Custom party', `<label>Name<input class="ws-in" data-n placeholder="e.g. Australian Republican Party"></label><label>Short name<input class="ws-in" data-s placeholder="ARP" maxlength="6"></label><div class="ws-row"><label>Colour <input type="color" data-c value="#7b3fbf"></label><button type="button" class="ws-btn" data-icon>Party stub icon…</button><span data-iconprev></span></div><div class="ws-row" style="justify-content:flex-end"><button type="button" class="ws-btn ws-primary" data-ok>Add party</button></div>`, {small:true});
+  let iconImg = '';
+  b.querySelector('[data-icon]').onclick = () => { const f = el('input', {type:'file', accept:'image/*'}); f.onchange = async () => { if (!f.files[0]) return; iconImg = await U.blobToDataURL(await downscale(f.files[0], 96)); b.querySelector('[data-iconprev]').innerHTML = `<img src="${iconImg}" style="height:24px">`; }; f.click(); };
+  b.querySelector('[data-ok]').onclick = () => {
+    const n = b.querySelector('[data-n]').value.trim(); if (!n) return;
+    const k = 'c_' + U.uid(), col = b.querySelector('[data-c]').value;
+    commit(pg => { S.profile.customParties = S.profile.customParties || {}; S.profile.customParties[k] = {name:n, full:n, short:b.querySelector('[data-s]').value.trim() || n.slice(0, 3).toUpperCase(), color:col, wiki:col, icon:'', iconImg, custom:true}; if (path) { const t = U.get(pg, path); t.party = k; t.color = ''; if ('partyName' in t) t.partyName = ''; } });
+    closeLayer(); toast('Party added');
+  };
+}
+
+/* =================== flag picker =================== */
+function flagPicker(path, anchor) {
+  const sts = WS_AU.states;
+  const w = el('div', {class:'ws-flags'}, Object.entries(sts).map(([k, s]) => `<button type="button" data-st="${k}"><img src="${esc(s.flag)}" alt="">${k}</button>`).join('') + `<button type="button" data-st=""><span style="font-size:20px;line-height:24px">∅</span>None</button>`);
+  w.onclick = e => { const b = e.target.closest('[data-st]'); if (!b) return; setPath(path + '.state', b.dataset.st); closeLayer(); };
+  sheet('State flag', w, anchor);
+}
+
+/* =================== politician quick-search & swap =================== */
+let roster = null;
+const PCODE = {ALP:'alp', LIB:'lib', LP:'lib', NAT:'nat', NP:'nat', LNP:'lnp', CLP:'clp', GRN:'grn', ON:'onp', ONP:'onp', IND:'ind', KAP:'kap', XEN:'xen', CA:'xen', CSA:'csa'};
+const PNAME = {Labor:'alp', Liberal:'lib', Nationals:'nat', National:'nat', Greens:'grn', 'One Nation':'onp', Independent:'ind', 'Community Strong':'csa', Coalition:'coa'};
+async function loadRoster() {
+  if (roster) return roster;
+  const list = new Map(); const add = (o) => { if (o.img && !o.img.startsWith('wp:')) o.img = 'wp:' + o.name.replace(/ /g, '_') + '|' + o.img; else if (!o.img) o.img = 'wp:' + o.name.replace(/ /g, '_'); const k = o.name.toLowerCase(); if (!list.has(k)) list.set(k, o); else Object.keys(o).forEach(x => { if (o[x] && !list.get(k)[x]) list.get(k)[x] = o[x]; }); };
+  WS_AU.pmList.forEach(r => { add({name:r.name, img:r.img, party:r.party, seat:r.seat.replace(/<br>.*/, ''), state:r.state, life:r.life, src:'PM list'}); r.dpms.forEach(d => add({name:d.name, img:d.img, party:d.party, seat:d.seat, state:d.state, life:d.life, src:'DPM list'})); });
+  try {
+    if (!window.SIM) await new Promise((res, rej) => { const s = el('script', {src:'assets/js/sim-data.js'}); s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+    const D = window.SIM.DATA, PH = window.SIM.PHOTOS || {};
+    D.seats.forEach(s => { if (s.mem) add({name:s.mem, img:PH[s.mem] || '', party:PCODE[s.inc] || 'ind', seat:s.n, state:s.st, src:'House roster'}); });
+    (D.leaders || []).forEach(l => add({name:l.name, img:PH[l.name] || '', party:PNAME[l.party] || 'ind', seat:l.seat || '', state:(D.seats.find(s => s.n === l.seat) || {}).st || '', src:'Leaders'}));
+    Object.keys(PH).filter(n => !n.startsWith('_') && /\s/.test(n)).forEach(n => add({name:n, img:PH[n], src:'Site photos'}));
+  } catch (e) { console.warn('roster', e); }
+  roster = [...list.values()];
+  return roster;
+}
+function polSearch(path, anchor) {
+  const obj = U.get(S.page, path) || {};
+  const w = el('div');
+  w.innerHTML = `<input class="ws-in" data-q value="${esc(U.text(obj.name || ''))}" placeholder="Search politicians…" aria-label="Search politicians"><div class="ws-note">Site roster</div><ul class="ws-list" data-r></ul><div class="ws-note">Wikipedia</div><ul class="ws-list" data-w><li style="cursor:default;color:#72777d">Type to search…</li></ul>`;
+  const q = w.querySelector('[data-q]'), R = w.querySelector('[data-r]'), Wl = w.querySelector('[data-w]');
+  let seq = 0;
+  const run = U.debounce(async () => {
+    const s = q.value.trim().toLowerCase(), my = ++seq;
+    const ro = await loadRoster(); if (my !== seq) return;
+    const hits = s ? ro.filter(r => r.name.toLowerCase().includes(s)).slice(0, 8) : [];
+    R.innerHTML = hits.length ? hits.map((r, i) => `<li tabindex="0" data-ri="${ro.indexOf(r)}"><img data-ref="${esc(r.img || '')}" alt=""><span>${esc(r.name)}<small>${esc([WS.parties.name(S.profile, r.party), r.seat, r.state, r.src].filter(Boolean).join(' · '))}</small></span></li>`).join('') : '<li style="cursor:default;color:#72777d">No roster match</li>';
+    resolveImages(R);
+    if (s.length < 2) return;
+    try {
+      const res = await WS.wiki.search(q.value.trim(), 7); if (my !== seq) return;
+      const sm = await WS.wiki.summaries(res.map(r => r.title)).catch(() => ({}));
+      Wl.innerHTML = res.length ? res.map(r => `<li tabindex="0" data-wt="${esc(r.title)}"><img src="${esc((sm[r.title] || {}).img || '')}" alt=""><span>${esc(r.title)}<small>${esc((sm[r.title] || {}).desc || r.desc || '')}</small></span></li>`).join('') : '<li style="cursor:default;color:#72777d">No results</li>';
+    } catch (e) { Wl.innerHTML = `<li style="cursor:default" class="ws-err">Wikipedia search unavailable (${esc(e.message)})</li>`; }
+  }, 220);
+  q.addEventListener('input', run); run();
+  R.addEventListener('click', e => { const li = e.target.closest('[data-ri]'); if (!li) return; fillPerson(path, roster[+li.dataset.ri]); closeLayer(); });
+  Wl.addEventListener('click', async e => {
+    const li = e.target.closest('[data-wt]'); if (!li) return; const t = li.dataset.wt; closeLayer(); toast('Fetching ' + t + '…');
+    const o = {name:t.replace(/\s*\(.*\)$/, ''), img:'wp:' + t.replace(/ /g, '_')};
+    try {
+      const ib = WS.wt.infobox(await WS.wiki.wikitext(t));
+      if (ib) { const P = ib.params; const party = WS.wt.clean(P.party || ''); o.party = matchParty(party); const cons = WS.wt.clean(P.constituency_mp || P.constituency_mp1 || P.constituency1 || P.constituency || ''); if (cons) { o.seat = cons.replace(/^Division of /, '').replace(/<[^>]*>/g, ''); } const blob = U.text(P.constituency_mp || P.constituency_mp1 || P.state || P.state1 || ''); o.state = Object.keys(WS_AU.states).find(k => blob.includes(WS_AU.states[k].name) || new RegExp(`\\b${k}\\b`).test(blob)) || ''; if (!o.state && o.seat) { const s = (window.SIM && window.SIM.DATA.seats.find(x => x.n === o.seat)); if (s) o.state = s.st; } const by = (P.birth_date || '').match(/(\d{4})/), dy = (P.death_date || '').match(/(\d{4})/); if (by) o.life = dy ? `${by[1]}–${dy[1]}` : `b. ${by[1]}`; }
+    } catch (x) { /* name + portrait are still filled */ }
+    fillPerson(path, o);
+  });
+  sheet('Swap politician', w, anchor);
+}
+function matchParty(name) {
+  const s = U.text(name).toLowerCase(); if (!s) return '';
+  const all = WS.parties.all(S.profile);
+  const order = Object.keys(all).sort((a, b) => (all[b].full || '').length - (all[a].full || '').length);
+  return order.find(k => s.includes((all[k].full || '').toLowerCase()) && all[k].full) || order.find(k => s.includes(all[k].name.toLowerCase())) || (/labor|labour/.test(s) ? 'alp' : /liberal/.test(s) ? 'lib' : /national|country/.test(s) ? 'nat' : /green/.test(s) ? 'grn' : /independent/.test(s) ? 'ind' : '');
+}
+function fillPerson(path, p) {
+  commit(pg => {
+    const t = U.get(pg, path);
+    t.name = p.name;
+    if (p.img !== undefined) t.img = p.img || '';
+    if (p.party) { t.party = p.party; t.color = ''; if ('partyName' in t) t.partyName = ''; }
+    if (p.seat) { if ('leaderSeat' in t) t.leaderSeat = p.seat; else if ('seat' in t || pg.type === 'pmlist') t.seat = p.seat; }
+    if (p.state && ('state' in t || pg.type === 'pmlist' || pg.type === 'federal' || pg.type === 'state')) t.state = p.state;
+    if (p.life && ('life' in t)) t.life = p.life;
+  });
+  toast('Swapped in ' + p.name);
+}
+
+/* =================== unified image picker + crop/frame tool =================== */
+const PRESETS = {portrait:['Portrait 4:5', 4 / 5, 400, 500], portrait34:['Portrait 3:4', 3 / 4, 390, 520], flag:['Flag 2:1', 2, 600, 300], square:['Square 1:1', 1, 500, 500], free:['Freeform', 0, 0, 0]};
+function downscale(file, max) { return new Promise(res => { const i = new Image(); i.onload = () => { const s = Math.min(1, max / Math.max(i.width, i.height)); const c = document.createElement('canvas'); c.width = Math.round(i.width * s); c.height = Math.round(i.height * s); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); c.toBlob(res, 'image/png'); }; i.src = URL.createObjectURL(file); }); }
+function imagePicker(path, ratio, q) {
+  const preset = ratio === 'flag' ? 'flag' : ratio === 'square' ? 'square' : ratio === 'free' ? 'free' : 'portrait';
+  const w = el('div');
+  w.innerHTML = `<div class="ws-tabs" role="tablist"><button type="button" class="sel" data-tab="up">Upload my own</button><button type="button" data-tab="cm">Wikimedia Commons</button><button type="button" data-tab="gg">Google Images</button></div>
+  <div data-pane="up"><label class="ws-drop" data-drop>Drop an image here, paste from the clipboard, or <u>choose a file</u> (photo library on phones)<input type="file" accept="image/*" hidden data-file></label><div class="ws-row"><input class="ws-in" data-url placeholder="…or paste an image URL" style="flex:1"><button type="button" class="ws-btn" data-urlgo>Load</button></div></div>
+  <div data-pane="cm" hidden><form class="ws-row" data-cmf><input class="ws-in" data-cmq value="${esc(q || '')}" style="flex:1" aria-label="Search Commons"><button class="ws-btn ws-primary">Search</button></form><div class="ws-grid" data-cmg></div></div>
+  <div data-pane="gg" hidden><p class="ws-note">Opens Google Images in a pop-up, pre-searched. Copy an image (or its address), come back and paste it below — or drag it straight in.</p><div class="ws-row"><input class="ws-in" data-ggq value="${esc(q || '')}" style="flex:1"><button type="button" class="ws-btn ws-primary" data-gggo>Search Google Images</button></div><label class="ws-drop" data-drop>Paste (Ctrl/⌘+V), drop, or enter an image URL<input type="file" accept="image/*" hidden data-file></label><div class="ws-row"><input class="ws-in" data-url placeholder="Image URL" style="flex:1"><button type="button" class="ws-btn" data-urlgo>Load</button></div></div>
+  <div data-crop hidden><div class="ws-crop"><canvas></canvas></div><div class="ws-row"><div class="ws-presets">${Object.entries(PRESETS).map(([k, p]) => `<button type="button" data-pre="${k}" class="${k === preset ? 'sel' : ''}">${p[0]}</button>`).join('')}</div><span data-freeratio hidden>W <input type="number" class="ws-in" data-fw value="4" min="1" style="width:64px"> : H <input type="number" class="ws-in" data-fh value="3" min="1" style="width:64px"></span></div><div class="ws-row"><label style="flex:1;display:flex;gap:8px;align-items:center">Zoom <input type="range" min="0.05" max="6" step="0.01" data-zoom style="flex:1"></label></div><div class="ws-row" style="justify-content:space-between"><button type="button" class="ws-btn" data-back>← Choose another</button><span><button type="button" class="ws-btn" data-asis hidden>Use without cropping</button> <button type="button" class="ws-btn ws-primary" data-save>Use image</button></span></div><div class="ws-err" data-cerr></div></div>
+  <div class="ws-row" style="justify-content:space-between;border-top:1px solid #eaecf0;padding-top:8px;margin-top:8px"><button type="button" class="ws-btn" data-remove>Remove image</button><span class="ws-note">Images are compressed and saved in this browser.</span></div>`;
+  const b = modal('Image', w);
+  const panes = $$('[data-pane]', w), crop = $('[data-crop]', w);
+  $$('[data-tab]', w).forEach(t => t.onclick = () => { $$('[data-tab]', w).forEach(x => x.classList.toggle('sel', x === t)); panes.forEach(p => p.hidden = p.dataset.pane !== t.dataset.tab); crop.hidden = true; if (t.dataset.tab === 'cm' && !$('[data-cmg]', w).children.length) $('[data-cmf]', w).requestSubmit(); });
+  const showCrop = (src, srcUrl) => { panes.forEach(p => p.hidden = true); $('.ws-tabs', w).hidden = true; crop.hidden = false; cropper(crop, src, preset, path, srcUrl); };
+  const loadFile = f => { if (f && f.type.startsWith('image/')) showCrop(URL.createObjectURL(f)); };
+  $$('[data-file]', w).forEach(i => i.onchange = () => loadFile(i.files[0]));
+  $$('[data-drop]', w).forEach(d => { d.ondragover = e => { e.preventDefault(); d.classList.add('over'); }; d.ondragleave = () => d.classList.remove('over'); d.ondrop = e => { e.preventDefault(); d.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) return loadFile(f); const u = e.dataTransfer.getData('text/uri-list') || e.dataTransfer.getData('text/plain'); if (u) showCrop(u, u); }; });
+  $$('[data-urlgo]', w).forEach(btn => btn.onclick = () => { const u = btn.previousElementSibling.value.trim(); if (u) showCrop(u, u); });
+  const onPaste = e => { if (!w.isConnected) return document.removeEventListener('paste', onPaste); const it = [...(e.clipboardData || {}).items || []].find(x => x.type.startsWith('image/')); if (it) { e.preventDefault(); loadFile(it.getAsFile()); } else { const t = e.clipboardData.getData('text'); if (/^https?:\/\/\S+$/.test(t) && !e.target.closest('input')) showCrop(t, t); } };
+  document.addEventListener('paste', onPaste);
+  $('[data-gggo]', w).onclick = () => window.open('https://www.google.com/search?tbm=isch&q=' + encodeURIComponent($('[data-ggq]', w).value), 'wsgoogle', 'width=1000,height=760');
+  $('[data-cmf]', w).onsubmit = async e => {
+    e.preventDefault(); const g = $('[data-cmg]', w); g.innerHTML = '<span class="ws-note">Searching…</span>';
+    try { const r = await WS.wiki.commonsSearch($('[data-cmq]', w).value); g.innerHTML = r.length ? r.map(x => `<button type="button" data-u="${esc(x.thumb)}" title="${esc(x.title)}"><img src="${esc(x.thumb)}" alt="" loading="lazy"></button>`).join('') : '<span class="ws-note">No results</span>'; }
+    catch (x) { g.innerHTML = `<span class="ws-err">Commons search failed: ${esc(x.message)}</span>`; }
+  };
+  $('[data-cmg]', w).onclick = e => { const bt = e.target.closest('[data-u]'); if (bt) showCrop(bt.dataset.u, bt.dataset.u); };
+  $('[data-back]', w).onclick = () => { crop.hidden = true; $('.ws-tabs', w).hidden = false; $$('[data-tab]', w).find(x => x.classList.contains('sel')).click(); };
+  $('[data-remove]', w).onclick = () => { setPath(path, ''); closeLayer(); };
+}
+function cropper(root, src, preset, path, srcUrl) {
+  const cv = $('canvas', root), box = $('.ws-crop', root), err = $('[data-cerr]', root), zoom = $('[data-zoom]', root);
+  const img = new Image(); if (/^https?:/.test(src)) img.crossOrigin = 'anonymous';
+  let st = {s:1, x:0, y:0, pre:preset, fw:4, fh:3}, frame = null, tainted = false;
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  const ratio = () => st.pre === 'free' ? (st.fw / st.fh) : PRESETS[st.pre][1];
+  const layout = () => { const W = box.clientWidth, Hh = box.clientHeight; cv.width = W * dpr; cv.height = Hh * dpr; const r = ratio(); let fw = W * .8, fh = fw / r; if (fh > Hh * .8) { fh = Hh * .8; fw = fh * r; } frame = {x:(W - fw) / 2, y:(Hh - fh) / 2, w:fw, h:fh, W, H:Hh}; };
+  const fit = () => { st.s = Math.max(frame.w / img.width, frame.h / img.height); st.x = frame.W / 2 - img.width * st.s / 2; st.y = frame.H / 2 - img.height * st.s / 2; zoom.min = (Math.min(frame.w / img.width, frame.h / img.height) * .5).toFixed(3); zoom.max = (st.s * 8).toFixed(3); zoom.value = st.s; };
+  const draw = () => { const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, frame.W, frame.H); x.drawImage(img, st.x, st.y, img.width * st.s, img.height * st.s); x.fillStyle = 'rgba(0,0,0,.55)'; x.beginPath(); x.rect(0, 0, frame.W, frame.H); x.rect(frame.x + frame.w, frame.y, -frame.w, frame.h); x.fill('evenodd'); x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.strokeRect(frame.x, frame.y, frame.w, frame.h); x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 1; for (let k = 1; k < 3; k++) { x.beginPath(); x.moveTo(frame.x + frame.w * k / 3, frame.y); x.lineTo(frame.x + frame.w * k / 3, frame.y + frame.h); x.moveTo(frame.x, frame.y + frame.h * k / 3); x.lineTo(frame.x + frame.w, frame.y + frame.h * k / 3); x.stroke(); } };
+  const zoomAt = (ns, cx, cy) => { ns = Math.max(+zoom.min, Math.min(+zoom.max, ns)); st.x = cx - (cx - st.x) * ns / st.s; st.y = cy - (cy - st.y) * ns / st.s; st.s = ns; zoom.value = ns; draw(); };
+  img.onload = () => { layout(); fit(); draw(); };
+  img.onerror = () => { if (img.crossOrigin && srcUrl) { tainted = true; img.crossOrigin = null; img.src = src; err.textContent = 'This site blocks cropping of its images. You can still use it without cropping.'; $('[data-asis]', root).hidden = false; } else err.textContent = 'Could not load that image.'; };
+  img.src = src;
+  if (srcUrl) $('[data-asis]', root).hidden = false;
+  const pts = new Map(); let pinch = null;
+  cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x:e.offsetX, y:e.offsetY}); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = {d:Math.hypot(a.x - b.x, a.y - b.y), s:st.s}; } };
+  cv.onpointermove = e => { if (!pts.has(e.pointerId)) return; const p = pts.get(e.pointerId), nx = e.offsetX, ny = e.offsetY;
+    if (pts.size === 1) { st.x += nx - p.x; st.y += ny - p.y; pts.set(e.pointerId, {x:nx, y:ny}); draw(); }
+    else { pts.set(e.pointerId, {x:nx, y:ny}); const [a, b] = [...pts.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) zoomAt(pinch.s * d / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2); } };
+  const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; }; cv.onpointerup = up; cv.onpointercancel = up;
+  cv.onwheel = e => { e.preventDefault(); zoomAt(st.s * (e.deltaY < 0 ? 1.08 : 1 / 1.08), e.offsetX, e.offsetY); };
+  zoom.oninput = () => zoomAt(+zoom.value, frame.W / 2, frame.H / 2);
+  $$('[data-pre]', root).forEach(b => b.onclick = () => { $$('[data-pre]', root).forEach(x => x.classList.toggle('sel', x === b)); st.pre = b.dataset.pre; $('[data-freeratio]', root).hidden = st.pre !== 'free'; layout(); fit(); draw(); });
+  $('[data-freeratio]', root).hidden = st.pre !== 'free';
+  $$('[data-fw],[data-fh]', root).forEach(i => i.oninput = () => { st.fw = Math.max(1, +$('[data-fw]', root).value || 1); st.fh = Math.max(1, +$('[data-fh]', root).value || 1); layout(); fit(); draw(); });
+  $('[data-asis]', root).onclick = () => { setPath(path, srcUrl || src); closeLayer(); };
+  $('[data-save]', root).onclick = async () => {
+    if (tainted) { setPath(path, srcUrl || src); closeLayer(); return; }
+    const p = PRESETS[st.pre]; let ow = p[2], oh = p[3];
+    const sx = (frame.x - st.x) / st.s, sy = (frame.y - st.y) / st.s, sw = frame.w / st.s, sh = frame.h / st.s;
+    if (!ow) { const m = Math.min(800, Math.max(sw, sh)); ow = Math.round(sw >= sh ? m : m * sw / sh); oh = Math.round(sw >= sh ? m * sh / sw : m); }
+    const c = document.createElement('canvas'); c.width = ow; c.height = oh; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, ow, oh); x.imageSmoothingQuality = 'high'; x.drawImage(img, sx, sy, sw, sh, 0, 0, ow, oh);
+    let blob; try { blob = await new Promise(r => c.toBlob(r, 'image/webp', .86)); if (!blob || blob.type !== 'image/webp') blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .88)); } catch (e2) { err.textContent = 'This image cannot be cropped (blocked by its website). Use it without cropping.'; $('[data-asis]', root).hidden = false; return; }
+    const ref = await WS.images.save(blob); setPath(path, ref); closeLayer(); toast('Image saved');
+  };
+  new ResizeObserver(() => { if (img.complete && img.width) { const old = frame; layout(); if (old) { st.x += (frame.W - old.W) / 2; st.y += (frame.H - old.H) / 2; } draw(); } }).observe(box);
+}
+
+/* =================== live Wikipedia importer ("Grab & Edit") =================== */
+function openGrab(q) { const g = $('#ws-grab'); g.hidden = false; const i = $('#ws-grab-in'); if (q) { i.value = q; grabSearch(); } setTimeout(() => i.focus(), 20); }
+async function grabSearch() {
+  const q = $('#ws-grab-in').value.trim(), R = $('#ws-grab-res'); if (!q) return;
+  R.innerHTML = '<p class="ws-note">Searching Wikipedia…</p>';
+  try { const r = await WS.wiki.search(q, 8); R.innerHTML = r.length ? `<ul class="ws-list">${r.map(x => `<li tabindex="0" data-t="${esc(x.title)}"><span>${esc(x.title)}<small>${esc(x.desc)}</small></span></li>`).join('')}</ul>` : '<p class="ws-note">No articles found.</p>'; }
+  catch (e) { R.innerHTML = `<p class="ws-err">Wikipedia is unreachable: ${esc(e.message)}</p>`; }
+}
+async function grabArticle(title) {
+  const R = $('#ws-grab-res'); R.innerHTML = `<p class="ws-note">Fetching “${esc(title)}”…</p>`;
+  let src; try { src = await WS.wiki.wikitext(title); } catch (e) { R.innerHTML = `<p class="ws-err">${esc(e.message)}</p>`; return; }
+  const ib = WS.wt.infobox(src), tb = WS.wt.wikitable(src);
+  if (!ib && !tb) { R.innerHTML = '<p class="ws-note">No infobox or wikitable found in that article.</p>'; return; }
+  R.innerHTML = `<div class="ws-row">${ib ? `<button type="button" class="ws-btn ws-primary" data-imp="ib">Import {{${esc(ib.name)}}}</button>` : ''}${tb ? `<button type="button" class="ws-btn" data-imp="tb">Import first wikitable (${tb.rows.length} rows)</button>` : ''}</div>`;
+  R.querySelector('[data-imp="ib"]') && (R.querySelector('[data-imp="ib"]').onclick = () => importInfobox(title, ib));
+  R.querySelector('[data-imp="tb"]') && (R.querySelector('[data-imp="tb"]').onclick = () => importTable(title, tb));
+}
+const C = v => WS.wt.clean(v), F = v => WS.wt.file(v);
+const leadFrom = title => `<b>${esc(title)}</b> — imported from Wikipedia. Edit this lead paragraph.`;
+function addPage(pg) { S.profile.pages.push(pg); S.profile.activePageId = pg.id; S.page = pg; markDirty(); renderAll(); window.scrollTo(0, 0); }
+function importInfobox(title, ib) {
+  const P = ib.params, n = ib.name.toLowerCase(), p = S.profile;
+  let pg;
+  const colorOf = v => v ? '#' + String(v).replace(/^#/, '').trim() : '';
+  if (/election|referendum/.test(n)) {
+    const isBy = /by-election|by election/i.test(title);
+    const AUST = Object.entries(WS_AU.states).find(([k, s]) => title.includes(s.name));
+    const type = isBy ? 'byelection' : AUST ? 'state' : 'federal';
+    pg = WS.pages.make(p, type, type === 'byelection' ? 'nonclassic' : type === 'state' ? (WS_AU.states[AUST[0]].house === 'unicameral' ? 'unicameral' : 'bicameral') : 'standard', {irl:false, state:AUST && AUST[0]});
+    const d = pg.data; pg.title = C(P.election_name) || title; pg.lead = leadFrom(title);
+    d.prev = C(P.previous_election || P.previous_year); d.next = C(P.next_election || P.next_year); d.date = C(P.election_date); d.registered = C(P.registered); d.turnout = C(P.turnout);
+    if (P.seats_for_election) d.scope = C(P.seats_for_election);
+    const cands = [];
+    for (let i = 1; i <= 12; i++) {
+      const nm = C(P['leader' + i] || P['candidate' + i] || P['nominee' + i]); if (!nm && !P['party' + i]) continue;
+      const party = C(P['party' + i]); const k = matchParty(party) || 'ind';
+      const base = type === 'byelection' ? WS.tplNew.bycand() : WS.tplNew.candidate();
+      Object.assign(base, {name:nm, party:k, color:colorOf(P['colour' + i] || P['color' + i]), img:F(P['image' + i]), partyName:party && WS.parties.name(p, k) !== party ? party : ''});
+      if (type === 'byelection') Object.assign(base, {votes:C(P['popular_vote' + i]), pct:C(P['percentage' + i]).replace('%', ''), swing:C(P['swing' + i]).replace(/[^\d.\-−▲▼]/g, '').replace('▲', '').replace('▼', '-'), tcpPct:C(P['2pp' + i] || P['tcp' + i]).replace('%', ''), finalist:!!(P['2pp' + i] || P['tcp' + i])});
+      else Object.assign(base, {leaderSince:C(P['leader_since' + i]), leaderSeat:C(P['leaders_seat' + i]), lastElection:C(P['last_election' + i]), seatsBefore:C(P['seats_before' + i]), seatsWon:C(P['seats' + i]), primaryVotes:C(P['popular_vote' + i]), primaryPct:C(P['percentage' + i]).replace('%', ''), primarySwing:swingNum(P['swing' + i]), tpp:C(P['2pp' + i] || P['tpp' + i]).replace('%', ''), tppSwing:swingNum(P['2pp_swing' + i] || P['tpp_swing' + i])});
+      cands.push(base);
+    }
+    if (cands.length) { d.candidates = cands; d.candidates[0].won = !isBy; }
+    d.others = [];
+    d.before = {name:C(P.before_election), party:matchParty(C(P.before_party)) || 'ind'}; d.after = {name:C(P.after_election), party:matchParty(C(P.after_party)) || 'ind'};
+    if (d.map) { d.map.caption = C(P.map_caption); if (P.map_image || P.map) d.map.customImage = F(P.map_image || P.map); }
+  } else if (/officeholder|politician|prime minister|president|royalty|monarch|governor|minister|senator|member of parliament|mp/.test(n)) {
+    pg = WS.pages.make(p, 'officeholder', /royalty|monarch|governor/.test(n) ? 'monarch' : 'pm', {});
+    const d = pg.data; pg.title = title.replace(/\s*\(.*\)$/, ''); pg.lead = leadFrom(pg.title);
+    Object.assign(d, {honPre:C(P['honorific-prefix'] || P.honorific_prefix), name:C(P.name) || pg.title, honSuf:C(P['honorific-suffix'] || P.honorific_suffix), img:F(P.image), caption:C(P.caption), party:matchParty(C(P.party))});
+    d.offices = [];
+    for (let i = 0; i <= 15; i++) {
+      const s = i ? String(i) : ''; const t = C(P['office' + s] || P['title' + s]) || (P['constituency_mp' + s] ? 'Member of the Australian Parliament for ' + C(P['constituency_mp' + s]) : '');
+      if (!t) continue; const rows = [];
+      [['monarch', 'Monarch'], ['governor_general', 'Governor-General'], ['primeminister', 'Prime Minister'], ['premier', 'Premier'], ['deputy', 'Deputy'], ['predecessor', 'Preceded by'], ['successor', 'Succeeded by']].forEach(([k, l]) => { if (P[k + s]) rows.push({label:l, value:C(P[k + s])}); });
+      d.offices.push({title:t, start:C(P['term_start' + s]), end:C(P['term_end' + s]), party:d.party, rows});
+    }
+    const pr = []; [['birth_name', 'Born'], ['birth_date', 'Born'], ['birth_place', 'Birthplace'], ['death_date', 'Died'], ['death_place', 'Place of death'], ['party', 'Political party'], ['spouse', 'Spouse'], ['children', 'Children'], ['alma_mater', 'Alma mater'], ['education', 'Education'], ['occupation', 'Occupation'], ['profession', 'Profession'], ['signature', null]].forEach(([k, l]) => { if (P[k] && l) pr.push(Object.assign({label:l, value:C(P[k])}, k === 'party' ? {party:d.party} : {})); });
+    d.secs = [{header:'Personal details', rows:pr}];
+  } else if (/country|former country|sovereign state/.test(n)) {
+    pg = WS.pages.make(p, 'country', 'commonwealth', {});
+    const d = pg.data; pg.title = C(P.common_name) || title; pg.lead = leadFrom(title);
+    Object.assign(d, {longName:C(P.conventional_long_name) || title, shortName:C(P.common_name), flag:F(P.image_flag), coat:F(P.image_coat || P.symbol), motto:C(P.national_motto), anthem:C(P.national_anthem), map:F(P.image_map), mapCaption:C(P.map_caption)});
+    const gov = [{label:'', value:C(P.government_type)}]; for (let i = 1; i <= 8; i++) if (P['leader_title' + i]) gov.push({label:C(P['leader_title' + i]), value:C(P['leader_name' + i])});
+    d.secs = [{header:null, rows:[['capital', 'Capital'], ['largest_city', 'Largest city'], ['official_languages', 'Official languages'], ['demonym', 'Demonym']].filter(([k]) => P[k]).map(([k, l]) => ({label:l, value:C(P[k])}))}, {header:'Government', rows:gov}, {header:'Legislature', rows:[['legislature', 'Legislature'], ['upper_house', 'Upper house'], ['lower_house', 'Lower house']].filter(([k]) => P[k]).map(([k, l]) => ({label:l, value:C(P[k])}))}, {header:null, rows:[['area_km2', 'Area (km²)'], ['population_estimate', 'Population'], ['gdp_nominal', 'GDP (nominal)'], ['currency', 'Currency'], ['time_zone', 'Time zone'], ['drives_on', 'Driving side'], ['calling_code', 'Calling code'], ['cctld', 'Internet TLD']].filter(([k]) => P[k]).map(([k, l]) => ({label:l, value:C(P[k])}))}];
+  } else if (/legislature|parliament/.test(n)) {
+    pg = WS.pages.make(p, 'legislature', 'house', {});
+    const d = pg.data; pg.title = C(P.name) || title; pg.lead = leadFrom(title);
+    Object.assign(d, {name:C(P.name) || title, sub:C(P.legislature || P.native_name), type:C(P.house_type || P.type), total:C(P.members), logo:F(P.logo || P.coa_pic)});
+    d.leaders = []; for (let i = 1; i <= 8; i++) if (P['leader' + i]) { const L = C(P['leader' + i]); d.leaders.push({title:C(P['leader' + i + '_type']), name:L.replace(/,.*$/, ''), party:matchParty(L) || 'ind', since:C(P['election' + i])}); }
+    d.groups = [{header:'Political groups', parties:[]}];
+    d.secs = [{header:'Elections', rows:[['voting_system1', 'Voting system'], ['last_election1', 'Last election'], ['next_election1', 'Next election']].filter(([k]) => P[k]).map(([k, l]) => ({label:l, value:C(P[k])}))}, {header:'Political groups (imported)', rows:[{label:'', value:C(P.political_groups1 || P.political_groups)}]}];
+  } else {
+    pg = WS.pages.make(p, 'generic', 'standard', {});
+    const d = pg.data; pg.title = title; pg.lead = leadFrom(title);
+    d.above = C(P.name || P.title || P.above) || title; d.img = F(P.image || P.image1 || P.logo); d.caption = C(P.caption);
+    d.secs = [{header:null, rows:Object.entries(P).filter(([k, v]) => v && !/^(name|title|above|image\d*|caption|logo|.*_size|imagesize|alt)$/.test(k) && C(v)).map(([k, v]) => ({label:k.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase()), value:C(v)}))}];
+  }
+  $('#ws-grab').hidden = true; addPage(pg); setMode('edit'); toast('Imported — now editable');
+}
+const swingNum = v => { const s = String(v || ''); const n = U.num(WS.wt.clean(s).replace(/[▲▼]/g, '')); if (n == null) return ''; return /decrease|▼|down/i.test(s) ? String(-Math.abs(n)) : String(Math.abs(n)); };
+function importTable(title, tb) {
+  const pg = WS.pages.make(S.profile, 'table', 'standard', {}); pg.title = title; pg.lead = leadFrom(title);
+  const n = Math.max(...tb.rows.map(r => r.length)); pg.data = {caption:tb.caption, rows:tb.rows.map(r => r.concat(Array.from({length:n - r.length}, () => ({h:false, text:''}))))};
+  $('#ws-grab').hidden = true; addPage(pg); toast('Table imported');
+}
+
+/* =================== export (PNG / wikitext) =================== */
+function exportDialog() {
+  const hasIB = !!$('#ws-article [data-export="infobox"]'), hasT = !!$('#ws-article [data-export="table"]');
+  const w = el('div');
+  w.innerHTML = `<p><b>PNG</b> <span class="ws-note">(2× crisp, clean screenshot mode)</span></p><div class="ws-row"><button type="button" class="ws-btn ws-primary" data-png="infobox" ${hasIB ? '' : 'disabled'}>Infobox only</button><button type="button" class="ws-btn ws-primary" data-png="table" ${hasT ? '' : 'disabled'}>Table only</button><button type="button" class="ws-btn ws-primary" data-png="page">Full page</button></div><div class="ws-err" data-perr></div>
+  <p style="margin-top:16px"><b>MediaWiki wikitext</b></p><textarea class="ws-pre" readonly data-wt></textarea><div class="ws-row"><button type="button" class="ws-btn" data-copy>Copy wikitext</button></div>
+  <p style="margin-top:16px"><b>Profile</b></p><div class="ws-row"><button type="button" class="ws-btn" data-pjson>Export profile (.json)</button></div>`;
+  modal('Export', w);
+  let wt = ''; try { wt = mod().wikitext(S.page, ctx()); } catch (e) { wt = '<!-- wikitext export failed: ' + e.message + ' -->'; }
+  $('[data-wt]', w).value = wt;
+  $('[data-copy]', w).onclick = () => navigator.clipboard.writeText(wt).then(() => toast('Wikitext copied'));
+  $('[data-pjson]', w).onclick = () => exportProfile(S.profile.id);
+  $$('[data-png]', w).forEach(b => b.onclick = async () => { b.disabled = true; b.textContent = 'Rendering…'; try { await capture(b.dataset.png); closeLayer(); } catch (e) { $('[data-perr]', w).textContent = e.message; b.disabled = false; } });
+}
+async function capture(kind) {
+  const prevMode = S.mode; closeLayer();
+  setMode('read'); document.body.classList.add('ws-capture'); renderAll();
+  await new Promise(r => setTimeout(r, 60));
+  await Promise.all($$('#ws-main img').map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 4000); })));
+  let target, tmp;
+  if (kind === 'page') {
+    tmp = el('div', {class:'ws-shot'}); tmp.style.cssText = 'background:#fff;padding:12px 24px 24px;width:' + Math.min(1100, $('#ws-main').clientWidth + 48) + 'px;position:absolute;left:-99999px;top:0';
+    tmp.innerHTML = `<div class="vtitlebar">${$('.vtitlebar').innerHTML}</div><div class="vtabs"><div class="vtabs-l"><a class="vtab sel">Article</a><a class="vtab">Talk</a></div><div class="vtabs-r"><a class="vtab sel">Read</a><a class="vtab">Edit</a><a class="vtab">View history</a></div></div><div class="vsub" style="display:block">From Wikipedia, the free encyclopedia</div><article class="vbody">${$('#ws-article').innerHTML}</article>`;
+    $('#ws-main').appendChild(tmp); target = tmp;
+  } else target = $(`#ws-article [data-export="${kind}"]`);
+  const name = (U.text(S.page.title) || 'wikipedia').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') + (kind === 'page' ? '' : '_' + kind) + '.png';
+  try { await WS.exportPNG(target, name, 2); toast('PNG saved'); }
+  finally { if (tmp) tmp.remove(); document.body.classList.remove('ws-capture'); setMode(prevMode); renderAll(); }
+}
+
+/* =================== profiles =================== */
+async function switchProfile(id) {
+  const p = await WS.profiles.get(id); if (!p) return;
+  S.profile = p; S.page = p.pages.find(x => x.id === p.activePageId) || p.pages[0];
+  if (!S.page) { S.page = WS.pages.make(p, 'federal', 'standard', {irl:false}); p.pages.push(S.page); }
+  p.activePageId = S.page.id; await WS.store.put('kv', 'activeProfile', id); S.sel = null; renderAll();
+}
+async function exportProfile(id) {
+  const json = await WS.profiles.exportJSON(id), p = await WS.profiles.get(id);
+  const a = el('a', {href:URL.createObjectURL(new Blob([json], {type:'application/json'})), download:(p.name.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') || 'profile') + '.wikistudio.json'}); document.body.appendChild(a); a.click(); a.remove();
+  toast('Profile exported');
+}
+async function profileMenu(anchor) {
+  const list = await WS.profiles.list();
+  const w = el('div');
+  w.innerHTML = `<ul class="ws-list">${list.map(p => `<li tabindex="0" data-pid="${p.id}"><span style="width:16px">${p.id === S.profile.id ? '●' : ''}</span><span>${esc(p.name)}<small>${p.pages.length} page${p.pages.length === 1 ? '' : 's'} · ${esc(WS.countries[p.country].name)}</small></span></li>`).join('')}</ul>
+  <div class="ws-row"><button type="button" class="ws-btn ws-primary" data-new>+ New profile</button><button type="button" class="ws-btn" data-ren>Rename</button><button type="button" class="ws-btn" data-dup>Duplicate</button></div>
+  <div class="ws-row"><button type="button" class="ws-btn" data-exp>Export .json</button><button type="button" class="ws-btn" data-imp>Import .json</button><button type="button" class="ws-btn ws-danger" data-del>Delete…</button></div>
+  <div class="ws-row"><span class="ws-note">Party colours</span><span class="ws-seg"><button type="button" data-cs="site" class="${S.profile.colourScheme !== 'wiki' ? 'sel' : ''}">Site</button><button type="button" data-cs="wiki" class="${S.profile.colourScheme === 'wiki' ? 'sel' : ''}">Wikipedia</button></span></div>`;
+  w.querySelector('.ws-list').onclick = e => { const li = e.target.closest('[data-pid]'); if (li) { closeLayer(); switchProfile(li.dataset.pid); } };
+  w.querySelector('[data-new]').onclick = () => newProfile();
+  w.querySelector('[data-ren]').onclick = async () => { const n = await promptBox('Rename profile', 'Name', S.profile.name); if (n) { S.profile.name = n; await saveNow(); renderAll(); } };
+  w.querySelector('[data-dup]').onclick = async () => { const n = await promptBox('Duplicate profile', 'Name for the copy', S.profile.name + ' (copy)'); if (n) { await saveNow(); const p = await WS.profiles.duplicate(S.profile.id, n); switchProfile(p.id); toast('Duplicated'); } };
+  w.querySelector('[data-exp]').onclick = () => { closeLayer(); exportProfile(S.profile.id); };
+  w.querySelector('[data-imp]').onclick = () => { const f = el('input', {type:'file', accept:'.json,application/json'}); f.onchange = async () => { try { const p = await WS.profiles.importJSON(await f.files[0].text()); closeLayer(); switchProfile(p.id); toast('Profile imported'); } catch (e) { toast(e.message, 4000); } }; f.click(); };
+  w.querySelector('[data-del]').onclick = () => deleteProfile();
+  $$('[data-cs]', w).forEach(b => b.onclick = () => { S.profile.colourScheme = b.dataset.cs; markDirty(); closeLayer(); renderAll(); });
+  sheet('Profiles', w, anchor);
+}
+function newProfile() {
+  const b = modal('New profile', `<label>Name<input class="ws-in" data-n value="2028 Alt-History"></label><div class="ws-row"><label><input type="radio" name="wsnp" value="irl" checked> Start from the built-in IRL Australian dataset</label></div><div class="ws-row"><label><input type="radio" name="wsnp" value="blank"> Start blank</label></div><div class="ws-row" style="justify-content:flex-end"><button type="button" class="ws-btn ws-primary" data-ok>Create</button></div>`, {small:true});
+  b.querySelector('[data-ok]').onclick = async () => { const n = b.querySelector('[data-n]').value.trim() || 'Untitled profile'; const irl = b.querySelector('input[name=wsnp]:checked').value === 'irl'; const p = await WS.profiles.create('AU', n, irl); closeLayer(); switchProfile(p.id); toast('Profile created'); };
+}
+function deleteProfile() {
+  const b = modal('Delete profile', `<p>Deleting <b>${esc(S.profile.name)}</b> cannot be undone. Enter the secret code to continue.</p><input class="ws-in" type="password" data-code autocomplete="off" placeholder="Secret code" aria-label="Secret code"><div class="ws-err" data-e2></div><div class="ws-row" style="justify-content:flex-end"><button type="button" class="ws-btn ws-danger" data-ok>Delete profile</button></div>`, {small:true});
+  const go = async () => {
+    const all = await WS.profiles.list();
+    const ok = await WS.profiles.remove(S.profile.id, b.querySelector('[data-code]').value);
+    if (!ok) { b.querySelector('[data-e2]').textContent = 'Incorrect secret code.'; return; }
+    closeLayer(); toast('Profile deleted');
+    const rest = all.filter(p => p.id !== S.profile.id);
+    if (rest.length) switchProfile(rest[0].id); else { const p = await WS.profiles.create('AU', 'IRL Baseline (2026)', true); switchProfile(p.id); }
+  };
+  b.querySelector('[data-ok]').onclick = go; b.querySelector('[data-code]').onkeydown = e => { if (e.key === 'Enter') go(); };
+  setTimeout(() => b.querySelector('[data-code]').focus(), 30);
+}
+
+/* =================== pages =================== */
+function newPageDialog() {
+  const mods = WS.registry.list(S.profile.country);
+  const w = el('div');
+  w.innerHTML = `<label>Template<select class="ws-in" data-m>${mods.map(m => `<option value="${m.type}">${esc(m.icon || '')} ${esc(m.label)}</option>`).join('')}</select></label><label>Variant<select class="ws-in" data-v></select></label><label data-stw>State / territory<select class="ws-in" data-st>${Object.entries(WS_AU.states).map(([k, s]) => `<option value="${k}">${esc(s.name)}</option>`).join('')}</select></label><div class="ws-row"><label><input type="radio" name="wsnpg" value="irl" checked> IRL preset where available</label><label><input type="radio" name="wsnpg" value="blank"> Blank</label></div><div class="ws-row" style="justify-content:flex-end"><button type="button" class="ws-btn ws-primary" data-ok>Create page</button></div>`;
+  modal('New page', w, {small:true});
+  const m = $('[data-m]', w), v = $('[data-v]', w), stw = $('[data-stw]', w);
+  const sync = () => { const md = WS.registry.get('AU', m.value); v.innerHTML = Object.entries(md.variants).map(([k, x]) => `<option value="${k}"${k === md.defaultVariant ? ' selected' : ''}>${esc(x.label)}</option>`).join(''); stw.hidden = !(m.value === 'state' || (m.value === 'pmlist' && v.value === 'premier') || (m.value === 'country' && v.value === 'state')); };
+  m.onchange = sync; v.onchange = sync; sync();
+  $('[data-ok]', w).onclick = () => { const irl = $('input[name=wsnpg]:checked', w).value === 'irl'; const pg = WS.pages.make(S.profile, m.value, v.value, {irl, state:$('[data-st]', w).value}); closeLayer(); addPage(pg); };
+}
+function pageMenu(id, anchor) {
+  const i = S.profile.pages.findIndex(p => p.id === id); const pg = S.profile.pages[i];
+  const ul = el('ul', {class:'ws-list'});
+  [['Duplicate page', () => { const c = U.clone(pg); c.id = 'pg_' + U.uid(); c.title = pg.title + ' (copy)'; S.profile.pages.splice(i + 1, 0, c); addPage(c); }],
+   ['Delete page', async () => { if (S.profile.pages.length < 2) return toast('A profile needs at least one page'); if (await confirmBox('Delete page', `Delete “${esc(U.text(pg.title))}”?`, 'Delete', true)) { S.profile.pages.splice(i, 1); if (S.page.id === id) S.page = S.profile.pages[Math.max(0, i - 1)]; S.profile.activePageId = S.page.id; markDirty(); renderAll(); } }]
+  ].forEach(([l, fn]) => { const li = el('li', {tabindex:'0'}, esc(l)); li.onclick = () => { closeLayer(); fn(); }; ul.appendChild(li); });
+  sheet(U.text(pg.title), ul, anchor);
+}
+function addMenu(anchor) {
+  const btns = $$('#ws-article .ws-add').filter(b => b.offsetParent !== null);
+  const seen = new Set(), ul = el('ul', {class:'ws-list'});
+  btns.forEach(b => { const k = b.textContent.trim() + '|' + (b.dataset.add || b.dataset.toggle || ''); if (seen.has(k) || seen.size > 14) return; seen.add(k); const li = el('li', {tabindex:'0'}, esc(b.textContent.trim())); li.onclick = () => { closeLayer(); b.click(); }; ul.appendChild(li); });
+  const li = el('li', {tabindex:'0'}, '+ New page'); li.onclick = () => { closeLayer(); newPageDialog(); }; ul.appendChild(li);
+  sheet('Add', ul, anchor, {sheet:true});
+}
+
+/* =================== chrome wiring =================== */
+function placePersonal() {
+  const tools = $('#ws-personal'), mob = U.isMobile();
+  const target = mob ? $('.vside-mobtools') : $('.vh-logo').parentNode;
+  if (mob && tools.parentNode !== target) target.appendChild(tools);
+  if (!mob && tools.parentNode !== $('.vh')) $('.vh').appendChild(tools);
+  $('#ws-thumb').hidden = !(S.mode === 'edit' && mob);
+}
+function wire() {
+  $('#ws-country').innerHTML = Object.entries(WS.countries).map(([k, c]) => `<option value="${k}"${c.ready ? '' : ' disabled'}>${esc(c.name)}${c.ready ? '' : ' (Coming soon)'}</option>`).join('');
+  $('#ws-country').onchange = e => { if (!WS.countries[e.target.value].ready) { e.target.value = 'AU'; toast('Coming soon'); } };
+  $('#ws-burger').onclick = () => { if (U.isMobile()) document.body.classList.toggle('ws-drawer'); else document.body.classList.toggle('ws-noside'); $('#ws-burger').setAttribute('aria-expanded', String(document.body.classList.contains('ws-drawer') || !document.body.classList.contains('ws-noside'))); };
+  $('#ws-scrim').onclick = $('#ws-side-close').onclick = () => document.body.classList.remove('ws-drawer');
+  $('#ws-home').onclick = e => { e.preventDefault(); const c = S.profile.pages.find(p => p.type === 'country') || S.profile.pages[0]; goPage(c.id); };
+  $('#ws-nav').onclick = e => { const a = e.target.closest('[data-page]'); if (!a) return; e.preventDefault(); goPage(a.dataset.page); };
+  $('#ws-nav').oncontextmenu = e => { const a = e.target.closest('[data-page]'); if (!a) return; e.preventDefault(); pageMenu(a.dataset.page, a); };
+  let lp; $('#ws-nav').addEventListener('touchstart', e => { const a = e.target.closest('[data-page]'); if (!a) return; lp = setTimeout(() => { lp = 'done'; pageMenu(a.dataset.page, a); }, 550); }, {passive:true});
+  $('#ws-nav').addEventListener('touchend', e => { if (lp === 'done') { e.preventDefault(); } clearTimeout(lp); lp = null; });
+  $('#ws-newpage').onclick = () => { document.body.classList.remove('ws-drawer'); newPageDialog(); };
+  $('#ws-profile-btn').onclick = e => profileMenu(e.currentTarget);
+  $('#ws-undo').onclick = undo; $('#ws-redo').onclick = redo; $('#ws-t-undo').onclick = undo; $('#ws-t-redo').onclick = redo;
+  $('#ws-t-add').onclick = e => addMenu(e.currentTarget);
+  $('#ws-thumb-x').onclick = () => { const t = $('#ws-thumb'); t.classList.toggle('collapsed'); $('#ws-thumb-x').textContent = t.classList.contains('collapsed') ? '▴' : '▾'; };
+  document.addEventListener('click', e => { const m = e.target.closest('[data-mode]'); if (m && !m.closest('#ws-article')) { setMode(m.dataset.mode); if (m.dataset.mode === 'read') toast('Read mode — clean screenshot view', 1600); } const a = e.target.closest('[data-act]'); if (a) { if (a.dataset.act === 'import') openGrab(); else exportDialog(); } });
+  $('#ws-variant').onchange = e => { const v = e.target.value; commit(pg => { pg.variant = v; if (pg.type === 'byelection' && v === 'super' && !pg.data.contests) pg.data.contests = [WS.tplNew.contest(), WS.tplNew.contest()]; if (pg.type === 'byelection' && v !== 'super' && !pg.data.candidates) Object.assign(pg.data, WS.registry.get('AU', 'byelection').create(ctx(), {variant:v}).data); if (pg.type === 'pmlist' && v === 'premier' && !pg.data.state) pg.data.state = 'NSW'; }); };
+  $('#ws-grab-form').onsubmit = e => { e.preventDefault(); grabSearch(); };
+  $('#ws-grab-x').onclick = () => { $('#ws-grab').hidden = true; };
+  $('#ws-grab-res').onclick = e => { const li = e.target.closest('[data-t]'); if (li) grabArticle(li.dataset.t); };
+  $('#ws-search').onsubmit = e => { e.preventDefault(); const q = $('#ws-search-in').value.trim(); $('#ws-search').classList.remove('open'); openGrab(q); };
+  $('#ws-search svg').onclick = () => { if (U.isMobile()) { $('#ws-search').classList.toggle('open'); if ($('#ws-search').classList.contains('open')) $('#ws-search-in').focus(); } else $('#ws-search').requestSubmit(); };
+  matchMedia(`(max-width:${WS.config.MOBILE_BP - 0.02}px)`).addEventListener('change', () => { document.body.classList.remove('ws-drawer'); placePersonal(); });
+  window.addEventListener('resize', U.debounce(() => { if (S.sel) { const n = findItem(S.sel); if (n) placeBar(n); } }, 100));
+}
+function goPage(id) {
+  const pg = S.profile.pages.find(p => p.id === id); if (!pg) return;
+  S.page = pg; S.profile.activePageId = id; S.sel = null; hideItemBar(); markDirty();
+  document.body.classList.remove('ws-drawer'); renderAll(); window.scrollTo(0, 0);
+}
+
+/* =================== boot =================== */
+async function boot() {
+  wire();
+  let list = await WS.profiles.list();
+  if (!list.length) { await WS.profiles.create('AU', 'IRL Baseline (2026)', true); list = await WS.profiles.list(); }
+  const last = await WS.store.get('kv', 'activeProfile');
+  const p = list.find(x => x.id === last) || list[0];
+  $('#ws-boot').remove(); $('#ws-app').hidden = false;
+  await switchProfile(p.id);
+  placePersonal(); setMode('read');
+  saveEl().textContent = (await WS.store.persistent()) ? 'Saved' : 'Session only';
+  const hm = location.hash.match(/edit/); if (hm) setMode('edit');
+}
+boot().catch(e => { console.error(e); const b = $('#ws-boot'); if (b) b.textContent = 'Could not start: ' + e.message; });
+})();

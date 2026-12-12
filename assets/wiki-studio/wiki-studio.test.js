@@ -1,0 +1,82 @@
+// Hidden Wiki Studio: dataset integrity, parity with the main site, and isolation checks.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const ROOT = path.join(__dirname, '..', '..');
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+
+const ctx = {window:{}};
+vm.createContext(ctx);
+vm.runInContext(read('assets/wiki-studio/australia-irl-data.js'), ctx);
+const AU = ctx.window.WS_AU;
+
+test('IRL PM list: 31 prime ministers, 37 terms, Barton to Albanese', () => {
+  assert.equal(AU.pmList.length, 37);
+  assert.equal(new Set(AU.pmList.map(r => r.name)).size, 31);
+  assert.equal(AU.pmList[0].name, 'Edmund Barton');
+  assert.equal(AU.pmList.at(-1).name, 'Anthony Albanese');
+  assert.equal(AU.pmList.at(-1).end, '');
+});
+
+test('IRL deputy PMs: 19 people, McEwen to Marles, none before 1968', () => {
+  const d = AU.pmList.flatMap(r => r.dpms.map(x => x.name));
+  assert.equal(new Set(d).size, 19);
+  assert.equal(d[0], 'John McEwen');
+  assert.equal(d.at(-1), 'Richard Marles');
+  AU.pmList.filter(r => r.start < '1968').forEach(r => assert.equal(r.dpmStatus, 'none', r.name));
+});
+
+test('terms are contiguous', () => {
+  for (let i = 1; i < AU.pmList.length; i++) {
+    const gap = (Date.parse(AU.pmList[i].start) - Date.parse(AU.pmList[i - 1].end)) / 864e5;
+    assert.ok(gap >= 0 && gap <= 1, `${AU.pmList[i - 1].name} -> ${AU.pmList[i].name}`);
+  }
+});
+
+test('party colours match the main site PM list palette (assets/js/pm-list.js COL)', () => {
+  const src = read('assets/js/pm-list.js');
+  const col = vm.runInNewContext('(' + src.match(/const COL=(\{[^;]*\});/)[1] + ')');
+  const pairs = {alp:'alp', nat:'nat', lnp:'lnp', grn:'grn', onp:'on', ind:'ind', csa:'csa', kap:'kap', xen:'xen', dem:'dem', dlp:'dlp', uap:'uap', natp:'natp'};
+  Object.entries(pairs).forEach(([k, c]) => assert.equal(AU.parties[k].color.toLowerCase(), col[c].toLowerCase(), k));
+  assert.equal(AU.parties.lib.color.toLowerCase(), col[1].toLowerCase());
+});
+
+test('party stub icons and state flags exist in the site assets', () => {
+  Object.values(AU.parties).forEach(p => { if (p.icon) assert.ok(fs.existsSync(path.join(ROOT, 'assets/img/party-icons', p.icon + '.png')), p.icon); });
+  Object.values(AU.states).forEach(s => assert.ok(fs.existsSync(path.join(ROOT, s.flag)), s.flag));
+});
+
+test('portraits use Wikipedia lead images with an existing local fallback', () => {
+  const refs = AU.pmList.flatMap(r => [r.img, ...r.dpms.map(d => d.img)]);
+  refs.forEach(r => {
+    assert.match(r, /^wp:/);
+    const fb = r.split('|')[1];
+    if (fb) assert.ok(fs.existsSync(path.join(ROOT, fb)), fb);
+  });
+});
+
+test('Farrer preset matches the main site FARRER_BYE figures', () => {
+  const app = read('assets/js/app.js');
+  const f = AU.presets.farrer2026;
+  f.candidates.forEach(c => assert.ok(app.includes(`name:'${c.name}'`) && app.includes(`vote:${c.votes.replace(/,/g, '')}`), c.name));
+});
+
+test('2025 preset seats sum to 150', () => {
+  const p = AU.presets.federal2025;
+  const n = p.candidates.reduce((a, c) => a + c.seatsWon, 0) + p.others.reduce((a, o) => a + o.seats, 0);
+  assert.equal(n, 150);
+});
+
+test('studio page is hidden and isolated', () => {
+  const html = read('wiki-studio.html');
+  assert.match(html, /<meta name="robots" content="noindex, nofollow/);
+  assert.ok(!/assets\/css\/site\.css|assets\/js\/chrome\.js/.test(html), 'must not load main-site chrome');
+  fs.readdirSync(ROOT).filter(f => f.endsWith('.html') && f !== 'wiki-studio.html').forEach(f => assert.ok(!read(f).includes('wiki-studio'), `${f} must not link the studio`));
+});
+
+test('delete secret is stored only as a SHA-256 hash', () => {
+  const core = read('assets/wiki-studio/studio-core.js');
+  assert.match(core, /DELETE_SECRET_HASH: '[0-9a-f]{64}'/);
+});
