@@ -89,9 +89,10 @@ const sandboxEdits = (() => {
     DATA.dfac.forEach((f,i)=>add('df_'+i,['dfac',i],f.n,'demo'));
     for(const k of Object.keys(CONT)) add('ct_'+k,['cont',k],((P.find(p=>p.ab===k)||{}).n||k)+' seats contested','coal');
     SSL.forEach(k=>add('ss_'+k,['senD',SK.indexOf(k)],k+' Senate swing','sen'));
-    for(const [id,k] of [['pfOn','onCoa'],['pfGrn','grnAlp'],['pfInd','indAlp'],['pfLg','lg'],['pfMin','minorOn']]) add(id,['pf',k],$(id).labels[0].firstChild.textContent.trim(),'pref');
-    for(const [id,k] of [['peOn','on'],['peGrn','grn'],['peInd','ind']]) add(id,['pErr',k],$(id).labels[0].firstChild.textContent.trim(),'unc');
-    for(const [id,key,group] of [['coa','coaON','pref'],['split','split','coal'],['regf','regf','pref'],['dd','dd','sen'],['mrp','mrpW','mod'],['err','err','unc'],['lsd','localSd','unc'],['afpK','afpK','prim'],['senK','senK','sen'],['lateK','lateK','mod'],['big','big','unc'],['trials','trials','mod'],['dpre','dpre','demo'],['preset','preset','']]) add(id,[key],$(id).labels[0].firstChild.textContent.trim(),group);
+    const lbl=id=>{const l=$(id).labels[0],s=l.querySelector('.sbx-lbl');return (s?s.textContent:l.firstChild.textContent).trim();};
+    for(const [id,k] of [['pfOn','onCoa'],['pfGrn','grnAlp'],['pfInd','indAlp'],['pfLg','lg'],['pfMin','minorOn']]) add(id,['pf',k],lbl(id),'pref');
+    for(const [id,k] of [['peOn','on'],['peGrn','grn'],['peInd','ind']]) add(id,['pErr',k],lbl(id),'unc');
+    for(const [id,key,group] of [['coa','coaON','pref'],['split','split','coal'],['regf','regf','pref'],['dd','dd','sen'],['mrp','mrpW','mod'],['err','err','unc'],['lsd','localSd','unc'],['afpK','afpK','prim'],['senK','senK','sen'],['lateK','lateK','mod'],['big','big','unc'],['trials','trials','mod'],['dpre','dpre','demo'],['preset','preset','']]) add(id,[key],lbl(id),group);
     for(let i=0;i<2;i++) for(const [prefix,key,label] of [['df','f','measure'],['dp','party','party'],['da','amt','points']]) add(prefix+i,['demo',i,key],`Rule ${i+1} ${label}`,'demo');
     for(const x of SPEC.filter(x=>x.k==='h')) add(null,['spec',x.n],x.n+' candidacy','cand');
     for(const seat of new Set(SPEC.filter(x=>x.k!=='h').map(x=>x.s))) add(null,['cand',seat],seat+' candidate','cand');

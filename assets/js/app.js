@@ -61,7 +61,7 @@ const cgFor=s=>!SPLIT?DATA.colG:(s.nr&&s.st==='QLD'?CGQ:CGS);
 const CSAI=P.findIndex(g=>g.ab==='CSA');
 function applyCind(on){CIND_ON=!!on;const k=P.findIndex(g=>g.ab==='CSA'),n=Object.keys(CINDS).length;DATA.current[k]=CUR0[k]+(on?n:0);DATA.current[4]=CUR0[4]-(on?n:0);}
 function applyName(k){const n=CNAMES[k]||CNAMES[0];P[CSAI].n=n[0];P[CSAI].full=n[1];const sg=S2.groups.find(g=>g.k==='CSA');if(sg)sg.n=n[0];
-  const sl=document.querySelector('label[for="s'+CSAI+'"] span');if(sl&&sl.firstChild)sl.firstChild.textContent=n[0]+' ';}
+  const sl=document.querySelector('label[for="s'+CSAI+'"] .sbx-lbl');if(sl)sl.textContent=n[0];}
 function applySplit(on){
   SPLIT=!!on;
   P[1].n=on?'Liberal':P1.n; P[1].full=on?'Liberal Party of Australia':P1.full;
@@ -70,7 +70,7 @@ function applySplit(on){
   if(on){DATA.last[1]=DATA.split.last[0];DATA.last[NATI]=DATA.split.last[1];DATA.current[1]=DATA.split.cur[0];DATA.current[NATI]=DATA.split.cur[1];
     let l=0,n=0;D.seats.forEach(s=>{const g=cgFor(s);s.b.forEach((v,j)=>{if(g[j]===1)l+=v*s.fv;else if(g[j]===NATI)n+=v*s.fv;});});
     DATA.prim25[NATI]=PRIM25[1]*n/(l+n); DATA.prim25[1]=PRIM25[1]*l/(l+n);}
-  {const l1=document.querySelector('label[for="s1"] span');if(l1)l1.firstChild.textContent=on?'Liberal':'Coalition';
+  {const l1=document.querySelector('label[for="s1"] .sbx-lbl');if(l1)l1.textContent=on?'Liberal':'Coalition';
    const d1=$('s1')&&$('s1').closest('.ctl').querySelector('.desc');if(d1)d1.textContent=on?'Moves the Liberal vote only (Liberal and LNP members in the Liberal party room). The Nationals have their own slider while the Coalition is split.':DESC.s1;
    const sn=$('s'+NATI);if(sn){sn.closest('.ctl').hidden=!on;}}
   const ol=document.querySelector('.odd.coa .l'); if(ol) ol.textContent=on?'Liberal + National majority':'Coalition majority';
@@ -80,7 +80,7 @@ function applyLaborSplit(on){
   document.documentElement.classList.toggle('labor-split',on);
   ORD.splice(0,ORD.length,...(on?window.LABOR_SPLIT.adjacent(ORD0):ORD0));
   document.querySelectorAll('#sandbox input[type="range"]').forEach(input=>{delete input.dataset.rc;});
-  const label=document.querySelector('label[for="s0"] span');if(label&&label.firstChild)label.firstChild.textContent=P[0].n+' ';
+  const label=document.querySelector('label[for="s0"] .sbx-lbl');if(label)label.textContent=P[0].n;
   const dl=$('s'+DLPI);if(dl)dl.closest('.ctl').hidden=!on;
   document.querySelectorAll('select option').forEach(option=>{
     if(option.value===String(DLPI)&&option.textContent==='Democratic Labor'){
@@ -305,7 +305,7 @@ const nf=v=>(+v).toLocaleString('en-AU');
 DATA.leaders.forEach(l=>{if(l.seat)l.seat=l.seat.replace(/\((NSW|VIC|QLD|WA|SA|TAS|ACT|NT)\)/,(m,s)=>'('+stN(s)+')');});
 const bandOf=m=>m<6?'Marginal':m<10?'Fairly safe':'Safe';
 // ---- controls
-{const mj=document.createElement('div');mj.className='stack';const mn=document.createElement('details');mn.className='sub';const mnN=MINOR.filter(j=>DATA.prim25[j]>0).length;mn.innerHTML=`<summary>Minor Parties (${mnN}) <em class="chg" data-g="minor"></em></summary><div class="stack"></div>`;
+{const mj=document.createElement('div');mj.className='stack';const mn=document.createElement('details');mn.className='sub';const mnN=MINOR.filter(j=>DATA.prim25[j]>0).length;mn.innerHTML=`<summary><svg class="ic sbx-sub-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Minor Parties (${mnN})</span> <em class="chg" data-g="minor"></em></summary><div class="stack"></div>`;
  const mSt=mn.querySelector('.stack'),mbtn=document.createElement('button');mbtn.type='button';mbtn.className='ghost sbx-micro-btn';mn.appendChild(mbtn);
  let showAllMinor=false;
  $('sliders').append(mj,mn);
@@ -313,17 +313,17 @@ const bandOf=m=>m<6?'Marginal':m<10?'Fairly safe':'Safe';
  [0,DLPI,1,NATI,2,3,4,...MINOR.filter(j=>j!==DLPI&&DATA.prim25[j]>0)].forEach(i=>{const big=i<5||i===NATI||i===DLPI, v25=DATA.prim25[i]*100, lo=big?-20:-Math.max(0.1,Math.round(v25*2)/2), hi=big?20:20;
   const d=document.createElement('div');d.className='ctl';if(i===DLPI){d.dataset.laborSplitOnly='';d.hidden=true;}
   if(!big&&v25<0.35&&!TOP_MIN.has(P[i].ab)){d.dataset.micro='1';d.dataset.pi=String(i);}
-  d.innerHTML=`<label for="s${i}"><span>${P[i].n}${big?'':` <span class="v25">${v25<0.01?'<0.01':v25.toFixed(v25<1?2:1)}% in 2025</span>`}</span> <output id="s${i}o"></output></label><input id="s${i}" type="range" min="${lo}" max="${hi}" step="${big?0.5:0.1}">`;
+  d.innerHTML=`<label for="s${i}"><span class="sbx-pnm"><i class="sbx-psw" style="background:var(--${P[i].k})" aria-hidden="true"></i><span class="sbx-lbl">${P[i].n}</span>${big?'':` <span class="v25">${v25<0.01?'<0.01':v25.toFixed(v25<1?2:1)}% in 2025</span>`}</span> <output id="s${i}o"></output></label><input id="s${i}" type="range" min="${lo}" max="${hi}" step="${big?0.5:0.1}">`;
   (big?mj:mSt).appendChild(d);
   if(P[i].ab==='AFP'&&$('afpK-ctl'))mSt.appendChild($('afpK-ctl'));
   d.querySelector('input').addEventListener('input',e=>{S.d[i]=+e.target.value;sync();schedule();});
   if(CONT[P[i].ab]){const c=CONT[P[i].ab],x=document.createElement('div');x.className='contest';x.style.marginTop='0';
-    x.innerHTML=`<label for="ct_${P[i].ab}">${P[i].ab==='IND'?'Community independents':P[i].n} seats contested</label><select id="ct_${P[i].ab}">${c.opts.map((o,k)=>`<option value="${k}">${o}</option>`).join('')}</select>`;
-    const wrap=document.createElement('div');wrap.className='ctl';if(P[i].ab==='NAT')wrap.id='nat-cont-ctl';wrap.appendChild(x);
+    x.innerHTML=`<label for="ct_${P[i].ab}"><span class="ev-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3" style="fill:var(--${P[i].k});stroke:none"/></svg></span><span>${P[i].ab==='IND'?'Community independents':P[i].n} seats contested</span></label><select id="ct_${P[i].ab}">${c.opts.map((o,k)=>`<option value="${k}">${o}</option>`).join('')}</select>`;
+    const wrap=document.createElement('div');wrap.className='ctl evctl';if(P[i].ab==='NAT')wrap.id='nat-cont-ctl';wrap.appendChild(x);
     if(P[i].ab==='NAT'){const note=document.createElement('p');note.className='desc';note.textContent='Runs in non-Coalition seats in the chosen area, or against the Liberals across all those seats when the Coalition is split.';wrap.appendChild(note);}
     ($('coalopts')||mj).appendChild(wrap);
     x.querySelector('select').addEventListener('change',e=>{S.cont[P[i].ab]=+e.target.value;sync();schedule();});}});
- const syncMinorVis=()=>{const micro=[...mn.querySelectorAll('.ctl[data-micro="1"]')];micro.forEach(c=>{const idx=+c.dataset.pi;c.classList.toggle('sbx-minor-micro',!showAllMinor&&!(S.d&&S.d[idx]));});mbtn.hidden=!micro.length;mbtn.textContent=showAllMinor?'Show top minor parties only':`Show all ${mnN} minor parties (+${micro.length} micro)`;};
+ const syncMinorVis=()=>{const micro=[...mn.querySelectorAll('.ctl[data-micro="1"]')];micro.forEach(c=>{const idx=+c.dataset.pi;c.classList.toggle('sbx-minor-micro',!showAllMinor&&!(S.d&&S.d[idx]));});mbtn.hidden=!micro.length;mbtn.textContent=showAllMinor?'− Show top minor parties only':`+ Show all ${mnN} minor parties (+${micro.length} micro)`;};
  window.__syncMinorVis=syncMinorVis;
  mbtn.addEventListener('click',()=>{showAllMinor=!showAllMinor;syncMinorVis();});
  syncMinorVis();}
@@ -551,8 +551,8 @@ const ldrChg=l=>{if(l.sel)return '(current)';const N=['Labor','Coalition','Green
   if(l.dg){const e=Object.entries(l.dg).map(([ab,v])=>`${P[GI(ab)].n} ${v>0?'+':'−'}${Math.abs(v).toFixed(2)}`);if(l.sen)Object.entries(l.sen).forEach(([st,v])=>e.push(`${stN(st)} Senate ${Math.round(v*100)}%`));l.d.forEach((v,k)=>{if(Math.abs(v)>=0.05)e.push(`${N[k]} ${v>0?'+':'−'}${Math.abs(v).toFixed(1)}`);});return '('+e.join(', ')+')';}
   const ch=l.d.map((v,k)=>[v,k]).filter(x=>Math.abs(x[0])>=0.05).sort((a,b)=>(b[1]===own)-(a[1]===own)||Math.abs(b[0])-Math.abs(a[0])).slice(0,2);
   return ch.length?'('+ch.map(([v,k])=>`${N[k]} ${v>0?'+':'−'}${Math.abs(v).toFixed(1)}`).join(', ')+')':'(no change)';};
-{const d=document.createElement('div');d.className='ctl';d.innerHTML=`<label for="cname">Community Strong: party name</label><select id="cname">${CNAMES.map((n,k)=>`<option value="${k}">${n[1]}${k?'':' (current)'}</option>`).join('')}</select>`;
-  const d2=document.createElement('div');d2.className='ctl';d2.innerHTML=`<label for="cind">Community independents</label><select id="cind"><option value="0">Stay independent (current)</option><option value="1">Join Community Strong: Ryan, Scamps, Chaney, Haines, Boele</option></select>`;
+{const d=document.createElement('div');d.className='ctl evctl';d.innerHTML=`<label for="cname"><span class="ev-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h11l5 5-5 5H4V7z"/><circle cx="9" cy="12" r="1.4" class="f"/></svg></span><span class="sbx-lbl">Community Strong: party name</span></label><select id="cname">${CNAMES.map((n,k)=>`<option value="${k}">${n[1]}${k?'':' (current)'}</option>`).join('')}</select>`;
+  const d2=document.createElement('div');d2.className='ctl evctl';d2.innerHTML=`<label for="cind"><span class="ev-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="2.6"/><circle cx="16" cy="9" r="2.2"/><path d="M4 19c0-3 2.2-5.2 5-5.2S14 16 14 19M13.6 14.5c2.8-.8 6 .8 6 4.5"/></svg></span><span class="sbx-lbl">Community independents</span></label><select id="cind"><option value="0">Stay independent (current)</option><option value="1">Join Community Strong: Ryan, Scamps, Chaney, Haines, Boele</option></select>`;
   const csaCtl=$('ct_CSA')&&$('ct_CSA').closest('.ctl');
   if(csaCtl)csaCtl.after(d,d2);else($('coalopts')||$('leaders')).append(d,d2);
   d.querySelector('select').addEventListener('change',e=>{S.cname=+e.target.value;sync();schedule();});
@@ -705,9 +705,12 @@ const DFD={muslim:['Seats with large Muslim communities move further towards Lab
   sec:['More religious seats (often multicultural suburbs) move further to Labor; secular seats to the Greens, Coalition and independents.','Religious seats swing away from Labor.'],
   hard:['Seats with high unemployment and rental stress move further to Labor; comfortable seats to the Coalition.','Struggling seats swing away from Labor, mainly to One Nation and the Coalition.'],
   fam:['Family-heavy suburbs (couples with children) move further to Labor; seats with fewer families to the Coalition, independents and One Nation.','Family suburbs swing away from Labor.']};
-{const DFGRPS=[['Economy & Housing',['mort','rent','rich','hard','flats','fam']],['Community & Society',['edu','age','sec','multi','muslim','chinese','sasia','first']],['Workforce & Regions',['rural','tradie','mining','bluec','pubserv']]];
+{const DFGRPS=[
+   ['Economy & Housing',['mort','rent','rich','hard','flats','fam'],'<path d="M4 11l8-7 8 7v9H4z"/><path d="M9.5 20v-6h5v6"/>'],
+   ['Community & Society',['edu','age','sec','multi','muslim','chinese','sasia','first'],'<circle cx="9" cy="8" r="2.6"/><circle cx="16" cy="9" r="2.2"/><path d="M4 19c0-3 2.2-5.2 5-5.2S14 16 14 19M13.6 14.5c2.8-.8 6 .8 6 4.5"/>'],
+   ['Workforce & Regions',['rural','tradie','mining','bluec','pubserv'],'<rect x="3" y="7" width="18" height="13" rx="1"/><path d="M8 7V4.5h8V7M3 13h18"/>']];
  const dfHosts={};
- DFGRPS.forEach(([title,keys])=>{const box=document.createElement('details');box.className='sub';box.innerHTML=`<summary>${title} (${keys.length})</summary><div class="stack"></div>`;$('dfacs').appendChild(box);const st=box.querySelector('.stack');keys.forEach(k=>dfHosts[k]=st);});
+ DFGRPS.forEach(([title,keys,ic])=>{const box=document.createElement('details');box.className='sub';box.innerHTML=`<summary><svg class="ic sbx-sub-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ic}</svg><span>${title} (${keys.length})</span></summary><div class="stack"></div>`;$('dfacs').appendChild(box);const st=box.querySelector('.stack');keys.forEach(k=>dfHosts[k]=st);});
  DATA.dfac.forEach((f,k)=>{const d=document.createElement('div');d.className='ctl';
    d.innerHTML=`<label for="df_${k}"><span>${f.n}</span> <output id="df_${k}o"></output></label><input id="df_${k}" type="range" min="-5" max="5" step="0.5"><p class="desc"><b>+</b> ${DFD[f.k][0]} <b>−</b> ${DFD[f.k][1]}</p><p class="desc dfx" id="df_${k}x"></p>`;
    (dfHosts[f.k]||$('dfacs')).appendChild(d);d.querySelector('input').addEventListener('input',e=>{S.dfac[k]=+e.target.value;sync();schedule();dfPreview();});});}
@@ -716,7 +719,7 @@ const SCOL={JLN:'#c2185b',POC:'var(--ind)',AV:'#5c6bc0',SPP:'#2e7d32',INDO:'var(
 const scol=g=>S2.groups[g].h>=0?col(S2.groups[g].h):(SCOL[S2.groups[g].k]||'var(--empty)');
 const SSL=['ALP','COA','GRN','ON','JLN','POC','HMP','AFP','FFP','AV'];
 SSL.forEach(k=>{const g=SK.indexOf(k),d=document.createElement('div');d.className='ctl';const st=k==='POC'?' (ACT)':k==='JLN'?' (strongest in Tas)':'';
-  d.innerHTML=`<label for="ss_${k}"><span>${S2.groups[g].n}${st}</span> <output id="ss_${k}o"></output></label><input id="ss_${k}" type="range" min="-10" max="10" step="0.5">`;
+  d.innerHTML=`<label for="ss_${k}"><span class="sbx-pnm"><i class="sbx-psw" style="background:${scol(g)}" aria-hidden="true"></i><span>${S2.groups[g].n}${st}</span></span> <output id="ss_${k}o"></output></label><input id="ss_${k}" type="range" min="-10" max="10" step="0.5">`;
   $('sensliders').appendChild(d);d.querySelector('input').addEventListener('input',e=>{const v=+e.target.value;if(v)S.senD[g]=v;else delete S.senD[g];sync();schedule();});});
 $('dd').addEventListener('change',e=>{S.dd=+e.target.value;sync();schedule();});
 $('dpre').innerHTML=Object.keys(DP).map(k=>`<option>${k}</option>`).join('');
@@ -764,7 +767,7 @@ function sync(){
   if(isLaborSplit()){for(const [party,right,fallback] of [['Labor',false,'Anthony Albanese'],['DemocraticLabor',true,'Richard Marles']]){const pool=window.LABOR_SPLIT.leaderPool(DATA,FAC,right).filter(l=>!ldOut(l));if(!pool.some(l=>l.name===S.ldr[party]))S.ldr[party]=fallback;}}
 
   if($('s'+DLPI))$('s'+DLPI).closest('.ctl').hidden=!isLaborSplit();
-  const laborLabel=document.querySelector('label[for="s0"] span');if(laborLabel)laborLabel.textContent=isLaborSplit()?'Labor':'Labor';
+  const laborLabel=document.querySelector('label[for="s0"] .sbx-lbl');if(laborLabel)laborLabel.textContent=isLaborSplit()?'Labor':'Labor';
   $('labor-split-preferences').hidden=!isLaborSplit();
   for(const [key] of SPLIT_PREF_CONTROLS){const value=S.pf[key]??window.LABOR_SPLIT.preferenceDefaults[key];$('pf_'+key).value=value;$('pf_'+key+'O').textContent=Math.round(value*100)+'%';}
   $('pfReset').textContent=isLaborSplit()?'Reset preference flows':'Reset preferences to 2025 flows';
@@ -4084,13 +4087,14 @@ sandboxEdits.init(); sync(); go();
     tab.setAttribute('aria-label',o?'Close the sandbox':'Open the sandbox');inn.inert=!o;scrim.hidden=!o||mq.matches;document.body.classList.toggle('sbx-docked',o&&mq.matches);
     if(o&&window.__syncSbx)window.__syncSbx();
     if(save)try{localStorage.setItem('sbxOpen',o?'1':'0');}catch(e){}};
-  {const tbtns=[...sb.querySelectorAll('[data-sbxtab]')],panes=[...sb.querySelectorAll('[data-sbxpane]')],srch=$('sbx-search'),chgBtn=$('sbx-changed-only'),emptyEl=$('sbx-empty');
+  {const tbtns=[...sb.querySelectorAll('[data-sbxtab]')],panes=[...sb.querySelectorAll('[data-sbxpane]')],srch=$('sbx-search'),clrBtn=$('sbx-search-clear'),chgBtn=$('sbx-changed-only'),emptyEl=$('sbx-empty');
    let savedOpen=new WeakMap(),activeTab='votes',chgOnly=false,wasFilt=false;
    try{const st=localStorage.getItem('sbxTab');if(st&&panes.some(p=>p.dataset.sbxpane===st))activeTab=st;}catch(e){}
    const applyTab=(k,focus)=>{activeTab=k;tbtns.forEach(b=>{const on=b.dataset.sbxtab===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1;});if(!wasFilt)panes.forEach(p=>{p.hidden=p.dataset.sbxpane!==k;});if(focus){const b=tbtns.find(x=>x.dataset.sbxtab===k);if(b)b.focus();}try{localStorage.setItem('sbxTab',k);}catch(e){}};
    const refreshFilter=()=>{
     if(chgBtn&&chgBtn.hidden)chgOnly=false;
-    const q=(srch?srch.value:'').trim().toLowerCase(),filt=!!(q||chgOnly);
+    const raw=srch?srch.value:'',q=raw.trim().toLowerCase(),filt=!!(q||chgOnly);
+    if(clrBtn)clrBtn.hidden=!raw;
     sb.classList.toggle('sbx-filtering',filt);
     if(chgBtn)chgBtn.setAttribute('aria-pressed',chgOnly?'true':'false');
     if(!filt){
@@ -4140,7 +4144,9 @@ sandboxEdits.init(); sync(); go();
     if(n>=0){e.preventDefault();if(wasFilt){if(srch)srch.value='';chgOnly=false;refreshFilter();}applyTab(tbtns[n].dataset.sbxtab,true);}
    });
    if(srch)srch.addEventListener('input',refreshFilter);
+   if(clrBtn)clrBtn.addEventListener('click',()=>{if(srch)srch.value='';refreshFilter();if(srch)srch.focus();});
    if(chgBtn)chgBtn.addEventListener('click',()=>{chgOnly=!chgOnly;refreshFilter();});
+   if(inn)inn.addEventListener('scroll',()=>{sb.classList.toggle('sbx-scrolled',inn.scrollTop>140);},{passive:true});
    sb.querySelectorAll('[data-htvjump]').forEach(a=>a.addEventListener('click',()=>{
     const h=$('h-htv');if(h)h.open=true;
     if(!mq.matches)set(0,1);
@@ -4323,7 +4329,9 @@ window.APP={BASE,D,P,NATI,LP,DATA,phOf,FAC,FACN,HELDBY,HELD,SENATE,phCred:n=>PHC
 // ---- sandbox sliders: a filled track in the party’s colour (from zero for plus/minus sliders) and a value bubble while dragging;
 // event pickers that are switched on are marked
 (()=>{const box=document.getElementById('sandbox');if(!box)return;
-  const pcol=el=>{const m=/^s(\d+)$/.exec(el.id);if(m&&window.APP&&APP.P){try{return getComputedStyle(document.documentElement).getPropertyValue('--'+APP.P[+m[1]].k).trim()||'';}catch(e){}}return '';};
+  const COLM={afpK:'--afp',coa:'--coa',pfOn:'--on',pfGrn:'--grn',pfInd:'--ind',peOn:'--on',peGrn:'--grn',peInd:'--ind',ss_ALP:'--alp',ss_COA:'--coa',ss_GRN:'--grn',ss_ON:'--on',ss_HMP:'--hmp',ss_AFP:'--afp',ss_FFP:'--ffp',ss_POC:'--ind'};
+  const HEXM={ss_JLN:'#c2185b',ss_AV:'#5c6bc0'};
+  const pcol=el=>{const m=/^s(\d+)$/.exec(el.id);if(m&&window.APP&&APP.P)return 'var(--'+APP.P[+m[1]].k+')';const k=COLM[el.id];if(k)return 'var('+k+')';return HEXM[el.id]||'';};
   const sync=el=>{const lo=+el.min,hi=+el.max,v=+el.value,sp=hi-lo||1,p=(v-lo)/sp*100,z=lo<0&&hi>0?(0-lo)/sp*100:0;el.style.setProperty('--a',Math.min(p,z).toFixed(2)+'%');el.style.setProperty('--b',Math.max(p,z).toFixed(2)+'%');if(!el.dataset.rc){const c=pcol(el);el.dataset.rc=c||'-';if(c)el.style.setProperty('--rc',c);}};
   const all=()=>{box.querySelectorAll('input[type=range]').forEach(sync);box.querySelectorAll('.evctl').forEach(d=>{const s=d.querySelector('select');d.classList.toggle('ev-on',!!s&&s.selectedIndex>0);});};
   all();window.__syncSbx=all;

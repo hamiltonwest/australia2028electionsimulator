@@ -315,17 +315,19 @@ async function main() {
           const tVotes = !document.getElementById('sbxp-votes').hidden && !!document.querySelector('#sbxp-votes #afpK');
           const srch = document.getElementById('sbx-search');
           srch.value = 'mining'; srch.dispatchEvent(new Event('input', { bubbles: true }));
-          const tSrch = vis('df_15') && document.getElementById('s0').closest('.ctl').getAttribute('data-filt-hide') === '1';
-          srch.value = ''; srch.dispatchEvent(new Event('input', { bubbles: true }));
-          const tRestore = !document.getElementById('sbxp-votes').hidden && document.getElementById('s0').closest('.ctl').getAttribute('data-filt-hide') !== '1';
+          const clr = document.getElementById('sbx-search-clear');
+          const tSrch = vis('df_15') && !clr.hidden && document.getElementById('s0').closest('.ctl').getAttribute('data-filt-hide') === '1';
+          clr.click();
+          const tRestore = !document.getElementById('sbxp-votes').hidden && clr.hidden && document.getElementById('s0').closest('.ctl').getAttribute('data-filt-hide') !== '1';
           const ct = document.getElementById('ct_NAT');
           ct.value = '1'; ct.dispatchEvent(new Event('change', { bubbles: true }));
           const chgBtn = document.getElementById('sbx-changed-only');
           chgBtn.click();
           const tChg = document.getElementById('sbx-changed-n').textContent.trim() === '1' && vis('ct_NAT') && document.getElementById('s0').closest('.ctl').getAttribute('data-filt-hide') === '1';
           chgBtn.click();
+          const tSwatch = document.querySelector('label[for="s0"] .sbx-psw')?.textContent === '' && document.querySelector('label[for="s0"] .sbx-lbl')?.textContent.trim() === 'Labor';
           document.getElementById('reset').click();
-          window.__sbxTestOk = tParties && tFlows && tModel && tVotes && tSrch && tRestore && tChg;
+          window.__sbxTestOk = tParties && tFlows && tModel && tVotes && tSrch && tRestore && tChg && tSwatch;
         }`,
         afterMs: 400,
         assertExpr: `window.__sbxTestOk === true`
