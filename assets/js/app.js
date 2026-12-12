@@ -305,17 +305,28 @@ const nf=v=>(+v).toLocaleString('en-AU');
 DATA.leaders.forEach(l=>{if(l.seat)l.seat=l.seat.replace(/\((NSW|VIC|QLD|WA|SA|TAS|ACT|NT)\)/,(m,s)=>'('+stN(s)+')');});
 const bandOf=m=>m<6?'Marginal':m<10?'Fairly safe':'Safe';
 // ---- controls
-{const mj=document.createElement('div');mj.className='stack';const mn=document.createElement('details');mn.className='sub';mn.innerHTML=`<summary>Minor Parties (${MINOR.filter(j=>DATA.prim25[j]>0).length}) <em class="chg" data-g="minor"></em></summary><div class="stack"></div>`;
+{const mj=document.createElement('div');mj.className='stack';const mn=document.createElement('details');mn.className='sub';const mnN=MINOR.filter(j=>DATA.prim25[j]>0).length;mn.innerHTML=`<summary>Minor Parties (${mnN}) <em class="chg" data-g="minor"></em></summary><div class="stack"></div>`;
+ const mSt=mn.querySelector('.stack'),mbtn=document.createElement('button');mbtn.type='button';mbtn.className='ghost sbx-micro-btn';mn.appendChild(mbtn);
+ let showAllMinor=false;
  $('sliders').append(mj,mn);
+ const TOP_MIN=new Set(['KAP','XEN','CSA','AUD','AFP','FFP','HMP']);
  [0,DLPI,1,NATI,2,3,4,...MINOR.filter(j=>j!==DLPI&&DATA.prim25[j]>0)].forEach(i=>{const big=i<5||i===NATI||i===DLPI, v25=DATA.prim25[i]*100, lo=big?-20:-Math.max(0.1,Math.round(v25*2)/2), hi=big?20:20;
-  const d=document.createElement('div');d.className='ctl';if(i===DLPI){d.dataset.laborSplitOnly='';d.hidden=true;}d.innerHTML=`<label for="s${i}"><span>${P[i].n}${big?'':` <span class="v25">${v25<0.01?'<0.01':v25.toFixed(v25<1?2:1)}% in 2025</span>`}</span> <output id="s${i}o"></output></label><input id="s${i}" type="range" min="${lo}" max="${hi}" step="${big?0.5:0.1}">`;
-  (big?mj:mn.querySelector('.stack')).appendChild(d);
+  const d=document.createElement('div');d.className='ctl';if(i===DLPI){d.dataset.laborSplitOnly='';d.hidden=true;}
+  if(!big&&v25<0.35&&!TOP_MIN.has(P[i].ab)){d.dataset.micro='1';d.dataset.pi=String(i);}
+  d.innerHTML=`<label for="s${i}"><span>${P[i].n}${big?'':` <span class="v25">${v25<0.01?'<0.01':v25.toFixed(v25<1?2:1)}% in 2025</span>`}</span> <output id="s${i}o"></output></label><input id="s${i}" type="range" min="${lo}" max="${hi}" step="${big?0.5:0.1}">`;
+  (big?mj:mSt).appendChild(d);
+  if(P[i].ab==='AFP'&&$('afpK-ctl'))mSt.appendChild($('afpK-ctl'));
   d.querySelector('input').addEventListener('input',e=>{S.d[i]=+e.target.value;sync();schedule();});
-  if(CONT[P[i].ab]){const c=CONT[P[i].ab],x=document.createElement('div');x.className='contest';
+  if(CONT[P[i].ab]){const c=CONT[P[i].ab],x=document.createElement('div');x.className='contest';x.style.marginTop='0';
     x.innerHTML=`<label for="ct_${P[i].ab}">${P[i].ab==='IND'?'Community independents':P[i].n} seats contested</label><select id="ct_${P[i].ab}">${c.opts.map((o,k)=>`<option value="${k}">${o}</option>`).join('')}</select>`;
-    if(P[i].ab==='NAT'){x.style.marginTop='0';const wrap=document.createElement('div');wrap.className='ctl';wrap.id='nat-cont-ctl';wrap.appendChild(x);const note=document.createElement('p');note.className='desc';note.textContent='Runs in non-Coalition seats in the chosen area, or against the Liberals across all those seats when the Coalition is split.';wrap.appendChild(note);mj.appendChild(wrap);}
-    else d.appendChild(x);
-    x.querySelector('select').addEventListener('change',e=>{S.cont[P[i].ab]=+e.target.value;sync();schedule();});}});}
+    const wrap=document.createElement('div');wrap.className='ctl';if(P[i].ab==='NAT')wrap.id='nat-cont-ctl';wrap.appendChild(x);
+    if(P[i].ab==='NAT'){const note=document.createElement('p');note.className='desc';note.textContent='Runs in non-Coalition seats in the chosen area, or against the Liberals across all those seats when the Coalition is split.';wrap.appendChild(note);}
+    ($('coalopts')||mj).appendChild(wrap);
+    x.querySelector('select').addEventListener('change',e=>{S.cont[P[i].ab]=+e.target.value;sync();schedule();});}});
+ const syncMinorVis=()=>{const micro=[...mn.querySelectorAll('.ctl[data-micro="1"]')];micro.forEach(c=>{const idx=+c.dataset.pi;c.classList.toggle('sbx-minor-micro',!showAllMinor&&!(S.d&&S.d[idx]));});mbtn.hidden=!micro.length;mbtn.textContent=showAllMinor?'Show top minor parties only':`Show all ${mnN} minor parties (+${micro.length} micro)`;};
+ window.__syncMinorVis=syncMinorVis;
+ mbtn.addEventListener('click',()=>{showAllMinor=!showAllMinor;syncMinorVis();});
+ syncMinorVis();}
 const EVIC={Economy:'<path d="M4 18h16M6 15l4-4 3 3 5-6"/><path d="M15 8h3v3"/>',Government:'<path d="M4 19h16M5 10h14M12 4l8 5H4zM7 10v8M12 10v8M17 10v8"/>',Coalition:'<circle cx="9" cy="8" r="2.6"/><circle cx="16" cy="9" r="2.2"/><path d="M4 19c0-3 2.2-5.2 5-5.2S14 16 14 19M13.6 14.5c2.8-.8 6 .8 6 4.5"/>','One Nation':'<path d="M6 20V4M6 5h11l-2 4 2 4H6"/>','Greens and independents':'<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l7-7"/>',Campaign:'<path d="M4 10v4l10 4V6zM14 9h3a3 3 0 0 1 0 6h-3"/>','Outside shock':'<path d="M12 4l9 15H3zM12 10v4M12 16.5v.3"/>','Preference climate':'<path d="M5 11h14v8H5zM8.5 11V5h7v6M10 8l1.3 1.2 2.4-2.6"/>','Polling environment':'<path d="M5 19h14M7 17v-5M11 17V8M15 17v-6M19 17V6"/>','Election timing':'<circle cx="12" cy="13" r="7"/><path d="M12 9v4l3 2M9 3h6"/>'};
 EV.forEach((e,i)=>{const d=document.createElement('div');d.className='ctl evctl';d.innerHTML=`<label for="e${i}"><span class="ev-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${EVIC[e.name]||EVIC.Campaign}</svg></span>${e.name}<em class="ev-on-tag">On</em></label><select id="e${i}">${e.opts.map(o=>`<option>${o}</option>`).join('')}</select>`;$({'Economy':'ev-eco','Outside shock':'ev-eco','Preference climate':'ev-pref','Polling environment':'ev-unc','Election timing':'ev-time'}[e.name]||'ev-pol').appendChild(d);
   d.querySelector('select').addEventListener('change',ev=>{S.ev[e.name]=ev.target.value;if(e.name==='Preference climate')htvApplyScenario(S,ev.target.value);sync();schedule();});});
@@ -542,8 +553,9 @@ const ldrChg=l=>{if(l.sel)return '(current)';const N=['Labor','Coalition','Green
   return ch.length?'('+ch.map(([v,k])=>`${N[k]} ${v>0?'+':'−'}${Math.abs(v).toFixed(1)}`).join(', ')+')':'(no change)';};
 {const d=document.createElement('div');d.className='ctl';d.innerHTML=`<label for="cname">Community Strong: party name</label><select id="cname">${CNAMES.map((n,k)=>`<option value="${k}">${n[1]}${k?'':' (current)'}</option>`).join('')}</select>`;
   const d2=document.createElement('div');d2.className='ctl';d2.innerHTML=`<label for="cind">Community independents</label><select id="cind"><option value="0">Stay independent (current)</option><option value="1">Join Community Strong: Ryan, Scamps, Chaney, Haines, Boele</option></select>`;
-  setTimeout(()=>{const box=document.createElement('details');box.className='sub csaopts';box.innerHTML='<summary>Party Name and Community Independents</summary>';box.appendChild(d);box.appendChild(d2);
-    const li=LP.indexOf('Community Strong'),anchor=$('l'+li)&&$('l'+li).closest('.ctl');if(anchor){const dd=anchor.querySelector('details.ldd');if(dd)dd.appendChild(box);else anchor.after(box);}else $('leaders').appendChild(box);sync();});d.querySelector('select').addEventListener('change',e=>{S.cname=+e.target.value;sync();schedule();});
+  const csaCtl=$('ct_CSA')&&$('ct_CSA').closest('.ctl');
+  if(csaCtl)csaCtl.after(d,d2);else($('coalopts')||$('leaders')).append(d,d2);
+  d.querySelector('select').addEventListener('change',e=>{S.cname=+e.target.value;sync();schedule();});
   d2.querySelector('select').addEventListener('change',e=>{S.cind=+e.target.value;if(!S.cind&&CINDL.includes(S.ldr['Community Strong']))S.ldr['Community Strong']='No formal leader';sync();schedule();});}
 // Scamps, Ryan, Chaney and Haines can only lead Community Strong once they have joined it
 const CINDL=['Monique Ryan'];
@@ -693,9 +705,12 @@ const DFD={muslim:['Seats with large Muslim communities move further towards Lab
   sec:['More religious seats (often multicultural suburbs) move further to Labor; secular seats to the Greens, Coalition and independents.','Religious seats swing away from Labor.'],
   hard:['Seats with high unemployment and rental stress move further to Labor; comfortable seats to the Coalition.','Struggling seats swing away from Labor, mainly to One Nation and the Coalition.'],
   fam:['Family-heavy suburbs (couples with children) move further to Labor; seats with fewer families to the Coalition, independents and One Nation.','Family suburbs swing away from Labor.']};
-DATA.dfac.forEach((f,k)=>{const d=document.createElement('div');d.className='ctl';
-  d.innerHTML=`<label for="df_${k}"><span>${f.n}</span> <output id="df_${k}o"></output></label><input id="df_${k}" type="range" min="-5" max="5" step="0.5"><p class="desc"><b>+</b> ${DFD[f.k][0]} <b>−</b> ${DFD[f.k][1]}</p><p class="desc dfx" id="df_${k}x"></p>`;
-  $('dfacs').appendChild(d);d.querySelector('input').addEventListener('input',e=>{S.dfac[k]=+e.target.value;sync();schedule();dfPreview();});});
+{const DFGRPS=[['Economy & Housing',['mort','rent','rich','hard','flats','fam']],['Community & Society',['edu','age','sec','multi','muslim','chinese','sasia','first']],['Workforce & Regions',['rural','tradie','mining','bluec','pubserv']]];
+ const dfHosts={};
+ DFGRPS.forEach(([title,keys])=>{const box=document.createElement('details');box.className='sub';box.innerHTML=`<summary>${title} (${keys.length})</summary><div class="stack"></div>`;$('dfacs').appendChild(box);const st=box.querySelector('.stack');keys.forEach(k=>dfHosts[k]=st);});
+ DATA.dfac.forEach((f,k)=>{const d=document.createElement('div');d.className='ctl';
+   d.innerHTML=`<label for="df_${k}"><span>${f.n}</span> <output id="df_${k}o"></output></label><input id="df_${k}" type="range" min="-5" max="5" step="0.5"><p class="desc"><b>+</b> ${DFD[f.k][0]} <b>−</b> ${DFD[f.k][1]}</p><p class="desc dfx" id="df_${k}x"></p>`;
+   (dfHosts[f.k]||$('dfacs')).appendChild(d);d.querySelector('input').addEventListener('input',e=>{S.dfac[k]=+e.target.value;sync();schedule();dfPreview();});});}
 const S2=DATA.sen2, SK=S2.groups.map(g=>g.k);
 const SCOL={JLN:'#c2185b',POC:'var(--ind)',AV:'#5c6bc0',SPP:'#2e7d32',INDO:'var(--ind)',UAP:'#f2c200'};
 const scol=g=>S2.groups[g].h>=0?col(S2.groups[g].h):(SCOL[S2.groups[g].k]||'var(--empty)');
@@ -769,22 +784,24 @@ function sync(){
   $('err').value=S.err;$('errO').textContent='×'+S.err.toFixed(1);[['lsd','localSd'],['lateK','lateK'],['senK','senK'],['afpK','afpK']].forEach(([id,k])=>{$(id).value=S[k];$(id+'O').textContent='×'+S[k].toFixed(1);});[['peOn','on'],['peGrn','grn'],['peInd','ind']].forEach(([id,k])=>{const v=(S.pErr||{})[k];$(id).value=v;$(id+'O').textContent='×'+v.toFixed(1);});$('big').value=S.big;$('bigO').textContent=Math.round(S.big*100)+'%';
   $('trials').value=S.trials;$('trialsO').textContent=nf(S.trials);
   const mark=(id,on)=>{const e=$(id);if(e)e.closest('.ctl').classList.toggle('changed',!!on);};
-  const cnt={prim:0,minor:0,ldr:0,ev:0,demo:0,pref:0,unc:0,mod:0,sen:0,cand:0};
+  const cnt={prim:0,minor:0,coal:0,ldr:0,ev:0,demo:0,pref:0,unc:0,mod:0,sen:0,cand:0};
   SPLIT_PREF_CONTROLS.forEach(([key])=>{const changed=isLaborSplit()&&(S.pf[key]??BASE.pf[key])!==BASE.pf[key];mark('pf_'+key,changed);cnt.pref+=!!changed;});
 
   SPEC.forEach((x,k)=>{const e=$('spec'+k);if(!e)return;const on=specOn(x),lk=!!(x.p&&S.ldr[x.p]===x.n);e.checked=on;e.closest('.spec').classList.toggle('changed',on);e.closest('.spec').title=lk?'On because '+x.n+' leads the party. Turning it off restores the current leader.':'';cnt.cand+=on;});
   SSL.forEach(k=>{const g=SK.indexOf(k),v=S.senD[g]||0;$('ss_'+k).closest('.ctl').hidden=k==='POC'&&!!S.pocockCSA;$('ss_'+k).value=v;$('ss_'+k+'o').textContent=(v>0?'+':'')+v.toFixed(1);mark('ss_'+k,v);cnt.sen+=!!v;});
   $('dd').value=S.dd;mark('dd',S.dd);cnt.sen+=!!S.dd;
-  P.forEach((_,i)=>{if(!$('s'+i))return;const c=S.d[i]!==0;mark('s'+i,c);cnt.prim+=c;if(i>=5)cnt.minor+=c;});
-  mark('ct_NAT',!!(S.cont&&S.cont.NAT));
+  P.forEach((_,i)=>{if(!$('s'+i))return;const c=S.d[i]!==0;mark('s'+i,c);cnt.prim+=c;if(MINOR.includes(i)&&i!==DLPI)cnt.minor+=c;});
+  Object.keys(CONT).forEach(ab=>{const c=!!((S.cont||{})[ab]);mark('ct_'+ab,c);cnt.coal+=c;});
+  {const cc=!!S.cname,ic=!!S.cind;mark('cname',cc);mark('cind',ic);cnt.coal+=cc+ic;}
   LP.forEach((p,i)=>{const c=S.ldr[p]!==BASE.ldr[p];mark('l'+i,c);cnt.ldr+=c;});if(isLaborSplit()){const changed=S.ldr.DemocraticLabor!=='Richard Marles';mark('lDlp',changed);cnt.ldr+=changed;}
   const evg={'Economy':'ev','Outside shock':'ev','Preference climate':'pref','Polling environment':'unc','Election timing':'mod'};
   EV.forEach((e,i)=>{const c=S.ev[e.name]!==e.opts[0];mark('e'+i,c);cnt[evg[e.name]||'ev']+=c;});
   DATA.dfac.forEach((f,k)=>{const c=S.dfac[k]!==0;mark('df_'+k,c);cnt.demo+=c;});
   const dc=S.demo.some(r=>r.amt);mark('dpre',dc);[0,1].forEach(i=>mark('da'+i,S.demo[i].amt));cnt.demo+=dc;
-  [['pfOn',S.pf.onCoa!==BASE.pf.onCoa,'pref'],['pfGrn',S.pf.grnAlp!==BASE.pf.grnAlp,'pref'],['pfInd',S.pf.indAlp!==BASE.pf.indAlp,'pref'],['pfLg',S.pf.lg!==BASE.pf.lg,'pref'],['pfMin',S.pf.minorOn!==BASE.pf.minorOn,'pref'],['coa',S.coaON!==BASE.coaON,'pref'],['split',S.split!==BASE.split,'pref'],['err',S.err!==BASE.err,'unc'],['lsd',S.localSd!==BASE.localSd,'unc'],['afpK',S.afpK!==BASE.afpK,'unc'],['senK',S.senK!==BASE.senK,'pref'],['lateK',S.lateK!==BASE.lateK,'mod'],['big',S.big!==BASE.big,'unc'],['mrp',S.mrpW!==BASE.mrpW,'mod'],['trials',S.trials!==BASE.trials,'mod']].forEach(([id,c,g])=>{mark(id,c);cnt[g]+=c;});
+  [['pfOn',S.pf.onCoa!==BASE.pf.onCoa,'pref'],['pfGrn',S.pf.grnAlp!==BASE.pf.grnAlp,'pref'],['pfInd',S.pf.indAlp!==BASE.pf.indAlp,'pref'],['pfLg',S.pf.lg!==BASE.pf.lg,'pref'],['pfMin',S.pf.minorOn!==BASE.pf.minorOn,'pref'],['coa',S.coaON!==BASE.coaON,'pref'],['split',S.split!==BASE.split,'coal'],['err',S.err!==BASE.err,'unc'],['lsd',S.localSd!==BASE.localSd,'unc'],['afpK',S.afpK!==BASE.afpK,'prim'],['senK',S.senK!==BASE.senK,'sen'],['lateK',S.lateK!==BASE.lateK,'mod'],['big',S.big!==BASE.big,'unc'],['mrp',S.mrpW!==BASE.mrpW,'mod'],['trials',S.trials!==BASE.trials,'mod']].forEach(([id,c,g])=>{mark(id,c);cnt[g]+=c;});
   cnt.htv=Object.keys(htvFor()).length;htvRender();
   document.querySelectorAll('.chg').forEach(e=>{const n=cnt[e.dataset.g];e.textContent=n?n+' changed':'';});
+  if(window.__syncMinorVis)window.__syncMinorVis();
   sandboxEdits.refresh();
   if(window.__syncSbx)window.__syncSbx();
 }
@@ -4058,7 +4075,7 @@ $('chk25').addEventListener('click',()=>{$('chk25out').textContent='Running…';
  bar.addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)show(b.dataset.pane);});
  window.showTab=hid=>{const p=document.getElementById('pane-'+hid);if(p){show(p.id);$('deep').scrollIntoView({behavior:'smooth',block:'start'});return true;}return false;};
  ['how','about'].forEach(id=>{const el=$(id);if(el)$('aboutin').appendChild(el);});
- ['g-ev'].forEach(id=>{const d=$(id);if(d)d.open=false;});}
+}
 sandboxEdits.init(); sync(); go();
 // ---- sandbox drawer: open and close, docked beside the page on wide screens
 {const sb=$('sandbox'),tab=$('sbxtab'),scrim=$('sbxscrim'),inn=$('sbxin'),mq=matchMedia('(min-width:1500px)');
@@ -4067,6 +4084,68 @@ sandboxEdits.init(); sync(); go();
     tab.setAttribute('aria-label',o?'Close the sandbox':'Open the sandbox');inn.inert=!o;scrim.hidden=!o||mq.matches;document.body.classList.toggle('sbx-docked',o&&mq.matches);
     if(o&&window.__syncSbx)window.__syncSbx();
     if(save)try{localStorage.setItem('sbxOpen',o?'1':'0');}catch(e){}};
+  {const tbtns=[...sb.querySelectorAll('[data-sbxtab]')],panes=[...sb.querySelectorAll('[data-sbxpane]')],srch=$('sbx-search'),chgBtn=$('sbx-changed-only'),emptyEl=$('sbx-empty');
+   let savedOpen=new WeakMap(),activeTab='votes',chgOnly=false,wasFilt=false;
+   try{const st=localStorage.getItem('sbxTab');if(st&&panes.some(p=>p.dataset.sbxpane===st))activeTab=st;}catch(e){}
+   const applyTab=(k,focus)=>{activeTab=k;tbtns.forEach(b=>{const on=b.dataset.sbxtab===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1;});if(!wasFilt)panes.forEach(p=>{p.hidden=p.dataset.sbxpane!==k;});if(focus){const b=tbtns.find(x=>x.dataset.sbxtab===k);if(b)b.focus();}try{localStorage.setItem('sbxTab',k);}catch(e){}};
+   const refreshFilter=()=>{
+    if(chgBtn&&chgBtn.hidden)chgOnly=false;
+    const q=(srch?srch.value:'').trim().toLowerCase(),filt=!!(q||chgOnly);
+    sb.classList.toggle('sbx-filtering',filt);
+    if(chgBtn)chgBtn.setAttribute('aria-pressed',chgOnly?'true':'false');
+    if(!filt){
+      if(wasFilt){sb.querySelectorAll('.sbx-pane details').forEach(d=>{if(savedOpen.has(d))d.open=savedOpen.get(d);});savedOpen=new WeakMap();}
+      wasFilt=false;
+      sb.querySelectorAll('[data-filt-hide]').forEach(el=>el.removeAttribute('data-filt-hide'));
+      panes.forEach(p=>{p.hidden=p.dataset.sbxpane!==activeTab;});
+      if(emptyEl)emptyEl.hidden=true;
+      return;
+    }
+    if(!wasFilt)sb.querySelectorAll('.sbx-pane details').forEach(d=>savedOpen.set(d,d.open));
+    wasFilt=true;
+    sb.querySelectorAll('.sbx-pane .ctl, .sbx-pane .spec').forEach(ctl=>{
+      const sub=ctl.closest('details.sub'),subSum=sub&&sub.querySelector('summary')?sub.querySelector('summary').textContent.toLowerCase():'';
+      const chgOk=!chgOnly||ctl.classList.contains('changed');
+      const txtOk=!q||ctl.textContent.toLowerCase().includes(q)||(!!subSum&&subSum.includes(q));
+      if(chgOk&&txtOk)ctl.removeAttribute('data-filt-hide');else ctl.setAttribute('data-filt-hide','1');
+    });
+    sb.querySelectorAll('.sbx-pane details.sub').forEach(d=>{
+      const vis=[...d.querySelectorAll('.ctl, .spec')].some(c=>!c.hidden&&c.getAttribute('data-filt-hide')!=='1');
+      if(vis){d.removeAttribute('data-filt-hide');d.open=true;}else d.setAttribute('data-filt-hide','1');
+    });
+    sb.querySelectorAll('.sbx-pane details.grp').forEach(d=>{
+      const vis=[...d.querySelectorAll('.ctl, .spec')].some(c=>!c.hidden&&c.getAttribute('data-filt-hide')!=='1');
+      if(vis){d.removeAttribute('data-filt-hide');d.open=true;}else d.setAttribute('data-filt-hide','1');
+    });
+    let anyPane=false;
+    panes.forEach(p=>{
+      const vis=[...p.querySelectorAll('details.grp')].some(g=>g.getAttribute('data-filt-hide')!=='1');
+      p.hidden=!vis;if(vis)anyPane=true;
+    });
+    if(emptyEl){emptyEl.hidden=anyPane;emptyEl.textContent=chgOnly&&!q?'No changed settings yet.':'No settings match your filter.';}
+   };
+   window.__refreshSbxFilter=refreshFilter;
+   tbtns.forEach(b=>b.addEventListener('click',()=>{
+    if(wasFilt){if(srch)srch.value='';chgOnly=false;refreshFilter();}
+    applyTab(b.dataset.sbxtab,false);
+   }));
+   const tabBar=sb.querySelector('.sbx-tabs');
+   if(tabBar)tabBar.addEventListener('keydown',e=>{
+    const btn=e.target.closest&&e.target.closest('[data-sbxtab]');const idx=btn?tbtns.indexOf(btn):-1;if(idx<0)return;
+    let n=-1;
+    if(e.key==='ArrowRight')n=(idx+1)%tbtns.length;
+    else if(e.key==='ArrowLeft')n=(idx-1+tbtns.length)%tbtns.length;
+    else if(e.key==='Home')n=0;
+    else if(e.key==='End')n=tbtns.length-1;
+    if(n>=0){e.preventDefault();if(wasFilt){if(srch)srch.value='';chgOnly=false;refreshFilter();}applyTab(tbtns[n].dataset.sbxtab,true);}
+   });
+   if(srch)srch.addEventListener('input',refreshFilter);
+   if(chgBtn)chgBtn.addEventListener('click',()=>{chgOnly=!chgOnly;refreshFilter();});
+   sb.querySelectorAll('[data-htvjump]').forEach(a=>a.addEventListener('click',()=>{
+    const h=$('h-htv');if(h)h.open=true;
+    if(!mq.matches)set(0,1);
+   }));
+   applyTab(activeTab,false);}
   let init=null;try{init=localStorage.getItem('sbxOpen');}catch(e){}
   set(init==null?mq.matches:init==='1',false);
   $('sbx-run').addEventListener('click',()=>$('run').click());

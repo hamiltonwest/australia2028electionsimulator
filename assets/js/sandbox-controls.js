@@ -16,12 +16,13 @@ const sandboxEdits = (() => {
     for(const key of ['spec','cand','senD','cont']) {
       for(const child of Object.keys({...source[key],...S[key]})) {
         if(!entries.some(e=>e.path[0]===key && String(e.path[1])===child))
-          extra.push({path:[key,child],label:child+' '+key,group:key==='senD'?'sen':key==='cont'?'prim':'cand'});
+          extra.push({path:[key,child],label:child+' '+key,group:key==='senD'?'sen':key==='cont'?'coal':'cand'});
       }
     }
     return entries.concat(extra,rest.map(key => ({path:[key], label:({seatAdj:'Local seat adjustments',called:'Seat calls',retire:'Retirements',cand:'Seat candidates',form:'Government formation',pollBaseline:'Polling baseline'})[key] || key})))
       .filter(e => !equal(value(S,e.path), value(source,e.path)));
   }
+  const TAB_GROUPS = { votes: ['prim'], parties: ['coal', 'ev', 'cand'], flows: ['pref', 'demo'], model: ['sen', 'unc', 'mod'] };
   function refresh() {
     if (!submitted) return;
     const changes = changed(submitted), baseline = changed(BASE);
@@ -48,6 +49,21 @@ const sandboxEdits = (() => {
       const badge=button.closest('details').querySelector('summary .chg');
       if (badge) badge.textContent=n?n+' changed':'';
     });
+    Object.entries(TAB_GROUPS).forEach(([tab, gs]) => {
+      const el = document.querySelector(`[data-tab-n="${tab}"]`);
+      if (!el) return;
+      const n = baseline.filter(e => gs.includes(e.group)).length;
+      el.textContent = n ? String(n) : '';
+      el.hidden = !n;
+    });
+    const chgBtn = $('sbx-changed-only'), chgN = $('sbx-changed-n');
+    if (chgBtn && chgN) {
+      const total = baseline.filter(e => e.group && e.group !== 'ldr').length;
+      chgN.textContent = String(total);
+      chgBtn.hidden = !total;
+      if (!total && chgBtn.getAttribute('aria-pressed') === 'true') chgBtn.setAttribute('aria-pressed', 'false');
+    }
+    if (window.__refreshSbxFilter) window.__refreshSbxFilter();
     for(const {entry,range,number,reset,factor,offset} of sliders) {
       if(document.activeElement!==number) number.value=+(Number(range.value)*factor+offset).toFixed(3);
       reset.hidden=equal(value(S,entry.path),value(BASE,entry.path));
@@ -63,19 +79,19 @@ const sandboxEdits = (() => {
       }
       entries.push({id,path,label,group,format});
     }
-    add('cname',['cname'],'Community Strong party name','ldr');
-    add('cind',['cind'],'Community independents','ldr');
+    add('cname',['cname'],'Community Strong party name','coal');
+    add('cind',['cind'],'Community independents','coal');
     P.forEach((p,i)=>add('s'+i,['d',i],p.n+' primary','prim',v=>v+' pts'));
     LP.forEach((p,i)=>add('l'+i,['ldr',p],p+' leader','ldr'));
     add('lDlp',['ldr','DemocraticLabor'],'Democratic Labor leader','ldr');
     SPLIT_PREF_CONTROLS.forEach(([key,label])=>add('pf_'+key,['pf',key],label,'pref'));
     EV.forEach((e,i)=>add('e'+i,['ev',e.name],e.name,$('e'+i).closest('.grp').id.slice(2)));
     DATA.dfac.forEach((f,i)=>add('df_'+i,['dfac',i],f.n,'demo'));
-    for(const k of Object.keys(CONT)) add('ct_'+k,['cont',k],((P.find(p=>p.ab===k)||{}).n||k)+' seats contested','prim');
+    for(const k of Object.keys(CONT)) add('ct_'+k,['cont',k],((P.find(p=>p.ab===k)||{}).n||k)+' seats contested','coal');
     SSL.forEach(k=>add('ss_'+k,['senD',SK.indexOf(k)],k+' Senate swing','sen'));
     for(const [id,k] of [['pfOn','onCoa'],['pfGrn','grnAlp'],['pfInd','indAlp'],['pfLg','lg'],['pfMin','minorOn']]) add(id,['pf',k],$(id).labels[0].firstChild.textContent.trim(),'pref');
     for(const [id,k] of [['peOn','on'],['peGrn','grn'],['peInd','ind']]) add(id,['pErr',k],$(id).labels[0].firstChild.textContent.trim(),'unc');
-    for(const [id,key,group] of [['coa','coaON','pref'],['split','split','pref'],['regf','regf','pref'],['dd','dd','sen'],['mrp','mrpW','mod'],['err','err','unc'],['lsd','localSd','unc'],['afpK','afpK','unc'],['senK','senK','pref'],['lateK','lateK','mod'],['big','big','unc'],['trials','trials','mod'],['dpre','dpre','demo'],['preset','preset','']]) add(id,[key],$(id).labels[0].firstChild.textContent.trim(),group);
+    for(const [id,key,group] of [['coa','coaON','pref'],['split','split','coal'],['regf','regf','pref'],['dd','dd','sen'],['mrp','mrpW','mod'],['err','err','unc'],['lsd','localSd','unc'],['afpK','afpK','prim'],['senK','senK','sen'],['lateK','lateK','mod'],['big','big','unc'],['trials','trials','mod'],['dpre','dpre','demo'],['preset','preset','']]) add(id,[key],$(id).labels[0].firstChild.textContent.trim(),group);
     for(let i=0;i<2;i++) for(const [prefix,key,label] of [['df','f','measure'],['dp','party','party'],['da','amt','points']]) add(prefix+i,['demo',i,key],`Rule ${i+1} ${label}`,'demo');
     for(const x of SPEC.filter(x=>x.k==='h')) add(null,['spec',x.n],x.n+' candidacy','cand');
     for(const seat of new Set(SPEC.filter(x=>x.k!=='h').map(x=>x.s))) add(null,['cand',seat],seat+' candidate','cand');

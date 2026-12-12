@@ -292,6 +292,45 @@ async function main() {
         assertExpr: `!!document.querySelector('.wpib') && !!document.querySelector('#pmlist table.pmt')`
       },
       {
+        name: 'sim-sandbox-desktop-light',
+        path: '/index.html#sim',
+        width: 1560, height: 900, mobile: false, theme: 'light',
+        waitMs: 2400,
+        preScript: `window.NOLIVE = true;`,
+        afterLoad: `async () => {
+          for (let i = 0; i < 40; i++) {
+            if (window.APP && window.APP.getR && window.APP.getR() && document.getElementById('sbxt-parties')) break;
+            await new Promise(r => setTimeout(r, 100));
+          }
+          const sb = document.getElementById('sandbox');
+          if (sb && sb.dataset.open !== '1') document.getElementById('sbxtab')?.click();
+          const vis = id => { const el = document.getElementById(id); return !!(el && !el.hidden && el.offsetParent !== null); };
+          document.getElementById('sbxt-parties').click();
+          const tParties = !document.getElementById('sbxp-parties').hidden && document.getElementById('sbxp-votes').hidden && !!document.querySelector('#sbxp-parties #ct_NAT') && !!document.querySelector('#sbxp-parties #split') && !!document.querySelector('#sbxp-parties #cname');
+          document.getElementById('sbxt-flows').click();
+          const tFlows = !document.getElementById('sbxp-flows').hidden && document.querySelectorAll('#dfacs details.sub').length === 3;
+          document.getElementById('sbxt-model').click();
+          const tModel = !document.getElementById('sbxp-model').hidden && !!document.querySelector('#sbxp-model #senK');
+          document.getElementById('sbxt-votes').click();
+          const tVotes = !document.getElementById('sbxp-votes').hidden && !!document.querySelector('#sbxp-votes #afpK');
+          const srch = document.getElementById('sbx-search');
+          srch.value = 'mining'; srch.dispatchEvent(new Event('input', { bubbles: true }));
+          const tSrch = vis('df_15') && document.getElementById('s0').closest('.ctl').getAttribute('data-filt-hide') === '1';
+          srch.value = ''; srch.dispatchEvent(new Event('input', { bubbles: true }));
+          const tRestore = !document.getElementById('sbxp-votes').hidden && document.getElementById('s0').closest('.ctl').getAttribute('data-filt-hide') !== '1';
+          const ct = document.getElementById('ct_NAT');
+          ct.value = '1'; ct.dispatchEvent(new Event('change', { bubbles: true }));
+          const chgBtn = document.getElementById('sbx-changed-only');
+          chgBtn.click();
+          const tChg = document.getElementById('sbx-changed-n').textContent.trim() === '1' && vis('ct_NAT') && document.getElementById('s0').closest('.ctl').getAttribute('data-filt-hide') === '1';
+          chgBtn.click();
+          document.getElementById('reset').click();
+          window.__sbxTestOk = tParties && tFlows && tModel && tVotes && tSrch && tRestore && tChg;
+        }`,
+        afterMs: 400,
+        assertExpr: `window.__sbxTestOk === true`
+      },
+      {
         name: 'campaign-desktop-light',
         path: '/index.html#campaign',
         width: 1440, height: 900, mobile: false, theme: 'light',
