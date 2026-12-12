@@ -707,7 +707,7 @@ const DFD={muslim:['Seats with large Muslim communities move further towards Lab
   fam:['Family-heavy suburbs (couples with children) move further to Labor; seats with fewer families to the Coalition, independents and One Nation.','Family suburbs swing away from Labor.']};
 {const DFGRPS=[
    ['Economy & Housing',['mort','rent','rich','hard','flats','fam'],'<path d="M4 11l8-7 8 7v9H4z"/><path d="M9.5 20v-6h5v6"/>'],
-   ['Community & Society',['edu','age','sec','multi','muslim','chinese','sasia','first'],'<circle cx="9" cy="8" r="2.6"/><circle cx="16" cy="9" r="2.2"/><path d="M4 19c0-3 2.2-5.2 5-5.2S14 16 14 19M13.6 14.5c2.8-.8 6 .8 6 4.5"/>'],
+   ['Community & Society',['edu','age','sec','multi','muslim','chinese','sasia','first'],'<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.3 2.4 3.5 5.1 3.5 8s-1.2 5.6-3.5 8c-2.3-2.4-3.5-5.1-3.5-8S9.7 6.4 12 4z"/>'],
    ['Workforce & Regions',['rural','tradie','mining','bluec','pubserv'],'<rect x="3" y="7" width="18" height="13" rx="1"/><path d="M8 7V4.5h8V7M3 13h18"/>']];
  const dfHosts={};
  DFGRPS.forEach(([title,keys,ic])=>{const box=document.createElement('details');box.className='sub';box.innerHTML=`<summary><svg class="ic sbx-sub-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ic}</svg><span>${title} (${keys.length})</span></summary><div class="stack"></div>`;$('dfacs').appendChild(box);const st=box.querySelector('.stack');keys.forEach(k=>dfHosts[k]=st);});
@@ -4087,10 +4087,11 @@ sandboxEdits.init(); sync(); go();
     tab.setAttribute('aria-label',o?'Close the sandbox':'Open the sandbox');inn.inert=!o;scrim.hidden=!o||mq.matches;document.body.classList.toggle('sbx-docked',o&&mq.matches);
     if(o&&window.__syncSbx)window.__syncSbx();
     if(save)try{localStorage.setItem('sbxOpen',o?'1':'0');}catch(e){}};
-  {const tbtns=[...sb.querySelectorAll('[data-sbxtab]')],panes=[...sb.querySelectorAll('[data-sbxpane]')],srch=$('sbx-search'),clrBtn=$('sbx-search-clear'),chgBtn=$('sbx-changed-only'),emptyEl=$('sbx-empty');
+  {const tbtns=[...sb.querySelectorAll('[data-sbxtab]')],panes=[...sb.querySelectorAll('[data-sbxpane]')],srch=$('sbx-search'),clrBtn=$('sbx-search-clear'),chgBtn=$('sbx-changed-only'),emptyEl=$('sbx-empty'),nav=sb.querySelector('.sbx-nav');
    let savedOpen=new WeakMap(),activeTab='votes',chgOnly=false,wasFilt=false;
    try{const st=localStorage.getItem('sbxTab');if(st&&panes.some(p=>p.dataset.sbxpane===st))activeTab=st;}catch(e){}
-   const applyTab=(k,focus)=>{activeTab=k;tbtns.forEach(b=>{const on=b.dataset.sbxtab===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1;});if(!wasFilt)panes.forEach(p=>{p.hidden=p.dataset.sbxpane!==k;});if(focus){const b=tbtns.find(x=>x.dataset.sbxtab===k);if(b)b.focus();}try{localStorage.setItem('sbxTab',k);}catch(e){}};
+   const syncStuck=()=>{if(!nav||!inn)return;const topV=parseFloat(getComputedStyle(nav).top)||0;sb.classList.toggle('sbx-stuck',inn.scrollTop>8&&nav.getBoundingClientRect().top<=topV+2);};
+   const applyTab=(k,focus)=>{const wasStuck=sb.classList.contains('sbx-stuck');activeTab=k;tbtns.forEach(b=>{const on=b.dataset.sbxtab===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1;});if(!wasFilt)panes.forEach(p=>{p.hidden=p.dataset.sbxpane!==k;});if(wasStuck&&nav&&inn){const topV=parseFloat(getComputedStyle(nav).top)||0;inn.scrollTop=Math.max(0,nav.offsetTop-topV);}syncStuck();if(focus){const b=tbtns.find(x=>x.dataset.sbxtab===k);if(b)b.focus();}try{localStorage.setItem('sbxTab',k);}catch(e){}};
    const refreshFilter=()=>{
     if(chgBtn&&chgBtn.hidden)chgOnly=false;
     const raw=srch?srch.value:'',q=raw.trim().toLowerCase(),filt=!!(q||chgOnly);
@@ -4103,6 +4104,7 @@ sandboxEdits.init(); sync(); go();
       sb.querySelectorAll('[data-filt-hide]').forEach(el=>el.removeAttribute('data-filt-hide'));
       panes.forEach(p=>{p.hidden=p.dataset.sbxpane!==activeTab;});
       if(emptyEl)emptyEl.hidden=true;
+      syncStuck();
       return;
     }
     if(!wasFilt)sb.querySelectorAll('.sbx-pane details').forEach(d=>savedOpen.set(d,d.open));
@@ -4127,6 +4129,7 @@ sandboxEdits.init(); sync(); go();
       p.hidden=!vis;if(vis)anyPane=true;
     });
     if(emptyEl){emptyEl.hidden=anyPane;emptyEl.textContent=chgOnly&&!q?'No changed settings yet.':'No settings match your filter.';}
+    syncStuck();
    };
    window.__refreshSbxFilter=refreshFilter;
    tbtns.forEach(b=>b.addEventListener('click',()=>{
@@ -4146,7 +4149,8 @@ sandboxEdits.init(); sync(); go();
    if(srch)srch.addEventListener('input',refreshFilter);
    if(clrBtn)clrBtn.addEventListener('click',()=>{if(srch)srch.value='';refreshFilter();if(srch)srch.focus();});
    if(chgBtn)chgBtn.addEventListener('click',()=>{chgOnly=!chgOnly;refreshFilter();});
-   if(inn)inn.addEventListener('scroll',()=>{sb.classList.toggle('sbx-scrolled',inn.scrollTop>140);},{passive:true});
+   if(inn)inn.addEventListener('scroll',syncStuck,{passive:true});
+   addEventListener('resize',syncStuck);
    sb.querySelectorAll('[data-htvjump]').forEach(a=>a.addEventListener('click',()=>{
     const h=$('h-htv');if(h)h.open=true;
     if(!mq.matches)set(0,1);
