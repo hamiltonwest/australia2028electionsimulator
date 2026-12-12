@@ -80,3 +80,20 @@ test('delete secret is stored only as a SHA-256 hash', () => {
   const core = read('assets/wiki-studio/studio-core.js');
   assert.match(core, /DELETE_SECRET_HASH: '[0-9a-f]{64}'/);
 });
+
+test('PM list lines (from the live article): 31 PMs, 19 deputies, merged-cell model', () => {
+  const L = AU.pmLines;
+  assert.equal(new Set(L.map(l => l.pm.name)).size, 31);
+  assert.equal(new Set(L.filter(l => l.dep).map(l => l.dep.name)).size, 19);
+  assert.equal(new Set(L.map(l => l.pmk)).size, 37);
+  // Turnbull's block has three deputies (Truss, Joyce, McCormack), so it needs extra deputy rows
+  const t = L.filter(l => l.pm.name === 'Malcolm Turnbull').map(l => l.dep.name);
+  assert.deepEqual([...new Set(t)], ['Warren Truss', 'Barnaby Joyce', 'Michael McCormack']);
+  L.filter(l => /^(1\d|[2-9]) /.test(l.start) && Number((l.start.match(/\d{4}/) || [0])[0]) < 1968).forEach(l => assert.equal(l.depStatus, 'none', l.pm.name));
+});
+
+test('country infobox preset mirrors the live article rows', () => {
+  const rows = AU.countryIRL.rows.map(r => r.label.replace(/<[^>]+>/g, ''));
+  ['Capital', 'Largest city', 'Monarch', 'Governor-General', 'Prime Minister', 'Federation', 'Australia Acts', 'Internet TLD'].forEach(k => assert.ok(rows.some(r => r.includes(k)), k));
+  assert.equal(AU.countryIRL.rows.find(r => /Governor-General/.test(r.label)).k, 'sub');
+});

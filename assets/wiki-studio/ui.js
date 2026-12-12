@@ -27,16 +27,25 @@ window.addEventListener('beforeunload', () => { if (S.profile) WS.profiles.save(
 /* =================== commits & history =================== */
 const snap = () => ({title:S.page.title, lead:S.page.lead, variant:S.page.variant, data:S.page.data});
 const apply = s => { S.page.title = s.title; S.page.lead = s.lead; S.page.variant = s.variant; S.page.data = s.data; };
+/* merged PM-list cells: WS.also maps a cell's base path to the other lines it covers */
+function mirror(pg, path) {
+  if (!path || !WS.also) return;
+  Object.entries(WS.also).forEach(([key, alts]) => {
+    if (!alts.length) return;
+    if (path === key || path.startsWith(key + '.') || key.startsWith(path + '.')) { const v = U.get(pg, key); alts.forEach(a => U.set(pg, a, U.clone(v))); }
+  });
+}
 function commit(fn, o = {}) {
   S.hist.push(S.page.id, U.clone(snap()));
   fn(S.page);
+  if (o.mirror) mirror(S.page, o.mirror);
   S.page.updated = new Date().toISOString();
   markDirty();
   if (!o.noRender) renderAll();
   else updateUR();
 }
 WS.commit = commit;
-const setPath = (path, v, o) => commit(pg => U.set(pg, path, v), o);
+const setPath = (path, v, o) => commit(pg => U.set(pg, path, v), Object.assign({mirror:path}, o || {}));
 function undo() { const s = S.hist.undo(S.page.id, U.clone(snap())); if (s) { apply(s); markDirty(); renderAll(); } }
 function redo() { const s = S.hist.redo(S.page.id, U.clone(snap())); if (s) { apply(s); markDirty(); renderAll(); } }
 function updateUR() { const c = S.hist.can(S.page.id); ['#ws-undo', '#ws-t-undo'].forEach(s => { const b = $(s); if (b) b.disabled = !c.u; }); ['#ws-redo', '#ws-t-redo'].forEach(s => { const b = $(s); if (b) b.disabled = !c.r; }); }
@@ -60,6 +69,7 @@ function renderTitle() {
 }
 function renderArticle() {
   const m = mod(), c = ctx(), pg = S.page;
+  WS.also = {};
   const box = m.render(pg, c);
   const lead = `<p class="ws-lead">${`<span class="ws-e" data-e="lead" data-ph="Lead paragraph…">${U.safeHTML(pg.lead || '')}</span>`}</p>`;
   const secs = (pg.sections || []).map((s, i) => `<div${WS.h.L('sections', i)}><h2>${WS.h.e(`sections.${i}.heading`, s.heading)}${WS.h.menu('row', `sections.${i}`)}</h2><p>${WS.h.e(`sections.${i}.body`, s.body, {ph:'Section text…'})}</p></div>`).join('');
@@ -104,7 +114,7 @@ function decorate() {
   $$('#ws-article [data-pol]').forEach(n => { const b = el('button', {type:'button', class:'ws-swap ws-menu', 'aria-label':'Swap politician', title:'Search & swap politician'}, '⇄'); b.dataset.swap = n.dataset.pol; n.after(b); });
   if (S.sel) { const it = findItem(S.sel); if (it) selectItem(it, true); else hideItemBar(); }
 }
-const findItem = sel => $(`#ws-article [data-list="${CSS.escape(sel.arr)}"][data-idx="${sel.idx}"]`);
+const findItem = sel => $$(`#ws-article [data-list="${CSS.escape(sel.arr)}"][data-idx="${sel.idx}"]`).find(n => n.offsetParent !== null);
 
 /* =================== mode switching =================== */
 function setMode(m) {
@@ -147,7 +157,7 @@ function commitField(n, rerender = true) {
   }
   const cur = U.get(S.page, path);
   if (String(cur == null ? '' : cur) === String(v)) { if (rerender) renderAll(); return false; }
-  commit(pg => U.set(pg, path, v), {noRender:!rerender});
+  commit(pg => U.set(pg, path, v), {noRender:!rerender, mirror:path});
   return true;
 }
 document.addEventListener('focusout', e => {
@@ -191,13 +201,16 @@ document.addEventListener('click', e => {
   if (t.closest('.ws-handle')) return;
   let b;
   if ((b = t.closest('[data-add]'))) { e.preventDefault(); return addItem(b.dataset.add, b.dataset.tpl); }
+  if ((b = t.closest('[data-set-true]'))) { e.preventDefault(); return setPath(b.dataset.setTrue, true); }
+  if ((b = t.closest('[data-senate]'))) { e.preventDefault(); return commit(pg => { const yr = (U.text(pg.title).match(/\d{4}/) || [''])[0]; pg.data.senate = Object.assign({title:`${yr} Australian Senate election`.trim(), scope:'40 of the 76 seats in the Australian Senate', rows:[{party:'alp', before:25, after:29}, {party:'coa', label:'Coalition', before:30, after:27}, {party:'grn', before:11, after:10}, {party:'onp', before:2, after:4}, {party:'ind', label:'Others', before:8, after:6}]}, pg.data.senate || {}, {visible:true}); }); }
   if ((b = t.closest('[data-toggle]'))) { e.preventDefault(); const p = b.dataset.toggle; return setPath(p, U.get(S.page, p) === false ? true : false); }
   if ((b = t.closest('[data-menu]'))) { e.preventDefault(); return rowMenu(b.dataset.menu, b.dataset.path, b); }
   if ((b = t.closest('[data-swap]'))) { e.preventDefault(); return polSearch(b.dataset.swap, b); }
   if ((b = t.closest('[data-tbl]'))) { e.preventDefault(); return tableAct(b.dataset.tbl); }
   if (t.closest('[data-e]')) return;
+  if ((b = t.closest('[data-seats]'))) { e.preventDefault(); return seatsEditor(b.dataset.seats, b); }
   if ((b = t.closest('[data-img]'))) { e.preventDefault(); return imagePicker(b.dataset.img, b.dataset.ratio, b.dataset.q); }
-  if ((b = t.closest('[data-party]')) && b.dataset.party) { e.preventDefault(); return partyPicker(b.dataset.party, b); }
+  if ((b = t.closest('[data-party]')) && b.dataset.party) { e.preventDefault(); return partyPicker(b.dataset.party, b, b.dataset.hexonly ? {headerOnly:true, key:'color'} : {}); }
   if ((b = t.closest('[data-state]'))) { e.preventDefault(); return flagPicker(b.dataset.state, b); }
   if ((b = t.closest('[data-list]')) && !t.closest('select,input,button,label')) { selectItem(b); }
 });
@@ -272,7 +285,7 @@ document.addEventListener('pointerdown', e => {
   e.preventDefault();
   const item = h._item; const start = {x:e.clientX, y:e.clientY};
   const begin = () => {
-    const arr = item.dataset.list, sibs = $$(`#ws-article [data-list="${CSS.escape(arr)}"]`).filter(s => s.dataset.axis === item.dataset.axis);
+    const arr = item.dataset.list, sibs = $$(`#ws-article [data-list="${CSS.escape(arr)}"]`).filter(s => s.dataset.axis === item.dataset.axis && s.offsetParent !== null);
     drag = {item, arr, from:+item.dataset.idx, sibs, axis:item.dataset.axis || 'y', to:+item.dataset.idx, pid:e.pointerId, mark:el('div', {class:'ws-dropmark'})};
     document.body.appendChild(drag.mark); item.classList.add('ws-dragging'); document.body.classList.add('ws-dragmode');
     if (navigator.vibrate && e.pointerType === 'touch') navigator.vibrate(10);
@@ -364,6 +377,8 @@ function rowMenu(kind, path, anchor) {
   const {arr, idx} = arrOf(path), a = U.get(S.page, arr) || [], item = a[idx];
   const acts = [];
   acts.push(['↑ Move up', () => moveItem(arr, idx, idx - 1), idx === 0], ['↓ Move down', () => moveItem(arr, idx, idx + 1), idx >= a.length - 1]);
+  if (kind === 'pmblock') return pmBlockMenu(path, anchor);
+  if (kind === 'pmcell') return pmCellMenu(path, anchor);
   if (kind === 'pmrow') {
     const rows = a, nm = U.text(item.name), above = idx, below = rows.length - idx - 1;
     acts.push(['Insert row above', () => commit(pg => U.get(pg, arr).splice(idx, 0, WS.tplNew.pmrow()))], ['Insert row below', () => commit(pg => U.get(pg, arr).splice(idx + 1, 0, WS.tplNew.pmrow()))], ['⧉ Duplicate row', () => dupItem(arr, idx)]);
@@ -375,6 +390,10 @@ function rowMenu(kind, path, anchor) {
     acts.push([`🗑 Delete all rows BELOW this leader (${below})`, () => bulkDelete(arr, idx, 'below'), below === 0, true]);
   } else if (kind === 'dpm') {
     acts.push(['⇄ Swap politician', () => polSearch(path, anchor)], ['🗑 Remove deputy', () => delItem(arr, idx)]);
+  } else if (kind === 'crow') {
+    const K = {row:'Row (label / value)', sub:'Bulleted sub-row', header:'Header', full:'Full-width text'};
+    Object.entries(K).filter(([k]) => k !== item.k).forEach(([k, l]) => acts.push(['Make ' + l, () => commit(pg => { const r = U.get(pg, path); r.k = k; delete r.m; if (k === 'header') delete r.value; else if (r.value == null) r.value = ''; })]));
+    acts.push(['↺ Auto row borders', () => setPath(path + '.m', undefined), !item.m], [item.party !== undefined ? 'Remove party icon' : 'Add party icon', () => setPath(path + '.party', item.party !== undefined ? undefined : 'alp')], [item.state !== undefined ? 'Remove state flag' : 'Add state flag', () => setPath(path + '.state', item.state !== undefined ? undefined : 'NSW')], ['Insert row below', () => commit(pg => U.get(pg, arr).splice(idx + 1, 0, {k:item.k === 'header' ? 'sub' : item.k, label:'Label', value:'Value'}))], ['⧉ Duplicate', () => dupItem(arr, idx)], ['🗑 Delete', () => delItem(arr, idx)]);
   } else if (kind === 'trow') {
     acts.push(['Insert row below', () => commit(pg => { const r = U.get(pg, arr); r.splice(idx + 1, 0, r[idx].map(() => ({h:false, text:''}))); })], ['Toggle header row', () => commit(pg => U.get(pg, arr)[idx].forEach(c => c.h = !c.h))], ['⧉ Duplicate', () => dupItem(arr, idx)], ['🗑 Delete row', () => delItem(arr, idx)]);
   } else {
@@ -406,10 +425,78 @@ function tableAct(a) {
   });
 }
 
+/* =================== PM list: leader blocks and merged cells =================== */
+const blocksOf = lines => { const out = []; lines.forEach((l, i) => { if (!i || lines[i - 1].pmk !== l.pmk) out.push({s:i, e:i, pmk:l.pmk}); else out[out.length - 1].e = i; }); return out; };
+const COLF = {party:['party'], election:['election'], seats:['seats'], ministry:['ministry'], dep:['dep', 'depParty', 'depStatus'], monarch:['monarch', 'monOv']};
+function pmBlockMenu(path, anchor) {
+  const P = WS.pmTools.PREFIX, i = +path.split('.').pop(), L = U.get(S.page, P), B = blocksOf(L), bi = B.findIndex(b => b.s === i), blk = B[bi];
+  const nm = U.text(L[i].pm.name), above = B.slice(0, bi), below = B.slice(bi + 1);
+  const moveBlock = dir => commit(pg => { const l = U.get(pg, P), bb = blocksOf(l), x = bb[bi], y = bb[bi + dir]; if (!y) return; const seg = l.splice(x.s, x.e - x.s + 1); const at = dir < 0 ? y.s : y.s - seg.length + (y.e - y.s + 1); l.splice(at, 0, ...seg); });
+  const cloneLast = mod => commit(pg => { const l = U.get(pg, P), c = U.clone(l[blk.e]); delete c.brk; mod(c); l.splice(blk.e + 1, 0, c); });
+  const acts = [
+    ['↑ Move leader up', () => moveBlock(-1), bi === 0], ['↓ Move leader down', () => moveBlock(1), bi === B.length - 1],
+    ['Insert leader above', () => commit(pg => U.get(pg, P).splice(blk.s, 0, WS.pmTools.newLine()))],
+    ['Insert leader below', () => commit(pg => U.get(pg, P).splice(blk.e + 1, 0, WS.pmTools.newLine()))],
+    ['⧉ Duplicate leader', () => commit(pg => { const l = U.get(pg, P), k = 'pm' + U.uid(); l.splice(blk.e + 1, 0, ...U.clone(l.slice(blk.s, blk.e + 1)).map(x => (x.pmk = k, x))); })],
+    ['+ Add election row', () => cloneLast(c => { c.election = ''; c.ministry = ''; c.seats = null; })],
+    ['+ Add deputy row (deputy changes mid-term)', () => cloneLast(c => Object.assign(c, WS.pmTools.newDep()))],
+    ['⇄ Swap politician', () => polSearch(`${P}.${i}.pm`, anchor)]
+  ];
+  if (L[i].durOv) acts.push(['↺ Auto time in office', () => setPath(`${P}.${i}.durOv`, '')]);
+  acts.push(['🗑 Delete this leader', () => { commit(pg => U.get(pg, P).splice(blk.s, blk.e - blk.s + 1)); toast('Deleted — Undo to restore'); }, B.length < 2]);
+  acts.push([`🗑 Delete all rows ABOVE this leader (${above.length})`, () => bulkBlocks(blk, above, 'above', nm), !above.length, true]);
+  acts.push([`🗑 Delete all rows BELOW this leader (${below.length})`, () => bulkBlocks(blk, below, 'below', nm), !below.length, true]);
+  menuSheet(nm, acts, anchor);
+}
+async function bulkBlocks(blk, range, dir, nm) {
+  const P = WS.pmTools.PREFIX, L = U.get(S.page, P), names = range.map(b => U.text(L[b.s].pm.name));
+  const ok1 = await confirmBox('Delete rows', `<p>Delete <b>${range.length}</b> row${range.length === 1 ? '' : 's'} ${dir} <b>${esc(nm)}</b> (${esc(names[0])} to ${esc(names[names.length - 1])})?</p>`, 'Continue', false); if (!ok1) return;
+  const ok2 = await confirmBox('Confirm deletion', `<p>This removes ${range.length} leader${range.length === 1 ? '' : 's'} from the list. You can still Undo in this session.</p>`, `Delete ${range.length} row${range.length === 1 ? '' : 's'}`, true); if (!ok2) return;
+  commit(pg => { const l = U.get(pg, P); if (dir === 'above') l.splice(0, blk.s); else l.splice(blk.e + 1); });
+  toast(`Deleted ${range.length} rows — Undo to restore`);
+}
+function pmCellMenu(spec, anchor) {
+  const [path, col, nStr] = spec.split('|'), n = +nStr, P = WS.pmTools.PREFIX, i = +path.split('.').pop(), F = COLF[col] || [col];
+  const L = U.get(S.page, P), last = i + n - 1;
+  const acts = [];
+  if (n > 1) acts.push(['Split into separate rows', () => commit(pg => { for (let k = i + 1; k <= last; k++) { const l = U.get(pg, `${P}.${k}`); l.brk = Object.assign({}, l.brk, {[col]:true}); } })]);
+  if (i > 0) acts.push(['Merge with the cell above', () => commit(pg => { const l = U.get(pg, P); for (let k = i; k <= last; k++) { F.forEach(f => { l[k][f] = U.clone(l[i - 1][f]); }); if (l[k].brk) delete l[k].brk[col]; } })]);
+  if (col === 'dep') {
+    acts.push(['+ Add deputy row below', () => commit(pg => { const l = U.get(pg, P), c = U.clone(l[last]); delete c.brk; Object.assign(c, WS.pmTools.newDep()); l.splice(last + 1, 0, c); })]);
+    if (L[i].depStatus === 'normal') acts.push(['⇄ Swap deputy', () => polSearch(`${P}.${i}.dep`, anchor)]);
+    acts.push(['Deputy: Vacant', () => commit(pg => { for (let k = i; k <= last; k++) U.set(pg, `${P}.${k}.depStatus`, 'vacant'); })], ['Deputy: Office did not exist', () => commit(pg => { for (let k = i; k <= last; k++) U.set(pg, `${P}.${k}.depStatus`, 'none'); })]);
+    if (L[i].depStatus !== 'normal') acts.push(['Deputy: add a deputy here', () => commit(pg => { for (let k = i; k <= last; k++) Object.assign(U.get(pg, `${P}.${k}`), WS.pmTools.newDep()); })]);
+  }
+  if (col === 'seats') acts.push(['Edit seats…', () => seatsEditor(`${P}.${i}.seats`, anchor)], ['Remove seats', () => setPath(`${P}.${i}.seats`, null)]);
+  if (col === 'monarch' && L[i].monOv) acts.push(['↺ Auto monarch', () => setPath(`${P}.${i}.monOv`, '')]);
+  acts.push(['Insert table row below', () => commit(pg => { const l = U.get(pg, P), c = U.clone(l[last]); delete c.brk; l.splice(last + 1, 0, c); })]);
+  const blkLines = L.filter(x => x.pmk === L[i].pmk).length;
+  acts.push([`🗑 Delete ${n > 1 ? 'these ' + n + ' table rows' : 'this table row'}`, () => commit(pg => U.get(pg, P).splice(i, n)), n >= blkLines && L.length - n < 1]);
+  menuSheet({party:'Party', election:'Election', seats:'Seats', ministry:'Ministry', dep:'Deputy', monarch:'Monarch'}[col] || 'Cell', acts, anchor);
+}
+function menuSheet(title, acts, anchor) {
+  const ul = el('ul', {class:'ws-list'});
+  acts.forEach(([label, fn, dis, danger]) => { const li = el('li', {tabindex:'0', role:'button'}, `<span${danger ? ' style="color:#d33"' : ''}>${esc(label)}</span>`); if (dis) { li.style.opacity = .4; li.style.pointerEvents = 'none'; } li.onclick = () => { closeLayer(); fn(); }; ul.appendChild(li); });
+  sheet(title, ul, anchor);
+}
+function seatsEditor(path, anchor) {
+  const cur = U.clone(U.get(S.page, path)) || {parts:[{party:'alp', n:76}], other:74, chg:'', lab:'Majority'};
+  const parties = WS.parties.all(S.profile);
+  const w = el('div');
+  const draw = () => { w.innerHTML = `${cur.parts.map((p, k) => `<div class="ws-row"><select class="ws-in" style="flex:1" data-pk="${k}">${Object.entries(parties).map(([key, x]) => `<option value="${key}"${key === p.party ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select><input class="ws-in" type="number" style="width:80px" data-pn="${k}" value="${esc(p.n)}"><button type="button" class="ws-btn" data-px="${k}">✕</button></div>`).join('')}<button type="button" class="ws-btn" data-padd>+ Government party</button><div class="ws-row"><label>Other seats <input class="ws-in" type="number" style="width:90px" data-o value="${esc(cur.other)}"></label><label>Change <input class="ws-in" style="width:80px" data-c value="${esc(cur.chg || '')}" placeholder="+9 / -14"></label></div><div class="ws-row"><label style="flex:1">Label <input class="ws-in" data-l value="${esc(cur.lab || '')}" placeholder="Majority / Minority, c&amp;s"></label></div><div class="ws-row" style="justify-content:flex-end"><button type="button" class="ws-btn ws-primary" data-ok>Save</button></div>`; };
+  draw();
+  w.addEventListener('click', e => { const t = e.target;
+    if (t.matches('[data-padd]')) { cur.parts.push({party:'nat', n:0}); draw(); }
+    if (t.matches('[data-px]')) { cur.parts.splice(+t.dataset.px, 1); draw(); }
+    if (t.matches('[data-ok]')) { $$('[data-pk]', w).forEach(s => cur.parts[+s.dataset.pk].party = s.value); $$('[data-pn]', w).forEach(s => cur.parts[+s.dataset.pn].n = +s.value || 0); cur.other = +$('[data-o]', w).value || 0; cur.chg = $('[data-c]', w).value.replace('+', '').trim(); cur.lab = $('[data-l]', w).value.trim(); closeLayer(); setPath(path, cur); }
+  });
+  sheet('Seats', w, anchor);
+}
+
 /* =================== party / colour picker =================== */
 function partyPicker(path, anchor, o = {}) {
   const obj = U.get(S.page, path) || {}; const c = ctx();
-  const cur = o.headerOnly ? (obj.headerColor || '#ddddff') : c.pcol(obj.party, obj.color);
+  const hk = o.key || 'headerColor'; const cur = o.headerOnly ? (obj[hk] || '#ddddff') : c.pcol(obj.party, obj.color);
   const parties = WS.parties.all(S.profile);
   const keys = Object.keys(parties);
   const wrap = el('div');
@@ -420,7 +507,7 @@ function partyPicker(path, anchor, o = {}) {
   const colIn = wrap.querySelector('input[type=color]'), hexIn = wrap.querySelector('input[type=text]');
   const applyColor = U.debounce(v => {
     if (!/^#[0-9a-f]{6}$/i.test(v)) return;
-    if (o.headerOnly) return setPath(path + '.headerColor', v, {noRender:false});
+    if (o.headerOnly) return setPath(path + '.' + hk, v, {noRender:false});
     const g = wrap.querySelector('[data-global]');
     if (g && g.checked && obj.party) commit(pg => { S.profile.customParties = S.profile.customParties || {}; const base = Object.assign({}, WS.parties.get(S.profile, obj.party)); base.color = v; base.wiki = v; S.profile.customParties[obj.party] = base; U.set(pg, path + '.color', ''); });
     else setPath(path + '.color', v);
@@ -434,10 +521,10 @@ function partyPicker(path, anchor, o = {}) {
     const list = wrap.querySelector('[data-plist]'), q = wrap.querySelector('[data-q]');
     const draw = () => { const s = q.value.trim().toLowerCase(); list.innerHTML = keys.filter(k => !s || (parties[k].name + ' ' + parties[k].full + ' ' + parties[k].short).toLowerCase().includes(s)).map(k => `<li tabindex="0" data-k="${esc(k)}"><span class="sw" style="background:${esc(c.pcol(k))}"></span>${c.picon(k) ? `<img src="${esc(c.picon(k))}" alt="" style="width:20px;height:20px;object-fit:contain;flex:0 0 20px;background:none">` : ''}<span>${esc(parties[k].name)}<small>${esc(parties[k].full)}${parties[k].historical ? ' (historical)' : ''}</small></span></li>`).join(''); };
     draw(); q.addEventListener('input', draw);
-    list.addEventListener('click', e => { const li = e.target.closest('[data-k]'); if (!li) return; commit(pg => { const t = U.get(pg, path); t.party = li.dataset.k; t.color = ''; if ('partyName' in t) t.partyName = ''; }); closeLayer(); });
+    list.addEventListener('click', e => { const li = e.target.closest('[data-k]'); if (!li) return; commit(pg => { const t = U.get(pg, path); const k = li.dataset.k, P = WS.parties.get(S.profile, k) || {}; t.party = k; t.color = ''; if ('partyName' in t) t.partyName = ''; if ('name' in t && !('pm' in t)) t.name = ''; if ('html' in t) t.html = `<a href="https://en.wikipedia.org/wiki/${P.article || encodeURIComponent((P.full || P.name || '').replace(/ /g, '_'))}">${esc(P.name || k)}</a>`; }, {mirror:path}); closeLayer(); });
     wrap.querySelector('[data-custom]').onclick = () => customParty(path);
   }
-  sheet(o.headerOnly ? 'Header colour' : 'Party & colour', wrap, anchor);
+  sheet(o.headerOnly ? (o.key === 'color' ? 'Colour' : 'Header colour') : 'Party & colour', wrap, anchor);
 }
 const normHex = v => { const t = WS.util.text(v || '').trim(); if (/^#[0-9a-f]{6}$/i.test(t)) return t; if (/^#[0-9a-f]{3}$/i.test(t)) return '#' + t.slice(1).split('').map(x => x + x).join(''); return '#a2a9b1'; };
 function customParty(path) {
@@ -525,7 +612,8 @@ function fillPerson(path, p) {
     if (p.seat) { if ('leaderSeat' in t) t.leaderSeat = p.seat; else if ('seat' in t || pg.type === 'pmlist') t.seat = p.seat; }
     if (p.state && ('state' in t || pg.type === 'pmlist' || pg.type === 'federal' || pg.type === 'state')) t.state = p.state;
     if (p.life && ('life' in t)) t.life = p.life;
-  });
+    if ('cons' in t && p.seat) t.cons = `MP for <a href="https://en.wikipedia.org/wiki/Division_of_${encodeURIComponent(p.seat.replace(/ /g, '_'))}">${esc(p.seat)}</a>${p.state ? ', ' + ({NSW:'NSW', VIC:'Vic', QLD:'Qld', SA:'SA', WA:'WA', TAS:'Tas', ACT:'ACT', NT:'NT'}[p.state] || p.state) : ''}`;
+  }, {mirror:path});
   toast('Swapped in ' + p.name);
 }
 

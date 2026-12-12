@@ -1,0 +1,187 @@
+/* Hidden Wikipedia Studio — PM & Deputy PM list, rebuilt on the live article's table and the sandbox's
+   merged-cell layout (assets/js/pm-list.js).
+   Data: page.data.lines — one entry per table line. A leader's block is the run of lines with the same
+   pmk; an election/parliament, a monarch change or a deputy change each add a line. When drawn,
+   identical neighbouring cells merge into one rowspan cell (always within a leader's block; across
+   leaders per column, as the sandbox merges party and deputy columns). Editing a merged cell writes
+   every line it covers (WS.also). line.brk[col] = true keeps that line's cell from merging upward. */
+(function(){
+'use strict';
+const WS = window.WS, U = WS.util, esc = U.esc, H = WS.h;
+const PREFIX = 'data.lines';
+const ST_ABBR = {NSW:'NSW', VIC:'Vic', QLD:'Qld', SA:'SA', WA:'WA', TAS:'Tas', ACT:'ACT', NT:'NT'};
+WS.also = {};
+
+const newLine = (o = {}) => Object.assign({pmk:'pm' + U.uid(), pm:{no:'', img:'', name:'New leader', life:'b. 1970', cons:'MP for <a>Seat</a>, NSW', state:'NSW'}, start:'', end:'', party:{party:'alp', color:'', html:'<a>Labor</a>'}, election:'', ministry:'', monarch:'', ref:'', seats:null, dep:null, depParty:null, depStatus:'vacant'}, o);
+WS.tplNew.pmline = () => newLine();
+const newDep = () => ({dep:{name:'New deputy', life:'', cons:'MP for <a>Seat</a>, NSW', state:'NSW', img:''}, depParty:{party:'alp', note:''}, depStatus:'normal'});
+
+/* sandbox seat bar (pm-list.js seatsCell): coloured government parts, grey rest, majority marker, bracket */
+function seatBar(ctx, s, total = 150) {
+  if (!s) return '';
+  const parts = s.parts || [], gov = parts.reduce((a, p) => a + (U.num(p.n) || 0), 0), maj = Math.floor(total / 2) + 1;
+  let x = 0, rects = '', txt = '';
+  parts.forEach(p => { const n = U.num(p.n) || 0, c = ctx.pcol(p.party, p.color); rects += `<rect x="${x}" y="16" width="${n}" height="24" fill="${c}"></rect>`; if (n >= 14) txt += `<text x="${x + n / 2}" y="32" font-size="11" text-anchor="middle" fill="#fff">${n}</text>`; x += n; });
+  const oth = U.num(s.other) != null ? U.num(s.other) : total - gov;
+  rects += `<rect x="${x}" y="16" width="${Math.max(0, total - x)}" height="24" fill="#e0e0e0"></rect>`;
+  if (oth >= 10) txt += `<text x="${x + (total - x) / 2}" y="32" font-size="11" text-anchor="middle" fill="#202122">${oth}</text>`;
+  const svg = `<svg class="pmbar" viewBox="0 0 ${total} 50" role="img" aria-label="${gov} seats of ${total}, ${maj} for a majority">${rects}${txt}<path d="M0.5 43v4h${Math.max(1, gov - 1)}v-4" fill="none" stroke="#202122" stroke-width="1.2"></path><line x1="${maj}" x2="${maj}" y1="8" y2="42" stroke="#202122" stroke-width="1"></line><path d="M${maj - 4} 2h8l-4 6z" fill="#202122"></path><text x="${maj + 7}" y="9" font-size="10" fill="#202122">majority</text></svg>`;
+  const ch = U.num(s.chg);
+  const chg = s.chg !== undefined && s.chg !== '' && ch != null ? `<span style="font-size:85%;color:${ch >= 0 ? '#14866d' : '#d33'}">${ch >= 0 ? '▲' : '▼'} ${Math.abs(ch)}</span><br>` : '';
+  return `${svg}${chg}<span style="font-size:85%"><i>${esc(s.lab || (gov >= maj ? 'Majority' : 'Minority'))}</i></span>`;
+}
+WS.pmSeatBar = seatBar;
+
+const flagImg = st => st && WS_AU.states[st] ? ` <img class="pmflag" src="${esc(WS_AU.states[st].flag)}" alt="">` : '';
+const icon = (ctx, k) => { const s = ctx.picon(k); return s ? ` <img class="pmico" src="${esc(s)}" alt="">` : ''; };
+
+/* the columns, in order; each has a key (cells merge when keys match) and a group of lines it belongs to */
+function columns(page, o) {
+  const cols = [
+    {id:'pm', across:false, key:L => L.pmk, cells:['no', 'pic', 'name', 'start', 'end', 'dur']},
+    {id:'party', key:L => JSON.stringify(L.party), cells:['pbar', 'party']},
+    {id:'election', key:L => L.election, cells:['election']}
+  ];
+  if (o.seats) cols.push({id:'seats', key:L => JSON.stringify(L.seats || null), cells:['seats']});
+  cols.push({id:'ministry', key:L => L.ministry, cells:['ministry']});
+  if (o.deputy) {
+    cols.push({id:'dep', key:L => L.depStatus === 'normal' ? JSON.stringify(L.dep) : L.depStatus, cells:['dpic', 'dname']});
+    cols.push({id:'depParty', key:L => L.depStatus === 'normal' ? JSON.stringify(L.depParty) : L.depStatus, cells:['dbar', 'dparty']});
+  }
+  if (o.monarch) cols.push({id:'monarch', key:L => L.monOv || L.monarch || WS.monarchOf(L.start, L.end), cells:['monarch'], alwaysAcross:true});
+  if (o.ref) cols.push({id:'ref', key:L => L.pmk + '|' + L.ref, cells:['ref']});
+  return cols;
+}
+/* spans[colId][i] = rowspan for the cell starting at line i (0 = covered by a cell above) */
+function spans(lines, cols, across) {
+  const out = {};
+  cols.forEach(c => {
+    const a = new Array(lines.length).fill(0), acr = c.alwaysAcross || (c.across !== false && across[c.id]);
+    for (let i = 0; i < lines.length;) {
+      let j = i + 1; const k = c.key(lines[i]);
+      while (j < lines.length && c.key(lines[j]) === k && !(lines[j].brk || {})[c.id] && (acr || lines[j].pmk === lines[i].pmk)) j++;
+      a[i] = j - i; i = j;
+    }
+    out[c.id] = a;
+  });
+  return out;
+}
+const lineRange = (i, n) => Array.from({length:n}, (_, k) => i + k);
+const reg = (i, n, field) => { const base = `${PREFIX}.${i}.${field}`; WS.also[base] = lineRange(i + 1, n - 1).map(k => `${PREFIX}.${k}.${field}`); return base; };
+
+function render(page, ctx) {
+  const d = page.data, v = page.variant;
+  if (!d.lines) migrate(d);
+  WS.also = {};
+  const isP = v === 'premier', o = {seats:v === 'combined' && d.showSeats !== false, deputy:v !== 'pmonly' && d.showDeputy !== false, monarch:!isP && d.showMonarch !== false, ref:v === 'pmonly' && d.showRef !== false, flags:v !== 'pmonly' && d.showFlags !== false, icons:v !== 'pmonly' && d.showIcons !== false};
+  const across = Object.assign(v === 'pmonly' ? {} : {party:true, election:true, seats:true, dep:true, depParty:true}, d.mergeAcross || {});
+  const L = d.lines || [], cols = columns(page, o), sp = spans(L, cols, across);
+  const depT = isP ? 'Deputy Premier' : 'Deputy Prime Minister';
+  if (d.compact) return tools(d, v, o, across) + cards(page, ctx, o, depT);
+  const head = `<tr><th scope="col" rowspan="2"><abbr title="Number">No.</abbr></th><th scope="col" rowspan="2">Portrait</th><th scope="col" rowspan="2">Name<br><span style="font-size: 85%;">(Birth–Death)<br>Constituency</span></th><th scope="col" colspan="3">Term of office</th><th scope="col" colspan="2" rowspan="2">Political<br>party${o.deputy ? '<br><span style="font-size: 85%;">Coalition partner</span>' : ''}</th><th scope="col" rowspan="2">Election<br><span style="font-size: 85%;">(Parliament)</span></th>${o.seats ? '<th scope="col" rowspan="2">Seats</th>' : ''}<th scope="col" rowspan="2">Ministry</th>${o.deputy ? `<th scope="col" rowspan="2">Portrait</th><th scope="col" rowspan="2">${depT}<br><span style="font-size: 85%;">(Birth–Death)<br>Constituency</span></th><th scope="col" colspan="2" rowspan="2">Political<br>party<br><span style="font-size: 85%;">Coalition partner</span></th>` : ''}${o.monarch ? '<th scope="col" rowspan="2">Monarch(s)</th>' : ''}${o.ref ? '<th scope="col" rowspan="2"><abbr title="Reference(s)">Ref.</abbr></th>' : ''}</tr><tr><th>Took office</th><th>Left office</th><th>Time in office</th></tr>`;
+  let body = '';
+  L.forEach((ln, i) => {
+    let tr = '';
+    cols.forEach(c => {
+      const n = sp[c.id][i]; if (!n) return;
+      const rs = n > 1 ? ` rowspan="${n}"` : '';
+      tr += cell(c.id, ln, i, n, rs, ctx, o);
+    });
+    body += `<tr class="pm-line" data-line="${i}">${tr}</tr>`;
+  });
+  const ncols = 10 + (o.seats ? 1 : 0) + (o.deputy ? 4 : 0) + (o.monarch ? 1 : 0) + (o.ref ? 1 : 0);
+  body += `<tr class="ws-edit-only"><td colspan="${ncols}" class="pm-addrow">${H.add(PREFIX, 'pmline', isP ? 'Premier' : 'Prime minister')}</td></tr>`;
+  return tools(d, v, o, across) + `<div class="ws-pm-scroll pmlist"><table class="wikitable ws-pmt" data-export="table"><tbody>${head}${body}</tbody></table></div>`;
+}
+function tools(d, v, o, across) {
+  const cb = (path, on, label) => `<label><input type="checkbox" data-set-bool="${path}"${on ? ' checked' : ''}> ${label}</label>`;
+  return `<div class="ws-pm-tools ws-edit-only">${cb('data.compact', d.compact, 'Card/Compact edit')}${v === 'combined' ? cb('data.showSeats', o.seats, 'Seats') : ''}${v !== 'pmonly' ? cb('data.showDeputy', o.deputy, 'Deputies') + cb('data.showFlags', o.flags, 'Flags') + cb('data.showIcons', o.icons, 'Party icons') : cb('data.showRef', o.ref, 'Ref. column')}${v !== 'premier' ? cb('data.showMonarch', o.monarch, 'Monarch') : ''}<span class="ws-note">Merge identical cells across leaders:</span>${['party', 'election', 'dep'].filter(k => k !== 'dep' || o.deputy).map(k => cb('data.mergeAcross.' + k, !!across[k], {party:'Party', election:'Election', dep:'Deputy'}[k])).join('')}</div>`;
+}
+function cell(id, ln, i, n, rs, ctx, o) {
+  const p = ln.pm || {};
+  const menu = col => H.menu('pmcell', `${PREFIX}.${i}|${col}|${n}`);
+  switch (id) {
+    case 'pm': {
+      const b = reg(i, n, 'pm');
+      ['start', 'end', 'durOv'].forEach(f => reg(i, n, f));
+      const endT = U.text(ln.end).trim(), dur = U.duration(U.text(ln.start), /^incumbent$/i.test(endT) ? '' : endT);
+      const img = p.img ? `<span class="mw-default-size">${H.img(b + '.img', p.img, {q:p.name, alt:p.name})}</span>` : `<span class="mw-default-size">${H.img(b + '.img', '', {q:p.name})}</span>`;
+      return `<th scope="row"${rs} class="pm-no">${H.e(b + '.no', p.no, {ph:'#'})}${H.menu('pmblock', `${PREFIX}.${i}`)}</th><td${rs} class="pm-pic">${img}</td><td${rs} class="pm-name"><span data-pol="${b}">${H.e(b + '.name', p.name, {fmt:'text', html:`<a class="ws-wl">${U.safeHTML(p.name)}</a>`})}</span><br><span style="font-size: 85%;">(${H.e(b + '.life', p.life, {ph:'b. 19xx'})})</span><br><span style="font-size: 85%;">${H.e(b + '.cons', p.cons, {ph:'MP for …'})}${o.flags ? `<span data-state="${b}">${flagImg(p.state) || '<span class="ws-edit-only"> ⚑</span>'}</span>` : ''}</span></td>`
+        + `<td${rs}>${H.e(`${PREFIX}.${i}.start`, ln.start, {ph:'Took office'})}</td><td${rs}>${H.e(`${PREFIX}.${i}.end`, ln.end || '', {ph:'Incumbent', html:ln.end ? U.safeHTML(ln.end) : 'Incumbent'})}</td><td${rs}>${H.auto(`${PREFIX}.${i}.durOv`, dur, ln.durOv)}</td>`;
+    }
+    case 'party': {
+      const b = reg(i, n, 'party'), pa = ln.party || {}, col = pa.color || ctx.pcol(pa.party);
+      return `<th${rs} style="background:${esc(col)};" data-party="${b}" class="pm-bar"></th><td${rs} class="pm-party">${H.e(b + '.html', pa.html, {ph:'Party'})}${o.icons ? `<span data-party="${b}">${icon(ctx, pa.party)}</span>` : ''}${menu('party')}</td>`;
+    }
+    case 'election': { const b = reg(i, n, 'election'); return `<td${rs}>${H.e(b, ln.election, {ph:'—'})}${menu('election')}</td>`; }
+    case 'seats': { reg(i, n, 'seats'); return `<td${rs} style="text-align:center;" class="pm-seats" data-seats="${PREFIX}.${i}.seats">${ln.seats ? seatBar(ctx, ln.seats) : '<span class="ws-edit-only ws-note">+ seats</span>'}${menu('seats')}</td>`; }
+    case 'ministry': { const b = reg(i, n, 'ministry'); return `<td${rs}>${H.e(b, ln.ministry, {ph:'—'})}${menu('ministry')}</td>`; }
+    case 'dep': {
+      ['dep', 'depParty', 'depStatus'].forEach(f => reg(i, n, f));
+      if (ln.depStatus !== 'normal' || !ln.dep) return `<td${rs} colspan="4" class="pm-badge"><i>${ln.depStatus === 'none' ? 'Office did not exist' : 'Vacant'}</i>${menu('dep')}</td>`;
+      const b = `${PREFIX}.${i}.dep`, x = ln.dep;
+      return `<td${rs} class="pm-pic pm-dpic"><span class="mw-default-size dp">${H.img(b + '.img', x.img, {q:x.name, alt:x.name})}</span></td><td${rs} class="pm-name"><span data-pol="${b}">${H.e(b + '.name', x.name, {fmt:'text', html:`<a class="ws-wl">${U.safeHTML(x.name)}</a>`})}</span><br><span style="font-size: 85%;">(${H.e(b + '.life', x.life, {ph:'b. 19xx'})})</span><br><span style="font-size: 85%;">${H.e(b + '.cons', x.cons, {ph:'MP for …'})}${o.flags ? `<span data-state="${b}">${flagImg(x.state) || '<span class="ws-edit-only"> ⚑</span>'}</span>` : ''}</span>${menu('dep')}</td>`;
+    }
+    case 'depParty': {
+      if (ln.depStatus !== 'normal' || !ln.dep) return '';
+      const b = reg(i, n, 'depParty'), q = ln.depParty || {}, col = q.color || ctx.pcol(q.party);
+      return `<th${rs} style="background:${esc(col)};" data-party="${b}" class="pm-bar"></th><td${rs} class="pm-party"><a class="ws-wl">${H.e(b + '.name', q.name || ctx.pname(q.party))}</a>${o.icons ? `<span data-party="${b}">${icon(ctx, q.party)}</span>` : ''}${q.note || S_EDIT() ? `<br><span style="font-size: 85%;">${H.e(b + '.note', q.note || '', {ph:'with …'})}</span>` : ''}</td>`;
+    }
+    case 'monarch': { const b = reg(i, n, 'monOv'); reg(i, n, 'monarch'); const auto = ln.monarch || WS.monarchOf(ln.start, ln.end); return `<td${rs} class="pm-mon">${H.auto(b, auto, ln.monOv, U.safeHTML(ln.monOv || auto))}${menu('monarch')}</td>`; }
+    case 'ref': { const b = reg(i, n, 'ref'); return `<td${rs}>${H.e(b, ln.ref, {ph:''})}</td>`; }
+  }
+  return '';
+}
+const S_EDIT = () => document.body.classList.contains('ws-editing');
+function cards(page, ctx, o, depT) {
+  const L = page.data.lines || [];
+  return `<div class="ws-pmcards" data-export="table">${L.map((ln, i) => { const b = `${PREFIX}.${i}`, p = ln.pm || {}, first = !i || L[i - 1].pmk !== ln.pmk;
+    return `<div class="pmc${first ? '' : ' pmc-cont'}"${H.L(PREFIX, i)}>${first ? `<div class="pmc-h"><span class="pmc-no">${H.e(b + '.pm.no', p.no, {ph:'#'})}</span>${H.img(b + '.pm.img', p.img, {q:p.name, w:56})}<div><b data-pol="${b}.pm">${H.e(b + '.pm.name', p.name)}</b><br><span class="pm-sm">${H.e(b + '.pm.life', p.life)} · ${H.e(b + '.pm.cons', p.cons)}</span></div>${H.menu('pmblock', b)}</div><div class="pmc-g">${H.e(b + '.start', ln.start, {ph:'Start'})} – ${H.e(b + '.end', ln.end || '', {ph:'Incumbent'})}</div>` : ''}<div class="pmc-g"><span class="pmc-bar" data-party="${b}.party" style="background:${esc((ln.party || {}).color || ctx.pcol((ln.party || {}).party))}"></span>${H.e(b + '.party.html', (ln.party || {}).html)} · ${H.e(b + '.election', ln.election, {ph:'Election'})} · ${H.e(b + '.ministry', ln.ministry, {ph:'Ministry'})}</div>${o.deputy ? `<div class="pmc-g pmc-dep">${depT}: ${ln.depStatus === 'normal' && ln.dep ? `<span data-pol="${b}.dep">${H.e(b + '.dep.name', ln.dep.name)}</span>` : `<i>${ln.depStatus === 'none' ? 'Office did not exist' : 'Vacant'}</i>`} ${H.menu('pmcell', `${b}|dep|1`)}</div>` : ''}</div>`; }).join('')}${H.add(PREFIX, 'pmline', 'Leader')}</div>`;
+}
+/* profiles saved before the line model: rows -> lines */
+function migrate(d) {
+  d.lines = [];
+  (d.rows || []).forEach(r => {
+    const base = {pmk:'pm' + U.uid(), pm:{no:r.no, img:r.img, name:r.name, life:r.life, cons:`MP for ${r.seat}${r.state ? ', ' + (ST_ABBR[r.state] || r.state) : ''}`, state:r.state}, start:r.start ? U.fmtDate(r.start) : '', end:r.end ? U.fmtDate(r.end) : '', party:{party:r.party, color:r.color || '', html:`<a>${r.partyName || ''}</a>`}, election:r.elections || '', ministry:r.ministry || '', monarch:'', ref:'', seats:null};
+    if (r.dpmStatus === 'normal' && r.dpms && r.dpms.length) r.dpms.forEach(x => d.lines.push(Object.assign(U.clone(base), {dep:{name:x.name, life:x.life, cons:`MP for ${x.seat}`, state:x.state, img:x.img}, depParty:{party:x.party, note:''}, depStatus:'normal'})));
+    else d.lines.push(Object.assign(base, {dep:null, depParty:null, depStatus:r.dpmStatus === 'none' ? 'none' : 'vacant'}));
+  });
+  delete d.rows;
+}
+/* wikitext: the same merged grid, with rowspans */
+function wikitext(page, ctx) {
+  const d = page.data, v = page.variant, o = {seats:false, deputy:v !== 'pmonly' && d.showDeputy !== false, monarch:v !== 'premier' && d.showMonarch !== false, ref:v === 'pmonly' && d.showRef !== false};
+  const across = Object.assign(v === 'pmonly' ? {} : {party:true, election:true, seats:true, dep:true, depParty:true}, d.mergeAcross || {});
+  const L = d.lines || [], cols = columns(page, o), sp = spans(L, cols, across), W = WS.wtx.v;
+  const R = n => n > 1 ? `rowspan="${n}" | ` : '';
+  let s = `{| class="wikitable" style="text-align:center"\n! scope="col" rowspan="2" | <abbr title="Number">No.</abbr>\n! scope="col" rowspan="2" | Portrait\n! scope="col" rowspan="2" | Name<br /><span style="font-size: 85%;">(Birth–Death)<br />Constituency</span>\n! scope="col" colspan="3" | Term of office\n! scope="col" colspan="2" rowspan="2" | Political<br />party\n! scope="col" rowspan="2" | Election<br /><span style="font-size: 85%;">(Parliament)</span>\n! scope="col" rowspan="2" | Ministry\n${o.deputy ? '! scope="col" colspan="4" rowspan="2" | Deputy Prime Minister\n' : ''}${o.monarch ? '! scope="col" rowspan="2" | Monarch(s)\n' : ''}${o.ref ? '! scope="col" rowspan="2" | <abbr title="Reference(s)">Ref.</abbr>\n' : ''}|-\n! Took office !! Left office !! Time in office\n`;
+  const file = ref => { const f = WS.wtx.img(ref); return f ? `[[File:${f}|upright=0.4]]` : ''; };
+  L.forEach((ln, i) => {
+    s += '|-\n';
+    cols.forEach(c => { const n = sp[c.id][i]; if (!n) return; const r = R(n), p = ln.pm || {};
+      if (c.id === 'pm') s += `! scope="row" ${r}${W(p.no)}\n| ${r}${file(p.img)}\n| ${r}[[${W(p.name)}]]<br /><span style="font-size: 85%;">(${W(p.life)})</span><br /><span style="font-size: 85%;">${W(p.cons)}</span>\n| ${r}${W(ln.start)}\n| ${r}${W(ln.end) || 'Incumbent'}\n| ${r}${W(ln.durOv || U.duration(U.text(ln.start), /^incumbent$/i.test(U.text(ln.end).trim()) ? '' : U.text(ln.end)))}\n`;
+      if (c.id === 'party') s += `! ${r}style="background:${(ln.party || {}).color || ctx.pcol((ln.party || {}).party)};" |\n| ${r}${W((ln.party || {}).html)}\n`;
+      if (c.id === 'election') s += `| ${r}${W(ln.election)}\n`;
+      if (c.id === 'ministry') s += `| ${r}${W(ln.ministry)}\n`;
+      if (c.id === 'dep') s += ln.depStatus === 'normal' && ln.dep ? `| ${r}${file(ln.dep.img)}\n| ${r}[[${W(ln.dep.name)}]]<br /><span style="font-size: 85%;">(${W(ln.dep.life)})<br />${W(ln.dep.cons)}</span>\n` : `| ${r}colspan="4" | ''${ln.depStatus === 'none' ? 'Office did not exist' : 'Vacant'}''\n`;
+      if (c.id === 'depParty' && ln.depStatus === 'normal' && ln.dep) s += `! ${r}style="background:${(ln.depParty || {}).color || ctx.pcol((ln.depParty || {}).party)};" |\n| ${r}[[${W(ctx.party((ln.depParty || {}).party) ? ctx.party(ln.depParty.party).full : '')}|${W(ctx.pname((ln.depParty || {}).party))}]]${ln.depParty && ln.depParty.note ? `<br /><span style="font-size: 85%;">${W(ln.depParty.note)}</span>` : ''}\n`;
+      if (c.id === 'monarch') s += `| ${r}${W(ln.monOv || ln.monarch || WS.monarchOf(ln.start, ln.end))}\n`;
+      if (c.id === 'ref') s += `| ${r}${W(ln.ref)}\n`;
+    });
+  });
+  return s + '|}';
+}
+
+const m = WS.registry.get('AU', 'pmlist');
+m.render = render;
+m.wikitext = wikitext;
+m.create = function(ctx, o) {
+  if (o.variant === 'premier') {
+    const st = o.state || 'NSW', s = ctx.data.states[st];
+    return {title:`List of premiers of ${s.name}`, lead:`The <b>premier of ${s.name}</b> is the head of government of the state of ${s.name}.`, data:{state:st, lines:[newLine({pm:{no:'1', img:s.leader.img, name:s.leader.name, life:'', cons:'MLA', state:st}, party:{party:s.leader.party, color:'', html:`<a>${ctx.pname(s.leader.party)}</a>`}})]}};
+  }
+  const lines = o.irl === false ? [newLine()] : U.clone(ctx.data.pmLines);
+  return {title:'List of prime ministers of Australia', lead:'The <b>prime minister of Australia</b> is the head of government of the Commonwealth of Australia. Thirty-one people have served as prime minister since Federation in 1901, together with nineteen deputy prime ministers since the office was formally created in 1968.', data:{lines, showMonarch:true, compact:false}};
+};
+WS.pmTools = {newLine, newDep, spans, columns, PREFIX};
+})();

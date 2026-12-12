@@ -14,6 +14,7 @@
 (function(){
 'use strict';
 const WS = window.WS, U = WS.util, esc = U.esc, R = (c, t, d) => WS.registry.register('AU', t, d);
+const S_EDIT = () => document.body.classList.contains('ws-editing');
 
 /* ---------------- small render helpers ---------------- */
 const H = WS.h = {};
@@ -159,6 +160,11 @@ WS.tplNew = {
   gparty: () => ({party:'ind', seats:1}),
   contest: () => ({seat:'New seat', state:'NSW', before:{name:'', party:'lib'}, after:{name:'', party:'alp'}, result:'gain', pct:''}),
   trow: () => null,
+  crow: () => ({k:'row', label:'Label', value:'Value'}),
+  csub: () => ({k:'sub', label:'Label', value:'Value'}),
+  cheader: () => ({k:'header', label:'Header'}),
+  switch: () => 'Show map',
+  legend: () => ({color:'#8DC78C', label:'Legend'}),
   pmrow: () => ({no:'', name:'New leader', life:'b. 1970', seat:'', state:'', party:'alp', partyNote:'', img:'', start:'', end:'', elections:'—', ministry:'', dpms:[], dpmStatus:'vacant'}),
   dpm: () => ({name:'New deputy', life:'', seat:'', state:'', party:'alp', img:''})
 };
@@ -170,7 +176,7 @@ R('AU', 'federal', {
   create(ctx, o) {
     const irl = o.irl ? U.clone(ctx.data.presets.federal2025) : null;
     const d = irl ? {
-      prev:irl.prev, next:irl.next, date:irl.date, scope:irl.scope, houseSeats:150, senateSeats:76, registered:irl.registered, turnout:irl.turnout, turnoutSwing:'-0.77',
+      prev:irl.prev, next:irl.next, date:irl.date, scope:'', houseSeats:150, senateSeats:76, registered:irl.registered, turnout:irl.turnout, turnoutSwing:'-0.77',
       candidates:irl.candidates.map(c => fedCand(c)), others:irl.others, before:irl.before, after:irl.after,
       map:{visible:true, customImage:'', caption:irl.mapCaption}, customRows:[], perRow:2
     } : {prev:'2025', next:'2031', date:'2028', scope:'All 150 seats in the House of Representatives', houseSeats:150, senateSeats:76, registered:'', turnout:'', candidates:[fedCand({name:'Anthony Albanese', party:'alp', img:WS_AU.pic('anthony-albanese')}), fedCand({name:'Angus Taylor', party:'coa', img:WS_AU.pic('angus-taylor'), sub:[{party:'lib', seats:0}, {party:'nat', seats:0}]})], others:[], before:{name:'Anthony Albanese', party:'alp'}, after:{name:'', party:'alp'}, map:{visible:true, customImage:'', caption:'Results by electoral division'}, customRows:[], perRow:2};
@@ -437,49 +443,99 @@ function cardList(page, ctx, dep, depT) {
 }
 
 /* =====================================================================
-   5. COUNTRY / STATE INFOBOX
+   5. COUNTRY / STATE INFOBOX — mirrors Template:Infobox country (ib-country) on the live
+   "Australia" article: merged rows, bulleted sub-rows, plain headers, flag/coat pair, anthem
+   with audio player, map switcher + legend, reference markers.
+   Row kinds: row (label/value), sub (bulleted, merged under the row/header above), header, full.
+   Row merge style m: top | mid | bottom | plain (copied from the article); new rows compute it.
    ===================================================================== */
-const countrySecs = (ctx, v, st) => {
-  const b = ctx.data.baseline;
+const WL = (t, a) => `<a href="https://en.wikipedia.org/wiki/${a || t.replace(/ /g, '_')}">${t}</a>`;
+const countryRows = (ctx, v, st) => {
+  const base = U.clone(ctx.data.countryIRL.rows), b = ctx.data.baseline;
+  if (v === 'republic') {
+    const gi = base.findIndex(r => /Politics_of_Australia/.test(r.label));
+    base[gi].value = `${WL('Federal', 'Federalism')} parliamentary ${WL('republic', 'Parliamentary_republic')}`;
+    base.splice(gi + 1, 3, {k:'sub', label:WL('President', 'President_of_Australia'), value:'', m:'mid'}, {k:'sub', label:WL('Prime Minister', 'Prime_Minister_of_Australia'), value:WL(b.pm.name, b.pm.name.replace(/ /g, '_')), m:'mid'});
+    const hi = base.findIndex(r => r.k === 'header' && /Independence/.test(r.label));
+    let j = hi + 1; while (base[j] && base[j].k === 'sub') j++;
+    base[j - 1].m = 'mid'; base.splice(j, 0, {k:'sub', label:'Republic', value:'', m:'bottom'});
+    return base;
+  }
   if (v === 'state') {
     const s = ctx.data.states[st || 'NSW'];
-    return [{header:null, rows:[{label:'Capital', value:''}, {label:'Demonym', value:''}]}, {header:'Government', rows:[{label:'Monarch', value:b.monarch.name}, {label:'Governor', value:''}, {label:s.title, value:s.leader.name, party:s.leader.party}]}, {header:'Legislature', rows:[{label:'Upper house', value:s.upper ? s.upper.name + ` (${s.upper.seats} seats)` : '—'}, {label:'Lower house', value:`${s.lower.name} (${s.lower.seats} seats)`}]}, {header:'Federal representation', rows:[{label:'House seats', value:String(s.fedSeats)}, {label:'Senate seats', value:s.name.includes('Territory') ? '2' : '12'}]}];
+    return [
+      {k:'row', label:'Capital', value:'', m:'plain'},
+      {k:'row', label:WL('Demonym'), value:'', m:'plain'},
+      {k:'row', label:WL('Government', 'Government_of_' + s.name.replace(/ /g, '_')), value:WL('Constitutional monarchy'), m:'plain'},
+      {k:'sub', label:WL('Monarch', 'Monarchy_of_Australia'), value:WL('Charles III', 'Charles_III'), m:'mid'},
+      {k:'sub', label:'Governor', value:'', m:'mid'},
+      {k:'sub', label:s.title, value:WL(s.leader.name, s.leader.name.replace(/ /g, '_')), party:s.leader.party, m:'bottom'},
+      {k:'row', label:'Legislature', value:WL('Parliament of ' + s.name), m:'plain'},
+      ...(s.upper ? [{k:'sub', label:WL('Upper house'), value:`${s.upper.name} (${s.upper.seats} seats)`, m:'mid'}] : []),
+      {k:'sub', label:WL('Lower house'), value:`${s.lower.name} (${s.lower.seats} seats)`, m:'bottom'},
+      {k:'header', label:WL('Federal representation', 'Parliament_of_Australia'), m:'top'},
+      {k:'sub', label:'House seats', value:String(s.fedSeats), m:'mid'},
+      {k:'sub', label:'Senate seats', value:/Territory/.test(s.name) ? '2' : '12', m:'bottom'},
+      {k:'row', label:'Time zone', value:'', m:'plain'}
+    ];
   }
-  const lead = v === 'republic'
-    ? [{label:'President', value:'', party:'ind'}, {label:'Prime Minister', value:b.pm.name, party:'alp'}, {label:'Deputy Prime Minister', value:b.dpm.name, party:'alp'}]
-    : [{label:'Monarch', value:b.monarch.name}, {label:'Governor-General', value:b.gg.name}, {label:'Prime Minister', value:b.pm.name, party:'alp'}, {label:'Deputy Prime Minister', value:b.dpm.name, party:'alp'}];
-  return [
-    {header:null, rows:[{label:'Capital', value:b.capital}, {label:'Largest city', value:b.largestCity}, {label:'National language', value:'English'}, {label:'Demonym(s)', value:'Australian<br>Aussie (colloquial)'}]},
-    {header:'Government', rows:[{label:'', value:v === 'republic' ? 'Federal parliamentary republic' : 'Federal parliamentary constitutional monarchy'}].concat(lead)},
-    {header:'Legislature', rows:[{label:'Legislature', value:'Parliament'}, {label:'Upper house', value:'Senate'}, {label:'Lower house', value:'House of Representatives'}]},
-    {header:v === 'republic' ? 'Independence' : 'Independence from the United Kingdom', rows:[{label:'Federation', value:'1 January 1901'}, {label:'Statute of Westminster Adoption Act', value:'9 October 1942 (with effect from 3 September 1939)'}, {label:'Australia Act', value:'3 March 1986'}].concat(v === 'republic' ? [{label:'Republic', value:''}] : [])},
-    {header:'Area', rows:[{label:'Total', value:b.area}]},
-    {header:'Population', rows:[{label:'2025 estimate', value:b.population.replace(/ \(.*/, '')}]},
-    {header:'GDP (nominal)', rows:[{label:'Total', value:b.gdp}]},
-    {header:null, rows:[{label:'Currency', value:b.currency}, {label:'Time zone', value:'UTC+8; +9.5; +10 (AWST, ACST, AEST)'}, {label:'Driving side', value:'left'}, {label:'Calling code', value:'+61'}, {label:'Internet TLD', value:'.au'}]}
-  ];
+  return base;
 };
+const autoMerge = (rows, i) => {
+  const r = rows[i], nx = rows[i + 1];
+  if (r.m) return r.m;
+  if (r.k === 'header') return 'top';
+  if (r.k === 'sub') return nx && nx.k === 'sub' && !nx.m ? 'mid' : (nx && nx.k === 'sub' ? 'mid' : 'bottom');
+  return nx && nx.k === 'sub' ? 'top' : 'plain';
+};
+const M = {top:'mergedtoprow', mid:'mergedrow', bottom:'mergedbottomrow', plain:''};
+const secsToRows = secs => { const out = []; (secs || []).forEach(s => { if (s.header) out.push({k:'header', label:s.header}); (s.rows || []).forEach(r => out.push(Object.assign({}, r, {k:s.header ? 'sub' : 'row'}))); }); return out; };
 R('AU', 'country', {
   label:'Country / State Infobox', group:'Country Infoboxes', icon:'🌏',
   variants:{commonwealth:{label:'Commonwealth of Australia'}, republic:{label:'Australian Republic (President)'}, state:{label:'State / Territory Infobox'}},
   defaultVariant:'commonwealth',
   create(ctx, o) {
-    const v = o.variant || 'commonwealth';
-    if (v === 'state') { const st = o.state || 'NSW', s = ctx.data.states[st]; return {title:s.name, lead:`<b>${s.name}</b> is a state of Australia.`, data:{longName:s.name, flag:s.flag, coat:'', motto:'', anthem:'', map:'', mapCaption:'', state:st, secs:countrySecs(ctx, v, st)}}; }
-    return {title:'Australia', lead:'<b>Australia</b>, officially the <b>' + (v === 'republic' ? 'Australian Republic' : 'Commonwealth of Australia') + '</b>, is a country comprising the mainland of the Australian continent, the island of Tasmania and numerous smaller islands.', data:{longName:v === 'republic' ? 'Australian Republic' : 'Commonwealth of Australia', flag:'File:Flag of Australia (converted).svg', coat:'File:Coat of Arms of Australia.svg', motto:'None', anthem:'"Advance Australia Fair"', map:'File:Australia (orthographic projection).svg', mapCaption:'', secs:countrySecs(ctx, v)}};
+    const v = o.variant || 'commonwealth', I = ctx.data.countryIRL;
+    if (v === 'state') { const st = o.state || 'NSW', s = ctx.data.states[st]; return {title:s.name, lead:`<b>${s.name}</b> is a state of Australia.`, data:{longName:s.name, flag:s.flag, flagCap:'Flag', coat:'', coatCap:'Coat of arms', anthem:'', audio:'', map:'', mapSwitch:[], legend:[], state:st, rows:countryRows(ctx, v, st)}}; }
+    const d = U.clone(I); d.rows = countryRows(ctx, v); if (v === 'republic') d.longName = 'Australian Republic';
+    return {title:'Australia', lead:'<b>Australia</b>, officially the <b>' + d.longName + '</b>, is a country comprising the mainland of the Australian continent, the island of Tasmania and numerous smaller islands.', data:d};
   },
   render(page, ctx) {
     const d = page.data;
-    let h = `<table class="infobox ws-ib ws-country" data-export="infobox"><tbody><tr><th colspan="2" class="ib-above">${H.e('data.longName', d.longName)}<div class="ib-native">${H.e('data.shortName', d.shortName || '', {ph:'common name'})}</div></th></tr>`;
-    h += `<tr><td colspan="2" class="ib-c"><div class="ib-fc"><div>${H.img('data.flag', d.flag, {ratio:'flag', q:'Flag of ' + page.title, cls:'ib-flagimg', empty:'<span class="ws-imgph">Flag</span>'})}<div class="ib-sm">${H.e('data.flagCap', d.flagCap || 'Flag')}</div></div><div>${H.img('data.coat', d.coat, {ratio:'square', q:'Coat of arms of ' + page.title, cls:'ib-coatimg', empty:'<span class="ws-imgph">Coat of arms</span>'})}<div class="ib-sm">${H.e('data.coatCap', d.coatCap || 'Coat of arms')}</div></div></div></td></tr>`;
-    h += `<tr><td colspan="2" class="ib-c ib-anth"><b>Motto:</b> ${H.e('data.motto', d.motto, {ph:'—'})}<br><b>Anthem:</b> ${H.e('data.anthem', d.anthem, {ph:'—'})}</td></tr>`;
-    h += `<tr><td colspan="2" class="ib-c">${H.img('data.map', d.map, {ratio:'free', q:page.title + ' orthographic projection', cls:'ib-mapimg', empty:'<span class="ws-imgph">Map</span>'})}<div class="ib-sm">${H.e('data.mapCaption', d.mapCaption, {ph:'Map caption'})}</div></td></tr>`;
-    h += H.sections('data.secs', d.secs, ctx);
+    if (!d.rows) { d.rows = secsToRows(d.secs); delete d.secs; } // profiles saved before the exact-match rebuild
+    const rows = d.rows;
+    let h = `<table class="infobox ib-country ws-ib ws-country" data-export="infobox"><tbody>`;
+    h += `<tr><th colspan="2" class="infobox-above">${H.e('data.longName', d.longName)}${d.native || S_EDIT() ? `<div class="ib-country-names">${H.e('data.native', d.native || '', {ph:'native / other name'})}</div>` : ''}</th></tr>`;
+    h += `<tr><td colspan="2" class="infobox-image"><div class="ib-fcw"><div class="ib-fcc"><div class="ib-fcimg">${H.img('data.flag', d.flag, {ratio:'flag', q:'Flag of ' + U.text(page.title), cls:'ib-flagimg mw-image-border', empty:'<span class="ws-imgph">Flag</span>'})}</div><div>${H.e('data.flagCap', d.flagCap)}</div></div>${d.coat !== null ? `<div class="ib-fcc ib-fcc2"><div class="ib-fcimg">${H.img('data.coat', d.coat, {ratio:'square', q:'Coat of arms of ' + U.text(page.title), cls:'ib-coatimg', empty:'<span class="ws-imgph">Coat of arms</span>'})}</div><div>${H.e('data.coatCap', d.coatCap)}</div></div>` : ''}</div></td></tr>`;
+    if (d.motto || S_EDIT()) h += `<tr${d.motto ? '' : ' class="ws-edit-only"'}><td colspan="2" class="infobox-full-data"><b>Motto:</b>&nbsp;${H.e('data.motto', d.motto, {ph:'none'})}</td></tr>`;
+    if (d.anthem || S_EDIT()) h += `<tr${d.anthem ? '' : ' class="ws-edit-only"'}><td colspan="2" class="infobox-full-data anthem"><b>Anthem:</b>&nbsp;${H.e('data.anthem', d.anthem, {ph:'"Anthem"'})}${d.audio !== '' && d.audio != null ? `<br><div class="ib-audio-w"><span class="ib-audio"><span class="ib-audio-play"></span><span class="ib-audio-dur">${H.e('data.audio', d.audio)}</span></span></div>` : `<span class="ws-edit-only"> ${H.e('data.audio', '', {ph:'audio length, e.g. 0:55'})}</span>`}</td></tr>`;
+    h += `<tr><td colspan="2" class="infobox-full-data"><div class="ib-mapimg">${H.img('data.map', d.map, {ratio:'free', q:U.text(page.title) + ' orthographic projection', empty:'<span class="ws-imgph">Map</span>'})}</div>`;
+    (d.mapSwitch || []).forEach((t, i) => { h += `<label class="ib-switch"${i ? ' style="display:block"' : ''}${H.L('data.mapSwitch', i)}><input type="radio" name="ws-sw" tabindex="-1">${H.e('data.mapSwitch.' + i, t)}${H.menu('row', 'data.mapSwitch.' + i)}</label>`; });
+    if ((d.legend || []).length) h += `<div class="ib-country-map-caption">${d.legend.map((l, i) => `<div class="legend"${H.L('data.legend', i)}><span class="legend-color" data-party="data.legend.${i}" data-hexonly="1" style="background-color:${esc(l.color)}">&nbsp;</span>&nbsp;${H.e(`data.legend.${i}.label`, l.label)}${H.menu('row', 'data.legend.' + i)}</div>`).join('')}</div>`;
+    if (d.mapCaption) h += `<div class="ib-country-map-caption">${H.e('data.mapCaption', d.mapCaption)}</div>`;
+    h += `<div class="ws-edit-only">${H.add('data.mapSwitch', 'switch', 'Map switcher option')} ${H.add('data.legend', 'legend', 'Legend entry')}</div></td></tr>`;
+    rows.forEach((r, i) => {
+      const p = `data.rows.${i}`, cls = M[autoMerge(rows, i)] || '';
+      const tr = `<tr${cls ? ` class="${cls}"` : ''}${H.L('data.rows', i)}>`;
+      const extra = (r.party !== undefined ? `<span class="ws-pp" data-party="${p}">${H.stub(ctx, r.party)}</span> ` : '') + (r.state !== undefined ? H.flag(p, r.state) + ' ' : '');
+      if (r.k === 'header') h += `${tr}<th colspan="2" class="infobox-header">${H.e(p + '.label', r.label, {ph:'Header'})}${H.menu('crow', p)}</th></tr>`;
+      else if (r.k === 'full') h += `${tr}<td colspan="2" class="infobox-full-data">${extra}${H.e(p + '.value', r.value, {ph:'Text'})}${H.menu('crow', p)}</td></tr>`;
+      else h += `${tr}<th scope="row" class="infobox-label">${r.k === 'sub' ? `<div class="ib-country-fake-li">•&nbsp;${H.e(p + '.label', r.label, {ph:'Label'})}</div>` : H.e(p + '.label', r.label, {ph:'Label'})}</th><td class="infobox-data">${extra}${H.e(p + '.value', r.value, {ph:'Value'})}${H.menu('crow', p)}</td></tr>`;
+    });
+    h += `<tr class="ws-edit-only"><td colspan="2" class="infobox-full-data">${H.add('data.rows', 'crow', 'Row')} ${H.add('data.rows', 'csub', 'Bulleted sub-row')} ${H.add('data.rows', 'cheader', 'Header')}</td></tr>`;
     return h + '</tbody></table>';
   },
   wikitext(page) {
-    const d = page.data, p = [['conventional_long_name', WT.v(d.longName)], ['common_name', WT.v(d.shortName || page.title)], ['image_flag', WT.img(d.flag)], ['image_coat', WT.img(d.coat)], ['national_motto', WT.v(d.motto)], ['national_anthem', WT.v(d.anthem)], ['image_map', WT.img(d.map)], ['map_caption', WT.v(d.mapCaption)]];
-    let li = 1; (d.secs || []).forEach(s => (s.rows || []).forEach(r => { const L = U.text(r.label).toLowerCase(); if (/monarch|governor|prime minister|president|premier|deputy/.test(L)) { p.push([`leader_title${li}`, WT.v(r.label)], [`leader_name${li++}`, WT.v(r.value)]); } else if (L === 'capital') p.push(['capital', WT.v(r.value)]); else if (L === 'largest city') p.push(['largest_city', WT.v(r.value)]); else if (L === 'currency') p.push(['currency', WT.v(r.value)]); else if (L === 'upper house') p.push(['upper_house', WT.v(r.value)]); else if (L === 'lower house') p.push(['lower_house', WT.v(r.value)]); else if (L === 'legislature') p.push(['legislature', WT.v(r.value)]); else if (!L && /federal|republic|monarchy/i.test(r.value)) p.push(['government_type', WT.v(r.value)]); }));
+    const d = page.data, p = [['conventional_long_name', WT.v(d.longName)], ['common_name', WT.v(page.title)], ['image_flag', WT.img(d.flag)], ['image_coat', WT.img(d.coat)], ['national_motto', WT.v(d.motto)], ['national_anthem', WT.v(d.anthem)], ['image_map', WT.img(d.map)]];
+    const key = {capital:'capital', 'largest city':'largest_city', 'national language':'national_languages', demonyms:'demonym', government:'government_type', legislature:'legislature', 'upper house':'upper_house', 'lower house':'lower_house', currency:'currency', 'time zone':'time_zone', 'date format':'date_format', 'calling code':'calling_code', 'iso 3166 code':'iso3166code', 'internet tld':'cctld'};
+    let li = 1, ei = 1, sect = '';
+    (d.rows || []).forEach(r => {
+      const L = U.text(r.label).replace(/\s+/g, ' ').trim().toLowerCase();
+      if (r.k === 'header' || (r.k === 'row' && /^gdp/.test(L))) { sect = L; if (/^independence/.test(L)) p.push(['sovereignty_type', WT.v(r.label)]); return; }
+      if (r.k === 'sub' && /monarch|governor|minister|president|premier/.test(L)) { p.push([`leader_title${li}`, `[[${U.text(r.label)}]]`], [`leader_name${li++}`, WT.v(r.value)]); return; }
+      if (r.k === 'sub' && /^independence/.test(sect)) { p.push([`established_event${ei}`, WT.v(r.label)], [`established_date${ei++}`, WT.v(r.value)]); return; }
+      if (key[L]) p.push([key[L], WT.v(r.value)]);
+    });
     return WT.tpl('Infobox country', p);
   }
 });

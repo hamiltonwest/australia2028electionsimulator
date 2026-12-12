@@ -33,11 +33,11 @@ U.safeHTML = s => {
   s = String(s == null ? '' : s);
   if (!/[<&]/.test(s)) return s;
   const t = document.createElement('template'); t.innerHTML = s;
-  const OK = {B:1,STRONG:1,I:1,EM:1,BR:1,A:1,SUP:1,SUB:1,SMALL:1,SPAN:1,ABBR:1,U:1,S:1};
+  const OK = {B:1,STRONG:1,I:1,EM:1,BR:1,A:1,SUP:1,SUB:1,SMALL:1,SPAN:1,ABBR:1,U:1,S:1,IMG:1};
   const walk = n => { [...n.childNodes].forEach(c => {
     if (c.nodeType === 1) {
       if (!OK[c.tagName]) { c.replaceWith(...c.childNodes); walk(n); return; }
-      [...c.attributes].forEach(a => { if (!(a.name === 'href' && /^https?:/i.test(a.value)) && a.name !== 'title' && a.name !== 'style') c.removeAttribute(a.name); if (a.name === 'style' && /url\(|expression/i.test(a.value)) c.removeAttribute('style'); });
+      [...c.attributes].forEach(a => { const keep = (a.name === 'href' && /^https?:/i.test(a.value)) || a.name === 'title' || a.name === 'style' || (c.tagName === 'IMG' && ((a.name === 'src' && /^(https:|assets\/|data:image\/)/i.test(a.value)) || a.name === 'alt')) || (a.name === 'class' && /^(reference|nobold)$/.test(a.value)); if (!keep) c.removeAttribute(a.name); if (a.name === 'style' && /url\(|expression/i.test(a.value)) c.removeAttribute('style'); });
       walk(c);
     } else if (c.nodeType !== 3) c.remove();
   }); };

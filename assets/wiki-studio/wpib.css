@@ -1,0 +1,78 @@
+/* Copied verbatim from the main site's sandbox infobox (WPIB_CSS in assets/js/app.js) so studio election
+   infoboxes match it exactly; studio-only additions follow at the end. */
+.wpib,.wpib table{min-width:0}
+.wpib{width:100%;margin:0;border:1px solid var(--ib-line,#a2a9b1);background:var(--ib-bg,#f8f9fa);color:var(--ib-ink,#202122);padding:.2em;border-spacing:3px;border-collapse:separate;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Lato,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5em;text-align:left;table-layout:auto;box-sizing:border-box}
+@media (min-width:721px){.wpib{font-family:sans-serif;font-size:12.32px}}
+.wpib.wpib-desk{font-family:Arial,Helvetica,"Liberation Sans",sans-serif;font-size:12.32px}
+.wpib *{letter-spacing:normal;text-transform:none}
+.wpib th,.wpib td{padding:1px;vertical-align:top;text-align:left;border:0;background:none;color:inherit;font:inherit;font-weight:inherit;line-height:inherit;white-space:normal}
+.wpib th,.wpib b{font-weight:bold}.wpib i{font-style:italic}
+.wpib a,.wpib .wlk{color:var(--ib-link,#3366cc);text-decoration:none}.wpib a:hover{text-decoration:underline}
+.wpib caption{caption-side:top;font-size:125%;font-weight:bold;text-align:center;padding:.3em .2em;color:var(--ib-ink,#202122);background:var(--art-bg,#fff);border:1px solid var(--ib-line,#a2a9b1);border-bottom:0}
+.wpib hr{display:block;height:1px;background:var(--ib-line,#a2a9b1);border:0;margin:.2em 0;padding:0}
+.wpib p{margin:.4em 0 .5em}
+.wpib .wsub{text-align:center;line-height:130%}
+.wpib .whdr{text-align:center;font-weight:normal}
+.wpib .wfull{text-align:center}
+.wpib .wlab{width:5em;white-space:nowrap;text-align:left}
+.wpib .wdat{text-align:center}
+.wpib svg.flag{width:50px;height:25px;border:1px solid #eaecf0;vertical-align:middle;display:inline-block;margin:0}
+.wpib .wnav{width:100%;margin:1px;display:inline-table}
+.wpib .wnav>div{display:table-cell;vertical-align:middle}
+.wpib .wnav>div:nth-child(1){text-align:left;padding:0 .5em 0 0;width:20%}
+.wpib .wnav>div:nth-child(2){text-align:center;padding:0 1px;width:60%}
+.wpib .wnav>div:nth-child(3){text-align:right;padding:0 0 0 .5em;width:20%}
+.wpib .wmem{width:100%;display:flow-root}
+.wpib .wmem>div{width:40%;text-align:center}
+.wpib .wmem>div:first-child{float:left;padding-right:.5em}
+.wpib .wmem>div:last-child{float:right;padding-left:.5em}
+.wpib .wtri{width:11px;height:11px;vertical-align:middle;display:inline-block}
+.wpib table.wpp{table-layout:fixed;background:transparent;color:inherit;width:100%;border-collapse:separate;border-spacing:2px;margin:0;font-size:inherit}
+.wpib .wpp th{width:75px;text-align:left;white-space:nowrap}
+.wpib .wpp td{width:75px;text-align:center}
+.wpib .wpp td.wpic{padding:1px 0}
+.wpib .wpicos{white-space:nowrap}
+.wpib .wpico{height:20px;width:auto;margin:-6px 0 -6px 3px;vertical-align:middle;position:relative;top:-1px}
+.wpib .wpico:first-child{margin-left:2px}
+.wpib .wnw{white-space:nowrap}
+.wpib .wflag{height:12px;width:23px;vertical-align:-1px;margin:0;border:0}
+.wpib .wpbx{display:inline-block;width:20px;height:20px;box-sizing:border-box;margin-left:2px}
+.wpib .wpbx img{display:block;width:100%;height:100%;margin:0}
+.wpib .wpico.lib{height:16px;margin-top:-4px;margin-bottom:-4px}
+.wpib .wpico.xen{height:16px;margin-top:-4px;margin-bottom:-4px}
+.wpib .wpico.dlp{height:12px;margin-top:-4px;margin-bottom:-4px}
+.wpib .wpico.csa,.wpib .wpico.kap,.wpib .wpico.dem{height:16px;margin-top:-4px;margin-bottom:-4px}
+.wpib .wpico.ind{height:12px;margin:-4px 0 -4px 0}
+.wpib .portrait{position:relative;width:100%;min-width:0;height:auto;aspect-ratio:3/4;overflow:hidden;margin:0;padding:0;background:none}
+.wpib .portrait img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block;max-width:none}
+.wpib .portrait img[data-logo]{object-fit:contain;object-position:50% 50%;padding:20px 8px;box-sizing:border-box}
+.wpib .portrait.ind{display:flex;align-items:center;justify-content:center}
+.wpib .portrait .indtxt{position:static;font-size:35px;font-weight:bold;color:#888;line-height:150px}
+.wpib .alliance-portrait{display:flex}.wpib .alliance-portrait>span{position:relative;flex:1;overflow:hidden}
+.wpib tr.wg3{display:none}
+@media (min-width:721px){.wpib tr.wg2{display:none}.wpib tr.wg3{display:table-row}}
+.wpib.wpib-desk tr.wg2{display:none!important}.wpib.wpib-desk tr.wg3{display:table-row!important}
+.wpib .wsen svg{display:block;width:100%;max-width:300px;height:auto;margin:4px auto 0}
+.wpib table.ibsent{width:100%;border-collapse:collapse;margin:0;background:transparent;font-size:inherit}
+.wpib table.ibsent th,.wpib table.ibsent td{border:1px solid var(--ib-line,#a2a9b1);padding:1px 4px;text-align:right;vertical-align:middle}
+.wpib table.ibsent thead th{background:var(--ib-head,#eaecf0);text-align:center;font-weight:bold}
+.wpib table.ibsent td:nth-child(2),.wpib table.ibsent tr.ibsub td:nth-child(2),.wpib table.ibsent th.ibpty{text-align:left}
+.wpib table.ibsent td.ibsw{width:4px;min-width:4px;padding:0}
+.wpib table.ibsent tr.ibsub td{font-style:italic}
+.wpib table.wpm{width:100%;border-collapse:collapse;border-spacing:0;background:transparent;color:inherit;font-size:inherit}
+.wpib table.wpm td{padding:0;width:50%}.wpib .wpml{text-align:left}.wpib .wpmr{text-align:right}
+.wpib .pmp{color:#54595d}
+.wpib .ibnote{color:var(--ib-link,#3366cc);font-size:80%;vertical-align:super;line-height:0;cursor:help;position:relative}
+
+/* studio additions */
+.ws-qf{float:right;clear:right;margin:0 0 14px 22px;width:460px;max-width:100%}
+@media (max-width:767.98px){.ws-qf{float:none;width:auto;margin:12px 0}}
+.wpib .portrait .ws-img{position:absolute;inset:0;display:block;width:100%;height:100%}
+.wpib .portrait .ws-img img,.wpib .portrait .ws-sil{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block;max-width:none}
+.wpib .wpbar{height:6px;margin-top:-1px}
+.wpib .wpbar2{display:flex;height:6px}.wpib .wpbar2 i{flex:1}
+.wpib .wsubp{font-size:90%;color:#54595d;line-height:1.25}
+.wpib .ws-seatbar{margin:4px 0}
+.wpib .ib-map{padding:4px 0}
+.wpib .ws-map-ph{max-width:260px}
+.wpib .wgain{color:#fff;font-weight:bold;text-align:center;padding:3px}

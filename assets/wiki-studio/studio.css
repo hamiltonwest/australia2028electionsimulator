@@ -355,3 +355,92 @@ body.ws-capture .ws-e:empty{display:none}
 .ib-divlink{color:#36c}
 .ws-swap{font-size:11px!important;min-width:24px!important;min-height:22px!important;padding:1px 4px!important;margin-left:3px}
 @media (max-width:767.98px){.ws-swap{min-width:32px!important;min-height:28px!important}}
+
+/* ---------- Template:Infobox country — copied from the live article's TemplateStyles (ib-country) ---------- */
+.infobox.ib-country{border-collapse:collapse;line-height:1.2em;border-spacing:3px;padding:.2em;font-size:88%}
+.ib-country td,.ib-country th{border-top:1px solid #a2a9b1;padding:.4em .6em .4em .6em;vertical-align:top}
+.ib-country .infobox-label,.ib-country .infobox-data{text-align:left}
+.ib-country .infobox-label{font-weight:bold}
+.ib-country .infobox-above{font-size:125%;line-height:1.2;font-weight:bold;text-align:center;border-top:0}
+.ib-country .infobox-header{text-align:left;font-weight:bold}
+.ib-country .infobox-image,.ib-country .infobox-full-data{text-align:center}
+.ib-country .infobox-image{padding:.5em 0}
+.ib-country .mergedtoprow .infobox-header,.ib-country .mergedtoprow .infobox-label,.ib-country .mergedtoprow .infobox-data,.ib-country .mergedtoprow .infobox-full-data{border-top:1px solid #a2a9b1;padding:.4em .6em .2em .6em}
+.ib-country .mergedrow .infobox-label,.ib-country .mergedrow .infobox-data,.ib-country .mergedrow .infobox-full-data{border:0;padding:0 .6em .2em .6em}
+.ib-country .mergedbottomrow .infobox-label,.ib-country .mergedbottomrow .infobox-data,.ib-country .mergedbottomrow .infobox-full-data{border-top:0;border-bottom:1px solid #a2a9b1;padding:0 .6em .4em .6em}
+.ib-country-names{padding-top:.25em;font-weight:normal}
+.ib-country-fake-li{text-indent:-.9em;margin-left:1.2em;font-weight:normal}
+.ib-country .nobold,.ws-ib .nobold{font-weight:normal}
+.ib-country-map-caption{position:relative;top:.3em;font-size:100%}
+.ib-country .legend{page-break-inside:avoid;break-inside:avoid-column}
+.ib-country .legend-color{display:inline-block;min-width:1.25em;height:1.25em;line-height:1.25;margin:1px 0;text-align:center;border:1px solid black;vertical-align:middle}
+.ib-fcw{display:table;width:100%}
+.ib-fcc{display:table-cell;vertical-align:middle;padding-left:5px}
+.ib-fcc2{padding:0 5px}
+.ib-fcimg{padding-bottom:3px}
+.ib-country .ib-flagimg img{width:125px;height:auto;border:1px solid #c8ccd1;display:inline-block}
+.ib-country .ib-coatimg img{width:85px;height:auto;display:inline-block}
+.ib-country .ib-mapimg img{width:250px;max-width:100%;height:auto}
+.ib-country .ib-switch{display:inline-block;font-size:100%;line-height:1.4}
+.ib-country .ib-switch input{margin:0 4px 0 0;vertical-align:-2px}
+.ib-audio-w{display:inline-block;margin-top:.4em}
+.ib-audio{display:inline-block;position:relative;width:250px;max-width:100%;height:30px;line-height:0;vertical-align:middle}
+.ib-audio-play{display:block;width:100%;height:100%;background:rgba(0,0,0,.5) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath fill='%23fff' d='M4.55 19A1 1 0 0 1 3 18.13V1.87A1 1 0 0 1 4.55 1l12.2 8.13a1 1 0 0 1 0 1.7z'/%3E%3C/svg%3E") no-repeat 10px}
+.ib-audio-dur{display:inline-block;line-height:1;position:absolute;right:1em;top:.35em;font-size:80%;font-weight:bold;background:rgba(0,0,0,.8);color:#fff;border-radius:.3em;padding:.5em}
+.ws-ib sup,.vbody sup{font-size:.75em;line-height:1;vertical-align:super}
+sup.reference{white-space:nowrap;font-weight:400;font-style:normal;unicode-bidi:isolate}
+sup.reference a{color:#36c}
+.ws-ib .ws-e img{vertical-align:middle}
+.ib-country .infobox-data img[alt*="ncrease"],.ib-country .infobox-data img[alt*="ecrease"]{width:10px;height:auto;vertical-align:baseline}
+.ib-country .infobox-data img[src*="WMA_button"]{width:17px;height:auto;vertical-align:-3px}
+/* Minerva (mobile) renders every infobox row as its own bordered flex row, overriding the merged rows */
+@media (max-width:767.98px){
+  .infobox.ib-country{font-size:90%;border:1px solid #dadde3;background:#f8f9fa;display:flex;flex-flow:column nowrap;width:100%!important;padding:0;line-height:1.2em}
+  .infobox.ib-country>tbody{display:flex;flex-flow:column nowrap}
+  .infobox.ib-country>tbody>tr{min-width:100%;display:flex;flex-flow:row nowrap}
+  .infobox.ib-country>tbody>tr.ws-edit-only{display:none!important}
+  body.ws-editing .infobox.ib-country>tbody>tr.ws-edit-only{display:flex!important}
+  .infobox.ib-country>tbody>tr>td,.infobox.ib-country>tbody>tr>th{flex:1 0;vertical-align:top;border:0!important;border-bottom:1px solid #dadde3!important;padding:7px 10px!important}
+  .infobox.ib-country td:only-child,.infobox.ib-country th:only-child{width:100%}
+  .infobox.ib-country>tbody>tr:last-child>th,.infobox.ib-country>tbody>tr:last-child>td{border:0!important}
+}
+.ws-ib abbr[title]{text-decoration:underline dotted;cursor:help}
+
+/* ---------- PM list: the main site's sandbox table rules (assets/css/site.css .pmlist table.wikitable) ---------- */
+.ws-pm-scroll.pmlist{--pm-ink:#202122;--pm-line:#a2a9b1;--pm-head:#eaecf0;--pm-surf:#f8f9fa;--pm-link:#36c;--pm-softline:#c8ccd1;margin:0;font:14px/1.6 sans-serif;clear:both}
+.pmlist table.wikitable{background-color:var(--pm-surf);color:var(--pm-ink);margin:0 0 10px;border:1px solid var(--pm-line);border-collapse:collapse;font-size:14px;text-align:center}
+.pmlist table.wikitable>*>tr>th,.pmlist table.wikitable>*>tr>td{border:1px solid var(--pm-line);padding:.2em .4em}
+.pmlist table.wikitable>*>tr>th{background-color:var(--pm-head);color:var(--pm-ink);text-align:center;font-weight:700}
+.pmlist table.wikitable>*>tr>th[style*="background:#"]{padding:0;width:5px;min-width:5px}
+.pmlist table.wikitable a{color:var(--pm-link);text-decoration:none}
+.pmlist table.wikitable a:hover{text-decoration:underline}
+.pmlist table.wikitable img{display:block;margin:0 auto;max-width:none;vertical-align:middle}
+.pmlist table.wikitable sup.reference{font-size:80%;line-height:1;vertical-align:super}
+.pmlist table.wikitable sup.reference a{color:var(--pm-link)}
+.pmlist table.wikitable th,.pmlist table.wikitable td{font:14px/1.6 sans-serif;letter-spacing:normal;text-transform:none;color:var(--pm-ink)}
+.pmlist table.wikitable th{font-weight:700}
+.pmlist table.wikitable th abbr{text-decoration:underline dotted;cursor:help;border:0}
+.pmlist table.wikitable td a,.pmlist table.wikitable td sup a{color:var(--pm-link)}
+.pmlist table.wikitable{width:auto;background:var(--pm-surf);box-shadow:none}
+.pmlist table.wikitable tbody tr:hover{background:transparent}
+.pmlist table.wikitable>*>tr>th[style*="gradient"]{padding:0;width:5px;min-width:5px}
+.pmlist table.wikitable table.pmbar{width:100%;min-width:130px;table-layout:fixed;border-collapse:collapse;border:1px solid var(--pm-softline);margin:0 0 2px;background:none}
+.pmlist table.wikitable table.pmbar td{padding:0;border:0;height:22px;font:12px/22px sans-serif;text-align:center;overflow:hidden;white-space:nowrap}
+.pmlist table.wikitable td:has(>table.pmbar){min-width:140px}
+.pmlist table.wikitable .mw-default-size img{width:100px;height:133px;object-fit:cover;object-position:top;max-width:none}
+.pmlist table.wikitable .mw-default-size.dp img{width:70px;height:93px}
+.pmlist table.wikitable svg.pmbar{display:block;width:100%;min-width:150px;height:auto;margin:0 0 2px;overflow:visible}
+.pmlist table.wikitable .pmico{height:1.1em;width:auto;max-width:none;display:inline-block;vertical-align:-.3em;margin:0 0 0 .2em}
+.pmlist table.wikitable .pmico.pmbx{display:inline-flex;align-items:center;justify-content:center;width:1.1em;height:1.1em;padding:0;box-sizing:border-box;vertical-align:-.22em}
+.pmlist table.wikitable .pmico.pmbx img{width:100%;height:100%;display:block;margin:0;object-fit:contain}
+.pmlist table.wikitable .pmflag{height:.85em;width:auto;max-width:none;display:inline-block;vertical-align:-.05em;margin:0 0 0 .2em;border:1px solid rgba(0,0,0,.15)}
+.pmlist table.wikitable .ws-img{display:block}
+.pmlist table.wikitable .mw-default-size .ws-img{width:100px;height:133px;overflow:hidden;margin:0 auto;background:#eaecf0}
+.pmlist table.wikitable .mw-default-size.dp .ws-img{width:70px;height:93px}
+.pmlist table.wikitable .mw-default-size .ws-img img,.pmlist table.wikitable .mw-default-size .ws-sil{width:100%;height:100%;object-fit:cover;object-position:top}
+.pmlist table.wikitable td.pm-name{min-width:120px}
+.pmlist table.wikitable td.pm-badge{color:#54595d}
+.pmlist table.wikitable td.pm-seats{min-width:150px}
+.pmlist table.wikitable .ws-menu{display:none}
+body.ws-editing .pmlist table.wikitable .ws-menu{display:inline-block!important;font-size:11px;min-width:22px;min-height:20px;padding:0 4px}
+.pmc-cont{margin-top:-6px;border-top:0}
