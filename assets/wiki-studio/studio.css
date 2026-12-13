@@ -743,3 +743,40 @@ body.ws-editing .ws-office .ib-obar{display:inline-block}
   .vside-new{display:block;width:calc(100% - 32px);margin:18px 16px 0;min-height:46px;background:#36c;border:1px solid #36c;color:#fff;border-radius:2px;font-size:16px}
   .vside-new:active{background:#2a4b8d}
 }
+
+/* ===== United States ===== */
+@font-face{font-family:'WS Map Sans';src:url('../fonts/opensans-bold-map.woff') format('woff');font-weight:700;font-style:normal;font-display:swap}
+.wpib-us .usmap-cell{padding:0}
+.wpib-us .usmap-wrap{position:relative;width:100%;max-width:348px;margin:0 auto}
+.wpib .usmap{display:block;width:100%;height:auto}
+.usmap .usev{font-family:'WS Map Sans','Open Sans','Helvetica Neue',Arial,sans-serif;font-weight:700;fill:#000}
+.usmap .usshapes path{transition:fill .15s}
+body.ws-editing .usmap [data-usst],body.ws-editing .usmap [data-usdist]{cursor:pointer}
+@media (hover:hover){body.ws-editing .usmap .usshapes path:hover{filter:brightness(.9)}}
+.wpib-us .usmap-cap{font-size:95%;line-height:1.35;padding:2px 2px 0;text-align:center}
+.wpib-us .usmap-tools{font-size:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:2px 0}
+.wpib-us .usmap-tools select{font:inherit;padding:2px 4px;min-height:28px}
+.wpib-us .wpm td p{margin:.3em 0 0}
+/* seal switcher and "other mottos" in the country infobox */
+.ib-seal .ib-sealsw{text-align:center}
+.ib-seal .ib-sw-a,.ib-seal .ib-sw-b{display:inline-block;width:125px;vertical-align:middle;margin:2px}
+.ib-seal .ib-sw-b{display:none}
+.ib-seal .ib-sealsw:has(input[value="b"]:checked) .ib-sw-a{display:none}
+.ib-seal .ib-sealsw:has(input[value="b"]:checked) .ib-sw-b,.ib-seal .ib-sealsw:has(input[value="both"]:checked) .ib-sw-b{display:inline-block}
+.ib-seal .ws-img,.ib-seal img{width:100%;height:auto;display:block;background:none}
+.ib-coll{text-align:center}
+.ib-coll .ib-collh{position:relative;font-weight:bold;padding:0 3.5em}
+.ib-coll .ib-collt{position:absolute;right:0;top:0;font:inherit;font-size:90%;font-weight:normal;background:none;border:0;color:#36c;cursor:pointer;padding:0}
+.ib-coll .ib-collt::before{content:'['}.ib-coll .ib-collt::after{content:']'}
+.ib-coll .ib-collb{display:none;white-space:nowrap;line-height:1.5}
+.ib-coll.open .ib-collb{display:block}
+body.ws-editing .ib-coll .ib-collb{display:block}
+/* presidents list */
+.ws-prest .pm-term{white-space:normal;min-width:7.6em}
+.ws-prest .pm-term .nowrap{white-space:nowrap}
+.ws-prest .pm-name b a{font-weight:bold}
+.ws-prest .pm-st{font-size:85%;white-space:nowrap}
+.ws-prest .pm-st .pmflag{height:12px;width:auto;max-width:24px;vertical-align:-1px;margin-left:4px;border:1px solid #c8ccd1}
+.ws-prest td.pm-bar{width:8px;min-width:8px;padding:0!important}
+.ib-seal .ib-sw-a{display:block;margin:2px auto}
+.ib-seal .ib-sealsw:has(input[value="both"]:checked) .ib-sw-a{display:inline-block}

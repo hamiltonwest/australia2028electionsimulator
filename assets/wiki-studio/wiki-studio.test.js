@@ -323,3 +323,24 @@ test('PM tidy upgrade: CLP seat joins the Nationals, independents unnamed, empty
   assert.equal(c.seats.parts[0].n, 5);
   assert.ok(AU.pmLines.every(l => !(l.seats?.parts || []).some(p => p.party === 'clp')));
 });
+
+test('United States: data, presidents list and 2024 Electoral College tally', () => {
+  const ctx = vm.createContext({window:{}, console});
+  vm.runInContext(read('assets/wiki-studio/us-data.js'), ctx);
+  const US = ctx.window.WS_US;
+  assert.equal(Object.keys(US.states).length, 51);
+  assert.equal(Object.values(US.states).reduce((a, s) => a + s.ev, 0), 538);
+  assert.equal(US.presLines.length, 83);
+  assert.equal(new Set(US.presLines.map(l => l.pmk)).size, 47);
+  US.presLines.forEach(l => { assert.ok(US.states[l.pm.state], l.pm.name); assert.ok(US.parties[l.party.party], l.party.party); assert.ok(!/\[/.test(l.start + l.end), l.pm.name); });
+  Object.values(US.parties).forEach(p => { if (p.icon) assert.ok(fs.existsSync(path.join(ROOT, 'assets/img/party-icons', p.icon + '.png')), p.icon); });
+  // tally with the map module
+  const w = {WS:{util:{num:v => { const n = parseFloat(String(v).replace(/[^0-9.\-]/g, '')); return isNaN(n) ? null : n; }, esc:s => String(s), text:s => String(s || '')}}, WS_US:US};
+  w.window = w; const mctx = vm.createContext(w);
+  vm.runInContext(read('assets/wiki-studio/us-map.js'), mctx);
+  const d = Object.assign({}, US.e2024, {candidates:US.e2024.candidates.map(c => Object.assign({}, c))});
+  const T = w.WS.usMap.tally(d);
+  assert.equal([T.ev.c1, T.ev.c2, T.total, T.needed].join(), '312,226,538,270');
+  assert.equal([T.carried.c1, T.carried.c2].join(), '31,19');
+  assert.equal(JSON.stringify([T.extras.c1, T.extras.c2]), JSON.stringify([['ME-02'], ['DC', 'NE-02']]));
+});

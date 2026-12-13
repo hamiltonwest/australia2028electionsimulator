@@ -45,6 +45,7 @@ function commit(fn, o = {}) {
   else updateUR();
 }
 WS.commit = commit;
+WS.statesFor = () => { const c = WS.countries[(S.profile && S.profile.country) || WS.curCountry || 'AU']; return ((c && c.data && c.data()) || {}).states || {}; };
 const setPath = (path, v, o) => commit(pg => U.set(pg, path, v), Object.assign({mirror:path}, o || {}));
 function undo() { const s = S.hist.undo(S.page.id, U.clone(snap())); if (s) { apply(s); markDirty(); renderAll(); } }
 function redo() { const s = S.hist.redo(S.page.id, U.clone(snap())); if (s) { apply(s); markDirty(); renderAll(); } }
@@ -53,7 +54,7 @@ const arrOf = path => { const k = path.lastIndexOf('.'); return {arr:path.slice(
 
 /* =================== rendering =================== */
 function renderNav() {
-  const groups = {}; const order = ['Country Infoboxes', 'Federal Elections', 'By-Elections', 'State Elections', 'PM / DPM Lists', 'Officeholders', 'Legislatures', 'Custom & Imported'];
+  const groups = {}; const order = ['Country Infoboxes', 'Federal Elections', 'Presidential Elections', 'By-Elections', 'State Elections', 'PM / DPM Lists', 'President Lists', 'Officeholders', 'Legislatures', 'Custom & Imported'];
   const hidden = ['State Elections', 'Legislatures']; // hidden for now; pages stay in the profile
   S.profile.pages.forEach((p, i) => { const m = mod(p); if (!m || hidden.includes(m.group)) return; (groups[m.group] = groups[m.group] || []).push([p, i]); });
   $('#ws-nav').innerHTML = order.filter(g => groups[g]).map(g => `<div class="vside-g">${esc(g)}</div>` + groups[g].map(([p, i]) => `<a href="#" data-page="${p.id}" class="${p.id === S.page.id ? 'cur' : ''}">${esc(U.text(p.title) || 'Untitled')}</a>`).join('')).join('');
@@ -426,6 +427,7 @@ function rowMenu(kind, path, anchor) {
   const acts = [];
   acts.push(['↑ Move up', () => moveItem(arr, idx, idx - 1), idx === 0], ['↓ Move down', () => moveItem(arr, idx, idx + 1), idx >= a.length - 1]);
   if (kind === 'pmblock') return pmBlockMenu(path, anchor);
+  if (kind === 'uscand') return WS.usCandMenu(path, anchor);
   if (kind === 'pmcell') return pmCellMenu(path, anchor);
   if (kind === 'pmrow') {
     const rows = a, nm = U.text(item.name), above = idx, below = rows.length - idx - 1;
@@ -656,6 +658,7 @@ document.addEventListener('click', e => {
     if (b.dataset.pmReset === 'all') return resetPMLayout('', null);
     return menuSheet('Reset column layout', PM_COLS.map(([label, keys]) => [label, () => resetPMLayout(label, keys)]), b);
   }
+  if ((b = e.target.closest('[data-ib-coll]'))) { const c = b.closest('.ib-coll'); const open = !c.classList.contains('open'); c.classList.toggle('open', open); b.textContent = open ? 'hide' : 'show'; return; }
   if ((b = e.target.closest('[data-oh-toggle]'))) { const t = b.closest('table'); const open = !t.classList.contains('ib-pv-open'); t.classList.toggle('ib-pv-open', open); t.querySelectorAll('[data-oh-toggle]').forEach(x => { x.textContent = open ? 'hide' : 'show'; }); return; }
   if ((b = e.target.closest('[data-oh-prev]'))) { setPath('data.offices.' + b.dataset.ohPrev + '.prev', b.checked || undefined); return; }
   if (e.target.closest('[data-pm-full]')) { S.fullViaApi = false; return setFull(true); }
@@ -911,7 +914,7 @@ function partyPicker(path, anchor, o = {}) {
   const wrap = el('div');
   wrap.innerHTML = `<div class="ws-hex"><input type="color" value="${esc(normHex(cur))}" aria-label="Colour"><input type="text" class="ws-in" value="${esc(normHex(cur).toUpperCase())}" maxlength="7" aria-label="Hex colour" spellcheck="false"><button type="button" class="ws-btn" data-copy title="Copy hex">Copy</button></div>
   ${o.headerOnly ? '' : `<div class="ws-row"><label style="font-size:13px"><input type="checkbox" data-global> Apply colour to <b>${esc(c.pname(obj.party) || 'this party')}</b> everywhere in this profile</label></div><button type="button" class="ws-mini" data-reset>↺ Reset to party colour</button>`}
-  <div class="ws-note">Australian party swatches</div><div class="ws-swatches">${keys.filter(k => !parties[k].historical || k === 'cp').slice(0, 24).map(k => `<button type="button" data-sw="${esc(c.pcol(k))}" style="background:${esc(c.pcol(k))}" title="${esc(parties[k].name)} ${esc(c.pcol(k))}"></button>`).join('')}</div>
+  <div class="ws-note">Party swatches</div><div class="ws-swatches">${keys.filter(k => !parties[k].historical || k === 'cp').slice(0, 24).map(k => `<button type="button" data-sw="${esc(c.pcol(k))}" style="background:${esc(c.pcol(k))}" title="${esc(parties[k].name)} ${esc(c.pcol(k))}"></button>`).join('')}</div>
   ${o.headerOnly ? '' : `<input class="ws-in" data-q placeholder="Search parties…" aria-label="Search parties"><ul class="ws-list" data-plist></ul><button type="button" class="ws-btn" data-custom style="margin-top:8px">+ Custom party</button>`}`;
   const colIn = wrap.querySelector('input[type=color]'), hexIn = wrap.querySelector('input[type=text]');
   const applyColor = U.debounce(v => {
@@ -950,7 +953,7 @@ function customParty(path) {
 
 /* =================== flag picker =================== */
 function flagPicker(path, anchor) {
-  const sts = WS_AU.states;
+  const sts = WS.statesFor();
   const w = el('div', {class:'ws-flags'}, Object.entries(sts).map(([k, s]) => `<button type="button" data-st="${k}"><img src="${esc(s.flag)}" alt="">${k}</button>`).join('') + `<button type="button" data-st=""><span style="font-size:20px;line-height:24px">∅</span>None</button>`);
   w.onclick = e => { const b = e.target.closest('[data-st]'); if (!b) return; setPath(path + '.state', b.dataset.st); closeLayer(); };
   sheet('State flag', w, anchor);
@@ -1429,8 +1432,19 @@ async function capture(kind, fmt = 'png', scale = 2) {
 }
 
 /* =================== profiles =================== */
+const baselineName = c => c === 'US' ? 'IRL Baseline (USA)' : 'IRL Baseline (2026)';
+async function switchCountry(c) {
+  if (S.profile && S.profile.country === c) return;
+  await saveNow();
+  const list = (await WS.profiles.list()).filter(p => p.country === c);
+  const last = await WS.store.get('kv', 'activeProfile:' + c);
+  const p = list.find(x => x.id === last) || list[0] || await WS.profiles.create(c, baselineName(c), true);
+  document.body.classList.remove('ws-drawer');
+  await switchProfile(p.id);
+}
 async function switchProfile(id) {
   const p = await WS.profiles.get(id); if (!p) return;
+  WS.curCountry = p.country;
   if (p.country === 'AU') {
     window.WS_AU.upgradePMSeats(p);
     window.WS_AU.upgradePMDeputies(p);
@@ -1441,7 +1455,8 @@ async function switchProfile(id) {
   }
   S.profile = p; S.page = p.pages.find(x => x.id === p.activePageId) || p.pages[0];
   if (!S.page) { S.page = WS.pages.make(p, 'federal', 'standard', {irl:false}); p.pages.push(S.page); }
-  p.activePageId = S.page.id; await WS.store.put('kv', 'activeProfile', id); S.sel = null; renderAll();
+  p.activePageId = S.page.id; await WS.store.put('kv', 'activeProfile', id); await WS.store.put('kv', 'activeProfile:' + p.country, id);
+  const cs = $('#ws-country'); if (cs) cs.value = p.country; S.sel = null; renderAll();
 }
 async function exportProfile(id) {
   const json = await WS.profiles.exportJSON(id), p = await WS.profiles.get(id);
@@ -1451,7 +1466,8 @@ async function exportProfile(id) {
 async function profileMenu(anchor) {
   const list = await WS.profiles.list();
   const w = el('div');
-  w.innerHTML = `<ul class="ws-list">${list.map(p => `<li tabindex="0" data-pid="${p.id}"><span style="width:16px">${p.id === S.profile.id ? '●' : ''}</span><span>${esc(p.name)}<small>${p.pages.length} page${p.pages.length === 1 ? '' : 's'} · ${esc(WS.countries[p.country].name)}</small></span></li>`).join('')}</ul>
+  const mine = list.filter(p => p.country === S.profile.country);
+  w.innerHTML = `<ul class="ws-list">${mine.map(p => `<li tabindex="0" data-pid="${p.id}"><span style="width:16px">${p.id === S.profile.id ? '●' : ''}</span><span>${esc(p.name)}<small>${p.pages.length} page${p.pages.length === 1 ? '' : 's'} · ${esc(WS.countries[p.country].name)}</small></span></li>`).join('')}</ul>
   <div class="ws-row"><button type="button" class="ws-btn ws-primary" data-new>+ New profile</button><button type="button" class="ws-btn" data-ren>Rename</button><button type="button" class="ws-btn" data-dup>Duplicate</button></div>
   <div class="ws-row"><button type="button" class="ws-btn" data-exp>Export .json</button><button type="button" class="ws-btn" data-imp>Import .json</button><button type="button" class="ws-btn ws-danger" data-del>Delete…</button></div>
   <div class="ws-row"><span class="ws-note">Party colours</span><span class="ws-seg"><button type="button" data-cs="site" class="${S.profile.colourScheme !== 'wiki' ? 'sel' : ''}">Site</button><button type="button" data-cs="wiki" class="${S.profile.colourScheme === 'wiki' ? 'sel' : ''}">Wikipedia</button></span></div>`;
@@ -1466,8 +1482,8 @@ async function profileMenu(anchor) {
   sheet('Profiles', w, anchor);
 }
 function newProfile() {
-  const b = modal('New profile', `<label>Name<input class="ws-in" data-n value="2028 Alt-History"></label><div class="ws-row"><label><input type="radio" name="wsnp" value="irl" checked> Start from the built-in IRL Australian dataset</label></div><div class="ws-row"><label><input type="radio" name="wsnp" value="blank"> Start blank</label></div><div class="ws-row" style="justify-content:flex-end"><button type="button" class="ws-btn ws-primary" data-ok>Create</button></div>`, {small:true});
-  b.querySelector('[data-ok]').onclick = async () => { const n = b.querySelector('[data-n]').value.trim() || 'Untitled profile'; const irl = b.querySelector('input[name=wsnp]:checked').value === 'irl'; const p = await WS.profiles.create('AU', n, irl); closeLayer(); switchProfile(p.id); toast('Profile created'); };
+  const b = modal('New profile', `<label>Name<input class="ws-in" data-n value="2028 Alt-History"></label><div class="ws-row"><label><input type="radio" name="wsnp" value="irl" checked> Start from the built-in IRL ${S.profile.country === 'US' ? 'United States' : 'Australian'} dataset</label></div><div class="ws-row"><label><input type="radio" name="wsnp" value="blank"> Start blank</label></div><div class="ws-row" style="justify-content:flex-end"><button type="button" class="ws-btn ws-primary" data-ok>Create</button></div>`, {small:true});
+  b.querySelector('[data-ok]').onclick = async () => { const n = b.querySelector('[data-n]').value.trim() || 'Untitled profile'; const irl = b.querySelector('input[name=wsnp]:checked').value === 'irl'; const p = await WS.profiles.create(S.profile.country, n, irl); closeLayer(); switchProfile(p.id); toast('Profile created'); };
 }
 function deleteProfile() {
   const b = modal('Delete profile', `<p>Deleting <b>${esc(S.profile.name)}</b> cannot be undone. Enter the secret code to continue.</p><input class="ws-in" type="password" data-code autocomplete="off" placeholder="Secret code" aria-label="Secret code"><div class="ws-err" data-e2></div><div class="ws-row" style="justify-content:flex-end"><button type="button" class="ws-btn ws-danger" data-ok>Delete profile</button></div>`, {small:true});
@@ -1476,8 +1492,8 @@ function deleteProfile() {
     const ok = await WS.profiles.remove(S.profile.id, b.querySelector('[data-code]').value);
     if (!ok) { b.querySelector('[data-e2]').textContent = 'Incorrect secret code.'; return; }
     closeLayer(); toast('Profile deleted');
-    const rest = all.filter(p => p.id !== S.profile.id);
-    if (rest.length) switchProfile(rest[0].id); else { const p = await WS.profiles.create('AU', 'IRL Baseline (2026)', true); switchProfile(p.id); }
+    const cc = S.profile.country, rest = all.filter(p => p.id !== S.profile.id && p.country === cc);
+    if (rest.length) switchProfile(rest[0].id); else { const p = await WS.profiles.create(cc, baselineName(cc), true); switchProfile(p.id); }
   };
   b.querySelector('[data-ok]').onclick = go; b.querySelector('[data-code]').onkeydown = e => { if (e.key === 'Enter') go(); };
   setTimeout(() => b.querySelector('[data-code]').focus(), 30);
@@ -1490,7 +1506,7 @@ function newPageDialog() {
   w.innerHTML = `<label>Template<select class="ws-in" data-m>${mods.map(m => `<option value="${m.type}">${esc(m.icon || '')} ${esc(m.label)}</option>`).join('')}</select></label><label>Variant<select class="ws-in" data-v></select></label><label data-stw>State / territory<select class="ws-in" data-st>${Object.entries(WS_AU.states).map(([k, s]) => `<option value="${k}">${esc(s.name)}</option>`).join('')}</select></label><div class="ws-row"><label><input type="radio" name="wsnpg" value="irl" checked> IRL preset where available</label><label><input type="radio" name="wsnpg" value="blank"> Blank</label></div><div class="ws-row" style="justify-content:flex-end"><button type="button" class="ws-btn ws-primary" data-ok>Create page</button></div>`;
   modal('New page', w, {small:true});
   const m = $('[data-m]', w), v = $('[data-v]', w), stw = $('[data-stw]', w);
-  const sync = () => { const md = WS.registry.get('AU', m.value); v.innerHTML = Object.entries(md.variants).map(([k, x]) => `<option value="${k}"${k === md.defaultVariant ? ' selected' : ''}>${esc(x.label)}</option>`).join(''); stw.hidden = !(m.value === 'state' || (m.value === 'pmlist' && v.value === 'premier') || (m.value === 'country' && v.value === 'state')); };
+  const sync = () => { const md = WS.registry.get(S.profile.country, m.value); v.innerHTML = Object.entries(md.variants).map(([k, x]) => `<option value="${k}"${k === md.defaultVariant ? ' selected' : ''}>${esc(x.label)}</option>`).join(''); stw.hidden = S.profile.country !== 'AU' || !(m.value === 'state' || (m.value === 'pmlist' && v.value === 'premier') || (m.value === 'country' && v.value === 'state')); };
   m.onchange = sync; v.onchange = sync; sync();
   $('[data-ok]', w).onclick = () => { const irl = $('input[name=wsnpg]:checked', w).value === 'irl'; const pg = WS.pages.make(S.profile, m.value, v.value, {irl, state:$('[data-st]', w).value}); closeLayer(); addPage(pg); };
 }
@@ -1520,7 +1536,7 @@ function placePersonal() {
 }
 function wire() {
   $('#ws-country').innerHTML = Object.entries(WS.countries).map(([k, c]) => `<option value="${k}"${c.ready ? '' : ' disabled'}>${esc(c.name)}${c.ready ? '' : ' (Coming soon)'}</option>`).join('');
-  $('#ws-country').onchange = e => { if (!WS.countries[e.target.value].ready) { e.target.value = 'AU'; toast('Coming soon'); } };
+  $('#ws-country').onchange = e => { const c = e.target.value; if (!WS.countries[c].ready) { e.target.value = S.profile.country; toast('Coming soon'); return; } switchCountry(c); };
   $('#ws-burger').onclick = () => { if (U.isMobile()) document.body.classList.toggle('ws-drawer'); else document.body.classList.toggle('ws-noside'); $('#ws-burger').setAttribute('aria-expanded', String(document.body.classList.contains('ws-drawer') || !document.body.classList.contains('ws-noside'))); };
   $('#ws-scrim').onclick = $('#ws-side-close').onclick = () => document.body.classList.remove('ws-drawer');
   $('#ws-home').onclick = e => { e.preventDefault(); const c = S.profile.pages.find(p => p.type === 'country') || S.profile.pages[0]; goPage(c.id); };
@@ -1562,5 +1578,6 @@ async function boot() {
   saveEl().textContent = (await WS.store.persistent()) ? 'Saved' : 'Session only';
   const hm = location.hash.match(/edit/); if (hm) setMode('edit');
 }
+WS.ui = {page:() => S.page, profile:() => S.profile, commit, setPath, menuSheet, promptBox, confirmBox, toast, partyPicker, moveItem};
 boot().catch(e => { console.error(e); const b = $('#ws-boot'); if (b) b.textContent = 'Could not start: ' + e.message; });
 })();

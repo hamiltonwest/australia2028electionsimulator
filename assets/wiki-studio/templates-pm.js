@@ -12,7 +12,9 @@ const PREFIX = 'data.lines';
 const ST_ABBR = {NSW:'NSW', VIC:'Vic', QLD:'Qld', SA:'SA', WA:'WA', TAS:'Tas', ACT:'ACT', NT:'NT'};
 WS.also = {};
 
-const newLine = (o = {}) => Object.assign({pmk:'pm' + U.uid(), pm:{no:'', img:'', name:'New leader', life:'b. 1970', cons:'MP for <a>Seat</a>, NSW', state:'NSW'}, start:'', end:'', party:{party:'alp', color:'', html:'<a>Labor</a>'}, election:'', ministry:'', monarch:'', ref:'', seats:null, dep:null, depParty:null, depStatus:'vacant'}, o);
+const newUSLine = (o = {}) => Object.assign({pmk:'pm' + U.uid(), pm:{no:'', img:'', name:'New president', link:'', life:'b. 1970', state:'', note:''}, start:'', end:'', party:{party:'dem', color:'', html:'<a href="https://en.wikipedia.org/wiki/Democratic_Party_(United_States)">Democratic</a>'}, election:'', ministry:'', dep:{name:'New vice president'}, depStatus:'normal', vacText:''}, o);
+const newAULine = (o = {}) => Object.assign({pmk:'pm' + U.uid(), pm:{no:'', img:'', name:'New leader', life:'b. 1970', cons:'MP for <a>Seat</a>, NSW', state:'NSW'}, start:'', end:'', party:{party:'alp', color:'', html:'<a>Labor</a>'}, election:'', ministry:'', monarch:'', ref:'', seats:null, dep:null, depParty:null, depStatus:'vacant'}, o);
+const newLine = (o = {}) => (WS.curCountry === 'US' ? newUSLine : newAULine)(o);
 WS.tplNew.pmline = () => newLine();
 const newDep = () => ({dep:{name:'New deputy', life:'', cons:'MP for <a>Seat</a>, NSW', state:'NSW', img:''}, depParty:{party:'alp', note:''}, depStatus:'normal'});
 
@@ -79,7 +81,8 @@ function seatBar(ctx, s, total = 150) {
 }
 WS.pmSeatBar = seatBar;
 
-const flagImg = st => st && WS_AU.states[st] ? ` <img class="pmflag" src="${esc(WS_AU.states[st].flag)}" alt="">` : '';
+const stateSet = () => WS.statesFor ? WS.statesFor() : WS_AU.states;
+const flagImg = st => { const S = stateSet(); return st && S[st] ? ` <img class="pmflag" src="${esc(S[st].flag)}" alt="">` : ''; };
 const icon = (ctx, k) => { const s = ctx.picon(k); return s ? ` <img class="pmico" src="${esc(s)}" alt="">` : ''; };
 function constituencies(path, person, flags) {
   return [person,...(person.additionalSeats || [])].map((seat,i) => {
@@ -179,6 +182,7 @@ function cellLayout(html, col, line, index) {
 
 function render(page, ctx) {
   const d = page.data, v = page.variant;
+  if (v === 'presidents') return renderPres(page, ctx);
   if (!d.lines) migrate(d);
   WS.also = {};
   const isP = v === 'premier', o = {seats:v === 'combined' && d.showSeats !== false, deputy:v !== 'pmonly' && d.showDeputy !== false, monarch:!isP && d.showMonarch !== false, ref:v === 'pmonly' && d.showRef !== false, flags:v !== 'pmonly' && d.showFlags !== false, icons:v !== 'pmonly' && d.showIcons !== false};
@@ -207,6 +211,96 @@ function render(page, ctx) {
     <li><span class="pm-sw" style="background:#e0e0e0"></span> Opposition and Other Members</li>
     <li><span class="pm-sw pm-sw-maj"></span> Majority Marker: Half the Voting Seats Plus One (the House Has Grown from 75 to 150 Seats)</li></ul></details>` : '';
   return tools(d, v, o, across) + `<div class="ws-pm-scroll pmlist${d.stickyHead ? ' pm-sticky-head' : ''}"><table class="wikitable ws-pmt" data-export="table"><tbody>${head}${body}</tbody></table></div>${legend}`;
+}
+
+/* ===== United States: List of presidents (same line model, merging, borders and menus as the PM list) =====
+   Columns follow the article: No. | Portrait | Name (birth–death) | Term | Party (bar + name) | Election | Vice President.
+   A president's home state (state of primary affiliation) and its flag sit under the name. */
+function presColumns() {
+  return [
+    {id:'pm', across:false, key:L => L.pmk, cells:['no', 'pic', 'name', 'term']},
+    {id:'party', key:L => JSON.stringify(L.party), cells:['pbar', 'party']},
+    {id:'election', key:L => L.election, cells:['election']},
+    {id:'dep', key:L => L.depStatus === 'normal' && L.dep ? JSON.stringify(L.dep) : 'v|' + (L.vacText || ''), cells:['dname']}
+  ];
+}
+function presState(b, p, flags) {
+  if (!flags) return '';
+  const S = stateSet(), st = S[p.state];
+  const name = st ? `<a href="https://en.wikipedia.org/wiki/${esc(st.article)}">${esc(st.name)}</a>` : '';
+  return `<br><span class="pm-st" data-state="${b}">${name}${flagImg(p.state) || '<span class="ws-edit-only"> ⚑ state</span>'}</span>`;
+}
+function presCell(id, ln, i, n, rs, ctx, o) {
+  const p = ln.pm || {};
+  const menu = col => H.menu('pmcell', `${PREFIX}.${i}|${col}|${n}`);
+  switch (id) {
+    case 'pm': {
+      const b = reg(i, n, 'pm'); ['start', 'end'].forEach(f => reg(i, n, f));
+      const link = p.link ? ` href="https://en.wikipedia.org/wiki/${esc(p.link)}"` : '';
+      const img = `<span class="mw-default-size">${H.img(b + '.img', p.img || '', {q:p.name, alt:p.name})}</span>`;
+      return `<th scope="row"${rs} class="pm-no">${H.e(b + '.no', p.no, {ph:'#'})}${H.menu('pmblock', `${PREFIX}.${i}`)}</th><td${rs} class="pm-pic">${img}</td>`
+        + `<td${rs} class="pm-name"><b><span data-pol="${b}">${H.e(b + '.name', p.name, {fmt:'text', html:`<a class="ws-wl"${link}>${U.safeHTML(p.name)}</a>`})}</span></b><br>(${H.e(b + '.life', p.life, {ph:'b. 19xx'})})${p.note || S_EDIT() ? `<br>${H.e(b + '.note', p.note || '', {ph:'(note)'})}` : ''}${presState(b, p, o.flags)}</td>`
+        + `<td${rs} class="pm-term"><span class="nowrap">${H.e(`${PREFIX}.${i}.start`, ln.start, {ph:'Took office'})}</span><br>–<br><span class="nowrap">${H.e(`${PREFIX}.${i}.end`, ln.end || '', {ph:'Incumbent', html:ln.end ? U.safeHTML(ln.end) : 'Incumbent'})}</span></td>`;
+    }
+    case 'party': {
+      const b = reg(i, n, 'party'), pa = ln.party || {}, col = pa.color || ctx.pcol(pa.party);
+      return `<td${rs} style="background-color:${esc(col)};" data-party="${b}" class="pm-bar"></td><td${rs} class="pm-party">${H.e(b + '.html', pa.html, {ph:'Party'})}${o.icons ? `<span data-party="${b}">${icon(ctx, pa.party)}</span>` : ''}${menu('party')}</td>`;
+    }
+    case 'election': { const b = reg(i, n, 'election'); return `<td${rs}>${ln.election || S_EDIT() ? H.e(b, ln.election, {ph:'–'}) : '<span style="color:gray">–</span>'}${menu('election')}</td>`; }
+    case 'dep': {
+      ['dep', 'depStatus', 'vacText'].forEach(f => reg(i, n, f));
+      const body = ln.depStatus === 'normal' && ln.dep ? `<span data-pol="${PREFIX}.${i}.dep">${H.e(`${PREFIX}.${i}.dep.name`, ln.dep.name, {ph:'Vice President'})}</span>` : `<i>${H.e(`${PREFIX}.${i}.vacText`, ln.vacText || 'Vacant', {ph:'Vacant'})}</i>`;
+      return `<td${rs} class="pm-vp">${body}${menu('dep')}</td>`;
+    }
+  }
+  return '';
+}
+function renderPres(page, ctx) {
+  const d = page.data;
+  WS.also = {};
+  const o = {flags:d.showFlags !== false, icons:d.showIcons !== false, deputy:true, seats:false, monarch:false};
+  const across = Object.assign({}, d.mergeAcross || {});
+  const L = d.lines || [], cols = presColumns(), sp = spans(L, cols, across);
+  if (d.compact) return presTools(d, across) + cards(page, ctx, o, 'Vice President');
+  const head = `<tr><th scope="col"><abbr title="Number">No.</abbr></th><th scope="col">Portrait</th><th scope="col">Name<br>(birth–death)</th><th scope="col">Term</th><th scope="col" colspan="2">Party</th><th scope="col">Election</th><th scope="col">Vice President</th></tr>`;
+  let body = '';
+  L.forEach((ln, i) => {
+    let tr = '';
+    cols.forEach(c => { const n = sp[c.id][i]; if (!n) return; tr += cellLayout(presCell(c.id, ln, i, n, ` data-pm-col="${c.id}" rowspan="${n}"`, ctx, o), c, ln, i); });
+    body += `<tr class="pm-line" data-line="${i}">${tr}</tr>`;
+  });
+  body += `<tr class="ws-edit-only"><td colspan="8" class="pm-addrow">${H.add(PREFIX, 'pmline', 'President')}</td></tr>`;
+  return presTools(d, across) + `<div class="ws-pm-scroll pmlist pmlist-us${d.stickyHead ? ' pm-sticky-head' : ''}"><table class="wikitable ws-pmt ws-prest" data-export="table"><tbody>${head}${body}</tbody></table></div>`;
+}
+function presTools(d, across) {
+  const cb = (path, on, label) => `<label><input type="checkbox" data-set-bool="${path}"${on ? ' checked' : ''}> ${label}</label>`;
+  const layout = d.compact ? '' : `<button type="button" class="ws-btn" data-pm-add-line aria-pressed="false">＋ Add line</button>
+    <label title="Snap to nearby lines"><input type="checkbox" data-pm-snap checked> Snap</label>
+    <span class="ws-note" data-pm-hint>Drag a cell’s bottom edge to move it. Hold Alt for free placement.</span>`;
+  const display = [cb('data.compact', d.compact, 'Card view'), cb('data.showFlags', d.showFlags !== false, 'State flags'), cb('data.showIcons', d.showIcons !== false, 'Party icons'), cb('data.stickyHead', !!d.stickyHead, 'Sticky header')].join('');
+  const merge = Object.entries({party:'Party', election:'Election', dep:'Vice President'}).map(([k, label]) => cb('data.mergeAcross.' + k, !!across[k], label)).join('');
+  return `<div class="ws-pm-tools ws-edit-only"><div class="pm-layout">${layout}
+    <button type="button" class="ws-btn" data-pm-options aria-controls="pm-settings" aria-expanded="false">Options ▾</button>
+    <div id="pm-settings" hidden><div class="pm-checks">${display}</div>
+      <strong>Merge across presidents</strong><div class="pm-checks">${merge}</div>
+      <strong>Layout</strong><div class="pm-checks pm-acts"><button type="button" class="ws-btn" data-pm-reset="column">Reset column layout…</button><button type="button" class="ws-btn" data-pm-reset="all">Reset entire layout</button><button type="button" class="ws-btn" data-pm-full>Full-screen editing</button></div>
+    </div></div></div>`;
+}
+function presWikitext(page, ctx) {
+  const d = page.data, L = d.lines || [], cols = presColumns(), sp = spans(L, cols, d.mergeAcross || {}), W = WS.wtx.v;
+  const R = n => n > 1 ? `rowspan="${n}" | ` : '';
+  const file = ref => { const f = WS.wtx.img(ref); return f ? `[[File:${f}|upright=0.5]]` : ''; };
+  let s = '{| class="wikitable sortable sticky-header" style="text-align:center;margin:0 auto;"\n! scope="col" | <abbr title="Number">No.</abbr>\n! scope="col" class="unsortable" | Portrait\n! scope="col" | Name<br />(birth–death)\n! scope="col" class="unsortable" | Term\n! scope="col" colspan="2" | Party\n! scope="col" class="unsortable" | Election\n! scope="col" class="unsortable" | Vice President\n';
+  L.forEach((ln, i) => {
+    s += '|-\n';
+    cols.forEach(c => { const n = sp[c.id][i]; if (!n) return; const r = R(n), p = ln.pm || {};
+      if (c.id === 'pm') s += `! scope="row" ${r}${W(p.no)}\n| ${r}${file(p.img)}\n| ${r}'''[[${p.link ? p.link.replace(/_/g, ' ') + '|' : ''}${W(p.name)}]]'''<br />(${W(p.life)})${p.note ? '<br />' + W(p.note) : ''}\n| ${r}{{nowrap|${W(ln.start)}}}<br />–<br />{{nowrap|${W(ln.end) || 'Incumbent'}}}\n`;
+      if (c.id === 'party') s += `| ${r}style="background-color:${(ln.party || {}).color || ctx.pcol((ln.party || {}).party)}" |\n| ${r}${partyWiki((ln.party || {}).html, W)}\n`;
+      if (c.id === 'election') s += `| ${r}${ln.election ? partyWiki(ln.election, W) : '{{gray|–}}'}\n`;
+      if (c.id === 'dep') s += `| ${r}${ln.depStatus === 'normal' && ln.dep ? partyWiki(ln.dep.name, W) : `''${W(ln.vacText || 'Vacant')}''`}\n`;
+    });
+  });
+  return s + '|}';
 }
 function tools(d, v, o, across) {
   const cb = (path, on, label) => `<label><input type="checkbox" data-set-bool="${path}"${on ? ' checked' : ''}> ${label}</label>`;
@@ -305,6 +399,7 @@ function partyWiki(value, W) {
   }).join('');
 }
 function wikitext(page, ctx) {
+  if (page.variant === 'presidents') return presWikitext(page, ctx);
   const d = page.data, v = page.variant, o = {seats:false, deputy:v !== 'pmonly' && d.showDeputy !== false, monarch:v !== 'premier' && d.showMonarch !== false, ref:v === 'pmonly' && d.showRef !== false};
   const across = Object.assign(v === 'pmonly' ? {} : {party:true, election:true, seats:true, dep:true, depParty:true}, d.mergeAcross || {});
   const L = d.lines || [], cols = columns(page, o), sp = spans(L, cols, across), W = WS.wtx.v;
@@ -350,5 +445,5 @@ m.create = function(ctx, o) {
   const lines = o.irl === false ? [newLine()] : U.clone(ctx.data.pmLines);
   return {title:'List of prime ministers of Australia', lead:'', data:{lines, seatVersion:1, deputyVersion:1, partyNotesVersion:3, showMonarch:true, compact:false}};
 };
-WS.pmTools = {newLine, newDep, spans, columns, PREFIX};
+WS.pmTools = {newLine, newUSLine, newDep, spans, columns, presColumns, PREFIX};
 })();

@@ -47,6 +47,8 @@ async function rasterise(el) {
   // fetch a few at a time (dozens of simultaneous requests get throttled), retrying once
   const queue = imgs.slice(); const worker = async () => { for (let im; (im = queue.shift());) { const u = im.currentSrc || im.src; let d = await toDataURL(u); if (!d) d = await toDataURL(u + (/\?/.test(u) ? '&' : '?') + '_x=1'); if (d) im.setAttribute('src', d); else im.removeAttribute('src'); im.removeAttribute('srcset'); im.removeAttribute('loading'); } };
   await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
+  // the Electoral College map's font, embedded so exported images keep Wikipedia's lettering
+  if (clone.querySelector('svg.usmap')) { try { if (!WS.mapFontData) WS.mapFontData = await toDataURL(new URL('assets/fonts/opensans-bold-map.woff', location.href).href); if (WS.mapFontData) { const st = document.createElement('style'); st.textContent = `@font-face{font-family:'WS Map Sans';src:url(${WS.mapFontData}) format('woff');font-weight:700}`; clone.insertBefore(st, clone.firstChild); } } catch (e) {} }
   clone.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
   const xml = new XMLSerializer().serializeToString(clone);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><foreignObject x="0" y="0" width="100%" height="100%">${xml}</foreignObject></svg>`;

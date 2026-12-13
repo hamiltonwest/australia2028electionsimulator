@@ -18,7 +18,7 @@ WS.config = {
 /* ---------- countries (Phase 1: Australia; US/UK are registered as "coming soon") ---------- */
 WS.countries = {
   AU: {name:'Australia', ready:true, data:() => window.WS_AU},
-  US: {name:'USA', ready:false},
+  US: {name:'USA', ready:true, data:() => window.WS_US},
   UK: {name:'UK', ready:false}
 };
 
@@ -216,7 +216,7 @@ WS.profiles = {
   async create(country, name, fromIRL) {
     const p = this.blank(country, name);
     if (fromIRL) {
-      const types = ['country', 'federal', 'byelection', 'state', 'pmlist', 'officeholder', 'legislature'];
+      const types = ['country', 'federal', 'uspres', 'byelection', 'state', 'pmlist', 'officeholder', 'legislature'];
       types.forEach(t => { const m = WS.registry.get(country, t); if (m) p.pages.push(WS.pages.make(p, t, m.defaultVariant, {irl:true})); });
     } else {
       p.pages.push(WS.pages.make(p, 'federal', 'standard', {irl:false}));
