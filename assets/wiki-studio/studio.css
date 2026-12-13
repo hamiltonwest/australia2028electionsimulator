@@ -892,3 +892,8 @@ body.ws-editing #ws-article .pmc .pmc-name{display:flex}
 .pmc-dep>[data-pol]{flex:1 1 auto;min-width:0}
 .pmc-dep .pm-sm{white-space:nowrap}
 .pmc-dl{white-space:nowrap}.pmc-dep{flex-wrap:wrap}
+.pm-allies{display:inline-block;color:#54595d;line-height:1.35}
+.pm-ally{white-space:nowrap}
+.pm-allies .pmico{height:1em;width:auto;vertical-align:-.15em}
+.pmc .pm-allies{margin-top:2px}
+.pmc-allies{margin:3px 0 0 19px;font-size:13px}.pmc-allies .pm-allies{font-size:inherit!important}

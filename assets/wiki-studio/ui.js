@@ -901,10 +901,28 @@ function pmCellMenu(spec, anchor) {
   if (col === 'seats') acts.push(['Edit seats…', () => seatsEditor(`${P}.${i}.seats`, anchor)], ['Remove seats', () => setPath(`${P}.${i}.seats`, null)]);
   if (col === 'monarch' && L[i].monImg != null) acts.push(['Restore monarch portrait', () => setPath(`${P}.${i}.monImg`,null)]);
   if (col === 'monarch' && L[i].monOv) acts.push(['↺ Auto monarch', () => setPath(`${P}.${i}.monOv`, '')]);
+  if (col === 'party' && S.page.data && S.page.data.showAllies) {
+    const cur = (L[i].party && L[i].party.allies) || [], c0 = ctx();
+    acts.push(['＋ Add allied party…', () => allyPicker(P, i, last, anchor)]);
+    cur.forEach(k => acts.push(['✕ Remove ally: ' + (c0.pname(k) || k), () => commit(pg => { for (let q = i; q <= last; q++) { const pa = U.get(pg, `${P}.${q}.party`); if (pa && pa.allies) pa.allies = pa.allies.filter(x => x !== k); } })]));
+    if (cur.length > 1) acts.push(['Clear all allies', () => commit(pg => { for (let q = i; q <= last; q++) { const pa = U.get(pg, `${P}.${q}.party`); if (pa) pa.allies = []; } })]);
+  }
   acts.push(['Insert table row below', () => commit(pg => { const l = U.get(pg, P), c = U.clone(l[last]); delete c.brk; l.splice(last + 1, 0, c); })]);
   const blkLines = L.filter(x => x.pmk === L[i].pmk).length;
   acts.push([`🗑 Delete ${n > 1 ? 'these ' + n + ' table rows' : 'this table row'}`, () => commit(pg => U.get(pg, P).splice(i, n)), n >= blkLines && L.length - n < 1]);
   menuSheet({party:'Party', election:'Election', seats:'Seats', ministry:'Ministry', dep:'Deputy', monarch:'Monarch'}[col] || 'Cell', acts, anchor);
+}
+function allyPicker(P, i, last, anchor) {
+  const c = ctx(), parties = WS.parties.all(S.profile), main = (U.get(S.page, `${P}.${i}.party`) || {}).party;
+  const keys = Object.keys(parties).filter(k => k !== main && !['ind', 'oth'].includes(k));
+  const wrap = el('div');
+  wrap.innerHTML = '<input class="ws-in" data-q placeholder="Search parties…" aria-label="Search parties"><ul class="ws-list" data-plist></ul>';
+  const list = wrap.querySelector('[data-plist]'), q = wrap.querySelector('[data-q]');
+  const draw = () => { const s = q.value.trim().toLowerCase(); list.innerHTML = keys.filter(k => !s || (parties[k].name + ' ' + (parties[k].full || '') + ' ' + (parties[k].short || '')).toLowerCase().includes(s)).map(k => `<li tabindex="0" data-k="${esc(k)}"><span class="sw" style="background:${esc(c.pcol(k))}"></span> ${esc(parties[k].name)}</li>`).join('') || '<li><i>No match</i></li>'; };
+  draw(); q.addEventListener('input', draw);
+  list.addEventListener('click', e => { const li = e.target.closest('[data-k]'); if (!li) return; const k = li.dataset.k;
+    commit(pg => { for (let n = i; n <= last; n++) { const pa = U.get(pg, `${P}.${n}.party`); if (!pa) continue; pa.allies = (pa.allies || []).filter(x => x !== k).concat(k); } }); closeLayer(); });
+  sheet('Allied party', wrap, anchor);
 }
 function menuSheet(title, acts, anchor) {
   const ul = el('ul', {class:'ws-list'});

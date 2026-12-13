@@ -110,6 +110,19 @@ function partyNote(ctx, path, party, icons) {
   return `<br><span style="font-size:85%">${H.e(path + '.note', party?.note || '', {ph:'with …'})}${badge}</span>`;
 }
 
+/* Alt-history: electoral alliances / coalition support shown under the party */
+function alliesList(ln) { return Array.isArray(ln.party && ln.party.allies) ? ln.party.allies.filter(Boolean) : []; }
+function alliesHtml(ctx, ln, o, path) {
+  if (!o.allies) return '';
+  const a = alliesList(ln); if (!a.length) return '';
+  return `<br><span class="pm-allies" style="font-size:85%" data-allies="${esc(path)}">with ${a.map(k => `${o.icons && ctx.picon(k) ? icon(ctx, k).trim() + ' ' : ''}<span class="pm-ally">${esc(ctx.pname(k) || k)}</span>`).join(', ')}</span>`;
+}
+function alliesWiki(ctx, ln, o, W) {
+  if (!o.allies) return '';
+  const a = alliesList(ln); if (!a.length) return '';
+  return `<br /><span style="font-size: 85%;">with ${a.map(k => { const p = ctx.party(k); return p && p.full ? `[[${W(p.full)}|${W(ctx.pname(k))}]]` : W(ctx.pname(k) || k); }).join(', ')}</span>`;
+}
+
 
 // Match the sandbox portraits. Victoria and Edward VIII have short, text-only cells.
 // Public-domain Wikimedia Commons thumbnails are served locally for offline exports.
@@ -334,7 +347,7 @@ function presCell(id, ln, i, n, rs, ctx, o) {
     }
     case 'party': {
       const b = reg(i, n, 'party'), pa = ln.party || {}, col = pa.color || ctx.pcol(pa.party);
-      return `<td${rs} style="background-color:${esc(col)};" data-party="${b}" class="pm-bar"></td><td${rs} class="pm-party">${H.e(b + '.html', pa.html, {ph:'Party'})}${o.icons ? `<span data-party="${b}">${icon(ctx, pa.party)}</span>` : ''}${menu('party')}</td>`;
+      return `<td${rs} style="background-color:${esc(col)};" data-party="${b}" class="pm-bar"></td><td${rs} class="pm-party">${H.e(b + '.html', pa.html, {ph:'Party'})}${o.icons ? `<span data-party="${b}">${icon(ctx, pa.party)}</span>` : ''}${alliesHtml(ctx, ln, o, b)}${menu('party')}</td>`;
     }
     case 'election': { const b = reg(i, n, 'election'); return `<td${rs}>${ln.election || S_EDIT() ? (yr4(ln.election) ? `<a class="usx pm-eli" data-uselec="${esc(yr4(ln.election))}" title="Open the ${esc(yr4(ln.election))} election">${H.e(b, ln.election, {ph:'–'})}</a>` : H.e(b, ln.election, {ph:'–'})) : '<span style="color:gray">–</span>'}${menu('election')}</td>`; }
     case 'dep': {
@@ -355,7 +368,7 @@ function renderPres(page, ctx) {
     d.vpSeeded = 1;
   }
   WS.also = {};
-  const o = {flags:d.showFlags !== false, icons:d.showIcons !== false, deputy:true, seats:false, monarch:false, us:true};
+  const o = {flags:d.showFlags !== false, icons:d.showIcons !== false, deputy:true, seats:false, monarch:false, us:true, allies:!!d.showAllies};
   const across = Object.assign({}, d.mergeAcross || {});
   o.terms = termDates(d.lines || [], d.termMode);
   const L = d.lines || [], cols = presColumns(), sp = spans(L, cols, across);
@@ -375,7 +388,7 @@ function presTools(d, across) {
   const layout = d.compact ? '' : `<button type="button" class="ws-btn" data-pm-add-line aria-pressed="false">＋ Add line</button>
     <label title="Snap to nearby lines"><input type="checkbox" data-pm-snap checked> Snap</label>
     <span class="ws-note" data-pm-hint>Drag a cell’s bottom edge to move it. Hold Alt for free placement.</span>`;
-  const display = [cb('data.compact', d.compact, 'Card view'), cb('data.showFlags', d.showFlags !== false, 'State flags'), cb('data.showIcons', d.showIcons !== false, 'Party icons'), cb('data.stickyHead', !!d.stickyHead, 'Sticky header')].join('');
+  const display = [cb('data.compact', d.compact, 'Card view'), cb('data.showFlags', d.showFlags !== false, 'State flags'), cb('data.showIcons', d.showIcons !== false, 'Party icons'), cb('data.showAllies', !!d.showAllies, 'Electoral alliances (alt history)'), cb('data.stickyHead', !!d.stickyHead, 'Sticky header')].join('');
   const termSel = `<label class="pm-termmode">Term dates <select data-set="data.termMode">${TERM_MODES.map(([v, l]) => `<option value="${v}"${(d.termMode || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
   const merge = Object.entries({party:'Party', election:'Election', dep:'Vice President'}).map(([k, label]) => cb('data.mergeAcross.' + k, !!across[k], label)).join('');
   return `<div class="ws-pm-tools ws-edit-only"><div class="pm-layout">${layout}
@@ -396,7 +409,7 @@ function presWikitext(page, ctx) {
     s += '|-\n';
     cols.forEach(c => { const n = sp[c.id][i]; if (!n) return; const r = R(n), p = ln.pm || {};
       if (c.id === 'pm') s += `! scope="row" ${r}${W(p.no)}\n| ${r}${file(p.img)}\n| ${r}'''[[${p.link ? p.link.replace(/_/g, ' ') + '|' : ''}${W(p.name)}]]'''<br />(${W(p.life)})${p.note ? '<br />' + W(p.note) : ''}\n| ${r}{{nowrap|${W(TD[i].start)}}}<br />–<br />{{nowrap|${W(TD[i].end) || 'Incumbent'}}}\n`;
-      if (c.id === 'party') s += `| ${r}style="background-color:${(ln.party || {}).color || ctx.pcol((ln.party || {}).party)}" |\n| ${r}${partyWiki((ln.party || {}).html, W)}\n`;
+      if (c.id === 'party') s += `| ${r}style="background-color:${(ln.party || {}).color || ctx.pcol((ln.party || {}).party)}" |\n| ${r}${partyWiki((ln.party || {}).html, W)}${alliesWiki(ctx, ln, o, W)}\n`;
       if (c.id === 'election') s += `| ${r}${ln.election ? partyWiki(ln.election, W) : '{{gray|–}}'}\n`;
       if (c.id === 'dep') s += ln.depStatus === 'normal' && ln.dep ? `| ${r}${file(ln.dep.img)}\n| ${r}${partyWiki(ln.dep.name, W)}${ln.dep.life ? `<br />(${W(ln.dep.life)})` : ''}\n` : `| ${r}colspan="2" | ''${W(ln.vacText || 'Vacant')}''\n`;
     });
@@ -486,7 +499,7 @@ function cards(page, ctx, o, depT) {
     if (!o.us && (ln.ministry || S_EDIT())) bits.push(H.e(b + '.ministry', ln.ministry, {ph:'Ministry'}));
     const dp = ln.depParty && (ln.depParty.name || ln.depParty.party) ? H.e(b + '.depParty.name', ln.depParty.name || ctx.pname(ln.depParty.party)) : '';
     const dep = o.deputy ? `<div class="pmc-g pmc-dep"><span class="pmc-dl">${depT}</span> ${ln.depStatus === 'normal' && ln.dep ? `<span data-pol="${b}.dep">${H.e(b + '.dep.name', ln.dep.name)}</span>${ln.dep.life ? ` <span class="pm-sm">(${esc(ln.dep.life)})</span>` : ''}${dp ? ' ' + sep + ' ' + dp : ''}${partyNote(ctx, b + '.depParty', ln.depParty, o.icons)}` : `<i>${ln.depStatus === 'none' ? 'Office did not exist' : ln.vacancyDates ? 'Vacant (' + esc(ln.vacancyDates) + ')' : 'Vacant'}</i>`} ${H.menu('pmcell', `${b}|dep|1`)}</div>` : '';
-    return `<div class="pmc${first ? '' : ' pmc-cont'}" style="--pc:${col}"${H.L(PREFIX, i)}>${head}<div class="pmc-g pmc-party"><span class="pmc-bar" data-party="${b}.party" style="background:${col}"></span>${bits.join(' ' + sep + ' ')}</div>${dep}</div>`;
+    return `<div class="pmc${first ? '' : ' pmc-cont'}" style="--pc:${col}"${H.L(PREFIX, i)}>${head}<div class="pmc-g pmc-party"><span class="pmc-bar" data-party="${b}.party" style="background:${col}"></span>${bits.join(' ' + sep + ' ')}</div>${o.allies && alliesList(ln).length ? `<div class="pmc-allies">${alliesHtml(ctx, ln, o, b + '.party').replace(/^<br>/, '')}</div>` : ''}${dep}</div>`;
   }).join('')}${H.add(PREFIX, 'pmline', 'Leader')}</div>`;
 }
 /* profiles saved before the line model: rows -> lines */

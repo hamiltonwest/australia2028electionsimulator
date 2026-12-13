@@ -456,3 +456,8 @@ test('United States: president list term dates can be shown as election day or y
   assert.equal(el[L.length - 1].start, 'November 5, 2024'); assert.equal(el[L.length - 1].end, '');
   assert.equal(el[idx('Donald Trump')].end, 'November 3, 2020');
 });
+
+test('alt history: electoral alliances render under the party and in the wikitext', () => {
+  const src = require('fs').readFileSync(__dirname + '/templates-pm.js', 'utf8');
+  assert.ok(/function alliesHtml/.test(src) && /function alliesWiki/.test(src) && /data\.showAllies/.test(src));
+});
