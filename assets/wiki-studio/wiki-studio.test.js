@@ -98,3 +98,14 @@ test('country infobox preset mirrors the live article rows', () => {
   ['Capital', 'Largest city', 'Monarch', 'Governor-General', 'Prime Minister', 'Federation', 'Australia Acts', 'Internet TLD'].forEach(k => assert.ok(rows.some(r => r.includes(k)), k));
   assert.equal(AU.countryIRL.rows.find(r => /Governor-General/.test(r.label)).k, 'sub');
 });
+
+test('PM list seat bars: every row but the two 1916–17 Labor-split reshuffles has House seats that add up', () => {
+  const L = AU.pmLines, blank = L.filter(l => !l.seats);
+  assert.equal(blank.length, 2);
+  L.filter(l => l.seats).forEach(l => {
+    const s = l.seats, gov = s.parts.reduce((a, p) => a + p.n, 0);
+    assert.equal(gov + s.other, s.total || 150, l.ministry);
+  });
+  assert.equal(L[0].seats.total, 75);
+  assert.equal(L[L.length - 1].seats.parts[0].n, 94);
+});

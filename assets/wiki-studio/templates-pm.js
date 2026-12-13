@@ -19,13 +19,15 @@ const newDep = () => ({dep:{name:'New deputy', life:'', cons:'MP for <a>Seat</a>
 /* sandbox seat bar (pm-list.js seatsCell): coloured government parts, grey rest, majority marker, bracket */
 function seatBar(ctx, s, total = 150) {
   if (!s) return '';
+  total = U.num(s.total) || total;          // House size at that election (75 in 1901 … 150 now)
+  const k = total / 150;                     // scale type and strokes so smaller Houses look the same
   const parts = s.parts || [], gov = parts.reduce((a, p) => a + (U.num(p.n) || 0), 0), maj = Math.floor(total / 2) + 1;
   let x = 0, rects = '', txt = '';
-  parts.forEach(p => { const n = U.num(p.n) || 0, c = ctx.pcol(p.party, p.color); rects += `<rect x="${x}" y="16" width="${n}" height="24" fill="${c}"></rect>`; if (n >= 14) txt += `<text x="${x + n / 2}" y="32" font-size="11" text-anchor="middle" fill="#fff">${n}</text>`; x += n; });
+  parts.forEach(p => { const n = U.num(p.n) || 0, c = ctx.pcol(p.party, p.color); rects += `<rect x="${x}" y="16" width="${n}" height="24" fill="${c}"></rect>`; if (n >= 14 * k) txt += `<text x="${x + n / 2}" y="32" font-size="${+(11 * k).toFixed(2)}" text-anchor="middle" fill="#fff">${n}</text>`; x += n; });
   const oth = U.num(s.other) != null ? U.num(s.other) : total - gov;
   rects += `<rect x="${x}" y="16" width="${Math.max(0, total - x)}" height="24" fill="#e0e0e0"></rect>`;
-  if (oth >= 10) txt += `<text x="${x + (total - x) / 2}" y="32" font-size="11" text-anchor="middle" fill="#202122">${oth}</text>`;
-  const svg = `<svg class="pmbar" viewBox="0 0 ${total} 50" role="img" aria-label="${gov} seats of ${total}, ${maj} for a majority">${rects}${txt}<path d="M0.5 43v4h${Math.max(1, gov - 1)}v-4" fill="none" stroke="#202122" stroke-width="1.2"></path><line x1="${maj}" x2="${maj}" y1="8" y2="42" stroke="#202122" stroke-width="1"></line><path d="M${maj - 4} 2h8l-4 6z" fill="#202122"></path><text x="${maj + 7}" y="9" font-size="10" fill="#202122">majority</text></svg>`;
+  if (oth >= 10 * k) txt += `<text x="${x + (total - x) / 2}" y="32" font-size="${+(11 * k).toFixed(2)}" text-anchor="middle" fill="#202122">${oth}</text>`;
+  const svg = `<svg class="pmbar" viewBox="0 0 ${total} 50" role="img" aria-label="${gov} seats of ${total}, ${maj} for a majority">${rects}${txt}<path d="M0.5 43v4h${Math.max(1, gov - 1)}v-4" fill="none" stroke="#202122" stroke-width="${+(1.2 * k).toFixed(2)}"></path><line x1="${maj}" x2="${maj}" y1="8" y2="42" stroke="#202122" stroke-width="${+k.toFixed(2)}"></line><path d="M${+(maj - 4 * k).toFixed(2)} 2h${+(8 * k).toFixed(2)}l${+(-4 * k).toFixed(2)} 6z" fill="#202122"></path><text x="${+(maj + 7 * k).toFixed(2)}" y="9" font-size="${+(10 * k).toFixed(2)}" fill="#202122">majority</text></svg>`;
   const ch = U.num(s.chg);
   const chg = s.chg !== undefined && s.chg !== '' && ch != null ? `<span style="font-size:85%;color:${ch >= 0 ? '#14866d' : '#d33'}">${ch >= 0 ? '▲' : '▼'} ${Math.abs(ch)}</span><br>` : '';
   return `${svg}${chg}<span style="font-size:85%"><i>${esc(s.lab || (gov >= maj ? 'Majority' : 'Minority'))}</i></span>`;
