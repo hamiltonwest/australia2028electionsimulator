@@ -544,6 +544,51 @@ R('AU', 'country', {
 /* =====================================================================
    6. OFFICEHOLDER
    ===================================================================== */
+/* Anthony Albanese, matched to the live article's infobox (December 2026). */
+WS.ohVersion = 2;
+WS.albaneseOH = b => {
+  const L = (t, a) => `<a href="https://en.wikipedia.org/wiki/${a || t.replace(/ /g, '_')}">${t}</a>`;
+  const rudd = L('Kevin Rudd'), gillard = L('Julia Gillard');
+  return {ohVersion:2, honPre:L('The Honourable','The_Honourable'), name:'Anthony Albanese', honSuf:L('MP','Member_of_parliament#Australia'), img:b.pm.img, caption:'Official portrait, 2022', party:'alp', offices:[
+    {title:'31st ' + L('Prime Minister of Australia'), start:'23 May 2022', end:'', party:'alp', rows:[{label:'Monarchs', value:L('Elizabeth II') + '<br>' + L('Charles III')}, {label:'Governors General', value:L('David Hurley') + '<br>' + L('Sam Mostyn')}, {label:L('Deputy','Deputy_Prime_Minister_of_Australia'), value:L('Richard Marles')}, {label:'Preceded by', value:L('Scott Morrison')}]},
+    {title:'21st ' + L('Leader of the Labor Party','Leaders_of_the_Australian_Labor_Party#Leader'), start:'30 May 2019', end:'', party:'alp', rows:[{label:'Deputy', value:L('Richard Marles')}, {label:'Preceded by', value:L('Bill Shorten')}]},
+    {prev:true, title:L('Leader of the Opposition','Leader_of_the_Opposition_(Australia)'), start:'30 May 2019', end:'23 May 2022', party:'alp', rows:[{label:'Prime Minister', value:L('Scott Morrison')}, {label:'Deputy', value:L('Richard Marles')}, {label:'Preceded by', value:L('Bill Shorten')}, {label:'Succeeded by', value:L('Peter Dutton')}]},
+    {prev:true, title:L('Deputy Prime Minister of Australia'), start:'27 June 2013', end:'18 September 2013', party:'alp', rows:[{label:'Prime Minister', value:rudd}, {label:'Preceded by', value:L('Wayne Swan')}, {label:'Succeeded by', value:L('Warren Truss')}]},
+    {prev:true, title:L('Deputy Leader of the Labor Party'), start:'26 June 2013', end:'13 October 2013', party:'alp', rows:[{label:'Leader', value:rudd}, {label:'Preceded by', value:L('Wayne Swan')}, {label:'Succeeded by', value:L('Tanya Plibersek')}]},
+    {prev:true, title:L('Minister for Infrastructure and Transport','Minister_for_Infrastructure,_Transport_and_Regional_Development'), start:'3 December 2007', end:'18 September 2013', party:'alp', rows:[{label:'Prime Minister', value:rudd + '<br>' + gillard + '<br>' + rudd}, {label:'Preceded by', value:L('Mark Vaile')}, {label:'Succeeded by', value:L('Warren Truss')}]},
+    {prev:true, title:L('Leader of the House','Leader_of_the_House_(Australia)'), start:'3 December 2007', end:'18 September 2013', party:'alp', rows:[{label:'Prime Minister', value:rudd + '<br>' + gillard + '<br>' + rudd}, {label:'Deputy', value:L('Stephen Smith','Stephen_Smith_(Australian_politician)')}, {label:'Preceded by', value:L('Tony Abbott')}, {label:'Succeeded by', value:L('Christopher Pyne')}]},
+    {prev:true, title:L('Minister for Broadband, Communications and the Digital Economy','Minister_for_Communications_(Australia)'), start:'1 July 2013', end:'18 September 2013', party:'alp', rows:[{label:'Prime Minister', value:rudd}, {label:'Preceded by', value:L('Stephen Conroy')}, {label:'Succeeded by', value:L('Malcolm Turnbull') + ' <small>(as Minister for Communications)</small>'}]},
+    {prev:true, title:L('Minister for Regional Development and Local Government','Minister_for_Regional_Development,_Local_Government_and_Territories'), start:'25 March 2013', end:'1 July 2013', party:'alp', rows:[{label:'Prime Minister', value:gillard + '<br>' + rudd}, {label:'Preceded by', value:L('Simon Crean')}, {label:'Succeeded by', value:L('Catherine King','Catherine_King_(politician)')}]},
+    {prev:true, title:'', start:'3 December 2007', end:'14 September 2010', party:'alp', rows:[{label:'Prime Minister', value:rudd + '<br>' + gillard}, {label:'Preceded by', value:L('Jim Lloyd','Jim_Lloyd_(politician)')}, {label:'Succeeded by', value:L('Simon Crean')}]},
+    {prev:true, title:L('Manager of Opposition Business','Manager_of_Opposition_Business_(Australia)'), start:'10 December 2006', end:'3 December 2007', party:'alp', rows:[{label:'Leader', value:rudd}, {label:'Preceded by', value:gillard}, {label:'Succeeded by', value:L('Joe Hockey')}]},
+    {title:'Member of the ' + L('Australian Parliament','Australian_House_of_Representatives') + '<br>for ' + L('Grayndler','Division_of_Grayndler'), start:'2 March 1996', end:'', party:'alp', state:'NSW', rows:[{label:'Preceded by', value:L('Jeannette McHugh')}]}],
+    secs:[{header:'Personal details', rows:[
+      {label:'Born', value:'Anthony Norman Albanese<br>2 March 1963 (age&nbsp;63)<br>' + L('Darlinghurst') + ', New South Wales, Australia'},
+      {label:L('Party','Political_party'), value:L('Labor','Australian_Labor_Party')},
+      {label:'Spouses', value:L('Carmel Tebbutt') + ' (<abbr title="married">m.</abbr>&nbsp;2000; <abbr title="divorced">div.</abbr>&nbsp;2019)<br>' + L('Jodie Haydon') + ' (<abbr title="married">m.</abbr>&nbsp;<span title="29 November 2025">2025</span>)'},
+      {label:'Children', value:'1'},
+      {label:'Education', value:L('University of Sydney') + ' (' + L('BEc','Bachelor_of_Economics') + ')'},
+      {label:'Cabinet', value:L('I','First_Albanese_ministry#Cabinet') + ' · ' + L('II','Second_Albanese_ministry#Cabinet')},
+      {label:'Signature', value:'<img class="ib-sig" src="https://upload.wikimedia.org/wikipedia/commons/thumb/' + 'e/e1/Anthony_Albanese_signature.svg/250px-Anthony_Albanese_signature.svg.png' + '" alt="Anthony Albanese\'s signature">'},
+      {label:'Website', value:'<a href="https://anthonyalbanese.com.au">Personal website</a><br><a href="https://www.pm.gov.au/">Government website</a>'},
+      {label:'Nickname', value:'Albo'}]}],
+    audio:{title:L('Anthony Albanese\'s voice','File:An_address_by_Opposition_Leader_Anthony_Albanese.ogg'), length:'1:58', desc:'Albanese speaking about his party\'s foreign policy and the legacy of Prime Minister ' + L('John Curtin') + '<br>Recorded 4 March 2022'}};
+};
+/* Saved profiles: refresh the untouched default Albanese page to the article-matched version. */
+WS.upgradeOfficeholder = profile => {
+  let changed = false;
+  (profile.pages || []).forEach(pg => {
+    const d = pg.data || {};
+    if (pg.type !== 'officeholder' || d.ohVersion >= 2 || U.text(d.name) !== 'Anthony Albanese') return;
+    if (d.caption === 'Albanese in 2022' && (d.offices || []).length === 3) { pg.data = WS.albaneseOH(WS.countries.AU.data().baseline); changed = true; }
+    else { d.ohVersion = 2; }
+  });
+  return changed;
+};
+const prevRange = offs => {
+  const yrs = offs.flatMap(o => [o.start, o.end].map(x => +(String(U.text(x || '')).match(/\d{4}/) || [])[0]).filter(Boolean));
+  return yrs.length ? Math.min(...yrs) + '–⁠' + Math.max(...yrs) : '';
+};
 R('AU', 'officeholder', {
   label:'Officeholder Infobox', group:'Officeholders', icon:'👤',
   variants:{pm:{label:'PM / Cabinet Minister'}, monarch:{label:'Monarch / Governor-General'}, mp:{label:'MP / Senator'}},
@@ -552,25 +597,33 @@ R('AU', 'officeholder', {
     const v = o.variant || 'pm', b = ctx.data.baseline;
     if (v === 'monarch') return {title:'Sam Mostyn', lead:'<b>Samantha Joy Mostyn</b> is an Australian businesswoman and the 28th governor-general of Australia.', data:{honPre:'Her Excellency', name:'Sam Mostyn', honSuf:'AC', img:b.gg.img, caption:'Mostyn in 2024', party:'', offices:[{title:'28th Governor-General of Australia', start:'1 July 2024', end:'', party:'', rows:[{label:'Monarch', value:'Charles III'}, {label:'Prime Minister', value:'Anthony Albanese'}, {label:'Preceded by', value:'David Hurley'}]}], secs:[{header:'Personal details', rows:[{label:'Born', value:'Samantha Joy Mostyn<br>1965 (age 61)<br>Canberra, Australia'}, {label:'Spouse', value:'Simeon Beckett'}, {label:'Alma mater', value:'Australian National University'}]}]}};
     if (v === 'mp') return {title:'David Farley', lead:'<b>David Farley</b> is an Australian politician who has been the member for Farrer since the 2026 by-election.', data:{honPre:'', name:'David Farley', honSuf:'MP', img:WS_AU.pic('david-farley'), caption:'', party:'onp', offices:[{title:'Member of the Australian Parliament for Farrer', start:'9 May 2026', end:'', party:'onp', state:'NSW', rows:[{label:'Preceded by', value:'Sussan Ley'}, {label:'Margin', value:'7.5% (2CP vs IND)'}]}], secs:[{header:'Personal details', rows:[{label:'Political party', value:'One Nation', party:'onp'}]}]}};
-    return {title:'Anthony Albanese', lead:'<b>Anthony Norman Albanese</b> is an Australian politician who has served as the 31st prime minister of Australia since 2022.', data:{honPre:'The Honourable', name:'Anthony Albanese', honSuf:'MP', img:b.pm.img, caption:'Albanese in 2022', party:'alp', offices:[
-      {title:'31st Prime Minister of Australia', start:'23 May 2022', end:'', party:'alp', rows:[{label:'Monarch', value:'Elizabeth II<br>Charles III'}, {label:'Governor-General', value:'David Hurley<br>Sam Mostyn'}, {label:'Deputy', value:'Richard Marles'}, {label:'Preceded by', value:'Scott Morrison'}]},
-      {title:'Leader of the Labor Party', start:'30 May 2019', end:'', party:'alp', rows:[{label:'Deputy', value:'Richard Marles'}, {label:'Preceded by', value:'Bill Shorten'}]},
-      {title:'Member of the Australian Parliament for Grayndler', start:'2 March 1996', end:'', party:'alp', state:'NSW', rows:[{label:'Preceded by', value:'Jeannette McHugh'}]}],
-      secs:[{header:'Personal details', rows:[{label:'Born', value:'Anthony Norman Albanese<br>2 March 1963 (age 63)<br>Darlinghurst, New South Wales, Australia'}, {label:'Political party', value:'Labor', party:'alp'}, {label:'Spouse', value:'Jodie Haydon (m. 2025)'}, {label:'Alma mater', value:'University of Sydney (BEc)'}]}]}};
+    return {title:'Anthony Albanese', lead:'<b>Anthony Norman Albanese</b> is an Australian politician who has served as the 31st prime minister of Australia since 2022.', data:WS.albaneseOH(b)};
   },
   render(page, ctx) {
     const d = page.data;
-    let h = `<table class="infobox ws-ib ws-office" data-export="infobox"><tbody><tr><th colspan="2" class="ib-above ib-person"><div class="ib-hon">${H.e('data.honPre', d.honPre, {ph:'Honorific'})}</div><span data-pol="data">${H.e('data.name', d.name)}</span><div class="ib-hon">${H.e('data.honSuf', d.honSuf, {ph:'Post-nominals'})}</div></th></tr>`;
-    h += `<tr><td colspan="2" class="ib-c">${H.img('data.img', d.img, {q:d.name, cls:'ib-portrait', alt:d.name})}<div class="ib-sm">${H.e('data.caption', d.caption, {ph:'Caption'})}</div></td></tr>`;
-    (d.offices || []).forEach((o, i) => {
+    let h = `<table class="infobox ws-ib ws-office" data-export="infobox"><tbody><tr><th colspan="2" class="ib-above ib-person"><div class="ib-hon">${H.e('data.honPre', d.honPre, {ph:'Honorific'})}</div><div class="ib-fn" data-pol="data">${H.e('data.name', d.name)}</div><div class="ib-hon">${H.e('data.honSuf', d.honSuf, {ph:'Post-nominals'})}</div></th></tr>`;
+    h += `<tr><td colspan="2" class="ib-c">${H.img('data.img', d.img, {q:d.name, cls:'ib-portrait', alt:d.name})}<div class="ib-sm ib-cap">${H.e('data.caption', d.caption, {ph:'Caption'})}</div></td></tr></tbody>`;
+    const offs = d.offices || [];
+    const block = (o, i) => {
       const op = `data.offices.${i}`, col = o.party ? ctx.pcol(o.party, o.color) : '';
-      h += `<tbody class="ib-office"${H.L('data.offices', i)}><tr><th colspan="2" class="ib-header ib-ohead" style="${o.headerColor ? `background:${esc(o.headerColor)}` : ''}">${o.party ? `<span class="ib-obar" data-party="${op}" style="background:${esc(col)}"></span>` : `<span class="ib-obar ws-edit-only" data-party="${op}"></span>`}${o.state !== undefined ? H.flag(op, o.state) + ' ' : ''}${H.e(op + '.title', o.title)}${H.menu('office', op)}</th></tr>`;
-      h += `<tr><td colspan="2" class="ib-c ib-term"><b>${o.end ? '' : 'Incumbent'}</b>${o.end ? '' : '<br>'}<b>Assumed office</b><br>${H.e(op + '.start', o.start, {ph:'Start date'})}${o.end ? ` – ${H.e(op + '.end', o.end)}` : `<span class="ws-edit-only"> – ${H.e(op + '.end', '', {ph:'End date (blank = incumbent)'})}</span>`}</td></tr>`;
-      (o.rows || []).forEach((r, ri) => { h += `<tr${H.L(op + '.rows', ri)}><th class="ib-label">${H.e(`${op}.rows.${ri}.label`, r.label)}</th><td class="ib-data">${H.e(`${op}.rows.${ri}.value`, r.value, {ph:'—'})}${H.menu('row', `${op}.rows.${ri}`)}</td></tr>`; });
-      h += `<tr class="ws-edit-only"><td colspan="2" class="ib-c">${H.add(op + '.rows', 'row', 'Row')}</td></tr></tbody>`;
-    });
+      let t = `<tbody class="ib-office${o.prev ? ' ib-prevo' : ''}"${H.L('data.offices', i)}>`;
+      t += `<tr><th colspan="2" class="ib-header ib-ohead"${o.headerColor ? ` style="background:${esc(o.headerColor)}"` : ''}><span class="ib-obar ws-edit-only" data-party="${op}" style="background:${esc(col || '#eaecf0')}" title="Party colour"></span>${H.e(op + '.title', o.title, {ph:'Office'})}${H.menu('office', op)}</th></tr>`;
+      if (!o.end) t += `<tr><td colspan="2" class="ib-c ib-inc"><div><b>${H.wl('Incumbent')}</b></div></td></tr>`;
+      t += `<tr><td colspan="2" class="ib-c ib-term"><b class="nowrap">${o.end ? 'In office' : 'Assumed office'}</b><br>${H.e(op + '.start', o.start, {ph:'Start date'})}${o.end ? `&nbsp;– ${H.e(op + '.end', o.end)}` : `<span class="ws-edit-only"> – ${H.e(op + '.end', '', {ph:'end'})}</span>`}</td></tr>`;
+      (o.rows || []).forEach((r, ri) => { t += `<tr${H.L(op + '.rows', ri)}><th scope="row" class="ib-label">${H.e(`${op}.rows.${ri}.label`, r.label)}</th><td class="ib-data">${H.e(`${op}.rows.${ri}.value`, r.value, {ph:'—'})}${H.menu('row', `${op}.rows.${ri}`)}</td></tr>`; });
+      return t + `<tr class="ws-edit-only"><td colspan="2" class="ib-c">${H.add(op + '.rows', 'row', 'Row')} <label class="ib-prevchk"><input type="checkbox" data-oh-prev="${i}"${o.prev ? ' checked' : ''}> Previous office</label></td></tr></tbody>`;
+    };
+    for (let i = 0; i < offs.length; i++) {
+      if (!offs[i].prev) { h += block(offs[i], i); continue; }
+      let j = i; while (j < offs.length && offs[j].prev) j++;
+      const grp = offs.slice(i, j), range = d.prevTitle || prevRange(grp);
+      h += `<tbody class="ib-prev${d.prevOpen ? ' open' : ''}"><tr><td colspan="2" class="ib-prevh"><button type="button" class="ib-prevt" data-oh-toggle>${d.prevOpen ? 'hide' : 'show'}</button><div class="ib-prevtitle">Previous offices <span class="nobold">${esc(range)}</span></div></td></tr></tbody>`;
+      for (let k = i; k < j; k++) h += block(offs[k], k);
+      i = j - 1;
+    }
     h += `<tbody><tr class="ws-edit-only"><td colspan="2" class="ib-c">${H.add('data.offices', 'office', 'Office block')}</td></tr>`;
     h += H.sections('data.secs', d.secs, ctx);
+    if (d.audio) h += `<tr><td colspan="2" class="ib-c ib-voice"><div class="ib-listen"><div class="ib-lh">${H.e('data.audio.title', d.audio.title)}</div><div class="ib-player"><span class="ib-play" aria-hidden="true"></span><span class="ib-dur">${H.e('data.audio.length', d.audio.length, {ph:'0:00'})}</span></div><div class="ib-ld">${H.e('data.audio.desc', d.audio.desc, {ph:'Description'})}</div></div></td></tr>`;
     return h + '</tbody></table>';
   },
   wikitext(page) {

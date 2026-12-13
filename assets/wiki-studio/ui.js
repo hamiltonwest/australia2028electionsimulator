@@ -648,6 +648,8 @@ document.addEventListener('click', e => {
     if (b.dataset.pmReset === 'all') return resetPMLayout('', null);
     return menuSheet('Reset column layout', PM_COLS.map(([label, keys]) => [label, () => resetPMLayout(label, keys)]), b);
   }
+  if ((b = e.target.closest('[data-oh-toggle]'))) { const t = b.closest('table'); const open = !t.classList.contains('ib-pv-open'); t.classList.toggle('ib-pv-open', open); t.querySelectorAll('[data-oh-toggle]').forEach(x => { x.textContent = open ? 'hide' : 'show'; }); return; }
+  if ((b = e.target.closest('[data-oh-prev]'))) { setPath('data.offices.' + b.dataset.ohPrev + '.prev', b.checked || undefined); return; }
   if (e.target.closest('[data-pm-full]')) { S.fullViaApi = false; return setFull(true); }
   if (e.target.closest('[data-full-exit]')) return setFull(false);
   if (e.target.closest('[data-full-undo]')) return $('#ws-undo').click();
@@ -1426,6 +1428,7 @@ async function switchProfile(id) {
     window.WS_AU.upgradePMDeputies(p);
     window.WS_AU.upgradePMParties(p);
     window.WS_AU.upgradePMTidy(p);
+    WS.upgradeOfficeholder(p);
   }
   S.profile = p; S.page = p.pages.find(x => x.id === p.activePageId) || p.pages[0];
   if (!S.page) { S.page = WS.pages.make(p, 'federal', 'standard', {irl:false}); p.pages.push(S.page); }
