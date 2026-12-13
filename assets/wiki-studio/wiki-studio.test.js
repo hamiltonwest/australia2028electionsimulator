@@ -85,12 +85,12 @@ test('delete secret is stored only as a SHA-256 hash', () => {
 test('PM list lines (from the live article): 31 PMs, 19 deputies, merged-cell model', () => {
   const L = AU.pmLines;
   assert.equal(new Set(L.map(l => l.pm.name)).size, 31);
-  assert.equal(new Set(L.filter(l => l.dep).map(l => l.dep.name)).size, 19);
+  assert.equal(new Set(L.filter(l => l.dep && !l.dep.role).map(l => l.dep.name)).size, 19);
   assert.equal(new Set(L.map(l => l.pmk)).size, 37);
   // Turnbull's block has three deputies (Truss, Joyce, McCormack), so it needs extra deputy rows
-  const t = L.filter(l => l.pm.name === 'Malcolm Turnbull').map(l => l.dep.name);
+  const t = L.filter(l => l.pm.name === 'Malcolm Turnbull' && l.dep).map(l => l.dep.name);
   assert.deepEqual([...new Set(t)], ['Warren Truss', 'Barnaby Joyce', 'Michael McCormack']);
-  L.filter(l => /^(1\d|[2-9]) /.test(l.start) && Number((l.start.match(/\d{4}/) || [0])[0]) < 1968).forEach(l => assert.equal(l.depStatus, 'none', l.pm.name));
+  L.filter(l => /^(1\d|[2-9]) /.test(l.start) && Number((l.start.match(/\d{4}/) || [0])[0]) < 1968).forEach(l => assert.ok(l.dep?.role && l.depParty.party && l.dep.img, l.pm.name));
 });
 
 test('country infobox preset mirrors the live article rows', () => {
@@ -133,4 +133,23 @@ test('PM seat upgrade leaves edited results alone', () => {
   assert.equal(old.seats.parts[0].n, 32);
   assert.equal(edited.seats.lab, 'Custom');
   assert.equal(edited.seats.parts[0].n, 31);
+});
+
+test('Deputy list distinguishes pre-office roles, official service and vacancies', () => {
+  const lines = AU.pmLines;
+  const first = lines.findIndex(l => l.dep && !l.dep.role);
+  assert.equal(lines[first].dep.name, 'John McEwen');
+  assert.equal(lines[first].start, '10 January 1968');
+  assert.ok(lines.slice(0,first).every(l => l.dep.role && l.dep.name !== l.pm.name));
+  assert.deepEqual(Array.from(lines.filter(l => !l.dep),l => l.vacancyDates), ['2–14 July 1975','27 October – 6 December 2017']);
+  assert.match(lines.find(l => l.dep?.name === 'Kim Beazley').dep.cons,/Swan/);
+  const old = {...lines[0],dep:null,depParty:null,depStatus:'none'};
+  const edited = {...old,depStatus:'vacant'};
+  const data = {lines:[old,edited]};
+  const profile = {pages:[{type:'pmlist',data}]};
+  AU.upgradePMDeputies(profile);
+  AU.upgradePMDeputies(profile);
+  assert.equal(data.lines.length,2);
+  assert.equal(data.lines[0].dep.name,'Alfred Deakin');
+  assert.equal(data.lines[1].depStatus,'vacant');
 });

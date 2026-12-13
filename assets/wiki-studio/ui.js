@@ -597,6 +597,9 @@ const PNAME = {Labor:'alp', Liberal:'lib', Nationals:'nat', National:'nat', Gree
 async function loadRoster() {
   if (roster) return roster;
   const list = new Map(); const add = (o) => { if (o.img && !o.img.startsWith('wp:')) o.img = 'wp:' + o.name.replace(/ /g, '_') + '|' + o.img; else if (!o.img) o.img = 'wp:' + o.name.replace(/ /g, '_'); const k = o.name.toLowerCase(); if (!list.has(k)) list.set(k, o); else Object.keys(o).forEach(x => { if (o[x] && !list.get(k)[x]) list.get(k)[x] = o[x]; }); };
+  WS_AU.pmLines.forEach(({dep,depParty}) => {
+    if (dep?.role) add({name:dep.name, img:dep.img, party:depParty.party, seat:U.text(dep.cons).replace(/^MP for /,'').split(',')[0], state:dep.state, life:dep.life, src:dep.role});
+  });
   WS_AU.pmList.forEach(r => { add({name:r.name, img:r.img, party:r.party, seat:r.seat.replace(/<br>.*/, ''), state:r.state, life:r.life, src:'PM list'}); r.dpms.forEach(d => add({name:d.name, img:d.img, party:d.party, seat:d.seat, state:d.state, life:d.life, src:'DPM list'})); });
   try {
     if (!window.SIM) await new Promise((res, rej) => { const s = el('script', {src:'assets/js/sim-data.js'}); s.onload = res; s.onerror = rej; document.head.appendChild(s); });
@@ -988,7 +991,10 @@ async function capture(kind) {
 /* =================== profiles =================== */
 async function switchProfile(id) {
   const p = await WS.profiles.get(id); if (!p) return;
-  if (p.country === 'AU') window.WS_AU.upgradePMSeats(p);
+  if (p.country === 'AU') {
+    window.WS_AU.upgradePMSeats(p);
+    window.WS_AU.upgradePMDeputies(p);
+  }
   S.profile = p; S.page = p.pages.find(x => x.id === p.activePageId) || p.pages[0];
   if (!S.page) { S.page = WS.pages.make(p, 'federal', 'standard', {irl:false}); p.pages.push(S.page); }
   p.activePageId = S.page.id; await WS.store.put('kv', 'activeProfile', id); S.sel = null; renderAll();
