@@ -48,7 +48,7 @@ U.text = s => { const d = document.createElement('div'); d.innerHTML = String(s 
 U.get = (o, path) => { if (!path) return o; return String(path).split('.').reduce((a, k) => a == null ? undefined : a[k], o); };
 U.set = (o, path, v) => { const ks = String(path).split('.'); let a = o; for (let i = 0; i < ks.length - 1; i++) { const k = ks[i]; if (a[k] == null || typeof a[k] !== 'object') a[k] = /^\d+$/.test(ks[i+1]) ? [] : {}; a = a[k]; } a[ks[ks.length-1]] = v; };
 U.debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
-U.num = v => { if (typeof v === 'number') return v; const n = parseFloat(String(v == null ? '' : v).replace(/[^0-9.\-−]/g, '').replace('−', '-')); return isNaN(n) ? null : n; };
+U.num = v => { if (typeof v === 'number') return v; const t = String(v == null ? '' : v).replace(/<sup[\s\S]*?<\/sup>/gi, '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace('−', '-'); const n = parseFloat(t.replace(/[^0-9.\-]/g, '')); return isNaN(n) ? null : n; };
 U.fmtInt = n => n == null ? '' : Math.round(n).toLocaleString('en-AU');
 U.isMobile = () => window.innerWidth < WS.config.MOBILE_BP;
 U.sha256 = async s => {

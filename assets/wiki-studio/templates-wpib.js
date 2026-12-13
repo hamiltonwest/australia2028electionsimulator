@@ -53,7 +53,8 @@ const autoSwing = (cur, prev, c, cp, key, link, dp = 2) => {
   const has = c[key] !== '' && c[key] != null, val = has ? c[key] : auto;
   return H.auto(cp + '.' + key, auto, c[key], val === '' ? '' : F.swing(val, link));
 };
-const edRow = (label, cell) => ({label:`<span class="ws-edit-only" style="font-weight:normal;font-style:italic">${label}</span>`, edit:true, cell:(c, cp, first) => `<span class="ws-edit-only">${cell(c, cp, first)}</span>`});
+const edRow = (label, cell, when) => ({label:`<span class="ws-edit-only" style="font-weight:normal;font-style:italic">${label}</span>`, edit:true, when, cell:(c, cp, first) => !when || when(c) ? `<span class="ws-edit-only">${cell(c, cp, first)}</span>` : ''});
+const lockBtn = (c, cp) => `<button type="button" class="ws-lock ws-edit-only${c.lock ? ' on' : ''}" data-flip="${cp}.lock" title="${c.lock ? 'Share locked: other parties rebalance around it' : 'Lock this share'}" aria-pressed="${!!c.lock}">${c.lock ? '🔒' : '🔓'}</button>`;
 
 /* party icons after the party name, as the sandbox's partyIcons() (Coalition shows Liberal + National) */
 const ICONSET = {coa:['lib', 'nat']};
@@ -102,7 +103,8 @@ function ptab(ctx, d, rows, n, cls, o = {}) {
   }).join('');
   return `<tr class="${cls}"><td colspan="2" class="wfull"><table class="wpp"><tbody>${body}</tbody></table></td></tr>`;
 }
-const gridTools = (tpl, d) => `<tr class="ws-edit-only"><td colspan="2" class="wfull">${H.add('data.candidates', tpl, 'Candidate column')} ${H.add('data.customRows', 'customRow', 'Custom row')} <label class="ws-mini"><input type="checkbox" data-set-bool="data.seatModel"${d.seatModel !== false ? " checked" : ""}> Seats follow the vote (sandbox model)</label> <label class="ws-mini"><input type="checkbox" data-set-bool="data.autoOrder"${d.autoOrder !== false ? " checked" : ""}> Order by seats won</label> <label class="ws-mini"><input type="checkbox" data-set-bool="data.rebalance"${d.rebalance !== false ? ' checked' : ''}> Rebalance others when one vote changes</label> <label class="ws-mini">Desktop columns <select data-set="data.perRowDesk">${[2,3,4].map(n => `<option${n === (d.perRowDesk || 3) ? ' selected' : ''}>${n}</option>`).join('')}</select></label></td></tr>`;
+const optBox = (d, items) => `<details class="ws-opts"><summary>⚙ Infobox options</summary>${items.map(([path, on, label]) => `<label><input type="checkbox" data-set-bool="${path}"${on ? ' checked' : ''}> ${label}</label>`).join('')}${d.perRowDesk !== undefined || true ? `<label>Columns on desktop <select data-set="data.perRowDesk">${[2,3,4].map(n => `<option${n === (d.perRowDesk || 3) ? ' selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}</details>`;
+const gridTools = (tpl, d, federal) => `<tr class="ws-edit-only"><td colspan="2" class="wfull"><div class="ws-tools">${H.add('data.candidates', tpl, 'Candidate column')} ${H.add('data.customRows', 'customRow', 'Custom row')}${optBox(d, [federal ? ['data.seatModel', d.seatModel !== false, 'Seats follow the vote (sandbox model)'] : ['data.seatModel', d.seatModel !== false, 'Seats follow the vote (estimate)'], ['data.autoOrder', d.autoOrder !== false, 'Order columns by seats won'], ['data.rebalance', d.rebalance !== false, 'Rebalance others when one vote changes']])}</div></td></tr>`;
 
 /* the winner (bold figures): most seats, or first column */
 const winnerOf = (d, key) => { let w = 0, best = -1; (d.candidates || []).forEach((c, i) => { const n = U.num(c[key]); if (n != null && n > best) { best = n; w = i; } }); return d.candidates && d.candidates[w]; };
@@ -214,18 +216,17 @@ mod('federal').render = function(page, ctx) {
     {label:'Senate&nbsp;seats', cell:(c, cp) => H.e(cp + '.senateWon', c.senateWon, {ph:'—'})}
   ] : []).concat([
     {label:`${wl('Primary', 'Primary vote')}&nbsp;vote`, cell:(c, cp) => B(c === W, f(cp + '.primaryVotes', c.primaryVotes, 'int', {ph:'—'}))},
-    {label:'Percentage', cell:(c, cp) => B(c === W, autoPct(d, c, cp))},
+    {label:'Percentage', cell:(c, cp) => B(c === W, autoPct(d, c, cp)) + lockBtn(c, cp)},
     {label:'Swing', cell:(c, cp, first) => autoSwing(pctOf(d, c), lastPct(c), c, cp, 'primarySwing', first)}
   ]).concat(isS ? [] : [
     {label:wl('TPP', 'Two-party-preferred vote'), when:c => c.tpp !== '' && c.tpp != null, cell:(c, cp) => c.tpp !== '' && c.tpp != null ? B(U.num(c.tpp) >= 50, f(cp + '.tpp', c.tpp, 'pct2')) : ''},
     {label:`${wl('TPP', 'Two-party-preferred vote')} swing`, when:c => c.tpp !== '' && c.tpp != null, cell:(c, cp, first) => c.tpp !== '' && c.tpp != null ? autoSwing(U.num(c.tpp), U.num(c.lastTpp), c, cp, 'tppSwing', first) : ''},
-    edRow('Last TPP', (c, cp) => H.e(cp + '.lastTpp', c.lastTpp || '', {ph:'last TPP %'})),
-    edRow('Lock share', (c, cp) => `<label><input type="checkbox" data-set-bool="${cp}.lock"${c.lock ? ' checked' : ''}> keep fixed</label>`)
+    edRow('Last TPP', (c, cp) => H.e(cp + '.lastTpp', c.lastTpp || '', {ph:'last TPP %'}), c => c.tpp !== '' && c.tpp != null)
   ]);
   let h = `<div class="ws-qf"><table class="wpib" data-export="infobox"><caption>${H.e('title', page.title)}</caption><tbody>`;
   h += head(page, d, {scopeAuto, edit:S_EDIT(), prevArticle:y => /^\d{4}$/.test(U.text(y).trim()) ? `${U.text(y).trim()} Australian federal election` : y});
   h += ptab(ctx, d, rows, 2, 'wg2', {coalition:coal}) + ptab(ctx, d, rows, Math.max(2, Math.min(4, d.perRowDesk || 3)), 'wg3', {coalition:coal});
-  h += gridTools('candidate', d);
+  h += gridTools('candidate', d, true);
   if (v === 'hung') h += `<tr><td colspan="2" class="wfull"><b>${H.e('data.hungNote', d.hungNote || 'Hung parliament')}</b></td></tr>`;
   h += seatBarRow(ctx, d, segsOf(ctx, d, key, coal), isS ? sen : house, isS ? majority(sen) : majority(house), isS ? 'Senate' : 'House of Representatives');
   h += isS ? WS.ElectionMapSlot('data.map', Object.assign({jurisdiction:'Australia', electionType:'senate'}, d.map || {})).replace(/ib-c ib-map/, 'wfull ib-map').replace(/class="ib-c"/g, 'class="wfull"') : chamberRow(ctx, d, house, coal, 'House of Representatives');
@@ -261,13 +262,12 @@ mod('state').render = function(page, ctx) {
     {label:'Seat&nbsp;change', cell:(c, cp) => autoChange(c, cp, 'seatsWon', 'seatsBefore', 'seatChangeOv')}
   ].concat(bic ? [{label:'Upper&nbsp;house', cell:(c, cp) => H.e(cp + '.senateWon', c.senateWon, {ph:'—'})}] : []).concat([
     {label:`${wl('Primary', 'Primary vote')}&nbsp;vote`, cell:(c, cp) => B(c === W, f(cp + '.primaryVotes', c.primaryVotes, 'int', {ph:'—'}))},
-    {label:'Percentage', cell:(c, cp) => B(c === W, autoPct(d, c, cp))},
+    {label:'Percentage', cell:(c, cp) => B(c === W, autoPct(d, c, cp)) + lockBtn(c, cp)},
     {label:'Swing', cell:(c, cp, first) => autoSwing(pctOf(d, c), lastPct(c), c, cp, 'primarySwing', first)}
   ]).concat(hc ? [{label:'Quotas', cell:(c, cp) => H.e(cp + '.quotas', c.quotas, {ph:'—'})}] : [
     {label:wl('TPP', 'Two-party-preferred vote'), when:c => c.tpp !== '' && c.tpp != null, cell:(c, cp) => c.tpp !== '' && c.tpp != null ? B(U.num(c.tpp) >= 50, f(cp + '.tpp', c.tpp, 'pct2')) : ''},
     {label:`${wl('TPP', 'Two-party-preferred vote')} swing`, when:c => c.tpp !== '' && c.tpp != null, cell:(c, cp, first) => c.tpp !== '' && c.tpp != null ? autoSwing(U.num(c.tpp), U.num(c.lastTpp), c, cp, 'tppSwing', first) : ''},
-    edRow('Last TPP', (c, cp) => H.e(cp + '.lastTpp', c.lastTpp || '', {ph:'last TPP %'})),
-    edRow('Lock share', (c, cp) => `<label><input type="checkbox" data-set-bool="${cp}.lock"${c.lock ? ' checked' : ''}> keep fixed</label>`)
+    edRow('Last TPP', (c, cp) => H.e(cp + '.lastTpp', c.lastTpp || '', {ph:'last TPP %'}), c => c.tpp !== '' && c.tpp != null)
   ]);
   const flag = `<span data-state="data"><img src="${esc(s.flag)}" alt="" style="height:25px;width:auto;border:1px solid #eaecf0;vertical-align:middle"></span>`;
   let h = `<div class="ws-qf"><table class="wpib" data-export="infobox"><caption>${H.e('title', page.title)}</caption><tbody>`;
@@ -297,7 +297,7 @@ mod('byelection').render = function(page, ctx) {
       + R_('Candidate', (c, cp, i) => `<span data-pol="${cp}">${i === 0 ? '<b>' : ''}${H.e(cp + '.name', c.name, {ph:'Name'})}${i === 0 ? '</b>' : ''}</span>`)
       + R_('Party', (c, cp) => `<span data-party="${cp}"><a class="ws-wl">${H.e(cp + '.partyName', c.partyName || ctx.pname(c.party))}</a></span>`)
       + R_(`${wl('Primary', 'Primary vote')}&nbsp;vote`, (c, cp, i) => B(i === 0, nf(cp + '.votes', c.votes)))
-      + R_('Percentage', (c, cp, i) => B(i === 0, autoPct(d, c, cp, 'votes', 'pct', 1)))
+      + R_('Percentage', (c, cp, i) => B(i === 0, autoPct(d, c, cp, 'votes', 'pct', 1)) + lockBtn(c, cp))
       + R_('Swing', (c, cp, i) => autoSwing(pctOf(d, c, 'votes', 'pct'), U.num(c.prevPct), c, cp, 'swing', i === 0, 1))
       + `<tr class="ws-edit-only"><th><i style="font-weight:normal">Previous %</i></th>${cols.map(i => i < 0 ? '<td></td>' : `<td>${H.e(`data.candidates.${i}.prevPct`, cs[i].prevPct || '', {ph:'last %'})}</td>`).join('')}</tr>`
       + (anyT ? R_(wl(tl[0], tl[1]), (c, cp) => c.finalist ? nf(cp + '.tcp', c.tcp) : '')
@@ -316,7 +316,7 @@ mod('byelection').render = function(page, ctx) {
   h += `<tr class="ws-edit-only"><th class="wlab"><i style="font-weight:normal">Formal votes</i></th><td class="wdat">${f('data.formalVotes', d.formalVotes || '', 'int', {ph:'total, for auto %'})}</td></tr>`;
   h += `<tr><th class="wlab">Turnout</th><td class="wdat">${f('data.turnout', d.turnout, 'pct', {ph:'–'})}${d.turnoutSwing ? ` (${TRI(U.num(d.turnoutSwing) >= 0)}${H.e('data.turnoutSwing', d.turnoutSwing, {fmt:'int', html:Math.abs(U.num(d.turnoutSwing)).toFixed(2)})})` : `<span class="ws-edit-only"> ${H.e('data.turnoutSwing', '', {ph:'swing'})}</span>`}</td></tr>`;
   h += `<tr><td colspan="2" class="wfull"><table class="wpp"><tbody>${gs.map(grp).join('')}</tbody></table></td></tr>`;
-  h += `<tr class="ws-edit-only"><td colspan="2" class="wfull">${H.add('data.candidates', 'bycand', 'Candidate')} <label class="ws-mini"><input type="checkbox" data-set-bool="data.rebalance"${d.rebalance !== false ? ' checked' : ''}> Rebalance others when one vote changes</label></td></tr>`;
+  h += `<tr class="ws-edit-only"><td colspan="2" class="wfull">${H.add('data.candidates', 'bycand', 'Candidate')}<details class="ws-opts"><summary>⚙ Infobox options</summary><label><input type="checkbox" data-set-bool="data.rebalance"${d.rebalance !== false ? ' checked' : ''}> Rebalance others when one vote changes</label></details></td></tr>`;
   h += WS.ElectionMapSlot('data.map', Object.assign({jurisdiction:d.seat, electionType:'by-election'}, d.map || {})).replace(/ib-c ib-map/, 'wfull ib-map').replace(/class="ib-c"/g, 'class="wfull"');
   const a = d.after || {};
   h += `<tr><td colspan="2" class="wfull"><hr><table class="wpm" role="presentation"><tbody><tr><td class="wpml"><b>Member before election</b><br><p><span data-pol="data.before">${H.e('data.before.name', b.name, {ph:'Name'})}</span><br><span data-party="data.before">${H.e('data.before.partyName', b.partyName || ctx.pname(b.party))}</span></p></td><td class="wpmr"><b>Member after election</b><br><p><span data-pol="data.after">${H.e('data.after.name', a.name || w.name, {ph:'Name'})}</span><br><span data-party="data.after">${H.e('data.after.partyName', a.partyName || ctx.pname(a.party || w.party))}</span></p></td></tr></tbody></table></td></tr>`;

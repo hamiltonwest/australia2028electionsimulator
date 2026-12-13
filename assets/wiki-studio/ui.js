@@ -120,7 +120,7 @@ function decorate() {
     const h = el('span', {class:`ws-handle ws-handle-${axis}`, 'aria-label':'Drag to reorder', title:'Drag to reorder'}, '⋮⋮');
     h._item = n; if (getComputedStyle(host).position === 'static') host.style.position = 'relative'; host.appendChild(h);
   });
-  $$('#ws-article [data-pol]').forEach(n => { const b = el('button', {type:'button', class:'ws-swap ws-menu', 'aria-label':'Swap politician', title:'Search & swap politician'}, '⇄'); b.dataset.swap = n.dataset.pol; n.after(b); });
+  $$('#ws-article [data-pol]').forEach(n => { const b = el('button', {type:'button', class:'ws-swap ws-menu', 'aria-label':'Swap politician', title:'Search & swap politician'}, '⇄'); b.dataset.swap = n.dataset.pol; n.classList.add('ws-polw'); n.appendChild(b); });
   if (S.sel) { const it = findItem(S.sel); if (it) selectItem(it, true); else hideItemBar(); }
 }
 const findItem = sel => $$(`#ws-article [data-list="${CSS.escape(sel.arr)}"][data-idx="${sel.idx}"]`).find(n => n.offsetParent !== null);
@@ -213,6 +213,7 @@ document.addEventListener('click', e => {
   if (t.closest('.ws-handle')) return;
   let b;
   if ((b = t.closest('[data-add]'))) { e.preventDefault(); return addItem(b.dataset.add, b.dataset.tpl); }
+  if ((b = t.closest('[data-flip]'))) { e.preventDefault(); return setPath(b.dataset.flip, !U.get(S.page, b.dataset.flip)); }
   if ((b = t.closest('[data-set-str]'))) { e.preventDefault(); const [pp, vv] = b.dataset.setStr.split('|'); return setPath(pp, vv); }
   if ((b = t.closest('[data-set-true]'))) { e.preventDefault(); return setPath(b.dataset.setTrue, true); }
   if ((b = t.closest('[data-senate]'))) { e.preventDefault(); return commit(pg => { const yr = (U.text(pg.title).match(/\d{4}/) || [''])[0]; pg.data.senate = Object.assign({title:`${yr} Australian Senate election`.trim(), scope:'40 of the 76 seats in the Australian Senate', rows:[{party:'alp', before:25, after:29}, {party:'coa', label:'Coalition', before:30, after:27}, {party:'grn', before:11, after:10}, {party:'onp', before:2, after:4}, {party:'ind', label:'Others', before:8, after:6}]}, pg.data.senate || {}, {visible:true}); }); }
