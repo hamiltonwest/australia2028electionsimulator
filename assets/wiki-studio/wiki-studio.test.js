@@ -206,3 +206,24 @@ test('PM layout changes stay within one physical column and preserve the underly
   delete line.cellLayout;
   assert.equal(JSON.stringify(line),data);
 });
+
+test('Monarch portraits are local and skip Victoria and Edward VIII', () => {
+  const template = {};
+  const clean = value => String(value || '').replace(/<[^>]+>/g,'');
+  const WS = {
+    util:{esc:clean,text:clean,safeHTML:clean,duration:()=>''},
+    registry:{get:()=>template}, tplNew:{},
+    h:{menu:()=>'',add:()=>'',img:(_,src)=>`<img src="${src}">`,e:(_,v)=>v || '',auto:(_,v)=>v}
+  };
+  vm.runInNewContext(read('assets/wiki-studio/templates-pm.js'),{
+    window:{WS}, document:{body:{classList:{contains:()=>false}}}
+  });
+  const html = template.render({variant:'pmonly',data:{lines:AU.pmLines}}, {});
+  const cells = [...html.matchAll(/class="pm-mon"[^>]*>([\s\S]*?)<\/td>/g)].map(m => m[1]);
+  assert.equal(cells.length,7);
+  assert.deepEqual(cells.filter(cell=>!cell.includes('<img')).map(cell=>clean(cell).split('[')[0]),['Victoria','Edward VIII']);
+  for (const cell of cells) {
+    const src = cell.match(/<img src="([^"]+)"/)?.[1];
+    if (src) assert.ok(fs.existsSync(path.join(ROOT,src)),src);
+  }
+});

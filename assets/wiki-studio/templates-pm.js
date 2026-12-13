@@ -54,6 +54,23 @@ function partyNote(ctx, path, party, icons) {
 }
 
 
+// Match the sandbox portraits. Victoria and Edward VIII have short, text-only cells.
+// Public-domain Wikimedia Commons thumbnails are served locally for offline exports.
+const portraits = new Map([
+  ['Edward VII', ['edward-vii','King-Edward-VII (cropped) (b).jpg']],
+  ['George V', ['george-v','King George 1923 LCCN2014715558 (cropped).jpg']],
+  ['George VI', ['george-vi','King George VI LOC matpc.14736 A (cropped).jpg']],
+  ['Elizabeth II', ['elizabeth-ii']],
+  ['Charles III', ['charles-iii']]
+]);
+const monarchText = l => l.monOv || l.monarch || WS.monarchOf(l.start,l.end);
+function monarchPortrait(line) {
+  const name = U.text(monarchText(line).split(/<br\s*\/?>|<sup|\n/i)[0]).trim();
+  const entry = portraits.get(name);
+  if (!entry) return null;
+  return {name,src:line.monImg ?? `assets/img/members/${entry[0]}.jpg`,file:line.monImg == null ? entry[1] : null};
+}
+
 /* the columns, in order; each has a key (cells merge when keys match) and a group of lines it belongs to */
 function columns(page, o) {
   const cols = [
@@ -67,7 +84,7 @@ function columns(page, o) {
     cols.push({id:'dep', key:L => L.depStatus === 'normal' ? JSON.stringify(L.dep) : L.depStatus, cells:['dpic', 'dname']});
     cols.push({id:'depParty', key:L => L.depStatus === 'normal' ? JSON.stringify(L.depParty) : L.depStatus, cells:['dbar', 'dparty']});
   }
-  if (o.monarch) cols.push({id:'monarch', key:L => L.monOv || L.monarch || WS.monarchOf(L.start, L.end), cells:['monarch'], alwaysAcross:true});
+  if (o.monarch) cols.push({id:'monarch', key:L => JSON.stringify([monarchText(L),L.monImg]), cells:['monarch'], alwaysAcross:true});
   if (o.ref) cols.push({id:'ref', key:L => L.pmk + '|' + L.ref, cells:['ref']});
   return cols;
 }
@@ -166,7 +183,14 @@ function cell(id, ln, i, n, rs, ctx, o) {
       const b = reg(i, n, 'depParty'), q = ln.depParty || {}, col = q.color || ctx.pcol(q.party);
       return `<th${rs} style="background:${esc(col)};" data-party="${b}" class="pm-bar"></th><td${rs} class="pm-party"><a class="ws-wl">${H.e(b + '.name', q.name || ctx.pname(q.party))}</a>${o.icons ? `<span data-party="${b}">${icon(ctx, q.party)}</span>` : ''}${partyNote(ctx,b,q,o.icons)}</td>`;
     }
-    case 'monarch': { const b = reg(i, n, 'monOv'); reg(i, n, 'monarch'); const auto = ln.monarch || WS.monarchOf(ln.start, ln.end); return `<td${rs} class="pm-mon">${H.auto(b, auto, ln.monOv, U.safeHTML(ln.monOv || auto))}${menu('monarch')}</td>`; }
+    case 'monarch': {
+      const b = reg(i,n,'monOv'), path = reg(i,n,'monImg');
+      reg(i,n,'monarch');
+      const auto = ln.monarch || WS.monarchOf(ln.start,ln.end);
+      const portrait = monarchPortrait(ln);
+      const pic = portrait?.src ? `<span class="mw-default-size dp">${H.img(path,portrait.src,{q:portrait.name,alt:portrait.name})}</span>` : '';
+      return `<td${rs} class="pm-mon">${pic}${H.auto(b,auto,ln.monOv,U.safeHTML(ln.monOv || auto))}${menu('monarch')}</td>`;
+    }
     case 'ref': { const b = reg(i, n, 'ref'); return `<td${rs}>${H.e(b, ln.ref, {ph:''})}</td>`; }
   }
   return '';
@@ -204,7 +228,11 @@ function wikitext(page, ctx) {
       if (c.id === 'ministry') s += `| ${r}${W(ln.ministry)}\n`;
       if (c.id === 'dep') s += ln.depStatus === 'normal' && ln.dep ? `| ${r}${file(ln.dep.img)}\n| ${r}[[${W(ln.dep.name)}]]<br /><span style="font-size: 85%;">(${W(ln.dep.life)})<br />${W(ln.dep.cons)}</span>\n` : `| ${r}colspan="4" | ''${ln.depStatus === 'none' ? 'Office did not exist' : ln.vacancyDates ? 'Vacant (' + esc(ln.vacancyDates) + ')' : 'Vacant'}''\n`;
       if (c.id === 'depParty' && ln.depStatus === 'normal' && ln.dep) s += `! ${r}style="background:${(ln.depParty || {}).color || ctx.pcol((ln.depParty || {}).party)};" |\n| ${r}[[${W(ctx.party((ln.depParty || {}).party) ? ctx.party(ln.depParty.party).full : '')}|${W(ctx.pname((ln.depParty || {}).party))}]]${ln.depParty && ln.depParty.note ? `<br /><span style="font-size: 85%;">${W(ln.depParty.note)}</span>` : ''}\n`;
-      if (c.id === 'monarch') s += `| ${r}${W(ln.monOv || ln.monarch || WS.monarchOf(ln.start, ln.end))}\n`;
+      if (c.id === 'monarch') {
+        const portrait = monarchPortrait(ln);
+        const pic = portrait?.file ? file('File:' + portrait.file) : file(portrait?.src);
+        s += `| ${r}${pic ? pic + '<br />' : ''}${W(monarchText(ln))}\n`;
+      }
       if (c.id === 'ref') s += `| ${r}${W(ln.ref)}\n`;
       // Wikitext can carry section text and rules, but has no pixel offsets.
       if (ln.cellLayout && s.length > before) {

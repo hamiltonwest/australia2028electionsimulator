@@ -573,3 +573,4 @@ body.ws-editing .pm-placing .pm-edge:after{pointer-events:none}
 .pm-guide.snapped{background:#08785a}
 .pm-guide.snapped:before{content:"";position:absolute;border-top:1px dashed #08785a;top:1px;left:-100vw;width:200vw}
 @media(pointer:coarse){body.ws-editing .pm-edge:after{inset:-8px 0}}
+.pmlist table.wikitable .pm-mon .ws-img{margin:0 auto 4px}

@@ -236,7 +236,7 @@ document.addEventListener('click', e => {
   if ((b = t.closest('[data-tbl]'))) { e.preventDefault(); return tableAct(b.dataset.tbl); }
   if (t.closest('[data-e]')) return;
   if ((b = t.closest('[data-seats]'))) { e.preventDefault(); return seatsEditor(b.dataset.seats, b); }
-  if ((b = t.closest('[data-img]'))) { e.preventDefault(); return imagePicker(b.dataset.img, b.dataset.ratio, b.dataset.q); }
+  if ((b = t.closest('[data-img]'))) { e.preventDefault(); return imagePicker(b.dataset.img, b.dataset.ratio, b.dataset.q, $('img[data-ref]',b)?.dataset.ref); }
   if ((b = t.closest('[data-party]')) && b.dataset.party) { e.preventDefault(); return partyPicker(b.dataset.party, b, b.dataset.hexonly ? {headerOnly:true, key:'color'} : {}); }
   if ((b = t.closest('[data-state]'))) { e.preventDefault(); return flagPicker(b.dataset.state, b); }
   if ((b = t.closest('[data-list]')) && !t.closest('select,input,button,label')) { selectItem(b); }
@@ -666,7 +666,7 @@ function startPMDrag(e) {
 document.addEventListener('pointerdown',startPMDrag,true);
 
 const blocksOf = lines => { const out = []; lines.forEach((l, i) => { if (!i || lines[i - 1].pmk !== l.pmk) out.push({s:i, e:i, pmk:l.pmk}); else out[out.length - 1].e = i; }); return out; };
-const COLF = {party:['party'], election:['election'], seats:['seats'], ministry:['ministry'], dep:['dep', 'depParty', 'depStatus'], monarch:['monarch', 'monOv']};
+const COLF = {party:['party'], election:['election'], seats:['seats'], ministry:['ministry'], dep:['dep', 'depParty', 'depStatus'], monarch:['monarch', 'monOv', 'monImg']};
 function pmBlockMenu(path, anchor) {
   const P = WS.pmTools.PREFIX, i = +path.split('.').pop(), L = U.get(S.page, P), B = blocksOf(L), bi = B.findIndex(b => b.s === i), blk = B[bi];
   const nm = U.text(L[i].pm.name), above = B.slice(0, bi), below = B.slice(bi + 1);
@@ -711,6 +711,7 @@ function pmCellMenu(spec, anchor) {
     if (L[i].depStatus !== 'normal') acts.push(['Deputy: add a deputy here', () => commit(pg => { for (let k = i; k <= last; k++) Object.assign(U.get(pg, `${P}.${k}`), WS.pmTools.newDep()); })]);
   }
   if (col === 'seats') acts.push(['Edit seats…', () => seatsEditor(`${P}.${i}.seats`, anchor)], ['Remove seats', () => setPath(`${P}.${i}.seats`, null)]);
+  if (col === 'monarch' && L[i].monImg != null) acts.push(['Restore monarch portrait', () => setPath(`${P}.${i}.monImg`,null)]);
   if (col === 'monarch' && L[i].monOv) acts.push(['↺ Auto monarch', () => setPath(`${P}.${i}.monOv`, '')]);
   acts.push(['Insert table row below', () => commit(pg => { const l = U.get(pg, P), c = U.clone(l[last]); delete c.brk; l.splice(last + 1, 0, c); })]);
   const blkLines = L.filter(x => x.pmk === L[i].pmk).length;
@@ -895,9 +896,9 @@ function fillPerson(path, p) {
 /* =================== unified image picker + crop/frame tool =================== */
 const PRESETS = {portrait:['Portrait 4:5', 4 / 5, 400, 500], portrait34:['Portrait 3:4', 3 / 4, 390, 520], flag:['Flag 2:1', 2, 600, 300], square:['Square 1:1', 1, 500, 500], free:['Freeform', 0, 0, 0]};
 function downscale(file, max) { return new Promise(res => { const i = new Image(); i.onload = () => { const s = Math.min(1, max / Math.max(i.width, i.height)); const c = document.createElement('canvas'); c.width = Math.round(i.width * s); c.height = Math.round(i.height * s); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); c.toBlob(res, 'image/png'); }; i.src = URL.createObjectURL(file); }); }
-function imagePicker(path, ratio, q) {
+function imagePicker(path, ratio, q, shownRef) {
   const preset = ratio === 'flag' ? 'flag' : ratio === 'square' ? 'square' : ratio === 'free' ? 'free' : 'portrait';
-  const current = U.get(S.page,path);
+  const current = U.get(S.page,path) ?? shownRef;
   const w = el('div',{class:'ws-image-picker'});
   const upload = `<button type="button" class="ws-drop" data-drop>
     <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>
@@ -937,7 +938,7 @@ function imagePicker(path, ratio, q) {
       thumb.onload = () => { status.hidden = true; thumb.hidden = recrop.hidden = false; };
       thumb.onerror = unavailable;
       thumb.src = src;
-      recrop.onclick = () => showCrop(src,current);
+      recrop.onclick = () => { showCrop(src,current); $('[data-asis]',w).hidden = true; };
     }).catch(unavailable);
   }
   const panes = $$('[data-pane]', w), crop = $('[data-crop]', w);
