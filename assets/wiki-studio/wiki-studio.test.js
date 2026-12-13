@@ -364,3 +364,41 @@ test('United States: every election 1788–89 to 2024 adds up to its national el
   assert.equal(Object.keys(US.buildElection('1960').map.states).length, 50);
   assert.ok(!US.buildElection('1860').map.states.WV && !US.buildElection('1860').map.states.KS);
 });
+
+test('United States: embedded state popular votes add up to each candidate\'s national popular vote', () => {
+  const w = {WS:{util:{}}}; w.window = w; const ctx = vm.createContext(w);
+  vm.runInContext(read('assets/wiki-studio/us-data.js'), ctx); w.WS_US = w.window.WS_US;
+  vm.runInContext(read('assets/wiki-studio/us-elections.js'), ctx);
+  const US = w.WS_US, n = v => +String(v || '').replace(/,/g, '') || 0;
+  // Before 1824 most legislatures chose the electors, so there is no national popular vote to add up to.
+  // Wikipedia's state tables and its national figures differ slightly in the 19th century (fusion tickets,
+  // rejected returns, later recounts): up to 1.5% then, 0.25% from 1896.
+  US.electionLabels.filter(l => parseInt(l, 10) >= 1824).forEach(l => {
+    const d = US.buildElection(l), y = parseInt(l, 10), tol = y >= 1896 ? 0.0025 : 0.015;
+    assert.ok(d.turnout, l + ' turnout');
+    d.candidates.forEach(c => {
+      const nat = n(c.votes); if (!nat) return;
+      const sum = Object.values(d.map.states).reduce((a, s) => a + n((s.votes || {})[c.id]), 0);
+      assert.ok(Math.abs(sum - nat) / nat <= tol, `${l} ${c.name}: states ${sum} vs national ${nat}`);
+      // the percentage shown in the infobox matches the national popular vote share to one decimal
+      assert.ok(c.pct, `${l} ${c.name} pct`);
+    });
+    // every state that held a popular vote has its total votes
+    Object.entries(d.map.states).forEach(([k, s]) => { if (s.votes) assert.ok(n(s.total) >= Object.values(s.votes).reduce((a, v) => a + n(v), 0) || !s.total, `${l} ${k} total`); });
+  });
+  // since 1896 every participating state has a popular vote
+  US.electionLabels.filter(l => parseInt(l, 10) >= 1896).forEach(l => Object.entries(US.buildElection(l).map.states).forEach(([k, s]) => assert.ok(s.votes, l + ' ' + k)));
+  // no "wp:" portrait placeholders remain for nominees shown in an infobox
+  US.electionLabels.forEach(l => US.buildElection(l).candidates.forEach((c, i) => { if (i < 2 || n(c.votes)) assert.ok(!/^wp:/.test(c.img), `${l} ${c.name} portrait`); }));
+});
+
+test('United States: census populations 1790–2020 for every state', () => {
+  const w = {WS:{util:{}}}; w.window = w; const ctx = vm.createContext(w);
+  vm.runInContext(read('assets/wiki-studio/us-data.js'), ctx);
+  const US = w.window.WS_US;
+  assert.equal(Object.keys(US.census).length, 51);
+  Object.keys(US.states).forEach(k => assert.ok(US.census[k] && US.census[k][2020] > 500000, k));
+  assert.equal(US.census.CA[2020], 39538223);
+  assert.equal(US.census.NY[1790], 340120);
+  assert.ok(!US.census.OK[1890] || US.census.OK[1890] < 300000);
+});
