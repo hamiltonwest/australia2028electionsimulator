@@ -144,19 +144,24 @@ const baseline = {
   gdp:'A$2.7 trillion (2025)', currency:'Australian dollar (AUD)', anthem:'"Advance Australia Fair"', motto:'None (official)'
 };
 
-/* 2025 federal election (3 May 2025): AEC final figures. */
+/* 2025 federal election (3 May 2025): the infobox of the live Wikipedia article. */
+const WL = (t, a) => `<a href="https://en.wikipedia.org/wiki/${(a || t).replace(/ /g, '_')}">${t}</a>`;
 const federal2025 = {
-  title:'2025 Australian federal election', prev:'2022', next:'2028', date:'3 May 2025',
-  scope:'All 150 seats in the House of Representatives\n40 of the 76 seats in the Senate', houseSeats:150, senateSeats:76,
-  registered:'18,098,797', turnout:'90.70%',
+  title:'2025 Australian federal election', prev:WL('2022', '2022_Australian_federal_election'), next:'', date:'3 May 2025',
+  memOut:WL('outgoing members', 'Members_of_the_Australian_House_of_Representatives,_2022–2025'), memIn:WL('elected members', 'Members_of_the_Australian_House_of_Representatives,_2025–2028'),
+  houseSeats:150, senateSeats:76, registered:'18,098,797', registeredSwing:'5.0', registeredNote:'(98.2% of eligible)', turnout:'90.70', turnoutSwing:'0.88',
   candidates:[
-    {name:'Anthony Albanese', img:I('anthony-albanese'), party:'alp', leaderSince:'30 May 2019', leaderSeat:'Grayndler', state:'NSW', lastElection:'77 seats, 32.58%', seatsBefore:77, seatsWon:94, primaryVotes:'5,354,138', primaryPct:'34.56', primarySwing:'1.98', tpp:'55.22', tppSwing:'3.09'},
-    {name:'Peter Dutton', img:I('peter-dutton'), party:'coa', leaderSince:'30 May 2022', leaderSeat:'Dickson (lost)', state:'QLD', lastElection:'58 seats, 35.70%', seatsBefore:58, seatsWon:43, primaryVotes:'4,929,402', primaryPct:'31.82', primarySwing:'-3.88', tpp:'44.78', tppSwing:'-3.09',
-      sub:[{party:'lib', seats:28}, {party:'nat', seats:15}]}
+    {name:'Anthony Albanese', img:'File:Anthony Albanese portrait (3x4 cropped).jpg', party:'alp', partyName:WL('Labor', 'Australian_Labor_Party'), leaderSince:WL('30 May 2019', '2019_Australian_Labor_Party_leadership_election'), leaderSeat:WL('Grayndler', 'Division_of_Grayndler'), state:'NSW', lastElection:'77 seats, 32.58%', seatsBefore:'77<sup class="reference"><a>[a]</a></sup>', seatsWon:'94', primaryVotes:'5,354,138', primaryPct:'34.56', primarySwing:'1.98', tpp:'55.22', tppSwing:'3.09'},
+    {name:'Peter Dutton', img:'File:Peter Dutton-2024.jpg', party:'coa', partyName:WL('Coalition', 'Liberal–National_Coalition'), leaderSince:WL('30 May 2022', '2022_Liberal_Party_of_Australia_leadership_election'), leaderSeat:WL('Dickson', 'Division_of_Dickson'), seatNote:'<i>(' + WL('lost seat', 'Dickson_in_the_2025_Australian_federal_election') + ')</i>', state:'QLD', lastElection:'58 seats, 35.70%', seatsBefore:'53<sup class="reference"><a>[b]</a></sup>', seatsWon:'43', primaryVotes:'4,929,402', primaryPct:'31.82', primarySwing:'-3.88', tpp:'44.78', tppSwing:'-3.09',
+      sub:[{party:'lib', seats:28}, {party:'nat', seats:15}]},
+    {name:'Adam Bandt', img:'File:AdamBandt.jpg', party:'grn', partyName:WL('Greens', 'Australian_Greens'), leaderSince:WL('4 February 2020', '2020_Australian_Greens_leadership_election'), leaderSeat:WL('Melbourne', 'Division_of_Melbourne'), seatNote:'<i>(lost seat)</i>', state:'VIC', lastElection:'4 seats, 12.25%', seatsBefore:'4', seatsWon:WL('1', 'Division_of_Ryan'), primaryVotes:'1,889,977', primaryPct:'12.20', primarySwing:'-0.05', tpp:'', tppSwing:''},
+    {name:'Robbie Katter', img:'File:Robbie Katter with hat at lookout (cropped).jpg', party:'kap', partyName:WL('Katter\u2019s Australian', 'Katter%27s_Australian_Party'), leaderSince:'3 February 2020', leaderSeat:'<i>Did not stand</i><sup class="reference"><a>[c]</a></sup>', state:'', lastElection:'1 seat, 0.38%', seatsBefore:'1', seatsWon:WL('1', 'Division_of_Kennedy'), primaryVotes:'51,775', primaryPct:'0.33', primarySwing:'-0.05', tpp:'', tppSwing:''},
+    {name:'<i>No leader</i>', img:'File:CA Placeholder.png', party:'xen', partyName:WL('Centre Alliance', 'Centre_Alliance'), leaderSince:'<i>N/A</i>', leaderSeat:'<i>N/A</i>', state:'', lastElection:'1 seat, 0.25%', seatsBefore:'1', seatsWon:WL('1', 'Division_of_Mayo'), primaryVotes:'37,453', primaryPct:'0.24', primarySwing:'-0.01', tpp:'', tppSwing:''},
+    {name:'<i>N/A</i>', img:'', party:'ind', partyName:WL('Independent', 'Independent_politicians_in_Australia'), leaderSince:'<i>N/A</i>', leaderSeat:'<i>N/A</i>', state:'', lastElection:'10 seats, 5.29%', seatsBefore:'13<sup class="reference"><a>[d]</a></sup>', seatsWon:'10', primaryVotes:'1,126,051', primaryPct:'7.27', primarySwing:'1.98', tpp:'', tppSwing:''}
   ],
-  others:[{party:'grn', seats:1}, {party:'xen', seats:1}, {party:'kap', seats:1}, {party:'ind', seats:10}],
-  before:{name:'Anthony Albanese', party:'alp'}, after:{name:'Anthony Albanese', party:'alp'},
-  mapCaption:'Results by electoral division'
+  others:[],
+  before:{name:'Anthony Albanese', party:'alp', partyName:'Labor'}, after:{name:'Anthony Albanese', party:'alp', partyName:'Labor'},
+  mapCaption:'Results by winning party by division for the House of Representatives.', mapImage:'File:2025 Australian federal electorates.svg'
 };
 
 /* 2026 Farrer by-election (9 May 2026): same figures as the main site's FARRER_BYE (assets/js/app.js). */

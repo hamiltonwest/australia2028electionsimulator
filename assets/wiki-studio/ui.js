@@ -77,7 +77,15 @@ function renderArticle() {
   const isTable = pg.type === 'pmlist' || pg.type === 'table';
   $('#ws-article').innerHTML = isTable ? lead + box + secs + addSec : box + lead + secs + addSec;
   resolveImages($('#ws-article'));
+  fixLinks($('#ws-main'));
   decorate();
+}
+/* every link in the article looks and hovers like a Wikipedia link: give href-less anchors a real target */
+function fixLinks(root) {
+  $$('a:not([href])', root).forEach(a => {
+    if (a.closest('sup.reference')) { a.setAttribute('href', '#cite_note-' + encodeURIComponent(a.textContent.replace(/[\[\]]/g, ''))); return; }
+    const t = a.textContent.trim(); if (t) a.setAttribute('href', 'https://en.wikipedia.org/wiki/' + encodeURIComponent(t.replace(/ /g, '_')));
+  });
 }
 function renderAll() {
   const y = window.scrollY;
@@ -195,12 +203,14 @@ document.addEventListener('paste', e => {
 /* =================== click delegation (edit tools) =================== */
 document.addEventListener('click', e => {
   const t = e.target;
-  if (t.closest('.ws-wl') && !t.closest('[data-e]')) { e.preventDefault(); }
-  if (t.closest('#ws-article a') && S.mode === 'edit') e.preventDefault();
+  const lk = t.closest('#ws-main a[href]');
+  if (lk && !lk.closest('.ws-grab,.vtabs') && (S.mode === 'edit' || !(e.ctrlKey || e.metaKey || e.shiftKey))) e.preventDefault();
+  if (S.mode !== 'edit' && t.closest('#ws-article img') && !t.closest('.ws-thumb')) { const im = t.closest('img'); if (viewable(im)) { e.preventDefault(); return openViewer(im); } }
   if (S.mode !== 'edit' || !t.closest('#ws-article')) return;
   if (t.closest('.ws-handle')) return;
   let b;
   if ((b = t.closest('[data-add]'))) { e.preventDefault(); return addItem(b.dataset.add, b.dataset.tpl); }
+  if ((b = t.closest('[data-set-str]'))) { e.preventDefault(); const [pp, vv] = b.dataset.setStr.split('|'); return setPath(pp, vv); }
   if ((b = t.closest('[data-set-true]'))) { e.preventDefault(); return setPath(b.dataset.setTrue, true); }
   if ((b = t.closest('[data-senate]'))) { e.preventDefault(); return commit(pg => { const yr = (U.text(pg.title).match(/\d{4}/) || [''])[0]; pg.data.senate = Object.assign({title:`${yr} Australian Senate election`.trim(), scope:'40 of the 76 seats in the Australian Senate', rows:[{party:'alp', before:25, after:29}, {party:'coa', label:'Coalition', before:30, after:27}, {party:'grn', before:11, after:10}, {party:'onp', before:2, after:4}, {party:'ind', label:'Others', before:8, after:6}]}, pg.data.senate || {}, {visible:true}); }); }
   if ((b = t.closest('[data-toggle]'))) { e.preventDefault(); const p = b.dataset.toggle; return setPath(p, U.get(S.page, p) === false ? true : false); }
@@ -686,6 +696,48 @@ function cropper(root, src, preset, path, srcUrl) {
   };
   new ResizeObserver(() => { if (img.complete && img.width) { const old = frame; layout(); if (old) { st.x += (frame.W - old.W) / 2; st.y += (frame.H - old.H) / 2; } draw(); } }).observe(box);
 }
+
+/* =================== image viewer (Wikipedia's MediaViewer: full-screen, zoom, pan, next/previous) =================== */
+const viewable = im => im && im.naturalWidth > 0 && im.getBoundingClientRect().width >= 36 && !im.closest('.ws-chamber');
+const hiRes = src => {
+  if (!src) return src;
+  if (/Special:FilePath/.test(src)) return src.replace(/([?&])width=\d+/, '$1width=1600');
+  return src.replace(/\/(\d+)px-([^/]+)$/, (m, w, f) => `/${Math.max(1280, +w)}px-${f}`);
+};
+const caption = im => { const a = im.getAttribute('alt'); if (a) return a; const s = decodeURIComponent((im.currentSrc || im.src).split('?')[0].split('/').pop() || '').replace(/^\d+px-/, '').replace(/_/g, ' '); return s.replace(/\.(jpe?g|png|svg|webp|gif)(\.png)?$/i, ''); };
+function openViewer(start) {
+  const imgs = $$('#ws-article img').filter(viewable);
+  let i = Math.max(0, imgs.indexOf(start)), z = 1, x = 0, y = 0;
+  const ov = el('div', {class:'ws-mv', role:'dialog', 'aria-label':'Image viewer', tabindex:'-1'});
+  ov.innerHTML = `<div class="ws-mv-top"><span class="ws-mv-t"></span><span class="ws-mv-tools"><button type="button" data-z="-1" aria-label="Zoom out">−</button><button type="button" data-z="0" aria-label="Reset zoom">1:1</button><button type="button" data-z="1" aria-label="Zoom in">+</button><button type="button" data-x aria-label="Close">✕</button></span></div><div class="ws-mv-stage"><img alt=""></div><button type="button" class="ws-mv-nav prev" aria-label="Previous image">‹</button><button type="button" class="ws-mv-nav next" aria-label="Next image">›</button><div class="ws-mv-cap"><b class="ws-mv-c"></b><span class="ws-mv-n"></span></div>`;
+  document.body.appendChild(ov); document.body.classList.add('ws-mv-open');
+  const img = $('.ws-mv-stage img', ov), stage = $('.ws-mv-stage', ov);
+  const apply = (anim) => { img.style.transition = anim ? 'transform .18s ease' : 'none'; img.style.transform = `translate(${x}px,${y}px) scale(${z})`; stage.classList.toggle('zoomed', z > 1.01); };
+  const zoomAt = (nz, cx, cy, anim) => { nz = Math.max(1, Math.min(8, nz)); const r = stage.getBoundingClientRect(), ox = cx - r.left - r.width / 2, oy = cy - r.top - r.height / 2; x = ox - (ox - x) * nz / z; y = oy - (oy - y) * nz / z; z = nz; if (z === 1) { x = 0; y = 0; } apply(anim); };
+  const show = k => { i = (k + imgs.length) % imgs.length; const s = imgs[i]; z = 1; x = 0; y = 0; apply(); img.src = s.currentSrc || s.src; const hr = hiRes(img.src); if (hr !== img.src) { const pre = new Image(); pre.onload = () => { if (imgs[i] === s) img.src = hr; }; pre.src = hr; } const c = caption(s); $('.ws-mv-t', ov).textContent = c; $('.ws-mv-c', ov).textContent = c; $('.ws-mv-n', ov).textContent = imgs.length > 1 ? `${i + 1} of ${imgs.length}` : ''; $$('.ws-mv-nav', ov).forEach(b => b.hidden = imgs.length < 2); };
+  const close = () => { ov.remove(); document.body.classList.remove('ws-mv-open'); document.removeEventListener('keydown', key, true); };
+  const key = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } else if (e.key === 'ArrowLeft') show(i - 1); else if (e.key === 'ArrowRight') show(i + 1); else if (e.key === '+' || e.key === '=') zoomAt(z * 1.5, innerWidth / 2, innerHeight / 2, 1); else if (e.key === '-') zoomAt(z / 1.5, innerWidth / 2, innerHeight / 2, 1); };
+  document.addEventListener('keydown', key, true);
+  $('[data-x]', ov).onclick = close;
+  $('.prev', ov).onclick = () => show(i - 1); $('.next', ov).onclick = () => show(i + 1);
+  $$('[data-z]', ov).forEach(b => b.onclick = () => { const d = +b.dataset.z; zoomAt(d ? z * (d > 0 ? 1.6 : 1 / 1.6) : 1, innerWidth / 2, innerHeight / 2, 1); });
+  stage.addEventListener('wheel', e => { e.preventDefault(); zoomAt(z * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX, e.clientY); }, {passive:false});
+  stage.addEventListener('dblclick', e => zoomAt(z > 1.01 ? 1 : 2.5, e.clientX, e.clientY, 1));
+  const pts = new Map(); let pinch = null, moved = false, tapT = 0;
+  stage.addEventListener('pointerdown', e => { stage.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); moved = false; if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = {d:Math.hypot(a.x - b.x, a.y - b.y), z}; } });
+  stage.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; const p = pts.get(e.pointerId), nx = e.clientX, ny = e.clientY; if (Math.hypot(nx - p.x, ny - p.y) > 3) moved = true;
+    if (pts.size === 1 && z > 1.01) { x += nx - p.x; y += ny - p.y; apply(); }
+    pts.set(e.pointerId, {x:nx, y:ny});
+    if (pts.size === 2 && pinch) { const [a, b] = [...pts.values()]; zoomAt(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2); } });
+  const up = e => { const p = pts.get(e.pointerId); pts.delete(e.pointerId); if (pts.size < 2) pinch = null;
+    if (!moved && e.pointerType !== 'mouse' && p) { const now = Date.now(); if (now - tapT < 300) zoomAt(z > 1.01 ? 1 : 2.5, p.x, p.y, 1); tapT = now; }
+    if (!moved && e.pointerType === 'mouse' && e.target === stage) close(); };
+  stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+  let sx = null; stage.addEventListener('touchstart', e => { sx = e.touches.length === 1 && z <= 1.01 ? e.touches[0].clientX : null; }, {passive:true});
+  stage.addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 60) show(i + (dx < 0 ? 1 : -1)); sx = null; });
+  show(i); ov.focus();
+}
+WS.openViewer = openViewer;
 
 /* =================== live Wikipedia importer ("Grab & Edit") =================== */
 function openGrab(q) { const g = $('#ws-grab'); g.hidden = false; const i = $('#ws-grab-in'); if (q) { i.value = q; grabSearch(); } setTimeout(() => i.focus(), 20); }

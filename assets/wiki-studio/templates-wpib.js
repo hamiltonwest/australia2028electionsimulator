@@ -26,6 +26,11 @@ const F = {
 };
 const f = (path, v, kind, o = {}) => H.e(path, v, Object.assign({fmt:kind === 'pct2' ? 'pct' : kind === 'change' ? 'int' : kind, html:F[kind](v, o.link)}, o));
 const B = (on, x) => on ? `<b>${x}</b>` : x;
+/* a value that is plain text is shown as a Wikipedia link (as the article links names, parties and seats);
+   values that already hold markup (links, italics) are shown as written */
+const hasMarkup = v => /</.test(String(v || ''));
+const linked = (path, v, o = {}) => hasMarkup(v) ? H.e(path, v, o) : H.e(path, v, Object.assign({fmt:'text', html:v ? `<a class="ws-wl" href="https://en.wikipedia.org/wiki/${encodeURIComponent(U.text(o.article || v).replace(/ /g, '_'))}">${U.safeHTML(v)}</a>` : ''}, o));
+const lastSeats = c => { const m = /^\s*(\d+)\s+seats?/.exec(U.text(c.lastElection)); return m ? +m[1] : null; };
 
 /* party icons after the party name, as the sandbox's partyIcons() (Coalition shows Liberal + National) */
 const ICONSET = {coa:['lib', 'nat']};
@@ -36,19 +41,19 @@ const partyIcons = (ctx, k) => {
   return keys.length ? ` <span class="wpicos">${keys.map(x => `<img class="wpico ${x}" src="assets/img/party-icons/${x}.png" alt="">`).join('')}</span>` : '';
 };
 /* seat + (State) + flag kept together, as the sandbox's stFlag() */
-const seatCell = (c, cp) => `${H.e(cp + '.leaderSeat', c.leaderSeat, {ph:'—'})}${c.state ? `<br><span class="wnw">(${esc(ST_ABBR[c.state] || c.state)}<span data-state="${cp}">&nbsp;<img class="wflag" src="${esc(WS_AU.states[c.state] ? WS_AU.states[c.state].flag : '')}" alt="" width="23" height="12"></span>)</span>` : `<span class="ws-edit-only" data-state="${cp}"> ⚑</span>`}`;
+const seatCell = (c, cp) => `${hasMarkup(c.leaderSeat) ? H.e(cp + '.leaderSeat', c.leaderSeat, {ph:'—'}) : linked(cp + '.leaderSeat', c.leaderSeat, {ph:'—', article:'Division of ' + U.text(c.leaderSeat)})}${c.state ? `<br><span class="wnw">(${esc(ST_ABBR[c.state] || c.state)}<span data-state="${cp}">&nbsp;<img class="wflag" src="${esc(WS_AU.states[c.state] ? WS_AU.states[c.state].flag : '')}" alt="" width="23" height="12"></span>)</span>` : `<span class="ws-edit-only" data-state="${cp}"> ⚑</span>`}${c.seatNote || S_EDIT() ? `<br>${H.e(cp + '.seatNote', c.seatNote || '', {ph:'(note)'})}` : ''}`;
 
 /* header rows shared by every election box */
 function head(page, d, o) {
   let h = `<tr><td colspan="2" class="wsub">${o.flagHTML != null ? o.flagHTML : FLAG}<hr></td></tr>`;
-  h += `<tr><td colspan="2" class="wsub"><div class="wnav"><div>←&nbsp;${H.e('data.prev', d.prev, {ph:'previous'})}</div><div><b>${H.e('data.date', d.date, {ph:'date'})}</b>${d.dateNote || o.edit ? `<br>${H.e('data.dateNote', d.dateNote || '', {ph:'(e.g. House and half-Senate)'})}` : ''}</div><div><span class="wlk">${H.e('data.next', d.next || '', {ph:'Next', html:d.next ? U.safeHTML(d.next) : '<i>Next</i>'})}</span>&nbsp;→</div></div></td></tr>`;
-  if (o.members !== false && d.showMembers !== false) h += `<tr><td colspan="2" class="wsub"><div class="wmem"><div>←&nbsp;<a class="ws-wl">${H.e('data.memOut', d.memOut || 'outgoing members')}</a></div><div><span class="wlk">${H.e('data.memIn', d.memIn || 'elected members')}</span>&nbsp;→</div></div><button type="button" class="ws-mini ws-edit-only" data-toggle="data.showMembers">Hide members row</button></td></tr>`;
+  h += `<tr><td colspan="2" class="wsub"><div class="wnav"><div>←&nbsp;${linked('data.prev', d.prev, {ph:'previous', article:o.prevArticle ? o.prevArticle(d.prev) : d.prev})}</div><div><b>${H.e('data.date', d.date, {ph:'date'})}</b>${d.dateNote || o.edit ? `<br>${H.e('data.dateNote', d.dateNote || '', {ph:'(e.g. House and half-Senate)'})}` : ''}</div><div><span class="wlk">${H.e('data.next', d.next || '', {ph:'Next', html:d.next ? U.safeHTML(d.next) : '<i>Next</i>'})}</span>&nbsp;→</div></div></td></tr>`;
+  if (o.members !== false && d.showMembers !== false) h += `<tr><td colspan="2" class="wsub"><div class="wmem"><div>←&nbsp;${linked('data.memOut', d.memOut || 'outgoing members')}</div><div>${linked('data.memIn', d.memIn || 'elected members')}&nbsp;→</div></div><button type="button" class="ws-mini ws-edit-only" data-toggle="data.showMembers">Hide members row</button></td></tr>`;
   else h += `<tr class="ws-edit-only"><td colspan="2" class="wfull"><button type="button" class="ws-add" data-toggle="data.showMembers">+ Members row</button></td></tr>`;
   h += `<tr><th colspan="2" class="whdr"><hr><span class="ws-e" data-e="data.scope" data-auto="${esc(o.scopeAuto)}">${lines(d.scope || o.scopeAuto)}</span></th></tr>`;
   if (d.showPolls !== false) h += `<tr><td colspan="2" class="wfull"><a class="pollink ws-wl">${H.e('data.pollsLabel', d.pollsLabel || 'Opinion polls')}</a><button type="button" class="ws-mini ws-edit-only" data-toggle="data.showPolls">Hide</button></td></tr>`;
   else h += `<tr class="ws-edit-only"><td colspan="2" class="wfull"><button type="button" class="ws-add" data-toggle="data.showPolls">+ Opinion polls link</button></td></tr>`;
-  h += `<tr><th class="wlab">Registered</th><td class="wdat">${f('data.registered', d.registered, 'int', {ph:'—'})} ${d.registeredSwing ? H.e('data.registeredSwing', d.registeredSwing, {fmt:'int', html:`${TRI(U.num(d.registeredSwing) >= 0)} ${Math.abs(U.num(d.registeredSwing)).toFixed(2)}%`}) : `<span class="ws-edit-only">${H.e('data.registeredSwing', '', {ph:'± %'})}</span>`}</td></tr>`;
-  h += `<tr><th class="wlab">Turnout</th><td class="wdat">${d.turnoutVotes || S_EDIT() ? f('data.turnoutVotes', d.turnoutVotes, 'int', {ph:'votes cast'}) + ' (' : ''}${f('data.turnout', d.turnout, 'pct', {ph:'%'})}${d.turnoutVotes || S_EDIT() ? ')' : ''}${d.turnoutSwing ? `<br>(${TRI(U.num(d.turnoutSwing) >= 0)}${H.e('data.turnoutSwing', d.turnoutSwing, {fmt:'int', html:Math.abs(U.num(d.turnoutSwing)).toFixed(2)})} ${wl('pp', 'Percentage point')})` : `<span class="ws-edit-only"><br>${H.e('data.turnoutSwing', '', {ph:'turnout swing'})}</span>`}</td></tr>`;
+  h += `<tr><th class="wlab">Registered</th><td class="wdat">${f('data.registered', d.registered, 'int', {ph:'—'})} ${d.registeredSwing ? H.e('data.registeredSwing', d.registeredSwing, {fmt:'int', html:`${TRI(U.num(d.registeredSwing) >= 0)} ${String(d.registeredSwing).replace(/^[-+−]/, '')}%`}) : `<span class="ws-edit-only">${H.e('data.registeredSwing', '', {ph:'± %'})}</span>`}${d.registeredNote || S_EDIT() ? ' ' + H.e('data.registeredNote', d.registeredNote || '', {ph:'(note)'}) : ''}</td></tr>`;
+  h += `<tr><th class="wlab">Turnout</th><td class="wdat">${d.turnoutVotes ? f('data.turnoutVotes', d.turnoutVotes, 'int', {ph:'votes cast'}) + ' (' : ''}${f('data.turnout', d.turnout, 'pct', {ph:'%'})}${d.turnoutVotes ? ')' : ''}${!d.turnoutVotes && S_EDIT() ? ` <span class="ws-edit-only">${f('data.turnoutVotes', '', 'int', {ph:'votes cast'})}</span>` : ''}${d.turnoutSwing ? `${d.turnoutVotes ? '<br>' : ' '}(${TRI(U.num(d.turnoutSwing) >= 0)} ${H.e('data.turnoutSwing', d.turnoutSwing, {fmt:'int', html:String(d.turnoutSwing).replace(/^[-+−]/, '')})} ${wl('pp', 'Percentage point')})` : `<span class="ws-edit-only"><br>${H.e('data.turnoutSwing', '', {ph:'turnout swing'})}</span>`}</td></tr>`;
   return h;
 }
 const S_EDIT = () => document.body.classList.contains('ws-editing');
@@ -65,7 +70,8 @@ function ptab(ctx, d, rows, n, cls, o = {}) {
           const c = cs[i], cp = `data.candidates.${i}`;
           const sub = o.coalition && c.sub && c.sub.length > 1 ? c.sub : null;
           const border = sub ? '' : `border-bottom:6px solid ${esc(ctx.pcol(c.party, c.color))}`;
-          return `<td class="wpic" style="width:${CW}%;${border}"${H.L('data.candidates', i, 'x')}><div class="portrait">${H.img(cp + '.img', c.img, {q:c.name, alt:c.name})}</div>${sub ? `<div class="wpbar2">${sub.map((s, si) => `<i data-party="${cp}.sub.${si}" style="background:${esc(ctx.pcol(s.party, s.color))}"></i>`).join('')}</div>` : `<div class="wpbar ws-edit-only" data-party="${cp}" style="background:${esc(ctx.pcol(c.party, c.color))}" title="Party colour"></div>`}</td>`;
+          const pic = c.img ? `<div class="portrait">${H.img(cp + '.img', c.img, {q:U.text(c.name), alt:U.text(c.name)})}</div>` : `<div class="portrait ind"><span class="ws-img" data-img="${cp}.img" data-ratio="portrait" data-q="${esc(U.text(c.name))}"><span class="indtxt">${esc((ctx.party(c.party) || {}).short || 'IND')}</span></span></div>`;
+          return `<td class="wpic" style="width:${CW}%;${border}"${H.L('data.candidates', i, 'x')}>${pic}${sub ? `<div class="wpbar2">${sub.map((s, si) => `<i data-party="${cp}.sub.${si}" style="background:${esc(ctx.pcol(s.party, s.color))}"></i>`).join('')}</div>` : `<div class="wpbar ws-edit-only" data-party="${cp}" style="background:${esc(ctx.pcol(c.party, c.color))}" title="Party colour"></div>`}</td>`;
         }).join('')}</tr>`
       + rows.filter(r => !r.when || g.some(i => r.when(cs[i]))).map(r => `<tr><th>${r.label}</th>${cols.map((i, k) => i < 0 ? '<td></td>' : `<td>${r.cell(cs[i], `data.candidates.${i}`, gi === 0 && k === 0, i)}</td>`).join('')}</tr>`).join('')
       + (d.customRows || []).map((cr, ri) => `<tr${H.L('data.customRows', ri)}><th>${H.e(`data.customRows.${ri}.label`, cr.label, {ph:'Row label'})}${H.menu('customRow', `data.customRows.${ri}`)}</th>${cols.map(i => i < 0 ? '<td></td>' : `<td>${H.e(`data.candidates.${i}.custom.${cr.id}`, ((cs[i].custom) || {})[cr.id], {ph:'—'})}</td>`).join('')}</tr>`).join('');
@@ -78,7 +84,7 @@ const gridTools = (tpl, d) => `<tr class="ws-edit-only"><td colspan="2" class="w
 const winnerOf = (d, key) => { let w = 0, best = -1; (d.candidates || []).forEach((c, i) => { const n = U.num(c[key]); if (n != null && n > best) { best = n; w = i; } }); return d.candidates && d.candidates[w]; };
 
 function wpm(ctx, d, label, afterLabel, noteHTML) {
-  const p = k => { const o = d[k] || {}; return `<span data-pol="data.${k}">${H.e(`data.${k}.name`, o.name, {ph:'Name'})}</span><br><span data-party="data.${k}">${H.e(`data.${k}.partyName`, o.partyName || ctx.party(o.party) && ctx.party(o.party).full || ctx.pname(o.party), {ph:'Party'})}</span>`; };
+  const p = k => { const o = d[k] || {}, P = ctx.party(o.party) || {}; return `<span data-pol="data.${k}">${linked(`data.${k}.name`, o.name, {ph:'Name'})}</span><br><span data-party="data.${k}">${linked(`data.${k}.partyName`, o.partyName || ctx.pname(o.party), {ph:'Party', article:P.full || P.name})}</span>`; };
   return `<tr><td colspan="2" class="wfull"><hr><table class="wpm" role="presentation"><tbody><tr><td class="wpml"><b>${label} before election</b><br><p>${p('before')}</p></td><td class="wpmr"><b>${afterLabel || label + ' after election'}</b><br><p>${p('after')}${noteHTML || ''}</p></td></tr></tbody></table></td></tr>`;
 }
 const seatBarRow = (ctx, d, segs, total, maj, label) => d.seatBar === true
@@ -100,6 +106,64 @@ function senateBlock(ctx, d, year) {
 }
 WS.tplNew.senrow = () => ({party:'ind', before:0, after:0});
 
+
+/* House seating chart — ported from the sandbox's chamber() (Fig. 1 on the main page): the Speaker, the two
+   leaders at the dispatch boxes, government bench left to right, round the curve, opposition bench right to
+   left; government fills from its start, opposition from its end, crossbench in between. Static (no seat data). */
+WS.chamberChart = function(blocs, total, labels = {}) {
+  total = Math.max(10, U.num(total) || 150);
+  const sz = 11, st = 14.5, gap = 26, rows = 5;
+  const cols = total === 150 ? 8 : Math.max(2, Math.round(total * 8 / 150));
+  let ARC = [8, 11, 13, 16, 19];
+  if (total !== 150) { const want = Math.max(5, total - 3 - 2 * rows * cols), sum = 67; ARC = ARC.map(n => Math.max(1, Math.round(n * want / sum))); ARC[ARC.length - 1] += want - ARC.reduce((a, b) => a + b, 0); }
+  const gov = blocs.find(b => b.side === 'gov'), opp = blocs.find(b => b.side === 'opp');
+  const govSeats = gov ? gov.parts.reduce((a, p) => a + p.n, 0) : 0, oppSeats = opp ? opp.parts.reduce((a, p) => a + p.n, 0) : 0;
+  const x0 = 58, benchEnd = x0 + cols * st + Math.floor((cols - 1) / 4) * 5, cx = benchEnd + 4, cy = gap + rows * st + 30;
+  const colX = k => x0 + k * st + Math.floor(k / 4) * 5;
+  const path = [];
+  for (let k = 0; k < cols; k++) for (let r = 0; r < rows; r++) path.push([colX(k), cy + gap + r * st]);
+  const arc = []; ARC.forEach((n, r) => { const rad = gap + sz / 2 + r * st; for (let i = 0; i < n; i++) { const t = (i + 0.5) / n * Math.PI; arc.push([cx + rad * Math.sin(t) - sz / 2, cy + rad * Math.cos(t) - sz / 2, t, r]); } });
+  arc.sort((a, b) => a[2] - b[2] || a[3] - b[3]).forEach(p => path.push(p));
+  for (let k = cols - 1; k >= 0; k--) for (let r = 0; r < rows; r++) path.push([colX(k), cy - gap - sz - r * st]);
+  const EMPTY = '#e0e0e0', seq = b => { const a = []; (b ? b.parts : []).forEach(p => { for (let k = 0; k < p.n; k++) a.push(p.color); }); return a; };
+  const gq = seq(gov), oq = seq(opp), sq = []; const put = (p, c) => sq.push(`<rect x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" width="${sz}" height="${sz}" rx="2" fill="${c || EMPTY}"/>`);
+  const tx = colX(3) + sz / 2;
+  put([18, cy - sz / 2], gq.shift());               // the Speaker comes from the governing side
+  put([tx - sz / 2, cy + 7], gq.shift());           // the two leaders face each other across the dispatch boxes
+  put([tx - sz / 2, cy - 7 - sz], oq.shift());
+  const fill = new Array(path.length).fill(null);
+  gq.forEach((c, k) => { if (k < path.length) fill[k] = c; });
+  oq.forEach((c, k) => { const q = path.length - 1 - k; if (q >= 0 && !fill[q]) fill[q] = c; });
+  let q = gq.length; const cross = blocs.filter(b => b.side === 'cross'); let nCross = 0;
+  cross.forEach(b => b.parts.forEach(p => { for (let k = 0; k < p.n; k++) { while (q < path.length && fill[q]) q++; if (q < path.length) { fill[q++] = p.color; nCross++; } } }));
+  path.forEach((p, k) => put(p, fill[k]));
+  const rowsA = ARC.length, W = cx + gap + rowsA * st + 86, Hh = cy * 2, tw = st * 4.6;
+  const lbl = (t, x, y, a) => `<text x="${x}" y="${y}" font-size="11" fill="#202122"${a ? ` text-anchor="${a}"` : ''}>${esc(t)}</text>`;
+  const gl = labels.gov || (gov ? `Government: ${gov.label} ${govSeats}` : 'Government'), ol = labels.opp || (opp ? `Opposition: ${opp.label} ${oppSeats}` : 'Opposition');
+  return `<svg class="ws-chamber" viewBox="0 0 ${W.toFixed(0)} ${Hh.toFixed(0)}" role="img" aria-label="House seating chart">${sq.join('')}<g aria-hidden="true"><rect x="${(tx - tw / 2).toFixed(1)}" y="${cy - 4}" width="${tw.toFixed(1)}" height="8" rx="1" fill="#f3f3f3" stroke="#c8ccd1"/><rect x="${tx - 6}" y="${cy - 3}" width="12" height="2" fill="#a2a9b1"/><rect x="${tx - 6}" y="${cy + 1}" width="12" height="2" fill="#a2a9b1"/></g>${lbl('Speaker', 23, cy + 22, 'middle')}${lbl(gl, x0, cy + gap + rows * st + 14)}${lbl(ol, x0, cy - gap - rows * st - 6)}${lbl('Crossbench ' + nCross, cx + gap + rowsA * st + 6, cy + 4, 'start')}</svg>`;
+};
+/* blocs for the chart from an election box: government = the after-election party, opposition = next largest */
+const chamberBlocs = (ctx, d, coalition) => {
+  const bl = [];
+  (d.candidates || []).forEach(c => {
+    const n = U.num(c.seatsWon) || 0; if (!n) return;
+    const parts = coalition && c.sub && c.sub.length ? c.sub.map((s, k) => ({n:U.num(s.seats) || 0, color:k ? shade(ctx.pcol(s.party, s.color)) : ctx.pcol(s.party, s.color)})) : [{n, color:ctx.pcol(c.party, c.color)}];
+    bl.push({party:c.party, label:U.text(c.partyName || ctx.pname(c.party)), n, parts});
+  });
+  (d.others || []).forEach(o => { const n = U.num(o.seats) || 0; if (n) bl.push({party:o.party, label:U.text(o.label || ctx.pname(o.party)), n, parts:[{n, color:ctx.pcol(o.party, o.color)}]}); });
+  const ok = b => b.party !== 'ind';
+  const afterP = d.after && d.after.party, ranked = bl.filter(ok).sort((a, b) => b.n - a.n);
+  const gov = bl.find(b => b.party === afterP) || ranked[0], opp = ranked.find(b => b !== gov);
+  bl.forEach(b => b.side = b === gov ? 'gov' : b === opp ? 'opp' : 'cross');
+  return bl;
+};
+const shade = hex => { const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return hex; const v = parseInt(m[1], 16); const f = x => Math.round(x * .62); return '#' + [f(v >> 16 & 255), f(v >> 8 & 255), f(v & 255)].map(x => x.toString(16).padStart(2, '0')).join(''); };
+const chamberRow = (ctx, d, total, coalition, chamberName) => {
+  if (d.mapMode === 'map') return WS.ElectionMapSlot('data.map', Object.assign({jurisdiction:'Australia', electionType:'federal'}, d.map || {})).replace(/ib-c ib-map/, 'wfull ib-map').replace(/class="ib-c"/g, 'class="wfull"').replace('</td></tr>', '<button type="button" class="ws-mini ws-edit-only" data-set-str="data.mapMode|chamber">Use seating chart</button></td></tr>');
+  if (d.chamberVisible === false) return `<tr class="ws-edit-only"><td colspan="2" class="wfull"><button type="button" class="ws-add" data-set-true="data.chamberVisible">+ Seating chart</button></td></tr>`;
+  return `<tr><td colspan="2" class="wfull ib-map">${WS.chamberChart(chamberBlocs(ctx, d, coalition), total)}<div class="ib-mapcap">${H.e('data.chamberCaption', d.chamberCaption != null ? d.chamberCaption : `${chamberName} seating chart`, {ph:'Caption'})}</div><button type="button" class="ws-mini ws-edit-only" data-toggle="data.chamberVisible">Hide chart</button><button type="button" class="ws-mini ws-edit-only" data-set-str="data.mapMode|map">Use a map image instead</button></td></tr>`;
+};
+
 /* ========================== FEDERAL ========================== */
 mod('federal').render = function(page, ctx) {
   const d = page.data, v = page.variant, isS = v === 'halfsenate', coal = v === 'coalition' || v === 'hung';
@@ -108,8 +172,8 @@ mod('federal').render = function(page, ctx) {
     : `${wl(`All ${house} seats`, 'Australian House of Representatives')} in the ${wl('House of Representatives', 'Australian House of Representatives')}\n${majority(house)} seats needed for a majority\n${wl(v === 'dd' ? `All ${sen} seats` : `40 of ${sen} seats`, 'Australian Senate')} in the ${wl('Senate', 'Australian Senate')}`;
   const key = isS ? 'senateTotal' : 'seatsWon', W = winnerOf(d, key);
   const rows = [
-    {label:'Leader', cell:(c, cp) => `<span data-pol="${cp}">${H.e(cp + '.name', c.name, {ph:'Name', fmt:'text', html:c.name ? `<a class="ws-wl">${U.safeHTML(c.name)}</a>` : ''})}</span>`},
-    {label:'Party', cell:(c, cp) => `<span data-party="${cp}"><a class="ws-wl">${H.e(cp + '.partyName', c.partyName || ctx.pname(c.party))}</a>${partyIcons(ctx, c.party)}</span>`},
+    {label:'Leader', cell:(c, cp) => `<span data-pol="${cp}">${linked(cp + '.name', c.name, {ph:'Name'})}</span>`},
+    {label:'Party', cell:(c, cp) => `<span data-party="${cp}">${linked(cp + '.partyName', c.partyName || ctx.pname(c.party), {article:(ctx.party(c.party) || {}).article ? decodeURIComponent(ctx.party(c.party).article) : (ctx.party(c.party) || {}).full})}${partyIcons(ctx, c.party)}</span>`},
     {label:'Leader&nbsp;since', cell:(c, cp) => H.e(cp + '.leaderSince', c.leaderSince, {ph:'—'})},
     {label:'Leader’s&nbsp;seat', cell:(c, cp) => seatCell(c, cp)},
     {label:'Last&nbsp;election', cell:(c, cp) => H.e(cp + '.lastElection', c.lastElection, {ph:'—'})}
@@ -133,12 +197,12 @@ mod('federal').render = function(page, ctx) {
     {label:`${wl('TPP', 'Two-party-preferred vote')} swing`, when:c => c.tppSwing !== '' && c.tppSwing != null, cell:(c, cp, first) => c.tppSwing !== '' && c.tppSwing != null ? f(cp + '.tppSwing', c.tppSwing, 'swing', {link:first}) : ''}
   ]);
   let h = `<div class="ws-qf"><table class="wpib" data-export="infobox"><caption>${H.e('title', page.title)}</caption><tbody>`;
-  h += head(page, d, {scopeAuto, edit:S_EDIT()});
+  h += head(page, d, {scopeAuto, edit:S_EDIT(), prevArticle:y => /^\d{4}$/.test(U.text(y).trim()) ? `${U.text(y).trim()} Australian federal election` : y});
   h += ptab(ctx, d, rows, 2, 'wg2', {coalition:coal}) + ptab(ctx, d, rows, Math.max(2, Math.min(4, d.perRowDesk || 3)), 'wg3', {coalition:coal});
   h += gridTools('candidate', d);
   if (v === 'hung') h += `<tr><td colspan="2" class="wfull"><b>${H.e('data.hungNote', d.hungNote || 'Hung parliament')}</b></td></tr>`;
   h += seatBarRow(ctx, d, segsOf(ctx, d, key, coal), isS ? sen : house, isS ? majority(sen) : majority(house), isS ? 'Senate' : 'House of Representatives');
-  h += WS.ElectionMapSlot('data.map', Object.assign({jurisdiction:'Australia', electionType:'federal'}, d.map || {})).replace(/ib-c ib-map/, 'wfull ib-map').replace(/class="ib-c"/g, 'class="wfull"');
+  h += isS ? WS.ElectionMapSlot('data.map', Object.assign({jurisdiction:'Australia', electionType:'senate'}, d.map || {})).replace(/ib-c ib-map/, 'wfull ib-map').replace(/class="ib-c"/g, 'class="wfull"') : chamberRow(ctx, d, house, coal, 'House of Representatives');
   if (!isS) h += senateBlock(ctx, d);
   (d.footRows || []).forEach((r, i) => { h += `<tr${H.L('data.footRows', i)}><th class="wlab">${H.e(`data.footRows.${i}.label`, r.label)}</th><td class="wdat">${H.e(`data.footRows.${i}.value`, r.value)}${H.menu('row', `data.footRows.${i}`)}</td></tr>`; });
   h += `<tr class="ws-edit-only"><td colspan="2" class="wfull">${H.add('data.footRows', 'row', 'Footer row')}</td></tr>`;
@@ -146,7 +210,8 @@ mod('federal').render = function(page, ctx) {
   return h + '</tbody></table></div>';
 };
 function autoChange(c, cp, a, b, ov) {
-  const x = U.num(c[a]), y = U.num(c[b]), auto = x != null && y != null ? String(x - y) : '';
+  // Wikipedia measures the seat change from the last election (falling back to seats before)
+  const x = U.num(c[a]), y = a === 'seatsWon' && lastSeats(c) != null ? lastSeats(c) : U.num(c[b]), auto = x != null && y != null ? String(x - y) : '';
   const val = c[ov] != null && c[ov] !== '' ? c[ov] : auto;
   return H.auto(cp + '.' + ov, auto, c[ov], F.change(val));
 }
@@ -160,8 +225,8 @@ mod('state').render = function(page, ctx) {
   const scopeAuto = `All ${lower} seats in the ${s.lower.name}${hc ? (d.state === 'ACT' ? ' (5 electorates of 5 members)' : ' (5 divisions of 7 members)') : ''}\n${majority(lower)} seats needed for a majority` + (bic && upper ? `\n${d.state === 'TAS' ? 'Periodic' : 'Half of the ' + upper + ' seats in the'} ${s.upper ? s.upper.name : 'upper house'}` : '');
   const W = winnerOf(d, 'seatsWon');
   const rows = [
-    {label:'Leader', cell:(c, cp) => `<span data-pol="${cp}">${H.e(cp + '.name', c.name, {ph:'Name', fmt:'text', html:c.name ? `<a class="ws-wl">${U.safeHTML(c.name)}</a>` : ''})}</span>`},
-    {label:'Party', cell:(c, cp) => `<span data-party="${cp}"><a class="ws-wl">${H.e(cp + '.partyName', c.partyName || ctx.pname(c.party))}</a>${partyIcons(ctx, c.party)}</span>`},
+    {label:'Leader', cell:(c, cp) => `<span data-pol="${cp}">${linked(cp + '.name', c.name, {ph:'Name'})}</span>`},
+    {label:'Party', cell:(c, cp) => `<span data-party="${cp}">${linked(cp + '.partyName', c.partyName || ctx.pname(c.party), {article:(ctx.party(c.party) || {}).article ? decodeURIComponent(ctx.party(c.party).article) : (ctx.party(c.party) || {}).full})}${partyIcons(ctx, c.party)}</span>`},
     {label:'Leader&nbsp;since', cell:(c, cp) => H.e(cp + '.leaderSince', c.leaderSince, {ph:'—'})},
     {label:'Leader’s&nbsp;seat', cell:(c, cp) => H.e(cp + '.leaderSeat', c.leaderSeat, {ph:'—'})},
     {label:'Last&nbsp;election', cell:(c, cp) => H.e(cp + '.lastElection', c.lastElection, {ph:'—'})},
@@ -182,7 +247,7 @@ mod('state').render = function(page, ctx) {
   h += ptab(ctx, d, rows, 2, 'wg2') + ptab(ctx, d, rows, Math.max(2, Math.min(4, d.perRowDesk || 3)), 'wg3');
   h += gridTools('candidate', d);
   h += seatBarRow(ctx, d, segsOf(ctx, d, 'seatsWon'), lower, majority(lower), s.lower.name);
-  h += WS.ElectionMapSlot('data.map', Object.assign({jurisdiction:d.state, electionType:'state'}, d.map || {})).replace(/ib-c ib-map/, 'wfull ib-map').replace(/class="ib-c"/g, 'class="wfull"');
+  h += chamberRow(ctx, d, lower, false, s.lower.name);
   h += wpm(ctx, d, s.title, s.title + ' after election');
   return h + '</tbody></table></div>';
 };

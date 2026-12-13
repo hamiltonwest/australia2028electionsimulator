@@ -65,7 +65,8 @@ test('Farrer preset matches the main site FARRER_BYE figures', () => {
 
 test('2025 preset seats sum to 150', () => {
   const p = AU.presets.federal2025;
-  const n = p.candidates.reduce((a, c) => a + c.seatsWon, 0) + p.others.reduce((a, o) => a + o.seats, 0);
+  const num = v => +String(v).replace(/<[^>]*>/g, '').replace(/[^\d]/g, '');
+  const n = p.candidates.reduce((a, c) => a + num(c.seatsWon), 0) + p.others.reduce((a, o) => a + o.seats, 0);
   assert.equal(n, 150);
 });
 

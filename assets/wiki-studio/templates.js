@@ -172,14 +172,15 @@ WS.tplNew = {
 R('AU', 'federal', {
   label:'Federal Election', group:'Federal Elections', icon:'🗳',
   variants:{standard:{label:'Standard'}, coalition:{label:'Coalition Display Mode'}, dd:{label:'Double Dissolution'}, hung:{label:'Hung Parliament / Minority Gov'}, halfsenate:{label:'Half-Senate Only'}},
-  defaultVariant:'coalition',
+  defaultVariant:'standard',
   create(ctx, o) {
     const irl = o.irl ? U.clone(ctx.data.presets.federal2025) : null;
     const d = irl ? {
-      prev:irl.prev, next:irl.next, date:irl.date, scope:'', houseSeats:150, senateSeats:76, registered:irl.registered, turnout:irl.turnout, turnoutSwing:'-0.77',
+      prev:irl.prev, next:irl.next, date:irl.date, scope:'', houseSeats:150, senateSeats:76, memOut:irl.memOut, memIn:irl.memIn,
+      registered:irl.registered, registeredSwing:irl.registeredSwing, registeredNote:irl.registeredNote, turnout:irl.turnout, turnoutSwing:irl.turnoutSwing,
       candidates:irl.candidates.map(c => fedCand(c)), others:irl.others, before:irl.before, after:irl.after,
-      map:{visible:true, customImage:'', caption:irl.mapCaption}, customRows:[], perRow:2
-    } : {prev:'2025', next:'2031', date:'2028', scope:'All 150 seats in the House of Representatives', houseSeats:150, senateSeats:76, registered:'', turnout:'', candidates:[fedCand({name:'Anthony Albanese', party:'alp', img:WS_AU.pic('anthony-albanese')}), fedCand({name:'Angus Taylor', party:'coa', img:WS_AU.pic('angus-taylor'), sub:[{party:'lib', seats:0}, {party:'nat', seats:0}]})], others:[], before:{name:'Anthony Albanese', party:'alp'}, after:{name:'', party:'alp'}, map:{visible:true, customImage:'', caption:'Results by electoral division'}, customRows:[], perRow:2};
+      map:{visible:true, customImage:irl.mapImage || '', caption:irl.mapCaption}, customRows:[], perRowDesk:3
+    } : {prev:'2025', next:'', date:'2028', scope:'', houseSeats:150, senateSeats:76, registered:'', turnout:'', candidates:[fedCand({name:'Anthony Albanese', party:'alp', img:WS_AU.pic('anthony-albanese')}), fedCand({name:'Angus Taylor', party:'coa', img:WS_AU.pic('angus-taylor'), sub:[{party:'lib', seats:0}, {party:'nat', seats:0}]})], others:[], before:{name:'Anthony Albanese', party:'alp'}, after:{name:'', party:'alp'}, map:{visible:true, customImage:'', caption:'Results by electoral division'}, customRows:[], perRowDesk:3};
     if (irl) d.candidates[0].won = true;
     return {title:irl ? irl.title : 'Next Australian federal election', lead:irl ? `The <b>2025 Australian federal election</b> was held on Saturday, 3 May 2025 to elect all 150 members of the House of Representatives and 40 of the 76 senators. The incumbent Labor government, led by Prime Minister Anthony Albanese, was re-elected with an increased majority.` : `The <b>next Australian federal election</b> will be held on or before 2028 to elect members of the 49th Parliament of Australia.`, data:d};
   },
