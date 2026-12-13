@@ -344,3 +344,23 @@ test('United States: data, presidents list and 2024 Electoral College tally', ()
   assert.equal([T.carried.c1, T.carried.c2].join(), '31,19');
   assert.equal(JSON.stringify([T.extras.c1, T.extras.c2]), JSON.stringify([['ME-02'], ['DC', 'NE-02']]));
 });
+
+test('United States: every election 1788–89 to 2024 adds up to its national electoral vote', () => {
+  const w = {WS:{util:{num:v => { const n = parseFloat(String(v).replace(/[^0-9.\-]/g, '')); return isNaN(n) ? null : n; }, esc:s => String(s), text:s => String(s || '')}}};
+  w.window = w; const ctx = vm.createContext(w);
+  vm.runInContext(read('assets/wiki-studio/us-data.js'), ctx); w.WS_US = w.window.WS_US;
+  vm.runInContext(read('assets/wiki-studio/us-elections.js'), ctx);
+  vm.runInContext(read('assets/wiki-studio/us-map.js'), ctx);
+  const US = w.WS_US;
+  assert.equal(US.electionLabels.length, 60);
+  US.electionLabels.forEach(l => {
+    const d = US.buildElection(l); assert.ok(d, l);
+    const view = Object.assign({}, d, {candidates:d.candidates.map(c => Object.assign({}, c, {party:(c.pty || {}).party || c.party}))});
+    const T = w.WS.usMap.tally(view);
+    d.candidates.forEach((c, i) => { if (!c.evOv) assert.equal(T.ev[c.id], +US.elections[l].cands[i][4], `${l} ${c.name}`); });
+    Object.keys(d.map.states).forEach(k => assert.ok(US.states[k], l + ' ' + k));
+  });
+  assert.equal(Object.keys(US.buildElection('1788–89').map.states).length, 11);
+  assert.equal(Object.keys(US.buildElection('1960').map.states).length, 50);
+  assert.ok(!US.buildElection('1860').map.states.WV && !US.buildElection('1860').map.states.KS);
+});

@@ -64,6 +64,7 @@ function capAuto(ctx, d, T) {
   const last = s => U.text(s || '').trim().split(/\s+/).pop();
   const parts = cs.map((c, i) => { const p = ctx.party(PTY(c).party) || {}; const col = c.mapColorName || p.colorName || 'shaded'; const who = last(c.name) + (c.mate ? '/' + last(c.mate) : ''); return i ? `${col} denotes those won by ${who}` : `${col[0].toUpperCase() + col.slice(1)} denotes states won by ${who}`; });
   let s = 'Presidential election results map. ' + (parts.length ? parts.join(' and ') + '. ' : '') + 'Numbers indicate electoral votes cast by each state and the District of Columbia.';
+  if (d.note) s += ' ' + d.note;
   const other = Object.entries(T.other); if (other.length) s += ' ' + other.map(([n, v]) => `${v} faithless elector${v > 1 ? 's' : ''} voted for ${n}.`).join(' ');
   return s;
 }
@@ -72,6 +73,7 @@ function presRender(page, ctx) {
   const d = page.data;
   (d.candidates || []).forEach(toPty);
   d.map = d.map || {visible:true, states:{}, faithless:{}};
+  if ((d.year || '2024') === '2024' && !d.votesSeeded) { const seed = WS_US.e2024.map.states; Object.entries(d.map.states || {}).forEach(([k, st]) => { const z = seed[k]; if (!z) return; if (!st.votes && z.votes) st.votes = U.clone(z.votes); if (!st.total && z.total) st.total = z.total; if (st.dist && z.dist) st.dist.forEach((x, i) => { if (!x.votes && z.dist[i] && z.dist[i].votes) x.votes = U.clone(z.dist[i].votes); }); }); d.votesSeeded = 1; }
   const T = WS.usMap.tally(mapView(d));
   const cs = d.candidates || [];
   const order = cs.map((c, i) => i);
@@ -94,7 +96,8 @@ function presRender(page, ctx) {
       + Rw('Percentage', (c, cp, i) => B(won(i), pctCell(d, c, cp)));
   };
   const gs = []; for (let k = 0; k < order.length; k += 2) gs.push(order.slice(k, k + 2));
-  let h = `<div class="ws-qf"><div class="seatbox"><table class="wpib wpib-us" data-export="infobox"><caption>${H.e('title', page.title)}</caption><tbody>`;
+  const yearPick = `<div class="usyear ws-edit-only"><label>Election year <select data-usyear>${YEARS().map(l => `<option value="${esc(l)}"${l === curYear(d) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label></div>`;
+  let h = yearPick + `<div class="ws-qf"><div class="seatbox"><table class="wpib wpib-us" data-export="infobox"><caption>${H.e('title', page.title)}</caption><tbody>`;
   h += `<tr><td colspan="2" class="wsub wflagrow"><img class="wflagtop" src="assets/img/us/flag.png" alt="" width="23" height="12"><hr></td></tr>`;
   h += `<tr><td colspan="2" class="wsub"><div class="wnav"><div>←&nbsp;${H.e('data.prev', d.prev, {ph:'prev'})}</div><div><b>${H.e('data.date', d.date, {ph:'date'})}</b></div><div>${H.e('data.next', d.next || '', {ph:'next'})}&nbsp;→</div></div></td></tr>`;
   h += `<tr><th colspan="2" class="whdr"><hr>${H.auto('data.membersOv', `${T.total} members of the Electoral College`, d.membersOv, d.membersOv ? U.safeHTML(d.membersOv) : `${T.total} members of the ${wl('Electoral College', 'United_States_Electoral_College')}`)}<br>${H.auto('data.neededOv', `${T.needed} electoral votes needed to win`, d.neededOv)}</th></tr>`;
@@ -105,14 +108,14 @@ function presRender(page, ctx) {
   h += `<tr class="ws-edit-only"><td colspan="2" class="wfull">${H.add('data.candidates', 'uscand', 'Candidate')}<details class="ws-opts"><summary>⚙ Infobox options</summary><label><input type="checkbox" data-set-bool="data.autoOrder"${d.autoOrder !== false ? ' checked' : ''}> Order candidates by electoral votes</label></details></td></tr>`;
   if (d.map.visible !== false) {
     const paint = WS.usMap.paint || '';
-    h += `<tr class="ws-edit-only"><td colspan="2" class="wfull"><div class="usmap-tools"><label>Tap a state: <select data-usmap-paint><option value=""${paint ? '' : ' selected'}>Open its menu</option>${cs.map(c => `<option value="${esc(c.id)}"${paint === c.id ? ' selected' : ''}>Give to ${esc(WS.usMap.surname(c))}</option>`).join('')}<option value="-"${paint === '-' ? ' selected' : ''}>Mark undecided</option></select></label> <button type="button" class="ws-mini" data-usmap-reset>Reset to 2024</button> <button type="button" class="ws-mini" data-toggle="data.map.visible">Hide map</button></div></td></tr>`;
+    h += `<tr class="ws-edit-only"><td colspan="2" class="wfull"><div class="usmap-tools"><label>Tap a state: <select data-usmap-paint><option value=""${paint ? '' : ' selected'}>Open its menu</option>${cs.map(c => `<option value="${esc(c.id)}"${paint === c.id ? ' selected' : ''}>Give to ${esc(WS.usMap.surname(c))}</option>`).join('')}<option value="-"${paint === '-' ? ' selected' : ''}>Mark undecided</option></select></label> <button type="button" class="ws-mini" data-usmap-reset>Reset to real result</button> <button type="button" class="ws-mini" data-toggle="data.map.visible">Hide map</button></div></td></tr>`;
     h += `<tr><td colspan="2" class="wfull usmap-cell"><hr><div class="usmap-wrap">${WS.usMap.svg(ctx, mapView(d))}</div><div class="usmap-cap">${H.auto('data.mapCapOv', capAuto(ctx, d, T), d.mapCapOv)}</div></td></tr>`;
   } else h += `<tr class="ws-edit-only"><td colspan="2" class="wfull"><button type="button" class="ws-add" data-toggle="data.map.visible">+ Show Electoral College map</button></td></tr>`;
   const b = d.before || {}, a = d.after || {}, w = top != null && cs[top] && T.ev[cs[top].id] >= T.needed ? cs[top] : null;
   const pl = (p) => { const P = ctx.party(p) || {}; return p ? wl(esc(ctx.pname(p)), P.article || ctx.pname(p)) : ''; };
   const aName = a.name || (w ? w.name : ''), aLink = a.name ? a.link : (w ? w.link : ''), aParty = (a.pty || {}).party || (w ? PTY(w).party : '');
   h += `<tr><td colspan="2" class="wfull"><hr><table class="wpm" role="presentation"><tbody><tr><td class="wpml"><b>President before election</b><br><p><span data-pol="data.before">${linkOr('data.before.name', b.name, b.link, 'Name')}</span><br><span data-party="data.before.pty">${pl((b.pty || {}).party) || '<span class="ws-edit-only">party</span>'}</span></p></td><td class="wpmr"><b>Elected President</b> <br><p><span data-pol="data.after">${aLink && !S_EDIT() ? wl(U.safeHTML(aName), aLink) : H.e('data.after.name', a.name || '', {ph:aName || 'Name', html:a.name ? undefined : (aName ? U.safeHTML(aName) : undefined)})}</span><br><span data-party="data.after.pty">${pl(aParty) || '<span class="ws-edit-only">party</span>'}</span></p></td></tr></tbody></table></td></tr>`;
-  return h + '</tbody></table></div></div>';
+  return h + '</tbody></table></div></div>' + resultsTable(ctx, d);
 }
 function carriedParts(c, T) { return {n:T.carried[c.id] || 0, x:(T.extras[c.id] || [])}; }
 function carriedText(c, T) { const p = carriedParts(c, T); return [String(p.n), ...p.x].join(' + '); }
@@ -174,7 +177,7 @@ async function faithless(k, anchor) {
 document.addEventListener('click', e => {
   if (!document.body.classList.contains('ws-editing') || !WS.ui) return;
   const r = e.target.closest('.wpib-us [data-usmap-reset]');
-  if (r) { e.preventDefault(); const u = ui(); u.commit(p => { p.data.map.states = U.clone(WS_US.e2024.map.states); }); u.toast('Map reset to the 2024 result — Undo to restore'); return; }
+  if (r) { e.preventDefault(); const u = ui(); const yr = curYear(u.page().data); u.commit(p => { p.data.map.states = WS_US.buildElection(yr).map.states; }); u.toast(`Map reset to the ${yr} result — Undo to restore`); return; }
   const dd = e.target.closest('.usmap [data-usdist]');
   if (dd) { e.preventDefault(); const [k, i] = dd.dataset.usdist.split('|'); return distMenu(k, +i, dd); }
   const st = e.target.closest('.usmap [data-usst]'); if (!st) return;
@@ -184,6 +187,178 @@ document.addEventListener('click', e => {
   stateMenu(k, st);
 });
 document.addEventListener('change', e => { const s = e.target.closest('[data-usmap-paint]'); if (s) WS.usMap.paint = s.value; });
+
+
+/* ---------------- every election: year picker, results by state, Wikipedia import ---------------- */
+const YEARS = () => WS_US.electionLabels || ['2024'];
+const curYear = d => d.year || '2024';
+WS.usSwitchYear = label => {
+  const u = ui();
+  u.commit(p => {
+    const d = p.data, arch = d.archive || {}, snap = U.clone(d); delete snap.archive; arch[curYear(d)] = snap;
+    const nd = arch[label] ? U.clone(arch[label]) : WS_US.buildElection(label);
+    nd.archive = arch; p.data = nd; p.title = WS_US.electionTitle(label);
+  });
+};
+const nameIdx = (() => { let m; return () => { if (m) return m; m = {}; Object.entries(WS_US.states).forEach(([k, s]) => { m[s.name.toLowerCase()] = k; }); Object.assign(m, {'washington, d.c.':'DC', 'd.c.':'DC', 'd.c':'DC', 'dc':'DC', 'district of columbia':'DC', 'washington d.c.':'DC'}); return m; }; })();
+const clean = t => String(t || '').replace(/\[[^\]]*\]/g, '').replace(/[†‡*§#]/g, '').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
+const fold = t => clean(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const numOf = t => { const s = clean(t).replace(/[,\s]/g, ''); if (!/^-?\d+(\.\d+)?%?$/.test(s)) return null; return parseFloat(s); };
+function stateOf(t) {
+  const s = fold(t).replace(/\(.*?\)/g, '').replace(/\bat[- ]?(large|lg\.?)\b/g, '').trim();
+  const dm = s.match(/^(maine|nebraska)(?:'s)?\s*[-–]?\s*(\d)/) || s.match(/^(me|ne)\s*[-–]\s*0?(\d)(?!\d)/);
+  if (dm) return {st:dm[1].startsWith('m') ? 'ME' : 'NE', dist:+dm[2]};
+  const k = nameIdx()[s.replace(/[.,]$/, '')]; return k ? {st:k} : null;
+}
+function grid(table) {
+  const rows = [...table.rows], G = [];
+  rows.forEach((tr, r) => { G[r] = G[r] || []; let c = 0;
+    [...tr.cells].forEach(td => { while (G[r][c]) c++; const cs = +td.colSpan || 1, rs = +td.rowSpan || 1;
+      for (let i = 0; i < rs; i++) for (let j = 0; j < cs; j++) { G[r + i] = G[r + i] || []; G[r + i][c + j] = {td, top:i === 0 && j === 0, th:td.tagName === 'TH', cs}; } c += cs; }); });
+  return G;
+}
+/* parse one election article (HTML from the parse API) against the page's candidates */
+function parseArticle(html, d) {
+  const doc = new DOMParser().parseFromString(html, 'text/html'), out = {cands:{}, states:{}, dists:{}};
+  const cs = d.candidates || [];
+  const matchCand = t => { const f = fold(t); return cs.find(c => { const sn = fold(WS.usMap.surname(c)); return sn && new RegExp('(^|[^a-z])' + sn.replace(/[^a-z]/g, '.') + '([^a-z]|$)').test(f); }); };
+  // infobox: turnout and portraits
+  const ib = doc.querySelector('table.infobox');
+  if (ib) {
+    [...ib.querySelectorAll('tr')].forEach(tr => { const th = tr.querySelector('th'); if (th && /^Turnout/.test(clean(th.textContent))) { const m = clean(tr.textContent).match(/([\d.]+)%/); if (m) out.turnout = m[1]; } });
+    const trs = [...ib.querySelectorAll('tr')], ni = trs.findIndex(tr => tr.cells[0] && tr.cells[0].tagName === 'TH' && /^(Nominee|Candidate)$/.test(clean(tr.cells[0].textContent)));
+    if (ni > 0) { const names = [...trs[ni].cells].filter(td => td.tagName === 'TD' && clean(td.textContent)); const pics = [...ib.querySelectorAll('td')].filter(td => /border-bottom/.test(td.getAttribute('style') || '') && td.querySelector('img'));
+      names.forEach((td, i) => { const c = matchCand(td.textContent), img = pics[i] && pics[i].querySelector('img'); if (c && img) { let src = img.getAttribute('src') || ''; if (src.startsWith('//')) src = 'https:' + src; src = src.replace(/\/\d+px-/, '/330px-').replace(/\?.*$/, ''); (out.cands[c.id] = out.cands[c.id] || {}).img = src; } }); }
+  }
+  [...doc.querySelectorAll('table')].forEach(t => {
+    const G = grid(t); if (G.length < 5) return;
+    const cap = clean((t.caption || {}).textContent || '');
+    // summary table: candidate, party, home state, count, percentage, EV
+    if (/Electoral results/i.test(cap)) {
+      G.forEach(row => { const first = row[0]; if (!first || first.th) return; const c = matchCand(first.td.textContent); if (!c) return; const vals = row.filter((x, i) => x && x.top && i > 0).map(x => clean(x.td.textContent)); const o = out.cands[c.id] = out.cands[c.id] || {};
+        const cnt = vals.find(v => /^\d{1,3}(,\d{3})+$/.test(v)); const pc = vals.find(v => /%$/.test(v)); if (cnt) o.votes = cnt; if (pc) o.pct = pc.replace('%', ''); });
+      return;
+    }
+    // results by state: first column holds state names
+    const body = G.filter(r => r[0] && !r[0].th || (r[0] && r[0].th && stateOf(r[0].td.textContent)));
+    const hits = body.filter(r => stateOf(r[0].td.textContent)).length; if (hits < 8) return;
+    const firstBody = G.findIndex(r => r[0] && stateOf(r[0].td.textContent));
+    const head = G.slice(0, Math.max(0, firstBody)).filter(r => r.every(x => !x || x.th)).slice(-3);
+    const ncol = Math.max(...G.map(r => r.length)), colInfo = [];
+    for (let c = 0; c < ncol; c++) { const parts = head.map(r => r[c] ? clean(r[c].td.textContent) : ''); const grp = head.map(r => r[c]).find(x => x && x.cs > 1); const gt = grp ? clean(grp.td.textContent) : ''; const sub = parts.filter(x => x && x !== gt); colInfo[c] = {parts, grp:gt, last:sub[sub.length - 1] || ''}; }
+    let evCol = -1, totCol = -1; const cmap = {};
+    colInfo.forEach((ci, c) => {
+      if (ci.grp) { const cand = /^others?$/i.test(ci.grp) ? null : matchCand(ci.grp); if (!cand) return; const L = ci.last.toLowerCase(); const m = cmap[cand.id] = cmap[cand.id] || {};
+        if (/^(votes|#|count|no\.?)$/.test(L) && m.v == null) m.v = c; else if (/%/.test(L) && m.p == null) m.p = c; else if (/^(ev|electoral|electors|e\.v\.|elec)/.test(L) && m.e == null) m.e = c; return; }
+      const txt = ci.parts.join(' ').toLowerCase();
+      if (evCol < 0 && c > 0 && /electoral|^ev\b|\bev$/.test(txt) && !/method/.test(txt)) evCol = c;
+      if (/^total/.test(txt) && totCol < 0) totCol = c;
+    });
+    if (!Object.keys(cmap).length) return;
+    const tabState = {}, tabDist = {}; let filled = 0;
+    body.forEach(r => { const so = stateOf(r[0].td.textContent); if (!so) return;
+      const val = c => c != null && c >= 0 && r[c] ? numOf(r[c].td.textContent) : null;
+      const rec = {votes:{}, evs:{}}; Object.entries(cmap).forEach(([id, m]) => { const v = val(m.v), e = val(m.e); if (v != null) rec.votes[id] = v; if (e != null) rec.evs[id] = e; });
+      const ev = val(evCol), tot = val(totCol); if (ev != null) rec.ev = ev; if (tot != null) rec.total = tot;
+      if (Object.keys(rec.votes).length || Object.keys(rec.evs).length) filled++;
+      if (so.dist) (tabDist[so.st] = tabDist[so.st] || {})[so.dist] = rec; else if (!tabState[so.st]) tabState[so.st] = rec;
+    });
+    if (filled > (out._best || 0)) { out._best = filled; out.states = tabState; out.dists = tabDist; }
+  });
+  return out;
+}
+function applyImport(d, R) {
+  let n = 0; const cs = d.candidates || [];
+  if (R.turnout && !d.turnout) d.turnout = R.turnout;
+  Object.entries(R.cands).forEach(([id, o]) => { const c = cs.find(x => x.id === id); if (!c) return; if (o.votes) c.votes = o.votes; if (o.pct) c.pct = String(+(+o.pct).toFixed(1)); if (o.img && (!c.img || /^wp:/.test(c.img))) c.img = o.img; });
+  Object.entries(R.states).forEach(([k, rec]) => {
+    const s = d.map.states[k]; if (!s || s.nv) return; n++;
+    if (Object.keys(rec.votes).length) { s.votes = Object.fromEntries(Object.entries(rec.votes).map(([a, b]) => [a, String(b)])); }
+    if (rec.total != null) s.total = String(rec.total);
+    const evs = Object.entries(rec.evs).filter(([, v]) => v > 0), sum = evs.reduce((a, [, v]) => a + v, 0);
+    if (s.split && s.dist) { if (evs.length) s.w = evs.sort((a, b) => b[1] - a[1])[0][0]; }
+    else if (evs.length === 1 && !s.faithless) { s.w = evs[0][0]; delete s.alloc; if (sum && !rec.ev) s.ev = sum; }
+    else if (evs.length > 1) { s.alloc = Object.fromEntries(evs); s.w = evs.sort((a, b) => b[1] - a[1])[0][0]; }
+    if (rec.ev && !s.split && !s.faithless && !(evs.length > 1 && sum < rec.ev)) s.ev = rec.ev;
+  });
+  Object.entries(R.dists).forEach(([k, ds]) => { const s = d.map.states[k]; if (!s || !s.split || !s.dist) return; Object.entries(ds).forEach(([i, rec]) => { const x = s.dist[i - 1]; if (!x) return; const e = Object.entries(rec.evs).find(([, v]) => v > 0); if (e) x.w = e[0]; if (Object.keys(rec.votes).length) x.votes = Object.fromEntries(Object.entries(rec.votes).map(([a, b]) => [a, String(b)])); }); });
+  return n;
+}
+async function fetchArticle(label) {
+  const j = await WS.wiki.q(WS.wiki.api, {action:'parse', page:WS_US.electionTitle(label), prop:'text', formatversion:'2', redirects:'1'});
+  return (j.parse || {}).text || '';
+}
+WS.usImport = async (all) => {
+  const u = ui(), d0 = u.page().data, list = all ? YEARS() : [curYear(d0)], got = {};
+  let done = 0, fail = [];
+  u.toast(all ? `Fetching ${list.length} elections from Wikipedia…` : 'Fetching from Wikipedia…', 2500);
+  for (const label of list) {
+    try { got[label] = await fetchArticle(label); } catch (e) { fail.push(label); }
+    done++; if (all && done % 10 === 0) u.toast(`Fetched ${done} of ${list.length}…`, 1800);
+  }
+  let filled = 0;
+  u.commit(p => {
+    const d = p.data, arch = d.archive = d.archive || {};
+    Object.entries(got).forEach(([label, html]) => {
+      let target = label === curYear(d) ? d : (arch[label] = arch[label] || WS_US.buildElection(label));
+      try { filled += applyImport(target, parseArticle(html, target)); } catch (e) { fail.push(label); }
+    });
+  });
+  u.toast(`Filled ${filled} state results from Wikipedia${fail.length ? ` · could not read ${fail.join(', ')}` : ''}`, 4500);
+};
+/* census populations by state (List of U.S. states by historical population), cached on this device */
+WS.usPop = null;
+(async () => { try { WS.usPop = await WS.store.get('kv', 'uspop') || null; } catch (e) {} })();
+WS.usImportPop = async () => {
+  const u = ui();
+  try {
+    u.toast('Fetching census populations from Wikipedia…', 2500);
+    const j = await WS.wiki.q(WS.wiki.api, {action:'parse', page:'List of U.S. states by historical population', prop:'text', formatversion:'2', redirects:'1'});
+    const doc = new DOMParser().parseFromString((j.parse || {}).text || '', 'text/html'), pop = {};
+    [...doc.querySelectorAll('table')].forEach(t => { const G = grid(t); const head = G.find(r => r.filter(x => x && /^(1[789]\d0|20[0-2]0)$/.test(clean(x.td.textContent))).length >= 2); if (!head) return;
+      const years = head.map(x => x && /^(1[789]\d0|20[0-2]0)$/.test(clean(x.td.textContent)) ? +clean(x.td.textContent) : null);
+      G.forEach(r => { const so = r[0] && stateOf(r[0].td.textContent); if (!so || so.dist) return; years.forEach((y, c) => { if (!y || !r[c]) return; const n = numOf(r[c].td.textContent); if (n != null && n > 0) (pop[so.st] = pop[so.st] || {})[y] = n; }); }); });
+    if (!Object.keys(pop).length) throw new Error('No population table found');
+    WS.usPop = pop; await WS.store.put('kv', 'uspop', pop);
+    u.toast(`Census populations loaded for ${Object.keys(pop).length} states`); WS.renderAll && WS.renderAll();
+  } catch (e) { u.toast('Could not load populations: ' + e.message, 4000); }
+};
+const censusFor = (k, y) => { const P = WS.usPop && WS.usPop[k]; if (!P) return null; const yrs = Object.keys(P).map(Number).filter(c => c <= y).sort((a, b) => b - a); return yrs.length ? {n:P[yrs[0]], y:yrs[0]} : null; };
+
+function resultsTable(ctx, d) {
+  const cs = d.candidates || [], byId = Object.fromEntries(cs.map(c => [c.id, Object.assign({}, c, {party:PTY(c).party, color:PTY(c).color})]));
+  const T = WS.usMap.tally(mapView(d)), S = d.map.states || {}, y = parseInt(curYear(d), 10);
+  const order = cs.slice().sort((a, b) => (T.ev[b.id] - T.ev[a.id]) || ((U.num(b.pct) || 0) - (U.num(a.pct) || 0)));
+  const last = s => U.text(s || '').trim().split(/\s+/).pop();
+  const head1 = `<tr><th rowspan="2">State or<br>district</th><th rowspan="2"><abbr title="Electoral votes">EV</abbr></th>${order.map(c => `<th colspan="3">${esc(last(c.name))}${c.mate ? '/' + esc(last(c.mate)) : ''}<br>${esc(ctx.pname(PTY(c).party))}</th>`).join('')}<th rowspan="2">Total<br>votes</th><th rowspan="2">Population<br><span class="nobold">(census)</span></th></tr>`;
+  const head2 = `<tr>${order.map(() => '<th>Votes</th><th>%</th><th><abbr title="Electoral votes">EV</abbr></th>').join('')}</tr>`;
+  const sum = {v:{}, e:{}, tot:0, ev:0};
+  const keys = Object.keys(S).sort((a, b) => (WS_US.states[a] || {name:a}).name.localeCompare((WS_US.states[b] || {name:b}).name));
+  const rows = keys.map(k => {
+    const s = S[k], nm = (WS_US.states[k] || {}).name || k, base = `data.map.states.${k}`;
+    const pop = s.pop ? {n:U.num(s.pop), y:s.popYear || ''} : censusFor(k, y);
+    const popCell = `<td class="usr-n">${H.e(base + '.pop', s.pop || '', {fmt:'int', html:pop && pop.n ? U.fmtInt(pop.n) + (pop.y ? ` <small>(${pop.y})</small>` : '') : '', ph:'–'})}</td>`;
+    if (s.nv) return `<tr><th class="usr-st">${esc(nm)}</th><td>${U.num(s.ev) || ''}</td><td colspan="${order.length * 3 + 1}" class="usr-nv"><i>Did not vote</i></td>${popCell}</tr>`;
+    const a = WS.usMap.stateAlloc(s, byId).out, votes = s.votes || {};
+    const vsum = order.reduce((t, c) => t + (U.num(votes[c.id]) || 0), 0), tot = U.num(s.total) || vsum;
+    sum.ev += U.num(s.ev) || 0; sum.tot += tot || 0;
+    const cells = order.map(c => { const v = U.num(votes[c.id]), e = a[c.id] || 0, win = s.w === c.id;
+      sum.v[c.id] = (sum.v[c.id] || 0) + (v || 0); sum.e[c.id] = (sum.e[c.id] || 0) + e;
+      const bg = win ? ` style="background:${WS.usMap.lighten(WS.usMap.candColor(ctx, byId[c.id]), .55)}"` : '';
+      return `<td class="usr-n"${bg}>${H.e(`${base}.votes.${c.id}`, votes[c.id] || '', {fmt:'int', html:v != null ? U.fmtInt(v) : '', ph:'–'})}</td><td class="usr-n"${bg}>${v != null && tot ? (v / tot * 100).toFixed(2) + '%' : ''}</td><td${bg}>${e || (win || v != null ? '–' : '')}</td>`; }).join('');
+    return `<tr><th class="usr-st"><a href="https://en.wikipedia.org/wiki/${esc(y >= 1900 ? `${curYear(d).replace(/ /g, '_')}_United_States_presidential_election_in_${(WS_US.states[k] || {}).article || k}` : (WS_US.states[k] || {}).article || k)}">${esc(nm)}</a>${s.split ? '<sup>†</sup>' : ''}</th><td>${U.num(s.ev) || 0}</td>${cells}<td class="usr-n">${H.auto(base + '.total', vsum ? U.fmtInt(vsum) : '', s.total ? U.fmtInt(U.num(s.total)) : '', s.total ? U.fmtInt(U.num(s.total)) : (vsum ? U.fmtInt(vsum) : ''))}</td>${popCell}</tr>`
+      + (s.split && s.dist ? s.dist.map((x, i) => `<tr class="usr-dist"><th class="usr-st">${esc(WS.usMap.distLabel(k, i))}</th><td>1</td>${order.map(c => `<td class="usr-n">${x.votes && x.votes[c.id] ? U.fmtInt(U.num(x.votes[c.id])) : ''}</td><td></td><td>${x.w === c.id ? '1' : ''}</td>`).join('')}<td></td><td></td></tr>`).join('') : '');
+  }).join('');
+  const totRow = `<tr class="usr-tot"><th>Total</th><th>${sum.ev}</th>${order.map(c => `<th class="usr-n">${sum.v[c.id] ? U.fmtInt(sum.v[c.id]) : ''}</th><th class="usr-n">${sum.v[c.id] && sum.tot ? (sum.v[c.id] / sum.tot * 100).toFixed(2) + '%' : ''}</th><th>${T.ev[c.id] || 0}</th>`).join('')}<th class="usr-n">${sum.tot ? U.fmtInt(sum.tot) : ''}</th><th></th></tr>`;
+  const tools = `<div class="usr-tools ws-edit-only"><button type="button" class="ws-btn" data-usimport="one">Fill ${esc(curYear(d))} from Wikipedia</button><button type="button" class="ws-btn" data-usimport="all">Fill every year from Wikipedia</button><button type="button" class="ws-btn" data-uspop>Load census populations</button><span class="ws-note">Popular votes, totals and electoral votes by state come from each election’s Wikipedia article.</span></div>`;
+  return `<div class="usres" data-export="table"><h2 class="usr-h">Results by state</h2>${tools}<div class="usr-scroll"><table class="wikitable usr-table"><tbody>${head1}${head2}${rows}${totRow}</tbody></table></div></div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-usimport]'); if (b) { e.preventDefault(); return WS.usImport(b.dataset.usimport === 'all'); }
+  if (e.target.closest('[data-uspop]')) { e.preventDefault(); return WS.usImportPop(); }
+});
+document.addEventListener('change', e => { const s = e.target.closest('[data-usyear]'); if (s && s.value) WS.usSwitchYear(s.value); });
+WS.usTest = {parseArticle, applyImport};
 
 /* candidate menu */
 WS.usCandMenu = (path, anchor) => {

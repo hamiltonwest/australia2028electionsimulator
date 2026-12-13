@@ -780,3 +780,18 @@ body.ws-editing .ib-coll .ib-collb{display:block}
 .ws-prest td.pm-bar{width:8px;min-width:8px;padding:0!important}
 .ib-seal .ib-sw-a{display:block;margin:2px auto}
 .ib-seal .ib-sealsw:has(input[value="both"]:checked) .ib-sw-a{display:inline-block}
+/* US: election year picker and results by state */
+.usyear{margin:0 0 8px;font-size:13px}
+.usyear select{font:inherit;min-height:30px;padding:2px 6px;margin-left:6px}
+.usres{clear:both;padding-top:12px}
+.usres .usr-h{font-family:'Linux Libertine','Georgia','Times',serif;font-weight:normal;font-size:1.5em;border-bottom:1px solid #a2a9b1;margin:0 0 .5em;padding-bottom:2px}
+.usr-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px;font-size:13px}
+.usr-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.usr-table{font-size:12.5px;text-align:center;white-space:nowrap}
+.usr-table th,.usr-table td{padding:2px 5px!important;vertical-align:middle}
+.usr-table .usr-st{text-align:left;font-weight:normal;background:#f8f9fa}
+.usr-table .usr-n{text-align:right}
+.usr-table .usr-nv{color:#54595d;background:#eaecf0}
+.usr-table .usr-dist th{padding-left:14px!important;font-size:95%}
+.usr-table .usr-tot th{background:#eaecf0}
+.usr-table small{color:#54595d}
