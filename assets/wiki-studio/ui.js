@@ -901,7 +901,7 @@ function pmCellMenu(spec, anchor) {
   if (col === 'seats') acts.push(['Edit seats…', () => seatsEditor(`${P}.${i}.seats`, anchor)], ['Remove seats', () => setPath(`${P}.${i}.seats`, null)]);
   if (col === 'monarch' && L[i].monImg != null) acts.push(['Restore monarch portrait', () => setPath(`${P}.${i}.monImg`,null)]);
   if (col === 'monarch' && L[i].monOv) acts.push(['↺ Auto monarch', () => setPath(`${P}.${i}.monOv`, '')]);
-  if (col === 'party' && S.page.data && S.page.data.showAllies) {
+  if (col === 'party' && S.page.type === 'pmlist' && WS.curCountry === 'US') {
     const cur = (L[i].party && L[i].party.allies) || [], c0 = ctx();
     acts.push(['＋ Add allied party…', () => allyPicker(P, i, last, anchor)]);
     cur.forEach(k => acts.push(['✕ Remove ally: ' + (c0.pname(k) || k), () => commit(pg => { for (let q = i; q <= last; q++) { const pa = U.get(pg, `${P}.${q}.party`); if (pa && pa.allies) pa.allies = pa.allies.filter(x => x !== k); } })]));

@@ -459,5 +459,5 @@ test('United States: president list term dates can be shown as election day or y
 
 test('alt history: electoral alliances render under the party and in the wikitext', () => {
   const src = require('fs').readFileSync(__dirname + '/templates-pm.js', 'utf8');
-  assert.ok(/function alliesHtml/.test(src) && /function alliesWiki/.test(src) && /data\.showAllies/.test(src));
+  assert.ok(/function alliesHtml/.test(src) && /function alliesWiki/.test(src));
 });

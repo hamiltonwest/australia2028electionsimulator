@@ -377,7 +377,7 @@ function renderPres(page, ctx) {
     d.vpSeeded = 1;
   }
   WS.also = {};
-  const o = {flags:d.showFlags !== false, icons:d.showIcons !== false, deputy:true, seats:false, monarch:false, us:true, allies:!!d.showAllies};
+  const o = {flags:d.showFlags !== false, icons:d.showIcons !== false, deputy:true, seats:false, monarch:false, us:true, allies:true};
   const across = Object.assign({}, d.mergeAcross || {});
   o.terms = termDates(d.lines || [], d.termMode);
   const L = d.lines || [], cols = presColumns(), sp = spans(L, cols, across);
@@ -397,7 +397,7 @@ function presTools(d, across) {
   const layout = d.compact ? '' : `<button type="button" class="ws-btn" data-pm-add-line aria-pressed="false">＋ Add line</button>
     <label title="Snap to nearby lines"><input type="checkbox" data-pm-snap checked> Snap</label>
     <span class="ws-note" data-pm-hint>Drag a cell’s bottom edge to move it. Hold Alt for free placement.</span>`;
-  const display = [cb('data.compact', d.compact, 'Card view'), cb('data.showFlags', d.showFlags !== false, 'State flags'), cb('data.showIcons', d.showIcons !== false, 'Party icons'), cb('data.showAllies', !!d.showAllies, 'Electoral alliances (alt history)'), cb('data.stickyHead', !!d.stickyHead, 'Sticky header')].join('');
+  const display = [cb('data.compact', d.compact, 'Card view'), cb('data.showFlags', d.showFlags !== false, 'State flags'), cb('data.showIcons', d.showIcons !== false, 'Party icons'), cb('data.stickyHead', !!d.stickyHead, 'Sticky header')].join('');
   const termSel = `<label class="pm-termmode">Term dates <select data-set="data.termMode">${TERM_MODES.map(([v, l]) => `<option value="${v}"${(d.termMode || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
   const merge = Object.entries({party:'Party', election:'Election', dep:'Vice President', depParty:'VP party'}).map(([k, label]) => cb('data.mergeAcross.' + k, !!across[k], label)).join('');
   return `<div class="ws-pm-tools ws-edit-only"><div class="pm-layout">${layout}
