@@ -61,6 +61,24 @@ function freshData(ctx, irl) {
 
 const homeState = name => { const n = U.text(name || '').trim().toLowerCase().replace(/^washington,? d\.?c\.?$/, 'district of columbia'); return n ? Object.values(WS.statesFor ? WS.statesFor() : {}).find(s => s.name.toLowerCase() === n) : null; };
 const sflag = name => { const s = homeState(name); return s && s.flag ? `<img class="pmflag usflag" src="${esc(s.flag)}" alt="" loading="lazy"> ` : ''; };
+
+/* Previous role / running mate details: seeded from us-roles.js (by election label and candidate order), overridable */
+const ordinal = n => { n = +n; const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+const nameKey = s => { const w = U.text(String(s || '').replace(/&nbsp;/g, ' ')).replace(/[^A-Za-z ]/g, ' ').toLowerCase().split(/\s+/).filter(x => x && !/^(jr|sr|ii|iii|i)$/.test(x)); return w.length ? w[0] + ' ' + w[w.length - 1] : ''; };
+let PRESIDX = null;
+function presIndex() {
+  if (PRESIDX) return PRESIDX; PRESIDX = new Map();
+  ((window.WS_US && WS_US.presLines) || []).forEach(l => { const k = nameKey(l.pm && l.pm.name), y = parseInt((String(l.start).match(/\d{4}/) || [])[0], 10); if (k && !PRESIDX.has(k)) PRESIDX.set(k, {no:parseInt(l.pm.no, 10), y}); });
+  return PRESIDX;
+}
+function roleSeed(d, c, field) {
+  const row = (((window.WS_US && WS_US.roles) || {})[curYear(d)] || [])[(parseInt(String(c.id).replace(/^c/, ''), 10) || 0) - 1];
+  const v = row && row[field === 'role' ? 0 : field === 'mateRole' ? 1 : 2];
+  if (v) return v;
+  if (field === 'role') { const p = presIndex().get(nameKey(c.name)), y = parseInt(curYear(d), 10); if (p && p.y < y) return ordinal(p.no) + ' President'; }
+  return '';
+}
+const roleLine = (path, auto, ov, c) => (auto || ov || S_EDIT()) ? `<div class="us-role">${H.auto(path, auto, ov)}</div>` : '';
 const linkOr = (path, v, art, ph) => art && !S_EDIT() ? wl(U.safeHTML(v), art) : H.e(path, v, {ph});
 
 function capAuto(ctx, d, T) {
@@ -101,12 +119,12 @@ function presRender(page, ctx) {
     return (gi ? '<tr><td colspan="3"><hr></td></tr>' : '')
       + `<tr><td style="width:27%"></td>${cols.map(() => '<td style="width:36.5%"></td>').join('')}</tr>`
       + `<tr><td></td>${cols.map(i => i < 0 ? '<td></td>' : `<td class="wpic" style="border-bottom:6px solid ${esc(ctx.pcol(PTY(cs[i]).party, PTY(cs[i]).color))}"${H.L('data.candidates', i, 'x')}><div class="portrait">${H.img(`data.candidates.${i}.img`, cs[i].img, {q:cs[i].name, alt:cs[i].name})}</div>${H.menu('uscand', `data.candidates.${i}`)}</td>`).join('')}</tr>`
-      + Rw('Nominee', (c, cp, i) => `<span data-pol="${cp}">${B(won(i), linkOr(cp + '.name', c.name, c.link, 'Name'))}</span>`)
+      + Rw('Nominee', (c, cp, i) => roleLine(cp + '.role', roleSeed(d, c, 'role'), c.role) + `<span data-pol="${cp}">${B(won(i), linkOr(cp + '.name', c.name, c.link, 'Name'))}</span>`)
       + Rw('Party', (c, cp) => { const p = PTY(c), P = ctx.party(p.party) || {}; return `<span data-party="${cp}.pty">${wl(esc(ctx.pname(p.party)), P.article || ctx.pname(p.party))}${pico(ctx, p.party)}</span>`; })
       + Rw('Home&nbsp;state', (c, cp) => sflag(c.home) + linkOr(cp + '.home', c.home, c.homeLink || (c.home ? U.text(c.home).replace(/ /g, '_') : ''), 'Home state'))
-      + Rw('Running&nbsp;mate', (c, cp, i) => B(won(i), linkOr(cp + '.mate', c.mate, c.mateLink || (c.mate ? U.text(c.mate).replace(/ /g, '_') : ''), 'Running mate')))
+      + Rw('Running&nbsp;mate', (c, cp, i) => roleLine(cp + '.mateRole', roleSeed(d, c, 'mateRole'), c.mateRole) + B(won(i), linkOr(cp + '.mate', c.mate, c.mateLink || (c.mate ? U.text(c.mate).replace(/ /g, '_') : ''), 'Running mate')))
       + (d.showMateParty ? Rw('Running mate<br>party', (c, cp) => { const p = c.matePty || PTY(c), P = ctx.party(p.party) || {}; return `<span data-party="${cp}.matePty">${wl(esc(ctx.pname(p.party)), P.article || ctx.pname(p.party))}${pico(ctx, p.party)}</span>`; }) : '')
-      + (d.showMateHome ? Rw('Running mate<br>home state', (c, cp) => { const s = homeState(c.mateHome); return sflag(c.mateHome) + linkOr(cp + '.mateHome', c.mateHome, s ? s.article : '', 'Home state'); }) : '')
+      + (d.showMateHome ? Rw('Running mate<br>home state', (c, cp) => { const mh = c.mateHome != null && c.mateHome !== '' ? c.mateHome : roleSeed(d, c, 'mateHome'), s = homeState(mh); return sflag(mh) + (S_EDIT() ? H.auto(cp + '.mateHome', roleSeed(d, c, 'mateHome'), c.mateHome) : (s ? wl(esc(mh), s.article) : esc(mh))); }) : '')
       + Rw('Electoral&nbsp;vote', (c, cp, i) => B(won(i), H.auto(cp + '.evOv', String(T.ev[c.id] || 0), c.evOv)))
       + Rw('States&nbsp;carried', (c, cp, i) => B(won(i), H.auto(cp + '.carriedOv', carriedText(c, T), c.carriedOv, c.carriedOv ? U.safeHTML(c.carriedOv) : carriedHTML(c, T))))
       + Rw('Popular&nbsp;vote', (c, cp, i) => B(won(i), H.e(cp + '.votes', c.votes, {fmt:'int', html:fmtInt(c.votes), ph:'–'})))
