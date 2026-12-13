@@ -221,7 +221,7 @@ function presColumns() {
     {id:'pm', across:false, key:L => L.pmk, cells:['no', 'pic', 'name', 'term']},
     {id:'party', key:L => JSON.stringify(L.party), cells:['pbar', 'party']},
     {id:'election', key:L => L.election, cells:['election']},
-    {id:'dep', key:L => L.depStatus === 'normal' && L.dep ? JSON.stringify(L.dep) : 'v|' + (L.vacText || ''), cells:['dname']}
+    {id:'dep', key:L => L.depStatus === 'normal' && L.dep ? JSON.stringify(L.dep) : 'v|' + (L.vacText || ''), cells:['dpic', 'dname']}
   ];
 }
 function presState(b, p, flags) {
@@ -249,27 +249,34 @@ function presCell(id, ln, i, n, rs, ctx, o) {
     case 'election': { const b = reg(i, n, 'election'); return `<td${rs}>${ln.election || S_EDIT() ? H.e(b, ln.election, {ph:'–'}) : '<span style="color:gray">–</span>'}${menu('election')}</td>`; }
     case 'dep': {
       ['dep', 'depStatus', 'vacText'].forEach(f => reg(i, n, f));
-      const body = ln.depStatus === 'normal' && ln.dep ? `<span data-pol="${PREFIX}.${i}.dep">${H.e(`${PREFIX}.${i}.dep.name`, ln.dep.name, {ph:'Vice President'})}</span>` : `<i>${H.e(`${PREFIX}.${i}.vacText`, ln.vacText || 'Vacant', {ph:'Vacant'})}</i>`;
-      return `<td${rs} class="pm-vp">${body}${menu('dep')}</td>`;
+      if (!(ln.depStatus === 'normal' && ln.dep)) return `<td${rs} colspan="2" class="pm-vp"><i>${H.e(`${PREFIX}.${i}.vacText`, ln.vacText || 'Vacant', {ph:'Vacant'})}</i>${menu('dep')}</td>`;
+      const vb = `${PREFIX}.${i}.dep`, x = ln.dep, vname = U.text(x.name || '');
+      return `<td${rs} class="pm-pic pm-vpic"><span class="mw-default-size">${H.img(vb + '.img', x.img || '', {q:vname, alt:vname})}</span></td>`
+        + `<td${rs} class="pm-vp"><span data-pol="${vb}">${H.e(vb + '.name', x.name, {ph:'Vice President'})}</span>${x.life || S_EDIT() ? `<br>(${H.e(vb + '.life', x.life || '', {ph:'b. 19xx'})})` : ''}${menu('dep')}</td>`;
     }
   }
   return '';
 }
 function renderPres(page, ctx) {
   const d = page.data;
+  if (!d.vpSeeded && window.WS_US && WS_US.presLines) {
+    const byName = {}; WS_US.presLines.forEach(l => { if (l.dep) byName[U.text(l.dep.name)] = l.dep; });
+    (d.lines || []).forEach(l => { const z = l.dep && byName[U.text(l.dep.name)]; if (!z) return; if (!l.dep.img && z.img) l.dep.img = z.img; if (!l.dep.life && z.life) l.dep.life = z.life; });
+    d.vpSeeded = 1;
+  }
   WS.also = {};
   const o = {flags:d.showFlags !== false, icons:d.showIcons !== false, deputy:true, seats:false, monarch:false};
   const across = Object.assign({}, d.mergeAcross || {});
   const L = d.lines || [], cols = presColumns(), sp = spans(L, cols, across);
   if (d.compact) return presTools(d, across) + cards(page, ctx, o, 'Vice President');
-  const head = `<tr><th scope="col"><abbr title="Number">No.</abbr></th><th scope="col">Portrait</th><th scope="col">Name<br>(birth–death)</th><th scope="col">Term</th><th scope="col" colspan="2">Party</th><th scope="col">Election</th><th scope="col">Vice President</th></tr>`;
+  const head = `<tr><th scope="col"><abbr title="Number">No.</abbr></th><th scope="col">Portrait</th><th scope="col">Name<br>(birth–death)</th><th scope="col">Term</th><th scope="col" colspan="2">Party</th><th scope="col">Election</th><th scope="col">Portrait</th><th scope="col">Vice President<br>(birth–death)</th></tr>`;
   let body = '';
   L.forEach((ln, i) => {
     let tr = '';
     cols.forEach(c => { const n = sp[c.id][i]; if (!n) return; tr += cellLayout(presCell(c.id, ln, i, n, ` data-pm-col="${c.id}" rowspan="${n}"`, ctx, o), c, ln, i); });
     body += `<tr class="pm-line" data-line="${i}">${tr}</tr>`;
   });
-  body += `<tr class="ws-edit-only"><td colspan="8" class="pm-addrow">${H.add(PREFIX, 'pmline', 'President')}</td></tr>`;
+  body += `<tr class="ws-edit-only"><td colspan="9" class="pm-addrow">${H.add(PREFIX, 'pmline', 'President')}</td></tr>`;
   return presTools(d, across) + `<div class="ws-pm-scroll pmlist pmlist-us${d.stickyHead ? ' pm-sticky-head' : ''}"><table class="wikitable ws-pmt ws-prest" data-export="table"><tbody>${head}${body}</tbody></table></div>`;
 }
 function presTools(d, across) {
@@ -290,14 +297,14 @@ function presWikitext(page, ctx) {
   const d = page.data, L = d.lines || [], cols = presColumns(), sp = spans(L, cols, d.mergeAcross || {}), W = WS.wtx.v;
   const R = n => n > 1 ? `rowspan="${n}" | ` : '';
   const file = ref => { const f = WS.wtx.img(ref); return f ? `[[File:${f}|upright=0.5]]` : ''; };
-  let s = '{| class="wikitable sortable sticky-header" style="text-align:center;margin:0 auto;"\n! scope="col" | <abbr title="Number">No.</abbr>\n! scope="col" class="unsortable" | Portrait\n! scope="col" | Name<br />(birth–death)\n! scope="col" class="unsortable" | Term\n! scope="col" colspan="2" | Party\n! scope="col" class="unsortable" | Election\n! scope="col" class="unsortable" | Vice President\n';
+  let s = '{| class="wikitable sortable sticky-header" style="text-align:center;margin:0 auto;"\n! scope="col" | <abbr title="Number">No.</abbr>\n! scope="col" class="unsortable" | Portrait\n! scope="col" | Name<br />(birth–death)\n! scope="col" class="unsortable" | Term\n! scope="col" colspan="2" | Party\n! scope="col" class="unsortable" | Election\n! scope="col" class="unsortable" | Portrait\n! scope="col" | Vice President<br />(birth–death)\n';
   L.forEach((ln, i) => {
     s += '|-\n';
     cols.forEach(c => { const n = sp[c.id][i]; if (!n) return; const r = R(n), p = ln.pm || {};
       if (c.id === 'pm') s += `! scope="row" ${r}${W(p.no)}\n| ${r}${file(p.img)}\n| ${r}'''[[${p.link ? p.link.replace(/_/g, ' ') + '|' : ''}${W(p.name)}]]'''<br />(${W(p.life)})${p.note ? '<br />' + W(p.note) : ''}\n| ${r}{{nowrap|${W(ln.start)}}}<br />–<br />{{nowrap|${W(ln.end) || 'Incumbent'}}}\n`;
       if (c.id === 'party') s += `| ${r}style="background-color:${(ln.party || {}).color || ctx.pcol((ln.party || {}).party)}" |\n| ${r}${partyWiki((ln.party || {}).html, W)}\n`;
       if (c.id === 'election') s += `| ${r}${ln.election ? partyWiki(ln.election, W) : '{{gray|–}}'}\n`;
-      if (c.id === 'dep') s += `| ${r}${ln.depStatus === 'normal' && ln.dep ? partyWiki(ln.dep.name, W) : `''${W(ln.vacText || 'Vacant')}''`}\n`;
+      if (c.id === 'dep') s += ln.depStatus === 'normal' && ln.dep ? `| ${r}${file(ln.dep.img)}\n| ${r}${partyWiki(ln.dep.name, W)}${ln.dep.life ? `<br />(${W(ln.dep.life)})` : ''}\n` : `| ${r}colspan="2" | ''${W(ln.vacText || 'Vacant')}''\n`;
     });
   });
   return s + '|}';

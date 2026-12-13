@@ -402,3 +402,13 @@ test('United States: census populations 1790–2020 for every state', () => {
   assert.equal(US.census.NY[1790], 340120);
   assert.ok(!US.census.OK[1890] || US.census.OK[1890] < 300000);
 });
+
+test('United States: every vice president in the list has a portrait and birth–death years; elections have total votes', () => {
+  const w = {WS:{util:{}}}; w.window = w; const ctx = vm.createContext(w);
+  vm.runInContext(read('assets/wiki-studio/us-data.js'), ctx); w.WS_US = w.window.WS_US;
+  vm.runInContext(read('assets/wiki-studio/us-elections.js'), ctx);
+  const US = w.WS_US;
+  US.presLines.filter(l => l.dep).forEach(l => { assert.match(l.dep.img, /^https:\/\/upload\.wikimedia\.org\//, l.dep.name); assert.match(l.dep.life, /^(\d{4}–\d{4}|b\. \d{4})$/, l.dep.name); });
+  US.electionLabels.filter(l => parseInt(l, 10) >= 1824).forEach(l => assert.ok(+String(US.buildElection(l).totalVotes).replace(/,/g, '') > 0, l));
+  assert.equal(US.buildElection('2024').totalVotes, US.e2024.totalVotes);
+});

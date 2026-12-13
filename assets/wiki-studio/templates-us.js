@@ -73,12 +73,13 @@ function presRender(page, ctx) {
   const d = page.data;
   (d.candidates || []).forEach(toPty);
   d.map = d.map || {visible:true, states:{}, faithless:{}};
-  if ((d.votesSeeded || 0) < 2) { const y = d.year || '2024', B = y === '2024' ? WS_US.e2024 : WS_US.buildElection(y);
+  if ((d.votesSeeded || 0) < 3) { const y = d.year || '2024', B = y === '2024' ? WS_US.e2024 : WS_US.buildElection(y);
     if (B) { const seed = B.map.states;
       Object.entries(d.map.states || {}).forEach(([k, st]) => { const z = seed[k]; if (!z) return; if (!st.votes && z.votes) st.votes = U.clone(z.votes); if (!st.total && z.total) st.total = z.total; if (st.dist && z.dist) st.dist.forEach((x, i) => { if (!x.votes && z.dist[i] && z.dist[i].votes) x.votes = U.clone(z.dist[i].votes); }); });
+      if (!d.totalVotes && B.totalVotes) d.totalVotes = B.totalVotes;
       if (y !== '2024') { if (!d.turnout && B.turnout) d.turnout = B.turnout;
         (d.candidates || []).forEach(c => { const b = (B.candidates || []).find(x => x.name === c.name); if (!b) return; if (!c.votes && b.votes) c.votes = b.votes; if ((!c.img || /^wp:/.test(c.img)) && b.img && !/^wp:/.test(b.img)) c.img = b.img; }); } }
-    d.votesSeeded = 2; }
+    d.votesSeeded = 3; }
   const T = WS.usMap.tally(mapView(d));
   const cs = d.candidates || [];
   const order = cs.map((c, i) => i);

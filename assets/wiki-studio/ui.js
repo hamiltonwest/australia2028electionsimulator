@@ -405,6 +405,7 @@ function modal(title, body, o = {}) {
   const b = el('div', {class:'ws-pop-b'}); typeof body === 'string' ? b.innerHTML = body : b.appendChild(body); p.appendChild(b);
   p.querySelector('.ws-x').addEventListener('click', closeLayer);
   layer.appendChild(scrim); layer.appendChild(p);
+  if (WS.syncVV) { WS.syncVV(); requestAnimationFrame(WS.syncVV); }
   return b;
 }
 const confirmBox = (title, html, okLabel, danger) => new Promise(res => {
@@ -601,6 +602,7 @@ if (window.visualViewport) {
     r.setProperty('--kb', Math.max(0, innerHeight - v.height - v.offsetTop) + 'px');
   };
   visualViewport.addEventListener('resize', syncVV); visualViewport.addEventListener('scroll', syncVV); syncVV();
+  WS.syncVV = syncVV; window.addEventListener('pageshow', syncVV); window.addEventListener('orientationchange', () => setTimeout(syncVV, 300));
 }
 document.addEventListener('focusin', e => {
   if (!e.target.closest('#ws-layer') || !e.target.matches('input,textarea,select,[contenteditable=true]')) return;

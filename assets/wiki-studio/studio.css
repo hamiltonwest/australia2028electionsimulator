@@ -659,12 +659,14 @@ body.ws-full .ws-pm-scroll{max-height:calc(var(--vvh,100dvh) - 120px);overflow:a
 #ws-fullbar button{min-height:38px;min-width:38px;padding:0 10px;border:1px solid #a2a9b1;background:#fff;border-radius:4px;font-size:14px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 
 /* popups stay inside what is visible, even with the keyboard open */
-.ws-pop{max-height:min(560px,calc(var(--vvh,100vh) - 16px))}
-.ws-pop.ws-sheet{bottom:var(--kb,0px);max-height:min(85vh,calc(var(--vvh,100vh) - 12px))}
-.ws-modal{top:calc(var(--vvt,0px) + var(--vvh,100vh) / 2);max-height:calc(var(--vvh,100vh) - 16px)}
+.ws-pop{max-height:min(560px,max(240px,calc(var(--vvh,100vh) - 16px)))}
+.ws-pop.ws-sheet{bottom:var(--kb,0px);max-height:min(85vh,max(240px,calc(var(--vvh,100vh) - 12px)))}
+/* (a visible height Safari reports wrongly must never squash a dialog to its title bar: keep a floor) */
+.ws-modal{top:calc(var(--vvt,0px) + var(--vvh,100vh) / 2);max-height:min(calc(100dvh - 16px),max(320px,calc(var(--vvh,100vh) - 16px)))}
 @media(max-width:767.98px){
-  .ws-modal.ws-image-dialog{max-height:calc(var(--vvh,100dvh) - 24px)}
+  .ws-modal.ws-image-dialog{max-height:min(calc(100dvh - 24px),max(360px,calc(var(--vvh,100dvh) - 24px)))}
 }
+.ws-image-dialog .ws-pop-b{flex:0 1 auto}
 
 /* Seat cell: everything centred */
 .pmlist td.pm-seats{text-align:center}
