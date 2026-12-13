@@ -18,7 +18,7 @@ const ST_ABBR = {NSW:'NSW', VIC:'Vic', QLD:'Qld', SA:'SA', WA:'WA', TAS:'Tas', A
 const wl = (txt, art) => H.wl(txt, art);
 /* formatted numbers, edited raw (data-fmt) */
 const F = {
-  swing: (v, link) => { const n = U.num(v); if (v === '' || v == null) return ''; if (n == null) return U.safeHTML(v); return `${TRI(n >= 0)} ${Math.abs(n).toFixed(2)} ${link ? wl('pp', 'Percentage point') : 'pp'}`; },
+  swing: (v, link) => { const n = U.num(v); if (v === '' || v == null) return ''; if (n == null) return U.safeHTML(v); const dp = (String(v).split('.')[1] || '').replace(/\D/g, '').length || 2; return `${TRI(n >= 0)} ${Math.abs(n).toFixed(dp)} ${link ? wl('pp', 'Percentage point') : 'pp'}`; },
   change: v => { const n = U.num(v); if (v === '' || v == null) return ''; if (n == null) return U.safeHTML(v); return n > 0 ? `${TRI(1)} ${n}` : n < 0 ? `${TRI(0)} ${-n}` : STEADY; },
   pct: v => { const n = U.num(v); if (v === '' || v == null) return ''; return n == null ? U.safeHTML(v) : `${String(v).replace(/%$/, '')}%`; },
   pct2: v => { const n = U.num(v); if (v === '' || v == null) return ''; return n == null ? U.safeHTML(v) : `${n.toFixed(2)}%`; },
@@ -31,6 +31,29 @@ const B = (on, x) => on ? `<b>${x}</b>` : x;
 const hasMarkup = v => /</.test(String(v || ''));
 const linked = (path, v, o = {}) => hasMarkup(v) ? H.e(path, v, o) : H.e(path, v, Object.assign({fmt:'text', html:v ? `<a class="ws-wl" href="https://en.wikipedia.org/wiki/${encodeURIComponent(U.text(o.article || v).replace(/ /g, '_'))}">${U.safeHTML(v)}</a>` : ''}, o));
 const lastSeats = c => { const m = /^\s*(\d+)\s+seats?/.exec(U.text(c.lastElection)); return m ? +m[1] : null; };
+
+
+/* ---- auto-calculated figures (each can be overridden by typing a value; clear it to go back to auto) ----
+   Percentage = primary votes ÷ total formal votes (when the total is entered)
+   Swing      = percentage − last election's percentage (read from "Last election", e.g. "77 seats, 32.58%")
+   TPP swing  = TPP − last TPP;  by-elections: swing = % − previous %, TCP swing = TCP % − previous TCP %  */
+const lastPct = c => { const m = /(-?\d+(?:\.\d+)?)\s*%/.exec(U.text(c.lastElection)); return m ? +m[1] : null; };
+const fmt2 = n => (Math.round(n * 100) / 100).toFixed(2);
+const pctOf = (d, c, votesKey = 'primaryVotes', pctKey = 'primaryPct') => {
+  const ov = U.num(c[pctKey]); if (c[pctKey] !== '' && c[pctKey] != null && ov != null) return ov;
+  const v = U.num(c[votesKey]), tot = U.num(d.formalVotes); return v != null && tot ? v / tot * 100 : null;
+};
+const autoPct = (d, c, cp, votesKey = 'primaryVotes', pctKey = 'primaryPct', dp = 2) => {
+  const v = U.num(c[votesKey]), tot = U.num(d.formalVotes), auto = v != null && tot ? (v / tot * 100).toFixed(dp) : '';
+  const has = c[pctKey] !== '' && c[pctKey] != null, val = has ? c[pctKey] : auto;
+  return H.auto(cp + '.' + pctKey, auto, c[pctKey], val === '' ? '' : `${String(val).replace(/%$/, '')}%`);
+};
+const autoSwing = (cur, prev, c, cp, key, link, dp = 2) => {
+  const auto = cur != null && prev != null ? (Math.round((cur - prev) * Math.pow(10, dp)) / Math.pow(10, dp)).toFixed(dp) : '';
+  const has = c[key] !== '' && c[key] != null, val = has ? c[key] : auto;
+  return H.auto(cp + '.' + key, auto, c[key], val === '' ? '' : F.swing(val, link));
+};
+const edRow = (label, cell) => ({label:`<span class="ws-edit-only" style="font-weight:normal;font-style:italic">${label}</span>`, edit:true, cell:(c, cp, first) => `<span class="ws-edit-only">${cell(c, cp, first)}</span>`});
 
 /* party icons after the party name, as the sandbox's partyIcons() (Coalition shows Liberal + National) */
 const ICONSET = {coa:['lib', 'nat']};
@@ -54,6 +77,7 @@ function head(page, d, o) {
   else h += `<tr class="ws-edit-only"><td colspan="2" class="wfull"><button type="button" class="ws-add" data-toggle="data.showPolls">+ Opinion polls link</button></td></tr>`;
   h += `<tr><th class="wlab">Registered</th><td class="wdat">${f('data.registered', d.registered, 'int', {ph:'—'})} ${d.registeredSwing ? H.e('data.registeredSwing', d.registeredSwing, {fmt:'int', html:`${TRI(U.num(d.registeredSwing) >= 0)} ${String(d.registeredSwing).replace(/^[-+−]/, '')}%`}) : `<span class="ws-edit-only">${H.e('data.registeredSwing', '', {ph:'± %'})}</span>`}${d.registeredNote || S_EDIT() ? ' ' + H.e('data.registeredNote', d.registeredNote || '', {ph:'(note)'}) : ''}</td></tr>`;
   h += `<tr><th class="wlab">Turnout</th><td class="wdat">${d.turnoutVotes ? f('data.turnoutVotes', d.turnoutVotes, 'int', {ph:'votes cast'}) + ' (' : ''}${f('data.turnout', d.turnout, 'pct', {ph:'%'})}${d.turnoutVotes ? ')' : ''}${!d.turnoutVotes && S_EDIT() ? ` <span class="ws-edit-only">${f('data.turnoutVotes', '', 'int', {ph:'votes cast'})}</span>` : ''}${d.turnoutSwing ? `${d.turnoutVotes ? '<br>' : ' '}(${TRI(U.num(d.turnoutSwing) >= 0)} ${H.e('data.turnoutSwing', d.turnoutSwing, {fmt:'int', html:String(d.turnoutSwing).replace(/^[-+−]/, '')})} ${wl('pp', 'Percentage point')})` : `<span class="ws-edit-only"><br>${H.e('data.turnoutSwing', '', {ph:'turnout swing'})}</span>`}</td></tr>`;
+  h += `<tr class="ws-edit-only"><th class="wlab"><i style="font-weight:normal">Formal votes</i></th><td class="wdat">${f('data.formalVotes', d.formalVotes || '', 'int', {ph:'total, for auto %'})}</td></tr>`;
   return h;
 }
 const S_EDIT = () => document.body.classList.contains('ws-editing');
@@ -73,7 +97,7 @@ function ptab(ctx, d, rows, n, cls, o = {}) {
           const pic = c.img ? `<div class="portrait">${H.img(cp + '.img', c.img, {q:U.text(c.name), alt:U.text(c.name)})}</div>` : `<div class="portrait ind"><span class="ws-img" data-img="${cp}.img" data-ratio="portrait" data-q="${esc(U.text(c.name))}"><span class="indtxt">${esc((ctx.party(c.party) || {}).short || 'IND')}</span></span></div>`;
           return `<td class="wpic" style="width:${CW}%;${border}"${H.L('data.candidates', i, 'x')}>${pic}${sub ? `<div class="wpbar2">${sub.map((s, si) => `<i data-party="${cp}.sub.${si}" style="background:${esc(ctx.pcol(s.party, s.color))}"></i>`).join('')}</div>` : `<div class="wpbar ws-edit-only" data-party="${cp}" style="background:${esc(ctx.pcol(c.party, c.color))}" title="Party colour"></div>`}</td>`;
         }).join('')}</tr>`
-      + rows.filter(r => !r.when || g.some(i => r.when(cs[i]))).map(r => `<tr><th>${r.label}</th>${cols.map((i, k) => i < 0 ? '<td></td>' : `<td>${r.cell(cs[i], `data.candidates.${i}`, gi === 0 && k === 0, i)}</td>`).join('')}</tr>`).join('')
+      + rows.filter(r => !r.when || g.some(i => r.when(cs[i]))).map(r => `<tr${r.edit ? ' class="ws-edit-only"' : ''}><th>${r.label}</th>${cols.map((i, k) => i < 0 ? '<td></td>' : `<td>${r.cell(cs[i], `data.candidates.${i}`, gi === 0 && k === 0, i)}</td>`).join('')}</tr>`).join('')
       + (d.customRows || []).map((cr, ri) => `<tr${H.L('data.customRows', ri)}><th>${H.e(`data.customRows.${ri}.label`, cr.label, {ph:'Row label'})}${H.menu('customRow', `data.customRows.${ri}`)}</th>${cols.map(i => i < 0 ? '<td></td>' : `<td>${H.e(`data.candidates.${i}.custom.${cr.id}`, ((cs[i].custom) || {})[cr.id], {ph:'—'})}</td>`).join('')}</tr>`).join('');
   }).join('');
   return `<tr class="${cls}"><td colspan="2" class="wfull"><table class="wpp"><tbody>${body}</tbody></table></td></tr>`;
@@ -190,11 +214,12 @@ mod('federal').render = function(page, ctx) {
     {label:'Senate&nbsp;seats', cell:(c, cp) => H.e(cp + '.senateWon', c.senateWon, {ph:'—'})}
   ] : []).concat([
     {label:`${wl('Primary', 'Primary vote')}&nbsp;vote`, cell:(c, cp) => B(c === W, f(cp + '.primaryVotes', c.primaryVotes, 'int', {ph:'—'}))},
-    {label:'Percentage', cell:(c, cp) => B(c === W, f(cp + '.primaryPct', c.primaryPct, 'pct2', {ph:'—'}))},
-    {label:'Swing', cell:(c, cp, first) => f(cp + '.primarySwing', c.primarySwing, 'swing', {ph:'—', link:first})}
+    {label:'Percentage', cell:(c, cp) => B(c === W, autoPct(d, c, cp))},
+    {label:'Swing', cell:(c, cp, first) => autoSwing(pctOf(d, c), lastPct(c), c, cp, 'primarySwing', first)}
   ]).concat(isS ? [] : [
     {label:wl('TPP', 'Two-party-preferred vote'), when:c => c.tpp !== '' && c.tpp != null, cell:(c, cp) => c.tpp !== '' && c.tpp != null ? B(U.num(c.tpp) >= 50, f(cp + '.tpp', c.tpp, 'pct2')) : ''},
-    {label:`${wl('TPP', 'Two-party-preferred vote')} swing`, when:c => c.tppSwing !== '' && c.tppSwing != null, cell:(c, cp, first) => c.tppSwing !== '' && c.tppSwing != null ? f(cp + '.tppSwing', c.tppSwing, 'swing', {link:first}) : ''}
+    {label:`${wl('TPP', 'Two-party-preferred vote')} swing`, when:c => c.tpp !== '' && c.tpp != null, cell:(c, cp, first) => c.tpp !== '' && c.tpp != null ? autoSwing(U.num(c.tpp), U.num(c.lastTpp), c, cp, 'tppSwing', first) : ''},
+    edRow('Last TPP', (c, cp) => H.e(cp + '.lastTpp', c.lastTpp || '', {ph:'last TPP %'}))
   ]);
   let h = `<div class="ws-qf"><table class="wpib" data-export="infobox"><caption>${H.e('title', page.title)}</caption><tbody>`;
   h += head(page, d, {scopeAuto, edit:S_EDIT(), prevArticle:y => /^\d{4}$/.test(U.text(y).trim()) ? `${U.text(y).trim()} Australian federal election` : y});
@@ -235,11 +260,12 @@ mod('state').render = function(page, ctx) {
     {label:'Seat&nbsp;change', cell:(c, cp) => autoChange(c, cp, 'seatsWon', 'seatsBefore', 'seatChangeOv')}
   ].concat(bic ? [{label:'Upper&nbsp;house', cell:(c, cp) => H.e(cp + '.senateWon', c.senateWon, {ph:'—'})}] : []).concat([
     {label:`${wl('Primary', 'Primary vote')}&nbsp;vote`, cell:(c, cp) => B(c === W, f(cp + '.primaryVotes', c.primaryVotes, 'int', {ph:'—'}))},
-    {label:'Percentage', cell:(c, cp) => B(c === W, f(cp + '.primaryPct', c.primaryPct, 'pct2', {ph:'—'}))},
-    {label:'Swing', cell:(c, cp, first) => f(cp + '.primarySwing', c.primarySwing, 'swing', {ph:'—', link:first})}
+    {label:'Percentage', cell:(c, cp) => B(c === W, autoPct(d, c, cp))},
+    {label:'Swing', cell:(c, cp, first) => autoSwing(pctOf(d, c), lastPct(c), c, cp, 'primarySwing', first)}
   ]).concat(hc ? [{label:'Quotas', cell:(c, cp) => H.e(cp + '.quotas', c.quotas, {ph:'—'})}] : [
     {label:wl('TPP', 'Two-party-preferred vote'), when:c => c.tpp !== '' && c.tpp != null, cell:(c, cp) => c.tpp !== '' && c.tpp != null ? B(U.num(c.tpp) >= 50, f(cp + '.tpp', c.tpp, 'pct2')) : ''},
-    {label:`${wl('TPP', 'Two-party-preferred vote')} swing`, when:c => c.tppSwing !== '' && c.tppSwing != null, cell:(c, cp, first) => c.tppSwing !== '' && c.tppSwing != null ? f(cp + '.tppSwing', c.tppSwing, 'swing', {link:first}) : ''}
+    {label:`${wl('TPP', 'Two-party-preferred vote')} swing`, when:c => c.tpp !== '' && c.tpp != null, cell:(c, cp, first) => c.tpp !== '' && c.tpp != null ? autoSwing(U.num(c.tpp), U.num(c.lastTpp), c, cp, 'tppSwing', first) : ''},
+    edRow('Last TPP', (c, cp) => H.e(cp + '.lastTpp', c.lastTpp || '', {ph:'last TPP %'}))
   ]);
   const flag = `<span data-state="data"><img src="${esc(s.flag)}" alt="" style="height:25px;width:auto;border:1px solid #eaecf0;vertical-align:middle"></span>`;
   let h = `<div class="ws-qf"><table class="wpib" data-export="infobox"><caption>${H.e('title', page.title)}</caption><tbody>`;
@@ -269,11 +295,13 @@ mod('byelection').render = function(page, ctx) {
       + R_('Candidate', (c, cp, i) => `<span data-pol="${cp}">${i === 0 ? '<b>' : ''}${H.e(cp + '.name', c.name, {ph:'Name'})}${i === 0 ? '</b>' : ''}</span>`)
       + R_('Party', (c, cp) => `<span data-party="${cp}"><a class="ws-wl">${H.e(cp + '.partyName', c.partyName || ctx.pname(c.party))}</a></span>`)
       + R_(`${wl('Primary', 'Primary vote')}&nbsp;vote`, (c, cp, i) => B(i === 0, nf(cp + '.votes', c.votes)))
-      + R_('Percentage', (c, cp, i) => B(i === 0, f(cp + '.pct', c.pct, 'pct', {ph:'–'})))
-      + R_('Swing', (c, cp) => f(cp + '.swing', c.swing, 'swing', {ph:'N/A'}).replace(/ pp$/, ' ' + wl('pp', 'Percentage point')))
+      + R_('Percentage', (c, cp, i) => B(i === 0, autoPct(d, c, cp, 'votes', 'pct', 1)))
+      + R_('Swing', (c, cp, i) => autoSwing(pctOf(d, c, 'votes', 'pct'), U.num(c.prevPct), c, cp, 'swing', i === 0, 1))
+      + `<tr class="ws-edit-only"><th><i style="font-weight:normal">Previous %</i></th>${cols.map(i => i < 0 ? '<td></td>' : `<td>${H.e(`data.candidates.${i}.prevPct`, cs[i].prevPct || '', {ph:'last %'})}</td>`).join('')}</tr>`
       + (anyT ? R_(wl(tl[0], tl[1]), (c, cp) => c.finalist ? nf(cp + '.tcp', c.tcp) : '')
         + R_(`${wl(tl[0], tl[1])}&nbsp;%`, (c, cp, i) => c.finalist ? B(i === 0, f(cp + '.tcpPct', c.tcpPct, 'pct', {ph:'–'})) : '')
-        + R_(`${wl(tl[0], tl[1])} swing`, (c, cp) => c.finalist ? f(cp + '.tcpSwing', c.tcpSwing, 'swing', {ph:'–'}) : '') : '');
+        + R_(`${wl(tl[0], tl[1])} swing`, (c, cp) => c.finalist ? autoSwing(U.num(c.tcpPct), U.num(c.prevTcp != null && c.prevTcp !== '' ? c.prevTcp : 0), c, cp, 'tcpSwing', false, 1) : '')
+        + `<tr class="ws-edit-only"><th><i style="font-weight:normal">Previous ${tl[0]} %</i></th>${cols.map(i => i < 0 || !cs[i].finalist ? '<td></td>' : `<td>${H.e(`data.candidates.${i}.prevTcp`, cs[i].prevTcp || '', {ph:'0'})}</td>`).join('')}</tr>` : '');
   };
   const gs = []; for (let k = 0; k < cs.length; k += 2) gs.push(cs.slice(k, k + 2).map((_, j) => k + j));
   const st = d.state, flag = st && WS_AU.states[st] ? `<span data-state="data">&nbsp;<img class="wflag" src="${esc(WS_AU.states[st].flag)}" alt="" width="23" height="12"></span>` : `<span class="ws-edit-only" data-state="data"> ⚑</span>`;
@@ -283,6 +311,7 @@ mod('byelection').render = function(page, ctx) {
   h += `<tr><th colspan="2" class="whdr"><hr><a class="ws-wl">Division of ${H.e('data.seat', d.seat)}</a> <span class="wnw">(${esc(ST_ABBR[st] || '')}${flag})</span> in the ${wl('House of Representatives', 'Australian House of Representatives')}</th></tr>`;
   if (d.reason || S_EDIT()) h += `<tr><th class="wlab">Cause</th><td class="wdat">${H.e('data.reason', d.reason, {ph:'Vacancy reason'})}</td></tr>`;
   h += `<tr><th class="wlab">Registered</th><td class="wdat">${nf('data.registered', d.registered)}</td></tr>`;
+  h += `<tr class="ws-edit-only"><th class="wlab"><i style="font-weight:normal">Formal votes</i></th><td class="wdat">${f('data.formalVotes', d.formalVotes || '', 'int', {ph:'total, for auto %'})}</td></tr>`;
   h += `<tr><th class="wlab">Turnout</th><td class="wdat">${f('data.turnout', d.turnout, 'pct', {ph:'–'})}${d.turnoutSwing ? ` (${TRI(U.num(d.turnoutSwing) >= 0)}${H.e('data.turnoutSwing', d.turnoutSwing, {fmt:'int', html:Math.abs(U.num(d.turnoutSwing)).toFixed(2)})})` : `<span class="ws-edit-only"> ${H.e('data.turnoutSwing', '', {ph:'swing'})}</span>`}</td></tr>`;
   h += `<tr><td colspan="2" class="wfull"><table class="wpp"><tbody>${gs.map(grp).join('')}</tbody></table></td></tr>`;
   h += `<tr class="ws-edit-only"><td colspan="2" class="wfull">${H.add('data.candidates', 'bycand', 'Candidate')}</td></tr>`;
