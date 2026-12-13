@@ -702,7 +702,7 @@ function cropper(root, src, preset, path, srcUrl) {
     try { blob = await new Promise((r, j) => { try { c.toBlob(r, 'image/webp', .86); } catch (x) { j(x); } }); if (!blob || blob.type !== 'image/webp') blob = await new Promise((r, j) => { try { c.toBlob(r, 'image/jpeg', .88); } catch (x) { j(x); } }); }
     catch (e2) { blob = null; }
     if (!blob) return useAsIs('Image added uncropped (its website does not allow cropping)');   // tainted canvas (e.g. a cached non-CORS copy)
-    try { const ref = await WS.images.save(blob); setPath(path, ref); closeLayer(); toast('Image saved'); }
+    try { const ref = await Promise.race([WS.images.save(blob), new Promise((_, j) => setTimeout(() => j(new Error('timeout')), 5000))]); setPath(path, ref); closeLayer(); toast('Image saved'); }   // iOS Safari's storage can stall: never leave the button stuck
     catch (e3) { useAsIs('Image added (could not store the cropped copy)'); }
   };
   new ResizeObserver(() => { if (img.complete && img.width) { const old = frame; layout(); if (old) { st.x += (frame.W - old.W) / 2; st.y += (frame.H - old.H) / 2; } draw(); } }).observe(box);
