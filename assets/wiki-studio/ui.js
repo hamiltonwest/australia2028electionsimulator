@@ -90,6 +90,7 @@ function fixLinks(root) {
 function renderAll() {
   const y = window.scrollY;
   renderNav(); renderTitle(); renderArticle(); updateUR();
+  if (!slideDrag) renderSliders();
   window.scrollTo(0, y);
   if (S.focusPath) { const f = $(`[data-e="${CSS.escape(S.focusPath)}"]`); S.focusPath = null; if (f) { f.focus(); placeCaretEnd(f); } }
 }
@@ -739,6 +740,49 @@ function openViewer(start) {
   show(i); ov.focus();
 }
 WS.openViewer = openViewer;
+
+/* =================== result sliders (Edit mode, election pages) =================== */
+const SL = {federal:{v:'primaryVotes', p:'primaryPct', t:'tpp', lab:'TPP'}, state:{v:'primaryVotes', p:'primaryPct', t:'tpp', lab:'TPP'}, byelection:{v:'votes', p:'pct', t:'tcpPct', lab:'TCP'}};
+let slideDrag = null;
+function renderSliders() {
+  const box = $('#ws-sliders'); if (!box) return;
+  const K = SL[S.page.type];
+  if (!K || S.page.variant === 'super' || S.page.variant === 'halfsenate') { box.hidden = true; box.innerHTML = ''; return; }
+  box.hidden = false;
+  const d = S.page.data, c = ctx(), cs = d.candidates || [];
+  const pr = cs.map((x, i) => ({x, i, p:WS.effPct(d, x, K.v, K.p)})).filter(o => o.p != null);
+  const tp = cs.map((x, i) => ({x, i, t:U.num(x[K.t])})).filter(o => o.t != null && (S.page.type !== 'byelection' || o.x.finalist));
+  const name = x => U.text(x.partyName || c.pname(x.party)) || U.text(x.name);
+  const one = (path, i, val, min, max, label, col, extra = '') => `<div class="ws-sl"><label for="sl-${path}"><i style="background:${esc(col)}"></i>${esc(label)}</label><input id="sl-${path}" type="range" min="${min}" max="${max}" step="0.01" value="${val}" data-sl="${path}" style="accent-color:${esc(col)}"><output data-out="${path}">${val.toFixed(2)}%</output>${extra}</div>`;
+  let h = `<div class="ws-sl-h"><b>Results sliders</b><span class="ws-note">Drag to change; other parties rebalance${S.page.type === 'federal' && d.tppSeats !== false ? ' and seats follow TPP' : ''}.</span><button type="button" class="ws-mini" data-slx>${box.classList.contains('min') ? 'Show' : 'Hide'}</button></div><div class="ws-sl-b">`;
+  if (pr.length) h += `<div class="ws-sl-g"><div class="ws-sl-t">Primary vote</div>${pr.map(o => one(`data.candidates.${o.i}.${K.p}`, o.i, o.p, 0, 70, name(o.x), c.pcol(o.x.party, o.x.color), o.x.lock ? ' 🔒' : '')).join('')}</div>`;
+  if (tp.length >= 1) { const o = tp[0]; h += `<div class="ws-sl-g"><div class="ws-sl-t">${K.lab}${tp[1] ? ` · ${esc(name(o.x))} v ${esc(name(tp[1].x))}` : ''}</div>${one(`data.candidates.${o.i}.${K.t}`, o.i, o.t, 25, 75, name(o.x), c.pcol(o.x.party, o.x.color))}${S.page.type === 'federal' && d.tppSeats !== false ? `<div class="ws-note" data-seatsout></div>` : ''}</div>`; }
+  if (!pr.length && !tp.length) h += '<p class="ws-note">Enter percentages (or votes and Formal votes) to use the sliders.</p>';
+  box.innerHTML = h + '</div>';
+  seatNote();
+}
+function seatNote() {
+  const n = $('#ws-sliders [data-seatsout]'); if (!n) return;
+  const cs = S.page.data.candidates || [], seats = cs.filter(c => U.num(c.seatsWon) != null).slice(0, 2).map(c => `${U.text(c.partyName || WS.parties.name(S.profile, c.party))} ${U.num(c.seatsWon)}`);
+  n.textContent = seats.length ? 'Seats: ' + seats.join(' · ') : '';
+}
+document.addEventListener('input', e => {
+  const r = e.target.closest && e.target.closest('[data-sl]'); if (!r) return;
+  const path = r.dataset.sl;
+  if (!slideDrag || slideDrag.path !== path) { S.hist.push(S.page.id, U.clone(snap())); slideDrag = {path, base:U.clone(S.page.data)}; }
+  S.page.data = U.clone(slideDrag.base);
+  U.set(S.page, path, (+r.value).toFixed(2));
+  WS.rebalance(S.page, path, slideDrag.base);
+  renderArticle();
+  // keep the panel (the thumb is mid-drag): just move the other sliders and read-outs
+  $$('#ws-sliders [data-sl]').forEach(x => { const K = SL[S.page.type], m = /candidates\.(\d+)\.(\w+)$/.exec(x.dataset.sl), cnd = S.page.data.candidates[+m[1]]; const v = m[2] === K.p ? WS.effPct(S.page.data, cnd, K.v, K.p) : U.num(cnd[m[2]]); if (v != null) { if (x !== r) x.value = v; const o = $(`#ws-sliders [data-out="${CSS.escape(x.dataset.sl)}"]`); if (o) o.textContent = v.toFixed(2) + '%'; } });
+  seatNote();
+});
+document.addEventListener('change', e => {
+  if (!e.target.closest || !e.target.closest('[data-sl]')) return;
+  slideDrag = null; S.page.updated = new Date().toISOString(); markDirty(); renderAll();
+});
+document.addEventListener('click', e => { if (e.target.closest('[data-slx]')) { const b = $('#ws-sliders'); b.classList.toggle('min'); renderSliders(); } });
 
 /* =================== live Wikipedia importer ("Grab & Edit") =================== */
 function openGrab(q) { const g = $('#ws-grab'); g.hidden = false; const i = $('#ws-grab-in'); if (q) { i.value = q; grabSearch(); } setTimeout(() => i.focus(), 20); }

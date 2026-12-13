@@ -350,6 +350,7 @@ mod('byelection').render = function(page, ctx) {
     if (cs[co].sub && cs[co].sub.length && cOld != null) { const big = cs[co].sub.reduce((m, x, k) => (U.num(x.seats) || 0) > (U.num(cs[co].sub[m].seats) || 0) ? k : m, 0); cs[co].sub[big].seats = Math.max(0, (U.num(cs[co].sub[big].seats) || 0) + c - cOld); }
     if (d.after) { if (a >= 76) d.after.party = cs[la].party; else if (c >= 76) d.after.party = cs[co].party; }
   };
+  W.effPct = eff;
   W.rebalance = function(pg, path, before) {
     const K = KEYS[pg.type]; if (!K || pg.data.rebalance === false) return;
     const m = /^data\.candidates\.(\d+)\.(\w+)$/.exec(path); if (!m) return;

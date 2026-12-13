@@ -468,3 +468,19 @@ body.ws-reading #ws-article .ws-chamber,body.ws-reading #ws-article .ws-flag,bod
 #ws-main a,#ws-main a:visited{color:#36c;text-decoration:none}
 #ws-main a:hover{text-decoration:underline}
 #ws-main sup.reference a{color:#36c}
+
+/* ---------- result sliders (Edit mode only) ---------- */
+.ws-sliders{border:1px solid #a7d7f9;background:#f5faff;border-radius:2px;padding:8px 10px;margin:8px 0 12px;font-size:13px;max-width:520px}
+body.ws-editing .ws-sliders:not([hidden]){display:block!important}
+.ws-sl-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ws-sl-h .ws-mini{margin-left:auto}
+.ws-sliders.min .ws-sl-b{display:none}
+.ws-sl-g{margin-top:8px}
+.ws-sl-t{font-weight:bold;color:#54595d;margin-bottom:2px}
+.ws-sl{display:grid;grid-template-columns:minmax(90px,150px) 1fr 62px;align-items:center;gap:8px;min-height:36px}
+.ws-sl label{display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ws-sl label i{flex:0 0 12px;height:12px;border:1px solid rgba(0,0,0,.2)}
+.ws-sl input[type=range]{width:100%;min-height:32px;margin:0}
+.ws-sl output{font-variant-numeric:tabular-nums;text-align:right}
+@media (min-width:1101px){.ws-sliders{float:left;width:calc(100% - 500px);max-width:520px;margin-right:16px}}
+@media (max-width:767.98px){.ws-sliders{max-width:none}.ws-sl{grid-template-columns:96px 1fr 58px}}
