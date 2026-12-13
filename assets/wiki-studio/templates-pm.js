@@ -46,6 +46,13 @@ WS.pmSeatBar = seatBar;
 
 const flagImg = st => st && WS_AU.states[st] ? ` <img class="pmflag" src="${esc(WS_AU.states[st].flag)}" alt="">` : '';
 const icon = (ctx, k) => { const s = ctx.picon(k); return s ? ` <img class="pmico" src="${esc(s)}" alt="">` : ''; };
+function partyNote(ctx, path, party, icons) {
+  if (!party?.note && !S_EDIT()) return '';
+  const partner = party?.partner;
+  const badge = icons && partner && U.text(party.note || '') === 'with ' + ctx.pname(partner) ? icon(ctx, partner) : '';
+  return `<br><span style="font-size:85%">${H.e(path + '.note', party?.note || '', {ph:'with …'})}${badge}</span>`;
+}
+
 
 /* the columns, in order; each has a key (cells merge when keys match) and a group of lines it belongs to */
 function columns(page, o) {
@@ -123,7 +130,7 @@ function cell(id, ln, i, n, rs, ctx, o) {
     }
     case 'party': {
       const b = reg(i, n, 'party'), pa = ln.party || {}, col = pa.color || ctx.pcol(pa.party);
-      return `<th${rs} style="background:${esc(col)};" data-party="${b}" class="pm-bar"></th><td${rs} class="pm-party">${H.e(b + '.html', pa.html, {ph:'Party'})}${o.icons ? `<span data-party="${b}">${icon(ctx, pa.party)}</span>` : ''}${menu('party')}</td>`;
+      return `<th${rs} style="background:${esc(col)};" data-party="${b}" class="pm-bar"></th><td${rs} class="pm-party">${H.e(b + '.html', pa.html, {ph:'Party'})}${o.icons ? `<span data-party="${b}">${icon(ctx, pa.party)}</span>` : ''}${partyNote(ctx,b,pa,o.icons)}${menu('party')}</td>`;
     }
     case 'election': { const b = reg(i, n, 'election'); return `<td${rs}>${H.e(b, ln.election, {ph:'—'})}${menu('election')}</td>`; }
     case 'seats': { reg(i, n, 'seats'); return `<td${rs} style="text-align:center;" class="pm-seats" data-seats="${PREFIX}.${i}.seats">${ln.seats ? seatBar(ctx, ln.seats) : '<span class="ws-edit-only ws-note">+ seats</span>'}${menu('seats')}</td>`; }
@@ -132,12 +139,12 @@ function cell(id, ln, i, n, rs, ctx, o) {
       ['dep', 'depParty', 'depStatus'].forEach(f => reg(i, n, f));
       if (ln.depStatus !== 'normal' || !ln.dep) return `<td${rs} colspan="4" class="pm-badge"><i>${ln.depStatus === 'none' ? 'Office did not exist' : ln.vacancyDates ? 'Vacant (' + esc(ln.vacancyDates) + ')' : 'Vacant'}</i>${menu('dep')}</td>`;
       const b = `${PREFIX}.${i}.dep`, x = ln.dep;
-      return `<td${rs} class="pm-pic pm-dpic"><span class="mw-default-size dp">${H.img(b + '.img', x.img, {q:x.name, alt:x.name})}</span></td><td${rs} class="pm-name">${x.role ? `<small><i>${esc(x.role)}</i></small><br>` : ''}<span data-pol="${b}">${H.e(b + '.name', x.name, {fmt:'text', html:`<a class="ws-wl">${U.safeHTML(x.name)}</a>`})}</span><br><span style="font-size: 85%;">(${H.e(b + '.life', x.life, {ph:'b. 19xx'})})</span><br><span style="font-size: 85%;">${H.e(b + '.cons', x.cons, {ph:'MP for …'})}${o.flags ? `<span data-state="${b}">${flagImg(x.state) || '<span class="ws-edit-only"> ⚑</span>'}</span>` : ''}</span>${menu('dep')}</td>`;
+      return `<td${rs} class="pm-pic pm-dpic"><span class="mw-default-size dp">${H.img(b + '.img', x.img, {q:x.name, alt:x.name})}</span></td><td${rs} class="pm-name"><span data-pol="${b}">${H.e(b + '.name', x.name, {fmt:'text', html:`<a class="ws-wl">${U.safeHTML(x.name)}</a>`})}</span><br><span style="font-size: 85%;">(${H.e(b + '.life', x.life, {ph:'b. 19xx'})})</span><br><span style="font-size: 85%;">${H.e(b + '.cons', x.cons, {ph:'MP for …'})}${o.flags ? `<span data-state="${b}">${flagImg(x.state) || '<span class="ws-edit-only"> ⚑</span>'}</span>` : ''}</span>${menu('dep')}</td>`;
     }
     case 'depParty': {
       if (ln.depStatus !== 'normal' || !ln.dep) return '';
       const b = reg(i, n, 'depParty'), q = ln.depParty || {}, col = q.color || ctx.pcol(q.party);
-      return `<th${rs} style="background:${esc(col)};" data-party="${b}" class="pm-bar"></th><td${rs} class="pm-party"><a class="ws-wl">${H.e(b + '.name', q.name || ctx.pname(q.party))}</a>${o.icons ? `<span data-party="${b}">${icon(ctx, q.party)}</span>` : ''}${q.note || S_EDIT() ? `<br><span style="font-size: 85%;">${H.e(b + '.note', q.note || '', {ph:'with …'})}</span>` : ''}</td>`;
+      return `<th${rs} style="background:${esc(col)};" data-party="${b}" class="pm-bar"></th><td${rs} class="pm-party"><a class="ws-wl">${H.e(b + '.name', q.name || ctx.pname(q.party))}</a>${o.icons ? `<span data-party="${b}">${icon(ctx, q.party)}</span>` : ''}${partyNote(ctx,b,q,o.icons)}</td>`;
     }
     case 'monarch': { const b = reg(i, n, 'monOv'); reg(i, n, 'monarch'); const auto = ln.monarch || WS.monarchOf(ln.start, ln.end); return `<td${rs} class="pm-mon">${H.auto(b, auto, ln.monOv, U.safeHTML(ln.monOv || auto))}${menu('monarch')}</td>`; }
     case 'ref': { const b = reg(i, n, 'ref'); return `<td${rs}>${H.e(b, ln.ref, {ph:''})}</td>`; }
@@ -148,7 +155,7 @@ const S_EDIT = () => document.body.classList.contains('ws-editing');
 function cards(page, ctx, o, depT) {
   const L = page.data.lines || [];
   return `<div class="ws-pmcards" data-export="table">${L.map((ln, i) => { const b = `${PREFIX}.${i}`, p = ln.pm || {}, first = !i || L[i - 1].pmk !== ln.pmk;
-    return `<div class="pmc${first ? '' : ' pmc-cont'}"${H.L(PREFIX, i)}>${first ? `<div class="pmc-h"><span class="pmc-no">${H.e(b + '.pm.no', p.no, {ph:'#'})}</span>${H.img(b + '.pm.img', p.img, {q:p.name, w:56})}<div><b data-pol="${b}.pm">${H.e(b + '.pm.name', p.name)}</b><br><span class="pm-sm">${H.e(b + '.pm.life', p.life)} · ${H.e(b + '.pm.cons', p.cons)}</span></div>${H.menu('pmblock', b)}</div><div class="pmc-g">${H.e(b + '.start', ln.start, {ph:'Start'})} – ${H.e(b + '.end', ln.end || '', {ph:'Incumbent'})}</div>` : ''}<div class="pmc-g"><span class="pmc-bar" data-party="${b}.party" style="background:${esc((ln.party || {}).color || ctx.pcol((ln.party || {}).party))}"></span>${H.e(b + '.party.html', (ln.party || {}).html)} · ${H.e(b + '.election', ln.election, {ph:'Election'})} · ${H.e(b + '.ministry', ln.ministry, {ph:'Ministry'})}</div>${o.deputy ? `<div class="pmc-g pmc-dep">${esc(ln.dep?.role || depT)}: ${ln.depStatus === 'normal' && ln.dep ? `<span data-pol="${b}.dep">${H.e(b + '.dep.name', ln.dep.name)}</span>` : `<i>${ln.depStatus === 'none' ? 'Office did not exist' : ln.vacancyDates ? 'Vacant (' + esc(ln.vacancyDates) + ')' : 'Vacant'}</i>`} ${H.menu('pmcell', `${b}|dep|1`)}</div>` : ''}</div>`; }).join('')}${H.add(PREFIX, 'pmline', 'Leader')}</div>`;
+    return `<div class="pmc${first ? '' : ' pmc-cont'}"${H.L(PREFIX, i)}>${first ? `<div class="pmc-h"><span class="pmc-no">${H.e(b + '.pm.no', p.no, {ph:'#'})}</span>${H.img(b + '.pm.img', p.img, {q:p.name, w:56})}<div><b data-pol="${b}.pm">${H.e(b + '.pm.name', p.name)}</b><br><span class="pm-sm">${H.e(b + '.pm.life', p.life)} · ${H.e(b + '.pm.cons', p.cons)}</span></div>${H.menu('pmblock', b)}</div><div class="pmc-g">${H.e(b + '.start', ln.start, {ph:'Start'})} – ${H.e(b + '.end', ln.end || '', {ph:'Incumbent'})}</div>` : ''}<div class="pmc-g"><span class="pmc-bar" data-party="${b}.party" style="background:${esc((ln.party || {}).color || ctx.pcol((ln.party || {}).party))}"></span>${H.e(b + '.party.html', (ln.party || {}).html)}${partyNote(ctx,b + '.party',ln.party,o.icons)} · ${H.e(b + '.election', ln.election, {ph:'Election'})} · ${H.e(b + '.ministry', ln.ministry, {ph:'Ministry'})}</div>${o.deputy ? `<div class="pmc-g pmc-dep">${depT}: ${ln.depStatus === 'normal' && ln.dep ? `<span data-pol="${b}.dep">${H.e(b + '.dep.name', ln.dep.name)}</span> · ${H.e(b + '.depParty.name', ln.depParty?.name || ctx.pname(ln.depParty?.party))}${partyNote(ctx,b + '.depParty',ln.depParty,o.icons)}` : `<i>${ln.depStatus === 'none' ? 'Office did not exist' : ln.vacancyDates ? 'Vacant (' + esc(ln.vacancyDates) + ')' : 'Vacant'}</i>`} ${H.menu('pmcell', `${b}|dep|1`)}</div>` : ''}</div>`; }).join('')}${H.add(PREFIX, 'pmline', 'Leader')}</div>`;
 }
 /* profiles saved before the line model: rows -> lines */
 function migrate(d) {
@@ -172,10 +179,10 @@ function wikitext(page, ctx) {
     s += '|-\n';
     cols.forEach(c => { const n = sp[c.id][i]; if (!n) return; const r = R(n), p = ln.pm || {};
       if (c.id === 'pm') s += `! scope="row" ${r}${W(p.no)}\n| ${r}${file(p.img)}\n| ${r}[[${W(p.name)}]]<br /><span style="font-size: 85%;">(${W(p.life)})</span><br /><span style="font-size: 85%;">${W(p.cons)}</span>\n| ${r}${W(ln.start)}\n| ${r}${W(ln.end) || 'Incumbent'}\n| ${r}${W(ln.durOv || U.duration(U.text(ln.start), /^incumbent$/i.test(U.text(ln.end).trim()) ? '' : U.text(ln.end)))}\n`;
-      if (c.id === 'party') s += `! ${r}style="background:${(ln.party || {}).color || ctx.pcol((ln.party || {}).party)};" |\n| ${r}${W((ln.party || {}).html)}\n`;
+      if (c.id === 'party') s += `! ${r}style="background:${(ln.party || {}).color || ctx.pcol((ln.party || {}).party)};" |\n| ${r}${W((ln.party || {}).html)}${ln.party?.note ? `<br /><span style="font-size: 85%;">${W(ln.party.note)}</span>` : ''}\n`;
       if (c.id === 'election') s += `| ${r}${W(ln.election)}\n`;
       if (c.id === 'ministry') s += `| ${r}${W(ln.ministry)}\n`;
-      if (c.id === 'dep') s += ln.depStatus === 'normal' && ln.dep ? `| ${r}${file(ln.dep.img)}\n| ${r}${ln.dep.role ? `''${W(ln.dep.role)}''<br />` : ''}[[${W(ln.dep.name)}]]<br /><span style="font-size: 85%;">(${W(ln.dep.life)})<br />${W(ln.dep.cons)}</span>\n` : `| ${r}colspan="4" | ''${ln.depStatus === 'none' ? 'Office did not exist' : ln.vacancyDates ? 'Vacant (' + esc(ln.vacancyDates) + ')' : 'Vacant'}''\n`;
+      if (c.id === 'dep') s += ln.depStatus === 'normal' && ln.dep ? `| ${r}${file(ln.dep.img)}\n| ${r}[[${W(ln.dep.name)}]]<br /><span style="font-size: 85%;">(${W(ln.dep.life)})<br />${W(ln.dep.cons)}</span>\n` : `| ${r}colspan="4" | ''${ln.depStatus === 'none' ? 'Office did not exist' : ln.vacancyDates ? 'Vacant (' + esc(ln.vacancyDates) + ')' : 'Vacant'}''\n`;
       if (c.id === 'depParty' && ln.depStatus === 'normal' && ln.dep) s += `! ${r}style="background:${(ln.depParty || {}).color || ctx.pcol((ln.depParty || {}).party)};" |\n| ${r}[[${W(ctx.party((ln.depParty || {}).party) ? ctx.party(ln.depParty.party).full : '')}|${W(ctx.pname((ln.depParty || {}).party))}]]${ln.depParty && ln.depParty.note ? `<br /><span style="font-size: 85%;">${W(ln.depParty.note)}</span>` : ''}\n`;
       if (c.id === 'monarch') s += `| ${r}${W(ln.monOv || ln.monarch || WS.monarchOf(ln.start, ln.end))}\n`;
       if (c.id === 'ref') s += `| ${r}${W(ln.ref)}\n`;
@@ -193,7 +200,7 @@ m.create = function(ctx, o) {
     return {title:`List of premiers of ${s.name}`, lead:`The <b>premier of ${s.name}</b> is the head of government of the state of ${s.name}.`, data:{state:st, lines:[newLine({pm:{no:'1', img:s.leader.img, name:s.leader.name, life:'', cons:'MLA', state:st}, party:{party:s.leader.party, color:'', html:`<a>${ctx.pname(s.leader.party)}</a>`}})]}};
   }
   const lines = o.irl === false ? [newLine()] : U.clone(ctx.data.pmLines);
-  return {title:'List of prime ministers of Australia', lead:'The <b>prime minister of Australia</b> is the head of government of the Commonwealth of Australia. Before 10 January 1968, the deputy column identifies party deputies, unofficial deputies or senior ministers. John McEwen was the first official deputy prime minister.', data:{lines, seatVersion:1, deputyVersion:1, showMonarch:true, compact:false}};
+  return {title:'List of prime ministers of Australia', lead:'The <b>prime minister of Australia</b> is the head of government of the Commonwealth of Australia. John McEwen became the first official deputy prime minister on 10 January 1968.', data:{lines, seatVersion:1, deputyVersion:1, partyNotesVersion:1, showMonarch:true, compact:false}};
 };
 WS.pmTools = {newLine, newDep, spans, columns, PREFIX};
 })();

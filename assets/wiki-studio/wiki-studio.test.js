@@ -153,3 +153,32 @@ test('Deputy list distinguishes pre-office roles, official service and vacancies
   assert.equal(data.lines[0].dep.name,'Alfred Deakin');
   assert.equal(data.lines[1].depStatus,'vacant');
 });
+
+test('PM party notes distinguish coalition partners from outside supporters', () => {
+  const barton = AU.pmLines[0];
+  assert.match(barton.party.note, /^supported by .*Labor<\/a>$/);
+  assert.equal(barton.seats.parts.length, 1);
+  assert.equal(barton.seats.parts[0].n, 32);
+  const howard = AU.pmLines.find(l => l.pm.name === 'John Howard');
+  assert.doesNotMatch(howard.party.html, /Coalition/);
+  assert.match(howard.party.note, /^with .*National<\/a>$/);
+  assert.match(howard.depParty.note, /^with .*Liberal<\/a>$/);
+  const fadden = AU.pmLines.find(l => l.pm.name === 'Arthur Fadden');
+  assert.match(fadden.party.note, /^with .*United Australia.*supported by .*Wilson and Arthur Coles/);
+  assert.match(fadden.depParty.note, /^with .*Country.*supported by/);
+});
+
+test('PM party note upgrade preserves custom text and runs once', () => {
+  const original = AU.pmLines[0];
+  const old = {...original,party:{...original.party},depParty:{...original.depParty,note:''}};
+  delete old.party.note;
+  const edited = {...old,party:{...old.party,html:'Custom'},depParty:{...old.depParty,note:'Custom'}};
+  const profile = {pages:[{type:'pmlist',data:{lines:[old,edited]}}]};
+  AU.upgradePMParties(profile);
+  assert.equal(old.party.note,original.party.note);
+  assert.equal(edited.party.html,'Custom');
+  assert.equal(edited.depParty.note,'Custom');
+  delete old.party.note;
+  AU.upgradePMParties(profile);
+  assert.equal(old.party.note,undefined);
+});

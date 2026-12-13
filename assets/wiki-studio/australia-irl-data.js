@@ -616,9 +616,66 @@ function upgradePMDeputies(profile) {
     d.deputyVersion = 1;
   }
 }
+// Support follows the ministry, since a change of government could occur
+// without an election. Outside supporters are not counted in government seats.
+// Sources: Australian federal election results (1901, 1903, 1906, 1919, 1940,
+// 2010) and the individual ministry articles linked in the PM table.
+const partyLink = key => {
+  const p = parties[key];
+  const article = key === 'uap' ? 'United_Australia_Party' : p.article;
+  return `<a href="https://en.wikipedia.org/wiki/${article}">${p.name}</a>`;
+};
+const crossbench1940 = 'independents Alexander Wilson and Arthur Coles';
+const support = {
+  Barton:partyLink('alp'), 'Deakin I':partyLink('alp'), 'Deakin II':partyLink('alp'),
+  Watson:'some Protectionists', 'Fisher I':'some Protectionists',
+  'Hughes II':partyLink('cwl'), 'Hughes V':partyLink('cp'),
+  'Lyons II':partyLink('cp'), 'Menzies I':partyLink('cp'),
+  'Menzies III':crossbench1940, Fadden:crossbench1940, 'Curtin I':crossbench1940,
+  'Gillard II':partyLink('grn') + ' and independents', 'Rudd II':partyLink('grn') + ' and independents'
+};
+const originalParties = new Map();
+const partyRowKey = l => JSON.stringify([l.pmk,l.ministry,l.election]);
+function applyPartyNotes(line, original) {
+  const ministry = line.ministry.replace(/<[^>]+>/g,'').trim();
+  const pm = original.party.party, deputy = original.depParty?.party;
+  const coalition = original.party.html.includes('>Coalition</a>');
+  // Turnbull retained the Coalition during the 2017 deputy vacancy.
+  const partner = coalition ? deputy || 'nat' : null;
+  function update(cell, base, other) {
+    if (!cell || cell.party !== base?.party || cell.note !== base.note || cell.html !== base.html) return;
+    const notes = [];
+    if (other) notes.push('with ' + partyLink(other));
+    if (ministry === 'Reid') notes.push('with ' + (cell.party === 'ft' ? 'some Protectionists' : partyLink('ft')));
+    if (support[ministry]) notes.push('supported by ' + support[ministry]);
+    if (!notes.length) return;
+    if (coalition && cell.html) cell.html = cell.html.split('<br>')[0];
+    cell.note = notes.join('<br>');
+    if (other) cell.partner = other;
+  }
+  update(line.party,original.party,partner);
+  update(line.depParty,original.depParty,partner ? pm : null);
+}
+for (const line of pmLines) {
+  const original = copyDeputyRow({party:line.party,depParty:line.depParty});
+  originalParties.set(partyRowKey(line),original);
+  applyPartyNotes(line,original);
+}
+function upgradePMParties(profile) {
+  for (const page of profile.pages) {
+    const d = page.data;
+    if (page.type !== 'pmlist' || d.partyNotesVersion || !d.lines) continue;
+    for (const line of d.lines) {
+      const original = originalParties.get(partyRowKey(line));
+      if (original) applyPartyNotes(line,original);
+    }
+    if (page.lead) page.lead = page.lead.replace('Before 10 January 1968, the deputy column identifies party deputies, unofficial deputies or senior ministers. John McEwen was the first official deputy prime minister.', 'John McEwen became the first official deputy prime minister on 10 January 1968.');
+    d.partyNotesVersion = 1;
+  }
+}
 /* 2025 two-party pendulum: [division, state, 2025 winner (A Labor, C Coalition, X crossbench), Labor 2025 TPP share].
    Taken from the main site (b2 in assets/js/sim-data.js); reproduces 94 / 43 / 13 at the actual 55.22% TPP. */
 const pendulum2025 = [["Grayndler","NSW","A",0.8018],["Sydney","NSW","A",0.7808],["Watson","NSW","A",0.7286],["Blaxland","NSW","A",0.719],["Chifley","NSW","A",0.6983],["Barton","NSW","A",0.66],["Kingsford Smith","NSW","A",0.6719],["Newcastle","NSW","A",0.7079],["Cunningham","NSW","A",0.6752],["Whitlam","NSW","A",0.5625],["McMahon","NSW","A",0.5902],["Greenway","NSW","A",0.6376],["Werriwa","NSW","A",0.5677],["Macarthur","NSW","A",0.6561],["Parramatta","NSW","A",0.6255],["Reid","NSW","A",0.6201],["Bennelong","NSW","A",0.5926],["Robertson","NSW","A",0.5937],["Dobell","NSW","A",0.5943],["Shortland","NSW","A",0.6151],["Paterson","NSW","A",0.5689],["Hunter","NSW","A",0.5948],["Macquarie","NSW","A",0.5771],["Eden-Monaro","NSW","A",0.5721],["Gilmore","NSW","A",0.5513],["Richmond","NSW","A",0.6],["Banks","NSW","A",0.5239],["Lindsay","NSW","C",0.4722],["Hughes","NSW","A",0.5306],["Cook","NSW","C",0.4281],["Mitchell","NSW","C",0.4619],["Berowra","NSW","C",0.4837],["Bradfield","NSW","X",0.4505],["Hume","NSW","C",0.4194],["Cowper","NSW","C",0.4092],["Page","NSW","C",0.4071],["Lyne","NSW","C",0.4022],["New England","NSW","C",0.3294],["Calare","NSW","X",0.3774],["Riverina","NSW","C",0.3738],["Farrer","NSW","C",0.3711],["Parkes","NSW","C",0.3703],["Wentworth","NSW","X",0.5056],["Mackellar","NSW","X",0.4634],["Warringah","NSW","X",0.5451],["Fowler","NSW","X",0.6819],["Melbourne","VIC","A",0.7397],["Wills","VIC","A",0.8086],["Cooper","VIC","A",0.7853],["Maribyrnong","VIC","A",0.6265],["Gellibrand","VIC","A",0.651],["Fraser","VIC","A",0.7202],["Scullin","VIC","A",0.6429],["Calwell","VIC","A",0.6471],["Gorton","VIC","A",0.6028],["Lalor","VIC","A",0.6321],["Hawke","VIC","A",0.5763],["Holt","VIC","A",0.6403],["Bruce","VIC","A",0.6462],["Isaacs","VIC","A",0.6434],["Hotham","VIC","A",0.6686],["Macnamara","VIC","A",0.618],["Jagajaga","VIC","A",0.6288],["McEwen","VIC","A",0.5476],["Chisholm","VIC","A",0.557],["Aston","VIC","A",0.5343],["Dunkley","VIC","A",0.5708],["Corio","VIC","A",0.6323],["Corangamite","VIC","A",0.5805],["Ballarat","VIC","A",0.6066],["Bendigo","VIC","A",0.514],["Menzies","VIC","A",0.5108],["Deakin","VIC","A",0.5282],["Casey","VIC","C",0.4711],["La Trobe","VIC","C",0.4794],["Flinders","VIC","C",0.4522],["Monash","VIC","C",0.4591],["Wannon","VIC","C",0.3908],["Nicholls","VIC","C",0.3562],["Gippsland","VIC","C",0.3064],["Mallee","VIC","C",0.3096],["Kooyong","VIC","X",0.4763],["Goldstein","VIC","C",0.4603],["Indi","VIC","X",0.4334],["Griffith","QLD","A",0.6594],["Ryan","QLD","X",0.5782],["Brisbane","QLD","A",0.5896],["Lilley","QLD","A",0.6452],["Moreton","QLD","A",0.6609],["Rankin","QLD","A",0.6555],["Oxley","QLD","A",0.6919],["Blair","QLD","A",0.5571],["Dickson","QLD","A",0.5599],["Petrie","QLD","A",0.5117],["Bonner","QLD","A",0.55],["Longman","QLD","C",0.4989],["Forde","QLD","A",0.5177],["Bowman","QLD","C",0.4757],["McPherson","QLD","C",0.4556],["Moncrieff","QLD","C",0.412],["Fadden","QLD","C",0.4312],["Wright","QLD","C",0.4202],["Fisher","QLD","C",0.4397],["Fairfax","QLD","C",0.4677],["Wide Bay","QLD","C",0.4237],["Hinkler","QLD","C",0.4374],["Flynn","QLD","C",0.3976],["Capricornia","QLD","C",0.4417],["Dawson","QLD","C",0.3817],["Herbert","QLD","C",0.3659],["Leichhardt","QLD","A",0.5606],["Kennedy","QLD","X",0.4068],["Groom","QLD","C",0.3665],["Maranoa","QLD","C",0.2604],["Perth","WA","A",0.6651],["Fremantle","WA","A",0.6868],["Brand","WA","A",0.6692],["Burt","WA","A",0.6571],["Cowan","WA","A",0.6363],["Swan","WA","A",0.6399],["Hasluck","WA","A",0.6597],["Pearce","WA","A",0.5644],["Tangney","WA","A",0.5699],["Bullwinkel","WA","A",0.5051],["Moore","WA","A",0.5289],["Canning","WA","C",0.4345],["Forrest","WA","C",0.4776],["Durack","WA","C",0.3985],["O'Connor","WA","C",0.3672],["Curtin","WA","X",0.4784],["Adelaide","SA","A",0.6907],["Hindmarsh","SA","A",0.6635],["Kingston","SA","A",0.7074],["Makin","SA","A",0.6466],["Spence","SA","A",0.6534],["Boothby","SA","A",0.611],["Sturt","SA","A",0.5662],["Mayo","SA","X",0.5498],["Barker","SA","C",0.3702],["O'Donoghue","SA","C",0.4536],["Clark","TAS","X",0.7089],["Franklin","TAS","A",0.6944],["Lyons","TAS","A",0.6158],["Bass","TAS","A",0.5801],["Braddon","TAS","A",0.572],["Canberra","ACT","A",0.7642],["Fenner","ACT","A",0.7208],["Bean","ACT","A",0.6929],["Solomon","NT","A",0.5131],["Lingiari","NT","A",0.5813]];
 
-window.WS_AU = { version:1, upgradePMSeats, upgradePMDeputies, pic:I, countryIRL, pmLines, pendulum2025, parties, states, monarchs, pmList, baseline, presets:{federal2025, farrer2026} };
+window.WS_AU = { version:1, upgradePMSeats, upgradePMDeputies, upgradePMParties, pic:I, countryIRL, pmLines, pendulum2025, parties, states, monarchs, pmList, baseline, presets:{federal2025, farrer2026} };
 })();
