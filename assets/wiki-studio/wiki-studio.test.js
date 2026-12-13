@@ -293,3 +293,18 @@ test('Saved PM lists gain three Hughes flags and lose only the preset introducti
     ['West Sydney','Bendigo','North Sydney'].forEach((seat,i)=>assert.ok(seats[i].cons.includes(seat)));
   }
 });
+
+test('PM list audit: link format, term continuity, monarch order, notes wording', () => {
+  const L = AU.pmLines, txt = s => String(s || '').replace(/<[^>]+>/g, '').trim();
+  const M = {January:0,February:1,March:2,April:3,May:4,June:5,July:6,August:7,September:8,October:9,November:10,December:11};
+  const date = s => { const m = txt(s).match(/(\d+) (\w+) (\d{4})/); return m ? Date.UTC(+m[3], M[m[2]], +m[1]) : null; };
+  // every link points at an English Wikipedia article
+  (JSON.stringify(L).match(/href=\\"[^"\\]*\\"/g) || []).forEach(h => assert.match(h.slice(7, -2), /^https:\/\/en\.wikipedia\.org\/wiki\/[^\s#?]+$/, h));
+  // each leader starts the day the previous one left (Holt's disappearance and McEwen's swearing-in are two days apart)
+  L.forEach((l, i) => { if (i && L[i - 1].pmk !== l.pmk) { const gap = (date(l.start) - date(L[i - 1].end)) / 864e5; assert.ok(gap === 0 || (gap === 2 && /McEwen/.test(l.pm.name)), `${txt(l.pm.name)} gap ${gap}`); } });
+  // monarchs only ever move forward
+  const order = ['Victoria', 'Edward VII', 'George V', 'Edward VIII', 'George VI', 'Elizabeth II', 'Charles III'];
+  let at = 0; L.forEach(l => { const m = order.findIndex(n => new RegExp('^' + n + '(?![IV])').test(txt(l.monarch))); assert.ok(m >= at, txt(l.monarch)); at = m; });
+  // notes use the three standard phrases
+  L.forEach(l => ['party', 'depParty'].forEach(k => { const n = txt((l[k] || {}).note); if (!n) return; n.split(/\n|(?<=\d)(?=supported|with)/).forEach(part => assert.match(part, /^(with|supported by|confidence and supply from|from)\b/, n)); }));
+});

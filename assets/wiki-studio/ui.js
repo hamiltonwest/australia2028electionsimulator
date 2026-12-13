@@ -515,7 +515,15 @@ function setupPMEdges() {
       }
       cell._cuts = [cell._top,...cuts,cell._bottom];
     });
+    for (const cell of cells) cell.classList.remove('pm-nobt','pm-nob');
+    for (const column of columns.values()) column.forEach(cell => {
+      const off = !!pmCellData(cell)?.noBottom && !!cell._next;
+      cell.classList.toggle('pm-nob', off);
+      if (off) cell._next.classList.add('pm-nobt');
+    });
     for (const cell of cells) paintPMCell(cell);
+    const h1 = table.rows[0]?.offsetHeight; if (h1) table.style.setProperty('--pm-h1', h1 + 'px');
+    applyPMSel();
   };
   layout();
   pmObserver = new ResizeObserver(layout);
@@ -548,7 +556,8 @@ function paintPMCell(cell) {
     const edge = edges[j] || el('span',{class:'pm-edge','data-edge':j,title:'Drag to move line'});
     if (!edges[j]) cell.appendChild(edge);
     edge.style.top = (cuts[j+1]-1)+'px';
-    edge.classList.toggle('pm-moved',j<sections.length || !!shift);
+    edge.classList.toggle('pm-moved',(j<sections.length || !!shift) && !(j === sections.length && cell.classList.contains('pm-nob')));
+    edge.classList.toggle('pm-off',j === sections.length && cell.classList.contains('pm-nob'));
   }
   edges.slice(count).forEach(edge=>edge.remove());
 }
@@ -572,6 +581,78 @@ document.addEventListener('click', e => {
   if (btn) addLineMode(btn.getAttribute('aria-pressed') !== 'true');
   if (S.mode === 'edit' && e.target.closest('.pm-edge,.pm-placing [data-pm-col]')) e.stopPropagation();
 },true);
+
+/* ---- keep popups inside the visible screen, including when the on-screen keyboard is open ---- */
+if (window.visualViewport) {
+  const syncVV = () => {
+    const v = visualViewport, r = document.documentElement.style;
+    r.setProperty('--vvh', v.height + 'px'); r.setProperty('--vvt', v.offsetTop + 'px');
+    r.setProperty('--kb', Math.max(0, innerHeight - v.height - v.offsetTop) + 'px');
+  };
+  visualViewport.addEventListener('resize', syncVV); visualViewport.addEventListener('scroll', syncVV); syncVV();
+}
+document.addEventListener('focusin', e => {
+  if (!e.target.closest('#ws-layer') || !e.target.matches('input,textarea,select,[contenteditable=true]')) return;
+  setTimeout(() => { try { e.target.scrollIntoView({block:'center', behavior:'smooth'}); } catch (x) {} }, 320);
+});
+
+/* ---- selected cell: controls appear only on the cell you are working in ---- */
+let pmSel = null;
+const selKey = c => c.parentElement.dataset.line + '|' + c.dataset.part;
+function applyPMSel() {
+  $$('.ws-pmt .pm-sel').forEach(n => n.classList.remove('pm-sel'));
+  if (!pmSel) return;
+  const c = $$('.ws-pmt [data-part]').find(n => selKey(n) === pmSel);
+  if (c) c.classList.add('pm-sel'); else pmSel = null;
+}
+document.addEventListener('pointerdown', e => {
+  if (S.mode !== 'edit' || e.target.closest('#ws-layer,.ws-pop,.ws-modal')) return;
+  const c = e.target.closest('.ws-pmt [data-part]');
+  const k = c ? selKey(c) : null;
+  if (k !== pmSel) { pmSel = k; applyPMSel(); }
+}, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && pmSel && !$('.pm-placing') && !$('#ws-layer > *')) { pmSel = null; applyPMSel(); } });
+
+/* ---- layout resets (borders and extra sections only; merged cells and text are never touched) ---- */
+const PM_COLS = [['Number', ['no']], ['Portrait', ['pic']], ['Name', ['name']], ['Dates', ['start', 'end', 'dur']], ['Party', ['pbar', 'party']], ['Election', ['election']], ['Seats', ['seats']], ['Ministry', ['ministry']], ['Deputy portrait', ['dpic']], ['Deputy', ['dname']], ['Deputy party', ['dbar', 'dparty']], ['Monarch', ['monarch']], ['References', ['ref']]];
+async function resetPMLayout(label, keys) {
+  const lines = S.page.data.lines || [];
+  const n = lines.reduce((a, l) => a + Object.keys(l.cellLayout || {}).filter(k => !keys || keys.includes(k)).length, 0);
+  if (!n) return toast('No custom borders to reset' + (label ? ' in ' + label : ''));
+  const ok = await confirmBox(keys ? `Reset ${label} layout?` : 'Reset entire layout?', keys ? `Moves ${n} border${n > 1 ? 's' : ''} in the <b>${esc(label)}</b> column back to the natural row edges and removes extra sections you added there. Text elsewhere and merged cells are kept.` : `Moves every custom border (${n}) back to the natural row edges and removes the extra sections you added. Your text and merged cells are kept. You can undo this.`, 'Reset layout', true);
+  if (!ok) return;
+  commit(pg => pg.data.lines.forEach(l => {
+    if (!l.cellLayout) return;
+    Object.keys(l.cellLayout).forEach(k => { if (!keys || keys.includes(k)) delete l.cellLayout[k]; });
+    if (!Object.keys(l.cellLayout).length) delete l.cellLayout;
+  }));
+  toast('Layout reset — Undo to restore');
+}
+function setFull(on) {
+  document.body.classList.toggle('ws-full', on);
+  let bar = $('#ws-fullbar');
+  if (on && !bar) {
+    bar = el('div', {id:'ws-fullbar'}, '<button type="button" data-full-undo aria-label="Undo">↶</button><button type="button" data-full-redo aria-label="Redo">↷</button><button type="button" data-full-exit>✕ Exit full screen</button>');
+    document.body.appendChild(bar);
+  }
+  if (!on) bar?.remove();
+  if (on && S.mode !== 'edit') setMode('edit');
+  try { on ? document.documentElement.requestFullscreen?.().then(() => { S.fullViaApi = true; }).catch(() => {}) : document.fullscreenElement && document.exitFullscreen?.(); } catch (e) {}
+  if (on) renderAll(); else setupPMEdges();
+}
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('ws-full') && S.fullViaApi) setFull(false); });
+document.addEventListener('click', e => {
+  let b;
+  if ((b = e.target.closest('[data-pm-reset]'))) {
+    if (b.dataset.pmReset === 'all') return resetPMLayout('', null);
+    return menuSheet('Reset column layout', PM_COLS.map(([label, keys]) => [label, () => resetPMLayout(label, keys)]), b);
+  }
+  if (e.target.closest('[data-pm-full]')) { S.fullViaApi = false; return setFull(true); }
+  if (e.target.closest('[data-full-exit]')) return setFull(false);
+  if (e.target.closest('[data-full-undo]')) return $('#ws-undo').click();
+  if (e.target.closest('[data-full-redo]')) return $('#ws-redo').click();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('ws-full') && !$('#ws-layer > *') && !$('.pm-placing')) setFull(false); });
 
 function startPMDrag(e) {
   if (S.mode !== 'edit' || e.button !== 0) return;
@@ -649,9 +730,16 @@ function startPMDrag(e) {
     if (!table.isConnected || S.mode !== 'edit') return;
     if (!adding && Math.abs(ev.clientY-e.clientY)<2) {
       const acts = [['＋ Add line', () => addLineMode(true)]];
+      const edit = fn => commit(pg => { const lay = pg.data.lines[first].cellLayout ||= {}; fn(lay[key] ||= {sections:[]}); });
       if (!external) acts.push(['Remove line and its text', () => commit(pg => {
         pg.data.lines[first].cellLayout[key].sections.splice(j,1);
       })]);
+      else {
+        const hidden = !!pmCellData(cell)?.noBottom;
+        acts.push([hidden ? 'Restore this border' : 'Remove this border', () => edit(d => { d.noBottom = !hidden; })]);
+        acts.push(['↺ Reset border position', () => edit(d => { delete d.bottom; }), !pmCellData(cell)?.bottom]);
+      }
+      acts.push(['↺ Reset this column’s layout', () => resetPMLayout((PM_COLS.find(c => c[1].includes(key)) || [key])[0], (PM_COLS.find(c => c[1].includes(key)) || [0, [key]])[1])]);
       menuSheet('Cell divider',acts,e.target.closest('.pm-edge'));
       return;
     }
@@ -1036,7 +1124,20 @@ function cropper(root, src, preset, path, srcUrl) {
   const fit = () => { st.s = Math.max(frame.w / img.width, frame.h / img.height); st.x = frame.W / 2 - img.width * st.s / 2; st.y = frame.H / 2 - img.height * st.s / 2; zoom.min = (Math.min(frame.w / img.width, frame.h / img.height) * .5).toFixed(3); zoom.max = (st.s * 8).toFixed(3); zoom.value = st.s; };
   const draw = () => { const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, frame.W, frame.H); x.drawImage(img, st.x, st.y, img.width * st.s, img.height * st.s); x.fillStyle = 'rgba(0,0,0,.55)'; x.beginPath(); x.rect(0, 0, frame.W, frame.H); x.rect(frame.x + frame.w, frame.y, -frame.w, frame.h); x.fill('evenodd'); x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.strokeRect(frame.x, frame.y, frame.w, frame.h); x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 1; for (let k = 1; k < 3; k++) { x.beginPath(); x.moveTo(frame.x + frame.w * k / 3, frame.y); x.lineTo(frame.x + frame.w * k / 3, frame.y + frame.h); x.moveTo(frame.x, frame.y + frame.h * k / 3); x.lineTo(frame.x + frame.w, frame.y + frame.h * k / 3); x.stroke(); } };
   const zoomAt = (ns, cx, cy) => { ns = Math.max(+zoom.min, Math.min(+zoom.max, ns)); st.x = cx - (cx - st.x) * ns / st.s; st.y = cy - (cy - st.y) * ns / st.s; st.s = ns; zoom.value = ns; draw(); };
-  img.onload = () => { layout(); fit(); draw(); btn.disabled = tainted; };
+  /* the last framing used for each source image is remembered on this device */
+  const memKey = 'wscrop:' + (srcUrl || src).replace(/[?#].*$/, ''), canRemember = !/^(blob|data):/.test(srcUrl || src);
+  const recall = () => { try { return canRemember ? JSON.parse(localStorage.getItem(memKey) || 'null') : null; } catch (e) { return null; } };
+  const remember = (sx, sy, sw) => { if (!canRemember) return; try { localStorage.setItem(memKey, JSON.stringify({pre:st.pre, fw:st.fw, fh:st.fh, cx:(sx + sw / 2) / img.width, cy:(sy + frame.h / st.s / 2) / img.height, cw:sw / img.width})); } catch (e) {} };
+  img.onload = () => {
+    const m = recall();
+    if (m && PRESETS[m.pre]) { st.pre = m.pre; if (m.pre === 'free') { st.fw = m.fw || 4; st.fh = m.fh || 3; $('[data-fw]', root).value = st.fw; $('[data-fh]', root).value = st.fh; $('[data-freeratio]', root).hidden = false; } selectPreset(m.pre); }
+    layout(); fit();
+    if (m && m.cw > 0 && m.cw <= 4) {
+      const ns = Math.max(+zoom.min, Math.min(+zoom.max, frame.w / (m.cw * img.width)));
+      st.s = ns; st.x = frame.x + frame.w / 2 - m.cx * img.width * ns; st.y = frame.y + frame.h / 2 - m.cy * img.height * ns; zoom.value = ns;
+    }
+    draw(); btn.disabled = tainted;
+  };
   img.onerror = () => {
     if (img.crossOrigin && srcUrl) {
       tainted = true;
@@ -1063,6 +1164,7 @@ function cropper(root, src, preset, path, srcUrl) {
     const p = PRESETS[st.pre]; let ow = p[2], oh = p[3];
     const sx = (frame.x - st.x) / st.s, sy = (frame.y - st.y) / st.s, sw = frame.w / st.s, sh = frame.h / st.s;
     if (!ow) { const m = Math.min(800, Math.max(sw, sh)); ow = Math.round(sw >= sh ? m : m * sw / sh); oh = Math.round(sw >= sh ? m * sh / sw : m); }
+    remember(sx, sy, sw);
     const c = document.createElement('canvas'); c.width = ow; c.height = oh; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, ow, oh); x.imageSmoothingQuality = 'high'; x.drawImage(img, sx, sy, sw, sh, 0, 0, ow, oh);
     btn.disabled = true;
     btn.textContent = 'Saving…';
@@ -1286,7 +1388,7 @@ function importTable(title, tb) {
 function exportDialog() {
   const hasIB = !!$('#ws-article [data-export="infobox"]'), hasT = !!$('#ws-article [data-export="table"]');
   const w = el('div');
-  w.innerHTML = `<p><b>PNG</b> <span class="ws-note">(2× crisp, clean screenshot mode)</span></p><div class="ws-row"><button type="button" class="ws-btn ws-primary" data-png="infobox" ${hasIB ? '' : 'disabled'}>Infobox only</button><button type="button" class="ws-btn ws-primary" data-png="table" ${hasT ? '' : 'disabled'}>Table only</button><button type="button" class="ws-btn ws-primary" data-png="page">Full page</button></div><div class="ws-err" data-perr></div>
+  w.innerHTML = `<p><b>Image / PDF</b> <span class="ws-note">(taken from Read mode, so it matches exactly)</span></p><div class="ws-row"><label>Resolution <select class="ws-in" data-scale><option value="2">2× standard</option><option value="3">3× high</option><option value="4">4× print</option></select></label></div><div class="ws-row"><b style="min-width:42px">PNG</b><button type="button" class="ws-btn ws-primary" data-png="infobox" ${hasIB ? '' : 'disabled'}>Infobox only</button><button type="button" class="ws-btn ws-primary" data-png="table" ${hasT ? '' : 'disabled'}>Table only</button><button type="button" class="ws-btn ws-primary" data-png="page">Full page</button></div><div class="ws-row"><b style="min-width:42px">PDF</b><button type="button" class="ws-btn" data-pdf="infobox" ${hasIB ? '' : 'disabled'}>Infobox only</button><button type="button" class="ws-btn" data-pdf="table" ${hasT ? '' : 'disabled'}>Table only</button><button type="button" class="ws-btn" data-pdf="page">Full page</button></div><div class="ws-err" data-perr></div>
   <p style="margin-top:16px"><b>MediaWiki wikitext</b></p><textarea class="ws-pre" readonly data-wt></textarea><div class="ws-row"><button type="button" class="ws-btn" data-copy>Copy wikitext</button></div>
   <p style="margin-top:16px"><b>Profile</b></p><div class="ws-row"><button type="button" class="ws-btn" data-pjson>Export profile (.json)</button></div>`;
   modal('Export', w);
@@ -1294,9 +1396,9 @@ function exportDialog() {
   $('[data-wt]', w).value = wt;
   $('[data-copy]', w).onclick = () => navigator.clipboard.writeText(wt).then(() => toast('Wikitext copied'));
   $('[data-pjson]', w).onclick = () => exportProfile(S.profile.id);
-  $$('[data-png]', w).forEach(b => b.onclick = async () => { b.disabled = true; b.textContent = 'Rendering…'; try { await capture(b.dataset.png); closeLayer(); } catch (e) { $('[data-perr]', w).textContent = e.message; b.disabled = false; } });
+  $$('[data-png],[data-pdf]', w).forEach(b => b.onclick = async () => { const label = b.textContent; b.disabled = true; b.textContent = 'Rendering…'; try { await capture(b.dataset.png || b.dataset.pdf, b.dataset.pdf ? 'pdf' : 'png', +$('[data-scale]', w).value || 2); closeLayer(); } catch (e) { $('[data-perr]', w).textContent = e.message; b.disabled = false; b.textContent = label; } });
 }
-async function capture(kind) {
+async function capture(kind, fmt = 'png', scale = 2) {
   const prevMode = S.mode; closeLayer();
   setMode('read'); document.body.classList.add('ws-capture'); renderAll();
   await new Promise(r => setTimeout(r, 60));
@@ -1308,7 +1410,10 @@ async function capture(kind) {
     $('#ws-main').appendChild(tmp); target = tmp;
   } else target = $(`#ws-article [data-export="${kind}"]`);
   const name = (U.text(S.page.title) || 'wikipedia').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') + (kind === 'page' ? '' : '_' + kind) + '.png';
-  try { await WS.exportPNG(target, name, 2); toast('PNG saved'); }
+  try {
+    if (fmt === 'pdf') { await WS.exportPDF(target, name.replace(/\.png$/, '.pdf'), scale); toast('PDF saved'); }
+    else { await WS.exportPNG(target, name, scale); toast(WS.lastExportScale < scale - .01 ? `PNG saved at ${WS.lastExportScale.toFixed(1)}× (the largest your browser allows for this size)` : 'PNG saved'); }
+  }
   finally { if (tmp) tmp.remove(); document.body.classList.remove('ws-capture'); setMode(prevMode); renderAll(); }
 }
 

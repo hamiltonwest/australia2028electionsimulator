@@ -17,6 +17,15 @@ WS.tplNew.pmline = () => newLine();
 const newDep = () => ({dep:{name:'New deputy', life:'', cons:'MP for <a>Seat</a>, NSW', state:'NSW', img:''}, depParty:{party:'alp', note:''}, depStatus:'normal'});
 
 /* sandbox seat bar (pm-list.js seatsCell): coloured government parts, grey rest, majority marker, bracket */
+/* black or white seat numbers, whichever reads better on the segment colour (WCAG contrast) */
+const inkFor = c => {
+  let h = String(c || '').trim().replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&');
+  if (!/^[0-9a-f]{6}$/i.test(h)) return '#fff';
+  const lin = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); };
+  const L = .2126 * lin(parseInt(h.slice(0, 2), 16)) + .7152 * lin(parseInt(h.slice(2, 4), 16)) + .0722 * lin(parseInt(h.slice(4, 6), 16));
+  return 1.05 / (L + .05) >= (L + .05) / (.0152 + .05) ? '#fff' : '#202122';
+};
+WS.pmInkFor = inkFor;
 function seatBar(ctx, s, total = 150) {
   if (!s) return '';
   total = U.num(s.total) || total;          // House size at that election (75 in 1901 … 150 now)
@@ -33,7 +42,7 @@ function seatBar(ctx, s, total = 150) {
     if (support) {
       const id = 'support-' + U.uid();
       const partial = support.partial;
-      title = partial ? label + ': partial support (' + n + ' party seats)' : label + ' support: ' + n;
+      title = partial ? label + ': partial support (' + n + ' party seats)' : label + (support.kind === 'cs' ? ' confidence and supply: ' : ' support: ') + n;
       supporters.push(title);
       const pattern = partial
         ? `<circle cx="2" cy="2" r="1.5" fill="${fill}"/>`
@@ -43,7 +52,7 @@ function seatBar(ctx, s, total = 150) {
     }
     rects += `<rect x="${x}" y="16" width="${width}" height="24" fill="${fill}"><title>${esc(title)}</title></rect>`;
     if (width >= 12) {
-      const ink = support || ['#FFD425','#8CB4D2','#6495ED','#E0E0E0'].includes(color.toUpperCase()) ? '#202122' : '#fff';
+      const ink = support ? '#202122' : inkFor(color);
       txt += `<text x="${x + width/2}" y="32" font-size="${width < 16 ? 9 : 11}" text-anchor="middle" fill="${ink}"${support ? ' stroke="white" stroke-width="3" paint-order="stroke"' : ''}>${support?.partial ? '?' : n}</text>`;
     }
     x += width;
@@ -99,12 +108,15 @@ function monarchPortrait(line) {
   return {name,src:line.monImg ?? `assets/img/members/${entry[0]}.jpg`,file:line.monImg == null ? entry[1] : null};
 }
 
+/* one election cell per parliament, even when the leader changes mid-term: lines are grouped by "(36th)" */
+const parliamentOf = e => { const s = String(e || '').replace(/<[^>]+>/g, ' '); const m = s.match(/\(\s*(\d+)\s*(?:st|nd|rd|th)\s*\)/); return m ? 'P' + m[1] : s; };
+
 /* the columns, in order; each has a key (cells merge when keys match) and a group of lines it belongs to */
 function columns(page, o) {
   const cols = [
     {id:'pm', across:false, key:L => L.pmk, cells:['no', 'pic', 'name', 'start', 'end', 'dur']},
     {id:'party', key:L => JSON.stringify(L.party), cells:['pbar', 'party']},
-    {id:'election', key:L => L.election, cells:['election']}
+    {id:'election', key:L => parliamentOf(L.election), cells:['election'], alwaysAcross:true}
   ];
   if (o.seats) cols.push({id:'seats', key:L => JSON.stringify(L.seats || null), cells:['seats']});
   cols.push({id:'ministry', key:L => L.ministry, cells:['ministry']});
@@ -171,7 +183,13 @@ function render(page, ctx) {
   });
   const ncols = 10 + (o.seats ? 1 : 0) + (o.deputy ? 4 : 0) + (o.monarch ? 1 : 0) + (o.ref ? 1 : 0);
   body += `<tr class="ws-edit-only"><td colspan="${ncols}" class="pm-addrow">${H.add(PREFIX, 'pmline', isP ? 'Premier' : 'Prime minister')}</td></tr>`;
-  return tools(d, v, o, across) + `<div class="ws-pm-scroll pmlist"><table class="wikitable ws-pmt" data-export="table"><tbody>${head}${body}</tbody></table></div>`;
+  const legend = o.seats && d.showLegend !== false ? `<details class="pm-legend"><summary>Seat bar key</summary><ul>
+    <li><span class="pm-sw" style="background:#1C4F9C"></span> Government party (a second colour beside it is its coalition partner)</li>
+    <li><span class="pm-sw pm-sw-support"></span> Parliamentary support, including confidence and supply</li>
+    <li><span class="pm-sw pm-sw-partial"></span> Partial support (some of that party’s members)</li>
+    <li><span class="pm-sw" style="background:#e0e0e0"></span> Opposition and other members</li>
+    <li><span class="pm-sw pm-sw-maj"></span> Majority marker: half the voting seats plus one (the House has grown from 75 to 150 seats)</li></ul></details>` : '';
+  return tools(d, v, o, across) + `<div class="ws-pm-scroll pmlist${d.stickyHead ? ' pm-sticky-head' : ''}"><table class="wikitable ws-pmt" data-export="table"><tbody>${head}${body}</tbody></table></div>${legend}`;
 }
 function tools(d, v, o, across) {
   const cb = (path, on, label) => `<label><input type="checkbox" data-set-bool="${path}"${on ? ' checked' : ''}> ${label}</label>`;
@@ -184,7 +202,9 @@ function tools(d, v, o, across) {
     v !== 'pmonly' && cb('data.showDeputy', o.deputy, 'Deputies'),
     v !== 'pmonly' && cb('data.showFlags', o.flags, 'Flags'),
     v !== 'pmonly' ? cb('data.showIcons', o.icons, 'Party icons') : cb('data.showRef', o.ref, 'References'),
-    v !== 'premier' && cb('data.showMonarch', o.monarch, 'Monarch')
+    v !== 'premier' && cb('data.showMonarch', o.monarch, 'Monarch'),
+    v === 'combined' && cb('data.showLegend', d.showLegend !== false, 'Seat bar key'),
+    cb('data.stickyHead', !!d.stickyHead, 'Sticky header')
   ].filter(Boolean).join('');
   const merge = Object.entries({party:'Party', election:'Election', dep:'Deputy'})
     .filter(([k]) => k !== 'dep' || o.deputy)
@@ -193,6 +213,7 @@ function tools(d, v, o, across) {
     <button type="button" class="ws-btn" data-pm-options aria-controls="pm-settings" aria-expanded="false">Options ▾</button>
     <div id="pm-settings" hidden><div class="pm-checks">${display}</div>
       <strong>Merge across leaders</strong><div class="pm-checks">${merge}</div>
+      <strong>Layout</strong><div class="pm-checks pm-acts"><button type="button" class="ws-btn" data-pm-reset="column">Reset column layout…</button><button type="button" class="ws-btn" data-pm-reset="all">Reset entire layout</button><button type="button" class="ws-btn" data-pm-full>Full-screen editing</button></div>
     </div></div></div>`;
 
 }

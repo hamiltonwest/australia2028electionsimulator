@@ -594,3 +594,79 @@ body.ws-editing .pm-placing .pm-edge:after{pointer-events:none}
     padding-bottom:0;border-radius:12px;
   }
 }
+
+/* ================= PM list: final polish ================= */
+/* consistent cells: thin Wikipedia-grey borders, everything centred, one size per kind of picture */
+.pmlist table.wikitable{border-color:#a2a9b1}
+.pmlist table.wikitable>*>tr>th,.pmlist table.wikitable>*>tr>td{border:1px solid #a2a9b1;vertical-align:middle}
+.pmlist table.wikitable .mw-default-size .ws-img,.pmlist table.wikitable td.pm-pic>.ws-img{width:100px;height:133px;margin:0 auto}
+.pmlist table.wikitable .mw-default-size.dp .ws-img{width:70px;height:93px}
+.pmlist table.wikitable td.pm-mon .ws-img{width:70px;height:93px;margin:0 auto 4px;overflow:hidden;background:#eaecf0}
+.pmlist table.wikitable td.pm-mon .ws-img img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;margin:0}
+.pmlist table.wikitable .ws-img img,.pmlist table.wikitable .ws-sil{object-fit:cover;object-position:50% 12%}
+.pmlist table.wikitable .pmico,.pmlist table.wikitable .pmico.pmbx{height:1.1em;vertical-align:-.2em}
+.pmlist table.wikitable .pmflag{height:.85em;vertical-align:-.02em}
+/* dates and election years do not break in the middle of a year or a parliament number */
+.pmlist td[data-part=election] .pm-main{white-space:nowrap}
+.pmlist td[data-part=start],.pmlist td[data-part=end]{min-width:8.4em}
+.pmlist td[data-part=dur] .pm-main{white-space:nowrap}
+/* less dead space in short ministries */
+.pmlist table.wikitable>*>tr>td{padding:.15em .35em}
+.pmlist td.pm-party{min-width:80px}
+.pmlist td.pm-seats{min-width:140px}
+
+/* selected cell and on-demand controls */
+body.ws-editing .ws-pmt td[data-part].pm-sel{outline:2px solid #36c;outline-offset:-2px;box-shadow:inset 0 0 0 9999px rgba(51,102,204,.07)}
+body.ws-editing .ws-pmt td .ws-menu,body.ws-editing .ws-pmt td .ws-swap{opacity:0;pointer-events:none;transition:opacity .12s}
+body.ws-editing .ws-pmt td.pm-sel .ws-menu,body.ws-editing .ws-pmt td.pm-sel .ws-swap,
+body.ws-editing .ws-pmt td:focus-within .ws-menu,body.ws-editing .ws-pmt td:focus-within .ws-swap{opacity:1;pointer-events:auto}
+@media (hover:hover){body.ws-editing .ws-pmt td:hover .ws-menu,body.ws-editing .ws-pmt td:hover .ws-swap{opacity:1;pointer-events:auto}}
+body.ws-editing .ws-pmt th .ws-menu{opacity:.0;pointer-events:none}
+body.ws-editing .ws-pmt th.pm-sel .ws-menu,body.ws-editing .ws-pmt th:focus-within .ws-menu{opacity:1;pointer-events:auto}
+/* bigger touch targets without growing the table */
+@media (pointer:coarse){
+  body.ws-editing .ws-pmt .ws-menu,body.ws-editing .ws-pmt .ws-swap{position:relative}
+  body.ws-editing .ws-pmt .ws-menu::after,body.ws-editing .ws-pmt .ws-swap::after{content:"";position:absolute;inset:-9px}
+  .pm-layout .ws-btn,.pm-layout label{min-height:40px}
+}
+
+/* borders: removed / restored / reset */
+.ws-pmt td.pm-nob{border-bottom-color:transparent!important}
+.ws-pmt td.pm-nobt{border-top-color:transparent!important}
+.pm-edge.pm-off{background:transparent!important}
+body.ws-editing .pm-edge.pm-off{background:repeating-linear-gradient(90deg,#9aa3b2 0 4px,transparent 4px 8px)}
+.pm-guide.snapped:after{content:"snapped";position:absolute;right:6px;top:-18px;font:11px/1 sans-serif;background:#08785a;color:#fff;padding:2px 5px;border-radius:2px}
+.pm-acts{gap:6px}.pm-acts .ws-btn{padding:4px 8px}
+#pm-settings strong{display:block;margin:6px 0 2px;font-size:12px;color:#54595d}
+
+/* seat bar key */
+.pm-legend{font-size:13px;margin:4px 0 12px;color:#202122;max-width:620px}
+.pm-legend summary{cursor:pointer;color:#36c;width:max-content;padding:4px 0}
+.pm-legend ul{margin:4px 0 0 4px;padding:0;list-style:none}
+.pm-legend li{display:flex;align-items:center;gap:8px;padding:2px 0}
+.pm-sw{flex:none;width:28px;height:12px;border:1px solid #72777d;box-sizing:border-box}
+.pm-sw-support{background:repeating-linear-gradient(135deg,#72777d 0 2px,#fff 2px 5px)}
+.pm-sw-partial{background:radial-gradient(circle,#72777d 1.2px,transparent 1.6px) 0 0/5px 5px,#fff}
+.pm-sw-maj{border:0;border-left:2px solid #202122;width:6px;height:14px}
+
+/* sticky table header */
+.ws-pm-scroll.pm-sticky-head{overflow:auto;max-height:calc(var(--vvh,100dvh) - 60px)}
+.pm-sticky-head .ws-pmt tr:nth-child(1)>th,.pm-sticky-head .ws-pmt tr:nth-child(2)>th{position:sticky;z-index:6;background:#eaecf0;box-shadow:inset 0 -1px #a2a9b1,inset 0 1px #a2a9b1}
+.pm-sticky-head .ws-pmt tr:nth-child(1)>th{top:0}
+.pm-sticky-head .ws-pmt tr:nth-child(2)>th{top:var(--pm-h1,32px)}
+
+/* full-screen editing */
+body.ws-full .vh,body.ws-full .vside,body.ws-full .vtitlebar,body.ws-full .vtabs,body.ws-full .vsub,body.ws-full .vfoot,body.ws-full #ws-sliders,body.ws-full .ws-lead{display:none!important}
+body.ws-full .vw{display:block;padding:0}
+body.ws-full #ws-main{max-width:none;padding:48px 6px 70px}
+body.ws-full .ws-pm-scroll{max-height:calc(var(--vvh,100dvh) - 120px);overflow:auto}
+#ws-fullbar{position:fixed;top:calc(6px + env(safe-area-inset-top));right:8px;z-index:90;display:flex;gap:6px}
+#ws-fullbar button{min-height:38px;min-width:38px;padding:0 10px;border:1px solid #a2a9b1;background:#fff;border-radius:4px;font-size:14px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+
+/* popups stay inside what is visible, even with the keyboard open */
+.ws-pop{max-height:min(560px,calc(var(--vvh,100vh) - 16px))}
+.ws-pop.ws-sheet{bottom:var(--kb,0px);max-height:min(85vh,calc(var(--vvh,100vh) - 12px))}
+.ws-modal{top:calc(var(--vvt,0px) + var(--vvh,100vh) / 2);max-height:calc(var(--vvh,100vh) - 16px)}
+@media(max-width:767.98px){
+  .ws-modal.ws-image-dialog{max-height:calc(var(--vvh,100dvh) - 24px)}
+}

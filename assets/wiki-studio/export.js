@@ -31,17 +31,18 @@ function inlineStyles(src, dst) {
   for (let i = 0; i < a.length; i++) if (b[i]) inlineStyles(a[i], b[i]);
 }
 
-WS.exportPNG = async function(el, filename, scale = 2) {
+/* Renders an element exactly as it looks right now (call it in Read mode) into an SVG image. */
+async function rasterise(el) {
   const rect = el.getBoundingClientRect();
   const w = Math.ceil(el.scrollWidth || rect.width), h = Math.ceil(el.scrollHeight || rect.height);
   const clone = el.cloneNode(true);
   inlineStyles(el, clone);
   clone.style.margin = '0'; clone.style.float = 'none'; clone.style.width = w + 'px';
-  // drop anything editor-ish that slipped through
-  clone.querySelectorAll('.ws-handle,.ws-menu,.ws-add,.ws-mini,script').forEach(n => n.remove());
-  clone.querySelectorAll('[contenteditable]').forEach(n => n.removeAttribute('contenteditable'));
+  // anything editor-ish is stripped so the picture is identical to Read mode
+  clone.querySelectorAll('.ws-handle,.ws-menu,.ws-add,.ws-mini,.ws-swap,.ws-edit-only,.pm-edge,.pm-guide,script').forEach(n => n.remove());
+  clone.querySelectorAll('.pm-sel').forEach(n => n.classList.remove('pm-sel'));
+  clone.querySelectorAll('[contenteditable]').forEach(n => { n.removeAttribute('contenteditable'); n.removeAttribute('spellcheck'); n.removeAttribute('data-e'); n.style.outline = 'none'; });
   clone.querySelectorAll('*').forEach(n => { if (n.style && n.style.display === 'none') n.remove(); });
-  // images -> data URLs
   const imgs = [...clone.querySelectorAll('img')];
   await Promise.all(imgs.map(async im => { const d = await toDataURL(im.currentSrc || im.src); if (d) im.setAttribute('src', d); else im.removeAttribute('src'); im.removeAttribute('srcset'); }));
   clone.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
@@ -49,11 +50,49 @@ WS.exportPNG = async function(el, filename, scale = 2) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><foreignObject x="0" y="0" width="100%" height="100%">${xml}</foreignObject></svg>`;
   const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Could not render the image.')); i.src = url; });
-  const c = document.createElement('canvas'); c.width = Math.round(w * scale); c.height = Math.round(h * scale);
-  const x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); x.scale(scale, scale); x.drawImage(img, 0, 0, w, h);
+  return {img, w, h};
+}
+const MAX_SIDE = 16000, MAX_AREA = 120e6;
+const save = (blob, filename) => { if (!filename) return; const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+const canvasFor = (w, h, s) => { const c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s); const x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); x.scale(s, s); return [c, x]; };
+
+WS.exportPNG = async function(el, filename, scale = 2) {
+  const {img, w, h} = await rasterise(el);
+  // browsers cap canvas size, so very tall lists are rendered at the largest scale that fits
+  const s = Math.max(.5, Math.min(scale, MAX_SIDE / Math.max(w, h), Math.sqrt(MAX_AREA / (w * h))));
+  WS.lastExportScale = s;
+  const [c, x] = canvasFor(w, h, s); x.drawImage(img, 0, 0, w, h);
   const blob = await new Promise(res => c.toBlob(res, 'image/png'));
   if (!blob) throw new Error('PNG export failed (an image may block canvas export).');
-  if (filename) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
-  return blob;
+  save(blob, filename); return blob;
+};
+
+/* PDF without a library: the picture is cut into pages and each page is stored as a JPEG. */
+WS.exportPDF = async function(el, filename, scale = 2) {
+  const {img, w, h} = await rasterise(el);
+  const s = Math.max(.5, Math.min(scale, 3)), PAGE = Math.max(400, Math.min(h, Math.round(w * 1.414)));
+  const pages = [];
+  for (let y = 0; y < h; y += PAGE) {
+    const ph = Math.min(PAGE, h - y), [c, x] = canvasFor(w, ph, s);
+    x.drawImage(img, 0, y, w, ph, 0, 0, w, ph);
+    const jpg = atob(c.toDataURL('image/jpeg', .92).split(',')[1]); const bytes = new Uint8Array(jpg.length); for (let i = 0; i < jpg.length; i++) bytes[i] = jpg.charCodeAt(i);
+    pages.push({bytes, pw: c.width, ph: c.height, w, h: ph});
+  }
+  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const push = d => { const b = typeof d === 'string' ? enc.encode(d) : d; parts.push(b); len += b.length; };
+  const obj = (n, head, stream) => { offs[n] = len; push(`${n} 0 obj\n${head}\n`); if (stream) { push('stream\n'); push(stream); push('\nendstream\n'); } push('endobj\n'); };
+  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const kids = pages.map((_, i) => `${3 + i * 3} 0 R`).join(' ');
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>'); obj(2, `<< /Type /Pages /Count ${pages.length} /Kids [${kids}] >>`);
+  pages.forEach((p, i) => {
+    const n = 3 + i * 3, W = (p.w * .75).toFixed(2), H = (p.h * .75).toFixed(2), content = `q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+    obj(n, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${n + 2} 0 R >> >> /Contents ${n + 1} 0 R >>`);
+    obj(n + 1, `<< /Length ${content.length} >>`, content);
+    obj(n + 2, `<< /Type /XObject /Subtype /Image /Width ${p.pw} /Height ${p.ph} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.bytes.length} >>`, p.bytes);
+  });
+  const xref = len, total = 3 + pages.length * 3;
+  push(`xref\n0 ${total}\n0000000000 65535 f \n` + offs.slice(1, total).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('') + `trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  const blob = new Blob(parts, {type:'application/pdf'});
+  save(blob, filename); return blob;
 };
 })();
