@@ -59,6 +59,8 @@ function freshData(ctx, irl) {
   return d;
 }
 
+const homeState = name => { const n = U.text(name || '').trim().toLowerCase().replace(/^washington,? d\.?c\.?$/, 'district of columbia'); return n ? Object.values(WS.statesFor ? WS.statesFor() : {}).find(s => s.name.toLowerCase() === n) : null; };
+const sflag = name => { const s = homeState(name); return s && s.flag ? `<img class="pmflag usflag" src="${esc(s.flag)}" alt="" loading="lazy"> ` : ''; };
 const linkOr = (path, v, art, ph) => art && !S_EDIT() ? wl(U.safeHTML(v), art) : H.e(path, v, {ph});
 
 function capAuto(ctx, d, T) {
@@ -86,6 +88,7 @@ function presRender(page, ctx) {
     d.votesSeeded = 3; }
   const T = WS.usMap.tally(mapView(d));
   const cs = d.candidates || [];
+  if (d.showMateParty) cs.forEach(c => { if (!c.matePty) c.matePty = {party:PTY(c).party, color:''}; });
   const order = cs.map((c, i) => i);
   if (d.autoOrder !== false) order.sort((a, b) => (T.ev[cs[b].id] - T.ev[cs[a].id]) || a - b);
   const win = d.winner ? cs.findIndex(c => c.id === d.winner || U.text(c.name) === d.winner) : -1;
@@ -100,8 +103,10 @@ function presRender(page, ctx) {
       + `<tr><td></td>${cols.map(i => i < 0 ? '<td></td>' : `<td class="wpic" style="border-bottom:6px solid ${esc(ctx.pcol(PTY(cs[i]).party, PTY(cs[i]).color))}"${H.L('data.candidates', i, 'x')}><div class="portrait">${H.img(`data.candidates.${i}.img`, cs[i].img, {q:cs[i].name, alt:cs[i].name})}</div>${H.menu('uscand', `data.candidates.${i}`)}</td>`).join('')}</tr>`
       + Rw('Nominee', (c, cp, i) => `<span data-pol="${cp}">${B(won(i), linkOr(cp + '.name', c.name, c.link, 'Name'))}</span>`)
       + Rw('Party', (c, cp) => { const p = PTY(c), P = ctx.party(p.party) || {}; return `<span data-party="${cp}.pty">${wl(esc(ctx.pname(p.party)), P.article || ctx.pname(p.party))}${pico(ctx, p.party)}</span>`; })
-      + Rw('Home&nbsp;state', (c, cp) => linkOr(cp + '.home', c.home, c.homeLink || (c.home ? U.text(c.home).replace(/ /g, '_') : ''), 'Home state'))
+      + Rw('Home&nbsp;state', (c, cp) => sflag(c.home) + linkOr(cp + '.home', c.home, c.homeLink || (c.home ? U.text(c.home).replace(/ /g, '_') : ''), 'Home state'))
       + Rw('Running&nbsp;mate', (c, cp, i) => B(won(i), linkOr(cp + '.mate', c.mate, c.mateLink || (c.mate ? U.text(c.mate).replace(/ /g, '_') : ''), 'Running mate')))
+      + (d.showMateParty ? Rw('Running mate<br>party', (c, cp) => { const p = c.matePty || PTY(c), P = ctx.party(p.party) || {}; return `<span data-party="${cp}.matePty">${wl(esc(ctx.pname(p.party)), P.article || ctx.pname(p.party))}${pico(ctx, p.party)}</span>`; }) : '')
+      + (d.showMateHome ? Rw('Running mate<br>home state', (c, cp) => { const s = homeState(c.mateHome); return sflag(c.mateHome) + linkOr(cp + '.mateHome', c.mateHome, s ? s.article : '', 'Home state'); }) : '')
       + Rw('Electoral&nbsp;vote', (c, cp, i) => B(won(i), H.auto(cp + '.evOv', String(T.ev[c.id] || 0), c.evOv)))
       + Rw('States&nbsp;carried', (c, cp, i) => B(won(i), H.auto(cp + '.carriedOv', carriedText(c, T), c.carriedOv, c.carriedOv ? U.safeHTML(c.carriedOv) : carriedHTML(c, T))))
       + Rw('Popular&nbsp;vote', (c, cp, i) => B(won(i), H.e(cp + '.votes', c.votes, {fmt:'int', html:fmtInt(c.votes), ph:'–'})))
@@ -117,7 +122,7 @@ function presRender(page, ctx) {
   h += `<tr><th class="wlab">Turnout</th><td class="wdat">${H.e('data.turnout', d.turnout, {fmt:'pct', html:d.turnout ? esc(String(d.turnout).replace(/%$/, '')) + '%' : '', ph:'–'})}${d.turnoutSwing ? ` (${TRI(U.num(d.turnoutSwing) >= 0)} ${H.e('data.turnoutSwing', d.turnoutSwing, {fmt:'int', html:Math.abs(U.num(d.turnoutSwing)).toFixed(1)})} ${wl('pp', 'Percentage_point')})` : `<span class="ws-edit-only"> ${H.e('data.turnoutSwing', '', {ph:'± pp'})}</span>`}</td></tr>`;
   h += `<tr class="ws-edit-only"><th class="wlab"><i style="font-weight:normal">Total votes</i></th><td class="wdat">${H.e('data.totalVotes', d.totalVotes || '', {fmt:'int', ph:'all votes cast, for auto %'})}</td></tr>`;
   h += `<tr><td colspan="2" class="wfull"><table class="wpp"><tbody>${gs.map(grp).join('')}</tbody></table></td></tr>`;
-  h += `<tr class="ws-edit-only"><td colspan="2" class="wfull">${H.add('data.candidates', 'uscand', 'Candidate')}<details class="ws-opts"><summary>⚙ Infobox options</summary><label><input type="checkbox" data-set-bool="data.autoOrder"${d.autoOrder !== false ? ' checked' : ''}> Order candidates by electoral votes</label></details></td></tr>`;
+  h += `<tr class="ws-edit-only"><td colspan="2" class="wfull">${H.add('data.candidates', 'uscand', 'Candidate')}<details class="ws-opts"><summary>⚙ Infobox options</summary><label><input type="checkbox" data-set-bool="data.autoOrder"${d.autoOrder !== false ? ' checked' : ''}> Order candidates by electoral votes</label><label><input type="checkbox" data-set-bool="data.showMateParty"${d.showMateParty ? ' checked' : ''}> Running mate party</label><label><input type="checkbox" data-set-bool="data.showMateHome"${d.showMateHome ? ' checked' : ''}> Running mate home state</label></details></td></tr>`;
   if (d.map.visible !== false) {
     const paint = WS.usMap.paint || '';
     h += `<tr class="ws-edit-only"><td colspan="2" class="wfull"><div class="usmap-tools"><label>Tap a state: <select data-usmap-paint><option value=""${paint ? '' : ' selected'}>Open its menu</option>${cs.map(c => `<option value="${esc(c.id)}"${paint === c.id ? ' selected' : ''}>Give to ${esc(WS.usMap.surname(c))}</option>`).join('')}<option value="-"${paint === '-' ? ' selected' : ''}>Mark undecided</option></select></label> <button type="button" class="ws-mini" data-usmap-reset>Reset to real result</button> <button type="button" class="ws-mini" data-toggle="data.map.visible">Hide map</button></div></td></tr>`;

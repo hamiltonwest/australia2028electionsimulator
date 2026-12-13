@@ -897,3 +897,4 @@ body.ws-editing #ws-article .pmc .pmc-name{display:flex}
 .pm-allies .pmico{height:1em;width:auto;vertical-align:-.15em}
 .pmc .pm-allies{margin-top:2px}
 .pmc-allies{margin:3px 0 0 19px;font-size:13px}.pmc-allies .pm-allies{font-size:inherit!important}
+.wpib-us .usflag{height:.85em;width:auto;max-width:none;vertical-align:-.05em;border:1px solid rgba(0,0,0,.15);margin-right:.15em}
