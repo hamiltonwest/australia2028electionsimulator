@@ -431,7 +431,7 @@ sup.reference a{color:#36c}
 .pmlist table.wikitable .pmico{height:1.1em;width:auto;max-width:none;display:inline-block;vertical-align:-.3em;margin:0 0 0 .2em}
 .pmlist table.wikitable .pmico.pmbx{display:inline-flex;align-items:center;justify-content:center;width:1.1em;height:1.1em;padding:0;box-sizing:border-box;vertical-align:-.22em}
 .pmlist table.wikitable .pmico.pmbx img{width:100%;height:100%;display:block;margin:0;object-fit:contain}
-.pmlist table.wikitable .pmflag{height:.85em;width:auto;max-width:none;display:inline-block;vertical-align:-.05em;margin:0 0 0 .2em;border:1px solid rgba(0,0,0,.15)}
+.pmc-h .pmflag,.pmlist table.wikitable .pmflag{height:.85em;width:auto;max-width:none;display:inline-block;vertical-align:-.05em;margin:0 0 0 .2em;border:1px solid rgba(0,0,0,.15)}
 .pmlist table.wikitable .ws-img{display:block}
 .pmlist table.wikitable .mw-default-size .ws-img{width:100px;height:133px;overflow:hidden;margin:0 auto;background:#eaecf0}
 .pmlist table.wikitable .mw-default-size.dp .ws-img{width:70px;height:93px}
@@ -469,6 +469,7 @@ body.ws-reading #ws-article .ws-chamber,body.ws-reading #ws-article .ws-flag,bod
 
 /* ---------- result sliders (Edit mode only) ---------- */
 .ws-sliders{border:1px solid #a7d7f9;background:#f5faff;border-radius:2px;padding:8px 10px;margin:8px 0 12px;font-size:13px;max-width:520px}
+body.ws-editing #ws-sliders[hidden]{display:none!important}
 body.ws-editing .ws-sliders:not([hidden]){display:block!important}
 .ws-sl-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ws-sl-h .ws-mini{margin-left:auto}
@@ -553,7 +554,17 @@ img[src$="/party-icons/uap.png"] {
 }
 
 /* PM list column boundaries */
-.pm-layout{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:6px 0}
+.pm-layout{display:flex;gap:4px 14px;align-items:center;flex-wrap:wrap}
+.pm-layout [data-pm-options]{margin-left:auto}
+#pm-settings{flex-basis:100%;border-top:1px solid #c8ccd1;padding-top:4px}
+.pm-checks{display:flex;flex-wrap:wrap;gap:0 16px}
+@media(max-width:767.98px){
+  .pm-layout{column-gap:8px}
+  .pm-layout .ws-btn{padding:5px 8px;font-size:13px}
+  .pm-layout [data-pm-hint]{order:1;flex-basis:100%}
+  .pm-layout [aria-pressed=false] ~ [data-pm-hint]{display:none}
+  .pm-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:0 4px}
+}
 .pm-layout [aria-pressed=true]{background:#36c;color:white}
 .ws-pmt .pm-line>[data-pm-col]{vertical-align:middle;position:relative}
 .pm-main{position:relative;z-index:2}
@@ -574,3 +585,12 @@ body.ws-editing .pm-placing .pm-edge:after{pointer-events:none}
 .pm-guide.snapped:before{content:"";position:absolute;border-top:1px dashed #08785a;top:1px;left:-100vw;width:200vw}
 @media(pointer:coarse){body.ws-editing .pm-edge:after{inset:-8px 0}}
 .pmlist table.wikitable .pm-mon .ws-img{margin:0 auto 4px}
+.pmlist .pm-support{font-size:12px;line-height:1.3;max-width:165px;margin:2px auto 4px;color:#40454c}
+@media(max-width:767.98px){
+  .ws-modal.ws-image-dialog{
+    inset:0;margin:auto;transform:none;height:fit-content;
+    width:min(560px,calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    padding-bottom:0;border-radius:12px;
+  }
+}

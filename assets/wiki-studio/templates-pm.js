@@ -26,26 +26,54 @@ function seatBar(ctx, s, total = 150) {
   const voting = U.num(s.voting) || total, maj = Math.floor(voting / 2) + 1;
   const marker = maj * scale;
   let x = 0, rects = '', txt = '';
-  function segment(n, color, label) {
+  const supporters = [];
+  function segment(n, color, label, support) {
     const width = n * scale;
-    rects += `<rect x="${x}" y="16" width="${width}" height="24" fill="${esc(color)}"><title>${esc(label)}: ${n}</title></rect>`;
+    let fill = esc(color), title = label + ': ' + n;
+    if (support) {
+      const id = 'support-' + U.uid();
+      const partial = support.partial;
+      title = partial ? label + ': partial support (' + n + ' party seats)' : label + ' support: ' + n;
+      supporters.push(title);
+      const pattern = partial
+        ? `<circle cx="2" cy="2" r="1.5" fill="${fill}"/>`
+        : `<path d="M-1 1l2-2M0 5l5-5M4 6l2-2" stroke="${fill}" stroke-width="2.5"/>`;
+      rects += `<defs><pattern id="${id}" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0h5v5H0z" fill="white"/>${pattern}</pattern></defs>`;
+      fill = `url(#${id})`;
+    }
+    rects += `<rect x="${x}" y="16" width="${width}" height="24" fill="${fill}"><title>${esc(title)}</title></rect>`;
     if (width >= 12) {
-      const ink = ['#FFD425','#8CB4D2','#6495ED','#E0E0E0'].includes(color.toUpperCase()) ? '#202122' : '#fff';
-      txt += `<text x="${x + width/2}" y="32" font-size="${width < 16 ? 9 : 11}" text-anchor="middle" fill="${ink}">${n}</text>`;
+      const ink = support || ['#FFD425','#8CB4D2','#6495ED','#E0E0E0'].includes(color.toUpperCase()) ? '#202122' : '#fff';
+      txt += `<text x="${x + width/2}" y="32" font-size="${width < 16 ? 9 : 11}" text-anchor="middle" fill="${ink}"${support ? ' stroke="white" stroke-width="3" paint-order="stroke"' : ''}>${support?.partial ? '?' : n}</text>`;
     }
     x += width;
   }
   parts.forEach(p => segment(U.num(p.n) || 0, ctx.pcol(p.party, p.color), ctx.pname(p.party)));
-  segment(Math.max(0,total-gov), '#e0e0e0', 'Other seats');
-  const svg = `<svg class="pmbar" viewBox="0 0 150 50" role="img" aria-label="${gov} seats of ${total}, ${maj} for a majority">${rects}${txt}<path d="M0.5 43v4h${Math.max(1, gov * scale - 1)}v-4" fill="none" stroke="#202122" stroke-width="1.2"></path><line x1="${marker}" x2="${marker}" y1="8" y2="42" stroke="#202122" stroke-width="1"></line><path d="M${marker - 4} 2h8l-4 6z" fill="#202122"></path><text x="${marker + 7}" y="9" font-size="10" fill="#202122">majority</text></svg>`;
+  let remaining = Math.max(0,total-gov);
+  for (const p of s.support || []) {
+    const n = Math.min(remaining,Math.max(0,U.num(p.n) || 0));
+    if (!n) continue;
+    segment(n,ctx.pcol(p.party,p.color),ctx.pname(p.party),p);
+    remaining -= n;
+  }
+  segment(remaining, '#e0e0e0', 'Other seats');
+  const details = esc(supporters.join(' · '));
+  const svg = `<svg class="pmbar" viewBox="0 0 150 50" role="img" aria-label="${gov} seats of ${total}, ${maj} for a majority${details ? ', ' + details : ''}">${rects}${txt}<path d="M0.5 43v4h${Math.max(1, gov * scale - 1)}v-4" fill="none" stroke="#202122" stroke-width="1.2"></path><line x1="${marker}" x2="${marker}" y1="8" y2="42" stroke="#202122" stroke-width="1"></line><path d="M${marker - 4} 2h8l-4 6z" fill="#202122"></path><text x="${marker + 7}" y="9" font-size="10" fill="#202122">majority</text></svg>`;
   const ch = U.num(s.chg);
   const chg = s.chg !== undefined && s.chg !== '' && ch != null ? `<span style="font-size:85%;color:${ch >= 0 ? '#14866d' : '#d33'}">${ch >= 0 ? '▲' : '▼'} ${Math.abs(ch)}</span><br>` : '';
-  return `${svg}${chg}<span style="font-size:85%"><i>${esc(s.lab || (gov >= maj ? 'Majority' : 'Minority'))}</i></span>`;
+  return `${svg}${details ? `<div class="pm-support">${details}</div>` : ''}${chg}<span style="font-size:85%"><i>${esc(s.lab || (gov >= maj ? 'Majority' : 'Minority'))}</i></span>`;
 }
 WS.pmSeatBar = seatBar;
 
 const flagImg = st => st && WS_AU.states[st] ? ` <img class="pmflag" src="${esc(WS_AU.states[st].flag)}" alt="">` : '';
 const icon = (ctx, k) => { const s = ctx.picon(k); return s ? ` <img class="pmico" src="${esc(s)}" alt="">` : ''; };
+function constituencies(path, person, flags) {
+  return [person,...(person.additionalSeats || [])].map((seat,i) => {
+    const base = i ? path + '.additionalSeats.' + (i-1) : path;
+    const flag = flags ? `<span data-state="${base}">${flagImg(seat.state) || '<span class="ws-edit-only"> ⚑</span>'}</span>` : '';
+    return H.e(base + '.cons', seat.cons, {ph:'MP for …'}) + flag;
+  }).join('<br>');
+}
 function partyNote(ctx, path, party, icons) {
   if (!party?.note && !S_EDIT()) return '';
   const partner = party?.partner;
@@ -147,12 +175,26 @@ function render(page, ctx) {
 }
 function tools(d, v, o, across) {
   const cb = (path, on, label) => `<label><input type="checkbox" data-set-bool="${path}"${on ? ' checked' : ''}> ${label}</label>`;
-  const layout = d.compact ? '' : `<div class="pm-layout">
-    <button type="button" class="ws-btn" data-pm-add-line aria-pressed="false">＋ Add line</button>
-    <label><input type="checkbox" data-pm-snap checked> Snap to lines</label>
-    <span class="ws-note" data-pm-hint>Drag a cell’s bottom edge to move it. Hold Alt for free placement.</span>
-  </div>`;
-  return `<div class="ws-pm-tools ws-edit-only">${layout}${cb('data.compact', d.compact, 'Card/Compact edit')}${v === 'combined' ? cb('data.showSeats', o.seats, 'Seats') : ''}${v !== 'pmonly' ? cb('data.showDeputy', o.deputy, 'Deputies') + cb('data.showFlags', o.flags, 'Flags') + cb('data.showIcons', o.icons, 'Party icons') : cb('data.showRef', o.ref, 'Ref. column')}${v !== 'premier' ? cb('data.showMonarch', o.monarch, 'Monarch') : ''}<span class="ws-note">Merge identical cells across leaders:</span>${['party', 'election', 'dep'].filter(k => k !== 'dep' || o.deputy).map(k => cb('data.mergeAcross.' + k, !!across[k], {party:'Party', election:'Election', dep:'Deputy'}[k])).join('')}</div>`;
+  const layout = d.compact ? '' : `<button type="button" class="ws-btn" data-pm-add-line aria-pressed="false">＋ Add line</button>
+    <label title="Snap to nearby lines"><input type="checkbox" data-pm-snap checked> Snap</label>
+    <span class="ws-note" data-pm-hint>Drag a cell’s bottom edge to move it. Hold Alt for free placement.</span>`;
+  const display = [
+    cb('data.compact', d.compact, 'Card view'),
+    v === 'combined' && cb('data.showSeats', o.seats, 'Seats'),
+    v !== 'pmonly' && cb('data.showDeputy', o.deputy, 'Deputies'),
+    v !== 'pmonly' && cb('data.showFlags', o.flags, 'Flags'),
+    v !== 'pmonly' ? cb('data.showIcons', o.icons, 'Party icons') : cb('data.showRef', o.ref, 'References'),
+    v !== 'premier' && cb('data.showMonarch', o.monarch, 'Monarch')
+  ].filter(Boolean).join('');
+  const merge = Object.entries({party:'Party', election:'Election', dep:'Deputy'})
+    .filter(([k]) => k !== 'dep' || o.deputy)
+    .map(([k,label]) => cb('data.mergeAcross.' + k, !!across[k], label)).join('');
+  return `<div class="ws-pm-tools ws-edit-only"><div class="pm-layout">${layout}
+    <button type="button" class="ws-btn" data-pm-options aria-controls="pm-settings" aria-expanded="false">Options ▾</button>
+    <div id="pm-settings" hidden><div class="pm-checks">${display}</div>
+      <strong>Merge across leaders</strong><div class="pm-checks">${merge}</div>
+    </div></div></div>`;
+
 }
 function cell(id, ln, i, n, rs, ctx, o) {
   const p = ln.pm || {};
@@ -163,7 +205,7 @@ function cell(id, ln, i, n, rs, ctx, o) {
       ['start', 'end', 'durOv'].forEach(f => reg(i, n, f));
       const endT = U.text(ln.end).trim(), dur = U.duration(U.text(ln.start), /^incumbent$/i.test(endT) ? '' : endT);
       const img = p.img ? `<span class="mw-default-size">${H.img(b + '.img', p.img, {q:p.name, alt:p.name})}</span>` : `<span class="mw-default-size">${H.img(b + '.img', '', {q:p.name})}</span>`;
-      return `<th scope="row"${rs} class="pm-no">${H.e(b + '.no', p.no, {ph:'#'})}${H.menu('pmblock', `${PREFIX}.${i}`)}</th><td${rs} class="pm-pic">${img}</td><td${rs} class="pm-name"><span data-pol="${b}">${H.e(b + '.name', p.name, {fmt:'text', html:`<a class="ws-wl">${U.safeHTML(p.name)}</a>`})}</span><br><span style="font-size: 85%;">(${H.e(b + '.life', p.life, {ph:'b. 19xx'})})</span><br><span style="font-size: 85%;">${H.e(b + '.cons', p.cons, {ph:'MP for …'})}${o.flags ? `<span data-state="${b}">${flagImg(p.state) || '<span class="ws-edit-only"> ⚑</span>'}</span>` : ''}</span></td>`
+      return `<th scope="row"${rs} class="pm-no">${H.e(b + '.no', p.no, {ph:'#'})}${H.menu('pmblock', `${PREFIX}.${i}`)}</th><td${rs} class="pm-pic">${img}</td><td${rs} class="pm-name"><span data-pol="${b}">${H.e(b + '.name', p.name, {fmt:'text', html:`<a class="ws-wl">${U.safeHTML(p.name)}</a>`})}</span><br><span style="font-size: 85%;">(${H.e(b + '.life', p.life, {ph:'b. 19xx'})})</span><br><span style="font-size: 85%;">${constituencies(b, p, o.flags)}</span></td>`
         + `<td${rs}>${H.e(`${PREFIX}.${i}.start`, ln.start, {ph:'Took office'})}</td><td${rs}>${H.e(`${PREFIX}.${i}.end`, ln.end || '', {ph:'Incumbent', html:ln.end ? U.safeHTML(ln.end) : 'Incumbent'})}</td><td${rs}>${H.auto(`${PREFIX}.${i}.durOv`, dur, ln.durOv)}</td>`;
     }
     case 'party': {
@@ -177,12 +219,14 @@ function cell(id, ln, i, n, rs, ctx, o) {
       ['dep', 'depParty', 'depStatus'].forEach(f => reg(i, n, f));
       if (ln.depStatus !== 'normal' || !ln.dep) return `<td${rs} colspan="4" class="pm-badge"><i>${ln.depStatus === 'none' ? 'Office did not exist' : ln.vacancyDates ? 'Vacant (' + esc(ln.vacancyDates) + ')' : 'Vacant'}</i>${menu('dep')}</td>`;
       const b = `${PREFIX}.${i}.dep`, x = ln.dep;
-      return `<td${rs} class="pm-pic pm-dpic"><span class="mw-default-size dp">${H.img(b + '.img', x.img, {q:x.name, alt:x.name})}</span></td><td${rs} class="pm-name"><span data-pol="${b}">${H.e(b + '.name', x.name, {fmt:'text', html:`<a class="ws-wl">${U.safeHTML(x.name)}</a>`})}</span><br><span style="font-size: 85%;">(${H.e(b + '.life', x.life, {ph:'b. 19xx'})})</span><br><span style="font-size: 85%;">${H.e(b + '.cons', x.cons, {ph:'MP for …'})}${o.flags ? `<span data-state="${b}">${flagImg(x.state) || '<span class="ws-edit-only"> ⚑</span>'}</span>` : ''}</span>${menu('dep')}</td>`;
+      return `<td${rs} class="pm-pic pm-dpic"><span class="mw-default-size dp">${H.img(b + '.img', x.img, {q:x.name, alt:x.name})}</span></td><td${rs} class="pm-name"><span data-pol="${b}">${H.e(b + '.name', x.name, {fmt:'text', html:`<a class="ws-wl">${U.safeHTML(x.name)}</a>`})}</span><br><span style="font-size: 85%;">(${H.e(b + '.life', x.life, {ph:'b. 19xx'})})</span><br><span style="font-size: 85%;">${constituencies(b, x, o.flags)}</span>${menu('dep')}</td>`;
     }
     case 'depParty': {
       if (ln.depStatus !== 'normal' || !ln.dep) return '';
       const b = reg(i, n, 'depParty'), q = ln.depParty || {}, col = q.color || ctx.pcol(q.party);
-      return `<th${rs} style="background:${esc(col)};" data-party="${b}" class="pm-bar"></th><td${rs} class="pm-party"><a class="ws-wl">${H.e(b + '.name', q.name || ctx.pname(q.party))}</a>${o.icons ? `<span data-party="${b}">${icon(ctx, q.party)}</span>` : ''}${partyNote(ctx,b,q,o.icons)}</td>`;
+      const article = q.party === 'uap' ? 'United_Australia_Party' : ctx.party(q.party)?.article;
+      const href = article && !q.name ? ` href="https://en.wikipedia.org/wiki/${esc(article)}"` : '';
+      return `<th${rs} style="background:${esc(col)};" data-party="${b}" class="pm-bar"></th><td${rs} class="pm-party"><a class="ws-wl"${href}>${H.e(b + '.name', q.name || ctx.pname(q.party))}</a>${o.icons ? `<span data-party="${b}">${icon(ctx, q.party)}</span>` : ''}${partyNote(ctx,b,q,o.icons)}</td>`;
     }
     case 'monarch': {
       const b = reg(i,n,'monOv'), path = reg(i,n,'monImg');
@@ -200,7 +244,7 @@ const S_EDIT = () => document.body.classList.contains('ws-editing');
 function cards(page, ctx, o, depT) {
   const L = page.data.lines || [];
   return `<div class="ws-pmcards" data-export="table">${L.map((ln, i) => { const b = `${PREFIX}.${i}`, p = ln.pm || {}, first = !i || L[i - 1].pmk !== ln.pmk;
-    return `<div class="pmc${first ? '' : ' pmc-cont'}"${H.L(PREFIX, i)}>${first ? `<div class="pmc-h"><span class="pmc-no">${H.e(b + '.pm.no', p.no, {ph:'#'})}</span>${H.img(b + '.pm.img', p.img, {q:p.name, w:56})}<div><b data-pol="${b}.pm">${H.e(b + '.pm.name', p.name)}</b><br><span class="pm-sm">${H.e(b + '.pm.life', p.life)} · ${H.e(b + '.pm.cons', p.cons)}</span></div>${H.menu('pmblock', b)}</div><div class="pmc-g">${H.e(b + '.start', ln.start, {ph:'Start'})} – ${H.e(b + '.end', ln.end || '', {ph:'Incumbent'})}</div>` : ''}<div class="pmc-g"><span class="pmc-bar" data-party="${b}.party" style="background:${esc((ln.party || {}).color || ctx.pcol((ln.party || {}).party))}"></span>${H.e(b + '.party.html', (ln.party || {}).html)}${partyNote(ctx,b + '.party',ln.party,o.icons)} · ${H.e(b + '.election', ln.election, {ph:'Election'})} · ${H.e(b + '.ministry', ln.ministry, {ph:'Ministry'})}</div>${o.deputy ? `<div class="pmc-g pmc-dep">${depT}: ${ln.depStatus === 'normal' && ln.dep ? `<span data-pol="${b}.dep">${H.e(b + '.dep.name', ln.dep.name)}</span> · ${H.e(b + '.depParty.name', ln.depParty?.name || ctx.pname(ln.depParty?.party))}${partyNote(ctx,b + '.depParty',ln.depParty,o.icons)}` : `<i>${ln.depStatus === 'none' ? 'Office did not exist' : ln.vacancyDates ? 'Vacant (' + esc(ln.vacancyDates) + ')' : 'Vacant'}</i>`} ${H.menu('pmcell', `${b}|dep|1`)}</div>` : ''}</div>`; }).join('')}${H.add(PREFIX, 'pmline', 'Leader')}</div>`;
+    return `<div class="pmc${first ? '' : ' pmc-cont'}"${H.L(PREFIX, i)}>${first ? `<div class="pmc-h"><span class="pmc-no">${H.e(b + '.pm.no', p.no, {ph:'#'})}</span>${H.img(b + '.pm.img', p.img, {q:p.name, w:56})}<div><b data-pol="${b}.pm">${H.e(b + '.pm.name', p.name)}</b><br><span class="pm-sm">${H.e(b + '.pm.life', p.life)} · ${constituencies(b + '.pm', p, o.flags)}</span></div>${H.menu('pmblock', b)}</div><div class="pmc-g">${H.e(b + '.start', ln.start, {ph:'Start'})} – ${H.e(b + '.end', ln.end || '', {ph:'Incumbent'})}</div>` : ''}<div class="pmc-g"><span class="pmc-bar" data-party="${b}.party" style="background:${esc((ln.party || {}).color || ctx.pcol((ln.party || {}).party))}"></span>${H.e(b + '.party.html', (ln.party || {}).html)}${partyNote(ctx,b + '.party',ln.party,o.icons)} · ${H.e(b + '.election', ln.election, {ph:'Election'})} · ${H.e(b + '.ministry', ln.ministry, {ph:'Ministry'})}</div>${o.deputy ? `<div class="pmc-g pmc-dep">${depT}: ${ln.depStatus === 'normal' && ln.dep ? `<span data-pol="${b}.dep">${H.e(b + '.dep.name', ln.dep.name)}</span> · ${H.e(b + '.depParty.name', ln.depParty?.name || ctx.pname(ln.depParty?.party))}${partyNote(ctx,b + '.depParty',ln.depParty,o.icons)}` : `<i>${ln.depStatus === 'none' ? 'Office did not exist' : ln.vacancyDates ? 'Vacant (' + esc(ln.vacancyDates) + ')' : 'Vacant'}</i>`} ${H.menu('pmcell', `${b}|dep|1`)}</div>` : ''}</div>`; }).join('')}${H.add(PREFIX, 'pmline', 'Leader')}</div>`;
 }
 /* profiles saved before the line model: rows -> lines */
 function migrate(d) {
@@ -213,6 +257,15 @@ function migrate(d) {
   delete d.rows;
 }
 /* wikitext: the same merged grid, with rowspans */
+// Preserve Wikipedia destinations and display names when exporting party cells.
+function partyWiki(value, W) {
+  return String(value || '').split(/(<a\b[^>]*>[\s\S]*?<\/a>)/gi).map(piece => {
+    const match = piece.match(/^<a\b[^>]*href=["']https:\/\/en\.wikipedia\.org\/wiki\/([^"'?#]+)["']/i);
+    if (!match) return piece.trim() ? piece.replace(piece.trim(),()=>W(piece)) : piece;
+    const title = match[1].replace(/_/g,' ');
+    return '[[' + title + '|' + W(piece) + ']]';
+  }).join('');
+}
 function wikitext(page, ctx) {
   const d = page.data, v = page.variant, o = {seats:false, deputy:v !== 'pmonly' && d.showDeputy !== false, monarch:v !== 'premier' && d.showMonarch !== false, ref:v === 'pmonly' && d.showRef !== false};
   const across = Object.assign(v === 'pmonly' ? {} : {party:true, election:true, seats:true, dep:true, depParty:true}, d.mergeAcross || {});
@@ -223,12 +276,12 @@ function wikitext(page, ctx) {
   L.forEach((ln, i) => {
     s += '|-\n';
     cols.forEach(c => { const n = sp[c.id][i]; if (!n) return; const r = R(n), p = ln.pm || {}, before = s.length;
-      if (c.id === 'pm') s += `! scope="row" ${r}${W(p.no)}\n| ${r}${file(p.img)}\n| ${r}[[${W(p.name)}]]<br /><span style="font-size: 85%;">(${W(p.life)})</span><br /><span style="font-size: 85%;">${W(p.cons)}</span>\n| ${r}${W(ln.start)}\n| ${r}${W(ln.end) || 'Incumbent'}\n| ${r}${W(ln.durOv || U.duration(U.text(ln.start), /^incumbent$/i.test(U.text(ln.end).trim()) ? '' : U.text(ln.end)))}\n`;
-      if (c.id === 'party') s += `! ${r}style="background:${(ln.party || {}).color || ctx.pcol((ln.party || {}).party)};" |\n| ${r}${W((ln.party || {}).html)}${ln.party?.note ? `<br /><span style="font-size: 85%;">${W(ln.party.note)}</span>` : ''}\n`;
+      if (c.id === 'pm') s += `! scope="row" ${r}${W(p.no)}\n| ${r}${file(p.img)}\n| ${r}[[${W(p.name)}]]<br /><span style="font-size: 85%;">(${W(p.life)})</span><br /><span style="font-size: 85%;">${[p,...(p.additionalSeats || [])].map(seat=>W(seat.cons)).join('<br />')}</span>\n| ${r}${W(ln.start)}\n| ${r}${W(ln.end) || 'Incumbent'}\n| ${r}${W(ln.durOv || U.duration(U.text(ln.start), /^incumbent$/i.test(U.text(ln.end).trim()) ? '' : U.text(ln.end)))}\n`;
+      if (c.id === 'party') s += `! ${r}style="background:${(ln.party || {}).color || ctx.pcol((ln.party || {}).party)};" |\n| ${r}${partyWiki((ln.party || {}).html,W)}${ln.party?.note ? `<br /><span style="font-size: 85%;">${partyWiki(ln.party.note,W)}</span>` : ''}\n`;
       if (c.id === 'election') s += `| ${r}${W(ln.election)}\n`;
       if (c.id === 'ministry') s += `| ${r}${W(ln.ministry)}\n`;
       if (c.id === 'dep') s += ln.depStatus === 'normal' && ln.dep ? `| ${r}${file(ln.dep.img)}\n| ${r}[[${W(ln.dep.name)}]]<br /><span style="font-size: 85%;">(${W(ln.dep.life)})<br />${W(ln.dep.cons)}</span>\n` : `| ${r}colspan="4" | ''${ln.depStatus === 'none' ? 'Office did not exist' : ln.vacancyDates ? 'Vacant (' + esc(ln.vacancyDates) + ')' : 'Vacant'}''\n`;
-      if (c.id === 'depParty' && ln.depStatus === 'normal' && ln.dep) s += `! ${r}style="background:${(ln.depParty || {}).color || ctx.pcol((ln.depParty || {}).party)};" |\n| ${r}[[${W(ctx.party((ln.depParty || {}).party) ? ctx.party(ln.depParty.party).full : '')}|${W(ctx.pname((ln.depParty || {}).party))}]]${ln.depParty && ln.depParty.note ? `<br /><span style="font-size: 85%;">${W(ln.depParty.note)}</span>` : ''}\n`;
+      if (c.id === 'depParty' && ln.depStatus === 'normal' && ln.dep) s += `! ${r}style="background:${(ln.depParty || {}).color || ctx.pcol((ln.depParty || {}).party)};" |\n| ${r}[[${W(ctx.party((ln.depParty || {}).party) ? ctx.party(ln.depParty.party).full : '')}|${W(ctx.pname((ln.depParty || {}).party))}]]${ln.depParty && ln.depParty.note ? `<br /><span style="font-size: 85%;">${partyWiki(ln.depParty.note,W)}</span>` : ''}\n`;
       if (c.id === 'monarch') {
         const portrait = monarchPortrait(ln);
         const pic = portrait?.file ? file('File:' + portrait.file) : file(portrait?.src);
@@ -257,7 +310,7 @@ m.create = function(ctx, o) {
     return {title:`List of premiers of ${s.name}`, lead:`The <b>premier of ${s.name}</b> is the head of government of the state of ${s.name}.`, data:{state:st, lines:[newLine({pm:{no:'1', img:s.leader.img, name:s.leader.name, life:'', cons:'MLA', state:st}, party:{party:s.leader.party, color:'', html:`<a>${ctx.pname(s.leader.party)}</a>`}})]}};
   }
   const lines = o.irl === false ? [newLine()] : U.clone(ctx.data.pmLines);
-  return {title:'List of prime ministers of Australia', lead:'The <b>prime minister of Australia</b> is the head of government of the Commonwealth of Australia. John McEwen became the first official deputy prime minister on 10 January 1968.', data:{lines, seatVersion:1, deputyVersion:1, partyNotesVersion:2, showMonarch:true, compact:false}};
+  return {title:'List of prime ministers of Australia', lead:'', data:{lines, seatVersion:1, deputyVersion:1, partyNotesVersion:3, showMonarch:true, compact:false}};
 };
 WS.pmTools = {newLine, newDep, spans, columns, PREFIX};
 })();

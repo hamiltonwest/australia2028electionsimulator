@@ -99,12 +99,12 @@ test('country infobox preset mirrors the live article rows', () => {
   assert.equal(AU.countryIRL.rows.find(r => /Governor-General/.test(r.label)).k, 'sub');
 });
 
-test('PM list seat bars: every row but the two 1916–17 Labor-split reshuffles has House seats that add up', () => {
+test('PM list seat bars: every row but the 1917 party merger has House seats that add up', () => {
   const L = AU.pmLines, blank = L.filter(l => !l.seats);
-  assert.equal(blank.length, 2);
+  assert.equal(blank.length, 1);
   L.filter(l => l.seats).forEach(l => {
     const s = l.seats, gov = s.parts.reduce((a, p) => a + p.n, 0);
-    assert.equal(gov + s.other, s.total || 150, l.ministry);
+    assert.equal(gov + (s.support || []).reduce((a,p)=>a+p.n,0) + s.other, s.total || 150, l.ministry);
   });
   assert.equal(L[0].seats.total, 75);
   assert.equal(L[L.length - 1].seats.parts[0].n, 94);
@@ -164,7 +164,7 @@ test('PM party notes distinguish coalition partners from outside supporters', ()
   assert.match(howard.party.note, /^with .*National<\/a>$/);
   assert.match(howard.depParty.note, /^with .*Liberal<\/a>$/);
   const fadden = AU.pmLines.find(l => l.pm.name === 'Arthur Fadden');
-  assert.match(fadden.party.note, /^with .*United Australia.*supported by .*Wilson and Arthur Coles/);
+  assert.match(fadden.party.note.replace(/<[^>]+>/g,''), /^with .*United Australia.*supported by .*Wilson and Arthur Coles/);
   assert.match(fadden.depParty.note, /^with .*Country.*supported by/);
 });
 
@@ -258,4 +258,38 @@ test('Saved 1934 preset upgrades to Page without replacing a custom deputy', () 
   assert.equal(row.dep.name,'Earle Page');
   assert.equal(row.depParty.party,'cp');
   assert.equal(custom.dep.img,'idb:my-portrait');
+});
+
+test('Support seats distinguish party totals from partial backing and link both columns', () => {
+  const barton = AU.pmLines[0].seats;
+  assert.equal(barton.support[0].party,'alp');
+  assert.deepEqual([barton.parts[0].n,barton.support[0].n,barton.other],[32,16,27]);
+  const watson = AU.pmLines.find(l => l.pm.name === 'Chris Watson');
+  assert.equal(watson.seats.support[0].partial,true);
+  for (const cell of [watson.party,watson.depParty]) {
+    assert.match(cell.note,/some <a href="https:\/\/en.wikipedia.org\/wiki\/Protectionist_Party">Protectionists<\/a>/);
+  }
+});
+
+test('Saved PM lists gain three Hughes flags and lose only the preset introduction', () => {
+  const rows = structuredClone(AU.pmLines.filter(l => l.pm.name === 'Billy Hughes'));
+  assert.ok(rows.length);
+  for (const {pm} of rows) {
+    pm.cons = [pm,...pm.additionalSeats].map(s=>s.cons).join('<br>');
+    delete pm.additionalSeats;
+  }
+  const saved = {type:'pmlist',lead:'The <b>prime minister of Australia</b> is the head of government of the Commonwealth of Australia. John McEwen became the first official deputy prime minister on 10 January 1968.',data:{partyNotesVersion:2,lines:rows}};
+  const custom = structuredClone(saved);
+  custom.lead = 'My introduction';
+  custom.data.lines[0].pm.cons = 'My seat';
+  AU.upgradePMParties({pages:[saved,custom]});
+  assert.equal(saved.lead,'');
+  assert.equal(custom.lead,'My introduction');
+  assert.equal(custom.data.lines[0].pm.cons,'My seat');
+  assert.equal(custom.data.lines[0].pm.additionalSeats,undefined);
+  for (const {pm} of rows) {
+    const seats = [pm,...pm.additionalSeats];
+    assert.deepEqual(seats.map(s=>s.state),['NSW','VIC','NSW']);
+    ['West Sydney','Bendigo','North Sydney'].forEach((seat,i)=>assert.ok(seats[i].cons.includes(seat)));
+  }
 });

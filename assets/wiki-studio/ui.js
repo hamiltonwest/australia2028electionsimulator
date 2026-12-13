@@ -71,13 +71,25 @@ function renderArticle() {
   const m = mod(), c = ctx(), pg = S.page;
   WS.also = {};
   const box = m.render(pg, c);
-  const lead = `<p class="ws-lead">${`<span class="ws-e" data-e="lead" data-ph="Lead paragraph…">${U.safeHTML(pg.lead || '')}</span>`}</p>`;
+  const lead = pg.type === 'pmlist' && !pg.lead ? '' : `<p class="ws-lead">${`<span class="ws-e" data-e="lead" data-ph="Lead paragraph…">${U.safeHTML(pg.lead || '')}</span>`}</p>`;
   const secs = (pg.sections || []).map((s, i) => `<div${WS.h.L('sections', i)}><h2>${WS.h.e(`sections.${i}.heading`, s.heading)}${WS.h.menu('row', `sections.${i}`)}</h2><p>${WS.h.e(`sections.${i}.body`, s.body, {ph:'Section text…'})}</p></div>`).join('');
   const addSec = `<p class="ws-edit-only">${WS.h.add('sections', 'artsec', 'Article section')}</p>`;
   const isTable = pg.type === 'pmlist' || pg.type === 'table';
   const previous = $('#ws-article .ws-pm-scroll');
+  const keepOptions = $('#ws-article [data-pm-options]')?.dataset.pageId === pg.id && $('#pm-settings')?.hidden === false;
   const scrollLeft = previous?.dataset.pageId === pg.id ? previous.scrollLeft : 0;
   $('#ws-article').innerHTML = isTable ? lead + box + secs + addSec : box + lead + secs + addSec;
+  const options = $('[data-pm-options]');
+  if (options) {
+    options.dataset.pageId = pg.id;
+    const toggle = open => {
+      $('#pm-settings').hidden = !open;
+      options.setAttribute('aria-expanded', String(open));
+      options.textContent = open ? 'Options ▴' : 'Options ▾';
+    };
+    toggle(keepOptions);
+    options.onclick = () => toggle($('#pm-settings').hidden);
+  }
   resolveImages($('#ws-article'));
   fixLinks($('#ws-main'));
   decorate();
@@ -727,39 +739,64 @@ function seatsEditor(path, anchor) {
   const cur = U.clone(U.get(S.page, path)) || {parts:[{party:'alp', n:76}], other:74, chg:'', lab:'Majority'};
   const parties = WS.parties.all(S.profile);
   const w = el('div');
-  const draw = () => { w.innerHTML = `${cur.parts.map((p, k) => `<div class="ws-row"><select class="ws-in" style="flex:1" data-pk="${k}">${Object.entries(parties).map(([key, x]) => `<option value="${key}"${key === p.party ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select><input class="ws-in" type="number" style="width:80px" data-pn="${k}" value="${esc(p.n)}"><button type="button" class="ws-btn" data-px="${k}">✕</button></div>`).join('')}<button type="button" class="ws-btn" data-padd>+ Government party</button><div class="ws-row"><label>Other seats <input class="ws-in" type="number" style="width:90px" data-o value="${esc(cur.other)}"></label><label>House size <input class="ws-in" type="number" style="width:80px" data-t value="${esc(cur.total || 150)}"></label>${cur.voting ? `<label>Voting seats <input class="ws-in" type="number" min="1" style="width:80px" data-voting value="${esc(cur.voting)}"></label>` : ''}<label>Change <input class="ws-in" style="width:80px" data-c value="${esc(cur.chg || '')}" placeholder="+9 / -14"></label></div><div class="ws-row"><label style="flex:1">Label <input class="ws-in" data-l value="${esc(cur.lab || '')}" placeholder="Majority / Minority, c&amp;s"></label></div><div class="ws-row" style="justify-content:flex-end"><button type="button" class="ws-btn ws-primary" data-ok>Save</button></div>`; };
+  cur.support ||= [];
+  const allParts = () => [...cur.parts,...cur.support];
+  const row = (p,k,support) => `<div class="ws-row">
+    <select class="ws-in" style="flex:1;min-width:0" data-pk="${k}" aria-label="Party">${Object.entries(parties).map(([key,x]) => `<option value="${esc(key)}"${key === p.party ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
+    <input class="ws-in" type="number" min="0" style="width:70px" data-pn="${k}" aria-label="Party seats" value="${esc(p.n)}">
+    <button type="button" class="ws-btn" data-px="${k}" aria-label="Remove party">✕</button>
+    ${support ? `<label class="ws-note"><input type="checkbox" data-partial="${k}"${p.partial ? ' checked' : ''}> Partial support (enter full party size)</label>` : ''}
+  </div>`;
+  const draw = () => { w.innerHTML = `<strong>Government</strong>
+    ${cur.parts.map((p,k)=>row(p,k,false)).join('')}
+    <button type="button" class="ws-btn" data-padd>+ Government party</button>
+    <hr><strong>Parliamentary support</strong>
+    ${cur.support.map((p,k)=>row(p,cur.parts.length+k,true)).join('')}
+    <button type="button" class="ws-btn" data-sadd>+ Supporting party</button><hr>
+    <div class="ws-row"><label>Other seats <input class="ws-in" type="number" style="width:90px" data-o value="${esc(cur.other)}"></label><label>House size <input class="ws-in" type="number" style="width:80px" data-t value="${esc(cur.total || 150)}"></label>${cur.voting ? `<label>Voting seats <input class="ws-in" type="number" min="1" style="width:80px" data-voting value="${esc(cur.voting)}"></label>` : ''}<label>Change <input class="ws-in" style="width:80px" data-c value="${esc(cur.chg || '')}" placeholder="+9 / -14"></label></div><div class="ws-row"><label style="flex:1">Label <input class="ws-in" data-l value="${esc(cur.lab || '')}" placeholder="Majority / Minority, c&amp;s"></label></div><div class="ws-row" style="justify-content:flex-end"><button type="button" class="ws-btn ws-primary" data-ok>Save</button></div>`; };
   draw();
   const sync = () => {
     $$('[data-pk]', w).forEach(s => {
-      const part = cur.parts[+s.dataset.pk];
+      const part = allParts()[+s.dataset.pk];
       if (part.party !== s.value) delete part.color;
       part.party = s.value;
     });
-    $$('[data-pn]', w).forEach(s => cur.parts[+s.dataset.pn].n = +s.value || 0);
+    $$('[data-pn]', w).forEach(s => allParts()[+s.dataset.pn].n = +s.value || 0);
+    $$('[data-partial]', w).forEach(s => {
+      const part = allParts()[+s.dataset.partial];
+      if (s.checked) part.partial = true;
+      else delete part.partial;
+    });
     cur.total = +$('[data-t]', w).value || 150;
     if ($('[data-voting]', w)) cur.voting = +$('[data-voting]', w).value || cur.total;
     cur.other = +$('[data-o]', w).value || 0;
     cur.chg = $('[data-c]', w).value.replace('+', '').trim();
     cur.lab = $('[data-l]', w).value.trim();
   };
-  const government = () => cur.parts.reduce((sum,p) => sum + p.n, 0);
+  const allocated = () => allParts().reduce((sum,p) => sum + p.n, 0);
   w.addEventListener('input', e => {
     sync();
-    if (e.target.matches('[data-pn],[data-t]')) $('[data-o]', w).value = cur.total - government();
-    if (e.target.matches('[data-o]')) $('[data-t]', w).value = government() + cur.other;
+    if (e.target.matches('[data-pn],[data-t]')) $('[data-o]', w).value = cur.total - allocated();
+    if (e.target.matches('[data-o]')) $('[data-t]', w).value = allocated() + cur.other;
   });
   w.addEventListener('click', e => {
     const t = e.target;
-    if (!t.matches('[data-padd],[data-px],[data-ok]')) return;
+    if (!t.matches('[data-padd],[data-sadd],[data-px],[data-ok]')) return;
     sync();
     if (t.matches('[data-padd]')) cur.parts.push({party:'nat', n:0});
-    if (t.matches('[data-px]')) cur.parts.splice(+t.dataset.px, 1);
-    cur.other = cur.total - government();
+    if (t.matches('[data-sadd]')) cur.support.push({party:'ind',n:0});
+    if (t.matches('[data-px]')) {
+      const k = +t.dataset.px;
+      if (k < cur.parts.length) cur.parts.splice(k,1);
+      else cur.support.splice(k-cur.parts.length,1);
+    }
+    cur.other = cur.total - allocated();
     if (!t.matches('[data-ok]')) return draw();
-    const counts = [cur.total, cur.other, cur.voting ?? cur.total, ...cur.parts.map(p => p.n)];
+    const counts = [cur.total, cur.other, cur.voting ?? cur.total, ...allParts().map(p => p.n)];
     if (counts.some(n => !Number.isInteger(n) || n < 0) || cur.total < 1 || cur.voting > cur.total) {
       return toast('Check the House size and seat counts.');
     }
+    if (!cur.support.length) delete cur.support;
     closeLayer();
     setPath(path, cur);
   });
@@ -882,6 +919,7 @@ function matchParty(name) {
 function fillPerson(path, p) {
   commit(pg => {
     const t = U.get(pg, path);
+    if (t.name !== p.name || p.seat) delete t.additionalSeats;
     t.name = p.name;
     if (p.img !== undefined) t.img = p.img || '';
     if (p.party) { t.party = p.party; t.color = ''; if ('partyName' in t) t.partyName = ''; }

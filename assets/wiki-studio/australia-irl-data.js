@@ -620,10 +620,10 @@ function upgradePMDeputies(profile) {
 // without an election. Outside supporters are not counted in government seats.
 // Sources: Australian federal election results (1901, 1903, 1906, 1919, 1940,
 // 2010) and the individual ministry articles linked in the PM table.
-const partyLink = key => {
+const partyLink = (key,label) => {
   const p = parties[key];
   const article = key === 'uap' ? 'United_Australia_Party' : p.article;
-  return `<a href="https://en.wikipedia.org/wiki/${article}">${p.name}</a>`;
+  return `<a href="https://en.wikipedia.org/wiki/${article}">${label || p.name}</a>`;
 };
 const crossbench1940 = 'independents Alexander Wilson and Arthur Coles';
 const support = {
@@ -677,21 +677,86 @@ const oldLyonsKeys = new Set(['','supported by ' + support['Lyons II']].map(note
   previous.depParty.note = note;
   return deputyKey(previous);
 }));
+// These are separate from the ministry's own seats. For divided parties n
+// denotes caucus size, never the number who voted with the government.
+const backing = {
+  Barton:[['alp',16]], 'Deakin I':[['alp',22]], 'Deakin II':[['alp',26]],
+  Watson:[['prot',26,true]], Reid:[['prot',26,true]], 'Fisher I':[['prot',16,true]],
+  'Hughes II':[['cwl',32]], 'Hughes V':[['cp',11]], 'Lyons II':[['cp',15]],
+  'Menzies I':[['cp',15,true]], 'Menzies III':[['ind',2]], Fadden:[['ind',2]], 'Curtin I':[['ind',2]],
+  // The 2010 parliament's original confidence and supply agreements.
+  'Gillard II':[['grn',1],['ind',3]], 'Rudd II':[['grn',1],['ind',3]]
+};
+const previousResults = new Map();
+const linkedNotes = new Map();
+for (const line of pmLines) {
+  const ministry = line.ministry.replace(/<[^>]+>/g,'').trim();
+  for (const cell of [line.party,line.depParty]) {
+    if (!cell?.note) continue;
+    const old = cell.note;
+    cell.note = old.replace('some Protectionists','some ' + partyLink('prot','Protectionists'))
+      .replace('independents',partyLink('ind','independents'))
+      .replace('Alexander Wilson','<a href="https://en.wikipedia.org/wiki/Alexander_Wilson_(Australian_politician)">Alexander Wilson</a>')
+      .replace('Arthur Coles','<a href="https://en.wikipedia.org/wiki/Arthur_Coles">Arthur Coles</a>');
+    if (cell.note !== old) linkedNotes.set(old,cell.note);
+  }
+  let groups = backing[ministry];
+  if (!groups) continue;
+  // Deakin's first two ministries each spanned two parliamentary results.
+  if (ministry === 'Deakin I' && !line.election.includes('1903')) groups = backing.Barton;
+  if (ministry === 'Deakin II' && !line.election.includes('1906')) groups = backing['Deakin I'];
+  const old = JSON.stringify(line.seats);
+  // The 1916 split left National Labor with 16 House members (1917 election history).
+  if (ministry === 'Hughes II') line.seats = {total:75,parts:[{party:'nlab',n:16}],lab:'Minority'};
+  const s = line.seats;
+  // Country joined the ministry only in Lyons III. In February 1941 the
+  // four Non-Communist Labor MPs rejoined Labor before Curtin took office.
+  if (ministry === 'Lyons II') { s.parts = [{party:'uap',n:32}]; s.lab = 'Minority'; }
+  if (ministry === 'Curtin I') { s.parts = [{party:'alp',n:36}]; delete s.chg; }
+  s.support = groups.map(([party,n,partial]) => ({
+    party,n,...(partial ? {partial:true} : {}),...(historicColours[party] ? {color:historicColours[party]} : {})
+  }));
+  s.other = s.total - [...s.parts,...s.support].reduce((sum,p) => sum+p.n,0);
+  previousResults.set(partyRowKey(line),{old,line});
+}
+function upgradeSupport(line) {
+  for (const cell of [line.party,line.depParty]) {
+    if (cell && linkedNotes.has(cell.note)) cell.note = linkedNotes.get(cell.note);
+  }
+  const preset = previousResults.get(partyRowKey(line));
+  if (preset && JSON.stringify(line.seats) === preset.old && line.party?.party === preset.line.party.party) {
+    line.seats = copyDeputyRow(preset.line.seats);
+  }
+}
+// Preserve the original linked seat descriptions when separating the three flags.
+const hughesSeats = pmLines.find(l => l.pm.name === 'Billy Hughes').pm.cons;
+function separateHughesSeats(pm) {
+  if (pm?.name !== 'Billy Hughes' || pm.cons !== hughesSeats || pm.additionalSeats) return;
+  const [west,bendigo,north] = hughesSeats.split('<br>');
+  pm.cons = west;
+  pm.additionalSeats = [{cons:bendigo,state:'VIC'}, {cons:north,state:'NSW'}];
+}
+for (const line of pmLines) separateHughesSeats(line.pm);
+const defaultPMLead = "The <b>prime minister of Australia</b> is the head of government of the Commonwealth of Australia. John McEwen became the first official deputy prime minister on 10 January 1968.";
 function upgradePMParties(profile) {
   for (const page of profile.pages) {
     const d = page.data;
-    if (page.type !== 'pmlist' || d.partyNotesVersion >= 2 || !d.lines) continue;
+    if (page.type !== 'pmlist' || d.partyNotesVersion >= 3 || !d.lines) continue;
     for (const line of d.lines) {
       if (line.party?.party === 'uap' && oldLyonsKeys.has(deputyKey(line))) {
         line.dep = copyDeputyRow(lyons1934.dep);
         line.depParty = copyDeputyRow(lyons1934.depParty);
       }
-      if (d.partyNotesVersion) continue;
-      const original = originalParties.get(partyRowKey(line));
-      if (original) applyPartyNotes(line,original);
+      if (!d.partyNotesVersion) {
+        const original = originalParties.get(partyRowKey(line));
+        if (original) applyPartyNotes(line,original);
+      }
+      upgradeSupport(line);
+      separateHughesSeats(line.pm);
     }
-    if (page.lead) page.lead = page.lead.replace('Before 10 January 1968, the deputy column identifies party deputies, unofficial deputies or senior ministers. John McEwen was the first official deputy prime minister.', 'John McEwen became the first official deputy prime minister on 10 January 1968.');
-    d.partyNotesVersion = 2;
+    const lead = page.lead?.replace('Before 10 January 1968, the deputy column identifies party deputies, unofficial deputies or senior ministers. John McEwen was the first official deputy prime minister.', 'John McEwen became the first official deputy prime minister on 10 January 1968.');
+    if (lead === defaultPMLead || lead === defaultPMLead.replace(/<[^>]+>/g,'')) page.lead = '';
+    d.partyNotesVersion = 3;
   }
 }
 /* 2025 two-party pendulum: [division, state, 2025 winner (A Labor, C Coalition, X crossbench), Labor 2025 TPP share].
