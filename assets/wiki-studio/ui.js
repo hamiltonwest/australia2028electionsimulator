@@ -1627,7 +1627,7 @@ function wire() {
   { const tab = $('#ws-sidetab'), head = $('#ws-sidetab-h');
     const setOpen = o => { tab.classList.toggle('open', o); head.setAttribute('aria-expanded', o); };
     head.addEventListener('click', () => setOpen(!tab.classList.contains('open')));
-    tab.addEventListener('click', e => { if (e.target.closest('.ws-sidetab-p button')) setTimeout(() => setOpen(false), 0); });
+    tab.addEventListener('click', e => { if (e.target.closest('.ws-sidetab-p [data-mode],.ws-sidetab-p [data-act]')) setTimeout(() => setOpen(false), 0); });
     document.addEventListener('pointerdown', e => { if (tab.classList.contains('open') && !e.target.closest('#ws-sidetab')) setOpen(false); }, true);
     document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); }); }
   document.addEventListener('click', e => { const m = e.target.closest('[data-mode]'); if (m && !m.closest('#ws-article')) { setMode(m.dataset.mode); if (m.dataset.mode === 'read') toast('Read mode — clean screenshot view', 1600); } const a = e.target.closest('[data-act]'); if (a) { if (a.dataset.act === 'import') openGrab(); else exportDialog(); } });
@@ -1659,6 +1659,19 @@ async function boot() {
   saveEl().textContent = (await WS.store.persistent()) ? 'Saved' : 'Session only';
   const hm = location.hash.match(/edit/); if (hm) setMode('edit');
 }
-WS.ui = {page:() => S.page, profile:() => S.profile, commit, setPath, menuSheet, promptBox, confirmBox, toast, partyPicker, moveItem};
+WS.ui = {page:() => S.page, profile:() => S.profile, goPage, commit, setPath, menuSheet, promptBox, confirmBox, toast, partyPicker, moveItem};
 boot().catch(e => { console.error(e); const b = $('#ws-boot'); if (b) b.textContent = 'Could not start: ' + e.message; });
+})();
+
+
+/* A portrait or flag that fails to load (Wikimedia throttling, offline) is retried once, then replaced by a neat initials tile instead of a broken-image box */
+(function () {
+  const tile = (t, w, h) => { const ini = (String(t || '?').replace(/<[^>]+>/g, '').match(/\b[A-Za-z]/g) || ['?']).slice(0, 2).join('').toUpperCase(); return 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="#e3e6ea"/><text x="50%" y="52%" text-anchor="middle" dominant-baseline="middle" font-family="Georgia,'Times New Roman',serif" font-size="${Math.round(Math.min(w, h) * .38)}" fill="#7a828c">${ini}</text></svg>`); };
+  document.addEventListener('error', e => {
+    const img = e.target; if (!img || img.tagName !== 'IMG' || !/^https?:\/\/(upload|commons)\.wikimedia\.org/.test(img.src) || img.dataset.fb === '2') return;
+    if (img.dataset.fb !== '1') { img.dataset.fb = '1'; const src = img.src; setTimeout(() => { img.src = ''; img.src = src; }, 3500); return; }
+    img.dataset.fb = '2';
+    const w = Math.max(40, img.width || img.naturalWidth || 100), h = Math.max(40, img.height || Math.round(w * 4 / 3));
+    img.removeAttribute('srcset'); img.src = tile(img.alt || img.title, w, h);
+  }, true);
 })();

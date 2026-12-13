@@ -412,3 +412,47 @@ test('United States: every vice president in the list has a portrait and birth�
   US.electionLabels.filter(l => parseInt(l, 10) >= 1824).forEach(l => assert.ok(+String(US.buildElection(l).totalVotes).replace(/,/g, '') > 0, l));
   assert.equal(US.buildElection('2024').totalVotes, US.e2024.totalVotes);
 });
+
+test('United States: House-decided elections name their winner; same-party candidates get distinct map colours', () => {
+  const w = {WS:{util:{num:v => { const n = parseFloat(String(v).replace(/[^0-9.\-]/g, '')); return isNaN(n) ? null : n; }, esc:s => String(s), text:s => String(s || '')}}};
+  w.window = w; const ctx = vm.createContext(w);
+  vm.runInContext(read('assets/wiki-studio/us-data.js'), ctx); w.WS_US = w.window.WS_US;
+  vm.runInContext(read('assets/wiki-studio/us-elections.js'), ctx);
+  vm.runInContext(read('assets/wiki-studio/us-map.js'), ctx);
+  const US = w.WS_US, M = w.WS.usMap;
+  assert.equal(US.buildElection('1824').winner, 'John Quincy Adams');
+  assert.ok(US.buildElection('1824').candidates.some(c => c.name === 'John Quincy Adams'));
+  assert.ok(/House/.test(US.buildElection('1824').note) && !/^House$/.test(US.buildElection('1824').note));
+  assert.ok(/Hayes/.test(US.buildElection('1876').note) && /tied/.test(US.buildElection('1800').note));
+  const pc = { party:k => US.parties[k], pcol:(k, c) => c || (US.parties[k] || {}).color || '#888' };
+  US.electionLabels.forEach(l => {
+    const cs = US.buildElection(l).candidates.map(c => Object.assign({}, c, {party:(c.pty || {}).party || c.party, color:(c.pty || {}).color || c.color}));
+    const pal = M.palette(pc, cs);
+    assert.equal(new Set(Object.values(pal)).size, cs.length, l + ' candidates share a map colour');
+  });
+  assert.equal(M.colorName(US.parties.dem.mapColor), 'blue');
+  assert.equal(M.colorName(US.parties.rep.mapColor), 'red');
+  assert.match(M.colorName('#0B5A0B'), /green/);
+});
+
+test('United States: president list term dates can be shown as election day or years only', () => {
+  const w = {WS:{util:{}}}; w.window = w; const ctx = vm.createContext(w);
+  vm.runInContext(read('assets/wiki-studio/us-data.js'), ctx); w.WS_US = w.window.WS_US;
+  vm.runInContext(read('assets/wiki-studio/us-elections.js'), ctx);
+  const src = read('assets/wiki-studio/templates-pm.js');
+  const part = src.slice(src.indexOf('const TERM_MODES'), src.indexOf('function presState'));
+  assert.ok(part.includes('function termDates'));
+  const fns = vm.runInNewContext('(function(WS_US){' + part + '; return {termDates, TERM_MODES};})', {})(w.WS_US);
+  // vm.runInNewContext functions see window.WS_US as a global, so give them one
+  const g = {window:{WS_US:w.WS_US}}; g.WS_US = w.WS_US;
+  const run = vm.runInNewContext('(function(){' + part + '; return termDates;})()', g);
+  const L = w.WS_US.presLines, idx = n => L.findIndex(l => l.pm.name === n);
+  const same = run(L, '');   assert.ok(same.every(t => !t.calc));
+  const yr = run(L, 'year'), el = run(L, 'election');
+  const c = idx('Bill Clinton'), cl = L.findLastIndex(l => l.pm.name === 'Bill Clinton');
+  assert.equal(yr[c].start + '–' + yr[c].end, '1993–2001');
+  assert.equal(el[c].start, 'November 3, 1992'); assert.equal(el[cl].end, 'November 7, 2000');
+  assert.equal(el[idx('Harry S. Truman')].start, L[idx('Harry S. Truman')].start, 'a president who took over mid-term keeps the real start date');
+  assert.equal(el[L.length - 1].start, 'November 5, 2024'); assert.equal(el[L.length - 1].end, '');
+  assert.equal(el[idx('Donald Trump')].end, 'November 3, 2020');
+});

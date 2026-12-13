@@ -224,6 +224,31 @@ function presColumns() {
     {id:'dep', key:L => L.depStatus === 'normal' && L.dep ? JSON.stringify(L.dep) : 'v|' + (L.vacText || ''), cells:['dpic', 'dname']}
   ];
 }
+
+/* ---- term dates for the list of presidents: inauguration day (as entered), election day, or years only ---- */
+const TERM_MODES = [['', 'Inauguration day'], ['election', 'Election day'], ['year', 'Years only']];
+const yr4 = s => { const m = String(s || '').replace(/<[^>]+>/g, '').match(/\d{4}/); return m ? m[0] : ''; };
+function electionDateOf(year) {   // "November 3, 1992" for the election held in that year (last day of a range)
+  const E = window.WS_US && WS_US.elections, labels = (window.WS_US && WS_US.electionLabels) || [];
+  const label = labels.find(l => l.startsWith(String(year))); if (!E || !label || !E[label]) return '';
+  const m = String(E[label].date || '').match(/([A-Z][a-z]+ \d{1,2}, \d{4})\s*$/); return m ? m[1] : '';
+}
+function termDates(L, mode) {
+  const plain = s => String(s || '');
+  const out = L.map(ln => ({start:plain(ln.start), end:plain(ln.end), calc:false}));
+  if (!mode) return out;
+  L.forEach((ln, i) => {
+    const t = out[i]; t.calc = true;
+    if (mode === 'year') { t.start = yr4(ln.start); t.end = ln.end ? yr4(ln.end) : 'Incumbent'; return; }
+    // election day: starts the day they were elected, ends on the election that replaced them
+    const first = L.find(x => x.pmk === ln.pmk), fy = yr4(first.election), sy = yr4(first.start);
+    if (fy && sy && (+sy === +fy + 1 || sy === fy)) t.start = electionDateOf(fy) || plain(ln.start);
+    let j = i; while (L[j + 1] && L[j + 1].pmk === ln.pmk) j++;
+    const nx = L[j + 1];
+    if (nx && ln.end && plain(nx.start) === plain(ln.end)) { const ny = yr4(nx.election), ey = yr4(ln.end); if (ny && (+ey === +ny + 1 || ey === ny)) t.end = electionDateOf(ny) || plain(ln.end); }
+  });
+  return out;
+}
 function presState(b, p, flags) {
   if (!flags) return '';
   const S = stateSet(), st = S[p.state];
@@ -240,13 +265,15 @@ function presCell(id, ln, i, n, rs, ctx, o) {
       const img = `<span class="mw-default-size">${H.img(b + '.img', p.img || '', {q:p.name, alt:p.name})}</span>`;
       return `<th scope="row"${rs} class="pm-no">${H.e(b + '.no', p.no, {ph:'#'})}${H.menu('pmblock', `${PREFIX}.${i}`)}</th><td${rs} class="pm-pic">${img}</td>`
         + `<td${rs} class="pm-name"><b><span data-pol="${b}">${H.e(b + '.name', p.name, {fmt:'text', html:`<a class="ws-wl"${link}>${U.safeHTML(p.name)}</a>`})}</span></b><br>(${H.e(b + '.life', p.life, {ph:'b. 19xx'})})${p.note || S_EDIT() ? `<br>${H.e(b + '.note', p.note || '', {ph:'(note)'})}` : ''}${presState(b, p, o.flags)}</td>`
-        + `<td${rs} class="pm-term"><span class="nowrap">${H.e(`${PREFIX}.${i}.start`, ln.start, {ph:'Took office'})}</span><br>–<br><span class="nowrap">${H.e(`${PREFIX}.${i}.end`, ln.end || '', {ph:'Incumbent', html:ln.end ? U.safeHTML(ln.end) : 'Incumbent'})}</span></td>`;
+        + `<td${rs} class="pm-term">` + (o.terms && o.terms[i] && o.terms[i].calc
+          ? `<span class="nowrap pm-calc" title="Calculated from the Term dates option. Choose Inauguration day in Options to edit the dates.">${esc(o.terms[i].start)}</span><br>–<br><span class="nowrap pm-calc">${esc(o.terms[i].end || 'Incumbent')}</span></td>`
+          : `<span class="nowrap">${H.e(`${PREFIX}.${i}.start`, ln.start, {ph:'Took office'})}</span><br>–<br><span class="nowrap">${H.e(`${PREFIX}.${i}.end`, ln.end || '', {ph:'Incumbent', html:ln.end ? U.safeHTML(ln.end) : 'Incumbent'})}</span></td>`);
     }
     case 'party': {
       const b = reg(i, n, 'party'), pa = ln.party || {}, col = pa.color || ctx.pcol(pa.party);
       return `<td${rs} style="background-color:${esc(col)};" data-party="${b}" class="pm-bar"></td><td${rs} class="pm-party">${H.e(b + '.html', pa.html, {ph:'Party'})}${o.icons ? `<span data-party="${b}">${icon(ctx, pa.party)}</span>` : ''}${menu('party')}</td>`;
     }
-    case 'election': { const b = reg(i, n, 'election'); return `<td${rs}>${ln.election || S_EDIT() ? H.e(b, ln.election, {ph:'–'}) : '<span style="color:gray">–</span>'}${menu('election')}</td>`; }
+    case 'election': { const b = reg(i, n, 'election'); return `<td${rs}>${ln.election || S_EDIT() ? (yr4(ln.election) ? `<a class="usx pm-eli" data-uselec="${esc(yr4(ln.election))}" title="Open the ${esc(yr4(ln.election))} election">${H.e(b, ln.election, {ph:'–'})}</a>` : H.e(b, ln.election, {ph:'–'})) : '<span style="color:gray">–</span>'}${menu('election')}</td>`; }
     case 'dep': {
       ['dep', 'depStatus', 'vacText'].forEach(f => reg(i, n, f));
       if (!(ln.depStatus === 'normal' && ln.dep)) return `<td${rs} colspan="2" class="pm-vp"><i>${H.e(`${PREFIX}.${i}.vacText`, ln.vacText || 'Vacant', {ph:'Vacant'})}</i>${menu('dep')}</td>`;
@@ -267,6 +294,7 @@ function renderPres(page, ctx) {
   WS.also = {};
   const o = {flags:d.showFlags !== false, icons:d.showIcons !== false, deputy:true, seats:false, monarch:false};
   const across = Object.assign({}, d.mergeAcross || {});
+  o.terms = termDates(d.lines || [], d.termMode);
   const L = d.lines || [], cols = presColumns(), sp = spans(L, cols, across);
   if (d.compact) return presTools(d, across) + cards(page, ctx, o, 'Vice President');
   const head = `<tr><th scope="col"><abbr title="Number">No.</abbr></th><th scope="col">Portrait</th><th scope="col">Name<br>(birth–death)</th><th scope="col">Term</th><th scope="col" colspan="2">Party</th><th scope="col">Election</th><th scope="col">Portrait</th><th scope="col">Vice President<br>(birth–death)</th></tr>`;
@@ -285,10 +313,12 @@ function presTools(d, across) {
     <label title="Snap to nearby lines"><input type="checkbox" data-pm-snap checked> Snap</label>
     <span class="ws-note" data-pm-hint>Drag a cell’s bottom edge to move it. Hold Alt for free placement.</span>`;
   const display = [cb('data.compact', d.compact, 'Card view'), cb('data.showFlags', d.showFlags !== false, 'State flags'), cb('data.showIcons', d.showIcons !== false, 'Party icons'), cb('data.stickyHead', !!d.stickyHead, 'Sticky header')].join('');
+  const termSel = `<label class="pm-termmode">Term dates <select data-set="data.termMode">${TERM_MODES.map(([v, l]) => `<option value="${v}"${(d.termMode || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
   const merge = Object.entries({party:'Party', election:'Election', dep:'Vice President'}).map(([k, label]) => cb('data.mergeAcross.' + k, !!across[k], label)).join('');
   return `<div class="ws-pm-tools ws-edit-only"><div class="pm-layout">${layout}
     <button type="button" class="ws-btn" data-pm-options aria-controls="pm-settings" aria-expanded="false">Options ▾</button>
     <div id="pm-settings" hidden><div class="pm-checks">${display}</div>
+      <strong>Term dates</strong><div class="pm-checks">${termSel}</div>
       <strong>Merge across presidents</strong><div class="pm-checks">${merge}</div>
       <strong>Layout</strong><div class="pm-checks pm-acts"><button type="button" class="ws-btn" data-pm-reset="column">Reset column layout…</button><button type="button" class="ws-btn" data-pm-reset="all">Reset entire layout</button><button type="button" class="ws-btn" data-pm-full>Full-screen editing</button></div>
     </div></div></div>`;
@@ -296,12 +326,13 @@ function presTools(d, across) {
 function presWikitext(page, ctx) {
   const d = page.data, L = d.lines || [], cols = presColumns(), sp = spans(L, cols, d.mergeAcross || {}), W = WS.wtx.v;
   const R = n => n > 1 ? `rowspan="${n}" | ` : '';
+  const TD = termDates(L, d.termMode);
   const file = ref => { const f = WS.wtx.img(ref); return f ? `[[File:${f}|upright=0.5]]` : ''; };
   let s = '{| class="wikitable sortable sticky-header" style="text-align:center;margin:0 auto;"\n! scope="col" | <abbr title="Number">No.</abbr>\n! scope="col" class="unsortable" | Portrait\n! scope="col" | Name<br />(birth–death)\n! scope="col" class="unsortable" | Term\n! scope="col" colspan="2" | Party\n! scope="col" class="unsortable" | Election\n! scope="col" class="unsortable" | Portrait\n! scope="col" | Vice President<br />(birth–death)\n';
   L.forEach((ln, i) => {
     s += '|-\n';
     cols.forEach(c => { const n = sp[c.id][i]; if (!n) return; const r = R(n), p = ln.pm || {};
-      if (c.id === 'pm') s += `! scope="row" ${r}${W(p.no)}\n| ${r}${file(p.img)}\n| ${r}'''[[${p.link ? p.link.replace(/_/g, ' ') + '|' : ''}${W(p.name)}]]'''<br />(${W(p.life)})${p.note ? '<br />' + W(p.note) : ''}\n| ${r}{{nowrap|${W(ln.start)}}}<br />–<br />{{nowrap|${W(ln.end) || 'Incumbent'}}}\n`;
+      if (c.id === 'pm') s += `! scope="row" ${r}${W(p.no)}\n| ${r}${file(p.img)}\n| ${r}'''[[${p.link ? p.link.replace(/_/g, ' ') + '|' : ''}${W(p.name)}]]'''<br />(${W(p.life)})${p.note ? '<br />' + W(p.note) : ''}\n| ${r}{{nowrap|${W(TD[i].start)}}}<br />–<br />{{nowrap|${W(TD[i].end) || 'Incumbent'}}}\n`;
       if (c.id === 'party') s += `| ${r}style="background-color:${(ln.party || {}).color || ctx.pcol((ln.party || {}).party)}" |\n| ${r}${partyWiki((ln.party || {}).html, W)}\n`;
       if (c.id === 'election') s += `| ${r}${ln.election ? partyWiki(ln.election, W) : '{{gray|–}}'}\n`;
       if (c.id === 'dep') s += ln.depStatus === 'normal' && ln.dep ? `| ${r}${file(ln.dep.img)}\n| ${r}${partyWiki(ln.dep.name, W)}${ln.dep.life ? `<br />(${W(ln.dep.life)})` : ''}\n` : `| ${r}colspan="2" | ''${W(ln.vacText || 'Vacant')}''\n`;
@@ -383,7 +414,7 @@ const S_EDIT = () => document.body.classList.contains('ws-editing');
 function cards(page, ctx, o, depT) {
   const L = page.data.lines || [];
   return `<div class="ws-pmcards" data-export="table">${L.map((ln, i) => { const b = `${PREFIX}.${i}`, p = ln.pm || {}, first = !i || L[i - 1].pmk !== ln.pmk;
-    return `<div class="pmc${first ? '' : ' pmc-cont'}"${H.L(PREFIX, i)}>${first ? `<div class="pmc-h"><span class="pmc-no">${H.e(b + '.pm.no', p.no, {ph:'#'})}</span>${H.img(b + '.pm.img', p.img, {q:p.name, w:56})}<div><b data-pol="${b}.pm">${H.e(b + '.pm.name', p.name)}</b><br><span class="pm-sm">${H.e(b + '.pm.life', p.life)} · ${constituencies(b + '.pm', p, o.flags)}</span></div>${H.menu('pmblock', b)}</div><div class="pmc-g">${H.e(b + '.start', ln.start, {ph:'Start'})} – ${H.e(b + '.end', ln.end || '', {ph:'Incumbent'})}</div>` : ''}<div class="pmc-g"><span class="pmc-bar" data-party="${b}.party" style="background:${esc((ln.party || {}).color || ctx.pcol((ln.party || {}).party))}"></span>${H.e(b + '.party.html', (ln.party || {}).html)}${partyNote(ctx,b + '.party',ln.party,o.icons)} · ${H.e(b + '.election', ln.election, {ph:'Election'})} · ${H.e(b + '.ministry', ln.ministry, {ph:'Ministry'})}</div>${o.deputy ? `<div class="pmc-g pmc-dep">${depT}: ${ln.depStatus === 'normal' && ln.dep ? `<span data-pol="${b}.dep">${H.e(b + '.dep.name', ln.dep.name)}</span> · ${H.e(b + '.depParty.name', ln.depParty?.name || ctx.pname(ln.depParty?.party))}${partyNote(ctx,b + '.depParty',ln.depParty,o.icons)}` : `<i>${ln.depStatus === 'none' ? 'Office did not exist' : ln.vacancyDates ? 'Vacant (' + esc(ln.vacancyDates) + ')' : 'Vacant'}</i>`} ${H.menu('pmcell', `${b}|dep|1`)}</div>` : ''}</div>`; }).join('')}${H.add(PREFIX, 'pmline', 'Leader')}</div>`;
+    return `<div class="pmc${first ? '' : ' pmc-cont'}"${H.L(PREFIX, i)}>${first ? `<div class="pmc-h"><span class="pmc-no">${H.e(b + '.pm.no', p.no, {ph:'#'})}</span>${H.img(b + '.pm.img', p.img, {q:p.name, w:56})}<div><b data-pol="${b}.pm">${H.e(b + '.pm.name', p.name)}</b><br><span class="pm-sm">${H.e(b + '.pm.life', p.life)} · ${constituencies(b + '.pm', p, o.flags)}</span></div>${H.menu('pmblock', b)}</div><div class="pmc-g">${o.terms && o.terms[i] && o.terms[i].calc ? `<span class="pm-calc">${esc(o.terms[i].start)} – ${esc(o.terms[i].end || 'Incumbent')}</span>` : `${H.e(b + '.start', ln.start, {ph:'Start'})} – ${H.e(b + '.end', ln.end || '', {ph:'Incumbent'})}`}</div>` : ''}<div class="pmc-g"><span class="pmc-bar" data-party="${b}.party" style="background:${esc((ln.party || {}).color || ctx.pcol((ln.party || {}).party))}"></span>${H.e(b + '.party.html', (ln.party || {}).html)}${o.icons && ln.party ? icon(ctx, ln.party.party) : ''}${partyNote(ctx,b + '.party',ln.party,o.icons)} · ${H.e(b + '.election', ln.election, {ph:'Election'})} · ${H.e(b + '.ministry', ln.ministry, {ph:'Ministry'})}</div>${o.deputy ? `<div class="pmc-g pmc-dep">${depT}: ${ln.depStatus === 'normal' && ln.dep ? `<span data-pol="${b}.dep">${H.e(b + '.dep.name', ln.dep.name)}</span> · ${H.e(b + '.depParty.name', ln.depParty?.name || ctx.pname(ln.depParty?.party))}${partyNote(ctx,b + '.depParty',ln.depParty,o.icons)}` : `<i>${ln.depStatus === 'none' ? 'Office did not exist' : ln.vacancyDates ? 'Vacant (' + esc(ln.vacancyDates) + ')' : 'Vacant'}</i>`} ${H.menu('pmcell', `${b}|dep|1`)}</div>` : ''}</div>`; }).join('')}${H.add(PREFIX, 'pmline', 'Leader')}</div>`;
 }
 /* profiles saved before the line model: rows -> lines */
 function migrate(d) {

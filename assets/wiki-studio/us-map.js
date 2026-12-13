@@ -18,7 +18,24 @@ const INSETS = 'M0 400H139.5L202 462.5V515L236 559M202 463.5H284L332.5 512V559';
 const UNDECIDED = '#D3D3D3', NOVOTE = '#A9A9A9', TERRITORY = '#EDEDED';
 const star = (cx, cy, R, r) => { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; d += (i ? 'L' : 'M') + (cx + q * Math.cos(a)).toFixed(2) + ' ' + (cy + q * Math.sin(a)).toFixed(2); } return d + 'Z'; };
 const lighten = (hex, t) => { const h = String(hex || '').replace('#', ''); if (!/^[0-9a-f]{6}$/i.test(h)) return UNDECIDED; const c = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); return '#' + c.map(v => Math.round(v + (255 - v) * t).toString(16).padStart(2, '0')).join(''); };
+const mixHex = (hex, t, to) => { const h = String(hex || '').replace('#', ''); if (!/^[0-9a-f]{6}$/i.test(h)) return UNDECIDED; const a = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)), b = [0, 2, 4].map(i => parseInt(to.slice(1 + i, 3 + i), 16)); return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * t).toString(16).padStart(2, '0')).join('').toUpperCase(); };
+/* a plain colour word for a hex colour, for captions ("dark green denotes …") */
+function colorName(hex) {
+  const h = String(hex || '').replace('#', ''); if (!/^[0-9a-f]{6}$/i.test(h)) return 'grey';
+  const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, dd = mx - mn;
+  const sat = dd === 0 ? 0 : dd / (1 - Math.abs(2 * l - 1));
+  let hue = 0; if (dd) { hue = mx === r ? ((g - b) / dd) % 6 : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4; hue = (hue * 60 + 360) % 360; }
+  const base = sat < .14 ? 'grey' : (hue < 15 || hue >= 345) ? 'red' : hue < 40 ? 'orange' : hue < 70 ? 'yellow' : hue < 165 ? 'green' : hue < 200 ? 'teal' : hue < 255 ? 'blue' : hue < 290 ? 'purple' : 'pink';
+  return (l < .36 ? 'dark ' : l > .72 ? 'light ' : '') + base;
+}
 const candColor = (ctx, c) => c ? (c.mapColor || (ctx.party(c.party) || {}).mapColor || lighten(ctx.pcol(c.party, c.color), .35)) : UNDECIDED;
+/* Candidates of one party (every candidate in the early Democratic-Republican elections) get distinct shades, so the map can tell them apart */
+function palette(ctx, cands) {
+  const out = {}, used = {};
+  (cands || []).forEach(c => { const b = candColor(ctx, c), k = used[b] = (used[b] || 0) + 1;
+    out[c.id] = k === 1 ? b : [null, mixHex(b, .32, '#000000'), mixHex(b, .5, '#FFFFFF'), mixHex(b, .55, '#000000'), mixHex(b, .72, '#FFFFFF')][Math.min(k - 1, 4)]; });
+  return out;
+}
 const surname = c => U.text(c.short || '').trim() || U.text(c.name || '').trim().replace(/\s+(Jr\.|Sr\.|I{1,3}|IV)$/,'').split(/\s+/).pop() || '';
 const distLabel = (st, i) => st + '-' + String(i + 1).padStart(2, '0');
 
@@ -53,14 +70,14 @@ function tally(d) {
 
 function svg(ctx, d, o = {}) {
   const cands = d.candidates || [], byId = Object.fromEntries(cands.map(c => [c.id, c])), S = (d.map || {}).states || {};
-  const col = id => byId[id] ? candColor(ctx, byId[id]) : UNDECIDED;
+  const pal = palette(ctx, cands), col = id => byId[id] ? (pal[id] || candColor(ctx, byId[id])) : UNDECIDED;
   const fillOf = k => { const s = S[k]; if (!s) { const p = PARENT[k]; return p && S[p] ? fillOf(p) : TERRITORY; } return s.nv ? NOVOTE : col(s.w); };
   const T = tally(d);
   let shapes = '', labels = '', extra = '';
   Object.keys(PATHS).forEach(k => {
     const s = S[k], nm = (WS_US.states[k] || {}).name || k;
     const tip = s ? `${nm}: ${s.nv ? 'did not vote' : (byId[s.w] ? U.text(byId[s.w].name) : 'Undecided')} (${U.num(s.ev) || 0})` : (PARENT[k] && S[PARENT[k]] ? `Part of ${(WS_US.states[PARENT[k]] || {}).name}` : `${nm}: not yet a state`);
-    shapes += `<path class="usst${s ? '' : ' usterr'}"${s ? ` data-usst="${k}"` : ''} d="${PATHS[k]}" fill="${fillOf(k)}"><title>${esc(tip)}</title></path>`;
+    shapes += `<path class="usst${s ? '' : ' usterr'}${o.flips && o.flips.has(k) ? ' usflip' : ''}"${s ? ` data-usst="${k}"` : ''} d="${PATHS[k]}" fill="${fillOf(k)}"><title>${esc(tip)}</title></path>`;
   });
   const shownOf = k => { const s = S[k] || {}; const a = stateAlloc(s, byId).out; return a[s.w] || 0; };
   const badge = (x, y, n, c) => `<g class="usfaith"><circle cx="${x}" cy="${y}" r="11" fill="${c}" stroke="#000" stroke-width="1.2"/><text x="${x}" y="${y + 6.5}" class="usev" font-size="18" text-anchor="middle">${n}</text></g>`;
@@ -79,8 +96,8 @@ function svg(ctx, d, o = {}) {
   Object.keys(S).forEach(k => { const s = S[k]; if (!s.split || !s.dist || s.alloc) return; s.dist.forEach((x, i) => { const p = DIST[k + '-' + (i + 1)]; if (!p || x.w === s.w) return; extra += `<g data-usdist="${k}|${i}"><circle cx="${p[0]}" cy="${p[1]}" r="12.5" fill="${col(x.w)}"/><text x="${p[0]}" y="${p[1] + 7.5}" class="usev" font-size="21" text-anchor="middle">1</text></g>`; }); });
   if (S.DC) extra += `<path data-usst="DC" class="usst" d="${star(753, 236, 9.5, 4)}" fill="${S.DC.nv ? NOVOTE : col(S.DC.w)}" stroke="#fff" stroke-width="1.2"/>`;
   const order = cands.filter(c => T.ev[c.id] > 0 || o.allLegend).sort((a, b) => (a.party === 'dem' ? -1 : 0) - (b.party === 'dem' ? -1 : 0) || T.ev[b.id] - T.ev[a.id]);
-  let ly = 382; const legend = order.map(c => { const g = `<rect x="779.5" y="${ly + .5}" width="17" height="17" fill="${candColor(ctx, c)}" stroke="#000" stroke-width="1"/><text x="807" y="${ly + 17}" class="usev" font-size="26">${esc(surname(c))}</text>`; ly += 31; return g; }).join('');
+  let ly = 382; const legend = order.map(c => { const g = `<rect x="779.5" y="${ly + .5}" width="17" height="17" fill="${pal[c.id] || candColor(ctx, c)}" stroke="#000" stroke-width="1"/><text x="807" y="${ly + 17}" class="usev" font-size="26">${esc(surname(c))}</text>`; ly += 31; return g; }).join('');
   return `<svg class="usmap" viewBox="0 0 960 559" role="img" aria-label="Electoral College map"><g class="usshapes" stroke="#fff" stroke-width="0.8" stroke-linejoin="round">${shapes}</g><path d="${INSETS}" fill="none" stroke="#A9A9A9" stroke-width="1.6"/>${extra}${labels}${legend}</svg>`;
 }
-WS.usMap = {svg, tally, stateAlloc, candColor, surname, distLabel, PATHS, LAB, UNDECIDED, lighten};
+WS.usMap = {svg, tally, stateAlloc, candColor, palette, colorName, surname, distLabel, PATHS, LAB, UNDECIDED, lighten};
 })();

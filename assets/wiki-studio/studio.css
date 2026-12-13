@@ -814,3 +814,35 @@ body.ws-editing .ib-coll .ib-collb{display:block}
 .ws-sidetab-p button:active{background:#d9e6fa}
 body.ws-full .ws-sidetab{display:none}
 @media print{.ws-sidetab{display:none}}
+
+/* side tab: election tools */
+.ws-sidetab-us{background:#fff;padding:8px 10px 10px;border-top:1px solid #a2a9b1;font-size:13px;color:#202122}
+.ws-sidetab-us label{display:block;font-weight:600}
+.ws-sidetab-us select{display:block;width:100%;margin-top:4px;font:inherit;padding:6px}
+.ws-sidetab-row{display:flex;gap:4px;margin-top:8px}
+.ws-sidetab-row button{flex:1;min-width:0;padding:9px 4px;border:1px solid #a2a9b1;border-radius:4px;background:#f8f9fa;color:#36c;font:inherit;cursor:pointer;text-align:center}
+.ws-sidetab-row button[aria-pressed="true"]{background:#36c;color:#fff;border-color:#36c}
+.ws-sidetab-us[hidden]{display:none}
+/* election pages: map zoom, flipped states, results table */
+.wpib-us .usmap-wrap{overflow:auto;-webkit-overflow-scrolling:touch}
+.wpib-us .usmap-wrap .usmap{width:calc(100% * var(--usz,1));max-width:none}
+.usmap .usflip{stroke:#111;stroke-width:2.4;stroke-dasharray:6 3;paint-order:stroke}
+.usr-flip{color:#b32424;font-size:.9em;cursor:help}
+.usr-sort{cursor:pointer;user-select:none}
+.usr-sort:hover{text-decoration:underline}
+.usr-sort[data-dir=asc]:after{content:" ▲";font-size:.7em}
+.usr-sort[data-dir=desc]:after{content:" ▼";font-size:.7em}
+.usr-table .usr-st{position:sticky;left:0;z-index:1;box-shadow:1px 0 0 #a2a9b1}
+.usr-table thead .usr-st,.usr-table tr:first-child>th:first-child{position:sticky;left:0;z-index:2}
+.usr-table .usr-tot>th:first-child{position:sticky;left:0;z-index:1;background:#eaecf0}
+a.usx{cursor:pointer;color:#36c}
+a.usx:hover{text-decoration:underline}
+.pm-calc{color:inherit}
+.pm-termmode select{margin-left:6px}
+.usr-prog{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:95;background:#fff;border:1px solid #a2a9b1;border-radius:8px;box-shadow:0 3px 12px rgba(0,0,0,.25);padding:10px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:calc(100vw - 20px);font-size:13px}
+.usr-prog-b{flex:1 1 100%;height:6px;background:#e3e6ea;border-radius:3px;overflow:hidden}
+.usr-prog-b i{display:block;height:100%;background:#36c;width:0;transition:width .2s}
+body.ws-editing a.usx{color:inherit;cursor:inherit;text-decoration:none!important}
+.ws-sidetab-p{min-width:156px}
+.ws-sidetab-row button{white-space:nowrap;font-size:13px}
+.ws-sidetab-row button[data-usflips]{flex:2}

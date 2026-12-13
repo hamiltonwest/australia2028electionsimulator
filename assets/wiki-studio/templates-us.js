@@ -64,7 +64,9 @@ const linkOr = (path, v, art, ph) => art && !S_EDIT() ? wl(U.safeHTML(v), art) :
 function capAuto(ctx, d, T) {
   const cs = (d.candidates || []).filter(c => T.ev[c.id] > 0).sort((a, b) => T.ev[b.id] - T.ev[a.id]);
   const last = s => U.text(s || '').trim().split(/\s+/).pop();
-  const parts = cs.map((c, i) => { const p = ctx.party(PTY(c).party) || {}; const col = c.mapColorName || p.colorName || 'shaded'; const who = last(c.name) + (c.mate ? '/' + last(c.mate) : ''); return i ? `${col} denotes those won by ${who}` : `${col[0].toUpperCase() + col.slice(1)} denotes states won by ${who}`; });
+  const mv = mapView(d), pal = WS.usMap.palette(ctx, mv.candidates);
+  const seen = new Set(), uniq = n => { let x = n; if (seen.has(x)) x = /^dark /.test(n) ? 'very ' + n : /^light /.test(n) ? 'very ' + n : 'dark ' + n; if (seen.has(x)) x = 'light ' + n.replace(/^(very )?(dark|light) /, ''); seen.add(x); return x; };
+  const parts = cs.map((c, i) => { const p = ctx.party(PTY(c).party) || {}, mc = mv.candidates.find(x => x.id === c.id), hex = pal[c.id]; const col = uniq(c.mapColorName || (mc && hex === WS.usMap.candColor(ctx, mc) && p.colorName) || WS.usMap.colorName(hex)); const who = last(c.name) + (c.mate ? '/' + last(c.mate) : ''); return i ? `${col} denotes those won by ${who}` : `${col[0].toUpperCase() + col.slice(1)} denotes states won by ${who}`; });
   let s = 'Presidential election results map. ' + (parts.length ? parts.join(' and ') + '. ' : '') + 'Numbers indicate electoral votes cast by each state and the District of Columbia.';
   if (d.note) s += ' ' + d.note;
   const other = Object.entries(T.other); if (other.length) s += ' ' + other.map(([n, v]) => `${v} faithless elector${v > 1 ? 's' : ''} voted for ${n}.`).join(' ');
@@ -86,7 +88,9 @@ function presRender(page, ctx) {
   const cs = d.candidates || [];
   const order = cs.map((c, i) => i);
   if (d.autoOrder !== false) order.sort((a, b) => (T.ev[cs[b].id] - T.ev[cs[a].id]) || a - b);
-  const top = order[0], won = i => i === top && T.ev[cs[i].id] > 0;
+  const win = d.winner ? cs.findIndex(c => c.id === d.winner || U.text(c.name) === d.winner) : -1;
+  if (win >= 0) { order.splice(order.indexOf(win), 1); order.unshift(win); }   // decided by the House: the winner leads the box
+  const top = order[0], won = i => i === top && (win >= 0 || T.ev[cs[i].id] > 0);
   const nominee = i => `${i}`;
   const grp = (g, gi) => {
     const cols = g.concat(new Array(2 - g.length).fill(-1));
@@ -117,12 +121,12 @@ function presRender(page, ctx) {
   if (d.map.visible !== false) {
     const paint = WS.usMap.paint || '';
     h += `<tr class="ws-edit-only"><td colspan="2" class="wfull"><div class="usmap-tools"><label>Tap a state: <select data-usmap-paint><option value=""${paint ? '' : ' selected'}>Open its menu</option>${cs.map(c => `<option value="${esc(c.id)}"${paint === c.id ? ' selected' : ''}>Give to ${esc(WS.usMap.surname(c))}</option>`).join('')}<option value="-"${paint === '-' ? ' selected' : ''}>Mark undecided</option></select></label> <button type="button" class="ws-mini" data-usmap-reset>Reset to real result</button> <button type="button" class="ws-mini" data-toggle="data.map.visible">Hide map</button></div></td></tr>`;
-    h += `<tr><td colspan="2" class="wfull usmap-cell"><hr><div class="usmap-wrap">${WS.usMap.svg(ctx, mapView(d))}</div><div class="usmap-cap">${H.auto('data.mapCapOv', capAuto(ctx, d, T), d.mapCapOv)}</div></td></tr>`;
+    h += `<tr><td colspan="2" class="wfull usmap-cell"><hr><div class="usmap-wrap" style="--usz:${WS.usMap.zoom || 1}">${WS.usMap.svg(ctx, mapView(d), {flips:WS.usMap.showFlips ? new Set(flipsOf(d).keys()) : null})}</div><div class="usmap-cap">${H.auto('data.mapCapOv', capAuto(ctx, d, T), d.mapCapOv)}</div></td></tr>`;
   } else h += `<tr class="ws-edit-only"><td colspan="2" class="wfull"><button type="button" class="ws-add" data-toggle="data.map.visible">+ Show Electoral College map</button></td></tr>`;
-  const b = d.before || {}, a = d.after || {}, w = top != null && cs[top] && T.ev[cs[top].id] >= T.needed ? cs[top] : null;
+  const b = d.before || {}, a = d.after || {}, w = win >= 0 ? cs[win] : top != null && cs[top] && T.ev[cs[top].id] >= T.needed ? cs[top] : null;
   const pl = (p) => { const P = ctx.party(p) || {}; return p ? wl(esc(ctx.pname(p)), P.article || ctx.pname(p)) + pico(ctx, p) : ''; };
   const aName = a.name || (w ? w.name : ''), aLink = a.name ? a.link : (w ? w.link : ''), aParty = (a.pty || {}).party || (w ? PTY(w).party : '');
-  h += `<tr><td colspan="2" class="wfull"><hr><table class="wpm" role="presentation"><tbody><tr><td class="wpml"><b>President before election</b><br><p><span data-pol="data.before">${linkOr('data.before.name', b.name, b.link, 'Name')}</span><br><span data-party="data.before.pty">${pl((b.pty || {}).party) || '<span class="ws-edit-only">party</span>'}</span></p></td><td class="wpmr"><b>Elected President</b> <br><p><span data-pol="data.after">${aLink && !S_EDIT() ? wl(U.safeHTML(aName), aLink) : H.e('data.after.name', a.name || '', {ph:aName || 'Name', html:a.name ? undefined : (aName ? U.safeHTML(aName) : undefined)})}</span><br><span data-party="data.after.pty">${pl(aParty) || '<span class="ws-edit-only">party</span>'}</span></p></td></tr></tbody></table></td></tr>`;
+  h += `<tr><td colspan="2" class="wfull"><hr><table class="wpm" role="presentation"><tbody><tr><td class="wpml"><b>President before election</b><br><p><span data-pol="data.before">${linkOr('data.before.name', b.name, b.link, 'Name')}</span><br><span data-party="data.before.pty">${pl((b.pty || {}).party) || '<span class="ws-edit-only">party</span>'}</span></p></td><td class="wpmr"><b><a class="usx" data-uslist="${esc(U.text(aName))}">Elected President</a></b> <br><p><span data-pol="data.after">${aLink && !S_EDIT() ? wl(U.safeHTML(aName), aLink) : H.e('data.after.name', a.name || '', {ph:aName || 'Name', html:a.name ? undefined : (aName ? U.safeHTML(aName) : undefined)})}</span><br><span data-party="data.after.pty">${pl(aParty) || '<span class="ws-edit-only">party</span>'}</span></p></td></tr></tbody></table></td></tr>`;
   return h + '</tbody></table></div></div>' + resultsTable(ctx, d);
 }
 function carriedParts(c, T) { return {n:T.carried[c.id] || 0, x:(T.extras[c.id] || [])}; }
@@ -317,14 +321,26 @@ async function fetchArticle(label) {
   const j = await WS.wiki.q(WS.wiki.api, {action:'parse', page:WS_US.electionTitle(label), prop:'text', formatversion:'2', redirects:'1'});
   return (j.parse || {}).text || '';
 }
+function importProgress(total) {
+  const box = document.createElement('div'); box.className = 'usr-prog';
+  box.innerHTML = '<div class="usr-prog-t"></div><div class="usr-prog-b"><i></i></div><button type="button" class="ws-btn">Cancel</button>';
+  document.body.appendChild(box);
+  const st = {cancelled:false, step(n, label) { box.querySelector('.usr-prog-t').textContent = `Fetching from Wikipedia · ${n} of ${total}${label ? ' (' + label + ')' : ''}`; box.querySelector('i').style.width = (n / total * 100) + '%'; }, done() { box.remove(); }};
+  box.querySelector('button').addEventListener('click', () => { st.cancelled = true; box.querySelector('.usr-prog-t').textContent = 'Cancelling…'; });
+  st.step(0, '');
+  return st;
+}
 WS.usImport = async (all) => {
   const u = ui(), d0 = u.page().data, list = all ? YEARS() : [curYear(d0)], got = {};
   let done = 0, fail = [];
-  u.toast(all ? `Fetching ${list.length} elections from Wikipedia…` : 'Fetching from Wikipedia…', 2500);
+  const prog = all ? importProgress(list.length) : null;
+  if (!all) u.toast('Fetching from Wikipedia…', 2500);
   for (const label of list) {
+    if (prog && prog.cancelled) break;
     try { got[label] = await fetchArticle(label); } catch (e) { fail.push(label); }
-    done++; if (all && done % 10 === 0) u.toast(`Fetched ${done} of ${list.length}…`, 1800);
+    done++; if (prog) prog.step(done, label);
   }
+  const cancelled = prog && prog.cancelled; if (prog) prog.done();
   let filled = 0;
   u.commit(p => {
     const d = p.data, arch = d.archive = d.archive || {};
@@ -333,7 +349,7 @@ WS.usImport = async (all) => {
       try { filled += applyImport(target, parseArticle(html, target)); } catch (e) { fail.push(label); }
     });
   });
-  u.toast(`Filled ${filled} state results from Wikipedia${fail.length ? ` · could not read ${fail.join(', ')}` : ''}`, 4500);
+  u.toast(`${cancelled ? 'Cancelled — kept what was fetched. ' : ''}Filled ${filled} state results from Wikipedia${fail.length ? ` · could not read ${fail.join(', ')}` : ''}`, 4500);
 };
 /* census populations: built in (WS_US.census); this re-fetch is kept for the console only */
 WS.usPop = null;
@@ -353,12 +369,22 @@ WS.usImportPop = async () => {
 };
 const censusFor = (k, y) => { const P = (WS_US.census || {})[k]; if (!P) return null; const yrs = Object.keys(P).map(Number).filter(c => c <= y).sort((a, b) => b - a); return yrs.length ? {n:P[yrs[0]], y:yrs[0]} : null; };
 
+
+/* states whose winning party differs from the previous election's */
+function flipsOf(d) {
+  const labels = YEARS(), i = labels.indexOf(curYear(d)), out = new Map(); if (i < 1) return out;
+  const pl = labels[i - 1], pd = (d.archive && d.archive[pl]) || WS_US.buildElection(pl); if (!pd || !pd.map) return out;
+  const partyOf = (dd, id) => { const c = (dd.candidates || []).find(x => x.id === id); return c ? PTY(c).party : ''; };
+  const S = (d.map || {}).states || {}, P = pd.map.states || {};
+  Object.keys(S).forEach(k => { const a = S[k], b = P[k]; if (!a || !b || a.nv || b.nv || !a.w || !b.w) return; const pa = partyOf(d, a.w), pb = partyOf(pd, b.w); if (pa && pb && pa !== pb) out.set(k, {from:pb, to:pa, prev:pl}); });
+  return out;
+}
 function resultsTable(ctx, d) {
   const cs = d.candidates || [], byId = Object.fromEntries(cs.map(c => [c.id, Object.assign({}, c, {party:PTY(c).party, color:PTY(c).color})]));
-  const T = WS.usMap.tally(mapView(d)), S = d.map.states || {}, y = parseInt(curYear(d), 10);
+  const T = WS.usMap.tally(mapView(d)), S = d.map.states || {}, y = parseInt(curYear(d), 10), pal = WS.usMap.palette(ctx, mapView(d).candidates), flips = flipsOf(d);
   const order = cs.slice().sort((a, b) => (T.ev[b.id] - T.ev[a.id]) || ((U.num(b.pct) || 0) - (U.num(a.pct) || 0)));
   const last = s => U.text(s || '').trim().split(/\s+/).pop();
-  const head1 = `<tr><th rowspan="2">State or<br>district</th><th rowspan="2"><abbr title="Electoral votes">EV</abbr></th>${order.map(c => `<th colspan="3">${esc(last(c.name))}${c.mate ? '/' + esc(last(c.mate)) : ''}<br>${esc(ctx.pname(PTY(c).party))}${pico(ctx, PTY(c).party)}</th>`).join('')}<th rowspan="2">Total<br>votes</th><th rowspan="2">Population<br><span class="nobold">(census)</span></th></tr>`;
+  const head1 = `<tr><th rowspan="2" class="usr-sort" data-ussort="name" title="Sort by state">State or<br>district</th><th rowspan="2" class="usr-sort" data-ussort="ev" title="Sort by electoral votes"><abbr title="Electoral votes">EV</abbr></th>${order.map(c => `<th colspan="3">${esc(last(c.name))}${c.mate ? '/' + esc(last(c.mate)) : ''}<br>${esc(ctx.pname(PTY(c).party))}${pico(ctx, PTY(c).party)}</th>`).join('')}<th rowspan="2" class="usr-sort" data-ussort="tot" title="Sort by total votes">Total<br>votes</th><th rowspan="2">Population<br><span class="nobold">(census)</span></th></tr>`;
   const head2 = `<tr>${order.map(() => '<th>Votes</th><th>%</th><th><abbr title="Electoral votes">EV</abbr></th>').join('')}</tr>`;
   const sum = {v:{}, e:{}, tot:0, ev:0};
   const keys = Object.keys(S).sort((a, b) => (WS_US.states[a] || {name:a}).name.localeCompare((WS_US.states[b] || {name:b}).name));
@@ -366,15 +392,15 @@ function resultsTable(ctx, d) {
     const s = S[k], nm = (WS_US.states[k] || {}).name || k, base = `data.map.states.${k}`;
     const pop = s.pop ? {n:U.num(s.pop), y:s.popYear || ''} : censusFor(k, y);
     const popCell = `<td class="usr-n">${H.e(base + '.pop', s.pop || '', {fmt:'int', html:pop && pop.n ? U.fmtInt(pop.n) + (pop.y ? ` <small>(${pop.y})</small>` : '') : '', ph:'–'})}</td>`;
-    if (s.nv && !s.votes) return `<tr><th class="usr-st">${esc(nm)}</th><td>${U.num(s.ev) || ''}</td><td colspan="${order.length * 3 + 1}" class="usr-nv"><i>Did not vote</i></td>${popCell}</tr>`;
+    if (s.nv && !s.votes) return `<tr data-usk="${k}" data-ev="${U.num(s.ev) || 0}" data-tot="0" data-pop="${pop && pop.n ? pop.n : 0}"><th class="usr-st">${esc(nm)}</th><td>${U.num(s.ev) || ''}</td><td colspan="${order.length * 3 + 1}" class="usr-nv"><i>Did not vote</i></td>${popCell}</tr>`;
     const a = WS.usMap.stateAlloc(s, byId).out, votes = s.votes || {};
     const vsum = order.reduce((t, c) => t + (U.num(votes[c.id]) || 0), 0), tot = U.num(s.total) || vsum;
     if (!s.nv) sum.ev += U.num(s.ev) || 0; sum.tot += tot || 0;
     const cells = order.map(c => { const v = U.num(votes[c.id]), e = a[c.id] || 0, win = s.w === c.id;
       sum.v[c.id] = (sum.v[c.id] || 0) + (v || 0); sum.e[c.id] = (sum.e[c.id] || 0) + e;
-      const bg = win ? ` style="background:${WS.usMap.lighten(WS.usMap.candColor(ctx, byId[c.id]), .55)}"` : '';
+      const bg = win ? ` style="background:${WS.usMap.lighten(pal[c.id] || WS.usMap.candColor(ctx, byId[c.id]), .55)}"` : '';
       return `<td class="usr-n"${bg}>${H.e(`${base}.votes.${c.id}`, votes[c.id] || '', {fmt:'int', html:v != null ? U.fmtInt(v) : '', ph:'–'})}</td><td class="usr-n"${bg}>${v != null && tot ? (v / tot * 100).toFixed(2) + '%' : ''}</td><td${bg}>${e || (win || v != null ? '–' : '')}</td>`; }).join('');
-    return `<tr><th class="usr-st"><a href="https://en.wikipedia.org/wiki/${esc(y >= 1900 ? `${curYear(d).replace(/ /g, '_')}_United_States_presidential_election_in_${(WS_US.states[k] || {}).article || k}` : (WS_US.states[k] || {}).article || k)}">${esc(nm)}</a>${s.split ? '<sup>†</sup>' : ''}${s.nv ? ' <small><i>(electoral votes not counted)</i></small>' : ''}</th><td>${U.num(s.ev) || 0}</td>${cells}<td class="usr-n">${H.auto(base + '.total', vsum ? U.fmtInt(vsum) : '', s.total ? U.fmtInt(U.num(s.total)) : '', s.total ? U.fmtInt(U.num(s.total)) : (vsum ? U.fmtInt(vsum) : ''))}</td>${popCell}</tr>`
+    return `<tr data-usk="${k}" data-ev="${U.num(s.ev) || 0}" data-tot="${tot || 0}" data-pop="${pop && pop.n ? pop.n : 0}"><th class="usr-st"><a href="https://en.wikipedia.org/wiki/${esc(y >= 1900 ? `${curYear(d).replace(/ /g, '_')}_United_States_presidential_election_in_${(WS_US.states[k] || {}).article || k}` : (WS_US.states[k] || {}).article || k)}">${esc(nm)}</a>${s.split ? '<sup>†</sup>' : ''}${flips.has(k) ? ` <span class="usr-flip" title="Flipped from ${esc(ctx.pname(flips.get(k).from))} in ${esc(flips.get(k).prev)}">⇄</span>` : ''}${s.nv ? ' <small><i>(electoral votes not counted)</i></small>' : ''}</th><td>${U.num(s.ev) || 0}</td>${cells}<td class="usr-n">${H.auto(base + '.total', vsum ? U.fmtInt(vsum) : '', s.total ? U.fmtInt(U.num(s.total)) : '', s.total ? U.fmtInt(U.num(s.total)) : (vsum ? U.fmtInt(vsum) : ''))}</td>${popCell}</tr>`
       + (s.split && s.dist ? s.dist.map((x, i) => `<tr class="usr-dist"><th class="usr-st">${esc(WS.usMap.distLabel(k, i))}</th><td>1</td>${order.map(c => `<td class="usr-n">${x.votes && x.votes[c.id] ? U.fmtInt(U.num(x.votes[c.id])) : ''}</td><td></td><td>${x.w === c.id ? '1' : ''}</td>`).join('')}<td></td><td></td></tr>`).join('') : '');
   }).join('');
   const totRow = `<tr class="usr-tot"><th>Total</th><th>${sum.ev}</th>${order.map(c => `<th class="usr-n">${sum.v[c.id] ? U.fmtInt(sum.v[c.id]) : ''}</th><th class="usr-n">${sum.v[c.id] && sum.tot ? (sum.v[c.id] / sum.tot * 100).toFixed(2) + '%' : ''}</th><th>${T.ev[c.id] || 0}</th>`).join('')}<th class="usr-n">${sum.tot ? U.fmtInt(sum.tot) : ''}</th><th></th></tr>`;
@@ -386,7 +412,56 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-uspop]')) { e.preventDefault(); return WS.usImportPop(); }
 });
 document.addEventListener('change', e => { const s = e.target.closest('[data-usyear]'); if (s && s.value) WS.usSwitchYear(s.value); });
-WS.usTest = {parseArticle, applyImport};
+WS.usTest = {parseArticle, applyImport, flipsOf};
+
+/* ---- moving between elections: infobox ← → links, arrow keys, jumps from the list of presidents ---- */
+const yearOfText = txt => { const s = String(txt || '').replace(/\s+/g, ' ').trim(); return YEARS().find(l => l === s || l === s.replace('-', '–')) || ''; };
+document.addEventListener('click', e => {
+  if (document.body.classList.contains('ws-editing') || !WS.ui) return;
+  const a = e.target.closest('.wpib-us .wnav a'); if (a) { const l = yearOfText(a.textContent); if (l) { e.preventDefault(); WS.usSwitchYear(l); window.scrollTo(0, 0); } return; }
+  const j = e.target.closest('[data-uselec]');
+  if (j) { e.preventDefault(); const pg = ui().profile().pages.find(p => p.type === 'uspres'); if (!pg) return; const lab = yearOfText(j.dataset.uselec); ui().goPage(pg.id); if (lab) setTimeout(() => { if (curYear(ui().page().data) !== lab) WS.usSwitchYear(lab); }, 0); return; }
+  const k = e.target.closest('[data-uslist]');
+  if (k) { e.preventDefault(); const pg = ui().profile().pages.find(p => p.type === 'pmlist' && p.data && /president/i.test(p.title || '')) || ui().profile().pages.find(p => p.type === 'pmlist'); if (!pg) return; ui().goPage(pg.id); const nm = k.dataset.uslist; setTimeout(() => { const row = [...document.querySelectorAll('.ws-pmt tr[data-line]')].find(r => nm && r.textContent.includes(nm)); if (row) row.scrollIntoView({block:'center'}); }, 60); }
+});
+document.addEventListener('keydown', e => {
+  if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (!document.querySelector('.wpib-us') || e.target.closest('input,textarea,select,[contenteditable="true"],[contenteditable=""]') || document.querySelector('#ws-layer > *') || !WS.ui) return;
+  const i = YEARS().indexOf(curYear(ui().page().data)), n = YEARS()[i + (e.key === 'ArrowLeft' ? -1 : 1)];
+  if (n) { e.preventDefault(); WS.usSwitchYear(n); }
+});
+
+/* ---- results table: sort by state / EV / total votes (click again to reverse) ---- */
+WS.usSort = null;
+function applySort() {
+  const sort = WS.usSort, tb = document.querySelector('.usr-table tbody'); if (!tb) return;
+  tb.querySelectorAll('.usr-sort').forEach(h => h.removeAttribute('data-dir'));
+  if (!sort) return;
+  const head = tb.querySelector(`[data-ussort="${sort.key}"]`); if (head) head.dataset.dir = sort.dir > 0 ? 'asc' : 'desc';
+  const groups = []; [...tb.children].forEach(r => { if (r.dataset.usk) groups.push([r]); else if (r.classList.contains('usr-dist') && groups.length) groups[groups.length - 1].push(r); });
+  const tot = tb.querySelector('.usr-tot'), val = g => sort.key === 'name' ? g[0].querySelector('.usr-st').textContent.trim().toLowerCase() : +g[0].dataset[sort.key] || 0;
+  groups.sort((a, b) => { const x = val(a), y = val(b); return (x < y ? -1 : x > y ? 1 : 0) * sort.dir; });
+  groups.forEach(g => g.forEach(r => tb.insertBefore(r, tot)));
+}
+document.addEventListener('click', e => {
+  const h = e.target.closest('.usr-sort'); if (!h || e.target.closest('a,[contenteditable]')) return;
+  const key = h.dataset.ussort; WS.usSort = WS.usSort && WS.usSort.key === key ? {key, dir:-WS.usSort.dir} : {key, dir:key === 'name' ? 1 : -1};
+  applySort();
+});
+
+/* ---- side tab extras for election pages: year jump, flipped-state outlines, map zoom ---- */
+WS.usMap.zoom = 1; WS.usMap.showFlips = false;
+document.addEventListener('click', e => {
+  const f = e.target.closest('[data-usflips]'); if (f) { WS.usMap.showFlips = !WS.usMap.showFlips; f.setAttribute('aria-pressed', WS.usMap.showFlips); WS.renderAll && WS.renderAll(); return; }
+  const z = e.target.closest('[data-uszoom]'); if (z) { const v = z.dataset.uszoom; WS.usMap.zoom = v === '0' ? 1 : Math.max(1, Math.min(4, WS.usMap.zoom + (v === '+' ? .5 : -.5))); document.querySelectorAll('.usmap-wrap').forEach(w => w.style.setProperty('--usz', WS.usMap.zoom)); }
+});
+function syncSide() {
+  const box = document.getElementById('ws-sidetab-us'); if (!box) return;
+  const on = !!document.querySelector('.wpib-us'); box.hidden = !on;
+  if (on && WS.ui) { const sel = document.getElementById('ws-sidetab-year'); if (sel) { if (!sel.options.length) sel.innerHTML = YEARS().map(l => `<option>${esc(l)}</option>`).join(''); sel.value = curYear(ui().page().data); } const fb = box.querySelector('[data-usflips]'); if (fb) fb.setAttribute('aria-pressed', !!WS.usMap.showFlips); }
+  applySort();
+}
+{ const art = document.getElementById('ws-article'); if (art) { let q = 0; new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; syncSide(); }); }).observe(art, {childList:true}); } }
 
 /* candidate menu */
 WS.usCandMenu = (path, anchor) => {
