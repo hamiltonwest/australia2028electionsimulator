@@ -900,3 +900,5 @@ body.ws-editing #ws-article .pmc .pmc-name{display:flex}
 .wpib-us .usflag{height:.85em;width:auto;max-width:none;vertical-align:-.05em;border:1px solid rgba(0,0,0,.15);margin-right:.15em}
 .us-role{font-size:80%;font-style:italic;color:#54595d;font-weight:normal;line-height:1.25;margin-bottom:1px}
 .us-role .ws-e{font-style:italic}
+.us-xl{font-size:75%;vertical-align:super;text-decoration:none!important;white-space:nowrap}
+body.ws-editing .us-xl,body.ws-editing .pm-xl{display:none}
