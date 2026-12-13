@@ -902,3 +902,9 @@ body.ws-editing #ws-article .pmc .pmc-name{display:flex}
 .us-role .ws-e{font-style:italic}
 .us-xl{font-size:75%;vertical-align:super;text-decoration:none!important;white-space:nowrap}
 body.ws-editing .us-xl,body.ws-editing .pm-xl{display:none}
+
+.us-cont .us-csub{color:#54595d;font-size:90%}
+.us-cbal{width:100%;border-collapse:collapse;margin:8px 0 2px;font-size:13px}
+.us-cbal caption{text-align:left;font-weight:bold;padding:2px 0}.us-cdate{font-weight:normal;color:#54595d}
+.us-cbal td{padding:2px 4px;border-top:1px solid #eaecf0}.us-cbal .us-cv,.us-cbal .us-cpc{text-align:right;white-space:nowrap}
+.us-cwin td{background:#f1f8ec}.us-ctot td{color:#54595d}.us-cnote{font-size:12px;color:#54595d;margin:6px 0 0}
