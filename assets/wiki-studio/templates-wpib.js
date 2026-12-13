@@ -102,7 +102,7 @@ function ptab(ctx, d, rows, n, cls, o = {}) {
   }).join('');
   return `<tr class="${cls}"><td colspan="2" class="wfull"><table class="wpp"><tbody>${body}</tbody></table></td></tr>`;
 }
-const gridTools = (tpl, d) => `<tr class="ws-edit-only"><td colspan="2" class="wfull">${H.add('data.candidates', tpl, 'Candidate column')} ${H.add('data.customRows', 'customRow', 'Custom row')} <label class="ws-mini"><input type="checkbox" data-set-bool="data.tppSeats"${d.tppSeats !== false ? " checked" : ""}> Seats follow TPP (2025 pendulum)</label> <label class="ws-mini"><input type="checkbox" data-set-bool="data.rebalance"${d.rebalance !== false ? ' checked' : ''}> Rebalance others when one vote changes</label> <label class="ws-mini">Desktop columns <select data-set="data.perRowDesk">${[2,3,4].map(n => `<option${n === (d.perRowDesk || 3) ? ' selected' : ''}>${n}</option>`).join('')}</select></label></td></tr>`;
+const gridTools = (tpl, d) => `<tr class="ws-edit-only"><td colspan="2" class="wfull">${H.add('data.candidates', tpl, 'Candidate column')} ${H.add('data.customRows', 'customRow', 'Custom row')} <label class="ws-mini"><input type="checkbox" data-set-bool="data.seatModel"${d.seatModel !== false ? " checked" : ""}> Seats follow the vote (sandbox model)</label> <label class="ws-mini"><input type="checkbox" data-set-bool="data.autoOrder"${d.autoOrder !== false ? " checked" : ""}> Order by seats won</label> <label class="ws-mini"><input type="checkbox" data-set-bool="data.rebalance"${d.rebalance !== false ? ' checked' : ''}> Rebalance others when one vote changes</label> <label class="ws-mini">Desktop columns <select data-set="data.perRowDesk">${[2,3,4].map(n => `<option${n === (d.perRowDesk || 3) ? ' selected' : ''}>${n}</option>`).join('')}</select></label></td></tr>`;
 
 /* the winner (bold figures): most seats, or first column */
 const winnerOf = (d, key) => { let w = 0, best = -1; (d.candidates || []).forEach((c, i) => { const n = U.num(c[key]); if (n != null && n > best) { best = n; w = i; } }); return d.candidates && d.candidates[w]; };
@@ -354,6 +354,7 @@ mod('byelection').render = function(page, ctx) {
   W.rebalance = function(pg, path, before) {
     const K = KEYS[pg.type]; if (!K || pg.data.rebalance === false) return;
     const m = /^data\.candidates\.(\d+)\.(\w+)$/.exec(path); if (!m) return;
+    if (m[2] === 'seatsWon') { if (W.autoOrder) W.autoOrder(pg); return; }
     const i = +m[1], key = m[2], [vk, pk, tk, tvk] = K, d = pg.data, cs = d.candidates || [], old = before.candidates || [];
     const dp = pg.type === 'byelection' ? 1 : 2;
     if (key === vk || key === pk) {
@@ -371,6 +372,7 @@ mod('byelection').render = function(page, ctx) {
         else { c[pk] = np.toFixed(dp); if (tot && U.num(c[vk]) != null) c[vk] = fmtInt(np / 100 * tot); }
       });
     }
+    if (key === tk && pg.type === 'federal' && d.seatModel !== false && W.modelSeats) { const n = U.num(cs[i][tk]); if (n != null) { const la = cs.findIndex(c => c.party === 'alp'); if (W.modelSeats(pg, {tpp:i === la ? n : 100 - n})) return; } }
     if (key === tk && pg.type === 'federal' && d.tppSeats !== false) W.tppSeats(pg, i);
     if (key === tk) {   // two-party / two-candidate: the other finalist gets the rest
       const n = U.num(cs[i][tk]); if (n == null) return;
@@ -384,5 +386,78 @@ mod('byelection').render = function(page, ctx) {
       const a = U.num(cs[i][tvk]), b = U.num(cs[j][tvk]); if (a == null || b == null || a + b <= 0) return;
       cs[i][tk] = (a / (a + b) * 100).toFixed(1); cs[j][tk] = (b / (a + b) * 100).toFixed(1);
     }
+    if ((key === vk || key === pk) && W.modelSeats) W.modelSeats(pg);
+  };
+})();
+
+/* ---- seats from the vote (sandbox model, seat-model.js) + auto ordering by seats won ---- */
+(function(){
+  const W = window.WS, U = W.util;
+  const REV = {alp:'alp', coa:'coa', grn:'grn', on:'onp', ind:'ind', xen:'xen', kap:'kap', csa:'csa', ffp:'ffp', hmp:'hmp', ltp:'ltp', ajp:'ajp', asp:'asp', vns:'vns', aud:'dem', afp:'uapp'};
+  const isInd = p => p === 'ind' || p === 'teal';
+  const pctKeys = pg => pg.type === 'byelection' ? ['votes', 'pct'] : ['primaryVotes', 'primaryPct'];
+  W.autoOrder = function(pg) {
+    const d = pg.data; if (pg.type === 'byelection' || d.autoOrder === false || !d.candidates) return;
+    const [vk, pk] = pctKeys(pg), pct = c => W.effPct(d, c, vk, pk) || 0;
+    d.candidates.sort((a, b) => (isInd(a.party) - isInd(b.party)) || ((U.num(b.seatsWon) || 0) - (U.num(a.seatsWon) || 0)) || (pct(b) - pct(a)));
+  };
+  const lastSeatsOf = c => { const m = /^\s*(\d+)\s+seats?/.exec(U.text(c.lastElection)); return m ? +m[1] : (U.num(c.seatsBefore) || 0); };
+  const lastPctOf = c => { const m = /(-?\d+(?:\.\d+)?)\s*%/.exec(U.text(c.lastElection)); return m ? +m[1] : null; };
+  /* write a model result into the page */
+  function apply(pg, opt = {}) {
+    const SM = W.seatModel, d = pg.data, cs = d.candidates, [vk, pk] = pctKeys(pg);
+    const parts = cs.map(c => ({party:c.party, pct:W.effPct(d, c, vk, pk)}));
+    if (pg.type === 'federal') {
+      let target = SM.targetFrom(parts);
+      if (opt.tpp != null) {   // TPP set directly: move votes between Labor and the Coalition until the model gives that TPP
+        const la = cs.findIndex(c => c.party === 'alp'), co = cs.findIndex(c => SM.KEYMAP[c.party] === 'coa');
+        if (la >= 0 && co >= 0) {
+          const at = k => { const p2 = parts.map((o, i) => ({party:o.party, pct:o.pct + (i === la ? k : i === co ? -k : 0)})); return SM.evaluate(SM.targetFrom(p2)).tpp; };
+          let k0 = 0, f0 = at(0) - opt.tpp, k1 = -f0 * 1.1, f1 = at(k1) - opt.tpp;
+          for (let it = 0; it < 3 && Math.abs(f1) > 0.02 && f1 !== f0; it++) { const k2 = k1 - f1 * (k1 - k0) / (f1 - f0); k0 = k1; f0 = f1; k1 = k2; f1 = at(k1) - opt.tpp; }
+          const lp = (parts[la].pct || 0) + k1, cp = (parts[co].pct || 0) - k1;
+          [[la, lp], [co, cp]].forEach(([i, v]) => { const c = cs[i]; if (U.num(d.formalVotes) && U.num(c[vk]) != null && (c[pk] === '' || c[pk] == null)) c[vk] = Math.round(v / 100 * U.num(d.formalVotes)).toLocaleString('en-AU'); else c[pk] = v.toFixed(2); });
+          parts[la].pct = lp; parts[co].pct = cp; target = SM.targetFrom(parts);
+        }
+      }
+      const res = SM.evaluate(target), groupOf = c => SM.KEYMAP[c.party];
+      // share each group's seats among the columns in it (in proportion to what they held)
+      const cols = cs.map((c, i) => ({i, g:groupOf(c)})).filter(o => o.g);
+      const byG = {}; cols.forEach(o => (byG[o.g] = byG[o.g] || []).push(o.i));
+      Object.entries(byG).forEach(([g, idx]) => {
+        const n = res.seats[SM.groupKeys().indexOf(g)] || 0, old = idx.map(i => U.num(cs[i].seatsWon) || 0), ot = old.reduce((a, b) => a + b, 0);
+        let left = n; idx.forEach((i, k) => { const v = k === idx.length - 1 ? left : Math.round(ot ? n * old[k] / ot : n / idx.length); cs[i].seatsWon = String(v); left -= v; });
+      });
+      // a party not shown that now wins seats gets its own column; model-added columns go when they win nothing
+      SM.groupKeys().forEach((g, j) => {
+        const n = res.seats[j]; if (byG[g] || !REV[g]) return;
+        if (n > 0) { const pc = target[j] * 100, last = SM_last(j); cs.push(Object.assign(W.tplNew.candidate(), {name:'', party:REV[g], auto:true, seatsWon:String(n), seatsBefore:String(last), lastElection:`${last} seat${last === 1 ? '' : 's'}, ${(SM_prim(j) * 100).toFixed(2)}%`, primaryPct:pc.toFixed(2)})); }
+      });
+      for (let i = cs.length - 1; i >= 0; i--) if (cs[i].auto && !(U.num(cs[i].seatsWon) > 0)) cs.splice(i, 1);
+      // Coalition split follows its total
+      cs.forEach(c => { if (c.sub && c.sub.length) { const tot = c.sub.reduce((a, x) => a + (U.num(x.seats) || 0), 0), n = U.num(c.seatsWon) || 0; if (tot) { let left = n; c.sub.forEach((x, k) => { const v = k === c.sub.length - 1 ? left : Math.round(n * (U.num(x.seats) || 0) / tot); x.seats = v; left -= v; }); } } });
+      (d.others || []).forEach(o => { const g = SM.KEYMAP[o.party]; if (g && !byG[g]) o.seats = res.seats[SM.groupKeys().indexOf(g)] || 0; });
+      const la = cs.findIndex(c => c.party === 'alp'), co = cs.findIndex(c => SM.KEYMAP[c.party] === 'coa');
+      if (la >= 0 && co >= 0 && (cs[la].tpp !== '' || cs[co].tpp !== '')) { cs[la].tpp = res.tpp.toFixed(2); cs[co].tpp = (100 - res.tpp).toFixed(2); }
+      const w = cs.find(c => (U.num(c.seatsWon) || 0) >= 76); if (w && d.after) d.after.party = w.party;
+    } else if (pg.type === 'state') {
+      // same responsiveness as the federal model, scaled to the chamber: change from each party's last result
+      const s = WS_AU.states[d.state] || {lower:{seats:93}}, size = U.num(d.lowerSeats) || s.lower.seats;
+      const delta = cs.map(c => { const now = W.effPct(d, c, vk, pk), last = lastPctOf(c); return now != null && last != null ? now - last : 0; });
+      const base = SM.targetFrom([]), shifted = base.slice();
+      cs.forEach((c, i) => { const g = SM.groupKeys().indexOf(SM.KEYMAP[c.party]); if (g >= 0) shifted[g] = Math.max(0, shifted[g] + delta[i] / 100); });
+      const sum = shifted.reduce((a, b) => a + b, 0), r1 = SM.evaluate(shifted.map(v => v / sum)), r0 = SM.evaluate(base);
+      cs.forEach(c => { const g = SM.groupKeys().indexOf(SM.KEYMAP[c.party]); if (g < 0) return; const dn = (r1.seats[g] - r0.seats[g]) * size / 150; c.seatsWon = String(Math.max(0, Math.round(lastSeatsOf(c) + dn))); });
+    }
+    W.autoOrder(pg);
+  }
+  const SM_last = j => W.seatModel && W.seatModel.KEYMAP ? (window.SIM.DATA.last[j] || 0) : 0;
+  const SM_prim = j => window.SIM.DATA.prim25[j] || 0;
+  /* called from rebalance(): seats follow the vote (and TPP) when the model is on */
+  W.modelSeats = function(pg, opt) {
+    if (!W.seatModel || pg.data.seatModel === false || (pg.type !== 'federal' && pg.type !== 'state')) return false;
+    if (W.seatModel.ready()) { apply(pg, opt); return true; }
+    W.seatModel.load().then(() => { if (W.state && W.state.page === pg) { apply(pg, opt); W.renderAll && W.renderAll(); } }).catch(e => console.warn('seat model', e));
+    return true;
   };
 })();

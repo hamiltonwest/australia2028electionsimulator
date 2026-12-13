@@ -133,6 +133,7 @@ function setMode(m) {
   $$('.vtabs-r [data-mode]').forEach(b => b.classList.toggle('sel', b.dataset.mode === m));
   $('#ws-thumb').hidden = !(m === 'edit' && U.isMobile());
   if (m !== 'edit') S.sel = null;
+  if (m === 'edit' && WS.seatModel && /^(federal|state)$/.test(S.page.type)) WS.seatModel.load().catch(() => {});
   decorate();
 }
 
@@ -166,7 +167,7 @@ function commitField(n, rerender = true) {
   }
   const cur = U.get(S.page, path);
   if (String(cur == null ? '' : cur) === String(v)) { if (rerender) renderAll(); return false; }
-  const linkedField = WS.rebalance && /^data\.candidates\.\d+\.(primaryVotes|primaryPct|tpp|votes|pct|tcpPct|tcp)$/.test(path);
+  const linkedField = WS.rebalance && /^data\.candidates\.\d+\.(primaryVotes|primaryPct|tpp|votes|pct|tcpPct|tcp|seatsWon)$/.test(path);
   commit(pg => { const before = linkedField ? U.clone(pg.data) : null; U.set(pg, path, v); if (linkedField) WS.rebalance(pg, path, before); }, {noRender:!rerender && !linkedField, mirror:path});
   return true;
 }
@@ -246,7 +247,7 @@ function addItem(path, tpl) {
 }
 function moveItem(arr, from, to) {
   if (from === to) return;
-  commit(pg => { const a = U.get(pg, arr); if (!a || to < 0 || to >= a.length) return; const [x] = a.splice(from, 1); a.splice(to, 0, x); });
+  commit(pg => { if (arr === 'data.candidates') pg.data.autoOrder = false; const a = U.get(pg, arr); if (!a || to < 0 || to >= a.length) return; const [x] = a.splice(from, 1); a.splice(to, 0, x); });
   if (S.sel && S.sel.arr === arr) { S.sel.idx = to; const it = findItem(S.sel); if (it) selectItem(it, true); }
 }
 function dupItem(arr, i) { commit(pg => { const a = U.get(pg, arr); const c = U.clone(a[i]); if (c && c.id) c.id = 'r' + U.uid(); a.splice(i + 1, 0, c); }); }
@@ -766,20 +767,28 @@ function seatNote() {
   const cs = S.page.data.candidates || [], seats = cs.filter(c => U.num(c.seatsWon) != null).slice(0, 2).map(c => `${U.text(c.partyName || WS.parties.name(S.profile, c.party))} ${U.num(c.seatsWon)}`);
   n.textContent = seats.length ? 'Seats: ' + seats.join(' · ') : '';
 }
+let slPending = null;
 document.addEventListener('input', e => {
   const r = e.target.closest && e.target.closest('[data-sl]'); if (!r) return;
+  if (!slPending) requestAnimationFrame(() => { const x = slPending; slPending = null; if (x) slideStep(x); });
+  slPending = r;
+});
+function slideStep(r) {
   const path = r.dataset.sl;
   if (!slideDrag || slideDrag.path !== path) { S.hist.push(S.page.id, U.clone(snap())); slideDrag = {path, base:U.clone(S.page.data)}; }
   S.page.data = U.clone(slideDrag.base);
+  (S.page.data.candidates || []).forEach((c, k) => c._i = k);
   U.set(S.page, path, (+r.value).toFixed(2));
   WS.rebalance(S.page, path, slideDrag.base);
   renderArticle();
   // keep the panel (the thumb is mid-drag): just move the other sliders and read-outs
-  $$('#ws-sliders [data-sl]').forEach(x => { const K = SL[S.page.type], m = /candidates\.(\d+)\.(\w+)$/.exec(x.dataset.sl), cnd = S.page.data.candidates[+m[1]]; const v = m[2] === K.p ? WS.effPct(S.page.data, cnd, K.v, K.p) : U.num(cnd[m[2]]); if (v != null) { if (x !== r) x.value = v; const o = $(`#ws-sliders [data-out="${CSS.escape(x.dataset.sl)}"]`); if (o) o.textContent = v.toFixed(2) + '%'; } });
+  $$('#ws-sliders [data-sl]').forEach(x => { const K = SL[S.page.type], m = /candidates\.(\d+)\.(\w+)$/.exec(x.dataset.sl), cnd = (S.page.data.candidates || []).find(c => c._i === +m[1]) || {}; const v = m[2] === K.p ? WS.effPct(S.page.data, cnd, K.v, K.p) : U.num(cnd[m[2]]); if (v != null) { if (x !== r) x.value = v; const o = $(`#ws-sliders [data-out="${CSS.escape(x.dataset.sl)}"]`); if (o) o.textContent = v.toFixed(2) + '%'; } });
   seatNote();
-});
+}
 document.addEventListener('change', e => {
   if (!e.target.closest || !e.target.closest('[data-sl]')) return;
+  if (slPending) { const x = slPending; slPending = null; slideStep(x); }
+  (S.page.data.candidates || []).forEach(c => delete c._i);
   slideDrag = null; S.page.updated = new Date().toISOString(); markDirty(); renderAll();
 });
 document.addEventListener('click', e => { if (e.target.closest('[data-slx]')) { const b = $('#ws-sliders'); b.classList.toggle('min'); renderSliders(); } });
