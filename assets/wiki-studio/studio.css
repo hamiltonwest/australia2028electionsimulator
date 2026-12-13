@@ -798,3 +798,6 @@ body.ws-editing .ib-coll .ib-collb{display:block}
 .usr-table .usr-dist th{padding-left:14px!important;font-size:95%}
 .usr-table .usr-tot th{background:#eaecf0}
 .usr-table small{color:#54595d}
+
+/* party logos on the US election pages */
+.usico{height:1.25em;width:auto;max-width:none;vertical-align:-.3em;margin-left:.25em}

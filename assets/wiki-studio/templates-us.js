@@ -39,6 +39,8 @@ R('pmlist', {
 /* ---------------- presidential election ---------------- */
 WS.tplNew.uscand = () => ({id:'c' + U.uid(), name:'New candidate', link:'', pty:{party:'ind', color:''}, img:'', home:'', homeLink:'', mate:'', mateLink:'', votes:'', pct:''});
 const PTY = c => (c && c.pty) || {};
+/* the party's logo after its name (Wikipedia-style small round icon) */
+const pico = (ctx, k) => { const u = k && ctx.picon ? ctx.picon(k) : ''; return u ? ` <img class="usico" src="${esc(u)}" alt="">` : ''; };
 const toPty = c => { if (c && !c.pty) { c.pty = {party:c.party || 'ind', color:c.color || ''}; delete c.party; delete c.color; } return c; };
 /* the map module reads candidate.party: give it a view with the party resolved */
 const mapView = d => Object.assign({}, d, {candidates:(d.candidates || []).map(c => Object.assign({}, c, {party:PTY(c).party, color:PTY(c).color}))});
@@ -93,7 +95,7 @@ function presRender(page, ctx) {
       + `<tr><td style="width:27%"></td>${cols.map(() => '<td style="width:36.5%"></td>').join('')}</tr>`
       + `<tr><td></td>${cols.map(i => i < 0 ? '<td></td>' : `<td class="wpic" style="border-bottom:6px solid ${esc(ctx.pcol(PTY(cs[i]).party, PTY(cs[i]).color))}"${H.L('data.candidates', i, 'x')}><div class="portrait">${H.img(`data.candidates.${i}.img`, cs[i].img, {q:cs[i].name, alt:cs[i].name})}</div>${H.menu('uscand', `data.candidates.${i}`)}</td>`).join('')}</tr>`
       + Rw('Nominee', (c, cp, i) => `<span data-pol="${cp}">${B(won(i), linkOr(cp + '.name', c.name, c.link, 'Name'))}</span>`)
-      + Rw('Party', (c, cp) => { const p = PTY(c), P = ctx.party(p.party) || {}; return `<span data-party="${cp}.pty">${wl(esc(ctx.pname(p.party)), P.article || ctx.pname(p.party))}</span>`; })
+      + Rw('Party', (c, cp) => { const p = PTY(c), P = ctx.party(p.party) || {}; return `<span data-party="${cp}.pty">${wl(esc(ctx.pname(p.party)), P.article || ctx.pname(p.party))}${pico(ctx, p.party)}</span>`; })
       + Rw('Home&nbsp;state', (c, cp) => linkOr(cp + '.home', c.home, c.homeLink || (c.home ? U.text(c.home).replace(/ /g, '_') : ''), 'Home state'))
       + Rw('Running&nbsp;mate', (c, cp, i) => B(won(i), linkOr(cp + '.mate', c.mate, c.mateLink || (c.mate ? U.text(c.mate).replace(/ /g, '_') : ''), 'Running mate')))
       + Rw('Electoral&nbsp;vote', (c, cp, i) => B(won(i), H.auto(cp + '.evOv', String(T.ev[c.id] || 0), c.evOv)))
@@ -118,7 +120,7 @@ function presRender(page, ctx) {
     h += `<tr><td colspan="2" class="wfull usmap-cell"><hr><div class="usmap-wrap">${WS.usMap.svg(ctx, mapView(d))}</div><div class="usmap-cap">${H.auto('data.mapCapOv', capAuto(ctx, d, T), d.mapCapOv)}</div></td></tr>`;
   } else h += `<tr class="ws-edit-only"><td colspan="2" class="wfull"><button type="button" class="ws-add" data-toggle="data.map.visible">+ Show Electoral College map</button></td></tr>`;
   const b = d.before || {}, a = d.after || {}, w = top != null && cs[top] && T.ev[cs[top].id] >= T.needed ? cs[top] : null;
-  const pl = (p) => { const P = ctx.party(p) || {}; return p ? wl(esc(ctx.pname(p)), P.article || ctx.pname(p)) : ''; };
+  const pl = (p) => { const P = ctx.party(p) || {}; return p ? wl(esc(ctx.pname(p)), P.article || ctx.pname(p)) + pico(ctx, p) : ''; };
   const aName = a.name || (w ? w.name : ''), aLink = a.name ? a.link : (w ? w.link : ''), aParty = (a.pty || {}).party || (w ? PTY(w).party : '');
   h += `<tr><td colspan="2" class="wfull"><hr><table class="wpm" role="presentation"><tbody><tr><td class="wpml"><b>President before election</b><br><p><span data-pol="data.before">${linkOr('data.before.name', b.name, b.link, 'Name')}</span><br><span data-party="data.before.pty">${pl((b.pty || {}).party) || '<span class="ws-edit-only">party</span>'}</span></p></td><td class="wpmr"><b>Elected President</b> <br><p><span data-pol="data.after">${aLink && !S_EDIT() ? wl(U.safeHTML(aName), aLink) : H.e('data.after.name', a.name || '', {ph:aName || 'Name', html:a.name ? undefined : (aName ? U.safeHTML(aName) : undefined)})}</span><br><span data-party="data.after.pty">${pl(aParty) || '<span class="ws-edit-only">party</span>'}</span></p></td></tr></tbody></table></td></tr>`;
   return h + '</tbody></table></div></div>' + resultsTable(ctx, d);
@@ -356,7 +358,7 @@ function resultsTable(ctx, d) {
   const T = WS.usMap.tally(mapView(d)), S = d.map.states || {}, y = parseInt(curYear(d), 10);
   const order = cs.slice().sort((a, b) => (T.ev[b.id] - T.ev[a.id]) || ((U.num(b.pct) || 0) - (U.num(a.pct) || 0)));
   const last = s => U.text(s || '').trim().split(/\s+/).pop();
-  const head1 = `<tr><th rowspan="2">State or<br>district</th><th rowspan="2"><abbr title="Electoral votes">EV</abbr></th>${order.map(c => `<th colspan="3">${esc(last(c.name))}${c.mate ? '/' + esc(last(c.mate)) : ''}<br>${esc(ctx.pname(PTY(c).party))}</th>`).join('')}<th rowspan="2">Total<br>votes</th><th rowspan="2">Population<br><span class="nobold">(census)</span></th></tr>`;
+  const head1 = `<tr><th rowspan="2">State or<br>district</th><th rowspan="2"><abbr title="Electoral votes">EV</abbr></th>${order.map(c => `<th colspan="3">${esc(last(c.name))}${c.mate ? '/' + esc(last(c.mate)) : ''}<br>${esc(ctx.pname(PTY(c).party))}${pico(ctx, PTY(c).party)}</th>`).join('')}<th rowspan="2">Total<br>votes</th><th rowspan="2">Population<br><span class="nobold">(census)</span></th></tr>`;
   const head2 = `<tr>${order.map(() => '<th>Votes</th><th>%</th><th><abbr title="Electoral votes">EV</abbr></th>').join('')}</tr>`;
   const sum = {v:{}, e:{}, tot:0, ev:0};
   const keys = Object.keys(S).sort((a, b) => (WS_US.states[a] || {name:a}).name.localeCompare((WS_US.states[b] || {name:b}).name));
