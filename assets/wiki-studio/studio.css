@@ -522,3 +522,25 @@ body.ws-editing .ws-flag-none,body.ws-editing span.ws-edit-only[data-state]{opac
 img[src$="/party-icons/uap.png"] {
   filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='uap'%3E%3CfeFlood flood-color='%232A2A80'/%3E%3CfeComposite in2='SourceAlpha' operator='in'/%3E%3C/filter%3E%3C/svg%3E#uap");
 }
+
+/* PM list column boundaries */
+.pm-layout{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:6px 0}
+.pm-layout [aria-pressed=true]{background:#36c;color:white}
+.ws-pmt .pm-line>[data-pm-col]{vertical-align:middle;position:relative}
+.pm-main{position:relative;z-index:2}
+.pm-section{position:absolute;left:0;right:0;z-index:2;display:flex;align-items:safe center;justify-content:center;padding:0 3px;box-sizing:border-box;overflow:auto;overflow-wrap:anywhere}
+.pm-section .ws-e{width:100%}
+.pm-patch,.pm-edge{position:absolute;left:0;right:0;display:block;pointer-events:none}
+.pm-patch{z-index:1}
+.pm-edge{height:1px;z-index:4}
+.pm-edge.pm-moved{background:var(--pm-line)}
+body.ws-editing .pm-edge:after{content:"";position:absolute;inset:-5px 0;pointer-events:auto;cursor:ns-resize;touch-action:none;user-select:none}
+body.ws-editing .pm-edge:hover{background:#36c;box-shadow:0 0 0 1px #36c}
+body.ws-editing .pm-placing .pm-edge:after{pointer-events:none}
+.pm-placing [data-pm-col],.pm-placing [data-pm-col] *{cursor:crosshair!important}
+.pm-placing [data-pm-col]:hover{outline:2px solid #36c;outline-offset:-2px}
+.pm-placing [data-pm-col]>*{pointer-events:none}
+.pm-guide{position:fixed;height:3px;margin-top:-1px;background:#36c;box-shadow:0 0 0 1px white;pointer-events:none;z-index:10010}
+.pm-guide.snapped{background:#08785a}
+.pm-guide.snapped:before{content:"";position:absolute;border-top:1px dashed #08785a;top:1px;left:-100vw;width:200vw}
+@media(pointer:coarse){body.ws-editing .pm-edge:after{inset:-8px 0}}

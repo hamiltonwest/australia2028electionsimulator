@@ -182,3 +182,27 @@ test('PM party note upgrade preserves custom text and runs once', () => {
   AU.upgradePMParties(profile);
   assert.equal(old.party.note,undefined);
 });
+
+test('PM layout changes stay within one physical column and preserve the underlying row', () => {
+  const template = {};
+  const identity = value => value || '';
+  const WS = {
+    util:{esc:identity,text:identity,safeHTML:identity,duration:()=>''},
+    registry:{get:()=>template}, tplNew:{}, wtx:{v:identity,img:()=>''},
+    h:{menu:()=>'',add:()=>'',img:()=>'',e:(_,v)=>v || '',auto:(_,v)=>v}
+  };
+  vm.runInNewContext(read('assets/wiki-studio/templates-pm.js'),{
+    window:{WS}, document:{body:{classList:{contains:()=>false}}}
+  });
+  const line = structuredClone(AU.pmLines[0]);
+  const page = {variant:'pmonly',data:{lines:[line]}};
+  const before = template.render(page,{});
+  const data = JSON.stringify(line);
+  line.cellLayout = {start:{bottom:12,sections:[{y:50,text:'Second period'}]}};
+  const after = template.render(page,{});
+  assert.equal(after.replace(/<div class="pm-section" data-section="0">Second period<\/div>/,''),before);
+  assert.match(after,/data-part="start"><div class="pm-main">1 January 1901<\/div><div class="pm-section"/);
+  assert.match(template.wikitext(page,{}),/1 January 1901<hr \/>Second period/);
+  delete line.cellLayout;
+  assert.equal(JSON.stringify(line),data);
+});

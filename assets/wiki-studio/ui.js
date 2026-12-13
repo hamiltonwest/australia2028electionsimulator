@@ -75,10 +75,17 @@ function renderArticle() {
   const secs = (pg.sections || []).map((s, i) => `<div${WS.h.L('sections', i)}><h2>${WS.h.e(`sections.${i}.heading`, s.heading)}${WS.h.menu('row', `sections.${i}`)}</h2><p>${WS.h.e(`sections.${i}.body`, s.body, {ph:'Section text…'})}</p></div>`).join('');
   const addSec = `<p class="ws-edit-only">${WS.h.add('sections', 'artsec', 'Article section')}</p>`;
   const isTable = pg.type === 'pmlist' || pg.type === 'table';
+  const previous = $('#ws-article .ws-pm-scroll');
+  const scrollLeft = previous?.dataset.pageId === pg.id ? previous.scrollLeft : 0;
   $('#ws-article').innerHTML = isTable ? lead + box + secs + addSec : box + lead + secs + addSec;
   resolveImages($('#ws-article'));
   fixLinks($('#ws-main'));
   decorate();
+  const scroller = $('#ws-article .ws-pm-scroll');
+  if (scroller) {
+    scroller.dataset.pageId = pg.id;
+    scroller.scrollLeft = scrollLeft;
+  }
 }
 /* every link in the article looks and hovers like a Wikipedia link: give href-less anchors a real target */
 function fixLinks(root) {
@@ -110,7 +117,8 @@ function decorate() {
   const editing = S.mode === 'edit';
   $$('[data-e]').forEach(n => { if (editing) { n.setAttribute('contenteditable', 'true'); n.setAttribute('spellcheck', 'false'); } else n.removeAttribute('contenteditable'); });
   $$('.ws-handle,.ws-swap').forEach(n => n.remove());
-  if (!editing) { hideItemBar(); return; }
+  setupPMEdges();
+  if (!editing) { addLineMode(false); hideItemBar(); return; }
   $$('#ws-article [data-list]').forEach(n => {
     const axis = n.dataset.axis || 'y';
     let host = n;
@@ -440,6 +448,218 @@ function tableAct(a) {
 }
 
 /* =================== PM list: leader blocks and merged cells =================== */
+let snapLines = true, pmObserver;
+const pmCellData = cell => S.page.data.lines[+cell.parentElement.dataset.line].cellLayout?.[cell.dataset.part];
+const clampLine = (y,lo,hi) => Math.max(lo, Math.min(hi,y));
+function setupPMEdges() {
+  pmObserver?.disconnect();
+  const table = $('.ws-pmt');
+  if (!table) return;
+  const snap = $('[data-pm-snap]');
+  if (snap) snap.checked = snapLines;
+  const cells = $$('[data-part]',table);
+  const columns = new Map();
+  for (const cell of cells) {
+    const key = cell.dataset.part;
+    if (!columns.has(key)) columns.set(key,[]);
+    columns.get(key).push(cell);
+  }
+  const layout = () => {
+    // Measure before writing. No added line or border changes table geometry.
+    for (const cell of cells) {
+      const box = cell.getBoundingClientRect();
+      const main = cell.firstElementChild.getBoundingClientRect();
+      cell._height = box.height;
+      cell._portrait = cell.matches('.pm-pic');
+      cell._min = Math.min(box.height,cell._portrait ? 44 : Math.max(12,main.height+4));
+      cell._natural = cell.firstElementChild.offsetHeight;
+      cell._top = 0;
+      cell._bottom = box.height;
+    }
+    for (const column of columns.values()) column.forEach((cell,i) => {
+      const next = column[i+1];
+      // Do not move a single-column edge through a multi-column vacancy badge.
+      cell._next = next && next.parentElement.rowIndex === cell.parentElement.rowIndex + cell.rowSpan
+        && next.colSpan === cell.colSpan ? next : null;
+      const data = pmCellData(cell);
+      const room = cell._height - (cell._top + cell._min);
+      const min = -Math.max(0,room);
+      if (cell._next) {
+        const shift = clampLine(Number(data?.bottom) || 0,min,Math.max(0,next._height-next._min));
+        cell._bottom += shift;
+        next._top = shift;
+      }
+      const sections = data?.sections || [];
+      const gap = Math.min(26,Math.max(0,(cell._bottom-cell._top-cell._min)/Math.max(1,sections.length)));
+      const cuts = [];
+      for (let j=0; j<sections.length; j++) {
+        const lo = j ? cuts[j-1]+gap : cell._top+cell._min;
+        cuts.push(clampLine(sections[j].y,lo,cell._bottom-(sections.length-j)*gap));
+      }
+      cell._cuts = [cell._top,...cuts,cell._bottom];
+    });
+    for (const cell of cells) paintPMCell(cell);
+  };
+  layout();
+  pmObserver = new ResizeObserver(layout);
+  pmObserver.observe(table);
+}
+function paintPMCell(cell) {
+  const cuts = cell._cuts, h = cell._height;
+  const main = cell.firstElementChild;
+  main.style.top = ((cuts[0]+cuts[1]-h)/2)+'px';
+  if (cell._portrait && cell._natural) {
+    main.style.transform = 'scale(' + Math.min(1,Math.max(.1,(cuts[1]-cuts[0]-4)/cell._natural)) + ')';
+  }
+  const sections = $$('.pm-section',cell);
+  sections.forEach((section,i) => {
+    section.style.top = (cuts[i+1]-.5)+'px';
+    section.style.height = (cuts[i+2]-cuts[i+1])+'px';
+  });
+  const count = sections.length + (cell._next ? 1 : 0);
+  const shift = cell._bottom-h;
+  let patch = $('.pm-patch',cell);
+  if (shift) {
+    if (!patch) { patch = el('span',{class:'pm-patch'}); cell.appendChild(patch); }
+    const fill = shift>0 ? cell : cell._next;
+    patch.style.background = fill.style.backgroundColor || (fill.tagName === 'TH' ? 'var(--pm-head)' : 'var(--pm-surf)');
+    patch.style.top = (Math.min(h,cell._bottom)-1.5)+'px';
+    patch.style.height = (Math.abs(shift)+2)+'px';
+  } else patch?.remove();
+  const edges = $$('.pm-edge',cell);
+  for (let j=0; j<count; j++) {
+    const edge = edges[j] || el('span',{class:'pm-edge','data-edge':j,title:'Drag to move line'});
+    if (!edges[j]) cell.appendChild(edge);
+    edge.style.top = (cuts[j+1]-1)+'px';
+    edge.classList.toggle('pm-moved',j<sections.length || !!shift);
+  }
+  edges.slice(count).forEach(edge=>edge.remove());
+}
+function addLineMode(enabled) {
+  const btn = $('[data-pm-add-line]');
+  if (!btn) return;
+  btn.setAttribute('aria-pressed', String(enabled));
+  $('.ws-pmt').classList.toggle('pm-placing',enabled);
+  $('[data-pm-hint]').textContent = enabled
+    ? 'Click where you want to split a cell. Type in the new section. Esc cancels.'
+    : 'Drag a cell’s bottom edge to move it. Hold Alt for free placement.';
+}
+document.addEventListener('change', e => {
+  if (e.target.matches('[data-pm-snap]')) snapLines = e.target.checked;
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('.pm-placing')) addLineMode(false);
+});
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-pm-add-line]');
+  if (btn) addLineMode(btn.getAttribute('aria-pressed') !== 'true');
+  if (S.mode === 'edit' && e.target.closest('.pm-edge,.pm-placing [data-pm-col]')) e.stopPropagation();
+},true);
+
+function startPMDrag(e) {
+  if (S.mode !== 'edit' || e.button !== 0) return;
+  const cell = e.target.closest('.ws-pmt [data-pm-col]');
+  if (!cell) return;
+  const table = cell.closest('table'), adding = table.classList.contains('pm-placing');
+  if (!adding && !e.target.closest('.pm-edge')) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const active = document.activeElement.closest('[data-e]');
+  if (active && editStart) { commitField(active,false); active.blur(); }
+  const first = +cell.parentElement.dataset.line, key = cell.dataset.part;
+  if (adding && (key === 'pbar' || key === 'dbar')) return toast('Choose a text cell beside the colour strip.');
+  const box = cell.getBoundingClientRect(), cuts = cell._cuts.slice();
+  const start = e.clientY-box.top;
+  const j = adding ? cuts.slice(1).findIndex(y => y >= start) : +e.target.closest('.pm-edge').dataset.edge;
+  if (j < 0) return;
+  const external = !adding && j === cuts.length-2;
+  const next = external && cell._next;
+  const preview = top => {
+    if (adding) return;
+    cell._cuts[j+1] = top;
+    if (external) {
+      cell._bottom = top;
+      next._cuts[0] = top - cell._height;
+      paintPMCell(next);
+    }
+    paintPMCell(cell);
+  };
+  const lo = cuts[j]+(j === 0 ? cell._min : 26);
+  // Stop at the next section or its native cell limit, whichever comes first.
+  // This keeps the same offset valid after a reload or a second adjacent drag.
+  const hi = external
+    ? cell._height + Math.min(next._height, next._cuts[1]) - next._min
+    : cuts[j+(adding?1:2)]-26;
+  if (hi < lo && adding) return toast('There is no space here without moving another border. Try a taller cell.');
+  const candidates = [];
+  for (const other of $$('[data-part]',table)) {
+    if (other.dataset.part === key) continue;
+    const r = other.getBoundingClientRect();
+    if (r.right < box.left-220 || r.left > box.right+220) continue;
+    for (const cut of other._cuts.slice(1)) {
+      const y = r.top + cut - box.top;
+      if (y >= lo && y <= hi) candidates.push(y);
+    }
+  }
+  const guide = el('div',{class:'pm-guide'});
+  document.body.appendChild(guide);
+  const update = ev => {
+    const raw = ev.clientY-box.top + (adding ? 0 : cuts[j+1]-start);
+    const y = hi < lo ? cuts[j+1] : clampLine(raw,lo,hi);
+    const nearest = candidates.reduce((best,c) => Math.abs(c-y)<Math.abs(best-y)?c:best,Infinity);
+    const snapped = snapLines && !ev.altKey && Math.abs(nearest-y)<=8;
+    const top = snapped ? nearest : y;
+    guide.classList.toggle('snapped',snapped);
+    Object.assign(guide.style,{top:box.top+top+'px',left:box.left+'px',width:box.width+'px'});
+    return top;
+  };
+  const stop = () => {
+    guide.remove();
+    preview(cuts[j+1]);
+    document.removeEventListener('pointermove',move,true);
+    document.removeEventListener('pointerup',finish,true);
+    document.removeEventListener('pointercancel',stop,true);
+    document.removeEventListener('keydown',cancel,true);
+    window.removeEventListener('scroll',stop,true);
+    window.removeEventListener('blur',stop);
+  };
+  const move = ev => { if (ev.pointerId === e.pointerId) preview(update(ev)); };
+  const cancel = ev => { if (ev.key === 'Escape') stop(); };
+  const finish = ev => {
+    if (ev.pointerId !== e.pointerId) return;
+    const top = update(ev);
+    stop();
+    if (!table.isConnected || S.mode !== 'edit') return;
+    if (!adding && Math.abs(ev.clientY-e.clientY)<2) {
+      const acts = [['＋ Add line', () => addLineMode(true)]];
+      if (!external) acts.push(['Remove line and its text', () => commit(pg => {
+        pg.data.lines[first].cellLayout[key].sections.splice(j,1);
+      })]);
+      menuSheet('Cell divider',acts,e.target.closest('.pm-edge'));
+      return;
+    }
+    if (!adding && Math.abs(top-cuts[j+1])<.5) return;
+    commit(pg => {
+      const layout = pg.data.lines[first].cellLayout ||= {};
+      const data = layout[key] ||= {sections:[]};
+      if (adding) {
+        data.sections.splice(j,0,{y:top,text:''});
+        S.focusPath = `data.lines.${first}.cellLayout.${key}.sections.${j}.text`;
+      } else if (external) data.bottom = top-cell._height;
+      else data.sections[j].y = top;
+    }, {noRender:!adding});
+    preview(top);
+  };
+  update(e);
+  document.addEventListener('pointermove',move,true);
+  document.addEventListener('pointerup',finish,true);
+  document.addEventListener('pointercancel',stop,true);
+  document.addEventListener('keydown',cancel,true);
+  window.addEventListener('scroll',stop,true);
+  window.addEventListener('blur',stop);
+}
+document.addEventListener('pointerdown',startPMDrag,true);
+
 const blocksOf = lines => { const out = []; lines.forEach((l, i) => { if (!i || lines[i - 1].pmk !== l.pmk) out.push({s:i, e:i, pmk:l.pmk}); else out[out.length - 1].e = i; }); return out; };
 const COLF = {party:['party'], election:['election'], seats:['seats'], ministry:['ministry'], dep:['dep', 'depParty', 'depStatus'], monarch:['monarch', 'monOv']};
 function pmBlockMenu(path, anchor) {
@@ -473,6 +693,10 @@ function pmCellMenu(spec, anchor) {
   const [path, col, nStr] = spec.split('|'), n = +nStr, P = WS.pmTools.PREFIX, i = +path.split('.').pop(), F = COLF[col] || [col];
   const L = U.get(S.page, P), last = i + n - 1;
   const acts = [];
+  if (anchor.closest('.ws-pmt')) acts.push(['＋ Add line in this cell', () => {
+    addLineMode(true);
+    toast('Click or tap where the new line should go. Esc cancels.');
+  }]);
   if (n > 1) acts.push(['Split into separate rows', () => commit(pg => { for (let k = i + 1; k <= last; k++) { const l = U.get(pg, `${P}.${k}`); l.brk = Object.assign({}, l.brk, {[col]:true}); } })]);
   if (i > 0) acts.push(['Merge with the cell above', () => commit(pg => { const l = U.get(pg, P); for (let k = i; k <= last; k++) { F.forEach(f => { l[k][f] = U.clone(l[i - 1][f]); }); if (l[k].brk) delete l[k].brk[col]; } })]);
   if (col === 'dep') {

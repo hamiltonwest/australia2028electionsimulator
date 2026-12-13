@@ -88,6 +88,21 @@ function spans(lines, cols, across) {
 const lineRange = (i, n) => Array.from({length:n}, (_, k) => i + k);
 const reg = (i, n, field) => { const base = `${PREFIX}.${i}.${field}`; WS.also[base] = lineRange(i + 1, n - 1).map(k => `${PREFIX}.${k}.${field}`); return base; };
 
+// The table owns the natural column widths and row heights. Layout edits are
+// local to a single physical cell, including individual cells of a PM block.
+function cellLayout(html, col, line, index) {
+  let part = 0;
+  return html.replace(/<(td|th)([^>]*)>([\s\S]*?)<\/\1>/g, (_, tag, attrs, content) => {
+    const key = col.cells[part++];
+    const sections = line.cellLayout?.[key]?.sections || [];
+    const extra = sections.map((section,j) => {
+      const path = `${PREFIX}.${index}.cellLayout.${key}.sections.${j}.text`;
+      return `<div class="pm-section" data-section="${j}">${H.e(path,section.text,{ph:'Add text…'})}</div>`;
+    }).join('');
+    return `<${tag}${attrs} data-part="${key}"><div class="pm-main">${content}</div>${extra}</${tag}>`;
+  });
+}
+
 function render(page, ctx) {
   const d = page.data, v = page.variant;
   if (!d.lines) migrate(d);
@@ -103,8 +118,8 @@ function render(page, ctx) {
     let tr = '';
     cols.forEach(c => {
       const n = sp[c.id][i]; if (!n) return;
-      const rs = n > 1 ? ` rowspan="${n}"` : '';
-      tr += cell(c.id, ln, i, n, rs, ctx, o);
+      const rs = ` data-pm-col="${c.id}" rowspan="${n}"`;
+      tr += cellLayout(cell(c.id, ln, i, n, rs, ctx, o), c, ln, i);
     });
     body += `<tr class="pm-line" data-line="${i}">${tr}</tr>`;
   });
@@ -114,7 +129,12 @@ function render(page, ctx) {
 }
 function tools(d, v, o, across) {
   const cb = (path, on, label) => `<label><input type="checkbox" data-set-bool="${path}"${on ? ' checked' : ''}> ${label}</label>`;
-  return `<div class="ws-pm-tools ws-edit-only">${cb('data.compact', d.compact, 'Card/Compact edit')}${v === 'combined' ? cb('data.showSeats', o.seats, 'Seats') : ''}${v !== 'pmonly' ? cb('data.showDeputy', o.deputy, 'Deputies') + cb('data.showFlags', o.flags, 'Flags') + cb('data.showIcons', o.icons, 'Party icons') : cb('data.showRef', o.ref, 'Ref. column')}${v !== 'premier' ? cb('data.showMonarch', o.monarch, 'Monarch') : ''}<span class="ws-note">Merge identical cells across leaders:</span>${['party', 'election', 'dep'].filter(k => k !== 'dep' || o.deputy).map(k => cb('data.mergeAcross.' + k, !!across[k], {party:'Party', election:'Election', dep:'Deputy'}[k])).join('')}</div>`;
+  const layout = d.compact ? '' : `<div class="pm-layout">
+    <button type="button" class="ws-btn" data-pm-add-line aria-pressed="false">＋ Add line</button>
+    <label><input type="checkbox" data-pm-snap checked> Snap to lines</label>
+    <span class="ws-note" data-pm-hint>Drag a cell’s bottom edge to move it. Hold Alt for free placement.</span>
+  </div>`;
+  return `<div class="ws-pm-tools ws-edit-only">${layout}${cb('data.compact', d.compact, 'Card/Compact edit')}${v === 'combined' ? cb('data.showSeats', o.seats, 'Seats') : ''}${v !== 'pmonly' ? cb('data.showDeputy', o.deputy, 'Deputies') + cb('data.showFlags', o.flags, 'Flags') + cb('data.showIcons', o.icons, 'Party icons') : cb('data.showRef', o.ref, 'Ref. column')}${v !== 'premier' ? cb('data.showMonarch', o.monarch, 'Monarch') : ''}<span class="ws-note">Merge identical cells across leaders:</span>${['party', 'election', 'dep'].filter(k => k !== 'dep' || o.deputy).map(k => cb('data.mergeAcross.' + k, !!across[k], {party:'Party', election:'Election', dep:'Deputy'}[k])).join('')}</div>`;
 }
 function cell(id, ln, i, n, rs, ctx, o) {
   const p = ln.pm || {};
@@ -177,7 +197,7 @@ function wikitext(page, ctx) {
   const file = ref => { const f = WS.wtx.img(ref); return f ? `[[File:${f}|upright=0.4]]` : ''; };
   L.forEach((ln, i) => {
     s += '|-\n';
-    cols.forEach(c => { const n = sp[c.id][i]; if (!n) return; const r = R(n), p = ln.pm || {};
+    cols.forEach(c => { const n = sp[c.id][i]; if (!n) return; const r = R(n), p = ln.pm || {}, before = s.length;
       if (c.id === 'pm') s += `! scope="row" ${r}${W(p.no)}\n| ${r}${file(p.img)}\n| ${r}[[${W(p.name)}]]<br /><span style="font-size: 85%;">(${W(p.life)})</span><br /><span style="font-size: 85%;">${W(p.cons)}</span>\n| ${r}${W(ln.start)}\n| ${r}${W(ln.end) || 'Incumbent'}\n| ${r}${W(ln.durOv || U.duration(U.text(ln.start), /^incumbent$/i.test(U.text(ln.end).trim()) ? '' : U.text(ln.end)))}\n`;
       if (c.id === 'party') s += `! ${r}style="background:${(ln.party || {}).color || ctx.pcol((ln.party || {}).party)};" |\n| ${r}${W((ln.party || {}).html)}${ln.party?.note ? `<br /><span style="font-size: 85%;">${W(ln.party.note)}</span>` : ''}\n`;
       if (c.id === 'election') s += `| ${r}${W(ln.election)}\n`;
@@ -186,6 +206,14 @@ function wikitext(page, ctx) {
       if (c.id === 'depParty' && ln.depStatus === 'normal' && ln.dep) s += `! ${r}style="background:${(ln.depParty || {}).color || ctx.pcol((ln.depParty || {}).party)};" |\n| ${r}[[${W(ctx.party((ln.depParty || {}).party) ? ctx.party(ln.depParty.party).full : '')}|${W(ctx.pname((ln.depParty || {}).party))}]]${ln.depParty && ln.depParty.note ? `<br /><span style="font-size: 85%;">${W(ln.depParty.note)}</span>` : ''}\n`;
       if (c.id === 'monarch') s += `| ${r}${W(ln.monOv || ln.monarch || WS.monarchOf(ln.start, ln.end))}\n`;
       if (c.id === 'ref') s += `| ${r}${W(ln.ref)}\n`;
+      // Wikitext can carry section text and rules, but has no pixel offsets.
+      if (ln.cellLayout && s.length > before) {
+        let part = 0;
+        s = s.slice(0,before) + s.slice(before).replace(/\n(?=[|!] |$)/g, () => {
+          const extra = ln.cellLayout[c.cells[part++]]?.sections || [];
+          return extra.map(section => '<hr />' + W(section.text)).join('') + '\n';
+        });
+      }
     });
   });
   return s + '|}';
