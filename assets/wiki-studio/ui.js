@@ -656,16 +656,17 @@ function imagePicker(path, ratio, q) {
   $('[data-gggo]', w).onclick = () => window.open('https://www.google.com/search?tbm=isch&q=' + encodeURIComponent($('[data-ggq]', w).value), 'wsgoogle', 'width=1000,height=760');
   $('[data-cmf]', w).onsubmit = async e => {
     e.preventDefault(); const g = $('[data-cmg]', w); g.innerHTML = '<span class="ws-note">Searching…</span>';
-    try { const r = await WS.wiki.commonsSearch($('[data-cmq]', w).value); g.innerHTML = r.length ? r.map(x => `<button type="button" data-u="${esc(x.thumb)}" title="${esc(x.title)}"><img src="${esc(x.thumb)}" alt="" loading="lazy"></button>`).join('') : '<span class="ws-note">No results</span>'; }
+    try { const r = await WS.wiki.commonsSearch($('[data-cmq]', w).value); g.innerHTML = r.length ? r.map(x => `<button type="button" data-u="${esc(x.big || x.thumb)}" data-file="${esc(x.title)}" title="${esc(x.title)}"><img src="${esc(x.thumb)}" crossorigin="anonymous" alt="" loading="lazy"></button>`).join('') : '<span class="ws-note">No results</span>'; }
     catch (x) { g.innerHTML = `<span class="ws-err">Commons search failed: ${esc(x.message)}</span>`; }
   };
-  $('[data-cmg]', w).onclick = e => { const bt = e.target.closest('[data-u]'); if (bt) showCrop(bt.dataset.u, bt.dataset.u); };
+  $('[data-cmg]', w).onclick = e => { const bt = e.target.closest('[data-u]'); if (bt) showCrop(bt.dataset.u, bt.dataset.file || bt.dataset.u); };
   $('[data-back]', w).onclick = () => { crop.hidden = true; $('.ws-tabs', w).hidden = false; $$('[data-tab]', w).find(x => x.classList.contains('sel')).click(); };
   $('[data-remove]', w).onclick = () => { setPath(path, ''); closeLayer(); };
 }
 function cropper(root, src, preset, path, srcUrl) {
   const cv = $('canvas', root), box = $('.ws-crop', root), err = $('[data-cerr]', root), zoom = $('[data-zoom]', root);
-  const img = new Image(); if (/^https?:/.test(src)) img.crossOrigin = 'anonymous';
+  const remote = /^https?:/.test(src), loadSrc = remote ? src + (src.includes('?') ? '&' : '?') + 'wscors=1' : src;
+  const img = new Image(); if (remote) img.crossOrigin = 'anonymous';
   let st = {s:1, x:0, y:0, pre:preset, fw:4, fh:3}, frame = null, tainted = false;
   const dpr = Math.max(1, window.devicePixelRatio || 1);
   const ratio = () => st.pre === 'free' ? (st.fw / st.fh) : PRESETS[st.pre][1];
@@ -674,8 +675,8 @@ function cropper(root, src, preset, path, srcUrl) {
   const draw = () => { const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, frame.W, frame.H); x.drawImage(img, st.x, st.y, img.width * st.s, img.height * st.s); x.fillStyle = 'rgba(0,0,0,.55)'; x.beginPath(); x.rect(0, 0, frame.W, frame.H); x.rect(frame.x + frame.w, frame.y, -frame.w, frame.h); x.fill('evenodd'); x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.strokeRect(frame.x, frame.y, frame.w, frame.h); x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 1; for (let k = 1; k < 3; k++) { x.beginPath(); x.moveTo(frame.x + frame.w * k / 3, frame.y); x.lineTo(frame.x + frame.w * k / 3, frame.y + frame.h); x.moveTo(frame.x, frame.y + frame.h * k / 3); x.lineTo(frame.x + frame.w, frame.y + frame.h * k / 3); x.stroke(); } };
   const zoomAt = (ns, cx, cy) => { ns = Math.max(+zoom.min, Math.min(+zoom.max, ns)); st.x = cx - (cx - st.x) * ns / st.s; st.y = cy - (cy - st.y) * ns / st.s; st.s = ns; zoom.value = ns; draw(); };
   img.onload = () => { layout(); fit(); draw(); };
-  img.onerror = () => { if (img.crossOrigin && srcUrl) { tainted = true; img.crossOrigin = null; img.src = src; err.textContent = 'This site blocks cropping of its images. You can still use it without cropping.'; $('[data-asis]', root).hidden = false; } else err.textContent = 'Could not load that image.'; };
-  img.src = src;
+  img.onerror = () => { if (img.crossOrigin && srcUrl) { tainted = true; img.removeAttribute('crossorigin'); img.src = src; err.textContent = 'This image’s website blocks cropping, so it will be used as it is.'; $('[data-asis]', root).hidden = false; } else { err.textContent = 'Could not load that image. Try another, or upload your own.'; $('[data-save]', root).disabled = true; } };
+  img.src = loadSrc;
   if (srcUrl) $('[data-asis]', root).hidden = false;
   const pts = new Map(); let pinch = null;
   cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x:e.offsetX, y:e.offsetY}); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = {d:Math.hypot(a.x - b.x, a.y - b.y), s:st.s}; } };
@@ -688,15 +689,21 @@ function cropper(root, src, preset, path, srcUrl) {
   $$('[data-pre]', root).forEach(b => b.onclick = () => { $$('[data-pre]', root).forEach(x => x.classList.toggle('sel', x === b)); st.pre = b.dataset.pre; $('[data-freeratio]', root).hidden = st.pre !== 'free'; layout(); fit(); draw(); });
   $('[data-freeratio]', root).hidden = st.pre !== 'free';
   $$('[data-fw],[data-fh]', root).forEach(i => i.oninput = () => { st.fw = Math.max(1, +$('[data-fw]', root).value || 1); st.fh = Math.max(1, +$('[data-fh]', root).value || 1); layout(); fit(); draw(); });
-  $('[data-asis]', root).onclick = () => { setPath(path, srcUrl || src); closeLayer(); };
+  $('[data-asis]', root).onclick = () => { setPath(path, srcUrl || src); closeLayer(); toast('Image added'); };
   $('[data-save]', root).onclick = async () => {
-    if (tainted) { setPath(path, srcUrl || src); closeLayer(); return; }
+    const useAsIs = msg => { setPath(path, srcUrl || src); closeLayer(); toast(msg || 'Image added'); };
+    if (tainted || !img.naturalWidth) return useAsIs(tainted ? 'Image added (its website does not allow cropping)' : null);
     const p = PRESETS[st.pre]; let ow = p[2], oh = p[3];
     const sx = (frame.x - st.x) / st.s, sy = (frame.y - st.y) / st.s, sw = frame.w / st.s, sh = frame.h / st.s;
     if (!ow) { const m = Math.min(800, Math.max(sw, sh)); ow = Math.round(sw >= sh ? m : m * sw / sh); oh = Math.round(sw >= sh ? m * sh / sw : m); }
     const c = document.createElement('canvas'); c.width = ow; c.height = oh; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, ow, oh); x.imageSmoothingQuality = 'high'; x.drawImage(img, sx, sy, sw, sh, 0, 0, ow, oh);
-    let blob; try { blob = await new Promise(r => c.toBlob(r, 'image/webp', .86)); if (!blob || blob.type !== 'image/webp') blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .88)); } catch (e2) { err.textContent = 'This image cannot be cropped (blocked by its website). Use it without cropping.'; $('[data-asis]', root).hidden = false; return; }
-    const ref = await WS.images.save(blob); setPath(path, ref); closeLayer(); toast('Image saved');
+    const btn = $('[data-save]', root); btn.disabled = true; btn.textContent = 'Saving…';
+    let blob = null;
+    try { blob = await new Promise((r, j) => { try { c.toBlob(r, 'image/webp', .86); } catch (x) { j(x); } }); if (!blob || blob.type !== 'image/webp') blob = await new Promise((r, j) => { try { c.toBlob(r, 'image/jpeg', .88); } catch (x) { j(x); } }); }
+    catch (e2) { blob = null; }
+    if (!blob) return useAsIs('Image added uncropped (its website does not allow cropping)');   // tainted canvas (e.g. a cached non-CORS copy)
+    try { const ref = await WS.images.save(blob); setPath(path, ref); closeLayer(); toast('Image saved'); }
+    catch (e3) { useAsIs('Image added (could not store the cropped copy)'); }
   };
   new ResizeObserver(() => { if (img.complete && img.width) { const old = frame; layout(); if (old) { st.x += (frame.W - old.W) / 2; st.y += (frame.H - old.H) / 2; } draw(); } }).observe(box);
 }

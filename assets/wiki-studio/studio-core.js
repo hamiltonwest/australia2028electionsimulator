@@ -171,8 +171,9 @@ WS.wiki = {
     return r ? (r.slots ? r.slots.main['*'] : r['*']) : '';
   },
   async commonsSearch(q, limit = 24) {
-    const j = await WS.wiki.q(WS.wiki.commons, {action:'query', generator:'search', gsrsearch:'filetype:bitmap|drawing ' + q, gsrnamespace:'6', gsrlimit:String(limit), prop:'imageinfo', iiprop:'url', iiurlwidth:'360'});
-    return Object.values((j.query || {}).pages || {}).sort((a, b) => a.index - b.index).map(p => ({title:p.title, thumb:p.imageinfo && p.imageinfo[0].thumburl, url:p.imageinfo && p.imageinfo[0].url})).filter(x => x.thumb);
+    const j = await WS.wiki.q(WS.wiki.commons, {action:'query', generator:'search', gsrsearch:'filetype:bitmap|drawing ' + q, gsrnamespace:'6', gsrlimit:String(limit), prop:'imageinfo', iiprop:'url|size', iiurlwidth:'330'});
+    // Wikimedia serves thumbnails only at standard widths (…250, 330, 500, 960, 1280…): grid at 330, cropper at 960
+    return Object.values((j.query || {}).pages || {}).sort((a, b) => a.index - b.index).map(p => { const ii = p.imageinfo && p.imageinfo[0] || {}; const big = ii.thumburl ? (ii.width && ii.width <= 960 ? ii.url : ii.thumburl.replace(/\/330px-/, '/960px-')) : ii.url; return {title:p.title, thumb:ii.thumburl, url:ii.url, big}; }).filter(x => x.thumb);
   },
   filePath: name => 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(String(name).replace(/^(File|Image):/i, '').trim().replace(/ /g, '_')) + '?width=400'
 };

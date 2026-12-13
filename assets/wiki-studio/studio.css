@@ -514,3 +514,7 @@ body.ws-editing .ws-flag-none,body.ws-editing span.ws-edit-only[data-state]{opac
 .ws-opts>label:last-child{border-bottom:1px solid #a2a9b1}
 .ws-opts[open]>label{position:relative}
 .ws-opts>label.ws-opts-note{white-space:normal;color:#54595d;font-style:italic;max-width:260px}
+
+/* cropper actions stay reachable on small screens */
+.ws-modal [data-crop]>.ws-row:has([data-save]){position:sticky;bottom:-10px;background:#fff;padding:8px 0;margin-bottom:0;z-index:2;border-top:1px solid #eaecf0}
+.ws-modal [data-crop] .ws-crop{height:min(46vh,420px)}
