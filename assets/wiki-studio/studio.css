@@ -353,8 +353,6 @@ body.ws-capture .ws-e:empty{display:none}
 .ws-country .ib-subrow .ib-label{padding-left:.6em!important}
 .ws-country .ib-subrow .ib-label>.ws-e::before{content:'• '}
 .ib-divlink{color:#36c}
-.ws-swap{font-size:11px!important;min-width:24px!important;min-height:22px!important;padding:1px 4px!important;margin-left:3px}
-@media (max-width:767.98px){.ws-swap{min-width:32px!important;min-height:28px!important}}
 
 /* ---------- Template:Infobox country — copied from the live article's TemplateStyles (ib-country) ---------- */
 .infobox.ib-country{border-collapse:collapse;line-height:1.2em;border-spacing:3px;padding:.2em;font-size:88%}
@@ -490,11 +488,12 @@ body.ws-editing .ws-sliders:not([hidden]){display:block!important}
 .ws-handle-x{top:3px;left:3px;transform:none;opacity:.85}
 .wpib .ws-handle-y,.infobox .ws-handle-y{left:1px;transform:translateY(-50%);opacity:.75;padding:3px 2px;font-size:10px}
 .ws-handle:hover{opacity:1}
-/* politician swap: a small badge inside the name, shown on hover (always shown on touch screens) */
-.ws-polw{position:relative;display:inline-block}
-.ws-polw>.ws-swap{position:absolute;top:-9px;right:-12px;min-width:20px!important;min-height:20px!important;width:20px;height:20px;padding:0!important;margin:0;border-radius:50%;font-size:11px!important;line-height:18px;background:#36c;color:#fff;border:0;opacity:0;transition:opacity .12s;z-index:3}
-.ws-polw:hover>.ws-swap,.ws-polw:focus-within>.ws-swap{opacity:1}
-@media (hover:none){.ws-polw>.ws-swap{opacity:.9;width:24px;height:24px;min-width:24px!important;min-height:24px!important;line-height:22px;top:-14px;right:-4px}}
+/* Keep each swap action centred under its editable name. */
+body.ws-editing #ws-article [data-pol]{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;max-width:100%;gap:3px}
+body.ws-editing #ws-article [data-pol]>.ws-swap{display:inline-flex;align-items:center;justify-content:center;flex:none;margin:0;padding:0;width:36px;height:23px;color:#36c;border:1px solid #c8d8f5;background:#f2f6ff;border-radius:12px;cursor:pointer}
+body.ws-editing #ws-article .ws-swap:is(:hover,:focus-visible){color:#fff;background:#36c;border-color:#36c}
+body.ws-editing #ws-article .ws-swap svg{display:block;width:16px;height:16px;pointer-events:none}
+@media (pointer:coarse){body.ws-editing #ws-article [data-pol]>.ws-swap{width:42px;height:30px;border-radius:16px}}
 /* calculated values: a quiet dotted underline instead of a tint */
 body.ws-editing .ws-autof{background:none;text-decoration:underline dotted #36c;text-underline-offset:3px}
 body.ws-editing .ws-autof.ws-ov{background:none;text-decoration:underline dotted #ac6600}
@@ -515,9 +514,39 @@ body.ws-editing .ws-flag-none,body.ws-editing span.ws-edit-only[data-state]{opac
 .ws-opts[open]>label{position:relative}
 .ws-opts>label.ws-opts-note{white-space:normal;color:#54595d;font-style:italic;max-width:260px}
 
-/* cropper actions stay reachable on small screens */
-.ws-modal [data-crop]>.ws-row:has([data-save]){position:sticky;bottom:-10px;background:#fff;padding:8px 0;margin-bottom:0;z-index:2;border-top:1px solid #eaecf0}
-.ws-modal [data-crop] .ws-crop{height:min(46vh,420px)}
+/* Image picker */
+.ws-image-dialog{width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 20px);border-radius:8px;overflow:hidden}
+.ws-image-dialog .ws-pop-h{padding:14px 18px;font-size:17px}
+.ws-image-dialog .ws-pop-b{padding:0 18px 16px;min-height:0}
+.ws-image-picker .ws-tabs{display:grid;grid-template-columns:1fr 1fr 1.3fr;margin:0 0 16px;padding:0;gap:0}
+.ws-image-picker .ws-tabs button{padding:6px 2px;font-size:14px}
+.ws-image-picker .ws-drop{width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:24px 12px;background:#f8f9fa;border-radius:6px;cursor:pointer;font:inherit;margin:0 0 12px}
+.ws-image-picker .ws-drop:is(:hover,.over,:focus-visible){background:#f0f5ff;border-color:#36c}
+.ws-image-picker .ws-drop strong,.ws-image-picker .ws-drop svg{color:#36c}
+.ws-image-picker .ws-drop span{font-size:13px}
+.ws-image-picker .ws-image-row,.ws-zoom,.ws-current,.ws-image-actions,.ws-image-picker [data-freeratio]{display:flex;gap:8px;align-items:center}
+.ws-image-picker .ws-image-row :is(input,label){flex:1;min-width:0}
+.ws-image-picker .ws-in,.ws-image-picker .ws-btn{min-height:40px;border-radius:4px}
+.ws-current{margin-top:16px;padding-top:14px;border-top:1px solid #eaecf0}
+.ws-current img{width:44px;height:44px;object-fit:contain;border-radius:3px;background:#f8f9fa}
+.ws-current [data-remove]{color:#b32424;background:none;border-color:transparent;margin-left:auto}
+.ws-image-picker .ws-crop{height:clamp(150px,calc(100dvh - 340px),390px);border-radius:4px;margin-top:14px}
+.ws-zoom{margin:12px 0;accent-color:#36c}
+.ws-image-picker .ws-presets{display:grid;grid-template-columns:repeat(4,1fr) 1.6fr}
+.ws-image-picker .ws-presets button{padding:4px 0;border-radius:4px}
+.ws-image-picker .ws-presets .sel{background:#f0f5ff}
+.ws-image-picker [data-freeratio]{margin-top:12px;justify-content:center}
+.ws-image-picker [data-freeratio] input{width:70px}
+.ws-image-picker .ws-err:not(:empty){margin-top:12px}
+.ws-image-actions{margin-top:14px;position:sticky;bottom:-16px;background:white;border-top:1px solid #eaecf0;padding:12px 0 16px;margin-bottom:-16px;z-index:2}
+.ws-image-actions [data-back]{margin-right:auto}
+@media(max-width:480px){
+  .ws-image-dialog .ws-pop-b{padding-inline:10px}
+  .ws-image-picker .ws-btn,.ws-image-picker .ws-tabs button{font-size:13px;padding-inline:6px}
+  .ws-image-picker .ws-in{font-size:16px}
+  .ws-image-actions,.ws-current{gap:4px;flex-wrap:wrap}
+  .ws-current img{width:32px;height:32px}
+}
 /* Tint the original UAP silhouette with the historical party blue. */
 img[src$="/party-icons/uap.png"] {
   filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='uap'%3E%3CfeFlood flood-color='%232A2A80'/%3E%3CfeComposite in2='SourceAlpha' operator='in'/%3E%3C/filter%3E%3C/svg%3E#uap");

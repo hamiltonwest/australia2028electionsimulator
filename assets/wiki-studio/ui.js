@@ -117,8 +117,7 @@ function decorate() {
   const editing = S.mode === 'edit';
   $$('[data-e]').forEach(n => { if (editing) { n.setAttribute('contenteditable', 'true'); n.setAttribute('spellcheck', 'false'); } else n.removeAttribute('contenteditable'); });
   $$('.ws-handle,.ws-swap').forEach(n => n.remove());
-  setupPMEdges();
-  if (!editing) { addLineMode(false); hideItemBar(); return; }
+  if (!editing) { setupPMEdges(); addLineMode(false); hideItemBar(); return; }
   $$('#ws-article [data-list]').forEach(n => {
     const axis = n.dataset.axis || 'y';
     let host = n;
@@ -128,7 +127,13 @@ function decorate() {
     const h = el('span', {class:`ws-handle ws-handle-${axis}`, 'aria-label':'Drag to reorder', title:'Drag to reorder'}, '⋮⋮');
     h._item = n; if (getComputedStyle(host).position === 'static') host.style.position = 'relative'; host.appendChild(h);
   });
-  $$('#ws-article [data-pol]').forEach(n => { const b = el('button', {type:'button', class:'ws-swap ws-menu', 'aria-label':'Swap politician', title:'Search & swap politician'}, '⇄'); b.dataset.swap = n.dataset.pol; n.classList.add('ws-polw'); n.appendChild(b); });
+  $$('#ws-article [data-pol]').forEach(n => {
+    const label = 'Swap ' + (n.textContent.trim() || 'politician');
+    const btn = el('button', {type:'button', class:'ws-swap', 'aria-label':label, title:label, 'data-swap':n.dataset.pol},
+      '<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h14l-3.5-3.5M17 14H3l3.5 3.5"/></svg>');
+    n.appendChild(btn);
+  });
+  setupPMEdges();
   if (S.sel) { const it = findItem(S.sel); if (it) selectItem(it, true); else hideItemBar(); }
 }
 const findItem = sel => $$(`#ws-article [data-list="${CSS.escape(sel.arr)}"][data-idx="${sel.idx}"]`).find(n => n.offsetParent !== null);
@@ -346,7 +351,7 @@ const endDrag = () => {
 document.addEventListener('pointerup', endDrag); document.addEventListener('pointercancel', endDrag);
 
 /* =================== layer: popovers (desktop) / bottom sheets (mobile) / modals =================== */
-function closeLayer() { $$('#ws-layer > *').forEach(n => { if (n.classList.contains('ws-sheet')) { n.classList.remove('on'); setTimeout(() => n.remove(), 220); } else n.remove(); }); }
+function closeLayer() { $$('#ws-layer > *').forEach(n => { n.onLayerClose?.(); if (n.classList.contains('ws-sheet')) { n.classList.remove('on'); setTimeout(() => n.remove(), 220); } else n.remove(); }); }
 WS.closeLayer = closeLayer;
 function sheet(title, body, anchor, o = {}) {
   closeLayer();
@@ -892,24 +897,71 @@ const PRESETS = {portrait:['Portrait 4:5', 4 / 5, 400, 500], portrait34:['Portra
 function downscale(file, max) { return new Promise(res => { const i = new Image(); i.onload = () => { const s = Math.min(1, max / Math.max(i.width, i.height)); const c = document.createElement('canvas'); c.width = Math.round(i.width * s); c.height = Math.round(i.height * s); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); c.toBlob(res, 'image/png'); }; i.src = URL.createObjectURL(file); }); }
 function imagePicker(path, ratio, q) {
   const preset = ratio === 'flag' ? 'flag' : ratio === 'square' ? 'square' : ratio === 'free' ? 'free' : 'portrait';
-  const w = el('div');
-  w.innerHTML = `<div class="ws-tabs" role="tablist"><button type="button" class="sel" data-tab="up">Upload my own</button><button type="button" data-tab="cm">Wikimedia Commons</button><button type="button" data-tab="gg">Google Images</button></div>
-  <div data-pane="up"><label class="ws-drop" data-drop>Drop an image here, paste from the clipboard, or <u>choose a file</u> (photo library on phones)<input type="file" accept="image/*" hidden data-file></label><div class="ws-row"><input class="ws-in" data-url placeholder="…or paste an image URL" style="flex:1"><button type="button" class="ws-btn" data-urlgo>Load</button></div></div>
-  <div data-pane="cm" hidden><form class="ws-row" data-cmf><input class="ws-in" data-cmq value="${esc(q || '')}" style="flex:1" aria-label="Search Commons"><button class="ws-btn ws-primary">Search</button></form><div class="ws-grid" data-cmg></div></div>
-  <div data-pane="gg" hidden><p class="ws-note">Opens Google Images in a pop-up, pre-searched. Copy an image (or its address), come back and paste it below — or drag it straight in.</p><div class="ws-row"><input class="ws-in" data-ggq value="${esc(q || '')}" style="flex:1"><button type="button" class="ws-btn ws-primary" data-gggo>Search Google Images</button></div><label class="ws-drop" data-drop>Paste (Ctrl/⌘+V), drop, or enter an image URL<input type="file" accept="image/*" hidden data-file></label><div class="ws-row"><input class="ws-in" data-url placeholder="Image URL" style="flex:1"><button type="button" class="ws-btn" data-urlgo>Load</button></div></div>
-  <div data-crop hidden><div class="ws-crop"><canvas></canvas></div><div class="ws-row"><div class="ws-presets">${Object.entries(PRESETS).map(([k, p]) => `<button type="button" data-pre="${k}" class="${k === preset ? 'sel' : ''}">${p[0]}</button>`).join('')}</div><span data-freeratio hidden>W <input type="number" class="ws-in" data-fw value="4" min="1" style="width:64px"> : H <input type="number" class="ws-in" data-fh value="3" min="1" style="width:64px"></span></div><div class="ws-row"><label style="flex:1;display:flex;gap:8px;align-items:center">Zoom <input type="range" min="0.05" max="6" step="0.01" data-zoom style="flex:1"></label></div><div class="ws-row" style="justify-content:space-between"><button type="button" class="ws-btn" data-back>← Choose another</button><span><button type="button" class="ws-btn" data-asis hidden>Use without cropping</button> <button type="button" class="ws-btn ws-primary" data-save>Use image</button></span></div><div class="ws-err" data-cerr></div></div>
-  <div class="ws-row" style="justify-content:space-between;border-top:1px solid #eaecf0;padding-top:8px;margin-top:8px"><button type="button" class="ws-btn" data-remove>Remove image</button><span class="ws-note">Images are compressed and saved in this browser.</span></div>`;
-  const b = modal('Image', w);
+  const current = U.get(S.page,path);
+  const w = el('div',{class:'ws-image-picker'});
+  const upload = `<button type="button" class="ws-drop" data-drop>
+    <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>
+    <strong>Choose an image</strong><span>Or drop one here or paste from your clipboard</span>
+  </button><input type="file" accept="image/*" hidden data-file>
+  <div class="ws-image-row"><input class="ws-in" data-url aria-label="Image URL" placeholder="Paste an image URL"><button type="button" class="ws-btn" data-urlgo>Load</button></div>`;
+  w.innerHTML = `<div class="ws-tabs" role="group" aria-label="Image source">
+    <button type="button" class="sel" data-tab="up">Upload</button>
+    <button type="button" data-tab="cm" title="Wikimedia Commons">Commons</button>
+    <button type="button" data-tab="gg">Google Images</button>
+  </div>
+  <div data-pane="up">${upload}</div>
+  <div data-pane="cm" hidden><form class="ws-image-row" data-cmf><input class="ws-in" data-cmq value="${esc(q || '')}" placeholder="Search Wikimedia Commons" aria-label="Search Wikimedia Commons"><button class="ws-btn ws-primary">Search</button></form><div class="ws-grid" data-cmg></div></div>
+  <div data-pane="gg" hidden><div class="ws-image-row"><input class="ws-in" data-ggq value="${esc(q || '')}" placeholder="Search Google Images" aria-label="Search Google Images"><button type="button" class="ws-btn" data-gggo>Search ↗</button></div>
+    <p class="ws-note">Copy an image or its link from the new window, then paste it here.</p>${upload}</div>
+  <div data-crop hidden>
+    <div class="ws-crop"><canvas></canvas></div>
+    <div class="ws-image-row"><label class="ws-zoom">Zoom <input type="range" min="0.05" max="6" step="0.01" data-zoom></label></div>
+    <div class="ws-presets" role="group" aria-label="Crop ratio">${Object.entries(PRESETS).map(([k,p]) => `<button type="button" data-pre="${k}" title="${p[0]}">${p[0].split(' ').pop()}</button>`).join('')}</div>
+    <div data-freeratio hidden><label>Width <input type="number" class="ws-in" data-fw value="4" min="1"></label><label>Height <input type="number" class="ws-in" data-fh value="3" min="1"></label></div>
+    <div class="ws-err" role="status" data-cerr></div>
+    <div class="ws-image-actions"><button type="button" class="ws-btn" data-back>← Back</button><button type="button" class="ws-btn" data-asis hidden>Use original</button><button type="button" class="ws-btn ws-primary" data-save>Use image</button></div>
+  </div>
+  <div data-current class="ws-current" hidden><span class="ws-note" role="status">Loading current image…</span><img hidden alt=""><button type="button" class="ws-btn" data-recrop hidden>Crop current image</button><button type="button" class="ws-btn" data-remove>Remove</button></div>`;
+  const b = modal(current ? 'Change image' : 'Add image', w);
+  const dialog = b.closest('.ws-modal');
+  dialog.classList.add('ws-image-dialog');
+  const currentRow = $('[data-current]',w), recrop = $('[data-recrop]',w);
+  if (current) {
+    currentRow.hidden = false;
+    const status = $('[role=status]',currentRow);
+    const unavailable = () => { status.textContent = 'Current image unavailable'; };
+    WS.images.resolve(current).then(src => {
+      if (!w.isConnected) return;
+      if (!src) return unavailable();
+      const thumb = $('img',currentRow);
+      thumb.onload = () => { status.hidden = true; thumb.hidden = recrop.hidden = false; };
+      thumb.onerror = unavailable;
+      thumb.src = src;
+      recrop.onclick = () => showCrop(src,current);
+    }).catch(unavailable);
+  }
   const panes = $$('[data-pane]', w), crop = $('[data-crop]', w);
-  $$('[data-tab]', w).forEach(t => t.onclick = () => { $$('[data-tab]', w).forEach(x => x.classList.toggle('sel', x === t)); panes.forEach(p => p.hidden = p.dataset.pane !== t.dataset.tab); crop.hidden = true; if (t.dataset.tab === 'cm' && !$('[data-cmg]', w).children.length) $('[data-cmf]', w).requestSubmit(); });
+  $$('[data-tab]', w).forEach(t => t.onclick = () => { $$('[data-tab]', w).forEach(x => { x.classList.toggle('sel', x === t); x.setAttribute('aria-pressed', String(x === t)); }); panes.forEach(p => p.hidden = p.dataset.pane !== t.dataset.tab); crop.hidden = true; if (t.dataset.tab === 'cm' && !$('[data-cmg]', w).children.length) $('[data-cmf]', w).requestSubmit(); });
+  $('[data-tab=up]', w).click();
   let disposeCrop;
-  const showCrop = (src, srcUrl) => { panes.forEach(p => p.hidden = true); $('.ws-tabs', w).hidden = true; crop.hidden = false; disposeCrop?.(); disposeCrop = cropper(crop, src, preset, path, srcUrl); };
+  const setCropping = active => {
+    currentRow.hidden = active || !current;
+    const title = active ? 'Crop image' : current ? 'Change image' : 'Add image';
+    $('.ws-pop-h span',dialog).textContent = title;
+    dialog.setAttribute('aria-label',title);
+    b.scrollTop = 0;
+  };
+  const showCrop = (src, srcUrl) => { setCropping(true); panes.forEach(p => p.hidden = true); $('.ws-tabs', w).hidden = true; crop.hidden = false; disposeCrop?.(); disposeCrop = cropper(crop, src, preset, path, srcUrl); };
   const loadFile = f => { if (f && f.type.startsWith('image/')) showCrop(URL.createObjectURL(f)); };
-  $$('[data-file]', w).forEach(i => i.onchange = () => loadFile(i.files[0]));
-  $$('[data-drop]', w).forEach(d => { d.ondragover = e => { e.preventDefault(); d.classList.add('over'); }; d.ondragleave = () => d.classList.remove('over'); d.ondrop = e => { e.preventDefault(); d.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) return loadFile(f); const u = e.dataTransfer.getData('text/uri-list') || e.dataTransfer.getData('text/plain'); if (u) showCrop(u, u); }; });
+  $$('[data-file]', w).forEach(i => i.onchange = () => { loadFile(i.files[0]); i.value = ''; });
+  $$('[data-drop]', w).forEach(d => { d.onclick = () => d.nextElementSibling.click(); d.ondragover = e => { e.preventDefault(); d.classList.add('over'); }; d.ondragleave = () => d.classList.remove('over'); d.ondrop = e => { e.preventDefault(); d.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) return loadFile(f); const u = e.dataTransfer.getData('text/uri-list') || e.dataTransfer.getData('text/plain'); if (u) showCrop(u, u); }; });
   $$('[data-urlgo]', w).forEach(btn => btn.onclick = () => { const u = btn.previousElementSibling.value.trim(); if (u) showCrop(u, u); });
   const onPaste = e => { if (!w.isConnected) return document.removeEventListener('paste', onPaste); const it = [...(e.clipboardData || {}).items || []].find(x => x.type.startsWith('image/')); if (it) { e.preventDefault(); loadFile(it.getAsFile()); } else { const t = e.clipboardData.getData('text'); if (/^https?:\/\/\S+$/.test(t) && !e.target.closest('input')) showCrop(t, t); } };
   document.addEventListener('paste', onPaste);
+  dialog.onLayerClose = () => {
+    document.removeEventListener('paste',onPaste);
+    disposeCrop?.();
+  };
   $('[data-gggo]', w).onclick = () => window.open('https://www.google.com/search?tbm=isch&q=' + encodeURIComponent($('[data-ggq]', w).value), 'wsgoogle', 'width=1000,height=760');
   $('[data-cmf]', w).onsubmit = async e => {
     e.preventDefault(); const g = $('[data-cmg]', w); g.innerHTML = '<span class="ws-note">Searching…</span>';
@@ -917,7 +969,7 @@ function imagePicker(path, ratio, q) {
     catch (x) { g.innerHTML = `<span class="ws-err">Commons search failed: ${esc(x.message)}</span>`; }
   };
   $('[data-cmg]', w).onclick = e => { const bt = e.target.closest('[data-u]'); if (bt) showCrop(bt.dataset.u, bt.dataset.file || bt.dataset.u); };
-  $('[data-back]', w).onclick = () => { disposeCrop?.(); crop.hidden = true; $('.ws-tabs', w).hidden = false; $$('[data-tab]', w).find(x => x.classList.contains('sel')).click(); };
+  $('[data-back]', w).onclick = () => { setCropping(false); disposeCrop?.(); crop.hidden = true; $('.ws-tabs', w).hidden = false; $$('[data-tab]', w).find(x => x.classList.contains('sel')).click(); };
   $('[data-remove]', w).onclick = () => { setPath(path, ''); closeLayer(); };
 }
 function cropper(root, src, preset, path, srcUrl) {
@@ -925,7 +977,15 @@ function cropper(root, src, preset, path, srcUrl) {
   const btn = $('[data-save]', root), asIs = $('[data-asis]', root);
   btn.disabled = true;
   btn.textContent = 'Use image';
-  asIs.hidden = !srcUrl;
+  asIs.hidden = !srcUrl || srcUrl === U.get(S.page,path);
+  const selectPreset = key => $$('[data-pre]', root).forEach(button => {
+    const active = button.dataset.pre === key;
+    button.classList.toggle('sel',active);
+    button.setAttribute('aria-pressed',String(active));
+  });
+  selectPreset(preset);
+  $('[data-fw]',root).value = 4;
+  $('[data-fh]',root).value = 3;
   err.textContent = '';
   cv.width = cv.width;
   const img = new Image();
@@ -954,8 +1014,8 @@ function cropper(root, src, preset, path, srcUrl) {
     else { pts.set(e.pointerId, {x:nx, y:ny}); const [a, b] = [...pts.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) zoomAt(pinch.s * d / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2); } };
   const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; }; cv.onpointerup = up; cv.onpointercancel = up;
   cv.onwheel = e => { e.preventDefault(); zoomAt(st.s * (e.deltaY < 0 ? 1.08 : 1 / 1.08), e.offsetX, e.offsetY); };
-  zoom.oninput = () => zoomAt(+zoom.value, frame.W / 2, frame.H / 2);
-  $$('[data-pre]', root).forEach(b => b.onclick = () => { $$('[data-pre]', root).forEach(x => x.classList.toggle('sel', x === b)); st.pre = b.dataset.pre; $('[data-freeratio]', root).hidden = st.pre !== 'free'; layout(); fit(); draw(); });
+  zoom.oninput = () => frame && zoomAt(+zoom.value, frame.W / 2, frame.H / 2);
+  $$('[data-pre]', root).forEach(b => b.onclick = () => { if (!frame) return; selectPreset(b.dataset.pre); st.pre = b.dataset.pre; $('[data-freeratio]', root).hidden = st.pre !== 'free'; layout(); fit(); draw(); });
   $('[data-freeratio]', root).hidden = st.pre !== 'free';
   $$('[data-fw],[data-fh]', root).forEach(i => i.oninput = () => { st.fw = Math.max(1, +$('[data-fw]', root).value || 1); st.fh = Math.max(1, +$('[data-fh]', root).value || 1); layout(); fit(); draw(); });
   $('[data-asis]', root).onclick = () => { setPath(path, srcUrl || src); closeLayer(); toast('Image added'); };
@@ -998,6 +1058,7 @@ function cropper(root, src, preset, path, srcUrl) {
   return () => {
     disposed = true;
     observer.disconnect();
+    if (!srcUrl && src.startsWith('blob:')) URL.revokeObjectURL(src);
     img.onload = img.onerror = null;
   };
 }
