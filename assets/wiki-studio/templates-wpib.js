@@ -102,7 +102,7 @@ function ptab(ctx, d, rows, n, cls, o = {}) {
   }).join('');
   return `<tr class="${cls}"><td colspan="2" class="wfull"><table class="wpp"><tbody>${body}</tbody></table></td></tr>`;
 }
-const gridTools = (tpl, d) => `<tr class="ws-edit-only"><td colspan="2" class="wfull">${H.add('data.candidates', tpl, 'Candidate column')} ${H.add('data.customRows', 'customRow', 'Custom row')} <label class="ws-mini">Desktop columns <select data-set="data.perRowDesk">${[2,3,4].map(n => `<option${n === (d.perRowDesk || 3) ? ' selected' : ''}>${n}</option>`).join('')}</select></label></td></tr>`;
+const gridTools = (tpl, d) => `<tr class="ws-edit-only"><td colspan="2" class="wfull">${H.add('data.candidates', tpl, 'Candidate column')} ${H.add('data.customRows', 'customRow', 'Custom row')} <label class="ws-mini"><input type="checkbox" data-set-bool="data.tppSeats"${d.tppSeats !== false ? " checked" : ""}> Seats follow TPP (2025 pendulum)</label> <label class="ws-mini"><input type="checkbox" data-set-bool="data.rebalance"${d.rebalance !== false ? ' checked' : ''}> Rebalance others when one vote changes</label> <label class="ws-mini">Desktop columns <select data-set="data.perRowDesk">${[2,3,4].map(n => `<option${n === (d.perRowDesk || 3) ? ' selected' : ''}>${n}</option>`).join('')}</select></label></td></tr>`;
 
 /* the winner (bold figures): most seats, or first column */
 const winnerOf = (d, key) => { let w = 0, best = -1; (d.candidates || []).forEach((c, i) => { const n = U.num(c[key]); if (n != null && n > best) { best = n; w = i; } }); return d.candidates && d.candidates[w]; };
@@ -219,7 +219,8 @@ mod('federal').render = function(page, ctx) {
   ]).concat(isS ? [] : [
     {label:wl('TPP', 'Two-party-preferred vote'), when:c => c.tpp !== '' && c.tpp != null, cell:(c, cp) => c.tpp !== '' && c.tpp != null ? B(U.num(c.tpp) >= 50, f(cp + '.tpp', c.tpp, 'pct2')) : ''},
     {label:`${wl('TPP', 'Two-party-preferred vote')} swing`, when:c => c.tpp !== '' && c.tpp != null, cell:(c, cp, first) => c.tpp !== '' && c.tpp != null ? autoSwing(U.num(c.tpp), U.num(c.lastTpp), c, cp, 'tppSwing', first) : ''},
-    edRow('Last TPP', (c, cp) => H.e(cp + '.lastTpp', c.lastTpp || '', {ph:'last TPP %'}))
+    edRow('Last TPP', (c, cp) => H.e(cp + '.lastTpp', c.lastTpp || '', {ph:'last TPP %'})),
+    edRow('Lock share', (c, cp) => `<label><input type="checkbox" data-set-bool="${cp}.lock"${c.lock ? ' checked' : ''}> keep fixed</label>`)
   ]);
   let h = `<div class="ws-qf"><table class="wpib" data-export="infobox"><caption>${H.e('title', page.title)}</caption><tbody>`;
   h += head(page, d, {scopeAuto, edit:S_EDIT(), prevArticle:y => /^\d{4}$/.test(U.text(y).trim()) ? `${U.text(y).trim()} Australian federal election` : y});
@@ -265,7 +266,8 @@ mod('state').render = function(page, ctx) {
   ]).concat(hc ? [{label:'Quotas', cell:(c, cp) => H.e(cp + '.quotas', c.quotas, {ph:'—'})}] : [
     {label:wl('TPP', 'Two-party-preferred vote'), when:c => c.tpp !== '' && c.tpp != null, cell:(c, cp) => c.tpp !== '' && c.tpp != null ? B(U.num(c.tpp) >= 50, f(cp + '.tpp', c.tpp, 'pct2')) : ''},
     {label:`${wl('TPP', 'Two-party-preferred vote')} swing`, when:c => c.tpp !== '' && c.tpp != null, cell:(c, cp, first) => c.tpp !== '' && c.tpp != null ? autoSwing(U.num(c.tpp), U.num(c.lastTpp), c, cp, 'tppSwing', first) : ''},
-    edRow('Last TPP', (c, cp) => H.e(cp + '.lastTpp', c.lastTpp || '', {ph:'last TPP %'}))
+    edRow('Last TPP', (c, cp) => H.e(cp + '.lastTpp', c.lastTpp || '', {ph:'last TPP %'})),
+    edRow('Lock share', (c, cp) => `<label><input type="checkbox" data-set-bool="${cp}.lock"${c.lock ? ' checked' : ''}> keep fixed</label>`)
   ]);
   const flag = `<span data-state="data"><img src="${esc(s.flag)}" alt="" style="height:25px;width:auto;border:1px solid #eaecf0;vertical-align:middle"></span>`;
   let h = `<div class="ws-qf"><table class="wpib" data-export="infobox"><caption>${H.e('title', page.title)}</caption><tbody>`;
@@ -314,7 +316,7 @@ mod('byelection').render = function(page, ctx) {
   h += `<tr class="ws-edit-only"><th class="wlab"><i style="font-weight:normal">Formal votes</i></th><td class="wdat">${f('data.formalVotes', d.formalVotes || '', 'int', {ph:'total, for auto %'})}</td></tr>`;
   h += `<tr><th class="wlab">Turnout</th><td class="wdat">${f('data.turnout', d.turnout, 'pct', {ph:'–'})}${d.turnoutSwing ? ` (${TRI(U.num(d.turnoutSwing) >= 0)}${H.e('data.turnoutSwing', d.turnoutSwing, {fmt:'int', html:Math.abs(U.num(d.turnoutSwing)).toFixed(2)})})` : `<span class="ws-edit-only"> ${H.e('data.turnoutSwing', '', {ph:'swing'})}</span>`}</td></tr>`;
   h += `<tr><td colspan="2" class="wfull"><table class="wpp"><tbody>${gs.map(grp).join('')}</tbody></table></td></tr>`;
-  h += `<tr class="ws-edit-only"><td colspan="2" class="wfull">${H.add('data.candidates', 'bycand', 'Candidate')}</td></tr>`;
+  h += `<tr class="ws-edit-only"><td colspan="2" class="wfull">${H.add('data.candidates', 'bycand', 'Candidate')} <label class="ws-mini"><input type="checkbox" data-set-bool="data.rebalance"${d.rebalance !== false ? ' checked' : ''}> Rebalance others when one vote changes</label></td></tr>`;
   h += WS.ElectionMapSlot('data.map', Object.assign({jurisdiction:d.seat, electionType:'by-election'}, d.map || {})).replace(/ib-c ib-map/, 'wfull ib-map').replace(/class="ib-c"/g, 'class="wfull"');
   const a = d.after || {};
   h += `<tr><td colspan="2" class="wfull"><hr><table class="wpm" role="presentation"><tbody><tr><td class="wpml"><b>Member before election</b><br><p><span data-pol="data.before">${H.e('data.before.name', b.name, {ph:'Name'})}</span><br><span data-party="data.before">${H.e('data.before.partyName', b.partyName || ctx.pname(b.party))}</span></p></td><td class="wpmr"><b>Member after election</b><br><p><span data-pol="data.after">${H.e('data.after.name', a.name || w.name, {ph:'Name'})}</span><br><span data-party="data.after">${H.e('data.after.partyName', a.partyName || ctx.pname(a.party || w.party))}</span></p></td></tr></tbody></table></td></tr>`;
@@ -322,4 +324,64 @@ mod('byelection').render = function(page, ctx) {
   else h += `<tr class="ws-edit-only"><td colspan="2" class="wfull"><button type="button" class="ws-add" data-set-true="data.showGain">+ Hold / gain banner</button></td></tr>`;
   return h + '</tbody></table></div></div>';
 };
+})();
+
+/* ---- linked results: change one party's primary vote/percentage and the others rebalance so shares still
+   add up to 100% (the parties not shown keep their share of the remainder, as the sandbox's poll sliders do);
+   TPP/TCP pairs always add to 100. Swings and seat changes follow from the auto calculations above. ---- */
+(function(){
+  const W = window.WS, U = W.util;
+  const KEYS = {federal:['primaryVotes', 'primaryPct', 'tpp', 'tpp'], state:['primaryVotes', 'primaryPct', 'tpp', 'tpp'], byelection:['votes', 'pct', 'tcpPct', 'tcp']};
+  const eff = (d, c, vk, pk) => { const has = c[pk] !== '' && c[pk] != null && U.num(c[pk]) != null; if (has) return U.num(c[pk]); const v = U.num(c[vk]), t = U.num(d.formalVotes); return v != null && t ? v / t * 100 : null; };
+  const fmtInt = n => Math.round(n).toLocaleString('en-AU');
+  /* TPP -> seats: a uniform swing on the 2025 pendulum. Labor- and Coalition-held seats whose 2025 Labor TPP,
+     moved by the swing, crosses 50% change hands; crossbench seats stay put. Coalition gains/losses go to
+     its largest component when it is shown split (Liberal / National). */
+  W.tppSeats = function(pg, i) {
+    const d = pg.data, cs = d.candidates || [], PEN = (window.WS_AU || {}).pendulum2025; if (!PEN) return;
+    const isCoa = p => ['coa', 'lib', 'lnp', 'nat', 'clp'].includes(p);
+    const la = cs.findIndex(c => c.party === 'alp'), co = cs.findIndex(c => isCoa(c.party)); if (la < 0 || co < 0) return;
+    const n = U.num(cs[i].tpp); if (n == null) return;
+    const lab = i === la ? n : i === co ? 100 - n : null; if (lab == null) return;
+    const swing = lab / 100 - 0.5523, maj = PEN.filter(r => r[2] !== 'X');
+    const a = maj.filter(r => r[3] + swing >= 0.5).length, c = maj.length - a;
+    const cOld = U.num(cs[co].seatsWon);
+    cs[la].seatsWon = String(a); cs[co].seatsWon = String(c);
+    if (cs[co].sub && cs[co].sub.length && cOld != null) { const big = cs[co].sub.reduce((m, x, k) => (U.num(x.seats) || 0) > (U.num(cs[co].sub[m].seats) || 0) ? k : m, 0); cs[co].sub[big].seats = Math.max(0, (U.num(cs[co].sub[big].seats) || 0) + c - cOld); }
+    if (d.after) { if (a >= 76) d.after.party = cs[la].party; else if (c >= 76) d.after.party = cs[co].party; }
+  };
+  W.rebalance = function(pg, path, before) {
+    const K = KEYS[pg.type]; if (!K || pg.data.rebalance === false) return;
+    const m = /^data\.candidates\.(\d+)\.(\w+)$/.exec(path); if (!m) return;
+    const i = +m[1], key = m[2], [vk, pk, tk, tvk] = K, d = pg.data, cs = d.candidates || [], old = before.candidates || [];
+    const dp = pg.type === 'byelection' ? 1 : 2;
+    if (key === vk || key === pk) {
+      const pOld = eff(before, old[i] || {}, vk, pk), pNew = key === pk ? U.num(cs[i][pk]) : eff(d, Object.assign({}, cs[i], {[pk]:''}), vk, pk);
+      if (pOld == null || pNew == null || pNew < 0 || pNew > 100) return;
+      if (key === vk && cs[i][pk] !== '' && cs[i][pk] != null && U.num(d.formalVotes)) cs[i][pk] = '';   // votes now drive this party's %
+      if (key === pk && U.num(d.formalVotes) && U.num(cs[i][vk]) != null) { cs[i][vk] = fmtInt(pNew / 100 * U.num(d.formalVotes)); cs[i][pk] = ''; }
+      const rest = 100 - pOld; if (rest <= 0) return;
+      const f = (100 - pNew) / rest;
+      cs.forEach((c, j) => {
+        if (j === i || c.lock) return;
+        const p = eff(before, old[j] || c, vk, pk); if (p == null) return;
+        const np = p * f, tot = U.num(d.formalVotes);
+        if (tot && U.num(c[vk]) != null && (c[pk] === '' || c[pk] == null)) c[vk] = fmtInt(np / 100 * tot);
+        else { c[pk] = np.toFixed(dp); if (tot && U.num(c[vk]) != null) c[vk] = fmtInt(np / 100 * tot); }
+      });
+    }
+    if (key === tk && pg.type === 'federal' && d.tppSeats !== false) W.tppSeats(pg, i);
+    if (key === tk) {   // two-party / two-candidate: the other finalist gets the rest
+      const n = U.num(cs[i][tk]); if (n == null) return;
+      const j = cs.findIndex((c, k) => k !== i && (pg.type === 'byelection' ? c.finalist : c[tk] !== '' && c[tk] != null));
+      if (j < 0) return;
+      cs[j][tk] = (100 - n).toFixed(dp);
+      if (tvk !== tk) { const tot = (U.num((old[i] || {})[tvk]) || 0) + (U.num((old[j] || {})[tvk]) || 0); if (tot) { cs[i][tvk] = fmtInt(n / 100 * tot); cs[j][tvk] = fmtInt((100 - n) / 100 * tot); } }
+    }
+    if (pg.type === 'byelection' && key === tvk) {   // TCP votes edited: both TCP % follow
+      const j = cs.findIndex((c, k) => k !== i && c.finalist); if (j < 0) return;
+      const a = U.num(cs[i][tvk]), b = U.num(cs[j][tvk]); if (a == null || b == null || a + b <= 0) return;
+      cs[i][tk] = (a / (a + b) * 100).toFixed(1); cs[j][tk] = (b / (a + b) * 100).toFixed(1);
+    }
+  };
 })();

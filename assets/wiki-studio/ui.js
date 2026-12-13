@@ -165,7 +165,8 @@ function commitField(n, rerender = true) {
   }
   const cur = U.get(S.page, path);
   if (String(cur == null ? '' : cur) === String(v)) { if (rerender) renderAll(); return false; }
-  commit(pg => U.set(pg, path, v), {noRender:!rerender, mirror:path});
+  const linkedField = WS.rebalance && /^data\.candidates\.\d+\.(primaryVotes|primaryPct|tpp|votes|pct|tcpPct|tcp)$/.test(path);
+  commit(pg => { const before = linkedField ? U.clone(pg.data) : null; U.set(pg, path, v); if (linkedField) WS.rebalance(pg, path, before); }, {noRender:!rerender && !linkedField, mirror:path});
   return true;
 }
 document.addEventListener('focusout', e => {
