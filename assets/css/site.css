@@ -2924,3 +2924,7 @@ body.sp-pm .sptabs{transform:translateX(calc(-1*min(1400px,100vw)))}
 /* simulator:end */
 
 
+/* Tint the original UAP silhouette with the historical party blue. */
+img[src$="/party-icons/uap.png"] {
+  filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='uap'%3E%3CfeFlood flood-color='%232A2A80'/%3E%3CfeComposite in2='SourceAlpha' operator='in'/%3E%3C/filter%3E%3C/svg%3E#uap");
+}

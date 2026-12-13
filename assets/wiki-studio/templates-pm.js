@@ -20,14 +20,24 @@ const newDep = () => ({dep:{name:'New deputy', life:'', cons:'MP for <a>Seat</a>
 function seatBar(ctx, s, total = 150) {
   if (!s) return '';
   total = U.num(s.total) || total;          // House size at that election (75 in 1901 … 150 now)
-  const k = total / 150;                     // scale type and strokes so smaller Houses look the same
-  const parts = s.parts || [], gov = parts.reduce((a, p) => a + (U.num(p.n) || 0), 0), maj = Math.floor(total / 2) + 1;
+  // Use the same drawing coordinates for every House, including small early parliaments.
+  const scale = 150 / total;
+  const parts = s.parts || [], gov = parts.reduce((a, p) => a + (U.num(p.n) || 0), 0);
+  const voting = U.num(s.voting) || total, maj = Math.floor(voting / 2) + 1;
+  const marker = maj * scale;
   let x = 0, rects = '', txt = '';
-  parts.forEach(p => { const n = U.num(p.n) || 0, c = ctx.pcol(p.party, p.color); rects += `<rect x="${x}" y="16" width="${n}" height="24" fill="${c}"></rect>`; if (n >= 14 * k) txt += `<text x="${x + n / 2}" y="32" font-size="${+(11 * k).toFixed(2)}" text-anchor="middle" fill="#fff">${n}</text>`; x += n; });
-  const oth = U.num(s.other) != null ? U.num(s.other) : total - gov;
-  rects += `<rect x="${x}" y="16" width="${Math.max(0, total - x)}" height="24" fill="#e0e0e0"></rect>`;
-  if (oth >= 10 * k) txt += `<text x="${x + (total - x) / 2}" y="32" font-size="${+(11 * k).toFixed(2)}" text-anchor="middle" fill="#202122">${oth}</text>`;
-  const svg = `<svg class="pmbar" viewBox="0 0 ${total} 50" role="img" aria-label="${gov} seats of ${total}, ${maj} for a majority">${rects}${txt}<path d="M0.5 43v4h${Math.max(1, gov - 1)}v-4" fill="none" stroke="#202122" stroke-width="${+(1.2 * k).toFixed(2)}"></path><line x1="${maj}" x2="${maj}" y1="8" y2="42" stroke="#202122" stroke-width="${+k.toFixed(2)}"></line><path d="M${+(maj - 4 * k).toFixed(2)} 2h${+(8 * k).toFixed(2)}l${+(-4 * k).toFixed(2)} 6z" fill="#202122"></path><text x="${+(maj + 7 * k).toFixed(2)}" y="9" font-size="${+(10 * k).toFixed(2)}" fill="#202122">majority</text></svg>`;
+  function segment(n, color, label) {
+    const width = n * scale;
+    rects += `<rect x="${x}" y="16" width="${width}" height="24" fill="${esc(color)}"><title>${esc(label)}: ${n}</title></rect>`;
+    if (width >= 12) {
+      const ink = ['#FFD425','#8CB4D2','#6495ED','#E0E0E0'].includes(color.toUpperCase()) ? '#202122' : '#fff';
+      txt += `<text x="${x + width/2}" y="32" font-size="${width < 16 ? 9 : 11}" text-anchor="middle" fill="${ink}">${n}</text>`;
+    }
+    x += width;
+  }
+  parts.forEach(p => segment(U.num(p.n) || 0, ctx.pcol(p.party, p.color), ctx.pname(p.party)));
+  segment(Math.max(0,total-gov), '#e0e0e0', 'Other seats');
+  const svg = `<svg class="pmbar" viewBox="0 0 150 50" role="img" aria-label="${gov} seats of ${total}, ${maj} for a majority">${rects}${txt}<path d="M0.5 43v4h${Math.max(1, gov * scale - 1)}v-4" fill="none" stroke="#202122" stroke-width="1.2"></path><line x1="${marker}" x2="${marker}" y1="8" y2="42" stroke="#202122" stroke-width="1"></line><path d="M${marker - 4} 2h8l-4 6z" fill="#202122"></path><text x="${marker + 7}" y="9" font-size="10" fill="#202122">majority</text></svg>`;
   const ch = U.num(s.chg);
   const chg = s.chg !== undefined && s.chg !== '' && ch != null ? `<span style="font-size:85%;color:${ch >= 0 ? '#14866d' : '#d33'}">${ch >= 0 ? '▲' : '▼'} ${Math.abs(ch)}</span><br>` : '';
   return `${svg}${chg}<span style="font-size:85%"><i>${esc(s.lab || (gov >= maj ? 'Majority' : 'Minority'))}</i></span>`;
@@ -183,7 +193,7 @@ m.create = function(ctx, o) {
     return {title:`List of premiers of ${s.name}`, lead:`The <b>premier of ${s.name}</b> is the head of government of the state of ${s.name}.`, data:{state:st, lines:[newLine({pm:{no:'1', img:s.leader.img, name:s.leader.name, life:'', cons:'MLA', state:st}, party:{party:s.leader.party, color:'', html:`<a>${ctx.pname(s.leader.party)}</a>`}})]}};
   }
   const lines = o.irl === false ? [newLine()] : U.clone(ctx.data.pmLines);
-  return {title:'List of prime ministers of Australia', lead:'The <b>prime minister of Australia</b> is the head of government of the Commonwealth of Australia. Thirty-one people have served as prime minister since Federation in 1901, together with nineteen deputy prime ministers since the office was formally created in 1968.', data:{lines, showMonarch:true, compact:false}};
+  return {title:'List of prime ministers of Australia', lead:'The <b>prime minister of Australia</b> is the head of government of the Commonwealth of Australia. Thirty-one people have served as prime minister since Federation in 1901, together with nineteen deputy prime ministers since the office was formally created in 1968.', data:{lines, seatVersion:1, showMonarch:true, compact:false}};
 };
 WS.pmTools = {newLine, newDep, spans, columns, PREFIX};
 })();

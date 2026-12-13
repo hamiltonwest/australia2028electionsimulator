@@ -518,3 +518,7 @@ body.ws-editing .ws-flag-none,body.ws-editing span.ws-edit-only[data-state]{opac
 /* cropper actions stay reachable on small screens */
 .ws-modal [data-crop]>.ws-row:has([data-save]){position:sticky;bottom:-10px;background:#fff;padding:8px 0;margin-bottom:0;z-index:2;border-top:1px solid #eaecf0}
 .ws-modal [data-crop] .ws-crop{height:min(46vh,420px)}
+/* Tint the original UAP silhouette with the historical party blue. */
+img[src$="/party-icons/uap.png"] {
+  filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='uap'%3E%3CfeFlood flood-color='%232A2A80'/%3E%3CfeComposite in2='SourceAlpha' operator='in'/%3E%3C/filter%3E%3C/svg%3E#uap");
+}

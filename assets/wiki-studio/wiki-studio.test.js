@@ -109,3 +109,28 @@ test('PM list seat bars: every row but the two 1916–17 Labor-split reshuffles 
   assert.equal(L[0].seats.total, 75);
   assert.equal(L[L.length - 1].seats.parts[0].n, 94);
 });
+
+test('Historical House results include restricted territory seats and coalition changes', () => {
+  const seats = year => AU.pmLines.find(l => l.election.includes(String(year))).seats;
+  assert.equal(seats(1901).parts[0].n, 32);
+  assert.equal(seats(1913).parts[0].party, 'cwl');
+  assert.equal(seats(1931).lab, 'Majority');
+  assert.equal(AU.parties.uap.color, '#2A2A80');
+  assert.deepEqual(Array.from(seats(1940).parts, p => p.n), [23,13]);
+  assert.equal(seats(1949).total, 123);
+  assert.equal(seats(1961).voting, 122);
+  assert.equal(seats(1961).lab, 'Majority');
+  assert.equal(seats(1975).chg, '30');
+  assert.deepEqual(Array.from(seats(2004).parts, p => p.n), [74,12,1]);
+  assert.equal(seats(2010).lab, 'Minority');
+  assert.equal(seats(2013).parts[0].n, 80);
+});
+
+test('PM seat upgrade leaves edited results alone', () => {
+  const old = {...AU.pmLines[0], seats:{parts:[{party:'prot', n:31}], other:44, total:75, lab:'Minority'}};
+  const edited = {...old, seats:{...old.seats, lab:'Custom'}};
+  AU.upgradePMSeats({pages:[{type:'pmlist', data:{lines:[old,edited]}}]});
+  assert.equal(old.seats.parts[0].n, 32);
+  assert.equal(edited.seats.lab, 'Custom');
+  assert.equal(edited.seats.parts[0].n, 31);
+});
