@@ -18,7 +18,7 @@ const parties = {
   alp:   {name:'Labor', full:'Australian Labor Party', short:'ALP', color:'#E03A40', wiki:'#DE3533', icon:'alp', article:'Australian_Labor_Party'},
   lib:   {name:'Liberal', full:'Liberal Party of Australia', short:'LIB', color:'#1C4F9C', wiki:'#0047AB', icon:'lib', article:'Liberal_Party_of_Australia'},
   nat:   {name:'National', full:'National Party of Australia', short:'NAT', color:'#006644', wiki:'#006644', icon:'nat', article:'National_Party_of_Australia'},
-  cp:    {name:'Country', full:'Country Party', short:'CP', color:'#006644', wiki:'#006644', icon:'nat', article:'National_Party_of_Australia', historical:true},
+  cp:    {name:'Country', full:'Country Party', short:'CP', color:'#006644', wiki:'#006644', icon:'cp', article:'National_Party_of_Australia', historical:true},
   lnp:   {name:'Liberal National', full:'Liberal National Party of Queensland', short:'LNP', color:'#2E8FD9', wiki:'#1C4F9C', icon:'lnp', article:'Liberal_National_Party_of_Queensland'},
   clp:   {name:'Country Liberal', full:'Country Liberal Party', short:'CLP', color:'#F5821F', wiki:'#F58220', icon:'', article:'Country_Liberal_Party'},
   coa:   {name:'Coalition', full:'Liberal–National Coalition', short:'COA', color:'#1C4F9C', wiki:'#0047AB', icon:'lib', article:'Coalition_(Australia)', coalition:['lib','nat','lnp','clp']},
