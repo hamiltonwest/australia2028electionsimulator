@@ -79,7 +79,8 @@ function renderArticle() {
   const previous = $('#ws-article .ws-pm-scroll');
   const keepOptions = $('#ws-article [data-pm-options]')?.dataset.pageId === pg.id && $('#pm-settings')?.hidden === false;
   const scrollLeft = previous?.dataset.pageId === pg.id ? previous.scrollLeft : 0;
-  $('#ws-article').innerHTML = isTable ? lead + box + secs + addSec : box + lead + secs + addSec;
+  // Pages show only their infobox / list: the lead paragraph and article sections are hidden (their data is kept).
+  $('#ws-article').innerHTML = box;
   const options = $('[data-pm-options]');
   if (options) {
     options.dataset.pageId = pg.id;
@@ -119,7 +120,14 @@ function resolveImages(root) {
   $$('img[data-ref]', root).forEach(im => {
     const ref = im.getAttribute('data-ref'), c = WS.images.cached(ref);
     const set = src => { if (src) { im.src = src; if (/^https?:/.test(src) && !src.startsWith(location.origin)) im.crossOrigin = null; } else { const w = im.closest('.ws-img'); if (w && w.dataset.ratio && w.dataset.ratio !== 'portrait') { im.remove(); if (!w.querySelector('.ws-imgph')) w.insertAdjacentHTML('beforeend', `<span class="ws-imgph">${w.dataset.ratio === 'flag' ? 'Flag' : w.dataset.ratio === 'square' ? 'Image' : 'Map / image'}</span>`); } else if (w && !w.querySelector('.ws-sil')) { im.remove(); w.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 120 150" class="ws-sil"><rect width="120" height="150" fill="#c8ccd1"/><circle cx="60" cy="56" r="26" fill="#a2a9b1"/><path d="M12 150c4-40 24-58 48-58s44 18 48 58z" fill="#a2a9b1"/></svg>'); } } };
-    im.onerror = () => set('');
+    im.loading = 'lazy'; im.decoding = 'async';
+    let tries = 0;
+    im.onerror = () => {
+      const cur = im.getAttribute('src') || '';
+      if (tries++ < 2 && /^https?:/.test(cur)) { setTimeout(() => { im.src = cur.replace(/([?&])_r=\d+/, '').replace(/$/, (/\?/.test(cur) ? '&' : '?') + '_r=' + tries); }, 800 * tries); return; }
+      const fb = (ref.split('|')[1] || ''); if (/^wp:/.test(ref) && fb && cur !== fb) { tries = 9; im.src = fb; return; }
+      set('');
+    };
     if (c !== undefined) set(c); else WS.images.resolve(ref).then(set);
   });
 }

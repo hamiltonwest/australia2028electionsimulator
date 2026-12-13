@@ -718,3 +718,28 @@ body.ws-editing .ws-office .ib-obar{display:inline-block}
 .wpib .wsw-l{display:inline-block;text-align:left;font-size:inherit;line-height:1.5}
 .wpib .wsw-blk{display:block}
 .wpib .wsw-l input{margin:0 .3em 0 0;vertical-align:middle}
+
+/* Mobile menu drawer: Minerva-style main menu */
+@media (max-width:767px){
+  .vside{width:min(320px,88vw);padding:0 0 calc(96px + env(safe-area-inset-bottom));border-right:1px solid #c8ccd1;border-radius:0;box-shadow:4px 0 18px rgba(0,0,0,.25);overscroll-behavior:contain}
+  .vside-mob{padding:0 16px 12px;margin:0 0 4px;border-bottom:1px solid #c8ccd1;background:#f8f9fa}
+  .vside-mobhead{padding:14px 0 10px;margin:0}
+  .vside-mobhead b{font-size:18px;font-weight:bold;color:#202122;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:8px}
+  .vside-mobhead .vh-ico{flex:0 0 44px;width:44px;height:44px;border:0;background:none;font-size:20px;color:#54595d;border-radius:2px}
+  .vside-mobhead .vh-ico:active{background:#eaecf0}
+  .vside-mob .vh-tool select,.vside-mob .vh-btn{background:#fff;border:1px solid #a2a9b1;border-radius:2px;color:#202122;font-size:15px;min-height:44px;padding:0 10px}
+  .vside-mob .ws-save{font-size:13px;color:#54595d;padding:2px 2px 0}
+  .vside-mob .ws-ur{gap:8px}
+  .vside-mob .ws-ur .vh-ico{background:#fff;border:1px solid #a2a9b1;border-radius:2px;color:#36c;font-size:20px;font-weight:bold;display:flex;align-items:center;justify-content:center;gap:6px}
+  .vside-mob .ws-ur .vh-ico::after{font-size:14px;font-weight:600;color:inherit}
+  .vside-mob #ws-undo::after{content:'Undo'}.vside-mob #ws-redo::after{content:'Redo'}
+  .vside-mob .ws-ur .vh-ico:disabled{background:#f8f9fa;color:#a2a9b1;border-color:#c8ccd1;opacity:1}
+  .vside-mob .ws-ur .vh-ico:not(:disabled):active{background:#eaf3ff}
+  .vside .vside-h{display:none}
+  .vside .vside-g{margin:14px 16px 4px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#54595d}
+  .vside a{display:block;margin:0;padding:12px 16px 12px 13px;font-size:16px;line-height:1.3;color:#36c;border-bottom:0;border-left:3px solid transparent}
+  .vside a:active{background:#eaecf0}
+  .vside a.cur{color:#202122;font-weight:bold;background:#eaf3ff;border-left-color:#36c}
+  .vside-new{display:block;width:calc(100% - 32px);margin:18px 16px 0;min-height:46px;background:#36c;border:1px solid #36c;color:#fff;border-radius:2px;font-size:16px}
+  .vside-new:active{background:#2a4b8d}
+}

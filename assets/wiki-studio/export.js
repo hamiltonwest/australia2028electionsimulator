@@ -9,7 +9,7 @@ const SKIP = new Set(['transition', 'transition-delay', 'transition-duration', '
 async function toDataURL(src) {
   if (!src || src.startsWith('data:')) return src;
   try {
-    const r = await fetch(src, {mode:'cors', credentials:'omit'});
+    const r = await fetch(src, {mode:'cors', credentials:'omit', cache:'reload'});
     if (!r.ok) throw new Error(r.status);
     return await WS.util.blobToDataURL(await r.blob());
   } catch (e) {
@@ -44,12 +44,16 @@ async function rasterise(el) {
   clone.querySelectorAll('[contenteditable]').forEach(n => { n.removeAttribute('contenteditable'); n.removeAttribute('spellcheck'); n.removeAttribute('data-e'); n.style.outline = 'none'; });
   clone.querySelectorAll('*').forEach(n => { if (n.style && n.style.display === 'none') n.remove(); });
   const imgs = [...clone.querySelectorAll('img')];
-  await Promise.all(imgs.map(async im => { const d = await toDataURL(im.currentSrc || im.src); if (d) im.setAttribute('src', d); else im.removeAttribute('src'); im.removeAttribute('srcset'); }));
+  // fetch a few at a time (dozens of simultaneous requests get throttled), retrying once
+  const queue = imgs.slice(); const worker = async () => { for (let im; (im = queue.shift());) { const u = im.currentSrc || im.src; let d = await toDataURL(u); if (!d) d = await toDataURL(u + (/\?/.test(u) ? '&' : '?') + '_x=1'); if (d) im.setAttribute('src', d); else im.removeAttribute('src'); im.removeAttribute('srcset'); im.removeAttribute('loading'); } };
+  await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
   clone.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
   const xml = new XMLSerializer().serializeToString(clone);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><foreignObject x="0" y="0" width="100%" height="100%">${xml}</foreignObject></svg>`;
   const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Could not render the image.')); i.src = url; });
+  // Safari paints images inside a foreignObject only on the second draw: warm it up first
+  try { await img.decode(); const wc = document.createElement('canvas'); wc.width = wc.height = 1; wc.getContext('2d').drawImage(img, 0, 0); await new Promise(r => setTimeout(r, 250)); wc.getContext('2d').drawImage(img, 0, 0); } catch (e) {}
   return {img, w, h};
 }
 const MAX_SIDE = 16000, MAX_AREA = 120e6;

@@ -111,6 +111,10 @@ WS.store = {
 
 /* ---------- images: "idb:<id>" blobs, "wp:<Title>" lead images, URLs and data: URLs ---------- */
 const urlCache = new Map();
+/* Wikimedia only serves a fixed set of thumbnail widths quickly; odd sizes are rendered on demand and
+   often arrive half-decoded (grey bottoms on iOS). Always ask for a standard step. */
+const THUMB_STEPS = [20, 40, 60, 120, 250, 330, 500, 960, 1280, 1920];
+WS.stdThumb = u => String(u || '').replace(/\/(\d+)px-/, (m, n) => '/' + (THUMB_STEPS.find(x => x >= +n) || +n) + 'px-');
 WS.images = {
   async save(blob) { const id = 'img_' + U.uid(); await WS.store.put('images', id, blob); return 'idb:' + id; },
   async resolve(ref) {
@@ -122,9 +126,9 @@ WS.images = {
       out = b ? URL.createObjectURL(b) : '';
     } else if (ref.startsWith('wp:')) {
       const [t, fb] = ref.slice(3).split('|');
-      out = (await WS.wiki.leadImage(t)) || fb || '';
+      out = WS.stdThumb(await WS.wiki.leadImage(t)) || fb || '';
     } else if (/^File:/i.test(ref)) {
-      out = 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(ref.slice(5).replace(/ /g, '_')) + '?width=400';
+      out = 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(ref.slice(5).replace(/ /g, '_')) + '?width=500';
     }
     urlCache.set(ref, out); return out;
   },
@@ -150,7 +154,7 @@ WS.wiki = {
   async leadImage(title) {
     const key = 'wpimg:' + title; const c = await WS.store.get('kv', key); if (c !== undefined) return c;
     try {
-      const j = await WS.wiki.q(WS.wiki.api, {action:'query', prop:'pageimages', piprop:'thumbnail', pithumbsize:'320', redirects:'1', titles:decodeURIComponent(title).replace(/_/g, ' ')});
+      const j = await WS.wiki.q(WS.wiki.api, {action:'query', prop:'pageimages', piprop:'thumbnail', pithumbsize:'330', redirects:'1', titles:decodeURIComponent(title).replace(/_/g, ' ')});
       const p = Object.values((j.query || {}).pages || {})[0]; const src = p && p.thumbnail ? p.thumbnail.source : '';
       await WS.store.put('kv', key, src); return src;
     } catch (e) { return ''; }
@@ -175,7 +179,7 @@ WS.wiki = {
     // Wikimedia serves thumbnails only at standard widths (…250, 330, 500, 960, 1280…): grid at 330, cropper at 960
     return Object.values((j.query || {}).pages || {}).sort((a, b) => a.index - b.index).map(p => { const ii = p.imageinfo && p.imageinfo[0] || {}; const big = ii.thumburl ? (ii.width && ii.width <= 960 ? ii.url : ii.thumburl.replace(/\/330px-/, '/960px-')) : ii.url; return {title:p.title, thumb:ii.thumburl, url:ii.url, big}; }).filter(x => x.thumb);
   },
-  filePath: name => 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(String(name).replace(/^(File|Image):/i, '').trim().replace(/ /g, '_')) + '?width=400'
+  filePath: name => 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(String(name).replace(/^(File|Image):/i, '').trim().replace(/ /g, '_')) + '?width=500'
 };
 
 /* ---------- module/variant registry (country-scoped so US/UK can drop in later) ---------- */
