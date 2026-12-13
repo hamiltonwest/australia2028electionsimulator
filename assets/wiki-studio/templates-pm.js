@@ -249,6 +249,69 @@ function termDates(L, mode) {
   });
   return out;
 }
+
+/* ---- date picker for term start / end: real inauguration and hand-over dates, so nothing has to be looked up ---- */
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const fmtDate = (y, m, d) => `${MONTHS[m]} ${d}, ${y}`;
+const dateKey = s => { const t = Date.parse(String(s || '').replace(/<[^>]+>/g, '') + ' 12:00 UTC'); return isNaN(t) ? null : t; };
+function standardInauguration(year) {   // regular inauguration day in that year, or ''
+  if (year === 1789) return 'April 30, 1789';
+  if (year >= 1793 && year <= 1933 && (year - 1789) % 4 === 0) return fmtDate(year, 2, 4);
+  if (year >= 1937 && (year - 1937) % 4 === 0) return fmtDate(year, 0, 20);
+  return '';
+}
+function realDates(L) {   // every start / end date already in the list, with who took or left office
+  const map = new Map();
+  const add = (date, kind, name) => { const s = String(date || '').replace(/<[^>]+>/g, '').trim(); if (!s || dateKey(s) == null) return; const e = map.get(s) || {date:s, starts:[], ends:[]}; if (!e[kind].includes(name)) e[kind].push(name); map.set(s, e); };
+  const seen = new Set();
+  L.forEach(ln => { if (seen.has(ln.pmk)) return; seen.add(ln.pmk); const nm = U.text((ln.pm || {}).name); add(ln.start, 'starts', nm); });
+  const last = {}; L.forEach(ln => { last[ln.pmk] = ln; });
+  Object.values(last).forEach(ln => add(ln.end, 'ends', U.text((ln.pm || {}).name)));
+  return [...map.values()].sort((a, b) => dateKey(a.date) - dateKey(b.date)).map(e => Object.assign(e, {label:e.ends.length && e.starts.length ? `${e.ends.join(', ')} → ${e.starts.join(', ')}` : e.starts.length ? `${e.starts.join(', ')} takes office` : `${e.ends.join(', ')} leaves office`}));
+}
+function openTermPicker(i, which) {
+  const ui = WS.ui, pg = ui.page(), L = pg.data.lines, ln = L[i]; if (!ln) return;
+  const idx = L.map((l, k) => l.pmk === ln.pmk ? k : -1).filter(k => k >= 0), first = idx[0], lastI = idx[idx.length - 1];
+  const prev = L[first - 1], next = L[lastI + 1], cur = which === 'start' ? ln.start : ln.end;
+  const name = U.text((ln.pm || {}).name), dates = realDates(L);
+  const sug = [];
+  if (which === 'start') {
+    if (prev) sug.push([`${U.text((prev.pm || {}).name)}'s term ended`, prev.end]);
+    const ey = yr4(ln.election), std = ey ? standardInauguration(+ey + 1) || standardInauguration(+ey) : '';
+    if (std) sug.push([`Inauguration after the ${ey} election`, std]);
+  } else {
+    if (next) sug.push([`${U.text((next.pm || {}).name)}'s term starts`, next.start]);
+    const sy = yr4(ln.start), std = sy ? standardInauguration(+sy + 4) || standardInauguration(+sy + 8) : '';
+    if (std) sug.push(['Four years after the start', standardInauguration(+sy + 4)]);
+    sug.push(['Still in office', '']);
+  }
+  const years = []; for (let y = 1789; y <= 2037; y++) if (standardInauguration(y) || dates.some(d => d.date.endsWith(String(y)))) years.push(y);
+  const body = ui.modal(`${name} · ${which === 'start' ? 'took office' : 'left office'}`, `
+    <div class="pm-dp-cur">Now: <b>${esc(cur || (which === 'end' ? 'Incumbent' : '—'))}</b></div>
+    <div class="pm-dp-sug">${sug.map(([l, d], k) => `<button type="button" class="ws-btn" data-pick="${esc(d)}" data-s="${k}"${d === undefined ? ' disabled' : ''}>${esc(l)}${d ? `<small>${esc(d)}</small>` : ''}</button>`).join('')}</div>
+    <label class="pm-dp-row">Standard inauguration day for <select data-year>${years.map(y => `<option>${y}</option>`).join('')}</select> <button type="button" class="ws-btn" data-std></button></label>
+    <input class="ws-in pm-dp-find" data-find type="search" placeholder="Search real dates or presidents…" aria-label="Search dates">
+    <div class="pm-dp-list" data-list></div>
+    <label class="pm-dp-row">Any other date <input type="date" class="ws-in" data-custom> <button type="button" class="ws-btn" data-cust>Use</button></label>
+    <label class="pm-dp-keep"><input type="checkbox" data-keep checked> Move the neighbouring term to match</label>`);
+  const list = body.querySelector('[data-list]'), find = body.querySelector('[data-find]'), ysel = body.querySelector('[data-year]'), stdb = body.querySelector('[data-std]');
+  const draw = () => { const q = find.value.trim().toLowerCase();
+    list.innerHTML = dates.filter(d => !q || (d.date + ' ' + d.label).toLowerCase().includes(q)).map(d => `<button type="button" data-pick="${esc(d.date)}"><b>${esc(d.date)}</b><span>${esc(d.label)}</span></button>`).join('') || '<i>No matching dates</i>'; };
+  const cursorY = yr4(cur) || String(which === 'start' ? yr4(ln.election) || '' : yr4(ln.start) || ''); if (cursorY && years.includes(+cursorY)) ysel.value = cursorY;
+  const std = () => { const s = standardInauguration(+ysel.value); stdb.textContent = s || 'No inauguration this year'; stdb.disabled = !s; stdb.dataset.pick = s; };
+  ysel.addEventListener('change', std); std(); find.addEventListener('input', draw); draw();
+  const apply = value => {
+    const keep = body.querySelector('[data-keep]').checked, old = cur || '';
+    ui.commit(p => {
+      const D = p.data.lines, set = (k, f, v) => { D[k][f] = v; };
+      idx.forEach(k => set(k, which, value));
+      if (keep && old) { const nb = which === 'start' ? D[first - 1] : D[lastI + 1]; if (nb && (which === 'start' ? nb.end : nb.start) === old) { const f = which === 'start' ? 'end' : 'start', pm = nb.pmk; D.forEach(l => { if (l.pmk === pm) l[f] = value; }); } }
+    });
+    ui.closeLayer(); ui.toast(value ? `${which === 'start' ? 'Start' : 'End'} set to ${value}` : 'Set to Incumbent', 1800);
+  };
+  body.addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b && !b.disabled) return apply(b.dataset.pick); if (e.target.closest('[data-cust]')) { const v = body.querySelector('[data-custom]').value; if (!v) return; const [y, m, d] = v.split('-').map(Number); apply(fmtDate(y, m - 1, d)); } });
+}
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', e => { const b = e.target.closest('[data-pm-date]'); if (!b || !WS.ui) return; e.preventDefault(); const [i, w] = b.dataset.pmDate.split('|'); openTermPicker(+i, w); });
 function presState(b, p, flags) {
   if (!flags) return '';
   const S = stateSet(), st = S[p.state];
@@ -267,7 +330,7 @@ function presCell(id, ln, i, n, rs, ctx, o) {
         + `<td${rs} class="pm-name"><b><span data-pol="${b}">${H.e(b + '.name', p.name, {fmt:'text', html:`<a class="ws-wl"${link}>${U.safeHTML(p.name)}</a>`})}</span></b><br>(${H.e(b + '.life', p.life, {ph:'b. 19xx'})})${p.note || S_EDIT() ? `<br>${H.e(b + '.note', p.note || '', {ph:'(note)'})}` : ''}${presState(b, p, o.flags)}</td>`
         + `<td${rs} class="pm-term">` + (o.terms && o.terms[i] && o.terms[i].calc
           ? `<span class="nowrap pm-calc" title="Calculated from the Term dates option. Choose Inauguration day in Options to edit the dates.">${esc(o.terms[i].start)}</span><br>–<br><span class="nowrap pm-calc">${esc(o.terms[i].end || 'Incumbent')}</span></td>`
-          : `<span class="nowrap">${H.e(`${PREFIX}.${i}.start`, ln.start, {ph:'Took office'})}</span><br>–<br><span class="nowrap">${H.e(`${PREFIX}.${i}.end`, ln.end || '', {ph:'Incumbent', html:ln.end ? U.safeHTML(ln.end) : 'Incumbent'})}</span></td>`);
+          : `<span class="nowrap">${H.e(`${PREFIX}.${i}.start`, ln.start, {ph:'Took office'})}</span><button type="button" class="ws-edit-only pm-datebtn" data-pm-date="${i}|start" title="Pick the start date from real inauguration dates" aria-label="Pick start date">📅</button><br>–<br><span class="nowrap">${H.e(`${PREFIX}.${i}.end`, ln.end || '', {ph:'Incumbent', html:ln.end ? U.safeHTML(ln.end) : 'Incumbent'})}</span><button type="button" class="ws-edit-only pm-datebtn" data-pm-date="${i}|end" title="Pick the end date from real inauguration dates" aria-label="Pick end date">📅</button></td>`);
     }
     case 'party': {
       const b = reg(i, n, 'party'), pa = ln.party || {}, col = pa.color || ctx.pcol(pa.party);
@@ -292,7 +355,7 @@ function renderPres(page, ctx) {
     d.vpSeeded = 1;
   }
   WS.also = {};
-  const o = {flags:d.showFlags !== false, icons:d.showIcons !== false, deputy:true, seats:false, monarch:false};
+  const o = {flags:d.showFlags !== false, icons:d.showIcons !== false, deputy:true, seats:false, monarch:false, us:true};
   const across = Object.assign({}, d.mergeAcross || {});
   o.terms = termDates(d.lines || [], d.termMode);
   const L = d.lines || [], cols = presColumns(), sp = spans(L, cols, across);
@@ -410,11 +473,21 @@ function cell(id, ln, i, n, rs, ctx, o) {
   }
   return '';
 }
-const S_EDIT = () => document.body.classList.contains('ws-editing');
+const S_EDIT = () => typeof document !== 'undefined' && !!document.body && document.body.classList.contains('ws-editing');
 function cards(page, ctx, o, depT) {
-  const L = page.data.lines || [];
-  return `<div class="ws-pmcards" data-export="table">${L.map((ln, i) => { const b = `${PREFIX}.${i}`, p = ln.pm || {}, first = !i || L[i - 1].pmk !== ln.pmk;
-    return `<div class="pmc${first ? '' : ' pmc-cont'}"${H.L(PREFIX, i)}>${first ? `<div class="pmc-h"><span class="pmc-no">${H.e(b + '.pm.no', p.no, {ph:'#'})}</span>${H.img(b + '.pm.img', p.img, {q:p.name, w:56})}<div><b data-pol="${b}.pm">${H.e(b + '.pm.name', p.name)}</b><br><span class="pm-sm">${H.e(b + '.pm.life', p.life)} · ${constituencies(b + '.pm', p, o.flags)}</span></div>${H.menu('pmblock', b)}</div><div class="pmc-g">${o.terms && o.terms[i] && o.terms[i].calc ? `<span class="pm-calc">${esc(o.terms[i].start)} – ${esc(o.terms[i].end || 'Incumbent')}</span>` : `${H.e(b + '.start', ln.start, {ph:'Start'})} – ${H.e(b + '.end', ln.end || '', {ph:'Incumbent'})}`}</div>` : ''}<div class="pmc-g"><span class="pmc-bar" data-party="${b}.party" style="background:${esc((ln.party || {}).color || ctx.pcol((ln.party || {}).party))}"></span>${H.e(b + '.party.html', (ln.party || {}).html)}${o.icons && ln.party ? icon(ctx, ln.party.party) : ''}${partyNote(ctx,b + '.party',ln.party,o.icons)} · ${H.e(b + '.election', ln.election, {ph:'Election'})} · ${H.e(b + '.ministry', ln.ministry, {ph:'Ministry'})}</div>${o.deputy ? `<div class="pmc-g pmc-dep">${depT}: ${ln.depStatus === 'normal' && ln.dep ? `<span data-pol="${b}.dep">${H.e(b + '.dep.name', ln.dep.name)}</span> · ${H.e(b + '.depParty.name', ln.depParty?.name || ctx.pname(ln.depParty?.party))}${partyNote(ctx,b + '.depParty',ln.depParty,o.icons)}` : `<i>${ln.depStatus === 'none' ? 'Office did not exist' : ln.vacancyDates ? 'Vacant (' + esc(ln.vacancyDates) + ')' : 'Vacant'}</i>`} ${H.menu('pmcell', `${b}|dep|1`)}</div>` : ''}</div>`; }).join('')}${H.add(PREFIX, 'pmline', 'Leader')}</div>`;
+  const L = page.data.lines || [], sep = '<span class="pmc-sep">·</span>';
+  return `<div class="ws-pmcards" data-export="table">${L.map((ln, i) => {
+    const b = `${PREFIX}.${i}`, p = ln.pm || {}, pa = ln.party || {}, first = !i || L[i - 1].pmk !== ln.pmk, col = esc(pa.color || ctx.pcol(pa.party));
+    const calc = o.terms && o.terms[i] && o.terms[i].calc;
+    const term = calc ? `<span class="pm-calc">${esc(o.terms[i].start)} – ${esc(o.terms[i].end || 'Incumbent')}</span>` : `${H.e(b + '.start', ln.start, {ph:'Start'})} – ${H.e(b + '.end', ln.end || '', {ph:'Incumbent'})}`;
+    const head = first ? `<div class="pmc-h"><span class="pmc-no">${H.e(b + '.pm.no', p.no, {ph:'#'})}</span><div class="pmc-pic">${H.img(b + '.pm.img', p.img, {q:p.name, w:56})}</div><div class="pmc-who"><b class="pmc-name" data-pol="${b}.pm">${H.e(b + '.pm.name', p.name)}</b><span class="pm-sm">${H.e(b + '.pm.life', p.life)}${o.us ? presState(b + '.pm', p, o.flags).replace(/^<br>/, p.state ? ' · ' : '') : ' · ' + constituencies(b + '.pm', p, o.flags)}</span><span class="pmc-term">${term}</span></div>${H.menu('pmblock', b)}</div>` : '';
+    const bits = [`<span class="pmc-pn">${H.e(b + '.party.html', pa.html)}${o.icons && ln.party ? icon(ctx, pa.party) : ''}${partyNote(ctx, b + '.party', ln.party, o.icons)}</span>`];
+    if (ln.election || S_EDIT()) bits.push(`<span class="pmc-el">${o.us && !S_EDIT() ? 'Elected ' : ''}${H.e(b + '.election', ln.election, {ph:'Election'})}</span>`);
+    if (!o.us && (ln.ministry || S_EDIT())) bits.push(H.e(b + '.ministry', ln.ministry, {ph:'Ministry'}));
+    const dp = ln.depParty && (ln.depParty.name || ln.depParty.party) ? H.e(b + '.depParty.name', ln.depParty.name || ctx.pname(ln.depParty.party)) : '';
+    const dep = o.deputy ? `<div class="pmc-g pmc-dep"><span class="pmc-dl">${depT}</span> ${ln.depStatus === 'normal' && ln.dep ? `<span data-pol="${b}.dep">${H.e(b + '.dep.name', ln.dep.name)}</span>${ln.dep.life ? ` <span class="pm-sm">(${esc(ln.dep.life)})</span>` : ''}${dp ? ' ' + sep + ' ' + dp : ''}${partyNote(ctx, b + '.depParty', ln.depParty, o.icons)}` : `<i>${ln.depStatus === 'none' ? 'Office did not exist' : ln.vacancyDates ? 'Vacant (' + esc(ln.vacancyDates) + ')' : 'Vacant'}</i>`} ${H.menu('pmcell', `${b}|dep|1`)}</div>` : '';
+    return `<div class="pmc${first ? '' : ' pmc-cont'}" style="--pc:${col}"${H.L(PREFIX, i)}>${head}<div class="pmc-g pmc-party"><span class="pmc-bar" data-party="${b}.party" style="background:${col}"></span>${bits.join(' ' + sep + ' ')}</div>${dep}</div>`;
+  }).join('')}${H.add(PREFIX, 'pmline', 'Leader')}</div>`;
 }
 /* profiles saved before the line model: rows -> lines */
 function migrate(d) {
