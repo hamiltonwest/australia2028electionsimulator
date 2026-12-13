@@ -99,9 +99,9 @@ test('country infobox preset mirrors the live article rows', () => {
   assert.equal(AU.countryIRL.rows.find(r => /Governor-General/.test(r.label)).k, 'sub');
 });
 
-test('PM list seat bars: every row but the 1917 party merger has House seats that add up', () => {
+test('PM list seat bars: every row has House seats that add up', () => {
   const L = AU.pmLines, blank = L.filter(l => !l.seats);
-  assert.equal(blank.length, 1);
+  assert.equal(blank.length, 0);
   L.filter(l => l.seats).forEach(l => {
     const s = l.seats, gov = s.parts.reduce((a, p) => a + p.n, 0);
     assert.equal(gov + (s.support || []).reduce((a,p)=>a+p.n,0) + s.other, s.total || 150, l.ministry);
@@ -121,7 +121,7 @@ test('Historical House results include restricted territory seats and coalition 
   assert.equal(seats(1961).voting, 122);
   assert.equal(seats(1961).lab, 'Majority');
   assert.equal(seats(1975).chg, '30');
-  assert.deepEqual(Array.from(seats(2004).parts, p => p.n), [74,12,1]);
+  assert.deepEqual(Array.from(seats(2004).parts, p => p.n), [74,13]);   // the one Country Liberal seat shares the Nationals' colour
   assert.equal(seats(2010).lab, 'Minority');
   assert.equal(seats(2013).parts[0].n, 80);
 });
@@ -164,7 +164,7 @@ test('PM party notes distinguish coalition partners from outside supporters', ()
   assert.match(howard.party.note, /^with .*National<\/a>$/);
   assert.match(howard.depParty.note, /^with .*Liberal<\/a>$/);
   const fadden = AU.pmLines.find(l => l.pm.name === 'Arthur Fadden');
-  assert.match(fadden.party.note.replace(/<[^>]+>/g,''), /^with .*United Australia.*supported by .*Wilson and Arthur Coles/);
+  assert.match(fadden.party.note.replace(/<[^>]+>/g,''), /^with .*United Australia.*supported by independents$/);
   assert.match(fadden.depParty.note, /^with .*Country.*supported by/);
 });
 
@@ -307,4 +307,19 @@ test('PM list audit: link format, term continuity, monarch order, notes wording'
   let at = 0; L.forEach(l => { const m = order.findIndex(n => new RegExp('^' + n + '(?![IV])').test(txt(l.monarch))); assert.ok(m >= at, txt(l.monarch)); at = m; });
   // notes use the three standard phrases
   L.forEach(l => ['party', 'depParty'].forEach(k => { const n = txt((l[k] || {}).note); if (!n) return; n.split(/\n|(?<=\d)(?=supported|with)/).forEach(part => assert.match(part, /^(with|supported by|confidence and supply from|from)\b/, n)); }));
+});
+
+test('PM tidy upgrade: CLP seat joins the Nationals, independents unnamed, empty seat bars filled, edited rows untouched', () => {
+  const hughes3 = AU.pmLines.find(l => /Third_Hughes/.test(l.ministry));
+  const empty = Object.assign(JSON.parse(JSON.stringify(hughes3)), {seats:null});
+  const clp = {ministry:'x', election:'y', seats:{parts:[{party:'lib', n:75}, {party:'nat', n:18}, {party:'clp', n:1}], other:54, total:148}, party:{party:'uap', note:'supported by <a href="https://en.wikipedia.org/wiki/Independent_politician">independents</a> <a>Alexander Wilson</a> and <a>Arthur Coles</a>'}};
+  const edited = {ministry:'z', election:'z', seats:{parts:[{party:'alp', n:5}], other:1}};
+  const profile = {pages:[{type:'pmlist', data:{lines:[empty, clp, edited]}}]};
+  AU.upgradePMTidy(profile); AU.upgradePMTidy(profile);
+  const [a, b, c] = profile.pages[0].data.lines;
+  assert.ok(a.seats && a.seats.parts[0].party === 'natp');
+  assert.deepEqual(b.seats.parts.map(p => [p.party, p.n]), [['lib', 75], ['nat', 19]]);
+  assert.ok(!/Wilson|Coles/.test(b.party.note) && /independents/.test(b.party.note));
+  assert.equal(c.seats.parts[0].n, 5);
+  assert.ok(AU.pmLines.every(l => !(l.seats?.parts || []).some(p => p.party === 'clp')));
 });

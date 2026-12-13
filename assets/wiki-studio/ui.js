@@ -1424,6 +1424,7 @@ async function switchProfile(id) {
     window.WS_AU.upgradePMSeats(p);
     window.WS_AU.upgradePMDeputies(p);
     window.WS_AU.upgradePMParties(p);
+    window.WS_AU.upgradePMTidy(p);
   }
   S.profile = p; S.page = p.pages.find(x => x.id === p.activePageId) || p.pages[0];
   if (!S.page) { S.page = WS.pages.make(p, 'federal', 'standard', {irl:false}); p.pages.push(S.page); }
