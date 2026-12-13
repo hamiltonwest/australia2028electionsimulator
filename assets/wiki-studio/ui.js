@@ -493,7 +493,32 @@ function setupPMEdges() {
     if (!columns.has(key)) columns.set(key,[]);
     columns.get(key).push(cell);
   }
+  // Several terms by one president share merged president / party / VP cells. The table gives all the
+  // extra height of those merged cells to the last row, so share the group's height out equally instead.
+  const equaliseTerms = () => {
+    const rows = [...table.rows];
+    rows.forEach(r => { r.style.height = ''; });
+    // Nested merged cells (a vice president serving two terms inside a four-term president) need
+    // another pass once the outer group is levelled, so repeat until nothing is uneven.
+    for (let pass = 0; pass < 5; pass++) {
+      let changed = false;
+      for (let i = 0; i < rows.length;) {
+        const n = Math.min(rows.length - i, Math.max(1, ...[...rows[i].cells].map(c => c.rowSpan || 1)));
+        if (n > 1) {
+          const group = rows.slice(i, i + n), hs = group.map(r => r.getBoundingClientRect().height);
+          if (Math.max(...hs) - Math.min(...hs) > 1) {
+            const each = pass ? Math.max(...hs) : hs.reduce((a, b) => a + b, 0) / n;  // first the average, then settle on the tallest
+            group.forEach(r => { r.style.height = each + 'px'; });
+            changed = true;
+          }
+        }
+        i += n;
+      }
+      if (!changed) break;
+    }
+  };
   const layout = () => {
+    equaliseTerms();
     // Measure before writing. No added line or border changes table geometry.
     for (const cell of cells) {
       const box = cell.getBoundingClientRect();
@@ -670,13 +695,60 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('ws-full') && !$('#ws-layer > *') && !$('.pm-placing')) setFull(false); });
 
-function startPMDrag(e) {
+/* Touch and pen: a cell border only moves after a deliberate press-and-hold (so scrolling or swiping across
+   a border just scrolls the page). Mouse keeps the immediate drag. */
+let pmHold = null;
+function pmHoldGate(e) {
+  const edge = e.target.closest('.pm-edge');
+  pmHoldOff();
+  const sx = e.clientX, sy = e.clientY, id = e.pointerId;
+  const h = pmHold = {edge, e};
+  edge.classList.add('pm-arming');
+  const move = ev => { if (ev.pointerId === id && Math.hypot(ev.clientX-sx, ev.clientY-sy) > 6) pmHoldOff(); };
+  const up = ev => {
+    if (ev.pointerId !== id) return;
+    pmHoldOff();
+    if (!pmHintShown) { pmHintShown = true; toast('Press and hold a border, then drag, to move it.'); }
+  };
+  const menu = ev => ev.preventDefault();
+  h.off = () => {
+    clearTimeout(h.timer);
+    edge.classList.remove('pm-arming');
+    document.removeEventListener('pointermove', move, true);
+    document.removeEventListener('pointerup', up, true);
+    document.removeEventListener('pointercancel', h.off, true);
+    document.removeEventListener('contextmenu', menu, true);
+    window.removeEventListener('scroll', h.off, true);
+  };
+  h.timer = setTimeout(() => {
+    h.off(); pmHold = null;
+    if (!edge.isConnected || S.mode !== 'edit') return;
+    try { navigator.vibrate && navigator.vibrate(12); } catch (_) {}
+    // From here the finger is committed to the border: block page scrolling until the touch ends.
+    const lock = ev => ev.preventDefault();
+    const unlock = () => { document.removeEventListener('touchmove', lock, {capture:true}); document.removeEventListener('touchend', unlock, true); document.removeEventListener('touchcancel', unlock, true); };
+    document.addEventListener('touchmove', lock, {capture:true, passive:false});
+    document.addEventListener('touchend', unlock, true);
+    document.addEventListener('touchcancel', unlock, true);
+    startPMDrag(e, true);
+  }, 380);
+  document.addEventListener('pointermove', move, true);
+  document.addEventListener('pointerup', up, true);
+  document.addEventListener('pointercancel', h.off, true);
+  document.addEventListener('contextmenu', menu, true);
+  window.addEventListener('scroll', h.off, true);
+}
+function pmHoldOff() { if (pmHold) { pmHold.off(); pmHold = null; } }
+let pmHintShown = false;
+
+function startPMDrag(e, armed) {
   if (S.mode !== 'edit' || e.button !== 0) return;
   const cell = e.target.closest('.ws-pmt [data-pm-col]');
   if (!cell) return;
   const table = cell.closest('table'), adding = table.classList.contains('pm-placing');
   if (!adding && !e.target.closest('.pm-edge')) return;
-  e.preventDefault();
+  if (!adding && !armed && e.pointerType && e.pointerType !== 'mouse') return pmHoldGate(e);
+  if (!armed) e.preventDefault();
   e.stopPropagation();
   const active = document.activeElement.closest('[data-e]');
   if (active && editStart) { commitField(active,false); active.blur(); }
