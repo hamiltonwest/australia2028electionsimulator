@@ -35,7 +35,7 @@ const parties = {
   natp:  {name:'Nationalist', full:'Nationalist Party of Australia', short:'NAT', color:'#2B5B84', wiki:'#2B5B84', icon:'natp', article:'Nationalist_Party_of_Australia', historical:true},
   prot:  {name:'Protectionist', full:'Protectionist Party', short:'PROT', color:'#E8A33D', wiki:'#E8A33D', icon:'', article:'Protectionist_Party', historical:true},
   ft:    {name:'Free Trade', full:'Free Trade Party', short:'FT', color:'#2E64C2', wiki:'#2E64C2', icon:'', article:'Free_Trade_Party', historical:true},
-  cwl:   {name:'Commonwealth Liberal', full:'Commonwealth Liberal Party', short:'CLP', color:'#4E6EB1', wiki:'#4E6EB1', icon:'', article:'Commonwealth_Liberal_Party', historical:true},
+  cwl:   {name:'Commonwealth Liberal', full:'Commonwealth Liberal Party', short:'CLP', color:'#4E6EB1', wiki:'#4E6EB1', icon:'cwl', article:'Commonwealth_Liberal_Party', historical:true},
   nlab:  {name:'National Labor', full:'National Labor Party', short:'NL', color:'#E84A5F', wiki:'#E84A5F', icon:'', article:'National_Labor_Party', historical:true},
   ffp:   {name:'Family First', full:'Family First Party', short:'FFP', color:'#2B8FD6', wiki:'#2B8FD6', icon:'', article:'Family_First_Party_(2021)'},
   hmp:   {name:'Legalise Cannabis', full:'Legalise Cannabis Australia', short:'LCA', color:'#7AB51D', wiki:'#7AB51D', icon:'', article:'Legalise_Cannabis_Australia'},
