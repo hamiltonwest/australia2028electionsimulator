@@ -166,7 +166,7 @@ const federal2025 = {
 
 /* 2026 Farrer by-election (9 May 2026): same figures as the main site's FARRER_BYE (assets/js/app.js). */
 const farrer2026 = {
-  byeVersion:2,
+  byeVersion:3,
   title:'2026 Farrer by-election', prev:'2025', next:'', date:'9 May 2026', seat:'Farrer', state:'NSW',
   registered:'124,447', turnout:'87.50', turnoutSwing:'-6.55',
   reason:'Resignation of Sussan Ley', classic:false,
@@ -177,7 +177,7 @@ const farrer2026 = {
     {name:'Brad Robertson', party:'nat', img:'File:Nationals Placeholder.png', votes:'9,896', pct:'9.8', prevPct:'0.0', swing:''}
   ],
   before:{name:'Sussan Ley', link:'Sussan_Ley', party:'lib', img:I('sussan-ley')}, after:{name:'David Farley', link:'David_Farley_(politician)', party:'onp'},
-  map:{customImage:'File:2026 Farrer by election SA2 vote map.svg', altImage:'File:Division of Farrer 2025.svg',
+  map:{visible:false, customImage:'File:2026 Farrer by election SA2 vote map.svg', altImage:'File:Division of Farrer 2025.svg',
     caption:'<a href="https://en.wikipedia.org/wiki/Choropleth_map">Choropleth map</a> showing the <a href="https://en.wikipedia.org/wiki/Two-candidate-preferred_vote">two-candidate preferred</a> margin per region',
     altCaption:'The <a href="https://en.wikipedia.org/wiki/Division_of_Farrer">division of Farrer</a> in New South Wales'},
   mapCaption:'Results by polling place'
@@ -186,13 +186,15 @@ const farrer2026 = {
 function upgradeFarrer(profile) {
   (profile.pages || []).forEach(pg => {
     const d = pg.data || {};
-    if (pg.type !== 'byelection' || d.byeVersion >= 2 || !/Farrer/.test(pg.title || '')) return;
+    if (pg.type !== 'byelection' || d.byeVersion >= 3 || !/Farrer/.test(pg.title || '')) return;
+    if (d.byeVersion === 2) { d.map = Object.assign(d.map || {}, {visible:false}); d.byeVersion = 3; return; }
     (d.candidates || []).forEach(c => { const f = farrer2026.candidates.find(x => x.name === c.name); if (!f) return; if (!c.img) c.img = f.img; else if (c.name === 'David Farley' && /david-farley/.test(c.img)) c.img = f.img; if (f.link && !c.link) c.link = f.link; });
     ['before', 'after'].forEach(k => { if (d[k] && d[k].name === farrer2026[k].name && !d[k].link) d[k].link = farrer2026[k].link; });
     d.map = d.map || {};
-    if (!d.map.customImage) Object.assign(d.map, farrer2026.map, {visible:d.map.visible});
+    if (!d.map.customImage) Object.assign(d.map, farrer2026.map);
+    d.map.visible = false;
     if (d.map.caption === 'Results by polling place') d.map.caption = farrer2026.map.caption;
-    d.byeVersion = 2;
+    d.byeVersion = 3;
   });
 }
 
