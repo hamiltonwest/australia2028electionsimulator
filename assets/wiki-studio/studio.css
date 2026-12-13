@@ -665,3 +665,8 @@ body.ws-full .ws-pm-scroll{max-height:calc(var(--vvh,100dvh) - 120px);overflow:a
 @media(max-width:767.98px){
   .ws-modal.ws-image-dialog{max-height:calc(var(--vvh,100dvh) - 24px)}
 }
+
+/* Seat cell: everything centred */
+.pmlist td.pm-seats{text-align:center}
+.pmlist td.pm-seats .pmbar{display:block;margin-left:auto;margin-right:auto}
+.pmlist td.pm-seats .pm-support{text-align:center;margin-left:auto;margin-right:auto}

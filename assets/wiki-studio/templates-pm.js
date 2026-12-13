@@ -26,6 +26,8 @@ const inkFor = c => {
   return 1.05 / (L + .05) >= (L + .05) / (.0152 + .05) ? '#fff' : '#202122';
 };
 WS.pmInkFor = inkFor;
+const SMALL = new Set(['a','an','and','as','at','but','by','for','in','nor','of','on','or','the','to','with','via']);
+const titleCase = t => String(t ?? '').replace(/[A-Za-z][A-Za-z’']*/g, (w, i) => (i > 0 && SMALL.has(w.toLowerCase())) ? w.toLowerCase() : w[0].toUpperCase() + w.slice(1));
 function seatBar(ctx, s, total = 150) {
   if (!s) return '';
   total = U.num(s.total) || total;          // House size at that election (75 in 1901 … 150 now)
@@ -42,7 +44,7 @@ function seatBar(ctx, s, total = 150) {
     if (support) {
       const id = 'support-' + U.uid();
       const partial = support.partial;
-      title = partial ? label + ': partial support (' + n + ' party seats)' : label + (support.kind === 'cs' ? ' confidence and supply: ' : ' support: ') + n;
+      title = partial ? label + ': Partial Support (' + n + ' Party Seats)' : label + (support.kind === 'cs' ? ' Confidence and Supply: ' : ' Support: ') + n;
       supporters.push(title);
       const pattern = partial
         ? `<circle cx="1.5" cy="1.5" r="1.05" fill="${fill}"/><circle cx="4.5" cy="4.5" r="1.05" fill="${fill}"/>`
@@ -73,7 +75,7 @@ function seatBar(ctx, s, total = 150) {
   const svg = `<svg class="pmbar" viewBox="0 0 150 50" role="img" aria-label="${gov} seats of ${total}, ${maj} for a majority${details ? ', ' + details : ''}">${rects}${txt}<path d="M0.5 43v4h${Math.max(1, gov * scale - 1)}v-4" fill="none" stroke="#202122" stroke-width="1.2"></path><line x1="${marker}" x2="${marker}" y1="8" y2="42" stroke="#202122" stroke-width="1"></line><path d="M${marker - 4} 2h8l-4 6z" fill="#202122"></path><text x="${marker + 7}" y="9" font-size="10" fill="#202122">majority</text></svg>`;
   const ch = U.num(s.chg);
   const chg = s.chg !== undefined && s.chg !== '' && ch != null ? `<span style="font-size:85%;color:${ch >= 0 ? '#14866d' : '#d33'}">${ch >= 0 ? '▲' : '▼'} ${Math.abs(ch)}</span><br>` : '';
-  return `${svg}${details ? `<div class="pm-support">${details}</div>` : ''}${chg}<span style="font-size:85%"><i>${esc(s.lab || (gov >= maj ? 'Majority' : 'Minority'))}</i></span>`;
+  return `${svg}${details ? `<div class="pm-support">${details}</div>` : ''}${chg}<span style="font-size:85%"><i>${esc(titleCase(s.lab || (gov >= maj ? 'Majority' : 'Minority')))}</i></span>`;
 }
 WS.pmSeatBar = seatBar;
 
@@ -186,12 +188,12 @@ function render(page, ctx) {
   });
   const ncols = 10 + (o.seats ? 1 : 0) + (o.deputy ? 4 : 0) + (o.monarch ? 1 : 0) + (o.ref ? 1 : 0);
   body += `<tr class="ws-edit-only"><td colspan="${ncols}" class="pm-addrow">${H.add(PREFIX, 'pmline', isP ? 'Premier' : 'Prime minister')}</td></tr>`;
-  const legend = o.seats && d.showLegend !== false ? `<details class="pm-legend"><summary>Seat bar key</summary><ul>
-    <li><span class="pm-sw" style="background:#1C4F9C"></span> Government party (a second colour beside it is its coalition partner)</li>
-    <li><span class="pm-sw pm-sw-support"></span> Parliamentary support, including confidence and supply</li>
-    <li><span class="pm-sw pm-sw-partial"></span> Partial support (some of that party’s members)</li>
-    <li><span class="pm-sw" style="background:#e0e0e0"></span> Opposition and other members</li>
-    <li><span class="pm-sw pm-sw-maj"></span> Majority marker: half the voting seats plus one (the House has grown from 75 to 150 seats)</li></ul></details>` : '';
+  const legend = o.seats && d.showLegend !== false ? `<details class="pm-legend"><summary>Seat Bar Key</summary><ul>
+    <li><span class="pm-sw" style="background:#1C4F9C"></span> Government Party (a Second Colour Beside It Is Its Coalition Partner)</li>
+    <li><span class="pm-sw pm-sw-support"></span> Parliamentary Support, Including Confidence and Supply</li>
+    <li><span class="pm-sw pm-sw-partial"></span> Partial Support (Some of That Party’s Members)</li>
+    <li><span class="pm-sw" style="background:#e0e0e0"></span> Opposition and Other Members</li>
+    <li><span class="pm-sw pm-sw-maj"></span> Majority Marker: Half the Voting Seats Plus One (the House Has Grown from 75 to 150 Seats)</li></ul></details>` : '';
   return tools(d, v, o, across) + `<div class="ws-pm-scroll pmlist${d.stickyHead ? ' pm-sticky-head' : ''}"><table class="wikitable ws-pmt" data-export="table"><tbody>${head}${body}</tbody></table></div>${legend}`;
 }
 function tools(d, v, o, across) {
