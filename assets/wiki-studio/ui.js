@@ -1429,6 +1429,7 @@ async function switchProfile(id) {
     window.WS_AU.upgradePMParties(p);
     window.WS_AU.upgradePMTidy(p);
     WS.upgradeOfficeholder(p);
+    window.WS_AU.upgradeFarrer(p);
   }
   S.profile = p; S.page = p.pages.find(x => x.id === p.activePageId) || p.pages[0];
   if (!S.page) { S.page = WS.pages.make(p, 'federal', 'standard', {irl:false}); p.pages.push(S.page); }

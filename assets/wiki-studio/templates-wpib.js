@@ -295,32 +295,42 @@ mod('byelection').render = function(page, ctx) {
     return (gi ? '<tr><td colspan="3"><hr></td></tr>' : '')
       + `<tr><td style="width:27%"></td>${cols.map(() => '<td style="width:36.5%"></td>').join('')}</tr>`
       + `<tr><td></td>${cols.map(i => i < 0 ? '<td></td>' : `<td class="wpic" style="border-bottom:6px solid ${esc(ctx.pcol(cs[i].party, cs[i].color))}"${H.L('data.candidates', i, 'x')}>${cs[i].img ? `<div class="portrait">${H.img(`data.candidates.${i}.img`, cs[i].img, {q:cs[i].name, alt:cs[i].name})}</div>` : `<div class="portrait ind"><span class="ws-img" data-img="data.candidates.${i}.img" data-ratio="portrait" data-q="${esc(cs[i].name)}"><span class="indtxt" style="color:${esc(ctx.pcol(cs[i].party, cs[i].color))}">${esc((ctx.party(cs[i].party) || {}).short || '')}</span></span></div>`}<div class="wpbar ws-edit-only" data-party="data.candidates.${i}" style="background:${esc(ctx.pcol(cs[i].party, cs[i].color))}"></div></td>`).join('')}</tr>`
-      + R_('Candidate', (c, cp, i) => `<span data-pol="${cp}">${i === 0 ? '<b>' : ''}${H.e(cp + '.name', c.name, {ph:'Name'})}${i === 0 ? '</b>' : ''}</span>`)
-      + R_('Party', (c, cp) => `<span data-party="${cp}"><a class="ws-wl">${H.e(cp + '.partyName', c.partyName || ctx.pname(c.party))}</a></span>`)
+      + R_('Candidate', (c, cp, i) => `<span data-pol="${cp}">${i === 0 ? '<b>' : ''}${c.link && !S_EDIT() ? wl(U.safeHTML(c.name), c.link) : H.e(cp + '.name', c.name, {ph:'Name'})}${i === 0 ? '</b>' : ''}</span>`)
+      + R_('Party', (c, cp) => `<span data-party="${cp}">${wl(H.e(cp + '.partyName', c.partyName || ctx.pname(c.party)), (ctx.party(c.party) || {}).article || ctx.pname(c.party))}</span>`)
       + R_(`${wl('Primary', 'Primary vote')}&nbsp;vote`, (c, cp, i) => B(i === 0, nf(cp + '.votes', c.votes)))
       + R_('Percentage', (c, cp, i) => B(i === 0, autoPct(d, c, cp, 'votes', 'pct', 1)) + lockBtn(c, cp))
       + R_('Swing', (c, cp, i) => autoSwing(pctOf(d, c, 'votes', 'pct'), U.num(c.prevPct), c, cp, 'swing', i === 0, 1))
       + `<tr class="ws-edit-only"><th><i style="font-weight:normal">Previous %</i></th>${cols.map(i => i < 0 ? '<td></td>' : `<td>${H.e(`data.candidates.${i}.prevPct`, cs[i].prevPct || '', {ph:'last %'})}</td>`).join('')}</tr>`
-      + (anyT ? R_(wl(tl[0], tl[1]), (c, cp) => c.finalist ? nf(cp + '.tcp', c.tcp) : '')
+      + (anyT ? R_(wl(tl[0], tl[1]), (c, cp, i) => c.finalist ? B(i === 0, nf(cp + '.tcp', c.tcp)) : '')
         + R_(`${wl(tl[0], tl[1])}&nbsp;%`, (c, cp, i) => c.finalist ? B(i === 0, f(cp + '.tcpPct', c.tcpPct, 'pct', {ph:'–'})) : '')
         + R_(`${wl(tl[0], tl[1])} swing`, (c, cp) => c.finalist ? autoSwing(U.num(c.tcpPct), U.num(c.prevTcp != null && c.prevTcp !== '' ? c.prevTcp : 0), c, cp, 'tcpSwing', false, 1) : '')
         + `<tr class="ws-edit-only"><th><i style="font-weight:normal">Previous ${tl[0]} %</i></th>${cols.map(i => i < 0 || !cs[i].finalist ? '<td></td>' : `<td>${H.e(`data.candidates.${i}.prevTcp`, cs[i].prevTcp || '', {ph:'0'})}</td>`).join('')}</tr>` : '');
   };
   const gs = []; for (let k = 0; k < cs.length; k += 2) gs.push(cs.slice(k, k + 2).map((_, j) => k + j));
-  const st = d.state, flag = st && WS_AU.states[st] ? `<span data-state="data">&nbsp;<img class="wflag" src="${esc(WS_AU.states[st].flag)}" alt="" width="23" height="12"></span>` : `<span class="ws-edit-only" data-state="data"> ⚑</span>`;
+  const st = d.state, flag = `<span class="ws-edit-only" data-state="data" title="Change state"> ⚑</span>`;
   const gainAuto = w.party && b.party ? (w.party === b.party ? `${ctx.pname(w.party)} hold` : `${ctx.pname(w.party)} gain from ${ctx.pname(b.party)}`) : '';
   let h = `<div class="ws-qf"><div class="seatbox"><table class="wpib" data-export="infobox"><caption>${H.e('title', page.title)}</caption><tbody>`;
+  h += `<tr><td colspan="2" class="wsub wflagrow"><img class="wflagtop" src="assets/img/flags/au.png" alt="" width="23" height="12"><hr></td></tr>`;
   h += `<tr><td colspan="2" class="wsub"><div class="wnav"><div>←&nbsp;${H.e('data.prev', d.prev, {ph:'prev'})}</div><div><b>${H.e('data.date', d.date, {ph:'date'})}</b></div><div><span class="wlk">${H.e('data.next', d.next || '', {html:d.next ? U.safeHTML(d.next) : '<i>Next</i>'})}</span>&nbsp;→</div></div></td></tr>`;
-  h += `<tr><th colspan="2" class="whdr"><hr><a class="ws-wl">Division of ${H.e('data.seat', d.seat)}</a> <span class="wnw">(${esc(ST_ABBR[st] || '')}${flag})</span> in the ${wl('House of Representatives', 'Australian House of Representatives')}</th></tr>`;
-  if (d.reason || S_EDIT()) h += `<tr><th class="wlab">Cause</th><td class="wdat">${H.e('data.reason', d.reason, {ph:'Vacancy reason'})}</td></tr>`;
+  h += `<tr><th colspan="2" class="whdr"><hr>${wl('Division of ' + H.e('data.seat', d.seat), 'Division_of_' + U.text(d.seat || '').replace(/ /g, '_'))} <span class="wnw">(${st && WS_AU.states[st] ? wl(esc(ST_ABBR[st] || st), WS_AU.states[st].name.replace(/ /g, '_')) : ''}${flag})</span> in the ${wl('House of Representatives', 'Australian House of Representatives')}</th></tr>`;
+  if (S_EDIT()) h += `<tr class="ws-edit-only"><th class="wlab">Cause</th><td class="wdat">${H.e('data.reason', d.reason, {ph:'Vacancy reason'})}</td></tr>`;
   h += `<tr><th class="wlab">Registered</th><td class="wdat">${nf('data.registered', d.registered)}</td></tr>`;
   h += `<tr class="ws-edit-only"><th class="wlab"><i style="font-weight:normal">Formal votes</i></th><td class="wdat">${f('data.formalVotes', d.formalVotes || '', 'int', {ph:'total, for auto %'})}</td></tr>`;
   h += `<tr><th class="wlab">Turnout</th><td class="wdat">${f('data.turnout', d.turnout, 'pct', {ph:'–'})}${d.turnoutSwing ? ` (${TRI(U.num(d.turnoutSwing) >= 0)}${H.e('data.turnoutSwing', d.turnoutSwing, {fmt:'int', html:Math.abs(U.num(d.turnoutSwing)).toFixed(2)})})` : `<span class="ws-edit-only"> ${H.e('data.turnoutSwing', '', {ph:'swing'})}</span>`}</td></tr>`;
   h += `<tr><td colspan="2" class="wfull"><table class="wpp"><tbody>${gs.map(grp).join('')}</tbody></table></td></tr>`;
   h += `<tr class="ws-edit-only"><td colspan="2" class="wfull">${H.add('data.candidates', 'bycand', 'Candidate')}<details class="ws-opts"><summary>⚙ Infobox options</summary><label><input type="checkbox" data-set-bool="data.rebalance"${d.rebalance !== false ? ' checked' : ''}> Rebalance others when one vote changes</label></details></td></tr>`;
-  h += WS.ElectionMapSlot('data.map', Object.assign({jurisdiction:d.seat, electionType:'by-election'}, d.map || {})).replace(/ib-c ib-map/, 'wfull ib-map').replace(/class="ib-c"/g, 'class="wfull"');
+  const mp = d.map || {};
+  if (mp.altImage && mp.visible !== false) {
+    const nm = 'wsw' + U.uid();
+    h += `<tr class="ws-map-row"><td colspan="2" class="wfull"><hr><div class="wsw">`
+      + `<div class="wsw-a">${H.img('data.map.customImage', mp.customImage, {ratio:'free', cls:'ws-map-img', alt:'Results map'})}</div>`
+      + `<div class="wsw-b">${H.img('data.map.altImage', mp.altImage, {ratio:'free', cls:'ws-map-img', alt:'Division map'})}</div>`
+      + `<label class="wsw-l"><input type="radio" name="${nm}" value="a" checked>${H.e('data.map.caption', mp.caption, {ph:'Map caption'})}</label>`
+      + `<label class="wsw-l wsw-blk"><input type="radio" name="${nm}" value="b">${H.e('data.map.altCaption', mp.altCaption, {ph:'Second map caption'})}</label>`
+      + `<label class="wsw-l wsw-blk"><input type="radio" name="${nm}" value="both">Show both</label></div></td></tr>`;
+  } else h += WS.ElectionMapSlot('data.map', Object.assign({jurisdiction:d.seat, electionType:'by-election'}, mp)).replace(/ib-c ib-map/, 'wfull ib-map').replace(/class="ib-c"/g, 'class="wfull"');
   const a = d.after || {};
-  h += `<tr><td colspan="2" class="wfull"><hr><table class="wpm" role="presentation"><tbody><tr><td class="wpml"><b>Member before election</b><br><p><span data-pol="data.before">${H.e('data.before.name', b.name, {ph:'Name'})}</span><br><span data-party="data.before">${H.e('data.before.partyName', b.partyName || ctx.pname(b.party))}</span></p></td><td class="wpmr"><b>Member after election</b><br><p><span data-pol="data.after">${H.e('data.after.name', a.name || w.name, {ph:'Name'})}</span><br><span data-party="data.after">${H.e('data.after.partyName', a.partyName || ctx.pname(a.party || w.party))}</span></p></td></tr></tbody></table></td></tr>`;
+  h += `<tr><td colspan="2" class="wfull"><hr><table class="wpm" role="presentation"><tbody><tr><td class="wpml"><b>MP before election</b><br><p><span data-pol="data.before">${b.link && !S_EDIT() ? wl(U.safeHTML(b.name), b.link) : H.e('data.before.name', b.name, {ph:'Name'})}</span><br><span data-party="data.before">${wl(H.e('data.before.partyName', b.partyName || ctx.pname(b.party)), (ctx.party(b.party) || {}).article || ctx.pname(b.party))}</span></p></td><td class="wpmr"><b>Elected MP</b> <br><p><span data-pol="data.after">${(a.link || (!a.name && w.link)) && !S_EDIT() ? wl(U.safeHTML(a.name || w.name), a.link || w.link) : H.e('data.after.name', a.name || w.name, {ph:'Name'})}</span><br><span data-party="data.after">${wl(H.e('data.after.partyName', a.partyName || ctx.pname(a.party || w.party)), (ctx.party(a.party || w.party) || {}).article || ctx.pname(a.party || w.party))}</span></p></td></tr></tbody></table></td></tr>`;
   if (d.showGain === true) h += `<tr><td colspan="2" class="wgain" style="background:${esc(ctx.pcol(w.party, w.color))}">${H.auto('data.gainOv', gainAuto, d.gainOv)}<button type="button" class="ws-mini ws-edit-only" data-toggle="data.showGain" style="color:#fff">Hide</button></td></tr>`;
   else h += `<tr class="ws-edit-only"><td colspan="2" class="wfull"><button type="button" class="ws-add" data-set-true="data.showGain">+ Hold / gain banner</button></td></tr>`;
   return h + '</tbody></table></div></div>';

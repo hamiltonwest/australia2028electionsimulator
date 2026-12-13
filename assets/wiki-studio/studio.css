@@ -706,3 +706,15 @@ body.ws-editing .ws-office .ib-obar{display:inline-block}
 .ws-office .ib-play{width:0;height:0;border-left:9px solid #202122;border-top:6px solid transparent;border-bottom:6px solid transparent}
 .ws-office .ib-dur{margin-left:auto;font-size:90%;color:#54595d}
 .ws-office .ib-ld{font-size:90%}
+
+/* By-election infobox: top flag row and map switcher (Template:Switcher) */
+.wpib .wflagrow{text-align:center}
+.wpib .wflagtop{border:1px solid #c8ccd1;vertical-align:middle}
+.wpib .wsw{text-align:center}
+.wpib .wsw-b{display:none}
+.wpib .wsw:has(input[value="b"]:checked) .wsw-a{display:none}
+.wpib .wsw:has(input[value="b"]:checked) .wsw-b,.wpib .wsw:has(input[value="both"]:checked) .wsw-b{display:block}
+.wpib .wsw .ws-map-img img,.wpib .wsw img{max-width:100%;height:auto}
+.wpib .wsw-l{display:inline-block;text-align:left;font-size:inherit;line-height:1.5}
+.wpib .wsw-blk{display:block}
+.wpib .wsw-l input{margin:0 .3em 0 0;vertical-align:middle}

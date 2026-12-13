@@ -166,18 +166,36 @@ const federal2025 = {
 
 /* 2026 Farrer by-election (9 May 2026): same figures as the main site's FARRER_BYE (assets/js/app.js). */
 const farrer2026 = {
+  byeVersion:2,
   title:'2026 Farrer by-election', prev:'2025', next:'', date:'9 May 2026', seat:'Farrer', state:'NSW',
   registered:'124,447', turnout:'87.50', turnoutSwing:'-6.55',
   reason:'Resignation of Sussan Ley', classic:false,
   candidates:[
-    {name:'David Farley', party:'onp', img:I('david-farley'), votes:'39,978', pct:'39.5', prevPct:'6.6', swing:'', tcp:'58,199', tcpPct:'57.5', tcpSwing:'', prevTcp:'0', finalist:true},
-    {name:'Michelle Milthorpe', party:'ind', img:'', votes:'28,410', pct:'28.1', prevPct:'20.0', swing:'', tcp:'42,941', tcpPct:'42.5', tcpSwing:'', prevTcp:'0', finalist:true},
-    {name:'Raissa Butkowski', party:'lib', img:'', votes:'12,550', pct:'12.4', prevPct:'43.4', swing:''},
-    {name:'Brad Robertson', party:'nat', img:'', votes:'9,896', pct:'9.8', prevPct:'0.0', swing:''}
+    {name:'David Farley', link:'David_Farley_(politician)', party:'onp', img:'File:David Farley (2026 Henty Field Days) (cropped).jpg', votes:'39,978', pct:'39.5', prevPct:'6.6', swing:'', tcp:'58,199', tcpPct:'57.5', tcpSwing:'', prevTcp:'0', finalist:true},
+    {name:'Michelle Milthorpe', party:'ind', img:'File:Michelle Milthorpe 2026.jpg', votes:'28,410', pct:'28.1', prevPct:'20.0', swing:'', tcp:'42,941', tcpPct:'42.5', tcpSwing:'', prevTcp:'0', finalist:true},
+    {name:'Raissa Butkowski', party:'lib', img:'File:Liberal Party of Australia placeholder portrait.svg', votes:'12,550', pct:'12.4', prevPct:'43.4', swing:''},
+    {name:'Brad Robertson', party:'nat', img:'File:Nationals Placeholder.png', votes:'9,896', pct:'9.8', prevPct:'0.0', swing:''}
   ],
-  before:{name:'Sussan Ley', party:'lib', img:I('sussan-ley')}, after:{name:'David Farley', party:'onp'},
+  before:{name:'Sussan Ley', link:'Sussan_Ley', party:'lib', img:I('sussan-ley')}, after:{name:'David Farley', link:'David_Farley_(politician)', party:'onp'},
+  map:{customImage:'File:2026 Farrer by election SA2 vote map.svg', altImage:'File:Division of Farrer 2025.svg',
+    caption:'<a href="https://en.wikipedia.org/wiki/Choropleth_map">Choropleth map</a> showing the <a href="https://en.wikipedia.org/wiki/Two-candidate-preferred_vote">two-candidate preferred</a> margin per region',
+    altCaption:'The <a href="https://en.wikipedia.org/wiki/Division_of_Farrer">division of Farrer</a> in New South Wales'},
   mapCaption:'Results by polling place'
 };
+/* Saved profiles: fill the article-matched details into an existing 2026 Farrer page without overwriting edits. */
+function upgradeFarrer(profile) {
+  (profile.pages || []).forEach(pg => {
+    const d = pg.data || {};
+    if (pg.type !== 'byelection' || d.byeVersion >= 2 || !/Farrer/.test(pg.title || '')) return;
+    (d.candidates || []).forEach(c => { const f = farrer2026.candidates.find(x => x.name === c.name); if (!f) return; if (!c.img) c.img = f.img; else if (c.name === 'David Farley' && /david-farley/.test(c.img)) c.img = f.img; if (f.link && !c.link) c.link = f.link; });
+    ['before', 'after'].forEach(k => { if (d[k] && d[k].name === farrer2026[k].name && !d[k].link) d[k].link = farrer2026[k].link; });
+    d.map = d.map || {};
+    if (!d.map.customImage) Object.assign(d.map, farrer2026.map, {visible:d.map.visible});
+    if (d.map.caption === 'Results by polling place') d.map.caption = farrer2026.map.caption;
+    d.byeVersion = 2;
+  });
+}
+
 
 const countryIRL = {
  "longName": "Commonwealth of Australia",
@@ -784,5 +802,5 @@ function upgradePMTidy(profile) {
     d.tidyVersion = 1;
   }
 }
-window.WS_AU = { version:1, upgradePMSeats, upgradePMDeputies, upgradePMParties, upgradePMTidy, pic:I, countryIRL, pmLines, pendulum2025, parties, states, monarchs, pmList, baseline, presets:{federal2025, farrer2026} };
+window.WS_AU = { version:1, upgradeFarrer, upgradePMSeats, upgradePMDeputies, upgradePMParties, upgradePMTidy, pic:I, countryIRL, pmLines, pendulum2025, parties, states, monarchs, pmList, baseline, presets:{federal2025, farrer2026} };
 })();

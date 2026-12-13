@@ -34,7 +34,7 @@ H.stubBox = (ctx, k, col) => { const s = ctx.picon(k); return s ? `<span class="
 H.add = (path, tpl, label, extra = '') => `<button type="button" class="ws-add ws-edit-only" data-add="${path}" data-tpl="${tpl}"${extra}>+ ${esc(label)}</button>`;
 H.L = (path, i, axis = 'y') => ` data-list="${path}" data-idx="${i}" data-axis="${axis}"`;
 H.menu = (kind, path) => `<button type="button" class="ws-menu ws-edit-only" data-menu="${kind}" data-path="${path}" aria-label="Row actions">⋯</button>`;
-H.wl = (txt, art) => `<a href="https://en.wikipedia.org/wiki/${encodeURIComponent(String(art || U.text(txt)).replace(/ /g, '_'))}" class="ws-wl" tabindex="-1">${txt}</a>`;
+H.wl = (txt, art) => { let a = String(art || U.text(txt)).replace(/ /g, '_'); try { a = decodeURIComponent(a); } catch (e) {} return `<a href="https://en.wikipedia.org/wiki/${encodeURIComponent(a).replace(/%23/g, '#')}" class="ws-wl" tabindex="-1">${txt}</a>`; };
 H.tri = up => `<svg class="ws-tri" width="11" height="11" viewBox="0 0 11 11" aria-label="${up ? 'Increase' : 'Decrease'}"><path d="${up ? 'M5.5 1 10.6 10H.4z' : 'M5.5 10 10.6 1H.4z'}" fill="${up ? '#00a000' : '#d00'}"/></svg>`;
 H.steady = `<svg class="ws-tri" width="11" height="11" viewBox="0 0 11 11" aria-label="Steady"><rect x="0" y="4" width="11" height="3" fill="#1e90ff"/></svg>`;
 H.fmt = {
@@ -249,7 +249,7 @@ R('AU', 'byelection', {
   create(ctx, o) {
     if (o.variant === 'super') return {title:'2028 Australian by-elections', lead:'A series of <b>by-elections</b> were held on the same day ("Super Saturday").', data:{prev:'', next:'', date:'', contests:[WS.tplNew.contest(), WS.tplNew.contest()], map:{visible:false, caption:''}}};
     const f = o.irl ? U.clone(ctx.data.presets.farrer2026) : null;
-    if (f) return {title:f.title, lead:'The <b>2026 Farrer by-election</b> was held on 9 May 2026 to elect the member for Farrer in the House of Representatives, following the resignation of former Liberal leader Sussan Ley. One Nation’s David Farley won the seat, the party’s first House seat won at an election.', data:Object.assign(f, {map:{visible:true, customImage:'', caption:f.mapCaption}})};
+    if (f) return {title:f.title, lead:'The <b>2026 Farrer by-election</b> was held on 9 May 2026 to elect the member for Farrer in the House of Representatives, following the resignation of former Liberal leader Sussan Ley. One Nation’s David Farley won the seat, the party’s first House seat won at an election.', data:Object.assign(f, {map:Object.assign({visible:true}, f.map || {customImage:'', caption:f.mapCaption})})};
     return {title:'2027 Division by-election', lead:'A <b>by-election</b> was held to elect the member for the Division.', data:{prev:'2025', next:'', date:'', seat:'Seat', state:'NSW', registered:'', turnout:'', turnoutSwing:'', reason:'Resignation of the sitting member', candidates:[{name:'Candidate A', party:'alp', img:'', votes:'', pct:'', swing:'', tcp:'', tcpPct:'', tcpSwing:'', finalist:true}, {name:'Candidate B', party:'lib', img:'', votes:'', pct:'', swing:'', tcp:'', tcpPct:'', tcpSwing:'', finalist:true}], before:{name:'', party:'lib'}, after:{name:'', party:'alp'}, map:{visible:true, customImage:'', caption:'Results by polling place'}}};
   },
   render(page, ctx) {
