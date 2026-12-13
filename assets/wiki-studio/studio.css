@@ -670,3 +670,8 @@ body.ws-full .ws-pm-scroll{max-height:calc(var(--vvh,100dvh) - 120px);overflow:a
 .pmlist td.pm-seats{text-align:center}
 .pmlist td.pm-seats .pmbar{display:block;margin-left:auto;margin-right:auto}
 .pmlist td.pm-seats .pm-support{text-align:center;margin-left:auto;margin-right:auto}
+
+/* Party column: wide enough that the name and its stub icon share a line */
+.ws-pmt .pm-party,.pmlist td.pm-party{min-width:10.5em}
+.pmlist td.pm-party .pm-main{white-space:nowrap}
+.pmlist td.pm-party .pm-main>span[style*="font-size"]{display:inline-block;white-space:normal;max-width:100%}
