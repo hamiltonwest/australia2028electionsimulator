@@ -550,7 +550,7 @@ const assignments = {
   'Hughes III':[['cook',partyDeputy,'natp']], 'Hughes IV':[['cook',partyDeputy,'natp']],
   'Hughes V':[['cook',partyDeputy,'natp'],['bruce']],
   'Bruce I':[['page',informal]], 'Bruce II':[['page',informal]], 'Bruce III':[['page',informal]],
-  Scullin:[['theodore']], 'Lyons I':[['latham']], 'Lyons II':[['menzies',senior]],
+  Scullin:[['theodore']], 'Lyons I':[['latham']], 'Lyons II':[['page',informal]],
   'Lyons III':[['page',informal]], 'Lyons IV':[['page',informal]],
   Page:[['hughesUAP',senior]], 'Menzies I':[['hughesUAP',senior]],
   'Menzies II':[['cameron',informal]], 'Menzies III':[['fadden',informal]],
@@ -654,23 +654,44 @@ function applyPartyNotes(line, original) {
     if (other) cell.partner = other;
   }
   update(line.party,original.party,partner);
-  update(line.depParty,original.depParty,partner ? pm : null);
+  // The 1934 election spans Lyons II (outside support) and Lyons III
+  // (formal coalition). Show Page across the block and date his entry.
+  // https://en.wikipedia.org/wiki/Third_Lyons_ministry
+  if (ministry === 'Lyons II' && line.depParty?.party === 'cp' && !line.depParty.note) {
+    line.depParty.partner = 'uap';
+    line.depParty.note = 'with ' + partyLink('uap') + '<br>from 9 November 1934';
+  } else {
+    update(line.depParty,original.depParty,partner ? pm : null);
+  }
 }
 for (const line of pmLines) {
   const original = copyDeputyRow({party:line.party,depParty:line.depParty});
   originalParties.set(partyRowKey(line),original);
   applyPartyNotes(line,original);
 }
+// Replace only the previous preset. A custom deputy, image, party or
+// vacancy must survive opening an existing profile.
+const lyons1934 = pmLines.find(l => l.ministry.includes('Second_Lyons_Ministry'));
+const oldLyonsKeys = new Set(['','supported by ' + support['Lyons II']].map(note => {
+  const previous = earlyDeputy(lyons1934,['menzies',senior]);
+  previous.depParty.note = note;
+  return deputyKey(previous);
+}));
 function upgradePMParties(profile) {
   for (const page of profile.pages) {
     const d = page.data;
-    if (page.type !== 'pmlist' || d.partyNotesVersion || !d.lines) continue;
+    if (page.type !== 'pmlist' || d.partyNotesVersion >= 2 || !d.lines) continue;
     for (const line of d.lines) {
+      if (line.party?.party === 'uap' && oldLyonsKeys.has(deputyKey(line))) {
+        line.dep = copyDeputyRow(lyons1934.dep);
+        line.depParty = copyDeputyRow(lyons1934.depParty);
+      }
+      if (d.partyNotesVersion) continue;
       const original = originalParties.get(partyRowKey(line));
       if (original) applyPartyNotes(line,original);
     }
     if (page.lead) page.lead = page.lead.replace('Before 10 January 1968, the deputy column identifies party deputies, unofficial deputies or senior ministers. John McEwen was the first official deputy prime minister.', 'John McEwen became the first official deputy prime minister on 10 January 1968.');
-    d.partyNotesVersion = 1;
+    d.partyNotesVersion = 2;
   }
 }
 /* 2025 two-party pendulum: [division, state, 2025 winner (A Labor, C Coalition, X crossbench), Labor 2025 TPP share].

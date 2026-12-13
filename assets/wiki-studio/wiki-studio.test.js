@@ -227,3 +227,35 @@ test('Monarch portraits are local and skip Victoria and Edward VIII', () => {
     if (src) assert.ok(fs.existsSync(path.join(ROOT,src)),src);
   }
 });
+
+test('Country leaders serve as deputies for early coalition election blocks', () => {
+  const expected = {
+    'Bruce I':'Earle Page', 'Bruce II':'Earle Page', 'Bruce III':'Earle Page',
+    'Lyons II':'Earle Page', 'Lyons III':'Earle Page', 'Lyons IV':'Earle Page',
+    'Menzies II':'Archie Cameron', 'Menzies III':'Arthur Fadden',
+    'Menzies IV':'Arthur Fadden', 'Menzies V':'Arthur Fadden', 'Menzies VI':'Arthur Fadden',
+    'Menzies VII':'Arthur Fadden,John McEwen', 'Menzies VIII':'John McEwen',
+    'Menzies IX':'John McEwen', 'Menzies X':'John McEwen', 'Holt I':'John McEwen', 'Holt II':'John McEwen'
+  };
+  for (const [ministry,names] of Object.entries(expected)) {
+    const rows = AU.pmLines.filter(l => l.ministry.replace(/<[^>]+>/g,'').trim() === ministry);
+    assert.equal([...new Set(rows.map(l => l.dep.name))].join(','),names,ministry);
+    assert.ok(rows.every(l => l.depParty.party === 'cp'),ministry);
+  }
+  const row = AU.pmLines.find(l => l.election.includes('1934'));
+  assert.match(row.depParty.note,/9 November 1934/);
+  assert.match(row.party.note,/supported by/);
+});
+
+test('Saved 1934 preset upgrades to Page without replacing a custom deputy', () => {
+  const row = structuredClone(AU.pmLines.find(l => l.election.includes('1934')));
+  row.dep = {...AU.pmLines.find(l => l.dep?.name === 'Robert Menzies').dep,role:'Second-ranked minister'};
+  row.depParty = {party:'uap',note:row.party.note};
+  const custom = structuredClone(row);
+  custom.dep.img = 'idb:my-portrait';
+  const data = {lines:[row,custom],partyNotesVersion:1};
+  AU.upgradePMParties({pages:[{type:'pmlist',data}]});
+  assert.equal(row.dep.name,'Earle Page');
+  assert.equal(row.depParty.party,'cp');
+  assert.equal(custom.dep.img,'idb:my-portrait');
+});
