@@ -165,7 +165,7 @@ function setMode(m) {
   S.mode = m;
   document.body.classList.toggle('ws-editing', m === 'edit');
   document.body.classList.toggle('ws-reading', m !== 'edit');
-  $$('.vtabs-r [data-mode]').forEach(b => b.classList.toggle('sel', b.dataset.mode === m));
+  $$('.vtabs-r [data-mode],.ws-sidetab [data-mode]').forEach(b => b.classList.toggle('sel', b.dataset.mode === m));
   $('#ws-thumb').hidden = !(m === 'edit' && U.isMobile());
   if (m !== 'edit') S.sel = null;
   if (m === 'edit' && WS.seatModel && S.page.type === 'federal' && WS.modelOK && WS.modelOK(S.page).ok) WS.seatModel.load().catch(() => {});
@@ -1623,6 +1623,13 @@ function wire() {
   $('#ws-undo').onclick = undo; $('#ws-redo').onclick = redo; $('#ws-t-undo').onclick = undo; $('#ws-t-redo').onclick = redo;
   $('#ws-t-add').onclick = e => addMenu(e.currentTarget);
   $('#ws-thumb-x').onclick = () => { const t = $('#ws-thumb'); t.classList.toggle('collapsed'); $('#ws-thumb-x').textContent = t.classList.contains('collapsed') ? '▴' : '▾'; };
+  // pop-out side tab: opens from the right edge, closes after an action or a tap elsewhere
+  { const tab = $('#ws-sidetab'), head = $('#ws-sidetab-h');
+    const setOpen = o => { tab.classList.toggle('open', o); head.setAttribute('aria-expanded', o); };
+    head.addEventListener('click', () => setOpen(!tab.classList.contains('open')));
+    tab.addEventListener('click', e => { if (e.target.closest('.ws-sidetab-p button')) setTimeout(() => setOpen(false), 0); });
+    document.addEventListener('pointerdown', e => { if (tab.classList.contains('open') && !e.target.closest('#ws-sidetab')) setOpen(false); }, true);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); }); }
   document.addEventListener('click', e => { const m = e.target.closest('[data-mode]'); if (m && !m.closest('#ws-article')) { setMode(m.dataset.mode); if (m.dataset.mode === 'read') toast('Read mode — clean screenshot view', 1600); } const a = e.target.closest('[data-act]'); if (a) { if (a.dataset.act === 'import') openGrab(); else exportDialog(); } });
   $('#ws-variant').onchange = e => { const v = e.target.value; commit(pg => { pg.variant = v; if (pg.type === 'byelection' && v === 'super' && !pg.data.contests) pg.data.contests = [WS.tplNew.contest(), WS.tplNew.contest()]; if (pg.type === 'byelection' && v !== 'super' && !pg.data.candidates) Object.assign(pg.data, WS.registry.get('AU', 'byelection').create(ctx(), {variant:v}).data); if (pg.type === 'pmlist' && v === 'premier' && !pg.data.state) pg.data.state = 'NSW'; }); };
   $('#ws-grab-form').onsubmit = e => { e.preventDefault(); grabSearch(); };

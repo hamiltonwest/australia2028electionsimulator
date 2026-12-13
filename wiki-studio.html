@@ -11,8 +11,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23fff' stroke='%23202122' stroke-width='2'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='17' text-anchor='middle' fill='%23202122'%3EW%3C/text%3E%3C/svg%3E">
 <!-- Hidden Wiki Studio: a standalone page. It loads none of the main site's CSS/JS (site.css, chrome.js)
      and is not linked from any page, sitemap or navigation. All storage is in its own IndexedDB database. -->
-<link rel="stylesheet" href="assets/wiki-studio/studio.css?v=20261214r">
-<link rel="stylesheet" href="assets/wiki-studio/wpib.css?v=20261214r">
+<link rel="stylesheet" href="assets/wiki-studio/studio.css?v=20261214s">
+<link rel="stylesheet" href="assets/wiki-studio/wpib.css?v=20261214s">
 </head>
 <body class="ws-body ws-reading">
 <noscript><p style="padding:2em;font-family:sans-serif">This page needs JavaScript.</p></noscript>
@@ -65,6 +65,16 @@
       <footer class="vfoot"><div id="ws-foot-edit">This page was last edited on <span id="ws-foot-date"></span>.</div><div>Text is available under the Creative Commons Attribution-ShareAlike 4.0 License; additional terms may apply.</div></footer>
     </main>
   </div>
+  <!-- pop-out side tab: Read / Edit / Import / Export reachable from anywhere on the page -->
+  <aside class="ws-sidetab" id="ws-sidetab" aria-label="Page actions">
+    <button type="button" class="ws-sidetab-h" id="ws-sidetab-h" aria-expanded="false" aria-controls="ws-sidetab-p" title="Read, Edit, Import, Export"><span aria-hidden="true">‹</span><span class="ws-sidetab-l">Menu</span></button>
+    <div class="ws-sidetab-p" id="ws-sidetab-p">
+      <button type="button" data-mode="read">Read</button>
+      <button type="button" data-mode="edit">Edit</button>
+      <button type="button" data-act="import">Import</button>
+      <button type="button" data-act="export">Export</button>
+    </div>
+  </aside>
   <!-- mobile thumb bar (edit mode) -->
   <div class="ws-thumb" id="ws-thumb" hidden>
     <button type="button" data-mode="read">Preview</button>
@@ -79,17 +89,17 @@
   <div id="ws-layer"></div>
 </div>
 <div id="ws-boot" class="ws-boot">Loading…</div>
-<script src="assets/wiki-studio/australia-irl-data.js?v=20261214r"></script>
-<script src="assets/wiki-studio/us-data.js?v=20261214r"></script>
-<script src="assets/wiki-studio/us-elections.js?v=20261214r"></script>
-<script src="assets/wiki-studio/studio-core.js?v=20261214r"></script>
-<script src="assets/wiki-studio/templates.js?v=20261214r"></script>
-<script src="assets/wiki-studio/templates-wpib.js?v=20261214r"></script>
-<script src="assets/wiki-studio/templates-pm.js?v=20261214r"></script>
-<script src="assets/wiki-studio/us-map.js?v=20261214r"></script>
-<script src="assets/wiki-studio/templates-us.js?v=20261214r"></script>
-<script src="assets/wiki-studio/seat-model.js?v=20261214r"></script>
-<script src="assets/wiki-studio/export.js?v=20261214r"></script>
-<script src="assets/wiki-studio/ui.js?v=20261214r"></script>
+<script src="assets/wiki-studio/australia-irl-data.js?v=20261214s"></script>
+<script src="assets/wiki-studio/us-data.js?v=20261214s"></script>
+<script src="assets/wiki-studio/us-elections.js?v=20261214s"></script>
+<script src="assets/wiki-studio/studio-core.js?v=20261214s"></script>
+<script src="assets/wiki-studio/templates.js?v=20261214s"></script>
+<script src="assets/wiki-studio/templates-wpib.js?v=20261214s"></script>
+<script src="assets/wiki-studio/templates-pm.js?v=20261214s"></script>
+<script src="assets/wiki-studio/us-map.js?v=20261214s"></script>
+<script src="assets/wiki-studio/templates-us.js?v=20261214s"></script>
+<script src="assets/wiki-studio/seat-model.js?v=20261214s"></script>
+<script src="assets/wiki-studio/export.js?v=20261214s"></script>
+<script src="assets/wiki-studio/ui.js?v=20261214s"></script>
 </body>
 </html>
