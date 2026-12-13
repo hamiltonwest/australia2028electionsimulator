@@ -54,7 +54,8 @@ const arrOf = path => { const k = path.lastIndexOf('.'); return {arr:path.slice(
 /* =================== rendering =================== */
 function renderNav() {
   const groups = {}; const order = ['Country Infoboxes', 'Federal Elections', 'By-Elections', 'State Elections', 'PM / DPM Lists', 'Officeholders', 'Legislatures', 'Custom & Imported'];
-  S.profile.pages.forEach((p, i) => { const m = mod(p); if (!m) return; (groups[m.group] = groups[m.group] || []).push([p, i]); });
+  const hidden = ['State Elections', 'Legislatures']; // hidden for now; pages stay in the profile
+  S.profile.pages.forEach((p, i) => { const m = mod(p); if (!m || hidden.includes(m.group)) return; (groups[m.group] = groups[m.group] || []).push([p, i]); });
   $('#ws-nav').innerHTML = order.filter(g => groups[g]).map(g => `<div class="vside-g">${esc(g)}</div>` + groups[g].map(([p, i]) => `<a href="#" data-page="${p.id}" class="${p.id === S.page.id ? 'cur' : ''}">${esc(U.text(p.title) || 'Untitled')}</a>`).join('')).join('');
   $('#ws-side-prof').textContent = S.profile.name;
 }
@@ -1472,7 +1473,7 @@ function deleteProfile() {
 
 /* =================== pages =================== */
 function newPageDialog() {
-  const mods = WS.registry.list(S.profile.country);
+  const mods = WS.registry.list(S.profile.country).filter(m => !['State Elections', 'Legislatures'].includes(m.group));
   const w = el('div');
   w.innerHTML = `<label>Template<select class="ws-in" data-m>${mods.map(m => `<option value="${m.type}">${esc(m.icon || '')} ${esc(m.label)}</option>`).join('')}</select></label><label>Variant<select class="ws-in" data-v></select></label><label data-stw>State / territory<select class="ws-in" data-st>${Object.entries(WS_AU.states).map(([k, s]) => `<option value="${k}">${esc(s.name)}</option>`).join('')}</select></label><div class="ws-row"><label><input type="radio" name="wsnpg" value="irl" checked> IRL preset where available</label><label><input type="radio" name="wsnpg" value="blank"> Blank</label></div><div class="ws-row" style="justify-content:flex-end"><button type="button" class="ws-btn ws-primary" data-ok>Create page</button></div>`;
   modal('New page', w, {small:true});

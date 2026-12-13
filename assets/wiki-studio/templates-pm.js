@@ -88,10 +88,22 @@ function constituencies(path, person, flags) {
     return H.e(base + '.cons', seat.cons, {ph:'MP for …'}) + flag;
   }).join('<br>');
 }
+// Stub icons for every party named in a note ("with X", "supported by some Y", ...), in reading order.
+function noteBadges(ctx, note, partner) {
+  const text = U.text(String(note || '').replace(/<br\s*\/?>/gi, ' ')); if (!text) return '';
+  const all = WS.parties.all(ctx.profile), found = [];
+  let rest = text;
+  Object.keys(all).filter(k => !['ind', 'oth'].includes(k) && all[k].name && ctx.picon(k)).sort((a, b) => all[b].name.length - all[a].name.length).forEach(k => {
+    const re = new RegExp('(^|[^A-Za-z])' + all[k].name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(s|ists)?(?![A-Za-z])', 'i');
+    const m = re.exec(rest); if (!m) return;
+    found.push([m.index, k]); rest = rest.slice(0, m.index) + ' '.repeat(m[0].length) + rest.slice(m.index + m[0].length);
+  });
+  if (partner && !found.some(f => f[1] === partner) && new RegExp('^with ' + ctx.pname(partner) + '\\b').test(text)) found.push([0, partner]);
+  return found.sort((a, b) => a[0] - b[0]).map(f => icon(ctx, f[1])).join('');
+}
 function partyNote(ctx, path, party, icons) {
   if (!party?.note && !S_EDIT()) return '';
-  const partner = party?.partner;
-  const badge = icons && partner && U.text(party.note || '') === 'with ' + ctx.pname(partner) ? icon(ctx, partner) : '';
+  const badge = icons ? noteBadges(ctx, party?.note, party?.partner) : '';
   return `<br><span style="font-size:85%">${H.e(path + '.note', party?.note || '', {ph:'with …'})}${badge}</span>`;
 }
 
