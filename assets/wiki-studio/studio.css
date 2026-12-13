@@ -641,7 +641,7 @@ body.ws-editing .pm-edge.pm-off{background:repeating-linear-gradient(90deg,#9aa3
 .pm-legend li{display:flex;align-items:center;gap:8px;padding:2px 0}
 .pm-sw{flex:none;width:28px;height:12px;border:1px solid #72777d;box-sizing:border-box}
 .pm-sw-support{background:repeating-linear-gradient(135deg,#72777d 0 2px,#fff 2px 5px)}
-.pm-sw-partial{background:radial-gradient(circle,#72777d 1.2px,transparent 1.6px) 0 0/5px 5px,#fff}
+.pm-sw-partial{background:radial-gradient(circle,#72777d 1.05px,transparent 1.4px) 0 0/6px 6px,radial-gradient(circle,#72777d 1.05px,transparent 1.4px) 3px 3px/6px 6px,#e6e7e8;border-style:dashed}
 .pm-sw-maj{border:0;border-left:2px solid #202122;width:6px;height:14px}
 
 /* sticky table header */

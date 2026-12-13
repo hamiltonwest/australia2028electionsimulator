@@ -45,12 +45,15 @@ function seatBar(ctx, s, total = 150) {
       title = partial ? label + ': partial support (' + n + ' party seats)' : label + (support.kind === 'cs' ? ' confidence and supply: ' : ' support: ') + n;
       supporters.push(title);
       const pattern = partial
-        ? `<circle cx="2" cy="2" r="1.5" fill="${fill}"/>`
+        ? `<circle cx="1.5" cy="1.5" r="1.05" fill="${fill}"/><circle cx="4.5" cy="4.5" r="1.05" fill="${fill}"/>`
         : `<path d="M-1 1l2-2M0 5l5-5M4 6l2-2" stroke="${fill}" stroke-width="2.5"/>`;
-      rects += `<defs><pattern id="${id}" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0h5v5H0z" fill="white"/>${pattern}</pattern></defs>`;
+      const bg = partial ? `<path d="M0 0h6v6H0z" fill="white"/><path d="M0 0h6v6H0z" fill="${fill}" fill-opacity=".2"/>` : '<path d="M0 0h5v5H0z" fill="white"/>';
+      const size = partial ? 6 : 5;
+      rects += `<defs><pattern id="${id}" width="${size}" height="${size}" patternUnits="userSpaceOnUse">${bg}${pattern}</pattern></defs>`;
       fill = `url(#${id})`;
     }
     rects += `<rect x="${x}" y="16" width="${width}" height="24" fill="${fill}"><title>${esc(title)}</title></rect>`;
+    if (support?.partial) rects += `<rect x="${x + .5}" y="16.5" width="${Math.max(0, width - 1)}" height="23" fill="none" stroke="${esc(color)}" stroke-width="1" stroke-dasharray="2.5 1.5"/>`;
     if (width >= 12) {
       const ink = support ? '#202122' : inkFor(color);
       txt += `<text x="${x + width/2}" y="32" font-size="${width < 16 ? 9 : 11}" text-anchor="middle" fill="${ink}"${support ? ' stroke="white" stroke-width="3" paint-order="stroke"' : ''}>${support?.partial ? '?' : n}</text>`;
