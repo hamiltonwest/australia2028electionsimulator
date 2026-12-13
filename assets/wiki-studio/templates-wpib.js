@@ -103,8 +103,8 @@ function ptab(ctx, d, rows, n, cls, o = {}) {
   }).join('');
   return `<tr class="${cls}"><td colspan="2" class="wfull"><table class="wpp"><tbody>${body}</tbody></table></td></tr>`;
 }
-const optBox = (d, items) => `<details class="ws-opts"><summary>⚙ Infobox options</summary>${items.map(([path, on, label]) => `<label><input type="checkbox" data-set-bool="${path}"${on ? ' checked' : ''}> ${label}</label>`).join('')}${d.perRowDesk !== undefined || true ? `<label>Columns on desktop <select data-set="data.perRowDesk">${[2,3,4].map(n => `<option${n === (d.perRowDesk || 3) ? ' selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}</details>`;
-const gridTools = (tpl, d, federal) => `<tr class="ws-edit-only"><td colspan="2" class="wfull"><div class="ws-tools">${H.add('data.candidates', tpl, 'Candidate column')} ${H.add('data.customRows', 'customRow', 'Custom row')}${optBox(d, [federal ? ['data.seatModel', d.seatModel !== false, 'Seats follow the vote (sandbox model)'] : ['data.seatModel', d.seatModel !== false, 'Seats follow the vote (estimate)'], ['data.autoOrder', d.autoOrder !== false, 'Order columns by seats won'], ['data.rebalance', d.rebalance !== false, 'Rebalance others when one vote changes']])}</div></td></tr>`;
+const optBox = (d, items, note) => `<details class="ws-opts"><summary>⚙ Infobox options</summary>${note ? `<label class="ws-opts-note">${U.esc(note)}</label>` : ''}${items.map(([path, on, label]) => `<label><input type="checkbox" data-set-bool="${path}"${on ? ' checked' : ''}> ${label}</label>`).join('')}${d.perRowDesk !== undefined || true ? `<label>Columns on desktop <select data-set="data.perRowDesk">${[2,3,4].map(n => `<option${n === (d.perRowDesk || 3) ? ' selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}</details>`;
+const gridTools = (tpl, d, federal, note) => `<tr class="ws-edit-only"><td colspan="2" class="wfull"><div class="ws-tools">${H.add('data.candidates', tpl, 'Candidate column')} ${H.add('data.customRows', 'customRow', 'Custom row')}${optBox(d, [...(federal ? [['data.seatModel', d.seatModel !== false, 'Seats follow the vote (sandbox model)']] : []), ['data.autoOrder', d.autoOrder !== false, 'Order columns by seats won'], ['data.rebalance', d.rebalance !== false, 'Rebalance others when one vote changes']], note)}</div></td></tr>`;
 
 /* the winner (bold figures): most seats, or first column */
 const winnerOf = (d, key) => { let w = 0, best = -1; (d.candidates || []).forEach((c, i) => { const n = U.num(c[key]); if (n != null && n > best) { best = n; w = i; } }); return d.candidates && d.candidates[w]; };
@@ -226,7 +226,8 @@ mod('federal').render = function(page, ctx) {
   let h = `<div class="ws-qf"><table class="wpib" data-export="infobox"><caption>${H.e('title', page.title)}</caption><tbody>`;
   h += head(page, d, {scopeAuto, edit:S_EDIT(), prevArticle:y => /^\d{4}$/.test(U.text(y).trim()) ? `${U.text(y).trim()} Australian federal election` : y});
   h += ptab(ctx, d, rows, 2, 'wg2', {coalition:coal}) + ptab(ctx, d, rows, Math.max(2, Math.min(4, d.perRowDesk || 3)), 'wg3', {coalition:coal});
-  h += gridTools('candidate', d, true);
+  const mo = WS.modelOK ? WS.modelOK(page) : {ok:true};
+  h += gridTools('candidate', d, mo.ok, mo.ok ? '' : mo.why);
   if (v === 'hung') h += `<tr><td colspan="2" class="wfull"><b>${H.e('data.hungNote', d.hungNote || 'Hung parliament')}</b></td></tr>`;
   h += seatBarRow(ctx, d, segsOf(ctx, d, key, coal), isS ? sen : house, isS ? majority(sen) : majority(house), isS ? 'Senate' : 'House of Representatives');
   h += isS ? WS.ElectionMapSlot('data.map', Object.assign({jurisdiction:'Australia', electionType:'senate'}, d.map || {})).replace(/ib-c ib-map/, 'wfull ib-map').replace(/class="ib-c"/g, 'class="wfull"') : chamberRow(ctx, d, house, coal, 'House of Representatives');
@@ -273,7 +274,7 @@ mod('state').render = function(page, ctx) {
   let h = `<div class="ws-qf"><table class="wpib" data-export="infobox"><caption>${H.e('title', page.title)}</caption><tbody>`;
   h += head(page, d, {scopeAuto, flagHTML:flag, edit:S_EDIT()});
   h += ptab(ctx, d, rows, 2, 'wg2') + ptab(ctx, d, rows, Math.max(2, Math.min(4, d.perRowDesk || 3)), 'wg3');
-  h += gridTools('candidate', d);
+  h += gridTools('candidate', d, false, 'Seats are not modelled for state elections; votes, swings and rebalancing still work');
   h += seatBarRow(ctx, d, segsOf(ctx, d, 'seatsWon'), lower, majority(lower), s.lower.name);
   h += chamberRow(ctx, d, lower, false, s.lower.name);
   h += wpm(ctx, d, s.title, s.title + ' after election');
@@ -373,7 +374,7 @@ mod('byelection').render = function(page, ctx) {
       });
     }
     if (key === tk && pg.type === 'federal' && d.seatModel !== false && W.modelSeats) { const n = U.num(cs[i][tk]); if (n != null) { const la = cs.findIndex(c => c.party === 'alp'); if (W.modelSeats(pg, {tpp:i === la ? n : 100 - n})) return; } }
-    if (key === tk && pg.type === 'federal' && d.tppSeats !== false) W.tppSeats(pg, i);
+    if (key === tk && pg.type === 'federal' && d.tppSeats !== false && d.seatModel !== false && W.modelOK && W.modelOK(pg).ok) W.tppSeats(pg, i);
     if (key === tk) {   // two-party / two-candidate: the other finalist gets the rest
       const n = U.num(cs[i][tk]); if (n == null) return;
       const j = cs.findIndex((c, k) => k !== i && (pg.type === 'byelection' ? c.finalist : c[tk] !== '' && c[tk] != null));
@@ -454,8 +455,16 @@ mod('byelection').render = function(page, ctx) {
   const SM_last = j => W.seatModel && W.seatModel.KEYMAP ? (window.SIM.DATA.last[j] || 0) : 0;
   const SM_prim = j => window.SIM.DATA.prim25[j] || 0;
   /* called from rebalance(): seats follow the vote (and TPP) when the model is on */
+  /* the model is built on the 2025 House (150 divisions): only federal elections from 2025 on can use it */
+  W.modelOK = function(pg) {
+    if (pg.type !== 'federal') return {ok:false, why:'State elections: seats are not modelled (no state seat data)'};
+    const d = pg.data, y = +((U.text(d.date) + ' ' + U.text(pg.title)).match(/\b(1[89]\d\d|20\d\d)\b/) || [0, 0])[1];
+    if (y && y < 2025) return {ok:false, why:`Elections before 2025: seats are not modelled (the model uses the 2025 House)`};
+    if (U.num(d.houseSeats) && U.num(d.houseSeats) !== 150) return {ok:false, why:'Seats are only modelled for a 150-seat House'};
+    return {ok:true};
+  };
   W.modelSeats = function(pg, opt) {
-    if (!W.seatModel || pg.data.seatModel === false || (pg.type !== 'federal' && pg.type !== 'state')) return false;
+    if (!W.seatModel || pg.data.seatModel === false || !W.modelOK(pg).ok) return false;
     if (W.seatModel.ready()) { apply(pg, opt); return true; }
     W.seatModel.load().then(() => { if (W.state && W.state.page === pg) { apply(pg, opt); W.renderAll && W.renderAll(); } }).catch(e => console.warn('seat model', e));
     return true;

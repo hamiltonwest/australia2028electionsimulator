@@ -133,7 +133,7 @@ function setMode(m) {
   $$('.vtabs-r [data-mode]').forEach(b => b.classList.toggle('sel', b.dataset.mode === m));
   $('#ws-thumb').hidden = !(m === 'edit' && U.isMobile());
   if (m !== 'edit') S.sel = null;
-  if (m === 'edit' && WS.seatModel && /^(federal|state)$/.test(S.page.type)) WS.seatModel.load().catch(() => {});
+  if (m === 'edit' && WS.seatModel && S.page.type === 'federal' && WS.modelOK && WS.modelOK(S.page).ok) WS.seatModel.load().catch(() => {});
   decorate();
 }
 
@@ -756,9 +756,9 @@ function renderSliders() {
   const tp = cs.map((x, i) => ({x, i, t:U.num(x[K.t])})).filter(o => o.t != null && (S.page.type !== 'byelection' || o.x.finalist));
   const name = x => U.text(x.partyName || c.pname(x.party)) || U.text(x.name);
   const one = (path, i, val, min, max, label, col, extra = '') => `<div class="ws-sl"><label for="sl-${path}"><i style="background:${esc(col)}"></i>${esc(label)}</label><input id="sl-${path}" type="range" min="${min}" max="${max}" step="0.01" value="${val}" data-sl="${path}" style="accent-color:${esc(col)}"><output data-out="${path}">${val.toFixed(2)}%</output>${extra}</div>`;
-  let h = `<div class="ws-sl-h"><b>Results sliders</b><span class="ws-note">Drag to change; other parties rebalance${S.page.type === 'federal' && d.tppSeats !== false ? ' and seats follow TPP' : ''}.</span><button type="button" class="ws-mini" data-slx>${box.classList.contains('min') ? 'Show' : 'Hide'}</button></div><div class="ws-sl-b">`;
+  let h = `<div class="ws-sl-h"><b>Results sliders</b><span class="ws-note">Drag to change; other parties rebalance${S.page.type === 'federal' && d.seatModel !== false && WS.modelOK && WS.modelOK(S.page).ok ? ' and seats follow the vote' : ' (seats are not modelled for this election)'}.</span><button type="button" class="ws-mini" data-slx>${box.classList.contains('min') ? 'Show' : 'Hide'}</button></div><div class="ws-sl-b">`;
   if (pr.length) h += `<div class="ws-sl-g"><div class="ws-sl-t">Primary vote</div>${pr.map(o => one(`data.candidates.${o.i}.${K.p}`, o.i, o.p, 0, 70, name(o.x), c.pcol(o.x.party, o.x.color), o.x.lock ? ' 🔒' : '')).join('')}</div>`;
-  if (tp.length >= 1) { const o = tp[0]; h += `<div class="ws-sl-g"><div class="ws-sl-t">${K.lab}${tp[1] ? ` · ${esc(name(o.x))} v ${esc(name(tp[1].x))}` : ''}</div>${one(`data.candidates.${o.i}.${K.t}`, o.i, o.t, 25, 75, name(o.x), c.pcol(o.x.party, o.x.color))}${S.page.type === 'federal' && d.tppSeats !== false ? `<div class="ws-note" data-seatsout></div>` : ''}</div>`; }
+  if (tp.length >= 1) { const o = tp[0]; h += `<div class="ws-sl-g"><div class="ws-sl-t">${K.lab}${tp[1] ? ` · ${esc(name(o.x))} v ${esc(name(tp[1].x))}` : ''}</div>${one(`data.candidates.${o.i}.${K.t}`, o.i, o.t, 25, 75, name(o.x), c.pcol(o.x.party, o.x.color))}${S.page.type === 'federal' && d.seatModel !== false && WS.modelOK && WS.modelOK(S.page).ok ? `<div class="ws-note" data-seatsout></div>` : ''}</div>`; }
   if (!pr.length && !tp.length) h += '<p class="ws-note">Enter percentages (or votes and Formal votes) to use the sliders.</p>';
   box.innerHTML = h + '</div>';
   seatNote();

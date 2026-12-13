@@ -513,3 +513,4 @@ body.ws-editing .ws-flag-none,body.ws-editing span.ws-edit-only[data-state]{opac
 .ws-opts>label{display:flex;gap:6px;align-items:center;text-align:left;padding:6px 10px;background:#fff;border-left:1px solid #a2a9b1;border-right:1px solid #a2a9b1;min-height:36px;white-space:nowrap}
 .ws-opts>label:last-child{border-bottom:1px solid #a2a9b1}
 .ws-opts[open]>label{position:relative}
+.ws-opts>label.ws-opts-note{white-space:normal;color:#54595d;font-style:italic;max-width:260px}
