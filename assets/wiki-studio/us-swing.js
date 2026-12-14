@@ -110,6 +110,7 @@ function nudge(wk, from, to, pts, floor = 0.2) {
 
 /* ---------------- derive the scenario from the baseline ---------------- */
 function derive(d) {
+  if (d.sw && d.sw.base && !('to' in d.sw.base)) { d.sw.base.to = d.turnout; d.sw.base.ts = d.turnoutSwing; }
   const sw = d.sw, B = sw.base, S = d.map.states, o = opts(d), H = hist(curYear(d));
   const W = {}; Object.keys(B.st).forEach(k => { if (!S[k]) return; const r = B.st[k]; W[k] = work(r); if (r.dist) W[k].dist = r.dist.map(work); });
   // 0. turnout: every state's vote scales; new (or lost) voters can lean to one candidate
@@ -286,7 +287,7 @@ function presets(d) {
 function open() {
   const u = WS.ui, pg = u.page();
   if (!usable(pg)) return u.toast('Open a US presidential election page first');
-  if (!pg.data.sw) u.commit(() => {});
+  if (!pg.data.sw || !('to' in pg.data.sw.base)) u.commit(() => {});
   const b = u.modal('Scenario & swing', '<div class="us-scen" data-body></div>'), body = b.querySelector('[data-body]');
   if (WS.dockPanel) WS.dockPanel(b);
   let P = null;
