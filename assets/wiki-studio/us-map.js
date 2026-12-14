@@ -28,7 +28,7 @@ function colorName(hex) {
   const base = sat < .14 ? 'grey' : (hue < 15 || hue >= 345) ? 'red' : hue < 40 ? 'orange' : hue < 70 ? 'yellow' : hue < 165 ? 'green' : hue < 200 ? 'teal' : hue < 255 ? 'blue' : hue < 290 ? 'purple' : 'pink';
   return (l < .36 ? 'dark ' : l > .72 ? 'light ' : '') + base;
 }
-const candColor = (ctx, c) => c ? (c.mapColor || (ctx.party(c.party) || {}).mapColor || lighten(ctx.pcol(c.party, c.color), .35)) : UNDECIDED;
+const candColor = (ctx, c) => c ? (c.mapColor || (c.color && /^#[0-9a-f]{6}$/i.test(c.color) ? lighten(c.color, .35) : null) || (ctx.party(c.party) || {}).mapColor || lighten(ctx.pcol(c.party, c.color), .35)) : UNDECIDED;
 /* Candidates of one party (every candidate in the early Democratic-Republican elections) get distinct shades, so the map can tell them apart */
 function palette(ctx, cands) {
   const out = {}, used = {};

@@ -434,9 +434,45 @@ WS.dockPanel = b => {
   const off = () => { layer.classList.remove('ws-docked'); }; p.onLayerClose = off;
 };
 
-/* ============ inline colour swatches (H.swatch) ============ */
-document.addEventListener('input', e => { const t = e.target; if (!t.matches || !t.matches('[data-colorpath]')) return; const l = t.closest('.ws-colorpick'); if (l) l.style.background = t.value; });
-document.addEventListener('change', e => { const t = e.target; if (!t.matches || !t.matches('[data-colorpath]')) return; UI.setPath(t.dataset.colorpath, t.value); });
+/* ============ party colour panel (H.swatch buttons) ============ */
+const RC_KEY = 'ws-recent-colors', CP_KEY = 'ws-color-all';
+const recentColors = () => LS.get(RC_KEY, []);
+const pushRecent = h => { const r = recentColors().filter(x => x.toLowerCase() !== h.toLowerCase()); r.unshift(h); LS.set(RC_KEY, r.slice(0, 14)); };
+function applyColor(path, hex, party, all) {
+  UI.commit(pg => {
+    U.set(pg, path, hex);
+    if (!all || !party) return;
+    const walk = o => { if (!o || typeof o !== 'object') return; if (Array.isArray(o)) return o.forEach(walk);
+      if (o.party === party && ('color' in o || 'html' in o || Object.keys(o).length <= 3)) o.color = hex;
+      Object.keys(o).forEach(k => { if (k === 'archive' || k === 'grid' || k === 'sw') return; walk(o[k]); }); };
+    walk(pg.data);
+  });
+}
+function colorPanel(btn) {
+  const path = btn.dataset.colorpath, party = btn.dataset.colorparty || '', cur = btn.dataset.colorhex || '#888888', c = WS.ctx(S.profile);
+  const pname = party ? c.pname(party) : '', def = party ? WS.parties.color(S.profile, party) : '';
+  const scope = S.page.type === 'uspres' ? 'this infobox' : 'this page';
+  const b = UI.modal('Colour', '', {small:true});
+  b.innerHTML = `<div class="ws-cpanel">
+    <div class="ws-cp-top"><input type="color" data-c value="${esc(cur)}" aria-label="Colour"><input class="ws-in" data-hex value="${esc(cur.toUpperCase())}" maxlength="7" aria-label="Hex colour" spellcheck="false"></div>
+    ${party ? `<label class="us-opt"><span><b>Apply to every ${esc(pname)} colour in ${scope}</b><small>Party cells, portrait bars and the map</small></span><input type="checkbox" data-all${LS.get(CP_KEY, true) ? ' checked' : ''}></label>` : ''}
+    ${def ? `<button type="button" class="ws-mini" data-def>↺ ${esc(pname)} default (${esc(String(def).toUpperCase())})</button>` : ''}
+    <div class="ws-cp-h">Recent</div><div class="ws-cp-recent">${recentColors().map(h => `<button type="button" data-rc="${esc(h)}" title="${esc(h)}" style="background:${esc(h)}"></button>`).join('') || '<span class="ws-note">Colours you pick will appear here.</span>'}</div>
+    <div class="us-scen-foot" style="justify-content:flex-end"><button type="button" class="ws-btn ws-primary" data-ok>Done</button></div></div>`;
+  const ci = $('[data-c]', b), hi = $('[data-hex]', b), all = () => { const x = $('[data-all]', b); return !!(x && x.checked); };
+  let last = cur;
+  const set = U.debounce(h => { if (!/^#[0-9a-f]{6}$/i.test(h) || h.toLowerCase() === last.toLowerCase()) return; last = h; applyColor(path, h, party, all()); }, 160);
+  ci.addEventListener('input', () => { hi.value = ci.value.toUpperCase(); set(ci.value); });
+  hi.addEventListener('input', () => { let v = hi.value.trim(); if (!v.startsWith('#')) v = '#' + v; if (/^#[0-9a-f]{3}$/i.test(v)) v = '#' + v.slice(1).split('').map(x => x + x).join(''); if (/^#[0-9a-f]{6}$/i.test(v)) { ci.value = v; set(v); } });
+  b.addEventListener('change', e => { if (e.target.matches('[data-all]')) { LS.set(CP_KEY, e.target.checked); if (e.target.checked && last.toLowerCase() !== cur.toLowerCase()) applyColor(path, last, party, true); } });
+  b.addEventListener('click', e => {
+    const r = e.target.closest('[data-rc]'); if (r) { ci.value = r.dataset.rc; hi.value = r.dataset.rc.toUpperCase(); set(r.dataset.rc); return; }
+    if (e.target.closest('[data-def]')) { UI.commit(pg => { U.set(pg, path, ''); if (all() && party) { const walk = o => { if (!o || typeof o !== 'object') return; if (Array.isArray(o)) return o.forEach(walk); if (o.party === party && 'color' in o) o.color = ''; Object.keys(o).forEach(k => { if (k !== 'archive' && k !== 'grid' && k !== 'sw') walk(o[k]); }); }; walk(pg.data); } }); UI.closeLayer(); return; }
+    if (e.target.closest('[data-ok]')) UI.closeLayer();
+  });
+  b.closest('.ws-modal').onLayerClose = () => { if (last.toLowerCase() !== cur.toLowerCase()) pushRecent(last); };
+}
+document.addEventListener('click', e => { const t = e.target.closest('.ws-colorpick[data-colorpath]'); if (!t) return; e.preventDefault(); e.stopPropagation(); colorPanel(t); }, true);
 
 /* ============ Tools menu ============ */
 function toolsMenu() {

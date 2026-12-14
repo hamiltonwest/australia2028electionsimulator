@@ -24,7 +24,7 @@ H.auto = (path, autoVal, ov, shown) => {
   return `<span class="ws-e ws-autof${has ? ' ws-ov' : ''}" data-e="${path}" data-auto="${esc(autoVal == null ? '' : autoVal)}" data-raw="${esc(has ? ov : '')}">${shown != null ? shown : U.safeHTML(has ? ov : autoVal)}</span>`;
 };
 const SIL = `<svg viewBox="0 0 120 150" class="ws-sil" aria-hidden="true"><rect width="120" height="150" fill="#c8ccd1"/><circle cx="60" cy="56" r="26" fill="#a2a9b1"/><path d="M12 150c4-40 24-58 48-58s44 18 48 58z" fill="#a2a9b1"/></svg>`;
-H.swatch = (path, hex) => { const h = /^#[0-9a-f]{6}$/i.test(hex || '') ? hex : '#888888'; return `<label class="ws-colorpick ws-edit-only" title="Change colour" style="background:${h}"><input type="color" data-colorpath="${path}" value="${h}" aria-label="Change colour"></label>`; };
+H.swatch = (path, hex, party) => { const h = /^#[0-9a-f]{6}$/i.test(hex || '') ? hex : '#888888'; return `<button type="button" class="ws-colorpick ws-edit-only" title="Change colour" aria-label="Change colour" data-colorpath="${path}" data-colorparty="${party || ''}" data-colorhex="${h}" style="background:${h}"></button>`; };
 H.img = (path, ref, o = {}) => `<span class="ws-img ${o.cls || ''}" data-img="${path}" data-ratio="${o.ratio || 'portrait'}" data-q="${esc(o.q || '')}"${o.w ? ` style="width:${o.w}px"` : ''}>${ref ? `<img data-ref="${esc(ref)}" alt="${esc(o.alt || '')}"${o.w ? ` width="${o.w}"` : ''}>` : (o.empty != null ? o.empty : SIL)}</span>`;
 H.flag = (path, st, o = {}) => {
   const SS = WS.statesFor ? WS.statesFor() : WS_AU.states, f = st && SS[st]; const src = (o.custom) || (f && f.flag);
