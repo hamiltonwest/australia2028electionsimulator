@@ -134,7 +134,8 @@ function derive(d) {
   if (bigs.length === 2) Object.entries(sw.cand || {}).forEach(([id, o]) => {
     const dl = +(o && o.d) || 0; if (!dl || !(d.candidates || []).some(c => c.id === id)) return;
     const big = bigs.includes(id), A = big ? bigs.find(x => x !== id) : bigs[0], Bs = big ? '*' : bigs[1], mix = o.mix == null ? (big ? .8 : .5) : +o.mix;
-    const apply = wk => { if (!wk || wk.V[id] == null) return; const V = wk.V, m = dl / 100 * wk.T;
+    const everywhere = !Object.values(W).some(wk => wk.V[id] != null);   // a candidate added by hand: on the ballot in every state, starting from zero
+    const apply = wk => { if (!wk) return; if (wk.V[id] == null) { if (!everywhere) return; wk.V[id] = 0; } const V = wk.V, m = dl / 100 * wk.T;
       const others = Object.keys(V).filter(x => x !== id && !bigs.includes(x));
       const takeFrom = (src, amt) => { if (amt <= 0) return 0; if (src === '*') { const room = Math.max(0, wk.T - sum(V)), pool = others.reduce((a, x) => a + V[x], 0) + room; if (!pool) return 0; const a = Math.min(amt, pool); others.forEach(x => { V[x] -= a * V[x] / pool; }); return a; } if (V[src] == null) return 0; const a = Math.min(amt, V[src]); V[src] -= a; return a; };
       const giveTo = (src, amt) => { if (src !== '*' && V[src] != null) V[src] += amt; };
@@ -194,10 +195,11 @@ function derive(d) {
   Object.entries(W).forEach(([k, wk]) => { const r = B.st[k]; TBs += r.T; TNs += wk.T; Object.keys(r.V).forEach(c => sB[c] = (sB[c] || 0) + r.V[c]); Object.keys(wk.V).forEach(c => sN[c] = (sN[c] || 0) + wk.V[c]); });
   const TB = num(B.tv) || Object.values(B.c).reduce((a, x) => a + (x.v || 0), 0), TN = TB + (TNs - TBs);
   (d.candidates || []).forEach(c => {
-    const b = B.c[c.id]; if (!b || (sw.lock || {})[c.id] || b.v == null) return;
-    const nv = b.v + ((sN[c.id] || 0) - (sB[c.id] || 0));
-    c.votes = nv === b.v ? b.vs : (/,/.test(String(b.vs)) ? Math.round(nv).toLocaleString('en-US') : String(Math.round(nv)));
-    if (b.p != null && TN) { const dec = ((String(b.ps).replace('%', '').split('.')[1]) || '').length || 1, exact = 100 * nv / TN;
+    const b = B.c[c.id]; if (!b || (sw.lock || {})[c.id]) return;
+    if (b.v == null && !(sN[c.id] > 0)) { c.votes = b.vs || ''; c.pct = b.ps || ''; return; }   // nothing recorded and nothing gained: back to blank
+    const bv = b.v == null ? 0 : b.v, nv = bv + ((sN[c.id] || 0) - (sB[c.id] || 0));
+    c.votes = nv === b.v ? b.vs : (b.v == null || /,/.test(String(b.vs)) || /,/.test(String(B.tv || '')) ? Math.round(nv).toLocaleString('en-US') : String(Math.round(nv)));
+    if ((b.p != null || b.v == null) && TN) { const dec = b.p != null ? (((String(b.ps).replace('%', '').split('.')[1]) || '').length || 1) : 1, exact = 100 * nv / TN;
       // keep the published figure only when nothing moved and it agrees with the votes; otherwise use votes ÷ total so the two rows always agree
       const keep = nv === b.v && TN === TB && (b.pub || Math.abs(b.p - 100 * b.v / TB) < 0.06); c.pct = keep ? b.ps : exact.toFixed(dec); }
   });
