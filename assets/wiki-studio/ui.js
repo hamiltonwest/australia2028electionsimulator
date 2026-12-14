@@ -1038,7 +1038,7 @@ function customParty(path) {
   b.querySelector('[data-ok]').onclick = () => {
     const n = b.querySelector('[data-n]').value.trim(); if (!n) return;
     const k = 'c_' + U.uid(), col = b.querySelector('[data-c]').value;
-    commit(pg => { S.profile.customParties = S.profile.customParties || {}; S.profile.customParties[k] = {name:n, full:n, short:b.querySelector('[data-s]').value.trim() || n.slice(0, 3).toUpperCase(), color:col, wiki:col, icon:'', iconImg, custom:true}; if (path) { const t = U.get(pg, path); t.party = k; t.color = ''; if ('partyName' in t) t.partyName = ''; } });
+    commit(pg => { S.profile.customParties = S.profile.customParties || {}; S.profile.customParties[k] = {name:n, full:n, short:b.querySelector('[data-s]').value.trim() || n.slice(0, 3).toUpperCase(), color:col, wiki:col, icon:'', iconImg, custom:true}; if (path) { let t = U.get(pg, path); if (!t || typeof t !== 'object') { U.set(pg, path, {}); t = U.get(pg, path); } t.party = k; t.color = ''; if ('partyName' in t) t.partyName = ''; if ('html' in t) t.html = n; } });
     closeLayer(); toast('Party added');
   };
 }
@@ -1074,9 +1074,10 @@ async function loadRoster() {
 }
 function partySwap(path0, anchor) {
   const path = path0.replace(/#party$/, ''), cur = (U.get(S.page, path) || {}).party;
-  const b = modal('Swap party', '<input class="ws-in" data-q placeholder="Search parties…" aria-label="Search parties"><ul class="ws-list" data-r></ul>');
+  const b = modal('Swap party', '<input class="ws-in" data-q placeholder="Search parties…" aria-label="Search parties"><ul class="ws-list" data-r></ul><button type="button" class="ws-btn" data-new style="margin-top:8px">+ Create a new party</button>');
   const q = $('[data-q]', b), R = $('[data-r]', b), all = WS.parties.all(S.profile), c = ctx();
-  const draw = () => { const s = q.value.trim().toLowerCase(); R.innerHTML = Object.keys(all).filter(k => !s || all[k].name.toLowerCase().includes(s) || (all[k].short || '').toLowerCase() === s).map(k => `<li tabindex="0" data-k="${esc(k)}"><span><i style="display:inline-block;width:1.3em;height:.9em;vertical-align:-1px;background:${esc(c.pcol(k))};border:1px solid #888"></i> ${k === cur ? '<b>' + esc(all[k].name) + '</b>' : esc(all[k].name)}</span></li>`).join('') || '<li class="ws-note">No match</li>'; };
+  $('[data-new]', b).onclick = () => { closeLayer(); customParty(path); };
+  const draw = () => { const s = q.value.trim().toLowerCase(); R.innerHTML = Object.keys(all).filter(k => !s || all[k].name.toLowerCase().includes(s) || (all[k].short || '').toLowerCase() === s).map(k => `<li tabindex="0" data-k="${esc(k)}"><span><i style="display:inline-block;width:1.3em;height:.9em;vertical-align:-1px;background:${esc(c.pcol(k))};border:1px solid #888"></i> ${k === cur ? '<b>' + esc(all[k].name) + '</b>' : esc(all[k].name)}</span></li>`).join('') || '<li class="ws-note">No match — use “Create a new party” below</li>'; };
   q.addEventListener('input', draw); draw(); setTimeout(() => q.focus(), 30);
   R.addEventListener('click', e => { const li = e.target.closest('[data-k]'); if (!li) return; const k = li.dataset.k; closeLayer(); commit(pg => { let t = U.get(pg, path); if (!t || typeof t !== 'object') { U.set(pg, path, {party:k, color:''}); return; } t.party = k; t.color = ''; if ('html' in t) t.html = all[k].name; if ('name' in t) t.name = all[k].name; }); toast('Party set to ' + all[k].name); });
 }
