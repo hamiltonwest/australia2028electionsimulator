@@ -162,11 +162,11 @@ async function ghPush(manual) {
     }
     LS.set('ws-gh-last', data.exported); setCloud('☁ ' + new Date().toLocaleTimeString('en-AU', {hour:'2-digit', minute:'2-digit'}), 'Saved to GitHub ' + new Date().toLocaleString('en-AU'));
     if (manual) UI.toast('Saved to GitHub');
-  } catch (e) { setCloud('☁ failed', e.message); UI.toast('GitHub save failed: ' + e.message, 5000); }
+  } catch (e) { setCloud('☁ save failed — tap to retry', e.message, true); if (manual) UI.toast('GitHub save failed: ' + e.message, 5000); }
   finally { ghBusy = false; if (ghAgain) { ghAgain = false; ghPushSoon(); } }
 }
 const ghPushSoon = U.debounce(() => ghPush(false), 8000);
-function setCloud(t, title) { let n = $('#ws-cloud'); const sv = $('#ws-save'); if (!sv) return; if (!n) { n = el('span', {id:'ws-cloud', class:'ws-cloud'}); sv.after(n); } n.textContent = t; n.title = title || ''; }
+function setCloud(t, title, bad) { let n = $('#ws-cloud'); const sv = $('#ws-save'); if (!sv) return; if (!n) { n = el('span', {id:'ws-cloud', class:'ws-cloud'}); sv.after(n); } n.textContent = t; n.title = title || ''; n.classList.toggle('bad', !!bad); }
 async function ghFetch() { const g = GH(); return JSON.parse(await gh('GET', `/repos/${g.repo}/contents/${enc(g.path)}?ref=${encodeURIComponent(g.branch)}`, null, 'application/vnd.github.raw+json')); }
 async function ghRestore(j) {
   for (const pj of j.profiles || []) {
@@ -216,6 +216,14 @@ function ghDialog() {
   });
 }
 WS.cloud = {push:ghPush, dialog:ghDialog, fetch:ghFetch};
+
+/* save status: a small fixed label at the bottom of the screen */
+(function statusDock() {
+  const sv = $('#ws-save'); if (!sv) return;
+  const dock = el('div', {id:'ws-status', class:'ws-status', role:'status', 'aria-live':'polite'}); document.body.appendChild(dock); dock.appendChild(sv);
+  new MutationObserver(() => { const c = $('#ws-cloud'); if (c && c.parentNode !== dock) dock.appendChild(c); }).observe(document.body, {childList:true, subtree:true});
+  dock.addEventListener('click', e => { if (e.target.closest('#ws-cloud.bad')) ghPush(true); });
+})();
 
 /* ============ 6. wikitext validator ============ */
 function checkWikitext(wt) {
