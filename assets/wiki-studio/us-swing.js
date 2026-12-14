@@ -120,6 +120,12 @@ function derive(d) {
       ids.forEach(c => { const sh = ls == null ? O[c] / tot : c === lean ? ls : (O[c] / Math.max(1, tot - O[lean])) * (1 - ls); V[c] = Math.max(0, O[c] + D * (tot / T) * sh); });
       wk.T = Math.max(1, T + D); };
     Object.values(W).forEach(wk => { scale(wk); (wk.dist || []).forEach(scale); }); }
+  // 0b. third parties (two-candidate elections): move a share of every state's vote between the listed candidates and everyone else
+  const realOther = () => { const ps = (d.candidates || []).map(c => B.c[c.id] && B.c[c.id].p); return ps.every(p => p != null) ? Math.max(0, 100 - ps.reduce((a, p) => a + p, 0)) : null; };
+  if (sw.third != null && (d.candidates || []).length === 2) { const o0 = realOther(); if (o0 != null) { const dlt = (+sw.third - o0) / 100;
+    const shift = wk => { if (!wk) return; const V = wk.V, ids = Object.keys(V), tot = sum(V); if (!tot) return; const room = Math.max(0, wk.T - tot);
+      let mv = dlt * wk.T; if (mv < 0) mv = -Math.min(-mv, room); ids.forEach(c => { V[c] = Math.max(0, V[c] - mv * V[c] / tot); }); };
+    Object.values(W).forEach(wk => { shift(wk); (wk.dist || []).forEach(shift); }); } }
   // 1. national swing slider: candidate A gains s points from B, scaled by each state's elasticity
   const n = sw.nat || {};
   if (n.s && n.a && n.b && n.a !== n.b) Object.entries(W).forEach(([k, wk]) => {
@@ -309,6 +315,9 @@ function open() {
     <h3>Turnout</h3>
     ${(() => { const bto = num(sw.base.to), f = +(sw.turn && sw.turn.f) || 1; return `<input type="range" class="us-scen-range" data-turn min="${bto ? Math.max(10, Math.round(bto * 0.5)) : 50}" max="${bto ? Math.min(98, Math.round(bto * 1.5)) : 150}" step="0.5" value="${bto ? (bto * f).toFixed(1) : Math.round(f * 100)}" aria-label="Turnout">
     <div class="us-scen-line"><span class="ws-note" data-tv>${bto ? `Turnout ${(bto * f).toFixed(1)}% (real ${bto}%)` : `Votes cast ${Math.round(f * 100)}% of real`}</span><span>New voters lean <select class="ws-in" data-lean aria-label="New voters lean to"><option value="">Evenly</option>${opt((sw.turn || {}).lean || 'x')}</select></span></div>`; })()}
+    ${cs.length === 2 ? (() => { const ps = cs.map(c => sw.base.c[c.id] && sw.base.c[c.id].p); if (ps.some(p => p == null)) return ''; const o0 = Math.max(0, 100 - ps.reduce((a, p) => a + p, 0)), cur = sw.third != null ? +sw.third : o0;
+      return `<h3>Third parties</h3><input type="range" class="us-scen-range" data-third min="0" max="${Math.max(30, Math.ceil(o0 + 10))}" step="0.1" value="${cur.toFixed(1)}" aria-label="Third-party share of the vote">
+      <div class="us-scen-line"><span class="ws-note" data-thv>Third parties ${cur.toFixed(1)}% of the vote (real ${o0.toFixed(1)}%)</span>${sw.third != null ? '<button type="button" class="ws-mini" data-third-reset>Real</button>' : ''}</div>`; })() : ''}
     <h3>Outlook</h3>
     <ul class="us-scen-out">${tp && !tp.done && !tp.none ? `<li>${esc(last(tp.C.name))} needs a <b>${(tp.need * 2).toFixed(1)}-point</b> swing in margin; tipping point <b>${esc((WS_US.states[tp.k] || {}).name || tp.k)}</b>.</li>` : tp && tp.none ? `<li>${esc(last(tp.C.name))} cannot reach a majority with a two-way swing.</li>` : ''}${sw.mom ? `<li>Landslide build-up: ${sw.mom.ev} flipped EV add a <b>${(sw.mom.pts * 2).toFixed(1)}-point</b> swing to ${esc(nm(sw.mom.t))}.</li>` : ''}<li>${Object.keys(sw.flips || {}).length} state${Object.keys(sw.flips || {}).length === 1 ? '' : 's'} flipped by hand${(sw.warn || []).length ? `, <b>${sw.warn.length}</b> unlikely` : ''}.</li></ul>
     <details class="us-scen-d"${changed.length && changed.length <= 12 ? ' open' : ''}><summary>Changes from the real result (${changed.length})</summary>
@@ -329,6 +338,9 @@ function open() {
   setTimeout(() => { try { P = presets(u.page().data); } catch (e) { console.error(e); P = {list:[]}; } draw(); }, 30);
   const turnF = v => { const bto = num(u.page().data.sw.base.to); return bto ? v / bto : v / 100; };
   body.addEventListener('input', e => {
+    if (e.target.matches('[data-third]')) { const v = +e.target.value, d = u.page().data, p = preview(d, sw => { sw.third = v; }), T = WS.usMap.tally(p);
+      body.querySelector('[data-thv]').textContent = `Third parties ${v.toFixed(1)}% — release to apply`;
+      body.querySelectorAll('.us-scen-sum tr').forEach((tr, i) => { const c = p.candidates[i - 1]; if (!c) return; tr.cells[2].textContent = (c.pct || '–') + '%'; tr.cells[3].innerHTML = `<b>${T.ev[c.id] || 0}</b>`; }); return; }
     if (e.target.matches('[data-turn]')) { const v = +e.target.value, f = turnF(v), d = u.page().data, p = preview(d, sw => { sw.turn = Object.assign({}, sw.turn, {f}); }), T = WS.usMap.tally(p), bto = num(d.sw.base.to);
       body.querySelector('[data-tv]').textContent = (bto ? `Turnout ${v.toFixed(1)}%` : `Votes cast ${Math.round(v)}% of real`) + ' — release to apply';
       body.querySelectorAll('.us-scen-sum tr').forEach((tr, i) => { const c = p.candidates[i - 1]; if (!c) return; tr.cells[2].textContent = (c.pct || '–') + '%'; tr.cells[3].innerHTML = `<b>${T.ev[c.id] || 0}</b>`; }); return; }
@@ -342,6 +354,7 @@ function open() {
     if (t.matches('[data-on]')) return setSw(sw => { if (t.checked) { sw.on = true; sw.reinit = 1; } else sw.on = false; });
     if (t.matches('[data-s]')) return setSw(sw => { sw.nat.s = +t.value; sw.preset = ''; });
     if (t.matches('[data-turn]')) { const f = turnF(+t.value); return setSw(sw => { sw.turn = Object.assign({}, sw.turn, {f:Math.abs(f - 1) < 0.002 ? 1 : f}); }); }
+    if (t.matches('[data-third]')) return setSw(sw => { sw.third = +t.value; });
     if (t.matches('[data-lean]')) return setSw(sw => { sw.turn = Object.assign({f:1}, sw.turn, {lean:t.value}); });
     if (t.matches('[data-a]')) return setSw(sw => { sw.nat.a = t.value; sw.preset = ''; });
     if (t.matches('[data-b]')) return setSw(sw => { sw.nat.b = t.value; sw.preset = ''; });
@@ -350,8 +363,9 @@ function open() {
   body.addEventListener('click', e => {
     const pb = e.target.closest('[data-pre]');
     if (pb && P) { const x = P.list.find(y => y.id === pb.dataset.pre); if (!x) return; setSw(sw => { sw.flips = {}; sw.lock = {}; sw.nat = {a:P.R.id, b:P.W.id, s:x.r.s}; sw.preset = x.id; }); u.toast(x.title + ' applied — Undo to go back'); return; }
+    if (e.target.closest('[data-third-reset]')) return setSw(sw => { sw.third = null; });
     if (e.target.closest('[data-done]')) return u.closeLayer();
-    if (e.target.closest('[data-reset]')) return setSw(sw => { sw.flips = {}; sw.nat.s = 0; sw.lock = {}; sw.preset = ''; sw.turn = {f:1, lean:''}; });
+    if (e.target.closest('[data-reset]')) return setSw(sw => { sw.flips = {}; sw.nat.s = 0; sw.lock = {}; sw.preset = ''; sw.turn = {f:1, lean:''}; sw.third = null; });
     if (e.target.closest('[data-settarget]')) {
       const d = u.page().data, want = parseFloat(body.querySelector('[data-target]').value); if (isNaN(want)) return;
       const at = v => num((preview(d, sw => { sw.nat.s = v; }).candidates.find(c => c.id === d.sw.nat.a) || {}).pct);
