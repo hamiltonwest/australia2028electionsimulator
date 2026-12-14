@@ -72,7 +72,7 @@ function snapBase(d) {
   const st = {}, c = {};
   Object.entries(d.map.states || {}).forEach(([k, s]) => { if (s.nv) return; const r = rec(s); if (!r) return; if (Array.isArray(s.dist)) r.dist = s.dist.map(x => rec(x)); st[k] = r; });
   (d.candidates || []).forEach(x => { c[x.id] = {v:num(x.votes), p:num(x.pct), vs:x.votes, ps:x.pct}; });
-  return {st, c, tv:d.totalVotes, to:d.turnout, ids:(d.candidates || []).map(x => x.id).join(',')};
+  return {st, c, tv:d.totalVotes, to:d.turnout, ts:d.turnoutSwing, ids:(d.candidates || []).map(x => x.id).join(',')};
 }
 const sig = d => JSON.stringify(Object.keys(d.map.states || {}).sort().map(k => { const s = d.map.states[k]; return [k, s.votes || 0, s.total || 0, (s.dist || []).map(x => x.votes || 0)]; }));
 const work = r => r ? {V:Object.assign({}, r.V), T:r.T} : null;
@@ -177,7 +177,14 @@ function derive(d) {
     if (b.p != null && TB) { const dec = ((String(b.ps).replace('%', '').split('.')[1]) || '').length || 1, np = b.p + 100 * (nv / TN - b.v / TB); c.pct = Math.abs(np - b.p) < 0.5 * Math.pow(10, -dec) ? b.ps : np.toFixed(dec); }
   });
   if (B.tv && TN !== TB) d.totalVotes = /,/.test(String(B.tv)) ? Math.round(TN).toLocaleString('en-US') : String(Math.round(TN)); else if (B.tv) d.totalVotes = B.tv;
-  const bto = num(B.to); if (bto != null) d.turnout = tf === 1 ? B.to : Math.min(100, bto * tf).toFixed(1);
+  const bto = num(B.to);
+  if (bto != null) {
+    const nt = Math.min(100, bto * tf); d.turnout = tf === 1 ? B.to : nt.toFixed(1);
+    if (tf === 1) { if ('ts' in B) d.turnoutSwing = B.ts; }
+    else { let sw0 = num(B.ts);
+      if (sw0 == null) { const L = (WS_US.electionLabels || []), i = L.indexOf(curYear(d)), pe = i > 0 && (WS_US.elections || {})[L[i - 1]], pt = pe && num(pe.turnout); if (pt != null) sw0 = bto - pt; }
+      if (sw0 != null) d.turnoutSwing = (sw0 + (nt - bto)).toFixed(1); }
+  }
   sw.info = info; sw.warn = warn;
   record(d);
 }
