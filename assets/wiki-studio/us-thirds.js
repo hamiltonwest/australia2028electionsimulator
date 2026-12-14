@@ -201,7 +201,10 @@ let loading = null;
 US.ensureLeanData = () => {
   if (US.leanData || loading || typeof document === 'undefined') return; const me = [...document.scripts].find(x => /us-thirds\.js/.test(x.src)), v = me && (me.src.match(/\?v=[^&]+/) || [''])[0];
   loading = document.createElement('script'); loading.src = 'assets/wiki-studio/us-lean-data.js' + (v || ''); loading.async = true;
-  loading.onload = () => { US.leanReset(); window.WS && WS.ui && WS.ui.rerender && WS.ui.rerender(); };
+  loading.onload = () => { US.leanReset();
+    // a scenario changed before the data arrived: redo it now so ideology and state lean are taken into account
+    try { const pg = WS.ui.page(), d = pg && pg.data; if (d && d.sw && WS.usSwing && WS.usSwing.active(d)) WS.usSwing.derive(d); } catch (e) {}
+    window.WS && WS.ui && WS.ui.rerender && WS.ui.rerender(); };
   loading.onerror = () => { loading = null; }; document.head.appendChild(loading);
 };
 US._leanCore = {components, fuse, smooth, fullModel, bucket, isLandslide, presLean, resetModel:() => { FULL = null; Object.keys(LC).forEach(k => delete LC[k]); Object.keys(DC).forEach(k => delete DC[k]); }};

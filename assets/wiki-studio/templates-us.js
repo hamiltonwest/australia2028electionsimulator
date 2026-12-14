@@ -139,7 +139,8 @@ function leanView(ctx, d) {
   const nm = {v:'Ideological lean', E:'Economic lean', S:'Social lean'}[m], y = (String(d.title || '').match(/\d{4}/) || [''])[0];
   return {val, max, left, right, title:nm, caption:`${nm} of the states${y ? ', ' + y : ''}: how far left or right of the nation each state stood, by the ideology of the candidates, parties and representatives it backed. Darker is further from the centre.`};
 }
-function capAuto(ctx, d, T, mode = 0) {   // mode 0 plain text, 1 HTML with coloured names, 2 wikitext
+function capAuto(ctx, d, T, mode = 0) {
+  if (WS_US.ensureLeanData && !WS_US.leanData) WS_US.ensureLeanData();   // mode 0 plain text, 1 HTML with coloured names, 2 wikitext
   const cs = (d.candidates || []).filter(c => T.ev[c.id] > 0).sort((a, b) => T.ev[b.id] - T.ev[a.id]);
   const last = s => U.text(s || '').trim().split(/\s+/).pop();
   const mv = mapView(d), pal = WS.usMap.palette(ctx, mv.candidates);

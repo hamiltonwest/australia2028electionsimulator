@@ -146,16 +146,14 @@ function derive(d) {
   const LN = WS_US.lean ? WS_US.lean(d) : null, LF = (ideo, k) => WS_US.leanFactorFor ? WS_US.leanFactorFor(d, ideo, k) : 1;
   // weights that sum (vote-weighted) to 1 across states: g(k, wk) → normalised factor per state
   const norm = g => { let a = 0, t = 0; const out = {}; Object.entries(W).forEach(([k, wk]) => { const v = Math.max(0, g(k, wk)); out[k] = v; a += v * wk.T; t += wk.T; }); const m = a && t ? a / t : 1; Object.keys(out).forEach(k => { out[k] = m ? out[k] / m : 1; }); return out; };
+  // 0b. other candidates (not in the infobox) in a two-candidate election: an unseen block of votes. Raising it takes the same
+  // number of points from every state, split between the two candidates in proportion to their vote there, so their
+  // combined share falls but neither's lead within a state's two-way split changes; lowering it gives votes back the same way.
   if (sw.third != null && (d.candidates || []).length === 2) { const o0 = realOther(); if (o0 != null) { const dlt = (+sw.third - o0) / 100;
-    // where third parties grow depends on how strong they already are in a state and on its lean against their (vote-weighted) ideology
-    const th = WS_US.thirdsFor ? WS_US.thirdsFor(d) : [], tpv = th.reduce((a, t) => a + t.pv, 0), ibar = tpv ? {e:th.reduce((a, t) => a + t.pv * t.ideo.e, 0) / tpv, s:th.reduce((a, t) => a + t.pv * t.ideo.s, 0) / tpv} : null;
-    const room = wk => Math.max(0, wk.T - sum(wk.V)); let rT = 0, tT = 0; Object.values(W).forEach(wk => { rT += room(wk); tT += wk.T; }); const nat = tT ? rT / tT : 0;
-    const G = norm((k, wk) => { const sh = nat ? room(wk) / wk.T / nat : 1; return dlt >= 0 ? (.5 + .5 * sh) * LF(ibar, k) : sh; });
-    const shift = (wk, f) => { if (!wk) return; const V = wk.V, ids = Object.keys(V), tot = sum(V); if (!tot) return; const room = Math.max(0, wk.T - tot);
-      const mv = Math.min(dlt * wk.T * f, tot * .95);
-      if (mv >= 0) ids.forEach(c => { V[c] = Math.max(0, V[c] - mv * V[c] / tot); });
-      else { const back = -mv, extra = Math.max(0, back - room); ids.forEach(c => { V[c] += back * V[c] / tot; }); wk.T += extra; } };
-    Object.entries(W).forEach(([k, wk]) => { const f = G[k] == null ? 1 : G[k]; shift(wk, f); (wk.dist || []).forEach(x => shift(x, f)); }); } }
+    const shift = wk => { if (!wk) return; const V = wk.V, ids = Object.keys(V), tot = sum(V); if (!tot) return; const room = Math.max(0, wk.T - tot);
+      if (dlt >= 0) { const mv = Math.min(dlt * wk.T, tot * .95); ids.forEach(c => { V[c] = Math.max(0, V[c] - mv * V[c] / tot); }); }
+      else { const back = room * Math.min(1, -dlt * 100 / (o0 || 1)); ids.forEach(c => { V[c] += back * V[c] / tot; }); } };   // lowering shrinks every state's others in proportion
+    Object.values(W).forEach(wk => { shift(wk); (wk.dist || []).forEach(shift); }); } }
   // 0c. per-candidate vote share: a candidate gains (or loses) d points of every state's vote, taken from two sources by a mix
   const bigs = (d.candidates || []).slice().sort((a, z) => ((B.c[z.id] || {}).v || 0) - ((B.c[a.id] || {}).v || 0)).slice(0, 2).map(c => c.id);
   if (bigs.length === 2) Object.entries(sw.cand || {}).forEach(([id, o]) => {
@@ -380,7 +378,7 @@ function open() {
     ${cs.length >= 2 ? (() => { const bigs = cs.slice().sort((a, z) => ((sw.base.c[z.id] || {}).v || 0) - ((sw.base.c[a.id] || {}).v || 0)).slice(0, 2).map(c => c.id);
       let R = null; try { R = WS_US.buildElection(curYear(d)); } catch (e) {}
       const o2 = opts(d);
-      return `<h3>Candidates</h3>` + cs.map(c => { const o = (sw.cand || {})[c.id] || {}, big = bigs.includes(c.id), A = big ? bigs.find(x => x !== c.id) : bigs[0], Bn = big ? 'Third parties' : nm(bigs[1]), mix = defMix(d, c.id, bigs, o);
+      return `<h3>Candidates</h3>` + cs.map(c => { const o = (sw.cand || {})[c.id] || {}, big = bigs.includes(c.id), A = big ? bigs.find(x => x !== c.id) : bigs[0], Bn = big ? 'Other candidates' : nm(bigs[1]), mix = defMix(d, c.id, bigs, o);
         const r = R && (R.candidates || []).find(x => x.id === c.id), rp = r ? num(r.pct) : null, cur = num(c.pct) || 0;
         return `<div class="us-cand" data-cand="${c.id}"><div class="us-cand-h"><i style="background:${esc(col(c))}"></i><b>${esc(U.text(c.name))}</b><span class="ws-note" data-cv>${cur.toFixed(1)}%${rp != null ? ` (real ${rp.toFixed(1)}%)` : ''}</span>${o.d ? '<button type="button" class="ws-mini" data-cand-reset aria-label="Reset">↺</button>' : ''}</div>
         <input type="range" class="us-scen-range" data-cpct min="0" max="${Math.max(60, Math.ceil(cur + 15))}" step="0.1" value="${cur.toFixed(1)}" aria-label="${esc(U.text(c.name))} vote share">
@@ -395,8 +393,8 @@ function open() {
     <div class="us-scen-line"><span class="ws-note" data-tv>${bto ? `Turnout ${(bto * f).toFixed(1)}%${realTo != null ? ` (real ${realTo}%)` : ''}` : `Votes cast ${Math.round(f * 100)}% of real`}</span>${bto && realTo != null && Math.abs(bto * f - realTo) > 0.05 ? `<button type="button" class="ws-mini" data-turn-real="${realTo}">↺ Reset to real</button>` : ''}<span>New voters lean <select class="ws-in" data-lean aria-label="New voters lean to"><option value="">Evenly</option>${opt((sw.turn || {}).lean || 'x')}</select></span></div>`; })()}
     ${cs.length === 2 ? (() => { const ps = cs.map(c => sw.base.c[c.id] && sw.base.c[c.id].p); if (ps.some(p => p == null)) return ''; const o0 = Math.max(0, 100 - ps.reduce((a, p) => a + p, 0)), cur = sw.third != null ? +sw.third : o0;
       const irl = realThird(d), now = cs.reduce((a, c) => a - (num(c.pct) || 0), 100);
-      return `<h3>Third parties</h3><input type="range" class="us-scen-range" data-third min="0" max="${Math.max(30, Math.ceil(Math.max(o0, irl || 0) + 10))}" step="0.1" value="${Math.max(0, now).toFixed(1)}" aria-label="Third-party share of the vote">
-      <div class="us-scen-line"><span class="ws-note" data-thv>Third parties ${Math.max(0, now).toFixed(1)}% of the vote${irl != null ? ` (real ${irl.toFixed(1)}%)` : ''}</span>${irl != null && Math.abs(now - irl) > 0.05 ? `<button type="button" class="ws-mini" data-third-real="${irl.toFixed(2)}">↺ Reset to real</button>` : ''}</div>`; })() : ''}
+      return `<h3>Other candidates</h3><p class="ws-note">Everyone not in the infobox, as one unseen block. Raising it takes votes from both candidates in proportion to their vote in each state, so their combined share falls but neither's lead in a state's two-way split changes.</p><input type="range" class="us-scen-range" data-third min="0" max="${Math.max(30, Math.ceil(Math.max(o0, irl || 0) + 10))}" step="0.1" value="${Math.max(0, now).toFixed(1)}" aria-label="Share of the vote for other candidates">
+      <div class="us-scen-line"><span class="ws-note" data-thv>Others ${Math.max(0, now).toFixed(1)}% · ${esc(cs.map(c => last(c.name)).join(' and '))} together ${(100 - Math.max(0, now)).toFixed(1)}%${irl != null ? ` (real others ${irl.toFixed(1)}%)` : ''}</span>${irl != null && Math.abs(now - irl) > 0.05 ? `<button type="button" class="ws-mini" data-third-real="${irl.toFixed(2)}">↺ Reset to real</button>` : ''}</div>`; })() : ''}
     ${WS_US.lean ? (() => { const TH = WS_US.thirdsFor(d), LN = WS_US.lean(d), tot = num(d.totalVotes) || num(sw.base.tv) || 0;
       const sg = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(1), opt = (v, x) => `<option value="${x}"${Math.abs(x - v) < .05 ? ' selected' : ''}>${sg(x)} ${esc(WS_US.ideoLabel(x))}</option>`;
       const sel1 = (id, ax, v) => `<select class="ws-in us-ideo-sel" data-ideo="${id}" data-ax="${ax}" aria-label="${ax === 'e' ? 'Economic' : 'Social'} ideology">${WS_US.IDEO_STEPS.map(x => opt(v, x)).join('')}${WS_US.IDEO_STEPS.some(x => Math.abs(x - v) < .05) ? '' : `<option value="${v}" selected>${(v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2)} ${esc(WS_US.ideoLabel(v))}</option>`}</select>`;
@@ -454,7 +452,7 @@ function open() {
       e.target.closest('[data-cand]').querySelector('[data-cv]').textContent = `${v.toFixed(1)}% — release to apply`;
       body.querySelectorAll('.us-scen-sum tr').forEach((tr, i) => { const c = p.candidates[i - 1]; if (!c) return; tr.cells[2].textContent = (c.pct || '–') + '%'; tr.cells[3].innerHTML = `<b>${T.ev[c.id] || 0}</b>`; }); return; }
     if (e.target.matches('[data-third]')) { const v = +e.target.value, d = u.page().data, tg = thirdTarget(v), p = preview(d, sw => { sw.third = tg; }), T = WS.usMap.tally(p);
-      body.querySelector('[data-thv]').textContent = `Third parties ${v.toFixed(1)}% — release to apply`;
+      body.querySelector('[data-thv]').textContent = `Others ${v.toFixed(1)}% · together ${(100 - v).toFixed(1)}% — release to apply`;
       body.querySelectorAll('.us-scen-sum tr').forEach((tr, i) => { const c = p.candidates[i - 1]; if (!c) return; tr.cells[2].textContent = (c.pct || '–') + '%'; tr.cells[3].innerHTML = `<b>${T.ev[c.id] || 0}</b>`; }); return; }
     if (e.target.matches('[data-turn]')) { const v = +e.target.value, f = turnF(v), d = u.page().data, p = preview(d, sw => { sw.turn = Object.assign({}, sw.turn, {f}); }), T = WS.usMap.tally(p), bto = num(d.sw.base.to);
       body.querySelector('[data-tv]').textContent = (bto ? `Turnout ${v.toFixed(1)}%` : `Votes cast ${Math.round(v)}% of real`) + ' — release to apply';
@@ -518,7 +516,7 @@ function mini(kind, id) {
   const u = UIu(), pg = u.page(); if (!usable(pg)) return;
   if (!pg.data.sw || !('to' in pg.data.sw.base)) u.commit(() => {});
   const d0 = u.page().data, c0 = (d0.candidates || []).find(c => c.id === id);
-  const b = u.modal(kind === 'cand' ? (U.text(c0 && c0.name) || 'Candidate') : 'Turnout & third parties', '<div class="us-scen us-mini" data-body></div>', {small:true});
+  const b = u.modal(kind === 'cand' ? (U.text(c0 && c0.name) || 'Candidate') : 'Turnout & other candidates', '<div class="us-scen us-mini" data-body></div>', {small:true});
   if (WS.dockPanel) WS.dockPanel(b);
   const body = b.querySelector('[data-body]');
   const summary = p => { const T = WS.usMap.tally(p); return p.candidates.map(c => `${esc(last(c.name))} ${esc(String(c.pct || '–'))}% · ${T.ev[c.id] || 0} EV`).join(' &nbsp;|&nbsp; '); };
@@ -528,7 +526,7 @@ function mini(kind, id) {
     if (kind === 'cand') {
       const c = cs.find(x => x.id === id); if (!c) { body.innerHTML = '<p class="ws-note">Candidate not found.</p>'; return; }
       const bigs = cs.slice().sort((a, z) => ((sw.base.c[z.id] || {}).v || 0) - ((sw.base.c[a.id] || {}).v || 0)).slice(0, 2).map(x => x.id);
-      const o = (sw.cand || {})[id] || {}, big = bigs.includes(id), A = big ? bigs.find(x => x !== id) : bigs[0], Bn = big ? 'Third parties' : nm(bigs[1]), mix = defMix(d, id, bigs, o);
+      const o = (sw.cand || {})[id] || {}, big = bigs.includes(id), A = big ? bigs.find(x => x !== id) : bigs[0], Bn = big ? 'Other candidates' : nm(bigs[1]), mix = defMix(d, id, bigs, o);
       let R = null; try { R = WS_US.buildElection(curYear(d)); } catch (e) {} const r = R && (R.candidates || []).find(x => x.id === id), rp = r ? num(r.pct) : null, cur = num(c.pct) || 0;
       h += cs.length < 2 ? '<p class="ws-note">Needs at least two candidates.</p>' : `<h3>Vote share</h3><input type="range" class="us-scen-range" data-cpct min="0" max="${Math.max(60, Math.ceil(cur + 15))}" step="0.1" value="${cur.toFixed(1)}" aria-label="Vote share">
         <div class="us-scen-line"><span class="ws-note" data-cv>${cur.toFixed(1)}%${rp != null ? ` (real ${rp.toFixed(1)}%)` : ''}</span>${o.d ? '<button type="button" class="ws-mini" data-cand-reset>↺ Reset</button>' : ''}</div>
@@ -540,7 +538,7 @@ function mini(kind, id) {
         <div class="us-scen-line"><span class="ws-note" data-tv>${bto ? `${(bto * f).toFixed(1)}%${realTo != null ? ` (real ${realTo}%)` : ''}` : `Votes cast ${Math.round(f * 100)}% of real`}</span>${bto && realTo != null && Math.abs(bto * f - realTo) > 0.05 ? `<button type="button" class="ws-mini" data-turn-real="${realTo}">↺ Reset</button>` : ''}</div>
         <div class="us-scen-line"><span>New voters lean</span><select class="ws-in" data-lean aria-label="New voters lean to"><option value="">Evenly</option>${cs.map(c => `<option value="${c.id}"${(sw.turn || {}).lean === c.id ? ' selected' : ''}>${esc(last(c.name))}</option>`).join('')}</select></div>`;
       if (cs.length === 2) { const irl = realThird(d), now = Math.max(0, cs.reduce((a, c) => a - (num(c.pct) || 0), 100));
-        h += `<h3>Third parties</h3><input type="range" class="us-scen-range" data-third min="0" max="${Math.max(30, Math.ceil(now + 10))}" step="0.1" value="${now.toFixed(1)}" aria-label="Third-party share">
+        h += `<h3>Other candidates</h3><input type="range" class="us-scen-range" data-third min="0" max="${Math.max(30, Math.ceil(now + 10))}" step="0.1" value="${now.toFixed(1)}" aria-label="Share of the vote for other candidates">
         <div class="us-scen-line"><span class="ws-note" data-thv>${now.toFixed(1)}% of the vote${irl != null ? ` (real ${irl.toFixed(1)}%)` : ''}</span>${irl != null && Math.abs(now - irl) > 0.05 ? `<button type="button" class="ws-mini" data-third-real="${irl.toFixed(2)}">↺ Reset</button>` : ''}</div>`; }
     }
     h += `<div class="us-scen-foot"><button type="button" class="ws-btn" data-full>All scenario controls…</button><button type="button" class="ws-btn ws-primary" data-done>Done</button></div>`;
