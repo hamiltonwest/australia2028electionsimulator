@@ -8,7 +8,7 @@
 const WS = window.WS, U = WS.util, esc = U.esc;
 const num = v => { const n = U.num(v); return n == null || isNaN(n) ? null : n; };
 const curYear = d => d.year || '2024';
-const DEF = {margin:0.5, ripple:1, third:'major', turnout:0};
+const DEF = {margin:0.5, ripple:1, third:'major', turnout:0, momentum:1};
 const opts = d => Object.assign({}, DEF, (d.sw && d.sw.opts) || {});
 const last = n => U.text(n || '').trim().split(' ').pop();
 
@@ -21,9 +21,11 @@ function rows() {
   Object.keys(E).sort((a, b) => parseInt(a, 10) - parseInt(b, 10)).forEach(lab => {
     const e = E[lab], cs = e.cands || [];
     const ai = cs.findIndex(c => LEFT.includes(c[1])), bi = cs.findIndex(c => RIGHT.includes(c[1])); if (ai < 0 || bi < 0) return;
-    const A = 'c' + (ai + 1), B = 'c' + (bi + 1), n = (num(cs[ai][5]) || 0) - (num(cs[bi][5]) || 0), m = {};
+    const A = 'c' + (ai + 1), B = 'c' + (bi + 1), n = (num(cs[ai][5]) || 0) - (num(cs[bi][5]) || 0), m = {}, side = {}, ev = {};
+    const sideOf = id => { const i = parseInt(String(id || '').slice(1), 10) - 1, p = cs[i] && cs[i][1]; return LEFT.includes(p) ? 'A' : RIGHT.includes(p) ? 'B' : ''; };
+    Object.entries(e.states || {}).forEach(([k, s]) => { ev[k] = num(s.ev) || 0; side[k] = sideOf(s.w); });
     Object.entries(e.states || {}).forEach(([k, s]) => { const v = s.votes || {}, a = num(v[A]), b = num(v[B]); if (a == null || b == null) return; const T = num(s.total) || Object.values(v).reduce((x, y) => x + (num(y) || 0), 0); if (T > 0) m[k] = (a - b) / T * 100; });
-    if (Object.keys(m).length > 3) ROWS.push({y:parseInt(lab, 10), n, m});
+    if (Object.keys(m).length > 3) ROWS.push({y:parseInt(lab, 10), n, m, side, ev, tev:Object.values(ev).reduce((x, v) => x + v, 0)});
   });
   return ROWS;
 }
@@ -31,6 +33,12 @@ function hist(label) {
   const y = parseInt(label, 10) || 2024; if (HC[y]) return HC[y];
   const R = rows(), pairs = [];
   for (let i = 1; i < R.length; i++) { const a = R[i - 1], b = R[i]; if (b.y - a.y > 8 || Math.abs((a.y + b.y) / 2 - y) > 40) continue; const dn = b.n - a.n, ds = {}; Object.keys(b.m).forEach(k => { if (a.m[k] != null) ds[k] = b.m[k] - a.m[k]; }); pairs.push({dn, ds, near:Math.abs((a.y + b.y) / 2 - y) <= 20}); }
+  // landslide build-up: national margin swing per share of the Electoral College that changed sides
+  let fx = 0, ff = 0, fn = 0;
+  for (let i = 1; i < R.length; i++) { const a = R[i - 1], b = R[i]; if (b.y - a.y > 8 || Math.abs((a.y + b.y) / 2 - y) > 40 || !b.tev) continue;
+    let net = 0; Object.keys(b.side).forEach(k => { const p = a.side[k], q = b.side[k]; if (p && q && p !== q) net += q === 'A' ? b.ev[k] : -b.ev[k]; });
+    const F = net / b.tev; if (!F) continue; fx += F * (b.n - a.n); ff += F * F; fn++; }
+  const slope = fn >= 4 && ff > 0 ? Math.max(15, Math.min(80, fx / ff)) : 40;
   const e = {}, sig = {}, res = {};
   const keys = new Set(); pairs.forEach(p => Object.keys(p.ds).forEach(k => keys.add(k)));
   keys.forEach(k => {
@@ -51,7 +59,7 @@ function hist(label) {
     const r = vx && vy ? c / Math.sqrt(vx * vy) : 0;
     return rc[key] = Math.max(0, r * n / (n + 6));
   };
-  return HC[y] = {e:k => e[k] || 1, sigma:k => sig[k] || 6, rho, pairs:pairs.length};
+  return HC[y] = {e:k => e[k] || 1, sigma:k => sig[k] || 6, rho, pairs:pairs.length, slope};
 }
 
 /* ---------------- vote maps ---------------- */
@@ -89,9 +97,9 @@ function solve(wk, to, o) {
   return {g:gain, x:T0 ? gain / T0 * 100 : 0};
 }
 /* nudge votes without changing who leads the state */
-function nudge(wk, from, to, pts) {
+function nudge(wk, from, to, pts, floor = 0.2) {
   const V = wk.V; if (V[from] == null || V[to] == null || pts <= 0) return 0;
-  const T = wk.T, d = Math.round(T * 0.002) + 1, L = leader(V); let allow;
+  const T = wk.T, d = Math.round(T * floor / 100) + 1, L = leader(V); let allow;
   const mo = Math.max(0, ...Object.keys(V).filter(x => x !== from && x !== to).map(x => V[x]));
   if (L === from) allow = Math.min((V[from] - V[to] - d) / 2, V[from] - mo - d);
   else if (L === to) allow = V[from];
@@ -111,6 +119,16 @@ function derive(d) {
     if (wk.V[f] != null && wk.V[t] != null) move(wk, f, t, wk.T * p / 100);
     (wk.dist || []).forEach(x => { if (x && x.V[f] != null && x.V[t] != null) move(x, f, t, x.T * p / 100); });
   });
+  // 1b. landslide build-up: flipped electoral votes imply a national swing, spread over every state (no state changes hands from this alone)
+  sw.mom = null;
+  if (o.momentum > 0) {
+    const pair = {}; let tev = 0; Object.values(S).forEach(x => { if (!x.nv) tev += num(x.ev) || 0; });
+    Object.keys(sw.flips || {}).forEach(key => { if (key.includes('|')) return; const to = sw.flips[key], r = B.st[key]; if (!r || !to || !r.w || to === r.w) return; const p = r.w + '>' + to; pair[p] = (pair[p] || 0) + (num(S[key].ev) || 0); });
+    Object.keys(pair).forEach(p => { const [f, t] = p.split('>'), net = pair[p] - (pair[t + '>' + f] || 0); if (net <= 0 || !tev) return;
+      const pts = Math.min(15, H.slope * net / tev / 2 * o.momentum);
+      Object.entries(W).forEach(([j, wj]) => { nudge(wj, f, t, pts * H.e(j), 1); });
+      sw.mom = {f, t, ev:net, pts}; });
+  }
   const natural = (k, wk) => { const r = B.st[k], L = leader(wk.V); return L !== r.lead ? L : r.w; };
   // 2. user flips, in the order made
   const rip = {}, info = {}, warn = [];
@@ -241,8 +259,10 @@ function open() {
       <label>Win by (points)<input class="ws-in" type="number" min="0.1" max="20" step="0.1" data-o="margin" value="${o.margin}"></label>
       <label>Linked states move<select class="ws-in" data-o="ripple">${[[0, 'Off'], [0.5, 'A little'], [1, 'Normal'], [1.5, 'A lot']].map(([v, t]) => `<option value="${v}"${+o.ripple === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
       <label>Votes come from<select class="ws-in" data-o="third"><option value="major"${o.third === 'major' ? ' selected' : ''}>The state's leader</option><option value="prop"${o.third === 'prop' ? ' selected' : ''}>Everyone else, incl. third parties</option></select></label>
+      <label>Landslide build-up<select class="ws-in" data-o="momentum">${[[0, 'Off'], [0.5, 'Gentle'], [1, 'Historical'], [1.5, 'Strong']].map(([v, t]) => `<option value="${v}"${+o.momentum === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
       <label>New voters (%)<input class="ws-in" type="number" min="0" max="80" step="5" data-o="turnout" value="${o.turnout}"></label>
     </div>
+    ${sw.mom ? `<p class="ws-note">Landslide build-up: ${sw.mom.ev} flipped electoral votes add a ${(sw.mom.pts * 2).toFixed(1)}-point national swing to ${esc(nm(sw.mom.t))} across every state (about ${H.slope.toFixed(0)} points of margin per whole Electoral College that changes sides, from past elections).</p>` : ''}
     <p class="us-scen-h">Path to victory</p>
     <p class="ws-note">${!tp ? '' : tp.done ? 'Electoral College is tied or contested.' : tp.none ? `${esc(last(tp.C.name))} cannot reach a majority with a two-way swing.` : `${esc(last(tp.C.name))} needs about a <b>${(tp.need * 2).toFixed(1)}-point</b> national swing; tipping-point state: <b>${esc((WS_US.states[tp.k] || {}).name || tp.k)}</b>.`}</p>
     <p class="us-scen-h">Changes from the real result (${changed.length})</p>
