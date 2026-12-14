@@ -55,35 +55,59 @@
       <span class="use">Each state's (and the Maine and Nebraska districts') two-party House vote in each presidential year, leaving out uncontested races.</span></li>
   </ol>
 
+    <li><b>Bernard Tamas.</b> <i>US House Election Results 1840–1974.</i> Harvard Dataverse. <a href="https://doi.org/10.7910/DVN/WAWZWZ">doi:10.7910/DVN/WAWZWZ</a>.
+      <span class="use">Each state's two-party House vote in contested races before 1976 (used for 1960–1972, the years where testing showed it helps).</span></li>
+    <li><b>Caughey, Devin and Christopher Warshaw (2018).</b> "Policy Preferences and Policy Change: Dynamic Responsiveness in the American States, 1936–2014." <i>American Political Science Review</i> 112 (2): 249–266. Replication data, Harvard Dataverse, <a href="https://doi.org/10.7910/DVN/K3QWZW">doi:10.7910/DVN/K3QWZW</a> (file <code>caughey_warshaw_summary</code>).
+      <span class="use">Each state's mass economic and social liberalism from opinion polls, used for 1936–1959.</span></li>
+    <li><b>Tausanovitch, Chris and Christopher Warshaw.</b> <i>Subnational ideology and presidential vote estimates (v2022)</i> (American Ideology Project). Harvard Dataverse. <a href="https://doi.org/10.7910/DVN/BQKU4M">doi:10.7910/DVN/BQKU4M</a>.
+      <span class="use">Each state's ideology from about a million survey respondents, 2008–2020 (2020 also stands in for 2024).</span></li>
+    <li><b>Shor, Boris and Nolan McCarty.</b> <i>Aggregate State Legislator Shor–McCarty Ideology Data, July 2020 update.</i> Harvard Dataverse. <a href="https://doi.org/10.7910/DVN/AP54NE">doi:10.7910/DVN/AP54NE</a>; method in Shor and McCarty (2011), "The Ideological Mapping of American Legislatures," <i>American Political Science Review</i> 105 (3): 530–551.
+      <span class="use">How liberal or conservative each state's legislature is, 1996 onwards.</span></li>
+    <li><b>MIT Election Data and Science Lab.</b> <i>County Presidential Election Returns 2000–2024.</i> Harvard Dataverse. <a href="https://doi.org/10.7910/DVN/VOQCHQ">doi:10.7910/DVN/VOQCHQ</a>. CC0 1.0.
+      <span class="use">Where the Libertarian and Green parties win votes within each state, used to place them on the ideology scale.</span></li>
+    <li><b>Gibson, Campbell and Kay Jung (2002).</b> <i>Historical Census Statistics on Population Totals by Race, 1790 to 1990, … for the United States, Regions, Divisions, and States.</i> US Census Bureau, Population Division Working Paper No. 56.
+      <span class="use">Each state's Black population, for the optional "whole adult population" lean that adds back people shut out of voting by slavery and Jim Crow.</span></li>
+  </ol>
+
   <h3>Used only to test accuracy</h3>
-  <ol class="refs" start="6">
+  <ol class="refs" start="12">
     <li><b>Berry, William D., Evan J. Ringquist, Richard C. Fording and Russell L. Hanson (1998).</b> "Measuring Citizen and Government Ideology in the American States, 1960–93." <i>American Journal of Political Science</i> 42 (1): 327–348. Updated state ideology data, version 2018 (citizen ideology 1960–2016), distributed by Richard C. Fording: <a href="https://rcfording.com/state-ideology-data/">rcfording.com/state-ideology-data</a>.
       <span class="use">An independent measure of each state's citizen ideology. The lean never reads it; it is the yardstick the lean is tested against for 1960–2012.</span></li>
-    <li><b>Gallup.</b> State-by-state ideological self-identification (most liberal and most conservative states). <a href="https://news.gallup.com/">news.gallup.com</a>.
-      <span class="use">Checked against the fifteen most left- and right-leaning states for 2008–2024.</span></li>
+    <li><b>Gallup (2019).</b> "Conservatives Greatly Outnumber Liberals in 19 U.S. States." Conservative advantage by state from Gallup's 2018 tracking. <a href="https://news.gallup.com/poll/247016/conservatives-greatly-outnumber-liberals-states.aspx">news.gallup.com</a>.
+      <span class="use">Checked against the lean for 2016 and 2020, and against the fifteen most left- and right-leaning states for 2008–2024.</span></li>
   </ol>
 
   <h3>Methods drawn on</h3>
-  <ol class="refs" start="8">
+  <ol class="refs" start="14">
     <li><b>Lewis-Beck, Michael S. and Tom W. Rice (1983).</b> "Localism in Presidential Elections: The Home State Advantage." <i>American Journal of Political Science</i> 27 (3): 548–556. <span class="use">The size of a nominee's home-state boost, which is removed before working out the lean.</span></li>
     <li><b>Key, V. O. Jr. (1949).</b> <i>Southern Politics in State and Nation.</i> New York: Knopf. <span class="use">Why the Solid South's Democratic vote is treated as conservative before the realignment.</span></li>
     <li><b>The Cook Political Report.</b> Cook Partisan Voting Index. <span class="use">The idea of comparing each state with the nation and blending the current election with the one before.</span></li>
   </ol>
 
   <h2>How the ideological lean is worked out</h2>
-  <p>Ideology has two axes, economic and social, each running from −1 (left) to +1 (right). The two big parties are placed where their members of Congress voted. Third parties start from an editorial placement; from 1936 onwards that placement is refined by where they actually won votes. A state's lean, in points left (+) or right (−) of the nation, blends:</p>
+  <p>Ideology has two axes, economic and social, each running from −1 (left) to +1 (right). The two big parties are placed where their members of Congress voted. In 1856–1876, when Congress's main divide was slavery and Reconstruction, they are placed by hand. Third parties start from an editorial placement, refined by where they actually won votes: by state from 1936, and by county for the Libertarians and Greens. A state's lean, in points left (+) or right (−) of the nation, blends whichever of these measures exist for that year:</p>
   <table class="wikitable">
-    <tr><th>Measure</th><th>What it shows</th><th>Years</th></tr>
-    <tr><td>Presidential vote</td><td>Each candidate's and third party's vote share, weighted by their ideology. A nominee's home-state boost is taken out, and a big candidate left off a state's ballot gets the share they would likely have won.</td><td>All</td></tr>
-    <tr><td>Congressional delegation</td><td>How the state's members of Congress voted, put on the same scale.</td><td>1932 onwards</td></tr>
-    <tr><td>Senate and House vote</td><td>The state's two-party vote down the ballot.</td><td>1976 onwards</td></tr>
-    <tr><td>Regional party differences</td><td>The Solid South adjustment before 1960; from 1932 to 1995, how far a state's party members sat from their party nationally.</td><td>Before 1996</td></tr>
+    <tr><th>Measure</th><th>Years used</th></tr>
+    <tr><td>Presidential vote, weighted by each candidate's and party's ideology. A nominee's home-state boost is taken out, and a big candidate left off a state's ballot gets the share they would likely have won.</td><td>All</td></tr>
+    <tr><td>The state's congressional delegation (Voteview)</td><td>1932 onwards</td></tr>
+    <tr><td>Senate and House vote</td><td>1960 onwards</td></tr>
+    <tr><td>Opinion polls of economic and social liberalism (Caughey &amp; Warshaw)</td><td>1936–1959</td></tr>
+    <tr><td>Survey-based state ideology (American Ideology Project)</td><td>1996 onwards</td></tr>
+    <tr><td>State legislature ideology (Shor &amp; McCarty)</td><td>1996 onwards</td></tr>
+    <tr><td>Regional party differences: the Solid South adjustment, and how far a state's party members sat from their party nationally</td><td>Before 1996</td></tr>
   </table>
-  <p>Each election is blended ¾ with itself and ¼ with the one before. In landslides and thin years it's ½ itself, ¼ the one before and ¼ the one after. The figure shown with ± is the spread between the measures; where it is large the marker is paler. The economic and social axes are weighted by how sharply they divided the parties in Congress at the time. In the Jim Crow era (1877–1937), race was the defining divide even though Congress rarely voted on it, so the social pattern of the 1938–56 Congresses is carried back to those years.</p>
-  <div class="note"><b>Accuracy.</b> Against Berry et al.'s independent citizen ideology measure, the lean correlates at about 0.89 across 1960–2012. Third parties left out of the calculation still do best where the lean says they should. Socialists, Progressives, Henry Wallace, Nader and Stein do best in left-leaning states, and Thurmond, George Wallace and Buchanan in right-leaning ones. The lean is an estimate, not an official figure, and every party placement can be changed in Scenario &amp; swing.</div>
+  <p>How much each measure counts in each era was chosen on elections in years divisible by 8 (1960, 1968, …) and then checked on the others, which were never used for tuning. Each election is blended ¾ with itself and ¼ with the one before, or ½, ¼ and ¼ with the one after in landslides and thin years. The ± figure is the spread between the measures. The economic and social axes are weighted by how sharply they divided the parties at the time. In the Jim Crow era race is given half the weight, and the social pattern of the 1938–56 Congresses is carried back.</p>
+  <p><b>Whole adult population (optional).</b> The lean normally describes voters. The alternative puts back the people shut out of voting by race: slavery, then Jim Crow disenfranchisement, which eased after the 1944 white-primary ruling and largely ended with the 1965 Voting Rights Act. It uses each state's Black population from the census and an estimate of the share unable to vote, and places them well to the left of their state's voters on both axes. Women before suffrage are assumed to have held views like the men of their state, so they do not change the lean.</p>
+  <div class="note"><b>Accuracy</b> on the elections held back from tuning:
+    <ul>
+      <li>Against Berry et al.'s independent citizen ideology measure (1964–2012): r ≈ 0.90.</li>
+      <li>Against Gallup's 2018 state-by-state ideology: r ≈ 0.93.</li>
+      <li>Third parties left out of the calculation still do best where the lean says they should. Socialists, La Follette, Henry Wallace, Nader and Stein do best in left-leaning states, and Thurmond, George Wallace and Buchanan in right-leaning ones (average rank correlation ≈ 0.55).</li>
+    </ul>
+    The lean is an estimate, not an official figure, and every party placement can be changed in Scenario &amp; swing.</div>
 
   <h2>Licences</h2>
-  <p>Wikipedia text is used under CC BY-SA 4.0. The MIT Election Lab datasets are released under CC0 1.0. Voteview data and the Berry et al. measures are used for non-commercial research and are cited as their authors ask. Wikimedia Commons images follow the licence on each file page.</p>
+  <p>Wikipedia text is used under CC BY-SA 4.0. The MIT Election Lab datasets are released under CC0 1.0. Voteview, Caughey &amp; Warshaw, the American Ideology Project, Shor &amp; McCarty, Tamas and Berry et al. data are used for non-commercial research and cited as their authors ask. Census Bureau publications are in the public domain. Wikimedia Commons images follow the licence on each file page.</p>
 </main>
 </body>
 </html>

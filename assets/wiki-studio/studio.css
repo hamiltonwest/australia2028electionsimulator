@@ -1217,3 +1217,5 @@ body.ws-editing button.us-tune.ws-edit-only{display:inline-flex!important}
 .us-ideo{table-layout:auto}
 .us-ideo-sel{width:100%;min-width:6.2em;max-width:none;padding-left:4px;padding-right:2px;font-size:12px}
 @media (max-width:640px){.us-ideo{font-size:12px}.us-ideo td,.us-ideo th{padding:3px 4px}.us-ideo-sel{min-width:5.6em;font-size:11px}}
+.us-lean-pop{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:6px 0;font-size:13px}
+.us-lean-pop label{display:inline-flex;align-items:baseline;gap:4px}
