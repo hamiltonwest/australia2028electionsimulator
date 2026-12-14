@@ -258,6 +258,11 @@ function tipping(p) {
   for (const x of list) { ev += x.ev; if (ev >= T.needed) return {L, C, k:x.k, need:x.need}; }
   return {L, C, none:true};
 }
+/* the real third-party share for this election: 100% minus the real shares of the candidates shown */
+function realThird(d) {
+  try { const R = WS_US.buildElection(curYear(d)), ids = (d.candidates || []).map(c => c.id), ps = ids.map(id => { const c = (R.candidates || []).find(x => x.id === id); return c ? num(c.pct) : null; });
+    return ps.some(p => p == null) ? null : Math.max(0, 100 - ps.reduce((a, p) => a + p, 0)); } catch (e) { return null; }
+}
 /* ---------------- presets: searched on this election's own swing curve ---------------- */
 const PC = {};
 function presets(d) {
@@ -316,8 +321,9 @@ function open() {
     ${(() => { const bto = num(sw.base.to), f = +(sw.turn && sw.turn.f) || 1; return `<input type="range" class="us-scen-range" data-turn min="${bto ? Math.max(10, Math.round(bto * 0.5)) : 50}" max="${bto ? Math.min(98, Math.round(bto * 1.5)) : 150}" step="0.5" value="${bto ? (bto * f).toFixed(1) : Math.round(f * 100)}" aria-label="Turnout">
     <div class="us-scen-line"><span class="ws-note" data-tv>${bto ? `Turnout ${(bto * f).toFixed(1)}% (real ${bto}%)` : `Votes cast ${Math.round(f * 100)}% of real`}</span><span>New voters lean <select class="ws-in" data-lean aria-label="New voters lean to"><option value="">Evenly</option>${opt((sw.turn || {}).lean || 'x')}</select></span></div>`; })()}
     ${cs.length === 2 ? (() => { const ps = cs.map(c => sw.base.c[c.id] && sw.base.c[c.id].p); if (ps.some(p => p == null)) return ''; const o0 = Math.max(0, 100 - ps.reduce((a, p) => a + p, 0)), cur = sw.third != null ? +sw.third : o0;
-      return `<h3>Third parties</h3><input type="range" class="us-scen-range" data-third min="0" max="${Math.max(30, Math.ceil(o0 + 10))}" step="0.1" value="${cur.toFixed(1)}" aria-label="Third-party share of the vote">
-      <div class="us-scen-line"><span class="ws-note" data-thv>Third parties ${cur.toFixed(1)}% of the vote (real ${o0.toFixed(1)}%)</span>${sw.third != null ? '<button type="button" class="ws-mini" data-third-reset>Real</button>' : ''}</div>`; })() : ''}
+      const irl = realThird(d), now = cs.reduce((a, c) => a - (num(c.pct) || 0), 100);
+      return `<h3>Third parties</h3><input type="range" class="us-scen-range" data-third min="0" max="${Math.max(30, Math.ceil(Math.max(o0, irl || 0) + 10))}" step="0.1" value="${Math.max(0, now).toFixed(1)}" aria-label="Third-party share of the vote">
+      <div class="us-scen-line"><span class="ws-note" data-thv>Third parties ${Math.max(0, now).toFixed(1)}% of the vote${irl != null ? ` (real ${irl.toFixed(1)}%)` : ''}</span>${irl != null && Math.abs(now - irl) > 0.05 ? `<button type="button" class="ws-mini" data-third-real="${irl.toFixed(2)}">↺ Reset to real</button>` : ''}</div>`; })() : ''}
     <h3>Outlook</h3>
     <ul class="us-scen-out">${tp && !tp.done && !tp.none ? `<li>${esc(last(tp.C.name))} needs a <b>${(tp.need * 2).toFixed(1)}-point</b> swing in margin; tipping point <b>${esc((WS_US.states[tp.k] || {}).name || tp.k)}</b>.</li>` : tp && tp.none ? `<li>${esc(last(tp.C.name))} cannot reach a majority with a two-way swing.</li>` : ''}${sw.mom ? `<li>Landslide build-up: ${sw.mom.ev} flipped EV add a <b>${(sw.mom.pts * 2).toFixed(1)}-point</b> swing to ${esc(nm(sw.mom.t))}.</li>` : ''}<li>${Object.keys(sw.flips || {}).length} state${Object.keys(sw.flips || {}).length === 1 ? '' : 's'} flipped by hand${(sw.warn || []).length ? `, <b>${sw.warn.length}</b> unlikely` : ''}.</li></ul>
     <details class="us-scen-d"${changed.length && changed.length <= 12 ? ' open' : ''}><summary>Changes from the real result (${changed.length})</summary>
@@ -336,9 +342,13 @@ function open() {
   const setSw = fn => { u.commit(p => { fn(p.data.sw); }); draw(); };
   draw();
   setTimeout(() => { try { P = presets(u.page().data); } catch (e) { console.error(e); P = {list:[]}; } draw(); }, 30);
+  /* the slider shows the share as it is now; the engine works from the scenario's starting point, so convert */
+  const thirdTarget = want => { const d = u.page().data, sw = d.sw, cs = d.candidates || [];
+    const o0 = Math.max(0, 100 - cs.reduce((a, c) => a + ((sw.base.c[c.id] || {}).p || 0), 0)), now = cs.reduce((a, c) => a - (num(c.pct) || 0), 100), cur = sw.third != null ? +sw.third : o0;
+    const t = cur + (want - now); return Math.abs(t - o0) < 0.02 ? null : Math.max(0, t); };
   const turnF = v => { const bto = num(u.page().data.sw.base.to); return bto ? v / bto : v / 100; };
   body.addEventListener('input', e => {
-    if (e.target.matches('[data-third]')) { const v = +e.target.value, d = u.page().data, p = preview(d, sw => { sw.third = v; }), T = WS.usMap.tally(p);
+    if (e.target.matches('[data-third]')) { const v = +e.target.value, d = u.page().data, tg = thirdTarget(v), p = preview(d, sw => { sw.third = tg; }), T = WS.usMap.tally(p);
       body.querySelector('[data-thv]').textContent = `Third parties ${v.toFixed(1)}% — release to apply`;
       body.querySelectorAll('.us-scen-sum tr').forEach((tr, i) => { const c = p.candidates[i - 1]; if (!c) return; tr.cells[2].textContent = (c.pct || '–') + '%'; tr.cells[3].innerHTML = `<b>${T.ev[c.id] || 0}</b>`; }); return; }
     if (e.target.matches('[data-turn]')) { const v = +e.target.value, f = turnF(v), d = u.page().data, p = preview(d, sw => { sw.turn = Object.assign({}, sw.turn, {f}); }), T = WS.usMap.tally(p), bto = num(d.sw.base.to);
@@ -354,7 +364,7 @@ function open() {
     if (t.matches('[data-on]')) return setSw(sw => { if (t.checked) { sw.on = true; sw.reinit = 1; } else sw.on = false; });
     if (t.matches('[data-s]')) return setSw(sw => { sw.nat.s = +t.value; sw.preset = ''; });
     if (t.matches('[data-turn]')) { const f = turnF(+t.value); return setSw(sw => { sw.turn = Object.assign({}, sw.turn, {f:Math.abs(f - 1) < 0.002 ? 1 : f}); }); }
-    if (t.matches('[data-third]')) return setSw(sw => { sw.third = +t.value; });
+    if (t.matches('[data-third]')) return setSw(sw => { sw.third = thirdTarget(+t.value); });
     if (t.matches('[data-lean]')) return setSw(sw => { sw.turn = Object.assign({f:1}, sw.turn, {lean:t.value}); });
     if (t.matches('[data-a]')) return setSw(sw => { sw.nat.a = t.value; sw.preset = ''; });
     if (t.matches('[data-b]')) return setSw(sw => { sw.nat.b = t.value; sw.preset = ''; });
@@ -363,7 +373,7 @@ function open() {
   body.addEventListener('click', e => {
     const pb = e.target.closest('[data-pre]');
     if (pb && P) { const x = P.list.find(y => y.id === pb.dataset.pre); if (!x) return; setSw(sw => { sw.flips = {}; sw.lock = {}; sw.nat = {a:P.R.id, b:P.W.id, s:x.r.s}; sw.preset = x.id; }); u.toast(x.title + ' applied — Undo to go back'); return; }
-    if (e.target.closest('[data-third-reset]')) return setSw(sw => { sw.third = null; });
+    const tr = e.target.closest('[data-third-real]'); if (tr) return setSw(sw => { sw.third = thirdTarget(+tr.dataset.thirdReal); });
     if (e.target.closest('[data-done]')) return u.closeLayer();
     if (e.target.closest('[data-reset]')) return setSw(sw => { sw.flips = {}; sw.nat.s = 0; sw.lock = {}; sw.preset = ''; sw.turn = {f:1, lean:''}; sw.third = null; });
     if (e.target.closest('[data-settarget]')) {
