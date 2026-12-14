@@ -363,7 +363,7 @@ async function faithless(k, anchor) {
 document.addEventListener('click', e => {
   if (!document.body.classList.contains('ws-editing') || !WS.ui) return;
   const r = e.target.closest('.wpib-us [data-usmap-reset]');
-  if (r) { e.preventDefault(); const u = ui(); const yr = curYear(u.page().data); u.commit(p => { const R = WS_US.buildElection(yr); p.data.map.states = R.map.states; (p.data.candidates || []).forEach(c => { const r = R.candidates.find(x => x.id === c.id); if (r) { c.votes = r.votes; c.pct = r.pct; } }); p.data.totalVotes = R.totalVotes; delete p.data.sw; }); u.toast(`Map reset to the ${yr} result — Undo to restore`); return; }
+  if (r) { e.preventDefault(); const u = ui(); const yr = curYear(u.page().data); u.commit(p => { const R = WS_US.buildElection(yr); p.data.map.states = R.map.states; (p.data.candidates || []).forEach(c => { const r = R.candidates.find(x => x.id === c.id); if (r) { c.votes = r.votes; c.pct = r.pct; } }); ['totalVotes', 'turnout', 'turnoutSwing'].forEach(k => { p.data[k] = R[k]; }); delete p.data.sw; }); u.toast(`Map reset to the ${yr} result — Undo to restore`); return; }
   const dd = e.target.closest('.usmap [data-usdist]');
   if (dd) { e.preventDefault(); const [k, i] = dd.dataset.usdist.split('|'); return distMenu(k, +i, dd); }
   const st = e.target.closest('.usmap [data-usst]'); if (!st) return;

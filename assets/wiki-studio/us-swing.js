@@ -125,7 +125,9 @@ function derive(d) {
   const realOther = () => { const ps = (d.candidates || []).map(c => B.c[c.id] && B.c[c.id].p); return ps.every(p => p != null) ? Math.max(0, 100 - ps.reduce((a, p) => a + p, 0)) : null; };
   if (sw.third != null && (d.candidates || []).length === 2) { const o0 = realOther(); if (o0 != null) { const dlt = (+sw.third - o0) / 100;
     const shift = wk => { if (!wk) return; const V = wk.V, ids = Object.keys(V), tot = sum(V); if (!tot) return; const room = Math.max(0, wk.T - tot);
-      let mv = dlt * wk.T; if (mv < 0) mv = -Math.min(-mv, room); ids.forEach(c => { V[c] = Math.max(0, V[c] - mv * V[c] / tot); }); };
+      const mv = dlt * wk.T;
+      if (mv >= 0) ids.forEach(c => { V[c] = Math.max(0, V[c] - mv * V[c] / tot); });
+      else { const back = -mv, extra = Math.max(0, back - room); ids.forEach(c => { V[c] += back * V[c] / tot; }); wk.T += extra; } };
     Object.values(W).forEach(wk => { shift(wk); (wk.dist || []).forEach(shift); }); } }
   // 1. national swing slider: candidate A gains s points from B, scaled by each state's elasticity
   const n = sw.nat || {};
@@ -321,8 +323,8 @@ function open() {
     <input type="range" min="-20" max="20" step="0.1" value="${sw.nat.s || 0}" data-s aria-label="National swing in points" class="us-scen-range">
     <div class="us-scen-line"><span class="ws-note" data-sv>${(+sw.nat.s || 0) > 0 ? '+' : ''}${(+sw.nat.s || 0).toFixed(1)} pts of vote share</span><span class="us-scen-tgt">Target <input class="ws-in" data-target type="number" step="0.1" aria-label="Target national percentage for ${esc(nm(sw.nat.a))}" value="${esc(String((cs.find(c => c.id === sw.nat.a) || {}).pct || ''))}">% <button type="button" class="ws-mini" data-settarget>Set</button></span></div>
     <h3>Turnout</h3>
-    ${(() => { const bto = num(sw.base.to), f = +(sw.turn && sw.turn.f) || 1; return `<input type="range" class="us-scen-range" data-turn min="${bto ? Math.max(10, Math.round(bto * 0.5)) : 50}" max="${bto ? Math.min(98, Math.round(bto * 1.5)) : 150}" step="0.5" value="${bto ? (bto * f).toFixed(1) : Math.round(f * 100)}" aria-label="Turnout">
-    <div class="us-scen-line"><span class="ws-note" data-tv>${bto ? `Turnout ${(bto * f).toFixed(1)}% (real ${bto}%)` : `Votes cast ${Math.round(f * 100)}% of real`}</span><span>New voters lean <select class="ws-in" data-lean aria-label="New voters lean to"><option value="">Evenly</option>${opt((sw.turn || {}).lean || 'x')}</select></span></div>`; })()}
+    ${(() => { const bto = num(sw.base.to), f = +(sw.turn && sw.turn.f) || 1, realTo = (() => { try { return num(WS_US.buildElection(curYear(d)).turnout); } catch (e) { return null; } })(); return `<input type="range" class="us-scen-range" data-turn min="${bto ? Math.max(10, Math.round(bto * 0.5)) : 50}" max="${bto ? Math.min(98, Math.round(bto * 1.5)) : 150}" step="0.5" value="${bto ? (bto * f).toFixed(1) : Math.round(f * 100)}" aria-label="Turnout">
+    <div class="us-scen-line"><span class="ws-note" data-tv>${bto ? `Turnout ${(bto * f).toFixed(1)}%${realTo != null ? ` (real ${realTo}%)` : ''}` : `Votes cast ${Math.round(f * 100)}% of real`}</span>${bto && realTo != null && Math.abs(bto * f - realTo) > 0.05 ? `<button type="button" class="ws-mini" data-turn-real="${realTo}">↺ Reset to real</button>` : ''}<span>New voters lean <select class="ws-in" data-lean aria-label="New voters lean to"><option value="">Evenly</option>${opt((sw.turn || {}).lean || 'x')}</select></span></div>`; })()}
     ${cs.length === 2 ? (() => { const ps = cs.map(c => sw.base.c[c.id] && sw.base.c[c.id].p); if (ps.some(p => p == null)) return ''; const o0 = Math.max(0, 100 - ps.reduce((a, p) => a + p, 0)), cur = sw.third != null ? +sw.third : o0;
       const irl = realThird(d), now = cs.reduce((a, c) => a - (num(c.pct) || 0), 100);
       return `<h3>Third parties</h3><input type="range" class="us-scen-range" data-third min="0" max="${Math.max(30, Math.ceil(Math.max(o0, irl || 0) + 10))}" step="0.1" value="${Math.max(0, now).toFixed(1)}" aria-label="Third-party share of the vote">
@@ -340,7 +342,7 @@ function open() {
       <tr><th>Votes come from</th><td><select class="ws-in" data-o="third"><option value="major"${o.third === 'major' ? ' selected' : ''}>State leader</option><option value="prop"${o.third === 'prop' ? ' selected' : ''}>All others</option></select></td></tr>
       <tr><th>From new voters</th><td><input class="ws-in" type="number" min="0" max="80" step="5" data-o="turnout" value="${o.turnout}" aria-label="Share from new voters"> %</td></tr>
     </table><p class="ws-note">State sensitivity, links and the build-up rate (${H.slope.toFixed(0)} pts of margin per Electoral College) come from ${H.pairs} pairs of elections around ${esc(curYear(d))}.</p></details>
-    <div class="us-scen-foot"><button type="button" class="ws-btn" data-reset>Reset scenario</button><button type="button" class="ws-btn ws-primary" data-done>Done</button></div>`;
+    <div class="us-scen-foot"><span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="ws-btn" data-reset title="Clear flips and sliders">Reset scenario</button><button type="button" class="ws-btn" data-realall title="Put the election back exactly as it happened">Restore real result</button></span><button type="button" class="ws-btn ws-primary" data-done>Done</button></div>`;
   };
   const setSw = fn => { u.commit(p => { fn(p.data.sw); }); draw(); };
   draw();
@@ -348,7 +350,9 @@ function open() {
   /* the slider shows the share as it is now; the engine works from the scenario's starting point, so convert */
   const thirdTarget = want => { const d = u.page().data, sw = d.sw, cs = d.candidates || [];
     const o0 = Math.max(0, 100 - cs.reduce((a, c) => a + ((sw.base.c[c.id] || {}).p || 0), 0)), now = cs.reduce((a, c) => a - (num(c.pct) || 0), 100), cur = sw.third != null ? +sw.third : o0;
-    const t = cur + (want - now); return Math.abs(t - o0) < 0.02 ? null : Math.max(0, t); };
+    let t = cur + (want - now);
+    for (let k = 0; k < 4; k++) { const p = preview(d, w => { w.third = Math.max(0, t); }), got = (p.candidates || []).reduce((a, c) => a - (num(c.pct) || 0), 100); if (Math.abs(got - want) < 0.03) break; t += want - got; }
+    return Math.abs(t - o0) < 0.02 ? null : Math.max(0, t); };
   const turnF = v => { const bto = num(u.page().data.sw.base.to); return bto ? v / bto : v / 100; };
   body.addEventListener('input', e => {
     if (e.target.matches('[data-third]')) { const v = +e.target.value, d = u.page().data, tg = thirdTarget(v), p = preview(d, sw => { sw.third = tg; }), T = WS.usMap.tally(p);
@@ -376,6 +380,8 @@ function open() {
   body.addEventListener('click', e => {
     const pb = e.target.closest('[data-pre]');
     if (pb && P) { const x = P.list.find(y => y.id === pb.dataset.pre); if (!x) return; setSw(sw => { sw.flips = {}; sw.lock = {}; sw.nat = {a:P.R.id, b:P.W.id, s:x.r.s}; sw.preset = x.id; }); u.toast(x.title + ' applied — Undo to go back'); return; }
+    const tu = e.target.closest('[data-turn-real]'); if (tu) { const bto = num(u.page().data.sw.base.to); if (bto) return setSw(sw => { sw.turn = Object.assign({}, sw.turn, {f:+tu.dataset.turnReal / bto}); }); }
+    if (e.target.closest('[data-realall]')) { return u.confirmBox('Restore real result', 'Put this election back exactly as it really happened? Flips, sliders and any vote numbers you typed for this election are cleared. Candidates you swapped in stay.', 'Restore').then(ok => { if (!ok) return; u.commit(p => { const d = p.data, R = WS_US.buildElection(curYear(d)); d.map.states = R.map.states; (d.candidates || []).forEach(c => { const r = R.candidates.find(x => x.id === c.id); if (r) { c.votes = r.votes; c.pct = r.pct; delete c.evOv; delete c.carriedOv; } }); ['totalVotes', 'turnout', 'turnoutSwing'].forEach(k => { d[k] = R[k]; }); delete d.sw; }); u.closeLayer(); u.toast('Real result restored — Undo to go back'); }); }
     const tr = e.target.closest('[data-third-real]'); if (tr) return setSw(sw => { sw.third = thirdTarget(+tr.dataset.thirdReal); });
     if (e.target.closest('[data-done]')) return u.closeLayer();
     if (e.target.closest('[data-reset]')) return setSw(sw => { sw.flips = {}; sw.nat.s = 0; sw.lock = {}; sw.preset = ''; sw.turn = {f:1, lean:''}; sw.third = null; });
