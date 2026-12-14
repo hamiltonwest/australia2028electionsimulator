@@ -202,6 +202,14 @@ function infoboxHTML(page, ctx) {
   const win = d.winner ? cs.findIndex(c => c.id === d.winner || U.text(c.name) === d.winner) : -1;
   if (win >= 0) { order.splice(order.indexOf(win), 1); order.unshift(win); }   // decided by the House: the winner leads the box
   const top = order[0], won = i => i === top && (win >= 0 || T.ev[cs[i].id] > 0);
+  /* rows from Electoral vote down: bold the highest value in that row */
+  const lead = vals => { const m = Math.max(...vals.map(v => v == null || isNaN(v) ? -Infinity : v)); return i => m > 0 && vals[i] === m; };
+  const evN = c => { const o = U.num(c.evOv); return o != null ? o : (T.ev[c.id] || 0); };
+  const carN = c => { const t = U.text(c.carriedOv ? c.carriedOv : carriedText(c, T)); const m = t.match(/\d+/); return m ? +m[0] : 0; };
+  const vtN = c => U.num(c.votes);
+  const totV = cs.reduce((a, c) => a + (U.num(c.votes) || 0), 0);
+  const pcN = c => { const p = U.num(c.pct); return p != null ? p : (U.num(c.votes) != null && totV ? U.num(c.votes) / totV * 100 : null); };
+  const topEv = lead(cs.map(evN)), topCar = lead(cs.map(carN)), topVt = lead(cs.map(vtN)), topPc = lead(cs.map(pcN));
   const nominee = i => `${i}`;
   const grp = (g, gi) => {
     const cols = g.concat(new Array(2 - g.length).fill(-1));
@@ -216,10 +224,10 @@ function infoboxHTML(page, ctx) {
       + (d.showAlliance || cs.some(c => c.alliance) ? Rw('Alliance', (c, cp) => H.e(cp + '.alliance', c.alliance || '', {ph:'–'})) : '')
       + (d.showMateParty !== false ? Rw('Party', (c, cp) => { const p = c.matePty || PTY(c), P = ctx.party(p.party) || {}; return `<span data-pol="${cp}.matePty#party"><span data-party="${cp}.matePty">${wl(esc(ctx.pname(p.party)), P.article || ctx.pname(p.party))}${pico(ctx, p.party)}</span></span>${H.swatch && H.swatch(cp + '.matePty.color', ctx.pcol(p.party, p.color), p.party)}`; }) : '')
       + (d.showMateHome !== false ? Rw('Home&nbsp;state', (c, cp) => { const mh = c.mateHome != null && c.mateHome !== '' ? c.mateHome : roleSeed(d, c, 'mateHome'), s = homeState(mh); return `<span data-pol="${cp}#mateHome">` + sflag(mh) + (S_EDIT() ? H.auto(cp + '.mateHome', roleSeed(d, c, 'mateHome'), c.mateHome) : (s ? wl(esc(mh), s.article) : esc(mh))) + '</span>'; }) : '')
-      + Rw('Electoral&nbsp;vote', (c, cp, i) => B(won(i), H.auto(cp + '.evOv', String(T.ev[c.id] || 0), c.evOv)) + dispNote(cp + '.evDisp', c.evDisp))
-      + Rw('States&nbsp;carried', (c, cp, i) => B(won(i), H.auto(cp + '.carriedOv', carriedText(c, T), c.carriedOv, c.carriedOv ? U.safeHTML(c.carriedOv) : carriedHTML(c, T))) + dispNote(cp + '.carDisp', c.carDisp))
-      + Rw('Popular&nbsp;vote', (c, cp, i) => B(won(i), H.e(cp + '.votes', c.votes, {fmt:'int', html:fmtInt(c.votes), ph:'–'})))
-      + Rw('Percentage', (c, cp, i) => B(won(i), pctCell(d, c, cp)));
+      + Rw('Electoral&nbsp;vote', (c, cp, i) => B(topEv(i), H.auto(cp + '.evOv', String(T.ev[c.id] || 0), c.evOv)) + dispNote(cp + '.evDisp', c.evDisp))
+      + Rw('States&nbsp;carried', (c, cp, i) => B(topCar(i), H.auto(cp + '.carriedOv', carriedText(c, T), c.carriedOv, c.carriedOv ? U.safeHTML(c.carriedOv) : carriedHTML(c, T))) + dispNote(cp + '.carDisp', c.carDisp))
+      + Rw('Popular&nbsp;vote', (c, cp, i) => B(topVt(i), H.e(cp + '.votes', c.votes, {fmt:'int', html:fmtInt(c.votes), ph:'–'})))
+      + Rw('Percentage', (c, cp, i) => B(topPc(i), pctCell(d, c, cp)));
   };
   const gs = []; for (let k = 0; k < order.length; k += 2) gs.push(order.slice(k, k + 2));
   const yearPick = `<div class="usyear ws-edit-only"><label class="usy-cell usy-year">📅 <span class="usy-l">Year&nbsp;</span>${esc(curYear(d))} <span class="usy-caret">▾</span><select data-usyear aria-label="Election year">${YEARS().map(l => `<option value="${esc(l)}"${l === curYear(d) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label><button type="button" class="usy-cell" data-usopts aria-label="Infobox options">⚙ <span class="usy-l">Infobox options</span><span class="usy-s">Options</span></button><button type="button" class="usy-cell" data-usscen aria-label="Scenario and swing">📊 <span class="usy-l">Scenario &amp; swing</span><span class="usy-s">Scenario</span></button></div>`;
