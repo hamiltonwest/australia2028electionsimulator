@@ -210,11 +210,11 @@ function presRender(page, ctx) {
       + `<tr><td></td>${cols.map(i => i < 0 ? '<td></td>' : `<td class="wpic" style="border-bottom:6px solid ${esc(ctx.pcol(PTY(cs[i]).party, PTY(cs[i]).color))}"${H.L('data.candidates', i, 'x')}><div class="portrait">${H.img(`data.candidates.${i}.img`, cs[i].img, {q:cs[i].name, alt:cs[i].name})}</div>${H.menu('uscand', `data.candidates.${i}`)}</td>`).join('')}</tr>`
       + Rw('Nominee', (c, cp, i) => roleLine(cp + '.role', roleSeed(d, c, 'role'), c.role) + `<span data-pol="${cp}">${B(won(i), linkOr(cp + '.name', c.name, c.link, 'Name'))}</span>${listLink(c.name)}`)
       + Rw('Party', (c, cp) => { const p = PTY(c), P = ctx.party(p.party) || {}; return `<span data-party="${cp}.pty">${wl(esc(ctx.pname(p.party)), P.article || ctx.pname(p.party))}${pico(ctx, p.party)}</span>`; })
-      + Rw('Home&nbsp;state', (c, cp) => sflag(c.home) + linkOr(cp + '.home', c.home, c.homeLink || (c.home ? U.text(c.home).replace(/ /g, '_') : ''), 'Home state'))
-      + Rw('Running&nbsp;mate', (c, cp, i) => roleLine(cp + '.mateRole', roleSeed(d, c, 'mateRole'), c.mateRole) + B(won(i), linkOr(cp + '.mate', c.mate, c.mateLink || (c.mate ? U.text(c.mate).replace(/ /g, '_') : ''), 'Running mate')) + listLink(c.mate))
+      + Rw('Home&nbsp;state', (c, cp) => `<span data-pol="${cp}#home">` + sflag(c.home) + linkOr(cp + '.home', c.home, c.homeLink || (c.home ? U.text(c.home).replace(/ /g, '_') : ''), 'Home state') + '</span>')
+      + Rw('Running&nbsp;mate', (c, cp, i) => roleLine(cp + '.mateRole', roleSeed(d, c, 'mateRole'), c.mateRole) + `<span data-pol="${cp}#mate">` + B(won(i), linkOr(cp + '.mate', c.mate, c.mateLink || (c.mate ? U.text(c.mate).replace(/ /g, '_') : ''), 'Running mate')) + '</span>' + listLink(c.mate))
       + (d.showAlliance || cs.some(c => c.alliance) ? Rw('Alliance', (c, cp) => H.e(cp + '.alliance', c.alliance || '', {ph:'–'})) : '')
       + (d.showMateParty !== false ? Rw('RM party', (c, cp) => { const p = c.matePty || PTY(c), P = ctx.party(p.party) || {}; return `<span data-party="${cp}.matePty">${wl(esc(ctx.pname(p.party)), P.article || ctx.pname(p.party))}${pico(ctx, p.party)}</span>`; }) : '')
-      + (d.showMateHome !== false ? Rw('RM home', (c, cp) => { const mh = c.mateHome != null && c.mateHome !== '' ? c.mateHome : roleSeed(d, c, 'mateHome'), s = homeState(mh); return sflag(mh) + (S_EDIT() ? H.auto(cp + '.mateHome', roleSeed(d, c, 'mateHome'), c.mateHome) : (s ? wl(esc(mh), s.article) : esc(mh))); }) : '')
+      + (d.showMateHome !== false ? Rw('RM home', (c, cp) => { const mh = c.mateHome != null && c.mateHome !== '' ? c.mateHome : roleSeed(d, c, 'mateHome'), s = homeState(mh); return `<span data-pol="${cp}#mateHome">` + sflag(mh) + (S_EDIT() ? H.auto(cp + '.mateHome', roleSeed(d, c, 'mateHome'), c.mateHome) : (s ? wl(esc(mh), s.article) : esc(mh))) + '</span>'; }) : '')
       + Rw('Electoral&nbsp;vote', (c, cp, i) => B(won(i), H.auto(cp + '.evOv', String(T.ev[c.id] || 0), c.evOv)) + dispNote(cp + '.evDisp', c.evDisp))
       + Rw('States&nbsp;carried', (c, cp, i) => B(won(i), H.auto(cp + '.carriedOv', carriedText(c, T), c.carriedOv, c.carriedOv ? U.safeHTML(c.carriedOv) : carriedHTML(c, T))) + dispNote(cp + '.carDisp', c.carDisp))
       + Rw('Popular&nbsp;vote', (c, cp, i) => B(won(i), H.e(cp + '.votes', c.votes, {fmt:'int', html:fmtInt(c.votes), ph:'–'})))
@@ -272,13 +272,6 @@ R('uspres', {
 
 /* ---------------- map editing (Edit mode) ---------------- */
 const ui = () => WS.ui;
-const swapStateResult = (x, a, b) => {
-  const sw = o => { if (!o) return; const t = o[a]; if (o[b] !== undefined) o[a] = o[b]; else delete o[a]; if (t !== undefined) o[b] = t; else delete o[b]; };
-  const fw = z => { if (z.w === a) z.w = b; else if (z.w === b) z.w = a; };
-  fw(x); sw(x.votes); sw(x.alloc); (x.dist || []).forEach(z => { fw(z); sw(z.votes); });
-  if (x.faithless) { if (x.faithless.to === a) x.faithless.to = b; else if (x.faithless.to === b) x.faithless.to = a; }
-};
-const MATE_KEYS = ['mate', 'mateLink', 'matePty', 'mateHome', 'mateRole', 'mateImg', 'mateImgCap'];
 function stateMenu(k, anchor) {
   const u = ui(), pg = u.page(), d = pg.data, s = (d.map.states || {})[k]; if (!s) return;
   const nm = (WS_US.states[k] || {}).name || k, cs = d.candidates || [], base = `data.map.states.${k}`;
@@ -289,11 +282,6 @@ function stateMenu(k, anchor) {
     s.dist.forEach((x, i) => { const who = cs.find(c => c.id === x.w); acts.push([`${WS.usMap.distLabel(k, i)}: ${who ? U.text(who.name) : 'Undecided'} — change…`, () => distMenu(k, i, anchor)]); });
     acts.push(['Remove district split (winner takes all)', () => u.commit(p => { const x = U.get(p, base); delete x.split; delete x.dist; })]);
   } else acts.push(['Split by congressional district…', async () => { const v = await u.promptBox('District split', `Number of congressional districts in ${nm} (its other 2 electors go to the statewide winner)`, String(Math.max(1, (U.num(s.ev) || 3) - 2))); if (v == null) return; const n = Math.max(1, Math.min((U.num(s.ev) || 3) - 2, Math.round(U.num(v) || 1))); u.commit(p => { const x = U.get(p, base); x.split = true; x.dist = Array.from({length:n}, () => ({w:x.w})); }); }]);
-  if (cs.length >= 2) {
-    const by = c => U.num((s.votes || {})[c.id]) || 0, A = cs.find(c => c.id === s.w) || cs[0];
-    const B = cs.filter(c => c !== A).sort((x, y) => by(y) - by(x))[0];
-    acts.push([`⇄ Swap ${U.text(A.name).split(' ').pop()} ↔ ${U.text(B.name).split(' ').pop()} in ${nm}`, () => u.commit(p => swapStateResult(U.get(p, base), A.id, B.id))]);
-  }
   const f = s.faithless;
   acts.push([f && U.num(f.n) > 0 ? `Faithless electors (${f.n})…` : 'Faithless electors…', () => faithless(k, anchor)]);
   if (f && U.num(f.n) > 0) acts.push(['Clear faithless electors', () => u.commit(p => { delete U.get(p, base).faithless; })]);
@@ -590,6 +578,60 @@ function syncSide() {
 { const art = document.getElementById('ws-article'); if (art) { let q = 0; new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; syncSide(); }); }).observe(art, {childList:true}); } }
 
 /* candidate menu */
+
+/* ---------------- swap buttons: nominee, running mate, home states ---------------- */
+let USROSTER = null;
+function usRoster() {
+  if (USROSTER) return USROSTER;
+  const m = new Map(), put = (name, o) => { if (!name) return; const k = nameKey(name), cur = m.get(k); if (!cur) m.set(k, Object.assign({name}, o)); else Object.keys(o).forEach(x => { if (o[x] && !cur[x]) cur[x] = o[x]; }); };
+  Object.entries(WS_US.elections || {}).forEach(([y, e]) => (e.cands || []).forEach((c, i) => {
+    const row = (((WS_US.roles || {})[y]) || [])[i] || [];
+    put(c[0], {party:c[1], home:c[3], year:y}); put(c[2], {party:c[1], home:row[2], year:y});
+  }));
+  return USROSTER = [...m.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+const wpImg = name => 'wp:' + name.replace(/ /g, '_');
+WS.usSwap = (path, anchor) => {
+  const u = ui(), [cp, what] = path.split('#'), pg = u.page(), d = pg.data, c = U.get(pg, cp); if (!c) return;
+  if (what === 'home' || what === 'mateHome') {
+    const field = what === 'home' ? 'home' : 'mateHome';
+    const b = u.modal(what === 'home' ? 'Swap home state' : 'Swap running mate home state', '<input class="ws-in" data-q placeholder="Search states…" aria-label="Search states"><ul class="ws-list" data-r></ul>');
+    const q = b.querySelector('[data-q]'), R = b.querySelector('[data-r]');
+    const draw = () => { const s = q.value.trim().toLowerCase(); R.innerHTML = Object.entries(WS_US.states).filter(([k, v]) => !s || v.name.toLowerCase().includes(s) || k.toLowerCase() === s).map(([k, v]) => `<li tabindex="0" data-n="${esc(v.name)}"><span>${sflag(v.name)} ${esc(v.name)} <small>${k}</small></span></li>`).join('') || '<li class="ws-note">No match</li>'; };
+    q.addEventListener('input', draw); draw(); setTimeout(() => q.focus(), 30);
+    R.addEventListener('click', e => { const li = e.target.closest('[data-n]'); if (!li) return; u.closeLayer(); u.commit(p => { const t = U.get(p, cp); t[field] = li.dataset.n; if (field === 'home') t.homeLink = ''; }); u.toast('Set to ' + li.dataset.n); });
+    return;
+  }
+  const mate = what === 'mate', yr = curYear(d);
+  const b = u.modal(mate ? 'Swap running mate' : 'Swap nominee', `<input class="ws-in" data-q value="${esc(U.text(mate ? c.mate : c.name) || '')}" placeholder="Search people…" aria-label="Search people"><div class="ws-note">Candidates and running mates in the studio</div><ul class="ws-list" data-r></ul><div class="ws-note">Wikipedia</div><ul class="ws-list" data-w></ul>`);
+  const q = b.querySelector('[data-q]'), R = b.querySelector('[data-r]'), W = b.querySelector('[data-w]'); let seq = 0;
+  const run = U.debounce(async () => {
+    const s = q.value.trim().toLowerCase(), my = ++seq, ro = usRoster();
+    const hits = s ? ro.filter(r => r.name.toLowerCase().includes(s)).slice(0, 10) : ro.filter(r => r.year === yr).slice(0, 10);
+    R.innerHTML = hits.map(r => `<li tabindex="0" data-ri="${ro.indexOf(r)}"><span>${esc(r.name)} <small>${esc([ctx0().pname(r.party), r.home, r.year].filter(Boolean).join(' · '))}</small></span></li>`).join('') || '<li class="ws-note">No match in the studio</li>';
+    if (s.length < 2) { W.innerHTML = ''; return; }
+    try { const res = await WS.wiki.search(q.value.trim(), 6); if (my !== seq) return; W.innerHTML = res.map(r => `<li tabindex="0" data-wt="${esc(r.title)}"><span>${esc(r.title)} <small>${esc(r.desc || '')}</small></span></li>`).join('') || '<li class="ws-note">No Wikipedia results</li>'; }
+    catch (e) { W.innerHTML = `<li class="ws-err">Wikipedia search unavailable</li>`; }
+  }, 220);
+  const ctx0 = () => WS.ctx(u.profile());
+  q.addEventListener('input', run); run(); setTimeout(() => { q.focus(); q.select(); }, 30);
+  const apply = (p0) => {
+    u.closeLayer();
+    u.commit(pp => {
+      const t = U.get(pp, cp), link = p0.name.replace(/ /g, '_'), role = prevOffice(p0.name, yr) || ' ';
+      if (mate) {
+        t.mate = p0.name; t.mateLink = link; t.mateRole = role; t.mateHome = p0.home || ' ';
+        if (p0.party) t.matePty = {party:p0.party, color:''};
+      } else {
+        t.name = p0.name; t.link = link; t.img = wpImg(p0.name); t.role = role; t.home = p0.home || ''; t.homeLink = '';
+        if (p0.party) t.pty = {party:p0.party, color:''};
+      }
+    });
+    u.toast('Swapped in ' + p0.name + (p0.party || p0.home ? '' : ' — check party and home state'));
+  };
+  R.addEventListener('click', e => { const li = e.target.closest('[data-ri]'); if (li) apply(usRoster()[+li.dataset.ri]); });
+  W.addEventListener('click', e => { const li = e.target.closest('[data-wt]'); if (li) apply({name:li.dataset.wt.replace(/\s*\(.*\)$/, '')}); });
+};
 WS.usCandMenu = (path, anchor) => {
   const u = ui(), pg = u.page(), {arr, idx} = (p => { const k = p.lastIndexOf('.'); return {arr:p.slice(0, k), idx:+p.slice(k + 1)}; })(path);
   const a = U.get(pg, arr) || [], c = a[idx];
@@ -598,12 +640,6 @@ WS.usCandMenu = (path, anchor) => {
   if (c.evOv) acts.push(['↺ Electoral votes from the map', () => u.setPath(path + '.evOv', '')]);
   if (c.carriedOv) acts.push(['↺ States carried from the map', () => u.setPath(path + '.carriedOv', '')]);
   if (c.role || c.mateRole || c.mateHome || c.matePty) acts.push(['↺ Reset roles, mate party & home state to defaults', () => u.commit(p => { const t = U.get(p, path); delete t.role; delete t.mateRole; delete t.mateHome; delete t.matePty; })]);
-  const others = a.filter((x, i) => i !== idx);
-  const pick = (title, fn) => () => u.menuSheet(title, others.map(o => [U.text(o.name), () => fn(o)]), anchor);
-  if (others.length) {
-    acts.push(['⇄ Swap running mate with…', pick('Swap running mate with', o => u.commit(p => { const L = U.get(p, arr), A = L[idx], B = L.find(z => z.id === o.id); [A, B].forEach(z => { if (!z.matePty) z.matePty = U.clone(PTY(z)); ['mateRole', 'mateHome'].forEach(f => { if (z[f] == null || z[f] === '') z[f] = roleSeed(p.data, z, f) || ''; }); }); MATE_KEYS.forEach(k => { const t = A[k]; if (B[k] !== undefined) A[k] = B[k]; else delete A[k]; if (t !== undefined) B[k] = t; else delete B[k]; }); }))]);
-    acts.push(['⇄ Swap states won with…', pick('Swap states won with', o => u.commit(p => { Object.values(p.data.map.states || {}).forEach(x => swapStateResult(x, c.id, o.id)); })) ]);
-  }
   acts.push(['← Move left', () => u.moveItem(arr, idx, idx - 1), idx === 0], ['→ Move right', () => u.moveItem(arr, idx, idx + 1), idx >= a.length - 1]);
   acts.push(['🗑 Remove candidate', () => { const id = c.id; u.commit(p => { const L = U.get(p, arr); L.splice(idx, 1); Object.values(p.data.map.states || {}).forEach(s => { if (s.w === id) s.w = ''; (s.dist || []).forEach(z => { if (z.w === id) z.w = ''; }); if (s.faithless && s.faithless.to === id) delete s.faithless; }); }); }, a.length < 2, true]);
   u.menuSheet(U.text(c.name) || 'Candidate', acts, anchor);

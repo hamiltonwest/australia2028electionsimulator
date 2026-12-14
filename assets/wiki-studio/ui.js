@@ -1073,6 +1073,7 @@ async function loadRoster() {
   return roster;
 }
 function polSearch(path, anchor) {
+  if (S.page.type === 'uspres' && WS.usSwap) return WS.usSwap(path, anchor);
   const obj = U.get(S.page, path) || {};
   const w = el('div');
   w.innerHTML = `<input class="ws-in" data-q value="${esc(U.text(obj.name || ''))}" placeholder="Search politicians…" aria-label="Search politicians"><div class="ws-note">Site roster</div><ul class="ws-list" data-r></ul><div class="ws-note">Wikipedia</div><ul class="ws-list" data-w><li style="cursor:default;color:#72777d">Type to search…</li></ul>`;
