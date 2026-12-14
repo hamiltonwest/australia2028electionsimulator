@@ -352,7 +352,7 @@ function presCell(id, ln, i, n, rs, ctx, o) {
     }
     case 'party': {
       const b = reg(i, n, 'party'), pa = ln.party || {}, col = pa.color || ctx.pcol(pa.party);
-      return `<td${rs} style="background-color:${esc(col)};" data-party="${b}" class="pm-bar"></td><td${rs} class="pm-party"><span data-pol="${b}#party">${H.e(b + '.html', pa.html, {ph:'Party'})}${o.icons ? `<span data-party="${b}">${icon(ctx, pa.party)}</span>` : ''}</span>${alliesHtml(ctx, ln, o, b)}${menu('party')}</td>`;
+      return `<td${rs} style="background-color:${esc(col)};" data-party="${b}" class="pm-bar"></td><td${rs} class="pm-party"><span data-pol="${b}#party">${H.e(b + '.html', pa.html, {ph:'Party'})}${o.icons ? `<span data-party="${b}">${icon(ctx, pa.party)}</span>` : ''}</span>${H.swatch(b + '.color', col)}${alliesHtml(ctx, ln, o, b)}${menu('party')}</td>`;
     }
     case 'election': { const b = reg(i, n, 'election'); return `<td${rs}>${ln.election || S_EDIT() ? (yr4(ln.election) ? `<a class="usx pm-eli" data-uselec="${esc(yr4(ln.election))}" title="Open the ${esc(yr4(ln.election))} election">${H.e(b, ln.election, {ph:'–'})}</a>` : H.e(b, ln.election, {ph:'–'})) : '<span style="color:gray">–</span>'}${menu('election')}</td>`; }
     case 'dep': {
@@ -366,7 +366,7 @@ function presCell(id, ln, i, n, rs, ctx, o) {
       if (!(ln.depStatus === 'normal' && ln.dep)) return '';
       const b = reg(i, n, 'depParty'), q = ln.depParty || {}, col = q.color || ctx.pcol(q.party), art = ctx.party(q.party)?.article;
       const nm = esc(ctx.pname(q.party) || '');
-      return `<td${rs} style="background-color:${esc(col)};" data-party="${b}" class="pm-bar"></td><td${rs} class="pm-party">${art ? `<a class="ws-wl" href="https://en.wikipedia.org/wiki/${esc(art)}">${nm}</a>` : nm}${o.icons ? `<span data-party="${b}">${icon(ctx, q.party)}</span>` : ''}</td>`;
+      return `<td${rs} style="background-color:${esc(col)};" data-party="${b}" class="pm-bar"></td><td${rs} class="pm-party"><span data-pol="${b}#party">${art ? `<a class="ws-wl" href="https://en.wikipedia.org/wiki/${esc(art)}">${nm}</a>` : nm}${o.icons ? `<span data-party="${b}">${icon(ctx, q.party)}</span>` : ''}</span>${H.swatch(b + '.color', col)}</td>`;
     }
   }
   return '';
@@ -478,7 +478,7 @@ function cell(id, ln, i, n, rs, ctx, o) {
     }
     case 'party': {
       const b = reg(i, n, 'party'), pa = ln.party || {}, col = pa.color || ctx.pcol(pa.party);
-      return `<th${rs} style="background:${esc(col)};" data-party="${b}" class="pm-bar"></th><td${rs} class="pm-party"><span data-pol="${b}#party">${H.e(b + '.html', pa.html, {ph:'Party'})}${o.icons ? `<span data-party="${b}">${icon(ctx, pa.party)}</span>` : ''}</span>${partyNote(ctx,b,pa,o.icons)}${menu('party')}</td>`;
+      return `<th${rs} style="background:${esc(col)};" data-party="${b}" class="pm-bar"></th><td${rs} class="pm-party"><span data-pol="${b}#party">${H.e(b + '.html', pa.html, {ph:'Party'})}${o.icons ? `<span data-party="${b}">${icon(ctx, pa.party)}</span>` : ''}</span>${H.swatch(b + '.color', col)}${partyNote(ctx,b,pa,o.icons)}${menu('party')}</td>`;
     }
     case 'election': { const b = reg(i, n, 'election'); return `<td${rs}>${H.e(b, ln.election, {ph:'—'})}${menu('election')}</td>`; }
     case 'seats': { reg(i, n, 'seats'); return `<td${rs} style="text-align:center;" class="pm-seats" data-seats="${PREFIX}.${i}.seats">${ln.seats ? seatBar(ctx, ln.seats) : '<span class="ws-edit-only ws-note">+ seats</span>'}${menu('seats')}</td>`; }

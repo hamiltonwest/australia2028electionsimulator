@@ -424,6 +424,10 @@ function findDialog() {
   b.addEventListener('keydown', e => { if (e.key === 'Enter') { const li = $('[data-res] li[data-i]', b); if (li) li.click(); } });
 }
 
+/* ============ inline colour swatches (H.swatch) ============ */
+document.addEventListener('input', e => { const t = e.target; if (!t.matches || !t.matches('[data-colorpath]')) return; const l = t.closest('.ws-colorpick'); if (l) l.style.background = t.value; });
+document.addEventListener('change', e => { const t = e.target; if (!t.matches || !t.matches('[data-colorpath]')) return; UI.setPath(t.dataset.colorpath, t.value); });
+
 /* ============ Tools menu ============ */
 function toolsMenu() {
   const isUS = S.page.type === 'uspres', isList = S.page.type === 'pmlist';

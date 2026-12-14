@@ -1031,3 +1031,12 @@ body.ws-editing .usg-cell.ro>*:not(.usg-bar) .ws-edit-only,body.ws-editing .usg-
 .usg-res>summary{padding:5px 8px;font-weight:600;cursor:pointer;background:#eaecf0}
 .usg-res-in{overflow-x:auto;padding:4px;background:#fff}
 @media (max-width:700px){.usg.usg-multi{grid-template-columns:repeat(var(--n),86vw);justify-content:start}}
+
+/* party colour swatch (edit mode) */
+.ws-colorpick{position:relative;display:inline-block;width:16px;height:16px;margin-left:5px;vertical-align:-3px;border:1px solid #72777d;border-radius:3px;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6);flex:none}
+.ws-colorpick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+@media (pointer:coarse){.ws-colorpick{width:20px;height:20px;vertical-align:-5px}}
+body.ws-editing .usg-cell.ro .ws-colorpick{display:none!important}
+body.ws-editing .wpib-us .wpp td:has([data-pol]){padding-left:24px}
+body.ws-editing .wpib-us .wpp td:has(.ws-colorpick){white-space:nowrap}
+body.ws-editing .wpib-us .ws-colorpick{width:14px;height:14px;margin-left:3px;vertical-align:-2px}

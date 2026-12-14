@@ -87,7 +87,7 @@ function roleSeed(d, c, field) {
   return '';
 }
 const inList = name => { presIndex(); const k = nameKey(name); return !!k && (PRESIDX.has(k) || VPIDX.has(k)); };
-const listLink = name => name && inList(name) && !S_EDIT() ? ` <a class="usx us-xl" data-uslist="${esc(U.text(name))}" title="Show in the list of presidents">↗</a>` : '';
+const listLink = name => false && name && inList(name) && !S_EDIT() ? ` <a class="usx us-xl" data-uslist="${esc(U.text(name))}" title="Show in the list of presidents">↗</a>` : '';
 const dispNote = (path, v) => v || S_EDIT() ? ` <small>(${H.e(path, v || '', {ph:'+n disputed'})})</small>` : '';
 const roleLine = (path, auto, ov, c) => (auto || ov || S_EDIT()) ? `<div class="us-role">${H.auto(path, auto, ov)}</div>` : '';
 const linkOr = (path, v, art, ph) => art && !S_EDIT() ? wl(U.safeHTML(v), art) : H.e(path, v, {ph});
@@ -210,11 +210,11 @@ function infoboxHTML(page, ctx) {
       + `<tr><td style="width:27%"></td>${cols.map(() => '<td style="width:36.5%"></td>').join('')}</tr>`
       + `<tr><td></td>${cols.map(i => i < 0 ? '<td></td>' : `<td class="wpic" style="border-bottom:6px solid ${esc(ctx.pcol(PTY(cs[i]).party, PTY(cs[i]).color))}"${H.L('data.candidates', i, 'x')}><div class="portrait">${H.img(`data.candidates.${i}.img`, cs[i].img, {q:cs[i].name, alt:cs[i].name})}</div>${H.menu('uscand', `data.candidates.${i}`)}</td>`).join('')}</tr>`
       + Rw('Nominee', (c, cp, i) => roleLine(cp + '.role', roleSeed(d, c, 'role'), c.role) + `<span data-pol="${cp}">${B(won(i), linkOr(cp + '.name', c.name, c.link, 'Name'))}</span>${listLink(c.name)}`)
-      + Rw('Party', (c, cp) => { const p = PTY(c), P = ctx.party(p.party) || {}; return `<span data-pol="${cp}.pty#party"><span data-party="${cp}.pty">${wl(esc(ctx.pname(p.party)), P.article || ctx.pname(p.party))}${pico(ctx, p.party)}</span></span>`; })
+      + Rw('Party', (c, cp) => { const p = PTY(c), P = ctx.party(p.party) || {}; return `<span data-pol="${cp}.pty#party"><span data-party="${cp}.pty">${wl(esc(ctx.pname(p.party)), P.article || ctx.pname(p.party))}${pico(ctx, p.party)}</span></span>${H.swatch(cp + '.pty.color', ctx.pcol(p.party, p.color))}`; })
       + Rw('Home&nbsp;state', (c, cp) => `<span data-pol="${cp}#home">` + sflag(c.home) + linkOr(cp + '.home', c.home, c.homeLink || (c.home ? U.text(c.home).replace(/ /g, '_') : ''), 'Home state') + '</span>')
       + Rw('Running&nbsp;mate', (c, cp, i) => roleLine(cp + '.mateRole', roleSeed(d, c, 'mateRole'), c.mateRole) + `<span data-pol="${cp}#mate">` + B(won(i), linkOr(cp + '.mate', c.mate, c.mateLink || (c.mate ? U.text(c.mate).replace(/ /g, '_') : ''), 'Running mate')) + '</span>' + listLink(c.mate))
       + (d.showAlliance || cs.some(c => c.alliance) ? Rw('Alliance', (c, cp) => H.e(cp + '.alliance', c.alliance || '', {ph:'–'})) : '')
-      + (d.showMateParty !== false ? Rw('Party', (c, cp) => { const p = c.matePty || PTY(c), P = ctx.party(p.party) || {}; return `<span data-pol="${cp}.matePty#party"><span data-party="${cp}.matePty">${wl(esc(ctx.pname(p.party)), P.article || ctx.pname(p.party))}${pico(ctx, p.party)}</span></span>`; }) : '')
+      + (d.showMateParty !== false ? Rw('Party', (c, cp) => { const p = c.matePty || PTY(c), P = ctx.party(p.party) || {}; return `<span data-pol="${cp}.matePty#party"><span data-party="${cp}.matePty">${wl(esc(ctx.pname(p.party)), P.article || ctx.pname(p.party))}${pico(ctx, p.party)}</span></span>${H.swatch(cp + '.matePty.color', ctx.pcol(p.party, p.color))}`; }) : '')
       + (d.showMateHome !== false ? Rw('Home&nbsp;state', (c, cp) => { const mh = c.mateHome != null && c.mateHome !== '' ? c.mateHome : roleSeed(d, c, 'mateHome'), s = homeState(mh); return `<span data-pol="${cp}#mateHome">` + sflag(mh) + (S_EDIT() ? H.auto(cp + '.mateHome', roleSeed(d, c, 'mateHome'), c.mateHome) : (s ? wl(esc(mh), s.article) : esc(mh))) + '</span>'; }) : '')
       + Rw('Electoral&nbsp;vote', (c, cp, i) => B(won(i), H.auto(cp + '.evOv', String(T.ev[c.id] || 0), c.evOv)) + dispNote(cp + '.evDisp', c.evDisp))
       + Rw('States&nbsp;carried', (c, cp, i) => B(won(i), H.auto(cp + '.carriedOv', carriedText(c, T), c.carriedOv, c.carriedOv ? U.safeHTML(c.carriedOv) : carriedHTML(c, T))) + dispNote(cp + '.carDisp', c.carDisp))
