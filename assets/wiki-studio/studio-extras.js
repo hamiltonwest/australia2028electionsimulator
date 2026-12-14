@@ -502,6 +502,9 @@ function colorPanel(btn) {
 }
 document.addEventListener('click', e => { const t = e.target.closest('.ws-colorpick[data-colorpath]'); if (!t) return; e.preventDefault(); e.stopPropagation(); colorPanel(t); }, true);
 
+/* no long-press menus or selection inside the image picker / cropper */
+['contextmenu', 'selectstart', 'dragstart'].forEach(ev => document.addEventListener(ev, e => { const t = e.target; if (t.closest && t.closest('.ws-image-picker') && !t.closest('input,textarea')) e.preventDefault(); }, true));
+
 /* ============ Tools menu ============ */
 function toolsMenu() {
   const isUS = S.page.type === 'uspres', isList = S.page.type === 'pmlist';
