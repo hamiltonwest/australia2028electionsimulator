@@ -230,7 +230,7 @@ function infoboxHTML(page, ctx) {
       + Rw('Percentage', (c, cp, i) => B(topPc(i), pctCell(d, c, cp)) + TUNE('cand|' + c.id, 'Adjust ' + U.text(c.name) + '\'s vote share'));
   };
   const gs = []; for (let k = 0; k < order.length; k += 2) gs.push(order.slice(k, k + 2));
-  const yearPick = `<div class="usyear ws-edit-only"><label class="usy-cell usy-year">📅 <span class="usy-l">Year&nbsp;</span>${esc(curYear(d))} <span class="usy-caret">▾</span><select data-usyear aria-label="Election year">${YEARS().map(l => `<option value="${esc(l)}"${l === curYear(d) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label><button type="button" class="usy-cell" data-usopts aria-label="Infobox options">⚙ <span class="usy-l">Infobox options</span><span class="usy-s">Options</span></button><button type="button" class="usy-cell" data-usscen aria-label="Scenario and swing">📊 <span class="usy-l">Scenario &amp; swing</span><span class="usy-s">Scenario</span></button></div>`;
+  const yearPick = `<div class="usyear ws-edit-only"><label class="usy-cell usy-year">📅 <span class="usy-l">Year&nbsp;</span>${esc(curYear(d))} <span class="usy-caret">▾</span><select data-usyear aria-label="Election year">${YEARS().map(l => `<option value="${esc(l)}"${l === curYear(d) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label><button type="button" class="usy-cell" data-usopts aria-label="Infobox options">⚙ <span class="usy-l">Infobox options</span><span class="usy-s">Options</span></button><button type="button" class="usy-cell${WS.usSwing && WS.usSwing.active(d) ? ' usy-on' : ''}" data-usscen aria-label="Scenario and swing${WS.usSwing && WS.usSwing.active(d) ? ' (scenario active)' : ''}">📊 <span class="usy-l">Scenario &amp; swing</span><span class="usy-s">Scenario</span>${WS.usSwing && WS.usSwing.active(d) ? '<span class="usy-dot" title="Scenario active: numbers differ from the real result"></span>' : ''}</button></div>`;
   let h = `<div class="ws-qf"><div class="seatbox">${yearPick}<table class="wpib wpib-us" data-export="infobox"><caption>${H.e('data.title', d.title || page.title)}</caption><tbody>`;
   h += `<tr><td colspan="2" class="wsub wflagrow"><img class="wflagtop" src="assets/img/us/flag.png" alt="" width="23" height="12"><hr></td></tr>`;
   h += `<tr><td colspan="2" class="wsub"><div class="wnav"><div>←&nbsp;${H.e('data.prev', d.prev, {ph:'prev'})}</div><div><b>${H.e('data.date', d.date, {ph:'date'})}</b></div><div>${H.e('data.next', d.next || '', {ph:'next'})}&nbsp;→</div></div></td></tr>`;
@@ -695,10 +695,13 @@ WS.usPerson = async (title, year) => {
   if (by) out.life = dy ? `${by}–${dy}` : `b. ${by}`;
   return out;
 };
+WS.usRosterAll = () => { const fk = n => U.text(n).toLowerCase().replace(/\s+/g, ' ').trim(), base = usRoster().slice(), have = new Set(base.map(r => fk(r.name))), pg = (ui().profile().pages || []).find(p => p.type === 'pmlist');
+  ((pg && pg.data.lines) || []).forEach(l => [[l.pm, l.party], [l.dep, l.depParty]].forEach(([p, pa]) => { const n = U.text((p || {}).name || ''); if (n && !have.has(fk(n))) { have.add(fk(n)); base.push({name:n, party:(pa || {}).party, home:((WS_US.states[(p || {}).state] || {}).name) || '', year:(String(l.start || '').match(/\d{4}/) || [''])[0]}); } }));
+  return base.sort((a, z) => a.name.localeCompare(z.name)); };
 let USROSTER = null;
 function usRoster() {
   if (USROSTER) return USROSTER;
-  const m = new Map(), put = (name, o) => { if (!name) return; const k = nameKey(name), cur = m.get(k); if (!cur) m.set(k, Object.assign({name}, o)); else Object.keys(o).forEach(x => { if (o[x] && !cur[x]) cur[x] = o[x]; }); };
+  const m = new Map(), put = (name, o) => { if (!name) return; const k = U.text(name).toLowerCase().replace(/\s+/g, ' ').trim(), cur = m.get(k); if (!cur) m.set(k, Object.assign({name}, o)); else Object.keys(o).forEach(x => { if (o[x] && !cur[x]) cur[x] = o[x]; }); };
   Object.entries(WS_US.elections || {}).forEach(([y, e]) => (e.cands || []).forEach((c, i) => {
     const row = (((WS_US.roles || {})[y]) || [])[i] || [];
     put(c[0], {party:c[1], home:c[3], year:y}); put(c[2], {party:c[1], home:row[2], year:y});
@@ -727,14 +730,16 @@ WS.usSwap = (path, anchor) => {
     return;
   }
   const mate = what === 'mate', yr = curYear(d);
-  const b = u.modal(mate ? 'Swap running mate' : 'Swap nominee', `<input class="ws-in" data-q value="${esc(U.text(mate ? c.mate : c.name) || '')}" placeholder="Search people…" aria-label="Search people"><div class="ws-note">Candidates and running mates in the studio</div><ul class="ws-list" data-r></ul><div class="ws-note">Wikipedia</div><ul class="ws-list" data-w></ul>`);
+  const b = (u.sheet || u.modal)(mate ? 'Swap running mate' : 'Swap nominee', `<input class="ws-in" data-q value="${esc(U.text(mate ? c.mate : c.name) || '')}" placeholder="Search people…" aria-label="Search people"><div class="ws-note">Candidates and running mates in the studio</div><ul class="ws-list" data-r></ul><div class="ws-note">Wikipedia</div><ul class="ws-list" data-w></ul>`, anchor, {top:true});
   const q = b.querySelector('[data-q]'), R = b.querySelector('[data-r]'), W = b.querySelector('[data-w]'); let seq = 0;
+  let touching = false; const pend = new Map(); const put = (box, html) => { if (box.dataset.h === html) return; if (touching) return pend.set(box, html); box.dataset.h = html; box.innerHTML = html; };
+  b.addEventListener('pointerdown', () => { touching = true; }, true); const rel = () => setTimeout(() => { touching = false; pend.forEach((h, x) => put(x, h)); pend.clear(); }, 350); b.addEventListener('pointerup', rel, true); b.addEventListener('pointercancel', rel, true);
   const run = U.debounce(async () => {
     const s = q.value.trim().toLowerCase(), my = ++seq, ro = usRoster();
     const hits = s ? ro.filter(r => r.name.toLowerCase().includes(s)).slice(0, 10) : ro.filter(r => r.year === yr).slice(0, 10);
-    R.innerHTML = hits.map(r => `<li tabindex="0" data-ri="${ro.indexOf(r)}"><span>${esc(r.name)} <small>${esc([ctx0().pname(r.party), r.home, r.year].filter(Boolean).join(' · '))}</small></span></li>`).join('') || '<li class="ws-note">No match in the studio</li>';
-    if (s.length < 2) { W.innerHTML = ''; return; }
-    try { const res = await WS.wiki.search(q.value.trim(), 6); if (my !== seq) return; W.innerHTML = res.map(r => `<li tabindex="0" data-wt="${esc(r.title)}"><span>${esc(r.title)} <small>${esc(r.desc || '')}</small></span></li>`).join('') || '<li class="ws-note">No Wikipedia results</li>'; }
+    put(R, hits.map(r => `<li tabindex="0" data-ri="${ro.indexOf(r)}"><span>${esc(r.name)} <small>${esc([ctx0().pname(r.party), r.home, r.year].filter(Boolean).join(' · '))}</small></span></li>`).join('') || '<li class="ws-note">No match in the studio</li>');
+    if (s.length < 2) { put(W, ''); return; }
+    try { const res = await WS.wiki.search(q.value.trim(), 6); if (my !== seq) return; put(W, res.map(r => `<li tabindex="0" data-wt="${esc(r.title)}"><span>${esc(r.title)} <small>${esc(r.desc || '')}</small></span></li>`).join('') || '<li class="ws-note">No Wikipedia results</li>'); }
     catch (e) { W.innerHTML = `<li class="ws-err">Wikipedia search unavailable</li>`; }
   }, 220);
   const ctx0 = () => WS.ctx(u.profile());

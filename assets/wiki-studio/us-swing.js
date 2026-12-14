@@ -118,7 +118,8 @@ function derive(d) {
   const tf = +(sw.turn && sw.turn.f) || 1, lean = sw.turn && sw.turn.lean;
   if (tf !== 1) { const scale = wk => { if (!wk) return; const T = wk.T, D = T * (tf - 1), V = wk.V, O = Object.assign({}, V), tot = sum(O) || 1, ids = Object.keys(V);
       const ls = lean && O[lean] != null ? Math.min(1, O[lean] / tot + 0.15) : null;
-      ids.forEach(c => { const sh = ls == null ? O[c] / tot : c === lean ? ls : (O[c] / Math.max(1, tot - O[lean])) * (1 - ls); V[c] = Math.max(0, O[c] + D * (tot / T) * sh); });
+      let short = 0; ids.forEach(c => { const sh = ls == null ? O[c] / tot : c === lean ? ls : (O[c] / Math.max(1, tot - O[lean])) * (1 - ls), v = O[c] + D * (tot / T) * sh; if (v < 0) { short += -v; V[c] = 0; } else V[c] = v; });
+      if (short > 0) { const pos = ids.filter(c => V[c] > 0), ps = pos.reduce((a, c) => a + V[c], 0); if (ps > 0) pos.forEach(c => { V[c] = Math.max(0, V[c] - short * V[c] / ps); }); }
       wk.T = Math.max(1, T + D); };
     Object.values(W).forEach(wk => { scale(wk); (wk.dist || []).forEach(scale); }); }
   // 0b. third parties (two-candidate elections): move a share of every state's vote between the listed candidates and everyone else
@@ -139,7 +140,7 @@ function derive(d) {
       const others = Object.keys(V).filter(x => x !== id && !bigs.includes(x));
       const takeFrom = (src, amt) => { if (amt <= 0) return 0; if (src === '*') { const room = Math.max(0, wk.T - sum(V)), pool = others.reduce((a, x) => a + V[x], 0) + room; if (!pool) return 0; const a = Math.min(amt, pool); others.forEach(x => { V[x] -= a * V[x] / pool; }); return a; } if (V[src] == null) return 0; const a = Math.min(amt, V[src]); V[src] -= a; return a; };
       const giveTo = (src, amt) => { if (src !== '*' && V[src] != null) V[src] += amt; };
-      if (m > 0) V[id] += takeFrom(A, m * mix) + takeFrom(Bs, m * (1 - mix));
+      if (m > 0) { V[id] += takeFrom(A, m * mix); V[id] += takeFrom(Bs, m * (1 - mix)); }
       else { const L = Math.min(-m, V[id]); V[id] -= L; giveTo(A, L * mix); giveTo(Bs, L * (1 - mix)); } };
     Object.values(W).forEach(wk => { apply(wk); (wk.dist || []).forEach(apply); });
   });
@@ -330,7 +331,7 @@ function open() {
     const tp = tipping(d), H = hist(curYear(d));
     const changed = Object.keys(sw.base.st).map(k => [k, vsReal(d, k)]).filter(x => x[1]);
     const sel = o2 => o2.map(([v, t]) => `<option value="${v}"`).join('');
-    const pr = P ? P.list.map(x => `<button type="button" class="us-pre${x.id === sw.preset ? ' on' : ''}" data-pre="${x.id}"><b>${esc(x.title)}</b><small>${esc(x.help)}</small><span>${esc(last(P.W.name))} ${x.r.w} – ${x.r.r} ${esc(last(P.R.name))}${x.r.hasPv ? ` · ${x.r.pw.toFixed(1)}–${x.r.pr.toFixed(1)}%` : ''}</span></button>`).join('') : '<p class="ws-note">Working out presets…</p>';
+    const pr = P ? P.list.map(x => `<button type="button"${stale ? ' disabled' : ''} class="us-pre${x.id === sw.preset ? ' on' : ''}" data-pre="${x.id}"><b>${esc(x.title)}</b><small>${esc(x.help)}</small><span>${esc(last(P.W.name))} ${x.r.w} – ${x.r.r} ${esc(last(P.R.name))}${x.r.hasPv ? ` · ${x.r.pw.toFixed(1)}–${x.r.pr.toFixed(1)}%` : ''}</span></button>`).join('') : '<p class="ws-note">Working out presets…</p>';
     body.innerHTML = `
     <table class="wikitable us-scen-sum"><tr><th></th><th>Candidate</th><th>Popular vote</th><th>EV</th></tr>${cs.map(c => `<tr><td style="background:${esc(col(c))};width:6px;padding:0"></td><td>${esc(U.text(c.name))}</td><td>${esc(String(c.pct || '–'))}%</td><td><b>${T.ev[c.id] || 0}</b></td></tr>`).join('')}</table>
     <h3>Presets</h3><div class="us-pres">${pr}</div>
@@ -368,10 +369,18 @@ function open() {
     </table><p class="ws-note">State sensitivity, links and the build-up rate (${H.slope.toFixed(0)} pts of margin per Electoral College) come from ${H.pairs} pairs of elections around ${esc(curYear(d))}.</p></details>
     <div class="us-scen-foot"><span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="ws-btn" data-reset title="Clear flips and sliders">Reset scenario</button><button type="button" class="ws-btn" data-realall title="Put the election back exactly as it happened">Restore real result</button></span><button type="button" class="ws-btn ws-primary" data-done>Done</button></div>`;
   };
-  const setSw = fn => { u.commit(p => { fn(p.data.sw); }); try { P = presets(u.page().data); } catch (e) {} draw(); };
+  let pTimer = null;
+  let stale = false;
+  const refreshPresets = () => { clearTimeout(pTimer); stale = true; pTimer = setTimeout(() => { if (!document.contains(body)) return; try { P = presets(u.page().data); } catch (e) {} stale = false; draw(); }, 60); };
+  const setSw = fn => { u.commit(p => { fn(p.data.sw); }); draw(); refreshPresets(); };
   const restoreReal = () => { u.commit(p => { const d = p.data, R = WS_US.buildElection(curYear(d)); d.map.states = R.map.states; (d.candidates || []).forEach(c => { const r = R.candidates.find(x => x.id === c.id); if (r) { c.votes = r.votes; c.pct = r.pct; delete c.evOv; delete c.carriedOv; } }); ['totalVotes', 'turnout', 'turnoutSwing'].forEach(k => { d[k] = R[k]; }); delete d.sw; }); u.commit(() => {}); P = null; draw(); setTimeout(() => { P = presets(u.page().data); draw(); }, 30); };
   draw();
   setTimeout(() => { try { P = presets(u.page().data); } catch (e) { console.error(e); P = {list:[]}; } draw(); }, 30);
+  const onHist = e => { if (!e.target.closest || !e.target.closest('#ws-undo,#ws-redo,#ws-t-undo,#ws-t-redo')) return; setTimeout(() => { if (!document.contains(body) || !usable(u.page())) return; if (!u.page().data.sw) u.commit(() => {}); draw(); refreshPresets(); }, 30); };
+  const onKey = e => { if ((e.ctrlKey || e.metaKey) && /^[zy]$/i.test(e.key)) onHist({target:document.getElementById('ws-undo')}); };
+  document.addEventListener('click', onHist, true); document.addEventListener('keydown', onKey, true);
+  const modalEl = b.closest('.ws-modal'), prevClose = modalEl.onLayerClose; modalEl.onLayerClose = () => { document.removeEventListener('click', onHist, true); document.removeEventListener('keydown', onKey, true); if (prevClose) prevClose(); };
+  body.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-target]')) { e.preventDefault(); body.querySelector('[data-settarget]').click(); } });
   /* the slider shows the share as it is now; the engine works from the scenario's starting point, so convert */
   const thirdTarget = want => { const d = u.page().data, sw = d.sw, cs = d.candidates || [];
     const o0 = Math.max(0, 100 - cs.reduce((a, c) => a + ((sw.base.c[c.id] || {}).p || 0), 0)), now = cs.reduce((a, c) => a - (num(c.pct) || 0), 100), cur = sw.third != null ? +sw.third : o0;
@@ -475,6 +484,9 @@ function mini(kind, id) {
     body.innerHTML = h;
   };
   const setSw = fn => { u.commit(p => { fn(p.data.sw); }); draw(); };
+  const onHistM = e => { if (!e.target.closest || !e.target.closest('#ws-undo,#ws-redo,#ws-t-undo,#ws-t-redo')) return; setTimeout(() => { if (document.contains(body) && usable(u.page())) { if (!u.page().data.sw) u.commit(() => {}); draw(); } }, 30); };
+  document.addEventListener('click', onHistM, true);
+  { const me = b.closest('.ws-modal'), pc = me.onLayerClose; me.onLayerClose = () => { document.removeEventListener('click', onHistM, true); if (pc) pc(); }; }
   const prevSum = patch => { const d = u.page().data, p = preview(d, patch); body.querySelector('[data-sum]').innerHTML = summary(p) + ' <small>(release to apply)</small>'; };
   draw();
   body.addEventListener('input', e => { const t = e.target;
@@ -504,5 +516,6 @@ const prevAfter = WS.afterMutate;
 WS.afterMutate = (pg, pre) => { if (usable(pg) && pg.data.sw && pg.data.sw.reinit) { const on = pg.data.sw.on; delete pg.data.sw.reinit; init(pg.data); pg.data.sw.on = on; return; } prevAfter(pg, pre); };
 
 document.addEventListener('click', e => { const b = e.target.closest('[data-usscen]'); if (b) { e.preventDefault(); open(); } });
-WS.usSwing = {open, mini, needLabel, vsReal, hist, derive, solve};
+const active = d => { const sw = d && d.sw; if (!sw) return false; return !!(Object.keys(sw.flips || {}).length || (sw.nat && +sw.nat.s) || (sw.turn && (+sw.turn.f !== 1 && sw.turn.f != null || sw.turn.lean)) || sw.third != null || Object.values(sw.cand || {}).some(o => o && +o.d)); };
+WS.usSwing = {active, open, mini, needLabel, vsReal, hist, derive, solve};
 })();

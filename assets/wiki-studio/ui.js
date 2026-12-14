@@ -382,7 +382,7 @@ function sheet(title, body, anchor, o = {}) {
   closeLayer();
   const layer = $('#ws-layer'), mob = U.isMobile() || o.sheet;
   const scrim = el('div', {class:'ws-scrim'}); scrim.addEventListener('click', closeLayer);
-  const p = el('div', {class:'ws-pop' + (mob ? ' ws-sheet' : ''), role:'dialog', 'aria-label':title});
+  const p = el('div', {class:'ws-pop' + (mob ? ' ws-sheet' + (o.top ? ' ws-sheet-top' : '') : ''), role:'dialog', 'aria-label':title});
   p.innerHTML = `<div class="ws-pop-h"><span>${esc(title)}</span><button type="button" class="ws-x" aria-label="Close">✕</button></div>`;
   const b = el('div', {class:'ws-pop-b'}); typeof body === 'string' ? b.innerHTML = body : b.appendChild(body); p.appendChild(b);
   p.querySelector('.ws-x').addEventListener('click', closeLayer);
@@ -1091,33 +1091,37 @@ function polSearch(path, anchor) {
   const w = el('div');
   w.innerHTML = `<input class="ws-in" data-q value="${esc(U.text(obj.name || ''))}" placeholder="Search politicians…" aria-label="Search politicians"><div class="ws-note">Site roster</div><ul class="ws-list" data-r></ul><div class="ws-note">Wikipedia</div><ul class="ws-list" data-w><li style="cursor:default;color:#72777d">Type to search…</li></ul>`;
   const q = w.querySelector('[data-q]'), R = w.querySelector('[data-r]'), Wl = w.querySelector('[data-w]');
-  let seq = 0;
+  let seq = 0; const US = S.profile.country === 'US' && !!WS.usRosterAll;
+  // never rebuild a list while a finger is on it (results arriving late made taps land on the wrong row)
+  let touching = false; const pending = new Map();
+  const renderSafe = (box, html) => { if (box.dataset.h === html) return; if (touching) { pending.set(box, html); return; } box.dataset.h = html; box.innerHTML = html; if (box === R) resolveImages(R); };
+  w.addEventListener('pointerdown', () => { touching = true; }, true);
+  const release = () => setTimeout(() => { touching = false; pending.forEach((h, box) => renderSafe(box, h)); pending.clear(); }, 350);
+  w.addEventListener('pointerup', release, true); w.addEventListener('pointercancel', release, true);
+  const initials = n => U.text(n || '').split(/\s+/).filter(Boolean).map(x => x[0]).slice(0, 2).join('').toUpperCase();
+  const personish = d => /\b(1[6-9]\d\d|20\d\d)\b|born|politician|president|senator|governor|representative|congress|lawyer|businessman|businesswoman|activist|general|judge|statesman|diplomat|author|journalist|officer|mayor|minister/i.test(d || '');
+  const placeish = d => /\b(county|city|town|village|borough|river|lake|film|album|song|book|novel|ship|school|university|college|company|band|episode|fictional)\b/i.test(d || '');
   const run = U.debounce(async () => {
     const s = q.value.trim().toLowerCase(), my = ++seq;
-    const ro = await loadRoster(); if (my !== seq) return;
+    const ro = US ? WS.usRosterAll() : await loadRoster(); if (my !== seq) return;
     const hits = s ? ro.filter(r => r.name.toLowerCase().includes(s)).slice(0, 8) : [];
-    R.innerHTML = hits.length ? hits.map((r, i) => `<li tabindex="0" data-ri="${ro.indexOf(r)}"><img data-ref="${esc(r.img || '')}" alt=""><span>${esc(r.name)}<small>${esc([WS.parties.name(S.profile, r.party), r.seat, r.state, r.src].filter(Boolean).join(' · '))}</small></span></li>`).join('') : '<li style="cursor:default;color:#72777d">No roster match</li>';
-    resolveImages(R);
+    renderSafe(R, hits.length ? hits.map(r => `<li tabindex="0" data-ri="${ro.indexOf(r)}">${r.img ? `<img data-ref="${esc(r.img || '')}" alt="">` : `<i class="ws-ini">${esc(initials(r.name))}</i>`}<span>${esc(r.name)}<small>${esc([WS.parties.name(S.profile, r.party), r.seat, r.state || r.home, r.src || r.year].filter(Boolean).join(' · '))}</small></span></li>`).join('') : '<li style="cursor:default;color:#72777d">No match</li>');
     if (s.length < 2) return;
     try {
       const res = await WS.wiki.search(q.value.trim(), 7); if (my !== seq) return;
       const sm = await WS.wiki.summaries(res.map(r => r.title)).catch(() => ({}));
-      Wl.innerHTML = res.length ? res.map(r => `<li tabindex="0" data-wt="${esc(r.title)}"><img src="${esc((sm[r.title] || {}).img || '')}" alt=""><span>${esc(r.title)}<small>${esc((sm[r.title] || {}).desc || r.desc || '')}</small></span></li>`).join('') : '<li style="cursor:default;color:#72777d">No results</li>';
+      const dsc = r => (sm[r.title] || {}).desc || r.desc || '', score = r => (personish(dsc(r)) ? 2 : 0) - (placeish(dsc(r) + ' ' + r.title) ? 2 : 0);
+      const sorted = res.map((r, k) => [r, k]).sort((a, z) => score(z[0]) - score(a[0]) || a[1] - z[1]).map(x => x[0]);
+      renderSafe(Wl, sorted.length ? sorted.map(r => { const im = (sm[r.title] || {}).img; return `<li tabindex="0" data-wt="${esc(r.title)}"${score(r) < 0 ? ' class="ws-dim"' : ''}>${im ? `<img src="${esc(im)}" alt="" loading="lazy">` : `<i class="ws-ini">${esc(initials(r.title.replace(/\s*\(.*\)$/, '')))}</i>`}<span>${esc(r.title)}<small>${esc(dsc(r))}</small></span></li>`; }).join('') : '<li style="cursor:default;color:#72777d">No results</li>');
     } catch (e) { Wl.innerHTML = `<li style="cursor:default" class="ws-err">Wikipedia search unavailable (${esc(e.message)})</li>`; }
   }, 220);
   q.addEventListener('input', run); run();
-  R.addEventListener('click', e => { const li = e.target.closest('[data-ri]'); if (!li) return; fillPerson(path, roster[+li.dataset.ri]); closeLayer(); });
+  R.addEventListener('click', e => { const li = e.target.closest('[data-ri]'); if (!li) return;
+    if (US) { const r = WS.usRosterAll()[+li.dataset.ri]; closeLayer(); return usPick(r.name, r); }
+    fillPerson(path, roster[+li.dataset.ri]); closeLayer(); });
   Wl.addEventListener('click', async e => {
     const li = e.target.closest('[data-wt]'); if (!li) return; const t = li.dataset.wt; closeLayer(); toast('Fetching ' + t + '…');
-    if (S.page.type === 'pmlist' && S.profile.country === 'US' && WS.usPerson) {
-      const line = path.replace(/\.(pm|dep)$/, ''), isDep = /\.dep$/.test(path), L0 = U.get(S.page, line) || {}, yr = (String(L0.start || '').match(/\b(1[789]\d\d|20\d\d)\b/) || [])[0];
-      let L = {}; try { L = await WS.usPerson(t, yr); } catch (x) {}
-      const name = t.replace(/\s*\(.*\)$/, ''), all = WS.parties.all(S.profile);
-      commit(pg => { const p = U.get(pg, path), ln = U.get(pg, line); p.name = name; p.img = 'wp:' + t.replace(/ /g, '_'); if (L.code) p.state = L.code; if (L.life && 'life' in p) p.life = L.life; if (p.link != null) p.link = t.replace(/ /g, '_');
-        if (L.party && all[L.party]) { const k = isDep ? 'depParty' : 'party'; ln[k] = Object.assign({}, ln[k], {party:L.party, color:'', html:all[L.party].name}); } }, {mirror:path});
-      toast('Swapped in ' + name + (L.party && L.code ? '' : ' — check ' + [L.party ? '' : 'party', L.code ? '' : 'state'].filter(Boolean).join(' and ')));
-      return;
-    }
+    if (S.page.type === 'pmlist' && S.profile.country === 'US' && WS.usPerson) return usPick(t);
     const o = {name:t.replace(/\s*\(.*\)$/, ''), img:'wp:' + t.replace(/ /g, '_')};
     try {
       const ib = WS.wt.infobox(await WS.wiki.wikitext(t));
@@ -1125,7 +1129,17 @@ function polSearch(path, anchor) {
     } catch (x) { /* name + portrait are still filled */ }
     fillPerson(path, o);
   });
-  sheet('Swap politician', w, anchor);
+  async function usPick(t, pre) {
+    const line = path.replace(/\.(pm|dep)$/, ''), isDep = /\.dep$/.test(path), L0 = U.get(S.page, line) || {}, yr = (String(L0.start || '').match(/\b(1[789]\d\d|20\d\d)\b/) || [])[0];
+    toast('Fetching ' + t + '…'); let L = {}; try { L = await WS.usPerson(t, yr); } catch (x) {}
+    if (pre) { if (pre.party && !L.party) L.party = pre.party; if (pre.home && !L.code) { const k = Object.keys(window.WS_US.states).find(k => window.WS_US.states[k].name === pre.home); if (k) L.code = k; } }
+    const name = t.replace(/\s*\(.*\)$/, ''), all = WS.parties.all(S.profile);
+    commit(pg => { const p = U.get(pg, path), ln = U.get(pg, line); p.name = name; p.img = 'wp:' + t.replace(/ /g, '_'); if (L.code) p.state = L.code; if (L.life && 'life' in p) p.life = L.life; if (p.link != null) p.link = t.replace(/ /g, '_');
+      if (L.party && all[L.party]) { const k = isDep ? 'depParty' : 'party'; ln[k] = Object.assign({}, ln[k], {party:L.party, color:'', html:all[L.party].name}); } }, {mirror:path});
+    toast('Swapped in ' + name + (L.party && L.code ? '' : ' — check ' + [L.party ? '' : 'party', L.code ? '' : 'state'].filter(Boolean).join(' and ')));
+  }
+  w.querySelector('.ws-note').textContent = US ? 'Presidents, vice presidents and candidates' : 'Site roster';
+  sheet('Swap politician', w, anchor, {top:true});
 }
 function matchParty(name) {
   const s = U.text(name).toLowerCase(); if (!s) return '';
@@ -1706,7 +1720,7 @@ async function boot() {
   saveEl().textContent = (await WS.store.persistent()) ? 'Saved' : 'Session only';
   const hm = location.hash.match(/edit/); if (hm) setMode('edit');
 }
-WS.ui = {page:() => S.page, profile:() => S.profile, goPage, modal, closeLayer, commit, setPath, menuSheet, promptBox, confirmBox, toast, partyPicker, moveItem};
+WS.ui = {page:() => S.page, profile:() => S.profile, goPage, modal, sheet, closeLayer, commit, setPath, menuSheet, promptBox, confirmBox, toast, partyPicker, moveItem};
 boot().catch(e => { console.error(e); const b = $('#ws-boot'); if (b) b.textContent = 'Could not start: ' + e.message; });
 })();
 

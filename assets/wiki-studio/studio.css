@@ -1106,3 +1106,15 @@ body:has(#ws-thumb:not([hidden])) .ws-status{bottom:calc(64px + env(safe-area-in
 .us-tune:hover{background:#eaf3ff;border-color:#36c}
 @media (pointer:coarse){.us-tune{width:26px;height:22px}}
 .us-mini .us-scen-read{font-size:13px}
+
+.usy-dot{width:7px;height:7px;border-radius:50%;background:#d73333;display:inline-block;margin-left:2px}
+.seatbox>.usyear .usy-cell.usy-on{border-color:#36c;background:#eaf3ff}
+.us-pre[disabled]{opacity:.55;cursor:progress}
+
+/* search sheets: anchored to the top on phones so the keyboard opening/closing never moves the results */
+@media (max-width:999px){.ws-pop.ws-sheet.ws-sheet-top{top:calc(var(--vvt,0px) + env(safe-area-inset-top) + 6px)!important;bottom:auto!important;max-height:calc(var(--vvh,100vh) - 16px);border-radius:0 0 12px 12px;transform:translateY(-110%)}
+.ws-pop.ws-sheet.ws-sheet-top.on{transform:translateY(0)}.ws-pop.ws-sheet.ws-sheet-top .ws-pop-h::before{display:none}}
+.ws-ini{flex:none;width:36px;height:36px;border-radius:50%;background:#eaecf0;color:#54595d;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-weight:600;font-size:13px}
+.ws-list li.ws-dim{opacity:.55}
+.ws-pop .ws-list li{touch-action:manipulation;-webkit-tap-highlight-color:rgba(51,102,204,.15)}
+.ws-pop .ws-list li img{width:36px;height:36px;object-fit:cover;border-radius:3px;flex:none;background:#eaecf0}
