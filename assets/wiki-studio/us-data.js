@@ -11,7 +11,7 @@ const parties = {
   dem:   {name:'Democratic', full:'Democratic Party', short:'D', color:'#0044C9', wiki:'#0044C9', mapColor:'#698DC5', colorName:'blue', icon:'usdem', article:'Democratic_Party_(United_States)'},
   rep:   {name:'Republican', full:'Republican Party', short:'R', color:'#E81B23', wiki:'#E81B23', mapColor:'#F07763', colorName:'red', icon:'usrep', article:'Republican_Party_(United_States)'},
   lib:   {name:'Libertarian', full:'Libertarian Party', short:'L', color:'#FED105', wiki:'#FED105', mapColor:'#F5D76E', colorName:'gold', icon:'uslib', article:'Libertarian_Party_(United_States)'},
-  grn:   {name:'Green', full:'Green Party of the United States', short:'G', color:'#17AA5C', wiki:'#17AA5C', mapColor:'#7FCB9C', colorName:'green', icon:'usgrn', article:'Green_Party_of_the_United_States'},
+  grn:   {name:'Green', full:'Green Party of the United States', short:'G', color:'#17AA5C', wiki:'#17AA5C', mapColor:'#7FCB9C', colorName:'green', icon:'https://commons.wikimedia.org/wiki/Special:FilePath/Green_Party_of_the_United_States_social_media_logo.svg?width=128', iconColor:'#17AA5C', article:'Green_Party_of_the_United_States'},
   ind:   {name:'Independent', full:'Independent', short:'I', color:'#DCDCDC', wiki:'#DCDCDC', mapColor:'#B0B0B0', colorName:'grey', icon:'usind', iconColor:'#6E6E6E', article:'Independent_politician'},
   unaff: {name:'Unaffiliated', full:'Unaffiliated', short:'U', color:'#DCDCDC', wiki:'#DCDCDC', icon:'', article:'Independent_politician', historical:true},
   fed:   {name:'Federalist', full:'Federalist Party', short:'F', color:'#EA9978', wiki:'#EA9978', icon:'usfed', article:'Federalist_Party', historical:true},

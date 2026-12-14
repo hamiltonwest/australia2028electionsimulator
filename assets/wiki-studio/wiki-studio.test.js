@@ -333,7 +333,7 @@ test('United States: data, presidents list and 2024 Electoral College tally', ()
   assert.equal(US.presLines.length, 83);
   assert.equal(new Set(US.presLines.map(l => l.pmk)).size, 47);
   US.presLines.forEach(l => { assert.ok(US.states[l.pm.state], l.pm.name); assert.ok(US.parties[l.party.party], l.party.party); assert.ok(!/\[/.test(l.start + l.end), l.pm.name); });
-  Object.values(US.parties).forEach(p => { if (p.icon) assert.ok(fs.existsSync(path.join(ROOT, 'assets/img/party-icons', p.icon + '.png')), p.icon); });
+  Object.values(US.parties).forEach(p => { if (p.icon && !/^https?:/.test(p.icon)) assert.ok(fs.existsSync(path.join(ROOT, 'assets/img/party-icons', p.icon + '.png')), p.icon); });
   // tally with the map module
   const w = {WS:{util:{num:v => { const n = parseFloat(String(v).replace(/[^0-9.\-]/g, '')); return isNaN(n) ? null : n; }, esc:s => String(s), text:s => String(s || '')}}, WS_US:US};
   w.window = w; const mctx = vm.createContext(w);

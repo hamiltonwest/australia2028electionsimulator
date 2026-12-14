@@ -30,7 +30,7 @@ const hexRGB = h => { const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); return m ? [
 H.tint = (url, base, target) => {
   const B = hexRGB(base), T = hexRGB(target); if (!url || !B || !T || base.toLowerCase() === target.toLowerCase()) return {src:url};
   const key = url + '|' + target.toLowerCase(); if (TINT.has(key)) return {src:TINT.get(key)};
-  if (!TINTQ.has(key)) { TINTQ.add(key); const im = new Image(); im.onload = () => { try {
+  if (!TINTQ.has(key)) { TINTQ.add(key); const im = new Image(); if (/^https?:/.test(url) && !url.startsWith(location.origin)) im.crossOrigin = 'anonymous'; im.onload = () => { try {
       const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
       const d = x.getImageData(0, 0, c.width, c.height), p = d.data, Lb = .299 * B[0] + .587 * B[1] + .114 * B[2];
       for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const L = .299 * p[i] + .587 * p[i + 1] + .114 * p[i + 2], t = Math.max(0, Math.min(1, (255 - L) / Math.max(1, 255 - Lb)));
