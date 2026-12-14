@@ -182,6 +182,7 @@ async function templatesDialog() {
 
 /* ============ 11. scenario swing (US election pages) ============ */
 function swingDialog() {
+  if (WS.usSwing) return WS.usSwing.open();
   const d = S.page.data, cs = d.candidates || [];
   if (S.page.type !== 'uspres' || cs.length < 2) return UI.toast('Open a US presidential election page first');
   const A = cs[0], B = cs[1], name = c => U.text(c.name || c.id);
@@ -348,7 +349,7 @@ function toolsMenu() {
     ['✅ Check wikitext for this page', wikitextDialog],
     ['📑 Template library', templatesDialog],
     ['🎨 Shared party table', () => partiesDialog()],
-    ['📊 Swing scenario (election page)', swingDialog, !isUS],
+    ['📊 Scenario & swing (election page)', swingDialog, !isUS],
     ['✏️ Bulk edit lines (list page)', bulkDialog, !isList],
     ['❝ Add citation', WS.citeDialog],
     ['♿ Accessibility', a11yDialog]

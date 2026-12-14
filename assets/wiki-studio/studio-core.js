@@ -174,10 +174,12 @@ WS.wiki = {
     const r = p && p.revisions && p.revisions[0];
     return r ? (r.slots ? r.slots.main['*'] : r['*']) : '';
   },
-  async commonsSearch(q, limit = 24) {
-    const j = await WS.wiki.q(WS.wiki.commons, {action:'query', generator:'search', gsrsearch:'filetype:bitmap|drawing ' + q, gsrnamespace:'6', gsrlimit:String(limit), prop:'imageinfo', iiprop:'url|size', iiurlwidth:'330'});
+  async commonsSearch(q, limit = 24, offset = 0) {
+    const j = await WS.wiki.q(WS.wiki.commons, {action:'query', generator:'search', gsrsearch:'filetype:bitmap|drawing ' + q, gsrnamespace:'6', gsrlimit:String(limit), gsroffset:String(offset), prop:'imageinfo', iiprop:'url|size', iiurlwidth:'330'});
+    const more = !!(j.continue && j.continue.gsroffset);
     // Wikimedia serves thumbnails only at standard widths (…250, 330, 500, 960, 1280…): grid at 330, cropper at 960
-    return Object.values((j.query || {}).pages || {}).sort((a, b) => a.index - b.index).map(p => { const ii = p.imageinfo && p.imageinfo[0] || {}; const big = ii.thumburl ? (ii.width && ii.width <= 960 ? ii.url : ii.thumburl.replace(/\/330px-/, '/960px-')) : ii.url; return {title:p.title, thumb:ii.thumburl, url:ii.url, big}; }).filter(x => x.thumb);
+    const res = Object.values((j.query || {}).pages || {}).sort((a, b) => a.index - b.index).map(p => { const ii = p.imageinfo && p.imageinfo[0] || {}; const big = ii.thumburl ? (ii.width && ii.width <= 960 ? ii.url : ii.thumburl.replace(/\/330px-/, '/960px-')) : ii.url; return {title:p.title, thumb:ii.thumburl, url:ii.url, big}; }).filter(x => x.thumb);
+    const out = res; out.more = more; out.offset = offset; return out;
   },
   filePath: name => 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(String(name).replace(/^(File|Image):/i, '').trim().replace(/ /g, '_')) + '?width=500'
 };
@@ -203,7 +205,7 @@ WS.parties = {
     return profile.colourScheme === 'wiki' && p.wiki ? p.wiki : p.color;
   },
   name(profile, key, override) { if (override) return override; const p = this.get(profile, key); return p ? p.name : (key ? key : ''); },
-  icon(profile, key) { const p = this.get(profile, key); if (!p) return ''; if (p.iconImg) return p.iconImg; return p.icon ? 'assets/img/party-icons/' + p.icon + '.png?v=20261215p' : ''; }
+  icon(profile, key) { const p = this.get(profile, key); if (!p) return ''; if (p.iconImg) return p.iconImg; return p.icon ? 'assets/img/party-icons/' + p.icon + '.png?v=20261215q' : ''; }
 };
 
 /* ---------- profiles ---------- */

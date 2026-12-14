@@ -37,7 +37,9 @@ function mirror(pg, path) {
 }
 function commit(fn, o = {}) {
   S.hist.push(S.page.id, U.clone(snap()));
+  const pre = WS.beforeMutate ? WS.beforeMutate(S.page) : null;
   fn(S.page);
+  if (WS.afterMutate) try { WS.afterMutate(S.page, pre); } catch (e) { console.error('vote engine', e); }
   if (o.mirror) mirror(S.page, o.mirror);
   S.page.updated = new Date().toISOString();
   markDirty();
@@ -1207,11 +1209,17 @@ function imagePicker(path, ratio, q, shownRef) {
     disposeCrop?.();
   };
   $('[data-gggo]', w).onclick = () => window.open('https://www.google.com/search?tbm=isch&q=' + encodeURIComponent($('[data-ggq]', w).value), 'wsgoogle', 'width=1000,height=760');
-  $('[data-cmf]', w).onsubmit = async e => {
-    e.preventDefault(); const g = $('[data-cmg]', w); g.innerHTML = '<span class="ws-note">Searching…</span>';
-    try { const r = await WS.wiki.commonsSearch($('[data-cmq]', w).value); g.innerHTML = r.length ? r.map(x => `<button type="button" data-u="${esc(x.big || x.thumb)}" data-file="${esc(x.title)}" title="${esc(x.title)}"><img src="${esc(x.thumb)}" crossorigin="anonymous" alt="" loading="lazy"></button>`).join('') : '<span class="ws-note">No results</span>'; }
+  let cmOff = 0;
+  const cmRun = async off => {
+    const g = $('[data-cmg]', w); g.innerHTML = '<span class="ws-note">Searching…</span>'; cmOff = off;
+    try { const r = await WS.wiki.commonsSearch($('[data-cmq]', w).value, 24, off); const pg = Math.floor(off / 24) + 1;
+      g.innerHTML = (r.length ? r.map(x => `<button type="button" data-u="${esc(x.big || x.thumb)}" data-file="${esc(x.title)}" title="${esc(x.title)}"><img src="${esc(x.thumb)}" crossorigin="anonymous" alt="" loading="lazy"></button>`).join('') : '<span class="ws-note">No results</span>')
+        + (r.length && (off > 0 || r.more) ? `<div class="ws-cmpager"><button type="button" class="ws-mini" data-cmprev${off > 0 ? '' : ' disabled'}>‹ Prev</button><span class="ws-note">Page ${pg}</span><button type="button" class="ws-mini" data-cmnext${r.more ? '' : ' disabled'}>Next ›</button></div>` : '');
+      g.scrollTop = 0; }
     catch (x) { g.innerHTML = `<span class="ws-err">Commons search failed: ${esc(x.message)}</span>`; }
   };
+  $('[data-cmf]', w).onsubmit = e => { e.preventDefault(); cmRun(0); };
+  $('[data-cmg]', w).addEventListener('click', e => { if (e.target.closest('[data-cmprev]')) { e.stopPropagation(); cmRun(Math.max(0, cmOff - 24)); } else if (e.target.closest('[data-cmnext]')) { e.stopPropagation(); cmRun(cmOff + 24); } }, true);
   $('[data-cmg]', w).onclick = e => { const bt = e.target.closest('[data-u]'); if (bt) showCrop(bt.dataset.u, bt.dataset.file || bt.dataset.u); };
   $('[data-back]', w).onclick = () => { setCropping(false); disposeCrop?.(); crop.hidden = true; $('.ws-tabs', w).hidden = false; $$('[data-tab]', w).find(x => x.classList.contains('sel')).click(); };
   $('[data-remove]', w).onclick = () => { setPath(path, ''); closeLayer(); };

@@ -233,7 +233,7 @@ function presRender(page, ctx) {
   h += `<tr class="ws-edit-only"><td colspan="2" class="wfull">${H.add('data.candidates', 'uscand', 'Candidate')}<details class="ws-opts"><summary>⚙ Infobox options</summary><label><input type="checkbox" data-set-bool="data.autoOrder"${d.autoOrder !== false ? ' checked' : ''}> Order candidates by electoral votes</label><label><input type="checkbox" data-set-bool="data.showAlliance"${d.showAlliance ? ' checked' : ''}> Alliance row</label>${contOf(d) ? '' : ' <button type="button" class="ws-mini" data-uscont="add">＋ Contingent election</button>'}<label><input type="checkbox" data-set-bool="data.showMateParty"${d.showMateParty !== false ? ' checked' : ''}> Running mate party</label><label><input type="checkbox" data-set-bool="data.showMateHome"${d.showMateHome !== false ? ' checked' : ''}> Running mate home state</label></details></td></tr>`;
   if (d.map.visible !== false) {
     const paint = WS.usMap.paint || '';
-    h += `<tr class="ws-edit-only"><td colspan="2" class="wfull"><div class="usmap-tools"><label>Tap a state: <select data-usmap-paint><option value=""${paint ? '' : ' selected'}>Open its menu</option>${cs.map(c => `<option value="${esc(c.id)}"${paint === c.id ? ' selected' : ''}>Give to ${esc(WS.usMap.surname(c))}</option>`).join('')}<option value="-"${paint === '-' ? ' selected' : ''}>Mark undecided</option></select></label> <button type="button" class="ws-mini" data-usmap-reset>Reset to real result</button> <button type="button" class="ws-mini" data-toggle="data.map.visible">Hide map</button></div></td></tr>`;
+    h += `<tr class="ws-edit-only"><td colspan="2" class="wfull"><div class="usmap-tools"><label>Tap a state: <select data-usmap-paint><option value=""${paint ? '' : ' selected'}>Open its menu</option>${cs.map(c => `<option value="${esc(c.id)}"${paint === c.id ? ' selected' : ''}>Give to ${esc(WS.usMap.surname(c))}</option>`).join('')}<option value="-"${paint === '-' ? ' selected' : ''}>Mark undecided</option></select></label> <button type="button" class="ws-mini" data-usscen>📊 Scenario &amp; swing</button> <button type="button" class="ws-mini" data-usmap-reset>Reset to real result</button> <button type="button" class="ws-mini" data-toggle="data.map.visible">Hide map</button></div></td></tr>`;
     h += `<tr><td colspan="2" class="wfull usmap-cell"><hr><div class="usmap-wrap" style="--usz:${WS.usMap.zoom || 1}">${WS.usMap.svg(ctx, mapView(d), {flips:WS.usMap.showFlips ? new Set(flipsOf(d).keys()) : null})}</div><div class="usmap-cap">${H.auto('data.mapCapOv', capAuto(ctx, d, T), d.mapCapOv, d.mapCapOv ? U.safeHTML(d.mapCapOv) : capAuto(ctx, d, T, 1))}</div></td></tr>`;
   } else h += `<tr class="ws-edit-only"><td colspan="2" class="wfull"><button type="button" class="ws-add" data-toggle="data.map.visible">+ Show Electoral College map</button></td></tr>`;
   const b = d.before || {}, a = d.after || {}, w = win >= 0 ? cs[win] : top != null && cs[top] && T.ev[cs[top].id] >= T.needed ? cs[top] : null;
@@ -275,7 +275,7 @@ const ui = () => WS.ui;
 function stateMenu(k, anchor) {
   const u = ui(), pg = u.page(), d = pg.data, s = (d.map.states || {})[k]; if (!s) return;
   const nm = (WS_US.states[k] || {}).name || k, cs = d.candidates || [], base = `data.map.states.${k}`;
-  const acts = cs.map(c => [`${s.w === c.id ? '● ' : ''}Won by ${U.text(c.name)}`, () => u.commit(p => { const x = U.get(p, base); x.w = c.id; if (x.split && x.dist) x.dist.forEach(dd => { dd.w = c.id; }); })]);
+  const acts = cs.map(c => [`${s.w === c.id ? '● ' : ''}Won by ${U.text(c.name)}${WS.usSwing && s.w !== c.id ? WS.usSwing.needLabel(d, k, c.id) : ''}`, () => u.commit(p => { const x = U.get(p, base); x.w = c.id; if (x.split && x.dist) x.dist.forEach(dd => { dd.w = c.id; }); })]);
   acts.push([`${!s.w ? '● ' : ''}Undecided`, () => u.commit(p => { const x = U.get(p, base); x.w = ''; if (x.split && x.dist) x.dist.forEach(dd => { dd.w = ''; }); })]);
   acts.push([`Electoral votes (${U.num(s.ev) || 0})…`, async () => { const v = await u.promptBox('Electoral votes', `Electoral votes for ${nm}`, String(s.ev)); if (v == null) return; const n = Math.max(0, Math.round(U.num(v) || 0)); u.commit(p => { const x = U.get(p, base); x.ev = n; if (x.split && x.dist && x.dist.length > n) x.dist.length = Math.max(0, n); }); }]);
   if (s.split && s.dist) {
@@ -285,7 +285,8 @@ function stateMenu(k, anchor) {
   const f = s.faithless;
   acts.push([f && U.num(f.n) > 0 ? `Faithless electors (${f.n})…` : 'Faithless electors…', () => faithless(k, anchor)]);
   if (f && U.num(f.n) > 0) acts.push(['Clear faithless electors', () => u.commit(p => { delete U.get(p, base).faithless; })]);
-  u.menuSheet(nm, acts, anchor);
+  if (WS.usSwing) acts.push(['📊 Scenario & swing…', () => WS.usSwing.open()]);
+  u.menuSheet(nm + (WS.usSwing ? WS.usSwing.vsReal(d, k) : ''), acts, anchor);
 }
 function distMenu(k, i, anchor) {
   const u = ui(), d = u.page().data, cs = d.candidates || [], path = `data.map.states.${k}.dist.${i}.w`;
@@ -303,7 +304,7 @@ async function faithless(k, anchor) {
 document.addEventListener('click', e => {
   if (!document.body.classList.contains('ws-editing') || !WS.ui) return;
   const r = e.target.closest('.wpib-us [data-usmap-reset]');
-  if (r) { e.preventDefault(); const u = ui(); const yr = curYear(u.page().data); u.commit(p => { p.data.map.states = WS_US.buildElection(yr).map.states; }); u.toast(`Map reset to the ${yr} result — Undo to restore`); return; }
+  if (r) { e.preventDefault(); const u = ui(); const yr = curYear(u.page().data); u.commit(p => { const R = WS_US.buildElection(yr); p.data.map.states = R.map.states; (p.data.candidates || []).forEach(c => { const r = R.candidates.find(x => x.id === c.id); if (r) { c.votes = r.votes; c.pct = r.pct; } }); p.data.totalVotes = R.totalVotes; delete p.data.sw; }); u.toast(`Map reset to the ${yr} result — Undo to restore`); return; }
   const dd = e.target.closest('.usmap [data-usdist]');
   if (dd) { e.preventDefault(); const [k, i] = dd.dataset.usdist.split('|'); return distMenu(k, +i, dd); }
   const st = e.target.closest('.usmap [data-usst]'); if (!st) return;
