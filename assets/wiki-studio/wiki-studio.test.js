@@ -481,4 +481,7 @@ test('United States: third-party results by state and state lean', () => {
   assert.equal(US.thirdsFor(d).length, 2);
   // states in the 1860 election: the Republican north is left of the nation
   const L60 = US.lean(US.buildElection('1860')); assert.ok(L60.VT > 0 && L60.MS < 0);
+  // Solid South: Democratic but conservative, so Mississippi leans right in 1936 unless the adjustment is turned off
+  const d36 = US.buildElection('1936'); assert.ok(US.lean(d36).MS < -20); d36.leanAdj = false; assert.ok(US.lean(d36).MS > 20);
+  assert.equal(US.regionOffset(2024, 'dem', 'MS'), 0); assert.equal(US.regionOffset(1972, 'dem', 'MS'), .5); assert.equal(US.regionOffset(1972, 'dem', 'NY'), 0);
 });

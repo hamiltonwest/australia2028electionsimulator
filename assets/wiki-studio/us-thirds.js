@@ -47,17 +47,33 @@ US.thirdsFor = d => {
       if (room0 > 0) x.now[k] = Math.max(0, Math.round(t.v[k] * Math.min(6, room1 / room0))); });
     return x; });
 };
+/* Southern realignment. A party label did not mean the same thing everywhere: from the 1890s to the 1940s the
+   Solid South voted Democratic as a conservative, one-party region, so a Democratic vote there is counted as
+   right of centre. The effect fades out over 1948–1996 as conservative Southerners moved to the Republicans
+   (Dixiecrats 1948, Goldwater 1964, Nixon's "Southern strategy", the Reagan era). Border states get half the effect. */
+const SOUTH = new Set(['AL', 'AR', 'FL', 'GA', 'LA', 'MS', 'NC', 'SC', 'TN', 'TX', 'VA']), BORDER = new Set(['KY', 'MO', 'MD', 'WV', 'OK', 'DE']);
+const fade = (y, a, b) => y <= a ? 1 : y >= b ? 0 : (b - y) / (b - a);
+function regionOffset(y, party, k) {
+  const south = SOUTH.has(k), border = BORDER.has(k); if (!south && !border) return 0;
+  let o = 0;
+  if (party === 'dem') {
+    if (y >= 1868 && y <= 1892) o = .2;                 // Redeemer / Bourbon Democrats: further right than the national party
+    else if (y >= 1896) o = 1 * fade(y, 1948, 1996);    // Solid South: Democratic but conservative
+  } else if (party === 'rep' && y >= 1896) o = -.2 * fade(y, 1948, 1964); // small Southern GOP of the era (Unionist hill country, Black voters) — slightly less conservative
+  return border ? o / 2 : o;
+}
+US.regionOffset = regionOffset;
 /* raw lean of every state for one election's real result */
 const RAW = {};
-function rawLean(label, o) {
-  const key = label + '|' + JSON.stringify(o || {}); if (RAW[key]) return RAW[key];
+function rawLean(label, o, adj) {
+  adj = adj !== false; const key = label + '|' + JSON.stringify(o || {}) + '|' + adj; if (RAW[key]) return RAW[key];
   let R = null; try { R = US.buildElection(label); } catch (e) {} if (!R || !eraMajors(label)) return (RAW[key] = null);
   const cs = R.candidates || [], I = {}; cs.forEach((c, i) => { I[c.id] = o && o[c.id] != null ? +o[c.id] : candIdeo(label, c, i); });
   const th = (T[label] || []).filter(t => !t.n || !cs.some(c => sn(c.name) === sn(t.n))).map((t, j) => ({v:t.v, i:o && o['t' + ((T[label] || []).indexOf(t) + 1)] != null ? +o['t' + ((T[label] || []).indexOf(t) + 1)] : t.i}));
   const per = {}; let nS = 0, nT = 0;
   Object.entries(R.map.states || {}).forEach(([k, s]) => {
     const V = s.votes || {}, vs = Object.values(V).reduce((a, z) => a + (num(z) || 0), 0); const tot = num(s.total) || vs; if (!tot || !vs) return;
-    let sc = 0; Object.keys(V).forEach(id => { sc += (num(V[id]) || 0) * (I[id] || 0); }); th.forEach(t => { sc += (t.v[k] || 0) * t.i; });
+    let sc = 0; Object.keys(V).forEach(id => { const c = cs.find(x => x.id === id), off = adj && c ? regionOffset(yr(label), (c.pty && c.pty.party) || '', k) : 0; sc += (num(V[id]) || 0) * Math.max(-1, Math.min(1, (I[id] || 0) + off)); }); th.forEach(t => { sc += (t.v[k] || 0) * t.i; });
     per[k] = sc / tot; nS += sc; nT += tot; });
   if (!nT) return (RAW[key] = null);
   const nat = nS / nT, out = {}; Object.keys(per).forEach(k => { out[k] = -(per[k] - nat) * 100; });
@@ -66,9 +82,9 @@ function rawLean(label, o) {
 /* state lean for an election: {k: points, + = left of the nation} */
 const LC = {};
 US.lean = d => {
-  const label = curYear(d), o = ovr(d), key = label + '|' + JSON.stringify(o); if (LC[key] !== undefined) return LC[key];
-  const cur = rawLean(label, o); if (!cur) return (LC[key] = null);
-  const Ls = US.electionLabels || [], i = Ls.indexOf(label), prev = i > 0 ? rawLean(Ls[i - 1], null) : null, out = {};
+  const label = curYear(d), o = ovr(d), adj = d.leanAdj !== false, key = label + '|' + JSON.stringify(o) + '|' + adj; if (LC[key] !== undefined) return LC[key];
+  const cur = rawLean(label, o, adj); if (!cur) return (LC[key] = null);
+  const Ls = US.electionLabels || [], i = Ls.indexOf(label), prev = i > 0 ? rawLean(Ls[i - 1], null, adj) : null, out = {};
   Object.keys(cur).forEach(k => { out[k] = prev && prev[k] != null ? .75 * cur[k] + .25 * prev[k] : cur[k]; });
   return (LC[key] = out);
 };

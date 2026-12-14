@@ -1201,3 +1201,4 @@ body.ws-editing button.us-tune.ws-edit-only{display:inline-flex!important}
 .us-lean-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:4px 0}
 .us-lean-row .ws-note{width:5.5em}
 .us-lean-chip{display:inline-block;padding:1px 6px;border:1px solid #c8ccd1;border-radius:2px;background:#f8f9fa;font-size:12px}
+.us-lean-adj{display:block;margin:6px 0 2px;font-size:13px}
