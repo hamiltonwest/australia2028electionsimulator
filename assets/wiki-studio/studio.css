@@ -1212,3 +1212,8 @@ body.ws-editing button.us-tune.ws-edit-only{display:inline-flex!important}
 @keyframes ws-drop{from{transform:translateY(-24px);opacity:0}to{transform:none;opacity:1}}
 @media (min-width:1000px){#ws-layer .ws-modal.ws-modal-top:not(.sm):not(.ws-image-dialog){width:min(600px,calc(100vw - 16px))}}
 .usr-table abbr[title^='Ideological']{text-decoration:none;border:0}
+.usr-lean-unsure .usr-lm{opacity:.45}.usr-lean-unsure .usr-lv::after{content:"?";color:#72777d;margin-left:1px}
+.vside-credits{display:flex;align-items:center;gap:6px;margin-top:10px;padding:4px 2px;font-size:13px;color:#36c}.vside-credits .ws-i{width:16px;height:16px;color:#54595d}
+.us-ideo{table-layout:auto}
+.us-ideo-sel{width:100%;min-width:6.2em;max-width:none;padding-left:4px;padding-right:2px;font-size:12px}
+@media (max-width:640px){.us-ideo{font-size:12px}.us-ideo td,.us-ideo th{padding:3px 4px}.us-ideo-sel{min-width:5.6em;font-size:11px}}

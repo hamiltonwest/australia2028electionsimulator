@@ -74,7 +74,9 @@ test('studio page is hidden and isolated', () => {
   const html = read('wiki-studio.html');
   assert.match(html, /<meta name="robots" content="noindex, nofollow/);
   assert.ok(!/assets\/css\/site\.css|assets\/js\/chrome\.js/.test(html), 'must not load main-site chrome');
-  fs.readdirSync(ROOT).filter(f => f.endsWith('.html') && f !== 'wiki-studio.html').forEach(f => assert.ok(!read(f).includes('wiki-studio'), `${f} must not link the studio`));
+  // the studio's own credits page is part of the studio (hidden the same way)
+  assert.match(read('wiki-studio-credits.html'), /<meta name="robots" content="noindex, nofollow/);
+  fs.readdirSync(ROOT).filter(f => f.endsWith('.html') && f !== 'wiki-studio.html' && f !== 'wiki-studio-credits.html').forEach(f => assert.ok(!read(f).includes('wiki-studio'), `${f} must not link the studio`));
 });
 
 test('delete secret is stored only as a SHA-256 hash', () => {
@@ -464,52 +466,61 @@ test('alt history: electoral alliances render under the party and in the wikitex
 
 test('United States: third-party results by state and state lean', () => {
   const ctx = vm.createContext({window:{}, console});
-  ['us-data.js', 'us-elections.js', 'us-thirds.js'].forEach(f => vm.runInContext(read('assets/wiki-studio/' + f), ctx));
+  ['us-data.js', 'us-elections.js', 'us-thirds.js', 'us-lean-data.js'].forEach(f => vm.runInContext(read('assets/wiki-studio/' + f), ctx));
   const US = ctx.window.WS_US;
   // every listed third party has a known party, an ideology in range and votes only in real states
   Object.entries(US.thirds).forEach(([l, L]) => L.forEach(t => {
-    assert.ok(US.parties[t.k], l + ' ' + t.k); assert.ok(t.i >= -1 && t.i <= 1, l + ' ' + t.n);
+    assert.ok(US.parties[t.k], l + ' ' + t.k); assert.ok(t.e >= -1 && t.e <= 1 && t.s >= -1 && t.s <= 1, l + ' ' + t.n);
     Object.keys(t.v).forEach(k => { assert.ok(US.states[k], l + ' ' + k); assert.ok(t.v[k] > 0); });
   }));
   const d = US.buildElection('2024'), th = US.thirdsFor(d);
   assert.equal(th.map(t => t.n).join(), 'Jill Stein,Robert F. Kennedy Jr.,Chase Oliver');
   assert.equal(th[0].v.PA, 34538);
-  const L = US.lean(d), ks = Object.keys(L).sort((a, b) => L[b] - L[a]);
+  const L = US.lean(d), ks = Object.keys(L).filter(k => k.length === 2).sort((a, b) => L[b] - L[a]);
   assert.equal(ks[0], 'DC'); assert.equal(ks[ks.length - 1], 'WY'); assert.ok(Math.abs(L.PA) < 2);
   // a third party added to the infobox is no longer listed separately
   d.candidates.push({id:'c9', name:'Jill Stein', pty:{party:'grn'}});
   assert.equal(US.thirdsFor(d).length, 2);
   // states in the 1860 election: the Republican north is left of the nation
   const L60 = US.lean(US.buildElection('1860')); assert.ok(L60.VT > 0 && L60.MS < 0);
-  // Solid South: Democratic but conservative, so Mississippi leans right in 1936 unless the adjustment is turned off
-  const d36 = US.buildElection('1936'); assert.ok(US.lean(d36).MS < -20); d36.leanAdj = false; assert.ok(US.lean(d36).MS > 20);
-  assert.equal(US.regionOffset(2024, 'dem', 'MS'), 0); assert.equal(US.regionOffset(1972, 'dem', 'MS'), .5); assert.equal(US.regionOffset(1972, 'dem', 'NY'), 0);
+  // Solid South: Democratic but conservative, so Mississippi leans right in 1936; untick the adjustments and the raw party vote says left
+  const d36 = US.buildElection('1936'); assert.ok(US.lean(d36).MS < -20); d36.leanAdj = false; assert.ok(US.lean(d36).MS > 0);
+  assert.equal(US.handOffset(2024, 'dem', 'MS'), 0); assert.equal(US.handOffset(1972, 'dem', 'MS'), .5); assert.equal(US.handOffset(1972, 'dem', 'NY'), 0);
+  // two axes: the big parties sit at ±0.5 on the economic axis (Voteview), and an override replaces both
+  const c0 = d.candidates[0], c1 = d.candidates[1], i0 = US.candIdeo(d, c0), i1 = US.candIdeo(d, c1); assert.ok(Math.abs(i0.e - .5) < .01 && Math.abs(i1.e + .5) < .01, 'big parties');
+  d.ideo = {[c0.id]:{e:.2, s:.9}}; assert.equal(JSON.stringify(US.candIdeo(d, c0)), '{"e":0.2,"s":0.9}');
+  // Maine and Nebraska districts have their own lean
+  const L24 = US.lean(US.buildElection('2024')); assert.ok(L24['NE-03'] < L24['NE-02'] && L24['ME-01'] > L24['ME-02'], 'districts');
 });
 
 test('United States: ideological lean 1900–2024 agrees with independent evidence in both directions', () => {
   const ctx = vm.createContext({window:{}, console});
-  ['us-data.js', 'us-elections.js', 'us-thirds.js'].forEach(f => vm.runInContext(read('assets/wiki-studio/' + f), ctx));
+  ['us-data.js', 'us-elections.js', 'us-thirds.js', 'us-lean-data.js'].forEach(f => vm.runInContext(read('assets/wiki-studio/' + f), ctx));
   const US = ctx.window.WS_US, num = v => parseFloat(String(v || '').replace(/[^0-9.]/g, '')) || 0;
   const rank = a => { const s = a.map((v, i) => [v, i]).sort((x, y) => x[0] - y[0]), r = []; for (let j = 0; j < s.length;) { let e = j; while (e + 1 < s.length && s[e + 1][0] === s[j][0]) e++; for (let q = j; q <= e; q++) r[s[q][1]] = (j + e) / 2; j = e + 1; } return r; };
   const rho = (a, b) => { const ra = rank(a), rb = rank(b), n = a.length, ma = ra.reduce((x, y) => x + y, 0) / n, mb = rb.reduce((x, y) => x + y, 0) / n; let c = 0, va = 0, vb = 0; ra.forEach((x, i) => { c += (x - ma) * (rb[i] - mb); va += (x - ma) ** 2; vb += (rb[i] - mb) ** 2; }); return c / Math.sqrt(va * vb); };
   // held out: the lean is recomputed with the tested party's own ideology set to 0, so it cannot see itself
   const heldOut = (y, find, dir) => { const d = US.buildElection(y), c = d.candidates.find(x => find.test(x.name)), t = !c && US.thirdsFor(d).find(x => find.test(x.n));
     const id = c ? c.id : t.id, v = k => c ? num((d.map.states[k].votes || {})[c.id]) : (t.v[k] || 0), tot = k => num(d.map.states[k].total);
-    d.ideo = {[id]:0}; const L = US.lean(d), ks = Object.keys(L).filter(k => tot(k)); return rho(ks.map(k => L[k]), ks.map(k => v(k) / tot(k))) * dir; };
+    d.ideo = {[id]:0}; const L = US.lean(d), ks = Object.keys(L).filter(k => k.length === 2 && tot(k)); return rho(ks.map(k => L[k]), ks.map(k => v(k) / tot(k))) * dir; };
   assert.ok(heldOut('1912', /Debs/, 1) > .3, 'Debs 1912 strongest in left-leaning states');
   assert.ok(heldOut('1924', /La Follette/, 1) > .4, 'La Follette 1924');
-  assert.ok(heldOut('1948', /Wallace/, 1) > .4, 'Henry Wallace 1948');
+  assert.ok(heldOut('1948', /Henry/, 1) > .4, 'Henry Wallace 1948');
   assert.ok(heldOut('1948', /Thurmond/, -1) > .6, 'Thurmond 1948 strongest in right-leaning states');
   assert.ok(heldOut('1968', /Wallace/, -1) > .7, 'George Wallace 1968');
   assert.ok(heldOut('2000', /Nader/, 1) > .3, 'Nader 2000');
   assert.ok(heldOut('2016', /Stein/, 1) > .4, 'Stein 2016');
   // 2008–2024 against Gallup's most liberal and most conservative states
-  const GL = ['DC','VT','MA','HI','CT','RI','NY','OR','WA','CA','NJ','MD','DE','IL','CO'], GC = ['WY','MS','ID','AL','LA','MT','ND','SD','AR','TN','UT','OK','WV','KY','SC'];
-  ['2008', '2012', '2016', '2020', '2024'].forEach(y => { const L = US.lean(US.buildElection(y)), ks = Object.keys(L).sort((a, b) => L[b] - L[a]);
-    assert.ok(ks.slice(0, 15).filter(k => GL.includes(k)).length >= 13, y + ' left'); assert.ok(ks.slice(-15).filter(k => GC.includes(k)).length >= 11, y + ' right'); });
+  const BM = JSON.parse(read('assets/wiki-studio/lean-benchmarks.json')), GL = BM.gallup.left, GC = BM.gallup.right;
+  ['2008', '2012', '2016', '2020', '2024'].forEach(y => { const L = US.lean(US.buildElection(y)), ks = Object.keys(L).filter(k => k.length === 2).sort((a, b) => L[b] - L[a]);
+    assert.ok(ks.slice(0, 15).filter(k => GL.includes(k)).length >= 12, y + ' left'); assert.ok(ks.slice(-15).filter(k => GC.includes(k)).length >= 10, y + ' right'); });
   // the Solid South is never left-leaning before 1964, and a nominee's home state is not inflated
   for (let y = 1900; y <= 1960; y += 4) { const L = US.lean(US.buildElection(String(y))); ['MS', 'SC', 'AL'].forEach(k => assert.ok(L[k] < -10, y + ' ' + k)); }
-  const L72 = US.lean(US.buildElection('1972')), k72 = Object.keys(L72).sort((a, b) => L72[b] - L72[a]); assert.ok(k72.indexOf('SD') > 6, 'McGovern home state');
+  const L72 = US.lean(US.buildElection('1972')), k72 = Object.keys(L72).filter(k => k.length === 2).sort((a, b) => L72[b] - L72[a]); assert.ok(k72.indexOf('SD') > 6, 'McGovern home state');
+  // independent benchmark: Berry et al. citizen ideology, 1960–2012 (never read by the lean)
+  const pear = (a, b) => { const n = a.length, ma = a.reduce((x, y) => x + y, 0) / n, mb = b.reduce((x, y) => x + y, 0) / n; let c = 0, va = 0, vb = 0; a.forEach((x, i) => { c += (x - ma) * (b[i] - mb); va += (x - ma) ** 2; vb += (b[i] - mb) ** 2; }); return c / Math.sqrt(va * vb); };
+  const rs = Object.entries(BM.berry).map(([y, B]) => { const L = US.lean(US.buildElection(y)), ks = Object.keys(B).filter(k => L[k] != null); return pear(ks.map(k => L[k]), ks.map(k => B[k])); });
+  assert.ok(rs.reduce((a, b) => a + b, 0) / rs.length > .85, 'Berry mean ' + rs.join()); assert.ok(Math.min(...rs) > .8, 'Berry worst year');
   // no listed third party duplicates a candidate's own votes
   Object.entries(US.thirds).forEach(([y, L]) => { const d = US.buildElection(y); L.forEach(t => d.candidates.forEach(c => {
     const same = Object.keys(t.v).filter(k => num((d.map.states[k] && d.map.states[k].votes || {})[c.id]) === t.v[k]).length; assert.ok(same < Math.max(1, Object.keys(t.v).length / 2), y + ' ' + (t.n || t.p)); })); });

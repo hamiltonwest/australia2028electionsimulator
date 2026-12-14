@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Credits and data sources – Hidden Wikipedia Studio</title>
+<meta name="description" content="Credits, citations and methods for the data behind the Hidden Wikipedia Studio's US presidential election pages and ideological lean.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<style>
+  :root{color-scheme:light}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f8f9fa;color:#202122;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Lato,"Helvetica Neue",Arial,sans-serif}
+  a{color:#36c;text-decoration:none}a:hover{text-decoration:underline}a:visited{color:#6a60b0}
+  header{background:#fff;border-bottom:1px solid #a2a9b1;padding:10px 16px;display:flex;align-items:center;gap:12px}
+  header a.back{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 12px;border:1px solid #a2a9b1;border-radius:2px;background:#f8f9fa;color:#202122;font-weight:700;font-size:14px}
+  header a.back:hover{background:#fff;text-decoration:none}
+  main{max-width:960px;margin:0 auto;padding:16px 20px 48px;background:#fff;min-height:100vh;border-left:1px solid #eaecf0;border-right:1px solid #eaecf0}
+  h1,h2{font-family:"Linux Libertine","Georgia","Times",serif;font-weight:400;color:#000;border-bottom:1px solid #a2a9b1;line-height:1.3}
+  h1{font-size:1.9em;margin:.3em 0 .1em}
+  h2{font-size:1.5em;margin:1.2em 0 .4em}
+  h3{font-size:1.05em;margin:1.1em 0 .3em}
+  .tag{color:#54595d;font-size:.9em;margin:0 0 1em}
+  ol.refs{padding-left:1.6em}ol.refs li{margin:.5em 0}
+  .use{display:block;color:#54595d;font-size:.9em}
+  table.wikitable{border-collapse:collapse;margin:.6em 0 1em;font-size:.92em;background:#f8f9fa;border:1px solid #a2a9b1}
+  .wikitable th,.wikitable td{border:1px solid #a2a9b1;padding:.35em .6em;vertical-align:top;text-align:left}
+  .wikitable th{background:#eaecf0}
+  .note{background:#f8f9fa;border:1px solid #c8ccd1;padding:.6em .9em;margin:1em 0;font-size:.93em}
+  code{font-size:.9em;background:#f8f9fa;border:1px solid #eaecf0;padding:0 3px;border-radius:2px}
+  @media (max-width:640px){main{padding:12px 14px 40px}.wikitable{display:block;overflow-x:auto}}
+</style>
+</head>
+<body>
+<header><a class="back" href="wiki-studio.html">← Back to the studio</a></header>
+<main>
+  <h1>Credits and data sources</h1>
+  <p class="tag">From Hidden Wikipedia Studio · the data behind the United States presidential election pages, their third-party results and each state's ideological lean</p>
+
+  <h2>Election results</h2>
+  <ol class="refs">
+    <li><b>Wikipedia contributors.</b> Articles on each United States presidential election, 1788–89 to 2024, including their infoboxes and "Results by state" tables (retrieved December 2026). <a href="https://en.wikipedia.org/">en.wikipedia.org</a>. Text is available under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+      <span class="use">Candidates, running mates, popular and electoral votes nationally and by state, turnout, and the third-party votes by state.</span></li>
+    <li><b>Wikimedia Commons contributors.</b> Candidate portraits, state flags and party logos, each under the licence shown on its Commons file page. <a href="https://commons.wikimedia.org/">commons.wikimedia.org</a>.</li>
+  </ol>
+
+  <h2>Ideological lean</h2>
+  <ol class="refs" start="3">
+    <li><b>Lewis, Jeffrey B., Keith Poole, Howard Rosenthal, Adam Boche, Aaron Rudkin and Luke Sonnet.</b> <i>Voteview: Congressional Roll-Call Votes Database.</i> Member ideology file <code>HSall_members.csv</code> (all Congresses, both chambers; downloaded December 2026). <a href="https://voteview.com/">voteview.com</a>.
+      <span class="use">DW-NOMINATE first (economic) and second (social) dimension scores: where each party stood in each Congress, each state's congressional delegation, how far a state's members of a party sat from their party nationally (for example Southern Democrats), and the House members for the Maine and Nebraska districts.</span></li>
+    <li><b>MIT Election Data and Science Lab.</b> <i>U.S. Senate statewide 1976–2024.</i> Harvard Dataverse. <a href="https://doi.org/10.7910/DVN/PEJ5QU">doi:10.7910/DVN/PEJ5QU</a>. Released under CC0 1.0.
+      <span class="use">Each state's two-party Senate vote across the three elections around each presidential year.</span></li>
+    <li><b>MIT Election Data and Science Lab.</b> <i>U.S. House 1976–2024.</i> Harvard Dataverse. <a href="https://doi.org/10.7910/DVN/IG0UN2">doi:10.7910/DVN/IG0UN2</a>. Released under CC0 1.0.
+      <span class="use">Each state's (and the Maine and Nebraska districts') two-party House vote in each presidential year, leaving out uncontested races.</span></li>
+  </ol>
+
+  <h3>Used only to test accuracy</h3>
+  <ol class="refs" start="6">
+    <li><b>Berry, William D., Evan J. Ringquist, Richard C. Fording and Russell L. Hanson (1998).</b> "Measuring Citizen and Government Ideology in the American States, 1960–93." <i>American Journal of Political Science</i> 42 (1): 327–348. Updated state ideology data, version 2018 (citizen ideology 1960–2016), distributed by Richard C. Fording: <a href="https://rcfording.com/state-ideology-data/">rcfording.com/state-ideology-data</a>.
+      <span class="use">An independent measure of each state's citizen ideology. The lean never reads it; it is the yardstick the lean is tested against for 1960–2012.</span></li>
+    <li><b>Gallup.</b> State-by-state ideological self-identification (most liberal and most conservative states). <a href="https://news.gallup.com/">news.gallup.com</a>.
+      <span class="use">Checked against the fifteen most left- and right-leaning states for 2008–2024.</span></li>
+  </ol>
+
+  <h3>Methods drawn on</h3>
+  <ol class="refs" start="8">
+    <li><b>Lewis-Beck, Michael S. and Tom W. Rice (1983).</b> "Localism in Presidential Elections: The Home State Advantage." <i>American Journal of Political Science</i> 27 (3): 548–556. <span class="use">The size of a nominee's home-state boost, which is removed before working out the lean.</span></li>
+    <li><b>Key, V. O. Jr. (1949).</b> <i>Southern Politics in State and Nation.</i> New York: Knopf. <span class="use">Why the Solid South's Democratic vote is treated as conservative before the realignment.</span></li>
+    <li><b>The Cook Political Report.</b> Cook Partisan Voting Index. <span class="use">The idea of comparing each state with the nation and blending the current election with the one before.</span></li>
+  </ol>
+
+  <h2>How the ideological lean is worked out</h2>
+  <p>Ideology has two axes, economic and social, each running from −1 (left) to +1 (right). The two big parties are placed where their members of Congress voted. Third parties start from an editorial placement; from 1936 onwards that placement is refined by where they actually won votes. A state's lean, in points left (+) or right (−) of the nation, blends:</p>
+  <table class="wikitable">
+    <tr><th>Measure</th><th>What it shows</th><th>Years</th></tr>
+    <tr><td>Presidential vote</td><td>Each candidate's and third party's vote share, weighted by their ideology. A nominee's home-state boost is taken out, and a big candidate left off a state's ballot gets the share they would likely have won.</td><td>All</td></tr>
+    <tr><td>Congressional delegation</td><td>How the state's members of Congress voted, put on the same scale.</td><td>1932 onwards</td></tr>
+    <tr><td>Senate and House vote</td><td>The state's two-party vote down the ballot.</td><td>1976 onwards</td></tr>
+    <tr><td>Regional party differences</td><td>The Solid South adjustment before 1960; from 1932 to 1995, how far a state's party members sat from their party nationally.</td><td>Before 1996</td></tr>
+  </table>
+  <p>Each election is blended ¾ with itself and ¼ with the one before. In landslides and thin years it's ½ itself, ¼ the one before and ¼ the one after. The figure shown with ± is the spread between the measures; where it is large the marker is paler. The economic and social axes are weighted by how sharply they divided the parties in Congress at the time. In the Jim Crow era (1877–1937), race was the defining divide even though Congress rarely voted on it, so the social pattern of the 1938–56 Congresses is carried back to those years.</p>
+  <div class="note"><b>Accuracy.</b> Against Berry et al.'s independent citizen ideology measure, the lean correlates at about 0.89 across 1960–2012. Third parties left out of the calculation still do best where the lean says they should. Socialists, Progressives, Henry Wallace, Nader and Stein do best in left-leaning states, and Thurmond, George Wallace and Buchanan in right-leaning ones. The lean is an estimate, not an official figure, and every party placement can be changed in Scenario &amp; swing.</div>
+
+  <h2>Licences</h2>
+  <p>Wikipedia text is used under CC BY-SA 4.0. The MIT Election Lab datasets are released under CC0 1.0. Voteview data and the Berry et al. measures are used for non-commercial research and are cited as their authors ask. Wikimedia Commons images follow the licence on each file page.</p>
+</main>
+</body>
+</html>

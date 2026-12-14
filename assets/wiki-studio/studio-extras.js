@@ -526,7 +526,8 @@ function toolsMenu() {
     ['@chart Scenario and swing\n' + (isUS ? 'Vote shares, turnout and presets' : 'Open a presidential election page to use'), swingDialog, !isUS],
     ['@edit Bulk edit lines\n' + (isList ? 'Edit many rows at once' : 'Open a list page to use'), bulkDialog, !isList],
     ['@quote Add citation', WS.citeDialog],
-    ['@a11y Accessibility', a11yDialog]
+    ['@a11y Accessibility', a11yDialog],
+    ['@quote Credits & data sources\nWikipedia, Voteview, MIT Election Lab and more', () => { location.href = 'wiki-studio-credits.html'; }]
   ]);
 }
 WS.tools = {open:toolsMenu, find:findDialog, versions:versionsDialog, backup:backupAll, restore:restoreAll, check:checkWikitext, parties:partiesDialog, swing:swingDialog, bulk:bulkDialog};
