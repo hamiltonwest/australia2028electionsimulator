@@ -167,9 +167,10 @@ function setMode(m) {
   S.mode = m;
   document.body.classList.toggle('ws-editing', m === 'edit');
   document.body.classList.toggle('ws-reading', m !== 'edit');
-  $$('.vtabs-r [data-mode],.ws-sidetab [data-mode]').forEach(b => b.classList.toggle('sel', b.dataset.mode === m));
+  $$('.vtabs [data-mode],.ws-sidetab [data-mode]').forEach(b => b.classList.toggle('sel', b.dataset.mode === m));
   $('#ws-thumb').hidden = !(m === 'edit' && U.isMobile());
   if (m !== 'edit') S.sel = null;
+  if (S.page && S.page.type === 'uspres' && WS.renderAll) WS.renderAll();
   if (m === 'edit' && WS.seatModel && S.page.type === 'federal' && WS.modelOK && WS.modelOK(S.page).ok) WS.seatModel.load().catch(() => {});
   decorate();
 }

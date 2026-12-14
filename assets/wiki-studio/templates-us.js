@@ -9,7 +9,8 @@
 'use strict';
 const WS = window.WS, U = WS.util, esc = U.esc, H = WS.h;
 const R = (t, d) => WS.registry.register('US', t, d);
-const S_EDIT = () => document.body.classList.contains('ws-editing');
+let FORCE_READ = false;
+const S_EDIT = () => !FORCE_READ && document.body.classList.contains('ws-editing');
 const wl = (txt, art) => H.wl(txt, art);
 const TRI = u => `<svg class="wtri" width="11" height="11" viewBox="0 0 11 11" role="img" aria-label="${u ? 'Increase' : 'Decrease'}"><path d="${u ? 'M5.5 1 10.6 10H.4z' : 'M5.5 10 10.6 1H.4z'}" fill="${u ? '#58c848' : '#e8301f'}"/></svg>`;
 const B = (on, x) => on ? `<b>${x}</b>` : x;
@@ -178,7 +179,7 @@ document.addEventListener('change', e => {
   ui().commit(p => { const c = p.data.contingent, rows = c.ballots[bi].rows; rows.forEach((q, k) => { q.win = k === ri; });
     if (ri >= 0 && c.office === 'President') { const nm = U.text(rows[ri].name), cand = (p.data.candidates || []).find(z => U.text(z.name) === nm); if (cand) p.data.winner = cand.id; } if (ri >= 0) c.winner = U.text(rows[ri].name); });
 });
-function presRender(page, ctx) {
+function infoboxHTML(page, ctx) {
   const d = page.data;
   (d.candidates || []).forEach(toPty);
   d.map = d.map || {visible:true, states:{}, faithless:{}};
@@ -222,7 +223,7 @@ function presRender(page, ctx) {
   };
   const gs = []; for (let k = 0; k < order.length; k += 2) gs.push(order.slice(k, k + 2));
   const yearPick = `<div class="usyear ws-edit-only"><label class="usy-cell usy-year">📅 <span class="usy-l">Year&nbsp;</span>${esc(curYear(d))} <span class="usy-caret">▾</span><select data-usyear aria-label="Election year">${YEARS().map(l => `<option value="${esc(l)}"${l === curYear(d) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label><button type="button" class="usy-cell" data-usopts aria-label="Infobox options">⚙ <span class="usy-l">Infobox options</span><span class="usy-s">Options</span></button><button type="button" class="usy-cell" data-usscen aria-label="Scenario and swing">📊 <span class="usy-l">Scenario &amp; swing</span><span class="usy-s">Scenario</span></button></div>`;
-  let h = `<div class="ws-qf"><div class="seatbox">${yearPick}<table class="wpib wpib-us" data-export="infobox"><caption>${H.e('title', page.title)}</caption><tbody>`;
+  let h = `<div class="ws-qf"><div class="seatbox">${yearPick}<table class="wpib wpib-us" data-export="infobox"><caption>${H.e('data.title', d.title || page.title)}</caption><tbody>`;
   h += `<tr><td colspan="2" class="wsub wflagrow"><img class="wflagtop" src="assets/img/us/flag.png" alt="" width="23" height="12"><hr></td></tr>`;
   h += `<tr><td colspan="2" class="wsub"><div class="wnav"><div>←&nbsp;${H.e('data.prev', d.prev, {ph:'prev'})}</div><div><b>${H.e('data.date', d.date, {ph:'date'})}</b></div><div>${H.e('data.next', d.next || '', {ph:'next'})}&nbsp;→</div></div></td></tr>`;
   h += `<tr><th colspan="2" class="whdr"><hr>${H.auto('data.membersOv', `${T.total} members of the Electoral College`, d.membersOv, d.membersOv ? U.safeHTML(d.membersOv) : `${T.total} members of the ${wl('Electoral College', 'United_States_Electoral_College')}`)}<br>${H.auto('data.neededOv', `${T.needed} electoral votes needed to win`, d.neededOv)}</th></tr>`;
@@ -241,8 +242,46 @@ function presRender(page, ctx) {
   const aName = a.name || (w ? w.name : ''), aLink = a.name ? a.link : (w ? w.link : ''), aParty = (a.pty || {}).party || (w ? PTY(w).party : '');
   h += contHTML(ctx, d);
   h += `<tr><td colspan="2" class="wfull"><hr><table class="wpm" role="presentation"><tbody><tr><td class="wpml"><b>President before election</b><br><p><span data-pol="data.before">${linkOr('data.before.name', b.name, b.link, 'Name')}</span><br><span data-party="data.before.pty">${pl((b.pty || {}).party) || '<span class="ws-edit-only">party</span>'}</span></p></td><td class="wpmr"><b><a class="usx" data-uslist="${esc(U.text(aName))}">Elected President</a></b> <br><p><span data-pol="data.after">${aLink && !S_EDIT() ? wl(U.safeHTML(aName), aLink) : H.e('data.after.name', a.name || '', {ph:aName || 'Name', html:a.name ? undefined : (aName ? U.safeHTML(aName) : undefined)})}</span><br><span data-party="data.after.pty">${pl(aParty) || '<span class="ws-edit-only">party</span>'}</span></p></td></tr></tbody></table></td></tr>`;
-  return h + '</tbody></table></div></div>' + resultsTable(ctx, d);
+  return h + '</tbody></table></div></div>';
 }
+/* elections grid: the focused election lives in page.data; the others sit in page.data.grid.cells (null marks the focused slot) */
+const GENERAL = 'United States presidential elections';
+const usgOpen = new Set();
+const stripEdit = h => h.replace(/\s(?:data-(?!ref\b|ratio\b)[\w-]+|contenteditable|tabindex)="[^"]*"/g, '');
+function presRender(page, ctx) {
+  const d = page.data;
+  if (d.title == null) d.title = /presidential election$/.test(page.title || '') ? page.title : WS_US.electionTitle(curYear(d));
+  if (/^\d{4}.*United States presidential election$/.test(page.title || '')) page.title = GENERAL;
+  const g = d.grid || {cells:[null], at:0}, n = g.cells.length, cols = Math.min(3, n);
+  const drop = (j, inner) => `<details class="usg-res"${usgOpen.has(j) ? ' open' : ''} data-usgres="${j}"><summary>Results by state</summary><div class="usg-res-in">${inner}</div></details>`;
+  const bar = j => `<div class="usg-bar ws-edit-only"><button type="button" class="ws-mini" data-usg="add|${j}|left" title="Add an election to the left" aria-label="Add an election to the left">＋ ◀</button>${j === g.at ? '<span class="usg-on">✎ Editing</span>' : `<button type="button" class="ws-mini" data-usg="focus|${j}">✎ Edit this</button>`}${n > 1 ? `<button type="button" class="ws-mini" data-usg="rm|${j}" aria-label="Remove this election" title="Remove this election">✕</button>` : ''}<button type="button" class="ws-mini" data-usg="add|${j}|right" title="Add an election to the right" aria-label="Add an election to the right">▶ ＋</button></div>`;
+  let out = `<div class="usg${n > 1 ? ' usg-multi' : ''}" style="--n:${cols}">`;
+  g.cells.forEach((cd, j) => {
+    let inner;
+    if (j === g.at) inner = infoboxHTML(page, ctx) + drop(j, resultsTable(ctx, d));
+    else { FORCE_READ = true; try { if (cd.title == null) cd.title = WS_US.electionTitle(curYear(cd)); const fp = {data:cd, title:cd.title}; inner = stripEdit(infoboxHTML(fp, ctx) + `<div class="usg-res-wrap">${resultsTable(ctx, cd)}</div>`); } finally { FORCE_READ = false; }
+      inner = inner.replace(/<div class="usg-res-wrap">([\s\S]*)<\/div>$/, (m, x) => drop(j, x)); }
+    out += `<div class="usg-cell ${j === g.at ? 'on' : 'ro'}" data-usgcell="${j}">${bar(j)}${inner}</div>`;
+  });
+  return out + '</div>';
+}
+WS.usGrid = (act, j, side) => {
+  const u = ui(); j = +j;
+  u.commit(p => {
+    const d = p.data; if (!d.grid) d.grid = {cells:[null], at:0}; const g = d.grid, Y = YEARS();
+    const focus = k => { if (k === g.at) return p.data; const nd = g.cells[k], cur = p.data; delete cur.grid; g.cells[g.at] = cur; g.cells[k] = null; g.at = k; nd.grid = g; p.data = nd; return nd; };
+    if (act === 'focus') focus(j);
+    if (act === 'add') {
+      const src = j === g.at ? d : g.cells[j], yi = Y.indexOf(curYear(src)), ni = Math.max(0, Math.min(Y.length - 1, yi + (side === 'left' ? -1 : 1)));
+      const lab = Y[ni], nd = WS_US.buildElection(lab); nd.year = lab; nd.title = WS_US.electionTitle(lab);
+      const pos = side === 'left' ? j : j + 1; g.cells.splice(pos, 0, nd); if (pos <= g.at) g.at++;
+    }
+    if (act === 'rm' && g.cells.length > 1) { if (j === g.at) focus(j > 0 ? j - 1 : j + 1); const G = p.data.grid; G.cells.splice(j, 1); if (j < G.at) G.at--; }
+  });
+  if (act === 'focus') setTimeout(() => { const c = document.querySelector(`.usg-cell[data-usgcell="${j}"]`); if (c) c.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'}); }, 60);
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-usg]'); if (!b) return; e.preventDefault(); const [a, j, side] = b.dataset.usg.split('|'); WS.usGrid(a, j, side); });
+document.addEventListener('toggle', e => { const t = e.target; if (t.matches && t.matches('details[data-usgres]')) { const j = +t.dataset.usgres; t.open ? usgOpen.add(j) : usgOpen.delete(j); } }, true);
 function carriedParts(c, T) { return {n:T.carried[c.id] || 0, x:(T.extras[c.id] || [])}; }
 function carriedText(c, T) { const p = carriedParts(c, T); return [String(p.n), ...p.x].join(' + '); }
 const EXTRA_ART = x => x === 'DC' ? 'Washington,_D.C.' : `${({ME:'Maine', NE:'Nebraska'})[x.slice(0, 2)] || x.slice(0, 2)}'s_${({1:'1st', 2:'2nd', 3:'3rd'})[+x.slice(3)] || (+x.slice(3)) + 'th'}_congressional_district`;
@@ -255,7 +294,7 @@ function pctCell(d, c, cp) {
 }
 function presWikitext(page, ctx) {
   const d = page.data, T = WS.usMap.tally(mapView(d)), WT = WS.wtx;
-  const p = [['election_name', WT.v(page.title)], ['country', 'United States'], ['type', 'presidential'], ['previous_election', WT.v(d.prev)], ['next_election', WT.v(d.next)], ['election_date', WT.v(d.date)], ['votes_for_election', `${T.total} members of the [[United States Electoral College|Electoral College]]`], ['needed_votes', `${T.needed} electoral`], ['turnout', d.turnout ? WT.v(d.turnout) + '%' : '']];
+  const p = [['election_name', WT.v(d.title || page.title)], ['country', 'United States'], ['type', 'presidential'], ['previous_election', WT.v(d.prev)], ['next_election', WT.v(d.next)], ['election_date', WT.v(d.date)], ['votes_for_election', `${T.total} members of the [[United States Electoral College|Electoral College]]`], ['needed_votes', `${T.needed} electoral`], ['turnout', d.turnout ? WT.v(d.turnout) + '%' : '']];
   (d.candidates || []).forEach((c, i) => { const n = i + 1; p.push([`image${n}`, WT.img(c.img)], [`nominee${n}`, `${rolesWiki(roleSeed(d, c, 'role'), c.role)}[[${WT.v(c.name)}]]`], [`party${n}`, WT.v(ctx.pname(PTY(c).party))], [`home_state${n}`, WT.v(c.home)], [`running_mate${n}`, c.mate ? `${rolesWiki(roleSeed(d, c, 'mateRole'), c.mateRole)}[[${WT.v(c.mate)}]]${mateExtra(ctx, d, c)}` : ''], [`alliance${n}`, WT.v(c.alliance || '')], [`electoral_vote${n}`, WT.v(c.evOv || T.ev[c.id] || 0) + (c.evDisp ? ` (${WT.v(c.evDisp)})` : '')], [`states_carried${n}`, WT.v(c.carriedOv || carriedText(c, T)) + (c.carDisp ? ` (${WT.v(c.carDisp)})` : '')], [`popular_vote${n}`, WT.v(c.votes)], [`percentage${n}`, c.pct ? WT.v(c.pct) + '%' : '']); });
   p.push(['map_image', 'ElectoralCollege2024.svg'], ['map_caption', (d.mapCapOv ? WT.v(d.mapCapOv) : capAuto(ctx, d, T, 2))], ['title', 'President'], ['before_election', WT.v((d.before || {}).name)], ['before_party', WT.v(ctx.pname(((d.before || {}).pty || {}).party))]);
   return WT.tpl('Infobox election', p) + contWiki(d);
@@ -342,9 +381,9 @@ const curYear = d => d.year || '2024';
 WS.usSwitchYear = label => {
   const u = ui();
   u.commit(p => {
-    const d = p.data, arch = d.archive || {}, snap = U.clone(d); delete snap.archive; arch[curYear(d)] = snap;
+    const d = p.data, arch = d.archive || {}, G = d.grid; delete d.grid; const snap = U.clone(d); delete snap.archive; arch[curYear(d)] = snap;
     const nd = arch[label] ? U.clone(arch[label]) : WS_US.buildElection(label);
-    nd.archive = arch; p.data = nd; p.title = WS_US.electionTitle(label);
+    nd.archive = arch; if (G) nd.grid = G; nd.title = nd.title || WS_US.electionTitle(label); p.data = nd;
   });
 };
 const nameIdx = (() => { let m; return () => { if (m) return m; m = {}; Object.entries(WS_US.states).forEach(([k, s]) => { m[s.name.toLowerCase()] = k; }); Object.assign(m, {'washington, d.c.':'DC', 'd.c.':'DC', 'd. c.':'DC', 'd. c':'DC', 'washington d. c.':'DC', 'washington, d. c.':'DC', 'd.c':'DC', 'dc':'DC', 'district of columbia':'DC', 'washington d.c.':'DC'}); return m; }; })();
