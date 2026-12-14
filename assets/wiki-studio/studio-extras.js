@@ -131,7 +131,7 @@ setTimeout(() => { const last = LS.get('ws-last-backup', 0); if (S.profile && Da
 const GH_KEY = 'ws-gh', GH = () => Object.assign({repo:'hamiltonwest/australia2028electionsimulator', branch:'studio-data', path:'wiki-studio/backup.json', auto:true, token:''}, LS.get(GH_KEY, {}));
 const ghOn = () => { const g = GH(); return !!(g.token && g.repo); };
 async function gh(method, url, body, accept) {
-  const g = GH(), r = await fetch('https://api.github.com' + url, {method, headers:Object.assign({Authorization:'Bearer ' + g.token, Accept:accept || 'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28'}, body ? {'Content-Type':'application/json'} : {}), body:body ? JSON.stringify(body) : undefined});
+  const g = GH(), r = await fetch('https://api.github.com' + url + (method === 'GET' ? (url.includes('?') ? '&' : '?') + '_=' + Date.now() : ''), {method, cache:'no-store', headers:Object.assign({Authorization:'Bearer ' + g.token, Accept:accept || 'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28'}, body ? {'Content-Type':'application/json'} : {}), body:body ? JSON.stringify(body) : undefined});
   if (!r.ok) { const t = await r.text().catch(() => ''); const e = new Error(`GitHub ${r.status}: ${(t.match(/"message":"([^"]+)/) || [])[1] || r.statusText}`); e.status = r.status; throw e; }
   return accept && accept.includes('raw') ? r.text() : r.status === 204 ? null : r.json();
 }
@@ -149,8 +149,17 @@ async function ghPush(manual) {
   if (!ghOn()) return; if (ghBusy) { ghAgain = true; return; } ghBusy = true; setCloud('☁ syncing…');
   try {
     const g = GH(), data = await buildBackup(), content = b64(JSON.stringify(data));
-    const put = async sha => gh('PUT', `/repos/${g.repo}/contents/${enc(g.path)}`, Object.assign({message:`Wiki Studio save ${data.exported}`, content, branch:g.branch}, sha ? {sha} : {}));
-    try { await put(await ghSha()); } catch (e) { if (e.status === 404) { await ghEnsureBranch(); await put(await ghSha()); } else if (e.status === 409 || e.status === 422) await put(await ghSha()); else throw e; }
+    const put = async sha => { const r = await gh('PUT', `/repos/${g.repo}/contents/${enc(g.path)}`, Object.assign({message:`Wiki Studio save ${data.exported}`, content, branch:g.branch}, sha ? {sha} : {})); if (r && r.content && r.content.sha) LS.set('ws-gh-sha', g.repo + '|' + g.branch + '|' + g.path + '|' + r.content.sha); return r; };
+    const known = () => { const k = String(LS.get('ws-gh-sha', '')), pre = g.repo + '|' + g.branch + '|' + g.path + '|'; return k.startsWith(pre) ? k.slice(pre.length) : null; };
+    let sha = known(); if (!sha) sha = await ghSha();
+    for (let attempt = 0; ; attempt++) {
+      try { await put(sha); break; }
+      catch (e) {
+        if (e.status === 404 && attempt === 0) { await ghEnsureBranch(); sha = await ghSha(); continue; }
+        if ((e.status === 409 || e.status === 422) && attempt < 3) { await new Promise(r => setTimeout(r, 600 * (attempt + 1))); sha = await ghSha(); continue; }
+        throw e;
+      }
+    }
     LS.set('ws-gh-last', data.exported); setCloud('☁ ' + new Date().toLocaleTimeString('en-AU', {hour:'2-digit', minute:'2-digit'}), 'Saved to GitHub ' + new Date().toLocaleString('en-AU'));
     if (manual) UI.toast('Saved to GitHub');
   } catch (e) { setCloud('☁ failed', e.message); UI.toast('GitHub save failed: ' + e.message, 5000); }
