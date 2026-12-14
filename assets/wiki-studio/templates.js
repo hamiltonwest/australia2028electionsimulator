@@ -24,6 +24,23 @@ H.auto = (path, autoVal, ov, shown) => {
   return `<span class="ws-e ws-autof${has ? ' ws-ov' : ''}" data-e="${path}" data-auto="${esc(autoVal == null ? '' : autoVal)}" data-raw="${esc(has ? ov : '')}">${shown != null ? shown : U.safeHTML(has ? ov : autoVal)}</span>`;
 };
 const SIL = `<svg viewBox="0 0 120 150" class="ws-sil" aria-hidden="true"><rect width="120" height="150" fill="#c8ccd1"/><circle cx="60" cy="56" r="26" fill="#a2a9b1"/><path d="M12 150c4-40 24-58 48-58s44 18 48 58z" fill="#a2a9b1"/></svg>`;
+/* party icons recoloured to match a custom party colour (white stays white; the coloured parts take the new colour) */
+const TINT = new Map(), TINTQ = new Set();
+const hexRGB = h => { const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); return m ? [0, 2, 4].map(i => parseInt(m[1].substr(i, 2), 16)) : null; };
+H.tint = (url, base, target) => {
+  const B = hexRGB(base), T = hexRGB(target); if (!url || !B || !T || base.toLowerCase() === target.toLowerCase()) return {src:url};
+  const key = url + '|' + target.toLowerCase(); if (TINT.has(key)) return {src:TINT.get(key)};
+  if (!TINTQ.has(key)) { TINTQ.add(key); const im = new Image(); im.onload = () => { try {
+      const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+      const d = x.getImageData(0, 0, c.width, c.height), p = d.data, Lb = .299 * B[0] + .587 * B[1] + .114 * B[2];
+      for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const L = .299 * p[i] + .587 * p[i + 1] + .114 * p[i + 2], t = Math.max(0, Math.min(1, (255 - L) / Math.max(1, 255 - Lb)));
+        for (let k = 0; k < 3; k++) p[i + k] = Math.round(255 * (1 - t) + T[k] * t); }
+      x.putImageData(d, 0, 0); const u = c.toDataURL('image/png'); TINT.set(key, u);
+      document.querySelectorAll('img[data-tint]').forEach(n => { if (n.getAttribute('data-tint') === key) n.src = u; });
+    } catch (e) { TINT.set(key, url); } }; im.onerror = () => TINT.set(key, url); im.src = url; }
+  return {src:url, key};
+};
+H.tintImg = (cls, url, base, target) => { const r = H.tint(url, base, target); return ` <img class="${cls}" src="${r.src}"${r.key ? ` data-tint="${r.key.replace(/"/g, '&quot;')}"` : ''} alt="">`; };
 H.swatch = (path, hex, party) => { const h = /^#[0-9a-f]{6}$/i.test(hex || '') ? hex : '#888888'; return `<button type="button" class="ws-colorpick ws-edit-only" title="Change colour" aria-label="Change colour" data-colorpath="${path}" data-colorparty="${party || ''}" data-colorhex="${h}" style="background:${h}"></button>`; };
 H.img = (path, ref, o = {}) => `<span class="ws-img ${o.cls || ''}" data-img="${path}" data-ratio="${o.ratio || 'portrait'}" data-q="${esc(o.q || '')}"${o.w ? ` style="width:${o.w}px"` : ''}>${ref ? `<img data-ref="${esc(ref)}" alt="${esc(o.alt || '')}"${o.w ? ` width="${o.w}"` : ''}>` : (o.empty != null ? o.empty : SIL)}</span>`;
 H.flag = (path, st, o = {}) => {
