@@ -222,7 +222,7 @@ function presRender(page, ctx) {
   };
   const gs = []; for (let k = 0; k < order.length; k += 2) gs.push(order.slice(k, k + 2));
   const yearPick = `<div class="usyear ws-edit-only"><label>Election year <select data-usyear>${YEARS().map(l => `<option value="${esc(l)}"${l === curYear(d) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label><span class="usyear-btns"><button type="button" class="ws-mini" data-usopts>⚙ Infobox options</button><button type="button" class="ws-mini" data-usscen>📊 Scenario &amp; swing</button></span></div>`;
-  let h = yearPick + `<div class="ws-qf"><div class="seatbox"><table class="wpib wpib-us" data-export="infobox"><caption>${H.e('title', page.title)}</caption><tbody>`;
+  let h = `<div class="ws-qf"><div class="seatbox">${yearPick}<table class="wpib wpib-us" data-export="infobox"><caption>${H.e('title', page.title)}</caption><tbody>`;
   h += `<tr><td colspan="2" class="wsub wflagrow"><img class="wflagtop" src="assets/img/us/flag.png" alt="" width="23" height="12"><hr></td></tr>`;
   h += `<tr><td colspan="2" class="wsub"><div class="wnav"><div>←&nbsp;${H.e('data.prev', d.prev, {ph:'prev'})}</div><div><b>${H.e('data.date', d.date, {ph:'date'})}</b></div><div>${H.e('data.next', d.next || '', {ph:'next'})}&nbsp;→</div></div></td></tr>`;
   h += `<tr><th colspan="2" class="whdr"><hr>${H.auto('data.membersOv', `${T.total} members of the Electoral College`, d.membersOv, d.membersOv ? U.safeHTML(d.membersOv) : `${T.total} members of the ${wl('Electoral College', 'United_States_Electoral_College')}`)}<br>${H.auto('data.neededOv', `${T.needed} electoral votes needed to win`, d.neededOv)}</th></tr>`;
