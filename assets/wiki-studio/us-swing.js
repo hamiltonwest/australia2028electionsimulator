@@ -288,6 +288,7 @@ function open() {
   if (!usable(pg)) return u.toast('Open a US presidential election page first');
   if (!pg.data.sw) u.commit(() => {});
   const b = u.modal('Scenario & swing', '<div class="us-scen" data-body></div>'), body = b.querySelector('[data-body]');
+  if (WS.dockPanel) WS.dockPanel(b);
   let P = null;
   const draw = () => {
     const d = u.page().data, sw = d.sw, o = opts(d), cs = d.candidates || [], T = WS.usMap.tally(d), nm = id => last((cs.find(c => c.id === id) || {}).name);

@@ -370,6 +370,7 @@ WS.usOpts = () => {
     <h3>Results</h3>
     <div class="us-opt-btns"><button type="button" class="ws-btn" data-usscen>📊 Scenario &amp; swing…</button></div>
     <div class="us-scen-foot" style="justify-content:flex-end"><button type="button" class="ws-btn ws-primary" data-optdone>Done</button></div></div>`);
+  if (WS.dockPanel) WS.dockPanel(b);
   b.addEventListener('click', e => { if (e.target.closest('[data-optdone]') || e.target.closest('[data-uscont]')) setTimeout(() => u.closeLayer(), 0); });
 };
 document.addEventListener('click', e => { if (e.target.closest('[data-usopts]')) { e.preventDefault(); WS.usOpts(); } });

@@ -1040,3 +1040,8 @@ body.ws-editing .usg-cell.ro .ws-colorpick{display:none!important}
 body.ws-editing .wpib-us .wpp td:has([data-pol]){padding-left:24px}
 body.ws-editing .wpib-us .wpp td:has(.ws-colorpick){white-space:nowrap}
 body.ws-editing .wpib-us .ws-colorpick{width:14px;height:14px;margin-left:3px;vertical-align:-2px}
+
+/* dialogs docked beside the infobox on desktop */
+.ws-modal.ws-dock{transform:none;top:72px;bottom:16px;width:380px;max-height:none;display:flex;flex-direction:column;box-shadow:0 2px 14px rgba(0,0,0,.22)}
+.ws-modal.ws-dock .ws-pop-b{flex:1;overflow:auto}
+#ws-layer.ws-docked .ws-scrim{background:transparent;pointer-events:none}

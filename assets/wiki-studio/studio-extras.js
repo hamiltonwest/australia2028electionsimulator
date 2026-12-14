@@ -424,6 +424,16 @@ function findDialog() {
   b.addEventListener('keydown', e => { if (e.key === 'Enter') { const li = $('[data-res] li[data-i]', b); if (li) li.click(); } });
 }
 
+/* ============ dock a dialog beside the infobox on wide screens ============ */
+WS.dockPanel = b => {
+  if (window.innerWidth < 1000) return; const p = b.closest('.ws-modal'), layer = $('#ws-layer'); if (!p) return;
+  const box = $('.usg-cell.on .wpib-us') || $('#ws-article .wpib'), W = 380, gap = 16;
+  let left = window.innerWidth - W - gap;
+  if (box) { const r = box.getBoundingClientRect(), right = window.innerWidth - r.right, lft = r.left; left = right >= W + gap * 2 ? r.right + gap : lft >= W + gap * 2 ? r.left - gap - W : (right >= lft ? window.innerWidth - W - gap : gap); }
+  p.classList.add('ws-dock'); p.style.left = Math.round(left) + 'px'; layer.classList.add('ws-docked');
+  const off = () => { layer.classList.remove('ws-docked'); }; p.onLayerClose = off;
+};
+
 /* ============ inline colour swatches (H.swatch) ============ */
 document.addEventListener('input', e => { const t = e.target; if (!t.matches || !t.matches('[data-colorpath]')) return; const l = t.closest('.ws-colorpick'); if (l) l.style.background = t.value; });
 document.addEventListener('change', e => { const t = e.target; if (!t.matches || !t.matches('[data-colorpath]')) return; UI.setPath(t.dataset.colorpath, t.value); });
