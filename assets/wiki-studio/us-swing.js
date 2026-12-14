@@ -250,19 +250,19 @@ function presets(d) {
   const bis = (lo, hi, ok) => { if (!ok(at(hi))) return null; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (ok(at(m))) hi = m; else lo = m; } return Math.ceil(hi * 100) / 100; };
   const scan = (lo, hi, ok, score) => { let best = null; for (let v = lo; v <= hi + 1e-9; v += 0.1) { const r = at(v); if (ok(r) && (!best || score(r) < score(best) || (score(r) === score(best) && Math.abs(r.s) < Math.abs(best.s)))) best = r; } return best; };
   const r0 = at(0), list = [], add = (id, title, help, r) => { if (r) list.push({id, title, help, r}); };
-  add('real', 'Real result', 'Clear all flips and swings', r0);
-  const sf = bis(0, 25, x => x.r >= x.need); if (sf != null) add('flip', 'Closest realistic flip', `Smallest swing for ${last(R.name)} to win`, at(sf));
+  add('real', 'Real Result', 'Clear all flips and swings', r0);
+  const sf = bis(0, 25, x => x.r >= x.need); if (sf != null) add('flip', 'Closest Realistic Flip', `Smallest swing for ${last(R.name)} to win`, at(sf));
   const sh = sf != null ? bis(-25, sf, x => x.w < x.need) : null;
-  const hold = sf != null ? (() => { let v = sf - 0.01; while (v > -1 && at(v).w < at(v).need) v -= 0.01; return at(v); })() : null; add('hold', 'Knife-edge hold', `${last(W.name)} wins by the narrowest margin`, hold && hold.w >= hold.need ? hold : null);
+  const hold = sf != null ? (() => { let v = sf - 0.01; while (v > -1 && at(v).w < at(v).need) v -= 0.01; return at(v); })() : null; add('hold', 'Knife-Edge Hold', `${last(W.name)} wins by the narrowest margin`, hold && hold.w >= hold.need ? hold : null);
   scan(-12, 12, () => true, () => 0); const closeLater = () => { let best = null; memo.forEach(x => { const g = Math.abs(x.w - x.r); if (!best || g < Math.abs(best.w - best.r) || (g === Math.abs(best.w - best.r) && Math.abs(x.s) < Math.abs(best.s))) best = x; }); return best; };
   if (r0.hasPv) {
-    const tie = bis(-25, 25, x => x.pr >= x.pw); add('pvtie', 'Popular vote tie', 'Both candidates on the same national share', tie != null ? at(tie) : null);
-    add('split', 'Split decision', 'One wins the popular vote, the other the Electoral College', scan(-12, 12, x => x.max >= x.need && (x.pr > x.pw) !== (x.r > x.w) && x.w !== x.r, x => Math.abs(x.s)));
-    const mir = bis(-25, 25, x => x.pr - x.pw >= (r0.pw - r0.pr)); add('mirror', 'Mirror result', `${last(R.name)} wins by ${last(W.name)}'s real margin`, mir != null ? at(mir) : null);
+    const tie = bis(-25, 25, x => x.pr >= x.pw); add('pvtie', 'Popular Vote Tie', 'Both candidates on the same national share', tie != null ? at(tie) : null);
+    add('split', 'Split Decision', 'One wins the popular vote, the other the Electoral College', scan(-12, 12, x => x.max >= x.need && (x.pr > x.pw) !== (x.r > x.w) && x.w !== x.r, x => Math.abs(x.s)));
+    const mir = bis(-25, 25, x => x.pr - x.pw >= (r0.pw - r0.pr)); add('mirror', 'Mirror Result', `${last(R.name)} wins by ${last(W.name)}'s real margin`, mir != null ? at(mir) : null);
   }
-  const lw = bis(0, 25, x => at(-x.s).w >= 0.75 * x.total); add('lw', `${last(W.name)} landslide`, '75% of the Electoral College', lw != null ? at(-lw) : null);
-  const lr = bis(0, 25, x => x.r >= 0.75 * x.total); add('lr', `${last(R.name)} landslide`, '75% of the Electoral College', lr != null ? at(lr) : null);
-  if (rank.length > 2) add('cont', 'No majority', 'Goes to a contingent election in the House', scan(-12, 12, x => x.max < x.need, x => Math.abs(x.s)));
+  const lw = bis(0, 25, x => at(-x.s).w >= 0.75 * x.total); add('lw', `${last(W.name)} Landslide`, '75% of the Electoral College', lw != null ? at(-lw) : null);
+  const lr = bis(0, 25, x => x.r >= 0.75 * x.total); add('lr', `${last(R.name)} Landslide`, '75% of the Electoral College', lr != null ? at(lr) : null);
+  if (rank.length > 2) add('cont', 'No Majority', 'Goes to a contingent election in the House', scan(-12, 12, x => x.max < x.need, x => Math.abs(x.s)));
   const cl = closeLater(); if (cl) list.splice(Math.min(3, list.length), 0, {id:'close', title:'Closest Electoral College', help:'Smallest electoral-vote gap', r:cl});
   return PC[key] = {W, R, list:list.filter(x => x.id === 'real' || x.r.s !== 0)};
 }
