@@ -81,7 +81,10 @@ const prevOffice = (name, year) => { presIndex(); const k = nameKey(name), y = p
 function roleSeed(d, c, field) {
   const row = (((window.WS_US && WS_US.roles) || {})[curYear(d)] || [])[(parseInt(String(c.id).replace(/^c/, ''), 10) || 0) - 1];
   const v = row && row[field === 'role' ? 0 : field === 'mateRole' ? 1 : 2];
-  if (v) return v;
+  // the stored line belongs to the real nominee in that slot: a different person typed or swapped in gets their own
+  const real = (((window.WS_US && WS_US.elections) || {})[curYear(d)] || {}).cands, ri = (parseInt(String(c.id).replace(/^c/, ''), 10) || 0) - 1, rr = real && real[ri];
+  const same = !rr || nameKey(field === 'role' ? c.name : c.mate) === nameKey(rr[field === 'role' ? 0 : 2]);
+  if (v && same) return v;
   if (field === 'role') return prevOffice(c.name, curYear(d));
   if (field === 'mateRole') return prevOffice(c.mate, curYear(d));
   return '';
@@ -314,7 +317,8 @@ function infoboxHTML(page, ctx) {
   h += `<tr><th class="wlab">Turnout</th><td class="wdat">${H.e('data.turnout', d.turnout, {fmt:'pct', html:d.turnout ? esc(String(d.turnout).replace(/%$/, '')) + '%' : '', ph:'–'})}${d.turnoutSwing ? ` (${TRI(U.num(d.turnoutSwing) >= 0)} ${H.e('data.turnoutSwing', d.turnoutSwing, {fmt:'int', html:Math.abs(U.num(d.turnoutSwing)).toFixed(1)})} ${wl('pp', 'Percentage_point')})` : `<span class="ws-edit-only"> ${H.e('data.turnoutSwing', '', {ph:'± pp'})}</span>`}${TUNE('turn', 'Adjust turnout and third parties')}</td></tr>`;
   h += `<tr class="ws-edit-only"><th class="wlab"><i style="font-weight:normal">Total votes</i></th><td class="wdat">${H.e('data.totalVotes', d.totalVotes || '', {fmt:'int', ph:'all votes cast, for auto %'})}</td></tr>`;
   h += `<tr><td colspan="2" class="wfull"><table class="wpp"><tbody>${gs.map(grp).join('')}</tbody></table></td></tr>`;
-  h += `<tr class="ws-edit-only"><td colspan="2" class="wfull">${H.add('data.candidates', 'uscand', 'Candidate')}</td></tr>`;
+  const TPA = WS_US.thirdsFor ? WS_US.thirdsFor(d).filter(t => t.n) : [];
+  h += `<tr class="ws-edit-only"><td colspan="2" class="wfull"><div class="us-addrow">${H.add('data.candidates', 'uscand', 'Candidate')}${TPA.length ? `<button type="button" class="ws-add" data-us-addreal aria-haspopup="menu">+ Real candidate (${TPA.length})</button>` : ''}</div></td></tr>`;
   if (d.map.visible !== false) {
     const paint = WS.usMap.paint || '';
     h += `<tr class="ws-edit-only"><td colspan="2" class="wfull"><div class="usmap-tools"><label>Tap a state: <select data-usmap-paint><option value=""${paint ? '' : ' selected'}>Open its menu</option>${cs.map(c => `<option value="${esc(c.id)}"${paint === c.id ? ' selected' : ''}>Give to ${esc(WS.usMap.surname(c))}</option>`).join('')}<option value="-"${paint === '-' ? ' selected' : ''}>Mark undecided</option></select></label> <button type="button" class="ws-mini" data-usmap-reset>Reset to real result</button> <button type="button" class="ws-mini" data-toggle="data.map.visible">Hide map</button></div></td></tr>`;
@@ -702,6 +706,10 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-uspop]')) { e.preventDefault(); return WS.usImportPop(); }
 });
 document.addEventListener('change', e => { const s = e.target.closest('[data-usyear]'); if (s && s.value) WS.usSwitchYear(s.value); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-us-addreal]'); if (!b) return; e.preventDefault();
+  const u = ui(), d = u.page().data, tot = U.num(d.totalVotes) || 0, ctx = WS.ctx(u.profile());
+  const TH = (WS_US.thirdsFor(d) || []).filter(t => t.n).map(t => [t, Object.values(t.now || {}).reduce((a, x) => a + x, 0)]).sort((a, z) => z[1] - a[1]);
+  u.menuSheet('Add a candidate from this election', TH.map(([t, n]) => ['@add ' + t.n + '\n' + [ctx.pname(t.k) || t.p, tot ? (n / tot * 100).toFixed(2) + '% of the vote' : '', Object.keys(t.now || {}).length + ' states'].filter(Boolean).join(' · '), () => WS.usAddThird(t.id)]), b); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-usyear-step]'); if (b && b.dataset.usyearStep) { e.preventDefault(); WS.usSwitchYear(b.dataset.usyearStep); } });
 try { WS.usResCompact = localStorage.getItem('ws-usres-compact') === '1'; } catch (e) {}
 document.addEventListener('click', e => { const b = e.target.closest('[data-usr-compact]'); if (!b) return; e.preventDefault(); WS.usResCompact = !WS.usResCompact; try { localStorage.setItem('ws-usres-compact', WS.usResCompact ? '1' : '0'); } catch (er) {} WS.ui.rerender(); });
@@ -776,15 +784,30 @@ function partyAt(raw, year) {
   const before = parts.map(p => [p, rng(p)]).filter(([, r]) => r && r[0] <= y).sort((a, b) => b[1][0] - a[1][0])[0];
   return usPartyKey(before ? before[0] : parts.find(p => usPartyKey(p)) || parts[0]);
 }
-const shortOffice = t => U.text(t).replace(/^United States Senator/i, 'U.S. Senator').replace(/^Member of the United States House of Representatives/i, 'U.S. Representative').replace(/^Member of the U\.S\. House of Representatives/i, 'U.S. Representative').replace(/\s+/g, ' ').trim();
+/* the line Wikipedia prints above a nominee: the most senior office held at the election, else "Former …" for the latest one left;
+   ordinals are kept only for presidents and vice presidents, as in Wikipedia's election infoboxes */
+const OFFRANK = [/^(\d+\w* )?President of the United States/i, /^(\d+\w* )?Vice President of the United States/i, /Secretary of State/i, /Governor of/i, /Senator/i, /Speaker of the/i, /Secretary of|Attorney General of the United States|Chief Justice/i, /Representative|House of Representatives/i, /Ambassador|Minister to|Envoy/i, /Mayor of/i];
+const officeTitle = o => { let t = U.text(o.t).replace(/\s+/g, ' ').trim(); const pres = /^(\d+\w* )?(Vice )?President of the United States/i.exec(t);
+  if (pres) return t.replace(/ of the United States$/i, '');
+  t = shortOffice(t.replace(/^\d+(st|nd|rd|th) /i, '') + (o.j && !stateIn(t) && /senator|representative|governor/i.test(t) ? ' from ' + U.text(o.j) : '')); return t; };
+function officeRole(prior, y) {
+  const rank = o => { const i = OFFRANK.findIndex(r => r.test(o.t)); return i < 0 ? 99 : i; }, by = (a, b) => rank(a) - rank(b) || b.st - a.st;
+  const held = prior.filter(o => !o.en || o.en >= y).sort(by); if (held[0] && rank(held[0]) < 99) return officeTitle(held[0]);
+  const left = prior.filter(o => o.en && o.en < y).sort((a, b) => b.en - a.en || rank(a) - rank(b)), top = left.filter(o => rank(o) < 99).sort(by)[0];
+  if (held[0]) return officeTitle(held[0]);
+  const pick = left[0] && rank(left[0]) < 99 ? left[0] : top || left[0]; if (!pick) return '';
+  const t = officeTitle(pick); return /^(\d+\w* )?(Vice )?President$/i.test(t) ? t : 'Former ' + t;
+}
+const shortOffice = t => U.text(t).replace(/^United States (Ambassador|Secretary|Attorney)/i, 'U.S. $1').replace(/^United States Senator/i, 'U.S. Senator').replace(/^Member of the United States House of Representatives/i, 'U.S. Representative').replace(/^Member of the U\.S\. House of Representatives/i, 'U.S. Representative').replace(/\s+/g, ' ').trim();
 WS.usPerson = async (title, year) => {
   const ib = WS.wt.infobox(await WS.wiki.wikitext(title)); if (!ib) return {};
   const P = ib.params, y = parseInt(year, 10) || 9999, out = {};
   out.party = partyAt(P.party, y);
-  const offs = [];
-  ['', ...Array.from({length:12}, (_, i) => String(i + 1))].forEach(n => { const o = P['office' + n] || (n === '' ? P.office : ''); if (!o) return; const st = parseInt((WS.wt.clean(P['term_start' + n] || '').match(/\b(1[789]\d\d|20\d\d)\b/) || [])[0], 10); offs.push({t:WS.wt.clean(o), st:st || null, j:WS.wt.clean(P['state' + n] || P['jurisdiction' + n] || P['constituency' + n] || P['district' + n] || '')}); });
+  const offs = [], yr = v => parseInt((WS.wt.clean(v || '').match(/\b(1[789]\d\d|20\d\d)\b/) || [])[0], 10) || null;
+  ['', ...Array.from({length:12}, (_, i) => String(i + 1))].forEach(n => { const o = P['office' + n] || (n === '' ? P.office : ''); if (!o) return; const en = P['term_end' + n];
+    offs.push({t:WS.wt.clean(o), st:yr(P['term_start' + n]), en:en && !/present|incumbent/i.test(WS.wt.clean(en)) ? yr(en) : null, j:WS.wt.clean(P['state' + n] || P['jurisdiction' + n] || P['constituency' + n] || P['district' + n] || '')}); });
   const prior = offs.filter(o => o.st && o.st < y).sort((a, b) => b.st - a.st);
-  if (prior[0]) out.role = shortOffice(prior[0].t + (prior[0].j && !stateIn(prior[0].t) && /senator|representative|governor/i.test(prior[0].t) ? ' from ' + U.text(prior[0].j) : ''));
+  out.role = officeRole(prior, y);
   for (const o of prior.concat(offs)) { const k = stateIn(o.t) || stateIn(o.j); if (k) { out.code = k; break; } }
   if (!out.code) out.code = stateIn(WS.wt.clean(P.state || '')) || stateIn(WS.wt.clean(P.residence || '')) || stateIn(WS.wt.clean(P.birth_place || ''));
   if (out.code) out.home = (WS_US.states[out.code] || {}).name || '';
@@ -885,4 +908,43 @@ WS.usCandMenu = (path, anchor) => {
   acts.push(['@trash Remove candidate', () => { const id = c.id; u.commit(p => { const L = U.get(p, arr); L.splice(idx, 1); Object.values(p.data.map.states || {}).forEach(s => { if (s.w === id) s.w = ''; (s.dist || []).forEach(z => { if (z.w === id) z.w = ''; }); if (s.faithless && s.faithless.to === id) delete s.faithless; }); }); }, a.length < 2, true]);
   u.menuSheet(U.text(c.name) || 'Candidate', acts, anchor);
 };
+
+/* ---------------- a nominee or running mate typed in by hand: look up the italic line above the name ---------------- */
+const PLACEHOLDER = /^(new candidate|candidate|running mate|.*\bnominee)$/i;
+const realSeedFor = (d, i, mate) => { const e = (WS_US.elections || {})[curYear(d)], row = e && (e.cands || [])[i]; return row ? nameKey(row[mate ? 2 : 0]) : ''; };
+const ROLE_PENDING = new Set();
+async function autoRole(pageId, cid, mate) {
+  const u = ui(), key = pageId + cid + (mate ? 'm' : ''); if (ROLE_PENDING.has(key)) return; ROLE_PENDING.add(key);
+  try {
+    const pg0 = u.page(); if (!pg0 || pg0.id !== pageId) return;
+    const c0 = (pg0.data.candidates || []).find(c => c.id === cid); if (!c0) return;
+    const name = U.text(mate ? c0.mate : c0.name).trim(), yr = curYear(pg0.data); if (!name || PLACEHOLDER.test(name)) return;
+    let role = prevOffice(name, yr), L = {};
+    if (!role) { u.toast('Looking up ' + name + '…'); const lk = U.text((mate ? c0.mateLink : c0.link) || '').replace(/_/g, ' '); try { L = await WS.usPerson(lk && nameKey(lk.replace(/\s*\(.*\)$/, '')) === nameKey(name) ? lk : name, yr); } catch (e) {} role = L.role || ''; }
+    const pg = u.page(); if (!pg || pg.id !== pageId) return;
+    const c = (pg.data.candidates || []).find(x => x.id === cid); if (!c || U.text(mate ? c.mate : c.name).trim() !== name) return;   // renamed again meanwhile
+    u.commit(p => { const t = (p.data.candidates || []).find(x => x.id === cid); if (!t) return;
+      const lk = U.text((mate ? t.mateLink : t.link) || '').replace(/_/g, ' ').replace(/\s*\(.*\)$/, ''); if (lk && nameKey(lk) !== nameKey(name)) { if (mate) t.mateLink = name.replace(/ /g, '_'); else t.link = name.replace(/ /g, '_'); }
+      if (mate) { t.mateRole = role || ' '; if (L.home && !U.text(t.mateHome || '').trim()) t.mateHome = L.home; }
+      else { t.role = role || ' '; if (L.home && !U.text(t.home || '').trim()) { t.home = L.home; t.homeLink = ''; } } }, {noRender:false});
+    u.toast(role ? `${name}: ${role}` : `No earlier office found for ${name} — tap the line above the name to add one`);
+  } finally { ROLE_PENDING.delete(key); }
+}
+WS.usAutoRole = autoRole;
+const watchNames = () => {
+  const before = WS.beforeMutate, after = WS.afterMutate;
+  WS.beforeMutate = pg => ({inner:before ? before(pg) : null, snap:pg && pg.type === 'uspres' && pg.data ? {year:curYear(pg.data), c:(pg.data.candidates || []).map(c => [c.id, U.text(c.name || ''), U.text(c.mate || ''), c.role, c.mateRole])} : null});
+  WS.afterMutate = (pg, pre) => {
+    if (after) after(pg, pre && 'inner' in pre ? pre.inner : pre);
+    const S0 = pre && pre.snap; if (!S0 || pg.type !== 'uspres' || curYear(pg.data) !== S0.year) return;
+    const was = new Map(S0.c.map(r => [r[0], r]));
+    (pg.data.candidates || []).forEach((c, i) => { const w = was.get(c.id); if (!w) return;
+      [[false, U.text(c.name || ''), w[1], c.role, w[3]], [true, U.text(c.mate || ''), w[2], c.mateRole, w[4]]].forEach(([mate, now, old, r, rOld]) => {
+        if (!now.trim() || now === old || r !== rOld || PLACEHOLDER.test(now.trim())) return;   // a swap sets the role itself
+        if (realSeedFor(pg.data, i, mate) === nameKey(now) && (r == null || r === '')) return;   // the real nominee is back: the stored line already fits
+        setTimeout(() => autoRole(pg.id, c.id, mate), 0);
+      }); });
+  };
+};
+if (document.readyState === 'complete') watchNames(); else window.addEventListener('load', watchNames);
 })();
