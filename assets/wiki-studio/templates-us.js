@@ -272,6 +272,13 @@ R('uspres', {
 
 /* ---------------- map editing (Edit mode) ---------------- */
 const ui = () => WS.ui;
+const swapStateResult = (x, a, b) => {
+  const sw = o => { if (!o) return; const t = o[a]; if (o[b] !== undefined) o[a] = o[b]; else delete o[a]; if (t !== undefined) o[b] = t; else delete o[b]; };
+  const fw = z => { if (z.w === a) z.w = b; else if (z.w === b) z.w = a; };
+  fw(x); sw(x.votes); sw(x.alloc); (x.dist || []).forEach(z => { fw(z); sw(z.votes); });
+  if (x.faithless) { if (x.faithless.to === a) x.faithless.to = b; else if (x.faithless.to === b) x.faithless.to = a; }
+};
+const MATE_KEYS = ['mate', 'mateLink', 'matePty', 'mateHome', 'mateRole', 'mateImg', 'mateImgCap'];
 function stateMenu(k, anchor) {
   const u = ui(), pg = u.page(), d = pg.data, s = (d.map.states || {})[k]; if (!s) return;
   const nm = (WS_US.states[k] || {}).name || k, cs = d.candidates || [], base = `data.map.states.${k}`;
@@ -282,6 +289,11 @@ function stateMenu(k, anchor) {
     s.dist.forEach((x, i) => { const who = cs.find(c => c.id === x.w); acts.push([`${WS.usMap.distLabel(k, i)}: ${who ? U.text(who.name) : 'Undecided'} — change…`, () => distMenu(k, i, anchor)]); });
     acts.push(['Remove district split (winner takes all)', () => u.commit(p => { const x = U.get(p, base); delete x.split; delete x.dist; })]);
   } else acts.push(['Split by congressional district…', async () => { const v = await u.promptBox('District split', `Number of congressional districts in ${nm} (its other 2 electors go to the statewide winner)`, String(Math.max(1, (U.num(s.ev) || 3) - 2))); if (v == null) return; const n = Math.max(1, Math.min((U.num(s.ev) || 3) - 2, Math.round(U.num(v) || 1))); u.commit(p => { const x = U.get(p, base); x.split = true; x.dist = Array.from({length:n}, () => ({w:x.w})); }); }]);
+  if (cs.length >= 2) {
+    const by = c => U.num((s.votes || {})[c.id]) || 0, A = cs.find(c => c.id === s.w) || cs[0];
+    const B = cs.filter(c => c !== A).sort((x, y) => by(y) - by(x))[0];
+    acts.push([`⇄ Swap ${U.text(A.name).split(' ').pop()} ↔ ${U.text(B.name).split(' ').pop()} in ${nm}`, () => u.commit(p => swapStateResult(U.get(p, base), A.id, B.id))]);
+  }
   const f = s.faithless;
   acts.push([f && U.num(f.n) > 0 ? `Faithless electors (${f.n})…` : 'Faithless electors…', () => faithless(k, anchor)]);
   if (f && U.num(f.n) > 0) acts.push(['Clear faithless electors', () => u.commit(p => { delete U.get(p, base).faithless; })]);
@@ -586,6 +598,12 @@ WS.usCandMenu = (path, anchor) => {
   if (c.evOv) acts.push(['↺ Electoral votes from the map', () => u.setPath(path + '.evOv', '')]);
   if (c.carriedOv) acts.push(['↺ States carried from the map', () => u.setPath(path + '.carriedOv', '')]);
   if (c.role || c.mateRole || c.mateHome || c.matePty) acts.push(['↺ Reset roles, mate party & home state to defaults', () => u.commit(p => { const t = U.get(p, path); delete t.role; delete t.mateRole; delete t.mateHome; delete t.matePty; })]);
+  const others = a.filter((x, i) => i !== idx);
+  const pick = (title, fn) => () => u.menuSheet(title, others.map(o => [U.text(o.name), () => fn(o)]), anchor);
+  if (others.length) {
+    acts.push(['⇄ Swap running mate with…', pick('Swap running mate with', o => u.commit(p => { const L = U.get(p, arr), A = L[idx], B = L.find(z => z.id === o.id); [A, B].forEach(z => { if (!z.matePty) z.matePty = U.clone(PTY(z)); ['mateRole', 'mateHome'].forEach(f => { if (z[f] == null || z[f] === '') z[f] = roleSeed(p.data, z, f) || ''; }); }); MATE_KEYS.forEach(k => { const t = A[k]; if (B[k] !== undefined) A[k] = B[k]; else delete A[k]; if (t !== undefined) B[k] = t; else delete B[k]; }); }))]);
+    acts.push(['⇄ Swap states won with…', pick('Swap states won with', o => u.commit(p => { Object.values(p.data.map.states || {}).forEach(x => swapStateResult(x, c.id, o.id)); })) ]);
+  }
   acts.push(['← Move left', () => u.moveItem(arr, idx, idx - 1), idx === 0], ['→ Move right', () => u.moveItem(arr, idx, idx + 1), idx >= a.length - 1]);
   acts.push(['🗑 Remove candidate', () => { const id = c.id; u.commit(p => { const L = U.get(p, arr); L.splice(idx, 1); Object.values(p.data.map.states || {}).forEach(s => { if (s.w === id) s.w = ''; (s.dist || []).forEach(z => { if (z.w === id) z.w = ''; }); if (s.faithless && s.faithless.to === id) delete s.faithless; }); }); }, a.length < 2, true]);
   u.menuSheet(U.text(c.name) || 'Candidate', acts, anchor);
