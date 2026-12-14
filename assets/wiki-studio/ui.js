@@ -1109,6 +1109,15 @@ function polSearch(path, anchor) {
   R.addEventListener('click', e => { const li = e.target.closest('[data-ri]'); if (!li) return; fillPerson(path, roster[+li.dataset.ri]); closeLayer(); });
   Wl.addEventListener('click', async e => {
     const li = e.target.closest('[data-wt]'); if (!li) return; const t = li.dataset.wt; closeLayer(); toast('Fetching ' + t + '…');
+    if (S.page.type === 'pmlist' && S.profile.country === 'US' && WS.usPerson) {
+      const line = path.replace(/\.(pm|dep)$/, ''), isDep = /\.dep$/.test(path), L0 = U.get(S.page, line) || {}, yr = (String(L0.start || '').match(/\b(1[789]\d\d|20\d\d)\b/) || [])[0];
+      let L = {}; try { L = await WS.usPerson(t, yr); } catch (x) {}
+      const name = t.replace(/\s*\(.*\)$/, ''), all = WS.parties.all(S.profile);
+      commit(pg => { const p = U.get(pg, path), ln = U.get(pg, line); p.name = name; p.img = 'wp:' + t.replace(/ /g, '_'); if (L.code) p.state = L.code; if (L.life && 'life' in p) p.life = L.life; if (p.link != null) p.link = t.replace(/ /g, '_');
+        if (L.party && all[L.party]) { const k = isDep ? 'depParty' : 'party'; ln[k] = Object.assign({}, ln[k], {party:L.party, color:'', html:all[L.party].name}); } }, {mirror:path});
+      toast('Swapped in ' + name + (L.party && L.code ? '' : ' — check ' + [L.party ? '' : 'party', L.code ? '' : 'state'].filter(Boolean).join(' and ')));
+      return;
+    }
     const o = {name:t.replace(/\s*\(.*\)$/, ''), img:'wp:' + t.replace(/ /g, '_')};
     try {
       const ib = WS.wt.infobox(await WS.wiki.wikitext(t));

@@ -640,6 +640,39 @@ function syncSide() {
 /* candidate menu */
 
 /* ---------------- swap buttons: nominee, running mate, home states ---------------- */
+
+/* ---------------- look a person up on Wikipedia: party at a given year, home state, last office ---------------- */
+const STNAMES = () => Object.entries(WS_US.states).map(([k, v]) => [k, v.name]).filter(([k]) => k !== 'DC').sort((a, b) => b[1].length - a[1].length);
+const stateIn = t => { t = U.text(t || ''); for (const [k, n] of STNAMES()) if (new RegExp('\\b' + n.replace(/\./g, '\\.') + '\\b').test(t)) return k; return /Washington,? D\.?C\.?/.test(t) ? 'DC' : ''; };
+function usPartyKey(str) {
+  const all = WS.parties.all(ui().profile()), s = U.text(str || '').toLowerCase(); if (!s) return '';
+  const keys = Object.keys(all).sort((a, b) => (all[b].name || '').length - (all[a].name || '').length);
+  return keys.find(k => all[k].name && s.includes(all[k].name.toLowerCase())) || keys.find(k => all[k].full && s.includes(all[k].full.toLowerCase())) || (/independent/.test(s) ? 'ind' : '');
+}
+function partyAt(raw, year) {
+  const parts = WS.wt.clean(raw || '').split(/<br>|;/).map(x => U.text(x).trim()).filter(Boolean); if (!parts.length) return '';
+  const y = parseInt(year, 10) || 9999, rng = p => { const ys = (p.match(/\b(1[789]\d\d|20\d\d)\b/g) || []).map(Number); const pre = /\b(before|until|to)\b/i.test(p), post = /\b(after|since|from)\b/i.test(p), present = /present/i.test(p);
+    if (!ys.length) return null; if (pre && ys.length === 1) return [0, ys[0]]; if ((post || present) && ys.length === 1) return [ys[0], 9999]; return [ys[0], ys[1] || (present ? 9999 : ys[0])]; };
+  const hit = parts.find(p => { const r = rng(p); return r && y >= r[0] && y <= r[1]; }); if (hit) return usPartyKey(hit);
+  const before = parts.map(p => [p, rng(p)]).filter(([, r]) => r && r[0] <= y).sort((a, b) => b[1][0] - a[1][0])[0];
+  return usPartyKey(before ? before[0] : parts.find(p => usPartyKey(p)) || parts[0]);
+}
+const shortOffice = t => U.text(t).replace(/^United States Senator/i, 'U.S. Senator').replace(/^Member of the United States House of Representatives/i, 'U.S. Representative').replace(/^Member of the U\.S\. House of Representatives/i, 'U.S. Representative').replace(/\s+/g, ' ').trim();
+WS.usPerson = async (title, year) => {
+  const ib = WS.wt.infobox(await WS.wiki.wikitext(title)); if (!ib) return {};
+  const P = ib.params, y = parseInt(year, 10) || 9999, out = {};
+  out.party = partyAt(P.party, y);
+  const offs = [];
+  ['', ...Array.from({length:12}, (_, i) => String(i + 1))].forEach(n => { const o = P['office' + n] || (n === '' ? P.office : ''); if (!o) return; const st = parseInt((WS.wt.clean(P['term_start' + n] || '').match(/\b(1[789]\d\d|20\d\d)\b/) || [])[0], 10); offs.push({t:WS.wt.clean(o), st:st || null, j:WS.wt.clean(P['state' + n] || P['jurisdiction' + n] || P['constituency' + n] || P['district' + n] || '')}); });
+  const prior = offs.filter(o => o.st && o.st < y).sort((a, b) => b.st - a.st);
+  if (prior[0]) out.role = shortOffice(prior[0].t + (prior[0].j && !stateIn(prior[0].t) && /senator|representative|governor/i.test(prior[0].t) ? ' from ' + U.text(prior[0].j) : ''));
+  for (const o of prior.concat(offs)) { const k = stateIn(o.t) || stateIn(o.j); if (k) { out.code = k; break; } }
+  if (!out.code) out.code = stateIn(WS.wt.clean(P.state || '')) || stateIn(WS.wt.clean(P.residence || '')) || stateIn(WS.wt.clean(P.birth_place || ''));
+  if (out.code) out.home = (WS_US.states[out.code] || {}).name || '';
+  const by = (WS.wt.clean(P.birth_date || '').match(/\b(1[6789]\d\d|20\d\d)\b/) || [])[0], dy = (WS.wt.clean(P.death_date || '').match(/\b(1[6789]\d\d|20\d\d)\b/) || [])[0];
+  if (by) out.life = dy ? `${by}–${dy}` : `b. ${by}`;
+  return out;
+};
 let USROSTER = null;
 function usRoster() {
   if (USROSTER) return USROSTER;
@@ -684,10 +717,11 @@ WS.usSwap = (path, anchor) => {
   }, 220);
   const ctx0 = () => WS.ctx(u.profile());
   q.addEventListener('input', run); run(); setTimeout(() => { q.focus(); q.select(); }, 30);
-  const apply = (p0) => {
+  const apply = async (p0) => {
     u.closeLayer();
+    if (!p0.party || !p0.home || !prevOffice(p0.name, yr)) { u.toast('Looking up ' + p0.name + '…'); try { const L = await WS.usPerson(p0.title || p0.name, yr); p0 = Object.assign({}, p0, {party:p0.party || L.party, home:p0.home || L.home, role:L.role}); } catch (x) {} }
     u.commit(pp => {
-      const t = U.get(pp, cp), link = p0.name.replace(/ /g, '_'), role = prevOffice(p0.name, yr) || ' ';
+      const t = U.get(pp, cp), link = (p0.title || p0.name).replace(/ /g, '_'), role = prevOffice(p0.name, yr) || p0.role || ' ';
       if (mate) {
         t.mate = p0.name; t.mateLink = link; t.mateRole = role; t.mateHome = p0.home || ' ';
         if (p0.party) t.matePty = {party:p0.party, color:''};
@@ -696,10 +730,10 @@ WS.usSwap = (path, anchor) => {
         if (p0.party) t.pty = {party:p0.party, color:''};
       }
     });
-    u.toast('Swapped in ' + p0.name + (p0.party || p0.home ? '' : ' — check party and home state'));
+    u.toast('Swapped in ' + p0.name + (p0.party && p0.home ? '' : ' — check ' + [p0.party ? '' : 'party', p0.home ? '' : 'home state'].filter(Boolean).join(' and ')));
   };
   R.addEventListener('click', e => { const li = e.target.closest('[data-ri]'); if (li) apply(usRoster()[+li.dataset.ri]); });
-  W.addEventListener('click', e => { const li = e.target.closest('[data-wt]'); if (li) apply({name:li.dataset.wt.replace(/\s*\(.*\)$/, '')}); });
+  W.addEventListener('click', e => { const li = e.target.closest('[data-wt]'); if (li) apply({name:li.dataset.wt.replace(/\s*\(.*\)$/, ''), title:li.dataset.wt}); });
 };
 WS.usCandMenu = (path, anchor) => {
   const u = ui(), pg = u.page(), {arr, idx} = (p => { const k = p.lastIndexOf('.'); return {arr:p.slice(0, k), idx:+p.slice(k + 1)}; })(path);
