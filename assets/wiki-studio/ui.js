@@ -1668,7 +1668,7 @@ function wire() {
   $('#ws-newpage').onclick = () => { document.body.classList.remove('ws-drawer'); newPageDialog(); };
   $('#ws-profile-btn').onclick = e => profileMenu(e.currentTarget);
   $('#ws-undo').onclick = undo; $('#ws-redo').onclick = redo; $('#ws-t-undo').onclick = undo; $('#ws-t-redo').onclick = redo;
-  $('#ws-t-add').onclick = e => addMenu(e.currentTarget);
+  $('#ws-t-save').onclick = async e => { const b = e.currentTarget; b.disabled = true; try { await saveNow(); if (WS.cloud && WS.cloud.on && WS.cloud.on()) await WS.cloud.saveNow(); else toast('Saved on this device'); } finally { b.disabled = false; } };
   $('#ws-thumb-x').onclick = () => { const t = $('#ws-thumb'); t.classList.toggle('collapsed'); $('#ws-thumb-x').textContent = t.classList.contains('collapsed') ? '▴' : '▾'; };
   // pop-out side tab: opens from the right edge, closes after an action or a tap elsewhere
   { const tab = $('#ws-sidetab'), head = $('#ws-sidetab-h');

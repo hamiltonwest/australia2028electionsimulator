@@ -226,7 +226,7 @@ function ghDialog() {
     if (e.target.closest('[data-off]')) { const c = GH(); c.token = ''; LS.set(GH_KEY, c); setCloud(''); UI.toast('Disconnected — token removed from this browser'); UI.closeLayer(); }
   });
 }
-WS.cloud = {push:ghPush, dialog:ghDialog, fetch:ghFetch};
+WS.cloud = {push:ghPush, dialog:ghDialog, fetch:ghFetch, on:ghOn, saveNow:() => { ghDirty = false; clearTimeout(ghTimer); ghTimer = null; ghLastAt = Date.now(); return ghPush(true); }};
 
 /* save status: a small fixed label at the bottom of the screen */
 (function statusDock() {
