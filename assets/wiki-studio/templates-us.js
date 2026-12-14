@@ -280,7 +280,19 @@ WS.usGrid = (act, j, side) => {
   });
   if (act === 'focus') setTimeout(() => { const c = document.querySelector(`.usg-cell[data-usgcell="${j}"]`); if (c) c.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'}); }, 60);
 };
-document.addEventListener('click', e => { const b = e.target.closest('[data-usg]'); if (!b) return; e.preventDefault(); const [a, j, side] = b.dataset.usg.split('|'); WS.usGrid(a, j, side); });
+function confirmRemove(j) {
+  const u = ui(), d = u.page().data, g = d.grid || {cells:[null], at:0}, cd = +j === g.at ? d : g.cells[+j], t = U.text((cd && cd.title) || WS_US.electionTitle(curYear(cd || d)));
+  const b = u.modal('Delete election', `<div class="us-scen"><p>Delete <b>${esc(t)}</b> from this page? Its candidates, results, scenario and any edits will be removed.</p>
+    <label class="us-opt"><span><b>I understand this election and its edits will be deleted</b><small>You can still Undo straight afterwards</small></span><input type="checkbox" data-ok-tick></label>
+    <div class="us-scen-foot"><button type="button" class="ws-btn" data-cancel>Cancel</button><button type="button" class="ws-btn ws-danger" data-del disabled>Delete election</button></div></div>`, {small:true});
+  const del = b.querySelector('[data-del]');
+  b.addEventListener('change', e => { if (e.target.matches('[data-ok-tick]')) del.disabled = !e.target.checked; });
+  b.addEventListener('click', e => {
+    if (e.target.closest('[data-cancel]')) return u.closeLayer();
+    if (e.target.closest('[data-del]') && !del.disabled) { u.closeLayer(); WS.usGrid('rm', j); u.toast('Election deleted — Undo to restore'); }
+  });
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-usg]'); if (!b) return; e.preventDefault(); const [a, j, side] = b.dataset.usg.split('|'); if (a === 'rm') return confirmRemove(j); WS.usGrid(a, j, side); });
 document.addEventListener('toggle', e => { const t = e.target; if (t.matches && t.matches('details[data-usgres]')) { const j = +t.dataset.usgres; t.open ? usgOpen.add(j) : usgOpen.delete(j); } }, true);
 function carriedParts(c, T) { return {n:T.carried[c.id] || 0, x:(T.extras[c.id] || [])}; }
 function carriedText(c, T) { const p = carriedParts(c, T); return [String(p.n), ...p.x].join(' + '); }
