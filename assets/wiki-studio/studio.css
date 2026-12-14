@@ -1093,3 +1093,9 @@ body:has(#ws-thumb:not([hidden])) .ws-status{bottom:calc(64px + env(safe-area-in
 .us-var.open .us-var-l{display:block}
 .us-var-l li{margin:1px 0}
 .us-var .ws-add{margin-top:4px;font-size:12px;padding:2px 6px}
+
+/* per-candidate vote share sliders */
+.us-cand{border:1px solid #eaecf0;background:#f8f9fa;padding:6px 8px;margin:6px 0}
+.us-cand-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.us-cand-h i{width:6px;height:16px;display:inline-block}.us-cand-h b{font-weight:600}.us-cand-h .ws-note{margin-left:auto}
+.us-cand-mix{display:flex;align-items:center;gap:6px;font-size:12px;color:#54595d}.us-cand-mix input{flex:1;min-width:0}.us-cand-mix span{white-space:nowrap}
+.us-cand-mixv{font-size:11px}

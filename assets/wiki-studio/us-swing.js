@@ -129,6 +129,19 @@ function derive(d) {
       if (mv >= 0) ids.forEach(c => { V[c] = Math.max(0, V[c] - mv * V[c] / tot); });
       else { const back = -mv, extra = Math.max(0, back - room); ids.forEach(c => { V[c] += back * V[c] / tot; }); wk.T += extra; } };
     Object.values(W).forEach(wk => { shift(wk); (wk.dist || []).forEach(shift); }); } }
+  // 0c. per-candidate vote share: a candidate gains (or loses) d points of every state's vote, taken from two sources by a mix
+  const bigs = (d.candidates || []).slice().sort((a, z) => ((B.c[z.id] || {}).v || 0) - ((B.c[a.id] || {}).v || 0)).slice(0, 2).map(c => c.id);
+  if (bigs.length === 2) Object.entries(sw.cand || {}).forEach(([id, o]) => {
+    const dl = +(o && o.d) || 0; if (!dl || !(d.candidates || []).some(c => c.id === id)) return;
+    const big = bigs.includes(id), A = big ? bigs.find(x => x !== id) : bigs[0], Bs = big ? '*' : bigs[1], mix = o.mix == null ? (big ? .8 : .5) : +o.mix;
+    const apply = wk => { if (!wk || wk.V[id] == null) return; const V = wk.V, m = dl / 100 * wk.T;
+      const others = Object.keys(V).filter(x => x !== id && !bigs.includes(x));
+      const takeFrom = (src, amt) => { if (amt <= 0) return 0; if (src === '*') { const room = Math.max(0, wk.T - sum(V)), pool = others.reduce((a, x) => a + V[x], 0) + room; if (!pool) return 0; const a = Math.min(amt, pool); others.forEach(x => { V[x] -= a * V[x] / pool; }); return a; } if (V[src] == null) return 0; const a = Math.min(amt, V[src]); V[src] -= a; return a; };
+      const giveTo = (src, amt) => { if (src !== '*' && V[src] != null) V[src] += amt; };
+      if (m > 0) V[id] += takeFrom(A, m * mix) + takeFrom(Bs, m * (1 - mix));
+      else { const L = Math.min(-m, V[id]); V[id] -= L; giveTo(A, L * mix); giveTo(Bs, L * (1 - mix)); } };
+    Object.values(W).forEach(wk => { apply(wk); (wk.dist || []).forEach(apply); });
+  });
   // 1. national swing slider: candidate A gains s points from B, scaled by each state's elasticity
   const n = sw.nat || {};
   if (n.s && n.a && n.b && n.a !== n.b) Object.entries(W).forEach(([k, wk]) => {
@@ -271,7 +284,7 @@ function realThird(d) {
 /* ---------------- presets: searched on this election's own swing curve ---------------- */
 const PC = {};
 function presets(d) {
-  const key = JSON.stringify([curYear(d), d.sw.base.ids, d.sw.base.tv, d.sw.base.to, d.sw.turn || null, d.sw.third == null ? null : +d.sw.third, d.sw.base.c, Object.keys(d.sw.base.st).length]); if (PC[key]) return PC[key];
+  const key = JSON.stringify([curYear(d), d.sw.base.ids, d.sw.base.tv, d.sw.base.to, d.sw.turn || null, d.sw.third == null ? null : +d.sw.third, d.sw.cand || null, d.sw.base.c, Object.keys(d.sw.base.st).length]); if (PC[key]) return PC[key];
   const base = preview(d, sw => { sw.flips = {}; sw.nat.s = 0; }), T0 = WS.usMap.tally(base);
   const rank = base.candidates.slice().sort((x, y) => (T0.ev[y.id] || 0) - (T0.ev[x.id] || 0) || (num(y.votes) || 0) - (num(x.votes) || 0));
   const W = rank[0], R = rank[1]; if (!W || !R) return PC[key] = {list:[]};
@@ -323,6 +336,14 @@ function open() {
     <div class="us-scen-line"><select class="ws-in" data-a aria-label="Candidate gaining">${opt(sw.nat.a)}</select> gains from <select class="ws-in" data-b aria-label="Candidate losing">${opt(sw.nat.b)}</select></div>
     <input type="range" min="-20" max="20" step="0.1" value="${sw.nat.s || 0}" data-s aria-label="National swing in points" class="us-scen-range">
     <div class="us-scen-line"><span class="ws-note" data-sv>${(+sw.nat.s || 0) > 0 ? '+' : ''}${(+sw.nat.s || 0).toFixed(1)} pts of vote share</span><span class="us-scen-tgt">Target <input class="ws-in" data-target type="number" step="0.1" aria-label="Target national percentage for ${esc(nm(sw.nat.a))}" value="${esc(String((cs.find(c => c.id === sw.nat.a) || {}).pct || ''))}">% <button type="button" class="ws-mini" data-settarget>Set</button></span></div>
+    ${cs.length >= 2 ? (() => { const bigs = cs.slice().sort((a, z) => ((sw.base.c[z.id] || {}).v || 0) - ((sw.base.c[a.id] || {}).v || 0)).slice(0, 2).map(c => c.id);
+      let R = null; try { R = WS_US.buildElection(curYear(d)); } catch (e) {}
+      return `<h3>Candidates</h3>` + cs.map(c => { const o = (sw.cand || {})[c.id] || {}, big = bigs.includes(c.id), A = big ? bigs.find(x => x !== c.id) : bigs[0], Bn = big ? 'Third parties' : nm(bigs[1]), mix = o.mix == null ? (big ? .8 : .5) : +o.mix;
+        const r = R && (R.candidates || []).find(x => x.id === c.id), rp = r ? num(r.pct) : null, cur = num(c.pct) || 0;
+        return `<div class="us-cand" data-cand="${c.id}"><div class="us-cand-h"><i style="background:${esc(col(c))}"></i><b>${esc(U.text(c.name))}</b><span class="ws-note" data-cv>${cur.toFixed(1)}%${rp != null ? ` (real ${rp.toFixed(1)}%)` : ''}</span>${o.d ? '<button type="button" class="ws-mini" data-cand-reset aria-label="Reset">↺</button>' : ''}</div>
+        <input type="range" class="us-scen-range" data-cpct min="0" max="${Math.max(60, Math.ceil(cur + 15))}" step="0.1" value="${cur.toFixed(1)}" aria-label="${esc(U.text(c.name))} vote share">
+        <div class="us-cand-mix"><span>◀ ${esc(nm(A))}</span><input type="range" data-cmix min="0" max="100" step="5" value="${Math.round(mix * 100)}" aria-label="Where ${esc(U.text(c.name))}'s votes come from"><span>${esc(Bn)} ▶</span></div>
+        <div class="ws-note us-cand-mixv" data-mv>Takes ${Math.round(mix * 100)}% from ${esc(nm(A))}, ${100 - Math.round(mix * 100)}% from ${esc(Bn)}</div></div>`; }).join(''); })() : ''}
     <h3>Turnout</h3>
     ${(() => { const bto = num(sw.base.to), f = +(sw.turn && sw.turn.f) || 1, realTo = (() => { try { return num(WS_US.buildElection(curYear(d)).turnout); } catch (e) { return null; } })(); return `<input type="range" class="us-scen-range" data-turn min="${bto ? Math.max(10, Math.round(bto * 0.5)) : 50}" max="${bto ? Math.min(98, Math.round(bto * 1.5)) : 150}" step="0.5" value="${bto ? (bto * f).toFixed(1) : Math.round(f * 100)}" aria-label="Turnout">
     <div class="us-scen-line"><span class="ws-note" data-tv>${bto ? `Turnout ${(bto * f).toFixed(1)}%${realTo != null ? ` (real ${realTo}%)` : ''}` : `Votes cast ${Math.round(f * 100)}% of real`}</span>${bto && realTo != null && Math.abs(bto * f - realTo) > 0.05 ? `<button type="button" class="ws-mini" data-turn-real="${realTo}">↺ Reset to real</button>` : ''}<span>New voters lean <select class="ws-in" data-lean aria-label="New voters lean to"><option value="">Evenly</option>${opt((sw.turn || {}).lean || 'x')}</select></span></div>`; })()}
@@ -356,7 +377,14 @@ function open() {
     for (let k = 0; k < 4; k++) { const p = preview(d, w => { w.third = Math.max(0, t); }), got = (p.candidates || []).reduce((a, c) => a - (num(c.pct) || 0), 100); if (Math.abs(got - want) < 0.03) break; t += want - got; }
     return Math.abs(t - o0) < 0.02 ? null : Math.max(0, t); };
   const turnF = v => { const bto = num(u.page().data.sw.base.to); return bto ? v / bto : v / 100; };
+  const candDelta = (id, want) => { const d = u.page().data, o = (d.sw.cand || {})[id] || {}; let dl = +o.d || 0; const now = num((d.candidates.find(c => c.id === id) || {}).pct) || 0; dl += want - now;
+    for (let k = 0; k < 5; k++) { const p = preview(d, w => { w.cand = Object.assign({}, w.cand, {[id]:Object.assign({}, o, {d:dl})}); }), got = num((p.candidates.find(c => c.id === id) || {}).pct) || 0; if (Math.abs(got - want) < 0.03) break; dl += want - got; }
+    return Math.round(dl * 1000) / 1000; };
   body.addEventListener('input', e => {
+    if (e.target.matches('[data-cmix]')) { const box = e.target.closest('[data-cand]'), v = +e.target.value, sp = box.querySelectorAll('.us-cand-mix span'); box.querySelector('[data-mv]').textContent = `Takes ${v}% from ${sp[0].textContent.replace('◀ ', '')}, ${100 - v}% from ${sp[1].textContent.replace(' ▶', '')}`; return; }
+    if (e.target.matches('[data-cpct]')) { const id = e.target.closest('[data-cand]').dataset.cand, v = +e.target.value, d = u.page().data, dl = candDelta(id, v), p = preview(d, w => { w.cand = Object.assign({}, w.cand, {[id]:Object.assign({}, (w.cand || {})[id], {d:dl})}); }), T = WS.usMap.tally(p);
+      e.target.closest('[data-cand]').querySelector('[data-cv]').textContent = `${v.toFixed(1)}% — release to apply`;
+      body.querySelectorAll('.us-scen-sum tr').forEach((tr, i) => { const c = p.candidates[i - 1]; if (!c) return; tr.cells[2].textContent = (c.pct || '–') + '%'; tr.cells[3].innerHTML = `<b>${T.ev[c.id] || 0}</b>`; }); return; }
     if (e.target.matches('[data-third]')) { const v = +e.target.value, d = u.page().data, tg = thirdTarget(v), p = preview(d, sw => { sw.third = tg; }), T = WS.usMap.tally(p);
       body.querySelector('[data-thv]').textContent = `Third parties ${v.toFixed(1)}% — release to apply`;
       body.querySelectorAll('.us-scen-sum tr').forEach((tr, i) => { const c = p.candidates[i - 1]; if (!c) return; tr.cells[2].textContent = (c.pct || '–') + '%'; tr.cells[3].innerHTML = `<b>${T.ev[c.id] || 0}</b>`; }); return; }
@@ -374,6 +402,8 @@ function open() {
     if (t.matches('[data-s]')) return setSw(sw => { sw.nat.s = +t.value; sw.preset = ''; });
     if (t.matches('[data-turn]')) { const f = turnF(+t.value); return setSw(sw => { sw.turn = Object.assign({}, sw.turn, {f:Math.abs(f - 1) < 0.002 ? 1 : f}); }); }
     if (t.matches('[data-third]')) return setSw(sw => { sw.third = thirdTarget(+t.value); });
+    if (t.matches('[data-cpct]')) { const id = t.closest('[data-cand]').dataset.cand, dl = candDelta(id, +t.value); return setSw(sw => { sw.cand = Object.assign({}, sw.cand); sw.cand[id] = Object.assign({}, sw.cand[id], {d:dl}); }); }
+    if (t.matches('[data-cmix]')) { const id = t.closest('[data-cand]').dataset.cand, mx = +t.value / 100; return setSw(sw => { sw.cand = Object.assign({}, sw.cand); sw.cand[id] = Object.assign({}, sw.cand[id], {mix:mx}); }); }
     if (t.matches('[data-lean]')) return setSw(sw => { sw.turn = Object.assign({f:1}, sw.turn, {lean:t.value}); });
     if (t.matches('[data-a]')) return setSw(sw => { sw.nat.a = t.value; sw.preset = ''; });
     if (t.matches('[data-b]')) return setSw(sw => { sw.nat.b = t.value; sw.preset = ''; });
@@ -383,11 +413,12 @@ function open() {
     const pb = e.target.closest('[data-pre]');
     if (pb && pb.dataset.pre === 'real') { restoreReal(); u.toast('Real result restored — Undo to go back'); return; }
     if (pb && P) { const x = P.list.find(y => y.id === pb.dataset.pre); if (!x) return; setSw(sw => { sw.flips = {}; sw.lock = {}; sw.nat = {a:P.R.id, b:P.W.id, s:x.r.s}; sw.preset = x.id; }); u.toast(x.title + ' applied — Undo to go back'); return; }
+    const cr = e.target.closest('[data-cand-reset]'); if (cr) { const id = cr.closest('[data-cand]').dataset.cand; return setSw(sw => { sw.cand = Object.assign({}, sw.cand); delete sw.cand[id]; }); }
     const tu = e.target.closest('[data-turn-real]'); if (tu) { const bto = num(u.page().data.sw.base.to); if (bto) return setSw(sw => { sw.turn = Object.assign({}, sw.turn, {f:+tu.dataset.turnReal / bto}); }); }
     if (e.target.closest('[data-realall]')) { return u.confirmBox('Restore real result', 'Put this election back exactly as it really happened? Flips, sliders and any vote numbers you typed for this election are cleared. Candidates you swapped in stay.', 'Restore').then(ok => { if (!ok) return; restoreReal(); u.closeLayer(); u.toast('Real result restored — Undo to go back'); }); }
     const tr = e.target.closest('[data-third-real]'); if (tr) return setSw(sw => { sw.third = thirdTarget(+tr.dataset.thirdReal); });
     if (e.target.closest('[data-done]')) return u.closeLayer();
-    if (e.target.closest('[data-reset]')) return setSw(sw => { sw.flips = {}; sw.nat.s = 0; sw.lock = {}; sw.preset = ''; sw.turn = {f:1, lean:''}; sw.third = null; });
+    if (e.target.closest('[data-reset]')) return setSw(sw => { sw.flips = {}; sw.nat.s = 0; sw.lock = {}; sw.preset = ''; sw.turn = {f:1, lean:''}; sw.third = null; sw.cand = {}; });
     if (e.target.closest('[data-settarget]')) {
       const d = u.page().data, want = parseFloat(body.querySelector('[data-target]').value); if (isNaN(want)) return;
       const at = v => num((preview(d, sw => { sw.nat.s = v; }).candidates.find(c => c.id === d.sw.nat.a) || {}).pct);
