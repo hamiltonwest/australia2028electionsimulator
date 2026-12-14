@@ -41,7 +41,7 @@ R('pmlist', {
 WS.tplNew.uscand = () => ({id:'c' + U.uid(), name:'New candidate', link:'', pty:{party:'ind', color:''}, img:'', home:'', homeLink:'', mate:'', mateLink:'', votes:'', pct:''});
 const PTY = c => (c && c.pty) || {};
 /* the party's logo after its name (Wikipedia-style small round icon) */
-const pico = (ctx, k, col) => { const u = k && ctx.picon ? ctx.picon(k) : ''; if (!u) return ''; const P = ctx.party(k) || {}; return col && H.tintImg ? H.tintImg('usico', esc(u), P.color, col) : ` <img class="usico" src="${esc(u)}" alt="">`; };
+const pico = (ctx, k, col) => { const u = k && ctx.picon ? ctx.picon(k) : ''; if (!u) return ''; const P = ctx.party(k) || {}; return col && H.tintImg ? H.tintImg('usico', esc(u), P.iconColor || P.color, col) : ` <img class="usico" src="${esc(u)}" alt="">`; };
 const toPty = c => { if (c && !c.pty) { c.pty = {party:c.party || 'ind', color:c.color || ''}; delete c.party; delete c.color; } return c; };
 /* the map module reads candidate.party: give it a view with the party resolved */
 const mapView = d => Object.assign({}, d, {candidates:(d.candidates || []).map(c => Object.assign({}, c, {party:PTY(c).party, color:PTY(c).color}))});
