@@ -482,7 +482,7 @@ function colorPanel(btn) {
   const scope = S.page.type === 'uspres' ? 'this infobox' : 'this page';
   const cm = S.page.type === 'uspres' && /^data\.candidates\.(\d+)\./.exec(path), cpath = cm ? 'data.candidates.' + cm[1] : '', cand = cm ? U.get(S.page, cpath) : null;
   const autoName = hex => { try { const n = WS.usMap.colorName(WS.usMap.candColor(c, {party, color:hex})); return n.charAt(0).toUpperCase() + n.slice(1); } catch (e) { return ''; } };
-  const b = UI.modal('Colour', '', {small:true});
+  const b = UI.modal('Colour', '', {small:true, top:true});
   b.innerHTML = `<div class="ws-cpanel">
     <div class="ws-cp-top"><input type="color" data-c value="${esc(cur)}" aria-label="Colour"><input class="ws-in" data-hex value="${esc(cur.toUpperCase())}" maxlength="7" aria-label="Hex colour" spellcheck="false"></div>
     ${party ? `<label class="us-opt"><span><b>Apply to every ${esc(pname)} colour in ${scope}</b><small>Party cells, portrait bars and the map</small></span><input type="checkbox" data-all${LS.get(CP_KEY, true) ? ' checked' : ''}></label>` : ''}

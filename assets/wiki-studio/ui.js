@@ -399,11 +399,14 @@ function sheet(title, body, anchor, o = {}) {
   const f = b.querySelector('input:not([type=color]):not([type=checkbox]),select'); if (f && !U.isMobile()) setTimeout(() => f.focus(), 30);
   return b;
 }
+/* every "change …" / "swap …" picker opens the same way: a centred dialog on a computer, pinned to the top of the
+   screen on a phone (so the keyboard never covers the search box or the results) */
+function picker(title, body) { return modal(title, body, {top:true}); }
 function modal(title, body, o = {}) {
   closeLayer();
   const layer = $('#ws-layer');
   const scrim = el('div', {class:'ws-scrim on'}); if (!o.locked) scrim.addEventListener('click', closeLayer);
-  const p = el('div', {class:'ws-modal' + (o.small ? ' sm' : ''), role:'dialog', 'aria-modal':'true', 'aria-label':title});
+  const p = el('div', {class:'ws-modal' + (o.small ? ' sm' : '') + (o.top ? ' ws-modal-top' : ''), role:'dialog', 'aria-modal':'true', 'aria-label':title});
   p.innerHTML = `<div class="ws-pop-h"><span>${esc(title)}</span><button type="button" class="ws-x" aria-label="Close">✕</button></div>`;
   const b = el('div', {class:'ws-pop-b'}); typeof body === 'string' ? b.innerHTML = body : b.appendChild(body); p.appendChild(b);
   p.querySelector('.ws-x').addEventListener('click', closeLayer);
@@ -925,7 +928,7 @@ function allyPicker(P, i, last, anchor) {
   draw(); q.addEventListener('input', draw);
   list.addEventListener('click', e => { const li = e.target.closest('[data-k]'); if (!li) return; const k = li.dataset.k;
     commit(pg => { for (let n = i; n <= last; n++) { const pa = U.get(pg, `${P}.${n}.party`); if (!pa) continue; pa.allies = (pa.allies || []).filter(x => x !== k).concat(k); } }); closeLayer(); });
-  sheet('Allied party', wrap, anchor);
+  picker('Allied party', wrap);
 }
 function menuSheet(title, acts, anchor) {
   const ul = el('ul', {class:'ws-list'});
@@ -1031,7 +1034,7 @@ function partyPicker(path, anchor, o = {}) {
     list.addEventListener('click', e => { const li = e.target.closest('[data-k]'); if (!li) return; commit(pg => { const t = U.get(pg, path); const k = li.dataset.k, P = WS.parties.get(S.profile, k) || {}; t.party = k; t.color = ''; if ('partyName' in t) t.partyName = ''; if ('name' in t && !('pm' in t)) t.name = ''; if ('html' in t) t.html = `<a href="https://en.wikipedia.org/wiki/${P.article || encodeURIComponent((P.full || P.name || '').replace(/ /g, '_'))}">${esc(P.name || k)}</a>`; }, {mirror:path}); closeLayer(); });
     wrap.querySelector('[data-custom]').onclick = () => customParty(path);
   }
-  sheet(o.headerOnly ? (o.key === 'color' ? 'Colour' : 'Header colour') : 'Party & colour', wrap, anchor);
+  picker(o.headerOnly ? (o.key === 'color' ? 'Colour' : 'Header colour') : 'Party & colour', wrap);
 }
 const normHex = v => { const t = WS.util.text(v || '').trim(); if (/^#[0-9a-f]{6}$/i.test(t)) return t; if (/^#[0-9a-f]{3}$/i.test(t)) return '#' + t.slice(1).split('').map(x => x + x).join(''); return '#a2a9b1'; };
 function customParty(path) {
@@ -1051,7 +1054,7 @@ function flagPicker(path, anchor) {
   const sts = WS.statesFor();
   const w = el('div', {class:'ws-flags'}, Object.entries(sts).map(([k, s]) => `<button type="button" data-st="${k}"><img src="${esc(s.flag)}" alt="">${k}</button>`).join('') + `<button type="button" data-st=""><span style="font-size:20px;line-height:24px">∅</span>None</button>`);
   w.onclick = e => { const b = e.target.closest('[data-st]'); if (!b) return; setPath(path + '.state', b.dataset.st); closeLayer(); };
-  sheet('State flag', w, anchor);
+  picker('State flag', w);
 }
 
 /* =================== politician quick-search & swap =================== */
@@ -1077,7 +1080,7 @@ async function loadRoster() {
 }
 function partySwap(path0, anchor) {
   const path = path0.replace(/#party$/, ''), cur = (U.get(S.page, path) || {}).party;
-  const b = modal('Swap party', '<input class="ws-in" data-q placeholder="Search parties…" aria-label="Search parties"><ul class="ws-list" data-r></ul><button type="button" class="ws-btn" data-new style="margin-top:8px">+ Create a new party</button>');
+  const b = picker('Swap party', '<input class="ws-in" data-q placeholder="Search parties…" aria-label="Search parties"><ul class="ws-list" data-r></ul><button type="button" class="ws-btn" data-new style="margin-top:8px">+ Create a new party</button>');
   const q = $('[data-q]', b), R = $('[data-r]', b), all = WS.parties.all(S.profile), c = ctx();
   $('[data-new]', b).onclick = () => { closeLayer(); customParty(path); };
   const draw = () => { const s = q.value.trim().toLowerCase(); R.innerHTML = Object.keys(all).filter(k => !s || all[k].name.toLowerCase().includes(s) || (all[k].short || '').toLowerCase() === s).map(k => `<li tabindex="0" data-k="${esc(k)}"><span><i style="display:inline-block;width:1.3em;height:.9em;vertical-align:-1px;background:${esc(c.pcol(k))};border:1px solid #888"></i> ${k === cur ? '<b>' + esc(all[k].name) + '</b>' : esc(all[k].name)}</span></li>`).join('') || '<li class="ws-note">No match — use “Create a new party” below</li>'; };
@@ -1139,7 +1142,7 @@ function polSearch(path, anchor) {
     toast('Swapped in ' + name + (L.party && L.code ? '' : ' — check ' + [L.party ? '' : 'party', L.code ? '' : 'state'].filter(Boolean).join(' and ')));
   }
   w.querySelector('.ws-note').textContent = US ? 'Presidents, vice presidents and candidates' : 'Site roster';
-  sheet('Swap politician', w, anchor, {top:true});
+  picker('Swap politician', w);
 }
 function matchParty(name) {
   const s = U.text(name).toLowerCase(); if (!s) return '';
@@ -1192,7 +1195,7 @@ function imagePicker(path, ratio, q, shownRef) {
     <div class="ws-image-actions"><button type="button" class="ws-btn" data-back>← Back</button><button type="button" class="ws-btn" data-asis hidden>Use original</button><button type="button" class="ws-btn ws-primary" data-save>Use image</button></div>
   </div>
   <div data-current class="ws-current" hidden><span class="ws-note" role="status">Loading current image…</span><img hidden alt=""><button type="button" class="ws-btn" data-recrop hidden>Crop current image</button><button type="button" class="ws-btn" data-remove>Remove</button></div>`;
-  const b = modal(current ? 'Change image' : 'Add image', w);
+  const b = picker(current ? 'Change image' : 'Add image', w);
   const dialog = b.closest('.ws-modal');
   dialog.classList.add('ws-image-dialog');
   const currentRow = $('[data-current]',w), recrop = $('[data-recrop]',w);
@@ -1720,7 +1723,7 @@ async function boot() {
   saveEl().textContent = (await WS.store.persistent()) ? 'Saved' : 'Session only';
   const hm = location.hash.match(/edit/); if (hm) setMode('edit');
 }
-WS.ui = {page:() => S.page, profile:() => S.profile, goPage, modal, sheet, closeLayer, commit, setPath, menuSheet, promptBox, confirmBox, toast, partyPicker, moveItem};
+WS.ui = {picker, page:() => S.page, profile:() => S.profile, goPage, modal, sheet, closeLayer, commit, setPath, menuSheet, promptBox, confirmBox, toast, partyPicker, moveItem};
 boot().catch(e => { console.error(e); const b = $('#ws-boot'); if (b) b.textContent = 'Could not start: ' + e.message; });
 })();
 

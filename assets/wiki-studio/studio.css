@@ -1202,3 +1202,12 @@ body.ws-editing button.us-tune.ws-edit-only{display:inline-flex!important}
 .us-lean-row .ws-note{width:5.5em}
 .us-lean-chip{display:inline-block;padding:1px 6px;border:1px solid #c8ccd1;border-radius:2px;background:#f8f9fa;font-size:12px}
 .us-lean-adj{display:block;margin:6px 0 2px;font-size:13px}
+/* one placement for every change / swap / pick dialog: pinned to the top on phones and tablets (keyboard-safe), centred on computers */
+@media (max-width:999px){
+  #ws-layer .ws-modal.ws-modal-top{left:0;right:0;top:calc(var(--vvt,0px) + env(safe-area-inset-top) + 6px);bottom:auto;transform:none;width:100%;max-width:100%;margin:0 auto;
+    max-height:calc(var(--vvh,100vh) - 16px - env(safe-area-inset-top));border-radius:0 0 12px 12px;padding-bottom:0;animation:ws-drop .2s ease}
+  #ws-layer .ws-modal.ws-modal-top.sm{width:100%}
+}
+@media (min-width:768px) and (max-width:999px){#ws-layer .ws-modal.ws-modal-top{width:min(640px,100%);border-radius:0 0 8px 8px}}
+@keyframes ws-drop{from{transform:translateY(-24px);opacity:0}to{transform:none;opacity:1}}
+@media (min-width:1000px){#ws-layer .ws-modal.ws-modal-top:not(.sm):not(.ws-image-dialog){width:min(600px,calc(100vw - 16px))}}
