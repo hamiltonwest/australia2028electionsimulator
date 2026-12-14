@@ -198,7 +198,9 @@ function derive(d) {
       Object.entries(W).forEach(([j, wj]) => { nudge(wj, f, t, pts * H.e(j), 1); });
       sw.mom = {f, t, ev:net, pts}; });
   }
-  const natural = (k, wk) => { const r = B.st[k], L = leader(wk.V); return L !== r.lead ? L : r.w; };
+  // the state's winner: the base winner unless someone else now leads; only candidates still in the infobox can win
+  const live = new Set((d.candidates || []).map(c => c.id)), leadLive = V => { let b = null; Object.keys(V).forEach(c => { if (live.has(c) && (b == null || V[c] > V[b])) b = c; }); return b; };
+  const natural = (k, wk) => { const r = B.st[k], L = leadLive(wk.V); if (!live.has(r.w)) return L || ''; return L !== r.lead ? L : r.w; };
   // 2. user flips, in the order made
   const rip = {}, info = {}, warn = [];
   Object.keys(sw.flips || {}).forEach(key => {
@@ -226,7 +228,7 @@ function derive(d) {
     s.votes = Object.fromEntries(Object.keys(Object.assign({}, Object.fromEntries(r.keys.map(x => [x, 1])), wk.V)).filter(c => wk.V[c] != null).map(c => [c, String(Math.round(wk.V[c]))]));
     if (r.hasT) s.total = String(Math.round(wk.T));
     s.w = 'force' in wk ? wk.force : natural(k, wk);
-    if (Array.isArray(s.dist) && wk.dist) s.dist.forEach((x, i) => { const z = wk.dist[i], rz = r.dist[i]; if (!z || !rz) return; x.votes = Object.fromEntries(Object.keys(z.V).map(c => [c, String(Math.round(z.V[c]))])); x.w = 'force' in z ? z.force : (leader(z.V) !== rz.lead ? leader(z.V) : rz.w); });
+    if (Array.isArray(s.dist) && wk.dist) s.dist.forEach((x, i) => { const z = wk.dist[i], rz = r.dist[i]; if (!z || !rz) return; x.votes = Object.fromEntries(Object.keys(z.V).map(c => [c, String(Math.round(z.V[c]))])); x.w = 'force' in z ? z.force : (() => { const L = leadLive(z.V); return !live.has(rz.w) ? L || '' : L !== rz.lead ? L : rz.w; })(); });
   });
   // 4. national totals: real national figure + change in the state sums (keeps Wikipedia's numbers when nothing moved)
   const sB = {}, sN = {}; let TBs = 0, TNs = 0;

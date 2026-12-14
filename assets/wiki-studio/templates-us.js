@@ -276,7 +276,8 @@ function infoboxHTML(page, ctx) {
       const z = S.disputed && S.disputed[y] && S.disputed[y][i]; if (z) { if (!c.evOv) c.evOv = z.evOv; if (!c.carriedOv) c.carriedOv = z.carriedOv; if (c.evDisp == null) c.evDisp = z.evDisp; if (c.carDisp == null) c.carDisp = z.carDisp; } });
     d.infoSeeded = 1; }
   const order = cs.map((c, i) => i);
-  if (d.autoOrder !== false) order.sort((a, b) => (T.ev[cs[b].id] - T.ev[cs[a].id]) || a - b);
+  const pv = c => { const v = U.num(c.votes); if (v != null) return v; const p = U.num(c.pct); return p != null ? p * 1e7 : 0; };
+  if (d.autoOrder !== false) order.sort((a, b) => ((T.ev[cs[b].id] || 0) - (T.ev[cs[a].id] || 0)) || (pv(cs[b]) - pv(cs[a])) || a - b);
   const win = d.winner ? cs.findIndex(c => c.id === d.winner || U.text(c.name) === d.winner) : -1;
   if (win >= 0) { order.splice(order.indexOf(win), 1); order.unshift(win); }   // decided by the House: the winner leads the box
   const top = order[0], won = i => i === top && (win >= 0 || T.ev[cs[i].id] > 0);
@@ -466,7 +467,7 @@ WS.usOpts = () => {
     ${ck('data.showMateHome', d.showMateHome !== false, 'Running mate home state', 'Home state row with flag')}
     ${ck('data.showAlliance', !!d.showAlliance, 'Alliance row', 'Shown automatically once any candidate has an alliance')}
     <h3>Layout</h3>
-    ${ck('data.autoOrder', d.autoOrder !== false, 'Order candidates by electoral votes', 'Winner first, then by EV')}
+    ${ck('data.autoOrder', d.autoOrder !== false, 'Order candidates by electoral votes', 'Most electoral votes first; ties go to the popular vote')}
     ${ck('data.map.visible', (d.map || {}).visible !== false, 'Results map', 'Electoral College map and caption')}
     <h3>Contingent election</h3>
     <p class="ws-note">${contOf(d) ? 'This election has a contingent election section below the infobox.' : 'Add a House/Senate contingent election for when no one wins a majority.'}</p>
@@ -905,7 +906,12 @@ WS.usCandMenu = (path, anchor) => {
   if (c.role || c.mateRole || c.mateHome || c.matePty) acts.push(['@reset Reset roles, mate party & home state to defaults', () => u.commit(p => { const t = U.get(p, path); delete t.role; delete t.mateRole; delete t.mateHome; delete t.matePty; })]);
   acts.push([c.mateVarious ? 'Running mate: single person' : 'Running mate: Various (by state)', () => u.commit(p => { const t = U.get(p, path); if (t.mateVarious) { t.mateVarious = false; } else { t.mateVarious = true; if (!t.mates || !t.mates.length) t.mates = [{name:U.text(t.mate || ''), link:t.mateLink || '', states:''}, {name:'', states:''}]; } })]);
   acts.push(['@arrowL Move left', () => u.moveItem(arr, idx, idx - 1), idx === 0], ['@arrowR Move right', () => u.moveItem(arr, idx, idx + 1), idx >= a.length - 1]);
-  acts.push(['@trash Remove candidate', () => { const id = c.id; u.commit(p => { const L = U.get(p, arr); L.splice(idx, 1); Object.values(p.data.map.states || {}).forEach(s => { if (s.w === id) s.w = ''; (s.dist || []).forEach(z => { if (z.w === id) z.w = ''; }); if (s.faithless && s.faithless.to === id) delete s.faithless; }); }); }, a.length < 2, true]);
+  acts.push(['@trash Remove candidate', () => { const id = c.id; u.commit(p => { const L = U.get(p, arr); L.splice(idx, 1); const live = L.map(x => x.id);
+      // their votes leave with them (the state total stays, as other votes); a state they won goes to whoever now leads there
+      const lead = v => live.filter(x => U.num((v || {})[x]) != null).sort((a, z) => U.num(v[z]) - U.num(v[a]))[0] || '';
+      Object.values(p.data.map.states || {}).forEach(s => { if (s.votes && id in s.votes) { s.votes = Object.assign({}, s.votes); delete s.votes[id]; } if (s.w === id) s.w = lead(s.votes);
+        (s.dist || []).forEach(z => { if (z.votes && id in z.votes) { z.votes = Object.assign({}, z.votes); delete z.votes[id]; } if (z.w === id) z.w = lead(z.votes); }); if (s.faithless && s.faithless.to === id) delete s.faithless; });
+      if (p.data.sw && p.data.sw.cand) { p.data.sw.cand = Object.assign({}, p.data.sw.cand); delete p.data.sw.cand[id]; } }); }, a.length < 2, true]);
   u.menuSheet(U.text(c.name) || 'Candidate', acts, anchor);
 };
 
