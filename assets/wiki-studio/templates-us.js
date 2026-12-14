@@ -221,7 +221,7 @@ function presRender(page, ctx) {
       + Rw('Percentage', (c, cp, i) => B(won(i), pctCell(d, c, cp)));
   };
   const gs = []; for (let k = 0; k < order.length; k += 2) gs.push(order.slice(k, k + 2));
-  const yearPick = `<div class="usyear ws-edit-only"><label>Election year <select data-usyear>${YEARS().map(l => `<option value="${esc(l)}"${l === curYear(d) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label></div>`;
+  const yearPick = `<div class="usyear ws-edit-only"><label>Election year <select data-usyear>${YEARS().map(l => `<option value="${esc(l)}"${l === curYear(d) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label><span class="usyear-btns"><button type="button" class="ws-mini" data-usopts>⚙ Infobox options</button><button type="button" class="ws-mini" data-usscen>📊 Scenario &amp; swing</button></span></div>`;
   let h = yearPick + `<div class="ws-qf"><div class="seatbox"><table class="wpib wpib-us" data-export="infobox"><caption>${H.e('title', page.title)}</caption><tbody>`;
   h += `<tr><td colspan="2" class="wsub wflagrow"><img class="wflagtop" src="assets/img/us/flag.png" alt="" width="23" height="12"><hr></td></tr>`;
   h += `<tr><td colspan="2" class="wsub"><div class="wnav"><div>←&nbsp;${H.e('data.prev', d.prev, {ph:'prev'})}</div><div><b>${H.e('data.date', d.date, {ph:'date'})}</b></div><div>${H.e('data.next', d.next || '', {ph:'next'})}&nbsp;→</div></div></td></tr>`;
@@ -230,10 +230,10 @@ function presRender(page, ctx) {
   h += `<tr><th class="wlab">Turnout</th><td class="wdat">${H.e('data.turnout', d.turnout, {fmt:'pct', html:d.turnout ? esc(String(d.turnout).replace(/%$/, '')) + '%' : '', ph:'–'})}${d.turnoutSwing ? ` (${TRI(U.num(d.turnoutSwing) >= 0)} ${H.e('data.turnoutSwing', d.turnoutSwing, {fmt:'int', html:Math.abs(U.num(d.turnoutSwing)).toFixed(1)})} ${wl('pp', 'Percentage_point')})` : `<span class="ws-edit-only"> ${H.e('data.turnoutSwing', '', {ph:'± pp'})}</span>`}</td></tr>`;
   h += `<tr class="ws-edit-only"><th class="wlab"><i style="font-weight:normal">Total votes</i></th><td class="wdat">${H.e('data.totalVotes', d.totalVotes || '', {fmt:'int', ph:'all votes cast, for auto %'})}</td></tr>`;
   h += `<tr><td colspan="2" class="wfull"><table class="wpp"><tbody>${gs.map(grp).join('')}</tbody></table></td></tr>`;
-  h += `<tr class="ws-edit-only"><td colspan="2" class="wfull">${H.add('data.candidates', 'uscand', 'Candidate')}<details class="ws-opts"><summary>⚙ Infobox options</summary><label><input type="checkbox" data-set-bool="data.autoOrder"${d.autoOrder !== false ? ' checked' : ''}> Order candidates by electoral votes</label><label><input type="checkbox" data-set-bool="data.showAlliance"${d.showAlliance ? ' checked' : ''}> Alliance row</label>${contOf(d) ? '' : ' <button type="button" class="ws-mini" data-uscont="add">＋ Contingent election</button>'}<label><input type="checkbox" data-set-bool="data.showMateParty"${d.showMateParty !== false ? ' checked' : ''}> Running mate party</label><label><input type="checkbox" data-set-bool="data.showMateHome"${d.showMateHome !== false ? ' checked' : ''}> Running mate home state</label></details></td></tr>`;
+  h += `<tr class="ws-edit-only"><td colspan="2" class="wfull">${H.add('data.candidates', 'uscand', 'Candidate')}</td></tr>`;
   if (d.map.visible !== false) {
     const paint = WS.usMap.paint || '';
-    h += `<tr class="ws-edit-only"><td colspan="2" class="wfull"><div class="usmap-tools"><label>Tap a state: <select data-usmap-paint><option value=""${paint ? '' : ' selected'}>Open its menu</option>${cs.map(c => `<option value="${esc(c.id)}"${paint === c.id ? ' selected' : ''}>Give to ${esc(WS.usMap.surname(c))}</option>`).join('')}<option value="-"${paint === '-' ? ' selected' : ''}>Mark undecided</option></select></label> <button type="button" class="ws-mini" data-usscen>📊 Scenario &amp; swing</button> <button type="button" class="ws-mini" data-usmap-reset>Reset to real result</button> <button type="button" class="ws-mini" data-toggle="data.map.visible">Hide map</button></div></td></tr>`;
+    h += `<tr class="ws-edit-only"><td colspan="2" class="wfull"><div class="usmap-tools"><label>Tap a state: <select data-usmap-paint><option value=""${paint ? '' : ' selected'}>Open its menu</option>${cs.map(c => `<option value="${esc(c.id)}"${paint === c.id ? ' selected' : ''}>Give to ${esc(WS.usMap.surname(c))}</option>`).join('')}<option value="-"${paint === '-' ? ' selected' : ''}>Mark undecided</option></select></label> <button type="button" class="ws-mini" data-usmap-reset>Reset to real result</button> <button type="button" class="ws-mini" data-toggle="data.map.visible">Hide map</button></div></td></tr>`;
     h += `<tr><td colspan="2" class="wfull usmap-cell"><hr><div class="usmap-wrap" style="--usz:${WS.usMap.zoom || 1}">${WS.usMap.svg(ctx, mapView(d), {flips:WS.usMap.showFlips ? new Set(flipsOf(d).keys()) : null})}</div><div class="usmap-cap">${H.auto('data.mapCapOv', capAuto(ctx, d, T), d.mapCapOv, d.mapCapOv ? U.safeHTML(d.mapCapOv) : capAuto(ctx, d, T, 1))}</div></td></tr>`;
   } else h += `<tr class="ws-edit-only"><td colspan="2" class="wfull"><button type="button" class="ws-add" data-toggle="data.map.visible">+ Show Electoral College map</button></td></tr>`;
   const b = d.before || {}, a = d.after || {}, w = win >= 0 ? cs[win] : top != null && cs[top] && T.ev[cs[top].id] >= T.needed ? cs[top] : null;
@@ -314,6 +314,26 @@ document.addEventListener('click', e => {
   stateMenu(k, st);
 });
 document.addEventListener('change', e => { const s = e.target.closest('[data-usmap-paint]'); if (s) WS.usMap.paint = s.value; });
+/* infobox options dialog */
+WS.usOpts = () => {
+  const u = ui(), d = u.page().data, ck = (path, on, label, help) => `<label class="us-opt"><span><b>${label}</b>${help ? `<small>${help}</small>` : ''}</span><input type="checkbox" data-set-bool="${path}"${on ? ' checked' : ''}></label>`;
+  const b = u.modal('Infobox options', `<div class="us-scen">
+    <h3>Rows</h3>
+    ${ck('data.showMateParty', d.showMateParty !== false, 'Running mate party', 'Party row under each running mate')}
+    ${ck('data.showMateHome', d.showMateHome !== false, 'Running mate home state', 'Home state row with flag')}
+    ${ck('data.showAlliance', !!d.showAlliance, 'Alliance row', 'Shown automatically once any candidate has an alliance')}
+    <h3>Layout</h3>
+    ${ck('data.autoOrder', d.autoOrder !== false, 'Order candidates by electoral votes', 'Winner first, then by EV')}
+    ${ck('data.map.visible', (d.map || {}).visible !== false, 'Results map', 'Electoral College map and caption')}
+    <h3>Contingent election</h3>
+    <p class="ws-note">${contOf(d) ? 'This election has a contingent election section below the infobox.' : 'Add a House/Senate contingent election for when no one wins a majority.'}</p>
+    <div class="us-opt-btns">${contOf(d) ? '<button type="button" class="ws-btn" data-uscont="rm">Remove contingent election</button>' : '<button type="button" class="ws-btn" data-uscont="add">＋ Add contingent election</button>'}</div>
+    <h3>Results</h3>
+    <div class="us-opt-btns"><button type="button" class="ws-btn" data-usscen>📊 Scenario &amp; swing…</button></div>
+    <div class="us-scen-foot" style="justify-content:flex-end"><button type="button" class="ws-btn ws-primary" data-optdone>Done</button></div></div>`);
+  b.addEventListener('click', e => { if (e.target.closest('[data-optdone]') || e.target.closest('[data-uscont]')) setTimeout(() => u.closeLayer(), 0); });
+};
+document.addEventListener('click', e => { if (e.target.closest('[data-usopts]')) { e.preventDefault(); WS.usOpts(); } });
 
 
 /* ---------------- every election: year picker, results by state, Wikipedia import ---------------- */

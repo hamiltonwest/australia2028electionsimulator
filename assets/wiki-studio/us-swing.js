@@ -236,66 +236,103 @@ function tipping(p) {
   for (const x of list) { ev += x.ev; if (ev >= T.needed) return {L, C, k:x.k, need:x.need}; }
   return {L, C, none:true};
 }
+/* ---------------- presets: searched on this election's own swing curve ---------------- */
+const PC = {};
+function presets(d) {
+  const key = curYear(d) + '|' + d.sw.base.ids + '|' + d.sw.base.tv; if (PC[key]) return PC[key];
+  const base = preview(d, sw => { sw.flips = {}; sw.nat.s = 0; }), T0 = WS.usMap.tally(base);
+  const rank = base.candidates.slice().sort((x, y) => (T0.ev[y.id] || 0) - (T0.ev[x.id] || 0) || (num(y.votes) || 0) - (num(x.votes) || 0));
+  const W = rank[0], R = rank[1]; if (!W || !R) return PC[key] = {list:[]};
+  const memo = new Map();
+  const at = sv => { sv = Math.round(sv * 100) / 100; if (memo.has(sv)) return memo.get(sv); const p = preview(d, sw => { sw.flips = {}; sw.nat = {a:R.id, b:W.id, s:sv}; }), T = WS.usMap.tally(p);
+    const pc = id => { const c = p.candidates.find(x => x.id === id); return num(c.pct) != null ? num(c.pct) : (num(c.votes) || 0) / (num(p.totalVotes) || 1) * 100; };
+    const r = {s:sv, w:T.ev[W.id] || 0, r:T.ev[R.id] || 0, max:Math.max(...Object.values(T.ev)), need:T.needed, total:T.total, pw:pc(W.id), pr:pc(R.id), hasPv:num(W.votes) != null && num(R.votes) != null}; memo.set(sv, r); return r; };
+  const bis = (lo, hi, ok) => { if (!ok(at(hi))) return null; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (ok(at(m))) hi = m; else lo = m; } return Math.ceil(hi * 100) / 100; };
+  const scan = (lo, hi, ok, score) => { let best = null; for (let v = lo; v <= hi + 1e-9; v += 0.1) { const r = at(v); if (ok(r) && (!best || score(r) < score(best) || (score(r) === score(best) && Math.abs(r.s) < Math.abs(best.s)))) best = r; } return best; };
+  const r0 = at(0), list = [], add = (id, title, help, r) => { if (r) list.push({id, title, help, r}); };
+  add('real', 'Real result', 'Clear all flips and swings', r0);
+  const sf = bis(0, 25, x => x.r >= x.need); if (sf != null) add('flip', 'Closest realistic flip', `Smallest swing for ${last(R.name)} to win`, at(sf));
+  const sh = sf != null ? bis(-25, sf, x => x.w < x.need) : null;
+  const hold = sf != null ? (() => { let v = sf - 0.01; while (v > -1 && at(v).w < at(v).need) v -= 0.01; return at(v); })() : null; add('hold', 'Knife-edge hold', `${last(W.name)} wins by the narrowest margin`, hold && hold.w >= hold.need ? hold : null);
+  scan(-12, 12, () => true, () => 0); const closeLater = () => { let best = null; memo.forEach(x => { const g = Math.abs(x.w - x.r); if (!best || g < Math.abs(best.w - best.r) || (g === Math.abs(best.w - best.r) && Math.abs(x.s) < Math.abs(best.s))) best = x; }); return best; };
+  if (r0.hasPv) {
+    const tie = bis(-25, 25, x => x.pr >= x.pw); add('pvtie', 'Popular vote tie', 'Both candidates on the same national share', tie != null ? at(tie) : null);
+    add('split', 'Split decision', 'One wins the popular vote, the other the Electoral College', scan(-12, 12, x => x.max >= x.need && (x.pr > x.pw) !== (x.r > x.w) && x.w !== x.r, x => Math.abs(x.s)));
+    const mir = bis(-25, 25, x => x.pr - x.pw >= (r0.pw - r0.pr)); add('mirror', 'Mirror result', `${last(R.name)} wins by ${last(W.name)}'s real margin`, mir != null ? at(mir) : null);
+  }
+  const lw = bis(0, 25, x => at(-x.s).w >= 0.75 * x.total); add('lw', `${last(W.name)} landslide`, '75% of the Electoral College', lw != null ? at(-lw) : null);
+  const lr = bis(0, 25, x => x.r >= 0.75 * x.total); add('lr', `${last(R.name)} landslide`, '75% of the Electoral College', lr != null ? at(lr) : null);
+  if (rank.length > 2) add('cont', 'No majority', 'Goes to a contingent election in the House', scan(-12, 12, x => x.max < x.need, x => Math.abs(x.s)));
+  const cl = closeLater(); if (cl) list.splice(Math.min(3, list.length), 0, {id:'close', title:'Closest Electoral College', help:'Smallest electoral-vote gap', r:cl});
+  return PC[key] = {W, R, list:list.filter(x => x.id === 'real' || x.r.s !== 0)};
+}
+
+/* ---------------- scenario panel ---------------- */
 function open() {
   const u = WS.ui, pg = u.page();
   if (!usable(pg)) return u.toast('Open a US presidential election page first');
   if (!pg.data.sw) u.commit(() => {});
-  const b = u.modal('Scenario & swing', '<div data-body></div>'), body = b.querySelector('[data-body]');
+  const b = u.modal('Scenario & swing', '<div class="us-scen" data-body></div>'), body = b.querySelector('[data-body]');
+  let P = null;
   const draw = () => {
     const d = u.page().data, sw = d.sw, o = opts(d), cs = d.candidates || [], T = WS.usMap.tally(d), nm = id => last((cs.find(c => c.id === id) || {}).name);
-    const opt = sel => cs.map(c => `<option value="${c.id}"${c.id === sel ? ' selected' : ''}>${esc(U.text(c.name))}</option>`).join('');
+    const ctx = WS.ctx(u.profile()), col = c => ctx.pcol((c.pty || {}).party, (c.pty || {}).color);
+    const opt = sel => cs.map(c => `<option value="${c.id}"${c.id === sel ? ' selected' : ''}>${esc(last(c.name))}</option>`).join('');
     const tp = tipping(d), H = hist(curYear(d));
     const changed = Object.keys(sw.base.st).map(k => [k, vsReal(d, k)]).filter(x => x[1]);
-    const flips = Object.keys(sw.flips || {});
-    body.innerHTML = `<label class="ws-row"><input type="checkbox" data-on${sw.on !== false ? ' checked' : ''}> Recalculate votes when states flip</label>
-    <div class="us-scen-read" data-read>${cs.map(c => `<span><b>${esc(nm(c.id))}</b> ${esc(String(c.pct || '–'))}% · ${T.ev[c.id] || 0} EV</span>`).join('')}</div>
-    <p class="us-scen-h">National swing</p>
-    <div class="ws-row"><select class="ws-in" data-a aria-label="Candidate gaining">${opt(sw.nat.a)}</select><span>gains from</span><select class="ws-in" data-b aria-label="Candidate losing">${opt(sw.nat.b)}</select></div>
-    <input type="range" min="-20" max="20" step="0.1" value="${sw.nat.s || 0}" data-s aria-label="National swing in points" style="width:100%">
-    <div class="ws-note" data-sv>${(sw.nat.s || 0) > 0 ? '+' : ''}${(+sw.nat.s || 0).toFixed(1)} points (each state moves by its usual sensitivity)</div>
-    <div class="ws-row"><label>Target % for ${esc(nm(sw.nat.a))} <input class="ws-in" data-target type="number" step="0.1" style="width:6em" value="${esc(String((cs.find(c => c.id === sw.nat.a) || {}).pct || ''))}"></label><button type="button" class="ws-btn" data-settarget>Set</button></div>
-    <p class="us-scen-h">When you flip a state</p>
-    <div class="us-scen-grid">
-      <label>Win by (points)<input class="ws-in" type="number" min="0.1" max="20" step="0.1" data-o="margin" value="${o.margin}"></label>
-      <label>Linked states move<select class="ws-in" data-o="ripple">${[[0, 'Off'], [0.5, 'A little'], [1, 'Normal'], [1.5, 'A lot']].map(([v, t]) => `<option value="${v}"${+o.ripple === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
-      <label>Votes come from<select class="ws-in" data-o="third"><option value="major"${o.third === 'major' ? ' selected' : ''}>The state's leader</option><option value="prop"${o.third === 'prop' ? ' selected' : ''}>Everyone else, incl. third parties</option></select></label>
-      <label>Landslide build-up<select class="ws-in" data-o="momentum">${[[0, 'Off'], [0.5, 'Gentle'], [1, 'Historical'], [1.5, 'Strong']].map(([v, t]) => `<option value="${v}"${+o.momentum === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
-      <label>New voters (%)<input class="ws-in" type="number" min="0" max="80" step="5" data-o="turnout" value="${o.turnout}"></label>
-    </div>
-    ${sw.mom ? `<p class="ws-note">Landslide build-up: ${sw.mom.ev} flipped electoral votes add a ${(sw.mom.pts * 2).toFixed(1)}-point national swing to ${esc(nm(sw.mom.t))} across every state (about ${H.slope.toFixed(0)} points of margin per whole Electoral College that changes sides, from past elections).</p>` : ''}
-    <p class="us-scen-h">Path to victory</p>
-    <p class="ws-note">${!tp ? '' : tp.done ? 'Electoral College is tied or contested.' : tp.none ? `${esc(last(tp.C.name))} cannot reach a majority with a two-way swing.` : `${esc(last(tp.C.name))} needs about a <b>${(tp.need * 2).toFixed(1)}-point</b> national swing; tipping-point state: <b>${esc((WS_US.states[tp.k] || {}).name || tp.k)}</b>.`}</p>
-    <p class="us-scen-h">Changes from the real result (${changed.length})</p>
-    <ul class="us-scen-list">${changed.map(([k, t]) => `<li>${esc((WS_US.states[k] || {}).name || k)}${sw.flips && sw.flips[k] != null ? ' <b>flipped</b>' : ''}${(sw.warn || []).includes(k) ? ' <span title="Bigger swing than this state usually moves">⚠ unlikely</span>' : ''} <small>${esc(t.replace(/^ \(vs real: |\)$/g, ''))}</small></li>`).join('') || '<li class="ws-note">None yet — flip states on the map or move the slider.</li>'}</ul>
-    <p class="ws-note">Sensitivity and linked states come from ${H.pairs} pairs of elections around ${esc(curYear(d))}. Flipped states: ${flips.length}.</p>
-    <div class="ws-row" style="justify-content:space-between"><button type="button" class="ws-btn" data-reset>Reset scenario</button><button type="button" class="ws-btn ws-primary" data-done>Done</button></div>`;
+    const sel = o2 => o2.map(([v, t]) => `<option value="${v}"`).join('');
+    const pr = P ? P.list.map(x => `<button type="button" class="us-pre${x.id === sw.preset ? ' on' : ''}" data-pre="${x.id}"><b>${esc(x.title)}</b><small>${esc(x.help)}</small><span>${esc(last(P.W.name))} ${x.r.w} – ${x.r.r} ${esc(last(P.R.name))}${x.r.hasPv ? ` · ${x.r.pw.toFixed(1)}–${x.r.pr.toFixed(1)}%` : ''}</span></button>`).join('') : '<p class="ws-note">Working out presets…</p>';
+    body.innerHTML = `
+    <table class="wikitable us-scen-sum"><tr><th></th><th>Candidate</th><th>Popular vote</th><th>EV</th></tr>${cs.map(c => `<tr><td style="background:${esc(col(c))};width:6px;padding:0"></td><td>${esc(U.text(c.name))}</td><td>${esc(String(c.pct || '–'))}%</td><td><b>${T.ev[c.id] || 0}</b></td></tr>`).join('')}</table>
+    <h3>Presets</h3><div class="us-pres">${pr}</div>
+    <h3>National swing</h3>
+    <div class="us-scen-line"><select class="ws-in" data-a aria-label="Candidate gaining">${opt(sw.nat.a)}</select> gains from <select class="ws-in" data-b aria-label="Candidate losing">${opt(sw.nat.b)}</select></div>
+    <input type="range" min="-20" max="20" step="0.1" value="${sw.nat.s || 0}" data-s aria-label="National swing in points" class="us-scen-range">
+    <div class="us-scen-line"><span class="ws-note" data-sv>${(+sw.nat.s || 0) > 0 ? '+' : ''}${(+sw.nat.s || 0).toFixed(1)} pts of vote share</span><span class="us-scen-tgt">Target <input class="ws-in" data-target type="number" step="0.1" aria-label="Target national percentage for ${esc(nm(sw.nat.a))}" value="${esc(String((cs.find(c => c.id === sw.nat.a) || {}).pct || ''))}">% <button type="button" class="ws-mini" data-settarget>Set</button></span></div>
+    <h3>Outlook</h3>
+    <ul class="us-scen-out">${tp && !tp.done && !tp.none ? `<li>${esc(last(tp.C.name))} needs a <b>${(tp.need * 2).toFixed(1)}-point</b> swing in margin; tipping point <b>${esc((WS_US.states[tp.k] || {}).name || tp.k)}</b>.</li>` : tp && tp.none ? `<li>${esc(last(tp.C.name))} cannot reach a majority with a two-way swing.</li>` : ''}${sw.mom ? `<li>Landslide build-up: ${sw.mom.ev} flipped EV add a <b>${(sw.mom.pts * 2).toFixed(1)}-point</b> swing to ${esc(nm(sw.mom.t))}.</li>` : ''}<li>${Object.keys(sw.flips || {}).length} state${Object.keys(sw.flips || {}).length === 1 ? '' : 's'} flipped by hand${(sw.warn || []).length ? `, <b>${sw.warn.length}</b> unlikely` : ''}.</li></ul>
+    <details class="us-scen-d"${changed.length && changed.length <= 12 ? ' open' : ''}><summary>Changes from the real result (${changed.length})</summary>
+    ${changed.length ? `<table class="wikitable us-scen-tbl"><tr><th>State</th><th>Swing</th><th></th></tr>${changed.map(([k, t]) => `<tr><td>${esc((WS_US.states[k] || {}).name || k)}</td><td>${esc(t.replace(/^ \(vs real: |\)$/g, ''))}</td><td>${sw.flips && sw.flips[k] != null ? 'flipped' : ''}${(sw.warn || []).includes(k) ? ' ⚠' : ''}</td></tr>`).join('')}</table>` : '<p class="ws-note">None yet.</p>'}</details>
+    <details class="us-scen-d"><summary>Settings</summary>
+    <table class="us-scen-set">
+      <tr><th><label for="usx-on">Recalculate votes on flips</label></th><td><input type="checkbox" id="usx-on" data-on${sw.on !== false ? ' checked' : ''}></td></tr>
+      <tr><th>Flipped state wins by</th><td><input class="ws-in" type="number" min="0.1" max="20" step="0.1" data-o="margin" value="${o.margin}" aria-label="Winning margin in points"> pts</td></tr>
+      <tr><th>Linked states move</th><td><select class="ws-in" data-o="ripple">${[[0, 'Off'], [0.5, 'A little'], [1, 'Normal'], [1.5, 'A lot']].map(([v, t]) => `<option value="${v}"${+o.ripple === v ? ' selected' : ''}>${t}</option>`).join('')}</select></td></tr>
+      <tr><th>Landslide build-up</th><td><select class="ws-in" data-o="momentum">${[[0, 'Off'], [0.5, 'Gentle'], [1, 'Historical'], [1.5, 'Strong']].map(([v, t]) => `<option value="${v}"${+o.momentum === v ? ' selected' : ''}>${t}</option>`).join('')}</select></td></tr>
+      <tr><th>Votes come from</th><td><select class="ws-in" data-o="third"><option value="major"${o.third === 'major' ? ' selected' : ''}>State leader</option><option value="prop"${o.third === 'prop' ? ' selected' : ''}>All others</option></select></td></tr>
+      <tr><th>From new voters</th><td><input class="ws-in" type="number" min="0" max="80" step="5" data-o="turnout" value="${o.turnout}" aria-label="Share from new voters"> %</td></tr>
+    </table><p class="ws-note">State sensitivity, links and the build-up rate (${H.slope.toFixed(0)} pts of margin per Electoral College) come from ${H.pairs} pairs of elections around ${esc(curYear(d))}.</p></details>
+    <div class="us-scen-foot"><button type="button" class="ws-btn" data-reset>Reset scenario</button><button type="button" class="ws-btn ws-primary" data-done>Done</button></div>`;
   };
   const setSw = fn => { u.commit(p => { fn(p.data.sw); }); draw(); };
   draw();
+  setTimeout(() => { try { P = presets(u.page().data); } catch (e) { console.error(e); P = {list:[]}; } draw(); }, 30);
   body.addEventListener('input', e => {
     if (!e.target.matches('[data-s]')) return; const v = +e.target.value, d = u.page().data;
     const p = preview(d, sw => { sw.nat.s = v; }), T = WS.usMap.tally(p);
-    body.querySelector('[data-sv]').textContent = `${v > 0 ? '+' : ''}${v.toFixed(1)} points — release to apply`;
-    body.querySelector('[data-read]').innerHTML = p.candidates.map(c => `<span><b>${esc(last(c.name))}</b> ${esc(String(c.pct || '–'))}% · ${T.ev[c.id] || 0} EV</span>`).join('');
+    body.querySelector('[data-sv]').textContent = `${v > 0 ? '+' : ''}${v.toFixed(1)} pts — release to apply`;
+    body.querySelectorAll('.us-scen-sum tr').forEach((tr, i) => { const c = p.candidates[i - 1]; if (!c) return; tr.cells[2].textContent = (c.pct || '–') + '%'; tr.cells[3].innerHTML = `<b>${T.ev[c.id] || 0}</b>`; });
   });
   body.addEventListener('change', e => {
     const t = e.target;
     if (t.matches('[data-on]')) return setSw(sw => { if (t.checked) { sw.on = true; sw.reinit = 1; } else sw.on = false; });
-    if (t.matches('[data-s]')) return setSw(sw => { sw.nat.s = +t.value; });
-    if (t.matches('[data-a]')) return setSw(sw => { sw.nat.a = t.value; });
-    if (t.matches('[data-b]')) return setSw(sw => { sw.nat.b = t.value; });
+    if (t.matches('[data-s]')) return setSw(sw => { sw.nat.s = +t.value; sw.preset = ''; });
+    if (t.matches('[data-a]')) return setSw(sw => { sw.nat.a = t.value; sw.preset = ''; });
+    if (t.matches('[data-b]')) return setSw(sw => { sw.nat.b = t.value; sw.preset = ''; });
     if (t.matches('[data-o]')) { const k = t.dataset.o, v = k === 'third' ? t.value : Math.max(0, +t.value || 0); return setSw(sw => { sw.opts = Object.assign({}, DEF, sw.opts, {[k]:v}); }); }
   });
   body.addEventListener('click', e => {
+    const pb = e.target.closest('[data-pre]');
+    if (pb && P) { const x = P.list.find(y => y.id === pb.dataset.pre); if (!x) return; setSw(sw => { sw.flips = {}; sw.lock = {}; sw.nat = {a:P.R.id, b:P.W.id, s:x.r.s}; sw.preset = x.id; }); u.toast(x.title + ' applied — Undo to go back'); return; }
     if (e.target.closest('[data-done]')) return u.closeLayer();
-    if (e.target.closest('[data-reset]')) return setSw(sw => { sw.flips = {}; sw.nat.s = 0; sw.lock = {}; });
+    if (e.target.closest('[data-reset]')) return setSw(sw => { sw.flips = {}; sw.nat.s = 0; sw.lock = {}; sw.preset = ''; });
     if (e.target.closest('[data-settarget]')) {
       const d = u.page().data, want = parseFloat(body.querySelector('[data-target]').value); if (isNaN(want)) return;
-      const at = s => num((preview(d, sw => { sw.nat.s = s; }).candidates.find(c => c.id === d.sw.nat.a) || {}).pct);
+      const at = v => num((preview(d, sw => { sw.nat.s = v; }).candidates.find(c => c.id === d.sw.nat.a) || {}).pct);
       let lo = -20, hi = 20; if (at(lo) == null) return u.toast('No national percentage to aim for');
       for (let i = 0; i < 28; i++) { const m = (lo + hi) / 2; if (at(m) < want) lo = m; else hi = m; }
-      const s = Math.round((lo + hi) / 2 * 100) / 100; setSw(sw => { sw.nat.s = s; });
-      if (Math.abs(at(s) - want) > 0.2) u.toast('That target is outside what a ±20-point swing can reach');
+      const v = Math.round((lo + hi) / 2 * 100) / 100; setSw(sw => { sw.nat.s = v; sw.preset = ''; });
+      if (Math.abs(at(v) - want) > 0.2) u.toast('That target is outside what a ±20-point swing can reach');
     }
   });
 }
