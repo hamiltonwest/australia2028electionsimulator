@@ -461,3 +461,24 @@ test('alt history: electoral alliances render under the party and in the wikitex
   const src = require('fs').readFileSync(__dirname + '/templates-pm.js', 'utf8');
   assert.ok(/function alliesHtml/.test(src) && /function alliesWiki/.test(src));
 });
+
+test('United States: third-party results by state and state lean', () => {
+  const ctx = vm.createContext({window:{}, console});
+  ['us-data.js', 'us-elections.js', 'us-thirds.js'].forEach(f => vm.runInContext(read('assets/wiki-studio/' + f), ctx));
+  const US = ctx.window.WS_US;
+  // every listed third party has a known party, an ideology in range and votes only in real states
+  Object.entries(US.thirds).forEach(([l, L]) => L.forEach(t => {
+    assert.ok(US.parties[t.k], l + ' ' + t.k); assert.ok(t.i >= -1 && t.i <= 1, l + ' ' + t.n);
+    Object.keys(t.v).forEach(k => { assert.ok(US.states[k], l + ' ' + k); assert.ok(t.v[k] > 0); });
+  }));
+  const d = US.buildElection('2024'), th = US.thirdsFor(d);
+  assert.equal(th.map(t => t.n).join(), 'Jill Stein,Robert F. Kennedy Jr.,Chase Oliver');
+  assert.equal(th[0].v.PA, 34538);
+  const L = US.lean(d), ks = Object.keys(L).sort((a, b) => L[b] - L[a]);
+  assert.equal(ks[0], 'DC'); assert.equal(ks[ks.length - 1], 'WY'); assert.ok(Math.abs(L.PA) < 2);
+  // a third party added to the infobox is no longer listed separately
+  d.candidates.push({id:'c9', name:'Jill Stein', pty:{party:'grn'}});
+  assert.equal(US.thirdsFor(d).length, 2);
+  // states in the 1860 election: the Republican north is left of the nation
+  const L60 = US.lean(US.buildElection('1860')); assert.ok(L60.VT > 0 && L60.MS < 0);
+});

@@ -1186,3 +1186,18 @@ body:has(#ws-thumb:not([hidden])) .ws-status{bottom:calc(64px + env(safe-area-in
 body.ws-editing div.usr-tools.ws-edit-only,body.ws-editing div.usg-bar.ws-edit-only{display:flex!important}
 body.ws-editing button.us-tune.ws-edit-only{display:inline-flex!important}
 .usr-tools .ws-btn{font-size:13px;min-height:30px}
+/* state lean marker in the results table */
+.usr-lean{white-space:nowrap;font-size:90%;text-align:left!important}
+.usr-lm{position:relative;display:inline-block;width:38px;height:8px;margin-right:5px;vertical-align:0;border-radius:4px;background:linear-gradient(90deg,var(--ul,#36c),#eaecf0 50%,var(--ur,#d33))}
+.usr-lm i{position:absolute;top:-3px;width:3px;height:14px;margin-left:-1.5px;background:#202122;border-radius:1px;box-shadow:0 0 0 1px #fff}
+.usr-lv{font-variant-numeric:tabular-nums}
+.usr-third{font-weight:normal!important}
+.us-ideo{width:100%;font-size:13px;margin:4px 0 6px}
+.us-ideo td{vertical-align:middle}
+.us-ideo .us-sw{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.15)}
+.us-ideo-p{display:block;color:#54595d;font-size:11px}
+.us-ideo .ws-mini{padding:0 4px;min-height:24px;font-size:11px}
+.us-ideo-sel{font-size:12px;min-height:28px;max-width:11.5em}
+.us-lean-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:4px 0}
+.us-lean-row .ws-note{width:5.5em}
+.us-lean-chip{display:inline-block;padding:1px 6px;border:1px solid #c8ccd1;border-radius:2px;background:#f8f9fa;font-size:12px}
