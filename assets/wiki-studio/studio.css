@@ -922,3 +922,19 @@ body.ws-a11y-big .vbody,body.ws-a11y-big .ws-pop-b{line-height:1.65;letter-spaci
 body.ws-a11y-contrast #ws-app :focus-visible{outline:4px solid #000;box-shadow:0 0 0 7px #ffd33d}
 body.ws-a11y-contrast .ws-btn,body.ws-a11y-contrast .ws-mini,body.ws-a11y-contrast .ws-in{border:2px solid #202122}
 body.ws-a11y-contrast .ws-note{color:#202122}
+
+/* ---- election infobox: swap / row-menu buttons float beside the content instead of taking space ---- */
+body.ws-editing #ws-article .wpib-us [data-pol]{position:relative;display:inline-block;max-width:100%}
+body.ws-editing #ws-article .wpib-us [data-pol]>.ws-swap{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin:0 0 0 3px;width:26px;height:20px;border-radius:10px;opacity:.9;z-index:3}
+body.ws-editing #ws-article .wpib-us [data-pol]>.ws-swap svg{width:13px;height:13px}
+@media (pointer:coarse){body.ws-editing #ws-article .wpib-us [data-pol]>.ws-swap{width:30px;height:24px;border-radius:12px}}
+body.ws-editing #ws-article .wpib-us td.wpic{position:relative}
+body.ws-editing #ws-article .wpib-us td.wpic>.ws-menu{position:absolute;top:3px;right:3px;z-index:3;margin:0;min-height:0;min-width:0;width:26px;height:22px;padding:0;line-height:1;display:flex;align-items:center;justify-content:center;border-radius:11px;background:rgba(255,255,255,.88);border:1px solid #a2a9b1;font-size:15px}
+/* drag handle: dots centred in the blue box */
+.ws-handle{display:inline-flex;align-items:center;justify-content:center;letter-spacing:0;line-height:1;padding:0;width:22px;height:20px;box-sizing:border-box}
+.ws-handle-y{width:16px;height:24px}
+@media (pointer:coarse){.ws-handle{width:28px;height:26px;padding:0}.ws-handle-y{width:22px;height:30px}}
+body.ws-editing #ws-article .wpib-us [data-pol]>.ws-swap{left:100%;right:auto;top:50%;transform:translateY(-50%);margin:0 0 0 2px;width:22px;height:18px;border-radius:9px;background:rgba(242,246,255,.95)}
+body.ws-editing #ws-article .wpib-us [data-pol]>.ws-swap svg{width:12px;height:12px}
+body.ws-editing #ws-article .wpib-us td:last-child [data-pol]>.ws-swap{left:auto;right:100%;margin:0 2px 0 0}
+@media (pointer:coarse){body.ws-editing #ws-article .wpib-us [data-pol]>.ws-swap{width:26px;height:22px;border-radius:11px}}
