@@ -480,10 +480,13 @@ function colorPanel(btn) {
   const path = btn.dataset.colorpath, party = btn.dataset.colorparty || '', cur = btn.dataset.colorhex || '#888888', c = WS.ctx(S.profile);
   const pname = party ? c.pname(party) : '', def = party ? WS.parties.color(S.profile, party) : '';
   const scope = S.page.type === 'uspres' ? 'this infobox' : 'this page';
+  const cm = S.page.type === 'uspres' && /^data\.candidates\.(\d+)\./.exec(path), cpath = cm ? 'data.candidates.' + cm[1] : '', cand = cm ? U.get(S.page, cpath) : null;
+  const autoName = hex => { try { const n = WS.usMap.colorName(WS.usMap.candColor(c, {party, color:hex})); return n.charAt(0).toUpperCase() + n.slice(1); } catch (e) { return ''; } };
   const b = UI.modal('Colour', '', {small:true});
   b.innerHTML = `<div class="ws-cpanel">
     <div class="ws-cp-top"><input type="color" data-c value="${esc(cur)}" aria-label="Colour"><input class="ws-in" data-hex value="${esc(cur.toUpperCase())}" maxlength="7" aria-label="Hex colour" spellcheck="false"></div>
     ${party ? `<label class="us-opt"><span><b>Apply to every ${esc(pname)} colour in ${scope}</b><small>Party cells, portrait bars and the map</small></span><input type="checkbox" data-all${LS.get(CP_KEY, true) ? ' checked' : ''}></label>` : ''}
+    ${cand ? `<label class="us-opt" style="cursor:default"><span><b>Name in map caption</b><small>e.g. “Crimson denotes states won by…”. Leave blank for automatic.</small></span></label><input class="ws-in" data-cname value="${esc(U.text(cand.mapColorName || ''))}" placeholder="${esc(autoName(cur))}" aria-label="Colour name in map caption" style="width:100%;margin-bottom:8px">` : ''}
     ${def ? `<button type="button" class="ws-mini" data-def>↺ ${esc(pname)} default (${esc(String(def).toUpperCase())})</button>` : ''}
     <div class="ws-cp-h">Recent</div><div class="ws-cp-recent">${recentColors().map(h => `<button type="button" data-rc="${esc(h)}" title="${esc(h)}" style="background:${esc(h)}"></button>`).join('') || '<span class="ws-note">Colours you pick will appear here.</span>'}</div>
     <div class="us-scen-foot" style="justify-content:flex-end"><button type="button" class="ws-btn ws-primary" data-ok>Done</button></div></div>`;
@@ -491,6 +494,9 @@ function colorPanel(btn) {
   let last = cur;
   const set = U.debounce(h => { if (!/^#[0-9a-f]{6}$/i.test(h) || h.toLowerCase() === last.toLowerCase()) return; last = h; applyColor(path, h, party, all()); }, 160);
   ci.addEventListener('input', () => { hi.value = ci.value.toUpperCase(); set(ci.value); });
+  const cn = $('[data-cname]', b);
+  if (cn) { const setName = U.debounce(() => UI.commit(pg => { const t = U.get(pg, cpath); if (t) t.mapColorName = cn.value.trim(); }), 300); cn.addEventListener('input', setName);
+    const refresh = () => { if (!cn.value) cn.placeholder = autoName(ci.value); }; ci.addEventListener('input', refresh); hi.addEventListener('input', refresh); }
   hi.addEventListener('input', () => { let v = hi.value.trim(); if (!v.startsWith('#')) v = '#' + v; if (/^#[0-9a-f]{3}$/i.test(v)) v = '#' + v.slice(1).split('').map(x => x + x).join(''); if (/^#[0-9a-f]{6}$/i.test(v)) { ci.value = v; set(v); } });
   b.addEventListener('change', e => { if (e.target.matches('[data-all]')) { LS.set(CP_KEY, e.target.checked); if (e.target.checked && last.toLowerCase() !== cur.toLowerCase()) applyColor(path, last, party, true); } });
   b.addEventListener('click', e => {
