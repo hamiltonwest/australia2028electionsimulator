@@ -1010,3 +1010,9 @@ body.ws-editing .ws-pmt td.pm-party .pm-main .ws-menu{transform:translateX(15%)}
 @media (max-width:640px){.usy-l{display:none}.usy-s{display:inline}}
 body.ws-editing .seatbox>div.usyear.ws-edit-only{display:grid!important}
 .ws-cloud{font-size:12px;color:#54595d;margin-left:6px;white-space:nowrap}
+
+/* year box styled like the other two: visible label, invisible native select on top */
+.seatbox>.usyear label.usy-year{position:relative;color:#36c}
+.seatbox>.usyear label.usy-year select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;padding:0;border:0;font-size:16px}
+.usy-caret{font-size:10px;margin-left:1px}
+.seatbox>.usyear label.usy-year:focus-within{outline:2px solid #36c;outline-offset:1px}
