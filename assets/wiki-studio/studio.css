@@ -1084,3 +1084,12 @@ body:has(#ws-thumb:not([hidden])) .ws-status{bottom:calc(64px + env(safe-area-in
 .ws-modal .ws-image-picker input,.ws-modal .ws-image-picker textarea,.ws-modal:has(.ws-image-picker) input,.ws-modal:has(.ws-image-picker) textarea{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}
 .ws-image-picker img,.ws-image-picker canvas{-webkit-user-drag:none;user-drag:none}
 .ws-crop,.ws-crop canvas{touch-action:none}
+
+/* "Various [show]" running mates (Wikipedia collapsible list) */
+.us-var{display:inline-block;text-align:left;min-width:8em}
+.us-var-h{display:flex;justify-content:space-between;gap:8px;font-weight:inherit}
+.us-var-t{font-size:85%;font-weight:normal;white-space:nowrap}
+.us-var-l{display:none;margin:2px 0 0;padding:0;list-style:none;font-size:92%;line-height:1.35}
+.us-var.open .us-var-l{display:block}
+.us-var-l li{margin:1px 0}
+.us-var .ws-add{margin-top:4px;font-size:12px;padding:2px 6px}
