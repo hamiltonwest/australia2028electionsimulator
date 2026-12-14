@@ -71,7 +71,8 @@ const rec = (s) => { const V = vmap(s.votes); if (!Object.keys(V).length) return
 function snapBase(d) {
   const st = {}, c = {};
   Object.entries(d.map.states || {}).forEach(([k, s]) => { if (s.nv) return; const r = rec(s); if (!r) return; if (Array.isArray(s.dist)) r.dist = s.dist.map(x => rec(x)); st[k] = r; });
-  (d.candidates || []).forEach(x => { c[x.id] = {v:num(x.votes), p:num(x.pct), vs:x.votes, ps:x.pct}; });
+  let R = null; try { R = WS_US.buildElection(curYear(d)); } catch (e) {}
+  (d.candidates || []).forEach(x => { const r = R && (R.candidates || []).find(y => y.id === x.id); c[x.id] = {v:num(x.votes), p:num(x.pct), vs:x.votes, ps:x.pct, pub:!!(r && String(r.pct) === String(x.pct) && String(r.votes) === String(x.votes))}; });
   return {st, c, tv:d.totalVotes, to:d.turnout, ts:d.turnoutSwing, ids:(d.candidates || []).map(x => x.id).join(',')};
 }
 const sig = d => JSON.stringify(Object.keys(d.map.states || {}).sort().map(k => { const s = d.map.states[k]; return [k, s.votes || 0, s.total || 0, (s.dist || []).map(x => x.votes || 0)]; }));
@@ -181,7 +182,9 @@ function derive(d) {
     const b = B.c[c.id]; if (!b || (sw.lock || {})[c.id] || b.v == null) return;
     const nv = b.v + ((sN[c.id] || 0) - (sB[c.id] || 0));
     c.votes = nv === b.v ? b.vs : (/,/.test(String(b.vs)) ? Math.round(nv).toLocaleString('en-US') : String(Math.round(nv)));
-    if (b.p != null && TB) { const dec = ((String(b.ps).replace('%', '').split('.')[1]) || '').length || 1, np = b.p + 100 * (nv / TN - b.v / TB); c.pct = Math.abs(np - b.p) < 0.5 * Math.pow(10, -dec) ? b.ps : np.toFixed(dec); }
+    if (b.p != null && TN) { const dec = ((String(b.ps).replace('%', '').split('.')[1]) || '').length || 1, exact = 100 * nv / TN;
+      // keep the published figure only when nothing moved and it agrees with the votes; otherwise use votes ÷ total so the two rows always agree
+      const keep = nv === b.v && TN === TB && (b.pub || Math.abs(b.p - 100 * b.v / TB) < 0.06); c.pct = keep ? b.ps : exact.toFixed(dec); }
   });
   if (B.tv && TN !== TB) d.totalVotes = /,/.test(String(B.tv)) ? Math.round(TN).toLocaleString('en-US') : String(Math.round(TN)); else if (B.tv) d.totalVotes = B.tv;
   const bto = num(B.to);
