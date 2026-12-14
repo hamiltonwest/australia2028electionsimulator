@@ -8,7 +8,7 @@
 const WS = window.WS, U = WS.util, esc = U.esc;
 const num = v => { const n = U.num(v); return n == null || isNaN(n) ? null : n; };
 const curYear = d => d.year || '2024';
-const DEF = {margin:0.5, ripple:1, third:'major', turnout:0, momentum:1};
+const DEF = {margin:0.5, ripple:1, third:'major', turnout:0, momentum:1, ballot:5};
 const opts = d => Object.assign({}, DEF, (d.sw && d.sw.opts) || {});
 const last = n => U.text(n || '').trim().split(' ').pop();
 
@@ -167,13 +167,20 @@ function derive(d) {
     let bv = 0, bt = 0; Object.keys(W).forEach(k => { const r = B.st[k]; if (!r) return; bv += (r.V[id] || 0); bt += r.T; }); const natS = bt ? bv / bt : 0;
     const G = big ? null : norm((k, wk) => { const r = B.st[k], sh = natS && r ? (r.V[id] || 0) / (r.T || 1) / natS : 1; return dl >= 0 ? (natS ? .5 + .5 * sh : 1) * LF(ci, k) : sh; });
     const everywhere = !Object.values(W).some(wk => wk.V[id] != null);   // a candidate added by hand: on the ballot in every state, starting from zero
-    const apply = (wk, f) => { if (!wk) return; if (wk.V[id] == null) { if (!everywhere) return; wk.V[id] = 0; } const V = wk.V, m = dl / 100 * wk.T * (f == null ? 1 : f);
+    // ballot access: once a candidate's national share passes the threshold (Settings), they get on the ballot in the states
+    // that left them off, starting from the national share adjusted for how each state's lean suits them
+    const thr = +(opts(d).ballot || 0), target = natS * 100 + dl, joins = !big && !everywhere && thr > 0 && dl > 0 && target >= thr;
+    const GJ = joins ? norm(k => LF(ci, k)) : null;
+    const apply = (wk, f, k) => { if (!wk) return; let m;
+      if (wk.V[id] == null) { if (!everywhere && !joins) return; wk.V[id] = 0; m = everywhere ? dl / 100 * wk.T * (f == null ? 1 : f) : target / 100 * wk.T * (GJ[k] == null ? 1 : GJ[k]); }
+      else m = dl / 100 * wk.T * (f == null ? 1 : f);
+      const V = wk.V;
       const others = Object.keys(V).filter(x => x !== id && !bigs.includes(x));
       const takeFrom = (src, amt) => { if (amt <= 0) return 0; if (src === '*') { const room = Math.max(0, wk.T - sum(V)), pool = others.reduce((a, x) => a + V[x], 0) + room; if (!pool) return 0; const a = Math.min(amt, pool); others.forEach(x => { V[x] -= a * V[x] / pool; }); return a; } if (V[src] == null) return 0; const a = Math.min(amt, V[src]); V[src] -= a; return a; };
       const giveTo = (src, amt) => { if (src !== '*' && V[src] != null) V[src] += amt; };
       if (m > 0) { V[id] += takeFrom(A, m * mix); V[id] += takeFrom(Bs, m * (1 - mix)); }
       else { const L = Math.min(-m, V[id]); V[id] -= L; giveTo(A, L * mix); giveTo(Bs, L * (1 - mix)); } };
-    Object.entries(W).forEach(([k, wk]) => { const f = G ? G[k] : 1; apply(wk, f); (wk.dist || []).forEach(x => apply(x, f)); });
+    Object.entries(W).forEach(([k, wk]) => { const f = G ? G[k] : 1; apply(wk, f, k); (wk.dist || []).forEach(x => apply(x, f, k)); });
   });
   // 1. national swing slider: candidate A gains s points from B, scaled by each state's elasticity
   const n = sw.nat || {};
@@ -372,12 +379,17 @@ function open() {
     <div class="us-scen-line"><span class="ws-note" data-sv>${(+sw.nat.s || 0) > 0 ? '+' : ''}${(+sw.nat.s || 0).toFixed(1)} pts of vote share</span><span class="us-scen-tgt">Target <input class="ws-in" data-target type="number" step="0.1" aria-label="Target national percentage for ${esc(nm(sw.nat.a))}" value="${esc(String((cs.find(c => c.id === sw.nat.a) || {}).pct || ''))}">% <button type="button" class="ws-mini" data-settarget>Set</button></span></div>
     ${cs.length >= 2 ? (() => { const bigs = cs.slice().sort((a, z) => ((sw.base.c[z.id] || {}).v || 0) - ((sw.base.c[a.id] || {}).v || 0)).slice(0, 2).map(c => c.id);
       let R = null; try { R = WS_US.buildElection(curYear(d)); } catch (e) {}
+      const o2 = opts(d);
       return `<h3>Candidates</h3>` + cs.map(c => { const o = (sw.cand || {})[c.id] || {}, big = bigs.includes(c.id), A = big ? bigs.find(x => x !== c.id) : bigs[0], Bn = big ? 'Third parties' : nm(bigs[1]), mix = defMix(d, c.id, bigs, o);
         const r = R && (R.candidates || []).find(x => x.id === c.id), rp = r ? num(r.pct) : null, cur = num(c.pct) || 0;
         return `<div class="us-cand" data-cand="${c.id}"><div class="us-cand-h"><i style="background:${esc(col(c))}"></i><b>${esc(U.text(c.name))}</b><span class="ws-note" data-cv>${cur.toFixed(1)}%${rp != null ? ` (real ${rp.toFixed(1)}%)` : ''}</span>${o.d ? '<button type="button" class="ws-mini" data-cand-reset aria-label="Reset">↺</button>' : ''}</div>
         <input type="range" class="us-scen-range" data-cpct min="0" max="${Math.max(60, Math.ceil(cur + 15))}" step="0.1" value="${cur.toFixed(1)}" aria-label="${esc(U.text(c.name))} vote share">
         <div class="us-cand-mix"><span>◀ ${esc(nm(A))}</span><input type="range" data-cmix min="0" max="100" step="5" value="${Math.round(mix * 100)}" aria-label="Where ${esc(U.text(c.name))}'s votes come from"><span>${esc(Bn)} ▶</span></div>
-        <div class="ws-note us-cand-mixv" data-mv>Takes ${Math.round(mix * 100)}% from ${esc(nm(A))}, ${100 - Math.round(mix * 100)}% from ${esc(Bn)}</div></div>`; }).join(''); })() : ''}
+        <div class="ws-note us-cand-mixv" data-mv>Takes ${Math.round(mix * 100)}% from ${esc(nm(A))}, ${100 - Math.round(mix * 100)}% from ${esc(Bn)}</div>${(() => {
+          // ballot access: states the candidate was left off, and whether they have now qualified there
+          const BS = (sw.base && sw.base.st) || {}, onSome = Object.values(BS).some(b => b.V && b.V[c.id] != null); if (big || !onSome) return '';
+          const off = Object.keys(BS).filter(k => BS[k].V && BS[k].V[c.id] == null), joined = off.filter(k => +(((d.map.states[k] || {}).votes || {})[c.id] || 0) > 0), thr = +(o2.ballot || 0);
+          if (!off.length) return ''; return `<div class="ws-note us-cand-ballot">${joined.length ? `On the ballot everywhere: passed ${thr}% nationally, so added in ${joined.length} state${joined.length === 1 ? '' : 's'} (${esc(joined.slice(0, 8).join(', '))}${joined.length > 8 ? '…' : ''})` : thr ? `Not on the ballot in ${off.length} state${off.length === 1 ? '' : 's'} — added everywhere at ${thr}% nationally` : `Not on the ballot in ${off.length} state${off.length === 1 ? '' : 's'}`}</div>`; })()}</div>`; }).join(''); })() : ''}
     <h3>Turnout</h3>
     ${(() => { const bto = num(sw.base.to), f = +(sw.turn && sw.turn.f) || 1, realTo = (() => { try { return num(WS_US.buildElection(curYear(d)).turnout); } catch (e) { return null; } })(); return `<input type="range" class="us-scen-range" data-turn min="${bto ? Math.max(10, Math.round(bto * 0.5)) : 50}" max="${bto ? Math.min(98, Math.round(bto * 1.5)) : 150}" step="0.5" value="${bto ? (bto * f).toFixed(1) : Math.round(f * 100)}" aria-label="Turnout">
     <div class="us-scen-line"><span class="ws-note" data-tv>${bto ? `Turnout ${(bto * f).toFixed(1)}%${realTo != null ? ` (real ${realTo}%)` : ''}` : `Votes cast ${Math.round(f * 100)}% of real`}</span>${bto && realTo != null && Math.abs(bto * f - realTo) > 0.05 ? `<button type="button" class="ws-mini" data-turn-real="${realTo}">↺ Reset to real</button>` : ''}<span>New voters lean <select class="ws-in" data-lean aria-label="New voters lean to"><option value="">Evenly</option>${opt((sw.turn || {}).lean || 'x')}</select></span></div>`; })()}
@@ -409,6 +421,7 @@ function open() {
       <tr><th>Linked states move</th><td><select class="ws-in" data-o="ripple">${[[0, 'Off'], [0.5, 'A little'], [1, 'Normal'], [1.5, 'A lot']].map(([v, t]) => `<option value="${v}"${+o.ripple === v ? ' selected' : ''}>${t}</option>`).join('')}</select></td></tr>
       <tr><th>Landslide build-up</th><td><select class="ws-in" data-o="momentum">${[[0, 'Off'], [0.5, 'Gentle'], [1, 'Historical'], [1.5, 'Strong']].map(([v, t]) => `<option value="${v}"${+o.momentum === v ? ' selected' : ''}>${t}</option>`).join('')}</select></td></tr>
       <tr><th>Votes come from</th><td><select class="ws-in" data-o="third"><option value="major"${o.third === 'major' ? ' selected' : ''}>State leader</option><option value="prop"${o.third === 'prop' ? ' selected' : ''}>All others</option></select></td></tr>
+      <tr><th>Join every state's ballot at</th><td><select class="ws-in" data-o="ballot">${[[0, 'Never'], [1, '1% nationally'], [2.5, '2.5% nationally'], [5, '5% nationally'], [10, '10% nationally'], [15, '15% nationally']].map(([v, t]) => `<option value="${v}"${+(o.ballot == null ? 5 : o.ballot) === v ? ' selected' : ''}>${t}</option>`).join('')}</select></td></tr>
       <tr><th>From new voters</th><td><input class="ws-in" type="number" min="0" max="80" step="5" data-o="turnout" value="${o.turnout}" aria-label="Share from new voters"> %</td></tr>
     </table><p class="ws-note">State sensitivity, links and the build-up rate (${H.slope.toFixed(0)} pts of margin per Electoral College) come from ${H.pairs} pairs of elections around ${esc(curYear(d))}.</p></details>
     <div class="us-scen-foot"><span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="ws-btn" data-reset title="Clear flips and sliders">Reset scenario</button><button type="button" class="ws-btn" data-realall title="Put the election back exactly as it happened">Restore real result</button></span><button type="button" class="ws-btn ws-primary" data-done>Done</button></div>`;

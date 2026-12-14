@@ -1226,3 +1226,13 @@ body.ws-editing button.us-tune.ws-edit-only{display:inline-flex!important}
 .ulh-v{fill:none;stroke:#202122;stroke-width:2}.ulh-e{fill:none;stroke:#36c;stroke-width:1.2;stroke-dasharray:5 3}.ulh-s{fill:none;stroke:#b32424;stroke-width:1.2;stroke-dasharray:1.5 2.5}
 .ulh-cur{fill:#fff;stroke:#202122;stroke-width:2}.ulh-tag{font-weight:bold;fill:#72777d}
 .ulh-t{width:100%;font-size:13px}.ulh-wrap h3{margin:10px 0 4px}
+.us-cand-ballot{margin-top:2px;color:#14866d}
+/* phone menu drawer: always fill the full screen height, and keep its buttons inside it */
+@media (max-width:767.98px){
+  #ws-side.vside{top:0;bottom:0;height:100vh;height:100dvh;max-height:none;box-sizing:border-box}
+  #ws-side .vside-new{display:flex;width:calc(100% - 32px);margin:18px 16px 0}
+  #ws-side button[data-tools]{display:flex;width:calc(100% - 32px);margin:10px 16px 0;box-sizing:border-box}
+  #ws-side .vside-credits{margin:12px 16px 0;padding:6px 0;font-size:15px;gap:8px}
+  #ws-side .vside-credits .ws-i{width:18px;height:18px}
+}
+@media (max-width:767.98px){ #ws-side a.vside-credits{padding:6px 0;border-left:0} body.ws-drawer #ws-status{display:none} }
