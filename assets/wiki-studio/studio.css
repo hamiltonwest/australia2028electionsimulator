@@ -908,3 +908,17 @@ body.ws-editing .us-xl,body.ws-editing .pm-xl{display:none}
 .us-cbal caption{text-align:left;font-weight:bold;padding:2px 0}.us-cdate{font-weight:normal;color:#54595d}
 .us-cbal td{padding:2px 4px;border-top:1px solid #eaecf0}.us-cbal .us-cv,.us-cbal .us-cpc{text-align:right;white-space:nowrap}
 .us-cwin td{background:#f1f8ec}.us-ctot td{color:#54595d}.us-cnote{font-size:12px;color:#54595d;margin:6px 0 0}
+
+/* ---- extras: tools, shared parties, bulk edit, citations, accessibility ---- */
+.ws-ptable li{display:flex;gap:8px;align-items:center}.ws-ptable li[hidden]{display:none}.ws-ptable [data-name]{flex:1;min-width:0}.ws-ptable input[type=color]{width:34px;height:30px;padding:0;border:1px solid #a2a9b1;background:none}
+.ws-bulklist{max-height:34vh;overflow:auto;border:1px solid #c8ccd1;margin:8px 0}.ws-bl{display:block;padding:7px 9px;border-bottom:1px solid #eaecf0;font-size:14px}.ws-bl small{color:#54595d}
+.ws-sup,sup.ws-ref{font-size:.75em;line-height:0}.ws-reflist{margin:24px 0 8px;padding-top:6px;border-top:1px solid #c8ccd1;font-size:14px}.ws-reflist h2{font-size:1.3em;margin:.4em 0}.ws-reflist li{margin:4px 0;word-break:break-word}
+.ws-skip{position:fixed;left:8px;top:-60px;z-index:9999;background:#fff;color:#0645ad;padding:10px 14px;border:2px solid #36c;border-radius:4px;transition:top .15s}.ws-skip:focus{top:8px}
+#ws-app :focus-visible{outline:3px solid #36c;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+body.ws-a11y-still *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+body.ws-a11y-big button,body.ws-a11y-big .ws-btn,body.ws-a11y-big .ws-mini,body.ws-a11y-big select,body.ws-a11y-big .ws-in,body.ws-a11y-big .ws-list li,body.ws-a11y-big .vtab{min-height:44px;min-width:44px}
+body.ws-a11y-big .vbody,body.ws-a11y-big .ws-pop-b{line-height:1.65;letter-spacing:.01em}
+body.ws-a11y-contrast #ws-app :focus-visible{outline:4px solid #000;box-shadow:0 0 0 7px #ffd33d}
+body.ws-a11y-contrast .ws-btn,body.ws-a11y-contrast .ws-mini,body.ws-a11y-contrast .ws-in{border:2px solid #202122}
+body.ws-a11y-contrast .ws-note{color:#202122}
