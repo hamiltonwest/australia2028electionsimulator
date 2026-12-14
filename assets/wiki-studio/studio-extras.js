@@ -163,9 +163,20 @@ async function ghPush(manual) {
     LS.set('ws-gh-last', data.exported); setCloud('☁ ' + new Date().toLocaleTimeString('en-AU', {hour:'2-digit', minute:'2-digit'}), 'Saved to GitHub ' + new Date().toLocaleString('en-AU'));
     if (manual) UI.toast('Saved to GitHub');
   } catch (e) { setCloud('☁ save failed — tap to retry', e.message, true); if (manual) UI.toast('GitHub save failed: ' + e.message, 5000); }
-  finally { ghBusy = false; if (ghAgain) { ghAgain = false; ghPushSoon(); } }
+  finally { ghBusy = false; ghLastAt = Date.now(); if (ghAgain) { ghAgain = false; ghPushSoon(); } }
 }
-const ghPushSoon = U.debounce(() => ghPush(false), 8000);
+/* schedule: at most once per interval while editing, and always when you leave the page */
+let ghDirty = false, ghTimer = null, ghLastAt = 0;
+const ghEvery = () => { const g = GH(); if (g.auto === false) return -1; return g.every == null ? 5 : +g.every; };   // minutes; 0 = only on leave; -1 = manual
+const ghPushNow = () => { clearTimeout(ghTimer); ghTimer = null; if (!ghDirty) return; ghDirty = false; ghLastAt = Date.now(); ghPush(false); };
+function ghPushSoon() {
+  ghDirty = true; const ev = ghEvery(); if (ev <= 0 || ghTimer) return;
+  const wait = Math.max(8000, ghLastAt + ev * 60000 - Date.now());
+  ghTimer = setTimeout(ghPushNow, wait);
+}
+const ghLeave = () => { if (ghDirty && ghOn() && ghEvery() >= 0) ghPushNow(); };
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') ghLeave(); });
+window.addEventListener('pagehide', ghLeave);
 function setCloud(t, title, bad) { let n = $('#ws-cloud'); const sv = $('#ws-save'); if (!sv) return; if (!n) { n = el('span', {id:'ws-cloud', class:'ws-cloud'}); sv.after(n); } n.textContent = t; n.title = title || ''; n.classList.toggle('bad', !!bad); }
 async function ghFetch() { const g = GH(); return JSON.parse(await gh('GET', `/repos/${g.repo}/contents/${enc(g.path)}?ref=${encodeURIComponent(g.branch)}`, null, 'application/vnd.github.raw+json')); }
 async function ghRestore(j) {
@@ -180,7 +191,7 @@ async function ghRestore(j) {
 }
 let ghLoading = false;
 const baseSave = WS.profiles.save.bind(WS.profiles);
-WS.profiles.save = async p => { const r = await baseSave(p); if (ghOn() && GH().auto && !ghLoading) ghPushSoon(); return r; };
+WS.profiles.save = async p => { const r = await baseSave(p); if (ghOn() && !ghLoading) ghPushSoon(); return r; };
 setTimeout(async () => {
   if (!ghOn()) return; setCloud('☁ checking…');
   try {
@@ -194,17 +205,17 @@ setTimeout(async () => {
 function ghDialog() {
   const g = GH(), b = UI.modal('Save to GitHub', '');
   b.innerHTML = `<div class="us-scen">
-  <p>Every save is also committed to <code>${esc(g.path)}</code> on the <code>${esc(g.branch)}</code> branch of your repo, so you can open it on any device. That branch doesn't trigger site rebuilds.</p>
+  <p>Your work is committed to <code>${esc(g.path)}</code> on the <code>${esc(g.branch)}</code> branch of your repo, so you can open it on any device. That branch doesn't trigger site rebuilds.</p>
   <h3>1. Make a token</h3>
   <ol class="ws-note"><li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained token</a>.</li><li>Repository access: <b>Only select repositories</b> → this site's repo.</li><li>Permissions → Repository → <b>Contents: Read and write</b>.</li><li>Generate, copy, and paste it below.</li></ol>
   <h3>2. Connect</h3>
   <label class="us-opt" style="cursor:default"><span><b>Token</b><small>Kept only in this browser; sent only to GitHub</small></span></label><input class="ws-in" type="password" data-tok placeholder="github_pat_…" value="${g.token ? '••••••••' : ''}" autocomplete="off" style="width:100%">
   <details class="us-scen-d"><summary>Repo and file</summary><table class="us-scen-set"><tr><th>Repo</th><td><input class="ws-in" data-repo value="${esc(g.repo)}"></td></tr><tr><th>Branch</th><td><input class="ws-in" data-br value="${esc(g.branch)}"></td></tr><tr><th>File</th><td><input class="ws-in" data-path value="${esc(g.path)}"></td></tr></table></details>
-  <label class="us-opt"><span><b>Save automatically</b><small>A few seconds after each change</small></span><input type="checkbox" data-auto${g.auto ? ' checked' : ''}></label>
+  <label class="us-opt"><span><b>Save to GitHub</b><small>Always also saves when you leave or close the page</small></span><select class="ws-in" data-every style="width:auto">${[[1, 'Every minute'], [5, 'Every 5 minutes'], [15, 'Every 15 minutes'], [0, 'Only when I leave'], [-1, 'Manual only']].map(([v, t]) => `<option value="${v}"${v === (g.auto === false ? -1 : (g.every == null ? 5 : +g.every)) ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
   <p class="ws-note" data-st>${ghOn() ? 'Connected. Last GitHub save: ' + esc(LS.get('ws-gh-last', '') ? fmtTime(LS.get('ws-gh-last', '')) : 'none yet') : 'Not connected.'}</p>
   <div class="us-opt-btns"><button type="button" class="ws-btn ws-primary" data-go>${ghOn() ? 'Save now' : 'Connect and save'}</button>${ghOn() ? '<button type="button" class="ws-btn" data-load>Load from GitHub</button><button type="button" class="ws-btn ws-danger" data-off>Disconnect</button>' : ''}</div>
   <p class="ws-note">If the repo is public, the saved file is public too.</p></div>`;
-  const read = () => { const t = $('[data-tok]', b).value.trim(), cur = GH(); return Object.assign(cur, {token:t && !/^•+$/.test(t) ? t : cur.token, repo:$('[data-repo]', b).value.trim().replace(/^https:\/\/github.com\//, '').replace(/\/$/, ''), branch:$('[data-br]', b).value.trim() || 'studio-data', path:$('[data-path]', b).value.trim().replace(/^\//, '') || 'wiki-studio/backup.json', auto:$('[data-auto]', b).checked}); };
+  const read = () => { const t = $('[data-tok]', b).value.trim(), cur = GH(); return Object.assign(cur, {token:t && !/^•+$/.test(t) ? t : cur.token, repo:$('[data-repo]', b).value.trim().replace(/^https:\/\/github.com\//, '').replace(/\/$/, ''), branch:$('[data-br]', b).value.trim() || 'studio-data', path:$('[data-path]', b).value.trim().replace(/^\//, '') || 'wiki-studio/backup.json', auto:+$('[data-every]', b).value !== -1, every:Math.max(0, +$('[data-every]', b).value)}); };
   b.addEventListener('change', () => { if (ghOn()) LS.set(GH_KEY, read()); });
   b.addEventListener('click', async e => {
     const st = $('[data-st]', b);
