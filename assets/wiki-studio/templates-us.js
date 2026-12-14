@@ -227,7 +227,7 @@ function infoboxHTML(page, ctx) {
       + Rw('Electoral&nbsp;vote', (c, cp, i) => B(topEv(i), H.auto(cp + '.evOv', String(T.ev[c.id] || 0), c.evOv)) + dispNote(cp + '.evDisp', c.evDisp))
       + Rw('States&nbsp;carried', (c, cp, i) => B(topCar(i), H.auto(cp + '.carriedOv', carriedText(c, T), c.carriedOv, c.carriedOv ? U.safeHTML(c.carriedOv) : carriedHTML(c, T))) + dispNote(cp + '.carDisp', c.carDisp))
       + Rw('Popular&nbsp;vote', (c, cp, i) => B(topVt(i), H.e(cp + '.votes', c.votes, {fmt:'int', html:fmtInt(c.votes), ph:'–'})))
-      + Rw('Percentage', (c, cp, i) => B(topPc(i), pctCell(d, c, cp)));
+      + Rw('Percentage', (c, cp, i) => B(topPc(i), pctCell(d, c, cp)) + TUNE('cand|' + c.id, 'Adjust ' + U.text(c.name) + '\'s vote share'));
   };
   const gs = []; for (let k = 0; k < order.length; k += 2) gs.push(order.slice(k, k + 2));
   const yearPick = `<div class="usyear ws-edit-only"><label class="usy-cell usy-year">📅 <span class="usy-l">Year&nbsp;</span>${esc(curYear(d))} <span class="usy-caret">▾</span><select data-usyear aria-label="Election year">${YEARS().map(l => `<option value="${esc(l)}"${l === curYear(d) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label><button type="button" class="usy-cell" data-usopts aria-label="Infobox options">⚙ <span class="usy-l">Infobox options</span><span class="usy-s">Options</span></button><button type="button" class="usy-cell" data-usscen aria-label="Scenario and swing">📊 <span class="usy-l">Scenario &amp; swing</span><span class="usy-s">Scenario</span></button></div>`;
@@ -236,7 +236,7 @@ function infoboxHTML(page, ctx) {
   h += `<tr><td colspan="2" class="wsub"><div class="wnav"><div>←&nbsp;${H.e('data.prev', d.prev, {ph:'prev'})}</div><div><b>${H.e('data.date', d.date, {ph:'date'})}</b></div><div>${H.e('data.next', d.next || '', {ph:'next'})}&nbsp;→</div></div></td></tr>`;
   h += `<tr><th colspan="2" class="whdr"><hr>${H.auto('data.membersOv', `${T.total} members of the Electoral College`, d.membersOv, d.membersOv ? U.safeHTML(d.membersOv) : `${T.total} members of the ${wl('Electoral College', 'United_States_Electoral_College')}`)}<br>${H.auto('data.neededOv', `${T.needed} electoral votes needed to win`, d.neededOv)}</th></tr>`;
   if (d.polls || S_EDIT()) h += `<tr><td colspan="2" class="wfull">${H.e('data.polls', d.polls || '', {ph:'Opinion polls link'})}</td></tr>`;
-  h += `<tr><th class="wlab">Turnout</th><td class="wdat">${H.e('data.turnout', d.turnout, {fmt:'pct', html:d.turnout ? esc(String(d.turnout).replace(/%$/, '')) + '%' : '', ph:'–'})}${d.turnoutSwing ? ` (${TRI(U.num(d.turnoutSwing) >= 0)} ${H.e('data.turnoutSwing', d.turnoutSwing, {fmt:'int', html:Math.abs(U.num(d.turnoutSwing)).toFixed(1)})} ${wl('pp', 'Percentage_point')})` : `<span class="ws-edit-only"> ${H.e('data.turnoutSwing', '', {ph:'± pp'})}</span>`}</td></tr>`;
+  h += `<tr><th class="wlab">Turnout</th><td class="wdat">${H.e('data.turnout', d.turnout, {fmt:'pct', html:d.turnout ? esc(String(d.turnout).replace(/%$/, '')) + '%' : '', ph:'–'})}${d.turnoutSwing ? ` (${TRI(U.num(d.turnoutSwing) >= 0)} ${H.e('data.turnoutSwing', d.turnoutSwing, {fmt:'int', html:Math.abs(U.num(d.turnoutSwing)).toFixed(1)})} ${wl('pp', 'Percentage_point')})` : `<span class="ws-edit-only"> ${H.e('data.turnoutSwing', '', {ph:'± pp'})}</span>`}${TUNE('turn', 'Adjust turnout and third parties')}</td></tr>`;
   h += `<tr class="ws-edit-only"><th class="wlab"><i style="font-weight:normal">Total votes</i></th><td class="wdat">${H.e('data.totalVotes', d.totalVotes || '', {fmt:'int', ph:'all votes cast, for auto %'})}</td></tr>`;
   h += `<tr><td colspan="2" class="wfull"><table class="wpp"><tbody>${gs.map(grp).join('')}</tbody></table></td></tr>`;
   h += `<tr class="ws-edit-only"><td colspan="2" class="wfull">${H.add('data.candidates', 'uscand', 'Candidate')}</td></tr>`;
@@ -306,6 +306,7 @@ function carriedParts(c, T) { return {n:T.carried[c.id] || 0, x:(T.extras[c.id] 
 function carriedText(c, T) { const p = carriedParts(c, T); return [String(p.n), ...p.x].join(' + '); }
 const EXTRA_ART = x => x === 'DC' ? 'Washington,_D.C.' : `${({ME:'Maine', NE:'Nebraska'})[x.slice(0, 2)] || x.slice(0, 2)}'s_${({1:'1st', 2:'2nd', 3:'3rd'})[+x.slice(3)] || (+x.slice(3)) + 'th'}_congressional_district`;
 function carriedHTML(c, T) { const p = carriedParts(c, T); return [String(p.n), ...p.x.map(x => wl(x, EXTRA_ART(x)))].join(' + '); }
+const TUNE = (key, label) => `<button type="button" class="us-tune ws-edit-only" data-ustune="${key}" title="${label}" aria-label="${label}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h8.2a2.5 2.5 0 0 1 4.6 0H17v1.5h-1.2a2.5 2.5 0 0 1-4.6 0H3zm0 8h1.2a2.5 2.5 0 0 1 4.6 0H17v1.5H8.8a2.5 2.5 0 0 1-4.6 0H3z"/></svg></button>`;
 function pctCell(d, c, cp) {
   const tot = U.num(d.totalVotes), v = U.num(c.votes);
   const auto = tot && v != null ? (v / tot * 100).toFixed(1) : '';
