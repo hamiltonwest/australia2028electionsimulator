@@ -1211,3 +1211,4 @@ body.ws-editing button.us-tune.ws-edit-only{display:inline-flex!important}
 @media (min-width:768px) and (max-width:999px){#ws-layer .ws-modal.ws-modal-top{width:min(640px,100%);border-radius:0 0 8px 8px}}
 @keyframes ws-drop{from{transform:translateY(-24px);opacity:0}to{transform:none;opacity:1}}
 @media (min-width:1000px){#ws-layer .ws-modal.ws-modal-top:not(.sm):not(.ws-image-dialog){width:min(600px,calc(100vw - 16px))}}
+.usr-table abbr[title^='Ideological']{text-decoration:none;border:0}
