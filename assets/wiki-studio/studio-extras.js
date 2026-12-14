@@ -527,6 +527,7 @@ function toolsMenu() {
     ['@edit Bulk edit lines\n' + (isList ? 'Edit many rows at once' : 'Open a list page to use'), bulkDialog, !isList],
     ['@quote Add citation', WS.citeDialog],
     ['@a11y Accessibility', a11yDialog],
+    ['@chart Ideological lean accuracy\nBenchmarks, held-out tests and calibration', () => WS.usLeanAccuracy && WS.usLeanAccuracy()],
     ['@quote Credits & data sources\nWikipedia, Voteview, MIT Election Lab and more', () => { location.href = 'wiki-studio-credits.html'; }]
   ]);
 }

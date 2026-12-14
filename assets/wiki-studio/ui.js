@@ -35,8 +35,12 @@ function mirror(pg, path) {
     if (path === key || path.startsWith(key + '.') || key.startsWith(path + '.')) { const v = U.get(pg, key); alts.forEach(a => U.set(pg, a, U.clone(v))); }
   });
 }
+let lastMerge = null;
 function commit(fn, o = {}) {
-  S.hist.push(S.page.id, U.clone(snap()));
+  // repeated changes from the same control within a few seconds (adjusting a slider) make one undo step
+  const now = Date.now(), same = o.merge && lastMerge && lastMerge.key === o.merge && lastMerge.page === S.page.id && now - lastMerge.t < 4000;
+  if (!same) S.hist.push(S.page.id, U.clone(snap())); else { const h = S.hist.s(S.page.id); h.r = []; }
+  lastMerge = o.merge ? {key:o.merge, page:S.page.id, t:now} : null;
   const pre = WS.beforeMutate ? WS.beforeMutate(S.page) : null;
   fn(S.page);
   if (WS.afterMutate) try { WS.afterMutate(S.page, pre); } catch (e) { console.error('vote engine', e); }
@@ -1561,7 +1565,7 @@ async function capture(kind, fmt = 'png', scale = 2) {
     tmp.innerHTML = `<div class="vtitlebar">${$('.vtitlebar').innerHTML}</div><div class="vtabs"><div class="vtabs-l"><a class="vtab sel">Article</a><a class="vtab">Talk</a></div><div class="vtabs-r"><a class="vtab sel">Read</a><a class="vtab">Edit</a><a class="vtab">View history</a></div></div><div class="vsub" style="display:block">From Wikipedia, the free encyclopedia</div><article class="vbody">${$('#ws-article').innerHTML}</article>`;
     $('#ws-main').appendChild(tmp); target = tmp;
   } else target = $(`#ws-article [data-export="${kind}"]`);
-  const name = (U.text(S.page.title) || 'wikipedia').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') + (kind === 'page' ? '' : '_' + kind) + '.png';
+  const name = (U.text(S.page.title) || 'wikipedia').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') + (kind === 'page' ? '' : '_' + kind) + (S.page.type === 'uspres' && WS.usMap && WS.usMap.leanView ? '_' + ({v:'Ideological_lean', E:'Economic_lean', S:'Social_lean', dv:'Change_in_lean'}[WS.usMap.leanView] || 'lean') : '') + '.png';
   try {
     if (fmt === 'pdf') { await WS.exportPDF(target, name.replace(/\.png$/, '.pdf'), scale); toast('PDF saved'); }
     else { await WS.exportPNG(target, name, scale); toast(WS.lastExportScale < scale - .01 ? `PNG saved at ${WS.lastExportScale.toFixed(1)}× (the largest your browser allows for this size)` : 'PNG saved'); }

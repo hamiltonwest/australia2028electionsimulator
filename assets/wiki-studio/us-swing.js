@@ -149,7 +149,7 @@ function derive(d) {
   // 0b. other candidates (not in the infobox) in a two-candidate election: an unseen block of votes. Raising it takes the same
   // number of points from every state, split between the two candidates in proportion to their vote there, so their
   // combined share falls but neither's lead within a state's two-way split changes; lowering it gives votes back the same way.
-  if (sw.third != null && (d.candidates || []).length === 2) { const o0 = realOther(); if (o0 != null) { const dlt = (+sw.third - o0) / 100;
+  if (sw.third != null && (d.candidates || []).length >= 2) { const o0 = realOther(); if (o0 != null) { const dlt = (+sw.third - o0) / 100;
     const shift = wk => { if (!wk) return; const V = wk.V, ids = Object.keys(V), tot = sum(V); if (!tot) return; const room = Math.max(0, wk.T - tot);
       if (dlt >= 0) { const mv = Math.min(dlt * wk.T, tot * .95); ids.forEach(c => { V[c] = Math.max(0, V[c] - mv * V[c] / tot); }); }
       else { const back = room * Math.min(1, -dlt * 100 / (o0 || 1)); ids.forEach(c => { V[c] += back * V[c] / tot; }); } };   // lowering shrinks every state's others in proportion
@@ -391,10 +391,10 @@ function open() {
     <h3>Turnout</h3>
     ${(() => { const bto = num(sw.base.to), f = +(sw.turn && sw.turn.f) || 1, realTo = (() => { try { return num(WS_US.buildElection(curYear(d)).turnout); } catch (e) { return null; } })(); return `<input type="range" class="us-scen-range" data-turn min="${bto ? Math.max(10, Math.round(bto * 0.5)) : 50}" max="${bto ? Math.min(98, Math.round(bto * 1.5)) : 150}" step="0.5" value="${bto ? (bto * f).toFixed(1) : Math.round(f * 100)}" aria-label="Turnout">
     <div class="us-scen-line"><span class="ws-note" data-tv>${bto ? `Turnout ${(bto * f).toFixed(1)}%${realTo != null ? ` (real ${realTo}%)` : ''}` : `Votes cast ${Math.round(f * 100)}% of real`}</span>${bto && realTo != null && Math.abs(bto * f - realTo) > 0.05 ? `<button type="button" class="ws-mini" data-turn-real="${realTo}">↺ Reset to real</button>` : ''}<span>New voters lean <select class="ws-in" data-lean aria-label="New voters lean to"><option value="">Evenly</option>${opt((sw.turn || {}).lean || 'x')}</select></span></div>`; })()}
-    ${cs.length === 2 ? (() => { const ps = cs.map(c => sw.base.c[c.id] && sw.base.c[c.id].p); if (ps.some(p => p == null)) return ''; const o0 = Math.max(0, 100 - ps.reduce((a, p) => a + p, 0)), cur = sw.third != null ? +sw.third : o0;
+    ${cs.length >= 2 ? (() => { const ps = cs.map(c => sw.base.c[c.id] && sw.base.c[c.id].p); if (ps.some(p => p == null)) return ''; const o0 = Math.max(0, 100 - ps.reduce((a, p) => a + p, 0)), cur = sw.third != null ? +sw.third : o0;
       const irl = realThird(d), now = cs.reduce((a, c) => a - (num(c.pct) || 0), 100);
-      return `<h3>Other candidates</h3><p class="ws-note">Everyone not in the infobox, as one unseen block. Raising it takes votes from both candidates in proportion to their vote in each state, so their combined share falls but neither's lead in a state's two-way split changes.</p><input type="range" class="us-scen-range" data-third min="0" max="${Math.max(30, Math.ceil(Math.max(o0, irl || 0) + 10))}" step="0.1" value="${Math.max(0, now).toFixed(1)}" aria-label="Share of the vote for other candidates">
-      <div class="us-scen-line"><span class="ws-note" data-thv>Others ${Math.max(0, now).toFixed(1)}% · ${esc(cs.map(c => last(c.name)).join(' and '))} together ${(100 - Math.max(0, now)).toFixed(1)}%${irl != null ? ` (real others ${irl.toFixed(1)}%)` : ''}</span>${irl != null && Math.abs(now - irl) > 0.05 ? `<button type="button" class="ws-mini" data-third-real="${irl.toFixed(2)}">↺ Reset to real</button>` : ''}</div>`; })() : ''}
+      return `<h3>Other candidates</h3><p class="ws-note">Everyone not in the infobox, as one unseen block. Raising it takes votes from the listed candidates in proportion to their vote in each state, so their combined share falls but how they split it between them doesn't change.</p><input type="range" class="us-scen-range" data-third min="0" max="${Math.max(30, Math.ceil(Math.max(o0, irl || 0) + 10))}" step="0.1" value="${Math.max(0, now).toFixed(1)}" aria-label="Share of the vote for other candidates">
+      <div class="us-scen-line"><span class="ws-note" data-thv>Others ${Math.max(0, now).toFixed(1)}% · ${esc(cs.length === 2 ? cs.map(c => last(c.name)).join(" and ") : "the listed candidates")} together ${(100 - Math.max(0, now)).toFixed(1)}%${irl != null ? ` (real others ${irl.toFixed(1)}%)` : ''}</span>${irl != null && Math.abs(now - irl) > 0.05 ? `<button type="button" class="ws-mini" data-third-real="${irl.toFixed(2)}">↺ Reset to real</button>` : ''}</div>`; })() : ''}
     ${WS_US.lean ? (() => { const TH = WS_US.thirdsFor(d), LN = WS_US.lean(d), tot = num(d.totalVotes) || num(sw.base.tv) || 0;
       const sg = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(1), opt = (v, x) => `<option value="${x}"${Math.abs(x - v) < .05 ? ' selected' : ''}>${sg(x)} ${esc(WS_US.ideoLabel(x))}</option>`;
       const sel1 = (id, ax, v) => `<select class="ws-in us-ideo-sel" data-ideo="${id}" data-ax="${ax}" aria-label="${ax === 'e' ? 'Economic' : 'Social'} ideology">${WS_US.IDEO_STEPS.map(x => opt(v, x)).join('')}${WS_US.IDEO_STEPS.some(x => Math.abs(x - v) < .05) ? '' : `<option value="${v}" selected>${(v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2)} ${esc(WS_US.ideoLabel(v))}</option>`}</select>`;
@@ -423,11 +423,17 @@ function open() {
       <tr><th>From new voters</th><td><input class="ws-in" type="number" min="0" max="80" step="5" data-o="turnout" value="${o.turnout}" aria-label="Share from new voters"> %</td></tr>
     </table><p class="ws-note">State sensitivity, links and the build-up rate (${H.slope.toFixed(0)} pts of margin per Electoral College) come from ${H.pairs} pairs of elections around ${esc(curYear(d))}.</p></details>
     <div class="us-scen-foot"><span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="ws-btn" data-reset title="Clear flips and sliders">Reset scenario</button><button type="button" class="ws-btn" data-realall title="Put the election back exactly as it happened">Restore real result</button></span><button type="button" class="ws-btn ws-primary" data-done>Done</button></div>`;
+    // jump links to each section (the panel is long on a phone)
+    const hs = [...body.querySelectorAll('h3, details.us-scen-d > summary')].filter(h => !h.closest('.us-scen-jump'));
+    if (hs.length > 3) { const nav = document.createElement('nav'); nav.className = 'us-scen-jump'; nav.setAttribute('aria-label', 'Sections');
+      const short = t => t.replace(/^Ideology and third parties$/, 'Ideology').replace(/^Other candidates$/, 'Others').replace(/^National swing$/, 'Swing').replace(/^Changes from the real result.*/, 'Changes').replace(/^Ideological lean of the states.*/, 'Lean').replace(/\s*\(.*$/, '');
+      hs.forEach(h => { const a = document.createElement('button'); a.type = 'button'; a.textContent = short(h.textContent.trim()); a.onclick = () => { const det = h.closest('details'); if (det && !det.open) det.open = true; h.scrollIntoView({behavior:'smooth', block:'start'}); }; nav.appendChild(a); });
+      body.prepend(nav); }
   };
   let pTimer = null;
   let stale = false;
   const refreshPresets = () => { clearTimeout(pTimer); stale = true; pTimer = setTimeout(() => { if (!document.contains(body)) return; try { P = presets(u.page().data); } catch (e) {} stale = false; draw(); }, 60); };
-  const setSw = fn => { u.commit(p => { fn(p.data.sw); }); draw(); refreshPresets(); };
+  const setSw = (fn, key) => { u.commit(p => { fn(p.data.sw); }, key ? {merge:'usw:' + key} : {}); draw(); refreshPresets(); };
   const restoreReal = () => { u.commit(p => { const d = p.data, R = WS_US.buildElection(curYear(d)); d.map.states = R.map.states; (d.candidates || []).forEach(c => { const r = R.candidates.find(x => x.id === c.id); if (r) { c.votes = r.votes; c.pct = r.pct; delete c.evOv; delete c.carriedOv; } }); ['totalVotes', 'turnout', 'turnoutSwing'].forEach(k => { d[k] = R[k]; }); delete d.sw; }); u.commit(() => {}); P = null; draw(); setTimeout(() => { P = presets(u.page().data); draw(); }, 30); };
   draw();
   setTimeout(() => { try { P = presets(u.page().data); } catch (e) { console.error(e); P = {list:[]}; } draw(); }, 30);
@@ -465,11 +471,11 @@ function open() {
   body.addEventListener('change', e => {
     const t = e.target;
     if (t.matches('[data-on]')) return setSw(sw => { if (t.checked) { sw.on = true; sw.reinit = 1; } else sw.on = false; });
-    if (t.matches('[data-s]')) return setSw(sw => { sw.nat.s = +t.value; sw.preset = ''; });
-    if (t.matches('[data-turn]')) { const f = turnF(+t.value); return setSw(sw => { sw.turn = Object.assign({}, sw.turn, {f:Math.abs(f - 1) < 0.002 ? 1 : f}); }); }
-    if (t.matches('[data-third]')) return setSw(sw => { sw.third = thirdTarget(+t.value); });
-    if (t.matches('[data-cpct]')) { const id = t.closest('[data-cand]').dataset.cand, dl = candDelta(id, +t.value); return setSw(sw => { sw.cand = Object.assign({}, sw.cand); sw.cand[id] = Object.assign({}, sw.cand[id], {d:dl}); }); }
-    if (t.matches('[data-cmix]')) { const id = t.closest('[data-cand]').dataset.cand, mx = +t.value / 100; return setSw(sw => { sw.cand = Object.assign({}, sw.cand); sw.cand[id] = Object.assign({}, sw.cand[id], {mix:mx}); }); }
+    if (t.matches('[data-s]')) return setSw(sw => { sw.nat.s = +t.value; sw.preset = ''; }, 's');
+    if (t.matches('[data-turn]')) { const f = turnF(+t.value); return setSw(sw => { sw.turn = Object.assign({}, sw.turn, {f:Math.abs(f - 1) < 0.002 ? 1 : f}); }, 'turn'); }
+    if (t.matches('[data-third]')) return setSw(sw => { sw.third = thirdTarget(+t.value); }, 'third');
+    if (t.matches('[data-cpct]')) { const id = t.closest('[data-cand]').dataset.cand, dl = candDelta(id, +t.value); return setSw(sw => { sw.cand = Object.assign({}, sw.cand); sw.cand[id] = Object.assign({}, sw.cand[id], {d:dl}); }, 'c' + id); }
+    if (t.matches('[data-cmix]')) { const id = t.closest('[data-cand]').dataset.cand, mx = +t.value / 100; return setSw(sw => { sw.cand = Object.assign({}, sw.cand); sw.cand[id] = Object.assign({}, sw.cand[id], {mix:mx}); }, 'm' + id); }
     if (t.matches('[data-leanpop]')) { const on = t.dataset.leanpop === '1'; u.commit(p => { if (on) p.data.leanPop = true; else delete p.data.leanPop; }); draw(); refreshPresets(); body.querySelector('.us-scen-d [data-leanpop]')?.closest('details')?.setAttribute('open', ''); return; }
     if (t.matches('[data-leanadj]')) { const on = t.checked; u.commit(p => { if (on) delete p.data.leanAdj; else p.data.leanAdj = false; }); draw(); refreshPresets(); body.querySelector('.us-scen-d [data-leanadj]')?.closest('details')?.setAttribute('open', ''); return; }
     if (t.matches('[data-ideo]')) { const id = t.dataset.ideo, ax = t.dataset.ax, v = +t.value, d0 = u.page().data;
@@ -537,14 +543,14 @@ function mini(kind, id) {
       h += `<h3>Turnout</h3><input type="range" class="us-scen-range" data-turn min="${bto ? Math.max(10, Math.round(bto * 0.5)) : 50}" max="${bto ? Math.min(98, Math.round(bto * 1.5)) : 150}" step="0.5" value="${bto ? (bto * f).toFixed(1) : Math.round(f * 100)}" aria-label="Turnout">
         <div class="us-scen-line"><span class="ws-note" data-tv>${bto ? `${(bto * f).toFixed(1)}%${realTo != null ? ` (real ${realTo}%)` : ''}` : `Votes cast ${Math.round(f * 100)}% of real`}</span>${bto && realTo != null && Math.abs(bto * f - realTo) > 0.05 ? `<button type="button" class="ws-mini" data-turn-real="${realTo}">↺ Reset</button>` : ''}</div>
         <div class="us-scen-line"><span>New voters lean</span><select class="ws-in" data-lean aria-label="New voters lean to"><option value="">Evenly</option>${cs.map(c => `<option value="${c.id}"${(sw.turn || {}).lean === c.id ? ' selected' : ''}>${esc(last(c.name))}</option>`).join('')}</select></div>`;
-      if (cs.length === 2) { const irl = realThird(d), now = Math.max(0, cs.reduce((a, c) => a - (num(c.pct) || 0), 100));
+      if (cs.length >= 2) { const irl = realThird(d), now = Math.max(0, cs.reduce((a, c) => a - (num(c.pct) || 0), 100));
         h += `<h3>Other candidates</h3><input type="range" class="us-scen-range" data-third min="0" max="${Math.max(30, Math.ceil(now + 10))}" step="0.1" value="${now.toFixed(1)}" aria-label="Share of the vote for other candidates">
         <div class="us-scen-line"><span class="ws-note" data-thv>${now.toFixed(1)}% of the vote${irl != null ? ` (real ${irl.toFixed(1)}%)` : ''}</span>${irl != null && Math.abs(now - irl) > 0.05 ? `<button type="button" class="ws-mini" data-third-real="${irl.toFixed(2)}">↺ Reset</button>` : ''}</div>`; }
     }
     h += `<div class="us-scen-foot"><button type="button" class="ws-btn" data-full>All scenario controls…</button><button type="button" class="ws-btn ws-primary" data-done>Done</button></div>`;
     body.innerHTML = h;
   };
-  const setSw = fn => { u.commit(p => { fn(p.data.sw); }); draw(); };
+  const setSw = (fn, key) => { u.commit(p => { fn(p.data.sw); }, key ? {merge:'usw:' + key} : {}); draw(); };
   const onHistM = e => { if (!e.target.closest || !e.target.closest('#ws-undo,#ws-redo,#ws-t-undo,#ws-t-redo')) return; setTimeout(() => { if (document.contains(body) && usable(u.page())) { if (!u.page().data.sw) u.commit(() => {}); draw(); } }, 30); };
   document.addEventListener('click', onHistM, true);
   { const me = b.closest('.ws-modal'), pc = me.onLayerClose; me.onLayerClose = () => { document.removeEventListener('click', onHistM, true); if (pc) pc(); }; }
@@ -557,11 +563,11 @@ function mini(kind, id) {
     if (t.matches('[data-third]')) { const tg = thirdTargetG(+t.value); body.querySelector('[data-thv]').textContent = `${(+t.value).toFixed(1)}% of the vote`; prevSum(w => { w.third = tg; }); }
   });
   body.addEventListener('change', e => { const t = e.target;
-    if (t.matches('[data-cpct]')) { const dl = candDeltaG(id, +t.value); return setSw(sw => { sw.cand = Object.assign({}, sw.cand); sw.cand[id] = Object.assign({}, sw.cand[id], {d:dl}); }); }
-    if (t.matches('[data-cmix]')) return setSw(sw => { sw.cand = Object.assign({}, sw.cand); sw.cand[id] = Object.assign({}, sw.cand[id], {mix:+t.value / 100}); });
-    if (t.matches('[data-turn]')) { const bto = num(u.page().data.sw.base.to), f = bto ? +t.value / bto : +t.value / 100; return setSw(sw => { sw.turn = Object.assign({}, sw.turn, {f:Math.abs(f - 1) < 0.002 ? 1 : f}); }); }
+    if (t.matches('[data-cpct]')) { const dl = candDeltaG(id, +t.value); return setSw(sw => { sw.cand = Object.assign({}, sw.cand); sw.cand[id] = Object.assign({}, sw.cand[id], {d:dl}); }, 'c' + id); }
+    if (t.matches('[data-cmix]')) return setSw(sw => { sw.cand = Object.assign({}, sw.cand); sw.cand[id] = Object.assign({}, sw.cand[id], {mix:+t.value / 100}); }, 'm' + id);
+    if (t.matches('[data-turn]')) { const bto = num(u.page().data.sw.base.to), f = bto ? +t.value / bto : +t.value / 100; return setSw(sw => { sw.turn = Object.assign({}, sw.turn, {f:Math.abs(f - 1) < 0.002 ? 1 : f}); }, 'turn'); }
     if (t.matches('[data-lean]')) return setSw(sw => { sw.turn = Object.assign({f:1}, sw.turn, {lean:t.value}); });
-    if (t.matches('[data-third]')) return setSw(sw => { sw.third = thirdTargetG(+t.value); });
+    if (t.matches('[data-third]')) return setSw(sw => { sw.third = thirdTargetG(+t.value); }, 'third');
   });
   body.addEventListener('click', e => {
     if (e.target.closest('[data-done]')) return u.closeLayer();

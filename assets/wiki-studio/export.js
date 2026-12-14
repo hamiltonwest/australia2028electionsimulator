@@ -44,7 +44,7 @@ async function rasterise(el) {
   inlineStyles(el, clone);
   clone.style.margin = '0'; clone.style.float = 'none'; clone.style.width = w + 'px'; clone.style.height = 'auto'; clone.style.minHeight = '0'; clone.style.maxHeight = 'none'; clone.style.overflow = 'visible';
   // anything editor-ish is stripped so the picture is identical to Read mode
-  clone.querySelectorAll('.ws-handle,.ws-menu,.ws-add,.ws-mini,.ws-swap,.ws-edit-only,.pm-edge,.pm-guide,script').forEach(n => n.remove());
+  clone.querySelectorAll('.ws-handle,.ws-menu,.ws-add,.ws-mini,.ws-swap,.ws-edit-only,.ws-noexport,.pm-edge,.pm-guide,script').forEach(n => n.remove());
   clone.querySelectorAll('.pm-sel').forEach(n => n.classList.remove('pm-sel'));
   clone.querySelectorAll('[contenteditable]').forEach(n => { n.removeAttribute('contenteditable'); n.removeAttribute('spellcheck'); n.removeAttribute('data-e'); n.style.outline = 'none'; });
   clone.querySelectorAll('*').forEach(n => { if (n.style && n.style.display === 'none') n.remove(); });
