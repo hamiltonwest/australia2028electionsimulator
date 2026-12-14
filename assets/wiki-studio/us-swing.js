@@ -271,7 +271,7 @@ function realThird(d) {
 /* ---------------- presets: searched on this election's own swing curve ---------------- */
 const PC = {};
 function presets(d) {
-  const key = curYear(d) + '|' + d.sw.base.ids + '|' + d.sw.base.tv; if (PC[key]) return PC[key];
+  const key = JSON.stringify([curYear(d), d.sw.base.ids, d.sw.base.tv, d.sw.base.to, d.sw.turn || null, d.sw.third == null ? null : +d.sw.third, d.sw.base.c, Object.keys(d.sw.base.st).length]); if (PC[key]) return PC[key];
   const base = preview(d, sw => { sw.flips = {}; sw.nat.s = 0; }), T0 = WS.usMap.tally(base);
   const rank = base.candidates.slice().sort((x, y) => (T0.ev[y.id] || 0) - (T0.ev[x.id] || 0) || (num(y.votes) || 0) - (num(x.votes) || 0));
   const W = rank[0], R = rank[1]; if (!W || !R) return PC[key] = {list:[]};
@@ -282,7 +282,8 @@ function presets(d) {
   const bis = (lo, hi, ok) => { if (!ok(at(hi))) return null; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (ok(at(m))) hi = m; else lo = m; } return Math.ceil(hi * 100) / 100; };
   const scan = (lo, hi, ok, score) => { let best = null; for (let v = lo; v <= hi + 1e-9; v += 0.1) { const r = at(v); if (ok(r) && (!best || score(r) < score(best) || (score(r) === score(best) && Math.abs(r.s) < Math.abs(best.s)))) best = r; } return best; };
   const r0 = at(0), list = [], add = (id, title, help, r) => { if (r) list.push({id, title, help, r}); };
-  add('real', 'Real Result', 'Clear all flips and swings', r0);
+  let rr = r0; try { const Rr = WS_US.buildElection(curYear(d)), Tr = WS.usMap.tally({candidates:Rr.candidates, map:Rr.map}), pc = id => { const c = Rr.candidates.find(x => x.id === id); return c ? num(c.pct) : null; }; if (Rr.candidates.some(x => x.id === W.id) && Rr.candidates.some(x => x.id === R.id)) rr = Object.assign({}, r0, {w:Tr.ev[W.id] || 0, r:Tr.ev[R.id] || 0, pw:pc(W.id) != null ? pc(W.id) : r0.pw, pr:pc(R.id) != null ? pc(R.id) : r0.pr}); } catch (e) {}
+  add('real', 'Real Result', 'The election exactly as it happened', rr);
   const sf = bis(0, 25, x => x.r >= x.need); if (sf != null) add('flip', 'Closest Realistic Flip', `Smallest swing for ${last(R.name)} to win`, at(sf));
   const sh = sf != null ? bis(-25, sf, x => x.w < x.need) : null;
   const hold = sf != null ? (() => { let v = sf - 0.01; while (v > -1 && at(v).w < at(v).need) v -= 0.01; return at(v); })() : null; add('hold', 'Knife-Edge Hold', `${last(W.name)} wins by the narrowest margin`, hold && hold.w >= hold.need ? hold : null);
@@ -344,7 +345,8 @@ function open() {
     </table><p class="ws-note">State sensitivity, links and the build-up rate (${H.slope.toFixed(0)} pts of margin per Electoral College) come from ${H.pairs} pairs of elections around ${esc(curYear(d))}.</p></details>
     <div class="us-scen-foot"><span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="ws-btn" data-reset title="Clear flips and sliders">Reset scenario</button><button type="button" class="ws-btn" data-realall title="Put the election back exactly as it happened">Restore real result</button></span><button type="button" class="ws-btn ws-primary" data-done>Done</button></div>`;
   };
-  const setSw = fn => { u.commit(p => { fn(p.data.sw); }); draw(); };
+  const setSw = fn => { u.commit(p => { fn(p.data.sw); }); try { P = presets(u.page().data); } catch (e) {} draw(); };
+  const restoreReal = () => { u.commit(p => { const d = p.data, R = WS_US.buildElection(curYear(d)); d.map.states = R.map.states; (d.candidates || []).forEach(c => { const r = R.candidates.find(x => x.id === c.id); if (r) { c.votes = r.votes; c.pct = r.pct; delete c.evOv; delete c.carriedOv; } }); ['totalVotes', 'turnout', 'turnoutSwing'].forEach(k => { d[k] = R[k]; }); delete d.sw; }); u.commit(() => {}); P = null; draw(); setTimeout(() => { P = presets(u.page().data); draw(); }, 30); };
   draw();
   setTimeout(() => { try { P = presets(u.page().data); } catch (e) { console.error(e); P = {list:[]}; } draw(); }, 30);
   /* the slider shows the share as it is now; the engine works from the scenario's starting point, so convert */
@@ -379,9 +381,10 @@ function open() {
   });
   body.addEventListener('click', e => {
     const pb = e.target.closest('[data-pre]');
+    if (pb && pb.dataset.pre === 'real') { restoreReal(); u.toast('Real result restored — Undo to go back'); return; }
     if (pb && P) { const x = P.list.find(y => y.id === pb.dataset.pre); if (!x) return; setSw(sw => { sw.flips = {}; sw.lock = {}; sw.nat = {a:P.R.id, b:P.W.id, s:x.r.s}; sw.preset = x.id; }); u.toast(x.title + ' applied — Undo to go back'); return; }
     const tu = e.target.closest('[data-turn-real]'); if (tu) { const bto = num(u.page().data.sw.base.to); if (bto) return setSw(sw => { sw.turn = Object.assign({}, sw.turn, {f:+tu.dataset.turnReal / bto}); }); }
-    if (e.target.closest('[data-realall]')) { return u.confirmBox('Restore real result', 'Put this election back exactly as it really happened? Flips, sliders and any vote numbers you typed for this election are cleared. Candidates you swapped in stay.', 'Restore').then(ok => { if (!ok) return; u.commit(p => { const d = p.data, R = WS_US.buildElection(curYear(d)); d.map.states = R.map.states; (d.candidates || []).forEach(c => { const r = R.candidates.find(x => x.id === c.id); if (r) { c.votes = r.votes; c.pct = r.pct; delete c.evOv; delete c.carriedOv; } }); ['totalVotes', 'turnout', 'turnoutSwing'].forEach(k => { d[k] = R[k]; }); delete d.sw; }); u.closeLayer(); u.toast('Real result restored — Undo to go back'); }); }
+    if (e.target.closest('[data-realall]')) { return u.confirmBox('Restore real result', 'Put this election back exactly as it really happened? Flips, sliders and any vote numbers you typed for this election are cleared. Candidates you swapped in stay.', 'Restore').then(ok => { if (!ok) return; restoreReal(); u.closeLayer(); u.toast('Real result restored — Undo to go back'); }); }
     const tr = e.target.closest('[data-third-real]'); if (tr) return setSw(sw => { sw.third = thirdTarget(+tr.dataset.thirdReal); });
     if (e.target.closest('[data-done]')) return u.closeLayer();
     if (e.target.closest('[data-reset]')) return setSw(sw => { sw.flips = {}; sw.nat.s = 0; sw.lock = {}; sw.preset = ''; sw.turn = {f:1, lean:''}; sw.third = null; });
