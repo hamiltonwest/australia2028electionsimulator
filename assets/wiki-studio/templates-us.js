@@ -230,7 +230,7 @@ function infoboxHTML(page, ctx) {
       + Rw('Percentage', (c, cp, i) => B(topPc(i), pctCell(d, c, cp)) + TUNE('cand|' + c.id, 'Adjust ' + U.text(c.name) + '\'s vote share'));
   };
   const gs = []; for (let k = 0; k < order.length; k += 2) gs.push(order.slice(k, k + 2));
-  const yearPick = `<div class="usyear ws-edit-only"><label class="usy-cell usy-year">📅 <span class="usy-l">Year&nbsp;</span>${esc(curYear(d))} <span class="usy-caret">▾</span><select data-usyear aria-label="Election year">${YEARS().map(l => `<option value="${esc(l)}"${l === curYear(d) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label><button type="button" class="usy-cell" data-usopts aria-label="Infobox options">⚙ <span class="usy-l">Infobox options</span><span class="usy-s">Options</span></button><button type="button" class="usy-cell${WS.usSwing && WS.usSwing.active(d) ? ' usy-on' : ''}" data-usscen aria-label="Scenario and swing${WS.usSwing && WS.usSwing.active(d) ? ' (scenario active)' : ''}">📊 <span class="usy-l">Scenario &amp; swing</span><span class="usy-s">Scenario</span>${WS.usSwing && WS.usSwing.active(d) ? '<span class="usy-dot" title="Scenario active: numbers differ from the real result"></span>' : ''}</button></div>`;
+  const yearPick = `<div class="usyear ws-edit-only"><label class="usy-cell usy-year">${WS.icon ? WS.icon('calendar') : ''}<span class="usy-l">Year&nbsp;</span>${esc(curYear(d))} <span class="usy-caret">${WS.icon ? WS.icon('chevD') : ''}</span><select data-usyear aria-label="Election year">${YEARS().map(l => `<option value="${esc(l)}"${l === curYear(d) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label><button type="button" class="usy-cell" data-usopts aria-label="Infobox options">${WS.icon ? WS.icon('settings') : ''}<span class="usy-l">Infobox options</span><span class="usy-s">Options</span></button><button type="button" class="usy-cell${WS.usSwing && WS.usSwing.active(d) ? ' usy-on' : ''}" data-usscen aria-label="Scenario and swing${WS.usSwing && WS.usSwing.active(d) ? ' (scenario active)' : ''}">${WS.icon ? WS.icon('chart') : ''}<span class="usy-l">Scenario &amp; swing</span><span class="usy-s">Scenario</span>${WS.usSwing && WS.usSwing.active(d) ? '<span class="usy-dot" title="Scenario active: numbers differ from the real result"></span>' : ''}</button></div>`;
   let h = `<div class="ws-qf"><div class="seatbox">${yearPick}<table class="wpib wpib-us" data-export="infobox"><caption>${H.e('data.title', d.title || page.title)}</caption><tbody>`;
   h += `<tr><td colspan="2" class="wsub wflagrow"><img class="wflagtop" src="assets/img/us/flag.png" alt="" width="23" height="12"><hr></td></tr>`;
   h += `<tr><td colspan="2" class="wsub"><div class="wnav"><div>←&nbsp;${H.e('data.prev', d.prev, {ph:'prev'})}</div><div><b>${H.e('data.date', d.date, {ph:'date'})}</b></div><div>${H.e('data.next', d.next || '', {ph:'next'})}&nbsp;→</div></div></td></tr>`;
@@ -261,8 +261,9 @@ function presRender(page, ctx) {
   if (d.title == null) d.title = /presidential election$/.test(page.title || '') ? page.title : WS_US.electionTitle(curYear(d));
   if (/^\d{4}.*United States presidential election$/.test(page.title || '')) page.title = GENERAL;
   const g = d.grid || {cells:[null], at:0}, n = g.cells.length, cols = Math.min(3, n);
-  const drop = (j, inner) => `<details class="usg-res"${usgOpen.has(j) ? ' open' : ''} data-usgres="${j}"><summary>Results by state</summary><div class="usg-res-in">${inner}</div></details>`;
-  const bar = j => `<div class="usg-bar ws-edit-only"><button type="button" class="ws-mini" data-usg="add|${j}|left" title="Add an election to the left" aria-label="Add an election to the left">＋ ◀</button>${j === g.at ? '<span class="usg-on">✎ Editing</span>' : `<button type="button" class="ws-mini" data-usg="focus|${j}">✎ Edit this</button>`}${n > 1 ? `<button type="button" class="ws-mini" data-usg="rm|${j}" aria-label="Remove this election" title="Remove this election">✕</button>` : ''}<button type="button" class="ws-mini" data-usg="add|${j}|right" title="Add an election to the right" aria-label="Add an election to the right">▶ ＋</button></div>`;
+  const drop = (j, inner) => `<details class="usg-res"${usgOpen.has(j) ? ' open' : ''} data-usgres="${j}"><summary><span class="usg-res-h">Results by state</span>${WS.icon ? WS.icon("chevD", "usg-res-chev") : ""}</summary><div class="usg-res-in">${inner}</div></details>`;
+  const I = n => WS.icon ? WS.icon(n) : '';
+  const bar = j => `<div class="usg-bar ws-edit-only"><button type="button" class="ws-mini usg-add" data-usg="add|${j}|left" title="Add an election to the left" aria-label="Add an election to the left">${I('chevL')}${I('add')}</button><span class="usg-mid">${j === g.at ? `<span class="usg-on">${I('edit')}Editing</span>` : `<button type="button" class="ws-mini" data-usg="focus|${j}">${I('edit')}Edit this</button>`}${n > 1 ? `<button type="button" class="ws-mini usg-rm" data-usg="rm|${j}" aria-label="Remove this election" title="Remove this election">${I('trash')}</button>` : ''}</span><button type="button" class="ws-mini usg-add" data-usg="add|${j}|right" title="Add an election to the right" aria-label="Add an election to the right">${I('add')}${I('chevR')}</button></div>`;
   let out = `<div class="usg${n > 1 ? ' usg-multi' : ''}" style="--n:${cols}">`;
   g.cells.forEach((cd, j) => {
     let inner;
@@ -335,8 +336,8 @@ const ui = () => WS.ui;
 function stateMenu(k, anchor) {
   const u = ui(), pg = u.page(), d = pg.data, s = (d.map.states || {})[k]; if (!s) return;
   const nm = (WS_US.states[k] || {}).name || k, cs = d.candidates || [], base = `data.map.states.${k}`;
-  const acts = cs.map(c => [`${s.w === c.id ? '● ' : ''}Won by ${U.text(c.name)}${WS.usSwing && s.w !== c.id ? WS.usSwing.needLabel(d, k, c.id) : ''}`, () => u.commit(p => { const x = U.get(p, base); x.w = c.id; if (x.split && x.dist) x.dist.forEach(dd => { dd.w = c.id; }); })]);
-  acts.push([`${!s.w ? '● ' : ''}Undecided`, () => u.commit(p => { const x = U.get(p, base); x.w = ''; if (x.split && x.dist) x.dist.forEach(dd => { dd.w = ''; }); })]);
+  const acts = cs.map(c => [`${s.w === c.id ? '@tick ' : ''}Won by ${U.text(c.name)}${WS.usSwing && s.w !== c.id ? WS.usSwing.needLabel(d, k, c.id) : ''}`, () => u.commit(p => { const x = U.get(p, base); x.w = c.id; if (x.split && x.dist) x.dist.forEach(dd => { dd.w = c.id; }); })]);
+  acts.push([`${!s.w ? '@tick ' : ''}Undecided`, () => u.commit(p => { const x = U.get(p, base); x.w = ''; if (x.split && x.dist) x.dist.forEach(dd => { dd.w = ''; }); })]);
   acts.push([`Electoral votes (${U.num(s.ev) || 0})…`, async () => { const v = await u.promptBox('Electoral votes', `Electoral votes for ${nm}`, String(s.ev)); if (v == null) return; const n = Math.max(0, Math.round(U.num(v) || 0)); u.commit(p => { const x = U.get(p, base); x.ev = n; if (x.split && x.dist && x.dist.length > n) x.dist.length = Math.max(0, n); }); }]);
   if (s.split && s.dist) {
     s.dist.forEach((x, i) => { const who = cs.find(c => c.id === x.w); acts.push([`${WS.usMap.distLabel(k, i)}: ${who ? U.text(who.name) : 'Undecided'} — change…`, () => distMenu(k, i, anchor)]); });
@@ -345,7 +346,7 @@ function stateMenu(k, anchor) {
   const f = s.faithless;
   acts.push([f && U.num(f.n) > 0 ? `Faithless electors (${f.n})…` : 'Faithless electors…', () => faithless(k, anchor)]);
   if (f && U.num(f.n) > 0) acts.push(['Clear faithless electors', () => u.commit(p => { delete U.get(p, base).faithless; })]);
-  if (WS.usSwing) acts.push(['📊 Scenario & swing…', () => WS.usSwing.open()]);
+  if (WS.usSwing) acts.push(['@chart Scenario & swing…', () => WS.usSwing.open()]);
   u.menuSheet(nm + (WS.usSwing ? WS.usSwing.vsReal(d, k) : ''), acts, anchor);
 }
 function distMenu(k, i, anchor) {
@@ -389,7 +390,7 @@ WS.usOpts = () => {
     <p class="ws-note">${contOf(d) ? 'This election has a contingent election section below the infobox.' : 'Add a House/Senate contingent election for when no one wins a majority.'}</p>
     <div class="us-opt-btns">${contOf(d) ? '<button type="button" class="ws-btn" data-uscont="rm">Remove contingent election</button>' : '<button type="button" class="ws-btn" data-uscont="add">＋ Add contingent election</button>'}</div>
     <h3>Results</h3>
-    <div class="us-opt-btns"><button type="button" class="ws-btn" data-usscen>📊 Scenario &amp; swing…</button></div>
+    <div class="us-opt-btns"><button type="button" class="ws-btn" data-usscen>${WS.icon ? WS.icon('chart') : ''}Scenario &amp; swing…</button></div>
     <div class="us-scen-foot" style="justify-content:flex-end"><button type="button" class="ws-btn ws-primary" data-optdone>Done</button></div></div>`);
   if (WS.dockPanel) WS.dockPanel(b);
   b.addEventListener('click', e => { if (e.target.closest('[data-optdone]') || e.target.closest('[data-uscont]')) setTimeout(() => u.closeLayer(), 0); });
@@ -779,13 +780,13 @@ WS.usCandMenu = (path, anchor) => {
   const u = ui(), pg = u.page(), {arr, idx} = (p => { const k = p.lastIndexOf('.'); return {arr:p.slice(0, k), idx:+p.slice(k + 1)}; })(path);
   const a = U.get(pg, arr) || [], c = a[idx];
   const acts = [['Party & colour…', () => u.partyPicker(path + '.pty', anchor)], ['Map colour…', () => u.partyPicker(path, anchor, {headerOnly:true, key:'mapColor'})]];
-  if (c.mapColor) acts.push(['↺ Party map colour', () => u.setPath(path + '.mapColor', undefined)]);
-  if (c.evOv) acts.push(['↺ Electoral votes from the map', () => u.setPath(path + '.evOv', '')]);
-  if (c.carriedOv) acts.push(['↺ States carried from the map', () => u.setPath(path + '.carriedOv', '')]);
-  if (c.role || c.mateRole || c.mateHome || c.matePty) acts.push(['↺ Reset roles, mate party & home state to defaults', () => u.commit(p => { const t = U.get(p, path); delete t.role; delete t.mateRole; delete t.mateHome; delete t.matePty; })]);
+  if (c.mapColor) acts.push(['@reset Party map colour', () => u.setPath(path + '.mapColor', undefined)]);
+  if (c.evOv) acts.push(['@reset Electoral votes from the map', () => u.setPath(path + '.evOv', '')]);
+  if (c.carriedOv) acts.push(['@reset States carried from the map', () => u.setPath(path + '.carriedOv', '')]);
+  if (c.role || c.mateRole || c.mateHome || c.matePty) acts.push(['@reset Reset roles, mate party & home state to defaults', () => u.commit(p => { const t = U.get(p, path); delete t.role; delete t.mateRole; delete t.mateHome; delete t.matePty; })]);
   acts.push([c.mateVarious ? 'Running mate: single person' : 'Running mate: Various (by state)', () => u.commit(p => { const t = U.get(p, path); if (t.mateVarious) { t.mateVarious = false; } else { t.mateVarious = true; if (!t.mates || !t.mates.length) t.mates = [{name:U.text(t.mate || ''), link:t.mateLink || '', states:''}, {name:'', states:''}]; } })]);
-  acts.push(['← Move left', () => u.moveItem(arr, idx, idx - 1), idx === 0], ['→ Move right', () => u.moveItem(arr, idx, idx + 1), idx >= a.length - 1]);
-  acts.push(['🗑 Remove candidate', () => { const id = c.id; u.commit(p => { const L = U.get(p, arr); L.splice(idx, 1); Object.values(p.data.map.states || {}).forEach(s => { if (s.w === id) s.w = ''; (s.dist || []).forEach(z => { if (z.w === id) z.w = ''; }); if (s.faithless && s.faithless.to === id) delete s.faithless; }); }); }, a.length < 2, true]);
+  acts.push(['@arrowL Move left', () => u.moveItem(arr, idx, idx - 1), idx === 0], ['@arrowR Move right', () => u.moveItem(arr, idx, idx + 1), idx >= a.length - 1]);
+  acts.push(['@trash Remove candidate', () => { const id = c.id; u.commit(p => { const L = U.get(p, arr); L.splice(idx, 1); Object.values(p.data.map.states || {}).forEach(s => { if (s.w === id) s.w = ''; (s.dist || []).forEach(z => { if (z.w === id) z.w = ''; }); if (s.faithless && s.faithless.to === id) delete s.faithless; }); }); }, a.length < 2, true]);
   u.menuSheet(U.text(c.name) || 'Candidate', acts, anchor);
 };
 })();

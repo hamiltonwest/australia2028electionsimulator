@@ -205,7 +205,7 @@ WS.parties = {
     return profile.colourScheme === 'wiki' && p.wiki ? p.wiki : p.color;
   },
   name(profile, key, override) { if (override) return override; const p = this.get(profile, key); return p ? p.name : (key ? key : ''); },
-  icon(profile, key) { const p = this.get(profile, key); if (!p) return ''; if (p.iconImg) return p.iconImg; return p.icon ? (/^(https?:|data:)/.test(p.icon) ? p.icon : 'assets/img/party-icons/' + p.icon + '.png?v=20261217e') : ''; }
+  icon(profile, key) { const p = this.get(profile, key); if (!p) return ''; if (p.iconImg) return p.iconImg; return p.icon ? (/^(https?:|data:)/.test(p.icon) ? p.icon : 'assets/img/party-icons/' + p.icon + '.png?v=20261217f') : ''; }
 };
 
 /* ---------- profiles ---------- */
@@ -356,4 +356,50 @@ WS.wt = {
     return {caption, rows:rows.filter(r => r.length)};
   }
 };
+})();
+
+/* ---- shared interface icons (outline, 20×20, currentColor — in the spirit of Wikimedia Codex icons) ---- */
+(function () {
+const WS = window.WS = window.WS || {};
+const gear = (() => { let p = ''; for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2 - Math.PI / 16, r = i % 2 ? 5.6 : 7.4; p += (i ? 'L' : 'M') + (10 + r * Math.cos(a)).toFixed(2) + ' ' + (10 + r * Math.sin(a)).toFixed(2); } return p + 'Z'; })();
+const P = {
+  calendar:'<rect x="3" y="4.5" width="14" height="12.5" rx="1.5"/><path d="M3 8.5h14M7 2.5v4M13 2.5v4"/>',
+  settings:`<path d="${gear}"/><circle cx="10" cy="10" r="2.4"/>`,
+  chart:'<path d="M2.5 17.5h15M5 15v-5M10 15V4.5M15 15V8"/>',
+  search:'<circle cx="8.5" cy="8.5" r="5.3"/><path d="m12.5 12.5 4.5 4.5"/>',
+  history:'<path d="M3.6 10a6.4 6.4 0 1 0 1.9-4.5"/><path d="M3.2 3.4v3.3h3.3M10 6.5V10l2.6 1.6"/>',
+  cloud:'<path d="M6 15.5h8.3a3.4 3.4 0 0 0 .4-6.8 5 5 0 0 0-9.6 1.4A2.7 2.7 0 0 0 6 15.5z"/>',
+  download:'<path d="M10 3v9.5M6 8.5l4 4 4-4M3.5 14.5V17h13v-2.5"/>',
+  upload:'<path d="M10 12.5V3M6 7l4-4 4 4M3.5 14.5V17h13v-2.5"/>',
+  check:'<circle cx="10" cy="10" r="7"/><path d="m6.6 10.2 2.3 2.3 4.6-4.8"/>',
+  tick:'<path d="m4 10.5 4 4 8-9"/>',
+  template:'<rect x="3" y="3" width="14" height="14" rx="1"/><path d="M3 7.5h14M8 7.5V17"/>',
+  palette:'<path d="M10 3a7 7 0 1 0 0 14c1 0 1.5-.7 1.5-1.4 0-1.2-1-1.4-1-2.3 0-.8.7-1.3 1.5-1.3H14a3 3 0 0 0 3-3C17 5.8 13.9 3 10 3z"/><circle cx="6.3" cy="9.3" r=".9"/><circle cx="8.8" cy="6.2" r=".9"/><circle cx="12.6" cy="6.6" r=".9"/>',
+  edit:'<path d="M13.3 3.6l3.1 3.1L7 16.1H3.9V13z"/><path d="m11.4 5.5 3.1 3.1"/>',
+  quote:'<path fill="currentColor" stroke="none" d="M3.5 5.5h5v5c0 2.6-1.4 4.3-4 5l-.6-1.3c1.6-.6 2.4-1.7 2.5-3.2H3.5zM11.5 5.5h5v5c0 2.6-1.4 4.3-4 5l-.6-1.3c1.6-.6 2.4-1.7 2.5-3.2h-2.9z"/>',
+  a11y:'<circle cx="10" cy="3.8" r="1.3"/><path d="M4 7.3l6 1.3 6-1.3M10 8.6v3.6l-3 5.3M10 12.2l3 5.3"/>',
+  tools:'<path d="M12.6 3.2a4 4 0 0 0-4.7 5.3L3.4 13a1.6 1.6 0 0 0 2.3 2.3l4.5-4.5a4 4 0 0 0 5.3-4.7l-2.4 2.4-2.1-.5-.6-2.2z"/>',
+  add:'<path d="M10 4v12M4 10h12"/>',
+  swap:'<path d="M3 6h14l-3.5-3.5M17 14H3l3.5 3.5"/>',
+  sliders:'<path d="M3 6h14M3 14h14"/><circle cx="12.5" cy="6" r="1.9" fill="#fff"/><circle cx="7.5" cy="14" r="1.9" fill="#fff"/>',
+  trash:'<path d="M4 6h12M8 6V4h4v2M5.6 6l.8 10.5h7.2L14.4 6"/>',
+  reset:'<path d="M4.4 9A6 6 0 1 1 4.6 12.8"/><path d="M4 4.5V9h4.5"/>',
+  arrowL:'<path d="M16 10H4M8.5 5.5 4 10l4.5 4.5"/>',
+  arrowR:'<path d="M4 10h12M11.5 5.5 16 10l-4.5 4.5"/>',
+  arrowU:'<path d="M10 16V4M5.5 8.5 10 4l4.5 4.5"/>',
+  arrowD:'<path d="M10 4v12M5.5 11.5 10 16l4.5-4.5"/>',
+  copy:'<rect x="7" y="7" width="10" height="10" rx="1"/><path d="M13 7V3H3v10h4"/>',
+  chevL:'<path d="M12.5 4.5 7 10l5.5 5.5"/>',
+  chevR:'<path d="M7.5 4.5 13 10l-5.5 5.5"/>',
+  chevD:'<path d="m5 7.5 5 5 5-5"/>',
+  close:'<path d="m5 5 10 10M15 5 5 15"/>',
+  page:'<path d="M5 2.5h6.5L15 6v11.5H5z"/><path d="M11.5 2.5V6H15M10 9.5v5M7.5 12h5"/>',
+  map:'<path d="M2.5 5 7 3l6 2 4.5-2v12L13 17l-6-2-4.5 2z"/><path d="M7 3v12M13 5v12"/>',
+  person:'<circle cx="10" cy="6.5" r="3.2"/><path d="M3.8 17c.6-3.5 3-5.3 6.2-5.3s5.6 1.8 6.2 5.3"/>',
+  flag:'<path d="M4.5 17.5V3M4.5 3.5h10l-2 3.5 2 3.5h-10"/>',
+  dots:'<circle cx="5" cy="10" r="1.2"/><circle cx="10" cy="10" r="1.2"/><circle cx="15" cy="10" r="1.2"/>',
+  link:'<path d="M8.5 11.5a3 3 0 0 0 4.2 0l3-3a3 3 0 0 0-4.2-4.2l-1 1M11.5 8.5a3 3 0 0 0-4.2 0l-3 3a3 3 0 0 0 4.2 4.2l1-1"/>'
+};
+WS.icon = (name, cls) => P[name] ? `<svg class="ws-i${cls ? ' ' + cls : ''}" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${P[name]}</svg>` : '';
+WS.iconNames = Object.keys(P);
 })();

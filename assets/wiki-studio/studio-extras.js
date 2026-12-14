@@ -515,22 +515,22 @@ document.addEventListener('click', e => { const t = e.target.closest('.ws-colorp
 function toolsMenu() {
   const isUS = S.page.type === 'uspres', isList = S.page.type === 'pmlist';
   UI.menuSheet('Tools', [
-    ['🔍 Find…  (pages, years, candidates)', findDialog],
-    ['🕘 Versions & restore', versionsDialog],
-    ['☁ Save to GitHub' + (ghOn() ? ' (on)' : ''), ghDialog],
-    ['💾 Back up everything', backupAll],
-    ['📂 Restore from backup file', restoreAll],
-    ['✅ Check wikitext for this page', wikitextDialog],
-    ['📑 Template library', templatesDialog],
-    ['🎨 Shared party table', () => partiesDialog()],
-    ['📊 Scenario & swing (election page)', swingDialog, !isUS],
-    ['✏️ Bulk edit lines (list page)', bulkDialog, !isList],
-    ['❝ Add citation', WS.citeDialog],
-    ['♿ Accessibility', a11yDialog]
+    ['@search Find…\nPages, years and candidates (Ctrl+K)', findDialog],
+    ['@history Versions and restore', versionsDialog],
+    ['@cloud Save to GitHub\n' + (ghOn() ? 'Sync is on' : 'Off — set up automatic saving'), ghDialog],
+    ['@download Back up everything\nDownload a backup file', backupAll],
+    ['@upload Restore from backup file', restoreAll],
+    ['@check Check wikitext\nFind problems on this page', wikitextDialog],
+    ['@template Template library', templatesDialog],
+    ['@palette Shared party table\nNames, colours and icons', () => partiesDialog()],
+    ['@chart Scenario and swing\n' + (isUS ? 'Vote shares, turnout and presets' : 'Open a presidential election page to use'), swingDialog, !isUS],
+    ['@edit Bulk edit lines\n' + (isList ? 'Edit many rows at once' : 'Open a list page to use'), bulkDialog, !isList],
+    ['@quote Add citation', WS.citeDialog],
+    ['@a11y Accessibility', a11yDialog]
   ]);
 }
 WS.tools = {open:toolsMenu, find:findDialog, versions:versionsDialog, backup:backupAll, restore:restoreAll, check:checkWikitext, parties:partiesDialog, swing:swingDialog, bulk:bulkDialog};
-const addBtn = (host, cls, before) => { if (!host || $('[data-tools]', host)) return; const b = el('button', {type:'button', class:cls, 'data-tools':'1'}, '🛠 Tools'); b.addEventListener('click', toolsMenu); before ? host.insertBefore(b, before) : host.appendChild(b); };
+const addBtn = (host, cls, before) => { if (!host || $('[data-tools]', host)) return; const b = el('button', {type:'button', class:cls, 'data-tools':'1'}, (WS.icon ? WS.icon('tools') : '') + '<span>Tools</span>'); b.addEventListener('click', toolsMenu); before ? host.insertBefore(b, before) : host.appendChild(b); };
 addBtn($('#ws-sidetab-p'), '', $('#ws-sidetab-us'));
 addBtn($('#ws-side'), 'vside-new');
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (S.profile) findDialog(); } });

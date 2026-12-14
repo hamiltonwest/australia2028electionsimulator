@@ -429,35 +429,35 @@ const promptBox = (title, label, val) => new Promise(res => {
 function rowMenu(kind, path, anchor) {
   const {arr, idx} = arrOf(path), a = U.get(S.page, arr) || [], item = a[idx];
   const acts = [];
-  acts.push(['↑ Move up', () => moveItem(arr, idx, idx - 1), idx === 0], ['↓ Move down', () => moveItem(arr, idx, idx + 1), idx >= a.length - 1]);
+  acts.push(['@arrowU Move up', () => moveItem(arr, idx, idx - 1), idx === 0], ['@arrowD Move down', () => moveItem(arr, idx, idx + 1), idx >= a.length - 1]);
   if (kind === 'pmblock') return pmBlockMenu(path, anchor);
   if (kind === 'uscand') return WS.usCandMenu(path, anchor);
   if (kind === 'pmcell') return pmCellMenu(path, anchor);
   if (kind === 'pmrow') {
     const rows = a, nm = U.text(item.name), above = idx, below = rows.length - idx - 1;
-    acts.push(['Insert row above', () => commit(pg => U.get(pg, arr).splice(idx, 0, WS.tplNew.pmrow()))], ['Insert row below', () => commit(pg => U.get(pg, arr).splice(idx + 1, 0, WS.tplNew.pmrow()))], ['⧉ Duplicate row', () => dupItem(arr, idx)]);
-    if (S.page.variant !== 'pmonly') acts.push(['+ Add deputy', () => addItem(path + '.dpms', 'dpm')], ['Deputy: Vacant', () => setPath(path + '.dpmStatus', 'vacant')], ['Deputy: Office did not exist', () => setPath(path + '.dpmStatus', 'none')], ['Deputy: Show deputies', () => setPath(path + '.dpmStatus', 'normal'), !item.dpms.length]);
-    if (item.durOv) acts.push(['↺ Auto-calculate time in office', () => setPath(path + '.durOv', '')]);
-    acts.push(['⇄ Swap politician', () => polSearch(path, anchor)]);
-    acts.push(['🗑 Delete this row', () => delItem(arr, idx)]);
-    acts.push([`🗑 Delete all rows ABOVE this leader (${above})`, () => bulkDelete(arr, idx, 'above'), above === 0, true]);
-    acts.push([`🗑 Delete all rows BELOW this leader (${below})`, () => bulkDelete(arr, idx, 'below'), below === 0, true]);
+    acts.push(['Insert row above', () => commit(pg => U.get(pg, arr).splice(idx, 0, WS.tplNew.pmrow()))], ['Insert row below', () => commit(pg => U.get(pg, arr).splice(idx + 1, 0, WS.tplNew.pmrow()))], ['@copy Duplicate row', () => dupItem(arr, idx)]);
+    if (S.page.variant !== 'pmonly') acts.push(['@add Add deputy', () => addItem(path + '.dpms', 'dpm')], ['Deputy: Vacant', () => setPath(path + '.dpmStatus', 'vacant')], ['Deputy: Office did not exist', () => setPath(path + '.dpmStatus', 'none')], ['Deputy: Show deputies', () => setPath(path + '.dpmStatus', 'normal'), !item.dpms.length]);
+    if (item.durOv) acts.push(['@reset Auto-calculate time in office', () => setPath(path + '.durOv', '')]);
+    acts.push(['@swap Swap politician', () => polSearch(path, anchor)]);
+    acts.push(['@trash Delete this row', () => delItem(arr, idx)]);
+    acts.push([`@trash Delete all rows above this leader (${above})`, () => bulkDelete(arr, idx, 'above'), above === 0, true]);
+    acts.push([`@trash Delete all rows below this leader (${below})`, () => bulkDelete(arr, idx, 'below'), below === 0, true]);
   } else if (kind === 'dpm') {
-    acts.push(['⇄ Swap politician', () => polSearch(path, anchor)], ['🗑 Remove deputy', () => delItem(arr, idx)]);
+    acts.push(['@swap Swap politician', () => polSearch(path, anchor)], ['@trash Remove deputy', () => delItem(arr, idx)]);
   } else if (kind === 'crow') {
     const K = {row:'Row (label / value)', sub:'Bulleted sub-row', header:'Header', full:'Full-width text'};
     Object.entries(K).filter(([k]) => k !== item.k).forEach(([k, l]) => acts.push(['Make ' + l, () => commit(pg => { const r = U.get(pg, path); r.k = k; delete r.m; if (k === 'header') delete r.value; else if (r.value == null) r.value = ''; })]));
-    acts.push(['↺ Auto row borders', () => setPath(path + '.m', undefined), !item.m], [item.party !== undefined ? 'Remove party icon' : 'Add party icon', () => setPath(path + '.party', item.party !== undefined ? undefined : 'alp')], [item.state !== undefined ? 'Remove state flag' : 'Add state flag', () => setPath(path + '.state', item.state !== undefined ? undefined : 'NSW')], ['Insert row below', () => commit(pg => U.get(pg, arr).splice(idx + 1, 0, {k:item.k === 'header' ? 'sub' : item.k, label:'Label', value:'Value'}))], ['⧉ Duplicate', () => dupItem(arr, idx)], ['🗑 Delete', () => delItem(arr, idx)]);
+    acts.push(['@reset Auto row borders', () => setPath(path + '.m', undefined), !item.m], [item.party !== undefined ? 'Remove party icon' : 'Add party icon', () => setPath(path + '.party', item.party !== undefined ? undefined : 'alp')], [item.state !== undefined ? 'Remove state flag' : 'Add state flag', () => setPath(path + '.state', item.state !== undefined ? undefined : 'NSW')], ['Insert row below', () => commit(pg => U.get(pg, arr).splice(idx + 1, 0, {k:item.k === 'header' ? 'sub' : item.k, label:'Label', value:'Value'}))], ['@copy Duplicate', () => dupItem(arr, idx)], ['@trash Delete', () => delItem(arr, idx)]);
   } else if (kind === 'trow') {
-    acts.push(['Insert row below', () => commit(pg => { const r = U.get(pg, arr); r.splice(idx + 1, 0, r[idx].map(() => ({h:false, text:''}))); })], ['Toggle header row', () => commit(pg => U.get(pg, arr)[idx].forEach(c => c.h = !c.h))], ['⧉ Duplicate', () => dupItem(arr, idx)], ['🗑 Delete row', () => delItem(arr, idx)]);
+    acts.push(['Insert row below', () => commit(pg => { const r = U.get(pg, arr); r.splice(idx + 1, 0, r[idx].map(() => ({h:false, text:''}))); })], ['Toggle header row', () => commit(pg => U.get(pg, arr)[idx].forEach(c => c.h = !c.h))], ['@copy Duplicate', () => dupItem(arr, idx)], ['@trash Delete row', () => delItem(arr, idx)]);
   } else {
     if (kind === 'row' && item && typeof item === 'object' && 'label' in item) acts.push([item.party !== undefined ? 'Remove party icon' : 'Add party icon', () => setPath(path + '.party', item.party !== undefined ? undefined : 'alp')], [item.state !== undefined ? 'Remove state flag' : 'Add state flag', () => setPath(path + '.state', item.state !== undefined ? undefined : 'NSW')]);
     if (kind === 'section') acts.push([item && item.header == null ? 'Add section header' : 'Remove section header', () => setPath(path + '.header', item && item.header == null ? 'Section' : null)]);
     if (kind === 'office') acts.push([item.state !== undefined ? 'Remove state flag' : 'Add state flag', () => setPath(path + '.state', item.state !== undefined ? undefined : 'NSW')], ['Header colour…', () => partyPicker(path, anchor, {headerOnly:true})]);
-    acts.push(['⧉ Duplicate', () => dupItem(arr, idx)], ['🗑 Delete', () => delItem(arr, idx)]);
+    acts.push(['@copy Duplicate', () => dupItem(arr, idx)], ['@trash Delete', () => delItem(arr, idx)]);
   }
   const ul = el('ul', {class:'ws-list'});
-  acts.forEach(([label, fn, dis, danger]) => { const li = el('li', {tabindex:'0', role:'button'}, `<span${danger ? ' style="color:#d33"' : ''}>${esc(label)}</span>`); if (dis) { li.style.opacity = .4; li.style.pointerEvents = 'none'; } li.onclick = () => { closeLayer(); fn(); }; ul.appendChild(li); });
+  acts.forEach(([label, fn, dis, danger]) => { let ic = '', txt = String(label), hint = ''; const m = /^@(\w+) /.exec(txt); if (m) { ic = WS.icon ? WS.icon(m[1]) : ''; txt = txt.slice(m[0].length); } const nl = txt.indexOf('\n'); if (nl >= 0) { hint = txt.slice(nl + 1); txt = txt.slice(0, nl); } const li = el('li', {tabindex:'0', role:'button', class:'ws-mi' + (ic ? ' ws-mi-ic' : '') + (danger ? ' ws-mi-danger' : '')}, `${ic || (acts.some(a => /^@\w+ /.test(String(a[0]))) ? '<span class="ws-i ws-i-sp"></span>' : '')}<span class="ws-mi-t">${esc(txt)}${hint ? `<small>${esc(hint)}</small>` : ''}</span>`); if (dis) { li.setAttribute('aria-disabled', 'true'); li.style.pointerEvents = 'none'; } li.onclick = () => { closeLayer(); fn(); }; ul.appendChild(li); });
   sheet(kind === 'pmrow' ? U.text(item.name) || 'Row' : 'Actions', ul, anchor);
 }
 async function bulkDelete(arr, idx, dir) {
@@ -820,7 +820,7 @@ function startPMDrag(e, armed) {
     stop();
     if (!table.isConnected || S.mode !== 'edit') return;
     if (!adding && Math.abs(ev.clientY-e.clientY)<2) {
-      const acts = [['＋ Add line', () => addLineMode(true)]];
+      const acts = [['@add Add line', () => addLineMode(true)]];
       const edit = fn => commit(pg => { const lay = pg.data.lines[first].cellLayout ||= {}; fn(lay[key] ||= {sections:[]}); });
       if (!external) acts.push(['Remove line and its text', () => commit(pg => {
         pg.data.lines[first].cellLayout[key].sections.splice(j,1);
@@ -828,9 +828,9 @@ function startPMDrag(e, armed) {
       else {
         const hidden = !!pmCellData(cell)?.noBottom;
         acts.push([hidden ? 'Restore this border' : 'Remove this border', () => edit(d => { d.noBottom = !hidden; })]);
-        acts.push(['↺ Reset border position', () => edit(d => { delete d.bottom; }), !pmCellData(cell)?.bottom]);
+        acts.push(['@reset Reset border position', () => edit(d => { delete d.bottom; }), !pmCellData(cell)?.bottom]);
       }
-      acts.push(['↺ Reset this column’s layout', () => resetPMLayout((PM_COLS.find(c => c[1].includes(key)) || [key])[0], (PM_COLS.find(c => c[1].includes(key)) || [0, [key]])[1])]);
+      acts.push(['@reset Reset this column’s layout', () => resetPMLayout((PM_COLS.find(c => c[1].includes(key)) || [key])[0], (PM_COLS.find(c => c[1].includes(key)) || [0, [key]])[1])]);
       menuSheet('Cell divider',acts,e.target.closest('.pm-edge'));
       return;
     }
@@ -864,18 +864,18 @@ function pmBlockMenu(path, anchor) {
   const moveBlock = dir => commit(pg => { const l = U.get(pg, P), bb = blocksOf(l), x = bb[bi], y = bb[bi + dir]; if (!y) return; const seg = l.splice(x.s, x.e - x.s + 1); const at = dir < 0 ? y.s : y.s - seg.length + (y.e - y.s + 1); l.splice(at, 0, ...seg); });
   const cloneLast = mod => commit(pg => { const l = U.get(pg, P), c = U.clone(l[blk.e]); delete c.brk; mod(c); l.splice(blk.e + 1, 0, c); });
   const acts = [
-    ['↑ Move leader up', () => moveBlock(-1), bi === 0], ['↓ Move leader down', () => moveBlock(1), bi === B.length - 1],
+    ['@arrowU Move leader up', () => moveBlock(-1), bi === 0], ['@arrowD Move leader down', () => moveBlock(1), bi === B.length - 1],
     ['Insert leader above', () => commit(pg => U.get(pg, P).splice(blk.s, 0, WS.pmTools.newLine()))],
     ['Insert leader below', () => commit(pg => U.get(pg, P).splice(blk.e + 1, 0, WS.pmTools.newLine()))],
-    ['⧉ Duplicate leader', () => commit(pg => { const l = U.get(pg, P), k = 'pm' + U.uid(); l.splice(blk.e + 1, 0, ...U.clone(l.slice(blk.s, blk.e + 1)).map(x => (x.pmk = k, x))); })],
-    ['+ Add election row', () => cloneLast(c => { c.election = ''; c.ministry = ''; c.seats = null; })],
-    ['+ Add deputy row (deputy changes mid-term)', () => cloneLast(c => Object.assign(c, WS.pmTools.newDep()))],
-    ['⇄ Swap politician', () => polSearch(`${P}.${i}.pm`, anchor)]
+    ['@copy Duplicate leader', () => commit(pg => { const l = U.get(pg, P), k = 'pm' + U.uid(); l.splice(blk.e + 1, 0, ...U.clone(l.slice(blk.s, blk.e + 1)).map(x => (x.pmk = k, x))); })],
+    ['@add Add election row', () => cloneLast(c => { c.election = ''; c.ministry = ''; c.seats = null; })],
+    ['@add Add deputy row (deputy changes mid-term)', () => cloneLast(c => Object.assign(c, WS.pmTools.newDep()))],
+    ['@swap Swap politician', () => polSearch(`${P}.${i}.pm`, anchor)]
   ];
-  if (L[i].durOv) acts.push(['↺ Auto time in office', () => setPath(`${P}.${i}.durOv`, '')]);
-  acts.push(['🗑 Delete this leader', () => { commit(pg => U.get(pg, P).splice(blk.s, blk.e - blk.s + 1)); toast('Deleted — Undo to restore'); }, B.length < 2]);
-  acts.push([`🗑 Delete all rows ABOVE this leader (${above.length})`, () => bulkBlocks(blk, above, 'above', nm), !above.length, true]);
-  acts.push([`🗑 Delete all rows BELOW this leader (${below.length})`, () => bulkBlocks(blk, below, 'below', nm), !below.length, true]);
+  if (L[i].durOv) acts.push(['@reset Auto time in office', () => setPath(`${P}.${i}.durOv`, '')]);
+  acts.push(['@trash Delete this leader', () => { commit(pg => U.get(pg, P).splice(blk.s, blk.e - blk.s + 1)); toast('Deleted — Undo to restore'); }, B.length < 2]);
+  acts.push([`@trash Delete all rows above this leader (${above.length})`, () => bulkBlocks(blk, above, 'above', nm), !above.length, true]);
+  acts.push([`@trash Delete all rows below this leader (${below.length})`, () => bulkBlocks(blk, below, 'below', nm), !below.length, true]);
   menuSheet(nm, acts, anchor);
 }
 async function bulkBlocks(blk, range, dir, nm) {
@@ -889,30 +889,30 @@ function pmCellMenu(spec, anchor) {
   const [path, col, nStr] = spec.split('|'), n = +nStr, P = WS.pmTools.PREFIX, i = +path.split('.').pop(), F = COLF[col] || [col];
   const L = U.get(S.page, P), last = i + n - 1;
   const acts = [];
-  if (anchor.closest('.ws-pmt')) acts.push(['＋ Add line in this cell', () => {
+  if (anchor.closest('.ws-pmt')) acts.push(['@add Add line in this cell', () => {
     addLineMode(true);
     toast('Click or tap where the new line should go. Esc cancels.');
   }]);
   if (n > 1) acts.push(['Split into separate rows', () => commit(pg => { for (let k = i + 1; k <= last; k++) { const l = U.get(pg, `${P}.${k}`); l.brk = Object.assign({}, l.brk, {[col]:true}); } })]);
   if (i > 0) acts.push(['Merge with the cell above', () => commit(pg => { const l = U.get(pg, P); for (let k = i; k <= last; k++) { F.forEach(f => { l[k][f] = U.clone(l[i - 1][f]); }); if (l[k].brk) delete l[k].brk[col]; } })]);
   if (col === 'dep') {
-    acts.push(['+ Add deputy row below', () => commit(pg => { const l = U.get(pg, P), c = U.clone(l[last]); delete c.brk; Object.assign(c, WS.pmTools.newDep()); l.splice(last + 1, 0, c); })]);
-    if (L[i].depStatus === 'normal') acts.push(['⇄ Swap deputy', () => polSearch(`${P}.${i}.dep`, anchor)]);
+    acts.push(['@add Add deputy row below', () => commit(pg => { const l = U.get(pg, P), c = U.clone(l[last]); delete c.brk; Object.assign(c, WS.pmTools.newDep()); l.splice(last + 1, 0, c); })]);
+    if (L[i].depStatus === 'normal') acts.push(['@swap Swap deputy', () => polSearch(`${P}.${i}.dep`, anchor)]);
     acts.push(['Deputy: Vacant', () => commit(pg => { for (let k = i; k <= last; k++) U.set(pg, `${P}.${k}.depStatus`, 'vacant'); })], ['Deputy: Office did not exist', () => commit(pg => { for (let k = i; k <= last; k++) U.set(pg, `${P}.${k}.depStatus`, 'none'); })]);
     if (L[i].depStatus !== 'normal') acts.push(['Deputy: add a deputy here', () => commit(pg => { for (let k = i; k <= last; k++) Object.assign(U.get(pg, `${P}.${k}`), WS.pmTools.newDep()); })]);
   }
   if (col === 'seats') acts.push(['Edit seats…', () => seatsEditor(`${P}.${i}.seats`, anchor)], ['Remove seats', () => setPath(`${P}.${i}.seats`, null)]);
   if (col === 'monarch' && L[i].monImg != null) acts.push(['Restore monarch portrait', () => setPath(`${P}.${i}.monImg`,null)]);
-  if (col === 'monarch' && L[i].monOv) acts.push(['↺ Auto monarch', () => setPath(`${P}.${i}.monOv`, '')]);
+  if (col === 'monarch' && L[i].monOv) acts.push(['@reset Auto monarch', () => setPath(`${P}.${i}.monOv`, '')]);
   if (col === 'party' && S.page.type === 'pmlist' && WS.curCountry === 'US') {
     const cur = (L[i].party && L[i].party.allies) || [], c0 = ctx();
-    acts.push(['＋ Add allied party…', () => allyPicker(P, i, last, anchor)]);
-    cur.forEach(k => acts.push(['✕ Remove ally: ' + (c0.pname(k) || k), () => commit(pg => { for (let q = i; q <= last; q++) { const pa = U.get(pg, `${P}.${q}.party`); if (pa && pa.allies) pa.allies = pa.allies.filter(x => x !== k); } })]));
+    acts.push(['@add Add allied party…', () => allyPicker(P, i, last, anchor)]);
+    cur.forEach(k => acts.push(['@close Remove ally: ' + (c0.pname(k) || k), () => commit(pg => { for (let q = i; q <= last; q++) { const pa = U.get(pg, `${P}.${q}.party`); if (pa && pa.allies) pa.allies = pa.allies.filter(x => x !== k); } })]));
     if (cur.length > 1) acts.push(['Clear all allies', () => commit(pg => { for (let q = i; q <= last; q++) { const pa = U.get(pg, `${P}.${q}.party`); if (pa) pa.allies = []; } })]);
   }
   acts.push(['Insert table row below', () => commit(pg => { const l = U.get(pg, P), c = U.clone(l[last]); delete c.brk; l.splice(last + 1, 0, c); })]);
   const blkLines = L.filter(x => x.pmk === L[i].pmk).length;
-  acts.push([`🗑 Delete ${n > 1 ? 'these ' + n + ' table rows' : 'this table row'}`, () => commit(pg => U.get(pg, P).splice(i, n)), n >= blkLines && L.length - n < 1]);
+  acts.push([`@trash Delete ${n > 1 ? 'these ' + n + ' table rows' : 'this table row'}`, () => commit(pg => U.get(pg, P).splice(i, n)), n >= blkLines && L.length - n < 1]);
   menuSheet({party:'Party', election:'Election', seats:'Seats', ministry:'Ministry', dep:'Deputy', monarch:'Monarch'}[col] || 'Cell', acts, anchor);
 }
 function allyPicker(P, i, last, anchor) {
@@ -929,7 +929,7 @@ function allyPicker(P, i, last, anchor) {
 }
 function menuSheet(title, acts, anchor) {
   const ul = el('ul', {class:'ws-list'});
-  acts.forEach(([label, fn, dis, danger]) => { const li = el('li', {tabindex:'0', role:'button'}, `<span${danger ? ' style="color:#d33"' : ''}>${esc(label)}</span>`); if (dis) { li.style.opacity = .4; li.style.pointerEvents = 'none'; } li.onclick = () => { closeLayer(); fn(); }; ul.appendChild(li); });
+  acts.forEach(([label, fn, dis, danger]) => { let ic = '', txt = String(label), hint = ''; const m = /^@(\w+) /.exec(txt); if (m) { ic = WS.icon ? WS.icon(m[1]) : ''; txt = txt.slice(m[0].length); } const nl = txt.indexOf('\n'); if (nl >= 0) { hint = txt.slice(nl + 1); txt = txt.slice(0, nl); } const li = el('li', {tabindex:'0', role:'button', class:'ws-mi' + (ic ? ' ws-mi-ic' : '') + (danger ? ' ws-mi-danger' : '')}, `${ic || (acts.some(a => /^@\w+ /.test(String(a[0]))) ? '<span class="ws-i ws-i-sp"></span>' : '')}<span class="ws-mi-t">${esc(txt)}${hint ? `<small>${esc(hint)}</small>` : ''}</span>`); if (dis) { li.setAttribute('aria-disabled', 'true'); li.style.pointerEvents = 'none'; } li.onclick = () => { closeLayer(); fn(); }; ul.appendChild(li); });
   sheet(title, ul, anchor);
 }
 function seatsEditor(path, anchor) {
