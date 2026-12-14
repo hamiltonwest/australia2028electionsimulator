@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>/* iOS: stop the automatic zoom when tapping text boxes (pinch-zoom still works on iOS) */
+(function(){var ios=/iP(hone|od|ad)/.test(navigator.platform)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||/iPhone|iPad|iPod/.test(navigator.userAgent);if(!ios)return;var m=document.querySelector('meta[name=viewport]');if(!m)return;var c=m.getAttribute('content')||'';if(!/maximum-scale/.test(c))m.setAttribute('content',c+', maximum-scale=1');})();</script>
 <title>Australia 2028 Election Simulator – About and Credits</title>
 <meta name="description" content="About the Australia 2028 Election Simulator: its modes, data sources, privacy, licences, and full portrait and trading-card credits.">
 <meta property="og:title" content="Australia 2028 Election Simulator – About and Credits">
