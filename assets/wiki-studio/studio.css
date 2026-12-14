@@ -938,3 +938,27 @@ body.ws-editing #ws-article .wpib-us [data-pol]>.ws-swap{left:100%;right:auto;to
 body.ws-editing #ws-article .wpib-us [data-pol]>.ws-swap svg{width:12px;height:12px}
 body.ws-editing #ws-article .wpib-us td:last-child [data-pol]>.ws-swap{left:auto;right:100%;margin:0 2px 0 0}
 @media (pointer:coarse){body.ws-editing #ws-article .wpib-us [data-pol]>.ws-swap{width:26px;height:22px;border-radius:11px}}
+/* handle grip drawn in CSS so the dots are truly centred */
+.ws-handle{font-size:0!important;color:transparent!important;letter-spacing:0}
+.ws-handle::before{content:"";display:block;width:12px;height:18px;background:radial-gradient(circle,#fff 1.6px,transparent 2.1px) 0 0/6px 6px}
+.ws-handle-x::before{width:18px;height:12px}
+
+/* ---- presidents list: swap and row buttons float just under the cell content instead of taking space ---- */
+body.ws-editing .ws-pmt .pm-main{position:relative}
+body.ws-editing .ws-pmt [data-pol]{position:static}
+body.ws-editing .ws-pmt .pm-main .ws-swap,body.ws-editing .ws-pmt .pm-main .ws-menu{position:absolute;top:100%;left:50%;right:auto;bottom:auto;transform:translateX(-50%);margin:2px 0 0;min-width:0;min-height:0;width:26px;height:20px;padding:0;display:flex;align-items:center;justify-content:center;line-height:1;border-radius:10px;z-index:3;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+body.ws-editing .ws-pmt .pm-main .ws-swap{background:rgba(242,246,255,.97)}
+body.ws-editing .ws-pmt .pm-main .ws-swap svg{width:12px;height:12px}
+body.ws-editing .ws-pmt .pm-main .ws-menu{background:rgba(255,255,255,.95);border:1px solid #a2a9b1;font-size:14px}
+/* when a cell has both, show side by side */
+body.ws-editing .ws-pmt td.pm-party .pm-main .ws-swap{transform:translateX(-115%)}
+body.ws-editing .ws-pmt td.pm-party .pm-main .ws-menu{transform:translateX(15%)}
+@media (pointer:coarse){body.ws-editing .ws-pmt .pm-main .ws-swap,body.ws-editing .ws-pmt .pm-main .ws-menu{width:30px;height:24px;border-radius:12px}}
+
+/* state picker: map of flags + compact chip list */
+.us-pickmap svg{display:block;width:100%;height:auto;background:#f8f9fa;border:1px solid #c8ccd1;touch-action:manipulation}
+.us-pickmap path{cursor:pointer}.us-pickmap path:hover{filter:brightness(1.15);stroke:#36c;stroke-width:2}
+.us-pickinfo{text-align:center;margin:4px 0;min-height:1.3em}
+.us-chips{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px;max-height:22vh;overflow:auto}
+.us-chips li{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border:1px solid #c8ccd1;border-radius:11px;font-size:12px;line-height:1.4;cursor:pointer;background:#fff}
+.us-chips li.on{border-color:#c00;background:#fff0f0}.us-chips li:hover{border-color:#36c;background:#f2f6ff}.us-chips .usflag{height:11px;width:auto}

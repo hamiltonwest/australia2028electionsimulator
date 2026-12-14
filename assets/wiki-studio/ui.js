@@ -1072,7 +1072,16 @@ async function loadRoster() {
   roster = [...list.values()];
   return roster;
 }
+function partySwap(path0, anchor) {
+  const path = path0.replace(/#party$/, ''), cur = (U.get(S.page, path) || {}).party;
+  const b = modal('Swap party', '<input class="ws-in" data-q placeholder="Search parties…" aria-label="Search parties"><ul class="ws-list" data-r></ul>');
+  const q = $('[data-q]', b), R = $('[data-r]', b), all = WS.parties.all(S.profile), c = ctx();
+  const draw = () => { const s = q.value.trim().toLowerCase(); R.innerHTML = Object.keys(all).filter(k => !s || all[k].name.toLowerCase().includes(s) || (all[k].short || '').toLowerCase() === s).map(k => `<li tabindex="0" data-k="${esc(k)}"><span><i style="display:inline-block;width:1.3em;height:.9em;vertical-align:-1px;background:${esc(c.pcol(k))};border:1px solid #888"></i> ${k === cur ? '<b>' + esc(all[k].name) + '</b>' : esc(all[k].name)}</span></li>`).join('') || '<li class="ws-note">No match</li>'; };
+  q.addEventListener('input', draw); draw(); setTimeout(() => q.focus(), 30);
+  R.addEventListener('click', e => { const li = e.target.closest('[data-k]'); if (!li) return; const k = li.dataset.k; closeLayer(); commit(pg => { let t = U.get(pg, path); if (!t || typeof t !== 'object') { U.set(pg, path, {party:k, color:''}); return; } t.party = k; t.color = ''; if ('html' in t) t.html = all[k].name; if ('name' in t) t.name = all[k].name; }); toast('Party set to ' + all[k].name); });
+}
 function polSearch(path, anchor) {
+  if (/#party$/.test(path)) return partySwap(path, anchor);
   if (S.page.type === 'uspres' && WS.usSwap) return WS.usSwap(path, anchor);
   const obj = U.get(S.page, path) || {};
   const w = el('div');
