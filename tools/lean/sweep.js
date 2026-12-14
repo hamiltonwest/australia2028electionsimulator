@@ -1,5 +1,5 @@
 // Scores era configurations on a tuning set and an untouched test set.
-global.window = {}; const P = '/home/claude/repo/assets/wiki-studio/';
+global.window = global.window || {}; const P = '/home/claude/repo/assets/wiki-studio/';
 ['us-data.js', 'us-elections.js', 'us-thirds.js', 'us-lean-data.js'].forEach(f => require(P + f));
 const US = window.WS_US, BM = require(P + 'lean-benchmarks.json');
 const num = v => parseFloat(String(v || '').replace(/[^0-9.]/g, '')) || 0;

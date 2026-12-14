@@ -104,6 +104,41 @@ function faithlessInfo(ctx, d, T) {
   if (!n) return null;
   return {n, night:Object.fromEntries(cs.map(c => [c.id, (T.ev[c.id] || 0) + (moved[c.id] || 0)])), parties};
 }
+/* a state's ideological lean across every election, and the readings behind this year's figure */
+WS.usLeanHistory = k => {
+  const u = ui(), d = u.page().data, H = WS_US.leanHistory(k, d.leanAdj !== false), nm = (WS_US.states[k] || {}).name || k, y0 = (String(d.title || '').match(/\d{4}/) || [''])[0];
+  if (!H.length) return u.toast('No ideological lean for ' + nm);
+  const W = 640, Ht = 240, pl = 46, pr = 12, pt = 14, pb = 28, ys = H.map(h => parseInt(h[0], 10)), x0 = Math.min(...ys), x1 = Math.max(...ys);
+  const lim = Math.max(15, ...H.map(h => Math.abs(h[1]) + h[2])), X = y => pl + (y - x0) / Math.max(1, x1 - x0) * (W - pl - pr), Y = v => pt + (1 - (v + lim) / (2 * lim)) * (Ht - pt - pb);
+  const band = H.map(h => `${X(parseInt(h[0], 10)).toFixed(1)},${Y(h[1] + h[2]).toFixed(1)}`).concat(H.slice().reverse().map(h => `${X(parseInt(h[0], 10)).toFixed(1)},${Y(h[1] - h[2]).toFixed(1)}`)).join(' ');
+  const line = (i, cls) => `<polyline class="${cls}" points="${H.map(h => `${X(parseInt(h[0], 10)).toFixed(1)},${Y(h[i]).toFixed(1)}`).join(' ')}"/>`;
+  const ticks = []; for (let t = Math.ceil(x0 / 20) * 20; t <= x1; t += 20) ticks.push(`<line x1="${X(t)}" x2="${X(t)}" y1="${pt}" y2="${Ht - pb}" class="ulh-grid"/><text x="${X(t)}" y="${Ht - 8}" text-anchor="middle">${t}</text>`);
+  const yt = [-lim, -lim / 2, 0, lim / 2, lim].map(v => `<text x="${pl - 6}" y="${Y(v) + 4}" text-anchor="end">${v === 0 ? 'Even' : WS_US.leanLabel(v).replace(/\.\d$/, '')}</text>`).join('');
+  const cur = H.find(h => h[0].slice(0, 4) === y0);
+  const chart = `<svg class="ulh" viewBox="0 0 ${W} ${Ht}" role="img" aria-label="${esc(nm)}: ideological lean in every election"><rect x="${pl}" y="${pt}" width="${W - pl - pr}" height="${(Ht - pt - pb) / 2}" class="ulh-l"/><rect x="${pl}" y="${pt + (Ht - pt - pb) / 2}" width="${W - pl - pr}" height="${(Ht - pt - pb) / 2}" class="ulh-r"/>${ticks.join('')}<line x1="${pl}" x2="${W - pr}" y1="${Y(0)}" y2="${Y(0)}" class="ulh-zero"/><polygon points="${band}" class="ulh-band"/>${line(3, 'ulh-e')}${line(4, 'ulh-s')}${line(1, 'ulh-v')}${cur ? `<circle cx="${X(parseInt(cur[0], 10))}" cy="${Y(cur[1])}" r="4.5" class="ulh-cur"/>` : ''}${yt}<text x="${pl + 4}" y="${pt + 12}" class="ulh-tag">Left</text><text x="${pl + 4}" y="${Ht - pb - 5}" class="ulh-tag">Right</text></svg>`;
+  // this year's readings: each source's figure and how much it counts, plus the neighbouring elections
+  const SRC = {p:'Presidential vote', c:'Congressional delegation (Voteview)', d:'Senate and House vote', m:'Opinion polls (Caughey & Warshaw)', a:'Survey ideology (American Ideology Project)', g:'State legislature (Shor & McCarty)'};
+  const B = WS_US.leanBreakdown(d, k), D = (WS_US.leanDetail(d) || {})[k], L = (WS_US.lean(d) || {})[k], pre = WS_US.leanData && WS_US.leanData._pre && WS_US.leanData._pre[d.year] && WS_US.leanData._pre[d.year][k], w = WS_US.axisWeights(d);
+  const precs = B.map(b => 1 / (b.sd * b.sd)), pp = pre ? 1 / (w[0] * w[0] * pre[5] + w[1] * w[1] * pre[7]) : 0, tot = precs.reduce((a, b) => a + b, 0) + pp;
+  const rows = B.map((b, i) => `<tr><td>${esc(SRC[b.t] || b.t)}</td><td>${esc(WS_US.leanLabel(b.v))}</td><td>${Math.round(precs[i] / tot * 100)}%</td></tr>`).join('')
+    + (pre ? `<tr><td>Neighbouring elections <span class="ws-note">(the trend before and after)</span></td><td>${esc(WS_US.leanLabel(w[0] * pre[4] + w[1] * pre[6]))}</td><td>${Math.round(pp / tot * 100)}%</td></tr>` : '');
+  const body = `<div class="ulh-wrap"><p class="ws-note">Points left or right of the nation in every election. The shaded band is the model's ±; the thin lines are the economic (dashed) and social (dotted) axes.</p>${chart}
+    ${L != null && D ? `<h3>${esc(y0)}: ${esc(WS_US.leanLabel(L))} <span class="ws-note">± ${D.u.toFixed(1)} · economic ${esc(WS_US.leanLabel(D.E))}, social ${esc(WS_US.leanLabel(D.S))}</span></h3>` : ''}
+    ${B.length ? `<table class="wikitable ulh-t"><tr><th>Evidence</th><th>Reading</th><th>Counts for</th></tr>${rows}</table><p class="ws-note">Each source counts in proportion to how reliable it has proved in this era; landslides lean more on neighbouring elections. See Credits &amp; data sources for the method.</p>` : ''}</div>`;
+  u.modal(nm + ' — ideological lean', body);
+};
+/* the map's ideological-lean view (chosen in the map tools; not saved with the page) */
+function leanView(ctx, d) {
+  const m = WS.usMap.leanView; if (!m || !WS_US.lean) return null; const L = WS_US.lean(d), D = WS_US.leanDetail(d); if (!L || !D) return null;
+  const val = {}; Object.keys(L).forEach(k => { if (k.length === 2) val[k] = m === 'v' ? L[k] : m === 'E' ? D[k].E : D[k].S; });
+  const vs = Object.values(val).map(Math.abs).sort((a, b) => a - b), max = Math.max(8, vs[Math.floor(vs.length * .9)] || 20);
+  const cs = d.candidates || [], mv = (mapView(d).candidates || []), flat = c => mv.find(x => x.id === c.id) || c, sc = c => WS_US.ideoScalar(d, WS_US.candIdeo(d, c)), by = cs.slice().sort((a, b) => sc(a) - sc(b));
+  // full-strength party colours, so the darkest states read clearly
+  const strong = c => { const P = ctx.party((c.pty && c.pty.party) || c.party) || {}, h = (c.pty && c.pty.color) || P.color; return /^#[0-9a-f]{6}$/i.test(h || '') ? h : WS.usMap.candColor(ctx, flat(c)); };
+  const left = by.length ? strong(by[0]) : '#3366cc', right = by.length > 1 ? strong(by[by.length - 1]) : '#cc3333';
+  const nm = {v:'Ideological lean', E:'Economic lean', S:'Social lean'}[m], y = (String(d.title || '').match(/\d{4}/) || [''])[0];
+  return {val, max, left, right, title:nm, caption:`${nm} of the states${y ? ', ' + y : ''}: how far left or right of the nation each state stood, by the ideology of the candidates, parties and representatives it backed. Darker is further from the centre.`};
+}
 function capAuto(ctx, d, T, mode = 0) {   // mode 0 plain text, 1 HTML with coloured names, 2 wikitext
   const cs = (d.candidates || []).filter(c => T.ev[c.id] > 0).sort((a, b) => T.ev[b.id] - T.ev[a.id]);
   const last = s => U.text(s || '').trim().split(/\s+/).pop();
@@ -242,8 +277,8 @@ function infoboxHTML(page, ctx) {
   h += `<tr class="ws-edit-only"><td colspan="2" class="wfull">${H.add('data.candidates', 'uscand', 'Candidate')}</td></tr>`;
   if (d.map.visible !== false) {
     const paint = WS.usMap.paint || '';
-    h += `<tr class="ws-edit-only"><td colspan="2" class="wfull"><div class="usmap-tools"><label>Tap a state: <select data-usmap-paint><option value=""${paint ? '' : ' selected'}>Open its menu</option>${cs.map(c => `<option value="${esc(c.id)}"${paint === c.id ? ' selected' : ''}>Give to ${esc(WS.usMap.surname(c))}</option>`).join('')}<option value="-"${paint === '-' ? ' selected' : ''}>Mark undecided</option></select></label> <button type="button" class="ws-mini" data-usmap-reset>Reset to real result</button> <button type="button" class="ws-mini" data-toggle="data.map.visible">Hide map</button></div></td></tr>`;
-    h += `<tr><td colspan="2" class="wfull usmap-cell"><hr><div class="usmap-wrap" style="--usz:${WS.usMap.zoom || 1}">${WS.usMap.svg(ctx, mapView(d), {flips:WS.usMap.showFlips ? new Set(flipsOf(d).keys()) : null})}</div><div class="usmap-cap">${H.auto('data.mapCapOv', capAuto(ctx, d, T), d.mapCapOv, d.mapCapOv ? U.safeHTML(d.mapCapOv) : capAuto(ctx, d, T, 1))}</div></td></tr>`;
+    h += `<tr class="ws-edit-only"><td colspan="2" class="wfull"><div class="usmap-tools"><label>Tap a state: <select data-usmap-paint><option value=""${paint ? '' : ' selected'}>Open its menu</option>${cs.map(c => `<option value="${esc(c.id)}"${paint === c.id ? ' selected' : ''}>Give to ${esc(WS.usMap.surname(c))}</option>`).join('')}<option value="-"${paint === '-' ? ' selected' : ''}>Mark undecided</option></select></label> <button type="button" class="ws-mini" data-usmap-reset>Reset to real result</button> <button type="button" class="ws-mini" data-toggle="data.map.visible">Hide map</button>${WS_US.leanData ? ` <label>Map shows: <select data-usmap-view><option value=""${WS.usMap.leanView ? '' : ' selected'}>Results</option><option value="v"${WS.usMap.leanView === 'v' ? ' selected' : ''}>Ideological lean</option><option value="E"${WS.usMap.leanView === 'E' ? ' selected' : ''}>Economic lean</option><option value="S"${WS.usMap.leanView === 'S' ? ' selected' : ''}>Social lean</option></select></label>` : ''}</div></td></tr>`;
+    h += `<tr><td colspan="2" class="wfull usmap-cell"><hr><div class="usmap-wrap" style="--usz:${WS.usMap.zoom || 1}">${WS.usMap.svg(ctx, mapView(d), {flips:WS.usMap.showFlips ? new Set(flipsOf(d).keys()) : null, lean:leanView(ctx, d)})}</div><div class="usmap-cap">${leanView(ctx, d) ? esc(leanView(ctx, d).caption) : H.auto('data.mapCapOv', capAuto(ctx, d, T), d.mapCapOv, d.mapCapOv ? U.safeHTML(d.mapCapOv) : capAuto(ctx, d, T, 1))}</div></td></tr>`;
   } else h += `<tr class="ws-edit-only"><td colspan="2" class="wfull"><button type="button" class="ws-add" data-toggle="data.map.visible">+ Show Electoral College map</button></td></tr>`;
   const b = d.before || {}, a = d.after || {}, w = win >= 0 ? cs[win] : top != null && cs[top] && T.ev[cs[top].id] >= T.needed ? cs[top] : null;
   const pl = (p, col) => { const P = ctx.party(p) || {}; return p ? wl(esc(ctx.pname(p)), P.article || ctx.pname(p)) + pico(ctx, p, col) : ''; };
@@ -347,6 +382,7 @@ function stateMenu(k, anchor) {
   acts.push([f && U.num(f.n) > 0 ? `Faithless electors (${f.n})…` : 'Faithless electors…', () => faithless(k, anchor)]);
   if (f && U.num(f.n) > 0) acts.push(['Clear faithless electors', () => u.commit(p => { delete U.get(p, base).faithless; })]);
   if (WS.usSwing) acts.push(['@chart Scenario & swing…', () => WS.usSwing.open()]);
+  if (WS_US.leanData) acts.push(['@history Ideological lean history…\nEvery election, and what this year\'s figure is made of', () => WS.usLeanHistory(k)]);
   const LN = WS_US.lean ? WS_US.lean(d) : null, LR = LN && LN[k] != null ? WS_US.leanRank(d) : null;
   u.menuSheet(nm + (WS.usSwing ? WS.usSwing.vsReal(d, k) : '') + (LR ? ` · ideological lean ${WS_US.leanLabel(LN[k])} (${LR[k]} of ${LR.n} from the left)` : ''), acts, anchor);
 }
@@ -375,7 +411,8 @@ document.addEventListener('click', e => {
   if (paint) { const u = ui(), w = paint === '-' ? '' : paint; return u.commit(p => { const x = p.data.map.states[k]; if (!x) return; x.w = w; if (x.split && x.dist) x.dist.forEach(z => { z.w = w; }); }); }
   stateMenu(k, st);
 });
-document.addEventListener('change', e => { const s = e.target.closest('[data-usmap-paint]'); if (s) WS.usMap.paint = s.value; });
+document.addEventListener('change', e => { const s = e.target.closest('[data-usmap-paint]'); if (s) WS.usMap.paint = s.value;
+  const v = e.target.closest('[data-usmap-view]'); if (v) { WS.usMap.leanView = v.value || ''; ui().rerender(); } });
 /* infobox options dialog */
 WS.usOpts = () => {
   const u = ui(), d = u.page().data, ck = (path, on, label, help) => `<label class="us-opt"><span><b>${label}</b>${help ? `<small>${help}</small>` : ''}</span><input type="checkbox" data-set-bool="${path}"${on ? ' checked' : ''}></label>`;

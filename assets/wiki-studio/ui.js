@@ -1723,7 +1723,7 @@ async function boot() {
   saveEl().textContent = (await WS.store.persistent()) ? 'Saved' : 'Session only';
   const hm = location.hash.match(/edit/); if (hm) setMode('edit');
 }
-WS.ui = {picker, page:() => S.page, profile:() => S.profile, goPage, modal, sheet, closeLayer, commit, setPath, menuSheet, promptBox, confirmBox, toast, partyPicker, moveItem};
+WS.ui = {rerender:() => renderAll(), picker, page:() => S.page, profile:() => S.profile, goPage, modal, sheet, closeLayer, commit, setPath, menuSheet, promptBox, confirmBox, toast, partyPicker, moveItem};
 boot().catch(e => { console.error(e); const b = $('#ws-boot'); if (b) b.textContent = 'Could not start: ' + e.message; });
 })();
 

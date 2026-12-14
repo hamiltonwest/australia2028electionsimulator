@@ -15,6 +15,6 @@ Inputs (not committed; download them and fix the paths at the top of each script
 - MIT Election Lab county presidential 2000–2024: https://doi.org/10.7910/DVN/VOQCHQ
 - Census Working Paper 56 combined state tables: https://www2.census.gov/library/working-papers/2002/demo/pop-twps0056/tabs15-65.xlsx
 
-`sweep.js` tunes on elections in years divisible by 8 and reports the untouched rest. `benchmark.js` scores the lean against the independent benchmarks in `assets/wiki-studio/lean-benchmarks.json`:
+`model.js` (run last) fits the state-space model — measurement noise per source and era by EM, drift and landslide factor on the tuning elections, ± calibration against Berry et al. — and precomputes every election's default lean into the data file. `sweep.js` tunes on elections in years divisible by 8 and reports the untouched rest. `benchmark.js` scores the lean against the independent benchmarks in `assets/wiki-studio/lean-benchmarks.json`:
 Berry et al. citizen ideology (1960–2012), Gallup, and held-out third-party votes. The era weights in `us-thirds.js` (ERA_DEFAULT)
 were chosen with it. Full citations: `wiki-studio-credits.html`.

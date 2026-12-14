@@ -71,12 +71,15 @@ function tally(d) {
 function svg(ctx, d, o = {}) {
   const cands = d.candidates || [], byId = Object.fromEntries(cands.map(c => [c.id, c])), S = (d.map || {}).states || {};
   const pal = palette(ctx, cands), col = id => byId[id] ? (pal[id] || candColor(ctx, byId[id])) : UNDECIDED;
-  const fillOf = k => { const s = S[k]; if (!s) { const p = PARENT[k]; return p && S[p] ? fillOf(p) : TERRITORY; } return s.nv ? NOVOTE : col(s.w); };
+  // ideological lean view: shade each state from the left colour to the right colour by its lean (points)
+  const LV = o.lean, mix = (a, b, t) => { const h = x => parseInt(x, 16), A = [1, 3, 5].map(i => h(a.slice(i, i + 2))), B = [1, 3, 5].map(i => h(b.slice(i, i + 2))); return '#' + A.map((x, i) => Math.round(x + (B[i] - x) * t).toString(16).padStart(2, '0')).join(''); };
+  const leanFill = k => { const v = LV.val[k]; if (v == null) return NOVOTE; const t = Math.min(1, Math.abs(v) / LV.max); return mix('#f8f9fa', v > 0 ? LV.left : LV.right, .12 + .88 * t); };
+  const fillOf = k => { const s = S[k]; if (!s) { const p = PARENT[k]; return p && S[p] ? fillOf(p) : TERRITORY; } if (LV) return leanFill(k); return s.nv ? NOVOTE : col(s.w); };
   const T = tally(d);
   let shapes = '', labels = '', extra = '';
   Object.keys(PATHS).forEach(k => {
     const s = S[k], nm = (WS_US.states[k] || {}).name || k;
-    const tip = s ? `${nm}: ${s.nv ? 'did not vote' : (byId[s.w] ? U.text(byId[s.w].name) : 'Undecided')} (${U.num(s.ev) || 0})` : (PARENT[k] && S[PARENT[k]] ? `Part of ${(WS_US.states[PARENT[k]] || {}).name}` : `${nm}: not yet a state`);
+    const tip = s && LV ? `${nm}: ideological lean ${LV.val[k] == null ? 'unknown' : WS_US.leanLabel(LV.val[k])}` : s ? `${nm}: ${s.nv ? 'did not vote' : (byId[s.w] ? U.text(byId[s.w].name) : 'Undecided')} (${U.num(s.ev) || 0})` : (PARENT[k] && S[PARENT[k]] ? `Part of ${(WS_US.states[PARENT[k]] || {}).name}` : `${nm}: not yet a state`);
     shapes += `<path class="usst${s ? '' : ' usterr'}${o.flips && o.flips.has(k) ? ' usflip' : ''}"${s ? ` data-usst="${k}"` : ''} d="${PATHS[k]}" fill="${fillOf(k)}"><title>${esc(tip)}</title></path>`;
   });
   const shownOf = k => { const s = S[k] || {}; const a = stateAlloc(s, byId).out; return a[s.w] || 0; };
@@ -94,8 +97,11 @@ function svg(ctx, d, o = {}) {
     if (!s.nv) labels += badges(k, x + txt.length * 12.4 + 14, y - 8, 24);
   });
   Object.keys(S).forEach(k => { const s = S[k]; if (!s.split || !s.dist || s.alloc) return; s.dist.forEach((x, i) => { const p = DIST[k + '-' + (i + 1)]; if (!p || x.w === s.w) return; extra += `<g data-usdist="${k}|${i}"><circle cx="${p[0]}" cy="${p[1]}" r="12.5" fill="${col(x.w)}"/><text x="${p[0]}" y="${p[1] + 7.5}" class="usev" font-size="21" text-anchor="middle">1</text></g>`; }); });
-  if (S.DC) extra += `<path data-usst="DC" class="usst" d="${star(753, 236, 9.5, 4)}" fill="${S.DC.nv ? NOVOTE : col(S.DC.w)}" stroke="#fff" stroke-width="1.2"/>`;
+  if (S.DC) extra += `<path data-usst="DC" class="usst" d="${star(753, 236, 9.5, 4)}" fill="${LV ? leanFill('DC') : S.DC.nv ? NOVOTE : col(S.DC.w)}" stroke="#fff" stroke-width="1.2"/>`;
   const order = cands.filter(c => T.ev[c.id] > 0 || o.allLegend).sort((a, b) => (a.party === 'dem' ? -1 : 0) - (b.party === 'dem' ? -1 : 0) || T.ev[b.id] - T.ev[a.id]);
+  if (LV) { const gid = 'lg' + Math.random().toString(36).slice(2, 7);
+    const legend = `<defs><linearGradient id="${gid}"><stop offset="0" stop-color="${LV.left}"/><stop offset=".5" stop-color="#f8f9fa"/><stop offset="1" stop-color="${LV.right}"/></linearGradient></defs><text x="940" y="517" class="usev" font-size="19" text-anchor="end">${esc(LV.title)}</text><rect x="720" y="524" width="220" height="12" fill="url(#${gid})" stroke="#000" stroke-width="1"/><text x="720" y="556" class="usev" font-size="17">Left</text><text x="940" y="556" class="usev" font-size="17" text-anchor="end">Right</text>`;
+    return `<svg class="usmap" viewBox="0 0 960 559" role="img" aria-label="Map of ideological lean"><g class="usshapes" stroke="#fff" stroke-width="0.8" stroke-linejoin="round">${shapes}</g><path d="${INSETS}" fill="none" stroke="#A9A9A9" stroke-width="1.6"/>${extra.replace(/<g class="usfaith">[\s\S]*?<\/g>/g, '')}${labels}${legend}</svg>`; }
   let ly = 382; const legend = order.map(c => { const g = `<rect x="779.5" y="${ly + .5}" width="17" height="17" fill="${pal[c.id] || candColor(ctx, c)}" stroke="#000" stroke-width="1"/><text x="807" y="${ly + 17}" class="usev" font-size="26">${esc(surname(c))}</text>`; ly += 31; return g; }).join('');
   return `<svg class="usmap" viewBox="0 0 960 559" role="img" aria-label="Electoral College map"><g class="usshapes" stroke="#fff" stroke-width="0.8" stroke-linejoin="round">${shapes}</g><path d="${INSETS}" fill="none" stroke="#A9A9A9" stroke-width="1.6"/>${extra}${labels}${legend}</svg>`;
 }

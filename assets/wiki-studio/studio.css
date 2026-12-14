@@ -1219,3 +1219,10 @@ body.ws-editing button.us-tune.ws-edit-only{display:inline-flex!important}
 @media (max-width:640px){.us-ideo{font-size:12px}.us-ideo td,.us-ideo th{padding:3px 4px}.us-ideo-sel{min-width:5.6em;font-size:11px}}
 .us-lean-pop{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:6px 0;font-size:13px}
 .us-lean-pop label{display:inline-flex;align-items:baseline;gap:4px}
+.ulh{width:100%;height:auto;font:11px sans-serif;fill:#54595d}
+.ulh-l{fill:#eaf3ff;opacity:.55}.ulh-r{fill:#fee7e6;opacity:.55}
+.ulh-grid{stroke:#eaecf0}.ulh-zero{stroke:#a2a9b1;stroke-dasharray:3 3}
+.ulh-band{fill:#c8ccd1;opacity:.55}
+.ulh-v{fill:none;stroke:#202122;stroke-width:2}.ulh-e{fill:none;stroke:#36c;stroke-width:1.2;stroke-dasharray:5 3}.ulh-s{fill:none;stroke:#b32424;stroke-width:1.2;stroke-dasharray:1.5 2.5}
+.ulh-cur{fill:#fff;stroke:#202122;stroke-width:2}.ulh-tag{font-weight:bold;fill:#72777d}
+.ulh-t{width:100%;font-size:13px}.ulh-wrap h3{margin:10px 0 4px}

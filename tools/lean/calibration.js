@@ -1,0 +1,13 @@
+global.window = {}; const P = '/home/claude/repo/assets/wiki-studio/';
+['us-data.js', 'us-elections.js', 'us-thirds.js', 'us-lean-data.js'].forEach(f => require(P + f));
+const US = window.WS_US, BM = require(P + 'lean-benchmarks.json'), num = v => parseFloat(String(v || '').replace(/[^0-9.]/g, '')) || 0;
+let inside = 0, n = 0; Object.entries(BM.berry).filter(([y]) => +y % 8 !== 0).forEach(([y, B]) => { const d = US.buildElection(y), L = US.lean(d), D = US.leanDetail(d), ks = Object.keys(B).filter(k => L[k] != null);
+  const xs = ks.map(k => B[k]), ys = ks.map(k => L[k]), mx = xs.reduce((a, b) => a + b, 0) / xs.length, my = ys.reduce((a, b) => a + b, 0) / ys.length, bb = xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0) / xs.reduce((a, x) => a + (x - mx) ** 2, 0);
+  ks.forEach((k, i) => { n++; if (Math.abs(ys[i] - (my + bb * (xs[i] - mx))) <= D[k].u) inside++; }); });
+console.log('test-year coverage of ±:', (inside / n * 100).toFixed(1) + '% (target 68%)');
+const rank = a => { const s = a.map((v, i) => [v, i]).sort((x, y) => x[0] - y[0]), r = []; for (let j = 0; j < s.length;) { let e = j; while (e + 1 < s.length && s[e + 1][0] === s[j][0]) e++; for (let q = j; q <= e; q++) r[s[q][1]] = (j + e) / 2; j = e + 1; } return r; };
+const pear = (a, b) => { const n = a.length, ma = a.reduce((x, y) => x + y, 0) / n, mb = b.reduce((x, y) => x + y, 0) / n; let c = 0, va = 0, vb = 0; for (let i = 0; i < n; i++) { c += (a[i] - ma) * (b[i] - mb); va += (a[i] - ma) ** 2; vb += (b[i] - mb) ** 2; } return c / Math.sqrt(va * vb); };
+const HO = [['1844', /Birney/, 1], ['1848', /Buren/, 1], ['1852', /Hale/, 1], ['1856', /Fillmore/, -1], ['1860', /Breckinridge/, -1], ['1880', /Weaver/, 1], ['1884', /Butler/, 1], ['1888', /Streeter/, 1], ['1892', /Weaver/, 1], ['1896', /Palmer/, -1]];
+HO.forEach(([y, re, dir]) => { const d = US.buildElection(y), c = d.candidates.find(x => re.test(x.name)), t = !c && US.thirdsFor(d).find(x => re.test(x.n || '')); if (!c && !t) return console.log(y, re.source, 'not found');
+  const id = c ? c.id : t.id, v = k => c ? num((d.map.states[k].votes || {})[c.id]) : (t.v[k] || 0); d.ideo = {[id]:0}; const L = US.lean(d), ks = Object.keys(L).filter(k => k.length === 2 && num(d.map.states[k].total));
+  console.log(y, re.source, (pear(rank(ks.map(k => L[k])), rank(ks.map(k => v(k) / num(d.map.states[k].total)))) * dir).toFixed(2)); });

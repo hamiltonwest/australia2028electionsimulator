@@ -205,7 +205,7 @@ WS.parties = {
     return profile.colourScheme === 'wiki' && p.wiki ? p.wiki : p.color;
   },
   name(profile, key, override) { if (override) return override; const p = this.get(profile, key); return p ? p.name : (key ? key : ''); },
-  icon(profile, key) { const p = this.get(profile, key); if (!p) return ''; if (p.iconImg) return p.iconImg; return p.icon ? (/^(https?:|data:)/.test(p.icon) ? p.icon : 'assets/img/party-icons/' + p.icon + '.png?v=20261217l') : ''; }
+  icon(profile, key) { const p = this.get(profile, key); if (!p) return ''; if (p.iconImg) return p.iconImg; return p.icon ? (/^(https?:|data:)/.test(p.icon) ? p.icon : 'assets/img/party-icons/' + p.icon + '.png?v=20261217m') : ''; }
 };
 
 /* ---------- profiles ---------- */

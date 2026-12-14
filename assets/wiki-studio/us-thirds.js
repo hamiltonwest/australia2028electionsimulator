@@ -24,7 +24,9 @@ const ERA_DEFAULT = [
   // wc congress · wd Senate/House vote · wm Caughey–Warshaw opinion · wa American Ideology Project · wg state legislatures ·
   // data Voteview party offsets · hand Solid South adjustment · ws social-axis weight · party hand placements.
   // Tuned on elections in years divisible by 8 and checked on the rest (scripts in tools/lean).
-  {until:1855, wc:0, wd:0, data:0, hand:1},
+  {until:1835, wc:0, wd:0, data:0, hand:1},
+  // from the 1836 gag-rule fight slavery divides the parties (Voteview's second dimension): weight it, with state party offsets
+  {until:1855, wc:0, wd:0, data:1, hand:1, ws:.65},
   // the sectional crisis and Reconstruction: slavery and race were the dividing line
   // (in these Congresses Voteview's first dimension is slavery and Reconstruction itself, so the parties are placed by hand)
   {until:1876, wc:0, wd:0, data:0, hand:1, ws:.6, party:{rep:[.3, -.8], nu:[.3, -.8], dem:[-.3, .8], lr:[-.1, .3]}},
@@ -124,68 +126,129 @@ function presLean(label, o, adj) {
   };
   Object.entries(states).forEach(([k, s]) => {
     const V = s.votes || {}, vs = Object.values(V).reduce((a, z) => a + (num(z) || 0), 0), tot = num(s.total) || vs; if (!tot || !vs) return;
-    const sc = score(k, V, tot, true, true); per[k] = sc; nE += sc[0] * tot; nS += sc[1] * tot; nT += tot;
+    // the national baseline weights states by their population (who could vote), not by turnout, where the census allows
+    const sc = score(k, V, tot, true, true), wt = (LDy && LDy.pw && LDy.pw[k]) || tot; per[k] = sc; nE += sc[0] * wt; nS += sc[1] * wt; nT += wt;
     (s.dist || []).forEach((x, i) => { const dv = Object.values(x.votes || {}).reduce((a, z) => a + (num(z) || 0), 0); if (dv) per[`${k}-${String(i + 1).padStart(2, '0')}`] = score(k, x.votes, dv, false, false); });
   });
   if (!nT) return (RAW[key] = null);
   const out = {}, ne = nE / nT, ns = nS / nT; Object.keys(per).forEach(k => { out[k] = [-(per[k][0] - ne) * 100, -(per[k][1] - ns) * 100]; });
   return (RAW[key] = out);
 }
-/* one election's lean before blending with its neighbours: {k: {E, S, v (combined), u (spread between measures)}} */
-const ONE = {};
-function oneLean(label, o, adj) {
-  const key = label + '|' + JSON.stringify(o || {}) + '|' + adj; if (ONE[key] !== undefined) return ONE[key];
-  const P = presLean(label, o, adj); if (!P) return (ONE[key] = null);
-  const L = LD()[label], w = W(label), y = yr(label), out = {};
-  const ec = era(y), wc = ec.wc || 0, wd = ec.wd || 0, wm = (ec.wm || 0) * ((L && L.mw) || 1), wa = ec.wa || 0, wg = ec.wg || 0;
+/* ---------------------------------------------------------------------------------------------------------------
+   The statistical model. Each state has a true ideological position on each axis that drifts slowly from election
+   to election (a random walk). Every measure — the presidential vote, the congressional delegation, Senate and House
+   votes, opinion polls, survey ideology, the state legislature — is a noisy reading of it, with its own noise for
+   each era (estimated from the data by tools/lean/model.js). A Kalman filter run forwards and backwards over all
+   60 elections combines them: years with more and better evidence count for more, landslides lean on their
+   neighbours, and the ± is the model's own uncertainty, calibrated against independent benchmarks.
+   --------------------------------------------------------------------------------------------------------------- */
+const bucket = y => y <= 1855 ? 'a' : y <= 1876 ? 'b' : y <= 1931 ? 'c' : y <= 1959 ? 'd' : y <= 1995 ? 'e' : 'f';
+const MODEL0 = {q:[9, 9], ls:2, k:1, sig:{}};
+const MODEL = () => (US.leanCfg && US.leanCfg.model) || (US.leanData && US.leanData._model) || MODEL0;
+const SIG0 = {p:[6, 6], c:[9, 9], d:[8, 8], m:[9, 9], a:[7, 7], g:[9, 9]};
+/* every measure for one election: {k: {p:[E,S], c:…, d:…, m:…, a:…, g:…}} in points (+ = left of the nation) */
+const CMP = {};
+function components(label, o, adj) {
+  const key = label + '|' + JSON.stringify(o || {}) + '|' + adj; if (CMP[key] !== undefined) return CMP[key];
+  const P = presLean(label, o, adj); if (!P) return (CMP[key] = null);
+  const L = LD()[label], out = {};
   // survey and legislature measures arrive standardised: give them the spread the presidential measure has that year
   const sdv = f => { const xs = Object.keys(P).filter(k => k.length === 2).map(k => f(P[k])), m = xs.reduce((a, b) => a + b, 0) / (xs.length || 1); return Math.sqrt(xs.reduce((a, b) => a + (b - m) * (b - m), 0) / (xs.length || 1)) || 10; };
   const sE = sdv(p => p[0]), sS = sdv(p => p[1]);
-  Object.keys(P).forEach(k => {
-    // a district's House member wins partly on a personal vote, so at district level the presidential vote counts for most
-    const dist = k.length > 2, parts = [];
-    if (adj && L && L.c[k] && wc) parts.push([L.c[k], dist ? .1 : wc]);
-    if (adj && L && L.d && L.d[k] && wd) parts.push([L.d[k], dist ? .1 : wd]);
-    if (adj && !dist && L && L.m && L.m[k] && wm) parts.push([[L.m[k][0] * sE, L.m[k][1] * sS], wm]);
-    if (adj && !dist && L && L.a && L.a[k] && wa) parts.push([[L.a[k] * sE, L.a[k] * sS], wa]);
-    if (adj && !dist && L && L.g && L.g[k] && wg) parts.push([[L.g[k] * sE, L.g[k] * sS], wg]);
-    parts.unshift([P[k], Math.max(dist ? .8 : .25, 1 - parts.reduce((a, p) => a + p[1], 0))]);
-    const sw = parts.reduce((a, p) => a + p[1], 0), E = parts.reduce((a, p) => a + p[0][0] * p[1], 0) / sw, S = parts.reduce((a, p) => a + p[0][1] * p[1], 0) / sw, v = w[0] * E + w[1] * S;
-    const u = parts.length > 1 ? Math.sqrt(parts.reduce((a, p) => a + p[1] * Math.pow(w[0] * p[0][0] + w[1] * p[0][1] - v, 2), 0) / sw) : Math.abs(v) * .25 + 3;
-    out[k] = {E, S, v, u};
-  });
-  return (ONE[key] = out);
+  // each era uses only the sources that testing showed help there (ERA_DEFAULT: wc, wd, wm, wa, wg); the model weighs them
+  const ec = era(yr(label)) || {}, use = t => !!ec['w' + t];
+  Object.keys(P).forEach(k => { const x = {p:P[k]};
+    if (adj && L) { if (use('c') && L.c[k]) x.c = L.c[k]; if (use('d') && L.d && L.d[k]) x.d = L.d[k];
+      if (k.length === 2) { if (use('m') && L.m && L.m[k]) x.m = [L.m[k][0] * sE, L.m[k][1] * sS]; if (use('a') && L.a && L.a[k]) x.a = [L.a[k] * sE, L.a[k] * sS]; if (use('g') && L.g && L.g[k]) x.g = [L.g[k] * sE, L.g[k] * sS]; } }
+    out[k] = x; });
+  return (CMP[key] = out);
 }
 const landslide = label => { let R = null; try { R = US.buildElection(label); } catch (e) {} if (!R) return false; const cs = R.candidates || [], p = cs.map(c => num(c.pct) || 0), ev = cs.map(c => num(c.ev) || 0), te = ev.reduce((a, b) => a + b, 0);
   return Math.max(...p, 0) >= 57 || (te && Math.max(...ev) / te >= .85); };
-/* ideological lean of every state for an election: {k: points, + = left of the nation} (US.leanDetail has the parts) */
+const LSL = {}; const isLandslide = l => LSL[l] !== undefined ? LSL[l] : (LSL[l] = landslide(l));
+/* one election's measurements for a state, fused per axis into a single reading: [[yE, varE], [yS, varS]] or null */
+function fuse(label, x, district) {
+  if (!x) return null; const M = MODEL(), sg = (M.sig[bucket(yr(label))] || {}), out = [];
+  for (let ax = 0; ax < 2; ax++) { let pr = 0, sm = 0;
+    Object.keys(x).forEach(t => { let s = (sg[t] || SIG0[t] || [9, 9])[ax]; if (t === 'p' && isLandslide(label)) s *= M.ls || 1; if (district && t !== 'p') s *= 3; const v = s * s; pr += 1 / v; sm += x[t][ax] / v; });
+    out.push(pr ? [sm / pr, 1 / pr] : null); }
+  return out[0] ? out : null;
+}
+/* forward and backward filters over every election for one state and axis; returns, for each election, the
+   leave-this-election-out prior [mean, var] and the posterior [mean, var] */
+function smooth(ys, q) {
+  const n = ys.length, BIG = 1e6, fw = [], bw = [];
+  let m = 0, P = BIG;
+  for (let t = 0; t < n; t++) { if (t) P += q; fw[t] = [m, P]; const y = ys[t]; if (y) { const Pn = 1 / (1 / P + 1 / y[1]); m = Pn * (m / P + y[0] / y[1]); P = Pn; } }
+  m = 0; P = BIG;
+  for (let t = n - 1; t >= 0; t--) { if (t < n - 1) P += q; bw[t] = [m, P]; const y = ys[t]; if (y) { const Pn = 1 / (1 / P + 1 / y[1]); m = Pn * (m / P + y[0] / y[1]); P = Pn; } }
+  return ys.map((y, t) => { const a = fw[t], b = bw[t], Pp = 1 / (1 / a[1] + 1 / b[1]), mp = Pp * (a[0] / a[1] + b[0] / b[1]);
+    if (!y) return {prior:[mp, Pp], post:[mp, Pp]}; const Pq = 1 / (1 / Pp + 1 / y[1]); return {prior:[mp, Pp], post:[Pq * (mp / Pp + y[0] / y[1]), Pq]}; });
+}
+/* the full model for every election (default ideologies): {label: {k: [E, S, varE, varS, priorE, priorVarE, priorS, priorVarS]}} */
+let FULL = null;
+function fullModel(adj) {
+  if (FULL && FULL.adj === adj) return FULL.res;
+  const Ls = US.electionLabels || [], C = Ls.map(l => components(l, null, adj)), keys = new Set(); C.forEach(c => c && Object.keys(c).forEach(k => keys.add(k)));
+  const res = {}; Ls.forEach(l => { res[l] = {}; }); const q = MODEL().q;
+  keys.forEach(k => { const ys = Ls.map((l, i) => fuse(l, C[i] && C[i][k], k.length > 2));
+    const sE = smooth(ys.map(y => y && y[0]), q[0]), sS = smooth(ys.map(y => y && y[1]), q[1]);
+    Ls.forEach((l, i) => { if (!C[i] || !C[i][k]) return; res[l][k] = [sE[i].post[0], sS[i].post[0], sE[i].post[1], sS[i].post[1], sE[i].prior[0], sE[i].prior[1], sS[i].prior[0], sS[i].prior[1]]; }); });
+  FULL = {adj, res}; return res;
+}
+/* the lean data (~350 KB) loads only when a US election page first asks for it, then the page redraws */
+let loading = null;
+US.ensureLeanData = () => {
+  if (US.leanData || loading || typeof document === 'undefined') return; const me = [...document.scripts].find(x => /us-thirds\.js/.test(x.src)), v = me && (me.src.match(/\?v=[^&]+/) || [''])[0];
+  loading = document.createElement('script'); loading.src = 'assets/wiki-studio/us-lean-data.js' + (v || ''); loading.async = true;
+  loading.onload = () => { US.leanReset(); window.WS && WS.ui && WS.ui.rerender && WS.ui.rerender(); };
+  loading.onerror = () => { loading = null; }; document.head.appendChild(loading);
+};
+US._leanCore = {components, fuse, smooth, fullModel, bucket, isLandslide, presLean, resetModel:() => { FULL = null; Object.keys(LC).forEach(k => delete LC[k]); Object.keys(DC).forEach(k => delete DC[k]); }};
+/* ideological lean of every state for an election: {k: points, + = left of the nation} (US.leanDetail has E, S and ±) */
 const LC = {}, DC = {};
-US.leanReset = () => { [RAW, ONE, LC, DC].forEach(o => Object.keys(o).forEach(k => delete o[k])); };
+US.leanReset = () => { [RAW, CMP, LC, DC, LSL].forEach(o => Object.keys(o).forEach(k => delete o[k])); FULL = null; };
 function compute(d) {
   const label = curYear(d), o = ovr(d), adj = d.leanAdj !== false, key = label + '|' + JSON.stringify(o) + '|' + adj + '|' + !!d.leanPop; if (LC[key] !== undefined) return key;
-  const cur = oneLean(label, o, adj); if (!cur) { LC[key] = null; DC[key] = null; return key; }
-  const Ls = US.electionLabels || [], i = Ls.indexOf(label), prev = i > 0 ? oneLean(Ls[i - 1], null, adj) : null, next = i >= 0 && i < Ls.length - 1 ? oneLean(Ls[i + 1], null, adj) : null;
-  const states = Object.keys(cur).filter(k => k.length === 2), medU = states.map(k => cur[k].u).sort((a, b) => a - b)[states.length >> 1] || 0;
-  const shaky = adj && (landslide(label) || states.length < 20 || medU > 10);
-  const out = {}, det = {};
-  Object.keys(cur).forEach(k => { const c = cur[k], p = prev && prev[k], n = shaky && next && next[k];
-    const ws = [[c, 1]].concat(p ? [[p, shaky ? .5 : 1 / 3]] : []).concat(n ? [[n, .5]] : []), base = shaky ? 2 : 3, tw = (p ? (shaky ? .5 : 1) : 0) + (n ? .5 : 0);
-    // ¾ this election and ¼ the one before; in a landslide or a thin year ½ this, ¼ before, ¼ after
-    const wc = shaky ? (p && n ? .5 : p || n ? .67 : 1) : (p ? .75 : 1), wpv = p ? (shaky ? (n ? .25 : .33) : .25) : 0, wnx = n ? (p ? .25 : .33) : 0, t = wc + wpv + wnx;
-    const mix = f => (wc * f(c) + (p ? wpv * f(p) : 0) + (n ? wnx * f(n) : 0)) / t;
-    det[k] = {E:mix(x => x.E), S:mix(x => x.S), u:mix(x => x.u) + (shaky ? 1.5 : 0)}; out[k] = mix(x => x.v); });
+  const w = W(label), M = MODEL(), kc = M.k || 1, out = {}, det = {};
+  if (!adj) {   // the presidential vote alone, no model
+    const P = presLean(label, o, false); if (!P) { LC[key] = null; DC[key] = null; return key; }
+    Object.keys(P).forEach(k => { det[k] = {E:P[k][0], S:P[k][1], u:Math.abs(w[0] * P[k][0] + w[1] * P[k][1]) * .25 + 3}; out[k] = w[0] * P[k][0] + w[1] * P[k][1]; });
+  } else {
+    const pre = US.leanData && US.leanData._pre && US.leanData._pre[label], hasO = Object.keys(o).length > 0;
+    let base = null;
+    if (pre && !hasO) base = pre;                  // precomputed (instant)
+    else if (!hasO) base = fullModel(true)[label];
+    if (base) Object.keys(base).forEach(k => { const r = base[k]; det[k] = {E:r[0], S:r[1], u:kc * Math.sqrt(w[0] * w[0] * r[2] + w[1] * w[1] * r[3])}; out[k] = w[0] * r[0] + w[1] * r[1]; });
+    else {   // ideologies edited for this election: combine the stored leave-this-election-out prior with this election's new readings
+      const C = components(label, o, true); if (!C) { LC[key] = null; DC[key] = null; return key; }
+      const PR = pre || fullModel(true)[label] || {};
+      Object.keys(C).forEach(k => { const y = fuse(label, C[k], k.length > 2), r = PR[k]; if (!y) return;
+        const ax = (i, pm, pv) => { if (!r || pv == null) return y[i]; const Pq = 1 / (1 / pv + 1 / y[i][1]); return [Pq * (pm / pv + y[i][0] / y[i][1]), Pq]; };
+        const e = ax(0, r && r[4], r && r[5]), s2 = ax(1, r && r[6], r && r[7]);
+        det[k] = {E:e[0], S:s2[0], u:kc * Math.sqrt(w[0] * w[0] * e[1] + w[1] * w[1] * s2[1])}; out[k] = w[0] * e[0] + w[1] * s2[0]; });
+    }
+  }
+  if (!Object.keys(out).length) { LC[key] = null; DC[key] = null; return key; }
   // whole adult population instead of voters: put back the people shut out of voting because of race, whose views on
   // civil rights and economics sat well to the left of their states' voters (an estimate — see Credits & data sources)
-  if (d.leanPop && LDy(label) && LDy(label).x) { const X = LDy(label).x, ks = Object.keys(out).filter(k => k.length === 2), wgt = k => (num(((US.buildElection(label).map.states || {})[k] || {}).total) || 1) / (1 - (X[k] || 0));
-    const sdE = Math.sqrt(ks.reduce((a, k) => a + det[k].E * det[k].E, 0) / ks.length) || 10, sdS = Math.sqrt(ks.reduce((a, k) => a + det[k].S * det[k].S, 0) / ks.length) || 10, w = W(label);
+  if (d.leanPop && LDy(label) && LDy(label).x) { const X = LDy(label).x, ks = Object.keys(out).filter(k => k.length === 2), PW = LDy(label).pw || {}, R = US.buildElection(label);
+    const wgt = k => (PW[k] || num(((R.map.states || {})[k] || {}).total) || 1) / (PW[k] ? 1 : 1 - (X[k] || 0));
+    const sdE = Math.sqrt(ks.reduce((a, k) => a + det[k].E * det[k].E, 0) / ks.length) || 10, sdS = Math.sqrt(ks.reduce((a, k) => a + det[k].S * det[k].S, 0) / ks.length) || 10;
     const gE = 1.2 * sdE, gS = 2 * sdS; let mE = 0, mS = 0, tw = 0;
     ks.forEach(k => { const x = X[k] || 0, ww = wgt(k); det[k].pE = det[k].E + x * (gE - det[k].E); det[k].pS = det[k].S + x * (gS - det[k].S); mE += ww * det[k].pE; mS += ww * det[k].pS; tw += ww; });
     mE /= tw; mS /= tw; ks.forEach(k => { const D = det[k]; D.E = D.pE - mE; D.S = D.pS - mS; delete D.pE; delete D.pS; out[k] = w[0] * D.E + w[1] * D.S; });
   }
   LC[key] = out; DC[key] = det; return key;
 }
-US.lean = d => LC[compute(d)];
-US.leanDetail = d => DC[compute(d)];
+US.lean = d => { if (!US.leanData) { US.ensureLeanData && US.ensureLeanData(); return null; } return LC[compute(d)]; };
+US.leanDetail = d => { if (!US.leanData) return null; return DC[compute(d)]; };
+/* a state's lean in every election (default ideologies), for the history chart: [[label, v, u], …] */
+US.leanHistory = (k, adj) => { const Ls = US.electionLabels || [], PRE = US.leanData && US.leanData._pre, M = MODEL(), kc = M.k || 1;
+  return Ls.map(l => { const r = (PRE && PRE[l] ? PRE[l] : fullModel(adj !== false)[l] || {})[k]; if (!r) return null; const w = W(l); return [l, w[0] * r[0] + w[1] * r[1], kc * Math.sqrt(w[0] * w[0] * r[2] + w[1] * w[1] * r[3]), r[0], r[1]]; }).filter(Boolean); };
+/* the readings behind one state's figure, for the breakdown (points, combined axis) */
+US.leanBreakdown = (d, k) => { const label = curYear(d), C = components(label, ovr(d), d.leanAdj !== false), w = W(label), M = MODEL(), sg = M.sig[bucket(yr(label))] || {};
+  if (!C || !C[k]) return []; return Object.keys(C[k]).map(t => { const x = C[k][t], s = (sg[t] || SIG0[t] || [9, 9]); return {t, v:w[0] * x[0] + w[1] * x[1], E:x[0], S:x[1], sd:Math.sqrt(w[0] * w[0] * s[0] * s[0] + w[1] * w[1] * s[1] * s[1]) * (t === 'p' && isLandslide(label) ? (M.ls || 1) : 1)}; }); };
 US.leanRank = d => { const L = US.lean(d); if (!L) return null; const ks = Object.keys(L).filter(k => k.length === 2).sort((a, b) => L[b] - L[a]); const r = {}; ks.forEach((k, i) => { r[k] = i + 1; }); r.n = ks.length; return r; };
 US.leanLabel = v => v == null ? '' : Math.abs(v) < .05 ? 'Even' : (v > 0 ? 'L+' : 'R+') + Math.abs(v).toFixed(1);
 US.ideoLabel = i => i <= -.85 ? 'Far left' : i <= -.55 ? 'Left' : i <= -.15 ? 'Centre-left' : i < .15 ? 'Centre' : i < .55 ? 'Centre-right' : i < .85 ? 'Right' : 'Far right';

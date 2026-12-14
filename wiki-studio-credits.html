@@ -96,13 +96,15 @@
     <tr><td>State legislature ideology (Shor &amp; McCarty)</td><td>1996 onwards</td></tr>
     <tr><td>Regional party differences: the Solid South adjustment, and how far a state's party members sat from their party nationally</td><td>Before 1996</td></tr>
   </table>
-  <p>How much each measure counts in each era was chosen on elections in years divisible by 8 (1960, 1968, …) and then checked on the others, which were never used for tuning. Each election is blended ¾ with itself and ¼ with the one before, or ½, ¼ and ¼ with the one after in landslides and thin years. The ± figure is the spread between the measures. The economic and social axes are weighted by how sharply they divided the parties at the time. In the Jim Crow era race is given half the weight, and the social pattern of the 1938–56 Congresses is carried back.</p>
+  <p><b>The model.</b> Each state has a true position on each axis that drifts slowly from election to election. Every measure above is treated as a noisy reading of it. A Kalman filter, run forwards and backwards over all 60 elections, combines them. How noisy each source is in each era, how fast states drift, and how much to discount the presidential vote in landslides are all estimated from the data, not set by hand. So a year with more and better evidence counts for more, and a landslide leans on the elections around it. Which sources are used in each era, and the few hand settings (the Solid South adjustment, and placing the parties on the slavery axis in 1836–1876), were chosen on elections in years divisible by 8 and checked on the rest.</p>
+  <p><b>The ± range</b> is the model's own uncertainty, calibrated so that roughly two states in three fall within it when compared against an independent measure. On elections never used to fit it, 70% did.</p>
+  <p>The national baseline weights states by population from the census, not by turnout, so low-turnout states count fully. The economic and social axes are weighted by how sharply they divided the parties at the time.</p>
   <p><b>Whole adult population (optional).</b> The lean normally describes voters. The alternative puts back the people shut out of voting by race: slavery, then Jim Crow disenfranchisement, which eased after the 1944 white-primary ruling and largely ended with the 1965 Voting Rights Act. It uses each state's Black population from the census and an estimate of the share unable to vote, and places them well to the left of their state's voters on both axes. Women before suffrage are assumed to have held views like the men of their state, so they do not change the lean.</p>
-  <div class="note"><b>Accuracy</b> on the elections held back from tuning:
+  <div class="note"><b>Accuracy</b> on elections held back from fitting:
     <ul>
       <li>Against Berry et al.'s independent citizen ideology measure (1964–2012): r ≈ 0.90.</li>
-      <li>Against Gallup's 2018 state-by-state ideology: r ≈ 0.93.</li>
-      <li>Third parties left out of the calculation still do best where the lean says they should. Socialists, La Follette, Henry Wallace, Nader and Stein do best in left-leaning states, and Thurmond, George Wallace and Buchanan in right-leaning ones (average rank correlation ≈ 0.55).</li>
+      <li>Against Gallup's 2018 state-by-state ideology: r ≈ 0.92.</li>
+      <li>Third parties left out of the calculation still do best where the lean says they should. Socialists, La Follette, Henry Wallace, Nader and Stein do best in left-leaning states, and Thurmond, George Wallace and Buchanan in right-leaning ones (average rank correlation ≈ 0.56). Before 1900, the Liberty and Free Soil parties do best in left-leaning states, and the Know-Nothings and Breckinridge in right-leaning ones (≈ 0.8).</li>
     </ul>
     The lean is an estimate, not an official figure, and every party placement can be changed in Scenario &amp; swing.</div>
 

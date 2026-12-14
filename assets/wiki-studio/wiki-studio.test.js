@@ -521,10 +521,22 @@ test('United States: ideological lean 1900–2024 agrees with independent eviden
   // the Solid South is never left-leaning before 1964, and a nominee's home state is not inflated
   for (let y = 1900; y <= 1960; y += 4) { const L = US.lean(US.buildElection(String(y))); ['MS', 'SC', 'AL'].forEach(k => assert.ok(L[k] < -10, y + ' ' + k)); }
   const L72 = US.lean(US.buildElection('1972')), k72 = Object.keys(L72).filter(k => k.length === 2).sort((a, b) => L72[b] - L72[a]); assert.ok(k72.indexOf('SD') > 6, 'McGovern home state');
+  // before 1900: anti-slavery, nativist, secessionist and agrarian parties do best where the lean says they should
+  assert.ok(heldOut('1844', /Birney/, 1) > .5, 'Liberty 1844'); assert.ok(heldOut('1852', /Hale/, 1) > .5, 'Free Soil 1852');
+  assert.ok(heldOut('1856', /Fillmore/, -1) > .5, 'Know-Nothing 1856'); assert.ok(heldOut('1860', /Breckinridge/, -1) > .5, 'Breckinridge 1860');
+  assert.ok(heldOut('1884', /Butler/, 1) > .3, 'Butler 1884');
+  // the precomputed leans match the model, and editing an ideology recombines with the stored prior
+  const core = US._leanCore, pre = US.leanData._pre['1976'], full = core.fullModel(true)['1976']; assert.ok(Math.abs(pre.TX[0] - full.TX[0]) < .2 && Math.abs(pre.TX[1] - full.TX[1]) < .2, 'precomputed');
+  const d76 = US.buildElection('1976'), b76 = US.lean(d76).TX; d76.ideo = {[d76.candidates[0].id]:{e:-1, s:-1}}; assert.ok(US.lean(d76).TX !== b76, 'override recombines');
+  // the ± is calibrated: on years never used to fit it, about two thirds of states sit within ± of Berry et al.
   // independent benchmark: Berry et al. citizen ideology, 1960–2012 (never read by the lean)
   const pear = (a, b) => { const n = a.length, ma = a.reduce((x, y) => x + y, 0) / n, mb = b.reduce((x, y) => x + y, 0) / n; let c = 0, va = 0, vb = 0; a.forEach((x, i) => { c += (x - ma) * (b[i] - mb); va += (x - ma) ** 2; vb += (b[i] - mb) ** 2; }); return c / Math.sqrt(va * vb); };
   const rs = Object.entries(BM.berry).map(([y, B]) => { const L = US.lean(US.buildElection(y)), ks = Object.keys(B).filter(k => L[k] != null); return pear(ks.map(k => L[k]), ks.map(k => B[k])); });
   assert.ok(rs.reduce((a, b) => a + b, 0) / rs.length > .85, 'Berry mean ' + rs.join()); assert.ok(Math.min(...rs) > .8, 'Berry worst year');
+  let ins = 0, nn = 0; Object.entries(BM.berry).filter(([y]) => +y % 8 !== 0).forEach(([y, Bb]) => { const dd = US.buildElection(y), L = US.lean(dd), D = US.leanDetail(dd), ks = Object.keys(Bb).filter(k => L[k] != null);
+    const xs = ks.map(k => Bb[k]), ys = ks.map(k => L[k]), mx = xs.reduce((a, b) => a + b, 0) / xs.length, my = ys.reduce((a, b) => a + b, 0) / ys.length, bb = xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0) / xs.reduce((a, x) => a + (x - mx) ** 2, 0);
+    ks.forEach((k, i) => { nn++; if (Math.abs(ys[i] - (my + bb * (xs[i] - mx))) <= D[k].u) ins++; }); });
+  assert.ok(ins / nn > .6 && ins / nn < .8, 'calibration ' + ins / nn);
   // no listed third party duplicates a candidate's own votes
   Object.entries(US.thirds).forEach(([y, L]) => { const d = US.buildElection(y); L.forEach(t => d.candidates.forEach(c => {
     const same = Object.keys(t.v).filter(k => num((d.map.states[k] && d.map.states[k].votes || {})[c.id]) === t.v[k]).length; assert.ok(same < Math.max(1, Object.keys(t.v).length / 2), y + ' ' + (t.n || t.p)); })); });

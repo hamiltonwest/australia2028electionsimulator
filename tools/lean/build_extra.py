@@ -160,3 +160,26 @@ for l, L in T.items():
         rep.append((l, t['n'], (t['e'], t['s']), round(cf, 2), (round(e1, 2), round(s1, 2)), len(wide))); t['e'], t['s'] = round(e1, 2), round(s1, 2)
 open(TP, 'w').write(tj[:j0] + json.dumps(T, ensure_ascii=False, separators=(',', ':')) + tj[j0 + je:])
 for r in rep: print('county fit', *r)
+
+# ---- population weights for the national baseline (census totals by state, interpolated; to 1990) ----
+js = open(P).read(); i0 = js.index('window.WS_US.leanData = ') + len('window.WS_US.leanData = '); LD, e0 = json.JSONDecoder().raw_decode(js[i0:])
+TOT = {}
+for name in wb.sheetnames:
+    k = NAME2.get(name) or ('DC' if 'District' in name else None)
+    if not k: continue
+    for r in wb[name].iter_rows(values_only=True):
+        if not r or not isinstance(r[0], str) or r[0].strip().startswith('.'): continue
+        m = re.match(r'\s*(1[789]\d0|19\d0)\b', r[0])
+        if m and isinstance(r[1], (int, float)) and int(m.group(1)) not in TOT.get(k, {}): TOT.setdefault(k, {})[int(m.group(1))] = r[1]
+def pop(k, Y):
+    s = TOT.get(k)
+    if not s or Y < min(s) - 2: return None
+    ys = sorted(s); Y = min(ys[-1], max(ys[0], Y)); lo = max(y for y in ys if y <= Y); hi = min(y for y in ys if y >= Y)
+    return s[lo] if lo == hi else s[lo] + (s[hi] - s[lo]) * (Y - lo) / (hi - lo)
+for l in LD:
+    Y = yr(l)
+    if Y > 1990: continue
+    pw = {k: round(pop(k, Y) / 1000) for k in STATES if pop(k, Y)}
+    if pw: LD[l]['pw'] = pw
+open(P, 'w').write(js[:i0] + json.dumps(LD, separators=(',', ':')) + js[i0 + e0:].replace("x: estimated share of each state's", "pw: state population in thousands (census, to 1990) for the national baseline · x: estimated share of each state's"))
+print('pw added')
