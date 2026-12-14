@@ -10,6 +10,7 @@ const fmtTime = iso => { const d = new Date(iso); return d.toLocaleString('en-AU
 const download = (text, name, type = 'application/json') => { const a = el('a', {download:name, href:URL.createObjectURL(new Blob([text], {type}))}); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); };
 const pickFile = accept => new Promise(res => { const f = el('input', {type:'file', accept}); f.onchange = async () => res(f.files[0] ? await f.files[0].text() : null); f.click(); });
 const rerender = () => UI.goPage(S.page.id);
+const DEVICE = (() => { let d = LS.get('ws-device', ''); if (!d) { d = 'd' + U.uid(); LS.set('ws-device', d); } return d; })();
 
 /* ============ 13. shared party table (all profiles, all countries) ============ */
 const SP_KEY = 'ws-shared-parties';
@@ -102,10 +103,13 @@ async function versionsDialog() {
 }
 
 /* ============ 3. backup / restore everything ============ */
-async function backupAll() {
+async function buildBackup() {
   const profs = await WS.profiles.list(), out = [];
   for (const p of profs) out.push(JSON.parse(await WS.profiles.exportJSON(p.id)));
-  const text = JSON.stringify({format:'wiki-studio-backup', version:1, exported:new Date().toISOString(), profiles:out, sharedParties:WS.sharedParties, templates:await WS.store.get('kv', 'templates') || []});
+  return {format:'wiki-studio-backup', version:1, exported:new Date().toISOString(), device:DEVICE, profiles:out, sharedParties:WS.sharedParties, templates:await WS.store.get('kv', 'templates') || []};
+}
+async function backupAll() {
+  const text = JSON.stringify(await buildBackup());
   download(text, `wiki-studio-backup-${new Date().toISOString().slice(0, 10)}.json`); LS.set('ws-last-backup', Date.now()); UI.toast(`Backed up ${out.length} profile${out.length === 1 ? '' : 's'}`);
 }
 async function restoreAll() {
@@ -121,6 +125,88 @@ async function restoreAll() {
   } catch (e) { UI.toast(e.message || 'Restore failed'); }
 }
 setTimeout(() => { const last = LS.get('ws-last-backup', 0); if (S.profile && Date.now() - last > 14 * 864e5) { if (!last) LS.set('ws-last-backup', Date.now() - 7 * 864e5); else UI.toast('Tip: Tools → Back up everything (last backup was over 2 weeks ago)', 5000); } }, 6000);
+
+
+/* ============ ☁ save to GitHub (commits a backup file to a branch of your repo) ============ */
+const GH_KEY = 'ws-gh', GH = () => Object.assign({repo:'hamiltonwest/australia2028electionsimulator', branch:'studio-data', path:'wiki-studio/backup.json', auto:true, token:''}, LS.get(GH_KEY, {}));
+const ghOn = () => { const g = GH(); return !!(g.token && g.repo); };
+async function gh(method, url, body, accept) {
+  const g = GH(), r = await fetch('https://api.github.com' + url, {method, headers:Object.assign({Authorization:'Bearer ' + g.token, Accept:accept || 'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28'}, body ? {'Content-Type':'application/json'} : {}), body:body ? JSON.stringify(body) : undefined});
+  if (!r.ok) { const t = await r.text().catch(() => ''); const e = new Error(`GitHub ${r.status}: ${(t.match(/"message":"([^"]+)/) || [])[1] || r.statusText}`); e.status = r.status; throw e; }
+  return accept && accept.includes('raw') ? r.text() : r.status === 204 ? null : r.json();
+}
+const b64 = str => { const b = new TextEncoder().encode(str); let bin = ''; for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(bin); };
+const enc = p => p.split('/').map(encodeURIComponent).join('/');
+async function ghEnsureBranch() {
+  const g = GH();
+  try { await gh('GET', `/repos/${g.repo}/git/ref/heads/${encodeURIComponent(g.branch)}`); return; } catch (e) { if (e.status !== 404) throw e; }
+  const repo = await gh('GET', `/repos/${g.repo}`), ref = await gh('GET', `/repos/${g.repo}/git/ref/heads/${encodeURIComponent(repo.default_branch)}`);
+  await gh('POST', `/repos/${g.repo}/git/refs`, {ref:'refs/heads/' + g.branch, sha:ref.object.sha});
+}
+async function ghSha() { const g = GH(); try { return (await gh('GET', `/repos/${g.repo}/contents/${enc(g.path)}?ref=${encodeURIComponent(g.branch)}`)).sha; } catch (e) { if (e.status === 404) return null; throw e; } }
+let ghBusy = false, ghAgain = false;
+async function ghPush(manual) {
+  if (!ghOn()) return; if (ghBusy) { ghAgain = true; return; } ghBusy = true; setCloud('☁ syncing…');
+  try {
+    const g = GH(), data = await buildBackup(), content = b64(JSON.stringify(data));
+    const put = async sha => gh('PUT', `/repos/${g.repo}/contents/${enc(g.path)}`, Object.assign({message:`Wiki Studio save ${data.exported}`, content, branch:g.branch}, sha ? {sha} : {}));
+    try { await put(await ghSha()); } catch (e) { if (e.status === 404) { await ghEnsureBranch(); await put(await ghSha()); } else if (e.status === 409 || e.status === 422) await put(await ghSha()); else throw e; }
+    LS.set('ws-gh-last', data.exported); setCloud('☁ ' + new Date().toLocaleTimeString('en-AU', {hour:'2-digit', minute:'2-digit'}), 'Saved to GitHub ' + new Date().toLocaleString('en-AU'));
+    if (manual) UI.toast('Saved to GitHub');
+  } catch (e) { setCloud('☁ failed', e.message); UI.toast('GitHub save failed: ' + e.message, 5000); }
+  finally { ghBusy = false; if (ghAgain) { ghAgain = false; ghPushSoon(); } }
+}
+const ghPushSoon = U.debounce(() => ghPush(false), 8000);
+function setCloud(t, title) { let n = $('#ws-cloud'); const sv = $('#ws-save'); if (!sv) return; if (!n) { n = el('span', {id:'ws-cloud', class:'ws-cloud'}); sv.after(n); } n.textContent = t; n.title = title || ''; }
+async function ghFetch() { const g = GH(); return JSON.parse(await gh('GET', `/repos/${g.repo}/contents/${enc(g.path)}?ref=${encodeURIComponent(g.branch)}`, null, 'application/vnd.github.raw+json')); }
+async function ghRestore(j) {
+  for (const pj of j.profiles || []) {
+    const map = {}; for (const [ref, data] of Object.entries(pj.images || {})) if (data) map[ref] = await WS.images.fromDataURL(data);
+    let t = JSON.stringify(pj.profile); Object.entries(map).forEach(([a, b]) => { t = t.split(a).join(b); });
+    await WS.store.put('profiles', pj.profile.id, JSON.parse(t));
+  }
+  if (j.sharedParties) { WS.sharedParties = j.sharedParties; saveShared(); }
+  if (j.templates) await WS.store.put('kv', 'templates', j.templates);
+  LS.set('ws-gh-last', j.exported); ghLoading = true; location.reload();
+}
+let ghLoading = false;
+const baseSave = WS.profiles.save.bind(WS.profiles);
+WS.profiles.save = async p => { const r = await baseSave(p); if (ghOn() && GH().auto && !ghLoading) ghPushSoon(); return r; };
+setTimeout(async () => {
+  if (!ghOn()) return; setCloud('☁ checking…');
+  try {
+    const j = await ghFetch(), mine = LS.get('ws-gh-last', '');
+    if (j.exported && j.exported > mine && j.device !== DEVICE) {
+      if (await UI.confirmBox('Newer save on GitHub', `GitHub has a save from ${esc(fmtTime(j.exported))} made on another device. Load it? This replaces the matching profiles on this device (download a backup first if unsure).`, 'Load it')) return ghRestore(j);
+    }
+    setCloud('☁ ' + (mine ? fmtTime(mine) : 'on'), 'GitHub sync is on');
+  } catch (e) { setCloud(e.status === 404 ? '☁ on' : '☁ offline', e.message); }
+}, 2500);
+function ghDialog() {
+  const g = GH(), b = UI.modal('Save to GitHub', '');
+  b.innerHTML = `<div class="us-scen">
+  <p>Every save is also committed to <code>${esc(g.path)}</code> on the <code>${esc(g.branch)}</code> branch of your repo, so you can open it on any device. That branch doesn't trigger site rebuilds.</p>
+  <h3>1. Make a token</h3>
+  <ol class="ws-note"><li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained token</a>.</li><li>Repository access: <b>Only select repositories</b> → this site's repo.</li><li>Permissions → Repository → <b>Contents: Read and write</b>.</li><li>Generate, copy, and paste it below.</li></ol>
+  <h3>2. Connect</h3>
+  <label class="us-opt" style="cursor:default"><span><b>Token</b><small>Kept only in this browser; sent only to GitHub</small></span></label><input class="ws-in" type="password" data-tok placeholder="github_pat_…" value="${g.token ? '••••••••' : ''}" autocomplete="off" style="width:100%">
+  <details class="us-scen-d"><summary>Repo and file</summary><table class="us-scen-set"><tr><th>Repo</th><td><input class="ws-in" data-repo value="${esc(g.repo)}"></td></tr><tr><th>Branch</th><td><input class="ws-in" data-br value="${esc(g.branch)}"></td></tr><tr><th>File</th><td><input class="ws-in" data-path value="${esc(g.path)}"></td></tr></table></details>
+  <label class="us-opt"><span><b>Save automatically</b><small>A few seconds after each change</small></span><input type="checkbox" data-auto${g.auto ? ' checked' : ''}></label>
+  <p class="ws-note" data-st>${ghOn() ? 'Connected. Last GitHub save: ' + esc(LS.get('ws-gh-last', '') ? fmtTime(LS.get('ws-gh-last', '')) : 'none yet') : 'Not connected.'}</p>
+  <div class="us-opt-btns"><button type="button" class="ws-btn ws-primary" data-go>${ghOn() ? 'Save now' : 'Connect and save'}</button>${ghOn() ? '<button type="button" class="ws-btn" data-load>Load from GitHub</button><button type="button" class="ws-btn ws-danger" data-off>Disconnect</button>' : ''}</div>
+  <p class="ws-note">If the repo is public, the saved file is public too.</p></div>`;
+  const read = () => { const t = $('[data-tok]', b).value.trim(), cur = GH(); return Object.assign(cur, {token:t && !/^•+$/.test(t) ? t : cur.token, repo:$('[data-repo]', b).value.trim().replace(/^https:\/\/github.com\//, '').replace(/\/$/, ''), branch:$('[data-br]', b).value.trim() || 'studio-data', path:$('[data-path]', b).value.trim().replace(/^\//, '') || 'wiki-studio/backup.json', auto:$('[data-auto]', b).checked}); };
+  b.addEventListener('change', () => { if (ghOn()) LS.set(GH_KEY, read()); });
+  b.addEventListener('click', async e => {
+    const st = $('[data-st]', b);
+    if (e.target.closest('[data-go]')) { const c = read(); if (!c.token) return UI.toast('Paste a token first'); LS.set(GH_KEY, c); st.textContent = 'Connecting…';
+      try { await gh('GET', `/repos/${c.repo}`); await ghEnsureBranch(); await ghPush(true); st.textContent = 'Connected and saved.'; setTimeout(ghDialog, 400); }
+      catch (x) { st.textContent = 'Could not connect: ' + x.message; } }
+    if (e.target.closest('[data-load]')) { st.textContent = 'Loading…'; try { const j = await ghFetch(); if (await UI.confirmBox('Load from GitHub', `Replace the matching profiles on this device with the GitHub save from ${esc(fmtTime(j.exported))}?`, 'Load')) ghRestore(j); } catch (x) { st.textContent = x.status === 404 ? 'No save on GitHub yet.' : x.message; } }
+    if (e.target.closest('[data-off]')) { const c = GH(); c.token = ''; LS.set(GH_KEY, c); setCloud(''); UI.toast('Disconnected — token removed from this browser'); UI.closeLayer(); }
+  });
+}
+WS.cloud = {push:ghPush, dialog:ghDialog, fetch:ghFetch};
 
 /* ============ 6. wikitext validator ============ */
 function checkWikitext(wt) {
@@ -344,6 +430,7 @@ function toolsMenu() {
   UI.menuSheet('Tools', [
     ['🔍 Find…  (pages, years, candidates)', findDialog],
     ['🕘 Versions & restore', versionsDialog],
+    ['☁ Save to GitHub' + (ghOn() ? ' (on)' : ''), ghDialog],
     ['💾 Back up everything', backupAll],
     ['📂 Restore from backup file', restoreAll],
     ['✅ Check wikitext for this page', wikitextDialog],

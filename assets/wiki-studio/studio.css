@@ -1009,3 +1009,4 @@ body.ws-editing .ws-pmt td.pm-party .pm-main .ws-menu{transform:translateX(15%)}
 .usy-s{display:none}
 @media (max-width:640px){.usy-l{display:none}.usy-s{display:inline}}
 body.ws-editing .seatbox>div.usyear.ws-edit-only{display:grid!important}
+.ws-cloud{font-size:12px;color:#54595d;margin-left:6px;white-space:nowrap}
