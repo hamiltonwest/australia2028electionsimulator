@@ -1172,7 +1172,10 @@ function fillPerson(path, p) {
 /* =================== unified image picker + crop/frame tool =================== */
 const PRESETS = {portrait:['Portrait 4:5', 4 / 5, 400, 500], portrait34:['Portrait 3:4', 3 / 4, 390, 520], flag:['Flag 2:1', 2, 600, 300], square:['Square 1:1', 1, 500, 500], free:['Freeform', 0, 0, 0]};
 function downscale(file, max) { return new Promise(res => { const i = new Image(); i.onload = () => { const s = Math.min(1, max / Math.max(i.width, i.height)); const c = document.createElement('canvas'); c.width = Math.round(i.width * s); c.height = Math.round(i.height * s); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); c.toBlob(res, 'image/png'); }; i.src = URL.createObjectURL(file); }); }
-const bgMeta = ref => { try { return ref ? JSON.parse(localStorage.getItem('wsbg:' + ref) || 'null') : null; } catch (e) { return null; } };
+/* background-remover settings for finished images, kept in the profile so they travel with GitHub sync and exports */
+const bgMeta = ref => { if (!ref) return null; const m = S.profile && S.profile.bgMeta && S.profile.bgMeta[ref]; if (m) return m; try { return JSON.parse(localStorage.getItem('wsbg:' + ref) || 'null'); } catch (e) { return null; } };
+const setBgMeta = (ref, m) => { if (!S.profile || !ref) return; S.profile.bgMeta = Object.assign({}, S.profile.bgMeta, {[ref]:m}); markDirty(); };
+const pruneBgMeta = refs => { if (!S.profile || !S.profile.bgMeta) return; const used = JSON.stringify(S.profile.pages); let ch = false; refs.forEach(r => { if (r && S.profile.bgMeta[r] && !used.includes(r)) { delete S.profile.bgMeta[r]; ch = true; } try { localStorage.removeItem('wsbg:' + r); } catch (e) {} }); if (ch) markDirty(); };
 function imagePicker(path, ratio, q, shownRef, edgeColour) {
   const preset = ratio === 'flag' ? 'flag' : ratio === 'square' ? 'square' : ratio === 'free' ? 'free' : 'portrait';
   const current = U.get(S.page,path) ?? shownRef;
@@ -1197,20 +1200,34 @@ function imagePicker(path, ratio, q, shownRef, edgeColour) {
     <div class="ws-presets" role="group" aria-label="Crop ratio">${Object.entries(PRESETS).map(([k,p]) => `<button type="button" data-pre="${k}" title="${p[0]}">${p[0].split(' ').pop()}</button>`).join('')}</div>
     <div data-freeratio hidden><label>Width <input type="number" class="ws-in" data-fw value="4" min="1"></label><label>Height <input type="number" class="ws-in" data-fh value="3" min="1"></label></div>
     <div class="ws-bgrm" data-bgrm>
-      <button type="button" class="ws-btn" data-bg-go>Remove background</button>
+      <div class="ws-bg-top"><button type="button" class="ws-btn" data-bg-go>Remove background</button><button type="button" class="ws-btn" data-face title="Zoom and centre so the head sits like a Wikipedia portrait">Auto-frame face</button></div>
       <div data-bg-opts hidden>
         <div class="ws-bg-sw" role="group" aria-label="New background">
           <button type="button" data-bgk="none" aria-pressed="false"><i class="ws-bg-chk"></i>None</button>
           <button type="button" data-bgk="party" aria-pressed="false" hidden><i data-bg-partysw></i>Party</button>
           <button type="button" data-bgk="grey" aria-pressed="false"><i style="background:linear-gradient(#eaecf0,#a2a9b1)"></i>Grey</button>
+          <button type="button" data-bgk="studio" aria-pressed="false"><i style="background:radial-gradient(circle at 50% 35%,#d5d8dc,#8d939b 45%,#3b3f45)"></i>Studio</button>
+          <button type="button" data-bgk="stage" aria-pressed="false"><i style="background:radial-gradient(circle at 50% 25%,#3d5a8a,#16233d 50%,#070b14)"></i>Stage</button>
+          <button type="button" data-bgk="flag" aria-pressed="false"><i class="ws-bg-flag"></i>Flag</button>
           <label data-bgk="colour" aria-pressed="false" role="button"><i data-bg-colsw style="background:#ffffff"></i>Colour<input type="color" value="#ffffff" data-bg-col aria-label="Background colour"></label>
           <button type="button" data-bgk="blur" aria-pressed="false"><i class="ws-bg-blur"></i>Blur</button>
           <button type="button" data-bgk="image" aria-pressed="false"><i class="ws-bg-pic"></i>Picture</button><input type="file" accept="image/*" hidden data-bg-file>
         </div>
+        <div class="ws-bg-presets" data-bg-presets aria-label="Saved backgrounds"></div>
         <label class="ws-bg-row">Edges <small>Loose</small><input type="range" min="-1" max="1" step="0.05" value="0" data-bg-edge aria-label="Edges, loose to tight"><small>Tight</small></label>
         <label class="ws-bg-row" data-bg-blurrow hidden>Blur <input type="range" min="0" max="24" step="1" value="8" data-bg-blur aria-label="Blur the background picture"></label>
         <label class="ws-bg-row" data-bg-tintrow hidden><span data-bg-tintlab>Party colour</span> <input type="range" min="0" max="90" step="5" value="0" data-bg-tint aria-label="Colour over the background picture"></label>
+        <details class="ws-bg-more"><summary>Finish</summary>
+          <label class="ws-bg-row"><input type="checkbox" data-bg-hair> Fine hair <small>keeps thin strands see-through</small></label>
+          <label class="ws-bg-row">Match lighting <input type="range" min="0" max="100" step="5" value="20" data-bg-light aria-label="Match the person's lighting to the background"></label>
+          <div class="ws-bg-row"><label>Effect <select class="ws-in" data-bg-fx><option value="">None</option><option value="shadow">Shadow</option><option value="glow">Glow</option></select></label><input type="range" min="0" max="100" step="5" value="50" data-bg-fxamt aria-label="Effect strength" hidden></div>
+        </details>
+        <details class="ws-bg-more" data-bg-touchd><summary>Touch up</summary>
+          <p class="ws-note">Drag on the picture to paint. Pinch with two fingers to zoom.</p>
+          <div class="ws-bg-row ws-bg-tools" role="group" aria-label="Brush"><button type="button" class="ws-mini" data-tool="erase" aria-pressed="false">Erase</button><button type="button" class="ws-mini" data-tool="restore" aria-pressed="false">Restore</button><label>Size <input type="range" min="4" max="60" step="1" value="18" data-brush aria-label="Brush size"></label><button type="button" class="ws-mini" data-tundo disabled>Undo</button></div>
+        </details>
         <div class="ws-bg-row ws-bg-acts"><button type="button" class="ws-mini" data-bg-hold>Hold to see original</button><button type="button" class="ws-mini" data-bg-off>Keep original background</button></div>
+        <div class="ws-bg-all"><button type="button" class="ws-btn" data-bg-all>Apply to all portraits</button><label><input type="checkbox" data-bg-match checked> Match head size</label></div>
       </div>
       <p class="ws-note" role="status" data-bg-st></p>
     </div>
@@ -1234,7 +1251,7 @@ function imagePicker(path, ratio, q, shownRef, edgeColour) {
       if (meta) rebg.textContent = 'Edit background';
       thumb.onload = () => { status.hidden = true; thumb.hidden = recrop.hidden = rebg.hidden = false; };
       rebg.onclick = async () => {
-        if (meta) { const o = await WS.images.resolve(meta.orig).catch(() => null); if (o) { showCrop(o, meta.orig, {bg:meta.o, orig:meta.orig}); $('[data-asis]',w).hidden = true; return; } toast('The original photo is no longer on this device — starting from the current image'); }
+        if (meta) { const o = await WS.images.resolve(meta.orig).catch(() => null); if (o) { showCrop(o, meta.orig, {bg:meta, orig:meta.orig}); $('[data-asis]',w).hidden = true; return; } toast('The original photo is no longer on this device — starting from the current image'); }
         showCrop(src, current, {bg:true}); $('[data-asis]',w).hidden = true; };
       thumb.onerror = unavailable;
       thumb.src = src;
@@ -1302,7 +1319,7 @@ function cropper(root, src, preset, path, srcUrl, edgeColour, bgo) {
   const ratio = () => st.pre === 'free' ? (st.fw / st.fh) : PRESETS[st.pre][1];
   const layout = () => { const W = box.clientWidth, Hh = box.clientHeight; cv.width = W * dpr; cv.height = Hh * dpr; const r = ratio(); let fw = W * .8, fh = fw / r; if (fh > Hh * .8) { fh = Hh * .8; fw = fh * r; } frame = {x:(W - fw) / 2, y:(Hh - fh) / 2, w:fw, h:fh, W, H:Hh}; };
   const fit = () => { st.s = Math.max(frame.w / img.width, frame.h / img.height); st.x = frame.W / 2 - img.width * st.s / 2; st.y = frame.H / 2 - img.height * st.s / 2; zoom.min = (Math.min(frame.w / img.width, frame.h / img.height) * .5).toFixed(3); zoom.max = (st.s * 8).toFixed(3); zoom.value = st.s; };
-  const draw = () => { const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, frame.W, frame.H); x.drawImage(pix(), st.x, st.y, img.width * st.s, img.height * st.s); x.fillStyle = 'rgba(0,0,0,.55)'; x.beginPath(); x.rect(0, 0, frame.W, frame.H); x.rect(frame.x + frame.w, frame.y, -frame.w, frame.h); x.fill('evenodd'); x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.strokeRect(frame.x, frame.y, frame.w, frame.h); x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 1; for (let k = 1; k < 3; k++) { x.beginPath(); x.moveTo(frame.x + frame.w * k / 3, frame.y); x.lineTo(frame.x + frame.w * k / 3, frame.y + frame.h); x.moveTo(frame.x, frame.y + frame.h * k / 3); x.lineTo(frame.x + frame.w, frame.y + frame.h * k / 3); x.stroke(); } };
+  const draw = () => { const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, frame.W, frame.H); if (st.under) st.under(x); x.drawImage(pix(), st.x, st.y, img.width * st.s, img.height * st.s); x.fillStyle = 'rgba(0,0,0,.55)'; x.beginPath(); x.rect(0, 0, frame.W, frame.H); x.rect(frame.x + frame.w, frame.y, -frame.w, frame.h); x.fill('evenodd'); x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.strokeRect(frame.x, frame.y, frame.w, frame.h); x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 1; for (let k = 1; k < 3; k++) { x.beginPath(); x.moveTo(frame.x + frame.w * k / 3, frame.y); x.lineTo(frame.x + frame.w * k / 3, frame.y + frame.h); x.moveTo(frame.x, frame.y + frame.h * k / 3); x.lineTo(frame.x + frame.w, frame.y + frame.h * k / 3); x.stroke(); } if (st.overlay) st.overlay(x); };
   const zoomAt = (ns, cx, cy) => { ns = Math.max(+zoom.min, Math.min(+zoom.max, ns)); st.x = cx - (cx - st.x) * ns / st.s; st.y = cy - (cy - st.y) * ns / st.s; st.s = ns; zoom.value = ns; draw(); };
   /* the last framing used for each source image is remembered on this device */
   const memKey = 'wscrop:' + (srcUrl || src).replace(/[?#].*$/, ''), canRemember = !/^(blob|data):/.test(srcUrl || src);
@@ -1329,11 +1346,13 @@ function cropper(root, src, preset, path, srcUrl, edgeColour, bgo) {
   };
   img.src = src;
   const pts = new Map(); let pinch = null;
-  cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x:e.offsetX, y:e.offsetY}); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = {d:Math.hypot(a.x - b.x, a.y - b.y), s:st.s}; } };
+  cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x:e.offsetX, y:e.offsetY}); if (st.brush) st.brush('down', e, pts.size); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = {d:Math.hypot(a.x - b.x, a.y - b.y), s:st.s}; } };
   cv.onpointermove = e => { if (!pts.has(e.pointerId)) return; const p = pts.get(e.pointerId), nx = e.offsetX, ny = e.offsetY;
+    if (st.brush && st.brush('move', e, pts.size)) { pts.set(e.pointerId, {x:nx, y:ny}); return; }
     if (pts.size === 1) { st.x += nx - p.x; st.y += ny - p.y; pts.set(e.pointerId, {x:nx, y:ny}); draw(); }
     else { pts.set(e.pointerId, {x:nx, y:ny}); const [a, b] = [...pts.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) zoomAt(pinch.s * d / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2); } };
-  const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; }; cv.onpointerup = up; cv.onpointercancel = up;
+  const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (st.brush) st.brush('up', e, pts.size); }; cv.onpointerup = up; cv.onpointercancel = up;
+  cv.onpointerover = cv.onmousemove = e => { if (st.brush && !pts.size) st.brush('hover', e, 0); };
   cv.onwheel = e => { e.preventDefault(); zoomAt(st.s * (e.deltaY < 0 ? 1.08 : 1 / 1.08), e.offsetX, e.offsetY); };
   zoom.oninput = () => frame && zoomAt(+zoom.value, frame.W / 2, frame.H / 2);
   $$('[data-pre]', root).forEach(b => b.onclick = () => { if (!frame) return; selectPreset(b.dataset.pre); st.pre = b.dataset.pre; $('[data-freeratio]', root).hidden = st.pre !== 'free'; layout(); fit(); draw(); });
@@ -1347,7 +1366,10 @@ function cropper(root, src, preset, path, srcUrl, edgeColour, bgo) {
     if (!ow) { const m = Math.min(800, Math.max(sw, sh)); ow = Math.round(sw >= sh ? m : m * sw / sh); oh = Math.round(sw >= sh ? m * sh / sw : m); }
     remember(sx, sy, sw);
     const clear = !!(bg.comp && bg.o.bg.kind === 'none');   // background removed and left see-through: keep the transparency
-    const c = document.createElement('canvas'); c.width = ow; c.height = oh; const x = c.getContext('2d'); if (!clear) { x.fillStyle = '#fff'; x.fillRect(0, 0, ow, oh); } x.imageSmoothingQuality = 'high'; x.drawImage(pix(), sx, sy, sw, sh, 0, 0, ow, oh);
+    const c = document.createElement('canvas'); c.width = ow; c.height = oh; const x = c.getContext('2d'); if (!clear) { x.fillStyle = '#fff'; x.fillRect(0, 0, ow, oh); }
+    if (bg.comp && !clear && (sx < 0 || sy < 0 || sx + sw > img.width || sy + sh > img.height)) {   // framed beyond the photo: the new background fills the gap
+      const kd = bg.o.bg.kind; if (kd === 'blur' || kd === 'image') { x.filter = 'blur(12px)'; const k = Math.max(ow / bg.comp.width, oh / bg.comp.height); x.drawImage(bg.comp, (ow - bg.comp.width * k) / 2, (oh - bg.comp.height * k) / 2, bg.comp.width * k, bg.comp.height * k); x.filter = 'none'; } else WS.bgRemove.paintBg(x, ow, oh, bg.o); }
+    x.imageSmoothingQuality = 'high'; x.drawImage(pix(), sx, sy, sw, sh, 0, 0, ow, oh);
     btn.disabled = true;
     btn.textContent = 'Saving…';
     let ref;
@@ -1371,56 +1393,162 @@ function cropper(root, src, preset, path, srcUrl, edgeColour, bgo) {
       return;
     }
     if (!root.isConnected || root.hidden || disposed) return;
-    if (bg.comp) try {   // remember the untouched photo and settings on this device, so the background can be edited later
-      let orig = bgo && bgo.orig || (/^(https?:|idb:|File:)/i.test(srcUrl || '') ? srcUrl : /^(https?:|File:)/i.test(src) ? src : null);
-      if (!orig) orig = await WS.images.save(await (await fetch(src)).blob());
-      const b0 = bg.o.bg, keep = {kind:b0.kind === 'image' ? 'blur' : b0.kind, colour:b0.colour, blur:b0.blur, tint:b0.tint};
-      localStorage.setItem('wsbg:' + ref, JSON.stringify({orig, o:{edge:bg.o.edge, bg:keep}}));
-    } catch (e) {}
-    setPath(path, ref);
+    const extra = btn._extra || []; btn._extra = null;
+    let meta = null; if (bg.comp) try { meta = await bgSaveMeta(sx / img.width, sy / img.height, sw / img.width, sh / img.height); } catch (e) { console.warn('background settings', e); }
+    const old = U.get(S.page, path);
+    commit(pg => { U.set(pg, path, ref); extra.forEach(([p, r]) => U.set(pg, p, r)); }, {mirror:path});
+    if (meta) setBgMeta(ref, meta); extra.forEach(([, r, m]) => m && setBgMeta(r, m)); pruneBgMeta([old]);
     closeLayer();
-    toast(bg.comp ? 'Image applied with its new background' : 'Crop applied');
+    toast(extra.length ? `Background applied to ${extra.length + 1} portraits` : bg.comp ? 'Image applied with its new background' : 'Crop applied');
   };
   /* ---- background remover ---- */
-  const B$ = q => $(q, root), bg = {mask:null, comp:null, hold:false, o:{edge:0, bg:{kind:'grey'}}};
+  const B$ = q => $(q, root), bg = {mask:null, comp:null, hold:false, tool:'', undo:[], o:{edge:0, hair:false, light:20, fx:{kind:'', amt:50}, bg:{kind:'grey'}}};
   const pix = () => (bg.comp && !bg.hold) ? bg.comp : img;
   const hex = c => { const m = String(c || '').match(/\d+/g); return m && m.length >= 3 ? '#' + m.slice(0, 3).map(v => (+v).toString(16).padStart(2, '0')).join('') : ''; };
+  const realCol = c => c && !/^#(ffffff|000000)$/i.test(c);
   const partyCol = hex(edgeColour), bgSt = B$('[data-bg-st]'), opts = B$('[data-bg-opts]'), go = B$('[data-bg-go]');
-  if (partyCol && !/^#(ffffff|000000)$/i.test(partyCol)) { B$('[data-bgk=party]').hidden = false; B$('[data-bg-partysw]').style.background = partyCol; bg.o.bg = {kind:'party', colour:partyCol}; }
+  if (realCol(partyCol)) { B$('[data-bgk=party]').hidden = false; B$('[data-bg-partysw]').style.background = partyCol; bg.o.bg = {kind:'party', colour:partyCol}; }
   else B$('[data-bgk=party]').hidden = true;
-  opts.hidden = true; go.hidden = false; go.disabled = false; bgSt.textContent = ''; B$('[data-bg-blurrow]').hidden = B$('[data-bg-tintrow]').hidden = true; B$('[data-bg-edge]').value = 0;
+  opts.hidden = true; go.hidden = false; go.disabled = false; bgSt.textContent = ''; B$('[data-bg-blurrow]').hidden = B$('[data-bg-tintrow]').hidden = true;
+  B$('[data-bg-edge]').value = 0; B$('[data-bg-hair]').checked = false; B$('[data-bg-light]').value = 20; B$('[data-bg-fx]').value = ''; B$('[data-bg-fxamt]').hidden = true; B$('[data-face]').disabled = false;
+  $$('details.ws-bg-more', root).forEach(d => { d.open = false; });
   const markBg = () => $$('[data-bgk]', root).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.bgk === bg.o.bg.kind)));
   const recompose = () => { if (!bg.mask) return; bg.comp = WS.bgRemove.compose(img, bg.mask, bg.o); markBg(); const pic = bg.o.bg.kind === 'image' || bg.o.bg.kind === 'blur'; B$('[data-bg-blurrow]').hidden = B$('[data-bg-tintrow]').hidden = !pic; if (frame) draw(); };
-  const tintCol = () => partyCol && !B$('[data-bgk=party]').hidden ? partyCol : B$('[data-bg-col]').value;
-  B$('[data-bg-tintlab]').textContent = partyCol && !/^#(ffffff|000000)$/i.test(partyCol) ? 'Party colour' : 'Colour tint';
+  const tintCol = () => realCol(partyCol) ? partyCol : B$('[data-bg-col]').value;
+  B$('[data-bg-tintlab]').textContent = realCol(partyCol) ? 'Party colour' : 'Colour tint';
   const picOpts = () => ({blur:+B$('[data-bg-blur]').value, tint:+B$('[data-bg-tint]').value, colour:tintCol()});
   let rafC = 0; const later = () => { cancelAnimationFrame(rafC); rafC = requestAnimationFrame(recompose); };
   const needBgJs = () => WS.bgRemove ? Promise.resolve() : new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = (document.querySelector('script[src*="ui.js"]') || {src:''}).src.replace(/ui\.js(\?.*)?$/, 'bg-remove.js$1'); sc.onload = res; sc.onerror = () => rej(new Error('script')); document.head.appendChild(sc); });
+  const whyFailed = e => { const t = String(e && (e.name + ' ' + e.message + ' ' + (e.code || ''))); console.error('background remover', e);
+    return /Security|taint/i.test(t) ? 'This site blocks editing its pictures. Save the image to your device and upload it here.'
+      : /nowasm/.test(t) ? 'This browser cannot run the background remover. Update iOS or try another browser.'
+      : /memory|RangeError|Aborted/i.test(t) ? 'This device ran out of memory. Close other tabs, or crop a smaller part of the picture first, and try again.'
+      : 'The background remover could not load. Check your connection and try again.'; };
+  /* settings as stored: no images, only references */
+  const settingsNow = () => { const b0 = bg.o.bg; return {edge:bg.o.edge, hair:!!bg.o.hair, light:bg.o.light, fx:Object.assign({}, bg.o.fx), bg:{kind:b0.kind, colour:b0.colour, blur:b0.blur, tint:b0.tint, ref:b0.ref}}; };
+  const setControls = o => { bg.o = {edge:+o.edge || 0, hair:!!o.hair, light:o.light == null ? 20 : +o.light, fx:Object.assign({kind:'', amt:50}, o.fx || {}), bg:Object.assign({}, o.bg || {kind:'grey'})};
+    B$('[data-bg-edge]').value = bg.o.edge; B$('[data-bg-hair]').checked = bg.o.hair; B$('[data-bg-light]').value = bg.o.light; B$('[data-bg-fx]').value = bg.o.fx.kind || ''; B$('[data-bg-fxamt]').value = bg.o.fx.amt; B$('[data-bg-fxamt]').hidden = !bg.o.fx.kind;
+    const b0 = bg.o.bg; if (b0.blur != null) B$('[data-bg-blur]').value = b0.blur; if (b0.tint != null) B$('[data-bg-tint]').value = b0.tint;
+    if (b0.kind === 'colour' && b0.colour) { B$('[data-bg-col]').value = b0.colour; B$('[data-bg-colsw]').style.background = b0.colour; }
+    if (b0.kind === 'party') b0.colour = realCol(partyCol) ? partyCol : b0.colour || '#3366cc';
+    if (b0.kind === 'party' && !realCol(partyCol)) b0.kind = 'colour';
+    if ((b0.kind === 'image' || b0.kind === 'blur') && b0.tint && realCol(partyCol)) b0.colour = partyCol; };
+  const loadPic = async ref => { const u = await WS.images.resolve(ref).catch(() => ''); if (!u) return null; const I = new Image(); I.src = u; try { await I.decode(); return I; } catch (e) { return null; } };
+  const ensurePic = async () => { const b0 = bg.o.bg; if (b0.kind === 'image' && !b0.img) { const I = b0.ref && await loadPic(b0.ref); if (I) { b0.img = bg.lastPic = I; } else { bg.o.bg = Object.assign({kind:'blur'}, picOpts()); } } };
   const startBg = async b => {
-    if (b && b.bg) { const k = b.bg.kind; bg.o = {edge:+b.edge || 0, bg:Object.assign({}, b.bg)}; B$('[data-bg-edge]').value = bg.o.edge;
-      if (b.bg.blur != null) B$('[data-bg-blur]').value = b.bg.blur; if (b.bg.tint != null) B$('[data-bg-tint]').value = b.bg.tint;
-      if (k === 'colour' && b.bg.colour) { B$('[data-bg-col]').value = b.bg.colour; B$('[data-bg-colsw]').style.background = b.bg.colour; }
-      if (k === 'party') bg.o.bg.colour = partyCol || b.bg.colour; }
-    await go.onclick(); B$('.ws-bgrm').scrollIntoView({block:'nearest', behavior:'smooth'}); };
+    if (b && b.o) setControls(b.o); else if (b && b.bg) setControls(b);
+    await go.onclick();
+    if (b && b.touch && bg.mask) { const T = await loadPic(b.touch); if (T) { WS.bgRemove.touchFrom(bg.mask, T); } }
+    if (b && b.crop && frame && img.width) { const c = b.crop; st.s = Math.max(+zoom.min, Math.min(+zoom.max, frame.w / (c.w * img.width))); st.x = frame.x - c.x * img.width * st.s; st.y = frame.y - c.y * img.height * st.s; zoom.value = st.s; }
+    await ensurePic(); recompose(); B$('.ws-bgrm').scrollIntoView({block:'nearest', behavior:'smooth'}); };
   go.onclick = async () => {
     if (!img.naturalWidth) return;
     if (tainted) { bgSt.textContent = 'This site blocks editing its pictures. Save the image to your device and upload it to remove the background.'; return; }
     go.disabled = true; bgSt.textContent = WS.bgRemove && WS.bgRemove.ready() ? 'Finding the person…' : 'Loading the background remover (first time only, about 11 MB)…';
-    try { await needBgJs(); const m = await WS.bgRemove.mask(img); if (disposed) return; bg.mask = m; recompose(); go.hidden = true; opts.hidden = false; bgSt.textContent = 'Background removed. Pick a new one below.'; }
-    catch (e) { console.error('background remover', e); go.disabled = false; bgSt.textContent = /Security|taint/i.test(String(e && (e.name + e.message))) ? 'This site blocks editing its pictures. Save the image to your device and upload it here.' : 'The background remover could not load. Check your connection and try again.'; }
+    try { await needBgJs(); const m = await WS.bgRemove.mask(img); if (disposed) return; bg.mask = m; bg.undo = []; B$('[data-tundo]').disabled = true; await ensurePic(); recompose(); go.hidden = true; opts.hidden = false; bgSt.textContent = 'Background removed. Pick a new one below.'; }
+    catch (e) { go.disabled = false; bgSt.textContent = whyFailed(e); }
   };
   $$('[data-bgk]', root).forEach(b => b.onclick = e => { const k = b.dataset.bgk;
-    if (k === 'image') { if (bg.lastPic && bg.o.bg.kind !== 'image') { bg.o.bg = Object.assign({kind:'image', img:bg.lastPic}, picOpts()); later(); } else B$('[data-bg-file]').click(); return; }
+    if (k === 'image') { if (bg.lastPic && bg.o.bg.kind !== 'image') { bg.o.bg = Object.assign({kind:'image', img:bg.lastPic, ref:bg.lastPicRef}, picOpts()); later(); } else B$('[data-bg-file]').click(); return; }
     if (k === 'colour' && e.target.matches('[data-bg-col]')) return;
     if (k === 'blur') { bg.o.bg = Object.assign({kind:'blur'}, picOpts()); later(); return; }
     bg.o.bg = k === 'party' ? {kind:'party', colour:partyCol} : k === 'colour' ? {kind:'colour', colour:B$('[data-bg-col]').value} : {kind:k}; later(); });
   B$('[data-bg-col]').oninput = e => { B$('[data-bg-colsw]').style.background = e.target.value; bg.o.bg = {kind:'colour', colour:e.target.value}; later(); };
-  B$('[data-bg-file]').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const I = new Image(); I.onload = () => { bg.lastPic = I; bg.o.bg = Object.assign({kind:'image', img:I}, picOpts()); later(); }; I.src = URL.createObjectURL(f); };
+  B$('[data-bg-file]').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const I = new Image();
+    I.onload = async () => { bg.lastPic = I; bg.o.bg = Object.assign({kind:'image', img:I}, picOpts()); later();
+      try { const blob = await downscale(f, 1600); bg.lastPicRef = bg.o.bg.ref = await WS.images.save(blob); } catch (x) {} };   // kept so the background can be edited again
+    I.src = URL.createObjectURL(f); };
   B$('[data-bg-blur]').oninput = B$('[data-bg-tint]').oninput = () => { if (bg.o.bg.kind === 'image' || bg.o.bg.kind === 'blur') { bg.o.bg = Object.assign({}, bg.o.bg, picOpts()); later(); } };
   B$('[data-bg-edge]').oninput = e => { bg.o.edge = +e.target.value; later(); };
+  B$('[data-bg-hair]').onchange = e => { bg.o.hair = e.target.checked; if (e.target.checked) bgSt.textContent = 'Fine hair works best where the hair stands out from the old background.'; later(); };
+  B$('[data-bg-light]').oninput = e => { bg.o.light = +e.target.value; later(); };
+  B$('[data-bg-fx]').onchange = e => { bg.o.fx = {kind:e.target.value, amt:+B$('[data-bg-fxamt]').value}; B$('[data-bg-fxamt]').hidden = !e.target.value; later(); };
+  B$('[data-bg-fxamt]').oninput = e => { bg.o.fx = {kind:bg.o.fx.kind, amt:+e.target.value}; later(); };
   const hold = on => { bg.hold = on; if (frame) draw(); }, hb = B$('[data-bg-hold]');
   hb.onpointerdown = e => { e.preventDefault(); hold(true); }; hb.onpointerup = hb.onpointerleave = hb.onpointercancel = () => hold(false);
-  B$('[data-bg-off]').onclick = () => { bg.mask = bg.comp = null; opts.hidden = true; go.hidden = false; go.disabled = false; bgSt.textContent = ''; draw(); };
+  B$('[data-bg-off]').onclick = () => { bg.mask = bg.comp = null; setTool(''); opts.hidden = true; go.hidden = false; go.disabled = false; bgSt.textContent = ''; draw(); };
+  /* touch-up brush */
+  const setTool = t => { bg.tool = bg.tool === t ? '' : t; $$('[data-tool]', root).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === bg.tool))); box.classList.toggle('ws-painting', !!bg.tool); if (!bg.tool) { bg.cursor = null; if (frame) draw(); } };
+  $$('[data-tool]', root).forEach(b => b.onclick = () => setTool(b.dataset.tool));
+  B$('[data-bg-touchd]').ontoggle = e => { if (!e.target.open) setTool(''); };
+  B$('[data-tundo]').onclick = () => { const u = bg.undo.pop(); if (u && bg.mask) { bg.mask.touch.set(u); later(); } B$('[data-tundo]').disabled = !bg.undo.length; };
+  let last = null;
+  const toMask = e => ({x:(e.offsetX - st.x) / st.s * bg.mask.w / img.width, y:(e.offsetY - st.y) / st.s * bg.mask.h / img.height, r:+B$('[data-brush]').value / st.s * bg.mask.w / img.width});
+  st.brush = (kind, e, n) => {
+    if (!bg.tool || !bg.mask) return false;
+    bg.cursor = {x:e.offsetX, y:e.offsetY};
+    if (kind === 'hover') { draw(); return false; }
+    if (kind === 'down') { if (n === 1) { bg.undo.push(Float32Array.from(bg.mask.touch)); if (bg.undo.length > 20) bg.undo.shift(); B$('[data-tundo]').disabled = false; last = toMask(e); WS.bgRemove.paint(bg.mask, last.x, last.y, last.r, bg.tool === 'restore' ? 1 : -1); later(); } else last = null; return true; }
+    if (kind === 'move') { if (n !== 1 || !last) { draw(); return false; } const p = toMask(e), d = Math.hypot(p.x - last.x, p.y - last.y), steps = Math.max(1, Math.ceil(d / Math.max(1, p.r / 3)));
+      for (let k = 1; k <= steps; k++) WS.bgRemove.paint(bg.mask, last.x + (p.x - last.x) * k / steps, last.y + (p.y - last.y) * k / steps, p.r, bg.tool === 'restore' ? 1 : -1);
+      last = p; later(); return true; }
+    if (kind === 'up') { last = null; return false; }
+    return false; };
+  st.under = x => { if (!bg.comp || bg.hold) return; const kd = bg.o.bg.kind; if (kd === 'none') return;
+    if (kd === 'blur' || kd === 'image') { x.save(); x.filter = 'blur(12px)'; x.drawImage(bg.comp, st.x - img.width * st.s * .5, st.y - img.height * st.s * .5, img.width * st.s * 2, img.height * st.s * 2); x.restore(); }
+    else WS.bgRemove.paintBg(x, frame.W, frame.H, bg.o); };
+  st.overlay = x => { if (!bg.tool || !bg.cursor) return; x.strokeStyle = bg.tool === 'restore' ? '#14866d' : '#d73333'; x.lineWidth = 2; x.beginPath(); x.arc(bg.cursor.x, bg.cursor.y, +B$('[data-brush]').value, 0, Math.PI * 2); x.stroke(); };
+  /* automatic framing: face width and eye height as on Wikipedia portraits */
+  const frameFace = async (quiet) => {
+    await needBgJs(); const F = await WS.bgRemove.face(img); if (!F) { if (!quiet) bgSt.textContent = 'No face found in this picture.'; return false; }
+    const r = WS.bgRemove.frameFor(F, frame.w / frame.h), IW = img.naturalWidth, IH = img.naturalHeight;
+    if (!bg.comp) { const k = Math.min(1, IW / r.sw, IH / r.sh); if (k < 1) { const cx = r.sx + r.sw / 2, ey = r.sy + r.sh * .4; r.sw *= k; r.sh *= k; r.sx = cx - r.sw / 2; r.sy = ey - r.sh * .4; }   // keep inside the photo when nothing fills beyond it
+      r.sx = Math.max(0, Math.min(IW - r.sw, r.sx)); r.sy = Math.max(0, Math.min(IH - r.sh, r.sy)); }
+    const ns = frame.w / r.sw; zoom.max = Math.max(+zoom.max, ns * 1.5); zoom.min = Math.min(+zoom.min, ns * .5);
+    st.s = ns; st.x = frame.x - r.sx * ns; st.y = frame.y - r.sy * ns; zoom.value = ns; draw(); return true; };
+  B$('[data-face]').onclick = async e => { const b = e.currentTarget; if (!img.naturalWidth || tainted) return; b.disabled = true; const prev = bgSt.textContent; bgSt.textContent = WS.bgRemove && WS.bgRemove.ready() ? 'Finding the face…' : 'Loading the face finder (first time only)…';
+    try { if (await frameFace()) bgSt.textContent = prev || 'Framed to match a Wikipedia portrait.'; } catch (x) { bgSt.textContent = whyFailed(x); } b.disabled = false; };
+  /* saved background presets (kept in the profile, so they sync) */
+  const drawPresets = () => { const L = (S.profile.bgPresets || []);
+    B$('[data-bg-presets]').innerHTML = (L.length ? '<span class="ws-note">Saved:</span>' : '') + L.map((p, i) => `<span class="ws-bg-chip"><button type="button" data-bgp="${i}">${esc(p.name)}</button><button type="button" class="ws-bg-chipx" data-bgpx="${i}" aria-label="Delete ${esc(p.name)}">×</button></span>`).join('')
+      + `<button type="button" class="ws-mini" data-bgpsave>+ Save these settings</button><span class="ws-bg-pname" hidden><input class="ws-in" data-bgpname maxlength="30" placeholder="Name, e.g. Blue blur" aria-label="Preset name"><button type="button" class="ws-mini" data-bgpok>Save</button></span>`; };
+  B$('[data-bg-presets]').onclick = async e => { const t = e.target.closest('button'); if (!t) return;
+    if (t.matches('[data-bgpsave]')) { t.hidden = true; const w = B$('.ws-bg-pname'); w.hidden = false; B$('[data-bgpname]').focus(); return; }
+    if (t.matches('[data-bgpok]')) { const n = B$('[data-bgpname]').value.trim(); if (!n) return; const o = settingsNow(); if (o.bg.kind === 'party') o.bg.colour = ''; S.profile.bgPresets = (S.profile.bgPresets || []).filter(p => p.name !== n).concat({name:n, o}); markDirty(); drawPresets(); toast(`Saved “${n}”`); return; }
+    if (t.matches('[data-bgpx]')) { S.profile.bgPresets.splice(+t.dataset.bgpx, 1); markDirty(); drawPresets(); return; }
+    if (t.matches('[data-bgp]')) { const p = S.profile.bgPresets[+t.dataset.bgp]; if (!p) return; setControls(JSON.parse(JSON.stringify(p.o))); await ensurePic(); recompose(); } };
+  B$('[data-bg-presets]').onkeydown = e => { if (e.key === 'Enter' && e.target.matches('[data-bgpname]')) { e.preventDefault(); B$('[data-bgpok]').click(); } };
+  drawPresets();
+  /* what is kept with a finished image: the untouched photo, the settings, the crop and any touch-up */
+  const bgSaveMeta = async (cx, cy, cw, ch) => {
+    let orig = bgo && bgo.orig || (/^(https?:|idb:|File:)/i.test(srcUrl || '') ? srcUrl : /^(https?:|File:)/i.test(src) ? src : null);
+    if (!orig) orig = await WS.images.save(await (await fetch(src)).blob());
+    const tb = await WS.bgRemove.touchToBlob(bg.mask), touch = tb ? await WS.images.save(tb) : null;
+    return {orig, o:settingsNow(), crop:{x:cx, y:cy, w:cw, h:ch}, pre:st.pre, touch};
+  };
+  /* apply these settings to the other portraits in the same infobox, each with its own party colour */
+  B$('[data-bg-all]').onclick = async () => {
+    if (!bg.mask || disposed) return; const all = B$('[data-bg-all]'), match = B$('[data-bg-match]').checked; all.disabled = btn.disabled = true;
+    const pat = p => p.replace(/\.\d+(?=\.|$)/g, '.#'), me = pat(path), seen = new Set([path]);
+    const targets = [...document.querySelectorAll('#ws-page [data-img], .ws-page [data-img], [data-img]')].filter(t => { const p = t.dataset.img; if (seen.has(p) || pat(p) !== me || t.dataset.ratio === 'flag') return false; seen.add(p); return true; });
+    const extra = [], ratioNow = frame.w / frame.h, P0 = PRESETS[st.pre] || PRESETS.portrait;
+    let ow = P0[2] || 400, oh = P0[3] || Math.round(400 / ratioNow);
+    try {
+      if (match) await frameFace(true);
+      for (let i = 0; i < targets.length; i++) { const t = targets[i], tp = t.dataset.img; bgSt.textContent = `Working on portrait ${i + 2} of ${targets.length + 1}…`;
+        try {
+          const cur = U.get(S.page, tp) ?? $('img[data-ref]', t)?.dataset.ref; if (!cur) continue;
+          const m0 = bgMeta(cur), source = m0 ? m0.orig : cur, u = await WS.images.resolve(source); if (!u) continue;
+          const I = new Image(); if (/^(https?:)?\/\//i.test(u)) I.crossOrigin = 'anonymous'; I.src = u; await I.decode();
+          const M = await WS.bgRemove.mask(I), pc = t.closest('.wpic,[style*="border-bottom"]'), pcol = pc ? hex(getComputedStyle(pc).borderBottomColor) : '';
+          const o = JSON.parse(JSON.stringify(settingsNow())); o.bg.img = bg.o.bg.img; if (realCol(pcol)) { if (o.bg.kind === 'party' || o.bg.tint) o.bg.colour = pcol; } else if (o.bg.kind === 'party') o.bg.kind = 'grey';
+          const comp = WS.bgRemove.compose(I, M, o); let r;
+          const F = match ? await WS.bgRemove.face(I) : null;
+          if (F) { const q = WS.bgRemove.frameFor(F, ratioNow); r = {x:q.sx, y:q.sy, w:q.sw, h:q.sh}; }
+          else if (m0 && m0.crop) r = {x:m0.crop.x * I.naturalWidth, y:m0.crop.y * I.naturalHeight, w:m0.crop.w * I.naturalWidth, h:m0.crop.h * I.naturalHeight};
+          else { const W0 = I.naturalWidth, H0 = I.naturalHeight; let w = W0, h = w / ratioNow; if (h > H0) { h = H0; w = h * ratioNow; } r = {x:(W0 - w) / 2, y:(H0 - h) * .15, w, h}; }
+          const c = document.createElement('canvas'); c.width = ow; c.height = oh; const x = c.getContext('2d'), clear = o.bg.kind === 'none';
+          // anything outside the photo (when framing zooms out) gets the same background
+          if (!clear) { if (o.bg.kind === 'blur' || o.bg.kind === 'image') { x.filter = 'blur(12px)'; const k = Math.max(ow / comp.width, oh / comp.height); x.drawImage(comp, (ow - comp.width * k) / 2, (oh - comp.height * k) / 2, comp.width * k, comp.height * k); x.filter = 'none'; } else WS.bgRemove.paintBg(x, ow, oh, o); }
+          x.imageSmoothingQuality = 'high'; x.drawImage(comp, r.x, r.y, r.w, r.h, 0, 0, ow, oh);
+          const blob = await new Promise(res => c.toBlob(res, clear ? 'image/png' : 'image/webp', .88)); const ref = await WS.images.save(blob).catch(() => c.toDataURL(clear ? 'image/png' : 'image/jpeg', .88));
+          extra.push([tp, ref, {orig:source, o:Object.assign(o, {bg:Object.assign({}, o.bg, {img:undefined})}), crop:{x:r.x / I.naturalWidth, y:r.y / I.naturalHeight, w:r.w / I.naturalWidth, h:r.h / I.naturalHeight}, pre:st.pre, touch:null}]);
+        } catch (x) { console.warn('apply to all', tp, x); }
+      }
+      btn._extra = extra; btn.disabled = false; await btn.onclick();
+      const missed = targets.length - extra.length; if (missed > 0) setTimeout(() => toast(`${missed} portrait${missed > 1 ? 's' : ''} could not be changed (the picture's site blocks editing — upload a copy)`), 1600);
+    } catch (x) { bgSt.textContent = whyFailed(x); all.disabled = btn.disabled = false; }
+  };
   let disposed = false;
   const observer = new ResizeObserver(() => { if (img.complete && img.width) { const old = frame; layout(); if (old) { st.x += (frame.W - old.W) / 2; st.y += (frame.H - old.H) / 2; } draw(); } });
   observer.observe(box);
