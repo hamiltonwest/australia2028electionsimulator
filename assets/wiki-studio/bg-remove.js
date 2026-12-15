@@ -19,30 +19,68 @@ async function load() {
   try { return await seg; } catch (e) { seg = null; throw e; }
 }
 
-/* the person's mask for an image or canvas: a Float32Array of 0–1, at the source size (longest side capped at 1024) */
+/* the person's mask for an image or canvas, worked at the source size (longest side capped at 1024):
+   the model's rough mask is snapped to the photo's real edges with a guided filter, and the colours of the
+   half-transparent edge pixels are rebuilt from the person's own colours so no old background (white halo) shows */
 async function mask(src) {
   const s = await load();
   const W0 = src.naturalWidth || src.width, H0 = src.naturalHeight || src.height, k = Math.min(1, 1024 / Math.max(W0, H0));
   const c = document.createElement('canvas'); c.width = Math.round(W0 * k); c.height = Math.round(H0 * k);
-  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
-  const r = s.segment(c), m = r.confidenceMasks[0], out = {w:m.width, h:m.height, a:Float32Array.from(m.getAsFloat32Array())};
+  const cx = c.getContext('2d', {willReadFrequently:true}); cx.drawImage(src, 0, 0, c.width, c.height);
+  const r = s.segment(c), m = r.confidenceMasks[0], raw = Float32Array.from(m.getAsFloat32Array()), w = m.width, h = m.height;
   r.confidenceMasks.forEach(x => x.close && x.close());
+  const px = cx.getImageData(0, 0, w, h).data;
+  const a = guided(px, raw, w, h, Math.max(3, Math.round(Math.min(w, h) / 90)), 1.5e-3);
+  return {w, h, a, px, fg:foreground(px, a, w, h, Math.max(4, Math.round(Math.min(w, h) / 60)))};
+}
+
+/* running box mean of radius r over a w×h Float32Array (two 1-D passes) */
+function box(src, w, h, r) {
+  const tmp = new Float32Array(w * h), out = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) { const o = y * w; let acc = 0; for (let x = -r; x <= r; x++) acc += src[o + Math.min(w - 1, Math.max(0, x))];
+    for (let x = 0; x < w; x++) { tmp[o + x] = acc / (2 * r + 1); acc += src[o + Math.min(w - 1, x + r + 1)] - src[o + Math.max(0, x - r)]; } }
+  for (let x = 0; x < w; x++) { let acc = 0; for (let y = -r; y <= r; y++) acc += tmp[Math.min(h - 1, Math.max(0, y)) * w + x];
+    for (let y = 0; y < h; y++) { out[y * w + x] = acc / (2 * r + 1); acc += tmp[Math.min(h - 1, y + r + 1) * w + x] - tmp[Math.max(0, y - r) * w + x]; } }
+  return out;
+}
+/* guided filter (He et al.): the mask follows edges in the photo's brightness */
+function guided(px, p, w, h, r, eps) {
+  const n = w * h, I = new Float32Array(n), Ip = new Float32Array(n), II = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const v = (px[i * 4] * .299 + px[i * 4 + 1] * .587 + px[i * 4 + 2] * .114) / 255; I[i] = v; Ip[i] = v * p[i]; II[i] = v * v; }
+  const mI = box(I, w, h, r), mp = box(p, w, h, r), mIp = box(Ip, w, h, r), mII = box(II, w, h, r), A = new Float32Array(n), B = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const cov = mIp[i] - mI[i] * mp[i], vr = mII[i] - mI[i] * mI[i]; A[i] = cov / (vr + eps); B[i] = mp[i] - A[i] * mI[i]; }
+  const mA = box(A, w, h, r), mB = box(B, w, h, r), q = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const v = mA[i] * I[i] + mB[i]; q[i] = v < 0 ? 0 : v > 1 ? 1 : v; }
+  return q;
+}
+/* the person's colour near every pixel: an average of nearby solidly-person pixels (weight alpha⁴) */
+function foreground(px, a, w, h, r) {
+  const n = w * h, wt = new Float32Array(n), R = new Float32Array(n), G = new Float32Array(n), Bc = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const t = a[i] > .85 ? a[i] ** 4 : 0; wt[i] = t; R[i] = px[i * 4] * t; G[i] = px[i * 4 + 1] * t; Bc[i] = px[i * 4 + 2] * t; }
+  let mw = box(wt, w, h, r), mR = box(R, w, h, r), mG = box(G, w, h, r), mB = box(Bc, w, h, r);
+  // a second, wider pass fills pixels the first could not reach
+  const mw2 = box(wt, w, h, r * 3), mR2 = box(R, w, h, r * 3), mG2 = box(G, w, h, r * 3), mB2 = box(Bc, w, h, r * 3);
+  const out = new Uint8ClampedArray(n * 3);
+  for (let i = 0; i < n; i++) { const use1 = mw[i] > 1e-3, d = use1 ? mw[i] : mw2[i];
+    if (d > 1e-5) { out[i * 3] = (use1 ? mR[i] : mR2[i]) / d; out[i * 3 + 1] = (use1 ? mG[i] : mG2[i]) / d; out[i * 3 + 2] = (use1 ? mB[i] : mB2[i]) / d; }
+    else { out[i * 3] = px[i * 4]; out[i * 3 + 1] = px[i * 4 + 1]; out[i * 3 + 2] = px[i * 4 + 2]; } }
   return out;
 }
 
 /* edges: -1 loose … +1 tight. Returns a canvas the size of the source with the person on the chosen background */
 function compose(src, M, o) {
-  const W = src.naturalWidth || src.width, H = src.naturalHeight || src.height;
-  const lo = Math.min(.95, Math.max(.02, .38 + .32 * (o.edge || 0))), hi = Math.min(.99, lo + .3 - .18 * Math.max(0, o.edge || 0));
+  const W = src.naturalWidth || src.width, H = src.naturalHeight || src.height, e = +o.edge || 0;
+  const lo = Math.min(.9, Math.max(.05, .42 + .3 * e)), hi = Math.min(.99, lo + .32 - .14 * Math.max(0, e));
   const mc = document.createElement('canvas'); mc.width = M.w; mc.height = M.h;
-  const mx = mc.getContext('2d'), id = mx.createImageData(M.w, M.h), d = id.data;
-  for (let i = 0, n = M.a.length; i < n; i++) { let t = (M.a[i] - lo) / (hi - lo); t = t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t); d[i * 4 + 3] = Math.round(t * 255); }
+  const mx = mc.getContext('2d'), id = mx.createImageData(M.w, M.h), d = id.data, P = M.px, F = M.fg;
+  for (let i = 0, n = M.a.length; i < n; i++) { let t = (M.a[i] - lo) / (hi - lo); t = t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+    // edge pixels take the person's colour instead of the photo's, which still holds some of the old background
+    const f = t >= .995 ? 0 : Math.min(1, (1 - t) * 1.6);
+    d[i * 4] = P[i * 4] + (F[i * 3] - P[i * 4]) * f; d[i * 4 + 1] = P[i * 4 + 1] + (F[i * 3 + 1] - P[i * 4 + 1]) * f; d[i * 4 + 2] = P[i * 4 + 2] + (F[i * 3 + 2] - P[i * 4 + 2]) * f;
+    d[i * 4 + 3] = Math.round(t * 255); }
   mx.putImageData(id, 0, 0);
-  // the person: the photo cut out by the mask (scaled up smoothly to full size)
-  const pc = document.createElement('canvas'); pc.width = W; pc.height = H; const px = pc.getContext('2d');
-  px.imageSmoothingQuality = 'high'; px.drawImage(mc, 0, 0, W, H); px.globalCompositeOperation = 'source-in'; px.drawImage(src, 0, 0, W, H);
   const out = document.createElement('canvas'); out.width = W; out.height = H; const x = out.getContext('2d');
-  paintBg(x, W, H, o, src); x.drawImage(pc, 0, 0); return out;
+  paintBg(x, W, H, o, src); x.imageSmoothingQuality = 'high'; x.drawImage(mc, 0, 0, W, H); return out;
 }
 
 function paintBg(x, W, H, o, src) {
