@@ -75,7 +75,12 @@ function renderTitle() {
   $('#ws-foot-date').textContent = `${d.getDate()} ${U.MON[d.getMonth()]} ${d.getFullYear()}, at ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   const m = mod(); $('#ws-variant').innerHTML = Object.entries(m.variants).map(([k, v]) => `<option value="${k}"${k === S.page.variant ? ' selected' : ''}>${esc(v.label)}</option>`).join('');
 }
-function renderArticle() {
+/* sideways-scrolling parts of the page (the elections grid on phones, wide tables, tab strips) keep their place when the page is redrawn */
+const HSCROLL = ['.usg', '.usr-scroll', '.usg-res-in', '.ws-pm-scroll', '.ws-tabs', '.us-scen-jump'];
+const saveH = () => HSCROLL.map(q => $$(q).map(el => el.scrollLeft));
+const restoreH = saved => HSCROLL.forEach((q, i) => $$(q).forEach((el, k) => { const v = saved[i][k]; if (v) { const sn = el.style.scrollSnapType; el.style.scrollSnapType = 'none'; el.scrollLeft = v; requestAnimationFrame(() => { el.style.scrollSnapType = sn; }); } }));
+function renderArticle() { const hs = saveH(); try { renderArticle0(); } finally { restoreH(hs); } }
+function renderArticle0() {
   const m = mod(), c = ctx(), pg = S.page;
   WS.also = {};
   const box = m.render(pg, c);
