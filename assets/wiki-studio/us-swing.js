@@ -67,7 +67,7 @@ const vmap = votes => { const V = {}; Object.entries(votes || {}).forEach(([id, 
 const sum = V => Object.values(V).reduce((a, b) => a + b, 0);
 const leader = V => { let b = null; Object.keys(V).forEach(k => { if (b == null || V[k] > V[b]) b = k; }); return b; };
 const topOther = (V, not) => { let b = null; Object.keys(V).forEach(k => { if (k !== not && (b == null || V[k] > V[b])) b = k; }); return b; };
-const rec = (s) => { const V = vmap(s.votes); if (!Object.keys(V).length) return null; const T = num(s.total); return {V, T:T || sum(V), hasT:T != null, keys:Object.keys(s.votes), w:s.w || '', lead:leader(V), alloc:s.alloc ? Object.assign({}, s.alloc) : null}; };
+const rec = (s) => { const V = vmap(s.votes); if (!Object.keys(V).length) return null; const T = num(s.total); return {V, T:T || sum(V), hasT:T != null, keys:Object.keys(s.votes), w:s.w || '', lead:leader(V), alloc:s.alloc ? Object.assign({}, s.alloc) : null, faithless:s.faithless ? JSON.parse(JSON.stringify(s.faithless)) : null}; };
 function snapBase(d) {
   const st = {}, c = {};
   let R = null; try { R = WS_US.buildElection(curYear(d)); } catch (e) {}
@@ -255,6 +255,8 @@ function derive(d) {
     // electors split between candidates (a faithless elector, as in Tennessee 1948): the winner's slate goes to whoever now wins;
     // an elector who broke away still votes as they did
     if (r.alloc) { const a = Object.assign({}, r.alloc); if (s.w && s.w !== r.w && r.w && a[r.w]) { a[s.w] = (num(a[s.w]) || 0) + (num(a[r.w]) || 0); delete a[r.w]; } s.alloc = a; }
+    // faithless electors were the real winner's: they only break away while that candidate still wins the state
+    if (r.faithless) { if (s.w === r.w) s.faithless = JSON.parse(JSON.stringify(r.faithless)); else delete s.faithless; }
     if (Array.isArray(s.dist) && wk.dist) s.dist.forEach((x, i) => { const z = wk.dist[i], rz = r.dist[i]; if (!z || !rz) return; x.votes = Object.fromEntries(Object.keys(z.V).map(c => [c, String(Math.round(z.V[c]))])); x.w = 'force' in z ? z.force : (() => { const L = leadLive(z.V); return !live.has(rz.w) ? L || '' : L !== rz.lead ? L : rz.w; })(); });
   });
   // 4. national totals: real national figure + change in the state sums (keeps Wikipedia's numbers when nothing moved)
