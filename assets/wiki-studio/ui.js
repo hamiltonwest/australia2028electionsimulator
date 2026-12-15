@@ -38,7 +38,7 @@ function mirror(pg, path) {
 let lastMerge = null;
 function commit(fn, o = {}) {
   // repeated changes from the same control within a few seconds (adjusting a slider) make one undo step
-  const now = Date.now(), same = o.merge && lastMerge && lastMerge.key === o.merge && lastMerge.page === S.page.id && now - lastMerge.t < 4000;
+  const now = Date.now(), same = o.merge && lastMerge && lastMerge.key === o.merge && lastMerge.page === S.page.id && now - lastMerge.t < 1500;
   if (!same) S.hist.push(S.page.id, U.clone(snap())); else { const h = S.hist.s(S.page.id); h.r = []; }
   lastMerge = o.merge ? {key:o.merge, page:S.page.id, t:now} : null;
   const pre = WS.beforeMutate ? WS.beforeMutate(S.page) : null;
