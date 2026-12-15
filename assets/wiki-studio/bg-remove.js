@@ -42,21 +42,24 @@ function compose(src, M, o) {
   const pc = document.createElement('canvas'); pc.width = W; pc.height = H; const px = pc.getContext('2d');
   px.imageSmoothingQuality = 'high'; px.drawImage(mc, 0, 0, W, H); px.globalCompositeOperation = 'source-in'; px.drawImage(src, 0, 0, W, H);
   const out = document.createElement('canvas'); out.width = W; out.height = H; const x = out.getContext('2d');
-  paintBg(x, W, H, o); x.drawImage(pc, 0, 0); return out;
+  paintBg(x, W, H, o, src); x.drawImage(pc, 0, 0); return out;
 }
 
-function paintBg(x, W, H, o) {
+function paintBg(x, W, H, o, src) {
   const b = o.bg || {kind:'none'};
+  if (b.kind === 'blur') b.img = src;   // the photo's own background, blurred (portrait mode)
   if (b.kind === 'colour') { x.fillStyle = b.colour || '#ffffff'; x.fillRect(0, 0, W, H); }
   else if (b.kind === 'grey') { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#eaecf0'); g.addColorStop(1, '#a2a9b1'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
   else if (b.kind === 'party') { const g = x.createRadialGradient(W / 2, H * .35, 0, W / 2, H * .35, Math.max(W, H) * .8); g.addColorStop(0, tint(b.colour, .35)); g.addColorStop(1, b.colour); x.fillStyle = g; x.fillRect(0, 0, W, H); }
-  else if (b.kind === 'image' && b.img) {
+  else if ((b.kind === 'image' || b.kind === 'blur') && b.img) {
     const I = b.img, r = Math.max(W / I.width, H / I.height), w = I.width * r, h = I.height * r, blur = +b.blur || 0;
     if (blur > 0) {   // blur by shrinking and enlarging: works in every browser, including older Safari
       const f = Math.max(2, blur), sc = document.createElement('canvas'); sc.width = Math.max(1, Math.round(W / f)); sc.height = Math.max(1, Math.round(H / f));
       const sx = sc.getContext('2d'); sx.imageSmoothingQuality = 'high'; sx.drawImage(I, (W - w) / 2 / f, (H - h) / 2 / f, w / f, h / f);
       x.imageSmoothingQuality = 'high'; x.drawImage(sc, 0, 0, W, H);
     } else x.drawImage(I, (W - w) / 2, (H - h) / 2, w, h);
+    // party (or chosen) colour laid over the picture
+    if (b.tint > 0 && b.colour) { x.save(); x.globalAlpha = Math.min(1, b.tint / 100); const g = x.createRadialGradient(W / 2, H * .35, 0, W / 2, H * .35, Math.max(W, H) * .8); g.addColorStop(0, tint(b.colour, .3)); g.addColorStop(1, b.colour); x.fillStyle = g; x.fillRect(0, 0, W, H); x.restore(); }
   }
 }
 const tint = (hex, t) => { const h = String(hex || '#36c').replace('#', ''), f = h.length === 3 ? h.split('').map(c => c + c).join('') : h.padEnd(6, '0'); return '#' + [0, 2, 4].map(i => Math.round(parseInt(f.slice(i, i + 2), 16) + (255 - parseInt(f.slice(i, i + 2), 16)) * t).toString(16).padStart(2, '0')).join(''); };

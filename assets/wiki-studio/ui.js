@@ -1203,10 +1203,12 @@ function imagePicker(path, ratio, q, shownRef, edgeColour) {
           <button type="button" data-bgk="party" aria-pressed="false" hidden><i data-bg-partysw></i>Party</button>
           <button type="button" data-bgk="grey" aria-pressed="false"><i style="background:linear-gradient(#eaecf0,#a2a9b1)"></i>Grey</button>
           <label data-bgk="colour" aria-pressed="false" role="button"><i data-bg-colsw style="background:#ffffff"></i>Colour<input type="color" value="#ffffff" data-bg-col aria-label="Background colour"></label>
+          <button type="button" data-bgk="blur" aria-pressed="false"><i class="ws-bg-blur"></i>Blur</button>
           <button type="button" data-bgk="image" aria-pressed="false"><i class="ws-bg-pic"></i>Picture</button><input type="file" accept="image/*" hidden data-bg-file>
         </div>
         <label class="ws-bg-row">Edges <small>Loose</small><input type="range" min="-1" max="1" step="0.05" value="0" data-bg-edge aria-label="Edges, loose to tight"><small>Tight</small></label>
-        <label class="ws-bg-row" data-bg-blurrow hidden>Blur picture <input type="range" min="0" max="24" step="1" value="6" data-bg-blur aria-label="Blur the background picture"></label>
+        <label class="ws-bg-row" data-bg-blurrow hidden>Blur <input type="range" min="0" max="24" step="1" value="8" data-bg-blur aria-label="Blur the background picture"></label>
+        <label class="ws-bg-row" data-bg-tintrow hidden><span data-bg-tintlab>Party colour</span> <input type="range" min="0" max="90" step="5" value="0" data-bg-tint aria-label="Colour over the background picture"></label>
         <div class="ws-bg-row ws-bg-acts"><button type="button" class="ws-mini" data-bg-hold>Hold to see original</button><button type="button" class="ws-mini" data-bg-off>Keep original background</button></div>
       </div>
       <p class="ws-note" role="status" data-bg-st></p>
@@ -1373,9 +1375,12 @@ function cropper(root, src, preset, path, srcUrl, edgeColour) {
   const partyCol = hex(edgeColour), bgSt = B$('[data-bg-st]'), opts = B$('[data-bg-opts]'), go = B$('[data-bg-go]');
   if (partyCol && !/^#(ffffff|000000)$/i.test(partyCol)) { B$('[data-bgk=party]').hidden = false; B$('[data-bg-partysw]').style.background = partyCol; bg.o.bg = {kind:'party', colour:partyCol}; }
   else B$('[data-bgk=party]').hidden = true;
-  opts.hidden = true; go.hidden = false; go.disabled = false; bgSt.textContent = ''; B$('[data-bg-blurrow]').hidden = true; B$('[data-bg-edge]').value = 0;
+  opts.hidden = true; go.hidden = false; go.disabled = false; bgSt.textContent = ''; B$('[data-bg-blurrow]').hidden = B$('[data-bg-tintrow]').hidden = true; B$('[data-bg-edge]').value = 0;
   const markBg = () => $$('[data-bgk]', root).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.bgk === bg.o.bg.kind)));
-  const recompose = () => { if (!bg.mask) return; bg.comp = WS.bgRemove.compose(img, bg.mask, bg.o); markBg(); B$('[data-bg-blurrow]').hidden = bg.o.bg.kind !== 'image'; if (frame) draw(); };
+  const recompose = () => { if (!bg.mask) return; bg.comp = WS.bgRemove.compose(img, bg.mask, bg.o); markBg(); const pic = bg.o.bg.kind === 'image' || bg.o.bg.kind === 'blur'; B$('[data-bg-blurrow]').hidden = B$('[data-bg-tintrow]').hidden = !pic; if (frame) draw(); };
+  const tintCol = () => partyCol && !B$('[data-bgk=party]').hidden ? partyCol : B$('[data-bg-col]').value;
+  B$('[data-bg-tintlab]').textContent = partyCol && !/^#(ffffff|000000)$/i.test(partyCol) ? 'Party colour' : 'Colour tint';
+  const picOpts = () => ({blur:+B$('[data-bg-blur]').value, tint:+B$('[data-bg-tint]').value, colour:tintCol()});
   let rafC = 0; const later = () => { cancelAnimationFrame(rafC); rafC = requestAnimationFrame(recompose); };
   const needBgJs = () => WS.bgRemove ? Promise.resolve() : new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = (document.querySelector('script[src*="ui.js"]') || {src:''}).src.replace(/ui\.js(\?.*)?$/, 'bg-remove.js$1'); sc.onload = res; sc.onerror = () => rej(new Error('script')); document.head.appendChild(sc); });
   go.onclick = async () => {
@@ -1386,12 +1391,13 @@ function cropper(root, src, preset, path, srcUrl, edgeColour) {
     catch (e) { console.error('background remover', e); go.disabled = false; bgSt.textContent = /Security|taint/i.test(String(e && (e.name + e.message))) ? 'This site blocks editing its pictures. Save the image to your device and upload it here.' : 'The background remover could not load. Check your connection and try again.'; }
   };
   $$('[data-bgk]', root).forEach(b => b.onclick = e => { const k = b.dataset.bgk;
-    if (k === 'image') { B$('[data-bg-file]').click(); return; }
+    if (k === 'image') { if (bg.lastPic && bg.o.bg.kind !== 'image') { bg.o.bg = Object.assign({kind:'image', img:bg.lastPic}, picOpts()); later(); } else B$('[data-bg-file]').click(); return; }
     if (k === 'colour' && e.target.matches('[data-bg-col]')) return;
+    if (k === 'blur') { bg.o.bg = Object.assign({kind:'blur'}, picOpts()); later(); return; }
     bg.o.bg = k === 'party' ? {kind:'party', colour:partyCol} : k === 'colour' ? {kind:'colour', colour:B$('[data-bg-col]').value} : {kind:k}; later(); });
   B$('[data-bg-col]').oninput = e => { B$('[data-bg-colsw]').style.background = e.target.value; bg.o.bg = {kind:'colour', colour:e.target.value}; later(); };
-  B$('[data-bg-file]').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const I = new Image(); I.onload = () => { bg.o.bg = {kind:'image', img:I, blur:+B$('[data-bg-blur]').value}; later(); }; I.src = URL.createObjectURL(f); };
-  B$('[data-bg-blur]').oninput = e => { if (bg.o.bg.kind === 'image') { bg.o.bg = Object.assign({}, bg.o.bg, {blur:+e.target.value}); later(); } };
+  B$('[data-bg-file]').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const I = new Image(); I.onload = () => { bg.lastPic = I; bg.o.bg = Object.assign({kind:'image', img:I}, picOpts()); later(); }; I.src = URL.createObjectURL(f); };
+  B$('[data-bg-blur]').oninput = B$('[data-bg-tint]').oninput = () => { if (bg.o.bg.kind === 'image' || bg.o.bg.kind === 'blur') { bg.o.bg = Object.assign({}, bg.o.bg, picOpts()); later(); } };
   B$('[data-bg-edge]').oninput = e => { bg.o.edge = +e.target.value; later(); };
   const hold = on => { bg.hold = on; if (frame) draw(); }, hb = B$('[data-bg-hold]');
   hb.onpointerdown = e => { e.preventDefault(); hold(true); }; hb.onpointerup = hb.onpointerleave = hb.onpointercancel = () => hold(false);
