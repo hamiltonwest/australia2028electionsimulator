@@ -19,8 +19,8 @@ Object.assign(US.parties, {
   sd:   {name:'Southern Democratic', full:'Southern Democratic Party', short:'SD', color:'#5F9F5F', wiki:'#5F9F5F', icon:'', article:'Southern_Democrats', historical:true},
   lr:   {name:'Liberal Republican', full:'Liberal Republican Party', short:'LR', color:'#C9A0DC', wiki:'#C9A0DC', icon:'', article:'Liberal_Republican_Party_(United_States)', historical:true},
   pop:  {name:'Populist', full:"People's Party", short:'P', color:'#E9D66B', wiki:'#E9D66B', icon:'', article:"People's_Party_(United_States)", historical:true},
-  prog: {name:'Progressive', full:'Progressive Party', short:'P', color:'#00A86B', wiki:'#00A86B', icon:'', article:'Progressive_Party_(United_States,_1912)', historical:true},
-  dix:  {name:"States' Rights Democratic", full:"States' Rights Democratic Party (Dixiecrat)", short:'SRD', color:'#FF8C00', wiki:'#FF8C00', icon:'', article:"States'_Rights_Democratic_Party", historical:true},
+  prog: {name:'Progressive', full:'Progressive Party', short:'P', color:'#00A86B', wiki:'#00A86B', icon:'usprog', iconColor:'#00A86B', article:'Progressive_Party_(United_States,_1912)', historical:true},
+  dix:  {name:"States' Rights Democratic", full:"States' Rights Democratic Party (Dixiecrat)", short:'SRD', color:'#FF8C00', wiki:'#FF8C00', icon:'usdem', iconColor:'#0044C9', tintIcon:true, article:"States'_Rights_Democratic_Party", historical:true},
   aip:  {name:'American Independent', full:'American Independent Party', short:'AIP', color:'#FF6600', wiki:'#FF6600', icon:'', article:'American_Independent_Party', historical:true},
   ref:  {name:'Reform', full:'Reform Party of the United States of America', short:'RF', color:'#6A287E', wiki:'#6A287E', icon:'', article:'Reform_Party_of_the_United_States_of_America'}
 });

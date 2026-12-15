@@ -83,7 +83,7 @@ WS.pmSeatBar = seatBar;
 
 const stateSet = () => WS.statesFor ? WS.statesFor() : WS_AU.states;
 const flagImg = st => { const S = stateSet(); return st && S[st] ? ` <img class="pmflag" src="${esc(S[st].flag)}" alt="">` : ''; };
-const icon = (ctx, k, col) => { const s = ctx.picon(k); if (!s) return ''; const P = ctx.party(k) || {}; return col && H.tintImg ? H.tintImg('pmico', esc(s), P.iconColor || P.color, col) : ` <img class="pmico" src="${esc(s)}" alt="">`; };
+const icon = (ctx, k, col) => { const s = ctx.picon(k); if (!s) return ''; const P = ctx.party(k) || {}; col = col || (P.tintIcon ? ctx.pcol(k) : ''); return col && H.tintImg ? H.tintImg('pmico', esc(s), P.iconColor || P.color, col) : ` <img class="pmico" src="${esc(s)}" alt="">`; };
 function constituencies(path, person, flags) {
   return [person,...(person.additionalSeats || [])].map((seat,i) => {
     const base = i ? path + '.additionalSeats.' + (i-1) : path;
