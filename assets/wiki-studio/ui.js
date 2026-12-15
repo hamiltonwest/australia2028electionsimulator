@@ -1172,6 +1172,7 @@ function fillPerson(path, p) {
 /* =================== unified image picker + crop/frame tool =================== */
 const PRESETS = {portrait:['Portrait 4:5', 4 / 5, 400, 500], portrait34:['Portrait 3:4', 3 / 4, 390, 520], flag:['Flag 2:1', 2, 600, 300], square:['Square 1:1', 1, 500, 500], free:['Freeform', 0, 0, 0]};
 function downscale(file, max) { return new Promise(res => { const i = new Image(); i.onload = () => { const s = Math.min(1, max / Math.max(i.width, i.height)); const c = document.createElement('canvas'); c.width = Math.round(i.width * s); c.height = Math.round(i.height * s); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); c.toBlob(res, 'image/png'); }; i.src = URL.createObjectURL(file); }); }
+const bgMeta = ref => { try { return ref ? JSON.parse(localStorage.getItem('wsbg:' + ref) || 'null') : null; } catch (e) { return null; } };
 function imagePicker(path, ratio, q, shownRef, edgeColour) {
   const preset = ratio === 'flag' ? 'flag' : ratio === 'square' ? 'square' : ratio === 'free' ? 'free' : 'portrait';
   const current = U.get(S.page,path) ?? shownRef;
@@ -1216,7 +1217,7 @@ function imagePicker(path, ratio, q, shownRef, edgeColour) {
     <div class="ws-err" role="status" data-cerr></div>
     <div class="ws-image-actions"><button type="button" class="ws-btn" data-back>← Back</button><button type="button" class="ws-btn" data-asis hidden>Use original</button><button type="button" class="ws-btn ws-primary" data-save>Use image</button></div>
   </div>
-  <div data-current class="ws-current" hidden><span class="ws-note" role="status">Loading current image…</span><img hidden alt=""><button type="button" class="ws-btn" data-recrop hidden>Crop current image</button><button type="button" class="ws-btn" data-remove>Remove</button></div>`;
+  <div data-current class="ws-current" hidden><span class="ws-note" role="status">Loading current image…</span><img hidden alt=""><button type="button" class="ws-btn" data-recrop hidden>Crop current image</button><button type="button" class="ws-btn" data-rebg hidden>Remove background</button><button type="button" class="ws-btn" data-remove>Remove</button></div>`;
   const b = picker(current ? 'Change image' : 'Add image', w);
   const dialog = b.closest('.ws-modal');
   dialog.classList.add('ws-image-dialog');
@@ -1229,7 +1230,12 @@ function imagePicker(path, ratio, q, shownRef, edgeColour) {
       if (!w.isConnected) return;
       if (!src) return unavailable();
       const thumb = $('img',currentRow);
-      thumb.onload = () => { status.hidden = true; thumb.hidden = recrop.hidden = false; };
+      const rebg = $('[data-rebg]',w), meta = bgMeta(current);
+      if (meta) rebg.textContent = 'Edit background';
+      thumb.onload = () => { status.hidden = true; thumb.hidden = recrop.hidden = rebg.hidden = false; };
+      rebg.onclick = async () => {
+        if (meta) { const o = await WS.images.resolve(meta.orig).catch(() => null); if (o) { showCrop(o, meta.orig, {bg:meta.o, orig:meta.orig}); $('[data-asis]',w).hidden = true; return; } toast('The original photo is no longer on this device — starting from the current image'); }
+        showCrop(src, current, {bg:true}); $('[data-asis]',w).hidden = true; };
       thumb.onerror = unavailable;
       thumb.src = src;
       recrop.onclick = () => { showCrop(src,current); $('[data-asis]',w).hidden = true; };
@@ -1246,7 +1252,7 @@ function imagePicker(path, ratio, q, shownRef, edgeColour) {
     dialog.setAttribute('aria-label',title);
     b.scrollTop = 0;
   };
-  const showCrop = (src, srcUrl) => { setCropping(true); panes.forEach(p => p.hidden = true); $('.ws-tabs', w).hidden = true; crop.hidden = false; disposeCrop?.(); disposeCrop = cropper(crop, src, preset, path, srcUrl, edgeColour); };
+  const showCrop = (src, srcUrl, bgo) => { setCropping(true); panes.forEach(p => p.hidden = true); $('.ws-tabs', w).hidden = true; crop.hidden = false; disposeCrop?.(); disposeCrop = cropper(crop, src, preset, path, srcUrl, edgeColour, bgo); };
   const loadFile = f => { if (f && f.type.startsWith('image/')) showCrop(URL.createObjectURL(f)); };
   $$('[data-file]', w).forEach(i => i.onchange = () => { loadFile(i.files[0]); i.value = ''; });
   $$('[data-drop]', w).forEach(d => { d.onclick = () => d.nextElementSibling.click(); d.ondragover = e => { e.preventDefault(); d.classList.add('over'); }; d.ondragleave = () => d.classList.remove('over'); d.ondrop = e => { e.preventDefault(); d.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) return loadFile(f); const u = e.dataTransfer.getData('text/uri-list') || e.dataTransfer.getData('text/plain'); if (u) showCrop(u, u); }; });
@@ -1273,7 +1279,7 @@ function imagePicker(path, ratio, q, shownRef, edgeColour) {
   $('[data-back]', w).onclick = () => { setCropping(false); disposeCrop?.(); crop.hidden = true; $('.ws-tabs', w).hidden = false; $$('[data-tab]', w).find(x => x.classList.contains('sel')).click(); };
   $('[data-remove]', w).onclick = () => { setPath(path, ''); closeLayer(); };
 }
-function cropper(root, src, preset, path, srcUrl, edgeColour) {
+function cropper(root, src, preset, path, srcUrl, edgeColour, bgo) {
   const cv = $('canvas', root), box = $('.ws-crop', root), err = $('[data-cerr]', root), zoom = $('[data-zoom]', root);
   const btn = $('[data-save]', root), asIs = $('[data-asis]', root);
   btn.disabled = true;
@@ -1311,6 +1317,7 @@ function cropper(root, src, preset, path, srcUrl, edgeColour) {
       st.s = ns; st.x = frame.x + frame.w / 2 - m.cx * img.width * ns; st.y = frame.y + frame.h / 2 - m.cy * img.height * ns; zoom.value = ns;
     }
     draw(); btn.disabled = tainted;
+    if (bgo) startBg(bgo.bg);
   };
   img.onerror = () => {
     if (img.crossOrigin && srcUrl) {
@@ -1364,6 +1371,12 @@ function cropper(root, src, preset, path, srcUrl, edgeColour) {
       return;
     }
     if (!root.isConnected || root.hidden || disposed) return;
+    if (bg.comp) try {   // remember the untouched photo and settings on this device, so the background can be edited later
+      let orig = bgo && bgo.orig || (/^(https?:|idb:|File:)/i.test(srcUrl || '') ? srcUrl : /^(https?:|File:)/i.test(src) ? src : null);
+      if (!orig) orig = await WS.images.save(await (await fetch(src)).blob());
+      const b0 = bg.o.bg, keep = {kind:b0.kind === 'image' ? 'blur' : b0.kind, colour:b0.colour, blur:b0.blur, tint:b0.tint};
+      localStorage.setItem('wsbg:' + ref, JSON.stringify({orig, o:{edge:bg.o.edge, bg:keep}}));
+    } catch (e) {}
     setPath(path, ref);
     closeLayer();
     toast(bg.comp ? 'Image applied with its new background' : 'Crop applied');
@@ -1383,6 +1396,12 @@ function cropper(root, src, preset, path, srcUrl, edgeColour) {
   const picOpts = () => ({blur:+B$('[data-bg-blur]').value, tint:+B$('[data-bg-tint]').value, colour:tintCol()});
   let rafC = 0; const later = () => { cancelAnimationFrame(rafC); rafC = requestAnimationFrame(recompose); };
   const needBgJs = () => WS.bgRemove ? Promise.resolve() : new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = (document.querySelector('script[src*="ui.js"]') || {src:''}).src.replace(/ui\.js(\?.*)?$/, 'bg-remove.js$1'); sc.onload = res; sc.onerror = () => rej(new Error('script')); document.head.appendChild(sc); });
+  const startBg = async b => {
+    if (b && b.bg) { const k = b.bg.kind; bg.o = {edge:+b.edge || 0, bg:Object.assign({}, b.bg)}; B$('[data-bg-edge]').value = bg.o.edge;
+      if (b.bg.blur != null) B$('[data-bg-blur]').value = b.bg.blur; if (b.bg.tint != null) B$('[data-bg-tint]').value = b.bg.tint;
+      if (k === 'colour' && b.bg.colour) { B$('[data-bg-col]').value = b.bg.colour; B$('[data-bg-colsw]').style.background = b.bg.colour; }
+      if (k === 'party') bg.o.bg.colour = partyCol || b.bg.colour; }
+    await go.onclick(); B$('.ws-bgrm').scrollIntoView({block:'nearest', behavior:'smooth'}); };
   go.onclick = async () => {
     if (!img.naturalWidth) return;
     if (tainted) { bgSt.textContent = 'This site blocks editing its pictures. Save the image to your device and upload it to remove the background.'; return; }
