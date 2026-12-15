@@ -137,16 +137,24 @@ function defMix(d, id, bigs, o) {
 function addThird(u, tid) {
   const d0 = u.page().data, t = (WS_US.thirdsFor(d0) || []).find(x => x.id === tid); if (!t) return;
   const id = 'c' + U.uid(), link = s => String(s || '').replace(/ /g, '_');
-  const tot = num(d0.totalVotes) || 0, pv = Object.values(t.now).reduce((a, b) => a + b, 0);
+  let R = null; try { R = WS_US.buildElection(curYear(d0)); } catch (e) {}
   u.commit(p => { const d = p.data;
-    d.candidates.push({id, name:t.n || t.p, link:t.n ? link(t.n) : '', pty:{party:t.k, color:''}, img:t.n ? 'wp:' + link(t.n) : '', home:'', homeLink:'', mate:t.m || '', mateLink:t.m ? link(t.m) : '', votes:pv.toLocaleString('en-US'), pct:tot ? (pv / tot * 100).toFixed(2) : ''});
-    let added = 0;
-    Object.entries(t.now).forEach(([k, v]) => { const st = d.map.states[k]; if (!st || !v) return; const T = num(st.total), used = Object.values(st.votes || {}).reduce((a, x) => a + (num(x) || 0), 0);
-      const put = T ? Math.max(0, Math.min(v, T - used)) : v; added += put; if (put) st.votes = Object.assign({}, st.votes, {[id]:String(Math.round(put))}); });   // only the room the other candidates leave
-    const me = d.candidates.find(c => c.id === id); me.votes = Math.round(added).toLocaleString('en-US'); me.pct = tot ? (added / tot * 100).toFixed(2) : '';
+    d.candidates.push({id, name:t.n || t.p, link:t.n ? link(t.n) : '', pty:{party:t.k, color:''}, img:t.n ? 'wp:' + link(t.n) : '', home:'', homeLink:'', mate:t.m || '', mateLink:t.m ? link(t.m) : '', votes:'', pct:''});
+    // their real result in every state: the real votes, or the real share of the state's vote if turnout has been changed;
+    // room comes first from the vote nobody listed has, then evenly (in proportion) from the listed candidates
+    let added = 0; const took = {};
+    Object.entries(t.v || {}).forEach(([k, v0]) => { const st = d.map.states[k]; if (!st || !v0 || st.nv) return;
+      const T = num(st.total), rT = num(((R && R.map.states[k]) || {}).total) || T, v = T && rT ? v0 * T / rT : v0;
+      const V = Object.assign({}, st.votes), used = Object.values(V).reduce((a, x) => a + (num(x) || 0), 0);
+      let short = T ? v - Math.max(0, T - used) : 0;
+      if (short > 0 && used > 0) { const keep = Math.max(0, used - short) / used; Object.keys(V).forEach(c => { const n = num(V[c]); if (n) { const m = Math.round(n * keep); took[c] = (took[c] || 0) + n - m; V[c] = String(m); } }); }
+      V[id] = String(Math.round(v)); st.votes = V; added += Math.round(v); });
+    const tot = num(d.totalVotes) || 0, me = d.candidates.find(c => c.id === id);
+    d.candidates.forEach(c => { if (!took[c.id]) return; const v = Math.max(0, (num(c.votes) || 0) - took[c.id]); c.votes = v.toLocaleString('en-US'); if (tot) c.pct = (v / tot * 100).toFixed(String(c.pct).split('.')[1] ? String(c.pct).split('.')[1].length : 1); });
+    me.votes = added.toLocaleString('en-US'); me.pct = tot ? (added / tot * 100).toFixed(2) : '';
     if (t.ideo) d.ideo = Object.assign({}, d.ideo, {[id]:t.ideo});
   });
-  u.toast(`${t.n || t.p} added to the infobox — its vote share slider is under Candidates`);
+  u.toast(`${t.n || t.p} added with their real result — their vote share slider is under Candidates`);
 }
 WS.usAddThird = tid => addThird(WS.ui, tid);
 /* ---------------- derive the scenario from the baseline ---------------- */
