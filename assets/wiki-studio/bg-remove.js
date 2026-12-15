@@ -142,7 +142,19 @@ function paint(M, x, y, r, sign) {
   for (let j = Math.max(0, Math.floor(y - r)); j <= Math.min(h - 1, Math.ceil(y + r)); j++) for (let i = Math.max(0, Math.floor(x - r)); i <= Math.min(w - 1, Math.ceil(x + r)); i++) {
     const d2 = (i - x) ** 2 + (j - y) ** 2; if (d2 > r2) continue; const f = 1 - d2 / r2, k = j * w + i; T[k] = Math.max(-1, Math.min(1, T[k] + sign * f * .7)); }
 }
-const blurCanvas = (src, W, H, f) => { const sc = document.createElement('canvas'); sc.width = Math.max(1, Math.round(W / f)); sc.height = Math.max(1, Math.round(H / f)); const x = sc.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, sc.width, sc.height); return sc; };
+/* a smooth blur: shrink in halves (no aliasing), soften with three box passes (≈ Gaussian, with alpha), and return the
+   small canvas — enlarging an already-blurred picture stays smooth, unlike enlarging a tiny unblurred one (blocky) */
+function blurCanvas(src, W, H, f) {
+  const k = Math.max(1, Math.min(8, f / 3)), w = Math.max(2, Math.round(W / k)), h = Math.max(2, Math.round(H / k));
+  let cur = src, cw = W, ch = H;
+  while (cw / 2 > w) { const t = document.createElement('canvas'); t.width = Math.round(cw / 2); t.height = Math.round(ch / 2); const tx = t.getContext('2d'); tx.imageSmoothingQuality = 'high'; tx.drawImage(cur, 0, 0, t.width, t.height); cur = t; cw = t.width; ch = t.height; }
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', {willReadFrequently:true}); x.imageSmoothingQuality = 'high'; x.drawImage(cur, 0, 0, w, h);
+  const r = Math.max(1, Math.round(f / k * .9)), id = x.getImageData(0, 0, w, h), d = id.data, n = w * h, ch4 = [0, 1, 2, 3].map(() => new Float32Array(n));
+  for (let i = 0; i < n; i++) { const a = d[i * 4 + 3] / 255; ch4[3][i] = a; ch4[0][i] = d[i * 4] * a; ch4[1][i] = d[i * 4 + 1] * a; ch4[2][i] = d[i * 4 + 2] * a; }   // premultiplied, so edges don't darken
+  const out = ch4.map(p => box(box(box(p, w, h, r), w, h, r), w, h, r));
+  for (let i = 0; i < n; i++) { const a = out[3][i]; d[i * 4 + 3] = a * 255; const q = a > 1e-4 ? 1 / a : 0; d[i * 4] = out[0][i] * q; d[i * 4 + 1] = out[1][i] * q; d[i * 4 + 2] = out[2][i] * q; }
+  x.putImageData(id, 0, 0); return c;
+}
 
 /* edges: -1 loose … +1 tight. Returns a canvas the size of the source with the person on the chosen background.
    o: {edge, hair, light (0–100), fx:{kind:'shadow'|'glow', amt}, bg:{kind, colour, blur, tint, img}} */
@@ -200,10 +212,9 @@ function paintBg(x, W, H, o, src, M) {
   else if ((b.kind === 'image' || b.kind === 'blur') && b.img) {
     const I = b.img, r = Math.max(W / I.width, H / I.height), w = I.width * r, h = I.height * r, blur = +b.blur || 0;
     if (b.flip) { x.save(); x.translate(W, 0); x.scale(-1, 1); }
-    if (blur > 0) {   // blur by shrinking and enlarging: works in every browser, including older Safari
-      const f = Math.max(2, blur), sc = document.createElement('canvas'); sc.width = Math.max(1, Math.round(W / f)); sc.height = Math.max(1, Math.round(H / f));
-      const sx = sc.getContext('2d'); sx.imageSmoothingQuality = 'high'; sx.drawImage(I, (W - w) / 2 / f, (H - h) / 2 / f, w / f, h / f);
-      x.imageSmoothingQuality = 'high'; x.drawImage(sc, 0, 0, W, H);
+    if (blur > 0) {   // draw the picture at size, then blur it smoothly
+      const full = document.createElement('canvas'); full.width = W; full.height = H; const fx = full.getContext('2d'); fx.imageSmoothingQuality = 'high'; fx.drawImage(I, (W - w) / 2, (H - h) / 2, w, h);
+      x.imageSmoothingQuality = 'high'; x.drawImage(blurCanvas(full, W, H, Math.max(2, blur * Math.max(1, Math.max(W, H) / 500))), 0, 0, W, H);
     } else x.drawImage(I, (W - w) / 2, (H - h) / 2, w, h);
     if (b.flip) x.restore();
     // party (or chosen) colour laid over the picture
