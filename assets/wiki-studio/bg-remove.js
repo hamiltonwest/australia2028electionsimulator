@@ -46,7 +46,74 @@ function frameFor(F, ratio) { const sw = F.w / .44, sh = sw / ratio; return {sx:
 /* the person's mask for an image or canvas, worked at the source size (longest side capped at 1024):
    the model's rough mask is snapped to the photo's real edges with a guided filter, and the colours of the
    half-transparent edge pixels are rebuilt from the person's own colours so no old background (white halo) shows */
-async function mask(src) {
+/* ---- high quality: BRIA RMBG-1.4 (source-available, non-commercial licence) run with ONNX Runtime Web.
+   Its edges and hair are much crisper; the fast model's person mask is used to clear stray bits of background it keeps. */
+const ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.27.0/dist/', RMBG = 'https://huggingface.co/briaai/RMBG-1.4/resolve/main/onnx/model_quantized.onnx';
+let hqP = null;
+async function fetchModel(url, progress) {
+  let cache = null; try { cache = await caches.open('ws-models-v1'); const hit = await cache.match(url); if (hit) return await hit.arrayBuffer(); } catch (e) {}
+  const r = await fetch(url, {mode:'cors'}); if (!r.ok) throw new Error('model ' + r.status);
+  const total = +r.headers.get('content-length') || 44403226; let buf;
+  if (r.body && r.body.getReader) { const rd = r.body.getReader(), parts = []; let got = 0;
+    for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length; if (progress) progress(Math.min(1, got / total)); }
+    buf = new Uint8Array(got); let o = 0; parts.forEach(p => { buf.set(p, o); o += p.length; }); buf = buf.buffer; }
+  else buf = await r.arrayBuffer();
+  try { if (cache) await cache.put(url, new Response(buf.slice(0), {headers:{'content-type':'application/octet-stream'}})); } catch (e) {}
+  return buf;
+}
+function loadHQ(progress) {
+  return hqP || (hqP = (async () => {
+    if (typeof WebAssembly !== 'object') throw Object.assign(new Error('This browser cannot run WebAssembly'), {code:'nowasm'});
+    const ort = await import(/* webpackIgnore: true */ ORT + 'ort.wasm.min.mjs'); ort.env.wasm.wasmPaths = ORT; ort.env.wasm.numThreads = 1;
+    const buf = await fetchModel(RMBG, progress);
+    return {ort, s:await ort.InferenceSession.create(buf, {executionProviders:['wasm'], graphOptimizationLevel:'all'})};
+  })().catch(e => { hqP = null; throw e; }));
+}
+async function hqAlpha(c, w, h, rough) {
+  const {ort, s} = await loadHQ(), N = 1024, t = document.createElement('canvas'); t.width = t.height = N;
+  const tx = t.getContext('2d', {willReadFrequently:true}); tx.imageSmoothingQuality = 'high'; tx.drawImage(c, 0, 0, N, N);
+  const d = tx.getImageData(0, 0, N, N).data, inp = new Float32Array(3 * N * N);
+  for (let i = 0; i < N * N; i++) { inp[i] = d[i * 4] / 255 - .5; inp[N * N + i] = d[i * 4 + 1] / 255 - .5; inp[2 * N * N + i] = d[i * 4 + 2] / 255 - .5; }
+  const out = await s.run({[s.inputNames[0]]:new ort.Tensor('float32', inp, [1, 3, N, N])}), y = out[s.outputNames[0]].data;
+  let lo = Infinity, hi = -Infinity; for (let i = 0; i < y.length; i++) { if (y[i] < lo) lo = y[i]; if (y[i] > hi) hi = y[i]; }
+  const id = tx.createImageData(N, N); for (let i = 0; i < N * N; i++) { const v = (y[i] - lo) / (hi - lo || 1) * 255; id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = v; id.data[i * 4 + 3] = 255; }
+  tx.putImageData(id, 0, 0);
+  const b = document.createElement('canvas'); b.width = w; b.height = h; const bx = b.getContext('2d', {willReadFrequently:true}); bx.imageSmoothingQuality = 'high'; bx.drawImage(t, 0, 0, w, h);
+  const bd = bx.getImageData(0, 0, w, h).data, n = w * h, a = new Float32Array(n);
+  // keep only what is near the person the fast model found (removes stray flags, chairs and specks)
+  const hard = new Float32Array(n); for (let i = 0; i < n; i++) hard[i] = rough[i] > .3 ? 1 : 0;
+  const rr = Math.max(3, Math.round(Math.min(w, h) * .015)), grow = box(hard, w, h, rr), near = new Float32Array(n); for (let i = 0; i < n; i++) near[i] = grow[i] > .01 ? 1 : 0;
+  const prior = box(near, w, h, Math.max(2, rr >> 1));
+  for (let i = 0; i < n; i++) a[i] = bd[i * 4] / 255 * Math.min(1, prior[i] * 1.5);
+  // bits outside the fast model's person that don't touch it are background specks: clear them (strands of hair touch it)
+  { const out = new Int32Array(n), stk = new Int32Array(n); let M = 0;
+    for (let i = 0; i < n; i++) { if (out[i] || a[i] <= .06 || hard[i]) continue; M++; let sp = 0, touch = false; const list = []; stk[sp++] = i; out[i] = M;
+      while (sp) { const j = stk[--sp], x = j % w; list.push(j); const nb = [x > 0 ? j - 1 : -1, x < w - 1 ? j + 1 : -1, j - w, j + w];
+        for (const q of nb) { if (q < 0 || q >= n) continue; if (hard[q]) touch = true; else if (!out[q] && a[q] > .06) { out[q] = M; stk[sp++] = q; } } }
+      if (!touch) for (const j of list) a[j] = 0; } }
+  // drop islands much smaller than the person
+  const lab = new Int32Array(n), sizes = [0], st = new Int32Array(n); let L = 0;
+  for (let i = 0; i < n; i++) { if (lab[i] || a[i] <= .1) continue; L++; let sp = 0, cnt = 0; st[sp++] = i; lab[i] = L;
+    while (sp) { const j = st[--sp], x = j % w; cnt++; const nb = [x > 0 ? j - 1 : -1, x < w - 1 ? j + 1 : -1, j - w, j + w];
+      for (const q of nb) if (q >= 0 && q < n && !lab[q] && a[q] > .1) { lab[q] = L; st[sp++] = q; } }
+    sizes.push(cnt); }
+  const big = Math.max(0, ...sizes); if (L > 1) { const keep = new Float32Array(n); for (let i = 0; i < n; i++) keep[i] = lab[i] && sizes[lab[i]] >= big * .02 ? 1 : (a[i] <= .1 ? 1 : 0);
+    const ks = box(keep, w, h, 1); for (let i = 0; i < n; i++) a[i] *= ks[i]; }
+  return a;
+}
+
+/* tidy the high-quality matte: a light guided filter evens out ragged, noisy edges where hair and background are
+   alike, and anywhere well inside the person is kept solid (the big model leaves pin-holes in faces now and then) */
+function hqClean(px, a, rough, w, h) {
+  const n = w * h, g = guided(px, a, w, h, Math.max(2, Math.round(Math.min(w, h) / 250)), 4e-3), hard = new Float32Array(n);
+  for (let i = 0; i < n; i++) hard[i] = rough[i] > .5 ? 1 : 0;
+  const inner = box(hard, w, h, Math.max(3, Math.round(Math.min(w, h) * .02))), out = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const v = a[i] * .4 + g[i] * .6, k = inner[i] > .995 ? 1 : 0; out[i] = Math.max(v, k); }
+  return out;
+}
+
+async function mask(src, opt) {
+  opt = opt || {};
   const s = await load();
   const W0 = src.naturalWidth || src.width, H0 = src.naturalHeight || src.height, k = Math.min(1, 1024 / Math.max(W0, H0));
   const c = document.createElement('canvas'); c.width = Math.round(W0 * k); c.height = Math.round(H0 * k);
@@ -54,10 +121,10 @@ async function mask(src) {
   const r = s.segment(c), m = r.confidenceMasks[0], raw = Float32Array.from(m.getAsFloat32Array()), w = m.width, h = m.height;
   r.confidenceMasks.forEach(x => x.close && x.close());
   const px = cx.getImageData(0, 0, w, h).data;
-  const a = guided(px, raw, w, h, Math.max(3, Math.round(Math.min(w, h) / 90)), 1.5e-3);
+  const a = opt.hq ? hqClean(px, await hqAlpha(c, w, h, raw), raw, w, h) : guided(px, raw, w, h, Math.max(3, Math.round(Math.min(w, h) / 90)), 1.5e-3);
   const R = Math.max(4, Math.round(Math.min(w, h) / 60));
   let pm = [0, 0, 0], pn = 0; for (let i = 0; i < w * h; i += 3) if (a[i] > .9) { pm[0] += px[i * 4]; pm[1] += px[i * 4 + 1]; pm[2] += px[i * 4 + 2]; pn++; }
-  return {w, h, a, px, R, fg:foreground(px, a, w, h, R), touch:new Float32Array(w * h), pmean:pn ? pm.map(v => v / pn) : [128, 128, 128]};
+  return {w, h, a, px, R, hq:!!opt.hq, fg:foreground(px, a, w, h, R), touch:new Float32Array(w * h), pmean:pn ? pm.map(v => v / pn) : [128, 128, 128]};
 }
 
 /* running box mean of radius r over a w×h Float32Array (two 1-D passes) */
@@ -168,7 +235,7 @@ function compose(src, M, o) {
     const bm = [0, 0, 0]; for (let i = 0; i < 64; i++) { bm[0] += d8[i * 4]; bm[1] += d8[i * 4 + 1]; bm[2] += d8[i * 4 + 2]; }
     const lum = v => v[0] * .299 + v[1] * .587 + v[2] * .114, bl = lum(bm.map(v => v / 64)), pl = lum(M.pmean) || 1, s = Math.min(1, o.light / 100);
     g = [0, 1, 2].map(ch => { const chroma = Math.pow(((bm[ch] / 64 + 30) / (bl + 30)) / ((M.pmean[ch] + 30) / (pl + 30)), .5), bright = Math.pow((bl + 40) / (pl + 40), .25); return Math.max(.75, Math.min(1.3, 1 + (chroma * bright - 1) * s)); }); }
-  const lo = Math.min(.9, Math.max(.05, .42 + .3 * e)), hi = Math.min(.99, lo + .32 - .14 * Math.max(0, e)), A = o.hair ? hairAlpha(M) : M.a, T = M.touch;
+  const lo = M.hq ? Math.min(.9, Math.max(.02, .14 + .3 * e)) : Math.min(.9, Math.max(.05, .42 + .3 * e)), hi = M.hq ? Math.min(.99, lo + .62 - .3 * Math.max(0, e)) : Math.min(.99, lo + .32 - .14 * Math.max(0, e)), A = o.hair ? hairAlpha(M) : M.a, T = M.touch;
   const mc = document.createElement('canvas'); mc.width = M.w; mc.height = M.h;
   const mx = mc.getContext('2d'), id = mx.createImageData(M.w, M.h), d = id.data, P = M.px, F = M.fg;
   for (let i = 0, n = A.length; i < n; i++) { let t = (A[i] - lo) / (hi - lo); t = t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
@@ -229,5 +296,5 @@ function touchToBlob(M) { if (!M.touch.some(v => v)) return Promise.resolve(null
 function touchFrom(M, img) { const c = document.createElement('canvas'); c.width = M.w; c.height = M.h; const x = c.getContext('2d', {willReadFrequently:true}); x.drawImage(img, 0, 0, M.w, M.h); const d = x.getImageData(0, 0, M.w, M.h).data;
   for (let i = 0; i < M.touch.length; i++) { const v = d[i * 4] / 127.5 - 1; M.touch[i] = Math.abs(v) < .02 ? 0 : v; } }
 
-WS.bgRemove = {load, mask, compose, paintBg, bw, face, frameFor, paint, touchToBlob, touchFrom, ready:() => !!seg};
+WS.bgRemove = {load, loadHQ, hqReady:() => !!hqP, mask, compose, paintBg, bw, face, frameFor, paint, touchToBlob, touchFrom, ready:() => !!seg};
 })();

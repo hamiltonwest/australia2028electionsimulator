@@ -1308,3 +1308,4 @@ body.ws-capture .ws-noexport{display:none!important}
 .ws-bg-tplg button[aria-pressed=true]{border-color:#36c}
 .ws-bg-tplg img{width:100%;height:100%;object-fit:cover;display:block}
 .ws-bg-sw>[data-bgk=pres]{flex-basis:76px}
+.ws-bg-q{flex-wrap:wrap;gap:4px 8px}.ws-bg-q small{color:#54595d}
