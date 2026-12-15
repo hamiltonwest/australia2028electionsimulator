@@ -1173,6 +1173,7 @@ function fillPerson(path, p) {
 const PRESETS = {portrait:['Portrait 4:5', 4 / 5, 400, 500], portrait34:['Portrait 3:4', 3 / 4, 390, 520], flag:['Flag 2:1', 2, 600, 300], square:['Square 1:1', 1, 500, 500], free:['Freeform', 0, 0, 0]};
 function downscale(file, max) { return new Promise(res => { const i = new Image(); i.onload = () => { const s = Math.min(1, max / Math.max(i.width, i.height)); const c = document.createElement('canvas'); c.width = Math.round(i.width * s); c.height = Math.round(i.height * s); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); c.toBlob(res, 'image/png'); }; i.src = URL.createObjectURL(file); }); }
 /* background-remover settings for finished images, kept in the profile so they travel with GitHub sync and exports */
+const tplUrl = ref => 'assets/img/bg-presidential/' + String(ref).slice(4).replace(/[^a-z0-9-]/gi, '') + '.webp';
 const bgMeta = ref => { if (!ref) return null; const m = S.profile && S.profile.bgMeta && S.profile.bgMeta[ref]; if (m) return m; try { return JSON.parse(localStorage.getItem('wsbg:' + ref) || 'null'); } catch (e) { return null; } };
 const setBgMeta = (ref, m) => { if (!S.profile || !ref) return; S.profile.bgMeta = Object.assign({}, S.profile.bgMeta, {[ref]:m}); markDirty(); };
 const pruneBgMeta = refs => { if (!S.profile || !S.profile.bgMeta) return; const used = JSON.stringify(S.profile.pages); let ch = false; refs.forEach(r => { if (r && S.profile.bgMeta[r] && !used.includes(r)) { delete S.profile.bgMeta[r]; ch = true; } try { localStorage.removeItem('wsbg:' + r); } catch (e) {} }); if (ch) markDirty(); };
@@ -1201,6 +1202,7 @@ function imagePicker(path, ratio, q, shownRef, edgeColour) {
     <div data-freeratio hidden><label>Width <input type="number" class="ws-in" data-fw value="4" min="1"></label><label>Height <input type="number" class="ws-in" data-fh value="3" min="1"></label></div>
     <div class="ws-bgrm" data-bgrm>
       <div class="ws-bg-top"><button type="button" class="ws-btn" data-bg-go>Remove background</button><button type="button" class="ws-btn" data-face title="Zoom and centre so the head sits like a Wikipedia portrait">Auto-frame face</button></div>
+      <label class="ws-bg-row"><input type="checkbox" data-bg-bw> Black &amp; white</label>
       <div data-bg-opts hidden>
         <div class="ws-bg-sw" role="group" aria-label="New background">
           <button type="button" data-bgk="none" aria-pressed="false"><i class="ws-bg-chk"></i>None</button>
@@ -1211,8 +1213,11 @@ function imagePicker(path, ratio, q, shownRef, edgeColour) {
           <button type="button" data-bgk="flag" aria-pressed="false"><i class="ws-bg-flag"></i>Flag</button>
           <label data-bgk="colour" aria-pressed="false" role="button"><i data-bg-colsw style="background:#ffffff"></i>Colour<input type="color" value="#ffffff" data-bg-col aria-label="Background colour"></label>
           <button type="button" data-bgk="blur" aria-pressed="false"><i class="ws-bg-blur"></i>Blur</button>
+          <button type="button" data-bgk="pres" aria-pressed="false" aria-expanded="false"><i class="ws-bg-pres"></i>Presidential</button>
           <button type="button" data-bgk="image" aria-pressed="false"><i class="ws-bg-pic"></i>Picture</button><input type="file" accept="image/*" hidden data-bg-file>
         </div>
+        <div class="ws-bg-tpl" data-bg-tpl hidden><div class="ws-bg-tplg" role="group" aria-label="Presidential backgrounds">${Array.from({length:18}, (_, i) => { const id = 'p' + String(i + 1).padStart(2, '0'); return `<button type="button" data-tpl="${id}" aria-label="Presidential background ${i + 1}" aria-pressed="false"><img src="assets/img/bg-presidential/${id}-t.webp" alt="" loading="lazy"></button>`; }).join('')}</div>
+          <label class="ws-bg-row"><input type="checkbox" data-bg-flip> Flip left to right</label></div>
         <div class="ws-bg-presets" data-bg-presets aria-label="Saved backgrounds"></div>
         <label class="ws-bg-row">Edges <small>Loose</small><input type="range" min="-1" max="1" step="0.05" value="0" data-bg-edge aria-label="Edges, loose to tight"><small>Tight</small></label>
         <label class="ws-bg-row" data-bg-blurrow hidden>Blur <input type="range" min="0" max="24" step="1" value="8" data-bg-blur aria-label="Blur the background picture"></label>
@@ -1403,7 +1408,9 @@ function cropper(root, src, preset, path, srcUrl, edgeColour, bgo) {
   };
   /* ---- background remover ---- */
   const B$ = q => $(q, root), bg = {mask:null, comp:null, hold:false, tool:'', undo:[], o:{edge:0, hair:false, light:20, fx:{kind:'', amt:50}, bg:{kind:'grey'}}};
-  const pix = () => (bg.comp && !bg.hold) ? bg.comp : img;
+  const pix = () => (bg.comp && !bg.hold) ? bg.comp : (bg.o.bw && !bg.comp && !bg.hold) ? bwImg() : img;
+  let bwC = null; const bwImg = () => { if (!bwC) { bwC = document.createElement('canvas'); bwC.width = img.naturalWidth; bwC.height = img.naturalHeight; const x = bwC.getContext('2d', {willReadFrequently:true}); x.drawImage(img, 0, 0); try { (WS.bgRemove ? WS.bgRemove.bw : bwPlain)(x, bwC.width, bwC.height); } catch (e) { return img; } } return bwC; };
+  const bwPlain = (x, W, H) => { const id = x.getImageData(0, 0, W, H), d = id.data; for (let i = 0; i < d.length; i += 4) { let v = d[i] * .299 + d[i + 1] * .587 + d[i + 2] * .114; v = (v - 128) * 1.08 + 128; d[i] = d[i + 1] = d[i + 2] = v; } x.putImageData(id, 0, 0); };
   const hex = c => { const m = String(c || '').match(/\d+/g); return m && m.length >= 3 ? '#' + m.slice(0, 3).map(v => (+v).toString(16).padStart(2, '0')).join('') : ''; };
   const realCol = c => c && !/^#(ffffff|000000)$/i.test(c);
   const partyCol = hex(edgeColour), bgSt = B$('[data-bg-st]'), opts = B$('[data-bg-opts]'), go = B$('[data-bg-go]');
@@ -1411,8 +1418,10 @@ function cropper(root, src, preset, path, srcUrl, edgeColour, bgo) {
   else B$('[data-bgk=party]').hidden = true;
   opts.hidden = true; go.hidden = false; go.disabled = false; bgSt.textContent = ''; B$('[data-bg-blurrow]').hidden = B$('[data-bg-tintrow]').hidden = true;
   B$('[data-bg-edge]').value = 0; B$('[data-bg-hair]').checked = false; B$('[data-bg-light]').value = 20; B$('[data-bg-fx]').value = ''; B$('[data-bg-fxamt]').hidden = true; B$('[data-face]').disabled = false;
-  $$('details.ws-bg-more', root).forEach(d => { d.open = false; });
-  const markBg = () => $$('[data-bgk]', root).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.bgk === bg.o.bg.kind)));
+  $$('details.ws-bg-more', root).forEach(d => { d.open = false; }); B$('[data-bg-bw]').checked = B$('[data-bg-flip]').checked = false; B$('[data-bg-tpl]').hidden = true;
+  const isTpl = () => bg.o.bg.kind === 'image' && /^tpl:/.test(bg.o.bg.ref || '');
+  const markBg = () => { $$('[data-bgk]', root).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.bgk === 'pres' ? isTpl() : b.dataset.bgk === 'image' ? bg.o.bg.kind === 'image' && !isTpl() : b.dataset.bgk === bg.o.bg.kind)));
+    $$('[data-tpl]', root).forEach(b => b.setAttribute('aria-pressed', String(isTpl() && bg.o.bg.ref === 'tpl:' + b.dataset.tpl))); };
   const recompose = () => { if (!bg.mask) return; bg.comp = WS.bgRemove.compose(img, bg.mask, bg.o); markBg(); const pic = bg.o.bg.kind === 'image' || bg.o.bg.kind === 'blur'; B$('[data-bg-blurrow]').hidden = B$('[data-bg-tintrow]').hidden = !pic; if (frame) draw(); };
   const tintCol = () => realCol(partyCol) ? partyCol : B$('[data-bg-col]').value;
   B$('[data-bg-tintlab]').textContent = realCol(partyCol) ? 'Party colour' : 'Colour tint';
@@ -1425,15 +1434,15 @@ function cropper(root, src, preset, path, srcUrl, edgeColour, bgo) {
       : /memory|RangeError|Aborted/i.test(t) ? 'This device ran out of memory. Close other tabs, or crop a smaller part of the picture first, and try again.'
       : 'The background remover could not load. Check your connection and try again.'; };
   /* settings as stored: no images, only references */
-  const settingsNow = () => { const b0 = bg.o.bg; return {edge:bg.o.edge, hair:!!bg.o.hair, light:bg.o.light, fx:Object.assign({}, bg.o.fx), bg:{kind:b0.kind, colour:b0.colour, blur:b0.blur, tint:b0.tint, ref:b0.ref}}; };
-  const setControls = o => { bg.o = {edge:+o.edge || 0, hair:!!o.hair, light:o.light == null ? 20 : +o.light, fx:Object.assign({kind:'', amt:50}, o.fx || {}), bg:Object.assign({}, o.bg || {kind:'grey'})};
+  const settingsNow = () => { const b0 = bg.o.bg; return {edge:bg.o.edge, hair:!!bg.o.hair, light:bg.o.light, bw:!!bg.o.bw, fx:Object.assign({}, bg.o.fx), bg:{kind:b0.kind, colour:b0.colour, blur:b0.blur, tint:b0.tint, ref:b0.ref, flip:!!b0.flip}}; };
+  const setControls = o => { B$('[data-bg-bw]').checked = !!o.bw; B$('[data-bg-flip]').checked = !!(o.bg && o.bg.flip); bg.o = {edge:+o.edge || 0, hair:!!o.hair, bw:!!o.bw, light:o.light == null ? 20 : +o.light, fx:Object.assign({kind:'', amt:50}, o.fx || {}), bg:Object.assign({}, o.bg || {kind:'grey'})};
     B$('[data-bg-edge]').value = bg.o.edge; B$('[data-bg-hair]').checked = bg.o.hair; B$('[data-bg-light]').value = bg.o.light; B$('[data-bg-fx]').value = bg.o.fx.kind || ''; B$('[data-bg-fxamt]').value = bg.o.fx.amt; B$('[data-bg-fxamt]').hidden = !bg.o.fx.kind;
     const b0 = bg.o.bg; if (b0.blur != null) B$('[data-bg-blur]').value = b0.blur; if (b0.tint != null) B$('[data-bg-tint]').value = b0.tint;
     if (b0.kind === 'colour' && b0.colour) { B$('[data-bg-col]').value = b0.colour; B$('[data-bg-colsw]').style.background = b0.colour; }
     if (b0.kind === 'party') b0.colour = realCol(partyCol) ? partyCol : b0.colour || '#3366cc';
     if (b0.kind === 'party' && !realCol(partyCol)) b0.kind = 'colour';
     if ((b0.kind === 'image' || b0.kind === 'blur') && b0.tint && realCol(partyCol)) b0.colour = partyCol; };
-  const loadPic = async ref => { const u = await WS.images.resolve(ref).catch(() => ''); if (!u) return null; const I = new Image(); I.src = u; try { await I.decode(); return I; } catch (e) { return null; } };
+  const loadPic = async ref => { const u = /^tpl:/.test(ref || '') ? tplUrl(ref) : await WS.images.resolve(ref).catch(() => ''); if (!u) return null; const I = new Image(); I.src = u; try { await I.decode(); return I; } catch (e) { return null; } };
   const ensurePic = async () => { const b0 = bg.o.bg; if (b0.kind === 'image' && !b0.img) { const I = b0.ref && await loadPic(b0.ref); if (I) { b0.img = bg.lastPic = I; } else { bg.o.bg = Object.assign({kind:'blur'}, picOpts()); } } };
   const startBg = async b => {
     if (b && b.o) setControls(b.o); else if (b && b.bg) setControls(b);
@@ -1449,6 +1458,7 @@ function cropper(root, src, preset, path, srcUrl, edgeColour, bgo) {
     catch (e) { go.disabled = false; bgSt.textContent = whyFailed(e); }
   };
   $$('[data-bgk]', root).forEach(b => b.onclick = e => { const k = b.dataset.bgk;
+    if (k === 'pres') { const g = B$('[data-bg-tpl]'); g.hidden = !g.hidden; b.setAttribute('aria-expanded', String(!g.hidden)); if (!g.hidden && !isTpl()) B$('[data-tpl=p01]').click(); return; }
     if (k === 'image') { if (bg.lastPic && bg.o.bg.kind !== 'image') { bg.o.bg = Object.assign({kind:'image', img:bg.lastPic, ref:bg.lastPicRef}, picOpts()); later(); } else B$('[data-bg-file]').click(); return; }
     if (k === 'colour' && e.target.matches('[data-bg-col]')) return;
     if (k === 'blur') { bg.o.bg = Object.assign({kind:'blur'}, picOpts()); later(); return; }
@@ -1460,6 +1470,11 @@ function cropper(root, src, preset, path, srcUrl, edgeColour, bgo) {
     I.src = URL.createObjectURL(f); };
   B$('[data-bg-blur]').oninput = B$('[data-bg-tint]').oninput = () => { if (bg.o.bg.kind === 'image' || bg.o.bg.kind === 'blur') { bg.o.bg = Object.assign({}, bg.o.bg, picOpts()); later(); } };
   B$('[data-bg-edge]').oninput = e => { bg.o.edge = +e.target.value; later(); };
+  $$('[data-tpl]', root).forEach(b => b.onclick = async () => { const ref = 'tpl:' + b.dataset.tpl, I = await loadPic(ref); if (!I || disposed) return;
+    if (!isTpl()) B$('[data-bg-blur]').value = 0;   // these are already soft
+    bg.o.bg = Object.assign({kind:'image', img:I, ref, flip:B$('[data-bg-flip]').checked}, picOpts()); later(); });
+  B$('[data-bg-flip]').onchange = e => { if (bg.o.bg.kind === 'image') { bg.o.bg = Object.assign({}, bg.o.bg, {flip:e.target.checked}); later(); } };
+  B$('[data-bg-bw]').onchange = e => { if (tainted) { e.target.checked = false; bgSt.textContent = 'This site blocks editing its pictures. Save the image to your device and upload it here.'; return; } bg.o.bw = e.target.checked; if (bg.comp) later(); else if (frame) draw(); };
   B$('[data-bg-hair]').onchange = e => { bg.o.hair = e.target.checked; if (e.target.checked) bgSt.textContent = 'Fine hair works best where the hair stands out from the old background.'; later(); };
   B$('[data-bg-light]').oninput = e => { bg.o.light = +e.target.value; later(); };
   B$('[data-bg-fx]').onchange = e => { bg.o.fx = {kind:e.target.value, amt:+B$('[data-bg-fxamt]').value}; B$('[data-bg-fxamt]').hidden = !e.target.value; later(); };

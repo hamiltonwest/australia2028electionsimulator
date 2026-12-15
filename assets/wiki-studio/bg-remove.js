@@ -172,8 +172,14 @@ function compose(src, M, o) {
     const sil = document.createElement('canvas'); sil.width = M.w; sil.height = M.h; const sx = sil.getContext('2d'); sx.drawImage(mc, 0, 0); sx.globalCompositeOperation = 'source-in'; sx.fillStyle = fx.kind === 'glow' ? '#ffffff' : '#000000'; sx.fillRect(0, 0, M.w, M.h);
     const bl = blurCanvas(sil, M.w, M.h, fx.kind === 'glow' ? 14 : 10); x.save(); x.globalAlpha = Math.min(1, fx.amt / 100) * (fx.kind === 'glow' ? .9 : .65);
     const dx = fx.kind === 'shadow' ? W * .015 : 0, dy = fx.kind === 'shadow' ? H * .012 : 0; x.drawImage(bl, dx, dy, W, H); if (fx.kind === 'glow') x.drawImage(bl, 0, 0, W, H); x.restore(); }
-  x.drawImage(mc, 0, 0, W, H); return out;
+  x.drawImage(mc, 0, 0, W, H);
+  if (o.bw) bw(x, W, H);
+  return out;
 }
+/* black and white, with a touch of contrast like a press photo */
+function bw(x, W, H) { const id = x.getImageData(0, 0, W, H), d = id.data;
+  for (let i = 0; i < d.length; i += 4) { let v = d[i] * .299 + d[i + 1] * .587 + d[i + 2] * .114; v = (v - 128) * 1.08 + 128; d[i] = d[i + 1] = d[i + 2] = v; }
+  x.putImageData(id, 0, 0); }
 
 function paintBg(x, W, H, o, src, M) {
   const b = o.bg || {kind:'none'};
@@ -193,11 +199,13 @@ function paintBg(x, W, H, o, src, M) {
     const v = x.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .8); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.35)'); x.fillStyle = v; x.fillRect(0, 0, W, H); }
   else if ((b.kind === 'image' || b.kind === 'blur') && b.img) {
     const I = b.img, r = Math.max(W / I.width, H / I.height), w = I.width * r, h = I.height * r, blur = +b.blur || 0;
+    if (b.flip) { x.save(); x.translate(W, 0); x.scale(-1, 1); }
     if (blur > 0) {   // blur by shrinking and enlarging: works in every browser, including older Safari
       const f = Math.max(2, blur), sc = document.createElement('canvas'); sc.width = Math.max(1, Math.round(W / f)); sc.height = Math.max(1, Math.round(H / f));
       const sx = sc.getContext('2d'); sx.imageSmoothingQuality = 'high'; sx.drawImage(I, (W - w) / 2 / f, (H - h) / 2 / f, w / f, h / f);
       x.imageSmoothingQuality = 'high'; x.drawImage(sc, 0, 0, W, H);
     } else x.drawImage(I, (W - w) / 2, (H - h) / 2, w, h);
+    if (b.flip) x.restore();
     // party (or chosen) colour laid over the picture
     if (b.tint > 0 && b.colour) { x.save(); x.globalAlpha = Math.min(1, b.tint / 100); const g = x.createRadialGradient(W / 2, H * .35, 0, W / 2, H * .35, Math.max(W, H) * .8); g.addColorStop(0, tint(b.colour, .3)); g.addColorStop(1, b.colour); x.fillStyle = g; x.fillRect(0, 0, W, H); x.restore(); }
   }
@@ -210,5 +218,5 @@ function touchToBlob(M) { if (!M.touch.some(v => v)) return Promise.resolve(null
 function touchFrom(M, img) { const c = document.createElement('canvas'); c.width = M.w; c.height = M.h; const x = c.getContext('2d', {willReadFrequently:true}); x.drawImage(img, 0, 0, M.w, M.h); const d = x.getImageData(0, 0, M.w, M.h).data;
   for (let i = 0; i < M.touch.length; i++) { const v = d[i * 4] / 127.5 - 1; M.touch[i] = Math.abs(v) < .02 ? 0 : v; } }
 
-WS.bgRemove = {load, mask, compose, paintBg, face, frameFor, paint, touchToBlob, touchFrom, ready:() => !!seg};
+WS.bgRemove = {load, mask, compose, paintBg, bw, face, frameFor, paint, touchToBlob, touchFrom, ready:() => !!seg};
 })();
