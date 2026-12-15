@@ -1381,7 +1381,7 @@ function cropper(root, src, preset, path, srcUrl, edgeColour) {
   go.onclick = async () => {
     if (!img.naturalWidth) return;
     if (tainted) { bgSt.textContent = 'This site blocks editing its pictures. Save the image to your device and upload it to remove the background.'; return; }
-    go.disabled = true; bgSt.textContent = WS.bgRemove && WS.bgRemove.ready() ? 'Finding the person…' : 'Loading the background remover (first time only, about 9 MB)…';
+    go.disabled = true; bgSt.textContent = WS.bgRemove && WS.bgRemove.ready() ? 'Finding the person…' : 'Loading the background remover (first time only, about 11 MB)…';
     try { await needBgJs(); const m = await WS.bgRemove.mask(img); if (disposed) return; bg.mask = m; recompose(); go.hidden = true; opts.hidden = false; bgSt.textContent = 'Background removed. Pick a new one below.'; }
     catch (e) { console.error('background remover', e); go.disabled = false; bgSt.textContent = /Security|taint/i.test(String(e && (e.name + e.message))) ? 'This site blocks editing its pictures. Save the image to your device and upload it here.' : 'The background remover could not load. Check your connection and try again.'; }
   };

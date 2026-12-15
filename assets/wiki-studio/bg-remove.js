@@ -1,5 +1,5 @@
 /* Hidden Wikipedia Studio — background remover for portraits.
-   Runs Google's MediaPipe selfie segmenter in the browser (Apache 2.0). The code (~9 MB of WebAssembly) comes from
+   Runs Google's MediaPipe selfie segmenter in the browser (Apache 2.0). The code (~11 MB of WebAssembly) comes from
    jsDelivr and the 250 KB model from this site, both only the first time "Remove background" is tapped. */
 (function () {
 'use strict';
