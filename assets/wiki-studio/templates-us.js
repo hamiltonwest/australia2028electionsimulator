@@ -335,7 +335,7 @@ function infoboxHTML(page, ctx) {
 /* elections grid: the focused election lives in page.data; the others sit in page.data.grid.cells (null marks the focused slot) */
 const GENERAL = 'United States presidential elections';
 const usgOpen = new Set();
-const stripEdit = h => h.replace(/\s(?:data-(?!ref\b|ratio\b)[\w-]+|contenteditable|tabindex)="[^"]*"/g, '');
+const stripEdit = h => h.replace(/\s(?:data-(?!ref\b|ratio\b|usst\b|usdist\b|tint\b)[\w-]+|contenteditable|tabindex)="[^"]*"/g, '');
 function presRender(page, ctx) {
   const d = page.data;
   if (d.title == null) d.title = /presidential election$/.test(page.title || '') ? page.title : WS_US.electionTitle(curYear(d));
@@ -448,6 +448,10 @@ document.addEventListener('click', e => {
   if (!document.body.classList.contains('ws-editing') || !WS.ui) return;
   const r = e.target.closest('.wpib-us [data-usmap-reset]');
   if (r) { e.preventDefault(); const u = ui(); const yr = curYear(u.page().data); u.commit(p => { const R = WS_US.buildElection(yr); p.data.map.states = R.map.states; (p.data.candidates || []).forEach(c => { const r = R.candidates.find(x => x.id === c.id); if (r) { c.votes = r.votes; c.pct = r.pct; } }); ['totalVotes', 'turnout', 'turnoutSwing'].forEach(k => { p.data[k] = R[k]; }); delete p.data.sw; }); u.toast(`Map reset to the ${yr} result — Undo to restore`); return; }
+  // a state tapped on another election in the grid: make that election the one being edited, then open the state there
+  const roCell = e.target.closest('.usg-cell.ro'), roHit = roCell && (e.target.closest('.usmap [data-usdist]') || e.target.closest('.usmap [data-usst]'));
+  if (roHit) { e.preventDefault(); const dk = roHit.dataset.usdist, sk = roHit.dataset.usst, sx = window.scrollY; WS.usGrid('focus', roCell.dataset.usgcell);
+    setTimeout(() => { window.scrollTo(0, sx); const el = document.querySelector(dk ? `.usg-cell.on .usmap [data-usdist="${CSS.escape(dk)}"]` : `.usg-cell.on .usmap [data-usst="${CSS.escape(sk)}"]`); if (el) el.dispatchEvent(new MouseEvent('click', {bubbles:true, cancelable:true})); }, 120); return; }
   const dd = e.target.closest('.usmap [data-usdist]');
   if (dd) { e.preventDefault(); const [k, i] = dd.dataset.usdist.split('|'); return distMenu(k, +i, dd); }
   const st = e.target.closest('.usmap [data-usst]'); if (!st) return;

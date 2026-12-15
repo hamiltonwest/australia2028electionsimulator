@@ -1038,7 +1038,7 @@ function partyPicker(path, anchor, o = {}) {
   if (!o.headerOnly) {
     wrap.querySelector('[data-reset]').onclick = () => { setPath(path + '.color', ''); closeLayer(); };
     const list = wrap.querySelector('[data-plist]'), q = wrap.querySelector('[data-q]');
-    const draw = () => { const s = q.value.trim().toLowerCase(); list.innerHTML = keys.filter(k => !s || (parties[k].name + ' ' + parties[k].full + ' ' + parties[k].short).toLowerCase().includes(s)).map(k => `<li tabindex="0" data-k="${esc(k)}"><span class="sw" style="background:${esc(c.pcol(k))}"></span>${c.picon(k) ? `<img src="${esc(c.picon(k))}" alt="" style="width:20px;height:20px;object-fit:contain;flex:0 0 20px;background:none">` : ''}<span>${esc(parties[k].name)}<small>${esc(parties[k].full)}${parties[k].historical ? ' (historical)' : ''}</small></span></li>`).join(''); };
+    const draw = () => { const s = q.value.trim().toLowerCase(); list.innerHTML = keys.filter(k => !s || (parties[k].name + ' ' + parties[k].full + ' ' + parties[k].short).toLowerCase().includes(s)).map(k => `<li tabindex="0" data-k="${esc(k)}"><span class="sw" style="background:${esc(c.pcol(k))}"></span>${c.picon(k) ? `<img src="${esc(c.picon(k))}" alt="" style="width:20px;height:20px;object-fit:contain;flex:0 0 20px;background:none">` : ''}<span>${esc(parties[k].name)}<small>${esc(parties[k].full)}${parties[k].historical ? ' (historical)' : ''}</small></span>${partyTools(k)}</li>`).join(''); };
     draw(); q.addEventListener('input', draw);
     list.addEventListener('click', e => { const li = e.target.closest('[data-k]'); if (!li) return; commit(pg => { const t = U.get(pg, path); const k = li.dataset.k, P = WS.parties.get(S.profile, k) || {}; t.party = k; t.color = ''; if ('partyName' in t) t.partyName = ''; if ('name' in t && !('pm' in t)) t.name = ''; if ('html' in t) t.html = `<a href="https://en.wikipedia.org/wiki/${P.article || encodeURIComponent((P.full || P.name || '').replace(/ /g, '_'))}">${esc(P.name || k)}</a>`; }, {mirror:path}); closeLayer(); });
     wrap.querySelector('[data-custom]').onclick = () => customParty(path);
@@ -1046,17 +1046,46 @@ function partyPicker(path, anchor, o = {}) {
   picker(o.headerOnly ? (o.key === 'color' ? 'Colour' : 'Header colour') : 'Party & colour', wrap);
 }
 const normHex = v => { const t = WS.util.text(v || '').trim(); if (/^#[0-9a-f]{6}$/i.test(t)) return t; if (/^#[0-9a-f]{3}$/i.test(t)) return '#' + t.slice(1).split('').map(x => x + x).join(''); return '#a2a9b1'; };
-function customParty(path) {
-  const b = modal('Custom party', `<label>Name<input class="ws-in" data-n placeholder="e.g. Australian Republican Party"></label><label>Short name<input class="ws-in" data-s placeholder="ARP" maxlength="6"></label><div class="ws-row"><label>Colour <input type="color" data-c value="#7b3fbf"></label><button type="button" class="ws-btn" data-icon>Party stub icon…</button><span data-iconprev></span></div><div class="ws-row" style="justify-content:flex-end"><button type="button" class="ws-btn ws-primary" data-ok>Add party</button></div>`, {small:true});
-  let iconImg = '';
+/* create, or edit, a party of your own (kept in the profile, so it syncs) */
+function customParty(path, editKey) {
+  const E = editKey && (S.profile.customParties || {})[editKey], isUS = S.profile.country === 'US' && window.WS_US, id0 = (E && E.ideo) || {e:0, s:0};
+  const sl = (k, v, lo, hi, lab) => `<label class="ws-cp-ideo"><span>${lab}</span><small>${lo}</small><input type="range" min="-1" max="1" step="0.05" value="${+v || 0}" data-${k}><small>${hi}</small></label>`;
+  const b = modal(E ? 'Edit party' : 'Custom party', `<label>Name<input class="ws-in" data-n placeholder="e.g. Australian Republican Party" value="${esc(E ? E.name : '')}"></label><label>Short name<input class="ws-in" data-s placeholder="ARP" maxlength="6" value="${esc(E ? E.short : '')}"></label><div class="ws-row"><label>Colour <input type="color" data-c value="${esc(E ? normHex(E.color) : '#7b3fbf')}"></label><button type="button" class="ws-btn" data-icon>Party stub icon…</button><span data-iconprev>${E && E.iconImg ? `<img src="${E.iconImg}" style="height:24px"> <button type="button" class="ws-mini" data-noicon>Remove</button>` : ''}</span></div>
+    ${isUS ? `<fieldset class="ws-cp-lean"><legend>Ideological lean</legend><p class="ws-note">Where the party sits, so its votes grow faster in states that suit it. 0 is the centre.</p>${sl('ie', id0.e, 'Left', 'Right', 'Economic')}${sl('is', id0.s, 'Progressive', 'Conservative', 'Social')}<p class="ws-note" data-ideo-out></p></fieldset>` : ''}
+    <div class="ws-row" style="justify-content:space-between">${E ? '<button type="button" class="ws-btn ws-danger" data-del>Delete party</button>' : '<span></span>'}<button type="button" class="ws-btn ws-primary" data-ok>${E ? 'Save changes' : 'Add party'}</button></div>`, {small:true});
+  let iconImg = E ? E.iconImg || '' : '';
+  const out = b.querySelector('[data-ideo-out]'), word = v => Math.abs(v) < .15 ? 'centre' : (Math.abs(v) > .6 ? 'strongly ' : '') + (v < 0 ? 'left' : 'right'), sword = v => Math.abs(v) < .15 ? 'centre' : (Math.abs(v) > .6 ? 'strongly ' : '') + (v < 0 ? 'progressive' : 'conservative');
+  const showIdeo = () => { if (out) out.textContent = `Economically ${word(+b.querySelector('[data-ie]').value)}, socially ${sword(+b.querySelector('[data-is]').value)}.`; };
+  if (out) { b.querySelectorAll('[data-ie],[data-is]').forEach(r => r.oninput = showIdeo); showIdeo(); }
   b.querySelector('[data-icon]').onclick = () => { const f = el('input', {type:'file', accept:'image/*'}); f.onchange = async () => { if (!f.files[0]) return; iconImg = await U.blobToDataURL(await downscale(f.files[0], 96)); b.querySelector('[data-iconprev]').innerHTML = `<img src="${iconImg}" style="height:24px">`; }; f.click(); };
+  b.addEventListener('click', e => { if (e.target.closest('[data-noicon]')) { iconImg = ''; b.querySelector('[data-iconprev]').innerHTML = ''; } });
   b.querySelector('[data-ok]').onclick = () => {
     const n = b.querySelector('[data-n]').value.trim(); if (!n) return;
-    const k = 'c_' + U.uid(), col = b.querySelector('[data-c]').value;
-    commit(pg => { S.profile.customParties = S.profile.customParties || {}; S.profile.customParties[k] = {name:n, full:n, short:b.querySelector('[data-s]').value.trim() || n.slice(0, 3).toUpperCase(), color:col, wiki:col, icon:'', iconImg, custom:true}; if (path) { let t = U.get(pg, path); if (!t || typeof t !== 'object') { U.set(pg, path, {}); t = U.get(pg, path); } t.party = k; t.color = ''; if ('partyName' in t) t.partyName = ''; if ('html' in t) t.html = n; } });
-    closeLayer(); toast('Party added');
+    const k = editKey || 'c_' + U.uid(), col = b.querySelector('[data-c]').value;
+    const rec = Object.assign({}, E || {}, {name:n, full:E && E.full && E.full !== E.name ? E.full : n, short:b.querySelector('[data-s]').value.trim() || n.slice(0, 3).toUpperCase(), color:col, wiki:col, icon:E ? E.icon || '' : '', iconImg, custom:true});
+    if (isUS) rec.ideo = {e:+b.querySelector('[data-ie]').value, s:+b.querySelector('[data-is]').value};
+    commit(pg => { S.profile.customParties = Object.assign({}, S.profile.customParties, {[k]:rec});
+      if (path && !E) { let t = U.get(pg, path); if (!t || typeof t !== 'object') { U.set(pg, path, {}); t = U.get(pg, path); } t.party = k; t.color = ''; if ('partyName' in t) t.partyName = ''; if ('html' in t) t.html = n; } });
+    if (window.WS_US && WS_US.leanReset) { try { WS_US.leanReset(); renderAll(); } catch (x) {} }
+    closeLayer(); toast(E ? 'Party updated' : 'Party added');
   };
+  const del = b.querySelector('[data-del]');
+  if (del) del.onclick = () => deleteParty(editKey);
 }
+/* remove a party of your own; anything using it becomes Independent */
+async function deleteParty(k) {
+  const P = (S.profile.customParties || {})[k]; if (!P) return;
+  const uses = (JSON.stringify(S.profile.pages).match(new RegExp(`"party":"${k}"`, 'g')) || []).length;
+  closeLayer();
+  const ok = await confirmBox('Delete party', `<p>Delete <b>${esc(P.name)}</b>?</p>${uses ? `<p>It is used ${uses} time${uses > 1 ? 's' : ''} across your pages; ${uses > 1 ? 'those' : 'that'} will become <b>Independent</b>.</p>` : '<p>No page uses it.</p>'}`, 'Delete party', true);
+  if (!ok) return;
+  const walk = o => { if (!o || typeof o !== 'object') return; if (Array.isArray(o)) return o.forEach(walk); if (o.party === k) { o.party = 'ind'; if ('color' in o) o.color = ''; } Object.values(o).forEach(walk); };
+  commit(pg => { S.profile.pages.forEach(p => { if (p !== pg) walk(p); }); walk(pg); const C = Object.assign({}, S.profile.customParties); delete C[k]; S.profile.customParties = C; });
+  if (window.WS_US && WS_US.leanReset) { try { WS_US.leanReset(); renderAll(); } catch (x) {} }
+  toast(`${P.name} deleted`);
+}
+const partyTools = k => (S.profile.customParties || {})[k] && (S.profile.customParties[k] || {}).custom !== false && /^c_/.test(k) ? `<span class="ws-ptools"><button type="button" class="ws-mini" data-pedit="${esc(k)}" aria-label="Edit party">${WS.icon ? WS.icon('edit') || 'Edit' : 'Edit'}</button><button type="button" class="ws-mini ws-pdel" data-pdel="${esc(k)}" aria-label="Delete party">${WS.icon ? WS.icon('trash') || 'Delete' : 'Delete'}</button></span>` : '';
+document.addEventListener('click', e => { const ed = e.target.closest('[data-pedit]'), dl = e.target.closest('[data-pdel]'); if (!ed && !dl) return; e.preventDefault(); e.stopPropagation(); if (ed) { closeLayer(); customParty(null, ed.dataset.pedit); } else deleteParty(dl.dataset.pdel); }, true);
 
 /* =================== flag picker =================== */
 function flagPicker(path, anchor) {
@@ -1092,7 +1121,7 @@ function partySwap(path0, anchor) {
   const b = picker('Swap party', '<input class="ws-in" data-q placeholder="Search parties…" aria-label="Search parties"><ul class="ws-list" data-r></ul><button type="button" class="ws-btn" data-new style="margin-top:8px">+ Create a new party</button>');
   const q = $('[data-q]', b), R = $('[data-r]', b), all = WS.parties.all(S.profile), c = ctx();
   $('[data-new]', b).onclick = () => { closeLayer(); customParty(path); };
-  const draw = () => { const s = q.value.trim().toLowerCase(); R.innerHTML = Object.keys(all).filter(k => !s || all[k].name.toLowerCase().includes(s) || (all[k].short || '').toLowerCase() === s).map(k => `<li tabindex="0" data-k="${esc(k)}"><span><i style="display:inline-block;width:1.3em;height:.9em;vertical-align:-1px;background:${esc(c.pcol(k))};border:1px solid #888"></i> ${k === cur ? '<b>' + esc(all[k].name) + '</b>' : esc(all[k].name)}</span></li>`).join('') || '<li class="ws-note">No match — use “Create a new party” below</li>'; };
+  const draw = () => { const s = q.value.trim().toLowerCase(); R.innerHTML = Object.keys(all).sort((x, y) => (/^c_/.test(y) ? 1 : 0) - (/^c_/.test(x) ? 1 : 0)).filter(k => !s || all[k].name.toLowerCase().includes(s) || (all[k].short || '').toLowerCase() === s).map(k => `<li tabindex="0" data-k="${esc(k)}"><span><i style="display:inline-block;width:1.3em;height:.9em;vertical-align:-1px;background:${esc(c.pcol(k))};border:1px solid #888"></i> ${k === cur ? '<b>' + esc(all[k].name) + '</b>' : esc(all[k].name)}</span>${partyTools(k)}</li>`).join('') || '<li class="ws-note">No match — use “Create a new party” below</li>'; };
   q.addEventListener('input', draw); draw(); setTimeout(() => q.focus(), 30);
   R.addEventListener('click', e => { const li = e.target.closest('[data-k]'); if (!li) return; const k = li.dataset.k; closeLayer(); commit(pg => { let t = U.get(pg, path); if (!t || typeof t !== 'object') { U.set(pg, path, {party:k, color:''}); return; } t.party = k; t.color = ''; if ('html' in t) t.html = all[k].name; if ('name' in t) t.name = all[k].name; }); toast('Party set to ' + all[k].name); });
 }
