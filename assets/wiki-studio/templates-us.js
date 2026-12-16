@@ -200,7 +200,10 @@ function capAuto(ctx, d, T, mode = 0) {
   const parts = cs.map((c, i) => { const p = ctx.party(PTY(c).party) || {}, mc = mv.candidates.find(x => x.id === c.id), hex = pal[c.id]; const col = uniq(!d.historic && c.mapColorName || (mc && (!d.historic || p.mapColor === hex) && hex === WS.usMap.candColor(ctx, mc) && !(PTY(c).color && String(PTY(c).color).toLowerCase() !== String(p.color || '').toLowerCase()) && p.colorName) || WS.usMap.colorName(hex)); const who = last(c.name) + (c.mate && !c.mateVarious ? '/' + last(c.mate) : ''); return i ? `${paint(col, hex)} ${plain('denotes those won by ' + who)}` : `${paint(col[0].toUpperCase() + col.slice(1), hex)} ${plain('denotes states won by ' + who)}`; });
   let s = plain('Presidential election results map. ') + (parts.length ? parts.join(plain(' and ')) + plain('. ') : '') + plain('Numbers indicate electoral votes cast by each state and the District of Columbia.');
   if (d.marginShade) s += plain(' Lighter shades indicate closer results.');
-  if (d.flipArrows && flipsOf(d).size) s += plain(' Arrows mark changes in the previous party’s colour (← left, → right, ↑ even).');
+  if (d.flipArrows && swingArrows(d).size) {
+    const years = YEARS(), prev = years[years.indexOf(curYear(d))-1];
+    s += plain(' Arrows point towards the party gaining ground since '+prev+'. Longer arrows show larger shifts in the vote margin.');
+  }
   if (d.note) s += plain(' ' + d.note);
   const fi = faithlessInfo(ctx, d, T);
   if (fi) {
@@ -585,7 +588,7 @@ function infoboxHTML(page, ctx) {
   if (d.map.visible !== false) {
     const paint = WS.usMap.paint || '';
     h += `<tr class="ws-edit-only"><td colspan="2" class="wfull"><div class="usmap-tools"><label>Tap a state: <select data-usmap-paint><option value=""${paint ? '' : ' selected'}>Open its menu</option>${cs.map(c => `<option value="${esc(c.id)}"${paint === c.id ? ' selected' : ''}>Give to ${esc(WS.usMap.surname(c))}</option>`).join('')}<option value="-"${paint === '-' ? ' selected' : ''}>Mark undecided</option></select></label> <button type="button" class="ws-mini" data-usmap-reset>Reset to original result</button> <button type="button" class="ws-mini" data-toggle="data.map.visible">Hide map</button></div></td></tr>`;
-    h += `<tr><td colspan="2" class="wfull usmap-cell"><hr><div class="usmap-wrap" style="--usz:${WS.usMap.zoom || 1}">${WS.usMap.svg(ctx, mapView(d), {changes:d.flipArrows ? flipsOf(d) : null, flips:WS.usMap.showFlips ? new Set(flipsOf(d).keys()) : null, lean:leanView(ctx, d)})}</div>${WS_US.leanData ? mapViewPicker() : ''}<div class="usmap-cap">${leanView(ctx, d) ? esc(leanView(ctx, d).caption) : H.auto('data.mapCapOv', capAuto(ctx, d, T), d.mapCapOv, d.mapCapOv ? U.safeHTML(d.mapCapOv) : capAuto(ctx, d, T, 1))}</div></td></tr>`;
+    h += `<tr><td colspan="2" class="wfull usmap-cell"><hr><div class="usmap-wrap" style="--usz:${WS.usMap.zoom || 1}">${WS.usMap.svg(ctx, mapView(d), {shifts:d.flipArrows ? swingArrows(d) : null, flips:WS.usMap.showFlips ? new Set(flipsOf(d).keys()) : null, lean:leanView(ctx, d)})}</div>${WS_US.leanData ? mapViewPicker() : ''}<div class="usmap-cap">${leanView(ctx, d) ? esc(leanView(ctx, d).caption) : H.auto('data.mapCapOv', capAuto(ctx, d, T), d.mapCapOv, d.mapCapOv ? U.safeHTML(d.mapCapOv) : capAuto(ctx, d, T, 1))}</div></td></tr>`;
   } else h += `<tr class="ws-edit-only"><td colspan="2" class="wfull"><button type="button" class="ws-add" data-toggle="data.map.visible">+ Show Electoral College map</button></td></tr>`;
   const bars = !d.resultsBars && voteBars(ctx,d,T);
   if (bars) h += `<tr><td colspan="2" class="wfull">${bars}</td></tr>`;
@@ -776,7 +779,7 @@ WS.usOpts = () => {
     <h3>Appearance</h3>
     ${ck('data.historic', !!d.historic, 'Restore historical colours', 'Use period colours, names and icons for built-in parties. Switch off to return to your profile.')}
     ${ck('data.marginShade', !!d.marginShade, 'Shade by victory margin', 'Narrow victories appear lighter. Full colour at 20 points.')}
-    ${ck('data.flipArrows', !!d.flipArrows, 'Show party changes', 'Arrows show the direction of the change using the previous party’s colour.')}
+    ${ck('data.flipArrows', !!d.flipArrows, 'State swing arrows', 'Compare margins with the previous election, including states that stayed with the same party. ↖ Democratic · Republican ↗')}
     <button type="button" class="ws-btn" data-match>Match portrait framing</button>
     <p class="ws-note">Align head sizes and eye levels for detected faces. Undo restores the originals.</p>
     <h3>Vote bars</h3>
@@ -966,6 +969,10 @@ const censusFor = (k, y) => { const P = (WS_US.census || {})[k]; if (!P) return 
 
 
 /* states whose winning party differs from the previous election's */
+function swingArrows(d) {
+  const years = YEARS(), prev = years[years.indexOf(curYear(d))-1];
+  return WS.usMap.stateSwings(mapView(d),prev && (d.archive?.[prev] || WS_US.buildElection(prev)));
+}
 function flipsOf(d) {
   const labels = YEARS(), i = labels.indexOf(curYear(d)), out = new Map(); if (i < 1) return out;
   const pl = labels[i - 1], pd = (d.archive && d.archive[pl]) || WS_US.buildElection(pl); if (!pd || !pd.map) return out;

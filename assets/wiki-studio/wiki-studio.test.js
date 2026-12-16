@@ -801,14 +801,19 @@ test('historical flags and ticket colours follow the year and party', () => {
   assert.equal(us.periodColours('1968',{id:'c3',party:'custom'}),null);
 });
 
-test('victory shading and party changes leave electoral totals untouched', () => {
+test('victory shading and state swing arrows leave electoral totals untouched', () => {
   const {WS_US:us,WS} = scenarioContext(), d = us.buildElection('2024');
   const context = {party:k=>us.parties[k],pcol:()=> '#0044C9',pname:String};
   const before = WS.usMap.tally(d), original = WS.usMap.svg(context,d);
   d.marginShade = true;
   assert.notEqual(WS.usMap.svg(context,d),original);
-  const changes = new Map([['GA',{from:'dem',to:'rep'}]]);
-  assert.match(WS.usMap.svg(context,d,{changes}),/dem → rep/);
+  const shifts = WS.usMap.stateSwings(d,us.buildElection('2020'));
+  assert.equal(shifts.size,51);
+  assert.equal(shifts.get('CA').party,'rep'); // Same winner, smaller Democratic margin
+  const svg = WS.usMap.svg(context,d,{shifts});
+  assert.match(svg,/data-shift="CA"/);
+  assert.match(svg,/rep shift of [0-9.]+ pp/);
+  assert.doesNotMatch(original,/data-shift=/);
   assert.deepEqual(WS.usMap.tally(d),before);
 });
 
@@ -823,4 +828,28 @@ test('custom and preset exports fit the complete source and cap canvas size', ()
     }};
     WS.drawSquare({width:w,height:h,getContext:()=>ctx},frame,{kind:'colour'});
   }
+});
+
+test('state arrows compare parties, scale with margin change and skip missing or unchanged results', () => {
+  const {WS} = scenarioContext();
+  const previous = {candidates:[{id:'a',party:'dem'},{id:'b',party:'rep'}],map:{states:{}}};
+  const d = {candidates:[{id:'a',pty:{party:'rep'}},{id:'b',pty:{party:'dem'}}],map:{states:{}}};
+  for (const [state,rep] of Object.entries({CA:410,NY:440,TX:340,FL:400,WA:100})) {
+    previous.map.states[state] = {total:1000,votes:{a:500,b:400}};
+    d.map.states[state] = {total:2000,votes:{a:rep*2,b:(900-rep)*2},w:'b',ev:5};
+  }
+  delete previous.map.states.WA.votes;
+  const shifts = WS.usMap.stateSwings(d,previous);
+  assert.equal(shifts.size,3);
+  assert.equal(shifts.get('CA').delta,2);
+  assert.equal(shifts.get('NY').delta,8);
+  assert.equal(shifts.get('TX').delta,-12);
+  const ctx = {party:()=>null,pname:String,pcol:k=>k==='rep'?'#ff0000':'#0000ff'};
+  const svg = WS.usMap.svg(ctx,d,{shifts});
+  const arrow = k=>svg.split('data-shift="'+k+'"')[1].split('</g>')[0];
+  assert.match(arrow('TX'),/scale\(-1 1\).*rotate\(-34\)[\s\S]*#0000ff/);
+  assert.match(arrow('CA'),/scale\(1 1\).*rotate\(-34\)[\s\S]*#ff0000/);
+  const length = k=>Number(arrow(k).match(/d="M-([.0-9]+)/)[1]);
+  assert.ok(length('TX')>length('NY') && length('NY')>length('CA'));
+  assert.equal(WS.usMap.stateSwings(d,null).size,0);
 });

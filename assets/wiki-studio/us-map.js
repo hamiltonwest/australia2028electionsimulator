@@ -71,25 +71,92 @@ function tally(d) {
   return {ev, carried, extras, other, total, needed:Math.floor(total / 2) + 1};
 }
 
+// Compare the same parties across years even when the nominees or their IDs change.
+function stateSwings(d, previous) {
+  const shifts = new Map();
+  if (!previous?.map?.states) return shifts;
+  const key = c => c.pty?.party || c.party;
+  const parties = election => {
+    const groups = new Map();
+    for (const c of election.candidates || []) {
+      const k = key(c);
+      if (!k) continue;
+      if (!groups.has(k)) groups.set(k,[]);
+      groups.get(k).push(c);
+    }
+    return groups;
+  };
+  const current = parties(d), prior = parties(previous);
+  const votes = list => list.reduce((sum,c)=>sum+(U.num(c.votes)||0),0);
+  const pair = ['dem','rep'].every(k=>current.has(k) && prior.has(k)) ? ['dem','rep'] :
+    [...current.keys()].filter(k=>prior.has(k)).sort((a,b)=>votes(current.get(b))-votes(current.get(a))).slice(0,2);
+  if (pair.length < 2) return shifts;
+  const lean = k => k==='dem' ? -2 : k==='rep' ? 2 :
+    WS_US.candIdeo ? WS_US.ideoScalar(d,WS_US.candIdeo(d,current.get(k)[0])) : 0;
+  pair.sort((a,b)=>lean(a)-lean(b));
+  const margin = (s,groups) => {
+    if (!s?.votes || s.nv) return null;
+    const totals = pair.map(k=>groups.get(k).map(c=>U.num(s.votes[c.id])));
+    if (totals.some(row=>row.every(v=>v==null))) return null;
+    const sum = row => row.reduce((n,v)=>n+(v||0),0);
+    const total = U.num(s.total) || sum(Object.values(s.votes).map(v=>U.num(v)));
+    const [left,right] = totals.map(sum);
+    return total>0 && left+right>0 ? 100*(right-left)/total : null;
+  };
+  for (const [k,s] of Object.entries(d.map.states)) {
+    const now = margin(s,current), then = margin(previous.map.states[k],prior);
+    if (now==null || then==null || Math.abs(now-then)<1e-9) continue;
+    const delta = now-then, party = pair[delta>0 ? 1 : 0];
+    shifts.set(k,{party,delta,candidate:current.get(party)[0]});
+  }
+  return shifts;
+}
+
+// Offset the strokes from the EV labels, district circles and coastal leader lines.
+const arrowPositions = {
+  AK:[111,432],HI:[253,495],ME:[855,94],NE:[390,192],FL:[677,440],
+  KY:[609,291],TN:[579,329],WV:[697,247],VA:[759,264],NC:[762,309],
+  SC:[718,350],PA:[756,191],NY:[764,127],MI:[619,151],OH:[658,207],
+  NH:[715,43],VT:[715,70],MA:[963,146],RI:[963,180],CT:[963,208],
+  NJ:[963,238],DE:[963,260],MD:[963,282],DC:[963,304]
+};
+const swingNumbers = {
+  ME:[825,105],KY:[641,293],TN:[619,333],WV:[690,276],VA:[732,283],
+  NC:[724,323],SC:[696,361],PA:[721,212],FL:[715,478],NY:[769,157]
+};
+function swingArrow(k,shift,ctx) {
+  const [x,y] = arrowPositions[k] || [LAB[k][0], LAB[k][1]-27];
+  const {delta,party,candidate} = shift;
+  const colour = ctx.pcol(party,candidate.color || candidate.pty?.color);
+  // A readable arrowhead for close races, with diminishing growth for landslides.
+  const points = Math.abs(delta), len = 11+37*points/(points+7), end = len/2;
+  const path = `M${-end} -2.6H${end-11}V-7L${end} 0 ${end-11} 7V2.6H${-end}Z`;
+  return `<g class="us-change" data-shift="${k}" transform="translate(${x} ${y}) scale(${delta<0?-1:1} 1) rotate(-34)" pointer-events="none">
+    <path d="${path}" fill="${esc(colour)}" stroke="#fff" stroke-linejoin="round" stroke-width="3.5" paint-order="stroke"/></g>`;
+}
+
 function svg(ctx, d, o = {}) {
   const cands = d.candidates || [], byId = Object.fromEntries(cands.map(c => [c.id, c])), S = (d.map || {}).states || {};
   const pal = palette(ctx, cands), col = id => byId[id] ? (pal[id] || candColor(ctx, byId[id])) : UNDECIDED;
   // ideological lean view: shade each state from the left colour to the right colour by its lean (points)
   const LV = o.lean, mix = (a, b, t) => { const h = x => parseInt(x, 16), A = [1, 3, 5].map(i => h(a.slice(i, i + 2))), B = [1, 3, 5].map(i => h(b.slice(i, i + 2))); return '#' + A.map((x, i) => Math.round(x + (B[i] - x) * t).toString(16).padStart(2, '0')).join(''); };
   const leanFill = k => { const v = LV.val[k]; if (v == null) return NOVOTE; const t = Math.min(1, Math.abs(v) / LV.max); return mix('#f8f9fa', v > 0 ? LV.left : LV.right, .12 + .88 * t); };
+  const resultColour = id => o.shifts?.size ? mixHex(col(id),.38,'#ffffff') : col(id);
   const fillOf = k => { const s = S[k]; if (!s) { const p = PARENT[k]; return p && S[p] ? fillOf(p) : TERRITORY; } if (LV) return leanFill(k); if (s.nv) return NOVOTE;
     if (d.marginShade && s.votes && s.w && +s.total) {
       const runner = Math.max(0,...Object.entries(s.votes).filter(([id])=>id!==s.w).map(([,v])=>U.num(v)||0));
       const margin = (U.num(s.votes[s.w]) - runner)/s.total;
-      if (margin>=0) return mixHex(col(s.w),.72*Math.max(0,1-margin/.2),'#ffffff');
+      if (margin>=0) return mixHex(resultColour(s.w),.72*Math.max(0,1-margin/.2),'#ffffff');
     }
-    return col(s.w); };
+    return resultColour(s.w); };
   const T = tally(d);
   let shapes = '', labels = '', extra = '';
   Object.keys(PATHS).forEach(k => {
     const s = S[k], nm = (WS_US.states[k] || {}).name || k;
     const tip = s && LV ? `${nm}: ${LV.title.toLowerCase()} ${LV.val[k] == null ? 'unknown' : WS_US.leanLabel(LV.val[k])}` : s ? `${nm}: ${s.nv ? 'did not vote' : (byId[s.w] ? U.text(byId[s.w].name) : 'Undecided')} (${U.num(s.ev) || 0})` : (PARENT[k] && S[PARENT[k]] ? `Part of ${(WS_US.states[PARENT[k]] || {}).name}` : `${nm}: not yet a state`);
-    shapes += `<path class="usst${s ? '' : ' usterr'}${o.flips && o.flips.has(k) ? ' usflip' : ''}"${s ? ` data-usst="${k}"` : ''} d="${PATHS[k]}" fill="${fillOf(k)}"><title>${esc(tip)}</title></path>`;
+    const shift = !LV && o.shifts?.get(k);
+    const detail = shift ? ' · '+ctx.pname(shift.party)+' shift of '+(Number(Math.abs(shift.delta).toFixed(2)) || '<0.01')+' pp' : '';
+    shapes += `<path class="usst${s ? '' : ' usterr'}${o.flips && o.flips.has(k) ? ' usflip' : ''}"${s ? ` data-usst="${k}"` : ''} d="${PATHS[k]}" fill="${fillOf(k)}"><title>${esc(tip+detail)}</title></path>`;
   });
   const shownOf = k => { const s = S[k] || {}; const a = stateAlloc(s, byId).out; return a[s.w] || 0; };
   const badge = (x, y, n, c) => `<g class="usfaith"><circle cx="${x}" cy="${y}" r="9.5" fill="${c}" stroke="#000" stroke-width="1"/><text x="${x}" y="${y + 5}" class="usev" font-size="14" text-anchor="middle">${n}</text></g>`;
@@ -97,7 +164,8 @@ function svg(ctx, d, o = {}) {
     if (s.alloc) Object.entries(a.out).filter(([id, v]) => id !== s.w && v > 0).forEach(([id, v]) => { out += badge(x + dx * i, y, v, col(id)); i++; });
     if (s.faithless && U.num(s.faithless.n) > 0) { out += badge(x + dx * i, y, U.num(s.faithless.n), byId[s.faithless.to] ? col(s.faithless.to) : '#FFFFFF'); }
     return out; };
-  Object.entries(LAB).forEach(([k, [x, y]]) => { const s = S[k]; if (!s || s.nv) return; const v = shownOf(k); labels += `<text x="${x}" y="${y}" class="usev" font-size="25" text-anchor="middle">${v}</text>` + badges(k, k === 'NE' && s.split ? 391 : x + String(v).length * 7.5 + 12, k === 'NE' && s.split ? 230 : y - 9, 21); });   // split or faithless electors: small circles just right of the number
+  Object.entries(LAB).forEach(([k, [x, y]]) => { const s = S[k]; if (!s || s.nv) return; if (!LV && o.shifts?.has(k)) [x,y] = swingNumbers[k] || [x,y+5];
+    const v = shownOf(k); labels += `<text x="${x}" y="${y}" class="usev" font-size="25" text-anchor="middle">${v}</text>` + badges(k, k === 'NE' && s.split ? 391 : x + String(v).length * 7.5 + 12, k === 'NE' && s.split ? 230 : y - 9, 21); });   // split or faithless electors: small circles just right of the number
   Object.entries(SMALL).forEach(([k, [x, y, ln]]) => {
     const s = S[k]; if (!s) return;
     extra += `<path d="M${ln[0]} ${ln[1]}L${ln[2]} ${ln[3]}" stroke="#000" stroke-width="1.3" fill="none"/>`;
@@ -125,18 +193,11 @@ function svg(ctx, d, o = {}) {
   if (LV) { const gid = 'lg' + Math.random().toString(36).slice(2, 7), strip = h => h.replace(/<g class="usfaith">[\s\S]*?<\/g>/g, '');
     const legend = `<defs><linearGradient id="${gid}"><stop offset="0" stop-color="${LV.left}"/><stop offset=".5" stop-color="#f8f9fa"/><stop offset="1" stop-color="${LV.right}"/></linearGradient></defs><text x="940" y="517" class="usev" font-size="19" text-anchor="end">${esc(LV.title)}</text><rect x="720" y="524" width="220" height="12" fill="url(#${gid})" stroke="#000" stroke-width="1"/><text x="720" y="556" class="usev" font-size="17">${esc((LV.labels || ['Left'])[0])}</text><text x="940" y="556" class="usev" font-size="17" text-anchor="end">${esc((LV.labels || [0, 'Right'])[1])}</text>`;
     return `<svg class="usmap" viewBox="0 0 960 559" role="img" aria-label="Map of ideological lean"><g class="usshapes" stroke="#fff" stroke-width="0.8" stroke-linejoin="round">${shapes}</g><path d="${INSETS}" fill="none" stroke="#A9A9A9" stroke-width="1.6"/>${strip(extra)}${strip(labels)}${legend}</svg>`; }
-  if (o.changes) for (const [k,f] of o.changes) {
-    const pt = LAB[k] || SMALL[k];
-    if (!pt) continue;
-    const score = party => WS_US.candIdeo ? WS_US.ideoScalar(d,WS_US.candIdeo(d,{party})) : 0;
-    const direction = Math.sign(score(f.to) - score(f.from));
-    const x = pt[0] - (LAB[k] ? 12 + 7*String(shownOf(k)).length : 13);
-    const title = esc(ctx.pname(f.from)+' → '+ctx.pname(f.to));
-    labels += `<g class="us-change" transform="translate(${x} ${pt[1]-8}) rotate(${direction===0 ? -90 : direction<0 ? 180 : 0})" pointer-events="none"><title>${title}</title>
-      <path d="M-10 -4H-2V-10L10 0 -2 10V4H-10Z" fill="${esc(ctx.pcol(f.from))}" stroke="#fff" stroke-width="2"/></g>`;
+  if (o.shifts) for (const [k,shift] of o.shifts) {
+    if (LAB[k] || SMALL[k]) labels += swingArrow(k,shift,ctx);
   }
-  let ly = 382; const legend = order.map(c => { const g = `<rect x="779.5" y="${ly + .5}" width="17" height="17" fill="${pal[c.id] || candColor(ctx, c)}" stroke="#000" stroke-width="1"/><text x="807" y="${ly + 17}" class="usev" font-size="26">${esc(surname(c))}</text>`; ly += 31; return g; }).join('');
-  return `<svg class="usmap" viewBox="0 0 960 559" role="img" aria-label="Electoral College map"><g class="usshapes" stroke="#fff" stroke-width="0.8" stroke-linejoin="round">${shapes}</g><path d="${INSETS}" fill="none" stroke="#A9A9A9" stroke-width="1.6"/>${extra}${labels}${legend}</svg>`;
+  let ly = 382; const legend = order.map(c => { const g = `<rect x="779.5" y="${ly + .5}" width="17" height="17" fill="${resultColour(c.id)}" stroke="#000" stroke-width="1"/><text x="807" y="${ly + 17}" class="usev" font-size="26">${esc(surname(c))}</text>`; ly += 31; return g; }).join('');
+  return `<svg class="usmap" viewBox="0 0 ${o.shifts?.size ? 990 : 960} 559" role="img" aria-label="Electoral College map"><g class="usshapes" stroke="#fff" stroke-width="0.8" stroke-linejoin="round">${shapes}</g><path d="${INSETS}" fill="none" stroke="#A9A9A9" stroke-width="1.6"/>${extra}${labels}${legend}</svg>`;
 }
-WS.usMap = {svg, tally, stateAlloc, candColor, palette, colorName, surname, distLabel, PATHS, LAB, UNDECIDED, lighten};
+WS.usMap = {stateSwings, svg, tally, stateAlloc, candColor, palette, colorName, surname, distLabel, PATHS, LAB, UNDECIDED, lighten};
 })();
