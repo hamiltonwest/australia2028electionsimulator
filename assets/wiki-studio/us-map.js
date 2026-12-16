@@ -130,9 +130,9 @@ function swingArrow(k,shift,ctx) {
   const colour = ctx.pcol(party,candidate.color || candidate.pty?.color);
   // A readable arrowhead for close races, with diminishing growth for landslides.
   const points = Math.abs(delta), len = 11+37*points/(points+7), end = len/2;
-  const path = `M${-end} -2.6H${end-11}V-7L${end} 0 ${end-11} 7V2.6H${-end}Z`;
+  const path = `M${-end} -1.6H${end-8}V-4.5L${end} 0 ${end-8} 4.5V1.6H${-end}Z`;
   return `<g class="us-change" data-shift="${k}" transform="translate(${x} ${y}) scale(${delta<0?-1:1} 1) rotate(-34)" pointer-events="none">
-    <path d="${path}" fill="${esc(colour)}" stroke="#fff" stroke-linejoin="round" stroke-width="3.5" paint-order="stroke"/></g>`;
+    <path d="${path}" fill="${esc(colour)}" stroke="#fff" stroke-linejoin="round" stroke-width="1.2" paint-order="stroke"/></g>`;
 }
 
 function svg(ctx, d, o = {}) {
