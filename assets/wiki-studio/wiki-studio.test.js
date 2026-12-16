@@ -851,5 +851,6 @@ test('state arrows compare parties, scale with margin change and skip missing or
   assert.match(arrow('CA'),/scale\(1 1\).*rotate\(-34\)[\s\S]*#ff0000/);
   const length = k=>Number(arrow(k).match(/d="M-([.0-9]+)/)[1]);
   assert.ok(length('TX')>length('NY') && length('NY')>length('CA'));
+  assert.ok(length('TX') > 2*length('CA'), '12-point shifts stand out against 2-point shifts');
   assert.equal(WS.usMap.stateSwings(d,null).size,0);
 });

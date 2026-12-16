@@ -114,22 +114,22 @@ function stateSwings(d, previous) {
 
 // Offset the strokes from the EV labels, district circles and coastal leader lines.
 const arrowPositions = {
-  AK:[111,432],HI:[253,495],ME:[855,94],NE:[390,192],FL:[677,440],
-  KY:[609,291],TN:[579,329],WV:[697,247],VA:[759,264],NC:[762,309],
-  SC:[718,350],PA:[756,191],NY:[764,127],MI:[619,151],OH:[658,207],
-  NH:[715,43],VT:[715,70],MA:[963,146],RI:[963,180],CT:[963,208],
-  NJ:[963,238],DE:[963,260],MD:[963,282],DC:[963,304]
+  AK:[111,432],HI:[253,495],ME:[862,94],NE:[390,192],FL:[671,440],
+  KY:[609,291],TN:[579,329],WV:[703,243],VA:[774,249],NC:[762,309],
+  GA:[649,363],SC:[729,350],PA:[761,181],NY:[764,124],MI:[619,143],OH:[658,199],
+  NH:[715,43],VT:[715,70],MA:[961,146],RI:[961,180],CT:[961,208],
+  NJ:[961,238],DE:[961,260],MD:[961,282],DC:[961,304]
 };
 const swingNumbers = {
-  ME:[825,105],KY:[641,293],TN:[619,333],WV:[690,276],VA:[732,283],
-  NC:[724,323],SC:[696,361],PA:[721,212],FL:[715,478],NY:[769,157]
+  MI:[615,178],ME:[825,105],KY:[641,293],TN:[619,333],WV:[690,276],VA:[732,283],
+  NC:[724,323],SC:[696,363],PA:[716,214],FL:[715,478],NY:[769,160]
 };
 function swingArrow(k,shift,ctx) {
-  const [x,y] = arrowPositions[k] || [LAB[k][0], LAB[k][1]-27];
+  const [x,y] = arrowPositions[k] || [LAB[k][0], LAB[k][1]-30];
   const {delta,party,candidate} = shift;
   const colour = ctx.pcol(party,candidate.color || candidate.pty?.color);
   // A readable arrowhead for close races, with diminishing growth for landslides.
-  const points = Math.abs(delta), len = 11+37*points/(points+7), end = len/2;
+  const points = Math.abs(delta), len = 11 + 48 * points / Math.hypot(9, points), end = len/2;
   const path = `M${-end} -1.6H${end-8}V-4.5L${end} 0 ${end-8} 4.5V1.6H${-end}Z`;
   return `<g class="us-change" data-shift="${k}" transform="translate(${x} ${y}) scale(${delta<0?-1:1} 1) rotate(-34)" pointer-events="none">
     <path d="${path}" fill="${esc(colour)}" stroke="#fff" stroke-linejoin="round" stroke-width="1.2" paint-order="stroke"/></g>`;
