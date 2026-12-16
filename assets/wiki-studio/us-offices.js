@@ -58,14 +58,12 @@ function offices(params, year) {
   // outweigh a short subsequent appointment, with a penalty for years elapsed.
   const score = o => o.rank + (o.former ? 4 + Math.min(4,(year-Math.floor(o.en/10000))/6) : 0);
   rows.sort((a,b) => score(a)-score(b) || (b.en || 0)-(a.en || 0) || b.st-a.st);
-  const best = rows[0];
-  let role = '';
-  if (best) {
+  for (const best of rows) {
     const pres = /^(?:\d+\w* )?(?:Vice )?President of the United States$/i.test(best.t);
-    role = pres ? best.t.replace(/ of the United States$/i,'') :
+    best.title = pres ? best.t.replace(/ of the United States$/i,'') :
       (best.former && !/^Former /i.test(best.t) ? 'Former ' : '') + best.t;
   }
-  return {role, rows};
+  return {role:rows[0]?.title || '', rows};
 }
 WS.usOffices = offices;
 })(window.WS);

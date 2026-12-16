@@ -748,3 +748,79 @@ test('square export centres the complete infobox over the background without str
     assert.deepEqual(calls,['background',expected]);
   }
 });
+
+test('regional changes are local, reversible and reflected in district votes', () => {
+  const {WS_US:us,WS} = scenarioContext(), d = us.buildElection('2028',44);
+  WS.beforeMutate({type:'uspres',data:d});
+  const s = d.map.states, a = d.sw.nat.a;
+  const snapshot = () => [s.ME.votes[a],s.ME.dist[0].votes[a],s.PA.votes[a],s.CA.votes[a]];
+  const initial = snapshot();
+  d.sw.regions = {'New England':3,'Rust Belt':-2};
+  WS.usSwing.derive(d);
+  const changed = snapshot();
+  assert.ok(+changed[0]>+initial[0] && +changed[1]>+initial[1]);
+  assert.ok(+changed[2]<+initial[2]);
+  assert.equal(changed[3],initial[3]);
+  WS.usSwing.derive(d);
+  assert.deepEqual(snapshot(),changed);
+  d.sw.regions = {};
+  WS.usSwing.derive(d);
+  assert.deepEqual(snapshot(),initial);
+});
+
+test('alliances use unlisted votes once and ignore shared or competing parties', () => {
+  const {WS_US:us,WS} = scenarioContext(), d = us.buildElection('2024');
+  WS.beforeMutate({type:'uspres',data:d});
+  const [a,b] = d.candidates, state = d.map.states.CA, baseline = +state.votes[a.id];
+  us.thirdsFor = ()=>[{k:'ally',v:{CA:1000}}];
+  a.allianceParties = ['ally',b.pty?.party || b.party];
+  const result = () => { WS.usSwing.derive(d); return +state.votes[a.id]; };
+  assert.equal(result(),baseline);
+  d.sw.opts.alliances = true;
+  assert.equal(result(),baseline+500);
+  d.sw.opts.transfer = 100;
+  assert.equal(result(),baseline+1000);
+  assert.equal(result(),baseline+1000);
+  b.allianceParties = ['ally'];
+  assert.equal(result(),baseline);
+});
+
+test('historical flags and ticket colours follow the year and party', () => {
+  const ctx = scenarioContext(), us = ctx.WS_US;
+  vm.runInContext(read('assets/wiki-studio/us-history.js'),ctx);
+  assert.equal(new Set(us.electionLabels.map(us.flagFor)).size,17);
+  assert.equal(us.flagFor('1960'),us.flagFor('2028'));
+  assert.notEqual(us.flagFor('1956'),us.flagFor('1960'));
+  for (const year of Object.keys(us.elections)) {
+    for (const c of us.buildElection(year).candidates) {
+      assert.match(us.periodColours(year,c).color,/^#[0-9a-f]{6}$/i);
+    }
+  }
+  assert.equal(us.periodColours('1824',{id:'c1',party:'dr'}).color,'#607CDF');
+  assert.equal(us.periodColours('1968',{id:'c3',party:'aip'}).color,'#800080');
+  assert.equal(us.periodColours('1968',{id:'c3',party:'custom'}),null);
+});
+
+test('victory shading and party changes leave electoral totals untouched', () => {
+  const {WS_US:us,WS} = scenarioContext(), d = us.buildElection('2024');
+  const context = {party:k=>us.parties[k],pcol:()=> '#0044C9',pname:String};
+  const before = WS.usMap.tally(d), original = WS.usMap.svg(context,d);
+  d.marginShade = true;
+  assert.notEqual(WS.usMap.svg(context,d),original);
+  const changes = new Map([['GA',{from:'dem',to:'rep'}]]);
+  assert.match(WS.usMap.svg(context,d,{changes}),/dem → rep/);
+  assert.deepEqual(WS.usMap.tally(d),before);
+});
+
+test('custom and preset exports fit the complete source and cap canvas size', () => {
+  const WS = {bgRemove:{paintBg(){}}}, frame = {c:{width:800,height:1600}};
+  vm.runInNewContext(read('assets/wiki-studio/export.js'),{window:{WS}});
+  for (const [aspect,w,h] of [['fit',800,1600],['1',1600,1600],['.8',1280,1600],['.5625',900,1600],[16/9,2844,1600],['custom',1080,4096]]) {
+    assert.deepEqual([...WS.exportSize(frame,{aspect,width:1080,height:6000})],[w,h]);
+    const ctx = {save(){},restore(){},fillRect(){},drawImage(src,x,y,width,height){
+      assert.ok(x>=0 && y>=0 && x+width<=w && y+height<=h);
+      assert.ok(Math.abs(width*2-height)<=1);
+    }};
+    WS.drawSquare({width:w,height:h,getContext:()=>ctx},frame,{kind:'colour'});
+  }
+});

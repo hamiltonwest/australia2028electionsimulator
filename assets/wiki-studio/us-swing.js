@@ -8,6 +8,44 @@
 const WS = window.WS, U = WS.util, esc = U.esc;
 const num = v => { const n = U.num(v); return n == null || isNaN(n) ? null : n; };
 const curYear = d => d.year || '2024';
+// Non-overlapping groups make the slider contributions independent.
+const regions = {
+  'New England':'CT ME MA NH RI VT',
+  'Mid-Atlantic':'DE DC MD NJ NY',
+  'Rust Belt':'IL IN MI OH PA WI',
+  'Plains':'IA KS MN MO NE ND SD',
+  'Upper South':'AR KY NC TN VA WV',
+  'Deep South':'AL GA LA MS SC',
+  'Sun Belt':'AZ FL NV NM OK TX',
+  'Mountain West':'CO ID MT UT WY',
+  'Pacific':'AK CA HI OR WA'
+};
+function endorsements(d,W) {
+  const party = c => c.pty?.party || c.party;
+  const listed = new Set(d.candidates.map(party)), claims = new Map();
+  for (const c of d.candidates) for (const key of c.allianceParties || []) {
+    if (!listed.has(key)) claims.set(key, claims.has(key) ? null : c.id);
+  }
+  const results = WS_US.thirdsFor?.(d) || [];
+  for (const [state,w] of Object.entries(W)) {
+    const pool = Math.max(0,w.T - sum(w.V)), gains = {};
+    for (const [key,id] of claims) {
+      if (!id || w.V[id] == null) continue;
+      const records = results.filter(t => t.k === key);
+      const support = records.length ? records.reduce((a,t) => a + (+t.v[state] || 0),0) * w.T / d.sw.base.st[state].T : pool * .1;
+      gains[id] = (gains[id] || 0) + support * (d.sw.opts.transfer ?? 50) / 100;
+    }
+    const factor = Math.min(1,pool/(sum(gains)||1));
+    for (const [id,v] of Object.entries(gains)) {
+      const gain = Math.floor(v*factor);
+      w.V[id] += gain;
+      for (const dist of w.dist || []) {
+        if (dist?.V[id] == null || !pool) continue;
+        dist.V[id] += Math.floor(Math.max(0,dist.T-sum(dist.V))*gain/pool);
+      }
+    }
+  }
+}
 const DEF = {margin:0.5, ripple:1, third:'major', turnout:0, momentum:1, ballot:5};
 const opts = d => Object.assign({}, DEF, (d.sw && d.sw.opts) || {});
 const last = n => U.text(n || '').trim().split(' ').pop();
@@ -203,6 +241,7 @@ function derive(d) {
       else { const L = Math.min(-m, V[id]); V[id] -= L; giveTo(A, L * mix); giveTo(Bs, L * (1 - mix)); } };
     Object.entries(W).forEach(([k, wk]) => { const f = eligible ? eligible[k] : 1; apply(wk, f, k); (wk.dist || []).forEach(x => apply(x, f, k)); });
   });
+  if (o.alliances) endorsements(d,W);
   if (sw.third != null && d.candidates.length >= 2) {
     const states = Object.values(W);
     const total = states.reduce((a, w) => a + w.T, 0);
@@ -225,6 +264,15 @@ function derive(d) {
     if (wk.V[f] != null && wk.V[t] != null) move(wk, f, t, wk.T * p / 100);
     (wk.dist || []).forEach(x => { if (x && x.V[f] != null && x.V[t] != null) move(x, f, t, x.T * p / 100); });
   });
+  if (n.a && n.b && n.a !== n.b) for (const [region,v] of Object.entries(sw.regions || {})) {
+    if (!v || !regions[region]) continue;
+    const [from,to] = v > 0 ? [n.b,n.a] : [n.a,n.b];
+    for (const key of regions[region].split(' ')) {
+      const w = W[key]; if (!w) continue;
+      for (const part of [w,...(w.dist || [])]) if (part && part.V[from] != null && part.V[to] != null)
+        move(part,from,to,part.T*Math.abs(v)/100);
+    }
+  }
   // 1b. landslide build-up: flipped electoral votes imply a national swing, spread over every state (no state changes hands from this alone)
   sw.mom = null;
   if (o.momentum > 0) {
@@ -374,7 +422,7 @@ function realThird(d) {
 /* ---------------- presets: searched on this election's own swing curve ---------------- */
 const PC = {};
 function presets(d) {
-  const key = JSON.stringify([curYear(d), d.sw.base.ids, d.sw.base.tv, d.sw.base.to, d.sw.turn || null, d.sw.third == null ? null : +d.sw.third, d.sw.cand || null, d.sw.base.c, Object.keys(d.sw.base.st).length]); if (PC[key]) return PC[key];
+  const key = JSON.stringify([curYear(d), d.sw.regions, d.sw.opts, d.candidates.map(c=>c.allianceParties), d.sw.base.ids, d.sw.base.tv, d.sw.base.to, d.sw.turn || null, d.sw.third == null ? null : +d.sw.third, d.sw.cand || null, d.sw.base.c, Object.keys(d.sw.base.st).length]); if (PC[key]) return PC[key];
   const base = preview(d, sw => { sw.flips = {}; sw.nat.s = 0; }), T0 = WS.usMap.tally(base);
   const rank = base.candidates.slice().sort((x, y) => (T0.ev[y.id] || 0) - (T0.ev[x.id] || 0) || (num(y.votes) || 0) - (num(x.votes) || 0));
   const W = rank[0], R = rank[1]; if (!W || !R) return PC[key] = {list:[]};
@@ -426,6 +474,15 @@ function open() {
     <div class="us-scen-line"><select class="ws-in" data-a aria-label="Candidate gaining">${opt(sw.nat.a)}</select> gains from <select class="ws-in" data-b aria-label="Candidate losing">${opt(sw.nat.b)}</select></div>
     <input type="range" min="-20" max="20" step="0.1" value="${sw.nat.s || 0}" data-s aria-label="National swing in points" class="us-scen-range">
     <div class="us-scen-line"><span class="ws-note" data-sv>${(+sw.nat.s || 0) > 0 ? '+' : ''}${(+sw.nat.s || 0).toFixed(1)} pts of vote share</span><span class="us-scen-tgt">Target <input class="ws-in" data-target type="number" step="0.1" aria-label="Target national percentage for ${esc(nm(sw.nat.a))}" value="${esc(String((cs.find(c => c.id === sw.nat.a) || {}).pct || ''))}">% <button type="button" class="ws-mini" data-settarget>Set</button></span></div>
+    <details class="us-scen-d" data-regions${body.querySelector('[data-regions]')?.open ? ' open' : ''}><summary>Regional swings</summary>
+      <p class="ws-note">Additional percentage points for ${esc(nm(sw.nat.a))} from ${esc(nm(sw.nat.b))}. Negative values reverse the transfer.</p>
+      ${Object.entries(regions).map(([name,states]) => {
+        const v = sw.regions?.[name] || 0;
+        return `<label class="us-region"><span>${name}<small>${states}</small></span>
+          <input type="range" min="-20" max="20" step=".1" value="${v}" data-region="${name}"><output>${v.toFixed(1)}</output></label>`;
+      }).join('')}
+      <button class="ws-mini" data-clear-regions>Reset regional swings</button>
+    </details>
     ${cs.length >= 2 ? (() => { const bigs = bigsOf(d);
       let R = null; try { R = WS_US.buildElection(curYear(d), d.simulation); } catch (e) {}
       const o2 = opts(d);
@@ -463,7 +520,10 @@ function open() {
     <ul class="us-scen-out">${tp && !tp.done && !tp.none ? `<li>${esc(last(tp.C.name))} needs a <b>${(tp.need * 2).toFixed(1)}-point</b> swing in margin; tipping point <b>${esc((WS_US.states[tp.k] || {}).name || tp.k)}</b>.</li>` : tp && tp.none ? `<li>${esc(last(tp.C.name))} cannot reach a majority with a two-way swing.</li>` : ''}${sw.mom ? `<li>Landslide build-up: ${sw.mom.ev} flipped EV add a <b>${(sw.mom.pts * 2).toFixed(1)}-point</b> swing to ${esc(nm(sw.mom.t))}.</li>` : ''}<li>${Object.keys(sw.flips || {}).length} state${Object.keys(sw.flips || {}).length === 1 ? '' : 's'} flipped by hand${(sw.warn || []).length ? `, <b>${sw.warn.length}</b> unlikely` : ''}.</li></ul>
     <details class="us-scen-d"${changed.length && changed.length <= 12 ? ' open' : ''}><summary>Changes from the original result (${changed.length})</summary>
     ${changed.length ? `<table class="wikitable us-scen-tbl"><tr><th>State</th><th>Swing</th><th></th></tr>${changed.map(([k, t]) => `<tr><td>${esc((WS_US.states[k] || {}).name || k)}</td><td>${esc(t.replace(/^ \(vs real: |\)$/g, ''))}</td><td>${sw.flips && sw.flips[k] != null ? 'flipped' : ''}${(sw.warn || []).includes(k) ? ' ⚠' : ''}</td></tr>`).join('')}</table>` : '<p class="ws-note">None yet.</p>'}</details>
-    <details class="us-scen-d"><summary>Settings</summary>
+    <details class="us-scen-d" data-settings${body.querySelector('[data-settings]')?.open ? ' open' : ''}><summary>Settings</summary>
+    <label class="us-opt"><span><b>Alliance vote transfers</b><small>Shared endorsements and parties with nominees are excluded.</small></span><input type="checkbox" data-alliances${o.alliances ? ' checked' : ''}></label>
+    <label class="us-opt">Support transferred <select class="ws-in" data-o="transfer">${[25,50,75,100].map(v=>`<option value="${v}"${v === (o.transfer ?? 50) ? ' selected' : ''}>${v}%</option>`).join('')}</select></label>
+    <p class="ws-note">Based on each allied party’s recorded state vote. Without records, each ally is assigned 10% of unlisted votes. A fixed Others target redistributes the remaining vote.</p>
     <table class="us-scen-set">
       <tr><th><label for="usx-on">Recalculate votes on flips</label></th><td><input type="checkbox" id="usx-on" data-on${sw.on !== false ? ' checked' : ''}></td></tr>
       <tr><th>Flipped state wins by</th><td><input class="ws-in" type="number" min="0.1" max="20" step="0.1" data-o="margin" value="${o.margin}" aria-label="Winning margin in points"> pts</td></tr>
@@ -510,6 +570,7 @@ function open() {
     if (e.target.matches('[data-turn]')) { const v = +e.target.value, f = turnF(v), d = u.page().data, p = preview(d, sw => { sw.turn = Object.assign({}, sw.turn, {f}); }), T = WS.usMap.tally(p), bto = num(d.sw.base.to);
       body.querySelector('[data-tv]').textContent = (bto ? `Turnout ${v.toFixed(1)}%` : `Votes cast ${Math.round(v)}% of real`) + ' — release to apply';
       body.querySelectorAll('.us-scen-sum tr').forEach((tr, i) => { const c = p.candidates[i - 1]; if (!c) return; tr.cells[2].textContent = (c.pct || '–') + '%'; tr.cells[3].innerHTML = `<b>${T.ev[c.id] || 0}</b>`; }); return; }
+    if (e.target.matches('[data-region]')) { e.target.nextElementSibling.textContent = (+e.target.value).toFixed(1); return; }
     if (!e.target.matches('[data-s]')) return; const v = +e.target.value, d = u.page().data;
     const p = preview(d, sw => { sw.nat.s = v; }), T = WS.usMap.tally(p);
     body.querySelector('[data-sv]').textContent = `${v > 0 ? '+' : ''}${v.toFixed(1)} pts — release to apply`;
@@ -517,6 +578,8 @@ function open() {
   });
   body.addEventListener('change', e => {
     const t = e.target;
+    if (t.matches('[data-region]')) return setSw(sw => { sw.regions = {...sw.regions,[t.dataset.region]:+t.value}; unpin(sw); sw.preset = ''; },t.dataset.region);
+    if (t.matches('[data-alliances]')) return setSw(sw => { sw.opts = {...sw.opts,alliances:t.checked}; unpin(sw); });
     if (t.matches('[data-on]')) return setSw(sw => { if (t.checked) { sw.on = true; sw.reinit = 1; } else sw.on = false; });
     if (t.matches('[data-s]')) return setSw(sw => { sw.nat.s = +t.value; sw.preset = ''; unpin(sw); }, 's');
     if (t.matches('[data-turn]')) { const f = turnF(+t.value); return setSw(sw => { sw.turn = Object.assign({}, sw.turn, {f:Math.abs(f - 1) < 0.002 ? 1 : f}); unpin(sw); }, 'turn'); }
@@ -543,7 +606,8 @@ function open() {
     const tr = e.target.closest('[data-third-real]'); if (tr) return setSw(sw => { sw.third = thirdTarget(+tr.dataset.thirdReal); });
     const ta = e.target.closest('[data-tp-add]'); if (ta) { addThird(u, ta.dataset.tpAdd); draw(); refreshPresets(); return; }
     if (e.target.closest('[data-done]')) return u.closeLayer();
-    if (e.target.closest('[data-reset]')) return setSw(sw => { sw.flips = {}; sw.nat.s = 0; sw.lock = {}; sw.preset = ''; sw.turn = {f:1, lean:''}; sw.third = null; sw.cand = {}; });
+    if (e.target.closest('[data-clear-regions]')) return setSw(sw => { sw.regions = {}; });
+    if (e.target.closest('[data-reset]')) return setSw(sw => { sw.regions = {}; sw.opts = {...sw.opts,alliances:false}; sw.flips = {}; sw.nat.s = 0; sw.lock = {}; sw.preset = ''; sw.turn = {f:1, lean:''}; sw.third = null; sw.cand = {}; });
     if (e.target.closest('[data-settarget]')) {
       const d = u.page().data, want = parseFloat(body.querySelector('[data-target]').value); if (isNaN(want)) return;
       const at = v => num((preview(d, sw => { sw.nat.s = v; }).candidates.find(c => c.id === d.sw.nat.a) || {}).pct);
@@ -649,6 +713,6 @@ const prevAfter = WS.afterMutate;
 WS.afterMutate = (pg, pre) => { if (usable(pg) && pg.data.sw && pg.data.sw.reinit) { const on = pg.data.sw.on; delete pg.data.sw.reinit; init(pg.data); pg.data.sw.on = on; return; } prevAfter(pg, pre); };
 
 document.addEventListener('click', e => { const b = e.target.closest('[data-usscen]'); if (b) { e.preventDefault(); open(); } });
-const active = d => { const sw = d && d.sw; if (!sw) return false; return !!(Object.keys(sw.flips || {}).length || (sw.nat && +sw.nat.s) || (sw.turn && (+sw.turn.f !== 1 && sw.turn.f != null || sw.turn.lean)) || sw.third != null || Object.values(sw.cand || {}).some(o => o && +o.d)); };
+const active = d => { const sw = d && d.sw; if (!sw) return false; return !!(sw.opts?.alliances || Object.values(sw.regions || {}).some(Boolean) || Object.keys(sw.flips || {}).length || (sw.nat && +sw.nat.s) || (sw.turn && (+sw.turn.f !== 1 && sw.turn.f != null || sw.turn.lean)) || sw.third != null || Object.values(sw.cand || {}).some(o => o && +o.d)); };
 WS.usSwing = {active, open, mini, needLabel, vsReal, hist, derive, solve};
 })();

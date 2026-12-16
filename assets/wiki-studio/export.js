@@ -55,7 +55,7 @@ async function rasterise(el) {
   // the Electoral College map's font, embedded so exported images keep Wikipedia's lettering
   if (clone.querySelector('svg.usmap')) { try { if (!WS.mapFontData) WS.mapFontData = await toDataURL(new URL('assets/fonts/opensans-bold-map.woff', location.href).href); if (WS.mapFontData) { const st = document.createElement('style'); st.textContent = `@font-face{font-family:'WS Map Sans';src:url(${WS.mapFontData}) format('woff');font-weight:700}`; clone.insertBefore(st, clone.firstChild); } } catch (e) {} }
   // pictures are drawn straight onto the canvas afterwards (Safari often leaves them out of a foreignObject image)
-  const overlays = [];
+  const overlays = [], origin = el.getBoundingClientRect();
   clone.querySelectorAll('img').forEach(im => {
     const o = origImgs[+im.getAttribute('data-xi')]; im.removeAttribute('data-xi'); const src = im.getAttribute('src');
     if (!o || !src || !src.startsWith('data:')) return; const r = o.getBoundingClientRect(); if (!r.width || !r.height) return;
@@ -65,7 +65,7 @@ async function rasterise(el) {
     const pad = k => parseFloat(cs[k]) || 0, bw = k => parseFloat(cs[k]) || 0;
     const bx = r.left + bw('borderLeftWidth') + pad('paddingLeft'), by = r.top + bw('borderTopWidth') + pad('paddingTop');
     const bwid = r.width - bw('borderLeftWidth') - bw('borderRightWidth') - pad('paddingLeft') - pad('paddingRight'), bhei = r.height - bw('borderTopWidth') - bw('borderBottomWidth') - pad('paddingTop') - pad('paddingBottom');
-    overlays.push({src, x:bx - rect.left, y:by - rect.top, w:bwid, h:bhei, fit:cs.objectFit || 'fill', pos:cs.objectPosition || '50% 50%', op:parseFloat(cs.opacity) || 1, clip:{x:cl.l - rect.left, y:cl.t - rect.top, w:cl.r - cl.l, h:cl.b - cl.t}});
+    overlays.push({src, x:bx - origin.left, y:by - origin.top, w:bwid, h:bhei, fit:cs.objectFit || 'fill', pos:cs.objectPosition || '50% 50%', op:parseFloat(cs.opacity) || 1, clip:{x:cl.l - origin.left, y:cl.t - origin.top, w:cl.r - cl.l, h:cl.b - cl.t}});
     im.style.visibility = 'hidden';
   });
   clone.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
@@ -110,41 +110,67 @@ WS.prepareSquare = async (target, scale) => {
   const side = Math.max(frame.c.width,frame.c.height);
   return {...frame, side:Math.min(4096,side), s:frame.s * Math.min(1,4096/side)};
 };
+WS.prepareGroup = async (boxes, scale) => {
+  const gap = 16, width = boxes.reduce((a,b)=>a+b.offsetWidth+gap,-gap);
+  const height = Math.max(...boxes.map(b=>b.offsetHeight));
+  const s = Math.min(scale,4096/Math.max(width,height));
+  const c = document.createElement('canvas');
+  c.width = Math.ceil(s*width); c.height = Math.ceil(s*height);
+  const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0,0,c.width,c.height);
+  let left = 0;
+  for (const box of boxes) {
+    const frame = await compose(box,s);
+    x.drawImage(frame.c,Math.round(left*s),0,Math.round(box.offsetWidth*s),Math.round(frame.h*s));
+    left += box.offsetWidth + gap;
+    frame.c.width = 0;
+  }
+  return {c,s,side:Math.max(c.width,c.height)};
+};
+WS.exportSize = (frame,options) => {
+  const {width:w,height:h} = frame.c;
+  const clamp = v => Math.min(4096,Math.max(1,Math.round(+v)||1));
+  if (options.aspect === 'custom') return [clamp(options.width),clamp(options.height)];
+  const ratio = options.aspect === 'fit' ? w/h : (+options.aspect || 1);
+  const width = Math.max(w,h*ratio), height = width/ratio;
+  const scale = Math.min(1,4096/Math.max(width,height));
+  return [clamp(width*scale),clamp(height*scale)];
+};
 WS.drawSquare = (canvas, frame, options) => {
-  const size = canvas.width, x = canvas.getContext('2d'), source = frame.c;
+  const W = canvas.width, H = canvas.height || W, size = Math.max(W,H), x = canvas.getContext('2d'), source = frame.c;
   const {kind, colour, blur, tint, image, zoom, horizontal, vertical, glow, glowColour} = options;
-  x.fillStyle = '#fff'; x.fillRect(0,0,size,size);
+  x.fillStyle = '#fff'; x.fillRect(0,0,W,H);
   x.imageSmoothingQuality = 'high';
   const photo = kind === 'mirror' ? source : kind === 'image' ? image : null;
   if (photo) {
-    const n = blur ? Math.min(size,768) : size;
+    const k = blur ? Math.min(1,768/size) : 1, n = Math.max(1,Math.round(W*k)), m = Math.max(1,Math.round(H*k));
     const layer = document.createElement('canvas');
-    layer.width = layer.height = n;
+    layer.width = n; layer.height = m;
     const ctx = layer.getContext('2d');
-    const crop = Math.min(photo.width,photo.height) / zoom;
-    ctx.drawImage(photo,(photo.width-crop)*horizontal/100,(photo.height-crop)*vertical/100,crop,crop,0,0,n,n);
+    const crop = Math.min(photo.width/n,photo.height/m) / zoom, cw = n*crop, ch = m*crop;
+    ctx.drawImage(photo,(photo.width-cw)*horizontal/100,(photo.height-ch)*vertical/100,cw,ch,0,0,n,m);
     if (blur || tint) {
       const softened = document.createElement('canvas');
-      softened.width = softened.height = n;
-      WS.bgRemove.paintBg(softened.getContext('2d'), n,n,{bg:{kind:'image', img:layer, blur, tint, colour}});
-      x.drawImage(softened,0,0,size,size);
+      softened.width = n; softened.height = m;
+      WS.bgRemove.paintBg(softened.getContext('2d'), n,m,{bg:{kind:'image', img:layer, blur, tint, colour}});
+      x.drawImage(softened,0,0,W,H);
       softened.width = 0;
-    } else x.drawImage(layer,0,0,size,size);
+    } else x.drawImage(layer,0,0,W,H);
     layer.width = 0;
-  } else WS.bgRemove.paintBg(x,size,size,{bg:{kind,colour}});
-  const ratio = size / Math.max(source.width,source.height);
+  } else WS.bgRemove.paintBg(x,W,H,{bg:{kind,colour}});
+  const ratio = Math.min(W/source.width,H/source.height);
   const width = Math.round(source.width*ratio), height = Math.round(source.height*ratio);
   x.save();
   if (glow) { x.shadowBlur = size * glow / 1000; x.shadowColor = glowColour; }
-  x.drawImage(source,Math.floor((size-width)/2),Math.floor((size-height)/2),width,height);
+  x.drawImage(source,Math.floor((W-width)/2),Math.floor((H-height)/2),width,height);
   x.restore();
 };
 WS.saveSquare = async (frame,options,name,pdf) => {
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = frame.side;
+  [canvas.width,canvas.height] = WS.exportSize(frame,options);
   try {
     WS.drawSquare(canvas,frame,options);
-    if (pdf) return await savePDF({c:canvas,w:frame.side/frame.s,h:frame.side/frame.s,s:frame.s},name,true);
+    if (pdf) return await savePDF({c:canvas,w:canvas.width/frame.s,h:canvas.height/frame.s,s:frame.s},name,true);
     const blob = await new Promise(resolve => canvas.toBlob(resolve,'image/png'));
     if (!blob) throw new Error('Could not create this image. Try a lower resolution.');
     save(blob,name);

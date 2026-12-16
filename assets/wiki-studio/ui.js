@@ -140,7 +140,8 @@ function resolveImages(root) {
       const fb = (ref.split('|')[1] || ''); if (/^wp:/.test(ref) && fb && cur !== fb) { tries = 9; im.src = fb; return; }
       set('');
     };
-    if (c !== undefined) set(c); else WS.images.resolve(ref).then(set);
+    if (c !== undefined) set(c);
+    else im._resolved = WS.images.resolve(ref).then(set,()=>set(''));
   });
 }
 const placeCaretEnd = n => { try { const r = document.createRange(); r.selectNodeContents(n); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } catch (e) {} };
@@ -1013,6 +1014,17 @@ function seatsEditor(path, anchor) {
 }
 
 /* =================== party / colour picker =================== */
+WS.recent = (kind,value) => {
+  const key = 'ws.recent.' + S.profile.id + '.' + kind;
+  try {
+    const items = JSON.parse(localStorage.getItem(key)||'[]');
+    if (value && !String(value).startsWith('data:')) {
+      const id = x => x.name || x;
+      localStorage.setItem(key, JSON.stringify([value,...items.filter(x=>id(x)!==id(value))].slice(0,6)));
+    }
+    return items;
+  } catch { return []; }
+};
 function partyPicker(path, anchor, o = {}) {
   const obj = U.get(S.page, path) || {}; const c = ctx();
   const hk = o.key || 'headerColor'; const cur = o.headerOnly ? (obj[hk] || '#ddddff') : c.pcol(obj.party, obj.color);
@@ -1037,10 +1049,13 @@ function partyPicker(path, anchor, o = {}) {
   wrap.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => { colIn.value = normHex(b.dataset.sw); hexIn.value = colIn.value.toUpperCase(); applyColor(colIn.value); });
   if (!o.headerOnly) {
     wrap.querySelector('[data-reset]').onclick = () => { setPath(path + '.color', ''); closeLayer(); };
+    const recent = WS.recent('parties');
+    const rank = k => recent.includes(k) ? recent.indexOf(k) : recent.length;
+    keys.sort((a,b)=>rank(a)-rank(b));
     const list = wrap.querySelector('[data-plist]'), q = wrap.querySelector('[data-q]');
-    const draw = () => { const s = q.value.trim().toLowerCase(); list.innerHTML = keys.filter(k => !s || (parties[k].name + ' ' + parties[k].full + ' ' + parties[k].short).toLowerCase().includes(s)).map(k => `<li tabindex="0" data-k="${esc(k)}"><span class="sw" style="background:${esc(c.pcol(k))}"></span>${c.picon(k) ? `<img src="${esc(c.picon(k))}" alt="" style="width:20px;height:20px;object-fit:contain;flex:0 0 20px;background:none">` : ''}<span>${esc(parties[k].name)}<small>${esc(parties[k].full)}${parties[k].historical ? ' (historical)' : ''}</small></span>${partyTools(k)}</li>`).join(''); };
+    const draw = () => { const s = q.value.trim().toLowerCase(); list.innerHTML = keys.filter(k => !s || (parties[k].name + ' ' + parties[k].full + ' ' + parties[k].short).toLowerCase().includes(s)).map(k => `<li tabindex="0" data-k="${esc(k)}"><span class="sw" style="background:${esc(c.pcol(k))}"></span>${c.picon(k) ? `<img src="${esc(c.picon(k))}" alt="" style="width:20px;height:20px;object-fit:contain;flex:0 0 20px;background:none">` : ''}<span>${esc(parties[k].name)}<small>${recent.includes(k)?"Recent · ":""}${esc(parties[k].full)}${parties[k].historical ? ' (historical)' : ''}</small></span>${partyTools(k)}</li>`).join(''); };
     draw(); q.addEventListener('input', draw);
-    list.addEventListener('click', e => { const li = e.target.closest('[data-k]'); if (!li) return; commit(pg => { const t = U.get(pg, path); const k = li.dataset.k, P = WS.parties.get(S.profile, k) || {}; t.party = k; t.color = ''; if ('partyName' in t) t.partyName = ''; if ('name' in t && !('pm' in t)) t.name = ''; if ('html' in t) t.html = `<a href="https://en.wikipedia.org/wiki/${P.article || encodeURIComponent((P.full || P.name || '').replace(/ /g, '_'))}">${esc(P.name || k)}</a>`; }, {mirror:path}); closeLayer(); });
+    list.addEventListener('click', e => { const li = e.target.closest('[data-k]'); if (!li) return; WS.recent('parties',li.dataset.k); commit(pg => { const t = U.get(pg, path); const k = li.dataset.k, P = WS.parties.get(S.profile, k) || {}; t.party = k; t.color = ''; if ('partyName' in t) t.partyName = ''; if ('name' in t && !('pm' in t)) t.name = ''; if ('html' in t) t.html = `<a href="https://en.wikipedia.org/wiki/${P.article || encodeURIComponent((P.full || P.name || '').replace(/ /g, '_'))}">${esc(P.name || k)}</a>`; }, {mirror:path}); closeLayer(); });
     wrap.querySelector('[data-custom]').onclick = () => customParty(path);
   }
   picker(o.headerOnly ? (o.key === 'color' ? 'Colour' : 'Header colour') : 'Party & colour', wrap);
@@ -1117,13 +1132,14 @@ async function loadRoster() {
   return roster;
 }
 function partySwap(path0, anchor) {
+  const recent = WS.recent('parties');
   const path = path0.replace(/#party$/, ''), cur = (U.get(S.page, path) || {}).party;
   const b = picker('Swap party', '<input class="ws-in" data-q placeholder="Search parties…" aria-label="Search parties"><ul class="ws-list" data-r></ul><button type="button" class="ws-btn" data-new style="margin-top:8px">+ Create a new party</button>');
   const q = $('[data-q]', b), R = $('[data-r]', b), all = WS.parties.all(S.profile), c = ctx();
   $('[data-new]', b).onclick = () => { closeLayer(); customParty(path); };
-  const draw = () => { const s = q.value.trim().toLowerCase(); R.innerHTML = Object.keys(all).sort((x, y) => (/^c_/.test(y) ? 1 : 0) - (/^c_/.test(x) ? 1 : 0)).filter(k => !s || all[k].name.toLowerCase().includes(s) || (all[k].short || '').toLowerCase() === s).map(k => `<li tabindex="0" data-k="${esc(k)}"><span><i style="display:inline-block;width:1.3em;height:.9em;vertical-align:-1px;background:${esc(c.pcol(k))};border:1px solid #888"></i> ${k === cur ? '<b>' + esc(all[k].name) + '</b>' : esc(all[k].name)}</span>${partyTools(k)}</li>`).join('') || '<li class="ws-note">No match — use “Create a new party” below</li>'; };
+  const draw = () => { const s = q.value.trim().toLowerCase(); R.innerHTML = Object.keys(all).sort((x, y) => Number(recent.includes(y))-Number(recent.includes(x)) || (/^c_/.test(y) ? 1 : 0) - (/^c_/.test(x) ? 1 : 0)).filter(k => !s || all[k].name.toLowerCase().includes(s) || (all[k].short || '').toLowerCase() === s).map(k => `<li tabindex="0" data-k="${esc(k)}"><span><i style="display:inline-block;width:1.3em;height:.9em;vertical-align:-1px;background:${esc(c.pcol(k))};border:1px solid #888"></i> ${k === cur ? '<b>' + esc(all[k].name) + '</b>' : esc(all[k].name)}${recent.includes(k)?'<small>Recent</small>':''}</span>${partyTools(k)}</li>`).join('') || '<li class="ws-note">No match — use “Create a new party” below</li>'; };
   q.addEventListener('input', draw); draw(); setTimeout(() => q.focus(), 30);
-  R.addEventListener('click', e => { const li = e.target.closest('[data-k]'); if (!li) return; const k = li.dataset.k; closeLayer(); commit(pg => { let t = U.get(pg, path); if (!t || typeof t !== 'object') { U.set(pg, path, {party:k, color:''}); return; } t.party = k; t.color = ''; if ('html' in t) t.html = all[k].name; if ('name' in t) t.name = all[k].name; }); toast('Party set to ' + all[k].name); });
+  R.addEventListener('click', e => { const li = e.target.closest('[data-k]'); if (!li) return; const k = li.dataset.k; WS.recent('parties',k); closeLayer(); commit(pg => { let t = U.get(pg, path); if (!t || typeof t !== 'object') { U.set(pg, path, {party:k, color:''}); return; } t.party = k; t.color = ''; if ('html' in t) t.html = all[k].name; if ('name' in t) t.name = all[k].name; }); toast('Party set to ' + all[k].name); });
 }
 function polSearch(path, anchor) {
   if (/#party$/.test(path)) return partySwap(path, anchor);
@@ -1212,6 +1228,42 @@ const bgMeta = ref => { if (!ref) return null; const m = S.profile && S.profile.
 const setBgMeta = (ref, m) => { if (!S.profile || !ref) return; S.profile.bgMeta = Object.assign({}, S.profile.bgMeta, {[ref]:m}); markDirty(); };
 const pruneBgMeta = refs => { if (!S.profile || !S.profile.bgMeta) return; const used = JSON.stringify(S.profile.pages); let ch = false; refs.forEach(r => { if (r && S.profile.bgMeta[r] && !used.includes(r)) { delete S.profile.bgMeta[r]; ch = true; } try { localStorage.removeItem('wsbg:' + r); } catch (e) {} }); if (ch) markDirty(); };
 const needBgJs = () => WS.bgRemove ? Promise.resolve() : new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = (document.querySelector('script[src*="ui.js"]') || {src:''}).src.replace(/ui\.js(\?.*)?$/, 'bg-remove.js$1'); sc.onload = res; sc.onerror = () => rej(new Error('script')); document.head.appendChild(sc); });
+WS.matchPortraits = async button => {
+  const data = S.page.data, changes = new Map();
+  button.disabled = true;
+  try {
+    await needBgJs();
+    for (const [i,c] of data.candidates.entries()) {
+      if (!button.isConnected || S.page.data!==data) return;
+      button.textContent = 'Checking portrait '+(i+1)+' of '+data.candidates.length+'…';
+      if (!c.img) continue;
+      try {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.src = await WS.images.resolve(c.img);
+        await img.decode();
+        const face = await WS.bgRemove.face(img);
+        if (!face) continue;
+        const r = WS.bgRemove.frameFor(face,.75);
+        const k = Math.min(1,img.width/r.sw,img.height/r.sh), w = r.sw*k, h = r.sh*k;
+        const x = Math.max(0,Math.min(img.width-w,face.cx-w/2));
+        const y = Math.max(0,Math.min(img.height-h,face.eyeY-h*.4));
+        const canvas = el('canvas',{width:450,height:600});
+        canvas.getContext('2d').drawImage(img,x,y,w,h,0,0,450,600);
+        const blob = await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+        if (blob) changes.set(c.id,{original:c.img,ref:await WS.images.save(blob)});
+      } catch { /* Keep unavailable or inaccessible portraits intact. */ }
+    }
+    if (!button.isConnected || S.page.data!==data) return;
+    if (!changes.size) return toast('No faces detected or portraits unavailable.');
+    commit(pg=>pg.data.candidates.forEach(c=>{
+      const change = changes.get(c.id);
+      if (change && change.original===c.img) c.img = change.ref;
+    }));
+    toast('Matched '+changes.size+' of '+data.candidates.length+' portraits');
+  } catch { toast('Face detection could not load.'); }
+  finally { button.disabled = false; button.textContent = 'Match portrait framing'; }
+};
 function commonsPicker(w, pick) {
   let cmOff = 0;
   const cmRun = async off => {
@@ -1311,6 +1363,18 @@ function imagePicker(path, ratio, q, shownRef, edgeColour) {
   const b = picker(current ? 'Change image' : 'Add image', w);
   const dialog = b.closest('.ws-modal');
   dialog.classList.add('ws-image-dialog');
+  const recent = el('div',{class:'ws-recent',hidden:''},'Recent images');
+  $('[data-pane=up]',w).append(recent);
+  WS.recent('images').forEach(async ref=>{
+    const src = await WS.images.resolve(ref).catch(()=>null);
+    if (!src) return;
+    const button = el('button',{class:'ws-mini',type:'button'});
+    const thumb = el('img',{src,alt:'Reuse image'});
+    thumb.onload = ()=>{ recent.hidden = false; };
+    thumb.onerror = ()=>button.remove();
+    button.append(thumb); button.onclick = ()=>showCrop(src,ref);
+    recent.append(button);
+  });
   const currentRow = $('[data-current]',w), recrop = $('[data-recrop]',w);
   if (current) {
     currentRow.hidden = false;
@@ -1421,7 +1485,7 @@ function cropper(root, src, preset, path, srcUrl, edgeColour, bgo) {
   $$('[data-pre]', root).forEach(b => b.onclick = () => { if (!frame) return; selectPreset(b.dataset.pre); st.pre = b.dataset.pre; $('[data-freeratio]', root).hidden = st.pre !== 'free'; layout(); fit(); draw(); });
   $('[data-freeratio]', root).hidden = st.pre !== 'free';
   $$('[data-fw],[data-fh]', root).forEach(i => i.oninput = () => { st.fw = Math.max(1, +$('[data-fw]', root).value || 1); st.fh = Math.max(1, +$('[data-fh]', root).value || 1); layout(); fit(); draw(); });
-  $('[data-asis]', root).onclick = () => { setPath(path, srcUrl || src); closeLayer(); toast('Image added'); };
+  $('[data-asis]', root).onclick = () => { WS.recent('images',srcUrl || src); setPath(path, srcUrl || src); closeLayer(); toast('Image added'); };
   btn.onclick = async () => {
     if (!frame || tainted || !img.naturalWidth) return;
     const p = PRESETS[st.pre]; let ow = p[2], oh = p[3];
@@ -1459,6 +1523,7 @@ function cropper(root, src, preset, path, srcUrl, edgeColour, bgo) {
     const extra = btn._extra || []; btn._extra = null;
     let meta = null; if (bg.comp) try { meta = await bgSaveMeta(sx / img.width, sy / img.height, sw / img.width, sh / img.height); } catch (e) { console.warn('background settings', e); }
     const old = U.get(S.page, path);
+    WS.recent('images',ref);
     commit(pg => { U.set(pg, path, ref); extra.forEach(([p, r]) => U.set(pg, p, r)); }, {mirror:path});
     if (meta) setBgMeta(ref, meta); extra.forEach(([, r, m]) => m && setBgMeta(r, m)); pruneBgMeta([old]);
     closeLayer();
@@ -1826,14 +1891,21 @@ function importTable(title, tb) {
 }
 
 /* =================== export (PNG / wikitext) =================== */
-async function squareDialog(scale) {
+async function squareDialog(scale,group=false) {
   const slider = (id,label,min,max,value,unit='') => `<label class="ws-cx-row">${label}
     <input type="range" data-opt="${id}" min="${min}" max="${max}" value="${value}">
     <output data-unit="${unit}">${value}${unit}</output></label>`;
-  const b = modal('Square infobox', `<div class="ws-square">
-    <div class="sq-view"><canvas width="560" height="560" aria-label="Square export preview"></canvas>
+  const b = modal('Infobox layout', `<div class="ws-square">
+    <div class="sq-view"><canvas width="560" height="560" aria-label="Export preview"></canvas>
       <div role="status" class="ws-note">Preparing infobox…</div></div>
     <div class="sq-tools">
+      <label class="sq-kind">Canvas<select class="ws-in" data-aspect>
+        <option value="1">Square · 1:1</option><option value=".8">Portrait · 4:5</option>
+        <option value=".5625">Story · 9:16</option><option value="1.7777777778">Landscape · 16:9</option>
+        <option value="fit"${group?' selected':''}>Fit to content</option><option value="custom">Custom pixels</option>
+      </select></label>
+      <div class="sq-sources" data-size hidden><input class="ws-in" type="number" min="1" max="4096" data-width value="1080" aria-label="Width in pixels">×
+        <input class="ws-in" type="number" min="1" max="4096" data-height value="1350" aria-label="Height in pixels"></div>
       <label class="sq-kind">Background<select class="ws-in" data-kind>
         <option value="colour">Solid colour</option><option value="party">Colour gradient</option>
         <option value="mirror">Blurred infobox</option><option value="image">Picture</option>
@@ -1843,6 +1915,10 @@ async function squareDialog(scale) {
       <input hidden type="file" accept="image/*" data-picture>
       <button type="button" class="ws-btn" data-commons>Search Commons</button></div>
       <div data-credit class="ws-note"></div>
+      <details><summary>Favourite backgrounds</summary>
+        <button class="ws-mini" data-fav disabled>Save current picture</button>
+        <div class="ws-recent" data-bg-library></div></details>
+      <div class="ws-recent" data-samples hidden>Portrait colours</div>
       <label class="ws-cx-row" data-colour-row><span data-colour-label>Colour</span><input type="color" value="#ffffff" data-colour></label>
       <div data-picture-tools hidden>
         ${slider('blur','Blur',0,24,0)}
@@ -1880,7 +1956,8 @@ async function squareDialog(scale) {
   const buttons = $$('[data-save-square]',b);
   let frame, name, image, pending = false, saving = false, raf, request = 0;
   const options = () => {
-    const opts = {kind:kind.value, colour:get('[data-colour]').value, glowColour:get('[data-glow-colour]').value, image};
+    const opts = {aspect:get('[data-aspect]').value,width:get('[data-width]').value,height:get('[data-height]').value,
+      kind:kind.value, colour:get('[data-colour]').value, glowColour:get('[data-glow-colour]').value, image};
     for (const input of $$('[data-opt]',b)) opts[input.dataset.opt] = +input.value;
     opts.zoom /= 100;
     return opts;
@@ -1891,9 +1968,13 @@ async function squareDialog(scale) {
     get('[data-colour-row]').hidden = !textured && !['colour','party'].includes(kind.value);
     credit.hidden = !pic;
     get('[data-colour-label]').textContent = textured ? 'Tint colour' : 'Colour';
+    get('[data-size]').hidden = get('[data-aspect]').value !== 'custom';
+    get('[data-fav]').disabled = pending || !pic || !image;
     buttons.forEach(btn => btn.disabled = !frame || pending || saving || (pic && !image));
     if (!frame) return;
-    status.textContent = saving ? 'Saving…' : pending ? 'Loading picture…' : pic && !image ? 'Upload a picture or search Commons.' : frame.side + ' × ' + frame.side + ' px';
+    const [w,h] = WS.exportSize(frame,options()), k = 560/Math.max(w,h);
+    preview.width = Math.max(1,Math.round(w*k)); preview.height = Math.max(1,Math.round(h*k));
+    status.textContent = saving ? 'Saving…' : pending ? 'Loading picture…' : pic && !image ? 'Upload a picture or search Commons.' : w + ' × ' + h + ' px';
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(() => {
       if (b.isConnected) WS.drawSquare(preview,frame,options());
@@ -1938,6 +2019,58 @@ async function squareDialog(scale) {
       if (id === request) { pending = false; update(); }
     }
   }
+  const libraryKey = 'backgrounds:'+S.profile.id, library = get('[data-bg-library]');
+  let saved = await WS.store.get('kv',libraryKey).catch(()=>[]) || [];
+  async function storeLibrary(next) {
+    try { await WS.store.put('kv',libraryKey,next); saved = next; drawLibrary(); }
+    catch { error.textContent = 'Could not save backgrounds on this device.'; }
+  }
+  function drawLibrary() {
+    library.replaceChildren();
+    if (!saved.length) library.textContent = 'Choose a picture to save it on this device.';
+    saved.forEach(({src,title},i)=>{
+      const pair = el('div'), use = el('button',{class:'ws-mini',title:title || 'Use saved picture'});
+      const remove = el('button',{class:'ws-mini','aria-label':'Remove saved picture'},'×');
+      use.appendChild(el('img',{src,alt:'Saved picture '+(i+1)}));
+      use.onclick = ()=>loadPicture(src,title);
+      remove.onclick = ()=>storeLibrary(saved.filter((_,j)=>i!==j));
+      pair.append(use,remove); library.append(pair);
+    });
+  }
+  drawLibrary();
+  get('[data-fav]').onclick = () => {
+    const c = document.createElement('canvas'), k = Math.min(1,1600/Math.max(image.width,image.height));
+    c.width = image.width*k; c.height = image.height*k;
+    c.getContext('2d').drawImage(image,0,0,c.width,c.height);
+    const src = c.toDataURL('image/png'), title = credit.querySelector('a')?.title;
+    storeLibrary([{src,title},...saved.filter(x=>x.src!==src)]);
+  };
+  async function samples() {
+    const row = get('[data-samples]');
+    for (const img of $$(group ? '.usg .portrait img' : '[data-export="infobox"] .portrait img')) {
+      await img._resolved;
+      if (!img.naturalWidth) await img.decode().catch(()=>{});
+      if (!b.isConnected) return;
+      if (!img.naturalWidth || row.childElementCount>=8) continue;
+      const c = document.createElement('canvas'), x = c.getContext('2d');
+      c.width = c.height = 16;
+      try {
+        x.drawImage(img,0,0,16,16);
+        const pixels = x.getImageData(0,0,16,16).data, rgb = [0,0,0];
+        let weight = 0;
+        for (let i=0;i<pixels.length;i+=4) {
+          const p = pixels.slice(i,i+3), w = pixels[i+3]*(1+Math.max(...p)-Math.min(...p));
+          p.forEach((v,j)=>rgb[j]+=v*w); weight+=w;
+        }
+        if (!weight) continue;
+        const colour = '#'+rgb.map(n=>Math.round(n/weight).toString(16).padStart(2,'0')).join('');
+        const sw = el('button',{class:'ws-mini',title:img.alt+' '+colour,'aria-label':'Use '+colour});
+        sw.style.background = colour;
+        sw.onclick = ()=>{ get('[data-colour]').value = colour; kind.value = 'party'; kind.onchange(); };
+        row.hidden = false; row.append(sw);
+      } catch { /* Cross-origin images may disallow sampling. */ }
+    }
+  }
   get('[data-upload]').onclick = () => get('[data-picture]').click();
   get('[data-picture]').onchange = e => {
     const file = e.target.files[0]; e.target.value = '';
@@ -1947,7 +2080,7 @@ async function squareDialog(scale) {
   const heading = $('.ws-pop-h span',b.closest('.ws-modal'));
   function screen(active) {
     for (const panel of [editor,search,inspect]) panel.hidden = panel !== active;
-    heading.textContent = active === editor ? 'Square infobox' : active === search ? 'Wikimedia Commons' : 'Preview picture';
+    heading.textContent = active === editor ? 'Infobox layout' : active === search ? 'Wikimedia Commons' : 'Preview picture';
     b.closest('.ws-modal').setAttribute('aria-label',heading.textContent);
   }
   get('[data-commons]').onclick = () => { screen(search); get('[data-cmq]').focus(); };
@@ -1973,7 +2106,7 @@ async function squareDialog(scale) {
     const fmt = btn.dataset.saveSquare;
     saving = true; error.textContent = ''; update();
     try {
-      await WS.saveSquare(frame,options(),name.replace(/\.png$/, '_square.' + fmt),fmt === 'pdf');
+      await WS.saveSquare(frame,options(),name.replace(/\.png$/, (options().aspect==='1'?'_square.':'_layout.') + fmt),fmt === 'pdf');
       if (b.isConnected) toast(fmt.toUpperCase() + ' saved');
     } catch (e) { error.textContent = e.message; }
     finally { saving = false; update(); }
@@ -1986,9 +2119,10 @@ async function squareDialog(scale) {
   try {
     await needBgJs();
     if (!b.isConnected) return;
-    ({frame,name} = await capture('infobox','square',scale));
+    samples();
+    ({frame,name} = await capture(group?'comparison':'infobox','square',scale));
     if (!b.isConnected) { frame.c.width = 0; return; }
-    preview.width = preview.height = Math.min(560,frame.side);
+
     update();
   } catch (e) { status.textContent = ''; error.textContent = 'Preview unavailable. ' + e.message; }
 }
@@ -1999,8 +2133,13 @@ function exportDialog() {
   <p style="margin-top:16px"><b>MediaWiki wikitext</b></p><textarea class="ws-pre" readonly data-wt></textarea><div class="ws-row"><button type="button" class="ws-btn" data-copy>Copy wikitext</button></div>
   <p style="margin-top:16px"><b>Profile</b></p><div class="ws-row"><button type="button" class="ws-btn" data-pjson>Export profile (.json)</button></div>`;
   if (hasIB) {
-    const square = el('button',{type:'button',class:'ws-btn','data-square':''},'Square infobox…');
+    const square = el('button',{type:'button',class:'ws-btn','data-square':''},'Infobox layout…');
     $('[data-scale]',w).closest('.ws-row').appendChild(square);
+    if ($$('.usg .wpib-us').length>1) {
+      const all = el('button',{type:'button',class:'ws-btn','data-group':''},'All infoboxes together…');
+      square.after(all);
+      all.onclick = ()=>squareDialog(+$('[data-scale]',w).value,true);
+    }
     square.onclick = () => squareDialog(+$('[data-scale]',w).value);
   }
   modal('Export', w);
@@ -2013,9 +2152,16 @@ function exportDialog() {
 async function capture(kind, fmt = 'png', scale = 2) {
   const prevMode = S.mode;
   if (fmt !== 'square') closeLayer();
+  if (kind === 'comparison') document.body.classList.add('ws-group-shot');
   setMode('read'); document.body.classList.add('ws-capture'); renderAll();
   await new Promise(r => setTimeout(r, 60));
-  await Promise.all($$('#ws-main img').map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 4000); })));
+  // An img with no src yet reports complete while its Wikipedia lookup is pending.
+  const ready = $$('#ws-main img').map(async img => {
+    img.loading = 'eager';
+    await img._resolved;
+    if (img.src) await img.decode().catch(()=>{});
+  });
+  await Promise.race([Promise.all(ready),new Promise(resolve=>setTimeout(resolve,12000))]);
   let target, tmp;
   if (kind === 'page') {
     tmp = el('div', {class:'ws-shot'}); tmp.style.cssText = 'background:#fff;padding:12px 24px 24px;width:' + Math.min(1100, $('#ws-main').clientWidth + 48) + 'px;position:absolute;left:-99999px;top:0';
@@ -2024,11 +2170,12 @@ async function capture(kind, fmt = 'png', scale = 2) {
   } else target = $(`#ws-article [data-export="${kind}"]`);
   const name = (U.text(S.page.title) || 'wikipedia').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') + (kind === 'page' ? '' : '_' + kind) + (S.page.type === 'uspres' && WS.usMap && WS.usMap.leanView ? '_' + ({v:'Ideological_lean', E:'Economic_lean', S:'Social_lean', dv:'Change_in_lean'}[WS.usMap.leanView] || 'lean') : '') + '.png';
   try {
+    if (kind === 'comparison') return {frame:await WS.prepareGroup($$('#ws-article .usg .wpib-us'),scale),name};
     if (fmt === 'square') return {frame:await WS.prepareSquare(target, scale), name};
     if (fmt === 'pdf') { await WS.exportPDF(target, name.replace(/\.png$/, '.pdf'), scale); toast('PDF saved'); }
     else { await WS.exportPNG(target, name, scale); toast(WS.lastExportScale < scale - .01 ? `PNG saved at ${WS.lastExportScale.toFixed(1)}× (the largest your browser allows for this size)` : 'PNG saved'); }
   }
-  finally { if (tmp) tmp.remove(); document.body.classList.remove('ws-capture'); setMode(prevMode); renderAll(); }
+  finally { if (tmp) tmp.remove(); document.body.classList.remove('ws-capture','ws-group-shot'); setMode(prevMode); renderAll(); }
 }
 
 /* =================== profiles =================== */
