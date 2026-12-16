@@ -849,7 +849,8 @@ test('state arrows compare parties, scale with margin change and skip missing or
   const arrow = k=>svg.split('data-shift="'+k+'"')[1].split('</g>')[0];
   assert.match(arrow('TX'),/scale\(-1 1\).*rotate\(-34\)[\s\S]*#0000ff/);
   assert.match(arrow('CA'),/scale\(1 1\).*rotate\(-34\)[\s\S]*#ff0000/);
-  const length = k=>Number(arrow(k).match(/d="M-([.0-9]+)/)[1]);
+  for (const k of shifts.keys()) assert.match(arrow(k), /d="M0 -1.6H[^"]+H0Z"/);
+  const length = k=>Number(arrow(k).match(/L([.0-9]+) 0/)[1]);
   assert.ok(length('TX')>length('NY') && length('NY')>length('CA'));
   assert.ok(length('TX') > 2*length('CA'), '12-point shifts stand out against 2-point shifts');
   assert.equal(WS.usMap.stateSwings(d,null).size,0);
