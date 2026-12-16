@@ -114,14 +114,14 @@ function stateSwings(d, previous) {
 
 // Offset the strokes from the EV labels, district circles and coastal leader lines.
 const arrowPositions = {
-  AK:[111,432],HI:[253,495],ME:[862,94],NE:[390,192],FL:[671,440],
+  AK:[111,432],HI:[253,495],ME:[847,92],NE:[390,192],FL:[671,440],
   KY:[609,291],TN:[579,329],WV:[703,243],VA:[774,249],NC:[762,309],
   GA:[649,363],SC:[729,350],PA:[761,181],NY:[764,124],MI:[619,143],OH:[658,199],
-  NH:[715,43],VT:[715,70],MA:[961,146],RI:[961,180],CT:[961,208],
+  NH:[815,116],VT:[798,117],MA:[818,147],RI:[826,164],CT:[805,167],
   NJ:[961,238],DE:[961,260],MD:[961,282],DC:[961,304]
 };
 const swingNumbers = {
-  MI:[615,178],ME:[825,105],KY:[641,293],TN:[619,333],WV:[690,276],VA:[732,283],
+  MI:[615,178],ME:[824,93],KY:[641,293],TN:[619,333],WV:[690,276],VA:[732,283],
   NC:[724,323],SC:[696,363],PA:[716,214],FL:[715,478],NY:[769,160]
 };
 function swingArrow(k,shift,ctx) {
@@ -164,7 +164,7 @@ function svg(ctx, d, o = {}) {
     if (s.alloc) Object.entries(a.out).filter(([id, v]) => id !== s.w && v > 0).forEach(([id, v]) => { out += badge(x + dx * i, y, v, col(id)); i++; });
     if (s.faithless && U.num(s.faithless.n) > 0) { out += badge(x + dx * i, y, U.num(s.faithless.n), byId[s.faithless.to] ? col(s.faithless.to) : '#FFFFFF'); }
     return out; };
-  Object.entries(LAB).forEach(([k, [x, y]]) => { const s = S[k]; if (!s || s.nv) return; if (!LV && o.shifts?.has(k)) [x,y] = swingNumbers[k] || [x,y+5];
+  Object.entries(LAB).forEach(([k, [x, y]]) => { const s = S[k]; if (!s || s.nv) return; if (!LV && o.shifts?.has(k)) [x,y] = k === 'ME' && shownOf(k) === +s.ev ? [838,73] : swingNumbers[k] || [x,y+5];
     const v = shownOf(k); labels += `<text x="${x}" y="${y}" class="usev" font-size="25" text-anchor="middle">${v}</text>` + badges(k, k === 'NE' && s.split ? 391 : x + String(v).length * 7.5 + 12, k === 'NE' && s.split ? 230 : y - 9, 21); });   // split or faithless electors: small circles just right of the number
   Object.entries(SMALL).forEach(([k, [x, y, ln]]) => {
     const s = S[k]; if (!s) return;
