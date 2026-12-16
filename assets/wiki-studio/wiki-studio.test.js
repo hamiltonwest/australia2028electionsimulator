@@ -597,3 +597,28 @@ test('minor candidate crosses ballot access without a national vote jump', () =>
     assert.equal('minor' in d.map.states.TX.votes, target >= 5);
   }
 });
+
+test('2028 locked tickets, assumptions and saved baselines survive redraws', () => {
+  const {WS_US:us} = scenarioContext(), F = us.future;
+  const settings = {...F.defaults, locks:{nom0:true, mate0:true, nom1:true, mate1:true, turnout:true},
+    nom0:0, mate0:1, nom1:1, mate1:2, turnout:72, others:9, volatility:0};
+  const a = F.generate(42,settings), b = F.generate(99,settings);
+  assert.equal(a.turnout,'72');
+  assert.equal(a.candidates[0].mate,'Marco Rubio');
+  assert.equal(a.candidates[1].name,'Gretchen Whitmer');
+  assert.equal(JSON.stringify(a.map),JSON.stringify(b.map));
+  assert.equal(JSON.stringify(a),JSON.stringify(us.buildElection('2028',a.simulation)));
+  assert.equal(a.candidates.reduce((s,c) => s + +c.pct,0),91);
+  const change = {...settings, nom0:4};
+  assert.notEqual(F.generate(42,change).map.states.VA.votes.c1,a.map.states.VA.votes.c1);
+  assert.equal(JSON.stringify(F.generate(42,{...settings,effects:false}).map),
+    JSON.stringify(F.generate(42,{...change,effects:false}).map));
+  for (const dir of [-1,1]) {
+    const d = F.generate(20,{...settings,environment:12*dir,volatility:200,others:30,approval:45-25*dir,economy:-3*dir});
+    for (const s of Object.values(d.map.states)) {
+      assert.ok(+s.votes.c1 >= 0 && +s.votes.c2 >= 0);
+      assert.ok(+s.votes.c1 + +s.votes.c2 <= +s.total);
+      for (const id of ['c1','c2']) if (s.dist) assert.equal(s.dist.reduce((n,x) => n + +x.votes[id],0),+s.votes[id]);
+    }
+  }
+});

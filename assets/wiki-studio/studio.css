@@ -701,7 +701,7 @@ body.ws-editing .ws-office .ib-obar{display:inline-block}
 
 /* By-election infobox: top flag row and map switcher (Template:Switcher) */
 .wpib .wflagrow{text-align:center}
-.wpib .wflagtop{border:1px solid #c8ccd1;vertical-align:middle}
+.wpib .wflagtop{box-sizing:content-box;width:50px;height:auto;border:1px solid #c8ccd1;vertical-align:middle}
 .wpib .wsw{text-align:center}
 .wpib .wsw-b{display:none}
 .wpib .wsw:has(input[value="b"]:checked) .wsw-a{display:none}
@@ -1377,12 +1377,21 @@ body.ws-capture .ws-noexport{display:none!important}
   .ws-cx-foot{position:static}
 }
 
-.us-future {
-  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center;
-  gap:8px; margin:0 0 10px; padding:10px; border:1px solid #a2a9b1;
-  background:#f8f9fa; color:#202122; font-size:13px; line-height:1.45;
-}
-.us-future button { justify-self:end }
-.us-future select { display:block; width:100%; min-width:0; margin-top:4px; font-size:16px }
-.us-future details { grid-column:1/-1 }
-.us-future summary { color:#36c; cursor:pointer }
+body.ws-editing .usg-cell.on .us-future.ws-edit-only {display:flex!important;gap:6px;margin-bottom:8px}
+.us-future button {flex:1;min-height:36px}
+.uf-panel {font-size:14px;line-height:1.45;color:#202122}
+.uf-panel p {color:#54595d;margin:8px 0;font-size:13px}
+.uf-panel fieldset {border:1px solid #a2a9b1;background:#f8f9fa;min-width:0;padding:10px;margin:8px 0}
+.uf-panel legend {font-weight:700;overflow-wrap:anywhere}
+.uf-panel summary {cursor:pointer;color:#36c;font-weight:600;padding:9px 0}
+.uf-panel details {border-top:1px solid #c8ccd1;margin-top:8px}
+.uf-row {display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-bottom:6px}
+.uf-row select.ws-in {width:100%;display:block;font-size:16px;min-height:40px}
+.uf-lock {display:flex;align-items:center;gap:3px;min-height:44px}
+.uf-range {display:block;margin:6px 0}
+.uf-range input {display:block;width:100%;margin:0;min-height:32px;accent-color:#36c}
+.uf-range output {float:right;font-weight:bold;font-variant-numeric:tabular-nums}
+.uf-actions {position:sticky;bottom:0;background:white;padding:6px 0;border-top:1px solid #a2a9b1;display:flex;flex-wrap:wrap;gap:4px}
+.uf-panel button {min-height:38px;margin:2px}
+.uf-actions button {flex:auto}
+@media(min-width:720px){.uf-tickets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}

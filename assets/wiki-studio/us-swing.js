@@ -70,7 +70,7 @@ const topOther = (V, not) => { let b = null; Object.keys(V).forEach(k => { if (k
 const rec = (s) => { const V = vmap(s.votes); if (!Object.keys(V).length) return null; const T = num(s.total); return {V, T:T || sum(V), hasT:T != null, keys:Object.keys(s.votes), w:s.w || '', lead:leader(V), alloc:s.alloc ? Object.assign({}, s.alloc) : null, faithless:s.faithless ? JSON.parse(JSON.stringify(s.faithless)) : null}; };
 function snapBase(d) {
   const st = {}, c = {};
-  let R = null; try { R = WS_US.buildElection(curYear(d), d.simulation?.seed); } catch (e) {}
+  let R = null; try { R = WS_US.buildElection(curYear(d), d.simulation); } catch (e) {}
   const liveIds = new Set((d.candidates || []).map(x => x.id));
   // a state whose winner isn't its vote leader is kept only when that is the real result (unpledged or faithless electors);
   // anything else is left over from an earlier scenario, and would otherwise pin the state to the wrong candidate
@@ -133,7 +133,7 @@ function defMix(d, id, bigs, o) {
 function addThird(u, tid) {
   const d0 = u.page().data, t = (WS_US.thirdsFor(d0) || []).find(x => x.id === tid); if (!t) return;
   const id = 'c' + U.uid(), link = s => String(s || '').replace(/ /g, '_');
-  let R = null; try { R = WS_US.buildElection(curYear(d0), d0.simulation?.seed); } catch (e) {}
+  let R = null; try { R = WS_US.buildElection(curYear(d0), d0.simulation); } catch (e) {}
   u.commit(p => { const d = p.data;
     d.candidates.push({id, name:t.n || t.p, link:t.n ? link(t.n) : '', pty:{party:t.k, color:''}, img:t.n ? 'wp:' + link(t.n) : '', home:'', homeLink:'', mate:t.m || '', mateLink:t.m ? link(t.m) : '', votes:'', pct:''});
     // their real result in every state: the real votes, or the real share of the state's vote if turnout has been changed;
@@ -368,7 +368,7 @@ function tipping(p) {
 }
 /* the real third-party share for this election: 100% minus the real shares of the candidates shown */
 function realThird(d) {
-  try { const R = WS_US.buildElection(curYear(d), d.simulation?.seed), ids = (d.candidates || []).map(c => c.id), ps = ids.map(id => { const c = (R.candidates || []).find(x => x.id === id); return c ? num(c.pct) : null; });
+  try { const R = WS_US.buildElection(curYear(d), d.simulation), ids = (d.candidates || []).map(c => c.id), ps = ids.map(id => { const c = (R.candidates || []).find(x => x.id === id); return c ? num(c.pct) : null; });
     return ps.some(p => p == null) ? null : Math.max(0, 100 - ps.reduce((a, p) => a + p, 0)); } catch (e) { return null; }
 }
 /* ---------------- presets: searched on this election's own swing curve ---------------- */
@@ -385,7 +385,7 @@ function presets(d) {
   const bis = (lo, hi, ok) => { if (!ok(at(hi))) return null; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (ok(at(m))) hi = m; else lo = m; } return Math.ceil(hi * 100) / 100; };
   const scan = (lo, hi, ok, score) => { let best = null; for (let v = lo; v <= hi + 1e-9; v += 0.1) { const r = at(v); if (ok(r) && (!best || score(r) < score(best) || (score(r) === score(best) && Math.abs(r.s) < Math.abs(best.s)))) best = r; } return best; };
   const r0 = at(0), list = [], add = (id, title, help, r) => { if (r) list.push({id, title, help, r}); };
-  let rr = r0; try { const Rr = WS_US.buildElection(curYear(d), d.simulation?.seed), Tr = WS.usMap.tally({candidates:Rr.candidates, map:Rr.map}), pc = id => { const c = Rr.candidates.find(x => x.id === id); return c ? num(c.pct) : null; }; if (Rr.candidates.some(x => x.id === W.id) && Rr.candidates.some(x => x.id === R.id)) rr = Object.assign({}, r0, {w:Tr.ev[W.id] || 0, r:Tr.ev[R.id] || 0, pw:pc(W.id) != null ? pc(W.id) : r0.pw, pr:pc(R.id) != null ? pc(R.id) : r0.pr}); } catch (e) {}
+  let rr = r0; try { const Rr = WS_US.buildElection(curYear(d), d.simulation), Tr = WS.usMap.tally({candidates:Rr.candidates, map:Rr.map}), pc = id => { const c = Rr.candidates.find(x => x.id === id); return c ? num(c.pct) : null; }; if (Rr.candidates.some(x => x.id === W.id) && Rr.candidates.some(x => x.id === R.id)) rr = Object.assign({}, r0, {w:Tr.ev[W.id] || 0, r:Tr.ev[R.id] || 0, pw:pc(W.id) != null ? pc(W.id) : r0.pw, pr:pc(R.id) != null ? pc(R.id) : r0.pr}); } catch (e) {}
   add('real', 'Real Result', 'The election exactly as it happened', rr);
   const sf = bis(0, 25, x => x.r >= x.need); if (sf != null) add('flip', 'Closest Realistic Flip', `Smallest swing for ${last(R.name)} to win`, at(sf));
   const sh = sf != null ? bis(-25, sf, x => x.w < x.need) : null;
@@ -427,7 +427,7 @@ function open() {
     <input type="range" min="-20" max="20" step="0.1" value="${sw.nat.s || 0}" data-s aria-label="National swing in points" class="us-scen-range">
     <div class="us-scen-line"><span class="ws-note" data-sv>${(+sw.nat.s || 0) > 0 ? '+' : ''}${(+sw.nat.s || 0).toFixed(1)} pts of vote share</span><span class="us-scen-tgt">Target <input class="ws-in" data-target type="number" step="0.1" aria-label="Target national percentage for ${esc(nm(sw.nat.a))}" value="${esc(String((cs.find(c => c.id === sw.nat.a) || {}).pct || ''))}">% <button type="button" class="ws-mini" data-settarget>Set</button></span></div>
     ${cs.length >= 2 ? (() => { const bigs = bigsOf(d);
-      let R = null; try { R = WS_US.buildElection(curYear(d), d.simulation?.seed); } catch (e) {}
+      let R = null; try { R = WS_US.buildElection(curYear(d), d.simulation); } catch (e) {}
       const o2 = opts(d);
       return `<h3>Candidates</h3>` + cs.map(c => { const o = (sw.cand || {})[c.id] || {}, big = bigs.includes(c.id), A = big ? (bigs.find(x => x !== c.id) || '') : bigs[0], Bn = big || bigs.length < 2 ? 'Other candidates' : nm(bigs[1]), mix = defMix(d, c.id, bigs, o);
         const r = R && (R.candidates || []).find(x => x.id === c.id), rp = r ? num(r.pct) : null, cur = num(c.pct) || 0;
@@ -440,7 +440,7 @@ function open() {
           const off = Object.keys(BS).filter(k => BS[k].V && BS[k].V[c.id] == null), joined = off.filter(k => +(((d.map.states[k] || {}).votes || {})[c.id] || 0) > 0), thr = +(o2.ballot || 0);
           if (!off.length) return ''; return `<div class="ws-note us-cand-ballot">${joined.length ? `On the ballot everywhere: passed ${thr}% nationally, so added in ${joined.length} state${joined.length === 1 ? '' : 's'} (${esc(joined.slice(0, 8).join(', '))}${joined.length > 8 ? '…' : ''})` : thr ? `Not on the ballot in ${off.length} state${off.length === 1 ? '' : 's'} — added everywhere at ${thr}% nationally` : `Not on the ballot in ${off.length} state${off.length === 1 ? '' : 's'}`}</div>`; })()}</div>`; }).join(''); })() : ''}
     <h3>Turnout</h3>
-    ${(() => { const bto = num(sw.base.to), f = +(sw.turn && sw.turn.f) || 1, realTo = (() => { try { return num(WS_US.buildElection(curYear(d), d.simulation?.seed).turnout); } catch (e) { return null; } })(); return `<input type="range" class="us-scen-range" data-turn min="${bto ? Math.max(10, Math.round(bto * 0.5)) : 50}" max="${bto ? Math.min(98, Math.round(bto * 1.5)) : 150}" step="0.5" value="${bto ? (bto * f).toFixed(1) : Math.round(f * 100)}" aria-label="Turnout">
+    ${(() => { const bto = num(sw.base.to), f = +(sw.turn && sw.turn.f) || 1, realTo = (() => { try { return num(WS_US.buildElection(curYear(d), d.simulation).turnout); } catch (e) { return null; } })(); return `<input type="range" class="us-scen-range" data-turn min="${bto ? Math.max(10, Math.round(bto * 0.5)) : 50}" max="${bto ? Math.min(98, Math.round(bto * 1.5)) : 150}" step="0.5" value="${bto ? (bto * f).toFixed(1) : Math.round(f * 100)}" aria-label="Turnout">
     <div class="us-scen-line"><span class="ws-note" data-tv>${bto ? `Turnout ${(bto * f).toFixed(1)}%${realTo != null ? ` (original ${realTo}%)` : ''}` : `Votes cast ${Math.round(f * 100)}% of real`}</span>${bto && realTo != null && Math.abs(bto * f - realTo) > 0.05 ? `<button type="button" class="ws-mini" data-turn-real="${realTo}">↺ Reset to original</button>` : ''}<span>New voters lean <select class="ws-in" data-lean aria-label="New voters lean to"><option value="">Evenly</option>${opt((sw.turn || {}).lean || 'x')}</select></span></div>`; })()}
     ${cs.length >= 2 ? (() => { const o0 = baseOthers(d), cur = sw.third != null ? +sw.third : o0;
       const irl = realThird(d), now = cs.reduce((a, c) => a - (num(c.pct) || 0), 100);
@@ -485,7 +485,7 @@ function open() {
   let stale = false;
   const refreshPresets = () => { clearTimeout(pTimer); stale = true; pTimer = setTimeout(() => { if (!document.contains(body)) return; try { P = presets(u.page().data); } catch (e) {} stale = false; draw(); }, 60); };
   const setSw = (fn, key) => { u.commit(p => { fn(p.data.sw); }, key ? {merge:'usw:' + key} : {}); draw(); refreshPresets(); };
-  const restoreReal = () => { u.commit(p => { const d = p.data, R = WS_US.buildElection(curYear(d), d.simulation?.seed); d.map.states = R.map.states; (d.candidates || []).forEach(c => { const r = R.candidates.find(x => x.id === c.id); if (r) { c.votes = r.votes; c.pct = r.pct; delete c.evOv; delete c.carriedOv; } }); ['totalVotes', 'turnout', 'turnoutSwing'].forEach(k => { d[k] = R[k]; }); delete d.sw; }); u.commit(() => {}); P = null; draw(); setTimeout(() => { P = presets(u.page().data); draw(); }, 30); };
+  const restoreReal = () => { u.commit(p => { const d = p.data, R = WS_US.buildElection(curYear(d), d.simulation); d.map.states = R.map.states; (d.candidates || []).forEach(c => { const r = R.candidates.find(x => x.id === c.id); if (r) { c.votes = r.votes; c.pct = r.pct; delete c.evOv; delete c.carriedOv; } }); ['totalVotes', 'turnout', 'turnoutSwing'].forEach(k => { d[k] = R[k]; }); delete d.sw; }); u.commit(() => {}); P = null; draw(); setTimeout(() => { P = presets(u.page().data); draw(); }, 30); };
   draw();
   setTimeout(() => { try { P = presets(u.page().data); } catch (e) { console.error(e); P = {list:[]}; } draw(); }, 30);
   const onHist = e => { if (!e.target.closest || !e.target.closest('#ws-undo,#ws-redo,#ws-t-undo,#ws-t-redo')) return; setTimeout(() => { if (!document.contains(body) || !usable(u.page())) return; if (!u.page().data.sw) u.commit(() => {}); draw(); refreshPresets(); }, 30); };
@@ -599,13 +599,13 @@ function mini(kind, id) {
       const c = cs.find(x => x.id === id); if (!c) { body.innerHTML = '<p class="ws-note">Candidate not found.</p>'; return; }
       const bigs = bigsOf(d);
       const o = (sw.cand || {})[id] || {}, big = bigs.includes(id), A = big ? (bigs.find(x => x !== id) || '') : bigs[0], Bn = big || bigs.length < 2 ? 'Other candidates' : nm(bigs[1]), mix = defMix(d, id, bigs, o);
-      let R = null; try { R = WS_US.buildElection(curYear(d), d.simulation?.seed); } catch (e) {} const r = R && (R.candidates || []).find(x => x.id === id), rp = r ? num(r.pct) : null, cur = num(c.pct) || 0;
+      let R = null; try { R = WS_US.buildElection(curYear(d), d.simulation); } catch (e) {} const r = R && (R.candidates || []).find(x => x.id === id), rp = r ? num(r.pct) : null, cur = num(c.pct) || 0;
       h += cs.length < 2 ? '<p class="ws-note">Needs at least two candidates.</p>' : `<h3>Vote share</h3><input type="range" class="us-scen-range" data-cpct min="0" max="${Math.max(60, Math.ceil(cur + 15))}" step="0.1" value="${cur.toFixed(1)}" aria-label="Vote share">
         <div class="us-scen-line"><span class="ws-note" data-cv>${cur.toFixed(1)}%${rp != null ? ` (original ${rp.toFixed(1)}%)` : ''}</span>${o.d ? '<button type="button" class="ws-mini" data-cand-reset>↺ Reset</button>' : ''}</div>
         <h3>Takes votes from</h3><div class="us-cand-mix"><span>◀ ${esc(nm(A))}</span><input type="range" data-cmix min="0" max="100" step="5" value="${Math.round(mix * 100)}" aria-label="Where the votes come from"><span>${esc(Bn)} ▶</span></div>
         <div class="ws-note" data-mv>${Math.round(mix * 100)}% from ${esc(nm(A))}, ${100 - Math.round(mix * 100)}% from ${esc(Bn)}</div>`;
     } else {
-      const bto = num(sw.base.to), f = +(sw.turn && sw.turn.f) || 1; let realTo = null; try { realTo = num(WS_US.buildElection(curYear(d), d.simulation?.seed).turnout); } catch (e) {}
+      const bto = num(sw.base.to), f = +(sw.turn && sw.turn.f) || 1; let realTo = null; try { realTo = num(WS_US.buildElection(curYear(d), d.simulation).turnout); } catch (e) {}
       h += `<h3>Turnout</h3><input type="range" class="us-scen-range" data-turn min="${bto ? Math.max(10, Math.round(bto * 0.5)) : 50}" max="${bto ? Math.min(98, Math.round(bto * 1.5)) : 150}" step="0.5" value="${bto ? (bto * f).toFixed(1) : Math.round(f * 100)}" aria-label="Turnout">
         <div class="us-scen-line"><span class="ws-note" data-tv>${bto ? `${(bto * f).toFixed(1)}%${realTo != null ? ` (original ${realTo}%)` : ''}` : `Votes cast ${Math.round(f * 100)}% of real`}</span>${bto && realTo != null && Math.abs(bto * f - realTo) > 0.05 ? `<button type="button" class="ws-mini" data-turn-real="${realTo}">↺ Reset</button>` : ''}</div>
         <div class="us-scen-line"><span>New voters lean</span><select class="ws-in" data-lean aria-label="New voters lean to"><option value="">Evenly</option>${cs.map(c => `<option value="${c.id}"${(sw.turn || {}).lean === c.id ? ' selected' : ''}>${esc(last(c.name))}</option>`).join('')}</select></div>`;

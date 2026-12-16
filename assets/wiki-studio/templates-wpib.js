@@ -310,7 +310,7 @@ mod('byelection').render = function(page, ctx) {
   const st = d.state, flag = `<span class="ws-edit-only" data-state="data" title="Change state"> ⚑</span>`;
   const gainAuto = w.party && b.party ? (w.party === b.party ? `${ctx.pname(w.party)} hold` : `${ctx.pname(w.party)} gain from ${ctx.pname(b.party)}`) : '';
   let h = `<div class="ws-qf"><div class="seatbox"><table class="wpib" data-export="infobox"><caption>${H.e('title', page.title)}</caption><tbody>`;
-  h += `<tr><td colspan="2" class="wsub wflagrow"><img class="wflagtop" src="assets/img/flags/au.png" alt="" width="23" height="12"><hr></td></tr>`;
+  h += `<tr><td colspan="2" class="wsub wflagrow"><img class="wflagtop" src="assets/img/flags/au.png" alt="" width="50" height="25"><hr></td></tr>`;
   h += `<tr><td colspan="2" class="wsub"><div class="wnav"><div>←&nbsp;${H.e('data.prev', d.prev, {ph:'prev'})}</div><div><b>${H.e('data.date', d.date, {ph:'date'})}</b></div><div><span class="wlk">${H.e('data.next', d.next || '', {html:d.next ? U.safeHTML(d.next) : '<i>Next</i>'})}</span>&nbsp;→</div></div></td></tr>`;
   h += `<tr><th colspan="2" class="whdr"><hr>${wl('Division of ' + H.e('data.seat', d.seat), 'Division_of_' + U.text(d.seat || '').replace(/ /g, '_'))} <span class="wnw">(${st && WS_AU.states[st] ? wl(esc(ST_ABBR[st] || st), WS_AU.states[st].name.replace(/ /g, '_')) : ''}${flag})</span> in the ${wl('House of Representatives', 'Australian House of Representatives')}</th></tr>`;
   if (S_EDIT()) h += `<tr class="ws-edit-only"><th class="wlab">Cause</th><td class="wdat">${H.e('data.reason', d.reason, {ph:'Vacancy reason'})}</td></tr>`;

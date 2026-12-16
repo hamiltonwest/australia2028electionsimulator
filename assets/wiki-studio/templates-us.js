@@ -79,6 +79,16 @@ function presIndex() {
 }
 const prevOffice = (name, year) => { presIndex(); const k = nameKey(name), y = parseInt(year, 10), p = PRESIDX.get(k), v = VPIDX.get(k); if (p && p.y < y) return ordinal(p.no) + ' President'; if (v && v.y <= y) return ordinal(v.no) + ' Vice President'; return ''; };
 function roleSeed(d, c, field) {
+  if (d.simulation && WS_US.future) {
+    const name = U.text(field === 'role' ? c.name : c.mate);
+    const entry = WS_US.future.fields.flat().find(x => x[0] === name);
+    if (entry) {
+      const home = WS_US.states[entry[1]].name;
+      if (field === 'mateHome') return home;
+      return ({'JD Vance':'50th Vice President', 'Marco Rubio':'Secretary of State',
+        'Nikki Haley':'U.S. Ambassador to the UN', 'Pete Buttigieg':'Transportation Secretary'})[name] || 'Governor of ' + home;
+    }
+  }
   const row = (((window.WS_US && WS_US.roles) || {})[curYear(d)] || [])[(parseInt(String(c.id).replace(/^c/, ''), 10) || 0) - 1];
   const v = row && row[field === 'role' ? 0 : field === 'mateRole' ? 1 : 2];
   // the stored line belongs to the real nominee in that slot: a different person typed or swapped in gets their own
@@ -259,40 +269,139 @@ document.addEventListener('change', e => {
 });
 function simulationControls(d) {
   if (!d.simulation || FORCE_READ) return '';
-  const {population, swing} = d.simulation;
-  const selectors = WS_US.future.fields.map((field, i) => {
-    const c = d.candidates.find(x => x.id === 'c' + (i + 1));
-    const party = i ? 'Democratic' : 'Republican';
-    if (!c || PTY(c).party !== (i ? 'dem' : 'rep')) return '';
-    return `<label>${party} nominee<select class="ws-in" data-ticket="${i}">
-      <option disabled selected>Choose nominee</option>${field.map(([name], j) =>
-        `<option value="${j}"${name === c.name ? ' selected' : ''}>${esc(name)}</option>`).join('')}</select></label>`;
-  }).join('');
-  return `<div class="ws-edit-only us-future">
-    <strong>2028 simulation</strong><button type="button" class="ws-mini" data-redraw>New simulation</button>
-    ${selectors}
-    <details><summary>How this result was generated</summary>
-    Estimated population ${population.toLocaleString('en-US')} from 2010–20 state growth.
-    The model moves 2024 presidential shares a quarter of the way toward the national 2026 House two-party vote, then varies turnout and national and state swings.
-    Initial national shift toward Democrats ${swing > 0 ? '+' : ''}${swing} pp.
-    Changing a nominee updates the ticket and keeps the vote. Use Scenario to adjust results.
-    New simulation replaces this election, including edits. Undo restores it.</details></div>`;
+  return `<div class="ws-edit-only us-future"><button class="ws-mini" data-model>Simulate 2028</button>
+    <button class="ws-mini" data-library>Saved scenarios (${d.saved2028?.length || 0})</button></div>`;
 }
-document.addEventListener('change', e => {
-  const select = e.target.closest('[data-ticket]');
-  if (!select) return;
-  const i = +select.dataset.ticket, j = +select.value;
-  ui().commit(p => {
-    const c = p.data.candidates.find(x => x.id === 'c' + (i + 1));
-    Object.assign(c, WS_US.future.nominate(i, j, (j + 1) % WS_US.future.fields[i].length));
-  });
-});
+function replaceDraw(p, draw) {
+  const {archive, grid, saved2028} = p.data;
+  p.data = Object.assign(draw, {archive, grid, saved2028});
+}
+function modelPanel() {
+  const u = ui(), d = u.page().data, F = WS_US.future, sim = d.simulation;
+  const o = U.clone(d.ticketSettings || sim.options || F.defaults);
+  const check = b => b ? ' checked' : '';
+  const lock = k => `<label class="uf-lock"><input type="checkbox" data-lock="${k}"${check(o.locks[k])}> Lock</label>`;
+  const tickets = F.fields.map((field,i) => {
+    const c = d.candidates.find(c => c.id === 'c'+(i+1));
+    return `<fieldset><legend>${i ? 'Democratic' : 'Republican'} ticket</legend>` +
+      ['nom','mate'].map((role,j) => {
+        const key = role+i, idx = field.findIndex(([name]) => name === (j ? c?.mate : c?.name));
+        o[key] = idx >= 0 ? idx : o[key] ?? j;
+        return `<div class="uf-row"><label>${j ? 'Running mate' : 'Nominee'}<select class="ws-in" data-pick="${key}">
+          ${field.map(([name,state],n) => `<option value="${n}"${n === o[key] ? ' selected' : ''}>${esc(name)} (${state})</option>`).join('')}</select></label>${lock(key)}</div>`;
+      }).join('') + `<details><summary>Candidate strengths</summary><div data-ratings="${i}"></div></details></fieldset>`;
+  }).join('');
+  const range = (k,label,min,max,step=1) => `<label class="uf-range">${label} <output>${o[k]}</output>
+    <input type="range" min="${min}" max="${max}" step="${step}" value="${o[k]}" data-param="${k}"></label>`;
+  const b = u.modal('Simulate 2028', `<div class="uf-panel">
+    <p>Choose tickets or leave them unlocked for a random draw. Selecting a person locks that choice.</p>
+    <div class="uf-tickets">${tickets}</div>
+    <label><input type="checkbox" data-effects${check(o.effects)}> Apply candidate strengths</label>
+    <details open><summary>Election conditions</summary>
+    <p>Fixed until changed. Negative swings favour Republicans, positive swings favour Democrats.</p>
+    ${range('environment','National swing (pp)',-12,12,.5)}
+    ${range('economy','Economy (−3 recession to +3 boom)',-3,3)}
+    ${range('approval','Presidential approval (%)',20,80)}
+    <div class="uf-row">${range('turnout','Turnout (%)',40,90,.1)}${lock('turnout')}</div>
+    ${range('others','Third parties (%)',0,30,.1)}
+    ${range('volatility','Random variation (%)',0,200,10)}
+    </details><details><summary>State trends and assumptions</summary>
+    ${range('midterm','2026 House vote weight (%)',0,100,5)}
+    ${range('rural','More rural states (pp)',-8,8,.5)}
+    ${range('suburban','Mixed and suburban states (pp)',-8,8,.5)}
+    ${range('city','Highly urban states (pp)',-8,8,.5)}
+    <p>Population estimate ${sim.population.toLocaleString('en-US')} from 2010–20 growth. State shifts use 2020–24 results, the national 2026 House vote and regional variation. Urban shares approximate the three groups. Higher approval and growth help the incumbent party.</p>
+    <p>Ratings are fictional. Home states and regions get a bonus. Running mates have 30% of a nominee’s effect. Zero variation removes random vote shifts.</p></details>
+    <p>Recalculate keeps these tickets, turnout and the same random draw. New draw randomises unlocked choices. Both replace election edits. Undo restores them.</p>
+    <div class="uf-actions"><button class="ws-btn" data-only>Keep votes, update tickets</button>
+    <button class="ws-btn" data-calc>Recalculate</button><button class="ws-btn ws-primary" data-roll>New draw</button></div></div>`);
+  function refresh(i) {
+    const field = F.fields[i], a = o['nom'+i], m = 'mate'+i;
+    while (field[a][1] === field[o[m]][1]) o[m] = (o[m]+1)%field.length;
+    const select = b.querySelector('[data-pick="'+m+'"]');
+    [...select.options].forEach((opt,j) => opt.disabled = field[j][1] === field[a][1]);
+    select.value = o[m];
+    b.querySelector('[data-ratings="'+i+'"]').innerHTML = [a,o[m]].map(j =>
+      `<b>${esc(field[j][0])}</b>` + ['Ideology (R −10 to D +10)','Popularity','Campaigning','Regional appeal','Urban appeal'].map((label,k) =>
+        `<label class="uf-range">${label} <output>${o.ratings[i][j][k]}</output><input type="range" min="${k ? -5 : -10}" max="${k ? 5 : 10}" value="${o.ratings[i][j][k]}" data-rating="${i}-${j}-${k}"></label>`).join('')).join('');
+  }
+  refresh(0); refresh(1);
+  b.oninput = e => {
+    const t = e.target, {param, rating} = t.dataset;
+    if (!param && !rating) return;
+    t.parentNode.querySelector('output').textContent = t.value;
+    if (rating) { const [i,j,k] = rating.split('-'); o.ratings[i][j][k] = +t.value; }
+    else o[param] = +t.value;
+    if (param === 'turnout') b.querySelector('[data-lock="turnout"]').checked = true;
+  };
+  b.onchange = e => {
+    const t = e.target, key = t.dataset.pick;
+    if (!key) return;
+    o[key] = +t.value;
+    b.querySelector('[data-lock="'+key+'"]').checked = true;
+    refresh(+key.slice(-1));
+  };
+  b.onclick = e => {
+    const button = e.target.closest('button'); if (!button) return;
+    b.querySelectorAll('[data-lock]').forEach(t => o.locks[t.dataset.lock] = t.checked);
+    o.effects = b.querySelector('[data-effects]').checked;
+    u.closeLayer();
+    u.commit(p => {
+      if (button.hasAttribute('data-only')) {
+        F.fields.forEach((field,i) => {
+          const c = p.data.candidates.find(c => c.id === 'c'+(i+1));
+          if (!c) return;
+          for (const k of ['role','mateRole','mateHome','mateVarious','matePty']) delete c[k];
+          Object.assign(c, F.nominate(i,o['nom'+i],o['mate'+i]));
+        });
+        p.data.ticketSettings = o;
+        return;
+      }
+      const same = button.hasAttribute('data-calc');
+      const draw = F.generate(same ? sim.seed : undefined, same ? {...o,locks:{nom0:true,nom1:true,mate0:true,mate1:true,turnout:true}} : o);
+      draw.ticketSettings = {...draw.simulation.options, locks:o.locks};
+      replaceDraw(p,draw);
+    });
+  };
+}
+function scenarioLibrary() {
+  const u = ui(), d = u.page().data, list = d.saved2028 || [];
+  const result = x => {
+    const T = WS.usMap.tally(mapView(x));
+    return x.candidates.map(c => `<div>${esc(U.text(c.name))} · <b>${T.ev[c.id] || 0} EV</b> · ${esc(c.pct || '0')}%</div>`).join('');
+  };
+  const b = u.modal('2028 scenarios', `<div class="uf-panel"><b>Current election</b>${result(d)}
+    <button class="ws-btn ws-primary" data-save>Save a copy</button>
+    ${list.map(({name,data},i) => `<fieldset data-index="${i}"><legend>${esc(name)}</legend>${result(data)}
+      ${['Load','Duplicate','Rename','Delete'].map(x => `<button class="ws-btn" data-task="${x}">${x}</button>`).join('')}</fieldset>`).join('')}
+    <p>Loading replaces your current edits. Saved copies stay in this profile. Undo restores the previous election.</p></div>`);
+  b.onclick = async e => {
+    const button = e.target.closest('button'); if (!button) return;
+    const task = button.dataset.task, index = +button.closest('fieldset')?.dataset.index, item = list[index];
+    let name;
+    if (task === 'Delete') {
+      if (!await u.confirmBox('Delete scenario', 'Delete this saved copy?', 'Delete')) return scenarioLibrary();
+    } else if (task !== 'Load') {
+      name = (await u.promptBox('Scenario name','Name this election',item ? item.name + (task === 'Duplicate' ? ' copy' : '') : 'Scenario ' + (list.length+1)))?.trim();
+      if (!name) return scenarioLibrary();
+    }
+    u.closeLayer();
+    u.commit(p => {
+      const saved = p.data.saved2028 ||= [];
+      if (task === 'Load') return replaceDraw(p,U.clone(item.data));
+      if (task === 'Rename') saved[index].name = name;
+      else if (task === 'Delete') saved.splice(index,1);
+      else {
+        const {archive,grid,saved2028,...snapshot} = item?.data || p.data;
+        saved.push({name,data:U.clone(snapshot)});
+      }
+    });
+    if (task !== 'Load') scenarioLibrary();
+  };
+}
 document.addEventListener('click', e => {
-  if (!e.target.closest('[data-redraw]')) return;
-  ui().commit(p => {
-    const {archive, grid} = p.data;
-    p.data = Object.assign(WS_US.future.generate(), {archive, grid});
-  });
+  if (e.target.closest('[data-model]')) modelPanel();
+  if (e.target.closest('[data-library]')) scenarioLibrary();
 });
 function infoboxHTML(page, ctx) {
   const d = page.data;
@@ -348,9 +457,13 @@ function infoboxHTML(page, ctx) {
   const gs = []; for (let k = 0; k < order.length; k += 2) gs.push(order.slice(k, k + 2));
   const yearPick = `<div class="usyear ws-edit-only"><div class="usy-cell usy-year usy-yearnav">${(() => { const Y = YEARS(), i = Y.indexOf(curYear(d)); return `<button type="button" class="usy-arr" data-usyear-step="${esc(Y[i - 1] || '')}" aria-label="${Y[i - 1] ? 'Previous election, ' + esc(Y[i - 1]) : 'No earlier election'}"${Y[i - 1] ? '' : ' disabled'}>${WS.icon ? WS.icon('chevL') : '‹'}</button><label class="usy-ylab">${WS.icon ? WS.icon('calendar') : ''}<span class="usy-l">Year&nbsp;</span>${esc(curYear(d))} <span class="usy-caret">${WS.icon ? WS.icon('chevD') : ''}</span><select data-usyear aria-label="Election year">${Y.map(l => `<option value="${esc(l)}"${l === curYear(d) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label><button type="button" class="usy-arr" data-usyear-step="${esc(Y[i + 1] || '')}" aria-label="${Y[i + 1] ? 'Next election, ' + esc(Y[i + 1]) : 'No later election'}"${Y[i + 1] ? '' : ' disabled'}>${WS.icon ? WS.icon('chevR') : '›'}</button>`; })()}</div><button type="button" class="usy-cell" data-usopts aria-label="Infobox options">${WS.icon ? WS.icon('settings') : ''}<span class="usy-l">Infobox options</span><span class="usy-s">Options</span></button><button type="button" class="usy-cell${WS.usSwing && WS.usSwing.active(d) ? ' usy-on' : ''}" data-usscen aria-label="Scenario and swing${WS.usSwing && WS.usSwing.active(d) ? ' (scenario active)' : ''}">${WS.icon ? WS.icon('chart') : ''}<span class="usy-l">Scenario &amp; swing</span><span class="usy-s">Scenario</span>${WS.usSwing && WS.usSwing.active(d) ? '<span class="usy-dot" title="Scenario active: numbers differ from the real result"></span>' : ''}</button></div>`;
   let h = `<div class="ws-qf"><div class="seatbox">${yearPick}${simulationControls(d)}<table class="wpib wpib-us" data-export="infobox"><caption>${H.e('data.title', d.title || page.title)}</caption><tbody>`;
-  h += `<tr><td colspan="2" class="wsub wflagrow"><img class="wflagtop" src="assets/img/us/flag.png" alt="" width="23" height="12"><hr></td></tr>`;
+  h += `<tr><td colspan="2" class="wsub wflagrow"><img class="wflagtop" src="assets/img/us/flag.png" alt="" width="50" height="26"><hr></td></tr>`;
   h += `<tr><td colspan="2" class="wsub"><div class="wnav"><div>←&nbsp;${H.e('data.prev', d.prev, {ph:'prev'})}</div><div><b>${H.e('data.date', d.date, {ph:'date'})}</b></div><div>${H.e('data.next', d.next || '', {ph:'next'})}&nbsp;→</div></div></td></tr>`;
   h += `<tr><th colspan="2" class="whdr"><hr>${H.auto('data.membersOv', `${T.total} members of the Electoral College`, d.membersOv, d.membersOv ? U.safeHTML(d.membersOv) : `${T.total} members of the ${wl('Electoral College', 'United_States_Electoral_College')}`)}<br>${H.auto('data.neededOv', `${T.needed} electoral votes needed to win`, d.neededOv)}</th></tr>`;
+  if (d.simulation && d.polls === '' && !d.simulation.options && !d.simulation.pollsMigrated) {
+    d.polls = WS_US.L('Opinion&nbsp;polls','Nationwide_opinion_polling_for_the_2028_United_States_presidential_election');
+    d.simulation.pollsMigrated = true;
+  }
   if (d.polls || S_EDIT()) h += `<tr><td colspan="2" class="wfull">${H.e('data.polls', d.polls || '', {ph:'Opinion polls link'})}</td></tr>`;
   h += `<tr><th class="wlab">Turnout</th><td class="wdat">${H.e('data.turnout', d.turnout, {fmt:'pct', html:d.turnout ? esc(String(d.turnout).replace(/%$/, '')) + '%' : '', ph:'–'})}${d.turnoutSwing ? ` (${TRI(U.num(d.turnoutSwing) >= 0)} ${H.e('data.turnoutSwing', d.turnoutSwing, {fmt:'int', html:Math.abs(U.num(d.turnoutSwing)).toFixed(1)})} ${wl('pp', 'Percentage_point')})` : `<span class="ws-edit-only"> ${H.e('data.turnoutSwing', '', {ph:'± pp'})}</span>`}${TUNE('turn', 'Adjust turnout and third parties')}</td></tr>`;
   h += `<tr class="ws-edit-only"><th class="wlab"><i style="font-weight:normal">Total votes</i></th><td class="wdat">${H.e('data.totalVotes', d.totalVotes || '', {fmt:'int', ph:'all votes cast, for auto %'})}</td></tr>`;
@@ -373,6 +486,35 @@ function infoboxHTML(page, ctx) {
 const GENERAL = 'United States presidential elections';
 const usgOpen = new Set();
 const stripEdit = h => h.replace(/\s(?:data-(?!ref\b|ratio\b|usst\b|usdist\b|tint\b)[\w-]+|contenteditable|tabindex)="[^"]*"/g, '');
+// Match wrapped rows across the elections on each line of the comparison grid.
+let compareFrame;
+function scheduleComparison() {
+  if (compareFrame || typeof requestAnimationFrame !== 'function') return;
+  compareFrame = requestAnimationFrame(() => {
+    compareFrame = null;
+    for (const grid of document.querySelectorAll('.usg-multi')) {
+      const groups = new Map();
+      const columns = Number(grid.style.getPropertyValue('--n')) || 1;
+      grid.querySelectorAll('.wpib-us').forEach((box, i) => {
+        const seen = new Map();
+        for (const row of box.querySelectorAll('tr')) {
+          const label = row.cells[0]?.tagName === 'TH' ? row.cells[0].textContent.trim() : '';
+          if (!label || label.length > 20 || row.closest('.wpib-us') !== box) continue;
+          const n = seen.get(label) || 0;
+          seen.set(label,n+1);
+          const key = Math.floor(i/columns) + ':' + label + ':' + n;
+          if (!groups.has(key)) groups.set(key,[]);
+          row.style.height = '';
+          groups.get(key).push(row);
+        }
+      });
+      const heights = [...groups.values()].filter(rows => rows.length > 1)
+        .map(rows => [rows, Math.max(...rows.map(r => r.getBoundingClientRect().height))]);
+      for (const [rows,h] of heights) if (h) rows.forEach(r => r.style.height = h + 'px');
+    }
+  });
+}
+window.addEventListener?.('resize', scheduleComparison);
 function presRender(page, ctx) {
   const d = page.data;
   if (d.title == null) d.title = /presidential election$/.test(page.title || '') ? page.title : WS_US.electionTitle(curYear(d));
@@ -389,6 +531,7 @@ function presRender(page, ctx) {
       inner = inner.replace(/<div class="usg-res-wrap">([\s\S]*)<\/div>$/, (m, x) => drop(j, x)); }
     out += `<div class="usg-cell ${j === g.at ? 'on' : 'ro'}" data-usgcell="${j}">${bar(j)}${inner}</div>`;
   });
+  if (n > 1) scheduleComparison();
   return out + '</div>';
 }
 WS.usGrid = (act, j, side) => {
@@ -428,7 +571,7 @@ const TUNE = (key, label) => `<button type="button" class="us-tune ws-edit-only"
 function pctCell(d, c, cp) {
   const tot = U.num(d.totalVotes), v = U.num(c.votes);
   const auto = tot && v != null ? (v / tot * 100).toFixed(1) : '';
-  const shown = c.pct || auto;
+  const shown = d.simulation && !d.simulation.options && auto && Math.abs(+c.pct - +auto) < .051 ? auto : c.pct || auto;
   return H.e(cp + '.pct', c.pct || '', {fmt:'pct', html:shown ? esc(String(shown).replace(/%$/, '')) + '%' : '', ph:auto ? auto + '%' : '–'});
 }
 function presWikitext(page, ctx) {
@@ -484,7 +627,7 @@ async function faithless(k, anchor) {
 document.addEventListener('click', e => {
   if (!document.body.classList.contains('ws-editing') || !WS.ui) return;
   const r = e.target.closest('.wpib-us [data-usmap-reset]');
-  if (r) { e.preventDefault(); const u = ui(); const yr = curYear(u.page().data); u.commit(p => { const R = WS_US.buildElection(yr, p.data.simulation?.seed); p.data.map.states = R.map.states; (p.data.candidates || []).forEach(c => { const r = R.candidates.find(x => x.id === c.id); if (r) { c.votes = r.votes; c.pct = r.pct; } }); ['totalVotes', 'turnout', 'turnoutSwing'].forEach(k => { p.data[k] = R[k]; }); delete p.data.sw; }); u.toast(`Map reset to the ${yr} result — Undo to restore`); return; }
+  if (r) { e.preventDefault(); const u = ui(); const yr = curYear(u.page().data); u.commit(p => { const R = WS_US.buildElection(yr, p.data.simulation); p.data.map.states = R.map.states; (p.data.candidates || []).forEach(c => { const r = R.candidates.find(x => x.id === c.id); if (r) { c.votes = r.votes; c.pct = r.pct; } }); ['totalVotes', 'turnout', 'turnoutSwing'].forEach(k => { p.data[k] = R[k]; }); delete p.data.sw; }); u.toast(`Map reset to the ${yr} result — Undo to restore`); return; }
   // a state tapped on another election in the grid: make that election the one being edited, then open the state there
   const roCell = e.target.closest('.usg-cell.ro'), roHit = roCell && (e.target.closest('.usmap [data-usdist]') || e.target.closest('.usmap [data-usst]'));
   if (roHit) { e.preventDefault(); const dk = roHit.dataset.usdist, sk = roHit.dataset.usst, sx = window.scrollY; WS.usGrid('focus', roCell.dataset.usgcell);
