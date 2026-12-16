@@ -718,3 +718,19 @@ test('2028 lean adjusts both axes slightly without contaminating 2024 or unadjus
   d.simulation.options.midterm = 0;
   assert.equal(JSON.stringify(us.leanDetail(d)),before);
 });
+
+test('2028 lean colours follow party ideology regardless of ticket order', () => {
+  const ctx = vm.createContext({window:{}, console});
+  for (const f of ['us-data','us-elections','us-2028','us-thirds','us-lean-data'])
+    vm.runInContext(read('assets/wiki-studio/' + f + '.js'),ctx);
+  const us = ctx.window.WS_US, d = us.buildElection('2028', 42);
+  const score = c => us.ideoScalar(d, us.candIdeo(d,c));
+  for (const candidates of [d.candidates, [...d.candidates].reverse()]) {
+    const [left,right] = candidates.slice().sort((a,b) => score(a)-score(b));
+    assert.equal(left.pty.party, 'dem');
+    assert.equal(right.pty.party, 'rep');
+    assert.ok(score(left) < 0 && score(right) > 0);
+  }
+  d.ideo = {c1:{e:-1,s:-1}};
+  assert.equal(score(d.candidates[0]), -1);
+});

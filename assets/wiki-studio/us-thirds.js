@@ -60,7 +60,9 @@ const asIdeo = v => v == null ? null : typeof v === 'object' ? {e:+v.e || 0, s:+
 const pkey = c => (c && c.pty && c.pty.party) || (c && c.party) || '';
 function defIdeo(label, c) {
   const k = pkey(c), n = sn(c && c.name), fit = ((US.candFit || {})[label] || {})[n]; if (fit) return {e:fit[0], s:fit[1]};
-  const L = LD()[label];
+  // Without 2028 congressional scores both nominees tied at zero, so the
+  // colour scale followed ballot order. Use the same party baseline as the lean model.
+  const L = LD()[label] || (label === '2028' && LD()['2024']);
   if (yr(label) === 1824 && L) { const p = L.p[n === 'jackson' ? '555' : n === 'adams' ? '22' : '']; if (p) return {e:p[0], s:p[1]}; }
   const ep = (era(yr(label)) || {}).party; if (ep && ep[k]) return {e:ep[k][0], s:ep[k][1]};
   const code = CODE(k, label); if (L && code && L.p[code]) return {e:L.p[code][0], s:L.p[code][1]};
