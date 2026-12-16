@@ -541,3 +541,59 @@ test('United States: ideological lean 1900–2024 agrees with independent eviden
   Object.entries(US.thirds).forEach(([y, L]) => { const d = US.buildElection(y); L.forEach(t => d.candidates.forEach(c => {
     const same = Object.keys(t.v).filter(k => num((d.map.states[k] && d.map.states[k].votes || {})[c.id]) === t.v[k]).length; assert.ok(same < Math.max(1, Object.keys(t.v).length / 2), y + ' ' + (t.n || t.p)); })); });
 });
+
+function scenarioContext() {
+  const num = v => v == null || v === '' ? null : Number(String(v).replace(/,/g, ''));
+  const w = {WS:{util:{num, text:String, esc:String, clone:structuredClone}}, document:{addEventListener(){}}};
+  w.window = w;
+  const ctx = vm.createContext(w);
+  for (const file of ['us-data','us-elections','us-2028','us-map','us-swing'])
+    vm.runInContext(read('assets/wiki-studio/' + file + '.js'), ctx);
+  return w;
+}
+
+test('2028 draws reproduce state, district and national results across tickets', () => {
+  const {WS_US:us, WS} = scenarioContext();
+  const pairs = new Set(), num = WS.util.num;
+  for (let seed = 0; seed < 256; seed++) {
+    const d = us.buildElection('2028', seed);
+    pairs.add(d.candidates.map(c => c.name).join('/'));
+    assert.equal(JSON.stringify(d), JSON.stringify(us.buildElection('2028', seed)));
+    const states = Object.values(d.map.states);
+    assert.equal(states.length, 51);
+    assert.equal(states.reduce((a,s) => a + num(s.total), 0), num(d.totalVotes));
+    assert.equal(states.reduce((a,s) => a + s.pop, 0), d.simulation.population);
+    assert.equal(WS.usMap.tally(d).total, 538);
+    for (const c of d.candidates) {
+      assert.notEqual(c.name, c.mate);
+      assert.equal(states.reduce((a,s) => a + num(s.votes[c.id]), 0), num(c.votes));
+      for (const s of states.filter(s => s.dist))
+        assert.equal(s.dist.reduce((a,x) => a + num(x.votes[c.id]), 0), num(s.votes[c.id]));
+    }
+    for (const s of states) assert.equal(s.w, +s.votes.c2 > +s.votes.c1 ? 'c2' : 'c1');
+  }
+  assert.equal(pairs.size, 36);
+});
+
+test('1952 others reaches zero after a candidate releases votes', () => {
+  const {WS_US:us, WS} = scenarioContext(), d = us.buildElection('1952');
+  WS.beforeMutate({type:'uspres', data:d});
+  d.sw.cand = WS.usSolveCand(d, 'c1', 46);
+  WS.usSwing.derive(d);
+  d.sw.third = WS.usSolveThird(d, 0);
+  WS.usSwing.derive(d);
+  assert.equal(d.candidates.reduce((a,c) => a + WS.util.num(c.votes), 0), WS.util.num(d.totalVotes));
+});
+
+test('minor candidate crosses ballot access without a national vote jump', () => {
+  const {WS_US:us, WS} = scenarioContext(), d = us.buildElection('2024');
+  d.candidates.push({id:'minor', votes:'10000', pct:'0.01'});
+  d.map.states.CA.votes.minor = '10000';
+  WS.beforeMutate({type:'uspres', data:d});
+  for (const target of [4.9, 5, 5.1, 4.9]) {
+    d.sw.cand = WS.usSolveCand(d, 'minor', target);
+    WS.usSwing.derive(d);
+    assert.ok(Math.abs(+d.candidates[2].pct - target) < .02);
+    assert.equal('minor' in d.map.states.TX.votes, target >= 5);
+  }
+});

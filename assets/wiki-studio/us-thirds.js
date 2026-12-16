@@ -214,7 +214,7 @@ US._leanCore = {components, fuse, smooth, fullModel, bucket, isLandslide, presLe
 const LC = {}, DC = {};
 US.leanReset = () => { [RAW, CMP, LC, DC, LSL].forEach(o => Object.keys(o).forEach(k => delete o[k])); FULL = null; };
 function compute(d) {
-  const label = curYear(d), o = ovr(d), adj = d.leanAdj !== false, key = label + '|' + JSON.stringify(o) + '|' + adj + '|' + !!d.leanPop; if (LC[key] !== undefined) return key;
+  const label = d.simulation ? '2024' : curYear(d), o = ovr(d), adj = d.leanAdj !== false, key = label + '|' + JSON.stringify(o) + '|' + adj + '|' + !!d.leanPop; if (LC[key] !== undefined) return key;
   const w = W(label), M = MODEL(), kc = M.k || 1, out = {}, det = {};
   if (!adj) {   // the presidential vote alone, no model
     const P = presLean(label, o, false); if (!P) { LC[key] = null; DC[key] = null; return key; }

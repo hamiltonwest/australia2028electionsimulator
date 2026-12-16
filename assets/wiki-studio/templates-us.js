@@ -257,6 +257,43 @@ document.addEventListener('change', e => {
   ui().commit(p => { const c = p.data.contingent, rows = c.ballots[bi].rows; rows.forEach((q, k) => { q.win = k === ri; });
     if (ri >= 0 && c.office === 'President') { const nm = U.text(rows[ri].name), cand = (p.data.candidates || []).find(z => U.text(z.name) === nm); if (cand) p.data.winner = cand.id; } if (ri >= 0) c.winner = U.text(rows[ri].name); });
 });
+function simulationControls(d) {
+  if (!d.simulation || FORCE_READ) return '';
+  const {population, swing} = d.simulation;
+  const selectors = WS_US.future.fields.map((field, i) => {
+    const c = d.candidates.find(x => x.id === 'c' + (i + 1));
+    const party = i ? 'Democratic' : 'Republican';
+    if (!c || PTY(c).party !== (i ? 'dem' : 'rep')) return '';
+    return `<label>${party} nominee<select class="ws-in" data-ticket="${i}">
+      <option disabled selected>Choose nominee</option>${field.map(([name], j) =>
+        `<option value="${j}"${name === c.name ? ' selected' : ''}>${esc(name)}</option>`).join('')}</select></label>`;
+  }).join('');
+  return `<div class="ws-edit-only us-future">
+    <strong>2028 simulation</strong><button type="button" class="ws-mini" data-redraw>New simulation</button>
+    ${selectors}
+    <details><summary>How this result was generated</summary>
+    Estimated population ${population.toLocaleString('en-US')} from 2010–20 state growth.
+    The model moves 2024 presidential shares a quarter of the way toward the national 2026 House two-party vote, then varies turnout and national and state swings.
+    Initial national shift toward Democrats ${swing > 0 ? '+' : ''}${swing} pp.
+    Changing a nominee updates the ticket and keeps the vote. Use Scenario to adjust results.
+    New simulation replaces this election, including edits. Undo restores it.</details></div>`;
+}
+document.addEventListener('change', e => {
+  const select = e.target.closest('[data-ticket]');
+  if (!select) return;
+  const i = +select.dataset.ticket, j = +select.value;
+  ui().commit(p => {
+    const c = p.data.candidates.find(x => x.id === 'c' + (i + 1));
+    Object.assign(c, WS_US.future.nominate(i, j, (j + 1) % WS_US.future.fields[i].length));
+  });
+});
+document.addEventListener('click', e => {
+  if (!e.target.closest('[data-redraw]')) return;
+  ui().commit(p => {
+    const {archive, grid} = p.data;
+    p.data = Object.assign(WS_US.future.generate(), {archive, grid});
+  });
+});
 function infoboxHTML(page, ctx) {
   const d = page.data;
   (d.candidates || []).forEach(toPty);
@@ -310,7 +347,7 @@ function infoboxHTML(page, ctx) {
   };
   const gs = []; for (let k = 0; k < order.length; k += 2) gs.push(order.slice(k, k + 2));
   const yearPick = `<div class="usyear ws-edit-only"><div class="usy-cell usy-year usy-yearnav">${(() => { const Y = YEARS(), i = Y.indexOf(curYear(d)); return `<button type="button" class="usy-arr" data-usyear-step="${esc(Y[i - 1] || '')}" aria-label="${Y[i - 1] ? 'Previous election, ' + esc(Y[i - 1]) : 'No earlier election'}"${Y[i - 1] ? '' : ' disabled'}>${WS.icon ? WS.icon('chevL') : '‹'}</button><label class="usy-ylab">${WS.icon ? WS.icon('calendar') : ''}<span class="usy-l">Year&nbsp;</span>${esc(curYear(d))} <span class="usy-caret">${WS.icon ? WS.icon('chevD') : ''}</span><select data-usyear aria-label="Election year">${Y.map(l => `<option value="${esc(l)}"${l === curYear(d) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label><button type="button" class="usy-arr" data-usyear-step="${esc(Y[i + 1] || '')}" aria-label="${Y[i + 1] ? 'Next election, ' + esc(Y[i + 1]) : 'No later election'}"${Y[i + 1] ? '' : ' disabled'}>${WS.icon ? WS.icon('chevR') : '›'}</button>`; })()}</div><button type="button" class="usy-cell" data-usopts aria-label="Infobox options">${WS.icon ? WS.icon('settings') : ''}<span class="usy-l">Infobox options</span><span class="usy-s">Options</span></button><button type="button" class="usy-cell${WS.usSwing && WS.usSwing.active(d) ? ' usy-on' : ''}" data-usscen aria-label="Scenario and swing${WS.usSwing && WS.usSwing.active(d) ? ' (scenario active)' : ''}">${WS.icon ? WS.icon('chart') : ''}<span class="usy-l">Scenario &amp; swing</span><span class="usy-s">Scenario</span>${WS.usSwing && WS.usSwing.active(d) ? '<span class="usy-dot" title="Scenario active: numbers differ from the real result"></span>' : ''}</button></div>`;
-  let h = `<div class="ws-qf"><div class="seatbox">${yearPick}<table class="wpib wpib-us" data-export="infobox"><caption>${H.e('data.title', d.title || page.title)}</caption><tbody>`;
+  let h = `<div class="ws-qf"><div class="seatbox">${yearPick}${simulationControls(d)}<table class="wpib wpib-us" data-export="infobox"><caption>${H.e('data.title', d.title || page.title)}</caption><tbody>`;
   h += `<tr><td colspan="2" class="wsub wflagrow"><img class="wflagtop" src="assets/img/us/flag.png" alt="" width="23" height="12"><hr></td></tr>`;
   h += `<tr><td colspan="2" class="wsub"><div class="wnav"><div>←&nbsp;${H.e('data.prev', d.prev, {ph:'prev'})}</div><div><b>${H.e('data.date', d.date, {ph:'date'})}</b></div><div>${H.e('data.next', d.next || '', {ph:'next'})}&nbsp;→</div></div></td></tr>`;
   h += `<tr><th colspan="2" class="whdr"><hr>${H.auto('data.membersOv', `${T.total} members of the Electoral College`, d.membersOv, d.membersOv ? U.safeHTML(d.membersOv) : `${T.total} members of the ${wl('Electoral College', 'United_States_Electoral_College')}`)}<br>${H.auto('data.neededOv', `${T.needed} electoral votes needed to win`, d.neededOv)}</th></tr>`;
@@ -322,7 +359,7 @@ function infoboxHTML(page, ctx) {
   h += `<tr class="ws-edit-only"><td colspan="2" class="wfull"><div class="us-addrow">${H.add('data.candidates', 'uscand', 'Candidate')}${TPA.length ? `<button type="button" class="ws-add" data-us-addreal aria-haspopup="menu">+ Real candidate (${TPA.length})</button>` : ''}</div></td></tr>`;
   if (d.map.visible !== false) {
     const paint = WS.usMap.paint || '';
-    h += `<tr class="ws-edit-only"><td colspan="2" class="wfull"><div class="usmap-tools"><label>Tap a state: <select data-usmap-paint><option value=""${paint ? '' : ' selected'}>Open its menu</option>${cs.map(c => `<option value="${esc(c.id)}"${paint === c.id ? ' selected' : ''}>Give to ${esc(WS.usMap.surname(c))}</option>`).join('')}<option value="-"${paint === '-' ? ' selected' : ''}>Mark undecided</option></select></label> <button type="button" class="ws-mini" data-usmap-reset>Reset to real result</button> <button type="button" class="ws-mini" data-toggle="data.map.visible">Hide map</button></div></td></tr>`;
+    h += `<tr class="ws-edit-only"><td colspan="2" class="wfull"><div class="usmap-tools"><label>Tap a state: <select data-usmap-paint><option value=""${paint ? '' : ' selected'}>Open its menu</option>${cs.map(c => `<option value="${esc(c.id)}"${paint === c.id ? ' selected' : ''}>Give to ${esc(WS.usMap.surname(c))}</option>`).join('')}<option value="-"${paint === '-' ? ' selected' : ''}>Mark undecided</option></select></label> <button type="button" class="ws-mini" data-usmap-reset>Reset to original result</button> <button type="button" class="ws-mini" data-toggle="data.map.visible">Hide map</button></div></td></tr>`;
     h += `<tr><td colspan="2" class="wfull usmap-cell"><hr><div class="usmap-wrap" style="--usz:${WS.usMap.zoom || 1}">${WS.usMap.svg(ctx, mapView(d), {flips:WS.usMap.showFlips ? new Set(flipsOf(d).keys()) : null, lean:leanView(ctx, d)})}</div>${WS_US.leanData ? mapViewPicker() : ''}<div class="usmap-cap">${leanView(ctx, d) ? esc(leanView(ctx, d).caption) : H.auto('data.mapCapOv', capAuto(ctx, d, T), d.mapCapOv, d.mapCapOv ? U.safeHTML(d.mapCapOv) : capAuto(ctx, d, T, 1))}</div></td></tr>`;
   } else h += `<tr class="ws-edit-only"><td colspan="2" class="wfull"><button type="button" class="ws-add" data-toggle="data.map.visible">+ Show Electoral College map</button></td></tr>`;
   const b = d.before || {}, a = d.after || {}, w = win >= 0 ? cs[win] : top != null && cs[top] && T.ev[cs[top].id] >= T.needed ? cs[top] : null;
@@ -447,7 +484,7 @@ async function faithless(k, anchor) {
 document.addEventListener('click', e => {
   if (!document.body.classList.contains('ws-editing') || !WS.ui) return;
   const r = e.target.closest('.wpib-us [data-usmap-reset]');
-  if (r) { e.preventDefault(); const u = ui(); const yr = curYear(u.page().data); u.commit(p => { const R = WS_US.buildElection(yr); p.data.map.states = R.map.states; (p.data.candidates || []).forEach(c => { const r = R.candidates.find(x => x.id === c.id); if (r) { c.votes = r.votes; c.pct = r.pct; } }); ['totalVotes', 'turnout', 'turnoutSwing'].forEach(k => { p.data[k] = R[k]; }); delete p.data.sw; }); u.toast(`Map reset to the ${yr} result — Undo to restore`); return; }
+  if (r) { e.preventDefault(); const u = ui(); const yr = curYear(u.page().data); u.commit(p => { const R = WS_US.buildElection(yr, p.data.simulation?.seed); p.data.map.states = R.map.states; (p.data.candidates || []).forEach(c => { const r = R.candidates.find(x => x.id === c.id); if (r) { c.votes = r.votes; c.pct = r.pct; } }); ['totalVotes', 'turnout', 'turnoutSwing'].forEach(k => { p.data[k] = R[k]; }); delete p.data.sw; }); u.toast(`Map reset to the ${yr} result — Undo to restore`); return; }
   // a state tapped on another election in the grid: make that election the one being edited, then open the state there
   const roCell = e.target.closest('.usg-cell.ro'), roHit = roCell && (e.target.closest('.usmap [data-usdist]') || e.target.closest('.usmap [data-usst]'));
   if (roHit) { e.preventDefault(); const dk = roHit.dataset.usdist, sk = roHit.dataset.usst, sx = window.scrollY; WS.usGrid('focus', roCell.dataset.usgcell);
@@ -486,7 +523,7 @@ document.addEventListener('click', e => { if (e.target.closest('[data-usopts]'))
 
 
 /* ---------------- every election: year picker, results by state, Wikipedia import ---------------- */
-const YEARS = () => WS_US.electionLabels || ['2024'];
+const YEARS = () => (WS_US.electionLabels || ['2024']).concat(WS_US.future ? ['2028'] : []);
 const curYear = d => d.year || '2024';
 WS.usSwitchYear = label => {
   const u = ui();

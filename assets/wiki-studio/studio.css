@@ -1376,3 +1376,13 @@ body.ws-capture .ws-noexport{display:none!important}
   .ws-image-picker .ws-cx .ws-crop{position:sticky;top:0;z-index:3;height:clamp(160px,32dvh,300px);box-shadow:0 6px 10px -8px rgba(0,0,0,.45)}
   .ws-cx-foot{position:static}
 }
+
+.us-future {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center;
+  gap:8px; margin:0 0 10px; padding:10px; border:1px solid #a2a9b1;
+  background:#f8f9fa; color:#202122; font-size:13px; line-height:1.45;
+}
+.us-future button { justify-self:end }
+.us-future select { display:block; width:100%; min-width:0; margin-top:4px; font-size:16px }
+.us-future details { grid-column:1/-1 }
+.us-future summary { color:#36c; cursor:pointer }
