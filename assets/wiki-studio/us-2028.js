@@ -44,8 +44,9 @@ const ratings = [
   [[-7,0,1,3,-3],[-5,1,1,2,1],[-3,0,0,1,2],[-8,-1,1,2,-1],[-4,1,0,2,1],[-6,1,1,3,-1]],
   [[8,-1,2,2,3],[5,1,1,3,0],[4,1,1,2,0],[2,1,0,3,-3],[5,0,2,1,2],[7,0,1,2,1]]
 ];
-const defaults = {environment:0, economy:0, approval:45, turnout:64.3, others:2,
-  volatility:100, midterm:25, rural:0, suburban:0, city:0, effects:true, ratings, locks:{}};
+// Dated starting values. GDP is the annualised quarterly growth rate.
+const defaults = {version:2, environment:0, economy:4.3, approval:37.9, turnout:64.3, others:1.9,
+  volatility:0, midterm:25, rural:0, suburban:0, city:0, effects:true, ratings, locks:{}};
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 function strength(i, j, key, options) {
   const home = fields[i][j][1], [ideology,popularity,campaign,regional,metro] = options.ratings[i][j];
@@ -67,14 +68,17 @@ function generate(seed = Math.floor(Math.random() * 4294967296), settings = {}) 
   // Null settings replay profiles created before the configurable generator.
   const legacy = settings === null;
   const o = JSON.parse(JSON.stringify({...defaults, ...settings}));
+  if (legacy) Object.assign(o,{economy:0,approval:45,volatility:100});
+  const previous = legacy || settings?.version === 1;
   const volatility = o.volatility / 100;
   const turnoutDraw = noise(), nationalDraw = noise();
-  const turnout = legacy || !o.locks.turnout ? +(64.3 + 4 * turnoutDraw * volatility).toFixed(1) : o.turnout;
+  const turnout = previous && !o.locks.turnout ? +(64.3 + 4 * turnoutDraw * volatility).toFixed(1) : o.turnout;
   o.turnout = turnout;
   // https://en.wikipedia.org/wiki/2026_United_States_House_of_Representatives_elections
   const house = 67260538 / (67260538 + 50318121), base = 75017613 / (75017613 + 77302580);
+  const economyEffect = previous ? .75 * o.economy : .35 * (o.economy - 2);
   const national = o.midterm / 100 * (house - base) + .055 * nationalDraw * volatility
-    + (o.environment - .75 * o.economy - .12 * (o.approval - 45)) / 100;
+    + (o.environment - economyEffect - .12 * (o.approval - 45)) / 100;
   const simulation = {seed, population:0, swing:+(national * 100).toFixed(2)};
   if (!legacy) simulation.options = o;
   Object.assign(d, {simulation, year:'2028', votesSeeded:3, title:US.electionTitle('2028'),
@@ -147,5 +151,5 @@ function generate(seed = Math.floor(Math.random() * 4294967296), settings = {}) 
 US.future = {generate, fields, nominate, defaults, person};
 const historical = US.buildElection;
 US.buildElection = (year, seed) => year !== '2028' ? historical(year) :
-  seed && typeof seed === 'object' ? generate(seed.seed, seed.options || null) : generate(seed);
+  seed && typeof seed === 'object' ? generate(seed.seed, seed.options ? {version:1, ...seed.options} : null) : generate(seed);
 })(window.WS_US);

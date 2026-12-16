@@ -272,6 +272,15 @@ function replaceDraw(p, draw) {
 function modelPanel() {
   const u = ui(), d = u.page().data, F = WS_US.future, sim = d.simulation;
   const o = U.clone(d.ticketSettings || sim.options || F.defaults);
+  if (!o.version) {
+    // Retain player adjustments from the earlier sliders, converting the old scale to GDP.
+    if (o.approval === 45) o.approval = F.defaults.approval;
+    o.economy = o.economy === 0 ? F.defaults.economy : +(2 + .75 * o.economy / .35).toFixed(1);
+    if (o.volatility === 100) o.volatility = 0;
+    if (!o.locks.turnout) o.turnout = F.defaults.turnout;
+    if (o.others === 2) o.others = F.defaults.others;
+    o.version = 2;
+  }
   const check = b => b ? ' checked' : '';
   const lock = k => `<label class="uf-lock"><input type="checkbox" data-lock="${k}"${check(o.locks[k])}> Lock</label>`;
   const tickets = F.fields.map((field,i) => {
@@ -291,13 +300,17 @@ function modelPanel() {
     <div class="uf-tickets">${tickets}</div>
     <label><input type="checkbox" data-effects${check(o.effects)}> Apply candidate strengths</label>
     <details open><summary>Election conditions</summary>
-    <p>Fixed until changed. Negative swings favour Republicans, positive swings favour Democrats.</p>
+    <p>Conditions stay fixed between draws. Negative swings favour Republicans, positive swings favour Democrats.</p>
+    <button class="ws-btn" data-baseline>Restore baseline</button>
+    <button class="ws-btn" data-randomise>Randomise conditions</button>
     ${range('environment','National swing (pp)',-12,12,.5)}
-    ${range('economy','Economy (−3 recession to +3 boom)',-3,3)}
-    ${range('approval','Presidential approval (%)',20,80)}
-    <div class="uf-row">${range('turnout','Turnout (%)',40,90,.1)}${lock('turnout')}</div>
+    ${range('economy','Real GDP growth (annualised %)',-10,10,.1)}
+    ${range('approval','Presidential approval (%)',20,80,.1)}
+    ${range('turnout','Turnout (%)',40,90,.1)}
     ${range('others','Third parties (%)',0,30,.1)}
     ${range('volatility','Random variation (%)',0,200,10)}
+    <p>Baseline from <a href="https://www.realclearpolling.com/polls/approval/donald-trump/approval-rating" target="_blank" rel="noopener">RealClearPolling</a> (37.9% approval, Nov 16–Dec 14, 2026) and
+    <a href="https://www.bea.gov/data/gdp/gross-domestic-product" target="_blank" rel="noopener">BEA</a> (4.3% growth, Q3 2026 second estimate). Turnout and third parties use 2024 results. Additional swing and variation start at zero.</p>
     </details><details><summary>State trends and assumptions</summary>
     ${range('midterm','2026 House vote weight (%)',0,100,5)}
     ${range('rural','More rural states (pp)',-8,8,.5)}
@@ -325,7 +338,7 @@ function modelPanel() {
     t.parentNode.querySelector('output').textContent = t.value;
     if (rating) { const [i,j,k] = rating.split('-'); o.ratings[i][j][k] = +t.value; }
     else o[param] = +t.value;
-    if (param === 'turnout') b.querySelector('[data-lock="turnout"]').checked = true;
+
   };
   b.onchange = e => {
     const t = e.target, key = t.dataset.pick;
@@ -336,6 +349,16 @@ function modelPanel() {
   };
   b.onclick = e => {
     const button = e.target.closest('button'); if (!button) return;
+    if (button.matches('[data-baseline],[data-randomise]')) {
+      const random = button.hasAttribute('data-randomise');
+      for (const k of ['environment','economy','approval','turnout','others','volatility']) {
+        const input = b.querySelector('[data-param="'+k+'"]');
+        const v = random ? +input.min + Math.random() * (input.max - input.min) : F.defaults[k];
+        input.value = Math.round(v / input.step) * input.step;
+        input.dispatchEvent(new Event('input',{bubbles:true}));
+      }
+      return;
+    }
     b.querySelectorAll('[data-lock]').forEach(t => o.locks[t.dataset.lock] = t.checked);
     o.effects = b.querySelector('[data-effects]').checked;
     u.closeLayer();
@@ -970,31 +993,40 @@ function partyAt(raw, year) {
   const before = parts.map(p => [p, rng(p)]).filter(([, r]) => r && r[0] <= y).sort((a, b) => b[1][0] - a[1][0])[0];
   return usPartyKey(before ? before[0] : parts.find(p => usPartyKey(p)) || parts[0]);
 }
-/* the line Wikipedia prints above a nominee: the most senior office held at the election, else "Former …" for the latest one left;
-   ordinals are kept only for presidents and vice presidents, as in Wikipedia's election infoboxes */
-const OFFRANK = [/^(\d+\w* )?President of the United States/i, /^(\d+\w* )?Vice President of the United States/i, /Secretary of State/i, /Governor of/i, /Senator/i, /Speaker of the/i, /Secretary of|Attorney General of the United States|Chief Justice/i, /Representative|House of Representatives/i, /Ambassador|Minister to|Envoy/i, /Mayor of/i];
-const officeTitle = o => { let t = U.text(o.t).replace(/\s+/g, ' ').trim(); const pres = /^(\d+\w* )?(Vice )?President of the United States/i.exec(t);
-  if (pres) return t.replace(/ of the United States$/i, '');
-  t = shortOffice(t.replace(/^\d+(st|nd|rd|th) /i, '') + (o.j && !stateIn(t) && /senator|representative|governor/i.test(t) ? ' from ' + U.text(o.j) : '')); return t; };
-function officeRole(prior, y) {
-  const rank = o => { const i = OFFRANK.findIndex(r => r.test(o.t)); return i < 0 ? 99 : i; }, by = (a, b) => rank(a) - rank(b) || b.st - a.st;
-  const held = prior.filter(o => !o.en || o.en >= y).sort(by); if (held[0] && rank(held[0]) < 99) return officeTitle(held[0]);
-  const left = prior.filter(o => o.en && o.en < y).sort((a, b) => b.en - a.en || rank(a) - rank(b)), top = left.filter(o => rank(o) < 99).sort(by)[0];
-  if (held[0]) return officeTitle(held[0]);
-  const pick = left[0] && rank(left[0]) < 99 ? left[0] : top || left[0]; if (!pick) return '';
-  const t = officeTitle(pick); return /^(\d+\w* )?(Vice )?President$/i.test(t) ? t : 'Former ' + t;
+// A dated roster entry can still supply a title when Wikipedia is unavailable.
+function rosterRole(name, year) {
+  const k = nameKey(name), y = parseInt(year,10);
+  if (!k) return '';
+  for (const label of [...WS_US.electionLabels].reverse()) {
+    if (parseInt(label,10) > y) continue;
+    const rows = WS_US.roles?.[label] || [], people = WS_US.elections[label]?.cands || [];
+    for (let i = 0; i < people.length; i++) {
+      for (const j of [0,1]) {
+        const title = rows[i]?.[j];
+        if (!title || nameKey(people[i][2*j]) !== k) continue;
+        if (+label === y || /^Former /i.test(title)) return title;
+        if (/Governor|Senator|Representative|Secretary|Mayor|Ambassador|Attorney General|Speaker/i.test(title)) return title + ' (' + label + ')';
+      }
+    }
+  }
+  return '';
 }
-const shortOffice = t => U.text(t).replace(/^United States (Ambassador|Secretary|Attorney)/i, 'U.S. $1').replace(/^United States Senator/i, 'U.S. Senator').replace(/^Member of the United States House of Representatives/i, 'U.S. Representative').replace(/^Member of the U\.S\. House of Representatives/i, 'U.S. Representative').replace(/\s+/g, ' ').trim();
 WS.usPerson = async (title, year) => {
-  const ib = WS.wt.infobox(await WS.wiki.wikitext(title)); if (!ib) return {};
+  const src = await WS.wiki.wikitext(title);
+  // Some sitting officials have a scheduled departure recorded as a date-only comment.
+  const dated = src.replace(/(\|\s*term[_ ]end\d*\s*=\s*)<!--\s*([A-Za-z]+ \d{1,2}, 20\d\d)\s*-->/gi,'$1$2');
+  const ib = WS.wt.infobox(dated.replace(/<!--[\s\S]*?-->/g,''));
+  if (!ib) return {};
   const P = ib.params, y = parseInt(year, 10) || 9999, out = {};
   out.party = partyAt(P.party, y);
-  const offs = [], yr = v => parseInt((WS.wt.clean(v || '').match(/\b(1[789]\d\d|20\d\d)\b/) || [])[0], 10) || null;
-  ['', ...Array.from({length:12}, (_, i) => String(i + 1))].forEach(n => { const o = P['office' + n] || (n === '' ? P.office : ''); if (!o) return; const en = P['term_end' + n];
-    offs.push({t:WS.wt.clean(o), st:yr(P['term_start' + n]), en:en && !/present|incumbent/i.test(WS.wt.clean(en)) ? yr(en) : null, j:WS.wt.clean(P['state' + n] || P['jurisdiction' + n] || P['constituency' + n] || P['district' + n] || '')}); });
-  const prior = offs.filter(o => o.st && o.st < y).sort((a, b) => b.st - a.st);
-  out.role = officeRole(prior, y);
-  for (const o of prior.concat(offs)) { const k = stateIn(o.t) || stateIn(o.j); if (k) { out.code = k; break; } }
+  const {role,rows:prior} = WS.usOffices(P,y);
+  out.role = role;
+  if (!role && !Object.keys(P).some(k => /^term[ _]?start/.test(k))) {
+    const occupation = U.text(WS.wt.clean(P.occupation || P.profession || '').split(/<br>|;|,/)[0]).trim();
+    if (occupation && occupation.length < 65 && !/^politician$/i.test(occupation))
+      out.role = occupation[0].toUpperCase() + occupation.slice(1);
+  }
+  for (const o of prior) { const k = stateIn(o.t) || stateIn(o.j); if (k) { out.code = k; break; } }
   if (!out.code) out.code = stateIn(WS.wt.clean(P.state || '')) || stateIn(WS.wt.clean(P.residence || '')) || stateIn(WS.wt.clean(P.birth_place || ''));
   if (out.code) out.home = (WS_US.states[out.code] || {}).name || '';
   const by = (WS.wt.clean(P.birth_date || '').match(/\b(1[6789]\d\d|20\d\d)\b/) || [])[0], dy = (WS.wt.clean(P.death_date || '').match(/\b(1[6789]\d\d|20\d\d)\b/) || [])[0];
@@ -1056,7 +1088,7 @@ WS.usSwap = (path, anchor) => {
     if (known) p0 = {...p0, ...known};
     else if (!p0.party || !p0.home || !prevOffice(p0.name, yr)) { u.toast('Looking up ' + p0.name + '…'); try { const L = await WS.usPerson(p0.title || p0.name, yr); p0 = Object.assign({}, p0, {party:p0.party || L.party, home:p0.home || L.home, role:L.role}); } catch (x) {} }
     u.commit(pp => {
-      const t = U.get(pp, cp), link = (p0.title || p0.name).replace(/ /g, '_'), role = prevOffice(p0.name, yr) || p0.role || ' ';
+      const t = U.get(pp, cp), link = (p0.title || p0.name).replace(/ /g, '_'), role = prevOffice(p0.name, yr) || p0.role || rosterRole(p0.name, yr) || ' ';
       if (mate) {
         t.mate = p0.name; t.mateLink = link; t.mateRole = role; t.mateHome = p0.home || ' ';
         if (p0.party) t.matePty = {party:p0.party, color:''};
@@ -1087,6 +1119,8 @@ WS.usCandMenu = (path, anchor) => {
   const u = ui(), pg = u.page(), {arr, idx} = (p => { const k = p.lastIndexOf('.'); return {arr:p.slice(0, k), idx:+p.slice(k + 1)}; })(path);
   const a = U.get(pg, arr) || [], c = a[idx];
   const acts = [['Party & colour…', () => u.partyPicker(path + '.pty', anchor)], ['Map colour…', () => u.partyPicker(path, anchor, {headerOnly:true, key:'mapColor'})]];
+  for (const mate of [false,true]) if (mate ? c.mate && !c.mateVarious : c.name)
+    acts.push(['@reset Refresh ' + (mate ? 'running mate' : 'nominee') + ' role', () => autoRole(pg.id, c.id, mate, true)]);
   if (c.mapColor) acts.push(['@reset Party map colour', () => u.setPath(path + '.mapColor', undefined)]);
   if (c.evOv) acts.push(['@reset Electoral votes from the map', () => u.setPath(path + '.evOv', '')]);
   if (c.carriedOv) acts.push(['@reset States carried from the map', () => u.setPath(path + '.carriedOv', '')]);
@@ -1106,17 +1140,22 @@ WS.usCandMenu = (path, anchor) => {
 const PLACEHOLDER = /^(new candidate|candidate|running mate|.*\bnominee)$/i;
 const realSeedFor = (d, i, mate) => { const e = (WS_US.elections || {})[curYear(d)], row = e && (e.cands || [])[i]; return row ? nameKey(row[mate ? 2 : 0]) : ''; };
 const ROLE_PENDING = new Set();
-async function autoRole(pageId, cid, mate) {
-  const u = ui(), key = pageId + cid + (mate ? 'm' : ''); if (ROLE_PENDING.has(key)) return; ROLE_PENDING.add(key);
+async function autoRole(pageId, cid, mate, refresh = false) {
+  const current = ui().page()?.data;
+  if (!current) return;
+  const slot = current.candidates?.find(x => x.id === cid);
+  const u = ui(), key = JSON.stringify([pageId,curYear(current),cid,mate,mate ? slot?.mate : slot?.name]); if (ROLE_PENDING.has(key)) return; ROLE_PENDING.add(key);
   try {
     const pg0 = u.page(); if (!pg0 || pg0.id !== pageId) return;
     const c0 = (pg0.data.candidates || []).find(c => c.id === cid); if (!c0) return;
     const name = U.text(mate ? c0.mate : c0.name).trim(), yr = curYear(pg0.data); if (!name || PLACEHOLDER.test(name)) return;
+    const oldTitle = mate ? c0.mateRole : c0.role;
     const known = futurePerson(yr, name);
     let role = known?.role || prevOffice(name, yr), L = known || {};
-    if (!role) { u.toast('Looking up ' + name + '…'); const lk = U.text((mate ? c0.mateLink : c0.link) || '').replace(/_/g, ' '); try { L = await WS.usPerson(lk && nameKey(lk.replace(/\s*\(.*\)$/, '')) === nameKey(name) ? lk : name, yr); } catch (e) {} role = L.role || ''; }
-    const pg = u.page(); if (!pg || pg.id !== pageId) return;
-    const c = (pg.data.candidates || []).find(x => x.id === cid); if (!c || U.text(mate ? c.mate : c.name).trim() !== name) return;   // renamed again meanwhile
+    if (!role) { u.toast('Looking up ' + name + '…'); const lk = U.text((mate ? c0.mateLink : c0.link) || '').replace(/_/g, ' '); try { L = await WS.usPerson(lk && nameKey(lk.replace(/\s*\(.*\)$/, '')) === nameKey(name) ? lk : name, yr); } catch (e) {} role = L.role || rosterRole(name, yr); }
+    if (!role && refresh) return u.toast('No verified role found. Existing title kept.');
+    const pg = u.page(); if (!pg || pg.id !== pageId || curYear(pg.data) !== yr) return;
+    const c = (pg.data.candidates || []).find(x => x.id === cid); if (!c || (mate ? c.mateRole : c.role) !== oldTitle || U.text(mate ? c.mate : c.name).trim() !== name) return;   // renamed again meanwhile
     u.commit(p => { const t = (p.data.candidates || []).find(x => x.id === cid); if (!t) return;
       const lk = U.text((mate ? t.mateLink : t.link) || '').replace(/_/g, ' ').replace(/\s*\(.*\)$/, ''); if (lk && nameKey(lk) !== nameKey(name)) { if (mate) t.mateLink = name.replace(/ /g, '_'); else t.link = name.replace(/ /g, '_'); }
       if (mate) { t.mateRole = role || ' '; if (L.home && !U.text(t.mateHome || '').trim()) t.mateHome = L.home; }

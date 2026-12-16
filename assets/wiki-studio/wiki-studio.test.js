@@ -643,3 +643,35 @@ test('2028 automatic roles and home states follow both members of every ticket',
   assert.equal(F.person('J.D. Vance').role,'50th Vice President');
   assert.equal(F.person('Custom nominee'),null);
 });
+
+test('2028 conditions stay fixed across seeds, including custom turnout', () => {
+  const {generate} = scenarioContext().WS_US.future;
+  for (const seed of [0,10,250]) {
+    const o = generate(seed).simulation.options;
+    assert.equal(o.approval,37.9);
+    assert.equal(o.economy,4.3);
+    assert.equal(o.turnout,64.3);
+    assert.equal(o.others,1.9);
+    assert.equal(o.environment,0);
+    assert.equal(o.volatility,0);
+    const custom = generate(seed,{approval:56.6,volatility:140,turnout:67.2});
+    assert.equal(custom.turnout,'67.2');
+    assert.equal(custom.simulation.options.approval,56.6);
+  }
+});
+
+test('US office lookup reads House, Senate and numbered offices as of election day', () => {
+  const w = {}; w.window = w;
+  const ctx = vm.createContext(w);
+  for (const file of ['studio-core','us-offices']) vm.runInContext(read('assets/wiki-studio/' + file + '.js'),ctx);
+  w.WS.util.text = s => s;
+  const role = p => w.WS.usOffices(p,2028).role;
+  assert.equal(role({state:'[[New York (state)|New York]]',district:'{{ushr|NY|14}}',term_start:'2019'}),'U.S. Representative from New York');
+  assert.equal(role({'jr/sr':'United States Senator',state:'Utah',term_start:'2019',term_end:'2025',
+    order1:'70th Governor of Massachusetts',term_start1:'2003',term_end1:'2007'}),'Former U.S. Senator from Utah');
+  assert.equal(role({office:'University Chancellor',term_start:'2020',office14:'67th United States Secretary of State',
+    term_start14:'2009',term_end14:'2013'}),'Former U.S. Secretary of State');
+  assert.equal(role({office:'Governor of Maine',term_start:'{{start date|2028|1|1}}',term_end:'November 6, 2028'}),'Former Governor of Maine');
+  assert.equal(role({office:'Governor of Maine',term_start:'November 8, 2028'}),'');
+  assert.equal(role({office:'Governor of Maine',term_end:'2022'}),'Former Governor of Maine');
+});
