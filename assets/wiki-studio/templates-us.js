@@ -78,17 +78,10 @@ function presIndex() {
   return PRESIDX;
 }
 const prevOffice = (name, year) => { presIndex(); const k = nameKey(name), y = parseInt(year, 10), p = PRESIDX.get(k), v = VPIDX.get(k); if (p && p.y < y) return ordinal(p.no) + ' President'; if (v && v.y <= y) return ordinal(v.no) + ' Vice President'; return ''; };
+const futurePerson = (year, name) => year === '2028' && WS_US.future?.person(U.text(name || ''));
 function roleSeed(d, c, field) {
-  if (d.simulation && WS_US.future) {
-    const name = U.text(field === 'role' ? c.name : c.mate);
-    const entry = WS_US.future.fields.flat().find(x => x[0] === name);
-    if (entry) {
-      const home = WS_US.states[entry[1]].name;
-      if (field === 'mateHome') return home;
-      return ({'JD Vance':'50th Vice President', 'Marco Rubio':'Secretary of State',
-        'Nikki Haley':'U.S. Ambassador to the UN', 'Pete Buttigieg':'Transportation Secretary'})[name] || 'Governor of ' + home;
-    }
-  }
+  const person = futurePerson(curYear(d), field === 'role' ? c.name : c.mate);
+  if (person) return field === 'mateHome' ? person.home : person.role;
   const row = (((window.WS_US && WS_US.roles) || {})[curYear(d)] || [])[(parseInt(String(c.id).replace(/^c/, ''), 10) || 0) - 1];
   const v = row && row[field === 'role' ? 0 : field === 'mateRole' ? 1 : 2];
   // the stored line belongs to the real nominee in that slot: a different person typed or swapped in gets their own
@@ -406,6 +399,14 @@ document.addEventListener('click', e => {
 function infoboxHTML(page, ctx) {
   const d = page.data;
   (d.candidates || []).forEach(toPty);
+  // Older automatic lookups stored a single space when the request failed.
+  if (d.simulation && !d.simulation.officesReady) {
+    for (const c of d.candidates || []) {
+      if (c.role === ' ' && futurePerson('2028',c.name)) delete c.role;
+      if (c.mateRole === ' ' && futurePerson('2028',c.mate)) delete c.mateRole;
+    }
+    d.simulation.officesReady = true;
+  }
   d.map = d.map || {visible:true, states:{}, faithless:{}};
   if ((d.votesSeeded || 0) < 3) { const y = d.year || '2024', B = y === '2024' ? WS_US.e2024 : WS_US.buildElection(y);
     if (B) { const seed = B.map.states;
@@ -1051,7 +1052,9 @@ WS.usSwap = (path, anchor) => {
   q.addEventListener('input', run); run(); setTimeout(() => { q.focus(); q.select(); }, 30);
   const apply = async (p0) => {
     u.closeLayer();
-    if (!p0.party || !p0.home || !prevOffice(p0.name, yr)) { u.toast('Looking up ' + p0.name + '…'); try { const L = await WS.usPerson(p0.title || p0.name, yr); p0 = Object.assign({}, p0, {party:p0.party || L.party, home:p0.home || L.home, role:L.role}); } catch (x) {} }
+    const known = futurePerson(yr, p0.name);
+    if (known) p0 = {...p0, ...known};
+    else if (!p0.party || !p0.home || !prevOffice(p0.name, yr)) { u.toast('Looking up ' + p0.name + '…'); try { const L = await WS.usPerson(p0.title || p0.name, yr); p0 = Object.assign({}, p0, {party:p0.party || L.party, home:p0.home || L.home, role:L.role}); } catch (x) {} }
     u.commit(pp => {
       const t = U.get(pp, cp), link = (p0.title || p0.name).replace(/ /g, '_'), role = prevOffice(p0.name, yr) || p0.role || ' ';
       if (mate) {
@@ -1109,7 +1112,8 @@ async function autoRole(pageId, cid, mate) {
     const pg0 = u.page(); if (!pg0 || pg0.id !== pageId) return;
     const c0 = (pg0.data.candidates || []).find(c => c.id === cid); if (!c0) return;
     const name = U.text(mate ? c0.mate : c0.name).trim(), yr = curYear(pg0.data); if (!name || PLACEHOLDER.test(name)) return;
-    let role = prevOffice(name, yr), L = {};
+    const known = futurePerson(yr, name);
+    let role = known?.role || prevOffice(name, yr), L = known || {};
     if (!role) { u.toast('Looking up ' + name + '…'); const lk = U.text((mate ? c0.mateLink : c0.link) || '').replace(/_/g, ' '); try { L = await WS.usPerson(lk && nameKey(lk.replace(/\s*\(.*\)$/, '')) === nameKey(name) ? lk : name, yr); } catch (e) {} role = L.role || ''; }
     const pg = u.page(); if (!pg || pg.id !== pageId) return;
     const c = (pg.data.candidates || []).find(x => x.id === cid); if (!c || U.text(mate ? c.mate : c.name).trim() !== name) return;   // renamed again meanwhile
@@ -1131,6 +1135,7 @@ const watchNames = () => {
     (pg.data.candidates || []).forEach((c, i) => { const w = was.get(c.id); if (!w) return;
       [[false, U.text(c.name || ''), w[1], c.role, w[3]], [true, U.text(c.mate || ''), w[2], c.mateRole, w[4]]].forEach(([mate, now, old, r, rOld]) => {
         if (!now.trim() || now === old || r !== rOld || PLACEHOLDER.test(now.trim())) return;   // a swap sets the role itself
+        if (!r && futurePerson(S0.year, now)) return; // local default follows the person, including redraws
         if (realSeedFor(pg.data, i, mate) === nameKey(now) && (r == null || r === '')) return;   // the real nominee is back: the stored line already fits
         setTimeout(() => autoRole(pg.id, c.id, mate), 0);
       }); });

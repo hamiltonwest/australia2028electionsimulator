@@ -5,6 +5,27 @@ const fields = [
   [['JD Vance','OH'], ['Marco Rubio','FL'], ['Nikki Haley','SC'], ['Ron DeSantis','FL'], ['Glenn Youngkin','VA'], ['Brian Kemp','GA']],
   [['Gavin Newsom','CA'], ['Gretchen Whitmer','MI'], ['Josh Shapiro','PA'], ['Andy Beshear','KY'], ['Pete Buttigieg','MI'], ['JB Pritzker','IL']]
 ];
+// Offices on the assumed November 2028 timeline, shared by both ticket positions.
+const offices = new Map([
+  ['JD Vance','50th Vice President'],
+  ['Marco Rubio','Secretary of State'],
+  ['Nikki Haley','Former U.S. Ambassador to the United Nations'],
+  ['Ron DeSantis','Former Governor of Florida'],
+  ['Glenn Youngkin','Former Governor of Virginia'],
+  ['Brian Kemp','Former Governor of Georgia'],
+  ['Gavin Newsom','Former Governor of California'],
+  ['Gretchen Whitmer','Former Governor of Michigan'],
+  ['Josh Shapiro','Governor of Pennsylvania'],
+  ['Andy Beshear','Former Governor of Kentucky'],
+  ['Pete Buttigieg','Former Secretary of Transportation'],
+  ['JB Pritzker','Governor of Illinois']
+]);
+function person(name) {
+  const key = String(name).replace(/\./g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const entry = fields.flat().find(([n]) => n.toLowerCase() === key);
+  if (!entry) return null;
+  return {role:offices.get(entry[0]), home:US.states[entry[1]].name};
+}
 const link = name => name.replace(/ /g, '_');
 function nominate(i, index, mateIndex) {
   const field = fields[i], [name, state] = field[index];
@@ -123,7 +144,7 @@ function generate(seed = Math.floor(Math.random() * 4294967296), settings = {}) 
   [red, blue].forEach((v, i) => Object.assign(d.candidates[i], {votes:v.toLocaleString('en-US'), pct:(100 * v / total).toFixed(legacy ? 2 : 1)}));
   return d;
 }
-US.future = {generate, fields, nominate, defaults};
+US.future = {generate, fields, nominate, defaults, person};
 const historical = US.buildElection;
 US.buildElection = (year, seed) => year !== '2028' ? historical(year) :
   seed && typeof seed === 'object' ? generate(seed.seed, seed.options || null) : generate(seed);

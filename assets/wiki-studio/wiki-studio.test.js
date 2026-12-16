@@ -622,3 +622,24 @@ test('2028 locked tickets, assumptions and saved baselines survive redraws', () 
     }
   }
 });
+
+test('2028 automatic roles and home states follow both members of every ticket', () => {
+  const F = scenarioContext().WS_US.future;
+  const offices = [
+    ['50th Vice President','Secretary of State','Former U.S. Ambassador to the United Nations',
+      'Former Governor of Florida','Former Governor of Virginia','Former Governor of Georgia'],
+    ['Former Governor of California','Former Governor of Michigan','Governor of Pennsylvania',
+      'Former Governor of Kentucky','Former Secretary of Transportation','Governor of Illinois']
+  ];
+  F.fields.forEach((field,i) => field.forEach(([name,state],j) => {
+    field.forEach(([mate,other],k) => {
+      if (state === other) return;
+      const ticket = F.nominate(i,j,k);
+      assert.equal(F.person(ticket.name).role, offices[i][j]);
+      assert.equal(F.person(ticket.mate).role, offices[i][k]);
+      assert.equal(F.person(ticket.mate).home, F.nominate(i,k,j).home);
+    });
+  }));
+  assert.equal(F.person('J.D. Vance').role,'50th Vice President');
+  assert.equal(F.person('Custom nominee'),null);
+});
