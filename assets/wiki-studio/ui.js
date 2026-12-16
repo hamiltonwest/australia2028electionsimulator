@@ -1211,6 +1211,21 @@ const tplUrl = ref => 'assets/img/bg-presidential/' + String(ref).slice(4).repla
 const bgMeta = ref => { if (!ref) return null; const m = S.profile && S.profile.bgMeta && S.profile.bgMeta[ref]; if (m) return m; try { return JSON.parse(localStorage.getItem('wsbg:' + ref) || 'null'); } catch (e) { return null; } };
 const setBgMeta = (ref, m) => { if (!S.profile || !ref) return; S.profile.bgMeta = Object.assign({}, S.profile.bgMeta, {[ref]:m}); markDirty(); };
 const pruneBgMeta = refs => { if (!S.profile || !S.profile.bgMeta) return; const used = JSON.stringify(S.profile.pages); let ch = false; refs.forEach(r => { if (r && S.profile.bgMeta[r] && !used.includes(r)) { delete S.profile.bgMeta[r]; ch = true; } try { localStorage.removeItem('wsbg:' + r); } catch (e) {} }); if (ch) markDirty(); };
+const needBgJs = () => WS.bgRemove ? Promise.resolve() : new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = (document.querySelector('script[src*="ui.js"]') || {src:''}).src.replace(/ui\.js(\?.*)?$/, 'bg-remove.js$1'); sc.onload = res; sc.onerror = () => rej(new Error('script')); document.head.appendChild(sc); });
+function commonsPicker(w, pick) {
+  let cmOff = 0;
+  const cmRun = async off => {
+    const g = $('[data-cmg]', w); g.innerHTML = '<span class="ws-note">Searching…</span>'; cmOff = off;
+    try { const r = await WS.wiki.commonsSearch($('[data-cmq]', w).value, 24, off); const pg = Math.floor(off / 24) + 1;
+      g.innerHTML = (r.length ? r.map(x => `<button type="button" data-u="${esc(x.big || x.thumb)}" data-file="${esc(x.title)}" title="${esc(x.title)}"><img src="${esc(x.thumb)}" crossorigin="anonymous" alt="" loading="lazy"></button>`).join('') : '<span class="ws-note">No results</span>')
+        + (r.length && (off > 0 || r.more) ? `<div class="ws-cmpager"><button type="button" class="ws-mini" data-cmprev${off > 0 ? '' : ' disabled'}>‹ Prev</button><span class="ws-note">Page ${pg}</span><button type="button" class="ws-mini" data-cmnext${r.more ? '' : ' disabled'}>Next ›</button></div>` : '');
+      g.scrollTop = 0; }
+    catch (x) { g.innerHTML = `<span class="ws-err">Commons search failed: ${esc(x.message)}</span>`; }
+  };
+  $('[data-cmf]', w).onsubmit = e => { e.preventDefault(); cmRun(0); };
+  $('[data-cmg]', w).addEventListener('click', e => { if (e.target.closest('[data-cmprev]')) { e.stopPropagation(); cmRun(Math.max(0, cmOff - 24)); } else if (e.target.closest('[data-cmnext]')) { e.stopPropagation(); cmRun(cmOff + 24); } }, true);
+  $('[data-cmg]', w).onclick = e => { const bt = e.target.closest('[data-u]'); if (bt) pick(bt.dataset.u, bt.dataset.file || bt.dataset.u); };
+}
 function imagePicker(path, ratio, q, shownRef, edgeColour) {
   const preset = ratio === 'flag' ? 'flag' : ratio === 'square' ? 'square' : ratio === 'free' ? 'free' : 'portrait';
   const current = U.get(S.page,path) ?? shownRef;
@@ -1340,18 +1355,7 @@ function imagePicker(path, ratio, q, shownRef, edgeColour) {
     disposeCrop?.();
   };
   $('[data-gggo]', w).onclick = () => window.open('https://www.google.com/search?tbm=isch&q=' + encodeURIComponent($('[data-ggq]', w).value), 'wsgoogle', 'width=1000,height=760');
-  let cmOff = 0;
-  const cmRun = async off => {
-    const g = $('[data-cmg]', w); g.innerHTML = '<span class="ws-note">Searching…</span>'; cmOff = off;
-    try { const r = await WS.wiki.commonsSearch($('[data-cmq]', w).value, 24, off); const pg = Math.floor(off / 24) + 1;
-      g.innerHTML = (r.length ? r.map(x => `<button type="button" data-u="${esc(x.big || x.thumb)}" data-file="${esc(x.title)}" title="${esc(x.title)}"><img src="${esc(x.thumb)}" crossorigin="anonymous" alt="" loading="lazy"></button>`).join('') : '<span class="ws-note">No results</span>')
-        + (r.length && (off > 0 || r.more) ? `<div class="ws-cmpager"><button type="button" class="ws-mini" data-cmprev${off > 0 ? '' : ' disabled'}>‹ Prev</button><span class="ws-note">Page ${pg}</span><button type="button" class="ws-mini" data-cmnext${r.more ? '' : ' disabled'}>Next ›</button></div>` : '');
-      g.scrollTop = 0; }
-    catch (x) { g.innerHTML = `<span class="ws-err">Commons search failed: ${esc(x.message)}</span>`; }
-  };
-  $('[data-cmf]', w).onsubmit = e => { e.preventDefault(); cmRun(0); };
-  $('[data-cmg]', w).addEventListener('click', e => { if (e.target.closest('[data-cmprev]')) { e.stopPropagation(); cmRun(Math.max(0, cmOff - 24)); } else if (e.target.closest('[data-cmnext]')) { e.stopPropagation(); cmRun(cmOff + 24); } }, true);
-  $('[data-cmg]', w).onclick = e => { const bt = e.target.closest('[data-u]'); if (bt) showCrop(bt.dataset.u, bt.dataset.file || bt.dataset.u); };
+  commonsPicker(w, showCrop);
   $('[data-back]', w).onclick = () => { setCropping(false); disposeCrop?.(); crop.hidden = true; $('.ws-tabs', w).hidden = false; $$('[data-tab]', w).find(x => x.classList.contains('sel')).click(); };
   $('[data-remove]', w).onclick = () => { setPath(path, ''); closeLayer(); };
 }
@@ -1484,7 +1488,7 @@ function cropper(root, src, preset, path, srcUrl, edgeColour, bgo) {
   B$('[data-bg-tintlab]').textContent = realCol(partyCol) ? 'Party colour' : 'Colour tint';
   const picOpts = () => ({blur:+B$('[data-bg-blur]').value, tint:+B$('[data-bg-tint]').value, colour:tintCol()});
   let rafC = 0; const later = () => { cancelAnimationFrame(rafC); rafC = requestAnimationFrame(recompose); };
-  const needBgJs = () => WS.bgRemove ? Promise.resolve() : new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = (document.querySelector('script[src*="ui.js"]') || {src:''}).src.replace(/ui\.js(\?.*)?$/, 'bg-remove.js$1'); sc.onload = res; sc.onerror = () => rej(new Error('script')); document.head.appendChild(sc); });
+
   const whyFailed = e => { const t = String(e && (e.name + ' ' + e.message + ' ' + (e.code || ''))); console.error('background remover', e);
     return /Security|taint/i.test(t) ? 'This site blocks editing its pictures. Save the image to your device and upload it here.'
       : /nowasm/.test(t) ? 'This browser cannot run the background remover. Update iOS or try another browser.'
@@ -1822,12 +1826,136 @@ function importTable(title, tb) {
 }
 
 /* =================== export (PNG / wikitext) =================== */
+async function squareDialog(scale) {
+  const slider = (id,label,min,max,value,unit='') => `<label class="ws-cx-row">${label}
+    <input type="range" data-opt="${id}" min="${min}" max="${max}" value="${value}">
+    <output data-unit="${unit}">${value}${unit}</output></label>`;
+  const b = modal('Square infobox', `<div class="ws-square">
+    <div class="sq-view"><canvas width="560" height="560" aria-label="Square export preview"></canvas>
+      <div role="status" class="ws-note">Preparing infobox…</div>
+      <div class="ws-row"><button class="ws-btn ws-primary" data-save-square="png" disabled>Save PNG</button>
+      <button class="ws-btn" data-save-square="pdf" disabled>Save PDF</button></div>
+      <div class="ws-err" role="alert"></div></div>
+    <div class="sq-tools">
+      <label>Background <select class="ws-in" data-kind>
+        <option value="colour">Solid colour</option><option value="party">Colour gradient</option>
+        <option value="mirror">Blurred infobox</option><option value="image">Picture</option>
+        <option value="grey">Grey gradient</option><option value="stage">Stage</option><option value="flag">Flag</option>
+      </select></label>
+      <div class="ws-row"><button type="button" class="ws-btn" data-upload>Upload picture</button>
+      <input hidden type="file" accept="image/*" data-picture>
+      <button type="button" class="ws-btn" data-commons>Commons</button></div>
+      <div data-search hidden><form class="ws-image-row" data-cmf><input type="search" class="ws-in" data-cmq required placeholder="Search Wikimedia Commons" aria-label="Search Wikimedia Commons"><button class="ws-btn">Search</button></form><div data-cmg class="ws-grid"></div></div>
+      <div data-credit class="ws-note"></div>
+      <label class="ws-cx-row" data-colour-row>Colour <input type="color" value="#ffffff" data-colour></label>
+      <div data-picture-tools hidden>
+        ${slider('blur','Blur',0,24,8)}
+        ${slider('tint','Colour tint',0,100,0,'%')}
+        ${slider('zoom','Zoom',100,300,100,'%')}
+        ${slider('horizontal','Horizontal',0,100,50,'%')}
+        ${slider('vertical','Vertical',0,100,50,'%')}
+      </div>
+      ${slider('glow','Glow',0,100,0,'%')}
+      <label class="ws-cx-row">Glow colour <input type="color" value="#3366cc" data-glow-colour></label>
+      <p class="ws-note">The entire infobox stays centred. Only the background is cropped. These settings apply to this export.</p>
+      <button class="ws-mini" data-return>Back to export</button>
+    </div></div>`);
+  b.closest('.ws-modal').classList.add('ws-square-dialog');
+  const get = s => $(s,b), preview = get('canvas'), kind = get('[data-kind]'), status = get('[role=status]');
+  const error = get('[role=alert]'), credit = get('[data-credit]'), search = get('[data-search]');
+  const buttons = $$('[data-save-square]',b);
+  let frame, name, image, pending = false, saving = false, raf, request = 0;
+  const options = () => {
+    const opts = {kind:kind.value, colour:get('[data-colour]').value, glowColour:get('[data-glow-colour]').value, image};
+    for (const input of $$('[data-opt]',b)) opts[input.dataset.opt] = +input.value;
+    opts.zoom /= 100;
+    return opts;
+  };
+  function update() {
+    const pic = kind.value === 'image', textured = pic || kind.value === 'mirror';
+    get('[data-picture-tools]').hidden = !textured;
+    get('[data-colour-row]').hidden = !textured && !['colour','party'].includes(kind.value);
+    credit.hidden = !pic;
+    buttons.forEach(btn => btn.disabled = !frame || pending || saving || (pic && !image));
+    if (!frame) return;
+    status.textContent = saving ? 'Saving…' : pending ? 'Loading picture…' : pic && !image ? 'Upload a picture or search Commons.' : frame.side + ' × ' + frame.side + ' px';
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      if (b.isConnected) WS.drawSquare(preview,frame,options());
+    });
+  }
+  b.oninput = e => {
+    if (e.target.matches('[data-opt]')) {
+      const out = e.target.nextElementSibling;
+      out.textContent = e.target.value + out.dataset.unit;
+    }
+    update();
+  };
+  kind.onchange = () => { search.hidden = true; update(); };
+  async function loadPicture(src,title) {
+    const id = ++request;
+    pending = true; error.textContent = ''; update();
+    try {
+      const img = new Image();
+      if (title) img.crossOrigin = 'anonymous';
+      img.src = src; await img.decode();
+      if (id !== request || !b.isConnected) return;
+      image = img; kind.value = 'image'; search.hidden = true;
+      credit.replaceChildren();
+      if (title) {
+        const link = el('a',{href:'https://commons.wikimedia.org/wiki/'+encodeURIComponent(title.replace(/ /g,'_')),target:'_blank',rel:'noopener'});
+        link.textContent = 'Source and licence · ' + title;
+        credit.appendChild(link);
+      }
+    } catch (e) {
+      if (id === request) error.textContent = 'Could not load that picture. Try another image or upload a copy.';
+    } finally {
+      if (!title) URL.revokeObjectURL(src);
+      if (id === request) { pending = false; update(); }
+    }
+  }
+  get('[data-upload]').onclick = () => get('[data-picture]').click();
+  get('[data-picture]').onchange = e => {
+    const file = e.target.files[0]; e.target.value = '';
+    if (file) loadPicture(URL.createObjectURL(file));
+  };
+  get('[data-commons]').onclick = () => { search.hidden = !search.hidden; if (!search.hidden) get('[data-cmq]').focus(); };
+  commonsPicker(b,loadPicture);
+  get('[data-return]').onclick = () => { exportDialog(); $('[data-scale]').value = scale; };
+  buttons.forEach(btn => btn.onclick = async () => {
+    const fmt = btn.dataset.saveSquare;
+    saving = true; error.textContent = ''; update();
+    try {
+      await WS.saveSquare(frame,options(),name.replace(/\.png$/, '_square.' + fmt),fmt === 'pdf');
+      if (b.isConnected) toast(fmt.toUpperCase() + ' saved');
+    } catch (e) { error.textContent = e.message; }
+    finally { saving = false; update(); }
+  });
+  b.closest('.ws-modal').onLayerClose = () => {
+    request++; cancelAnimationFrame(raf);
+    if (frame) frame.c.width = 0;
+    image = null;
+  };
+  try {
+    await needBgJs();
+    if (!b.isConnected) return;
+    ({frame,name} = await capture('infobox','square',scale));
+    if (!b.isConnected) { frame.c.width = 0; return; }
+    preview.width = preview.height = Math.min(560,frame.side);
+    update();
+  } catch (e) { status.textContent = ''; error.textContent = 'Preview unavailable. ' + e.message; }
+}
 function exportDialog() {
   const hasIB = !!$('#ws-article [data-export="infobox"]'), hasT = !!$('#ws-article [data-export="table"]');
   const w = el('div');
   w.innerHTML = `<p><b>Image / PDF</b> <span class="ws-note">(taken from Read mode, so it matches exactly)</span></p><div class="ws-row"><label>Resolution <select class="ws-in" data-scale><option value="2">2× standard</option><option value="3">3× high</option><option value="4">4× print</option></select></label></div><div class="ws-row"><b style="min-width:42px">PNG</b><button type="button" class="ws-btn ws-primary" data-png="infobox" ${hasIB ? '' : 'disabled'}>Infobox only</button><button type="button" class="ws-btn ws-primary" data-png="table" ${hasT ? '' : 'disabled'}>Table only</button><button type="button" class="ws-btn ws-primary" data-png="page">Full page</button></div><div class="ws-row"><b style="min-width:42px">PDF</b><button type="button" class="ws-btn" data-pdf="infobox" ${hasIB ? '' : 'disabled'}>Infobox only</button><button type="button" class="ws-btn" data-pdf="table" ${hasT ? '' : 'disabled'}>Table only</button><button type="button" class="ws-btn" data-pdf="page">Full page</button></div><div class="ws-err" data-perr></div>
   <p style="margin-top:16px"><b>MediaWiki wikitext</b></p><textarea class="ws-pre" readonly data-wt></textarea><div class="ws-row"><button type="button" class="ws-btn" data-copy>Copy wikitext</button></div>
   <p style="margin-top:16px"><b>Profile</b></p><div class="ws-row"><button type="button" class="ws-btn" data-pjson>Export profile (.json)</button></div>`;
+  if (hasIB) {
+    const square = el('button',{type:'button',class:'ws-btn','data-square':''},'Square infobox…');
+    $('[data-scale]',w).closest('.ws-row').appendChild(square);
+    square.onclick = () => squareDialog(+$('[data-scale]',w).value);
+  }
   modal('Export', w);
   let wt = ''; try { wt = mod().wikitext(S.page, ctx()); } catch (e) { wt = '<!-- wikitext export failed: ' + e.message + ' -->'; }
   $('[data-wt]', w).value = wt;
@@ -1836,7 +1964,8 @@ function exportDialog() {
   $$('[data-png],[data-pdf]', w).forEach(b => b.onclick = async () => { const label = b.textContent; b.disabled = true; b.textContent = 'Rendering…'; try { await capture(b.dataset.png || b.dataset.pdf, b.dataset.pdf ? 'pdf' : 'png', +$('[data-scale]', w).value || 2); closeLayer(); } catch (e) { $('[data-perr]', w).textContent = e.message; b.disabled = false; b.textContent = label; } });
 }
 async function capture(kind, fmt = 'png', scale = 2) {
-  const prevMode = S.mode; closeLayer();
+  const prevMode = S.mode;
+  if (fmt !== 'square') closeLayer();
   setMode('read'); document.body.classList.add('ws-capture'); renderAll();
   await new Promise(r => setTimeout(r, 60));
   await Promise.all($$('#ws-main img').map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 4000); })));
@@ -1848,6 +1977,7 @@ async function capture(kind, fmt = 'png', scale = 2) {
   } else target = $(`#ws-article [data-export="${kind}"]`);
   const name = (U.text(S.page.title) || 'wikipedia').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') + (kind === 'page' ? '' : '_' + kind) + (S.page.type === 'uspres' && WS.usMap && WS.usMap.leanView ? '_' + ({v:'Ideological_lean', E:'Economic_lean', S:'Social_lean', dv:'Change_in_lean'}[WS.usMap.leanView] || 'lean') : '') + '.png';
   try {
+    if (fmt === 'square') return {frame:await WS.prepareSquare(target, scale), name};
     if (fmt === 'pdf') { await WS.exportPDF(target, name.replace(/\.png$/, '.pdf'), scale); toast('PDF saved'); }
     else { await WS.exportPNG(target, name, scale); toast(WS.lastExportScale < scale - .01 ? `PNG saved at ${WS.lastExportScale.toFixed(1)}× (the largest your browser allows for this size)` : 'PNG saved'); }
   }

@@ -734,3 +734,17 @@ test('2028 lean colours follow party ideology regardless of ticket order', () =>
   d.ideo = {c1:{e:-1,s:-1}};
   assert.equal(score(d.candidates[0]), -1);
 });
+
+test('square export centres the complete infobox over the background without stretching it', () => {
+  const WS = {bgRemove:{paintBg:() => calls.push('background')}}, calls = [];
+  vm.runInNewContext(read('assets/wiki-studio/export.js'),{window:{WS}});
+  const ctx = {fillRect(){},save(){},restore(){},drawImage(src,...coords){calls.push(coords);}};
+  for (const [width,height,side,expected] of [
+    [720,2100,2100,[690,0,720,2100]], [720,2100,560,[184,0,192,560]],
+    [1200,800,1200,[0,200,1200,800]], [720,720,720,[0,0,720,720]]
+  ]) {
+    calls.length = 0;
+    WS.drawSquare({width:side,getContext:()=>ctx},{c:{width,height}},{kind:'colour',colour:'#ffffff'});
+    assert.deepEqual(calls,['background',expected]);
+  }
+});

@@ -102,6 +102,54 @@ async function compose(el, scale) {
   if (keep < c.height) { const t = document.createElement('canvas'); t.width = c.width; t.height = keep; t.getContext('2d').drawImage(c, 0, 0); return {c:t, w, h:keep / s, s}; }
   return {c, w, h, s};
 }
+// Use one read-mode capture for preview and download. Keep square canvases
+// inside the 16 megapixel limit on older iOS Safari versions.
+WS.prepareSquare = async (target, scale) => {
+  const rect = target.getBoundingClientRect();
+  const frame = await compose(target, Math.min(scale, 4096 / Math.max(rect.width, rect.height)));
+  const side = Math.max(frame.c.width,frame.c.height);
+  return {...frame, side:Math.min(4096,side), s:frame.s * Math.min(1,4096/side)};
+};
+WS.drawSquare = (canvas, frame, options) => {
+  const size = canvas.width, x = canvas.getContext('2d'), source = frame.c;
+  const {kind, colour, blur, tint, image, zoom, horizontal, vertical, glow, glowColour} = options;
+  x.fillStyle = '#fff'; x.fillRect(0,0,size,size);
+  x.imageSmoothingQuality = 'high';
+  const photo = kind === 'mirror' ? source : kind === 'image' ? image : null;
+  if (photo) {
+    const n = blur ? Math.min(size,768) : size;
+    const layer = document.createElement('canvas');
+    layer.width = layer.height = n;
+    const ctx = layer.getContext('2d');
+    const crop = Math.min(photo.width,photo.height) / zoom;
+    ctx.drawImage(photo,(photo.width-crop)*horizontal/100,(photo.height-crop)*vertical/100,crop,crop,0,0,n,n);
+    if (blur || tint) {
+      const softened = document.createElement('canvas');
+      softened.width = softened.height = n;
+      WS.bgRemove.paintBg(softened.getContext('2d'), n,n,{bg:{kind:'image', img:layer, blur, tint, colour}});
+      x.drawImage(softened,0,0,size,size);
+      softened.width = 0;
+    } else x.drawImage(layer,0,0,size,size);
+    layer.width = 0;
+  } else WS.bgRemove.paintBg(x,size,size,{bg:{kind,colour}});
+  const ratio = size / Math.max(source.width,source.height);
+  const width = Math.round(source.width*ratio), height = Math.round(source.height*ratio);
+  x.save();
+  if (glow) { x.shadowBlur = size * glow / 1000; x.shadowColor = glowColour; }
+  x.drawImage(source,Math.floor((size-width)/2),Math.floor((size-height)/2),width,height);
+  x.restore();
+};
+WS.saveSquare = async (frame,options,name,pdf) => {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = frame.side;
+  try {
+    WS.drawSquare(canvas,frame,options);
+    if (pdf) return await savePDF({c:canvas,w:frame.side/frame.s,h:frame.side/frame.s,s:frame.s},name,true);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve,'image/png'));
+    if (!blob) throw new Error('Could not create this image. Try a lower resolution.');
+    save(blob,name);
+  } finally { canvas.width = 0; }
+};
 WS.exportPNG = async function(el, filename, scale = 2) {
   const {c, s} = await compose(el, scale); WS.lastExportScale = s;
   const blob = await new Promise(res => c.toBlob(res, 'image/png'));
@@ -121,11 +169,19 @@ WS.exportPNG_old = async function(el, filename, scale = 2) {
 
 /* PDF without a library: the picture is cut into pages and each page is stored as a JPEG. */
 WS.exportPDF = async function(el, filename, scale = 2) {
-  const {c:full, w, h, s} = await compose(el, Math.max(.5, Math.min(scale, 3))), PAGE = Math.max(400, Math.min(h, Math.round(w * 1.414)));
+  return savePDF(await compose(el, Math.max(.5, Math.min(scale, 3))),filename);
+};
+async function savePDF({c:full,w,h,s},filename,square = false) {
+  const PAGE = square ? h : Math.max(400, Math.min(h, Math.round(w * 1.414)));
   const pages = [];
   for (let y = 0; y < h; y += PAGE) {
-    const ph = Math.min(PAGE, h - y), [c, x] = canvasFor(w, ph, s);
-    x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(full, 0, Math.round(y * s), full.width, Math.round(ph * s), 0, 0, c.width, c.height);
+    const ph = Math.min(PAGE, h - y);
+    let c = full;
+    if (!square) {
+      const [page, x] = canvasFor(w, ph, s);
+      c = page;
+      x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(full, 0, Math.round(y * s), full.width, Math.round(ph * s), 0, 0, c.width, c.height);
+    }
     const jpg = atob(c.toDataURL('image/jpeg', .92).split(',')[1]); const bytes = new Uint8Array(jpg.length); for (let i = 0; i < jpg.length; i++) bytes[i] = jpg.charCodeAt(i);
     pages.push({bytes, pw: c.width, ph: c.height, w, h: ph});
   }
