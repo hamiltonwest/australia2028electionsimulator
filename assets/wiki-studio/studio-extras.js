@@ -19,6 +19,10 @@ const baseAll = WS.parties.all.bind(WS.parties);
 WS.parties.all = function (profile) {
   const out = baseAll(profile), sh = WS.sharedParties[profile.country] || {}, mine = profile.customParties || {};
   Object.keys(sh).forEach(k => { if (!mine[k]) out[k] = Object.assign({}, out[k] || {}, sh[k]); });
+  /* a recoloured built-in party drops its built-in map shade and colour word, so the map and caption follow the new colour */
+  const base = (WS.countries[profile.country].data() || {}).parties || {};
+  Object.keys(out).forEach(k => { const o = out[k], b = base[k]; if (!o || !b || !b.mapColor || String(o.color || '').toLowerCase() === String(b.color || '').toLowerCase()) return;
+    if (o.mapColor === b.mapColor || o.colorName === b.colorName) { const c = Object.assign({}, o); if (c.mapColor === b.mapColor) delete c.mapColor; if (c.colorName === b.colorName) delete c.colorName; out[k] = c; } });
   return out;
 };
 const saveShared = () => LS.set(SP_KEY, WS.sharedParties);
