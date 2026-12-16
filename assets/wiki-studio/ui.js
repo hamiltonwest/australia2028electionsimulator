@@ -1224,7 +1224,7 @@ function commonsPicker(w, pick) {
   };
   $('[data-cmf]', w).onsubmit = e => { e.preventDefault(); cmRun(0); };
   $('[data-cmg]', w).addEventListener('click', e => { if (e.target.closest('[data-cmprev]')) { e.stopPropagation(); cmRun(Math.max(0, cmOff - 24)); } else if (e.target.closest('[data-cmnext]')) { e.stopPropagation(); cmRun(cmOff + 24); } }, true);
-  $('[data-cmg]', w).onclick = e => { const bt = e.target.closest('[data-u]'); if (bt) pick(bt.dataset.u, bt.dataset.file || bt.dataset.u); };
+  $('[data-cmg]', w).onclick = e => { const bt = e.target.closest('[data-u]'); if (bt) pick(bt.dataset.u, bt.dataset.file || bt.dataset.u, bt); };
 }
 function imagePicker(path, ratio, q, shownRef, edgeColour) {
   const preset = ratio === 'flag' ? 'flag' : ratio === 'square' ? 'square' : ratio === 'free' ? 'free' : 'portrait';
@@ -1355,7 +1355,7 @@ function imagePicker(path, ratio, q, shownRef, edgeColour) {
     disposeCrop?.();
   };
   $('[data-gggo]', w).onclick = () => window.open('https://www.google.com/search?tbm=isch&q=' + encodeURIComponent($('[data-ggq]', w).value), 'wsgoogle', 'width=1000,height=760');
-  commonsPicker(w, showCrop);
+  commonsPicker(w, (src,title) => showCrop(src,title));
   $('[data-back]', w).onclick = () => { setCropping(false); disposeCrop?.(); crop.hidden = true; $('.ws-tabs', w).hidden = false; $$('[data-tab]', w).find(x => x.classList.contains('sel')).click(); };
   $('[data-remove]', w).onclick = () => { setPath(path, ''); closeLayer(); };
 }
@@ -1832,34 +1832,48 @@ async function squareDialog(scale) {
     <output data-unit="${unit}">${value}${unit}</output></label>`;
   const b = modal('Square infobox', `<div class="ws-square">
     <div class="sq-view"><canvas width="560" height="560" aria-label="Square export preview"></canvas>
-      <div role="status" class="ws-note">Preparing infobox…</div>
-      <div class="ws-row"><button class="ws-btn ws-primary" data-save-square="png" disabled>Save PNG</button>
-      <button class="ws-btn" data-save-square="pdf" disabled>Save PDF</button></div>
-      <div class="ws-err" role="alert"></div></div>
+      <div role="status" class="ws-note">Preparing infobox…</div></div>
     <div class="sq-tools">
-      <label>Background <select class="ws-in" data-kind>
+      <label class="sq-kind">Background<select class="ws-in" data-kind>
         <option value="colour">Solid colour</option><option value="party">Colour gradient</option>
         <option value="mirror">Blurred infobox</option><option value="image">Picture</option>
         <option value="grey">Grey gradient</option><option value="stage">Stage</option><option value="flag">Flag</option>
       </select></label>
-      <div class="ws-row"><button type="button" class="ws-btn" data-upload>Upload picture</button>
+      <div class="sq-sources"><button type="button" class="ws-btn" data-upload>Upload picture</button>
       <input hidden type="file" accept="image/*" data-picture>
-      <button type="button" class="ws-btn" data-commons>Commons</button></div>
-      <div data-search hidden><form class="ws-image-row" data-cmf><input type="search" class="ws-in" data-cmq required placeholder="Search Wikimedia Commons" aria-label="Search Wikimedia Commons"><button class="ws-btn">Search</button></form><div data-cmg class="ws-grid"></div></div>
+      <button type="button" class="ws-btn" data-commons>Search Commons</button></div>
       <div data-credit class="ws-note"></div>
-      <label class="ws-cx-row" data-colour-row>Colour <input type="color" value="#ffffff" data-colour></label>
+      <label class="ws-cx-row" data-colour-row><span data-colour-label>Colour</span><input type="color" value="#ffffff" data-colour></label>
       <div data-picture-tools hidden>
-        ${slider('blur','Blur',0,24,8)}
+        ${slider('blur','Blur',0,24,0)}
         ${slider('tint','Colour tint',0,100,0,'%')}
-        ${slider('zoom','Zoom',100,300,100,'%')}
-        ${slider('horizontal','Horizontal',0,100,50,'%')}
-        ${slider('vertical','Vertical',0,100,50,'%')}
+        <details><summary>Zoom and position</summary>
+          ${slider('zoom','Zoom',100,300,100,'%')}
+          ${slider('horizontal','Horizontal',0,100,50,'%')}
+          ${slider('vertical','Vertical',0,100,50,'%')}
+        </details>
       </div>
-      ${slider('glow','Glow',0,100,0,'%')}
-      <label class="ws-cx-row">Glow colour <input type="color" value="#3366cc" data-glow-colour></label>
-      <p class="ws-note">The entire infobox stays centred. Only the background is cropped. These settings apply to this export.</p>
-      <button class="ws-mini" data-return>Back to export</button>
-    </div></div>`);
+      <details><summary>Infobox glow</summary>
+        ${slider('glow','Strength',0,100,0,'%')}
+        <label class="ws-cx-row">Colour <input type="color" value="#3366cc" data-glow-colour></label>
+      </details>
+    </div>
+    <div class="sq-footer"><div class="ws-err" role="alert"></div>
+      <button class="ws-mini" data-return>Back</button>
+      <button class="ws-btn" data-save-square="pdf" disabled>Save PDF</button>
+      <button class="ws-btn ws-primary" data-save-square="png" disabled>Save PNG</button></div>
+    </div>
+    <div class="sq-gallery" data-search hidden>
+      <form data-cmf><button type="button" class="ws-mini" data-exit>Back</button>
+        <input type="search" class="ws-in" data-cmq required placeholder="Search Wikimedia Commons" aria-label="Search Wikimedia Commons">
+        <button class="ws-btn ws-primary">Search</button></form>
+      <div data-cmg class="ws-grid"><p class="ws-note">Search for a place, a flag or a landmark. Tap a photo to see the full image.</p></div>
+    </div>
+    <div class="sq-gallery" data-inspect hidden>
+      <div class="sq-sources"><button class="ws-btn" data-results>Back to results</button>
+      <button class="ws-btn ws-primary" data-use>Use picture</button></div>
+      <figure><img alt=""><figcaption></figcaption></figure>
+    </div>`);
   b.closest('.ws-modal').classList.add('ws-square-dialog');
   const get = s => $(s,b), preview = get('canvas'), kind = get('[data-kind]'), status = get('[role=status]');
   const error = get('[role=alert]'), credit = get('[data-credit]'), search = get('[data-search]');
@@ -1876,6 +1890,7 @@ async function squareDialog(scale) {
     get('[data-picture-tools]').hidden = !textured;
     get('[data-colour-row]').hidden = !textured && !['colour','party'].includes(kind.value);
     credit.hidden = !pic;
+    get('[data-colour-label]').textContent = textured ? 'Tint colour' : 'Colour';
     buttons.forEach(btn => btn.disabled = !frame || pending || saving || (pic && !image));
     if (!frame) return;
     status.textContent = saving ? 'Saving…' : pending ? 'Loading picture…' : pic && !image ? 'Upload a picture or search Commons.' : frame.side + ' × ' + frame.side + ' px';
@@ -1891,7 +1906,16 @@ async function squareDialog(scale) {
     }
     update();
   };
-  kind.onchange = () => { search.hidden = true; update(); };
+  const blur = get('[data-opt=blur]');
+  const blurValues = {image:0,mirror:8};
+  let previous = kind.value;
+  kind.onchange = () => {
+    blurValues[previous] = +blur.value;
+    previous = kind.value;
+    blur.value = blurValues[previous] || 0;
+    blur.nextElementSibling.textContent = blur.value;
+    update();
+  };
   async function loadPicture(src,title) {
     const id = ++request;
     pending = true; error.textContent = ''; update();
@@ -1900,11 +1924,11 @@ async function squareDialog(scale) {
       if (title) img.crossOrigin = 'anonymous';
       img.src = src; await img.decode();
       if (id !== request || !b.isConnected) return;
-      image = img; kind.value = 'image'; search.hidden = true;
+      image = img; kind.value = 'image'; kind.onchange();
       credit.replaceChildren();
       if (title) {
         const link = el('a',{href:'https://commons.wikimedia.org/wiki/'+encodeURIComponent(title.replace(/ /g,'_')),target:'_blank',rel:'noopener'});
-        link.textContent = 'Source and licence · ' + title;
+        link.textContent = 'View source and licence ↗'; link.title = title;
         credit.appendChild(link);
       }
     } catch (e) {
@@ -1919,8 +1943,31 @@ async function squareDialog(scale) {
     const file = e.target.files[0]; e.target.value = '';
     if (file) loadPicture(URL.createObjectURL(file));
   };
-  get('[data-commons]').onclick = () => { search.hidden = !search.hidden; if (!search.hidden) get('[data-cmq]').focus(); };
-  commonsPicker(b,loadPicture);
+  const editor = get('.ws-square'), inspect = get('[data-inspect]'), full = get('figure img');
+  const heading = $('.ws-pop-h span',b.closest('.ws-modal'));
+  function screen(active) {
+    for (const panel of [editor,search,inspect]) panel.hidden = panel !== active;
+    heading.textContent = active === editor ? 'Square infobox' : active === search ? 'Wikimedia Commons' : 'Preview picture';
+    b.closest('.ws-modal').setAttribute('aria-label',heading.textContent);
+  }
+  get('[data-commons]').onclick = () => { screen(search); get('[data-cmq]').focus(); };
+  get('[data-cmf]').addEventListener('submit', () => get('[data-cmq]').blur());
+  get('[data-exit]').onclick = () => { screen(editor); get('[data-commons]').focus(); };
+  let selected;
+  get('[data-results]').onclick = () => { screen(search); selected?.focus({preventScroll:true}); };
+  commonsPicker(search,(src,title,button) => {
+    selected = button;
+    screen(inspect);
+    const use = get('[data-use]'), caption = get('figcaption');
+    caption.textContent = 'Loading…'; use.disabled = true;
+    full.alt = title;
+    full.crossOrigin = 'anonymous';
+    full.onload = () => { caption.textContent = title.replace(/^File:/,''); use.disabled = false; };
+    full.onerror = () => { caption.textContent = 'Unable to load this picture. Choose another result.'; };
+    full.src = src;
+    use.onclick = () => { screen(editor); loadPicture(src,title); };
+    get('[data-results]').focus();
+  });
   get('[data-return]').onclick = () => { exportDialog(); $('[data-scale]').value = scale; };
   buttons.forEach(btn => btn.onclick = async () => {
     const fmt = btn.dataset.saveSquare;

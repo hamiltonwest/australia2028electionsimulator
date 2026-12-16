@@ -429,6 +429,54 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-model]')) modelPanel();
   if (e.target.closest('[data-library]')) scenarioLibrary();
 });
+const hasAlliance = c => c.alliance || c.allianceParties?.length;
+function allianceCell(ctx,c,cp) {
+  const keys = c.allianceParties || [];
+  const title = c.alliance || S_EDIT() ? H.e(cp + '.alliance',c.alliance || '',{ph:keys.length ? 'Alliance name' : '–'}) : '';
+  const parties = keys.map(k => {
+    const party = ctx.party(k);
+    if (!party) return esc(k);
+    const name = ctx.pname(k);
+    return wl(esc(name),party.article || name) + pico(ctx,k);
+  });
+  const edit = S_EDIT() ? `<button type="button" class="ws-mini ws-edit-only" data-alliance="${cp}">${keys.length ? 'Edit parties' : '+ Add parties'}</button>` : '';
+  return [title,...parties,edit].filter(Boolean).join('<br>');
+}
+document.addEventListener('click', e => {
+  const button = e.target.closest('[data-alliance]');
+  if (!button || !S_EDIT()) return;
+  const u = ui(), path = button.dataset.alliance, c = U.get(u.page(),path);
+  const parties = WS.parties.all(u.profile()), keys = new Set(c.allianceParties || []);
+  const b = u.picker('Alliance parties', `<div class="us-alliance">
+    <p class="ws-note">Choose parties for ${esc(U.text(c.name || 'this candidate'))}. They appear in selection order.</p>
+    <div data-chosen></div>
+    <input class="ws-in" type="search" placeholder="Search parties" aria-label="Search parties" data-filter>
+    <div data-choices></div>
+    <div class="ws-row"><button class="ws-mini" data-clear>Clear all</button>
+    <button class="ws-btn ws-primary" data-apply>Apply</button></div></div>`);
+  const filter = b.querySelector('[data-filter]'), list = b.querySelector('[data-choices]');
+  function chosen() {
+    b.querySelector('[data-chosen]').innerHTML = [...keys].map(k =>
+      `<button type="button" class="ws-mini" data-remove-party="${esc(k)}" aria-label="Remove ${esc(parties[k]?.name || k)}">${esc(parties[k]?.name || k)} ×</button>`).join('');
+  }
+  function draw() {
+    const q = filter.value.trim().toLowerCase();
+    list.innerHTML = Object.entries(parties).filter(([k,p]) =>
+      [k,p.name,p.full,p.short].join(' ').toLowerCase().includes(q)).map(([k,p]) =>
+      `<label><input type="checkbox" value="${esc(k)}"${keys.has(k) ? ' checked' : ''}>
+      <span class="sw" style="background:${esc(WS.parties.color(u.profile(),k))}"></span>${esc(p.name || k)}</label>`).join('') || '<p>No matching parties</p>';
+    chosen();
+  }
+  draw();
+  filter.oninput = draw;
+  list.onchange = ({target}) => { if (target.checked) keys.add(target.value); else keys.delete(target.value); chosen(); };
+  b.querySelector('[data-chosen]').onclick = e => { const t = e.target.closest('[data-remove-party]'); if (t) { keys.delete(t.dataset.removeParty); draw(); } };
+  b.querySelector('[data-clear]').onclick = () => { keys.clear(); draw(); };
+  b.querySelector('[data-apply]').onclick = () => {
+    u.closeLayer();
+    u.commit(p => { const t = U.get(p,path); if (keys.size) t.allianceParties = [...keys]; else delete t.allianceParties; });
+  };
+});
 function infoboxHTML(page, ctx) {
   const d = page.data;
   (d.candidates || []).forEach(toPty);
@@ -480,7 +528,7 @@ function infoboxHTML(page, ctx) {
       + Rw('Party', (c, cp) => { const p = PTY(c), P = ctx.party(p.party) || {}; return `<span data-pol="${cp}.pty#party"><span data-party="${cp}.pty">${wl(esc(ctx.pname(p.party)), P.article || ctx.pname(p.party))}${pico(ctx, p.party, p.color)}</span></span>${H.swatch && H.swatch(cp + '.pty.color', ctx.pcol(p.party, p.color), p.party)}`; })
       + Rw('Home&nbsp;state', (c, cp) => `<span data-pol="${cp}#home">` + sflag(c.home) + linkOr(cp + '.home', c.home, c.homeLink || (c.home ? U.text(c.home).replace(/ /g, '_') : ''), 'Home state') + '</span>')
       + Rw('Running&nbsp;mate', (c, cp, i) => c.mateVarious ? variousHTML(c, cp) : roleLine(cp + '.mateRole', roleSeed(d, c, 'mateRole'), c.mateRole) + `<span data-pol="${cp}#mate">` + B(won(i), linkOr(cp + '.mate', c.mate, c.mateLink || (c.mate ? U.text(c.mate).replace(/ /g, '_') : ''), 'Running mate')) + '</span>' + listLink(c.mate))
-      + (d.showAlliance || cs.some(c => c.alliance) ? Rw('Alliance', (c, cp) => H.e(cp + '.alliance', c.alliance || '', {ph:'–'})) : '')
+      + (d.showAlliance || cs.some(hasAlliance) ? Rw('Alliance', (c, cp) => allianceCell(ctx,c,cp)) : '')
       + (d.showMateParty !== false ? Rw('Party', (c, cp) => { if (c.mateVarious) return ''; const p = c.matePty || PTY(c), P = ctx.party(p.party) || {}; return `<span data-pol="${cp}.matePty#party"><span data-party="${cp}.matePty">${wl(esc(ctx.pname(p.party)), P.article || ctx.pname(p.party))}${pico(ctx, p.party, p.color)}</span></span>${H.swatch && H.swatch(cp + '.matePty.color', ctx.pcol(p.party, p.color), p.party)}`; }) : '')
       + (d.showMateHome !== false ? Rw('Home&nbsp;state', (c, cp) => { if (c.mateVarious) return ''; const mh = c.mateHome != null && c.mateHome !== '' ? c.mateHome : roleSeed(d, c, 'mateHome'), s = homeState(mh); return `<span data-pol="${cp}#mateHome">` + sflag(mh) + (S_EDIT() ? H.auto(cp + '.mateHome', roleSeed(d, c, 'mateHome'), c.mateHome) : (s ? wl(esc(mh), s.article) : esc(mh))) + '</span>'; }) : '')
       + Rw('Electoral&nbsp;vote', (c, cp, i) => B(topEv(i), H.auto(cp + '.evOv', String(T.ev[c.id] || 0), c.evOv)) + dispNote(cp + '.evDisp', c.evDisp))
@@ -611,7 +659,7 @@ function pctCell(d, c, cp) {
 function presWikitext(page, ctx) {
   const d = page.data, T = WS.usMap.tally(mapView(d)), WT = WS.wtx;
   const p = [['election_name', WT.v(d.title || page.title)], ['country', 'United States'], ['type', 'presidential'], ['previous_election', WT.v(d.prev)], ['next_election', WT.v(d.next)], ['election_date', WT.v(d.date)], ['votes_for_election', `${T.total} members of the [[United States Electoral College|Electoral College]]`], ['needed_votes', `${T.needed} electoral`], ['turnout', d.turnout ? WT.v(d.turnout) + '%' : '']];
-  (d.candidates || []).forEach((c, i) => { const n = i + 1; p.push([`image${n}`, WT.img(c.img)], [`nominee${n}`, `${rolesWiki(roleSeed(d, c, 'role'), c.role)}[[${WT.v(c.name)}]]`], [`party${n}`, WT.v(ctx.pname(PTY(c).party))], [`home_state${n}`, WT.v(c.home)], [`running_mate${n}`, c.mateVarious ? `{{collapsible list|title=Various|${(c.mates || []).filter(m => m.name).map(m => `[[${WT.v(m.link ? U.text(m.link).replace(/_/g, ' ') + '|' + U.text(m.name) : m.name)}]]${m.states ? ` <small>(${WT.v(m.states)})</small>` : ''}`).join('|')}}}` : c.mate ? `${rolesWiki(roleSeed(d, c, 'mateRole'), c.mateRole)}[[${WT.v(c.mate)}]]${mateExtra(ctx, d, c)}` : ''], [`alliance${n}`, WT.v(c.alliance || '')], [`electoral_vote${n}`, WT.v(c.evOv || T.ev[c.id] || 0) + (c.evDisp ? ` (${WT.v(c.evDisp)})` : '')], [`states_carried${n}`, WT.v(c.carriedOv || carriedText(c, T)) + (c.carDisp ? ` (${WT.v(c.carDisp)})` : '')], [`popular_vote${n}`, WT.v(c.votes)], [`percentage${n}`, c.pct ? WT.v(c.pct) + '%' : '']); });
+  (d.candidates || []).forEach((c, i) => { const n = i + 1; p.push([`image${n}`, WT.img(c.img)], [`nominee${n}`, `${rolesWiki(roleSeed(d, c, 'role'), c.role)}[[${WT.v(c.name)}]]`], [`party${n}`, WT.v(ctx.pname(PTY(c).party))], [`home_state${n}`, WT.v(c.home)], [`running_mate${n}`, c.mateVarious ? `{{collapsible list|title=Various|${(c.mates || []).filter(m => m.name).map(m => `[[${WT.v(m.link ? U.text(m.link).replace(/_/g, ' ') + '|' + U.text(m.name) : m.name)}]]${m.states ? ` <small>(${WT.v(m.states)})</small>` : ''}`).join('|')}}}` : c.mate ? `${rolesWiki(roleSeed(d, c, 'mateRole'), c.mateRole)}[[${WT.v(c.mate)}]]${mateExtra(ctx, d, c)}` : ''], [`alliance${n}`, [WT.v(c.alliance || ''), ...(c.allianceParties || []).map(k => WT.v(ctx.pname(k) || k))].filter(Boolean).join('<br />')], [`electoral_vote${n}`, WT.v(c.evOv || T.ev[c.id] || 0) + (c.evDisp ? ` (${WT.v(c.evDisp)})` : '')], [`states_carried${n}`, WT.v(c.carriedOv || carriedText(c, T)) + (c.carDisp ? ` (${WT.v(c.carDisp)})` : '')], [`popular_vote${n}`, WT.v(c.votes)], [`percentage${n}`, c.pct ? WT.v(c.pct) + '%' : '']); });
   p.push(['map_image', 'ElectoralCollege2024.svg'], ['map_caption', (d.mapCapOv ? WT.v(d.mapCapOv) : capAuto(ctx, d, T, 2))], ['title', 'President'], ['before_election', WT.v((d.before || {}).name)], ['before_party', WT.v(ctx.pname(((d.before || {}).pty || {}).party))]);
   return WT.tpl('Infobox election', p) + contWiki(d);
 }
