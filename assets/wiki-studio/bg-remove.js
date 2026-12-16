@@ -248,7 +248,7 @@ function compose(src, M, o) {
   x.imageSmoothingQuality = 'high';
   // a soft shadow below or glow around the person
   const fx = o.fx || {}; if ((fx.kind === 'shadow' || fx.kind === 'glow') && +fx.amt > 0) {
-    const sil = document.createElement('canvas'); sil.width = M.w; sil.height = M.h; const sx = sil.getContext('2d'); sx.drawImage(mc, 0, 0); sx.globalCompositeOperation = 'source-in'; sx.fillStyle = fx.kind === 'glow' ? '#ffffff' : '#000000'; sx.fillRect(0, 0, M.w, M.h);
+    const sil = document.createElement('canvas'); sil.width = M.w; sil.height = M.h; const sx = sil.getContext('2d'); sx.drawImage(mc, 0, 0); sx.globalCompositeOperation = 'source-in'; sx.fillStyle = fx.kind === 'glow' ? (fx.colour || '#ffffff') : '#000000'; sx.fillRect(0, 0, M.w, M.h);
     const bl = blurCanvas(sil, M.w, M.h, fx.kind === 'glow' ? 14 : 10); x.save(); x.globalAlpha = Math.min(1, fx.amt / 100) * (fx.kind === 'glow' ? .9 : .65);
     const dx = fx.kind === 'shadow' ? W * .015 : 0, dy = fx.kind === 'shadow' ? H * .012 : 0; x.drawImage(bl, dx, dy, W, H); if (fx.kind === 'glow') x.drawImage(bl, 0, 0, W, H); x.restore(); }
   x.drawImage(mc, 0, 0, W, H);

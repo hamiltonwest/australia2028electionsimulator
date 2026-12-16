@@ -1229,17 +1229,28 @@ function imagePicker(path, ratio, q, shownRef, edgeColour) {
   <div data-pane="cm" hidden><form class="ws-image-row" data-cmf><input class="ws-in" data-cmq value="${esc(q || '')}" placeholder="Search Wikimedia Commons" aria-label="Search Wikimedia Commons"><button class="ws-btn ws-primary">Search</button></form><div class="ws-grid" data-cmg></div></div>
   <div data-pane="gg" hidden><div class="ws-image-row"><input class="ws-in" data-ggq value="${esc(q || '')}" placeholder="Search Google Images" aria-label="Search Google Images"><button type="button" class="ws-btn" data-gggo>Search ↗</button></div>
     <p class="ws-note">Copy an image or its link from the new window, then paste it here.</p>${upload}</div>
-  <div data-crop hidden>
-    <div class="ws-crop"><canvas></canvas></div>
-    <div class="ws-image-row"><label class="ws-zoom">Zoom <input type="range" min="0.05" max="6" step="0.01" data-zoom></label></div>
-    <div class="ws-presets" role="group" aria-label="Crop ratio">${Object.entries(PRESETS).map(([k,p]) => `<button type="button" data-pre="${k}" title="${p[0]}">${p[0].split(' ').pop()}</button>`).join('')}</div>
-    <div data-freeratio hidden><label>Width <input type="number" class="ws-in" data-fw value="4" min="1"></label><label>Height <input type="number" class="ws-in" data-fh value="3" min="1"></label></div>
-    <div class="ws-bgrm" data-bgrm>
-      <div class="ws-bg-top"><button type="button" class="ws-btn" data-bg-go>Remove background</button><button type="button" class="ws-btn" data-face title="Zoom and centre so the head sits like a Wikipedia portrait">Auto-frame face</button></div>
-      <div class="ws-bg-row ws-bg-q"><label><input type="checkbox" data-bg-hq> High quality</label><small data-bg-hqnote>sharper hair · slower · 45 MB the first time</small></div>
-      <label class="ws-bg-row"><input type="checkbox" data-bg-bw> Black &amp; white</label>
-      <div data-bg-opts hidden>
-        <div class="ws-bg-sw" role="group" aria-label="New background">
+  <div data-crop hidden class="ws-cx">
+    <div class="ws-cx-view">
+      <div class="ws-crop"><canvas></canvas></div>
+      <div class="ws-cx-under">
+        <label class="ws-zoom">Zoom <input type="range" min="0.05" max="6" step="0.01" data-zoom></label>
+        <div class="ws-presets" role="group" aria-label="Crop ratio">${Object.entries(PRESETS).map(([k,p]) => `<button type="button" data-pre="${k}" title="${p[0]}">${p[0].split(' ').pop()}</button>`).join('')}</div>
+        <div data-freeratio hidden><label>Width <input type="number" class="ws-in" data-fw value="4" min="1"></label><label>Height <input type="number" class="ws-in" data-fh value="3" min="1"></label></div>
+        <button type="button" class="ws-mini" data-bg-hold hidden title="Hold to compare with the original">Hold to compare</button>
+      </div>
+    </div>
+    <div class="ws-cx-side">
+      <p class="ws-note ws-cx-st" role="status" data-bg-st></p>
+      <section class="ws-cx-sec">
+        <h4>Framing</h4>
+        <div class="ws-cx-btns"><button type="button" class="ws-btn" data-face title="Zoom and centre so the head sits like a Wikipedia portrait">Auto-frame face</button><label class="ws-cx-chk"><input type="checkbox" data-bg-bw> Black &amp; white</label></div>
+      </section>
+      <section class="ws-cx-sec ws-bgrm" data-bgrm>
+        <h4>Background</h4>
+        <div class="ws-cx-btns"><button type="button" class="ws-btn ws-primary" data-bg-go>Remove background</button><label class="ws-cx-chk" title="Sharper hair; slower, and a 45 MB download the first time"><input type="checkbox" data-bg-hq> High quality</label></div>
+        <small class="ws-cx-hint" data-bg-hqnote>High quality gives sharper hair but is slower (45 MB the first time).</small>
+        <div data-bg-opts hidden>
+          <div class="ws-bg-sw" role="group" aria-label="New background">
           <button type="button" data-bgk="none" aria-pressed="false"><i class="ws-bg-chk"></i>None</button>
           <button type="button" data-bgk="party" aria-pressed="false" hidden><i data-bg-partysw></i>Party</button>
           <button type="button" data-bgk="grey" aria-pressed="false"><i style="background:linear-gradient(#eaecf0,#a2a9b1)"></i>Grey</button>
@@ -1251,28 +1262,35 @@ function imagePicker(path, ratio, q, shownRef, edgeColour) {
           <button type="button" data-bgk="pres" aria-pressed="false" aria-expanded="false"><i class="ws-bg-pres"></i>Presidential</button>
           <button type="button" data-bgk="image" aria-pressed="false"><i class="ws-bg-pic"></i>Picture</button><input type="file" accept="image/*" hidden data-bg-file>
         </div>
-        <div class="ws-bg-tpl" data-bg-tpl hidden><div class="ws-bg-tplg" role="group" aria-label="Presidential backgrounds">${Array.from({length:18}, (_, i) => { const id = 'p' + String(i + 1).padStart(2, '0'); return `<button type="button" data-tpl="${id}" aria-label="Presidential background ${i + 1}" aria-pressed="false"><img src="assets/img/bg-presidential/${id}-t.webp" alt="" loading="lazy"></button>`; }).join('')}</div>
+          <div class="ws-bg-tpl" data-bg-tpl hidden><div class="ws-bg-tplg" role="group" aria-label="Presidential backgrounds">${Array.from({length:18}, (_, i) => { const id = 'p' + String(i + 1).padStart(2, '0'); return `<button type="button" data-tpl="${id}" aria-label="Presidential background ${i + 1}" aria-pressed="false"><img src="assets/img/bg-presidential/${id}-t.webp" alt="" loading="lazy"></button>`; }).join('')}</div>
           <label class="ws-bg-row"><input type="checkbox" data-bg-flip> Flip left to right</label></div>
-        <div class="ws-bg-presets" data-bg-presets aria-label="Saved backgrounds"></div>
-        <label class="ws-bg-row">Edges <small>Loose</small><input type="range" min="-1" max="1" step="0.05" value="0" data-bg-edge aria-label="Edges, loose to tight"><small>Tight</small></label>
-        <label class="ws-bg-row" data-bg-blurrow hidden>Blur <input type="range" min="0" max="24" step="1" value="8" data-bg-blur aria-label="Blur the background picture"></label>
-        <label class="ws-bg-row" data-bg-tintrow hidden><span data-bg-tintlab>Party colour</span> <input type="range" min="0" max="90" step="5" value="0" data-bg-tint aria-label="Colour over the background picture"></label>
-        <details class="ws-bg-more"><summary>Finish</summary>
-          <label class="ws-bg-row"><input type="checkbox" data-bg-hair> Fine hair <small>keeps thin strands see-through</small></label>
-          <label class="ws-bg-row">Match lighting <input type="range" min="0" max="100" step="5" value="20" data-bg-light aria-label="Match the person's lighting to the background"></label>
-          <div class="ws-bg-row"><label>Effect <select class="ws-in" data-bg-fx><option value="">None</option><option value="shadow">Shadow</option><option value="glow">Glow</option></select></label><input type="range" min="0" max="100" step="5" value="50" data-bg-fxamt aria-label="Effect strength" hidden></div>
-        </details>
-        <details class="ws-bg-more" data-bg-touchd><summary>Touch up</summary>
-          <p class="ws-note">Drag on the picture to paint. Pinch with two fingers to zoom.</p>
-          <div class="ws-bg-row ws-bg-tools" role="group" aria-label="Brush"><button type="button" class="ws-mini" data-tool="erase" aria-pressed="false">Erase</button><button type="button" class="ws-mini" data-tool="restore" aria-pressed="false">Restore</button><label>Size <input type="range" min="4" max="60" step="1" value="18" data-brush aria-label="Brush size"></label><button type="button" class="ws-mini" data-tundo disabled>Undo</button></div>
-        </details>
-        <div class="ws-bg-row ws-bg-acts"><button type="button" class="ws-mini" data-bg-hold>Hold to see original</button><button type="button" class="ws-mini" data-bg-off>Keep original background</button></div>
-        <div class="ws-bg-all"><button type="button" class="ws-btn" data-bg-all>Apply to all portraits</button><label><input type="checkbox" data-bg-match checked> Match head size</label></div>
-      </div>
-      <p class="ws-note" role="status" data-bg-st></p>
+          <div class="ws-cx-row" data-bg-blurrow hidden><span>Blur</span><input type="range" min="0" max="24" step="1" value="8" data-bg-blur aria-label="Blur the background picture"></div>
+          <div class="ws-cx-row" data-bg-tintrow hidden><span data-bg-tintlab>Party colour</span><input type="range" min="0" max="90" step="5" value="0" data-bg-tint aria-label="Colour over the background picture"></div>
+          <div class="ws-bg-presets" data-bg-presets aria-label="Saved backgrounds"></div>
+          <div class="ws-cx-btns"><button type="button" class="ws-mini" data-bg-off>Keep original background</button></div>
+        </div>
+      </section>
+      <section class="ws-cx-sec" data-bg-more hidden>
+        <h4>Finish</h4>
+        <div class="ws-cx-row"><span>Edges</span><input type="range" min="-1" max="1" step="0.05" value="0" data-bg-edge aria-label="Edges, loose to tight"><small>loose · tight</small></div>
+        <div class="ws-cx-row"><span>Lighting</span><input type="range" min="0" max="100" step="5" value="20" data-bg-light aria-label="Match the person's lighting to the background"><small>match</small></div>
+        <div class="ws-cx-row ws-cx-fx"><label>Effect <select class="ws-in" data-bg-fx><option value="">None</option><option value="shadow">Shadow</option><option value="glow">Glow</option></select></label><input type="range" min="0" max="100" step="5" value="50" data-bg-fxamt aria-label="Effect strength" hidden><label class="ws-cx-glow" data-bg-fxcolw hidden title="Glow colour"><input type="color" value="#ffffff" data-bg-fxcol aria-label="Glow colour"><span>Colour</span></label></div>
+        <label class="ws-cx-chk"><input type="checkbox" data-bg-hair> Fine hair <small>keeps thin strands see-through</small></label>
+      </section>
+      <section class="ws-cx-sec" data-bg-touchd hidden>
+        <h4>Touch up</h4>
+        <small class="ws-cx-hint">Choose a brush, then drag on the picture. Two fingers or the mouse wheel zoom.</small>
+        <div class="ws-cx-btns ws-bg-tools" role="group" aria-label="Brush"><button type="button" class="ws-mini" data-tool="erase" aria-pressed="false">Erase</button><button type="button" class="ws-mini" data-tool="restore" aria-pressed="false">Restore</button><label>Size <input type="range" min="4" max="60" step="1" value="18" data-brush aria-label="Brush size"></label><button type="button" class="ws-mini" data-tundo disabled>Undo</button></div>
+      </section>
+      <section class="ws-cx-sec" data-bg-allsec hidden>
+        <h4>Other portraits</h4>
+        <div class="ws-cx-btns"><button type="button" class="ws-btn" data-bg-all>Apply to all portraits</button><label class="ws-cx-chk"><input type="checkbox" data-bg-match checked> Match head size</label></div>
+      </section>
     </div>
-    <div class="ws-err" role="status" data-cerr></div>
-    <div class="ws-image-actions"><button type="button" class="ws-btn" data-back>← Back</button><button type="button" class="ws-btn" data-asis hidden>Use original</button><button type="button" class="ws-btn ws-primary" data-save>Use image</button></div>
+    <div class="ws-cx-foot">
+      <div class="ws-err" role="status" data-cerr></div>
+      <div class="ws-image-actions"><button type="button" class="ws-btn" data-back>← Back</button><button type="button" class="ws-btn" data-asis hidden>Use original</button><button type="button" class="ws-btn ws-primary" data-save>Use image</button></div>
+    </div>
   </div>
   <div data-current class="ws-current" hidden><span class="ws-note" role="status">Loading current image…</span><img hidden alt=""><button type="button" class="ws-btn" data-recrop hidden>Crop current image</button><button type="button" class="ws-btn" data-rebg hidden>Remove background</button><button type="button" class="ws-btn" data-remove>Remove</button></div>`;
   const b = picker(current ? 'Change image' : 'Add image', w);
@@ -1304,6 +1322,7 @@ function imagePicker(path, ratio, q, shownRef, edgeColour) {
   let disposeCrop;
   const setCropping = active => {
     currentRow.hidden = active || !current;
+    dialog.classList.toggle('ws-cropping', !!active);
     const title = active ? 'Crop image' : current ? 'Change image' : 'Add image';
     $('.ws-pop-h span',dialog).textContent = title;
     dialog.setAttribute('aria-label',title);
@@ -1387,14 +1406,14 @@ function cropper(root, src, preset, path, srcUrl, edgeColour, bgo) {
   img.src = src;
   const pts = new Map(); let pinch = null;
   cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x:e.offsetX, y:e.offsetY}); if (st.brush) st.brush('down', e, pts.size); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = {d:Math.hypot(a.x - b.x, a.y - b.y), s:st.s}; } };
-  cv.onpointermove = e => { if (!pts.has(e.pointerId)) return; const p = pts.get(e.pointerId), nx = e.offsetX, ny = e.offsetY;
+  cv.onpointermove = e => { if (!pts.has(e.pointerId)) return; if (!bg.tool) st.moved = true; const p = pts.get(e.pointerId), nx = e.offsetX, ny = e.offsetY;
     if (st.brush && st.brush('move', e, pts.size)) { pts.set(e.pointerId, {x:nx, y:ny}); return; }
     if (pts.size === 1) { st.x += nx - p.x; st.y += ny - p.y; pts.set(e.pointerId, {x:nx, y:ny}); draw(); }
     else { pts.set(e.pointerId, {x:nx, y:ny}); const [a, b] = [...pts.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) zoomAt(pinch.s * d / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2); } };
   const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (st.brush) st.brush('up', e, pts.size); }; cv.onpointerup = up; cv.onpointercancel = up;
   cv.onpointerover = cv.onmousemove = e => { if (st.brush && !pts.size) st.brush('hover', e, 0); };
-  cv.onwheel = e => { e.preventDefault(); zoomAt(st.s * (e.deltaY < 0 ? 1.08 : 1 / 1.08), e.offsetX, e.offsetY); };
-  zoom.oninput = () => frame && zoomAt(+zoom.value, frame.W / 2, frame.H / 2);
+  cv.onwheel = e => { e.preventDefault(); st.moved = true; zoomAt(st.s * (e.deltaY < 0 ? 1.08 : 1 / 1.08), e.offsetX, e.offsetY); };
+  zoom.oninput = () => { st.moved = true; if (frame) zoomAt(+zoom.value, frame.W / 2, frame.H / 2); };
   $$('[data-pre]', root).forEach(b => b.onclick = () => { if (!frame) return; selectPreset(b.dataset.pre); st.pre = b.dataset.pre; $('[data-freeratio]', root).hidden = st.pre !== 'free'; layout(); fit(); draw(); });
   $('[data-freeratio]', root).hidden = st.pre !== 'free';
   $$('[data-fw],[data-fh]', root).forEach(i => i.oninput = () => { st.fw = Math.max(1, +$('[data-fw]', root).value || 1); st.fh = Math.max(1, +$('[data-fh]', root).value || 1); layout(); fit(); draw(); });
@@ -1449,10 +1468,12 @@ function cropper(root, src, preset, path, srcUrl, edgeColour, bgo) {
   const hex = c => { const m = String(c || '').match(/\d+/g); return m && m.length >= 3 ? '#' + m.slice(0, 3).map(v => (+v).toString(16).padStart(2, '0')).join('') : ''; };
   const realCol = c => c && !/^#(ffffff|000000)$/i.test(c);
   const partyCol = hex(edgeColour), bgSt = B$('[data-bg-st]'), opts = B$('[data-bg-opts]'), go = B$('[data-bg-go]');
+  // the background tools appear once the background is removed; everything else stays put so nothing jumps while you slide
+  const setBgUI = on => { opts.hidden = !on; go.hidden = on; ['[data-bg-more]', '[data-bg-touchd]', '[data-bg-allsec]', '[data-bg-hold]'].forEach(q => { const e = B$(q); if (e) e.hidden = !on; }); if (!on && bg.tool) setTool(''); };
   if (realCol(partyCol)) { B$('[data-bgk=party]').hidden = false; B$('[data-bg-partysw]').style.background = partyCol; bg.o.bg = {kind:'party', colour:partyCol}; }
   else B$('[data-bgk=party]').hidden = true;
-  opts.hidden = true; go.hidden = false; go.disabled = false; bgSt.textContent = ''; B$('[data-bg-blurrow]').hidden = B$('[data-bg-tintrow]').hidden = true;
-  B$('[data-bg-edge]').value = 0; B$('[data-bg-hair]').checked = false; B$('[data-bg-light]').value = 20; B$('[data-bg-fx]').value = ''; B$('[data-bg-fxamt]').hidden = true; B$('[data-face]').disabled = false;
+  setBgUI(false); go.disabled = false; bgSt.textContent = ''; B$('[data-bg-blurrow]').hidden = B$('[data-bg-tintrow]').hidden = true;
+  B$('[data-bg-edge]').value = 0; B$('[data-bg-hair]').checked = false; B$('[data-bg-light]').value = 20; B$('[data-bg-fx]').value = ''; B$('[data-bg-fxamt]').hidden = true; B$('[data-bg-fxcolw]').hidden = true; B$('[data-bg-fxcol]').value = '#ffffff'; B$('[data-face]').disabled = false;
   $$('details.ws-bg-more', root).forEach(d => { d.open = false; }); B$('[data-bg-bw]').checked = B$('[data-bg-flip]').checked = false; B$('[data-bg-tpl]').hidden = true;
   try { B$('[data-bg-hq]').checked = localStorage.getItem('ws-bg-hq') === '1'; } catch (e) {}
   const isTpl = () => bg.o.bg.kind === 'image' && /^tpl:/.test(bg.o.bg.ref || '');
@@ -1472,7 +1493,7 @@ function cropper(root, src, preset, path, srcUrl, edgeColour, bgo) {
   /* settings as stored: no images, only references */
   const settingsNow = () => { const b0 = bg.o.bg; return {hq:B$('[data-bg-hq]').checked, edge:bg.o.edge, hair:!!bg.o.hair, light:bg.o.light, bw:!!bg.o.bw, fx:Object.assign({}, bg.o.fx), bg:{kind:b0.kind, colour:b0.colour, blur:b0.blur, tint:b0.tint, ref:b0.ref, flip:!!b0.flip}}; };
   const setControls = o => { if (o.hq != null) B$('[data-bg-hq]').checked = !!o.hq; B$('[data-bg-bw]').checked = !!o.bw; B$('[data-bg-flip]').checked = !!(o.bg && o.bg.flip); bg.o = {edge:+o.edge || 0, hair:!!o.hair, bw:!!o.bw, light:o.light == null ? 20 : +o.light, fx:Object.assign({kind:'', amt:50}, o.fx || {}), bg:Object.assign({}, o.bg || {kind:'grey'})};
-    B$('[data-bg-edge]').value = bg.o.edge; B$('[data-bg-hair]').checked = bg.o.hair; B$('[data-bg-light]').value = bg.o.light; B$('[data-bg-fx]').value = bg.o.fx.kind || ''; B$('[data-bg-fxamt]').value = bg.o.fx.amt; B$('[data-bg-fxamt]').hidden = !bg.o.fx.kind;
+    B$('[data-bg-edge]').value = bg.o.edge; B$('[data-bg-hair]').checked = bg.o.hair; B$('[data-bg-light]').value = bg.o.light; B$('[data-bg-fx]').value = bg.o.fx.kind || ''; B$('[data-bg-fxamt]').value = bg.o.fx.amt; B$('[data-bg-fxcol]').value = bg.o.fx.colour || '#ffffff'; B$('[data-bg-fxamt]').hidden = !bg.o.fx.kind; B$('[data-bg-fxcolw]').hidden = bg.o.fx.kind !== 'glow';
     const b0 = bg.o.bg; if (b0.blur != null) B$('[data-bg-blur]').value = b0.blur; if (b0.tint != null) B$('[data-bg-tint]').value = b0.tint;
     if (b0.kind === 'colour' && b0.colour) { B$('[data-bg-col]').value = b0.colour; B$('[data-bg-colsw]').style.background = b0.colour; }
     if (b0.kind === 'party') b0.colour = realCol(partyCol) ? partyCol : b0.colour || '#3366cc';
@@ -1484,7 +1505,7 @@ function cropper(root, src, preset, path, srcUrl, edgeColour, bgo) {
     if (b && b.o) setControls(b.o); else if (b && b.bg) setControls(b);
     await go.onclick();
     if (b && b.touch && bg.mask) { const T = await loadPic(b.touch); if (T) { WS.bgRemove.touchFrom(bg.mask, T); } }
-    if (b && b.crop && frame && img.width) { const c = b.crop; st.s = Math.max(+zoom.min, Math.min(+zoom.max, frame.w / (c.w * img.width))); st.x = frame.x - c.x * img.width * st.s; st.y = frame.y - c.y * img.height * st.s; zoom.value = st.s; }
+    if (b && b.crop && frame && img.width) { const c = b.crop; st.s = Math.max(+zoom.min, Math.min(+zoom.max, frame.w / (c.w * img.width))); st.x = frame.x - c.x * img.width * st.s; st.y = frame.y - c.y * img.height * st.s; st.moved = true; zoom.value = st.s; }
     await ensurePic(); recompose(); B$('.ws-bgrm').scrollIntoView({block:'nearest', behavior:'smooth'}); };
   go.onclick = async () => {
     if (!img.naturalWidth) return;
@@ -1493,7 +1514,7 @@ function cropper(root, src, preset, path, srcUrl, edgeColour, bgo) {
     const hq = B$('[data-bg-hq]').checked;
     if (hq) bgSt.textContent = WS.bgRemove && WS.bgRemove.hqReady() ? 'Finding the person (high quality, up to 20 seconds)…' : 'Loading the high-quality remover (first time only, 45 MB)…';
     try { await needBgJs(); if (hq) await WS.bgRemove.loadHQ(p => { bgSt.textContent = `Loading the high-quality remover… ${Math.round(p * 100)}%`; }); if (hq) bgSt.textContent = 'Finding the person (high quality, up to 20 seconds)…';
-      const m = await WS.bgRemove.mask(img, {hq}); if (disposed) return; bg.mask = m; bg.undo = []; B$('[data-tundo]').disabled = true; await ensurePic(); recompose(); go.hidden = true; opts.hidden = false; bgSt.textContent = hq ? 'Background removed (high quality). Pick a new one below.' : 'Background removed. Pick a new one below.'; }
+      const m = await WS.bgRemove.mask(img, {hq}); if (disposed) return; bg.mask = m; bg.undo = []; B$('[data-tundo]').disabled = true; await ensurePic(); recompose(); setBgUI(true); bgSt.textContent = hq ? 'Background removed (high quality). Pick a new one below.' : 'Background removed. Pick a new one below.'; }
     catch (e) { go.disabled = false; bgSt.textContent = whyFailed(e); }
   };
   $$('[data-bgk]', root).forEach(b => b.onclick = e => { const k = b.dataset.bgk;
@@ -1518,15 +1539,18 @@ function cropper(root, src, preset, path, srcUrl, edgeColour, bgo) {
   B$('[data-bg-bw]').onchange = e => { if (tainted) { e.target.checked = false; bgSt.textContent = 'This site blocks editing its pictures. Save the image to your device and upload it here.'; return; } bg.o.bw = e.target.checked; if (bg.comp) later(); else if (frame) draw(); };
   B$('[data-bg-hair]').onchange = e => { bg.o.hair = e.target.checked; if (e.target.checked) bgSt.textContent = 'Fine hair works best where the hair stands out from the old background.'; later(); };
   B$('[data-bg-light]').oninput = e => { bg.o.light = +e.target.value; later(); };
-  B$('[data-bg-fx]').onchange = e => { bg.o.fx = {kind:e.target.value, amt:+B$('[data-bg-fxamt]').value}; B$('[data-bg-fxamt]').hidden = !e.target.value; later(); };
-  B$('[data-bg-fxamt]').oninput = e => { bg.o.fx = {kind:bg.o.fx.kind, amt:+e.target.value}; later(); };
+  const fxNow = () => ({kind:B$('[data-bg-fx]').value, amt:+B$('[data-bg-fxamt]').value, colour:B$('[data-bg-fxcol]').value});
+  const fxShow = () => { const k = B$('[data-bg-fx]').value; B$('[data-bg-fxamt]').hidden = !k; B$('[data-bg-fxcolw]').hidden = k !== 'glow'; };
+  B$('[data-bg-fx]').onchange = e => { if (e.target.value === 'glow' && B$('[data-bg-fxcol]').value === '#ffffff' && realCol(partyCol)) B$('[data-bg-fxcol]').value = partyCol;   // a glow starts in the party colour
+    bg.o.fx = fxNow(); fxShow(); later(); };
+  B$('[data-bg-fxcol]').oninput = () => { bg.o.fx = fxNow(); later(); };
+  B$('[data-bg-fxamt]').oninput = () => { bg.o.fx = fxNow(); later(); };
   const hold = on => { bg.hold = on; if (frame) draw(); }, hb = B$('[data-bg-hold]');
   hb.onpointerdown = e => { e.preventDefault(); hold(true); }; hb.onpointerup = hb.onpointerleave = hb.onpointercancel = () => hold(false);
-  B$('[data-bg-off]').onclick = () => { bg.mask = bg.comp = null; setTool(''); opts.hidden = true; go.hidden = false; go.disabled = false; bgSt.textContent = ''; draw(); };
+  B$('[data-bg-off]').onclick = () => { bg.mask = bg.comp = null; setTool(''); setBgUI(false); go.disabled = false; bgSt.textContent = ''; draw(); };
   /* touch-up brush */
   const setTool = t => { bg.tool = bg.tool === t ? '' : t; $$('[data-tool]', root).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === bg.tool))); box.classList.toggle('ws-painting', !!bg.tool); if (!bg.tool) { bg.cursor = null; if (frame) draw(); } };
   $$('[data-tool]', root).forEach(b => b.onclick = () => setTool(b.dataset.tool));
-  B$('[data-bg-touchd]').ontoggle = e => { if (!e.target.open) setTool(''); };
   B$('[data-tundo]').onclick = () => { const u = bg.undo.pop(); if (u && bg.mask) { bg.mask.touch.set(u); later(); } B$('[data-tundo]').disabled = !bg.undo.length; };
   let last = null;
   const toMask = e => ({x:(e.offsetX - st.x) / st.s * bg.mask.w / img.width, y:(e.offsetY - st.y) / st.s * bg.mask.h / img.height, r:+B$('[data-brush]').value / st.s * bg.mask.w / img.width});
@@ -1551,7 +1575,7 @@ function cropper(root, src, preset, path, srcUrl, edgeColour, bgo) {
     if (!bg.comp) { const k = Math.min(1, IW / r.sw, IH / r.sh); if (k < 1) { const cx = r.sx + r.sw / 2, ey = r.sy + r.sh * .4; r.sw *= k; r.sh *= k; r.sx = cx - r.sw / 2; r.sy = ey - r.sh * .4; }   // keep inside the photo when nothing fills beyond it
       r.sx = Math.max(0, Math.min(IW - r.sw, r.sx)); r.sy = Math.max(0, Math.min(IH - r.sh, r.sy)); }
     const ns = frame.w / r.sw; zoom.max = Math.max(+zoom.max, ns * 1.5); zoom.min = Math.min(+zoom.min, ns * .5);
-    st.s = ns; st.x = frame.x - r.sx * ns; st.y = frame.y - r.sy * ns; zoom.value = ns; draw(); return true; };
+    st.s = ns; st.x = frame.x - r.sx * ns; st.y = frame.y - r.sy * ns; st.moved = true; zoom.value = ns; draw(); return true; };
   B$('[data-face]').onclick = async e => { const b = e.currentTarget; if (!img.naturalWidth || tainted) return; b.disabled = true; const prev = bgSt.textContent; bgSt.textContent = WS.bgRemove && WS.bgRemove.ready() ? 'Finding the face…' : 'Loading the face finder (first time only)…';
     try { if (await frameFace()) bgSt.textContent = prev || 'Framed to match a Wikipedia portrait.'; } catch (x) { bgSt.textContent = whyFailed(x); } b.disabled = false; };
   /* saved background presets (kept in the profile, so they sync) */
@@ -1606,7 +1630,8 @@ function cropper(root, src, preset, path, srcUrl, edgeColour, bgo) {
     } catch (x) { bgSt.textContent = whyFailed(x); all.disabled = btn.disabled = false; }
   };
   let disposed = false;
-  const observer = new ResizeObserver(() => { if (img.complete && img.width) { const old = frame; layout(); if (old) { st.x += (frame.W - old.W) / 2; st.y += (frame.H - old.H) / 2; } draw(); } });
+  // the window changing size (it widens into two columns on a computer) refits the picture until you've moved or zoomed it yourself
+  const observer = new ResizeObserver(() => { if (img.complete && img.width) { const old = frame; layout(); if (!st.moved) fit(); else if (old) { st.x += (frame.W - old.W) / 2; st.y += (frame.H - old.H) / 2; } draw(); } });
   observer.observe(box);
   return () => {
     disposed = true;
