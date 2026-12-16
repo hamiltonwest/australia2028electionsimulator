@@ -46,7 +46,7 @@ function handOffset(y, party, k) { const south = SOUTH.has(k), border = BORDER.h
   if (party === 'dem') { if (y >= 1868 && y <= 1892) o = .2; else if (y >= 1896) o = 1 * fade(y, 1948, 1996); } else if (party === 'rep' && y >= 1896) o = -.2 * fade(y, 1948, 1964);
   return border ? o / 2 : o; }
 US.handOffset = handOffset;
-const W = label => { const e = era(yr(label)), w = (LD()[label] && LD()[label].w) || [.7, .3]; return e && e.ws != null ? [1 - e.ws, e.ws] : w; };
+const W = label => { if (label === '2028') label = '2024'; const e = era(yr(label)), w = (LD()[label] && LD()[label].w) || [.7, .3]; return e && e.ws != null ? [1 - e.ws, e.ws] : w; };
 const congressOf = label => Math.max(1, Math.floor((yr(label) - 1787) / 2));
 /* Voteview party code for one of our party keys in a given election */
 const CODE = (key, label) => { const c = congressOf(label); return {dem:c >= 25 ? 100 : 555, nr:c >= 21 ? 1275 : 22, whig:29, rep:200, nu:200, lr:100, fed:c >= 4 ? 1 : 5000, dr:c >= 4 ? 13 : 4000, am:26}[key]; };
@@ -214,7 +214,8 @@ US._leanCore = {components, fuse, smooth, fullModel, bucket, isLandslide, presLe
 const LC = {}, DC = {};
 US.leanReset = () => { [RAW, CMP, LC, DC, LSL].forEach(o => Object.keys(o).forEach(k => delete o[k])); FULL = null; };
 function compute(d) {
-  const label = d.simulation ? '2024' : curYear(d), o = ovr(d), adj = d.leanAdj !== false, key = label + '|' + JSON.stringify(o) + '|' + adj + '|' + !!d.leanPop; if (LC[key] !== undefined) return key;
+  const midterm = d.simulation && d.leanAdj !== false && US.midtermLean ? (d.simulation.options?.midterm ?? 25) : 0;
+  const label = d.simulation ? '2024' : curYear(d), o = ovr(d), adj = d.leanAdj !== false, key = label + '|' + midterm + '|' + JSON.stringify(o) + '|' + adj + '|' + !!d.leanPop; if (LC[key] !== undefined) return key;
   const w = W(label), M = MODEL(), kc = M.k || 1, out = {}, det = {};
   if (!adj) {   // the presidential vote alone, no model
     const P = presLean(label, o, false); if (!P) { LC[key] = null; DC[key] = null; return key; }
@@ -244,6 +245,15 @@ function compute(d) {
     ks.forEach(k => { const x = X[k] || 0, ww = wgt(k); det[k].pE = det[k].E + x * (gE - det[k].E); det[k].pS = det[k].S + x * (gS - det[k].S); mE += ww * det[k].pE; mS += ww * det[k].pS; tw += ww; });
     mE /= tw; mS /= tw; ks.forEach(k => { const D = det[k]; D.E = D.pE - mE; D.S = D.pS - mS; delete D.pE; delete D.pS; out[k] = w[0] * D.E + w[1] * D.S; });
   }
+  // One electoral signal, not direct issue polling. Apply less of it to
+  // the social axis and preserve the model's existing combined weights.
+  if (midterm) for (const [k,x] of Object.entries(det)) {
+    const shift = US.midtermLean(k,midterm);
+    x.E += shift;
+    x.S += .6 * shift;
+    x.midterm = shift * (w[0] + .6 * w[1]);
+    out[k] = w[0]*x.E + w[1]*x.S;
+  }
   LC[key] = out; DC[key] = det; return key;
 }
 US.lean = d => { if (!US.leanData) { US.ensureLeanData && US.ensureLeanData(); return null; } return LC[compute(d)]; };
@@ -252,7 +262,7 @@ US.leanDetail = d => { if (!US.leanData) return null; return DC[compute(d)]; };
 US.leanHistory = (k, adj) => { const Ls = US.electionLabels || [], PRE = US.leanData && US.leanData._pre, M = MODEL(), kc = M.k || 1;
   return Ls.map(l => { const r = (PRE && PRE[l] ? PRE[l] : fullModel(adj !== false)[l] || {})[k]; if (!r) return null; const w = W(l); return [l, w[0] * r[0] + w[1] * r[1], kc * Math.sqrt(w[0] * w[0] * r[2] + w[1] * w[1] * r[3]), r[0], r[1]]; }).filter(Boolean); };
 /* the readings behind one state's figure, for the breakdown (points, combined axis) */
-US.leanBreakdown = (d, k) => { const label = curYear(d), C = components(label, ovr(d), d.leanAdj !== false), w = W(label), M = MODEL(), sg = M.sig[bucket(yr(label))] || {};
+US.leanBreakdown = (d, k) => { const label = d.simulation ? '2024' : curYear(d), C = components(label, ovr(d), d.leanAdj !== false), w = W(label), M = MODEL(), sg = M.sig[bucket(yr(label))] || {};
   if (!C || !C[k]) return []; return Object.keys(C[k]).map(t => { const x = C[k][t], s = (sg[t] || SIG0[t] || [9, 9]); return {t, v:w[0] * x[0] + w[1] * x[1], E:x[0], S:x[1], sd:Math.sqrt(w[0] * w[0] * s[0] * s[0] + w[1] * w[1] * s[1] * s[1]) * (t === 'p' && isLandslide(label) ? (M.ls || 1) : 1)}; }); };
 US.leanRank = d => { const L = US.lean(d); if (!L) return null; const ks = Object.keys(L).filter(k => k.length === 2).sort((a, b) => L[b] - L[a]); const r = {}; ks.forEach((k, i) => { r[k] = i + 1; }); r.n = ks.length; return r; };
 US.leanLabel = v => v == null ? '' : Math.abs(v) < .05 ? 'Even' : (v > 0 ? 'L+' : 'R+') + Math.abs(v).toFixed(1);

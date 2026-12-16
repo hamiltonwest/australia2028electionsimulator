@@ -45,7 +45,78 @@ const ratings = [
   [[8,-1,2,2,3],[5,1,1,3,0],[4,1,1,2,0],[2,1,0,3,-3],[5,0,2,1,2],[7,0,1,2,1]]
 ];
 // Dated starting values. GDP is the annualised quarterly growth rate.
-const defaults = {version:2, environment:0, economy:4.3, approval:37.9, turnout:64.3, others:1.9,
+// UF Election Lab voting-eligible turnout and 2026 House votes outside the two major parties.
+const house2026 = {total:119851942, dem:67260538, rep:50318121};
+const otherShare = 100 * (house2026.total - house2026.dem - house2026.rep) / house2026.total;
+// 2026 House district results and Cook PVI, retrieved 16 Dec 2026:
+// https://en.wikipedia.org/wiki/2026_United_States_House_of_Representatives_elections
+// [median Democratic two-party share minus (50 + signed D PVI), district count].
+// Include races with both parties and >=85% combined. The 413-district median
+// is +6.76. Subtract the common wave and shrink small samples toward zero.
+const houseLean = {
+  AL:[9.50,7],
+  AZ:[7.15,8],
+  AR:[5.62,4],
+  CA:[6.15,42],
+  CO:[6.51,8],
+  CT:[5.22,5],
+  DE:[6.36,1],
+  FL:[4.80,27],
+  GA:[6.50,14],
+  HI:[8.66,2],
+  ID:[4.92,2],
+  IL:[8.00,17],
+  IN:[10.75,9],
+  IA:[6.03,4],
+  KS:[7.17,4],
+  KY:[9.26,6],
+  LA:[4.89,4],
+  ME:[4.10,2],
+  MD:[5.12,8],
+  MA:[5.77,5],
+  MI:[4.01,13],
+  MN:[4.05,8],
+  MS:[8.41,4],
+  MO:[7.46,8],
+  MT:[3.87,2],
+  NE:[4.50,3],
+  NV:[9.87,4],
+  NH:[6.63,2],
+  NJ:[8.78,11],
+  NM:[8.70,3],
+  NY:[5.58,26],
+  NC:[9.07,14],
+  ND:[6.98,1],
+  OH:[6.50,15],
+  OK:[8.33,5],
+  OR:[1.98,6],
+  PA:[7.40,16],
+  RI:[8.73,2],
+  SC:[6.49,7],
+  SD:[1.00,1],
+  TN:[9.10,9],
+  TX:[8.15,38],
+  UT:[10.52,4],
+  VT:[0.85,1],
+  VA:[6.78,11],
+  WA:[4.31,10],
+  WV:[11.77,2],
+  WI:[3.95,7],
+  WY:[11.20,1],
+};
+const districtLean = {'ME-01':5, 'ME-02':3.2, 'NE-01':4.5, 'NE-02':5.32, 'NE-03':-1.02};
+const signal = ([value,n]) => Math.max(-4, Math.min(4,(value - 6.76)*n/(n+2)));
+const entries = Object.entries(houseLean);
+const weighted = entries.reduce((a,[k,x]) => a + signal(x)*Number(US.e2024.map.states[k].total),0);
+const centre = weighted / entries.reduce((a,[k]) => a + Number(US.e2024.map.states[k].total),0);
+US.midtermLean = (key, weight) => {
+  const state = houseLean[key.slice(0,2)];
+  if (!state) return 0;
+  let shift = signal(state) - centre;
+  if (districtLean[key] != null) shift += .25 * (districtLean[key] - state[0]);
+  return Math.max(-1.5,Math.min(1.5,shift * weight / 100));
+};
+const defaults = {version:3, environment:0, economy:4.3, approval:37.9, turnout:48.8, others:+otherShare.toFixed(1),
   volatility:0, midterm:25, rural:0, suburban:0, city:0, effects:true, ratings, locks:{}};
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 function strength(i, j, key, options) {
@@ -75,7 +146,7 @@ function generate(seed = Math.floor(Math.random() * 4294967296), settings = {}) 
   const turnout = previous && !o.locks.turnout ? +(64.3 + 4 * turnoutDraw * volatility).toFixed(1) : o.turnout;
   o.turnout = turnout;
   // https://en.wikipedia.org/wiki/2026_United_States_House_of_Representatives_elections
-  const house = 67260538 / (67260538 + 50318121), base = 75017613 / (75017613 + 77302580);
+  const house = house2026.dem / (house2026.dem + house2026.rep), base = 75017613 / (75017613 + 77302580);
   const economyEffect = previous ? .75 * o.economy : .35 * (o.economy - 2);
   const national = o.midterm / 100 * (house - base) + .055 * nationalDraw * volatility
     + (o.environment - economyEffect - .12 * (o.approval - 45)) / 100;

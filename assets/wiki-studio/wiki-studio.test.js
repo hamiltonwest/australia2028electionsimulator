@@ -650,8 +650,9 @@ test('2028 conditions stay fixed across seeds, including custom turnout', () => 
     const o = generate(seed).simulation.options;
     assert.equal(o.approval,37.9);
     assert.equal(o.economy,4.3);
-    assert.equal(o.turnout,64.3);
+    assert.equal(o.turnout,48.8);
     assert.equal(o.others,1.9);
+    assert.equal(generate(seed).turnoutSwing,"-15.5");
     assert.equal(o.environment,0);
     assert.equal(o.volatility,0);
     const custom = generate(seed,{approval:56.6,volatility:140,turnout:67.2});
@@ -674,4 +675,46 @@ test('US office lookup reads House, Senate and numbered offices as of election d
   assert.equal(role({office:'Governor of Maine',term_start:'{{start date|2028|1|1}}',term_end:'November 6, 2028'}),'Former Governor of Maine');
   assert.equal(role({office:'Governor of Maine',term_start:'November 8, 2028'}),'');
   assert.equal(role({office:'Governor of Maine',term_end:'2022'}),'Former Governor of Maine');
+});
+
+test('split districts show one circle per breakaway elector and retain district IDs', () => {
+  const {WS_US:us,WS} = scenarioContext(), d = us.buildElection('2024');
+  const draw = () => WS.usMap.svg({party:k => us.parties[k], pcol:() => '#888888'},d);
+  const svg = draw();
+  assert.equal((svg.match(/data-usdist=/g) || []).length,2);
+  for (const key of ['ME','NE']) {
+    assert.ok(svg.includes('data-usdist="' + key + '|1"'));
+    assert.ok(svg.includes(key + '-02:'));
+  }
+  assert.equal((svg.match(/r="13.2"/g) || []).length,2);
+  for (const k of ['ME','NE']) {
+    const s = d.map.states[k];
+    s.dist.forEach(x => x.w = s.w);
+  }
+  assert.ok(!draw().includes('data-usdist'));
+  d.map.states.NE.dist.forEach(x => x.w = 'c2');
+  assert.equal((draw().match(/data-usdist=/g) || []).length,3);
+  assert.equal(WS.usMap.tally(d).total,538);
+});
+
+test('2028 lean adjusts both axes slightly without contaminating 2024 or unadjusted views', () => {
+  const ctx = vm.createContext({window:{}, console});
+  for (const f of ['us-data','us-elections','us-2028','us-thirds','us-lean-data'])
+    vm.runInContext(read('assets/wiki-studio/' + f + '.js'),ctx);
+  const us = ctx.window.WS_US, base = us.buildElection('2024'), d = us.buildElection('2028', 19);
+  const old = us.leanDetail(base), before = JSON.stringify(old), next = us.leanDetail(d);
+  const [e,s] = us.axisWeights(d);
+  for (const [k,x] of Object.entries(next)) {
+    assert.ok(Math.abs(x.E-old[k].E) <= 1.50001);
+    assert.ok(Math.abs(x.S-old[k].S) <= .90001);
+    assert.ok(Math.abs(e*x.E + s*x.S - us.lean(d)[k]) < 1e-9);
+  }
+  assert.ok(next.MI.E < old.MI.E && next.MI.S < old.MI.S);
+  assert.ok(next.TX.E > old.TX.E && next.TX.S > old.TX.S);
+  assert.equal(next.AK.E,old.AK.E);
+  assert.equal(next.DC.S,old.DC.S);
+  assert.notEqual(next['NE-02'].midterm,next['NE-03'].midterm);
+  assert.equal(JSON.stringify(us.leanDetail(base)),before);
+  d.simulation.options.midterm = 0;
+  assert.equal(JSON.stringify(us.leanDetail(d)),before);
 });

@@ -145,6 +145,10 @@ WS.usLeanAccuracy = async () => {
 /* a state's ideological lean across every election, and the readings behind this year's figure */
 WS.usLeanHistory = k => {
   const u = ui(), d = u.page().data, H = WS_US.leanHistory(k, d.leanAdj !== false), nm = (WS_US.states[k] || {}).name || k, y0 = (String(d.title || '').match(/\d{4}/) || [''])[0];
+  if (d.simulation) {
+    const x = WS_US.leanDetail(d)?.[k];
+    if (x) H.push(['2028', WS_US.lean(d)[k], x.u, x.E, x.S]);
+  }
   if (!H.length) return u.toast('No ideological lean for ' + nm);
   const W = 640, Ht = 240, pl = 46, pr = 12, pt = 14, pb = 28, ys = H.map(h => parseInt(h[0], 10)), x0 = Math.min(...ys), x1 = Math.max(...ys);
   const lim = Math.max(15, ...H.map(h => Math.abs(h[1]) + h[2])), X = y => pl + (y - x0) / Math.max(1, x1 - x0) * (W - pl - pr), Y = v => pt + (1 - (v + lim) / (2 * lim)) * (Ht - pt - pb);
@@ -156,12 +160,13 @@ WS.usLeanHistory = k => {
   const chart = `<svg class="ulh" viewBox="0 0 ${W} ${Ht}" role="img" aria-label="${esc(nm)}: ideological lean in every election"><rect x="${pl}" y="${pt}" width="${W - pl - pr}" height="${(Ht - pt - pb) / 2}" class="ulh-l"/><rect x="${pl}" y="${pt + (Ht - pt - pb) / 2}" width="${W - pl - pr}" height="${(Ht - pt - pb) / 2}" class="ulh-r"/>${ticks.join('')}<line x1="${pl}" x2="${W - pr}" y1="${Y(0)}" y2="${Y(0)}" class="ulh-zero"/><polygon points="${band}" class="ulh-band"/>${line(3, 'ulh-e')}${line(4, 'ulh-s')}${line(1, 'ulh-v')}${cur ? `<circle cx="${X(parseInt(cur[0], 10))}" cy="${Y(cur[1])}" r="4.5" class="ulh-cur"/>` : ''}${yt}<text x="${pl + 4}" y="${pt + 12}" class="ulh-tag">Left</text><text x="${pl + 4}" y="${Ht - pb - 5}" class="ulh-tag">Right</text></svg>`;
   // this year's readings: each source's figure and how much it counts, plus the neighbouring elections
   const SRC = {p:'Presidential vote', c:'Congressional delegation (Voteview)', d:'Senate and House vote', m:'Opinion polls (Caughey & Warshaw)', a:'Survey ideology (American Ideology Project)', g:'State legislature (Shor & McCarty)'};
-  const B = WS_US.leanBreakdown(d, k), D = (WS_US.leanDetail(d) || {})[k], L = (WS_US.lean(d) || {})[k], pre = WS_US.leanData && WS_US.leanData._pre && WS_US.leanData._pre[d.year] && WS_US.leanData._pre[d.year][k], w = WS_US.axisWeights(d);
+  const B = WS_US.leanBreakdown(d, k), D = (WS_US.leanDetail(d) || {})[k], L = (WS_US.lean(d) || {})[k], pre = WS_US.leanData?._pre?.[d.simulation ? '2024' : d.year]?.[k], w = WS_US.axisWeights(d);
   const precs = B.map(b => 1 / (b.sd * b.sd)), pp = pre ? 1 / (w[0] * w[0] * pre[5] + w[1] * w[1] * pre[7]) : 0, tot = precs.reduce((a, b) => a + b, 0) + pp;
   const rows = B.map((b, i) => `<tr><td>${esc(SRC[b.t] || b.t)}</td><td>${esc(WS_US.leanLabel(b.v))}</td><td>${Math.round(precs[i] / tot * 100)}%</td></tr>`).join('')
     + (pre ? `<tr><td>Neighbouring elections <span class="ws-note">(the trend before and after)</span></td><td>${esc(WS_US.leanLabel(w[0] * pre[4] + w[1] * pre[6]))}</td><td>${Math.round(pp / tot * 100)}%</td></tr>` : '');
   const body = `<div class="ulh-wrap"><p class="ws-note">Points left or right of the nation in every election. The shaded band is the model's ±; the thin lines are the economic (dashed) and social (dotted) axes.</p>${chart}
     ${L != null && D ? `<h3>${esc(y0)}: ${esc(WS_US.leanLabel(L))} <span class="ws-note">± ${D.u.toFixed(1)} · economic ${esc(WS_US.leanLabel(D.E))}, social ${esc(WS_US.leanLabel(D.S))}</span></h3>` : ''}
+    ${d.simulation ? `<p class="ws-note">2024 baseline evidence below. Estimated 2026 House adjustment to combined lean ${(D?.midterm || 0).toFixed(2)} pp (+ left, − right).</p>` : ''}
     ${B.length ? `<table class="wikitable ulh-t"><tr><th>Evidence</th><th>Reading</th><th>Counts for</th></tr>${rows}</table><p class="ws-note">Each source counts in proportion to how reliable it has proved in this era; landslides lean more on neighbouring elections. See Credits &amp; data sources for the method.</p>` : ''}</div>`;
   u.modal(nm + ' — ideological lean', body);
 };
@@ -171,7 +176,7 @@ if (WS.usMap && WS.usMap.leanView == null) { try { WS.usMap.leanView = localStor
 const mapViewPicker = () => `<div class="usmap-view ws-noexport"><label>Map shows <select data-usmap-view aria-label="What the map shows">${MAPV.map(([v, t]) => `<option value="${v}"${(WS.usMap.leanView || '') === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label></div>`;
 function leanView(ctx, d) {
   const m = WS.usMap.leanView; if (!m || !WS_US.lean) return null; const L = WS_US.lean(d), D = WS_US.leanDetail(d); if (!L || !D) return null;
-  const y = (String(d.title || '').match(/\d{4}/) || [''])[0], Ls = WS_US.electionLabels || [], pl = Ls[Ls.indexOf(String(d.year || y)) - 1];
+  const y = (String(d.title || '').match(/\d{4}/) || [''])[0], Ls = WS_US.electionLabels || [], pl = d.simulation ? '2024' : Ls[Ls.indexOf(String(d.year || y)) - 1];
   let prev = null; if (m === 'dv') { if (!pl) return null; const P = WS_US.leanData._pre && WS_US.leanData._pre[pl]; if (!P) return null; const w = WS_US.axisWeights({year:pl}); prev = {}; Object.keys(P).forEach(k => { prev[k] = w[0] * P[k][0] + w[1] * P[k][1]; }); }
   const val = {}; Object.keys(L).forEach(k => { if (k.length !== 2) return; val[k] = m === 'v' ? L[k] : m === 'E' ? D[k].E : m === 'S' ? D[k].S : prev[k] != null ? L[k] - prev[k] : null; });
   const vs = Object.values(val).filter(v => v != null).map(Math.abs).sort((a, b) => a - b), max = Math.max(m === 'dv' ? 3 : 8, vs[Math.floor(vs.length * .9)] || 20);
@@ -279,7 +284,11 @@ function modelPanel() {
     if (o.volatility === 100) o.volatility = 0;
     if (!o.locks.turnout) o.turnout = F.defaults.turnout;
     if (o.others === 2) o.others = F.defaults.others;
-    o.version = 2;
+    o.version = F.defaults.version;
+  }
+  if (o.version === 2) {
+    if (o.turnout === 64.3 && !o.locks.turnout) o.turnout = F.defaults.turnout;
+    o.version = F.defaults.version;
   }
   const check = b => b ? ' checked' : '';
   const lock = k => `<label class="uf-lock"><input type="checkbox" data-lock="${k}"${check(o.locks[k])}> Lock</label>`;
@@ -310,13 +319,14 @@ function modelPanel() {
     ${range('others','Third parties (%)',0,30,.1)}
     ${range('volatility','Random variation (%)',0,200,10)}
     <p>Baseline from <a href="https://www.realclearpolling.com/polls/approval/donald-trump/approval-rating" target="_blank" rel="noopener">RealClearPolling</a> (37.9% approval, Nov 16–Dec 14, 2026) and
-    <a href="https://www.bea.gov/data/gdp/gross-domestic-product" target="_blank" rel="noopener">BEA</a> (4.3% growth, Q3 2026 second estimate). Turnout and third parties use 2024 results. Additional swing and variation start at zero.</p>
+    <a href="https://www.bea.gov/data/gdp/gross-domestic-product" target="_blank" rel="noopener">BEA</a> (4.3% growth, Q3 2026 second estimate). The <a href="https://en.wikipedia.org/wiki/2026_United_States_House_of_Representatives_elections" target="_blank" rel="noopener">2026 midterms</a> supply turnout (48.8% of eligible voters) and the share of House votes outside the two major parties (1.9%, including independents and write-ins). Additional swing and variation start at zero.</p>
     </details><details><summary>State trends and assumptions</summary>
     ${range('midterm','2026 House vote weight (%)',0,100,5)}
     ${range('rural','More rural states (pp)',-8,8,.5)}
     ${range('suburban','Mixed and suburban states (pp)',-8,8,.5)}
     ${range('city','Highly urban states (pp)',-8,8,.5)}
     <p>Population estimate ${sim.population.toLocaleString('en-US')} from 2010–20 growth. State shifts use 2020–24 results, the national 2026 House vote and regional variation. Urban shares approximate the three groups. Higher approval and growth help the incumbent party.</p>
+    <p>2028 lean starts from 2024. The House weight also adjusts economic lean by up to 1.5 points and social lean by up to 0.9, using local results relative to district partisanship and the national swing. Both are estimates. Set the weight to zero to remove this effect.</p>
     <p>Ratings are fictional. Home states and regions get a bonus. Running mates have 30% of a nominee’s effect. Zero variation removes random vote shifts.</p></details>
     <p>Recalculate keeps these tickets, turnout and the same random draw. New draw randomises unlocked choices. Both replace election edits. Undo restores them.</p>
     <div class="uf-actions"><button class="ws-btn" data-only>Keep votes, update tickets</button>
