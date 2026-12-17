@@ -39,7 +39,14 @@ R('pmlist', {
 
 /* ---------------- presidential election ---------------- */
 WS.tplNew.uscand = () => ({id:'c' + U.uid(), name:'New candidate', link:'', pty:{party:'ind', color:''}, img:'', home:'', homeLink:'', mate:'', mateLink:'', votes:'', pct:''});
-const PTY = c => (c && c.pty) || {};
+const PTY = c => c?.pty || c || {};
+// Resolve the ticket colour once for charts, portrait borders and slider accents.
+WS.usPartyColor = (ctx,d,c) => {
+  if (!c) return '#72777d';
+  const p = PTY(c);
+  const period = d.historic && WS_US.periodColours(curYear(d),c);
+  return ctx.pcol(p.party,period?.color || p.color);
+};
 /* the party's logo after its name (Wikipedia-style small round icon) */
 const pico = (ctx, k, col) => { const u = k && ctx.picon ? ctx.picon(k) : ''; if (!u) return ''; const P = ctx.party(k) || {}; col = col || (P.tintIcon ? ctx.pcol(k) : ''); return col && H.tintImg ? H.tintImg('usico', esc(u), P.iconColor || P.color, col) : ` <img class="usico" src="${esc(u)}" alt="">`; };
 const toPty = c => { if (c && !c.pty) { c.pty = {party:c.party || 'ind', color:c.color || ''}; delete c.party; delete c.color; } return c; };
@@ -95,7 +102,14 @@ function roleSeed(d, c, field) {
 const inList = name => { presIndex(); const k = nameKey(name); return !!k && (PRESIDX.has(k) || VPIDX.has(k)); };
 const listLink = name => false && name && inList(name) && !S_EDIT() ? ` <a class="usx us-xl" data-uslist="${esc(U.text(name))}" title="Show in the list of presidents">↗</a>` : '';
 const dispNote = (path, v) => v || S_EDIT() ? ` <small>(${H.e(path, v || '', {ph:'+n disputed'})})</small>` : '';
-const roleLine = (path, auto, ov, c) => (auto || ov || S_EDIT()) ? `<div class="us-role">${H.auto(path, auto, ov)}</div>` : '';
+function roleLine(d,c,cp,field) {
+  const mate = field === 'mateRole', name = U.text((mate ? c.mate : c.name) || '').trim();
+  const auto = roleSeed(d,c,field), ov = c[field], hidden = ov === ' ';
+  const editable = S_EDIT() && name;
+  if (!editable && (hidden || !(ov || auto))) return '';
+  const swap = editable ? ` data-pol="${cp}#${field}" data-swap-label="Swap position for ${esc(name)}"` : '';
+  return `<div class="us-role"${swap}>${H.auto(cp+'.'+field,auto,ov,hidden ? '' : undefined)}</div>`;
+}
 const linkOr = (path, v, art, ph) => art && !S_EDIT() ? wl(U.safeHTML(v), art) : H.e(path, v, {ph});
 
 const NUMW = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
@@ -299,9 +313,14 @@ function modelPanel() {
   }
   const check = b => b ? ' checked' : '';
   const lock = k => `<label class="uf-lock"><input type="checkbox" data-lock="${k}"${check(o.locks[k])}> Lock</label>`;
+  const ctx = WS.ctx(u.profile());
+  const ticketColour = party => WS.usPartyColor(ctx,d,d.candidates.find(c=>PTY(c).party===party) || {party,id:''});
+  const tintSwing = input => {
+    input.style.accentColor = +input.value === 0 ? '#72777d' : ticketColour(+input.value>0?'dem':'rep');
+  };
   const tickets = F.fields.map((field,i) => {
     const c = d.candidates.find(c => c.id === 'c'+(i+1));
-    return `<fieldset><legend>${i ? 'Democratic' : 'Republican'} ticket</legend>` +
+    return `<fieldset style="--ticket-colour:${esc(ticketColour(i?'dem':'rep'))}"><legend>${i ? 'Democratic' : 'Republican'} ticket</legend>` +
       ['nom','mate'].map((role,j) => {
         const key = role+i, idx = field.findIndex(([name]) => name === (j ? c?.mate : c?.name));
         o[key] = idx >= 0 ? idx : o[key] ?? j;
@@ -349,9 +368,11 @@ function modelPanel() {
         `<label class="uf-range">${label} <output>${o.ratings[i][j][k]}</output><input type="range" min="${k ? -5 : -10}" max="${k ? 5 : 10}" value="${o.ratings[i][j][k]}" data-rating="${i}-${j}-${k}"></label>`).join('')).join('');
   }
   refresh(0); refresh(1);
+  tintSwing(b.querySelector('[data-param="environment"]'));
   b.oninput = e => {
     const t = e.target, {param, rating} = t.dataset;
     if (!param && !rating) return;
+    if (param === 'environment') tintSwing(t);
     t.parentNode.querySelector('output').textContent = t.value;
     if (rating) { const [i,j,k] = rating.split('-'); o.ratings[i][j][k] = +t.value; }
     else o[param] = +t.value;
@@ -392,6 +413,11 @@ function modelPanel() {
       }
       const same = button.hasAttribute('data-calc');
       const draw = F.generate(same ? sim.seed : undefined, same ? {...o,locks:{nom0:true,nom1:true,mate0:true,mate1:true,turnout:true}} : o);
+      // A new draw changes people and votes. Keep local colours with their party.
+      for (const c of draw.candidates) {
+        const old = p.data.candidates.find(x=>PTY(x).party === c.pty.party);
+        if (PTY(old).color) c.pty.color = PTY(old).color;
+      }
       draw.ticketSettings = {...draw.simulation.options, locks:o.locks};
       replaceDraw(p,draw);
     });
@@ -491,11 +517,11 @@ function periodContext(ctx,d) {
   return WS.ctx({...ctx.profile,customParties:Object.fromEntries(custom)});
 }
 function voteBars(ctx,d,T) {
-  const cs = mapView(d).candidates, total = U.num(d.totalVotes) || cs.reduce((a,c)=>a+(U.num(c.votes)||0),0);
+  const cs = d.candidates || [], total = U.num(d.totalVotes) || cs.reduce((a,c)=>a+(U.num(c.votes)||0),0);
   function chart(ev) {
     const parts = cs.map(c => ({
       name:U.text(c.short || c.name).trim(),
-      color:ctx.pcol(c.party,c.color),
+      color:WS.usPartyColor(ctx,d,c),
       n:ev ? U.num(c.evOv) ?? T.ev[c.id] : U.num(c.pct) ?? (total ? 100*U.num(c.votes)/total : 0)
     })).filter(x=>x.n>0).sort((a,b)=>b.n-a.n);
     if (!parts.length) return '';
@@ -556,11 +582,11 @@ function infoboxHTML(page, ctx) {
     const Rw = (lab, fn) => `<tr><th>${lab}</th>${cols.map(i => i < 0 ? '<td></td>' : `<td>${fn(cs[i], `data.candidates.${i}`, i)}</td>`).join('')}</tr>`;
     return (gi ? '<tr><td colspan="3"><hr></td></tr>' : '')
       + `<tr><td style="width:27%"></td>${cols.map(() => '<td style="width:36.5%"></td>').join('')}</tr>`
-      + `<tr><td></td>${cols.map(i => i < 0 ? '<td></td>' : `<td class="wpic" style="border-bottom:6px solid ${esc(ctx.pcol(PTY(cs[i]).party, view.candidates[i].color))}"${H.L('data.candidates', i, 'x')}><div class="portrait">${H.img(`data.candidates.${i}.img`, cs[i].img, {q:cs[i].name, alt:cs[i].name})}</div>${H.menu('uscand', `data.candidates.${i}`)}</td>`).join('')}</tr>`
-      + Rw('Nominee', (c, cp, i) => roleLine(cp + '.role', roleSeed(d, c, 'role'), c.role) + `<span data-pol="${cp}">${B(won(i), linkOr(cp + '.name', c.name, c.link, 'Name'))}</span>${listLink(c.name)}`)
+      + `<tr><td></td>${cols.map(i => i < 0 ? '<td></td>' : `<td class="wpic" style="border-bottom:6px solid ${esc(WS.usPartyColor(ctx,d,cs[i]))}"${H.L('data.candidates', i, 'x')}><div class="portrait">${H.img(`data.candidates.${i}.img`, cs[i].img, {q:cs[i].name, alt:cs[i].name})}</div>${H.menu('uscand', `data.candidates.${i}`)}</td>`).join('')}</tr>`
+      + Rw('Nominee', (c, cp, i) => roleLine(d,c,cp,'role') + `<span data-pol="${cp}">${B(won(i), linkOr(cp + '.name', c.name, c.link, 'Name'))}</span>${listLink(c.name)}`)
       + Rw('Party', (c, cp, i) => { const p = view.candidates[i], P = ctx.party(p.party) || {}; return `<span data-pol="${cp}.pty#party"><span data-party="${cp}.pty">${wl(esc(ctx.pname(p.party)), P.article || ctx.pname(p.party))}${pico(ctx, p.party, p.color)}</span></span>${H.swatch && H.swatch(cp + '.pty.color', ctx.pcol(p.party, p.color), p.party)}`; })
       + Rw('Home&nbsp;state', (c, cp) => `<span data-pol="${cp}#home">` + sflag(c.home) + linkOr(cp + '.home', c.home, c.homeLink || (c.home ? U.text(c.home).replace(/ /g, '_') : ''), 'Home state') + '</span>')
-      + Rw('Running&nbsp;mate', (c, cp, i) => c.mateVarious ? variousHTML(c, cp) : roleLine(cp + '.mateRole', roleSeed(d, c, 'mateRole'), c.mateRole) + `<span data-pol="${cp}#mate">` + B(won(i), linkOr(cp + '.mate', c.mate, c.mateLink || (c.mate ? U.text(c.mate).replace(/ /g, '_') : ''), 'Running mate')) + '</span>' + listLink(c.mate))
+      + Rw('Running&nbsp;mate', (c, cp, i) => c.mateVarious ? variousHTML(c, cp) : roleLine(d,c,cp,'mateRole') + `<span data-pol="${cp}#mate">` + B(won(i), linkOr(cp + '.mate', c.mate, c.mateLink || (c.mate ? U.text(c.mate).replace(/ /g, '_') : ''), 'Running mate')) + '</span>' + listLink(c.mate))
       + (d.showAlliance || cs.some(hasAlliance) ? Rw('Alliance', (c, cp) => allianceCell(ctx,c,cp)) : '')
       + (d.showMateParty !== false ? Rw('Party', (c, cp) => { if (c.mateVarious) return ''; const p = {...(c.matePty || PTY(c))}, P = ctx.party(p.party) || {}; if (d.historic && WS_US.parties[p.party]) p.color = p.party===PTY(c).party ? WS_US.periodColours(curYear(d),c).color : P.color; return `<span data-pol="${cp}.matePty#party"><span data-party="${cp}.matePty">${wl(esc(ctx.pname(p.party)), P.article || ctx.pname(p.party))}${pico(ctx, p.party, p.color)}</span></span>${H.swatch && H.swatch(cp + '.matePty.color', ctx.pcol(p.party, p.color), p.party)}`; }) : '')
       + (d.showMateHome !== false ? Rw('Home&nbsp;state', (c, cp) => { if (c.mateVarious) return ''; const mh = c.mateHome != null && c.mateHome !== '' ? c.mateHome : roleSeed(d, c, 'mateHome'), s = homeState(mh); return `<span data-pol="${cp}#mateHome">` + sflag(mh) + (S_EDIT() ? H.auto(cp + '.mateHome', roleSeed(d, c, 'mateHome'), c.mateHome) : (s ? wl(esc(mh), s.article) : esc(mh))) + '</span>'; }) : '')
@@ -1165,6 +1191,7 @@ function usRoster() {
 const wpImg = name => 'wp:' + name.replace(/ /g, '_');
 WS.usSwap = (path, anchor) => {
   const u = ui(), [cp, what] = path.split('#'), pg = u.page(), d = pg.data, c = U.get(pg, cp); if (!c) return;
+  if (what === 'role' || what === 'mateRole') return chooseOffice(cp,c,what === 'mateRole');
   if (what === 'home' || what === 'mateHome') {
     const field = what === 'home' ? 'home' : 'mateHome';
     const P = WS.usMap.PATHS, curN = U.text(c[field] || ''), names = Object.entries(WS_US.states);
@@ -1251,6 +1278,8 @@ async function chooseOffice(path,c,mate) {
     const best = roleSeed(d,c,field) || info.role || rosterRole(name,year);
     const items = [...new Set([best,c[field],info.role,...(info.offices || [])].filter(v=>v && v.trim()))];
     select.replaceChildren(...items.map(t=>new Option(U.text(t)+(t===best?' (recommended)':''),t)),new Option('Hide position',' '));
+    if (c[field] && items.includes(c[field])) select.value = c[field];
+    if (c[field] === ' ') select.value = ' ';
   }
   draw();
   select.onchange = () => select.dataset.changed = 1;

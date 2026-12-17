@@ -489,7 +489,7 @@ function colorPanel(btn) {
   const b = UI.modal('Colour', '', {small:true, top:true});
   b.innerHTML = `<div class="ws-cpanel">
     <div class="ws-cp-top"><input type="color" data-c value="${esc(cur)}" aria-label="Colour"><input class="ws-in" data-hex value="${esc(cur.toUpperCase())}" maxlength="7" aria-label="Hex colour" spellcheck="false"></div>
-    ${party ? `<label class="us-opt"><span><b>Apply to every ${esc(pname)} colour in ${scope}</b><small>Party cells, portrait bars and the map</small></span><input type="checkbox" data-all${LS.get(CP_KEY, true) ? ' checked' : ''}></label>` : ''}
+    ${party ? `<label class="us-opt"><span><b>Apply to every ${esc(pname)} colour in ${scope}</b><small>${cand ? 'Party cells, portrait and vote bars, sliders and the map' : 'Party cells, portrait bars and the map'}</small></span><input type="checkbox" data-all${LS.get(CP_KEY, true) ? ' checked' : ''}></label>` : ''}
     ${cand ? `<label class="us-opt" style="cursor:default"><span><b>Name in map caption</b><small>e.g. “Crimson denotes states won by…”. Leave blank for automatic.</small></span></label><input class="ws-in" data-cname value="${esc(U.text(cand.mapColorName || ''))}" placeholder="${esc(autoName(cur))}" aria-label="Colour name in map caption" style="width:100%;margin-bottom:8px">` : ''}
     ${def ? `<button type="button" class="ws-mini" data-def>↺ ${esc(pname)} default (${esc(String(def).toUpperCase())})</button>` : ''}
     <div class="ws-cp-h">Recent</div><div class="ws-cp-recent">${recentColors().map(h => `<button type="button" data-rc="${esc(h)}" title="${esc(h)}" style="background:${esc(h)}"></button>`).join('') || '<span class="ws-note">Colours you pick will appear here.</span>'}</div>

@@ -162,7 +162,7 @@ function decorate() {
     h._item = n; if (getComputedStyle(host).position === 'static') host.style.position = 'relative'; host.appendChild(h);
   });
   $$('#ws-article [data-pol]').forEach(n => {
-    const label = 'Swap ' + (n.textContent.trim() || 'politician');
+    const label = n.dataset.swapLabel || 'Swap ' + (n.textContent.trim() || 'politician');
     const btn = el('button', {type:'button', class:'ws-swap', 'aria-label':label, title:label, 'data-swap':n.dataset.pol},
       '<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h14l-3.5-3.5M17 14H3l3.5 3.5"/></svg>');
     n.appendChild(btn);

@@ -461,7 +461,7 @@ function open() {
   let P = null;
   const draw = () => {
     const d = u.page().data, sw = d.sw, o = opts(d), cs = d.candidates || [], T = WS.usMap.tally(d), nm = id => last((cs.find(c => c.id === id) || {}).name);
-    const ctx = WS.ctx(u.profile()), col = c => ctx.pcol((c.pty || {}).party, (c.pty || {}).color);
+    const ctx = WS.ctx(u.profile()), col = c => WS.usPartyColor(ctx,d,c);
     const opt = sel => cs.map(c => `<option value="${c.id}"${c.id === sel ? ' selected' : ''}>${esc(last(c.name))}</option>`).join('');
     const tp = tipping(d), H = hist(curYear(d));
     const changed = Object.keys(sw.base.st).map(k => [k, vsReal(d, k)]).filter(x => x[1]);
@@ -489,7 +489,7 @@ function open() {
       return `<h3>Candidates</h3>` + cs.map(c => { const o = (sw.cand || {})[c.id] || {}, big = bigs.includes(c.id), A = big ? (bigs.find(x => x !== c.id) || '') : bigs[0], Bn = big || bigs.length < 2 ? 'Other candidates' : nm(bigs[1]), mix = defMix(d, c.id, bigs, o);
         const r = R && (R.candidates || []).find(x => x.id === c.id), rp = r ? num(r.pct) : null, cur = num(c.pct) || 0;
         return `<div class="us-cand" data-cand="${c.id}"><div class="us-cand-h"><i style="background:${esc(col(c))}"></i><b>${esc(U.text(c.name))}</b><span class="ws-note" data-cv>${cur.toFixed(1)}%${rp != null ? ` (original ${rp.toFixed(1)}%)` : ''}</span>${o.d ? '<button type="button" class="ws-mini" data-cand-reset aria-label="Reset">↺</button>' : ''}</div>
-        <input type="range" class="us-scen-range" data-cpct min="0" max="${Math.max(60, Math.ceil(cur + 15))}" step="0.1" value="${cur.toFixed(1)}" aria-label="${esc(U.text(c.name))} vote share">
+        <input type="range" class="us-scen-range" data-cpct style="accent-color:${esc(col(c))}" min="0" max="${Math.max(60, Math.ceil(cur + 15))}" step="0.1" value="${cur.toFixed(1)}" aria-label="${esc(U.text(c.name))} vote share">
         <div class="us-cand-mix"><span>◀ ${esc(nm(A))}</span><input type="range" data-cmix min="0" max="100" step="5" value="${Math.round(mix * 100)}" aria-label="Where ${esc(U.text(c.name))}'s votes come from"><span>${esc(Bn)} ▶</span></div>
         <div class="ws-note us-cand-mixv" data-mv>Takes ${Math.round(mix * 100)}% from ${esc(nm(A))}, ${100 - Math.round(mix * 100)}% from ${esc(Bn)}</div>${(() => {
           // ballot access: states the candidate was left off, and whether they have now qualified there
@@ -534,6 +534,11 @@ function open() {
       <tr><th>From new voters</th><td><input class="ws-in" type="number" min="0" max="80" step="5" data-o="turnout" value="${o.turnout}" aria-label="Share from new voters"> %</td></tr>
     </table><p class="ws-note">State sensitivity, links and the build-up rate (${H.slope.toFixed(0)} pts of margin per Electoral College) come from ${H.pairs} pairs of elections around ${esc(curYear(d))}.</p></details>
     <div class="us-scen-foot"><span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="ws-btn" data-reset title="Clear flips and sliders">Reset scenario</button><button type="button" class="ws-btn" data-realall title="Restore the original vote totals">Restore original result</button></span><button type="button" class="ws-btn ws-primary" data-done>Done</button></div>`;
+    const gains = col(cs.find(c=>c.id===sw.nat.a)), losses = col(cs.find(c=>c.id===sw.nat.b));
+    for (const input of body.querySelectorAll('[data-s],[data-region]')) {
+      input.oninput = () => { input.style.accentColor = +input.value === 0 ? '#72777d' : +input.value > 0 ? gains : losses; };
+      input.oninput();
+    }
     // jump links to each section (the panel is long on a phone)
     const hs = [...body.querySelectorAll('h3, details.us-scen-d > summary')].filter(h => !h.closest('.us-scen-jump'));
     if (hs.length > 3) { const nav = document.createElement('nav'); nav.className = 'us-scen-jump'; nav.setAttribute('aria-label', 'Sections');
@@ -664,7 +669,7 @@ function mini(kind, id) {
       const bigs = bigsOf(d);
       const o = (sw.cand || {})[id] || {}, big = bigs.includes(id), A = big ? (bigs.find(x => x !== id) || '') : bigs[0], Bn = big || bigs.length < 2 ? 'Other candidates' : nm(bigs[1]), mix = defMix(d, id, bigs, o);
       let R = null; try { R = WS_US.buildElection(curYear(d), d.simulation); } catch (e) {} const r = R && (R.candidates || []).find(x => x.id === id), rp = r ? num(r.pct) : null, cur = num(c.pct) || 0;
-      h += cs.length < 2 ? '<p class="ws-note">Needs at least two candidates.</p>' : `<h3>Vote share</h3><input type="range" class="us-scen-range" data-cpct min="0" max="${Math.max(60, Math.ceil(cur + 15))}" step="0.1" value="${cur.toFixed(1)}" aria-label="Vote share">
+      h += cs.length < 2 ? '<p class="ws-note">Needs at least two candidates.</p>' : `<h3>Vote share</h3><input type="range" class="us-scen-range" data-cpct style="accent-color:${esc(WS.usPartyColor(WS.ctx(u.profile()),d,c))}" min="0" max="${Math.max(60, Math.ceil(cur + 15))}" step="0.1" value="${cur.toFixed(1)}" aria-label="Vote share">
         <div class="us-scen-line"><span class="ws-note" data-cv>${cur.toFixed(1)}%${rp != null ? ` (original ${rp.toFixed(1)}%)` : ''}</span>${o.d ? '<button type="button" class="ws-mini" data-cand-reset>↺ Reset</button>' : ''}</div>
         <h3>Takes votes from</h3><div class="us-cand-mix"><span>◀ ${esc(nm(A))}</span><input type="range" data-cmix min="0" max="100" step="5" value="${Math.round(mix * 100)}" aria-label="Where the votes come from"><span>${esc(Bn)} ▶</span></div>
         <div class="ws-note" data-mv>${Math.round(mix * 100)}% from ${esc(nm(A))}, ${100 - Math.round(mix * 100)}% from ${esc(Bn)}</div>`;
