@@ -1486,3 +1486,13 @@ body.ws-editing .usg-cell.on .us-future.ws-edit-only {display:flex!important;gap
 body.ws-editing #ws-article .wpib-us .us-role[data-pol]{display:flex;align-items:center;justify-content:center;min-height:24px;margin-bottom:4px;overflow-wrap:anywhere}
 body.ws-editing #ws-article .wpib-us .wpp td .us-role[data-pol]>.ws-swap{left:auto;right:100%;margin:0 2px 0 0}
 .us-role[data-pol] .ws-e:empty::before{content:'Position';color:#72777d}
+.us-pins{margin:12px 0;font-size:14px}
+.us-pins strong{display:block;margin-bottom:6px}
+.us-pins details{border:1px solid #a2a9b1}
+.us-pins details+details{border-top:0}
+.us-pins summary{background:#f8f9fa;padding:11px 10px;cursor:pointer;font-weight:bold}
+.us-pins summary span{border-left:5px solid;padding-left:8px;margin-left:4px}
+.us-pins details>div{max-height:min(35vh,300px);overflow:auto;overscroll-behavior:contain}
+.us-pins button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;border:0;border-top:1px solid #eaecf0;background:#fff;color:#36c;font:inherit;text-align:left;padding:7px 10px;cursor:pointer}
+.us-pins button small{text-align:right;color:#54595d;max-width:48%}
+.us-pins button:is(:hover,:focus-visible){background:#eaf3ff;text-decoration:underline}

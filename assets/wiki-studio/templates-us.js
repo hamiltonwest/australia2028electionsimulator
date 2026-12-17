@@ -1186,6 +1186,10 @@ function usRoster() {
     const row = (((WS_US.roles || {})[y]) || [])[i] || [];
     put(c[0], {party:c[1], home:c[3], year:y}); put(c[2], {party:c[1], home:row[2], year:y});
   }));
+  // Preserve the general-election defaults for people who ran in several cycles.
+  for (const r of WS_US.primaryCandidates) {
+    if (!m.has(r.name.toLowerCase())) put(r.name,r);
+  }
   return USROSTER = [...m.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 const wpImg = name => 'wp:' + name.replace(/ /g, '_');
@@ -1211,48 +1215,76 @@ WS.usSwap = (path, anchor) => {
     return;
   }
   const mate = what === 'mate', yr = curYear(d);
-  const b = u.picker(mate ? 'Swap running mate' : 'Swap nominee', `<input class="ws-in" data-q value="${esc(U.text(mate ? c.mate : c.name) || '')}" placeholder="Search people…" aria-label="Search people"><div class="ws-note">Candidates and running mates in the studio</div><ul class="ws-list" data-r></ul><div class="ws-note">Wikipedia</div><ul class="ws-list" data-w></ul>`);
+  const current = U.text(mate ? c.mate : c.name) || '';
+  const preferred = (mate && c.matePty?.party) || PTY(c).party;
+  const pins = WS_US.primaryCandidates.filter(r => r.year === String(yr));
+  const parties = preferred === 'rep' ? ['rep','dem'] : ['dem','rep'];
+  const context = WS.ctx(u.profile());
+  const heading = yr < 1912 ? 'conventions' : String(yr) === '2028' ? 'prospective field' : 'primaries';
+  const pinned = pins.length ? `<div class="us-pins">
+    <strong>Pinned candidates · ${esc(yr)} ${heading}</strong>
+    ${parties.map((party,i) => `<details name="us-primary" ${i ? '' : 'open'}>
+      <summary><span style="border-color:${esc(context.pcol(party))}">${esc(context.pname(party))}</span></summary>
+      <div>${pins.map((r,j) => party !== r.party ? '' : `<button type="button" data-pin="${j}">${esc(r.name)}<small>${esc([r.home,r.status].filter(Boolean).join(' · '))}</small></button>`).join('')}</div>
+    </details>`).join('')}
+  </div>` : '';
+  const b = u.picker(mate ? 'Swap running mate' : 'Swap nominee', `<input class="ws-in" data-q value="${pinned ? '' : esc(current)}" placeholder="Search people…" aria-label="Search people">
+    ${pinned}<div data-local hidden><div class="ws-note">Candidates and running mates in the studio</div><ul class="ws-list" data-r></ul></div>
+    <div data-online hidden><div class="ws-note">Wikipedia</div><ul class="ws-list" data-w></ul></div>`);
+  // Search the active cycle first, including when a person changed parties or states.
+  const roster = [...pins, ...usRoster().filter(r => !pins.some(p => p.name === r.name))];
   const q = b.querySelector('[data-q]'), R = b.querySelector('[data-r]'), W = b.querySelector('[data-w]'); let seq = 0;
   let touching = false; const pend = new Map(); const put = (box, html) => { if (box.dataset.h === html) return; if (touching) return pend.set(box, html); box.dataset.h = html; box.innerHTML = html; };
   b.addEventListener('pointerdown', () => { touching = true; }, true); const rel = () => setTimeout(() => { touching = false; pend.forEach((h, x) => put(x, h)); pend.clear(); }, 350); b.addEventListener('pointerup', rel, true); b.addEventListener('pointercancel', rel, true);
   const run = U.debounce(async () => {
-    const s = q.value.trim().toLowerCase(), my = ++seq, ro = usRoster();
-    const hits = s ? ro.filter(r => r.name.toLowerCase().includes(s)).slice(0, 10) : ro.filter(r => r.year === yr).slice(0, 10);
-    put(R, hits.map(r => `<li tabindex="0" data-ri="${ro.indexOf(r)}"><span>${esc(r.name)} <small>${esc([ctx0().pname(r.party), r.home, r.year].filter(Boolean).join(' · '))}</small></span></li>`).join('') || '<li class="ws-note">No match in the studio</li>');
+    const s = q.value.trim().toLowerCase(), my = ++seq, ro = roster;
+    const hits = s ? ro.filter(r => r.name.toLowerCase().includes(s)).slice(0, 10) : ro.filter(r => r.year === yr && !pins.includes(r)).slice(0, 10);
+    R.parentElement.hidden = !s && !hits.length;
+    W.parentElement.hidden = s.length < 2;
+    put(R, hits.map(r => `<li tabindex="0" data-ri="${ro.indexOf(r)}"><span>${esc(r.name)} <small>${esc([context.pname(r.party), r.home, r.year].filter(Boolean).join(' · '))}</small></span></li>`).join('') || '<li class="ws-note">No match in the studio</li>');
     if (s.length < 2) { put(W, ''); return; }
     try { const res = await WS.wiki.search(q.value.trim(), 6); if (my !== seq) return; put(W, res.map(r => `<li tabindex="0" data-wt="${esc(r.title)}"><span>${esc(r.title)} <small>${esc(r.desc || '')}</small></span></li>`).join('') || '<li class="ws-note">No Wikipedia results</li>'); }
     catch (e) { W.innerHTML = `<li class="ws-err">Wikipedia search unavailable</li>`; }
   }, 220);
-  const ctx0 = () => WS.ctx(u.profile());
-  q.addEventListener('input', run); run(); setTimeout(() => { q.focus(); q.select(); }, 30);
+  const panel = b.querySelector('.us-pins');
+  q.addEventListener('input', () => {
+    if (panel) panel.hidden = !!q.value.trim();
+    run();
+  });
+  run();
+  if (!panel || !matchMedia('(pointer: coarse)').matches) setTimeout(() => { q.focus(); q.select(); }, 30);
   const recent = WS.recent('people');
   if (recent.length) {
     const row = document.createElement('div');
     row.className = 'ws-recent';
     row.innerHTML = 'Recent '+recent.map((x,i)=>`<button class="ws-mini" data-person="${i}">${esc(x.name)}</button>`).join('');
     row.onclick = e => { if (e.target.dataset.person) apply(recent[e.target.dataset.person]); };
-    q.after(row);
+    (panel || q).after(row);
   }
   const apply = async (p0) => {
-    WS.recent('people',{name:p0.name,title:p0.title,party:p0.party,home:p0.home});
+    WS.recent('people',{name:p0.name,title:p0.title,party:p0.party,home:p0.home,unlinked:p0.unlinked});
     u.closeLayer();
     const known = futurePerson(yr, p0.name);
     if (known) p0 = {...p0, ...known};
-    else if (!p0.party || !p0.home || !prevOffice(p0.name, yr)) { u.toast('Looking up ' + p0.name + '…'); try { const L = await WS.usPerson(p0.title || p0.name, yr); p0 = Object.assign({}, p0, {party:p0.party || L.party, home:p0.home || L.home, role:L.role}); } catch (x) {} }
+    else if (!p0.unlinked && (!p0.party || !p0.home || !prevOffice(p0.name, yr))) { u.toast('Looking up ' + p0.name + '…'); try { const L = await WS.usPerson(p0.title || p0.name, yr); p0 = Object.assign({}, p0, {party:p0.party || L.party, home:p0.home || L.home, role:L.role}); } catch (x) {} }
     if (u.page()!==pg || U.get(pg,cp)!==c) return;
     u.commit(pp => {
-      const t = U.get(pp, cp), link = (p0.title || p0.name).replace(/ /g, '_'), role = prevOffice(p0.name, yr) || p0.role || rosterRole(p0.name, yr) || ' ';
+      const t = U.get(pp, cp), link = p0.unlinked ? '' : (p0.title || p0.name).replace(/ /g, '_'), role = prevOffice(p0.name, yr) || p0.role || rosterRole(p0.name, yr) || ' ';
       if (mate) {
         t.mate = p0.name; t.mateLink = link; t.mateRole = role; t.mateHome = p0.home || ' ';
         if (p0.party) t.matePty = {party:p0.party, color:''};
       } else {
-        t.name = p0.name; t.link = link; t.img = wpImg(p0.name); t.role = role; t.home = p0.home || ''; t.homeLink = '';
+        t.name = p0.name; t.link = link; t.img = link ? wpImg(link) : ''; t.role = role; t.home = p0.home || ''; t.homeLink = '';
         if (p0.party) t.pty = {party:p0.party, color:''};
       }
     });
     u.toast('Swapped in ' + p0.name + (p0.party && p0.home ? '' : ' — check ' + [p0.party ? '' : 'party', p0.home ? '' : 'home state'].filter(Boolean).join(' and ')));
   };
-  R.addEventListener('click', e => { const li = e.target.closest('[data-ri]'); if (li) apply(usRoster()[+li.dataset.ri]); });
+  panel?.addEventListener('click', e => {
+    const button = e.target.closest('[data-pin]');
+    if (button) apply(pins[+button.dataset.pin]);
+  });
+  R.addEventListener('click', e => { const li = e.target.closest('[data-ri]'); if (li) apply(roster[+li.dataset.ri]); });
   W.addEventListener('click', e => { const li = e.target.closest('[data-wt]'); if (li) apply({name:li.dataset.wt.replace(/\s*\(.*\)$/, ''), title:li.dataset.wt}); });
 };
 

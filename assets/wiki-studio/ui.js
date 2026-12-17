@@ -1174,7 +1174,7 @@ function polSearch(path, anchor) {
   }, 220);
   q.addEventListener('input', run); run();
   R.addEventListener('click', e => { const li = e.target.closest('[data-ri]'); if (!li) return;
-    if (US) { const r = WS.usRosterAll()[+li.dataset.ri]; closeLayer(); return usPick(r.name, r); }
+    if (US) { const r = WS.usRosterAll()[+li.dataset.ri]; closeLayer(); return usPick(r.title || r.name, r); }
     fillPerson(path, roster[+li.dataset.ri]); closeLayer(); });
   Wl.addEventListener('click', async e => {
     const li = e.target.closest('[data-wt]'); if (!li) return; const t = li.dataset.wt; closeLayer(); toast('Fetching ' + t + '…');
@@ -1188,10 +1188,10 @@ function polSearch(path, anchor) {
   });
   async function usPick(t, pre) {
     const line = path.replace(/\.(pm|dep)$/, ''), isDep = /\.dep$/.test(path), L0 = U.get(S.page, line) || {}, yr = (String(L0.start || '').match(/\b(1[789]\d\d|20\d\d)\b/) || [])[0];
-    toast('Fetching ' + t + '…'); let L = {}; try { L = await WS.usPerson(t, yr); } catch (x) {}
+    let L = {}; if (!pre?.unlinked) { toast('Fetching ' + t + '…'); try { L = await WS.usPerson(t, yr); } catch (x) {} }
     if (pre) { if (pre.party && !L.party) L.party = pre.party; if (pre.home && !L.code) { const k = Object.keys(window.WS_US.states).find(k => window.WS_US.states[k].name === pre.home); if (k) L.code = k; } }
     const name = t.replace(/\s*\(.*\)$/, ''), all = WS.parties.all(S.profile);
-    commit(pg => { const p = U.get(pg, path), ln = U.get(pg, line); p.name = name; p.img = 'wp:' + t.replace(/ /g, '_'); if (L.code) p.state = L.code; if (L.life && 'life' in p) p.life = L.life; if (p.link != null) p.link = t.replace(/ /g, '_');
+    commit(pg => { const p = U.get(pg, path), ln = U.get(pg, line); p.name = name; p.img = pre?.unlinked ? '' : 'wp:' + t.replace(/ /g, '_'); if (L.code) p.state = L.code; if (L.life && 'life' in p) p.life = L.life; if (p.link != null) p.link = pre?.unlinked ? '' : t.replace(/ /g, '_');
       if (L.party && all[L.party]) { const k = isDep ? 'depParty' : 'party'; ln[k] = Object.assign({}, ln[k], {party:L.party, color:'', html:all[L.party].name}); } }, {mirror:path});
     toast('Swapped in ' + name + (L.party && L.code ? '' : ' — check ' + [L.party ? '' : 'party', L.code ? '' : 'state'].filter(Boolean).join(' and ')));
   }

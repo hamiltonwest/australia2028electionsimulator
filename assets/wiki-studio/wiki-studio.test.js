@@ -855,3 +855,29 @@ test('state arrows compare parties, scale with margin change and skip missing or
   assert.ok(length('TX') > 2*length('CA'), '12-point shifts stand out against 2-point shifts');
   assert.equal(WS.usMap.stateSwings(d,null).size,0);
 });
+
+test('primary pins cover both parties in every cycle and preserve candidate identity by year', () => {
+  const ctx = scenarioContext();
+  vm.runInContext(read('assets/wiki-studio/us-primaries.js'),ctx);
+  const {primaryCandidates:rows,states} = ctx.WS_US;
+  const homes = new Set(Object.values(states).map(s=>s.name));
+  for (let year=1900; year<=2028; year+=4) {
+    for (const party of ['dem','rep']) {
+      const list = rows.filter(r=>r.year===String(year) && r.party===party);
+      assert.ok(list.length,year+' '+party);
+      assert.equal(new Set(list.map(r=>r.name)).size,list.length);
+      for (const r of list) {
+        assert.ok(!r.home || homes.has(r.home),r.name);
+        assert.ok(r.name && !/uncommitted|write-in|favorite son/i.test(r.name));
+        assert.equal(!!r.status,year===2028);
+      }
+    }
+  }
+  const find = (year,name) => rows.find(r=>r.year===year && r.name===name);
+  assert.equal(find('1900','William McKinley').party,'rep');
+  assert.equal(find('1912','Champ Clark').home,'Missouri');
+  assert.equal(find('1988','Paul Simon').title,'Paul Simon (politician)');
+  assert.equal(find('2016','Donald Trump').home,'New York');
+  assert.equal(find('2024','Donald Trump').home,'Florida');
+  assert.equal(find('2028','JD Vance').status,'Expressed interest');
+});
