@@ -923,6 +923,14 @@ test('presidential year choices store Wikipedia links and preserve custom text',
   assert.equal(electionLink('1788-89'),electionLink('1788–89'));
   assert.equal(electionLink(''),'');
   assert.equal(electionLink('Special election'),'Special election');
-  const page = {variant:'presidents',data:{lines:[{party:{color:'#36c'},election:electionLink('2028')}]}};
-  assert.ok(template.wikitext(page,{}).includes('[[2028 United States presidential election|2028]]'));
+  ctx.WS.util.safeHTML = String;
+  const page = {variant:'presidents',data:{lines:[{
+    party:{party:'dem',html:'Democratic'},election:electionLink('2028'),
+    depStatus:'normal',dep:{name:'Example'},depParty:{party:'rep'}
+  }]}};
+  const party = k=>ctx.WS_US.parties[k];
+  const wiki = template.wikitext(page,{party,pname:k=>party(k).name,pcol:k=>party(k).color});
+  assert.ok(wiki.includes('[[2028 United States presidential election|2028]]'));
+  assert.ok(wiki.includes('[[Democratic Party (United States)|Democratic]]'));
+  assert.ok(wiki.includes('[[Republican Party (United States)|Republican]]'));
 });

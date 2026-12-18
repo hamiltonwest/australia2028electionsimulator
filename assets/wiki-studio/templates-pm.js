@@ -116,7 +116,7 @@ function allyName(ctx, k) { const nm = esc(ctx.pname(k) || k), art = ctx.party(k
 function alliesHtml(ctx, ln, o, path) {
   if (!o.allies) return '';
   const a = alliesList(ln); if (!a.length) return '';
-  return `<br><span class="pm-allies" style="font-size:85%" data-allies="${esc(path)}">with ${a.map(k => `${o.icons && ctx.picon(k) ? icon(ctx, k).trim() + ' ' : ''}<span class="pm-ally">${allyName(ctx, k)}</span>`).join(', ')}</span>`;
+  return `<br><span class="pm-allies" style="font-size:85%" data-allies="${esc(path)}">with ${a.map(k => `${o.icons && ctx.picon(k) ? icon(ctx, k).trim() + ' ' : ''}<span class="pm-ally${o.us ? ' ws-wl' : ''}">${allyName(ctx, k)}</span>`).join(', ')}</span>`;
 }
 function alliesWiki(ctx, ln, o, W) {
   if (!o.allies) return '';
@@ -373,6 +373,18 @@ function presElection(path, value, ph) {
   return H.e(path,value,{ph,cls:yr4(value) ? 'ws-wl' : '',html:label.innerHTML})
     + `<button type="button" class="ws-edit-only pm-change-year" data-pm-year="${path}" aria-label="Change election year${value ? ' '+esc(label.textContent) : ''}">Change</button>`;
 }
+// Party swaps, imports and bulk edits may supply either a name or rich text.
+function presParty(ctx, record, deputy = false) {
+  const key = record?.party;
+  const text = U.safeHTML((deputy ? record?.name : record?.html) || (key ? esc(ctx.pname(key)) : ''));
+  const article = key && ctx.party(key)?.article;
+  if (!article || !text || /<a\b/i.test(text)) return text;
+  return `<a href="https://en.wikipedia.org/wiki/${esc(article)}">${text}</a>`;
+}
+function presPartyField(ctx, path, record, deputy = false) {
+  const html = presParty(ctx,record,deputy);
+  return H.e(path,html,{cls:'ws-wl',ph:'Party',html});
+}
 function presCell(id, ln, i, n, rs, ctx, o) {
   const p = ln.pm || {};
   const menu = col => H.menu('pmcell', `${PREFIX}.${i}|${col}|${n}`);
@@ -389,7 +401,7 @@ function presCell(id, ln, i, n, rs, ctx, o) {
     }
     case 'party': {
       const b = reg(i, n, 'party'), pa = ln.party || {}, col = pa.color || ctx.pcol(pa.party);
-      return `<td${rs} style="--pm-fill:${esc(col)};" data-party="${b}" class="pm-bar"></td><td${rs} class="pm-party"><span data-pol="${b}#party">${H.e(b + '.html', pa.html, {ph:'Party'})}${o.icons ? `<span data-party="${b}">${icon(ctx, pa.party, pa.color)}</span>` : ''}</span>${H.swatch ? H.swatch(b + '.color', col, pa.party) : ''}${alliesHtml(ctx, ln, o, b)}${menu('party')}</td>`;
+      return `<td${rs} style="--pm-fill:${esc(col)};" data-party="${b}" class="pm-bar"></td><td${rs} class="pm-party"><span data-pol="${b}#party">${presPartyField(ctx,b + '.html',pa)}${o.icons ? `<span data-party="${b}">${icon(ctx, pa.party, pa.color)}</span>` : ''}</span>${H.swatch ? H.swatch(b + '.color', col, pa.party) : ''}${alliesHtml(ctx, ln, o, b)}${menu('party')}</td>`;
     }
     case 'election': {
       const b = reg(i, n, 'election');
@@ -405,9 +417,8 @@ function presCell(id, ln, i, n, rs, ctx, o) {
     }
     case 'depParty': {
       if (!(ln.depStatus === 'normal' && ln.dep)) return '';
-      const b = reg(i, n, 'depParty'), q = ln.depParty || {}, col = q.color || ctx.pcol(q.party), art = ctx.party(q.party)?.article;
-      const nm = esc(ctx.pname(q.party) || '');
-      return `<td${rs} style="--pm-fill:${esc(col)};" data-party="${b}" class="pm-bar"></td><td${rs} class="pm-party"><span data-pol="${b}#party">${art ? `<a class="ws-wl" href="https://en.wikipedia.org/wiki/${esc(art)}">${nm}</a>` : nm}${o.icons ? `<span data-party="${b}">${icon(ctx, q.party, q.color)}</span>` : ''}</span>${H.swatch ? H.swatch(b + '.color', col, q.party) : ''}</td>`;
+      const b = reg(i, n, 'depParty'), q = ln.depParty || {}, col = q.color || ctx.pcol(q.party);
+      return `<td${rs} style="--pm-fill:${esc(col)};" data-party="${b}" class="pm-bar"></td><td${rs} class="pm-party"><span data-pol="${b}#party"><span class="ws-wl">${presParty(ctx,q,true)}</span>${o.icons ? `<span data-party="${b}">${icon(ctx, q.party, q.color)}</span>` : ''}</span>${H.swatch ? H.swatch(b + '.color', col, q.party) : ''}</td>`;
     }
   }
   return '';
@@ -470,10 +481,10 @@ function presWikitext(page, ctx) {
     s += '|-\n';
     cols.forEach(c => { const n = sp[c.id][i]; if (!n) return; const r = R(n), p = ln.pm || {};
       if (c.id === 'pm') s += `! scope="row" ${r}${W(p.no)}\n| ${r}${file(p.img)}\n| ${r}'''[[${p.link ? p.link.replace(/_/g, ' ') + '|' : ''}${W(p.name)}]]'''<br />(${W(p.life)})${p.note ? '<br />' + W(p.note) : ''}\n| ${r}{{nowrap|${W(TD[i].start)}}}<br />–<br />{{nowrap|${W(TD[i].end) || 'Incumbent'}}}\n`;
-      if (c.id === 'party') s += `| ${r}style="background-color:${(ln.party || {}).color || ctx.pcol((ln.party || {}).party)}" |\n| ${r}${partyWiki((ln.party || {}).html, W)}${alliesWiki(ctx, ln, {allies:true}, W)}\n`;
+      if (c.id === 'party') s += `| ${r}style="background-color:${(ln.party || {}).color || ctx.pcol((ln.party || {}).party)}" |\n| ${r}${partyWiki(presParty(ctx,ln.party), W)}${alliesWiki(ctx, ln, {allies:true}, W)}\n`;
       if (c.id === 'election') s += `| ${r}${ln.election ? partyWiki(ln.election, W) : '{{gray|–}}'}\n`;
       if (c.id === 'dep') s += ln.depStatus === 'normal' && ln.dep ? `| ${r}${file(ln.dep.img)}\n| ${r}${partyWiki(ln.dep.name, W)}${ln.dep.life ? `<br />(${W(ln.dep.life)})` : ''}\n` : `| ${r}colspan="4" | ''${W(ln.vacText || 'Vacant')}''\n`;
-      if (c.id === 'depParty' && ln.depStatus === 'normal' && ln.dep) { const q = ln.depParty || {}, pp = ctx.party(q.party); s += `| ${r}style="background-color:${q.color || ctx.pcol(q.party)}" |\n| ${r}${pp && pp.full ? `[[${W(pp.full)}|${W(ctx.pname(q.party))}]]` : W(ctx.pname(q.party))}\n`; }
+      if (c.id === 'depParty' && ln.depStatus === 'normal' && ln.dep) { const q = ln.depParty || {}; s += `| ${r}style="background-color:${q.color || ctx.pcol(q.party)}" |\n| ${r}${partyWiki(presParty(ctx,q,true), W)}\n`; }
     });
   });
   return s + '|}';
@@ -556,10 +567,10 @@ function cards(page, ctx, o, depT) {
     const calc = o.terms && o.terms[i] && o.terms[i].calc;
     const term = calc ? `<span class="pm-calc">${esc(o.terms[i].start)} – ${esc(o.terms[i].end || 'Incumbent')}</span>` : `${H.e(b + '.start', ln.start, {ph:'Start'})} – ${H.e(b + '.end', ln.end || '', {ph:'Incumbent'})}`;
     const head = first ? `<div class="pmc-h"><span class="pmc-no">${H.e(b + '.pm.no', p.no, {ph:'#'})}</span><div class="pmc-pic">${H.img(b + '.pm.img', p.img, {q:p.name, w:56})}</div><div class="pmc-who"><b class="pmc-name" data-pol="${b}.pm">${H.e(b + '.pm.name', p.name)}</b><span class="pm-sm">${H.e(b + '.pm.life', p.life)}${o.us ? presState(b + '.pm', p, o.flags).replace(/^<br>/, p.state ? ' · ' : '') : ' · ' + constituencies(b + '.pm', p, o.flags)}</span><span class="pmc-term">${term}</span></div>${H.menu('pmblock', b)}</div>` : '';
-    const bits = [`<span class="pmc-pn">${H.e(b + '.party.html', pa.html)}${o.icons && ln.party ? icon(ctx, pa.party, pa.color) : ''}${partyNote(ctx, b + '.party', ln.party, o.icons)}</span>`];
+    const bits = [`<span class="pmc-pn">${o.us ? presPartyField(ctx,b + '.party.html',pa) : H.e(b + '.party.html', pa.html)}${o.icons && ln.party ? icon(ctx, pa.party, pa.color) : ''}${partyNote(ctx, b + '.party', ln.party, o.icons)}</span>`];
     if (ln.election || S_EDIT()) bits.push(`<span class="pmc-el">${o.us && !S_EDIT() ? 'Elected ' : ''}${o.us ? presElection(b + '.election', ln.election, 'Election') : H.e(b + '.election', ln.election, {ph:'Election'})}</span>`);
     if (!o.us && (ln.ministry || S_EDIT())) bits.push(H.e(b + '.ministry', ln.ministry, {ph:'Ministry'}));
-    const dp = ln.depParty && (ln.depParty.name || ln.depParty.party) ? H.e(b + '.depParty.name', ln.depParty.name || ctx.pname(ln.depParty.party)) : '';
+    const dp = ln.depParty && (ln.depParty.name || ln.depParty.party) ? (o.us ? presPartyField(ctx,b + '.depParty.name',ln.depParty,true) : H.e(b + '.depParty.name', ln.depParty.name || ctx.pname(ln.depParty.party))) : '';
     const dep = o.deputy ? `<div class="pmc-g pmc-dep"><span class="pmc-dl">${depT}</span> ${ln.depStatus === 'normal' && ln.dep ? `<span data-pol="${b}.dep">${H.e(b + '.dep.name', ln.dep.name)}</span>${ln.dep.life ? ` <span class="pm-sm">(${esc(ln.dep.life)})</span>` : ''}${dp ? ' ' + sep + ' ' + dp : ''}${partyNote(ctx, b + '.depParty', ln.depParty, o.icons)}` : `<i>${ln.depStatus === 'none' ? 'Office did not exist' : ln.vacancyDates ? 'Vacant (' + esc(ln.vacancyDates) + ')' : 'Vacant'}</i>`} ${H.menu('pmcell', `${b}|dep|1`)}</div>` : '';
     return `<div class="pmc${first ? '' : ' pmc-cont'}" style="--pc:${col}"${H.L(PREFIX, i)}>${head}<div class="pmc-g pmc-party"><span class="pmc-bar" data-party="${b}.party" style="background:${col}"></span>${bits.join(' ' + sep + ' ')}</div>${o.allies && alliesList(ln).length ? `<div class="pmc-allies">${alliesHtml(ctx, ln, o, b + '.party').replace(/^<br>/, '')}</div>` : ''}${dep}</div>`;
   }).join('')}${H.add(PREFIX, 'pmline', 'Leader')}</div>`;
