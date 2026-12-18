@@ -907,3 +907,22 @@ test('early nomination pins cover the original election labels, parties and cros
   assert.ok(seen.has('1896/dem/William Jennings Bryan'));
   assert.ok(seen.has('1896/pop/William Jennings Bryan'));
 });
+
+test('presidential year choices store Wikipedia links and preserve custom text', () => {
+  const ctx = scenarioContext();
+  const template = {};
+  Object.assign(ctx.WS,{registry:{get:()=>template},tplNew:{},h:{},
+    wtx:{v:v=>String(v || '').replace(/<[^>]+>/g,''),img:()=>''}});
+  vm.runInContext(read('assets/wiki-studio/templates-pm.js'),ctx);
+  const {electionLink} = ctx.WS.pmTools;
+  for (const year of [...ctx.WS_US.electionLabels,'2028']) {
+    const link = electionLink(year);
+    assert.equal(link,`<a href="https://en.wikipedia.org/wiki/${year}_United_States_presidential_election">${year}</a>`);
+    assert.equal(electionLink(link),link);
+  }
+  assert.equal(electionLink('1788-89'),electionLink('1788–89'));
+  assert.equal(electionLink(''),'');
+  assert.equal(electionLink('Special election'),'Special election');
+  const page = {variant:'presidents',data:{lines:[{party:{color:'#36c'},election:electionLink('2028')}]}};
+  assert.ok(template.wikitext(page,{}).includes('[[2028 United States presidential election|2028]]'));
+});

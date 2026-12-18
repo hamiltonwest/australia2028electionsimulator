@@ -1511,3 +1511,9 @@ body.ws-editing #ws-article .wpib-us .wpp td .us-role[data-pol]>.ws-swap{left:au
 .us-pins button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;border:0;border-top:1px solid #eaecf0;background:#fff;color:#36c;font:inherit;text-align:left;padding:7px 10px;cursor:pointer}
 .us-pins button small{text-align:right;color:#54595d;max-width:48%}
 .us-pins button:is(:hover,:focus-visible){background:#eaf3ff;text-decoration:underline}
+.pm-change-year{margin-left:5px;padding:4px 6px;min-height:30px;border:1px solid #a2a9b1;border-radius:3px;background:#fff;color:#36c;font:12px sans-serif;vertical-align:middle;cursor:pointer}
+.pm-years{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-height:min(50vh,360px);overflow:auto;overscroll-behavior:contain;border:1px solid #a2a9b1;margin-bottom:12px}
+.pm-years button{min-height:44px;padding:4px 1px;background:#fff;color:#36c;border:0;border-bottom:1px solid #eaecf0;font:14px sans-serif;cursor:pointer}
+.pm-years button:hover,.pm-change-year:hover{background:#eaf3ff}
+.pm-years button[aria-pressed=true]{background:#36c;color:#fff;font-weight:bold}
+@media(max-width:360px){.pm-years{grid-template-columns:repeat(3,minmax(0,1fr))}}

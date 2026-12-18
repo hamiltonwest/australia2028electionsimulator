@@ -180,7 +180,7 @@ function setMode(m) {
   $$('.vtabs [data-mode],.ws-sidetab [data-mode]').forEach(b => b.classList.toggle('sel', b.dataset.mode === m));
   $('#ws-thumb').hidden = !(m === 'edit' && U.isMobile());
   if (m !== 'edit') S.sel = null;
-  if (S.page && S.page.type === 'uspres' && WS.renderAll) WS.renderAll();
+  if (S.page && (S.page.type === 'uspres' || S.page.variant === 'presidents') && WS.renderAll) WS.renderAll();
   if (m === 'edit' && WS.seatModel && S.page.type === 'federal' && WS.modelOK && WS.modelOK(S.page).ok) WS.seatModel.load().catch(() => {});
   decorate();
 }
@@ -213,6 +213,7 @@ function commitField(n, rerender = true) {
     const norm = s => U.text(String(s).replace(/<br\s*\/?>/gi, '\n')).replace(/\s+/g, ' ').trim();
     if (!v || norm(v) === norm(n.dataset.auto)) v = '';
   }
+  if (S.page.variant === 'presidents' && /^data\.lines\.\d+\.election$/.test(path)) v = WS.pmTools.electionLink(v);
   const cur = U.get(S.page, path);
   if (String(cur == null ? '' : cur) === String(v)) { if (rerender) renderAll(); return false; }
   const linkedField = WS.rebalance && /^data\.candidates\.\d+\.(primaryVotes|primaryPct|tpp|votes|pct|tcpPct|tcp|seatsWon)$/.test(path);

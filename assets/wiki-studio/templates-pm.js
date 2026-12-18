@@ -333,13 +333,45 @@ function presState(b, p, flags) {
   const name = st ? `<a href="https://en.wikipedia.org/wiki/${esc(st.article)}">${esc(st.name)}</a>` : '';
   return `<br><span class="pm-st" data-state="${b}">${name}${flagImg(p.state) || '<span class="ws-edit-only"> ⚑ state</span>'}</span>`;
 }
+// Keep the Wikipedia target for wikitext, but never navigate from this column.
+const electionYears = () => WS_US.electionLabels.concat(WS_US.future ? ['2028'] : []);
+function electionLink(value) {
+  const year = String(value || '').trim().replace('1788-89','1788–89');
+  if (!electionYears().includes(year)) return value;
+  return `<a href="https://en.wikipedia.org/wiki/${esc(WS_US.electionTitle(year).replace(/ /g,'_'))}">${esc(year)}</a>`;
+}
+function changeElection(path) {
+  const ui = WS.ui, current = U.text(U.get(ui.page(),path) || '').trim();
+  const body = ui.picker('Change election year', `
+    <div class="pm-years">${electionYears().map(year =>
+      `<button type="button" data-pick-year="${esc(year)}" aria-pressed="${year===current}">${esc(year)}</button>`
+    ).join('')}</div>
+    <button type="button" class="ws-btn" data-pick-year="">No election (–)</button>`);
+  const grid = body.querySelector('.pm-years');
+  const selected = grid.querySelector('[aria-pressed=true]') || grid.lastElementChild;
+  grid.scrollTop = selected.offsetTop - (grid.clientHeight-selected.offsetHeight)/2;
+  body.addEventListener('click', e => {
+    const button = e.target.closest('[data-pick-year]');
+    if (!button) return;
+    const year = button.dataset.pickYear;
+    ui.closeLayer();
+    const value = electionLink(year);
+    if (value !== U.get(ui.page(),path)) ui.setPath(path,value);
+  });
+}
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', e => {
+  const button = e.target.closest('[data-pm-year]');
+  if (button && S_EDIT()) changeElection(button.dataset.pmYear);
+});
+
 // Saved election fields may contain Wikipedia anchors. Keep formatting, but
 // render the year as an inert label in both the table and the card layout.
 function presElection(path, value, ph) {
   const label = document.createElement('div');
   label.innerHTML = U.safeHTML(value);
   label.querySelectorAll('a').forEach(a => a.replaceWith(...a.childNodes));
-  return H.e(path,value,{ph,cls:yr4(value) ? 'ws-wl' : '',html:label.innerHTML});
+  return H.e(path,value,{ph,cls:yr4(value) ? 'ws-wl' : '',html:label.innerHTML})
+    + `<button type="button" class="ws-edit-only pm-change-year" data-pm-year="${path}" aria-label="Change election year${value ? ' '+esc(label.textContent) : ''}">Change</button>`;
 }
 function presCell(id, ln, i, n, rs, ctx, o) {
   const p = ln.pm || {};
@@ -438,7 +470,7 @@ function presWikitext(page, ctx) {
     s += '|-\n';
     cols.forEach(c => { const n = sp[c.id][i]; if (!n) return; const r = R(n), p = ln.pm || {};
       if (c.id === 'pm') s += `! scope="row" ${r}${W(p.no)}\n| ${r}${file(p.img)}\n| ${r}'''[[${p.link ? p.link.replace(/_/g, ' ') + '|' : ''}${W(p.name)}]]'''<br />(${W(p.life)})${p.note ? '<br />' + W(p.note) : ''}\n| ${r}{{nowrap|${W(TD[i].start)}}}<br />–<br />{{nowrap|${W(TD[i].end) || 'Incumbent'}}}\n`;
-      if (c.id === 'party') s += `| ${r}style="background-color:${(ln.party || {}).color || ctx.pcol((ln.party || {}).party)}" |\n| ${r}${partyWiki((ln.party || {}).html, W)}${alliesWiki(ctx, ln, o, W)}\n`;
+      if (c.id === 'party') s += `| ${r}style="background-color:${(ln.party || {}).color || ctx.pcol((ln.party || {}).party)}" |\n| ${r}${partyWiki((ln.party || {}).html, W)}${alliesWiki(ctx, ln, {allies:true}, W)}\n`;
       if (c.id === 'election') s += `| ${r}${ln.election ? partyWiki(ln.election, W) : '{{gray|–}}'}\n`;
       if (c.id === 'dep') s += ln.depStatus === 'normal' && ln.dep ? `| ${r}${file(ln.dep.img)}\n| ${r}${partyWiki(ln.dep.name, W)}${ln.dep.life ? `<br />(${W(ln.dep.life)})` : ''}\n` : `| ${r}colspan="4" | ''${W(ln.vacText || 'Vacant')}''\n`;
       if (c.id === 'depParty' && ln.depStatus === 'normal' && ln.dep) { const q = ln.depParty || {}, pp = ctx.party(q.party); s += `| ${r}style="background-color:${q.color || ctx.pcol(q.party)}" |\n| ${r}${pp && pp.full ? `[[${W(pp.full)}|${W(ctx.pname(q.party))}]]` : W(ctx.pname(q.party))}\n`; }
@@ -599,5 +631,5 @@ m.create = function(ctx, o) {
   const lines = o.irl === false ? [newLine()] : U.clone(ctx.data.pmLines);
   return {title:'List of prime ministers of Australia', lead:'', data:{lines, seatVersion:1, deputyVersion:1, partyNotesVersion:3, showMonarch:true, compact:false}};
 };
-WS.pmTools = {newLine, newUSLine, newDep, spans, columns, presColumns, PREFIX};
+WS.pmTools = {electionLink, newLine, newUSLine, newDep, spans, columns, presColumns, PREFIX};
 })();
