@@ -540,6 +540,7 @@ function setupPMEdges() {
       const box = cell.getBoundingClientRect();
       const main = cell.firstElementChild.getBoundingClientRect();
       cell._height = box.height;
+      cell._pres = table.classList.contains('ws-prest');
       cell._portrait = cell.matches('.pm-pic');
       cell._min = Math.min(box.height,cell._portrait ? 44 : Math.max(12,main.height+4));
       cell._natural = cell.firstElementChild.offsetHeight;
@@ -591,13 +592,21 @@ function paintPMCell(cell) {
   }
   const sections = $$('.pm-section',cell);
   sections.forEach((section,i) => {
-    section.style.top = (cuts[i+1]-.5)+'px';
+    section.style.top = (cuts[i+1]-(cell._pres ? 0 : .5))+'px';
     section.style.height = (cuts[i+2]-cuts[i+1])+'px';
   });
   const count = sections.length + (cell._next ? 1 : 0);
   const shift = cell._bottom-h;
   let patch = $('.pm-patch',cell);
-  if (shift) {
+  if (cell._pres) {
+    // The absolutely positioned fill starts inside the right and bottom borders.
+    // Both neighbours use the same cut during a drag and after restoring a layout.
+    cell.classList.toggle('pm-shifted', !!shift);
+    if (cell.matches('.pm-bar,.pm-no')) {
+      cell.style.setProperty('--pm-start', cuts[0]+'px');
+      cell.style.setProperty('--pm-end', (-shift - (cell.classList.contains('pm-nob') ? 1 : 0))+'px');
+    }
+  } else if (shift) {
     if (!patch) { patch = el('span',{class:'pm-patch'}); cell.appendChild(patch); }
     const fill = shift>0 ? cell : cell._next;
     patch.style.background = fill.style.backgroundColor || (fill.tagName === 'TH' ? 'var(--pm-head)' : 'var(--pm-surf)');

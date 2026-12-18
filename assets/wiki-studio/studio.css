@@ -763,7 +763,22 @@ body.ws-editing .usmap [data-usst],body.ws-editing .usmap [data-usdist]{cursor:p
 .ib-coll .ib-collb{display:none;white-space:nowrap;line-height:1.5}
 .ib-coll.open .ib-collb{display:block}
 body.ws-editing .ib-coll .ib-collb{display:block}
-/* presidents list */
+/* Presidents list. Each grid line belongs to one cell. A moved divider
+   replaces its bottom border instead of painting over a collapsed border. */
+.pmlist table.wikitable.ws-prest{border-collapse:separate;border-spacing:0;border-width:1px 0 0 1px}
+.pmlist table.wikitable.ws-prest>*>tr>*{border-width:0 1px 1px 0}
+.pmlist table.ws-prest .pm-line>.pm-no{background:transparent;--pm-fill:var(--pm-head)}
+.ws-prest .pm-line>.pm-shifted,.ws-prest .pm-line>.pm-nob{border-bottom-color:transparent!important}
+/* A transparent bottom border otherwise cuts a diagonal notch out of the right rule. */
+.ws-prest .pm-line>:is(.pm-shifted,.pm-nob)::after{
+  content:"";position:absolute;pointer-events:none;right:-1px;bottom:-1px;width:1px;height:1px;background:var(--pm-line)
+}
+.ws-prest .pm-line>:is(.pm-bar,.pm-no)::before{
+  content:"";position:absolute;pointer-events:none;z-index:1;left:0;right:0;
+  top:var(--pm-start,0);bottom:var(--pm-end,0);background-color:var(--pm-fill)
+}
+.ws-prest .pm-line>.pm-bar{box-sizing:content-box}
+
 .ws-prest .pm-term{white-space:normal;min-width:7.6em}
 .ws-prest .pm-term .nowrap{white-space:nowrap}
 .ws-prest .pm-name b a{font-weight:bold}

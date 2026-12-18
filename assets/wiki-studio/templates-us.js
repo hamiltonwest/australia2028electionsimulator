@@ -1065,13 +1065,11 @@ try { WS.usResCompact = localStorage.getItem('ws-usres-compact') === '1'; } catc
 document.addEventListener('click', e => { const b = e.target.closest('[data-usr-compact]'); if (!b) return; e.preventDefault(); WS.usResCompact = !WS.usResCompact; try { localStorage.setItem('ws-usres-compact', WS.usResCompact ? '1' : '0'); } catch (er) {} WS.ui.rerender(); });
 WS.usTest = {parseArticle, applyImport, flipsOf};
 
-/* ---- moving between elections: infobox ← → links, arrow keys, jumps from the list of presidents ---- */
+/* ---- moving between elections: infobox ← → links and arrow keys ---- */
 const yearOfText = txt => { const s = String(txt || '').replace(/\s+/g, ' ').trim(); return YEARS().find(l => l === s || l === s.replace('-', '–')) || ''; };
 document.addEventListener('click', e => {
   if (document.body.classList.contains('ws-editing') || !WS.ui) return;
   const a = e.target.closest('.wpib-us .wnav a'); if (a) { const l = yearOfText(a.textContent); if (l) { e.preventDefault(); WS.usSwitchYear(l); window.scrollTo(0, 0); } return; }
-  const j = e.target.closest('[data-uselec]');
-  if (j) { e.preventDefault(); const pg = ui().profile().pages.find(p => p.type === 'uspres'); if (!pg) return; const lab = yearOfText(j.dataset.uselec); ui().goPage(pg.id); if (lab) setTimeout(() => { if (curYear(ui().page().data) !== lab) WS.usSwitchYear(lab); }, 0); return; }
   const k = e.target.closest('[data-uslist]');
   if (k) { e.preventDefault(); const pg = ui().profile().pages.find(p => p.type === 'pmlist' && p.data && /president/i.test(p.title || '')) || ui().profile().pages.find(p => p.type === 'pmlist'); if (!pg) return; ui().goPage(pg.id); const nm = k.dataset.uslist; setTimeout(() => { const row = [...document.querySelectorAll('.ws-pmt tr[data-line]')].find(r => nm && r.textContent.includes(nm)); if (row) row.scrollIntoView({block:'center'}); }, 60); }
 });
