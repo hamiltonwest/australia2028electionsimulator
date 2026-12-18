@@ -2,12 +2,585 @@
  * Sources: English Wikipedia, https://en.wikipedia.org/wiki/{year}_{party}_Party_presidential_primaries
  * (Democratic and Republican, 1912–2028) and /wiki/{year}_{party}_National_Convention
  * (1900–1908 and supplementary Democratic ballots for 1924 and 1932).
+ * Earlier nomination and ballot records: /wiki/{year}_United_States_presidential_election
+ * (1788–89 through 1896), plus the Democratic, Whig, Republican, National Union,
+ * Liberal Republican and Populist national conventions and 1860 Constitutional Union Convention.
+ * Before the Twelfth Amendment, electors did not distinguish presidential and VP votes.
  * Each record is [article title, state, optional status]. A null status marks
  * names without a verified biography so a namesake's portrait is never fetched.
  */
 (function (US) {
 'use strict';
 const fields = {
+  "1788–89": {
+    unaff: [
+      ["George Washington", "VA"],
+    ],
+    fed: [
+      ["John Adams", "MA"],
+      ["John Jay", "NY"],
+      ["Robert H. Harrison", "MD"],
+      ["John Rutledge", "SC"],
+      ["John Hancock", "MA"],
+      ["Samuel Huntington (Connecticut politician)", "CT"],
+      ["John Milton (Georgia politician)", "GA"],
+      ["James Armstrong (Georgia politician)", "GA"],
+      ["Benjamin Lincoln", "MA"],
+      ["Edward Telfair", "GA"],
+    ],
+    af: [
+      ["George Clinton (vice president)", "NY"],
+    ],
+  },
+  1792: {
+    unaff: [
+      ["George Washington", "VA"],
+    ],
+    fed: [
+      ["John Adams", "MA"],
+    ],
+    dr: [
+      ["George Clinton (vice president)", "NY"],
+      ["Thomas Jefferson", "VA"],
+      ["Aaron Burr", "NY"],
+    ],
+  },
+  1796: {
+    fed: [
+      ["John Adams", "MA"],
+      ["Thomas Pinckney", "SC"],
+      ["Oliver Ellsworth", "CT"],
+      ["John Jay", "NY"],
+      ["James Iredell", "NC"],
+      ["John Henry (senator)", "MD"],
+      ["Samuel Johnston", "NC"],
+      ["Charles Cotesworth Pinckney", "SC"],
+    ],
+    dr: [
+      ["Thomas Jefferson", "VA"],
+      ["Aaron Burr", "NY"],
+      ["Samuel Adams", "MA"],
+      ["George Clinton (vice president)", "NY"],
+    ],
+    unaff: [
+      ["George Washington", "VA"],
+    ],
+  },
+  1800: {
+    dr: [
+      ["Thomas Jefferson", "VA"],
+      ["Aaron Burr", "NY"],
+    ],
+    fed: [
+      ["John Adams", "MA"],
+      ["Charles Cotesworth Pinckney", "SC"],
+      ["John Jay", "NY"],
+    ],
+  },
+  1804: {
+    dr: [
+      ["Thomas Jefferson", "VA"],
+    ],
+    fed: [
+      ["Charles Cotesworth Pinckney", "SC"],
+    ],
+  },
+  1808: {
+    dr: [
+      ["James Madison", "VA"],
+      ["James Monroe", "VA"],
+      ["George Clinton (vice president)", "NY"],
+    ],
+    fed: [
+      ["Charles Cotesworth Pinckney", "SC"],
+    ],
+  },
+  1812: {
+    dr: [
+      ["James Madison", "VA"],
+      ["DeWitt Clinton", "NY"],
+      ["George Clinton (vice president)", "NY"],
+    ],
+    fed: [
+      ["DeWitt Clinton", "NY"],
+      ["Rufus King", "NY"],
+      ["John Marshall", "VA"],
+    ],
+  },
+  1816: {
+    dr: [
+      ["James Monroe", "VA"],
+      ["William H. Crawford", "GA"],
+      ["Daniel D. Tompkins", "NY"],
+    ],
+    fed: [
+      ["Rufus King", "NY"],
+      ["John Eager Howard", "MD"],
+    ],
+  },
+  1820: {
+    dr: [
+      ["James Monroe", "VA"],
+      ["DeWitt Clinton", "NY"],
+      ["John Quincy Adams", "MA"],
+    ],
+  },
+  1824: {
+    dr: [
+      ["Andrew Jackson", "TN"],
+      ["John Quincy Adams", "MA"],
+      ["William H. Crawford", "GA"],
+      ["Henry Clay", "KY"],
+      ["John C. Calhoun", "SC"],
+      ["Smith Thompson", "NY"],
+      ["DeWitt Clinton", "NY"],
+      ["William Lowndes (South Carolina politician)", "SC"],
+      ["Daniel D. Tompkins", "NY"],
+    ],
+  },
+  1828: {
+    dem: [
+      ["Andrew Jackson", "TN"],
+    ],
+    nr: [
+      ["John Quincy Adams", "MA"],
+    ],
+  },
+  1832: {
+    dem: [
+      ["Andrew Jackson", "TN"],
+    ],
+    nr: [
+      ["Henry Clay", "KY"],
+    ],
+    am: [
+      ["William Wirt (attorney general)", "MD"],
+      ["Richard Rush", "PA"],
+    ],
+    null: [
+      ["John Floyd (Virginia politician)", "VA"],
+    ],
+  },
+  1836: {
+    dem: [
+      ["Martin Van Buren", "NY"],
+    ],
+    whig: [
+      ["William Henry Harrison", "OH"],
+      ["Hugh Lawson White", "TN"],
+      ["Daniel Webster", "MA"],
+      ["Willie Person Mangum", "NC"],
+    ],
+    am: [
+      ["William Henry Harrison", "OH"],
+    ],
+  },
+  1840: {
+    dem: [
+      ["Martin Van Buren", "NY"],
+    ],
+    whig: [
+      ["William Henry Harrison", "OH"],
+      ["Henry Clay", "KY"],
+      ["Winfield Scott", "NJ"],
+      ["Daniel Webster", "MA"],
+    ],
+    am: [
+      ["William Henry Harrison", "OH"],
+    ],
+    liberty: [
+      ["James G. Birney", "NY"],
+    ],
+  },
+  1844: {
+    dem: [
+      ["Martin Van Buren", "NY"],
+      ["Lewis Cass", "MI"],
+      ["Richard Mentor Johnson", "KY"],
+      ["James Buchanan", "PA"],
+      ["John C. Calhoun", "SC"],
+      ["Levi Woodbury", "NH"],
+      ["James K. Polk", "TN"],
+      ["Charles Stewart (1778-1869)", "PA"],
+      ["Marcus Morton", "MA"],
+    ],
+    whig: [
+      ["Henry Clay", "KY"],
+    ],
+    dr: [
+      ["John Tyler", "VA"],
+    ],
+    liberty: [
+      ["James G. Birney", "MI"],
+    ],
+  },
+  1848: {
+    dem: [
+      ["Lewis Cass", "MI"],
+      ["Levi Woodbury", "NH"],
+      ["James Buchanan", "PA"],
+      ["Martin Van Buren", "NY"],
+      ["John C. Calhoun", "SC"],
+      ["William J. Worth", "NY"],
+      ["George M. Dallas", "PA"],
+      ["William Orlando Butler", "KY"],
+    ],
+    whig: [
+      ["Zachary Taylor", "LA"],
+      ["Henry Clay", "KY"],
+      ["Winfield Scott", "NY"],
+      ["Daniel Webster", "MA"],
+      ["John M. Clayton", "DE"],
+      ["John McLean", "OH"],
+    ],
+    fs: [
+      ["Martin Van Buren", "NY"],
+      ["John P. Hale", "NH"],
+    ],
+    liberty: [
+      ["Gerrit Smith", "NY"],
+      ["Beriah Green", "NY"],
+      ["Frederick Douglass", "NY"],
+      ["Charles C. Foote", "MI"],
+      ["Amos A. Sampson", "", null],
+    ],
+  },
+  1852: {
+    dem: [
+      ["Franklin Pierce", "NH"],
+      ["Henry C. Murphy", "NY"],
+      ["Lewis Cass", "MI"],
+      ["James Buchanan", "PA"],
+      ["William L. Marcy", "NY"],
+      ["Stephen A. Douglas", "IL"],
+      ["William Orlando Butler", "KY"],
+      ["Joseph Lane", "OR"],
+      ["Sam Houston", "TX"],
+      ["Henry Dodge", "WI"],
+      ["John B. Weller", "CA"],
+      ["Daniel S. Dickinson", "NY"],
+    ],
+    whig: [
+      ["Winfield Scott", "NJ"],
+      ["Millard Fillmore", "NY"],
+      ["Daniel Webster", "MA"],
+      ["John J. Crittenden", "KY"],
+      ["Edward Bates", "MO"],
+      ["Daniel S. Douglas", "", null],
+      ["Rufus Choate", "MA"],
+    ],
+    fs: [
+      ["John P. Hale", "NH"],
+    ],
+  },
+  1856: {
+    dem: [
+      ["James Buchanan", "PA"],
+      ["Franklin Pierce", "NH"],
+      ["Stephen A. Douglas", "IL"],
+      ["Lewis Cass", "MI"],
+    ],
+    rep: [
+      ["John C. Frémont", "CA"],
+      ["John McLean", "OH"],
+      ["Charles Sumner", "MA"],
+      ["Nathaniel P. Banks", "MA"],
+      ["William H. Seward", "NY"],
+      ["Salmon P. Chase", "OH"],
+    ],
+    kn: [
+      ["Millard Fillmore", "NY"],
+      ["George Law (financier)", "NY"],
+    ],
+  },
+  1860: {
+    cu: [
+      ["John Bell (Tennessee politician)", "TN"],
+      ["Sam Houston", "TX"],
+      ["John J. Crittenden", "KY"],
+      ["Edward Everett", "MA"],
+      ["William Alexander Graham", "NC"],
+      ["William C. Rives", "VA"],
+      ["John McLean", "OH"],
+      ["John M. Botts", "VA"],
+      ["William L. Sharkey", "MS"],
+      ["William L. Goggin", "VA"],
+    ],
+    dem: [
+      ["Stephen A. Douglas", "IL"],
+      ["James Guthrie (Kentucky politician)", "KY"],
+      ["Robert M. T. Hunter", "VA"],
+      ["Joseph Lane", "OR"],
+      ["Daniel S. Dickinson", "NY"],
+      ["Andrew Johnson", "TN"],
+      ["Howell Cobb", "GA"],
+      ["Isaac Toucey", "CT"],
+      ["Jefferson Davis", "MS"],
+      ["James Pearce (American politician)", "MD"],
+    ],
+    rep: [
+      ["Abraham Lincoln", "IL"],
+      ["William H. Seward", "NY"],
+      ["Simon Cameron", "PA"],
+      ["Salmon P. Chase", "OH"],
+      ["Edward Bates", "MO"],
+      ["William L. Dayton", "NJ"],
+      ["John McLean", "OH"],
+      ["Jacob Collamer", "VT"],
+      ["Benjamin Wade", "OH"],
+      ["Cassius Marcellus Clay (politician)", "KY"],
+      ["John C. Frémont", "CA"],
+      ["John M. Read", "PA"],
+      ["Charles Sumner", "MA"],
+    ],
+    sd: [
+      ["John C. Breckinridge", "KY"],
+      ["Daniel S. Dickinson", "NY"],
+    ],
+  },
+  1864: {
+    dem: [
+      ["George B. McClellan", "NJ"],
+      ["Thomas H. Seymour", "CT"],
+      ["Charles O'Conor (American politician)", "NY"],
+    ],
+    nu: [
+      ["Abraham Lincoln", "IL"],
+      ["Ulysses S. Grant", "IL"],
+      ["Salmon P. Chase", "OH"],
+    ],
+    rad: [
+      ["John C. Frémont", "CA"],
+    ],
+  },
+  1868: {
+    dem: [
+      ["Horatio Seymour", "NY"],
+      ["George H. Pendleton", "OH"],
+      ["Thomas A. Hendricks", "IN"],
+      ["Winfield Scott Hancock", "PA"],
+      ["Andrew Johnson", "TN"],
+      ["Sanford E. Church", "NY"],
+      ["Asa Packer", "PA"],
+      ["James E. English", "CT"],
+      ["Joel Parker (politician)", "NJ"],
+      ["James Rood Doolittle", "WI"],
+      ["Stephen J. Field", "CA"],
+      ["Francis Preston Blair Jr.", "MO"],
+      ["Salmon P. Chase", "OH"],
+      ["John T. Hoffman", "NY"],
+      ["Reverdy Johnson", "MD"],
+      ["Thomas H. Seymour", "CT"],
+      ["Thomas Ewing Jr.", "KS"],
+      ["George B. McClellan", "NJ"],
+      ["John Quincy Adams II", "MA"],
+      ["Franklin Pierce", "NH"],
+    ],
+    rep: [
+      ["Ulysses S. Grant", "IL"],
+      ["Salmon P. Chase", "OH"],
+      ["Benjamin Wade", "OH"],
+    ],
+  },
+  1872: {
+    dem: [
+      ["Horace Greeley", "NY"],
+      ["Jeremiah S. Black", "PA"],
+      ["James A. Bayard Jr.", "DE"],
+      ["William S. Groesbeck", "OH"],
+    ],
+    lr: [
+      ["Horace Greeley", "NY"],
+      ["Lyman Trumbull", "IL"],
+      ["Benjamin Gratz Brown", "MO"],
+      ["Andrew Curtin", "PA"],
+      ["Salmon P. Chase", "OH"],
+      ["David Davis (Supreme Court justice)", "IL"],
+      ["John M. Palmer (politician)", "IL"],
+      ["Charles Francis Adams Sr.", "MA"],
+    ],
+    rep: [
+      ["Ulysses S. Grant", "IL"],
+    ],
+  },
+  1876: {
+    dem: [
+      ["Samuel J. Tilden", "NY"],
+      ["Thomas A. Hendricks", "IN"],
+      ["Winfield Scott Hancock", "PA"],
+      ["Thomas F. Bayard", "DE"],
+      ["Joel Parker (politician)", "NJ"],
+      ["William Allen (governor)", "OH"],
+      ["James Broadhead", "MO"],
+      ["Allen G. Thurman", "OH"],
+    ],
+    rep: [
+      ["Rutherford B. Hayes", "OH"],
+      ["James G. Blaine", "ME"],
+      ["Benjamin Bristow", "KY"],
+      ["Oliver P. Morton", "IN"],
+      ["Roscoe Conkling", "NY"],
+      ["John F. Hartranft", "PA"],
+      ["Marshall Jewell", "CT"],
+      ["Elihu B. Washburne", "IL"],
+      ["William A. Wheeler", "NY"],
+    ],
+  },
+  1880: {
+    dem: [
+      ["Thomas A. Hendricks", "IN"],
+      ["William Ralls Morrison", "IL"],
+      ["Henry B. Payne", "OH"],
+      ["Samuel J. Randall", "PA"],
+      ["Allen G. Thurman", "OH"],
+      ["Winfield Scott Hancock", "PA"],
+      ["Thomas F. Bayard", "DE"],
+      ["Samuel J. Tilden", "NY"],
+      ["James E. English", "CT"],
+      ["Thomas Ewing Jr.", "OH"],
+      ["Horatio Seymour", "NY"],
+      ["William A. H. Loveland", "CO"],
+      ["Joseph E. McDonald", "IN"],
+      ["George B. McClellan", "NJ"],
+      ["Joel Parker (politician)", "NJ"],
+      ["Jeremiah S. Black", "PA"],
+      ["Hugh J. Jewett", "OH"],
+      ["George V. N. Lothrop", "MI"],
+      ["Stephen J. Field", "CA"],
+    ],
+    rep: [
+      ["James A. Garfield", "OH"],
+      ["Ulysses S. Grant", "IL"],
+      ["James G. Blaine", "ME"],
+      ["John Sherman", "OH"],
+      ["Elihu B. Washburne", "IL"],
+      ["George F. Edmunds", "VT"],
+      ["William Windom (politician)", "MN"],
+      ["Edmund J. Davis", "TX"],
+      ["Benjamin Harrison", "IN"],
+      ["John F. Hartranft", "PA"],
+      ["Rutherford B. Hayes", "OH"],
+      ["George W. McCrary", "IA"],
+    ],
+  },
+  1884: {
+    dem: [
+      ["Grover Cleveland", "NY"],
+      ["Thomas F. Bayard", "DE"],
+      ["Thomas A. Hendricks", "IN"],
+      ["Allen G. Thurman", "OH"],
+      ["Samuel J. Randall", "PA"],
+      ["Joseph E. McDonald", "IN"],
+      ["John G. Carlisle", "KY"],
+      ["George Hoadly", "OH"],
+      ["Roswell P. Flower", "NY"],
+      ["Samuel J. Tilden", "NY"],
+    ],
+    rep: [
+      ["James G. Blaine", "ME"],
+      ["Chester A. Arthur", "NY"],
+      ["George F. Edmunds", "VT"],
+      ["John A. Logan", "IL"],
+      ["John Sherman", "OH"],
+      ["Joseph Roswell Hawley", "CT"],
+      ["Robert Todd Lincoln", "IL"],
+      ["William Tecumseh Sherman", "MO"],
+    ],
+  },
+  1888: {
+    dem: [
+      ["Grover Cleveland", "NY"],
+    ],
+    rep: [
+      ["Benjamin Harrison", "IN"],
+      ["John Sherman", "OH"],
+      ["Russell A. Alger", "MI"],
+      ["Walter Q. Gresham", "IN"],
+      ["William B. Allison", "IA"],
+      ["Chauncey Depew", "NY"],
+      ["Jeremiah McLain Rusk", "WI"],
+      ["Edwin Henry Fitler", "PA"],
+      ["James G. Blaine", "ME"],
+      ["John J. Ingalls", "KS"],
+      ["William Walter Phelps", "NJ"],
+      ["William McKinley", "OH"],
+      ["Robert Todd Lincoln", "IL"],
+      ["Samuel Freeman Miller", "IA"],
+      ["Frederick Douglass", "DC"],
+      ["Joseph B. Foraker", "OH"],
+      ["Frederick Dent Grant", "NY"],
+      ["Creed Haymond", "CA", null],
+      ["Joseph Roswell Hawley", "CT"],
+    ],
+  },
+  1892: {
+    dem: [
+      ["Grover Cleveland", "NY"],
+      ["David B. Hill", "NY"],
+      ["Horace Boies", "IA"],
+      ["Arthur P. Gorman", "MD"],
+      ["Adlai Stevenson I", "IL"],
+      ["John G. Carlisle", "KY"],
+      ["William Ralls Morrison", "IL"],
+      ["James E. Campbell", "OH"],
+      ["Robert E. Pattison", "PA"],
+      ["William E. Russell (politician)", "MA"],
+      ["William Collins Whitney", "NY"],
+    ],
+    pop: [
+      ["James B. Weaver", "IA"],
+      ["James H. Kyle", "SD"],
+      ["Seymour F. Norton", "IL", null],
+      ["Mann Page", "VA", null],
+      ["Leland Stanford", "CA"],
+    ],
+    rep: [
+      ["Benjamin Harrison", "IN"],
+      ["James G. Blaine", "ME"],
+      ["William McKinley", "OH"],
+      ["Thomas Brackett Reed", "ME"],
+      ["Robert Todd Lincoln", "IL"],
+    ],
+  },
+  1896: {
+    dem: [
+      ["William Jennings Bryan", "NE"],
+      ["Richard P. Bland", "MO"],
+      ["Robert E. Pattison", "PA"],
+      ["Joseph Clay Styles Blackburn", "KY"],
+      ["Horace Boies", "IA"],
+      ["John Roll McLean", "OH"],
+      ["Claude Matthews", "IN"],
+      ["Sylvester Pennoyer", "OR"],
+      ["Joseph C. Sibley", "PA"],
+      ["Benjamin Tillman", "SC"],
+      ["Adlai Stevenson I", "IL"],
+      ["Henry M. Teller", "CO"],
+      ["William E. Russell (politician)", "MA"],
+      ["David B. Hill", "NY"],
+      ["James E. Campbell", "OH"],
+      ["David Turpie", "IN"],
+    ],
+    rep: [
+      ["William McKinley", "OH"],
+      ["Thomas Brackett Reed", "ME"],
+      ["Matthew S. Quay", "PA"],
+      ["Levi P. Morton", "NY"],
+      ["William B. Allison", "IA"],
+      ["J. Donald Cameron", "PA"],
+    ],
+    pop: [
+      ["William Jennings Bryan", "NE"],
+      ["Seymour F. Norton", "IL", null],
+      ["Eugene V. Debs", "IN"],
+      ["Ignatius L. Donnelly", "MN"],
+      ["Jacob S. Coxey Sr.", "OH"],
+    ],
+    gold: [
+      ["John M. Palmer (politician)", "IL"],
+      ["Edward S. Bragg", "WI"],
+    ],
+  },
   1900: {
     dem: [
       ["William Jennings Bryan", "NE"],

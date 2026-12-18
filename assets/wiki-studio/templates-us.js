@@ -1218,9 +1218,13 @@ WS.usSwap = (path, anchor) => {
   const current = U.text(mate ? c.mate : c.name) || '';
   const preferred = (mate && c.matePty?.party) || PTY(c).party;
   const pins = WS_US.primaryCandidates.filter(r => r.year === String(yr));
-  const parties = preferred === 'rep' ? ['rep','dem'] : ['dem','rep'];
+  const parties = [...new Set(pins.map(r => r.party))];
+  const first = parties.indexOf(preferred);
+  if (first > 0) parties.unshift(...parties.splice(first,1));
   const context = WS.ctx(u.profile());
-  const heading = yr < 1912 ? 'conventions' : String(yr) === '2028' ? 'prospective field' : 'primaries';
+  const year = parseInt(yr,10);
+  const heading = year < 1804 ? 'electoral votes' : year < 1832 ? 'nominations' :
+    year < 1912 ? 'conventions' : year === 2028 ? 'prospective field' : 'primaries';
   const pinned = pins.length ? `<div class="us-pins">
     <strong>Pinned candidates · ${esc(yr)} ${heading}</strong>
     ${parties.map((party,i) => `<details name="us-primary" ${i ? '' : 'open'}>

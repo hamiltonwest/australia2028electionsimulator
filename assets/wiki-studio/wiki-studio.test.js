@@ -881,3 +881,29 @@ test('primary pins cover both parties in every cycle and preserve candidate iden
   assert.equal(find('2024','Donald Trump').home,'Florida');
   assert.equal(find('2028','JD Vance').status,'Expressed interest');
 });
+
+test('early nomination pins cover the original election labels, parties and cross-nominations', () => {
+  const ctx = scenarioContext();
+  vm.runInContext(read('assets/wiki-studio/us-primaries.js'),ctx);
+  const {primaryCandidates,states,parties,elections} = ctx.WS_US;
+  const homes = new Set(Object.values(states).map(s=>s.name));
+  const early = primaryCandidates.filter(r=>parseInt(r.year,10)<1900);
+  const seen = new Set();
+  for (const r of early) {
+    const key = [r.year,r.party,r.name].join('/');
+    assert.ok(elections[r.year] && parties[r.party] && r.name && !seen.has(key),key);
+    assert.ok(!r.home || homes.has(r.home),key);
+    seen.add(key);
+  }
+  for (const [year,e] of Object.entries(elections)) {
+    if (parseInt(year,10)>=1900) continue;
+    for (const [,party] of e.cands)
+      assert.ok(early.some(r=>r.year===year && r.party===party),year+' '+party);
+  }
+  assert.ok(seen.has('1788–89/af/George Clinton'));
+  assert.ok(seen.has('1824/dr/John C. Calhoun'));
+  assert.ok(seen.has('1840/whig/Henry Clay'));
+  assert.ok(seen.has('1860/rep/William H. Seward'));
+  assert.ok(seen.has('1896/dem/William Jennings Bryan'));
+  assert.ok(seen.has('1896/pop/William Jennings Bryan'));
+});
