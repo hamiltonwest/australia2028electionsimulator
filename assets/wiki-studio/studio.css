@@ -901,7 +901,7 @@ body.ws-editing #ws-article .pmc .pmc-name{display:flex}
 .us-role{font-size:80%;font-style:italic;color:#54595d;font-weight:normal;line-height:1.25;margin-bottom:1px}
 .us-role .ws-e{font-style:italic}
 .us-xl{font-size:75%;vertical-align:super;text-decoration:none!important;white-space:nowrap}
-body.ws-editing .us-xl,body.ws-editing .pm-xl{display:none}
+body.ws-editing .us-xl{display:none}
 
 .us-cont .us-csub{color:#54595d;font-size:90%}
 .us-cbal{width:100%;border-collapse:collapse;margin:8px 0 2px;font-size:13px}

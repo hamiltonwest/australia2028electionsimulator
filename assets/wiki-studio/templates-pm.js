@@ -333,9 +333,6 @@ function presState(b, p, flags) {
   const name = st ? `<a href="https://en.wikipedia.org/wiki/${esc(st.article)}">${esc(st.name)}</a>` : '';
   return `<br><span class="pm-st" data-state="${b}">${name}${flagImg(p.state) || '<span class="ws-edit-only"> ⚑ state</span>'}</span>`;
 }
-let PRES_LINES = [];
-const firstElection = (page, ln) => { const L = PRES_LINES; const f = L.find(l => l.pmk === ln.pmk && yr4(l.election)); return f ? yr4(f.election) : ''; };
-const electLink = (page, ln, who) => { const y = who === 'pm' ? firstElection(page, ln) : yr4(ln.election); return y && !S_EDIT() ? ` <a class="usx us-xl pm-xl" data-uselec="${esc(y)}" title="Open the ${esc(y)} election">↗</a>` : ''; };
 function presCell(id, ln, i, n, rs, ctx, o) {
   const p = ln.pm || {};
   const menu = col => H.menu('pmcell', `${PREFIX}.${i}|${col}|${n}`);
@@ -345,7 +342,7 @@ function presCell(id, ln, i, n, rs, ctx, o) {
       const link = p.link ? ` href="https://en.wikipedia.org/wiki/${esc(p.link)}"` : '';
       const img = `<span class="mw-default-size">${H.img(b + '.img', p.img || '', {q:p.name, alt:p.name})}</span>`;
       return `<th scope="row"${rs} class="pm-no">${H.e(b + '.no', p.no, {ph:'#'})}${H.menu('pmblock', `${PREFIX}.${i}`)}</th><td${rs} class="pm-pic">${img}</td>`
-        + `<td${rs} class="pm-name"><b><span data-pol="${b}">${H.e(b + '.name', p.name, {fmt:'text', html:`<a class="ws-wl"${link}>${U.safeHTML(p.name)}</a>`})}</span></b>${electLink(null, ln, 'pm')}<br>(${H.e(b + '.life', p.life, {ph:'b. 19xx'})})${p.note || S_EDIT() ? `<br>${H.e(b + '.note', p.note || '', {ph:'(note)'})}` : ''}${presState(b, p, o.flags)}</td>`
+        + `<td${rs} class="pm-name"><b><span data-pol="${b}">${H.e(b + '.name', p.name, {fmt:'text', html:`<a class="ws-wl"${link}>${U.safeHTML(p.name)}</a>`})}</span></b><br>(${H.e(b + '.life', p.life, {ph:'b. 19xx'})})${p.note || S_EDIT() ? `<br>${H.e(b + '.note', p.note || '', {ph:'(note)'})}` : ''}${presState(b, p, o.flags)}</td>`
         + `<td${rs} class="pm-term">` + (o.terms && o.terms[i] && o.terms[i].calc
           ? `<span class="nowrap pm-calc" title="Calculated from the Term dates option. Choose Inauguration day in Options to edit the dates.">${esc(o.terms[i].start)}</span><br>–<br><span class="nowrap pm-calc">${esc(o.terms[i].end || 'Incumbent')}</span></td>`
           : `<span class="nowrap">${H.e(`${PREFIX}.${i}.start`, ln.start, {ph:'Took office'})}</span><button type="button" class="ws-edit-only pm-datebtn" data-pm-date="${i}|start" title="Pick the start date from real inauguration dates" aria-label="Pick start date">📅</button><br>–<br><span class="nowrap">${H.e(`${PREFIX}.${i}.end`, ln.end || '', {ph:'Incumbent', html:ln.end ? U.safeHTML(ln.end) : 'Incumbent'})}</span><button type="button" class="ws-edit-only pm-datebtn" data-pm-date="${i}|end" title="Pick the end date from real inauguration dates" aria-label="Pick end date">📅</button></td>`);
@@ -360,7 +357,7 @@ function presCell(id, ln, i, n, rs, ctx, o) {
       if (!(ln.depStatus === 'normal' && ln.dep)) return `<td${rs} colspan="4" class="pm-vp"><i>${H.e(`${PREFIX}.${i}.vacText`, ln.vacText || 'Vacant', {ph:'Vacant'})}</i>${menu('dep')}</td>`;
       const vb = `${PREFIX}.${i}.dep`, x = ln.dep, vname = U.text(x.name || '');
       return `<td${rs} class="pm-pic pm-vpic"><span class="mw-default-size">${H.img(vb + '.img', x.img || '', {q:vname, alt:vname})}</span></td>`
-        + `<td${rs} class="pm-vp"><span data-pol="${vb}">${H.e(vb + '.name', x.name, {ph:'Vice President'})}</span>${electLink(null, ln, 'dep')}${x.life || S_EDIT() ? `<br>(${H.e(vb + '.life', x.life || '', {ph:'b. 19xx'})})` : ''}${menu('dep')}</td>`;
+        + `<td${rs} class="pm-vp"><span data-pol="${vb}">${H.e(vb + '.name', x.name, {ph:'Vice President'})}</span>${x.life || S_EDIT() ? `<br>(${H.e(vb + '.life', x.life || '', {ph:'b. 19xx'})})` : ''}${menu('dep')}</td>`;
     }
     case 'depParty': {
       if (!(ln.depStatus === 'normal' && ln.dep)) return '';
@@ -380,7 +377,6 @@ function presRenderFix(d) {
 }
 function renderPres(page, ctx) {
   const d = page.data;
-  PRES_LINES = d.lines || [];
   if (!d.vpPartySeeded) { (d.lines || []).forEach(l => { if (l.dep && !l.depParty) l.depParty = {party:(l.party || {}).party || 'dem', color:''}; }); d.vpPartySeeded = 1; }
   presRenderFix(d);
   if (!d.vpSeeded && window.WS_US && WS_US.presLines) {
