@@ -1,6 +1,6 @@
 import type {TurnResult} from './cardRun.ts'
 import type {House} from './house.ts'
-import {nationalTrail} from './national.ts'
+import type {FederalReport} from './national.ts'
 import {classifyTurn,turnTotal} from './verdict.ts'
 
 export type SeatFlip={
@@ -30,10 +30,10 @@ export type NationalSummary={
  flips:SeatFlip[]
  projection:string
  projectionTone:'alp'|'coa'|'hung'
- headline:{title:string,focus:string,points:number,bonus:number}|null
+ headline:FederalReport|null
 }
 
-export function nationalReport(before:House,after:House,seed:number,turn:number):NationalSummary{
+export function nationalReport(before:House,after:House,headline:FederalReport|null):NationalSummary{
  const totalSeats=after.rows.length
  const alpFrom=before.tally.ALP??0,alpTo=after.tally.ALP??0
  const coaFrom=before.tally.COA??0,coaTo=after.tally.COA??0
@@ -63,8 +63,6 @@ export function nationalReport(before:House,after:House,seed:number,turn:number)
   gov?`${(after.names[gov]??gov).toUpperCase()} MAJORITY PROJECTED`:
   `HUNG PARLIAMENT PROJECTED (${after.majority} NEEDED)`
  const projectionTone=gov==='ALP'?'alp':gov==='COA'?'coa':'hung'
- const trail=turn>0?nationalTrail(seed,turn).reports.at(-1)??null:null
- const headline=trail?{title:trail.title,focus:trail.focus,points:trail.points,bonus:trail.bonus}:null
  return {
   tppFrom,tppTo,tppDelta,
   labor:{from:alpFrom,to:alpTo,delta:alpTo-alpFrom},
@@ -104,14 +102,13 @@ const rareCombos=new Set([
  'Inbox cleared'
 ])
 
-export function detectMilestones(entry:TurnResult,before:House,after:House,seed:number,turn:number):Milestone[]{
+export function detectMilestones(entry:TurnResult,before:House,after:House,nat:FederalReport|null):Milestone[]{
  const list:Milestone[]=[]
  const seat=after.local.name
  const verdict=classifyTurn(entry)
  const total=turnTotal(entry)
  const [v,d]=entry.cards
  const pair=entry.assessment.pair.name
- const nat=turn>0?nationalTrail(seed,turn).reports.at(-1):null
 
  if(before.local.winner!=='ALP'&&after.local.winner==='ALP'){
   list.push({
@@ -152,7 +149,7 @@ export function detectMilestones(entry:TurnResult,before:House,after:House,seed:
   })
  }
 
- const nationalDebateWin=turn===14&&nat?.title==='Leaders’ debate'&&nat.points>0
+ const nationalDebateWin=nat?.title==='Leaders’ debate'&&nat.points>0
  const localDebateWin=d.id==='night'&&entry.success&&total>=9
  if(nationalDebateWin||localDebateWin){
   list.push({

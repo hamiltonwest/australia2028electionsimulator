@@ -151,10 +151,11 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
  const [skipped,skip]=useState(archived)
  const factor=archived||skipped?0:speeds[speed]
  const seat=result.local.name
- const before=useMemo(()=>house(d,window.ENGINE.count,seat,entry.start/100,nationalTrail(seed,turn-1).swing,scenario),[seat,entry.start,turn,seed,scenario])
+ const before=useMemo(()=>house(d,window.ENGINE.count,seat,entry.start/100,nationalTrail(seed,turn-1,d,window.ENGINE.count,scenario).swing,scenario),[seat,entry.start,turn,seed,scenario])
  const column=useMemo(()=>seatStatus(before,result),[before,result])
- const national=useMemo(()=>nationalReport(before,result,seed,turn),[before,result,seed,turn])
- const milestones=useMemo(()=>detectMilestones(entry,before,result,seed,turn),[entry,before,result,seed,turn])
+ const headline=nationalTrail(seed,turn,d,window.ENGINE.count,scenario).reports.at(-1)??null
+ const national=useMemo(()=>nationalReport(before,result,headline),[before,result,headline])
+ const milestones=useMemo(()=>detectMilestones(entry,before,result,headline),[entry,before,result,headline])
  const timeline=useMemo(()=>buildScoringTimeline(entry,nominee,leader,column.flipped||milestones.length>0),[entry,nominee,leader,column.flipped,milestones.length])
  const [stepIdx,setStepIdx]=useState(0)
 
@@ -331,6 +332,8 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
   <div className="nationalHead">
    {national.headline&&<small>{national.headline.title} · Labor {pts(national.headline.points)} nationally{national.headline.focus?` (${pts(national.headline.bonus)} in ${national.headline.focus})`:''}</small>}
   </div>
+  {national.headline&&[national.headline.labor,national.headline.coalition].map(m=>
+   <small key={m.party} style={{display:'block'}}>{m.party==='ALP'?'Labor':'Coalition'} · {m.mode} in {m.seat} · {pts(m.effect)}{m.backfire?' (backfire)':''}</small>)}
   <div className="natTppRow">
    <span>Estimated Labor TPP</span>
    <b>{national.tppFrom.toFixed(2)}% → {national.tppTo.toFixed(2)}%</b>

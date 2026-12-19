@@ -1,4 +1,5 @@
-import {neutral} from './house.ts'
+import {openingDesk,plan} from './federalAI.ts'
+import {neutral,house,type Scenario,type Prepared,type Counter} from './house.ts'
 import {roll,shuffled} from './trail.ts'
 import {longDates} from './calendar.ts'
 
@@ -10,16 +11,27 @@ const issues=[
  ['Remote housing','NT'],['Fuel excise','Rural'],['Childcare fees','Outer Metro'],['University funding','Inner Metro']
 ] as const
 
-// The national contest runs in the background during local campaigns.
-// Separate channels keep local redraws and reloading from rerolling headlines.
-export function nationalTrail(seed:number,turns:number){
- const swing=neutral()
+// A neutral home-seat adjustment keeps national decisions independent of local cards.
+// Cache one campaign so reading a forecast or journal does not recount 3,000 races.
+function simulate(seed:number,data:Prepared,count:Counter,scenario:Scenario){
+ const swing={...neutral(),seats:{} as Record<string,number>}
+ const snapshots=[structuredClone(swing)]
+ let left=openingDesk(),right=openingDesk()
  const pool=shuffled(seed,'federal-issues',issues)
  const reports=[]
- for(let turn=1;turn<=turns;turn++){
+ for(let turn=1;turn<=20;turn++){
   const milestone=milestones.get(turn)
   const [title,focus]=milestone?[milestone,'']:pool.pop()!
-  const sign=roll(seed,'federal-result',turn)<.5?1:-1
+  const poll=house(data,count,data.seats[0].n,0,swing,scenario)
+  const labor=plan(seed,turn,'ALP',left,poll.rows,poll.majority)
+  const coalition=plan(seed,turn,'COA',right,poll.rows,poll.majority)
+  left=labor.next
+  right=coalition.next
+  for(const m of [labor,coalition]){
+   const delta=m.party==='ALP'?m.effect:-m.effect
+   swing.seats[m.seat]=(swing.seats[m.seat]??0)+delta/100
+  }
+  const sign=labor.pitch>coalition.pitch?1:-1
   const scale=turn>=17?.6:1
   const points=Math.round(scale*sign*((milestone?14:4)+Math.floor(roll(seed,'federal-size',turn)*8)))
   const bonus=focus?Math.round(scale*sign*17):0
@@ -28,7 +40,19 @@ export function nationalTrail(seed:number,turns:number){
    const scope=focus.length<=3?swing.states:swing.regions
    scope[focus]=(scope[focus]??0)+bonus/100
   }
-  reports.push({date:longDates[turn-1],title,focus,points,bonus})
+  reports.push({date:longDates[turn-1],title,focus,points,bonus,labor,coalition})
+  snapshots.push(structuredClone(swing))
  }
- return {swing,reports}
+ return {seed,data,count,scenario,snapshots,reports}
+}
+
+type Timeline=ReturnType<typeof simulate>
+export type FederalReport=Timeline['reports'][number]
+let cache:Timeline|undefined
+export function nationalTrail(seed:number,turns:number,data:Prepared,count:Counter,scenario:Scenario='tight'){
+ if(!Number.isInteger(turns)||turns<0||turns>20)throw Error('Invalid campaign turn')
+ if(!cache||cache.seed!==seed||cache.data!==data||cache.count!==count||cache.scenario!==scenario){
+  cache=simulate(seed,data,count,scenario)
+ }
+ return {swing:cache.snapshots[turns],reports:cache.reports.slice(0,turns)}
 }

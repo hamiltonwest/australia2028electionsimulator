@@ -36,7 +36,8 @@ test('scoped swings and government thresholds use the actual winning parties',()
  assert.equal(run(0,{...neutral(),national:-6}).government,'COA')
  assert.deepEqual(a,run())
 })
-import {nationalTrail} from './national.ts'
+import {nationalTrail as simulate} from './national.ts'
+const nationalTrail=(seed,turns)=>simulate(seed,turns,data,engine.count)
 test('twenty independent national developments keep milestones and replay exactly',()=>{
  const all=nationalTrail(321,20)
  assert.equal(new Set(all.reports.map(r=>r.title)).size,20)
@@ -56,7 +57,7 @@ test('national campaign report reconciles seat changes, national TPP and all eig
  const low=run(-1,{...neutral(),national:-1.2})
  const high=run(1,{...neutral(),national:1.8})
  assert.ok(high.tpp>low.tpp&&low.tpp>40&&high.tpp<60)
- const rep=nationalReport(low,high,321,14)
+ const rep=nationalReport(low,high,nationalTrail(321,14).reports.at(-1))
  assert.equal(rep.labor.delta+rep.coalition.delta+rep.crossbench.delta,0)
  assert.ok(rep.tppDelta>0)
  assert.ok(rep.flips.length>0)
@@ -79,7 +80,7 @@ test('national campaign report reconciles seat changes, national TPP and all eig
   success:true,delta:24,start:-100,finish:100,stamina:10,date:'19 Apr',commitment:''
  }
  const debateSeed=Array.from({length:50},(_,k)=>k+1).find(s=>nationalTrail(s,14).reports[13].points>0)
- const gained=detectMilestones(winEntry,low,high,debateSeed,14).map(m=>m.id)
+ const gained=detectMilestones(winEntry,low,high,nationalTrail(debateSeed,14).reports.at(-1)).map(m=>m.id)
  for(const id of ['local_lead_gained','majority_gained','debate_won','policy_breakthrough','rare_combo']){
   assert.ok(gained.includes(id),'expected milestone '+id)
  }
@@ -88,9 +89,28 @@ test('national campaign report reconciles seat changes, national TPP and all eig
   assessment:{...baseAssessment,pair:{name:'',boost:0,discount:0}},
   success:false,delta:-34,start:100,finish:-100
  }
- const lost=detectMilestones(lossEntry,high,low,1,4).map(m=>m.id)
+ const lost=detectMilestones(lossEntry,high,low,nationalTrail(1,4).reports.at(-1)).map(m=>m.id)
  for(const id of ['local_lead_lost','majority_lost','campaign_scandal']){
   assert.ok(lost.includes(id),'expected milestone '+id)
  }
 })
 
+test('each stop affects only its electorate and uses the previous scenario forecast',()=>{
+ for(const scenario of ['tight','backlash','tailwind']){
+  const trail=n=>simulate(42,n,data,engine.count,scenario)
+  const all=trail(20)
+  const seats={}
+  for(const [i,r] of all.reports.entries()){
+   const prior=house(data,engine.count,'Sydney',0,trail(i).swing,scenario)
+   for(const m of [r.labor,r.coalition]){
+    const row=prior.rows.find(x=>x.name===m.seat)
+    assert.equal(m.margin,row.margin)
+    assert.equal(m.attack,row.winner!==m.party)
+    seats[m.seat]=(seats[m.seat]??0)+(m.party==='ALP'?1:-1)*m.effect/100
+   }
+   assert.deepEqual(trail(i+1).swing.seats,seats)
+  }
+  const withStops=run(0,all.swing),without=run(0,{...all.swing,seats:{}})
+  withStops.rows.forEach((row,i)=>assert.ok(Math.abs(row.primary.ALP-without.rows[i].primary.ALP-(seats[row.name]??0))<1e-7))
+ }
+})

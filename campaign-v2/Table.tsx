@@ -125,14 +125,14 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const over=spent>stamina
  const federal=useMemo(()=>{
   if(!leader)return null
-  const {reports,swing}=nationalTrail(save.seed,i)
+  const {reports,swing}=nationalTrail(save.seed,i,d,window.ENGINE.count,scenario)
   return {reports,result:house(d,window.ENGINE.count,seat,g.shift/100,swing,scenario)}
  },[scenario,leader,seat,g.shift,save.seed,i])
  const result=federal?.result
  const archivedResult=useMemo(()=>{
   if(!leader||!archive||archive.kind!=='turn'||!history[archive.turn-1])return null
   const entry=history[archive.turn-1]
-  return house(d,window.ENGINE.count,seat,entry.finish/100,nationalTrail(save.seed,archive.turn).swing,scenario)
+  return house(d,window.ENGINE.count,seat,entry.finish/100,nationalTrail(save.seed,archive.turn,d,window.ENGINE.count,scenario).swing,scenario)
  },[archive,history,leader,save.seed,scenario,seat])
  const local=result?.local
  const trace:Round[]=local?.trace??[]

@@ -52,7 +52,7 @@ for(const style of ['random','spend','immediate','adaptive']){
   }
   unique+=seen.size
   const g=play(save,locations).g
-  const share=leader?house(data,engine.count,"Dickson",g.shift/100,nationalTrail(seed,20).swing).local.trace.at(-1).t[0]:engine.count(primary(g),1,1,data,{coaON:data.coaON,dLG:0,dCoa:0},false,8).t[0]
+  const share=leader?house(data,engine.count,"Dickson",g.shift/100,nationalTrail(seed,20,data,engine.count).swing).local.trace.at(-1).t[0]:engine.count(primary(g),1,1,data,{coaON:data.coaON,dLG:0,dCoa:0},false,8).t[0]
   wins+=Number(share>50); sum+=share
  }
  console.log(process.argv[4]||"-",leader||"classic",style,mode,wins,'of',total,'mean vote',(sum/total).toFixed(2),'holds/run',holds/total,'repeat combos/run',repeats/total,'unique IDs/run',unique/total)

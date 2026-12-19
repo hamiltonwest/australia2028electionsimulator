@@ -6,7 +6,7 @@ export type Prepared={
 }
 export type Round={ex:number,t:number[]}
 export type Count={t:number[],lo:number,hi:number,share:number,mm:number}
-export type Swing={national:number,states:Record<string,number>,regions:Record<string,number>}
+export type Swing={national:number,seats?:Record<string,number>,states:Record<string,number>,regions:Record<string,number>}
 export const neutral=():Swing=>({national:0,states:{},regions:{}})
 export type Counter=(p:number[],lead:number,k:number,d:unknown,flow:unknown,split:boolean,lc:number,trace?:Round[])=>Count
 
@@ -44,7 +44,7 @@ export function house(data:Prepared,count:Counter,home:string,localPoints:number
  const rows=data.seats.map(s=>{
   // Fictional tight 2028 contest, with a smaller adverse swing in Dickson.
   const base=s.n==='Dickson'?-3.4:-5.6
-  const shift=base+scenarios[scenario].shift+swing.national+(swing.states[s.st]??0)+(swing.regions[s.rg]??0)+(s.n===home?localPoints:0)
+  const shift=base+scenarios[scenario].shift+swing.national+(swing.states[s.st]??0)+(swing.regions[s.rg]??0)+(swing.seats?.[s.n]??0)+(s.n===home?localPoints:0)
   const sum=s.b.reduce((a,b)=>a+b,0)
   const p=s.b.map(v=>100*v/sum)
   const coalition=p[1]+p[2]
