@@ -272,5 +272,42 @@ test('sequential scoring timeline reconciles exact net reach across all nine pha
  }
  assert.ok(sawCandidateCard&&sawLeaderCard)
 })
+import {pressConsequence,surnameOf,turnStory} from './headlines.ts'
+test('authored headlines, six illustrated scenes and event consequences cover combos, backfires and commitments',()=>{
+ assert.equal(surnameOf('Ali France'),'France')
+ assert.equal(surnameOf('Natasha Stott Despoja'),'Stott Despoja')
+ assert.equal(surnameOf('Joh Bjelke-Petersen'),'Bjelke-Petersen')
+ const scenes=new Set()
+ const headlines=new Set()
+ for(let seed=1;seed<=30;seed++){
+  let s=begin(seed,'anthony_albanese','ali_france')
+  for(let i=0;i<20;i++){
+   const {current,stamina}=play(s,sites)
+   const picks=combinations(current).filter(p=>cost(p)<=stamina)
+   s=commit(s,picks[(seed*3+i)%picks.length])
+   const run=play(s,sites)
+   const entry=run.history.at(-1)
+   const story=turnStory(entry,'Dickson','ali_france','anthony_albanese')
+   assert.ok(story.headline.length>12&&story.subhead.length>25)
+   assert.ok(!/['"]/.test(story.headline+story.subhead))
+   scenes.add(story.scene)
+   headlines.add(story.headline)
+   if(run.pending){
+    for(const opt of [0,1,2]){
+     const answered=play(reply(s,sites,opt),sites).history.at(-1)
+     const pc=pressConsequence(answered.response,'Dickson')
+     assert.ok(pc.headline.length>10&&pc.summary.length>25)
+     assert.ok(!/['"]/.test(pc.headline+pc.summary+(pc.commitmentNote??'')))
+     assert.equal(Boolean(pc.commitmentNote),opt===0)
+     assert.equal(pc.deltas.length,3)
+    }
+    s=reply(s,sites,seed%3)
+   }
+  }
+ }
+ assert.equal(scenes.size,6)
+ assert.ok(headlines.size>=25)
+})
+
 
 

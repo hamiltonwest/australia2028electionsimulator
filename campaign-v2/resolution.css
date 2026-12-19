@@ -20,12 +20,28 @@
 .pill-orange,.banner-orange{background:#9c5316;color:#fff6ed;border-color:#e39d5c}
 .pill-red,.banner-red{background:#96272e;color:#fff2f3;border-color:#e07b81}
 .pill-darkred,.banner-darkred{background:linear-gradient(135deg,#510d15,#7f1822);color:#ffe9ec;border-color:#d9626e}
-.paper{padding:18px 20px 12px}
+.paper{padding:16px 20px 12px}
 .paper .eyebrow{display:block;text-transform:uppercase;letter-spacing:1px;font-weight:700;font-size:11px;color:#5a666d}
-.paper h2{font:700 clamp(21px,3.8vw,29px)/1.14 Georgia,serif;margin:5px 0 14px;color:#122736}
+.headlineLead{display:grid;grid-template-columns:116px minmax(0,1fr);gap:14px;align-items:start;margin-bottom:13px;padding-bottom:12px;border-bottom:1px solid #dfd4be}
+.sceneSvg{width:116px;height:66px;border-radius:6px;border:1px solid #c7a465;box-shadow:0 3px 10px #142f431a;flex-shrink:0}
+.headlineCopy{min-width:0}
+.paper h2{font:700 clamp(20px,3.6vw,27px)/1.14 Georgia,serif;margin:4px 0 6px;color:#122736}
+.subhead{margin:0 0 4px;font:13.5px/1.45 Georgia,serif;color:#344854}
 .tier-gold .paper h2{color:#6a4503}
 .tier-darkred .paper h2{color:#5e1119}
 .disasterAlert{background:#66131c;color:#ffecef;border-left:4px solid #f08b95;padding:8px 12px;border-radius:5px;font-size:12.5px;font-weight:600;margin:0 0 12px}
+.decisionBox{background:#f2ead8;border:1px solid #d7c8ab;border-left:4px solid #18384c;border-radius:6px;padding:8px 12px;margin-bottom:10px}
+.decisionBox b{display:block;font-size:14px;color:#142b3b;margin-top:2px}
+.checkBanner{text-align:center;font:800 12px/1.2 system-ui,sans-serif;letter-spacing:1.1px;padding:7px 12px;border-radius:5px;margin:0 0 10px;text-transform:uppercase}
+.checkBanner.tone-good{background:#1e6643;color:#f2fcf6}
+.checkBanner.tone-bad{background:#96272e;color:#fff2f3}
+.checkBanner.tone-pledge{background:#8b5e08;color:#fff9e6}
+.checkBanner.tone-info{background:#29495f;color:#eef5f9}
+.consequenceList{margin-top:11px}
+.commitmentCard{background:#15384b;color:#fff9ec;border-left:4px solid #f3c86a;border-radius:6px;padding:10px 13px;margin-top:10px}
+.commitmentCard strong{display:block;font-size:12.5px;letter-spacing:.4px;color:#ffde96;margin-bottom:3px}
+.commitmentCard p{margin:0;font-size:12.5px;line-height:1.4;color:#e9f1f5}
+.photoFallback{padding:12px 20px 0;display:flex;justify-content:center}
 .paper .gain{color:#216443}.paper .loss{color:#9e3038}
 .played{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .played>div{display:flex;flex-direction:column;padding:10px;gap:3px;background:#fffefa;border:1px solid #dacfb9;border-radius:6px;border-top:4px solid #32634e;min-width:0;overflow-wrap:anywhere;box-shadow:0 2px 5px #142f430d;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease,opacity .22s ease}
@@ -121,6 +137,9 @@
 @media(max-width:520px){
  .resolution .mast,.paper,.resolution footer{padding:10px 12px}
  .verdictPill{font-size:10px;padding:4px 8px}
+ .headlineLead{grid-template-columns:86px minmax(0,1fr);gap:10px;margin-bottom:10px;padding-bottom:9px}
+ .sceneSvg{width:86px;height:50px}
+ .subhead{font-size:12.5px}
  .played{gap:6px}.played>div{padding:7px;font-size:12px}.played b{font-size:12.5px}.played strong{font-size:16px}
  .abilityStage.cmp{grid-template-columns:1fr;gap:7px}
  .abilityCard{grid-template-columns:96px minmax(0,1fr);padding:6px;gap:8px}

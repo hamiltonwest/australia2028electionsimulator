@@ -1,5 +1,6 @@
 import {Resolution,PressResult} from './Resolution'
 import {classifyTurn,turnTotal} from './verdict'
+import {turnStory} from './headlines'
 import {house,scenarios,type Scenario,type Round} from './house'
 import {nationalTrail} from './national'
 import {HouseBoard} from './HouseBoard'
@@ -114,10 +115,10 @@ function Board({scenario,seat,save,record,back,error}:{scenario:Scenario,seat:Se
  </div>
  {federal&&<HouseBoard {...federal} done={done}/>}
  {error&&<p role="alert">Storage unavailable. This game is in memory only.</p>}
- {save.review==='press'&&history[i-1]?.response?<PressResult entry={history[i-1]} close={()=>record({...save,review:undefined})}/>:
+ {save.review==='press'&&history[i-1]?.response?<PressResult seat={seat} entry={history[i-1]} close={()=>record({...save,review:undefined})}/>:
  save.review==='turn'&&result&&history.length>0?<Resolution nominee={nominee} leader={leader} turn={i} scenario={scenario} seed={save.seed} result={result} entry={history[i-1]} next={pending?'Answer the press':done?'Election night':'Next turn'} close={()=>record({...save,review:undefined})}/>:
  pending?<Dispatch seat={seat} card={pending} date={dates[i-1]} respond={n=>reset({...reply(save,sites,n),review:leader?'press':undefined})}/>:
- archive?.kind==='press'&&history[archive.turn-1]?.response?<PressResult archived entry={history[archive.turn-1]} close={()=>setArchive(null)}/>:
+ archive?.kind==='press'&&history[archive.turn-1]?.response?<PressResult archived seat={seat} entry={history[archive.turn-1]} close={()=>setArchive(null)}/>:
  archive?.kind==='turn'&&archivedResult&&history[archive.turn-1]?<Resolution archived nominee={nominee} leader={leader} turn={archive.turn} scenario={scenario} seed={save.seed} result={archivedResult} entry={history[archive.turn-1]} next="Close dispatch" close={()=>setArchive(null)}/>:null}
  <div className="board">
  <div className="plans">
@@ -183,11 +184,13 @@ function Board({scenario,seat,save,record,back,error}:{scenario:Scenario,seat:Se
   const n=history.length-1-rev
   const v=classifyTurn(entry)
   const net=turnTotal(entry)
+  const story=turnStory(entry,seat,nominee,leader)
   return <div key={n} className="journalEntry">
    <div className="journalTop">
     <b>Turn {n+1} · {entry.date}</b>
     <span className={`verdictPill pill-${v.tier}`}>{v.label}</span>
    </div>
+   <div className="journalHeadline">{story.headline}</div>
    <div className="journalSummary">{entry.cards.map(c=>c.name).join(' · ')} · <b>{pts(net)} pts</b></div>
    {journal.filter(j=>j.startsWith(dates[n]+' ·')).map(j=><div key={j} className="journalNote">{j}</div>)}
    <div className="journalActions">

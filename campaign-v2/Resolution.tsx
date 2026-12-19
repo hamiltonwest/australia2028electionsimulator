@@ -11,6 +11,7 @@ import {
  abilityShowcases,buildScoringTimeline,classifyTurn,comboSlots,dispatchLines,
  fullDate,netReach,seatStatus,turnTotal,type AbilityShowcase
 } from './verdict'
+import {pressConsequence,turnStory,type DispatchScene} from './headlines'
 import '../assets/css/campaign.css?card-front'
 import './resolution.css'
 
@@ -48,6 +49,55 @@ function Meter({from,to,factor,startMs,durationMs}:{from:number,to:number,factor
 
 function rarityName(grade:string):string{
  return grade==='V'?'Vault Legend':grade==='A'?'Holo Rare':grade==='B'?'Gold':grade==='C'?'Silver':grade==='D'?'Bronze':grade==='E'?'Common':'Local edition'
+}
+
+function SceneArt({scene}:{scene:DispatchScene}){
+ return <svg className={`sceneSvg scene-${scene}`} aria-hidden="true" viewBox="0 0 120 68">
+  <rect width="120" height="68" rx="5" fill="#18364a"/>
+  {scene==='hall'&&<>
+   <circle cx="96" cy="17" r="9" fill="#f3cf82" opacity=".85"/>
+   <path d="M12 58V28l48-15 48 15v30Z" fill="#274c63"/>
+   <rect x="49" y="31" width="22" height="27" fill="#f5dfb0"/>
+   <path d="M22 58c3-7 11-7 14 0m10 0c3-8 13-8 16 0m10 0c3-7 11-7 14 0" stroke="#f7cf78" strokeWidth="2.4" fill="none"/>
+  </>}
+  {scene==='studio'&&<>
+   <circle cx="24" cy="18" r="5" fill="#e04f5f"/>
+   <rect x="33" y="13" width="34" height="10" rx="2" fill="#8f2431"/>
+   <rect x="55" y="27" width="10" height="17" rx="5" fill="#f4d48e"/>
+   <path d="M49 36a11 11 0 0022 0M60 47v11M47 58h26" stroke="#f4d48e" strokeWidth="2.5" fill="none"/>
+   <path d="M84 26q10 10 0 20m8-25q15 15 0 30" stroke="#8dc5e0" strokeWidth="2" fill="none"/>
+  </>}
+  {scene==='station'&&<>
+   <circle cx="95" cy="18" r="10" fill="#f7d58b"/>
+   <path d="M0 54h120M10 59h100" stroke="#d9c39a" strokeWidth="2"/>
+   <rect x="18" y="24" width="66" height="26" rx="5" fill="#eef3f5"/>
+   <rect x="24" y="29" width="16" height="10" rx="1.5" fill="#244c66"/>
+   <rect x="45" y="29" width="16" height="10" rx="1.5" fill="#244c66"/>
+   <rect x="65" y="29" width="13" height="16" rx="1.5" fill="#9e2f3c"/>
+  </>}
+  {scene==='street'&&<>
+   <circle cx="97" cy="16" r="9" fill="#f6d58e"/>
+   <rect x="12" y="26" width="30" height="32" fill="#355f78"/>
+   <rect x="44" y="20" width="34" height="38" fill="#46758f"/>
+   <rect x="80" y="30" width="28" height="28" fill="#2d5268"/>
+   <path d="M10 30h34l-3-7H13Zm33-6h36l-3-6H46Z" fill="#c79b4b"/>
+   <rect x="22" y="40" width="10" height="18" fill="#f6e3b8"/>
+   <rect x="56" y="38" width="11" height="20" fill="#9e2f3c"/>
+  </>}
+  {scene==='contest'&&<>
+   <path d="M0 58h120" stroke="#c7a465" strokeWidth="2"/>
+   <rect x="18" y="30" width="28" height="28" rx="2" fill="#9e2f3c"/>
+   <rect x="74" y="30" width="28" height="28" rx="2" fill="#265a88"/>
+   <path d="M55 15l7 15h-9l6 15-15-18h9Z" fill="#f7d27a"/>
+  </>}
+  {scene==='hq'&&<>
+   <rect x="16" y="44" width="88" height="6" fill="#c7a465"/>
+   <rect x="28" y="25" width="34" height="19" rx="2" fill="#eef4f7"/>
+   <path d="M33 38l8-6 6 3 9-7" stroke="#9e2f3c" strokeWidth="2.4" fill="none"/>
+   <path d="M84 44V22l-11 6" stroke="#f5d489" strokeWidth="2.5" fill="none"/>
+   <circle cx="71" cy="29" r="4" fill="#f7d996"/>
+  </>}
+ </svg>
 }
 
 function TradingCardActivation({card,state}:{card:AbilityShowcase,state:'pending'|'firing'|'done'}){
@@ -107,12 +157,13 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
  const ref=useRef<HTMLDialogElement>(null)
  useEffect(()=>{ref.current?.showModal();ref.current?.querySelector<HTMLButtonElement>('.advance')?.focus({preventScroll:true})},[])
 
- const {cards,assessment:a,success}=entry
+ const {cards,assessment:a}=entry
  const base=cards[0].reach+cards[1].reach+cards[2].reach
  const finalReach=netReach(entry)
  const total=turnTotal(entry)
  const verdict=classifyTurn(entry)
  const slots=comboSlots(cards)
+ const story=useMemo(()=>turnStory(entry,seat,nominee,leader),[entry,seat,nominee,leader])
  const lines=useMemo(()=>dispatchLines(entry,nominee,leader),[entry,nominee,leader])
  const showcases=useMemo(()=>abilityShowcases(entry,nominee,leader),[entry,nominee,leader])
  const old=before.local.trace.at(-1)!.t[0],now=result.local.trace.at(-1)!.t[0]
@@ -136,7 +187,6 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
  const comboState=a.pair.name?stateOf('combo'):'pending'
  const pollStarted=!factor||stepIdx>=(keyIndex.get('poll')??0)
  const consequenceState=stateOf('consequence')
- const headline=cards[1].name+(!success?' backfires':total>=17?' delivers a breakthrough':total>0?' gains ground':total<=-16?' falters badly':total<0?' loses ground':' holds the line')+' in '+cards[0].name
  const arrow=shift>0?'▲':shift<0?'▼':'—'
 
  return <dialog ref={ref} className={`resolution tier-${verdict.tier}`+(factor?' scoring':'')} style={{'--pace':factor} as CSSProperties}
@@ -148,8 +198,14 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
   <span className={`verdictPill pill-${verdict.tier}`}>{verdict.label}</span>
  </div>
  <div className="paper">
- <small className="eyebrow">{seat} electorate · {cards[0].name}</small>
- <h2 id="reportTitle">{headline}</h2>
+ <div className="headlineLead">
+  <SceneArt scene={story.scene}/>
+  <div className="headlineCopy">
+   <small className="eyebrow">{seat} electorate · {cards[0].name} · {story.sceneLabel}</small>
+   <h2 id="reportTitle">{story.headline}</h2>
+   <p className="subhead">{story.subhead}</p>
+  </div>
+ </div>
  {verdict.tier==='darkred'&&<div className="disasterAlert" role="note">⚑ Special bulletin · Heavy losses across the electorate after a costly campaign misstep.</div>}
 
  <div className="played">{cards.map((c,k)=>{
@@ -221,28 +277,44 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
  </dialog>
 }
 
-export function PressResult({entry,archived=false,close}:{entry:TurnResult,archived?:boolean,close:()=>void}){
+export function PressResult({seat='Dickson',entry,archived=false,close}:{seat?:string,entry:TurnResult,archived?:boolean,close:()=>void}){
  const ref=useRef<HTMLDialogElement>(null)
+ const [missing,failed]=useState(false)
  useEffect(()=>{ref.current?.showModal();ref.current?.querySelector<HTMLButtonElement>('.advance')?.focus({preventScroll:true})},[])
- const {card,option,effect,power,success}=entry.response!
- const verdict=option===0?'Hearing promised':power?'Briefing delivered':success?'Strong coverage':'Press backlash'
+ const response=entry.response!
+ const {card,option}=response
+ const outcome=useMemo(()=>pressConsequence(response,seat),[response,seat])
  return <dialog className="resolution dispatch pressResult" ref={ref} onCancel={e=>{e.preventDefault();close()}} aria-labelledby="pressTitle">
  <div className="mast">
-  <div><small className="kicker">Press follow-up{archived?' · Archive':''}</small><strong>{fullDate(entry.date)}</strong></div>
-  <span className={`verdictPill ${effect>0?'pill-green':effect<0?'pill-orange':'pill-neutral'}`}>{verdict}</span>
+  <div><small className="kicker">Event consequences{archived?' · Archive':''} · {fullDate(entry.date)}</small><strong>{card.title}</strong></div>
+  <span className={`verdictPill ${outcome.stampTone==='good'?'pill-green':outcome.stampTone==='bad'?'pill-red':outcome.stampTone==='pledge'?'pill-gold':'pill-neutral'}`}>{outcome.stamp}</span>
  </div>
- <div className="banner"><figure><img src={'../'+card.photo.src} alt={card.photo.alt} style={{objectPosition:card.photo.pos}}/><figcaption>{card.photo.credit}</figcaption></figure></div>
+ <div className="banner">
+  {!missing?<figure><img src={'../'+card.photo.src} alt={card.photo.alt} style={{objectPosition:card.photo.pos}} onError={()=>failed(true)}/><figcaption>{card.photo.credit}</figcaption></figure>:
+  <div className="photoFallback" aria-hidden="true"><SceneArt scene="studio"/></div>}
+ </div>
  <div className="paper">
- <small className="eyebrow">{card.title}</small><h2 id="pressTitle">{verdict}</h2>
- <p><b>Your decision</b> · {card.options[option].label}</p>
- <div className="breakdown">
- {success!==null&&<div className={success?'line-good':'line-bad'}><span><i className="mark" aria-hidden="true">{success?'★':'✕'}</i>Press check · {card.odds}% chance</span><b>{success?'Success':'Failed'}</b></div>}
- <div className={effect>0?'line-good':effect<0?'line-bad':'line-info'}><span><i className="mark" aria-hidden="true">{effect>0?'★':effect<0?'✕':'•'}</i>Local Labor primary</span><b>{pts(effect)} pts</b></div>
- {power>0&&<div className="line-good"><span><i className="mark" aria-hidden="true">★</i>Political power</span><b>+{power}</b></div>}
+  <div className="decisionBox">
+   <small className="eyebrow">Your decision</small>
+   <b>{card.options[option].label}</b>
+  </div>
+  <div className={`checkBanner tone-${outcome.stampTone}`}>{outcome.stamp}</div>
+  <h2 id="pressTitle">{outcome.headline}</h2>
+  <p className="subhead">{outcome.summary}</p>
+  <div className="breakdown consequenceList">
+   {outcome.deltas.map(d=><div key={d.label} className={d.dir==='up'?'line-good':d.dir==='down'?'line-bad':'line-info'}>
+    <span className="lineLabel">
+     <i className="mark" aria-hidden="true">{d.dir==='up'?'▲':d.dir==='down'?'▼':'•'}</i>
+     <span>{d.label}</span>
+    </span>
+    {d.value&&<b>{d.value}</b>}
+   </div>)}
+  </div>
+  {outcome.commitmentNote&&<div className="commitmentCard" role="note">
+   <strong>⚑ New commitment created</strong>
+   <p>{outcome.commitmentNote}</p>
+  </div>}
  </div>
- {option===0?<div className="poll"><small>⚑ New commitment created · Due next turn</small><p>Choose a community forum or listening session next turn for +0.09 points. Breaking the promise costs 0.28 points.</p></div>:
- <p>{power?'You gained resources for redraws, but ceding the microphone cost local support.':success?'The interview reassured undecided voters across the electorate.':'The exchange misfired and handed your opponent an opening.'}</p>}
- </div>
- <footer><span className="footerNote">{archived?'Archived event record':'Consequences applied to campaign'}</span><button className="advance" onClick={close}>{archived?'Close':'Next turn'} →</button></footer>
+ <footer><span className="footerNote">{archived?'Archived event record':`${seat} · Consequences applied`}</span><button className="advance" onClick={close}>{archived?'Close':'Continue'} →</button></footer>
  </dialog>
 }

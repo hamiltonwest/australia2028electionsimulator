@@ -52,6 +52,8 @@ with sync_playwright() as w:
    assert p.locator('.verdictBanner').count()==1
    assert p.locator('.baseReach').count()==1
    assert p.locator('.tallyBar .runningReach').count()==1
+   assert p.locator('.headlineLead .sceneSvg').count()==1
+   assert len(p.locator('.headlineLead .subhead').inner_text())>20
    if p.locator('.abilityCard').count():
     p.wait_for_function("Array.from(document.querySelectorAll('.abilityCard img.lt-ph')).every(i=>i.naturalWidth>0)")
    assert p.locator('dialog.resolution').evaluate('d=>d.scrollWidth<=d.clientWidth')
@@ -69,12 +71,17 @@ with sync_playwright() as w:
      enter()
     p.wait_for_function("document.querySelector('dialog figure img')?.naturalWidth>0")
     pics.add(p.locator('dialog figure img').get_attribute('src'))
-    p.locator('.story button').nth(len(pics)%3).click()
+    choice=len(pics)%3
+    p.locator('.story button').nth(choice).click()
     p.locator('.pressResult[open]').wait_for()
     if turn==1:
      p.reload()
      enter()
     assert p.locator('.pressResult figure img').get_attribute('src') in pics
+    assert p.locator('.pressResult .decisionBox').count()==1
+    assert p.locator('.pressResult .checkBanner').count()==1
+    assert p.locator('.pressResult .commitmentCard').count()==(1 if choice==0 else 0)
+    assert p.locator('.pressResult').evaluate('d=>d.scrollWidth<=d.clientWidth')
     p.locator('.pressResult .advance').click()
    if turn==10:
     p.locator('.strip button').click()

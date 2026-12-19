@@ -9,8 +9,8 @@ The 20-turn pilot lets a Labor candidate defend one of four seats while the full
 | 1–3.7 | Core gameplay, trading cards, progression and national simulation | ✅ Implemented |
 | **3.8** | **Dedicated end-of-turn results screen** | **✅ Implemented** |
 | **3.81** | **Sequential card scoring and ability animations** | **✅ Implemented** |
-| **3.82** | **Event consequences and illustrated headlines** | **Next priority** |
-| 3.83 | National seat changes, milestone presentations and sound | Planned |
+| **3.82** | **Event consequences and illustrated headlines** | **✅ Implemented** |
+| **3.83** | **National seat changes, milestone presentations and sound** | **Next priority** |
 | 3.9 | Competing AI national campaigns | Planned |
 | 4.0 | Playable PM and Opposition Leader modes | Planned |
 | 4.1 | National campaign cards and travel | Planned |
@@ -24,9 +24,9 @@ The 20-turn pilot lets a Labor candidate defend one of four seats while the full
 
 A leadership change replaces the active party effect. Candidate effects stay in the home seat. A politician holding both roles gets each set once. Collection rarity never changes voting power. Local-only cards use distinct IDs and do not consume classic numbers. Save compatibility is optional during development.
 
-## Stage 3.8–3.81 end-of-turn resolution overhaul
+## Stage 3.8–3.82 end-of-turn resolution overhaul
 
-Pressing **End turn** in the 20-turn campaign opens an itemised Campaign Dispatch modal before any between-turn press question. Every turn receives one of seven colour-coded classifications (*Exceptional breakthrough*, *Successful campaign stop*, *Modest gains*, *Uneventful appearance*, *Campaign setback*, *Major embarrassment* or *Campaign disaster*), steps through a nine-phase sequential scoring timeline (dealing the three played cards, accumulating live reach card by card, illuminating matching card combinations, showcasing triggered candidate and party-leader trading cards with their original artwork and rarity frames, resolving risk checks and rival interference, counting up two-candidate preferred movement, and revealing local consequences), and stores every turn and press outcome in a permanent Campaign Journal. Click anywhere, press `Space`, or switch between `Normal`, `Fast` and `Instant` speeds (`prefers-reduced-motion` defaults to `Instant`).
+Pressing **End turn** in the 20-turn campaign opens an itemised Campaign Dispatch modal before any between-turn press question. Every turn receives one of seven colour-coded classifications (*Exceptional breakthrough* to *Campaign disaster*), an authored Australian press headline and subhead paired with one of six contextual editorial vignettes, and a nine-phase sequential scoring sequence showcasing triggered candidate and party-leader trading cards. Answering a between-turn press question transitions into a dedicated Event Consequences report retaining the original credited photograph, decision summary, check stamp, directional credibility/polling effects and any newly created forum commitment. Every turn and press report persists in the Campaign Journal.
 
 ## Stage 3.5 career progression
 
