@@ -7,6 +7,7 @@ import {Campaign as Local} from './Campaign'
 import './style.css'
 import {Federal} from './Federal'
 import {Table} from './Table'
+import './board.css'
 
 const useGame=create<{who:number,seat:string}>(()=>({who:0,seat:'Dickson'}))
 const select=(seat:string)=>useGame.setState({seat})

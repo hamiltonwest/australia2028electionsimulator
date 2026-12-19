@@ -1,3 +1,4 @@
+import {BoardViews} from './BoardViews'
 import {TourHand} from './TourHand'
 import Atlas from './Atlas'
 import {nationalReport} from './milestones'
@@ -80,36 +81,38 @@ function Command({save,record,warning,back}:{save:Leadership,record:(s:Leadershi
  const row=ranked.find(x=>x.name===seat)!
  const seats=result.tally[party]??0
  const outcome=!result.government?'Hung parliament':result.government===party?'Majority won':'Election lost'
- return <div className="tabletop federal">
+ return <div className={'tabletop federal'+(rival?' liveBoard':'')}>
  <div className="strip"><button onClick={back}>‹ Leaders</button>
- <b>{r.office} · {r.name}</b><span>{rival?issue.date+' · Turn '+turn+'/20':'Election night · 29 Apr'}</span>
+ <b className="identity"><img src={'../'+portraits[party].art.src} alt=""/>{r.name}</b><span>{rival?issue.date+' · Turn '+turn+'/20':'Election night · 29 Apr'}</span>
  <b>{r.party} · {seats} seats · {seats>=76?'Majority':'Need '+(76-seats)+' more'}</b></div>
  {warning&&<p role="alert">{warning}</p>}
  <HouseBoard result={result} reports={reports} done={!rival}/>
+ {rival&&<BoardViews/>}
  {shown>0&&<Bulletin party={party} turn={shown} polls={polls} reports={reports} trips={trips} archived={!save.review}
   close={()=>save.review?record({...save,review:false}):review(0)}/>}
  {rival&&tour?<div className="commandGrid">
  <div className="brief">
- <small>Today’s headline · {issue.focus||'Nationwide'}</small>
- <h1>{issue.title}</h1>
- <p>{roles[rival.party].name} plans a <b>{rival.mode.toLowerCase()}</b> in <b>{rival.seat}</b>.</p>
- <label>Route a fresh venue<select value={venue??''} onChange={e=>select(e.target.value)}>
- <option value="" disabled>Choose any of 150 seats or play a venue below</option>
- {ranked.map(x=><option key={x.name} value={x.name}>{x.name} · {x.state} · {x.winner} +{x.margin.toFixed(2)}</option>)}</select></label>
- {venue&&<b>{row.winner===party?'Defend':'Target'} {seat} · {row.winner} leads {row.runner} by {row.margin.toFixed(2)} pts</b>}
+ <div className="agenda"><b>{issue.title} · {issue.focus||'Nationwide'}</b>
+ <span>Rival · {rival.mode} in {rival.seat}</span></div>
  <TourHand key={turn} tour={tour} poll={result} desk={desk} turn={turn} party={party} route={route} venue={venue} select={choose}
   commit={order=>{chooseVenue(undefined);redirect(undefined);record({...save,orders:[...orders,order],review:true})}}/>
  </div>
  <div className="strategy">
- <div className="hero"><img src={'../'+portraits[party].art.src} alt=""/><div><small>{r.party}</small><h2>{r.name}</h2>{scenarios[scenario].title}</div></div>
+ <div className="mapColumn">
+ <label>Route a fresh venue<select value={venue??''} onChange={e=>select(e.target.value)}>
+ <option value="" disabled>Select an electorate</option>
+ {ranked.map(x=><option key={x.name} value={x.name}>{x.name} · {x.state} · {x.winner} +{x.margin.toFixed(2)}</option>)}</select></label>
+ {venue&&<b>{row.winner===party?'Defend':'Target'} {seat} · {row.winner} leads {row.runner} by {row.margin.toFixed(2)} pts</b>}
  <Atlas targeting seat={seat} projection={result} focus={focus} choose={select} booth={-1} onPin={()=>{}}/>
- <p>Choose a seat on the map or from the list. Select Australia to see the full forecast.</p>
+ </div>
+ <div className="boardNotes">
  <details><summary>Leader traits and campaign rules</summary>
- <b>{r.strength}</b><p>{r.good}</p><b>{r.liability}</b><p>{r.bad}</p>
+ <p>Play one per row. Keep one spare per row. Changing states costs one stamina unless you take drivers.</p>
+ <p>{r.office} · {scenarios[scenario].title}</p><b>{r.strength}</b><p>{r.good}</p><b>{r.liability}</b><p>{r.bad}</p>
  <h2>Winning the headline</h2>
  <p>A successful pitch adds spending, a reach modifier and a random score from 0 to 6. Challenging the rival adds 0.5 to a successful pitch and 12 points of risk. A backfire starts at −2. The higher pitch wins a national swing and a bonus in the featured area.</p>
  <p>Funds recover by 2 each turn. Expensive media events use a town hall if funds are low. Visits shift primary votes between Labor and the Coalition in one seat. Repeat visits within three turns halve gains. Early voting reduces changes from turn 17.</p></details>
- </div></div>:<div className="brief">
+ </div></div></div>:<div className="brief">
  <small>Election night · {r.party}</small><h1>{outcome}</h1>
  <p>{seats} of 150 seats · {result.local.name} won by {result.local.winner}. {result.government?'':'No party reached 76 seats. Government formation remains unresolved.'}</p>
  <button className="commit" onClick={()=>{target(r.home);redirect(undefined);record(fresh(party,scenario))}}>New campaign</button>

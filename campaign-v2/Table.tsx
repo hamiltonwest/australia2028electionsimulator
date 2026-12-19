@@ -1,3 +1,4 @@
+import {BoardViews} from './BoardViews'
 import {playCue,soundPref} from './sound'
 import {Resolution,PressResult,animationPace} from './Resolution'
 import {classifyTurn,turnTotal,comboSlots} from './verdict'
@@ -170,7 +171,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   a.local.note,a.reaction,a.trait.note,a.pair.name?a.pair.name+' +'+a.pair.boost+' reach':'Mixed plan',a.pair.discount?'−1 cost':'',a.matched?'Issue bonus':'',a.repeat?'Repeat penalty':'',
   a.covered?'Rival contested':'Rival unopposed',leader&&!last?'Next rival penalty '+(a.nextPressure?'−'+a.nextPressure:'0'):''
  ].filter(Boolean).join(' · ')
- return <div className="tabletop">
+ return <div className={'tabletop'+(leader&&current?' liveBoard':'')}>
  <div className="strip">
  <button onClick={back}>‹ Cards</button>
  <b>{done?'Election night':dates[i]+' 2028 · Turn '+(i+1)+'/'+dates.length}</b>
@@ -184,20 +185,21 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  pending?<Dispatch seat={seat} card={pending} date={dates[i-1]} respond={n=>reset({...reply(save,sites,n),review:leader?'press':undefined})}/>:
  archive?.kind==='press'&&history[archive.turn-1]?.response?<PressResult archived seat={seat} entry={history[archive.turn-1]} close={()=>setArchive(null)}/>:
  archive?.kind==='turn'&&archivedResult&&history[archive.turn-1]?<Resolution archived nominee={nominee} leader={leader} turn={archive.turn} scenario={scenario} seed={save.seed} result={archivedResult} entry={history[archive.turn-1]} next="Close dispatch" close={()=>setArchive(null)}/>:null}
+ {leader&&current&&<BoardViews/>}
  <div className="board" data-venue={selection[0]}>
  <div ref={plans} className="plans" data-motion={leader&&pace?true:undefined}>
  {current&&<>
  <div className="bank"><div><small>Stamina</small> <strong>{stamina-spent}</strong> / {stamina}</div>
  <div className="pips">{Array.from({length:stamina},(_,n)=><i key={n} className={n<stamina-spent?'lit':''}/>)}</div>
  <b>{last?'Final turn':'Next turn '+(a?a.next:'—')}</b></div>
- <div className="morning"><h2>{briefing(g).headline}</h2>
- <button disabled={save.redraw||!g.power} onClick={redraw}>{save.redraw?'Redrawn':'Redraw '+(leader?redrawCount+' ':'')+'· 1 power'}</button></div>
- {leader&&current&&<small>Issue bonus · +9 reach for a {briefing(g).issue?'media':'local'} diary card</small>}
- {rival&&<div className="rivalNotice"><b>{rival.counter?'Rival counters your last two plays':'Rival'} · {rival.name}</b> {rival.hint}
- <div><b>Rival pressure · {g.rivalPressure?'−'+g.rivalPressure:'0'} reach</b>
- {!last&&'Challenge at their stop with a non-rest diary to clear it next turn. Otherwise it grows by 4, up to 12.'}</div></div>}
+ <div className={leader?"agenda localAgenda morning":"morning"}>
+ <b>{briefing(g).headline} {leader&&('· +9 '+(briefing(g).issue?'media':'local'))}</b>
+ <button className="redraw" disabled={save.redraw||!g.power} onClick={redraw}>{save.redraw?'Redrawn':'Redraw '+(leader?redrawCount+' ':'')+'· 1 power'}</button></div>
+ {!leader&&<>  <div className="localEvents">
+ {rival&&<div className="rivalNotice"><b>{rival.name} · Pressure −{g.rivalPressure}</b> {rival.hint}</div>}
  {promise&&<div className="due">{promise} · {all?(isForum(all[1])?'Hearing kept +0.09':'Promise broken −0.28'):'Choose a forum or listening session this turn.'}</div>}
- {leader&&!last&&<div className="pinGuide">Play one per row. Keep one spare per row for next turn.</div>}
+ </div>
+</>}
  {current.map((row,k)=><div key={k} className={'suit s'+k}>
  <div className="suitname"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d={marks[k]}/></svg><small>{['Venue','Diary','Crew'][k]}</small></div>
  {row.map((c,j)=>{
@@ -237,6 +239,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  <button onClick={()=>reset({...begin(save.seed,leader,nominee),revision:save.revision})}>Replay seed {save.seed}</button></div>}
  </div>
  <div className="intel">
+ <div className="boardNotes">
  <div className="hero"><img src={nominee?'../'+nominees[nominee].art.src:imageOf('Ali France')} alt=""/><div><small>ALP · Defend {seat}</small><h2>{nominee?nominees[nominee].name:'Ali France'}</h2>{leader?scenarios[scenario].title:'Local campaign'} · Fictional 2028</div></div>
  {nominee&&<details className="localRole"><summary>Candidate · {localTraits[nominee][0]} / {localTraits[nominee][2]}</summary>
  <p>{localTraits[nominee][1]} {localTraits[nominee][3]}</p>
@@ -252,13 +255,8 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  </span>}</div>
  <div>{g.log.at(-1)}</div>
  {journal.filter(m=>m.startsWith(dates[i-1]+' ·')).map(m=><div key={m}>{m}</div>)}</div>}
- <Atlas projection={result} final={done} stops={current?.[0].map(c=>c.name)} seat={seat} choose={()=>{locate(-1);zoom(f=>f+1)}} focus={focus} booth={booth} onPin={n=>{
-  const j=current?.[0].findIndex(c=>c.name===results(seat).b[n][5])??-1
-  if(j>=0)choose(0,j)
-  else locate(n)
- }}/>
  <details><summary>Rules & combinations</summary><p>Win over 50% after preferences. Stamina resets to 10 plus last turn’s effects, capped at 7–15. Redraw once per turn for 1 political power. Some press replies earn more power.</p>
- {leader&&<p>Keep one unused card per row for free. Each replaces one new draw. Use it next turn or lose it. Redrawing protects carried cards and the rival location but clears new pins. A rival visiting a kept venue adds contest risk without changing its cost or combos.</p>}
+ {leader&&<p>Pressure grows by 4 after an unanswered stop, up to 12. Challenge at the rival stop with a non-rest diary to clear it next turn. Keep one unused card per row for free. Each replaces one new draw. Use it next turn or lose it. Redrawing protects carried cards and the rival location but clears new pins. A rival visiting a kept venue adds contest risk without changing its cost or combos.</p>}
  {leader&&<p>Two local or two media diary cards in a row give the rival a 70% chance to target that approach next turn. Redrawing keeps their tactic. Reach affects the swing before risk and early voting.</p>}
  <p>Match local or media tags across diary and crew for a boost. Three matching local or media cards also save 1 stamina. Rival + forum + volunteers gives the strongest boost. Contests and media can backfire. Media crews reduce risk.</p>
  {leader&&<p>Special pairs replace the usual combo. Try station + greetings, town hall + hearing, TV studio + late debate, office + letters or photo opportunity + camera operator. Each saves 1 stamina and adds 9–11 reach.</p>}
@@ -284,5 +282,18 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   </div>
  }):g.log.map((m,n)=><div key={n}><p>{m}</p>{journal.filter(j=>j.startsWith(dates[n]+' ·')).map(j=><p key={j}>{j}</p>)}</div>)}
  </details>
+ </div>
+ <div className="mapColumn">
+ {leader&&current&&<>  <div className="localEvents">
+ {rival&&<div className="rivalNotice"><b>{rival.name} · Pressure −{g.rivalPressure}</b> {rival.hint}</div>}
+ {promise&&<div className="due">{promise} · {all?(isForum(all[1])?'Hearing kept +0.09':'Promise broken −0.28'):'Choose a forum or listening session this turn.'}</div>}
+ </div>
+</>}
+ <Atlas projection={result} final={done} stops={current?.[0].map(c=>c.name)} seat={seat} choose={()=>{locate(-1);zoom(f=>f+1)}} focus={focus} booth={booth} onPin={n=>{
+  const j=current?.[0].findIndex(c=>c.name===results(seat).b[n][5])??-1
+  if(j>=0)choose(0,j)
+  else locate(n)
+ }}/>
+ </div>
  </div></div></div>
 }

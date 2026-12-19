@@ -1,0 +1,84 @@
+/* The board is a single grid. Keep the hand and map mounted when switching views. */
+#root:has(.liveBoard)>header{display:none}
+.liveBoard.tabletop{max-width:1760px;padding:0 14px 16px;font-variant-numeric:tabular-nums}
+.liveBoard .strip{padding:7px 0;gap:8px}
+.identity{display:flex;align-items:center;gap:9px}
+.identity img{width:28px;height:32px}
+.liveBoard .strip button{padding:6px 10px}
+.liveBoard .house{margin-bottom:6px}
+.liveBoard .house>details>summary{padding:6px 12px}
+.liveBoard .house>.wire,.liveBoard .house>.federalStops{display:none}
+.liveBoard :is(.commandGrid,.board){
+ display:grid;grid-template-columns:minmax(0,1fr) clamp(478px,41vw,620px);
+ grid-template-rows:auto auto repeat(3,minmax(132px,1fr)) auto auto;gap:7px 14px;
+}
+.liveBoard :is(.commandGrid>.brief,.strategy,.intel,.plans){display:contents}
+.liveBoard .agenda{grid-area:1/1/2/-1;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;background:#fffdf7;border:1px solid #d6d1c4;padding:6px 12px;border-radius:6px;margin:0}
+.liveBoard .agenda button{padding:4px 9px}
+.liveBoard .mapColumn{grid-area:2/1/6/2;min-width:0;display:flex;flex-direction:column;gap:4px}
+.liveBoard .mapColumn label{display:flex;align-items:center;gap:10px}
+.liveBoard .mapColumn select{width:auto;min-width:0;flex:1;padding:5px;margin:0;font-size:14px}
+.liveBoard .atlas{display:flex;flex-direction:column;flex:1;min-height:0}
+.liveBoard .atlas .geo{flex:1;height:auto;min-height:210px}
+.liveBoard .modes{margin:2px 0 6px}
+.liveBoard .modes button{font-size:12px;padding:5px 9px}
+.liveBoard .atlas [role=status]{padding:5px 9px}
+.liveBoard .atlas>small{display:none}
+.liveBoard .atlas :is(.legend,p){margin:2px 0;line-height:1.3}
+.liveBoard .rivalNotice{margin:0;padding:6px 10px}
+.liveBoard .boardNotes{grid-area:7/1/8/-1;min-width:0}
+.liveBoard .bank{grid-area:2/2/3/3;padding:6px 12px;margin:0;font-size:13px}
+.liveBoard .bank strong{margin:0;font-size:18px}
+.liveBoard .plans>p{display:none}
+.liveBoard .suit{grid-column:2;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0;position:relative;padding-left:23px}
+.liveBoard .s0{grid-row:3}.liveBoard .s1{grid-row:4}.liveBoard .s2{grid-row:5}
+.liveBoard .suitname{position:absolute;left:0;top:0;bottom:0;writing-mode:vertical-rl;transform:rotate(180deg);justify-content:center}
+.liveBoard .suit button.holdButton{flex-direction:row}
+.liveBoard .suitname svg{display:none}
+.liveBoard .suit [data-card]{font-size:14px;line-height:1.16;padding:7px 9px;gap:3px;overflow-wrap:anywhere}
+.liveBoard .suit .edge{font-size:10px;gap:4px}
+.liveBoard .coin{width:20px;height:20px;font-size:13px}
+.liveBoard .suit .reach{font-size:11px}
+.liveBoard .suit :is(.hint,.positive,.negative){font-size:11px}
+.liveBoard .resolve{grid-area:6/1/7/-1;position:sticky;bottom:3px;padding:9px 14px;z-index:600;min-height:65px}
+.liveBoard .resolve>div{display:flex;gap:3px 14px;flex-wrap:wrap;align-items:center}
+.liveBoard .resolve button{padding:12px 22px}
+.liveBoard .boardNotes .hero{margin:5px 0}
+.boardViews{display:none}
+@media(min-width:981px) and (min-height:760px){
+ .liveBoard :is(.commandGrid,.board){grid-template-rows:auto auto repeat(3,minmax(calc((100dvh - 314px)/3),1fr)) auto auto}
+}
+@media(max-height:759px) and (min-width:981px){
+ .liveBoard .suit [data-card]{padding:4px 7px;font-size:13px;gap:2px}
+ .liveBoard .suit :is(.pinState,.holdButton){min-height:27px;padding:3px}
+}
+@media(max-width:980px){
+ .liveBoard.tabletop{padding:0 8px 15px}
+ .boardViews{position:sticky;top:0;background:#f0eee7;z-index:610;display:flex;gap:4px;margin:4px 0}
+ .tabletop .boardViews button{flex:1;text-align:center;padding:7px;font-size:13px}
+ .liveBoard :is(.commandGrid,.board){display:flex;flex-direction:column;gap:6px}
+ .liveBoard .agenda{order:-4;padding:5px 7px;font-size:12px}
+ .liveBoard .mapColumn{order:-3}
+ .liveBoard .bank{order:-2;gap:4px;font-size:12px}
+ .liveBoard .boardNotes{order:2}
+ .liveBoard .atlas .geo{height:clamp(120px,17dvh,210px);min-height:0;flex:none}
+ .liveBoard .mapColumn label{font-size:10px}
+ .liveBoard .mapColumn select{font-size:16px}
+ .liveBoard .suit{padding-left:18px;gap:4px}
+ .liveBoard .suit [data-card]{padding:5px;font-size:12px}
+ .liveBoard .resolve{font-size:12px;padding:8px;gap:6px;bottom:env(safe-area-inset-bottom,0px)}
+ .liveBoard .resolve button{padding:11px 7px}
+ .liveBoard .strip{font-size:12px}
+ .liveBoard .atlas .legend{font-size:10px}
+ .liveBoard:has([data-view=Map]) .atlas .geo{height:50dvh}
+ .liveBoard:has([data-view=Map]) .suit,.liveBoard:has([data-view=Plan]) .mapColumn{display:none}
+ .liveBoard:has([data-view=Hand]) .atlas :is(.legend,p){display:none}
+}
+@media(max-width:980px){
+ .liveBoard:has([data-view=Plan]) .handSlot:has([data-card][aria-pressed=false]):not(.pinned){display:none}
+ .liveBoard:has([data-view=Plan]) .suit{grid-template-columns:repeat(2,minmax(0,1fr));min-height:60px}
+ .liveBoard:has([data-view=Plan]) .suit:not(:has([data-card][aria-pressed=true])):after{content:"No card selected";align-self:center}
+ .liveBoard .boardViews button{min-height:40px}
+ .liveBoard .identity img{display:none}
+ .liveBoard .suitname small{font-size:10px}
+}
