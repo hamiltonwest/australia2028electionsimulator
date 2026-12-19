@@ -24,7 +24,7 @@ export function assess(g:Run&{nominee?:Nominee,revision?:1,leader?:Leader},cards
  const reaction=opponent?opponent.name+' '+(adjustment>=0?'+':'')+adjustment+' reach':''
  const power=local.reach+adjustment+trait.reach+v.reach+d.reach+c.reach+pair.boost+(matched?9:0)-(repeat?9:0)
  const riskCost=g.revision?46:31
- const pressure=(covered?32:40)+(g.revision?2:0)
+ const pressure=(covered?32:40)+(g.revision?2:0)+(g.nominee?1:0)
  const early=g.orders.length>=(g.leader?16:8)
  const swing=(success:boolean)=>Math.round((power-pressure-(success?0:riskCost))*(early?.6:1)*(g.leader?.6:1))
  return {local,reaction,trait,pair,odds,covered,matched,repeat,cost:cost(cards)-trait.discount,next:nextStamina(cards),swing}

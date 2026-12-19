@@ -29,9 +29,9 @@ Venue 1 is the rival's stop. Venue names come from 2025 polling places. The scen
 Run python3 cards-browser.py 4197 against a local build on port 4197. Run node --experimental-strip-types cards-balance.mjs to compare four scripts over 1,000 shared seeds. All take the media reply and never redraw. “Immediate” picks the highest upside and ignores risk. “Adaptive” weights odds and next-turn energy. These are diagnostic comparisons, not human win rates.
 
 ### 20-turn Dickson campaign
-Choose Play Dickson, then select a Labor leader. Ali France defends the seat from 27 March to 28 April with a count on 29 April 2028. Each leader has a separate local run. Classic strengths and liabilities are adapted for local play in cardRun.ts. The final four turns simulate early voting. Dispatches use the original credited question photography. Development saves may reset as the rules change.
+Choose Play Dickson, then select a Labor candidate and party leader. The nominee defends the seat from 27 March to 28 April with a count on 29 April 2028. Each pairing has a separate local run. Classic strengths and liabilities are adapted for local play in cardRun.ts. The final four turns simulate early voting. Dispatches use the original credited question photography. Development saves may reset as the rules change.
 
-Run python3 leaders-browser.py 4198 against a build served from the repository root on port 4198. For a strategy comparison use node --experimental-strip-types cards-balance.mjs 200 jim_chalmers (or anthony_albanese or tanya_plibersek).
+Run python3 leaders-browser.py 4198 against a build served from the repository root on port 4198. For a strategy comparison use node --experimental-strip-types cards-balance.mjs 200 jim_chalmers ali_france adaptive. Arguments are seed count, leader ID, nominee ID and optional strategy.
 
 ### Rival tactics and expanded deck
 The 20-turn game draws from 12 venue types (including the rival), 14 diary cards and 13 crews. Five special pairs replace generic bonuses. Two consecutive diary plays with the same local or media tag trigger a 70% counter check. Otherwise the rival draws normally from four tactics, including the possibility of targeting the same tag by chance. The tactic and issue stay fixed through a redraw. The expanded deck starts fresh save slots because the same seed now deals different cards.

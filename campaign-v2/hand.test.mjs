@@ -147,9 +147,17 @@ test('only the nominee contributes local effects and only the leader contributes
   const a=assess(g,cards,[])
   assert.equal(a.odds,50+(leader==='jim_chalmers'?2:0)-(nominee==='ali_france'?10:0))
   assert.equal(a.trait.discount,Number(leader==='anthony_albanese'))
-  assert.equal(a.local.reach,nominee==='jim_chalmers'?4:nominee==='tanya_plibersek'?3:0)
+  assert.equal(a.local.reach,nominee==='jim_chalmers'?4:nominee==='tanya_plibersek'?2:0)
   const order=commit(save,combinations(current).find(p=>cost(p)<=10))
   assert.equal(play(JSON.parse(JSON.stringify(order)),sites).g.nominee,nominee)
  }
  assert.throws(()=>play(begin(1,'jim_chalmers','unknown'),sites),/nominee/)
+})
+import {localEffect} from './nominees.ts'
+test('candidate benefits and costs depend on diary, crew and repetition',()=>{
+ const forum=[{}, {id:'forum',tag:'local'}, {tag:'media'}]
+ assert.equal(localEffect('ali_france',forum,false).reach,5)
+ assert.equal(localEffect('anthony_albanese',forum,true).reach,-5)
+ assert.equal(localEffect('jim_chalmers',forum,false).reach,-2)
+ assert.equal(localEffect('tanya_plibersek',forum,false).reach,-3)
 })

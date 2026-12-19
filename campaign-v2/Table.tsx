@@ -114,7 +114,9 @@ function Board({save,record,back,error}:{save:CardSave,record:(s:CardSave)=>void
  <div className="intel">
  <div className="hero"><img src={nominee?'../'+nominees[nominee].art.src:imageOf('Ali France')} alt=""/><div><small>ALP · Defend Dickson</small><h2>{nominee?nominees[nominee].name:'Ali France'}</h2>Local campaign · Fictional 2028</div></div>
  {nominee&&<details className="localRole"><summary>Candidate · {localTraits[nominee][0]} / {localTraits[nominee][2]}</summary>
- <p>{localTraits[nominee][1]} {localTraits[nominee][3]}</p></details>}
+ <p>{localTraits[nominee][1]} {localTraits[nominee][3]}</p>
+ {nominee!=='ali_france'&&nominee!==leader&&<p>Inactive leadership traits · {leaders[nominee].strength} / {leaders[nominee].liability}. Only the selected party leader supplies these effects.</p>}
+ {nominee===leader&&<p>You hold both roles. Your local and leadership traits are active.</p>}</details>}
  {leader&&<details className="activeLeader"><summary><img src={'../'+leaders[leader].art.src} alt="" style={{objectPosition:leaders[leader].art.pos}}/><span>Party leader<br/><b>{leaders[leader].name}</b></span></summary>
  <p>{leaders[leader].strength} · {effects[leader][0]}</p>
  <p>{leaders[leader].liability} · {effects[leader][1]}</p></details>}
