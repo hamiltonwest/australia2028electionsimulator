@@ -11,18 +11,19 @@ const engine=require('../assets/js/engine.js')
 const data=engine.prepare(window.SIM.DATA)
 const locations=window.BOOTHS2025.Dickson.b.filter(b=>b[4]===1&&b[0]!=null&&!b[5].includes('Brisbane City')).map(b=>b[5]).sort()
 const total=Number(process.argv[2]||1000)
+const leader=process.argv[3], turns=leader?20:10
 for(const style of ['random','spend','immediate','adaptive']){
  let wins=0,sum=0
  for(let seed=0;seed<total;seed++){
-  let save=begin(seed)
-  for(let i=0;i<10;i++){
+  let save=begin(seed,leader)
+  for(let i=0;i<turns;i++){
    const {g,stamina,current,previous,promise}=play(save,locations)
-   const legal=combinations(current).filter(p=>cost(p)<=stamina)
+   const legal=combinations(current).filter(p=>assess(g,p,previous).cost<=stamina)
    const scored=legal.map((p,j)=>{
     const a=assess(g,p,previous)
     const expected=a.swing(true)*a.odds/100+a.swing(false)*(1-a.odds/100)
     const score=style==='random'?roll(seed,'random'+j,i):style==='spend'?a.cost:style==='immediate'?a.swing(true):
-      expected+(promise&&isForum(p[1])?37:0)+(i===9?0:(a.next-10)*3)
+      expected+(promise&&isForum(p[1])?37:0)+(i===turns-1?0:(a.next-10)*3)
     return {score,p}
    })
    save=commit(save,scored.sort((a,b)=>b.score-a.score)[0].p)
@@ -32,5 +33,5 @@ for(const style of ['random','spend','immediate','adaptive']){
   const share=engine.count(primary(g),1,1,data,{coaON:data.coaON,dLG:0,dCoa:0},false,8).t[0]
   wins+=Number(share>50); sum+=share
  }
- console.log(style,wins,'of',total,'mean vote',(sum/total).toFixed(2))
+ console.log(leader||"classic",style,wins,'of',total,'mean vote',(sum/total).toFixed(2))
 }

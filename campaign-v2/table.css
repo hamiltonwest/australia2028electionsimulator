@@ -45,3 +45,23 @@
 }
 .intel .venuePin{display:grid;place-items:center;border-radius:50%;background:#16364a;color:white;border:2px solid #fff7e3;font:bold 14px system-ui;box-shadow:0 1px 4px #19242b66}
 .intel .pin0{background:#ffdb85;color:#192f40;border-color:#192f40}
+.leadPick{max-width:1110px;margin:25px auto;padding:0 20px}
+.leadPick h1{font-size:clamp(30px,4vw,44px)}
+.leadPick>p{font-size:15px}
+.leaders{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:20px auto}
+.leaderChoice{height:calc(100% - 35px);display:flex;flex-direction:column;padding:7px;background:#812035;color:#fff6e3;overflow:hidden;box-shadow:0 4px 12px #15293922;border:2px solid #bc965f;border-radius:14px}
+.leaderChoice:hover{background:#9c2d3b;box-shadow:0 8px 20px #15293940}
+.leaderChoice img{width:100%;height:clamp(165px,17vw,210px);border-radius:0}
+.leaderChoice h2{margin:10px 8px;font-size:25px}
+.leaderChoice .number{padding:5px 7px 9px;display:flex;width:100%;justify-content:space-between;color:#f9d692}
+.traits{background:#fffbef;width:100%;padding:15px;color:#296147;flex:1}
+.traits p{margin:3px 0 10px;font-size:14px;color:#283940}
+.traits b:nth-of-type(2){color:#883343}
+.leaderChoice strong{background:#162f41;color:#ffe7b5;width:100%;font:600 15px system-ui;text-align:center;padding:13px;margin:0}
+.leaders details{font-size:11px;padding:6px;color:#465e6b}
+.leaders summary,.activeLeader summary{cursor:pointer}
+.activeLeader summary{display:flex;align-items:center;gap:10px;font-size:13px}
+.activeLeader summary:after{content:"Traits ▾";margin-left:auto;font-size:12px}
+.activeLeader img{width:47px;height:52px}
+.archive{display:flex;gap:10px;flex-wrap:wrap}.archive button{width:auto}
+@media(max-width:760px){.leaders{grid-template-columns:1fr;max-width:415px}.leaderChoice{height:auto}.leadPick{padding:0 12px}}

@@ -1,0 +1,44 @@
+"""Check leader save isolation, 20-turn play, photography and election night."""
+from playwright.sync_api import sync_playwright
+import sys
+with sync_playwright() as w:
+ b=w.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ for width,leader in [(1280,'anthony_albanese'),(375,'tanya_plibersek')]:
+  p=b.new_page(viewport={'width':width,'height':850})
+  p.set_default_timeout(5000)
+  errors=[]
+  p.on('pageerror',lambda e:errors.append(str(e)))
+  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/')
+  def enter():
+   p.locator('.team .commit').click()
+   p.wait_for_function("document.querySelectorAll('.leaders img').length===3&&Array.from(document.querySelectorAll('.leaders img')).every(i=>i.naturalWidth>0)")
+   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+   p.locator('[data-leader='+leader+']').click()
+  enter()
+  pics=set()
+  for turn in range(20):
+   p.locator('.bank').wait_for()
+   assert 'Turn '+str(turn+1)+'/20' in p.locator('.strip').inner_text()
+   assert p.locator('[data-card]').count()==9
+   p.evaluate("""()=>{for(let row of document.querySelectorAll('.suit'))[...row.querySelectorAll('button')].sort((a,b)=>Number(a.querySelector('.coin').textContent)-Number(b.querySelector('.coin').textContent))[0].click()}""")
+   assert not p.locator('.resolve button').is_disabled()
+   p.locator('.resolve button').evaluate('e=>e.click()')
+   if p.locator('dialog[open]').count():
+    if turn==1:
+     p.reload()
+     enter()
+    p.wait_for_function("document.querySelector('dialog figure img')?.naturalWidth>0")
+    pics.add(p.locator('dialog figure img').get_attribute('src'))
+    p.locator('.story button').first.click()
+   if turn==10:
+    p.locator('.strip button').click()
+    p.locator('[data-leader=jim_chalmers]').click()
+    assert 'Turn 1/20' in p.locator('.strip').inner_text()
+    p.locator('.strip button').click()
+    p.locator('[data-leader='+leader+']').click()
+  assert len(pics) in (5,6)
+  p.locator('.outcome').wait_for()
+  assert not errors,errors
+  print('Passed',width,leader,len(pics))
+  p.close()
+ b.close()

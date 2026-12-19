@@ -11,9 +11,11 @@ with sync_playwright() as w:
   p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/')
   p.evaluate("localStorage.setItem('campaign_v2_dickson_cards_3',JSON.stringify({seed:291,version:3,revision:1,orders:[],redraw:false}))")
   p.locator('.team .commit').click()
+  p.locator("[data-classic]").click()
   p.locator('.morning button').click()
   p.reload()
   p.locator('.team .commit').click()
+  p.locator("[data-classic]").click()
   assert p.locator('.morning button').is_disabled()
   p.locator(".venuePin.pin0").wait_for()
   assert p.locator(".venuePin").count()==3
@@ -38,6 +40,7 @@ with sync_playwright() as w:
      q=p.locator('dialog').inner_text()
      p.reload()
      p.locator('.team .commit').click()
+     p.locator("[data-classic]").click()
      assert p.locator('dialog[open]').inner_text()==q
     p.locator('.story button').first.click()
   p.locator('.outcome').wait_for()

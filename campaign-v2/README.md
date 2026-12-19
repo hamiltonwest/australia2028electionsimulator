@@ -27,3 +27,8 @@ Select Play Dickson · Cards. Older save slots remain under Previous campaigns. 
 Venue 1 is the rival's stop. Venue names come from 2025 polling places. The scenario assigns fictional traits, not demographic claims about suburbs. Press questions still come between turns. Hearings accept either forum card. The campaign lasts ten turns.
 
 Run python3 cards-browser.py 4197 against a local build on port 4197. Run node --experimental-strip-types cards-balance.mjs to compare four scripts over 1,000 shared seeds. All take the media reply and never redraw. “Immediate” picks the highest upside and ignores risk. “Adaptive” weights odds and next-turn energy. These are diagnostic comparisons, not human win rates.
+
+### 20-turn Dickson campaign
+Choose Play Dickson, then select a Labor leader. Ali France defends the seat from 27 March to 28 April with a count on 29 April 2028. Each leader has a separate local run. Classic strengths and liabilities are adapted for local play in cardRun.ts. The final four turns simulate early voting. Dispatches use the original credited question photography. Development saves may reset as the rules change.
+
+Run python3 leaders-browser.py 4198 against a build served from the repository root on port 4198. For a strategy comparison use node --experimental-strip-types cards-balance.mjs 200 jim_chalmers (or anthony_albanese or tanya_plibersek).
