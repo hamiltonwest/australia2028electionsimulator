@@ -50,8 +50,8 @@ with sync_playwright() as w:
    assert "backfire risk" in p.locator(".house > .federalStops").inner_text()
    assert p.locator(".rivalNotice").is_visible()
    p.evaluate("""()=>{for(let row of document.querySelectorAll('.suit'))[...row.querySelectorAll('[data-card]')].sort((a,b)=>Number(a.querySelector('.coin').textContent)-Number(b.querySelector('.coin').textContent))[0].click()}""")
-   assert not p.locator('.resolve button').is_disabled()
-   p.locator('.resolve button').evaluate('e=>e.click()')
+   assert not p.locator('.resolve > button').first.is_disabled()
+   p.locator('.resolve > button').first.evaluate('e=>e.click()')
    p.locator('dialog.resolution[open]').wait_for()
    assert p.locator('.played > div').count()==3
    assert p.locator('.verdictBanner').count()==1

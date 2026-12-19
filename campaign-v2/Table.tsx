@@ -1,3 +1,5 @@
+import {Compare} from './Compare'
+import {compare} from './compare'
 import {BoardViews} from './BoardViews'
 import {playCue,soundPref} from './sound'
 import {Resolution,PressResult,animationPace} from './Resolution'
@@ -125,6 +127,11 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const price=(c:Card)=>c.cost-Number(leader==='anthony_albanese'&&c.id==='volunteers')
  const spent=a?.cost??picked.reduce((s,c)=>s+price(c),0)
  const over=spent>stamina
+ const swaps=leader&&current&&all?compare(current,all,stamina,last,plan=>{
+  const t=assess(g,plan,previous)
+  return {spent:t.cost,risk:100-t.odds,next:t.next,combo:t.pair.name,gain:t.swing(true),loss:t.swing(false),
+   context:(t.covered?'Contested':'Unopposed')+(promise?(isForum(plan[1])?' · Hearing kept':' · Promise broken'):'')+' · Before events'}
+ }):null
  const federal=useMemo(()=>{
   if(!leader)return null
   const {reports,swing,upcoming}=nationalTrail(save.seed,i,d,window.ENGINE.count,scenario)
@@ -211,7 +218,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const reason=holdBlock(c,i)
  const pair=suggestions.get(c)
  return <div key={c.id} data-fresh={!c.carried&&(!save.redraw||replaceable(c))?true:undefined} className={'handSlot'+(pinned?' pinned':'')+(c.carried?' carried':'')+(pair?' linked':'')}>
- <button data-card={c.id} aria-pressed={selection[k]===j} onClick={()=>choose(k,j)}>
+ <button data-card={c.id} data-swap={swaps?.options.find(o=>o.id===c.id)?.changes} aria-pressed={selection[k]===j} onClick={()=>choose(k,j)}>
  <span className="edge"><span className="coin" aria-label={price(c)+' stamina'}>{price(c)}</span>
  <span>{atRival(c)?'⚑ Rival':c.tag}</span>
  {selection[k]===j&&<b>✓</b>}</span>
@@ -231,8 +238,9 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  {pinned?'Keeping':'Keep'}</button>)}
  </div>})}</div>)}
  <div className={'resolve'+(over?' over':'')} aria-live="polite">
- <div>{leader&&!last&&<div className="pinCount">{held} kept · {9-held} new next turn</div>}<b>{summary}</b><div>{a&&!over?((a.odds<100?a.odds+'% for '+pts(a.swing(true))+' / risk '+pts(a.swing(false)):pts(a.swing(true)))+' pts before events'): 'Unused stamina expires each turn.'}</div></div>
+ <div>{leader&&!last&&<div className="pinCount">{held} kept · {9-held} new next turn</div>}<b>{summary}{swaps?.fix&&' · Try '+swaps.fix.name+' for '+swaps.fix.from}</b><div>{a&&!over?((a.odds<100?a.odds+'% for '+pts(a.swing(true))+' / risk '+pts(a.swing(false)):pts(a.swing(true)))+' pts before events'): 'Unused stamina expires each turn.'}</div></div>
  <button disabled={!all||over} onClick={()=>{if(all&&!over)reset({...commit(save,all,held?keep:undefined),review:leader?'turn':undefined})}}>{last?'Count votes':'End turn'} →</button>
+ {swaps&&<Compare data={swaps} apply={choose}/>}
  </div></>}
  {done&&<div className="outcome"><small>{seat} · 29 April 2028</small><h1>{won?'Seat retained':'Seat lost'}</h1>
  <h2>{pair}</h2>

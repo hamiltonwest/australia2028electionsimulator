@@ -1,3 +1,5 @@
+import {Compare} from './Compare'
+import {compare} from './compare'
 import {useState} from 'react'
 import {type Desk,type Party} from './federalAI'
 import type {House} from './house'
@@ -24,6 +26,12 @@ export function TourHand({heldStop,holdStop,tour,poll,desk,party,turn,route,venu
  })
  const held=keep.filter(Boolean).length
  const last=turn===20
+ const swaps=trip?compare(hand,trip.cards,tour.stamina,last,plan=>{
+  const t=itinerary(tour,poll,desk,plan)
+  const a=terms(party,desk,turn,{seat:plan[0].name,action:t.action},t)
+  return {spent:t.spent,risk:a.risk,next:t.next,combo:t.pair.name,gain:a.gain,loss:-a.loss,
+   context:a.cost+' funds · '+(t.travel?'Interstate +1':'Free travel')+' · '+t.reach+' reach'}
+ }):null
  const spent=trip?.spent??cards.reduce((sum,c)=>sum+c.cost,0)
  const over=spent>tour.stamina
  const state=(seat:string)=>poll.rows.find(r=>r.name===seat)!.state
@@ -44,7 +52,7 @@ export function TourHand({heldStop,holdStop,tour,poll,desk,party,turn,route,venu
   const reason=holdBlock(c,turn-1)
   const title=k===0?c.text.split(' · ')[0]:c.name
   return <div key={c.id} className={'handSlot'+(pinned?' pinned':'')+(c.carried?' carried':'')}>
-   <button data-card={c.id} aria-pressed={active} onClick={()=>play(k,j)}>
+   <button data-card={c.id} data-swap={swaps?.options.find(o=>o.id===c.id)?.changes} aria-pressed={active} onClick={()=>play(k,j)}>
     <span className="edge"><span className="coin">{c.cost}</span>{atRival(c)?'Rival':c.tag}{active&&<b>✓</b>}</span>
     <b>{k===0?(j+1)+' · ':''}{c.name}</b>
     <span className="hint">{k===0?state(c.name)+' · '+title:k===1?(c.tag==='media'&&c.cost>=3&&funds(desk)>=4?'Ad blitz · 4 funds':c.cost<=2?'Drive · 1 fund':'Town hall · 2 funds'):c.id==='drivers'?'Free interstate travel':c.tag==='media'?'−8 risk points':c.text}</span>
@@ -65,12 +73,13 @@ export function TourHand({heldStop,holdStop,tour,poll,desk,party,turn,route,venu
  {trip&&chosen?<><b>{chosen.mode} · {trip.reach} reach {trip.pair.name&&' · '+trip.pair.name+' +'+trip.pair.boost}</b>
  <div>Pitch {trip.pitch>=0?'+':''}{trip.pitch.toFixed(2)} · {chosen.cost} funds · {pts(chosen.gain)} pts or {chosen.risk}% risk of {pts(-chosen.loss)}</div>
  <div>{trip.travel?'Travel costs 1':'Free travel'}{chosen.repeat?' · Repeat visit, half gain':''}</div></>:'Choose a venue, diary and crew'}
- {over&&<b> · Over by {spent-tour.stamina} stamina</b>}
+ {over&&<b>Over by {spent-tour.stamina} stamina{swaps?.fix&&' · Try '+swaps.fix.name+' for '+swaps.fix.from}</b>}
  {!last&&<div className="pinCount">{held} kept · {9-held} fresh · {trip?.next??'—'} stamina next turn</div>}
  </div>
  <button disabled={!trip||over} onClick={()=>{
   if(trip&&!over)commit({seat:trip.cards[0].name,action:trip.action,play:{ids:cards.map(c=>c.id),route,keep}})
  }}>End turn →</button>
+ {swaps&&<Compare data={swaps} apply={play}/>}
  </div>
  </div>
 }

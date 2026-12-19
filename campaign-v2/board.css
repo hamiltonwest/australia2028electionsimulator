@@ -98,3 +98,24 @@
 @media(max-height:680px) and (max-width:980px){
  .liveBoard:has([data-view=Hand]) .mapColumn .atlas,.liveBoard:has([data-view=Hand]) .mapSearch,.liveBoard:has([data-view=Hand]) .inspection{display:none}
 }
+.liveBoard .resolve .compareButton{background:transparent;color:white;border-color:#ffffff6e}
+.swapPanel{color:#152e40;background:#faf9f4;width:min(640px,96vw);max-height:86dvh;border:none;border-radius:10px;padding:0}
+.swapPanel::backdrop{background:#0c1d2bc2}
+.swapHeader{position:sticky;top:0;padding:14px 16px;background:#19364a;color:white}
+.swapHeader h2{margin:0 0 6px}
+.swapHeader button{float:right}
+.swapList{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:12px}
+.liveBoard .swapList button{display:flex;flex-direction:column;gap:5px;text-align:left;align-items:start;background:white;color:#132e40;padding:12px;font-size:13px;font-weight:400}
+.liveBoard .swapList button:hover{background:#fff3d8}
+.swapList button b:last-child{margin-top:auto;color:#286645}
+.liveBoard .suit [data-swap]:focus-visible:after{content:attr(data-swap)}
+.liveBoard [data-swap]:after{position:absolute;left:0;width:100%;top:89%;background:#142e40;color:white;z-index:4;padding:6px;box-sizing:border-box;font:600 12px/1.4 system-ui;border-radius:4px;pointer-events:none}
+.liveBoard .s2 [data-swap]:after{top:auto;bottom:89%}
+@media(hover:hover){.liveBoard .suit [data-swap]:hover:after{content:attr(data-swap)}}
+@media(max-width:700px){
+ .swapList{grid-template-columns:1fr}
+ .liveBoard .resolve:has(.compareButton)>div{flex-basis:100%}
+ .liveBoard .resolve:has(.compareButton)>button{flex:1;min-height:42px}
+}
+.liveBoard .house:has(>details[open])>.federalStops{display:grid}
+.liveBoard .house:has(>details[open])>.wire{display:block}

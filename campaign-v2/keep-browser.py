@@ -29,10 +29,15 @@ with sync_playwright() as w:
   assert not p.locator('.pinned').count()
   for name in ['rival','forum','volunteers']:card(name).click()
   assert 'Taking the fight' in p.locator('.resolve').inner_text()
+  p.locator('.compareButton').click()
+  assert p.locator('.swapList button').count()==6
+  p.locator('.swapList button').filter(has_text='Volunteer drivers').first.click()
+  assert card('drivers').get_attribute('aria-pressed')=='true'
+  card('volunteers').click()
   for name in ['tv','radio','drivers']:pin(name)
   assert '6 new' in p.locator('.pinCount').inner_text()
   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
-  p.locator('.resolve button').click()
+  p.locator('.resolve > button').first.click()
   p.locator('.advance').click()
   def carried():
    return p.locator('.carried [data-card]').evaluate_all('es=>es.map(e=>e.dataset.card)')

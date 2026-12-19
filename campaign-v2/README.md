@@ -6,7 +6,7 @@ The roster and 2025 polling places use the shared simulator data. Grey is the hi
 
 The map uses Leaflet and adapted Australian Bureau of Statistics ASGS 2025 Commonwealth Electoral Divisions, CC BY 4.0. To regenerate the simplified boundaries run python3 campaign-v2/boundaries.py from the repository root. Counts use the project's AEC 2025 booth data. The map is for gameplay, not legal boundary identification.
 
-## Current preview · Stage 4.0
+## Current preview · Stage 4.1 and UI-1–3
 
 Choose **National campaign** to lead Labor or the Coalition for 20 turns. The three polling scenarios each save separately per party in browser storage. Choose **Local campaign** for the nine-card candidate game. See [the roadmap](ROADMAP.md) for the active rules and upcoming stages.
 

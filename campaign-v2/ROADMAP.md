@@ -28,6 +28,15 @@ The 20-turn pilot lets a Labor candidate defend one of four seats while the full
 
 A leadership change replaces the active party effect. Candidate effects stay in the home seat. A politician holding both roles gets each set once. Collection rarity never changes voting power. Local-only cards use distinct IDs and do not consume classic numbers. Save compatibility is optional during development.
 
+## Board interface · first implementation
+
+- **UI-0** — Reproduce the starting boards with `python3 board-browser.py 4871` on a build served from the repository root. The original 1280 × 720 baseline showed three full card faces in each campaign. Both updated starting boards show nine.
+- **UI-1** — Shared map and hand layout, compact status and turn summary. Map, Hand and Plan views retain tentative picks on mobile. Short phone screens use the Map view for the full map.
+- **UI-2** — Inspect a seat, then apply a venue change explicitly. National mode includes search, a route line, close races and changes of control since the last turn. Undo restores the previous national venue and pin until another venue or venue pin is chosen. Local mode separates inspection of a booth from playing a stop.
+- **UI-3** — Complete a hand, then choose Compare to see six single-card swaps. Keyboard focus and pointer hover give short previews. A stamina shortfall prompts an affordable single swap when one exists.
+
+Remaining design work includes compact row tabs, metro clusters, synchronized motion, comparison of multi-card alternatives, and accessibility and human playtesting. The design brief describes the broader target.
+
 ## Stage 4.1 national cards and travel
 
 Play one venue, diary and crew card each turn. The venue row includes the rival and draws from the closest twelve races involving your party. The map and list can redirect a fresh venue anywhere. The one-turn Keep, stamina and combo rules follow the local hand. Changing states costs one stamina unless drivers are selected. The first journey starts in the leader’s home seat.

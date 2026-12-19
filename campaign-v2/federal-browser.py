@@ -42,10 +42,13 @@ with sync_playwright() as w:
     cards.sort((a,b)=>Number(a.querySelector('.coin').textContent)-Number(b.querySelector('.coin').textContent))[0].click()
    }}''')
    if turn==0:
+    p.locator('.compareButton').click()
+    assert p.locator('.swapList button').count()==6
+    p.locator('.swapHeader button').click()
     for k in range(3):p.locator('.s'+str(k)+' .holdButton').first.evaluate('e=>e.click()')
     assert '6 fresh' in p.locator('.pinCount').inner_text()
-   assert p.locator('.resolve button').is_enabled()
-   p.locator('.resolve button').click()
+   assert p.locator('.resolve > button').first.is_enabled()
+   p.locator('.resolve > button').first.click()
    p.locator('.bulletin[open]').wait_for()
    assert 'stamina' in p.locator('.tourRecap').inner_text()
    assert p.locator('.bulletin').evaluate('e=>e.scrollWidth<=e.clientWidth')

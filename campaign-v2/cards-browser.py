@@ -35,7 +35,7 @@ with sync_playwright() as w:
    if i==0:
     p.wait_for_timeout(300)
     p.screenshot(path='../../hand'+str(width)+'.png',full_page=True)
-   p.locator('.resolve button').click()
+   p.locator('.resolve > button').first.click()
    if p.locator('dialog[open]').count():
     if i==1:
      q=p.locator('dialog').inner_text()
