@@ -1,10 +1,11 @@
+import type {Counter,Prepared} from "./house"
 import {useState} from 'react'
 import {results} from './data'
 import {start,resolve,primary,dates,news,diary,crew,type Plan} from './game'
 type Stage={ex:number,t:number[]}
 declare global {interface Window{ENGINE:{
- prepare(data:unknown):{coaON:number}
- count(p:number[],lead:number,k:number,d:unknown,flow:unknown,split:boolean,lc:number,trace:Stage[]):{t:number[]}
+ prepare(data:unknown):Prepared
+ count:Counter
 }}}
 export const d=window.ENGINE.prepare(structuredClone(window.SIM.DATA))
 const key='campaign_v2_dickson_1'
