@@ -17,3 +17,6 @@ Run npm run catalogue to list the original five content packs by event ID and re
 The new default uses a separate version 2 save. Open Original Dickson save to resume a 0.3 run. The same seed reproduces issues, press questions and random checks for identical orders. The deck asks three or four local questions per campaign. Answers can create a forum obligation, risk a press backlash or trade support for power. A pending question resumes after opening Play Dickson. Only committed orders and answers persist.
 
 Run python3 browser-test.py with Playwright and Chromium installed, serving the repository root on port 4197. It checks desktop and phone runs, pending questions, the count, replay and the old save slot.
+
+### Strategy checks
+Run node --experimental-strip-types balance.mjs to compare five scripted behaviours on the same 1,000 seeds. Standing orders stays in one place. Media repeatedly interviews. Field follows the rival with forums and alternating recruitment and door shifts. Old routine follows the issue bonus. Adaptive also considers commitments, banked briefings and available teams. These checks measure scripts, not human difficulty.

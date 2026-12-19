@@ -48,9 +48,9 @@ export function preview(g:Run,p:Plan){
  const risk=a===1
  const forum=g.visits.includes(venue)?9:27
  const fit=b.issue===a?12:0
- const pressure=(covered?13:34)+(a===2?6:0)
+ const pressure=(covered?17:35)+Math.floor(roll(g.seed,"rival-effort",i)*13)-6+(a===2?6:0)
  const swing=(won:boolean)=>{
-  const personal=a===0?forum-(fatigue?10:0):risk?(won?37:-13):0
+  const personal=a===0?forum-(fatigue?14:0):risk?(won?33:-13):0
   return Math.round((personal+field+fit-pressure)*(i>=8?.6:1))
  }
  const block=cost>g.power?'Insufficient power':t===2&&g.volunteers===3?'All teams recruited':''

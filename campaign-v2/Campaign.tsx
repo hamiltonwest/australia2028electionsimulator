@@ -87,7 +87,8 @@ function Desk({save,record,error,venue,target,back,legacy}:Props&{save:Save,reco
  <label>Venue<select value={order.venue} onChange={e=>target(e.target.value)}>{venues.map(n=><option key={n}>{n}</option>)}</select></label>
  <label>Diary<select value={action} onChange={e=>pick(+e.target.value)}>{diary.map((n,j)=><option key={n} value={j}>{n}</option>)}</select></label>
  <label>Crew<select value={team} onChange={e=>assign(+e.target.value)}>{crew.map((n,j)=><option key={n} value={j} disabled={j===2&&g.volunteers===3}>{n}</option>)}</select></label>
- <div className="impact" aria-live="polite"><b>{v.upside}</b><p>{v.downside} {v.crewNote}</p>
+ {g.briefed&&<small>Briefing available this turn</small>}
+ <div className="impact" aria-live="polite"><b>{v.upside}</b><p>{v.downside} {v.crewNote} {action===v.repeat?'Repeated tactic · reduced effect.':''}</p>
  {v.covered?'Countering the rival visit.':'Rival has a free run in '+v.target+'.'} {i>=8?'Early voting reduces swings by 40%.':''}</div>
  <button className="commit" disabled={!!v.block} onClick={end}>{v.block||(i===9?'Count votes':'End turn')+' · '+v.cost+' power'}</button>
  <details><summary>How to play</summary><p>Win over 50% after preferences. Choose a venue from the map or list. Hold a forum or knock on doors at the rival’s destination to counter them. Read the news for opportunities. Repeating diary actions weakens them. Gain 1 power each Thursday. Recruit to boost the next door knock.</p></details></>:<>
@@ -98,6 +99,7 @@ function Desk({save,record,error,venue,target,back,legacy}:Props&{save:Save,reco
  <button className="commit" onClick={()=>reset(newSeed())}>New campaign</button>
  <button onClick={()=>reset(save.seed)}>Replay same seed</button></>}
  <p aria-live="polite">{g.log.at(-1)}</p>
+ {journal.filter(m=>m.startsWith(dates[i-1]+' ·')).map(m=><p className="due" key={m}>{m}</p>)}
  <details open={finished}><summary>Event journal ({journal.length})</summary>{journal.slice().reverse().map(m=><p key={m}>{m}</p>)}</details>
  <details><summary>Campaign log ({i})</summary>{g.log.slice().reverse().map(m=><p key={m}>{m}</p>)}</details>
  <p>Seed {save.seed} · {error?'Unsaved':'Autosave'}</p>

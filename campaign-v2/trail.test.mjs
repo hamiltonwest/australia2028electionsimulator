@@ -55,3 +55,16 @@ test('all six prompts are reachable, pending answers persist and have exactly on
  }
  assert.equal(seen.size,6)
 })
+test('a hearing commitment affects only the next turn and survives a reload',()=>{
+ const venues=['Warner']
+ const order={action:2,team:1,venue:'Warner'}
+ const save=answer({...fresh(7),orders:[order,order]},venues,0)
+ const run=replay(JSON.parse(JSON.stringify(save)),venues)
+ assert.ok(run.promise)
+ for(const action of [0,1,2]){
+  const next={...order,action}
+  const after=replay({...save,orders:[...save.orders,next]},venues)
+  assert.equal(after.promise,'')
+  assert.equal(after.g.shift-advance(run.g,next).shift,action===0?9:-28)
+ }
+})

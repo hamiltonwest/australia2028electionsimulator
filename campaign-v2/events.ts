@@ -24,8 +24,8 @@ function schedule(seed:number){
 function offer(id:Id,seed:number,turn:number){
  const odds=60+Math.floor(roll(seed,'press-odds',turn)*11)-5
  return {id,...questions[id],odds,options:replies[id].map((label,i)=>({label,
-  benefit:['Gain local trust','Reach the whole electorate','Gain 2 political power'][i],
-  cost:['Hold a forum next turn or break your word.',odds+'% chance of success. A poor answer loses support.','Give the rival tonight’s headline.'][i]}))}
+  benefit:['Gain 0.09 points if you deliver','Reach the whole electorate','Gain 2 political power'][i],
+  cost:['Hold a forum next turn. Breaking your word costs 0.28 points.',odds+'% chance of success. A poor answer loses support.','Give the rival tonight’s headline.'][i]}))}
 }
 export function replay(save:Save,venues:readonly string[]){
  if(save.version!==2||!Number.isInteger(save.seed)||save.seed<0||save.seed>4294967295||!Array.isArray(save.orders)||save.orders.length>10)throw Error('Unrecognised save')
@@ -39,7 +39,7 @@ export function replay(save:Save,venues:readonly string[]){
   g=advance(g,p)
   const turn=g.orders.length
   if(promise){
-   const kept=p.action===0, effect=kept?12:-28
+   const kept=p.action===0, effect=kept?9:-28
    g.shift+=effect
    journal.push(dates[turn-1]+' · '+promise+' · '+(kept?'Forum delivered':'Broken commitment')+' · '+pts(effect)+' pts')
    promise=''
@@ -54,7 +54,7 @@ export function replay(save:Save,venues:readonly string[]){
   const {option,id:chosen}=p.reply
   if(chosen!==id||!Number.isInteger(option)||!card.options[option])throw Error('Invalid reply')
   const success=roll(save.seed,'press',turn)*100<card.odds
-  const effect=[9,success?22:-21,-7][option]
+  const effect=[0,success?22:-21,-7][option]
   g.shift+=effect
   if(option===0)promise=card.title
   if(option===2)g.power+=2
