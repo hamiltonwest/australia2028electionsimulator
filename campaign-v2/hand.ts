@@ -1,0 +1,67 @@
+import {shuffled} from './trail.ts'
+
+export type Card={id:string,name:string,cost:number,next:number,text:string,tag:string,reach:number}
+function card(id:string,name:string,cost:number,next:number,text:string,tag:string,reach:number):Card{
+ return {id,name,cost,next,text,tag,reach}
+}
+const diary=[
+ card('forum','Community forum',4,0,'Meet locals. Keeps hearing promises.','local',18),
+ card('radio','Morning radio',3,0,'Reach commuters. Risk a gaffe.','media',16),
+ card('rally','Marathon rally',6,-2,'Big crowd. Drains tomorrow’s energy.','local',28),
+ card('walk','Street walk',2,0,'Personal contact, limited reach.','local',10),
+ card('post','Social post',1,0,'Quick exposure. Risk a backlash.','media',7),
+ card('policy','Policy launch',5,0,'Make headlines. Face scrutiny.','media',23),
+ card('prep','Quiet preparation',0,3,'Skip a public appearance.','rest',0),
+ card('doors','Door knocking',3,0,'Persuade a few streets at a time.','local',14),
+ card('listen','Listening session',2,0,'Small hearing. Keeps promises.','local',9)
+]
+const crews=[
+ card('leaflet','Letterbox run',1,0,'Cover a few streets cheaply.','local',5),
+ card('volunteers','Volunteers',2,0,'Extra feet on the ground.','local',10),
+ card('media','Media advisers',3,0,'Shield against a bad interview.','media',9),
+ card('blitz','Full mobilisation',5,-2,'Every team out. Heavy fatigue.','local',22),
+ card('off','Stand down',0,2,'Forgo field support.','rest',0),
+ card('research','Research desk',2,0,'Prepare for tough questions.','media',7),
+ card('phones','Phone bank',3,0,'Reach households across the seat.','local',13),
+ card('press','Press delegation',4,0,'Amplify your national profile.','media',16)
+]
+const venues=[
+ card('market','',1,0,'Shopping strip · modest reach','local',4),
+ card('home','',2,0,'Friendly crowd · low risk','local',8),
+ card('swing','',3,0,'Marginal area · persuade undecideds','local',13),
+ card('hostile','',5,0,'Hostile turf · high risk','contest',22),
+ card('hq','',0,2,'Headquarters · no public exposure','rest',0),
+ card('studio','',2,0,'Local studio · media bonus','media',7)
+]
+export type Hand=[Card[],Card[],Card[]]
+export type Pick3=[Card,Card,Card]
+export const isForum=(c:Card)=>c.id==='forum'||c.id==='listen'
+export const nextStamina=(cards:Card[])=>Math.max(7,Math.min(15,10+cards.reduce((n,c)=>n+c.next,0)))
+export function combo([v,d,c]:Pick3){
+ if(v.id==='rival'&&d.id==='forum'&&c.id==='volunteers')return {name:'Taking the fight to them',boost:12,discount:0}
+ if(v.tag==='media'&&d.tag==='media'&&c.tag==='media')return {name:'Prime time',boost:10,discount:1}
+ if(v.tag==='local'&&d.tag==='local'&&c.tag==='local')return {name:'Retail politics',boost:8,discount:1}
+ if(d.tag===c.tag&&d.tag!=='rest')return {name:d.tag==='media'?'On message':'Ground game',boost:5,discount:0}
+ return {name:'',boost:0,discount:0}
+}
+export const cost=(p:Pick3)=>p.reduce((n,c)=>n+c.cost,0)-combo(p).discount
+export function combinations([v,d,c]:Hand){
+ return v.flatMap(a=>d.flatMap(b=>c.map(x=>[a,b,x] as Pick3)))
+}
+export function deal(seed:number,turn:number,locations:readonly string[],rival:string,stamina:number,previous:Card[]=[],due=false,redraw=0):Hand{
+ const final=turn===9
+ const available=(c:Card)=>!(final&&c.next>0)&&!(c.next!==0&&previous.some(last=>last.id===c.id))
+ const names=shuffled(seed,'sites'+turn+'-'+redraw,locations.filter(n=>n!==rival))
+ const contest=card('rival',rival,4,0,'Rival here · disrupt or backfire','contest',18)
+ for(let attempt=0;attempt<32;attempt++){
+  const draw=(pool:Card[],tag:string)=>shuffled(seed,[turn,redraw,tag,attempt].join('/'),pool.filter(available))
+  const sites=draw(venues,'venue').slice(0,2).map((c,i)=>({...c,name:names[i]}))
+  const acts=draw(diary,'diary').slice(0,3)
+  if(due&&!acts.some(isForum))acts[2]=diary[0]
+  const h:Hand=[[contest,...sites],acts,draw(crews,'crew').slice(0,3)]
+  const valid=combinations(h).filter(p=>cost(p)<=stamina)
+  if(valid.length>=3&&(!due||valid.some(p=>isForum(p[1]))))return h
+ }
+ return [[contest,...venues.slice(0,2).map((c,i)=>({...c,name:names[i]}))],
+  [diary[0],diary[3],diary[4]],crews.slice(0,3)]
+}
