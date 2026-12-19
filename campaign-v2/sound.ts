@@ -43,11 +43,16 @@ function tone(freq:number,delay:number,duration:number,type:OscillatorType='tria
  }catch{}
 }
 
-export type Cue='card-0'|'card-1'|'card-2'|'combo'|'issue'|'repeat'|'candidate'|'leader'|'risk-ok'|'risk-bad'|'rival'|'poll-up'|'poll-down'|'milestone-good'|'milestone-bad'|'press'
+export type Cue='pin'|'release'|'deal'|'card-0'|'card-1'|'card-2'|'combo'|'issue'|'repeat'|'candidate'|'leader'|'risk-ok'|'risk-bad'|'rival'|'poll-up'|'poll-down'|'milestone-good'|'milestone-bad'|'press'
 
 export function playCue(cue:Cue,enabled:boolean):void{
  if(!enabled)return
  switch(cue){
+  case 'pin':tone(980,0,.055,'sine',.026);tone(1310,.035,.065,'sine',.02);break
+  case 'release':tone(494,0,.065,'sine',.024);break
+  case 'deal':
+   for(let i=0;i<3;i++)tone(270+i*45,i*.05,.06,'triangle',.025)
+   break
   case 'card-0':tone(523.25,0,.09,'triangle',.04);break
   case 'card-1':tone(587.33,0,.09,'triangle',.042);break
   case 'card-2':tone(659.25,0,.1,'triangle',.045);break

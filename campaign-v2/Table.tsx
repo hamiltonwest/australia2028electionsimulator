@@ -1,10 +1,11 @@
-import {Resolution,PressResult} from './Resolution'
+import {playCue,soundPref} from './sound'
+import {Resolution,PressResult,animationPace} from './Resolution'
 import {classifyTurn,turnTotal,comboSlots} from './verdict'
 import {turnStory} from './headlines'
 import {house,scenarios,type Scenario,type Round} from './house'
 import {nationalTrail} from './national'
 import {HouseBoard} from './HouseBoard'
-import {useMemo} from 'react'
+import {useMemo,useLayoutEffect,useRef} from 'react'
 import {eligible,homes,progress,recordSeat,type SeatName} from './progress'
 import {localTraits,nominees,type Nominee} from './nominees'
 import {tactic} from './rival'
@@ -48,15 +49,18 @@ export function Table({initial,back}:{initial:string,back:()=>void}){
  return <Session scenario={scenario} seat={seat} key={id} nominee={nominee} leader={id==='old'?undefined:id} back={()=>choose(null)}/>
 }
 function Session({scenario,seat,leader,nominee,back}:{scenario:Scenario,seat:SeatName,nominee?:Nominee,leader?:Leader,back:()=>void}){
+ const [fresh]=useState(()=>{
+  try{return !localStorage.getItem(slot(leader,nominee,seat,scenario))}catch{return false}
+ })
  const [save,set]=useState(()=>load(scenario,seat,leader,nominee))
  const [error,warn]=useState(false)
  useEffect(()=>{
   if(save)try{localStorage.setItem(slot(leader,nominee,seat,scenario),JSON.stringify(save));warn(false)}catch{warn(true)}
  },[save])
  if(!save)return <section>Could not read this campaign. <button onClick={()=>set(begin(random(),leader,nominee))}>Replace with a new game</button><button onClick={back}>Back</button></section>
- return <Board scenario={scenario} seat={seat} save={save} record={set} back={back} error={error}/>
+ return <Board fresh={fresh} scenario={scenario} seat={seat} save={save} record={set} back={back} error={error}/>
 }
-function Board({scenario,seat,save,record,back,error}:{scenario:Scenario,seat:SeatName,save:CardSave,record:(s:CardSave)=>void,back:()=>void,error:boolean}){
+function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scenario:Scenario,seat:SeatName,save:CardSave,record:(s:CardSave)=>void,back:()=>void,error:boolean}){
  const sites=locations(seat)
  const [unlockFailed,failUnlock]=useState(false)
  const [pins,pin]=useState<number[]>([-1,-1,-1])
@@ -67,6 +71,31 @@ function Board({scenario,seat,save,record,back,error}:{scenario:Scenario,seat:Se
  const {g,previous,current,stamina,promise,journal,pending,history}=play(save,sites)
  const dates=calendar(save),leader=save.leader,nominee=save.nominee
  const i=g.orders.length,done=i===dates.length,last=i===dates.length-1
+ const plans=useRef<HTMLDivElement>(null)
+ const [dealNumber,dealNext]=useState(fresh&&leader?1:0)
+ const [pace,setPace]=useState(animationPace)
+ function reveal(){
+  setPace(animationPace())
+  dealNext(n=>n+1)
+ }
+ function closeReview(){
+  if(current&&!pending&&!done)reveal()
+  record({...save,review:undefined})
+ }
+ // Trigger only on entry to a fresh hand, never when a map or journal updates.
+ useLayoutEffect(()=>{
+  if(!dealNumber||!pace)return
+  const animations:Animation[]=[]
+  plans.current?.querySelectorAll<HTMLElement>('[data-fresh]').forEach((el,index)=>{
+   if(!el.animate)return
+   animations.push(el.animate([
+    {opacity:0,transform:'perspective(500px) translate(-14px,9px) rotateY(-32deg) rotate(-3deg)'},
+    {opacity:1,transform:'none'}
+   ],{duration:220*pace,delay:index*44*pace,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}))
+  })
+  if(animations.length)playCue('deal',soundPref())
+  return ()=>animations.forEach(a=>a.cancel())
+ },[dealNumber,pace])
  const rival=leader&&current?tactic(g):null
  const picked=selection.map((x,k)=>current?.[k][x]).filter(Boolean) as Card[]
  const all=picked.length===3?picked as Pick3:null
@@ -117,6 +146,7 @@ function Board({scenario,seat,save,record,back,error}:{scenario:Scenario,seat:Se
  },[earned,seat,nominee])
  function choose(k:number,j:number){
   if(!current)return
+  if(leader&&selection[k]!==j)playCue(suggestions.has(current[k][j])?'combo':(['card-0','card-1','card-2'] as const)[k],soundPref())
   pin(prior=>prior.map((x,row)=>row===k&&x===j?-1:x))
   select(prior=>prior.map((x,row)=>row===k?j:x))
   if(k===0)locate(results(seat).b.findIndex(b=>b[5]===current[0][j].name))
@@ -126,11 +156,13 @@ function Board({scenario,seat,save,record,back,error}:{scenario:Scenario,seat:Se
   if(!leader){reset({...save,redraw:true});return}
   const retained=selection.map((j,k)=>j>=0&&!replaceable(current[k][j])?j:-1)
   if(retained[0]<0)locate(-1)
+  reveal()
   select(retained)
   pin([-1,-1,-1])
   record({...save,redraw:true})
  }
  function reset(s:CardSave){
+  if(s.leader&&!s.orders.length)reveal()
   pin([-1,-1,-1])
   setArchive(null);select([-1,-1,-1]);locate(-1);zoom(f=>f+1);record(s)
  }
@@ -147,13 +179,13 @@ function Board({scenario,seat,save,record,back,error}:{scenario:Scenario,seat:Se
  </div>
  {federal&&<HouseBoard {...federal} done={done}/>}
  {error&&<p role="alert">Storage unavailable. This game is in memory only.</p>}
- {save.review==='press'&&history[i-1]?.response?<PressResult seat={seat} entry={history[i-1]} close={()=>record({...save,review:undefined})}/>:
- save.review==='turn'&&result&&history.length>0?<Resolution nominee={nominee} leader={leader} turn={i} scenario={scenario} seed={save.seed} result={result} entry={history[i-1]} next={pending?'Answer the press':done?'Election night':'Next turn'} close={()=>record({...save,review:undefined})}/>:
+ {save.review==='press'&&history[i-1]?.response?<PressResult seat={seat} entry={history[i-1]} close={closeReview}/>:
+ save.review==='turn'&&result&&history.length>0?<Resolution nominee={nominee} leader={leader} turn={i} scenario={scenario} seed={save.seed} result={result} entry={history[i-1]} next={pending?'Answer the press':done?'Election night':'Next turn'} close={closeReview}/>:
  pending?<Dispatch seat={seat} card={pending} date={dates[i-1]} respond={n=>reset({...reply(save,sites,n),review:leader?'press':undefined})}/>:
  archive?.kind==='press'&&history[archive.turn-1]?.response?<PressResult archived seat={seat} entry={history[archive.turn-1]} close={()=>setArchive(null)}/>:
  archive?.kind==='turn'&&archivedResult&&history[archive.turn-1]?<Resolution archived nominee={nominee} leader={leader} turn={archive.turn} scenario={scenario} seed={save.seed} result={archivedResult} entry={history[archive.turn-1]} next="Close dispatch" close={()=>setArchive(null)}/>:null}
- <div className="board">
- <div className="plans">
+ <div className="board" data-venue={selection[0]}>
+ <div ref={plans} className="plans" data-motion={leader&&pace?true:undefined}>
  {current&&<>
  <div className="bank"><div><small>Stamina</small> <strong>{stamina-spent}</strong> / {stamina}</div>
  <div className="pips">{Array.from({length:stamina},(_,n)=><i key={n} className={n<stamina-spent?'lit':''}/>)}</div>
@@ -170,7 +202,7 @@ function Board({scenario,seat,save,record,back,error}:{scenario:Scenario,seat:Se
  const selected=selection[k]===j,pinned=pins[k]===j
  const reason=holdBlock(c,i)
  const pair=suggestions.get(c)
- return <div key={c.id} className={'handSlot'+(pinned?' pinned':'')+(c.carried?' carried':'')+(pair?' linked':'')}>
+ return <div key={c.id} data-fresh={!c.carried&&(!save.redraw||replaceable(c))?true:undefined} className={'handSlot'+(pinned?' pinned':'')+(c.carried?' carried':'')+(pair?' linked':'')}>
  <button data-card={c.id} aria-pressed={selection[k]===j} onClick={()=>choose(k,j)}>
  <span className="edge"><span className="coin" aria-label={price(c)+' stamina'}>{price(c)}</span>
  <span>{atRival(c)?'⚑ Rival':c.tag}</span>
@@ -183,7 +215,10 @@ function Board({scenario,seat,save,record,back,error}:{scenario:Scenario,seat:Se
  {leader&&(!last||c.carried)&&(reason||selected?
  <span className="pinState">{c.carried?'Kept · use now':selected?'Playing':reason}</span>:
  <button className="holdButton" aria-label={(pinned?'Release ':'Keep ')+c.name} aria-pressed={pinned}
- onClick={()=>pin(old=>old.map((x,n)=>n===k?(x===j?-1:j):x))}>
+ onClick={()=>{
+  playCue(pinned?'release':'pin',soundPref())
+  pin(old=>old.map((x,n)=>n===k?(x===j?-1:j):x))
+ }}>
  <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 2h6l-1 6 3 4H5l3-4Z M10 12v6" fill={pinned?'currentColor':'none'} stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"/></svg>
  {pinned?'Keeping':'Keep'}</button>)}
  </div>})}</div>)}

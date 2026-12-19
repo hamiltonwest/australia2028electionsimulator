@@ -97,3 +97,10 @@
 .linkHint{font-size:11px;line-height:1.25;font-weight:bold;background:#ffe7a8;color:#583912;border-radius:4px;padding:3px 5px}
 .handSlot.linked [data-card]{box-shadow:inset 0 0 0 1px #daa546}
 @media(max-width:650px){.suit .holdButton,.handSlot .pinState{min-height:35px;font-size:11px}.linkHint{font-size:10px}.pinGuide{font-size:11px}}
+.board[data-venue="0"] .venuePin.pin0,.board[data-venue="1"] .venuePin.pin1,.board[data-venue="2"] .venuePin.pin2{outline:3px solid #f8bd42;box-shadow:0 0 0 5px #142e40}
+@media(prefers-reduced-motion:no-preference){
+ .plans[data-motion] .handSlot{transition:translate .14s ease,box-shadow .14s ease}
+ .plans[data-motion] .handSlot:has([data-card][aria-pressed=true]){translate:0 -3px;box-shadow:0 5px 9px #122e4026}
+ .plans[data-motion] .pinned .holdButton svg{animation:pinDrop .18s ease-out}
+}
+@keyframes pinDrop{from{transform:translateY(-4px) rotate(24deg) scale(1.35)}to{transform:none}}

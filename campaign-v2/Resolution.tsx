@@ -20,6 +20,7 @@ import './resolution.css'
 const speeds={Normal:1,Fast:.4,Instant:0}
 type Speed=keyof typeof speeds
 const speedKey='campaign_v2_dispatch_speed'
+export const animationPace=()=>speeds[speedPref()]
 function speedPref():Speed{
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return 'Instant'
  try{
@@ -277,7 +278,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
   const inCombo=slots[k]&&comboState!=='pending'
   const comboFiring=slots[k]&&comboState==='firing'
   return <div key={c.id} className={`cardStep state-${cardState}`+(inCombo?' in-combo':'')+(comboFiring?' combo-firing':'')}>
-   <small>{['Venue','Diary','Crew'][k]} · {c.id==='rival'?'contest':c.tag}{inCombo?' ★':''}</small>
+   <small>{['Venue','Diary','Crew'][k]} · {c.contested||c.id==='rival'?'contest':c.tag}{inCombo?' ★':''}</small>
    <b>{c.name}</b>
    <strong>+{c.reach}</strong>
   </div>
