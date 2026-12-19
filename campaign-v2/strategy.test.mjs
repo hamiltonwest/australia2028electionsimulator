@@ -34,3 +34,34 @@ test('host replaces only a fresh diary card and cannot duplicate a hearing',()=>
  assert.equal(hand[1][1].original,'rally')
  assert.ok(localHand(hand,tracks,4,1,[],[1,1,1],'host').offers[0].reason)
 })
+
+import {readTour} from './tour.ts'
+import {nationalChoices} from './nationalDecisions.ts'
+import {treasury} from './politicalPower.ts'
+test('national choices cannot substitute PP, waive unnecessary travel or replace a carried diary',()=>{
+ const tracks=attributes('national',75,75)
+ const book=treasury('COA')
+ book.balance=0
+ assert.deepEqual(nationalChoices(book,tracks,10,0,false).filter(o=>!o.reason).map(o=>o.price),['20 Party Unity','20 Public Confidence'])
+ const poll={rows:[{name:'Sydney',state:'NSW'},{name:'Perth',state:'WA'}]}
+ const desk={recent:[],funds:6}
+ const hand=structuredClone(raw)
+ hand[0][0].name='Perth'
+ hand[1]=[{name:'Walking',id:'walk',tag:'local',reach:5,cost:2,next:0}]
+ hand[2]=[{id:'phones',tag:'local',cost:3,next:0,reach:10}]
+ const tour={hand,origin:'Sydney',tracks,stamina:9}
+ const ids=hand.map(row=>row[0].id)
+ const play=decision=>readTour(tour,poll,desk,{ids,decision},9).trip
+ assert.equal(play('cover').spent,9)
+ tour.stamina=12
+ assert.throws(()=>play('cover'))
+ const forum=play('hearing')
+ assert.equal(forum.cards[1].id,'forum')
+ assert.equal(forum.spent,12)
+ assert.equal(previewEffects(tracks,forum.cards,[],undefined,'hearing').success.after.support,55)
+ tour.tracks=attributes('national',74,74)
+ assert.throws(()=>play('hearing'))
+ tour.tracks=tracks
+ hand[1][0].carried=true
+ assert.throws(()=>play('hearing'))
+})

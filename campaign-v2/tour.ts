@@ -2,7 +2,7 @@ import type {ReturnVisit} from './campaignEffects.ts'
 import type {Attributes} from './attributes.ts'
 import type {Strategy} from './nationalDecisions.ts'
 import {assignCrew} from './localDecisions.ts'
-import {atRival,checkKeeps,combo,cost,deal,nextStamina,type Card,type Carry,type Hand,type Keep,type Pick3} from './hand.ts'
+import {dealtId,replacement,replaceSelected,atRival,checkKeeps,combo,cost,deal,nextStamina,type Card,type Carry,type Hand,type Keep,type Pick3} from './hand.ts'
 import type {House} from './house.ts'
 import type {Party,Desk} from './federalAI.ts'
 
@@ -30,10 +30,18 @@ export function routeHand(tour:Tour,poll:House,route?:string):Hand{
  return [stops.map((c,j)=>j===slot?{...c,name:route}:c),diary,crew]
 }
 
-export function itinerary(tour:Tour,poll:House,desk:Desk,cards:Pick3){
+export function nationalHand(raw:Hand,index:number,decision?:Strategy){
+ const forum=replacement(raw,'hearing',0,0,[])
+ const diary=raw[1][index]
+ const reason=!forum?'Forum already in hand':!diary||diary.carried?'Select a fresh Diary card':''
+ const hand=decision==='hearing'&&!reason?replaceSelected(raw,1,index,forum):assignCrew(raw,decision)
+ return {hand,reason}
+}
+
+export function itinerary(tour:Tour,poll:House,desk:Desk,cards:Pick3,decision?:Strategy){
  const [v,d,c]=cards
  const state=(name:string)=>poll.rows.find(r=>r.name===name)!.state
- const travel=Number(state(tour.origin)!==state(v.name)&&(c.id!=='drivers'||!!c.meeting))
+ let travel=Number(state(tour.origin)!==state(v.name)&&(c.id!=='drivers'||!!c.meeting))
  const pair=combo(cards)
  const action=d.tag==='media'&&d.cost>=3&&desk.funds+2>=4?2:d.cost<=2?0:1
  const reach=cards.reduce((n,x)=>n+x.reach,0)+pair.boost
@@ -45,19 +53,23 @@ export function itinerary(tour:Tour,poll:House,desk:Desk,cards:Pick3){
  // qualify for emergency assistance on the deadline.
  const relief=tour.due&&v.name===tour.hearing?.seat&&d.id==='listen'&&c.cost===Math.min(...tour.hand[2].map(x=>x.cost))?
   Math.max(0,cost(cards)+travel-tour.stamina):0
- return {relief,mobilisation,scrutiny,cards,action,travel,spent:cost(cards)+travel-relief,reach,risk,pitch,pair,next:nextStamina(cards)}
+ const canCover=travel===1&&cost(cards)+travel-relief===tour.stamina+1
+ if(decision==='cover'&&canCover)travel=0
+ return {canCover,relief,mobilisation,scrutiny,cards,action,travel,spent:cost(cards)+travel-relief,reach,risk,pitch,pair,next:nextStamina(cards)}
 }
 
 export function readTour(tour:Tour,poll:House,desk:Desk,play:TourPlay,i:number){
  const raw=routeHand(tour,poll,play.route)
- const hand=assignCrew(raw,play.decision)
  if(!Array.isArray(play.ids)||play.ids.length!==3)throw Error('Invalid play')
+ const {hand,reason}=nationalHand(raw,raw[1].findIndex(c=>c.id===play.ids[1]),play.decision)
+ if(play.decision==='hearing'&&(reason||!tour.tracks||tour.tracks.support<75))throw Error('Public hearing unavailable')
  const cards=hand.map((row,k)=>{
-  const card=row.find(c=>c.id===play.ids[k])
+  const card=row.find(c=>dealtId(c)===play.ids[k])
   if(!card)throw Error('Card not dealt')
   return card
  }) as Pick3
- const trip=itinerary(tour,poll,desk,cards)
+ const trip=itinerary(tour,poll,desk,cards,play.decision)
+ if(play.decision==='cover'&&(!trip.canCover||!tour.tracks||tour.tracks.unity<75))throw Error('Travel cover unavailable')
  if(trip.spent>tour.stamina)throw Error('Insufficient stamina')
  return {trip,carry:checkKeeps(raw,cards,play.keep,i)}
 }

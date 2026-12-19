@@ -3,8 +3,8 @@ import {commitDecision,type Treasury,treasury,openTurn} from './politicalPower.t
 import {stateHearing,type ReturnVisit,previewEffects,type EffectReport} from './campaignEffects.ts'
 import {attributes} from './attributes.ts'
 import {assignCrew} from './localDecisions.ts'
-import {combinations} from './hand.ts'
-import {itinerary,drawTour,readTour,type TourPlay,type Trip} from './tour.ts'
+import {combinations,dealtId} from './hand.ts'
+import {nationalHand,itinerary,drawTour,readTour,type TourPlay,type Trip} from './tour.ts'
 import type {Carry,Card} from './hand.ts'
 import {type Party,type Desk,type Move,openingDesk,plan} from './federalAI.ts'
 import {house,neutral,scenarios,type Scenario,type Prepared,type Counter,type House} from './house.ts'
@@ -62,7 +62,7 @@ function visit(save:Leadership,turn:number,desk:Desk,poll:House,order:Order,trip
  }else if(backfire)traits.push(roles.COA.liability+' · +25% visit loss')
  else if(cost===4)traits.push(roles.COA.strength+' · +1 pitch')
  const effect=backfire?-loss:gain
- return {...(choice?{decision:choice.name,ppCost:choice.cost}:{}),
+ return {...(choice?{decision:choice.name,price:choice.price,ppCost:choice.cost}:{}),
   ...(second?{spread:{seat:second,effect:effect/2}}:{}),party,traits,seat:target.name,state:target.state,attack:target.winner!==party,margin:target.margin,
   mode,cost:cost+Number(!!second),risk,backfire,effect,pitch,
   next:{funds:funds(desk)-cost-Number(!!second),recent:[order.seat,...desk.recent.slice(0,2)]}}
@@ -78,14 +78,18 @@ function rivalOrder(seed:number,turn:number,party:Party,desk:Desk,poll:House,pre
  const hand=assignCrew(tour.hand,recovery?.id)
  let best=-Infinity
  let order:Order|undefined
- for(const cards of combinations(hand)){
-  const trip=itinerary(tour,poll,desk,cards)
+ const forum=tracks.support>=75&&!recovery&&hearing?nationalHand(hand,0,'hearing'):undefined
+ const plans=combinations(hand)
+ if(forum&&!forum.reason)plans.push(...combinations(forum.hand).filter(p=>p[1].original))
+ for(const cards of plans){
+  const intervention=cards[1].original?'hearing':!recovery&&tracks.unity>=75&&itinerary(tour,poll,desk,cards).canCover?'cover':undefined
+  const trip=itinerary(tour,poll,desk,cards,intervention)
   if(trip.spent>tour.stamina)continue
   const seat=cards[0].name,action=trip.action
   const row=poll.rows.find(r=>r.name===seat)!
   const t=terms(party,desk,turn,{seat,action},trip)
   const extra=blitzTargets(poll,seat).sort((a,b)=>a.margin-b.margin)[0]
-  const digital=!recovery&&extra&&nationalChoices(pp,tracks,turn,funds(desk)-t.cost,true).some(o=>o.id==='digital'&&!o.reason)
+  const digital=!intervention&&!recovery&&extra&&nationalChoices(pp,tracks,turn,funds(desk)-t.cost,true).some(o=>o.id==='digital'&&!o.reason)
   const expectation=t.gain-(t.gain+t.loss)*t.risk/100
   const honour=hearing&&row.state===hearing.state&&['listen','forum'].includes(cards[1].id)
   const score=(honour?20:0)+expectation*(digital?1.35:1)+(trip.pitch+t.cost)*4*(1-t.risk/100)
@@ -94,7 +98,7 @@ function rivalOrder(seed:number,turn:number,party:Party,desk:Desk,poll:House,pre
   if(score<=best)continue
   best=score
   const pledge=cards[1].id==='forum'&&turn<=18&&!hearing&&tracks.support<75
-  order={seat,action,play:{pledge,ids:cards.map(c=>c.id),decision:digital?'digital':recovery?.id,target:digital?extra.name:undefined}}
+  order={seat,action,play:{pledge,ids:cards.map(dealtId),decision:digital?'digital':intervention??recovery?.id,target:digital?extra.name:undefined}}
  }
  if(!order)throw Error('No affordable national stop')
  return {order,tour}

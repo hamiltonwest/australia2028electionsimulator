@@ -20,7 +20,7 @@ for(const scenario of Object.keys(scenarios))for(const party of ['ALP','COA']){
   for(let turn=1;turn<=20;turn++){
    const {pp,tracks,desk,tour,result}=state
    if(tracks.unity<=30)low++
-   const recovery=nationalChoices(pp,tracks,turn,0,false).find(c=>!c.reason)?.id
+   const recovery=nationalChoices(pp,tracks,turn,0,false).find(c=>(c.id==='meeting'||c.id==='summit')&&!c.reason)?.id
    const route=result.rows.filter(r=>(r.winner===party||r.runner===party)&&!desk.recent.includes(r.name)).sort((a,b)=>a.margin-b.margin)[0].name
    const hand=assignCrew(routeHand(tour,result,route),recovery)
    const plays=combinations(hand).flatMap(cards=>{
