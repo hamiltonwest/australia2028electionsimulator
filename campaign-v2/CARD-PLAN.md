@@ -2,6 +2,8 @@
 
 Implemented for the 20-turn campaign. The archived 10-turn mode retains its original draw rules.
 
+For the proposed finite deck, stronger rarity tiers, visible stamina and Pin controls, see [design brief section 2A](DESIGN-BRIEF.md) and [roadmap C1–C5](ROADMAP.md). The table below assumes full Crew capacity.
+
 ## One useful decision now, one for tomorrow
 
 Imagine drawing Town hall on a media day. You take Morning radio elsewhere today and keep the hall for tomorrow. During the press event you promise a public hearing, knowing you have a good location. Tomorrow the hall stays in place and two new venues arrive. The diary deal guarantees an affordable hearing option. Playing Town hall with Community forum triggers Packed hall for +9 reach and −1 stamina. If the rival counters local campaigning, you can still change course.

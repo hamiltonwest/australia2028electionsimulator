@@ -6,6 +6,10 @@ Design proposal for the local and national campaigns after Stage 4.1. The first 
 
 **[Open the single-turn wireframe](board-study.html)** from a served copy of this folder, or download the HTML and open it offline. Inspect a map pin, then choose Use this stop. Try the Crew swap in section 5, pin a spare and open the sample dispatch. Reset restores the initial hand. This isolated layout study has illustrative margins, a fixed regional map and no save access. The proposed alternative desktop layout, compact row tabs, camera controls and full scoring animation remain design work.
 
+### Card overhaul · Proposed C1–C5
+
+Follow [section 2A of the design brief](DESIGN-BRIEF.md) for the current face example, scope labels, stamina, one-tap Pin, finite piles and stronger campaign rarities. Use “Pin for tomorrow” consistently in place of the earlier Keep label. Show the actual fresh count after Crew limits. Keep politician ownership separate.
+
 ### Phase D update and Phase E priorities
 
 The beta now supports multi-card comparison, reduced Crew draws, a shared decision slot and occasional dilemmas. Keep the map and plan visible through these choices. In balance tests, track when a player could actually afford a special action. Test whether players can explain what unlocks it, why a hold reduces the draw and what they give up by spending 20 points. Show the threshold, price and resulting value together before adding more buttons.
@@ -58,7 +62,7 @@ These are design interpretations of familiar game mechanics. Build original cont
 1. **Continue** goes directly to the most recent campaign, including a pending dispatch or question. Display role, politician, turn, scenario and goal. **New campaign** and **Other campaigns** are separate. Preserve the electorate explorer and classic modes as secondary destinations.
 2. **Choose a role.** Candidate shows a home electorate and the goal of winning it. Prime Minister and Opposition Leader show their party totals and the 76-seat goal. Do not offer leadership challenges until the party room exists.
 3. **Choose the scenario and politician together.** Changing the baseline updates starting seat counts, personal margin and gap to a majority immediately. Mark these as fictional scenarios. Show the exact starting date. Explain the effect of changing a scenario before starting a separate save.
-4. **Reuse the existing trading cards.** Show the original portrait, identity, strength and liability. Candidate and leader effects have distinct labelled zones. A locked choice explains how to unlock it. Show the current member or party leader first. Keep collection rarity outside election calculations. A future binder opens on the same card ID.
+4. **Reuse the existing trading cards.** Show the original portrait, identity, strength and liability. Candidate and leader effects have distinct labelled zones. A locked choice explains how to unlock it. Show the current member or party leader first. Keep politician collection rarity separate from the power of campaign draws. A future binder opens on the same card ID.
 5. One primary action starts the campaign. If that slot has a run, offer Resume and a separate replace action. Never hide an existing save behind an ambiguous Start button.
 
 ### Desktop · reference size 1440 × 900
@@ -177,7 +181,7 @@ At national zoom use a small ranked list for seats too small to select accuratel
 | Over budget | Visible cost and exact shortfall | Allow a tentative swap. Disable commitment and suggest a legal replacement. |
 | Locked | Plain-language reason | Reveal the condition or alternative. Do not make a locked item look selectable. |
 
-Nine choices appear every turn. Each pin preserves one physical slot for the next deal. Show “2 kept · 7 new tomorrow” beside the plan. One optional pin per row, never on a played, carried or rival card. Carrying a venue preserves its location and identity. If the rival arrives there, show one contested venue with both markers and one risk charge. Explain recovery exclusions on turn 19 and remove tomorrow's controls on turn 20.
+Up to nine choices appear each turn, reduced by low Unity. Each pin preserves one physical slot for the next deal. Show “2 kept · 7 new tomorrow” beside the plan. One optional pin per row, never on a played, carried or rival card. Carrying a venue preserves its location and identity. If the rival arrives there, show one contested venue with both markers and one risk charge. Explain recovery exclusions on turn 19 and remove tomorrow's controls on turn 20.
 
 ### Comparing plays
 

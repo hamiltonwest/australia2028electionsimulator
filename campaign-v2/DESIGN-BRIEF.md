@@ -5,9 +5,11 @@
 
 ### Start here if taking over development
 
-> Continue the browser campaign in `campaign-v2/`. Check the latest main and codex/campaign-v2 commits against this snapshot before editing. Preserve later work. First extend the national balance script to report opening and final seat counts, majority gaps and usable decisions per seed. Reproduce the five-seed results below before changing any gameplay values. Keep Phase E as the next player-facing feature. Work in small tested commits and push each checkpoint when authorised. Report the commit, verification and remaining uncertainty after each stage.
+> Continue the browser campaign in `campaign-v2/`. Check the latest main and codex/campaign-v2 commits against this snapshot before editing. Preserve later work. First extend the national balance script to report opening and final seat counts, majority gaps and usable decisions per seed. Reproduce the five-seed results below before changing any gameplay values. Prototype card readability and pinning (C1–C2) against the existing deal alongside B1. Phase E remains the next national story milestone. Test deck rules and rarity separately against that baseline. Work in small tested commits and push each checkpoint when authorised. Report the commit, verification and remaining uncertainty after each stage.
 
 This is the consolidated brief. The roadmap tracks delivery. Earlier card and interface studies include proposals and historical observations. For implemented behaviour, check the code and tests at the revision you are working on. The balance targets and event flow below are proposals unless explicitly described as shipped.
+
+**Card overhaul** · Section 2A covers face layout, map scope, stamina, pins, deck rules, stronger rarity tiers, feedback and acceptance tests.
 
 ## 1. What the player should experience
 
@@ -21,7 +23,7 @@ Keep the browser and the existing React, TypeScript and Leaflet stack. Keep the 
 | PM or opposition leader | Lead Labor or the Coalition across 150 seats. A majority requires 76. Report the leader’s own seat separately. | Illustrated questions, debate, election-night count and negotiations for a hung House. |
 | Leadership challenger | Planned | Secure individual and faction support, promise posts and face the consequences. On winning leadership, replace the active leader effect. Keep the candidate effect local and apply each once. |
 
-**Collection rule to preserve.** Start with the sitting member and actual party leader for the scenario. The intended progression unlocks a candidate across seats after a home win and an alternative leader for future runs after taking leadership and winning government. Owned Vault Legends are exceptions in either role. Keep existing card art, later restore packs and binder, and give rarity no electoral advantage. Beta wins currently award no permanent unlocks.
+**Collection rule to preserve.** Start with the sitting member and actual party leader for the scenario. The intended progression unlocks a candidate across seats after a home win and an alternative leader for future runs after taking leadership and winning government. Owned Vault Legends are exceptions in either role. Keep existing card art, later restore packs and binder, and keep politician ownership separate from the stronger campaign draws proposed in section 2A. Beta wins currently award no permanent unlocks.
 
 ## 2. The live turn
 
@@ -33,6 +35,86 @@ Keep the browser and the existing React, TypeScript and Leaflet stack. Keep the 
 6. **Adapt.** Four optional dilemma windows occur on turns 3–4, 7–8, 11–12 and 15–16. Exhausted volunteers and a leaked proposal create opposing pressures. Passing is free. Seed the timing so reloading cannot reroll a choice. Local press events already exist. Compulsory national questions are still to come.
 
 **Interface standard.** Desktop should keep the map, hand and commitment controls together. On mobile keep the map accessible while switching rows and inspecting a plan. Make draw, hold, play and score distinct, brief animations. Support keyboard use, reduced motion, fast playback, skip and replay. Give each consequential choice a visible upside, downside or opportunity cost. Keep detailed calculations one action away. Never reveal a future random outcome in Compare.
+
+## 2A. Proposed card overhaul | Read, plan, pin and play
+
+**Design goal.** In one glance a player can tell what a card costs, where its effect lands, what it changes and what they give up. In one tap they can play it or save it. The best moment is recognising a combination, seeing it fit the budget and watching the promised payoff reach the right place. This is planned work. The live beta still uses the Phase D deal.
+
+### C1 · A consistent face for every campaign card
+
+Borrow the prominent cost and playable hand from Hearthstone, the visible scoring sequence and deck inspection from Balatro, and the dependable placement of name, illustration, effect text and rarity on physical Pokémon cards. Use original Australian layouts and campaign artwork. Keep artwork clear of numbers. Give every number a unit.
+
+Example local hand, with sample rarity assignments and all three cards selected. Reach contributes to scoring and is never a guaranteed vote swing.
+
+```text
+STAMINA   2 left of 10    •    Spending 8    •    Tomorrow 10
+Dickson, QLD     49 reach including Packed hall     Undo
+
+ 3 STAMINA               4 STAMINA               2 STAMINA
+ VENUE · Common          DIARY · Common          CREW · Common
+ Town hall               Community forum         Volunteers
+ Dickson · QLD           Dickson · QLD           Dickson · QLD
+ +12 reach               +18 reach               +10 reach
+ Pairs with forum        Keeps hearing promise   Local outreach
+ ✓ Playing               ✓ Playing               ✓ Playing
+
+ Packed hall  +9 reach  •  −1 stamina   (included above)
+ Spare Diary card   Morning radio  •  3 stamina   [Pin for tomorrow]
+```
+
+- **Top edge** — Large stamina number in the same corner, category and a written rarity with a distinct shape. Show a changed cost with its original value and cause. Assign shared discounts to the combo line once. Keep funds, Political Power and stamina visually distinct.
+- **Centre** — Short name, recognisable illustration and a fixed target line. Distinguish the stop from the area affected. A booth can be the stop while the effect applies to the whole electorate. Use labels such as “Seat · Dickson”, “State · QLD”, “Australia”, “Your team” and “Next turn”. If two scopes apply, put each beside its own effect. Before a venue is chosen say “Chosen seat”. Never imply a booth-specific vote change unless the simulation models it.
+- **Effect block** — Lead with the signed gain, then the liability and trigger. Example for Marathon rally — “+28 reach · −10 Unity · −2 stamina tomorrow” and “On success +10 Support”. Use the correct role label. Show risk changes in percentage points and total risk in the plan. Reserve the details panel for formulae, flavour and source art. No essential information should require hover.
+- **Footer** — One labelled Pin control per eligible spare, separate from the play area. For unavailable cards show the reason in place. Playing, pinned, carried, combo-ready and unaffordable states each have a word or symbol as well as colour. Keep rarity visually quieter than selection and affordability.
+
+### C2 · Plan without losing the map
+
+Keep a sticky stamina readout beside the hand with ten base segments, a numeric remainder, extra stamina when earned, projected next turn and the cost of travel. A plan costing 11 with 10 available reads “1 short” and suggests a legal swap. Show current funds and PP separately. Keep End turn disabled until the trio is valid. Previewing never spends anything.
+
+| Player action | Immediate response |
+| --- | --- |
+| Point, focus or use Preview | Highlight the affected seat, state or country without moving the camera. Team effects highlight their counter. Compare against the current trio with exact changes in cost, reach, risk and tomorrow’s resources. |
+| Choose a card | Replace that row’s choice, update totals and identify the winning or lost combo. Keep the same layout so competing cards stay under the pointer. Undo restores the previous plan and pins. |
+| Pin an eligible spare | One tap pins it without playing it. Show “1 pinned · 8 fresh next turn” at full capacity. A second pin in that row moves the pin. Tapping again releases it. Playing it releases the pin with Undo. Show a revised range if an unresolved effect could change Crew capacity. |
+| Compare or reroute | Keep the original plan until Apply. Show any pin that would be released, both affected seats for split effects and the next-turn opportunity cost. Never silently consume a held card. |
+| Commit | Move the chosen trio into the dispatch. Attribute gains and losses to cards, combo, politician and rival in order, then highlight actual changed races. Let the player replay the breakdown without repeating effects. |
+
+On desktop keep all available choices beside the map. On phones use three row tabs with picked and pinned indicators, three readable horizontal card rows per active category and a fixed plan bar. Use at least 44 × 44 CSS pixel touch targets. Support Tab, Enter or Space, a labelled Pin button, Escape and visible focus. No drag, long press or hover is required.
+
+### C3 · A real campaign deck
+
+Start with a shared preset list for each scenario. Give each campaign its own seeded deck split into Venue, Diary and Crew piles so a run always supports the three-card plan. Start from the existing catalogue. Show counts for Draw, In hand, Pinned and Discard, plus a browseable list by category, rarity and effect. Reveal remaining copies and possible combinations while keeping future order hidden. Defer custom deck building until the preset is balanced.
+
+1. Shuffle each pile independently from the run seed. Track a unique copy ID separately from the card definition and the venue location. Draw without replacement. When a pile empties, shuffle only its discards. Never duplicate a copy in hand, reserved for tomorrow or already played this turn.
+2. Set capacity to three Venue, three Diary and one to three Crew using opening Unity. Restore pins first. Reserve one Venue slot for the moving rival, merging a contested pinned location into one card. Treat the rival as a special slot outside the shuffled venue pile. Deal the remaining slots. With one pin per row and full Unity, six cards are fresh including the rival. With two Crew slots, five are fresh.
+3. Bind venue types to real available stops at deal time. Rerouting changes the stop and applicable effects while preserving the drawn type, copy and rarity. A carried venue keeps its location. Preserve guaranteed hearings and an affordable trio. Search eligible cards deterministically, return skipped copies in order and log any emergency fallback. A free basic fallback expires this turn and never enters the rare pool.
+4. On commitment, discard all ordinary played and unpinned cards. Set aside pinned copies for one turn only. Carried cards cannot be pinned again. Keep existing rival, recovery and final-turn exclusions. Redraw only eligible slots, quarantine replaced copies until the redraw completes and preserve pins. Log paid replacements and returns so Undo or reload cannot create extra copies or reroll rarity.
+5. Use the same deck composition and legality rules for the national rival, with its own shuffle and no access to the player’s hand or future draws. Test full 20-turn replays, empty piles, promises, low Unity, contested venues and repeated reloads. Deck inspection and Compare must consume no random draws.
+
+### C4 · Rarity should feel powerful
+
+**Proposed starting split by physical copy across the three piles** — 60% Common, 25% Uncommon, 12% Rare and 3% Legendary. Round to whole copies and publish the actual composition. These percentages describe a prototype deck. Pins, forced draws and discards change subsequent odds. Exclude the moving rival and emergency cards from the split.
+
+| Tier | What gets stronger | Illustrative Diary family at 4 stamina in the chosen seat |
+| --- | --- | --- |
+| Common | Dependable base action | Community forum gives 18 reach and can fulfil a hearing. |
+| Uncommon | Better baseline at the same cost | Hosted forum gives 20 reach and can fulfil a hearing. |
+| Rare | Stronger baseline and a useful secondary effect | Regional forum gives 22 reach and +5 Candidate Support when keeping a hearing. |
+| Legendary | A standout play with a visible payoff | People’s assembly gives 25 reach and restores 1 stamina next turn, with −5 Campaign Unity from the workload. |
+
+All four examples can keep the same hearing. The illustrative upgrades replace the base card when drawn. Show their actual benefit once and respect effect caps. Rare cards should win a like-for-like comparison while cheap commons still finish combos or rescue a tight budget. Start with stronger campaign draws available to everyone. Keep purchased or collected politician art separate from deck strength. If extending rarity to politicians later, test stronger signature abilities with a stated liability and equal scenario access before changing the picker.
+
+### C5 · Make the response feel good
+
+| Interaction | Proposed feedback |
+| --- | --- |
+| Deal and inspect | Deal from the correct pile in 380–520 ms total. Pinned cards stay put. A rare reveal gets one short glint and optional note. No forced pause. |
+| Select and pin | Respond on press within 90 ms. Settle a selected card in 120–160 ms. A pin clicks into place in 140 ms as tomorrow’s count changes. Undo immediately reverses it. |
+| Complete a combo | Trace the contributing cards for 180–240 ms and count the bonus into the plan once. Keep the name and amount visible after the animation. |
+| Fail a check or overspend | Mark the cause and show the smallest remedy. Preserve the draft. Avoid repeated warning sounds or screen shake. |
+| Resolve a turn | Show the biggest outcome first, then its causes and map movement. Honour existing Fast, Instant, Skip, sound and reduced-motion settings. Announce settled totals once for screen readers. |
+
+**Prototype and acceptance.** Start with one local hand and one national hand, including a rare card, a conditional downside, a pin and a cross-state move. On a 375 px phone and desktop, ask five new players to identify cost, target, upside and drawback in five seconds, then pin a spare and explain tomorrow’s draw. Aim for at least four of five unaided. Check 320 px, keyboard and reduced motion independently. Test rapid taps for duplicate actions and verify preview totals against actual results. Run the B4 matched-seed tests with rarity off and on. Track draws, legal offers, picks, pins, turn time, rare-free runs and win changes by rarity exposure. Investigate forced picks and streaks before adjusting copy counts.
 
 ## 3. Balance evidence at Phase D
 

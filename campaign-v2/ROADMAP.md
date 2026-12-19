@@ -4,7 +4,9 @@
 
 **Next engineering task · B1** — Capture the opening map and legal choices before changing any balance values.
 
-**Next player-facing feature · Phase E, stages 4.2–4.3** — Bring back the illustrated national questions and turn-four debate. Phases A through D are available via `?effects=1` in the campaign build.
+**Next interface prototype · C1–C2** — Test readable cards and one-tap planning alongside B1. Keep current draws for those tests.
+
+**Next national story milestone · Phase E, stages 4.2–4.3** — Bring back the illustrated national questions and turn-four debate. Phases A through D are available via `?effects=1` in the campaign build.
 
 This page sets the delivery order and tracks progress. The [interface brief](UI-OVERHAUL.md), [card effects](CARD-EFFECTS.md) and [Political Power and Decisions](DECISIONS.md) describe the detailed rules and tests. E numbers identify card effects, D numbers identify decisions and UI numbers identify interface work. Each phase combines the pieces players need together.
 
@@ -16,6 +18,7 @@ This page sets the delivery order and tracks progress. The [interface brief](UI-
 | B | E2, D2, UI-4.2 | Manage a local team, recover lost Crew slots and keep promises | Implemented in beta |
 | C | E3, D3, UI-4.3 | Run a national campaign against an AI with the same constraints | Implemented in beta |
 | D | E4, D4, UI-4.4 | Trade influence for opportunities and build around politician traits | Implemented in beta |
+| Card overhaul | C1–C5 | Read effects, plan a turn, pin a spare and draw stronger rare cards from a finite deck | Proposed, prototype C1–C2 first |
 | Balance | B1–B5 | Separate scenario difficulty from card, leader and event balance | B1 next, continue through E |
 | E | E5, D4 follow-up, UI-5, 4.2–4.3 | Face a national question each turn and a debate on turn four | Next |
 | F | 4.4–6.0 | Resolve the election, pursue leadership and build a collection | Planned |
@@ -74,6 +77,20 @@ The automated player used the Summit early enough to avoid low Unity in this sam
 
 Run `node national-balance.mjs 5 early`, then repeat with `adaptive` and `organise`. Across three scenarios, two parties and five paired seeds per strategy, the scripts started 0, 6 and 131 of 600 turns respectively with either track at 75% or higher. Organising used 45 travel covers. On a knife edge, Labor averaged 74.0, 75.2 and 74.8 seats respectively. The Coalition averaged 65.6, 66.6 and 63.8 and won none of those 15 runs. These scripted runs test reachability. They do not estimate human win rates. Check Coalition openings and how readily players discover high-track decisions in a larger playtest before adjusting thresholds.
 
+### Card overhaul · Planned alongside balance work
+
+See [the design brief, section 2A](DESIGN-BRIEF.md#2a-proposed-card-overhaul--read-plan-pin-and-play) for a worked hand and rules. C1–C5 are card checkpoints, distinct from the completed national Phase C. Keep each change independently testable. Preserve the Phase D deal as the control until B1 is recorded.
+
+| Order | Deliverable | Ready when |
+| --- | --- | --- |
+| C1 · Card faces | Fixed stamina corner, category, named target, signed effect, trigger, cost or downside and written rarity. Link scope to the map or affected counter. | Four of five new testers can explain cost, area, benefit and drawback in five seconds on phone and desktop. |
+| C2 · Planning | Persistent stamina left and next turn, one-tap Pin per row, fresh draw count, affordable swaps, combo preview and Undo. | Pinning never plays a card. The player can predict tomorrow’s draw even with reduced Crew slots. Preview matches dispatch. |
+| C3 · Deck | After B1, add seeded category piles, remaining copies, discards and reshuffles. Protect promises, rival venues, pins and an affordable trio. | Both roles complete 20 turns. Copy counts reconcile across redraw, replacements, save and replay. |
+| C4 · Rarity | Trial stronger Uncommon, Rare and Legendary effects against Common equivalents. Use shared preset lists. | B4 compares identical scenarios with and without upgrades. Rare pulls feel valuable and players can still win without them. |
+| C5 · Feedback | Refine deal, selection, pin, combo, rare reveal and map scoring. Apply existing speed, audio and reduced-motion settings. | Rapid interactions never block, duplicate effects or move controls. Verify 320 and 375 px, desktop and keyboard. |
+
+Use Hearthstone’s clear costs, Balatro’s visible scoring and deck inspection, and the predictable information placement of physical Pokémon cards. Retain the project’s own art. Test interaction timing from C1 onward. Keep Phase E event effects separately switchable during balance comparisons.
+
 ### Balance · Work alongside Phase E
 
 **Start with the map.** On a knife edge opens at Labor 75, Coalition 64 and 11 others. The majority gaps are one and twelve seats. Distinguish losing government’s majority, winning government outright and a hung House. Preserve the existing scenario as a control. The benchmark uses five shared seeds, so avoid tuning to the observed win counts alone.
@@ -131,7 +148,7 @@ The 20-turn pilot lets a Labor candidate defend one of four seats while the full
 | 4.1 | National campaign cards and travel | Implemented |
 | UI-0 through UI-4c | Board baseline, map inspection, hand comparison, animated deals and dispatches | Implemented |
 
-A leadership change replaces the active party effect. Candidate effects stay in the home seat. A politician holding both roles gets each set once. Collection rarity never changes voting power. Local-only cards use distinct IDs and do not consume classic numbers. Save compatibility is optional during development.
+A leadership change replaces the active party effect. Candidate effects stay in the home seat. A politician holding both roles gets each set once. Politician collection ownership stays separate from the planned rarity of campaign draws. Local-only cards use distinct IDs and do not consume classic numbers. Save compatibility is optional during development.
 
 ## Board interface · first implementation
 

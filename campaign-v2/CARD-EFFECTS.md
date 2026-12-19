@@ -79,7 +79,7 @@ The first release should test six cards only. Start with Forum, Listening sessio
 - **Packed hall** can offer an optional conversion of its +9 reach into +10 Candidate Support points when a community commitment is due. Keep the existing stamina discount. The player chooses which payoff they want.
 - **Taking the fight to them** can clear an internal complaint on success, with a Unity loss on backfire. Replace part of its immediate reach bonus during this test.
 - **Prime time** can create a one-turn scrutiny marker. The next media move gains a stronger pitch and carries greater risk. A local event lets scrutiny lapse.
-- A candidate trait changes conditions in the home electorate only. A party leader trait modifies national coordination or confidence. Where one person holds both roles, apply each distinct trait once in its own scope. Cap mitigation at five percentage points per turn and never let rarity affect the strength of a modifier.
+- A candidate trait changes conditions in the home electorate only. A party leader trait modifies national coordination or confidence. Where one person holds both roles, apply each distinct trait once in its own scope. Cap mitigation at five percentage points per turn and keep politician collection rarity separate from these modifiers. The proposed campaign deck has stronger rare draws as described in [design brief section 2A](DESIGN-BRIEF.md).
 
 These are later experiments. Add one conversion at a time. Avoid a confirmation screen on every combo. Use a reversible choice in the plan when a conversion exists.
 
