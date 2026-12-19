@@ -2,9 +2,9 @@
 
 **[Downloadable design brief and AI handoff](DESIGN-BRIEF.md)** · [Phase D results in CSV](phase-d-balance.csv)
 
-**Next engineering task · B1** — Capture the opening map and legal choices before changing any balance values.
+**B1 complete** — [1,800 national campaigns](BALANCE-B1.md). Next balance step B2 tests the opening map and matched routes.
 
-**Next interface prototype · C1–C2** — Test readable cards and one-tap planning alongside B1. Keep current draws for those tests.
+**Next card rule · C2b (planned)** — Open with 3 Locations, 2 Diary and 2 Crew. The beta currently has C1 and C2a interface prototypes with the original draws.
 
 **Next national story milestone · Phase E, stages 4.2–4.3** — Bring back the illustrated national questions and turn-four debate. Phases A through D are available via `?effects=1` in the campaign build.
 
@@ -18,8 +18,8 @@ This page sets the delivery order and tracks progress. The [interface brief](UI-
 | B | E2, D2, UI-4.2 | Manage a local team, recover lost Crew slots and keep promises | Implemented in beta |
 | C | E3, D3, UI-4.3 | Run a national campaign against an AI with the same constraints | Implemented in beta |
 | D | E4, D4, UI-4.4 | Trade influence for opportunities and build around politician traits | Implemented in beta |
-| Card overhaul | C1–C5 | Read effects, plan a turn, pin a spare and draw stronger rare cards from a finite deck | Proposed, prototype C1–C2 first |
-| Balance | B1–B5 | Separate scenario difficulty from card, leader and event balance | B1 next, continue through E |
+| Card overhaul | C1–C5 | Read effects, plan a turn, pin a spare and draw stronger rare cards from a finite deck | C1 and C2a in beta, C2b planned |
+| Balance | B1–B5 | Separate scenario difficulty from card, leader and event balance | B1 complete, B2 next |
 | E | E5, D4 follow-up, UI-5, 4.2–4.3 | Face a national question each turn and a debate on turn four | Next |
 | F | 4.4–6.0 | Resolve the election, pursue leadership and build a collection | Planned |
 | G | 6.1–7.0 | Expand playable campaigns and prepare for release | Proposed |
@@ -79,12 +79,12 @@ Run `node national-balance.mjs 5 early`, then repeat with `adaptive` and `organi
 
 ### Card overhaul · Planned alongside balance work
 
-See [the design brief, section 2A](DESIGN-BRIEF.md#2a-proposed-card-overhaul--read-plan-pin-and-play) for a worked hand and rules. C1–C5 are card checkpoints, distinct from the completed national Phase C. Keep each change independently testable. Preserve the Phase D deal as the control until B1 is recorded.
+See [the design brief, section 2A](DESIGN-BRIEF.md#2a-proposed-card-overhaul--read-plan-pin-and-play) for a worked hand and rules. C1–C5 are card checkpoints, distinct from the completed national Phase C. Keep each change independently testable. Compare future draws against the recorded B1 control. The first beta interface pass includes labelled costs and targets, one-step Undo and mobile category tabs. Human readability testing and map previews remain open.
 
 | Order | Deliverable | Ready when |
 | --- | --- | --- |
 | C1 · Card faces | Fixed stamina corner, category, named target, signed effect, trigger, cost or downside and written rarity. Link scope to the map or affected counter. | Four of five new testers can explain cost, area, benefit and drawback in five seconds on phone and desktop. |
-| C2 · Planning | Persistent stamina left and next turn, one-tap Pin per row, fresh draw count, affordable swaps, combo preview and Undo. | Pinning never plays a card. The player can predict tomorrow’s draw even with reduced Crew slots. Preview matches dispatch. |
+| C2a · Planning | Persistent stamina left and next turn, one-tap Pin per row, fresh draw count, affordable swaps, combo preview and Undo. | Pinning never plays a card. The player can predict tomorrow’s draw even with reduced Crew slots. Preview matches dispatch. |
 | C2b · Draw scaling (planned) | Always three Locations. Candidate Support or national Public Confidence controls Diary. Local or Party Unity controls Crew. Each independently gives one at 1–33%, two at 34–66%, three at 67–100%. Start 3/2/2. | Pins occupy slots. Test 33/34 and 66/67, 3/1/1 recovery, promised hearings, preview and rival parity before C3. |
 | C3 · Deck | After B1, add seeded category piles, remaining copies, discards and reshuffles. Protect promises, rival venues, pins and an affordable trio. | Both roles complete 20 turns. Copy counts reconcile across redraw, replacements, save and replay. |
 | C4 · Rarity | Trial stronger Uncommon, Rare and Legendary effects against Common equivalents. Use shared preset lists. | B4 compares identical scenarios with and without upgrades. Rare pulls feel valuable and players can still win without them. |
@@ -98,7 +98,7 @@ Use Hearthstone’s clear costs, Balatro’s visible scoring and deck inspection
 
 | Order | Deliverable | Review question |
 | --- | --- | --- |
-| B1 · Next | Reproduce the [90-run snapshot](phase-d-balance.csv), then run 100 seeds per party, policy and scenario. Save per-seed opening and final seats, majority gaps, hung results and home-seat outcomes. | How much did each campaign move the opening map? |
+| B1 · Complete | Reproduce the [90-run snapshot](phase-d-balance.csv), then run 100 seeds per party, policy and scenario. Save per-seed opening and final seats, majority gaps, hung results and home-seat outcomes. | How much did each campaign move the opening map? |
 | B2 · Before changing polls | Compare no visits, matched targeting and selective holds. Measure seats within 1, 3 and 5 points. Trial a separate competitive baseline if needed. | Is the Coalition gap explained by the opening map, opportunities or campaign rules? |
 | B3 · Economy | Split high turns into legal, offered, taken and skipped decisions. Test low Unity and recovery in both roles. | Can players find useful actions and recover from a bad hand? Investigate four low turns despite recovery. |
 | B4 · Cards and traits | Test all four local seats with beta effects enabled. Compare each trait on and off across multiple strategies. | Do different plans win? Review cards picked on over 80% of affordable offers and tracks that rarely change a choice. |

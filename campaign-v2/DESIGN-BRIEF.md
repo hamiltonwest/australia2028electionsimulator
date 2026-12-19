@@ -1,11 +1,11 @@
 # Campaign ’28 | Design brief and AI handoff
 
-**Checkpoint** · Phase D beta, game revision [d23aa10](https://github.com/hamiltonwest/australia2028electionsimulator/commit/d23aa10e856e041fb99c848e78442e5096fdc965)
+**Checkpoint** · C1 and C2a beta, source [dc631b4](https://github.com/hamiltonwest/australia2028electionsimulator/commit/dc631b4) · [B1 results](BALANCE-B1.md)
 **[Play the beta](https://electionsimulator2028.au/campaign-build/?effects=1)** · [Repository](https://github.com/hamiltonwest/australia2028electionsimulator) · [Roadmap](ROADMAP.md) · [Benchmark data](phase-d-balance.csv)
 
 ### Start here if taking over development
 
-> Continue the browser campaign in `campaign-v2/`. Check the latest main and codex/campaign-v2 commits against this snapshot before editing. Preserve later work. First extend the national balance script to report opening and final seat counts, majority gaps and usable decisions per seed. Reproduce the five-seed results below before changing any gameplay values. Prototype card readability and pinning (C1–C2) against the existing deal alongside B1. Phase E remains the next national story milestone. Test deck rules and rarity separately against that baseline. Work in small tested commits and push each checkpoint when authorised. Report the commit, verification and remaining uncertainty after each stage.
+> Continue in campaign-v2. Check main and codex/campaign-v2 against the checkpoint before editing. B1 is complete. The next planned card rule is C2b, opening at 3/2/2. Test against the current control before changing deck strength. B2 covers the starting map. Phase E remains the next national story milestone. Push small verified checkpoints when authorised.
 
 This is the consolidated brief. The roadmap tracks delivery. Earlier card and interface studies include proposals and historical observations. For implemented behaviour, check the code and tests at the revision you are working on. The balance targets and event flow below are proposals unless explicitly described as shipped.
 
@@ -38,7 +38,7 @@ Keep the browser and the existing React, TypeScript and Leaflet stack. Keep the 
 
 ## 2A. Proposed card overhaul | Read, plan, pin and play
 
-**Design goal.** In one glance a player can tell what a card costs, where its effect lands, what it changes and what they give up. In one tap they can play it or save it. The best moment is recognising a combination, seeing it fit the budget and watching the promised payoff reach the right place. This is planned work. The live beta still uses the Phase D deal.
+**Design goal.** In one glance a player can tell what a card costs, where its effect lands, what it changes and what they give up. In one tap they can play it or save it. The best moment is recognising a combination, seeing it fit the budget and watching the promised payoff reach the right place. C1 and C2a are in beta with labelled costs, base reach, scope, conditional effects, mobile row tabs, one-tap pins and one-step Undo. The live beta still uses the Phase D deal. C2b, finite piles, rarity, richer artwork, map previews and the new feedback sequence remain planned.
 
 ### C1 · A consistent face for every campaign card
 
@@ -67,7 +67,7 @@ Dickson, QLD     49 reach including Packed hall     Undo
 - **Effect block** — Lead with the signed gain, then the liability and trigger. Example for Marathon rally — “+28 reach · −10 Unity · −2 stamina tomorrow” and “On success +10 Support”. Use the correct role label. Show risk changes in percentage points and total risk in the plan. Reserve the details panel for formulae, flavour and source art. No essential information should require hover.
 - **Footer** — One labelled Pin control per eligible spare, separate from the play area. For unavailable cards show the reason in place. Playing, pinned, carried, combo-ready and unaffordable states each have a word or symbol as well as colour. Keep rarity visually quieter than selection and affordability.
 
-### C2 · Plan without losing the map
+### C2a · Plan without losing the map
 
 Keep a sticky stamina readout beside the hand with ten base segments, a numeric remainder, extra stamina when earned, projected next turn and the cost of travel. A plan costing 11 with 10 available reads “1 short” and suggests a legal swap. Show current funds and PP separately. Keep End turn disabled until the trio is valid. Previewing never spends anything.
 
@@ -83,7 +83,7 @@ On desktop keep all available choices beside the map. On phones use three row ta
 
 ### C2b · Planned draw rule for both roles
 
-**Start with 3 Location, 2 Diary and 2 Crew cards.** Location is the Venue row. Its three choices always include the rival. Read each percentage independently at the start of the turn, after the previous dispatch and any event answer. Both tracks start at 50%. This proposal supersedes the Crew-only draw rule for future development. It does not change the current live deal.
+**Start with 3/2/2 — 3 Location, 2 Diary and 2 Crew cards.** Location is the Venue row. Its three choices always include the rival. Read each percentage independently at the start of the turn, after the previous dispatch and any event answer. Both tracks start at 50%. This proposal supersedes the Crew-only draw rule for future development. It does not change the current live deal.
 
 | Opening percentage | Diary slots from Candidate Support or Public Confidence | Crew slots from Campaign Unity or Party Unity |
 | --- | ---: | ---: |
@@ -160,7 +160,7 @@ The Coalition won all 15 Coalition surge trials as the player and none of the 15
 
 | Checkpoint | Work | Evidence needed before moving on |
 | --- | --- | --- |
-| B1 · Before Phase E tuning | Preserve seeds 0–4. Log one row per run with revision, party, scenario, policy, seed, start/end seats, gap to 76, home result, hung House and winner. Capture turns 1, 5, 10, 15 and 20. | Reproduce the table above. Replaying an order log gives identical totals. Expand to seeds 0–99 for 1,800 national campaigns. Report median and spread alongside means. |
+| B1 · Complete | Preserve seeds 0–4. Log one row per run with revision, party, scenario, policy, seed, start/end seats, gap to 76, home result, hung House and winner. Capture turns 1, 5, 10, 15 and 20. | Reproduce the table above. Replaying an order log gives identical totals. Expand to seeds 0–99 for 1,800 national campaigns. Report median and spread alongside means. |
 | B2 · Separate the starting map from campaign strength | Compare the empty forecast, a no-visit control with the same headlines, and both parties under matched strategies. Track marginal seats available within 1, 3 and 5 points. Test targeting, repeat visits and hold use before altering polls. | Report gains relative to each opening. Preserve the direction of the two asymmetric scenarios. If both sides cannot contend on the proposed competitive map, trial one baseline change at a time. |
 | B3 · Test the economy in both roles | Count turns high, actions legal, offered, chosen, skipped and blocked by cost or timing separately. Track PP wasted at cap, stamina, holds, promise defaults and Crew slots. Add low-Unity starts at 15, 16, 30 and 31. Test 74 and 75 for both tracks. | A legal plan remains possible. Investigate four consecutive low turns despite recovery. Aim for each track to change a real choice two to five times per run. Ask players which decision changed and why. |
 | B4 · Cards, traits and replayability | Run reach-first, risk-aware, organisation-first and adaptive policies. Add a beta local harness for all four seats with sitting members, then swap one trait at a time. Compare identical hands and seeds with and without each effect. | Flag a card chosen on over 80% of affordable offers across multiple strategies for review. Inspect repeated openings, ignored cards, comeback rates and late-game costs. Check that one trait never fires twice. |
