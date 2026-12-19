@@ -1,0 +1,12 @@
+.federalStops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;font:12px/1.4 system-ui,sans-serif;color:#173144;font-variant-numeric:tabular-nums}
+.federalStops .stop{border-left:4px solid #a5223c;background:#f9efed;padding:6px 9px;border-radius:4px;display:grid;gap:1px}
+.federalStops .COA{border-color:#245789;background:#ebf1f7}
+.federalStops .atHome{box-shadow:inset 0 0 0 1px #b57916}
+.federalStops .stop div{display:flex;gap:4px;justify-content:space-between;flex-wrap:wrap}
+.federalStops b{background:#ffdf97;color:#593606;border-radius:3px;padding:0 4px;font-size:11px}
+.federalStops em{font-style:normal;font-weight:bold;color:#206444}
+.federalStops .setback{color:#9b2437}
+.federalStops small{font-size:11px;color:#415764}
+.house .federalStops{margin:6px 12px}
+.house .campaignGuide{font-size:12px;line-height:1.5}
+@media(max-width:620px){.federalStops{grid-template-columns:1fr;gap:4px}.house .federalStops{margin:5px}.federalStops .stop{padding:4px 7px}}

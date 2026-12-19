@@ -1,3 +1,4 @@
+import {FederalStops} from './FederalStops'
 import {type Nominee} from './nominees'
 import {type Leader} from './calendar'
 import {useState,type CSSProperties} from 'react'
@@ -332,8 +333,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
   <div className="nationalHead">
    {national.headline&&<small>{national.headline.title} · Labor {pts(national.headline.points)} nationally{national.headline.focus?` (${pts(national.headline.bonus)} in ${national.headline.focus})`:''}</small>}
   </div>
-  {national.headline&&[national.headline.labor,national.headline.coalition].map(m=>
-   <small key={m.party} style={{display:'block'}}>{m.party==='ALP'?'Labor':'Coalition'} · {m.mode} in {m.seat} · {pts(m.effect)}{m.backfire?' (backfire)':''}</small>)}
+  {national.headline&&<FederalStops report={national.headline} home={seat}/>}
   <div className="natTppRow">
    <span>Estimated Labor TPP</span>
    <b>{national.tppFrom.toFixed(2)}% → {national.tppTo.toFixed(2)}%</b>

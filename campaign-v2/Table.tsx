@@ -125,8 +125,8 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const over=spent>stamina
  const federal=useMemo(()=>{
   if(!leader)return null
-  const {reports,swing}=nationalTrail(save.seed,i,d,window.ENGINE.count,scenario)
-  return {reports,result:house(d,window.ENGINE.count,seat,g.shift/100,swing,scenario)}
+  const {reports,swing,upcoming}=nationalTrail(save.seed,i,d,window.ENGINE.count,scenario)
+  return {reports,upcoming,result:house(d,window.ENGINE.count,seat,g.shift/100,swing,scenario)}
  },[scenario,leader,seat,g.shift,save.seed,i])
  const result=federal?.result
  const archivedResult=useMemo(()=>{

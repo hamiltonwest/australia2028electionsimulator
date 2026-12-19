@@ -54,5 +54,5 @@ export function nationalTrail(seed:number,turns:number,data:Prepared,count:Count
  if(!cache||cache.seed!==seed||cache.data!==data||cache.count!==count||cache.scenario!==scenario){
   cache=simulate(seed,data,count,scenario)
  }
- return {swing:cache.snapshots[turns],reports:cache.reports.slice(0,turns)}
+ return {swing:cache.snapshots[turns],upcoming:cache.reports[turns] as FederalReport|undefined,reports:cache.reports.slice(0,turns)}
 }

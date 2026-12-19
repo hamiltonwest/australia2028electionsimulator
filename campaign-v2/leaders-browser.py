@@ -45,6 +45,9 @@ with sync_playwright() as w:
    assert p.locator('.localRole').count()==1
    assert 'Turn '+str(turn+1)+'/20' in p.locator('.strip').inner_text()
    assert p.locator('[data-card]').count()==9
+   stops=p.locator(".house > .federalStops strong").all_text_contents()
+   assert len(stops)==2
+   assert "backfire risk" in p.locator(".house > .federalStops").inner_text()
    assert p.locator(".rivalNotice").is_visible()
    p.evaluate("""()=>{for(let row of document.querySelectorAll('.suit'))[...row.querySelectorAll('[data-card]')].sort((a,b)=>Number(a.querySelector('.coin').textContent)-Number(b.querySelector('.coin').textContent))[0].click()}""")
    assert not p.locator('.resolve button').is_disabled()
@@ -57,6 +60,7 @@ with sync_playwright() as w:
    assert p.locator('.headlineLead .sceneSvg').count()==1
    assert len(p.locator('.headlineLead .subhead').inner_text())>20
    assert p.locator('.nationalReport').count()==1
+   assert stops==p.locator('.nationalReport .federalStops strong').all_text_contents()
    assert p.locator('.natSeats > div').count()==3
    assert p.locator('.govProjection').count()==1
    if p.locator('.abilityCard').count():
@@ -110,6 +114,8 @@ with sync_playwright() as w:
     p.locator('[data-leader='+leader+']').click()
   assert len(pics) in (5,6)
   p.locator('.outcome').wait_for()
+  assert not p.locator('.house > .federalStops').count()
+  assert p.locator('.house details details .federalStops').count()==20
   assert 'House results' in p.locator('.house').inner_text()
   assert p.locator('.seatList tbody tr').count()==150
   assert '20' in p.locator('.house details details summary').text_content()
