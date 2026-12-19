@@ -51,6 +51,7 @@ export function classifyTurn(entry:TurnResult):Verdict{
 }
 
 export function comboSlots([v,d,c]:Pick3):[boolean,boolean,boolean]{
+ if(c.meeting)return [false,false,false]
  if(v.id==='rival'&&d.id==='forum'&&c.id==='volunteers')return [true,true,true]
  if(v.id==='platform'&&d.id==='commute')return [true,true,false]
  if(v.id==='hall'&&isForum(d))return [true,true,false]

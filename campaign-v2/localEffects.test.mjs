@@ -43,3 +43,56 @@ test('committed forum pledges survive replay and remain optional',()=>{
  }
  assert.fail('No forum')
 })
+import {assignCrew,localChoices} from './localDecisions.ts'
+import {treasury,commitDecision} from './politicalPower.ts'
+import {reply} from './cardRun.ts'
+test('decision constraints use the opening state and actual payment history',()=>{
+ const book=treasury('candidate'),low=attributes('local',20,50)
+ const options=(n,d)=>localChoices(book,low,n,4,d)
+ assert.equal(options(4,{tag:'media'}).every(c=>!c.reason),true)
+ assert.ok(options(4,{tag:'local'})[2].reason)
+ commitDecision(book,{id:'mediation',turn:4,office:'candidate',cost:25})
+ assert.equal(options(7)[1].reason,'Available turn 8')
+ assert.equal(options(8)[1].reason,'Needs 10 more PP')
+ book.balance=0
+ assert.equal(options(8)[0].reason,'')
+ assert.ok(options(20).every(c=>c.reason))
+})
+test('meeting removes Crew reach, discount and combos but preserves fatigue and the original cards',()=>{
+ const hand=deal(1,1,sites,sites[0],10)
+ hand[2][0]={...hand[2][0],next:-2,id:'volunteers',cost:2,reach:10}
+ const cards=assignCrew(hand,'meeting').map(row=>row[0])
+ assert.equal(cards[2].reach,0)
+ assert.equal(cards[2].next,-2)
+ assert.equal(hand[2][0].reach,10)
+ const {g}=play(begin(1,'anthony_albanese'),sites)
+ const a=assess(g,cards,[])
+ assert.equal(a.pair.boost,0)
+ assert.equal(a.trait.discount,0)
+})
+test('queue, replay and recover after consecutive high effort plays',()=>{
+ for(let seed=0;seed<150;seed++){
+  let save={...begin(seed,'anthony_albanese'),experiment:true}
+  for(let i=0;i<10;i++){
+   const state=play(save,sites)
+   if(state.pending){save=reply(save,sites,2);continue}
+   const low=state.g.tracks.unity<=30
+   const plans=combinations(assignCrew(state.current,low?'meeting':undefined))
+    .filter(p=>cost(p)<=state.stamina)
+   const effort=p=>Number(p[1].id==='rally')+Number(p[2].id==='blitz')
+   const cards=plans.sort((a,b)=>low?effort(a)-effort(b):effort(b)-effort(a))[0]
+   if(!low){
+    if(!i)assert.throws(()=>play(commit({...save,queued:'meeting'},cards),sites))
+    save=commit(save,cards)
+    continue
+   }
+   const next=commit({...save,queued:'meeting'},cards)
+   const result=play(next,sites)
+   assert.equal(result.pp.entries.filter(e=>e.decision==='meeting').length,1)
+   assert.ok(result.g.tracks.unity>state.g.tracks.unity)
+   assert.deepEqual(play(JSON.parse(JSON.stringify(next)),sites),result)
+   return
+  }
+ }
+ assert.fail('No recovery tested')
+})

@@ -1,6 +1,6 @@
 import {shuffled} from './trail.ts'
 
-export type Card={carried?:boolean,contested?:boolean,id:string,name:string,cost:number,next:number,text:string,tag:string,reach:number}
+export type Card={meeting?:boolean,carried?:boolean,contested?:boolean,id:string,name:string,cost:number,next:number,text:string,tag:string,reach:number}
 function card(id:string,name:string,cost:number,next:number,text:string,tag:string,reach:number):Card{
  return {id,name,cost,next,text,tag,reach}
 }
@@ -59,6 +59,7 @@ export type Pick3=[Card,Card,Card]
 export const isForum=(c:Card)=>c.id==='forum'||c.id==='listen'
 export const nextStamina=(cards:Card[])=>Math.max(7,Math.min(15,10+cards.reduce((n,c)=>n+c.next,0)))
 export function combo([v,d,c]:Pick3){
+ if(c.meeting)return {name:'',boost:0,discount:0}
  if(v.id==='rival'&&d.id==='forum'&&c.id==='volunteers')return {name:'Taking the fight to them',boost:12,discount:0}
  if(v.id==='platform'&&d.id==='commute')return {name:'Morning rush',boost:9,discount:1}
  if(v.id==='hall'&&isForum(d))return {name:'Packed hall',boost:9,discount:1}

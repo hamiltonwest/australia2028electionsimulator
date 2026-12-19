@@ -19,7 +19,7 @@ export function resolveEffects(before:Attributes,changes:Change[]){
 export type EffectReport=ReturnType<typeof resolveEffects>
 
 // Preview both branches without reading the risk roll. Only the played trio triggers.
-export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hearingEffect?:ReturnType<typeof hearing>){
+export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hearingEffect?:ReturnType<typeof hearing>,mediation=false){
  const [venue,diary,crew]=cards
  function branch(success:boolean){
   const changes:Change[]=[]
@@ -27,11 +27,13 @@ export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hea
    changes.push({source:card.id,name:card.name,unity,support})
   }
   if(diary.id==='rally')add(diary,-10,success?10:0)
-  if(diary.id==='prep'&&previous[2]?.id==='blitz')add(diary,10,0)
+  if(diary.id==='prep'&&!previous[2]?.meeting&&previous[2]?.id==='blitz')add(diary,10,0)
   if(hearingEffect?.support)changes.push({source:'hearing',name:hearingEffect.note,unity:0,support:hearingEffect.support})
   else if(diary.id==='listen'&&before.support<=30)add(diary,0,10)
-  if(crew.id==='blitz')add(crew,-10,0)
-  if(crew.id==='mentors'&&previous[2]?.id!=='mentors'&&
+  if(mediation)changes.push({source:'mediation',name:'Branch mediation',unity:20,support:-10})
+  if(crew.meeting)changes.push({source:'meeting',name:'Team meeting',unity:15,support:0})
+  else if(crew.id==='blitz')add(crew,-10,0)
+  if(!crew.meeting&&crew.id==='mentors'&&previous[2]?.id!=='mentors'&&
     (before.scope==='local'?atRival(venue)&&diary.tag!=='rest':!success))add(crew,10,0)
   return resolveEffects(before,changes)
  }

@@ -1,0 +1,10 @@
+.decisionDrawer{box-sizing:border-box;position:fixed;inset:0 0 0 auto;margin:0;width:min(390px,100vw);max-width:100%;height:100dvh;max-height:100dvh;padding:20px;background:#fffdf7;color:#173833;border:0;overflow:auto;line-height:1.4;text-align:left}
+.decisionDrawer::backdrop{background:#12273750}
+.decisionHead{display:flex;align-items:center;justify-content:space-between;font-size:19px}
+.decisionDrawer section{border-top:1px solid #bcc9c1;padding:16px 0}
+.decisionDrawer section button{display:block;margin-top:10px}
+.decisionDrawer section button:enabled,.strip button.decisionToggle{background:#164d46;color:#fff;border:1px solid #164d46}
+.decisionDrawer p{margin:6px 0;font-size:14px}
+@media(max-width:640px){.decisionDrawer{inset:auto 0 0;width:100%;height:auto;max-height:85dvh;border-radius:16px 16px 0 0;padding-bottom:max(16px,env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:no-preference){.decisionDrawer[open]{animation:enterDecision .16s ease-out}
+@keyframes enterDecision{from{opacity:.3;transform:translateY(10px)}}}

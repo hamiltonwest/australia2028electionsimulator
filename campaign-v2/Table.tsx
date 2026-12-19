@@ -1,3 +1,5 @@
+import {Decisions} from './Decisions'
+import {assignCrew,localChoices,type Action} from './localDecisions'
 import {hearing} from './campaignEffects'
 import {Preview,Summary} from './EffectSummary'
 import {Resources,trial} from './Resources'
@@ -82,7 +84,12 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const [focus,zoom]=useState(0)
  const [archive,setArchive]=useState<{turn:number,kind:'turn'|'press'}|null>(null)
  const [pledge,setPledge]=useState(false)
- const {g,due,pp,previous,current,stamina,promise,journal,pending,history}=play(save,sites)
+ const {g,due,pp,previous,current:rawHand,stamina,promise,journal,pending,history}=play(save,sites)
+ const current=rawHand?assignCrew(rawHand,save.queued):null
+ const choices=pp?localChoices(pp,g.tracks,g.orders.length+1,g.rivalPressure,current?.[1][selection[1]],current?.[0][selection[0]]?.name===briefing(g).target):[]
+ const queued=choices.find(c=>c.id===save.queued)
+ const queue=(queued?:Action)=>record({...save,queued})
+ const canRedraw=g.power-(queued?.cost??0)>=(pp?redrawPrice:1)
  const redrawCost=pp?redrawPrice:1
  const dates=calendar(save),leader=save.leader,nominee=save.nominee
  const i=g.orders.length,done=i===dates.length,last=i===dates.length-1
@@ -99,7 +106,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const all=picked.length===3?picked as Pick3:null
  const canPledge=!!pp&&!due&&i<18&&all?.[1].id==='forum'
  const followup=pp&&all?hearing(i+1,due,all[1],canPledge&&pledge):undefined
- const a=all?assess(g,all,previous):null
+ const a=all?assess(g,all,previous,save.queued):null
  const {plans,pace}=useHandMotion(dealNumber,leader&&a?.pair.name?all:null)
  const keep:Keep=pins.map((slot,k)=>{
   const c=current?.[k][slot]
@@ -112,7 +119,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  if(leader&&current&&picked.length){
   for(const p of combinations(current)){
    const pair=combo(p)
-   if(!pair.name||cost(p)-Number(leader==='anthony_albanese'&&p[2].id==='volunteers')>stamina)continue
+   if(!pair.name||cost(p)-Number(leader==='anthony_albanese'&&!p[2].meeting&&p[2].id==='volunteers')>stamina)continue
    const slots=comboSlots(p)
    p.forEach((c,k)=>{
     if(!slots[k]||!p.some((other,n)=>n!==k&&slots[n]&&picked.includes(other)))return
@@ -121,11 +128,11 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    })
   }
  }
- const price=(c:Card)=>c.cost-Number(leader==='anthony_albanese'&&c.id==='volunteers')
+ const price=(c:Card)=>c.cost-Number(leader==='anthony_albanese'&&!c.meeting&&c.id==='volunteers')
  const spent=a?.cost??picked.reduce((s,c)=>s+price(c),0)
  const over=spent>stamina
  const swaps=leader&&current&&all?compare(current,all,stamina,last,plan=>{
-  const t=assess(g,plan,previous)
+  const t=assess(g,plan,previous,save.queued)
   return {spent:t.cost,risk:100-t.odds,next:t.next,combo:t.pair.name,gain:t.swing(true),loss:t.swing(false),
    context:(t.covered?'Contested':'Unopposed')+(promise?(isForum(plan[1])?' · Hearing kept':' · Promise broken'):'')+' · Before events'}
  }):null
@@ -161,7 +168,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  }
  function redraw(){
   inspect(-1)
-  if(!current||save.redraw||g.power<redrawCost)return
+  if(!current||save.redraw||!canRedraw)return
   if(!leader){reset({...save,redraw:true});return}
   const retained=selection.map((j,k)=>j>=0&&!replaceable(current[k][j])?j:-1)
   if(retained[0]<0)locate(-1)
@@ -179,13 +186,14 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   setArchive(null);select([-1,-1,-1]);locate(-1);zoom(f=>f+1);record(s)
  }
  const summary=!a?'Choose one card from each row':over?'Over budget by '+(spent-stamina):[
-  a.scrutiny?'Low support · +8 risk':'',a.local.note,a.reaction,a.trait.note,a.pair.name?a.pair.name+' +'+a.pair.boost+' reach':'Mixed plan',a.pair.discount?'−1 cost':'',a.matched?'Issue bonus':'',a.repeat?'Repeat penalty':'',
-  a.covered?'Rival contested':'Rival unopposed',leader&&!last?'Next rival penalty '+(a.nextPressure?'−'+a.nextPressure:'0'):''
+  save.queued==='radio'?'Radio · +8 risk':'',a.scrutiny?'Low support · +8 risk':'',a.local.note,a.reaction,a.trait.note,a.pair.name?a.pair.name+' +'+a.pair.boost+' reach':'Mixed plan',a.pair.discount?'−1 cost':'',a.matched?'Issue bonus':'',a.repeat?'Repeat penalty':'',
+  a.covered?'Rival contested':'Rival unopposed',leader&&!last&&save.queued!=='radio'?'Next rival penalty '+(a.nextPressure?'−'+a.nextPressure:'0'):''
  ].filter(Boolean).join(' · ')
  return <div className={'tabletop'+(leader&&current?' liveBoard':'')}>
  <div className="strip">
  <button onClick={back}>‹ Cards</button>
  <b>{done?'Election night':dates[i]+' 2028 · Turn '+(i+1)+'/'+dates.length}</b>
+ {pp&&current&&<Decisions choices={choices} balance={pp.balance} queued={save.queued} queue={queue}/>}
  {pp?<Resources tracks={g.tracks} pp={pp} done={done}/>:<span>Power <b>{g.power}</b></span>}
  <span>{seat} · Labor <b>{alp.toFixed(2)}%</b> {done?'final':'estimate'}</span>
  </div>
@@ -206,7 +214,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  <div className={leader?"agenda localAgenda morning":"morning"}>
  <b>{briefing(g).headline} {leader&&('· +9 '+(briefing(g).issue?'media':'local'))}</b>
  {due>0&&<b>Hearing by turn {due} · Forum or Listening session</b>}
- <button className="redraw" disabled={save.redraw||g.power<redrawCost} onClick={redraw}>{save.redraw?'Redrawn':'Redraw '+(leader?redrawCount+' ':'')+'· '+redrawCost+(pp?' PP':' power')}</button></div>
+ <button className="redraw" disabled={save.redraw||!canRedraw} onClick={redraw}>{save.redraw?'Redrawn':'Redraw '+(leader?redrawCount+' ':'')+'· '+redrawCost+(pp?' PP':' power')}</button></div>
  {!leader&&<>  <div className="localEvents">
  {rival&&<div className="rivalNotice"><b>{rival.name} · Pressure −{g.rivalPressure}</b> {rival.hint}</div>}
  {promise&&<div className="due">{promise} · {all?(isForum(all[1])?'Hearing kept +0.09':'Promise broken −0.28'):'Choose a forum or listening session this turn.'}</div>}
@@ -240,9 +248,10 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  </div>})}</div>)}
  <div className={'resolve'+(over?' over':'')} aria-live="polite">
  <div>{leader&&!last&&<div className="pinCount">{held} kept · {9-held} new next turn</div>}<b>{summary}{swaps?.fix&&' · Try '+swaps.fix.name+' for '+swaps.fix.from}</b><div>{a&&!over?((a.odds<100?a.odds+'% for '+pts(a.swing(true))+' / risk '+pts(a.swing(false)):pts(a.swing(true)))+' pts before events'): 'Unused stamina expires each turn.'}</div>
+ {queued&&<div><strong>{queued.name} · {queued.cost} PP reserved</strong> {queued.reason||queued.detail} <button onClick={()=>queue()}>Undo</button></div>}
  {canPledge&&<label><input type="checkbox" checked={pledge} onChange={e=>setPledge(e.target.checked)}/> Promise a hearing by turn {i+3} · +10 Support if kept, −10 if missed</label>}
- {pp&&a&&all&&!over&&<Preview hearingEffect={followup} tracks={g.tracks} cards={all} previous={previous} risk={a.odds<100}/>}</div>
- <button disabled={!all||over} onClick={()=>{if(all&&!over)reset({...commit(save,all,held?keep:undefined,canPledge&&pledge),review:leader?'turn':undefined})}}>{last?'Count votes':'End turn'} →</button>
+ {pp&&a&&all&&!over&&<Preview mediation={save.queued==='mediation'} hearingEffect={followup} tracks={g.tracks} cards={all} previous={previous} risk={a.odds<100}/>}</div>
+ <button disabled={!all||over||!!queued?.reason} onClick={()=>{if(all&&!over&&!queued?.reason)reset({...commit(save,all,held?keep:undefined,canPledge&&pledge),review:leader?'turn':undefined})}}>{last?'Count votes':'End turn'} →</button>
  {swaps&&<Compare data={swaps} apply={choose}/>}
  </div></>}
  {done&&<div className="outcome"><small>{seat} · 29 April 2028</small><h1>{won?'Seat retained':'Seat lost'}</h1>

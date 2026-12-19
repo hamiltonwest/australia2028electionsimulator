@@ -23,6 +23,11 @@ with sync_playwright() as w:
     assert ('Candidate Support' if mode=='local' else 'Public Confidence') in page.locator('.resourceInfo').inner_text()
     page.keyboard.press('Escape')
     assert not page.locator('.resourceInfo').is_visible()
+    if mode=="local":
+     page.locator(".decisionToggle").click()
+     assert page.locator(".decisionDrawer[open] section").count()>=3
+     page.keyboard.press("Escape")
+     assert not page.locator(".decisionDrawer").is_visible()
    page.wait_for_function("document.querySelectorAll('.geo svg path').length>=150")
    page.evaluate("scrollTo(0,0)")
    page.wait_for_timeout(250)
