@@ -1,3 +1,4 @@
+import {CardFace} from './CardFace'
 import {Decisions} from './Decisions'
 import {localHand,localChoices,type Action} from './localDecisions'
 import {crewSlots} from './hand'
@@ -267,6 +268,8 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const pair=suggestions.get(c)
  return <div key={c.id} data-fresh={!c.carried&&(!save.redraw||replaceable(c))?true:undefined} className={'handSlot'+(pinned?' pinned':'')+(c.carried?' carried':'')+(pair?' linked':'')}>
  <button data-card={c.id} data-swap={swaps?.options.find(o=>o.id===c.id)?.changes} aria-pressed={selection[k]===j} onClick={()=>choose(k,j)}>
+ {pp?<> <CardFace card={c} row={k} slot={j} last={last} previous={previous} selected={selected} price={price(c)} seat={seat} turn={i+1}/>
+ {pair&&(!selected||all)&&<span className="linkHint">★ {all&&selected?'':'Possible · '}{pair.name} +{selected&&convert?'10 Support':pair.boost}{pair.discount?' / −1 cost':''}</span>}</>:<>
  <span className="edge"><span className="coin" aria-label={price(c)+' stamina'}>{price(c)}</span>
  <span>{atRival(c)?'⚑ Rival':c.tag}</span>
  {selection[k]===j&&<b>✓</b>}</span>
@@ -275,6 +278,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  {c.relief&&<b>Emergency −{c.relief} stamina</b>}
  <strong className="reach">{c.reach} reach{price(c)<c.cost?' · −1 cost':''}</strong>
  {c.next!==0&&!last&&<span className={c.next>0?'positive':'negative'}>{c.next>0?'+':''}{c.next} next turn</span>}
+  </>}
  </button>
  {leader&&(!last||c.carried)&&(reason||selected?
  <span className="pinState">{c.carried?'Kept · use now':selected?'Playing':reason}</span>:

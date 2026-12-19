@@ -1,3 +1,4 @@
+import {CardFace} from './CardFace'
 import {Decisions} from './Decisions'
 import {nationalChoices,blitzTargets,type Strategy} from './nationalDecisions'
 import {nationalHand} from './tour'
@@ -89,7 +90,9 @@ export function TourHand({pp,target,setTarget,tracks,previous,deal,heldStop,hold
   const title=k===0?c.text.split(' · ')[0]:c.name
   return <div key={c.id} data-fresh={!c.carried||undefined} className={'handSlot'+(pinned?' pinned':'')+(c.carried?' carried':'')}>
    <button data-card={c.id} data-swap={swaps?.options.find(o=>o.id===c.id)?.changes} aria-pressed={active} onClick={()=>play(k,j)}>
-    <span className="edge"><span className="coin">{c.cost}</span>{atRival(c)?'Rival':c.tag}{active&&<b>✓</b>}</span>
+    {pp?<CardFace card={c} row={k} slot={j} last={last} previous={previous} selected={active} price={c.cost} desk={desk} turn={turn}
+    seat={k===0?state(c.name):venue} travel={k===0&&state(c.name)!==state(tour.origin)&&(hand[2][picks[2]]?.id!=='drivers'||decision==='meeting')&&!(active&&decision==='cover'&&trip?.canCover)}/>:<>
+ <span className="edge"><span className="coin">{c.cost}</span>{atRival(c)?'Rival':c.tag}{active&&<b>✓</b>}</span>
     <b>{k===0?(j+1)+' · ':''}{c.name}</b>
     <span className="hint">{k===0?state(c.name)+' · '+title:k===1?(c.tag==='media'&&c.cost>=3&&funds(desk)>=4?'Ad blitz · 4 funds':c.cost<=2?'Drive · 1 fund':'Town hall · 2 funds'):c.meeting?c.text:c.id==='drivers'?'Free interstate travel':c.tag==='media'?'−8 risk points':c.text}</span>
     {c.relief&&<b>Emergency −{c.relief} stamina</b>}
@@ -97,7 +100,8 @@ export function TourHand({pp,target,setTarget,tracks,previous,deal,heldStop,hold
     {tracks&&k===1&&c.tag==='media'&&<span className="hint">Backfire · −10 Confidence</span>}
     <span className="reach">{c.reach} reach</span>
     {!!c.next&&!last&&<span className={c.next>0?'positive':'negative'}>{c.next>0?'+':''}{c.next} next</span>}
-   </button>
+    </>}
+ </button>
    {(!last||c.carried)&&(reason||active?<span className="pinState">{reason||'Playing'}</span>:
    <button className="holdButton" aria-label={(pinned?'Release ':'Keep ')+c.name} aria-pressed={pinned} onClick={()=>{
     if(k===0)holdStop(pinned?-1:j)

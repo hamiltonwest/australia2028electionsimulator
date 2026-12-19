@@ -38,12 +38,16 @@ export function nationalHand(raw:Hand,index:number,decision?:Strategy){
  return {hand,reason}
 }
 
+export function visitAction(d:Card,desk:Desk){
+ return d.tag==='media'&&d.cost>=3&&desk.funds+2>=4?2:d.cost<=2?0:1
+}
+
 export function itinerary(tour:Tour,poll:House,desk:Desk,cards:Pick3,decision?:Strategy){
  const [v,d,c]=cards
  const state=(name:string)=>poll.rows.find(r=>r.name===name)!.state
  let travel=Number(state(tour.origin)!==state(v.name)&&(c.id!=='drivers'||!!c.meeting))
  const pair=combo(cards)
- const action=d.tag==='media'&&d.cost>=3&&desk.funds+2>=4?2:d.cost<=2?0:1
+ const action=visitAction(d,desk)
  const reach=cards.reduce((n,x)=>n+x.reach,0)+pair.boost
  const scrutiny=tour.tracks&&tour.tracks.support<=30&&desk.recent.includes(v.name)&&d.id!=='listen'?8:0
  const risk=scrutiny+(atRival(v)||v.tag==='contest'?12:0)+(d.tag==='media'?6:0)-(c.tag==='media'?8:0)
