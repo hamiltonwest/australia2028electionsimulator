@@ -64,8 +64,8 @@ export function TourHand({tour,poll,desk,party,turn,route,venue,select,commit}:P
  <div className={'resolve'+(over?' over':'')} aria-live="polite">
  <div>
  {trip&&chosen?<><b>{chosen.mode} · {trip.reach} reach {trip.pair.name&&' · '+trip.pair.name+' +'+trip.pair.boost}</b>
- <div>{chosen.cost} funds · {pts(chosen.gain)} pts or {chosen.risk}% risk of {pts(-chosen.loss)}</div>
- <div>{trip.travel?'Interstate +1 stamina':'No travel cost'}{chosen.repeat?' · Repeat visit, half gain':''}</div></>:'Choose a venue, diary and crew'}
+ <div>Pitch {trip.pitch>=0?'+':''}{trip.pitch.toFixed(2)} · {chosen.cost} funds · {pts(chosen.gain)} pts or {chosen.risk}% risk of {pts(-chosen.loss)}</div>
+ <div>{trip.travel?'Travel costs 1':'Free travel'}{chosen.repeat?' · Repeat visit, half gain':''}</div></>:'Choose a venue, diary and crew'}
  {over&&<b> · Over by {spent-tour.stamina} stamina</b>}
  {!last&&<div className="pinCount">{held} kept · {9-held} fresh · {trip?.next??'—'} stamina next turn</div>}
  </div>

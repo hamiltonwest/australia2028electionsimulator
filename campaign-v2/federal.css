@@ -36,3 +36,4 @@
 @media(min-width:900px){.commandGrid{grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr)}}
 @media(max-width:1000px){.commandGrid{grid-template-columns:1fr}}
 @media(max-width:530px){.tourHand .suit [data-card]{font-size:12px;padding:5px}.tourHand .edge{letter-spacing:0;font-size:9px}.tourHand .hint{font-size:11px}.tourHand .resolve{font-size:11px;gap:5px}.tourHand .resolve button{padding:9px 6px}}
+.tourRecap{border-left:3px solid #af803a;padding:7px 10px;margin-top:10px;background:#f2ecdf;font-size:13px}

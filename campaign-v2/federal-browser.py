@@ -43,6 +43,7 @@ with sync_playwright() as w:
    assert p.locator('.resolve button').is_enabled()
    p.locator('.resolve button').click()
    p.locator('.bulletin[open]').wait_for()
+   assert 'stamina' in p.locator('.tourRecap').inner_text()
    assert p.locator('.bulletin').evaluate('e=>e.scrollWidth<=e.clientWidth')
    if turn==0: first=p.locator('.bulletinBody').inner_text()
    if turn==1:

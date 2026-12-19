@@ -61,7 +61,7 @@ export function Federal({back}:{back:()=>void}){
 
 function Command({save,record,warning,back}:{save:Leadership,record:(s:Leadership)=>void,warning:string,back:()=>void}){
  const {party,orders,scenario}=save
- const {result,reports,rival,issue,desk,polls,tour}=useMemo(()=>leadership(save,d,window.ENGINE.count),[save])
+ const {result,reports,rival,issue,desk,polls,tour,trips}=useMemo(()=>leadership(save,d,window.ENGINE.count),[save])
  const r=roles[party],turn=orders.length+1
  const ranked=useMemo(()=>[...result.rows].sort((a,b)=>a.margin-b.margin),[result])
  const [seat,target]=useState(()=>ranked.find(x=>x.winner===party||x.runner===party)!.name)
@@ -72,8 +72,9 @@ function Command({save,record,warning,back}:{save:Leadership,record:(s:Leadershi
  const [venue,chooseVenue]=useState<string>()
  function choose(name:string){chooseVenue(name);target(name);zoom(n=>n+1)}
  function select(name:string){
-  if(!tour?.hand[0].some(c=>c.name===name))redirect(name)
-  else if(!route||tour.hand[0].some(c=>c.name===name&&!c.carried&&c===tour.hand[0][tour.hand[0][2].carried?1:2]))redirect(undefined)
+  const stops=tour?.hand[0]
+  if(stops&&!stops.some(c=>c.name===name))redirect(name)
+  else if(stops&&stops[stops[2].carried?1:2].name===name)redirect(undefined)
   choose(name)
  }
  const row=ranked.find(x=>x.name===seat)!
@@ -85,7 +86,7 @@ function Command({save,record,warning,back}:{save:Leadership,record:(s:Leadershi
  <b>{r.party} · {seats} seats · {seats>=76?'Majority':'Need '+(76-seats)+' more'}</b></div>
  {warning&&<p role="alert">{warning}</p>}
  <HouseBoard result={result} reports={reports} done={!rival}/>
- {shown>0&&<Bulletin party={party} turn={shown} polls={polls} reports={reports} archived={!save.review}
+ {shown>0&&<Bulletin party={party} turn={shown} polls={polls} reports={reports} trips={trips} archived={!save.review}
   close={()=>save.review?record({...save,review:false}):review(0)}/>}
  {rival&&tour?<div className="commandGrid">
  <div className="brief">
@@ -119,8 +120,8 @@ function Command({save,record,warning,back}:{save:Leadership,record:(s:Leadershi
  </div>
 }
 
-type History=Pick<ReturnType<typeof leadership>,'reports'|'polls'>
-function Bulletin({party,turn,polls,reports,archived,close}:History&{party:Party,turn:number,archived:boolean,close:()=>void}){
+type History=Pick<ReturnType<typeof leadership>,'reports'|'polls'|'trips'>
+function Bulletin({party,turn,polls,reports,trips,archived,close}:History&{party:Party,turn:number,archived:boolean,close:()=>void}){
  const ref=useRef<HTMLDialogElement>(null)
  useEffect(()=>{ref.current?.showModal()},[])
  const before=polls[turn-1],after=polls[turn],report=reports[turn-1]
@@ -128,6 +129,7 @@ function Bulletin({party,turn,polls,reports,archived,close}:History&{party:Party
  const winner=report.points>0?'ALP':'COA'
  const partySeats=after.tally[party]??0
  const share=(n:number)=>(party==='ALP'?n:100-n).toFixed(2)+'%'
+ const trip=trips[turn-1]
  const player=party==='ALP'?report.labor:report.coalition
  const target=after.rows.find(x=>x.name===player.seat)!
  const sign=party==='ALP'?1:-1
@@ -144,6 +146,11 @@ function Bulletin({party,turn,polls,reports,archived,close}:History&{party:Party
  {partySeats>=76?'Majority':'Need '+(76-partySeats)+' more'}</div>
  <div><small>Two-party vote</small><strong>{share(before.tpp)} → {share(after.tpp)}</strong>
  {roles[party].party}</div></div>
+ {trip&&<div className="tourRecap">
+ <b>{trip.cards.map(c=>c.name).join(' · ')}</b>
+ <div>{trip.reach} reach{trip.pair.name&&' including '+trip.pair.name+' +'+trip.pair.boost} · {trip.spent} stamina{trip.travel?' including 1 for travel':''}</div>
+ <div>Pitch modifier {trip.pitch>=0?'+':''}{trip.pitch.toFixed(2)} {player.backfire?'(lost to backfire)':''}{turn<20?' · Next turn '+trip.next+' stamina':''}</div>
+ </div>}
  <p>National pitch · Labor {report.labor.pitch.toFixed(2)} / Coalition {report.coalition.pitch.toFixed(2)}</p>
  <FederalStops report={report} home={after.local.name}/>
  <p><b>{target.name}</b> · {target.winner} leads {target.runner} by {target.margin.toFixed(2)} points after preferences.</p>
