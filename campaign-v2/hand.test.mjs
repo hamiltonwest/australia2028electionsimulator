@@ -25,3 +25,32 @@ test('all sampled hands retain the rival, three legal plays and an affordable pr
   }
  }
 })
+import {begin,play,commit,reply} from './cardRun.ts'
+test('stamina, redraw, event and promise are replayable through election day',()=>{
+ for(let seed=0;seed<50;seed++){
+  let save=begin(seed),expected=10
+  for(let i=0;i<10;i++){
+   const first=play(save,sites)
+   assert.equal(first.stamina,expected)
+   save.redraw=i===3
+   const run=play(save,sites)
+   if(save.redraw)assert.equal(run.g.power,first.g.power-1)
+   const picks=combinations(run.current)
+   const invalid=picks.find(p=>cost(p)>run.stamina)
+   if(invalid)assert.throws(()=>play(commit(save,invalid),sites),/Over budget/)
+   const choice=picks.find(p=>cost(p)<=run.stamina&&(!run.promise||isForum(p[1])))
+   expected=nextStamina(choice)
+   save=commit(save,choice)
+   const next=play(save,sites)
+   assert.deepEqual(next,play(JSON.parse(JSON.stringify(save)),sites))
+   if(next.pending){
+    assert.equal(next.current,null)
+    save=reply(save,sites,0)
+    assert.throws(()=>reply(save,sites,1))
+   }
+  }
+  const end=play(save,sites)
+  assert.equal(end.current,null)
+  assert.ok(end.journal.some(l=>l.includes('Forum delivered')))
+ }
+})

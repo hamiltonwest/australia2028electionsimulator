@@ -29,7 +29,6 @@ function offer(id:Id,seed:number,turn:number){
 }
 export function replay(save:Save,venues:readonly string[]){
  if(save.version!==2||!Number.isInteger(save.seed)||save.seed<0||save.seed>4294967295||!Array.isArray(save.orders)||save.orders.length>10)throw Error('Unrecognised save')
- const events=schedule(save.seed)
  let g=initial(save.seed)
  let pending:ReturnType<typeof offer>|undefined
  let promise=''
@@ -37,28 +36,7 @@ export function replay(save:Save,venues:readonly string[]){
  for(const p of save.orders){
   if(pending||!venues.includes(p.venue))throw Error('Invalid campaign order')
   g=advance(g,p)
-  const turn=g.orders.length
-  if(promise){
-   const kept=p.action===0, effect=kept?9:-28
-   g.shift+=effect
-   journal.push(dates[turn-1]+' · '+promise+' · '+(kept?'Forum delivered':'Broken commitment')+' · '+pts(effect)+' pts')
-   promise=''
-  }
-  const id=events.get(turn)
-  if(!id){
-   if(p.reply)throw Error('Unexpected reply')
-   continue
-  }
-  const card=offer(id,save.seed,turn)
-  if(!p.reply){pending=card;continue}
-  const {option,id:chosen}=p.reply
-  if(chosen!==id||!Number.isInteger(option)||!card.options[option])throw Error('Invalid reply')
-  const success=roll(save.seed,'press',turn)*100<card.odds
-  const effect=[0,success?22:-21,-7][option]
-  g.shift+=effect
-  if(option===0)promise=card.title
-  if(option===2)g.power+=2
-  journal.push(dates[turn-1]+' · '+card.title+' · '+card.options[option].label+' · '+pts(effect)+' pts'+[' · Forum due next turn',success?' · Strong coverage':' · Backlash',' · +2 power'][option])
+  ;({promise,pending}=afterTurn(g,p,promise,journal))
  }
  return {g,pending,promise,journal}
 }
@@ -68,4 +46,30 @@ export function answer(save:Save,venues:readonly string[],option:number):Save{
  const orders=save.orders.slice()
  orders[orders.length-1]={...orders.at(-1)!,reply:{id:pending.id,option}}
  return {...save,orders}
+}
+
+export function afterTurn(g:ReturnType<typeof initial>,p:Order,promise:string,journal:string[]){
+  const turn=g.orders.length
+  if(promise){
+   const kept=p.action===0, effect=kept?9:-28
+   g.shift+=effect
+   journal.push(dates[turn-1]+' · '+promise+' · '+(kept?'Forum delivered':'Broken commitment')+' · '+pts(effect)+' pts')
+   promise=''
+  }
+  const id=schedule(g.seed).get(turn)
+  if(!id){
+   if(p.reply)throw Error('Unexpected reply')
+   return {promise,pending:undefined}
+  }
+  const card=offer(id,g.seed,turn)
+  if(!p.reply){return {promise,pending:card}}
+  const {option,id:chosen}=p.reply
+  if(chosen!==id||!Number.isInteger(option)||!card.options[option])throw Error('Invalid reply')
+  const success=roll(g.seed,'press',turn)*100<card.odds
+  const effect=[0,success?22:-21,-7][option]
+  g.shift+=effect
+  if(option===0)promise=card.title
+  if(option===2)g.power+=2
+  journal.push(dates[turn-1]+' · '+card.title+' · '+card.options[option].label+' · '+pts(effect)+' pts'+[' · Forum due next turn',success?' · Strong coverage':' · Backlash',' · +2 power'][option])
+  return {promise,pending:undefined}
 }
