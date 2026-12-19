@@ -83,6 +83,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
  const [archive,review]=useState(0)
  const shown=save.review?orders.length:archive
  const [route,redirect]=useState<string>()
+ const [spread,setSpread]=useState<string>()
  const [venue,chooseVenue]=useState<string>()
  const [heldStop,holdStop]=useState(-1)
  const [undo,remember]=useState<{route?:string,venue?:string,pin:number}>()
@@ -125,8 +126,8 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
  <div className="brief">
  <div className="agenda"><b>{issue.title} · {issue.focus||'Nationwide'}</b>
  <span>Rival · {rival.mode} in {rival.seat}</span></div>
- <TourHand tracks={pp?tracks:undefined} previous={trips.at(-1)?.cards??[]} deal={deal} key={turn} tour={tour} poll={result} desk={desk} turn={turn} party={party} route={route} venue={venue} select={choose} heldStop={heldStop} holdStop={n=>{remember(undefined);holdStop(n)}}
-  commit={order=>{remember(undefined);holdStop(-1);chooseVenue(undefined);redirect(undefined);record({...save,orders:[...orders,order],review:true})}}/>
+ <TourHand pp={pp} target={spread} setTarget={setSpread} tracks={pp?tracks:undefined} previous={trips.at(-1)?.cards??[]} deal={deal} key={turn} tour={tour} poll={result} desk={desk} turn={turn} party={party} route={route} venue={venue} select={choose} heldStop={heldStop} holdStop={n=>{remember(undefined);holdStop(n)}}
+  commit={order=>{setSpread(undefined);remember(undefined);holdStop(-1);chooseVenue(undefined);redirect(undefined);record({...save,orders:[...orders,order],review:true})}}/>
  </div>
  <div className="strategy">
  <div className="mapColumn">
@@ -139,7 +140,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
  </div>
  <Atlas targeting sites={stops.map(c=>c.name)} origin={tour.origin} selected={venue} prior={polls[orders.length-1]} seat={seat} projection={result} focus={focus} choose={inspect} booth={-1} onPin={()=>{}}/>
  <div className="inspection">
- <div><b>{seat} · {row.winner} +{row.margin.toFixed(2)} vs {row.runner}</b>
+ <div><b>{seat} · {row.region} · {row.winner} +{row.margin.toFixed(2)} vs {row.runner}</b>
  <div>{replace?'Replaces '+replace.name:'Venue '+(assigned+1)} · {result.rows.find(x=>x.name===tour.origin)?.state===row.state?'Same state':'Travel +1 unless drivers'}{desk.recent.includes(seat)?' · Repeat visit':''}</div></div>
  <button disabled={venue===seat} onClick={()=>choose(seat)}>{venue===seat?'Playing':release?'Release pin & use':'Use this stop'}</button>
  {undo&&<button onClick={restore}>Undo</button>}</div>
@@ -229,7 +230,8 @@ function Bulletin({effects,resumed,party,turn,polls,reports,trips,archived,close
  <div className={'riskLine '+(step<6?'waiting':player.backfire?'failed':'passed')}>
  {player.backfire?'Backfire':'Visit successful'} · {player.risk}% risk · {pts(player.effect)} {roles[party].party} primary in {player.seat}</div>
  {step>=6&&<Summary report={effects[turn-1]} animate={!!factor}/>}
- <SwingMap before={before} after={after} flips={flips} party={party} focus={player.seat} revealed={step>=7}/>
+ {step>=6&&player.decision&&<p><b>{player.decision} · {player.ppCost} PP</b>{player.spread&&' · 1 extra fund · '+player.spread.seat+' '+pts(player.spread.effect)+' primary pts'}</p>}
+ <SwingMap extra={player.spread?.seat} before={before} after={after} flips={flips} party={party} focus={player.seat} revealed={step>=7}/>
  <p>National pitch · Labor {report.labor.pitch.toFixed(2)} / Coalition {report.coalition.pitch.toFixed(2)}</p>
  <FederalStops report={report} home={after.local.name}/>
  <p><b>{target.name}</b> · {target.winner} leads {target.runner} by {target.margin.toFixed(2)} points after preferences.</p>

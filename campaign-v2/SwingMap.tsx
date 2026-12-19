@@ -9,19 +9,20 @@ const shapes:Record<string,{x:number,y:number,d:string}>=geography
 const colours:Record<string,string>={ALP:'#b13748',COA:'#275784',GRN:'#287659',IND:'#926524'}
 const fill=(code:string)=>colours[code]??'#706382'
 
-type Props={before:House,after:House,flips:SeatFlip[],party:Party,focus:string,revealed:boolean}
-export const SwingMap=memo(function SwingMap({before,after,flips,party,focus,revealed}:Props){
+type Props={extra?:string,before:House,after:House,flips:SeatFlip[],party:Party,focus:string,revealed:boolean}
+export const SwingMap=memo(function SwingMap({extra,before,after,flips,party,focus,revealed}:Props){
  const [selected,select]=useState(focus)
  const gains=flips.filter(f=>f.to===party).length
  const losses=flips.filter(f=>f.from===party).length
  const row=after.rows.find(r=>r.name===selected)!
  const old=before.rows.find(r=>r.name===selected)!
  const marker=shapes[selected]
- const names=[focus,...flips.filter(f=>f.name!==focus).map(f=>f.name)]
+ const names=[...new Set([focus,...(extra?[extra]:[]),...flips.map(f=>f.name)])]
  return <div className="swingMap">
   <svg viewBox="0 0 400 365" role="img" aria-label="Projected winners across 150 divisions. Circles mark changes of control.">
    {(revealed?after:before).rows.map(r=><path key={r.name} d={shapes[r.name].d} fill={fill(r.winner)}/>)}
    {revealed&&flips.map(f=><circle key={f.name} className="flipDot" cx={shapes[f.name].x} cy={shapes[f.name].y} r="7" fill={fill(f.to)}/>)}
+   {extra&&revealed&&<circle cx={shapes[extra].x} cy={shapes[extra].y} r="9" stroke="white" strokeWidth="3" fill="none"/>}
    <circle className="focusRing" cx={marker.x} cy={marker.y} r="12"/>
   </svg>
   <div className="swingDetails">
