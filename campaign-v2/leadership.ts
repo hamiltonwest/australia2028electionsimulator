@@ -1,3 +1,4 @@
+import {treasury,openTurn} from './politicalPower.ts'
 import {previewEffects,type EffectReport} from './campaignEffects.ts'
 import {attributes} from './attributes.ts'
 import {drawTour,readTour,type TourPlay,type Trip} from './tour.ts'
@@ -61,6 +62,7 @@ export function leadership(save:Leadership,data:Prepared,count:Counter){
  const polls=[forecast()],reports=[]
  let desk=openingDesk(),opponent=openingDesk()
  let previous:Card[]=[],carry:Carry=[]
+ const pp=save.experiment?treasury(party):undefined
  let tracks=attributes('national')
  const effects:EffectReport[]=[]
  const trips:(Trip|undefined)[]=[]
@@ -87,6 +89,7 @@ export function leadership(save:Leadership,data:Prepared,count:Counter){
    }
    previous=trip.cards
   }
+  if(pp&&turn<20)openTurn(pp,turn+1,tracks)
   desk=player.next
   opponent=ai.next
   const {title,focus}=agenda[i]
@@ -96,5 +99,5 @@ export function leadership(save:Leadership,data:Prepared,count:Counter){
  const result=polls[orders.length]
  const rival=orders.length<20?plan(seed,orders.length+1,other,opponent,result.rows,result.majority):null
  const tour=rival?drawTour(seed,orders.length,result,party,rival.seat,previous,carry):null
- return {tracks,effects,result,polls,reports,desk,rival,tour,trips,issue:agenda[orders.length]}
+ return {pp,tracks,effects,result,polls,reports,desk,rival,tour,trips,issue:agenda[orders.length]}
 }

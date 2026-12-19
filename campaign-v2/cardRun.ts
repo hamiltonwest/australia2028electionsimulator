@@ -1,3 +1,4 @@
+import {treasury,openTurn,spendRedraw} from './politicalPower.ts'
 import {previewEffects,type EffectReport} from './campaignEffects.ts'
 import {attributes} from './attributes.ts'
 import {adaptedTraits,style} from './vault.ts'
@@ -46,15 +47,22 @@ export function play(save:CardSave,sites:readonly string[]){
  if(save.nominee!==undefined&&(!save.leader||!Object.hasOwn(nominees,save.nominee)))throw Error('Unknown nominee')
  const dates=calendar(save)
  if((save.revision!==undefined&&save.revision!==1)||save.version!==3||!Number.isInteger(seed)||seed<0||seed>4294967295||!Array.isArray(orders)||orders.length>dates.length||typeof save.redraw!=='boolean')throw Error('Invalid save')
+ const pp=save.experiment?treasury('candidate'):undefined
  const g={...initial(seed),tracks:attributes('local'),sites:save.leader?sites:undefined,rivalPressure:0,diaryTags:[] as string[],nominee:save.nominee,leader:save.leader,revision:save.revision},journal:string[]=[]
+ if(pp)g.power=pp.balance
  let promise='',pending:ReturnType<typeof afterTurn>['pending']
  let carry:Carry=[]
  let previous:Card[]=[],stamina=10
  function hand(redraw:boolean){
   if(typeof redraw!=='boolean'||pending||g.orders.length>=dates.length)throw Error('Hand unavailable')
   if(redraw){
+   if(pp){
+    spendRedraw(pp,g.orders.length+1)
+    g.power=pp.balance
+   }else{
    if(g.power<1)throw Error('No political power')
    g.power--
+   }
   }
   return deal(seed,g.orders.length,sites,briefing(g).target,stamina,previous,!!promise,Number(redraw),dates.length,carry,save.leader==='anthony_albanese')
  }
@@ -83,18 +91,22 @@ export function play(save:CardSave,sites:readonly string[]){
   g.shift+=delta
   g.log.push([dates[i],v.name,d.name,c.name,a.pair.name,a.local.note,a.trait.note,a.reaction,a.covered?'Rival contested':'Rival unopposed',
    a.odds<100?(success?'Risk paid off':'Backfire'):'',pts(delta)+' pts',a.cost+'/'+stamina+' stamina'].filter(Boolean).join(' · '))
-  const outcome=afterTurn(g,plan,promise,journal,dates)
+  const outcome=afterTurn(g,plan,promise,journal,dates,pp)
   promise=outcome.promise
   pending=outcome.pending
   const effects=save.experiment?previewEffects(g.tracks,cards,previous)[success?'success':'backfire']:undefined
   if(effects)g.tracks=effects.after
   history.push({effects,cards,assessment,success,delta,start,finish:g.shift-(outcome.response?.effect??0),response:outcome.response,stamina,date:dates[i],commitment})
+  if(pp&&!pending&&i+1<dates.length){
+   openTurn(pp,i+2,g.tracks)
+   g.power=pp.balance
+  }
   previous=cards
   stamina=a.next
  }
  if((pending||orders.length===dates.length)&&save.redraw)throw Error('Invalid redraw')
  const current=pending||orders.length===dates.length?null:hand(save.redraw)
- return {g,stamina,previous,journal,pending,promise,current,history}
+ return {g,pp,stamina,previous,journal,pending,promise,current,history}
 }
 export function commit(save:CardSave,cards:Pick3,keep?:Keep):CardSave{
  return {...save,orders:[...save.orders,{...(keep?{keep}:{}),redraw:save.redraw,ids:cards.map(c=>c.id)}],redraw:false}

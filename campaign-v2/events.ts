@@ -1,3 +1,4 @@
+import {pressReward,rewardPress,type Treasury} from './politicalPower.ts'
 import questions from './questions.json' with {type:'json'}
 import {advance,initial,pts,roll,shuffled} from './trail.ts'
 import {dates,type Plan} from './game.ts'
@@ -25,10 +26,10 @@ function schedule(seed:number,long:boolean){
  if(roll(seed,'timing',2)<.5)times.push(9)
  return new Map(times.map((turn,i)=>[turn,deck[i]]))
 }
-function offer(id:Id,seed:number,turn:number){
+function offer(id:Id,seed:number,turn:number,reward=2){
  const odds=60+Math.floor(roll(seed,'press-odds',turn)*11)-5
  return {id,...questions[id],odds,options:replies[id].map((label,i)=>({label,
-  benefit:['Gain 0.09 points if you deliver','Reach the whole electorate','Gain 2 political power'][i],
+  benefit:['Gain 0.09 points if you deliver','Reach the whole electorate','Gain '+reward+' political power'][i],
   cost:['Hold a forum next turn. Breaking your word costs 0.28 points.',odds+'% chance of success. A poor answer loses support.','Give the rival tonight’s headline.'][i]}))}
 }
 export function replay(save:Save,venues:readonly string[]){
@@ -52,7 +53,7 @@ export function answer(save:Save,venues:readonly string[],option:number):Save{
  return {...save,orders}
 }
 
-export function afterTurn(g:ReturnType<typeof initial>,p:Order,promise:string,journal:string[],timeline=dates){
+export function afterTurn(g:ReturnType<typeof initial>,p:Order,promise:string,journal:string[],timeline=dates,pp?:Treasury){
   const turn=g.orders.length
   if(promise){
    const kept=p.action===0, effect=kept?9:-28
@@ -65,7 +66,7 @@ export function afterTurn(g:ReturnType<typeof initial>,p:Order,promise:string,jo
    if(p.reply)throw Error('Unexpected reply')
    return {promise,pending:undefined}
   }
-  const card=offer(id,g.seed,turn)
+  const card=offer(id,g.seed,turn,pp?Math.min(pressReward,100-pp.balance):2)
   if(!p.reply){return {promise,pending:card}}
   const {option,id:chosen}=p.reply
   if(chosen!==id||!Number.isInteger(option)||!card.options[option])throw Error('Invalid reply')
@@ -73,7 +74,8 @@ export function afterTurn(g:ReturnType<typeof initial>,p:Order,promise:string,jo
   const effect=[0,success?22:-21,-7][option]
   g.shift+=effect
   if(option===0)promise=card.title
-  if(option===2)g.power+=2
-  journal.push(timeline[turn-1]+' · '+card.title+' · '+card.options[option].label+' · '+pts(effect)+' pts'+[' · Forum due next turn',success?' · Strong coverage':' · Backlash',' · +2 power'][option])
-  return {promise,pending:undefined,response:{card,option,effect,power:option===2?2:0,success:option===1?success:null}}
+  const power=option===2?(pp?rewardPress(pp,turn):2):0
+  g.power+=power
+  journal.push(timeline[turn-1]+' · '+card.title+' · '+card.options[option].label+' · '+pts(effect)+' pts'+[' · Forum due next turn',success?' · Strong coverage':' · Backlash',' · +'+power+' power'][option])
+  return {promise,pending:undefined,response:{card,option,effect,power,success:option===1?success:null}}
 }

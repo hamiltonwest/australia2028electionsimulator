@@ -79,6 +79,7 @@ test('national card effects replay once without altering the House count',()=>{
    save.orders.push({seat:cards[0].name,action:itinerary(tour,result,desk,cards).action,play:{ids:cards.map(c=>c.id)}})
   }
   const trial={...save,experiment:true},b=play(trial)
+  assert.equal(b.pp.balance,party==="ALP"?73:70)
   assert.deepEqual(b.result,play(save).result)
   assert.deepEqual(b.effects[1].before,b.effects[0].after)
   assert.deepEqual(b.tracks,b.effects[2].after)
