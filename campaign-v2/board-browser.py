@@ -24,6 +24,10 @@ with sync_playwright() as w:
     page.keyboard.press('Escape')
     assert not page.locator('.resourceInfo').is_visible()
     if mode=="local":
+     if width<980:
+      page.locator('.rowPicker button').last.click()
+      assert page.locator('.suit:visible').count()==1 and page.locator('.s2').is_visible()
+      page.locator('.rowPicker button').first.click()
      page.locator(".decisionToggle").click()
      assert page.locator(".decisionDrawer[open] section").count()>=3
      page.keyboard.press("Escape")

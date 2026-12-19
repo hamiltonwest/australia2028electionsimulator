@@ -4,6 +4,8 @@
 
 Campaign beta at `/campaign-build/?effects=1`. Start a 20-turn campaign and select the Unity, Support or PP counter for details. Playtest runs have separate local and national save slots. Playtest wins do not award collection unlocks. The standard address keeps existing rules. To check both layouts, run `python3 board-browser.py 4917` and repeat with `--effects` against the repository served on port 4917.
 
+Each production build stamps a release ID in the HTML. Beta runs resume only within that release. Classic campaign data and collection unlocks stay separate. Test a simulated update with `python3 beta-browser.py 4917`. The local beta includes Unity-based Crew limits, the Decisions drawer, return hearings and compact phone controls.
+
 Separate preview at /campaign-build/index.html. Serve the repository root over HTTP.
 Rebuild from campaign-v2 with Node 22.18+ and npm ci followed by npm run build.
 Commit the campaign-build output alongside the source for static hosting.

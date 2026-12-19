@@ -139,3 +139,12 @@ test('organisers reserve a valid booth through redraw and cannot target a held s
   }
  }
 })
+test('mobilisation prevents pressure growth without removing existing pressure',()=>{
+ const {g,current}=play({...begin(6,'anthony_albanese'),experiment:true},sites)
+ const cards=current.map(row=>row[1])
+ cards[1]={...cards[1],tag:'local'}
+ cards[2]={...cards[2],id:'blitz'}
+ g.rivalPressure=4
+ assert.equal(assess(g,cards,[]).nextPressure,4)
+ assert.equal(assess(g,assignCrew(current,'meeting').map(row=>row[1]),[]).nextPressure,8)
+})

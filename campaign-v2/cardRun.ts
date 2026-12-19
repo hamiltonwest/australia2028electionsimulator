@@ -31,7 +31,8 @@ export function assess(g:Run&{tracks?:ReturnType<typeof attributes>,experiment?:
  const power=local.reach+adjustment+trait.reach+v.reach+d.reach+c.reach+pair.boost+(matched?9:0)-(repeat?9:0)
  const riskCost=g.revision?46:31
  const rivalPressure=g.leader?g.rivalPressure??0:0
- const nextPressure=g.leader&&!covered?Math.min(12,rivalPressure+4):0
+ const mobilised=g.experiment&&c.id==='blitz'&&!c.meeting
+ const nextPressure=g.leader&&!covered?(mobilised?rivalPressure:Math.min(12,rivalPressure+4)):0
  const pressure=rivalPressure+(covered?32:40)+(g.revision?2:0)+(g.nominee?1:0)
  const early=g.orders.length>=(g.leader?16:8)
  const swing=(success:boolean)=>Math.round((power-pressure-(success?0:riskCost))*(early?.6:1)*(g.leader?.6:1))
@@ -63,8 +64,8 @@ export function play(save:CardSave,sites:readonly string[]){
     spendRedraw(pp,g.orders.length+1)
     g.power=pp.balance
    }else{
-   if(g.power<1)throw Error('No political power')
-   g.power--
+    if(g.power<1)throw Error('No political power')
+    g.power--
    }
   }
   const drawn=deal(seed,g.orders.length,sites,briefing(g).target,stamina,previous,!!promise||due===g.orders.length+1,Number(redraw),dates.length,carry,save.leader==='anthony_albanese',!!pp&&g.tracks.support<=30,pp?g.tracks.unity:50)

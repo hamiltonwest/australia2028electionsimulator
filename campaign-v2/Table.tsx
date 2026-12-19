@@ -50,6 +50,14 @@ function load(scenario:Scenario,seat:SeatName,leader?:Leader,nominee?:Nominee):C
   return save
  }catch{return null}
 }
+const abilityHints:Record<string,string>={
+ forum:'Keep a hearing or promise a return.',
+ rally:'−10 Unity. +10 Support on success.',
+ listen:'Keep a hearing or recover 10 low Support.',
+ prep:'After mobilisation, restore 10 Unity.',
+ mentors:'Contest the rival for +10 Unity. No repeats.',
+ blitz:'−10 Unity. Prevent new rival pressure.'
+}
 const marks=['M12 22S4 13 4 9a8 8 0 1116 0c0 4-8 13-8 13ZM15 9a3 3 0 11-6 0 3 3 0 016 0Z','M4 5H20V21H4ZM4 10H20M8 2V7M16 2V7M8 14H16M8 17H13','M14 8a4 4 0 11-8 0 4 4 0 018 0ZM2 21a8 8 0 0116 0M17 4q6 4 0 8M18 14q4 2 4 7']
 export function Table({initial,back}:{initial:string,back:()=>void}){
  const [scenario,setScenario]=useState<Scenario>('tight')
@@ -84,6 +92,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const [booth,locate]=useState(-1)
  const [focus,zoom]=useState(0)
  const [archive,setArchive]=useState<{turn:number,kind:'turn'|'press'}|null>(null)
+ const [rowView,showRow]=useState(-1)
  const [pledge,setPledge]=useState(false)
  const {g,due,pp,previous,current:rawHand,stamina,promise,journal,pending,history}=play(save,sites)
  const current=rawHand?assignCrew(rawHand,save.queued):null
@@ -106,7 +115,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   record({...save,review:undefined})
  }
  const rival=leader&&current?tactic(g):null
- const picked=selection.map((x,k)=>current?.[k][x]).filter(Boolean) as Card[]
+ const picked=(selected??[]).filter(Boolean) as Card[]
  const all=picked.length===3?picked as Pick3:null
  const canPledge=!!pp&&!due&&i<18&&all?.[1].id==='forum'
  const followup=pp&&all?hearing(i+1,due,all[1],canPledge&&pledge):undefined
@@ -186,6 +195,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   record({...save,redraw:true})
  }
  function reset(s:CardSave){
+  showRow(-1)
   setPledge(false)
   inspect(-1)
   if(s.leader&&!s.orders.length)reveal()
@@ -227,6 +237,11 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  {promise&&<div className="due">{promise} · {all?(isForum(all[1])?'Hearing kept +0.09':'Promise broken −0.28'):'Choose a forum or listening session this turn.'}</div>}
  </div>
 </>}
+ {pp&&<div className="rowPicker" data-row={rowView} role="group" aria-label="Show cards">
+  {['All','Venue','Diary','Crew'].map((name,n)=><button key={name} aria-pressed={rowView===n-1} onClick={()=>showRow(n-1)}>
+   {name}{n===3?' '+current[2].length:''}{n>0&&selection[n-1]>=0?' ✓':''}
+  </button>)}
+ </div>}
  {current.map((row,k)=><div key={k} className={'suit s'+k}>
  {k===2&&row.length<3&&<div className="crewLimit">Unity {g.tracks.unity}% · {row.length}/3 Crew{!last&&<div>Use Decisions to recover</div>}</div>}
  <div className="suitname"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d={marks[k]}/></svg><small>{['Venue','Diary','Crew'][k]}</small></div>
@@ -239,7 +254,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  <span className="edge"><span className="coin" aria-label={price(c)+' stamina'}>{price(c)}</span>
  <span>{atRival(c)?'⚑ Rival':c.tag}</span>
  {selection[k]===j&&<b>✓</b>}</span>
- <b>{k===0?(j+1)+' · ':''}{c.name}</b><span className="hint">{c.text}</span>
+ <b>{k===0?(j+1)+' · ':''}{c.name}</b><span className="hint">{pp&&!c.meeting&&!(c.id==='forum'&&i>=18)?abilityHints[c.id]??c.text:c.text}</span>
  {pair&&(!selected||all)&&<span className="linkHint">★ {all&&selected?'':'Possible · '}{pair.name} +{pair.boost}{pair.discount?' / −1 cost':''}</span>}
  {c.relief&&<b>Emergency −{c.relief} stamina</b>}
  <strong className="reach">{c.reach} reach{price(c)<c.cost?' · −1 cost':''}</strong>

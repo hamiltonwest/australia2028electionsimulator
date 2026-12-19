@@ -1,6 +1,6 @@
 # Campaign V2 roadmap
 
-**Next up · Phase B, UI-4.2** — Add compact hand controls. Phase A is available via `?effects=1` in the campaign build. The current build includes campaign stages through 4.1 and the first board and dispatch overhaul through UI-4c.
+**Next up · Phase C, E3 and D3** — Adapt cards and decisions for both national leaders and their AI opponents. Phases A and B are available via `?effects=1` in the campaign build. The current build includes campaign stages through 4.1 and the first board and dispatch overhaul through UI-4c.
 
 This page sets the delivery order and tracks progress. The [interface brief](UI-OVERHAUL.md), [card effects](CARD-EFFECTS.md) and [Political Power and Decisions](DECISIONS.md) describe the detailed rules and tests. E numbers identify card effects, D numbers identify decisions and UI numbers identify interface work. Each phase combines the pieces players need together.
 
@@ -9,8 +9,8 @@ This page sets the delivery order and tracks progress. The [interface brief](UI-
 | Phase | Checkpoints | Player outcome | Status |
 | --- | --- | --- | --- |
 | A | E1, D1, UI-4.1 | See what a plan costs and how it changes the campaign | Implemented in playtest |
-| B | E2, D2, UI-4.2 | Manage a local team, recover lost Crew slots and keep promises | In progress |
-| C | E3, D3, UI-4.3 | Run a national campaign against an AI with the same constraints | Planned |
+| B | E2, D2, UI-4.2 | Manage a local team, recover lost Crew slots and keep promises | Implemented in beta |
+| C | E3, D3, UI-4.3 | Run a national campaign against an AI with the same constraints | Next |
 | D | E4, D4, UI-4.4 | Trade influence for opportunities and build around politician traits | Planned |
 | E | E5, D4 follow-up, UI-5, 4.2–4.3 | Face a national question each turn and a debate on turn four | Planned |
 | F | 4.4–6.0 | Resolve the election, pursue leadership and build a collection | Planned |
