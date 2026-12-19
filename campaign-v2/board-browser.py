@@ -23,6 +23,23 @@ with sync_playwright() as w:
     assert ('Candidate Support' if mode=='local' else 'Public Confidence') in page.locator('.resourceInfo').inner_text()
     page.keyboard.press('Escape')
     assert not page.locator('.resourceInfo').is_visible()
+    assert page.locator('.costLine').count()==9
+    assert page.locator('.cardArea').count()==9
+    if width<980:
+     page.locator('.rowPicker button').nth(2).click()
+     assert page.locator('.suit:visible').count()==1 and page.locator('.s1').is_visible()
+    pin=page.locator('.s1 .holdButton').first
+    before=page.locator('.budget').inner_text()
+    pin.click()
+    assert '1 pinned' in page.locator('.pinCount').inner_text()
+    assert page.locator('.budget').inner_text()==before
+    page.locator('.s1 .pinned [data-card]').click()
+    assert '0 pinned' in page.locator('.pinCount').inner_text()
+    page.locator('.planUndo').click()
+    assert pin.get_attribute('aria-pressed')=='true'
+    pin.press('Space')
+    assert '0 pinned' in page.locator('.pinCount').inner_text()
+    if width<980:page.locator('.rowPicker button').first.click()
     if mode=="local":
      if width<980:
       page.locator('.rowPicker button').last.click()

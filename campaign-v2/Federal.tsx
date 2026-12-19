@@ -126,7 +126,10 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
  <div className="brief">
  <div className="agenda"><b>{issue.title} · {issue.focus||'Nationwide'}</b>
  <span>Rival · {rival.mode} in {rival.seat}</span></div>
- <TourHand pp={pp} target={spread} setTarget={setSpread} tracks={pp?tracks:undefined} previous={trips.at(-1)?.cards??[]} deal={deal} key={turn} tour={tour} poll={result} desk={desk} turn={turn} party={party} route={route} venue={venue} select={choose} heldStop={heldStop} holdStop={n=>{remember(undefined);holdStop(n)}}
+ <TourHand restorePlan={(stop,pin)=>{
+   redirect(route);chooseVenue(stop);holdStop(pin);remember(undefined)
+   if(stop)inspect(stop)
+  }} pp={pp} target={spread} setTarget={setSpread} tracks={pp?tracks:undefined} previous={trips.at(-1)?.cards??[]} deal={deal} key={turn} tour={tour} poll={result} desk={desk} turn={turn} party={party} route={route} venue={venue} select={choose} heldStop={heldStop} holdStop={n=>{remember(undefined);holdStop(n)}}
   commit={order=>{setSpread(undefined);remember(undefined);holdStop(-1);chooseVenue(undefined);redirect(undefined);record({...save,orders:[...orders,order],review:true})}}/>
  </div>
  <div className="strategy">
