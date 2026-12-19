@@ -238,4 +238,39 @@ test('seven verdict tiers, 2028 weekday dates and itemised dispatch lines cover 
  assert.equal(hold.flipped,false)
  assert.ok(hold.text.includes('LABOR HOLDS LEAD IN DICKSON'))
 })
+import {abilityShowcases,buildScoringTimeline,comboSlots,netReach} from './verdict.ts'
+test('sequential scoring timeline reconciles exact net reach across all nine phases and illuminates combos and trading cards',()=>{
+ assert.deepEqual(comboSlots([{id:'platform',tag:'local'},{id:'commute',tag:'local'},{id:'off',tag:'rest'}]),[true,true,false])
+ assert.deepEqual(comboSlots([{id:'home',tag:'local'},{id:'photo',tag:'media'},{id:'camera',tag:'media'}]),[false,true,true])
+ assert.deepEqual(comboSlots([{id:'rival',tag:'contest'},{id:'forum',tag:'local'},{id:'volunteers',tag:'local'}]),[true,true,true])
+ assert.deepEqual(comboSlots([{id:'hq',tag:'rest'},{id:'prep',tag:'rest'},{id:'off',tag:'rest'}]),[false,false,false])
+ let sawCandidateCard=false,sawLeaderCard=false
+ for(let seed=1;seed<=25;seed++){
+  let s=begin(seed,'tanya_plibersek','ali_france')
+  for(let i=0;i<20;i++){
+   const {current,stamina}=play(s,sites)
+   const picks=combinations(current).filter(p=>cost(p)<=stamina)
+   s=commit(s,picks[(seed+i)%picks.length])
+   const run=play(s,sites)
+   const entry=run.history.at(-1)
+   const tl=buildScoringTimeline(entry,'ali_france','tanya_plibersek',false)
+   assert.equal(tl.steps[0].phase,1)
+   assert.equal(tl.steps.at(-1).phase,9)
+   assert.equal(tl.steps.at(-1).reach,netReach(entry))
+   for(let j=1;j<tl.steps.length;j++){
+    assert.ok(tl.steps[j].atMs>tl.steps[j-1].atMs)
+    assert.ok(tl.steps[j].phase>=tl.steps[j-1].phase)
+   }
+   assert.ok(tl.totalMs>=2200&&tl.totalMs<=5200)
+   const big=buildScoringTimeline(entry,'ali_france','tanya_plibersek',true)
+   assert.ok(tl.significant?big.totalMs===tl.totalMs:big.totalMs>tl.totalMs)
+   const cards=abilityShowcases(entry,'ali_france','tanya_plibersek')
+   if(cards.some(c=>c.key==='candidate'&&c.art.src.includes('ali-france')))sawCandidateCard=true
+   if(cards.some(c=>c.key==='leader'&&c.number>0))sawLeaderCard=true
+   if(run.pending)s=reply(s,sites,0)
+  }
+ }
+ assert.ok(sawCandidateCard&&sawLeaderCard)
+})
+
 

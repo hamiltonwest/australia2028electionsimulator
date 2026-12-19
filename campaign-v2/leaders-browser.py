@@ -51,11 +51,17 @@ with sync_playwright() as w:
    assert p.locator('.played > div').count()==3
    assert p.locator('.verdictBanner').count()==1
    assert p.locator('.baseReach').count()==1
+   assert p.locator('.tallyBar .runningReach').count()==1
+   if p.locator('.abilityCard').count():
+    p.wait_for_function("Array.from(document.querySelectorAll('.abilityCard img.lt-ph')).every(i=>i.naturalWidth>0)")
    assert p.locator('dialog.resolution').evaluate('d=>d.scrollWidth<=d.clientWidth')
    if turn==0:
     p.reload()
     enter()
     p.locator('dialog.resolution[open]').wait_for()
+   if turn==2 and p.locator('dialog.resolution.scoring').count():
+    p.keyboard.press('Space')
+    assert p.locator('dialog.resolution.scoring').count()==0
    p.locator('.advance').click()
    if p.locator('dialog.dispatch[open]').count():
     if turn==1:

@@ -1,5 +1,6 @@
 import {nominees,localTraits,type Nominee} from './nominees.ts'
 import {leaders,type Leader} from './calendar.ts'
+import {isForum,type Pick3} from './hand.ts'
 import type {TurnResult} from './cardRun.ts'
 import type {House} from './house.ts'
 import {pts} from './trail.ts'
@@ -49,6 +50,19 @@ export function classifyTurn(entry:TurnResult):Verdict{
  return VERDICTS[6]
 }
 
+export function comboSlots([v,d,c]:Pick3):[boolean,boolean,boolean]{
+ if(v.id==='rival'&&d.id==='forum'&&c.id==='volunteers')return [true,true,true]
+ if(v.id==='platform'&&d.id==='commute')return [true,true,false]
+ if(v.id==='hall'&&isForum(d))return [true,true,false]
+ if(v.id==='tv'&&d.id==='night')return [true,true,false]
+ if(v.id==='office'&&d.id==='letters')return [true,true,false]
+ if(d.id==='photo'&&c.id==='camera')return [false,true,true]
+ if(v.tag==='media'&&d.tag==='media'&&c.tag==='media')return [true,true,true]
+ if(v.tag==='local'&&d.tag==='local'&&c.tag==='local')return [true,true,true]
+ if(d.tag===c.tag&&d.tag!=='rest')return [false,true,true]
+ return [false,false,false]
+}
+
 export type BreakdownLine={
  key:string
  kind:'good'|'bad'|'info'
@@ -58,7 +72,76 @@ export type BreakdownLine={
  art?:{src:string,pos?:string,role:'Candidate'|'Party leader',name:string,grade:string}
 }
 
+export type AbilityShowcase={
+ key:'candidate'|'leader'
+ role:'Candidate'|'Party leader'
+ name:string
+ party:string
+ grade:string
+ number:number
+ total:number
+ art:{src:string,pos?:string,credit:string}
+ trait:string
+ effect:string
+ positive:boolean
+}
+
 const signed=(n:number)=>n>0?'+'+n:n<0?'−'+Math.abs(n):'0'
+
+export function abilityShowcases(entry:TurnResult,nominee?:Nominee,leader?:Leader):AbilityShowcase[]{
+ const {assessment:a}=entry
+ const cards:AbilityShowcase[]=[]
+ if(a.local.note&&nominee){
+  const person=nominees[nominee]
+  const positive=a.local.reach>0||(a.local.reach===0&&a.local.odds>0)
+  const effect=[
+   a.local.reach?signed(a.local.reach)+' reach':'',
+   a.local.odds?signed(a.local.odds)+'% odds':''
+  ].filter(Boolean).join(' · ')
+  cards.push({
+   key:'candidate',
+   role:'Candidate',
+   name:person.name,
+   party:person.party,
+   grade:person.grade,
+   number:person.number,
+   total:person.total,
+   art:person.art,
+   trait:positive?localTraits[nominee][0]:localTraits[nominee][2],
+   effect,
+   positive
+  })
+ }
+ if(a.trait.note&&leader){
+  const person=leaders[leader]
+  const score=a.trait.reach+a.trait.discount*4+Math.round(a.trait.odds/2)
+  const positive=score>=0
+  const effect=[
+   a.trait.reach?signed(a.trait.reach)+' reach':'',
+   a.trait.discount?'−'+a.trait.discount+' stamina':'',
+   a.trait.odds?signed(a.trait.odds)+'% odds':''
+  ].filter(Boolean).join(' · ')
+  cards.push({
+   key:'leader',
+   role:'Party leader',
+   name:person.name,
+   party:person.party,
+   grade:person.grade,
+   number:person.number,
+   total:person.total,
+   art:person.art,
+   trait:positive?person.strength:person.liability,
+   effect,
+   positive
+  })
+ }
+ return cards
+}
+
+function tacticReach(reaction:string):number{
+ const match=reaction.match(/\s([+-]\d+)\sreach$/)
+ return match?Number(match[1]):0
+}
 
 export function dispatchLines(entry:TurnResult,nominee?:Nominee,leader?:Leader):BreakdownLine[]{
  const {cards,assessment:a,success,delta}=entry
@@ -114,6 +197,15 @@ export function dispatchLines(entry:TurnResult,nominee?:Nominee,leader?:Leader):
    art:{src:person.art.src,pos:person.art.pos,role:'Party leader',name:person.name,grade:person.grade}
   })
  }
+ if(a.odds<100){
+  lines.push({
+   key:'risk',
+   kind:success?'good':'bad',
+   mark:success?'★':'✕',
+   label:`Risk check (${a.odds}% odds)`,
+   value:success?'Passed':'Backfire −'+a.riskCost+' reach'
+  })
+ }
  if(a.reaction){
   const match=a.reaction.match(/^(.*)\s([+-]\d+)\sreach$/)
   if(match){
@@ -128,15 +220,6 @@ export function dispatchLines(entry:TurnResult,nominee?:Nominee,leader?:Leader):
   }else{
    lines.push({key:'tactic',kind:'info',mark:'•',label:a.reaction,value:''})
   }
- }
- if(a.odds<100){
-  lines.push({
-   key:'risk',
-   kind:success?'good':'bad',
-   mark:success?'★':'✕',
-   label:`Risk check (${a.odds}% odds)`,
-   value:success?'Passed':'Backfire −'+a.riskCost+' reach'
-  })
  }
  lines.push({
   key:'rival',
@@ -157,6 +240,88 @@ export function dispatchLines(entry:TurnResult,nominee?:Nominee,leader?:Leader):
   })
  }
  return lines
+}
+
+export type ScoringStep={
+ phase:1|2|3|4|5|6|7|8|9
+ key:string
+ atMs:number
+ reach:number
+ caption:string
+}
+
+export type ScoringTimeline={
+ steps:ScoringStep[]
+ pollAtMs:number
+ pollDurationMs:number
+ consequenceAtMs:number
+ totalMs:number
+ significant:boolean
+}
+
+export function buildScoringTimeline(entry:TurnResult,nominee?:Nominee,leader?:Leader,seatFlipped=false):ScoringTimeline{
+ const {cards,assessment:a,success}=entry
+ const verdict=classifyTurn(entry)
+ const significant=seatFlipped||verdict.tier==='gold'||verdict.tier==='darkred'
+ const stepGap=significant?290:250
+ const steps:ScoringStep[]=[]
+ let t=0
+ let reach=0
+ steps.push({phase:1,key:'deal',atMs:t,reach,caption:'Selected cards take the stage'})
+ for(let k=0;k<3;k++){
+  t+=230
+  reach+=cards[k].reach
+  steps.push({phase:2,key:'card-'+k,atMs:t,reach,caption:`${['Venue','Diary','Crew'][k]} · ${cards[k].name} (+${cards[k].reach})`})
+ }
+ if(a.pair.name){
+  t+=stepGap
+  reach+=a.pair.boost
+  steps.push({phase:3,key:'combo',atMs:t,reach,caption:`Combination · ${a.pair.name} (+${a.pair.boost})`})
+ }
+ if(a.matched){
+  t+=210
+  reach+=9
+  steps.push({phase:3,key:'issue',atMs:t,reach,caption:'Issue alignment (+9)'})
+ }
+ if(a.repeat){
+  t+=210
+  reach-=9
+  steps.push({phase:3,key:'repeat',atMs:t,reach,caption:'Repeated diary card (−9)'})
+ }
+ if(a.local.note&&nominee){
+  t+=stepGap+40
+  reach+=a.local.reach
+  steps.push({phase:4,key:'candidate',atMs:t,reach,caption:`Candidate card · ${nominees[nominee].name}`})
+ }
+ if(a.trait.note&&leader){
+  t+=stepGap+40
+  reach+=a.trait.reach
+  steps.push({phase:5,key:'leader',atMs:t,reach,caption:`Party leader card · ${leaders[leader].name}`})
+ }
+ if(a.odds<100){
+  t+=stepGap+30
+  if(!success)reach-=a.riskCost
+  steps.push({phase:6,key:'risk',atMs:t,reach,caption:success?`Risk check passed (${a.odds}%)`:`Risk check backfired (−${a.riskCost})`})
+ }
+ if(a.reaction){
+  t+=220
+  reach+=tacticReach(a.reaction)
+  steps.push({phase:7,key:'tactic',atMs:t,reach,caption:'Rival tactic revealed'})
+ }
+ t+=stepGap
+ reach-=a.pressure
+ steps.push({phase:7,key:'rival',atMs:t,reach,caption:`Rival interference (−${a.pressure})`})
+ if(entry.commitment){
+  t+=220
+  steps.push({phase:7,key:'commitment',atMs:t,reach,caption:entry.finish-entry.start-entry.delta>0?'Commitment delivered':'Commitment broken'})
+ }
+ const pollAtMs=t+240
+ const pollDurationMs=significant?960:660
+ steps.push({phase:8,key:'poll',atMs:pollAtMs,reach,caption:'Counting electorate shift'})
+ const consequenceAtMs=pollAtMs+pollDurationMs
+ steps.push({phase:9,key:'consequence',atMs:consequenceAtMs,reach,caption:verdict.label})
+ const totalMs=consequenceAtMs+(significant?620:360)
+ return {steps,pollAtMs,pollDurationMs,consequenceAtMs,totalMs,significant}
 }
 
 export function seatStatus(before:House,after:House):{flipped:boolean,favorable:boolean,text:string}{
