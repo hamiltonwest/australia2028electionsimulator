@@ -1,3 +1,4 @@
+import {useHandMotion} from './motion'
 import {Compare} from './Compare'
 import {compare} from './compare'
 import {useState} from 'react'
@@ -9,8 +10,8 @@ import {funds,terms,type Order} from './leadership'
 import {pts} from './trail'
 import {playCue,soundPref} from './sound'
 
-type Props={heldStop:number,holdStop:(n:number)=>void,tour:Tour,poll:House,desk:Desk,party:Party,turn:number,route?:string,venue?:string,select:(seat:string)=>void,commit:(order:Order)=>void}
-export function TourHand({heldStop,holdStop,tour,poll,desk,party,turn,route,venue,select,commit}:Props){
+type Props={deal:boolean,heldStop:number,holdStop:(n:number)=>void,tour:Tour,poll:House,desk:Desk,party:Party,turn:number,route?:string,venue?:string,select:(seat:string)=>void,commit:(order:Order)=>void}
+export function TourHand({deal,heldStop,holdStop,tour,poll,desk,party,turn,route,venue,select,commit}:Props){
  const hand=routeHand(tour,poll,route)
  const [picks,pick]=useState([-1,-1,-1])
  const [otherPins,pin]=useState([-1,-1,-1])
@@ -18,6 +19,7 @@ export function TourHand({heldStop,holdStop,tour,poll,desk,party,turn,route,venu
  const selected=[hand[0].findIndex(c=>c.name===venue),picks[1],picks[2]]
  const cards=selected.map((j,k)=>hand[k][j]).filter(Boolean)
  const trip=cards.length===3?itinerary(tour,poll,desk,cards as Pick3):null
+ const {plans,pace}=useHandMotion(Number(deal),trip?.pair.name?trip.cards:null)
  const chosen=trip?terms(party,desk,turn,{seat:trip.cards[0].name,action:trip.action},trip):null
  const keep:Keep=pins.map((slot,k)=>{
   const card=hand[k][slot]
@@ -41,7 +43,7 @@ export function TourHand({heldStop,holdStop,tour,poll,desk,party,turn,route,venu
   if(k!==0&&pins[k]===j)pin(old=>old.map((x,n)=>n===k?-1:x))
   playCue((['card-0','card-1','card-2'] as const)[k],soundPref())
  }
- return <div className="plans tourHand">
+ return <div ref={plans} data-motion={pace?true:undefined} className="plans tourHand">
  <div className="bank"><b>Stamina {tour.stamina-spent} / {tour.stamina}</b><span>Funds {funds(desk)} / 8</span><span>From {tour.origin} · {state(tour.origin)}</span></div>
  <p>Play one per row. {last?'Final turn.':'Keep one spare per row for next turn.'} Interstate travel costs 1 stamina unless you take drivers.</p>
  {hand.map((row,k)=><div key={k} className={'suit s'+k}>
@@ -51,7 +53,7 @@ export function TourHand({heldStop,holdStop,tour,poll,desk,party,turn,route,venu
   const pinned=keep[k]?.slot===j
   const reason=holdBlock(c,turn-1)
   const title=k===0?c.text.split(' · ')[0]:c.name
-  return <div key={c.id} className={'handSlot'+(pinned?' pinned':'')+(c.carried?' carried':'')}>
+  return <div key={c.id} data-fresh={!c.carried||undefined} className={'handSlot'+(pinned?' pinned':'')+(c.carried?' carried':'')}>
    <button data-card={c.id} data-swap={swaps?.options.find(o=>o.id===c.id)?.changes} aria-pressed={active} onClick={()=>play(k,j)}>
     <span className="edge"><span className="coin">{c.cost}</span>{atRival(c)?'Rival':c.tag}{active&&<b>✓</b>}</span>
     <b>{k===0?(j+1)+' · ':''}{c.name}</b>

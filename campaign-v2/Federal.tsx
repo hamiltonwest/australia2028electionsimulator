@@ -38,13 +38,17 @@ export function Federal({back}:{back:()=>void}){
  const [scenario,setScenario]=useState<Scenario>('tight')
  const [save,set]=useState<Leadership>()
  const [warning,warn]=useState('')
+ const [deal,setDeal]=useState(false)
  function record(s:Leadership){
+  let isNew=false
+  try{isNew=!localStorage.getItem(key(s.party,s.scenario))}catch{}
+  setDeal(!s.review&&(isNew||!!save?.review||!!save&&!s.orders.length))
   try{localStorage.setItem(key(s.party,s.scenario),JSON.stringify(s));warn('')}
   catch{warn('Storage unavailable. Progress is temporary.')}
   set(s)
   window.scrollTo(0,0)
  }
- if(save)return <Command save={save} record={record} warning={warning} back={()=>{set(undefined);window.scrollTo(0,0)}}/>
+ if(save)return <Command deal={deal} save={save} record={record} warning={warning} back={()=>{set(undefined);window.scrollTo(0,0)}}/>
  return <div className="leadPick cmp">
  <div className="shortlist"><button onClick={back}>‹ Campaigns</button><small>National · 20 turns · 29 April 2028</small></div>
  <h1>Lead your party to government</h1>
@@ -61,7 +65,7 @@ export function Federal({back}:{back:()=>void}){
  })}</div><p>Fictional 2028 scenarios. Each leader and starting condition has its own save.</p></div>
 }
 
-function Command({save,record,warning,back}:{save:Leadership,record:(s:Leadership)=>void,warning:string,back:()=>void}){
+function Command({deal,save,record,warning,back}:{deal:boolean,save:Leadership,record:(s:Leadership)=>void,warning:string,back:()=>void}){
  const {party,orders,scenario}=save
  const {result,reports,rival,issue,desk,polls,tour,trips}=useMemo(()=>leadership(save,d,window.ENGINE.count),[save])
  const r=roles[party],turn=orders.length+1
@@ -112,7 +116,7 @@ function Command({save,record,warning,back}:{save:Leadership,record:(s:Leadershi
  <div className="brief">
  <div className="agenda"><b>{issue.title} · {issue.focus||'Nationwide'}</b>
  <span>Rival · {rival.mode} in {rival.seat}</span></div>
- <TourHand key={turn} tour={tour} poll={result} desk={desk} turn={turn} party={party} route={route} venue={venue} select={choose} heldStop={heldStop} holdStop={n=>{remember(undefined);holdStop(n)}}
+ <TourHand deal={deal} key={turn} tour={tour} poll={result} desk={desk} turn={turn} party={party} route={route} venue={venue} select={choose} heldStop={heldStop} holdStop={n=>{remember(undefined);holdStop(n)}}
   commit={order=>{remember(undefined);holdStop(-1);chooseVenue(undefined);redirect(undefined);record({...save,orders:[...orders,order],review:true})}}/>
  </div>
  <div className="strategy">

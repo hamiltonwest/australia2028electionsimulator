@@ -18,18 +18,7 @@ import {playCue,saveSoundPref,soundPref} from './sound'
 import '../assets/css/campaign.css?card-front'
 import './resolution.css'
 
-const speeds={Normal:1,Fast:.4,Instant:0}
-type Speed=keyof typeof speeds
-const speedKey='campaign_v2_dispatch_speed'
-export const animationPace=()=>speeds[speedPref()]
-function speedPref():Speed{
- if(matchMedia('(prefers-reduced-motion: reduce)').matches)return 'Instant'
- try{
-  const value=localStorage.getItem(speedKey)
-  if(value&&Object.hasOwn(speeds,value))return value as Speed
- }catch{}
- return 'Normal'
-}
+import {speeds,speedKey,speedPref,type Speed} from './motion'
 
 function Meter({from,to,factor,startMs,durationMs}:{from:number,to:number,factor:number,startMs:number,durationMs:number}){
  const [value,set]=useState(from)

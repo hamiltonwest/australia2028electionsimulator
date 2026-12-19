@@ -2,13 +2,14 @@ import {Compare} from './Compare'
 import {compare} from './compare'
 import {BoardViews} from './BoardViews'
 import {playCue,soundPref} from './sound'
-import {Resolution,PressResult,animationPace} from './Resolution'
+import {Resolution,PressResult} from './Resolution'
 import {classifyTurn,turnTotal,comboSlots} from './verdict'
 import {turnStory} from './headlines'
 import {house,scenarios,type Scenario,type Round} from './house'
 import {nationalTrail} from './national'
 import {HouseBoard} from './HouseBoard'
-import {useMemo,useLayoutEffect,useRef} from 'react'
+import {useHandMotion} from './motion'
+import {useMemo} from 'react'
 import {eligible,homes,progress,recordSeat,type SeatName} from './progress'
 import {localTraits,nominees,type Nominee} from './nominees'
 import {tactic} from './rival'
@@ -75,35 +76,17 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const {g,previous,current,stamina,promise,journal,pending,history}=play(save,sites)
  const dates=calendar(save),leader=save.leader,nominee=save.nominee
  const i=g.orders.length,done=i===dates.length,last=i===dates.length-1
- const plans=useRef<HTMLDivElement>(null)
  const [dealNumber,dealNext]=useState(fresh&&leader?1:0)
- const [pace,setPace]=useState(animationPace)
- function reveal(){
-  setPace(animationPace())
-  dealNext(n=>n+1)
- }
+ function reveal(){dealNext(n=>n+1)}
  function closeReview(){
   if(current&&!pending&&!done)reveal()
   record({...save,review:undefined})
  }
- // Trigger only on entry to a fresh hand, never when a map or journal updates.
- useLayoutEffect(()=>{
-  if(!dealNumber||!pace)return
-  const animations:Animation[]=[]
-  plans.current?.querySelectorAll<HTMLElement>('[data-fresh]').forEach((el,index)=>{
-   if(!el.animate)return
-   animations.push(el.animate([
-    {opacity:0,transform:'perspective(500px) translate(-14px,9px) rotateY(-32deg) rotate(-3deg)'},
-    {opacity:1,transform:'none'}
-   ],{duration:220*pace,delay:index*44*pace,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}))
-  })
-  if(animations.length)playCue('deal',soundPref())
-  return ()=>animations.forEach(a=>a.cancel())
- },[dealNumber,pace])
  const rival=leader&&current?tactic(g):null
  const picked=selection.map((x,k)=>current?.[k][x]).filter(Boolean) as Card[]
  const all=picked.length===3?picked as Pick3:null
  const a=all?assess(g,all,previous):null
+ const {plans,pace}=useHandMotion(dealNumber,leader&&a?.pair.name?all:null)
  const keep:Keep=pins.map((slot,k)=>{
   const c=current?.[k][slot]
   return c?{slot,id:c.id,name:c.name}:null
