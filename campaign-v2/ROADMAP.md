@@ -13,8 +13,8 @@ The 20-turn pilot lets a Labor candidate defend one of four seats while the full
 | **3.83** | **National seat changes, milestone presentations and sound** | **✅ Implemented** |
 | 3.84 | Pinned poll and House results, compact reports, mobile trait cards and venue map fixes | Implemented |
 | 3.85 | [Play three, keep up to three](CARD-PLAN.md) · optional holds, dealing and card interactions | Implemented |
-| **3.9** | **Competing AI national campaigns** | **Next priority** |
-| 4.0 | Playable PM and Opposition Leader modes | Planned |
+| **3.9** | **Competing AI national campaigns** | Implemented |
+| 4.0 | Playable PM and Opposition Leader modes | **Next priority** |
 | 4.1 | National campaign cards and travel | Planned |
 | 4.2 | Compulsory national questions every turn | Planned |
 | 4.3 | Four-question leaders’ debate | Planned |
@@ -25,6 +25,17 @@ The 20-turn pilot lets a Labor candidate defend one of four seats while the full
 | 6.0 | Pack opening, binder and achievements | Planned |
 
 A leadership change replaces the active party effect. Candidate effects stay in the home seat. A politician holding both roles gets each set once. Collection rarity never changes voting power. Local-only cards use distinct IDs and do not consume classic numbers. Save compatibility is optional during development.
+
+## Stage 3.9 national campaigns and local pressure
+
+- **3.9a** gives Labor and the Coalition separate budgets. They start with six funds and receive two before each move, up to eight. Each party targets close races where it is first or second, prefers attacking below 76 seats and defending at or above 76, and discounts its last three stops.
+- **3.9b** resolves simultaneous moves against a fresh 150-seat projection each turn. A volunteer drive, town hall or ad blitz costs 1, 2 or 4 and has a 5%, 14% or 30% backfire risk. A successful visit shifts 0.14, 0.28 or 0.46 primary points locally. A backfire costs 0.10, 0.10 or 0.25. Both visits count even in the same seat. Spend, backfires and a seeded roll decide the national headline. Early voting reduces effects from turn 17.
+- **3.9c** shows plans before play and outcomes in the dispatch and national diary. Targets use the scenario and previous federal moves, excluding local player shifts. The displayed pre-visit margin is the federal planners’ estimate. The live House and election results include local shifts.
+- **3.9d** adds four points of local rival pressure for each consecutive unanswered stop, up to twelve. Pressure reduces reach. Visiting the rival with a non-rest diary clears it for the next turn, even on a backfire. This is independent of the federal visits. The ten-turn campaign is unchanged.
+
+### Balance snapshot
+
+Use `node --experimental-strip-types cards-balance.mjs 100 anthony_albanese ali_france adaptive none` and repeat with `random` and `purposeful`. In Dickson on the tight baseline, seeds 0–99 gave 89 wins with no holds before adding local pressure. Steps of 2, 3 and 4 reach capped at three steps gave 87, 79 and 75 wins respectively. With the selected step of four, random holds won 60 seats in 100 runs and holds ranked by reach, cost and recovery won 67. Both holding strategies fill every eligible slot. Test selective holds and human decisions before treating these figures as player win rates.
 
 ## Stage 3.8–3.83 end-of-turn resolution overhaul
 

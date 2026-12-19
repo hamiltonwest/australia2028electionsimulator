@@ -9,7 +9,7 @@ import {calendar,leaders,type Leader} from './calendar.ts'
 type Order={keep?:Keep,ids:string[],redraw:boolean,reply?:Decision}
 export type CardSave={version:3,review?:'turn'|'press',nominee?:Nominee,leader?:Leader,revision?:1,seed:number,orders:Order[],redraw:boolean}
 export function begin(seed:number,leader?:Leader,nominee?:Nominee):CardSave{return {version:3,nominee,leader,revision:1,seed,orders:[],redraw:false}}
-export function assess(g:Run&{nominee?:Nominee,revision?:1,leader?:Leader},cards:Pick3,previous:Card[]){
+export function assess(g:Run&{rivalPressure?:number,nominee?:Nominee,revision?:1,leader?:Leader},cards:Pick3,previous:Card[]){
  const [v,d,c]=cards
  const {issue,target}=briefing(g)
  const matched=(issue===0?'local':'media')===d.tag
@@ -25,10 +25,12 @@ export function assess(g:Run&{nominee?:Nominee,revision?:1,leader?:Leader},cards
  const reaction=opponent?opponent.name+' '+(adjustment>=0?'+':'')+adjustment+' reach':''
  const power=local.reach+adjustment+trait.reach+v.reach+d.reach+c.reach+pair.boost+(matched?9:0)-(repeat?9:0)
  const riskCost=g.revision?46:31
- const pressure=(covered?32:40)+(g.revision?2:0)+(g.nominee?1:0)
+ const rivalPressure=g.leader?g.rivalPressure??0:0
+ const nextPressure=g.leader&&!covered?Math.min(12,rivalPressure+4):0
+ const pressure=rivalPressure+(covered?32:40)+(g.revision?2:0)+(g.nominee?1:0)
  const early=g.orders.length>=(g.leader?16:8)
  const swing=(success:boolean)=>Math.round((power-pressure-(success?0:riskCost))*(early?.6:1)*(g.leader?.6:1))
- return {tacticName:opponent?.name,adjustment,power,pressure,riskCost,early,local,reaction,trait,pair,odds,covered,matched,repeat,cost:cost(cards)-trait.discount,next:nextStamina(cards),swing}
+ return {tacticName:opponent?.name,adjustment,power,pressure,rivalPressure,nextPressure,riskCost,early,local,reaction,trait,pair,odds,covered,matched,repeat,cost:cost(cards)-trait.discount,next:nextStamina(cards),swing}
 }
 export type TurnResult={
  cards:Pick3,assessment:Omit<ReturnType<typeof assess>,'swing'>,success:boolean,delta:number,
@@ -41,7 +43,7 @@ export function play(save:CardSave,sites:readonly string[]){
  if(save.nominee!==undefined&&(!save.leader||!Object.hasOwn(nominees,save.nominee)))throw Error('Unknown nominee')
  const dates=calendar(save)
  if((save.revision!==undefined&&save.revision!==1)||save.version!==3||!Number.isInteger(seed)||seed<0||seed>4294967295||!Array.isArray(orders)||orders.length>dates.length||typeof save.redraw!=='boolean')throw Error('Invalid save')
- const g={...initial(seed),sites:save.leader?sites:undefined,diaryTags:[] as string[],nominee:save.nominee,leader:save.leader,revision:save.revision},journal:string[]=[]
+ const g={...initial(seed),sites:save.leader?sites:undefined,rivalPressure:0,diaryTags:[] as string[],nominee:save.nominee,leader:save.leader,revision:save.revision},journal:string[]=[]
  let promise='',pending:ReturnType<typeof afterTurn>['pending']
  let carry:Carry=[]
  let previous:Card[]=[],stamina=10
@@ -72,6 +74,7 @@ export function play(save:CardSave,sites:readonly string[]){
   const start=g.shift,commitment=promise
   const plan={venue:v.name,action:isForum(d)?0:d.tag==='media'?1:2,team:c.tag==='local'?0:1,reply:order.reply}
   g.targets.push(briefing(g).target)
+  g.rivalPressure=a.nextPressure
   g.diaryTags.push(d.tag)
   g.orders.push(plan)
   g.shift+=delta

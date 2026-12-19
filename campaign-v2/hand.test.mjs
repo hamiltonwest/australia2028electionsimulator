@@ -312,3 +312,21 @@ test('authored headlines, six illustrated scenes and event consequences cover co
 
 
 
+test('unopposed stops build capped pressure until an active challenge, including on replay',()=>{
+ let save=begin(38,'anthony_albanese','ali_france')
+ for(const expected of [0,4,8,12,12,0]){
+  const {g,current,previous,stamina}=play(JSON.parse(JSON.stringify(save)),sites)
+  assert.equal(g.rivalPressure,expected)
+  const contest=g.orders.length===4
+  const cards=combinations(current).find(p=>{
+   const a=assess(g,p,previous)
+   return a.covered===contest&&a.cost<=stamina
+  })
+  assert.ok(cards)
+  const a=assess(g,cards,previous)
+  assert.equal(a.pressure,expected+(contest?35:43))
+  assert.equal(assess({...g,leader:undefined},cards,previous).nextPressure,0)
+  save=commit(save,cards)
+  if(play(save,sites).pending)save=reply(save,sites,1)
+ }
+})

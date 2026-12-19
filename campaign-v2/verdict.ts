@@ -212,7 +212,8 @@ export function dispatchLines(entry:TurnResult,nominee?:Nominee,leader?:Leader):
   key:'rival',
   kind:'bad',
   mark:'✕',
-  label:a.covered?'Rival interference (contested at stop)':'Rival interference (unopposed)',
+  label:(a.covered?'Rival interference (contested at stop)':'Rival interference (unopposed)')+
+   (a.rivalPressure?' · includes '+a.rivalPressure+' accumulated pressure':''),
   value:'−'+a.pressure+' reach'
  })
  if(entry.commitment){

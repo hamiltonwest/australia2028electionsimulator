@@ -168,7 +168,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  }
  const summary=!a?'Choose one card from each row':over?'Over budget by '+(spent-stamina):[
   a.local.note,a.reaction,a.trait.note,a.pair.name?a.pair.name+' +'+a.pair.boost+' reach':'Mixed plan',a.pair.discount?'−1 cost':'',a.matched?'Issue bonus':'',a.repeat?'Repeat penalty':'',
-  a.covered?'Rival contested':'Rival unopposed'
+  a.covered?'Rival contested':'Rival unopposed',leader&&!last?'Next rival penalty '+(a.nextPressure?'−'+a.nextPressure:'0'):''
  ].filter(Boolean).join(' · ')
  return <div className="tabletop">
  <div className="strip">
@@ -193,7 +193,9 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  <div className="morning"><h2>{briefing(g).headline}</h2>
  <button disabled={save.redraw||!g.power} onClick={redraw}>{save.redraw?'Redrawn':'Redraw '+(leader?redrawCount+' ':'')+'· 1 power'}</button></div>
  {leader&&current&&<small>Issue bonus · +9 reach for a {briefing(g).issue?'media':'local'} diary card</small>}
- {rival&&<div className="rivalNotice"><b>{rival.counter?'Rival counters your last two plays':'Rival'} · {rival.name}</b> {rival.hint}</div>}
+ {rival&&<div className="rivalNotice"><b>{rival.counter?'Rival counters your last two plays':'Rival'} · {rival.name}</b> {rival.hint}
+ <div><b>Rival pressure · {g.rivalPressure?'−'+g.rivalPressure:'0'} reach</b>
+ {!last&&'Challenge at their stop with a non-rest diary to clear it next turn. Otherwise it grows by 4, up to 12.'}</div></div>}
  {promise&&<div className="due">{promise} · {all?(isForum(all[1])?'Hearing kept +0.09':'Promise broken −0.28'):'Choose a forum or listening session this turn.'}</div>}
  {leader&&!last&&<div className="pinGuide">Play one per row. Keep one spare per row for next turn.</div>}
  {current.map((row,k)=><div key={k} className={'suit s'+k}>
