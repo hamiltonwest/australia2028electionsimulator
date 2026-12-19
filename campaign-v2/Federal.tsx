@@ -1,3 +1,4 @@
+import {Resources,trial,trialPrefix} from './Resources'
 import {SwingMap} from './SwingMap'
 import {usePlayback} from './Playback'
 import {playCue} from './sound'
@@ -25,8 +26,8 @@ const portraits={
   src:'assets/img/cards/angus-taylor.webp',pos:'50% 22%',
   credit:'Wikimedia Commons · Peter Dutton and Angus Taylor 2018.jpg · cropped from the original game card.'}}
 }
-const key=(party:Party,scenario:Scenario)=>'campaign_national_1_'+party+'_'+scenario
-const fresh=(party:Party,scenario:Scenario):Leadership=>({party,scenario,seed:crypto.getRandomValues(new Uint32Array(1))[0],orders:[]})
+const key=(party:Party,scenario:Scenario)=>trialPrefix+'campaign_national_1_'+party+'_'+scenario
+const fresh=(party:Party,scenario:Scenario):Leadership=>({experiment:trial||undefined,party,scenario,seed:crypto.getRandomValues(new Uint32Array(1))[0],orders:[]})
 function load(party:Party,scenario:Scenario){
  try{
   const raw=localStorage.getItem(key(party,scenario))
@@ -73,7 +74,7 @@ export function Federal({back}:{back:()=>void}){
 
 function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:boolean,save:Leadership,record:(s:Leadership)=>void,warning:string,back:()=>void}){
  const {party,orders,scenario}=save
- const {result,reports,rival,issue,desk,polls,tour,trips}=useMemo(()=>leadership(save,d,window.ENGINE.count),[save])
+ const {tracks,pp,result,reports,rival,issue,desk,polls,tour,trips}=useMemo(()=>leadership(save,d,window.ENGINE.count),[save])
  const r=roles[party],turn=orders.length+1
  const ranked=useMemo(()=>[...result.rows].sort((a,b)=>a.margin-b.margin),[result])
  const [seat,target]=useState(()=>ranked.find(x=>x.winner===party||x.runner===party)!.name)
@@ -112,6 +113,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
  return <div className={'tabletop federal'+(rival?' liveBoard':'')}>
  <div className="strip"><button onClick={back}>‹ Leaders</button>
  <b className="identity"><img src={'../'+portraits[party].art.src} alt=""/>{r.name}</b><span>{rival?issue.date+' · Turn '+turn+'/20':'Election night · 29 Apr'}</span>
+ {pp&&<Resources tracks={tracks} pp={pp} done={!rival}/>}
  <b>{r.party} · {seats} seats · {seats>=76?'Majority':'Need '+(76-seats)+' more'}</b></div>
  {warning&&<p role="alert">{warning}</p>}
  <HouseBoard result={result} reports={reports} done={!rival}/>

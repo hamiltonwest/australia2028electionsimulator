@@ -1,3 +1,5 @@
+import {Resources,trial} from './Resources'
+import {redrawPrice} from './politicalPower'
 import {Compare} from './Compare'
 import {compare} from './compare'
 import {BoardViews} from './BoardViews'
@@ -16,7 +18,7 @@ import {tactic} from './rival'
 import {useState,useEffect} from 'react'
 import {leaders,calendar,type Leader} from './calendar'
 import {Leaders,slot} from './Leaders'
-import {effects,assess,begin,commit,play,reply,type CardSave} from './cardRun'
+import {effects,assess,begin as start,commit,play,reply,type CardSave} from './cardRun'
 import {type Pick3,type Card,type Keep,isForum,atRival,holdBlock,combinations,combo,cost} from './hand'
 import {Dispatch} from './Campaign'
 import {d,parties,venues} from './Local'
@@ -27,6 +29,10 @@ import Atlas from './Atlas'
 import './table.css'
 
 
+function begin(seed:number,leader?:Leader,nominee?:Nominee):CardSave{
+ const save=start(seed,leader,nominee)
+ return trial&&leader?{...save,experiment:true}:save
+}
 const random=()=>crypto.getRandomValues(new Uint32Array(1))[0]
 const locations=(seat:SeatName)=>seat==='Dickson'?venues.filter(n=>!n.includes('Brisbane City')):results(seat).b.filter(b=>b[4]===1&&b[0]!=null&&b[1]!=null).map(b=>b[5]).sort()
 function load(scenario:Scenario,seat:SeatName,leader?:Leader,nominee?:Nominee):CardSave|null{
@@ -73,7 +79,8 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const [booth,locate]=useState(-1)
  const [focus,zoom]=useState(0)
  const [archive,setArchive]=useState<{turn:number,kind:'turn'|'press'}|null>(null)
- const {g,previous,current,stamina,promise,journal,pending,history}=play(save,sites)
+ const {g,pp,previous,current,stamina,promise,journal,pending,history}=play(save,sites)
+ const redrawCost=pp?redrawPrice:1
  const dates=calendar(save),leader=save.leader,nominee=save.nominee
  const i=g.orders.length,done=i===dates.length,last=i===dates.length-1
  const [resumed,setResumed]=useState(!!save.review)
@@ -148,7 +155,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  }
  function redraw(){
   inspect(-1)
-  if(!current||save.redraw||!g.power)return
+  if(!current||save.redraw||g.power<redrawCost)return
   if(!leader){reset({...save,redraw:true});return}
   const retained=selection.map((j,k)=>j>=0&&!replaceable(current[k][j])?j:-1)
   if(retained[0]<0)locate(-1)
@@ -171,7 +178,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  <div className="strip">
  <button onClick={back}>‹ Cards</button>
  <b>{done?'Election night':dates[i]+' 2028 · Turn '+(i+1)+'/'+dates.length}</b>
- <span>Power <b>{g.power}</b></span>
+ {pp?<Resources tracks={g.tracks} pp={pp} done={done}/>:<span>Power <b>{g.power}</b></span>}
  <span>{seat} · Labor <b>{alp.toFixed(2)}%</b> {done?'final':'estimate'}</span>
  </div>
  {federal&&<HouseBoard {...federal} done={done}/>}
@@ -190,7 +197,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  <b>{last?'Final turn':'Next turn '+(a?a.next:'—')}</b></div>
  <div className={leader?"agenda localAgenda morning":"morning"}>
  <b>{briefing(g).headline} {leader&&('· +9 '+(briefing(g).issue?'media':'local'))}</b>
- <button className="redraw" disabled={save.redraw||!g.power} onClick={redraw}>{save.redraw?'Redrawn':'Redraw '+(leader?redrawCount+' ':'')+'· 1 power'}</button></div>
+ <button className="redraw" disabled={save.redraw||g.power<redrawCost} onClick={redraw}>{save.redraw?'Redrawn':'Redraw '+(leader?redrawCount+' ':'')+'· '+redrawCost+(pp?' PP':' power')}</button></div>
  {!leader&&<>  <div className="localEvents">
  {rival&&<div className="rivalNotice"><b>{rival.name} · Pressure −{g.rivalPressure}</b> {rival.hint}</div>}
  {promise&&<div className="due">{promise} · {all?(isForum(all[1])?'Hearing kept +0.09':'Promise broken −0.28'):'Choose a forum or listening session this turn.'}</div>}
@@ -252,7 +259,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  </span>}</div>
  <div>{g.log.at(-1)}</div>
  {journal.filter(m=>m.startsWith(dates[i-1]+' ·')).map(m=><div key={m}>{m}</div>)}</div>}
- <details><summary>Rules & combinations</summary><p>Win over 50% after preferences. Stamina resets to 10 plus last turn’s effects, capped at 7–15. Redraw once per turn for 1 political power. Some press replies earn more power.</p>
+ <details><summary>Rules & combinations</summary><p>Win over 50% after preferences. Stamina resets to 10 plus last turn’s effects, capped at 7–15. Redraw once per turn for {redrawCost} political power. Some press replies earn more power.</p>
  {leader&&<p>Pressure grows by 4 after an unanswered stop, up to 12. Challenge at the rival stop with a non-rest diary to clear it next turn. Keep one unused card per row for free. Each replaces one new draw. Use it next turn or lose it. Redrawing protects carried cards and the rival location but clears new pins. A rival visiting a kept venue adds contest risk without changing its cost or combos.</p>}
  {leader&&<p>Two local or two media diary cards in a row give the rival a 70% chance to target that approach next turn. Redrawing keeps their tactic. Reach affects the swing before risk and early voting.</p>}
  <p>Match local or media tags across diary and crew for a boost. Three matching local or media cards also save 1 stamina. Rival + forum + volunteers gives the strongest boost. Contests and media can backfire. Media crews reduce risk.</p>

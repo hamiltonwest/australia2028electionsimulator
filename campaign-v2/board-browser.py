@@ -7,13 +7,21 @@ with sync_playwright() as w:
   for mode in ['national','local']:
    page=b.new_page(viewport={'width':width,'height':height},reduced_motion='reduce')
    page.set_default_timeout(9000)
-   page.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/')
-   page.evaluate("""() => {
-    localStorage.setItem('campaign_national_1_ALP_tight',JSON.stringify({party:'ALP',scenario:'tight',seed:0,orders:[]}))
-    localStorage.setItem('campaign_v2_7_tight_Dickson_ali_france_anthony_albanese',JSON.stringify({version:3,revision:1,leader:'anthony_albanese',nominee:'ali_france',orders:[],seed:0,redraw:false}))
-   }""")
+   trial='--effects' in sys.argv
+   page.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/'+('?effects=1' if trial else ''))
+   page.evaluate("""trial => {
+    localStorage.setItem((trial?'effects1_':'')+'campaign_national_1_ALP_tight',JSON.stringify({experiment:trial||undefined,party:'ALP',scenario:'tight',seed:0,orders:[]}))
+    localStorage.setItem((trial?'effects1_':'')+'campaign_v2_7_tight_Dickson_ali_france_anthony_albanese',JSON.stringify({experiment:trial||undefined,version:3,revision:1,leader:'anthony_albanese',nominee:'ali_france',orders:[],seed:0,redraw:false}))
+   }""",trial)
+
    for selector in (['.nationalStart','[data-role=ALP] button'] if mode=='national' else ['.team .commit','[data-nominee]','[data-leader]']):
     page.locator(selector).first.click()
+   if trial:
+    assert '40' in page.locator('.resourceRail').inner_text()
+    page.locator('.resourceRail').click()
+    assert ('Candidate Support' if mode=='local' else 'Public Confidence') in page.locator('.resourceInfo').inner_text()
+    page.keyboard.press('Escape')
+    assert not page.locator('.resourceInfo').is_visible()
    page.wait_for_function("document.querySelectorAll('.geo svg path').length>=150")
    page.evaluate("scrollTo(0,0)")
    page.wait_for_timeout(250)
