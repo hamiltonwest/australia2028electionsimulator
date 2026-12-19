@@ -29,3 +29,10 @@ button.line:hover{background:#f6ebd3}
 .hero img{height:72px;width:60px}.hero h1{font-size:23px;margin:2px 0}
 @media(min-width:981px){main{grid-template-columns:245px minmax(0,1fr) minmax(300px,24%)}.desk{padding:14px 20px}}
 @media(min-width:661px) and (max-width:980px){main{grid-template-columns:minmax(0,1fr) 290px}}
+.commit,.commit:hover{background:#183748;color:#fff2d0;border:1px solid #b59865;text-align:center;font-weight:600;margin-bottom:14px}
+.commit:disabled{opacity:.5;cursor:not-allowed}
+.local select,.local button{font-size:13px;margin:4px 0 8px;padding:8px}
+.local p{margin:8px 0 12px}
+.score{border-radius:7px;background:#182e3d;color:#fff4e3;padding:12px;font-size:12px}.score h2{margin:6px 0}
+.meter{height:6px;background:#5592d6;margin:8px 0}.meter div{height:100%;background:#ee6571}
+@media(max-width:980px){.local{grid-column:1/-1}}

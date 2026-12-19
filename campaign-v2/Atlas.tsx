@@ -4,8 +4,8 @@ import 'leaflet/dist/leaflet.css'
 import {colours,results,seats} from './data'
 
 const national=L.latLngBounds([[-44,112],[-10,154]])
-type Props={seat:string,choose:(seat:string)=>void,focus:number,booth:number}
-export default function Atlas({seat,choose,focus,booth}:Props){
+type Props={seat:string,choose:(seat:string)=>void,focus:number,booth:number,onPin:(i:number)=>void}
+export default function Atlas({seat,choose,focus,booth,onPin}:Props){
  const el=useRef<HTMLDivElement>(null)
  const map=useRef<L.Map|null>(null)
  const areas=useRef(new Map<string,L.Polygon>())
@@ -43,10 +43,10 @@ export default function Atlas({seat,choose,focus,booth}:Props){
    setPlace('')
    const layer=L.layerGroup()
    const points=results(seat).b
-   points.forEach(([lat,lon,votes,share,,name])=>{
+   points.forEach(([lat,lon,votes,share,,name],index)=>{
      if(lat==null||lon==null||!votes)return
      L.circleMarker([lat,lon],{radius:6,color:'#fff9e8',weight:2,fillColor:'#132e40',fillOpacity:1})
-       .bindTooltip(name).on('click',()=>{m.setView([lat,lon],Math.max(m.getZoom(),13));setPlace(name+' · '+votes.toLocaleString('en-AU')+' votes · '+(share/10).toFixed(1)+'% '+results(seat).f[0][1])}).addTo(layer)
+       .bindTooltip(name).on('click',()=>{onPin(index);m.setView([lat,lon],Math.max(m.getZoom(),13));setPlace(name+' · '+votes.toLocaleString('en-AU')+' votes · '+(share/10).toFixed(1)+'% '+results(seat).f[0][1])}).addTo(layer)
    })
    function zoom(){if(m.getZoom()>=8)layer.addTo(m);else layer.remove();setOverview(m.getZoom()<5)}
    zoom();m.on('zoomend',zoom)

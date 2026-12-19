@@ -3,18 +3,19 @@ import {createRoot} from 'react-dom/client'
 import {create} from 'zustand'
 import {candidates,colours,historical,imageOf,results,seats} from './data'
 import Atlas from './Atlas'
+import {Local} from './Local'
 import './style.css'
 
 const useGame=create<{who:number,seat:string}>(()=>({who:0,seat:'Dickson'}))
 const select=(seat:string)=>useGame.setState({seat})
-function Roster(){
+function Roster({play}:{play:()=>void}){
  const {who}=useGame()
- return <section className="team"><small>Politician cards · 0{who+1} / 06</small><h2>Choose a campaign</h2><div className="deck">{candidates.map(([n,home,trait,party],i)=>
+ return <section className="team"><button className="commit" onClick={play}>Play Dickson · Ali France</button><small>Politician cards · 0{who+1} / 06</small><h2>Choose a campaign</h2><div className="deck">{candidates.map(([n,home,trait,party],i)=>
  <button key={n} aria-pressed={i===who} onClick={()=>useGame.setState({who:i,seat:home==='Queensland'?'Dickson':home})}>
  <img src={imageOf(n)} alt=""/><span><b>{n}</b><em>{home} · {party}</em></span>
  </button>)}</div><p>Senators open on a featured seat in their state.</p></section>
 }
-function Explorer(){
+function Explorer({playing,back}:{playing:boolean,back:()=>void}){
  const {seat,who}=useGame()
  const [focus,refocus]=useState(0)
  const [booth,locate]=useState(-1)
@@ -25,10 +26,11 @@ function Explorer(){
  const info=seats.find(s=>s.n===seat)!
  const count=results(seat)
  const places=count.b.filter(b=>b[2]>0&&b[4]===1&&b[5].toLowerCase().includes(filter.toLowerCase())).sort((a,b)=>b[2]-a[2])
- return <><section className="desk"><div className="hero" style={{backgroundColor:colours[party]}}>
+ const target=(n:string)=>{locate(results('Dickson').b.findIndex(r=>r[5]===n))}
+ return <>{playing&&<Local back={back} venue={count.b[booth]?.[5]||''} target={target}/>}<section className="desk"><div className="hero" style={{backgroundColor:colours[party]}}>
  <img src={imageOf(name)} alt=""/><div><small>{party} · {home}</small><h1>{name}</h1>{trait}</div></div>
- <label>Explore an electorate<select value={seat} onChange={e=>{choose(e.target.value)}}>{[...seats].sort((a,b)=>a.n.localeCompare(b.n)).map(s=><option key={s.n} value={s.n}>{s.n} · {s.st}</option>)}</select></label>
- <Atlas seat={seat} choose={choose} focus={focus} booth={booth}/>
+ {!playing&&<label>Explore an electorate<select value={seat} onChange={e=>{choose(e.target.value)}}>{[...seats].sort((a,b)=>a.n.localeCompare(b.n)).map(s=><option key={s.n} value={s.n}>{s.n} · {s.st}</option>)}</select></label>}
+ <Atlas seat={seat} choose={n=>{if(!playing||n==='Dickson')choose(n)}} onPin={locate} focus={focus} booth={booth}/>
  <small>{info.st} / {info.rg}</small><h1>{seat}</h1>
  <b>{info.mem} · {info.inc}</b>
  <p>2025 final pair in {historical(seat)} — {count.f.map(([n,p])=>n+' ('+p+')').join(' vs ')}</p>
@@ -38,6 +40,6 @@ function Explorer(){
  {places.map((row,i)=>{const [,,v,p,,n]=row;return <button className="line" key={n+i} disabled={row[0]==null||row[1]==null} onClick={()=>{locate(count.b.indexOf(row));document.querySelector(".geo")?.scrollIntoView({block:"nearest"})}}><span>{n}</span><span>{v.toLocaleString('en-AU')}</span><b>{(p/10).toFixed(1)}%</b></button>})}
  {!places.length&&<p>No matching booths</p>}</section></>
 }
-function App(){return <><header><strong>Campaign ’28</strong><small>Federal election · Preview</small><a href="../index.html">Simulator ↗</a></header>
-<main><Roster/><Explorer/></main></>}
+function App(){const [playing,set]=useState(false);return <><header><strong>Campaign ’28</strong><small>Federal election · Preview</small><a href="../index.html">Simulator ↗</a></header>
+<main>{!playing&&<Roster play={()=>{useGame.setState({who:0,seat:'Dickson'});set(true)}}/>}<Explorer key={String(playing)} playing={playing} back={()=>set(false)}/></main></>}
 createRoot(document.getElementById('root')!).render(<App/>)
