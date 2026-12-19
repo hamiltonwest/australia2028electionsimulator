@@ -1,5 +1,5 @@
 import {dilemmas,type ResponseId} from './dilemmas.ts'
-import type {Attributes} from './attributes.ts'
+import {depleted,type Attributes} from './attributes.ts'
 import {replaceSelected,replacement,type Card,type Hand} from './hand.ts'
 import type {Treasury} from './politicalPower.ts'
 
@@ -34,7 +34,7 @@ export function localChoices(book:Treasury,tracks:Attributes,turn:number,pressur
   const ready=(uses.at(-1)?.turn??-20)+option.gap
   let reason=''
   if(turn>=20)reason='No next turn'
-  else if(option.id==='meeting'&&tracks.unity>30)reason='Needs Unity at 30% or below'
+  else if(option.id==='meeting'&&!depleted(tracks.unity))reason='Needs Unity at 33% or below'
   else if(option.id==='mediation'&&tracks.unity>40)reason='Needs Unity at 40% or below'
   else if(option.id==='mediation'&&tracks.support<=10)reason='Needs at least 11% Support'
   else if(option.id==='organisers'&&tracks.unity<=10)reason='Needs at least 11% Unity'

@@ -1,7 +1,7 @@
 import {localHand,localChoices,type Action} from './localDecisions.ts'
 import {commitDecision,treasury,openTurn,spendRedraw} from './politicalPower.ts'
 import {hearing,previewEffects,type EffectReport} from './campaignEffects.ts'
-import {attributes,handSlots} from './attributes.ts'
+import {attributes,depleted,handSlots} from './attributes.ts'
 import {adaptedTraits,style} from './vault.ts'
 import {localEffect,nominees,type Nominee} from './nominees.ts'
 import {tactic,impact} from './rival.ts'
@@ -72,7 +72,7 @@ export function play(save:CardSave,sites:readonly string[]){
     g.power--
    }
   }
-  const drawn=deal(seed,g.orders.length,sites,briefing(g).target,stamina,previous,!!promise||due===g.orders.length+1,Number(redraw),dates.length,carry,save.leader==='anthony_albanese',!!pp&&g.tracks.support<=30,handSlots(pp?g.tracks:undefined))
+  const drawn=deal(seed,g.orders.length,sites,briefing(g).target,stamina,previous,!!promise||due===g.orders.length+1,Number(redraw),dates.length,carry,save.leader==='anthony_albanese',!!pp&&depleted(g.tracks.support),handSlots(pp?g.tracks:undefined))
   const target=orders[g.orders.length-1]?.target
   if(target&&!drawn[0].some(c=>c.name===target)){
    const index=drawn[0].findIndex(c=>c.id!=='rival'&&!c.carried)

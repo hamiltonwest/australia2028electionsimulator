@@ -1,6 +1,6 @@
 import {responses,type ResponseId} from './dilemmas.ts'
 import type {Action} from './localDecisions.ts'
-import {attributes,type Attributes} from './attributes.ts'
+import {attributes,depleted,type Attributes} from './attributes.ts'
 import {atRival,type Pick3,type Card} from './hand.ts'
 
 type Change={spend?:boolean,source:string,name:string,unity:number,support:number}
@@ -36,7 +36,7 @@ export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hea
   if(diary.id==='rally')add(diary,-10,success?10:0)
   if(diary.id==='prep'&&!previous[2]?.meeting&&previous[2]?.id==='blitz')add(diary,10,0)
   if(hearingEffect?.support)changes.push({source:'hearing',name:hearingEffect.note,unity:0,support:hearingEffect.support})
-  else if(diary.id==='listen'&&(before.support<=30||before.scope==='national'&&repeat))add(diary,0,10)
+  else if(diary.id==='listen'&&(depleted(before.support)||before.scope==='national'&&repeat))add(diary,0,10)
   if(before.scope==='national'&&!success&&diary.tag==='media')add(diary,0,-10)
   if(action&&Object.hasOwn(responses,action))changes.push({source:action,...responses[action as ResponseId]})
   if(convert)changes.push({source:'packed',name:'Packed hall',unity:0,support:10})

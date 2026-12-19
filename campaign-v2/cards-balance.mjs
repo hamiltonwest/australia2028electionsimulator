@@ -31,7 +31,7 @@ for(const style of ['random','spend','immediate','adaptive']){
    const {g,stamina,current:dealt,previous,promise}=play(save,locations)
    if(beta){
     lowTurns+=Number(g.tracks.unity<=30||g.tracks.support<=30)
-    if(g.tracks.unity<=30&&i<19)save={...save,queued:'meeting'}
+    if(g.tracks.unity<=33&&i<19)save={...save,queued:'meeting'}
    }
    handTotal+=dealt.flat().length
    turnTotal++

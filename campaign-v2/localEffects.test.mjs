@@ -114,7 +114,7 @@ test('every pairing of track values supports holds, redraws, a meeting and a hea
   const swap=hearingSwap(h)
   assert.equal(!!swap,slots[0]===1)
   const ready=swap??h
-  for(const hand of unity<=30?[ready,assignCrew(ready,'meeting')]:[ready]){
+  for(const hand of unity<=33?[ready,assignCrew(ready,'meeting')]:[ready]){
    const legal=combinations(hand).filter(p=>cost(p)<=7)
    assert.ok(legal.length>=1)
    assert.ok(legal.some(p=>p[1].id==='listen'))
@@ -226,3 +226,17 @@ test('a hearing swap needs a blocked Diary row, replays and cannot be forged',()
 })
 import {dilemmas} from './dilemmas.ts'
 import {holdBlock} from './hand.ts'
+
+test('a row reduced to one card always has its recovery action',()=>{
+ const trio=[{},{id:'listen'},{}]
+ for(const value of [1,30,31,33,34]){
+  const open=value<=33,low=attributes('local',value,value)
+  assert.equal(slotsAt(value)===1,open)
+  assert.equal(previewEffects(low,trio,[]).success.after.support,value+(open?10:0))
+  assert.equal(!localChoices(treasury('candidate'),low,5,0).find(c=>c.id==='meeting').reason,open)
+  assert.equal(!nationalChoices(treasury('ALP'),attributes('national',value,value),5,0,false).find(c=>c.id==='meeting').reason,open)
+  if(open)for(let seed=0;seed<40;seed++)
+   assert.equal(deal(seed,5,sites,sites[0],7,[],false,0,20,[],false,true,handSlots(low))[1][0].id,'listen')
+ }
+})
+import {nationalChoices} from './nationalDecisions.ts'

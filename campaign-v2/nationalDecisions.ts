@@ -1,5 +1,5 @@
 import {dilemmas,type ResponseId} from './dilemmas.ts'
-import type {Attributes} from './attributes.ts'
+import {depleted,type Attributes} from './attributes.ts'
 import type {House} from './house.ts'
 import type {Treasury} from './politicalPower.ts'
 
@@ -24,7 +24,7 @@ export function nationalChoices(pp:Treasury,tracks:Attributes,turn:number,spare:
   const ready=(used.at(-1)?.turn??-20)+o.gap
   let reason=''
   if(turn>=20&&(o.id==='summit'||o.id==='meeting'))reason='No next turn'
-  else if(o.id==='meeting'&&tracks.unity>30)reason='Needs Party Unity at 30% or below'
+  else if(o.id==='meeting'&&!depleted(tracks.unity))reason='Needs Party Unity at 33% or below'
   else if(o.id==='summit'&&tracks.unity>40)reason='Needs Party Unity at 40% or below'
   else if(o.id==='summit'&&tracks.support<=10)reason='Needs at least 11% Confidence'
   else if(o.id==='digital'&&!hasTarget)reason='Plan an outer-metro visit with another eligible seat in the state'

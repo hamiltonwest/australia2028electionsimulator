@@ -21,7 +21,7 @@ export function Resources({tracks,pp,done}:{tracks:Attributes,pp:Treasury,done:b
    How well your team works together. At 75% or above, earn 1 extra PP each morning. Draws one Crew card at 1–33%, two at 34–66% and three from 67%. A pinned Crew card uses a slot. From 75%, trade 20 Unity for {tracks.scope==='local'?'a replacement crew':'interstate travel cover'} in Decisions.
    <h3>{names.support} · {tracks.support}% · {band(tracks.support)}</h3>
    How willing people are to listen. Draws one Diary card at 1–33%, two at 34–66% and three from 67%. A pinned Diary card uses a slot. At 75% or more, spend 20 points for {tracks.scope==='local'?'a Listening session':'a Community forum'}. Vote estimates remain separate.
-   <p>You always draw three Venues. Special rules · Low 1–30% · Steady 31–74% · High 75–100%</p>
+   <p>You always draw three Venues. Special rules · Recovery actions 1–33% · Low 1–30% · Steady 31–74% · High 75–100%</p>
    <h3>Political Power · {pp.balance} / 100</h3>
    {done?'Campaign complete.':<>At current Unity, next income is +{credited} PP{gain>credited?' ('+(gain-credited)+' over cap)':''}.</>}
    {tracks.scope==='local'?' Redraw once a turn for 10 PP. Press replies can earn up to 20 PP.':' Campaign funds pay for visits separately. Use Decisions to organise a summit or extend a visit.'}

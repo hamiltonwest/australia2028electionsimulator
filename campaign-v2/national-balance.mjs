@@ -6,7 +6,7 @@ import {createRequire} from 'node:module'
 import {leadership,terms,funds} from './leadership.ts'
 import {scenarios} from './house.ts'
 import {applySwap,combinations,dealtId,hearingSwap,holdBlock} from './hand.ts'
-import {handSlots} from './attributes.ts'
+import {depleted,handSlots} from './attributes.ts'
 import {itinerary,routeHand,nationalHand} from './tour.ts'
 import {assignCrew} from './localDecisions.ts'
 import {blitzTargets,nationalChoices} from './nationalDecisions.ts'
@@ -47,7 +47,7 @@ for(const scenario of Object.keys(scenarios))for(const party of ['ALP','COA']){
    const dealt=routeHand(tour,result,route)
    // Swap a blocking pin when a hearing is due, Confidence is low or nothing else is affordable.
    const alternative=hearingSwap(dealt)
-   const swap=!!alternative&&(tour.due||tracks.support<=30||!combinations(dealt).some(c=>itinerary(tour,result,desk,c).spent<=tour.stamina))
+   const swap=!!alternative&&(tour.due||depleted(tracks.support)||!combinations(dealt).some(c=>itinerary(tour,result,desk,c).spent<=tour.stamina))
    const raw=swap?applySwap(dealt,true):dealt
    if(swap)swaps++
    // Count each action once per turn on this route, before committing another decision.
