@@ -1,3 +1,4 @@
+import {trialPrefix} from './beta'
 import type {Counter,Prepared} from "./house"
 import {useState} from 'react'
 import {results} from './data'
@@ -8,7 +9,7 @@ declare global {interface Window{ENGINE:{
  count:Counter
 }}}
 export const d=window.ENGINE.prepare(structuredClone(window.SIM.DATA))
-const key='campaign_v2_dickson_1'
+const key=trialPrefix+'campaign_v2_dickson_1'
 export const venues=results('Dickson').b.filter(b=>b[4]===1&&b[0]!=null).map(b=>b[5]).sort()
 export const parties=['Labor','Coalition','Greens','One Nation','Independent']
 function replay(plans:Plan[]){return plans.reduce(resolve,start())}

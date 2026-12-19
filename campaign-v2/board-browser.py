@@ -10,8 +10,9 @@ with sync_playwright() as w:
    trial='--effects' in sys.argv
    page.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/'+('?effects=1' if trial else ''))
    page.evaluate("""trial => {
-    localStorage.setItem((trial?'effects1_':'')+'campaign_national_1_ALP_tight',JSON.stringify({experiment:trial||undefined,party:'ALP',scenario:'tight',seed:trial?6:0,orders:[]}))
-    localStorage.setItem((trial?'effects1_':'')+'campaign_v2_7_tight_Dickson_ali_france_anthony_albanese',JSON.stringify({experiment:trial||undefined,version:3,revision:1,leader:'anthony_albanese',nominee:'ali_france',orders:[],seed:trial?6:0,redraw:false}))
+    const prefix=trial?'beta_'+document.querySelector('meta[name=campaign-build]').content+'_':''
+    localStorage.setItem(prefix+'campaign_national_1_ALP_tight',JSON.stringify({experiment:trial||undefined,party:'ALP',scenario:'tight',seed:trial?6:0,orders:[]}))
+    localStorage.setItem(prefix+'campaign_v2_7_tight_Dickson_ali_france_anthony_albanese',JSON.stringify({experiment:trial||undefined,version:3,revision:1,leader:'anthony_albanese',nominee:'ali_france',orders:[],seed:trial?6:0,redraw:false}))
    }""",trial)
 
    for selector in (['.nationalStart','[data-role=ALP] button'] if mode=='national' else ['.team .commit','[data-nominee]','[data-leader]']):

@@ -1,3 +1,4 @@
+import {trial} from './beta'
 import {useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
 import {create} from 'zustand'
@@ -44,5 +45,5 @@ function Explorer({playing,back}:{playing:boolean,back:()=>void}){
  {!places.length&&<p>No matching booths</p>}</section></>
 }
 function App(){const [federal,lead]=useState(false);const [playing,set]=useState(false);const [table,show]=useState(false);return <><header><strong>Campaign ’28</strong><small>Federal election · Preview</small><a href="../index.html">Simulator ↗</a></header>
-{federal?<Federal back={()=>lead(false)}/>:table?<Table initial={useGame.getState().seat} back={()=>show(false)}/>:<main>{!playing&&<Roster national={()=>lead(true)} cards={()=>show(true)} play={()=>{useGame.setState({who:0,seat:'Dickson'});set(true)}}/>}<Explorer key={String(playing)} playing={playing} back={()=>set(false)}/></main>}</>}
+{federal?<Federal back={()=>lead(false)}/>:table?<Table initial={useGame.getState().seat} back={()=>show(false)}/>:<main>{trial&&!playing&&<p className="betaNotice">Beta campaigns reset with each update. Your original campaign and collection stay intact.</p>}{!playing&&<Roster national={()=>lead(true)} cards={()=>show(true)} play={()=>{useGame.setState({who:0,seat:'Dickson'});set(true)}}/>}<Explorer key={String(playing)} playing={playing} back={()=>set(false)}/></main>}</>}
 createRoot(document.getElementById('root')!).render(<App/>)

@@ -1,3 +1,4 @@
+import {trialPrefix} from './beta'
 import {useEffect,useRef,useState} from 'react'
 import {Local,d,parties,venues} from './Local'
 import {dates,primary,diary,crew} from './game'
@@ -5,7 +6,7 @@ import {preview} from './trail'
 import {answer,fresh,replay,type Save} from './events'
 import './campaign.css'
 
-const slot='campaign_v2_dickson_2'
+const slot=trialPrefix+'campaign_v2_dickson_2'
 const newSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0]
 function load(){
  try{

@@ -8,7 +8,7 @@ import {effects} from './cardRun'
 import {nominees,localTraits,type Nominee} from './nominees'
 import '../assets/css/campaign.css?card-front'
 
-export const slot=(id?:Leader,nominee?:Nominee,seat?:SeatName,scenario:Scenario='tight')=>id?trialPrefix+'campaign_v2_7_'+scenario+'_'+seat+'_'+nominee+'_'+id:'campaign_v2_dickson_cards_3'
+export const slot=(id?:Leader,nominee?:Nominee,seat?:SeatName,scenario:Scenario='tight')=>id?trialPrefix+'campaign_v2_7_'+scenario+'_'+seat+'_'+nominee+'_'+id:trialPrefix+'campaign_v2_dickson_cards_3'
 function status(id?:Leader,nominee?:Nominee,seat?:SeatName,scenario?:Scenario){
  try{
   const data=localStorage.getItem(slot(id,nominee,seat,scenario))

@@ -3,8 +3,7 @@ import {labels,band,type Attributes} from './attributes'
 import {income,type Treasury} from './politicalPower'
 import './resources.css'
 
-export const trial=new URLSearchParams(location.search).get('effects')==='1'
-export const trialPrefix=trial?'effects1_':''
+export {trial,trialPrefix} from './beta'
 
 export function Resources({tracks,pp,done}:{tracks:Attributes,pp:Treasury,done:boolean}){
  const id=useId(),names=labels[tracks.scope]

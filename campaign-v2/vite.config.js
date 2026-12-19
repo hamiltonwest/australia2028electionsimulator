@@ -1,7 +1,13 @@
 import {defineConfig} from 'vite'
 export default defineConfig({
   // Share the classic card face without applying the national game layout to V2.
-  plugins:[{name:'classic-card-front',enforce:'pre',transform(css,id){
+  plugins:[{
+    name:'campaign-release',
+    apply:'build',
+    transformIndexHtml(){
+      return [{tag:'meta',attrs:{name:'campaign-build',content:String(Date.now())},injectTo:'head'}]
+    }
+  },{name:'classic-card-front',enforce:'pre',transform(css,id){
     if(!id.endsWith('/assets/css/campaign.css?card-front'))return
     const start=css.indexOf('.cmp .cmp-ltile.tcard{')
     const end=css.indexOf('/* back */',start)
