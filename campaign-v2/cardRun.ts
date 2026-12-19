@@ -35,7 +35,7 @@ export function play(save:CardSave,sites:readonly string[]){
  if(save.nominee!==undefined&&(!save.leader||!Object.hasOwn(nominees,save.nominee)))throw Error('Unknown nominee')
  const dates=calendar(save)
  if((save.revision!==undefined&&save.revision!==1)||save.version!==3||!Number.isInteger(seed)||seed<0||seed>4294967295||!Array.isArray(orders)||orders.length>dates.length||typeof save.redraw!=='boolean')throw Error('Invalid save')
- const g={...initial(seed),diaryTags:[] as string[],nominee:save.nominee,leader:save.leader,revision:save.revision},journal:string[]=[]
+ const g={...initial(seed),sites:save.leader?sites:undefined,diaryTags:[] as string[],nominee:save.nominee,leader:save.leader,revision:save.revision},journal:string[]=[]
  let promise='',pending:ReturnType<typeof afterTurn>['pending']
  let previous:Card[]=[],stamina=10
  function hand(redraw:boolean){

@@ -20,7 +20,7 @@ function load(){
 }
 type Props={venue:string,target:(n:string)=>void,back:()=>void}
 type Card=NonNullable<ReturnType<typeof replay>['pending']>
-export function Dispatch({card,date,respond}:{card:Card,date:string,respond:(n:number)=>void}){
+export function Dispatch({seat='Dickson',card,date,respond}:{seat?:string,card:Card,date:string,respond:(n:number)=>void}){
  const ref=useRef<HTMLDialogElement>(null)
  const [missing,failed]=useState(false)
  useEffect(()=>{ref.current?.showModal()},[])
@@ -35,7 +35,7 @@ export function Dispatch({card,date,respond}:{card:Card,date:string,respond:(n:n
  <path d="M270 2h22l-4 5 4 5h-22M46 98V84h135v-9h178v9h135v16H46" fill="#182f3c"/>
  <path d="M192 88h158" stroke="#f2ce8c" strokeDasharray="3 6" strokeWidth="10"/>
  </svg>}</div>
- <div className="story"><small>Dickson · Local MP · Fictional event</small>
+ <div className="story"><small>{seat} · Local MP · Fictional event</small>
  <h2 id="event-title">{card.title}</h2><p>{card.question}</p>
  {card.options.map((o,i)=><button key={o.label} onClick={()=>respond(i)}>
  <b>{o.label}</b><span>{o.benefit}</span><em>{o.cost}</em></button>)}

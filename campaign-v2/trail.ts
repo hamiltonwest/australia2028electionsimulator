@@ -22,7 +22,7 @@ export const initial=(seed:number)=>({
  targets:[] as string[],briefed:false
 })
 export type Run=ReturnType<typeof initial>
-export function briefing(g:Run & {leader?:Leader}){
+export function briefing(g:Run & {leader?:Leader,sites?:readonly string[]}){
  const i=g.orders.length
  const deck=g.leader?fullNews:news
  if(i>=deck.length)throw Error('Count complete')
@@ -31,7 +31,7 @@ export function briefing(g:Run & {leader?:Leader}){
  const [headline,,issue]=i===0||i>=end?deck[i]:items[i-1]
  // Prefer places the campaign has left open and avoid repeating the last two visits.
  const unguarded=new Set(g.orders.slice(-3).filter(p=>p.action===0||p.team===0).map(p=>p.venue))
- const pool=news.map(x=>x[1]).filter(n=>!g.targets.slice(-2).includes(n))
+ const pool=(g.sites??news.map(x=>x[1])).filter(n=>!g.targets.slice(-2).includes(n))
  const open=pool.filter(n=>!unguarded.has(n))
  const target=open[Math.floor(roll(g.seed,'rival',i)*open.length)]
  const repeat=g.orders.at(-1)?.action

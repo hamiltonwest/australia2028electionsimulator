@@ -11,7 +11,7 @@ const useGame=create<{who:number,seat:string}>(()=>({who:0,seat:'Dickson'}))
 const select=(seat:string)=>useGame.setState({seat})
 function Roster({play,cards}:{play:()=>void,cards:()=>void}){
  const {who}=useGame()
- return <section className="team"><button className="commit" onClick={cards}>Play Dickson · 20 turns</button><button className="previous" onClick={play}>Previous campaigns · 2.2 / 0.3</button><small>Politician cards · 0{who+1} / 06</small><h2>Choose a campaign</h2><div className="deck">{candidates.map(([n,home,trait,party],i)=>
+ return <section className="team"><button className="commit" onClick={cards}>Local campaign · 20 turns</button><button className="previous" onClick={play}>Previous campaigns · 2.2 / 0.3</button><small>Politician cards · 0{who+1} / 06</small><h2>Choose a campaign</h2><div className="deck">{candidates.map(([n,home,trait,party],i)=>
  <button key={n} aria-pressed={i===who} onClick={()=>useGame.setState({who:i,seat:home==='Queensland'?'Dickson':home})}>
  <img src={imageOf(n)} alt=""/><span><b>{n}</b><em>{home} · {party}</em></span>
  </button>)}</div><p>Senators open on a featured seat in their state.</p></section>
@@ -42,5 +42,5 @@ function Explorer({playing,back}:{playing:boolean,back:()=>void}){
  {!places.length&&<p>No matching booths</p>}</section></>
 }
 function App(){const [playing,set]=useState(false);const [table,show]=useState(false);return <><header><strong>Campaign ’28</strong><small>Federal election · Preview</small><a href="../index.html">Simulator ↗</a></header>
-{table?<Table back={()=>show(false)}/>:<main>{!playing&&<Roster cards={()=>show(true)} play={()=>{useGame.setState({who:0,seat:'Dickson'});set(true)}}/>}<Explorer key={String(playing)} playing={playing} back={()=>set(false)}/></main>}</>}
+{table?<Table initial={useGame.getState().seat} back={()=>show(false)}/>:<main>{!playing&&<Roster cards={()=>show(true)} play={()=>{useGame.setState({who:0,seat:'Dickson'});set(true)}}/>}<Explorer key={String(playing)} playing={playing} back={()=>set(false)}/></main>}</>}
 createRoot(document.getElementById('root')!).render(<App/>)

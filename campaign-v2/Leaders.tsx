@@ -1,13 +1,14 @@
+import {homes,eligible,incumbent,progress,type SeatName} from './progress'
 import {useState} from 'react'
 import {leaders,type Leader} from './calendar'
 import {effects} from './cardRun'
 import {nominees,localTraits,type Nominee} from './nominees'
 import '../assets/css/campaign.css?card-front'
 
-export const slot=(id?:Leader,nominee?:Nominee)=>id?'campaign_v2_dickson_5_'+nominee+'_'+id:'campaign_v2_dickson_cards_3'
-function status(id?:Leader,nominee?:Nominee){
+export const slot=(id?:Leader,nominee?:Nominee,seat?:SeatName)=>id?'campaign_v2_6_'+seat+'_'+nominee+'_'+id:'campaign_v2_dickson_cards_3'
+function status(id?:Leader,nominee?:Nominee,seat?:SeatName){
  try{
-  const data=localStorage.getItem(slot(id,nominee))
+  const data=localStorage.getItem(slot(id,nominee,seat))
   if(!data)return 'Start campaign'
   const last=JSON.parse(data)
   const n=last.orders.length
@@ -15,7 +16,7 @@ function status(id?:Leader,nominee?:Nominee){
  }catch{return 'Open campaign'}
 }
 
-function Card({id,party,choose,label}:{id:Nominee,party?:Leader,choose:()=>void,label:string}){
+function Card({id,seat,party,choose,label}:{seat:SeatName,id:Nominee,party?:Leader,choose:()=>void,label:string}){
  const person=nominees[id]
  const l=party&&leaders[party]
  const [good,bonus,bad,cost]=party&&l?[l.strength,effects[party][0],l.liability,effects[party][1]]:localTraits[id]
@@ -25,7 +26,7 @@ function Card({id,party,choose,label}:{id:Nominee,party?:Leader,choose:()=>void,
  <span className="tc-top"><b className="lt-name">{person.name}</b><img className="crest" src="../assets/img/logos/alp.png" alt=""/></span>
  <span className="tc-art"><img className="lt-ph" src={'../'+person.art.src} alt="" style={{objectPosition:person.art.pos}}/>
  <i className="tc-holo"/><span className="lt-badge ch">{party?'Party leader':'Candidate'}</span></span>
- <span className="tc-type">Labor <small>{party?'Party-wide':'Dickson · QLD'}</small></span>
+ <span className="tc-type">Labor <small>{party?'Party-wide':seat}</small></span>
  <span className="tc-moves">
  <span className="pk good"><b>+ {good}</b><br/>{bonus}</span>
  <span className="pk bad"><b>− {bad}</b><br/>{cost}</span>
@@ -38,21 +39,31 @@ function Card({id,party,choose,label}:{id:Nominee,party?:Leader,choose:()=>void,
  </div>
 }
 
-export function Leaders({open,back}:{open:(id:Leader|'old',nominee?:Nominee)=>void,back:()=>void}){
+export function Leaders({seat,change,open,back}:{seat:SeatName,change:(s:SeatName)=>void,open:(id:Leader|'old',nominee?:Nominee)=>void,back:()=>void}){
  const [candidate,setCandidate]=useState<Nominee>()
+ const p=progress(localStorage)
+ const members=(Object.keys(nominees) as Nominee[]).filter(id=>eligible(p,seat,id,incumbent))
+ const options=(Object.keys(leaders) as Leader[]).filter(id=>eligible(p,seat,homes[seat],id))
  return <div className="leadPick cmp">
- <small>Dickson · Labor · 20 turns · {candidate?'2':'1'} of 2</small>
+ <small>{seat} · Labor · 20 turns · {candidate?'2':'1'} of 2</small>
  <h1>{candidate?'Choose your party leader':'Choose your local candidate'}</h1>
  {candidate?<div className="shortlist"><button onClick={()=>setCandidate(undefined)}>‹ Change candidate</button>
- <div><b>{nominees[candidate].name} · Dickson</b><br/>{localTraits[candidate][1]} {localTraits[candidate][3]}</div></div>:
- <p>Defend Dickson in a fictional 2028 election. Ali France is the sitting member. The other cards let you try an alternative Labor nomination.</p>}
- {candidate&&<p>Only the chosen leader adds party effects. Choosing your nominee again combines both roles. Each pairing saves separately.</p>}
- <div className={'leaders'+(candidate?'':' nominees')}>
- {candidate?(Object.keys(leaders) as Leader[]).map(id=>
- <Card key={'party'+id} id={id} party={id} choose={()=>open(id,candidate)} label={status(id,candidate)}/>):
- (Object.keys(nominees) as Nominee[]).map(id=>
- <Card key={id} id={id} choose={()=>{setCandidate(id);window.scrollTo(0,0)}} label="Choose candidate"/>)}
+ <div><b>{nominees[candidate].name} · {seat}</b><br/>{localTraits[candidate][1]} {localTraits[candidate][3]}</div></div>:
+ <><label>Electorate<select value={seat} onChange={e=>change(e.target.value as SeatName)}>
+ {(Object.keys(homes) as SeatName[]).map(s=><option key={s} value={s}>{s} · {nominees[homes[s]].name}</option>)}
+ </select></label>
+ <p>Win as the sitting member to field them anywhere. All four seats use the same fictional marginal Labor contest with local polling places.</p></>}
+ {candidate&&<p>Anthony Albanese starts as Labor leader. Form government with another Labor leader in the original campaign to unlock them here.</p>}
+ <div className={'leaders'+(candidate?'':' nominees')+' career'}>
+ {candidate?options.map(id=>
+ <Card seat={seat} key={'party'+id} id={id} party={id} choose={()=>open(id,candidate)} label={status(id,candidate,seat)}/>):
+ members.map(id=>
+ <Card seat={seat} key={id} id={id} choose={()=>{setCandidate(id);window.scrollTo(0,0)}} label={id===homes[seat]?'Sitting member':'Unlocked candidate'}/>)}
  </div>
+ <details className="careerRecord"><summary>Career unlocks · {p.members.length}/4 members · {p.vault.length} Vault Legends</summary>
+ {(Object.keys(homes) as SeatName[]).map(s=><p key={s}>{nominees[homes[s]].name} · {p.members.includes(homes[s])?'Available everywhere':'Win '+s}</p>)}
+ <p>Party leaders · {options.map(id=>leaders[id].name).join(', ')}</p>
+ <p>Progress is saved in this browser. Original campaign rewards must be on this same site.</p></details>
  <div className="archive"><button onClick={back}>‹ Electorate explorer</button><button data-classic onClick={()=>open('old')}>10-turn version · {status()}</button></div>
  </div>
 }

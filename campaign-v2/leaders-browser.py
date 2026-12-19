@@ -11,7 +11,8 @@ with sync_playwright() as w:
   p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/')
   nominee='ali_france' if width==1280 else 'tanya_plibersek'
   def pick_candidate():
-   p.wait_for_function("document.querySelectorAll('[data-nominee]').length===4&&Array.from(document.querySelectorAll('.leaders img')).every(i=>i.naturalWidth>0)")
+   p.locator('.leadPick select').select_option('Dickson' if width==1280 else 'Sydney')
+   p.wait_for_function("document.querySelectorAll('[data-nominee]').length===1&&Array.from(document.querySelectorAll('.leaders img')).every(i=>i.naturalWidth>0)")
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
    p.locator('[data-nominee='+nominee+']').click()
   def enter():
@@ -20,6 +21,12 @@ with sync_playwright() as w:
    p.wait_for_function("document.querySelectorAll('.leaders .lt-ph').length===3&&Array.from(document.querySelectorAll('.leaders img')).every(i=>i.naturalWidth>0)")
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
    p.locator('[data-leader='+leader+']').click()
+  p.locator('.team .commit').click()
+  pick_candidate()
+  assert p.locator('[data-leader]').count()==1
+  assert p.locator('[data-leader=anthony_albanese]').count()==1
+  p.evaluate('''localStorage.setItem('es2028_campaign_hof_v1',JSON.stringify([{party:'ALP',gov:true,leader:'jim_chalmers'},{party:'ALP',gov:true,leader:'tanya_plibersek'}]))''')
+  p.reload()
   enter()
   pics=set()
   for turn in range(20):

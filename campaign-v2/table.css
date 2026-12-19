@@ -72,3 +72,6 @@
 .shortlist button{width:auto}
 @media(max-width:960px){.leaders.nominees{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:760px){.leaders.nominees{grid-template-columns:1fr}}
+.leaders.career{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),330px));justify-content:center}
+.careerRecord{padding:12px;background:#fffaf0;margin:14px 0}
+.careerRecord summary{cursor:pointer;font-weight:bold}
