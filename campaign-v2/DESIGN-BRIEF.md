@@ -207,7 +207,7 @@ Boards for each look are on the [visual directions canvas](https://claude.ai/art
 | --- | --- | --- | --- | --- |
 | A. Ballot paper | Saved | Ballot green, black rules and numbered boxes. Stamina sits in a ballot box. | Clearest numbers and strongest contrast | Can feel plain without good card art |
 | D. Trading cards | New | Reuses the classic card stock, foil frames, Fraunces type and photo library for campaign draws | Rarity is already familiar, and the art exists | Photos are small on the desktop board. Each needs a licence check and visible credit. |
-| E. Card table | New | Chunky cards on a table, a colour per row, the rival's plan shown on the map and the turn's reach added up in the plan bar | Quickest to read at a glance, and it shows why a hand scored well | Needs about 25 original illustrations across the full card list |
+| E. Card table | New | Chunky cards on a table, a colour per row, the rival's plan shown on the map and the turn's reach added up in the plan bar | Quickest to read at a glance, and it shows why a hand scored well | Needs original illustrations for all 39 campaign cards, plus any rarity upgrades |
 | B. Tally room, C. Road trip | Earlier options | Election-night board, tourist road signs | Kept for reference | Not preferred so far |
 
 **Foil tiers in D.** Common is plain stock, Uncommon is the existing Silver foil, Rare is Gold and Legendary is Holo. Bronze and Vault stay with politician cards, so a campaign draw is never mistaken for a collected card. The holo effect should hold still under reduced motion.
