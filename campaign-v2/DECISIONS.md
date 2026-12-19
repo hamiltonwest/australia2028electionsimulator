@@ -32,7 +32,7 @@ All Unity, Candidate Support and Public Confidence values range from 1% to 100%.
 
 | Role and decision | Cost and availability | Effect and sacrifice | Gap / uses |
 | --- | --- | --- | --- |
-| Both · Team meeting | 0 PP, Unity 1–30%, through turn 19 | Restore 15 Unity points. Give up positive crew effects and combos while paying normal card costs. | 1 / unlimited |
+| Both · Team meeting | 0 PP, Unity 1–33%, through turn 19 | Restore 15 Unity points. Give up positive crew effects and combos while paying normal card costs. | 1 / unlimited |
 | Candidate · Branch mediation | 25 PP, Unity 1–40%, through turn 19 | Restore 20 Unity points and keep Crew active. Lose 10 Candidate Support points for cancelling public engagements. | 4 / 2 |
 | Candidate · Borrow organisers | 20 PP, select an unvisited booth, through turn 19 | Guarantee that booth in a fresh non-rival Venue slot tomorrow. Lose 10 Unity points for moving volunteers. | 3 / 3 |
 | Candidate · Call local radio | 15 PP, rival pressure active, media diary selected | Clear one pressure on success. Add 8 percentage points of backfire risk. Pay even on failure. | 3 / 3 |

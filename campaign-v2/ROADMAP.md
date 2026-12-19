@@ -2,9 +2,11 @@
 
 **[Downloadable design brief and AI handoff](DESIGN-BRIEF.md)** · [Phase D results in CSV](phase-d-balance.csv)
 
-**B1 complete** — [1,800 national campaigns](BALANCE-B1.md). Next balance step B2 tests the opening map and matched routes.
+**C2b in beta** — Open with 3 Venues, 2 Diary and 2 Crew. Support or Confidence sets Diary and Unity sets Crew. [Results against B1](BALANCE-C2B.md).
 
-**Next card rule · C2b (planned)** — Open with 3 Locations, 2 Diary and 2 Crew. The beta currently has C1 and C2a interface prototypes with the original draws.
+**Next interface step · T1 (planned)** — One [top bar](DESIGN-BRIEF.md#2b-proposed-top-bar--who-am-i-am-i-winning-what-needs-me) with your politician in the top left.
+
+**Next balance step · B2** — Test the opening map and matched routes against [B1](BALANCE-B1.md) and C2b. Include the harder local seats found in C2b.
 
 **Next national story milestone · Phase E, stages 4.2–4.3** — Bring back the illustrated national questions and turn-four debate. Phases A through D are available via `?effects=1` in the campaign build.
 
@@ -18,8 +20,9 @@ This page sets the delivery order and tracks progress. The [interface brief](UI-
 | B | E2, D2, UI-4.2 | Manage a local team, recover lost Crew slots and keep promises | Implemented in beta |
 | C | E3, D3, UI-4.3 | Run a national campaign against an AI with the same constraints | Implemented in beta |
 | D | E4, D4, UI-4.4 | Trade influence for opportunities and build around politician traits | Implemented in beta |
-| Card overhaul | C1–C5 | Read effects, plan a turn, pin a spare and draw stronger rare cards from a finite deck | C1 and C2a in beta, C2b planned |
-| Balance | B1–B5 | Separate scenario difficulty from card, leader and event balance | B1 complete, B2 next |
+| Card overhaul | C1–C5 | Read effects, plan a turn, pin a spare and draw stronger rare cards from a finite deck | C1, C2a and C2b in beta, C3 next |
+| Top bar | T1–T3 | See who you are, whether you are winning and what needs attention in one bar | Planned, T1 next |
+| Balance | B1–B5 | Separate scenario difficulty from card, leader and event balance | B1 and C2b check complete, B2 next |
 | E | E5, D4 follow-up, UI-5, 4.2–4.3 | Face a national question each turn and a debate on turn four | Next |
 | F | 4.4–6.0 | Resolve the election, pursue leadership and build a collection | Planned |
 | G | 6.1–7.0 | Expand playable campaigns and prepare for release | Proposed |
@@ -41,6 +44,8 @@ Keep each checkpoint small enough to test, commit and push independently. Update
 1. **E2** (local hearing pledges and low Candidate Support implemented in beta) — Trial Community forum, Listening session, Marathon rally, Quiet preparation, Branch mentors and Full mobilisation. Add one return promise and low Candidate Support consequences. Guarantee an affordable listening option.
 2. **D2 and UI-4.2** (drawer, Team meeting, Branch mediation, Call local radio and Borrow organisers implemented) — Open Decisions beside the map or in a phone sheet. Queue one optional action with costs, cooldowns and Undo. Introduce the free Team meeting alongside restricted draws, then Branch mediation, Call local radio and Borrow organisers. Add compact card row tabs and show how holds affect tomorrow’s draw.
 
+The table below is the original Crew-only rule. C2b replaced it in the beta.
+
 | Opening Unity | Crew slots | Total hand including holds | Consequence |
 | --- | --- | --- | --- |
 | 1–15% | 1 | 7 | A held Crew occupies the only slot |
@@ -48,7 +53,7 @@ Keep each checkpoint small enough to test, commit and push independently. Update
 | 31–74% | 3 | 9 | Standard hand |
 | 75–100% | 3 | 9 | Earn 1 extra PP on income turns |
 
-Keep three Venue and three Diary slots. Team meeting restores 15 Unity points at the cost of crew benefits. Local beta hands now enforce these limits. Regression checks cover recovery at zero PP, three affordable plans, a playable hearing when due, redraws, held-only Crew and turns 19–20.
+Team meeting restores 15 Unity points at the cost of crew benefits. Local beta hands now enforce these limits. Regression checks cover recovery at zero PP, three affordable plans, a playable hearing when due, redraws, held-only Crew and turns 19–20.
 
 ### C · National campaign
 
@@ -77,7 +82,7 @@ The automated player used the Summit early enough to avoid low Unity in this sam
 
 Run `node national-balance.mjs 5 early`, then repeat with `adaptive` and `organise`. Across three scenarios, two parties and five paired seeds per strategy, the scripts started 0, 6 and 131 of 600 turns respectively with either track at 75% or higher. Organising used 45 travel covers. On a knife edge, Labor averaged 74.0, 75.2 and 74.8 seats respectively. The Coalition averaged 65.6, 66.6 and 63.8 and won none of those 15 runs. These scripted runs test reachability. They do not estimate human win rates. Check Coalition openings and how readily players discover high-track decisions in a larger playtest before adjusting thresholds.
 
-### Card overhaul · Planned alongside balance work
+### Card overhaul · Alongside balance work
 
 See [the design brief, section 2A](DESIGN-BRIEF.md#2a-proposed-card-overhaul--read-plan-pin-and-play) for a worked hand and rules. C1–C5 are card checkpoints, distinct from the completed national Phase C. Keep each change independently testable. Compare future draws against the recorded B1 control. The first beta interface pass includes labelled costs and targets, one-step Undo and mobile category tabs. Human readability testing and map previews remain open.
 
@@ -85,12 +90,22 @@ See [the design brief, section 2A](DESIGN-BRIEF.md#2a-proposed-card-overhaul--re
 | --- | --- | --- |
 | C1 · Card faces | Fixed stamina corner, category, named target, signed effect, trigger, cost or downside and written rarity. Link scope to the map or affected counter. | Four of five new testers can explain cost, area, benefit and drawback in five seconds on phone and desktop. |
 | C2a · Planning | Persistent stamina left and next turn, one-tap Pin per row, fresh draw count, affordable swaps, combo preview and Undo. | Pinning never plays a card. The player can predict tomorrow’s draw even with reduced Crew slots. Preview matches dispatch. |
-| C2b · Draw scaling (planned) | Always three Locations. Candidate Support or national Public Confidence controls Diary. Local or Party Unity controls Crew. Each independently gives one at 1–33%, two at 34–66%, three at 67–100%. Start 3/2/2. | Pins occupy slots. Test 33/34 and 66/67, 3/1/1 recovery, promised hearings, preview and rival parity before C3. |
+| C2b · Draw scaling (in beta) | Always three Locations. Candidate Support or national Public Confidence controls Diary. Local or Party Unity controls Crew. Each independently gives one at 1–33%, two at 34–66%, three at 67–100%. Start 3/2/2. | Pins occupy slots. Done. Thresholds, 3/1/1 recovery, promised hearings, previews and rival parity are tested. Local difficulty needs a wider check before C3. |
 | C3 · Deck | After B1, add seeded category piles, remaining copies, discards and reshuffles. Protect promises, rival venues, pins and an affordable trio. | Both roles complete 20 turns. Copy counts reconcile across redraw, replacements, save and replay. |
 | C4 · Rarity | Trial stronger Uncommon, Rare and Legendary effects against Common equivalents. Use shared preset lists. | B4 compares identical scenarios with and without upgrades. Rare pulls feel valuable and players can still win without them. |
 | C5 · Feedback | Refine deal, selection, pin, combo, rare reveal and map scoring. Apply existing speed, audio and reduced-motion settings. | Rapid interactions never block, duplicate effects or move controls. Verify 320 and 375 px, desktop and keyboard. |
 
 Use Hearthstone’s clear costs, Balatro’s visible scoring and deck inspection, and the predictable information placement of physical Pokémon cards. Retain the project’s own art. Test interaction timing from C1 onward. Keep Phase E event effects separately switchable during balance comparisons.
+
+### Top bar · Planned
+
+Full plan and wireframe in [design brief section 2B](DESIGN-BRIEF.md#2b-proposed-top-bar--who-am-i-am-i-winning-what-needs-me). Layout only, in the current visual style.
+
+| Order | Deliverable | Ready when |
+| --- | --- | --- |
+| T1 · One bar | Portrait, score, resources, Decisions and turn in fixed positions for both roles. One Today line for the issue, rival and top alert. | The map starts by 150 px at 1280 × 720 and by 200 px on a 375 px phone. Every item from the old strips has one home. |
+| T2 · Panels | Portrait opens Your campaign. Each number opens a four-line explanation. Menu holds rules, sound and leaving. | New players find what Support does, their liability and how to leave, each in one attempt. |
+| T3 · Live changes | Show plan changes in the bar and one prioritised alert. | Previews match the dispatch. Four of five new players say who they are, whether they are winning and what needs attention in five seconds. |
 
 ### Balance · Work alongside Phase E
 

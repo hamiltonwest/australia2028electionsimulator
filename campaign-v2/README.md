@@ -8,7 +8,7 @@ Open **Compare → Multiple cards** to try a different plan without ending the t
 
 National beta campaigns include Party Unity, Public Confidence, state hearing promises, Team meetings, Backbench Peace Summits and a two-seat Digital Blitz. Select a complete plan at an outer-metro seat, then choose Decisions to extend the visit. Run `python3 national-decisions-browser.py 4917` to check both leaders through reload.
 
-Each production build stamps a release ID in the HTML. Beta runs resume only within that release. Classic campaign data and collection unlocks stay separate. Test a simulated update with `python3 beta-browser.py 4917`. The local beta includes Unity-based Crew limits, the Decisions drawer, return hearings and compact phone controls.
+Each production build stamps a release ID in the HTML. Beta runs resume only within that release. Classic campaign data and collection unlocks stay separate. Test a simulated update with `python3 beta-browser.py 4917`. Beta hands open at 3/2/2. Support or Confidence sets the Diary row and Unity sets the Crew row. The local beta includes the Decisions drawer, return hearings and compact phone controls.
 
 Separate preview at /campaign-build/index.html. Serve the repository root over HTTP.
 Rebuild from campaign-v2 with Node 22.18+ and npm ci followed by npm run build.

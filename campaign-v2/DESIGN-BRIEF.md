@@ -1,15 +1,16 @@
 # Campaign ’28 | Design brief and AI handoff
 
-**Checkpoint** · C1 and C2a beta, source [dc631b4](https://github.com/hamiltonwest/australia2028electionsimulator/commit/dc631b4) · [B1 results](BALANCE-B1.md)
+**Checkpoint** · C1, C2a and C2b beta, source [6419468](https://github.com/hamiltonwest/australia2028electionsimulator/commit/6419468) · [B1 results](BALANCE-B1.md) · [C2b results](BALANCE-C2B.md)
 **[Play the beta](https://electionsimulator2028.au/campaign-build/?effects=1)** · [Repository](https://github.com/hamiltonwest/australia2028electionsimulator) · [Roadmap](ROADMAP.md) · [Benchmark data](phase-d-balance.csv)
 
 ### Start here if taking over development
 
-> Continue in campaign-v2. Check main and codex/campaign-v2 against the checkpoint before editing. B1 is complete. The next planned card rule is C2b, opening at 3/2/2. Test against the current control before changing deck strength. B2 covers the starting map. Phase E remains the next national story milestone. Push small verified checkpoints when authorised.
+> Continue in campaign-v2. Check main and codex/campaign-v2 against the checkpoint before editing. B1 and C2b are complete. The beta opens at 3/2/2. Next are the top bar layout (section 2B, T1) and B2 on the starting map. C3 finite decks follow. Test against the C2b results before changing deck strength. Phase E remains the next national story milestone. Push small verified checkpoints when authorised.
 
 This is the consolidated brief. The roadmap tracks delivery. Earlier card and interface studies include proposals and historical observations. For implemented behaviour, check the code and tests at the revision you are working on. The balance targets and event flow below are proposals unless explicitly described as shipped.
 
 **Card overhaul** · Section 2A covers face layout, map scope, stamina, pins, deck rules, stronger rarity tiers, feedback and acceptance tests.
+**Top bar** · Section 2B plans one bar for identity, score, resources and alerts.
 
 ## 1. What the player should experience
 
@@ -28,8 +29,8 @@ Keep the browser and the existing React, TypeScript and Leaflet stack. Keep the 
 ## 2. The live turn
 
 1. **Read the map.** Check the rival, current margin or gap to 76, promises due and likely travel costs. Inspecting an electorate should leave the chosen plan intact until the player confirms a stop. Preserve deep inspection down to polling places where data exists.
-2. **Build a plan.** Over 20 turns, play one Venue, one Diary and one Crew card. Normally see three of each, including a rival venue. Keep up to one eligible spare per row for the next turn. It occupies a slot. Base stamina resets to 10 with explicit carry-over modifiers. Pay attention to risk, combos, travel and next-turn stamina.
-3. **Manage the team.** Campaign Unity and Candidate Support are local. Party Unity and Public Confidence are national. Start at 50%, bounded to 1–100%, separate from polling. Unity of 16–30% gives two Crew slots and 1–15% gives one. Above 30% gives three. A low team must have a viable path back.
+2. **Build a plan.** Over 20 turns, play one Venue, one Diary and one Crew card. Always see three Venues, including the rival's. Support or Confidence sets the Diary row and Unity sets the Crew row, from one to three cards each. Open at 3/2/2. Keep up to one eligible spare per row for the next turn. It occupies a slot. Base stamina resets to 10 with explicit carry-over modifiers. Pay attention to risk, combos, travel and next-turn stamina.
+3. **Manage the team.** Campaign Unity and Candidate Support are local. Party Unity and Public Confidence are national. Start at 50%, bounded to 1–100%, separate from polling. Each track draws one card at 1–33%, two at 34–66% and three from 67%. A row down to one card always has a recovery action.
 4. **Choose one optional decision.** Political Power starts at 40, caps at 100 and normally earns about 10 per subsequent turn. Preserve Undo before commitment. At 75% or above, spend 20 points from the relevant track for a special action. This also uses the decision slot. Local actions replace fresh Crew or Diary cards. National actions cover an interstate stamina shortfall of one or bring in a forum. Protect held cards.
 5. **Compare and commit.** Compare single or multiple changes by expected swing, risk or stamina. Show the trade-off before committing. Example — when keeping a return hearing below 90% Support, Packed hall can exchange 9 reach for 10 Support while keeping its stamina discount. Show the actual capped result. The dispatch explains the outcome and links to the journal.
 6. **Adapt.** Four optional dilemma windows occur on turns 3–4, 7–8, 11–12 and 15–16. Exhausted volunteers and a leaked proposal create opposing pressures. Passing is free. Seed the timing so reloading cannot reroll a choice. Local press events already exist. Compulsory national questions are still to come.
@@ -38,7 +39,7 @@ Keep the browser and the existing React, TypeScript and Leaflet stack. Keep the 
 
 ## 2A. Proposed card overhaul | Read, plan, pin and play
 
-**Design goal.** In one glance a player can tell what a card costs, where its effect lands, what it changes and what they give up. In one tap they can play it or save it. The best moment is recognising a combination, seeing it fit the budget and watching the promised payoff reach the right place. C1 and C2a are in beta with labelled costs, base reach, scope, conditional effects, mobile row tabs, one-tap pins and one-step Undo. The live beta still uses the Phase D deal. C2b, finite piles, rarity, richer artwork, map previews and the new feedback sequence remain planned.
+**Design goal.** In one glance a player can tell what a card costs, where its effect lands, what it changes and what they give up. In one tap they can play it or save it. The best moment is recognising a combination, seeing it fit the budget and watching the promised payoff reach the right place. C1, C2a and C2b are in beta with labelled costs, base reach, scope, conditional effects, mobile row tabs, one-tap pins, one-step Undo and the scaled draw. Finite piles, rarity, richer artwork, map previews and the new feedback sequence remain planned.
 
 ### C1 · A consistent face for every campaign card
 
@@ -81,9 +82,9 @@ Keep a sticky stamina readout beside the hand with ten base segments, a numeric 
 
 On desktop keep all available choices beside the map. On phones use three row tabs with picked and pinned indicators, three readable horizontal card rows per active category and a fixed plan bar. Use at least 44 × 44 CSS pixel touch targets. Support Tab, Enter or Space, a labelled Pin button, Escape and visible focus. No drag, long press or hover is required.
 
-### C2b · Planned draw rule for both roles
+### C2b · Draw rule for both roles (in beta)
 
-**Start with 3/2/2 — 3 Location, 2 Diary and 2 Crew cards.** Location is the Venue row. Its three choices always include the rival. Read each percentage independently at the start of the turn, after the previous dispatch and any event answer. Both tracks start at 50%. This proposal supersedes the Crew-only draw rule for future development. It does not change the current live deal.
+**Start with 3/2/2 — 3 Location, 2 Diary and 2 Crew cards.** Location is the Venue row. Its three choices always include the rival. Read each percentage independently at the start of the turn, after the previous dispatch and any event answer. Both tracks start at 50%. This replaces the earlier Crew-only rule in the beta. The standard game still deals nine cards.
 
 | Opening percentage | Diary slots from Candidate Support or Public Confidence | Crew slots from Campaign Unity or Party Unity |
 | --- | ---: | ---: |
@@ -92,10 +93,11 @@ On desktop keep all available choices beside the map. On phones use three row ta
 | 67–100% | 3 | 3 |
 
 - **Independent rows.** At 72% Support and 31% Unity draw 3/3/1. Reverse the scores for 3/1/3. Hand size ranges from five to nine. At 50/50 the starting hand offers 12 possible trios before costs. The same table applies to the national rival.
-- **Pins fill slots.** With a pin in every row at 50/50, deal two fresh locations, one fresh Diary and one fresh Crew alongside three carried cards. A pin can fill the only slot in a row. Warn before pinning and let the player release it. Recalculate the forecast for both success and backfire. Redraws respect the same capacities. No mid-turn slot changes.
-- **Make thresholds visible.** Show “Diary 2/3 · Support 64% · +3 for another card” and the matching Crew explanation. If spending 20 Support at 75%, preview “75 → 55 · Diary 3 → 2 tomorrow” before other modifiers. Keep 75% as the special action threshold. Track caps, recovery eligibility and card capacity are separate rules.
-- **Prevent dead ends.** Test all three to 27 trios. Preserve at least one affordable play, a way to recover each depleted track and an affordable promised hearing. If a single pinned Diary would block a due hearing, offer a clearly explained one-turn hearing substitution in that slot. Preserve the pin until accepted. If an expensive forced trio is unavoidable, show the minimum emergency discount. Never silently discard a pin or grant an extra slot.
-- **Build and test.** Share one capacity function across the deal, rival, preview, redraw, decisions, comparison, journal and simulations. Audit hard-coded three-card Diary indexes and six-plus-Crew counts. Test both axes at 1, 33, 34, 50, 66, 67 and 100, all nine band pairings, reload, final turn and pins. Compare low-track recovery, opening variety and win rates against B1 before introducing finite decks or rarity.
+- **Pins fill slots.** With a pin in every row at 50/50, deal two fresh locations, one fresh Diary and one fresh Crew alongside three carried cards. A pin can fill the only slot in a row. The plan bar warns when a pin would fill tomorrow's row, and the player can release it. Recalculate the forecast for both success and backfire. Redraws respect the same capacities. No mid-turn slot changes.
+- **Make thresholds visible.** The space beside a short row reads “Diary 2/3 · Support 64%” and “+3 for another card tomorrow”. The plan bar, Compare and the dispatch show changes such as “Diary 3 → 2”. The special action threshold stays at 75%.
+- **Prevent dead ends.** Every hand has an affordable play. At one Diary card the fresh card is a Listening session. At one Crew card a Team meeting is free. If a pin fills the only Diary slot, the player can swap it for a 2-stamina Listening session that turn, with Undo. The swap does not use the decision slot. If a pinned Crew card still makes every plan too expensive, its price drops by the smallest amount needed and the card says so. Pins are never silently discarded.
+- **Tested.** One capacity function in `attributes.ts` serves the deal, rival, preview, redraw, comparison, journal and simulations. Tests cover all 169 pairings of 13 track values on both sides of each threshold, with pins, redraws, the final turn and reload.
+- **Result.** Over 1,800 paired national campaigns, mean seats moved by 0.7 or less. In the local Dickson check, scripted wins fell from 72 to 54 in 100. See [the C2b results](BALANCE-C2B.md). Decide whether to ease local rival pressure after testing more seats and players.
 
 ### C3 · A real campaign deck
 
@@ -131,6 +133,71 @@ All four examples can keep the same hearing. The illustrative upgrades replace t
 | Resolve a turn | Show the biggest outcome first, then its causes and map movement. Honour existing Fast, Instant, Skip, sound and reduced-motion settings. Announce settled totals once for screen readers. |
 
 **Prototype and acceptance.** Start with one local hand and one national hand, including a rare card, a conditional downside, a pin and a cross-state move. On a 375 px phone and desktop, ask five new players to identify cost, target, upside and drawback in five seconds, then pin a spare and explain tomorrow’s draw. Aim for at least four of five unaided. Check 320 px, keyboard and reduced motion independently. Test rapid taps for duplicate actions and verify preview totals against actual results. Run the B4 matched-seed tests with rarity off and on. Track draws, legal offers, picks, pins, turn time, rare-free runs and win changes by rarity exposure. Investigate forced picks and streaks before adjusting copy counts.
+
+## 2B. Proposed top bar | Who am I, am I winning, what needs me
+
+**Design goal.** In five seconds a player can say who they are, whether they are winning and whether anything needs attention. Everything else is one tap away. This is a layout plan using existing colours, type and artwork. Nothing here is built yet.
+
+![Wireframe of the top bar on desktop and phone, with the portrait and number panels open](top-bar-wireframe.svg)
+
+**The problem today.** The same information sits in separate strips. At 1280 px the map starts about 210 px down. On a 375 px phone it starts about 355 px down in a local campaign and 292 px in a national one. The candidate's portrait is below the board.
+
+### What to take from Hearts of Iron IV
+
+| In HoI4 | In this game | Leave behind |
+| --- | --- | --- |
+| Flag in the top left opens the country screen | Your politician's portrait in the same corner, with a party colour border and the party named in text. It opens Your campaign. | Decorative frames and flag art |
+| One row of national resources | Three numbers for a candidate, four for a leader | Ten or more tiny counters |
+| A row of icon buttons for management screens | One labelled Decisions button with a count | Unlabelled icons |
+| Alerts that appear only when something is wrong | One alert at a time, in words, with the rest behind a count | A wall of flashing icons |
+| Date and speed in the top right | Turn and date in the top right. Time moves only on End turn. | Speed controls |
+| Dense hover tooltips | A short panel that opens on tap, click or keyboard | Anything that needs hover |
+
+### T1 · One bar, fixed positions
+
+Read left to right. Items never move or change order between turns.
+
+| Zone | Candidate | PM or opposition leader |
+| --- | --- | --- |
+| 1. You | Portrait, name, party and seat | Portrait, name, party and office |
+| 2. Score | Home seat estimate and gap. House tally beside it, smaller. | Party seats and how many more are needed for 76 |
+| 3. Resources | Unity, Support, Power | Unity, Confidence, Power, Funds |
+| 4. Act | Decisions, with the number ready. No number when none are. | Same |
+| 5. Time | Turn, date and Menu | Same |
+
+- **What earns a place.** A number that carries over between turns goes in the bar. A number that resets each turn stays with the hand. Stamina, Undo, pins and End turn therefore stay where they are. Funds moves up from the stamina strip.
+- **Show the meaning beside the number.** “Support 50% · 2 Diary” and “Unity 50% · 2 Crew”. Power shows its next income.
+- **Today line.** One slim row below the bar merges today's issue, the rival's plan and the top alert. It replaces the agenda and rival strips. Redraw moves beside the hand, where it acts.
+- **Size.** Desktop bar 60 px and Today line 36 px. Map starts by 150 px at 1280 × 720. Phone uses two rows of about 52 px plus the Today line. Map starts by 200 px at 375 px in Hand view.
+
+### T2 · Two kinds of panel
+
+Open one panel at a time, below the bar. Close with the same button, Escape or a tap outside. Opening a panel never changes the plan, pins or camera.
+
+- **Portrait → Your campaign.** Goal, strength, liability, party leader where relevant, and the journal. This replaces the portrait banner and the trait and leader drop-downs under the map.
+- **Number → What it does.** Four lines in the same order every time. *Now* is the current effect, *Next* is the distance to the next threshold, *Your plan* is the change if you end the turn and *Last turn* names the cause. Mark the 33% and 66% steps on a simple bar. One link explains how to raise it.
+- **Score → Seats.** Opens the existing House list. Decisions keeps its existing drawer.
+- **Menu.** Rules, sound and speed, and Leave campaign. Leaving returns to the picker with the run saved.
+
+### T3 · Live changes and alerts
+
+- **Preview in place.** With a plan selected, a number that would change shows “50 → 40” in the bar, with the success and backfire split in its panel. It returns to one number when the plan is cleared. Use an arrow and words as well as colour.
+- **Alert order.** 1. Hearing or promise due this turn. 2. A row down to one card. 3. A dilemma that expires today. 4. A promise due later. Show the first and a count for the rest. Each alert opens the place where the player can act. Remove it once resolved. Never show one for something the player cannot affect.
+- **Quiet by default.** No alert means an empty space. No pulsing, badges on every number or sound on each change.
+
+### Small screens, access and acceptance
+
+At 320 px keep the portrait, score, three resources and Decisions. The date moves into Menu. On a phone, Funds sits beside Power and the labels shorten before any text shrinks. Use 44 × 44 px targets, text of 12 px or more, visible focus and a logical Tab order. Election night keeps the bar, with the result in the score zone and Decisions hidden.
+
+| Check | Ready when |
+| --- | --- |
+| Understanding | Four of five new players name their politician, whether they are winning and the next thing needing attention within five seconds, unaided. |
+| Finding things | The same players find what Support does, their liability and how to leave, each in one attempt. |
+| Space | Map start positions above are met at 1280 × 720 and 375 × 844. No sideways scroll at 320 px. |
+| Nothing lost | Every item in the old strips has one home. No number appears twice on the board. |
+| Accuracy | Bar previews match the dispatch in both roles after Undo, swaps, reload and turn 20. |
+
+**Build order.** T1 as one shared component for both roles, T2 panels, then T3. Keep it behind the beta switch and leave the standard game unchanged until the checks pass. Build T1 before the Phase E questions, which add another item competing for the top of the screen.
 
 ## 3. Balance evidence at Phase D
 
@@ -180,7 +247,8 @@ Proposed sequence — resolve cards, show dispatch, answer the national question
 
 | Area | Start in campaign-v2 |
 | --- | --- |
-| Hand, holds, local runs and comparisons | `hand.ts`, `cardRun.ts`, `compare.ts`, `Table.tsx` |
+| Draw capacity and recovery thresholds | `attributes.ts` |
+| Hand, holds, hearing swaps, local runs and comparisons | `hand.ts`, `cardRun.ts`, `compare.ts`, `Table.tsx` |
 | National rules, AI, geography and results | `leadership.ts`, `tour.ts`, `federalAI.ts`, `national.ts`, `house.ts`, `TourHand.tsx` |
 | Percentages, costs, dilemmas and promises | `attributes.ts`, `campaignEffects.ts`, `politicalPower.ts`, `localDecisions.ts`, `nationalDecisions.ts`, `dilemmas.ts` |
 | Existing local events and question material | `events.ts`, `questions.json`, `catalogue.mjs`. Check the original campaign assets for full coverage. |
@@ -197,7 +265,7 @@ for policy in early adaptive organise; do
 done
 ```
 
-The Phase D checkpoint passed 74 tests. For a gameplay release, run `npm run build` and include the generated `../campaign-build/` with the source. Each production build changes the release stamp and resets beta runs. Keep classic saves and collection progress separate. Documentation-only edits need no game rebuild.
+The C2b checkpoint passes 78 tests. Phase D passed 74. The table in section 3 reproduces only on the pre-C2b rules. For a gameplay release, run `npm run build` and include the generated `../campaign-build/` with the source. Each production build changes the release stamp and resets beta runs. Keep classic saves and collection progress separate. Documentation-only edits need no game rebuild.
 
 Serve the repository root with `python3 -m http.server 4917 --bind 127.0.0.1`. With Python Playwright and Chromium available, run these checks from `campaign-v2/` in a second terminal.
 

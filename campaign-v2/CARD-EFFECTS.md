@@ -38,11 +38,11 @@ Steady uses today's base rules. High values create an optional decision and fall
 
 Prototype the **low-band conditions and ordinary card changes first**. Add high-band interventions once players understand the two tracks. Do not ship permanent low-band penalties without the recovery paths below.
 
-### Proposed C2b deal · Support and Unity
+### Current beta · Support and Unity control the deal (C2b)
 
-The next draw revision starts at **3/2/2**. Location is fixed at three. Candidate Support (nationally Public Confidence) determines Diary capacity. Unity determines Crew capacity. Apply 1–33% → one, 34–66% → two and 67–100% → three independently. See [design brief C2b](DESIGN-BRIEF.md) for pins, safeguards and tests. The tables and worked examples below describe the earlier Crew-only system.
+The beta starts at **3/2/2**. Location is fixed at three. Candidate Support (nationally Public Confidence) determines Diary capacity. Unity determines Crew capacity. Apply 1–33% → one, 34–66% → two and 67–100% → three independently. See [design brief C2b](DESIGN-BRIEF.md) for pins, safeguards and tests. Recovery actions open whenever a row is down to one card. The tables and worked examples below describe the earlier Crew-only system.
 
-### Current beta · How Unity controls the deal
+### Earlier rule · How Unity controlled the deal
 
 A divided team has fewer people willing to work together. Limit **Crew** in both roles. Keep three Venue and three Diary slots so the player can still confront the rival and honour a promise. Candidate Support and Public Confidence affect public reactions only.
 
