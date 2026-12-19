@@ -70,9 +70,9 @@ test('dispatch credits only the applicable leader effects and exact repeat penal
   })
  }
 })
-test('national card effects replay once without altering the House count',()=>{
+test('national card effects and the rival replay once from the same starting House',()=>{
  for(const party of ['ALP','COA']){
-  const save={seed:7,party,scenario:'tight',orders:[]}
+  const save={seed:7,experiment:true,party,scenario:'tight',orders:[]}
   for(let i=0;i<3;i++){
    const {tour,result,desk}=play(save)
    const cards=combinations(tour.hand).find(p=>itinerary(tour,result,desk,p).spent<=tour.stamina)
@@ -80,7 +80,7 @@ test('national card effects replay once without altering the House count',()=>{
   }
   const trial={...save,experiment:true},b=play(trial)
   assert.equal(b.pp.balance,party==="ALP"?73:70)
-  assert.deepEqual(b.result,play(save).result)
+  assert.deepEqual(b.polls[0],play({...save,experiment:undefined,orders:[]}).result)
   assert.deepEqual(b.effects[1].before,b.effects[0].after)
   assert.deepEqual(b.tracks,b.effects[2].after)
   assert.deepEqual(play(JSON.parse(JSON.stringify(trial))).effects,b.effects)
@@ -124,4 +124,32 @@ test('digital blitz uses a real outer metro pair, charges both budgets and propa
  }
  const choices=nationalChoices(treasury('ALP'),attributes('national',20,50),1,0,true)
  assert.deepEqual(choices.map(c=>!!c.reason),[false,false,true])
+})
+
+test('both national opponents commit before play and respect budgets in all scenarios',()=>{
+ for(const party of ['ALP','COA'])for(const scenario of ['tight','tailwind','backlash']){
+  const save={experiment:true,party,scenario,seed:47,orders:[]}
+  let state=play(save)
+  for(let i=0;i<20;i++){
+   const {tour,result,desk,rival,tracks}=state
+   const decision=tracks.unity<=30&&i<19?'meeting':undefined
+   const options=combinations(assignCrew(tour.hand,decision)).map(p=>itinerary(tour,result,desk,p)).filter(t=>t.spent<=tour.stamina)
+   assert.ok(options.length>=3)
+   const trip=options.sort((a,b)=>b.reach-a.reach)[0]
+   save.orders.push({seat:trip.cards[0].name,action:trip.action,play:{decision,ids:trip.cards.map(c=>c.id)}})
+   state=play(save)
+   const report=state.reports[i]
+   const ai=party==='ALP'?report.coalition:report.labor
+   assert.equal(ai.seat,rival.seat)
+   assert.equal(ai.mode,rival.mode)
+   const history=state.opponentHistory[i]
+   assert.ok(history.trip.spent<=history.stamina)
+   assert.ok(history.balance>=0&&history.balance<=100&&ai.next.funds>=0)
+   const unity=history.outcome.before.unity
+   assert.equal(history.crew,unity<=15?1:unity<=30?2:3)
+   assert.equal(state.result.rows.length,150)
+  }
+  assert.equal(state.rivalPP.entries.filter(e=>e.source==='income').length,19)
+  assert.deepEqual(play(JSON.parse(JSON.stringify(save))).reports,state.reports)
+ }
 })

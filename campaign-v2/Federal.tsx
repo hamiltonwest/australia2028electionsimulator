@@ -174,6 +174,7 @@ function Bulletin({effects,resumed,party,turn,polls,reports,trips,archived,close
  const share=(n:number)=>(party==='ALP'?n:100-n).toFixed(2)+'%'
  const trip=trips[turn-1]
  const player=party==='ALP'?report.labor:report.coalition
+ const opponent=party==='ALP'?report.coalition:report.labor
  const target=after.rows.find(x=>x.name===player.seat)!
  const {factor,controls,run,skip,soundOn}=usePlayback(archived||resumed)
  const [phase,setPhase]=useState(0)
@@ -232,6 +233,7 @@ function Bulletin({effects,resumed,party,turn,polls,reports,trips,archived,close
  {step>=6&&<Summary report={effects[turn-1]} animate={!!factor}/>}
  {step>=6&&player.decision&&<p><b>{player.decision} · {player.ppCost} PP</b>{player.spread&&' · 1 extra fund · '+player.spread.seat+' '+pts(player.spread.effect)+' primary pts'}</p>}
  <SwingMap extra={player.spread?.seat} before={before} after={after} flips={flips} party={party} focus={player.seat} revealed={step>=7}/>
+ {step>=6&&opponent.decision&&<p>Rival · {opponent.decision} · {opponent.ppCost} PP{opponent.spread&&' · '+opponent.spread.seat+' '+pts(opponent.spread.effect)+' pts'}</p>}
  <p>National pitch · Labor {report.labor.pitch.toFixed(2)} / Coalition {report.coalition.pitch.toFixed(2)}</p>
  <FederalStops report={report} home={after.local.name}/>
  <p><b>{target.name}</b> · {target.winner} leads {target.runner} by {target.margin.toFixed(2)} points after preferences.</p>
