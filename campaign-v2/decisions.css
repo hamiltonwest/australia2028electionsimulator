@@ -8,3 +8,6 @@
 @media(max-width:640px){.decisionDrawer{inset:auto 0 0;width:100%;height:auto;max-height:85dvh;border-radius:16px 16px 0 0;padding-bottom:max(16px,env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:no-preference){.decisionDrawer[open]{animation:enterDecision .16s ease-out}
 @keyframes enterDecision{from{opacity:.3;transform:translateY(10px)}}}
+.liveBoard .crewLimit{grid-column:-2/-1;grid-row:1;display:grid;place-content:center;gap:4px;background:#f5efe2;color:#744311;border:1px dashed #af9267;padding:6px;font-size:12px;font-weight:700;text-align:center}
+.crewLimit div{font-weight:400}
+.liveBoard:has([data-view=Plan]) .crewLimit{display:none}

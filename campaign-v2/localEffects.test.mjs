@@ -96,3 +96,22 @@ test('queue, replay and recover after consecutive high effort plays',()=>{
  }
  assert.fail('No recovery tested')
 })
+test('every Unity value supports holds, redraws, a meeting and a hearing on seven stamina',()=>{
+ const carry=[
+  {slot:1,card:{id:'hostile',name:sites[1],cost:5,next:0}},
+  {slot:2,card:{id:'rally',name:'Marathon rally',cost:6,next:-2}},
+  {slot:2,card:{id:'blitz',name:'Full mobilisation',cost:5,next:-2}}
+ ]
+ for(let unity=1;unity<=100;unity++)for(const redraw of [0,1])for(const turn of [9,18,19]){
+  const h=deal(unity,turn,sites,sites[0],7,[],true,redraw,20,carry,false,true,unity)
+  assert.deepEqual(h.map(r=>r.length),[3,3,unity<=15?1:unity<=30?2:3])
+  assert.equal(h[0][0].id,'rival')
+  assert.equal(h.flat().filter(c=>c.carried).length,3)
+  assert.equal(carry[2].card.cost,5)
+  for(const hand of unity<=30?[h,assignCrew(h,'meeting')]:[h]){
+   const legal=combinations(hand).filter(p=>cost(p)<=7)
+   assert.ok(legal.length>=3)
+   assert.ok(legal.some(p=>p[1].id==='listen'))
+  }
+ }
+})

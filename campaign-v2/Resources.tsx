@@ -16,9 +16,9 @@ export function Resources({tracks,pp,done}:{tracks:Attributes,pp:Treasury,done:b
   </button>
   <section className="resourceInfo" popover="auto" id={id} aria-label="Campaign resources">
    <button type="button" popoverTarget={id} popoverTargetAction="hide">Close</button>
-   <small>Phase A · Playtest</small>
+   <small>Campaign beta</small>
    <h3>{names.unity} · {tracks.unity}% · {band(tracks.unity)}</h3>
-   How well your team works together. At 75% or above, earn 1 extra PP each morning. Crew limits are still in development.
+   How well your team works together. At 75% or above, earn 1 extra PP each morning. {tracks.scope==='local'?'Draw one Crew at 1–15%, two at 16–30% and three above 30%. A held Crew counts towards this limit.':'National Crew limits are in development.'}
    <h3>{names.support} · {tracks.support}% · {band(tracks.support)}</h3>
    How willing people are to listen. The election forecast tracks voting intentions separately.
    <p>Low 1–30% · Steady 31–74% · High 75–100%</p>

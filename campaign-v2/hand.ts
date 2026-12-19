@@ -1,6 +1,6 @@
 import {shuffled} from './trail.ts'
 
-export type Card={meeting?:boolean,carried?:boolean,contested?:boolean,id:string,name:string,cost:number,next:number,text:string,tag:string,reach:number}
+export type Card={relief?:number,meeting?:boolean,carried?:boolean,contested?:boolean,id:string,name:string,cost:number,next:number,text:string,tag:string,reach:number}
 function card(id:string,name:string,cost:number,next:number,text:string,tag:string,reach:number):Card{
  return {id,name,cost,next,text,tag,reach}
 }
@@ -95,7 +95,9 @@ export function checkKeeps(hand:Hand,played:Pick3,keep:Keep|undefined,turn:numbe
   return {slot:ref.slot,card:c}
  })
 }
-export function deal(seed:number,turn:number,locations:readonly string[],rival:string,stamina:number,previous:Card[]=[],due=false,redraw=0,length=10,carry:Carry=[],discountVolunteers=false,listen=false):Hand{
+export const crewSlots=(unity:number)=>unity<=15?1:unity<=30?2:3
+export function deal(seed:number,turn:number,locations:readonly string[],rival:string,stamina:number,previous:Card[]=[],due=false,redraw=0,length=10,carry:Carry=[],discountVolunteers=false,listen=false,unity=50):Hand{
+ const capacity=crewSlots(unity)
  const extended=length===20
  const locationsPool=extended?venues.concat(extraVenues):venues
  const diaryPool=extended?diary.concat(extraDiary):diary
@@ -110,15 +112,15 @@ export function deal(seed:number,turn:number,locations:readonly string[],rival:s
    const fixed=carry[k]
    const options=pool.filter(c=>available(c)&&c.id!==fixed?.card.id)
    const draw=attempt<32?shuffled(seed,[turn,redraw,tag,attempt].join('/'),options):options.sort((a,b)=>a.cost-b.cost)
-   const slots:Card[]=new Array(3)
+   const slots:Card[]=new Array(k===2?capacity:3)
    if(k===0)slots[0]=contest
    if(fixed){
     // The rival always occupies pin 1. A collision retains the venue's native combo and price.
     const clash=k===0&&fixed.card.name===rival
-    slots[clash?0:fixed.slot]={...fixed.card,carried:true,contested:clash}
+    slots[clash?0:Math.min(fixed.slot,slots.length-1)]={...fixed.card,carried:true,contested:clash}
    }
    let index=0
-   for(let j=0;j<3;j++)if(!slots[j]){
+   for(let j=0;j<slots.length;j++)if(!slots[j]){
     slots[j]=k===0?{...draw[index],name:names[index]}:draw[index]
     index++
    }
@@ -133,10 +135,28 @@ export function deal(seed:number,turn:number,locations:readonly string[],rival:s
   }
   return [row(locationsPool,0,'venue'),row(diaryPool,1,'diary'),row(crewPool,2,'crew')]
  }
+ function playable(h:Hand){
+  // At low Unity, price every plan without combos or crew discounts so a
+  // Team meeting cannot remove the only affordable hearing.
+  const valid=combinations(h).filter(p=>capacity<3?
+   p.reduce((total,c)=>total+c.cost,0)<=stamina:
+   cost(p)-Number(held&&discountVolunteers&&p[2].id==='volunteers')<=stamina)
+  return valid.length>=3&&(!listen||valid.some(p=>p[1].id==='listen'))&&(!due||valid.some(p=>isForum(p[1])))
+ }
  for(let attempt=0;attempt<32;attempt++){
   const h=drawHand(attempt)
-  const valid=combinations(h).filter(p=>cost(p)-Number(held&&discountVolunteers&&p[2].id==='volunteers')<=stamina)
-  if(valid.length>=3&&(!listen||valid.some(p=>p[1].id==='listen'))&&(!due||valid.some(p=>isForum(p[1]))))return h
+  if(playable(h))return h
+ }
+ if(capacity<3){
+  const h=drawHand(32)
+  // A carried crew can occupy the whole row. Apply the smallest price
+  // reduction needed after trying the cheapest available fresh cards.
+  const forced=h[2].find(c=>c.carried)
+  while(!playable(h)&&forced&&forced.cost>0){
+   forced.cost--
+   forced.relief=(forced.relief??0)+1
+  }
+  return h
  }
  if(held||listen)return drawHand(32)
  return [[contest,...venues.slice(0,2).map((c,i)=>({...c,name:names[i]}))],

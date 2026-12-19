@@ -1,6 +1,7 @@
 import {Decisions} from './Decisions'
 import {assignCrew,localChoices,type Action} from './localDecisions'
-import {hearing} from './campaignEffects'
+import {crewSlots} from './hand'
+import {previewEffects,hearing} from './campaignEffects'
 import {Preview,Summary} from './EffectSummary'
 import {Resources,trial} from './Resources'
 import {redrawPrice} from './politicalPower'
@@ -113,6 +114,9 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   return c?{slot,id:c.id,name:c.name}:null
  })
  const held=keep.filter(Boolean).length
+ const projection=pp&&all?previewEffects(g.tracks,all,previous,followup,save.queued==='mediation'):null
+ const nextCrew=projection?crewSlots(projection.success.after.unity):crewSlots(g.tracks.unity)
+ const riskCrew=projection&&a&&a.odds<100?crewSlots(projection.backfire.after.unity):nextCrew
  const replaceable=(c:Card)=>!c.carried&&!atRival(c)
  const redrawCount=current?.flat().filter(replaceable).length??0
  const suggestions=new Map<Card,ReturnType<typeof combo>>()
@@ -221,6 +225,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  </div>
 </>}
  {current.map((row,k)=><div key={k} className={'suit s'+k}>
+ {k===2&&row.length<3&&<div className="crewLimit">Unity {g.tracks.unity}% · {row.length}/3 Crew{!last&&<div>Use Decisions to recover</div>}</div>}
  <div className="suitname"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d={marks[k]}/></svg><small>{['Venue','Diary','Crew'][k]}</small></div>
  {row.map((c,j)=>{
  const selected=selection[k]===j,pinned=pins[k]===j
@@ -233,6 +238,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  {selection[k]===j&&<b>✓</b>}</span>
  <b>{k===0?(j+1)+' · ':''}{c.name}</b><span className="hint">{c.text}</span>
  {pair&&(!selected||all)&&<span className="linkHint">★ {all&&selected?'':'Possible · '}{pair.name} +{pair.boost}{pair.discount?' / −1 cost':''}</span>}
+ {c.relief&&<b>Emergency −{c.relief} stamina</b>}
  <strong className="reach">{c.reach} reach{price(c)<c.cost?' · −1 cost':''}</strong>
  {c.next!==0&&!last&&<span className={c.next>0?'positive':'negative'}>{c.next>0?'+':''}{c.next} next turn</span>}
  </button>
@@ -247,7 +253,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  {pinned?'Keeping':'Keep'}</button>)}
  </div>})}</div>)}
  <div className={'resolve'+(over?' over':'')} aria-live="polite">
- <div>{leader&&!last&&<div className="pinCount">{held} kept · {9-held} new next turn</div>}<b>{summary}{swaps?.fix&&' · Try '+swaps.fix.name+' for '+swaps.fix.from}</b><div>{a&&!over?((a.odds<100?a.odds+'% for '+pts(a.swing(true))+' / risk '+pts(a.swing(false)):pts(a.swing(true)))+' pts before events'): 'Unused stamina expires each turn.'}</div>
+ <div>{leader&&!last&&<div className="pinCount">{held} kept · {6+nextCrew-held}{riskCrew!==nextCrew?' or '+(6+riskCrew-held):''} new next turn{pp&&nextCrew<3?' · '+nextCrew+' Crew':''}{keep[2]&&Math.min(nextCrew,riskCrew)===1?' · Held crew fills the row':''}</div>}<b>{summary}{swaps?.fix&&' · Try '+swaps.fix.name+' for '+swaps.fix.from}</b><div>{a&&!over?((a.odds<100?a.odds+'% for '+pts(a.swing(true))+' / risk '+pts(a.swing(false)):pts(a.swing(true)))+' pts before events'): 'Unused stamina expires each turn.'}</div>
  {queued&&<div><strong>{queued.name} · {queued.cost} PP reserved</strong> {queued.reason||queued.detail} <button onClick={()=>queue()}>Undo</button></div>}
  {canPledge&&<label><input type="checkbox" checked={pledge} onChange={e=>setPledge(e.target.checked)}/> Promise a hearing by turn {i+3} · +10 Support if kept, −10 if missed</label>}
  {pp&&a&&all&&!over&&<Preview mediation={save.queued==='mediation'} hearingEffect={followup} tracks={g.tracks} cards={all} previous={previous} risk={a.odds<100}/>}</div>

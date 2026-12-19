@@ -67,7 +67,7 @@ export function play(save:CardSave,sites:readonly string[]){
    g.power--
    }
   }
-  return deal(seed,g.orders.length,sites,briefing(g).target,stamina,previous,!!promise||due===g.orders.length+1,Number(redraw),dates.length,carry,save.leader==='anthony_albanese',!!pp&&g.tracks.support<=30)
+  return deal(seed,g.orders.length,sites,briefing(g).target,stamina,previous,!!promise||due===g.orders.length+1,Number(redraw),dates.length,carry,save.leader==='anthony_albanese',!!pp&&g.tracks.support<=30,pp?g.tracks.unity:50)
  }
  for(const order of orders){
   if(!Array.isArray(order.ids)||order.ids.length!==3)throw Error('Invalid selection')
@@ -89,6 +89,7 @@ export function play(save:CardSave,sites:readonly string[]){
    g.power=pp.balance
    journal.push(dates[i]+' · '+choice.name+' · '+choice.cost+' PP')
   }
+  if(c.relief)journal.push(dates[i]+' · Emergency Crew discount · −'+c.relief+' stamina')
   const a=assess(g,cards,previous,order.decision)
   if(a.cost>stamina)throw Error('Over budget')
   const success=roll(seed,'card-risk',i)*100<a.odds

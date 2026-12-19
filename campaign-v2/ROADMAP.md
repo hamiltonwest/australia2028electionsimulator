@@ -1,6 +1,6 @@
 # Campaign V2 roadmap
 
-**Next up · Phase B, E2b** — Apply Crew limits with guaranteed recovery. Phase A is available via `?effects=1` in the campaign build. The current build includes campaign stages through 4.1 and the first board and dispatch overhaul through UI-4c.
+**Next up · Phase B, D2b** — Add targeted organiser visits and compact hand controls. Phase A is available via `?effects=1` in the campaign build. The current build includes campaign stages through 4.1 and the first board and dispatch overhaul through UI-4c.
 
 This page sets the delivery order and tracks progress. The [interface brief](UI-OVERHAUL.md), [card effects](CARD-EFFECTS.md) and [Political Power and Decisions](DECISIONS.md) describe the detailed rules and tests. E numbers identify card effects, D numbers identify decisions and UI numbers identify interface work. Each phase combines the pieces players need together.
 
@@ -40,7 +40,7 @@ Keep each checkpoint small enough to test, commit and push independently. Update
 | 31–74% | 3 | 9 | Standard hand |
 | 75–100% | 3 | 9 | Earn 1 extra PP on income turns |
 
-Keep three Venue and three Diary slots. Team meeting restores 15 Unity points at the cost of crew benefits. Before enabling smaller hands, verify recovery at zero PP, three affordable plans, a playable hearing when due, redraws, held-only Crew and turns 19–20.
+Keep three Venue and three Diary slots. Team meeting restores 15 Unity points at the cost of crew benefits. Local beta hands now enforce these limits. Regression checks cover recovery at zero PP, three affordable plans, a playable hearing when due, redraws, held-only Crew and turns 19–20.
 
 ### C · National campaign
 
