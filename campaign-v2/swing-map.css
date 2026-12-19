@@ -1,0 +1,21 @@
+.swingMap{display:grid;grid-template-columns:minmax(90px,32%) minmax(0,1fr);align-items:center;gap:12px;margin:10px 0;padding:9px 12px;border:1px solid #c5d3d9;background:#edf4f6;border-radius:7px;color:#193448;font:13px/1.4 system-ui;font-variant-numeric:tabular-nums}
+.swingMap svg{width:100%;height:135px}
+.swingMap path{stroke:white;stroke-width:.8}
+.flipDot{stroke:white;stroke-width:3;transform-origin:center;transform-box:fill-box}
+.focusRing{fill:none;stroke:#ffda69;stroke-width:6;filter:drop-shadow(0 0 2px #122538)}
+.swingDetails{min-width:0;display:grid;gap:4px}
+.swingDetails>span{font-size:11px;color:#52616a}
+.swingTotal{display:flex;flex-wrap:wrap;gap:4px 12px}
+.swingTotal b:first-child{color:#156445}
+.swingTotal b:nth-child(2){color:#94252c}
+.swingMap .swingDetails select{font-size:14px;width:100%;padding:5px;margin:0;min-width:0}
+@keyframes districtReveal{from{transform:scale(2.4);opacity:.4}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ :is(.scoring,.revealing) .swingMap path{transition:fill calc(.3s * var(--pace))}
+ :is(.scoring,.revealing) .flipDot{animation:districtReveal calc(.38s * var(--pace)) ease-out}
+}
+@media(max-width:520px){
+ .swingMap{padding:6px;gap:6px;font-size:12px}
+ .swingMap svg{height:100px}
+ .swingDetails small{font-size:10px}
+}

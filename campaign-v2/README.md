@@ -6,11 +6,13 @@ The roster and 2025 polling places use the shared simulator data. Grey is the hi
 
 The map uses Leaflet and adapted Australian Bureau of Statistics ASGS 2025 Commonwealth Electoral Divisions, CC BY 4.0. To regenerate the simplified boundaries run python3 campaign-v2/boundaries.py from the repository root. Counts use the project's AEC 2025 booth data. The map is for gameplay, not legal boundary identification.
 
-## Current preview · Stage 4.1 and UI-1–3
+## Current preview · Stage 4.1 and UI-1–4
 
 Choose **National campaign** to lead Labor or the Coalition for 20 turns. The three polling scenarios each save separately per party in browser storage. Choose **Local campaign** for the nine-card candidate game. See [the roadmap](ROADMAP.md) for the active rules and upcoming stages.
 
-Run `npm test` and `npm run build` in this directory. With the repository root served on port 4871, run `python3 federal-browser.py 4871` for both national roles and `python3 keep-browser.py 4871` for local card checks. Browser tests use Playwright and Chromium.
+Run `npm test` and `npm run build` in this directory. With the repository root served on port 4871, run `python3 federal-browser.py 4871` for both national roles and `python3 keep-browser.py 4871` for local card checks. Run `python3 motion-browser.py 4871` for fresh deals, carried cards, skip, replay, journal and reduced-motion checks. Browser tests use Playwright and Chromium.
+
+Run `python3 swing-map.py` from campaign-v2 after replacing the ABS-derived division boundaries, then rebuild. The compact dispatch map is derived from campaign-geography/seats.geojson and shares its attribution. It only illustrates national movement.
 
 ## Earlier pilots
 

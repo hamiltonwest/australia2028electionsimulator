@@ -61,6 +61,7 @@ with sync_playwright() as w:
    assert len(p.locator('.headlineLead .subhead').inner_text())>20
    assert p.locator('.nationalReport').count()==1
    assert stops==p.locator('.nationalReport .federalStops strong').all_text_contents()
+   assert p.locator(".resolution .swingMap path").count()==150
    assert p.locator('.natSeats > div').count()==3
    assert p.locator('.govProjection').count()==1
    if p.locator('.abilityCard').count():

@@ -54,3 +54,18 @@ test('national deals retain rival and pins after interstate rerouting and low st
   assert.throws(()=>readTour(tour,result,desk,{...order,ids:['x','y','z']},3))
  }
 })
+test('dispatch credits only the applicable leader effects and exact repeat penalty',()=>{
+ for(const party of ['ALP','COA']){
+  const orders=Array.from({length:20},(_,i)=>({seat:'Dickson',action:i%3===0?2:0}))
+  const {reports}=play({seed:6,party,scenario:'tight',orders})
+  reports.forEach((report,i)=>{
+   const move=party==='ALP'?report.labor:report.coalition
+   const labels=move.traits.map(t=>t.split(' · ')[0])
+   assert.equal(labels.includes('Third-Term Fatigue'),party==='ALP'&&i>0)
+   assert.equal(labels.includes('Incumbency Machine'),party==='ALP'&&!move.backfire)
+   assert.equal(labels.includes('Inflation Hawk'),party==='COA'&&move.cost===4&&!move.backfire)
+   assert.equal(labels.includes('Two-Front Squeeze'),party==='COA'&&move.backfire)
+   assert.equal(move.risk,(move.cost===4?30:5)+(party==='ALP'&&i>0?15:0))
+  })
+ }
+})

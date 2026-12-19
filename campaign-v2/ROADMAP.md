@@ -36,8 +36,11 @@ A leadership change replaces the active party effect. Candidate effects stay in 
 - **UI-1** — Shared map and hand layout, compact status and turn summary. Map, Hand and Plan views retain tentative picks on mobile. Short phone screens use the Map view for the full map.
 - **UI-2** — Inspect a seat, then apply a venue change explicitly. National mode includes search, a route line, close races and changes of control since the last turn. Undo restores the previous national venue and pin until another venue or venue pin is chosen. Local mode separates inspection of a booth from playing a stop.
 - **UI-3** — Complete a hand, then choose Compare to see six single-card swaps. Keyboard focus and pointer hover give short previews. A stamina shortfall prompts an affordable single swap when one exists.
+- **UI-4a** — Both hands use the same interruptible deal. Carried cards stay face up. Completed combos mark their contributing cards.
+- **UI-4b** — Dispatches share Normal, Fast, Instant, sound, Skip and Replay controls. National cards, leader effects, risk and election results reveal in sequence. Local scoring retains the detailed breakdown and completes in about 1.6 seconds, or 1.98 seconds for significant results. Reopening a committed turn or journal starts with the settled report. Reduced motion selects Instant.
+- **UI-4c** — Both dispatches show a 150-division overview, change of control, separate gains and losses, and a seat selector for inspecting changes. The map is simplified for national scale. The gold ring locates a division approximately. Use the main map for booth detail.
 
-Remaining design work includes compact row tabs, metro clusters, synchronized motion, comparison of multi-card alternatives, and accessibility and human playtesting. The design brief describes the broader target.
+Remaining design work includes compact row tabs, metro clusters, comparison of multi-card alternatives, and accessibility and human playtesting. The design brief describes the broader target.
 
 ## Stage 4.1 national cards and travel
 

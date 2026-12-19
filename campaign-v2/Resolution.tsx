@@ -1,3 +1,4 @@
+import {SwingMap} from './SwingMap'
 import {FederalStops} from './FederalStops'
 import {type Nominee} from './nominees'
 import {type Leader} from './calendar'
@@ -309,6 +310,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
   </div>)}
  </div>}
 
+ {leader&&<SwingMap before={before} after={result} flips={national.flips} party="ALP" focus={seat} revealed={pollStarted}/>}
  {leader&&<details className="nationalReport">
   <summary>National report · {national.flips.length} {national.flips.length===1?'seat changes':'seats change'} hands</summary>
   <div className="nationalHead">

@@ -1,3 +1,4 @@
+import {SwingMap} from './SwingMap'
 import {usePlayback} from './Playback'
 import {playCue} from './sound'
 import {comboSlots} from './verdict'
@@ -163,7 +164,7 @@ function Bulletin({resumed,party,turn,polls,reports,trips,archived,close}:Histor
  const ref=useRef<HTMLDialogElement>(null)
  useEffect(()=>{ref.current?.showModal();ref.current?.querySelector<HTMLButtonElement>('.commit')?.focus({preventScroll:true})},[])
  const before=polls[turn-1],after=polls[turn],report=reports[turn-1]
- const {flips}=nationalReport(before,after,report)
+ const {flips}=useMemo(()=>nationalReport(before,after,report),[before,after,report])
  const winner=report.points>0?'ALP':'COA'
  const partySeats=after.tally[party]??0
  const share=(n:number)=>(party==='ALP'?n:100-n).toFixed(2)+'%'
@@ -224,6 +225,7 @@ function Bulletin({resumed,party,turn,polls,reports,trips,archived,close}:Histor
  <img src={'../'+portraits[party].art.src} alt=""/><div><b>{roles[party].name}</b>{player.traits.map(t=><div key={t}>{t}</div>)}</div></div>}
  <div className={'riskLine '+(step<6?'waiting':player.backfire?'failed':'passed')}>
  {player.backfire?'Backfire':'Visit successful'} · {player.risk}% risk · {pts(player.effect)} {roles[party].party} primary in {player.seat}</div>
+ <SwingMap before={before} after={after} flips={flips} party={party} focus={player.seat} revealed={step>=7}/>
  <p>National pitch · Labor {report.labor.pitch.toFixed(2)} / Coalition {report.coalition.pitch.toFixed(2)}</p>
  <FederalStops report={report} home={after.local.name}/>
  <p><b>{target.name}</b> · {target.winner} leads {target.runner} by {target.margin.toFixed(2)} points after preferences.</p>

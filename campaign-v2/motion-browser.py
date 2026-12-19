@@ -28,6 +28,7 @@ with sync_playwright() as w:
   for k in range(3):p.locator('.s'+str(k)+' .holdButton').first.evaluate('e=>e.click()')
   p.locator('.resolve > button').first.click()
   p.locator('.bulletin[open]').wait_for()
+  assert p.locator(".bulletin .swingMap path").count()==150
   assert p.locator('.tripCards>div').count()==3
   if width==1280:
    p.locator('.bulletin .revealControl').click()
