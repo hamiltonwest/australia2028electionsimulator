@@ -1,3 +1,4 @@
+import {dilemmas,type ResponseId} from './dilemmas.ts'
 import type {Attributes} from './attributes.ts'
 import {replaceSelected,replacement,type Card,type Hand} from './hand.ts'
 import type {Treasury} from './politicalPower.ts'
@@ -8,7 +9,7 @@ const catalogue=[
  {id:'organisers',name:'Borrow organisers',cost:20,gap:3,max:3,detail:'Guarantee an unvisited booth in tomorrow’s Venue row. Lose 10 Unity.'},
  {id:'radio',name:'Call local radio',cost:15,gap:3,max:3,detail:'Clear 4 points of next rival pressure on success. Add 8 risk points. Pay even on a backfire.'}
 ] as const
-export type Action=typeof catalogue[number]['id']|'host'|'relief'
+export type Action=ResponseId|typeof catalogue[number]['id']|'host'|'relief'
 export function localOffers(hand:Hand,tracks:Attributes,turn:number,seed:number,previous:Card[],slots:number[]){
  return (['host','relief'] as const).flatMap(id=>{
   const row=id==='host'?1:2
@@ -28,7 +29,7 @@ export function localHand(raw:Hand,tracks:Attributes,turn:number,seed:number,pre
  return {offers,hand}
 }
 export function localChoices(book:Treasury,tracks:Attributes,turn:number,pressure:number,diary?:Card,covered=false,hasTargets=false){
- return catalogue.map(option=>{
+ return [...dilemmas(book,tracks,turn),...catalogue.map(option=>{
   const uses=book.entries.filter(e=>e.decision===option.id)
   const ready=(uses.at(-1)?.turn??-20)+option.gap
   let reason=''
@@ -45,7 +46,7 @@ export function localChoices(book:Treasury,tracks:Attributes,turn:number,pressur
   else if(ready>turn)reason='Available turn '+ready
   else if(book.balance<option.cost)reason='Needs '+(option.cost-book.balance)+' more PP'
   return {...option,reason,left:option.max-uses.length}
- })
+ })]
 }
 export function assignCrew(hand:Hand,action?:Action|'summit'|'digital'|'cover'|'hearing'):Hand{
  if(action!=='meeting')return hand

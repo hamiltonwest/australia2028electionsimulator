@@ -54,7 +54,7 @@ export function play(save:CardSave,sites:readonly string[]){
  if(save.nominee!==undefined&&(!save.leader||!Object.hasOwn(nominees,save.nominee)))throw Error('Unknown nominee')
  const dates=calendar(save)
  if((save.revision!==undefined&&save.revision!==1)||save.version!==3||!Number.isInteger(seed)||seed<0||seed>4294967295||!Array.isArray(orders)||orders.length>dates.length||typeof save.redraw!=='boolean')throw Error('Invalid save')
- const pp=save.experiment?treasury('candidate'):undefined
+ const pp=save.experiment?treasury('candidate',seed):undefined
  const g={...initial(seed),tracks:attributes('local'),experiment:save.experiment,sites:save.leader?sites:undefined,rivalPressure:0,diaryTags:[] as string[],nominee:save.nominee,leader:save.leader,revision:save.revision},journal:string[]=[]
  if(pp)g.power=pp.balance
  let due=0

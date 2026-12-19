@@ -34,3 +34,5 @@
  .liveBoard:has(.decisionToggle) .bank .pips{display:none}
  .liveBoard:has(.decisionToggle) .agenda b{flex:1}
 }
+.decisionDrawer .dilemma{padding:12px;border-radius:6px;background:#fff0cd;color:#604009}
+.decisionDrawer .responseOption{border-left:3px solid #e3b04f;padding-left:12px}

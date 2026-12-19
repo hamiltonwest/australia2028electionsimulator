@@ -1,3 +1,4 @@
+import {responses,type ResponseId} from './dilemmas.ts'
 import type {Action} from './localDecisions.ts'
 import {attributes,type Attributes} from './attributes.ts'
 import {atRival,type Pick3,type Card} from './hand.ts'
@@ -37,6 +38,7 @@ export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hea
   if(hearingEffect?.support)changes.push({source:'hearing',name:hearingEffect.note,unity:0,support:hearingEffect.support})
   else if(diary.id==='listen'&&(before.support<=30||before.scope==='national'&&repeat))add(diary,0,10)
   if(before.scope==='national'&&!success&&diary.tag==='media')add(diary,0,-10)
+  if(action&&Object.hasOwn(responses,action))changes.push({source:action,...responses[action as ResponseId]})
   if(convert)changes.push({source:'packed',name:'Packed hall',unity:0,support:10})
   if(action==='relief'||action==='cover')changes.push({source:action,name:action==='cover'?'Frontbench travel':'Call in reserves',unity:-20,support:0,spend:true})
   if(action==='host'||action==='hearing')changes.push({source:action,name:action==='host'?'Community host':'Public hearing',unity:0,support:-20,spend:true})

@@ -1,3 +1,4 @@
+import {dilemmas,type ResponseId} from './dilemmas.ts'
 import type {Attributes} from './attributes.ts'
 import type {House} from './house.ts'
 import type {Treasury} from './politicalPower.ts'
@@ -9,13 +10,13 @@ const options=[
  {id:'summit',name:'Backbench Peace Summit',cost:35,gap:4,max:3,detail:'+20 Party Unity. Concessions cost 10 Public Confidence.'},
  {id:'digital',name:'Outer-Suburbs Digital Blitz',cost:30,gap:3,max:3,detail:'Spend 1 extra fund to spread half the visit effect to another outer-metro seat in this state. Backfires spread too.'}
 ] as const
-export type Strategy=typeof options[number]['id']
+export type Strategy=ResponseId|typeof options[number]['id']
 export function blitzTargets(poll:House,seat?:string){
  const source=poll.rows.find(r=>r.name===seat)
  return source?.region==='Outer Metro'?poll.rows.filter(r=>r.state===source.state&&r.region===source.region&&r.name!==seat):[]
 }
 export function nationalChoices(pp:Treasury,tracks:Attributes,turn:number,spare:number,hasTarget:boolean){
- return options.filter(o=>o.id==='cover'?tracks.unity>=75:o.id==='hearing'?tracks.support>=75:true).map(o=>{
+ return [...dilemmas(pp,tracks,turn).map(c=>({...c,price:undefined})),...options.filter(o=>o.id==='cover'?tracks.unity>=75:o.id==='hearing'?tracks.support>=75:true).map(o=>{
   const discount=pp.office==='ALP'&&o.id==='summit'&&tracks.unity<=20?'Albanese':
    pp.office==='COA'&&o.id==='digital'&&tracks.support>=75?'Taylor':''
   const cost=o.cost-(discount?5:0)
@@ -33,5 +34,5 @@ export function nationalChoices(pp:Treasury,tracks:Attributes,turn:number,spare:
   else if(pp.balance<cost)reason='Needs '+(cost-pp.balance)+' more PP'
   const price=o.id==='cover'?'20 Party Unity':o.id==='hearing'?'20 Public Confidence':undefined
   return {...o,cost,detail:o.detail+(discount?' '+discount+' saves 5 PP.':''),price,reason,left:o.max-used.length}
- })
+ })]
 }

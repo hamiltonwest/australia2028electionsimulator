@@ -102,3 +102,48 @@ test('Packed hall can exchange reach once for Support while keeping the discount
  }
  assert.fail('No eligible hand found')
 })
+
+import {dilemmas} from './dilemmas.ts'
+test('time-limited dilemmas use their own replayable schedule and present opposing responses',()=>{
+ const schedules=new Set()
+ for(let seed=0;seed<32;seed++){
+  const book=treasury('candidate',seed)
+  const turns=[]
+  for(let turn=1;turn<=20;turn++){
+   const opts=dilemmas(book,attributes('local'),turn)
+   if(!opts.length)continue
+   assert.equal(opts.length,2)
+   assert.deepEqual(opts,dilemmas(book,attributes('local'),turn))
+   assert.ok(turn-(turns.at(-1)??0)>=3)
+   turns.push(turn)
+   const effects=opts.map(o=>previewEffects(attributes('local'),[{},{},{}],[],undefined,o.id).success.after)
+   assert.ok(effects[0].unity>50&&effects[0].support<50)
+   assert.ok(effects[1].unity<50&&effects[1].support>50)
+  }
+  assert.equal(turns.length,4)
+  schedules.add(turns.join())
+ }
+ assert.ok(schedules.size>2)
+})
+test('a dilemma expires and committed decisions replay once with the advertised trade',()=>{
+ let save={...begin(5,'anthony_albanese'),experiment:true}
+ for(let i=0;i<5;i++){
+  if(play(save,sites).pending)save=reply(save,sites,2)
+  const {g,current,stamina,pp}=play(save,sites)
+  const cards=combinations(current).filter(p=>cost(p)<=stamina).sort((a,b)=>cost(a)-cost(b))[0]
+  const options=dilemmas(pp,g.tracks,i+1)
+  if(!options.length){
+   assert.throws(()=>play(commit({...save,queued:'extend'},cards),sites))
+   save=commit(save,cards)
+  }else{
+   const selected=options[0].id
+   const next=commit({...save,queued:selected},cards)
+   const result=play(next,sites)
+   assert.equal(result.pp.entries.filter(e=>e.decision===selected).length,1)
+   assert.equal(result.history.at(-1).effects.changes.filter(c=>c.source===selected).length,1)
+   assert.deepEqual(play(JSON.parse(JSON.stringify(next)),sites),result)
+   return
+  }
+ }
+ assert.fail('No opportunity')
+})

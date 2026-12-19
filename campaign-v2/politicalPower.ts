@@ -2,9 +2,9 @@ import {band,type Attributes} from './attributes.ts'
 
 export type Office='candidate'|'ALP'|'COA'
 type Entry={decision?:string,turn:number,source:string,change:number,balance:number,overflow:number}
-export function treasury(office:Office){
+export function treasury(office:Office,seed?:number){
  const entries:Entry[]=[{turn:1,source:'opening',change:40,balance:40,overflow:0}]
- return {office,balance:40,entries}
+ return {office,seed,balance:40,entries}
 }
 export type Treasury=ReturnType<typeof treasury>
 export const redrawPrice=10

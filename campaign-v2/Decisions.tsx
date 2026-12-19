@@ -2,19 +2,21 @@ import {useRef,useState} from 'react'
 
 import './decisions.css'
 
-type Choice<T>={price?:string,id:T,name:string,cost:number,gap:number,max:number,left:number,reason:string,detail:string}
+type Choice<T>={prompt?:string,price?:string,id:T,name:string,cost:number,gap:number,max:number,left:number,reason:string,detail:string}
 export function Decisions<T extends string>({choices,queued,balance,queue,targets}:{targets:string[],choices:Choice<T>[],queued?:T,balance:number,queue:(id?:T,target?:string)=>void}){
  const [site,setSite]=useState('')
  const drawer=useRef<HTMLDialogElement>(null)
+ const prompt=choices.find(c=>c.prompt)?.prompt
  const ready=choices.filter(c=>!c.reason).length
  return <>
   <button className="decisionToggle" aria-haspopup="dialog" onClick={()=>drawer.current?.showModal()}>
-   Decisions · {queued?'1 queued':ready+' ready'}
+   {prompt?'Decisions • Today':'Decisions'} · {queued?'1 queued':ready+' ready'}
   </button>
   <dialog ref={drawer} className="decisionDrawer" aria-label="Campaign decisions">
    <div className="decisionHead"><strong>Decisions · {balance} PP</strong><button onClick={()=>drawer.current?.close()}>Close</button></div>
    <p>Queue one action. Pay when you end the turn.</p>
-   {choices.map(c=><section key={c.id}>
+   {prompt&&<div className="dilemma"><b>Today only</b><p>{prompt}</p>Choose a response or leave your plan unchanged.</div>}
+   {[...choices].sort((a,b)=>Number(!!b.prompt)-Number(!!a.prompt)).map(c=><section key={c.id} className={c.prompt?'responseOption':''}>
     <strong>{c.name} · {c.price??c.cost+' PP'}</strong>
     <p>{c.detail}</p>
     {c.max<20&&<small>{c.left} uses left · {c.gap} turns between uses</small>}

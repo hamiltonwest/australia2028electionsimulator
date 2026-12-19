@@ -74,7 +74,10 @@ function rivalOrder(seed:number,turn:number,party:Party,desk:Desk,poll:House,pre
  const tour=drawTour((seed^0x627573)>>>0,turn-1,poll,party,lastStop,previous,[],tracks,hearing)
  if(!previous.length)tour.origin=roles[party].home
  const choices=nationalChoices(pp,tracks,turn,0,false)
- const recovery=choices.find(o=>o.id==='summit'&&!o.reason)??choices.find(o=>o.id==='meeting'&&!o.reason)
+ const timely=choices.find(o=>'prompt' in o&&
+  ((tracks.unity<=55&&tracks.support>40&&o.id==='restTeam')||
+   (tracks.support<=55&&tracks.unity>40&&o.id==='explain')))
+ const recovery=choices.find(o=>o.id==='summit'&&!o.reason)??choices.find(o=>o.id==='meeting'&&!o.reason)??timely
  const hand=assignCrew(tour.hand,recovery?.id)
  let best=-Infinity
  let order:Order|undefined
@@ -114,13 +117,13 @@ export function leadership(save:Leadership,data:Prepared,count:Counter){
  const polls=[forecast()],reports=[]
  let desk=openingDesk(),opponent=openingDesk()
  let previous:Card[]=[],carry:Carry=[]
- const pp=save.experiment?treasury(party):undefined
+ const pp=save.experiment?treasury(party,seed):undefined
  let tracks=attributes('national')
  let hearing:ReturnVisit|undefined,rivalHearing:ReturnVisit|undefined
  const effects:EffectReport[]=[]
  const trips:(Trip|undefined)[]=[]
  const other=party==='ALP'?'COA':'ALP'
- const rivalPP=pp?treasury(other):undefined
+ const rivalPP=pp?treasury(other,seed):undefined
  let rivalTracks=attributes('national'),rivalCards:Card[]=[]
  const opponentHistory=[]
  const chooseRival=(poll:House,turn:number)=>rivalPP?rivalOrder(seed,turn,other,opponent,poll,rivalCards,desk.recent[0]??roles[party].home,rivalTracks,rivalPP,rivalHearing):null
