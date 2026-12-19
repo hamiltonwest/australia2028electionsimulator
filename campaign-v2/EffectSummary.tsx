@@ -10,7 +10,7 @@ function movement({before,after}:EffectReport){
  return values.join(' · ')||'No change'
 }
 
-export function Preview({tracks,cards,previous,risk,hearingEffect,action,repeat}:{repeat?:boolean,action?:Action|'summit'|'digital',hearingEffect?:ReturnType<typeof hearing>,tracks:Attributes,cards:Pick3,previous:Card[],risk:boolean}){
+export function Preview({tracks,cards,previous,risk,hearingEffect,action,repeat}:{repeat?:boolean,action?:Action|'summit'|'digital'|'cover'|'hearing',hearingEffect?:ReturnType<typeof hearing>,tracks:Attributes,cards:Pick3,previous:Card[],risk:boolean}){
  const outcomes=previewEffects(tracks,cards,previous,hearingEffect,action,repeat)
  const good=movement(outcomes.success),bad=movement(outcomes.backfire)
  if(good==='No change'&&(!risk||bad===good))return null

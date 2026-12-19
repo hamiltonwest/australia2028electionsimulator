@@ -2,7 +2,7 @@ import {useRef,useState} from 'react'
 
 import './decisions.css'
 
-type Choice<T>={id:T,name:string,cost:number,gap:number,max:number,left:number,reason:string,detail:string}
+type Choice<T>={price?:string,id:T,name:string,cost:number,gap:number,max:number,left:number,reason:string,detail:string}
 export function Decisions<T extends string>({choices,queued,balance,queue,targets}:{targets:string[],choices:Choice<T>[],queued?:T,balance:number,queue:(id?:T,target?:string)=>void}){
  const [site,setSite]=useState('')
  const drawer=useRef<HTMLDialogElement>(null)
@@ -15,7 +15,7 @@ export function Decisions<T extends string>({choices,queued,balance,queue,target
    <div className="decisionHead"><strong>Decisions · {balance} PP</strong><button onClick={()=>drawer.current?.close()}>Close</button></div>
    <p>Queue one action. Pay when you end the turn.</p>
    {choices.map(c=><section key={c.id}>
-    <strong>{c.name} · {c.cost} PP</strong>
+    <strong>{c.name} · {c.price??c.cost+' PP'}</strong>
     <p>{c.detail}</p>
     {c.max<20&&<small>{c.left} uses left · {c.gap} turns between uses</small>}
     {(c.id==='organisers'||c.id==='digital')&&!c.reason&&queued!==c.id&&<label>{c.id==='digital'?'Second electorate':'Tomorrow’s booth'}

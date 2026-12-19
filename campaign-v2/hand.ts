@@ -1,6 +1,6 @@
 import {shuffled} from './trail.ts'
 
-export type Card={relief?:number,meeting?:boolean,carried?:boolean,contested?:boolean,id:string,name:string,cost:number,next:number,text:string,tag:string,reach:number}
+export type Card={original?:string,relief?:number,meeting?:boolean,carried?:boolean,contested?:boolean,id:string,name:string,cost:number,next:number,text:string,tag:string,reach:number}
 function card(id:string,name:string,cost:number,next:number,text:string,tag:string,reach:number):Card{
  return {id,name,cost,next,text,tag,reach}
 }
@@ -91,7 +91,7 @@ export function checkKeeps(hand:Hand,played:Pick3,keep:Keep|undefined,turn:numbe
  return keep.map((ref,k)=>{
   if(ref===null)return null
   const c=hand[k][ref?.slot]
-  if(!c||!Number.isInteger(ref.slot)||c.id!==ref.id||c.name!==ref.name||played[k].id===c.id||holdBlock(c,turn))throw Error('Invalid keep')
+  if(!c||!Number.isInteger(ref.slot)||c.id!==ref.id||c.name!==ref.name||(played[k].original??played[k].id)===c.id||holdBlock(c,turn))throw Error('Invalid keep')
   return {slot:ref.slot,card:c}
  })
 }
@@ -162,3 +162,21 @@ export function deal(seed:number,turn:number,locations:readonly string[],rival:s
  return [[contest,...venues.slice(0,2).map((c,i)=>({...c,name:names[i]}))],
   [diary[0],diary[3],diary[4]],crews.slice(0,3)]
 }
+
+// A replacement is tied to the original deal. Changing the selected slot
+// cannot fish for a different card. Save the original ID for replay.
+export function replacement(hand:Hand,action:string,turn:number,seed:number,previous:Card[]){
+ const pool=action==='relief'?crews.concat(extraCrews):diary
+ const row=action==='relief'?2:1
+ const options=pool.filter(c=>!hand[row].some(x=>x.id===c.id)&&
+  (action==='relief'?!(turn===20&&c.next>0)&&!(c.next&&previous[2]?.id===c.id):c.id===(action==='host'?'listen':'forum')))
+ return shuffled(seed,'reserve-'+turn,options)[0] as Card|undefined
+}
+export function replaceSelected(hand:Hand,row:number,index:number,card?:Card):Hand{
+ const prior=hand[row][index]
+ if(!card||!prior||prior.carried)return hand
+ const result:Hand=[...hand]
+ result[row]=hand[row].map((c,i)=>i===index?{...card,original:c.id}:c)
+ return result
+}
+export const dealtId=(card:Card)=>card.original??card.id

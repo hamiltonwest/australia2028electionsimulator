@@ -2,25 +2,30 @@ import type {Action} from './localDecisions.ts'
 import {attributes,type Attributes} from './attributes.ts'
 import {atRival,type Pick3,type Card} from './hand.ts'
 
-type Change={source:string,name:string,unity:number,support:number}
+type Change={spend?:boolean,source:string,name:string,unity:number,support:number}
 export function resolveEffects(before:Attributes,changes:Change[]){
  const sources=new Set<string>()
- let unity=0,support=0
+ let unity=0,support=0,unityCost=0,supportCost=0
  for(const change of changes){
   if(sources.has(change.source))throw Error('Duplicate campaign effect')
   sources.add(change.source)
+  if(change.spend){
+   unityCost-=change.unity
+   supportCost-=change.support
+   continue
+  }
   unity+=change.unity
   support+=change.support
  }
  const limit=(n:number)=>Math.max(-20,Math.min(20,n))
- const after=attributes(before.scope,before.unity+limit(unity),before.support+limit(support))
- const capped={unity:unity-(after.unity-before.unity),support:support-(after.support-before.support)}
+ const after=attributes(before.scope,before.unity+limit(unity)-unityCost,before.support+limit(support)-supportCost)
+ const capped={unity:unity-unityCost-(after.unity-before.unity),support:support-supportCost-(after.support-before.support)}
  return {before,after,changes,capped}
 }
 export type EffectReport=ReturnType<typeof resolveEffects>
 
 // Preview both branches without reading the risk roll. Only the played trio triggers.
-export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hearingEffect?:ReturnType<typeof hearing>,action?:Action|'summit'|'digital',repeat=false){
+export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hearingEffect?:ReturnType<typeof hearing>,action?:Action|'summit'|'digital'|'cover'|'hearing',repeat=false){
  const [venue,diary,crew]=cards
  function branch(success:boolean){
   const changes:Change[]=[]
@@ -32,6 +37,8 @@ export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hea
   if(hearingEffect?.support)changes.push({source:'hearing',name:hearingEffect.note,unity:0,support:hearingEffect.support})
   else if(diary.id==='listen'&&(before.support<=30||before.scope==='national'&&repeat))add(diary,0,10)
   if(before.scope==='national'&&!success&&diary.tag==='media')add(diary,0,-10)
+  if(action==='relief'||action==='cover')changes.push({source:action,name:action==='cover'?'Frontbench travel':'Call in reserves',unity:-20,support:0,spend:true})
+  if(action==='host'||action==='hearing')changes.push({source:action,name:action==='host'?'Community host':'Public hearing',unity:0,support:-20,spend:true})
   if(action==='summit')changes.push({source:'summit',name:'Backbench Peace Summit',unity:20,support:-10})
   if(action==='organisers')changes.push({source:'organisers',name:'Borrow organisers',unity:-10,support:0})
   if(action==='mediation')changes.push({source:'mediation',name:'Branch mediation',unity:20,support:-10})

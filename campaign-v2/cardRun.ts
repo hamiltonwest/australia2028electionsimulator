@@ -1,11 +1,11 @@
-import {assignCrew,localChoices,type Action} from './localDecisions.ts'
+import {localHand,localChoices,type Action} from './localDecisions.ts'
 import {commitDecision,treasury,openTurn,spendRedraw} from './politicalPower.ts'
 import {hearing,previewEffects,type EffectReport} from './campaignEffects.ts'
 import {attributes} from './attributes.ts'
 import {adaptedTraits,style} from './vault.ts'
 import {localEffect,nominees,type Nominee} from './nominees.ts'
 import {tactic,impact} from './rival.ts'
-import {atRival,checkKeeps,type Keep,type Carry,combo,cost,deal,isForum,nextStamina,type Pick3,type Card} from './hand.ts'
+import {dealtId,atRival,checkKeeps,type Keep,type Carry,combo,cost,deal,isForum,nextStamina,type Pick3,type Card} from './hand.ts'
 import {initial,briefing,pts,roll,type Run} from './trail.ts'
 import {afterTurn,type Decision} from './events.ts'
 import {calendar,leaders,type Leader} from './calendar.ts'
@@ -79,9 +79,10 @@ export function play(save:CardSave,sites:readonly string[]){
  for(const order of orders){
   if(!Array.isArray(order.ids)||order.ids.length!==3)throw Error('Invalid selection')
   const raw=hand(order.redraw)
-  const dealt=assignCrew(raw,order.decision)
+  const slots=raw.map((row,k)=>row.findIndex(c=>c.id===order.ids[k]))
+  const {hand:dealt,offers}=localHand(raw,g.tracks,g.orders.length+1,seed,previous,slots,order.decision)
   const cards=dealt.map((row,i)=>{
-   const card=row.find(x=>x.id===order.ids[i])
+   const card=row.find(x=>dealtId(x)===order.ids[i])
    if(!card)throw Error('Card was not dealt')
    return card
   }) as Pick3
@@ -93,11 +94,11 @@ export function play(save:CardSave,sites:readonly string[]){
    if(!pp)throw Error('Decision unavailable')
    const targets=order.decision==='organisers'?organiserSites(g,cards,carry[0]?.card.name):[]
    if(order.decision==='organisers'&&(!order.target||!targets.includes(order.target)))throw Error('Invalid visit target')
-   const choice=localChoices(pp,g.tracks,i+1,g.rivalPressure,d,v.name===briefing(g).target,targets.length>0).find(x=>x.id===order.decision)
+   const choice=offers.find(o=>o.id===order.decision)??localChoices(pp,g.tracks,i+1,g.rivalPressure,d,v.name===briefing(g).target,targets.length>0).find(x=>x.id===order.decision)
    if(!choice||choice.reason)throw Error('Invalid decision')
    commitDecision(pp,{office:'candidate',id:choice.id,cost:choice.cost,turn:i+1})
    g.power=pp.balance
-   journal.push(dates[i]+' · '+choice.name+' · '+choice.cost+' PP'+(order.target?' · '+order.target+' tomorrow':''))
+   journal.push(dates[i]+' · '+choice.name+' · '+('price' in choice?choice.price:choice.cost+' PP')+(order.target?' · '+order.target+' tomorrow':''))
   }
   if(c.relief)journal.push(dates[i]+' · Emergency Crew discount · −'+c.relief+' stamina')
   const a=assess(g,cards,previous,order.decision)
@@ -139,7 +140,7 @@ export function play(save:CardSave,sites:readonly string[]){
  return {g,due,pp,stamina,previous,journal,pending,promise,current,history}
 }
 export function commit(save:CardSave,cards:Pick3,keep?:Keep,pledge?:boolean):CardSave{
- return {...save,orders:[...save.orders,{...(save.queued?{decision:save.queued,target:save.target}:{}),...(pledge?{pledge}:{}),...(keep?{keep}:{}),redraw:save.redraw,ids:cards.map(c=>c.id)}],target:undefined,queued:undefined,redraw:false}
+ return {...save,orders:[...save.orders,{...(save.queued?{decision:save.queued,target:save.target}:{}),...(pledge?{pledge}:{}),...(keep?{keep}:{}),redraw:save.redraw,ids:cards.map(dealtId)}],target:undefined,queued:undefined,redraw:false}
 }
 export function reply(save:CardSave,sites:readonly string[],option:number):CardSave{
  const {pending}=play(save,sites)

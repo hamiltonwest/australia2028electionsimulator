@@ -1,5 +1,5 @@
 import type {Attributes} from './attributes.ts'
-import type {Card,Hand} from './hand.ts'
+import {replaceSelected,replacement,type Card,type Hand} from './hand.ts'
 import type {Treasury} from './politicalPower.ts'
 
 const catalogue=[
@@ -8,7 +8,25 @@ const catalogue=[
  {id:'organisers',name:'Borrow organisers',cost:20,gap:3,max:3,detail:'Guarantee an unvisited booth in tomorrow’s Venue row. Lose 10 Unity.'},
  {id:'radio',name:'Call local radio',cost:15,gap:3,max:3,detail:'Clear 4 points of next rival pressure on success. Add 8 risk points. Pay even on a backfire.'}
 ] as const
-export type Action=typeof catalogue[number]['id']
+export type Action=typeof catalogue[number]['id']|'host'|'relief'
+export function localOffers(hand:Hand,tracks:Attributes,turn:number,seed:number,previous:Card[],slots:number[]){
+ return (['host','relief'] as const).flatMap(id=>{
+  const row=id==='host'?1:2
+  const value=row===1?tracks.support:tracks.unity
+  if(value<75)return []
+  const card=replacement(hand,id,turn,seed,previous)
+  const old=hand[row][slots[row]]
+  const reason=!card?'Already in the hand':!old||old.carried?'Select a fresh '+(row===1?'Diary':'Crew')+' card':''
+  return [{id,name:row===1?'Community host':'Call in reserves',price:row===1?'20 Candidate Support':'20 Unity',
+   cost:0,max:20,gap:1,left:20,row,card,reason,detail:card?'Replace '+(old?.name??'your selection')+' with '+card.name+' · '+card.cost+' stamina · '+card.reach+' reach':'No replacement available'}]
+ })
+}
+export function localHand(raw:Hand,tracks:Attributes,turn:number,seed:number,previous:Card[],slots:number[],action?:Action){
+ const offers=localOffers(raw,tracks,turn,seed,previous,slots)
+ const offer=offers.find(o=>o.id===action)
+ const hand=offer&&!offer.reason?replaceSelected(raw,offer.row,slots[offer.row],offer.card):assignCrew(raw,action)
+ return {offers,hand}
+}
 export function localChoices(book:Treasury,tracks:Attributes,turn:number,pressure:number,diary?:Card,covered=false,hasTargets=false){
  return catalogue.map(option=>{
   const uses=book.entries.filter(e=>e.decision===option.id)
@@ -29,7 +47,7 @@ export function localChoices(book:Treasury,tracks:Attributes,turn:number,pressur
   return {...option,reason,left:option.max-uses.length}
  })
 }
-export function assignCrew(hand:Hand,action?:Action|'summit'|'digital'):Hand{
+export function assignCrew(hand:Hand,action?:Action|'summit'|'digital'|'cover'|'hearing'):Hand{
  if(action!=='meeting')return hand
  return [hand[0],hand[1],hand[2].map(c=>({...c,meeting:true,reach:0,tag:'rest',next:Math.min(c.next,0),text:'In team meeting · no field benefits'}))]
 }
