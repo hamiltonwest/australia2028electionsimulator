@@ -4,6 +4,8 @@
 
 Campaign beta at `/campaign-build/?effects=1`. Start a 20-turn campaign and select the Unity, Support or PP counter for details. Playtest runs have separate local and national save slots. Playtest wins do not award collection unlocks. The standard address keeps existing rules. To check both layouts, run `python3 board-browser.py 4917` and repeat with `--effects` against the repository served on port 4917.
 
+Open **Compare → Multiple cards** to try a different plan without ending the turn. Check **Decisions** for one-turn dilemmas and extra options when Unity, Candidate Support or Public Confidence reaches 75%. These actions compete for one decision per turn. Run `python3 compare-browser.py 4917` to check both roles.
+
 National beta campaigns include Party Unity, Public Confidence, state hearing promises, Team meetings, Backbench Peace Summits and a two-seat Digital Blitz. Select a complete plan at an outer-metro seat, then choose Decisions to extend the visit. Run `python3 national-decisions-browser.py 4917` to check both leaders through reload.
 
 Each production build stamps a release ID in the HTML. Beta runs resume only within that release. Classic campaign data and collection unlocks stay separate. Test a simulated update with `python3 beta-browser.py 4917`. The local beta includes Unity-based Crew limits, the Decisions drawer, return hearings and compact phone controls.

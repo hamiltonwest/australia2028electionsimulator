@@ -65,7 +65,7 @@ test('national choices cannot substitute PP, waive unnecessary travel or replace
  hand[1][0].carried=true
  assert.throws(()=>play('hearing'))
 })
-import {assess,begin,play,commit,reply} from './cardRun.ts'
+import {begin,play,commit,reply} from './cardRun.ts'
 import {combinations,cost,combo} from './hand.ts'
 import {localEffect} from './nominees.ts'
 test('trait price and media changes apply only to the matching role and band',()=>{
@@ -146,4 +146,14 @@ test('a dilemma expires and committed decisions replay once with the advertised 
   }
  }
  assert.fail('No opportunity')
+})
+
+test('a purchased forum can also fulfil a previous state hearing',()=>{
+ const before=attributes('national',60,75)
+ const kept={support:10,note:'NSW hearing kept',next:0}
+ const report=previewEffects(before,[{},{id:'forum'},{}],[],kept,'hearing')
+ for(const outcome of Object.values(report)){
+  assert.equal(outcome.after.support,65)
+  assert.equal(outcome.changes.length,2)
+ }
 })

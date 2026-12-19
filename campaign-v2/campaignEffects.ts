@@ -41,7 +41,7 @@ export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hea
   if(action&&Object.hasOwn(responses,action))changes.push({source:action,...responses[action as ResponseId]})
   if(convert)changes.push({source:'packed',name:'Packed hall',unity:0,support:10})
   if(action==='relief'||action==='cover')changes.push({source:action,name:action==='cover'?'Frontbench travel':'Call in reserves',unity:-20,support:0,spend:true})
-  if(action==='host'||action==='hearing')changes.push({source:action,name:action==='host'?'Community host':'Public hearing',unity:0,support:-20,spend:true})
+  if(action==='host'||action==='hearing')changes.push({source:'spend-'+action,name:action==='host'?'Community host':'Public hearing',unity:0,support:-20,spend:true})
   if(action==='summit')changes.push({source:'summit',name:'Backbench Peace Summit',unity:20,support:-10})
   if(action==='organisers')changes.push({source:'organisers',name:'Borrow organisers',unity:-10,support:0})
   if(action==='mediation')changes.push({source:'mediation',name:'Branch mediation',unity:20,support:-10})

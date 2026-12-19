@@ -1,6 +1,6 @@
 # Campaign V2 roadmap
 
-**Next up · Phase D, E4 and D4** — Trial optional high-track actions, combo conversions and politician traits. Phases A through C are available via `?effects=1` in the campaign build. The current build includes campaign stages through 4.1 and the first board and dispatch overhaul through UI-4c.
+**Next up · Phase E, stages 4.2–4.3** — Bring back the illustrated national questions and turn-four debate. Phases A through D are available via `?effects=1` in the campaign build.
 
 This page sets the delivery order and tracks progress. The [interface brief](UI-OVERHAUL.md), [card effects](CARD-EFFECTS.md) and [Political Power and Decisions](DECISIONS.md) describe the detailed rules and tests. E numbers identify card effects, D numbers identify decisions and UI numbers identify interface work. Each phase combines the pieces players need together.
 
@@ -11,8 +11,8 @@ This page sets the delivery order and tracks progress. The [interface brief](UI-
 | A | E1, D1, UI-4.1 | See what a plan costs and how it changes the campaign | Implemented in playtest |
 | B | E2, D2, UI-4.2 | Manage a local team, recover lost Crew slots and keep promises | Implemented in beta |
 | C | E3, D3, UI-4.3 | Run a national campaign against an AI with the same constraints | Implemented in beta |
-| D | E4, D4, UI-4.4 | Trade influence for opportunities and build around politician traits | Next |
-| E | E5, D4 follow-up, UI-5, 4.2–4.3 | Face a national question each turn and a debate on turn four | Planned |
+| D | E4, D4, UI-4.4 | Trade influence for opportunities and build around politician traits | Implemented in beta |
+| E | E5, D4 follow-up, UI-5, 4.2–4.3 | Face a national question each turn and a debate on turn four | Next |
 | F | 4.4–6.0 | Resolve the election, pursue leadership and build a collection | Planned |
 | G | 6.1–7.0 | Expand playable campaigns and prepare for release | Proposed |
 
@@ -60,11 +60,14 @@ Run `node national-balance.mjs 5` from campaign-v2. The script tests seeds 0–4
 
 The automated player used the Summit early enough to avoid low Unity in this sample. Test larger samples and players who delay recovery before changing the starting polls or decision prices. Both sides use the same visit, travel, funding, backfire and decision rules. The rival plays from its dealt hand without holding spare cards and treats the player’s previous stop as the contest venue, keeping current player choices private.
 
-### D · Strategic choices
+### D · Strategic choices (implemented in beta)
 
-- **E4 and D4** — Trial spending 20 points from a track at 75% or above. Share one decision slot with PP actions. Introduce one combo conversion, then test role-specific traits, leader discounts and occasional setbacks individually.
-- **UI-4.4** — Compare multi-card alternatives, including active traits, opportunity costs and next-turn consequences.
-- **Check** — Compare strategies across 20 turns. Investigate dominant openings, unused decisions and repeated low Unity despite recovery.
+- **E4** — Starting at 75%, spend 20 points on a single decision. Local Unity buys a replacement Crew card and Candidate Support brings in a listening session. National Party Unity covers interstate travel when one stamina short and Public Confidence buys a Community forum. Held cards are protected. Spending is separate from the normal 20-point movement cap.
+- **Traits and combos** — When keeping a return hearing with Packed hall below 90% Support, trade 9 reach for 10 Support and retain the stamina discount. Trial Ali France’s reduced media penalty at low Support, Albanese’s cheaper summit at low Unity and Taylor’s cheaper Digital Blitz at high Confidence.
+- **D4** — Four optional dilemmas can appear on turns 3–4, 7–8, 11–12 and 15–16. Help exhausted volunteers or respond to a leak. Both responses trade Unity against Support or Confidence and use the turn’s decision. Passing is free. Rival campaigns use the same rules.
+- **UI-4.4** — Compare multiple substitutions for expected swing, risk or stamina before applying a plan.
+
+Run `node national-balance.mjs 5 early`, then repeat with `adaptive` and `organise`. Across three scenarios, two parties and five paired seeds per strategy, the scripts started 0, 6 and 131 of 600 turns respectively with either track at 75% or higher. Organising used 45 travel covers. On a knife edge, Labor averaged 74.0, 75.2 and 74.8 seats respectively. The Coalition averaged 65.6, 66.6 and 63.8 and won none of those 15 runs. These scripted runs test reachability. They do not estimate human win rates. Check Coalition openings and how readily players discover high-track decisions in a larger playtest before adjusting thresholds.
 
 ### E · Questions and debate
 
