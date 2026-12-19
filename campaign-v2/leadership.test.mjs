@@ -87,20 +87,20 @@ test('national card effects and the rival replay once from the same starting Hou
  }
 })
 
-import {attributes} from './attributes.ts'
+import {attributes,handSlots,slotsAt} from './attributes.ts'
 import {assignCrew} from './localDecisions.ts'
 import {blitzTargets,nationalChoices} from './nationalDecisions.ts'
 import {treasury} from './politicalPower.ts'
 test('national recovery survives interstate travel, low Confidence, held-only Crew and seven stamina',()=>{
  const {result,desk}=play({seed:7,scenario:'tight',party:'ALP',orders:[]})
- for(const unity of [1,15,16,30,31,75]){
+ for(const unity of [1,15,30,33,34,66,67,75]){
   const tracks=attributes('national',unity,30)
   const held=[null,null,{slot:2,card:{id:'blitz',cost:5,next:-2,reach:22,tag:'local'}}]
   const tour=drawTour(5,18,result,'ALP','Hume',[{name:'Sydney',next:-3}],held,tracks)
-  assert.equal(tour.hand[2].length,unity<=15?1:unity<=30?2:3)
+  assert.deepEqual(tour.hand.map(row=>row.length),[3,1,slotsAt(unity)])
   const hand=assignCrew(routeHand(tour,result,'Perth'),unity<=30?'meeting':undefined)
   const legal=combinations(hand).map(p=>itinerary(tour,result,desk,p)).filter(t=>t.spent<=7)
-  assert.ok(legal.length>=3&&legal.some(t=>t.cards[1].id==='listen'))
+  assert.ok(legal.length>=1&&legal.some(t=>t.cards[1].id==='listen'))
   for(const t of legal){
    const repeat=itinerary(tour,result,{...desk,recent:[t.cards[0].name]},t.cards)
    assert.equal(repeat.scrutiny,t.cards[1].id==='listen'?0:8)
@@ -134,7 +134,7 @@ test('both national opponents commit before play and respect budgets in all scen
    const {tour,result,desk,rival,tracks}=state
    const decision=tracks.unity<=30&&i<19?'meeting':undefined
    const options=combinations(assignCrew(tour.hand,decision)).map(p=>itinerary(tour,result,desk,p)).filter(t=>t.spent<=tour.stamina)
-   assert.ok(options.length>=3)
+   assert.ok(options.length>=1)
    const trip=options.sort((a,b)=>b.reach-a.reach)[0]
    save.orders.push({seat:trip.cards[0].name,action:trip.action,play:{decision,ids:trip.cards.map(c=>c.id)}})
    state=play(save)
@@ -145,8 +145,8 @@ test('both national opponents commit before play and respect budgets in all scen
    const history=state.opponentHistory[i]
    assert.ok(history.trip.spent<=history.stamina)
    assert.ok(history.balance>=0&&history.balance<=100&&ai.next.funds>=0)
-   const unity=history.outcome.before.unity
-   assert.equal(history.crew,unity<=15?1:unity<=30?2:3)
+   assert.deepEqual(history.slots,[3,...handSlots(history.outcome.before)])
+   assert.deepEqual(tour.hand.map(row=>row.length),[3,...handSlots(tracks)])
    assert.equal(state.result.rows.length,150)
   }
   assert.equal(state.rivalPP.entries.filter(e=>e.source==='income').length,19)

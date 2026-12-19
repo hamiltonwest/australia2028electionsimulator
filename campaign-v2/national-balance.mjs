@@ -5,7 +5,8 @@ import {execFileSync} from 'node:child_process'
 import {createRequire} from 'node:module'
 import {leadership,terms,funds} from './leadership.ts'
 import {scenarios} from './house.ts'
-import {combinations,holdBlock} from './hand.ts'
+import {applySwap,combinations,dealtId,hearingSwap,holdBlock} from './hand.ts'
+import {handSlots} from './attributes.ts'
 import {itinerary,routeHand,nationalHand} from './tour.ts'
 import {assignCrew} from './localDecisions.ts'
 import {blitzTargets,nationalChoices} from './nationalDecisions.ts'
@@ -20,23 +21,35 @@ if(!Number.isInteger(runs)||runs<1||!['early','adaptive','organise'].includes(po
 // Optional fourth argument writes one row per run, preserving the original summary.
 const file=process.argv[4]?openSync(process.argv[4],'wx'):undefined
 const revision=file===undefined?'':execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim()
-if(file!==undefined)writeSync(file,'revision,policy,scenario,party,seed,opening,turn1,turn5,turn10,turn15,final,opening_gap,final_gap,home_winner,government,hung,high_turns,cover_legal_turns,hearing_legal_turns,cover_used,hearing_used\n')
+if(file!==undefined)writeSync(file,'revision,policy,scenario,party,seed,opening,turn1,turn5,turn10,turn15,final,opening_gap,final_gap,home_winner,government,hung,high_turns,cover_legal_turns,hearing_legal_turns,cover_used,hearing_used,diary1,diary2,diary3,crew1,crew2,crew3,swaps,longest_low,distinct_openings\n')
 for(const scenario of Object.keys(scenarios))for(const party of ['ALP','COA']){
  let high=0,cover=0,offers=0,seats=0,wins=0,low=0,decisions=0,opposing=0
  for(let seed=0;seed<runs;seed++){
   const save={experiment:true,party,scenario,seed,orders:[]}
   let state=run(save)
+  const diaryTurns=[0,0,0],crewTurns=[0,0,0],pairs=new Set()
+  let swaps=0,lowRun=0,longestLow=0
   let eligibleCover=0,eligibleHearing=0,highAtStart=high
   for(let turn=1;turn<=20;turn++){
    const {pp,tracks,desk,tour,result}=state
    if(tracks.unity<=30)low++
+   const [diarySlots,crewSlots]=handSlots(tracks)
+   diaryTurns[diarySlots-1]++
+   crewTurns[crewSlots-1]++
+   lowRun=Math.min(diarySlots,crewSlots)===1?lowRun+1:0
+   longestLow=Math.max(longestLow,lowRun)
    const options=nationalChoices(pp,tracks,turn,0,false)
    if(tracks.unity>=75||tracks.support>=75)high++
    const timely=policy==='organise'?options.find(c=>c.id==='restTeam'||c.id==='consult'):policy==='adaptive'&&options.find(c=>'prompt' in c&&c.id===(tracks.unity<tracks.support?'restTeam':'explain'))
    if(timely)offers++
    const recovery=timely?timely.id:options.find(c=>(c.id==='meeting'||policy==='early'&&c.id==='summit')&&!c.reason)?.id
    const route=result.rows.filter(r=>(r.winner===party||r.runner===party)&&!desk.recent.includes(r.name)).sort((a,b)=>a.margin-b.margin)[0].name
-   const raw=routeHand(tour,result,route)
+   const dealt=routeHand(tour,result,route)
+   // Swap a blocking pin when a hearing is due, Confidence is low or nothing else is affordable.
+   const alternative=hearingSwap(dealt)
+   const swap=!!alternative&&(tour.due||tracks.support<=30||!combinations(dealt).some(c=>itinerary(tour,result,desk,c).spent<=tour.stamina))
+   const raw=swap?applySwap(dealt,true):dealt
+   if(swap)swaps++
    // Count each action once per turn on this route, before committing another decision.
    if(file!==undefined){
     if(tracks.unity>=75&&combinations(raw).some(c=>itinerary(tour,result,desk,c).canCover))eligibleCover++
@@ -58,14 +71,15 @@ for(const scenario of Object.keys(scenarios))for(const party of ['ALP','COA']){
       -Math.min(12,result.rows.find(r=>r.name===seat).margin)*2+(turn===20?0:2*(trip.next-10))
     return [{cards,score,seat,action,decision:useCover?'cover':digital?'digital':recovery,target:digital?target:undefined}]
    })
-   if(plays.length<3)throw Error('Insufficient options')
+   if(!plays.length)throw Error('Insufficient options')
    const {cards,seat,action,decision,target}=plays.sort((a,b)=>b.score-a.score)[0]
    if(decision==='cover')cover++
+   pairs.add(cards[1].id+'/'+cards[2].id)
    const keep=hand.map((row,k)=>{
     const slot=row.findIndex(c=>c!==cards[k]&&!holdBlock(c,turn-1)&&c.reach>=12&&c.next>=0)
     return slot<0?null:{slot,id:row[slot].id,name:row[slot].name}
    })
-   save.orders.push({seat,action,play:{ids:cards.map(c=>c.id),decision,target,route,keep}})
+   save.orders.push({seat,action,play:{...(swap?{swap:true}:{}),ids:cards.map(dealtId),decision,target,route,keep}})
    state=run(save)
   }
   if(file!==undefined){
@@ -73,7 +87,7 @@ for(const scenario of Object.keys(scenarios))for(const party of ['ALP','COA']){
    const counts=[0,1,5,10,15,20].map(i=>polls[i].tally[party])
    const used=id=>save.orders.filter(o=>o.play.decision===id).length
    writeSync(file,[revision,policy,scenario,party,seed,...counts,result.majority-counts[0],result.majority-counts[5],
-    result.local.winner,result.government??'hung',Number(!result.government),high-highAtStart,eligibleCover,eligibleHearing,used('cover'),used('hearing')].join(',')+'\n')
+    result.local.winner,result.government??'hung',Number(!result.government),high-highAtStart,eligibleCover,eligibleHearing,used('cover'),used('hearing'),...diaryTurns,...crewTurns,swaps,longestLow,pairs.size].join(',')+'\n')
   }
   seats+=state.result.tally[party]
   wins+=Number(state.result.government===party)

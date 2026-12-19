@@ -31,10 +31,10 @@ with sync_playwright() as w:
    assert 'Turn '+str(turn+1)+'/20' in p.locator('.strip').inner_text()
    assert p.locator('.mapSearch select option:not([disabled])').count()==150
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
-   assert p.locator('[data-card]').count() in ((7,8,9) if '--effects' in sys.argv else (9,))
+   assert p.locator('[data-card]').count() in ((5,6,7,8,9) if '--effects' in sys.argv else (9,))
    if turn==1:
     assert p.locator('.carried').count()==3
-    assert p.locator('[data-card]:visible').count() in ((7,8,9) if '--effects' in sys.argv else (9,))
+    assert p.locator('[data-card]:visible').count() in ((5,6,7,8,9) if '--effects' in sys.argv else (9,))
    if turn==19:assert not p.locator('.holdButton').count()
    p.locator('.mapSearch select').select_option(index=turn)
    p.locator('.inspection button').first.click()
@@ -45,10 +45,10 @@ with sync_playwright() as w:
    }}''')
    if turn==0:
     p.locator('.compareButton').click()
-    assert p.locator('.swapList button').count()==6
+    assert p.locator('.swapList button').count()==(4 if '--effects' in sys.argv else 6)
     p.locator('.swapHeader button:has-text("Close")').click()
     for k in range(3):p.locator('.s'+str(k)+' .holdButton').first.evaluate('e=>e.click()')
-    assert '6 fresh' in p.locator('.pinCount').inner_text()
+    assert ('4 fresh' if '--effects' in sys.argv else '6 fresh') in p.locator('.pinCount').inner_text()
    if width<980 and turn==0:p.locator('.boardViews button').last.click()
    assert p.locator('.resolve > button').first.is_enabled()
    p.locator('.resolve > button').first.click()

@@ -12,4 +12,9 @@ function percentage(value:number){
 export function attributes(scope:Scope,unity=50,support=50):Attributes{
  return {scope,unity:percentage(unity),support:percentage(support)}
 }
+// One capacity table for the deal, rival, forecasts and journal. Each track controls its own row.
+export const slotsAt=(value:number)=>value<=33?1:value<=66?2:3
+export type Slots=readonly [diary:number,crew:number]
+export const handSlots=(tracks?:Attributes):Slots=>tracks?[slotsAt(tracks.support),slotsAt(tracks.unity)]:[3,3]
+export const nextSlotAt=(value:number)=>value<=33?34:value<=66?67:0
 export const band=(value:number)=>value<=30?'Low':value<75?'Steady':'High'

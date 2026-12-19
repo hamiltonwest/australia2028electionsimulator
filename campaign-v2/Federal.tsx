@@ -237,7 +237,7 @@ function Bulletin({effects,resumed,party,turn,polls,reports,trips,archived,close
  <img src={'../'+portraits[party].art.src} alt=""/><div><b>{roles[party].name}</b>{player.traits.map(t=><div key={t}>{t}</div>)}</div></div>}
  <div className={'riskLine '+(step<6?'waiting':player.backfire?'failed':'passed')}>
  {player.backfire?'Backfire':'Visit successful'} · {player.risk}% risk · {pts(player.effect)} {roles[party].party} primary in {player.seat}</div>
- {step>=6&&<Summary report={effects[turn-1]} animate={!!factor}/>}
+ {step>=6&&<Summary last={turn===20} report={effects[turn-1]} animate={!!factor}/>}
  {step>=6&&player.hearing&&<p>{player.hearing}</p>}
  {step>=6&&player.decision&&<p><b>{player.decision} · {player.price??player.ppCost+' PP'}</b>{player.spread&&' · 1 extra fund · '+player.spread.seat+' '+pts(player.spread.effect)+' primary pts'}</p>}
  <SwingMap extra={player.spread?.seat} before={before} after={after} flips={flips} party={party} focus={player.seat} revealed={step>=7}/>

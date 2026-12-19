@@ -1,14 +1,14 @@
-import {Budget,PinLabel,RowPicker} from './HandTools'
+import {Budget,PinLabel,RowLimit,RowPicker} from './HandTools'
 import {CardFace} from './CardFace'
 import {Decisions} from './Decisions'
 import {localHand,localChoices,type Action} from './localDecisions'
-import {crewSlots} from './hand'
+import {applySwap,hearingSwap} from './hand'
 import {previewEffects,hearing} from './campaignEffects'
 import {Preview,Summary} from './EffectSummary'
 import {Resources,trial} from './Resources'
 import {redrawPrice} from './politicalPower'
 import {Compare} from './Compare'
-import {compare,outlook} from './compare'
+import {compare,nextHand,outlook} from './compare'
 import {BoardViews} from './BoardViews'
 import {playCue,soundPref} from './sound'
 import {Resolution,PressResult} from './Resolution'
@@ -97,12 +97,15 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const [undo,setUndo]=useState<()=>void>()
  function snapshot(){
   if(pp)setUndo(()=>()=>{
-   select(selection);pin(pins);locate(booth);setTrade(trade);setPledge(pledge);setUndo(undefined)
+   select(selection);pin(pins);locate(booth);setTrade(trade);setPledge(pledge);setSwap(swap);setUndo(undefined)
   })
  }
  const [trade,setTrade]=useState(false)
  const [pledge,setPledge]=useState(false)
- const {g,due,pp,previous,current:rawHand,stamina,promise,journal,pending,history}=play(save,sites)
+ const [swap,setSwap]=useState(false)
+ const {g,due,pp,previous,current:dealt,stamina,promise,journal,pending,history}=play(save,sites)
+ const canSwap=!!pp&&!!dealt&&!!hearingSwap(dealt)
+ const rawHand=dealt&&canSwap&&swap?applySwap(dealt,true):dealt
  const adjusted=rawHand?localHand(rawHand,g.tracks,g.orders.length+1,save.seed,previous,selection,save.queued):null
  const current=adjusted?.hand
  const selected=current?.map((row,k)=>row[selection[k]])
@@ -136,10 +139,8 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   const c=current?.[k][slot]
   return c?{slot,id:c.id,name:c.name}:null
  })
- const held=keep.filter(Boolean).length
  const projection=pp&&all?previewEffects(g.tracks,all,previous,followup,save.queued,false,convert):null
- const nextCrew=projection?crewSlots(projection.success.after.unity):crewSlots(g.tracks.unity)
- const riskCrew=projection&&a&&a.odds<100?crewSlots(projection.backfire.after.unity):nextCrew
+ const tomorrow=nextHand(pp?g.tracks:undefined,projection,!!a&&a.odds<100,keep.map(Boolean)),held=tomorrow.held
  const replaceable=(c:Card)=>!c.carried&&!atRival(c)
  const redrawCount=current?.flat().filter(replaceable).length??0
  const suggestions=new Map<Card,ReturnType<typeof combo>>()
@@ -222,6 +223,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   setTrade(false)
   setUndo(undefined)
   setPledge(false)
+  setSwap(false)
   inspect(-1)
   if(s.leader&&!s.orders.length)reveal()
   pin([-1,-1,-1])
@@ -262,9 +264,10 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  {promise&&<div className="due">{promise} · {all?(isForum(all[1])?'Hearing kept +0.09':'Promise broken −0.28'):'Choose a forum or listening session this turn.'}</div>}
  </div>
 </>}
- {pp&&<RowPicker key={i} selected={selection} pins={pins} crew={current[2].length}/>}
+ {pp&&<RowPicker key={i} selected={selection} pins={pins} counts={current.map(row=>row.length)}/>}
  {current.map((row,k)=><div key={k} className={'suit s'+k}>
- {k===2&&row.length<3&&<div className="crewLimit">Unity {g.tracks.unity}% · {row.length}/3 Crew{!last&&<div>Use Decisions to recover</div>}</div>}
+ {pp&&k>0&&row.length<3&&<RowLimit tracks={g.tracks} row={k} count={row.length} last={last} swapped={swap}
+  swap={k===1&&canSwap?()=>{snapshot();setTrade(false);setSwap(!swap);select(prior=>prior.map((x,n)=>n===1?0:x))}:undefined}/>}
  <div className="suitname"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d={marks[k]}/></svg><small>{['Venue','Diary','Crew'][k]}</small></div>
  {row.map((c,j)=>{
  const selected=selection[k]===j,pinned=pins[k]===j
@@ -285,7 +288,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   </>}
  </button>
  {leader&&(!last||c.carried)&&(reason||selected?
- <span className="pinState">{c.carried?'Kept · use now':selected?'Playing':reason}</span>:
+ <span className="pinState">{c.swap?'Swapped in':c.carried?'Kept · use now':selected?'Playing':reason}</span>:
  <button className="holdButton" aria-label={(pinned?'Release ':pp?'Pin for tomorrow · ':'Keep ')+c.name} aria-pressed={pinned}
  onClick={()=>{
   snapshot()
@@ -295,7 +298,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  {pp?<PinLabel pinned={pinned}/>:pinned?'Keeping':'Keep'}</button>)}
  </div>})}</div>)}
  <div className={'resolve'+(over?' over':'')} aria-live="polite">
- <div>{leader&&!last&&<div className="pinCount">{held} {pp?'pinned':'kept'} · {6+nextCrew-held}{riskCrew!==nextCrew?' or '+(6+riskCrew-held):''} new next turn{pp&&nextCrew<3?' · '+nextCrew+' Crew':''}{keep[2]&&Math.min(nextCrew,riskCrew)===1?' · Held crew fills the row':''}</div>}<b>{summary}{swaps?.fix&&' · Try '+swaps.fix.name+' for '+swaps.fix.from}</b><div>{a&&!over?((a.odds<100?a.odds+'% for '+pts(a.swing(true))+' / risk '+pts(a.swing(false)):pts(a.swing(true)))+' pts before events'): 'Unused stamina expires each turn.'}</div>
+ <div>{leader&&!last&&<div className="pinCount">{held} {pp?'pinned':'kept'} · {tomorrow.fresh} {pp?'fresh':'new'} next turn{tomorrow.notes.map(note=>' · '+note).join('')}</div>}<b>{summary}{swaps?.fix&&' · Try '+swaps.fix.name+' for '+swaps.fix.from}</b><div>{a&&!over?((a.odds<100?a.odds+'% for '+pts(a.swing(true))+' / risk '+pts(a.swing(false)):pts(a.swing(true)))+' pts before events'): 'Unused stamina expires each turn.'}</div>
  {queued&&<div><strong>{queued.name} {save.target} · {'price' in queued?queued.price:queued.cost+' PP'} reserved</strong> {queued.reason||queued.detail} <button onClick={()=>queue()}>Undo</button></div>}
  {canTrade&&<label><input type="checkbox" checked={trade} onChange={e=>setTrade(e.target.checked)}/> Packed hall · trade 9 reach for 10 Candidate Support. Keep the stamina discount.</label>}
  {canPledge&&<label><input type="checkbox" checked={pledge} onChange={e=>setPledge(e.target.checked)}/> Promise a hearing by turn {i+3} · +10 Support if kept, −10 if missed</label>}
@@ -348,7 +351,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    </div>
    <div className="journalHeadline">{story.headline}</div>
    <div className="journalSummary">{entry.cards.map(c=>c.name).join(' · ')} · <b>{pts(net)} pts</b></div>
-   <Summary report={entry.effects}/>
+   <Summary last={n===19} report={entry.effects}/>
    {journal.filter(j=>j.startsWith(dates[n]+' ·')).map(j=><div key={j} className="journalNote">{j}</div>)}
    <div className="journalActions">
     <button type="button" onClick={()=>setArchive({turn:n+1,kind:'turn'})}>Open dispatch</button>

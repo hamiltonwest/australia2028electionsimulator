@@ -1,11 +1,22 @@
 import {useState} from 'react'
+import {labels,nextSlotAt,type Attributes} from './attributes'
 
-export function RowPicker({selected,pins,crew}:{selected:number[],pins:number[],crew:number}){
+// Explain an empty slot beside the cards that were dealt.
+export function RowLimit({tracks,row,count,last,swapped,swap}:{tracks:Attributes,row:number,count:number,last:boolean,swapped:boolean,swap?:()=>void}){
+ const track=row===1?'support':'unity',value=tracks[track]
+ return <div className="crewLimit" data-empty={3-count}>
+  <span>{row===1?'Diary':'Crew'} {count}/3 · {labels[tracks.scope][track].split(' ')[1]} {value}%</span>
+  {!last&&<div>+{nextSlotAt(value)-value} for another card tomorrow</div>}
+  {swap&&<button type="button" className="hearingSwap" aria-pressed={swapped} onClick={swap}>{swapped?'Undo swap · play the pinned card':'Swap pin for Listening session · 2 stamina'}</button>}
+ </div>
+}
+
+export function RowPicker({selected,pins,counts}:{selected:number[],pins:number[],counts:number[]}){
  const [view,set]=useState(-1)
  return <div className="rowPicker" data-row={view} role="group" aria-label="Show cards">
   {['All','Venue','Diary','Crew'].map((label,i)=>
    <button key={label} aria-pressed={view===i-1} onClick={()=>set(i-1)}>
-    {label}{i===3&&' '+crew}{selected[i-1]>=0&&' ✓'}{pins[i-1]>=0&&<small> · Pin</small>}
+    {label}{i>0&&' '+counts[i-1]}{selected[i-1]>=0&&' ✓'}{pins[i-1]>=0&&<small> · Pin</small>}
    </button>)}
  </div>
 }

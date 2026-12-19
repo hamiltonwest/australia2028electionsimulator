@@ -1,12 +1,12 @@
 import type {ReturnVisit} from './campaignEffects.ts'
-import type {Attributes} from './attributes.ts'
+import {handSlots,type Attributes} from './attributes.ts'
 import type {Strategy} from './nationalDecisions.ts'
 import {assignCrew} from './localDecisions.ts'
-import {dealtId,replacement,replaceSelected,atRival,checkKeeps,combo,cost,deal,nextStamina,type Card,type Carry,type Hand,type Keep,type Pick3} from './hand.ts'
+import {applySwap,dealtId,replacement,replaceSelected,atRival,checkKeeps,combo,cost,deal,nextStamina,type Card,type Carry,type Hand,type Keep,type Pick3} from './hand.ts'
 import type {House} from './house.ts'
 import type {Party,Desk} from './federalAI.ts'
 
-export type TourPlay={pledge?:boolean,decision?:Strategy,target?:string,ids:string[],keep?:Keep,route?:string}
+export type TourPlay={swap?:true,pledge?:boolean,decision?:Strategy,target?:string,ids:string[],keep?:Keep,route?:string}
 export type Tour={hearing?:ReturnVisit,due?:boolean,tracks?:Attributes,hand:Hand,stamina:number,origin:string}
 export function drawTour(seed:number,i:number,poll:House,party:Party,rival:string,previous:Card[],carry:Carry,tracks?:Attributes,hearing?:ReturnVisit):Tour{
  const races=poll.rows.filter(r=>r.winner===party||r.runner===party).sort((a,b)=>a.margin-b.margin)
@@ -14,7 +14,7 @@ export function drawTour(seed:number,i:number,poll:House,party:Party,rival:strin
  const origin=previous[0]?.name??poll.local.name
  // Reserve the maximum travel cost so the hand remains playable after a reroute.
  const due=hearing?.due===i+1
- const hand=deal(seed,i,races.slice(0,12).map(r=>r.name),rival,stamina-1,previous,false,0,20,carry,false,due||!!tracks&&tracks.support<=30,tracks?.unity)
+ const hand=deal(seed,i,races.slice(0,12).map(r=>r.name),rival,stamina-1,previous,false,0,20,carry,false,due||!!tracks&&tracks.support<=30,handSlots(tracks))
  if(due&&hearing&&!hand[0].some(c=>c.name===hearing.seat)){
   const slot=hand[0][2].carried?1:2
   hand[0][slot]={...hand[0][slot],name:hearing.seat}
@@ -63,9 +63,10 @@ export function itinerary(tour:Tour,poll:House,desk:Desk,cards:Pick3,decision?:S
 }
 
 export function readTour(tour:Tour,poll:House,desk:Desk,play:TourPlay,i:number){
- const raw=routeHand(tour,poll,play.route)
+ if(play.swap!==undefined&&!tour.tracks)throw Error('Hearing swap unavailable')
+ const raw=applySwap(routeHand(tour,poll,play.route),play.swap)
  if(!Array.isArray(play.ids)||play.ids.length!==3)throw Error('Invalid play')
- const {hand,reason}=nationalHand(raw,raw[1].findIndex(c=>c.id===play.ids[1]),play.decision)
+ const {hand,reason}=nationalHand(raw,raw[1].findIndex(c=>dealtId(c)===play.ids[1]),play.decision)
  if(play.decision==='hearing'&&(reason||!tour.tracks||tour.tracks.support<75))throw Error('Public hearing unavailable')
  const cards=hand.map((row,k)=>{
   const card=row.find(c=>dealtId(c)===play.ids[k])

@@ -138,7 +138,7 @@ export function leadership(save:Leadership,data:Prepared,count:Counter){
    rivalHearing=followup.pending
    if(followup.note)ai.hearing=followup.note
    const outcome=previewEffects(rivalTracks,trip.cards,rivalCards,followup,choice.order.play?.decision,opponent.recent.includes(ai.seat))[ai.backfire?'backfire':'success']
-   opponentHistory.push({trip,stamina:choice.tour.stamina,crew:choice.tour.hand[2].length,outcome,balance:rivalPP.balance})
+   opponentHistory.push({trip,stamina:choice.tour.stamina,slots:choice.tour.hand.map(row=>row.length),outcome,balance:rivalPP.balance})
    rivalCards=trip.cards
    rivalTracks=outcome.after
    if(turn<20)openTurn(rivalPP,turn+1,rivalTracks)

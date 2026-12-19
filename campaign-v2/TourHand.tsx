@@ -1,17 +1,17 @@
-import {Budget,PinLabel,RowPicker} from './HandTools'
+import {Budget,PinLabel,RowLimit,RowPicker} from './HandTools'
 import {CardFace} from './CardFace'
 import {Decisions} from './Decisions'
 import {nationalChoices,blitzTargets,type Strategy} from './nationalDecisions'
 import {nationalHand} from './tour'
 import {previewEffects,stateHearing} from './campaignEffects'
-import {crewSlots,dealtId} from './hand'
+import {applySwap,hearingSwap,dealtId} from './hand'
 import type {Treasury} from './politicalPower'
 import type {Attributes} from './attributes'
 import type {Card} from './hand'
 import {Preview} from './EffectSummary'
 import {useHandMotion} from './motion'
 import {Compare} from './Compare'
-import {compare,outlook} from './compare'
+import {compare,nextHand,outlook} from './compare'
 import {useState} from 'react'
 import {type Desk,type Party} from './federalAI'
 import type {House} from './house'
@@ -27,7 +27,10 @@ export function TourHand({restorePlan,pp,target,setTarget,tracks,previous,deal,h
  const [decision,setDecision]=useState<Strategy>()
  const [undo,setUndo]=useState<()=>void>()
  const [picks,pick]=useState([-1,-1,-1])
- const {hand,reason}=nationalHand(routeHand(tour,poll,route),picks[1],decision)
+ const [swap,setSwap]=useState(false)
+ const routed=routeHand(tour,poll,route)
+ const canSwap=!!tracks&&!!hearingSwap(routed)
+ const {hand,reason}=nationalHand(canSwap&&swap?applySwap(routed,true):routed,picks[1],decision)
  const [otherPins,pin]=useState([-1,-1,-1])
  const pins=[heldStop,otherPins[1],otherPins[2]]
  const selected=[hand[0].findIndex(c=>c.name===venue),picks[1],picks[2]]
@@ -49,14 +52,12 @@ export function TourHand({restorePlan,pp,target,setTarget,tracks,previous,deal,h
  const accepted=!!canPledge&&pledge===venue
  const followup=tracks&&trip?stateHearing(turn,tour.hearing,trip.cards[1],trip.cards[0].name,state(trip.cards[0].name),accepted):undefined
  const projected=tracks&&trip?previewEffects(tracks,trip.cards,previous,followup,decision,chosen?.repeat):undefined
- const nextCrew=crewSlots(projected?.success.after.unity??tracks?.unity??50)
- const otherCrew=crewSlots(projected?.backfire.after.unity??tracks?.unity??50)
  const keep:Keep=pins.map((slot,k)=>{
   const card=hand[k][slot]
   if(!card||selected[k]===slot)return null
   return {slot,id:card.id,name:card.name}
  })
- const held=keep.filter(Boolean).length
+ const tomorrow=nextHand(tracks,projected,true,keep.map(Boolean))
  const last=turn===20
  const swaps=trip?compare(hand,trip.cards,tour.stamina,last,plan=>{
   const t=itinerary(tour,poll,desk,plan,decision)
@@ -77,7 +78,7 @@ export function TourHand({restorePlan,pp,target,setTarget,tracks,previous,deal,h
  const over=spent>tour.stamina
  function snapshot(){
   if(pp)setUndo(()=>()=>{
-   pick(picks);pin(otherPins);promise(pledge);restorePlan(venue,heldStop);setUndo(undefined)
+   pick(picks);pin(otherPins);promise(pledge);setSwap(swap);restorePlan(venue,heldStop);setUndo(undefined)
   })
  }
  function play(k:number,j:number){
@@ -91,9 +92,10 @@ export function TourHand({restorePlan,pp,target,setTarget,tracks,previous,deal,h
  return <div ref={plans} data-motion={pace?true:undefined} className="plans tourHand">
  <div className="bank">{pp?<Budget total={tour.stamina} spent={spent} last={last} next={trip?.next} undo={undo} travel={travel}/>:<b>Stamina {tour.stamina-spent} / {tour.stamina}</b>}<span>Funds {funds(desk)} / 8</span> {pp?<Decisions<Strategy> choices={choices} targets={targets} balance={pp.balance} queued={decision} queue={queue}/>:<span>From {tour.origin} · {state(tour.origin)}</span>}</div>
  <p>Play one per row. {last?'Final turn.':'Keep one spare per row for next turn.'} Interstate travel costs 1 stamina unless you take drivers.</p>
- {pp&&<RowPicker selected={selected} pins={pins} crew={hand[2].length}/>}
+ {pp&&<RowPicker selected={selected} pins={pins} counts={hand.map(row=>row.length)}/>}
  {hand.map((row,k)=><div key={k} className={'suit s'+k}>
- {k===2&&row.length<3&&<div className="crewLimit">Party Unity {tracks?.unity}% · {row.length}/3 Crew{!last&&<div>Use Decisions to recover</div>}</div>}
+ {tracks&&k>0&&row.length<3&&<RowLimit tracks={tracks} row={k} count={row.length} last={last} swapped={swap}
+  swap={k===1&&canSwap?()=>{snapshot();promise('');setSwap(!swap);pick(old=>old.map((x,n)=>n===1?0:x))}:undefined}/>}
  <div className="suitname"><small>{['Venue','Diary','Crew'][k]}</small></div>
  {row.map((c,j)=>{
   const active=selected[k]===j
@@ -114,7 +116,7 @@ export function TourHand({restorePlan,pp,target,setTarget,tracks,previous,deal,h
     {!!c.next&&!last&&<span className={c.next>0?'positive':'negative'}>{c.next>0?'+':''}{c.next} next</span>}
     </>}
  </button>
-   {(!last||c.carried)&&(reason||active?<span className="pinState">{reason||'Playing'}</span>:
+   {(!last||c.carried)&&(reason||active?<span className="pinState">{c.swap?'Swapped in':reason||'Playing'}</span>:
    <button className="holdButton" aria-label={(pinned?'Release ':pp?'Pin for tomorrow · ':'Keep ')+c.name} aria-pressed={pinned} onClick={()=>{
     snapshot()
     if(k===0)holdStop(pinned?-1:j)
@@ -139,10 +141,10 @@ export function TourHand({restorePlan,pp,target,setTarget,tracks,previous,deal,h
  <button onClick={()=>queue()}>Undo</button></div>}
  {tracks&&trip&&!over&&<Preview repeat={chosen?.repeat} hearingEffect={followup} action={decision} tracks={tracks} cards={trip.cards} previous={previous} risk/>}
  {over&&<b>Over by {spent-tour.stamina} stamina{swaps?.fix&&' · Try '+swaps.fix.name+' for '+swaps.fix.from}</b>}
- {!last&&<div className="pinCount">{held} {pp?'pinned':'kept'} · {6+nextCrew-held}{nextCrew!==otherCrew?' or '+(6+otherCrew-held):''} fresh{keep[2]&&Math.min(nextCrew,otherCrew)===1?' · Held Crew fills row':''} · {trip?.next??'—'} stamina next turn</div>}
+ {!last&&<div className="pinCount">{tomorrow.held} {pp?'pinned':'kept'} · {tomorrow.fresh} fresh next turn{tomorrow.notes.map(note=>' · '+note).join('')} · {trip?.next??'—'} stamina</div>}
  </div>
  <button disabled={!trip||over||!!invalid} onClick={()=>{
-  if(trip&&!over&&!invalid)commit({seat:trip.cards[0].name,action:trip.action,play:{pledge:accepted||undefined,decision,target,ids:cards.map(dealtId),route,keep}})
+  if(trip&&!over&&!invalid)commit({seat:trip.cards[0].name,action:trip.action,play:{...(cards[1].swap?{swap:true as const}:{}),pledge:accepted||undefined,decision,target,ids:cards.map(dealtId),route,keep}})
  }}>End turn →</button>
  {swaps&&<Compare data={swaps} apply={play}/>}
  </div>

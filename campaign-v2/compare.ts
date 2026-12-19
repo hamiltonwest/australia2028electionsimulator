@@ -1,12 +1,31 @@
-import {combinations,crewSlots,type Hand,type Pick3} from './hand.ts'
+import {handSlots,type Attributes} from './attributes.ts'
+import {combinations,type Hand,type Pick3} from './hand.ts'
 
 import type {EffectReport} from './campaignEffects.ts'
+// Describe tomorrow's Diary and Crew capacity when a track crosses a threshold.
+export function slotChanges(before:Attributes,after:Attributes){
+ const from=handSlots(before),to=handSlots(after)
+ return ['Diary','Crew'].flatMap((name,k)=>from[k]===to[k]?[]:[name+' '+from[k]+' → '+to[k]]).join(' · ')
+}
+// Forecast the next deal for both outcomes. Pins occupy slots in their own row.
+export function nextHand(tracks:Attributes|undefined,projection:{success:EffectReport,backfire:EffectReport}|null|undefined,risk:boolean,pinned:boolean[]){
+ const held=pinned.filter(Boolean).length
+ if(!tracks)return {held,fresh:String(9-held),notes:[] as string[]}
+ const outcomes=projection?[projection.success.after,...(risk?[projection.backfire.after]:[])]:[tracks]
+ const slots=outcomes.map(t=>handSlots(t))
+ const fresh=[...new Set(slots.map(([diary,crew])=>3+diary+crew-held))].join(' or ')
+ const moves=outcomes.map(t=>slotChanges(tracks,t))
+ const change=moves.length>1&&moves[0]!==moves[1]?'Success '+(moves[0]||'no change')+' / Backfire '+(moves[1]||'no change'):moves[0]
+ const full=['Diary','Crew'].flatMap((name,k)=>slots.some(s=>s[k]===1)?[pinned[k+1]?'Pinned '+name+' fills the row':'A '+name+' pin would fill the row']:[])
+ return {held,fresh,notes:[...(change?[change]:[]),...full]}
+}
 export function outlook(result:{success:EffectReport,backfire:EffectReport},risk:number,last:boolean){
  function short({after,before}:EffectReport){
   const values=[]
   if(after.unity!==before.unity)values.push('Unity '+after.unity+'%')
   if(after.support!==before.support)values.push((before.scope==='local'?'Support ':'Confidence ')+after.support+'%')
-  if(!last&&crewSlots(after.unity)<3)values.push(crewSlots(after.unity)+' Crew tomorrow')
+  const slots=last?'':slotChanges(before,after)
+  if(slots)values.push(slots+' tomorrow')
   return values.join(' · ')
  }
  const good=short(result.success),bad=short(result.backfire)

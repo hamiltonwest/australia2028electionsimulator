@@ -36,3 +36,8 @@
 }
 .decisionDrawer .dilemma{padding:12px;border-radius:6px;background:#fff0cd;color:#604009}
 .decisionDrawer .responseOption{border-left:3px solid #e3b04f;padding-left:12px}
+.liveBoard .crewLimit[data-empty="2"]{grid-column:-3/-1}
+.liveBoard .crewLimit .hearingSwap{justify-self:center;min-height:32px;padding:5px 9px;font-size:12px;font-weight:650;border:1px solid #164d46;background:#164d46;color:#fff;display:block}
+.liveBoard .crewLimit .hearingSwap[aria-pressed=true]{background:#fffdf7;color:#164d46}
+@media(max-width:980px){.liveBoard .crewLimit .hearingSwap{min-height:44px}}
+@media(max-width:980px){.liveBoard .rowPicker:not([data-row="-1"])~.suit .crewLimit[data-empty]{grid-column:1/-1}}

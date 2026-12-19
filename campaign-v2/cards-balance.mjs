@@ -3,6 +3,7 @@ import {nationalTrail} from './national.ts'
 import {createRequire} from 'node:module'
 import {begin,play,commit,assess,reply} from './cardRun.ts'
 import {combinations,holdBlock,isForum} from './hand.ts'
+import {assignCrew} from './localDecisions.ts'
 import {primary} from './game.ts'
 import {roll} from './trail.ts'
 const require=createRequire(import.meta.url)
@@ -15,6 +16,9 @@ const locations=window.BOOTHS2025.Dickson.b.filter(b=>b[4]===1&&b[0]!=null&&!b[5
 const total=Number(process.argv[2]||1000)
 const leader=process.argv[3], turns=leader?20:10
 const mode=process.argv[6]||'none'
+// Pass beta as the seventh value for track effects, scaled draws and free recovery meetings.
+const beta=process.argv[7]==='beta'
+let lowTurns=0,handTotal=0,turnTotal=0
 if(!['none','random','purposeful'].includes(mode)||(!leader&&mode!=='none'))throw Error('Invalid hold mode')
 for(const style of ['random','spend','immediate','adaptive']){
  if(process.argv[5] && style!==process.argv[5])continue
@@ -22,9 +26,16 @@ for(const style of ['random','spend','immediate','adaptive']){
  for(let seed=0;seed<total;seed++){
   let lastCombo=""
   const seen=new Set()
-  let save=begin(seed,leader,process.argv[4])
+  let save={...begin(seed,leader,process.argv[4]),...(beta?{experiment:true}:{})}
   for(let i=0;i<turns;i++){
-   const {g,stamina,current,previous,promise}=play(save,locations)
+   const {g,stamina,current:dealt,previous,promise}=play(save,locations)
+   if(beta){
+    lowTurns+=Number(g.tracks.unity<=30||g.tracks.support<=30)
+    if(g.tracks.unity<=30&&i<19)save={...save,queued:'meeting'}
+   }
+   handTotal+=dealt.flat().length
+   turnTotal++
+   const current=beta&&save.queued?assignCrew(dealt,'meeting'):dealt
    const legal=combinations(current).filter(p=>assess(g,p,previous).cost<=stamina)
    const scored=legal.map((p,j)=>{
     const a=assess(g,p,previous)
@@ -55,5 +66,5 @@ for(const style of ['random','spend','immediate','adaptive']){
   const share=leader?house(data,engine.count,"Dickson",g.shift/100,nationalTrail(seed,20,data,engine.count).swing).local.trace.at(-1).t[0]:engine.count(primary(g),1,1,data,{coaON:data.coaON,dLG:0,dCoa:0},false,8).t[0]
   wins+=Number(share>50); sum+=share
  }
- console.log(process.argv[4]||"-",leader||"classic",style,mode,wins,'of',total,'mean vote',(sum/total).toFixed(2),'holds/run',holds/total,'repeat combos/run',repeats/total,'unique IDs/run',unique/total)
+ console.log(process.argv[4]||"-",leader||"classic",style,mode,wins,'of',total,'mean vote',(sum/total).toFixed(2),'holds/run',holds/total,'repeat combos/run',repeats/total,'unique IDs/run',unique/total,...(beta?['mean hand',(handTotal/turnTotal).toFixed(2),'low turns/run',lowTurns/total]:[]))
 }

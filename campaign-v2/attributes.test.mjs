@@ -29,7 +29,7 @@ test('resolve once per source, net before caps and keep a trace',()=>{
  assert.deepEqual(resolveEffects(before,changes.reverse()).after,report.after)
  assert.throws(()=>resolveEffects(before,[changes[0],changes[0]]))
 })
-test('preview matches replay and the experimental switch preserves votes and draws',()=>{
+test('preview matches replay and the experimental switch preserves votes and the standard draws',()=>{
  const sites=news.map(n=>n[1])
  for(let seed=0;seed<100;seed++){
   const save=begin(seed,'anthony_albanese')
@@ -44,7 +44,9 @@ test('preview matches replay and the experimental switch preserves votes and dra
   assert.deepEqual(b.history[0].effects,preview[b.history[0].success?'success':'backfire'])
   assert.deepEqual(b.g.tracks,b.history[0].effects.after)
   assert.equal(a.g.tracks.unity,50)
-  assert.deepEqual(a.current,b.current)
+  // Only the beta scales its hand. This backfire or success never crosses Support 67.
+  assert.deepEqual(a.current.map(r=>r.length),[3,3,3])
+  assert.deepEqual(b.current.map(r=>r.length),[3,2,2])
   assert.equal(a.g.shift,b.g.shift)
   assert.deepEqual(play(JSON.parse(JSON.stringify(trial)),sites),b)
   return

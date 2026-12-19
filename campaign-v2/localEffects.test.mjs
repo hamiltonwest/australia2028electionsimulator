@@ -1,9 +1,9 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {hearing,previewEffects} from './campaignEffects.ts'
-import {attributes} from './attributes.ts'
+import {attributes,handSlots,slotsAt} from './attributes.ts'
 import {assess,begin,commit,play} from './cardRun.ts'
-import {combinations,deal,cost} from './hand.ts'
+import {combinations,deal,cost,applySwap,hearingSwap} from './hand.ts'
 import {news} from './game.ts'
 const sites=news.map(n=>n[1])
 test('return hearings expire once and cannot award double recovery',()=>{
@@ -96,21 +96,27 @@ test('queue, replay and recover after consecutive high effort plays',()=>{
  }
  assert.fail('No recovery tested')
 })
-test('every Unity value supports holds, redraws, a meeting and a hearing on seven stamina',()=>{
+test('every pairing of track values supports holds, redraws, a meeting and a hearing on seven stamina',()=>{
  const carry=[
   {slot:1,card:{id:'hostile',name:sites[1],cost:5,next:0}},
   {slot:2,card:{id:'rally',name:'Marathon rally',cost:6,next:-2}},
   {slot:2,card:{id:'blitz',name:'Full mobilisation',cost:5,next:-2}}
  ]
- for(let unity=1;unity<=100;unity++)for(const redraw of [0,1])for(const turn of [9,18,19]){
-  const h=deal(unity,turn,sites,sites[0],7,[],true,redraw,20,carry,false,true,unity)
-  assert.deepEqual(h.map(r=>r.length),[3,3,unity<=15?1:unity<=30?2:3])
+ const values=[1,2,15,16,30,31,33,34,50,66,67,75,100]
+ for(const support of values)for(const unity of values)for(const redraw of [0,1])for(const turn of [9,18,19]){
+  const slots=handSlots(attributes('local',unity,support))
+  const h=deal(unity*101+support,turn,sites,sites[0],7,[],true,redraw,20,carry,false,true,slots)
+  assert.deepEqual(h.map(r=>r.length),[3,...slots])
   assert.equal(h[0][0].id,'rival')
   assert.equal(h.flat().filter(c=>c.carried).length,3)
   assert.equal(carry[2].card.cost,5)
-  for(const hand of unity<=30?[h,assignCrew(h,'meeting')]:[h]){
+  // A pin in the only Diary slot blocks the hearing until it is swapped.
+  const swap=hearingSwap(h)
+  assert.equal(!!swap,slots[0]===1)
+  const ready=swap??h
+  for(const hand of unity<=30?[ready,assignCrew(ready,'meeting')]:[ready]){
    const legal=combinations(hand).filter(p=>cost(p)<=7)
-   assert.ok(legal.length>=3)
+   assert.ok(legal.length>=1)
    assert.ok(legal.some(p=>p[1].id==='listen'))
   }
  }
@@ -148,3 +154,75 @@ test('mobilisation prevents pressure growth without removing existing pressure',
  assert.equal(assess(g,cards,[]).nextPressure,4)
  assert.equal(assess(g,assignCrew(current,'meeting').map(row=>row[1]),[]).nextPressure,8)
 })
+
+test('each track sets its own row at the published thresholds and opens at 3/2/2',()=>{
+ assert.deepEqual([1,33,34,50,66,67,100].map(slotsAt),[1,1,2,2,2,3,3])
+ assert.deepEqual(handSlots(attributes('local',31,72)),[3,1])
+ assert.deepEqual(handSlots(attributes('national',72,31)),[1,3])
+ assert.deepEqual(handSlots(),[3,3])
+ for(let seed=0;seed<200;seed++){
+  const save=begin(seed,'anthony_albanese'),trial={...save,experiment:true}
+  assert.deepEqual(play(trial,sites).current.map(r=>r.length),[3,2,2])
+  assert.deepEqual(play({...trial,redraw:true},sites).current.map(r=>r.length),[3,2,2])
+  assert.deepEqual(play(save,sites).current.map(r=>r.length),[3,3,3])
+ }
+})
+test('a pin in every row leaves four fresh cards at 50/50 and replays with the next hand',()=>{
+ for(let seed=0;seed<100;seed++){
+  let save={...begin(seed,'anthony_albanese'),experiment:true}
+  const {current,stamina}=play(save,sites)
+  const cards=combinations(current).filter(p=>cost(p)<=stamina&&p[0].id!=='rival')
+   .find(p=>!['rally','prep'].includes(p[1].id)&&!['blitz','mentors'].includes(p[2].id))
+  if(!cards)continue
+  const keep=current.map((row,k)=>{
+   const slot=row.findIndex(c=>c!==cards[k]&&c.id!=='rival')
+   return {slot,id:row[slot].id,name:row[slot].name}
+  })
+  save=commit(save,cards,keep)
+  if(play(save,sites).pending)save=reply(save,sites,2)
+  const next=play(JSON.parse(JSON.stringify(save)),sites)
+  assert.deepEqual(next.g.tracks,attributes('local'))
+  assert.equal(next.current.flat().filter(c=>!c.carried).length,4)
+  assert.equal(next.current.flat().length,7)
+ }
+})
+test('a hearing swap needs a blocked Diary row, replays and cannot be forged',()=>{
+ const save={...begin(3,'anthony_albanese'),experiment:true}
+ const {current}=play(save,sites)
+ assert.equal(hearingSwap(current),undefined)
+ assert.throws(()=>applySwap(current,true),/unavailable/)
+ const cards=combinations(current).find(p=>cost(p)<=10)
+ const order=commit(save,cards)
+ order.orders[0].swap=true
+ assert.throws(()=>play(order,sites),/unavailable/)
+ // Drop Support to one slot through two live responses, then carry a Diary pin.
+ let found=0
+ for(let seed=0;seed<400&&!found;seed++){
+  let s={...begin(seed,'anthony_albanese'),experiment:true}
+  for(let i=0;i<18&&!found;i++){
+   const state=play(s,sites)
+   if(state.pending){s=reply(s,sites,2);i--;continue}
+   const down=dilemmas(state.pp,state.g.tracks,i+1).find(o=>['restTeam','consult'].includes(o.id)&&!o.reason)
+   const plans=combinations(state.current).filter(p=>cost(p)<=state.stamina&&p[1].id!=='rally')
+   const pins=state.current[1].map((c,slot)=>({slot,id:c.id,name:c.name,c})).filter(({c})=>!c.carried&&!['forum','listen'].includes(c.id)&&!holdBlock(c,i))
+   const pick=plans.find(p=>pins.some(x=>x.id!==p[1].id))
+   if(hearingSwap(state.current)){
+    const swapped=applySwap(state.current,true)
+    const play1=combinations(swapped).find(p=>cost(p)<=state.stamina)
+    assert.ok(play1)
+    const next=commit(s,play1),result=play(next,sites)
+    assert.equal(next.orders.at(-1).swap,true)
+    assert.equal(next.orders.at(-1).ids[1],state.current[1][0].id)
+    assert.equal(result.history.at(-1).cards[1].id,'listen')
+    assert.deepEqual(play(JSON.parse(JSON.stringify(next)),sites),result)
+    found++;break
+   }
+   const cardsNow=pick??plans[0]??combinations(state.current)[0]
+   const pin=pins.find(x=>x.id!==cardsNow[1].id)
+   s=commit({...s,queued:down?.id},cardsNow,pin&&i<18?[null,{slot:pin.slot,id:pin.id,name:pin.name},null]:undefined)
+  }
+ }
+ assert.equal(found,1)
+})
+import {dilemmas} from './dilemmas.ts'
+import {holdBlock} from './hand.ts'

@@ -23,8 +23,12 @@ with sync_playwright() as w:
     assert ('Candidate Support' if mode=='local' else 'Public Confidence') in page.locator('.resourceInfo').inner_text()
     page.keyboard.press('Escape')
     assert not page.locator('.resourceInfo').is_visible()
-    assert page.locator('.costLine').count()==9
-    assert page.locator('.cardArea').count()==9
+    assert page.locator('.costLine').count()==7
+    assert page.locator('.cardArea').count()==7
+    assert [page.locator('.s%d [data-card]'%k).count() for k in range(3)]==[3,2,2]
+    for k,name in [(1,'Diary 2/3'),(2,'Crew 2/3')]:
+     note=page.locator('.s%d .crewLimit'%k).text_content()
+     assert name in note and '50%' in note and '+17' in note
     if width<980:
      page.locator('.rowPicker button').nth(2).click()
      assert page.locator('.suit:visible').count()==1 and page.locator('.s1').is_visible()
@@ -60,10 +64,10 @@ with sync_playwright() as w:
    }""")
    print(mode,width,info)
    page.screenshot(path=f'/tmp/{mode}{width}.png')
-   assert page.locator('[data-card]').count()==9
+   assert page.locator('[data-card]').count()==(7 if trial else 9)
    assert info['overflow']<=0
    if width>=1280 and '--baseline' not in sys.argv:
-    assert info['visible']==9 and info['end']<=height and info['top']<height/2
+    assert info['visible']==(7 if trial else 9) and info['end']<=height and info['top']<height/2
    if trial:
     page.evaluate("""() => {
      for(const row of document.querySelectorAll('.suit')){

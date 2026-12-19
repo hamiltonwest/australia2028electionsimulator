@@ -1,16 +1,16 @@
 import {localHand,localChoices,type Action} from './localDecisions.ts'
 import {commitDecision,treasury,openTurn,spendRedraw} from './politicalPower.ts'
 import {hearing,previewEffects,type EffectReport} from './campaignEffects.ts'
-import {attributes} from './attributes.ts'
+import {attributes,handSlots} from './attributes.ts'
 import {adaptedTraits,style} from './vault.ts'
 import {localEffect,nominees,type Nominee} from './nominees.ts'
 import {tactic,impact} from './rival.ts'
-import {dealtId,atRival,checkKeeps,type Keep,type Carry,combo,cost,deal,isForum,nextStamina,type Pick3,type Card} from './hand.ts'
+import {applySwap,dealtId,atRival,checkKeeps,type Keep,type Carry,combo,cost,deal,isForum,nextStamina,type Pick3,type Card} from './hand.ts'
 import {initial,briefing,pts,roll,type Run} from './trail.ts'
 import {afterTurn,type Decision} from './events.ts'
 import {calendar,leaders,type Leader} from './calendar.ts'
 
-type Order={convert?:boolean,target?:string,decision?:Action,pledge?:boolean,keep?:Keep,ids:string[],redraw:boolean,reply?:Decision}
+type Order={swap?:true,convert?:boolean,target?:string,decision?:Action,pledge?:boolean,keep?:Keep,ids:string[],redraw:boolean,reply?:Decision}
 export type CardSave={target?:string,queued?:Action,experiment?:true,version:3,review?:'turn'|'press',nominee?:Nominee,leader?:Leader,revision?:1,seed:number,orders:Order[],redraw:boolean}
 export function begin(seed:number,leader?:Leader,nominee?:Nominee):CardSave{return {version:3,nominee,leader,revision:1,seed,orders:[],redraw:false}}
 export function assess(g:Run&{tracks?:ReturnType<typeof attributes>,experiment?:true,rivalPressure?:number,nominee?:Nominee,revision?:1,leader?:Leader},cards:Pick3,previous:Card[],action?:Action,convert=false){
@@ -72,7 +72,7 @@ export function play(save:CardSave,sites:readonly string[]){
     g.power--
    }
   }
-  const drawn=deal(seed,g.orders.length,sites,briefing(g).target,stamina,previous,!!promise||due===g.orders.length+1,Number(redraw),dates.length,carry,save.leader==='anthony_albanese',!!pp&&g.tracks.support<=30,pp?g.tracks.unity:50)
+  const drawn=deal(seed,g.orders.length,sites,briefing(g).target,stamina,previous,!!promise||due===g.orders.length+1,Number(redraw),dates.length,carry,save.leader==='anthony_albanese',!!pp&&g.tracks.support<=30,handSlots(pp?g.tracks:undefined))
   const target=orders[g.orders.length-1]?.target
   if(target&&!drawn[0].some(c=>c.name===target)){
    const index=drawn[0].findIndex(c=>c.id!=='rival'&&!c.carried)
@@ -82,8 +82,9 @@ export function play(save:CardSave,sites:readonly string[]){
  }
  for(const order of orders){
   if(!Array.isArray(order.ids)||order.ids.length!==3)throw Error('Invalid selection')
-  const raw=hand(order.redraw)
-  const slots=raw.map((row,k)=>row.findIndex(c=>c.id===order.ids[k]))
+  if(order.swap!==undefined&&!pp)throw Error('Hearing swap unavailable')
+  const raw=applySwap(hand(order.redraw),order.swap)
+  const slots=raw.map((row,k)=>row.findIndex(c=>dealtId(c)===order.ids[k]))
   const {hand:dealt,offers}=localHand(raw,g.tracks,g.orders.length+1,seed,previous,slots,order.decision)
   const cards=dealt.map((row,i)=>{
    const card=row.find(x=>dealtId(x)===order.ids[i])
@@ -104,6 +105,7 @@ export function play(save:CardSave,sites:readonly string[]){
    g.power=pp.balance
    journal.push(dates[i]+' · '+choice.name+' · '+('price' in choice?choice.price:choice.cost+' PP')+(order.target?' · '+order.target+' tomorrow':''))
   }
+  if(d.swap)journal.push(dates[i]+' · Pinned Diary card swapped for a Listening session')
   if(c.relief)journal.push(dates[i]+' · Emergency Crew discount · −'+c.relief+' stamina')
   if(order.convert&&(!due||g.tracks.support>=90))throw Error('No outstanding hearing benefit')
   const a=assess(g,cards,previous,order.decision,order.convert)
@@ -145,7 +147,7 @@ export function play(save:CardSave,sites:readonly string[]){
  return {g,due,pp,stamina,previous,journal,pending,promise,current,history}
 }
 export function commit(save:CardSave,cards:Pick3,keep?:Keep,pledge?:boolean,convert?:boolean):CardSave{
- return {...save,orders:[...save.orders,{...(convert?{convert}:{}),...(save.queued?{decision:save.queued,target:save.target}:{}),...(pledge?{pledge}:{}),...(keep?{keep}:{}),redraw:save.redraw,ids:cards.map(dealtId)}],target:undefined,queued:undefined,redraw:false}
+ return {...save,orders:[...save.orders,{...(cards[1].swap?{swap:true as const}:{}),...(convert?{convert}:{}),...(save.queued?{decision:save.queued,target:save.target}:{}),...(pledge?{pledge}:{}),...(keep?{keep}:{}),redraw:save.redraw,ids:cards.map(dealtId)}],target:undefined,queued:undefined,redraw:false}
 }
 export function reply(save:CardSave,sites:readonly string[],option:number):CardSave{
  const {pending}=play(save,sites)

@@ -1,6 +1,6 @@
 import {shuffled} from './trail.ts'
 
-export type Card={original?:string,relief?:number,meeting?:boolean,carried?:boolean,contested?:boolean,id:string,name:string,cost:number,next:number,text:string,tag:string,reach:number}
+export type Card={swap?:true,original?:string,relief?:number,meeting?:boolean,carried?:boolean,contested?:boolean,id:string,name:string,cost:number,next:number,text:string,tag:string,reach:number}
 function card(id:string,name:string,cost:number,next:number,text:string,tag:string,reach:number):Card{
  return {id,name,cost,next,text,tag,reach}
 }
@@ -95,9 +95,21 @@ export function checkKeeps(hand:Hand,played:Pick3,keep:Keep|undefined,turn:numbe
   return {slot:ref.slot,card:c}
  })
 }
-export const crewSlots=(unity:number)=>unity<=15?1:unity<=30?2:3
-export function deal(seed:number,turn:number,locations:readonly string[],rival:string,stamina:number,previous:Card[]=[],due=false,redraw=0,length=10,carry:Carry=[],discountVolunteers=false,listen=false,unity=50):Hand{
- const capacity=crewSlots(unity)
+// A pin can fill the only Diary slot. Offer a Listening session in its place for
+// this turn. The pinned card stays available until the player commits the swap.
+export function hearingSwap(hand:Hand):Hand|undefined{
+ const [pinned]=hand[1]
+ if(hand[1].length!==1||!pinned.carried||isForum(pinned))return undefined
+ return [hand[0],[{...diary.find(c=>c.id==='listen')!,original:pinned.id,carried:true,swap:true}],hand[2]]
+}
+export function applySwap(hand:Hand,swap?:boolean):Hand{
+ if(swap===undefined)return hand
+ const result=swap===true?hearingSwap(hand):undefined
+ if(!result)throw Error('Hearing swap unavailable')
+ return result
+}
+export function deal(seed:number,turn:number,locations:readonly string[],rival:string,stamina:number,previous:Card[]=[],due=false,redraw=0,length=10,carry:Carry=[],discountVolunteers=false,listen=false,[diarySlots,crewSlots]:readonly [number,number]=[3,3]):Hand{
+ const reduced=diarySlots<3||crewSlots<3
  const extended=length===20
  const locationsPool=extended?venues.concat(extraVenues):venues
  const diaryPool=extended?diary.concat(extraDiary):diary
@@ -112,7 +124,7 @@ export function deal(seed:number,turn:number,locations:readonly string[],rival:s
    const fixed=carry[k]
    const options=pool.filter(c=>available(c)&&c.id!==fixed?.card.id)
    const draw=attempt<32?shuffled(seed,[turn,redraw,tag,attempt].join('/'),options):options.sort((a,b)=>a.cost-b.cost)
-   const slots:Card[]=new Array(k===2?capacity:3)
+   const slots:Card[]=new Array([3,diarySlots,crewSlots][k])
    if(k===0)slots[0]=contest
    if(fixed){
     // The rival always occupies pin 1. A collision retains the venue's native combo and price.
@@ -124,35 +136,42 @@ export function deal(seed:number,turn:number,locations:readonly string[],rival:s
     slots[j]=k===0?{...draw[index],name:names[index]}:draw[index]
     index++
    }
-   if(k===1&&listen&&!slots.some(c=>c.id==='listen')){
-    slots[slots[2].carried?1:2]=diary.find(c=>c.id==='listen')!
+   // Hearings take the last fresh slot. A pin filling the row relies on hearingSwap.
+   const replace=slots.map(c=>!!c.carried).lastIndexOf(false)
+   if(k===1&&replace>=0&&listen&&!slots.some(c=>c.id==='listen')){
+    slots[replace]=diary.find(c=>c.id==='listen')!
    }
-   if(k===1&&due&&!slots.some(isForum)){
-    const replace=slots[2].carried?1:2
+   if(k===1&&replace>=0&&due&&!slots.some(isForum)){
     slots[replace]=attempt<32?diary[0]:diary.find(c=>c.id==='listen')!
    }
    return slots
   }
   return [row(locationsPool,0,'venue'),row(diaryPool,1,'diary'),row(crewPool,2,'crew')]
  }
- function playable(h:Hand){
-  // At low Unity, price every plan without combos or crew discounts so a
-  // Team meeting cannot remove the only affordable hearing.
-  const valid=combinations(h).filter(p=>capacity<3?
+ function affordable(h:Hand){
+  // Price reduced hands without combos or crew discounts so a Team meeting
+  // or hearing swap cannot remove the only affordable plan.
+  const swap=hearingSwap(h)
+  return combinations(h).concat(swap?combinations(swap):[]).filter(p=>reduced?
    p.reduce((total,c)=>total+c.cost,0)<=stamina:
    cost(p)-Number(held&&discountVolunteers&&p[2].id==='volunteers')<=stamina)
-  return valid.length>=3&&(!listen||valid.some(p=>p[1].id==='listen'))&&(!due||valid.some(p=>isForum(p[1])))
  }
+ function playable(h:Hand,wanted=3){
+  const valid=affordable(h)
+  return valid.length>=wanted&&(!listen||valid.some(p=>p[1].id==='listen'))&&(!due||valid.some(p=>isForum(p[1])))
+ }
+ // One Diary and one Crew leave only three trios. Ask for two affordable ones.
+ const wanted=Math.min(3,diarySlots*crewSlots+1)
  for(let attempt=0;attempt<32;attempt++){
   const h=drawHand(attempt)
-  if(playable(h))return h
+  if(playable(h,wanted))return h
  }
- if(capacity<3){
+ if(reduced){
   const h=drawHand(32)
   // A carried crew can occupy the whole row. Apply the smallest price
-  // reduction needed after trying the cheapest available fresh cards.
+  // reduction that leaves one plan after trying the cheapest fresh cards.
   const forced=h[2].find(c=>c.carried)
-  while(!playable(h)&&forced&&forced.cost>0){
+  while(!playable(h,1)&&forced&&forced.cost>0){
    forced.cost--
    forced.relief=(forced.relief??0)+1
   }
