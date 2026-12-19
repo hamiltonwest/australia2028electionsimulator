@@ -1,0 +1,16 @@
+.house{margin:0 0 12px;background:#fffcf4;border:1px solid #d4cfc2;border-radius:7px;color:#193548;font-size:13px}
+.house summary,.totals,.seatBar,.finder{display:flex;align-items:center;gap:12px}
+.house summary{padding:10px 14px;cursor:pointer;justify-content:space-between;font-weight:650;flex-wrap:wrap}
+.totals b:first-child{color:#a5223c}.totals b:nth-child(2){color:#245789}
+.wire{padding:7px 14px;background:#e6e2d8}
+.seatBar{position:relative;gap:0;background:#59816f;height:9px;justify-content:space-between}
+.seatBar i{height:100%;background:#a5223c}.seatBar i+i{background:#245789}
+.seatBar:after{content:"";position:absolute;left:50%;height:15px;border-left:2px solid #142d3e}
+.house p,.finder,.seatList{margin:9px 14px}
+.finder select{width:auto;margin:0}.finder input{min-width:0}
+.seatList{max-height:42vh;overflow:auto}
+.seatList table{width:100%;font:inherit;border-collapse:collapse}
+.seatList th,.seatList td{text-align:left;padding:6px 4px;border-bottom:1px solid #e4dfd4}
+.seatList th{background:#193548;color:white;position:sticky;top:0}
+.seatList .homeSeat{background:#ffebbc;font-weight:bold}
+@media(max-width:600px){.house{font-size:12px}.house summary{gap:5px}.seatList{margin:6px;font-size:11px}.totals{gap:7px}}

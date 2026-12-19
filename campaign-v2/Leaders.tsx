@@ -52,7 +52,7 @@ export function Leaders({seat,change,open,back}:{seat:SeatName,change:(s:SeatNam
  <><label>Electorate<select value={seat} onChange={e=>change(e.target.value as SeatName)}>
  {(Object.keys(homes) as SeatName[]).map(s=><option key={s} value={s}>{s} · {nominees[homes[s]].name}</option>)}
  </select></label>
- <p>Win as the sitting member to field them anywhere. All four seats use the same fictional marginal Labor contest with local polling places.</p></>}
+ <p>Win as the sitting member to field them anywhere. The national count uses 2025 seat primaries with a fictional 2028 swing. Dickson starts close. Rankin, Sydney and Grayndler are safer.</p></>}
  {candidate&&<p>Anthony Albanese starts as Labor leader. Form government with another Labor leader in the original campaign to unlock them here.</p>}
  {p.vault.length>0&&<p>Owned Vault Legends can fill either role as fictional guests in this Labor campaign.</p>}
  <div className={'leaders'+(candidate?'':' nominees')+' career'}>

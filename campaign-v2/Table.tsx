@@ -1,3 +1,7 @@
+import {house,type Round} from './house'
+import {nationalTrail} from './national'
+import {HouseBoard} from './HouseBoard'
+import {useMemo} from 'react'
 import {eligible,homes,progress,recordSeat,type SeatName} from './progress'
 import {localTraits,nominees,type Nominee} from './nominees'
 import {tactic} from './rival'
@@ -64,9 +68,19 @@ function Board({seat,save,record,back,error}:{seat:SeatName,save:CardSave,record
  const price=(c:Card)=>c.cost-Number(leader==='anthony_albanese'&&c.id==='volunteers')
  const spent=a?.cost??picked.reduce((s,c)=>s+price(c),0)
  const over=spent>stamina
- const trace:{ex:number,t:number[]}[]=[]
- const [alp,lnp]=window.ENGINE.count(primary(g),1,1,d,{coaON:d.coaON,dLG:0,dCoa:0},false,8,trace).t
- const earned=done&&alp>lnp&&nominee===homes[seat]
+ const federal=useMemo(()=>{
+  if(!leader)return null
+  const {reports,swing}=nationalTrail(save.seed,i)
+  return {reports,result:house(d,window.ENGINE.count,seat,g.shift/100,swing)}
+ },[leader,seat,g.shift,save.seed,i])
+ const result=federal?.result
+ const local=result?.local
+ const trace:Round[]=local?.trace??[]
+ const classic=local?null:window.ENGINE.count(primary(g),1,1,d,{coaON:d.coaON,dLG:0,dCoa:0},false,8,trace)
+ const alp=local?local.trace.at(-1)!.t[0]:classic!.t[0]
+ const won=local?local.winner==='ALP':alp>classic!.t[1]
+ const pair=local&&result?[local.winner,local.runner].map((id,k)=>result.names[id]+' '+(50+(k?-1:1)*local.margin).toFixed(2)+'%').join(' · '):'Labor '+alp.toFixed(2)+'% · Coalition '+classic!.t[1].toFixed(2)+'%'
+ const earned=done&&won&&nominee===homes[seat]
  useEffect(()=>{
   if(earned&&nominee)try{recordSeat(localStorage,seat,nominee,true)}catch{failUnlock(true)}
  },[earned,seat,nominee])
@@ -87,8 +101,9 @@ function Board({seat,save,record,back,error}:{seat:SeatName,save:CardSave,record
  <button onClick={back}>‹ Cards</button>
  <b>{done?'Election night':dates[i]+' 2028 · Turn '+(i+1)+'/'+dates.length}</b>
  <span>Power <b>{g.power}</b></span>
- <span>Labor <b>{alp.toFixed(2)}%</b> {done?'final':'estimate'}</span>
+ <span>{seat} · Labor <b>{alp.toFixed(2)}%</b> {done?'final':'estimate'}</span>
  </div>
+ {federal&&<HouseBoard {...federal} done={done}/>}
  {error&&<p role="alert">Storage unavailable. This game is in memory only.</p>}
  {pending&&<Dispatch seat={seat} card={pending} date={dates[i-1]} respond={n=>reset(reply(save,sites,n))}/>}
  <div className="board">
@@ -116,11 +131,11 @@ function Board({seat,save,record,back,error}:{seat:SeatName,save:CardSave,record
  <div><b>{summary}</b><div>{a&&!over?((a.odds<100?a.odds+'% for '+pts(a.swing(true))+' / risk '+pts(a.swing(false)):pts(a.swing(true)))+' pts before events'): 'Unused stamina expires each turn.'}</div></div>
  <button disabled={!all||over} onClick={()=>{if(all&&!over)reset(commit(save,all))}}>{last?'Count votes':'End turn'} →</button>
  </div></>}
- {done&&<div className="outcome"><small>{seat} · 29 April 2028</small><h1>{alp>lnp?'Seat retained':'Seat lost'}</h1>
- <h2>Labor {alp.toFixed(2)}% · Coalition {lnp.toFixed(2)}%</h2>
+ {done&&<div className="outcome"><small>{seat} · 29 April 2028</small><h1>{won?'Seat retained':'Seat lost'}</h1>
+ <h2>{pair}</h2>
  {earned&&<p role="status">{unlockFailed?'Could not save this unlock.':nominees[nominee].name+' is now available as a candidate in every seat.'}</p>}
- <h3>First preferences</h3>{trace[0].t.slice(0,5).map((n,j)=><div key={j}>{parties[j]} · {n.toFixed(2)}%</div>)}
- <h3>Preference count</h3>{trace.slice(1).map(t=><p key={t.ex}>{parties[t.ex]} excluded · Labor {t.t[0].toFixed(2)}%</p>)}
+ <h3>First preferences</h3>{local&&result?Object.entries(local.primary).sort((a,b)=>b[1]-a[1]).map(([id,v])=><div key={id}>{result.names[id]} · {v.toFixed(2)}%</div>):trace[0].t.slice(0,5).map((n,j)=><div key={j}>{parties[j]} · {n.toFixed(2)}%</div>)}
+ <h3>Preference count</h3>{trace.slice(1).filter(t=>trace[0].t[t.ex]>0).map(t=><p key={t.ex}>{local&&result?result.names[local.codes[t.ex]]:parties[t.ex]} excluded · Labor {t.t[0].toFixed(2)}%</p>)}
  <button onClick={()=>reset(begin(random(),leader,nominee))}>New campaign</button>
  <button onClick={()=>reset({...begin(save.seed,leader,nominee),revision:save.revision})}>Replay seed {save.seed}</button></div>}
  </div>

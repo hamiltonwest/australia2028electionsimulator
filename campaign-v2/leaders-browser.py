@@ -31,6 +31,14 @@ with sync_playwright() as w:
   pics=set()
   for turn in range(20):
    p.locator('.bank').wait_for()
+   if turn==0:
+    p.locator('.house > details > summary').click()
+    assert p.locator('.seatList tbody tr').count()==150
+    p.locator('.finder input').fill('Grayndler')
+    assert p.locator('.seatList tbody tr').count()==1
+    p.locator('.finder input').fill('')
+    p.locator('.house > details > summary').click()
+   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
    assert p.locator('.localRole').count()==1
    assert 'Turn '+str(turn+1)+'/20' in p.locator('.strip').inner_text()
    assert p.locator('[data-card]').count()==9
@@ -55,6 +63,9 @@ with sync_playwright() as w:
     p.locator('[data-leader='+leader+']').click()
   assert len(pics) in (5,6)
   p.locator('.outcome').wait_for()
+  assert 'House results' in p.locator('.house').inner_text()
+  assert p.locator('.seatList tbody tr').count()==150
+  assert '20' in p.locator('.house details details summary').text_content()
   assert not errors,errors
   print('Passed',width,leader,len(pics))
   p.close()

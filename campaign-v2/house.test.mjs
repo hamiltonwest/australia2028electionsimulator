@@ -36,3 +36,12 @@ test('scoped swings and government thresholds use the actual winning parties',()
  assert.equal(run(0,{...neutral(),national:-6}).government,'COA')
  assert.deepEqual(a,run())
 })
+import {nationalTrail} from './national.ts'
+test('twenty independent national developments keep milestones and replay exactly',()=>{
+ const all=nationalTrail(321,20)
+ assert.equal(new Set(all.reports.map(r=>r.title)).size,20)
+ assert.equal(all.reports[13].title,'Leaders’ debate')
+ assert.deepEqual(nationalTrail(321,8).reports,all.reports.slice(0,8))
+ assert.notDeepEqual(all,nationalTrail(322,20))
+ assert.deepEqual(run(0,all.swing),run(0,nationalTrail(321,20).swing))
+})
