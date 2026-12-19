@@ -15,7 +15,7 @@ const leader=process.argv[3], turns=leader?20:10
 for(const style of ['random','spend','immediate','adaptive']){
  let wins=0,sum=0
  for(let seed=0;seed<total;seed++){
-  let save=begin(seed,leader)
+  let save=begin(seed,leader,process.argv[4])
   for(let i=0;i<turns;i++){
    const {g,stamina,current,previous,promise}=play(save,locations)
    const legal=combinations(current).filter(p=>assess(g,p,previous).cost<=stamina)
@@ -33,5 +33,5 @@ for(const style of ['random','spend','immediate','adaptive']){
   const share=engine.count(primary(g),1,1,data,{coaON:data.coaON,dLG:0,dCoa:0},false,8).t[0]
   wins+=Number(share>50); sum+=share
  }
- console.log(leader||"classic",style,wins,'of',total,'mean vote',(sum/total).toFixed(2))
+ console.log(process.argv[4]||"-",leader||"classic",style,wins,'of',total,'mean vote',(sum/total).toFixed(2))
 }

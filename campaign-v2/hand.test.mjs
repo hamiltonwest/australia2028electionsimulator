@@ -136,3 +136,20 @@ test('expanded hands cover all 39 cards and special pairs replace normal combina
   assert.equal(pair.discount,1)
  }
 })
+import {nominees} from './nominees.ts'
+import {assess} from './cardRun.ts'
+test('only the nominee contributes local effects and only the leader contributes party effects',()=>{
+ const hand=deal(1,0,sites,sites[0],10)
+ const cards=[hand[0][0],{...hand[1][0],tag:'media',id:'radio'},{...hand[2][0],tag:'local',id:'volunteers'}]
+ for(const nominee of Object.keys(nominees))for(const leader of Object.keys(leaders)){
+  const save=begin(42,leader,nominee)
+  const {g,current}=play(save,sites)
+  const a=assess(g,cards,[])
+  assert.equal(a.odds,50+(leader==='jim_chalmers'?2:0)-(nominee==='ali_france'?10:0))
+  assert.equal(a.trait.discount,Number(leader==='anthony_albanese'))
+  assert.equal(a.local.reach,nominee==='jim_chalmers'?4:nominee==='tanya_plibersek'?3:0)
+  const order=commit(save,combinations(current).find(p=>cost(p)<=10))
+  assert.equal(play(JSON.parse(JSON.stringify(order)),sites).g.nominee,nominee)
+ }
+ assert.throws(()=>play(begin(1,'jim_chalmers','unknown'),sites),/nominee/)
+})
