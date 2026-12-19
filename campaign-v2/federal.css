@@ -28,3 +28,11 @@
 .seatChange{display:flex;justify-content:space-between;gap:7px;border-top:1px solid #ddd6c7;padding:6px 0}
 .federalStops strong{font:700 13px system-ui;margin:0}
 @media(max-width:520px){.scoreboard{grid-template-columns:1fr}.scoreboard div{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:5px}.scoreboard strong{margin:0}.bulletinBody{padding:12px}}
+.federal .brief h1{font-size:28px}
+.federal .tourHand button{overflow-wrap:anywhere}
+.tourHand .handSlot [data-card]{width:100%}
+.tourHand .suit .holdButton{width:100%}
+.tourHand .resolve{z-index:550}
+@media(min-width:900px){.commandGrid{grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr)}}
+@media(max-width:1000px){.commandGrid{grid-template-columns:1fr}}
+@media(max-width:530px){.tourHand .suit [data-card]{font-size:12px;padding:5px}.tourHand .edge{letter-spacing:0;font-size:9px}.tourHand .hint{font-size:11px}.tourHand .resolve{font-size:11px;gap:5px}.tourHand .resolve button{padding:9px 6px}}

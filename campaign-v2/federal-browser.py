@@ -26,11 +26,22 @@ with sync_playwright() as w:
    p.wait_for_function("document.querySelectorAll('.leaflet-overlay-pane svg path').length>150")
   for turn in range(20):
    assert 'Turn '+str(turn+1)+'/20' in p.locator('.strip').inner_text()
-   assert p.locator('.brief select option').count()==150
+   assert p.locator('.brief select option:not([disabled])').count()==150
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
-   p.locator('.brief select').select_option(index=turn)
-   p.locator('.order').nth(2 if turn%3==0 else 0).click()
-   p.locator('.brief .commit').click()
+   assert p.locator('[data-card]').count()==9
+   if turn==1:assert p.locator('.carried').count()==3
+   if turn==19:assert not p.locator('.holdButton').count()
+   p.locator('.brief select').select_option(index=turn+1)
+   assert p.locator('.s0 [aria-pressed=true][data-card]').count()==1
+   p.evaluate('''()=>{for(const row of document.querySelectorAll('.suit')){
+    const cards=[...row.querySelectorAll('[data-card]')]
+    cards.sort((a,b)=>Number(a.querySelector('.coin').textContent)-Number(b.querySelector('.coin').textContent))[0].click()
+   }}''')
+   if turn==0:
+    for k in range(3):p.locator('.s'+str(k)+' .holdButton').first.evaluate('e=>e.click()')
+    assert '6 fresh' in p.locator('.pinCount').inner_text()
+   assert p.locator('.resolve button').is_enabled()
+   p.locator('.resolve button').click()
    p.locator('.bulletin[open]').wait_for()
    assert p.locator('.bulletin').evaluate('e=>e.scrollWidth<=e.clientWidth')
    if turn==0: first=p.locator('.bulletinBody').inner_text()

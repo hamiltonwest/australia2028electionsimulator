@@ -1,0 +1,77 @@
+import {useEffect,useState} from 'react'
+import {type Desk,type Party} from './federalAI'
+import type {House} from './house'
+import {atRival,holdBlock,type Keep,type Pick3} from './hand'
+import {itinerary,routeHand,type Tour} from './tour'
+import {funds,terms,type Order} from './leadership'
+import {pts} from './trail'
+import {playCue,soundPref} from './sound'
+
+type Props={tour:Tour,poll:House,desk:Desk,party:Party,turn:number,route?:string,venue?:string,select:(seat:string)=>void,commit:(order:Order)=>void}
+export function TourHand({tour,poll,desk,party,turn,route,venue,select,commit}:Props){
+ const hand=routeHand(tour,poll,route)
+ const [picks,pick]=useState([-1,-1,-1])
+ const [pins,pin]=useState([-1,-1,-1])
+ useEffect(()=>{
+  pin(old=>old[0]===-1||hand[0][old[0]].name!==venue?old:[-1,old[1],old[2]])
+ },[venue,route])
+ const selected=[hand[0].findIndex(c=>c.name===venue),picks[1],picks[2]]
+ const cards=selected.map((j,k)=>hand[k][j]).filter(Boolean)
+ const trip=cards.length===3?itinerary(tour,poll,desk,cards as Pick3):null
+ const chosen=trip?terms(party,desk,turn,{seat:trip.cards[0].name,action:trip.action},trip):null
+ const keep:Keep=pins.map((slot,k)=>{
+  const card=hand[k][slot]
+  if(!card||selected[k]===slot)return null
+  return {slot,id:card.id,name:card.name}
+ })
+ const held=keep.filter(Boolean).length
+ const last=turn===20
+ const spent=trip?.spent??cards.reduce((sum,c)=>sum+c.cost,0)
+ const over=spent>tour.stamina
+ const state=(seat:string)=>poll.rows.find(r=>r.name===seat)!.state
+ function play(k:number,j:number){
+  if(k===0)select(hand[0][j].name)
+  else pick(old=>old.map((x,n)=>n===k?j:x))
+  if(pins[k]===j)pin(old=>old.map((x,n)=>n===k?-1:x))
+  playCue((['card-0','card-1','card-2'] as const)[k],soundPref())
+ }
+ return <div className="plans tourHand">
+ <div className="bank"><b>Stamina {tour.stamina-spent} / {tour.stamina}</b><span>Funds {funds(desk)} / 8</span><span>From {tour.origin} · {state(tour.origin)}</span></div>
+ <p>Play one per row. {last?'Final turn.':'Keep one spare per row for next turn.'} Interstate travel costs 1 stamina unless you take drivers.</p>
+ {hand.map((row,k)=><div key={k} className={'suit s'+k}>
+ <div className="suitname"><small>{['Venue','Diary','Crew'][k]}</small></div>
+ {row.map((c,j)=>{
+  const active=selected[k]===j
+  const pinned=keep[k]?.slot===j
+  const reason=holdBlock(c,turn-1)
+  const title=k===0?c.text.split(' · ')[0]:c.name
+  return <div key={c.id} className={'handSlot'+(pinned?' pinned':'')+(c.carried?' carried':'')}>
+   <button data-card={c.id} aria-pressed={active} onClick={()=>play(k,j)}>
+    <span className="edge"><span className="coin">{c.cost}</span>{atRival(c)?'Rival':c.tag}{active&&<b>✓</b>}</span>
+    <b>{c.name}</b>
+    <span className="hint">{k===0?state(c.name)+' · '+title:k===1?(c.tag==='media'&&c.cost>=3&&funds(desk)>=4?'Ad blitz · 4 funds':c.cost<=2?'Drive · 1 fund':'Town hall · 2 funds'):c.id==='drivers'?'Free interstate travel':c.tag==='media'?'−8 risk points':c.text}</span>
+    <span className="reach">{c.reach} reach</span>
+    {!!c.next&&!last&&<span className={c.next>0?'positive':'negative'}>{c.next>0?'+':''}{c.next} next</span>}
+   </button>
+   {(!last||c.carried)&&(reason||active?<span className="pinState">{reason||'Playing'}</span>:
+   <button className="holdButton" aria-label={(pinned?'Release ':'Keep ')+c.name} aria-pressed={pinned} onClick={()=>{
+    pin(old=>old.map((x,n)=>n===k?(pinned?-1:j):x))
+    playCue(pinned?'release':'pin',soundPref())
+   }}>{pinned?'✓ Kept':'Keep'}</button>)}
+  </div>
+ })}
+ </div>)}
+ <div className={'resolve'+(over?' over':'')} aria-live="polite">
+ <div>
+ {trip&&chosen?<><b>{chosen.mode} · {trip.reach} reach {trip.pair.name&&' · '+trip.pair.name+' +'+trip.pair.boost}</b>
+ <div>{chosen.cost} funds · {pts(chosen.gain)} pts or {chosen.risk}% risk of {pts(-chosen.loss)}</div>
+ <div>{trip.travel?'Interstate +1 stamina':'No travel cost'}{chosen.repeat?' · Repeat visit, half gain':''}</div></>:'Choose a venue, diary and crew'}
+ {over&&<b> · Over by {spent-tour.stamina} stamina</b>}
+ {!last&&<div className="pinCount">{held} kept · {9-held} fresh · {trip?.next??'—'} stamina next turn</div>}
+ </div>
+ <button disabled={!trip||over} onClick={()=>{
+  if(trip&&!over)commit({seat:trip.cards[0].name,action:trip.action,play:{ids:cards.map(c=>c.id),route,keep}})
+ }}>End turn →</button>
+ </div>
+ </div>
+}
