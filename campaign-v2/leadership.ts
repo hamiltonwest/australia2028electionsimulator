@@ -1,3 +1,5 @@
+import {drawTour,readTour,type TourPlay,type Trip} from './tour.ts'
+import type {Carry,Card} from './hand.ts'
 import {type Party,type Desk,type Move,openingDesk,plan} from './federalAI.ts'
 import {house,neutral,scenarios,type Scenario,type Prepared,type Counter,type House} from './house.ts'
 import {federalAgenda,resolveFederal} from './national.ts'
@@ -16,26 +18,26 @@ export const actions=[
  {mode:'Town hall',cost:2,risk:14,gain:28,loss:10},
  {mode:'Ad blitz',cost:4,risk:30,gain:46,loss:25}
 ]
-export type Order={seat:string,action:number}
+export type Order={seat:string,action:number,play?:TourPlay}
 export type Leadership={seed:number,party:Party,scenario:Scenario,orders:Order[],review?:boolean}
 export const funds=(desk:Desk)=>Math.min(8,desk.funds+2)
-export function terms(party:Party,desk:Desk,turn:number,{seat,action}:Order){
+export function terms(party:Party,desk:Desk,turn:number,{seat,action}:Order,trip?:Trip){
  const option=actions[action]
  if(!Number.isInteger(action)||!option)throw Error('Unknown action')
  const repeat=desk.recent.includes(seat)
  const scale=(turn>=17?.6:1)*(repeat?.5:1)
- const gain=Math.round(option.gain*scale*(party==='ALP'?1.2:1))
+ const gain=Math.round((trip?Math.max(2,option.gain+(.55*(trip.reach-39))):option.gain)*scale*(party==='ALP'?1.2:1))
  const loss=Math.round(option.loss*(turn>=17?.6:1)*(party==='COA'?1.25:1))
- return {...option,repeat,gain,loss,risk:option.risk+Number(repeat&&party==='ALP')*15}
+ return {...option,repeat,gain,loss,risk:Math.max(3,option.risk+Number(repeat&&party==='ALP')*15+(trip?.risk??0))}
 }
 
-function visit(save:Leadership,turn:number,desk:Desk,poll:House,order:Order):Move{
+function visit(save:Leadership,turn:number,desk:Desk,poll:House,order:Order,trip?:Trip):Move{
  const {party,seed}=save
  const target=poll.rows.find(r=>r.name===order.seat)
- const {cost,risk,mode,gain,loss}=terms(party,desk,turn,order)
+ const {cost,risk,mode,gain,loss}=terms(party,desk,turn,order,trip)
  if(!target||cost>funds(desk))throw Error('Invalid campaign stop')
  const backfire=roll(seed,party+'-event',turn)*100<risk
- const pitch=(backfire?-2:cost+Number(party==='COA'&&cost===4))+roll(seed,party+'-pitch',turn)*6
+ const pitch=(backfire?-2:cost+(trip?.pitch??0)+Number(party==='COA'&&cost===4))+roll(seed,party+'-pitch',turn)*6
  return {party,seat:target.name,state:target.state,attack:target.winner!==party,margin:target.margin,
   mode,cost,risk,backfire,effect:backfire?-loss:gain,pitch,
   next:{funds:funds(desk)-cost,recent:[order.seat,...desk.recent.slice(0,2)]}}
@@ -50,11 +52,23 @@ export function leadership(save:Leadership,data:Prepared,count:Counter){
  const forecast=()=>house(data,count,roles[party].home,0,swing,scenario)
  const polls=[forecast()],reports=[]
  let desk=openingDesk(),opponent=openingDesk()
+ let previous:Card[]=[],carry:Carry=[]
+ const trips:(Trip|undefined)[]=[]
  const other=party==='ALP'?'COA':'ALP'
  for(const [i,order] of orders.entries()){
   const poll=polls[i],turn=i+1
   const ai=plan(seed,turn,other,opponent,poll.rows,poll.majority)
-  const player=visit(save,turn,desk,poll,order)
+  let trip:Trip|undefined
+  if(order.play){
+   const tour=drawTour(seed,i,poll,party,ai.seat,previous,carry)
+   const resolved=readTour(tour,poll,desk,order.play,i)
+   trip=resolved.trip
+   if(trip.cards[0].name!==order.seat||trip.action!==order.action)throw Error('Invalid itinerary')
+   carry=resolved.carry
+   previous=trip.cards
+  }else if(previous.length)throw Error('Missing cards')
+  trips.push(trip)
+  const player=visit(save,turn,desk,poll,order,trip)
   desk=player.next
   opponent=ai.next
   const {title,focus}=agenda[i]
@@ -63,5 +77,6 @@ export function leadership(save:Leadership,data:Prepared,count:Counter){
  }
  const result=polls[orders.length]
  const rival=orders.length<20?plan(seed,orders.length+1,other,opponent,result.rows,result.majority):null
- return {result,polls,reports,desk,rival,issue:agenda[orders.length]}
+ const tour=rival?drawTour(seed,orders.length,result,party,rival.seat,previous,carry):null
+ return {result,polls,reports,desk,rival,tour,trips,issue:agenda[orders.length]}
 }

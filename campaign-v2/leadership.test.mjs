@@ -29,3 +29,28 @@ test('return visits and early voting reduce gains, leader effects differ',()=>{
  assert.ok(t('COA',[],17).gain<t('COA').gain)
  assert.ok(t('COA').loss>t('ALP').loss)
 })
+import {drawTour,itinerary,readTour,routeHand} from './tour.ts'
+import {combinations,holdBlock} from './hand.ts'
+test('national deals retain rival and pins after interstate rerouting and low stamina',()=>{
+ const {result,desk}=play({seed:9,scenario:'tight',party:'ALP',orders:[]})
+ for(let seed=0;seed<150;seed++){
+  const tour=drawTour(seed,3,result,'ALP','Dickson',[{name:'Hume',next:-3}],[])
+  const hand=routeHand(tour,result,'Perth')
+  assert.equal(hand[0][0].name,'Dickson')
+  assert.ok(hand[0].some(c=>c.name==='Perth'))
+  const legal=combinations(hand).filter(cards=>itinerary(tour,result,desk,cards).spent<=7)
+  assert.ok(legal.length>=3)
+  const cards=legal[0]
+  const keep=hand.map((row,k)=>{
+   const slot=row.findIndex(c=>c!==cards[k]&&!holdBlock(c,3))
+   const {id,name}=row[slot]
+   return {slot,id,name}
+  })
+  const order={route:'Perth',ids:cards.map(c=>c.id),keep}
+  const {carry}=readTour(tour,result,desk,order,3)
+  const next=drawTour(seed,4,result,'ALP','Hume',cards,carry)
+  assert.equal(next.hand.flat().filter(c=>c.carried).length,3)
+  assert.throws(()=>readTour(tour,result,desk,{...order,route:'fake'},3))
+  assert.throws(()=>readTour(tour,result,desk,{...order,ids:['x','y','z']},3))
+ }
+})
