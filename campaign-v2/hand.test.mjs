@@ -54,3 +54,12 @@ test('stamina, redraw, event and promise are replayable through election day',()
   assert.ok(end.journal.some(l=>l.includes('Forum delivered')))
  }
 })
+test('pre-tuning card saves retain the earlier pressure rules',()=>{
+ const save=begin(291)
+ const hand=play(save,sites).current
+ const safe=combinations(hand).find(([v,d,c])=>v.tag!=='contest'&&d.tag==='local'&&cost([v,d,c])<=10)
+ const order=commit(save,safe)
+ const old={...order,revision:undefined}
+ assert.equal(play(old,sites).g.shift,play(order,sites).g.shift+2)
+ assert.throws(()=>play({...save,revision:999},sites))
+})

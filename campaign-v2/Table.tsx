@@ -92,7 +92,7 @@ function Board({save,record,back,error}:{save:CardSave,record:(s:CardSave)=>void
  <h3>First preferences</h3>{trace[0].t.slice(0,5).map((n,j)=><div key={j}>{parties[j]} · {n.toFixed(2)}%</div>)}
  <h3>Preference count</h3>{trace.slice(1).map(t=><p key={t.ex}>{parties[t.ex]} excluded · Labor {t.t[0].toFixed(2)}%</p>)}
  <button onClick={()=>reset(begin(random()))}>New campaign</button>
- <button onClick={()=>reset(begin(save.seed))}>Replay seed {save.seed}</button></div>}
+ <button onClick={()=>reset({...begin(save.seed),revision:save.revision})}>Replay seed {save.seed}</button></div>}
  </div>
  <div className="intel">
  <div className="hero"><img src={imageOf('Ali France')} alt=""/><div><small>ALP · Defend Dickson</small><h2>Ali France</h2>Local campaign · Fictional 2028</div></div>

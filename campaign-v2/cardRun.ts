@@ -4,9 +4,9 @@ import {afterTurn,type Decision} from './events.ts'
 import {dates} from './game.ts'
 
 type Order={ids:string[],redraw:boolean,reply?:Decision}
-export type CardSave={version:3,seed:number,orders:Order[],redraw:boolean}
-export function begin(seed:number):CardSave{return {version:3,seed,orders:[],redraw:false}}
-export function assess(g:Run,cards:Pick3,previous:Card[]){
+export type CardSave={version:3,revision?:1,seed:number,orders:Order[],redraw:boolean}
+export function begin(seed:number):CardSave{return {version:3,revision:1,seed,orders:[],redraw:false}}
+export function assess(g:Run&{revision?:1},cards:Pick3,previous:Card[]){
  const [v,d,c]=cards
  const {issue,target}=briefing(g)
  const matched=(issue===0?'local':'media')===d.tag
@@ -16,13 +16,15 @@ export function assess(g:Run,cards:Pick3,previous:Card[]){
  const risk=(v.tag==='contest'?29:0)+(d.tag==='media'?21:0)
  const odds=risk?Math.min(95,100-risk+(c.tag==='media'?15:0)):100
  const power=v.reach+d.reach+c.reach+pair.boost+(matched?9:0)-(repeat?9:0)
- const swing=(success:boolean)=>Math.round((power-(covered?32:40)-(success?0:31))*(g.orders.length>=8?.6:1))
+ const riskCost=g.revision?46:31
+ const pressure=(covered?32:40)+(g.revision?2:0)
+ const swing=(success:boolean)=>Math.round((power-pressure-(success?0:riskCost))*(g.orders.length>=8?.6:1))
  return {pair,odds,covered,matched,repeat,cost:cost(cards),next:nextStamina(cards),swing}
 }
 export function play(save:CardSave,sites:readonly string[]){
  const {seed,orders}=save
- if(save.version!==3||!Number.isInteger(seed)||seed<0||seed>4294967295||!Array.isArray(orders)||orders.length>10||typeof save.redraw!=='boolean')throw Error('Invalid save')
- const g=initial(seed),journal:string[]=[]
+ if((save.revision!==undefined&&save.revision!==1)||save.version!==3||!Number.isInteger(seed)||seed<0||seed>4294967295||!Array.isArray(orders)||orders.length>10||typeof save.redraw!=='boolean')throw Error('Invalid save')
+ const g={...initial(seed),revision:save.revision},journal:string[]=[]
  let promise='',pending:ReturnType<typeof afterTurn>['pending']
  let previous:Card[]=[],stamina=10
  function hand(redraw:boolean){
