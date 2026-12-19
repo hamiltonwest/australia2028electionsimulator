@@ -152,7 +152,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
  <div className="boardNotes">
  <details><summary>Leader traits and campaign rules</summary>
  <p>Play one per row. Keep one spare per row. Changing states costs one stamina unless you take drivers.</p>
- {pp&&<><p>At 30% Party Unity you draw two Crew cards. At 15% you draw one. A Team meeting restores 15 points for free but costs your crew benefits. A Summit costs 35 PP and trades 10 Confidence for 20 Unity.</p>
+ {pp&&<><p>You always draw three Venues. Party Unity sets your Crew cards and Public Confidence sets your Diary cards. Each draws one at 1–33%, two at 34–66% and three from 67%. At one Crew card, a Team meeting restores 15 points for free but costs your crew benefits. A Summit costs 35 PP and trades 10 Confidence for 20 Unity.</p>
  <p>Media backfires cost 10 Confidence. At 30% or less, repeat visits add 8 risk points unless you listen. A Listening session on a repeat visit restores 10 Confidence. To keep a forum promise, hold a forum or listening session in the same state within two turns.</p>
  <p>Budget 30 PP and one extra fund for a Digital Blitz. Choose a second outer-metro seat in the same state to receive half the visit effect, including a loss.</p></>}
  <p>{r.office} · {scenarios[scenario].title}</p><b>{r.strength}</b><p>{r.good}</p><b>{r.liability}</b><p>{r.bad}</p>
