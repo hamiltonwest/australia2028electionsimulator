@@ -32,7 +32,9 @@ with sync_playwright() as w:
    assert p.locator('.mapSearch select option:not([disabled])').count()==150
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
    assert p.locator('[data-card]').count()==9
-   if turn==1:assert p.locator('.carried').count()==3
+   if turn==1:
+    assert p.locator('.carried').count()==3
+    assert p.locator('[data-card]:visible').count()==9
    if turn==19:assert not p.locator('.holdButton').count()
    p.locator('.mapSearch select').select_option(index=turn)
    p.locator('.inspection button').first.click()
@@ -47,6 +49,7 @@ with sync_playwright() as w:
     p.locator('.swapHeader button').click()
     for k in range(3):p.locator('.s'+str(k)+' .holdButton').first.evaluate('e=>e.click()')
     assert '6 fresh' in p.locator('.pinCount').inner_text()
+   if width<980 and turn==0:p.locator('.boardViews button').last.click()
    assert p.locator('.resolve > button').first.is_enabled()
    p.locator('.resolve > button').first.click()
    p.locator('.bulletin[open]').wait_for()

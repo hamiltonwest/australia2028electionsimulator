@@ -105,7 +105,7 @@ function Command({save,record,warning,back}:{save:Leadership,record:(s:Leadershi
  <b>{r.party} · {seats} seats · {seats>=76?'Majority':'Need '+(76-seats)+' more'}</b></div>
  {warning&&<p role="alert">{warning}</p>}
  <HouseBoard result={result} reports={reports} done={!rival}/>
- {rival&&<BoardViews/>}
+ {rival&&<BoardViews key={turn}/>}
  {shown>0&&<Bulletin party={party} turn={shown} polls={polls} reports={reports} trips={trips} archived={!save.review}
   close={()=>save.review?record({...save,review:false}):review(0)}/>}
  {rival&&tour?<div className="commandGrid">

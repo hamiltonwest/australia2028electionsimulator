@@ -196,7 +196,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  pending?<Dispatch seat={seat} card={pending} date={dates[i-1]} respond={n=>reset({...reply(save,sites,n),review:leader?'press':undefined})}/>:
  archive?.kind==='press'&&history[archive.turn-1]?.response?<PressResult archived seat={seat} entry={history[archive.turn-1]} close={()=>setArchive(null)}/>:
  archive?.kind==='turn'&&archivedResult&&history[archive.turn-1]?<Resolution archived nominee={nominee} leader={leader} turn={archive.turn} scenario={scenario} seed={save.seed} result={archivedResult} entry={history[archive.turn-1]} next="Close dispatch" close={()=>setArchive(null)}/>:null}
- {leader&&current&&<BoardViews/>}
+ {leader&&current&&<BoardViews key={i}/>}
  <div className="board" data-venue={selection[0]}>
  <div ref={plans} className="plans" data-motion={leader&&pace?true:undefined}>
  {current&&<>

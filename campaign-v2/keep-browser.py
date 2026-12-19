@@ -37,8 +37,13 @@ with sync_playwright() as w:
   for name in ['tv','radio','drivers']:pin(name)
   assert '6 new' in p.locator('.pinCount').inner_text()
   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  if width<980:
+   p.locator('.boardViews button').last.click()
+   assert p.locator('[data-card]:visible').count()==6
   p.locator('.resolve > button').first.click()
   p.locator('.advance').click()
+  if width<980:
+   assert p.locator('[data-card]:visible').count()==9
   def carried():
    return p.locator('.carried [data-card]').evaluate_all('es=>es.map(e=>e.dataset.card)')
   assert carried()==['tv','radio','drivers']
