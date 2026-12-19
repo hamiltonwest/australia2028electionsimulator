@@ -1,0 +1,26 @@
+{
+  "CAMP_ECON_02": {
+    "title": "Supermarket Price Inquiry",
+    "question": "A new report finds grocery margins far above global peers."
+  },
+  "CAMP_HOUS_02": {
+    "title": "The Renters’ Crisis",
+    "question": "Rents in the inner and middle suburbs are up again. Renters are now a voting bloc."
+  },
+  "CAMP_HLTH_01": {
+    "title": "Hospital Ramping and GP Gap Fees",
+    "question": "Ambulances are ramped outside emergency departments and gap fees are rising."
+  },
+  "CAMP_CRIS_01": {
+    "title": "Cyclone and Flood Emergency",
+    "question": "A severe cyclone and flooding hit Queensland and northern NSW mid-campaign."
+  },
+  "CAMP_IR_01": {
+    "title": "Working from Home Showdown",
+    "question": "Employers want staff back in the office; workers want flexibility in law."
+  },
+  "CAMP_B2_01": {
+    "title": "South-East Queensland: Olympics and Congestion",
+    "question": "South-east Queensland is choking on traffic ahead of the 2032 Olympics, and flood-hit households cannot afford insurance."
+  }
+}

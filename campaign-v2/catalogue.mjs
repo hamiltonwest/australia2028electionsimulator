@@ -1,0 +1,24 @@
+// Read the real deck after all five packs have applied their overrides.
+// Never ship the classic campaign runtime or its national modifiers in V2.
+import {legacy} from './legacy.mjs'
+import {writeFileSync, readFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+
+const local = ['CAMP_ECON_02','CAMP_HOUS_02','CAMP_HLTH_01','CAMP_CRIS_01','CAMP_IR_01','CAMP_B2_01']
+const index = new Map(legacy.cards.map(c=>[c.id,c]))
+assert.equal(index.size,legacy.cards.length,'Duplicate classic ID')
+const questions=Object.fromEntries(local.map(id=>{
+  const {t:title,q:question}=index.get(id)
+  assert.ok(title && question && !question.includes('{'),id)
+  return [id,{title,question}]
+}))
+const output=JSON.stringify(questions,null,2)+'\n'
+if(process.argv.includes('--write')) writeFileSync('questions.json',output)
+else assert.equal(readFileSync('questions.json','utf8'),output,'Review changed questions before regenerating')
+if(process.argv.includes('--list')){
+  for(const c of legacy.cards){
+    const route=local.includes(c.id)?'local adaptation':c.mile?'leader milestone':c.only?'character review':c.party?'party review':'role review'
+    console.log([c.id,route,c.tag,c.t].join('\t'))
+  }
+}
+console.error(index.size,'classic cards,',local.length,'local adaptations,',legacy.LO.length,'special replies retained in classic')

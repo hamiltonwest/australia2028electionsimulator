@@ -4,7 +4,8 @@
   "scripts": {
     "build": "tsc --noEmit && vite build",
     "dev": "vite",
-    "test": "node --experimental-strip-types --test *.test.mjs"
+    "test": "node catalogue.mjs && node --experimental-strip-types --test *.test.mjs",
+    "catalogue": "node catalogue.mjs --list"
   },
   "dependencies": {
     "@types/leaflet": "^1.9.23",
