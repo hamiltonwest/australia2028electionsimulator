@@ -28,6 +28,18 @@ with sync_playwright() as w:
   for k in range(3):p.locator('.s'+str(k)+' .holdButton').first.evaluate('e=>e.click()')
   p.locator('.resolve > button').first.click()
   p.locator('.bulletin[open]').wait_for()
+  assert p.locator('.tripCards>div').count()==3
+  if width==1280:
+   p.locator('.bulletin .revealControl').click()
+   assert not p.locator('.bulletin.revealing').count()
+   original=p.locator('.bulletinBody').inner_text()
+   p.locator('.bulletin .revealControl').click()
+   p.locator('.bulletin.revealing').wait_for()
+   p.locator('.bulletin .commit').focus()
+   p.keyboard.press('Space')
+   assert p.locator('.bulletinBody').inner_text()==original
+   p.locator('.footerControls select').select_option('Fast')
+  else:assert not p.locator('.bulletin.revealing').count()
   deals(9)
   p.locator('.bulletin .commit').click()
   assert p.locator('.carried').count()==3

@@ -76,9 +76,11 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const {g,previous,current,stamina,promise,journal,pending,history}=play(save,sites)
  const dates=calendar(save),leader=save.leader,nominee=save.nominee
  const i=g.orders.length,done=i===dates.length,last=i===dates.length-1
+ const [resumed,setResumed]=useState(!!save.review)
  const [dealNumber,dealNext]=useState(fresh&&leader?1:0)
  function reveal(){dealNext(n=>n+1)}
  function closeReview(){
+  setResumed(false)
   if(current&&!pending&&!done)reveal()
   record({...save,review:undefined})
  }
@@ -175,7 +177,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  {federal&&<HouseBoard {...federal} done={done}/>}
  {error&&<p role="alert">Storage unavailable. This game is in memory only.</p>}
  {save.review==='press'&&history[i-1]?.response?<PressResult seat={seat} entry={history[i-1]} close={closeReview}/>:
- save.review==='turn'&&result&&history.length>0?<Resolution nominee={nominee} leader={leader} turn={i} scenario={scenario} seed={save.seed} result={result} entry={history[i-1]} next={pending?'Answer the press':done?'Election night':'Next turn'} close={closeReview}/>:
+ save.review==='turn'&&result&&history.length>0?<Resolution resumed={resumed} nominee={nominee} leader={leader} turn={i} scenario={scenario} seed={save.seed} result={result} entry={history[i-1]} next={pending?'Answer the press':done?'Election night':'Next turn'} close={closeReview}/>:
  pending?<Dispatch seat={seat} card={pending} date={dates[i-1]} respond={n=>reset({...reply(save,sites,n),review:leader?'press':undefined})}/>:
  archive?.kind==='press'&&history[archive.turn-1]?.response?<PressResult archived seat={seat} entry={history[archive.turn-1]} close={()=>setArchive(null)}/>:
  archive?.kind==='turn'&&archivedResult&&history[archive.turn-1]?<Resolution archived nominee={nominee} leader={leader} turn={archive.turn} scenario={scenario} seed={save.seed} result={archivedResult} entry={history[archive.turn-1]} next="Close dispatch" close={()=>setArchive(null)}/>:null}

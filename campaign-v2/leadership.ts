@@ -34,11 +34,17 @@ export function terms(party:Party,desk:Desk,turn:number,{seat,action}:Order,trip
 function visit(save:Leadership,turn:number,desk:Desk,poll:House,order:Order,trip?:Trip):Move{
  const {party,seed}=save
  const target=poll.rows.find(r=>r.name===order.seat)
- const {cost,risk,mode,gain,loss}=terms(party,desk,turn,order,trip)
+ const {cost,risk,mode,gain,loss,repeat}=terms(party,desk,turn,order,trip)
  if(!target||cost>funds(desk))throw Error('Invalid campaign stop')
  const backfire=roll(seed,party+'-event',turn)*100<risk
  const pitch=(backfire?-2:cost+(trip?.pitch??0)+Number(party==='COA'&&cost===4))+roll(seed,party+'-pitch',turn)*6
- return {party,seat:target.name,state:target.state,attack:target.winner!==party,margin:target.margin,
+ const traits:string[]=[]
+ if(party==='ALP'){
+  if(repeat)traits.push(roles.ALP.liability+' · +15 risk points')
+  if(!backfire)traits.push(roles.ALP.strength+' · +20% visit gain')
+ }else if(backfire)traits.push(roles.COA.liability+' · +25% visit loss')
+ else if(cost===4)traits.push(roles.COA.strength+' · +1 pitch')
+ return {party,traits,seat:target.name,state:target.state,attack:target.winner!==party,margin:target.margin,
   mode,cost,risk,backfire,effect:backfire?-loss:gain,pitch,
   next:{funds:funds(desk)-cost,recent:[order.seat,...desk.recent.slice(0,2)]}}
 }

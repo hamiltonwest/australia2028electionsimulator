@@ -1,3 +1,6 @@
+import {usePlayback} from './Playback'
+import {playCue} from './sound'
+import {comboSlots} from './verdict'
 import {routeHand} from './tour'
 import {BoardViews} from './BoardViews'
 import {TourHand} from './TourHand'
@@ -38,17 +41,19 @@ export function Federal({back}:{back:()=>void}){
  const [scenario,setScenario]=useState<Scenario>('tight')
  const [save,set]=useState<Leadership>()
  const [warning,warn]=useState('')
+ const [resumed,resume]=useState(false)
  const [deal,setDeal]=useState(false)
  function record(s:Leadership){
   let isNew=false
   try{isNew=!localStorage.getItem(key(s.party,s.scenario))}catch{}
+  resume(!save&&!!s.review)
   setDeal(!s.review&&(isNew||!!save?.review||!!save&&!s.orders.length))
   try{localStorage.setItem(key(s.party,s.scenario),JSON.stringify(s));warn('')}
   catch{warn('Storage unavailable. Progress is temporary.')}
   set(s)
   window.scrollTo(0,0)
  }
- if(save)return <Command deal={deal} save={save} record={record} warning={warning} back={()=>{set(undefined);window.scrollTo(0,0)}}/>
+ if(save)return <Command resumed={resumed} deal={deal} save={save} record={record} warning={warning} back={()=>{set(undefined);window.scrollTo(0,0)}}/>
  return <div className="leadPick cmp">
  <div className="shortlist"><button onClick={back}>‹ Campaigns</button><small>National · 20 turns · 29 April 2028</small></div>
  <h1>Lead your party to government</h1>
@@ -65,7 +70,7 @@ export function Federal({back}:{back:()=>void}){
  })}</div><p>Fictional 2028 scenarios. Each leader and starting condition has its own save.</p></div>
 }
 
-function Command({deal,save,record,warning,back}:{deal:boolean,save:Leadership,record:(s:Leadership)=>void,warning:string,back:()=>void}){
+function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:boolean,save:Leadership,record:(s:Leadership)=>void,warning:string,back:()=>void}){
  const {party,orders,scenario}=save
  const {result,reports,rival,issue,desk,polls,tour,trips}=useMemo(()=>leadership(save,d,window.ENGINE.count),[save])
  const r=roles[party],turn=orders.length+1
@@ -110,7 +115,7 @@ function Command({deal,save,record,warning,back}:{deal:boolean,save:Leadership,r
  {warning&&<p role="alert">{warning}</p>}
  <HouseBoard result={result} reports={reports} done={!rival}/>
  {rival&&<BoardViews key={turn}/>}
- {shown>0&&<Bulletin party={party} turn={shown} polls={polls} reports={reports} trips={trips} archived={!save.review}
+ {shown>0&&<Bulletin resumed={resumed} party={party} turn={shown} polls={polls} reports={reports} trips={trips} archived={!save.review}
   close={()=>save.review?record({...save,review:false}):review(0)}/>}
  {rival&&tour?<div className="commandGrid">
  <div className="brief">
@@ -154,9 +159,9 @@ function Command({deal,save,record,warning,back}:{deal:boolean,save:Leadership,r
 }
 
 type History=Pick<ReturnType<typeof leadership>,'reports'|'polls'|'trips'>
-function Bulletin({party,turn,polls,reports,trips,archived,close}:History&{party:Party,turn:number,archived:boolean,close:()=>void}){
+function Bulletin({resumed,party,turn,polls,reports,trips,archived,close}:History&{resumed:boolean,party:Party,turn:number,archived:boolean,close:()=>void}){
  const ref=useRef<HTMLDialogElement>(null)
- useEffect(()=>{ref.current?.showModal()},[])
+ useEffect(()=>{ref.current?.showModal();ref.current?.querySelector<HTMLButtonElement>('.commit')?.focus({preventScroll:true})},[])
  const before=polls[turn-1],after=polls[turn],report=reports[turn-1]
  const {flips}=nationalReport(before,after,report)
  const winner=report.points>0?'ALP':'COA'
@@ -165,8 +170,35 @@ function Bulletin({party,turn,polls,reports,trips,archived,close}:History&{party
  const trip=trips[turn-1]
  const player=party==='ALP'?report.labor:report.coalition
  const target=after.rows.find(x=>x.name===player.seat)!
+ const {factor,controls,run,skip,soundOn}=usePlayback(archived||resumed)
+ const [phase,setPhase]=useState(0)
+ const step=factor?phase:7
+ const combo=trip?.pair.name
+ const slots=trip?comboSlots(trip.cards):[]
+ const delta=partySeats-(before.tally[party]??0)
+ const crossed=(partySeats>=76)!==((before.tally[party]??0)>=76)
+ const sound=useRef(soundOn)
+ sound.current=soundOn
+ useEffect(()=>{
+  if(!factor)return
+  setPhase(0)
+  const times=[80,210,340,510,710,910,1160]
+  const timers=times.map((t,i)=>setTimeout(()=>{
+   setPhase(i+1)
+   if(i<3&&trip)playCue((['card-0','card-1','card-2'] as const)[i],sound.current)
+   if(i===3&&combo)playCue('combo',sound.current)
+   if(i===4&&player.traits?.length)playCue('leader',sound.current)
+   if(i===5)playCue(player.backfire?'risk-bad':'risk-ok',sound.current)
+   if(i===6&&delta)playCue(delta>0?'poll-up':'poll-down',sound.current)
+  },t*factor))
+  timers.push(setTimeout(()=>skip(true),(crossed?1950:1600)*factor))
+  return ()=>timers.forEach(clearTimeout)
+ },[factor,run])
  const sign=party==='ALP'?1:-1
- return <dialog className="bulletin" ref={ref} aria-labelledby="dispatchTitle" onCancel={e=>{e.preventDefault();close()}}>
+ return <dialog className={'bulletin'+(factor?' revealing':'')} ref={ref}
+ style={{'--pace':factor} as React.CSSProperties}
+ onClick={e=>{if(!(e.target as HTMLElement).closest('button,select,label,summary,details'))skip(true)}}
+ onKeyDown={e=>{if(e.code==='Space'&&factor&&(e.target as HTMLElement).closest('.commit')){e.preventDefault();skip(true)}}} aria-labelledby="dispatchTitle" onCancel={e=>{e.preventDefault();close()}}>
  <div className="bulletinTop">
  <small>{archived?'Archive':'Campaign dispatch'} · Turn {turn} · {report.date}</small>
  <h2 id="dispatchTitle">{roles[winner].party} wins the headline</h2>
@@ -174,22 +206,30 @@ function Bulletin({party,turn,polls,reports,trips,archived,close}:History&{party
  {report.focus&&' · '+pts(sign*report.bonus)+' extra in '+report.focus}</b>
  </div>
  <div className="bulletinBody">
- <div className="scoreboard">
+ <div className={'scoreboard '+(step<7?'waiting':crossed?'crossed':'settled')}>
  <div><small>{roles[party].party} seats</small><strong>{before.tally[party]??0} → {partySeats}</strong>
- {partySeats>=76?'Majority':'Need '+(76-partySeats)+' more'}</div>
+ {crossed?(partySeats>=76?'Majority gained':'Majority lost'):partySeats>=76?'Majority':'Need '+(76-partySeats)+' more'}</div>
  <div><small>Two-party vote</small><strong>{share(before.tpp)} → {share(after.tpp)}</strong>
  {roles[party].party}</div></div>
  {trip&&<div className="tourRecap">
- <b>{trip.cards.map(c=>c.name).join(' · ')}</b>
+ <div className="tripCards" key={run}>{trip.cards.map((c,i)=>
+  <div key={i} className={(step<=i?'waiting':'landed')+(step>=4&&slots[i]?' paired':'')}>
+   <small>{['Venue','Diary','Crew'][i]}</small><b>{c.name}</b><span>+{c.reach} reach</span>
+  </div>)}</div>
+ {combo&&<div className={step>=4?'comboLine':'waiting'}>★ {combo} +{trip.pair.boost} reach{trip.pair.discount?' · −1 stamina':''}</div>}
  <div>{trip.reach} reach{trip.pair.name&&' including '+trip.pair.name+' +'+trip.pair.boost} · {trip.spent} stamina{trip.travel?' including 1 for travel':''}</div>
  <div>Pitch modifier {trip.pitch>=0?'+':''}{trip.pitch.toFixed(2)} {player.backfire?'(lost to backfire)':''}{turn<20?' · Next turn '+trip.next+' stamina':''}</div>
  </div>}
+ {!!player.traits?.length&&<div className={'traitLine '+(step<5?'waiting':'landed')}>
+ <img src={'../'+portraits[party].art.src} alt=""/><div><b>{roles[party].name}</b>{player.traits.map(t=><div key={t}>{t}</div>)}</div></div>}
+ <div className={'riskLine '+(step<6?'waiting':player.backfire?'failed':'passed')}>
+ {player.backfire?'Backfire':'Visit successful'} · {player.risk}% risk · {pts(player.effect)} {roles[party].party} primary in {player.seat}</div>
  <p>National pitch · Labor {report.labor.pitch.toFixed(2)} / Coalition {report.coalition.pitch.toFixed(2)}</p>
  <FederalStops report={report} home={after.local.name}/>
  <p><b>{target.name}</b> · {target.winner} leads {target.runner} by {target.margin.toFixed(2)} points after preferences.</p>
  <b>{flips.length===1?'1 seat changed hands':flips.length?flips.length+' seats changed hands':'No seats changed hands'}</b>
  {flips.map(x=><div className="seatChange" key={x.name}><b>{x.name}</b><span>{x.from} → {x.to}</span><span>{x.margin.toFixed(2)} pts</span></div>)}
  </div>
- <button className="commit" onClick={close}>{archived?'Close dispatch':turn===20?'Election night':'Next turn →'}</button>
+ <footer>{controls}<button className="commit" onClick={close}>{archived?'Close dispatch':turn===20?'Election night':'Next turn →'}</button></footer>
  </dialog>
 }

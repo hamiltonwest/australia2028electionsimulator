@@ -37,3 +37,31 @@
 @media(max-width:1000px){.commandGrid{grid-template-columns:1fr}}
 @media(max-width:530px){.tourHand .suit [data-card]{font-size:12px;padding:5px}.tourHand .edge{letter-spacing:0;font-size:9px}.tourHand .hint{font-size:11px}.tourHand .resolve{font-size:11px;gap:5px}.tourHand .resolve button{padding:9px 6px}}
 .tourRecap{border-left:3px solid #af803a;padding:7px 10px;margin-top:10px;background:#f2ecdf;font-size:13px}
+.bulletin footer{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;flex-wrap:wrap;background:#f3efe6;border-top:1px solid #d5cfbf}
+.bulletin footer .commit{width:auto;margin:0}
+.bulletin footer label{display:flex;gap:5px;align-items:center}
+.bulletin footer :is(button,select),.resolution .revealControl{width:auto;margin:0;padding:7px;font-size:13px}
+.bulletin .waiting{opacity:.42}
+.tripCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.tripCards>div{display:grid;align-content:space-between;padding:7px;background:white;border:1px solid #d3ccbb;border-radius:5px;overflow-wrap:anywhere}
+.tripCards .paired,.comboLine{background:#ffebba;color:#633d06}
+.comboLine,.riskLine,.traitLine{font-size:13px;padding:5px 8px;font-weight:600;border-radius:4px}
+.traitLine{display:flex;gap:10px;align-items:center;background:#e2edf3;margin-top:8px;font-weight:400}
+.traitLine img{width:38px;height:46px}
+.riskLine{margin-top:6px}
+.riskLine.failed{background:#ffe0d7;color:#7c2820}
+.riskLine.passed{background:#daefdf;color:#124633}
+.scoreboard.crossed>div:first-child{background:#ffe6aa}
+@keyframes scoreIn{from{opacity:.45;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ .revealing :is(.landed,.comboLine,.passed,.failed,.settled,.crossed){animation:scoreIn calc(.23s * var(--pace)) ease-out}
+ .revealing .paired{transition:background-color calc(.18s * var(--pace))}
+}
+@media(max-width:520px){
+ .bulletin footer{padding:6px 10px}
+ .bulletin footer .commit{width:100%}
+ .bulletin .footerControls{gap:4px}
+ .bulletin footer label{font-size:0}
+ .tripCards>div{font-size:11px;padding:4px}
+ .tripCards small{font-size:9px}
+}

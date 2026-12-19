@@ -18,7 +18,7 @@ import {playCue,saveSoundPref,soundPref} from './sound'
 import '../assets/css/campaign.css?card-front'
 import './resolution.css'
 
-import {speeds,speedKey,speedPref,type Speed} from './motion'
+import {usePlayback} from './Playback'
 
 function Meter({from,to,factor,startMs,durationMs}:{from:number,to:number,factor:number,startMs:number,durationMs:number}){
  const [value,set]=useState(from)
@@ -130,16 +130,13 @@ function FlipRow({flip}:{flip:SeatFlip}){
 
 type Props={
  nominee?:Nominee,leader?:Leader,turn:number,scenario:Scenario,seed:number,
- result:House,entry:TurnResult,next:string,archived?:boolean,close:()=>void
+ result:House,entry:TurnResult,next:string,resumed?:boolean,archived?:boolean,close:()=>void
 }
 const signed=(n:number)=>n>0?'+'+n:n<0?'−'+Math.abs(n):'0'
 const seatDelta=(n:number)=>n>0?'+'+n:n<0?'−'+Math.abs(n):'—'
 
-export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,archived=false,close}:Props){
- const [speed,change]=useState(speedPref)
- const [soundOn,setSoundOn]=useState(soundPref)
- const [skipped,skip]=useState(archived)
- const factor=archived||skipped?0:speeds[speed]
+export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,resumed=false,archived=false,close}:Props){
+ const {factor:rate,controls,run,skip,soundOn}=usePlayback(archived||resumed)
  const seat=result.local.name
  const before=useMemo(()=>house(d,window.ENGINE.count,seat,entry.start/100,nationalTrail(seed,turn-1,d,window.ENGINE.count,scenario).swing,scenario),[seat,entry.start,turn,seed,scenario])
  const column=useMemo(()=>seatStatus(before,result),[before,result])
@@ -147,18 +144,20 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
  const national=useMemo(()=>nationalReport(before,result,headline),[before,result,headline])
  const milestones=useMemo(()=>detectMilestones(entry,before,result,headline),[entry,before,result,headline])
  const timeline=useMemo(()=>buildScoringTimeline(entry,nominee,leader,column.flipped||milestones.length>0),[entry,nominee,leader,column.flipped,milestones.length])
- const [stepIdx,setStepIdx]=useState(0)
+ const factor=rate*(timeline.significant?1980:1600)/timeline.totalMs
+ const [position,setPosition]=useState({run,index:0})
+ const stepIdx=position.run===run?position.index:0
 
  useEffect(()=>{
   if(!factor){
-   setStepIdx(timeline.steps.length-1)
+   setPosition({run,index:timeline.steps.length-1})
    return
   }
-  setStepIdx(0)
-  const timers=timeline.steps.slice(1).map((step,idx)=>setTimeout(()=>setStepIdx(idx+1),step.atMs*factor))
+  setPosition({run,index:0})
+  const timers=timeline.steps.slice(1).map((step,idx)=>setTimeout(()=>setPosition({run,index:idx+1}),step.atMs*factor))
   timers.push(setTimeout(()=>skip(true),timeline.totalMs*factor))
   return ()=>{for(const id of timers)clearTimeout(id)}
- },[factor,timeline])
+ },[factor,timeline,run])
 
  const old=before.local.trace.at(-1)!.t[0],now=result.local.trace.at(-1)!.t[0]
  const shift=Math.round(now*100)-Math.round(old*100)
@@ -220,13 +219,6 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
  const visibleFlips=national.flips.slice(0,6)
  const extraFlips=national.flips.slice(6)
 
- function toggleSound(){
-  const nextVal=!soundOn
-  setSoundOn(nextVal)
-  saveSoundPref(nextVal)
-  if(nextVal)playCue('card-2',true)
- }
-
  return <dialog ref={ref} className={`resolution tier-${verdict.tier}`+(factor?' scoring':'')} style={{'--pace':factor} as CSSProperties}
  onClick={e=>{if(!(e.target as HTMLElement).closest('button,select,label,summary,details'))skip(true)}}
  onKeyDown={e=>{if(e.code==='Space'&&factor&&!(e.target instanceof HTMLElement&&e.target.closest('summary'))&&!(e.target instanceof HTMLSelectElement)&&!(e.target as HTMLElement).classList.contains('soundToggle')){e.preventDefault();skip(true)}}}
@@ -264,7 +256,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
  </div>
  {verdict.tier==='darkred'&&<div className="disasterAlert" role="note">⚑ Special bulletin · Heavy losses across the electorate after a costly campaign misstep.</div>}
 
- <div className="played">{cards.map((c,k)=>{
+ <div key={run} className="played">{cards.map((c,k)=>{
   const cardState=stateOf('card-'+k)
   const inCombo=slots[k]&&comboState!=='pending'
   const comboFiring=slots[k]&&comboState==='firing'
@@ -346,15 +338,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
  <div className="costline">Stamina spent {a.cost}/{entry.stamina}{turn<20?' · Next turn stamina '+a.next:''} · Poll includes national movement{factor>0?' · Click or Space to skip':''}</div>
  </div>
  <footer>
- <div className="footerControls">
-  <label>Speed<select value={speed} onChange={e=>{
-   const value=e.target.value as Speed
-   change(value)
-   skip(true)
-   try{localStorage.setItem(speedKey,value)}catch{}
-  }}>{Object.keys(speeds).map(k=><option key={k}>{k}</option>)}</select></label>
-  <button type="button" className="soundToggle" aria-pressed={soundOn} onClick={toggleSound}>Sound: {soundOn?'On':'Off'}</button>
- </div>
+ {controls}
  <button className="advance" autoFocus onClick={close}>{next} →</button></footer>
  </dialog>
 }
