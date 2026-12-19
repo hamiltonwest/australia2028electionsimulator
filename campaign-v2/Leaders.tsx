@@ -22,18 +22,26 @@ function Card({id,seat,party,choose,label}:{seat:SeatName,id:Nominee,party?:Lead
  const person=nominees[id]
  const l=party&&leaders[party]
  const [good,bonus,bad,cost]=party&&l?[l.strength,effects[party][0],l.liability,effects[party][1]]:localTraits[id]
+ return <Portrait person={person} party={party} candidate={party?undefined:id} choose={choose} label={label}
+  badge={party?'Party leader':'Candidate'} caption={party?'Party-wide':seat} traits={[good,bonus,bad,cost]}/>
+}
+
+export function Portrait({person,party,candidate,choose,label,badge,caption,traits,coalition=false}:{
+ person:{name:string,grade:string,party:string,number:number,total:number,art:{src:string,pos:string,credit:string}},
+ party?:Leader,candidate?:Nominee,choose:()=>void,label:string,badge:string,caption:string,traits:string[],coalition?:boolean}){
+ const [good,bonus,bad,cost]=traits
  return <div className="cardSlot">
- <button className={'cmp-ltile tcard r-'+person.grade} data-leader={party} data-nominee={party?undefined:id} onClick={choose}>
+ <button className={'cmp-ltile tcard r-'+person.grade} data-leader={party} data-nominee={candidate} onClick={choose}>
  <span className="tc-3d"><span className="tc-flip"><span className="tc-face tc-front">
- <span className="tc-top"><b className="lt-name">{person.name}</b>{person.grade==='V'?<b>{person.party}</b>:<img className="crest" src="../assets/img/logos/alp.png" alt=""/>}</span>
+ <span className="tc-top"><b className="lt-name">{person.name}</b>{person.grade==='V'?<b>{person.party}</b>:<img className="crest" src={'../assets/img/logos/'+(coalition?'lnp':'alp')+'.png'} alt=""/>}</span>
  <span className="tc-art"><img className="lt-ph" src={'../'+person.art.src} alt="" style={{objectPosition:person.art.pos}}/>
- <i className="tc-holo"/><span className="lt-badge ch">{party?'Party leader':'Candidate'}</span></span>
- <span className="tc-type">{person.grade==='V'?'Vault guest':'Labor'} <small>{party?'Party-wide':seat}</small></span>
+ <i className="tc-holo"/><span className="lt-badge ch">{badge}</span></span>
+ <span className="tc-type">{person.grade==='V'?'Vault guest':coalition?'Coalition':'Labor'} <small>{caption}</small></span>
  <span className="tc-moves">
  <span className="pk good"><b>+ {good}</b><br/>{bonus}</span>
  <span className="pk bad"><b>− {bad}</b><br/>{cost}</span>
  </span>
- <span className="tc-foot"><span>{person.number?'No. '+String(person.number).padStart(3,'0')+'/'+person.total:'Local edition'}</span>
+ <span className="tc-foot"><span>{person.number?'No. '+String(person.number).padStart(3,'0')+'/'+person.total:caption==='National'?'National edition':'Local edition'}</span>
  <span className="tc-rar">{person.grade==='V'?'Vault Legend':person.grade==='A'?'Holo Rare':person.grade==='B'?'Gold':person.grade==='C'?'Silver':person.grade==='D'?'Bronze':person.grade==='E'?'Common':'Unnumbered'}</span></span>
  </span></span></span>
  <span className="selectRole">{label} →</span></button>

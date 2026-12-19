@@ -1,0 +1,12 @@
+.nationalStart,.nationalStart:hover{background:#f4dfb7;border:1px solid #ae8040;color:#172e40;font-weight:700;text-align:center;margin-bottom:12px}
+.federal{max-width:1220px}
+.commandGrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.federal .brief,.federal .strategy{min-width:0;border-radius:9px;padding:20px;background:#fffcf4;border:1px solid #d4cfc2}
+.federal .hero{background-color:#16354a}
+.federal .bank{margin:14px 0 9px}
+.federal .order,.federal .commit{width:100%;margin:0 0 7px}
+.federal .order{display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px}
+.federal .order:disabled{opacity:.5;cursor:not-allowed}
+.federal .order[aria-pressed=true]{box-shadow:inset 4px 0 #ac7a28}
+.federal select{width:100%;max-width:100%}
+@media(max-width:770px){.commandGrid{grid-template-columns:1fr}.federal .brief,.federal .strategy{padding:12px}.federal .strip{gap:7px}}
