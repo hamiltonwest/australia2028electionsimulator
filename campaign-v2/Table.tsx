@@ -107,7 +107,7 @@ function Board({scenario,seat,save,record,back,error}:{scenario:Scenario,seat:Se
  </div>
  {federal&&<HouseBoard {...federal} done={done}/>}
  {error&&<p role="alert">Storage unavailable. This game is in memory only.</p>}
- {save.review&&result&&history.length>0?<Resolution turn={i} scenario={scenario} seed={save.seed} result={result} entry={history[i-1]} next={pending?'Answer the press':done?'Election night':'Next turn'} close={()=>record({...save,review:undefined})}/>:pending&&<Dispatch seat={seat} card={pending} date={dates[i-1]} respond={n=>reset(reply(save,sites,n))}/>}
+ {save.review&&result&&history.length>0?<Resolution nominee={nominee} leader={leader} turn={i} scenario={scenario} seed={save.seed} result={result} entry={history[i-1]} next={pending?'Answer the press':done?'Election night':'Next turn'} close={()=>record({...save,review:undefined})}/>:pending&&<Dispatch seat={seat} card={pending} date={dates[i-1]} respond={n=>reset(reply(save,sites,n))}/>}
  <div className="board">
  <div className="plans">
  {current&&<>
