@@ -80,7 +80,7 @@ function Board({save,record,back,error}:{save:CardSave,record:(s:CardSave)=>void
  <span className="edge"><span className="coin" aria-label={c.cost+' stamina'}>{c.cost}</span>
  <span>{c.id==='rival'?'⚑ Rival':c.tag}</span>
  {selection[k]===j&&<b>✓</b>}</span>
- <b>{c.name}</b><span className="hint">{c.text}</span>
+ <b>{k===0?(j+1)+' · ':''}{c.name}</b><span className="hint">{c.text}</span>
  {c.next!==0&&i<9&&<span className={c.next>0?'positive':'negative'}>{c.next>0?'+':''}{c.next} next turn</span>}
  </button>)}</div>)}
  <div className={'resolve'+(over?' over':'')} aria-live="polite">
@@ -98,7 +98,7 @@ function Board({save,record,back,error}:{save:CardSave,record:(s:CardSave)=>void
  <div className="hero"><img src={imageOf('Ali France')} alt=""/><div><small>ALP · Defend Dickson</small><h2>Ali France</h2>Local campaign · Fictional 2028</div></div>
  {g.log.length>0&&<div className="report"><small>Last turn</small><div>{g.log.at(-1)}</div>
  {journal.filter(m=>m.startsWith(dates[i-1]+' ·')).map(m=><div key={m}>{m}</div>)}</div>}
- <Atlas seat="Dickson" choose={()=>{locate(-1);zoom(f=>f+1)}} focus={focus} booth={booth} onPin={n=>{
+ <Atlas stops={current?.[0].map(c=>c.name)} seat="Dickson" choose={()=>{locate(-1);zoom(f=>f+1)}} focus={focus} booth={booth} onPin={n=>{
   const j=current?.[0].findIndex(c=>c.name===results('Dickson').b[n][5])??-1
   if(j>=0)choose(0,j)
   else locate(n)

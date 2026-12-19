@@ -20,3 +20,10 @@ Run python3 browser-test.py with Playwright and Chromium installed, serving the 
 
 ### Strategy checks
 Run node --experimental-strip-types balance.mjs to compare five scripted behaviours on the same 1,000 seeds. Standing orders stays in one place. Media repeatedly interviews. Field follows the rival with forums and alternating recruitment and door shifts. Old routine follows the issue bonus. Adaptive also considers commitments, banked briefings and available teams. These checks measure scripts, not human difficulty.
+
+### Dickson cards · 2.25
+Select Play Dickson · Cards. Older save slots remain under Previous campaigns. The new campaign stores committed orders, answers and redraws in campaign_v2_dickson_cards_3. Partial selections are local to the screen. A turn costs the sum of the three cards less the displayed matching discount. Stamina resets to 10 plus last turn's card modifiers only, capped to 7–15.
+
+Venue 1 is the rival's stop. Venue names come from 2025 polling places. The scenario assigns fictional traits, not demographic claims about suburbs. Press questions still come between turns. Hearings accept either forum card. The campaign lasts ten turns.
+
+Run python3 cards-browser.py 4197 against a local build on port 4197. Run node --experimental-strip-types cards-balance.mjs to compare four scripts over 1,000 shared seeds. All take the media reply and never redraw. “Immediate” picks the highest upside and ignores risk. “Adaptive” weights odds and next-turn energy. These are diagnostic comparisons, not human win rates.

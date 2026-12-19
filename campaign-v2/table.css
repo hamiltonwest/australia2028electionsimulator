@@ -43,3 +43,5 @@
 .suit button{padding:6px;font-size:13px}.edge{font-size:9px;letter-spacing:0;gap:3px}.edge b{font-size:12px}.coin{width:20px;height:20px;font-size:13px}.hint,.positive,.negative{font-size:11px}
 .resolve{padding:9px;font-size:12px;gap:6px}.intel{display:block}
 }
+.intel .venuePin{display:grid;place-items:center;border-radius:50%;background:#16364a;color:white;border:2px solid #fff7e3;font:bold 14px system-ui;box-shadow:0 1px 4px #19242b66}
+.intel .pin0{background:#ffdb85;color:#192f40;border-color:#192f40}

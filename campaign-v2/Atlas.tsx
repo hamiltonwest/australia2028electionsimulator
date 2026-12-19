@@ -4,8 +4,11 @@ import 'leaflet/dist/leaflet.css'
 import {colours,results,seats} from './data'
 
 const national=L.latLngBounds([[-44,112],[-10,154]])
-type Props={seat:string,choose:(seat:string)=>void,focus:number,booth:number,onPin:(i:number)=>void}
-export default function Atlas({seat,choose,focus,booth,onPin}:Props){
+type Props={stops?:string[],seat:string,choose:(seat:string)=>void,focus:number,booth:number,onPin:(i:number)=>void}
+export default function Atlas({seat,choose,focus,booth,onPin,stops}:Props){
+ const pin=useRef(onPin)
+ pin.current=onPin
+ const stopKey=JSON.stringify(stops)
  const el=useRef<HTMLDivElement>(null)
  const map=useRef<L.Map|null>(null)
  const areas=useRef(new Map<string,L.Polygon>())
@@ -45,23 +48,31 @@ export default function Atlas({seat,choose,focus,booth,onPin}:Props){
    const points=results(seat).b
    points.forEach(([lat,lon,votes,share,,name],index)=>{
      if(lat==null||lon==null||!votes)return
-     L.circleMarker([lat,lon],{radius:6,color:'#fff9e8',weight:2,fillColor:'#132e40',fillOpacity:1})
-       .bindTooltip(name).on('click',()=>{onPin(index);m.setView([lat,lon],Math.max(m.getZoom(),13));setPlace(name+' · '+votes.toLocaleString('en-AU')+' votes · '+(share/10).toFixed(1)+'% '+results(seat).f[0][1])}).addTo(layer)
+     const number=stops?.indexOf(name)??-1
+     if(number>=0){
+       const label=(number===0?'Rival · ':'Venue '+(number+1)+' · ')+name
+       const icon=L.divIcon({className:'venuePin pin'+number,html:String(number+1),iconSize:[26,26]})
+       L.marker([lat,lon],{icon,title:label,alt:label}).bindTooltip(label)
+        .on('click',()=>pin.current(index)).on('keydown',event=>{if(['Enter',' '].includes(event.originalEvent.key)){event.originalEvent.preventDefault();pin.current(index)}}).addTo(layer)
+       return
+     }
+     L.circleMarker([lat,lon],{radius:stops?3:6,color:'#fff9e8',weight:2,fillColor:'#132e40',fillOpacity:1})
+       .bindTooltip(name).on('click',()=>{pin.current(index);m.setView([lat,lon],Math.max(m.getZoom(),13));setPlace(name+' · '+votes.toLocaleString('en-AU')+' votes · '+(share/10).toFixed(1)+'% '+results(seat).f[0][1])}).addTo(layer)
    })
    function zoom(){if(m.getZoom()>=8)layer.addTo(m);else layer.remove();setOverview(m.getZoom()<5)}
    zoom();m.on('zoomend',zoom)
    return ()=>{m.off('zoomend',zoom);layer.remove();a.setStyle({color:'#fff8e5',weight:.9,fillOpacity:.79})}
- },[seat,status,focus])
+ },[seat,status,focus,stopKey])
  useEffect(()=>{
    const row=results(seat).b[booth]
    if(!row||status||row[0]==null||row[1]==null)return
-   map.current!.setView([row[0],row[1]],14)
+   map.current!.setView([row[0],row[1]],stops?12:14)
    setPlace(row[5]+' · '+row[2].toLocaleString('en-AU')+' votes · '+(row[3]/10).toFixed(1)+'% '+results(seat).f[0][1])
  },[booth,seat,status])
  return <div className="atlas">
  <div className="modes"><button aria-pressed={overview} onClick={home}>Australia</button><button onClick={()=>choose(seat)}>Locate {seat}</button></div>
  <div className="geo" ref={el} aria-label="Map of federal electorates"/>
- <div role="status">{status||place||(overview?'Select an electorate':'Zoom in for polling places')}</div>
+ <div role="status">{status||place||(stops&&!overview?'1 · Rival     /     2 & 3 · Other venues':overview?'Select an electorate':'Zoom in for polling places')}</div>
  <div className="legend">{Object.keys(colours).slice(0,4).map(p=><span key={p}><i style={{background:colours[p]}}/>{p}</span>)}</div>
  <p>Simulator seats · 2025 AEC booths · <a href="https://geo.abs.gov.au/arcgis/rest/services/ASGS2025/CED/MapServer/1">Adapted ABS boundaries</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Leaflet</p>
  </div>

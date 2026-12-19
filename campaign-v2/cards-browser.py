@@ -15,6 +15,12 @@ with sync_playwright() as w:
   p.reload()
   p.locator('.team .commit').click()
   assert p.locator('.morning button').is_disabled()
+  p.locator(".venuePin.pin0").wait_for()
+  assert p.locator(".venuePin").count()==3
+  p.locator(".s1 button").first.click()
+  p.locator(".venuePin.pin0").press("Enter")
+  assert p.locator("[data-card=rival]").get_attribute("aria-pressed")=="true"
+  assert p.locator(".s1 button").first.get_attribute("aria-pressed")=="true"
   for i in range(10):
    p.locator('.bank').wait_for()
    assert p.locator('[data-card]').count()==9 and p.locator('[data-card=rival]').count()==1
