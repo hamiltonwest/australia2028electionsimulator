@@ -201,15 +201,20 @@ At 320 px keep the portrait, score, three resources and Decisions. The date move
 
 ### Visual directions · To choose
 
-Three looks are drafted on the T1 layout, each as a desktop board, a phone board and a sheet of card states and rarity. The layout, words and sizes match, so the choice is about style alone.
+Boards for each look are on the [visual directions canvas](https://claude.ai/artifact/D7Y4iJHdFrGVMwEqsD5fdZ) (private to the owner until shared). Each has a desktop board, a phone board and a sheet of card states and rarity on the T1 layout.
 
-| Direction | Idea | Best at | Watch for |
-| --- | --- | --- | --- |
-| A. Ballot paper | Ballot green, black rules and numbered boxes. Stamina sits in a ballot box. | Clearest numbers and strongest contrast | Can feel plain without good card art |
-| B. Tally room | Dark election-night board with flip-style numerals. Played cards turn white. | Atmosphere, and it carries into election night | Dark maps need the party labels. Less comfortable in sunlight. |
-| C. Road trip | Brown Australian tourist signs, route shields and yellow warnings | Most character, and it suits travel between seats | Double outlines use a little card space |
+| Direction | Status | Idea | Best at | Watch for |
+| --- | --- | --- | --- | --- |
+| A. Ballot paper | Saved | Ballot green, black rules and numbered boxes. Stamina sits in a ballot box. | Clearest numbers and strongest contrast | Can feel plain without good card art |
+| D. Trading cards | New | Reuses the classic card stock, foil frames, Fraunces type and photo library for campaign draws | Rarity is already familiar, and the art exists | Photos are small on the desktop board. Each needs a licence check and visible credit. |
+| E. Card table | New | Chunky cards on a table, a colour per row, the rival's plan shown on the map and the turn's reach added up in the plan bar | Quickest to read at a glance, and it shows why a hand scored well | Needs about 25 original illustrations across the full card list |
+| B. Tally room, C. Road trip | Earlier options | Election-night board, tourist road signs | Kept for reference | Not preferred so far |
 
-**Rules for all three.** Red and blue mean parties and appear only on the map, portrait border and party names. This replaces the green, red and blue row colours with icons and labels. Every state has a word as well as a colour. Rarity uses a shape, a word, a border and a larger crowd in the picture, and stays quieter than selection. Text contrast is at least 4.5 to 1. No textures sit behind numbers.
+**Foil tiers in D.** Common is plain stock, Uncommon is the existing Silver foil, Rare is Gold and Legendary is Holo. Bronze and Vault stay with politician cards, so a campaign draw is never mistaken for a collected card. The holo effect should hold still under reduced motion.
+
+**What D and E change.** The map gives up about 75 px at 1280 so the cards can carry a picture. E's score line adds up every source of reach already shown in the dispatch.
+
+**Rules for every direction.** Red and blue mean parties and appear only on the map, portrait border and party names. This replaces the green, red and blue row colours with icons and labels. Every state has a word as well as a colour. Rarity uses a shape, a word, a border and a larger crowd in the picture, and stays quieter than selection. Text contrast is at least 4.5 to 1. No textures sit behind numbers.
 
 ## 3. Balance evidence at Phase D
 
