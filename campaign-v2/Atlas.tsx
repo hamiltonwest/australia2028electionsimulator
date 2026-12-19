@@ -6,8 +6,8 @@ import 'leaflet/dist/leaflet.css'
 import {colours,results,seats} from './data'
 
 const national=L.latLngBounds([[-44,112],[-10,154]])
-type Props={sites?:string[],origin?:string,selected?:string,prior?:House,targeting?:boolean,projection?:House,final?:boolean,stops?:string[],seat:string,choose:(seat:string)=>void,focus:number,booth:number,onPin:(i:number)=>void}
-export default function Atlas({sites,origin,selected,prior,targeting,projection,final,seat,choose,focus,booth,onPin,stops}:Props){
+type Props={spread?:string,sites?:string[],origin?:string,selected?:string,prior?:House,targeting?:boolean,projection?:House,final?:boolean,stops?:string[],seat:string,choose:(seat:string)=>void,focus:number,booth:number,onPin:(i:number)=>void}
+export default function Atlas({spread,sites,origin,selected,prior,targeting,projection,final,seat,choose,focus,booth,onPin,stops}:Props){
  const callback=useRef(choose)
  callback.current=choose
  const current=useRef(projection)
@@ -67,14 +67,41 @@ export default function Atlas({sites,origin,selected,prior,targeting,projection,
   const centre=(name:string)=>areas.current.get(name)!.getCenter()
   const from=origin&&centre(origin)
   if(from&&selected)L.polyline([from,centre(selected)],{weight:3,dashArray:'6 6',color:'#142939',interactive:false}).addTo(group)
-  sites.forEach((name,i)=>{
-   const label='Venue '+(i+1)+' · '+name
-   const icon=L.divIcon({className:'tourPin'+(name===selected?' pickedStop':''),html:String(i+1),iconSize:[26,26]})
-   L.marker(centre(name),{icon,title:label,alt:label,zIndexOffset:300}).bindTooltip(label)
-    .on('click',()=>callback.current(name)).addTo(group)
-  })
-  return ()=>{group.remove()}
- },[status,siteKey,origin,selected])
+  const m=map.current!
+  if(selected&&spread){
+   L.polyline([centre(selected),centre(spread)],{weight:4,color:'#f3a823',interactive:false}).addTo(group)
+   L.circleMarker(centre(spread),{radius:17,color:'#ffcf4b',weight:4,fillOpacity:.15,interactive:false,className:'blitzTarget'}).addTo(group)
+  }
+  const pins=L.layerGroup().addTo(group)
+  function drawPins(){
+   pins.clearLayers()
+   const remaining=new Set(sites)
+   for(const first of remaining){
+    const nearby=[...remaining].filter(name=>m.latLngToLayerPoint(centre(first)).distanceTo(m.latLngToLayerPoint(centre(name)))<32)
+    nearby.forEach(n=>remaining.delete(n))
+    const grouped=nearby.length>1
+    const bounds=L.latLngBounds(nearby.map(centre))
+    const label=grouped?'Zoom to '+nearby.join(', '):'Venue '+(sites!.indexOf(first)+1)+' · '+first
+    const picked=selected&&nearby.includes(selected)
+    const icon=L.divIcon({className:'tourPin'+(picked?' pickedStop':'')+(grouped?' tourCluster':''),
+     html:grouped?String(nearby.length)+'×':String(sites!.indexOf(first)+1),iconSize:grouped?[34,34]:[26,26]})
+    function inspect(){
+     if(grouped)m.fitBounds(bounds,{padding:[35,35],maxZoom:14,animate:false})
+     else callback.current(first)
+    }
+    L.marker(bounds.getCenter(),{icon,title:label,alt:label,zIndexOffset:300}).bindTooltip(label)
+     .on('click',inspect).on('keydown',event=>{if(event.originalEvent.key===' '){event.originalEvent.preventDefault();inspect()}}).addTo(pins)
+   }
+  }
+  drawPins()
+  m.on('zoomend',drawPins)
+  return ()=>{m.off('zoomend',drawPins);group.remove()}
+ },[status,siteKey,origin,selected,spread])
+ useEffect(()=>{
+  if(!spread||!selected||status)return
+  const points=[spread,selected].map(n=>areas.current.get(n)!.getCenter())
+  map.current?.fitBounds(L.latLngBounds(points),{padding:[35,35],maxZoom:12,animate:false})
+ },[spread,selected,status])
  useEffect(()=>{
    if(status)return
    const m=map.current!, a=areas.current.get(seat)!

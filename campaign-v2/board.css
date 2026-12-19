@@ -121,3 +121,4 @@
 .liveBoard .house:has(>details[open])>.wire{display:block}
 .liveBoard .suit [data-card][data-combo]{box-shadow:inset 0 0 0 2px #ffda84}
 .liveBoard .suit [data-combo] .coin{outline:2px solid white}
+.liveBoard .tourPin.tourCluster{background:#173849;color:white;border:2px solid #fff;font-size:13px;box-shadow:0 0 0 2px #173849}

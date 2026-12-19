@@ -138,8 +138,9 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
  {!matches.includes(row)&&<option disabled value="">{matches.length?'Choose a seat':'No seats found'}</option>}
  {matches.map(x=><option key={x.name} value={x.name}>{x.name} · {x.state} · {x.winner} +{x.margin.toFixed(2)}</option>)}</select>
  </div>
- <Atlas targeting sites={stops.map(c=>c.name)} origin={tour.origin} selected={venue} prior={polls[orders.length-1]} seat={seat} projection={result} focus={focus} choose={inspect} booth={-1} onPin={()=>{}}/>
+ <Atlas targeting spread={spread} sites={stops.map(c=>c.name)} origin={tour.origin} selected={venue} prior={polls[orders.length-1]} seat={seat} projection={result} focus={focus} choose={inspect} booth={-1} onPin={()=>{}}/>
  <div className="inspection">
+ {spread&&<b>Blitz · {spread}</b>}
  <div><b>{seat} · {row.region} · {row.winner} +{row.margin.toFixed(2)} vs {row.runner}</b>
  <div>{replace?'Replaces '+replace.name:'Venue '+(assigned+1)} · {result.rows.find(x=>x.name===tour.origin)?.state===row.state?'Same state':'Travel +1 unless drivers'}{desk.recent.includes(seat)?' · Repeat visit':''}</div></div>
  <button disabled={venue===seat} onClick={()=>choose(seat)}>{venue===seat?'Playing':release?'Release pin & use':'Use this stop'}</button>

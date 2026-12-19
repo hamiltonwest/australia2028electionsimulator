@@ -23,6 +23,7 @@ with sync_playwright() as w:
   drawer.locator('select').select_option(target)
   drawer.locator('section').last.locator('button').click()
   assert target in p.locator('.resolve').inner_text()
+  p.locator(".blitzTarget").first.wait_for(state="attached")
   p.locator('.resolve > button').first.click()
   assert target in p.locator('dialog.bulletin[open]').inner_text()
   p.reload()
