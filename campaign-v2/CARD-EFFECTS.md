@@ -30,7 +30,7 @@ Use the **opening** values to determine today's conditions. Apply changes once a
 | Candidate Support / Public Confidence 0–1 | An unprepared media appearance adds 8 percentage points to backfire risk. A media crew cancels this penalty. | A repeat visit to the same seat adds 8 risk points. A listening session avoids this penalty. |
 | Candidate Support / Public Confidence 5–6 | Spend 2 Candidate Support to secure a community host. Turn a fresh diary slot into a listening session. | Spend 2 Confidence to convene a public hearing. Replace a fresh diary slot with a forum for the selected seat. |
 
-Steady uses today's base rules. High values create an optional decision and fall after use. Each option appears only when useful. No universal extra vote multiplier. One intervention per turn across both tracks. Preview and undo are free. Confirm at End turn. Protect carried and pinned slots. Disable an intervention when it duplicates a card or offers no benefit.
+Steady uses today's base rules. High values create an optional decision and fall after use. Each option appears only when useful. No universal extra vote multiplier. Share one action per turn across both tracks and the [Decisions tab](DECISIONS.md). Preview and undo are free. Confirm at End turn. Protect carried and pinned slots. Disable an intervention when it duplicates a card or offers no benefit.
 
 Prototype the **low-band conditions and ordinary card changes first**. Add high-band interventions once players understand the two tracks. Do not ship permanent low-band penalties without the recovery paths below.
 
