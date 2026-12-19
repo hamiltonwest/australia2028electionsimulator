@@ -33,12 +33,38 @@ const venues=[
  card('hq','',0,2,'Headquarters · no public exposure','rest',0),
  card('studio','',2,0,'Local studio · media bonus','media',7)
 ]
+const extraDiary=[
+ card('commute','Station greetings',2,-1,'Catch the early train crowd.','local',13),
+ card('callin','Talkback calls',4,0,'Take questions live on air.','media',19),
+ card('night','Late debate',5,-2,'Go head to head on TV.','media',27),
+ card('letters','Reply to residents',1,1,'A quiet hour on local mail.','local',4),
+ card('photo','Photo opportunity',2,0,'Get into the local paper.','media',11)
+]
+const extraCrews=[
+ card('union','Union organisers',4,-1,'Bring in a field team.','local',20),
+ card('camera','Camera operator',2,0,'Film a campaign clip.','media',8),
+ card('drivers','Volunteer drivers',1,1,'Share the driving.','local',3),
+ card('digital','Digital team',3,-1,'Push out clips overnight.','media',14),
+ card('mentors','Branch mentors',2,0,'Coach first-time callers.','local',9)
+]
+const extraVenues=[
+ card('platform','',2,0,'Station · pairs with greetings','local',8),
+ card('hall','',3,0,'Town hall · pairs with forums','local',12),
+ card('tv','',4,0,'TV studio · pairs with debates','media',16),
+ card('road','',3,-1,'Road trip · cover more ground','local',16),
+ card('office','',1,1,'Office · pairs with letters','local',2)
+]
 export type Hand=[Card[],Card[],Card[]]
 export type Pick3=[Card,Card,Card]
 export const isForum=(c:Card)=>c.id==='forum'||c.id==='listen'
 export const nextStamina=(cards:Card[])=>Math.max(7,Math.min(15,10+cards.reduce((n,c)=>n+c.next,0)))
 export function combo([v,d,c]:Pick3){
  if(v.id==='rival'&&d.id==='forum'&&c.id==='volunteers')return {name:'Taking the fight to them',boost:12,discount:0}
+ if(v.id==='platform'&&d.id==='commute')return {name:'Morning rush',boost:9,discount:1}
+ if(v.id==='hall'&&isForum(d))return {name:'Packed hall',boost:9,discount:1}
+ if(v.id==='tv'&&d.id==='night')return {name:'National audience',boost:11,discount:1}
+ if(v.id==='office'&&d.id==='letters')return {name:'Inbox cleared',boost:10,discount:1}
+ if(d.id==='photo'&&c.id==='camera')return {name:'Front page',boost:10,discount:1}
  if(v.tag==='media'&&d.tag==='media'&&c.tag==='media')return {name:'Prime time',boost:10,discount:1}
  if(v.tag==='local'&&d.tag==='local'&&c.tag==='local')return {name:'Retail politics',boost:8,discount:1}
  if(d.tag===c.tag&&d.tag!=='rest')return {name:d.tag==='media'?'On message':'Ground game',boost:5,discount:0}
@@ -49,16 +75,20 @@ export function combinations([v,d,c]:Hand){
  return v.flatMap(a=>d.flatMap(b=>c.map(x=>[a,b,x] as Pick3)))
 }
 export function deal(seed:number,turn:number,locations:readonly string[],rival:string,stamina:number,previous:Card[]=[],due=false,redraw=0,length=10):Hand{
+ const extended=length===20
+ const locationsPool=extended?venues.concat(extraVenues):venues
+ const diaryPool=extended?diary.concat(extraDiary):diary
+ const crewPool=extended?crews.concat(extraCrews):crews
  const final=turn===length-1
  const available=(c:Card)=>!(final&&c.next>0)&&!(c.next!==0&&previous.some(last=>last.id===c.id))
  const names=shuffled(seed,'sites'+turn+'-'+redraw,locations.filter(n=>n!==rival))
  const contest=card('rival',rival,4,0,'Rival here · disrupt or backfire','contest',18)
  for(let attempt=0;attempt<32;attempt++){
   const draw=(pool:Card[],tag:string)=>shuffled(seed,[turn,redraw,tag,attempt].join('/'),pool.filter(available))
-  const sites=draw(venues,'venue').slice(0,2).map((c,i)=>({...c,name:names[i]}))
-  const acts=draw(diary,'diary').slice(0,3)
+  const sites=draw(locationsPool,'venue').slice(0,2).map((c,i)=>({...c,name:names[i]}))
+  const acts=draw(diaryPool,'diary').slice(0,3)
   if(due&&!acts.some(isForum))acts[2]=diary[0]
-  const h:Hand=[[contest,...sites],acts,draw(crews,'crew').slice(0,3)]
+  const h:Hand=[[contest,...sites],acts,draw(crewPool,'crew').slice(0,3)]
   const valid=combinations(h).filter(p=>cost(p)<=stamina)
   if(valid.length>=3&&(!due||valid.some(p=>isForum(p[1]))))return h
  }

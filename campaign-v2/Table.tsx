@@ -51,7 +51,8 @@ function Board({save,record,back,error}:{save:CardSave,record:(s:CardSave)=>void
  const picked=selection.map((x,k)=>current?.[k][x]).filter(Boolean) as Card[]
  const all=picked.length===3?picked as Pick3:null
  const a=all?assess(g,all,previous):null
- const spent=a?.cost??picked.reduce((s,c)=>s+c.cost,0)
+ const price=(c:Card)=>c.cost-Number(leader==='anthony_albanese'&&c.id==='volunteers')
+ const spent=a?.cost??picked.reduce((s,c)=>s+price(c),0)
  const over=spent>stamina
  const trace:{ex:number,t:number[]}[]=[]
  const [alp,lnp]=window.ENGINE.count(primary(g),1,1,d,{coaON:d.coaON,dLG:0,dCoa:0},false,8,trace).t
@@ -84,15 +85,17 @@ function Board({save,record,back,error}:{save:CardSave,record:(s:CardSave)=>void
  <b>{last?'Final turn':'Next turn '+(a?a.next:'—')}</b></div>
  <div className="morning"><h2>{briefing(g).headline}</h2>
  <button disabled={save.redraw||!g.power} onClick={()=>reset({...save,redraw:true})}>{save.redraw?'Redrawn':'Redraw · 1 power'}</button></div>
+ {leader&&current&&<small>Issue bonus · +9 reach for a {briefing(g).issue?'media':'local'} diary card</small>}
  {rival&&<div className="rivalNotice"><b>{rival.counter?'Rival counters your last two plays':'Rival'} · {rival.name}</b> {rival.hint}</div>}
  {promise&&<div className="due">{promise} · {all?(isForum(all[1])?'Hearing kept +0.09':'Promise broken −0.28'):'Choose a forum or listening session this turn.'}</div>}
  {current.map((row,k)=><div key={k} className={'suit s'+k}>
  <div className="suitname"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d={marks[k]}/></svg><small>{['Venue','Diary','Crew'][k]}</small></div>
  {row.map((c,j)=><button key={c.id} data-card={c.id} aria-pressed={selection[k]===j} onClick={()=>choose(k,j)}>
- <span className="edge"><span className="coin" aria-label={c.cost+' stamina'}>{c.cost}</span>
+ <span className="edge"><span className="coin" aria-label={price(c)+' stamina'}>{price(c)}</span>
  <span>{c.id==='rival'?'⚑ Rival':c.tag}</span>
  {selection[k]===j&&<b>✓</b>}</span>
  <b>{k===0?(j+1)+' · ':''}{c.name}</b><span className="hint">{c.text}</span>
+ <strong className="reach">{c.reach} reach{price(c)<c.cost?' · −1 cost':''}</strong>
  {c.next!==0&&!last&&<span className={c.next>0?'positive':'negative'}>{c.next>0?'+':''}{c.next} next turn</span>}
  </button>)}</div>)}
  <div className={'resolve'+(over?' over':'')} aria-live="polite">
@@ -121,6 +124,7 @@ function Board({save,record,back,error}:{save:CardSave,record:(s:CardSave)=>void
  <details><summary>Rules & combinations</summary><p>Win over 50% after preferences. Stamina resets to 10 plus last turn’s effects, capped at 7–15. Redraw the whole hand once per turn for 1 political power. Some press replies earn more power.</p>
  {leader&&<p>Two local or two media diary cards in a row give the rival a 70% chance to target that approach next turn. Redrawing keeps their tactic. Reach affects the swing before risk and early voting.</p>}
  <p>Match local or media tags across diary and crew for a boost. Three matching local or media cards also save 1 stamina. Rival + forum + volunteers gives the strongest boost. Contests and media can backfire. Media crews reduce risk.</p>
+ {leader&&<p>Special pairs replace the usual combo. Try station + greetings, town hall + hearing, TV studio + late debate, office + letters or photo opportunity + camera operator. Each saves 1 stamina and adds 9–11 reach.</p>}
  <p>Repeating a diary card loses impact. Cards that change stamina sit out the next turn. Early voting cuts the final {leader?4:2} swings by 40%. Map locations use AEC booth names. Campaign settings and effects are fictional.</p></details>
  <details><summary>Journal · Seed {save.seed}</summary>{g.log.map((m,n)=><div key={n}><p>{m}</p>{journal.filter(j=>j.startsWith(dates[n]+' ·')).map(j=><p key={j}>{j}</p>)}</div>)}</details>
  </div></div></div>

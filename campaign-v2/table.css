@@ -67,3 +67,4 @@
 @media(max-width:760px){.leaders{grid-template-columns:1fr;max-width:415px}.leaderChoice{height:auto}.leadPick{padding:0 12px}}
 .rivalNotice{border-left:4px solid #365879;background:#e5edf4;color:#213d5b;padding:8px 11px;font-size:13px;line-height:1.45}
 .rivalNotice b{margin-right:6px}
+.reach{font-size:12px;margin-top:auto}.rivalNotice{margin-top:5px}

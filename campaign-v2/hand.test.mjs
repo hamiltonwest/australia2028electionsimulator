@@ -120,3 +120,19 @@ test('rival responds to repeated strategies and holds its tactic on redraw',()=>
  assert.deepEqual([0,1,2,3].map(n=>impact(n,plan)),[3,-8,9,-8])
  assert.equal(impact(2,[{id:'rival'},{tag:'rest'}]),-5)
 })
+import {combo} from './hand.ts'
+test('expanded hands cover all 39 cards and special pairs replace normal combinations',()=>{
+ const seen=new Set()
+ for(let seed=0;seed<500;seed++){
+  const hand=deal(seed,seed%20,sites,sites[0],7,[],false,0,20)
+  for(const c of hand.flat())seen.add(c.id)
+  assert.ok(combinations(hand).filter(p=>cost(p)<=7).length>=3)
+  if(seed%20===19)assert.ok(hand.flat().every(c=>c.next<=0))
+ }
+ assert.equal(seen.size,39)
+ for(const [v,d,c] of [['platform','commute'],['hall','listen'],['tv','night'],['office','letters'],['home','photo','camera']]){
+  const pair=combo([v,d,c].map(id=>({id,tag:'local'})))
+  assert.ok(pair.boost>8)
+  assert.equal(pair.discount,1)
+ }
+})

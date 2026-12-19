@@ -1,7 +1,7 @@
 import {leaders,type Leader} from './calendar'
 import {effects} from './cardRun'
 
-export const slot=(id?:Leader)=>'campaign_v2_dickson_cards_3'+(id?'_'+id:'')
+export const slot=(id?:Leader)=>'campaign_v2_dickson_cards_3'+(id?'_4_'+id:'')
 function status(id?:Leader){
  try{
   const data=localStorage.getItem(slot(id))
