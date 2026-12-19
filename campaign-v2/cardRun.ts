@@ -1,3 +1,4 @@
+import {previewEffects,type EffectReport} from './campaignEffects.ts'
 import {attributes} from './attributes.ts'
 import {adaptedTraits,style} from './vault.ts'
 import {localEffect,nominees,type Nominee} from './nominees.ts'
@@ -8,7 +9,7 @@ import {afterTurn,type Decision} from './events.ts'
 import {calendar,leaders,type Leader} from './calendar.ts'
 
 type Order={keep?:Keep,ids:string[],redraw:boolean,reply?:Decision}
-export type CardSave={version:3,review?:'turn'|'press',nominee?:Nominee,leader?:Leader,revision?:1,seed:number,orders:Order[],redraw:boolean}
+export type CardSave={experiment?:true,version:3,review?:'turn'|'press',nominee?:Nominee,leader?:Leader,revision?:1,seed:number,orders:Order[],redraw:boolean}
 export function begin(seed:number,leader?:Leader,nominee?:Nominee):CardSave{return {version:3,nominee,leader,revision:1,seed,orders:[],redraw:false}}
 export function assess(g:Run&{rivalPressure?:number,nominee?:Nominee,revision?:1,leader?:Leader},cards:Pick3,previous:Card[]){
  const [v,d,c]=cards
@@ -34,6 +35,7 @@ export function assess(g:Run&{rivalPressure?:number,nominee?:Nominee,revision?:1
  return {tacticName:opponent?.name,adjustment,power,pressure,rivalPressure,nextPressure,riskCost,early,local,reaction,trait,pair,odds,covered,matched,repeat,cost:cost(cards)-trait.discount,next:nextStamina(cards),swing}
 }
 export type TurnResult={
+ effects?:EffectReport,
  cards:Pick3,assessment:Omit<ReturnType<typeof assess>,'swing'>,success:boolean,delta:number,
  start:number,finish:number,stamina:number,date:string,commitment:string,response?:ReturnType<typeof afterTurn>['response']
 }
@@ -84,7 +86,9 @@ export function play(save:CardSave,sites:readonly string[]){
   const outcome=afterTurn(g,plan,promise,journal,dates)
   promise=outcome.promise
   pending=outcome.pending
-  history.push({cards,assessment,success,delta,start,finish:g.shift-(outcome.response?.effect??0),response:outcome.response,stamina,date:dates[i],commitment})
+  const effects=save.experiment?previewEffects(g.tracks,cards,previous)[success?'success':'backfire']:undefined
+  if(effects)g.tracks=effects.after
+  history.push({effects,cards,assessment,success,delta,start,finish:g.shift-(outcome.response?.effect??0),response:outcome.response,stamina,date:dates[i],commitment})
   previous=cards
   stamina=a.next
  }

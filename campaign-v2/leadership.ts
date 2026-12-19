@@ -1,3 +1,4 @@
+import {previewEffects,type EffectReport} from './campaignEffects.ts'
 import {attributes} from './attributes.ts'
 import {drawTour,readTour,type TourPlay,type Trip} from './tour.ts'
 import type {Carry,Card} from './hand.ts'
@@ -20,7 +21,7 @@ export const actions=[
  {mode:'Ad blitz',cost:4,risk:30,gain:46,loss:25}
 ]
 export type Order={seat:string,action:number,play?:TourPlay}
-export type Leadership={seed:number,party:Party,scenario:Scenario,orders:Order[],review?:boolean}
+export type Leadership={experiment?:true,seed:number,party:Party,scenario:Scenario,orders:Order[],review?:boolean}
 export const funds=(desk:Desk)=>Math.min(8,desk.funds+2)
 export function terms(party:Party,desk:Desk,turn:number,{seat,action}:Order,trip?:Trip){
  const option=actions[action]
@@ -60,6 +61,8 @@ export function leadership(save:Leadership,data:Prepared,count:Counter){
  const polls=[forecast()],reports=[]
  let desk=openingDesk(),opponent=openingDesk()
  let previous:Card[]=[],carry:Carry=[]
+ let tracks=attributes('national')
+ const effects:EffectReport[]=[]
  const trips:(Trip|undefined)[]=[]
  const other=party==='ALP'?'COA':'ALP'
  for(const [i,order] of orders.entries()){
@@ -72,10 +75,18 @@ export function leadership(save:Leadership,data:Prepared,count:Counter){
    trip=resolved.trip
    if(trip.cards[0].name!==order.seat||trip.action!==order.action)throw Error('Invalid itinerary')
    carry=resolved.carry
-   previous=trip.cards
+
   }else if(previous.length)throw Error('Missing cards')
   trips.push(trip)
   const player=visit(save,turn,desk,poll,order,trip)
+  if(trip){
+   if(save.experiment){
+    const report=previewEffects(tracks,trip.cards,previous)[player.backfire?'backfire':'success']
+    effects[i]=report
+    tracks=report.after
+   }
+   previous=trip.cards
+  }
   desk=player.next
   opponent=ai.next
   const {title,focus}=agenda[i]
@@ -85,5 +96,5 @@ export function leadership(save:Leadership,data:Prepared,count:Counter){
  const result=polls[orders.length]
  const rival=orders.length<20?plan(seed,orders.length+1,other,opponent,result.rows,result.majority):null
  const tour=rival?drawTour(seed,orders.length,result,party,rival.seat,previous,carry):null
- return {tracks:attributes('national'),result,polls,reports,desk,rival,tour,trips,issue:agenda[orders.length]}
+ return {tracks,effects,result,polls,reports,desk,rival,tour,trips,issue:agenda[orders.length]}
 }

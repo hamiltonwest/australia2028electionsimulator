@@ -70,3 +70,18 @@ test('dispatch credits only the applicable leader effects and exact repeat penal
   })
  }
 })
+test('national card effects replay once without altering the House count',()=>{
+ for(const party of ['ALP','COA']){
+  const save={seed:7,party,scenario:'tight',orders:[]}
+  for(let i=0;i<3;i++){
+   const {tour,result,desk}=play(save)
+   const cards=combinations(tour.hand).find(p=>itinerary(tour,result,desk,p).spent<=tour.stamina)
+   save.orders.push({seat:cards[0].name,action:itinerary(tour,result,desk,cards).action,play:{ids:cards.map(c=>c.id)}})
+  }
+  const trial={...save,experiment:true},b=play(trial)
+  assert.deepEqual(b.result,play(save).result)
+  assert.deepEqual(b.effects[1].before,b.effects[0].after)
+  assert.deepEqual(b.tracks,b.effects[2].after)
+  assert.deepEqual(play(JSON.parse(JSON.stringify(trial))).effects,b.effects)
+ }
+})
