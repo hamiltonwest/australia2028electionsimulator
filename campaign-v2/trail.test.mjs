@@ -30,3 +30,28 @@ test('fatigue, crew limits and rival response',()=>{
  const reroute=advance(a,{...p,venue:location,action:0})
  assert.notEqual(briefing(reroute).target,location)
 })
+import {fresh,replay,answer} from './events.ts'
+test('all six prompts are reachable, pending answers persist and have exactly one effect',()=>{
+ const seen=new Set()
+ for(let seed=0;seed<120;seed++){
+  let save=fresh(seed)
+  const venues=['Warner']
+  for(let i=0;i<10;i++){
+   const p={action:2,team:1,venue:'Warner'}
+   save.orders.push(p)
+   const run=replay(save,venues)
+   if(!run.pending)continue
+   seen.add(run.pending.id)
+   assert.deepEqual(replay(JSON.parse(JSON.stringify(save)),venues),run)
+   assert.throws(()=>replay({...save,orders:[...save.orders,p]},venues))
+   const next=answer(save,venues,2)
+   assert.equal(replay(next,venues).g.power,run.g.power+2)
+   assert.throws(()=>answer(next,venues,2))
+   save=answer(save,venues,0)
+  }
+  const result=replay(save,venues)
+  assert.ok(result.journal.length===6||result.journal.length===8)
+  assert.equal(result.promise,'')
+ }
+ assert.equal(seen.size,6)
+})
