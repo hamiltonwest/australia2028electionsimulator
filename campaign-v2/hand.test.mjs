@@ -97,3 +97,26 @@ test('leader bonuses and liabilities are applied independently',()=>{
  assert.equal(leaderEffect('tanya_plibersek',set,false).reach,1)
  assert.equal(leaderEffect(undefined,set,true).note,'')
 })
+import {tactic,impact} from './rival.ts'
+test('rival responds to repeated strategies and holds its tactic on redraw',()=>{
+ const g=play(begin(19,'jim_chalmers'),sites).g
+ const all=new Set()
+ let counters=0
+ for(let seed=0;seed<100;seed++){
+  const state={...g,seed,orders:[{},{}],diaryTags:['media','media']}
+  const t=tactic(state)
+  assert.deepEqual(tactic({...state,redraw:true}),t)
+  if(t.counter){
+   counters++
+   assert.equal(t.index,0)
+   assert.equal(tactic({...state,diaryTags:['local','local']}).index,1)
+  }
+  all.add(t.index)
+  assert.ok(!tactic({...state,diaryTags:['local','media']}).counter)
+ }
+ assert.ok(counters>50&&counters<90)
+ assert.equal(all.size,4)
+ const plan=[{id:'rival'},{tag:'local'}]
+ assert.deepEqual([0,1,2,3].map(n=>impact(n,plan)),[3,-8,9,-8])
+ assert.equal(impact(2,[{id:'rival'},{tag:'rest'}]),-5)
+})

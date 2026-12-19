@@ -1,3 +1,4 @@
+import {tactic,impact} from './rival.ts'
 import {combo,cost,deal,isForum,nextStamina,type Pick3,type Card} from './hand.ts'
 import {initial,briefing,pts,roll,type Run} from './trail.ts'
 import {afterTurn,type Decision} from './events.ts'
@@ -16,19 +17,22 @@ export function assess(g:Run&{revision?:1,leader?:Leader},cards:Pick3,previous:C
  const risk=(v.tag==='contest'?29:0)+(d.tag==='media'?21:0)
  const trait=leaderEffect(g.leader,cards,repeat)
  const odds=risk?Math.min(95,100-risk+trait.odds+(c.tag==='media'?15:0)):100
- const power=trait.reach+v.reach+d.reach+c.reach+pair.boost+(matched?9:0)-(repeat?9:0)
+ const opponent=g.leader?tactic(g):null
+ const adjustment=opponent?impact(opponent.index,cards):0
+ const reaction=opponent?opponent.name+' '+(adjustment>=0?'+':'')+adjustment+' reach':''
+ const power=adjustment+trait.reach+v.reach+d.reach+c.reach+pair.boost+(matched?9:0)-(repeat?9:0)
  const riskCost=g.revision?46:31
  const pressure=(covered?32:40)+(g.revision?2:0)
  const early=g.orders.length>=(g.leader?16:8)
  const swing=(success:boolean)=>Math.round((power-pressure-(success?0:riskCost))*(early?.6:1)*(g.leader?.6:1))
- return {trait,pair,odds,covered,matched,repeat,cost:cost(cards)-trait.discount,next:nextStamina(cards),swing}
+ return {reaction,trait,pair,odds,covered,matched,repeat,cost:cost(cards)-trait.discount,next:nextStamina(cards),swing}
 }
 export function play(save:CardSave,sites:readonly string[]){
  const {seed,orders}=save
  if(save.leader!==undefined&&!Object.hasOwn(leaders,save.leader))throw Error('Unknown leader')
  const dates=calendar(save)
  if((save.revision!==undefined&&save.revision!==1)||save.version!==3||!Number.isInteger(seed)||seed<0||seed>4294967295||!Array.isArray(orders)||orders.length>dates.length||typeof save.redraw!=='boolean')throw Error('Invalid save')
- const g={...initial(seed),leader:save.leader,revision:save.revision},journal:string[]=[]
+ const g={...initial(seed),diaryTags:[] as string[],leader:save.leader,revision:save.revision},journal:string[]=[]
  let promise='',pending:ReturnType<typeof afterTurn>['pending']
  let previous:Card[]=[],stamina=10
  function hand(redraw:boolean){
@@ -53,9 +57,10 @@ export function play(save:CardSave,sites:readonly string[]){
   const delta=a.swing(success)
   const plan={venue:v.name,action:isForum(d)?0:d.tag==='media'?1:2,team:c.tag==='local'?0:1,reply:order.reply}
   g.targets.push(briefing(g).target)
+  g.diaryTags.push(d.tag)
   g.orders.push(plan)
   g.shift+=delta
-  g.log.push([dates[i],v.name,d.name,c.name,a.pair.name,a.trait.note,a.covered?'Rival contested':'Rival unopposed',
+  g.log.push([dates[i],v.name,d.name,c.name,a.pair.name,a.trait.note,a.reaction,a.covered?'Rival contested':'Rival unopposed',
    a.odds<100?(success?'Risk paid off':'Backfire'):'',pts(delta)+' pts',a.cost+'/'+stamina+' stamina'].filter(Boolean).join(' · '))
   ;({promise,pending}=afterTurn(g,plan,promise,journal,dates))
   previous=cards

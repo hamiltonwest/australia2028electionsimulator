@@ -20,6 +20,7 @@ with sync_playwright() as w:
    p.locator('.bank').wait_for()
    assert 'Turn '+str(turn+1)+'/20' in p.locator('.strip').inner_text()
    assert p.locator('[data-card]').count()==9
+   assert p.locator(".rivalNotice").is_visible()
    p.evaluate("""()=>{for(let row of document.querySelectorAll('.suit'))[...row.querySelectorAll('button')].sort((a,b)=>Number(a.querySelector('.coin').textContent)-Number(b.querySelector('.coin').textContent))[0].click()}""")
    assert not p.locator('.resolve button').is_disabled()
    p.locator('.resolve button').evaluate('e=>e.click()')

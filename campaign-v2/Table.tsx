@@ -1,3 +1,4 @@
+import {tactic} from './rival'
 import {useState,useEffect} from 'react'
 import {leaders,calendar,type Leader} from './calendar'
 import {Leaders,slot} from './Leaders'
@@ -46,6 +47,7 @@ function Board({save,record,back,error}:{save:CardSave,record:(s:CardSave)=>void
  const {g,previous,current,stamina,promise,journal,pending}=play(save,sites)
  const dates=calendar(save),leader=save.leader
  const i=g.orders.length,done=i===dates.length,last=i===dates.length-1
+ const rival=leader&&current?tactic(g):null
  const picked=selection.map((x,k)=>current?.[k][x]).filter(Boolean) as Card[]
  const all=picked.length===3?picked as Pick3:null
  const a=all?assess(g,all,previous):null
@@ -62,7 +64,7 @@ function Board({save,record,back,error}:{save:CardSave,record:(s:CardSave)=>void
   select([-1,-1,-1]);locate(-1);zoom(f=>f+1);record(s)
  }
  const summary=!a?'Choose one card from each row':over?'Over budget by '+(spent-stamina):[
-  a.trait.note,a.pair.name||'Mixed plan',a.pair.discount?'−1 cost':'',a.matched?'Issue bonus':'',a.repeat?'Repeat penalty':'',
+  a.reaction,a.trait.note,a.pair.name||'Mixed plan',a.pair.discount?'−1 cost':'',a.matched?'Issue bonus':'',a.repeat?'Repeat penalty':'',
   a.covered?'Rival contested':'Rival unopposed'
  ].filter(Boolean).join(' · ')
  return <div className="tabletop">
@@ -82,6 +84,7 @@ function Board({save,record,back,error}:{save:CardSave,record:(s:CardSave)=>void
  <b>{last?'Final turn':'Next turn '+(a?a.next:'—')}</b></div>
  <div className="morning"><h2>{briefing(g).headline}</h2>
  <button disabled={save.redraw||!g.power} onClick={()=>reset({...save,redraw:true})}>{save.redraw?'Redrawn':'Redraw · 1 power'}</button></div>
+ {rival&&<div className="rivalNotice"><b>{rival.counter?'Rival counters your last two plays':'Rival'} · {rival.name}</b> {rival.hint}</div>}
  {promise&&<div className="due">{promise} · {all?(isForum(all[1])?'Hearing kept +0.09':'Promise broken −0.28'):'Choose a forum or listening session this turn.'}</div>}
  {current.map((row,k)=><div key={k} className={'suit s'+k}>
  <div className="suitname"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d={marks[k]}/></svg><small>{['Venue','Diary','Crew'][k]}</small></div>
@@ -116,6 +119,7 @@ function Board({save,record,back,error}:{save:CardSave,record:(s:CardSave)=>void
   else locate(n)
  }}/>
  <details><summary>Rules & combinations</summary><p>Win over 50% after preferences. Stamina resets to 10 plus last turn’s effects, capped at 7–15. Redraw the whole hand once per turn for 1 political power. Some press replies earn more power.</p>
+ {leader&&<p>Two local or two media diary cards in a row give the rival a 70% chance to target that approach next turn. Redrawing keeps their tactic. Reach affects the swing before risk and early voting.</p>}
  <p>Match local or media tags across diary and crew for a boost. Three matching local or media cards also save 1 stamina. Rival + forum + volunteers gives the strongest boost. Contests and media can backfire. Media crews reduce risk.</p>
  <p>Repeating a diary card loses impact. Cards that change stamina sit out the next turn. Early voting cuts the final {leader?4:2} swings by 40%. Map locations use AEC booth names. Campaign settings and effects are fictional.</p></details>
  <details><summary>Journal · Seed {save.seed}</summary>{g.log.map((m,n)=><div key={n}><p>{m}</p>{journal.filter(j=>j.startsWith(dates[n]+' ·')).map(j=><p key={j}>{j}</p>)}</div>)}</details>
