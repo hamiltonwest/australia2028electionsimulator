@@ -1,10 +1,83 @@
 # Campaign V2 roadmap
 
-[Interface overhaul design brief](UI-OVERHAUL.md) · proposed layout, interaction, motion and testing plan.
+**Next up · Phase A, E1a** — Add percentage attributes to local and national campaign state. The current build includes campaign stages through 4.1 and the first board and dispatch overhaul through UI-4c.
 
-[Card effects proposal](CARD-EFFECTS.md) · Campaign Unity and Candidate Support locally, Party Unity and Public Confidence nationally. Both tracks use 1–100%. Unity sets the Crew draw. Design only.
+This page sets the delivery order and tracks progress. The [interface brief](UI-OVERHAUL.md), [card effects](CARD-EFFECTS.md) and [Political Power and Decisions](DECISIONS.md) describe the detailed rules and tests. E numbers identify card effects, D numbers identify decisions and UI numbers identify interface work. Each phase combines the pieces players need together.
 
-[Political Power and Decisions](DECISIONS.md) · economy, map drawer, local and national options, and rollout. Design only.
+## Delivery order
+
+| Phase | Checkpoints | Player outcome | Status |
+| --- | --- | --- | --- |
+| A | E1, D1, UI-4.1 | See what a plan costs and how it changes the campaign | Next |
+| B | E2, D2, UI-4.2 | Manage a local team, recover lost Crew slots and keep promises | Planned |
+| C | E3, D3, UI-4.3 | Run a national campaign against an AI with the same constraints | Planned |
+| D | E4, D4, UI-4.4 | Trade influence for opportunities and build around politician traits | Planned |
+| E | E5, D4 follow-up, UI-5, 4.2–4.3 | Face a national question each turn and a debate on turn four | Planned |
+| F | 4.4–6.0 | Resolve the election, pursue leadership and build a collection | Planned |
+| G | 6.1–7.0 | Expand playable campaigns and prepare for release | Proposed |
+
+Keep each checkpoint small enough to test, commit and push independently. Update progress here as each lands. Balance figures below are playtest targets.
+
+### A · Campaign foundations
+
+| Order | Checkpoint | Work and completion check |
+| --- | --- | --- |
+| 1 | **E1a** | Store Campaign Unity and Candidate Support locally, Party Unity and Public Confidence nationally. Start at 50% and clamp whole percentages to 1–100%. Verify both roles reload correctly and polling remains independent. |
+| 2 | E1b | Resolve effects once from the opening state. Preview success and backfire, record the source of each change and replay saved orders. With the development switch off, identical seeds must produce the original draws and polls. |
+| 3 | D1 | Replace the local redraw reserve with one Political Power ledger for each campaign. Start at 40 PP, cap at 100 and pay about 10 per turn from turn two. Account for leader modifiers, high Unity, 10 PP redraws, press rewards and reservations. Test undo and duplicate submissions. |
+| 4 | UI-4.1a | Show both percentages and PP in the status bar. Explain thresholds, income and costs on tap or keyboard focus. Keep the map and hand usable on phones. |
+| 5 | UI-4.1b | Show conditional changes before play and animate actual changes in the dispatch. Match the journal after Skip, Replay, reduced motion and reload. |
+
+### B · Local campaign
+
+1. **E2** — Trial Community forum, Listening session, Marathon rally, Quiet preparation, Branch mentors and Full mobilisation. Add one return promise and low Candidate Support consequences. Guarantee an affordable listening option.
+2. **D2 and UI-4.2** — Open Decisions beside the map or in a phone sheet. Queue one optional action with costs, cooldowns and Undo. Introduce the free Team meeting alongside restricted draws, then Branch mediation, Call local radio and Borrow organisers. Add compact card row tabs and show how holds affect tomorrow’s draw.
+
+| Opening Unity | Crew slots | Total hand including holds | Consequence |
+| --- | --- | --- | --- |
+| 1–15% | 1 | 7 | A held Crew occupies the only slot |
+| 16–30% | 2 | 8 | Team meeting remains available |
+| 31–74% | 3 | 9 | Standard hand |
+| 75–100% | 3 | 9 | Earn 1 extra PP on income turns |
+
+Keep three Venue and three Diary slots. Team meeting restores 15 Unity points at the cost of crew benefits. Before enabling smaller hands, verify recovery at zero PP, three affordable plans, a playable hearing when due, redraws, held-only Crew and turns 19–20.
+
+### C · National campaign
+
+- **E3 and D3** — Adapt card effects and recovery for both leaders. Introduce Backbench Peace Summit and Outer-Suburbs Digital Blitz. Give AI campaigns equivalent costs, information and cooldowns.
+- **UI-4.3** — Group crowded metro markers and highlight affected seats before and after a decision. Preserve selection and zoom.
+- **Check** — Compare both parties across all three polling baselines using the same seeds, targeted travel and selective holds. Verify the map matches the dispatch.
+
+### D · Strategic choices
+
+- **E4 and D4** — Trial spending 20 points from a track at 75% or above. Share one decision slot with PP actions. Introduce one combo conversion, then test role-specific traits, leader discounts and occasional setbacks individually.
+- **UI-4.4** — Compare multi-card alternatives, including active traits, opportunity costs and next-turn consequences.
+- **Check** — Compare strategies across 20 turns. Investigate dominant openings, unused decisions and repeated low Unity despite recovery.
+
+### E · Questions and debate
+
+- **4.2, E5 and D4 follow-up** — Give the PM and opposition leader a compulsory national question every turn. Reuse classic questions and photographs, review each answer’s effects and avoid counting the same benefit twice. Connect prepared responses and role-specific decisions.
+- **4.3 and UI-5** — Present the four-question leaders’ debate on turn four. Integrate illustrated events, accessible controls and phone layouts with the dispatch.
+- **Check** — Playtest complete candidate, PM and opposition runs on desktop and phone. Back, resize and reload must preserve unanswered questions and prevent duplicate effects.
+
+### F · Election night, careers and collection
+
+| Stage | Planned work |
+| --- | --- |
+| 4.4 | Election night, seat counting and minority government negotiations |
+| 5.0 | Verify real branch locations by electorate and build relationships through meetings |
+| 5.1 | Party Room, factions, individual commitments and leadership challenges |
+| 5.2 | Cabinet appointments, promises and the consequences of breaking deals |
+| 6.0 | Pack opening, binder and achievements using existing trading card designs and unlocks |
+
+### G · Proposed expansion and release
+
+| Stage | Suggested scope |
+| --- | --- |
+| 6.1 | Expand candidates, parties, playable electorates and start dates with tested polling baselines |
+| 7.0 | Final visual identity, audio, balance and release checks |
+
+## Implemented milestones
 
 The 20-turn pilot lets a Labor candidate defend one of four seats while the full 150-seat House is counted. Stages 1–3.7 established the map, election count, stamina, random hands, rivals, promises, illustrated press questions, trading-card roles, career progression and live national simulation.
 
@@ -22,13 +95,7 @@ The 20-turn pilot lets a Labor candidate defend one of four seats while the full
 | **3.9** | **Competing AI national campaigns** | Implemented |
 | 4.0 | Playable PM and Opposition Leader modes | Implemented |
 | 4.1 | National campaign cards and travel | Implemented |
-| 4.2 | Compulsory national questions every turn | Planned |
-| 4.3 | Four-question leaders’ debate | Planned |
-| 4.4 | Election night and minority government negotiations | Planned |
-| 5.0 | Branch meetings and political relationships | Planned |
-| 5.1 | Party Room and leadership challenges | Planned |
-| 5.2 | Cabinet appointments and promises | Planned |
-| 6.0 | Pack opening, binder and achievements | Planned |
+| UI-0 through UI-4c | Board baseline, map inspection, hand comparison, animated deals and dispatches | Implemented |
 
 A leadership change replaces the active party effect. Candidate effects stay in the home seat. A politician holding both roles gets each set once. Collection rarity never changes voting power. Local-only cards use distinct IDs and do not consume classic numbers. Save compatibility is optional during development.
 
@@ -42,7 +109,7 @@ A leadership change replaces the active party effect. Candidate effects stay in 
 - **UI-4b** — Dispatches share Normal, Fast, Instant, sound, Skip and Replay controls. National cards, leader effects, risk and election results reveal in sequence. Local scoring retains the detailed breakdown and completes in about 1.6 seconds, or 1.98 seconds for significant results. Reopening a committed turn or journal starts with the settled report. Reduced motion selects Instant.
 - **UI-4c** — Both dispatches show a 150-division overview, change of control, separate gains and losses, and a seat selector for inspecting changes. The map is simplified for national scale. The gold ring locates a division approximately. Use the main map for booth detail.
 
-Remaining design work includes compact row tabs, metro clusters, comparison of multi-card alternatives, and accessibility and human playtesting. The design brief describes the broader target.
+Follow-up board improvements are scheduled in phases B–E above.
 
 ## Stage 4.1 national cards and travel
 

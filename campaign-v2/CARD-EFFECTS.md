@@ -1,5 +1,7 @@
 # Campaign ’28 · Card effects beyond reach
 
+[Campaign V2 roadmap](ROADMAP.md) · Current progress and delivery order for all stages.
+
 Design proposal for playtesting after UI-4. These values are starting hypotheses. This document does not change current campaign rules.
 
 ## What the player should be deciding

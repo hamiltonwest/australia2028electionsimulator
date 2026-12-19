@@ -1,5 +1,7 @@
 # Political Power and the Decisions tab
 
+[Campaign V2 roadmap](ROADMAP.md) · Current progress and delivery order for all stages.
+
 Design proposal for the 20-turn campaign. Read alongside [card effects](CARD-EFFECTS.md) and the [interface brief](UI-OVERHAUL.md). Costs and thresholds are playtest values.
 
 **The choice** · Do I spend influence to fix today's hand, save for a deal, or give up a day of fieldwork to rebuild the team?

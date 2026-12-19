@@ -1,5 +1,7 @@
 # Campaign ’28 · Interface design brief
 
+[Campaign V2 roadmap](ROADMAP.md) · Current progress and delivery order for all stages.
+
 Design proposal for the local and national campaigns after Stage 4.1. The first prototype should establish layout, language, movement and input behaviour. Leave the period, palette, decorative framing, textures and sound identity for a separate art direction pass.
 
 **[Open the single-turn wireframe](board-study.html)** from a served copy of this folder, or download the HTML and open it offline. Inspect a map pin, then choose Use this stop. Try the Crew swap in section 5, pin a spare and open the sample dispatch. Reset restores the initial hand. This isolated layout study has illustrative margins, a fixed regional map and no save access. The proposed alternative desktop layout, compact row tabs, camera controls and full scoring animation remain design work.

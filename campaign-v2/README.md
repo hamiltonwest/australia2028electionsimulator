@@ -1,4 +1,7 @@
 # Campaign V2
+
+[Campaign V2 roadmap](ROADMAP.md) · Current progress and delivery order for all stages.
+
 Separate preview at /campaign-build/index.html. Serve the repository root over HTTP.
 Rebuild from campaign-v2 with Node 22.18+ and npm ci followed by npm run build.
 Commit the campaign-build output alongside the source for static hosting.
