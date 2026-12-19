@@ -13,6 +13,7 @@ const locations=window.BOOTHS2025.Dickson.b.filter(b=>b[4]===1&&b[0]!=null&&!b[5
 const total=Number(process.argv[2]||1000)
 const leader=process.argv[3], turns=leader?20:10
 for(const style of ['random','spend','immediate','adaptive']){
+ if(process.argv[5] && style!==process.argv[5])continue
  let wins=0,sum=0
  for(let seed=0;seed<total;seed++){
   let save=begin(seed,leader,process.argv[4])

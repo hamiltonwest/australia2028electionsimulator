@@ -1,3 +1,4 @@
+import {localTraits,nominees,type Nominee} from './nominees'
 import {tactic} from './rival'
 import {useState,useEffect} from 'react'
 import {leaders,calendar,type Leader} from './calendar'
@@ -15,29 +16,30 @@ import './table.css'
 
 const random=()=>crypto.getRandomValues(new Uint32Array(1))[0]
 const sites=venues.filter(n=>!n.includes('Brisbane City'))
-function load(leader?:Leader):CardSave|null{
+function load(leader?:Leader,nominee?:Nominee):CardSave|null{
  try{
-  const raw=localStorage.getItem(slot(leader))
-  if(!raw)return begin(random(),leader)
+  const raw=localStorage.getItem(slot(leader,nominee))
+  if(!raw)return begin(random(),leader,nominee)
   const save=JSON.parse(raw)
-  if(save.leader!==leader)return null
+  if(save.leader!==leader||save.nominee!==nominee)return null
   play(save,sites)
   return save
  }catch{return null}
 }
 const marks=['M12 22S4 13 4 9a8 8 0 1116 0c0 4-8 13-8 13ZM15 9a3 3 0 11-6 0 3 3 0 016 0Z','M4 5H20V21H4ZM4 10H20M8 2V7M16 2V7M8 14H16M8 17H13','M14 8a4 4 0 11-8 0 4 4 0 018 0ZM2 21a8 8 0 0116 0M17 4q6 4 0 8M18 14q4 2 4 7']
 export function Table({back}:{back:()=>void}){
+ const [nominee,setNominee]=useState<Nominee>()
  const [id,choose]=useState<Leader|'old'|null>(null)
- if(!id)return <Leaders open={choose} back={back}/>
- return <Session key={id} leader={id==='old'?undefined:id} back={()=>choose(null)}/>
+ if(!id)return <Leaders open={(id,n)=>{setNominee(n);choose(id)}} back={back}/>
+ return <Session key={id} nominee={nominee} leader={id==='old'?undefined:id} back={()=>choose(null)}/>
 }
-function Session({leader,back}:{leader?:Leader,back:()=>void}){
- const [save,set]=useState(()=>load(leader))
+function Session({leader,nominee,back}:{nominee?:Nominee,leader?:Leader,back:()=>void}){
+ const [save,set]=useState(()=>load(leader,nominee))
  const [error,warn]=useState(false)
  useEffect(()=>{
-  if(save)try{localStorage.setItem(slot(leader),JSON.stringify(save));warn(false)}catch{warn(true)}
+  if(save)try{localStorage.setItem(slot(leader,nominee),JSON.stringify(save));warn(false)}catch{warn(true)}
  },[save])
- if(!save)return <section>Could not read this campaign. <button onClick={()=>set(begin(random(),leader))}>Replace with a new game</button><button onClick={back}>Back</button></section>
+ if(!save)return <section>Could not read this campaign. <button onClick={()=>set(begin(random(),leader,nominee))}>Replace with a new game</button><button onClick={back}>Back</button></section>
  return <Board save={save} record={set} back={back} error={error}/>
 }
 function Board({save,record,back,error}:{save:CardSave,record:(s:CardSave)=>void,back:()=>void,error:boolean}){
@@ -45,7 +47,7 @@ function Board({save,record,back,error}:{save:CardSave,record:(s:CardSave)=>void
  const [booth,locate]=useState(-1)
  const [focus,zoom]=useState(0)
  const {g,previous,current,stamina,promise,journal,pending}=play(save,sites)
- const dates=calendar(save),leader=save.leader
+ const dates=calendar(save),leader=save.leader,nominee=save.nominee
  const i=g.orders.length,done=i===dates.length,last=i===dates.length-1
  const rival=leader&&current?tactic(g):null
  const picked=selection.map((x,k)=>current?.[k][x]).filter(Boolean) as Card[]
@@ -65,12 +67,12 @@ function Board({save,record,back,error}:{save:CardSave,record:(s:CardSave)=>void
   select([-1,-1,-1]);locate(-1);zoom(f=>f+1);record(s)
  }
  const summary=!a?'Choose one card from each row':over?'Over budget by '+(spent-stamina):[
-  a.reaction,a.trait.note,a.pair.name||'Mixed plan',a.pair.discount?'−1 cost':'',a.matched?'Issue bonus':'',a.repeat?'Repeat penalty':'',
+  a.local.note,a.reaction,a.trait.note,a.pair.name||'Mixed plan',a.pair.discount?'−1 cost':'',a.matched?'Issue bonus':'',a.repeat?'Repeat penalty':'',
   a.covered?'Rival contested':'Rival unopposed'
  ].filter(Boolean).join(' · ')
  return <div className="tabletop">
  <div className="strip">
- <button onClick={back}>‹ Leaders</button>
+ <button onClick={back}>‹ Cards</button>
  <b>{done?'Election night':dates[i]+' 2028 · Turn '+(i+1)+'/'+dates.length}</b>
  <span>Power <b>{g.power}</b></span>
  <span>Labor <b>{alp.toFixed(2)}%</b> {done?'final':'estimate'}</span>
@@ -106,11 +108,13 @@ function Board({save,record,back,error}:{save:CardSave,record:(s:CardSave)=>void
  <h2>Labor {alp.toFixed(2)}% · Coalition {lnp.toFixed(2)}%</h2>
  <h3>First preferences</h3>{trace[0].t.slice(0,5).map((n,j)=><div key={j}>{parties[j]} · {n.toFixed(2)}%</div>)}
  <h3>Preference count</h3>{trace.slice(1).map(t=><p key={t.ex}>{parties[t.ex]} excluded · Labor {t.t[0].toFixed(2)}%</p>)}
- <button onClick={()=>reset(begin(random(),leader))}>New campaign</button>
- <button onClick={()=>reset({...begin(save.seed,leader),revision:save.revision})}>Replay seed {save.seed}</button></div>}
+ <button onClick={()=>reset(begin(random(),leader,nominee))}>New campaign</button>
+ <button onClick={()=>reset({...begin(save.seed,leader,nominee),revision:save.revision})}>Replay seed {save.seed}</button></div>}
  </div>
  <div className="intel">
- <div className="hero"><img src={imageOf('Ali France')} alt=""/><div><small>ALP · Defend Dickson</small><h2>Ali France</h2>Local campaign · Fictional 2028</div></div>
+ <div className="hero"><img src={nominee?'../'+nominees[nominee].art.src:imageOf('Ali France')} alt=""/><div><small>ALP · Defend Dickson</small><h2>{nominee?nominees[nominee].name:'Ali France'}</h2>Local campaign · Fictional 2028</div></div>
+ {nominee&&<details className="localRole"><summary>Candidate · {localTraits[nominee][0]} / {localTraits[nominee][2]}</summary>
+ <p>{localTraits[nominee][1]} {localTraits[nominee][3]}</p></details>}
  {leader&&<details className="activeLeader"><summary><img src={'../'+leaders[leader].art.src} alt="" style={{objectPosition:leaders[leader].art.pos}}/><span>Party leader<br/><b>{leaders[leader].name}</b></span></summary>
  <p>{leaders[leader].strength} · {effects[leader][0]}</p>
  <p>{leaders[leader].liability} · {effects[leader][1]}</p></details>}

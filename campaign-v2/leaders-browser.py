@@ -9,15 +9,22 @@ with sync_playwright() as w:
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)))
   p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/')
+  nominee='ali_france' if width==1280 else 'tanya_plibersek'
+  def pick_candidate():
+   p.wait_for_function("document.querySelectorAll('[data-nominee]').length===4&&Array.from(document.querySelectorAll('.leaders img')).every(i=>i.naturalWidth>0)")
+   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+   p.locator('[data-nominee='+nominee+']').click()
   def enter():
    p.locator('.team .commit').click()
-   p.wait_for_function("document.querySelectorAll('.leaders img').length===3&&Array.from(document.querySelectorAll('.leaders img')).every(i=>i.naturalWidth>0)")
+   pick_candidate()
+   p.wait_for_function("document.querySelectorAll('.leaders .lt-ph').length===3&&Array.from(document.querySelectorAll('.leaders img')).every(i=>i.naturalWidth>0)")
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
    p.locator('[data-leader='+leader+']').click()
   enter()
   pics=set()
   for turn in range(20):
    p.locator('.bank').wait_for()
+   assert p.locator('.localRole').count()==1
    assert 'Turn '+str(turn+1)+'/20' in p.locator('.strip').inner_text()
    assert p.locator('[data-card]').count()==9
    assert p.locator(".rivalNotice").is_visible()
@@ -33,9 +40,11 @@ with sync_playwright() as w:
     p.locator('.story button').first.click()
    if turn==10:
     p.locator('.strip button').click()
+    pick_candidate()
     p.locator('[data-leader=jim_chalmers]').click()
     assert 'Turn 1/20' in p.locator('.strip').inner_text()
     p.locator('.strip button').click()
+    pick_candidate()
     p.locator('[data-leader='+leader+']').click()
   assert len(pics) in (5,6)
   p.locator('.outcome').wait_for()
