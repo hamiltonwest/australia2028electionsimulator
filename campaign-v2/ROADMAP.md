@@ -1,22 +1,32 @@
 # Campaign V2 roadmap
 
-The 20-turn pilot lets a Labor candidate defend one of four seats while the full 150-seat House is counted. Stages 1 and 2 established the map, election count, stamina, random hands, rivals, promises and illustrated press questions.
+The 20-turn pilot lets a Labor candidate defend one of four seats while the full 150-seat House is counted. Stages 1–3.7 established the map, election count, stamina, random hands, rivals, promises, illustrated press questions, trading-card roles, career progression and live national simulation.
 
-| Stage | Deliverable |
-| --- | --- |
-| 3.1 | Read original artwork, IDs, rarity and card numbers through the binder’s own numbering function. |
-| 3.2 | Apply the local nominee’s candidate traits and only the current party leader’s leadership traits. |
-| 3.3 | Select and inspect both roles using the original card design. |
-| 3.4 | Compare pairings on shared seeds, check small screens and test a full campaign. |
-| 3.5 | Add real home electorates and party-specific rivals, starting polls and scenarios. |
-| 3.6 | National House count, local preferences and searchable results. |
-| 3.7 | Three starting scenarios, a live forecast and a winner map. |
-| 3.8 | Expand the seeded national headlines into competing AI campaigns. |
-| 4 | Playable PM and opposition leader campaigns. Require one national decision every turn, including election eve. Keep turn 14 for a debate opener plus three tactical exchanges within one turn. Add minority negotiations. |
-| 4.5 | Verified branch meetings, Party Room ballots, factions and portfolio promises. |
-| 5 | Reconnect pack opening, binder, foil variants and campaign rewards through classic IDs. |
+**Design principle:** Every meaningful decision deserves a visible, understandable and satisfying consequence.
+
+| Stage | Feature | Status |
+| --- | --- | --- |
+| 1–3.7 | Core gameplay, trading cards, progression and national simulation | ✅ Implemented |
+| **3.8** | **Dedicated end-of-turn results screen** | **✅ Implemented** |
+| **3.81** | **Sequential card scoring and ability animations** | **Next priority** |
+| 3.82 | Event consequences and illustrated headlines | Planned |
+| 3.83 | National seat changes, milestone presentations and sound | Planned |
+| 3.9 | Competing AI national campaigns | Planned |
+| 4.0 | Playable PM and Opposition Leader modes | Planned |
+| 4.1 | National campaign cards and travel | Planned |
+| 4.2 | Compulsory national questions every turn | Planned |
+| 4.3 | Four-question leaders’ debate | Planned |
+| 4.4 | Election night and minority government negotiations | Planned |
+| 5.0 | Branch meetings and political relationships | Planned |
+| 5.1 | Party Room and leadership challenges | Planned |
+| 5.2 | Cabinet appointments and promises | Planned |
+| 6.0 | Pack opening, binder and achievements | Planned |
 
 A leadership change replaces the active party effect. Candidate effects stay in the home seat. A politician holding both roles gets each set once. Collection rarity never changes voting power. Local-only cards use distinct IDs and do not consume classic numbers. Save compatibility is optional during development.
+
+## Stage 3.8 end-of-turn resolution overhaul
+
+Pressing **End turn** in the 20-turn campaign opens an itemised Campaign Dispatch modal before any between-turn press question. Every turn receives one of seven colour-coded classifications (*Exceptional breakthrough*, *Successful campaign stop*, *Modest gains*, *Uneventful appearance*, *Campaign setback*, *Major embarrassment* or *Campaign disaster*), lists base reach alongside positive (`★`) and adverse (`✕`) modifiers, animates two-candidate preferred movement against the 50% line, and stores every turn and press outcome in a permanent Campaign Journal that can be reopened at any time without consuming random draws.
 
 ## Stage 3.5 career progression
 

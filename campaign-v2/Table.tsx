@@ -1,4 +1,5 @@
 import {Resolution,PressResult} from './Resolution'
+import {classifyTurn,turnTotal} from './verdict'
 import {house,scenarios,type Scenario,type Round} from './house'
 import {nationalTrail} from './national'
 import {HouseBoard} from './HouseBoard'
@@ -60,6 +61,7 @@ function Board({scenario,seat,save,record,back,error}:{scenario:Scenario,seat:Se
  const [selection,select]=useState<number[]>([-1,-1,-1])
  const [booth,locate]=useState(-1)
  const [focus,zoom]=useState(0)
+ const [archive,setArchive]=useState<{turn:number,kind:'turn'|'press'}|null>(null)
  const {g,previous,current,stamina,promise,journal,pending,history}=play(save,sites)
  const dates=calendar(save),leader=save.leader,nominee=save.nominee
  const i=g.orders.length,done=i===dates.length,last=i===dates.length-1
@@ -76,6 +78,11 @@ function Board({scenario,seat,save,record,back,error}:{scenario:Scenario,seat:Se
   return {reports,result:house(d,window.ENGINE.count,seat,g.shift/100,swing,scenario)}
  },[scenario,leader,seat,g.shift,save.seed,i])
  const result=federal?.result
+ const archivedResult=useMemo(()=>{
+  if(!leader||!archive||archive.kind!=='turn'||!history[archive.turn-1])return null
+  const entry=history[archive.turn-1]
+  return house(d,window.ENGINE.count,seat,entry.finish/100,nationalTrail(save.seed,archive.turn).swing,scenario)
+ },[archive,history,leader,save.seed,scenario,seat])
  const local=result?.local
  const trace:Round[]=local?.trace??[]
  const classic=local?null:window.ENGINE.count(primary(g),1,1,d,{coaON:d.coaON,dLG:0,dCoa:0},false,8,trace)
@@ -92,7 +99,7 @@ function Board({scenario,seat,save,record,back,error}:{scenario:Scenario,seat:Se
   if(k===0)locate(results(seat).b.findIndex(b=>b[5]===current[0][j].name))
  }
  function reset(s:CardSave){
-  select([-1,-1,-1]);locate(-1);zoom(f=>f+1);record(s)
+  setArchive(null);select([-1,-1,-1]);locate(-1);zoom(f=>f+1);record(s)
  }
  const summary=!a?'Choose one card from each row':over?'Over budget by '+(spent-stamina):[
   a.local.note,a.reaction,a.trait.note,a.pair.name||'Mixed plan',a.pair.discount?'−1 cost':'',a.matched?'Issue bonus':'',a.repeat?'Repeat penalty':'',
@@ -108,7 +115,10 @@ function Board({scenario,seat,save,record,back,error}:{scenario:Scenario,seat:Se
  {federal&&<HouseBoard {...federal} done={done}/>}
  {error&&<p role="alert">Storage unavailable. This game is in memory only.</p>}
  {save.review==='press'&&history[i-1]?.response?<PressResult entry={history[i-1]} close={()=>record({...save,review:undefined})}/>:
- save.review==='turn'&&result&&history.length>0?<Resolution nominee={nominee} leader={leader} turn={i} scenario={scenario} seed={save.seed} result={result} entry={history[i-1]} next={pending?'Answer the press':done?'Election night':'Next turn'} close={()=>record({...save,review:undefined})}/>:pending&&<Dispatch seat={seat} card={pending} date={dates[i-1]} respond={n=>reset({...reply(save,sites,n),review:leader?'press':undefined})}/>}
+ save.review==='turn'&&result&&history.length>0?<Resolution nominee={nominee} leader={leader} turn={i} scenario={scenario} seed={save.seed} result={result} entry={history[i-1]} next={pending?'Answer the press':done?'Election night':'Next turn'} close={()=>record({...save,review:undefined})}/>:
+ pending?<Dispatch seat={seat} card={pending} date={dates[i-1]} respond={n=>reset({...reply(save,sites,n),review:leader?'press':undefined})}/>:
+ archive?.kind==='press'&&history[archive.turn-1]?.response?<PressResult archived entry={history[archive.turn-1]} close={()=>setArchive(null)}/>:
+ archive?.kind==='turn'&&archivedResult&&history[archive.turn-1]?<Resolution archived nominee={nominee} leader={leader} turn={archive.turn} scenario={scenario} seed={save.seed} result={archivedResult} entry={history[archive.turn-1]} next="Close dispatch" close={()=>setArchive(null)}/>:null}
  <div className="board">
  <div className="plans">
  {current&&<>
@@ -151,7 +161,12 @@ function Board({scenario,seat,save,record,back,error}:{scenario:Scenario,seat:Se
  {leader&&<details className="activeLeader"><summary><img src={'../'+leaders[leader].art.src} alt="" style={{objectPosition:leaders[leader].art.pos}}/><span>Party leader<br/><b>{leaders[leader].name}</b></span></summary>
  <p>{leaders[leader].strength} · {effects[leader][0]}</p>
  <p>{leaders[leader].liability} · {effects[leader][1]}</p></details>}
- {g.log.length>0&&<div className="report"><small>Last turn</small><div>{g.log.at(-1)}</div>
+ {g.log.length>0&&<div className="report"><div className="reportHead"><small>Last turn</small>
+ {leader&&history.length>0&&<span className="journalActions">
+  <button type="button" onClick={()=>setArchive({turn:history.length,kind:'turn'})}>View dispatch</button>
+  {history.at(-1)?.response&&<button type="button" onClick={()=>setArchive({turn:history.length,kind:'press'})}>Press outcome</button>}
+ </span>}</div>
+ <div>{g.log.at(-1)}</div>
  {journal.filter(m=>m.startsWith(dates[i-1]+' ·')).map(m=><div key={m}>{m}</div>)}</div>}
  <Atlas projection={result} final={done} stops={current?.[0].map(c=>c.name)} seat={seat} choose={()=>{locate(-1);zoom(f=>f+1)}} focus={focus} booth={booth} onPin={n=>{
   const j=current?.[0].findIndex(c=>c.name===results(seat).b[n][5])??-1
@@ -163,6 +178,24 @@ function Board({scenario,seat,save,record,back,error}:{scenario:Scenario,seat:Se
  <p>Match local or media tags across diary and crew for a boost. Three matching local or media cards also save 1 stamina. Rival + forum + volunteers gives the strongest boost. Contests and media can backfire. Media crews reduce risk.</p>
  {leader&&<p>Special pairs replace the usual combo. Try station + greetings, town hall + hearing, TV studio + late debate, office + letters or photo opportunity + camera operator. Each saves 1 stamina and adds 9–11 reach.</p>}
  <p>Repeating a diary card loses impact. Cards that change stamina sit out the next turn. Early voting cuts the final {leader?4:2} swings by 40%. Map locations use AEC booth names. Campaign settings and effects are fictional.</p></details>
- <details><summary>Journal · Seed {save.seed}</summary>{g.log.map((m,n)=><div key={n}><p>{m}</p>{journal.filter(j=>j.startsWith(dates[n]+' ·')).map(j=><p key={j}>{j}</p>)}</div>)}</details>
+ <details className="campaignJournal"><summary>Campaign journal ({history.length}) · Seed {save.seed}</summary>
+ {leader?history.slice().reverse().map((entry,rev)=>{
+  const n=history.length-1-rev
+  const v=classifyTurn(entry)
+  const net=turnTotal(entry)
+  return <div key={n} className="journalEntry">
+   <div className="journalTop">
+    <b>Turn {n+1} · {entry.date}</b>
+    <span className={`verdictPill pill-${v.tier}`}>{v.label}</span>
+   </div>
+   <div className="journalSummary">{entry.cards.map(c=>c.name).join(' · ')} · <b>{pts(net)} pts</b></div>
+   {journal.filter(j=>j.startsWith(dates[n]+' ·')).map(j=><div key={j} className="journalNote">{j}</div>)}
+   <div className="journalActions">
+    <button type="button" onClick={()=>setArchive({turn:n+1,kind:'turn'})}>Open dispatch</button>
+    {entry.response&&<button type="button" onClick={()=>setArchive({turn:n+1,kind:'press'})}>Open press report</button>}
+   </div>
+  </div>
+ }):g.log.map((m,n)=><div key={n}><p>{m}</p>{journal.filter(j=>j.startsWith(dates[n]+' ·')).map(j=><p key={j}>{j}</p>)}</div>)}
+ </details>
  </div></div></div>
 }

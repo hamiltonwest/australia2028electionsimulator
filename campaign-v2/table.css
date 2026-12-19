@@ -75,3 +75,11 @@
 .leaders.career{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),330px));justify-content:center}
 .careerRecord{padding:12px;background:#fffaf0;margin:14px 0}
 .careerRecord summary{cursor:pointer;font-weight:bold}
+.reportHead,.journalTop{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:5px}
+.journalEntry{background:#fffaf0;border:1px solid #e1d7c3;border-left:3px solid #be914a;border-radius:5px;padding:9px 10px;margin:7px 0;font-size:12.5px}
+.journalSummary{margin:3px 0}
+.journalNote{color:#4b5b63;font-size:12px;margin:3px 0}
+.journalActions{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.reportHead .journalActions{margin-top:0}
+.journalActions button{padding:4px 9px;font-size:11.5px;background:#16364a;color:#fff7e6;border:1px solid #16364a;border-radius:4px;font-weight:600}
+.journalActions button:hover{background:#29526c}

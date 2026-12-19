@@ -1,8 +1,9 @@
 """Run with Python Playwright while serving the repository root on port 4197."""
-import sys
+import os,sys
 from playwright.sync_api import sync_playwright
+exe='/usr/bin/chromium' if os.path.exists('/usr/bin/chromium') else None
 with sync_playwright() as w:
-    b=w.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+    b=w.chromium.launch(executable_path=exe,args=['--no-sandbox'])
     for width in [1280,375]:
         p=b.new_page(viewport={'width':width,'height':800})
         errors=[]

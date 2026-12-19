@@ -1,8 +1,9 @@
 """Check leader save isolation, 20-turn play, photography and election night."""
 from playwright.sync_api import sync_playwright
-import sys
+import os,sys
+exe='/usr/bin/chromium' if os.path.exists('/usr/bin/chromium') else None
 with sync_playwright() as w:
- b=w.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ b=w.chromium.launch(executable_path=exe,args=['--no-sandbox'])
  for width,leader in [(1280,'anthony_albanese'),(375,'tanya_plibersek')]:
   p=b.new_page(viewport={'width':width,'height':850})
   p.set_default_timeout(5000)
@@ -48,6 +49,9 @@ with sync_playwright() as w:
    p.locator('.resolve button').evaluate('e=>e.click()')
    p.locator('dialog.resolution[open]').wait_for()
    assert p.locator('.played > div').count()==3
+   assert p.locator('.verdictBanner').count()==1
+   assert p.locator('.baseReach').count()==1
+   assert p.locator('dialog.resolution').evaluate('d=>d.scrollWidth<=d.clientWidth')
    if turn==0:
     p.reload()
     enter()
@@ -79,6 +83,13 @@ with sync_playwright() as w:
   assert 'House results' in p.locator('.house').inner_text()
   assert p.locator('.seatList tbody tr').count()==150
   assert '20' in p.locator('.house details details summary').text_content()
+  p.locator('.campaignJournal > summary').click()
+  assert p.locator('.campaignJournal .journalEntry').count()==20
+  p.locator('.campaignJournal .journalEntry button').first.click()
+  p.locator('dialog.resolution[open]').wait_for()
+  assert 'ARCHIVE' in p.locator('dialog.resolution .mast').inner_text().upper()
+  p.locator('dialog.resolution .advance').click()
+  assert not p.locator('dialog.resolution[open]').count()
   assert not errors,errors
   print('Passed',width,leader,len(pics))
   p.close()

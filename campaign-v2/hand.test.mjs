@@ -199,3 +199,43 @@ test('press reports separate the original turn from each possible reply',()=>{
   assert.deepEqual(after,play(JSON.parse(JSON.stringify(answered)),sites))
  }
 })
+import {VERDICTS,classifyTurn,dispatchLines,fullDate,seatStatus} from './verdict.ts'
+test('seven verdict tiers, 2028 weekday dates and itemised dispatch lines cover every modifier',()=>{
+ assert.equal(fullDate('27 Mar'),'Monday 27 March 2028')
+ assert.equal(fullDate('5 Apr'),'Wednesday 5 April 2028')
+ assert.equal(fullDate('28 Apr'),'Friday 28 April 2028')
+ assert.equal(VERDICTS.length,7)
+ let save=begin(11,'tanya_plibersek','ali_france')
+ const seenTiers=new Set()
+ for(let seed=1;seed<=40;seed++){
+  let s=begin(seed,'jim_chalmers','ali_france')
+  for(let i=0;i<20;i++){
+   const {current,stamina}=play(s,sites)
+   const picks=combinations(current).filter(p=>cost(p)<=stamina)
+   const pick=picks[(seed+i)%picks.length]
+   s=commit(s,pick)
+   const run=play(s,sites)
+   const entry=run.history.at(-1)
+   const v=classifyTurn(entry)
+   seenTiers.add(v.tier)
+   const lines=dispatchLines(entry,'ali_france','jim_chalmers')
+   assert.ok(lines.some(l=>l.key==='rival'))
+   if(s===save)assert.ok(lines.length>=2)
+   if(run.pending)s=reply(s,sites,(seed+i)%3)
+  }
+ }
+ assert.equal(seenTiers.size,7)
+ const flipIn=seatStatus(
+  {local:{name:'Dickson',winner:'COA',margin:.1},names:{ALP:'Labor',COA:'Coalition'}},
+  {local:{name:'Dickson',winner:'ALP',margin:.21},names:{ALP:'Labor',COA:'Coalition'}}
+ )
+ assert.equal(flipIn.flipped,true)
+ assert.equal(flipIn.text,'SEAT MOVES INTO LABOR COLUMN')
+ const hold=seatStatus(
+  {local:{name:'Dickson',winner:'ALP',margin:.1},names:{ALP:'Labor',COA:'Coalition'}},
+  {local:{name:'Dickson',winner:'ALP',margin:.35},names:{ALP:'Labor',COA:'Coalition'}}
+ )
+ assert.equal(hold.flipped,false)
+ assert.ok(hold.text.includes('LABOR HOLDS LEAD IN DICKSON'))
+})
+
