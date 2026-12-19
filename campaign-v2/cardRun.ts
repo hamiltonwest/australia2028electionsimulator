@@ -10,19 +10,23 @@ import {initial,briefing,pts,roll,type Run} from './trail.ts'
 import {afterTurn,type Decision} from './events.ts'
 import {calendar,leaders,type Leader} from './calendar.ts'
 
-type Order={target?:string,decision?:Action,pledge?:boolean,keep?:Keep,ids:string[],redraw:boolean,reply?:Decision}
+type Order={convert?:boolean,target?:string,decision?:Action,pledge?:boolean,keep?:Keep,ids:string[],redraw:boolean,reply?:Decision}
 export type CardSave={target?:string,queued?:Action,experiment?:true,version:3,review?:'turn'|'press',nominee?:Nominee,leader?:Leader,revision?:1,seed:number,orders:Order[],redraw:boolean}
 export function begin(seed:number,leader?:Leader,nominee?:Nominee):CardSave{return {version:3,nominee,leader,revision:1,seed,orders:[],redraw:false}}
-export function assess(g:Run&{tracks?:ReturnType<typeof attributes>,experiment?:true,rivalPressure?:number,nominee?:Nominee,revision?:1,leader?:Leader},cards:Pick3,previous:Card[],action?:Action){
+export function assess(g:Run&{tracks?:ReturnType<typeof attributes>,experiment?:true,rivalPressure?:number,nominee?:Nominee,revision?:1,leader?:Leader},cards:Pick3,previous:Card[],action?:Action,convert=false){
  const [v,d,c]=cards
  const {issue,target}=briefing(g)
  const matched=(issue===0?'local':'media')===d.tag
  const repeat=d.id===previous[1]?.id
  const covered=v.name===target&&d.tag!=='rest'
  const pair=combo(cards)
+ if(convert){
+  if(!g.experiment||pair.name!=='Packed hall')throw Error('Unavailable combo conversion')
+  pair.boost=0
+ }
  const risk=(action==='radio'?8:0)+((atRival(v)||v.tag==='contest')?29:0)+(d.tag==='media'?21:0)
  const trait=leaderEffect(g.leader,cards,repeat)
- const local=localEffect(g.nominee,cards,repeat)
+ const local=localEffect(g.nominee,cards,repeat,!!g.experiment&&!!g.tracks&&g.tracks.support<=30)
  const scrutiny=g.experiment&&g.tracks&&g.tracks.support<=30&&d.tag==='media'&&c.tag!=='media'?8:0
  const odds=risk?Math.min(95,100-risk-scrutiny+local.odds+trait.odds+(c.tag==='media'?15:0)):100
  const opponent=g.leader?tactic(g):null
@@ -36,7 +40,7 @@ export function assess(g:Run&{tracks?:ReturnType<typeof attributes>,experiment?:
  const pressure=rivalPressure+(covered?32:40)+(g.revision?2:0)+(g.nominee?1:0)
  const early=g.orders.length>=(g.leader?16:8)
  const swing=(success:boolean)=>Math.round((power-pressure-(success?0:riskCost))*(early?.6:1)*(g.leader?.6:1))
- return {scrutiny,tacticName:opponent?.name,adjustment,power,pressure,rivalPressure,nextPressure,riskCost,early,local,reaction,trait,pair,odds,covered,matched,repeat,cost:cost(cards)-trait.discount,next:nextStamina(cards),swing}
+ return {convert,scrutiny,tacticName:opponent?.name,adjustment,power,pressure,rivalPressure,nextPressure,riskCost,early,local,reaction,trait,pair,odds,covered,matched,repeat,cost:cost(cards)-trait.discount,next:nextStamina(cards),swing}
 }
 export type TurnResult={
  effects?:EffectReport,
@@ -101,7 +105,8 @@ export function play(save:CardSave,sites:readonly string[]){
    journal.push(dates[i]+' · '+choice.name+' · '+('price' in choice?choice.price:choice.cost+' PP')+(order.target?' · '+order.target+' tomorrow':''))
   }
   if(c.relief)journal.push(dates[i]+' · Emergency Crew discount · −'+c.relief+' stamina')
-  const a=assess(g,cards,previous,order.decision)
+  if(order.convert&&(!due||g.tracks.support>=90))throw Error('No outstanding hearing benefit')
+  const a=assess(g,cards,previous,order.decision,order.convert)
   if(a.cost>stamina)throw Error('Over budget')
   const success=roll(seed,'card-risk',i)*100<a.odds
   if(order.decision==='radio'&&success)a.nextPressure=Math.max(0,a.nextPressure-4)
@@ -125,7 +130,7 @@ export function play(save:CardSave,sites:readonly string[]){
    due=hearingResult.next
    if(hearingResult.note)journal.push(dates[i]+' · '+hearingResult.note)
   }
-  const effects=save.experiment?previewEffects(g.tracks,cards,previous,hearingResult,order.decision)[success?'success':'backfire']:undefined
+  const effects=save.experiment?previewEffects(g.tracks,cards,previous,hearingResult,order.decision,false,order.convert)[success?'success':'backfire']:undefined
   if(effects)g.tracks=effects.after
   history.push({effects,cards,assessment,success,delta,start,finish:g.shift-(outcome.response?.effect??0),response:outcome.response,stamina,date:dates[i],commitment})
   if(pp&&!pending&&i+1<dates.length){
@@ -139,8 +144,8 @@ export function play(save:CardSave,sites:readonly string[]){
  const current=pending||orders.length===dates.length?null:hand(save.redraw)
  return {g,due,pp,stamina,previous,journal,pending,promise,current,history}
 }
-export function commit(save:CardSave,cards:Pick3,keep?:Keep,pledge?:boolean):CardSave{
- return {...save,orders:[...save.orders,{...(save.queued?{decision:save.queued,target:save.target}:{}),...(pledge?{pledge}:{}),...(keep?{keep}:{}),redraw:save.redraw,ids:cards.map(dealtId)}],target:undefined,queued:undefined,redraw:false}
+export function commit(save:CardSave,cards:Pick3,keep?:Keep,pledge?:boolean,convert?:boolean):CardSave{
+ return {...save,orders:[...save.orders,{...(convert?{convert}:{}),...(save.queued?{decision:save.queued,target:save.target}:{}),...(pledge?{pledge}:{}),...(keep?{keep}:{}),redraw:save.redraw,ids:cards.map(dealtId)}],target:undefined,queued:undefined,redraw:false}
 }
 export function reply(save:CardSave,sites:readonly string[],option:number):CardSave{
  const {pending}=play(save,sites)

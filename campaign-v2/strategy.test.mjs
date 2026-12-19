@@ -65,3 +65,40 @@ test('national choices cannot substitute PP, waive unnecessary travel or replace
  hand[1][0].carried=true
  assert.throws(()=>play('hearing'))
 })
+import {assess,begin,play,commit,reply} from './cardRun.ts'
+import {combinations,cost,combo} from './hand.ts'
+import {localEffect} from './nominees.ts'
+test('trait price and media changes apply only to the matching role and band',()=>{
+ const price=(party,id,u,s)=>nationalChoices(treasury(party),attributes('national',u,s),5,2,true).find(c=>c.id===id).cost
+ assert.equal(price('ALP','summit',20,75),30)
+ assert.equal(price('ALP','summit',21,75),35)
+ assert.equal(price('COA','summit',20,75),35)
+ assert.equal(price('COA','digital',20,75),25)
+ assert.equal(price('COA','digital',20,74),30)
+ const cards=[{},{tag:'media'},{}]
+ assert.equal(localEffect('ali_france',cards,false,true).odds,-5)
+ assert.equal(localEffect('ali_france',cards,false,false).odds,-10)
+})
+test('Packed hall can exchange reach once for Support while keeping the discount',()=>{
+ for(let seed=0;seed<500;seed++){
+  let save={...begin(seed,'anthony_albanese','ali_france'),experiment:true}
+  const first=play(save,sites)
+  const forum=combinations(first.current).find(p=>p[1].id==='forum'&&cost(p)<=10)
+  if(!forum)continue
+  save=commit(save,forum,undefined,true)
+  if(play(save,sites).pending)save=reply(save,sites,2)
+  const next=play(save,sites)
+  const cards=combinations(next.current).find(p=>combo(p).name==='Packed hall'&&cost(p)<=next.stamina)
+  if(!cards)continue
+  const normal=play(commit(save,cards),sites)
+  const saved=commit(save,cards,undefined,false,true)
+  const trade=play(JSON.parse(JSON.stringify(saved)),sites)
+  const a=normal.history.at(-1).assessment,b=trade.history.at(-1).assessment
+  assert.equal(a.power-b.power,9)
+  assert.equal(a.cost,b.cost)
+  assert.equal(trade.g.tracks.support-normal.g.tracks.support,10)
+  assert.deepEqual(trade.g.tracks,play(saved,sites).g.tracks)
+  return
+ }
+ assert.fail('No eligible hand found')
+})

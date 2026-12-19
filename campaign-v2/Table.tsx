@@ -93,6 +93,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const [focus,zoom]=useState(0)
  const [archive,setArchive]=useState<{turn:number,kind:'turn'|'press'}|null>(null)
  const [rowView,showRow]=useState(-1)
+ const [trade,setTrade]=useState(false)
  const [pledge,setPledge]=useState(false)
  const {g,due,pp,previous,current:rawHand,stamina,promise,journal,pending,history}=play(save,sites)
  const adjusted=rawHand?localHand(rawHand,g.tracks,g.orders.length+1,save.seed,previous,selection,save.queued):null
@@ -102,7 +103,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const choices=pp&&current?[...(adjusted?.offers??[]),...localChoices(pp,g.tracks,g.orders.length+1,g.rivalPressure,current[1][selection[1]],current[0][selection[0]]?.name===briefing(g).target,targets.length>0)]:[]
  const queued=choices.find(c=>c.id===save.queued)
  if(queued?.id==='organisers'&&!targets.includes(save.target??''))queued.reason='Choose a valid booth or undo'
- const queue=(queued?:Action,target?:string)=>record({...save,queued,target})
+ const queue=(queued?:Action,target?:string)=>{setTrade(false);record({...save,queued,target})}
  const canRedraw=save.queued!=='host'&&save.queued!=='relief'&&g.power-(queued?.cost??0)>=(pp?redrawPrice:1)
  const redrawCost=pp?redrawPrice:1
  const dates=calendar(save),leader=save.leader,nominee=save.nominee
@@ -120,14 +121,16 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const all=picked.length===3?picked as Pick3:null
  const canPledge=!!pp&&!due&&i<18&&all?.[1].id==='forum'
  const followup=pp&&all?hearing(i+1,due,all[1],canPledge&&pledge):undefined
- const a=all?assess(g,all,previous,save.queued):null
+ const canTrade=!!pp&&!!due&&g.tracks.support<90&&!!all&&combo(all).name==='Packed hall'
+ const convert=canTrade&&trade
+ const a=all?assess(g,all,previous,save.queued,convert):null
  const {plans,pace}=useHandMotion(dealNumber,leader&&a?.pair.name?all:null)
  const keep:Keep=pins.map((slot,k)=>{
   const c=current?.[k][slot]
   return c?{slot,id:c.id,name:c.name}:null
  })
  const held=keep.filter(Boolean).length
- const projection=pp&&all?previewEffects(g.tracks,all,previous,followup,save.queued):null
+ const projection=pp&&all?previewEffects(g.tracks,all,previous,followup,save.queued,false,convert):null
  const nextCrew=projection?crewSlots(projection.success.after.unity):crewSlots(g.tracks.unity)
  const riskCrew=projection&&a&&a.odds<100?crewSlots(projection.backfire.after.unity):nextCrew
  const replaceable=(c:Card)=>!c.carried&&!atRival(c)
@@ -175,6 +178,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   if(earned&&nominee)try{recordSeat(localStorage,seat,nominee,true)}catch{failUnlock(true)}
  },[earned,seat,nominee])
  function choose(k:number,j:number){
+  setTrade(false)
   if(k===1)setPledge(false)
   if(k===0)inspect(-1)
   if(!current)return
@@ -184,6 +188,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   if(k===0)locate(results(seat).b.findIndex(b=>b[5]===current[0][j].name))
  }
  function redraw(){
+  setTrade(false)
   inspect(-1)
   if(!current||save.redraw||!canRedraw)return
   if(!leader){reset({...save,redraw:true});return}
@@ -196,6 +201,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   record({...save,redraw:true})
  }
  function reset(s:CardSave){
+  setTrade(false)
   showRow(-1)
   setPledge(false)
   inspect(-1)
@@ -204,7 +210,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   setArchive(null);select([-1,-1,-1]);locate(-1);zoom(f=>f+1);record(s)
  }
  const summary=!a?'Choose one card from each row':over?'Over budget by '+(spent-stamina):[
-  save.queued==='radio'?'Radio · +8 risk':'',a.scrutiny?'Low support · +8 risk':'',a.local.note,a.reaction,a.trait.note,a.pair.name?a.pair.name+' +'+a.pair.boost+' reach':'Mixed plan',a.pair.discount?'−1 cost':'',a.matched?'Issue bonus':'',a.repeat?'Repeat penalty':'',
+  save.queued==='radio'?'Radio · +8 risk':'',a.scrutiny?'Low support · +8 risk':'',a.local.note,a.reaction,a.trait.note,convert?'Packed hall · +10 Support':a.pair.name?a.pair.name+' +'+a.pair.boost+' reach':'Mixed plan',a.pair.discount?'−1 cost':'',a.matched?'Issue bonus':'',a.repeat?'Repeat penalty':'',
   a.covered?'Rival contested':'Rival unopposed',leader&&!last&&save.queued!=='radio'?'Next rival penalty '+(a.nextPressure?'−'+a.nextPressure:'0'):''
  ].filter(Boolean).join(' · ')
  return <div className={'tabletop'+(leader&&current?' liveBoard':'')}>
@@ -256,7 +262,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  <span>{atRival(c)?'⚑ Rival':c.tag}</span>
  {selection[k]===j&&<b>✓</b>}</span>
  <b>{k===0?(j+1)+' · ':''}{c.name}</b><span className="hint">{pp&&!c.meeting&&!(c.id==='forum'&&i>=18)?abilityHints[c.id]??c.text:c.text}</span>
- {pair&&(!selected||all)&&<span className="linkHint">★ {all&&selected?'':'Possible · '}{pair.name} +{pair.boost}{pair.discount?' / −1 cost':''}</span>}
+ {pair&&(!selected||all)&&<span className="linkHint">★ {all&&selected?'':'Possible · '}{pair.name} +{selected&&convert?'10 Support':pair.boost}{pair.discount?' / −1 cost':''}</span>}
  {c.relief&&<b>Emergency −{c.relief} stamina</b>}
  <strong className="reach">{c.reach} reach{price(c)<c.cost?' · −1 cost':''}</strong>
  {c.next!==0&&!last&&<span className={c.next>0?'positive':'negative'}>{c.next>0?'+':''}{c.next} next turn</span>}
@@ -274,9 +280,10 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  <div className={'resolve'+(over?' over':'')} aria-live="polite">
  <div>{leader&&!last&&<div className="pinCount">{held} kept · {6+nextCrew-held}{riskCrew!==nextCrew?' or '+(6+riskCrew-held):''} new next turn{pp&&nextCrew<3?' · '+nextCrew+' Crew':''}{keep[2]&&Math.min(nextCrew,riskCrew)===1?' · Held crew fills the row':''}</div>}<b>{summary}{swaps?.fix&&' · Try '+swaps.fix.name+' for '+swaps.fix.from}</b><div>{a&&!over?((a.odds<100?a.odds+'% for '+pts(a.swing(true))+' / risk '+pts(a.swing(false)):pts(a.swing(true)))+' pts before events'): 'Unused stamina expires each turn.'}</div>
  {queued&&<div><strong>{queued.name} {save.target} · {'price' in queued?queued.price:queued.cost+' PP'} reserved</strong> {queued.reason||queued.detail} <button onClick={()=>queue()}>Undo</button></div>}
+ {canTrade&&<label><input type="checkbox" checked={trade} onChange={e=>setTrade(e.target.checked)}/> Packed hall · trade 9 reach for 10 Candidate Support. Keep the stamina discount.</label>}
  {canPledge&&<label><input type="checkbox" checked={pledge} onChange={e=>setPledge(e.target.checked)}/> Promise a hearing by turn {i+3} · +10 Support if kept, −10 if missed</label>}
- {pp&&a&&all&&!over&&<Preview action={save.queued} hearingEffect={followup} tracks={g.tracks} cards={all} previous={previous} risk={a.odds<100}/>}</div>
- <button disabled={!all||over||!!queued?.reason} onClick={()=>{if(all&&!over&&!queued?.reason)reset({...commit(save,all,held?keep:undefined,canPledge&&pledge),review:leader?'turn':undefined})}}>{last?'Count votes':'End turn'} →</button>
+ {pp&&a&&all&&!over&&<Preview convert={convert} action={save.queued} hearingEffect={followup} tracks={g.tracks} cards={all} previous={previous} risk={a.odds<100}/>}</div>
+ <button disabled={!all||over||!!queued?.reason} onClick={()=>{if(all&&!over&&!queued?.reason)reset({...commit(save,all,held?keep:undefined,canPledge&&pledge,convert),review:leader?'turn':undefined})}}>{last?'Count votes':'End turn'} →</button>
  {swaps&&<Compare data={swaps} apply={choose}/>}
  </div></>}
  {done&&<div className="outcome"><small>{seat} · 29 April 2028</small><h1>{won?'Seat retained':'Seat lost'}</h1>

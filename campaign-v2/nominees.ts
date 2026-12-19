@@ -20,11 +20,11 @@ export const localTraits={
  tanya_plibersek:['Neighbourhood network','Local crews gain 2 reach.','Press pressure','Media crews lose 3 reach.']
 } satisfies Record<Nominee,string[]>
 
-export function localEffect(id:Nominee|undefined,[,d,c]:Pick3,repeat:boolean){
+export function localEffect(id:Nominee|undefined,[,d,c]:Pick3,repeat:boolean,lowSupport=false){
  let reach=0,odds=0
  if(id==='ali_france'||style(id)==='forum'){
   if(isForum(d))reach=5
-  if(d.tag==='media')odds=-10
+  if(d.tag==='media')odds=id==='ali_france'&&lowSupport?-5:-10
  }else if(id==='anthony_albanese'){
   reach=(d.tag==='local'?1:0)-(repeat?6:0)
  }else if(id==='jim_chalmers'||style(id)==='media'){

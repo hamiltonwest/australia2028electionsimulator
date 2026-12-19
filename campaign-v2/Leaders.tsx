@@ -1,4 +1,4 @@
-import {trialPrefix} from './Resources'
+import {trial,trialPrefix} from './Resources'
 import {house,scenarios,type Scenario} from './house'
 import {d} from './Local'
 import {homes,eligible,incumbent,progress,type SeatName} from './progress'
@@ -24,7 +24,7 @@ function Card({id,seat,party,choose,label}:{seat:SeatName,id:Nominee,party?:Lead
  const l=party&&leaders[party]
  const [good,bonus,bad,cost]=party&&l?[l.strength,effects[party][0],l.liability,effects[party][1]]:localTraits[id]
  return <Portrait person={person} party={party} candidate={party?undefined:id} choose={choose} label={label}
-  badge={party?'Party leader':'Candidate'} caption={party?'Party-wide':seat} traits={[good,bonus,bad,cost]}/>
+  badge={party?'Party leader':'Candidate'} caption={party?'Party-wide':seat} traits={[good,bonus,bad,trial&&!party&&id==='ali_france'?'Media checks lose 10 points, reduced to 5 at 30% Support or less.':cost]}/>
 }
 
 export function Portrait({person,party,candidate,choose,label,badge,caption,traits,coalition=false}:{

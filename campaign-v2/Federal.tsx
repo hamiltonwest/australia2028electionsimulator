@@ -67,7 +67,7 @@ export function Federal({back}:{back:()=>void}){
   const r=roles[p],s=load(p,scenario)
   return <div key={p} data-role={p} style={p==='COA'?{'--pc':'#245789'} as React.CSSProperties:undefined}>
   <Portrait person={portraits[p]} coalition={p==='COA'} badge={r.office} caption="National"
-   traits={[r.strength,r.good,r.liability,r.bad]} label={!s?'Unreadable save · start again':s.orders.length===20?'View result':s.orders.length?'Resume campaign':'Start campaign'}
+   traits={[r.strength,r.good+(trial?(p==='ALP'?' Summit −5 PP at ≤20% Unity.':' Blitz −5 PP at ≥75% Confidence.'):''),r.liability,r.bad]} label={!s?'Unreadable save · start again':s.orders.length===20?'View result':s.orders.length?'Resume campaign':'Start campaign'}
    choose={()=>{if(s||confirm('Replace this unreadable national save?'))record(s??fresh(p,scenario))}}/>
   </div>
  })}</div><p>Fictional 2028 scenarios. Each leader and starting condition has its own save.</p></div>

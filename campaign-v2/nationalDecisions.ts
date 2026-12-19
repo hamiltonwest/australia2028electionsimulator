@@ -16,6 +16,9 @@ export function blitzTargets(poll:House,seat?:string){
 }
 export function nationalChoices(pp:Treasury,tracks:Attributes,turn:number,spare:number,hasTarget:boolean){
  return options.filter(o=>o.id==='cover'?tracks.unity>=75:o.id==='hearing'?tracks.support>=75:true).map(o=>{
+  const discount=pp.office==='ALP'&&o.id==='summit'&&tracks.unity<=20?'Albanese':
+   pp.office==='COA'&&o.id==='digital'&&tracks.support>=75?'Taylor':''
+  const cost=o.cost-(discount?5:0)
   const used=pp.entries.filter(e=>e.decision===o.id)
   const ready=(used.at(-1)?.turn??-20)+o.gap
   let reason=''
@@ -27,8 +30,8 @@ export function nationalChoices(pp:Treasury,tracks:Attributes,turn:number,spare:
   else if(o.id==='digital'&&spare<1)reason='Reserve 1 fund after the visit'
   else if(used.length>=o.max)reason='All uses spent'
   else if(ready>turn)reason='Available turn '+ready
-  else if(pp.balance<o.cost)reason='Needs '+(o.cost-pp.balance)+' more PP'
+  else if(pp.balance<cost)reason='Needs '+(cost-pp.balance)+' more PP'
   const price=o.id==='cover'?'20 Party Unity':o.id==='hearing'?'20 Public Confidence':undefined
-  return {...o,price,reason,left:o.max-used.length}
+  return {...o,cost,detail:o.detail+(discount?' '+discount+' saves 5 PP.':''),price,reason,left:o.max-used.length}
  })
 }

@@ -25,7 +25,7 @@ export function resolveEffects(before:Attributes,changes:Change[]){
 export type EffectReport=ReturnType<typeof resolveEffects>
 
 // Preview both branches without reading the risk roll. Only the played trio triggers.
-export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hearingEffect?:ReturnType<typeof hearing>,action?:Action|'summit'|'digital'|'cover'|'hearing',repeat=false){
+export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hearingEffect?:ReturnType<typeof hearing>,action?:Action|'summit'|'digital'|'cover'|'hearing',repeat=false,convert=false){
  const [venue,diary,crew]=cards
  function branch(success:boolean){
   const changes:Change[]=[]
@@ -37,6 +37,7 @@ export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hea
   if(hearingEffect?.support)changes.push({source:'hearing',name:hearingEffect.note,unity:0,support:hearingEffect.support})
   else if(diary.id==='listen'&&(before.support<=30||before.scope==='national'&&repeat))add(diary,0,10)
   if(before.scope==='national'&&!success&&diary.tag==='media')add(diary,0,-10)
+  if(convert)changes.push({source:'packed',name:'Packed hall',unity:0,support:10})
   if(action==='relief'||action==='cover')changes.push({source:action,name:action==='cover'?'Frontbench travel':'Call in reserves',unity:-20,support:0,spend:true})
   if(action==='host'||action==='hearing')changes.push({source:action,name:action==='host'?'Community host':'Public hearing',unity:0,support:-20,spend:true})
   if(action==='summit')changes.push({source:'summit',name:'Backbench Peace Summit',unity:20,support:-10})
