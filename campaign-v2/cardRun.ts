@@ -7,7 +7,7 @@ import {afterTurn,type Decision} from './events.ts'
 import {calendar,leaders,type Leader} from './calendar.ts'
 
 type Order={ids:string[],redraw:boolean,reply?:Decision}
-export type CardSave={version:3,nominee?:Nominee,leader?:Leader,revision?:1,seed:number,orders:Order[],redraw:boolean}
+export type CardSave={version:3,review?:'turn',nominee?:Nominee,leader?:Leader,revision?:1,seed:number,orders:Order[],redraw:boolean}
 export function begin(seed:number,leader?:Leader,nominee?:Nominee):CardSave{return {version:3,nominee,leader,revision:1,seed,orders:[],redraw:false}}
 export function assess(g:Run&{nominee?:Nominee,revision?:1,leader?:Leader},cards:Pick3,previous:Card[]){
  const [v,d,c]=cards
@@ -28,9 +28,14 @@ export function assess(g:Run&{nominee?:Nominee,revision?:1,leader?:Leader},cards
  const pressure=(covered?32:40)+(g.revision?2:0)+(g.nominee?1:0)
  const early=g.orders.length>=(g.leader?16:8)
  const swing=(success:boolean)=>Math.round((power-pressure-(success?0:riskCost))*(early?.6:1)*(g.leader?.6:1))
- return {local,reaction,trait,pair,odds,covered,matched,repeat,cost:cost(cards)-trait.discount,next:nextStamina(cards),swing}
+ return {power,pressure,riskCost,early,local,reaction,trait,pair,odds,covered,matched,repeat,cost:cost(cards)-trait.discount,next:nextStamina(cards),swing}
+}
+export type TurnResult={
+ cards:Pick3,assessment:Omit<ReturnType<typeof assess>,'swing'>,success:boolean,delta:number,
+ start:number,finish:number,stamina:number,date:string,commitment:string
 }
 export function play(save:CardSave,sites:readonly string[]){
+ const history:TurnResult[]=[]
  const {seed,orders}=save
  if(save.leader!==undefined&&!Object.hasOwn(leaders,save.leader))throw Error('Unknown leader')
  if(save.nominee!==undefined&&(!save.leader||!Object.hasOwn(nominees,save.nominee)))throw Error('Unknown nominee')
@@ -58,7 +63,9 @@ export function play(save:CardSave,sites:readonly string[]){
   const a=assess(g,cards,previous)
   if(a.cost>stamina)throw Error('Over budget')
   const success=roll(seed,'card-risk',i)*100<a.odds
-  const delta=a.swing(success)
+  const {swing,...assessment}=a
+  const delta=swing(success)
+  const start=g.shift,commitment=promise
   const plan={venue:v.name,action:isForum(d)?0:d.tag==='media'?1:2,team:c.tag==='local'?0:1,reply:order.reply}
   g.targets.push(briefing(g).target)
   g.diaryTags.push(d.tag)
@@ -67,12 +74,13 @@ export function play(save:CardSave,sites:readonly string[]){
   g.log.push([dates[i],v.name,d.name,c.name,a.pair.name,a.local.note,a.trait.note,a.reaction,a.covered?'Rival contested':'Rival unopposed',
    a.odds<100?(success?'Risk paid off':'Backfire'):'',pts(delta)+' pts',a.cost+'/'+stamina+' stamina'].filter(Boolean).join(' · '))
   ;({promise,pending}=afterTurn(g,plan,promise,journal,dates))
+  history.push({cards,assessment,success,delta,start,finish:g.shift,stamina,date:dates[i],commitment})
   previous=cards
   stamina=a.next
  }
  if((pending||orders.length===dates.length)&&save.redraw)throw Error('Invalid redraw')
  const current=pending||orders.length===dates.length?null:hand(save.redraw)
- return {g,stamina,previous,journal,pending,promise,current}
+ return {g,stamina,previous,journal,pending,promise,current,history}
 }
 export function commit(save:CardSave,cards:Pick3):CardSave{
  return {...save,orders:[...save.orders,{redraw:save.redraw,ids:cards.map(c=>c.id)}],redraw:false}

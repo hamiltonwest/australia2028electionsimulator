@@ -46,7 +46,14 @@ with sync_playwright() as w:
    p.evaluate("""()=>{for(let row of document.querySelectorAll('.suit'))[...row.querySelectorAll('button')].sort((a,b)=>Number(a.querySelector('.coin').textContent)-Number(b.querySelector('.coin').textContent))[0].click()}""")
    assert not p.locator('.resolve button').is_disabled()
    p.locator('.resolve button').evaluate('e=>e.click()')
-   if p.locator('dialog[open]').count():
+   p.locator('dialog.resolution[open]').wait_for()
+   assert p.locator('.played > div').count()==3
+   if turn==0:
+    p.reload()
+    enter()
+    p.locator('dialog.resolution[open]').wait_for()
+   p.locator('.advance').click()
+   if p.locator('dialog.dispatch[open]').count():
     if turn==1:
      p.reload()
      enter()

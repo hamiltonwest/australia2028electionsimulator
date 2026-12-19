@@ -162,3 +162,21 @@ test('candidate benefits and costs depend on diary, crew and repetition',()=>{
  assert.equal(localEffect('jim_chalmers',forum,false).reach,-2)
  assert.equal(localEffect('tanya_plibersek',forum,false).reach,-3)
 })
+test('turn results survive reload and account for every point of reach',()=>{
+ let save=begin(73,'anthony_albanese','ali_france')
+ for(let i=0;i<20;i++){
+  const {g,current,stamina}=play(save,sites)
+  const plan=combinations(current).find(p=>cost(p)<=stamina)
+  save={...commit(save,plan),review:'turn'}
+  const turn=play(save,sites)
+  const r=turn.history.at(-1),a=r.assessment
+  assert.equal(r.start,g.shift)
+  assert.equal(r.delta,Math.round((a.power-a.pressure-(r.success?0:a.riskCost))*(i>=16?.6:1)*.6))
+  assert.equal(r.finish,turn.g.shift)
+  assert.equal(r.finish-r.start-r.delta,r.commitment?(isForum(plan[1])?9:-28):0)
+  assert.deepEqual(turn,play(JSON.parse(JSON.stringify(save)),sites))
+  save={...save,review:undefined}
+  assert.deepEqual(turn,play(save,sites))
+  if(turn.pending)save=reply(save,sites,0)
+ }
+})

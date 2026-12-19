@@ -1,3 +1,4 @@
+import {Resolution} from './Resolution'
 import {house,scenarios,type Scenario,type Round} from './house'
 import {nationalTrail} from './national'
 import {HouseBoard} from './HouseBoard'
@@ -59,7 +60,7 @@ function Board({scenario,seat,save,record,back,error}:{scenario:Scenario,seat:Se
  const [selection,select]=useState<number[]>([-1,-1,-1])
  const [booth,locate]=useState(-1)
  const [focus,zoom]=useState(0)
- const {g,previous,current,stamina,promise,journal,pending}=play(save,sites)
+ const {g,previous,current,stamina,promise,journal,pending,history}=play(save,sites)
  const dates=calendar(save),leader=save.leader,nominee=save.nominee
  const i=g.orders.length,done=i===dates.length,last=i===dates.length-1
  const rival=leader&&current?tactic(g):null
@@ -106,7 +107,7 @@ function Board({scenario,seat,save,record,back,error}:{scenario:Scenario,seat:Se
  </div>
  {federal&&<HouseBoard {...federal} done={done}/>}
  {error&&<p role="alert">Storage unavailable. This game is in memory only.</p>}
- {pending&&<Dispatch seat={seat} card={pending} date={dates[i-1]} respond={n=>reset(reply(save,sites,n))}/>}
+ {save.review&&result&&history.length>0?<Resolution turn={i} scenario={scenario} seed={save.seed} result={result} entry={history[i-1]} next={pending?'Answer the press':done?'Election night':'Next turn'} close={()=>record({...save,review:undefined})}/>:pending&&<Dispatch seat={seat} card={pending} date={dates[i-1]} respond={n=>reset(reply(save,sites,n))}/>}
  <div className="board">
  <div className="plans">
  {current&&<>
@@ -130,7 +131,7 @@ function Board({scenario,seat,save,record,back,error}:{scenario:Scenario,seat:Se
  </button>)}</div>)}
  <div className={'resolve'+(over?' over':'')} aria-live="polite">
  <div><b>{summary}</b><div>{a&&!over?((a.odds<100?a.odds+'% for '+pts(a.swing(true))+' / risk '+pts(a.swing(false)):pts(a.swing(true)))+' pts before events'): 'Unused stamina expires each turn.'}</div></div>
- <button disabled={!all||over} onClick={()=>{if(all&&!over)reset(commit(save,all))}}>{last?'Count votes':'End turn'} →</button>
+ <button disabled={!all||over} onClick={()=>{if(all&&!over)reset({...commit(save,all),review:leader?'turn':undefined})}}>{last?'Count votes':'End turn'} →</button>
  </div></>}
  {done&&<div className="outcome"><small>{seat} · 29 April 2028</small><h1>{won?'Seat retained':'Seat lost'}</h1>
  <h2>{pair}</h2>
