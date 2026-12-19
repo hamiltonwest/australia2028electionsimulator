@@ -15,8 +15,12 @@ export type Decision={id:Id,option:number}
 type Order=Plan & {reply?:Decision}
 export type Save={version:2,seed:number,orders:Order[]}
 export function fresh(seed:number):Save{return {version:2,seed,orders:[]}}
-function schedule(seed:number){
+function schedule(seed:number,long:boolean){
  const deck=shuffled(seed,'cards',Object.keys(questions) as Id[])
+ if(long){
+  const rounds=[2,5,8,12,16,19].slice(0,roll(seed,'extra',1)<.5?5:6)
+  return new Map(rounds.map((turn,i)=>[turn,deck[i]]))
+ }
  const times=[2,roll(seed,'timing',1)<.5?4:5,7]
  if(roll(seed,'timing',2)<.5)times.push(9)
  return new Map(times.map((turn,i)=>[turn,deck[i]]))
@@ -48,15 +52,15 @@ export function answer(save:Save,venues:readonly string[],option:number):Save{
  return {...save,orders}
 }
 
-export function afterTurn(g:ReturnType<typeof initial>,p:Order,promise:string,journal:string[]){
+export function afterTurn(g:ReturnType<typeof initial>,p:Order,promise:string,journal:string[],timeline=dates){
   const turn=g.orders.length
   if(promise){
    const kept=p.action===0, effect=kept?9:-28
    g.shift+=effect
-   journal.push(dates[turn-1]+' · '+promise+' · '+(kept?'Forum delivered':'Broken commitment')+' · '+pts(effect)+' pts')
+   journal.push(timeline[turn-1]+' · '+promise+' · '+(kept?'Forum delivered':'Broken commitment')+' · '+pts(effect)+' pts')
    promise=''
   }
-  const id=schedule(g.seed).get(turn)
+  const id=schedule(g.seed,timeline.length===20).get(turn)
   if(!id){
    if(p.reply)throw Error('Unexpected reply')
    return {promise,pending:undefined}
@@ -70,6 +74,6 @@ export function afterTurn(g:ReturnType<typeof initial>,p:Order,promise:string,jo
   g.shift+=effect
   if(option===0)promise=card.title
   if(option===2)g.power+=2
-  journal.push(dates[turn-1]+' · '+card.title+' · '+card.options[option].label+' · '+pts(effect)+' pts'+[' · Forum due next turn',success?' · Strong coverage':' · Backlash',' · +2 power'][option])
+  journal.push(timeline[turn-1]+' · '+card.title+' · '+card.options[option].label+' · '+pts(effect)+' pts'+[' · Forum due next turn',success?' · Strong coverage':' · Backlash',' · +2 power'][option])
   return {promise,pending:undefined}
 }

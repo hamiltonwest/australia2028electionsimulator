@@ -63,3 +63,37 @@ test('pre-tuning card saves retain the earlier pressure rules',()=>{
  assert.equal(play(old,sites).g.shift,play(order,sites).g.shift+2)
  assert.throws(()=>play({...save,revision:999},sites))
 })
+import {leaders,calendar} from './calendar.ts'
+import {leaderEffect} from './cardRun.ts'
+import {briefing} from './trail.ts'
+test('20-turn campaigns keep their chosen leader, final turn and hearing deadlines',()=>{
+ for(const leader of Object.keys(leaders)){
+  let save=begin(33,leader)
+  const seen=new Set()
+  for(let i=0;i<20;i++){
+   const {current,g,promise,stamina}=play(save,sites)
+   assert.equal(g.leader,leader)
+   seen.add(briefing(g).headline)
+   if(i===19)assert.ok(current.flat().every(c=>c.next<=0))
+   const valid=combinations(current).filter(p=>cost(p)<=stamina&&(!promise||isForum(p[1])))
+   save=commit(save,valid[0])
+   if(play(save,sites).pending)save=reply(save,sites,0)
+  }
+  const r=play(JSON.parse(JSON.stringify(save)),sites)
+  assert.equal(seen.size,20)
+  assert.equal(r.current,null)
+  assert.equal(r.promise,'')
+  assert.equal(r.g.log.length,20)
+  assert.ok(r.journal.length>=10)
+  assert.equal(calendar(save).at(-1),'28 Apr')
+ }
+ assert.equal(calendar(begin(1)).length,10)
+})
+test('leader bonuses and liabilities are applied independently',()=>{
+ const set=[{id:'rival',tag:'contest'},{id:'forum',tag:'local'},{id:'volunteers'}]
+ assert.equal(leaderEffect('anthony_albanese',set,true).discount,1)
+ assert.equal(leaderEffect('anthony_albanese',set,true).reach,-6)
+ assert.equal(leaderEffect('jim_chalmers',set,false).odds,-8)
+ assert.equal(leaderEffect('tanya_plibersek',set,false).reach,1)
+ assert.equal(leaderEffect(undefined,set,true).note,'')
+})

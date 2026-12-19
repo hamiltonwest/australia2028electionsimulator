@@ -48,8 +48,8 @@ export const cost=(p:Pick3)=>p.reduce((n,c)=>n+c.cost,0)-combo(p).discount
 export function combinations([v,d,c]:Hand){
  return v.flatMap(a=>d.flatMap(b=>c.map(x=>[a,b,x] as Pick3)))
 }
-export function deal(seed:number,turn:number,locations:readonly string[],rival:string,stamina:number,previous:Card[]=[],due=false,redraw=0):Hand{
- const final=turn===9
+export function deal(seed:number,turn:number,locations:readonly string[],rival:string,stamina:number,previous:Card[]=[],due=false,redraw=0,length=10):Hand{
+ const final=turn===length-1
  const available=(c:Card)=>!(final&&c.next>0)&&!(c.next!==0&&previous.some(last=>last.id===c.id))
  const names=shuffled(seed,'sites'+turn+'-'+redraw,locations.filter(n=>n!==rival))
  const contest=card('rival',rival,4,0,'Rival here · disrupt or backfire','contest',18)

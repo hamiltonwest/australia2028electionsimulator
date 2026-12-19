@@ -1,0 +1,32 @@
+{
+  "anthony_albanese": {
+    "name": "Anthony Albanese",
+    "strength": "Incumbency Machine",
+    "liability": "Third-Term Fatigue",
+    "art": {
+      "src": "assets/img/cards/anthony-albanese.webp",
+      "pos": "50% 15%",
+      "credit": "Photo: Not credited by the source · Source: The Nightly (Anthony Albanese confident Labor can form government at next election despite dismal polling) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "jim_chalmers": {
+    "name": "Jim Chalmers",
+    "strength": "Treasury Communicator",
+    "liability": "Coup Scar",
+    "art": {
+      "src": "assets/img/cards/jim-chalmers.webp",
+      "pos": "50% 25%",
+      "credit": "Photo: Not credited by the source · Source: The Daily Telegraph (James Morrow: Jim Chalmers pivots to budget savings as economic reality shatters values-based capitalism vision) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "tanya_plibersek": {
+    "name": "Tanya Plibersek",
+    "strength": "Inner-City Firewall",
+    "liability": "Resource-State Friction",
+    "art": {
+      "src": "assets/img/cards/tanya-plibersek.webp",
+      "pos": "50% 22%",
+      "credit": "Photo: See the Commons file page · Source: Wikimedia Commons (File:Tanya_Plibersek_New_Colombo_2013.jpg) · Licence: Free licence, per the Commons file page · Edit: cropped"
+    }
+  }
+}
