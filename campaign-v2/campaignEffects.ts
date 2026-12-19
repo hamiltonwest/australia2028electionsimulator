@@ -20,7 +20,7 @@ export function resolveEffects(before:Attributes,changes:Change[]){
 export type EffectReport=ReturnType<typeof resolveEffects>
 
 // Preview both branches without reading the risk roll. Only the played trio triggers.
-export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hearingEffect?:ReturnType<typeof hearing>,action?:Action|'summit'|'digital'){
+export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hearingEffect?:ReturnType<typeof hearing>,action?:Action|'summit'|'digital',repeat=false){
  const [venue,diary,crew]=cards
  function branch(success:boolean){
   const changes:Change[]=[]
@@ -30,7 +30,7 @@ export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hea
   if(diary.id==='rally')add(diary,-10,success?10:0)
   if(diary.id==='prep'&&!previous[2]?.meeting&&previous[2]?.id==='blitz')add(diary,10,0)
   if(hearingEffect?.support)changes.push({source:'hearing',name:hearingEffect.note,unity:0,support:hearingEffect.support})
-  else if(diary.id==='listen'&&before.support<=30)add(diary,0,10)
+  else if(diary.id==='listen'&&(before.support<=30||before.scope==='national'&&repeat))add(diary,0,10)
   if(before.scope==='national'&&!success&&diary.tag==='media')add(diary,0,-10)
   if(action==='summit')changes.push({source:'summit',name:'Backbench Peace Summit',unity:20,support:-10})
   if(action==='organisers')changes.push({source:'organisers',name:'Borrow organisers',unity:-10,support:0})
@@ -52,4 +52,14 @@ export function hearing(turn:number,due:number,diary:Card,pledge=false){
  if(diary.id==='listen'||diary.id==='forum')return {next:0,note:'Return hearing kept',support:10}
  if(turn>=due)return {next:0,note:'Return hearing missed',support:-10}
  return {next:due,note:'Return hearing due by turn '+due}
+}
+
+export type ReturnVisit={state:string,seat:string,due:number}
+export function stateHearing(turn:number,open:ReturnVisit|undefined,diary:Card,seat:string,state:string,promise=false){
+ if(promise&&(open||turn>18||diary.id!=='forum'))throw Error('Invalid state hearing')
+ if(promise)return {pending:{state,seat,due:turn+2},note:state+' hearing promised by turn '+(turn+2),next:turn+2}
+ if(!open)return {pending:undefined,note:'',next:0}
+ const kept=state===open.state&&(diary.id==='forum'||diary.id==='listen')
+ if(kept||turn>=open.due)return {pending:undefined,note:open.state+' hearing '+(kept?'kept':'missed'),support:kept?10:-10,next:0}
+ return {pending:open,note:open.state+' hearing due by turn '+open.due,next:open.due}
 }

@@ -149,6 +149,9 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
  <div className="boardNotes">
  <details><summary>Leader traits and campaign rules</summary>
  <p>Play one per row. Keep one spare per row. Changing states costs one stamina unless you take drivers.</p>
+ {pp&&<><p>At 30% Party Unity you draw two Crew cards. At 15% you draw one. A Team meeting restores 15 points for free but costs your crew benefits. A Summit costs 35 PP and trades 10 Confidence for 20 Unity.</p>
+ <p>Media backfires cost 10 Confidence. At 30% or less, repeat visits add 8 risk points unless you listen. A Listening session on a repeat visit restores 10 Confidence. To keep a forum promise, hold a forum or listening session in the same state within two turns.</p>
+ <p>Budget 30 PP and one extra fund for a Digital Blitz. Choose a second outer-metro seat in the same state to receive half the visit effect, including a loss.</p></>}
  <p>{r.office} · {scenarios[scenario].title}</p><b>{r.strength}</b><p>{r.good}</p><b>{r.liability}</b><p>{r.bad}</p>
  <h2>Winning the headline</h2>
  <p>A successful pitch adds spending, a reach modifier and a random score from 0 to 6. Challenging the rival adds 0.5 to a successful pitch and 12 points of risk. A backfire starts at −2. The higher pitch wins a national swing and a bonus in the featured area.</p>
@@ -232,8 +235,10 @@ function Bulletin({effects,resumed,party,turn,polls,reports,trips,archived,close
  <div className={'riskLine '+(step<6?'waiting':player.backfire?'failed':'passed')}>
  {player.backfire?'Backfire':'Visit successful'} · {player.risk}% risk · {pts(player.effect)} {roles[party].party} primary in {player.seat}</div>
  {step>=6&&<Summary report={effects[turn-1]} animate={!!factor}/>}
+ {step>=6&&player.hearing&&<p>{player.hearing}</p>}
  {step>=6&&player.decision&&<p><b>{player.decision} · {player.ppCost} PP</b>{player.spread&&' · 1 extra fund · '+player.spread.seat+' '+pts(player.spread.effect)+' primary pts'}</p>}
  <SwingMap extra={player.spread?.seat} before={before} after={after} flips={flips} party={party} focus={player.seat} revealed={step>=7}/>
+ {step>=6&&opponent.hearing&&<p>Rival · {opponent.hearing}</p>}
  {step>=6&&opponent.decision&&<p>Rival · {opponent.decision} · {opponent.ppCost} PP{opponent.spread&&' · '+opponent.spread.seat+' '+pts(opponent.spread.effect)+' pts'}</p>}
  <p>National pitch · Labor {report.labor.pitch.toFixed(2)} / Coalition {report.coalition.pitch.toFixed(2)}</p>
  <FederalStops report={report} home={after.local.name}/>

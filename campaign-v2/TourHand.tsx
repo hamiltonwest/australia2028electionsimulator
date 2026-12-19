@@ -1,7 +1,7 @@
 import {Decisions} from './Decisions'
 import {nationalChoices,blitzTargets,type Strategy} from './nationalDecisions'
 import {assignCrew} from './localDecisions'
-import {previewEffects} from './campaignEffects'
+import {previewEffects,stateHearing} from './campaignEffects'
 import {crewSlots} from './hand'
 import type {Treasury} from './politicalPower'
 import type {Attributes} from './attributes'
@@ -21,6 +21,7 @@ import {playCue,soundPref} from './sound'
 
 type Props={pp?:Treasury,target?:string,setTarget:(seat?:string)=>void,tracks?:Attributes,previous:Card[],deal:boolean,heldStop:number,holdStop:(n:number)=>void,tour:Tour,poll:House,desk:Desk,party:Party,turn:number,route?:string,venue?:string,select:(seat:string)=>void,commit:(order:Order)=>void}
 export function TourHand({pp,target,setTarget,tracks,previous,deal,heldStop,holdStop,tour,poll,desk,party,turn,route,venue,select,commit}:Props){
+ const [pledge,promise]=useState('')
  const [decision,setDecision]=useState<Strategy>()
  const hand=assignCrew(routeHand(tour,poll,route),decision)
  const [picks,pick]=useState([-1,-1,-1])
@@ -36,7 +37,11 @@ export function TourHand({pp,target,setTarget,tracks,previous,deal,heldStop,hold
  const queued=choices.find(c=>c.id===decision)
  const invalid=queued?.reason||(decision==='digital'&&!targets.includes(target??'')?'Target changed. Undo and select again.':'')
  const queue=(id?:Strategy,seat?:string)=>{setDecision(id);setTarget(seat)}
- const projected=tracks&&trip?previewEffects(tracks,trip.cards,previous,undefined,decision):undefined
+ const state=(seat:string)=>poll.rows.find(r=>r.name===seat)!.state
+ const canPledge=tracks&&turn<=18&&!tour.hearing&&trip?.cards[1].id==='forum'
+ const accepted=!!canPledge&&pledge===venue
+ const followup=tracks&&trip?stateHearing(turn,tour.hearing,trip.cards[1],trip.cards[0].name,state(trip.cards[0].name),accepted):undefined
+ const projected=tracks&&trip?previewEffects(tracks,trip.cards,previous,followup,decision,chosen?.repeat):undefined
  const nextCrew=crewSlots(projected?.success.after.unity??tracks?.unity??50)
  const otherCrew=crewSlots(projected?.backfire.after.unity??tracks?.unity??50)
  const keep:Keep=pins.map((slot,k)=>{
@@ -54,8 +59,8 @@ export function TourHand({pp,target,setTarget,tracks,previous,deal,heldStop,hold
  }):null
  const spent=trip?.spent??cards.reduce((sum,c)=>sum+c.cost,0)
  const over=spent>tour.stamina
- const state=(seat:string)=>poll.rows.find(r=>r.name===seat)!.state
  function play(k:number,j:number){
+  if(k===1)promise('')
   if(k===0)select(hand[0][j].name)
   else pick(old=>old.map((x,n)=>n===k?j:x))
   if(k!==0&&pins[k]===j)pin(old=>old.map((x,n)=>n===k?-1:x))
@@ -78,6 +83,8 @@ export function TourHand({pp,target,setTarget,tracks,previous,deal,heldStop,hold
     <b>{k===0?(j+1)+' · ':''}{c.name}</b>
     <span className="hint">{k===0?state(c.name)+' · '+title:k===1?(c.tag==='media'&&c.cost>=3&&funds(desk)>=4?'Ad blitz · 4 funds':c.cost<=2?'Drive · 1 fund':'Town hall · 2 funds'):c.meeting?c.text:c.id==='drivers'?'Free interstate travel':c.tag==='media'?'−8 risk points':c.text}</span>
     {c.relief&&<b>Emergency −{c.relief} stamina</b>}
+    {tracks&&k===1&&c.id==='rally'&&<span className="hint">−10 Unity · +10 Confidence on success</span>}
+    {tracks&&k===1&&c.tag==='media'&&<span className="hint">Backfire · −10 Confidence</span>}
     <span className="reach">{c.reach} reach</span>
     {!!c.next&&!last&&<span className={c.next>0?'positive':'negative'}>{c.next>0?'+':''}{c.next} next</span>}
    </button>
@@ -95,16 +102,20 @@ export function TourHand({pp,target,setTarget,tracks,previous,deal,heldStop,hold
  {trip&&chosen?<><b>{chosen.mode} · {trip.reach} reach {trip.pair.name&&' · '+trip.pair.name+' +'+trip.pair.boost}</b>
  <div>Pitch {trip.pitch>=0?'+':''}{trip.pitch.toFixed(2)} · {chosen.cost} funds · {pts(chosen.gain)} pts or {chosen.risk}% risk of {pts(-chosen.loss)}</div>
  <div>{trip.travel?'Travel costs 1':'Free travel'}{chosen.repeat?' · Repeat visit, half gain':''}</div></>:'Choose a venue, diary and crew'}
+ {canPledge&&venue&&<label><input type="checkbox" checked={accepted} onChange={e=>promise(e.target.checked?venue:'')}/> Promise a {state(venue)} hearing by turn {turn+2} · +10 Confidence if kept, −10 if missed</label>}
+ {tour.hearing&&<div>Forum or Listening session in {tour.hearing.state} by turn {tour.hearing.due} <button onClick={()=>select(tour.hearing!.seat)}>Return to {tour.hearing.seat}</button></div>}
+ {!!trip?.relief&&<b>Hearing assistance · −{trip.relief} stamina</b>}
+ {!!trip?.mobilisation&&<b>Mobilisation · +0.5 pitch</b>}
  {!!trip?.scrutiny&&<b>Low Confidence · +8 risk on repeat visits</b>}
  {queued&&<div><b>{queued.name} · {queued.cost} PP reserved</b> {invalid||queued.detail}
  {decision==='digital'&&!invalid&&chosen&&<span> {target} · {pts(chosen.gain/2)} or {pts(-chosen.loss/2)} pts</span>}
  <button onClick={()=>queue()}>Undo</button></div>}
- {tracks&&trip&&!over&&<Preview action={decision} tracks={tracks} cards={trip.cards} previous={previous} risk/>}
+ {tracks&&trip&&!over&&<Preview repeat={chosen?.repeat} hearingEffect={followup} action={decision} tracks={tracks} cards={trip.cards} previous={previous} risk/>}
  {over&&<b>Over by {spent-tour.stamina} stamina{swaps?.fix&&' · Try '+swaps.fix.name+' for '+swaps.fix.from}</b>}
  {!last&&<div className="pinCount">{held} kept · {6+nextCrew-held}{nextCrew!==otherCrew?' or '+(6+otherCrew-held):''} fresh{keep[2]&&Math.min(nextCrew,otherCrew)===1?' · Held Crew fills row':''} · {trip?.next??'—'} stamina next turn</div>}
  </div>
  <button disabled={!trip||over||!!invalid} onClick={()=>{
-  if(trip&&!over&&!invalid)commit({seat:trip.cards[0].name,action:trip.action,play:{decision,target,ids:cards.map(c=>c.id),route,keep}})
+  if(trip&&!over&&!invalid)commit({seat:trip.cards[0].name,action:trip.action,play:{pledge:accepted||undefined,decision,target,ids:cards.map(c=>c.id),route,keep}})
  }}>End turn →</button>
  {swaps&&<Compare data={swaps} apply={play}/>}
  </div>

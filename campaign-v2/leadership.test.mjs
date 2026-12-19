@@ -153,3 +153,17 @@ test('both national opponents commit before play and respect budgets in all scen
   assert.deepEqual(play(JSON.parse(JSON.stringify(save))).reports,state.reports)
  }
 })
+
+import {stateHearing} from './campaignEffects.ts'
+test('state hearings count only in the promised state and expire once',()=>{
+ const pledge=stateHearing(18,undefined,{id:'forum'},'Hume','NSW',true).pending
+ assert.equal(pledge.due,20)
+ assert.equal(stateHearing(19,pledge,{id:'listen'},'Perth','WA').pending,pledge)
+ assert.equal(stateHearing(20,pledge,{id:'forum'},'Sydney','NSW').support,10)
+ assert.equal(stateHearing(20,pledge,{id:'listen'},'Perth','WA').support,-10)
+ assert.throws(()=>stateHearing(19,undefined,{id:'forum'},'Hume','NSW',true))
+ const {result,desk}=play({seed:1,scenario:'tight',party:'COA',orders:[]})
+ const carry=[null,null,{slot:2,card:{id:'blitz',cost:5,next:-2,reach:22,tag:'local'}}]
+ const tour=drawTour(7,19,result,'COA','Perth',[{name:'Perth',next:-3}],carry,attributes('national',10,20),pledge)
+ assert.ok(combinations(tour.hand).some(p=>p[0].name==='Hume'&&p[1].id==='listen'&&itinerary(tour,result,desk,p).spent<=7))
+})

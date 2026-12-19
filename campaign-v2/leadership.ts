@@ -1,6 +1,6 @@
 import {nationalChoices,blitzTargets} from './nationalDecisions.ts'
 import {commitDecision,type Treasury,treasury,openTurn} from './politicalPower.ts'
-import {previewEffects,type EffectReport} from './campaignEffects.ts'
+import {stateHearing,type ReturnVisit,previewEffects,type EffectReport} from './campaignEffects.ts'
 import {attributes} from './attributes.ts'
 import {assignCrew} from './localDecisions.ts'
 import {combinations} from './hand.ts'
@@ -70,8 +70,8 @@ function visit(save:Leadership,turn:number,desk:Desk,poll:House,order:Order,trip
 
 // Build an order from yesterday's geography and public results only.
 // The visit roll is evaluated after the plan is locked.
-function rivalOrder(seed:number,turn:number,party:Party,desk:Desk,poll:House,previous:Card[],lastStop:string,tracks:ReturnType<typeof attributes>,pp:Treasury){
- const tour=drawTour((seed^0x627573)>>>0,turn-1,poll,party,lastStop,previous,[],tracks)
+function rivalOrder(seed:number,turn:number,party:Party,desk:Desk,poll:House,previous:Card[],lastStop:string,tracks:ReturnType<typeof attributes>,pp:Treasury,hearing?:ReturnVisit){
+ const tour=drawTour((seed^0x627573)>>>0,turn-1,poll,party,lastStop,previous,[],tracks,hearing)
  if(!previous.length)tour.origin=roles[party].home
  const choices=nationalChoices(pp,tracks,turn,0,false)
  const recovery=choices.find(o=>o.id==='summit'&&!o.reason)??choices.find(o=>o.id==='meeting'&&!o.reason)
@@ -87,12 +87,14 @@ function rivalOrder(seed:number,turn:number,party:Party,desk:Desk,poll:House,pre
   const extra=blitzTargets(poll,seat).sort((a,b)=>a.margin-b.margin)[0]
   const digital=!recovery&&extra&&nationalChoices(pp,tracks,turn,funds(desk)-t.cost,true).some(o=>o.id==='digital'&&!o.reason)
   const expectation=t.gain-(t.gain+t.loss)*t.risk/100
-  const score=expectation*(digital?1.35:1)+(trip.pitch+t.cost)*4*(1-t.risk/100)
+  const honour=hearing&&row.state===hearing.state&&['listen','forum'].includes(cards[1].id)
+  const score=(honour?20:0)+expectation*(digital?1.35:1)+(trip.pitch+t.cost)*4*(1-t.risk/100)
     -Math.min(12,row.margin)*2+(turn===20?0:(trip.next-10)*2)
     +roll(seed,'rival-order-'+cards.map(c=>c.id).join('/'),turn)*8
   if(score<=best)continue
   best=score
-  order={seat,action,play:{ids:cards.map(c=>c.id),decision:digital?'digital':recovery?.id,target:digital?extra.name:undefined}}
+  const pledge=cards[1].id==='forum'&&turn<=18&&!hearing&&tracks.support<75
+  order={seat,action,play:{pledge,ids:cards.map(c=>c.id),decision:digital?'digital':recovery?.id,target:digital?extra.name:undefined}}
  }
  if(!order)throw Error('No affordable national stop')
  return {order,tour}
@@ -110,13 +112,14 @@ export function leadership(save:Leadership,data:Prepared,count:Counter){
  let previous:Card[]=[],carry:Carry=[]
  const pp=save.experiment?treasury(party):undefined
  let tracks=attributes('national')
+ let hearing:ReturnVisit|undefined,rivalHearing:ReturnVisit|undefined
  const effects:EffectReport[]=[]
  const trips:(Trip|undefined)[]=[]
  const other=party==='ALP'?'COA':'ALP'
  const rivalPP=pp?treasury(other):undefined
  let rivalTracks=attributes('national'),rivalCards:Card[]=[]
  const opponentHistory=[]
- const chooseRival=(poll:House,turn:number)=>rivalPP?rivalOrder(seed,turn,other,opponent,poll,rivalCards,desk.recent[0]??roles[party].home,rivalTracks,rivalPP):null
+ const chooseRival=(poll:House,turn:number)=>rivalPP?rivalOrder(seed,turn,other,opponent,poll,rivalCards,desk.recent[0]??roles[party].home,rivalTracks,rivalPP,rivalHearing):null
  for(const [i,order] of orders.entries()){
   const poll=polls[i],turn=i+1
   const choice=chooseRival(poll,turn)
@@ -124,7 +127,10 @@ export function leadership(save:Leadership,data:Prepared,count:Counter){
   if(choice&&rivalPP){
    const {trip}=readTour(choice.tour,poll,opponent,choice.order.play!,i)
    ai=visit({...save,party:other},turn,opponent,poll,choice.order,trip,rivalPP,rivalTracks)
-   const outcome=previewEffects(rivalTracks,trip.cards,rivalCards,undefined,choice.order.play?.decision)[ai.backfire?'backfire':'success']
+   const followup=stateHearing(turn,rivalHearing,trip.cards[1],ai.seat,ai.state,choice.order.play?.pledge)
+   rivalHearing=followup.pending
+   if(followup.note)ai.hearing=followup.note
+   const outcome=previewEffects(rivalTracks,trip.cards,rivalCards,followup,choice.order.play?.decision,opponent.recent.includes(ai.seat))[ai.backfire?'backfire':'success']
    opponentHistory.push({trip,stamina:choice.tour.stamina,crew:choice.tour.hand[2].length,outcome,balance:rivalPP.balance})
    rivalCards=trip.cards
    rivalTracks=outcome.after
@@ -132,7 +138,7 @@ export function leadership(save:Leadership,data:Prepared,count:Counter){
   }else ai=plan(seed,turn,other,opponent,poll.rows,poll.majority)
   let trip:Trip|undefined
   if(order.play){
-   const tour=drawTour(seed,i,poll,party,ai.seat,previous,carry,pp?tracks:undefined)
+   const tour=drawTour(seed,i,poll,party,ai.seat,previous,carry,pp?tracks:undefined,hearing)
    const resolved=readTour(tour,poll,desk,order.play,i)
    trip=resolved.trip
    if(trip.cards[0].name!==order.seat||trip.action!==order.action)throw Error('Invalid itinerary')
@@ -143,7 +149,10 @@ export function leadership(save:Leadership,data:Prepared,count:Counter){
   const player=visit(save,turn,desk,poll,order,trip,pp,tracks)
   if(trip){
    if(save.experiment){
-    const report=previewEffects(tracks,trip.cards,previous,undefined,order.play?.decision)[player.backfire?'backfire':'success']
+    const followup=stateHearing(turn,hearing,trip.cards[1],player.seat,player.state,order.play?.pledge)
+    hearing=followup.pending
+    if(followup.note)player.hearing=followup.note
+    const report=previewEffects(tracks,trip.cards,previous,followup,order.play?.decision,desk.recent.includes(player.seat))[player.backfire?'backfire':'success']
     effects[i]=report
     tracks=report.after
    }
@@ -160,6 +169,6 @@ export function leadership(save:Leadership,data:Prepared,count:Counter){
  const planned=orders.length<20?chooseRival(result,orders.length+1):null
  const rival=planned?{seat:planned.order.seat,mode:actions[planned.order.action].mode}:
   orders.length<20?plan(seed,orders.length+1,other,opponent,result.rows,result.majority):null
- const tour=rival?drawTour(seed,orders.length,result,party,rival.seat,previous,carry,pp?tracks:undefined):null
+ const tour=rival?drawTour(seed,orders.length,result,party,rival.seat,previous,carry,pp?tracks:undefined,hearing):null
  return {rivalPP,rivalTracks,opponentHistory,pp,tracks,effects,result,polls,reports,desk,rival,tour,trips,issue:agenda[orders.length]}
 }

@@ -1,6 +1,6 @@
 # Campaign V2 roadmap
 
-**Next up · Phase C, E3 and D3** — Adapt cards and decisions for both national leaders and their AI opponents. Phases A and B are available via `?effects=1` in the campaign build. The current build includes campaign stages through 4.1 and the first board and dispatch overhaul through UI-4c.
+**Next up · Phase D, E4 and D4** — Trial optional high-track actions, combo conversions and politician traits. Phases A through C are available via `?effects=1` in the campaign build. The current build includes campaign stages through 4.1 and the first board and dispatch overhaul through UI-4c.
 
 This page sets the delivery order and tracks progress. The [interface brief](UI-OVERHAUL.md), [card effects](CARD-EFFECTS.md) and [Political Power and Decisions](DECISIONS.md) describe the detailed rules and tests. E numbers identify card effects, D numbers identify decisions and UI numbers identify interface work. Each phase combines the pieces players need together.
 
@@ -10,8 +10,8 @@ This page sets the delivery order and tracks progress. The [interface brief](UI-
 | --- | --- | --- | --- |
 | A | E1, D1, UI-4.1 | See what a plan costs and how it changes the campaign | Implemented in playtest |
 | B | E2, D2, UI-4.2 | Manage a local team, recover lost Crew slots and keep promises | Implemented in beta |
-| C | E3, D3, UI-4.3 | Run a national campaign against an AI with the same constraints | Next |
-| D | E4, D4, UI-4.4 | Trade influence for opportunities and build around politician traits | Planned |
+| C | E3, D3, UI-4.3 | Run a national campaign against an AI with the same constraints | Implemented in beta |
+| D | E4, D4, UI-4.4 | Trade influence for opportunities and build around politician traits | Next |
 | E | E5, D4 follow-up, UI-5, 4.2–4.3 | Face a national question each turn and a debate on turn four | Planned |
 | F | 4.4–6.0 | Resolve the election, pursue leadership and build a collection | Planned |
 | G | 6.1–7.0 | Expand playable campaigns and prepare for release | Proposed |
@@ -47,6 +47,18 @@ Keep three Venue and three Diary slots. Team meeting restores 15 Unity points at
 - **E3 and D3** — Adapt card effects and recovery for both leaders. Introduce Backbench Peace Summit and Outer-Suburbs Digital Blitz. Give AI campaigns equivalent costs, information and cooldowns.
 - **UI-4.3** — Group crowded metro markers and highlight affected seats before and after a decision. Preserve selection and zoom.
 - **Check** — Compare both parties across all three polling baselines using the same seeds, targeted travel and selective holds. Verify the map matches the dispatch.
+
+#### Phase C balance check
+
+Run `node national-balance.mjs 5` from campaign-v2. The script tests seeds 0–4 with targeted travel, selective holds and national decisions. Each row represents five separate 20-turn runs for each player role, so the seat totals come from different elections.
+
+| Scenario | Labor mean seats | Labor majorities | Coalition mean seats | Coalition majorities |
+| --- | ---: | ---: | ---: | ---: |
+| On a knife edge | 74.2 | 1/5 | 65.6 | 0/5 |
+| Labor recovery | 79.8 | 5/5 | 62.0 | 0/5 |
+| Coalition surge | 63.6 | 0/5 | 78.6 | 5/5 |
+
+The automated player used the Summit early enough to avoid low Unity in this sample. Test larger samples and players who delay recovery before changing the starting polls or decision prices. Both sides use the same visit, travel, funding, backfire and decision rules. The rival plays from its dealt hand without holding spare cards and treats the player’s previous stop as the contest venue, keeping current player choices private.
 
 ### D · Strategic choices
 
