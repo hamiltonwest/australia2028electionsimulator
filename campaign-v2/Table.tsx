@@ -6,7 +6,7 @@ import {Preview,Summary} from './EffectSummary'
 import {Resources,trial} from './Resources'
 import {redrawPrice} from './politicalPower'
 import {Compare} from './Compare'
-import {compare} from './compare'
+import {compare,outlook} from './compare'
 import {BoardViews} from './BoardViews'
 import {playCue,soundPref} from './sound'
 import {Resolution,PressResult} from './Resolution'
@@ -152,10 +152,19 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const spent=a?.cost??picked.reduce((s,c)=>s+price(c),0)
  const over=spent>stamina
  const swaps=leader&&current&&all?compare(current,all,stamina,last,plan=>{
-  const t=assess(g,plan,previous,save.queued)
+  const isBase=plan===all
+  const converted=isBase&&convert
+  const t=assess(g,plan,previous,save.queued,converted)
+  const future=hearing(i+1,due,plan[1],canPledge&&pledge&&plan[1]===all[1])
+  const blocked=all.some((c,k)=>c.original&&plan[k]!==c)||
+   save.queued==='radio'&&(t.covered||plan[1].tag!=='media')||
+   save.queued==='organisers'&&!organiserSites(g,plan,keep[0]?.name).includes(save.target??'')
+  const details=pp?[t.local.note,t.trait.note,t.pair.name,queued?.name,future.note,
+   convert&&!isBase&&'Resets conversion',outlook(previewEffects(g.tracks,plan,previous,future,save.queued,false,converted),100-t.odds,last)].filter(Boolean):[]
   return {spent:t.cost,risk:100-t.odds,next:t.next,combo:t.pair.name,gain:t.swing(true),loss:t.swing(false),
-   context:(t.covered?'Contested':'Unopposed')+(promise?(isForum(plan[1])?' · Hearing kept':' · Promise broken'):'')+' · Before events'}
- }):null
+   block:blocked?'Undo decision first':'',
+   context:[t.covered?'Contested':'Unopposed',promise&&(isForum(plan[1])?'Hearing kept':'Promise broken'),...details,'Before events'].filter(Boolean).join(' · ')}
+ },pp?pins:undefined):null
  const federal=useMemo(()=>{
   if(!leader)return null
   const {reports,swing,upcoming}=nationalTrail(save.seed,i,d,window.ENGINE.count,scenario)

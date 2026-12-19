@@ -9,7 +9,7 @@ import type {Card} from './hand'
 import {Preview} from './EffectSummary'
 import {useHandMotion} from './motion'
 import {Compare} from './Compare'
-import {compare} from './compare'
+import {compare,outlook} from './compare'
 import {useState} from 'react'
 import {type Desk,type Party} from './federalAI'
 import type {House} from './house'
@@ -58,9 +58,15 @@ export function TourHand({pp,target,setTarget,tracks,previous,deal,heldStop,hold
  const swaps=trip?compare(hand,trip.cards,tour.stamina,last,plan=>{
   const t=itinerary(tour,poll,desk,plan,decision)
   const a=terms(party,desk,turn,{seat:plan[0].name,action:t.action},t)
-  return {spent:t.spent,risk:a.risk,next:t.next,combo:t.pair.name,gain:a.gain,loss:-a.loss,
-   context:a.cost+' funds · '+(t.travel?'Interstate +1':'Free travel')+' · '+t.reach+' reach'}
- }):null
+  const stateResult=stateHearing(turn,tour.hearing,plan[1],plan[0].name,state(plan[0].name),accepted&&trip.cards[0]===plan[0]&&trip.cards[1]===plan[1])
+  const blocked=decision==='hearing'&&!plan[1].original||decision==='cover'&&!t.canCover||
+    decision==='digital'&&(funds(desk)<=a.cost||!blitzTargets(poll,plan[0].name).some(r=>r.name===target))
+  const details=tracks?[t.pair.name,queued?.name,stateResult.note,party==='ALP'?'Incumbency +20% on success':'Backfires cost 25% more',
+    a.repeat&&'Repeat · half gains',a.repeat&&party==='ALP'&&'+15 risk',party==='COA'&&a.cost===4&&'+1 pitch on success',
+    outlook(previewEffects(tracks,plan,previous,stateResult,decision,a.repeat),a.risk,last)].filter(Boolean):[]
+  return {block:blocked?'Undo decision first':'',spent:t.spent,risk:a.risk,next:t.next,combo:t.pair.name,gain:a.gain,loss:-a.loss,
+   context:[(a.cost+Number(decision==='digital'))+' funds',t.travel?'Interstate +1':'Free travel',t.reach+' reach',...details].join(' · ')}
+ },tracks?pins:undefined):null
  const spent=trip?.spent??cards.reduce((sum,c)=>sum+c.cost,0)
  const over=spent>tour.stamina
  function play(k:number,j:number){
