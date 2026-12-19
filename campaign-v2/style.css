@@ -1,0 +1,19 @@
+*{box-sizing:border-box}body{color:#182d39;background:#f0eee7;font:14px/1.5 system-ui,sans-serif}
+header,main,.line,.hero,.deck button{display:flex;align-items:center;gap:14px}
+header{background:#112938;color:#f9ecd1;padding:14px 3%;border-bottom:3px solid #c9a36b}
+strong,h1,h2{font:normal 28px/1.14 Georgia,serif;margin:8px 0}h2{font-size:23px;margin-bottom:18px}h1{font-size:clamp(27px,3vw,44px)}
+small,label{font:bold 11px/1.5 system-ui;letter-spacing:1.2px;text-transform:uppercase}
+a{color:inherit;margin-left:auto}main{align-items:stretch;display:grid;grid-template-columns:260px 1fr minmax(330px,30%);gap:1px;background:#d6d4cc}
+section{background:#fcfaf4;padding:22px;min-width:0;height:calc(100dvh - 79px);overflow:auto}
+.desk{background:#f0eee7}button,select,input{cursor:pointer;font:inherit;text-align:left;color:inherit;background:white;border:1px solid #d6d4cc;border-radius:6px;padding:10px;width:100%}
+input{cursor:text}select{font-size:16px;display:block;margin:6px 0 18px}
+.deck button{margin-bottom:8px;padding:8px;gap:10px}
+button:hover,button[aria-pressed=true]{background:#fcf0d6;border-color:#936721}
+img{width:42px;height:56px;object-fit:cover;border-radius:4px;object-position:center top}
+em,p{font:13px/1.5 system-ui;color:#52616a}em{display:block}
+.hero{color:white;border-radius:10px;padding:16px;margin-bottom:24px;background-image:repeating-radial-gradient(circle at 100% 130%,transparent 0 7px,#ffffff13 7px 8px);outline:1px solid #efd79a;outline-offset:-5px}
+.hero img{width:29%;height:auto;max-height:160px}
+.line{display:grid;grid-template-columns:1fr auto minmax(64px,auto);font-size:12px;border-bottom:1px solid #dedcd3;padding:10px 0}
+.line>*:last-child{text-align:right}
+@media(max-width:980px){main{grid-template-columns:1fr 1fr}.team{grid-column:1/-1;height:auto}.deck{display:flex;overflow:auto;gap:8px}.deck button{min-width:185px}.team p,header small{display:none}section{height:auto;padding:15px}.booths{max-height:75dvh}}
+@media(max-width:660px){main{display:block}.team h2{margin:4px 0 10px}.hero img{width:68px}.hero{margin-bottom:12px}}
