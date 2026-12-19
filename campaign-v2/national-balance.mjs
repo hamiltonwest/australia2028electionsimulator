@@ -1,10 +1,12 @@
 // Paired national smoke test. Uses visible expected effects, never future outcomes.
 // Columns: policy, scenario, party, runs, mean seats, wins, low turns, high turns, responses, travel covers, decisions, rival decisions.
+import {openSync,writeSync,closeSync} from 'node:fs'
+import {execFileSync} from 'node:child_process'
 import {createRequire} from 'node:module'
 import {leadership,terms,funds} from './leadership.ts'
 import {scenarios} from './house.ts'
 import {combinations,holdBlock} from './hand.ts'
-import {itinerary,routeHand} from './tour.ts'
+import {itinerary,routeHand,nationalHand} from './tour.ts'
 import {assignCrew} from './localDecisions.ts'
 import {blitzTargets,nationalChoices} from './nationalDecisions.ts'
 const require=createRequire(import.meta.url)
@@ -15,11 +17,16 @@ const run=s=>leadership(s,data,engine.count)
 const runs=Number(process.argv[2]??3)
 const policy=process.argv[3]??'early'
 if(!Number.isInteger(runs)||runs<1||!['early','adaptive','organise'].includes(policy))throw Error('Usage: node national-balance.mjs <runs> early|adaptive|organise')
+// Optional fourth argument writes one row per run, preserving the original summary.
+const file=process.argv[4]?openSync(process.argv[4],'wx'):undefined
+const revision=file===undefined?'':execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim()
+if(file!==undefined)writeSync(file,'revision,policy,scenario,party,seed,opening,turn1,turn5,turn10,turn15,final,opening_gap,final_gap,home_winner,government,hung,high_turns,cover_legal_turns,hearing_legal_turns,cover_used,hearing_used\n')
 for(const scenario of Object.keys(scenarios))for(const party of ['ALP','COA']){
  let high=0,cover=0,offers=0,seats=0,wins=0,low=0,decisions=0,opposing=0
  for(let seed=0;seed<runs;seed++){
   const save={experiment:true,party,scenario,seed,orders:[]}
   let state=run(save)
+  let eligibleCover=0,eligibleHearing=0,highAtStart=high
   for(let turn=1;turn<=20;turn++){
    const {pp,tracks,desk,tour,result}=state
    if(tracks.unity<=30)low++
@@ -29,7 +36,16 @@ for(const scenario of Object.keys(scenarios))for(const party of ['ALP','COA']){
    if(timely)offers++
    const recovery=timely?timely.id:options.find(c=>(c.id==='meeting'||policy==='early'&&c.id==='summit')&&!c.reason)?.id
    const route=result.rows.filter(r=>(r.winner===party||r.runner===party)&&!desk.recent.includes(r.name)).sort((a,b)=>a.margin-b.margin)[0].name
-   const hand=assignCrew(routeHand(tour,result,route),recovery)
+   const raw=routeHand(tour,result,route)
+   // Count each action once per turn on this route, before committing another decision.
+   if(file!==undefined){
+    if(tracks.unity>=75&&combinations(raw).some(c=>itinerary(tour,result,desk,c).canCover))eligibleCover++
+    if(tracks.support>=75&&raw[1].some((_,j)=>{
+     const {hand,reason}=nationalHand(raw,j,'hearing')
+     return !reason&&combinations(hand).some(c=>c[1]===hand[1][j]&&itinerary(tour,result,desk,c,'hearing').spent<=tour.stamina)
+    }))eligibleHearing++
+   }
+   const hand=assignCrew(raw,recovery)
    const plays=combinations(hand).flatMap(cards=>{
     const useCover=policy!=='early'&&!recovery&&tracks.unity>=75&&itinerary(tour,result,desk,cards).canCover
     const trip=itinerary(tour,result,desk,cards,useCover?'cover':undefined)
@@ -52,6 +68,13 @@ for(const scenario of Object.keys(scenarios))for(const party of ['ALP','COA']){
    save.orders.push({seat,action,play:{ids:cards.map(c=>c.id),decision,target,route,keep}})
    state=run(save)
   }
+  if(file!==undefined){
+   const {polls,result}=state
+   const counts=[0,1,5,10,15,20].map(i=>polls[i].tally[party])
+   const used=id=>save.orders.filter(o=>o.play.decision===id).length
+   writeSync(file,[revision,policy,scenario,party,seed,...counts,result.majority-counts[0],result.majority-counts[5],
+    result.local.winner,result.government??'hung',Number(!result.government),high-highAtStart,eligibleCover,eligibleHearing,used('cover'),used('hearing')].join(',')+'\n')
+  }
   seats+=state.result.tally[party]
   wins+=Number(state.result.government===party)
   decisions+=state.pp.entries.filter(e=>e.decision).length
@@ -59,3 +82,4 @@ for(const scenario of Object.keys(scenarios))for(const party of ['ALP','COA']){
  }
  console.log(policy,scenario,party,runs,seats/runs,wins,low,high,offers,cover,decisions,opposing)
 }
+if(file!==undefined)closeSync(file)
