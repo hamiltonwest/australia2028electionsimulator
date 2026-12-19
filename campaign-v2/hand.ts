@@ -94,7 +94,7 @@ export function checkKeeps(hand:Hand,played:Pick3,keep:Keep|undefined,turn:numbe
   return {slot:ref.slot,card:c}
  })
 }
-export function deal(seed:number,turn:number,locations:readonly string[],rival:string,stamina:number,previous:Card[]=[],due=false,redraw=0,length=10,carry:Carry=[],discountVolunteers=false):Hand{
+export function deal(seed:number,turn:number,locations:readonly string[],rival:string,stamina:number,previous:Card[]=[],due=false,redraw=0,length=10,carry:Carry=[],discountVolunteers=false,listen=false):Hand{
  const extended=length===20
  const locationsPool=extended?venues.concat(extraVenues):venues
  const diaryPool=extended?diary.concat(extraDiary):diary
@@ -121,6 +121,9 @@ export function deal(seed:number,turn:number,locations:readonly string[],rival:s
     slots[j]=k===0?{...draw[index],name:names[index]}:draw[index]
     index++
    }
+   if(k===1&&listen&&!slots.some(c=>c.id==='listen')){
+    slots[slots[2].carried?1:2]=diary.find(c=>c.id==='listen')!
+   }
    if(k===1&&due&&!slots.some(isForum)){
     const replace=slots[2].carried?1:2
     slots[replace]=attempt<32?diary[0]:diary.find(c=>c.id==='listen')!
@@ -132,9 +135,9 @@ export function deal(seed:number,turn:number,locations:readonly string[],rival:s
  for(let attempt=0;attempt<32;attempt++){
   const h=drawHand(attempt)
   const valid=combinations(h).filter(p=>cost(p)-Number(held&&discountVolunteers&&p[2].id==='volunteers')<=stamina)
-  if(valid.length>=3&&(!due||valid.some(p=>isForum(p[1]))))return h
+  if(valid.length>=3&&(!listen||valid.some(p=>p[1].id==='listen'))&&(!due||valid.some(p=>isForum(p[1]))))return h
  }
- if(held)return drawHand(32)
+ if(held||listen)return drawHand(32)
  return [[contest,...venues.slice(0,2).map((c,i)=>({...c,name:names[i]}))],
   [diary[0],diary[3],diary[4]],crews.slice(0,3)]
 }

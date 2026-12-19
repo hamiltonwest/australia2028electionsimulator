@@ -1,5 +1,5 @@
 import {treasury,openTurn,spendRedraw} from './politicalPower.ts'
-import {previewEffects,type EffectReport} from './campaignEffects.ts'
+import {hearing,previewEffects,type EffectReport} from './campaignEffects.ts'
 import {attributes} from './attributes.ts'
 import {adaptedTraits,style} from './vault.ts'
 import {localEffect,nominees,type Nominee} from './nominees.ts'
@@ -9,10 +9,10 @@ import {initial,briefing,pts,roll,type Run} from './trail.ts'
 import {afterTurn,type Decision} from './events.ts'
 import {calendar,leaders,type Leader} from './calendar.ts'
 
-type Order={keep?:Keep,ids:string[],redraw:boolean,reply?:Decision}
+type Order={pledge?:boolean,keep?:Keep,ids:string[],redraw:boolean,reply?:Decision}
 export type CardSave={experiment?:true,version:3,review?:'turn'|'press',nominee?:Nominee,leader?:Leader,revision?:1,seed:number,orders:Order[],redraw:boolean}
 export function begin(seed:number,leader?:Leader,nominee?:Nominee):CardSave{return {version:3,nominee,leader,revision:1,seed,orders:[],redraw:false}}
-export function assess(g:Run&{rivalPressure?:number,nominee?:Nominee,revision?:1,leader?:Leader},cards:Pick3,previous:Card[]){
+export function assess(g:Run&{tracks?:ReturnType<typeof attributes>,experiment?:true,rivalPressure?:number,nominee?:Nominee,revision?:1,leader?:Leader},cards:Pick3,previous:Card[]){
  const [v,d,c]=cards
  const {issue,target}=briefing(g)
  const matched=(issue===0?'local':'media')===d.tag
@@ -22,7 +22,8 @@ export function assess(g:Run&{rivalPressure?:number,nominee?:Nominee,revision?:1
  const risk=((atRival(v)||v.tag==='contest')?29:0)+(d.tag==='media'?21:0)
  const trait=leaderEffect(g.leader,cards,repeat)
  const local=localEffect(g.nominee,cards,repeat)
- const odds=risk?Math.min(95,100-risk+local.odds+trait.odds+(c.tag==='media'?15:0)):100
+ const scrutiny=g.experiment&&g.tracks&&g.tracks.support<=30&&d.tag==='media'&&c.tag!=='media'?8:0
+ const odds=risk?Math.min(95,100-risk-scrutiny+local.odds+trait.odds+(c.tag==='media'?15:0)):100
  const opponent=g.leader?tactic(g):null
  const adjustment=opponent?impact(opponent.index,cards):0
  const reaction=opponent?opponent.name+' '+(adjustment>=0?'+':'')+adjustment+' reach':''
@@ -33,7 +34,7 @@ export function assess(g:Run&{rivalPressure?:number,nominee?:Nominee,revision?:1
  const pressure=rivalPressure+(covered?32:40)+(g.revision?2:0)+(g.nominee?1:0)
  const early=g.orders.length>=(g.leader?16:8)
  const swing=(success:boolean)=>Math.round((power-pressure-(success?0:riskCost))*(early?.6:1)*(g.leader?.6:1))
- return {tacticName:opponent?.name,adjustment,power,pressure,rivalPressure,nextPressure,riskCost,early,local,reaction,trait,pair,odds,covered,matched,repeat,cost:cost(cards)-trait.discount,next:nextStamina(cards),swing}
+ return {scrutiny,tacticName:opponent?.name,adjustment,power,pressure,rivalPressure,nextPressure,riskCost,early,local,reaction,trait,pair,odds,covered,matched,repeat,cost:cost(cards)-trait.discount,next:nextStamina(cards),swing}
 }
 export type TurnResult={
  effects?:EffectReport,
@@ -48,8 +49,9 @@ export function play(save:CardSave,sites:readonly string[]){
  const dates=calendar(save)
  if((save.revision!==undefined&&save.revision!==1)||save.version!==3||!Number.isInteger(seed)||seed<0||seed>4294967295||!Array.isArray(orders)||orders.length>dates.length||typeof save.redraw!=='boolean')throw Error('Invalid save')
  const pp=save.experiment?treasury('candidate'):undefined
- const g={...initial(seed),tracks:attributes('local'),sites:save.leader?sites:undefined,rivalPressure:0,diaryTags:[] as string[],nominee:save.nominee,leader:save.leader,revision:save.revision},journal:string[]=[]
+ const g={...initial(seed),tracks:attributes('local'),experiment:save.experiment,sites:save.leader?sites:undefined,rivalPressure:0,diaryTags:[] as string[],nominee:save.nominee,leader:save.leader,revision:save.revision},journal:string[]=[]
  if(pp)g.power=pp.balance
+ let due=0
  let promise='',pending:ReturnType<typeof afterTurn>['pending']
  let carry:Carry=[]
  let previous:Card[]=[],stamina=10
@@ -64,7 +66,7 @@ export function play(save:CardSave,sites:readonly string[]){
    g.power--
    }
   }
-  return deal(seed,g.orders.length,sites,briefing(g).target,stamina,previous,!!promise,Number(redraw),dates.length,carry,save.leader==='anthony_albanese')
+  return deal(seed,g.orders.length,sites,briefing(g).target,stamina,previous,!!promise||due===g.orders.length+1,Number(redraw),dates.length,carry,save.leader==='anthony_albanese',!!pp&&g.tracks.support<=30)
  }
  for(const order of orders){
   if(!Array.isArray(order.ids)||order.ids.length!==3)throw Error('Invalid selection')
@@ -94,7 +96,13 @@ export function play(save:CardSave,sites:readonly string[]){
   const outcome=afterTurn(g,plan,promise,journal,dates,pp)
   promise=outcome.promise
   pending=outcome.pending
-  const effects=save.experiment?previewEffects(g.tracks,cards,previous)[success?'success':'backfire']:undefined
+  if(order.pledge!==undefined&&(!pp||typeof order.pledge!=='boolean'))throw Error('Invalid pledge')
+  const hearingResult=pp?hearing(i+1,due,d,order.pledge):undefined
+  if(hearingResult){
+   due=hearingResult.next
+   if(hearingResult.note)journal.push(dates[i]+' · '+hearingResult.note)
+  }
+  const effects=save.experiment?previewEffects(g.tracks,cards,previous,hearingResult)[success?'success':'backfire']:undefined
   if(effects)g.tracks=effects.after
   history.push({effects,cards,assessment,success,delta,start,finish:g.shift-(outcome.response?.effect??0),response:outcome.response,stamina,date:dates[i],commitment})
   if(pp&&!pending&&i+1<dates.length){
@@ -106,10 +114,10 @@ export function play(save:CardSave,sites:readonly string[]){
  }
  if((pending||orders.length===dates.length)&&save.redraw)throw Error('Invalid redraw')
  const current=pending||orders.length===dates.length?null:hand(save.redraw)
- return {g,pp,stamina,previous,journal,pending,promise,current,history}
+ return {g,due,pp,stamina,previous,journal,pending,promise,current,history}
 }
-export function commit(save:CardSave,cards:Pick3,keep?:Keep):CardSave{
- return {...save,orders:[...save.orders,{...(keep?{keep}:{}),redraw:save.redraw,ids:cards.map(c=>c.id)}],redraw:false}
+export function commit(save:CardSave,cards:Pick3,keep?:Keep,pledge?:boolean):CardSave{
+ return {...save,orders:[...save.orders,{...(pledge?{pledge}:{}),...(keep?{keep}:{}),redraw:save.redraw,ids:cards.map(c=>c.id)}],redraw:false}
 }
 export function reply(save:CardSave,sites:readonly string[],option:number):CardSave{
  const {pending}=play(save,sites)

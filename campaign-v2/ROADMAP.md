@@ -1,6 +1,6 @@
 # Campaign V2 roadmap
 
-**Next up · Phase B, E2 and D2** — Expand local effects and add Team meeting before restricting Crew draws. Phase A is available via `?effects=1` in the campaign build. The current build includes campaign stages through 4.1 and the first board and dispatch overhaul through UI-4c.
+**Next up · Phase B, D2** — Add Team meeting before restricting Crew draws. Phase A is available via `?effects=1` in the campaign build. The current build includes campaign stages through 4.1 and the first board and dispatch overhaul through UI-4c.
 
 This page sets the delivery order and tracks progress. The [interface brief](UI-OVERHAUL.md), [card effects](CARD-EFFECTS.md) and [Political Power and Decisions](DECISIONS.md) describe the detailed rules and tests. E numbers identify card effects, D numbers identify decisions and UI numbers identify interface work. Each phase combines the pieces players need together.
 
@@ -9,7 +9,7 @@ This page sets the delivery order and tracks progress. The [interface brief](UI-
 | Phase | Checkpoints | Player outcome | Status |
 | --- | --- | --- | --- |
 | A | E1, D1, UI-4.1 | See what a plan costs and how it changes the campaign | Implemented in playtest |
-| B | E2, D2, UI-4.2 | Manage a local team, recover lost Crew slots and keep promises | Next |
+| B | E2, D2, UI-4.2 | Manage a local team, recover lost Crew slots and keep promises | In progress |
 | C | E3, D3, UI-4.3 | Run a national campaign against an AI with the same constraints | Planned |
 | D | E4, D4, UI-4.4 | Trade influence for opportunities and build around politician traits | Planned |
 | E | E5, D4 follow-up, UI-5, 4.2–4.3 | Face a national question each turn and a debate on turn four | Planned |
@@ -30,7 +30,7 @@ Keep each checkpoint small enough to test, commit and push independently. Update
 
 ### B · Local campaign
 
-1. **E2** — Trial Community forum, Listening session, Marathon rally, Quiet preparation, Branch mentors and Full mobilisation. Add one return promise and low Candidate Support consequences. Guarantee an affordable listening option.
+1. **E2** (local hearing pledges and low Candidate Support implemented in beta) — Trial Community forum, Listening session, Marathon rally, Quiet preparation, Branch mentors and Full mobilisation. Add one return promise and low Candidate Support consequences. Guarantee an affordable listening option.
 2. **D2 and UI-4.2** — Open Decisions beside the map or in a phone sheet. Queue one optional action with costs, cooldowns and Undo. Introduce the free Team meeting alongside restricted draws, then Branch mediation, Call local radio and Borrow organisers. Add compact card row tabs and show how holds affect tomorrow’s draw.
 
 | Opening Unity | Crew slots | Total hand including holds | Consequence |
