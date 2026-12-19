@@ -6,10 +6,10 @@ declare global {interface Window{ENGINE:{
  prepare(data:unknown):{coaON:number}
  count(p:number[],lead:number,k:number,d:unknown,flow:unknown,split:boolean,lc:number,trace:Stage[]):{t:number[]}
 }}}
-const d=window.ENGINE.prepare(structuredClone(window.SIM.DATA))
+export const d=window.ENGINE.prepare(structuredClone(window.SIM.DATA))
 const key='campaign_v2_dickson_1'
-const venues=results('Dickson').b.filter(b=>b[4]===1&&b[0]!=null).map(b=>b[5]).sort()
-const parties=['Labor','Coalition','Greens','One Nation','Independent']
+export const venues=results('Dickson').b.filter(b=>b[4]===1&&b[0]!=null).map(b=>b[5]).sort()
+export const parties=['Labor','Coalition','Greens','One Nation','Independent']
 function replay(plans:Plan[]){return plans.reduce(resolve,start())}
 function load():Plan[]{
  try{

@@ -3,14 +3,14 @@ import {createRoot} from 'react-dom/client'
 import {create} from 'zustand'
 import {candidates,colours,historical,imageOf,results,seats} from './data'
 import Atlas from './Atlas'
-import {Local} from './Local'
+import {Campaign as Local} from './Campaign'
 import './style.css'
 
 const useGame=create<{who:number,seat:string}>(()=>({who:0,seat:'Dickson'}))
 const select=(seat:string)=>useGame.setState({seat})
 function Roster({play}:{play:()=>void}){
  const {who}=useGame()
- return <section className="team"><button className="commit" onClick={play}>Play Dickson · Ali France</button><small>Politician cards · 0{who+1} / 06</small><h2>Choose a campaign</h2><div className="deck">{candidates.map(([n,home,trait,party],i)=>
+ return <section className="team"><button className="commit" onClick={play}>Play Dickson · Stage 2</button><small>Politician cards · 0{who+1} / 06</small><h2>Choose a campaign</h2><div className="deck">{candidates.map(([n,home,trait,party],i)=>
  <button key={n} aria-pressed={i===who} onClick={()=>useGame.setState({who:i,seat:home==='Queensland'?'Dickson':home})}>
  <img src={imageOf(n)} alt=""/><span><b>{n}</b><em>{home} · {party}</em></span>
  </button>)}</div><p>Senators open on a featured seat in their state.</p></section>

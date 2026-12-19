@@ -1,0 +1,22 @@
+.stage h3{font:20px/1.14 Georgia;margin:15px 0 8px}
+.stage .rival{background:#f6eedc;color:#784221}
+.stage summary{cursor:pointer;font-weight:600;padding:6px 0}
+.stage .impact,.stage .due{background:#f1ede0;padding:10px;font-size:13px;margin:4px 0 8px;border-left:3px solid #ab884f}
+.stage .impact p{font-size:12px;margin:4px 0}
+.stage label{display:block}
+.stage .commit{position:sticky;bottom:0;text-align:center;padding:12px;box-shadow:0 0 0 5px #fcfaf4}
+.dispatch{max-width:min(520px,94vw);max-height:94dvh;overflow:auto;border:2px solid #b89359;padding:0;background:#f7f2e6;color:#142939;box-shadow:0 20px 80px #03192977}
+.dispatch::backdrop{background:#091c2bc9}
+.banner{background:linear-gradient(#172f41,#63949d 65%,#fac883);color:#ffe2a9;text-align:center;padding-top:12px}
+.banner svg{display:block;width:100%;max-height:110px}
+.story{padding:18px 22px}
+.story small{color:#775020}
+.story h2{font-size:29px;margin-bottom:8px}
+.story p{font:17px/1.35 Georgia;color:#374348}
+.story button{padding:10px 14px;margin:5px 0;border-radius:2px;background:#fffaf0;border-color:#c3b394}
+.story button:hover,.story button:focus-visible{background:#ffedc8;border-color:#946123}
+.story b{display:block;font-size:15px}
+.story span{display:block;color:#236143}
+.story em{color:#89442e}
+@media(min-width:1100px){main:has(.stage){grid-template-columns:300px minmax(0,1fr) minmax(285px,24%)}}
+@media(max-height:700px){.banner svg{height:46px}.story{padding:12px}.story h2{font-size:22px}.story button{padding:7px}}
