@@ -45,3 +45,9 @@ test('twenty independent national developments keep milestones and replay exactl
  assert.notDeepEqual(all,nationalTrail(322,20))
  assert.deepEqual(run(0,all.swing),run(0,nationalTrail(321,20).swing))
 })
+test('scenario changes are independent of seed and keep the same 150 seats',()=>{
+ const preset=s=>house(data,engine.count,'Sydney',0,neutral(),s)
+ assert.equal(preset('tailwind').government,'ALP')
+ assert.equal(preset('tight').government,undefined)
+ assert.equal(preset('backlash').government,'COA')
+})

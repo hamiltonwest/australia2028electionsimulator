@@ -1,11 +1,18 @@
+import type {House} from './house'
+const forecastColours:Record<string,string>={ALP:'#b03445',COA:'#245789',GRN:'#347852',IND:'#887043',Other:'#684e85'}
 import {useEffect,useRef,useState} from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import {colours,results,seats} from './data'
 
 const national=L.latLngBounds([[-44,112],[-10,154]])
-type Props={stops?:string[],seat:string,choose:(seat:string)=>void,focus:number,booth:number,onPin:(i:number)=>void}
-export default function Atlas({seat,choose,focus,booth,onPin,stops}:Props){
+type Props={projection?:House,final?:boolean,stops?:string[],seat:string,choose:(seat:string)=>void,focus:number,booth:number,onPin:(i:number)=>void}
+export default function Atlas({projection,final,seat,choose,focus,booth,onPin,stops}:Props){
+ const callback=useRef(choose)
+ callback.current=choose
+ const current=useRef(projection)
+ current.current=projection
+ const palette=projection?forecastColours:colours
  const pin=useRef(onPin)
  pin.current=onPin
  const stopKey=JSON.stringify(stops)
@@ -30,13 +37,26 @@ export default function Atlas({seat,choose,focus,booth,onPin,stops}:Props){
       const area=l as L.Polygon
       area.setStyle({fillColor:colours[s.inc],fillOpacity:.79,color:'#fff8e5',weight:.9})
       area.bindTooltip(name+' · '+s.inc,{sticky:true})
-      area.on('click',()=>choose(name))
+      area.on('click',()=>{
+        const row=current.current?.rows.find(r=>r.name===name)
+        if(row)setPlace(name+' · '+row.winner+' +'+row.margin.toFixed(2)+' vs '+row.runner)
+        else callback.current(name)
+      })
       areas.current.set(name,area)
     }}).addTo(m)
     ready('')
   }).catch(()=>{if(!controller.signal.aborted)ready('Map unavailable. Use the electorate list.')})
   return ()=>{controller.abort();observer.disconnect();m.remove();areas.current.clear()}
  },[])
+ useEffect(()=>{
+   if(status)return
+   if(!projection)return
+   for(const r of projection.rows){
+    const area=areas.current.get(r.name)
+    area?.setStyle({fillColor:forecastColours[r.winner]??forecastColours.Other})
+    area?.setTooltipContent(r.name+' · '+r.winner+' +'+r.margin.toFixed(2)+' vs '+r.runner)
+   }
+ },[status,projection])
  useEffect(()=>{
    if(status)return
    const m=map.current!, a=areas.current.get(seat)!
@@ -73,7 +93,8 @@ export default function Atlas({seat,choose,focus,booth,onPin,stops}:Props){
  <div className="modes"><button aria-pressed={overview} onClick={home}>Australia</button><button onClick={()=>choose(seat)}>Locate {seat}</button></div>
  <div className="geo" ref={el} aria-label="Map of federal electorates"/>
  <div role="status">{status||place||(stops&&!overview?'1 · Rival     /     2 & 3 · Other venues':overview?'Select an electorate':'Zoom in for polling places')}</div>
- <div className="legend">{Object.keys(colours).slice(0,4).map(p=><span key={p}><i style={{background:colours[p]}}/>{p}</span>)}</div>
+ {projection&&<small>{final?'House winners':'Projected winners'} · {projection.rows.length} seats</small>}
+ <div className="legend">{Object.keys(palette).slice(0,projection?5:4).map(p=><span key={p}><i style={{background:palette[p]}}/>{p}</span>)}</div>
  <p>Simulator seats · 2025 AEC booths · <a href="https://geo.abs.gov.au/arcgis/rest/services/ASGS2025/CED/MapServer/1">Adapted ABS boundaries</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Leaflet</p>
  </div>
 }

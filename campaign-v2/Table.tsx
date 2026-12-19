@@ -1,4 +1,4 @@
-import {house,type Round} from './house'
+import {house,scenarios,type Scenario,type Round} from './house'
 import {nationalTrail} from './national'
 import {HouseBoard} from './HouseBoard'
 import {useMemo} from 'react'
@@ -21,9 +21,9 @@ import './table.css'
 
 const random=()=>crypto.getRandomValues(new Uint32Array(1))[0]
 const locations=(seat:SeatName)=>seat==='Dickson'?venues.filter(n=>!n.includes('Brisbane City')):results(seat).b.filter(b=>b[4]===1&&b[0]!=null&&b[1]!=null).map(b=>b[5]).sort()
-function load(seat:SeatName,leader?:Leader,nominee?:Nominee):CardSave|null{
+function load(scenario:Scenario,seat:SeatName,leader?:Leader,nominee?:Nominee):CardSave|null{
  try{
-  const raw=localStorage.getItem(slot(leader,nominee,seat))
+  const raw=localStorage.getItem(slot(leader,nominee,seat,scenario))
   if(!raw)return begin(random(),leader,nominee)
   const save=JSON.parse(raw)
   if(save.leader!==leader||save.nominee!==nominee)return null
@@ -33,26 +33,27 @@ function load(seat:SeatName,leader?:Leader,nominee?:Nominee):CardSave|null{
 }
 const marks=['M12 22S4 13 4 9a8 8 0 1116 0c0 4-8 13-8 13ZM15 9a3 3 0 11-6 0 3 3 0 016 0Z','M4 5H20V21H4ZM4 10H20M8 2V7M16 2V7M8 14H16M8 17H13','M14 8a4 4 0 11-8 0 4 4 0 018 0ZM2 21a8 8 0 0116 0M17 4q6 4 0 8M18 14q4 2 4 7']
 export function Table({initial,back}:{initial:string,back:()=>void}){
+ const [scenario,setScenario]=useState<Scenario>('tight')
  const [seat,setSeat]=useState<SeatName>(Object.hasOwn(homes,initial)?initial as SeatName:'Dickson')
  const [nominee,setNominee]=useState<Nominee>()
  const [id,choose]=useState<Leader|'old'|null>(null)
- if(!id)return <Leaders seat={seat} change={setSeat} open={(id,n)=>{
+ if(!id)return <Leaders scenario={scenario} setScenario={setScenario} seat={seat} change={setSeat} open={(id,n)=>{
   if(id==='old')setSeat('Dickson')
   else if(!n||!eligible(progress(localStorage),seat,n,id))return
   setNominee(n);choose(id);window.scrollTo(0,0)
  }} back={back}/>
- return <Session seat={seat} key={id} nominee={nominee} leader={id==='old'?undefined:id} back={()=>choose(null)}/>
+ return <Session scenario={scenario} seat={seat} key={id} nominee={nominee} leader={id==='old'?undefined:id} back={()=>choose(null)}/>
 }
-function Session({seat,leader,nominee,back}:{seat:SeatName,nominee?:Nominee,leader?:Leader,back:()=>void}){
- const [save,set]=useState(()=>load(seat,leader,nominee))
+function Session({scenario,seat,leader,nominee,back}:{scenario:Scenario,seat:SeatName,nominee?:Nominee,leader?:Leader,back:()=>void}){
+ const [save,set]=useState(()=>load(scenario,seat,leader,nominee))
  const [error,warn]=useState(false)
  useEffect(()=>{
-  if(save)try{localStorage.setItem(slot(leader,nominee,seat),JSON.stringify(save));warn(false)}catch{warn(true)}
+  if(save)try{localStorage.setItem(slot(leader,nominee,seat,scenario),JSON.stringify(save));warn(false)}catch{warn(true)}
  },[save])
  if(!save)return <section>Could not read this campaign. <button onClick={()=>set(begin(random(),leader,nominee))}>Replace with a new game</button><button onClick={back}>Back</button></section>
- return <Board seat={seat} save={save} record={set} back={back} error={error}/>
+ return <Board scenario={scenario} seat={seat} save={save} record={set} back={back} error={error}/>
 }
-function Board({seat,save,record,back,error}:{seat:SeatName,save:CardSave,record:(s:CardSave)=>void,back:()=>void,error:boolean}){
+function Board({scenario,seat,save,record,back,error}:{scenario:Scenario,seat:SeatName,save:CardSave,record:(s:CardSave)=>void,back:()=>void,error:boolean}){
  const sites=locations(seat)
  const [unlockFailed,failUnlock]=useState(false)
  const [selection,select]=useState<number[]>([-1,-1,-1])
@@ -71,8 +72,8 @@ function Board({seat,save,record,back,error}:{seat:SeatName,save:CardSave,record
  const federal=useMemo(()=>{
   if(!leader)return null
   const {reports,swing}=nationalTrail(save.seed,i)
-  return {reports,result:house(d,window.ENGINE.count,seat,g.shift/100,swing)}
- },[leader,seat,g.shift,save.seed,i])
+  return {reports,result:house(d,window.ENGINE.count,seat,g.shift/100,swing,scenario)}
+ },[scenario,leader,seat,g.shift,save.seed,i])
  const result=federal?.result
  const local=result?.local
  const trace:Round[]=local?.trace??[]
@@ -140,7 +141,7 @@ function Board({seat,save,record,back,error}:{seat:SeatName,save:CardSave,record
  <button onClick={()=>reset({...begin(save.seed,leader,nominee),revision:save.revision})}>Replay seed {save.seed}</button></div>}
  </div>
  <div className="intel">
- <div className="hero"><img src={nominee?'../'+nominees[nominee].art.src:imageOf('Ali France')} alt=""/><div><small>ALP · Defend {seat}</small><h2>{nominee?nominees[nominee].name:'Ali France'}</h2>Local campaign · Fictional 2028</div></div>
+ <div className="hero"><img src={nominee?'../'+nominees[nominee].art.src:imageOf('Ali France')} alt=""/><div><small>ALP · Defend {seat}</small><h2>{nominee?nominees[nominee].name:'Ali France'}</h2>{leader?scenarios[scenario].title:'Local campaign'} · Fictional 2028</div></div>
  {nominee&&<details className="localRole"><summary>Candidate · {localTraits[nominee][0]} / {localTraits[nominee][2]}</summary>
  <p>{localTraits[nominee][1]} {localTraits[nominee][3]}</p>
  {nominee!=='ali_france'&&nominee!==leader&&<p>Inactive leadership traits · {leaders[nominee].strength} / {leaders[nominee].liability}. Only the selected party leader supplies these effects.</p>}
@@ -150,7 +151,7 @@ function Board({seat,save,record,back,error}:{seat:SeatName,save:CardSave,record
  <p>{leaders[leader].liability} · {effects[leader][1]}</p></details>}
  {g.log.length>0&&<div className="report"><small>Last turn</small><div>{g.log.at(-1)}</div>
  {journal.filter(m=>m.startsWith(dates[i-1]+' ·')).map(m=><div key={m}>{m}</div>)}</div>}
- <Atlas stops={current?.[0].map(c=>c.name)} seat={seat} choose={()=>{locate(-1);zoom(f=>f+1)}} focus={focus} booth={booth} onPin={n=>{
+ <Atlas projection={result} final={done} stops={current?.[0].map(c=>c.name)} seat={seat} choose={()=>{locate(-1);zoom(f=>f+1)}} focus={focus} booth={booth} onPin={n=>{
   const j=current?.[0].findIndex(c=>c.name===results(seat).b[n][5])??-1
   if(j>=0)choose(0,j)
   else locate(n)

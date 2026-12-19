@@ -1,3 +1,5 @@
+import {house} from './house.ts'
+import {nationalTrail} from './national.ts'
 import {createRequire} from 'node:module'
 import {begin,play,commit,assess,reply} from './cardRun.ts'
 import {combinations,cost,isForum} from './hand.ts'
@@ -31,7 +33,7 @@ for(const style of ['random','spend','immediate','adaptive']){
    if(play(save,locations).pending)save=reply(save,locations,1)
   }
   const g=play(save,locations).g
-  const share=engine.count(primary(g),1,1,data,{coaON:data.coaON,dLG:0,dCoa:0},false,8).t[0]
+  const share=leader?house(data,engine.count,"Dickson",g.shift/100,nationalTrail(seed,20).swing).local.trace.at(-1).t[0]:engine.count(primary(g),1,1,data,{coaON:data.coaON,dLG:0,dCoa:0},false,8).t[0]
   wins+=Number(share>50); sum+=share
  }
  console.log(process.argv[4]||"-",leader||"classic",style,wins,'of',total,'mean vote',(sum/total).toFixed(2))

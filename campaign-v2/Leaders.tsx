@@ -1,3 +1,5 @@
+import {house,scenarios,type Scenario} from './house'
+import {d} from './Local'
 import {homes,eligible,incumbent,progress,type SeatName} from './progress'
 import {useState} from 'react'
 import {leaders,type Leader} from './calendar'
@@ -5,10 +7,10 @@ import {effects} from './cardRun'
 import {nominees,localTraits,type Nominee} from './nominees'
 import '../assets/css/campaign.css?card-front'
 
-export const slot=(id?:Leader,nominee?:Nominee,seat?:SeatName)=>id?'campaign_v2_6_'+seat+'_'+nominee+'_'+id:'campaign_v2_dickson_cards_3'
-function status(id?:Leader,nominee?:Nominee,seat?:SeatName){
+export const slot=(id?:Leader,nominee?:Nominee,seat?:SeatName,scenario:Scenario='tight')=>id?'campaign_v2_7_'+scenario+'_'+seat+'_'+nominee+'_'+id:'campaign_v2_dickson_cards_3'
+function status(id?:Leader,nominee?:Nominee,seat?:SeatName,scenario?:Scenario){
  try{
-  const data=localStorage.getItem(slot(id,nominee,seat))
+  const data=localStorage.getItem(slot(id,nominee,seat,scenario))
   if(!data)return 'Start campaign'
   const last=JSON.parse(data)
   const n=last.orders.length
@@ -39,9 +41,10 @@ function Card({id,seat,party,choose,label}:{seat:SeatName,id:Nominee,party?:Lead
  </div>
 }
 
-export function Leaders({seat,change,open,back}:{seat:SeatName,change:(s:SeatName)=>void,open:(id:Leader|'old',nominee?:Nominee)=>void,back:()=>void}){
+export function Leaders({scenario,setScenario,seat,change,open,back}:{scenario:Scenario,setScenario:(s:Scenario)=>void,seat:SeatName,change:(s:SeatName)=>void,open:(id:Leader|'old',nominee?:Nominee)=>void,back:()=>void}){
  const [candidate,setCandidate]=useState<Nominee>()
  const p=progress(localStorage)
+ const start=house(d,window.ENGINE.count,seat,0,undefined,scenario)
  const members=(Object.keys(nominees) as Nominee[]).filter(id=>eligible(p,seat,id,incumbent))
  const options=(Object.keys(leaders) as Leader[]).filter(id=>eligible(p,seat,homes[seat],id))
  return <div className="leadPick cmp">
@@ -52,12 +55,16 @@ export function Leaders({seat,change,open,back}:{seat:SeatName,change:(s:SeatNam
  <><label>Electorate<select value={seat} onChange={e=>change(e.target.value as SeatName)}>
  {(Object.keys(homes) as SeatName[]).map(s=><option key={s} value={s}>{s} · {nominees[homes[s]].name}</option>)}
  </select></label>
- <p>Win as the sitting member to field them anywhere. The national count uses 2025 seat primaries with a fictional 2028 swing. Dickson starts close. Rankin, Sydney and Grayndler are safer.</p></>}
+ <label>2028 starting conditions<select value={scenario} onChange={e=>setScenario(e.target.value as Scenario)}>
+ {Object.entries(scenarios).map(([key,s])=><option key={key} value={key}>{s.title}</option>)}
+ </select></label>
+ <p><b>{seat} · {start.local.winner} ahead by {start.local.margin.toFixed(2)} pts</b> · House forecast · Labor {start.tally.ALP} / Coalition {start.tally.COA} / Others {150-start.tally.ALP-start.tally.COA}</p>
+ <p>Fictional swing from 2025 results. Win as the sitting member to field them anywhere. Each scenario saves separately.</p></>}
  {candidate&&<p>Anthony Albanese starts as Labor leader. Form government with another Labor leader in the original campaign to unlock them here.</p>}
  {p.vault.length>0&&<p>Owned Vault Legends can fill either role as fictional guests in this Labor campaign.</p>}
  <div className={'leaders'+(candidate?'':' nominees')+' career'}>
  {candidate?options.map(id=>
- <Card seat={seat} key={'party'+id} id={id} party={id} choose={()=>open(id,candidate)} label={status(id,candidate,seat)}/>):
+ <Card seat={seat} key={'party'+id} id={id} party={id} choose={()=>open(id,candidate)} label={status(id,candidate,seat,scenario)}/>):
  members.map(id=>
  <Card seat={seat} key={id} id={id} choose={()=>{setCandidate(id);window.scrollTo(0,0)}} label={id===homes[seat]?'Sitting member':'Unlocked candidate'}/>)}
  </div>

@@ -7,7 +7,7 @@ export type Swing={national:number,states:Record<string,number>,regions:Record<s
 export const neutral=():Swing=>({national:0,states:{},regions:{}})
 export type Counter=(p:number[],lead:number,k:number,d:unknown,flow:unknown,split:boolean,lc:number,trace?:Round[])=>Count
 
-export function house(data:Prepared,count:Counter,home:string,localPoints:number,swing=neutral()){
+export function house(data:Prepared,count:Counter,home:string,localPoints:number,swing=neutral(),scenario:Scenario='tight'){
  const tally:Record<string,number>={}
  const names:Record<string,string>={}
  const votes:Record<string,number>={}
@@ -16,7 +16,7 @@ export function house(data:Prepared,count:Counter,home:string,localPoints:number
  const rows=data.seats.map(s=>{
   // Fictional tight 2028 contest, with a smaller adverse swing in Dickson.
   const base=s.n==='Dickson'?-3.4:-5.6
-  const shift=base+swing.national+(swing.states[s.st]??0)+(swing.regions[s.rg]??0)+(s.n===home?localPoints:0)
+  const shift=base+scenarios[scenario].shift+swing.national+(swing.states[s.st]??0)+(swing.regions[s.rg]??0)+(s.n===home?localPoints:0)
   const sum=s.b.reduce((a,b)=>a+b,0)
   const p=s.b.map(v=>100*v/sum)
   const coalition=p[1]+p[2]
@@ -52,3 +52,10 @@ export function house(data:Prepared,count:Counter,home:string,localPoints:number
  return {rows,local,tally,names,votes,majority,government}
 }
 export type House=ReturnType<typeof house>
+
+export const scenarios={
+ tight:{title:'On a knife edge',shift:0},
+ tailwind:{title:'Labor recovery',shift:1},
+ backlash:{title:'Coalition surge',shift:-2.5}
+}
+export type Scenario=keyof typeof scenarios

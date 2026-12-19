@@ -11,7 +11,7 @@ with sync_playwright() as w:
   p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/')
   nominee='ali_france' if width==1280 else 'tanya_plibersek'
   def pick_candidate():
-   p.locator('.leadPick select').select_option('Dickson' if width==1280 else 'Sydney')
+   p.locator('.leadPick select >> nth=0').select_option('Dickson' if width==1280 else 'Sydney')
    p.wait_for_function("document.querySelectorAll('[data-nominee]').length===1&&Array.from(document.querySelectorAll('.leaders img')).every(i=>i.naturalWidth>0)")
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
    p.locator('[data-nominee='+nominee+']').click()
