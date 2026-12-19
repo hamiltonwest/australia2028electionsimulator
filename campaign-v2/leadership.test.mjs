@@ -11,6 +11,7 @@ const play=s=>leadership(s,data,engine.count)
 for(const party of ['ALP','COA'])test(party+' plays 20 turns against an independent opponent',()=>{
  const save={seed:47,scenario:'tight',party,orders:[]}
  const start=play(save)
+ assert.deepEqual(start.tracks,{scope:"national",unity:50,support:50})
  save.orders=Array.from({length:20},(_,i)=>({seat:i%2?'Dickson':'Hume',action:i%3===0?2:0}))
  const end=play(save)
  assert.equal(end.rival,null)

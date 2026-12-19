@@ -1,3 +1,4 @@
+import {attributes} from './attributes.ts'
 import {drawTour,readTour,type TourPlay,type Trip} from './tour.ts'
 import type {Carry,Card} from './hand.ts'
 import {type Party,type Desk,type Move,openingDesk,plan} from './federalAI.ts'
@@ -84,5 +85,5 @@ export function leadership(save:Leadership,data:Prepared,count:Counter){
  const result=polls[orders.length]
  const rival=orders.length<20?plan(seed,orders.length+1,other,opponent,result.rows,result.majority):null
  const tour=rival?drawTour(seed,orders.length,result,party,rival.seat,previous,carry):null
- return {result,polls,reports,desk,rival,tour,trips,issue:agenda[orders.length]}
+ return {tracks:attributes('national'),result,polls,reports,desk,rival,tour,trips,issue:agenda[orders.length]}
 }

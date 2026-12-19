@@ -1,6 +1,6 @@
 # Campaign V2 roadmap
 
-**Next up · Phase A, E1a** — Add percentage attributes to local and national campaign state. The current build includes campaign stages through 4.1 and the first board and dispatch overhaul through UI-4c.
+**Next up · Phase A, E1b** — Resolve and preview attribute changes. The current build includes campaign stages through 4.1 and the first board and dispatch overhaul through UI-4c.
 
 This page sets the delivery order and tracks progress. The [interface brief](UI-OVERHAUL.md), [card effects](CARD-EFFECTS.md) and [Political Power and Decisions](DECISIONS.md) describe the detailed rules and tests. E numbers identify card effects, D numbers identify decisions and UI numbers identify interface work. Each phase combines the pieces players need together.
 
@@ -8,7 +8,7 @@ This page sets the delivery order and tracks progress. The [interface brief](UI-
 
 | Phase | Checkpoints | Player outcome | Status |
 | --- | --- | --- | --- |
-| A | E1, D1, UI-4.1 | See what a plan costs and how it changes the campaign | Next |
+| A | E1, D1, UI-4.1 | See what a plan costs and how it changes the campaign | In progress |
 | B | E2, D2, UI-4.2 | Manage a local team, recover lost Crew slots and keep promises | Planned |
 | C | E3, D3, UI-4.3 | Run a national campaign against an AI with the same constraints | Planned |
 | D | E4, D4, UI-4.4 | Trade influence for opportunities and build around politician traits | Planned |
@@ -22,7 +22,7 @@ Keep each checkpoint small enough to test, commit and push independently. Update
 
 | Order | Checkpoint | Work and completion check |
 | --- | --- | --- |
-| 1 | **E1a** | Store Campaign Unity and Candidate Support locally, Party Unity and Public Confidence nationally. Start at 50% and clamp whole percentages to 1–100%. Verify both roles reload correctly and polling remains independent. |
+| 1 | **E1a** (implemented) | Store Campaign Unity and Candidate Support locally, Party Unity and Public Confidence nationally. Start at 50% and clamp whole percentages to 1–100%. Verify both roles reload correctly and polling remains independent. |
 | 2 | E1b | Resolve effects once from the opening state. Preview success and backfire, record the source of each change and replay saved orders. With the development switch off, identical seeds must produce the original draws and polls. |
 | 3 | D1 | Replace the local redraw reserve with one Political Power ledger for each campaign. Start at 40 PP, cap at 100 and pay about 10 per turn from turn two. Account for leader modifiers, high Unity, 10 PP redraws, press rewards and reservations. Test undo and duplicate submissions. |
 | 4 | UI-4.1a | Show both percentages and PP in the status bar. Explain thresholds, income and costs on tap or keyboard focus. Keep the map and hand usable on phones. |
