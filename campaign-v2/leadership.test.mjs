@@ -86,3 +86,42 @@ test('national card effects replay once without altering the House count',()=>{
   assert.deepEqual(play(JSON.parse(JSON.stringify(trial))).effects,b.effects)
  }
 })
+
+import {attributes} from './attributes.ts'
+import {assignCrew} from './localDecisions.ts'
+import {blitzTargets,nationalChoices} from './nationalDecisions.ts'
+import {treasury} from './politicalPower.ts'
+test('national recovery survives interstate travel, low Confidence, held-only Crew and seven stamina',()=>{
+ const {result,desk}=play({seed:7,scenario:'tight',party:'ALP',orders:[]})
+ for(const unity of [1,15,16,30,31,75]){
+  const tracks=attributes('national',unity,30)
+  const held=[null,null,{slot:2,card:{id:'blitz',cost:5,next:-2,reach:22,tag:'local'}}]
+  const tour=drawTour(5,18,result,'ALP','Hume',[{name:'Sydney',next:-3}],held,tracks)
+  assert.equal(tour.hand[2].length,unity<=15?1:unity<=30?2:3)
+  const hand=assignCrew(routeHand(tour,result,'Perth'),unity<=30?'meeting':undefined)
+  const legal=combinations(hand).map(p=>itinerary(tour,result,desk,p)).filter(t=>t.spent<=7)
+  assert.ok(legal.length>=3&&legal.some(t=>t.cards[1].id==='listen'))
+  for(const t of legal){
+   const repeat=itinerary(tour,result,{...desk,recent:[t.cards[0].name]},t.cards)
+   assert.equal(repeat.scrutiny,t.cards[1].id==='listen'?0:8)
+  }
+ }
+})
+test('digital blitz uses a real outer metro pair, charges both budgets and propagates the signed result',()=>{
+ for(const party of ['ALP','COA']){
+  const save={seed:5,experiment:true,scenario:'tight',party,orders:[]}
+  const {result,tour,desk}=play(save)
+  const row=result.rows.find(r=>blitzTargets(result,r.name).length)
+  const target=blitzTargets(result,row.name)[0].name
+  const cards=combinations(routeHand(tour,result,row.name)).find(p=>p[0].name===row.name&&itinerary(tour,result,desk,p).spent<=10)
+  const order={seat:row.name,action:itinerary(tour,result,desk,cards).action,play:{decision:'digital',route:row.name,target,ids:cards.map(c=>c.id)}}
+  const run=play({...save,orders:[order]})
+  const move=party==='ALP'?run.reports[0].labor:run.reports[0].coalition
+  assert.equal(move.spread.effect,move.effect/2)
+  assert.equal(run.pp.entries[1].change,-30)
+  assert.equal(run.desk.funds,8-move.cost)
+  for(const bad of [row.name,'fake',undefined])assert.throws(()=>play({...save,orders:[{...order,play:{...order.play,target:bad}}]}))
+ }
+ const choices=nationalChoices(treasury('ALP'),attributes('national',20,50),1,0,true)
+ assert.deepEqual(choices.map(c=>!!c.reason),[false,false,true])
+})

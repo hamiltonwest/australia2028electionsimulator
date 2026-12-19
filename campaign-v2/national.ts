@@ -55,6 +55,10 @@ export function federalAgenda(seed:number){
 export function resolveFederal(seed:number,turn:number,swing:ReturnType<typeof neutral>&{seats:Record<string,number>},title:string,focus:string,labor:Move,coalition:Move){
   const milestone=milestones.has(turn)
   for(const m of [labor,coalition]){
+   if(m.spread){
+    const extra=(m.party==='ALP'?1:-1)*m.spread.effect/100
+    swing.seats[m.spread.seat]=(swing.seats[m.spread.seat]??0)+extra
+   }
    const delta=m.party==='ALP'?m.effect:-m.effect
    swing.seats[m.seat]=(swing.seats[m.seat]??0)+delta/100
   }

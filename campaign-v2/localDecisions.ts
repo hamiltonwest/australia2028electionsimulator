@@ -29,7 +29,7 @@ export function localChoices(book:Treasury,tracks:Attributes,turn:number,pressur
   return {...option,reason,left:option.max-uses.length}
  })
 }
-export function assignCrew(hand:Hand,action?:Action):Hand{
+export function assignCrew(hand:Hand,action?:Action|'summit'|'digital'):Hand{
  if(action!=='meeting')return hand
  return [hand[0],hand[1],hand[2].map(c=>({...c,meeting:true,reach:0,tag:'rest',next:Math.min(c.next,0),text:'In team meeting · no field benefits'}))]
 }

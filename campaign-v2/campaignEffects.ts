@@ -20,7 +20,7 @@ export function resolveEffects(before:Attributes,changes:Change[]){
 export type EffectReport=ReturnType<typeof resolveEffects>
 
 // Preview both branches without reading the risk roll. Only the played trio triggers.
-export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hearingEffect?:ReturnType<typeof hearing>,action?:Action){
+export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hearingEffect?:ReturnType<typeof hearing>,action?:Action|'summit'|'digital'){
  const [venue,diary,crew]=cards
  function branch(success:boolean){
   const changes:Change[]=[]
@@ -31,6 +31,8 @@ export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hea
   if(diary.id==='prep'&&!previous[2]?.meeting&&previous[2]?.id==='blitz')add(diary,10,0)
   if(hearingEffect?.support)changes.push({source:'hearing',name:hearingEffect.note,unity:0,support:hearingEffect.support})
   else if(diary.id==='listen'&&before.support<=30)add(diary,0,10)
+  if(before.scope==='national'&&!success&&diary.tag==='media')add(diary,0,-10)
+  if(action==='summit')changes.push({source:'summit',name:'Backbench Peace Summit',unity:20,support:-10})
   if(action==='organisers')changes.push({source:'organisers',name:'Borrow organisers',unity:-10,support:0})
   if(action==='mediation')changes.push({source:'mediation',name:'Branch mediation',unity:20,support:-10})
   if(crew.meeting)changes.push({source:'meeting',name:'Team meeting',unity:15,support:0})

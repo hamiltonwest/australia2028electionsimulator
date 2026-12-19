@@ -71,7 +71,7 @@ export function house(data:Prepared,count:Counter,home:string,localPoints:number
    primary[party.ab]=(primary[party.ab]??0)+v
    votes[party.ab]=(votes[party.ab]??0)+v*s.fv
   })
-  return {name:s.n,state:s.st,winner,runner,margin,primary,codes,trace}
+  return {name:s.n,state:s.st,region:s.rg,winner,runner,margin,primary,codes,trace}
  })
  const local=rows.find(s=>s.name===home)
  if(!local)throw Error('Missing home electorate')
