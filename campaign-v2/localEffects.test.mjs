@@ -48,9 +48,9 @@ import {treasury,commitDecision} from './politicalPower.ts'
 import {reply} from './cardRun.ts'
 test('decision constraints use the opening state and actual payment history',()=>{
  const book=treasury('candidate'),low=attributes('local',20,50)
- const options=(n,d)=>localChoices(book,low,n,4,d)
+ const options=(n,d)=>localChoices(book,low,n,4,d,false,true)
  assert.equal(options(4,{tag:'media'}).every(c=>!c.reason),true)
- assert.ok(options(4,{tag:'local'})[2].reason)
+ assert.ok(options(4,{tag:'local'})[3].reason)
  commitDecision(book,{id:'mediation',turn:4,office:'candidate',cost:25})
  assert.equal(options(7)[1].reason,'Available turn 8')
  assert.equal(options(8)[1].reason,'Needs 10 more PP')
@@ -112,6 +112,30 @@ test('every Unity value supports holds, redraws, a meeting and a hearing on seve
    const legal=combinations(hand).filter(p=>cost(p)<=7)
    assert.ok(legal.length>=3)
    assert.ok(legal.some(p=>p[1].id==='listen'))
+  }
+ }
+})
+import {organiserSites} from './cardRun.ts'
+test('organisers reserve a valid booth through redraw and cannot target a held stop',()=>{
+ const save={...begin(6,'anthony_albanese'),experiment:true}
+ const {g,current}=play(save,sites)
+ const cards=combinations(current).find(p=>cost(p)<=10)
+ const kept=current[0][2]
+ const keep=[{id:kept.id,name:kept.name,slot:2},null,null]
+ assert.notEqual(cards[0].id,kept.id)
+ const targets=organiserSites(g,cards,kept.name)
+ assert.ok(targets.length)
+ for(const target of [kept.name,cards[0].name,'bogus']){
+  assert.throws(()=>play(commit({...save,queued:'organisers',target},cards,keep),sites))
+ }
+ for(const target of targets){
+  let next=commit({...save,queued:'organisers',target},cards,keep)
+  if(play(next,sites).pending)next=reply(next,sites,2)
+  for(const redraw of [false,true]){
+   const b=play({...next,redraw},sites)
+   assert.equal(b.pp.entries.find(x=>x.decision==='organisers').change,-20)
+   assert.ok(b.current[0].some(c=>c.name===target&&!c.carried&&c.id!=='rival'))
+   assert.ok(b.current[0].some(c=>c.name===kept.name&&c.carried))
   }
  }
 })

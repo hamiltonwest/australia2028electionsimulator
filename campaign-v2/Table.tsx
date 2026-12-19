@@ -23,7 +23,7 @@ import {tactic} from './rival'
 import {useState,useEffect} from 'react'
 import {leaders,calendar,type Leader} from './calendar'
 import {Leaders,slot} from './Leaders'
-import {effects,assess,begin as start,commit,play,reply,type CardSave} from './cardRun'
+import {organiserSites,effects,assess,begin as start,commit,play,reply,type CardSave} from './cardRun'
 import {type Pick3,type Card,type Keep,isForum,atRival,holdBlock,combinations,combo,cost} from './hand'
 import {Dispatch} from './Campaign'
 import {d,parties,venues} from './Local'
@@ -87,9 +87,12 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const [pledge,setPledge]=useState(false)
  const {g,due,pp,previous,current:rawHand,stamina,promise,journal,pending,history}=play(save,sites)
  const current=rawHand?assignCrew(rawHand,save.queued):null
- const choices=pp?localChoices(pp,g.tracks,g.orders.length+1,g.rivalPressure,current?.[1][selection[1]],current?.[0][selection[0]]?.name===briefing(g).target):[]
+ const selected=current?.map((row,k)=>row[selection[k]])
+ const targets=pp&&selected?.every(Boolean)?organiserSites(g,selected as Pick3,current?.[0][pins[0]]?.name):[]
+ const choices=pp&&current?localChoices(pp,g.tracks,g.orders.length+1,g.rivalPressure,current[1][selection[1]],current[0][selection[0]]?.name===briefing(g).target,targets.length>0):[]
  const queued=choices.find(c=>c.id===save.queued)
- const queue=(queued?:Action)=>record({...save,queued})
+ if(queued?.id==='organisers'&&!targets.includes(save.target??''))queued.reason='Choose a valid booth or undo'
+ const queue=(queued?:Action,target?:string)=>record({...save,queued,target})
  const canRedraw=g.power-(queued?.cost??0)>=(pp?redrawPrice:1)
  const redrawCost=pp?redrawPrice:1
  const dates=calendar(save),leader=save.leader,nominee=save.nominee
@@ -114,7 +117,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   return c?{slot,id:c.id,name:c.name}:null
  })
  const held=keep.filter(Boolean).length
- const projection=pp&&all?previewEffects(g.tracks,all,previous,followup,save.queued==='mediation'):null
+ const projection=pp&&all?previewEffects(g.tracks,all,previous,followup,save.queued):null
  const nextCrew=projection?crewSlots(projection.success.after.unity):crewSlots(g.tracks.unity)
  const riskCrew=projection&&a&&a.odds<100?crewSlots(projection.backfire.after.unity):nextCrew
  const replaceable=(c:Card)=>!c.carried&&!atRival(c)
@@ -197,7 +200,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  <div className="strip">
  <button onClick={back}>‹ Cards</button>
  <b>{done?'Election night':dates[i]+' 2028 · Turn '+(i+1)+'/'+dates.length}</b>
- {pp&&current&&<Decisions choices={choices} balance={pp.balance} queued={save.queued} queue={queue}/>}
+ {pp&&current&&<Decisions targets={targets} choices={choices} balance={pp.balance} queued={save.queued} queue={queue}/>}
  {pp?<Resources tracks={g.tracks} pp={pp} done={done}/>:<span>Power <b>{g.power}</b></span>}
  <span>{seat} · Labor <b>{alp.toFixed(2)}%</b> {done?'final':'estimate'}</span>
  </div>
@@ -254,9 +257,9 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  </div>})}</div>)}
  <div className={'resolve'+(over?' over':'')} aria-live="polite">
  <div>{leader&&!last&&<div className="pinCount">{held} kept · {6+nextCrew-held}{riskCrew!==nextCrew?' or '+(6+riskCrew-held):''} new next turn{pp&&nextCrew<3?' · '+nextCrew+' Crew':''}{keep[2]&&Math.min(nextCrew,riskCrew)===1?' · Held crew fills the row':''}</div>}<b>{summary}{swaps?.fix&&' · Try '+swaps.fix.name+' for '+swaps.fix.from}</b><div>{a&&!over?((a.odds<100?a.odds+'% for '+pts(a.swing(true))+' / risk '+pts(a.swing(false)):pts(a.swing(true)))+' pts before events'): 'Unused stamina expires each turn.'}</div>
- {queued&&<div><strong>{queued.name} · {queued.cost} PP reserved</strong> {queued.reason||queued.detail} <button onClick={()=>queue()}>Undo</button></div>}
+ {queued&&<div><strong>{queued.name} {save.target} · {queued.cost} PP reserved</strong> {queued.reason||queued.detail} <button onClick={()=>queue()}>Undo</button></div>}
  {canPledge&&<label><input type="checkbox" checked={pledge} onChange={e=>setPledge(e.target.checked)}/> Promise a hearing by turn {i+3} · +10 Support if kept, −10 if missed</label>}
- {pp&&a&&all&&!over&&<Preview mediation={save.queued==='mediation'} hearingEffect={followup} tracks={g.tracks} cards={all} previous={previous} risk={a.odds<100}/>}</div>
+ {pp&&a&&all&&!over&&<Preview action={save.queued} hearingEffect={followup} tracks={g.tracks} cards={all} previous={previous} risk={a.odds<100}/>}</div>
  <button disabled={!all||over||!!queued?.reason} onClick={()=>{if(all&&!over&&!queued?.reason)reset({...commit(save,all,held?keep:undefined,canPledge&&pledge),review:leader?'turn':undefined})}}>{last?'Count votes':'End turn'} →</button>
  {swaps&&<Compare data={swaps} apply={choose}/>}
  </div></>}

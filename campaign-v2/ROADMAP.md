@@ -1,6 +1,6 @@
 # Campaign V2 roadmap
 
-**Next up · Phase B, D2b** — Add targeted organiser visits and compact hand controls. Phase A is available via `?effects=1` in the campaign build. The current build includes campaign stages through 4.1 and the first board and dispatch overhaul through UI-4c.
+**Next up · Phase B, UI-4.2** — Add compact hand controls. Phase A is available via `?effects=1` in the campaign build. The current build includes campaign stages through 4.1 and the first board and dispatch overhaul through UI-4c.
 
 This page sets the delivery order and tracks progress. The [interface brief](UI-OVERHAUL.md), [card effects](CARD-EFFECTS.md) and [Political Power and Decisions](DECISIONS.md) describe the detailed rules and tests. E numbers identify card effects, D numbers identify decisions and UI numbers identify interface work. Each phase combines the pieces players need together.
 
@@ -31,7 +31,7 @@ Keep each checkpoint small enough to test, commit and push independently. Update
 ### B · Local campaign
 
 1. **E2** (local hearing pledges and low Candidate Support implemented in beta) — Trial Community forum, Listening session, Marathon rally, Quiet preparation, Branch mentors and Full mobilisation. Add one return promise and low Candidate Support consequences. Guarantee an affordable listening option.
-2. **D2 and UI-4.2** (drawer, Team meeting, Branch mediation and Call local radio implemented) — Open Decisions beside the map or in a phone sheet. Queue one optional action with costs, cooldowns and Undo. Introduce the free Team meeting alongside restricted draws, then Branch mediation, Call local radio and Borrow organisers. Add compact card row tabs and show how holds affect tomorrow’s draw.
+2. **D2 and UI-4.2** (drawer, Team meeting, Branch mediation, Call local radio and Borrow organisers implemented) — Open Decisions beside the map or in a phone sheet. Queue one optional action with costs, cooldowns and Undo. Introduce the free Team meeting alongside restricted draws, then Branch mediation, Call local radio and Borrow organisers. Add compact card row tabs and show how holds affect tomorrow’s draw.
 
 | Opening Unity | Crew slots | Total hand including holds | Consequence |
 | --- | --- | --- | --- |
