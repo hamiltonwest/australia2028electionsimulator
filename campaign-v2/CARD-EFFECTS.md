@@ -6,7 +6,7 @@ Design proposal for playtesting after UI-4. These values are starting hypotheses
 
 *I can put a restless branch back together today, keep my promise in public or risk a headline in the next marginal. I only have one diary slot.*
 
-Give each hand three jobs. Win votes now, keep the team functioning and build enough public trust for a future decision. A player should sometimes be pleased to play a low-reach card. Keep the existing 20 turns, nine choices, optional holds, ten base stamina and one final election count.
+Give each hand three jobs. Win votes now, keep the team functioning and build enough public trust for a future decision. A player should sometimes be pleased to play a low-reach card. Keep the existing 20 turns, up to nine choices, optional holds, ten base stamina and one final election count.
 
 ## Two signals on the board
 
@@ -15,9 +15,9 @@ Use two compact 0–6 tracks. Start both at 3 in the first test and keep the sta
 | Question | Local role | National role | What changes |
 | --- | --- | --- | --- |
 | Will my own people work together? | Campaign Unity among candidate, volunteers and branch | Party Unity across MPs, factions and campaign headquarters | Coordination, crew availability and internal demands |
-| Will the public give us a hearing? | Campaign Support among local residents and community groups | Public Confidence in the national campaign | Access to opportunities, scepticism and recovery from controversy |
+| Will the public give us a hearing? | Candidate Support among local residents and community groups | Public Confidence in the national campaign | Access to opportunities, scepticism and recovery from controversy |
 
-Support means willingness to listen, volunteer, host an event or give an explanation a fair hearing. The election forecast measures vote intention. A popular candidate can still trail after preferences. A party can be ahead while its members quarrel. Keep these tracks separate from projected votes, House seats, cash, stamina and the future leadership ballot.
+Candidate Support means willingness to listen, volunteer, host an event or give an explanation a fair hearing. The election forecast measures vote intention. A popular candidate can still trail after preferences. A party can be ahead while its members quarrel. Keep these tracks separate from projected votes, House seats, cash, stamina and the future leadership ballot.
 
 ### First playable rules
 
@@ -25,14 +25,29 @@ Use the **opening** values to determine today's conditions. Apply changes once a
 
 | Band | Local | National |
 | --- | --- | --- |
-| Unity 0–1 | Field crews cost one extra stamina. Show a guaranteed low-cost recovery option. | The next ad blitz costs one extra fund. Show the actual fallback if unaffordable. |
+| Unity 0–1 | Campaign Unity limits the Crew row to one or two cards. | Party Unity sets the same limit on national Crew. |
 | Unity 5–6 | Optionally spend 2 Unity to call in a replacement crew. Preview the seeded replacement before confirming. | Optionally spend 2 Party Unity to have a frontbencher cover the interstate travel surcharge on one visit. |
-| Support 0–1 | An unprepared media appearance adds 8 percentage points to backfire risk. A media crew cancels this penalty. | A repeat visit to the same seat adds 8 risk points. A listening session avoids this penalty. |
-| Support 5–6 | Spend 2 Support to secure a community host. Turn a fresh diary slot into a listening session. | Spend 2 Confidence to convene a public hearing. Replace a fresh diary slot with a forum for the selected seat. |
+| Candidate Support / Public Confidence 0–1 | An unprepared media appearance adds 8 percentage points to backfire risk. A media crew cancels this penalty. | A repeat visit to the same seat adds 8 risk points. A listening session avoids this penalty. |
+| Candidate Support / Public Confidence 5–6 | Spend 2 Candidate Support to secure a community host. Turn a fresh diary slot into a listening session. | Spend 2 Confidence to convene a public hearing. Replace a fresh diary slot with a forum for the selected seat. |
 
 Steady uses today's base rules. High values create an optional decision and fall after use. Each option appears only when useful. No universal extra vote multiplier. One intervention per turn across both tracks. Preview and undo are free. Confirm at End turn. Protect carried and pinned slots. Disable an intervention when it duplicates a card or offers no benefit.
 
 Prototype the **low-band conditions and ordinary card changes first**. Add high-band interventions once players understand the two tracks. Do not ship permanent low-band penalties without the recovery paths below.
+
+### How Unity controls the deal
+
+A divided team has fewer people willing to work together. Limit **Crew** in both roles. Keep three Venue and three Diary slots so the player can still confront the rival and honour a promise. Candidate Support and Public Confidence affect public reactions only.
+
+| Opening Unity | Crew slots | Total cards | Fresh cards with one hold in each row |
+| --- | --- | --- | --- |
+| 2–6 | 3 | 9 | 6 |
+| 1 | 2 | 8 | 5 |
+| 0 | 1 | 7 | 4 |
+
+- Subtract each carried card from its row's capacity. At zero Unity a held Crew fills the only slot. Warn before holding it and show the projected next hand for success and backfire. Normal hold expiry still applies.
+- Deal in stable seeded order. Preserve the rival venue and any required hearing. Show a small “Crew 2/3 · Unity 1” label. Redraw replaces eligible fresh cards within the same limits. Never redraw a hold or unlock a missing slot mid-turn.
+- At Unity 0–1 offer **Team meeting** in Decisions for 0 Political Power. Commit the crew to internal work. Keep its printed cost and fatigue, waive its positive effects and combos, and restore 1 Unity at close. This works even with a held crew. Show the lost benefits before confirmation. Recovery from zero takes two meetings in the absence of other effects.
+- No extra stamina or funds penalty for low Unity. Skip future-hand recovery on turn 20. Keep the opening hand limit for that turn.
 
 ## A card should have a verb
 
@@ -40,12 +55,12 @@ A venue determines where a consequence lands. A diary action establishes the pub
 
 | Existing card | Local rule to trial | National adaptation | Trade-off |
 | --- | --- | --- | --- |
-| Community forum | Accept a promise to return with a hearing within two turns. Gain 1 Support on delivery, lose 1 on expiry. | The promise belongs to the visited state. Any qualifying return there counts. | Reserves a future diary or route. Only one open promise. |
-| Listening session | Gain 1 Support when low or fulfil a hearing promise. | Restore 1 Confidence after a repeat visit. | Low reach. No double recovery for fulfilling a promise. |
-| Marathon rally | Gain 1 Support on success, lose 1 Unity from overwork. | Build Confidence at the expense of Party Unity. | Existing stamina fatigue remains. Test reducing fatigue if the cost is excessive. |
+| Community forum | Accept a promise to return with a hearing within two turns. Gain 1 Candidate Support on delivery, lose 1 on expiry. | The promise belongs to the visited state. Any qualifying return there counts. | Reserves a future diary or route. Only one open promise. |
+| Listening session | Gain 1 Candidate Support when low or fulfil a hearing promise. | Restore 1 Confidence after a repeat visit. | Low reach. No double recovery for fulfilling a promise. |
+| Marathon rally | Gain 1 Candidate Support on success, lose 1 Unity from overwork. | Build Confidence at the expense of Party Unity. | Existing stamina fatigue remains. Test reducing fatigue if the cost is excessive. |
 | Quiet preparation | Restore 1 Unity if a crew was mobilised last turn. | Settle a frontbench disagreement. | Gives the rival a free stop. No public appearance. |
-| Morning radio | A successful rebuttal removes one step of rival pressure. A backfire loses 1 Support. | A successful interview reveals the rival's likely tactic next turn. | Exposes the campaign to a gaffe. Reveal intent, never the roll. |
-| Policy launch | A successful launch with research creates a prepared response for the next press question. | Prepare an extra economic response option with an explicit cost. | Without research, a backfire loses 1 Confidence or Support. |
+| Morning radio | A successful rebuttal removes one step of rival pressure. A backfire loses 1 Candidate Support. | A successful interview reveals the rival's likely tactic next turn. | Exposes the campaign to a gaffe. Reveal intent, never the roll. |
+| Policy launch | A successful launch with research creates a prepared response for the next press question. | Prepare an extra economic response option with an explicit cost. | Without research, a backfire loses 1 Confidence or Candidate Support. |
 | Volunteers | Protect against one point of crew fatigue when Unity is steady or high. | Cover one point of overnight fatigue on a field visit. | Gives up media protection. Never raises base stamina. |
 | Branch mentors | Restore 1 Unity after a contested appearance. | Reconcile two wings of the party following a failed visit. | Replace part of the existing reach. Cannot trigger two turns in a row. |
 | Full mobilisation | Prevent the rival from building pressure this turn even if unopposed. | Contest the opposing leader's national pitch from a different seat. | Costs 1 Unity and existing fatigue. No free second seat swing. |
@@ -57,7 +72,7 @@ The first release should test six cards only. Start with Forum, Listening sessio
 
 ### Combos and politician traits
 
-- **Packed hall** can offer an optional conversion of its +9 reach into +1 Support when a community commitment is due. Keep the existing stamina discount. The player chooses which payoff they want.
+- **Packed hall** can offer an optional conversion of its +9 reach into +1 Candidate Support when a community commitment is due. Keep the existing stamina discount. The player chooses which payoff they want.
 - **Taking the fight to them** can clear an internal complaint on success, with a Unity loss on backfire. Replace part of its immediate reach bonus during this test.
 - **Prime time** can create a one-turn scrutiny marker. The next media move gains a stronger pitch and carries greater risk. A local event lets scrutiny lapse.
 - A candidate trait changes conditions in the home electorate only. A party leader trait modifies national coordination or confidence. Where one person holds both roles, apply each distinct trait once in its own scope. Cap mitigation at one point per turn and never let rarity affect the strength of a modifier.
@@ -66,19 +81,19 @@ These are later experiments. Add one conversion at a time. Avoid a confirmation 
 
 ## Example · three-turn recovery
 
-Start a local turn with Unity 2, Support 4 and a narrow poll lead. A successful Marathon rally takes Unity to 1 and Support to 5. The dispatch explains that tomorrow's field crews cost one extra stamina. No automatic change is added to the vote estimate for reaching 5.
+Start a local turn with Unity 2, Candidate Support 4 and a narrow poll lead. A successful Marathon rally takes Unity to 1 and Candidate Support to 5. The dispatch explains that tomorrow's hand will have two Crew choices. No automatic change is added to the vote estimate for reaching 5.
 
-Next morning the player can spend 2 Support on a hosted listening session. They instead choose Quiet preparation after mobilising a crew at the rally. Unity returns to 2. The rival is unopposed and builds pressure. Support stays at 5. On the third morning the crew surcharge is gone, the rival has gained ground and the hosted session remains an option. No single choice fixed every problem.
+Next morning the player can spend 2 Candidate Support on a hosted listening session. They instead choose Quiet preparation after mobilising a crew at the rally. Unity returns to 2. The rival is unopposed and builds pressure. Candidate Support stays at 5. On the third morning all three Crew slots return, the rival has gained ground and the hosted session remains an option. No single choice fixed every problem.
 
 For a national example, a leader at Unity 5 and Confidence 2 can use a frontbencher to cover an interstate transfer. That makes a high-impact visit affordable now but takes Unity to 3. Retaining Unity and using Drivers instead frees no media protection. The Compare panel should show both plans, including the next day's position.
 
 ## Keeping it fair and readable
 
 1. Apply at most one trigger per source and cap ordinary net movement at ±2 on each track per turn. Deduct an intervention separately. Clamp final values to 0–6. Resolve simultaneous effects from a common opening snapshot. Record any capped amount in the expanded log.
-2. Low Unity guarantees an affordable way back towards 2 within one turn. Offer a basic team meeting worth +1 Unity even if no normal trigger is eligible. Low Support guarantees Listening session. If both are low, use separate crew and diary recovery slots. Protect the rival and carried cards. Check actual costs across all 27 plans, including travel and modifiers. Preserve three legal plans and any due hearing.
+2. Guarantee Team meeting at low Unity and Listening session at low Candidate Support or Public Confidence. Allow both together. Check all 9, 18 or 27 combinations after travel and modifiers. Preserve three affordable plans and at least one affordable due hearing when owed. Reserve cheap fresh Venue and Diary options first. If a forced expensive crew still blocks this guarantee, show the smallest emergency stamina discount needed on the affected plans. Log every use and rebalance if frequent.
 3. Avoid repeated punishment. A setback may cause one direct track loss or one delayed obligation from that source. Never stack a hidden second penalty for the same event. No random campaign collapse. Limit a spontaneous track event to one every three turns, on a separate seeded channel, and give it two viable responses.
 4. Turn 19 creates no obligation due beyond election day. On turn 20 replace delayed rewards with clearly priced immediate alternatives or remove the cards. Outstanding commitments resolve exactly once. Avoid endgame stockpiling bonuses.
-5. Keep two small labelled figures beside the resources. Example “Unity 2 → 1 · Crews +1 tomorrow”. During planning show conditional gains and losses separately. After play show actual changes and the next consequence. Journal entries must identify the originating card, promise or answer. Use labels as well as colour.
+5. Keep two small labelled figures beside the resources. Example “Unity 2 → 1 · 2 Crew tomorrow”. During planning show conditional gains and losses separately. After play show actual changes and the next consequence. Journal entries must identify the originating card, promise or answer. Use labels as well as colour.
 6. In the first version, local Unity belongs to that campaign and national Unity to the party. A future challenge for leadership should carry relationships and commitments forward. Winning a ballot would activate the leader traits. The track itself must never decide an individual MP's vote.
 
 ## Build and balance gates
@@ -86,7 +101,7 @@ For a national example, a leader at Unity 5 and Confidence 2 can use a frontbenc
 | Checkpoint | Scope | Required evidence |
 | --- | --- | --- |
 | E1 | Pure effect resolver, opening snapshot, preview branches, saved order replay and dispatch lines under a development switch | Same seeds and choices reproduce deltas. No changes to polls or draws when disabled. Skip, reload and replay never reapply effects. |
-| E2 | Six local cards, two low-band conditions, guaranteed recovery and one promise | Tests at every track value, seven stamina, three pins, due hearings, backfires and turns 19–20. Confirm recovery is never a forced loss. |
+| E2 | Six local cards, two low-band conditions, guaranteed recovery and one promise | Test 7/8/9-card deals, redraws, held-only Crew and recovery at every track value, seven stamina, three pins, due hearings, backfires and turns 19–20. Confirm recovery is never a forced loss. |
 | E3 | National cards and mirrored AI rules | Both parties pay real costs and act without seeing future rolls. Re-run all three baselines with both leaders. |
 | E4 | High-band interventions, then a single combo conversion and trait trial | Compare with and without each mechanic. Remove any that create a dominant opening or meaningless click. |
 | E5 | Classic question integration | Review each old response individually. Map original unity and popularity effects to the new scale. Avoid also awarding the full old polling bonus for the same effect. |
