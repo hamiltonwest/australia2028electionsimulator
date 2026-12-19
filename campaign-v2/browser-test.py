@@ -10,7 +10,7 @@ with sync_playwright() as w:
         p.set_default_timeout(5000)
         p.goto('http://127.0.0.1:'+ (sys.argv[1] if len(sys.argv)>1 else '4197')+'/campaign-build/')
         p.evaluate("""localStorage.setItem('campaign_v2_dickson_1',JSON.stringify([{action:2,team:1,venue:'Warner'}]))""")
-        p.locator('.team .commit').click()
+        p.locator('.team .previous').click()
         cards=[]
         for turn in range(10):
             s=p.locator('.stage select')
@@ -22,7 +22,7 @@ with sync_playwright() as w:
                 card=p.locator('dialog').inner_text()
                 if not cards:
                     p.reload()
-                    p.locator('.team .commit').click()
+                    p.locator('.team .previous').click()
                     assert p.locator('dialog[open]').inner_text()==card
                     assert p.locator('dialog').evaluate('d=>d.scrollWidth<=d.clientWidth')
                 cards.append(card)

@@ -1,0 +1,111 @@
+import {useState,useEffect} from 'react'
+import {assess,begin,commit,play,reply,type CardSave} from './cardRun'
+import {type Pick3,type Card,isForum} from './hand'
+import {Dispatch} from './Campaign'
+import {d,parties,venues} from './Local'
+import {dates,primary} from './game'
+import {briefing,pts} from './trail'
+import {imageOf,results} from './data'
+import Atlas from './Atlas'
+import './table.css'
+
+const key='campaign_v2_dickson_cards_3'
+const random=()=>crypto.getRandomValues(new Uint32Array(1))[0]
+const sites=venues.filter(n=>!n.includes('Brisbane City'))
+function load():CardSave|null{
+ try{
+  const raw=localStorage.getItem(key)
+  if(!raw)return begin(random())
+  const save=JSON.parse(raw)
+  play(save,sites)
+  return save
+ }catch{return null}
+}
+const marks=['M12 22S4 13 4 9a8 8 0 1116 0c0 4-8 13-8 13ZM15 9a3 3 0 11-6 0 3 3 0 016 0Z','M4 5H20V21H4ZM4 10H20M8 2V7M16 2V7M8 14H16M8 17H13','M14 8a4 4 0 11-8 0 4 4 0 018 0ZM2 21a8 8 0 0116 0M17 4q6 4 0 8M18 14q4 2 4 7']
+export function Table({back}:{back:()=>void}){
+ const [save,set]=useState(load)
+ const [error,warn]=useState(false)
+ useEffect(()=>{
+  if(save)try{localStorage.setItem(key,JSON.stringify(save));warn(false)}catch{warn(true)}
+ },[save])
+ if(!save)return <section>Could not read this campaign. <button onClick={()=>set(begin(random()))}>Replace with a new game</button><button onClick={back}>Back</button></section>
+ return <Board save={save} record={set} back={back} error={error}/>
+}
+function Board({save,record,back,error}:{save:CardSave,record:(s:CardSave)=>void,back:()=>void,error:boolean}){
+ const [selection,select]=useState<number[]>([-1,-1,-1])
+ const [booth,locate]=useState(-1)
+ const [focus,zoom]=useState(0)
+ const {g,previous,current,stamina,promise,journal,pending}=play(save,sites)
+ const i=g.orders.length,done=i===10
+ const picked=selection.map((x,k)=>current?.[k][x]).filter(Boolean) as Card[]
+ const all=picked.length===3?picked as Pick3:null
+ const a=all?assess(g,all,previous):null
+ const spent=a?.cost??picked.reduce((s,c)=>s+c.cost,0)
+ const over=spent>stamina
+ const trace:{ex:number,t:number[]}[]=[]
+ const [alp,lnp]=window.ENGINE.count(primary(g),1,1,d,{coaON:d.coaON,dLG:0,dCoa:0},false,8,trace).t
+ function choose(k:number,j:number){
+  if(!current)return
+  select(selection.map((x,row)=>row===k?j:x))
+  if(k===0)locate(results('Dickson').b.findIndex(b=>b[5]===current[0][j].name))
+ }
+ function reset(s:CardSave){
+  select([-1,-1,-1]);locate(-1);zoom(f=>f+1);record(s)
+ }
+ const summary=!a?'Choose one card from each row':over?'Over budget by '+(spent-stamina):[
+  a.pair.name||'Mixed plan',a.pair.discount?'−1 cost':'',a.matched?'Issue bonus':'',a.repeat?'Repeat penalty':'',
+  a.covered?'Rival contested':'Rival unopposed'
+ ].filter(Boolean).join(' · ')
+ return <div className="tabletop">
+ <div className="strip">
+ <button onClick={back}>‹ Cards</button>
+ <b>{done?'Election night':dates[i]+' 2028 · Turn '+(i+1)+'/10'}</b>
+ <span>Power <b>{g.power}</b></span>
+ <span>Labor <b>{alp.toFixed(2)}%</b> {done?'final':'estimate'}</span>
+ </div>
+ {error&&<p role="alert">Storage unavailable. This game is in memory only.</p>}
+ {pending&&<Dispatch card={pending} date={dates[i-1]} respond={n=>reset(reply(save,sites,n))}/>}
+ <div className="board">
+ <div className="plans">
+ {current&&<>
+ <div className="bank"><div><small>Stamina</small> <strong>{stamina-spent}</strong> / {stamina}</div>
+ <div className="pips">{Array.from({length:stamina},(_,n)=><i key={n} className={n<stamina-spent?'lit':''}/>)}</div>
+ <b>{i===9?'Final turn':'Next turn '+(a?a.next:'—')}</b></div>
+ <div className="morning"><h2>{briefing(g).headline}</h2>
+ <button disabled={save.redraw||!g.power} onClick={()=>reset({...save,redraw:true})}>{save.redraw?'Redrawn':'Redraw · 1 power'}</button></div>
+ {promise&&<div className="due">{promise} · {all?(isForum(all[1])?'Hearing kept +0.09':'Promise broken −0.28'):'Choose a forum or listening session this turn.'}</div>}
+ {current.map((row,k)=><div key={k} className={'suit s'+k}>
+ <div className="suitname"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d={marks[k]}/></svg><small>{['Venue','Diary','Crew'][k]}</small></div>
+ {row.map((c,j)=><button key={c.id} data-card={c.id} aria-pressed={selection[k]===j} onClick={()=>choose(k,j)}>
+ <span className="edge"><span className="coin" aria-label={c.cost+' stamina'}>{c.cost}</span>
+ <span>{c.id==='rival'?'⚑ Rival':c.tag}</span>
+ {selection[k]===j&&<b>✓</b>}</span>
+ <b>{c.name}</b><span className="hint">{c.text}</span>
+ {c.next!==0&&i<9&&<span className={c.next>0?'positive':'negative'}>{c.next>0?'+':''}{c.next} next turn</span>}
+ </button>)}</div>)}
+ <div className={'resolve'+(over?' over':'')} aria-live="polite">
+ <div><b>{summary}</b><div>{a&&!over?((a.odds<100?a.odds+'% for '+pts(a.swing(true))+' / risk '+pts(a.swing(false)):pts(a.swing(true)))+' pts before events'): 'Unused stamina expires each turn.'}</div></div>
+ <button disabled={!all||over} onClick={()=>{if(all&&!over)reset(commit(save,all))}}>{i===9?'Count votes':'End turn'} →</button>
+ </div></>}
+ {done&&<div className="outcome"><small>Dickson · 29 April 2028</small><h1>{alp>lnp?'Seat retained':'Seat lost'}</h1>
+ <h2>Labor {alp.toFixed(2)}% · Coalition {lnp.toFixed(2)}%</h2>
+ <h3>First preferences</h3>{trace[0].t.slice(0,5).map((n,j)=><div key={j}>{parties[j]} · {n.toFixed(2)}%</div>)}
+ <h3>Preference count</h3>{trace.slice(1).map(t=><p key={t.ex}>{parties[t.ex]} excluded · Labor {t.t[0].toFixed(2)}%</p>)}
+ <button onClick={()=>reset(begin(random()))}>New campaign</button>
+ <button onClick={()=>reset(begin(save.seed))}>Replay seed {save.seed}</button></div>}
+ </div>
+ <div className="intel">
+ <div className="hero"><img src={imageOf('Ali France')} alt=""/><div><small>ALP · Defend Dickson</small><h2>Ali France</h2>Local campaign · Fictional 2028</div></div>
+ {g.log.length>0&&<div className="report"><small>Last turn</small><div>{g.log.at(-1)}</div>
+ {journal.filter(m=>m.startsWith(dates[i-1]+' ·')).map(m=><div key={m}>{m}</div>)}</div>}
+ <Atlas seat="Dickson" choose={()=>{locate(-1);zoom(f=>f+1)}} focus={focus} booth={booth} onPin={n=>{
+  const j=current?.[0].findIndex(c=>c.name===results('Dickson').b[n][5])??-1
+  if(j>=0)choose(0,j)
+  else locate(n)
+ }}/>
+ <details><summary>Rules & combinations</summary><p>Win over 50% after preferences. Stamina resets to 10 plus last turn’s effects, capped at 7–15. Redraw the whole hand once per turn for 1 political power. Some press replies earn more power.</p>
+ <p>Match local or media tags across diary and crew for a boost. Three matching local or media cards also save 1 stamina. Rival + forum + volunteers gives the strongest boost. Contests and media can backfire. Media crews reduce risk.</p>
+ <p>Repeating a diary card loses impact. Cards that change stamina sit out the next turn. Early voting cuts the final two swings by 40%. Map locations use AEC booth names. Campaign settings and effects are fictional.</p></details>
+ <details><summary>Journal · Seed {save.seed}</summary>{g.log.map((m,n)=><div key={n}><p>{m}</p>{journal.filter(j=>j.startsWith(dates[n]+' ·')).map(j=><p key={j}>{j}</p>)}</div>)}</details>
+ </div></div></div>
+}

@@ -20,7 +20,7 @@ function load(){
 }
 type Props={venue:string,target:(n:string)=>void,back:()=>void}
 type Card=NonNullable<ReturnType<typeof replay>['pending']>
-function Dispatch({card,date,respond}:{card:Card,date:string,respond:(n:number)=>void}){
+export function Dispatch({card,date,respond}:{card:Card,date:string,respond:(n:number)=>void}){
  const ref=useRef<HTMLDialogElement>(null)
  useEffect(()=>{ref.current?.showModal()},[])
  return <dialog className="dispatch" aria-labelledby="event-title" ref={ref} onCancel={e=>e.preventDefault()}>
