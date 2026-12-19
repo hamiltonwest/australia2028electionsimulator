@@ -1,4 +1,7 @@
-import {useMemo,useState} from 'react'
+import Atlas from './Atlas'
+import {nationalReport} from './milestones'
+import {FederalStops} from './FederalStops'
+import {useMemo,useState,useRef,useEffect} from 'react'
 import {leadership,actions,roles,funds,terms,type Leadership} from './leadership'
 import {type Party} from './federalAI'
 import {scenarios,type Scenario} from './house'
@@ -57,10 +60,14 @@ export function Federal({back}:{back:()=>void}){
 
 function Command({save,record,warning,back}:{save:Leadership,record:(s:Leadership)=>void,warning:string,back:()=>void}){
  const {party,orders,scenario}=save
- const {result,reports,rival,issue,desk}=useMemo(()=>leadership(save,d,window.ENGINE.count),[save])
+ const {result,reports,rival,issue,desk,polls}=useMemo(()=>leadership(save,d,window.ENGINE.count),[save])
  const r=roles[party],turn=orders.length+1
  const ranked=useMemo(()=>[...result.rows].sort((a,b)=>a.margin-b.margin),[result])
  const [seat,target]=useState(()=>ranked.find(x=>x.winner===party||x.runner===party)!.name)
+ const [focus,zoom]=useState(0)
+ const [archive,review]=useState(0)
+ const shown=save.review?orders.length:archive
+ function select(name:string){target(name);zoom(n=>n+1)}
  const [action,pick]=useState(1)
  const row=ranked.find(x=>x.name===seat)!
  const order={seat,action}
@@ -73,12 +80,14 @@ function Command({save,record,warning,back}:{save:Leadership,record:(s:Leadershi
  <b>{r.party} · {seats} seats · {seats>=76?'Majority':'Need '+(76-seats)+' more'}</b></div>
  {warning&&<p role="alert">{warning}</p>}
  <HouseBoard result={result} reports={reports} done={!rival}/>
+ {shown>0&&<Bulletin party={party} turn={shown} polls={polls} reports={reports} archived={!save.review}
+  close={()=>save.review?record({...save,review:false}):review(0)}/>}
  {rival?<div className="commandGrid">
  <div className="brief">
  <small>Today’s headline · {issue.focus||'Nationwide'}</small>
  <h1>{issue.title}</h1>
  <p>{roles[rival.party].name} plans a <b>{rival.mode.toLowerCase()}</b> in <b>{rival.seat}</b>.</p>
- <label>Campaign stop<select value={seat} onChange={e=>target(e.target.value)}>
+ <label>Campaign stop<select value={seat} onChange={e=>select(e.target.value)}>
  {ranked.map(x=><option key={x.name} value={x.name}>{x.name} · {x.state} · {x.winner} +{x.margin.toFixed(2)}</option>)}</select></label>
  <b>{row.winner===party?'Defend':'Target'} {seat} · {row.winner} leads {row.runner} by {row.margin.toFixed(2)} pts</b>
  {chosen.repeat&&<p>Repeat visit · Half the usual gain{party==='ALP'?' and 15 extra points of risk':''}.</p>}
@@ -86,7 +95,7 @@ function Command({save,record,warning,back}:{save:Leadership,record:(s:Leadershi
  {actions.map((a,i)=>{
   const t=terms(party,desk,turn,{seat,action:i})
   return <button className="order" key={i} aria-pressed={action===i} disabled={t.cost>funds(desk)} onClick={()=>pick(i)}>
-  <b>{a.mode} · {a.cost} funds</b><span>{pts(t.gain)} pts · {t.risk}% risk of {pts(-t.loss)}</span></button>
+  <b>{a.mode} · Cost {a.cost}</b><span>{pts(t.gain)} pts · {t.risk}% risk of {pts(-t.loss)}</span></button>
  })}
  <button className="commit" disabled={chosen.cost>funds(desk)} onClick={()=>{
    record({...save,orders:[...orders,order],review:true});pick(1)
@@ -94,14 +103,55 @@ function Command({save,record,warning,back}:{save:Leadership,record:(s:Leadershi
  </div>
  <div className="strategy">
  <div className="hero"><img src={'../'+portraits[party].art.src} alt=""/><div><small>{r.party}</small><h2>{r.name}</h2>{scenarios[scenario].title}</div></div>
+ <Atlas targeting seat={seat} projection={result} focus={focus} choose={select} booth={-1} onPin={()=>{}}/>
+ <p>Choose a seat on the map or from the list. Select Australia to see the full forecast.</p>
+ <details><summary>Leader traits and campaign rules</summary>
  <b>{r.strength}</b><p>{r.good}</p><b>{r.liability}</b><p>{r.bad}</p>
  <h2>Winning the headline</h2>
  <p>A successful pitch gets its cost plus a random score from 0 to 6. A backfire starts at −2. The higher pitch wins a national swing and a bonus in the featured area.</p>
- <p>Visits shift primary votes between Labor and the Coalition in one seat. Repeat visits within three turns halve gains. Early voting reduces changes from turn 17.</p>
+ <p>Visits shift primary votes between Labor and the Coalition in one seat. Repeat visits within three turns halve gains. Early voting reduces changes from turn 17.</p></details>
  </div></div>:<div className="brief">
  <small>Election night · {r.party}</small><h1>{outcome}</h1>
  <p>{seats} of 150 seats · {result.local.name} won by {result.local.winner}. {result.government?'':'No party reached 76 seats. Government formation remains unresolved.'}</p>
- <button className="commit" onClick={()=>{target(r.home);record(fresh(party,scenario))}}>New campaign</button>
+ <button className="commit" onClick={()=>{select(r.home);record(fresh(party,scenario))}}>New campaign</button>
+ <Atlas targeting final seat={seat} projection={result} focus={focus} choose={select} booth={-1} onPin={()=>{}}/>
  </div>}
+ {reports.length>0&&<details className="nationalJournal"><summary>Campaign dispatches · {reports.length}</summary>
+ {reports.map((report,i)=><button key={i} onClick={()=>review(i+1)}>{report.date} · {report.title} · {polls[i+1].tally[party]??0} seats</button>)}</details>}
  </div>
+}
+
+type History=Pick<ReturnType<typeof leadership>,'reports'|'polls'>
+function Bulletin({party,turn,polls,reports,archived,close}:History&{party:Party,turn:number,archived:boolean,close:()=>void}){
+ const ref=useRef<HTMLDialogElement>(null)
+ useEffect(()=>{ref.current?.showModal()},[])
+ const before=polls[turn-1],after=polls[turn],report=reports[turn-1]
+ const {flips}=nationalReport(before,after,report)
+ const winner=report.points>0?'ALP':'COA'
+ const partySeats=after.tally[party]??0
+ const share=(n:number)=>(party==='ALP'?n:100-n).toFixed(2)+'%'
+ const player=party==='ALP'?report.labor:report.coalition
+ const target=after.rows.find(x=>x.name===player.seat)!
+ const sign=party==='ALP'?1:-1
+ return <dialog className="bulletin" ref={ref} aria-labelledby="dispatchTitle" onCancel={e=>{e.preventDefault();close()}}>
+ <div className="bulletinTop">
+ <small>{archived?'Archive':'Campaign dispatch'} · Turn {turn} · {report.date}</small>
+ <h2 id="dispatchTitle">{roles[winner].party} wins the headline</h2>
+ <b>{report.title} · {roles[party].party} primary {pts(sign*report.points)} nationally
+ {report.focus&&' · '+pts(sign*report.bonus)+' extra in '+report.focus}</b>
+ </div>
+ <div className="bulletinBody">
+ <div className="scoreboard">
+ <div><small>{roles[party].party} seats</small><strong>{before.tally[party]??0} → {partySeats}</strong>
+ {partySeats>=76?'Majority':'Need '+(76-partySeats)+' more'}</div>
+ <div><small>Two-party vote</small><strong>{share(before.tpp)} → {share(after.tpp)}</strong>
+ {roles[party].party}</div></div>
+ <p>National pitch · Labor {report.labor.pitch.toFixed(2)} / Coalition {report.coalition.pitch.toFixed(2)}</p>
+ <FederalStops report={report} home={after.local.name}/>
+ <p><b>{target.name}</b> · {target.winner} leads {target.runner} by {target.margin.toFixed(2)} points after preferences.</p>
+ <b>{flips.length===1?'1 seat changed hands':flips.length?flips.length+' seats changed hands':'No seats changed hands'}</b>
+ {flips.map(x=><div className="seatChange" key={x.name}><b>{x.name}</b><span>{x.from} → {x.to}</span><span>{x.margin.toFixed(2)} pts</span></div>)}
+ </div>
+ <button className="commit" onClick={close}>{archived?'Close dispatch':turn===20?'Election night':'Next turn →'}</button>
+ </dialog>
 }

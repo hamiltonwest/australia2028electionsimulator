@@ -14,8 +14,8 @@ The 20-turn pilot lets a Labor candidate defend one of four seats while the full
 | 3.84 | Pinned poll and House results, compact reports, mobile trait cards and venue map fixes | Implemented |
 | 3.85 | [Play three, keep up to three](CARD-PLAN.md) · optional holds, dealing and card interactions | Implemented |
 | **3.9** | **Competing AI national campaigns** | Implemented |
-| 4.0 | Playable PM and Opposition Leader modes | **Next priority** |
-| 4.1 | National campaign cards and travel | Planned |
+| 4.0 | Playable PM and Opposition Leader modes | Implemented |
+| 4.1 | National campaign cards and travel | **Next priority** |
 | 4.2 | Compulsory national questions every turn | Planned |
 | 4.3 | Four-question leaders’ debate | Planned |
 | 4.4 | Election night and minority government negotiations | Planned |
@@ -25,6 +25,14 @@ The 20-turn pilot lets a Labor candidate defend one of four seats while the full
 | 6.0 | Pack opening, binder and achievements | Planned |
 
 A leadership change replaces the active party effect. Candidate effects stay in the home seat. A politician holding both roles gets each set once. Collection rarity never changes voting power. Local-only cards use distinct IDs and do not consume classic numbers. Save compatibility is optional during development.
+
+## Stage 4.0 national leadership
+
+Choose National campaign on the main screen. The two starting cards follow the classic roster. Anthony Albanese defends government for Labor and Angus Taylor leads the Coalition. Their national effects are adaptations of the original card traits. Each role has independent saves on all three fictional starting baselines.
+
+A player chooses any one of 150 seats on the map or in the margin list, then funds one visit. The opposing AI decides from the previous forecast. Stop effects, national headlines, regional bonuses and the 150 preference counts use the same rules as Stage 3.9. Leader traits modify the player's own visits. Visiting a seat again within three turns halves the gain. Spending more improves headline prospects but increases backfire risk. Reopen previous dispatches from the journal.
+
+A party needs 76 seats for a majority. The leader's personal result is reported separately. Hung parliaments remain unresolved until 4.4. National mode currently uses three spending options. Stage 4.1 will adapt the nine-card draw and keeps to national travel. Classic national questions and the interactive debate follow in 4.2 and 4.3. No career unlocks are awarded by this prototype.
 
 ## Stage 3.9 national campaigns and local pressure
 

@@ -6,8 +6,8 @@ import 'leaflet/dist/leaflet.css'
 import {colours,results,seats} from './data'
 
 const national=L.latLngBounds([[-44,112],[-10,154]])
-type Props={projection?:House,final?:boolean,stops?:string[],seat:string,choose:(seat:string)=>void,focus:number,booth:number,onPin:(i:number)=>void}
-export default function Atlas({projection,final,seat,choose,focus,booth,onPin,stops}:Props){
+type Props={targeting?:boolean,projection?:House,final?:boolean,stops?:string[],seat:string,choose:(seat:string)=>void,focus:number,booth:number,onPin:(i:number)=>void}
+export default function Atlas({targeting,projection,final,seat,choose,focus,booth,onPin,stops}:Props){
  const callback=useRef(choose)
  callback.current=choose
  const current=useRef(projection)
@@ -41,7 +41,7 @@ export default function Atlas({projection,final,seat,choose,focus,booth,onPin,st
       area.on('click',()=>{
         const row=current.current?.rows.find(r=>r.name===name)
         if(row)setPlace(name+' · '+row.winner+' +'+row.margin.toFixed(2)+' vs '+row.runner)
-        else callback.current(name)
+        if(!row||targeting)callback.current(name)
       })
       areas.current.set(name,area)
     }}).addTo(m)
@@ -68,8 +68,8 @@ export default function Atlas({projection,final,seat,choose,focus,booth,onPin,st
    for(const [lat,lon,,,kind,name] of points){
     if(kind===1&&lat!=null&&lon!=null&&stops?.includes(name))tour.extend([lat,lon])
    }
-   m.fitBounds(tour.isValid()?tour:a.getBounds(),{padding:[30,30],maxZoom:13,animate:false})
-   setOverview(false)
+   if(!targeting||focus>0)m.fitBounds(tour.isValid()?tour:a.getBounds(),{padding:[30,30],maxZoom:13,animate:false})
+   setOverview(m.getZoom()<5)
    setPlace('')
    const layer=L.layerGroup(),markers=L.layerGroup()
    points.forEach(([lat,lon,votes,share,kind,name],index)=>{
@@ -92,7 +92,7 @@ export default function Atlas({projection,final,seat,choose,focus,booth,onPin,st
    }
    zoom();m.on('zoomend',zoom)
    return ()=>{m.off('zoomend',zoom);if(map.current!==m)return;layer.remove();markers.remove();a.setStyle({color:'#fff8e5',weight:.9,fillOpacity:.79})}
- },[seat,status,focus,stopKey])
+ },[seat,status,focus,stopKey,targeting])
  useEffect(()=>{
    const row=results(seat).b[booth]
    if(!row||status||row[0]==null||row[1]==null)return
