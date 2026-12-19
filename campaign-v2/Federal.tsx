@@ -1,3 +1,4 @@
+import {routeHand} from './tour'
 import {BoardViews} from './BoardViews'
 import {TourHand} from './TourHand'
 import Atlas from './Atlas'
@@ -71,13 +72,30 @@ function Command({save,record,warning,back}:{save:Leadership,record:(s:Leadershi
  const shown=save.review?orders.length:archive
  const [route,redirect]=useState<string>()
  const [venue,chooseVenue]=useState<string>()
- function choose(name:string){chooseVenue(name);target(name);zoom(n=>n+1)}
- function select(name:string){
-  const stops=tour?.hand[0]
-  if(stops&&!stops.some(c=>c.name===name))redirect(name)
-  else if(stops&&stops[stops[2].carried?1:2].name===name)redirect(undefined)
-  choose(name)
+ const [heldStop,holdStop]=useState(-1)
+ const [undo,remember]=useState<{route?:string,venue?:string,pin:number}>()
+ const [search,filter]=useState('')
+ const stops=tour?routeHand(tour,result,route)[0]:[]
+ const slot=stops[2]?.carried?1:2
+ const assigned=stops.findIndex(c=>c.name===seat)
+ const replace=assigned<0?stops[slot]:undefined
+ const release=heldStop>=0&&heldStop===(assigned<0?slot:assigned)
+ function inspect(name:string){target(name);zoom(n=>n+1)}
+ function choose(name:string){
+  remember({route,venue,pin:heldStop})
+  const index=stops.findIndex(c=>c.name===name)
+  if(index<0)redirect(name)
+  if(heldStop===(index<0?slot:index))holdStop(-1)
+  chooseVenue(name)
+  if(name!==seat)inspect(name)
  }
+ function restore(){
+  if(!undo)return
+  redirect(undo.route);chooseVenue(undo.venue);holdStop(undo.pin)
+  if(undo.venue)inspect(undo.venue)
+  remember(undefined)
+ }
+ const matches=ranked.filter(x=>(x.name+' '+x.state+(x.name==="O'Donoghue"?' Grey':'')).toLowerCase().includes(search.trim().toLowerCase()))
  const row=ranked.find(x=>x.name===seat)!
  const seats=result.tally[party]??0
  const outcome=!result.government?'Hung parliament':result.government===party?'Majority won':'Election lost'
@@ -94,16 +112,24 @@ function Command({save,record,warning,back}:{save:Leadership,record:(s:Leadershi
  <div className="brief">
  <div className="agenda"><b>{issue.title} · {issue.focus||'Nationwide'}</b>
  <span>Rival · {rival.mode} in {rival.seat}</span></div>
- <TourHand key={turn} tour={tour} poll={result} desk={desk} turn={turn} party={party} route={route} venue={venue} select={choose}
-  commit={order=>{chooseVenue(undefined);redirect(undefined);record({...save,orders:[...orders,order],review:true})}}/>
+ <TourHand key={turn} tour={tour} poll={result} desk={desk} turn={turn} party={party} route={route} venue={venue} select={choose} heldStop={heldStop} holdStop={n=>{remember(undefined);holdStop(n)}}
+  commit={order=>{remember(undefined);holdStop(-1);chooseVenue(undefined);redirect(undefined);record({...save,orders:[...orders,order],review:true})}}/>
  </div>
  <div className="strategy">
  <div className="mapColumn">
- <label>Route a fresh venue<select value={venue??''} onChange={e=>select(e.target.value)}>
- <option value="" disabled>Select an electorate</option>
- {ranked.map(x=><option key={x.name} value={x.name}>{x.name} · {x.state} · {x.winner} +{x.margin.toFixed(2)}</option>)}</select></label>
- {venue&&<b>{row.winner===party?'Defend':'Target'} {seat} · {row.winner} leads {row.runner} by {row.margin.toFixed(2)} pts</b>}
- <Atlas targeting seat={seat} projection={result} focus={focus} choose={select} booth={-1} onPin={()=>{}}/>
+ <div className="mapSearch">
+ <input aria-label="Find a seat or state" type="search" placeholder="Seat or state…" value={search} onChange={e=>filter(e.target.value)}
+ onKeyDown={e=>{if(e.key==='Enter'&&matches.length)inspect(matches[0].name)}}/>
+ <select aria-label="Inspect electorate" value={matches.includes(row)?seat:''} onChange={e=>inspect(e.target.value)}>
+ {!matches.includes(row)&&<option disabled value="">{matches.length?'Choose a seat':'No seats found'}</option>}
+ {matches.map(x=><option key={x.name} value={x.name}>{x.name} · {x.state} · {x.winner} +{x.margin.toFixed(2)}</option>)}</select>
+ </div>
+ <Atlas targeting sites={stops.map(c=>c.name)} origin={tour.origin} selected={venue} prior={polls[orders.length-1]} seat={seat} projection={result} focus={focus} choose={inspect} booth={-1} onPin={()=>{}}/>
+ <div className="inspection">
+ <div><b>{seat} · {row.winner} +{row.margin.toFixed(2)} vs {row.runner}</b>
+ <div>{replace?'Replaces '+replace.name:'Venue '+(assigned+1)} · {result.rows.find(x=>x.name===tour.origin)?.state===row.state?'Same state':'Travel +1 unless drivers'}{desk.recent.includes(seat)?' · Repeat visit':''}</div></div>
+ <button disabled={venue===seat} onClick={()=>choose(seat)}>{venue===seat?'Playing':release?'Release pin & use':'Use this stop'}</button>
+ {undo&&<button onClick={restore}>Undo</button>}</div>
  </div>
  <div className="boardNotes">
  <details><summary>Leader traits and campaign rules</summary>
@@ -116,7 +142,7 @@ function Command({save,record,warning,back}:{save:Leadership,record:(s:Leadershi
  <small>Election night · {r.party}</small><h1>{outcome}</h1>
  <p>{seats} of 150 seats · {result.local.name} won by {result.local.winner}. {result.government?'':'No party reached 76 seats. Government formation remains unresolved.'}</p>
  <button className="commit" onClick={()=>{target(r.home);redirect(undefined);record(fresh(party,scenario))}}>New campaign</button>
- <Atlas targeting final seat={seat} projection={result} focus={focus} choose={select} booth={-1} onPin={()=>{}}/>
+ <Atlas targeting final seat={seat} projection={result} focus={focus} choose={inspect} booth={-1} onPin={()=>{}}/>
  </div>}
  {reports.length>0&&<details className="nationalJournal"><summary>Campaign dispatches · {reports.length}</summary>
  {reports.map((report,i)=><button key={i} onClick={()=>review(i+1)}>{report.date} · {report.title} · {polls[i+1].tally[party]??0} seats</button>)}</details>}

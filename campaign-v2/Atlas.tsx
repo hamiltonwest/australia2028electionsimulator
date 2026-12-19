@@ -6,8 +6,8 @@ import 'leaflet/dist/leaflet.css'
 import {colours,results,seats} from './data'
 
 const national=L.latLngBounds([[-44,112],[-10,154]])
-type Props={targeting?:boolean,projection?:House,final?:boolean,stops?:string[],seat:string,choose:(seat:string)=>void,focus:number,booth:number,onPin:(i:number)=>void}
-export default function Atlas({targeting,projection,final,seat,choose,focus,booth,onPin,stops}:Props){
+type Props={sites?:string[],origin?:string,selected?:string,prior?:House,targeting?:boolean,projection?:House,final?:boolean,stops?:string[],seat:string,choose:(seat:string)=>void,focus:number,booth:number,onPin:(i:number)=>void}
+export default function Atlas({sites,origin,selected,prior,targeting,projection,final,seat,choose,focus,booth,onPin,stops}:Props){
  const callback=useRef(choose)
  callback.current=choose
  const current=useRef(projection)
@@ -15,6 +15,8 @@ export default function Atlas({targeting,projection,final,seat,choose,focus,boot
  const palette=projection?forecastColours:colours
  const pin=useRef(onPin)
  pin.current=onPin
+ const [layer,setLayer]=useState('Forecast')
+ const siteKey=JSON.stringify(sites)
  const stopKey=JSON.stringify(stops)
  const el=useRef<HTMLDivElement>(null)
  const map=useRef<L.Map|null>(null)
@@ -52,12 +54,27 @@ export default function Atlas({targeting,projection,final,seat,choose,focus,boot
  useEffect(()=>{
    if(status)return
    if(!projection)return
-   for(const r of projection.rows){
+   for(const [i,r] of projection.rows.entries()){
     const area=areas.current.get(r.name)
-    area?.setStyle({fillColor:forecastColours[r.winner]??forecastColours.Other})
+    const faded=layer==='Close races'?r.margin>2:layer==='Changes'?prior?.rows[i].winner===r.winner:false
+    area?.setStyle({fillColor:faded?'#c5cdd1':forecastColours[r.winner]??forecastColours.Other})
     area?.setTooltipContent(r.name+' · '+r.winner+' +'+r.margin.toFixed(2)+' vs '+r.runner)
    }
- },[status,projection])
+ },[status,projection,layer,prior])
+ useEffect(()=>{
+  if(status||!sites)return
+  const group=L.layerGroup().addTo(map.current!)
+  const centre=(name:string)=>areas.current.get(name)!.getCenter()
+  const from=origin&&centre(origin)
+  if(from&&selected)L.polyline([from,centre(selected)],{weight:3,dashArray:'6 6',color:'#142939',interactive:false}).addTo(group)
+  sites.forEach((name,i)=>{
+   const label='Venue '+(i+1)+' · '+name
+   const icon=L.divIcon({className:'tourPin'+(name===selected?' pickedStop':''),html:String(i+1),iconSize:[26,26]})
+   L.marker(centre(name),{icon,title:label,alt:label,zIndexOffset:300}).bindTooltip(label)
+    .on('click',()=>callback.current(name)).addTo(group)
+  })
+  return ()=>{group.remove()}
+ },[status,siteKey,origin,selected])
  useEffect(()=>{
    if(status)return
    const m=map.current!, a=areas.current.get(seat)!
@@ -83,7 +100,7 @@ export default function Atlas({targeting,projection,final,seat,choose,focus,boot
        return
      }
      L.circleMarker([lat,lon],{radius:stops?3:6,color:'#fff9e8',weight:2,fillColor:'#132e40',fillOpacity:1})
-       .bindTooltip(name).on('click',()=>{pin.current(index);m.setView([lat,lon],Math.max(m.getZoom(),13));setPlace(name+' · '+votes.toLocaleString('en-AU')+' votes · '+(share/10).toFixed(1)+'% '+results(seat).f[0][1])}).addTo(layer)
+       .bindTooltip(name).on('click',()=>{pin.current(index);m.setView([lat,lon],Math.max(m.getZoom(),13));setPlace('2025 · '+name+' · '+votes.toLocaleString('en-AU')+' votes · '+(share/10).toFixed(1)+'% '+results(seat).f[0][1])}).addTo(layer)
    })
    function zoom(){
     if(m.getZoom()>=8)layer.addTo(m);else layer.remove()
@@ -97,10 +114,13 @@ export default function Atlas({targeting,projection,final,seat,choose,focus,boot
    const row=results(seat).b[booth]
    if(!row||status||row[0]==null||row[1]==null)return
    map.current!.setView([row[0],row[1]],stops?12:14)
-   setPlace(row[5]+' · '+row[2].toLocaleString('en-AU')+' votes · '+(row[3]/10).toFixed(1)+'% '+results(seat).f[0][1])
+   setPlace('2025 · '+row[5]+' · '+row[2].toLocaleString('en-AU')+' votes · '+(row[3]/10).toFixed(1)+'% '+results(seat).f[0][1])
  },[booth,seat,status])
  return <div className="atlas">
- <div className="modes"><button aria-pressed={overview} onClick={home}>Australia</button><button onClick={()=>choose(seat)}>Locate {seat}</button></div>
+ <div className="modes"><button aria-pressed={overview} onClick={home}>Australia</button><button onClick={()=>choose(seat)}>Locate {seat}</button>
+ {sites&&<select aria-label="Map layer" value={layer} onChange={e=>setLayer(e.target.value)}>
+ <option>Forecast</option><option value="Close races">Within 2 pts</option>{prior&&<option value="Changes">Changed hands</option>}</select>}
+ </div>
  <div className="geo" ref={el} aria-label="Map of federal electorates"/>
  <div role="status">{status||place||(stops&&!overview?'1 · Rival     /     2 & 3 · Other venues':overview?'Select an electorate':'Zoom in for polling places')}</div>
  {projection&&<small>{final?'House winners':'Projected winners'} · {projection.rows.length} seats</small>}

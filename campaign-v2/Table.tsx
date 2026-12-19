@@ -66,6 +66,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const [unlockFailed,failUnlock]=useState(false)
  const [pins,pin]=useState<number[]>([-1,-1,-1])
  const [selection,select]=useState<number[]>([-1,-1,-1])
+ const [inspected,inspect]=useState(-1)
  const [booth,locate]=useState(-1)
  const [focus,zoom]=useState(0)
  const [archive,setArchive]=useState<{turn:number,kind:'turn'|'press'}|null>(null)
@@ -146,6 +147,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   if(earned&&nominee)try{recordSeat(localStorage,seat,nominee,true)}catch{failUnlock(true)}
  },[earned,seat,nominee])
  function choose(k:number,j:number){
+  if(k===0)inspect(-1)
   if(!current)return
   if(leader&&selection[k]!==j)playCue(suggestions.has(current[k][j])?'combo':(['card-0','card-1','card-2'] as const)[k],soundPref())
   pin(prior=>prior.map((x,row)=>row===k&&x===j?-1:x))
@@ -153,6 +155,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   if(k===0)locate(results(seat).b.findIndex(b=>b[5]===current[0][j].name))
  }
  function redraw(){
+  inspect(-1)
   if(!current||save.redraw||!g.power)return
   if(!leader){reset({...save,redraw:true});return}
   const retained=selection.map((j,k)=>j>=0&&!replaceable(current[k][j])?j:-1)
@@ -163,6 +166,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   record({...save,redraw:true})
  }
  function reset(s:CardSave){
+  inspect(-1)
   if(s.leader&&!s.orders.length)reveal()
   pin([-1,-1,-1])
   setArchive(null);select([-1,-1,-1]);locate(-1);zoom(f=>f+1);record(s)
@@ -291,9 +295,11 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
 </>}
  <Atlas projection={result} final={done} stops={current?.[0].map(c=>c.name)} seat={seat} choose={()=>{locate(-1);zoom(f=>f+1)}} focus={focus} booth={booth} onPin={n=>{
   const j=current?.[0].findIndex(c=>c.name===results(seat).b[n][5])??-1
-  if(j>=0)choose(0,j)
-  else locate(n)
+  if(j>=0&&!leader)choose(0,j)
+  else {inspect(j);locate(n)}
  }}/>
+ {leader&&current&&inspected>=0&&<div className="inspection"><b>{current[0][inspected].name}</b>
+ <button onClick={()=>choose(0,inspected)}>{pins[0]===inspected?'Release pin & use':'Use this stop'}</button></div>}
  </div>
  </div></div></div>
 }

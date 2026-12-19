@@ -14,24 +14,28 @@ with sync_playwright() as w:
    p.wait_for_function("Array.from(document.querySelectorAll('.lt-ph')).every(i=>i.naturalWidth)")
    p.locator('[data-role='+party+'] button').click()
   enter()
+  if width<980:p.locator('.boardViews button').first.click()
   p.wait_for_function("document.querySelectorAll('.geo .leaflet-overlay-pane svg path').length>=150")
   p.locator('.geo .leaflet-overlay-pane svg path').nth(10).dispatch_event('click')
   p.locator('.modes button').first.click()
-  p.locator('.brief select').select_option('Dickson')
+  p.locator('.mapSearch select').select_option('Dickson')
   for _ in range(2):
    p.locator('.modes button').first.click()
    p.locator('.modes button[aria-pressed=true]').wait_for()
    p.locator('.modes button').last.click()
    p.locator('.modes button[aria-pressed=false]').wait_for()
    p.wait_for_function("document.querySelectorAll('.leaflet-overlay-pane svg path').length>150")
+  assert not p.locator('[data-card][aria-pressed=true]').count()
+  if width<980:p.locator('.boardViews button').nth(1).click()
   for turn in range(20):
    assert 'Turn '+str(turn+1)+'/20' in p.locator('.strip').inner_text()
-   assert p.locator('.brief select option:not([disabled])').count()==150
+   assert p.locator('.mapSearch select option:not([disabled])').count()==150
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
    assert p.locator('[data-card]').count()==9
    if turn==1:assert p.locator('.carried').count()==3
    if turn==19:assert not p.locator('.holdButton').count()
-   p.locator('.brief select').select_option(index=turn+1)
+   p.locator('.mapSearch select').select_option(index=turn)
+   p.locator('.inspection button').first.click()
    assert p.locator('.s0 [aria-pressed=true][data-card]').count()==1
    p.evaluate('''()=>{for(const row of document.querySelectorAll('.suit')){
     const cards=[...row.querySelectorAll('[data-card]')]
