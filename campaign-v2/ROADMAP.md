@@ -1,5 +1,7 @@
 # Campaign V2 roadmap
 
+[Interface overhaul design brief](UI-OVERHAUL.md) · proposed layout, interaction, motion and testing plan.
+
 The 20-turn pilot lets a Labor candidate defend one of four seats while the full 150-seat House is counted. Stages 1–3.7 established the map, election count, stamina, random hands, rivals, promises, illustrated press questions, trading-card roles, career progression and live national simulation.
 
 **Design principle:** Every meaningful decision deserves a visible, understandable and satisfying consequence.
