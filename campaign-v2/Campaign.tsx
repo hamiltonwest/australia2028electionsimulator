@@ -22,18 +22,19 @@ type Props={venue:string,target:(n:string)=>void,back:()=>void}
 type Card=NonNullable<ReturnType<typeof replay>['pending']>
 export function Dispatch({card,date,respond}:{card:Card,date:string,respond:(n:number)=>void}){
  const ref=useRef<HTMLDialogElement>(null)
+ const [missing,failed]=useState(false)
  useEffect(()=>{ref.current?.showModal()},[])
  return <dialog className="dispatch" aria-labelledby="event-title" ref={ref} onCancel={e=>e.preventDefault()}>
  <div className="banner">
  <small>Campaign dispatch · {date} 2028</small>
- <svg aria-hidden="true" viewBox="0 0 540 100" preserveAspectRatio="xMidYMax meet">
+ {!missing?<figure><img src={'../'+card.photo.src} alt={card.photo.alt} style={{objectPosition:card.photo.pos}} onError={()=>failed(true)}/><figcaption>{card.photo.credit}</figcaption></figure>:<svg aria-hidden="true" viewBox="0 0 540 100" preserveAspectRatio="xMidYMax meet">
  <circle cx="378" cy="59" r="45" fill="#fad99b"/>
  <path d="M0 62 Q85 43 170 69 T350 58 T540 66 V100H0Z" fill="#8a9487"/>
  <path d="M0 86 L112 56 L213 81 H335 L433 60 L540 89 V100H0Z" fill="#465d60"/>
  <path d="M232 77 L270 21 L308 77 M242 77 L270 21 L298 77 M270 21V2" fill="none" stroke="#182f3c" strokeWidth="3"/>
  <path d="M270 2h22l-4 5 4 5h-22M46 98V84h135v-9h178v9h135v16H46" fill="#182f3c"/>
  <path d="M192 88h158" stroke="#f2ce8c" strokeDasharray="3 6" strokeWidth="10"/>
- </svg></div>
+ </svg>}</div>
  <div className="story"><small>Dickson · Local MP · Fictional event</small>
  <h2 id="event-title">{card.title}</h2><p>{card.question}</p>
  {card.options.map((o,i)=><button key={o.label} onClick={()=>respond(i)}>

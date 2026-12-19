@@ -1,26 +1,62 @@
 {
   "CAMP_ECON_02": {
     "title": "Supermarket Price Inquiry",
-    "question": "A new report finds grocery margins far above global peers."
+    "question": "A new report finds grocery margins far above global peers.",
+    "photo": {
+      "src": "assets/img/qcards/camp_b2_22.webp",
+      "alt": "The illuminated entrance to a Coles supermarket with red signage and rows of red shopping trolleys outside.",
+      "pos": "50% 35%",
+      "credit": "Photo: Orderinchaos · Wikimedia Commons · CC BY-SA 4.0"
+    }
   },
   "CAMP_HOUS_02": {
     "title": "The Renters’ Crisis",
-    "question": "Rents in the inner and middle suburbs are up again. Renters are now a voting bloc."
+    "question": "Rents in the inner and middle suburbs are up again. Renters are now a voting bloc.",
+    "photo": {
+      "src": "assets/img/qcards/camp_b2_24.webp",
+      "alt": "An elevated view of Australian suburban housing and apartment buildings under construction in Redcliffe, Queensland.",
+      "pos": "50% 60%",
+      "credit": "Photo: Kgbo · Wikimedia Commons · CC BY-SA 4.0"
+    }
   },
   "CAMP_HLTH_01": {
     "title": "Hospital Ramping and GP Gap Fees",
-    "question": "Ambulances are ramped outside emergency departments and gap fees are rising."
+    "question": "Ambulances are ramped outside emergency departments and gap fees are rising.",
+    "photo": {
+      "src": "assets/img/qcards/camp_hlth_01.webp",
+      "alt": "An Australian ambulance vehicle parked under the covered emergency entrance of Caloundra Hospital.",
+      "pos": "50% 60%",
+      "credit": "Photo: Chris Olszewski · Wikimedia Commons · CC BY-SA 4.0"
+    }
   },
   "CAMP_CRIS_01": {
     "title": "Cyclone and Flood Emergency",
-    "question": "A severe cyclone and flooding hit Queensland and northern NSW mid-campaign."
+    "question": "A severe cyclone and flooding hit Queensland and northern NSW mid-campaign.",
+    "photo": {
+      "src": "assets/img/qcards/camp_cris_01.webp",
+      "alt": "A concrete underpass or tunnel in South Brisbane filled with fast-flowing floodwaters reflecting overhead lights.",
+      "pos": "50% 95%",
+      "credit": "Photo: Caltraser5 · Wikimedia Commons · CC BY-SA 4.0"
+    }
   },
   "CAMP_IR_01": {
     "title": "Working from Home Showdown",
-    "question": "Employers want staff back in the office; workers want flexibility in law."
+    "question": "Employers want staff back in the office; workers want flexibility in law.",
+    "photo": {
+      "src": "assets/img/qcards/camp_ir_01.webp",
+      "alt": "A crowd of people gathered for an Australian Services Union rally outside the Victorian Parliament building.",
+      "pos": "50% 90%",
+      "credit": "Photo: Philip Mallis · Wikimedia Commons · CC BY-SA 4.0"
+    }
   },
   "CAMP_B2_01": {
     "title": "South-East Queensland: Olympics and Congestion",
-    "question": "South-east Queensland is choking on traffic ahead of the 2032 Olympics, and flood-hit households cannot afford insurance."
+    "question": "South-east Queensland is choking on traffic ahead of the 2032 Olympics, and flood-hit households cannot afford insurance.",
+    "photo": {
+      "src": "assets/img/qcards/camp_b2_01.webp",
+      "alt": "The Brisbane city skyline under a clear blue sky, viewed from a street level featuring active roadworks, construction equipment, and barricades.",
+      "pos": "50% 85%",
+      "credit": "Photo: Chris Olszewski · Wikimedia Commons · CC BY-SA 4.0"
+    }
   }
 }

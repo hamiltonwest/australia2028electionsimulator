@@ -10,7 +10,11 @@ assert.equal(index.size,legacy.cards.length,'Duplicate classic ID')
 const questions=Object.fromEntries(local.map(id=>{
   const {t:title,q:question}=index.get(id)
   assert.ok(title && question && !question.includes('{'),id)
-  return [id,{title,question}]
+  const c=index.get(id)
+  const {cards,tags}=window.CAMPAIGN_PHOTOS
+  const photo=cards[c.photo||id]||tags[c.photo]||tags[c.tag]||tags.ON_THE_TRAIL
+  assert.ok(photo.src && photo.alt && photo.credit,id)
+  return [id,{title,question,photo}]
 }))
 const output=JSON.stringify(questions,null,2)+'\n'
 if(process.argv.includes('--write')) writeFileSync('questions.json',output)
