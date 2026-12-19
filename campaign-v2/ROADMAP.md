@@ -1,6 +1,10 @@
 # Campaign V2 roadmap
 
-**Next up · Phase E, stages 4.2–4.3** — Bring back the illustrated national questions and turn-four debate. Phases A through D are available via `?effects=1` in the campaign build.
+**[Downloadable design brief and AI handoff](DESIGN-BRIEF.md)** · [Phase D results in CSV](phase-d-balance.csv)
+
+**Next engineering task · B1** — Capture the opening map and legal choices before changing any balance values.
+
+**Next player-facing feature · Phase E, stages 4.2–4.3** — Bring back the illustrated national questions and turn-four debate. Phases A through D are available via `?effects=1` in the campaign build.
 
 This page sets the delivery order and tracks progress. The [interface brief](UI-OVERHAUL.md), [card effects](CARD-EFFECTS.md) and [Political Power and Decisions](DECISIONS.md) describe the detailed rules and tests. E numbers identify card effects, D numbers identify decisions and UI numbers identify interface work. Each phase combines the pieces players need together.
 
@@ -12,6 +16,7 @@ This page sets the delivery order and tracks progress. The [interface brief](UI-
 | B | E2, D2, UI-4.2 | Manage a local team, recover lost Crew slots and keep promises | Implemented in beta |
 | C | E3, D3, UI-4.3 | Run a national campaign against an AI with the same constraints | Implemented in beta |
 | D | E4, D4, UI-4.4 | Trade influence for opportunities and build around politician traits | Implemented in beta |
+| Balance | B1–B5 | Separate scenario difficulty from card, leader and event balance | B1 next, continue through E |
 | E | E5, D4 follow-up, UI-5, 4.2–4.3 | Face a national question each turn and a debate on turn four | Next |
 | F | 4.4–6.0 | Resolve the election, pursue leadership and build a collection | Planned |
 | G | 6.1–7.0 | Expand playable campaigns and prepare for release | Proposed |
@@ -68,6 +73,20 @@ The automated player used the Summit early enough to avoid low Unity in this sam
 - **UI-4.4** — Compare multiple substitutions for expected swing, risk or stamina before applying a plan.
 
 Run `node national-balance.mjs 5 early`, then repeat with `adaptive` and `organise`. Across three scenarios, two parties and five paired seeds per strategy, the scripts started 0, 6 and 131 of 600 turns respectively with either track at 75% or higher. Organising used 45 travel covers. On a knife edge, Labor averaged 74.0, 75.2 and 74.8 seats respectively. The Coalition averaged 65.6, 66.6 and 63.8 and won none of those 15 runs. These scripted runs test reachability. They do not estimate human win rates. Check Coalition openings and how readily players discover high-track decisions in a larger playtest before adjusting thresholds.
+
+### Balance · Work alongside Phase E
+
+**Start with the map.** On a knife edge opens at Labor 75, Coalition 64 and 11 others. The majority gaps are one and twelve seats. Distinguish losing government’s majority, winning government outright and a hung House. Preserve the existing scenario as a control. The benchmark uses five shared seeds, so avoid tuning to the observed win counts alone.
+
+| Order | Deliverable | Review question |
+| --- | --- | --- |
+| B1 · Next | Reproduce the [90-run snapshot](phase-d-balance.csv), then run 100 seeds per party, policy and scenario. Save per-seed opening and final seats, majority gaps, hung results and home-seat outcomes. | How much did each campaign move the opening map? |
+| B2 · Before changing polls | Compare no visits, matched targeting and selective holds. Measure seats within 1, 3 and 5 points. Trial a separate competitive baseline if needed. | Is the Coalition gap explained by the opening map, opportunities or campaign rules? |
+| B3 · Economy | Split high turns into legal, offered, taken and skipped decisions. Test low Unity and recovery in both roles. | Can players find useful actions and recover from a bad hand? Investigate four low turns despite recovery. |
+| B4 · Cards and traits | Test all four local seats with beta effects enabled. Compare each trait on and off across multiple strategies. | Do different plans win? Review cards picked on over 80% of affordable offers and tracks that rarely change a choice. |
+| B5 · Phase E | Replay matched seeds with events off, questions only and debate enabled. Confirm changes on fresh seeds and in desktop and mobile playtests. | Can players explain the outcome? Are national effects counted once and local choices still meaningful? |
+
+See the [design brief](DESIGN-BRIEF.md) for the test matrix, proposed thresholds, development commands and handoff instructions. Record one adjustment per comparison and update the benchmark before adopting new values.
 
 ### E · Questions and debate
 

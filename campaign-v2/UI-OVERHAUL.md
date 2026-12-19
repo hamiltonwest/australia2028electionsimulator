@@ -1,10 +1,16 @@
 # Campaign ’28 · Interface design brief
 
-[Campaign V2 roadmap](ROADMAP.md) · Current progress and delivery order for all stages.
+[Design brief, balance plan and AI handoff](DESIGN-BRIEF.md) · [Campaign V2 roadmap](ROADMAP.md) · Current progress and delivery order for all stages.
 
 Design proposal for the local and national campaigns after Stage 4.1. The first prototype should establish layout, language, movement and input behaviour. Leave the period, palette, decorative framing, textures and sound identity for a separate art direction pass.
 
 **[Open the single-turn wireframe](board-study.html)** from a served copy of this folder, or download the HTML and open it offline. Inspect a map pin, then choose Use this stop. Try the Crew swap in section 5, pin a spare and open the sample dispatch. Reset restores the initial hand. This isolated layout study has illustrative margins, a fixed regional map and no save access. The proposed alternative desktop layout, compact row tabs, camera controls and full scoring animation remain design work.
+
+### Phase D update and Phase E priorities
+
+The beta now supports multi-card comparison, reduced Crew draws, a shared decision slot and occasional dilemmas. Keep the map and plan visible through these choices. In balance tests, track when a player could actually afford a special action. Test whether players can explain what unlocks it, why a hold reduces the draw and what they give up by spending 20 points. Show the threshold, price and resulting value together before adding more buttons.
+
+For Phase E, prototype one illustrated question for each national role. Use an image with credit, a short prompt, distinct answers and a consequence summary linked to affected races. The proposed turn-four debate replaces the daily question. Preserve keyboard focus and pending answers through reload. Test at 320, 375 and 1280 pixels with reduced motion enabled. The findings below describe the earlier interface.
 
 ## 1 · The central decision
 
@@ -22,7 +28,7 @@ Every visible item earns its place by answering one of five questions.
 | What can I afford? | Current hand, remaining stamina and funds or power | Full card text, leader traits and formula |
 | What happens if I commit? | Cost, upside, downside, risk, next-turn effects | Itemised calculation and possible alternatives |
 
-### Findings from the current build
+### Findings from the original Stage 4.1 review
 
 - At 1280 pixels the national board gives a large share of its map column to the leader portrait, explanatory text and controls. The map itself is 340 pixels high. The hand grows vertically independently of the map. On a 375 pixel phone the map follows the entire hand. A player comparing a venue to its electorate has to remember one while scrolling to the other.
 - The current list combines seat search, ranking, targeting and venue assignment. Looking at a seat can immediately change the plan. Local play also uses map pins to select cards, so a shared distinction between inspecting and playing is essential.
