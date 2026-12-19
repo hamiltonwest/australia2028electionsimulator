@@ -94,3 +94,26 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
  <button className="advance" autoFocus onClick={close}>{next} →</button></footer>
  </dialog>
 }
+
+export function PressResult({entry,close}:{entry:TurnResult,close:()=>void}){
+ const ref=useRef<HTMLDialogElement>(null)
+ useEffect(()=>{ref.current?.showModal()},[])
+ const {card,option,effect,power,success}=entry.response!
+ const verdict=option===0?'Hearing promised':power?'Briefing delivered':success?'Strong coverage':'Press backlash'
+ return <dialog className="resolution dispatch pressResult" ref={ref} onCancel={e=>{e.preventDefault();close()}} aria-labelledby="pressTitle">
+ <div className="mast"><small>Press follow-up</small><small>{entry.date} 2028</small></div>
+ <div className="banner"><figure><img src={'../'+card.photo.src} alt={card.photo.alt} style={{objectPosition:card.photo.pos}}/><figcaption>{card.photo.credit}</figcaption></figure></div>
+ <div className="paper">
+ <small>{card.title}</small><h2 id="pressTitle">{verdict}</h2>
+ <p><b>Your decision</b> · {card.options[option].label}</p>
+ <div className="breakdown">
+ {success!==null&&<div>Press check · {card.odds}% chance<b>{success?'Success':'Failed'}</b></div>}
+ <div>Local Labor primary<b className={effect<0?'loss':'gain'}>{pts(effect)} pts</b></div>
+ {power>0&&<div>Political power<b className="gain">+{power}</b></div>}
+ </div>
+ {option===0?<div className="poll"><small>Due next turn</small><p>Choose a community forum or listening session for +0.09 points. Breaking the promise costs 0.28 points.</p></div>:
+ <p>{power?'You gained resources for redraws, but the low profile cost you support.':success?'The interview won over local voters.':'The interview cost you support in the electorate.'}</p>}
+ </div>
+ <footer><button className="advance" onClick={close}>Next turn →</button></footer>
+ </dialog>
+}

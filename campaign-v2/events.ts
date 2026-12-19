@@ -75,5 +75,5 @@ export function afterTurn(g:ReturnType<typeof initial>,p:Order,promise:string,jo
   if(option===0)promise=card.title
   if(option===2)g.power+=2
   journal.push(timeline[turn-1]+' · '+card.title+' · '+card.options[option].label+' · '+pts(effect)+' pts'+[' · Forum due next turn',success?' · Strong coverage':' · Backlash',' · +2 power'][option])
-  return {promise,pending:undefined}
+  return {promise,pending:undefined,response:{card,option,effect,power:option===2?2:0,success:option===1?success:null}}
 }

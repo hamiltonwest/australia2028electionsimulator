@@ -180,3 +180,22 @@ test('turn results survive reload and account for every point of reach',()=>{
   if(turn.pending)save=reply(save,sites,0)
  }
 })
+test('press reports separate the original turn from each possible reply',()=>{
+ let save=begin(32,'anthony_albanese','ali_france')
+ for(let n=0;n<2;n++){
+  const {current,stamina}=play(save,sites)
+  save=commit(save,combinations(current).find(p=>cost(p)<=stamina))
+ }
+ const before=play(save,sites)
+ for(const option of [0,1,2]){
+  const answered={...reply(save,sites,option),review:'press'}
+  const after=play(answered,sites)
+  const {response,finish}=after.history.at(-1)
+  assert.equal(finish,before.g.shift)
+  assert.equal(response.effect,after.g.shift-before.g.shift)
+  assert.equal(response.power,after.g.power-before.g.power)
+  assert.equal(response.option,option)
+  assert.equal(!!after.promise,option===0)
+  assert.deepEqual(after,play(JSON.parse(JSON.stringify(answered)),sites))
+ }
+})

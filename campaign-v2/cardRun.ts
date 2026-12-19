@@ -7,7 +7,7 @@ import {afterTurn,type Decision} from './events.ts'
 import {calendar,leaders,type Leader} from './calendar.ts'
 
 type Order={ids:string[],redraw:boolean,reply?:Decision}
-export type CardSave={version:3,review?:'turn',nominee?:Nominee,leader?:Leader,revision?:1,seed:number,orders:Order[],redraw:boolean}
+export type CardSave={version:3,review?:'turn'|'press',nominee?:Nominee,leader?:Leader,revision?:1,seed:number,orders:Order[],redraw:boolean}
 export function begin(seed:number,leader?:Leader,nominee?:Nominee):CardSave{return {version:3,nominee,leader,revision:1,seed,orders:[],redraw:false}}
 export function assess(g:Run&{nominee?:Nominee,revision?:1,leader?:Leader},cards:Pick3,previous:Card[]){
  const [v,d,c]=cards
@@ -32,7 +32,7 @@ export function assess(g:Run&{nominee?:Nominee,revision?:1,leader?:Leader},cards
 }
 export type TurnResult={
  cards:Pick3,assessment:Omit<ReturnType<typeof assess>,'swing'>,success:boolean,delta:number,
- start:number,finish:number,stamina:number,date:string,commitment:string
+ start:number,finish:number,stamina:number,date:string,commitment:string,response?:ReturnType<typeof afterTurn>['response']
 }
 export function play(save:CardSave,sites:readonly string[]){
  const history:TurnResult[]=[]
@@ -73,8 +73,10 @@ export function play(save:CardSave,sites:readonly string[]){
   g.shift+=delta
   g.log.push([dates[i],v.name,d.name,c.name,a.pair.name,a.local.note,a.trait.note,a.reaction,a.covered?'Rival contested':'Rival unopposed',
    a.odds<100?(success?'Risk paid off':'Backfire'):'',pts(delta)+' pts',a.cost+'/'+stamina+' stamina'].filter(Boolean).join(' · '))
-  ;({promise,pending}=afterTurn(g,plan,promise,journal,dates))
-  history.push({cards,assessment,success,delta,start,finish:g.shift,stamina,date:dates[i],commitment})
+  const outcome=afterTurn(g,plan,promise,journal,dates)
+  promise=outcome.promise
+  pending=outcome.pending
+  history.push({cards,assessment,success,delta,start,finish:g.shift-(outcome.response?.effect??0),response:outcome.response,stamina,date:dates[i],commitment})
   previous=cards
   stamina=a.next
  }

@@ -59,7 +59,13 @@ with sync_playwright() as w:
      enter()
     p.wait_for_function("document.querySelector('dialog figure img')?.naturalWidth>0")
     pics.add(p.locator('dialog figure img').get_attribute('src'))
-    p.locator('.story button').first.click()
+    p.locator('.story button').nth(len(pics)%3).click()
+    p.locator('.pressResult[open]').wait_for()
+    if turn==1:
+     p.reload()
+     enter()
+    assert p.locator('.pressResult figure img').get_attribute('src') in pics
+    p.locator('.pressResult .advance').click()
    if turn==10:
     p.locator('.strip button').click()
     pick_candidate()

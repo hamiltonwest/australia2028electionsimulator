@@ -1,4 +1,4 @@
-import {Resolution} from './Resolution'
+import {Resolution,PressResult} from './Resolution'
 import {house,scenarios,type Scenario,type Round} from './house'
 import {nationalTrail} from './national'
 import {HouseBoard} from './HouseBoard'
@@ -107,7 +107,8 @@ function Board({scenario,seat,save,record,back,error}:{scenario:Scenario,seat:Se
  </div>
  {federal&&<HouseBoard {...federal} done={done}/>}
  {error&&<p role="alert">Storage unavailable. This game is in memory only.</p>}
- {save.review&&result&&history.length>0?<Resolution nominee={nominee} leader={leader} turn={i} scenario={scenario} seed={save.seed} result={result} entry={history[i-1]} next={pending?'Answer the press':done?'Election night':'Next turn'} close={()=>record({...save,review:undefined})}/>:pending&&<Dispatch seat={seat} card={pending} date={dates[i-1]} respond={n=>reset(reply(save,sites,n))}/>}
+ {save.review==='press'&&history[i-1]?.response?<PressResult entry={history[i-1]} close={()=>record({...save,review:undefined})}/>:
+ save.review==='turn'&&result&&history.length>0?<Resolution nominee={nominee} leader={leader} turn={i} scenario={scenario} seed={save.seed} result={result} entry={history[i-1]} next={pending?'Answer the press':done?'Election night':'Next turn'} close={()=>record({...save,review:undefined})}/>:pending&&<Dispatch seat={seat} card={pending} date={dates[i-1]} respond={n=>reset({...reply(save,sites,n),review:leader?'press':undefined})}/>}
  <div className="board">
  <div className="plans">
  {current&&<>
