@@ -84,3 +84,16 @@
 .reportHead .journalActions{margin-top:0}
 .journalActions button{padding:4px 9px;font-size:11.5px;background:#16364a;color:#fff7e6;border:1px solid #16364a;border-radius:4px;font-weight:600}
 .journalActions button:hover{background:#29526c}
+.handSlot{min-width:0;display:flex;flex-direction:column;position:relative;border-radius:7px}
+.handSlot [data-card]{width:100%;flex:1;align-items:flex-start}
+.handSlot:has(.pinState,.holdButton) [data-card]{border-radius:6px 6px 0 0}
+.pinGuide{font-size:12px;font-weight:600;color:#3f5059;margin-top:8px}
+.handSlot .pinState,.suit .holdButton{min-height:32px;font-size:12px;line-height:1.2;font-weight:650;display:flex;align-items:center;justify-content:center;text-align:center;gap:3px;padding:4px;border:1px solid #cfcabd;border-top:0;border-radius:0 0 6px 6px;background:#f6f3eb;color:#364d59}
+.handSlot .pinState{color:#56666a;background:#e7e5df}
+.suit .holdButton:hover{background:#fff0c6}
+.handSlot.pinned,.handSlot.carried{box-shadow:0 0 0 2px #ad7521}
+.suit .holdButton[aria-pressed=true],.carried .pinState{background:#f6d589;color:#543615}
+.pinCount{color:#ffdc90;font-size:12px;margin-bottom:2px;font-weight:650}
+.linkHint{font-size:11px;line-height:1.25;font-weight:bold;background:#ffe7a8;color:#583912;border-radius:4px;padding:3px 5px}
+.handSlot.linked [data-card]{box-shadow:inset 0 0 0 1px #daa546}
+@media(max-width:650px){.suit .holdButton,.handSlot .pinState{min-height:35px;font-size:11px}.linkHint{font-size:10px}.pinGuide{font-size:11px}}

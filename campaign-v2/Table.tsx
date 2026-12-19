@@ -1,5 +1,5 @@
 import {Resolution,PressResult} from './Resolution'
-import {classifyTurn,turnTotal} from './verdict'
+import {classifyTurn,turnTotal,comboSlots} from './verdict'
 import {turnStory} from './headlines'
 import {house,scenarios,type Scenario,type Round} from './house'
 import {nationalTrail} from './national'
@@ -12,7 +12,7 @@ import {useState,useEffect} from 'react'
 import {leaders,calendar,type Leader} from './calendar'
 import {Leaders,slot} from './Leaders'
 import {effects,assess,begin,commit,play,reply,type CardSave} from './cardRun'
-import {type Pick3,type Card,isForum} from './hand'
+import {type Pick3,type Card,type Keep,isForum,atRival,holdBlock,combinations,combo,cost} from './hand'
 import {Dispatch} from './Campaign'
 import {d,parties,venues} from './Local'
 import {primary} from './game'
@@ -59,6 +59,7 @@ function Session({scenario,seat,leader,nominee,back}:{scenario:Scenario,seat:Sea
 function Board({scenario,seat,save,record,back,error}:{scenario:Scenario,seat:SeatName,save:CardSave,record:(s:CardSave)=>void,back:()=>void,error:boolean}){
  const sites=locations(seat)
  const [unlockFailed,failUnlock]=useState(false)
+ const [pins,pin]=useState<number[]>([-1,-1,-1])
  const [selection,select]=useState<number[]>([-1,-1,-1])
  const [booth,locate]=useState(-1)
  const [focus,zoom]=useState(0)
@@ -70,6 +71,26 @@ function Board({scenario,seat,save,record,back,error}:{scenario:Scenario,seat:Se
  const picked=selection.map((x,k)=>current?.[k][x]).filter(Boolean) as Card[]
  const all=picked.length===3?picked as Pick3:null
  const a=all?assess(g,all,previous):null
+ const keep:Keep=pins.map((slot,k)=>{
+  const c=current?.[k][slot]
+  return c?{slot,id:c.id,name:c.name}:null
+ })
+ const held=keep.filter(Boolean).length
+ const replaceable=(c:Card)=>!c.carried&&!atRival(c)
+ const redrawCount=current?.flat().filter(replaceable).length??0
+ const suggestions=new Map<Card,ReturnType<typeof combo>>()
+ if(leader&&current&&picked.length){
+  for(const p of combinations(current)){
+   const pair=combo(p)
+   if(!pair.name||cost(p)-Number(leader==='anthony_albanese'&&p[2].id==='volunteers')>stamina)continue
+   const slots=comboSlots(p)
+   p.forEach((c,k)=>{
+    if(!slots[k]||!p.some((other,n)=>n!==k&&slots[n]&&picked.includes(other)))return
+    if(p.some((other,n)=>n!==k&&selection[n]>=0&&current[n][selection[n]]!==other))return
+    if(pair.boost>(suggestions.get(c)?.boost??0))suggestions.set(c,pair)
+   })
+  }
+ }
  const price=(c:Card)=>c.cost-Number(leader==='anthony_albanese'&&c.id==='volunteers')
  const spent=a?.cost??picked.reduce((s,c)=>s+price(c),0)
  const over=spent>stamina
@@ -96,14 +117,25 @@ function Board({scenario,seat,save,record,back,error}:{scenario:Scenario,seat:Se
  },[earned,seat,nominee])
  function choose(k:number,j:number){
   if(!current)return
+  pin(prior=>prior.map((x,row)=>row===k&&x===j?-1:x))
   select(prior=>prior.map((x,row)=>row===k?j:x))
   if(k===0)locate(results(seat).b.findIndex(b=>b[5]===current[0][j].name))
  }
+ function redraw(){
+  if(!current||save.redraw||!g.power)return
+  if(!leader){reset({...save,redraw:true});return}
+  const retained=selection.map((j,k)=>j>=0&&!replaceable(current[k][j])?j:-1)
+  if(retained[0]<0)locate(-1)
+  select(retained)
+  pin([-1,-1,-1])
+  record({...save,redraw:true})
+ }
  function reset(s:CardSave){
+  pin([-1,-1,-1])
   setArchive(null);select([-1,-1,-1]);locate(-1);zoom(f=>f+1);record(s)
  }
  const summary=!a?'Choose one card from each row':over?'Over budget by '+(spent-stamina):[
-  a.local.note,a.reaction,a.trait.note,a.pair.name||'Mixed plan',a.pair.discount?'−1 cost':'',a.matched?'Issue bonus':'',a.repeat?'Repeat penalty':'',
+  a.local.note,a.reaction,a.trait.note,a.pair.name?a.pair.name+' +'+a.pair.boost+' reach':'Mixed plan',a.pair.discount?'−1 cost':'',a.matched?'Issue bonus':'',a.repeat?'Repeat penalty':'',
   a.covered?'Rival contested':'Rival unopposed'
  ].filter(Boolean).join(' · ')
  return <div className="tabletop">
@@ -127,23 +159,37 @@ function Board({scenario,seat,save,record,back,error}:{scenario:Scenario,seat:Se
  <div className="pips">{Array.from({length:stamina},(_,n)=><i key={n} className={n<stamina-spent?'lit':''}/>)}</div>
  <b>{last?'Final turn':'Next turn '+(a?a.next:'—')}</b></div>
  <div className="morning"><h2>{briefing(g).headline}</h2>
- <button disabled={save.redraw||!g.power} onClick={()=>reset({...save,redraw:true})}>{save.redraw?'Redrawn':'Redraw · 1 power'}</button></div>
+ <button disabled={save.redraw||!g.power} onClick={redraw}>{save.redraw?'Redrawn':'Redraw '+(leader?redrawCount+' ':'')+'· 1 power'}</button></div>
  {leader&&current&&<small>Issue bonus · +9 reach for a {briefing(g).issue?'media':'local'} diary card</small>}
  {rival&&<div className="rivalNotice"><b>{rival.counter?'Rival counters your last two plays':'Rival'} · {rival.name}</b> {rival.hint}</div>}
  {promise&&<div className="due">{promise} · {all?(isForum(all[1])?'Hearing kept +0.09':'Promise broken −0.28'):'Choose a forum or listening session this turn.'}</div>}
+ {leader&&!last&&<div className="pinGuide">Play one per row. Keep one spare per row for next turn.</div>}
  {current.map((row,k)=><div key={k} className={'suit s'+k}>
  <div className="suitname"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d={marks[k]}/></svg><small>{['Venue','Diary','Crew'][k]}</small></div>
- {row.map((c,j)=><button key={c.id} data-card={c.id} aria-pressed={selection[k]===j} onClick={()=>choose(k,j)}>
+ {row.map((c,j)=>{
+ const selected=selection[k]===j,pinned=pins[k]===j
+ const reason=holdBlock(c,i)
+ const pair=suggestions.get(c)
+ return <div key={c.id} className={'handSlot'+(pinned?' pinned':'')+(c.carried?' carried':'')+(pair?' linked':'')}>
+ <button data-card={c.id} aria-pressed={selection[k]===j} onClick={()=>choose(k,j)}>
  <span className="edge"><span className="coin" aria-label={price(c)+' stamina'}>{price(c)}</span>
- <span>{c.id==='rival'?'⚑ Rival':c.tag}</span>
+ <span>{atRival(c)?'⚑ Rival':c.tag}</span>
  {selection[k]===j&&<b>✓</b>}</span>
  <b>{k===0?(j+1)+' · ':''}{c.name}</b><span className="hint">{c.text}</span>
+ {pair&&(!selected||all)&&<span className="linkHint">★ {all&&selected?'':'Possible · '}{pair.name} +{pair.boost}{pair.discount?' / −1 cost':''}</span>}
  <strong className="reach">{c.reach} reach{price(c)<c.cost?' · −1 cost':''}</strong>
  {c.next!==0&&!last&&<span className={c.next>0?'positive':'negative'}>{c.next>0?'+':''}{c.next} next turn</span>}
- </button>)}</div>)}
+ </button>
+ {leader&&(!last||c.carried)&&(reason||selected?
+ <span className="pinState">{c.carried?'Kept · use now':selected?'Playing':reason}</span>:
+ <button className="holdButton" aria-label={(pinned?'Release ':'Keep ')+c.name} aria-pressed={pinned}
+ onClick={()=>pin(old=>old.map((x,n)=>n===k?(x===j?-1:j):x))}>
+ <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 2h6l-1 6 3 4H5l3-4Z M10 12v6" fill={pinned?'currentColor':'none'} stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"/></svg>
+ {pinned?'Keeping':'Keep'}</button>)}
+ </div>})}</div>)}
  <div className={'resolve'+(over?' over':'')} aria-live="polite">
- <div><b>{summary}</b><div>{a&&!over?((a.odds<100?a.odds+'% for '+pts(a.swing(true))+' / risk '+pts(a.swing(false)):pts(a.swing(true)))+' pts before events'): 'Unused stamina expires each turn.'}</div></div>
- <button disabled={!all||over} onClick={()=>{if(all&&!over)reset({...commit(save,all),review:leader?'turn':undefined})}}>{last?'Count votes':'End turn'} →</button>
+ <div>{leader&&!last&&<div className="pinCount">{held} kept · {9-held} new next turn</div>}<b>{summary}</b><div>{a&&!over?((a.odds<100?a.odds+'% for '+pts(a.swing(true))+' / risk '+pts(a.swing(false)):pts(a.swing(true)))+' pts before events'): 'Unused stamina expires each turn.'}</div></div>
+ <button disabled={!all||over} onClick={()=>{if(all&&!over)reset({...commit(save,all,held?keep:undefined),review:leader?'turn':undefined})}}>{last?'Count votes':'End turn'} →</button>
  </div></>}
  {done&&<div className="outcome"><small>{seat} · 29 April 2028</small><h1>{won?'Seat retained':'Seat lost'}</h1>
  <h2>{pair}</h2>
@@ -174,7 +220,8 @@ function Board({scenario,seat,save,record,back,error}:{scenario:Scenario,seat:Se
   if(j>=0)choose(0,j)
   else locate(n)
  }}/>
- <details><summary>Rules & combinations</summary><p>Win over 50% after preferences. Stamina resets to 10 plus last turn’s effects, capped at 7–15. Redraw the whole hand once per turn for 1 political power. Some press replies earn more power.</p>
+ <details><summary>Rules & combinations</summary><p>Win over 50% after preferences. Stamina resets to 10 plus last turn’s effects, capped at 7–15. Redraw once per turn for 1 political power. Some press replies earn more power.</p>
+ {leader&&<p>Keep one unused card per row for free. Each replaces one new draw. Use it next turn or lose it. Redrawing protects carried cards and the rival location but clears new pins. A rival visiting a kept venue adds contest risk without changing its cost or combos.</p>}
  {leader&&<p>Two local or two media diary cards in a row give the rival a 70% chance to target that approach next turn. Redrawing keeps their tactic. Reach affects the swing before risk and early voting.</p>}
  <p>Match local or media tags across diary and crew for a boost. Three matching local or media cards also save 1 stamina. Rival + forum + volunteers gives the strongest boost. Contests and media can backfire. Media crews reduce risk.</p>
  {leader&&<p>Special pairs replace the usual combo. Try station + greetings, town hall + hearing, TV studio + late debate, office + letters or photo opportunity + camera operator. Each saves 1 stamina and adds 9–11 reach.</p>}
