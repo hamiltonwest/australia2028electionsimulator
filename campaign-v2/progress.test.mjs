@@ -33,3 +33,22 @@ test('seat and government wins are independent, permanent and idempotent',()=>{
  store.setItem(key,'[]')
  assert.ok(eligible(progress(store),'Dickson','ali_france',jim))
 })
+test('only owned Vault cards bypass both gates, independent of normal ownership',()=>{
+ const store=memory()
+ const vault=Object.keys(collection).filter(id=>collection[id].grade==='V')
+ for(const id of vault){
+  store.setItem('es2028_campaign_cards_v1',JSON.stringify({owned:{[id]:123,jim_chalmers:1}}))
+  const p=progress(store)
+  assert.deepEqual(p.vault,[id])
+  assert.ok(eligible(p,'Dickson',id,id))
+  assert.ok(!eligible(p,'Sydney','jim_chalmers',id))
+ }
+})
+test('a classic Labor win unlocks leadership across seats without granting local eligibility',()=>{
+ const store=memory()
+ store.setItem('es2028_campaign_hof_v1',JSON.stringify([{party:'ALP',leader:'penny_wong',gov:true}]))
+ for(const [seat,member] of Object.entries(homes)){
+  assert.ok(eligible(progress(store),seat,member,'penny_wong'))
+  assert.ok(!eligible(progress(store),seat,'penny_wong',incumbent))
+ }
+})

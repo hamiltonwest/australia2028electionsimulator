@@ -29,7 +29,7 @@ console.error(index.size,'classic cards,',local.length,'local adaptations,',lega
 
 // Load the Vault only after checking the local question deck.
 const {collection}=await import('./collection.mjs')
-const leaders=['anthony_albanese','jim_chalmers','tanya_plibersek']
+const leaders=Object.keys(collection).filter(id=>collection[id].party==='ALP'&&collection[id].grade!=='V')
 const roster=Object.fromEntries(leaders.map(id=>{
  assert.equal(collection[id].party,'ALP')
  return [id,collection[id]]
@@ -37,3 +37,7 @@ const roster=Object.fromEntries(leaders.map(id=>{
 const cardsJSON=JSON.stringify(roster,null,2)+'\n'
 if(process.argv.includes('--write'))writeFileSync('leaders.json',cardsJSON)
 else assert.equal(readFileSync('leaders.json','utf8'),cardsJSON,'Review leader changes')
+const vault=Object.fromEntries(Object.entries(collection).filter(([,p])=>p.grade==='V'))
+const vaultJSON=JSON.stringify(vault,null,2)+'\n'
+if(process.argv.includes('--write'))writeFileSync('vault.json',vaultJSON)
+else assert.equal(readFileSync('vault.json','utf8'),vaultJSON,'Review Vault changes')

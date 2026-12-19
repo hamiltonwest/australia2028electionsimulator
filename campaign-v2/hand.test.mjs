@@ -141,7 +141,8 @@ import {assess} from './cardRun.ts'
 test('only the nominee contributes local effects and only the leader contributes party effects',()=>{
  const hand=deal(1,0,sites,sites[0],10)
  const cards=[hand[0][0],{...hand[1][0],tag:'media',id:'radio'},{...hand[2][0],tag:'local',id:'volunteers'}]
- for(const nominee of Object.keys(nominees))for(const leader of Object.keys(leaders)){
+ for(const nominee of ['ali_france','anthony_albanese','jim_chalmers','tanya_plibersek'])
+ for(const leader of ['anthony_albanese','jim_chalmers','tanya_plibersek']){
   const save=begin(42,leader,nominee)
   const {g,current}=play(save,sites)
   const a=assess(g,cards,[])

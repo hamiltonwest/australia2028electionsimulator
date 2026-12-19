@@ -1,3 +1,4 @@
+import {adaptedTraits,style} from './vault.ts'
 import {localEffect,nominees,type Nominee} from './nominees.ts'
 import {tactic,impact} from './rival.ts'
 import {combo,cost,deal,isForum,nextStamina,type Pick3,type Card} from './hand.ts'
@@ -86,6 +87,11 @@ export function reply(save:CardSave,sites:readonly string[],option:number):CardS
 
 // Local adaptations of the classic traits. Keep the numbers visible in the preview.
 export const effects={
+ ...adaptedTraits({
+  field:['Local diary plays gain 3 reach.','Media diary plays lose 4 reach.'],
+  media:['Media diary plays gain 5 reach.','Local diary plays lose 3 reach.'],
+  forum:['Forums and listening sessions gain 6 reach.','Contested and hostile venues lose 5 reach.']
+ }),
  anthony_albanese:['Volunteers cost 1 less stamina.','Repeat diary plays lose 6 extra reach.'],
  jim_chalmers:['Media diary plays gain 10 points on success checks, capped at 95%.','Contesting a rival costs 8 points on the check.'],
  tanya_plibersek:['Forums and listening sessions gain 6 reach.','Contested and hostile venues lose 5 reach.']
@@ -98,10 +104,12 @@ export function leaderEffect(leader:Leader|undefined,[v,d,c]:Pick3,repeat:boolea
  }else if(leader==='jim_chalmers'){
   if(d.tag==='media')odds+=10
   if(v.id==='rival')odds-=8
- }else if(leader==='tanya_plibersek'){
+ }else if(leader==='tanya_plibersek'||style(leader)==='forum'){
   if(isForum(d))reach+=6
   if(v.tag==='contest')reach-=5
  }
+ if(style(leader)==='field')reach=d.tag==='local'?3:d.tag==='media'?-4:0
+ if(style(leader)==='media')reach=d.tag==='media'?5:d.tag==='local'?-3:0
  const note=[discount?'−1 stamina':'',reach?(reach>0?'+':'')+reach+' reach':'',odds?(odds>0?'+':'')+odds+' odds':''].filter(Boolean).join(', ')
  return {odds,reach,discount,note:note&&leader?leaders[leader].name+' · '+note:''}
 }

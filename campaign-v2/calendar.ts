@@ -1,5 +1,7 @@
 import {dates,news} from './game.ts'
-import leaders from './leaders.json' with {type:'json'}
+import standard from './leaders.json' with {type:'json'}
+import {vault} from './vault.ts'
+const leaders={...standard,...vault}
 export type Leader=keyof typeof leaders
 export {leaders}
 export const longDates=['27 Mar','29 Mar','31 Mar','1 Apr','3 Apr','5 Apr','7 Apr','8 Apr','10 Apr','12 Apr','14 Apr','15 Apr','17 Apr','19 Apr','21 Apr','22 Apr','24 Apr','26 Apr','27 Apr','28 Apr']

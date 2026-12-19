@@ -23,16 +23,16 @@ function Card({id,seat,party,choose,label}:{seat:SeatName,id:Nominee,party?:Lead
  return <div className="cardSlot">
  <button className={'cmp-ltile tcard r-'+person.grade} data-leader={party} data-nominee={party?undefined:id} onClick={choose}>
  <span className="tc-3d"><span className="tc-flip"><span className="tc-face tc-front">
- <span className="tc-top"><b className="lt-name">{person.name}</b><img className="crest" src="../assets/img/logos/alp.png" alt=""/></span>
+ <span className="tc-top"><b className="lt-name">{person.name}</b>{person.grade==='V'?<b>{person.party}</b>:<img className="crest" src="../assets/img/logos/alp.png" alt=""/>}</span>
  <span className="tc-art"><img className="lt-ph" src={'../'+person.art.src} alt="" style={{objectPosition:person.art.pos}}/>
  <i className="tc-holo"/><span className="lt-badge ch">{party?'Party leader':'Candidate'}</span></span>
- <span className="tc-type">Labor <small>{party?'Party-wide':seat}</small></span>
+ <span className="tc-type">{person.grade==='V'?'Vault guest':'Labor'} <small>{party?'Party-wide':seat}</small></span>
  <span className="tc-moves">
  <span className="pk good"><b>+ {good}</b><br/>{bonus}</span>
  <span className="pk bad"><b>− {bad}</b><br/>{cost}</span>
  </span>
  <span className="tc-foot"><span>{person.number?'No. '+String(person.number).padStart(3,'0')+'/'+person.total:'Local edition'}</span>
- <span className="tc-rar">{person.grade==='A'?'Holo Rare':person.grade==='B'?'Gold':'Unnumbered'}</span></span>
+ <span className="tc-rar">{person.grade==='V'?'Vault Legend':person.grade==='A'?'Holo Rare':person.grade==='B'?'Gold':person.grade==='C'?'Silver':person.grade==='D'?'Bronze':person.grade==='E'?'Common':'Unnumbered'}</span></span>
  </span></span></span>
  <span className="selectRole">{label} →</span></button>
  <details><summary>Photo credit</summary>{person.art.credit}</details>
@@ -54,6 +54,7 @@ export function Leaders({seat,change,open,back}:{seat:SeatName,change:(s:SeatNam
  </select></label>
  <p>Win as the sitting member to field them anywhere. All four seats use the same fictional marginal Labor contest with local polling places.</p></>}
  {candidate&&<p>Anthony Albanese starts as Labor leader. Form government with another Labor leader in the original campaign to unlock them here.</p>}
+ {p.vault.length>0&&<p>Owned Vault Legends can fill either role as fictional guests in this Labor campaign.</p>}
  <div className={'leaders'+(candidate?'':' nominees')+' career'}>
  {candidate?options.map(id=>
  <Card seat={seat} key={'party'+id} id={id} party={id} choose={()=>open(id,candidate)} label={status(id,candidate,seat)}/>):

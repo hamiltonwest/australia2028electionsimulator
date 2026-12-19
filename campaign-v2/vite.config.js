@@ -6,7 +6,10 @@ export default defineConfig({
     const start=css.indexOf('.cmp .cmp-ltile.tcard{')
     const end=css.indexOf('/* back */',start)
     if(start<0||end<0)throw Error('Review the classic trading card stylesheet')
-    return css.slice(start,end)
+    const vault=css.indexOf('.tcard.r-V{')
+    const locks=css.indexOf('.tcard.locked .tc-lock.vault-lock',vault)
+    if(vault<0||locks<0)throw Error('Review Vault frame styles')
+    return css.slice(start,end)+css.slice(vault,locks)
   }}],
   base:'./',
   server:{fs:{allow:['..']}},

@@ -1,0 +1,254 @@
+{
+  "bob_brown": {
+    "name": "Bob Brown",
+    "party": "GRN",
+    "number": 10,
+    "total": 116,
+    "grade": "V",
+    "strength": "The Founder",
+    "liability": "The Old Campaigner",
+    "art": {
+      "src": "assets/img/cards/bob-brown.webp",
+      "pos": "50% 22%",
+      "credit": "Photo: Not credited by the source · Source: The Australian · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "paul_keating": {
+    "name": "Paul Keating",
+    "party": "ALP",
+    "number": 14,
+    "total": 116,
+    "grade": "V",
+    "strength": "Plácido Domingo",
+    "liability": "High-wire temper",
+    "art": {
+      "src": "assets/img/cards/paul-keating.webp",
+      "pos": "50% 24%",
+      "credit": "Photo: Lorrie Graham · Source: The Saturday Paper (thesaturdaypaper.com.au/culture/2023/03/25/paul-keating-and-that-rolling-stone-cover) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "john_howard": {
+    "name": "John Howard",
+    "party": "LNP",
+    "number": 2,
+    "total": 116,
+    "grade": "V",
+    "strength": "Broad-church discipline",
+    "liability": "Inner-city headwind",
+    "art": {
+      "src": "assets/img/cards/john-howard.webp",
+      "pos": "50% 24%",
+      "credit": "Photo: Not credited by the source · Source: The Australian (theaustralian.com.au/inquirer/john-howard-a-study-in-resilience/news-story/144abfff1e2eba75136137b2191103ec) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "gough_whitlam": {
+    "name": "Gough Whitlam",
+    "party": "ALP",
+    "number": 16,
+    "total": 116,
+    "grade": "V",
+    "strength": "It’s Time wave",
+    "liability": "Supply and inflation",
+    "art": {
+      "src": "assets/img/cards/gough-whitlam.webp",
+      "pos": "44% 58%",
+      "credit": "Photo: National Archives of Australia · Source: National Museum of Australia (nma.gov.au/explore/features/prime-ministers/gough-whitlam) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "robert_menzies": {
+    "name": "Robert Menzies",
+    "party": "LNP",
+    "number": 1,
+    "total": 116,
+    "grade": "V",
+    "strength": "The Forgotten People",
+    "liability": "Modern headwinds",
+    "art": {
+      "src": "assets/img/cards/robert-menzies.webp",
+      "pos": "50% 36%",
+      "credit": "Photo: David Moore · Source: National Portrait Gallery (portrait.gov.au/portraits/2001.117/robert-menzies-sydney) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "bob_katter": {
+    "name": "Bob Katter",
+    "party": "KAP",
+    "number": 11,
+    "total": 116,
+    "grade": "V",
+    "strength": "Akubra juggernaut",
+    "liability": "One seat to 76+",
+    "art": {
+      "src": "assets/img/cards/bob-katter.webp",
+      "pos": "50% 18%",
+      "credit": "Photo: Not credited by the source · Source: ABC News (abc.net.au/news/2025-04-14/herding-katter-bob-katter/105175660) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "bob_hawke": {
+    "name": "Bob Hawke",
+    "party": "ALP",
+    "number": 12,
+    "total": 116,
+    "grade": "V",
+    "strength": "The Accord consensus",
+    "liability": "Factional expectations",
+    "art": {
+      "src": "assets/img/cards/bob-hawke.webp",
+      "pos": "50% 2%",
+      "credit": "Photo: Not credited by the source · Source: The Guardian (theguardian.com/australia-news/2019/may/16/bob-hawke-former-australian-prime-minister-dies-aged-89) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "john_curtin": {
+    "name": "John Curtin",
+    "party": "ALP",
+    "number": 13,
+    "total": 116,
+    "grade": "V",
+    "strength": "Sovereign resolve",
+    "liability": "Spare retail style",
+    "art": {
+      "src": "assets/img/cards/john-curtin.webp",
+      "pos": "50% 8%",
+      "credit": "Photo: Not credited by the source · Source: Supplied archival photograph (Original credit unconfirmed; JCPML-credited Curtin photos at nathanhobby.com/category/john-curtin) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "ben_chifley": {
+    "name": "Ben Chifley",
+    "party": "ALP",
+    "number": 15,
+    "total": 116,
+    "grade": "V",
+    "strength": "Light on the Hill",
+    "liability": "Big-state backlash",
+    "art": {
+      "src": "assets/img/cards/ben-chifley.webp",
+      "pos": "50% 0%",
+      "credit": "Photo: Not credited by the source · Source: ABC Education (abc.net.au/education/australias-prime-ministers-ben-chifley/13857074) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "malcolm_fraser": {
+    "name": "Malcolm Fraser",
+    "party": "LNP",
+    "number": 4,
+    "total": 116,
+    "grade": "V",
+    "strength": "Broad-shoulder Liberalism",
+    "liability": "1975 backlash",
+    "art": {
+      "src": "assets/img/cards/malcolm-fraser.webp",
+      "pos": "50% 50%",
+      "credit": "Photo: National Archives of Australia (1975, ID 31644321) · Source: Museum of Australian Democracy (moadoph.gov.au/explore/stories/history/reflections-on-malcolm-fraser) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "john_gorton": {
+    "name": "John Gorton",
+    "party": "LNP",
+    "number": 7,
+    "total": 116,
+    "grade": "V",
+    "strength": "Blunt economic nationalist",
+    "liability": "Restless party room",
+    "art": {
+      "src": "assets/img/cards/john-gorton.webp",
+      "pos": "50% 20%",
+      "credit": "Photo: Australian News and Information Bureau (1968) · Source: National Archives of Australia (A1500, K18522; naa.gov.au portrait of Prime Minister John Gorton) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "harold_holt": {
+    "name": "Harold Holt",
+    "party": "LNP",
+    "number": 6,
+    "total": 116,
+    "grade": "V",
+    "strength": "Modernising optimism",
+    "liability": "Alliance scrutiny",
+    "art": {
+      "src": "assets/img/cards/harold-holt.webp",
+      "pos": "52% 0%",
+      "credit": "Photo: National Archives of Australia · Source: Smithsonian Magazine (smithsonianmag.com/history/the-prime-minister-who-disappeared-15319213) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "john_mcewen": {
+    "name": "John McEwen",
+    "party": "LNP",
+    "number": 3,
+    "total": 116,
+    "grade": "V",
+    "strength": "Black Jack authority",
+    "liability": "Protectionist city clash",
+    "art": {
+      "src": "assets/img/cards/john-mcewen.webp",
+      "pos": "50% 0%",
+      "credit": "Photo: Not credited by the source · Source: Bridget McKenzie MP website (bridgetmckenzie.com.au/media-coverage/mcewens-legacy-deserves-to-be-celebrated-for-all-country-people) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "doug_anthony": {
+    "name": "Doug Anthony",
+    "party": "LNP",
+    "number": 8,
+    "total": 116,
+    "grade": "V",
+    "strength": "Coalition architect",
+    "liability": "Inner-city distance",
+    "art": {
+      "src": "assets/img/cards/doug-anthony.webp",
+      "pos": "13% 0%",
+      "credit": "Photo: Not credited by the source · Source: The Courier-Mail (couriermail.com.au/news/queensland/a-study-in-leadership-as-we-farewell-doug-anthony/news-story/933e14a5278e684aac60e453d6e64737) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "tim_fischer": {
+    "name": "Tim Fischer",
+    "party": "LNP",
+    "number": 9,
+    "total": 116,
+    "grade": "V",
+    "strength": "Two-Minute Tim",
+    "liability": "Rural flank test",
+    "art": {
+      "src": "assets/img/cards/tim-fischer.webp",
+      "pos": "62% 0%",
+      "credit": "Photo: Fischer family (supplied) · Source: ABC News (abc.net.au/news/backstory/television/2019-08-26/i-couldnt-have-got-things-more-wrong-with-tim-fischer/11434090) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "joh_bjelke_petersen": {
+    "name": "Joh Bjelke-Petersen",
+    "party": "LNP",
+    "number": 5,
+    "total": 116,
+    "grade": "V",
+    "strength": "Joh for Canberra",
+    "liability": "Southern and Coalition chaos",
+    "art": {
+      "src": "assets/img/cards/joh-bjelke-petersen.webp",
+      "pos": "48% 0%",
+      "credit": "Photo: Not credited by the source · Source: The Australian (theaustralian.com.au/commentary/its-time-to-rethink-the-life-and-legacy-of-joh-bjelkepetersen/news-story/2d6e12e3c2c122258e965b1fc76e9efb) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "don_chipp": {
+    "name": "Don Chipp",
+    "party": "DEM",
+    "number": 18,
+    "total": 116,
+    "grade": "V",
+    "strength": "Keep the bastards honest",
+    "liability": "By-election, then 76+",
+    "art": {
+      "src": "assets/img/cards/don-chipp.webp",
+      "pos": "46% 0%",
+      "credit": "Photo: Newspix · Source: Inside Story (insidestory.org.au/too-good-to-be-true) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "natasha_stott_despoja": {
+    "name": "Natasha Stott Despoja",
+    "party": "DEM",
+    "number": 17,
+    "total": 116,
+    "grade": "V",
+    "strength": "Next-generation Democrats",
+    "liability": "By-election, then 76+",
+    "art": {
+      "src": "assets/img/cards/natasha-stott-despoja.webp",
+      "pos": "50% 0%",
+      "credit": "Photo: Clarissa Villondo · Source: Flickr, via ABC News (abc.net.au/news/2020-11-10/natasha-stott-despoja-elected-to-un-cedaw-committee/12866484) · Licence: Not stated · Edit: cropped"
+    }
+  }
+}

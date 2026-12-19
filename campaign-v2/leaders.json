@@ -40,5 +40,383 @@
       "pos": "50% 22%",
       "credit": "Photo: See the Commons file page · Source: Wikimedia Commons (File:Tanya_Plibersek_New_Colombo_2013.jpg) · Licence: Free licence, per the Commons file page · Edit: cropped"
     }
+  },
+  "chris_bowen": {
+    "name": "Chris Bowen",
+    "party": "ALP",
+    "number": 84,
+    "total": 116,
+    "grade": "D",
+    "strength": "COP31 Statesman",
+    "liability": "Power-Bill Lightning Rod",
+    "art": {
+      "src": "assets/img/cards/chris-bowen.webp",
+      "pos": "50% 50%",
+      "credit": "Photo: See the Commons file page · Source: Wikimedia Commons (File:COP31_-_Chris_Bowen_02.jpg) · Licence: Free licence, per the Commons file page · Edit: cropped"
+    }
+  },
+  "richard_marles": {
+    "name": "Richard Marles",
+    "party": "ALP",
+    "number": 44,
+    "total": 116,
+    "grade": "C",
+    "strength": "Defence Minister",
+    "liability": "The Submarine Bill",
+    "art": {
+      "src": "assets/img/cards/richard-marles.webp",
+      "pos": "50% 50%",
+      "credit": "Photo: Not credited by the source · Source: New Matilda (National Students Union calls for uni boycott of $368 billion AUKUS subs program) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "tony_burke": {
+    "name": "Tony Burke",
+    "party": "ALP",
+    "number": 77,
+    "total": 116,
+    "grade": "D",
+    "strength": "The Counter-Puncher",
+    "liability": "Canberra Bubble",
+    "art": {
+      "src": "assets/img/cards/tony-burke.webp",
+      "pos": "50% 10%",
+      "credit": "Photo: Not credited by the source · Source: ABC News (Federal politics live blog, 13 July 2026) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "mark_butler": {
+    "name": "Mark Butler",
+    "party": "ALP",
+    "number": 96,
+    "total": 116,
+    "grade": "D",
+    "strength": "Medicare Defender",
+    "liability": "Charisma Deficit",
+    "art": {
+      "src": "assets/img/cards/mark-butler.webp",
+      "pos": "50% 50%",
+      "credit": "Photo: Not credited by the source · Source: RACGP newsGP (Mark Butler to stay on as health minister) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "jason_clare": {
+    "name": "Jason Clare",
+    "party": "ALP",
+    "number": 106,
+    "total": 116,
+    "grade": "E",
+    "strength": "Born Campaigner",
+    "liability": "The Continuity Candidate",
+    "art": {
+      "src": "assets/img/cards/jason-clare.webp",
+      "pos": "50% 15%",
+      "credit": "Photo: Not credited by the source · Source: The Sydney Morning Herald (Political interference needs to end: minister to review university research grants) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "clare_oneil": {
+    "name": "Clare O'Neil",
+    "party": "ALP",
+    "number": 111,
+    "total": 116,
+    "grade": "E",
+    "strength": "Renters’ Champion",
+    "liability": "Housing Lightning Rod",
+    "art": {
+      "src": "assets/img/cards/clare-oneil.webp",
+      "pos": "50% 15%",
+      "credit": "Photo: Not credited by the source · Source: ABC News (Opposition grills Home Affairs Minister over department altercation, 27 March 2024) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "anika_wells": {
+    "name": "Anika Wells",
+    "party": "ALP",
+    "number": 105,
+    "total": 116,
+    "grade": "E",
+    "strength": "Youth Whisperer",
+    "liability": "Untested",
+    "art": {
+      "src": "assets/img/cards/anika-wells.webp",
+      "pos": "50% 18%",
+      "credit": "Photo: Not credited by the source · Source: ABC News (Anika Wells on disclosing a chronic invisible illness) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "madeleine_king": {
+    "name": "Madeleine King",
+    "party": "ALP",
+    "number": 110,
+    "total": 116,
+    "grade": "E",
+    "strength": "Mates with the Miners",
+    "liability": "Eastern-Seaboard Blind Spot",
+    "art": {
+      "src": "assets/img/cards/madeleine-king.webp",
+      "pos": "50% 25%",
+      "credit": "Photo: Not credited by the source · Source: Perth USAsia Centre (Roundtable with the Hon Madeleine King MP) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "ed_husic": {
+    "name": "Ed Husic",
+    "party": "ALP",
+    "number": 108,
+    "total": 116,
+    "grade": "E",
+    "strength": "Straight Talker",
+    "liability": "Off Message",
+    "art": {
+      "src": "assets/img/cards/ed-husic.webp",
+      "pos": "50% 18%",
+      "credit": "Photo: Not credited by the source · Source: ABC News (Demoted frontbencher Ed Husic says Australia should do more on Israel-Gaza) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "stephen_conroy": {
+    "name": "Stephen Conroy",
+    "party": "ALP",
+    "number": 99,
+    "total": 116,
+    "grade": "D",
+    "strength": "Iron Discipline",
+    "liability": "Yesterday’s News",
+    "art": {
+      "src": "assets/img/cards/stephen-conroy.webp",
+      "pos": "50% 10%",
+      "credit": "Photo: Not credited by the source · Source: News24 (Stephen Conroy rules himself out of US ambassador race, video) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "kristina_keneally": {
+    "name": "Kristina Keneally",
+    "party": "ALP",
+    "number": 88,
+    "total": 116,
+    "grade": "D",
+    "strength": "Born Campaigner",
+    "liability": "Parachute Candidate",
+    "art": {
+      "src": "assets/img/cards/kristina-keneally.webp",
+      "pos": "50% 22%",
+      "credit": "Photo: See the Commons file page · Source: Wikimedia Commons (File:Kristina_Keneally_at_Vietnamese_Culture_Centre,_Bonnyrigg_2021_Closeup.jpg) · Licence: Free licence, per the Commons file page · Edit: cropped"
+    }
+  },
+  "daniel_andrews": {
+    "name": "Daniel Andrews",
+    "party": "ALP",
+    "number": 101,
+    "total": 116,
+    "grade": "E",
+    "strength": "Spring Street Machine",
+    "liability": "Lockdown Legacy",
+    "art": {
+      "src": "assets/img/cards/daniel-andrews.webp",
+      "pos": "50% 15%",
+      "credit": "Photo: Not credited by the source · Source: Reddit r/melbourne post (Is Daniel Andrews sponsored by The North Face?) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "bill_shorten": {
+    "name": "Bill Shorten",
+    "party": "ALP",
+    "number": 104,
+    "total": 116,
+    "grade": "E",
+    "strength": "Blue-Collar Hero",
+    "liability": "The Ghost of 2019",
+    "art": {
+      "src": "assets/img/cards/bill-shorten.webp",
+      "pos": "50% 22%",
+      "credit": "Photo: See the Commons file page · Source: Wikimedia Commons (File:Happy_Bill_(28072833480).jpg) · Licence: Free licence, per the Commons file page · Edit: cropped"
+    }
+  },
+  "stephen_smith": {
+    "name": "Stephen Smith",
+    "party": "ALP",
+    "number": 90,
+    "total": 116,
+    "grade": "D",
+    "strength": "Elder Statesman",
+    "liability": "Long Gone",
+    "art": {
+      "src": "assets/img/cards/stephen-smith.webp",
+      "pos": "50% 15%",
+      "credit": "Photo: Not credited by the source · Source: The Australian (Former Labor defence minister Stephen Smith handed plum UK posting) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "kevin_rudd": {
+    "name": "Kevin Rudd",
+    "party": "ALP",
+    "number": 109,
+    "total": 116,
+    "grade": "E",
+    "strength": "The Comeback Kid",
+    "liability": "Micromanager",
+    "art": {
+      "src": "assets/img/cards/kevin-rudd.webp",
+      "pos": "50% 15%",
+      "credit": "Photo: Not credited by the source · Source: ABC News (Kevin Rudd appointed Washington US ambassador, 20 December 2022) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "annastacia_palaszczuk": {
+    "name": "Annastacia Palaszczuk",
+    "party": "ALP",
+    "number": 103,
+    "total": 116,
+    "grade": "E",
+    "strength": "Queensland’s Own",
+    "liability": "Federal Novice",
+    "art": {
+      "src": "assets/img/cards/annastacia-palaszczuk.webp",
+      "pos": "50% 22%",
+      "credit": "Photo: See the Commons file page · Source: Wikimedia Commons (File:Thomas_Hicks_and_Annastacia_Palaszczuk.jpg) · Licence: Free licence, per the Commons file page · Edit: cropped"
+    }
+  },
+  "mark_mcgowan": {
+    "name": "Mark McGowan",
+    "party": "ALP",
+    "number": 91,
+    "total": 116,
+    "grade": "D",
+    "strength": "Pride of the West",
+    "liability": "Unknown Over East",
+    "art": {
+      "src": "assets/img/cards/mark-mcgowan.webp",
+      "pos": "50% 20%",
+      "credit": "Photo: Not credited by the source · Source: Mark McGowan MP, Facebook page · Licence: Not stated · Edit: None"
+    }
+  },
+  "penny_wong": {
+    "name": "Penny Wong",
+    "party": "ALP",
+    "number": 89,
+    "total": 116,
+    "grade": "D",
+    "strength": "Diplomatic Authority",
+    "liability": "Senate Seat and Left Label",
+    "art": {
+      "src": "assets/img/cards/penny-wong.webp",
+      "pos": "50% 15%",
+      "credit": "Photo: Not credited by the source · Source: ABC News (Penny Wong speech on monoculturalism, 13 August 2026) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "katy_gallagher": {
+    "name": "Katy Gallagher",
+    "party": "ALP",
+    "number": 92,
+    "total": 116,
+    "grade": "D",
+    "strength": "Finance Minister Discipline",
+    "liability": "Canberra Insider Tag",
+    "art": {
+      "src": "assets/img/cards/katy-gallagher.webp",
+      "pos": "50% 0%",
+      "credit": "Photo: Not credited by the source · Source: The Australian (Budget: Finance Minister Katy Gallagher flags baked-in spending programs cost an extra $30bn) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "andrew_leigh": {
+    "name": "Andrew Leigh",
+    "party": "ALP",
+    "number": 113,
+    "total": 116,
+    "grade": "E",
+    "strength": "Competition Reformer",
+    "liability": "Professorial Delivery",
+    "art": {
+      "src": "assets/img/cards/andrew-leigh.webp",
+      "pos": "50% 15%",
+      "credit": "Photo: Not credited by the source · Source: ABC News (Andrew Leigh speech: large firms are dominating the economy) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "michelle_rowland": {
+    "name": "Michelle Rowland",
+    "party": "ALP",
+    "number": 114,
+    "total": 116,
+    "grade": "E",
+    "strength": "Western Sydney Roots",
+    "liability": "Communications Scars",
+    "art": {
+      "src": "assets/img/cards/michelle-rowland.webp",
+      "pos": "45% 15%",
+      "credit": "Photo: Not credited by the source · Source: Nine News (Michelle Rowland and Anika Wells refer themselves to IPEA over family expense travel) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "murray_watt": {
+    "name": "Murray Watt",
+    "party": "ALP",
+    "number": 100,
+    "total": 116,
+    "grade": "E",
+    "strength": "Troubleshooter",
+    "liability": "Farm-Gate Backlash",
+    "art": {
+      "src": "assets/img/cards/murray-watt.webp",
+      "pos": "50% 15%",
+      "credit": "Photo: Not credited by the source · Source: The West Australian (Murray Watt pushes back on decommissioning call ahead of UNESCO Burrup decision) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "julia_gillard": {
+    "name": "Julia Gillard",
+    "party": "ALP",
+    "number": 85,
+    "total": 116,
+    "grade": "D",
+    "strength": "Parliamentary Closer",
+    "liability": "Carbon-Price Scars",
+    "art": {
+      "src": "assets/img/cards/julia-gillard.webp",
+      "pos": "50% 0%",
+      "credit": "Photo: Not credited by the source · Source: UNSW Newsroom (The importance of fighting inequality: Julia Gillard on lessons learnt from the pandemic) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "wayne_swan": {
+    "name": "Wayne Swan",
+    "party": "ALP",
+    "number": 97,
+    "total": 116,
+    "grade": "D",
+    "strength": "Battlers’ Treasurer",
+    "liability": "Inner-City Ceiling",
+    "art": {
+      "src": "assets/img/cards/wayne-swan.webp",
+      "pos": "50% 50%",
+      "credit": "Photo: Not credited by the source · Source: Media Super (Wayne Swan, board member) · Licence: Not stated · Edit: None"
+    }
+  },
+  "chris_minns": {
+    "name": "Chris Minns",
+    "party": "ALP",
+    "number": 95,
+    "total": 116,
+    "grade": "D",
+    "strength": "Build-More-Homes Premier",
+    "liability": "Left-Flank Friction",
+    "art": {
+      "src": "assets/img/cards/chris-minns.webp",
+      "pos": "50% 20%",
+      "credit": "Photo: Not credited by the source · Source: ABC News (Premier Chris Minns donation allegations matter referred to ICAC) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "peter_malinauskas": {
+    "name": "Peter Malinauskas",
+    "party": "ALP",
+    "number": 102,
+    "total": 116,
+    "grade": "E",
+    "strength": "Adelaide Powerhouse",
+    "liability": "Eastern-Seaboard Gap",
+    "art": {
+      "src": "assets/img/cards/peter-malinauskas.webp",
+      "pos": "50% 20%",
+      "credit": "Photo: Not credited by the source · Source: The New Daily (Peter Malinauskas protest address, 19 May 2026) · Licence: Not stated · Edit: cropped"
+    }
+  },
+  "roger_cook": {
+    "name": "Roger Cook",
+    "party": "ALP",
+    "number": 83,
+    "total": 116,
+    "grade": "D",
+    "strength": "West Australian Anchor",
+    "liability": "Low Eastern-States Profile",
+    "art": {
+      "src": "assets/img/cards/roger-cook.webp",
+      "pos": "50% 20%",
+      "credit": "Photo: Not credited by the source · Source: ABC News (Roger Cook splits health responsibility in WA cabinet reshuffle) · Licence: Not stated · Edit: cropped"
+    }
   }
 }

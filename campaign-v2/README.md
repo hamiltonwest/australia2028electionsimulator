@@ -35,3 +35,6 @@ Run python3 leaders-browser.py 4198 against a build served from the repository r
 
 ### Rival tactics and expanded deck
 The 20-turn game draws from 12 venue types (including the rival), 14 diary cards and 13 crews. Five special pairs replace generic bonuses. Two consecutive diary plays with the same local or media tag trigger a 70% counter check. Otherwise the rival draws normally from four tactics, including the possibility of targeting the same tag by chance. The tactic and issue stay fixed through a redraw. The expanded deck starts fresh save slots because the same seed now deals different cards.
+
+### Career progression
+The four-seat picker supersedes free selection in the Dickson prototype. See ROADMAP.md for eligibility. Build from a checkout that includes campaign-geography, assets/css, the shared card and member artwork, logos and scripts. Run python3 leaders-browser.py PORT against a server at the repository root. This uses isolated browser contexts with synthetic classic game results.
