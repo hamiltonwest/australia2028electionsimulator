@@ -60,7 +60,15 @@ with sync_playwright() as w:
    if p.locator('.abilityCard').count():
     p.wait_for_function("Array.from(document.querySelectorAll('.abilityCard img.lt-ph')).every(i=>i.naturalWidth>0)")
    assert p.locator('dialog.resolution').evaluate('d=>d.scrollWidth<=d.clientWidth')
+   assert p.locator('.reportBody').evaluate('e=>e.scrollWidth<=e.clientWidth')
+   assert p.locator('.abilityCard').evaluate_all('''cards=>cards.every(c=>
+    c.querySelector('.tc-face').getBoundingClientRect().right<=c.querySelector('.abilityEffect').getBoundingClientRect().left)''')
    if turn==0:
+    for selector in ['.scoreDetails','.nationalReport']:
+     p.locator(selector+' > summary').click()
+     assert p.locator(selector).evaluate('e=>e.open && e.scrollWidth<=e.clientWidth')
+     assert p.locator('.pinnedPoll').evaluate('''e=>e.getBoundingClientRect().top>=0 &&
+      e.getBoundingClientRect().bottom<=document.querySelector('.reportBody').getBoundingClientRect().top+1''')
     was_sound=p.locator('dialog.resolution .soundToggle').get_attribute('aria-pressed')
     p.locator('dialog.resolution .soundToggle').click()
     assert p.locator('dialog.resolution .soundToggle').get_attribute('aria-pressed')!=was_sound

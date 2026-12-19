@@ -116,13 +116,13 @@ function TradingCardActivation({card,state}:{card:AbilityShowcase,state:'pending
      <span className="lt-badge ch">{card.role}</span>
     </span>
     <span className="tc-foot">
-     <span>{card.number?'No. '+String(card.number).padStart(3,'0')+'/'+card.total:'Local edition'}</span>
+     <span>{card.number?'No. '+String(card.number).padStart(3,'0')+'/'+card.total:'Unnumbered'}</span>
      <span className="tc-rar">{rarityName(card.grade)}</span>
     </span>
    </span></span></span>
   </div>
   <div className="abilityEffect">
-   <small>{card.role} ability triggered</small>
+   <small>{card.name} · {card.role}</small>
    <b>{card.positive?'+ ':'− '}{card.trait}</b>
    <span className="effectChip">{card.effect}</span>
   </div>
@@ -237,13 +237,31 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
 
  return <dialog ref={ref} className={`resolution tier-${verdict.tier}`+(factor?' scoring':'')} style={{'--pace':factor} as CSSProperties}
  onClick={e=>{if(!(e.target as HTMLElement).closest('button,select,label,summary,details'))skip(true)}}
- onKeyDown={e=>{if(e.code==='Space'&&factor&&!(e.target instanceof HTMLSelectElement)&&!(e.target as HTMLElement).classList.contains('soundToggle')){e.preventDefault();skip(true)}}}
+ onKeyDown={e=>{if(e.code==='Space'&&factor&&!(e.target instanceof HTMLElement&&e.target.closest('summary'))&&!(e.target instanceof HTMLSelectElement)&&!(e.target as HTMLElement).classList.contains('soundToggle')){e.preventDefault();skip(true)}}}
  aria-labelledby="reportTitle" onCancel={e=>{e.preventDefault();close()}}>
  <div className="mast">
   <div><small className="kicker">Campaign dispatch{archived?' · Archive':''}</small><strong>Turn {String(turn).padStart(2,'0')} / 20 · {fullDate(entry.date)}</strong></div>
   <span className={`verdictPill pill-${verdict.tier}`}>{verdict.label}</span>
  </div>
- <div className="paper">
+ <div className="poll pinnedPoll">
+  <div className="verdictBanner"><small>{seat} · Labor after preferences</small>
+   <span className={`pollDelta ${shift>0?'up':shift<0?'down':'flat'}`}>{arrow} {Math.abs(shift/100).toFixed(2)} pts</span>
+  </div>
+  <div className="pollNumbers">
+   <span>{old.toFixed(2)}%</span><span className="pollArrow" aria-hidden="true">→</span>
+   <Meter from={old} to={now} factor={factor} startMs={timeline.pollAtMs} durationMs={timeline.pollDurationMs}/>
+   <span className={`seatColumn ${column.flipped?'flipped':''} ${column.favorable?'alp':'opp'}`}>{column.text}</span>
+  </div>
+  <div className="pollTrack" aria-hidden="true">
+   <i className="pollFill" style={{width:Math.max(4,Math.min(96,pollStarted?now:old))+'%',transitionDuration:factor?Math.round(timeline.pollDurationMs*factor)+'ms':'0ms'}}/>
+   <i className="pollMid" title="50% threshold"/>
+  </div>
+  <div className="housePulse">
+   <b>Labor {national.labor.to} seats ({seatDelta(national.labor.delta)})</b>
+   <span>{result.government?result.names[result.government]+' majority':turn===20?'Hung parliament':'No majority'}</span>
+  </div>
+ </div>
+ <div className="paper reportBody" tabIndex={0} aria-label="Campaign details">
  <div className="headlineLead">
   <SceneArt scene={story.scene}/>
   <div className="headlineCopy">
@@ -274,6 +292,8 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
   <b className={`runningReach ${shownReach>0?'pos':shownReach<0?'neg':''}`}>Reach {signed(shownReach)}</b>
  </div>
 
+ <details className="scoreDetails">
+ <summary>Scoring breakdown <b>{pts(total)} local primary pts</b></summary>
  <div className="breakdown">
   <div className={`baseReach row-${stateOf('card-2')}`}><span>Base campaign reach</span><b>+{base} reach</b></div>
   {lines.map(line=>{
@@ -293,24 +313,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
   </div>
  </div>
 
- <div className={`verdictBanner banner-${verdict.tier} state-${consequenceState}`}>
-  <span>{verdict.label.toUpperCase()}</span>
-  <small>{seat} · Two-candidate preferred</small>
- </div>
- <div className={`poll state-${pollStarted?'done':'pending'}`}>
-  <div className="pollNumbers">
-   <span>{old.toFixed(2)}%</span>
-   <span className="pollArrow" aria-hidden="true">━━━━━━▶</span>
-   <Meter from={old} to={now} factor={factor} startMs={timeline.pollAtMs} durationMs={timeline.pollDurationMs}/>
-  </div>
-  <div className={`pollDelta ${shift>0?'up':shift<0?'down':'flat'}`}>{arrow} {Math.abs(shift/100).toFixed(2)} pts</div>
-  <div className="pollTrack" aria-hidden="true">
-   <i className="pollFill" style={{width:Math.max(4,Math.min(96,pollStarted?now:old))+'%',transitionDuration:factor?`${Math.round(timeline.pollDurationMs*factor)}ms`:'0ms'}}/>
-   <i className="pollMid" title="50% threshold"/>
-  </div>
-  <div className={`seatColumn state-${consequenceState} ${column.flipped?'flipped':''} ${column.favorable?'alp':'opp'}`}>{column.text}</div>
- </div>
-
+ </details>
  {milestones.length>0&&<div className={`milestoneList state-${consequenceState}`} aria-label="Campaign milestones">
   {milestones.map(m=><div key={m.id} className={`milestoneCard tone-${m.tone}`} data-milestone={m.id}>
    <div className="milestoneHead">
@@ -322,13 +325,13 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
   </div>)}
  </div>}
 
- {leader&&<section className={`nationalReport state-${consequenceState}`} aria-label="National campaign report">
+ {leader&&<details className="nationalReport">
+  <summary>National report · {national.flips.length} {national.flips.length===1?'seat changes':'seats change'} hands</summary>
   <div className="nationalHead">
-   <strong>National campaign report</strong>
    {national.headline&&<small>{national.headline.title} · Labor {pts(national.headline.points)} nationally{national.headline.focus?` (${pts(national.headline.bonus)} in ${national.headline.focus})`:''}</small>}
   </div>
   <div className="natTppRow">
-   <span>National TPP (Labor)</span>
+   <span>Estimated Labor TPP</span>
    <b>{national.tppFrom.toFixed(2)}% → {national.tppTo.toFixed(2)}%</b>
    <em className={national.tppDelta>0?'up':national.tppDelta<0?'down':'flat'}>{natArrow} {Math.abs(national.tppDelta/100).toFixed(2)}</em>
   </div>
@@ -345,7 +348,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
    </details>}
   </div>:<div className="noFlips">No House seats changed hands this turn.</div>}
   <div className={`govProjection proj-${national.projectionTone}`}>{national.projection}</div>
- </section>}
+ </details>}
 
  <div className="costline">Stamina spent {a.cost}/{entry.stamina}{turn<20?' · Next turn stamina '+a.next:''} · Poll includes national movement{factor>0?' · Click or Space to skip':''}</div>
  </div>
