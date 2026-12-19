@@ -81,12 +81,28 @@ Keep a sticky stamina readout beside the hand with ten base segments, a numeric 
 
 On desktop keep all available choices beside the map. On phones use three row tabs with picked and pinned indicators, three readable horizontal card rows per active category and a fixed plan bar. Use at least 44 × 44 CSS pixel touch targets. Support Tab, Enter or Space, a labelled Pin button, Escape and visible focus. No drag, long press or hover is required.
 
+### C2b · Planned draw rule for both roles
+
+**Start with 3 Location, 2 Diary and 2 Crew cards.** Location is the Venue row. Its three choices always include the rival. Read each percentage independently at the start of the turn, after the previous dispatch and any event answer. Both tracks start at 50%. This proposal supersedes the Crew-only draw rule for future development. It does not change the current live deal.
+
+| Opening percentage | Diary slots from Candidate Support or Public Confidence | Crew slots from Campaign Unity or Party Unity |
+| --- | ---: | ---: |
+| 1–33% | 1 | 1 |
+| 34–66% | 2 | 2 |
+| 67–100% | 3 | 3 |
+
+- **Independent rows.** At 72% Support and 31% Unity draw 3/3/1. Reverse the scores for 3/1/3. Hand size ranges from five to nine. At 50/50 the starting hand offers 12 possible trios before costs. The same table applies to the national rival.
+- **Pins fill slots.** With a pin in every row at 50/50, deal two fresh locations, one fresh Diary and one fresh Crew alongside three carried cards. A pin can fill the only slot in a row. Warn before pinning and let the player release it. Recalculate the forecast for both success and backfire. Redraws respect the same capacities. No mid-turn slot changes.
+- **Make thresholds visible.** Show “Diary 2/3 · Support 64% · +3 for another card” and the matching Crew explanation. If spending 20 Support at 75%, preview “75 → 55 · Diary 3 → 2 tomorrow” before other modifiers. Keep 75% as the special action threshold. Track caps, recovery eligibility and card capacity are separate rules.
+- **Prevent dead ends.** Test all three to 27 trios. Preserve at least one affordable play, a way to recover each depleted track and an affordable promised hearing. If a single pinned Diary would block a due hearing, offer a clearly explained one-turn hearing substitution in that slot. Preserve the pin until accepted. If an expensive forced trio is unavoidable, show the minimum emergency discount. Never silently discard a pin or grant an extra slot.
+- **Build and test.** Share one capacity function across the deal, rival, preview, redraw, decisions, comparison, journal and simulations. Audit hard-coded three-card Diary indexes and six-plus-Crew counts. Test both axes at 1, 33, 34, 50, 66, 67 and 100, all nine band pairings, reload, final turn and pins. Compare low-track recovery, opening variety and win rates against B1 before introducing finite decks or rarity.
+
 ### C3 · A real campaign deck
 
 Start with a shared preset list for each scenario. Give each campaign its own seeded deck split into Venue, Diary and Crew piles so a run always supports the three-card plan. Start from the existing catalogue. Show counts for Draw, In hand, Pinned and Discard, plus a browseable list by category, rarity and effect. Reveal remaining copies and possible combinations while keeping future order hidden. Defer custom deck building until the preset is balanced.
 
 1. Shuffle each pile independently from the run seed. Track a unique copy ID separately from the card definition and the venue location. Draw without replacement. When a pile empties, shuffle only its discards. Never duplicate a copy in hand, reserved for tomorrow or already played this turn.
-2. Set capacity to three Venue, three Diary and one to three Crew using opening Unity. Restore pins first. Reserve one Venue slot for the moving rival, merging a contested pinned location into one card. Treat the rival as a special slot outside the shuffled venue pile. Deal the remaining slots. With one pin per row and full Unity, six cards are fresh including the rival. With two Crew slots, five are fresh.
+2. Use the C2b capacities. Venue is always three. Diary follows Support and Crew follows Unity. Restore pins first. Reserve one Venue slot for the moving rival, merging a contested pinned location into one card. Treat the rival as a special slot outside the shuffled venue pile. Deal the remaining slots. With one pin per row and both tracks at 67% or above, six cards are fresh including the rival. At 50% on both tracks, four are fresh.
 3. Bind venue types to real available stops at deal time. Rerouting changes the stop and applicable effects while preserving the drawn type, copy and rarity. A carried venue keeps its location. Preserve guaranteed hearings and an affordable trio. Search eligible cards deterministically, return skipped copies in order and log any emergency fallback. A free basic fallback expires this turn and never enters the rare pool.
 4. On commitment, discard all ordinary played and unpinned cards. Set aside pinned copies for one turn only. Carried cards cannot be pinned again. Keep existing rival, recovery and final-turn exclusions. Redraw only eligible slots, quarantine replaced copies until the redraw completes and preserve pins. Log paid replacements and returns so Undo or reload cannot create extra copies or reroll rarity.
 5. Use the same deck composition and legality rules for the national rival, with its own shuffle and no access to the player’s hand or future draws. Test full 20-turn replays, empty piles, promises, low Unity, contested venues and repeated reloads. Deck inspection and Compare must consume no random draws.
