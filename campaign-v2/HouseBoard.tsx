@@ -22,7 +22,7 @@ export function HouseBoard({result:h,reports,done}:{result:House,reports:Reports
  <span>All seats ▾</span></summary>
  <div className="seatBar" aria-hidden="true"><i style={{width:alp/1.5+'%'}}/><i style={{width:coa/1.5+'%'}}/></div>
  <p>{h.majority} seats for a majority · {Object.entries(h.tally).sort((a,b)=>b[1]-a[1]).map(([id,n])=>h.names[id]+' '+n).join(' · ')}</p>
- <p>National first preferences · Labor {h.votes.ALP.toFixed(2)}% · Coalition {h.votes.COA.toFixed(2)}% · Greens {h.votes.GRN.toFixed(2)}%</p>
+ <p>National TPP · Labor {h.tpp.toFixed(2)}% · Coalition {(100-h.tpp).toFixed(2)}% · First preferences · Labor {h.votes.ALP.toFixed(2)}% · Coalition {h.votes.COA.toFixed(2)}% · Greens {h.votes.GRN.toFixed(2)}%</p>
  <div className="finder"><input aria-label="Find electorate" placeholder="Find electorate…" value={query} onChange={e=>search(e.target.value)}/>
  <select value={state} onChange={e=>filter(e.target.value)} aria-label="Filter state"><option value="">All states</option>
  {[...new Set(h.rows.map(r=>r.state))].sort().map(s=><option key={s}>{s}</option>)}</select></div>

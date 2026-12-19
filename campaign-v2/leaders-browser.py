@@ -54,13 +54,20 @@ with sync_playwright() as w:
    assert p.locator('.tallyBar .runningReach').count()==1
    assert p.locator('.headlineLead .sceneSvg').count()==1
    assert len(p.locator('.headlineLead .subhead').inner_text())>20
+   assert p.locator('.nationalReport').count()==1
+   assert p.locator('.natSeats > div').count()==3
+   assert p.locator('.govProjection').count()==1
    if p.locator('.abilityCard').count():
     p.wait_for_function("Array.from(document.querySelectorAll('.abilityCard img.lt-ph')).every(i=>i.naturalWidth>0)")
    assert p.locator('dialog.resolution').evaluate('d=>d.scrollWidth<=d.clientWidth')
    if turn==0:
+    was_sound=p.locator('dialog.resolution .soundToggle').get_attribute('aria-pressed')
+    p.locator('dialog.resolution .soundToggle').click()
+    assert p.locator('dialog.resolution .soundToggle').get_attribute('aria-pressed')!=was_sound
     p.reload()
     enter()
     p.locator('dialog.resolution[open]').wait_for()
+    assert p.locator('dialog.resolution .soundToggle').get_attribute('aria-pressed')!=was_sound
    if turn==2 and p.locator('dialog.resolution.scoring').count():
     p.keyboard.press('Space')
     assert p.locator('dialog.resolution.scoring').count()==0

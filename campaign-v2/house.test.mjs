@@ -51,3 +51,46 @@ test('scenario changes are independent of seed and keep the same 150 seats',()=>
  assert.equal(preset('tight').government,undefined)
  assert.equal(preset('backlash').government,'COA')
 })
+import {detectMilestones,nationalReport} from './milestones.ts'
+test('national campaign report reconciles seat changes, national TPP and all eight milestone types',()=>{
+ const low=run(-1,{...neutral(),national:-1.2})
+ const high=run(1,{...neutral(),national:1.8})
+ assert.ok(high.tpp>low.tpp&&low.tpp>40&&high.tpp<60)
+ const rep=nationalReport(low,high,321,14)
+ assert.equal(rep.labor.delta+rep.coalition.delta+rep.crossbench.delta,0)
+ assert.ok(rep.tppDelta>0)
+ assert.ok(rep.flips.length>0)
+ assert.equal(rep.flips[0].name,'Dickson')
+ assert.equal(rep.flips[0].isHome,true)
+ assert.equal(rep.projection,'LABOR MAJORITY PROJECTED ('+high.tally.ALP+' SEATS)')
+
+ const baseAssessment={
+  power:80,pressure:35,riskCost:46,early:false,
+  local:{reach:5,odds:0,note:'Candidate'},reaction:'',trait:{reach:6,odds:0,discount:0,note:'Leader'},
+  pair:{name:'Taking the fight to them',boost:12,discount:0},odds:80,covered:true,matched:true,repeat:false,cost:8,next:10
+ }
+ const winEntry={
+  cards:[
+   {id:'rival',name:'Strathpine',cost:4,next:0,text:'',tag:'contest',reach:18},
+   {id:'policy',name:'Policy launch',cost:5,next:0,text:'',tag:'media',reach:23},
+   {id:'volunteers',name:'Volunteers',cost:2,next:0,text:'',tag:'local',reach:10}
+  ],
+  assessment:baseAssessment,
+  success:true,delta:24,start:-100,finish:100,stamina:10,date:'19 Apr',commitment:''
+ }
+ const debateSeed=Array.from({length:50},(_,k)=>k+1).find(s=>nationalTrail(s,14).reports[13].points>0)
+ const gained=detectMilestones(winEntry,low,high,debateSeed,14).map(m=>m.id)
+ for(const id of ['local_lead_gained','majority_gained','debate_won','policy_breakthrough','rare_combo']){
+  assert.ok(gained.includes(id),'expected milestone '+id)
+ }
+ const lossEntry={
+  ...winEntry,
+  assessment:{...baseAssessment,pair:{name:'',boost:0,discount:0}},
+  success:false,delta:-34,start:100,finish:-100
+ }
+ const lost=detectMilestones(lossEntry,high,low,1,4).map(m=>m.id)
+ for(const id of ['local_lead_lost','majority_lost','campaign_scandal']){
+  assert.ok(lost.includes(id),'expected milestone '+id)
+ }
+})
+

@@ -1,17 +1,45 @@
 // The simulator stores primary votes by column and preference rounds by contender.
 type Division={n:string,st:string,rg:string,b:number[],lead:number,k:number,lc:number,fv:number}
-export type Prepared={seats:Division[],groups:{ab:string,n:string}[],colG:number[],coaON:number}
+export type Prepared={
+ seats:Division[],groups:{ab:string,n:string}[],colG:number[],coaON:number,
+ MC?:number[][],colRow?:Record<number,number[][]>,MMR?:number[][],colT?:number[]
+}
 export type Round={ex:number,t:number[]}
 export type Count={t:number[],lo:number,hi:number,share:number,mm:number}
 export type Swing={national:number,states:Record<string,number>,regions:Record<string,number>}
 export const neutral=():Swing=>({national:0,states:{},regions:{}})
 export type Counter=(p:number[],lead:number,k:number,d:unknown,flow:unknown,split:boolean,lc:number,trace?:Round[])=>Count
 
+function seatLaborTpp(p:number[],c:Count,k:number,data:Prepared):number{
+ if((c.lo===0&&c.hi===1)||(c.lo===1&&c.hi===0)){
+  const sum=c.t[0]+c.t[1]
+  if(sum>0)return 100*c.t[0]/sum
+ }
+ const {MC,MMR,colT}=data
+ if(MC&&MMR&&colT){
+  const natIdx=data.groups.findIndex(g=>g.ab==='NAT')
+  let alp=0,tot=0
+  p.forEach((v,j)=>{
+   if(!v)return
+   tot+=v
+   const g=data.colG[j]
+   if(g===0){alp+=v;return}
+   if(g===1||g===natIdx)return
+   const row=j<5?MC[[0,1,1,2,3][j]]:(data.colRow?.[j]?.[k]??MMR[k*5+colT[j]])
+   const a=row?.[0]??0,b=row?.[1]??0
+   alp+=v*(a+b>0?a/(a+b):.5)
+  })
+  return tot>0?100*alp/tot:50
+ }
+ const coa=p[1]+p[2]
+ return p[0]+Math.max(0,100-p[0]-coa)*.5
+}
+
 export function house(data:Prepared,count:Counter,home:string,localPoints:number,swing=neutral(),scenario:Scenario='tight'){
  const tally:Record<string,number>={}
  const names:Record<string,string>={}
  const votes:Record<string,number>={}
- let formal=0
+ let formal=0,tppWeighted=0
  const flow={coaON:data.coaON,dCoa:0,dLG:0}
  const rows=data.seats.map(s=>{
   // Fictional tight 2028 contest, with a smaller adverse swing in Dickson.
@@ -35,6 +63,7 @@ export function house(data:Prepared,count:Counter,home:string,localPoints:number
   tally[winner]=(tally[winner]??0)+1
   const primary:Record<string,number>={}
   formal+=s.fv
+  tppWeighted+=seatLaborTpp(p,c,s.k,data)*s.fv
   p.forEach((v,i)=>{
    if(!v)return
    const party=data.groups[data.colG[i]]
@@ -47,9 +76,10 @@ export function house(data:Prepared,count:Counter,home:string,localPoints:number
  const local=rows.find(s=>s.name===home)
  if(!local)throw Error('Missing home electorate')
  for(const key in votes)votes[key]/=formal
+ const tpp=formal>0?tppWeighted/formal:50
  const majority=Math.floor(rows.length/2)+1
  const government=Object.keys(tally).find(id=>tally[id]>=majority)
- return {rows,local,tally,names,votes,majority,government}
+ return {rows,local,tally,names,votes,tpp,majority,government}
 }
 export type House=ReturnType<typeof house>
 
