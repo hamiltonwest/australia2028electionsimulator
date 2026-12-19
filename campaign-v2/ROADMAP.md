@@ -2,7 +2,7 @@
 
 [Interface overhaul design brief](UI-OVERHAUL.md) · proposed layout, interaction, motion and testing plan.
 
-[Card effects proposal](CARD-EFFECTS.md) · Campaign Unity and Candidate Support locally, Party Unity and Public Confidence nationally. Unity sets the Crew draw. Design only.
+[Card effects proposal](CARD-EFFECTS.md) · Campaign Unity and Candidate Support locally, Party Unity and Public Confidence nationally. Both tracks use 1–100%. Unity sets the Crew draw. Design only.
 
 [Political Power and Decisions](DECISIONS.md) · economy, map drawer, local and national options, and rollout. Design only.
 

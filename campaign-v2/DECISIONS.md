@@ -9,7 +9,7 @@ Design proposal for the 20-turn campaign. Read alongside [card effects](CARD-EFF
 The [classic engine](../assets/js/campaign-engine.js) uses `ppGain`, `decisionsFor` and `enact` for income, eligibility and spending. It checks party, leader discounts, government status, cooldowns and uses. Repeated effects decay to 60% of their previous strength. Start with the [original catalogue](../assets/js/campaign-data.js) and translate each effect individually. Keep visible cooldowns and limits. Omit hidden diminishing returns for discrete effects like replacing one card.
 
 - Both roles open turn 1 with **40 PP**, capped at 100. Pay once at the start of turns 2–20. Candidates earn 10 per turn. Leaders earn 8 plus half their classic PP rating rounded up, capped at 12 total before Unity. Default to 10 for unrated leaders. Show the active trading card's contribution. Only the serving leader earns that modifier.
-- Add 1 income at opening Unity 5–6. Low Unity already reduces Crew choices. Leave base income intact. Show the next payment and any overflow. Unused PP has no election-night value.
+- Add 1 income at opening Unity 75–100%. Low Unity already reduces Crew choices. Leave base income intact. Show the next payment and any overflow. Unused PP has no election-night value.
 - Replace the local redraw reserve with this balance. Convert four starting power to 40 PP, one redraw to 10 PP and a two-power press reward to 20 PP. Audit other active sources before enabling income. Keep the once-per-turn redraw separate from the decision slot. It spends immediately because it reveals cards. Keep national campaign funds for paid operations and stamina for playing cards.
 - With neutral traits and no bonuses the budget is 230 PP before overflow. Redrawing on all 20 turns leaves just 30 PP. Saving usually buys a major decision every three or four turns. Check whether this creates a real choice in playtests.
 
@@ -26,22 +26,22 @@ Use the Hearts of Iron IV pattern of a persistent resource counter and a map-sid
 
 ## Opening catalogue
 
-A gap of four means using an option on turn 5 makes it available again on turn 9. Limits apply per campaign. All Unity changes affect the following deal. No action buys votes outright.
+All Unity, Candidate Support and Public Confidence values range from 1% to 100%. Track costs and rewards are additive percentage points. A gap of four means using an option on turn 5 makes it available again on turn 9. Limits apply per campaign. All Unity changes affect the following deal. No action buys votes outright.
 
 | Role and decision | Cost and availability | Effect and sacrifice | Gap / uses |
 | --- | --- | --- | --- |
-| Both · Team meeting | 0 PP, Unity 0–1, through turn 19 | Restore 1 Unity. Give up positive crew effects and combos while paying normal card costs. | 1 / unlimited |
-| Candidate · Branch mediation | 25 PP, Unity 0–2, through turn 19 | Restore 2 Unity and keep Crew active. Lose 1 Candidate Support for cancelling public engagements. | 4 / 2 |
-| Candidate · Borrow organisers | 20 PP, select an unvisited booth, through turn 19 | Guarantee that booth in a fresh non-rival Venue slot tomorrow. Lose 1 Unity for moving volunteers. | 3 / 3 |
+| Both · Team meeting | 0 PP, Unity 1–30%, through turn 19 | Restore 15 Unity points. Give up positive crew effects and combos while paying normal card costs. | 1 / unlimited |
+| Candidate · Branch mediation | 25 PP, Unity 1–40%, through turn 19 | Restore 20 Unity points and keep Crew active. Lose 10 Candidate Support points for cancelling public engagements. | 4 / 2 |
+| Candidate · Borrow organisers | 20 PP, select an unvisited booth, through turn 19 | Guarantee that booth in a fresh non-rival Venue slot tomorrow. Lose 10 Unity points for moving volunteers. | 3 / 3 |
 | Candidate · Call local radio | 15 PP, rival pressure active, media diary selected | Clear one pressure on success. Add 8 percentage points of backfire risk. Pay even on failure. | 3 / 3 |
-| Leader · Backbench Peace Summit | 35 PP, Party Unity 0–2, through turn 19 | Restore 2 Party Unity. Concessions cost 1 Public Confidence. | 4 / 3 |
+| Leader · Backbench Peace Summit | 35 PP, Party Unity 1–40%, through turn 19 | Restore 20 Party Unity points. Concessions cost 10 Public Confidence points. | 4 / 3 |
 | Leader · Outer-Suburbs Digital Blitz | 30 PP and 1 fund, outer-metro visit | Extend half the visit's signed persuasion effect to one other chosen outer-metro seat in that state. A backfire spreads too. | 3 / 3 |
-| Opposition leader · Costed Alternative Budget | 35 PP, economic policy launch, before a scheduled economic question | Unlock a prepared answer for that question. Lose 1 Party Unity over spending cuts. | 6 / 1 |
-| PM · Bring forward the review | 30 PP, an outstanding state hearing promise | Extend its deadline by one turn within the campaign. Lose 1 Public Confidence for the delay. | 5 / 1 |
+| Opposition leader · Costed Alternative Budget | 35 PP, economic policy launch, before a scheduled economic question | Unlock a prepared answer for that question. Lose 10 Party Unity points over spending cuts. | 6 / 1 |
+| PM · Bring forward the review | 30 PP, an outstanding state hearing promise | Extend its deadline by one turn within the campaign. Lose 10 Public Confidence points for the delay. | 5 / 1 |
 
-Use the same slot for high-track actions in the [card plan](CARD-EFFECTS.md). Charge only the displayed two track points. Team meeting stays available every low turn, even with zero PP and a held-only Crew. No double payment. Hide options without a valid target or remaining benefit. Require enough points for explicit sacrifices. Protect carried cards, promised hearings and rival venues.
+Use the same slot for high-track actions in the [card plan](CARD-EFFECTS.md). Charge only the displayed 20 percentage points from the relevant track. Team meeting stays available every low turn, even with zero PP and a held-only Crew. No double payment. Hide options without a valid target or remaining benefit. An explicit sacrifice must leave at least 1% on its track. Protect carried cards, promised hearings and rival venues.
 
-**Example** · A candidate opens turn 8 with 30 PP, Unity 1, Candidate Support 4 and two Crew choices. Mediation reserves 25 PP, leaving 5 available, so redraw is unavailable. With no other effects, turn 9 opens at 15 PP, Unity 3, Candidate Support 3 and three Crew choices. Team meeting would also restore the third slot, preserve Candidate Support and leave 40 PP, at the cost of today's crew benefits. The quality of that crew determines which choice is attractive.
+**Example** · A candidate opens turn 8 with 30 PP, Unity 25%, Candidate Support 65% and two Crew choices. Mediation reserves 25 PP, leaving 5 available, so redraw is unavailable. With no other effects, turn 9 opens at 15 PP, Unity 45%, Candidate Support 55% and three Crew choices. Team meeting would raise Unity to 40%, restore the third slot, preserve Candidate Support and leave 40 PP, at the cost of today's crew benefits. The quality of that crew determines which choice is attractive.
 
 ## Delivery and checks
 
