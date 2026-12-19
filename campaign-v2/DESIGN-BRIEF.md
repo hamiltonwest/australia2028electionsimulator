@@ -199,6 +199,18 @@ At 320 px keep the portrait, score, three resources and Decisions. The date move
 
 **Build order.** T1 as one shared component for both roles, T2 panels, then T3. Keep it behind the beta switch and leave the standard game unchanged until the checks pass. Build T1 before the Phase E questions, which add another item competing for the top of the screen.
 
+### Visual directions · To choose
+
+Three looks are drafted on the T1 layout, each as a desktop board, a phone board and a sheet of card states and rarity. The layout, words and sizes match, so the choice is about style alone.
+
+| Direction | Idea | Best at | Watch for |
+| --- | --- | --- | --- |
+| A. Ballot paper | Ballot green, black rules and numbered boxes. Stamina sits in a ballot box. | Clearest numbers and strongest contrast | Can feel plain without good card art |
+| B. Tally room | Dark election-night board with flip-style numerals. Played cards turn white. | Atmosphere, and it carries into election night | Dark maps need the party labels. Less comfortable in sunlight. |
+| C. Road trip | Brown Australian tourist signs, route shields and yellow warnings | Most character, and it suits travel between seats | Double outlines use a little card space |
+
+**Rules for all three.** Red and blue mean parties and appear only on the map, portrait border and party names. This replaces the green, red and blue row colours with icons and labels. Every state has a word as well as a colour. Rarity uses a shape, a word, a border and a larger crowd in the picture, and stays quieter than selection. Text contrast is at least 4.5 to 1. No textures sit behind numbers.
+
 ## 3. Balance evidence at Phase D
 
 Opening forecasts come from the empty campaign in `leadership.ts` and `house.ts`. These are fictional scenario baselines. Other seats include all parties and independents outside the two major blocs.

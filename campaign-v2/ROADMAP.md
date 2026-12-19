@@ -103,6 +103,7 @@ Full plan and wireframe in [design brief section 2B](DESIGN-BRIEF.md#2b-proposed
 
 | Order | Deliverable | Ready when |
 | --- | --- | --- |
+| T0 · Choose a look | Three visual directions on the same layout. See section 2B. | One is chosen, or parts are combined, before T1 styling begins. |
 | T1 · One bar | Portrait, score, resources, Decisions and turn in fixed positions for both roles. One Today line for the issue, rival and top alert. | The map starts by 150 px at 1280 × 720 and by 200 px on a 375 px phone. Every item from the old strips has one home. |
 | T2 · Panels | Portrait opens Your campaign. Each number opens a four-line explanation. Menu holds rules, sound and leaving. | New players find what Support does, their liability and how to leave, each in one attempt. |
 | T3 · Live changes | Show plan changes in the bar and one prioritised alert. | Previews match the dispatch. Four of five new players say who they are, whether they are winning and what needs attention in five seconds. |
