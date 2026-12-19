@@ -8,3 +8,10 @@
 .resourceInfo h3{font-size:15px;margin:20px 0 4px}
 .resourceInfo p{font-size:12px}
 @media(max-width:400px){.resourceRail span{padding:0 6px}}
+.effectPreview{font-weight:700;border-left:3px solid currentColor;padding-left:7px}
+.effectReport{background:#eef5ef;color:#17413c;padding:8px 12px;border-left:3px solid #40816d;margin:6px 0;text-align:left;line-height:1.35;font-size:13px}
+.effectReport div{font-size:12px}
+@media(prefers-reduced-motion:no-preference){
+ .effectReport.showChange{animation:showChange .18s ease-out}
+ @keyframes showChange{from{opacity:0;transform:translateY(4px)}}
+}

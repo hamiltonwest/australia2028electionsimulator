@@ -10,8 +10,8 @@ with sync_playwright() as w:
    trial='--effects' in sys.argv
    page.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/'+('?effects=1' if trial else ''))
    page.evaluate("""trial => {
-    localStorage.setItem((trial?'effects1_':'')+'campaign_national_1_ALP_tight',JSON.stringify({experiment:trial||undefined,party:'ALP',scenario:'tight',seed:0,orders:[]}))
-    localStorage.setItem((trial?'effects1_':'')+'campaign_v2_7_tight_Dickson_ali_france_anthony_albanese',JSON.stringify({experiment:trial||undefined,version:3,revision:1,leader:'anthony_albanese',nominee:'ali_france',orders:[],seed:0,redraw:false}))
+    localStorage.setItem((trial?'effects1_':'')+'campaign_national_1_ALP_tight',JSON.stringify({experiment:trial||undefined,party:'ALP',scenario:'tight',seed:trial?6:0,orders:[]}))
+    localStorage.setItem((trial?'effects1_':'')+'campaign_v2_7_tight_Dickson_ali_france_anthony_albanese',JSON.stringify({experiment:trial||undefined,version:3,revision:1,leader:'anthony_albanese',nominee:'ali_france',orders:[],seed:trial?6:0,redraw:false}))
    }""",trial)
 
    for selector in (['.nationalStart','[data-role=ALP] button'] if mode=='national' else ['.team .commit','[data-nominee]','[data-leader]']):
@@ -37,5 +37,20 @@ with sync_playwright() as w:
    assert info['overflow']<=0
    if width>=1280 and '--baseline' not in sys.argv:
     assert info['visible']==9 and info['end']<=height and info['top']<height/2
+   if trial:
+    page.evaluate("""() => {
+     for(const row of document.querySelectorAll('.suit')){
+      const cards=[...row.querySelectorAll('[data-card]')]
+      const cheapest=cards.sort((a,b)=>Number(a.querySelector('.coin').textContent)-Number(b.querySelector('.coin').textContent))[0]
+      ;(row.querySelector('[data-card=rally]')||cheapest).click()
+     }
+    }""")
+    assert 'Unity 50% → 40%' in page.locator('.effectPreview').inner_text()
+    page.locator('.resolve > button').first.evaluate('e=>e.click()')
+    report=page.locator('dialog[open] .effectReport')
+    assert 'Unity 50% → 40%' in report.inner_text()
+    assert 'Marathon rally' in report.inner_text()
+    assert '40%' in page.locator('.resourceRail').inner_text()
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
    page.close()
  b.close()

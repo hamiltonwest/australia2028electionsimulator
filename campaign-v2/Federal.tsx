@@ -1,3 +1,4 @@
+import {Summary} from './EffectSummary'
 import {Resources,trial,trialPrefix} from './Resources'
 import {SwingMap} from './SwingMap'
 import {usePlayback} from './Playback'
@@ -74,7 +75,7 @@ export function Federal({back}:{back:()=>void}){
 
 function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:boolean,save:Leadership,record:(s:Leadership)=>void,warning:string,back:()=>void}){
  const {party,orders,scenario}=save
- const {tracks,pp,result,reports,rival,issue,desk,polls,tour,trips}=useMemo(()=>leadership(save,d,window.ENGINE.count),[save])
+ const {tracks,pp,effects,result,reports,rival,issue,desk,polls,tour,trips}=useMemo(()=>leadership(save,d,window.ENGINE.count),[save])
  const r=roles[party],turn=orders.length+1
  const ranked=useMemo(()=>[...result.rows].sort((a,b)=>a.margin-b.margin),[result])
  const [seat,target]=useState(()=>ranked.find(x=>x.winner===party||x.runner===party)!.name)
@@ -118,13 +119,13 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
  {warning&&<p role="alert">{warning}</p>}
  <HouseBoard result={result} reports={reports} done={!rival}/>
  {rival&&<BoardViews key={turn}/>}
- {shown>0&&<Bulletin resumed={resumed} party={party} turn={shown} polls={polls} reports={reports} trips={trips} archived={!save.review}
+ {shown>0&&<Bulletin effects={effects} resumed={resumed} party={party} turn={shown} polls={polls} reports={reports} trips={trips} archived={!save.review}
   close={()=>save.review?record({...save,review:false}):review(0)}/>}
  {rival&&tour?<div className="commandGrid">
  <div className="brief">
  <div className="agenda"><b>{issue.title} · {issue.focus||'Nationwide'}</b>
  <span>Rival · {rival.mode} in {rival.seat}</span></div>
- <TourHand deal={deal} key={turn} tour={tour} poll={result} desk={desk} turn={turn} party={party} route={route} venue={venue} select={choose} heldStop={heldStop} holdStop={n=>{remember(undefined);holdStop(n)}}
+ <TourHand tracks={pp?tracks:undefined} previous={trips.at(-1)?.cards??[]} deal={deal} key={turn} tour={tour} poll={result} desk={desk} turn={turn} party={party} route={route} venue={venue} select={choose} heldStop={heldStop} holdStop={n=>{remember(undefined);holdStop(n)}}
   commit={order=>{remember(undefined);holdStop(-1);chooseVenue(undefined);redirect(undefined);record({...save,orders:[...orders,order],review:true})}}/>
  </div>
  <div className="strategy">
@@ -161,8 +162,8 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
  </div>
 }
 
-type History=Pick<ReturnType<typeof leadership>,'reports'|'polls'|'trips'>
-function Bulletin({resumed,party,turn,polls,reports,trips,archived,close}:History&{resumed:boolean,party:Party,turn:number,archived:boolean,close:()=>void}){
+type History=Pick<ReturnType<typeof leadership>,'effects'|'reports'|'polls'|'trips'>
+function Bulletin({effects,resumed,party,turn,polls,reports,trips,archived,close}:History&{resumed:boolean,party:Party,turn:number,archived:boolean,close:()=>void}){
  const ref=useRef<HTMLDialogElement>(null)
  useEffect(()=>{ref.current?.showModal();ref.current?.querySelector<HTMLButtonElement>('.commit')?.focus({preventScroll:true})},[])
  const before=polls[turn-1],after=polls[turn],report=reports[turn-1]
@@ -227,6 +228,7 @@ function Bulletin({resumed,party,turn,polls,reports,trips,archived,close}:Histor
  <img src={'../'+portraits[party].art.src} alt=""/><div><b>{roles[party].name}</b>{player.traits.map(t=><div key={t}>{t}</div>)}</div></div>}
  <div className={'riskLine '+(step<6?'waiting':player.backfire?'failed':'passed')}>
  {player.backfire?'Backfire':'Visit successful'} · {player.risk}% risk · {pts(player.effect)} {roles[party].party} primary in {player.seat}</div>
+ {step>=6&&<Summary report={effects[turn-1]} animate={!!factor}/>}
  <SwingMap before={before} after={after} flips={flips} party={party} focus={player.seat} revealed={step>=7}/>
  <p>National pitch · Labor {report.labor.pitch.toFixed(2)} / Coalition {report.coalition.pitch.toFixed(2)}</p>
  <FederalStops report={report} home={after.local.name}/>

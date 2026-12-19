@@ -1,3 +1,6 @@
+import type {Attributes} from './attributes'
+import type {Card} from './hand'
+import {Preview} from './EffectSummary'
 import {useHandMotion} from './motion'
 import {Compare} from './Compare'
 import {compare} from './compare'
@@ -10,8 +13,8 @@ import {funds,terms,type Order} from './leadership'
 import {pts} from './trail'
 import {playCue,soundPref} from './sound'
 
-type Props={deal:boolean,heldStop:number,holdStop:(n:number)=>void,tour:Tour,poll:House,desk:Desk,party:Party,turn:number,route?:string,venue?:string,select:(seat:string)=>void,commit:(order:Order)=>void}
-export function TourHand({deal,heldStop,holdStop,tour,poll,desk,party,turn,route,venue,select,commit}:Props){
+type Props={tracks?:Attributes,previous:Card[],deal:boolean,heldStop:number,holdStop:(n:number)=>void,tour:Tour,poll:House,desk:Desk,party:Party,turn:number,route?:string,venue?:string,select:(seat:string)=>void,commit:(order:Order)=>void}
+export function TourHand({tracks,previous,deal,heldStop,holdStop,tour,poll,desk,party,turn,route,venue,select,commit}:Props){
  const hand=routeHand(tour,poll,route)
  const [picks,pick]=useState([-1,-1,-1])
  const [otherPins,pin]=useState([-1,-1,-1])
@@ -75,6 +78,7 @@ export function TourHand({deal,heldStop,holdStop,tour,poll,desk,party,turn,route
  {trip&&chosen?<><b>{chosen.mode} · {trip.reach} reach {trip.pair.name&&' · '+trip.pair.name+' +'+trip.pair.boost}</b>
  <div>Pitch {trip.pitch>=0?'+':''}{trip.pitch.toFixed(2)} · {chosen.cost} funds · {pts(chosen.gain)} pts or {chosen.risk}% risk of {pts(-chosen.loss)}</div>
  <div>{trip.travel?'Travel costs 1':'Free travel'}{chosen.repeat?' · Repeat visit, half gain':''}</div></>:'Choose a venue, diary and crew'}
+ {tracks&&trip&&!over&&<Preview tracks={tracks} cards={trip.cards} previous={previous} risk/>}
  {over&&<b>Over by {spent-tour.stamina} stamina{swaps?.fix&&' · Try '+swaps.fix.name+' for '+swaps.fix.from}</b>}
  {!last&&<div className="pinCount">{held} kept · {9-held} fresh · {trip?.next??'—'} stamina next turn</div>}
  </div>

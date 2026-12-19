@@ -1,3 +1,4 @@
+import {Preview,Summary} from './EffectSummary'
 import {Resources,trial} from './Resources'
 import {redrawPrice} from './politicalPower'
 import {Compare} from './Compare'
@@ -141,7 +142,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const alp=local?local.trace.at(-1)!.t[0]:classic!.t[0]
  const won=local?local.winner==='ALP':alp>classic!.t[1]
  const pair=local&&result?[local.winner,local.runner].map((id,k)=>result.names[id]+' '+(50+(k?-1:1)*local.margin).toFixed(2)+'%').join(' · '):'Labor '+alp.toFixed(2)+'% · Coalition '+classic!.t[1].toFixed(2)+'%'
- const earned=done&&won&&nominee===homes[seat]
+ const earned=!trial&&done&&won&&nominee===homes[seat]
  useEffect(()=>{
   if(earned&&nominee)try{recordSeat(localStorage,seat,nominee,true)}catch{failUnlock(true)}
  },[earned,seat,nominee])
@@ -230,12 +231,14 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  {pinned?'Keeping':'Keep'}</button>)}
  </div>})}</div>)}
  <div className={'resolve'+(over?' over':'')} aria-live="polite">
- <div>{leader&&!last&&<div className="pinCount">{held} kept · {9-held} new next turn</div>}<b>{summary}{swaps?.fix&&' · Try '+swaps.fix.name+' for '+swaps.fix.from}</b><div>{a&&!over?((a.odds<100?a.odds+'% for '+pts(a.swing(true))+' / risk '+pts(a.swing(false)):pts(a.swing(true)))+' pts before events'): 'Unused stamina expires each turn.'}</div></div>
+ <div>{leader&&!last&&<div className="pinCount">{held} kept · {9-held} new next turn</div>}<b>{summary}{swaps?.fix&&' · Try '+swaps.fix.name+' for '+swaps.fix.from}</b><div>{a&&!over?((a.odds<100?a.odds+'% for '+pts(a.swing(true))+' / risk '+pts(a.swing(false)):pts(a.swing(true)))+' pts before events'): 'Unused stamina expires each turn.'}</div>
+ {pp&&a&&all&&!over&&<Preview tracks={g.tracks} cards={all} previous={previous} risk={a.odds<100}/>}</div>
  <button disabled={!all||over} onClick={()=>{if(all&&!over)reset({...commit(save,all,held?keep:undefined),review:leader?'turn':undefined})}}>{last?'Count votes':'End turn'} →</button>
  {swaps&&<Compare data={swaps} apply={choose}/>}
  </div></>}
  {done&&<div className="outcome"><small>{seat} · 29 April 2028</small><h1>{won?'Seat retained':'Seat lost'}</h1>
  <h2>{pair}</h2>
+ {trial&&done&&<p>Playtest results do not grant collection unlocks.</p>}
  {earned&&<p role="status">{unlockFailed?'Could not save this unlock.':nominees[nominee].name+' is now available as a candidate in every seat.'}</p>}
  <h3>First preferences</h3>{local&&result?Object.entries(local.primary).sort((a,b)=>b[1]-a[1]).map(([id,v])=><div key={id}>{result.names[id]} · {v.toFixed(2)}%</div>):trace[0].t.slice(0,5).map((n,j)=><div key={j}>{parties[j]} · {n.toFixed(2)}%</div>)}
  <h3>Preference count</h3>{trace.slice(1).filter(t=>trace[0].t[t.ex]>0).map(t=><p key={t.ex}>{local&&result?result.names[local.codes[t.ex]]:parties[t.ex]} excluded · Labor {t.t[0].toFixed(2)}%</p>)}
@@ -278,6 +281,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    </div>
    <div className="journalHeadline">{story.headline}</div>
    <div className="journalSummary">{entry.cards.map(c=>c.name).join(' · ')} · <b>{pts(net)} pts</b></div>
+   <Summary report={entry.effects}/>
    {journal.filter(j=>j.startsWith(dates[n]+' ·')).map(j=><div key={j} className="journalNote">{j}</div>)}
    <div className="journalActions">
     <button type="button" onClick={()=>setArchive({turn:n+1,kind:'turn'})}>Open dispatch</button>

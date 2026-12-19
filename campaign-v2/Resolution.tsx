@@ -1,3 +1,4 @@
+import {Summary} from './EffectSummary'
 import {SwingMap} from './SwingMap'
 import {FederalStops} from './FederalStops'
 import {type Nominee} from './nominees'
@@ -277,6 +278,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
   <b className={`runningReach ${shownReach>0?'pos':shownReach<0?'neg':''}`}>Reach {signed(shownReach)}</b>
  </div>
 
+ {pollStarted&&<Summary report={entry.effects} animate={!!factor}/>}
  <details className="scoreDetails">
  <summary>Scoring breakdown <b>{pts(total)} local primary pts</b></summary>
  <div className="breakdown">

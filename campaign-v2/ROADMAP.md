@@ -1,6 +1,6 @@
 # Campaign V2 roadmap
 
-**Next up · Phase A, UI-4.1b** — Show attribute changes before and after play. The current build includes campaign stages through 4.1 and the first board and dispatch overhaul through UI-4c.
+**Next up · Phase B, E2 and D2** — Expand local effects and add Team meeting before restricting Crew draws. Phase A is available via `?effects=1` in the campaign build. The current build includes campaign stages through 4.1 and the first board and dispatch overhaul through UI-4c.
 
 This page sets the delivery order and tracks progress. The [interface brief](UI-OVERHAUL.md), [card effects](CARD-EFFECTS.md) and [Political Power and Decisions](DECISIONS.md) describe the detailed rules and tests. E numbers identify card effects, D numbers identify decisions and UI numbers identify interface work. Each phase combines the pieces players need together.
 
@@ -8,8 +8,8 @@ This page sets the delivery order and tracks progress. The [interface brief](UI-
 
 | Phase | Checkpoints | Player outcome | Status |
 | --- | --- | --- | --- |
-| A | E1, D1, UI-4.1 | See what a plan costs and how it changes the campaign | In progress |
-| B | E2, D2, UI-4.2 | Manage a local team, recover lost Crew slots and keep promises | Planned |
+| A | E1, D1, UI-4.1 | See what a plan costs and how it changes the campaign | Implemented in playtest |
+| B | E2, D2, UI-4.2 | Manage a local team, recover lost Crew slots and keep promises | Next |
 | C | E3, D3, UI-4.3 | Run a national campaign against an AI with the same constraints | Planned |
 | D | E4, D4, UI-4.4 | Trade influence for opportunities and build around politician traits | Planned |
 | E | E5, D4 follow-up, UI-5, 4.2–4.3 | Face a national question each turn and a debate on turn four | Planned |
@@ -26,7 +26,7 @@ Keep each checkpoint small enough to test, commit and push independently. Update
 | 2 | E1b (implemented behind the experiment switch) | Resolve effects once from the opening state. Preview success and backfire, record the source of each change and replay saved orders. With the development switch off, identical seeds must produce the original draws and polls. |
 | 3 | D1 (implemented behind the experiment switch) | Replace the local redraw reserve with one Political Power ledger for each campaign. Start at 40 PP, cap at 100 and pay about 10 per turn from turn two. Account for leader modifiers, high Unity, 10 PP redraws, press rewards and reservations. Test undo and duplicate submissions. |
 | 4 | UI-4.1a (implemented in playtest) | Show both percentages and PP in the status bar. Explain thresholds, income and costs on tap or keyboard focus. Keep the map and hand usable on phones. |
-| 5 | UI-4.1b | Show conditional changes before play and animate actual changes in the dispatch. Match the journal after Skip, Replay, reduced motion and reload. |
+| 5 | UI-4.1b (implemented in playtest) | Show conditional changes before play and animate actual changes in the dispatch. Match the journal after Skip, Replay, reduced motion and reload. |
 
 ### B · Local campaign
 
