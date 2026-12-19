@@ -11,6 +11,8 @@ The 20-turn pilot lets a Labor candidate defend one of four seats while the full
 | **3.81** | **Sequential card scoring and ability animations** | **✅ Implemented** |
 | **3.82** | **Event consequences and illustrated headlines** | **✅ Implemented** |
 | **3.83** | **National seat changes, milestone presentations and sound** | **✅ Implemented** |
+| 3.84 | Pinned poll and House results, compact reports, mobile trait cards and venue map fixes | Implemented |
+| 3.85 | [Play three, keep up to three](CARD-PLAN.md) · optional holds, dealing and card interactions | Design proposal |
 | **3.9** | **Competing AI national campaigns** | **Next priority** |
 | 4.0 | Playable PM and Opposition Leader modes | Planned |
 | 4.1 | National campaign cards and travel | Planned |
