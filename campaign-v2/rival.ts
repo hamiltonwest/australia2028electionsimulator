@@ -1,3 +1,4 @@
+import {atRival} from './hand.ts'
 import {roll, type Run} from './trail.ts'
 import type {Pick3} from './hand.ts'
 
@@ -15,8 +16,8 @@ export function tactic(g:Run & {diaryTags?:string[]}){
  return {...tactics[index],index,counter}
 }
 export function impact(index:number,[v,d]:Pick3){
- if(index===2)return v.id==='rival'&&d.tag!=='rest'?9:-5
- if(index===3)return v.id==='rival'?-8:2
+ if(index===2)return atRival(v)&&d.tag!=='rest'?9:-5
+ if(index===3)return atRival(v)?-8:2
  if(d.tag==='rest')return 0
  return d.tag===(index===0?'media':'local')?-8:3
 }

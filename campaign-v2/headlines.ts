@@ -1,3 +1,4 @@
+import {atRival} from './hand.ts'
 import {nominees,type Nominee} from './nominees.ts'
 import {leaders,type Leader} from './calendar.ts'
 import type {TurnResult} from './cardRun.ts'
@@ -24,7 +25,7 @@ function pickScene(entry:TurnResult):{scene:DispatchScene,sceneLabel:string}{
  if(d.tag==='rest'||v.id==='hq'||v.id==='office'||d.id==='letters')return {scene:'hq',sceneLabel:'Campaign office'}
  if(v.id==='platform'||d.id==='commute')return {scene:'station',sceneLabel:'Commuter station'}
  if(d.tag==='media'||v.id==='tv'||v.id==='studio')return {scene:'studio',sceneLabel:'Broadcast desk'}
- if(v.id==='rival'||v.tag==='contest')return {scene:'contest',sceneLabel:'Contested stop'}
+ if(atRival(v)||v.tag==='contest')return {scene:'contest',sceneLabel:'Contested stop'}
  if(v.id==='hall'||d.id==='forum'||d.id==='listen'||d.id==='rally')return {scene:'hall',sceneLabel:'Community hall'}
  return {scene:'street',sceneLabel:'Local streetfront'}
 }

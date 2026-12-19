@@ -1,6 +1,6 @@
 import {shuffled} from './trail.ts'
 
-export type Card={id:string,name:string,cost:number,next:number,text:string,tag:string,reach:number}
+export type Card={carried?:boolean,contested?:boolean,id:string,name:string,cost:number,next:number,text:string,tag:string,reach:number}
 function card(id:string,name:string,cost:number,next:number,text:string,tag:string,reach:number):Card{
  return {id,name,cost,next,text,tag,reach}
 }
@@ -74,24 +74,67 @@ export const cost=(p:Pick3)=>p.reduce((n,c)=>n+c.cost,0)-combo(p).discount
 export function combinations([v,d,c]:Hand){
  return v.flatMap(a=>d.flatMap(b=>c.map(x=>[a,b,x] as Pick3)))
 }
-export function deal(seed:number,turn:number,locations:readonly string[],rival:string,stamina:number,previous:Card[]=[],due=false,redraw=0,length=10):Hand{
+export type Carry=({slot:number,card:Card}|null)[]
+export type Keep=({slot:number,id:string,name:string}|null)[]
+export const atRival=(c:Card)=>c.id==='rival'||!!c.contested
+export function holdBlock(c:Card,turn:number){
+ if(turn>=19)return 'Final turn'
+ if(c.carried)return 'Kept · use now'
+ if(atRival(c))return 'Rival moves'
+ if(turn===18&&c.next>0)return 'Recovery ends'
+ return ''
+}
+export function checkKeeps(hand:Hand,played:Pick3,keep:Keep|undefined,turn:number):Carry{
+ if(keep===undefined)return []
+ if(!Array.isArray(keep)||keep.length!==3)throw Error('Invalid keeps')
+ return keep.map((ref,k)=>{
+  if(ref===null)return null
+  const c=hand[k][ref?.slot]
+  if(!c||!Number.isInteger(ref.slot)||c.id!==ref.id||c.name!==ref.name||played[k].id===c.id||holdBlock(c,turn))throw Error('Invalid keep')
+  return {slot:ref.slot,card:c}
+ })
+}
+export function deal(seed:number,turn:number,locations:readonly string[],rival:string,stamina:number,previous:Card[]=[],due=false,redraw=0,length=10,carry:Carry=[],discountVolunteers=false):Hand{
  const extended=length===20
  const locationsPool=extended?venues.concat(extraVenues):venues
  const diaryPool=extended?diary.concat(extraDiary):diary
  const crewPool=extended?crews.concat(extraCrews):crews
  const final=turn===length-1
  const available=(c:Card)=>!(final&&c.next>0)&&!(c.next!==0&&previous.some(last=>last.id===c.id))
- const names=shuffled(seed,'sites'+turn+'-'+redraw,locations.filter(n=>n!==rival))
+ const names=shuffled(seed,'sites'+turn+'-'+redraw,locations.filter(n=>n!==rival&&n!==carry[0]?.card.name))
  const contest=card('rival',rival,4,0,'Rival here · disrupt or backfire','contest',18)
+ const held=carry.some(Boolean)
+ function drawHand(attempt:number):Hand{
+  function row(pool:Card[],k:number,tag:string){
+   const fixed=carry[k]
+   const options=pool.filter(c=>available(c)&&c.id!==fixed?.card.id)
+   const draw=attempt<32?shuffled(seed,[turn,redraw,tag,attempt].join('/'),options):options.sort((a,b)=>a.cost-b.cost)
+   const slots:Card[]=new Array(3)
+   if(k===0)slots[0]=contest
+   if(fixed){
+    // The rival always occupies pin 1. A collision retains the venue's native combo and price.
+    const clash=k===0&&fixed.card.name===rival
+    slots[clash?0:fixed.slot]={...fixed.card,carried:true,contested:clash}
+   }
+   let index=0
+   for(let j=0;j<3;j++)if(!slots[j]){
+    slots[j]=k===0?{...draw[index],name:names[index]}:draw[index]
+    index++
+   }
+   if(k===1&&due&&!slots.some(isForum)){
+    const replace=slots[2].carried?1:2
+    slots[replace]=attempt<32?diary[0]:diary.find(c=>c.id==='listen')!
+   }
+   return slots
+  }
+  return [row(locationsPool,0,'venue'),row(diaryPool,1,'diary'),row(crewPool,2,'crew')]
+ }
  for(let attempt=0;attempt<32;attempt++){
-  const draw=(pool:Card[],tag:string)=>shuffled(seed,[turn,redraw,tag,attempt].join('/'),pool.filter(available))
-  const sites=draw(locationsPool,'venue').slice(0,2).map((c,i)=>({...c,name:names[i]}))
-  const acts=draw(diaryPool,'diary').slice(0,3)
-  if(due&&!acts.some(isForum))acts[2]=diary[0]
-  const h:Hand=[[contest,...sites],acts,draw(crewPool,'crew').slice(0,3)]
-  const valid=combinations(h).filter(p=>cost(p)<=stamina)
+  const h=drawHand(attempt)
+  const valid=combinations(h).filter(p=>cost(p)-Number(held&&discountVolunteers&&p[2].id==='volunteers')<=stamina)
   if(valid.length>=3&&(!due||valid.some(p=>isForum(p[1]))))return h
  }
+ if(held)return drawHand(32)
  return [[contest,...venues.slice(0,2).map((c,i)=>({...c,name:names[i]}))],
   [diary[0],diary[3],diary[4]],crews.slice(0,3)]
 }

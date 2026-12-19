@@ -1,12 +1,12 @@
 import {adaptedTraits,style} from './vault.ts'
 import {localEffect,nominees,type Nominee} from './nominees.ts'
 import {tactic,impact} from './rival.ts'
-import {combo,cost,deal,isForum,nextStamina,type Pick3,type Card} from './hand.ts'
+import {atRival,checkKeeps,type Keep,type Carry,combo,cost,deal,isForum,nextStamina,type Pick3,type Card} from './hand.ts'
 import {initial,briefing,pts,roll,type Run} from './trail.ts'
 import {afterTurn,type Decision} from './events.ts'
 import {calendar,leaders,type Leader} from './calendar.ts'
 
-type Order={ids:string[],redraw:boolean,reply?:Decision}
+type Order={keep?:Keep,ids:string[],redraw:boolean,reply?:Decision}
 export type CardSave={version:3,review?:'turn'|'press',nominee?:Nominee,leader?:Leader,revision?:1,seed:number,orders:Order[],redraw:boolean}
 export function begin(seed:number,leader?:Leader,nominee?:Nominee):CardSave{return {version:3,nominee,leader,revision:1,seed,orders:[],redraw:false}}
 export function assess(g:Run&{nominee?:Nominee,revision?:1,leader?:Leader},cards:Pick3,previous:Card[]){
@@ -16,7 +16,7 @@ export function assess(g:Run&{nominee?:Nominee,revision?:1,leader?:Leader},cards
  const repeat=d.id===previous[1]?.id
  const covered=v.name===target&&d.tag!=='rest'
  const pair=combo(cards)
- const risk=(v.tag==='contest'?29:0)+(d.tag==='media'?21:0)
+ const risk=((atRival(v)||v.tag==='contest')?29:0)+(d.tag==='media'?21:0)
  const trait=leaderEffect(g.leader,cards,repeat)
  const local=localEffect(g.nominee,cards,repeat)
  const odds=risk?Math.min(95,100-risk+local.odds+trait.odds+(c.tag==='media'?15:0)):100
@@ -43,6 +43,7 @@ export function play(save:CardSave,sites:readonly string[]){
  if((save.revision!==undefined&&save.revision!==1)||save.version!==3||!Number.isInteger(seed)||seed<0||seed>4294967295||!Array.isArray(orders)||orders.length>dates.length||typeof save.redraw!=='boolean')throw Error('Invalid save')
  const g={...initial(seed),sites:save.leader?sites:undefined,diaryTags:[] as string[],nominee:save.nominee,leader:save.leader,revision:save.revision},journal:string[]=[]
  let promise='',pending:ReturnType<typeof afterTurn>['pending']
+ let carry:Carry=[]
  let previous:Card[]=[],stamina=10
  function hand(redraw:boolean){
   if(typeof redraw!=='boolean'||pending||g.orders.length>=dates.length)throw Error('Hand unavailable')
@@ -50,16 +51,19 @@ export function play(save:CardSave,sites:readonly string[]){
    if(g.power<1)throw Error('No political power')
    g.power--
   }
-  return deal(seed,g.orders.length,sites,briefing(g).target,stamina,previous,!!promise,Number(redraw),dates.length)
+  return deal(seed,g.orders.length,sites,briefing(g).target,stamina,previous,!!promise,Number(redraw),dates.length,carry,save.leader==='anthony_albanese')
  }
  for(const order of orders){
   if(!Array.isArray(order.ids)||order.ids.length!==3)throw Error('Invalid selection')
-  const cards=hand(order.redraw).map((row,i)=>{
+  const dealt=hand(order.redraw)
+  const cards=dealt.map((row,i)=>{
    const card=row.find(x=>x.id===order.ids[i])
    if(!card)throw Error('Card was not dealt')
    return card
   }) as Pick3
   const [v,d,c]=cards,i=g.orders.length
+  if(!save.leader&&order.keep!==undefined)throw Error('Invalid keep')
+  carry=checkKeeps(dealt,cards,order.keep,i)
   const a=assess(g,cards,previous)
   if(a.cost>stamina)throw Error('Over budget')
   const success=roll(seed,'card-risk',i)*100<a.odds
@@ -84,8 +88,8 @@ export function play(save:CardSave,sites:readonly string[]){
  const current=pending||orders.length===dates.length?null:hand(save.redraw)
  return {g,stamina,previous,journal,pending,promise,current,history}
 }
-export function commit(save:CardSave,cards:Pick3):CardSave{
- return {...save,orders:[...save.orders,{redraw:save.redraw,ids:cards.map(c=>c.id)}],redraw:false}
+export function commit(save:CardSave,cards:Pick3,keep?:Keep):CardSave{
+ return {...save,orders:[...save.orders,{...(keep?{keep}:{}),redraw:save.redraw,ids:cards.map(c=>c.id)}],redraw:false}
 }
 export function reply(save:CardSave,sites:readonly string[],option:number):CardSave{
  const {pending}=play(save,sites)
@@ -113,10 +117,10 @@ export function leaderEffect(leader:Leader|undefined,[v,d,c]:Pick3,repeat:boolea
   if(repeat)reach=-6
  }else if(leader==='jim_chalmers'){
   if(d.tag==='media')odds+=10
-  if(v.id==='rival')odds-=8
+  if(atRival(v))odds-=8
  }else if(leader==='tanya_plibersek'||style(leader)==='forum'){
   if(isForum(d))reach+=6
-  if(v.tag==='contest')reach-=5
+  if(atRival(v)||v.tag==='contest')reach-=5
  }
  if(style(leader)==='field')reach=d.tag==='local'?3:d.tag==='media'?-4:0
  if(style(leader)==='media')reach=d.tag==='media'?5:d.tag==='local'?-3:0
