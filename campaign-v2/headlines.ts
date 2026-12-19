@@ -336,7 +336,7 @@ export function pressConsequence(response:NonNullable<TurnResult['response']>,se
    stampTone:'pledge',
    summary:copy.pledgeSummary,
    deltas:[
-    {dir:'up',label:copy.topic+' (if delivered)',value:'+0.09 pts'},
+    {dir:'up',label:seat+' Labor primary if delivered',value:'+0.09 pts'},
     {dir:'note',label:`Immediate ${seat} polling`,value:'0.00 pts'},
     {dir:'down',label:'Exposure if broken next turn',value:'−0.28 pts'}
    ],
@@ -352,9 +352,7 @@ export function pressConsequence(response:NonNullable<TurnResult['response']>,se
    stampTone:won?'good':'bad',
    summary:won?copy.winSummary:copy.lossSummary,
    deltas:[
-    {dir:won?'up':'down',label:copy.topic},
-    {dir:won?'up':'down',label:`${seat} Labor primary`,value:pts(effect)+' pts'},
-    {dir:won?'up':'down',label:won?'Media momentum':'Opposition attack line'}
+    {dir:won?'up':'down',label:`${seat} Labor primary`,value:pts(effect)+' pts'}
    ]
   }
  }
@@ -366,8 +364,7 @@ export function pressConsequence(response:NonNullable<TurnResult['response']>,se
   summary:copy.briefSummary,
   deltas:[
    {dir:'up',label:'Political power (redraw reserve)',value:'+'+power},
-   {dir:'down',label:`${seat} Labor primary`,value:pts(effect)+' pts'},
-   {dir:'down',label:'Uncontested rival headline'}
+   {dir:'down',label:`${seat} Labor primary`,value:pts(effect)+' pts'}
   ]
  }
 }

@@ -138,11 +138,6 @@ export function abilityShowcases(entry:TurnResult,nominee?:Nominee,leader?:Leade
  return cards
 }
 
-function tacticReach(reaction:string):number{
- const match=reaction.match(/\s([+-]\d+)\sreach$/)
- return match?Number(match[1]):0
-}
-
 export function dispatchLines(entry:TurnResult,nominee?:Nominee,leader?:Leader):BreakdownLine[]{
  const {cards,assessment:a,success,delta}=entry
  const lines:BreakdownLine[]=[]
@@ -206,20 +201,12 @@ export function dispatchLines(entry:TurnResult,nominee?:Nominee,leader?:Leader):
    value:success?'Passed':'Backfire −'+a.riskCost+' reach'
   })
  }
- if(a.reaction){
-  const match=a.reaction.match(/^(.*)\s([+-]\d+)\sreach$/)
-  if(match){
-   const n=Number(match[2])
-   lines.push({
-    key:'tactic',
-    kind:n>0?'good':n<0?'bad':'info',
-    mark:n>0?'★':n<0?'✕':'•',
-    label:'Rival tactic · '+match[1],
-    value:signed(n)+' reach'
-   })
-  }else{
-   lines.push({key:'tactic',kind:'info',mark:'•',label:a.reaction,value:''})
-  }
+ if(a.tacticName){
+  const n=a.adjustment
+  lines.push({
+   key:'tactic',kind:n>0?'good':n<0?'bad':'info',mark:n>0?'★':n<0?'✕':'•',
+   label:'Rival tactic · '+a.tacticName,value:signed(n)+' reach'
+  })
  }
  lines.push({
   key:'rival',
@@ -303,9 +290,9 @@ export function buildScoringTimeline(entry:TurnResult,nominee?:Nominee,leader?:L
   if(!success)reach-=a.riskCost
   steps.push({phase:6,key:'risk',atMs:t,reach,caption:success?`Risk check passed (${a.odds}%)`:`Risk check backfired (−${a.riskCost})`})
  }
- if(a.reaction){
+ if(a.tacticName){
   t+=220
-  reach+=tacticReach(a.reaction)
+  reach+=a.adjustment
   steps.push({phase:7,key:'tactic',atMs:t,reach,caption:'Rival tactic revealed'})
  }
  t+=stepGap

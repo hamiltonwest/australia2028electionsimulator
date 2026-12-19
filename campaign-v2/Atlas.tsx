@@ -24,7 +24,8 @@ export default function Atlas({projection,final,seat,choose,focus,booth,onPin,st
  const [place,setPlace]=useState('')
  const home=()=>{map.current?.fitBounds(national,{animate:false});setOverview(true);setPlace('')}
  useEffect(()=>{
-  const m=map.current=L.map(el.current!,{preferCanvas:true,zoomSnap:.25,minZoom:2,maxZoom:16,attributionControl:false,zoomAnimation:false})
+  // SVG avoids a pending canvas redraw after the board unmounts.
+  const m=map.current=L.map(el.current!,{preferCanvas:false,zoomSnap:.25,minZoom:2,maxZoom:16,attributionControl:false,zoomAnimation:false})
   home()
   const observer=new ResizeObserver(()=>m.invalidateSize())
   observer.observe(el.current!)
@@ -46,7 +47,7 @@ export default function Atlas({projection,final,seat,choose,focus,booth,onPin,st
     }}).addTo(m)
     ready('')
   }).catch(()=>{if(!controller.signal.aborted)ready('Map unavailable. Use the electorate list.')})
-  return ()=>{controller.abort();observer.disconnect();m.remove();areas.current.clear()}
+  return ()=>{controller.abort();observer.disconnect();map.current=null;m.remove();areas.current.clear()}
  },[])
  useEffect(()=>{
    if(status)return
@@ -61,27 +62,36 @@ export default function Atlas({projection,final,seat,choose,focus,booth,onPin,st
    if(status)return
    const m=map.current!, a=areas.current.get(seat)!
    a.setStyle({color:'#172b37',weight:3,fillOpacity:.94}).bringToFront()
-   m.fitBounds(a.getBounds(),{padding:[20,20],maxZoom:13,animate:false})
+   // Sydney includes Lord Howe Island. Fit the dealt stops, even when one is offshore.
+   const points=results(seat).b
+   const tour=L.latLngBounds([])
+   for(const [lat,lon,,,kind,name] of points){
+    if(kind===1&&lat!=null&&lon!=null&&stops?.includes(name))tour.extend([lat,lon])
+   }
+   m.fitBounds(tour.isValid()?tour:a.getBounds(),{padding:[30,30],maxZoom:13,animate:false})
    setOverview(false)
    setPlace('')
-   const layer=L.layerGroup()
-   const points=results(seat).b
-   points.forEach(([lat,lon,votes,share,,name],index)=>{
+   const layer=L.layerGroup(),markers=L.layerGroup()
+   points.forEach(([lat,lon,votes,share,kind,name],index)=>{
      if(lat==null||lon==null||!votes)return
-     const number=stops?.indexOf(name)??-1
+     const number=kind===1?(stops?.indexOf(name)??-1):-1
      if(number>=0){
        const label=(number===0?'Rival · ':'Venue '+(number+1)+' · ')+name
        const icon=L.divIcon({className:'venuePin pin'+number,html:String(number+1),iconSize:[26,26]})
        L.marker([lat,lon],{icon,title:label,alt:label}).bindTooltip(label)
-        .on('click',()=>pin.current(index)).on('keydown',event=>{if(['Enter',' '].includes(event.originalEvent.key)){event.originalEvent.preventDefault();pin.current(index)}}).addTo(layer)
+        .on('click',()=>pin.current(index)).on('keydown',event=>{if(['Enter',' '].includes(event.originalEvent.key)){event.originalEvent.preventDefault();pin.current(index)}}).addTo(markers)
        return
      }
      L.circleMarker([lat,lon],{radius:stops?3:6,color:'#fff9e8',weight:2,fillColor:'#132e40',fillOpacity:1})
        .bindTooltip(name).on('click',()=>{pin.current(index);m.setView([lat,lon],Math.max(m.getZoom(),13));setPlace(name+' · '+votes.toLocaleString('en-AU')+' votes · '+(share/10).toFixed(1)+'% '+results(seat).f[0][1])}).addTo(layer)
    })
-   function zoom(){if(m.getZoom()>=8)layer.addTo(m);else layer.remove();setOverview(m.getZoom()<5)}
+   function zoom(){
+    if(m.getZoom()>=8)layer.addTo(m);else layer.remove()
+    if(m.getZoom()>=5)markers.addTo(m);else markers.remove()
+    setOverview(m.getZoom()<5)
+   }
    zoom();m.on('zoomend',zoom)
-   return ()=>{m.off('zoomend',zoom);layer.remove();a.setStyle({color:'#fff8e5',weight:.9,fillOpacity:.79})}
+   return ()=>{m.off('zoomend',zoom);if(map.current!==m)return;layer.remove();markers.remove();a.setStyle({color:'#fff8e5',weight:.9,fillOpacity:.79})}
  },[seat,status,focus,stopKey])
  useEffect(()=>{
    const row=results(seat).b[booth]

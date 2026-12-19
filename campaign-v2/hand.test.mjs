@@ -299,7 +299,8 @@ test('authored headlines, six illustrated scenes and event consequences cover co
      assert.ok(pc.headline.length>10&&pc.summary.length>25)
      assert.ok(!/['"]/.test(pc.headline+pc.summary+(pc.commitmentNote??'')))
      assert.equal(Boolean(pc.commitmentNote),opt===0)
-     assert.equal(pc.deltas.length,3)
+     assert.equal(pc.deltas.length,[3,1,2][opt])
+     assert.ok(pc.deltas.every(d=>d.value))
     }
     s=reply(s,sites,seed%3)
    }

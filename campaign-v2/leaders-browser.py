@@ -33,6 +33,8 @@ with sync_playwright() as w:
   for turn in range(20):
    p.locator('.bank').wait_for()
    if turn==0:
+    p.wait_for_function("document.querySelectorAll('.geo .leaflet-overlay-pane svg path').length>=150",timeout=15000)
+    p.wait_for_function("document.querySelectorAll('.venuePin').length===3")
     p.locator('.house > details > summary').click()
     assert p.locator('.seatList tbody tr').count()==150
     p.locator('.finder input').fill('Grayndler')
