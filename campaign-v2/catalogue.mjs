@@ -27,12 +27,12 @@ if(process.argv.includes('--list')){
 }
 console.error(index.size,'classic cards,',local.length,'local adaptations,',legacy.LO.length,'special replies retained in classic')
 
+// Load the Vault only after checking the local question deck.
+const {collection}=await import('./collection.mjs')
 const leaders=['anthony_albanese','jim_chalmers','tanya_plibersek']
 const roster=Object.fromEntries(leaders.map(id=>{
- const l=legacy.leaders.find(entry=>entry.id===id)
- const art=window.CARD_ART[l.name]
- assert.ok(art.src&&art.credit)
- return [id,{name:l.name,strength:l.plus[0],liability:l.minus[0],art}]
+ assert.equal(collection[id].party,'ALP')
+ return [id,collection[id]]
 }))
 const cardsJSON=JSON.stringify(roster,null,2)+'\n'
 if(process.argv.includes('--write'))writeFileSync('leaders.json',cardsJSON)

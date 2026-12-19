@@ -1,6 +1,10 @@
 {
   "anthony_albanese": {
     "name": "Anthony Albanese",
+    "party": "ALP",
+    "number": 20,
+    "total": 116,
+    "grade": "A",
     "strength": "Incumbency Machine",
     "liability": "Third-Term Fatigue",
     "art": {
@@ -11,6 +15,10 @@
   },
   "jim_chalmers": {
     "name": "Jim Chalmers",
+    "party": "ALP",
+    "number": 25,
+    "total": 116,
+    "grade": "B",
     "strength": "Treasury Communicator",
     "liability": "Coup Scar",
     "art": {
@@ -21,6 +29,10 @@
   },
   "tanya_plibersek": {
     "name": "Tanya Plibersek",
+    "party": "ALP",
+    "number": 27,
+    "total": 116,
+    "grade": "B",
     "strength": "Inner-City Firewall",
     "liability": "Resource-State Friction",
     "art": {
