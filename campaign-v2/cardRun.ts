@@ -211,3 +211,16 @@ export function planFlags(g:Parameters<typeof assess>[0],cards:Pick3|null,previo
  const a=assess(g,cards,previous)
  return {planned:true,fresh:!g.orders.some(o=>o.venue===cards[0].name),onBrief:a.matched,covered:a.covered,risky:a.odds<100,early,seat}
 }
+
+// Where the rival's bus is likely to go tomorrow, given today's plan. Right about two times in three.
+export function rivalForecast(g:Run&{leader?:Leader,sites?:Sites},cards:Pick3|null):string|undefined{
+ if(!g.leader||!g.sites||!cards||g.orders.length>=DAYS-1)return
+ const [v,d,c]=cards
+ const plan={venue:v.name,action:isForum(d)?0:d.tag==='media'?1:2,team:c.tag==='local'?0:1}
+ const today=briefing(g).target
+ const next=briefing({...g,orders:[...g.orders,plan],targets:[...g.targets,today]}).target
+ const i=g.orders.length
+ if(roll(g.seed,'bus-hint',i)<2/3)return next
+ const others=[...g.sites].filter(n=>n!==next&&n!==today&&!g.targets.slice(-1).includes(n))
+ return others.length?others[Math.floor(roll(g.seed,'bus-decoy',i)*others.length)]:next
+}

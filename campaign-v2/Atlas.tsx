@@ -3,6 +3,7 @@ import {trial} from './beta'
 import {partyNames,seatParty,tint as softTint} from './partyColours'
 const forecastColours:Record<string,string>={ALP:'#b03445',COA:'#245789',GRN:'#347852',IND:'#887043',Other:'#684e85'}
 import {useEffect,useMemo,useRef,useState} from 'react'
+import {animationPace} from './motion'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import {colours,results,seats} from './data'
@@ -15,13 +16,13 @@ const partyRoom=(r:Row)=>seatParty(r.winner,r,seats)
 /** Softer tints keep black labels, pins and boundaries readable on the beta desk. */
 const soft=(r:Row)=>softTint(partyRoom(r))
 const national=L.latLngBounds([[-44,112],[-10,154]])
-type Props={open?:boolean,onStop?:(j:number)=>void,smooth?:boolean,picked?:string,spread?:string,sites?:string[],origin?:string,selected?:string,prior?:House,targeting?:boolean,projection?:House,final?:boolean,stops?:string[],spots?:ReadonlyMap<string,[number,number]>,rival?:number,voting?:readonly string[],shared?:(name:string)=>string|undefined,seat:string,choose:(seat:string)=>void,focus:number,booth:number,onPin:(i:number)=>void}
+type Props={open?:boolean,onStop?:(j:number)=>void,smooth?:boolean,picked?:string,spread?:string,sites?:string[],origin?:string,selected?:string,prior?:House,targeting?:boolean,projection?:House,final?:boolean,stops?:string[],spots?:ReadonlyMap<string,[number,number]>,rival?:number,voting?:readonly string[],shared?:(name:string)=>string|undefined,seat:string,choose:(seat:string)=>void,focus:number,booth:number,onPin:(i:number)=>void,bus?:{from?:string,next?:string,turn:number}}
 // Leaflet drops any camera move asked for during a zoom. Finish the running zoom first so the latest request wins.
 const settleZoom=(m:L.Map)=>{
  const inner=m as unknown as {_animatingZoom?:boolean,_onZoomTransitionEnd?:()=>void}
  if(inner._animatingZoom)inner._onZoomTransitionEnd?.()
 }
-export default function Atlas({open=false,onStop,smooth=false,picked,spread,sites,origin,selected,prior,targeting,projection,final,seat,choose,focus,booth,onPin,stops,spots,rival=0,voting,shared}:Props){
+export default function Atlas({open=false,onStop,smooth=false,picked,spread,sites,origin,selected,prior,targeting,projection,final,seat,choose,focus,booth,onPin,stops,spots,rival=0,voting,shared,bus}:Props){
  const callback=useRef(choose)
  callback.current=choose
  const stopped=useRef(onStop)
@@ -44,6 +45,7 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
   return row?.[0]!=null&&row[1]!=null?[row[0],row[1]]:undefined
  }
  const el=useRef<HTMLDivElement>(null)
+ const driven=useRef('')
  const map=useRef<L.Map|null>(null)
  const areas=useRef(new Map<string,L.Polygon>())
  const moved=useRef(false),lastFocus=useRef(focus),refit=useRef<(animate?:boolean)=>void>(undefined)
@@ -258,6 +260,44 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
    zoom();m.on('zoomend',zoom)
    return ()=>{m.off('zoomend',zoom);if(map.current!==m)return;layer.remove();markers.remove();base.remove();a.setStyle({...line,fillOpacity:smooth?1:.79})}
  },[seat,status,focus,stopKey,voteKey,targeting,final])
+ // The rival's bus: it drives in from yesterday's stop as the day starts, and a faint trail points to where it is likely to go next.
+ const here=stops&&rival>=0?stops[rival]:undefined
+ useEffect(()=>{
+  const m=map.current
+  if(!m||!smooth||!spots||!bus||!here||final)return
+  const to=spot(here)
+  if(!to)return
+  const group=L.layerGroup().addTo(m)
+  const icon=(ghost:boolean)=>L.divIcon({className:'busPin'+(ghost?' ghost':''),iconSize:ghost?null as unknown as L.PointExpression:[30,30],iconAnchor:ghost?[14,14]:[-4,40],html:BUS+(ghost?'<b>Tomorrow?</b>':'')})
+  const label='Rival’s bus · '+here
+  const marker=L.marker(to,{icon:icon(false),keyboard:false,interactive:false,zIndexOffset:900,title:label,alt:label}).addTo(group)
+  let frame=0
+  const key=bus.turn+'|'+here,from=bus.from&&bus.from!==here?spot(bus.from):undefined,pace=animationPace()
+  let wait=0
+  if(from&&driven.current!==key&&pace){
+   marker.setLatLng(from)
+   // Drive once the day's report has closed, so the move is seen.
+   const drive=()=>{
+    if(document.querySelector('dialog[open]')||document.documentElement.dataset.flying){wait=window.setTimeout(drive,150);return}
+    const start=performance.now(),length=600*pace
+    const tick=(now:number)=>{
+     const t=Math.min(1,(now-start)/length),e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2
+     marker.setLatLng([from[0]+(to[0]-from[0])*e,from[1]+(to[1]-from[1])*e])
+     if(t<1)frame=requestAnimationFrame(tick)
+    }
+    frame=requestAnimationFrame(tick)
+   }
+   wait=window.setTimeout(drive,250)
+  }
+  driven.current=key
+  const next=bus.next&&bus.next!==here?spot(bus.next):undefined
+  if(next){
+   const tip='Rival’s bus likely here tomorrow · '+bus.next
+   L.polyline([to,next],{className:'busTrail',color:'#6b4fa0',weight:2.5,opacity:.6,dashArray:'1 8',lineCap:'round',interactive:false}).addTo(group)
+   L.marker(next,{icon:icon(true),keyboard:false,zIndexOffset:850,title:tip,alt:tip}).bindTooltip(tip).addTo(group)
+  }
+  return ()=>{cancelAnimationFrame(frame);clearTimeout(wait);group.remove()}
+ },[status,here,bus?.from,bus?.next,bus?.turn,final,smooth])
  useEffect(()=>{
    const chosen=spots&&stops?.[booth]?spot(stops[booth]):undefined,row=spots?chosen&&[...chosen,0,0,1,stops![booth]] as const:results(seat).b[booth]
    if(!row||status||row[0]==null||row[1]==null||smooth&&el.current!.clientHeight<60)return
@@ -477,3 +517,5 @@ function trip(from:L.LatLng,to:L.LatLng){
 }
 const stateText=(s:ReturnType<typeof stateTally>[number])=>s.state+', '+s.lines.map(l=>l.seats+' '+l.name).join(', ')+'. Zoom in'
 const rings=(x:unknown):L.LatLng[][]=>Array.isArray(x)?Array.isArray(x[0])?x.flatMap(rings):[x as L.LatLng[]]:[]
+
+const BUS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.500C5 3.100 6.100 2 7.500 2h9C17.900 2 19 3.100 19 4.500V17a1 1 0 0 1-1 1h-.500v1.500a1 1 0 0 1-2 0V18h-7v1.500a1 1 0 0 1-2 0V18H6a1 1 0 0 1-1-1zM7 5v5h10V5zm1 8.300a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 0 0 0-2.600zm8 0a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 0 0 0-2.600z"/></svg>'

@@ -626,6 +626,12 @@ Boards are on the [visual directions canvas](https://claude.ai/artifact/D7Y4iJHd
 - The next day's hand stays out of sight until the dispatch closes, then deals in.
 - Played cards keep their colour while the dispatch scores them.
 
+### The rival's bus
+
+- Purple (#6b4fa0) whichever party, with a cream edge: the one map colour that is neither a party nor the house brass. It sits up and right of the rival's numbered pin and replaces the old flag on that pin.
+- It drives in from yesterday's stop after the report closes, 600 ms, eased in and out.
+- Tomorrow's forecast: a dotted purple trail to a dashed cream pill with a small bus and “Tomorrow?”, gently pulsing. It appears only with a full plan.
+
 ### Everyday decisions
 
 - Same tiles as the other decisions, each with its own emblem (stamina, reach, paper, pressure, risk, Unity, Support, votes, funds, travel, pitch, clock).

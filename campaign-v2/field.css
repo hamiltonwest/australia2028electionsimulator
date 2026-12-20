@@ -166,3 +166,12 @@
 :root[data-flying] .cdesk .handRows{opacity:0;transition:none}
 /* Played cards keep their colour while the dispatch scores them. */
 .resolution .reportCards .cardStep.state-pending{opacity:1;transform:none}
+/* The rival's bus: purple whichever party it is. A ghost bus marks where it is likely to go tomorrow. */
+.cdesk .rivalPin:after{display:none}
+.cdesk .busPin{display:grid;place-items:center;box-sizing:border-box;border-radius:9px 9px 9px 2px;background:#6b4fa0;border:2px solid #fbf6e9;box-shadow:0 4px 10px -2px #1a1814aa;pointer-events:none}
+.cdesk .busPin svg{width:19px;height:19px;fill:#fbf6e9}
+.cdesk .busPin.ghost{display:flex;align-items:center;gap:4px;height:28px;padding:0 9px 0 5px;border-radius:99px;background:#fbf6e9e6;border:2px dashed #6b4fa0;box-shadow:none;pointer-events:auto;white-space:nowrap}
+.cdesk .busPin.ghost b{font:700 12.5px/1 var(--text);color:#4e3778}
+.cdesk .busPin.ghost svg{width:16px;height:16px;fill:#6b4fa0;opacity:.8}
+:root[data-pace]:not([data-pace="0"]) .cdesk .busPin.ghost{animation:busGhost 2.4s ease-in-out infinite}
+@keyframes busGhost{50%{opacity:.55}}

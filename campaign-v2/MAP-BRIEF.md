@@ -116,6 +116,7 @@ Once early voting opens, each step of standing adds **3 reach at that area's pol
 - The rival appears as a bus at one of the three stops, as already planned for W2.
 - It moves to a nearby area most days. A faint arrow shows the area it is likely to visit tomorrow, and it is right about two times in three.
 - Meeting the bus works as it does now: it clears pressure and adds risk. It also protects your standing there.
+- **Built (beta, December 2026).** A purple bus sits beside the rival's numbered pin and drives in from yesterday's stop once the day's report closes (600 ms, follows the motion setting). With a full plan, a dashed purple trail runs to a ghost bus marked “Tomorrow?”. The forecast follows from today's plan (which places you leave unguarded) and is right two times in three, seeded per day, so changing cards can move it. Areas are not in yet, so it forecasts a place rather than an area.
 
 ### A worked turn
 
@@ -215,14 +216,14 @@ OpenStreetMap asks that people can [see the credit without having to tap](https:
 | Stage | What arrives | Changes rules? | Ready when |
 | --- | --- | --- | --- |
 | **M1 · The new look (in beta)** | Roads, land, water and suburb names for the four local seats. A lighter national map with city boxes | No | The map appears within 2 seconds on a mid-range phone. Five locals can point to a place they know |
-| **M2 · The hand on the map (mostly in beta)** | In beta: full-screen map, named pins, routes, and pins that play their card. Open: the rival's bus and Venue pictures on the map | No | Choosing a card shows its effect in under 400 ms. A turn still takes three taps |
+| **M2 · The hand on the map (mostly in beta)** | In beta: full-screen map, named pins, routes, pins that play their card, and the rival's bus. Open: Venue pictures on the map | No | Choosing a card shows its effect in under 400 ms. A turn still takes three taps |
 | **M3 · Areas and headquarters** | Named areas, the electorate office and travel costs | Yes | At least one Venue in every hand is free to reach. Every hand still has a plan you can afford |
 | **M4 · Standing and payoff** | Signs, standing, polling bonus and the rival's effect | Yes | Players say why they chose a place, not just a card. Visits spread over at least four areas |
 | **M5 · National** | Home base, state standing, planes and seats in play | Yes | Both leaders and the AI follow the same rules |
 
 ### Where it fits
 
-**M1, W2 and most of M2 are in beta. Next: the rival's bus, then M3, M4, B2, N1.**
+**M1, W2 and most of M2 (including the rival's bus) are in beta. Next: M3, M4, B2, N1.**
 
 - **M1 came before W2**, so polling places are drawn once, on the new map.
 - **M3 and M4 before B2**, because they change results. Measuring balance first would mean doing it twice.
