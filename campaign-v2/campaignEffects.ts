@@ -1,3 +1,4 @@
+import {DAYS,when} from './days.ts'
 import {responses,type ResponseId} from './dilemmas.ts'
 import type {Action} from './localDecisions.ts'
 import {attributes,depleted,type Attributes} from './attributes.ts'
@@ -56,20 +57,20 @@ export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hea
 
 // Deadlines use the same one-based turns shown on the board.
 export function hearing(turn:number,due:number,diary:Card,pledge=false){
- if(pledge&&(due||turn>18||diary.id!=='forum'))throw Error('Invalid community pledge')
- if(pledge)return {next:turn+2,note:'Return hearing promised by turn '+(turn+2)}
+ if(pledge&&(due||turn>DAYS-2||diary.id!=='forum'))throw Error('Invalid community pledge')
+ if(pledge)return {next:turn+2,note:'Return hearing promised by '+when(turn+2)}
  if(!due)return {next:0,note:''}
  if(diary.id==='listen'||diary.id==='forum')return {next:0,note:'Return hearing kept',support:10}
  if(turn>=due)return {next:0,note:'Return hearing missed',support:-10}
- return {next:due,note:'Return hearing due by turn '+due}
+ return {next:due,note:'Return hearing due by '+when(due)}
 }
 
 export type ReturnVisit={state:string,seat:string,due:number}
 export function stateHearing(turn:number,open:ReturnVisit|undefined,diary:Card,seat:string,state:string,promise=false){
- if(promise&&(open||turn>18||diary.id!=='forum'))throw Error('Invalid state hearing')
- if(promise)return {pending:{state,seat,due:turn+2},note:state+' hearing promised by turn '+(turn+2),next:turn+2}
+ if(promise&&(open||turn>DAYS-2||diary.id!=='forum'))throw Error('Invalid state hearing')
+ if(promise)return {pending:{state,seat,due:turn+2},note:state+' hearing promised by '+when(turn+2),next:turn+2}
  if(!open)return {pending:undefined,note:'',next:0}
  const kept=state===open.state&&(diary.id==='forum'||diary.id==='listen')
  if(kept||turn>=open.due)return {pending:undefined,note:open.state+' hearing '+(kept?'kept':'missed'),support:kept?10:-10,next:0}
- return {pending:open,note:open.state+' hearing due by turn '+open.due,next:open.due}
+ return {pending:open,note:open.state+' hearing due by '+when(open.due),next:open.due}
 }

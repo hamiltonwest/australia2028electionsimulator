@@ -1,3 +1,4 @@
+import {DAYS} from './days.ts'
 import {band,type Attributes} from './attributes.ts'
 
 export type Office='candidate'|'ALP'|'COA'
@@ -15,7 +16,7 @@ export function income(book:Treasury,tracks:Attributes){
  return Math.min(12,8+Math.ceil(rating/2))+Number(band(tracks.unity)==='High')
 }
 function post(book:Treasury,turn:number,source:string,amount:number){
- if(!Number.isInteger(turn)||turn<1||turn>20||!Number.isInteger(amount)||
+ if(!Number.isInteger(turn)||turn<1||turn>DAYS||!Number.isInteger(amount)||
     book.entries.some(e=>e.turn===turn&&e.source===source))throw Error('Invalid PP transaction')
  if(book.balance+amount<0)throw Error('Insufficient political power')
  const balance=Math.min(100,book.balance+amount)

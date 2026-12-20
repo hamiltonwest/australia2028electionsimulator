@@ -1,4 +1,4 @@
-"""Play the beta desk for 20 turns at each size. Nothing may be cut off, hidden or pushed off screen.
+"""Play the beta desk for 21 days at each size. Nothing may be cut off, hidden or pushed off screen.
 Usage: python3 desk-browser.py 4917 [--shots folder] [--webkit]
 --webkit runs the engine Safari uses. Install it once with: python3 -m playwright install webkit"""
 import os,sys
@@ -85,7 +85,7 @@ with sync_playwright() as w:
   # A rally costs 10 Unity. The bar, the panel and the dispatch must agree.
   promised=''
   turns=0;rows=set();asked=0
-  while turns<20:
+  while turns<21:
    p.locator('.cdesk .when').wait_for()
    # The local campaign sometimes asks a question before the next cards are dealt.
    if p.locator('dialog.paperStage[open] .paperStories').count():
@@ -104,7 +104,7 @@ with sync_playwright() as w:
    counts=tuple(p.locator(f'.s{k} [data-card]').count() for k in range(3));rows.add(counts)
    assert counts[0]==3 and all(1<=n<=3 for n in counts[1:]),counts
    assert p.locator('.rowLimit').count()==sum(n<3 for n in counts[1:])
-   assert f'Turn {turns} of 20' in p.locator('.when').inner_text()
+   left=21-turns;assert p.locator('.when').get_attribute('aria-label').startswith('Election day,' if not left else f'{left} day'+('' if left==1 else 's')+' to go,'),(turns,p.locator('.when').get_attribute('aria-label'))
    if width<980:
     for k in (1,2,3):
      p.locator('.tabs button').nth(k).click();assert p.locator('.suit:visible').count()==1

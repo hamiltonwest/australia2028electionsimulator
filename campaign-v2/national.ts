@@ -1,9 +1,8 @@
 import {openingDesk,plan,type Move} from './federalAI.ts'
 import {neutral,house,type Scenario,type Prepared,type Counter} from './house.ts'
 import {roll,shuffled} from './trail.ts'
-import {longDates} from './calendar.ts'
+import {DAYS,lateFrom,longDates,milestones} from './days.ts'
 
-const milestones=new Map([[1,'Campaign launch'],[5,'Treasury costings'],[10,'National Press Club'],[14,'Leaders’ debate'],[20,'Election eve address']])
 const issues=[
  ['Rental assistance','Inner Metro'],['First home deposits','Outer Metro'],['Regional hospitals','Provincial'],
  ['Farm exports','Rural'],['Flood insurance','QLD'],['Suburban rail','VIC'],['Hospital funding','NSW'],
@@ -19,7 +18,7 @@ function simulate(seed:number,data:Prepared,count:Counter,scenario:Scenario){
  let left=openingDesk(),right=openingDesk()
  const agenda=federalAgenda(seed)
  const reports=[]
- for(let turn=1;turn<=20;turn++){
+ for(let turn=1;turn<=DAYS;turn++){
   const {title,focus}=agenda[turn-1]
   const poll=house(data,count,data.seats[0].n,0,swing,scenario)
   const labor=plan(seed,turn,'ALP',left,poll.rows,poll.majority)
@@ -36,7 +35,7 @@ type Timeline=ReturnType<typeof simulate>
 export type FederalReport=Timeline['reports'][number]
 let cache:Timeline|undefined
 export function nationalTrail(seed:number,turns:number,data:Prepared,count:Counter,scenario:Scenario='tight'){
- if(!Number.isInteger(turns)||turns<0||turns>20)throw Error('Invalid campaign turn')
+ if(!Number.isInteger(turns)||turns<0||turns>DAYS)throw Error('Invalid campaign turn')
  if(!cache||cache.seed!==seed||cache.data!==data||cache.count!==count||cache.scenario!==scenario){
   cache=simulate(seed,data,count,scenario)
  }
@@ -63,7 +62,7 @@ export function resolveFederal(seed:number,turn:number,swing:ReturnType<typeof n
    swing.seats[m.seat]=(swing.seats[m.seat]??0)+delta/100
   }
   const sign=labor.pitch>coalition.pitch?1:-1
-  const scale=turn>=17?.6:1
+  const scale=turn>=lateFrom?.6:1
   const points=Math.round(scale*sign*((milestone?14:4)+Math.floor(roll(seed,'federal-size',turn)*8)))
   const bonus=focus?Math.round(scale*sign*17):0
   swing.national+=points/100

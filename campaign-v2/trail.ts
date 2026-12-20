@@ -1,4 +1,5 @@
-import {fullNews,type Leader} from './calendar.ts'
+import {daily,DAYS} from './days.ts'
+import {datedNews,fullNews,type Leader} from './calendar.ts'
 import {dates,news,diary,crew,type Plan} from './game.ts'
 
 // Address each roll by purpose and turn. UI reads, previews and retries consume no draws.
@@ -25,10 +26,12 @@ export type Run=ReturnType<typeof initial>
 export function briefing(g:Run & {leader?:Leader,sites?:readonly string[]}){
  const i=g.orders.length
  const deck=g.leader?fullNews:news
- if(i>=deck.length)throw Error('Count complete')
+ const dated=g.leader&&daily
+ if(i>=(dated?DAYS:deck.length))throw Error('Count complete')
  const end=deck.length-(g.leader?2:1)
  const items=shuffled(g.seed,'issues',deck.slice(1,end))
- const [headline,,issue]=i===0||i>=end?deck[i]:items[i-1]
+ const [headline,,issue]=dated?datedNews[i+1]??(i===0?deck[0]:items[i-1-Object.keys(datedNews).filter(day=>Number(day)<=i).length]):
+  i===0||i>=end?deck[i]:items[i-1]
  // Prefer places the campaign has left open and avoid repeating the last two visits.
  const unguarded=new Set(g.orders.slice(-3).filter(p=>p.action===0||p.team===0).map(p=>p.venue))
  const pool=(g.sites??news.map(x=>x[1])).filter(n=>!g.targets.slice(-2).includes(n))

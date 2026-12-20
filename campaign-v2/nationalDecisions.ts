@@ -1,3 +1,4 @@
+import {DAYS,when} from './days.ts'
 import {dilemmas,type ResponseId} from './dilemmas.ts'
 import {depleted,type Attributes} from './attributes.ts'
 import type {House} from './house.ts'
@@ -23,14 +24,14 @@ export function nationalChoices(pp:Treasury,tracks:Attributes,turn:number,spare:
   const used=pp.entries.filter(e=>e.decision===o.id)
   const ready=(used.at(-1)?.turn??-20)+o.gap
   let reason=''
-  if(turn>=20&&(o.id==='summit'||o.id==='meeting'))reason='No next turn'
+  if(turn>=DAYS&&(o.id==='summit'||o.id==='meeting'))reason='No next turn'
   else if(o.id==='meeting'&&!depleted(tracks.unity))reason='Needs Party Unity at 33% or below'
   else if(o.id==='summit'&&tracks.unity>40)reason='Needs Party Unity at 40% or below'
   else if(o.id==='summit'&&tracks.support<=10)reason='Needs at least 11% Confidence'
   else if(o.id==='digital'&&!hasTarget)reason='Plan an outer-metro visit with another eligible seat in the state'
   else if(o.id==='digital'&&spare<1)reason='Reserve 1 fund after the visit'
   else if(used.length>=o.max)reason='All uses spent'
-  else if(ready>turn)reason='Available turn '+ready
+  else if(ready>turn)reason='Available '+when(ready)
   else if(pp.balance<cost)reason='Needs '+(cost-pp.balance)+' more PP'
   const price=o.id==='cover'?'20 Party Unity':o.id==='hearing'?'20 Public Confidence':undefined
   return {...o,cost,detail:o.detail+(discount?' '+discount+' saves 5 PP.':''),price,reason,left:o.max-used.length}

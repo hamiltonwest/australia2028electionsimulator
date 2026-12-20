@@ -1,3 +1,4 @@
+import {DAYS} from './days.ts'
 import {atRival,combo,type Card,type Pick3} from './hand.ts'
 import {actions} from './leadership.ts'
 import {visitAction} from './tour.ts'
@@ -65,7 +66,7 @@ export function cardRules({card:c,row,national,price=c.cost,last=false,desk,trav
  }
  if(row===1){
   if(c.id==='rally')gain('If it works','+10 '+track)
-  if(c.id==='forum')gain('Keeps a hearing','+10 '+track+(turn<=18?', or promise one':''))
+  if(c.id==='forum')gain('Keeps a hearing','+10 '+track+(turn<=DAYS-2?', or promise one':''))
   if(c.id==='listen'){
    gain('Keeps a hearing','+10 '+track)
    gain(national?'Confidence 33% or less':'Support 33% or less','+10 '+track)

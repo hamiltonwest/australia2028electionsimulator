@@ -5,7 +5,7 @@
 
 ### Start here if taking over development
 
-> Continue in campaign-v2. Check main and codex/campaign-v2 against the checkpoint before editing. B1 and C2b are complete. The beta opens at 3/2/2 on the new desk with the top bar, collector cards and modifier icons (sections 2B to 2D). Local between-turn events are a newspaper (section 2E). Next is W1 and W2, the 21-day campaign and polling places. After that is B2 on the starting map. C3 finite decks follow. Test against the C2b results before changing deck strength. Phase E remains the next national story milestone. Push small verified checkpoints when authorised.
+> Continue in campaign-v2. Check main and codex/campaign-v2 against the checkpoint before editing. B1 and C2b are complete. The beta opens at 3/2/2 on the new desk with the top bar, collector cards and modifier icons (sections 2B to 2D). Local between-turn events are a newspaper (section 2E). The beta plays 21 daily turns with a countdown (W1). Next is the phone hand, H1 to H3, then W2, polling places. After that is B2 on the starting map. C3 finite decks follow. Test against the C2b results before changing deck strength. Phase E remains the next national story milestone. Push small verified checkpoints when authorised.
 
 This is the consolidated brief. The roadmap tracks delivery. Earlier card and interface studies include proposals and historical observations. For implemented behaviour, check the code and tests at the revision you are working on. The balance targets and event flow below are proposals unless explicitly described as shipped.
 
@@ -32,7 +32,7 @@ Keep the browser and the existing React, TypeScript and Leaflet stack. Keep the 
 ## 2. The live turn
 
 1. **Read the map.** Check the rival, current margin or gap to 76, promises due and likely travel costs. Inspecting an electorate should leave the chosen plan intact until the player confirms a stop. Preserve deep inspection down to polling places where data exists.
-2. **Build a plan.** Over 20 turns, play one Venue, one Diary and one Crew card. Always see three Venues, including the rival's. Support or Confidence sets the Diary row and Unity sets the Crew row, from one to three cards each. Open at 3/2/2. Keep up to one eligible spare per row for the next turn. It occupies a slot. Base stamina resets to 10 with explicit carry-over modifiers. Pay attention to risk, combos, travel and next-turn stamina.
+2. **Build a plan.** Over 21 days, play one Venue, one Diary and one Crew card. Always see three Venues, including the rival's. Support or Confidence sets the Diary row and Unity sets the Crew row, from one to three cards each. Open at 3/2/2. Keep up to one eligible spare per row for the next turn. It occupies a slot. Base stamina resets to 10 with explicit carry-over modifiers. Pay attention to risk, combos, travel and next-turn stamina.
 3. **Manage the team.** Campaign Unity and Candidate Support are local. Party Unity and Public Confidence are national. Start at 50%, bounded to 1–100%, separate from polling. Each track draws one card at 1–33%, two at 34–66% and three from 67%. A row down to one card always has a recovery action.
 4. **Choose one optional decision.** Political Power starts at 40, caps at 100 and normally earns about 10 per subsequent turn. Preserve Undo before commitment. At 75% or above, spend 20 points from the relevant track for a special action. This also uses the decision slot. Local actions replace fresh Crew or Diary cards. National actions cover an interstate stamina shortfall of one or bring in a forum. Protect held cards.
 5. **Compare and commit.** Compare single or multiple changes by expected swing, risk or stamina. Show the trade-off before committing. Example — when keeping a return hearing below 90% Support, Packed hall can exchange 9 reach for 10 Support while keeping its stamina discount. Show the actual capped result. The dispatch explains the outcome and links to the journal.
@@ -139,13 +139,72 @@ The target is 50 Venue, 50 Diary and 50 Crew cards. [The catalogue](CARD-CATALOG
 - **Both roles.** Every card works in local and national campaigns. The AI rival can use each one before it goes live.
 - **Numbers are a first draft.** Change them after testing, a few cards at a time.
 
+### H1–H3 · Picking cards on a phone
+
+![Three phone screens. Picking a Venue, seeing which Diary cards pair, and reopening the Venue row to swap](phone-hand-plan.jpg)
+
+*Mock-up, not the live game.*
+
+**What is clunky now.** Measured on a 390 × 664 screen, about an iPhone with Safari's bars showing:
+
+- The first card starts 410 px down, so only one of three cards is fully visible. Choosing means scrolling under a fixed bar.
+- A plan takes at least five taps, because each new row needs a tap on its tab.
+- Picks disappear when the row changes. The tab shows only a tick, so players must remember what they chose to build a pair.
+- Going back shows the old row with no sign of what a swap would do to the pair. That sits behind a separate Compare button.
+- Pin buttons take a fifth of every card and are often tapped by mistake when choosing.
+
+#### H1 · The plan tray
+
+- **Cards side by side.** Three upright cards fill the width, as on desktop and in the report. Each shows cost, photo, name, reach and its short effect. No scrolling.
+- **The tray.** Three slots, Venue, Diary and Crew, sit just above End turn within reach of a thumb. They hold a small photo and the name of each pick. They replace the row tabs, so the plan and the way back are the same thing.
+- **Move on by itself.** After a pick, the next empty row slides in. This happens only while the plan is being filled. When a player goes back to change a card, the row stays put.
+- **Change your mind.** Tap a slot to reopen its row. Tap another card to swap it in, or the chosen card again to take it out. Swiping sideways also changes row.
+- **Read in full.** Hold a card to bring it up close. A visible Read button does the same for anyone who cannot hold.
+- **Pinning moves off the card face.** Once three cards are chosen, each spare shows a small pin at its corner with a 44 px touch area. Pin also stays in the close-up view.
+- **Make room.** The map strip shows only with the Venue row and opens to full size with a tap. The rival line folds behind Today. Stamina becomes one number beside the row name.
+
+#### H2 · Pairs and swaps
+
+- **What can pair.** With one or two cards chosen, cards that can complete a pair get a gold edge and a ribbon naming it. If nothing affordable pairs, show nothing.
+- **What would change.** In a reopened row, each other card shows the difference in stamina and reach, such as “−1 stamina, +4 reach”. A card that would break the pair says so before it is tapped.
+- **Pairs button.** It lists every pair in this hand that the player can afford, best reach first, with its three cards. Tap one to fill the tray. It never picks for the player unless asked.
+- **Over budget.** The tray shows how much stamina is missing and marks the cheapest swap that fixes it.
+- **Undo** takes back the last tap, including a filled pair.
+
+Use the checks already behind Compare and the pair ribbons, so a hint and the final plan can never disagree.
+
+#### H3 · Motion
+
+| Moment | Movement | Length |
+| --- | --- | ---: |
+| Press a card | It sinks slightly under the finger | 80 ms |
+| Pick | The card shrinks into its slot and the slot gives a small bounce | 240 ms |
+| Next row | Slides in from the right while the card is still landing | 220 ms |
+| Go back | The row slides in from the left and the chosen card rises from its slot | 220 ms |
+| Swap | The old card returns to the row as the new one leaves it | 240 ms |
+| Pair made | A gold thread runs between the slots, then the pair name appears | 300 ms |
+| Pair broken | The thread fades. No shake or alarm | 160 ms |
+| Can't afford | The stamina number pulses once | 200 ms |
+| End turn | The three tray cards gather and land in the report | As now |
+
+Movement never blocks a tap. A second tap redirects the card already moving. Follow Normal, Fast and Instant, and reduced motion.
+
+#### Checks
+
+- A plan in 3 taps and no scrolling at 375 × 667, 390 × 664 and 393 × 852. At 320 px the map strip goes first, then the photo height. Text never shrinks below 12 px.
+- Test in Chromium and Safari's engine, then on a real iPhone and Android phone.
+- Screen readers hear the row, the pick, the pair and the stamina left. Everything works without swiping or holding.
+- Local and national campaigns, rows of one to three cards, pinned cards, hearing swaps and travel costs all fit.
+
 ### W1–W2 · Three weeks to election day
+
+**W1 is in beta.** The 21 days, date plate and calendar are live. W2, the polling places, follows the phone hand. Until then early votes still cut swings by 40% in the last four days.
 
 A campaign lasts **21 turns, one for each day**, in three Sunday-to-Saturday weeks. Turn 1 is Sunday 9 April 2028 with 20 days to go. Turn 21 is election day, Saturday 29 April. Play that day, then watch the count.
 
 #### The date plate
 
-Take the date display in Hearts of Iron IV as the idea: one fixed plate in the top bar that always shows where you are in time. It replaces “Turn 4 of 20”.
+Take the date display in Hearts of Iron IV as the idea: one fixed plate in the top bar that always shows where you are in time. It replaces “Turn 4 of 20”. Deadlines name the day, such as “by Thu 13 April”, because turn numbers no longer show.
 
 - **Large:** the days left, such as “17 days”. On the last day it reads “Election day”.
 - **Small:** the date, such as “Wed 12 April 2028”.
@@ -257,7 +316,7 @@ Open one panel at a time, below the bar. Close with the same button, Escape or a
 
 ### Small screens, access and acceptance
 
-At 320 px keep the portrait, score, three resources and Decisions. Phones show the turn and leave the date to the dispatch. On a phone, Funds sits beside Power and the labels shorten before any text shrinks. Use 44 × 44 px targets, text of 12 px or more, visible focus and a logical Tab order. Election night keeps the bar, with the result in the score zone and Decisions hidden.
+At 320 px keep the portrait, score, three resources and Decisions. Phones show the days left and the date. At 320 px the date moves into the calendar. On a phone, Funds sits beside Power and the labels shorten before any text shrinks. Use 44 × 44 px targets, text of 12 px or more, visible focus and a logical Tab order. Election night keeps the bar, with the result in the score zone and Decisions hidden.
 
 | Check | Ready when |
 | --- | --- |
@@ -556,7 +615,7 @@ python3 keep-browser.py 4917
 python3 motion-browser.py 4917
 ```
 
-`desk-browser.py` plays seven full 20-turn campaigns from 320 to 1920 px wide. It fails on cut text, sideways scroll, overlapping controls, or a preview that disagrees with the dispatch. Add `--shots folder` to save pictures.
+`desk-browser.py` plays seven full 21-day campaigns from 320 to 1920 px wide. It fails on cut text, sideways scroll, overlapping controls, or a preview that disagrees with the dispatch. Add `--shots folder` to save pictures.
 
 Keep new mechanics behind the beta switch while testing. Verify the standard route as well. GitHub Pages publishes from main. Verify the live release stamp and assets after deployment. Update this brief, the roadmap and the benchmark snapshot when a new balance baseline is accepted.
 

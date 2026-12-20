@@ -1,3 +1,4 @@
+import {DAYS,when} from './days'
 import {createPortal} from 'react-dom'
 import {Chip,DeskHand,RowLimit,type Spot} from './DeskHand'
 import type {Projection} from './DeskBar'
@@ -52,7 +53,7 @@ export function TourHand({link,restorePlan,pp,target,setTarget,tracks,previous,d
  const invalid=queued?.reason||(decision==='digital'&&!targets.includes(target??'')?'Target changed. Undo and select again.':'')
  const queue=(id?:Strategy,seat?:string)=>{setUndo(undefined);setDecision(id);setTarget(seat)}
  const state=(seat:string)=>poll.rows.find(r=>r.name===seat)!.state
- const canPledge=tracks&&turn<=18&&!tour.hearing&&trip?.cards[1].id==='forum'
+ const canPledge=tracks&&turn<=DAYS-2&&!tour.hearing&&trip?.cards[1].id==='forum'
  const accepted=!!canPledge&&pledge===venue
  const followup=tracks&&trip?stateHearing(turn,tour.hearing,trip.cards[1],trip.cards[0].name,state(trip.cards[0].name),accepted):undefined
  const projected=tracks&&trip?previewEffects(tracks,trip.cards,previous,followup,decision,chosen?.repeat):undefined
@@ -62,7 +63,7 @@ export function TourHand({link,restorePlan,pp,target,setTarget,tracks,previous,d
   return {slot,id:card.id,name:card.name}
  })
  const tomorrow=nextHand(tracks,projected,true,keep.map(Boolean))
- const last=turn===20
+ const last=turn===DAYS
  const swaps=trip?compare(hand,trip.cards,tour.stamina,last,plan=>{
   const t=itinerary(tour,poll,desk,plan,decision)
   const a=terms(party,desk,turn,{seat:plan[0].name,action:t.action},t)
@@ -130,8 +131,8 @@ export function TourHand({link,restorePlan,pp,target,setTarget,tracks,previous,d
       trip.mobilisation?'Mobilisation adds 0.5 pitch':'',trip.scrutiny?'Low Confidence adds 8 risk points on repeat visits':'',followup?.note].filter(Boolean).join(' · '))}</p>,
      chips:(queued||canPledge&&venue||tour.hearing)&&<>
       {queued&&<span className={'chip queued'+(invalid?' invalid':'')}><span>{queued.name}{target?' · '+target:''}<small>{invalid||(queued.price??queued.cost+' PP')+(decision==='digital'&&chosen?' · '+points(chosen.gain/2)+' or '+points(-chosen.loss/2)+' pts there':' when you end the turn')}</small></span><button type="button" aria-label={'Undo '+queued.name} onClick={()=>queue()}>×</button></span>}
-      {canPledge&&venue&&<Chip on={accepted} change={on=>promise(on?venue:'')} label={'Promise a '+state(venue)+' hearing by turn '+(turn+2)} detail="+10 Confidence kept, −10 missed"/>}
-      {tour.hearing&&venue!==tour.hearing.seat&&<button type="button" className="chip go" onClick={()=>select(tour.hearing!.seat)}><span>Return to {tour.hearing.seat}<small>{tour.hearing.state} hearing by turn {tour.hearing.due}</small></span></button>}</>,
+      {canPledge&&venue&&<Chip on={accepted} change={on=>promise(on?venue:'')} label={'Promise a '+state(venue)+' hearing by '+when(turn+2)} detail="+10 Confidence kept, −10 missed"/>}
+      {tour.hearing&&venue!==tour.hearing.seat&&<button type="button" className="chip go" onClick={()=>select(tour.hearing!.seat)}><span>Return to {tour.hearing.seat}<small>{tour.hearing.state} hearing by {when(tour.hearing.due)}</small></span></button>}</>,
      compare:swaps&&<Compare data={swaps} apply={play}/>,
      end:{label:last?'Count votes':'End turn',disabled:!trip||over||!!invalid,act:()=>{
       if(trip&&!over&&!invalid)commit({seat:trip.cards[0].name,action:trip.action,play:{...(cards[1].swap?{swap:true as const}:{}),pledge:accepted||undefined,decision,target,ids:cards.map(dealtId),route,keep}})

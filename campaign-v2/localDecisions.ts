@@ -1,3 +1,4 @@
+import {DAYS,when} from './days.ts'
 import {dilemmas,type ResponseId} from './dilemmas.ts'
 import {depleted,type Attributes} from './attributes.ts'
 import {replaceSelected,replacement,type Card,type Hand} from './hand.ts'
@@ -33,7 +34,7 @@ export function localChoices(book:Treasury,tracks:Attributes,turn:number,pressur
   const uses=book.entries.filter(e=>e.decision===option.id)
   const ready=(uses.at(-1)?.turn??-20)+option.gap
   let reason=''
-  if(turn>=20)reason='No next turn'
+  if(turn>=DAYS)reason='No next turn'
   else if(option.id==='meeting'&&!depleted(tracks.unity))reason='Needs Unity at 33% or below'
   else if(option.id==='mediation'&&tracks.unity>40)reason='Needs Unity at 40% or below'
   else if(option.id==='mediation'&&tracks.support<=10)reason='Needs at least 11% Support'
@@ -43,7 +44,7 @@ export function localChoices(book:Treasury,tracks:Attributes,turn:number,pressur
   else if(option.id==='radio'&&covered)reason='This stop already clears pressure'
   else if(option.id==='radio'&&diary?.tag!=='media')reason='Choose a media Diary card'
   else if(uses.length>=option.max)reason='All uses spent'
-  else if(ready>turn)reason='Available turn '+ready
+  else if(ready>turn)reason='Available '+when(ready)
   else if(book.balance<option.cost)reason='Needs '+(option.cost-book.balance)+' more PP'
   return {...option,reason,left:option.max-uses.length}
  })]

@@ -1,3 +1,4 @@
+import {DAYS,lateFrom} from './days.ts'
 import {localHand,localChoices,type Action} from './localDecisions.ts'
 import {commitDecision,treasury,openTurn,spendRedraw} from './politicalPower.ts'
 import {hearing,previewEffects,type EffectReport} from './campaignEffects.ts'
@@ -38,7 +39,7 @@ export function assess(g:Run&{tracks?:ReturnType<typeof attributes>,experiment?:
  const mobilised=g.experiment&&c.id==='blitz'&&!c.meeting
  const nextPressure=g.leader&&!covered?(mobilised?rivalPressure:Math.min(12,rivalPressure+4)):0
  const pressure=rivalPressure+(covered?32:40)+(g.revision?2:0)+(g.nominee?1:0)
- const early=g.orders.length>=(g.leader?16:8)
+ const early=g.orders.length>=(g.leader?lateFrom-1:8)
  const swing=(success:boolean)=>Math.round((power-pressure-(success?0:riskCost))*(early?.6:1)*(g.leader?.6:1))
  return {convert,scrutiny,tacticName:opponent?.name,adjustment,power,pressure,rivalPressure,nextPressure,riskCost,early,local,reaction,trait,pair,odds,covered,matched,repeat,cost:cost(cards)-trait.discount,next:nextStamina(cards),swing}
 }
@@ -187,7 +188,7 @@ export function leaderEffect(leader:Leader|undefined,[v,d,c]:Pick3,repeat:boolea
 }
 
 export function organiserSites(g:Run&{leader?:Leader,sites?:readonly string[]},cards:Pick3,held?:string){
- if(!g.sites||g.orders.length>=19)return []
+ if(!g.sites||g.orders.length>=DAYS-1)return []
  const [v,d,c]=cards
  const plan={venue:v.name,action:isForum(d)?0:d.tag==='media'?1:2,team:c.tag==='local'?0:1}
  const next=briefing({...g,orders:[...g.orders,plan],targets:[...g.targets,briefing(g).target]})

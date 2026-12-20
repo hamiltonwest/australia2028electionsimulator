@@ -1,3 +1,4 @@
+import {daily,dayName} from './days'
 import {Fragment,useEffect,useId,useRef,useState,type ReactNode} from 'react'
 import {handSlots,labels,nextSlotAt,type Attributes} from './attributes'
 import {income,type Treasury} from './politicalPower'
@@ -68,8 +69,8 @@ function TrackStat({track,tracks,projection,risk,last,recent}:{track:'unity'|'su
 type Bar={party:'ALP'|'COA',portrait:{src:string,pos:string},name:string,role:string,you:PanelBody,
  score:{label:string,value:number,digits?:number,suffix?:string,unit?:string,note:string,behind?:boolean,aside?:string},seats:ReactNode,
  tracks:Attributes,projection:Projection,risk:boolean,recent?:EffectReport,pp:Treasury,funds?:number,done:boolean,last:boolean,
- actions?:ReactNode,turn:string,date:string,menu:PanelBody}
-export function TopBar({party,portrait,name,role,you,score,seats,tracks,projection,risk,recent,pp,funds,done,last,actions,turn,date,menu}:Bar){
+ actions?:ReactNode,clock:ReactNode,menu:PanelBody}
+export function TopBar({party,portrait,name,role,you,score,seats,tracks,projection,risk,recent,pp,funds,done,last,actions,clock,menu}:Bar){
  useEffect(()=>{warmArt();animationPace()},[])
  const gain=Math.min(100-pp.balance,income(pp,tracks)),entry=pp.entries.at(-1)!
  return <header className="topBar">
@@ -88,7 +89,7 @@ export function TopBar({party,portrait,name,role,you,score,seats,tracks,projecti
     <div className="gauge" aria-hidden="true"><i style={{transform:`scaleX(${pp.balance/100})`}}/></div>
     <dl><dt>Now</dt><dd>{pp.balance} of 100. Spend it in Decisions{tracks.scope==='local'?' or on one redraw each turn':''}</dd>
      <dt>Next</dt><dd>{last||done?'No more income':'+'+gain+' next turn at your current Unity'}</dd>
-     <dt>Last entry</dt><dd>Turn {entry.turn} · {entry.source} · {entry.change>0?'+':''}{entry.change}</dd></dl>
+     <dt>Last entry</dt><dd>{daily?dayName(entry.turn):'Turn '+entry.turn} · {entry.source} · {entry.change>0?'+':''}{entry.change}</dd></dl>
    </>}><span className="statName">Power{!last&&!done&&<span> · +{gain}</span>}</span><span className="statValue"><ModIcon of="power"/><Ticker value={pp.balance}/></span></Pop>
    {funds!==undefined&&<Pop label="Campaign funds" className="stat" body={<>
     <h3><span><ModIcon of="funds"/>Campaign funds</span> <strong>{funds}</strong></h3>
@@ -97,7 +98,7 @@ export function TopBar({party,portrait,name,role,you,score,seats,tracks,projecti
     <span className="statName">Funds<span> · +2</span></span><span className="statValue"><ModIcon of="funds"/><Ticker value={funds}/></span></Pop>}
   </div>
   {!done&&<div className="actions">{actions}</div>}
-  <div className="when"><b>{turn}</b><small>{date}</small></div>
+  {clock}
   <Pop label="Menu" className="menuButton" width={340} body={menu} title="Menu"><span aria-hidden="true">Menu</span></Pop>
  </header>
 }

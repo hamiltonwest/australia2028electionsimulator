@@ -1,3 +1,4 @@
+import {DAYS} from './days.ts'
 import type {ReturnVisit} from './campaignEffects.ts'
 import {depleted,handSlots,type Attributes} from './attributes.ts'
 import type {Strategy} from './nationalDecisions.ts'
@@ -14,7 +15,7 @@ export function drawTour(seed:number,i:number,poll:House,party:Party,rival:strin
  const origin=previous[0]?.name??poll.local.name
  // Reserve the maximum travel cost so the hand remains playable after a reroute.
  const due=hearing?.due===i+1
- const hand=deal(seed,i,races.slice(0,12).map(r=>r.name),rival,stamina-1,previous,false,0,20,carry,false,due||!!tracks&&depleted(tracks.support),handSlots(tracks))
+ const hand=deal(seed,i,races.slice(0,12).map(r=>r.name),rival,stamina-1,previous,false,0,DAYS,carry,false,due||!!tracks&&depleted(tracks.support),handSlots(tracks))
  if(due&&hearing&&!hand[0].some(c=>c.name===hearing.seat)){
   const slot=hand[0][2].carried?1:2
   hand[0][slot]={...hand[0][slot],name:hearing.seat}

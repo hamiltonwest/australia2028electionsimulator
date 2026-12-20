@@ -1,3 +1,4 @@
+import {DAYS} from './days.ts'
 import {shuffled} from './trail.ts'
 
 export type Card={swap?:true,original?:string,relief?:number,meeting?:boolean,carried?:boolean,contested?:boolean,id:string,name:string,cost:number,next:number,text:string,tag:string,reach:number}
@@ -81,10 +82,10 @@ export type Carry=({slot:number,card:Card}|null)[]
 export type Keep=({slot:number,id:string,name:string}|null)[]
 export const atRival=(c:Card)=>c.id==='rival'||!!c.contested
 export function holdBlock(c:Card,turn:number){
- if(turn>=19)return 'Final turn'
+ if(turn>=DAYS-1)return 'Final turn'
  if(c.carried)return 'Kept · use now'
  if(atRival(c))return 'Rival moves'
- if(turn===18&&c.next>0)return 'Recovery ends'
+ if(turn===DAYS-2&&c.next>0)return 'Recovery ends'
  return ''
 }
 export function checkKeeps(hand:Hand,played:Pick3,keep:Keep|undefined,turn:number):Carry{
@@ -112,7 +113,7 @@ export function applySwap(hand:Hand,swap?:boolean):Hand{
 }
 export function deal(seed:number,turn:number,locations:readonly string[],rival:string,stamina:number,previous:Card[]=[],due=false,redraw=0,length=10,carry:Carry=[],discountVolunteers=false,listen=false,[diarySlots,crewSlots]:readonly [number,number]=[3,3]):Hand{
  const reduced=diarySlots<3||crewSlots<3
- const extended=length===20
+ const extended=length>=20
  const locationsPool=extended?venues.concat(extraVenues):venues
  const diaryPool=extended?diary.concat(extraDiary):diary
  const crewPool=extended?crews.concat(extraCrews):crews
@@ -190,7 +191,7 @@ export function replacement(hand:Hand,action:string,turn:number,seed:number,prev
  const pool=action==='relief'?crews.concat(extraCrews):diary
  const row=action==='relief'?2:1
  const options=pool.filter(c=>!hand[row].some(x=>x.id===c.id)&&
-  (action==='relief'?!(turn===20&&c.next>0)&&!(c.next&&previous[2]?.id===c.id):c.id===(action==='host'?'listen':'forum')))
+  (action==='relief'?!(turn===DAYS&&c.next>0)&&!(c.next&&previous[2]?.id===c.id):c.id===(action==='host'?'listen':'forum')))
  return shuffled(seed,'reserve-'+turn,options)[0] as Card|undefined
 }
 export function replaceSelected(hand:Hand,row:number,index:number,card?:Card):Hand{

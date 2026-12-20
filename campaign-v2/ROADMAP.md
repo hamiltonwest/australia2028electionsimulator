@@ -10,7 +10,11 @@
 
 **House style** — New screens follow [section 2D of the design brief](DESIGN-BRIEF.md#2d-house-style).
 
-**Next · Three-week campaign, W1–W2 (planned)** — [21 daily turns](DESIGN-BRIEF.md#w1w2--three-weeks-to-election-day) counting down to Saturday 29 April 2028, with polling places arriving when early voting opens. This comes before B2 because it changes the length of every campaign.
+**21-day campaign in beta · W1** — One turn is one day, counting down from Sunday 9 April to election day on Saturday 29 April 2028. The [date plate](DESIGN-BRIEF.md#w1w2--three-weeks-to-election-day) opens a campaign calendar.
+
+**Next · Phone hand, H1–H3 (planned)** — [Make picking cards quick on a phone](DESIGN-BRIEF.md#h1h3--picking-cards-on-a-phone). All three cards in view, your plan always on screen, and one tap to go back and build a pair. It goes first because it improves every turn and changes no rules.
+
+**After that · W2 (planned)** — Polling places arrive when early voting opens. This comes before B2 because it changes the hands players are dealt.
 
 **Balance step after that · B2** — Test the opening map and matched routes against [B1](BALANCE-B1.md) and C2b. Include the harder local seats found in C2b.
 
@@ -29,7 +33,8 @@ This page sets the delivery order and tracks progress. The [interface brief](UI-
 | C | E3, D3, UI-4.3 | Run a national campaign against an AI with the same constraints | Implemented in beta |
 | D | E4, D4, UI-4.4 | Trade influence for opportunities and build around politician traits | Implemented in beta |
 | Card overhaul | C1–C5 | Read effects, plan a turn, pin a spare and draw stronger rare cards from a finite deck | C1, C2a, C2b and most of C5 in beta, C3 next |
-| Three-week campaign | W1–W2 | Feel election day getting closer, with polling places appearing when they would in real life | Planned, next |
+| Three-week campaign | W1–W2 | Feel election day getting closer, with polling places appearing when they would in real life | W1 in beta, W2 after the phone hand |
+| Phone hand | H1–H3 | Pick, compare and change cards on a phone without scrolling or losing your place | Planned, next |
 | New cards | N1–N4 | Every card does something different, and campaigns draw different sets | Catalogue drafted, N1 follows B2 |
 | Top bar | T1–T3 | See who you are, whether you are winning and what needs attention in one bar | T1–T3 in beta |
 | Between-turn events | V1–V3 | See what each answer does before choosing it | In beta for local campaigns |
@@ -108,20 +113,30 @@ See [the design brief, section 2A](DESIGN-BRIEF.md#2a-proposed-card-overhaul--re
 
 Use Hearthstone’s clear costs, Balatro’s visible scoring and deck inspection, and the predictable information placement of physical Pokémon cards. Retain the project’s own art. Test interaction timing from C1 onward. Keep Phase E event effects separately switchable during balance comparisons.
 
-### Three-week campaign · Planned, next
+### Phone hand · Planned, next
+
+| Order | Deliverable | Ready when |
+| --- | --- | --- |
+| H1 · The plan tray | Three cards side by side, a tray of three slots in place of the row tabs, and a move to the next empty row after each pick | A full plan takes 3 taps and no scrolling at 375 × 667 and up. Changing a card takes 2 taps. Every control is at least 44 px. |
+| H2 · Pairs and swaps | Cards say what they pair with. Reopened rows show what each swap would change. A Pairs button lists every pair in the hand that you can afford. | Every figure shown before a swap matches the plan afterwards, in both roles. No hint suggests a plan over budget. |
+| H3 · Motion | Cards fly to their slots and back, rows slide, and a gold thread joins a pair | 60 frames a second in both engines. A tap during any movement still counts. Reduced motion and Instant have no movement. |
+
+Finish with five people on their own phones. They should build a pair and change a card without help. Desktop and the standard game stay as they are.
+
+### Three-week campaign · W1 in beta
 
 | Order | Deliverable | Ready when |
 | --- | --- | --- |
 | W1 · 21 days | One turn is one day, from Sunday 9 April to Saturday 29 April 2028. The date plate in the top bar counts down to election day. The last turn is election day itself, then the count. Local and national campaigns share the calendar. | Every date, weekday and countdown matches in tests. Events, news, Decisions, early voting and the AI rival all use the new length. Reload and Undo work on the last day. The standard game is unchanged. |
 | W2 · Polling places arrive | No polling place on the map or in the hand before day 10. From then one stop is always a pre-poll and the chance of more rises daily. All three stops are polling places on day 21. The separate Rival stop card retires and the rival is at one of the three stops. | 1,000 seeded campaigns match the daily table below. Tests find none before day 10, at least one after and three on day 21, including after redraws and pins. Every stop uses a real centre or booth in that seat. |
 
-W1 and W2 reset saved beta runs. B2 then measures the new 21-day game, with B1 and C2b kept for reference.
+W1 is live. W2 will reset saved beta runs again. B2 then measures the new 21-day game, with B1 and C2b kept for reference.
 
 ### New cards · Planned
 
 The [card catalogue](CARD-CATALOGUE.md) lists all 150 planned cards with cost, reach, rarity and effect. 38 are in the game today. The rival’s stop becomes a marker.
 
-**Working order** — W1, W2, B2, N1, C3, N2, N3, N4, then C4. Phase E questions can run alongside from N2 onward.
+**Working order** — H1, H2, H3, W2, B2, N1, C3, N2, N3, N4, then C4. Phase E questions can run alongside from N2 onward.
 
 | Order | Deliverable | Why here | Ready when |
 | --- | --- | --- | --- |

@@ -1,3 +1,4 @@
+import {countdown,daily,dayName,DAYS,when} from './days'
 import {Menu,Gallery,Today,TopBar,type Alert} from './DeskBar'
 import {Chip,DeskHand,RowLimit,type Spot} from './DeskHand'
 import {withIcons} from './Mod'
@@ -26,6 +27,7 @@ import {eligible,homes,progress,recordSeat,type SeatName} from './progress'
 import {localTraits,nominees,type Nominee} from './nominees'
 import {tactic} from './rival'
 import {useState,useEffect} from 'react'
+import {DatePlate} from './DatePlate'
 import {leaders,calendar,type Leader} from './calendar'
 import {Leaders,slot} from './Leaders'
 import {organiserSites,effects,assess,begin as start,commit,play,reply,type CardSave} from './cardRun'
@@ -240,7 +242,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    ...(current[1].length===1?[{text:'Down to one Diary card',act:()=>go(1)}]:[]),
    ...(current[2].length===1?[{text:'Down to one Crew card',act:()=>go(2)}]:[]),
    ...(choices.some(c=>'prompt' in c)&&!queued?[{text:'Decision available today',act:()=>document.querySelector<HTMLElement>('.decisionToggle')?.click()}]:[]),
-   ...(due>i+1?[{text:'Hearing due by turn '+due,act:()=>go(1)}]:[])
+   ...(due>i+1?[{text:'Hearing due by '+when(due),act:()=>go(1)}]:[])
   ]:[]
   const hand:Spot[][]=(current??[]).map((row,k)=>row.map((c,j)=>{
    const hint=suggestions.get(c),on=selection[k]===j
@@ -263,7 +265,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
     score={{label:seat+' · Labor '+(done?'result':'estimate'),value:alp,digits:2,suffix:'%',note:done?(won?'Seat retained':'Seat lost'):behindText,behind:!ahead,aside:(result.tally.ALP??0)+' to '+(result.tally.COA??0)}}
     seats={federal&&<HouseDetails head {...federal} done={done}/>}
     actions={current&&<Decisions targets={targets} choices={choices} balance={pp.balance} queued={save.queued} queue={queue}/>}
-    turn={done?'Election night':'Turn '+(i+1)+' of '+dates.length} date={done?'29 April 2028':dates[i]+' 2028'}
+    clock={<DatePlate turn={save.review||pending?i:i+1} over={done&&!save.review} due={due?[{turn:due,name:'Return hearing due'}]:promise?[{turn:i+1,name:'Promised forum due'}]:[]}/>}
     you={close=><div className="youPanel">
      <div className="youHead"><img src={'../'+person.art.src} alt="" style={{objectPosition:person.art.pos}} data-party="ALP"/><div><h3>{person.name}</h3><p>Labor candidate for {seat}</p><p><b>Goal · Hold {seat}</b></p></div></div>
      <dl className="traits"><dt className="good">{localTraits[nominee][0]}</dt><dd>{withIcons(localTraits[nominee][1])}</dd><dt className="bad">{localTraits[nominee][2]}</dt><dd>{withIcons(localTraits[nominee][3])}</dd>
@@ -276,12 +278,12 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   const story=turnStory(entry,seat,nominee,leader)
   return <div key={n} className="journalEntry">
    <div className="journalTop">
-    <b>Turn {n+1} · {entry.date}</b>
+    <b>{daily?dayName(n+1):'Turn '+(n+1)+' · '+entry.date}</b>
     <span className={`verdictPill pill-${v.tier}`}>{v.label}</span>
    </div>
    <div className="journalHeadline">{story.headline}</div>
    <div className="journalSummary">{entry.cards.map(c=>c.name).join(' · ')} · <b>{pts(net)} pts</b></div>
-   <Summary last={n===19} report={entry.effects}/>
+   <Summary last={n===DAYS-1} report={entry.effects}/>
    {journal.filter(j=>j.startsWith(dates[n]+' ·')).map(j=><div key={j} className="journalNote">{j}</div>)}
    <div className="journalActions">
     <button type="button" onClick={()=>setArchive({turn:n+1,kind:'turn'})}>Open dispatch</button>
@@ -295,7 +297,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
      <p>Match Local or Media tags across Diary and Crew for a boost. Three matching cards also save 1 stamina. Station and greetings, town hall and hearing, TV studio and late debate, office and letters, or photo and camera each make a stronger pair.</p>
      <p>Pin one spare per row for tomorrow. It takes one of tomorrow’s slots and must be used or lost.</p>
      <p>Rival pressure grows by 4 after an unanswered stop, up to 12. Visit the rival’s stop with a Local, Media or Contest Diary card to clear it. Two Local or two Media Diary cards in a row invite a counter.</p>
-     <p>Cards that change stamina sit out the next turn. Early voting cuts the last four swings by 40%.</p></>}/>}/>
+     <p>Cards that change stamina sit out the next turn. Early votes are in by the end, so swings in the last four days are 40% smaller.</p></>}/>}/>
    {error&&<p role="alert">Storage unavailable. This game is in memory only.</p>}
    {current?<Today alerts={alerts} issue={<>{briefing(g).headline} <em>+9 {briefing(g).issue?'Media':'Local'}</em></>} rival={<>{rival?.name} <em>{withIcons((rival?.hint??'')+(g.rivalPressure?' Rival pressure −'+g.rivalPressure+'.':''))}</em></>}/>:<div className="today"/>}
    {reports}
@@ -325,7 +327,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
       chips:(queued||canTrade||canPledge)&&<>
        {queued&&<span className={'chip queued'+(queued.reason?' invalid':'')}><span>{queued.name}{save.target?' · '+save.target:''}<small>{queued.reason||('price' in queued&&queued.price?queued.price:queued.cost+' PP')+' when you end the turn'}</small></span><button type="button" aria-label={'Undo '+queued.name} onClick={()=>queue()}>×</button></span>}
        {canTrade&&<Chip on={trade} change={setTrade} label="Trade reach for Support" detail="−9 reach, +10 Support"/>}
-       {canPledge&&<Chip on={pledge} change={setPledge} label={'Promise a hearing by turn '+(i+3)} detail="+10 Support kept, −10 missed"/>}</>,
+       {canPledge&&<Chip on={pledge} change={setPledge} label={'Promise a hearing by '+when(i+3)} detail="+10 Support kept, −10 missed"/>}</>,
       compare:swaps&&<Compare data={swaps} apply={choose}/>,
       end:{label:last?'Count votes':'End turn',disabled:!all||over||!!queued?.reason,act:()=>{if(all&&!over&&!queued?.reason)reset({...commit(save,all,held?keep:undefined,canPledge&&pledge,convert),review:'turn'})}}}}/>:
      done?<Outcome kicker={seat+' · Saturday 29 April 2028'} title={won?'Seat retained':'Seat lost'} line={pair} won={won} actions={<>

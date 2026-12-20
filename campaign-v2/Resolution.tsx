@@ -1,3 +1,4 @@
+import {countdown,daily,DAYS} from './days'
 import {ModIcon,mods} from './Mod'
 import {Summary} from './EffectSummary'
 import {SwingMap} from './SwingMap'
@@ -237,7 +238,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
  onKeyDown={e=>{if(e.code==='Space'&&factor&&!(e.target instanceof HTMLElement&&e.target.closest('summary'))&&!(e.target instanceof HTMLSelectElement)&&!(e.target as HTMLElement).classList.contains('soundToggle')){e.preventDefault();skip(true)}}}
  aria-labelledby="reportTitle" onCancel={e=>{e.preventDefault();finish()}}>
  <div className="mast">
-  <div><small className="kicker">Campaign dispatch{archived?' · Archive':''}</small><strong>Turn {String(turn).padStart(2,'0')} / 20 · {fullDate(entry.date)}</strong></div>
+  <div><small className="kicker">Campaign dispatch{archived?' · Archive':''}</small><strong>{daily?countdown(turn):'Turn '+String(turn).padStart(2,'0')+' / 20'} · {fullDate(entry.date)}</strong></div>
   <span className={`verdictPill pill-${verdict.tier}`}>{verdict.label}</span>
  </div>
  <div className="poll pinnedPoll">
@@ -255,7 +256,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
   </div>
   <div className="housePulse">
    <b>Labor {national.labor.to} seats ({seatDelta(national.labor.delta)})</b>
-   <span>{result.government?result.names[result.government]+' majority':turn===20?'Hung parliament':'No majority'}</span>
+   <span>{result.government?result.names[result.government]+' majority':turn===DAYS?'Hung parliament':'No majority'}</span>
   </div>
  </div>
  <div className="paper reportBody" tabIndex={0} aria-label="Campaign details">
@@ -291,7 +292,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
   <b className={`runningReach ${shownReach>0?'pos':shownReach<0?'neg':''}`}>{trial&&<ModIcon of="reach"/>}{trial&&!currentStep?'Net reach':'Reach'} {signed(shownReach)}</b>
  </div>
 
- {pollStarted&&<Summary last={turn===20} report={entry.effects} animate={!!factor}/>}
+ {pollStarted&&<Summary last={turn===DAYS} report={entry.effects} animate={!!factor}/>}
  <details className="scoreDetails">
  <summary>Scoring breakdown <b>{pts(total)} local primary pts</b></summary>
  <div className="breakdown">
@@ -352,7 +353,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
   <div className={`govProjection proj-${national.projectionTone}`}>{national.projection}</div>
  </details>}
 
- <div className="costline">Stamina spent {a.cost}/{entry.stamina}{turn<20?' · Next turn stamina '+a.next:''} · Poll includes national movement{factor>0?' · Click or Space to skip':''}</div>
+ <div className="costline">Stamina spent {a.cost}/{entry.stamina}{turn<DAYS?' · Next turn stamina '+a.next:''} · Poll includes national movement{factor>0?' · Click or Space to skip':''}</div>
  </div>
  <footer>
  {controls}

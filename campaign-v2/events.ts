@@ -63,7 +63,7 @@ export function afterTurn(g:ReturnType<typeof initial>,p:Order,promise:string,jo
    journal.push(timeline[turn-1]+' · '+promise+' · '+(kept?'Forum delivered':'Broken commitment')+' · '+pts(effect)+' pts')
    promise=''
   }
-  const id=schedule(g.seed,timeline.length===20).get(turn)
+  const id=schedule(g.seed,timeline.length>=20).get(turn)
   if(!id){
    if(p.reply)throw Error('Unexpected reply')
    return {promise,pending:undefined}

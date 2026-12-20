@@ -1,3 +1,4 @@
+import {countdown,daily,DAYS,runLength} from './days'
 import {trial,trialPrefix} from './beta'
 import {house,scenarios,type Scenario} from './house'
 import {d} from './Local'
@@ -15,7 +16,7 @@ function status(id?:Leader,nominee?:Nominee,seat?:SeatName,scenario?:Scenario){
   if(!data)return 'Start campaign'
   const last=JSON.parse(data)
   const n=last.orders.length
-  return n===(id?20:10)?'View result':'Resume · Turn '+(n+1)
+  return n===(id?DAYS:10)?'View result':'Resume · '+(id&&daily?countdown(n+1):'Turn '+(n+1))
  }catch{return 'Open campaign'}
 }
 
@@ -57,7 +58,7 @@ export function Leaders({scenario,setScenario,seat,change,open,back}:{scenario:S
  const members=(Object.keys(nominees) as Nominee[]).filter(id=>eligible(p,seat,id,incumbent))
  const options=(Object.keys(leaders) as Leader[]).filter(id=>eligible(p,seat,homes[seat],id))
  return <div className="leadPick cmp">
- <small>{seat} · Labor · 20 turns · {candidate?'2':'1'} of 2</small>
+ <small>{seat} · Labor · {runLength} · {candidate?'2':'1'} of 2</small>
  <h1>{candidate?'Choose your party leader':'Choose your local candidate'}</h1>
  {candidate?<div className="shortlist"><button onClick={()=>setCandidate(undefined)}>‹ Change candidate</button>
  <div><b>{nominees[candidate].name} · {seat}</b><br/>{localTraits[candidate][1]} {localTraits[candidate][3]}</div></div>:

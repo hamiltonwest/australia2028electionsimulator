@@ -1,3 +1,4 @@
+import {DAYS,debateTurn,lateFrom} from './days.ts'
 import type {House} from './house.ts'
 import {roll} from './trail.ts'
 
@@ -12,8 +13,8 @@ export function plan(seed:number,turn:number,party:Party,desk:Desk,races:Race[],
  const behind=seats<majority
  const draw=(key:string)=>roll(seed,party+'-'+key,turn)
  const funds=Math.min(8,desk.funds+2)
- const blitz=funds>=4&&(turn===20||turn===14||draw('spend')<(behind?.55:.3))
- const save=!blitz&&turn<20&&(funds<3||turn===13||draw('reserve')<.2)
+ const blitz=funds>=4&&(turn===DAYS||turn===debateTurn||draw('spend')<(behind?.55:.3))
+ const save=!blitz&&turn<DAYS&&(funds<3||turn===debateTurn-1||draw('reserve')<.2)
  const cost=blitz?4:save?1:2
  let target:Race|undefined
  let best=-Infinity
@@ -29,7 +30,7 @@ export function plan(seed:number,turn:number,party:Party,desk:Desk,races:Race[],
  const risk=blitz?30:save?5:14
  const backfire=draw('event')*100<risk
  // Hundredths of a primary point. Early votes reduce the remaining audience.
- const scale=turn>=17?.6:1
+ const scale=turn>=lateFrom?.6:1
  const effect=Math.round(scale*(backfire?-(blitz?25:10):blitz?46:save?14:28))
  const pitch=(backfire?-2:cost)+draw('pitch')*6
  return {party,seat:target.name,state:target.state,attack:target.winner!==party,margin:target.margin,

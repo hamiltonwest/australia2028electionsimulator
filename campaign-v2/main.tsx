@@ -1,3 +1,4 @@
+import {runLength} from './days'
 import {trial} from './beta'
 import {useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
@@ -14,7 +15,7 @@ const useGame=create<{who:number,seat:string}>(()=>({who:0,seat:'Dickson'}))
 const select=(seat:string)=>useGame.setState({seat})
 function Roster({play,cards,national}:{national:()=>void,play:()=>void,cards:()=>void}){
  const {who}=useGame()
- return <section className="team"><button className="commit" onClick={cards}>Local campaign · 20 turns</button><button className="nationalStart" onClick={national}>National campaign · 20 turns</button><button className="previous" onClick={play}>Previous campaigns · 2.2 / 0.3</button><small>Politician cards · 0{who+1} / 06</small><h2>Choose a campaign</h2><div className="deck">{candidates.map(([n,home,trait,party],i)=>
+ return <section className="team"><button className="commit" onClick={cards}>Local campaign · {runLength}</button><button className="nationalStart" onClick={national}>National campaign · {runLength}</button><button className="previous" onClick={play}>Previous campaigns · 2.2 / 0.3</button><small>Politician cards · 0{who+1} / 06</small><h2>Choose a campaign</h2><div className="deck">{candidates.map(([n,home,trait,party],i)=>
  <button key={n} aria-pressed={i===who} onClick={()=>useGame.setState({who:i,seat:home==='Queensland'?'Dickson':home})}>
  <img src={imageOf(n)} alt=""/><span><b>{n}</b><em>{home} · {party}</em></span>
  </button>)}</div><p>Senators open on a featured seat in their state.</p></section>
