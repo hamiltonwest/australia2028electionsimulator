@@ -25,6 +25,7 @@ faults="""()=>{
   for(const a of parts)for(const b of parts)if(a.name<b.name&&!(a.name==='score'&&b.name==='you')&&a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1)out.push('overlap '+a.name+' / '+b.name+' '+Math.round(Math.min(a.right,b.right)-Math.max(a.left,b.left)))}
  const action=document.querySelector('.actions'),stats=[...document.querySelectorAll('.stat')]
  if(action&&stats.some(e=>{const a=e.getBoundingClientRect(),b=action.getBoundingClientRect();return a.right>b.left+6&&a.bottom>b.top&&a.top<b.bottom}))out.push('stats under Decisions')
+ for(const e of document.querySelectorAll('.paperStage[open],.paperStage[open] .paper28,.paperName,.paperAd div,.paperStory h3'))if(e.scrollWidth>e.clientWidth+1)out.push('newspaper overflows '+e.className)
  if(document.documentElement.scrollWidth>innerWidth)out.push('sideways')
  return out}"""
 with sync_playwright() as w:
@@ -80,14 +81,19 @@ with sync_playwright() as w:
   pin.press('Space');assert '0 pinned' in p.locator('.pinCount').text_content()
   # A rally costs 10 Unity. The bar, the panel and the dispatch must agree.
   promised=''
-  turns=0;rows=set()
+  turns=0;rows=set();asked=0
   while turns<20:
    p.locator('.cdesk .when').wait_for()
    # The local campaign sometimes asks a question before the next cards are dealt.
-   if p.locator('dialog.dispatch[open] .story button').count():
+   if p.locator('dialog.paperStage[open] .paperStories').count():
     shot('question');check('question '+str(turns+1))
-    p.locator('dialog.dispatch[open] .story button').first.click()
+    assert p.locator('.paperStories .paperBox li').count()==6
+    asked+=1;n=asked%3
+    said=p.locator('.paperStory').nth(n).locator('.paperBox').inner_text()
+    p.locator('.paperStories .paperChoose').nth(n).click()
     p.locator('dialog.pressResult[open]').wait_for()
+    # Every figure in the late edition was printed on the answer.
+    for figure in p.locator('.pressResult .paperBox strong').all_inner_texts():assert figure in said,(figure,said)
     shot('answer');check('answer '+str(turns+1));p.locator('dialog.pressResult[open] .advance').click()
     p.locator('dialog[open]').wait_for(state='detached')
    p.locator('[data-card]').first.wait_for(state='attached')

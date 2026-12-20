@@ -5,7 +5,7 @@
 
 ### Start here if taking over development
 
-> Continue in campaign-v2. Check main and codex/campaign-v2 against the checkpoint before editing. B1 and C2b are complete. The beta opens at 3/2/2 on the new desk with the top bar, collector cards and modifier icons (sections 2B to 2D). Next for the interface is the chosen event design (section 2E). Next is B2 on the starting map. C3 finite decks follow. Test against the C2b results before changing deck strength. Phase E remains the next national story milestone. Push small verified checkpoints when authorised.
+> Continue in campaign-v2. Check main and codex/campaign-v2 against the checkpoint before editing. B1 and C2b are complete. The beta opens at 3/2/2 on the new desk with the top bar, collector cards and modifier icons (sections 2B to 2D). Local between-turn events are a newspaper (section 2E). Next is B2 on the starting map. C3 finite decks follow. Test against the C2b results before changing deck strength. Phase E remains the next national story milestone. Push small verified checkpoints when authorised.
 
 This is the consolidated brief. The roadmap tracks delivery. Earlier card and interface studies include proposals and historical observations. For implemented behaviour, check the code and tests at the revision you are working on. The balance targets and event flow below are proposals unless explicitly described as shipped.
 
@@ -13,7 +13,7 @@ This is the consolidated brief. The roadmap tracks delivery. Earlier card and in
 **Top bar** · Section 2B covers the bar for identity, score, resources and alerts. In beta.
 **Look and motion** · Section 2C records the chosen trading card look, how it moves and what is still open.
 **House style** · Section 2D is the rulebook for colour, type, cards, wording, icons, buttons and movement. Read it before adding any screen.
-**Between-turn events** · Section 2E holds six options and the standard effect wording. Awaiting a choice.
+**Between-turn events** · Section 2E covers the broadsheet newspaper now in beta, and the options it was chosen from.
 
 ## 1. What the player should experience
 
@@ -281,6 +281,7 @@ Values live at the top of `desk.css`.
 - **Fraunces** for names and headlines: cards, people, panel titles, plan names, results.
 - **Source Sans 3** for everything else. Figures are lining and tabular so columns line up and counting numbers do not jitter.
 - Sentence case. No all-capital labels and no letter-spacing.
+- **The newspaper is the one exception.** Between-turn events use Newsreader for news and UnifrakturCook for the masthead. Both stay inside `.paper28`. Figures, icons and buttons keep the house type.
 - Nothing below 12 px, apart from the map attribution at 11 px and the bar labels at 11.5 px on 320 px phones. Body text is 14 to 16 px.
 
 ### Cards
@@ -361,11 +362,19 @@ Card types use line icons instead: a map pin for Venue, a calendar for Diary and
 - `cardRules.test.mjs` fails if printed pair bonuses, local risk, tomorrow's stamina or wording drift from the game.
 - `desk-browser.py` fails on cut text, overlaps, sideways scroll, an overflowing full card, or a preview that disagrees with the result.
 
-## 2E. Between-turn events | Options to choose from
+## 2E. Between-turn events | The local newspaper
 
-**The problem.** Today's answers hide part of their effect. Going on radio can win 0.22 points or lose 0.21, but the screen gives only the odds. “Give the rival tonight's headline” costs 0.07 points and does not say so. The three answers also look identical.
+**In beta for local campaigns.** Option 5, Broadsheet, was chosen and developed further. The question arrives as the front page of the seat's own paper. The answer comes back as its late edition.
 
-**Agreed for every option.** Each answer shows its kind, its effects with icons and signs, any condition, and a button with its own verb and colour.
+| Part | What was built |
+| --- | --- |
+| Front page | Blackletter masthead named after the seat, two small joke ads that rotate, a date line, a black and white photo with print dots, the headline and a short lead |
+| Answers | Three ruled columns on desktop, three stories down the page on a phone. Each has its kind, headline, story, condition, effects and its own coloured button. |
+| Late edition | The result's headline and story, a stamp such as “It worked”, the exact change, and what to do next for a promise |
+| Movement | The morning paper spins in and settles. The late edition drops on top and is stamped. Instant speed and reduced motion show it still. |
+| Copy | Four original lines for each of the six events. The paper, ads and events are fictional and the page says so. No real masthead was copied. |
+
+**No hidden effects.** The old answers left numbers out. Every answer now prints its full effect.
 
 | Kind | Meaning | Effects shown | Button |
 | --- | --- | --- | --- |
@@ -373,20 +382,26 @@ Card types use line icons instead: a map pin for Venue, a calendar for Diary and
 | Gamble | One roll, settled tonight | The real odds for that event, such as 64% goes well +0.22 pts and 36% goes badly −0.21 pts | Go on air, purple |
 | Sure thing | Known result, no roll | +20 Power, less if Power is nearly full. −0.07 pts. | Stay quiet, green |
 
+- The printed figures and the game share one source, `stakes` in `events.ts`. `events-paper.test.mjs` checks both, including kept and broken promises. No rule or balance figure changed.
+- Code is in `EventPaper.tsx` and `paper.css`. The standard game keeps its old question screen.
+- On a 375 px phone the page runs about 1,150 px tall, so the second and third answers need a scroll.
+
+**Still open.** Phase E national questions should reuse this page with a national masthead. Reading tests with new players are still needed.
+
+### Options considered
+
 | Option | Idea | Best at | Watch for |
 | --- | --- | --- | --- |
 | 1. Front page | The event is a newspaper. Each answer is a clipping, and on desktop it previews tomorrow's headline. | Most character | Headlines need room, so phones leave them out |
 | 2. Answer cards | Answers use the collector card layout from the hand | Most consistent with the rest of the game | Less of a change of scene |
 | 3. Live cross | A TV report. Each answer has a bar from losing to winning votes, with bigger dots for likelier results. Select, then confirm. | Clearest comparison of risk | One extra tap. Power does not fit on the vote bar |
 | 4. Tabloid splash | Ad strip, reversed masthead, big photo, then a huge capital headline. The answers are three short stories. | Closest to a real tabloid, and the most fun | Each event needs its own punchy headline. Capitals are allowed only inside the newspaper. |
-| 5. Broadsheet | Serif masthead with a small ad either side, a lead story and three ruled columns | Calmest to read, and it uses existing event titles | Less colourful |
+| **5. Broadsheet (chosen)** | Serif masthead with a small ad either side, a lead story and three ruled columns | Calmest to read, and it uses existing event titles | Less colourful |
 | 6. Picture paper | Promo strip and coloured masthead. Every answer has its own photo, headline and story. | Most visual | Needs three photos per event |
 
 Options 4 to 6 use an invented paper, The Dickson Advertiser, with invented ads. They follow general newspaper conventions and copy no real masthead. The paper's name follows the player's seat. On phones the page runs about 900 px tall, so the last answer may need a short scroll.
 
-Boards for phone and desktop are on the [visual directions canvas](https://claude.ai/artifact/D7Y4iJHdFrGVMwEqsD5fdZ), page “Between-turn events” (private to the owner until shared). Nothing here is built yet.
-
-**Ready when.** All six events and their result screens use the chosen layout. The effects shown match the result for every answer. Rules and balance stay the same. Checks pass at 320 px and with the keyboard.
+Boards are on the [visual directions canvas](https://claude.ai/artifact/D7Y4iJHdFrGVMwEqsD5fdZ), page “Between-turn events” (private to the owner until shared).
 
 ## 3. Balance evidence at Phase D
 
@@ -455,7 +470,7 @@ for policy in early adaptive organise; do
 done
 ```
 
-The C2b checkpoint passes 78 tests. The collector cards add 3 that check the printed rules against the game. No rule or balance figure changed with the desk. Phase D passed 74. The table in section 3 reproduces only on the pre-C2b rules. For a gameplay release, run `npm run build` and include the generated `../campaign-build/` with the source. Each production build changes the release stamp and resets beta runs. Keep classic saves and collection progress separate. Documentation-only edits need no game rebuild.
+The C2b checkpoint passes 78 tests. The collector cards add 3 that check the printed rules against the game, and the newspaper adds 1 for its figures. No rule or balance figure changed with the desk. Phase D passed 74. The table in section 3 reproduces only on the pre-C2b rules. For a gameplay release, run `npm run build` and include the generated `../campaign-build/` with the source. Each production build changes the release stamp and resets beta runs. Keep classic saves and collection progress separate. Documentation-only edits need no game rebuild.
 
 Serve the repository root with `python3 -m http.server 4917 --bind 127.0.0.1`. With Python Playwright and Chromium available, run these checks from `campaign-v2/` in a second terminal.
 

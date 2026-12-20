@@ -31,6 +31,7 @@ import {Leaders,slot} from './Leaders'
 import {organiserSites,effects,assess,begin as start,commit,play,reply,type CardSave} from './cardRun'
 import {type Pick3,type Card,type Keep,isForum,atRival,holdBlock,combo,cost} from './hand'
 import {Dispatch} from './Campaign'
+import {EventQuestion,EventResult,warmPaper} from './EventPaper'
 import {d,parties,venues} from './Local'
 import {primary} from './game'
 import {briefing,pts} from './trail'
@@ -84,6 +85,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const sites=useMemo(()=>locations(seat),[seat])
  const [view,setView]=useState(0)
  const gallery=useRef<HTMLDialogElement>(null)
+ useEffect(()=>{if(trial)warmPaper()},[])
  const [unlockFailed,failUnlock]=useState(false)
  const [pins,pin]=useState<number[]>([-1,-1,-1])
  const [selection,select]=useState<number[]>([-1,-1,-1])
@@ -220,10 +222,11 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   save.queued==='radio'?'Radio · +8 risk':'',a.scrutiny?'Low support · +8 risk':'',a.local.note,a.reaction,a.trait.note,convert?'Packed hall · +10 Support':a.pair.name?a.pair.name+' +'+a.pair.boost+' reach':'Mixed plan',a.pair.discount?'−1 cost':'',a.matched?'Issue bonus':'',a.repeat?'Repeat penalty':'',
   a.covered?'Rival contested':'Rival unopposed',leader&&!last&&save.queued!=='radio'?'Next rival penalty '+(a.nextPressure?'−'+a.nextPressure:'0'):''
  ].filter(Boolean).join(' · ')
- const reports=save.review==='press'&&history[i-1]?.response?<PressResult seat={seat} entry={history[i-1]} close={closeReview}/>:
+ const Question=trial?EventQuestion:Dispatch,Answered=trial?EventResult:PressResult
+ const reports=save.review==='press'&&history[i-1]?.response?<Answered seat={seat} entry={history[i-1]} close={closeReview}/>:
  save.review==='turn'&&result&&history.length>0?<Resolution resumed={resumed} nominee={nominee} leader={leader} turn={i} scenario={scenario} seed={save.seed} result={result} entry={history[i-1]} next={pending?'Answer the press':done?'Election night':'Next turn'} close={closeReview}/>:
- pending?<Dispatch seat={seat} card={pending} date={dates[i-1]} respond={n=>reset({...reply(save,sites,n),review:leader?'press':undefined})}/>:
- archive?.kind==='press'&&history[archive.turn-1]?.response?<PressResult archived seat={seat} entry={history[archive.turn-1]} close={()=>setArchive(null)}/>:
+ pending?<Question seat={seat} card={pending} date={dates[i-1]} respond={n=>reset({...reply(save,sites,n),review:leader?'press':undefined})}/>:
+ archive?.kind==='press'&&history[archive.turn-1]?.response?<Answered archived seat={seat} entry={history[archive.turn-1]} close={()=>setArchive(null)}/>:
  archive?.kind==='turn'&&archivedResult&&history[archive.turn-1]?<Resolution archived nominee={nominee} leader={leader} turn={archive.turn} scenario={scenario} seed={save.seed} result={archivedResult} entry={history[archive.turn-1]} next="Close dispatch" close={()=>setArchive(null)}/>:null
  const points=(n:number)=>pts(n).replace('-','−')
  if(pp&&leader&&nominee&&result&&local){

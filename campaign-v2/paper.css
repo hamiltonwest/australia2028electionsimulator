@@ -1,0 +1,54 @@
+/* Between-turn events are a newspaper. It is the one place with its own type, and it stays inside .paper28. */
+@font-face{font-family:"Paper Serif";src:url('@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2') format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:"Paper Serif";src:url('@fontsource-variable/newsreader/files/newsreader-latin-opsz-italic.woff2') format('woff2');font-weight:200 800;font-style:italic;font-display:swap}
+@font-face{font-family:"Paper Masthead";src:url('@fontsource/unifrakturcook/files/unifrakturcook-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
+.cdesk .paperStage{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;padding:20px;box-sizing:border-box;border:0;border-radius:0;background:none;overflow:auto;overscroll-behavior:contain;opacity:1;transform:none}.cdesk .paperStage[open]{display:grid;align-content:safe center;justify-items:center}
+.cdesk .paperStage::backdrop{background:radial-gradient(circle at 50% 40%,#4a3b26f2,#1d1509fa)}
+/* The late edition replaces the morning one, so its backdrop is already there. */
+.cdesk .pressResult.paperStage::backdrop{transition:none;opacity:1}@starting-style{.cdesk .pressResult.paperStage[open]::backdrop{opacity:1}}
+.cdesk .paper28{--paper:#f8f3e5;--ink2:#1b1813;--faint:#5b5344;--serif:"Paper Serif",Georgia,"Times New Roman",serif;
+ position:relative;width:min(1120px,100%);box-sizing:border-box;padding:24px 36px 28px;color:var(--ink2);font:400 16px/1.38 var(--serif);font-variant-numeric:lining-nums;
+ background:linear-gradient(90deg,#0000 49.8%,#6b5a3a14 50%,#0000 50.6%),radial-gradient(ellipse at 50% 35%,#fdfaf0,#f8f3e5 62%,#eee5cf);box-shadow:0 1px 0 #fff8 inset,1px 1px 2px #1b181366,4px 5px 0 -1px #ebe1c9,5px 6px 2px -1px #1b181380,8px 10px 0 -2px #ddd1b5,9px 12px 4px -2px #1b181380,0 36px 70px -10px #000c}
+.cdesk .paperStage .paper28{isolation:isolate}
+:where(.cdesk) .inkIcon{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
+
+.cdesk .masthead{display:grid;grid-template-columns:158px minmax(0,1fr) 158px;align-items:center;gap:0 18px;padding:0;background:none;color:inherit;border:0}
+.cdesk .paperName{margin:0;font:700 min(6.200vw,74px,calc(1660px/var(--letters)))/1 "Paper Masthead","Paper Serif",Georgia,serif;text-align:center;white-space:nowrap}
+:where(.cdesk) .paperAd{display:flex;align-items:center;gap:9px;min-height:62px;box-sizing:border-box;padding:7px 9px;border:1px solid var(--ink2);outline:1px solid var(--ink2);outline-offset:-4px}:where(.cdesk) .paperAd .inkIcon{width:32px;height:32px;stroke-width:1.300}
+.cdesk .paperAd b{display:block;font:700 15.500px/1.05 var(--serif)}.cdesk .paperAd span{display:block;margin-top:2px;font:italic 400 12.500px/1.12 var(--serif)}
+.cdesk .dateline{grid-column:1/-1;display:grid;grid-template-columns:1fr auto 1fr;margin:11px 0 0;padding:4px 2px;border-top:1px solid var(--ink2);border-bottom:3px double var(--ink2);font:400 14.500px/1.3 var(--serif)}:where(.cdesk) .dateline span:nth-child(2){font-style:italic}:where(.cdesk) .dateline span:last-child{text-align:right}
+
+:where(.cdesk) .paperLead{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:28px;align-items:center;margin-top:16px}
+.cdesk .paperPhoto{margin:0;min-width:0}:where(.cdesk) .paperPhoto>div{position:relative;height:clamp(180px,30dvh,290px);background:#cfc5ac;overflow:hidden}
+.cdesk .paperPhoto img{display:block;width:100%;height:100%;max-height:none;border-radius:0;object-fit:cover;filter:grayscale(1) contrast(1.140) brightness(1.060);mix-blend-mode:multiply}
+/* Print dots */
+:where(.cdesk) .paperPhoto>div:after{content:"";position:absolute;inset:0;background:radial-gradient(circle,#1b181338 .6px,#0000 1px) 0 0/3px 3px}
+.cdesk .paperPhoto figcaption{margin-top:5px;padding:0;background:none;font:400 12px/1.25 var(--serif);color:var(--faint)}
+:where(.cdesk) .paperSplash{min-width:0}.cdesk .paper28 h2{margin:0;font:700 clamp(34px,4.700vw,60px)/.98 var(--serif);letter-spacing:-.022em;color:inherit;text-wrap:balance}
+.cdesk .paperDeck{margin:12px 0 0;font:italic 400 clamp(17px,1.700vw,21px)/1.28 var(--serif);color:#38322a}
+.cdesk .paperIntro{margin:11px 0 0;padding-top:10px;border-top:1px solid #1b181355;font:400 16px/1.36 var(--serif)}
+
+:where(.cdesk) .paperStories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 37px;margin-top:17px;padding-top:15px;border-top:1px solid var(--ink2);box-shadow:0 -3px 0 var(--paper),0 -4px 0 var(--ink2)}
+.cdesk [data-kind="0"]{--kind:#7a4a12;--kindInk:#fff6e6}.cdesk [data-kind="1"]{--kind:#56407a;--kindInk:#f8f4ff}.cdesk [data-kind="2"]{--kind:#3f5a24;--kindInk:#f7fbee}
+:where(.cdesk) .paperStory{position:relative;min-width:0;display:flex;flex-direction:column}:where(.cdesk) .paperStories .paperStory+.paperStory:before{content:"";position:absolute;left:-19px;top:0;bottom:0;width:1px;background:#1b181366}
+.cdesk .paperKind{display:flex;align-items:center;gap:6px;margin:0;font:700 15px/1.2 var(--text);color:var(--kind)}:where(.cdesk) .paperKind .inkIcon{width:18px;height:18px;stroke-width:2}
+.cdesk .paperStory h3{margin:5px 0 0;font:700 25px/1.04 var(--serif);letter-spacing:-.012em;color:inherit;text-wrap:balance}
+.cdesk .paperCopy{margin:8px 0 12px;font:400 15.500px/1.34 var(--serif)}.cdesk .paperCopy b{font-weight:700}
+.cdesk .paperBox{list-style:none;margin:auto 0 0;padding:0;border-top:2px solid var(--ink2);border-bottom:1px solid var(--ink2);font:500 15.500px/1.1 var(--text)}.cdesk .paperBox li{display:flex;align-items:center;gap:8px;padding:7px 1px}.cdesk .paperBox li+li{border-top:1px solid #1b18132e}.cdesk .paperBox .mi{width:17px;height:17px;margin:0}.cdesk .paperBox strong{margin-left:auto;font-size:18px;font-weight:800;white-space:nowrap}:where(.cdesk) .paperBox .gain{color:#23602f}:where(.cdesk) .paperBox .cost{color:#963f0c}
+.cdesk .paperChoose,.cdesk .paperStage .advance{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:48px;margin-top:12px;padding:0 16px;border:0;border-radius:5px;background:var(--kind);color:var(--kindInk);font:700 17px/1 var(--text);transition:filter .16s,transform .16s var(--settle)}:where(.cdesk) .paperChoose .inkIcon{stroke-width:2}
+.cdesk .paperStage .advance{background:var(--dark);color:var(--gold)}@media(hover:hover){.cdesk .paperChoose:hover{filter:brightness(1.2)}.cdesk .paperStage .advance:hover{filter:none;background:#3a342a}}.cdesk .paperChoose:active{transform:scale(.98)}
+.cdesk .paperStamp{position:absolute;z-index:1;right:18px;bottom:20px;transform:rotate(-8deg);padding:7px 17px 8px;border:3px solid currentColor;border-radius:6px;background:#f8f3e5ec;font:800 clamp(22px,2.700vw,32px)/1 var(--serif);white-space:nowrap}:where(.cdesk) .paperStamp.gain{color:#23602f}:where(.cdesk) .paperStamp.cost{color:#963f0c}
+:where(.cdesk) .late .paperSplash>.paperKind{margin-bottom:6px}:where(.cdesk) .late .paperStory{margin-top:16px}.cdesk .late .paperCopy{margin:10px 0 0}.cdesk .late h2{font-size:clamp(32px,4vw,50px)}:where(.cdesk) .late .paperPhoto>div{height:clamp(200px,46dvh,400px)}
+
+@media(max-height:800px) and (min-width:781px){.cdesk .paperStage{padding:12px}.cdesk .paper28{padding:16px 32px 18px}.cdesk .paperName{font-size:min(5vw,62px,calc(1500px/var(--letters)))}:where(.cdesk) .paperAd{min-height:54px;padding-block:5px}.cdesk .dateline{margin-top:7px}:where(.cdesk) .paperLead{margin-top:12px}:where(.cdesk) .paperPhoto>div{height:clamp(150px,26dvh,200px)}.cdesk .paper28 h2{font-size:clamp(32px,4vw,48px)}.cdesk .paperDeck{margin-top:7px;font-size:17.500px}.cdesk .paperIntro{margin-top:8px;padding-top:7px;font-size:15.500px}:where(.cdesk) .paperStories{margin-top:13px;padding-top:11px}.cdesk .paperStory h3{font-size:22px}.cdesk .paperCopy{margin:5px 0 9px;font-size:15px;line-height:1.28}.cdesk .paperBox li{padding:5px 1px}.cdesk .paperChoose{min-height:44px;margin-top:10px}}
+@media(max-width:900px) and (min-width:781px){.cdesk .masthead{grid-template-columns:minmax(0,1fr)}:where(.cdesk) .paperAd{display:none}}
+@media(max-width:780px){
+ .cdesk .paperStage{padding:0}.cdesk .paperStage[open]{align-content:start}.cdesk .paper28{width:100%;min-height:100dvh;padding:11px 14px max(18px,env(safe-area-inset-bottom));box-shadow:none;font-size:15.500px}.cdesk .paper28:before,.cdesk .paper28:after{display:none}
+ .cdesk .masthead{grid-template-columns:1fr 1fr;gap:9px 8px}.cdesk .paperName{grid-row:2;grid-column:1/-1;font-size:min(52px,calc((100vw - 30px)/var(--letters)*2.400))}:where(.cdesk) .paperAd{min-height:46px;padding:5px 7px;gap:7px}:where(.cdesk) .paperAd .inkIcon{width:26px;height:26px}.cdesk .paperAd b{font-size:14px}.cdesk .paperAd span{font-size:12px;line-height:1.08}
+ .cdesk .dateline{display:flex;justify-content:space-between;margin-top:0;font-size:13px;white-space:nowrap}
+ :where(.cdesk) .paperLead{display:block;margin-top:10px}:where(.cdesk) .paperPhoto>div{height:118px}.cdesk .paperPhoto figcaption{margin-top:3px;line-height:1.15}
+ .cdesk .paper28 h2{margin-top:9px;font-size:min(9.400vw,39px)}.cdesk .paperDeck{margin-top:6px;font-size:16.500px;line-height:1.24}.cdesk .paperStories~*,.cdesk .paper28:not(.late) .paperIntro{display:none}
+ :where(.cdesk) .paperStories{grid-template-columns:minmax(0,1fr);gap:15px;margin-top:13px;padding-top:12px}:where(.cdesk) .paperStories .paperStory+.paperStory{padding-top:13px;border-top:1px solid #1b181366}:where(.cdesk) .paperStories .paperStory+.paperStory:before{display:none}
+ :where(.cdesk) .paperStories .paperStory{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px}:where(.cdesk) .paperStories .paperStory>*{grid-column:1/-1}.cdesk .paperStories h3{grid-area:1/1;margin:0;font-size:22px}.cdesk .paperStories .paperKind{grid-area:1/2;align-self:start;padding-top:3px;font-size:14px}.cdesk .paperStories .paperBox{display:grid;grid-template-columns:1fr 1fr}.cdesk .paperStories .paperBox li{display:grid;grid-template-columns:auto 1fr;gap:1px 6px;font-size:14px}.cdesk .paperStories .paperBox li+li{border-top:0;border-left:1px solid #1b18132e;padding-left:12px}.cdesk .paperStories .paperBox strong{grid-column:2;margin:0;font-size:18px}.cdesk .paperCopy{margin:5px 0 9px;font-size:15px;line-height:1.28}.cdesk .paperBox li{padding:6px 1px}.cdesk .paperChoose,.cdesk .paperStage .advance{min-height:46px;margin-top:9px}
+ :where(.cdesk) .late .paperPhoto>div{height:210px}:where(.cdesk) .late .paperSplash>.paperKind{margin-top:12px}.cdesk .late h2{margin-top:0}
+}

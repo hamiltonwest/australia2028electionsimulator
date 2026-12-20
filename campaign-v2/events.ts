@@ -26,9 +26,11 @@ function schedule(seed:number,long:boolean){
  if(roll(seed,'timing',2)<.5)times.push(9)
  return new Map(times.map((turn,i)=>[turn,deck[i]]))
 }
+/** What each answer is worth, in hundredths of a point. The screen prints these same numbers. */
+export const stakes={kept:9,broken:-28,win:22,lose:-21,quiet:-7} as const
 function offer(id:Id,seed:number,turn:number,reward=2){
  const odds=60+Math.floor(roll(seed,'press-odds',turn)*11)-5
- return {id,...questions[id],odds,options:replies[id].map((label,i)=>({label,
+ return {id,...questions[id],odds,reward,options:replies[id].map((label,i)=>({label,
   benefit:['Gain 0.09 points if you deliver','Reach the whole electorate','Gain '+reward+' political power'][i],
   cost:['Hold a forum next turn. Breaking your word costs 0.28 points.',odds+'% chance of success. A poor answer loses support.','Give the rival tonight’s headline.'][i]}))}
 }
@@ -56,7 +58,7 @@ export function answer(save:Save,venues:readonly string[],option:number):Save{
 export function afterTurn(g:ReturnType<typeof initial>,p:Order,promise:string,journal:string[],timeline=dates,pp?:Treasury){
   const turn=g.orders.length
   if(promise){
-   const kept=p.action===0, effect=kept?9:-28
+   const kept=p.action===0, effect=kept?stakes.kept:stakes.broken
    g.shift+=effect
    journal.push(timeline[turn-1]+' · '+promise+' · '+(kept?'Forum delivered':'Broken commitment')+' · '+pts(effect)+' pts')
    promise=''
@@ -71,7 +73,7 @@ export function afterTurn(g:ReturnType<typeof initial>,p:Order,promise:string,jo
   const {option,id:chosen}=p.reply
   if(chosen!==id||!Number.isInteger(option)||!card.options[option])throw Error('Invalid reply')
   const success=roll(g.seed,'press',turn)*100<card.odds
-  const effect=[0,success?22:-21,-7][option]
+  const effect=[0,success?stakes.win:stakes.lose,stakes.quiet][option]
   g.shift+=effect
   if(option===0)promise=card.title
   const power=option===2?(pp?rewardPress(pp,turn):2):0

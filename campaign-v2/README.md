@@ -4,7 +4,7 @@
 
 Campaign beta at `/campaign-build/?effects=1`. Start a 20-turn campaign and select the Unity, Support or PP counter for details. Playtest runs have separate local and national save slots. Playtest wins do not award collection unlocks. The standard address keeps existing rules. With the repository served on port 4917, run `python3 desk-browser.py 4917` to check the beta and `python3 board-browser.py 4917` to check the standard game.
 
-The beta desk uses Fraunces and Source Sans 3, self-hosted under the SIL Open Font License. Card photos are in `assets/img/campaign-cards`. Their sources and licences are in `cardArt.ts` and shown in the game under **Menu → Cards and photo credits**.
+The beta desk uses Fraunces and Source Sans 3, and the between-turn newspaper uses Newsreader and UnifrakturCook. All are self-hosted under the SIL Open Font License. Card photos are in `assets/img/campaign-cards`. Their sources and licences are in `cardArt.ts` and shown in the game under **Menu → Cards and photo credits**.
 
 Open **Compare → Multiple cards** to try a different plan without ending the turn. Check **Decisions** for one-turn dilemmas and extra options when Unity, Candidate Support or Public Confidence reaches 75%. These actions compete for one decision per turn. Run `python3 compare-browser.py 4917` to check both roles.
 

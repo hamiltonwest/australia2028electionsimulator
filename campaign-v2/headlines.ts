@@ -316,6 +316,8 @@ const pressCopy:Record<string,{
  }
 }
 
+/** The headline each answer can lead to. The gamble has two. */
+export const tomorrow=(id:string)=>{const c=pressCopy[id];return c?[[c.pledgeHeadline],[c.winHeadline,c.lossHeadline],[c.briefHeadline]]:[[],[],[]]}
 export function pressConsequence(response:NonNullable<TurnResult['response']>,seat:string):PressConsequence{
  const {card,option,effect,power,success}=response
  const copy=pressCopy[card.id]??{
