@@ -196,6 +196,10 @@ Movement never blocks a tap. A second tap redirects the card already moving. Fol
 - Screen readers hear the row, the pick, the pair and the stamina left. Everything works without swiping or holding.
 - Local and national campaigns, rows of one to three cards, pinned cards, hearing swaps and travel costs all fit.
 
+### M1–M5 · The map
+
+A local stop's location barely affects the result today, so the map has little to do. [The map brief](MAP-BRIEF.md) covers the new look, real roads, named areas, a headquarters, lasting support and the order to build them. It is a proposal.
+
 ### W1–W2 · Three weeks to election day
 
 **W1 is in beta.** The 21 days, date plate and calendar are live. W2, the polling places, is next. Until then early votes still cut swings by 40% in the last four days.
@@ -350,7 +354,7 @@ At 320 px keep the portrait, score, three resources and Decisions. Phones show t
 
 **Measured.** In headless Chromium at 1280 × 720 the typical frame took 16.7 ms, which is 60 frames a second, and stayed there with the processor slowed four times. The worst single frame was 60 ms at normal speed and 239 ms when slowed, both while the turn was being calculated. Real phones have not been measured.
 
-**Phones.** The card on show lifts from its slot and the other two rise from their row tabs. They gather, then land on the report's tiles. On short screens they tuck behind the report's footer.
+**Phones.** The card on show lifts from its slot and the other two rise from the plan tray. They gather, then land on the report's tiles. On short screens they tuck behind the report's footer.
 
 **Still open.** Map previews for an unplayed card, rarity itself and a reading test with new players remain.
 
