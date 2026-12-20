@@ -161,3 +161,8 @@
 /* Safari on iPhone draws its tap highlight as a box around the whole seat. The seat's own outline already shows the tap. */
 .cdesk .atlas,.cdesk .atlas *{-webkit-tap-highlight-color:transparent}
 .cdesk .atlas .leaflet-interactive:focus{outline:none}
+
+/* While cards fly into the dispatch, the next day's hand waits out of sight. */
+:root[data-flying] .cdesk .handRows{opacity:0;transition:none}
+/* Played cards keep their colour while the dispatch scores them. */
+.resolution .reportCards .cardStep.state-pending{opacity:1;transform:none}

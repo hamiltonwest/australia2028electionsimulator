@@ -619,6 +619,13 @@ Boards are on the [visual directions canvas](https://claude.ai/artifact/D7Y4iJHd
 - An urgent alert covers the headlines in gold until the player taps it. It then joins the headlines. It returns only if the problem goes away and comes back.
 - With animation off, one headline shows at a time and changes every 6.5 seconds.
 
+### Into the dispatch
+
+- On End turn the three played cards lift where they are while the rest of the hand drops away.
+- When the dispatch opens, each card makes one move into its tile at a single scale, trimming to the tile's shape on the way. The tile fades in under it as it lands. Nothing squashes or pauses halfway.
+- The next day's hand stays out of sight until the dispatch closes, then deals in.
+- Played cards keep their colour while the dispatch scores them.
+
 ### Decisions and tags
 
 Chosen from three drafts: the panel from A, and the tags from C.

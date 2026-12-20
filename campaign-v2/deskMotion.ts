@@ -133,6 +133,7 @@ export function useTilt(root:RefObject<HTMLElement|null>){
 // so the report can mount underneath while they are still moving.
 let flight:{layer:HTMLElement,clones:HTMLElement[],restore:()=>void,timer:number}|undefined
 function clearFlight(){
+ if(!document.querySelector('dialog[open]'))delete document.documentElement.dataset.flying
  if(!flight)return
  clearTimeout(flight.timer)
  flight.restore()
@@ -224,10 +225,10 @@ export function launch(root:HTMLElement|null):Promise<void>{
     {transform:`rotate(${(i-1)*2.5}deg) scale(1.03)`,opacity:1}],{duration:380*pace,delay:i*26*pace,easing:settle,fill:'both'})
   })
  }
- const gap=boxes[0].width+16,middle=innerWidth/2
- if(!phone)clones.forEach((c,i)=>c.animate([{transform:'none'},
-  {transform:`translate(${middle+(i-1)*gap-boxes[i].left-boxes[i].width/2}px,${innerHeight*.42-boxes[i].top-boxes[i].height/2}px) rotate(${(i-1)*2.5}deg) scale(1.06)`}
- ],{duration:360*pace,delay:i*26*pace,easing:settle,fill:'both'}))
+ // On desktop the cards only lift where they are. They travel once, straight into the dispatch, when it opens.
+ if(!phone)clones.forEach((c,i)=>c.animate([{transform:'none'},{transform:'translateY(-16px) scale(1.04)'}],{duration:220*pace,delay:i*20*pace,easing:settle,fill:'both'}))
+ // The next day's hand stays out of sight until the dispatch closes.
+ document.documentElement.dataset.flying='true'
  flight={layer,clones,timer:window.setTimeout(clearFlight,2600),restore(){
   picks.forEach(p=>p.parentElement!.style.visibility='')
   falls.forEach(a=>a.cancel())
@@ -252,14 +253,12 @@ export function land(targets:HTMLElement[]){
   const start=getComputedStyle(clone).transform
   clone.getAnimations().forEach(a=>a.cancel())
   const left=parseFloat(clone.style.left),top=parseFloat(clone.style.top),w=parseFloat(clone.style.width),h=parseFloat(clone.style.height)
-  targets[i].style.opacity='0'
-  return clone.animate([{transform:start},
-   {transform:`translate(${to.left+to.width/2-left-w/2}px,${to.top+to.height/2-top-h/2}px) scale(${to.width/w},${to.height/h})`}
-  ],{duration:460*pace,delay:i*45*pace,easing:settle,fill:'both'}).finished.catch(()=>{}).then(()=>{
-   // Cross-fade the played face into the printed one as it touches down.
-   targets[i].style.opacity=''
-   return clone.animate([{opacity:1},{opacity:0}],{duration:190*pace,fill:'forwards'}).finished.catch(()=>{})
-  })
+  // One move, at one scale, so nothing squashes. The card trims to the tile's shape on the way and hands over to it as it lands.
+  const scale=to.width/w,cut=Math.max(0,(h-to.height/scale)/2),move=`translate(${to.left+to.width/2-left-w/2}px,${to.top+to.height/2-top-h/2}px) scale(${scale})`
+  const timing={duration:520*pace,delay:i*50*pace,easing:settle,fill:'both'} as const
+  targets[i].animate([{opacity:0},{opacity:0,offset:.55},{opacity:1}],timing)
+  return clone.animate([{transform:start,clipPath:'inset(0 round 12px)',opacity:1},{opacity:1,offset:.6},
+   {transform:move,clipPath:`inset(${cut}px 0 round ${12/scale}px)`,opacity:0}],timing).finished.catch(()=>{})
  })
  Promise.all(runs).then(()=>current.layer.remove())
 }
@@ -267,6 +266,7 @@ export function land(targets:HTMLElement[]){
 /** Fade a report away before React removes it. */
 export function leave(dialog:HTMLDialogElement|null,then:()=>void){
  const pace=animationPace()
+ delete document.documentElement.dataset.flying
  if(!dialog||!pace||dialog.dataset.leaving){if(!dialog?.dataset.leaving)then();return}
  dialog.dataset.leaving='true'
  const timing={duration:170*pace,easing:'ease-in',fill:'forwards'} as const
