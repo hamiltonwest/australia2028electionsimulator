@@ -6,7 +6,7 @@
 
 **Trading card desk in beta** — One [top bar](DESIGN-BRIEF.md#2b-top-bar--who-am-i-am-i-winning-what-needs-me) with your politician in the top left, collector cards with standard rules text, an icon for every modifier and [new movement](DESIGN-BRIEF.md#2c-look-and-motion--trading-cards) for both campaigns.
 
-**Next interface step · Between-turn events** — Choose one of [three designs](DESIGN-BRIEF.md#2e-between-turn-events--options-to-choose-from), then build it. Every answer will show its full effect.
+**Next interface step · Between-turn events** — Choose one of [six designs](DESIGN-BRIEF.md#2e-between-turn-events--options-to-choose-from), then build it. Every answer will show its full effect.
 
 **House style** — New screens follow [section 2D of the design brief](DESIGN-BRIEF.md#2d-house-style).
 
@@ -26,7 +26,7 @@ This page sets the delivery order and tracks progress. The [interface brief](UI-
 | D | E4, D4, UI-4.4 | Trade influence for opportunities and build around politician traits | Implemented in beta |
 | Card overhaul | C1–C5 | Read effects, plan a turn, pin a spare and draw stronger rare cards from a finite deck | C1, C2a, C2b and most of C5 in beta, C3 next |
 | Top bar | T1–T3 | See who you are, whether you are winning and what needs attention in one bar | T1–T3 in beta |
-| Between-turn events | V1–V3 | See what each answer does before choosing it | Three designs drafted, awaiting a choice |
+| Between-turn events | V1–V3 | See what each answer does before choosing it | Six designs drafted, awaiting a choice |
 | Balance | B1–B5 | Separate scenario difficulty from card, leader and event balance | B1 and C2b check complete, B2 next |
 | E | E5, D4 follow-up, UI-5, 4.2–4.3 | Face a national question each turn and a debate on turn four | Next |
 | F | 4.4–6.0 | Resolve the election, pursue leadership and build a collection | Planned |
@@ -117,7 +117,7 @@ Plan, wireframe and results are in [design brief sections 2B and 2C](DESIGN-BRIE
 
 | Order | Deliverable | Ready when |
 | --- | --- | --- |
-| V1 · Choose a design | Front page, Answer cards or Live cross. Drafted for phone and desktop. | One is chosen, or parts are combined. |
+| V1 · Choose a design | Front page, Answer cards, Live cross, Tabloid splash, Broadsheet or Picture paper. Drafted for phone and desktop. | One is chosen, or parts are combined. |
 | V2 · Question screen | All six local events in the chosen layout, with kind, effects, condition and a distinct button for each answer. | Effects shown match the result for every answer. No rule or balance figure changes. |
 | V3 · Result screen | The same layout carries through to the result. Phase E national questions reuse it. | Promises show their deadline. Reload and double taps cannot repeat an effect. |
 
@@ -134,7 +134,7 @@ Plan, wireframe and results are in [design brief sections 2B and 2C](DESIGN-BRIE
 | Collector cards | Full-size card to open and read, standard rules text, flavour lines, and all 39 in the gallery | Live |
 | Modifier icons | 13 icons beside every modifier, with a key in the Menu | Live |
 | House style | Colour, type, wording, icon, button and movement rules written down | In the brief |
-| Event designs | Three options with every effect shown | Awaiting a choice |
+| Event designs | Six options with every effect shown | Awaiting a choice |
 
 Fixed along the way: End turn ignoring quick taps at Instant speed, map moves lost during a zoom, and a Coalition portrait with three people in it. The standard game's layout is unchanged.
 

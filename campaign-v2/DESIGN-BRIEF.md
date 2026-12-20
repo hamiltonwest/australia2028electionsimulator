@@ -13,7 +13,7 @@ This is the consolidated brief. The roadmap tracks delivery. Earlier card and in
 **Top bar** · Section 2B covers the bar for identity, score, resources and alerts. In beta.
 **Look and motion** · Section 2C records the chosen trading card look, how it moves and what is still open.
 **House style** · Section 2D is the rulebook for colour, type, cards, wording, icons, buttons and movement. Read it before adding any screen.
-**Between-turn events** · Section 2E holds three options and the standard effect wording. Awaiting a choice.
+**Between-turn events** · Section 2E holds six options and the standard effect wording. Awaiting a choice.
 
 ## 1. What the player should experience
 
@@ -378,6 +378,11 @@ Card types use line icons instead: a map pin for Venue, a calendar for Diary and
 | 1. Front page | The event is a newspaper. Each answer is a clipping, and on desktop it previews tomorrow's headline. | Most character | Headlines need room, so phones leave them out |
 | 2. Answer cards | Answers use the collector card layout from the hand | Most consistent with the rest of the game | Less of a change of scene |
 | 3. Live cross | A TV report. Each answer has a bar from losing to winning votes, with bigger dots for likelier results. Select, then confirm. | Clearest comparison of risk | One extra tap. Power does not fit on the vote bar |
+| 4. Tabloid splash | Ad strip, reversed masthead, big photo, then a huge capital headline. The answers are three short stories. | Closest to a real tabloid, and the most fun | Each event needs its own punchy headline. Capitals are allowed only inside the newspaper. |
+| 5. Broadsheet | Serif masthead with a small ad either side, a lead story and three ruled columns | Calmest to read, and it uses existing event titles | Less colourful |
+| 6. Picture paper | Promo strip and coloured masthead. Every answer has its own photo, headline and story. | Most visual | Needs three photos per event |
+
+Options 4 to 6 use an invented paper, The Dickson Advertiser, with invented ads. They follow general newspaper conventions and copy no real masthead. The paper's name follows the player's seat. On phones the page runs about 900 px tall, so the last answer may need a short scroll.
 
 Boards for phone and desktop are on the [visual directions canvas](https://claude.ai/artifact/D7Y4iJHdFrGVMwEqsD5fdZ), page “Between-turn events” (private to the owner until shared). Nothing here is built yet.
 
