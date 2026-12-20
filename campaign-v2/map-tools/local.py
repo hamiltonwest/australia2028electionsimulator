@@ -11,7 +11,7 @@ from shapely.ops import linemerge,unary_union
 from shapely.affinity import affine_transform
 here=os.path.dirname(os.path.abspath(__file__));root=os.path.join(here,'..','..','campaign-geography')
 # Seat: tile zoom, padding in degrees, electorate office suburb (suburb only, from aph.gov.au)
-seats={'Dickson':(12,(.2,.13),'Strathpine'),'Grayndler':(13,(.13,.09),'Marrickville'),'Rankin':(12,(.2,.14),'Logan Central'),'Sydney':(13,(.12,.09),'Redfern')}
+seats={'Dickson':(12,(.2,.13),'Strathpine'),'Grayndler':(13,(.13,.09),'Marrickville'),'Rankin':(12,(.2,.14),'Logan Central'),'Sydney':(13,(.12,.09),'Redfern'),'Corio':(12,(.2,.13),'Geelong')}
 head={'User-Agent':'campaign28-map-tools'}
 def get(url):
     raw=urllib.request.urlopen(urllib.request.Request(url,headers=head)).read()

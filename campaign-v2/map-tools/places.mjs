@@ -14,7 +14,7 @@ const inside=(geo,lat,lon)=>(geo.type==='Polygon'?[geo.coordinates]:geo.coordina
  return c
 })
 const out={}
-for(const seat of ['Dickson','Grayndler','Rankin','Sydney']){
+for(const seat of ['Dickson','Grayndler','Rankin','Sydney','Corio']){
  const geo=shapes.find(f=>f.properties.name===seat).geometry,rows=window.BOOTHS2025[seat].b
  const local=JSON.parse(fs.readFileSync(at('../../campaign-geography/local/'+seat+'.json')))
  // Lord Howe Island votes in Sydney but is a two-hour flight away.
@@ -25,7 +25,7 @@ for(const seat of ['Dickson','Grayndler','Rankin','Sydney']){
   if(home!==seat&&b[2]<500)return []
   return [[b[5].replace(new RegExp(' ('+seat+' )?PPVC$','i'),'')+' pre-poll',+b[0].toFixed(4),+b[1].toFixed(4),b[2],...(home===seat?[]:[home])]]
  })
- const all={places:local.places.filter(p=>p[4]&&p[0]!==seat).map(p=>[p[0],+p[1].toFixed(4),+p[2].toFixed(4)]),
+ const all={places:local.places.filter(p=>p[4]&&p[0]!=='Sydney').map(p=>[p[0],+p[1].toFixed(4),+p[2].toFixed(4)]),
   centres,booths:of(1,n=>n+' booth')}
  for(const k in all){all[k].sort((a,b)=>a[0]<b[0]?-1:1);if(new Set(all[k].map(x=>x[0])).size!==all[k].length)throw Error('Same name twice in '+seat+' '+k)}
  out[seat]=all

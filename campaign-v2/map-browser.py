@@ -3,7 +3,7 @@ Usage: python3 map-browser.py 4917 [--webkit]"""
 import os,re,sys
 from playwright.sync_api import sync_playwright
 url='http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1'
-people={'Dickson':'ali_france','Grayndler':'anthony_albanese','Rankin':'jim_chalmers','Sydney':'tanya_plibersek'}
+people={'Dickson':'ali_france','Grayndler':'anthony_albanese','Rankin':'jim_chalmers','Sydney':'tanya_plibersek','Corio':'richard_marles'}
 ink="()=>{const c=document.querySelector('.mapArt');if(!c||!c.width)return 0;const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,s=new Set();for(let i=0;i<d.length;i+=4*97)s.add((d[i]>>4)+','+(d[i+1]>>4)+','+(d[i+2]>>4));return s.size}"
 with sync_playwright() as w:
  b=w.webkit.launch() if '--webkit' in sys.argv else w.chromium.launch(executable_path='/usr/bin/chromium' if os.path.exists('/usr/bin/chromium') else None,args=['--no-sandbox'])

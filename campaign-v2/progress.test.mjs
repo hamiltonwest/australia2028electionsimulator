@@ -52,3 +52,9 @@ test('a classic Labor win unlocks leadership across seats without granting local
   assert.ok(!eligible(progress(store),seat,'penny_wong',incumbent))
  }
 })
+test('the standard game keeps its four seats',async()=>{
+ const {seatNames}=await import('./progress.ts')
+ assert.deepEqual(seatNames,['Dickson','Grayndler','Rankin','Sydney'])
+ const store=memory();store.setItem('campaign_v2_career_1',JSON.stringify({members:['richard_marles'],leaders:[]}))
+ assert.deepEqual(progress(store).members,[])
+})

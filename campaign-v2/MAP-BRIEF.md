@@ -89,6 +89,7 @@ Your headquarters is the seat's **electorate office**. It is set for you, so day
 | Grayndler | Marrickville |
 | Rankin | Logan Central |
 | Sydney | Redfern |
+| Corio | Geelong |
 
 - The office belongs to the seat. Anyone standing there uses it.
 - Stops in the office's area or next to it cost nothing extra.

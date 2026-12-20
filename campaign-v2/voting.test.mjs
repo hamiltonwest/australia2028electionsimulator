@@ -48,6 +48,7 @@ test('shared centres are the ones at least 500 of the seat’s voters used, and 
  assert.deepEqual(shared('Grayndler'),['Glebe in Sydney','Haymarket in Sydney','Ultimo in Sydney','Wynyard in Sydney'])
  assert.deepEqual(shared('Rankin'),['Brisbane Central in Brisbane','Moorooka in Moreton'])
  assert.equal(shared('Sydney').length,7)
+ assert.deepEqual(shared('Corio'),['Torquay in Corangamite'])
  for(const p of Object.values(places))for(const c of p.centres)assert(!c[4]||c[3]>=500)
  // Every seat in the country has a centre to name on the national trail.
  for(const [s,r] of Object.entries(window.BOOTHS2025))assert(r.b.some(b=>b[4]===5&&b[0]!=null&&b[2]>=500&&!b[5].startsWith('EAV')),s)
@@ -58,9 +59,9 @@ test('shared centres are the ones at least 500 of the seat’s voters used, and 
 test('1,000 campaigns keep to the calendar through redraws, pins and borrowed organisers',()=>{
  const seen={contest:0,carriedPoll:0,organised:0,slots:[0,0,0]}
  for(let seed=0;seed<1000;seed++){
-  const seat=Object.keys(places)[seed%4],sites=localSites(seat),where=p=>new Set(places[seat][p].map(x=>x[0]))
+  const seat=Object.keys(places)[seed%5],sites=localSites(seat),where=p=>new Set(places[seat][p].map(x=>x[0]))
   const ordinary=where('places'),centres=where('centres'),booths=where('booths')
-  let save={...begin(seed,'anthony_albanese',{Dickson:'ali_france',Grayndler:'anthony_albanese',Rankin:'jim_chalmers',Sydney:'tanya_plibersek'}[seat]),experiment:true},state=play(save,sites),asked
+  let save={...begin(seed,'anthony_albanese',{Dickson:'ali_france',Grayndler:'anthony_albanese',Rankin:'jim_chalmers',Sydney:'tanya_plibersek',Corio:'richard_marles'}[seat]),experiment:true},state=play(save,sites),asked
   for(let i=0;i<21;i++){
    if((seed+i)%5===0&&state.pp.balance>=20){save={...save,redraw:true};state=play(save,sites)}
    const [stops]=state.current,polls=stops.filter(c=>c.poll),target=briefing(state.g).target
@@ -129,4 +130,13 @@ test('every beta card is complete, and polling cards say what early voting does'
  }
  assert.equal(combo([{id:'prepoll',tag:'local',contested:true},{id:'forum',tag:'local'},{id:'volunteers',tag:'local'}]).name,'Taking the fight to them')
  assert.equal(spareStop([{id:'a'},{id:'b',carried:true},{id:'c',contested:true}]),0)
+})
+test('Corio is a beta campaign for Richard Marles with traits of its own',async()=>{
+ const {homes,seatNames}=await import('./progress.ts'),{localEffect,localTraits}=await import('./nominees.ts')
+ assert(seatNames.includes('Corio')&&homes.Corio==='richard_marles')
+ const card=(id,tag,contested)=>({id,tag,contested}),field=card('leaflet','local')
+ assert.equal(localEffect('richard_marles',[card('home','local',true),card('walk','local'),field],false).reach,5)
+ assert.equal(localEffect('richard_marles',[card('home','local'),card('radio','media'),field],false).reach,-3)
+ assert.equal(localEffect('richard_marles',[card('home','local',true),card('radio','media'),field],false).reach,2)
+ const mine=seatNames.map(s=>localTraits[homes[s]].join());assert.equal(new Set(mine).size,mine.length)
 })

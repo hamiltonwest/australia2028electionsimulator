@@ -1,8 +1,11 @@
+import {daily} from './days.ts'
 import {leaders,type Leader} from './calendar.ts'
 import {type Nominee} from './nominees.ts'
 
-export const homes={Dickson:'ali_france',Grayndler:'anthony_albanese',Rankin:'jim_chalmers',Sydney:'tanya_plibersek'} as const
+export const homes={Dickson:'ali_france',Grayndler:'anthony_albanese',Rankin:'jim_chalmers',Sydney:'tanya_plibersek',Corio:'richard_marles'} as const
 export type SeatName=keyof typeof homes
+/** Corio is only in the beta, with its own map and stops. */
+export const seatNames=(Object.keys(homes) as SeatName[]).filter(s=>daily||s!=='Corio')
 export const incumbent='anthony_albanese'
 export const progressKey='campaign_v2_career_1'
 type StoragePort=Pick<Storage,'getItem'|'setItem'>
@@ -22,7 +25,7 @@ export function progress(store:StoragePort):Progress{
  const ids=Object.keys(leaders) as Leader[]
  const unlocked=ids.filter(id=>leaders[id].grade!=='V'&&wins.has(id))
  const vault=ids.filter(id=>leaders[id].grade==='V'&&owned?.[id])
- const members=Object.values(homes).filter(id=>list(saved?.members).includes(id))
+ const members=seatNames.map(s=>homes[s]).filter(id=>list(saved?.members).includes(id))
  // The original Hall of Fame rolls over after 60 games.
  if(unlocked.some(id=>!list(saved?.leaders).includes(id))){
   try{store.setItem(progressKey,JSON.stringify({members,leaders:unlocked}))}catch{/* use the imported results this session */}

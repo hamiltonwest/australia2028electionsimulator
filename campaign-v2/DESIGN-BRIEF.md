@@ -294,6 +294,10 @@ Good Friday is turn 6, Easter Sunday turn 8, Easter Monday turn 9 and Anzac Day 
 - The bar is 108 px tall on desktop and 131 px on phones. The map gives up the height on phones. Short desktop screens save it from gaps and padding, so cards keep all their text.
 - Sections below that describe the older single-row bar and tear-off date page are kept as history.
 
+### Adding a local seat
+
+Add it to `seats` in `map-tools/local.py`, to the list in `map-tools/places.mjs` and to `homes` in `progress.ts`. Run both tools. Give the candidate traits that no other candidate has, such as Marles gaining 5 reach at the rival's stop. New seats are beta only.
+
 ### Party colours
 
 Colours come from the main simulator and are washed towards the desk's paper, so they sit with the cream and brass. They live in `partyColours.ts`, and a test fails if they drift from the main site.

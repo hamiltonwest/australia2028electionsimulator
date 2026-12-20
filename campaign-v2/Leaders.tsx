@@ -2,7 +2,7 @@ import {countdown,daily,DAYS,runLength} from './days'
 import {trial,trialPrefix} from './beta'
 import {house,scenarios,type Scenario} from './house'
 import {d} from './Local'
-import {homes,eligible,incumbent,progress,type SeatName} from './progress'
+import {homes,seatNames,eligible,incumbent,progress,type SeatName} from './progress'
 import {useState} from 'react'
 import {leaders,type Leader} from './calendar'
 import {effects} from './cardRun'
@@ -63,7 +63,7 @@ export function Leaders({scenario,setScenario,seat,change,open,back}:{scenario:S
  {candidate?<div className="shortlist"><button onClick={()=>setCandidate(undefined)}>‹ Change candidate</button>
  <div><b>{nominees[candidate].name} · {seat}</b><br/>{localTraits[candidate][1]} {localTraits[candidate][3]}</div></div>:
  <><label>Electorate<select value={seat} onChange={e=>change(e.target.value as SeatName)}>
- {(Object.keys(homes) as SeatName[]).map(s=><option key={s} value={s}>{s} · {nominees[homes[s]].name}</option>)}
+ {seatNames.map(s=><option key={s} value={s}>{s} · {nominees[homes[s]].name}</option>)}
  </select></label>
  <label>2028 starting conditions<select value={scenario} onChange={e=>setScenario(e.target.value as Scenario)}>
  {Object.entries(scenarios).map(([key,s])=><option key={key} value={key}>{s.title}</option>)}
@@ -78,8 +78,8 @@ export function Leaders({scenario,setScenario,seat,change,open,back}:{scenario:S
  members.map(id=>
  <Card seat={seat} key={id} id={id} choose={()=>{setCandidate(id);window.scrollTo(0,0)}} label={id===homes[seat]?'Sitting member':'Unlocked candidate'}/>)}
  </div>
- <details className="careerRecord"><summary>Career unlocks · {p.members.length}/4 members · {p.vault.length} Vault Legends</summary>
- {(Object.keys(homes) as SeatName[]).map(s=><p key={s}>{nominees[homes[s]].name} · {p.members.includes(homes[s])?'Available everywhere':'Win '+s}</p>)}
+ <details className="careerRecord"><summary>Career unlocks · {p.members.length}/{seatNames.length} members · {p.vault.length} Vault Legends</summary>
+ {seatNames.map(s=><p key={s}>{nominees[homes[s]].name} · {p.members.includes(homes[s])?'Available everywhere':'Win '+s}</p>)}
  <p>Party leaders · {options.map(id=>leaders[id].name).join(', ')}</p>
  <p>Progress is saved in this browser. Original campaign rewards must be on this same site.</p></details>
  <div className="archive"><button onClick={back}>‹ Electorate explorer</button><button data-classic onClick={()=>open('old')}>10-turn version · {status()}</button></div>

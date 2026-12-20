@@ -20,6 +20,8 @@
 
 **New top bar in beta** — A [vote pie, gauges and 21-day track](DESIGN-BRIEF.md#2b-top-bar--who-am-i-am-i-winning-what-needs-me) beside the full portrait. Party colours now match the main simulator.
 
+**Corio in beta** — Richard Marles is the fifth local campaign, with a drawn map of Geelong, its real booths and Torquay as a centre shared with Corangamite. He starts 8.13 points ahead, so it is a gentler seat than Dickson.
+
 **Next · M2, then M3–M5 (planned)** — Cards on the map, named areas, the electorate office as headquarters, and support that lasts. Order: M2, M3, M4, B2, N1.
 
 **Balance step after that · B2** — Test the opening map and matched routes against [B1](BALANCE-B1.md) and C2b. Include the harder local seats found in C2b.
