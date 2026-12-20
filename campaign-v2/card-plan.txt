@@ -1,0 +1,154 @@
+# id | name | tag | cost | reach | rarity | effect     (first 12/14/13 are the cards in the game now)
+[Venue]
+rival|Rival stop|Rival|4|18|C|At this stop, clears rival pressure. Risk +29 points.
+market|Shopping strip|Local|1|4|C|With a Crew card costing 1 or less, +5 reach.
+home|Friendly crowd|Local|2|8|C|With a Rest Crew card, +6 reach.
+swing|Marginal area|Local|3|13|C|If the seat is within 1 point, +6 reach.
+hostile|Hostile turf|Contest|5|22|U|Risk +29 points. If it works, tomorrow +10 reach.
+hq|Headquarters|Rest|0|0|C|Tomorrow +2 stamina.
+studio|Local studio|Media|2|7|C|With a Media Diary card, risk −10 points.
+platform|Station|Local|2|8|C|Pairs with Station greetings, +9 reach, −1 stamina.
+hall|Town hall|Local|3|12|C|Pairs with Community forum or Listening session, +9 reach, −1 stamina.
+tv|TV studio|Media|4|16|U|Pairs with Late debate, +11 reach, −1 stamina.
+road|Road trip|Local|3|16|C|Tomorrow −1 stamina. If tomorrow’s Venue is a different type, +6 reach.
+office|Office|Local|1|2|C|Tomorrow +1 stamina. Pairs with Reply to residents, +10 reach, −1 stamina.
+show|Regional show|Local|4|24|U|Can be visited once only. Tomorrow −3 stamina.
+pub|Front bar|Local|2|5|C|+5 Unity, or +10 if Unity is 33% or less.
+fete|School fete|Local|2|7|C|+5 Support.
+footy|Footy ground|Local|4|17|C|If your last visit worked, +8 reach.
+surf|Surf club|Local|2|7|C|With 3 or more stamina left over, +6 reach.
+growers|Growers’ market|Local|1|3|C|With a Local Diary card, +5 reach.
+campus|University campus|Local|3|13|C|With a Media Crew card, +7 reach.
+hospital|Hospital forecourt|Local|3|11|U|Counts as keeping a hearing, whatever the Diary card.
+aged|Retirement village|Local|2|7|C|If Support is 33% or less, +9 reach.
+factory|Factory floor|Local|3|13|C|With a Crew card costing 4 or more, −1 stamina.
+mine|Mine site|Contest|4|21|C|Always −5 Support.
+wharf|Wharf gates|Local|3|14|C|+5 Unity and −5 Support.
+fire|Fire station|Local|2|6|C|If it backfires, the vote loss is halved.
+garden|Community garden|Local|1|2|C|+2 reach for each Local Venue visited so far, up to +10.
+library|Library|Local|1|3|U|Swap one unplayed Diary card now, free.
+gym|Indoor sports centre|Local|2|8|C|+4 reach for each card carried over from yesterday.
+childcare|Childcare centre|Local|2|7|R|A Local issue today counts twice.
+pressclub|Press club|Media|3|13|R|A Media issue today counts twice.
+airport|Airport|Media|3|12|U|Tomorrow, choose from five Venues.
+caravan|Caravan park|Local|1|5|C|Cancels the repeat penalty on your Diary card.
+estate|New housing estate|Local|3|12|U|If you are behind in the seat, +7 reach.
+parade|Main street parade|Local|5|25|U|Releases all pins.
+memorial|Memorial hall|Local|2|6|R|Halves rival pressure.
+rooftop|Rooftop fundraiser|Media|3|8|U|+10 Power and −5 Support.
+bowls|Bowls club|Local|2|7|C|If Unity is 67% or more, +7 reach.
+commhall|Community centre|Local|2|7|C|If Support is 67% or more, +7 reach.
+booth|Outside broadcast van|Media|2|9|U|Half the time +10 reach, otherwise −5 reach.
+court|Courthouse steps|Contest|4|18|L|The rival cannot visit this place for three turns.
+tram|Bus interchange|Local|1|4|U|After a Rest Diary card yesterday, costs 0 stamina.
+ferry|Ferry terminal|Local|2|8|U|Before the turn ends, move to any other stop for free.
+tafe|Trade school|Local|2|8|C|With a Local Crew card, get 1 stamina back now.
+bingo|Bingo night|Local|1|3|C|+1 reach for every two turns played.
+garage|Garage sale|Local|0|2|C|With a Diary card costing 2 or less, +6 Power.
+trucks|Food truck park|Local|2|8|R|With three different tags in play, +8 reach.
+wind|Wind farm|Media|3|13|R|If your Diary card matches today’s issue, +10 Power.
+cleanup|Storm clean-up|Local|3|9|R|With no Media cards in play, +10 Support.
+polling|Polling booth|Local|2|9|C|Ignores the early voting cut.
+heartland|Rival heartland|Contest|6|30|L|Risk +40 points. If it works, the rival loses a turn’s tactic.
+[Diary]
+forum|Community forum|Local|4|18|C|Keeps a hearing, +10 Support, or promise one.
+radio|Morning radio|Media|3|16|C|Risk +21 points. With a Station stop, +6 reach.
+rally|Marathon rally|Local|6|28|U|If it works, +10 Support. Always −10 Unity. Tomorrow −2 stamina.
+walk|Street walk|Local|2|10|C|+2 reach for each Local card in today’s plan.
+post|Social post|Media|1|7|C|Risk +21 points. If it works, +7 reach.
+policy|Policy launch|Media|5|23|U|Risk +21 points. If it works, tomorrow’s Diary card gains +5 reach.
+prep|Quiet preparation|Rest|0|0|C|Tomorrow +3 stamina. After Full mobilisation, +10 Unity.
+doors|Door knocking|Local|3|14|C|Ignores rival pressure.
+listen|Listening session|Local|2|9|C|Keeps a hearing, +10 Support. If Support is 33% or less, +10 Support.
+commute|Station greetings|Local|2|13|C|Tomorrow −1 stamina. Pairs with Station, +9 reach, −1 stamina.
+callin|Talkback calls|Media|4|19|C|Risk +21 points, less 7 for each other Media card.
+night|Late debate|Media|5|27|U|Risk +21 points. Tomorrow −2 stamina. Pairs with TV studio, +11 reach, −1 stamina.
+letters|Reply to residents|Local|1|4|C|Tomorrow +1 stamina. Pairs with Office, +10 reach, −1 stamina.
+photo|Photo opportunity|Media|2|11|C|Risk +21 points. Pairs with Camera operator, +10 reach, −1 stamina.
+doorstop|Doorstop interview|Media|1|12|C|Risk +35 points. If it works, rival pressure −4.
+apology|Public apology|Local|2|0|U|+15 Support and −5 Unity.
+budget|Budget reply|Media|5|21|U|Risk +21 points. If it works, +10 Power and +5 Unity.
+run|Charity run|Local|3|13|C|Tomorrow, your first card costs 1 less stamina.
+breakfast|Supporters’ breakfast|Local|2|6|C|+5 Power for each pinned card.
+twotowns|Two-town tour|Local|4|15|R|A second stop gets half the reach.
+attack|Attack ad|Media|4|20|C|If it works, rival pressure −8. Always −5 Support.
+goodnews|Good news ad|Media|4|17|C|Risk +10 points. If it works, +5 Support.
+podcast|Podcast|Media|2|8|C|Tomorrow and the day after, +3 reach.
+column|Newspaper column|Media|2|10|C|No risk. Cannot be part of a pair.
+petition|Petition|Local|1|3|C|Gains +6 reach each time it is pinned.
+stall|Street stall|Local|1|5|U|Play a second Diary card costing 2 or less.
+presser|Press conference|Media|3|14|U|Choose whether today’s issue is Local or Media.
+nightshift|Night shift visit|Local|3|12|C|+5 Unity. Tomorrow −1 stamina.
+factsheet|Fact sheet drop|Local|2|8|C|Your next Media Diary card has no risk.
+barbecue|Community barbecue|Local|3|11|C|With two other Local cards, +10 Unity.
+lunch|Business lunch|Media|2|7|C|−5 Support and +15 Power.
+teletown|Tele-town hall|Local|3|13|U|Takes the tag of your Venue card.
+debateprep|Debate prep|Rest|0|0|U|Tomorrow, risk −20 points.
+dayoff|Day off|Rest|0|0|C|Tomorrow +2 stamina and +5 Unity.
+retreat|Strategy retreat|Rest|1|0|C|Tomorrow, draw 1 extra Crew card.
+review|Campaign review|Rest|0|0|C|Tomorrow, one free redraw.
+stunt|Viral stunt|Media|3|10|R|Risk +30 points. If it works, this card’s reach doubles.
+livecross|Live cross|Media|4|20|C|Risk +25 points, or none if Support is 67% or more.
+clip|Parliament clip|Media|3|12|U|Uses the reach of yesterday’s Diary card if it was higher.
+pledge|Cost-of-living pledge|Local|4|16|R|+10 Support now. −10 Support if tomorrow’s Diary card is Media.
+school|School visit|Local|2|9|C|After two turns without a Media card, +5 Support.
+hecklers|Meet the hecklers|Contest|3|16|C|Risk +15 points. At the rival’s stop, +10 reach.
+handwritten|Handwritten notes|Local|1|6|C|Matches any Crew tag for pairs.
+festival|Multicultural festival|Local|3|13|U|With three different tags in play, −2 stamina.
+signing|Pledge signing|Local|2|7|U|Moves a hearing deadline back one turn.
+exclusive|Exclusive story|Media|3|16|R|Risk +21 points. Shows the rival’s next two stops.
+feature|Front-page feature|Media|6|32|R|Costs 15 Power as well as stamina.
+whistle|Whistle-stop tour|Local|5|20|R|+4 reach for each different Venue type in your last three turns.
+earlyvote|Early voting push|Local|4|15|L|In the last four turns, +12 reach.
+finalpitch|Final pitch|Media|6|24|L|In the last two turns, pair bonuses double.
+[Crew]
+leaflet|Letterbox run|Local|1|5|C|+3 reach for each Letterbox run already played, up to +9.
+volunteers|Volunteers|Local|2|10|C|With Rival stop and Community forum, +12 reach.
+media|Media advisers|Media|3|9|C|Risk −15 points.
+blitz|Full mobilisation|Local|5|22|U|Stops rival pressure growing. Always −10 Unity. Tomorrow −2 stamina.
+off|Stand down|Rest|0|0|C|Tomorrow +2 stamina. With two other Rest cards, +10 Unity.
+research|Research desk|Media|2|7|C|Risk −8 points, or −25 with Policy launch.
+phones|Phone bank|Local|3|13|C|+1 reach for every 5 points of Support above 50%.
+press|Press delegation|Media|4|16|U|Risk −15 points. If it works, +10 Power.
+union|Union organisers|Local|4|20|C|Tomorrow −1 stamina, unless Unity is 67% or more.
+camera|Camera operator|Media|2|8|C|Risk −12 points. Pairs with Photo opportunity, +10 reach, −1 stamina.
+drivers|Volunteer drivers|Local|1|3|C|Tomorrow +1 stamina. Interstate travel is free.
+digital|Digital team|Media|3|14|C|Risk −15 points. Tomorrow −1 stamina.
+mentors|Branch mentors|Local|2|9|C|At the rival’s stop, +10 Unity.
+checkers|Fact checkers|Media|3|6|R|If it backfires, nothing is lost.
+fundraisers|Fundraisers|Local|2|4|C|+15 Power.
+advance|Advance team|Local|2|7|C|Tomorrow’s Venue costs 1 less stamina.
+director|Field director|Local|4|10|R|Your Venue card’s reach rises by half.
+speech|Speechwriter|Media|3|7|R|Your Diary card’s reach rises by a third.
+pollster|Pollster|Media|2|5|C|Cuts today’s risk by a third.
+streetteam|Street team|Local|1|8|C|Single use. It leaves your deck once played.
+data|Data team|Media|3|10|C|Tomorrow, draw 1 extra Diary card.
+scrutineers|Scrutineers|Local|2|5|U|On the final turn, +20 reach.
+legal|Legal team|Media|3|9|U|Ignores the rival’s tactic today.
+crisis|Crisis team|Media|3|8|U|Cancels any Support loss today.
+elders|Party elders|Local|2|6|U|Cancels any Unity loss today.
+youth|Youth wing|Local|2|13|C|Always −5 Unity.
+interns|Interns|Local|0|4|C|Risk +5 points. Tomorrow, your Crew card costs 1 less stamina.
+guest|Celebrity guest|Media|5|27|U|If it backfires, −10 Support.
+translators|Translators|Local|2|8|C|Matches any tag for pairs.
+bus|Bus crew|Local|3|9|R|Visit a second Venue costing 2 or less for half its reach.
+catering|Catering|Local|1|2|C|With two other Local cards, tomorrow +2 stamina.
+captains|Doorknock captains|Local|3|12|C|Pairs with Door knocking, +10 reach, −1 stamina.
+signs|Sign crew|Local|1|3|U|This Venue type gains +3 reach for the rest of the campaign.
+rivalwatch|Rival watchers|Local|2|7|C|At the rival’s stop, +9 reach.
+spin|Spin doctors|Media|4|14|C|If it backfires, +15 Power.
+policyunit|Policy unit|Media|3|8|U|If Unity is 67% or more, your Diary card has no risk.
+liaisons|Community liaisons|Local|2|8|U|A hearing kept or missed today counts twice.
+whips|Whip’s office|Local|3|9|C|+10 Unity and −10 Power.
+treasurer|Treasurer|Rest|1|0|C|+3 Power for each stamina left over.
+recruiters|Recruiters|Local|3|6|C|Tomorrow and the day after, +5 Unity.
+nightcrew|Night crew|Local|3|14|U|Go 1 stamina over budget today and repay it tomorrow.
+oldhands|Old hands|Local|3|10|R|Repeats the effect of yesterday’s Crew card.
+band|Local band|Local|2|9|C|With a Venue costing 4 or more, +6 reach.
+watchers|News monitors|Media|2|6|C|Shows tomorrow’s issue.
+canvass|Canvassers|Local|3|11|C|+1 Support for every 10 reach played today.
+marshals|Safety marshals|Local|2|6|C|Halves the risk at Rival and Contest Venues.
+logistics|Logistics desk|Media|2|7|U|Pin one extra card today.
+merch|Merch stand|Local|1|3|R|If you score a pair, +10 Power.
+momentum|Momentum team|Media|4|13|L|Today’s pair bonus counts again tomorrow at half strength.
+gotv|Get-out-the-vote team|Local|6|27|L|In the last four turns, costs 2 less stamina.

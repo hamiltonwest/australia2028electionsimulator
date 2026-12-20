@@ -125,6 +125,19 @@ Start with a shared preset list for each scenario. Give each campaign its own se
 
 All four examples can keep the same hearing. The illustrative upgrades replace the base card when drawn. Show their actual benefit once and respect effect caps. Rare cards should win a like-for-like comparison while cheap commons still finish combos or rescue a tight budget. Start with stronger campaign draws available to everyone. Keep purchased or collected politician art separate from deck strength. If extending rarity to politicians later, test stronger signature abilities with a stated liability and equal scenario access before changing the picker.
 
+### N1–N4 · 150 cards, every one different
+
+The target is 50 Venue, 50 Diary and 50 Crew cards. [The catalogue](CARD-CATALOGUE.md) has the full draft, including new effects for 19 of the 39 live cards. [The roadmap](ROADMAP.md#new-cards--planned) sets the order.
+
+- **No twins.** No two cards share an effect, and no two differ only in their numbers. `card-plan.mjs` fails if they do.
+- **Always a polling booth.** Every turn offers four stops: the rival’s stop, a Polling booth and two others. Going from three stops to four keeps two open choices. Redraws and pins never remove the booth.
+- **One idea per card.** A player should be able to say what makes a card special in one short sentence.
+- **Same language.** Cards use the trigger, signed number and unit from section 2D. New triggers need adding to `cardRules.ts` and its tests.
+- **A deck, not the whole pool.** A campaign uses about 20 cards per type, so cards come around again and two campaigns feel different.
+- **Rarity means unusual.** Each type has 30 Common, 12 Uncommon, 6 Rare and 2 Legendary. This replaces the upgraded copies described in C4. The forum family there stays as an early example.
+- **Both roles.** Every card works in local and national campaigns. The AI rival can use each one before it goes live.
+- **Numbers are a first draft.** Change them after testing, a few cards at a time.
+
 ### C5 · Make the response feel good
 
 | Interaction | Proposed feedback |
