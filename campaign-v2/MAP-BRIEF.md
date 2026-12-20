@@ -221,7 +221,7 @@ OpenStreetMap asks that people can [see the credit without having to tap](https:
 
 ### Where it fits
 
-**Agreed start: M1, then W2. Recommended after that: M2, M3, M4, B2, N1.**
+**M1 and W2 are in beta. Next: M2, M3, M4, B2, N1.**
 
 - **M1 came before W2**, so polling places are drawn once, on the new map.
 - **M3 and M4 before B2**, because they change results. Measuring balance first would mean doing it twice.
@@ -243,11 +243,12 @@ OpenStreetMap asks that people can [see the credit without having to tap](https:
 
 - Each local seat has its own drawn map of 105 to 205 KB compressed, loaded only for that seat. It shows land, forest, water, rail, roads and suburb names.
 - The national map fell from 2.2 MB to about 0.3 MB compressed. It gains highways, state borders and five capital city boxes that open with a tap.
-- Polling places no longer appear as dots. W2 brings them back when voting opens, and election night shows them all.
+- Polling places appear as small ballot boxes once voting opens, and election night shows them all.
 - The map credit stays visible, including on the small phone strip.
 - If a seat's map fails to load, the plain party-colour map appears instead.
 - `map-tools/local.py` and `map-tools/national.sh` rebuild the files. `map-browser.py` checks every seat in both browser engines.
-- **Still open:** some stops sit outside their seat, because the booth list includes places like Brisbane City for Rankin voters. W2 replaces these with places inside the seat. Real phones are untested.
+- **Fixed with W2:** stops now always sit inside their seat, and the Sydney map includes the Balmain peninsula, which the first version left out.
+- **Still open:** real phones are untested.
 
 ## Sources
 

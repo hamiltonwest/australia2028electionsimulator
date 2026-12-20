@@ -19,6 +19,7 @@ import {pairPlans,compare,comboHints,nextHand,outlook} from './compare'
 import {useEffect,useState} from 'react'
 import {type Desk,type Party} from './federalAI'
 import type {House} from './house'
+import {pollPlace} from './data'
 import {atRival,holdBlock,type Keep,type Pick3} from './hand'
 import {itinerary,routeHand,type Tour} from './tour'
 import {funds,terms,type Order} from './leadership'
@@ -112,7 +113,7 @@ export function TourHand({link,restorePlan,pp,target,setTarget,tracks,previous,d
   const hints=comboHints(hand,selected,p=>itinerary(tour,poll,desk,p,decision).spent<=tour.stamina)
   const spots:Spot[][]=hand.map((row,k)=>row.map((c,j)=>{
    const active=selected[k]===j,hint=hints.get(c)
-   return {id:c.id,name:(k===0?(j+1)+' · ':'')+c.name,cost:c.cost,reach:c.reach,tag:tagName(c),site:k===0?(atRival(c)?'':site(c.id)+', ')+state(c.name):undefined,
+   return {id:c.id,name:(k===0?(j+1)+' · ':'')+c.name,cost:c.cost,reach:c.reach,tag:tagName(c),rival:k===0&&atRival(c),site:k===0?(c.poll?pollPlace(c.name,turn,last):site(c.id))+', '+state(c.name):undefined,
     rules:cardRules({card:c,row:k,national:true,last,previous,desk,turn,
      travel:k===0&&state(c.name)!==state(tour.origin)&&!drivers&&!(active&&decision==='cover'&&trip?.canCover)}),
     hint:hint&&active===!!trip?hint.name+' +'+hint.boost:undefined,fresh:!c.carried,carried:!!c.carried,

@@ -1,7 +1,8 @@
 import {openingDesk,plan,type Move} from './federalAI.ts'
 import {neutral,house,type Scenario,type Prepared,type Counter} from './house.ts'
 import {roll,shuffled} from './trail.ts'
-import {DAYS,lateFrom,longDates,milestones} from './days.ts'
+import {voteScale} from './voting.ts'
+import {DAYS,longDates,milestones} from './days.ts'
 
 const issues=[
  ['Rental assistance','Inner Metro'],['First home deposits','Outer Metro'],['Regional hospitals','Provincial'],
@@ -62,7 +63,7 @@ export function resolveFederal(seed:number,turn:number,swing:ReturnType<typeof n
    swing.seats[m.seat]=(swing.seats[m.seat]??0)+delta/100
   }
   const sign=labor.pitch>coalition.pitch?1:-1
-  const scale=turn>=lateFrom?.6:1
+  const scale=voteScale(turn)
   const points=Math.round(scale*sign*((milestone?14:4)+Math.floor(roll(seed,'federal-size',turn)*8)))
   const bonus=focus?Math.round(scale*sign*17):0
   swing.national+=points/100

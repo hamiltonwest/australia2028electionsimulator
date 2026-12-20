@@ -1,4 +1,4 @@
-import {countdown,daily,dayName,DAYS,when} from './days'
+import {countdown,daily,dayName,DAYS,earlyVoting,when} from './days'
 import {Menu,Gallery,Today,TopBar,type Alert} from './DeskBar'
 import {Chip,DeskHand,RowLimit,type Spot} from './DeskHand'
 import {MapToggle} from './PhoneHand'
@@ -38,7 +38,8 @@ import {EventQuestion,EventResult,warmPaper} from './EventPaper'
 import {d,parties,venues} from './Local'
 import {primary} from './game'
 import {briefing,pts} from './trail'
-import {imageOf,results} from './data'
+import {imageOf,portraitOf,results} from './data'
+import {localSites,spotsOf,type Sites} from './places'
 import Atlas from './Atlas'
 import './table.css'
 
@@ -48,7 +49,7 @@ function begin(seed:number,leader?:Leader,nominee?:Nominee):CardSave{
  return trial&&leader?{...save,experiment:true}:save
 }
 const random=()=>crypto.getRandomValues(new Uint32Array(1))[0]
-const locations=(seat:SeatName)=>seat==='Dickson'?venues.filter(n=>!n.includes('Brisbane City')):results(seat).b.filter(b=>b[4]===1&&b[0]!=null&&b[1]!=null).map(b=>b[5]).sort()
+const locations=(seat:SeatName)=>daily?localSites(seat):seat==='Dickson'?venues.filter(n=>!n.includes('Brisbane City')):results(seat).b.filter(b=>b[4]===1&&b[0]!=null&&b[1]!=null).map(b=>b[5]).sort()
 function load(scenario:Scenario,seat:SeatName,leader?:Leader,nominee?:Nominee):CardSave|null{
  try{
   const raw=localStorage.getItem(slot(leader,nominee,seat,scenario))
@@ -85,7 +86,7 @@ function Session({scenario,seat,leader,nominee,back}:{scenario:Scenario,seat:Sea
  return <Board fresh={fresh} scenario={scenario} seat={seat} save={save} record={set} back={back} error={error}/>
 }
 function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scenario:Scenario,seat:SeatName,save:CardSave,record:(s:CardSave)=>void,back:()=>void,error:boolean}){
- const sites=useMemo(()=>locations(seat),[seat])
+ const sites:Sites=useMemo(()=>locations(seat),[seat]),spots=useMemo(()=>spotsOf(seat),[seat])
  const [view,setView]=useState(0)
  const gallery=useRef<HTMLDialogElement>(null)
  useEffect(()=>{if(trial)warmPaper()},[])
@@ -115,7 +116,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const targets=pp&&selected?.every(Boolean)?organiserSites(g,selected as Pick3,current?.[0][pins[0]]?.name):[]
  const choices=pp&&current?[...(adjusted?.offers??[]),...localChoices(pp,g.tracks,g.orders.length+1,g.rivalPressure,current[1][selection[1]],current[0][selection[0]]?.name===briefing(g).target,targets.length>0)]:[]
  const queued=choices.find(c=>c.id===save.queued)
- if(queued?.id==='organisers'&&!targets.includes(save.target??''))queued.reason='Choose a valid booth or undo'
+ if(queued?.id==='organisers'&&!targets.includes(save.target??''))queued.reason=daily?'Choose a free stop or undo':'Choose a valid booth or undo'
  const queue=(queued?:Action,target?:string)=>{setUndo(undefined);setTrade(false);record({...save,queued,target})}
  const canRedraw=save.queued!=='host'&&save.queued!=='relief'&&g.power-(queued?.cost??0)>=(pp?redrawPrice:1)
  const redrawCost=pp?redrawPrice:1
@@ -144,7 +145,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  })
  const projection=pp&&all?previewEffects(g.tracks,all,previous,followup,save.queued,false,convert):null
  const tomorrow=nextHand(pp?g.tracks:undefined,projection,!!a&&a.odds<100,keep.map(Boolean)),held=tomorrow.held
- const replaceable=(c:Card)=>!c.carried&&!atRival(c)
+ const replaceable=(c:Card)=>!c.carried&&(daily||!atRival(c))
  const redrawCount=current?.flat().filter(replaceable).length??0
  const suggestions=leader&&current?comboHints(current,selection,p=>cost(p)-Number(leader==='anthony_albanese'&&!p[2].meeting&&p[2].id==='volunteers')<=stamina):new Map<Card,ReturnType<typeof combo>>()
  const price=(c:Card)=>c.cost-Number(leader==='anthony_albanese'&&!c.meeting&&c.id==='volunteers')
@@ -198,7 +199,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   if(leader&&selection[k]!==j)playCue(suggestions.has(current[k][j])?'combo':(['card-0','card-1','card-2'] as const)[k],soundPref())
   pin(prior=>prior.map((x,row)=>row===k&&x===j?-1:x))
   select(prior=>prior.map((x,row)=>row===k?j:x))
-  if(k===0)locate(results(seat).b.findIndex(b=>b[5]===current[0][j].name))
+  if(k===0)locate(daily?j:results(seat).b.findIndex(b=>b[5]===current[0][j].name))
  }
  /** Take a card back out of the plan. */
  function unplay(k:number){
@@ -260,7 +261,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   ]:[]
   const hand:Spot[][]=(current??[]).map((row,k)=>row.map((c,j)=>{
    const hint=suggestions.get(c),on=selection[k]===j
-   return {id:c.id,name:(k===0?(j+1)+' · ':'')+(k===0?c.name.replace(' ('+seat+')',''):c.name),cost:price(c),reach:c.reach,tag:tagName(c),site:k===0&&!atRival(c)?site(c.id):undefined,
+   return {id:c.id,name:(k===0?(j+1)+' · ':'')+(k===0?c.name.replace(' ('+seat+')',''):c.name),cost:price(c),reach:c.reach,tag:tagName(c),rival:k===0&&atRival(c),site:k===0?site(c.id):undefined,
     rules:cardRules({card:c,row:k,national:false,price:price(c),last,previous,turn:i+1}),
     hint:hint&&on===!!all?hint.name+' +'+hint.boost:undefined,
     fresh:!c.carried&&(!save.redraw||replaceable(c)),carried:!!c.carried,blocked:c.swap?'Swapped in':c.carried?'Kept · use today':holdBlock(c,i),
@@ -274,14 +275,14 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    ['Total reach',String(a.power)],['Reach needed to gain ground',String(a.pressure)]]:undefined
   const n=picked.length
   return <div className={'cdesk'+(current?'':' noHand')+(save.review||pending?' reviewing':'')} data-view={view}>
-   <TopBar party="ALP" portrait={person.art} name={person.name} role={'Labor · '+seat} tracks={g.tracks} pp={pp} projection={projection} risk={!!a&&a.odds<100}
+   <TopBar party="ALP" portrait={portraitOf(person.name)} name={person.name} role={'Labor · '+seat} tracks={g.tracks} pp={pp} projection={projection} risk={!!a&&a.odds<100}
     recent={history.at(-1)?.effects} done={done} last={last}
     score={{label:seat+' · Labor '+(done?'result':'estimate'),value:alp,digits:2,suffix:'%',note:done?(won?'Seat retained':'Seat lost'):behindText,behind:!ahead,aside:(result.tally.ALP??0)+' to '+(result.tally.COA??0)}}
     seats={federal&&<HouseDetails head {...federal} done={done}/>}
     actions={current&&<Decisions targets={targets} choices={choices} balance={pp.balance} queued={save.queued} queue={queue}/>}
     clock={<DatePlate turn={save.review||pending?i:i+1} over={done&&!save.review} due={due?[{turn:due,name:'Return hearing due'}]:promise?[{turn:i+1,name:'Promised forum due'}]:[]}/>}
     you={close=><div className="youPanel">
-     <div className="youHead"><img src={'../'+person.art.src} alt="" style={{objectPosition:person.art.pos}} data-party="ALP"/><div><h3>{person.name}</h3><p>Labor candidate for {seat}</p><p><b>Goal · Hold {seat}</b></p></div></div>
+     <div className="youHead"><img src={'../'+portraitOf(person.name).src} alt="" style={{objectPosition:portraitOf(person.name).pos}} data-party="ALP"/><div><h3>{person.name}</h3><p>Labor candidate for {seat}</p><p><b>Goal · Hold {seat}</b></p></div></div>
      <dl className="traits"><dt className="good">{localTraits[nominee][0]}</dt><dd>{withIcons(localTraits[nominee][1])}</dd><dt className="bad">{localTraits[nominee][2]}</dt><dd>{withIcons(localTraits[nominee][3])}</dd>
       <dt>Party leader · {leaderCard.name}{nominee===leader?' (you)':''}</dt><dd>{withIcons(effects[leader][0]+' '+effects[leader][1])}</dd></dl>
      <details className="journal" open={history.length>0}><summary>Campaign journal · {history.length}</summary>
@@ -311,15 +312,15 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
      <p>Match Local or Media tags across Diary and Crew for a boost. Three matching cards also save 1 stamina. Station and greetings, town hall and hearing, TV studio and late debate, office and letters, or photo and camera each make a stronger pair.</p>
      <p>Pin one spare per row for tomorrow. It takes one of tomorrow’s slots and must be used or lost.</p>
      <p>Rival pressure grows by 4 after an unanswered stop, up to 12. Visit the rival’s stop with a Local, Media or Contest Diary card to clear it. Two Local or two Media Diary cards in a row invite a counter.</p>
-     <p>Cards that change stamina sit out the next turn. Early votes are in by the end, so swings in the last four days are 40% smaller.</p></>}/>}/>
+     <p>Cards that change stamina sit out the next turn. </p><p>Early voting opens on Tue 18 April. From then at least one stop each day is a polling place, and on election day all three are. Polling places count in full. Every other stop loses 4% of its swing on the first day of early voting and 4 points more each day after.</p></>}/>}/>
    {error&&<p role="alert">Storage unavailable. This game is in memory only.</p>}
    {current?<Today alerts={alerts} issue={<><span className="todayText">{briefing(g).headline}</span> <em>+9 {briefing(g).issue?'Media':'Local'}</em></>} rival={<><span className="todayText">{rival?.name}</span> <em>{withIcons((rival?.hint??'')+(g.rivalPressure?' Rival pressure −'+g.rivalPressure+'.':''))}</em></>}/>:<div className="today"/>}
    {reports}
    <main className="deskMain">
     <div className="mapColumn">
      {current&&<MapToggle view={view} setView={setView}/>}
-     <Atlas smooth projection={result} final={done} stops={current?.[0].map(c=>c.name)} seat={seat} choose={()=>{locate(-1);zoom(f=>f+1)}} focus={focus} booth={booth} onPin={n=>{
-      inspect(current?.[0].findIndex(c=>c.name===results(seat).b[n][5])??-1);locate(n)
+     <Atlas smooth projection={result} final={done} stops={current?.[0].map(c=>c.name)} spots={spots} rival={current?.[0].findIndex(atRival)} voting={i+1>=DAYS?sites.booths:i+1>=earlyVoting?sites.centres:undefined} seat={seat} choose={()=>{locate(-1);zoom(f=>f+1)}} focus={focus} booth={booth} onPin={n=>{
+      inspect(n);locate(n)
      }} picked={current?.[0][selection[0]]?.name}/>
      {current&&inspected>=0&&inspected!==selection[0]&&<div className="inspection"><div><b>{inspected+1} · {current[0][inspected].name}</b><span>{current[0][inspected].text}</span></div>
       <button type="button" onClick={()=>choose(0,inspected)}>{pins[0]===inspected?'Release pin and use':'Use this stop'}</button></div>}

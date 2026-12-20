@@ -309,7 +309,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
    </div>
   })}
   <div className={`net row-${stateOf('rival')}`}>
-   <span>Net campaign reach {signed(finalReach)}{a.early?' · Early voting (×0.6)':''}</span>
+   <span>Net campaign reach {signed(finalReach)}{a.early?' · Early voting (×'+a.scale+')':''}</span>
    <b>{pts(total)} primary pts</b>
   </div>
  </div>

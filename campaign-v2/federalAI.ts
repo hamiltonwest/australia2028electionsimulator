@@ -1,4 +1,5 @@
-import {DAYS,debateTurn,lateFrom} from './days.ts'
+import {DAYS,debateTurn} from './days.ts'
+import {voteScale} from './voting.ts'
 import type {House} from './house.ts'
 import {roll} from './trail.ts'
 
@@ -30,7 +31,7 @@ export function plan(seed:number,turn:number,party:Party,desk:Desk,races:Race[],
  const risk=blitz?30:save?5:14
  const backfire=draw('event')*100<risk
  // Hundredths of a primary point. Early votes reduce the remaining audience.
- const scale=turn>=lateFrom?.6:1
+ const scale=voteScale(turn)
  const effect=Math.round(scale*(backfire?-(blitz?25:10):blitz?46:save?14:28))
  const pitch=(backfire?-2:cost)+draw('pitch')*6
  return {party,seat:target.name,state:target.state,attack:target.winner!==party,margin:target.margin,

@@ -1,0 +1,22 @@
+import {daily,DAYS,earlyVoting,lateFrom} from './days.ts'
+import {roll} from './trail.ts'
+import type {Sites} from './places.ts'
+
+/** How many of the three stops are polling places. None before early voting opens, all three on election day. */
+export function pollStops(seed:number,turn:number){
+ if(turn<earlyVoting)return 0
+ if(turn>=DAYS)return 3
+ const chance=.05+.08*(turn-earlyVoting)
+ return 1+[1,2].filter(n=>roll(seed,'polling-'+n,turn)<chance).length
+}
+/** What an ordinary stop is still worth. Each day of early voting takes another 4% of the audience. */
+export const fade=(turn:number)=>turn<earlyVoting?1:1-.04*(turn-earlyVoting+1)
+/** Today's multiplier on a swing. A polling stop always counts in full. The standard game keeps its late cut. */
+export const voteScale=(turn:number,poll=false)=>daily?poll?1:Math.round(fade(turn)*100)/100:turn>=lateFrom?.6:1
+export type Vote={polls:number,rivalPoll:boolean,names?:readonly string[]}
+/** The rival is at one of the three stops, so the more polling stops there are, the likelier they are at one. */
+export function voteDay(seed:number,turn:number,sites?:Sites):Vote|undefined{
+ if(!daily)return
+ const polls=pollStops(seed,turn)
+ return {polls,rivalPoll:roll(seed,'rival-polling',turn)<polls/3,names:turn>=DAYS?sites?.booths:sites?.centres}
+}

@@ -1,3 +1,4 @@
+import {daily} from './days'
 import {useRef,useState} from 'react'
 
 import './decisions.css'
@@ -21,9 +22,9 @@ export function Decisions<T extends string>({choices,queued,balance,queue,target
     <strong>{c.name}<span className="price">{withIcons(c.price??(c.cost?c.cost+' PP':'Free'))}</span></strong>
     <p>{withIcons(c.detail)}</p>
     {c.max<20&&<small>{c.left} uses left · {c.gap} turns between uses</small>}
-    {(c.id==='organisers'||c.id==='digital')&&!c.reason&&queued!==c.id&&<label>{c.id==='digital'?'Second electorate':'Tomorrow’s booth'}
+    {(c.id==='organisers'||c.id==='digital')&&!c.reason&&queued!==c.id&&<label>{c.id==='digital'?'Second electorate':daily?'Tomorrow’s stop':'Tomorrow’s booth'}
      <select value={site} onChange={e=>setSite(e.target.value)}>
-      <option value="">{c.id==='digital'?'Choose an electorate':'Choose a booth'}</option>
+      <option value="">{c.id==='digital'?'Choose an electorate':daily?'Choose a place':'Choose a booth'}</option>
       {targets.map(n=><option key={n}>{n}</option>)}
      </select>
     </label>}

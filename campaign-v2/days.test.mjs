@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
 globalThis.location={search:'?effects=1'}
-const {DAYS,longDates,dayName,countdown,occasions,milestones,when,lateFrom}=await import('./days.ts')
+const {DAYS,longDates,dayName,countdown,occasions,milestones,when}=await import('./days.ts')
 const {begin,play,commit,reply,assess}=await import('./cardRun.ts')
 const {combinations,holdBlock}=await import('./hand.ts')
 const {briefing}=await import('./trail.ts')
@@ -17,7 +17,8 @@ require('../assets/js/sim-data.js')
 require('../assets/js/booths-2025.js')
 const engine=require('../assets/js/engine.js')
 const data=engine.prepare(window.SIM.DATA)
-const sites=window.BOOTHS2025.Dickson.b.filter(b=>b[4]===1&&b[0]!=null&&!b[5].includes('Brisbane City')).map(b=>b[5]).sort()
+const {localSites}=await import('./places.ts')
+const sites=localSites('Dickson')
 
 test('each day matches the 2028 calendar and counts down to Saturday 29 April',()=>{
  assert.equal(DAYS,21)
@@ -47,7 +48,7 @@ test('a local campaign plays 21 days, then counts, at every seed',()=>{
    if(i===20)assert(state.current.flat().every(c=>c.next<=0&&holdBlock(c,i)==='Final turn'))
    const cards=legal[(seed+i)%legal.length]
    const a=assess(state.g,cards,state.previous)
-   assert.equal(a.early,i+1>=lateFrom)
+   assert.equal(a.early,i+1>=10&&!cards[0].poll)
    save=commit(save,cards)
    if(play(save,sites).pending)save=reply(save,sites,(seed+i)%3)
    // A reload replays the same campaign.

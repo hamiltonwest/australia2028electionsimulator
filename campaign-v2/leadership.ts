@@ -1,4 +1,5 @@
-import {DAYS,lateFrom} from './days.ts'
+import {DAYS} from './days.ts'
+import {voteScale} from './voting.ts'
 import {nationalChoices,blitzTargets} from './nationalDecisions.ts'
 import {commitDecision,type Treasury,treasury,openTurn} from './politicalPower.ts'
 import {stateHearing,type ReturnVisit,previewEffects,type EffectReport} from './campaignEffects.ts'
@@ -32,9 +33,9 @@ export function terms(party:Party,desk:Desk,turn:number,{seat,action}:Order,trip
  const option=actions[action]
  if(!Number.isInteger(action)||!option)throw Error('Unknown action')
  const repeat=desk.recent.includes(seat)
- const scale=(turn>=lateFrom?.6:1)*(repeat?.5:1)
+ const late=voteScale(turn,trip?.cards[0].poll),scale=late*(repeat?.5:1)
  const gain=Math.round((trip?Math.max(2,option.gain+(.55*(trip.reach-39))):option.gain)*scale*(party==='ALP'?1.2:1))
- const loss=Math.round(option.loss*(turn>=lateFrom?.6:1)*(party==='COA'?1.25:1))
+ const loss=Math.round(option.loss*late*(party==='COA'?1.25:1))
  return {...option,repeat,gain,loss,risk:Math.max(3,option.risk+Number(repeat&&party==='ALP')*15+(trip?.risk??0))}
 }
 

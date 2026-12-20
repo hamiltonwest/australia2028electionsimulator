@@ -24,7 +24,7 @@ def unmerc(x,y):return x*360-180,math.degrees(math.atan(math.sinh(math.pi*(1-2*y
 def parts(g):return [p for x in g.geoms for p in parts(x)] if hasattr(g,'geoms') else [g]
 for seat in sys.argv[1:] or seats:
     z,(px,py),office=seats[seat];n=2**z
-    home=max(parts(shapes[seat]),key=lambda p:p.area) if seat=='Sydney' else shapes[seat]
+    home=unary_union([p.buffer(0) for p in parts(shapes[seat]) if p.bounds[0]<155]) # Sydney without Lord Howe Island
     w,s,e,north=home.bounds;w-=px;e+=px;s-=py;north+=py
     x0,y0=merc(w,north);x1,y1=merc(e,s)
     unit=(x1-x0)/4096;W=4096;H=round((y1-y0)/unit)

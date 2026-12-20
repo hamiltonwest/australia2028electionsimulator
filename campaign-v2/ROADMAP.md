@@ -14,11 +14,11 @@
 
 **Phone hand in beta · H1–H3** — [Picking cards on a phone](DESIGN-BRIEF.md#h1h3--picking-cards-on-a-phone) takes three taps and no scrolling. Your plan stays in view, and any slot reopens its row to swap a card or build a pair.
 
-**Next · W2 (planned)** — Polling places arrive when early voting opens. This comes before B2 because it changes the hands players are dealt.
+**Polling places in beta · W2** — From Tuesday 18 April at least one stop each day is a real early voting centre, and on election day all three are booths. Polling stops count in full while other stops fade. The rival can be at any of the three stops.
 
 **Map look in beta · M1** — Each local seat has a [drawn map](MAP-BRIEF.md) with real roads, rail, forest, water and suburbs. The national map has highways and city boxes, and loads far faster. Zoomed out, plain text inside each state counts its seats by party. Every seat's real electorate office is marked.
 
-**Map · M2–M5 (planned)** — Cards on the map, named areas, the electorate office as headquarters, and support that lasts. Order: W2, M2, M3, M4, B2, N1.
+**Next · M2, then M3–M5 (planned)** — Cards on the map, named areas, the electorate office as headquarters, and support that lasts. Order: M2, M3, M4, B2, N1.
 
 **Balance step after that · B2** — Test the opening map and matched routes against [B1](BALANCE-B1.md) and C2b. Include the harder local seats found in C2b.
 
@@ -37,13 +37,13 @@ This page sets the delivery order and tracks progress. The [interface brief](UI-
 | C | E3, D3, UI-4.3 | Run a national campaign against an AI with the same constraints | Implemented in beta |
 | D | E4, D4, UI-4.4 | Trade influence for opportunities and build around politician traits | Implemented in beta |
 | Card overhaul | C1–C5 | Read effects, plan a turn, pin a spare and draw stronger rare cards from a finite deck | C1, C2a, C2b and most of C5 in beta, C3 next |
-| Three-week campaign | W1–W2 | Feel election day getting closer, with polling places appearing when they would in real life | W1 in beta, W2 next |
+| Three-week campaign | W1–W2 | Feel election day getting closer, with polling places appearing when they would in real life | W1 and W2 in beta |
 | Phone hand | H1–H3 | Pick, compare and change cards on a phone without scrolling or losing your place | In beta, tests with players outstanding |
-| Map | M1–M5 | Where you go matters, and the map shows the story of your campaign | M1 in beta, W2 next, then M2 |
+| Map | M1–M5 | Where you go matters, and the map shows the story of your campaign | M1 in beta, M2 next |
 | New cards | N1–N4 | Every card does something different, and campaigns draw different sets | Catalogue drafted, N1 follows B2 |
 | Top bar | T1–T3 | See who you are, whether you are winning and what needs attention in one bar | T1–T3 in beta |
 | Between-turn events | V1–V3 | See what each answer does before choosing it | In beta for local campaigns |
-| Balance | B1–B5 | Separate scenario difficulty from card, leader and event balance | B1 and C2b check complete, B2 follows W2 |
+| Balance | B1–B5 | Separate scenario difficulty from card, leader and event balance | B1 and C2b check complete, B2 follows M4 |
 | E | E5, D4 follow-up, UI-5, 4.2–4.3 | Face a national question each turn and a debate on turn four | Next |
 | F | 4.4–6.0 | Resolve the election, pursue leadership and build a collection | Planned |
 | G | 6.1–7.0 | Expand playable campaigns and prepare for release | Proposed |
@@ -135,13 +135,15 @@ Automated checks pass in Chromium and Safari's engine from 320 px up. Still to d
 | W1 · 21 days | One turn is one day, from Sunday 9 April to Saturday 29 April 2028. The date plate in the top bar counts down to election day. The last turn is election day itself, then the count. Local and national campaigns share the calendar. | Every date, weekday and countdown matches in tests. Events, news, Decisions, early voting and the AI rival all use the new length. Reload and Undo work on the last day. The standard game is unchanged. |
 | W2 · Polling places arrive | No polling place on the map or in the hand before day 10. From then one stop is always a pre-poll and the chance of more rises daily. All three stops are polling places on day 21. The separate Rival stop card retires and the rival is at one of the three stops. | 1,000 seeded campaigns match the daily table below. Tests find none before day 10, at least one after and three on day 21, including after redraws and pins. Every stop uses a real centre or booth in that seat. |
 
-W1 is live. W2 will reset saved beta runs again. B2 then measures the new 21-day game, with B1 and C2b kept for reference.
+W1 and W2 are live in the beta. B2 measures the new 21-day game, with B1 and C2b kept for reference.
+
+**W2 checks.** 1,000 seeded local campaigns and 24 national ones kept to the daily table through redraws, pins and borrowed organisers. Every polling stop in a local seat is a real 2025 centre or booth inside it. In 150 matched local runs, a careful player finished about 0.3 points lower than before and a random one about 0.1 lower. National seats moved by less than 1 on average. B2 should check whether the local drop needs correcting.
 
 ### New cards · Planned
 
 The [card catalogue](CARD-CATALOGUE.md) lists all 150 planned cards with cost, reach, rarity and effect. 38 are in the game today. The rival’s stop becomes a marker.
 
-**Working order** — W2, M2, M3, M4, B2, N1, C3, N2, N3, N4, then C4. Phase E questions can run alongside from N2 onward.
+**Working order** — M2, M3, M4, B2, N1, C3, N2, N3, N4, then C4. Phase E questions can run alongside from N2 onward.
 
 | Order | Deliverable | Why here | Ready when |
 | --- | --- | --- | --- |
@@ -185,7 +187,7 @@ Plan, wireframe and results are in [design brief sections 2B and 2C](DESIGN-BRIE
 | Phone card flight | Played cards fly into the report on phones | Live |
 | Safari fixes | Card faces fill their cards, the newspaper background runs the full page, and no answer looks chosen before you tap it | Live |
 | Card types | Sage, apricot and lavender cards with a type icon in place of the word | Live |
-| Collector cards | Full-size card to open and read, standard rules text, flavour lines, and all 39 in the gallery | Live |
+| Collector cards | Full-size card to open and read, standard rules text, flavour lines, and all 46 in the gallery | Live |
 | Modifier icons | 13 icons beside every modifier, with a key in the Menu | Live |
 | House style | Colour, type, wording, icon, button and movement rules written down | In the brief |
 | Between-turn newspaper | Local events are a front page with three stories, full effects and distinct buttons. Results are the late edition. | In beta |

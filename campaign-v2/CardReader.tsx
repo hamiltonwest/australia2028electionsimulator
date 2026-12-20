@@ -22,7 +22,7 @@ export function CardReader({card:c,row,from,playing,pinned,last,play,pin,close}:
  }
  const name=c.name.replace(/^\d · /,'')
  return <dialog ref={ref} className="reader" aria-label={name} onCancel={e=>{e.preventDefault();leave()}} onClick={e=>{if(!(e.target as Element).closest('.frame,button'))leave()}}>
-  <div className="readStage" ref={stage}><div className="readLift"><FullCard row={row} id={c.id} name={name} cost={c.cost} reach={c.reach} tag={c.tag} rules={c.rules} site={c.site} tier={c.tier}/></div></div>
+  <div className="readStage" ref={stage}><div className="readLift"><FullCard row={row} id={c.id} name={name} cost={c.cost} reach={c.reach} tag={c.tag} rules={c.rules} rival={c.rival} site={c.site} tier={c.tier}/></div></div>
   <div className="readActions">
    <button type="button" className="readPlay" disabled={playing} onClick={()=>leave(play)}>{playing?'✓ Playing':'Play this card'}</button>
    {!playing&&!last&&(c.blocked?<span>{c.blocked}</span>:<button type="button" onClick={()=>leave(pin)}>{pinned?'Release pin':'Pin for tomorrow'}</button>)}

@@ -10,7 +10,7 @@ import {fromTray,toTray} from './deskMotion'
 import type {Delta,PairPlan} from './compare'
 import type {Rule} from './cardRules'
 
-export type Spot={id:string,name:string,cost:number,reach:number,tag:string,rules:Rule[],site?:string,tier?:Tier,hint?:string,
+export type Spot={id:string,name:string,cost:number,reach:number,tag:string,rules:Rule[],rival?:boolean,site?:string,tier?:Tier,hint?:string,
  fresh:boolean,carried:boolean,blocked:string,swap?:string,delta?:Delta}
 const Pin=()=><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 2h6l-1 6 3 4H5l3-4ZM10 12v6"/></svg>
 
@@ -36,11 +36,11 @@ function Row({k,cards,selected,pinned,combo,last,phone,limit,play,pin,read,peek}
    const on=selected===j,held=pinned===j
    return <div key={c.id+c.name} data-fresh={c.fresh||undefined} style={{'--at':j} as CSSProperties}
     className={'handSlot'+(on?' playing':'')+(held?' pinned':'')+(c.carried?' carried':'')+(on&&combo?' inCombo':'')}>
-    <div className="frame" data-row={k} data-tier={c.tier??'common'} data-rival={c.tag==='Rival'||undefined}>
+    <div className="frame" data-row={k} data-tier={c.tier??'common'} data-rival={c.rival||c.tag==='Rival'||undefined}>
      <button type="button" data-card={c.id} aria-pressed={on} onClick={()=>play(j)} {...phone?hold(j):{}}
       onPointerEnter={e=>{if(e.pointerType!=='touch')peek(on?undefined:c.swap)}} onPointerLeave={()=>peek()}
       onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))peek(on?undefined:c.swap)}} onBlur={()=>peek()}>
-      <PlayCard row={k} id={c.id} name={c.name} cost={c.cost} reach={c.reach} tag={c.tag} rules={c.rules} site={c.site} tier={c.tier} hint={c.hint??(phone&&c.carried&&!on?'Kept for today':undefined)} delta={phone&&!on&&!c.delta?.block?c.delta:undefined}/></button>
+      <PlayCard row={k} id={c.id} name={c.name} cost={c.cost} reach={c.reach} tag={c.tag} rules={c.rules} rival={c.rival} site={c.site} tier={c.tier} hint={c.hint??(phone&&c.carried&&!on?'Kept for today':undefined)} delta={phone&&!on&&!c.delta?.block?c.delta:undefined}/></button>
      <button type="button" className="readCard" aria-label={'Read card · '+c.name} onClick={()=>read(j)}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11.500 3.500h5v5M16.500 3.500l-6 6M8.500 16.500h-5v-5M3.500 16.500l6-6"/></svg></button>
      {on?<span className="pinState on">✓ Playing</span>:last&&!c.carried?null:c.blocked?<span className="pinState">{c.blocked}</span>:
       <button type="button" className="holdButton" aria-pressed={held} aria-label={(held?'Release ':'Pin for tomorrow · ')+c.name} onClick={()=>pin(j)}><Pin/>{held?'Pinned for tomorrow':'Pin for tomorrow'}</button>}

@@ -13,13 +13,13 @@ import offices from './offices.json'
 import {ArtLayer,cities,loadArt,type Art,type Lines} from './mapArt'
 
 const national=L.latLngBounds([[-44,112],[-10,154]])
-type Props={smooth?:boolean,picked?:string,spread?:string,sites?:string[],origin?:string,selected?:string,prior?:House,targeting?:boolean,projection?:House,final?:boolean,stops?:string[],seat:string,choose:(seat:string)=>void,focus:number,booth:number,onPin:(i:number)=>void}
+type Props={smooth?:boolean,picked?:string,spread?:string,sites?:string[],origin?:string,selected?:string,prior?:House,targeting?:boolean,projection?:House,final?:boolean,stops?:string[],spots?:ReadonlyMap<string,[number,number]>,rival?:number,voting?:readonly string[],seat:string,choose:(seat:string)=>void,focus:number,booth:number,onPin:(i:number)=>void}
 // Leaflet drops any camera move asked for during a zoom. Finish the running zoom first so the latest request wins.
 const settleZoom=(m:L.Map)=>{
  const inner=m as unknown as {_animatingZoom?:boolean,_onZoomTransitionEnd?:()=>void}
  if(inner._animatingZoom)inner._onZoomTransitionEnd?.()
 }
-export default function Atlas({smooth=false,picked,spread,sites,origin,selected,prior,targeting,projection,final,seat,choose,focus,booth,onPin,stops}:Props){
+export default function Atlas({smooth=false,picked,spread,sites,origin,selected,prior,targeting,projection,final,seat,choose,focus,booth,onPin,stops,spots,rival=0,voting}:Props){
  const callback=useRef(choose)
  callback.current=choose
  const current=useRef(projection)
@@ -31,7 +31,14 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
  pin.current=onPin
  const [layer,setLayer]=useState('Forecast')
  const siteKey=JSON.stringify(sites)
- const stopKey=JSON.stringify(stops)
+ const stopKey=JSON.stringify([stops,rival]),voteKey=voting?.join()
+ // Beta stops are suburbs and polling places with their own positions. The standard game uses its booths.
+ const spot=(name:string):[number,number]|undefined=>{
+  const own=spots?.get(name)
+  if(own||spots)return own
+  const row=results(seat).b.find(b=>b[5]===name)
+  return row?.[0]!=null&&row[1]!=null?[row[0],row[1]]:undefined
+ }
  const el=useRef<HTMLDivElement>(null)
  const map=useRef<L.Map|null>(null)
  const areas=useRef(new Map<string,L.Polygon>())
@@ -164,6 +171,7 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
    for(const [lat,lon,,,kind,name] of points){
     if(kind===1&&lat!=null&&lon!=null&&stops?.includes(name))tour.extend([lat,lon])
    }
+   if(spots)for(const n of stops??[]){const at=spot(n);if(at)tour.extend(at)}
    const frame=(animate:boolean)=>{
     if(smooth&&el.current!.clientHeight<60)return
     // Leaflet keeps its old size until told. An animated fit against that size lands in the wrong place.
@@ -185,15 +193,29 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
     const label='Electorate office · '+office[0]+', '+office[1]
     L.marker([office[2],office[3]],{keyboard:false,title:label,alt:label,zIndexOffset:-100,icon:L.divIcon({className:'officePin',iconSize:[22,22],html:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.200 3 9.200h2V16h3.600v-4h2.800v4H15V9.200h2z"/></svg>'})}).bindTooltip(label).addTo(base)
    }
+   const pinIcon=(n:number)=>L.divIcon({className:'venuePin pin'+n+(spots&&n===rival?' rivalPin':''),html:String(n+1),iconSize:[26,26]})
+   if(spots){
+    stops?.forEach((name,n)=>{
+     const at=spot(name)
+     if(!at)return
+     const label=(n===rival?'Rival here · ':'Venue ')+(n+1)+' · '+name
+     L.marker(at,{icon:pinIcon(n),title:label,alt:label}).bindTooltip(label)
+      .on('click',()=>pin.current(n)).on('keydown',event=>{if(['Enter',' '].includes(event.originalEvent.key)){event.originalEvent.preventDefault();pin.current(n)}}).addTo(markers)
+    })
+    // Places taking votes today, as small ballot boxes under the numbered stops.
+    for(const name of final?[]:voting??[]){
+     const at=spot(name)
+     if(at&&!stops?.includes(name))L.marker(at,{keyboard:false,title:name,alt:name,zIndexOffset:-200,icon:L.divIcon({className:'ballotPin',iconSize:[18,18],html:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM8 11V4h8v7M7 15h10"/></svg>'})}).bindTooltip(name).addTo(markers)
+    }
+   }
    points.forEach(([lat,lon,votes,share,kind,name],index)=>{
      if(lat==null||lon==null||!votes)return
      // Polling places stay off the beta map until voting. The count shows them all.
-     if(smooth&&!final&&!(kind===1&&stops?.includes(name)))return
+     if(smooth&&!final&&(!!spots||!(kind===1&&stops?.includes(name))))return
      const number=kind===1?(stops?.indexOf(name)??-1):-1
      if(number>=0){
        const label=(number===0?'Rival · ':'Venue '+(number+1)+' · ')+name
-       const icon=L.divIcon({className:'venuePin pin'+number,html:String(number+1),iconSize:[26,26]})
-       L.marker([lat,lon],{icon,title:label,alt:label}).bindTooltip(label)
+        L.marker([lat,lon],{icon:pinIcon(number),title:label,alt:label}).bindTooltip(label)
         .on('click',()=>pin.current(index)).on('keydown',event=>{if(['Enter',' '].includes(event.originalEvent.key)){event.originalEvent.preventDefault();pin.current(index)}}).addTo(markers)
        return
      }
@@ -207,9 +229,9 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
    }
    zoom();m.on('zoomend',zoom)
    return ()=>{m.off('zoomend',zoom);if(map.current!==m)return;layer.remove();markers.remove();base.remove();a.setStyle({...line,fillOpacity:smooth?1:.79})}
- },[seat,status,focus,stopKey,targeting,final])
+ },[seat,status,focus,stopKey,voteKey,targeting,final])
  useEffect(()=>{
-   const row=results(seat).b[booth]
+   const chosen=spots&&stops?.[booth]?spot(stops[booth]):undefined,row=spots?chosen&&[...chosen,0,0,1,stops![booth]] as const:results(seat).b[booth]
    if(!row||status||row[0]==null||row[1]==null||smooth&&el.current!.clientHeight<60)return
    settleZoom(map.current!)
    // Keep the camera still when the chosen stop is already in view.
@@ -242,8 +264,8 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
    taken=[]
    const view=m.getPixelBounds()
    const places=[...(sites??[]).map(n=>areas.current.get(n)?.getBounds().getCenter()),...(m.getZoom()>=5?stops??[]:[]).map(n=>{
-    const row=results(seat).b.find(b=>b[5]===n)
-    return row?.[0]!=null&&row[1]!=null?L.latLng(row[0],row[1]):undefined})]
+    const at=spot(n)
+    return at?L.latLng(at):undefined})]
    const pins=places.flatMap(p=>p?[L.bounds(m.project(p).subtract([22,22]),m.project(p).add([22,22]))]:[])
    // Far out, each state's seat count says more than the names of a few huge electorates.
    if(wide()){states();return}
@@ -310,7 +332,7 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
    const a=art.current
    if(!a||!el.current?.hasAttribute('data-art')||el.current.clientHeight<160)return
    const view=m.getPixelBounds(),zoom=m.getZoom()
-   const pins=[...(stops??[]).map(n=>results(seat).b.find(b=>b[5]===n))].flatMap(b=>b?.[0]!=null&&b[1]!=null?[m.project([b[0],b[1]])]:[]).concat(homeBase?[m.project(homeBase)]:[]).map(p=>L.bounds(p.subtract([19,19]),p.add([19,19])))
+   const pins=(stops??[]).flatMap(n=>{const at=spot(n);return at?[m.project(at)]:[]}).concat(homeBase?[m.project(homeBase)]:[]).map(p=>L.bounds(p.subtract([19,19]),p.add([19,19])))
    let left=Math.round(view.getSize().x*view.getSize().y/15000)
    for(const [name,lat,lon,rank,inside] of a.data.places){
     if(!left)break

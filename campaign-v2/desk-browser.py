@@ -59,7 +59,7 @@ with sync_playwright() as w:
   for s in ('.you','.score','.menuButton'):
    p.locator(s).click(position={'x':14,'y':12});p.locator('.panel:popover-open').wait_for();p.keyboard.press('Escape')
   p.locator('.menuButton').click();p.locator('.menuRow').first.click()
-  assert p.locator('.gallery[open] .creditGrid figure').count()==43
+  assert p.locator('.gallery[open] .creditGrid figure').count()==50
   for x in p.evaluate("""()=>[...document.querySelectorAll('.gallery .creditGrid figure')].flatMap(f=>{f.style.contentVisibility='visible';const a=f.querySelector('.fcFace'),n=f.querySelector('h3').textContent
    return a.scrollHeight>a.clientHeight+1||a.querySelector('.fcArt').clientHeight<50||a.querySelector('.fcFoot').getBoundingClientRect().bottom>a.getBoundingClientRect().bottom+1?['full card overflows '+n]:[]})"""):problems.append((mode,width,'gallery',x))
   p.locator('.galleryHead button').click()

@@ -1,7 +1,8 @@
-import {DAYS} from './days.ts'
+import {daily,DAYS} from './days.ts'
+import type {Vote} from './voting.ts'
 import {shuffled} from './trail.ts'
 
-export type Card={swap?:true,original?:string,relief?:number,meeting?:boolean,carried?:boolean,contested?:boolean,id:string,name:string,cost:number,next:number,text:string,tag:string,reach:number}
+export type Card={poll?:true,swap?:true,original?:string,relief?:number,meeting?:boolean,carried?:boolean,contested?:boolean,id:string,name:string,cost:number,next:number,text:string,tag:string,reach:number}
 function card(id:string,name:string,cost:number,next:number,text:string,tag:string,reach:number):Card{
  return {id,name,cost,next,text,tag,reach}
 }
@@ -55,15 +56,30 @@ const extraVenues=[
  card('road','',3,-1,'Road trip · cover more ground','local',16),
  card('office','',1,1,'Office · pairs with letters','local',2)
 ]
+// Early voting centres open on day 10. Election day belongs to the booths.
+const poll=(id:string,cost:number,text:string,tag:string,reach:number):Card=>({...card(id,'',cost,0,text+' · counts in full',tag,reach),poll:true})
+export const earlyPolls=[
+ poll('prepoll',2,'Early voting centre','local',9),
+ poll('queue',3,'Pre-poll queue','local',12),
+ poll('prepollshop',3,'Shopping centre pre-poll','media',13),
+ poll('mobile',2,'Mobile polling team','local',7)
+]
+export const dayPolls=[
+ poll('schoolbooth',3,'School polling place','local',14),
+ poll('church',2,'Church hall booth','local',10),
+ poll('sausage',4,'Democracy sausage stall','local',20),
+ poll('showground',5,'Showground booth','local',26)
+]
+const venueIds=new Set([...venues,...extraVenues,...earlyPolls,...dayPolls].map(c=>c.id))
 /** Every printed card by row, for the gallery and its tests. */
-export const printed:Card[][]=[[card('rival','',4,0,'','contest',18),...venues,...extraVenues],[...diary,...extraDiary],[...crews,...extraCrews]]
+export const printed:Card[][]=[[...(daily?[]:[card('rival','',4,0,'','contest',18)]),...venues,...extraVenues,...(daily?[...earlyPolls,...dayPolls]:[])],[...diary,...extraDiary],[...crews,...extraCrews]]
 export type Hand=[Card[],Card[],Card[]]
 export type Pick3=[Card,Card,Card]
 export const isForum=(c:Card)=>c.id==='forum'||c.id==='listen'
 export const nextStamina=(cards:Card[])=>Math.max(7,Math.min(15,10+cards.reduce((n,c)=>n+c.next,0)))
 export function combo([v,d,c]:Pick3){
  if(c.meeting)return {name:'',boost:0,discount:0}
- if(v.id==='rival'&&d.id==='forum'&&c.id==='volunteers')return {name:'Taking the fight to them',boost:12,discount:0}
+ if((v.id==='rival'||daily&&v.contested)&&d.id==='forum'&&c.id==='volunteers')return {name:'Taking the fight to them',boost:12,discount:0}
  if(v.id==='platform'&&d.id==='commute')return {name:'Morning rush',boost:9,discount:1}
  if(v.id==='hall'&&isForum(d))return {name:'Packed hall',boost:9,discount:1}
  if(v.id==='tv'&&d.id==='night')return {name:'National audience',boost:11,discount:1}
@@ -85,6 +101,7 @@ export function holdBlock(c:Card,turn:number){
  if(turn>=DAYS-1)return 'Final turn'
  if(c.carried)return 'Kept · use now'
  if(atRival(c))return 'Rival moves'
+ if(daily&&turn===DAYS-2&&venueIds.has(c.id))return 'Election day tomorrow'
  if(turn===DAYS-2&&c.next>0)return 'Recovery ends'
  return ''
 }
@@ -111,7 +128,7 @@ export function applySwap(hand:Hand,swap?:boolean):Hand{
  if(!result)throw Error('Hearing swap unavailable')
  return result
 }
-export function deal(seed:number,turn:number,locations:readonly string[],rival:string,stamina:number,previous:Card[]=[],due=false,redraw=0,length=10,carry:Carry=[],discountVolunteers=false,listen=false,[diarySlots,crewSlots]:readonly [number,number]=[3,3]):Hand{
+export function deal(seed:number,turn:number,locations:readonly string[],rival:string,stamina:number,previous:Card[]=[],due=false,redraw=0,length=10,carry:Carry=[],discountVolunteers=false,listen=false,[diarySlots,crewSlots]:readonly [number,number]=[3,3],vote?:Vote):Hand{
  const reduced=diarySlots<3||crewSlots<3
  const extended=length>=20
  const locationsPool=extended?venues.concat(extraVenues):venues
@@ -122,6 +139,31 @@ export function deal(seed:number,turn:number,locations:readonly string[],rival:s
  const names=shuffled(seed,'sites'+turn+'-'+redraw,locations.filter(n=>n!==rival&&n!==carry[0]?.card.name))
  const contest=card('rival',rival,4,0,'Rival here · disrupt or backfire','contest',18)
  const held=carry.some(Boolean)
+ // Three stops: the rival is at one of them, and the calendar says how many are polling places.
+ function venueRow(attempt:number):Card[]{
+  const fixed=carry[0],{polls,rivalPoll}=vote!
+  const pick=(pool:Card[],tag:string)=>{
+   const options=pool.filter(c=>available(c)&&c.id!==fixed?.card.id)
+   return attempt<32?shuffled(seed,[turn,redraw,tag,attempt].join('/'),options):options.sort((a,b)=>a.cost-b.cost)
+  }
+  const stops=[{rival:true,poll:rivalPoll},...[0,1].map(n=>({rival:false,poll:n<polls-Number(rivalPoll)}))],slots:Card[]=new Array(3)
+  if(fixed){
+   // A kept stop takes the place of one like it. If the rival turns up there, it is the rival's stop.
+   const clash=fixed.card.name===rival,like=stops.findIndex(s=>!s.rival&&s.poll===!!fixed.card.poll)
+   stops.splice(clash?0:like>0?like:1,1)
+   slots[fixed.slot]={...fixed.card,carried:true,contested:clash}
+   if(polls&&!fixed.card.poll&&!stops.some(s=>s.poll))stops.at(-1)!.poll=true
+  }
+  const ordinary=pick(locationsPool,'venue'),polling=pick(final?dayPolls:earlyPolls,'polling')
+  const centres=vote!.names&&shuffled(seed,'polls'+turn+'-'+redraw,vote!.names.filter(n=>n!==rival&&n!==fixed?.card.name))
+  const suburbs=[...names],free=shuffled(seed,'slots'+turn+'-'+redraw,[0,1,2].filter(j=>!slots[j]))
+  stops.forEach((s,n)=>{
+   const pool=s.poll?polling:ordinary
+   const c=pool.splice(Math.max(0,s.rival?pool.findIndex(c=>c.tag!=='rest'):0),1)[0]
+   slots[free[n]]={...c,name:s.rival?rival:(s.poll&&centres?.shift()||suburbs.shift())!,...(s.rival?{contested:true,text:'Rival here · '+c.text}:{})}
+  })
+  return slots
+ }
  function drawHand(attempt:number):Hand{
   function row(pool:Card[],k:number,tag:string){
    const fixed=carry[k]
@@ -149,7 +191,7 @@ export function deal(seed:number,turn:number,locations:readonly string[],rival:s
    }
    return slots
   }
-  return [row(locationsPool,0,'venue'),row(diaryPool,1,'diary'),row(crewPool,2,'crew')]
+  return [vote?venueRow(attempt):row(locationsPool,0,'venue'),row(diaryPool,1,'diary'),row(crewPool,2,'crew')]
  }
  function affordable(h:Hand){
   // Price reduced hands without combos or crew discounts so a Team meeting
@@ -180,7 +222,7 @@ export function deal(seed:number,turn:number,locations:readonly string[],rival:s
   }
   return h
  }
- if(held||listen)return drawHand(32)
+ if(held||listen||vote)return drawHand(32)
  return [[contest,...venues.slice(0,2).map((c,i)=>({...c,name:names[i]}))],
   [diary[0],diary[3],diary[4]],crews.slice(0,3)]
 }
@@ -200,5 +242,10 @@ export function replaceSelected(hand:Hand,row:number,index:number,card?:Card):Ha
  const result:Hand=[...hand]
  result[row]=hand[row].map((c,i)=>i===index?{...card,original:c.id}:c)
  return result
+}
+/** The stop that gives way when another place is put in the hand: the last fresh one the rival is not at. */
+export const spareStop=(stops:readonly Card[],poll?:boolean)=>{
+ const open=stops.flatMap((c,j)=>c.carried||atRival(c)?[]:[j])
+ return open.filter(j=>poll!==undefined&&!!stops[j].poll===poll).at(-1)??open.at(-1)??stops.length-1
 }
 export const dealtId=(card:Card)=>card.original??card.id

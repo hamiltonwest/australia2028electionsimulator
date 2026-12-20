@@ -1,4 +1,6 @@
 import {daily,DAYS} from './days.ts'
+import {voteDay} from './voting.ts'
+import type {Sites} from './places.ts'
 import {datedNews,fullNews,type Leader} from './calendar.ts'
 import {dates,news,diary,crew,type Plan} from './game.ts'
 
@@ -23,7 +25,7 @@ export const initial=(seed:number)=>({
  targets:[] as string[],briefed:false
 })
 export type Run=ReturnType<typeof initial>
-export function briefing(g:Run & {leader?:Leader,sites?:readonly string[]}){
+export function briefing(g:Run & {leader?:Leader,sites?:Sites}){
  const i=g.orders.length
  const deck=g.leader?fullNews:news
  const dated=g.leader&&daily
@@ -34,8 +36,9 @@ export function briefing(g:Run & {leader?:Leader,sites?:readonly string[]}){
   i===0||i>=end?deck[i]:items[i-1]
  // Prefer places the campaign has left open and avoid repeating the last two visits.
  const unguarded=new Set(g.orders.slice(-3).filter(p=>p.action===0||p.team===0).map(p=>p.venue))
- const pool=(g.sites??news.map(x=>x[1])).filter(n=>!g.targets.slice(-2).includes(n))
- const open=pool.filter(n=>!unguarded.has(n))
+ const vote=dated?voteDay(g.seed,i+1,g.sites):undefined
+ const pool=(vote?.rivalPoll&&vote.names||g.sites||news.map(x=>x[1])).filter(n=>!g.targets.slice(-2).includes(n))
+ const left=pool.filter(n=>!unguarded.has(n)),open=vote&&!left.length?pool:left
  const target=open[Math.floor(roll(g.seed,'rival',i)*open.length)]
  const repeat=g.orders.at(-1)?.action
  return {headline,issue,target,repeat,oddsChange:Math.floor(roll(g.seed,'poll',i)*11)-5}

@@ -1,6 +1,6 @@
 # Campaign ’28 | Planned card catalogue
 
-**150 cards, 50 in each type, no two with the same effect.** This is a plan. The 38 cards in bold are in the game today, and some of them gain a new effect here. Costs, reach and effects are starting points for testing.
+**150 cards, 50 in each type, no two with the same effect.** This is a plan. The 46 cards in bold are in the game today, and some of them gain a new effect here. Costs, reach and effects are starting points for testing.
 
 Generated from `card-plan.txt` by `card-plan.mjs`. Edit the text file, then run the script. It fails if two cards share a name or an effect, or differ only in their numbers.
 
@@ -9,7 +9,7 @@ Generated from `card-plan.txt` by `card-plan.mjs`. Edit the text file, then run 
 - **Support** is Public Confidence in national campaigns. Risk figures are for local campaigns. National figures are smaller.
 - **Polling stops keep to the election calendar.** None appear until early voting opens on day 10. From then one of the three stops is always a pre-poll, with a growing chance of more. On election day all three are polling places. Pre-poll cards are Early voting centre, Pre-poll queue, Shopping centre pre-poll and Mobile polling team. Election day cards are School polling place, Church hall booth, Democracy sausage stall and Showground booth.
 - **Polling stops never lose reach to early voting.** Other stops do, a little more each day.
-- **The rival is at one of the three stops.** It can be any of them, including a polling stop. That stop keeps its own cost, reach and effect, clears rival pressure and adds 29 points of risk. The rival is a marker, so today’s Rival stop card retires.
+- **The rival is at one of the three stops.** It can be any of them, including a polling stop. That stop keeps its own cost, reach and effect, clears rival pressure and adds 29 points of risk. The rival is a marker, so there is no separate Rival stop card.
 - Rival pressure exists only in local campaigns. Cards that use it change national pitch instead.
 - Every card also keeps the general rule that matching tags score a pair. That bonus belongs to the plan, so it is not repeated on each card.
 - Rarity per type is 30 Common, 12 Uncommon, 6 Rare and 2 Legendary. It reflects how unusual a card is. Rare cards do not replace weaker copies.
@@ -59,14 +59,14 @@ Generated from `card-plan.txt` by `card-plan.mjs`. Edit the text file, then run 
 | 39 | Wind farm | Media | 3 | 13 | Rare | If your Diary card matches today’s issue, +10 Power. |
 | 40 | Storm clean-up | Local | 3 | 9 | Rare | With no Media cards in play, +10 Support. |
 | 41 | Riverside park | Local | 2 | 8 | Common | After a backfire yesterday, +8 reach. |
-| 42 | Early voting centre | Local | 2 | 9 | Common | +1 reach for each day early voting has been open. |
-| 43 | Pre-poll queue | Local | 3 | 12 | Common | With a Local Crew card, +8 reach. |
-| 44 | Shopping centre pre-poll | Media | 3 | 13 | Common | With a Media Diary card, +9 reach. |
-| 45 | Mobile polling team | Local | 2 | 7 | Uncommon | If you have visited a hospital or retirement village, +12 reach. |
-| 46 | School polling place | Local | 3 | 14 | Common | +3 reach for each pre-poll stop you made, up to +15. |
-| 47 | Church hall booth | Local | 2 | 10 | Common | No extra risk if the rival is here. |
-| 48 | Democracy sausage stall | Local | 4 | 20 | Uncommon | +1 reach for every 5 points of Unity above 50%. |
-| 49 | Showground booth | Local | 5 | 26 | Rare | Spends all leftover stamina for +3 reach each. |
+| 42 | **Early voting centre** | Local | 2 | 9 | Common | +1 reach for each day early voting has been open. |
+| 43 | **Pre-poll queue** | Local | 3 | 12 | Common | With a Local Crew card, +8 reach. |
+| 44 | **Shopping centre pre-poll** | Media | 3 | 13 | Common | With a Media Diary card, +9 reach. |
+| 45 | **Mobile polling team** | Local | 2 | 7 | Uncommon | If you have visited a hospital or retirement village, +12 reach. |
+| 46 | **School polling place** | Local | 3 | 14 | Common | +3 reach for each pre-poll stop you made, up to +15. |
+| 47 | **Church hall booth** | Local | 2 | 10 | Common | No extra risk if the rival is here. |
+| 48 | **Democracy sausage stall** | Local | 4 | 20 | Uncommon | +1 reach for every 5 points of Unity above 50%. |
+| 49 | **Showground booth** | Local | 5 | 26 | Rare | Spends all leftover stamina for +3 reach each. |
 | 50 | Rival heartland | Contest | 6 | 30 | Legendary | Risk +40 points. If it works, the rival loses a turn’s tactic. |
 
 ## Diary

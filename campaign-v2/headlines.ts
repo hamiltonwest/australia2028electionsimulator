@@ -36,7 +36,7 @@ export function turnStory(entry:TurnResult,seat:string,nominee?:Nominee,leader?:
  const name=nominee?nominees[nominee].name:'Ali France'
  const surname=surnameOf(name)
  const leaderName=leader?leaders[leader].name:''
- const venue=v.name
+ const venue=v.name.replace(/ (pre-poll|booth)$/,'')
  const crewLower=c.name.toLowerCase()
  const total=turnTotal(entry)
  const verdict=classifyTurn(entry)

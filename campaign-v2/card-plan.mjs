@@ -1,6 +1,8 @@
 // Checks the planned 150-card list and writes CARD-CATALOGUE.md. Run: node --experimental-strip-types card-plan.mjs
 import {readFileSync,writeFileSync} from 'node:fs'
-import {printed} from './hand.ts'
+// The polling cards are only in the beta deck.
+globalThis.location={search:'?effects=1'}
+const {printed}=await import('./hand.ts')
 const rows={Venue:[],Diary:[],Crew:[]},problems=[]
 let row
 for(const line of readFileSync('card-plan.txt','utf8').split('\n')){
@@ -11,7 +13,7 @@ for(const line of readFileSync('card-plan.txt','utf8').split('\n')){
  if(!effect||extra.length)problems.push('Malformed: '+line)
  rows[row].push({id,name,tag,cost:+cost,reach:+reach,rarity,effect,row})
 }
-const all=Object.values(rows).flat(),live=printed.flat().filter(c=>c.id!=='rival') // The rival becomes a marker on a stop
+const all=Object.values(rows).flat(),live=printed.flat().filter(c=>c.id!=='rival')
 for(const [k,list] of Object.entries(rows)){
  if(list.length!==50)problems.push(k+' has '+list.length)
  const n=r=>list.filter(c=>c.rarity===r).length
@@ -38,7 +40,7 @@ const R={C:'Common',U:'Uncommon',R:'Rare',L:'Legendary'},isLive=c=>live.some(x=>
 const table=list=>'| # | Card | Tag | Stamina | Reach | Rarity | Effect |\n| ---: | --- | --- | ---: | ---: | --- | --- |\n'+list.map((c,i)=>`| ${i+1} | ${isLive(c)?'**'+c.name+'**':c.name} | ${c.tag} | ${c.cost} | ${c.reach} | ${R[c.rarity]} | ${c.effect} |`).join('\n')
 writeFileSync('CARD-CATALOGUE.md',`# Campaign ’28 | Planned card catalogue
 
-**150 cards, 50 in each type, no two with the same effect.** This is a plan. The 38 cards in bold are in the game today, and some of them gain a new effect here. Costs, reach and effects are starting points for testing.
+**150 cards, 50 in each type, no two with the same effect.** This is a plan. The ${live.length} cards in bold are in the game today, and some of them gain a new effect here. Costs, reach and effects are starting points for testing.
 
 Generated from \`card-plan.txt\` by \`card-plan.mjs\`. Edit the text file, then run the script. It fails if two cards share a name or an effect, or differ only in their numbers.
 
@@ -47,7 +49,7 @@ Generated from \`card-plan.txt\` by \`card-plan.mjs\`. Edit the text file, then 
 - **Support** is Public Confidence in national campaigns. Risk figures are for local campaigns. National figures are smaller.
 - **Polling stops keep to the election calendar.** None appear until early voting opens on day 10. From then one of the three stops is always a pre-poll, with a growing chance of more. On election day all three are polling places. Pre-poll cards are Early voting centre, Pre-poll queue, Shopping centre pre-poll and Mobile polling team. Election day cards are School polling place, Church hall booth, Democracy sausage stall and Showground booth.
 - **Polling stops never lose reach to early voting.** Other stops do, a little more each day.
-- **The rival is at one of the three stops.** It can be any of them, including a polling stop. That stop keeps its own cost, reach and effect, clears rival pressure and adds 29 points of risk. The rival is a marker, so today’s Rival stop card retires.
+- **The rival is at one of the three stops.** It can be any of them, including a polling stop. That stop keeps its own cost, reach and effect, clears rival pressure and adds 29 points of risk. The rival is a marker, so there is no separate Rival stop card.
 - Rival pressure exists only in local campaigns. Cards that use it change national pitch instead.
 - Every card also keeps the general rule that matching tags score a pair. That bonus belongs to the plan, so it is not repeated on each card.
 - Rarity per type is 30 Common, 12 Uncommon, 6 Rare and 2 Legendary. It reflects how unusual a card is. Rare cards do not replace weaker copies.

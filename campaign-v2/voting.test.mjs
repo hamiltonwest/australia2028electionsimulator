@@ -1,0 +1,119 @@
+// Polling places follow the 2028 calendar in the beta, whatever the player redraws or keeps.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {createRequire} from 'node:module'
+globalThis.location={search:'?effects=1'}
+const {pollStops,fade,voteScale,voteDay}=await import('./voting.ts')
+const {localSites,places,spotsOf}=await import('./places.ts')
+const {begin,play,commit,reply,assess,organiserSites}=await import('./cardRun.ts')
+const {atRival,combinations,combo,deal,holdBlock,printed,spareStop}=await import('./hand.ts')
+const {briefing}=await import('./trail.ts')
+const {leadership}=await import('./leadership.ts')
+const {itinerary,routeHand}=await import('./tour.ts')
+const {cardRules,cardTotal,cardNumber,flavour,names,shortRule,triggers}=await import('./cardRules.ts')
+const require=createRequire(import.meta.url)
+globalThis.window={}
+require('../assets/js/sim-data.js')
+require('../assets/js/booths-2025.js')
+const engine=require('../assets/js/engine.js'),data=engine.prepare(window.SIM.DATA)
+const day=(turn,polls)=>turn<10?polls===0:turn===21?polls===3:polls>=1&&polls<=3
+test('the number of polling stops follows the daily table',()=>{
+ const n=4000
+ for(let turn=1;turn<=21;turn++){
+  const total=Array.from({length:n},(_,s)=>pollStops(s,turn)).reduce((a,b)=>{assert(day(turn,b));return a+b},0)/n
+  const want=turn<10?0:turn===21?3:1+2*(.05+.08*(turn-10))
+  assert(Math.abs(total-want)<.05,turn+' '+total+' '+want)
+ }
+ assert.deepEqual([9,10,20].map(t=>+fade(t).toFixed(2)),[1,.96,.56])
+ assert.deepEqual([voteScale(20),voteScale(20,true),voteScale(9)],[.56,1,1])
+ // The rival is at a polling place about as often as any other stop is.
+ const at=Array.from({length:n},(_,s)=>voteDay(s,15).rivalPoll).filter(Boolean).length/n
+ assert(Math.abs(at-(1+2*.45)/3)<.04,String(at))
+})
+test('places are real, inside their seat, and never repeat',()=>{
+ for(const [seat,p] of Object.entries(places)){
+  const real=new Set(window.BOOTHS2025[seat].b.map(b=>b[5].replace(/ \(.*\)$/,'')))
+  for(const [n] of p.booths)assert(real.has(n.replace(/ booth$/,'')),n)
+  for(const [n] of p.centres)assert([...real].some(r=>r.startsWith(n.replace(/ pre-poll$/,''))&&r.endsWith('PPVC')),n)
+  const all=Object.values(p).flat().map(x=>x[0])
+  assert.equal(new Set(all).size,all.length);assert.equal(spotsOf(seat).size,all.length)
+  assert(p.centres.length>=3&&p.booths.length>=20&&p.places.length>=20)
+  assert(!all.some(n=>/Brisbane City|Lord Howe/.test(n)))
+ }
+})
+test('1,000 campaigns keep to the calendar through redraws, pins and borrowed organisers',()=>{
+ const seen={contest:0,carriedPoll:0,organised:0,slots:[0,0,0]}
+ for(let seed=0;seed<1000;seed++){
+  const seat=Object.keys(places)[seed%4],sites=localSites(seat),where=p=>new Set(places[seat][p].map(x=>x[0]))
+  const ordinary=where('places'),centres=where('centres'),booths=where('booths')
+  let save={...begin(seed,'anthony_albanese',{Dickson:'ali_france',Grayndler:'anthony_albanese',Rankin:'jim_chalmers',Sydney:'tanya_plibersek'}[seat]),experiment:true},state=play(save,sites),asked
+  for(let i=0;i<21;i++){
+   if((seed+i)%5===0&&state.pp.balance>=20){save={...save,redraw:true};state=play(save,sites)}
+   const [stops]=state.current,polls=stops.filter(c=>c.poll),target=briefing(state.g).target
+   assert(day(i+1,polls.length),seed+' day '+(i+1)+' has '+polls.length)
+   assert.equal(stops.length,3)
+   assert.equal(new Set(stops.map(c=>c.id)).size,3);assert.equal(new Set(stops.map(c=>c.name)).size,3,stops.map(c=>c.name).join())
+   const rivals=stops.filter(atRival)
+   assert.equal(rivals.length,1);assert.equal(rivals[0].name,target);assert(rivals[0].tag!=='rest'||rivals[0].carried)
+   seen.slots[stops.indexOf(rivals[0])]++
+   for(const c of stops)assert((c.poll?i===20?booths:centres:ordinary).has(c.name),seed+' day '+(i+1)+' '+c.id+' at '+c.name)
+   if(asked){assert(stops.some(c=>c.name===asked));seen.organised++}
+   asked=undefined
+   seen.carriedPoll+=stops.filter(c=>c.carried&&c.poll).length;seen.contest+=stops.filter(c=>c.carried&&c.contested).length
+   const legal=combinations(state.current).filter(p=>assess(state.g,p,state.previous).cost<=state.stamina)
+   assert(legal.length,seed+' has no plan on day '+(i+1))
+   const cards=legal[(seed*7+i*3)%legal.length]
+   const a=assess(state.g,cards,state.previous)
+   assert.equal(a.scale,cards[0].poll?1:Math.round(fade(i+1)*100)/100)
+   const slot=stops.findIndex((c,j)=>(seed+i+j)%2===0&&c!==cards[0]&&!holdBlock(c,i)),kept=stops[slot]
+   if(i===19)assert(stops.every(c=>holdBlock(c,i)))
+   const keep=[kept?{slot,id:kept.id,name:kept.name}:null,null,null]
+   const held=kept?.name,targets=organiserSites(state.g,cards,held)
+   const want=(seed+i)%3===0&&targets.length?targets[(seed+i)%targets.length]:undefined
+   let next
+   if(want){try{next=commit({...save,queued:'organisers',target:want},cards,keep);play(next,sites);asked=want}catch{next=undefined}}
+   save=next??commit(save,cards,keep)
+   state=play(save,sites)
+   if(state.pending){save=reply(save,sites,0);state=play(save,sites)}
+  }
+  assert.equal(state.history.length,21)
+ }
+ assert(seen.carriedPoll>100&&seen.organised>100&&seen.contest>5,JSON.stringify(seen))
+ for(const n of seen.slots)assert(Math.abs(n/21000-1/3)<.05,JSON.stringify(seen))
+})
+test('both leaders meet the same calendar on the national trail',()=>{
+ for(let seed=0;seed<24;seed++){
+  const party=seed%2?'ALP':'COA'
+  let save={experiment:true,seed,party,scenario:'tight',orders:[]}
+  for(let turn=1;turn<=21;turn++){
+   const s=leadership(save,data,engine.count),stops=s.tour.hand[0]
+   assert(day(turn,stops.filter(c=>c.poll).length),seed+' day '+turn)
+   assert.equal(new Set(stops.map(c=>c.name)).size,3)
+   assert.deepEqual(stops.filter(atRival).map(c=>c.name),[s.rival.seat])
+   // A rerouted stop never replaces the rival's, a kept one or the guaranteed polling place.
+   const far=s.result.rows.find(r=>!stops.some(c=>c.name===r.name)).name,routed=routeHand(s.tour,s.result,far)[0]
+   assert.equal(routed.filter(c=>c.poll).length,stops.filter(c=>c.poll).length)
+   assert(routed.some(c=>c.name===s.rival.seat))
+   const trips=combinations(s.tour.hand).map(p=>itinerary(s.tour,s.result,s.desk,p)).filter(t=>t.spent<=s.tour.stamina)
+   const trip=trips[(turn+seed)%trips.length],slot=stops.findIndex(c=>c!==trip.cards[0]&&!holdBlock(c,turn-1))
+   save={...save,orders:[...save.orders,{seat:trip.cards[0].name,action:trip.action,play:{ids:trip.cards.map(c=>c.id),keep:[slot<0||turn%2?null:{slot,id:stops[slot].id,name:stops[slot].name},null,null]}}]}
+  }
+ }
+})
+test('every beta card is complete, and polling cards say what early voting does',()=>{
+ const art=readFileSync('cardArt.ts','utf8')
+ assert.deepEqual(printed.map(r=>r.map(c=>c.id).sort()),names.map(r=>r.map(([id])=>id).sort()))
+ assert.equal(cardTotal,46);assert.equal(new Set(printed.flat().map(c=>cardNumber(c.id))).size,46)
+ for(const [row,cards] of printed.entries())for(const card of cards){
+  assert(flavour[card.id]?.endsWith('.')&&flavour[card.id].length<=42,card.id);assert(art.includes(' '+card.id+':{'),card.id)
+  for(const turn of [1,10,20])for(const contested of row?[false]:[false,true]){
+   const rules=cardRules({card:{...card,name:'x',contested},row,national:false,turn})
+   for(const r of rules){assert(triggers.includes(r.when),r.when);if(r.kind!=='pair')assert(shortRule(r).length<=22&&!/undefined/.test(shortRule(r)),shortRule(r))}
+   assert.equal(rules.find(r=>r.when==='Early votes')?.text,row===0&&!card.poll&&card.tag!=='rest'&&turn>9?'−'+(turn===10?4:44)+'% swing':undefined)
+   assert.equal(rules.some(r=>r.when==='Polling place'),!!card.poll)
+  }
+ }
+ assert.equal(combo([{id:'prepoll',tag:'local',contested:true},{id:'forum',tag:'local'},{id:'volunteers',tag:'local'}]).name,'Taking the fight to them')
+ assert.equal(spareStop([{id:'a'},{id:'b',carried:true},{id:'c',contested:true}]),0)
+})

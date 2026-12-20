@@ -1,9 +1,10 @@
 import {DAYS} from './days.ts'
+import {voteDay} from './voting.ts'
 import type {ReturnVisit} from './campaignEffects.ts'
 import {depleted,handSlots,type Attributes} from './attributes.ts'
 import type {Strategy} from './nationalDecisions.ts'
 import {assignCrew} from './localDecisions.ts'
-import {applySwap,dealtId,replacement,replaceSelected,atRival,checkKeeps,combo,cost,deal,nextStamina,type Card,type Carry,type Hand,type Keep,type Pick3} from './hand.ts'
+import {applySwap,dealtId,replacement,replaceSelected,spareStop,atRival,checkKeeps,combo,cost,deal,nextStamina,type Card,type Carry,type Hand,type Keep,type Pick3} from './hand.ts'
 import type {House} from './house.ts'
 import type {Party,Desk} from './federalAI.ts'
 
@@ -15,9 +16,9 @@ export function drawTour(seed:number,i:number,poll:House,party:Party,rival:strin
  const origin=previous[0]?.name??poll.local.name
  // Reserve the maximum travel cost so the hand remains playable after a reroute.
  const due=hearing?.due===i+1
- const hand=deal(seed,i,races.slice(0,12).map(r=>r.name),rival,stamina-1,previous,false,0,DAYS,carry,false,due||!!tracks&&depleted(tracks.support),handSlots(tracks))
+ const hand=deal(seed,i,races.slice(0,12).map(r=>r.name),rival,stamina-1,previous,false,0,DAYS,carry,false,due||!!tracks&&depleted(tracks.support),handSlots(tracks),voteDay(seed,i+1))
  if(due&&hearing&&!hand[0].some(c=>c.name===hearing.seat)){
-  const slot=hand[0][2].carried?1:2
+  const slot=spareStop(hand[0])
   hand[0][slot]={...hand[0][slot],name:hearing.seat}
  }
  return {hand,stamina,origin,tracks,hearing,due}
@@ -27,7 +28,7 @@ export function routeHand(tour:Tour,poll:House,route?:string):Hand{
  const [stops,diary,crew]=tour.hand
  if(route===undefined||stops.some(c=>c.name===route))return tour.hand
  if(!poll.rows.some(r=>r.name===route))throw Error('Invalid route')
- const slot=stops[2].carried?1:2
+ const slot=spareStop(stops)
  return [stops.map((c,j)=>j===slot?{...c,name:route}:c),diary,crew]
 }
 

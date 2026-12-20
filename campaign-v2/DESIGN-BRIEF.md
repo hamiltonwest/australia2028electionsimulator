@@ -5,7 +5,7 @@
 
 ### Start here if taking over development
 
-> Continue in campaign-v2. Check main and codex/campaign-v2 against the checkpoint before editing. B1 and C2b are complete. The beta opens at 3/2/2 on the new desk with the top bar, collector cards and modifier icons (sections 2B to 2D). Local between-turn events are a newspaper (section 2E). The beta plays 21 daily turns with a countdown (W1). Phones use the plan tray (H1 to H3). Next is W2, polling places. After that is B2 on the starting map. C3 finite decks follow. Test against the C2b results before changing deck strength. Phase E remains the next national story milestone. Push small verified checkpoints when authorised.
+> Continue in campaign-v2. Check main and codex/campaign-v2 against the checkpoint before editing. B1 and C2b are complete. The beta opens at 3/2/2 on the new desk with the top bar, collector cards and modifier icons (sections 2B to 2D). Local between-turn events are a newspaper (section 2E). The beta plays 21 daily turns with a countdown (W1). Phones use the plan tray (H1 to H3). W2 polling places are in beta. Next is M2, cards on the map. After that is B2 on the starting map. C3 finite decks follow. Test against the C2b results before changing deck strength. Phase E remains the next national story milestone. Push small verified checkpoints when authorised.
 
 This is the consolidated brief. The roadmap tracks delivery. Earlier card and interface studies include proposals and historical observations. For implemented behaviour, check the code and tests at the revision you are working on. The balance targets and event flow below are proposals unless explicitly described as shipped.
 
@@ -202,7 +202,16 @@ A local stop's location barely affects the result today, so the map has little t
 
 ### W1–W2 · Three weeks to election day
 
-**W1 is in beta.** The 21 days, date plate and calendar are live. W2, the polling places, is next. Until then early votes still cut swings by 40% in the last four days.
+**W1 and W2 are in beta.** The 21 days, date plate, calendar and polling places are live.
+
+**How W2 looks.**
+
+- **Card.** A polling stop names a real place, such as “Strathpine pre-poll” or “Petersham booth”. A ballot box icon sits beside its type and means it counts in full. Other stops show what early voting costs them, such as “−20% swing”.
+- **Rival.** A dark frame and a “Rival” band with its risk, on whichever stop the rival is at. The map pin gets a small flag. There is no separate Rival stop card.
+- **Map.** Early voting centres appear as small ballot boxes on day 10. Every booth in the seat appears on election day.
+- **Ordinary stops** are suburbs inside the seat, so none lands outside it any more. Lord Howe Island is left out of Sydney.
+- **Pins.** No Venue can be held into election day. Crew and Diary cards still can.
+- **Photos.** The eight polling cards use open-licence photos of Australian polling places, a shopping centre and a hospital. Crops leave out candidates’ posters.
 
 A campaign lasts **21 turns, one for each day**, in three Sunday-to-Saturday weeks. Turn 1 is Sunday 9 April 2028 with 20 days to go. Turn 21 is election day, Saturday 29 April. Play that day, then watch the count.
 
@@ -241,13 +250,13 @@ The law allows early voting from 12 days before election day, but never on a pub
 - **Before day 10** no polling place appears on the map or in the hand. Stops are ordinary places, named by suburb or town and never as a booth.
 - **On day 10** the early voting centres appear on the map and the news reports it. The booth data already has each seat’s 2025 centres with map positions. Every seat has at least two. Bass has exactly two, so a third pre-poll stop there uses the Mobile polling team card.
 - **On election day** the ordinary booths appear too. Every seat has at least 16.
-- **National campaigns** use the same calendar. A polling stop is a named centre or booth in the seat being visited.
+- **National campaigns** use the same calendar. A polling stop names a real centre or booth in the seat being visited. Centres are not drawn on the national map.
 - **Redraws and pins** never remove the guaranteed stop. A pinned ordinary stop cannot be held into election day.
 - **The rival** can be at any stop, including a polling stop.
 
 #### Early voting and reach
 
-More than half of voters voted before election day in 2025. Today the game cuts the last four swings by 40% all at once. Replace that with a steady slide: ordinary stops lose 4% on day 10 and 4 points more each day, reaching 44% on day 20. **Polling stops lose nothing**, which makes them the better choice as the campaign closes. These figures need testing in B2.
+More than half of voters voted before election day in 2025. The standard game cuts the last four swings by 40% all at once. The beta uses a steady slide: ordinary stops lose 4% on day 10 and 4 points more each day, reaching 44% on day 20. **Polling stops lose nothing**, which makes them the better choice as the campaign closes. These figures need testing in B2.
 
 #### The calendar as story
 
@@ -279,7 +288,7 @@ Good Friday is turn 6, Easter Sunday turn 8, Easter Monday turn 9 and Anzac Day 
 
 | In HoI4 | In this game | Leave behind |
 | --- | --- | --- |
-| Flag in the top left opens the country screen | Your politician's portrait in the same corner, with a party colour border and the party named in text. It opens Your campaign. | Decorative frames and flag art |
+| Flag in the top left opens the country screen | Your politician's official parliamentary portrait in the same corner, never their card picture, with a party colour border and the party named in text. It opens Your campaign. | Decorative frames and flag art |
 | One row of national resources | Three numbers for a candidate, four for a leader | Ten or more tiny counters |
 | A row of icon buttons for management screens | One labelled Decisions button with a count | Unlabelled icons |
 | Alerts that appear only when something is wrong | One alert at a time, in words, with the rest behind a count | A wall of flashing icons |
@@ -342,7 +351,7 @@ At 320 px keep the portrait, score, three resources and Decisions. Phones show t
 | Card in the hand | The same order, smaller. Each effect is one unbroken unit of icon, number and condition. |
 | Standard rules text | `cardRules.ts` builds every rule from one list of triggers, then a signed number and its unit. Gains come first, then costs, then the best partner. Tests check pair bonuses, tomorrow's stamina and local risk against the game's own scoring. |
 | Modifier icons | `Mod.tsx` holds 13 original icons, one per modifier. The same icon sits beside its number on cards, the top bar, panels, Decisions, Compare, the plan bar and dispatches. A key is under Menu → Icons. The idea follows the HoI4 Modifier Icons mod. No artwork was copied. |
-| Photos | All 39 come from the project's own library and are public domain or Creative Commons. None is used to show a politician. |
+| Photos | All 46 are public domain or Creative Commons, from the project's own library or Wikimedia Commons. None is used to show a politician. |
 | Card photos on phones | 118 px wide in the hand and 4:3 in the dispatch, after the first version cropped them too tightly. |
 | Card types | Each type has an icon and its own pastel: sage for Venue, apricot for Diary, lavender for Crew. None is close to party red or blue. The icon sits on the black type line and replaces the written type on small cards. |
 | Rarity | All live cards are Common. The card component already has plain, silver, gold and holo frames for C4. The gallery shows a sample of each. |
@@ -610,6 +619,7 @@ Serve the repository root with `python3 -m http.server 4917 --bind 127.0.0.1`. W
 ```sh
 # Beta
 python3 desk-browser.py 4917
+python3 polling-browser.py 4917
 python3 compare-browser.py 4917
 python3 national-decisions-browser.py 4917
 python3 beta-browser.py 4917

@@ -1,3 +1,4 @@
+import {portraitOf} from './data'
 import {countdown,daily,dayName,DAYS,lateFrom,milestones,runLength,when} from './days'
 import {ModIcon,mods} from './Mod'
 import {Summary} from './EffectSummary'
@@ -38,7 +39,7 @@ const portraits={
   credit:'Wikimedia Commons · Peter Dutton and Angus Taylor 2018.jpg · cropped from the original game card.'}}
 }
 // The top bar needs one face, so the Coalition uses the member directory portrait there.
-const barArt={ALP:leaders.anthony_albanese.art,COA:{src:'assets/img/members/angus-taylor.jpg',pos:'50% 15%'}}
+const barArt={ALP:portraitOf('Anthony Albanese'),COA:portraitOf('Angus Taylor')}
 const key=(party:Party,scenario:Scenario)=>trialPrefix+'campaign_national_1_'+party+'_'+scenario
 const fresh=(party:Party,scenario:Scenario):Leadership=>({experiment:trial||undefined,party,scenario,seed:crypto.getRandomValues(new Uint32Array(1))[0],orders:[]})
 function load(party:Party,scenario:Scenario){
@@ -157,7 +158,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
      <p>The cheapest Diary cards run a volunteer drive. Media costing 3 or more buys an ad blitz when funds allow. Others hold a town hall. Funds recover by 2 each turn.</p>
      <p>The higher pitch wins the day’s national headline. Pitch adds spending, reach and a random score from 0 to 6. Meeting the rival adds 0.5 pitch and 12 risk points. A backfire starts at −2.</p>
      <p>Media backfires cost 10 Confidence. At 30% or less, repeat visits add 8 risk points unless you listen. To keep a hearing promise, hold a forum or Listening session in that state within two turns.</p>
-     <p>Repeat visits within three turns halve the gain. Early votes are in by the end, so changes in the last four days are 40% smaller.</p></>}/>}/>
+     <p>Repeat visits within three turns halve the gain. From Tue 18 April at least one stop each day is a polling place, which counts in full. Other stops lose 4% of their effect that day and 4 points more each day after. On election day all three are polling places.</p></>}/>}/>
    {warning&&<p role="alert">{warning}</p>}
    {rival?<Today alerts={alerts} issue={<><span className="todayText">{issue.title}</span> <em>{issue.focus||'Nationwide'}</em></>} rival={<><span className="todayText">{rival.mode}</span> <em>in {rival.seat}</em></>}/>:<div className="today"/>}
    {shown>0&&<Bulletin effects={effects} resumed={resumed} party={party} turn={shown} polls={polls} reports={reports} trips={trips} archived={!save.review}

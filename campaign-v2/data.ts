@@ -7,6 +7,13 @@ declare global {
 export const seats=window.SIM.DATA.seats
 export const historical=(name:string)=>name==="O'Donoghue"?'Grey':name
 export const results=(name:string)=>window.BOOTHS2025[historical(name)]
+const trimmed=(name:string)=>name.replace(/ \(.*\)$/,'')
+/** A real early voting centre in any seat, or a booth on election day, for a national polling stop. */
+export function pollPlace(seat:string,turn:number,day:boolean){
+ const rows=results(seat).b.filter(b=>b[4]===(day?1:5)&&b[0]!=null&&!b[5].startsWith('EAV'))
+ const name=trimmed(rows[(turn*7+seat.length)%rows.length]?.[5]??seat)
+ return day?name+' booth':name.replace(/ ([A-Z'’ -]+ )?PPVC$/,'')+' pre-poll'
+}
 export const colours:Record<string,string>={ALP:'#b03445',LNP:'#245789',GRN:'#347852',IND:'#887043',ONP:'#ad5123'}
 export const candidates=[
   ['Ali France','Dickson','Local campaigner','ALP'],
@@ -17,3 +24,5 @@ export const candidates=[
   ['Pauline Hanson','Queensland','National profile','ONP']
 ]
 export const imageOf=(n:string)=>'../assets/img/members/'+(n==='Pauline Hanson'?'sen-':'')+n.toLowerCase().replaceAll(' ','-')+'.jpg'
+/** The official parliamentary portrait, framed on the face for the small picture in the top bar. */
+export const portraitOf=(name:string)=>({src:imageOf(name).slice(3),pos:'50% 12%'})
