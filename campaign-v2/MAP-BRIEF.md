@@ -1,6 +1,8 @@
 # Campaign ’28 | Bringing the map back into the game
 
-**Status: plan and brainstorm. Nothing here is built.** Numbers are first drafts for testing.
+**Status: M1, the new look, is in beta. The rest is planned.** Numbers are first drafts for testing.
+
+**Decided on 20 December 2026:** the new look comes before polling places, far stops cost 1 stamina, and every campaign starts from the seat's real electorate office.
 
 ![Two concept maps of Dickson. The first shows roads, forest and water. The second adds campaign areas, a headquarters, three stops, a route and the rival's bus](map-concept.jpg)
 
@@ -9,7 +11,7 @@
 ## The short version
 
 1. **The map feels useless because place does not matter.** In a local campaign a stop's location changes one thing: whether the rival is there. Everything else comes from the card.
-2. **Fix that with three ideas that build on each other.** Split the seat into five or six named areas, let the player pick a headquarters, and let visits build lasting support in an area.
+2. **Fix that with three ideas that build on each other.** Split the seat into five or six named areas, run the campaign from the electorate office, and let visits build lasting support in an area.
 3. **Make it pay off at the ballot box.** Support built in an area makes its polling places stronger once voting opens. Three weeks of choices then show up on one map on election day.
 4. **Yes, roads can be shown in our own style.** The picture above uses Dickson's real ones.
 
@@ -43,7 +45,7 @@ Scored for how much it adds to decisions, how easy it is to grasp, and the work 
 | Idea | How it plays | Adds | Easy to grasp | Work | Verdict |
 | --- | --- | --- | --- | --- | --- |
 | **Campaign areas** | Five or six named parts of the seat, each with its own voters and lean | High | High | Medium | **Core.** Everything else needs it |
-| **Headquarters** | Choose where to open your office on day 1. Nearby stops are free and far ones cost more | High | High | Medium | **Core** |
+| **Headquarters** | Your campaign runs from the electorate office. Nearby stops are free and far ones cost more | High | High | Medium | **Core** |
 | **Local support that lasts** | Good visits build your standing in an area. The rival wears it down | High | High | Medium | **Core** |
 | **Polling payoff** | Standing in an area strengthens its polling places once voting opens | High | High | Low | **Core.** Joins up with W2 |
 | **Rival's bus** | The rival moves between areas, with a hint of where next | High | High | Medium | **Core** |
@@ -79,18 +81,20 @@ Small areas need a reason to visit, so **standing there builds one step faster**
 
 ### Headquarters
 
-On day 1 the player chooses between three offices on the map. The choice is made once, takes one tap and has a recommended option.
+Your headquarters is the seat's **electorate office**. It is set for you, so day 1 has nothing extra to learn.
 
-| Example | Near | Bonus |
-| --- | --- | --- |
-| Strathpine shopfront | Strathpine, Petrie, Albany Creek | The first visit to each nearby area earns +4 reach |
-| Samford hall | Samford Valley, Dayboro, The Hills | Crew cards tagged Local cost 1 less every third day |
-| Arana Hills office park | The Hills, Albany Creek | Start with 20 more Power |
+| Seat | Office |
+| --- | --- |
+| Dickson | Strathpine |
+| Grayndler | Marrickville |
+| Rankin | Logan Central |
+| Sydney | Redfern |
 
+- The office belongs to the seat. Anyone standing there uses it.
 - Stops in the office's area or next to it cost nothing extra.
 - **Stops further away cost 1 stamina.** The Volunteer drivers card removes that, which gives it a local job for the first time.
-- The office can move once, as a Decision for 25 Power.
-- The rival has an office too, so there is always a part of the seat where they are stronger.
+- The map shows the suburb only, never a street address.
+- A second, smaller office can be a Decision later.
 
 ### Standing
 
@@ -176,7 +180,6 @@ The map cannot need its own step, so:
 - **The card carries the facts.** Each Venue card gains one line, such as “Petrie · large · your ground +4”. The map confirms it but is never required.
 - **Tap a pin to highlight its card, and the other way round.**
 - **Full map** opens with one tap and shows areas, standing and the route. Tapping an area explains it in a sheet.
-- **Choosing the office** on day 1 is a full-screen map with three large choices.
 
 ## 8. Roads and map data
 
@@ -209,39 +212,41 @@ OpenStreetMap asks that people can [see the credit without having to tap](https:
 
 | Stage | What arrives | Changes rules? | Ready when |
 | --- | --- | --- | --- |
-| **M1 · The new look** | Roads, land, water and suburb names for the four local seats. A lighter national map with city boxes | No | The map appears within 2 seconds on a mid-range phone. Five locals can point to a place they know |
+| **M1 · The new look (in beta)** | Roads, land, water and suburb names for the four local seats. A lighter national map with city boxes | No | The map appears within 2 seconds on a mid-range phone. Five locals can point to a place they know |
 | **M2 · The hand on the map** | Venue pictures, routes, the rival's bus, card and pin highlighting | No | Choosing a card shows its effect in under 400 ms. A turn still takes three taps |
-| **M3 · Areas and headquarters** | Named areas, the day 1 choice and travel costs | Yes | No office wins more than 5 points more often than another. Every hand still has a plan you can afford |
+| **M3 · Areas and headquarters** | Named areas, the electorate office and travel costs | Yes | At least one Venue in every hand is free to reach. Every hand still has a plan you can afford |
 | **M4 · Standing and payoff** | Signs, standing, polling bonus and the rival's effect | Yes | Players say why they chose a place, not just a card. Visits spread over at least four areas |
 | **M5 · National** | Home base, state standing, planes and seats in play | Yes | Both leaders and the AI follow the same rules |
 
 ### Where it fits
 
-**Recommended: M1, W2, M2, M3, M4, B2, N1.**
+**Agreed start: M1, then W2. Recommended after that: M2, M3, M4, B2, N1.**
 
-- **M1 before W2**, so polling places are drawn once, on the new map.
+- **M1 came before W2**, so polling places are drawn once, on the new map.
 - **M3 and M4 before B2**, because they change results. Measuring balance first would mean doing it twice.
 - **New cards (N1 on) after that**, so some can use areas. Several drafts would suit, including Sign crew, Volunteer drivers, Road trip and Two-town tour.
 - **M5** can wait until the local version has been played.
-
-If the polling places matter more to you, W2 can go first. The cost is redoing its map work after M1.
 
 ## 10. Risks
 
 | Risk | Answer |
 | --- | --- |
-| Too much to learn at once | M1 and M2 change no rules. M3 starts with one choice. Standing needs no setup |
-| One best office | Rotate three offices from a longer list per seat, and test each over 1,000 campaigns |
+| Too much to learn at once | M1 and M2 change no rules. The office is already chosen. Standing needs no setup |
+| An office at the edge of its seat makes far areas a chore | Dickson's is in the east. Check how often each area is visited over 1,000 campaigns and adjust which areas count as near |
 | The map becomes compulsory on phones | Every effect is printed on the card |
 | A player snowballs in one area | Standing stops at 3, and a second day running adds none |
 | Results read as real predictions | Label 2025 figures as 2025. Keep the fictional 2028 note |
 | Only four local seats are mapped | The script takes any seat name, so adding a seat is data work |
 
-## 11. Choices for you
+## 11. M1 as built
 
-1. **Start with the look (M1) or the polling places (W2)?** Recommended: the look.
-2. **Should far stops cost stamina?** Recommended: yes, 1. It is what gives the office its meaning.
-3. **Choose the office every campaign, or let each candidate have a home area?** Recommended: choose, with the candidate's home area as the suggested option.
+- Each local seat has its own drawn map of 105 to 205 KB compressed, loaded only for that seat. It shows land, forest, water, rail, roads and suburb names.
+- The national map fell from 2.2 MB to about 0.3 MB compressed. It gains highways, state borders and five capital city boxes that open with a tap.
+- Polling places no longer appear as dots. W2 brings them back when voting opens, and election night shows them all.
+- The map credit stays visible, including on the small phone strip.
+- If a seat's map fails to load, the plain party-colour map appears instead.
+- `map-tools/local.py` and `map-tools/national.sh` rebuild the files. `map-browser.py` checks every seat in both browser engines.
+- **Still open:** some stops sit outside their seat, because the booth list includes places like Brisbane City for Rankin voters. W2 replaces these with places inside the seat. Real phones are untested.
 
 ## Sources
 

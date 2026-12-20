@@ -1,12 +1,14 @@
 import type {House} from './house'
+import {trial} from './beta'
 // Softer tints keep black labels, pins and boundaries readable on the beta desk.
 const softColours:Record<string,string>={ALP:'#d88f8b',COA:'#9ab4d6',GRN:'#9fca9f',IND:'#dcc48a',Other:'#c2aed2'}
 const partyName:Record<string,string>={ALP:'Labor',COA:'Coalition',GRN:'Greens'}
 const forecastColours:Record<string,string>={ALP:'#b03445',COA:'#245789',GRN:'#347852',IND:'#887043',Other:'#684e85'}
-import {useEffect,useRef,useState} from 'react'
+import {useEffect,useMemo,useRef,useState} from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import {colours,results,seats} from './data'
+import {ArtLayer,cities,loadArt,type Art,type Lines} from './mapArt'
 
 const national=L.latLngBounds([[-44,112],[-10,154]])
 type Props={smooth?:boolean,picked?:string,spread?:string,sites?:string[],origin?:string,selected?:string,prior?:House,targeting?:boolean,projection?:House,final?:boolean,stops?:string[],seat:string,choose:(seat:string)=>void,focus:number,booth:number,onPin:(i:number)=>void}
@@ -35,10 +37,16 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
  const [status,ready]=useState('Loading boundaries…')
  const [overview,setOverview]=useState(true)
  const [place,setPlace]=useState('')
- const home=()=>{if(map.current)settleZoom(map.current);map.current?.fitBounds(national,{animate:smooth&&moved.current});setOverview(true);setPlace('')}
+ const art=useRef<{layer:ArtLayer,data:Art}>(undefined),[drawn,setDrawn]=useState('')
+ // Leave space for the capital city boxes.
+ const room=()=>!smooth||!targeting?{}:innerWidth>980?{paddingTopLeft:[74,0] as [number,number]}:
+  (el.current?.clientHeight??0)>150?{paddingTopLeft:[0,54] as [number,number],paddingBottomRight:[0,20] as [number,number]}:{}
+ const home=()=>{if(map.current)settleZoom(map.current);map.current?.fitBounds(national,{animate:smooth&&moved.current,...room()});setOverview(true);setPlace('')}
  useEffect(()=>{
+  // Ask for the seat's own map at the same time as the national outline.
+  if(smooth&&!targeting)loadArt(seat).catch(()=>{})
   // SVG avoids a pending canvas redraw after the board unmounts.
-  const m=map.current=L.map(el.current!,{preferCanvas:false,zoomSnap:.25,minZoom:2,maxZoom:16,attributionControl:false,zoomAnimation:smooth,markerZoomAnimation:smooth,zoomControl:!smooth})
+  const m=map.current=L.map(el.current!,{preferCanvas:false,zoomSnap:.25,minZoom:smooth?1:2,maxZoom:16,attributionControl:false,zoomAnimation:smooth,markerZoomAnimation:smooth,zoomControl:!smooth})
   const far=()=>el.current?.toggleAttribute('data-far',m.getZoom()<6.5)
   far();m.on('zoomend',far)
   if(smooth)L.control.zoom({position:'bottomright'}).addTo(m)
@@ -52,9 +60,9 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
   })
   observer.observe(el.current!)
   const controller=new AbortController()
-  fetch('../campaign-geography/seats.geojson',{signal:controller.signal}).then(r=>r.json()).then(data=>{
+  fetch('../campaign-geography/seats'+(trial?'-light':'')+'.geojson',{signal:controller.signal}).then(r=>r.json()).then(data=>{
     if(controller.signal.aborted)return
-    L.geoJSON(data,{onEachFeature(f,l){
+    L.geoJSON(data,{...(smooth?{style:{className:'seatArea'}}:{}),onEachFeature(f,l){
       const name=f.properties.name
       const s=seats.find(s=>s.n===name)!
       const area=l as L.Polygon
@@ -68,6 +76,9 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
       areas.current.set(name,area)
     }}).addTo(m)
     ready('')
+    if(smooth)fetch('../campaign-geography/national.json',{signal:controller.signal}).then(r=>r.json()).then((lines:Lines)=>{
+     for(const k of ['roads','highways','borders'] as const)L.polyline(lines[k],{interactive:false,className:'nat '+k,smoothFactor:1.5}).addTo(m)
+    }).catch(()=>{})
   }).catch(()=>{if(!controller.signal.aborted)ready('Map unavailable. Use the electorate list.')})
   return ()=>{controller.abort();observer.disconnect();map.current=null;m.stop();m.remove();areas.current.clear()}
  },[])
@@ -140,7 +151,7 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
     const room=smooth?Math.min(54,el.current!.clientHeight*.17):30
     m.fitBounds(tour.isValid()?tour:a.getBounds(),{padding:[room,room],maxZoom:13,animate})
    }
-   refit.current=targeting?()=>{if(m.getZoom()<5.5&&el.current!.clientHeight>=60)m.fitBounds(national,{animate:false})}:()=>frame(false)
+   refit.current=targeting?()=>{if(m.getZoom()<5.5&&el.current!.clientHeight>=60)m.fitBounds(national,{animate:false,...room()})}:()=>frame(false)
    // On the beta desk only an explicit zoom moves a national map. Picking a card never does.
    if(!targeting||(smooth?focus!==lastFocus.current:focus>0))frame(smooth&&moved.current)
    moved.current=true
@@ -150,6 +161,8 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
    const layer=L.layerGroup(),markers=L.layerGroup()
    points.forEach(([lat,lon,votes,share,kind,name],index)=>{
      if(lat==null||lon==null||!votes)return
+     // Polling places stay off the beta map until voting. The count shows them all.
+     if(smooth&&!final&&!(kind===1&&stops?.includes(name)))return
      const number=kind===1?(stops?.indexOf(name)??-1):-1
      if(number>=0){
        const label=(number===0?'Rival · ':'Venue '+(number+1)+' · ')+name
@@ -168,7 +181,7 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
    }
    zoom();m.on('zoomend',zoom)
    return ()=>{m.off('zoomend',zoom);if(map.current!==m)return;layer.remove();markers.remove();a.setStyle({...line,fillOpacity:smooth?1:.79})}
- },[seat,status,focus,stopKey,targeting])
+ },[seat,status,focus,stopKey,targeting,final])
  useEffect(()=>{
    const row=results(seat).b[booth]
    if(!row||status||row[0]==null||row[1]==null||smooth&&el.current!.clientHeight<60)return
@@ -178,12 +191,29 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
    setPlace('2025 · '+row[5]+' · '+row[2].toLocaleString('en-AU')+' votes · '+(row[3]/10).toFixed(1)+'% '+results(seat).f[0][1])
  },[booth,seat,status])
  useEffect(()=>{
+  if(!smooth||targeting||status)return
+  let gone=false
+  loadArt(seat).then(data=>{
+   if(gone||!map.current)return
+   const layer=new ArtLayer(data,on=>el.current?.toggleAttribute('data-art',on)).colour(shade.current)
+   art.current={layer,data}
+   layer.addTo(map.current)
+   setDrawn(seat)
+  }).catch(()=>{})
+  return ()=>{gone=true;if(map.current)art.current?.layer.remove();art.current=undefined;setDrawn('')}
+ },[seat,status,smooth,targeting])
+ const ahead=projection?.rows.find(r=>r.name===seat)?.winner,shade=useRef('')
+ shade.current=ahead?softColours[ahead]??softColours.Other:''
+ useEffect(()=>{art.current?.layer.colour(shade.current)},[ahead,drawn])
+ useEffect(()=>{
   // Name seats with room on screen, largest first, so labels never collide.
   if(!smooth||status||!projection||!el.current?.clientHeight)return
   const m=map.current!,names=L.layerGroup().addTo(m)
+  let taken:L.Bounds[]=[]
   function write(){
    names.clearLayers()
-   const taken:L.Bounds[]=[],view=m.getPixelBounds()
+   taken=[]
+   const view=m.getPixelBounds()
    const places=[...(sites??[]).map(n=>areas.current.get(n)?.getBounds().getCenter()),...(m.getZoom()>=5?stops??[]:[]).map(n=>{
     const row=results(seat).b.find(b=>b[5]===n)
     return row?.[0]!=null&&row[1]!=null?L.latLng(row[0],row[1]):undefined})]
@@ -208,11 +238,30 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
     L.marker(m.unproject(at),{interactive:false,keyboard:false,zIndexOffset:-500,icon:L.divIcon({className:'seatName'+(r.name===seat?' main':''),iconSize:[128,40],
      html:'<b>'+r.name.replace(/[<&]/g,'')+'</b><span>'+(partyName[r.winner]??'Crossbench')+' ahead</span>'})}).addTo(names)
    }
+   towns()
+  }
+  function towns(){
+   const a=art.current
+   if(!a||!el.current?.hasAttribute('data-art')||el.current.clientHeight<160)return
+   const view=m.getPixelBounds(),zoom=m.getZoom()
+   const pins=[...(stops??[]).map(n=>results(seat).b.find(b=>b[5]===n))].flatMap(b=>b?.[0]!=null&&b[1]!=null?[m.project([b[0],b[1]])]:[]).map(p=>L.bounds(p.subtract([19,19]),p.add([19,19])))
+   let left=Math.round(view.getSize().x*view.getSize().y/15000)
+   for(const [name,lat,lon,rank,inside] of a.data.places){
+    if(!left)break
+    if(!inside&&rank>zoom+1.5)continue
+    const p=m.project([lat,lon]),w=name.length*3.7+7
+    const spot=[0,17,-17].map(y=>L.bounds([p.x-w,p.y+y-9],[p.x+w,p.y+y+9])).find(b=>b.min!.x>view.min!.x+6&&b.max!.x<view.max!.x-6&&b.min!.y>view.min!.y+50&&b.max!.y<view.max!.y-30&&
+     !taken.some(t=>t.intersects(b))&&!pins.some(t=>t.intersects(b)))
+    if(!spot)continue
+    taken.push(spot);left--
+    const at=m.unproject(spot.getCenter())
+    L.marker(at,{interactive:false,keyboard:false,zIndexOffset:-600,icon:L.divIcon({className:'townName'+(inside?'':' beyond'),iconSize:[w*2,18],html:name.replace(/[<&]/g,'')})}).addTo(names)
+   }
   }
   write()
   m.on('moveend',write)
   return ()=>{m.off('moveend',write);if(map.current===m)names.remove()}
- },[status,projection,seat,smooth,siteKey,stopKey])
+ },[status,projection,seat,smooth,siteKey,stopKey,drawn])
  // Election night shows the whole country, wherever the player last zoomed.
  useEffect(()=>{if(smooth&&targeting&&final&&!status)home()},[final,status,smooth,targeting])
  useEffect(()=>{
@@ -234,9 +283,32 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
  <option>Forecast</option><option value="Close races">Within 2 pts</option>{prior&&<option value="Changes">Changed hands</option>}</select>}
  </div>
  <div className="geo" ref={el} aria-label="Map of federal electorates"/>
+ {smooth&&targeting&&projection&&!status&&<Cities areas={areas.current} projection={projection} faded={r=>layer==='Close races'?r.margin>2:layer==='Changes'?prior?.rows.find(x=>x.name===r.name)?.winner===r.winner:false}
+  sites={sites} selected={selected} seat={seat} open={b=>{if(!map.current)return;settleZoom(map.current);map.current.fitBounds(b,{animate:true,padding:[8,8]})}}/>}
  <div role="status">{status||place||(stops&&!overview?'1 · Rival     /     2 & 3 · Other venues':overview?'Select an electorate':'Zoom in for polling places')}</div>
  {projection&&<small>{final?'House winners':'Projected winners'} · {projection.rows.length} seats</small>}
  <div className="legend">{Object.keys(palette).slice(0,projection?5:4).map(p=><span key={p}><i style={{background:palette[p]}}/>{p}</span>)}</div>
- <p>Simulator seats · 2025 AEC booths · <a href="https://geo.abs.gov.au/arcgis/rest/services/ASGS2025/CED/MapServer/1">Adapted ABS boundaries</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Leaflet</p>
+ {smooth&&drawn?<p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a><span className="more"> contributors, via <a href="https://openmaptiles.org/">OpenMapTiles</a> · <a href="https://geo.abs.gov.au/arcgis/rest/services/ASGS2025/CED/MapServer/1">Adapted ABS boundaries</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Leaflet</span></p>:
+ <p className={smooth?'full':undefined}>Simulator seats · 2025 AEC booths · <a href="https://geo.abs.gov.au/arcgis/rest/services/ASGS2025/CED/MapServer/1">Adapted ABS boundaries</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Leaflet</p>}
  </div>
 }
+
+/** Capital cities at a size you can read and tap. */
+function Cities({areas,projection,faded,sites,selected,seat,open}:{areas:Map<string,L.Polygon>,projection:House,faded:(r:House['rows'][number])=>boolean,sites?:string[],selected?:string,seat:string,open:(b:L.LatLngBounds)=>void}){
+ const boxes=useMemo(()=>cities.map(([name,corners])=>{
+  const b=L.latLngBounds(corners),flat=(p:L.LatLng)=>L.CRS.EPSG3857.latLngToPoint(p,8),a=flat(b.getNorthWest()),z=flat(b.getSouthEast())
+  const size=Math.max(z.x-a.x,z.y-a.y),dx=a.x-(size-z.x+a.x)/2,dy=a.y-(size-z.y+a.y)/2
+  const at=(p:L.LatLng)=>{const q=flat(p);return [(q.x-dx)/size*100,(q.y-dy)/size*100]}
+  const view=L.latLngBounds(L.CRS.EPSG3857.pointToLatLng(L.point(dx,dy),8),L.CRS.EPSG3857.pointToLatLng(L.point(dx+size,dy+size),8))
+  const shapes=[...areas].filter(([,area])=>area.getBounds().intersects(view)).map(([seat,area])=>({seat,centre:at(area.getCenter()),
+   d:rings(area.getLatLngs()).map(r=>'M'+r.map(p=>at(p).map(n=>n.toFixed(1)).join(' ')).join('L')+'Z').join('')}))
+  return {name,b,shapes}
+ }),[areas.size])
+ return <div className="cities" role="group" aria-label="Capital cities">{boxes.map(({name,b,shapes})=>{
+  const here=(sites??[]).flatMap((s,i)=>{const at=shapes.find(x=>x.seat===s);return at&&at.centre.every(n=>n>0&&n<100)?[{s,i,at:at.centre}]:[]})
+  return <button type="button" key={name} aria-label={'Zoom to '+name+(here.length?', stop '+here.map(h=>h.i+1).join(' and '):'')} onClick={()=>open(b)}>
+   <svg viewBox="0 0 100 100" aria-hidden="true">{shapes.map(x=>{const r=projection.rows.find(r=>r.name===x.seat)!;return <path key={x.seat} d={x.d} fill={faded(r)?'#ddd6c3':softColours[r.winner]??softColours.Other}/>})}
+    {shapes.filter(x=>x.seat===seat).map(x=><path key="seat" d={x.d} className="here"/>)}
+    {here.map(h=><g key={h.s} className={h.s===selected?'on':undefined}><circle cx={h.at[0]} cy={h.at[1]} r="13"/><text x={h.at[0]} y={h.at[1]+6.500}>{h.i+1}</text></g>)}</svg><span>{name}</span></button>})}</div>
+}
+const rings=(x:unknown):L.LatLng[][]=>Array.isArray(x)?Array.isArray(x[0])?x.flatMap(rings):[x as L.LatLng[]]:[]

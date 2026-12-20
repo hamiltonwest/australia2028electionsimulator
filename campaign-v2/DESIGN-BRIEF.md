@@ -198,7 +198,7 @@ Movement never blocks a tap. A second tap redirects the card already moving. Fol
 
 ### M1–M5 · The map
 
-A local stop's location barely affects the result today, so the map has little to do. [The map brief](MAP-BRIEF.md) covers the new look, real roads, named areas, a headquarters, lasting support and the order to build them. It is a proposal.
+A local stop's location barely affects the result today, so the map has little to do. [The map brief](MAP-BRIEF.md) covers named areas, the electorate office as headquarters, lasting support and the order to build them. The new look (M1) is in beta.
 
 ### W1–W2 · Three weeks to election day
 

@@ -16,7 +16,9 @@
 
 **Next · W2 (planned)** — Polling places arrive when early voting opens. This comes before B2 because it changes the hands players are dealt.
 
-**Map · M1–M5 (proposed)** — [Bring the map into the game](MAP-BRIEF.md) with real roads, named areas, a campaign headquarters and support that lasts. Recommended order: M1, W2, M2, M3, M4, B2, N1. Waiting on the owner's choices in section 11 of that brief.
+**Map look in beta · M1** — Each local seat has a [drawn map](MAP-BRIEF.md) with real roads, rail, forest, water and suburbs. The national map has highways and city boxes, and loads far faster.
+
+**Map · M2–M5 (planned)** — Cards on the map, named areas, the electorate office as headquarters, and support that lasts. Order: W2, M2, M3, M4, B2, N1.
 
 **Balance step after that · B2** — Test the opening map and matched routes against [B1](BALANCE-B1.md) and C2b. Include the harder local seats found in C2b.
 
@@ -37,7 +39,7 @@ This page sets the delivery order and tracks progress. The [interface brief](UI-
 | Card overhaul | C1–C5 | Read effects, plan a turn, pin a spare and draw stronger rare cards from a finite deck | C1, C2a, C2b and most of C5 in beta, C3 next |
 | Three-week campaign | W1–W2 | Feel election day getting closer, with polling places appearing when they would in real life | W1 in beta, W2 next |
 | Phone hand | H1–H3 | Pick, compare and change cards on a phone without scrolling or losing your place | In beta, tests with players outstanding |
-| Map | M1–M5 | Where you go matters, and the map shows the story of your campaign | Proposed |
+| Map | M1–M5 | Where you go matters, and the map shows the story of your campaign | M1 in beta, W2 next, then M2 |
 | New cards | N1–N4 | Every card does something different, and campaigns draw different sets | Catalogue drafted, N1 follows B2 |
 | Top bar | T1–T3 | See who you are, whether you are winning and what needs attention in one bar | T1–T3 in beta |
 | Between-turn events | V1–V3 | See what each answer does before choosing it | In beta for local campaigns |
@@ -139,7 +141,7 @@ W1 is live. W2 will reset saved beta runs again. B2 then measures the new 21-day
 
 The [card catalogue](CARD-CATALOGUE.md) lists all 150 planned cards with cost, reach, rarity and effect. 38 are in the game today. The rival’s stop becomes a marker.
 
-**Working order** — W2, B2, N1, C3, N2, N3, N4, then C4. Phase E questions can run alongside from N2 onward.
+**Working order** — W2, M2, M3, M4, B2, N1, C3, N2, N3, N4, then C4. Phase E questions can run alongside from N2 onward.
 
 | Order | Deliverable | Why here | Ready when |
 | --- | --- | --- | --- |

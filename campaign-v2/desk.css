@@ -109,8 +109,14 @@ body:has(.cdesk){background:#e9e1cd}
 .cdesk .deskMain{flex:1;min-height:0;display:grid;align-items:stretch;background:none;grid-template-columns:minmax(0,1fr) clamp(590px,48vw,900px);grid-template-rows:minmax(0,1fr) auto;gap:10px 14px;padding:10px 16px}
 .cdesk .mapColumn{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--stock)}
 .cdesk .atlas{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
-.cdesk .geo{flex:1;height:auto;min-height:0;border-radius:0;background:#e6ebe2;font-family:var(--text)}
-.cdesk .geo path{transition:fill .5s ease}.cdesk .geo[data-far] path{stroke-width:.35px}
+.cdesk .geo{flex:1;height:auto;min-height:0;border-radius:0;background:#c3d3d0;font-family:var(--text)}.cdesk .geo[data-art]{background:#e2d9c2}
+.cdesk .geo path{transition:fill .5s ease}
+/* The illustrated map. Seat shapes stay underneath it for taps. */
+.cdesk .geo[data-art] .seatArea{fill-opacity:0!important;stroke-opacity:0!important}.cdesk .geo[data-art] .nat{display:none}:where(.cdesk) .mapArt{animation:appear .4s ease-out}
+.cdesk .geo .nat{fill:none;stroke:#fffaf0;stroke-width:1.1;stroke-opacity:.8}.cdesk .geo .highways{stroke:#f7e3ae;stroke-width:1.8;stroke-opacity:.95}.cdesk .geo .borders{stroke:#1a1814;stroke-width:1.2;stroke-opacity:.65;stroke-dasharray:5 4}.cdesk .geo[data-far] .nat{stroke-width:.7px}.cdesk .geo[data-far] .highways{stroke-width:1.1px}.cdesk .geo[data-far] .borders{stroke-width:1px}
+:where(.cdesk) .townName{display:grid;place-items:center;white-space:nowrap;pointer-events:none;font:650 12.5px/1 var(--text);color:#2b261d;text-shadow:0 0 3px #fffaf0,0 0 3px #fffaf0,0 0 2px #fffaf0,0 0 1px #fffaf0;animation:appear .3s ease-out}:where(.cdesk) .townName.beyond{color:#5a5243;font-weight:550}
+:where(.cdesk) .cities{position:absolute;z-index:460;left:8px;bottom:8px;display:grid;gap:5px}.cdesk .cities button{position:relative;width:66px;height:62px;padding:0;overflow:hidden;border:1.5px solid var(--ink);border-radius:8px;background:#c3d3d0;box-shadow:0 2px 5px #1a181440}.cdesk .cities svg{position:absolute;inset:0;width:100%;height:100%}.cdesk .cities path{stroke:#1a1814b0;stroke-width:.8}.cdesk .cities .here{fill:none;stroke:var(--ink);stroke-width:3}.cdesk .cities circle{fill:var(--stock);stroke:var(--ink);stroke-width:3}.cdesk .cities text{font:800 18px var(--text);text-anchor:middle;fill:var(--ink)}.cdesk .cities .on circle{fill:var(--ink);stroke:var(--gold)}.cdesk .cities .on text{fill:var(--gold)}.cdesk .cities span{position:absolute;inset:auto 0 0;padding:1px 0 2px;background:#fbf6e9e0;font-size:12px;line-height:1.1;font-weight:700;color:var(--ink);text-align:center}@media(hover:hover){.cdesk .cities button:hover{border-color:var(--gilt)}}
+.cdesk .geo[data-far] path{stroke-width:.35px}
 .cdesk .atlas .modes{position:absolute;z-index:500;top:10px;left:10px;margin:0;gap:6px;flex-wrap:nowrap}
 .cdesk .modes :is(button,select){min-height:34px;margin:0;padding:0 11px;border:1px solid var(--line);border-radius:7px;background:#fffdf7f2;color:var(--ink);font:650 13px var(--text);width:auto;transition:background-color .14s}
 .cdesk .modes button[aria-pressed=true]{background:var(--ink);color:var(--gold);border-color:var(--ink)}
@@ -340,8 +346,9 @@ body:has(.cdesk){background:#e9e1cd}
  .cdesk[data-view="-1"] .mapColumn{flex:1;height:auto;min-height:300px}.cdesk[data-view="-1"] :is(.handRows,.staminaBar){display:none}
  .cdesk:not([data-view="-1"]) :is(.modes,.mapSearch,.atlas>p,.leaflet-control-zoom){display:none}
 
- .cdesk .atlas>p{font-size:11px}
- .cdesk .mapSearch{left:10px;max-width:none;top:52px}.cdesk .mapSearch :is(input,select){flex:1;width:50%;min-height:42px;font-size:16px}.cdesk .modes :is(button,select){min-height:42px}:where(.cdesk).national .atlas .modes{max-width:none;flex-wrap:nowrap}
+ .cdesk .atlas>p{font-size:11px}.cdesk:not([data-view="-1"]) .atlas>p:not(.full){display:block;padding:1px 5px}.cdesk:not([data-view="-1"]) .atlas>p .more{display:none}
+ .cdesk:not([data-view="-1"]) .cities{display:none}.cdesk .cities{position:static;order:2;flex:none;padding:5px;background:var(--stock);grid-template-columns:repeat(5,minmax(0,1fr))}.cdesk .cities button{width:auto;height:56px}.cdesk.national .leaflet-control-zoom{display:none}.cdesk.national .atlas:has(.cities)>p{bottom:66px}
+ .cdesk .mapSearch{left:auto;right:8px;max-width:none;top:10px;width:calc(100% - 224px)}.cdesk .mapSearch input{display:none}.cdesk .mapSearch select{width:100%;min-width:0;padding:0 4px 0 8px;min-height:42px;font-size:14px}.cdesk .modes :is(button,select){min-height:42px}:where(.cdesk).national .atlas .modes{max-width:none;flex-wrap:nowrap}
  .cdesk .inspection{font-size:13.5px;gap:8px;padding:6px 6px 6px 10px}.cdesk .inspection button{min-height:44px;padding:0 12px}
  :where(.cdesk) .handArea{display:contents}:where(.cdesk) .staminaBar{order:-1;min-height:40px;gap:7px;padding:0;font-size:13.5px;background:none;color:var(--ink)}.cdesk .rowName{display:block;margin-right:auto;font:700 19px/1 var(--display);white-space:nowrap}.cdesk .rowName small{font:600 13px var(--text);color:var(--sub)}.cdesk .staminaBar :is(.staminaWord,.segments,.nextStamina){display:none}
  :where(.cdesk) .staminaText{display:flex;align-items:center;gap:3px;height:34px;box-sizing:border-box;padding:0 9px 0 7px;border-radius:8px;background:var(--dark);color:var(--onDark);white-space:nowrap}:where(.cdesk) .staminaText strong{font-size:15.5px}:where(.cdesk) .short .staminaText{animation:nudge .3s var(--settle)}
