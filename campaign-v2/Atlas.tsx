@@ -219,7 +219,7 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
     const label='Electorate office · '+office[0]+', '+office[1]
     L.marker([office[2],office[3]],{keyboard:false,title:label,alt:label,zIndexOffset:-100,icon:L.divIcon({className:'officePin',iconSize:[28,28],html:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.200 3 9.200h2V16h3.600v-4h2.800v4H15V9.200h2z"/></svg>'})}).bindTooltip(label).addTo(base)
    }
-   const pinIcon=(n:number)=>L.divIcon({className:'venuePin pin'+n+(spots&&n===rival?' rivalPin':''),html:String(n+1)+(spots&&stops?.[n]?pinName(stops[n]):''),iconSize:smooth?pinSize():[26,26]})
+   const pinIcon=(n:number)=>L.divIcon({className:'venuePin pin'+n+(spots&&n===rival?' rivalPin':''),html:String(n+1)+(spots&&stops?.[n]?pinName(stops[n]):'')+(smooth&&n===rival?'<span class="pinMark" aria-hidden="true"></span>':''),iconSize:smooth?pinSize():[26,26]})
    if(spots){
     stops?.forEach((name,n)=>{
      const at=spot(name)

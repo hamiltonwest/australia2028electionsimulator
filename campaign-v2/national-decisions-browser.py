@@ -22,7 +22,7 @@ with sync_playwright() as w:
   drawer=p.locator('.decisionDrawer')
   target=drawer.locator('select option').nth(1).inner_text()
   drawer.locator('select').select_option(target)
-  drawer.locator('section').last.locator('button').click()
+  drawer.locator('section:has(select)').locator('.tileSide button').click()
   assert target in p.locator('.chip.queued').inner_text()
   p.locator(".blitzTarget").first.wait_for(state="attached")
   p.locator('.endTurn').click()

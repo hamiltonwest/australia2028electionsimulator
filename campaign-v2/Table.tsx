@@ -23,7 +23,7 @@ import {house,scenarios,type Scenario,type Round} from './house'
 import {nationalTrail} from './national'
 import {HouseBoard,HouseDetails} from './HouseBoard'
 import {useHandMotion} from './motion'
-import {Fragment,useMemo,useRef} from 'react'
+import {Fragment,useMemo,useRef,type CSSProperties} from 'react'
 import {eligible,homes,seatNames,progress,recordSeat,type SeatName} from './progress'
 import {localTraits,nominees,type Nominee} from './nominees'
 import {tactic} from './rival'
@@ -266,6 +266,12 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    ...(choices.some(c=>'prompt' in c)&&!queued?[{text:'Decision available today',act:()=>document.querySelector<HTMLElement>('.decisionToggle')?.click()}]:[]),
    ...(due>i+1?[{text:'Hearing due by '+when(due),act:()=>go(1)}]:[])
   ]:[]
+  // Small tags on whatever needs the player: the Diary group, the rival's stop and the gauges a decision can raise.
+  const ignored=rival?.hint.match(/leave it open for ([−-]\d+)/)?.[1]?.replace('-','−'),open=choices.filter(c=>!c.reason&&!('prompt' in c)).map(c=>c.id as string)
+  const marks=current&&!done?{
+   diary:hearingNow?'Hearing today':due>i+1&&due<=i+3?'Hearing '+when(due).split(' ')[0]:'',
+   rival:ignored?ignored+' if ignored':'',
+   unity:!queued&&open.some(id=>['meeting','mediation','relief'].includes(id)),support:!queued&&open.includes('host')}:undefined
   const news=current?briefing(g):undefined,wanted=news?.issue?'media':'local',wantedName=news?.issue?'Media':'Local',today:Rule={kind:'gain',when:'Today’s issue',text:'+9 reach'}
   const house=result.tally,others=result.rows.length-(house.ALP??0)-(house.COA??0)
   const stories:Story[]=news&&rival?[
@@ -289,7 +295,8 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    ...line(person.name,a.local.reach),...line(leaderCard.name+', party leader',a.trait.reach),...line('Rival’s '+(a.tacticName??'tactic').toLowerCase(),a.adjustment),
    ['Total reach',String(a.power)],['Reach needed to gain ground',String(a.pressure)]]:undefined
   const n=picked.length
-  return <div className={'cdesk'+(current?'':' noHand')+(save.review||pending?' reviewing':'')} data-view={view}>
+  return <div className={'cdesk'+(current?'':' noHand')+(save.review||pending?' reviewing':'')} data-view={view} data-mark={marks?[marks.diary&&'diary',marks.rival&&'rival',marks.unity&&'unity',marks.support&&'support'].filter(Boolean).join(' ')||undefined:undefined}
+   style={marks?{'--markDiary':JSON.stringify(marks.diary),'--markRival':JSON.stringify(marks.rival)} as CSSProperties:undefined}>
    <TopBar party="ALP" portrait={photo} name={person.name} role={'Labor · '+seat} tracks={g.tracks} pp={pp} projection={projection} risk={!!a&&a.odds<100}
     recent={history.at(-1)?.effects} done={done} last={last}
     score={{value:alp,digits:2,suffix:'%',note:done?(won?'Seat retained':'Seat lost'):behindText,behind:!ahead}} polls={polls} tally={[result.tally.ALP??0,result.rows.length-(result.tally.ALP??0)-(result.tally.COA??0),result.tally.COA??0]}

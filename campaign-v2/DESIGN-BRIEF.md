@@ -619,8 +619,18 @@ Boards are on the [visual directions canvas](https://claude.ai/artifact/D7Y4iJHd
 - An urgent alert covers the headlines in gold until the player taps it. It then joins the headlines. It returns only if the problem goes away and comes back.
 - With animation off, one headline shows at a time and changes every 6.5 seconds.
 
+### Decisions and tags
+
+Chosen from three drafts: the panel from A, and the tags from C.
+
+- **Button.** A scales icon, with an orange count for a today-only question and a dark count for decisions ready to queue. Under 1320 px wide, and on phones, the word goes and only the icon and counts show. Once something is queued, the counts clear and a tick shows.
+- **Counts move.** A count pops in when it appears, bumps and rolls its number when it changes, and shrinks away with a small ring when it clears. The orange count pulses gently. All of it follows Normal, Fast and Instant, and reduced motion.
+- **Panel.** It slides in from the right under the news ticker on desktop, and up from the bottom on phones. The today-only question comes first with both answers side by side. Next come the decisions ready now, each with its icon, Power cost, effects, uses left and a Queue button. Locked ones fold under “Not yet”, each saying what it needs.
+- **Tags.** Small tags sit on the thing that needs you: “Hearing Fri” on the Diary group, “−5 if ignored” on the rival's stop, and a gold plus on Unity or Support when a decision can raise it. Tags are local only for now.
+
 ### Still open
 
+- Tags for party leader campaigns.
 - Test on real phones with new players. Watch whether they find hold to read, and the map button.
 - Cards cover the bottom of the map. National seat counts are small on a laptop, and shrink to state names on the shortest phones.
 
@@ -675,7 +685,7 @@ Proposed sequence — resolve cards, show dispatch, answer the national question
 | Draw capacity and recovery thresholds | `attributes.ts` |
 | Hand, holds, hearing swaps, local runs and comparisons | `hand.ts`, `cardRun.ts`, `compare.ts`, `Table.tsx` |
 | National rules, AI, geography and results | `leadership.ts`, `tour.ts`, `federalAI.ts`, `national.ts`, `house.ts`, `TourHand.tsx` |
-| Beta desk | `DeskBar.tsx` (top bar, panels, gallery), `News.tsx` (ticker, alerts and briefing), `DeskHand.tsx` (hand, stamina, plan bar), `field.css` (the campaign screen), `PlayCard.tsx` (hand card, report card and full card), `CardReader.tsx`, `cardRules.ts`, `Mod.tsx` (icons), `cardArt.ts`, `Outcome.tsx`, `deskMotion.ts`, `Ticker.tsx`, `desk.css`. Every rule in `desk.css` is limited to `.cdesk`, so it cannot reach the standard game. |
+| Beta desk | `DeskBar.tsx` (top bar, panels, gallery), `News.tsx` (ticker, alerts and briefing), `Decisions.tsx` with `decisionBoard.css` (Decisions button, counts and panel), `DeskHand.tsx` (hand, stamina, plan bar), `field.css` (the campaign screen), `PlayCard.tsx` (hand card, report card and full card), `CardReader.tsx`, `cardRules.ts`, `Mod.tsx` (icons), `cardArt.ts`, `Outcome.tsx`, `deskMotion.ts`, `Ticker.tsx`, `desk.css`. Every rule in `desk.css` is limited to `.cdesk`, so it cannot reach the standard game. |
 | Percentages, costs, dilemmas and promises | `attributes.ts`, `campaignEffects.ts`, `politicalPower.ts`, `localDecisions.ts`, `nationalDecisions.ts`, `dilemmas.ts` |
 | Existing local events and question material | `events.ts`, `questions.json`, `catalogue.mjs`. Check the original campaign assets for full coverage. |
 

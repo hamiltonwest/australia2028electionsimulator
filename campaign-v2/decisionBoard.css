@@ -1,0 +1,74 @@
+/* Beta Decisions: the button with its counts, the board, and tags on whatever needs the player. */
+.cdesk .decisionToggle .di{width:19px;height:19px;flex:none;fill:currentColor}
+.cdesk .topBar .decisionToggle{position:relative;gap:7px}
+.cdesk .decisionToggle .counts{display:flex;gap:4px}.cdesk .decisionToggle .counts:empty{display:none}
+.cdesk .topBar .decisionToggle .count{position:static;display:grid;place-items:center;min-width:22px;height:22px;box-sizing:border-box;padding:0 6px;overflow:hidden;border-radius:99px;background:var(--ink);color:var(--gold);font:800 13px/1 var(--text);font-style:normal;box-shadow:none}
+.cdesk .decisionToggle .count b{display:block;font-weight:800}
+.cdesk .topBar .decisionToggle .count[data-kind=due]{background:#e0702a;color:#fff}
+.cdesk .decisionToggle .burst{position:absolute;width:22px;height:22px;border-radius:50%;border:2px solid var(--gold);opacity:0;pointer-events:none;right:10px;top:calc(50% - 11px)}.cdesk .decisionToggle .burst[data-kind=due]{border-color:#e0702a;right:36px}
+.cdesk .dtTick{width:17px;height:17px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+:root[data-pace]:not([data-pace="0"]) .cdesk .topBar .decisionToggle .count[data-kind=due]{animation:dueRing 1.8s 1s infinite}
+@keyframes dueRing{0%{box-shadow:0 0 0 0 #e0702aa6}70%,100%{box-shadow:0 0 0 8px #e0702a00}}
+
+.cdesk .decisionDrawer.board{inset:var(--top,0) 0 0 auto;width:min(440px,100vw);height:auto;max-height:none;padding:0;border:0;border-left:2px solid var(--gilt);background:var(--stock);color:var(--ink);font-family:var(--text);display:flex;flex-direction:column;box-shadow:-12px 0 30px #1a181466;overscroll-behavior:contain}
+.cdesk .decisionDrawer.board:not([open]){display:none}
+.cdesk .decisionDrawer.board::backdrop{background:#1a18144d}
+:root[data-pace]:not([data-pace="0"]) .cdesk .decisionDrawer.board[open]{animation:boardIn .26s cubic-bezier(.2,.8,.2,1)}
+@keyframes boardIn{from{translate:40px 0;opacity:.3}}
+.cdesk .board header{position:sticky;top:0;z-index:2;flex:none;display:flex;align-items:center;gap:10px;min-height:54px;padding:0 6px 0 16px;background:var(--ink);color:var(--onDark)}
+.cdesk .board .boardName{display:flex;align-items:center;gap:9px;margin-right:auto;font:700 21px/1 var(--display);color:var(--gold)}.cdesk .board .boardName .di{width:22px;height:22px;fill:currentColor}
+.cdesk .board .balance,.cdesk .board .price{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:7px;background:var(--ink);color:var(--gold);font:800 14px/18px var(--text);white-space:nowrap}.cdesk .board .balance{background:#3a3225}.cdesk .board .price .mi,.cdesk .board .balance .mi{width:14px;height:14px;fill:currentColor;--under:var(--ink)}
+.cdesk .board .boardClose{width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:9px;background:none;color:var(--onDark)}.cdesk .board .boardClose svg{width:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}@media(hover:hover){.cdesk .board .boardClose:hover{background:#3a3225}}
+.cdesk .board .todayOnly{margin:14px 14px 4px;padding:14px;border:1px solid #d8ccae;border-left:5px solid #e0702a;border-radius:12px;background:#fbf3dc}
+.cdesk .board .ends{display:flex;align-items:center;gap:6px;font:800 12.5px/1 var(--text);text-transform:uppercase;letter-spacing:.05em;color:#963f0c}.cdesk .board .ends .di{width:14px;height:14px;fill:currentColor}
+.cdesk .board h3{margin:8px 0 12px;font:700 18px/1.22 var(--display)}
+.cdesk .board .answers{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cdesk .decisionDrawer.board .answers button,.cdesk .decisionDrawer.board .tileSide button{box-sizing:border-box}
+.cdesk .decisionDrawer.board .answers button{display:grid;align-content:start;gap:7px;margin:0;padding:10px;border:1.5px solid var(--ink);border-radius:10px;background:#fffdf7;color:var(--ink);text-align:left;font:inherit;transition:background-color .16s}.cdesk .board .answers b{font-size:15px;line-height:1.15}.cdesk .board .answers em{font:700 12.5px/1 var(--text);font-style:normal;color:#5b4208}
+.cdesk .decisionDrawer.board .answers button[aria-pressed=true]{background:var(--gold);box-shadow:inset 0 0 0 1px var(--ink)}@media(hover:hover){.cdesk .board .answers button:enabled:hover{background:#fff4d6}}
+.cdesk .board .chips{display:flex;flex-wrap:wrap;gap:4px}.cdesk .board .effectChip{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;background:#f1e2b8;font-size:13px;font-weight:700;line-height:18px;white-space:nowrap}.cdesk .board .effectChip .mi{width:13px;height:13px;--under:#f1e2b8}
+.cdesk .board h4,.cdesk .board summary{display:flex;align-items:center;gap:7px;margin:16px 16px 8px;font:800 13px/1 var(--text);text-transform:uppercase;letter-spacing:.05em;color:#5b4f3a}.cdesk .board h4 span,.cdesk .board summary span{padding:2px 7px;border-radius:99px;background:var(--ink);color:var(--gold);font-size:12px;letter-spacing:0}
+.cdesk .board .tile{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:11px;margin:0 14px 9px;padding:11px;border:1px solid #d8ccae;border-radius:12px;background:#fffdf7;box-shadow:0 2px 0 #e3d6b8}.cdesk .board .tile.chosen{border-color:var(--gilt);box-shadow:0 0 0 2px var(--gold)}
+.cdesk .board .emblem{width:46px;height:46px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(135deg,#fbe6a9,#e3b956);color:var(--ink);box-shadow:inset 0 0 0 1.5px #8a6018}.cdesk .board .emblem :is(.di,.mi){width:24px;height:24px;fill:currentColor;--under:#ecc76a}
+.cdesk .board .tileText b{font-size:16px}.cdesk .board .tileText p{margin:3px 0 0;font-size:13.5px;line-height:1.3;color:#3f392e}.cdesk .board .tileText .mi{width:13px;height:13px}
+.cdesk .board .tileText label{display:block;margin-top:8px;font-size:13px;font-weight:700}.cdesk .board .tileText select{display:block;width:100%;min-height:40px;margin-top:4px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-weight:600}
+.cdesk .board .uses{display:flex;align-items:center;margin-top:8px;font-size:12.5px;color:#6a5f4a}.cdesk .board .pips{display:inline-flex;gap:4px;margin-right:7px}.cdesk .board .pips i{width:7px;height:7px;rotate:45deg;background:#d8ccae}.cdesk .board .pips i[data-on=true]{background:#c99a3a}
+.cdesk .board .tileSide{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:8px}
+.cdesk .decisionDrawer.board .tileSide button{min-width:72px;min-height:42px;margin:0;padding:0 14px;border:0;border-radius:9px;background:var(--ink);color:var(--gold);font:700 14px/1 var(--text)}.cdesk .decisionDrawer.board .tileSide button:disabled{background:#d8ccae;color:#6a5f4a;opacity:1}.cdesk .decisionDrawer.board .chosen .tileSide button{background:var(--stock);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.cdesk .board .none{margin:0 16px;font-size:14px;color:#5b4f3a}
+.cdesk .board summary{cursor:pointer;list-style:none;min-height:30px}.cdesk .board summary::-webkit-details-marker{display:none}.cdesk .board summary svg{width:16px;margin-left:auto;fill:none;stroke:currentColor;stroke-width:2;transition:rotate .2s}.cdesk .board details[open] summary svg{rotate:180deg}
+.cdesk .board .locked{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:10px;margin:0 14px 6px;padding:9px 11px;border:1.5px dashed #c8bc9e;border-radius:10px;color:#5b4f3a;font-size:13.5px}.cdesk .board .locked b{display:block;color:var(--ink);font-size:14.5px}
+.cdesk .board .locked .emblem{width:32px;height:32px;border-radius:8px;background:#e5dbc3;box-shadow:none;color:#6a5f4a}.cdesk .board .locked .emblem :is(.di,.mi){width:17px;height:17px;--under:#e5dbc3}.cdesk .board .locked .price{background:#e5dbc3;color:#3f392e}
+.cdesk .board footer{margin-top:auto;padding:12px 16px max(12px,env(safe-area-inset-bottom));border-top:1px solid #d8ccae;background:#efe5cc;font-size:13.5px;color:#5b4f3a}
+.cdesk .board :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+/* Tags */
+.cdesk[data-mark~=diary] .s1 .suitTag:after,.cdesk[data-mark~=diary] .tray button[data-slot="1"]:after,.cdesk[data-mark~=rival] .rivalPin .pinMark{content:var(--markDiary);position:absolute;z-index:4;top:-12px;right:-16px;padding:2px 8px;border-radius:99px;background:#c9b3f2;color:var(--ink);font:800 12px/16px var(--text);white-space:nowrap;box-shadow:0 0 0 2px #1a1814,0 3px 6px #0007;pointer-events:none;animation:tagIn .35s cubic-bezier(.2,.9,.3,1.3) backwards}
+.cdesk[data-mark~=rival] .rivalPin .pinMark{display:block;top:-26px;right:auto;left:50%;translate:-50% 0;background:#f3d58a}.cdesk[data-mark~=rival] .rivalPin .pinMark:before{content:var(--markRival)}.cdesk .rivalPin .pinMark{display:none}
+.cdesk[data-mark~=rival] .rivalPin.chosen .pinMark,.cdesk[data-mark~=rival] .pickedStop .pinMark{display:none}
+.cdesk .topBar .ring{position:relative}
+.cdesk[data-mark~=unity] .topBar .ring[data-mod=unity]:after,.cdesk[data-mark~=support] .topBar .ring[data-mod=support]:after{content:"+";position:absolute;top:-5px;right:-5px;width:17px;height:17px;display:grid;place-items:center;border-radius:50%;background:var(--gold);color:var(--ink);font:800 15px/1 var(--text);box-shadow:0 0 0 2px #1a1814;animation:tagIn .35s cubic-bezier(.2,.9,.3,1.3) backwards}
+@keyframes tagIn{from{scale:0;opacity:0}}
+@media(prefers-reduced-motion:reduce){.cdesk [data-mark] *{animation:none}}
+
+@media(max-width:980px){
+ /* Phones: an icon with its counts, no word. */
+ .cdesk .topBar .decisionToggle{width:46px;min-width:46px;padding:0;justify-content:center}.cdesk .topBar .decisionToggle .di{width:22px;height:22px}
+ .cdesk .decisionToggle .dtText{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .cdesk .topBar .decisionToggle .counts{position:absolute;top:-7px;right:-7px;flex-direction:column;gap:3px;align-items:flex-end}
+ .cdesk .topBar .decisionToggle .count{min-width:20px;height:20px;padding:0 5px;font-size:12px;box-shadow:0 0 0 2px var(--dark,#1a1814)}
+ .cdesk .decisionToggle .burst{top:-7px;right:-7px;width:20px;height:20px}.cdesk .decisionToggle .burst[data-kind=due]{right:-7px}.cdesk .decisionToggle .burst[data-kind=ready]{top:16px}
+ .cdesk .dtTick{position:absolute;right:-6px;top:-6px;width:18px;height:18px;padding:2px;border-radius:50%;background:var(--gold);stroke-width:3;box-shadow:0 0 0 2px #1a1814}
+ .cdesk .decisionDrawer.board{inset:auto 0 0;width:100%;max-width:100%;max-height:84dvh;border-left:0;border-top:2px solid var(--gilt);border-radius:18px 18px 0 0;box-shadow:none}
+ .cdesk .board header{border-radius:16px 16px 0 0}
+ :root[data-pace]:not([data-pace="0"]) .cdesk .decisionDrawer.board[open]{animation-name:sheetIn}
+ .cdesk .board .answers{grid-template-columns:1fr}.cdesk .board .answers button{grid-template-columns:1fr auto;align-items:center}.cdesk .board .answers .chips{grid-column:1/-1;grid-row:2}
+ .cdesk .board .tile{grid-template-columns:40px minmax(0,1fr);gap:10px}.cdesk .board .emblem{width:40px;height:40px}.cdesk .board .tileSide{grid-column:2;flex-direction:row;align-items:center}
+ .cdesk[data-mark~=diary] .tray button[data-slot="1"]:after{content:var(--markDiary);top:-9px;right:auto;left:50%;translate:-50% 0;font-size:11.5px;padding:1px 6px}
+ .cdesk .tray button{overflow:visible}.cdesk .tray img{border-radius:7px}.cdesk .tray [data-filled] span{border-radius:0 0 7px 7px}
+}
+@keyframes sheetIn{from{translate:0 40px;opacity:.3}}
+.cdesk .decisionDrawer.board .effectChip,.cdesk .decisionDrawer.board .effectChip .mod{color:var(--ink)}
+.cdesk .decisionDrawer.board .pips i{display:block;flex:none;width:7px;min-width:0;height:7px;margin:0;padding:0;border:0;border-radius:1px;font-size:0;box-shadow:none}
+.cdesk[data-mark~=unity] .topBar .ring[data-mod=unity]:after,.cdesk[data-mark~=support] .topBar .ring[data-mod=support]:after{right:auto;left:-5px}
+@media(max-width:1320px) and (min-width:981px){.cdesk .decisionToggle .dtText{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.cdesk .topBar .decisionToggle{gap:5px;padding:0 9px}}
