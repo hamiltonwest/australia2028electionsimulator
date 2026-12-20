@@ -1,5 +1,5 @@
 import {daily,DAYS} from './days.ts'
-import {voteDay} from './voting.ts'
+import {byCrowd,voteDay} from './voting.ts'
 import type {Sites} from './places.ts'
 import {datedNews,fullNews,type Leader} from './calendar.ts'
 import {dates,news,diary,crew,type Plan} from './game.ts'
@@ -39,7 +39,7 @@ export function briefing(g:Run & {leader?:Leader,sites?:Sites}){
  const vote=dated?voteDay(g.seed,i+1,g.sites):undefined
  const pool=(vote?.rivalPoll&&vote.names||g.sites||news.map(x=>x[1])).filter(n=>!g.targets.slice(-2).includes(n))
  const left=pool.filter(n=>!unguarded.has(n)),open=vote&&!left.length?pool:left
- const target=open[Math.floor(roll(g.seed,'rival',i)*open.length)]
+ const target=vote?.rivalPoll&&vote.votes?byCrowd(g.seed,'rival'+i,open,vote.votes)[0]:open[Math.floor(roll(g.seed,'rival',i)*open.length)]
  const repeat=g.orders.at(-1)?.action
  return {headline,issue,target,repeat,oddsChange:Math.floor(roll(g.seed,'poll',i)*11)-5}
 }

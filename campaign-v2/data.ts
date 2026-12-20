@@ -10,7 +10,7 @@ export const results=(name:string)=>window.BOOTHS2025[historical(name)]
 const trimmed=(name:string)=>name.replace(/ \(.*\)$/,'')
 /** A real early voting centre in any seat, or a booth on election day, for a national polling stop. */
 export function pollPlace(seat:string,turn:number,day:boolean){
- const rows=results(seat).b.filter(b=>b[4]===(day?1:5)&&b[0]!=null&&!b[5].startsWith('EAV'))
+ const rows=results(seat).b.filter(b=>b[4]===(day?1:5)&&b[0]!=null&&(day||b[2]>=500)&&!b[5].startsWith('EAV'))
  const name=trimmed(rows[(turn*7+seat.length)%rows.length]?.[5]??seat)
  return day?name+' booth':name.replace(/ ([A-Z'’ -]+ )?PPVC$/,'')+' pre-poll'
 }

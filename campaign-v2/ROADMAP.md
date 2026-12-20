@@ -137,7 +137,7 @@ Automated checks pass in Chromium and Safari's engine from 320 px up. Still to d
 
 W1 and W2 are live in the beta. B2 measures the new 21-day game, with B1 and C2b kept for reference.
 
-**W2 checks.** 1,000 seeded local campaigns and 24 national ones kept to the daily table through redraws, pins and borrowed organisers. Every polling stop in a local seat is a real 2025 centre or booth inside it. In 150 matched local runs, a careful player finished about 0.3 points lower than before and a random one about 0.1 lower. National seats moved by less than 1 on average. B2 should check whether the local drop needs correcting.
+**W2 checks.** 1,000 seeded local campaigns and 24 national ones kept to the daily table through redraws, pins and borrowed organisers. Every polling stop in a local seat is a real 2025 booth inside it, or a real early voting centre that took at least 500 of its votes. Some of those centres are shared with the seat next door. In 150 matched local runs, a careful player finished about 0.3 points lower than before and a random one about 0.1 lower. National seats moved by less than 1 on average. B2 should check whether the local drop needs correcting.
 
 ### New cards · Planned
 

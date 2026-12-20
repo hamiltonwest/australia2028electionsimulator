@@ -209,7 +209,8 @@ A local stop's location barely affects the result today, so the map has little t
 - **Card.** A polling stop names a real place, such as “Strathpine pre-poll” or “Petersham booth”. A ballot box icon sits beside its type and means it counts in full. Other stops show what early voting costs them, such as “−20% swing”.
 - **Rival.** A dark frame and a “Rival” band with its risk, on whichever stop the rival is at. The map pin gets a small flag. There is no separate Rival stop card.
 - **Map.** Early voting centres appear as small ballot boxes on day 10. Every booth in the seat appears on election day.
-- **Ordinary stops** are suburbs inside the seat, so none lands outside it any more. Lord Howe Island is left out of Sydney.
+- **Shared centres.** Real early voting centres often serve a neighbouring seat too, as Geelong Central does for Corangamite and Corio. Any centre that took at least 500 of the seat’s votes in 2025 can be a stop, even outside the border. The card says “Shared centre in Sydney” and the map shows where it is. Busier centres come up more often.
+- **Ordinary stops** are suburbs inside the seat. Lord Howe Island is left out of Sydney.
 - **Pins.** No Venue can be held into election day. Crew and Diary cards still can.
 - **Photos.** The eight polling cards use open-licence photos of Australian polling places, a shopping centre and a hospital. Crops leave out candidates’ posters.
 

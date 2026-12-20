@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createRequire} from 'node:module'
 globalThis.location={search:'?effects=1'}
-const {pollStops,fade,voteScale,voteDay}=await import('./voting.ts')
+const {byCrowd,pollStops,fade,voteScale,voteDay}=await import('./voting.ts')
 const {localSites,places,spotsOf}=await import('./places.ts')
 const {begin,play,commit,reply,assess,organiserSites}=await import('./cardRun.ts')
 const {atRival,combinations,combo,deal,holdBlock,printed,spareStop}=await import('./hand.ts')
@@ -41,6 +41,19 @@ test('places are real, inside their seat, and never repeat',()=>{
   assert(p.centres.length>=3&&p.booths.length>=20&&p.places.length>=20)
   assert(!all.some(n=>/Brisbane City|Lord Howe/.test(n)))
  }
+})
+test('shared centres are the ones at least 500 of the seat’s voters used, and busy centres come up more',()=>{
+ const shared=s=>places[s].centres.filter(c=>c[4]).map(c=>c[0].replace(' pre-poll','')+' in '+c[4]).sort()
+ assert.deepEqual(shared('Dickson'),['Brisbane Central in Brisbane','Chermside West in Lilley','North Lakes in Petrie'])
+ assert.deepEqual(shared('Grayndler'),['Glebe in Sydney','Haymarket in Sydney','Ultimo in Sydney','Wynyard in Sydney'])
+ assert.deepEqual(shared('Rankin'),['Brisbane Central in Brisbane','Moorooka in Moreton'])
+ assert.equal(shared('Sydney').length,7)
+ for(const p of Object.values(places))for(const c of p.centres)assert(!c[4]||c[3]>=500)
+ // Every seat in the country has a centre to name on the national trail.
+ for(const [s,r] of Object.entries(window.BOOTHS2025))assert(r.b.some(b=>b[4]===5&&b[0]!=null&&b[2]>=500&&!b[5].startsWith('EAV')),s)
+ const sites=localSites('Dickson'),first={}
+ for(let s=0;s<3000;s++){const n=byCrowd(s,'x',sites.centres,sites.votes)[0];first[n]=(first[n]??0)+1}
+ assert(first['Strathpine pre-poll']>2.5*first['Brisbane Central pre-poll']&&first['Brisbane Central pre-poll']>100,JSON.stringify(first))
 })
 test('1,000 campaigns keep to the calendar through redraws, pins and borrowed organisers',()=>{
  const seen={contest:0,carriedPoll:0,organised:0,slots:[0,0,0]}

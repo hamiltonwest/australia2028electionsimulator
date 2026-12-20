@@ -247,7 +247,7 @@ OpenStreetMap asks that people can [see the credit without having to tap](https:
 - The map credit stays visible, including on the small phone strip.
 - If a seat's map fails to load, the plain party-colour map appears instead.
 - `map-tools/local.py` and `map-tools/national.sh` rebuild the files. `map-browser.py` checks every seat in both browser engines.
-- **Fixed with W2:** stops now always sit inside their seat, and the Sydney map includes the Balmain peninsula, which the first version left out.
+- **Fixed with W2:** ordinary stops and booths now sit inside their seat. Only real shared early voting centres can be outside it. Also, and the Sydney map includes the Balmain peninsula, which the first version left out.
 - **Still open:** real phones are untested.
 
 ## Sources

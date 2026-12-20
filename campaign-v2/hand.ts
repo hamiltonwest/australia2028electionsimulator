@@ -1,5 +1,5 @@
 import {daily,DAYS} from './days.ts'
-import type {Vote} from './voting.ts'
+import {byCrowd,type Vote} from './voting.ts'
 import {shuffled} from './trail.ts'
 
 export type Card={poll?:true,swap?:true,original?:string,relief?:number,meeting?:boolean,carried?:boolean,contested?:boolean,id:string,name:string,cost:number,next:number,text:string,tag:string,reach:number}
@@ -155,7 +155,7 @@ export function deal(seed:number,turn:number,locations:readonly string[],rival:s
    if(polls&&!fixed.card.poll&&!stops.some(s=>s.poll))stops.at(-1)!.poll=true
   }
   const ordinary=pick(locationsPool,'venue'),polling=pick(final?dayPolls:earlyPolls,'polling')
-  const centres=vote!.names&&shuffled(seed,'polls'+turn+'-'+redraw,vote!.names.filter(n=>n!==rival&&n!==fixed?.card.name))
+  const centres=vote!.names&&byCrowd(seed,'polls'+turn+'-'+redraw,vote!.names.filter(n=>n!==rival&&n!==fixed?.card.name),vote!.votes)
   const suburbs=[...names],free=shuffled(seed,'slots'+turn+'-'+redraw,[0,1,2].filter(j=>!slots[j]))
   stops.forEach((s,n)=>{
    const pool=s.poll?polling:ordinary

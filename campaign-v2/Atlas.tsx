@@ -13,13 +13,13 @@ import offices from './offices.json'
 import {ArtLayer,cities,loadArt,type Art,type Lines} from './mapArt'
 
 const national=L.latLngBounds([[-44,112],[-10,154]])
-type Props={smooth?:boolean,picked?:string,spread?:string,sites?:string[],origin?:string,selected?:string,prior?:House,targeting?:boolean,projection?:House,final?:boolean,stops?:string[],spots?:ReadonlyMap<string,[number,number]>,rival?:number,voting?:readonly string[],seat:string,choose:(seat:string)=>void,focus:number,booth:number,onPin:(i:number)=>void}
+type Props={smooth?:boolean,picked?:string,spread?:string,sites?:string[],origin?:string,selected?:string,prior?:House,targeting?:boolean,projection?:House,final?:boolean,stops?:string[],spots?:ReadonlyMap<string,[number,number]>,rival?:number,voting?:readonly string[],shared?:(name:string)=>string|undefined,seat:string,choose:(seat:string)=>void,focus:number,booth:number,onPin:(i:number)=>void}
 // Leaflet drops any camera move asked for during a zoom. Finish the running zoom first so the latest request wins.
 const settleZoom=(m:L.Map)=>{
  const inner=m as unknown as {_animatingZoom?:boolean,_onZoomTransitionEnd?:()=>void}
  if(inner._animatingZoom)inner._onZoomTransitionEnd?.()
 }
-export default function Atlas({smooth=false,picked,spread,sites,origin,selected,prior,targeting,projection,final,seat,choose,focus,booth,onPin,stops,spots,rival=0,voting}:Props){
+export default function Atlas({smooth=false,picked,spread,sites,origin,selected,prior,targeting,projection,final,seat,choose,focus,booth,onPin,stops,spots,rival=0,voting,shared}:Props){
  const callback=useRef(choose)
  callback.current=choose
  const current=useRef(projection)
@@ -199,13 +199,15 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
      const at=spot(name)
      if(!at)return
      const label=(n===rival?'Rival here · ':'Venue ')+(n+1)+' · '+name
-     L.marker(at,{icon:pinIcon(n),title:label,alt:label}).bindTooltip(label)
+     const note=shared?.(name),tip=label+(note?' · '+note:'')
+     L.marker(at,{icon:pinIcon(n),title:label,alt:tip}).bindTooltip(tip)
       .on('click',()=>pin.current(n)).on('keydown',event=>{if(['Enter',' '].includes(event.originalEvent.key)){event.originalEvent.preventDefault();pin.current(n)}}).addTo(markers)
     })
     // Places taking votes today, as small ballot boxes under the numbered stops.
     for(const name of final?[]:voting??[]){
      const at=spot(name)
-     if(at&&!stops?.includes(name))L.marker(at,{keyboard:false,title:name,alt:name,zIndexOffset:-200,icon:L.divIcon({className:'ballotPin',iconSize:[18,18],html:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM8 11V4h8v7M7 15h10"/></svg>'})}).bindTooltip(name).addTo(markers)
+     const note=shared?.(name),tip=name+(note?' · '+note:'')
+     if(at&&!stops?.includes(name))L.marker(at,{keyboard:false,title:tip,alt:tip,zIndexOffset:-200,icon:L.divIcon({className:'ballotPin',iconSize:[18,18],html:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM8 11V4h8v7M7 15h10"/></svg>'})}).bindTooltip(tip).addTo(markers)
     }
    }
    points.forEach(([lat,lon,votes,share,kind,name],index)=>{

@@ -13,10 +13,13 @@ export function pollStops(seed:number,turn:number){
 export const fade=(turn:number)=>turn<earlyVoting?1:1-.04*(turn-earlyVoting+1)
 /** Today's multiplier on a swing. A polling stop always counts in full. The standard game keeps its late cut. */
 export const voteScale=(turn:number,poll=false)=>daily?poll?1:Math.round(fade(turn)*100)/100:turn>=lateFrom?.6:1
-export type Vote={polls:number,rivalPoll:boolean,names?:readonly string[]}
+/** Shuffle places so that busier ones tend to come first. The square root keeps small centres in play. */
+export const byCrowd=(seed:number,channel:string,names:readonly string[],votes?:ReadonlyMap<string,number>)=>names
+ .map((n,i)=>({n,key:-Math.log(Math.max(1e-9,roll(seed,channel+n,i)))/Math.sqrt(votes?.get(n)??1)})).sort((a,b)=>a.key-b.key).map(x=>x.n)
+export type Vote={polls:number,rivalPoll:boolean,names?:readonly string[],votes?:ReadonlyMap<string,number>}
 /** The rival is at one of the three stops, so the more polling stops there are, the likelier they are at one. */
 export function voteDay(seed:number,turn:number,sites?:Sites):Vote|undefined{
  if(!daily)return
  const polls=pollStops(seed,turn)
- return {polls,rivalPoll:roll(seed,'rival-polling',turn)<polls/3,names:turn>=DAYS?sites?.booths:sites?.centres}
+ return {polls,rivalPoll:roll(seed,'rival-polling',turn)<polls/3,names:turn>=DAYS?sites?.booths:sites?.centres,votes:turn>=DAYS?undefined:sites?.votes}
 }

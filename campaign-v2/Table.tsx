@@ -39,7 +39,7 @@ import {d,parties,venues} from './Local'
 import {primary} from './game'
 import {briefing,pts} from './trail'
 import {imageOf,portraitOf,results} from './data'
-import {localSites,spotsOf,type Sites} from './places'
+import {localSites,sharedWith,spotsOf,type Sites} from './places'
 import Atlas from './Atlas'
 import './table.css'
 
@@ -86,7 +86,7 @@ function Session({scenario,seat,leader,nominee,back}:{scenario:Scenario,seat:Sea
  return <Board fresh={fresh} scenario={scenario} seat={seat} save={save} record={set} back={back} error={error}/>
 }
 function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scenario:Scenario,seat:SeatName,save:CardSave,record:(s:CardSave)=>void,back:()=>void,error:boolean}){
- const sites:Sites=useMemo(()=>locations(seat),[seat]),spots=useMemo(()=>spotsOf(seat),[seat])
+ const sites:Sites=useMemo(()=>locations(seat),[seat]),spots=useMemo(()=>spotsOf(seat),[seat]),shared=(name:string)=>{const home=sharedWith(seat,name);return home&&'Shared centre in '+home}
  const [view,setView]=useState(0)
  const gallery=useRef<HTMLDialogElement>(null)
  useEffect(()=>{if(trial)warmPaper()},[])
@@ -261,7 +261,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   ]:[]
   const hand:Spot[][]=(current??[]).map((row,k)=>row.map((c,j)=>{
    const hint=suggestions.get(c),on=selection[k]===j
-   return {id:c.id,name:(k===0?(j+1)+' · ':'')+(k===0?c.name.replace(' ('+seat+')',''):c.name),cost:price(c),reach:c.reach,tag:tagName(c),rival:k===0&&atRival(c),site:k===0?site(c.id):undefined,
+   return {id:c.id,name:(k===0?(j+1)+' · ':'')+(k===0?c.name.replace(' ('+seat+')',''):c.name),cost:price(c),reach:c.reach,tag:tagName(c),rival:k===0&&atRival(c),site:k===0?shared(c.name)??site(c.id):undefined,
     rules:cardRules({card:c,row:k,national:false,price:price(c),last,previous,turn:i+1}),
     hint:hint&&on===!!all?hint.name+' +'+hint.boost:undefined,
     fresh:!c.carried&&(!save.redraw||replaceable(c)),carried:!!c.carried,blocked:c.swap?'Swapped in':c.carried?'Kept · use today':holdBlock(c,i),
@@ -319,7 +319,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    <main className="deskMain">
     <div className="mapColumn">
      {current&&<MapToggle view={view} setView={setView}/>}
-     <Atlas smooth projection={result} final={done} stops={current?.[0].map(c=>c.name)} spots={spots} rival={current?.[0].findIndex(atRival)} voting={i+1>=DAYS?sites.booths:i+1>=earlyVoting?sites.centres:undefined} seat={seat} choose={()=>{locate(-1);zoom(f=>f+1)}} focus={focus} booth={booth} onPin={n=>{
+     <Atlas smooth projection={result} final={done} stops={current?.[0].map(c=>c.name)} spots={spots} rival={current?.[0].findIndex(atRival)} voting={i+1>=DAYS?sites.booths:i+1>=earlyVoting?sites.centres:undefined} shared={shared} seat={seat} choose={()=>{locate(-1);zoom(f=>f+1)}} focus={focus} booth={booth} onPin={n=>{
       inspect(n);locate(n)
      }} picked={current?.[0][selection[0]]?.name}/>
      {current&&inspected>=0&&inspected!==selection[0]&&<div className="inspection"><div><b>{inspected+1} · {current[0][inspected].name}</b><span>{current[0][inspected].text}</span></div>
