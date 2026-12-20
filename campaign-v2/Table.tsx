@@ -1,14 +1,15 @@
-import {Budget,PinLabel,RowLimit,RowPicker} from './HandTools'
-import {CardFace} from './CardFace'
+import {Menu,Gallery,Today,TopBar,type Alert} from './DeskBar'
+import {Chip,DeskHand,RowLimit,type Spot} from './DeskHand'
+import {cardNote} from './cardNote'
 import {Decisions} from './Decisions'
 import {localHand,localChoices,type Action} from './localDecisions'
 import {applySwap,hearingSwap} from './hand'
 import {previewEffects,hearing} from './campaignEffects'
-import {Preview,Summary} from './EffectSummary'
-import {Resources,trial} from './Resources'
+import {Summary} from './EffectSummary'
+import {trial} from './beta'
 import {redrawPrice} from './politicalPower'
 import {Compare} from './Compare'
-import {compare,nextHand,outlook} from './compare'
+import {compare,comboHints,nextHand,outlook} from './compare'
 import {BoardViews} from './BoardViews'
 import {playCue,soundPref} from './sound'
 import {Resolution,PressResult} from './Resolution'
@@ -16,9 +17,9 @@ import {classifyTurn,turnTotal,comboSlots} from './verdict'
 import {turnStory} from './headlines'
 import {house,scenarios,type Scenario,type Round} from './house'
 import {nationalTrail} from './national'
-import {HouseBoard} from './HouseBoard'
+import {HouseBoard,HouseDetails} from './HouseBoard'
 import {useHandMotion} from './motion'
-import {useMemo} from 'react'
+import {useMemo,useRef} from 'react'
 import {eligible,homes,progress,recordSeat,type SeatName} from './progress'
 import {localTraits,nominees,type Nominee} from './nominees'
 import {tactic} from './rival'
@@ -26,7 +27,7 @@ import {useState,useEffect} from 'react'
 import {leaders,calendar,type Leader} from './calendar'
 import {Leaders,slot} from './Leaders'
 import {organiserSites,effects,assess,begin as start,commit,play,reply,type CardSave} from './cardRun'
-import {type Pick3,type Card,type Keep,isForum,atRival,holdBlock,combinations,combo,cost} from './hand'
+import {type Pick3,type Card,type Keep,isForum,atRival,holdBlock,combo,cost} from './hand'
 import {Dispatch} from './Campaign'
 import {d,parties,venues} from './Local'
 import {primary} from './game'
@@ -51,14 +52,6 @@ function load(scenario:Scenario,seat:SeatName,leader?:Leader,nominee?:Nominee):C
   play(save,locations(seat))
   return save
  }catch{return null}
-}
-const abilityHints:Record<string,string>={
- forum:'Keep a hearing or promise a return.',
- rally:'−10 Unity. +10 Support on success.',
- listen:'Keep a hearing or recover 10 low Support.',
- prep:'After mobilisation, restore 10 Unity.',
- mentors:'Contest the rival for +10 Unity. No repeats.',
- blitz:'−10 Unity. Prevent new rival pressure.'
 }
 const marks=['M12 22S4 13 4 9a8 8 0 1116 0c0 4-8 13-8 13ZM15 9a3 3 0 11-6 0 3 3 0 016 0Z','M4 5H20V21H4ZM4 10H20M8 2V7M16 2V7M8 14H16M8 17H13','M14 8a4 4 0 11-8 0 4 4 0 018 0ZM2 21a8 8 0 0116 0M17 4q6 4 0 8M18 14q4 2 4 7']
 export function Table({initial,back}:{initial:string,back:()=>void}){
@@ -86,7 +79,9 @@ function Session({scenario,seat,leader,nominee,back}:{scenario:Scenario,seat:Sea
  return <Board fresh={fresh} scenario={scenario} seat={seat} save={save} record={set} back={back} error={error}/>
 }
 function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scenario:Scenario,seat:SeatName,save:CardSave,record:(s:CardSave)=>void,back:()=>void,error:boolean}){
- const sites=locations(seat)
+ const sites=useMemo(()=>locations(seat),[seat])
+ const [view,setView]=useState(0)
+ const gallery=useRef<HTMLDialogElement>(null)
  const [unlockFailed,failUnlock]=useState(false)
  const [pins,pin]=useState<number[]>([-1,-1,-1])
  const [selection,select]=useState<number[]>([-1,-1,-1])
@@ -103,7 +98,8 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const [trade,setTrade]=useState(false)
  const [pledge,setPledge]=useState(false)
  const [swap,setSwap]=useState(false)
- const {g,due,pp,previous,current:dealt,stamina,promise,journal,pending,history}=play(save,sites)
+ // Replaying the order log is the expensive step. Hovering or picking a card must not repeat it.
+ const {g,due,pp,previous,current:dealt,stamina,promise,journal,pending,history}=useMemo(()=>play(save,locations(seat)),[save,seat])
  const canSwap=!!pp&&!!dealt&&!!hearingSwap(dealt)
  const rawHand=dealt&&canSwap&&swap?applySwap(dealt,true):dealt
  const adjusted=rawHand?localHand(rawHand,g.tracks,g.orders.length+1,save.seed,previous,selection,save.queued):null
@@ -134,7 +130,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const canTrade=!!pp&&!!due&&g.tracks.support<90&&!!all&&combo(all).name==='Packed hall'
  const convert=canTrade&&trade
  const a=all?assess(g,all,previous,save.queued,convert):null
- const {plans,pace}=useHandMotion(dealNumber,leader&&a?.pair.name?all:null)
+ const {plans,pace}=useHandMotion(pp?0:dealNumber,!pp&&leader&&a?.pair.name?all:null)
  const keep:Keep=pins.map((slot,k)=>{
   const c=current?.[k][slot]
   return c?{slot,id:c.id,name:c.name}:null
@@ -143,19 +139,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const tomorrow=nextHand(pp?g.tracks:undefined,projection,!!a&&a.odds<100,keep.map(Boolean)),held=tomorrow.held
  const replaceable=(c:Card)=>!c.carried&&!atRival(c)
  const redrawCount=current?.flat().filter(replaceable).length??0
- const suggestions=new Map<Card,ReturnType<typeof combo>>()
- if(leader&&current&&picked.length){
-  for(const p of combinations(current)){
-   const pair=combo(p)
-   if(!pair.name||cost(p)-Number(leader==='anthony_albanese'&&!p[2].meeting&&p[2].id==='volunteers')>stamina)continue
-   const slots=comboSlots(p)
-   p.forEach((c,k)=>{
-    if(!slots[k]||!p.some((other,n)=>n!==k&&slots[n]&&picked.includes(other)))return
-    if(p.some((other,n)=>n!==k&&selection[n]>=0&&current[n][selection[n]]!==other))return
-    if(pair.boost>(suggestions.get(c)?.boost??0))suggestions.set(c,pair)
-   })
-  }
- }
+ const suggestions=leader&&current?comboHints(current,selection,p=>cost(p)-Number(leader==='anthony_albanese'&&!p[2].meeting&&p[2].id==='volunteers')<=stamina):new Map<Card,ReturnType<typeof combo>>()
  const price=(c:Card)=>c.cost-Number(leader==='anthony_albanese'&&!c.meeting&&c.id==='volunteers')
  const spent=a?.cost??picked.reduce((s,c)=>s+price(c),0)
  const over=spent>stamina
@@ -227,47 +211,156 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   inspect(-1)
   if(s.leader&&!s.orders.length)reveal()
   pin([-1,-1,-1])
+  setView(0)
   setArchive(null);select([-1,-1,-1]);locate(-1);zoom(f=>f+1);record(s)
  }
  const summary=!a?'Choose one card from each row':over?'Over budget by '+(spent-stamina):[
   save.queued==='radio'?'Radio · +8 risk':'',a.scrutiny?'Low support · +8 risk':'',a.local.note,a.reaction,a.trait.note,convert?'Packed hall · +10 Support':a.pair.name?a.pair.name+' +'+a.pair.boost+' reach':'Mixed plan',a.pair.discount?'−1 cost':'',a.matched?'Issue bonus':'',a.repeat?'Repeat penalty':'',
   a.covered?'Rival contested':'Rival unopposed',leader&&!last&&save.queued!=='radio'?'Next rival penalty '+(a.nextPressure?'−'+a.nextPressure:'0'):''
  ].filter(Boolean).join(' · ')
+ const reports=save.review==='press'&&history[i-1]?.response?<PressResult seat={seat} entry={history[i-1]} close={closeReview}/>:
+ save.review==='turn'&&result&&history.length>0?<Resolution resumed={resumed} nominee={nominee} leader={leader} turn={i} scenario={scenario} seed={save.seed} result={result} entry={history[i-1]} next={pending?'Answer the press':done?'Election night':'Next turn'} close={closeReview}/>:
+ pending?<Dispatch seat={seat} card={pending} date={dates[i-1]} respond={n=>reset({...reply(save,sites,n),review:leader?'press':undefined})}/>:
+ archive?.kind==='press'&&history[archive.turn-1]?.response?<PressResult archived seat={seat} entry={history[archive.turn-1]} close={()=>setArchive(null)}/>:
+ archive?.kind==='turn'&&archivedResult&&history[archive.turn-1]?<Resolution archived nominee={nominee} leader={leader} turn={archive.turn} scenario={scenario} seed={save.seed} result={archivedResult} entry={history[archive.turn-1]} next="Close dispatch" close={()=>setArchive(null)}/>:null
+ const points=(n:number)=>pts(n).replace('-','−')
+ if(pp&&leader&&nominee&&result&&local){
+  const ahead=local.winner==='ALP'
+  const behindText=(ahead?'Ahead by ':'Behind by ')+(ahead?local.margin:Math.max(.01,50-alp)).toFixed(2)
+  const leaderCard=leaders[leader],person=nominees[nominee]
+  const hearingNow=!!promise||due===i+1
+  const go=(row:number)=>{setView(row);document.querySelector('.s'+row)?.scrollIntoView({block:'nearest',behavior:'smooth'})}
+  const alerts:Alert[]=current?[
+   ...(hearingNow?[{text:all&&isForum(all[1])?'Hearing kept this turn':'Hearing due this turn',act:()=>go(1)}]:[]),
+   ...(current[1].length===1?[{text:'Down to one Diary card',act:()=>go(1)}]:[]),
+   ...(current[2].length===1?[{text:'Down to one Crew card',act:()=>go(2)}]:[]),
+   ...(choices.some(c=>'prompt' in c)&&!queued?[{text:'Decision available today',act:()=>document.querySelector<HTMLElement>('.decisionToggle')?.click()}]:[]),
+   ...(due>i+1?[{text:'Hearing due by turn '+due,act:()=>go(1)}]:[])
+  ]:[]
+  const hand:Spot[][]=(current??[]).map((row,k)=>row.map((c,j)=>{
+   const hint=suggestions.get(c),on=selection[k]===j
+   return {id:c.id,name:(k===0?(j+1)+' · ':'')+(k===0?c.name.replace(' ('+seat+')',''):c.name),cost:price(c),reach:c.reach,tag:atRival(c)?'Rival':c.tag[0].toUpperCase()+c.tag.slice(1),
+    note:cardNote({card:c,row:k,price:price(c),last,previous,turn:i+1})||c.text,
+    hint:hint&&on===!!all?hint.name+' +'+hint.boost:undefined,
+    fresh:!c.carried&&(!save.redraw||replaceable(c)),carried:!!c.carried,blocked:c.swap?'Swapped in':c.carried?'Kept · use today':holdBlock(c,i),
+    swap:swaps?.options.find(o=>o.k===k&&o.j===j)?.changes}
+  }))
+  const mask=all&&a?.pair.name?comboSlots(all):[false,false,false]
+  const base=all?.reduce((n,c)=>n+c.reach,0)??0
+  const line=(name:string|undefined|false,n:number):[string,string][]=>name&&n?[[name,(n>0?'+':'−')+Math.abs(n)]]:[]
+  const lines:[string,string][]|undefined=a?[['Three cards','+'+base],...line(a.pair.name||false,a.pair.boost),...line('Today’s issue',a.matched?9:0),...line('Repeated Diary card',a.repeat?-9:0),
+   ...line(person.name,a.local.reach),...line(leaderCard.name+', party leader',a.trait.reach),...line('Rival’s '+(a.tacticName??'tactic').toLowerCase(),a.adjustment),
+   ['Total reach',String(a.power)],['Reach needed to gain ground',String(a.pressure)]]:undefined
+  const n=picked.length
+  return <div className={'cdesk'+(current?'':' noHand')+(save.review||pending?' reviewing':'')} data-view={view}>
+   <TopBar party="ALP" portrait={person.art} name={person.name} role={'Labor · '+seat} tracks={g.tracks} pp={pp} projection={projection} risk={!!a&&a.odds<100}
+    recent={history.at(-1)?.effects} done={done} last={last}
+    score={{label:seat+' · Labor '+(done?'result':'estimate'),value:alp,digits:2,suffix:'%',note:done?(won?'Seat retained':'Seat lost'):behindText,behind:!ahead,aside:(result.tally.ALP??0)+' to '+(result.tally.COA??0)}}
+    seats={federal&&<HouseDetails {...federal} done={done}/>}
+    actions={current&&<Decisions targets={targets} choices={choices} balance={pp.balance} queued={save.queued} queue={queue}/>}
+    turn={done?'Election night':'Turn '+(i+1)+' of '+dates.length} date={done?'29 April 2028':dates[i]+' 2028'}
+    you={close=><div className="youPanel">
+     <div className="youHead"><img src={'../'+person.art.src} alt="" style={{objectPosition:person.art.pos}} data-party="ALP"/><div><h3>{person.name}</h3><p>Labor candidate for {seat}</p><p><b>Goal · Hold {seat}</b></p></div></div>
+     <dl className="traits"><dt className="good">{localTraits[nominee][0]}</dt><dd>{localTraits[nominee][1]}</dd><dt className="bad">{localTraits[nominee][2]}</dt><dd>{localTraits[nominee][3]}</dd>
+      <dt>Party leader · {leaderCard.name}{nominee===leader?' (you)':''}</dt><dd>{effects[leader][0]} {effects[leader][1]}</dd></dl>
+     <details className="journal" open={history.length>0}><summary>Campaign journal · {history.length}</summary>
+      {history.length?<div onClick={e=>{if((e.target as Element).closest('button'))close()}}>{history.slice().reverse().map((entry,rev)=>{
+  const n=history.length-1-rev
+  const v=classifyTurn(entry)
+  const net=turnTotal(entry)
+  const story=turnStory(entry,seat,nominee,leader)
+  return <div key={n} className="journalEntry">
+   <div className="journalTop">
+    <b>Turn {n+1} · {entry.date}</b>
+    <span className={`verdictPill pill-${v.tier}`}>{v.label}</span>
+   </div>
+   <div className="journalHeadline">{story.headline}</div>
+   <div className="journalSummary">{entry.cards.map(c=>c.name).join(' · ')} · <b>{pts(net)} pts</b></div>
+   <Summary last={n===19} report={entry.effects}/>
+   {journal.filter(j=>j.startsWith(dates[n]+' ·')).map(j=><div key={j} className="journalNote">{j}</div>)}
+   <div className="journalActions">
+    <button type="button" onClick={()=>setArchive({turn:n+1,kind:'turn'})}>Open dispatch</button>
+    {entry.response&&<button type="button" onClick={()=>setArchive({turn:n+1,kind:'press'})}>Open press report</button>}
+   </div>
+  </div>})}</div>:<p>Your first turn will appear here.</p>}</details>
+     <p className="fine">{scenarios[scenario].title} · Fictional 2028 · Seed {save.seed}</p></div>}
+    menu={close=><Menu close={close} leave={back} leaveLabel="Back to candidates" gallery={()=>gallery.current?.showModal()} rules={<>
+     <p>Play one Venue, one Diary and one Crew card. Win more than 50% after preferences.</p>
+     <p>Stamina resets to 10 plus last turn’s effects, between 7 and 15. Unused stamina is lost.</p>
+     <p>Match Local or Media tags across Diary and Crew for a boost. Three matching cards also save 1 stamina. Station and greetings, town hall and hearing, TV studio and late debate, office and letters, or photo and camera each make a stronger pair.</p>
+     <p>Pin one spare per row for tomorrow. It takes one of tomorrow’s slots and must be used or lost.</p>
+     <p>Rival pressure grows by 4 after an unanswered stop, up to 12. Visit the rival’s stop with a Local, Media or Contest Diary card to clear it. Two Local or two Media Diary cards in a row invite a counter.</p>
+     <p>Cards that change stamina sit out the next turn. Early voting cuts the last four swings by 40%.</p></>}/>}/>
+   {error&&<p role="alert">Storage unavailable. This game is in memory only.</p>}
+   {current?<Today alerts={alerts} issue={<>{briefing(g).headline} <em>+9 {briefing(g).issue?'Media':'Local'}</em></>} rival={<>{rival?.name} <em>{rival?.hint}{g.rivalPressure?' Pressure −'+g.rivalPressure+'.':''}</em></>}/>:<div className="today"/>}
+   {reports}
+   <main className="deskMain">
+    <div className="mapColumn">
+     <Atlas smooth projection={result} final={done} stops={current?.[0].map(c=>c.name)} seat={seat} choose={()=>{locate(-1);zoom(f=>f+1)}} focus={focus} booth={booth} onPin={n=>{
+      inspect(current?.[0].findIndex(c=>c.name===results(seat).b[n][5])??-1);locate(n)
+     }} picked={current?.[0][selection[0]]?.name}/>
+     {current&&inspected>=0&&inspected!==selection[0]&&<div className="inspection"><div><b>{inspected+1} · {current[0][inspected].name}</b><span>{current[0][inspected].text}</span></div>
+      <button type="button" onClick={()=>choose(0,inspected)}>{pins[0]===inspected?'Release pin and use':'Use this stop'}</button></div>}
+    </div>
+    {current?<DeskHand key="hand" hand={hand} selected={selection} pins={pins} combo={mask} last={last} dealKey={save.review||pending?0:dealNumber} view={view} setView={setView}
+     stamina={{total:stamina,spent,next:a?.next}} undo={undo} play={choose} pin={(k,j)=>{
+      snapshot()
+      playCue(pins[k]===j?'release':'pin',soundPref())
+      pin(old=>old.map((x,m)=>m===k?(x===j?-1:j):x))
+     }}
+     tools={<button type="button" className="redraw" disabled={save.redraw||!canRedraw} onClick={redraw} title={'Replace '+redrawCount+' cards'+(held?' and clear pins':'')}>{save.redraw?'Redrawn':<>Redraw<small> {redrawCount} · {redrawCost} PP</small></>}</button>}
+     limit={k=>k>0&&current[k].length<3?<RowLimit tracks={g.tracks} row={k} count={current[k].length} last={last} swapped={swap}
+      swap={k===1&&canSwap?()=>{snapshot();setTrade(false);setSwap(!swap);select(prior=>prior.map((x,m)=>m===1?0:x))}:undefined}/>:null}
+     plan={{lead:!all?(n?'Choose '+(3-n)+' more card'+(n===2?'':'s'):'Choose your plan'):over?(spent-stamina)+' stamina short':a?.pair.name?a.pair.name:'Mixed plan',leadNote:a?.pair.discount&&!over?'−1 stamina':undefined,
+      star:!!a?.pair.name&&!over,tone:over?'over':all?'ready':undefined,reach:a&&!over?a.power:undefined,
+      outcome:!a?'One card from each row':over?'Swap a card to fit your stamina':a.odds<100?a.odds+'% chance of '+points(a.swing(true))+' pts, otherwise '+points(a.swing(false)):points(a.swing(true))+' pts before events',
+      fix:over&&swaps?.fix?{label:'Use '+swaps.fix.name+' instead',act:()=>choose(swaps.fix!.k,swaps.fix!.j)}:undefined,
+      tomorrow:last?'Final turn':held+' pinned · '+tomorrow.fresh+' fresh next turn',notes:last?[]:tomorrow.notes,lines,
+      more:a&&<p>{[a.covered?'You meet the rival and clear their pressure':'Rival unopposed'+(last?'':' · next pressure −'+a.nextPressure),a.scrutiny?'Low Support adds 8 risk points':'',save.queued==='radio'?'Local radio adds 8 risk points':''].filter(Boolean).join(' · ')}</p>,
+      chips:(queued||canTrade||canPledge)&&<>
+       {queued&&<span className={'chip queued'+(queued.reason?' invalid':'')}><span>{queued.name}{save.target?' · '+save.target:''}<small>{queued.reason||('price' in queued&&queued.price?queued.price:queued.cost+' PP')+' when you end the turn'}</small></span><button type="button" aria-label={'Undo '+queued.name} onClick={()=>queue()}>×</button></span>}
+       {canTrade&&<Chip on={trade} change={setTrade} label="Trade reach for Support" detail="−9 reach, +10 Support"/>}
+       {canPledge&&<Chip on={pledge} change={setPledge} label={'Promise a hearing by turn '+(i+3)} detail="+10 Support kept, −10 missed"/>}</>,
+      compare:swaps&&<Compare data={swaps} apply={choose}/>,
+      end:{label:last?'Count votes':'End turn',disabled:!all||over||!!queued?.reason,act:()=>{if(all&&!over&&!queued?.reason)reset({...commit(save,all,held?keep:undefined,canPledge&&pledge,convert),review:'turn'})}}}}/>:
+     done?<section className="deskOutcome"><div className="outcome"><small>{seat} · 29 April 2028</small><h1>{won?'Seat retained':'Seat lost'}</h1>
+ <h2>{pair}</h2>
+ {trial&&done&&<p>Playtest results do not grant collection unlocks.</p>}
+ {earned&&<p role="status">{unlockFailed?'Could not save this unlock.':nominees[nominee].name+' is now available as a candidate in every seat.'}</p>}
+ <h3>First preferences</h3>{local&&result?Object.entries(local.primary).sort((a,b)=>b[1]-a[1]).map(([id,v])=><div key={id}>{result.names[id]} · {v.toFixed(2)}%</div>):trace[0].t.slice(0,5).map((n,j)=><div key={j}>{parties[j]} · {n.toFixed(2)}%</div>)}
+ <h3>Preference count</h3>{trace.slice(1).filter(t=>trace[0].t[t.ex]>0).map(t=><p key={t.ex}>{local&&result?result.names[local.codes[t.ex]]:parties[t.ex]} excluded · Labor {t.t[0].toFixed(2)}%</p>)}
+ <button onClick={()=>reset(begin(random(),leader,nominee))}>New campaign</button>
+ <button onClick={()=>reset({...begin(save.seed,leader,nominee),revision:save.revision})}>Replay seed {save.seed}</button></div></section>:<section className="deskOutcome" aria-hidden="true"/>}
+   </main>
+   <Gallery dialog={gallery}/>
+  </div>
+ }
  return <div className={'tabletop'+(leader&&current?' liveBoard':'')}>
  <div className="strip">
  <button onClick={back}>‹ Cards</button>
  <b>{done?'Election night':dates[i]+' 2028 · Turn '+(i+1)+'/'+dates.length}</b>
- {pp&&current&&<Decisions targets={targets} choices={choices} balance={pp.balance} queued={save.queued} queue={queue}/>}
- {pp?<Resources tracks={g.tracks} pp={pp} done={done}/>:<span>Power <b>{g.power}</b></span>}
+ <span>Power <b>{g.power}</b></span>
  <span>{seat} · Labor <b>{alp.toFixed(2)}%</b> {done?'final':'estimate'}</span>
  </div>
  {federal&&<HouseBoard {...federal} done={done}/>}
  {error&&<p role="alert">Storage unavailable. This game is in memory only.</p>}
- {save.review==='press'&&history[i-1]?.response?<PressResult seat={seat} entry={history[i-1]} close={closeReview}/>:
- save.review==='turn'&&result&&history.length>0?<Resolution resumed={resumed} nominee={nominee} leader={leader} turn={i} scenario={scenario} seed={save.seed} result={result} entry={history[i-1]} next={pending?'Answer the press':done?'Election night':'Next turn'} close={closeReview}/>:
- pending?<Dispatch seat={seat} card={pending} date={dates[i-1]} respond={n=>reset({...reply(save,sites,n),review:leader?'press':undefined})}/>:
- archive?.kind==='press'&&history[archive.turn-1]?.response?<PressResult archived seat={seat} entry={history[archive.turn-1]} close={()=>setArchive(null)}/>:
- archive?.kind==='turn'&&archivedResult&&history[archive.turn-1]?<Resolution archived nominee={nominee} leader={leader} turn={archive.turn} scenario={scenario} seed={save.seed} result={archivedResult} entry={history[archive.turn-1]} next="Close dispatch" close={()=>setArchive(null)}/>:null}
+ {reports}
  {leader&&current&&<BoardViews key={i}/>}
  <div className="board" data-venue={selection[0]}>
  <div ref={plans} className="plans" data-motion={leader&&pace?true:undefined}>
  {current&&<>
- <div className="bank">{pp?<Budget total={stamina} spent={spent} last={last} next={a?.next} undo={undo}/>:<><div><small>Stamina</small> <strong>{stamina-spent}</strong> / {stamina}</div>
+ <div className="bank"><div><small>Stamina</small> <strong>{stamina-spent}</strong> / {stamina}</div>
  <div className="pips">{Array.from({length:stamina},(_,n)=><i key={n} className={n<stamina-spent?'lit':''}/>)}</div>
- <b>{last?'Final turn':'Next turn '+(a?a.next:'—')}</b></>}</div>
+ <b>{last?'Final turn':'Next turn '+(a?a.next:'—')}</b></div>
  <div className={leader?"agenda localAgenda morning":"morning"}>
  <b>{briefing(g).headline} {leader&&('· +9 '+(briefing(g).issue?'media':'local'))}</b>
- {due>0&&<b>Hearing by turn {due} · Forum or Listening session</b>}
- <button className="redraw" disabled={save.redraw||!canRedraw} onClick={redraw}>{save.redraw?'Redrawn':'Redraw '+(leader?redrawCount+' ':'')+'· '+redrawCost+(pp?' PP':' power')+(pp&&held?' · clears pins':'')}</button></div>
+ <button className="redraw" disabled={save.redraw||!canRedraw} onClick={redraw}>{save.redraw?'Redrawn':'Redraw '+(leader?redrawCount+' ':'')+'· '+redrawCost+' power'}</button></div>
  {!leader&&<>  <div className="localEvents">
  {rival&&<div className="rivalNotice"><b>{rival.name} · Pressure −{g.rivalPressure}</b> {rival.hint}</div>}
  {promise&&<div className="due">{promise} · {all?(isForum(all[1])?'Hearing kept +0.09':'Promise broken −0.28'):'Choose a forum or listening session this turn.'}</div>}
  </div>
 </>}
- {pp&&<RowPicker key={i} selected={selection} pins={pins} counts={current.map(row=>row.length)}/>}
  {current.map((row,k)=><div key={k} className={'suit s'+k}>
- {pp&&k>0&&row.length<3&&<RowLimit tracks={g.tracks} row={k} count={row.length} last={last} swapped={swap}
-  swap={k===1&&canSwap?()=>{snapshot();setTrade(false);setSwap(!swap);select(prior=>prior.map((x,n)=>n===1?0:x))}:undefined}/>}
  <div className="suitname"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d={marks[k]}/></svg><small>{['Venue','Diary','Crew'][k]}</small></div>
  {row.map((c,j)=>{
  const selected=selection[k]===j,pinned=pins[k]===j
@@ -275,35 +368,28 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const pair=suggestions.get(c)
  return <div key={c.id} data-fresh={!c.carried&&(!save.redraw||replaceable(c))?true:undefined} className={'handSlot'+(pinned?' pinned':'')+(c.carried?' carried':'')+(pair?' linked':'')}>
  <button data-card={c.id} data-swap={swaps?.options.find(o=>o.id===c.id)?.changes} aria-pressed={selection[k]===j} onClick={()=>choose(k,j)}>
- {pp?<> <CardFace card={c} row={k} slot={j} last={last} previous={previous} selected={selected} price={price(c)} seat={seat} turn={i+1}/>
- {pair&&(!selected||all)&&<span className="linkHint">★ {all&&selected?'':'Possible · '}{pair.name} +{selected&&convert?'10 Support':pair.boost}{pair.discount?' / −1 cost':''}</span>}</>:<>
+ 
  <span className="edge"><span className="coin" aria-label={price(c)+' stamina'}>{price(c)}</span>
  <span>{atRival(c)?'⚑ Rival':c.tag}</span>
  {selection[k]===j&&<b>✓</b>}</span>
- <b>{k===0?(j+1)+' · ':''}{c.name}</b><span className="hint">{pp&&!c.meeting&&!(c.id==='forum'&&i>=18)?abilityHints[c.id]??c.text:c.text}</span>
+ <b>{k===0?(j+1)+' · ':''}{c.name}</b><span className="hint">{c.text}</span>
  {pair&&(!selected||all)&&<span className="linkHint">★ {all&&selected?'':'Possible · '}{pair.name} +{selected&&convert?'10 Support':pair.boost}{pair.discount?' / −1 cost':''}</span>}
- {c.relief&&<b>Emergency −{c.relief} stamina</b>}
  <strong className="reach">{c.reach} reach{price(c)<c.cost?' · −1 cost':''}</strong>
  {c.next!==0&&!last&&<span className={c.next>0?'positive':'negative'}>{c.next>0?'+':''}{c.next} next turn</span>}
-  </>}
  </button>
  {leader&&(!last||c.carried)&&(reason||selected?
  <span className="pinState">{c.swap?'Swapped in':c.carried?'Kept · use now':selected?'Playing':reason}</span>:
- <button className="holdButton" aria-label={(pinned?'Release ':pp?'Pin for tomorrow · ':'Keep ')+c.name} aria-pressed={pinned}
+ <button className="holdButton" aria-label={(pinned?'Release ':'Keep ')+c.name} aria-pressed={pinned}
  onClick={()=>{
   snapshot()
   playCue(pinned?'release':'pin',soundPref())
   pin(old=>old.map((x,n)=>n===k?(x===j?-1:j):x))
  }}>
- {pp?<PinLabel pinned={pinned}/>:pinned?'Keeping':'Keep'}</button>)}
+ {pinned?'Keeping':'Keep'}</button>)}
  </div>})}</div>)}
  <div className={'resolve'+(over?' over':'')} aria-live="polite">
- <div>{leader&&!last&&<div className="pinCount">{held} {pp?'pinned':'kept'} · {tomorrow.fresh} {pp?'fresh':'new'} next turn{tomorrow.notes.map(note=>' · '+note).join('')}</div>}<b>{summary}{swaps?.fix&&' · Try '+swaps.fix.name+' for '+swaps.fix.from}</b><div>{a&&!over?((a.odds<100?a.odds+'% for '+pts(a.swing(true))+' / risk '+pts(a.swing(false)):pts(a.swing(true)))+' pts before events'): 'Unused stamina expires each turn.'}</div>
- {queued&&<div><strong>{queued.name} {save.target} · {'price' in queued?queued.price:queued.cost+' PP'} reserved</strong> {queued.reason||queued.detail} <button onClick={()=>queue()}>Undo</button></div>}
- {canTrade&&<label><input type="checkbox" checked={trade} onChange={e=>setTrade(e.target.checked)}/> Packed hall · trade 9 reach for 10 Candidate Support. Keep the stamina discount.</label>}
- {canPledge&&<label><input type="checkbox" checked={pledge} onChange={e=>setPledge(e.target.checked)}/> Promise a hearing by turn {i+3} · +10 Support if kept, −10 if missed</label>}
- {pp&&a&&all&&!over&&<Preview convert={convert} action={save.queued} hearingEffect={followup} tracks={g.tracks} cards={all} previous={previous} risk={a.odds<100}/>}</div>
- <button disabled={!all||over||!!queued?.reason} onClick={()=>{if(all&&!over&&!queued?.reason)reset({...commit(save,all,held?keep:undefined,canPledge&&pledge,convert),review:leader?'turn':undefined})}}>{last?'Count votes':'End turn'} →</button>
+ <div>{leader&&!last&&<div className="pinCount">{held} kept · {tomorrow.fresh} new next turn</div>}<b>{summary}{swaps?.fix&&' · Try '+swaps.fix.name+' for '+swaps.fix.from}</b><div>{a&&!over?((a.odds<100?a.odds+'% for '+pts(a.swing(true))+' / risk '+pts(a.swing(false)):pts(a.swing(true)))+' pts before events'): 'Unused stamina expires each turn.'}</div></div>
+ <button disabled={!all||over} onClick={()=>{if(all&&!over)reset({...commit(save,all,held?keep:undefined),review:leader?'turn':undefined})}}>{last?'Count votes':'End turn'} →</button>
  {swaps&&<Compare data={swaps} apply={choose}/>}
  </div></>}
  {done&&<div className="outcome"><small>{seat} · 29 April 2028</small><h1>{won?'Seat retained':'Seat lost'}</h1>
@@ -351,7 +437,6 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    </div>
    <div className="journalHeadline">{story.headline}</div>
    <div className="journalSummary">{entry.cards.map(c=>c.name).join(' · ')} · <b>{pts(net)} pts</b></div>
-   <Summary last={n===19} report={entry.effects}/>
    {journal.filter(j=>j.startsWith(dates[n]+' ·')).map(j=><div key={j} className="journalNote">{j}</div>)}
    <div className="journalActions">
     <button type="button" onClick={()=>setArchive({turn:n+1,kind:'turn'})}>Open dispatch</button>

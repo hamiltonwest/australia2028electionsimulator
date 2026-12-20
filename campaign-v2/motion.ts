@@ -3,7 +3,11 @@ import {playCue,soundPref} from './sound'
 export const speeds={Normal:1,Fast:.4,Instant:0}
 export type Speed=keyof typeof speeds
 export const speedKey='campaign_v2_dispatch_speed'
-export const animationPace=()=>speeds[speedPref()]
+export const animationPace=()=>{
+ const pace=speeds[speedPref()]
+ if(typeof document!=='undefined')document.documentElement.dataset.pace=String(pace)
+ return pace
+}
 export function speedPref():Speed{
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return 'Instant'
  try{

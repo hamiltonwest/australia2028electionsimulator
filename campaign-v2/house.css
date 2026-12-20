@@ -14,3 +14,4 @@
 .seatList th{background:#193548;color:white;position:sticky;top:0}
 .seatList .homeSeat{background:#ffebbc;font-weight:bold}
 @media(max-width:600px){.house{font-size:12px}.house summary{gap:5px}.seatList{margin:6px;font-size:11px}.totals{gap:7px}}
+.house .houseHead{display:none}

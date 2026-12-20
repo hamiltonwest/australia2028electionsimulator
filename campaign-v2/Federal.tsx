@@ -1,5 +1,9 @@
 import {Summary} from './EffectSummary'
-import {Resources,trial,trialPrefix} from './Resources'
+import {trial,trialPrefix} from './beta'
+import {Gallery,Menu,Today,TopBar,type Alert,type Projection} from './DeskBar'
+import {dilemmas} from './dilemmas'
+import {PlayCard} from './PlayCard'
+import {land,leave} from './deskMotion'
 import {SwingMap} from './SwingMap'
 import {usePlayback} from './Playback'
 import {playCue} from './sound'
@@ -10,13 +14,13 @@ import {TourHand} from './TourHand'
 import Atlas from './Atlas'
 import {nationalReport} from './milestones'
 import {FederalStops} from './FederalStops'
-import {useMemo,useState,useRef,useEffect} from 'react'
-import {leadership,roles,type Leadership} from './leadership'
+import {useMemo,useState,useRef,useEffect,useLayoutEffect} from 'react'
+import {funds,leadership,roles,type Leadership,type Order} from './leadership'
 import {type Party} from './federalAI'
 import {scenarios,type Scenario} from './house'
 import {leaders} from './calendar'
 import {Portrait} from './Leaders'
-import {HouseBoard} from './HouseBoard'
+import {HouseBoard,HouseDetails} from './HouseBoard'
 import {d} from './Local'
 import {pts} from './trail'
 import './federal.css'
@@ -27,6 +31,8 @@ const portraits={
   src:'assets/img/cards/angus-taylor.webp',pos:'50% 22%',
   credit:'Wikimedia Commons · Peter Dutton and Angus Taylor 2018.jpg · cropped from the original game card.'}}
 }
+// The top bar needs one face, so the Coalition uses the member directory portrait there.
+const barArt={ALP:leaders.anthony_albanese.art,COA:{src:'assets/img/members/angus-taylor.jpg',pos:'50% 15%'}}
 const key=(party:Party,scenario:Scenario)=>trialPrefix+'campaign_national_1_'+party+'_'+scenario
 const fresh=(party:Party,scenario:Scenario):Leadership=>({experiment:trial||undefined,party,scenario,seed:crypto.getRandomValues(new Uint32Array(1))[0],orders:[]})
 function load(party:Party,scenario:Scenario){
@@ -100,7 +106,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
   if(index<0)redirect(name)
   if(heldStop===(index<0?slot:index))holdStop(-1)
   chooseVenue(name)
-  if(name!==seat)inspect(name)
+  if(name!==seat){if(pp)target(name);else inspect(name)}
  }
  function restore(){
   if(!undo)return
@@ -112,10 +118,71 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
  const row=ranked.find(x=>x.name===seat)!
  const seats=result.tally[party]??0
  const outcome=!result.government?'Hung parliament':result.government===party?'Majority won':'Election lost'
+ const [actionSlot,setActionSlot]=useState<HTMLElement|null>(null)
+ const [view,setView]=useState(0)
+ const [planned,report]=useState<{projection:Projection,queued:boolean}>()
+ const gallery=useRef<HTMLDialogElement>(null)
+ const commit=(order:Order)=>{setSpread(undefined);remember(undefined);holdStop(-1);chooseVenue(undefined);redirect(undefined);report(undefined);setView(0);record({...save,orders:[...orders,order],review:true})}
+ if(pp){
+  const last=turn===20,hand=tour?.hand,due=tour?.hearing?.due
+  const go=(n:number)=>{setView(n);document.querySelector('.s'+n)?.scrollIntoView({block:'nearest',behavior:'smooth'})}
+  const alerts:Alert[]=hand?[
+   ...(due===turn?[{text:tour.hearing!.state+' hearing due this turn',act:()=>choose(tour.hearing!.seat)}]:[]),
+   ...(hand[1].length===1?[{text:'Down to one Diary card',act:()=>go(1)}]:[]),
+   ...(hand[2].length===1?[{text:'Down to one Crew card',act:()=>go(2)}]:[]),
+   ...(!planned?.queued&&dilemmas(pp,tracks,turn).some(c=>!c.reason)?[{text:'Decision available today',act:()=>document.querySelector<HTMLElement>('.decisionToggle')?.click()}]:[]),
+   ...(due&&due>turn?[{text:tour.hearing!.state+' hearing due by turn '+due,act:()=>choose(tour.hearing!.seat)}]:[])
+  ]:[]
+  const sameState=result.rows.find(x=>x.name===tour?.origin)?.state===row.state
+  return <div className={'cdesk national'+(rival?'':' noHand')+(save.review?' reviewing':'')} data-view={view}>
+   <TopBar party={party} portrait={barArt[party]} name={r.name} role={r.party+' · '+r.office} tracks={tracks} pp={pp} projection={planned?.projection} risk recent={effects.at(-1)} funds={rival?funds(desk):undefined} done={!rival} last={last}
+    score={{label:r.party+' seats',value:seats,unit:'seats',note:seats>=76?'Majority by '+(seats-75):'Need '+(76-seats)+' more',behind:seats<76,aside:(result.tally[party==='ALP'?'COA':'ALP']??0)+' '+(party==='ALP'?'Coalition':'Labor')}}
+    seats={<HouseDetails result={result} reports={reports} done={!rival}/>}
+    actions={<div className="actionSlot" ref={setActionSlot}/>} turn={rival?'Turn '+turn+' of 20':'Election night'} date={rival?issue.date+' 2028':'29 April 2028'}
+    you={close=><div className="youPanel">
+     <div className="youHead"><img src={'../'+barArt[party].src} alt="" style={{objectPosition:barArt[party].pos}} data-party={party}/><div><h3>{r.name}</h3><p>{r.office} · {r.party}</p><p><b>Goal · Win 76 of 150 seats</b></p></div></div>
+     <dl className="traits"><dt className="good">{r.strength}</dt><dd>{r.good}</dd><dt className="bad">{r.liability}</dt><dd>{r.bad}</dd></dl>
+     <details className="journal" open={reports.length>0}><summary>Campaign journal · {reports.length}</summary>
+      {reports.length?reports.map((item,i)=><button type="button" className="menuRow" key={i} onClick={()=>{close();review(i+1)}}>Turn {i+1} · {item.title}<small>{polls[i+1].tally[party]??0} seats · {item.date}</small></button>).reverse():<p>Your first turn will appear here.</p>}</details>
+     <p className="fine">{scenarios[scenario].title} · Fictional 2028 · Own seat {r.home}</p></div>}
+    menu={close=><Menu close={close} leave={back} leaveLabel="Back to leaders" gallery={()=>gallery.current?.showModal()} rules={<>
+     <p>Play one Venue, one Diary and one Crew card. Win 76 of 150 seats.</p>
+     <p>Changing states costs 1 stamina unless you take Volunteer drivers. You always draw three Venues. Party Unity sets your Crew cards and Public Confidence sets your Diary cards.</p>
+     <p>The cheapest Diary cards run a volunteer drive. Media costing 3 or more buys an ad blitz when funds allow. Others hold a town hall. Funds recover by 2 each turn.</p>
+     <p>The higher pitch wins the day’s national headline. Pitch adds spending, reach and a random score from 0 to 6. Meeting the rival adds 0.5 pitch and 12 risk points. A backfire starts at −2.</p>
+     <p>Media backfires cost 10 Confidence. At 30% or less, repeat visits add 8 risk points unless you listen. To keep a hearing promise, hold a forum or Listening session in that state within two turns.</p>
+     <p>Repeat visits within three turns halve the gain. Early voting reduces changes from turn 17.</p></>}/>}/>
+   {warning&&<p role="alert">{warning}</p>}
+   {rival?<Today alerts={alerts} issue={<>{issue.title} <em>{issue.focus||'Nationwide'}</em></>} rival={<>{rival.mode} <em>in {rival.seat}</em></>}/>:<div className="today"/>}
+   {shown>0&&<Bulletin effects={effects} resumed={resumed} party={party} turn={shown} polls={polls} reports={reports} trips={trips} archived={!save.review}
+    close={()=>save.review?record({...save,review:false}):review(0)}/>}
+   <main className="deskMain">
+    <div className="mapColumn">
+     {rival&&<div className="mapSearch">
+      <input aria-label="Find a seat or state" type="search" placeholder="Find a seat" value={search} onChange={e=>filter(e.target.value)}
+       onKeyDown={e=>{if(e.key==='Enter'&&matches.length){inspect(matches[0].name);filter('')}}}/>
+      <select aria-label="Inspect electorate" value={matches.includes(row)?seat:''} onChange={e=>inspect(e.target.value)}>
+       {!matches.includes(row)&&<option disabled value="">{matches.length?matches.length+' match'+(matches.length===1?'':'es'):'No seats found'}</option>}
+       {matches.map(x=><option key={x.name} value={x.name}>{x.name} · {x.state} · {x.winner} +{x.margin.toFixed(2)}</option>)}</select></div>}
+     <Atlas smooth targeting={!!rival} spread={spread} sites={rival?stops.map(c=>c.name):undefined} origin={tour?.origin} selected={venue} prior={polls[orders.length-1]} final={!rival} seat={seat} projection={result} focus={focus} choose={target} booth={-1} onPin={()=>{}}/>
+     {rival&&<div className="inspection"><div><b>{seat} <small>{row.state} · {row.region}</small></b><span>{row.winner} +{row.margin.toFixed(2)} vs {row.runner} · {sameState?'No travel cost':'+1 travel without drivers'}{desk.recent.includes(seat)?' · Repeat visit':''}{venue!==seat&&replace?' · Replaces '+replace.name:''}</span></div>
+      <button type="button" className="zoomTo" aria-label={'Zoom to '+seat} onClick={()=>zoom(n=>n+1)}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.500 3a5.500 5.500 0 1 1 0 11 5.500 5.500 0 0 1 0-11zM12.500 12.500L17 17M8.500 6v5M6 8.500h5"/></svg></button>
+      <button type="button" disabled={venue===seat} onClick={()=>choose(seat)}>{venue===seat?'✓ In your plan':release?'Release pin and use':'Use this stop'}</button></div>}
+    </div>
+    {rival&&tour?<TourHand link={{slot:actionSlot,view,setView,report}} restorePlan={(stop,pin)=>{
+      redirect(route);chooseVenue(stop);holdStop(pin);remember(undefined)
+      if(stop)target(stop)
+     }} pp={pp} target={spread} setTarget={setSpread} tracks={tracks} previous={trips.at(-1)?.cards??[]} deal={deal} key={turn} tour={tour} poll={result} desk={desk} turn={turn} party={party} route={route} venue={venue} select={choose} heldStop={heldStop} holdStop={n=>{remember(undefined);holdStop(n)}} commit={commit}/>:
+     <section className="deskOutcome"><div className="outcome"><small>Election night · {r.party}</small><h1>{outcome}</h1>
+      <p>{seats} of 150 seats. {result.local.name} won by {result.names[result.local.winner]??result.local.winner}.{result.government?'':' No party reached 76, so government is unresolved.'}</p>
+      <button type="button" className="endTurn" onClick={()=>{target(r.home);redirect(undefined);record(fresh(party,scenario))}}>New campaign</button></div></section>}
+   </main>
+   <Gallery dialog={gallery}/>
+  </div>
+ }
  return <div className={'tabletop federal'+(rival?' liveBoard':'')}>
  <div className="strip"><button onClick={back}>‹ Leaders</button>
  <b className="identity"><img src={'../'+portraits[party].art.src} alt=""/>{r.name}</b><span>{rival?issue.date+' · Turn '+turn+'/20':'Election night · 29 Apr'}</span>
- {pp&&<Resources tracks={tracks} pp={pp} done={!rival}/>}
  <b>{r.party} · {seats} seats · {seats>=76?'Majority':'Need '+(76-seats)+' more'}</b></div>
  {warning&&<p role="alert">{warning}</p>}
  <HouseBoard result={result} reports={reports} done={!rival}/>
@@ -129,8 +196,8 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
  <TourHand restorePlan={(stop,pin)=>{
    redirect(route);chooseVenue(stop);holdStop(pin);remember(undefined)
    if(stop)inspect(stop)
-  }} pp={pp} target={spread} setTarget={setSpread} tracks={pp?tracks:undefined} previous={trips.at(-1)?.cards??[]} deal={deal} key={turn} tour={tour} poll={result} desk={desk} turn={turn} party={party} route={route} venue={venue} select={choose} heldStop={heldStop} holdStop={n=>{remember(undefined);holdStop(n)}}
-  commit={order=>{setSpread(undefined);remember(undefined);holdStop(-1);chooseVenue(undefined);redirect(undefined);record({...save,orders:[...orders,order],review:true})}}/>
+  }} target={spread} setTarget={setSpread} previous={trips.at(-1)?.cards??[]} deal={deal} key={turn} tour={tour} poll={result} desk={desk} turn={turn} party={party} route={route} venue={venue} select={choose} heldStop={heldStop} holdStop={n=>{remember(undefined);holdStop(n)}}
+  commit={commit}/>
  </div>
  <div className="strategy">
  <div className="mapColumn">
@@ -152,9 +219,6 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
  <div className="boardNotes">
  <details><summary>Leader traits and campaign rules</summary>
  <p>Play one per row. Keep one spare per row. Changing states costs one stamina unless you take drivers.</p>
- {pp&&<><p>You always draw three Venues. Party Unity sets your Crew cards and Public Confidence sets your Diary cards. Each draws one at 1–33%, two at 34–66% and three from 67%. At one Crew card, a Team meeting restores 15 points for free but costs your crew benefits. A Summit costs 35 PP and trades 10 Confidence for 20 Unity.</p>
- <p>Media backfires cost 10 Confidence. At 30% or less, repeat visits add 8 risk points unless you listen. A Listening session on a repeat visit restores 10 Confidence. To keep a forum promise, hold a forum or listening session in the same state within two turns.</p>
- <p>Budget 30 PP and one extra fund for a Digital Blitz. Choose a second outer-metro seat in the same state to receive half the visit effect, including a loss.</p></>}
  <p>{r.office} · {scenarios[scenario].title}</p><b>{r.strength}</b><p>{r.good}</p><b>{r.liability}</b><p>{r.bad}</p>
  <h2>Winning the headline</h2>
  <p>A successful pitch adds spending, a reach modifier and a random score from 0 to 6. Challenging the rival adds 0.5 to a successful pitch and 12 points of risk. A backfire starts at −2. The higher pitch wins a national swing and a bonus in the featured area.</p>
@@ -173,7 +237,11 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
 type History=Pick<ReturnType<typeof leadership>,'effects'|'reports'|'polls'|'trips'>
 function Bulletin({effects,resumed,party,turn,polls,reports,trips,archived,close}:History&{resumed:boolean,party:Party,turn:number,archived:boolean,close:()=>void}){
  const ref=useRef<HTMLDialogElement>(null)
- useEffect(()=>{ref.current?.showModal();ref.current?.querySelector<HTMLButtonElement>('.commit')?.focus({preventScroll:true})},[])
+ useLayoutEffect(()=>{
+  ref.current?.showModal();ref.current?.querySelector<HTMLButtonElement>('.commit')?.focus({preventScroll:true})
+  if(trial&&!archived)land([...ref.current!.querySelectorAll<HTMLElement>('.reportCard .frame')])
+ },[])
+ const finish=()=>trial?leave(ref.current,close):close()
  const before=polls[turn-1],after=polls[turn],report=reports[turn-1]
  const {flips}=useMemo(()=>nationalReport(before,after,report),[before,after,report])
  const winner=report.points>0?'ALP':'COA'
@@ -211,7 +279,7 @@ function Bulletin({effects,resumed,party,turn,polls,reports,trips,archived,close
  return <dialog className={'bulletin'+(factor?' revealing':'')} ref={ref}
  style={{'--pace':factor} as React.CSSProperties}
  onClick={e=>{if(!(e.target as HTMLElement).closest('button,select,label,summary,details'))skip(true)}}
- onKeyDown={e=>{if(e.code==='Space'&&factor&&(e.target as HTMLElement).closest('.commit')){e.preventDefault();skip(true)}}} aria-labelledby="dispatchTitle" onCancel={e=>{e.preventDefault();close()}}>
+ onKeyDown={e=>{if(e.code==='Space'&&factor&&(e.target as HTMLElement).closest('.commit')){e.preventDefault();skip(true)}}} aria-labelledby="dispatchTitle" onCancel={e=>{e.preventDefault();finish()}}>
  <div className="bulletinTop">
  <small>{archived?'Archive':'Campaign dispatch'} · Turn {turn} · {report.date}</small>
  <h2 id="dispatchTitle">{roles[winner].party} wins the headline</h2>
@@ -225,10 +293,13 @@ function Bulletin({effects,resumed,party,turn,polls,reports,trips,archived,close
  <div><small>Two-party vote</small><strong>{share(before.tpp)} → {share(after.tpp)}</strong>
  {roles[party].party}</div></div>
  {trip&&<div className="tourRecap">
+ {trial?<div className="tripCards reportCards" key={run}>{trip.cards.map((c,i)=>
+  <div key={i} className={'reportCard '+(step<=i?'waiting':'landed')+(step>=4&&slots[i]?' paired':'')}><div className="frame" data-tier="common">
+   <PlayCard id={c.id} name={c.name} cost={c.cost} reach={c.reach} tag={['Venue','Diary','Crew'][i]} note=""/><span className="sheen"/><span className="glare"/></div></div>)}</div>:
  <div className="tripCards" key={run}>{trip.cards.map((c,i)=>
   <div key={i} className={(step<=i?'waiting':'landed')+(step>=4&&slots[i]?' paired':'')}>
    <small>{['Venue','Diary','Crew'][i]}</small><b>{c.name}</b><span>+{c.reach} reach</span>
-  </div>)}</div>
+  </div>)}</div>}
  {combo&&<div className={step>=4?'comboLine':'waiting'}>★ {combo} +{trip.pair.boost} reach{trip.pair.discount?' · −1 stamina':''}</div>}
  <div>{trip.reach} reach{trip.pair.name&&' including '+trip.pair.name+' +'+trip.pair.boost} · {trip.spent} stamina{trip.travel?' including 1 for travel':''}</div>
  <div>Pitch modifier {trip.pitch>=0?'+':''}{trip.pitch.toFixed(2)} {player.backfire?'(lost to backfire)':''}{turn<20?' · Next turn '+trip.next+' stamina':''}</div>
@@ -249,6 +320,6 @@ function Bulletin({effects,resumed,party,turn,polls,reports,trips,archived,close
  <b>{flips.length===1?'1 seat changed hands':flips.length?flips.length+' seats changed hands':'No seats changed hands'}</b>
  {flips.map(x=><div className="seatChange" key={x.name}><b>{x.name}</b><span>{x.from} → {x.to}</span><span>{x.margin.toFixed(2)} pts</span></div>)}
  </div>
- <footer>{controls}<button className="commit" onClick={close}>{archived?'Close dispatch':turn===20?'Election night':'Next turn →'}</button></footer>
+ <footer>{controls}<button className="commit" onClick={finish}>{archived?'Close dispatch':turn===20?'Election night':'Next turn →'}</button></footer>
  </dialog>
 }

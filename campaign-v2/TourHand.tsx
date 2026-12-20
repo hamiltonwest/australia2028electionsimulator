@@ -1,5 +1,8 @@
-import {Budget,PinLabel,RowLimit,RowPicker} from './HandTools'
-import {CardFace} from './CardFace'
+import {createPortal} from 'react-dom'
+import {Chip,DeskHand,RowLimit,type Spot} from './DeskHand'
+import type {Projection} from './DeskBar'
+import {cardNote} from './cardNote'
+import {comboSlots} from './verdict'
 import {Decisions} from './Decisions'
 import {nationalChoices,blitzTargets,type Strategy} from './nationalDecisions'
 import {nationalHand} from './tour'
@@ -8,11 +11,10 @@ import {applySwap,hearingSwap,dealtId} from './hand'
 import type {Treasury} from './politicalPower'
 import type {Attributes} from './attributes'
 import type {Card} from './hand'
-import {Preview} from './EffectSummary'
 import {useHandMotion} from './motion'
 import {Compare} from './Compare'
-import {compare,nextHand,outlook} from './compare'
-import {useState} from 'react'
+import {compare,comboHints,nextHand,outlook} from './compare'
+import {useEffect,useState} from 'react'
 import {type Desk,type Party} from './federalAI'
 import type {House} from './house'
 import {atRival,holdBlock,type Keep,type Pick3} from './hand'
@@ -21,8 +23,9 @@ import {funds,terms,type Order} from './leadership'
 import {pts} from './trail'
 import {playCue,soundPref} from './sound'
 
-type Props={restorePlan:(venue:string|undefined,pin:number)=>void,pp?:Treasury,target?:string,setTarget:(seat?:string)=>void,tracks?:Attributes,previous:Card[],deal:boolean,heldStop:number,holdStop:(n:number)=>void,tour:Tour,poll:House,desk:Desk,party:Party,turn:number,route?:string,venue?:string,select:(seat:string)=>void,commit:(order:Order)=>void}
-export function TourHand({restorePlan,pp,target,setTarget,tracks,previous,deal,heldStop,holdStop,tour,poll,desk,party,turn,route,venue,select,commit}:Props){
+export type DeskLink={slot:HTMLElement|null,view:number,setView:(n:number)=>void,report:(plan?:{projection:Projection,queued:boolean})=>void}
+type Props={link?:DeskLink,restorePlan:(venue:string|undefined,pin:number)=>void,pp?:Treasury,target?:string,setTarget:(seat?:string)=>void,tracks?:Attributes,previous:Card[],deal:boolean,heldStop:number,holdStop:(n:number)=>void,tour:Tour,poll:House,desk:Desk,party:Party,turn:number,route?:string,venue?:string,select:(seat:string)=>void,commit:(order:Order)=>void}
+export function TourHand({link,restorePlan,pp,target,setTarget,tracks,previous,deal,heldStop,holdStop,tour,poll,desk,party,turn,route,venue,select,commit}:Props){
  const [pledge,promise]=useState('')
  const [decision,setDecision]=useState<Strategy>()
  const [undo,setUndo]=useState<()=>void>()
@@ -36,7 +39,7 @@ export function TourHand({restorePlan,pp,target,setTarget,tracks,previous,deal,h
  const selected=[hand[0].findIndex(c=>c.name===venue),picks[1],picks[2]]
  const cards=selected.map((j,k)=>hand[k][j]).filter(Boolean)
  const trip=cards.length===3?itinerary(tour,poll,desk,cards as Pick3,decision):null
- const {plans,pace}=useHandMotion(Number(deal),trip?.pair.name?trip.cards:null)
+ const {plans,pace}=useHandMotion(link?0:Number(deal),!link&&trip?.pair.name?trip.cards:null)
  const chosen=trip?terms(party,desk,turn,{seat:trip.cards[0].name,action:trip.action},trip):null
  const targets=blitzTargets(poll,venue).map(r=>r.name).sort()
  const choices=pp&&tracks?nationalChoices(pp,tracks,turn,chosen?funds(desk)-chosen.cost:0,!!chosen&&targets.length>0):[]
@@ -89,13 +92,54 @@ export function TourHand({restorePlan,pp,target,setTarget,tracks,previous,deal,h
   if(k!==0&&pins[k]===j)pin(old=>old.map((x,n)=>n===k?-1:x))
   playCue((['card-0','card-1','card-2'] as const)[k],soundPref())
  }
+ const signature=JSON.stringify([projected?.success.after,projected?.backfire.after,decision])
+ useEffect(()=>{link?.report({projection:projected,queued:!!decision})},[signature])
+ if(link&&pp&&tracks){
+  const points=(n:number)=>pts(n).replace('-','−')
+  const hints=comboHints(hand,selected,p=>itinerary(tour,poll,desk,p,decision).spent<=tour.stamina)
+  const spots:Spot[][]=hand.map((row,k)=>row.map((c,j)=>{
+   const active=selected[k]===j,hint=hints.get(c)
+   return {id:c.id,name:(k===0?(j+1)+' · ':'')+c.name,cost:c.cost,reach:c.reach,tag:atRival(c)?'Rival':c.tag[0].toUpperCase()+c.tag.slice(1),
+    note:cardNote({card:c,row:k,price:c.cost,last,previous,desk,turn,seat:k===0?state(c.name):undefined,
+     travel:k===0&&state(c.name)!==state(tour.origin)&&!drivers&&!(active&&decision==='cover'&&trip?.canCover)})||c.text,
+    hint:hint&&active===!!trip?hint.name+' +'+hint.boost:undefined,fresh:!c.carried,carried:!!c.carried,
+    blocked:c.swap?'Swapped in':c.carried?'Kept · use today':holdBlock(c,turn-1),swap:swaps?.options.find(o=>o.k===k&&o.j===j)?.changes}
+  }))
+  const n=cards.length,base=cards.reduce((sum,c)=>sum+c.reach,0)
+  return <>
+   {link.slot&&createPortal(<Decisions<Strategy> choices={choices} targets={targets} balance={pp.balance} queued={decision} queue={queue}/>,link.slot)}
+   <DeskHand hand={spots} selected={selected} pins={keep.map(x=>x?.slot??-1)} combo={trip?.pair.name?comboSlots(trip.cards):[false,false,false]} last={last} dealKey={Number(deal)}
+    view={link.view} setView={link.setView} stamina={{total:tour.stamina,spent,next:trip?.next,travel}} undo={undo} play={play} pin={(k,j)=>{
+     const held=keep[k]?.slot===j
+     snapshot()
+     if(k===0)holdStop(held?-1:j)
+     else pin(old=>old.map((x,m)=>m===k?(held?-1:j):x))
+     playCue(held?'release':'pin',soundPref())
+    }}
+    limit={k=>k>0&&hand[k].length<3?<RowLimit tracks={tracks} row={k} count={hand[k].length} last={last} swapped={swap}
+     swap={k===1&&canSwap?()=>{snapshot();promise('');setSwap(!swap);pick(old=>old.map((x,m)=>m===1?0:x))}:undefined}/>:null}
+    plan={{lead:!trip||!chosen?(n?'Choose '+(3-n)+' more card'+(n===2?'':'s'):'Choose your plan'):over?(spent-tour.stamina)+' stamina short':chosen.mode+(trip.pair.name?' · '+trip.pair.name:''),leadNote:trip?.pair.discount&&!over?'−1 stamina':undefined,
+     star:!!trip?.pair.name&&!over,tone:over?'over':trip?'ready':undefined,reach:trip&&!over?trip.reach:undefined,
+     outcome:!trip||!chosen?'One card from each row':over?'Swap a card to fit your stamina':(100-chosen.risk)+'% chance of '+points(chosen.gain)+' pts, otherwise '+points(-chosen.loss),
+     fix:over&&swaps?.fix?{label:'Use '+swaps.fix.name+' instead',act:()=>play(swaps.fix!.k,swaps.fix!.j)}:undefined,
+     tomorrow:last?'Final turn':tomorrow.held+' pinned · '+tomorrow.fresh+' fresh next turn',notes:last?[]:tomorrow.notes,
+     lines:trip&&chosen?[['Three cards','+'+base],...(trip.pair.name?[[trip.pair.name,'+'+trip.pair.boost]] as [string,string][]:[]),['Total reach',String(trip.reach)],
+      ['Visit cost',chosen.cost+' fund'+(chosen.cost===1?'':'s')],['Headline pitch',(trip.pitch>=0?'+':'−')+Math.abs(trip.pitch).toFixed(2)]]:undefined,
+     more:trip&&chosen&&<p>{[trip.travel?'Interstate travel costs 1 stamina':'No travel cost',chosen.repeat?'Repeat visit, half the gain':'',trip.relief?'Hearing assistance saves '+trip.relief+' stamina':'',
+      trip.mobilisation?'Mobilisation adds 0.5 pitch':'',trip.scrutiny?'Low Confidence adds 8 risk points on repeat visits':'',followup?.note].filter(Boolean).join(' · ')}</p>,
+     chips:(queued||canPledge&&venue||tour.hearing)&&<>
+      {queued&&<span className={'chip queued'+(invalid?' invalid':'')}><span>{queued.name}{target?' · '+target:''}<small>{invalid||(queued.price??queued.cost+' PP')+(decision==='digital'&&chosen?' · '+points(chosen.gain/2)+' or '+points(-chosen.loss/2)+' pts there':' when you end the turn')}</small></span><button type="button" aria-label={'Undo '+queued.name} onClick={()=>queue()}>×</button></span>}
+      {canPledge&&venue&&<Chip on={accepted} change={on=>promise(on?venue:'')} label={'Promise a '+state(venue)+' hearing by turn '+(turn+2)} detail="+10 Confidence kept, −10 missed"/>}
+      {tour.hearing&&venue!==tour.hearing.seat&&<button type="button" className="chip go" onClick={()=>select(tour.hearing!.seat)}><span>Return to {tour.hearing.seat}<small>{tour.hearing.state} hearing by turn {tour.hearing.due}</small></span></button>}</>,
+     compare:swaps&&<Compare data={swaps} apply={play}/>,
+     end:{label:last?'Count votes':'End turn',disabled:!trip||over||!!invalid,act:()=>{
+      if(trip&&!over&&!invalid)commit({seat:trip.cards[0].name,action:trip.action,play:{...(cards[1].swap?{swap:true as const}:{}),pledge:accepted||undefined,decision,target,ids:cards.map(dealtId),route,keep}})
+     }}}}/></>
+ }
  return <div ref={plans} data-motion={pace?true:undefined} className="plans tourHand">
- <div className="bank">{pp?<Budget total={tour.stamina} spent={spent} last={last} next={trip?.next} undo={undo} travel={travel}/>:<b>Stamina {tour.stamina-spent} / {tour.stamina}</b>}<span>Funds {funds(desk)} / 8</span> {pp?<Decisions<Strategy> choices={choices} targets={targets} balance={pp.balance} queued={decision} queue={queue}/>:<span>From {tour.origin} · {state(tour.origin)}</span>}</div>
+ <div className="bank"><b>Stamina {tour.stamina-spent} / {tour.stamina}</b><span>Funds {funds(desk)} / 8</span> <span>From {tour.origin} · {state(tour.origin)}</span></div>
  <p>Play one per row. {last?'Final turn.':'Keep one spare per row for next turn.'} Interstate travel costs 1 stamina unless you take drivers.</p>
- {pp&&<RowPicker selected={selected} pins={pins} counts={hand.map(row=>row.length)}/>}
  {hand.map((row,k)=><div key={k} className={'suit s'+k}>
- {tracks&&k>0&&row.length<3&&<RowLimit tracks={tracks} row={k} count={row.length} last={last} swapped={swap}
-  swap={k===1&&canSwap?()=>{snapshot();promise('');setSwap(!swap);pick(old=>old.map((x,n)=>n===1?0:x))}:undefined}/>}
  <div className="suitname"><small>{['Venue','Diary','Crew'][k]}</small></div>
  {row.map((c,j)=>{
   const active=selected[k]===j
@@ -104,25 +148,19 @@ export function TourHand({restorePlan,pp,target,setTarget,tracks,previous,deal,h
   const title=k===0?c.text.split(' · ')[0]:c.name
   return <div key={c.id} data-fresh={!c.carried||undefined} className={'handSlot'+(pinned?' pinned':'')+(c.carried?' carried':'')}>
    <button data-card={c.id} data-swap={swaps?.options.find(o=>o.id===c.id)?.changes} aria-pressed={active} onClick={()=>play(k,j)}>
-    {pp?<CardFace card={c} row={k} slot={j} last={last} previous={previous} selected={active} price={c.cost} desk={desk} turn={turn}
-    seat={k===0?state(c.name):venue} travel={k===0&&state(c.name)!==state(tour.origin)&&!drivers&&!(active&&decision==='cover'&&trip?.canCover)}/>:<>
  <span className="edge"><span className="coin">{c.cost}</span>{atRival(c)?'Rival':c.tag}{active&&<b>✓</b>}</span>
     <b>{k===0?(j+1)+' · ':''}{c.name}</b>
     <span className="hint">{k===0?state(c.name)+' · '+title:k===1?(c.tag==='media'&&c.cost>=3&&funds(desk)>=4?'Ad blitz · 4 funds':c.cost<=2?'Drive · 1 fund':'Town hall · 2 funds'):c.meeting?c.text:c.id==='drivers'?'Free interstate travel':c.tag==='media'?'−8 risk points':c.text}</span>
-    {c.relief&&<b>Emergency −{c.relief} stamina</b>}
-    {tracks&&k===1&&c.id==='rally'&&<span className="hint">−10 Unity · +10 Confidence on success</span>}
-    {tracks&&k===1&&c.tag==='media'&&<span className="hint">Backfire · −10 Confidence</span>}
     <span className="reach">{c.reach} reach</span>
     {!!c.next&&!last&&<span className={c.next>0?'positive':'negative'}>{c.next>0?'+':''}{c.next} next</span>}
-    </>}
  </button>
-   {(!last||c.carried)&&(reason||active?<span className="pinState">{c.swap?'Swapped in':reason||'Playing'}</span>:
-   <button className="holdButton" aria-label={(pinned?'Release ':pp?'Pin for tomorrow · ':'Keep ')+c.name} aria-pressed={pinned} onClick={()=>{
+   {(!last||c.carried)&&(reason||active?<span className="pinState">{reason||'Playing'}</span>:
+   <button className="holdButton" aria-label={(pinned?'Release ':'Keep ')+c.name} aria-pressed={pinned} onClick={()=>{
     snapshot()
     if(k===0)holdStop(pinned?-1:j)
     else pin(old=>old.map((x,n)=>n===k?(pinned?-1:j):x))
     playCue(pinned?'release':'pin',soundPref())
-   }}>{pp?<PinLabel pinned={pinned}/>:pinned?'✓ Kept':'Keep'}</button>)}
+   }}>{pinned?'✓ Kept':'Keep'}</button>)}
   </div>
  })}
  </div>)}
@@ -131,20 +169,11 @@ export function TourHand({restorePlan,pp,target,setTarget,tracks,previous,deal,h
  {trip&&chosen?<><b>{chosen.mode} · {trip.reach} reach {trip.pair.name&&' · '+trip.pair.name+' +'+trip.pair.boost}</b>
  <div>Pitch {trip.pitch>=0?'+':''}{trip.pitch.toFixed(2)} · {chosen.cost} funds · {pts(chosen.gain)} pts or {chosen.risk}% risk of {pts(-chosen.loss)}</div>
  <div>{trip.travel?'Travel costs 1':'Free travel'}{chosen.repeat?' · Repeat visit, half gain':''}</div></>:'Choose a venue, diary and crew'}
- {canPledge&&venue&&<label><input type="checkbox" checked={accepted} onChange={e=>promise(e.target.checked?venue:'')}/> Promise a {state(venue)} hearing by turn {turn+2} · +10 Confidence if kept, −10 if missed</label>}
- {tour.hearing&&<div>Forum or Listening session in {tour.hearing.state} by turn {tour.hearing.due} <button onClick={()=>select(tour.hearing!.seat)}>Return to {tour.hearing.seat}</button></div>}
- {!!trip?.relief&&<b>Hearing assistance · −{trip.relief} stamina</b>}
- {!!trip?.mobilisation&&<b>Mobilisation · +0.5 pitch</b>}
- {!!trip?.scrutiny&&<b>Low Confidence · +8 risk on repeat visits</b>}
- {queued&&<div><b>{queued.name} · {queued.price??queued.cost+' PP'} reserved</b> {invalid||queued.detail}
- {decision==='digital'&&!invalid&&chosen&&<span> {target} · {pts(chosen.gain/2)} or {pts(-chosen.loss/2)} pts</span>}
- <button onClick={()=>queue()}>Undo</button></div>}
- {tracks&&trip&&!over&&<Preview repeat={chosen?.repeat} hearingEffect={followup} action={decision} tracks={tracks} cards={trip.cards} previous={previous} risk/>}
  {over&&<b>Over by {spent-tour.stamina} stamina{swaps?.fix&&' · Try '+swaps.fix.name+' for '+swaps.fix.from}</b>}
- {!last&&<div className="pinCount">{tomorrow.held} {pp?'pinned':'kept'} · {tomorrow.fresh} fresh next turn{tomorrow.notes.map(note=>' · '+note).join('')} · {trip?.next??'—'} stamina</div>}
+ {!last&&<div className="pinCount">{tomorrow.held} kept · {tomorrow.fresh} fresh next turn · {trip?.next??'—'} stamina</div>}
  </div>
- <button disabled={!trip||over||!!invalid} onClick={()=>{
-  if(trip&&!over&&!invalid)commit({seat:trip.cards[0].name,action:trip.action,play:{...(cards[1].swap?{swap:true as const}:{}),pledge:accepted||undefined,decision,target,ids:cards.map(dealtId),route,keep}})
+ <button disabled={!trip||over} onClick={()=>{
+  if(trip&&!over)commit({seat:trip.cards[0].name,action:trip.action,play:{ids:cards.map(dealtId),route,keep}})
  }}>End turn →</button>
  {swaps&&<Compare data={swaps} apply={play}/>}
  </div>

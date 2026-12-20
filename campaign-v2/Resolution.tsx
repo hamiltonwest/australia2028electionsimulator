@@ -3,7 +3,7 @@ import {SwingMap} from './SwingMap'
 import {FederalStops} from './FederalStops'
 import {type Nominee} from './nominees'
 import {type Leader} from './calendar'
-import {useState,type CSSProperties} from 'react'
+import {useLayoutEffect,useState,type CSSProperties} from 'react'
 import {useEffect,useMemo,useRef} from 'react'
 import type {TurnResult} from './cardRun'
 import {house,type House,type Scenario} from './house'
@@ -21,6 +21,9 @@ import '../assets/css/campaign.css?card-front'
 import './resolution.css'
 
 import {usePlayback} from './Playback'
+import {trial} from './beta'
+import {PlayCard} from './PlayCard'
+import {land,leave} from './deskMotion'
 
 function Meter({from,to,factor,startMs,durationMs}:{from:number,to:number,factor:number,startMs:number,durationMs:number}){
  const [value,set]=useState(from)
@@ -142,6 +145,8 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
  const seat=result.local.name
  const before=useMemo(()=>house(d,window.ENGINE.count,seat,entry.start/100,nationalTrail(seed,turn-1,d,window.ENGINE.count,scenario).swing,scenario),[seat,entry.start,turn,seed,scenario])
  const column=useMemo(()=>seatStatus(before,result),[before,result])
+ const winner=result.names[result.local.winner]
+ const deskStatus=column.flipped?seat+' moves to '+winner:winner+' leads by '+result.local.margin.toFixed(2)+' points'
  const headline=nationalTrail(seed,turn,d,window.ENGINE.count,scenario).reports.at(-1)??null
  const national=useMemo(()=>nationalReport(before,result,headline),[before,result,headline])
  const milestones=useMemo(()=>detectMilestones(entry,before,result,headline),[entry,before,result,headline])
@@ -187,7 +192,11 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
  },[stepIdx,factor,soundOn,timeline,entry.success,shift,milestones,verdict.rank])
 
  const ref=useRef<HTMLDialogElement>(null)
- useEffect(()=>{ref.current?.showModal();ref.current?.querySelector<HTMLButtonElement>('.advance')?.focus({preventScroll:true})},[])
+ useLayoutEffect(()=>{
+  ref.current?.showModal();ref.current?.querySelector<HTMLButtonElement>('.advance')?.focus({preventScroll:true})
+  if(trial&&!archived)land([...ref.current!.querySelectorAll<HTMLElement>('.reportCard .frame')])
+ },[])
+ const finish=()=>trial?leave(ref.current,close):close()
 
  const {cards,assessment:a}=entry
  const base=cards[0].reach+cards[1].reach+cards[2].reach
@@ -224,7 +233,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
  return <dialog ref={ref} className={`resolution tier-${verdict.tier}`+(factor?' scoring':'')} style={{'--pace':factor} as CSSProperties}
  onClick={e=>{if(!(e.target as HTMLElement).closest('button,select,label,summary,details'))skip(true)}}
  onKeyDown={e=>{if(e.code==='Space'&&factor&&!(e.target instanceof HTMLElement&&e.target.closest('summary'))&&!(e.target instanceof HTMLSelectElement)&&!(e.target as HTMLElement).classList.contains('soundToggle')){e.preventDefault();skip(true)}}}
- aria-labelledby="reportTitle" onCancel={e=>{e.preventDefault();close()}}>
+ aria-labelledby="reportTitle" onCancel={e=>{e.preventDefault();finish()}}>
  <div className="mast">
   <div><small className="kicker">Campaign dispatch{archived?' · Archive':''}</small><strong>Turn {String(turn).padStart(2,'0')} / 20 · {fullDate(entry.date)}</strong></div>
   <span className={`verdictPill pill-${verdict.tier}`}>{verdict.label}</span>
@@ -236,7 +245,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
   <div className="pollNumbers">
    <span>{old.toFixed(2)}%</span><span className="pollArrow" aria-hidden="true">→</span>
    <Meter from={old} to={now} factor={factor} startMs={timeline.pollAtMs} durationMs={timeline.pollDurationMs}/>
-   <span className={`seatColumn ${column.flipped?'flipped':''} ${column.favorable?'alp':'opp'}`}>{column.text}</span>
+   <span className={`seatColumn ${column.flipped?'flipped':''} ${column.favorable?'alp':'opp'}`}>{trial?deskStatus:column.text}</span>
   </div>
   <div className="pollTrack" aria-hidden="true">
    <i className="pollFill" style={{width:Math.max(4,Math.min(96,pollStarted?now:old))+'%',transitionDuration:factor?Math.round(timeline.pollDurationMs*factor)+'ms':'0ms'}}/>
@@ -258,10 +267,12 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
  </div>
  {verdict.tier==='darkred'&&<div className="disasterAlert" role="note">⚑ Special bulletin · Heavy losses across the electorate after a costly campaign misstep.</div>}
 
- <div key={run} className="played">{cards.map((c,k)=>{
+ <div key={run} className={'played'+(trial?' reportCards':'')}>{cards.map((c,k)=>{
   const cardState=stateOf('card-'+k)
   const inCombo=slots[k]&&comboState!=='pending'
   const comboFiring=slots[k]&&comboState==='firing'
+  if(trial)return <div key={c.id} className={`reportCard cardStep state-${cardState}`+(inCombo?' in-combo paired':'')+(comboFiring?' combo-firing':'')}><div className="frame" data-tier="common">
+   <PlayCard id={c.id} name={c.name.replace(/ \(.*\)$/,'')} cost={c.cost} reach={c.reach} tag={['Venue','Diary','Crew'][k]} note={c.contested||c.id==='rival'?'Contested':''}/><span className="sheen"/><span className="glare"/></div></div>
   return <div key={c.id} className={`cardStep state-${cardState}`+(inCombo?' in-combo':'')+(comboFiring?' combo-firing':'')}>
    <small>{['Venue','Diary','Crew'][k]} · {c.contested||c.id==='rival'?'contest':c.tag}{inCombo?' ★':''}</small>
    <b>{c.name}</b>
@@ -275,7 +286,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
 
  <div className="tallyBar" aria-live="off">
   <span className="stepCaption">{currentStep?`Step ${currentStep.phase}/9 · ${currentStep.caption}`:'Campaign scoring breakdown'}</span>
-  <b className={`runningReach ${shownReach>0?'pos':shownReach<0?'neg':''}`}>Reach {signed(shownReach)}</b>
+  <b className={`runningReach ${shownReach>0?'pos':shownReach<0?'neg':''}`}>{trial&&!currentStep?'Net reach':'Reach'} {signed(shownReach)}</b>
  </div>
 
  {pollStarted&&<Summary last={turn===20} report={entry.effects} animate={!!factor}/>}
@@ -343,12 +354,13 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
  </div>
  <footer>
  {controls}
- <button className="advance" autoFocus onClick={close}>{next} →</button></footer>
+ <button className="advance" autoFocus onClick={finish}>{next} →</button></footer>
  </dialog>
 }
 
 export function PressResult({seat='Dickson',entry,archived=false,close}:{seat?:string,entry:TurnResult,archived?:boolean,close:()=>void}){
  const ref=useRef<HTMLDialogElement>(null)
+ const finish=()=>trial?leave(ref.current,close):close()
  const [missing,failed]=useState(false)
  const [soundOn,setSoundOn]=useState(soundPref)
  const response=entry.response!
@@ -365,7 +377,7 @@ export function PressResult({seat='Dickson',entry,archived=false,close}:{seat?:s
   saveSoundPref(nextVal)
   if(nextVal)playCue('press',true)
  }
- return <dialog className="resolution dispatch pressResult" ref={ref} onCancel={e=>{e.preventDefault();close()}} aria-labelledby="pressTitle">
+ return <dialog className="resolution dispatch pressResult" ref={ref} onCancel={e=>{e.preventDefault();finish()}} aria-labelledby="pressTitle">
  <div className="mast">
   <div><small className="kicker">Event consequences{archived?' · Archive':''} · {fullDate(entry.date)}</small><strong>{card.title}</strong></div>
   <span className={`verdictPill ${outcome.stampTone==='good'?'pill-green':outcome.stampTone==='bad'?'pill-red':outcome.stampTone==='pledge'?'pill-gold':'pill-neutral'}`}>{outcome.stamp}</span>
@@ -401,7 +413,7 @@ export function PressResult({seat='Dickson',entry,archived=false,close}:{seat?:s
    <button type="button" className="soundToggle" aria-pressed={soundOn} onClick={toggleSound}>Sound: {soundOn?'On':'Off'}</button>
    <span className="footerNote">{archived?'Archived event record':`${seat} · Consequences applied`}</span>
   </div>
-  <button className="advance" onClick={close}>{archived?'Close':'Continue'} →</button>
+  <button className="advance" onClick={finish}>{archived?'Close':'Continue'} →</button>
  </footer>
  </dialog>
 }

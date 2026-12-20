@@ -9,10 +9,10 @@ export function Decisions<T extends string>({choices,queued,balance,queue,target
  const prompt=choices.find(c=>c.prompt)?.prompt
  const ready=choices.filter(c=>!c.reason).length
  return <>
-  <button className="decisionToggle" aria-haspopup="dialog" onClick={()=>drawer.current?.showModal()}>
-   {prompt?'Decisions • Today':'Decisions'} · {queued?'1 queued':ready+' ready'}
+  <button type="button" className={'decisionToggle'+(queued?' queued':'')} aria-haspopup="dialog" onClick={()=>drawer.current?.showModal()}>
+   {queued?'Decision queued':'Decisions'}{!queued&&ready>0&&<i>{ready}<span className="srOnly"> ready</span></i>}
   </button>
-  <dialog ref={drawer} className="decisionDrawer" aria-label="Campaign decisions">
+  <dialog ref={drawer} className="decisionDrawer" aria-label="Campaign decisions" onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}>
    <div className="decisionHead"><strong>Decisions · {balance} PP</strong><button onClick={()=>drawer.current?.close()}>Close</button></div>
    <p>Queue one action. Pay when you end the turn.</p>
    {prompt&&<div className="dilemma"><b>Today only</b><p>{prompt}</p>Choose a response or leave your plan unchanged.</div>}

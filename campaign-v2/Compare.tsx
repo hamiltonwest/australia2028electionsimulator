@@ -7,7 +7,7 @@ export function Compare({data,apply}:{data:Comparison,apply:(k:number,j:number)=
  const ref=useRef<HTMLDialogElement>(null)
  const outcomes=(p:Comparison['base'])=>p.spent+' stamina · '+pts(p.gain)+' pts · '+p.risk+'% risk of '+pts(p.loss)+' · '+p.context
  return <>
- <button type="button" className="compareButton" onClick={()=>{toggle(false);ref.current?.showModal()}}>Compare</button>
+ <button type="button" className="compareButton" aria-label="Compare" onClick={()=>{toggle(false);ref.current?.showModal()}}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7h11l-3-3M16 13H5l3 3"/></svg><span>Compare</span></button>
  <dialog className="swapPanel" ref={ref} aria-label="Compare cards">
  <div className="swapHeader"><button type="button" onClick={()=>ref.current?.close()}>Close</button>
  <h2>Compare plans</h2><div>Current · {outcomes(data.base)}</div>

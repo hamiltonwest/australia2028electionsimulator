@@ -1,5 +1,6 @@
 import {handSlots,type Attributes} from './attributes.ts'
-import {combinations,type Hand,type Pick3} from './hand.ts'
+import {combinations,combo,type Card,type Hand,type Pick3} from './hand.ts'
+import {comboSlots} from './verdict.ts'
 
 import type {EffectReport} from './campaignEffects.ts'
 // Describe tomorrow's Diary and Crew capacity when a track crosses a threshold.
@@ -71,4 +72,21 @@ export function compare(hand:Hand,cards:Pick3,stamina:number,final:boolean,previ
   return best?[{...best,label}]:[]
  }).filter((p,i,list)=>list.findIndex(x=>x.moves===p.moves)===i)
  return {base,options,fix,plans}
+}
+
+/** Best affordable combo each card could complete with the cards already chosen. */
+export function comboHints(hand:Hand,selection:number[],afford:(plan:Pick3)=>boolean){
+ const hints=new Map<Card,ReturnType<typeof combo>>(),picked=hand.flatMap((row,k)=>row[selection[k]]??[])
+ if(!picked.length)return hints
+ for(const plan of combinations(hand)){
+  const pair=combo(plan)
+  if(!pair.name||!afford(plan))continue
+  const slots=comboSlots(plan)
+  plan.forEach((c,k)=>{
+   if(!slots[k]||!plan.some((other,n)=>n!==k&&slots[n]&&picked.includes(other)))return
+   if(plan.some((other,n)=>n!==k&&selection[n]>=0&&hand[n][selection[n]]!==other))return
+   if(pair.boost>(hints.get(c)?.boost??0))hints.set(c,pair)
+  })
+ }
+ return hints
 }
