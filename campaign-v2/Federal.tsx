@@ -21,7 +21,7 @@ import {useMemo,useState,useRef,useEffect,useLayoutEffect} from 'react'
 import {funds,leadership,roles,type Leadership,type Order} from './leadership'
 import {type Party} from './federalAI'
 import {scenarios,type Scenario} from './house'
-import {DatePlate} from './DatePlate'
+import {DatePlate,DayTrack} from './DatePlate'
 import {MapToggle} from './PhoneHand'
 import {leaders} from './calendar'
 import {Portrait} from './Leaders'
@@ -141,13 +141,15 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
    ...(due&&due>turn?[{text:tour.hearing!.state+' hearing due by '+when(due),act:()=>choose(tour.hearing!.seat)}]:[])
   ]:[]
   const sameState=result.rows.find(x=>x.name===tour?.origin)?.state===row.state
+  const day={turn:save.review?turn-1:turn,over:!rival&&!save.review,due:tour?.hearing?[{turn:tour.hearing.due,name:tour.hearing.state+' hearing due'}]:[]}
   return <div className={'cdesk national'+(rival?'':' noHand')+(save.review?' reviewing':'')} data-view={view}>
    <TopBar party={party} portrait={barArt[party]} name={r.name} role={r.party+' · '+r.office} tracks={tracks} pp={pp} projection={planned?.projection} risk recent={effects.at(-1)} funds={rival?funds(desk):undefined} done={!rival} last={last}
-    score={{label:r.party+' seats',value:seats,unit:'seats',note:seats>=76?'Majority by '+(seats-75):'Need '+(76-seats)+' more',behind:seats<76,aside:(result.tally[party==='ALP'?'COA':'ALP']??0)+' '+(party==='ALP'?'Coalition':'Labor')}}
+    score={{value:seats,unit:'seats',note:seats>=76?'Majority by '+(seats-75):'Need '+(76-seats)+' more',behind:seats<76}}
+    polls={[{id:'house',label:'House',digits:0,unit:' seats',slices:[{party:'ALP',value:result.tally.ALP??0},{party:'COA',value:result.tally.COA??0},{party:'OTH',value:result.rows.length-(result.tally.ALP??0)-(result.tally.COA??0)}]}]}
     seats={<HouseDetails head result={result} reports={reports} done={!rival}/>}
-    actions={<div className="actionSlot" ref={setActionSlot}/>} clock={<DatePlate turn={save.review?turn-1:turn} over={!rival&&!save.review} due={tour?.hearing?[{turn:tour.hearing.due,name:tour.hearing.state+' hearing due'}]:[]} booked={milestones}/>}
+    actions={<div className="actionSlot" ref={setActionSlot}/>} clock={<DatePlate {...day} booked={milestones}/>} track={<DayTrack {...day} photo={barArt[party].src} party={party}/>}
     you={close=><div className="youPanel">
-     <div className="youHead"><img src={'../'+barArt[party].src} alt="" style={{objectPosition:barArt[party].pos}} data-party={party}/><div><h3>{r.name}</h3><p>{r.office} · {r.party}</p><p><b>Goal · Win 76 of 150 seats</b></p></div></div>
+     <div className="youHead"><img src={'../'+barArt[party].src} alt="" data-party={party}/><div><h3>{r.name}</h3><p>{r.office} · {r.party}</p><p><b>Goal · Win 76 of 150 seats</b></p></div></div>
      <dl className="traits"><dt className="good">{r.strength}</dt><dd>{mods(r.good)}</dd><dt className="bad">{r.liability}</dt><dd>{mods(r.bad)}</dd></dl>
      <details className="journal" open={reports.length>0}><summary>Campaign journal · {reports.length}</summary>
       {reports.length?reports.map((item,i)=><button type="button" className="menuRow" key={i} onClick={()=>{close();review(i+1)}}>{daily?dayName(i+1):'Turn '+(i+1)} · {item.title}<small>{polls[i+1].tally[party]??0} seats{daily?'':' · '+item.date}</small></button>).reverse():<p>Your first turn will appear here.</p>}</details>

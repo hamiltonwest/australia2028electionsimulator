@@ -40,7 +40,7 @@ export const PlayCard=memo(function PlayCard({row,id,name,cost,reach,tag,rules,r
  // The ballot box beside a polling place already says its votes count in full.
  const main=rules.filter(r=>r.kind!=='pair'&&r.when!=='Polling place'&&!(rival&&r.when==='Risk')),risk=rival&&rules.find(r=>r.when==='Risk'),polling=rules.some(r=>r.when==='Polling place')
  return <span className="pcard">
-  <span className="pcHead"><span className="coin">{cost}</span><span className="srOnly"> stamina </span><b className="pcName">{name}</b></span>
+  <span className="pcHead"><span className="coin">{cost}</span><span className="srOnly"> stamina </span><b className="pcName" data-long={name.length>17||undefined}>{name.replace('pre-poll','pre\u2011poll')}</b></span>
   <span className="pcArt"><Photo id={id}/>{rival&&<span className="rivalTag"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 0h1.600v1H11L8.800 4 11 7H2.600v7H1z"/></svg><span>Rival</span>{risk&&<><ModIcon of="risk"/><span aria-hidden="true">{shortRule(risk)}</span><span className="srOnly"> here. {risk.when} {risk.text}. </span></>}</span>}
    {tier!=='common'&&<span className="tierTag"><TierMark tier={tier}/>{tier[0].toUpperCase()+tier.slice(1)}</span>}
    {delta?<Swap delta={delta}/>:hint&&<span className="ribbon">★ {hint}</span>}</span>

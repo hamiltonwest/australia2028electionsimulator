@@ -7,24 +7,23 @@ type Note={turn:number,name:string}
 const ballot='M4 11h16v9H4zM8 11V4h8v7M10.500 7.500l1.200 1.200 2-2.200M7 15h10'
 const Ballot=()=><svg className="ballot" viewBox="0 0 24 24" aria-hidden="true"><path d={ballot}/></svg>
 
-/** The tear-off page. A new day lifts the old page away, like a desk calendar. */
-function Page({turn,over}:{turn:number,over:boolean}){
- const page=useRef<HTMLSpanElement>(null),old=useRef<{turn:number,face:Node}>(undefined)
+/** The 21 days as spaces on a board. Your politician moves along it. Tapping it opens the calendar. */
+export function DayTrack({turn,over,photo,party,due=[]}:{turn:number,over:boolean,photo:string,party:'ALP'|'COA',due?:Note[]}){
+ const today=Math.min(turn,DAYS),piece=useRef<HTMLImageElement>(null),last=useRef(today)
  useLayoutEffect(()=>{
-  const node=page.current!,before=old.current,face=node.firstElementChild!
-  old.current={turn,face:face.cloneNode(true)}
-  const pace=animationPace()
-  if(!before||before.turn===turn||!pace)return
-  const leaf=before.face as HTMLElement
-  leaf.classList.add('leaf')
-  node.append(leaf)
-  const runs=[leaf.animate([{transform:'perspective(260px) rotateX(0)',opacity:1},{opacity:1,offset:.6},{transform:'perspective(260px) rotateX(105deg)',opacity:0}],
-    {duration:520*pace,delay:120*pace,easing:'cubic-bezier(.5,0,.8,.6)',fill:'both'}),
-   face.animate([{filter:'brightness(.8)'},{filter:'brightness(1)'}],{duration:640*pace,fill:'backwards'})]
-  runs[0].finished.then(()=>leaf.remove(),()=>leaf.remove())
-  return ()=>{runs.forEach(a=>a.cancel());leaf.remove()}
- },[turn])
- return <span className="page" ref={page} aria-hidden="true"><span className="face">{over||turn>=DAYS?<Ballot/>:daysToGo(turn)}</span></span>
+  const from=last.current,pace=animationPace(),cell=piece.current!.parentElement!
+  last.current=today
+  if(from===today||!pace)return
+  const old=cell.parentElement!.children[from-1].getBoundingClientRect(),now=cell.getBoundingClientRect(),dx=old.x+old.width/2-now.x-now.width/2
+  const run=piece.current!.animate([{transform:`translate(-50%,-50%) translateX(${dx}px)`},{transform:`translate(-50%,-50%) translateX(${dx/2}px) translateY(-9px) scale(1.12)`,offset:.5},{transform:'translate(-50%,-50%)'}],
+   {duration:620*pace,delay:160*pace,easing:'cubic-bezier(.4,0,.2,1)',fill:'backwards'})
+  return ()=>run.cancel()
+ },[today])
+ return <div className="dayTrack" role="img" aria-label={(over?'Election night':dayName(today)+', day '+today+' of '+DAYS)+'. Early voting opens on '+dayName(earlyVoting)+'.'} onClick={e=>e.currentTarget.parentElement!.querySelector<HTMLElement>('.when')?.click()}>
+  {Array.from({length:DAYS},(_,i)=>{const t=i+1,now=t===today,names=[...occasions,...due].filter(o=>o.turn===t).map(o=>o.name)
+   return <i key={t} title={dayName(t)+(names.length?' · '+names.join(', '):'')} data-day={t<today?'past':now?'today':undefined} data-vote={t>=earlyVoting||undefined} data-poll={t===earlyVoting||t===DAYS||undefined} data-due={due.some(d=>d.turn===t)||undefined}>
+    {now?<img ref={piece} src={'../'+photo} alt="" data-party={party}/>:<>{(t===earlyVoting||t===DAYS)&&<Ballot/>}<span>{t===DAYS?'Election day':t+8}</span></>}</i>})}
+ </div>
 }
 
 /** How far away election day is. Opens the three weeks as a calendar. */
@@ -44,8 +43,6 @@ export function DatePlate({turn,over,due=[],booked}:{turn:number,over:boolean,du
       <b>{t+8}</b>{t===DAYS||t===earlyVoting?<Ballot/>:set.length>0&&<i/>}</td>})}</tr>)}</tbody></table>
    {!over&&<dl className="ahead">{ahead.map(n=><div key={n.turn+n.name} data-mark={n.mark}><dt>{n.turn===today?'Today':dayName(n.turn).replace(' April','')}</dt><dd>{n.name}</dd></div>)}</dl>}
   </>}>
-  <Page turn={today} over={over}/>
-  <span className="whenText"><b>{over?'Election night':left===0?'Election day':<>{left}<span className="numeral"> </span><span>{left===1?'day':'days'}<span className="toGo"> to go</span></span></>}</b><small>{dayName(today)}<span> 2028</span></small></span>
-  <span className="marks" aria-hidden="true">{Array.from({length:DAYS},(_,i)=><i key={i} data-day={i+1<today||over?'past':i+1===today?'today':undefined} data-vote={i+1===earlyVoting||i+1===DAYS||undefined}/>)}</span>
+  <span className="whenText"><b>{over?'Election night':left===0?'Election day':<>{left} {left===1?'day':'days'}<span className="toGo"> to go</span></>}</b><small>{dayName(today)}</small></span>
  </Pop>
 }

@@ -28,7 +28,7 @@ import {eligible,homes,progress,recordSeat,type SeatName} from './progress'
 import {localTraits,nominees,type Nominee} from './nominees'
 import {tactic} from './rival'
 import {useState,useEffect} from 'react'
-import {DatePlate} from './DatePlate'
+import {DatePlate,DayTrack} from './DatePlate'
 import {leaders,calendar,type Leader} from './calendar'
 import {Leaders,slot} from './Leaders'
 import {organiserSites,effects,assess,begin as start,commit,play,reply,type CardSave} from './cardRun'
@@ -38,7 +38,9 @@ import {EventQuestion,EventResult,warmPaper} from './EventPaper'
 import {d,parties,venues} from './Local'
 import {primary} from './game'
 import {briefing,pts} from './trail'
-import {imageOf,portraitOf,results} from './data'
+import {imageOf,portraitOf,results,seats} from './data'
+import {seatParty} from './partyColours'
+import {topSlices,type Poll} from './VotePie'
 import {localSites,sharedWith,spotsOf,type Sites} from './places'
 import Atlas from './Atlas'
 import './table.css'
@@ -249,7 +251,12 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  if(pp&&leader&&nominee&&result&&local){
   const ahead=local.winner==='ALP'
   const behindText=(ahead?'Ahead by ':'Behind by ')+(ahead?local.margin:Math.max(.01,50-alp)).toFixed(2)
-  const leaderCard=leaders[leader],person=nominees[nominee]
+  const leaderCard=leaders[leader],person=nominees[nominee],photo=portraitOf(person.name)
+  // The last two standing after preferences, with Labor first when it is one of them.
+  const room=seatParty('COA',local,seats),named=(p:string)=>p==='COA'?room:p,pairOf=[local.winner,local.runner]
+  const finals=pairOf.includes('ALP')?[{party:'ALP',value:alp},{party:named(pairOf.find(p=>p!=='ALP')!),value:100-alp}]:pairOf.map((p,k)=>({party:named(p),value:50+(k?-1:1)*local.margin}))
+  const polls:Poll[]=[{id:'final',label:finals.every(f=>f.party==='ALP'||f.party===room)?'Two-party':'Final two',digits:2,unit:'%',slices:finals},{id:'primary',label:'Primary',digits:1,unit:'%',slices:topSlices(local.primary,room,['ALP',room])}]
+  const day={turn:save.review||pending?i:i+1,over:done&&!save.review,due:due?[{turn:due,name:'Return hearing due'}]:promise?[{turn:i+1,name:'Promised forum due'}]:[]}
   const hearingNow=!!promise||due===i+1
   const go=(row:number)=>{setView(row);document.querySelector('.s'+row)?.scrollIntoView({block:'nearest',behavior:'smooth'})}
   const alerts:Alert[]=current?[
@@ -275,14 +282,14 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    ['Total reach',String(a.power)],['Reach needed to gain ground',String(a.pressure)]]:undefined
   const n=picked.length
   return <div className={'cdesk'+(current?'':' noHand')+(save.review||pending?' reviewing':'')} data-view={view}>
-   <TopBar party="ALP" portrait={portraitOf(person.name)} name={person.name} role={'Labor · '+seat} tracks={g.tracks} pp={pp} projection={projection} risk={!!a&&a.odds<100}
+   <TopBar party="ALP" portrait={photo} name={person.name} role={'Labor · '+seat} tracks={g.tracks} pp={pp} projection={projection} risk={!!a&&a.odds<100}
     recent={history.at(-1)?.effects} done={done} last={last}
-    score={{label:seat+' · Labor '+(done?'result':'estimate'),value:alp,digits:2,suffix:'%',note:done?(won?'Seat retained':'Seat lost'):behindText,behind:!ahead,aside:(result.tally.ALP??0)+' to '+(result.tally.COA??0)}}
+    score={{value:alp,digits:2,suffix:'%',note:done?(won?'Seat retained':'Seat lost'):behindText,behind:!ahead}} polls={polls} tally={[result.tally.ALP??0,result.rows.length-(result.tally.ALP??0)-(result.tally.COA??0),result.tally.COA??0]}
     seats={federal&&<HouseDetails head {...federal} done={done}/>}
     actions={current&&<Decisions targets={targets} choices={choices} balance={pp.balance} queued={save.queued} queue={queue}/>}
-    clock={<DatePlate turn={save.review||pending?i:i+1} over={done&&!save.review} due={due?[{turn:due,name:'Return hearing due'}]:promise?[{turn:i+1,name:'Promised forum due'}]:[]}/>}
+    clock={<DatePlate {...day}/>} track={<DayTrack {...day} photo={photo.src} party="ALP"/>}
     you={close=><div className="youPanel">
-     <div className="youHead"><img src={'../'+portraitOf(person.name).src} alt="" style={{objectPosition:portraitOf(person.name).pos}} data-party="ALP"/><div><h3>{person.name}</h3><p>Labor candidate for {seat}</p><p><b>Goal · Hold {seat}</b></p></div></div>
+     <div className="youHead"><img src={'../'+photo.src} alt="" data-party="ALP"/><div><h3>{person.name}</h3><p>Labor candidate for {seat}</p><p><b>Goal · Hold {seat}</b></p></div></div>
      <dl className="traits"><dt className="good">{localTraits[nominee][0]}</dt><dd>{withIcons(localTraits[nominee][1])}</dd><dt className="bad">{localTraits[nominee][2]}</dt><dd>{withIcons(localTraits[nominee][3])}</dd>
       <dt>Party leader · {leaderCard.name}{nominee===leader?' (you)':''}</dt><dd>{withIcons(effects[leader][0]+' '+effects[leader][1])}</dd></dl>
      <details className="journal" open={history.length>0}><summary>Campaign journal · {history.length}</summary>

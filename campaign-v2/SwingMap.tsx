@@ -1,3 +1,5 @@
+import {solid} from './partyColours'
+import {trial} from './beta'
 import {memo,useState} from 'react'
 import geography from './swing-map.json'
 import type {House} from './house'
@@ -7,7 +9,7 @@ import './swing-map.css'
 
 const shapes:Record<string,{x:number,y:number,d:string}>=geography
 const colours:Record<string,string>={ALP:'#b13748',COA:'#275784',GRN:'#287659',IND:'#926524'}
-const fill=(code:string)=>colours[code]??'#706382'
+const fill=(code:string)=>trial?solid(code):colours[code]??'#706382'
 
 type Props={extra?:string,before:House,after:House,flips:SeatFlip[],party:Party,focus:string,revealed:boolean}
 export const SwingMap=memo(function SwingMap({extra,before,after,flips,party,focus,revealed}:Props){

@@ -277,9 +277,41 @@ Good Friday is turn 6, Easter Sunday turn 8, Easter Monday turn 9 and Anzac Day 
 
 ## 2B. Top bar | Who am I, am I winning, what needs me
 
-**Design goal.** In five seconds a player can say who they are, whether they are winning and whether anything needs attention. Everything else is one tap away. T1, T2 and T3 are in beta for both roles. The standard game keeps its old strips.
+**Design goal.** In five seconds a player can say who they are, whether they are winning and whether anything needs attention. Everything else is one tap away.
 
-![Wireframe of the top bar on desktop and phone, with the portrait and number panels open](top-bar-wireframe.svg)
+**The bar in beta** combines the pie, day track and gauge drafts from 20 December 2026.
+
+| Part | Desktop | Phone | Tap it for |
+| --- | --- | --- | --- |
+| Portrait | Official parliamentary photo, whole and never cropped, with a party border in a brass frame | Same, smaller in national campaigns and below 375 px | Your campaign |
+| Pie | Candidates see their seat. Labor fills from the left, its main rival from the right, and the white marker at the bottom is halfway. Party leaders see House seats | Same | Two-party or primary. Leaders get the House forecast |
+| Numbers | Every slice with its share, and the gap to the lead. Candidates also see the House score | Your share and the gap | Both vote counts and the House forecast |
+| Gauges | Unity, Support or Confidence, Power, and Funds for leaders. Small blocks show how many of three cards you draw | Same, without the blocks | How it works and how to raise it |
+| Day track | 21 spaces. Past days are gold and your photo marks today. Ballot boxes mark early voting and election day, and a dot marks a hearing due | Same, without the dates | The calendar |
+
+- If the last two in a seat are not Labor and the Coalition, the switch says “Final two” instead of “Two-party”.
+- A chosen plan shows its effect under the gauge in gold, such as “→ 70%”.
+- The bar is 108 px tall on desktop and 131 px on phones. The map gives up the height on phones. Short desktop screens save it from gaps and padding, so cards keep all their text.
+- Sections below that describe the older single-row bar and tear-off date page are kept as history.
+
+### Party colours
+
+Colours come from the main simulator and are washed towards the desk's paper, so they sit with the cream and brass. They live in `partyColours.ts`, and a test fails if they drift from the main site.
+
+| Party | Main site | In the bar | On the map |
+| --- | --- | --- | --- |
+| Labor | #E13940 | #E24D51 | #E58D87 |
+| Liberal and Coalition | #1C4F9C | #4D72A8 | #8398B5 |
+| LNP, a lighter blue | #2E8FD9 | #4499D8 | #8CB8D3 |
+| Nationals | #006946 | #388666 | #75A58A |
+| CLP | #B8732E | #BE8041 | #D1AA7E |
+| Greens | #10C25B | #2AC669 | #7DD294 |
+| One Nation | #F36C21 | #F27A36 | #EEA777 |
+| Independents, grey | #8C9196 | #A0A3A2 | #BBB9B2 |
+| Katter's, dark red | #8B2635 | #963C47 | #B27575 |
+| Community Strong | #0FA3B1 | #29AAB4 | #7CC2BF |
+| Centre Alliance | #FFA24C | #FCAA5B | #F4C28D |
+| Others, darker grey | Own choice | #6D6F71 | #A3A199 |
 
 **What it replaced.** The same information sat in separate strips. At 1280 px the map started about 210 px down. On a 375 px phone it started about 355 px down in a local campaign and 292 px in a national one.
 

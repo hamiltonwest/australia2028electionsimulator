@@ -1,18 +1,12 @@
 import type {House} from './house.ts'
+import {coalitionParty,partyNames} from './partyColours.ts'
 
 export const stateOrder=['NSW','VIC','QLD','WA','SA','TAS','ACT','NT'] as const
 export type State=typeof stateOrder[number]
 /** Seat counts read as people say them: "24 Labor, 1 Green, 2 Independent". */
-const words:Record<string,[string,string]>={ALP:['Labor','#b03445'],LIB:['Liberal','#245789'],NAT:['National','#00706f'],LNP:['LNP','#245789'],CLP:['CLP','#245789'],GRN:['Green','#347852'],
- ON:['One Nation','#c4611f'],IND:['Independent','#8a6d2f'],CSA:['Community Strong','#6d5aa6'],KAP:['Katter’s','#8c2f4b'],XEN:['Centre Alliance','#b0651a']}
-export type Line={party:string,name:string,colour:string,seats:number}
+const words:Record<string,string>={...partyNames,GRN:'Green'}
+export type Line={party:string,name:string,seats:number}
 type Primary={n:string,b:number[]}
-/** Coalition seats by party room, using the same rule as the main simulator. */
-export function coalitionParty(state:string,b:number[]|undefined){
- if(state==='QLD')return 'LNP'
- if(state==='NT')return 'CLP'
- return (b?.[2]??0)>(b?.[1]??0)?'NAT':'LIB'
-}
 export function stateTally(house:House,seats:Primary[]):{state:State,total:number,lines:Line[]}[]{
  const primaries=new Map(seats.map(s=>[s.n,s.b]))
  return stateOrder.map(state=>{
@@ -22,7 +16,7 @@ export function stateTally(house:House,seats:Primary[]):{state:State,total:numbe
    counts.set(party,(counts.get(party)??0)+1)
   }
   const rank=(p:string)=>['IND','OTH'].includes(p)?1:0
-  return {state,total:rows.length,lines:[...counts].map(([party,n])=>({party,name:words[party]?.[0]??house.names[party]??party,colour:words[party]?.[1]??'#684e85',seats:n}))
+  return {state,total:rows.length,lines:[...counts].map(([party,n])=>({party,name:words[party]??house.names[party]??party,seats:n}))
    .sort((a,b)=>rank(a.party)-rank(b.party)||b.seats-a.seats||a.name.localeCompare(b.name))}
  })
 }

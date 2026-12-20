@@ -1,8 +1,6 @@
 import type {House} from './house'
 import {trial} from './beta'
-// Softer tints keep black labels, pins and boundaries readable on the beta desk.
-const softColours:Record<string,string>={ALP:'#d88f8b',COA:'#9ab4d6',GRN:'#9fca9f',IND:'#dcc48a',Other:'#c2aed2'}
-const partyName:Record<string,string>={ALP:'Labor',COA:'Coalition',GRN:'Greens'}
+import {partyNames,seatParty,tint as softTint} from './partyColours'
 const forecastColours:Record<string,string>={ALP:'#b03445',COA:'#245789',GRN:'#347852',IND:'#887043',Other:'#684e85'}
 import {useEffect,useMemo,useRef,useState} from 'react'
 import L from 'leaflet'
@@ -12,6 +10,10 @@ import {actSpot,fitText,stateSettings,stateTally} from './states'
 import offices from './offices.json'
 import {ArtLayer,cities,loadArt,type Art,type Lines} from './mapArt'
 
+type Row={name:string,state:string,winner:string}
+const partyRoom=(r:Row)=>seatParty(r.winner,r,seats)
+/** Softer tints keep black labels, pins and boundaries readable on the beta desk. */
+const soft=(r:Row)=>softTint(partyRoom(r))
 const national=L.latLngBounds([[-44,112],[-10,154]])
 type Props={smooth?:boolean,picked?:string,spread?:string,sites?:string[],origin?:string,selected?:string,prior?:House,targeting?:boolean,projection?:House,final?:boolean,stops?:string[],spots?:ReadonlyMap<string,[number,number]>,rival?:number,voting?:readonly string[],shared?:(name:string)=>string|undefined,seat:string,choose:(seat:string)=>void,focus:number,booth:number,onPin:(i:number)=>void}
 // Leaflet drops any camera move asked for during a zoom. Finish the running zoom first so the latest request wins.
@@ -24,7 +26,7 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
  callback.current=choose
  const current=useRef(projection)
  current.current=projection
- const tint=smooth?softColours:forecastColours
+ const tint=forecastColours
  const palette=projection?tint:colours
  const line=smooth?{color:'#1a1814b0',weight:.5}:{color:'#fff8e5',weight:.9}
  const pin=useRef(onPin)
@@ -116,7 +118,7 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
    for(const [i,r] of projection.rows.entries()){
     const area=areas.current.get(r.name)
     const faded=layer==='Close races'?r.margin>2:layer==='Changes'?prior?.rows[i].winner===r.winner:false
-    area?.setStyle({fillColor:faded?(smooth?'#ddd6c3':'#c5cdd1'):tint[r.winner]??tint.Other})
+    area?.setStyle({fillColor:faded?(smooth?'#ddd6c3':'#c5cdd1'):smooth?soft(r):tint[r.winner]??tint.Other})
     area?.setTooltipContent(r.name+' · '+r.winner+' +'+r.margin.toFixed(2)+' vs '+r.runner)
    }
  },[status,projection,layer,prior])
@@ -252,9 +254,9 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
   }).catch(()=>{})
   return ()=>{gone=true;if(map.current)art.current?.layer.remove();art.current=undefined;setDrawn('')}
  },[seat,status,smooth,targeting])
- const ahead=projection?.rows.find(r=>r.name===seat)?.winner,shade=useRef('')
- shade.current=ahead?softColours[ahead]??softColours.Other:''
- useEffect(()=>{art.current?.layer.colour(shade.current)},[ahead,drawn])
+ const ahead=projection?.rows.find(r=>r.name===seat),shade=useRef('')
+ shade.current=ahead?soft(ahead):''
+ useEffect(()=>{art.current?.layer.colour(shade.current)},[ahead?.winner,drawn])
  useEffect(()=>{
   // Name seats with room on screen, largest first, so labels never collide.
   if(!smooth||status||!projection||!el.current?.clientHeight)return
@@ -270,7 +272,8 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
     return at?L.latLng(at):undefined})]
    const pins=places.flatMap(p=>p?[L.bounds(m.project(p).subtract([22,22]),m.project(p).add([22,22]))]:[])
    // Far out, each state's seat count says more than the names of a few huge electorates.
-   if(wide()){states();return}
+   // The phone's map strip is too short for them.
+   if(wide()){if(el.current!.clientHeight>=150)states();return}
    const boxes=projection!.rows.flatMap(r=>{
     const area=areas.current.get(r.name)
     if(!area)return []
@@ -289,7 +292,7 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
     const at=found,box=L.bounds([at.x-64,at.y-22],[at.x+64,at.y+22])
     taken.push(box)
     L.marker(m.unproject(at),{interactive:false,keyboard:false,zIndexOffset:-500,icon:L.divIcon({className:'seatName'+(r.name===seat?' main':''),iconSize:[128,40],
-     html:'<b>'+r.name.replace(/[<&]/g,'')+'</b><span>'+(partyName[r.winner]??'Crossbench')+' ahead</span>'})}).addTo(names)
+     html:'<b>'+r.name.replace(/[<&]/g,'')+'</b><span>'+(partyNames[partyRoom(r)]??'Crossbench')+' ahead</span>'})}).addTo(names)
    }
    towns()
   }
@@ -397,7 +400,7 @@ function Cities({areas,projection,faded,sites,selected,seat,open}:{areas:Map<str
  return <div className="cities" role="group" aria-label="Capital cities">{boxes.map(({name,b,shapes})=>{
   const here=(sites??[]).flatMap((s,i)=>{const at=shapes.find(x=>x.seat===s);return at&&at.centre.every(n=>n>0&&n<100)?[{s,i,at:at.centre}]:[]})
   return <button type="button" key={name} aria-label={'Zoom to '+name+(here.length?', stop '+here.map(h=>h.i+1).join(' and '):'')} onClick={()=>open(b)}>
-   <svg viewBox="0 0 100 100" aria-hidden="true">{shapes.map(x=>{const r=projection.rows.find(r=>r.name===x.seat)!;return <path key={x.seat} d={x.d} fill={faded(r)?'#ddd6c3':softColours[r.winner]??softColours.Other}/>})}
+   <svg viewBox="0 0 100 100" aria-hidden="true">{shapes.map(x=>{const r=projection.rows.find(r=>r.name===x.seat)!;return <path key={x.seat} d={x.d} fill={faded(r)?'#ddd6c3':soft(r)}/>})}
     {shapes.filter(x=>x.seat===seat).map(x=><path key="seat" d={x.d} className="here"/>)}
     {here.map(h=><g key={h.s} className={h.s===selected?'on':undefined}><circle cx={h.at[0]} cy={h.at[1]} r="13"/><text x={h.at[0]} y={h.at[1]+6.500}>{h.i+1}</text></g>)}</svg><span>{name}</span></button>})}</div>
 }

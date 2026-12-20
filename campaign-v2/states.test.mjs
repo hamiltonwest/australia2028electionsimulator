@@ -2,7 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
 import {house,scenarios} from './house.ts'
-import {stateTally,coalitionParty,stateSettings,fitText} from './states.ts'
+import {stateTally,stateSettings,fitText} from './states.ts'
+import {coalitionParty,official,solid,tint} from './partyColours.ts'
+import {readFileSync} from 'node:fs'
 const require=createRequire(import.meta.url)
 globalThis.window={}
 require('../assets/js/sim-data.js')
@@ -30,6 +32,17 @@ test('summary text lands wholly on its state when there is room',()=>{
  const at=fitText(land,w,h,[[30,16],[50,14],[50,14]])
  assert.ok(at.cover>.985&&at.x+25<=60)
  assert.ok(fitText(land,w,h,[[110,16],[110,14],[110,14]]).cover<.985)
- const s=stateSettings([{party:'ALP',name:'Labor',colour:'',seats:21},{party:'IND',name:'Independent',colour:'',seats:1}])
+ const s=stateSettings([{party:'ALP',name:'Labor',seats:21},{party:'IND',name:'Independent',seats:1}])
  assert.deepEqual([s[0],s.at(-1)],[['21 Labor','1 Independent'],['21 ALP, 1 IND']])
+})
+
+test('party colours match the main simulator',()=>{
+ const css=readFileSync('../assets/css/site.css','utf8').match(/:root\{([\s\S]*?)\n\}/)[1],app=readFileSync('../assets/js/app.js','utf8')
+ for(const [party,name] of Object.entries({ALP:'alp',COA:'coa',LIB:'coa',NAT:'nat',GRN:'grn',ON:'on',IND:'ind',KAP:'kap',CSA:'csa',XEN:'xen'}))
+  assert.equal(official[party].toLowerCase(),css.match(new RegExp('--'+name+':(#\\w+)'))[1].toLowerCase(),party)
+ for(const party of ['LNP','CLP'])assert(app.includes(party+':[')&&app.slice(app.indexOf('const COASUB')).split('\n')[0].includes(official[party]),party)
+ // Washed out, and still different from each other on the map and in the pie.
+ for(const shade of [solid,tint]){const all=Object.keys(official).filter(p=>p!=='COA').map(shade);assert.equal(new Set(all).size,all.length)}
+ const light=h=>[1,3,5].reduce((n,i)=>n+parseInt(h.slice(i,i+2),16),0)
+ assert(light(solid('OTH'))<light(solid('IND'))&&light(solid('LNP'))>light(solid('LIB')))
 })

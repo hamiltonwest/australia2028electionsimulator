@@ -13,7 +13,9 @@ import {playCue,saveSoundPref,soundPref} from './sound'
 import {Ticker} from './Ticker'
 import questions from './questions.json'
 import {ModIcon,withIcons,type Modifier} from './Mod'
+import {Key,Pie,sliceName,type Poll} from './VotePie'
 import './desk.css'
+import './bar.css'
 
 type PanelBody=ReactNode|((close:()=>void)=>ReactNode)
 /** A button and the panel under it. The browser handles Escape, outside taps, focus return and one-at-a-time. */
@@ -39,6 +41,8 @@ const ways={
  national:{unity:['Decisions · Backbench Peace Summit, +20','Branch mentors when a visit backfires, +10','Decisions · a free Team meeting +15 at 33% or less'],
   support:['Promise a state hearing and keep it, +10','Marathon rally when it succeeds, +10','Listening session on a repeat visit or at 33% or less, +10']}
 }
+/** A gauge around its icon. */
+const Ring=({of,share}:{of:Modifier,share:number})=><span className="ring" data-mod={of}><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="20" pathLength="100" strokeDasharray="100" style={{strokeDashoffset:100-Math.max(0,Math.min(100,share))}}/></svg><ModIcon of={of}/></span>
 export type Projection={success:EffectReport,backfire:EffectReport}|null|undefined
 const path=(from:number,a:number,b:number)=>a===b?a===from?'No change':from+'% → '+a+'%':'Success '+from+'% → '+a+'% · Backfire '+from+'% → '+b+'%'
 
@@ -60,27 +64,38 @@ function TrackStat({track,tracks,projection,risk,last,recent}:{track:'unity'|'su
   </dl>
   {!last&&<details><summary>How to raise {short}</summary><ul>{ways[tracks.scope][track].map(w=><li key={w}>{withIcons(w)}</li>)}</ul></details>}
  </>}>
-  <span className="statName">{short} <span>· {slots} {row}</span></span>
-  <span className="statValue"><ModIcon of={icon}/><Ticker value={value} suffix="%"/>
-   {good!==value&&<span className="toward" key={good}><i aria-hidden="true">→</i><span className="srOnly">could become </span>{good}%</span>}</span>
+  <Ring of={icon} share={value}/><span className="statText"><span className="statValue"><Ticker value={value} suffix="%"/></span><span className="statName">{short}</span>
+   {good!==value?<span className="toward" key={good}><i aria-hidden="true">→</i><span className="srOnly">could become </span>{good}%</span>:
+    <span className="draws"><span className="srOnly">Draw {slots} {row}</span>{[0,1,2].map(i=><i key={i} data-row={row} data-on={i<slots||undefined}/>)}</span>}</span>
  </Pop>
 }
 
 type Bar={party:'ALP'|'COA',portrait:{src:string,pos:string},name:string,role:string,you:PanelBody,
- score:{label:string,value:number,digits?:number,suffix?:string,unit?:string,note:string,behind?:boolean,aside?:string},seats:ReactNode,
+ score:{value:number,digits?:number,suffix?:string,unit?:string,note:string,behind?:boolean},polls:Poll[],seats:ReactNode,tally?:[number,number,number],
  tracks:Attributes,projection:Projection,risk:boolean,recent?:EffectReport,pp:Treasury,funds?:number,done:boolean,last:boolean,
- actions?:ReactNode,clock:ReactNode,menu:PanelBody}
-export function TopBar({party,portrait,name,role,you,score,seats,tracks,projection,risk,recent,pp,funds,done,last,actions,clock,menu}:Bar){
+ actions?:ReactNode,clock:ReactNode,track:ReactNode,menu:PanelBody}
+// The chosen view of the pie lasts until the page closes.
+let chosenPoll=0
+export function TopBar({party,portrait,name,role,you,score,polls,seats,tally,tracks,projection,risk,recent,pp,funds,done,last,actions,clock,track,menu}:Bar){
  useEffect(()=>{warmArt();animationPace()},[])
+ const [shown,show]=useState(Math.min(chosenPoll,polls.length-1)),bar=useRef<HTMLElement>(null)
+ const pick=(n:number)=>{chosenPoll=n;show(n)}
+ const poll=polls[shown]??polls[0],mine=poll.slices[0],leader=[...poll.slices].sort((a,b)=>b.value-a.value)[0]
  const gain=Math.min(100-pp.balance,income(pp,tracks)),entry=pp.entries.at(-1)!
- return <header className="topBar">
-  <Pop label="Your campaign" className="you" width={400} body={you} title={'Your campaign · '+name}>
-   <img src={'../'+portrait.src} alt="" style={{objectPosition:portrait.pos}} data-party={party}/>
-   <span><b>{name}</b><small>{role}</small></span></Pop>
-  <Pop label="House forecast" className="score" width={560} body={seats}>
-   <span className="statName">{score.label}</span>
-   <span className="statValue"><Ticker value={score.value} digits={score.digits} suffix={score.suffix}/>{score.unit&&<span className="phoneUnit">{score.unit}</span>}<span className={'scoreNote'+(score.behind?' behind':'')}>{score.note}</span></span></Pop>
-  {score.aside&&<span className="aside"><span className="statName">House</span><span className="statValue">{score.aside}</span></span>}
+ const said=poll.label+': '+poll.slices.map(s=>sliceName(s.party)+' '+s.value.toFixed(poll.digits)+poll.unit).join(', ')
+ // Two-party figures carry the margin. First preferences name whoever is in front.
+ const first=shown===0,note=first?score.note:leader===mine?'Labor leads':sliceName(leader.party)+' on '+leader.value.toFixed(1)
+ return <header className="topBar" ref={bar}>
+  <Pop label="Your campaign" className="you" width={400} body={you} title={'Your campaign · '+name}><span className="photo"><img src={'../'+portrait.src} alt="" data-party={party}/></span></Pop>
+  <button type="button" className="pieButton" aria-label={said+(polls.length>1?'. Switch to '+polls[1-shown].label.toLowerCase():'. Open the House forecast')} onClick={()=>{
+   if(polls.length>1)pick(1-shown);else bar.current?.querySelector<HTMLElement>('.score')?.click()
+  }}><Pie key={poll.id} slices={poll.slices}/></button>
+  <div className="who"><b>{name}</b>{polls.length>1?<span className="pieSwitch" role="group" aria-label="Vote shown in the pie">{polls.map((p,n)=><button type="button" key={p.id} aria-pressed={n===shown} onClick={()=>pick(n)}>{p.label}</button>)}</span>:
+   <><small>{role}</small><span className={'scoreNote'+(score.behind?' behind':'')}>{score.note}</span></>}</div>
+  <Pop label="House forecast" className="score" width={560} title={said+'. '+score.note+'. Open the forecast'} body={<>{polls.length>1&&<div className="voteTables">{polls.map(p=><section key={p.id}><h3>{p.label}</h3><Key slices={p.slices} digits={p.digits}/></section>)}</div>}{seats}</>}>
+   <span className="keyWrap"><Key slices={poll.slices} digits={poll.digits} compact/>{polls.length>1&&first&&<span className={'scoreNote'+(score.behind?' behind':'')}>{score.note}</span>}</span>
+   {tally&&<span className="houseMini"><span className="statName">House of 150</span><span className="houseScore"><b>{tally[0]}</b> to <b>{tally[2]}</b></span><span className="houseBar" aria-hidden="true">{tally.map((n,i)=><i key={i} style={{flexGrow:n}}/>)}</span></span>}
+   <span className="phoneScore"><small>{poll.label}</small><span className="scoreValue"><Ticker key={poll.id} value={first?score.value:mine.value} digits={first?score.digits:1} suffix={first?score.suffix:'%'}/>{first&&score.unit&&<span className="phoneUnit"> {score.unit}</span>}</span><span className={'scoreNote'+((first?score.behind:leader!==mine)?' behind':'')}>{note}</span></span></Pop>
   <div className="stats">
    <TrackStat track="unity" {...{tracks,projection,risk,last,recent}}/>
    <TrackStat track="support" {...{tracks,projection,risk,last,recent}}/>
@@ -90,16 +105,17 @@ export function TopBar({party,portrait,name,role,you,score,seats,tracks,projecti
     <dl><dt>Now</dt><dd>{pp.balance} of 100. Spend it in Decisions{tracks.scope==='local'?' or on one redraw each turn':''}</dd>
      <dt>Next</dt><dd>{last||done?'No more income':'+'+gain+' next turn at your current Unity'}</dd>
      <dt>Last entry</dt><dd>{daily?dayName(entry.turn):'Turn '+entry.turn} · {entry.source} · {entry.change>0?'+':''}{entry.change}</dd></dl>
-   </>}><span className="statName">Power{!last&&!done&&<span> · +{gain}</span>}</span><span className="statValue"><ModIcon of="power"/><Ticker value={pp.balance}/></span></Pop>
+   </>}><Ring of="power" share={pp.balance}/><span className="statText"><span className="statValue"><Ticker value={pp.balance}/></span><span className="statName">Power</span>{!last&&!done&&<span className="nextUp" data-mod="power">{pp.balance>=100?'Full':'+'+gain+' next'}</span>}</span></Pop>
    {funds!==undefined&&<Pop label="Campaign funds" className="stat" body={<>
     <h3><span><ModIcon of="funds"/>Campaign funds</span> <strong>{funds}</strong></h3>
     <dl><dt>Now</dt><dd>{funds} of 8 to spend on this visit</dd><dt>Next</dt><dd>+2 each turn, up to 8</dd>
      <dt>Costs</dt><dd>Volunteer drive 1 · Town hall 2 · Ad blitz 4</dd></dl></>}>
-    <span className="statName">Funds<span> · +2</span></span><span className="statValue"><ModIcon of="funds"/><Ticker value={funds}/></span></Pop>}
+    <Ring of="funds" share={funds*12.5}/><span className="statText"><span className="statValue"><Ticker value={funds}/></span><span className="statName">Funds</span><span className="nextUp" data-mod="funds">+2 next</span></span></Pop>}
   </div>
   {!done&&<div className="actions">{actions}</div>}
   {clock}
-  <Pop label="Menu" className="menuButton" width={340} body={menu} title="Menu"><span aria-hidden="true">Menu</span></Pop>
+  <Pop label="Menu" className="menuButton" width={340} body={menu} title="Menu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></Pop>
+  {track}
  </header>
 }
 
