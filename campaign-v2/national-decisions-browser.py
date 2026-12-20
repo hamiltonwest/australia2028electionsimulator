@@ -11,7 +11,7 @@ with sync_playwright() as w:
    p.locator('.nationalStart').click()
    p.locator('[data-role='+party+'] button').click()
   start()
-  if width<980:p.locator('.tabs button').first.click()
+  if width<980:p.locator('.mapToggle').click()
   p.locator('[aria-label="Inspect electorate"]').select_option('Lindsay')
   p.locator('.inspection button').last.click()
   p.evaluate("""()=>{for(const row of document.querySelectorAll('.s1,.s2')){

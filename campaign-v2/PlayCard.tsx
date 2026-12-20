@@ -1,6 +1,7 @@
 import {memo} from 'react'
 import {artSrc,cardArt} from './cardArt'
 import {ModIcon,ruleIcon} from './Mod'
+import type {Delta} from './compare'
 import {cardNumber,flavour,shortRule,type Rule} from './cardRules'
 
 export type Tier='common'|'uncommon'|'rare'|'legendary'
@@ -14,8 +15,8 @@ export const rows=['Venue','Diary','Crew']
 const glyphs=['M12 21s-6-7-6-11a6 6 0 0 1 12 0c0 4-6 11-6 11zM12 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4z','M4 6h16v14H4zM4 10h16M8 3v5M16 3v5','M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2.500 20c0-7 11-7 11 0M16 11.500a2.500 2.500 0 1 0 0-5M16.500 14.500c3 .300 5 2 5 5.500']
 export const Glyph=({row}:{row:number})=><svg viewBox="0 0 24 24" aria-hidden="true"><path d={glyphs[row]}/></svg>
 
-export type Face={row:number,id:string,name:string,cost:number,reach:number,tag:string,rules:Rule[],site?:string,tier?:Tier,hint?:string}
-const same=(a:Face,b:Face)=>(Object.keys({...a,...b}) as (keyof Face)[]).every(k=>k==='rules'?JSON.stringify(a.rules)===JSON.stringify(b.rules):a[k]===b[k])
+export type Face={row:number,id:string,name:string,cost:number,reach:number,tag:string,rules:Rule[],site?:string,tier?:Tier,hint?:string,delta?:Delta}
+const same=(a:Face,b:Face)=>(Object.keys({...a,...b}) as (keyof Face)[]).every(k=>k==='rules'||k==='delta'?JSON.stringify(a[k])===JSON.stringify(b[k]):a[k]===b[k])
 const Photo=({id}:{id:string})=>{
  const art=cardArt[id]
  return <img src={artSrc(id)} alt="" width="600" height="400" loading="lazy" draggable={false} style={{objectPosition:art?art.x+'% '+art.y+'%':undefined}}/>
@@ -23,19 +24,25 @@ const Photo=({id}:{id:string})=>{
 const Line=({row,tag,reach}:{row:number,tag:string,reach:number})=><span className="pcLine"><Glyph row={row}/><span className="srOnly">{rows[row]} · </span><span>{tag}</span>
  <span className="pcReach"><ModIcon of="reach"/>+{reach}<small>reach</small></span></span>
 
+const signed=(n:number)=>(n>0?'+':n<0?'−':'')+Math.abs(n)
+/** What the plan gains or loses if this card replaces the chosen one. Less stamina left is a minus. */
+const Swap=({delta:{stamina,reach,short,pair,lost}}:{delta:Delta})=><span className="ribbon swapNote" data-warn={!!short||!!lost&&!pair||undefined}>
+ <span>{stamina!==0&&<><ModIcon of="stamina"/>{signed(stamina)}<span className="srOnly"> stamina left, </span></>}{(reach!==0||stamina===0)&&<><ModIcon of="reach"/>{reach?signed(reach):'Same'}<span className="srOnly"> reach. </span></>}</span>
+ {short>0?<small>{short} short</small>:pair?<small>★ {pair}</small>:lost&&<small>Breaks pair</small>}</span>
+
 // Colour the number as well as signing it.
 const Amount=({rule:{kind,text}}:{rule:Rule})=>{
  const [n]=text.match(/^[+−][\d.]+/)??['']
  return n?<><strong className={kind}>{n}</strong>{text.slice(n.length)}</>:<>{text}</>
 }
 /** The card in the hand and the dispatch. Same order as the full card: cost and name, photo, type and reach, rules. */
-export const PlayCard=memo(function PlayCard({row,id,name,cost,reach,tag,rules,site,tier='common',hint}:Face){
+export const PlayCard=memo(function PlayCard({row,id,name,cost,reach,tag,rules,site,tier='common',hint,delta}:Face){
  const main=rules.filter(r=>r.kind!=='pair')
  return <span className="pcard">
   <span className="pcHead"><span className="coin">{cost}</span><span className="srOnly"> stamina </span><b className="pcName">{name}</b></span>
   <span className="pcArt"><Photo id={id}/>
    {tier!=='common'&&<span className="tierTag"><TierMark tier={tier}/>{tier[0].toUpperCase()+tier.slice(1)}</span>}
-   {hint&&<span className="ribbon">★ {hint}</span>}</span>
+   {delta?<Swap delta={delta}/>:hint&&<span className="ribbon">★ {hint}</span>}</span>
   <Line {...{row,tag,reach}}/>
   <span className="pcText"><span className="pcNote">{site?.trim()&&<b className="site">{site}</b>}{main.length?main.map((r,i)=><span key={i} className="effect" title={r.when+' '+r.text}><ModIcon of={ruleIcon(r)}/><span aria-hidden="true">{shortRule(r)}</span><span className="srOnly">{r.when} {r.text}. </span></span>):!site&&<span>No extra effects</span>}</span></span>
  </span>

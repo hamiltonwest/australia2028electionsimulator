@@ -15,7 +15,7 @@ import type {Attributes} from './attributes'
 import type {Card} from './hand'
 import {useHandMotion} from './motion'
 import {Compare} from './Compare'
-import {compare,comboHints,nextHand,outlook} from './compare'
+import {pairPlans,compare,comboHints,nextHand,outlook} from './compare'
 import {useEffect,useState} from 'react'
 import {type Desk,type Party} from './federalAI'
 import type {House} from './house'
@@ -73,9 +73,13 @@ export function TourHand({link,restorePlan,pp,target,setTarget,tracks,previous,d
   const details=tracks?[t.pair.name,queued?.name,stateResult.note,party==='ALP'?'Incumbency +20% on success':'Backfires cost 25% more',
     a.repeat&&'Repeat · half gains',a.repeat&&party==='ALP'&&'+15 risk',party==='COA'&&a.cost===4&&'+1 pitch on success',
     outlook(previewEffects(tracks,plan,previous,stateResult,decision,a.repeat),a.risk,last)].filter(Boolean):[]
-  return {block:blocked?'Undo decision first':'',spent:t.spent,risk:a.risk,next:t.next,combo:t.pair.name,gain:a.gain,loss:-a.loss,
+  return {block:blocked?'Undo decision first':'',spent:t.spent,risk:a.risk,next:t.next,combo:t.pair.name,gain:a.gain,loss:-a.loss,reach:t.reach,
    context:[(a.cost+Number(decision==='digital'))+' funds',t.travel?'Interstate +1':'Free travel',t.reach+' reach',...details].join(' · ')}
  },tracks?pins:undefined):null
+ const pairs=link&&pp?pairPlans(hand,tour.stamina,plan=>{
+  const t=itinerary(tour,poll,desk,plan,decision)
+  return {spent:t.spent,reach:t.reach,block:decision==='cover'&&!t.canCover||decision==='digital'&&!blitzTargets(poll,plan[0].name).some(r=>r.name===target)}
+ }):[]
  const interstate=!!venue&&state(venue)!==state(tour.origin)
  const drivers=hand[2][picks[2]]?.id==='drivers'&&decision!=='meeting'
  const travel=trip?.travel??Number(interstate&&!drivers)
@@ -94,6 +98,13 @@ export function TourHand({link,restorePlan,pp,target,setTarget,tracks,previous,d
   if(k!==0&&pins[k]===j)pin(old=>old.map((x,n)=>n===k?-1:x))
   playCue((['card-0','card-1','card-2'] as const)[k],soundPref())
  }
+ function unplay(k:number){
+  snapshot()
+  if(k<2)promise('')
+  if(k===0)restorePlan(undefined,heldStop)
+  else pick(old=>old.map((x,n)=>n===k?-1:x))
+  playCue('release',soundPref())
+ }
  const signature=JSON.stringify([projected?.success.after,projected?.backfire.after,decision])
  useEffect(()=>{link?.report({projection:projected,queued:!!decision})},[signature])
  if(link&&pp&&tracks){
@@ -105,13 +116,13 @@ export function TourHand({link,restorePlan,pp,target,setTarget,tracks,previous,d
     rules:cardRules({card:c,row:k,national:true,last,previous,desk,turn,
      travel:k===0&&state(c.name)!==state(tour.origin)&&!drivers&&!(active&&decision==='cover'&&trip?.canCover)}),
     hint:hint&&active===!!trip?hint.name+' +'+hint.boost:undefined,fresh:!c.carried,carried:!!c.carried,
-    blocked:c.swap?'Swapped in':c.carried?'Kept · use today':holdBlock(c,turn-1),swap:swaps?.options.find(o=>o.k===k&&o.j===j)?.changes}
+    blocked:c.swap?'Swapped in':c.carried?'Kept · use today':holdBlock(c,turn-1),swap:swaps?.options.find(o=>o.k===k&&o.j===j)?.changes,delta:swaps?.options.find(o=>o.k===k&&o.j===j)?.delta}
   }))
   const n=cards.length,base=cards.reduce((sum,c)=>sum+c.reach,0)
   return <>
    {link.slot&&createPortal(<Decisions<Strategy> choices={choices} targets={targets} balance={pp.balance} queued={decision} queue={queue}/>,link.slot)}
    <DeskHand hand={spots} selected={selected} pins={keep.map(x=>x?.slot??-1)} combo={trip?.pair.name?comboSlots(trip.cards):[false,false,false]} last={last} dealKey={Number(deal)}
-    view={link.view} setView={link.setView} stamina={{total:tour.stamina,spent,next:trip?.next,travel}} undo={undo} play={play} pin={(k,j)=>{
+    view={link.view} setView={link.setView} stamina={{total:tour.stamina,spent,next:trip?.next,travel}} undo={undo} play={play} unplay={unplay} pairs={pairs} pin={(k,j)=>{
      const held=keep[k]?.slot===j
      snapshot()
      if(k===0)holdStop(held?-1:j)

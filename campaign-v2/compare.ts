@@ -32,7 +32,7 @@ export function outlook(result:{success:EffectReport,backfire:EffectReport},risk
  const good=short(result.success),bad=short(result.backfire)
  return risk&&good!==bad?'Success '+(good||'unchanged')+' / Backfire '+(bad||'unchanged'):good
 }
-type Preview={block?:string,spent:number,risk:number,next:number,combo:string,gain:number,loss:number,context:string}
+type Preview={block?:string,spent:number,risk:number,next:number,combo:string,gain:number,loss:number,context:string,reach?:number}
 const signed=(n:number)=>n>0?'+'+n:String(n)
 export function compare(hand:Hand,cards:Pick3,stamina:number,final:boolean,preview:(plan:Pick3)=>Preview,pins?:number[]){
  function evaluate(plan:Pick3){
@@ -54,7 +54,9 @@ export function compare(hand:Hand,cards:Pick3,stamina:number,final:boolean,previ
    !final&&alt.next!==base.next?signed(alt.next-base.next)+' tomorrow':'',
    alt.combo!==base.combo?alt.combo||'Lose '+base.combo:''
   ].filter(Boolean).join(' · ')
-  return [{k,j,id:card.id,name:card.name,from:cards[k].name,changes,alt,short:Math.max(0,alt.spent-stamina)}]
+  return [{k,j,id:card.id,name:card.name,from:cards[k].name,changes,alt,short:Math.max(0,alt.spent-stamina),
+   delta:{stamina:base.spent-alt.spent,reach:(alt.reach??0)-(base.reach??0),short:Math.max(0,alt.spent-stamina),
+    pair:alt.combo!==base.combo?alt.combo:'',lost:alt.combo!==base.combo?base.combo:'',block:!!alt.block}}]
  }))
  const fix=base.spent>stamina?options.find(o=>!o.short&&!o.alt.block):undefined
  const candidates=(pins?combinations(hand):[]).flatMap(plan=>{
@@ -89,4 +91,23 @@ export function comboHints(hand:Hand,selection:number[],afford:(plan:Pick3)=>boo
   })
  }
  return hints
+}
+
+export type Delta=ReturnType<typeof compare>['options'][number]['delta']
+
+/** Every different pair in this hand the player can afford, best reach first. Each comes with its strongest third card. */
+export type PairPlan={name:string,boost:number,cards:number[],spent:number,reach:number}
+export function pairPlans(hand:Hand,stamina:number,preview:(plan:Pick3)=>{spent:number,reach:number,block?:boolean}):PairPlan[]{
+ const best=new Map<string,PairPlan>()
+ for(const plan of combinations(hand)){
+  const pair=combo(plan)
+  // A card swapped in by a Decision has to stay, because the swap belongs to its slot.
+  if(!pair.name||hand.some((row,k)=>row.some(c=>c.original)&&!plan[k].original))continue
+  const {spent,reach,block}=preview(plan)
+  if(block||spent>stamina)continue
+  const slots=comboSlots(plan),key=[pair.name,...plan.map((c,k)=>slots[k]?c.id+c.name:'')].join('/')
+  if((best.get(key)?.reach??-Infinity)>=reach)continue
+  best.set(key,{name:pair.name,boost:pair.boost,cards:plan.map((c,k)=>hand[k].indexOf(c)),spent,reach})
+ }
+ return [...best.values()].sort((a,b)=>b.reach-a.reach)
 }

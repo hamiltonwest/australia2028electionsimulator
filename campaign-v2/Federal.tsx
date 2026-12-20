@@ -21,6 +21,7 @@ import {funds,leadership,roles,type Leadership,type Order} from './leadership'
 import {type Party} from './federalAI'
 import {scenarios,type Scenario} from './house'
 import {DatePlate} from './DatePlate'
+import {MapToggle} from './PhoneHand'
 import {leaders} from './calendar'
 import {Portrait} from './Leaders'
 import {HouseBoard,HouseDetails} from './HouseBoard'
@@ -158,11 +159,12 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
      <p>Media backfires cost 10 Confidence. At 30% or less, repeat visits add 8 risk points unless you listen. To keep a hearing promise, hold a forum or Listening session in that state within two turns.</p>
      <p>Repeat visits within three turns halve the gain. Early votes are in by the end, so changes in the last four days are 40% smaller.</p></>}/>}/>
    {warning&&<p role="alert">{warning}</p>}
-   {rival?<Today alerts={alerts} issue={<>{issue.title} <em>{issue.focus||'Nationwide'}</em></>} rival={<>{rival.mode} <em>in {rival.seat}</em></>}/>:<div className="today"/>}
+   {rival?<Today alerts={alerts} issue={<><span className="todayText">{issue.title}</span> <em>{issue.focus||'Nationwide'}</em></>} rival={<><span className="todayText">{rival.mode}</span> <em>in {rival.seat}</em></>}/>:<div className="today"/>}
    {shown>0&&<Bulletin effects={effects} resumed={resumed} party={party} turn={shown} polls={polls} reports={reports} trips={trips} archived={!save.review}
     close={()=>save.review?record({...save,review:false}):review(0)}/>}
    <main className="deskMain">
     <div className="mapColumn">
+     {rival&&<MapToggle view={view} setView={setView}/>}
      {rival&&<div className="mapSearch">
       <input aria-label="Find a seat or state" type="search" placeholder="Find a seat" value={search} onChange={e=>filter(e.target.value)}
        onKeyDown={e=>{if(e.key==='Enter'&&matches.length){inspect(matches[0].name);filter('')}}}/>

@@ -1,14 +1,17 @@
-import {Fragment,useEffect,useRef,useState,type CSSProperties,type ReactNode} from 'react'
+import {Fragment,useEffect,useLayoutEffect,useRef,useState,type CSSProperties,type ReactNode} from 'react'
 import {labels,nextSlotAt,type Attributes} from './attributes'
 import {PlayCard,Glyph,rows,type Tier} from './PlayCard'
 import {launch,useDeal,useGlide,useTilt} from './deskMotion'
 import {Ticker} from './Ticker'
 import {ModIcon,withIcons,type Modifier} from './Mod'
 import {CardReader} from './CardReader'
+import {HandTip,PairSheet,Tray,useHold,usePhone,useSwipe} from './PhoneHand'
+import {fromTray,toTray} from './deskMotion'
+import type {Delta,PairPlan} from './compare'
 import type {Rule} from './cardRules'
 
 export type Spot={id:string,name:string,cost:number,reach:number,tag:string,rules:Rule[],site?:string,tier?:Tier,hint?:string,
- fresh:boolean,carried:boolean,blocked:string,swap?:string}
+ fresh:boolean,carried:boolean,blocked:string,swap?:string,delta?:Delta}
 const Pin=()=><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 2h6l-1 6 3 4H5l3-4ZM10 12v6"/></svg>
 
 /** Explain an empty slot where the missing card would be. */
@@ -22,9 +25,9 @@ export function RowLimit({tracks,row,count,last,swapped,swap}:{tracks:Attributes
  </div>
 }
 
-function Row({k,cards,selected,pinned,combo,last,limit,play,pin,read,peek}:{k:number,cards:Spot[],selected:number,pinned:number,combo:boolean,last:boolean,limit?:ReactNode,
+function Row({k,cards,selected,pinned,combo,last,phone,limit,play,pin,read,peek}:{phone:boolean,k:number,cards:Spot[],selected:number,pinned:number,combo:boolean,last:boolean,limit?:ReactNode,
  play:(j:number)=>void,pin:(j:number)=>void,read:(j:number)=>void,peek:(text?:string)=>void}){
- const halo=useGlide(selected)
+ const halo=useGlide(selected),hold=useHold(read)
  return <section className={'suit s'+k} aria-label={rows[k]}>
   <span className="suitTag"><Glyph row={k}/><small>{rows[k]}</small></span>
   <div className="slots">
@@ -34,10 +37,10 @@ function Row({k,cards,selected,pinned,combo,last,limit,play,pin,read,peek}:{k:nu
    return <div key={c.id+c.name} data-fresh={c.fresh||undefined} style={{'--at':j} as CSSProperties}
     className={'handSlot'+(on?' playing':'')+(held?' pinned':'')+(c.carried?' carried':'')+(on&&combo?' inCombo':'')}>
     <div className="frame" data-row={k} data-tier={c.tier??'common'} data-rival={c.tag==='Rival'||undefined}>
-     <button type="button" data-card={c.id} aria-pressed={on} onClick={()=>play(j)}
+     <button type="button" data-card={c.id} aria-pressed={on} onClick={()=>play(j)} {...phone?hold(j):{}}
       onPointerEnter={e=>{if(e.pointerType!=='touch')peek(on?undefined:c.swap)}} onPointerLeave={()=>peek()}
       onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))peek(on?undefined:c.swap)}} onBlur={()=>peek()}>
-      <PlayCard row={k} id={c.id} name={c.name} cost={c.cost} reach={c.reach} tag={c.tag} rules={c.rules} site={c.site} tier={c.tier} hint={c.hint}/></button>
+      <PlayCard row={k} id={c.id} name={c.name} cost={c.cost} reach={c.reach} tag={c.tag} rules={c.rules} site={c.site} tier={c.tier} hint={c.hint??(phone&&c.carried&&!on?'Kept for today':undefined)} delta={phone&&!on&&!c.delta?.block?c.delta:undefined}/></button>
      <button type="button" className="readCard" aria-label={'Read card · '+c.name} onClick={()=>read(j)}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11.500 3.500h5v5M16.500 3.500l-6 6M8.500 16.500h-5v-5M3.500 16.500l6-6"/></svg></button>
      {on?<span className="pinState on">✓ Playing</span>:last&&!c.carried?null:c.blocked?<span className="pinState">{c.blocked}</span>:
       <button type="button" className="holdButton" aria-pressed={held} aria-label={(held?'Release ':'Pin for tomorrow · ')+c.name} onClick={()=>pin(j)}><Pin/>{held?'Pinned for tomorrow':'Pin for tomorrow'}</button>}
@@ -48,40 +51,71 @@ function Row({k,cards,selected,pinned,combo,last,limit,play,pin,read,peek}:{k:nu
 
 type Hand={hand:Spot[][],selected:number[],pins:number[],combo:boolean[],last:boolean,dealKey:number,
  stamina:{total:number,spent:number,next?:number,travel?:number},undo?:()=>void,tools?:ReactNode,
- limit:(k:number)=>ReactNode,play:(k:number,j:number)=>void,pin:(k:number,j:number)=>void,
+ limit:(k:number)=>ReactNode,play:(k:number,j:number)=>void,unplay:(k:number)=>void,pairs:PairPlan[],pin:(k:number,j:number)=>void,
  view:number,setView:(n:number)=>void,plan:Omit<PlanProps,'root'|'peek'>}
-export function DeskHand({hand,selected,pins,combo,last,dealKey,stamina,undo,tools,limit,play,pin,view,setView,plan}:Hand){
+export function DeskHand({hand,selected,pins,combo,last,dealKey,stamina,undo,tools,limit,play:commitPlay,unplay,pairs,pin,view,setView,plan}:Hand){
  const root=useRef<HTMLDivElement>(null)
  const [peek,setPeek]=useState<string>()
  const [reading,read]=useState<[number,number]>()
  useDeal(root,dealKey)
  useTilt(root)
  const left=stamina.total-stamina.spent
+ const phone=usePhone(),full=selected.every(j=>j>=0)
+ const card=(k:number,j:number)=>root.current?.querySelectorAll<HTMLElement>('.s'+k+' .handSlot')[j]
+ const rise=useRef<[number,number]>(undefined)
+ /** Show a row. Rows come in from the side they sit on. */
+ function go(k:number){
+  if(k===view)return
+  root.current?.style.setProperty('--dir',k>view?'46px':'-46px')
+  if(selected[k]>=0)rise.current=[k,selected[k]]
+  setView(k)
+ }
+ useLayoutEffect(()=>{
+  const at=rise.current
+  rise.current=undefined
+  if(at&&phone)fromTray(card(...at),at[0])
+ },[view])
+ function play(k:number,j:number){
+  if(!phone)return commitPlay(k,j)
+  const old=selected[k]
+  if(old===j){fromTray(card(k,j),k);return unplay(k)}
+  toTray(card(k,j),k)
+  if(old>=0)fromTray(card(k,old),k)
+  commitPlay(k,j)
+  // Move on only while the plan is being filled. A player who came back to change a card stays put.
+  const next=[1,2].map(n=>(k+n)%3).find(n=>selected[n]<0)
+  if(old<0&&next!==undefined){
+   root.current?.style.setProperty('--dir',next>k?'46px':'-46px')
+   setView(next)
+  }
+ }
+ const swipe=useSwipe(step=>{const k=view+step;if(view>=0&&k>=0&&k<3)go(k)})
  return <>
- <nav className="tabs" aria-label="Show cards" style={{'--tab':view+1} as CSSProperties}>
-  {['Map',...rows].map((label,i)=><button type="button" key={label} aria-pressed={view===i-1} onClick={()=>setView(i-1)}>
-   {label}{i>0&&<span> {selected[i-1]>=0?'✓':hand[i-1].length}</span>}{pins[i-1]>=0&&<i aria-label="pinned card"/>}</button>)}</nav>
- <div className="handArea" ref={root} data-row={view}>
+ <div className="handArea" ref={root} data-row={view} data-full={full||undefined}>
   <div className={'staminaBar'+(left<0?' short':'')}>
-   <span className="staminaText" aria-live="polite"><ModIcon of="stamina"/>Stamina <strong>{left<0?-left+' short':<><Ticker value={left}/> of {stamina.total}</>}</strong></span>
+   {view>=0&&<b className="rowName">{rows[view]} <small>{hand[view]?.length} card{hand[view]?.length===1?'':'s'}</small></b>}
+   <span className="staminaText" aria-live="polite"><ModIcon of="stamina"/><span className="staminaWord">Stamina </span><strong>{left<0?-left+' short':<><Ticker value={left}/><span className="staminaOf"> of {stamina.total}</span></>}</strong></span>
    <span className="segments" aria-hidden="true">{Array.from({length:stamina.total},(_,n)=><i key={n} data-lit={n<left} style={{'--n':n} as CSSProperties}/>)}</span>
    <span className="nextStamina">{stamina.travel?<><ModIcon of="travel"/>Travel +1 · </>:''}{last?'Final turn':stamina.next===undefined?'':'Next '+stamina.next}</span>
-   {tools}<button type="button" className="planUndo" disabled={!undo} onClick={undo} aria-label="Undo last card or pin">Undo</button>
+   {phone&&pairs.length>0&&<PairSheet pairs={pairs} hand={hand} selected={selected} apply={cards=>{
+    cards.forEach((j,k)=>{if(selected[k]!==j){toTray(card(k,j),k);commitPlay(k,j)}})}}/>}
+   {tools}<button type="button" className="planUndo" disabled={!undo} onClick={undo} aria-label="Undo last card or pin">{phone?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4L3 8l4 4M3.500 8H12a4.500 4.500 0 0 1 0 9H8"/></svg>:'Undo'}</button>
    <span className="deckPoint" aria-hidden="true"/>
   </div>
-  <div className="handRows">{hand.map((cards,k)=><Row key={k} {...{k,cards,last}} selected={selected[k]} pinned={pins[k]} combo={combo[k]}
+  <div className="handRows" {...phone?swipe:{}}>{hand.map((cards,k)=><Row key={k} {...{k,cards,last,phone}} selected={selected[k]} pinned={pins[k]} combo={combo[k]}
    limit={limit(k)} play={j=>play(k,j)} pin={j=>pin(k,j)} read={j=>read([k,j])} peek={setPeek}/>)}</div>
+  {phone&&<HandTip hand={hand} selected={selected} view={view} star={combo.some(Boolean)?plan.lead:''}/>}
  </div>
- <PlanBar {...plan} root={root} peek={peek}/>
+ <PlanBar {...plan} root={root} peek={phone?undefined:peek} tray={phone&&<Tray {...{hand,selected,pins,combo,view}} open={go}/>}/>
  {reading&&hand[reading[0]][reading[1]]&&<CardReader card={hand[reading[0]][reading[1]]} row={reading[0]} from={()=>root.current?.querySelectorAll<HTMLElement>('.s'+reading[0]+' .handSlot')[reading[1]]??null}
   playing={selected[reading[0]]===reading[1]} pinned={pins[reading[0]]===reading[1]} last={last}
   play={()=>play(...reading)} pin={()=>pin(...reading)} close={()=>read(undefined)}/>}</>
 }
 
-export type PlanProps={root:React.RefObject<HTMLDivElement|null>,peek?:string,lead:string,leadNote?:string,star?:boolean,reach?:number,outcome:string,tone?:'over'|'ready',
+export type PlanProps={tray?:ReactNode,root:React.RefObject<HTMLDivElement|null>,peek?:string,lead:string,leadNote?:string,star?:boolean,reach?:number,outcome:string,tone?:'over'|'ready',
  fix?:{label:string,act:()=>void},chips?:ReactNode,tomorrow:string,notes:string[],lines?:[string,string][],more?:ReactNode,compare?:ReactNode,
  end:{label:string,disabled:boolean,act:()=>void}}
-export function PlanBar({root,peek,lead,leadNote,star,reach,outcome,tone,fix,chips,tomorrow,notes,lines,more,compare,end}:PlanProps){
+export function PlanBar({tray,root,peek,lead,leadNote,star,reach,outcome,tone,fix,chips,tomorrow,notes,lines,more,compare,end}:PlanProps){
  const [open,toggle]=useState(false),busy=useRef(false)
  const bar=useRef<HTMLElement>(null)
  useEffect(()=>{
@@ -95,6 +129,7 @@ export function PlanBar({root,peek,lead,leadNote,star,reach,outcome,tone,fix,chi
    {lines&&<><h3>Where the reach comes from</h3><dl>{lines.map(([name,n])=><Fragment key={name}><dt>{name}</dt><dd>{/fund/.test(n)?withIcons(n):<><ModIcon of={/pitch/.test(name)?'pitch':'reach'}/>{n}</>}</dd></Fragment>)}</dl></>}
    {more}<p>{withIcons(tomorrow+notes.map(n=>' · '+n).join(''))}</p></div></div>
   <div className="planMain">
+   {tray}
    <button type="button" className="planLead" aria-expanded={open} disabled={!lines&&!more} onClick={()=>toggle(!open)}>
     <b key={lead}>{star&&<span aria-hidden="true">★ </span>}{lead}{leadNote&&<span className="leadNote"> · {withIcons(leadNote)}</span>}</b>
     <span className="planOutcome">{peek?<span className="peek">If you switch · {withIcons(peek.replace(/-(?=\d)/g,'−'))}</span>:<>{reach!==undefined&&<><ModIcon of="reach"/><Ticker value={reach}/> reach · </>}{withIcons(outcome)}</>}</span></button>

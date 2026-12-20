@@ -1,6 +1,7 @@
 import {countdown,daily,dayName,DAYS,when} from './days'
 import {Menu,Gallery,Today,TopBar,type Alert} from './DeskBar'
 import {Chip,DeskHand,RowLimit,type Spot} from './DeskHand'
+import {MapToggle} from './PhoneHand'
 import {withIcons} from './Mod'
 import {cardRules,site,tagName} from './cardRules'
 import {Decisions} from './Decisions'
@@ -11,7 +12,7 @@ import {Summary} from './EffectSummary'
 import {trial} from './beta'
 import {redrawPrice} from './politicalPower'
 import {Compare} from './Compare'
-import {compare,comboHints,nextHand,outlook} from './compare'
+import {pairPlans,compare,comboHints,nextHand,outlook} from './compare'
 import {BoardViews} from './BoardViews'
 import {playCue,soundPref} from './sound'
 import {Resolution,PressResult} from './Resolution'
@@ -131,7 +132,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const rival=leader&&current?tactic(g):null
  const picked=(selected??[]).filter(Boolean) as Card[]
  const all=picked.length===3?picked as Pick3:null
- const canPledge=!!pp&&!due&&i<18&&all?.[1].id==='forum'
+ const canPledge=!!pp&&!due&&i<DAYS-2&&all?.[1].id==='forum'
  const followup=pp&&all?hearing(i+1,due,all[1],canPledge&&pledge):undefined
  const canTrade=!!pp&&!!due&&g.tracks.support<90&&!!all&&combo(all).name==='Packed hall'
  const convert=canTrade&&trade
@@ -159,10 +160,14 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    save.queued==='organisers'&&!organiserSites(g,plan,keep[0]?.name).includes(save.target??'')
   const details=pp?[t.local.note,t.trait.note,t.pair.name,queued?.name,future.note,
    convert&&!isBase&&'Resets conversion',outlook(previewEffects(g.tracks,plan,previous,future,save.queued,false,converted),100-t.odds,last)].filter(Boolean):[]
-  return {spent:t.cost,risk:100-t.odds,next:t.next,combo:t.pair.name,gain:t.swing(true),loss:t.swing(false),
+  return {spent:t.cost,risk:100-t.odds,next:t.next,combo:t.pair.name,gain:t.swing(true),loss:t.swing(false),reach:t.power,
    block:blocked?'Undo decision first':'',
    context:[t.covered?'Contested':'Unopposed',promise&&(isForum(plan[1])?'Hearing kept':'Promise broken'),...details,'Before events'].filter(Boolean).join(' · ')}
  },pp?pins:undefined):null
+ const pairs=pp&&current?pairPlans(current,stamina,plan=>{
+  const t=assess(g,plan,previous,save.queued)
+  return {spent:t.cost,reach:t.power,block:save.queued==='radio'&&(t.covered||plan[1].tag!=='media')||save.queued==='organisers'&&!organiserSites(g,plan,keep[0]?.name).includes(save.target??'')}
+ }):[]
  const federal=useMemo(()=>{
   if(!leader)return null
   const {reports,swing,upcoming}=nationalTrail(save.seed,i,d,window.ENGINE.count,scenario)
@@ -194,6 +199,15 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   pin(prior=>prior.map((x,row)=>row===k&&x===j?-1:x))
   select(prior=>prior.map((x,row)=>row===k?j:x))
   if(k===0)locate(results(seat).b.findIndex(b=>b[5]===current[0][j].name))
+ }
+ /** Take a card back out of the plan. */
+ function unplay(k:number){
+  snapshot()
+  setTrade(false)
+  if(k===1)setPledge(false)
+  if(k===0)locate(-1)
+  playCue('release',soundPref())
+  select(prior=>prior.map((x,row)=>row===k?-1:x))
  }
  function redraw(){
   setUndo(undefined)
@@ -250,7 +264,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
     rules:cardRules({card:c,row:k,national:false,price:price(c),last,previous,turn:i+1}),
     hint:hint&&on===!!all?hint.name+' +'+hint.boost:undefined,
     fresh:!c.carried&&(!save.redraw||replaceable(c)),carried:!!c.carried,blocked:c.swap?'Swapped in':c.carried?'Kept · use today':holdBlock(c,i),
-    swap:swaps?.options.find(o=>o.k===k&&o.j===j)?.changes}
+    swap:swaps?.options.find(o=>o.k===k&&o.j===j)?.changes,delta:swaps?.options.find(o=>o.k===k&&o.j===j)?.delta}
   }))
   const mask=all&&a?.pair.name?comboSlots(all):[false,false,false]
   const base=all?.reduce((n,c)=>n+c.reach,0)??0
@@ -299,10 +313,11 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
      <p>Rival pressure grows by 4 after an unanswered stop, up to 12. Visit the rival’s stop with a Local, Media or Contest Diary card to clear it. Two Local or two Media Diary cards in a row invite a counter.</p>
      <p>Cards that change stamina sit out the next turn. Early votes are in by the end, so swings in the last four days are 40% smaller.</p></>}/>}/>
    {error&&<p role="alert">Storage unavailable. This game is in memory only.</p>}
-   {current?<Today alerts={alerts} issue={<>{briefing(g).headline} <em>+9 {briefing(g).issue?'Media':'Local'}</em></>} rival={<>{rival?.name} <em>{withIcons((rival?.hint??'')+(g.rivalPressure?' Rival pressure −'+g.rivalPressure+'.':''))}</em></>}/>:<div className="today"/>}
+   {current?<Today alerts={alerts} issue={<><span className="todayText">{briefing(g).headline}</span> <em>+9 {briefing(g).issue?'Media':'Local'}</em></>} rival={<><span className="todayText">{rival?.name}</span> <em>{withIcons((rival?.hint??'')+(g.rivalPressure?' Rival pressure −'+g.rivalPressure+'.':''))}</em></>}/>:<div className="today"/>}
    {reports}
    <main className="deskMain">
     <div className="mapColumn">
+     {current&&<MapToggle view={view} setView={setView}/>}
      <Atlas smooth projection={result} final={done} stops={current?.[0].map(c=>c.name)} seat={seat} choose={()=>{locate(-1);zoom(f=>f+1)}} focus={focus} booth={booth} onPin={n=>{
       inspect(current?.[0].findIndex(c=>c.name===results(seat).b[n][5])??-1);locate(n)
      }} picked={current?.[0][selection[0]]?.name}/>
@@ -310,7 +325,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
       <button type="button" onClick={()=>choose(0,inspected)}>{pins[0]===inspected?'Release pin and use':'Use this stop'}</button></div>}
     </div>
     {current?<DeskHand key="hand" hand={hand} selected={selection} pins={pins} combo={mask} last={last} dealKey={save.review||pending?0:dealNumber} view={view} setView={setView}
-     stamina={{total:stamina,spent,next:a?.next}} undo={undo} play={choose} pin={(k,j)=>{
+     stamina={{total:stamina,spent,next:a?.next}} undo={undo} play={choose} unplay={unplay} pairs={pairs} pin={(k,j)=>{
       snapshot()
       playCue(pins[k]===j?'release':'pin',soundPref())
       pin(old=>old.map((x,m)=>m===k?(x===j?-1:j):x))

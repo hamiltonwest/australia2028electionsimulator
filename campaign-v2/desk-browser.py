@@ -1,7 +1,7 @@
 """Play the beta desk for 21 days at each size. Nothing may be cut off, hidden or pushed off screen.
 Usage: python3 desk-browser.py 4917 [--shots folder] [--webkit]
 --webkit runs the engine Safari uses. Install it once with: python3 -m playwright install webkit"""
-import os,sys
+import os,re,sys
 from playwright.sync_api import sync_playwright
 shots=sys.argv[sys.argv.index('--shots')+1] if '--shots' in sys.argv else None
 sizes=[(1280,720,'local','ALP'),(1440,900,'national','COA'),(1920,1080,'local','ALP'),(1024,768,'national','ALP'),(375,812,'national','COA'),(320,640,'local','ALP'),(320,640,'national','ALP')]
@@ -14,11 +14,11 @@ faults="""()=>{
  for(const slot of document.querySelectorAll('.handSlot'))if(seen(slot)){
   const card=slot.querySelector('[data-card]').getBoundingClientRect(),name=slot.querySelector('.pcName').textContent
   if(slot.querySelector('.pcText').getBoundingClientRect().bottom>card.bottom+1)out.push('cut '+name+' | '+slot.querySelector('.pcNote').textContent)
-  if(slot.querySelector('.pcReach').getBoundingClientRect().right>card.right+1)out.push('reach '+name)
+  if(slot.querySelector('.pcReach').getBoundingClientRect().right>card.right+1||slot.querySelector('.pcLine').scrollWidth>slot.querySelector('.pcLine').clientWidth+1)out.push('reach '+name)
   if(slot.querySelector('.pcard').getBoundingClientRect().right<card.right-1)out.push('face does not fill '+name)
  }
  for(const card of document.querySelectorAll('.reportCard .pcard'))if(card.querySelector('.pcReach').getBoundingClientRect().right>card.getBoundingClientRect().right-2)out.push('report reach cut')
- for(const s of ['.topBar .you','.topBar .menuButton','.decisionToggle','.endTurn','.planLead','.today p','.today .alert'])for(const e of document.querySelectorAll(s))if(seen(e)){
+ for(const s of ['.topBar .you','.topBar .menuButton','.decisionToggle','.endTurn','.planLead','.today p','.tray button','.staminaBar button','.pairsButton','.today .alert'])for(const e of document.querySelectorAll(s))if(seen(e)){
   const b=e.getBoundingClientRect()
   if(b.left<-1||b.right>innerWidth+1||b.top<-1||b.bottom>innerHeight+1)out.push('off screen '+s)
  }
@@ -67,7 +67,7 @@ with sync_playwright() as w:
   assert p.locator('.decisionDrawer[open] section').count()>=3
   p.keyboard.press('Escape');assert not p.locator('.decisionDrawer[open]').count()
   # Reading a card never plays it. Playing from the reader does.
-  if width<980:p.locator('.tabs button').nth(2).click()
+  if width<980:p.locator('.tray button').nth(1).click()
   p.locator('.s1 .readCard').first.click();p.locator('.reader[open]').wait_for()
   face=p.locator('.reader .fullCard');box=face.bounding_box();assert box['y']>=0 and box['y']+box['height']<=height and box['x']>=0 and box['x']+box['width']<=width,box
   shot('reader')
@@ -75,13 +75,49 @@ with sync_playwright() as w:
   p.locator('.s1 .readCard').first.click();p.locator('.readPlay').click();p.locator('.reader').wait_for(state='detached')
   assert p.locator('.s1 [data-card]').first.get_attribute('aria-pressed')=='true'
   p.locator('.planUndo').click();assert not p.locator('[data-card][aria-pressed=true]').count()
-  # Pins cost nothing, one tap releases them, and Undo steps back once.
-  if width<980:p.locator('.tabs button').nth(2).click()
+  # Pins cost nothing, one tap releases them, and Undo steps back once. A phone shows them once the plan is full.
+  if width<980:
+   p.evaluate(cheapest);p.locator('.tray button').nth(1).click()
+  else:p.locator('.s1 [data-card]').last.click()
   pin=p.locator('.s1 .holdButton').first;spent=p.locator('.staminaText').inner_text()
   pin.click();assert '1 pinned' in p.locator('.pinCount').text_content() and p.locator('.staminaText').inner_text()==spent
   p.locator('.s1 .pinned [data-card]').click();assert '0 pinned' in p.locator('.pinCount').text_content()
   p.locator('.planUndo').click();assert pin.get_attribute('aria-pressed')=='true'
   pin.press('Space');assert '0 pinned' in p.locator('.pinCount').text_content()
+  if width<980:
+   # Three taps make a plan, every card is in view without scrolling, and the spares tell the truth about a swap.
+   while p.locator('.planUndo').is_enabled():p.locator('.planUndo').click()
+   for k in range(3):
+    if p.locator(f'.s{k} [data-card][aria-pressed=true]').count():p.locator('.tray button').nth(k).click();p.locator(f'.s{k} [data-card][aria-pressed=true]').click()
+   p.locator('.tray button').nth(0).click()
+   for k in range(3):
+    assert p.locator('.suit:visible').get_attribute('class')==f'suit s{k}'
+    assert p.evaluate("()=>{const bar=document.querySelector('.planBar').getBoundingClientRect().top;return [...document.querySelectorAll('.handSlot')].filter(e=>e.offsetParent).every(e=>e.getBoundingClientRect().bottom<=bar)}"),'card under the plan bar'
+    costs=p.locator(f'.s{k} .coin').all_inner_texts();p.locator(f'.s{k} [data-card]').nth(costs.index(min(costs))).click()
+   total=lambda:(int(re.search(r'-?\d+',p.locator('.staminaText strong').inner_text())[0]),int(re.search(r'([\d]+) reach',p.locator('.planOutcome').inner_text())[1]))
+   checked=0
+   for k in range(3):
+    p.locator('.tray button').nth(k).click()
+    for j in range(p.locator(f'.s{k} [data-card]').count()):
+     note=p.locator(f'.s{k} .handSlot').nth(j).locator('.swapNote')
+     if not note.count() or note.get_attribute('data-warn'):continue
+     said=note.locator('>span').text_content().replace('−','-');was=total()
+     stamina=re.search(r'([+-]\d+) stamina',said);reach=re.search(r'([+-]\d+) reach',said)
+     p.locator(f'.s{k} [data-card]').nth(j).click();p.wait_for_timeout(30);now=total()
+     assert (now[0]-was[0],now[1]-was[1])==(int(stamina[1]) if stamina else 0,int(reach[1]) if reach else 0),(said,was,now)
+     assert p.locator('.suit:visible').get_attribute('class')==f'suit s{k}';checked+=1
+     p.locator('.planUndo').click()
+   assert checked
+   # The pair list fills the plan in one tap and one Undo takes it back.
+   if p.locator('.pairsButton').count():
+    before=p.locator('.tray').inner_text();p.locator('.pairsButton').click();shot('pairs')
+    row=p.locator('.pairSheet li button:enabled').first;promised=re.search(r'(\d+) reach',row.inner_text())[1];row.click()
+    p.wait_for_timeout(30);assert str(total()[1])==promised and p.locator('.thread[data-on]').count()
+    p.locator('.planUndo').click();assert p.locator('.tray').inner_text()==before
+   # The map opens and folds away.
+   p.locator('.tray button').nth(0).click()
+   if p.locator('.mapToggle:visible').count():
+    p.locator('.mapToggle').click();assert p.locator('.mapColumn').bounding_box()['height']>=290;shot('map');p.locator('.mapToggle').click()
   # A rally costs 10 Unity. The bar, the panel and the dispatch must agree.
   promised=''
   turns=0;rows=set();asked=0
@@ -107,12 +143,12 @@ with sync_playwright() as w:
    left=21-turns;assert p.locator('.when').get_attribute('aria-label').startswith('Election day,' if not left else f'{left} day'+('' if left==1 else 's')+' to go,'),(turns,p.locator('.when').get_attribute('aria-label'))
    if width<980:
     for k in (1,2,3):
-     p.locator('.tabs button').nth(k).click();assert p.locator('.suit:visible').count()==1
+     p.locator('.tray button').nth(k-1).click();assert p.locator('.suit:visible').count()==1
      check(f'turn {turns} row {k}')
    else:check(f'turn {turns}')
    if p.locator('.alert').count():shot('alert')
    if p.locator('.hearingSwap').count():
-    if width<980:p.locator('.tabs button').nth(2).click()
+    if width<980:p.locator('.tray button').nth(1).click()
     shot('swap')
    p.evaluate(cheapest)
    # A risky, dear plan every third turn moves the attributes both ways.
@@ -123,7 +159,7 @@ with sync_playwright() as w:
     if p.locator('.fix').count():p.locator('.fix').click()
     if p.locator('.endTurn').is_disabled():p.evaluate(cheapest)
    promised=p.evaluate("()=>document.querySelector('.stat .toward')?.lastChild.previousSibling.textContent+'%'") if mode=='local' and p.locator('.stat').first.locator('.toward').count() else ''
-   if width<980:p.locator('.tabs button').nth(1).click()
+   if width<980:p.locator('.tray button').nth(0).click()
    check(f'turn {turns} planned');shot('planned')
    if p.locator('.chips .chip').count():shot('chips')
    p.locator('.endTurn').click()

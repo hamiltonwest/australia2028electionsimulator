@@ -148,7 +148,38 @@ function clearFlight(){
  flight.layer.remove()
  flight=undefined
 }
-/** On phones the hand card is a strip, so it travels as the small tile the report prints. */
+// Phone picks. A copy flies to its tray slot while the next row is already sliding in, so nothing waits for it.
+const flyers=new Map<number,HTMLElement>()
+const slotOf=(k:number)=>document.querySelector<HTMLElement>('.tray [data-slot="'+k+'"]')
+export function toTray(card:HTMLElement|null|undefined,k:number){
+ const pace=animationPace(),slot=slotOf(k),frame=card?.querySelector<HTMLElement>('.frame')
+ flyers.get(k)?.remove()
+ flyers.delete(k)
+ if(!pace||!slot||!frame?.offsetParent)return
+ const from=frame.getBoundingClientRect(),to=slot.getBoundingClientRect(),copy=document.createElement('div')
+ copy.className='handSlot flyer'
+ copy.append(frame.cloneNode(true))
+ copy.setAttribute('aria-hidden','true')
+ copy.querySelectorAll('button').forEach(b=>{b.tabIndex=-1;if(b.matches('.readCard,.holdButton'))b.remove()})
+ Object.assign(copy.style,{left:from.left+'px',top:from.top+'px',width:from.width+'px',height:from.height+'px'})
+ card!.closest('.cdesk')!.append(copy)
+ flyers.set(k,copy)
+ copy.animate([{transform:'none',opacity:1},{opacity:1,offset:.7},
+  {transform:`translate(${to.left+to.width/2-from.left-from.width/2}px,${to.top+to.height/2-from.top-from.height/2}px) scale(${to.width/from.width*.6},${to.height/from.height})`,opacity:0}],
+  {duration:240*pace,easing:'cubic-bezier(.4,0,.5,1)',fill:'forwards'}).finished.catch(()=>{}).then(()=>{copy.remove();if(flyers.get(k)===copy)flyers.delete(k)})
+ slot.animate([{transform:'none'},{transform:'scale(1.07)',offset:.35},{transform:'none'}],{duration:260*pace,delay:170*pace,easing:'ease-out'})
+}
+/** The card rises back out of its slot into the row. */
+export function fromTray(card:HTMLElement|null|undefined,k:number){
+ const pace=animationPace(),from=slotOf(k)?.getBoundingClientRect()
+ if(!pace||!from||!card?.offsetParent)return
+ const to=card.getBoundingClientRect()
+ if(card.matches('.playing'))card.parentElement!.querySelector('.halo')?.animate([{opacity:0},{opacity:0,offset:.75},{opacity:1}],{duration:240*pace})
+ card.animate([{transform:`translate(${from.left+from.width/2-to.left-to.width/2}px,${from.top+from.height/2-to.top-to.height/2}px) scale(${from.width/to.width*.7},${from.height/to.height})`,opacity:.2},{opacity:1,offset:.4},{transform:'none',opacity:1}],
+  {duration:240*pace,easing:out})
+}
+
+/** On phones a played card travels as the small tile the report prints. */
 function reportTile(pick:HTMLElement,layer:HTMLElement){
  const tile=document.createElement('div'),frame=document.createElement('div'),face=pick.querySelector('.pcard')!.cloneNode(true) as HTMLElement
  tile.className='reportCard'
@@ -173,7 +204,7 @@ export function launch(root:HTMLElement|null):Promise<void>{
  layer.className='cdesk flight'
  layer.popover='manual'
  layer.setAttribute('aria-hidden','true')
- const phone=!wide(),tabs=root.querySelectorAll<HTMLElement>('.tabs button')
+ const phone=!wide(),tray=document.querySelectorAll<HTMLElement>('.tray [data-slot]')
  const clones=picks.map((p,i)=>{
   if(phone)return reportTile(p,layer)
   const clone=p.cloneNode(true) as HTMLElement
@@ -191,16 +222,16 @@ export function launch(root:HTMLElement|null):Promise<void>{
  const falls=[...root.querySelectorAll<HTMLElement>('.handSlot:not(.playing),.rowLimit')].map(el=>
   el.animate([{},{opacity:0,transform:'translateY(16px) scale(.97)'}],{duration:190*pace,easing:'ease-in',fill:'forwards'}))
  if(phone){
-  // Only one row shows at a time. Its card leaves from its slot and the others leave from their tabs.
+  // All three picks wait in the tray, so they leave from there.
   const size=Math.min(150,(innerWidth-44)/3)
   clones.forEach(c=>{c.style.width=size+'px'})
   const heights=clones.map(c=>c.offsetHeight)
   clones.forEach((c,i)=>{
    const left=innerWidth/2+(i-1)*(size+8)-size/2,top=innerHeight*.42-heights[i]/2
    Object.assign(c.style,{left:left+'px',top:top+'px',height:heights[i]+'px'})
-   const shown=boxes[i].width>0,from=shown?boxes[i]:tabs[i+1]?.getBoundingClientRect()
-   const x=from?from.left+(shown?59:from.width/2)-left-size/2:0,y=from?from.top+from.height/2-top-heights[i]/2:60
-   c.animate([{transform:`translate(${x}px,${y}px) scale(${shown?.95:.3})`,opacity:shown?1:0},{opacity:1,offset:.22},
+   const from=tray[i]?.getBoundingClientRect()
+   const x=from?from.left+from.width/2-left-size/2:0,y=from?from.top+from.height/2-top-heights[i]/2:60
+   c.animate([{transform:`translate(${x}px,${y}px) scale(.36)`,opacity:0},{opacity:1,offset:.22},
     {transform:`rotate(${(i-1)*2.5}deg) scale(1.03)`,opacity:1}],{duration:380*pace,delay:i*26*pace,easing:settle,fill:'both'})
   })
  }

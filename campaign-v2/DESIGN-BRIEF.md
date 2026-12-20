@@ -5,7 +5,7 @@
 
 ### Start here if taking over development
 
-> Continue in campaign-v2. Check main and codex/campaign-v2 against the checkpoint before editing. B1 and C2b are complete. The beta opens at 3/2/2 on the new desk with the top bar, collector cards and modifier icons (sections 2B to 2D). Local between-turn events are a newspaper (section 2E). The beta plays 21 daily turns with a countdown (W1). Next is the phone hand, H1 to H3, then W2, polling places. After that is B2 on the starting map. C3 finite decks follow. Test against the C2b results before changing deck strength. Phase E remains the next national story milestone. Push small verified checkpoints when authorised.
+> Continue in campaign-v2. Check main and codex/campaign-v2 against the checkpoint before editing. B1 and C2b are complete. The beta opens at 3/2/2 on the new desk with the top bar, collector cards and modifier icons (sections 2B to 2D). Local between-turn events are a newspaper (section 2E). The beta plays 21 daily turns with a countdown (W1). Phones use the plan tray (H1 to H3). Next is W2, polling places. After that is B2 on the starting map. C3 finite decks follow. Test against the C2b results before changing deck strength. Phase E remains the next national story milestone. Push small verified checkpoints when authorised.
 
 This is the consolidated brief. The roadmap tracks delivery. Earlier card and interface studies include proposals and historical observations. For implemented behaviour, check the code and tests at the revision you are working on. The balance targets and event flow below are proposals unless explicitly described as shipped.
 
@@ -83,7 +83,7 @@ Keep a sticky stamina readout beside the hand with ten base segments, a numeric 
 | Compare or reroute | Keep the original plan until Apply. Show any pin that would be released, both affected seats for split effects and the next-turn opportunity cost. Never silently consume a held card. |
 | Commit | Move the chosen trio into the dispatch. Attribute gains and losses to cards, combo, politician and rival in order, then highlight actual changed races. Let the player replay the breakdown without repeating effects. |
 
-On desktop keep all available choices beside the map. On phones use three row tabs with picked and pinned indicators, three readable horizontal card rows per active category and a fixed plan bar. Use at least 44 × 44 CSS pixel touch targets. Support Tab, Enter or Space, a labelled Pin button, Escape and visible focus. No drag, long press or hover is required.
+On desktop keep all available choices beside the map. On phones use the plan tray and three upright cards from H1. Use at least 44 × 44 CSS pixel touch targets. Support Tab, Enter or Space, a labelled Pin button, Escape and visible focus. No drag, long press or hover is required.
 
 ### C2b · Draw rule for both roles (in beta)
 
@@ -143,9 +143,9 @@ The target is 50 Venue, 50 Diary and 50 Crew cards. [The catalogue](CARD-CATALOG
 
 ![Three phone screens. Picking a Venue, seeing which Diary cards pair, and reopening the Venue row to swap](phone-hand-plan.jpg)
 
-*Mock-up, not the live game.*
+**In beta.** The picture is the original mock-up. Everything in H1 to H3 below is live. Real phones and new players are still to be tested.
 
-**What is clunky now.** Measured on a 390 × 664 screen, about an iPhone with Safari's bars showing:
+**What was clunky.** Measured on a 390 × 664 screen, about an iPhone with Safari's bars showing:
 
 - The first card starts 410 px down, so only one of three cards is fully visible. Choosing means scrolling under a fixed bar.
 - A plan takes at least five taps, because each new row needs a tap on its tab.
@@ -198,7 +198,7 @@ Movement never blocks a tap. A second tap redirects the card already moving. Fol
 
 ### W1–W2 · Three weeks to election day
 
-**W1 is in beta.** The 21 days, date plate and calendar are live. W2, the polling places, follows the phone hand. Until then early votes still cut swings by 40% in the last four days.
+**W1 is in beta.** The 21 days, date plate and calendar are live. W2, the polling places, is next. Until then early votes still cut swings by 40% in the last four days.
 
 A campaign lasts **21 turns, one for each day**, in three Sunday-to-Saturday weeks. Turn 1 is Sunday 9 April 2028 with 20 days to go. Turn 21 is election day, Saturday 29 April. Play that day, then watch the count.
 
@@ -473,7 +473,7 @@ Card types use line icons instead: a map pin for Venue, a calendar for Diary and
 ### Layout
 
 - **Desktop:** bar, Today line, then map beside hand, then plan bar. The board fits one screen without scrolling.
-- **Phone:** two-row bar, Today line, row tabs, map strip, one row of cards, and the plan bar fixed at the bottom.
+- **Phone:** two-row bar, one Today line, map strip with the Venue row, three upright cards, then the plan tray and End turn fixed at the bottom.
 - Corners are 6 to 11 px on controls and 14 to 17 px on cards and dialogs. Dialogs have a dark header.
 - Check 320, 375, 1024, 1280, 1440 and 1920 px. No sideways scroll, cut text or overlap at any of them.
 
