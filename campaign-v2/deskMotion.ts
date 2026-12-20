@@ -249,12 +249,14 @@ export function land(targets:HTMLElement[]){
  const edge=targets[0].closest('dialog')?.querySelector('footer')?.getBoundingClientRect().top
  if(edge&&boxes.some(b=>b.bottom>edge))current.layer.style.clipPath=`inset(0 0 ${Math.max(0,innerHeight-edge)}px 0)`
  const runs=current.clones.map((clone,i)=>{
-  const to=boxes[i]
+  const to=boxes[i],tilt=Number(targets[i].dataset.tilt||0)
+  // A tilted target: its box is wider than the card, so size from the card itself and turn with it.
+  const tw=tilt?targets[i].offsetWidth:to.width,th=tilt?targets[i].offsetHeight:to.height
   const start=getComputedStyle(clone).transform
   clone.getAnimations().forEach(a=>a.cancel())
   const left=parseFloat(clone.style.left),top=parseFloat(clone.style.top),w=parseFloat(clone.style.width),h=parseFloat(clone.style.height)
   // One move, at one scale, so nothing squashes. The card trims to the tile's shape on the way and hands over to it as it lands.
-  const scale=to.width/w,cut=Math.max(0,(h-to.height/scale)/2),move=`translate(${to.left+to.width/2-left-w/2}px,${to.top+to.height/2-top-h/2}px) scale(${scale})`
+  const scale=tw/w,cut=Math.max(0,(h-th/scale)/2),move=`translate(${to.left+to.width/2-left-w/2}px,${to.top+to.height/2-top-h/2}px)${tilt?` rotate(${tilt}deg)`:''} scale(${scale})`
   const timing={duration:520*pace,delay:i*50*pace,easing:settle,fill:'both'} as const
   targets[i].animate([{opacity:0},{opacity:0,offset:.55},{opacity:1}],timing)
   return clone.animate([{transform:start,clipPath:'inset(0 round 12px)',opacity:1},{opacity:1,offset:.6},

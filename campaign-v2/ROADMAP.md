@@ -199,6 +199,7 @@ Plan, wireframe and results are in [design brief sections 2B and 2C](DESIGN-BRIE
 | Full map screen | Map edge to edge, cards fanned over it, fixed card zones, hexagon stamina, named pins and routes, for both campaigns | Live |
 | News ticker | Moving headlines under the top bar, a tap for the full briefing, and gold alerts | Live |
 | Decisions and tags | New Decisions panel, an icon button with animated counts, and tags on what needs you | Live |
+| Dispatch card table | Dispatch redesigned as a card table: fanned cards, a Won/Lost bar with a Net block, plain sentence, legend and tip, result in the footer | Live |
 | Between-turn newspaper | Local events are a front page with three stories, full effects and distinct buttons. Results are the late edition. | In beta |
 
 Fixed along the way: End turn ignoring quick taps at Instant speed, map moves lost during a zoom, and a Coalition portrait with three people in it. The standard game's layout is unchanged.

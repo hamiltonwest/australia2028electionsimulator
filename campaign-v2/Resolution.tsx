@@ -27,6 +27,8 @@ import {trial} from './beta'
 import {PlayCard} from './PlayCard'
 import {tagName} from './cardRules'
 import {land,leave} from './deskMotion'
+import {ledger,type Part} from './ledger'
+import './dispatchTable.css'
 
 function Meter({from,to,factor,startMs,durationMs}:{from:number,to:number,factor:number,startMs:number,durationMs:number}){
  const [value,set]=useState(from)
@@ -154,7 +156,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
  const national=useMemo(()=>nationalReport(before,result,headline),[before,result,headline])
  const milestones=useMemo(()=>detectMilestones(entry,before,result,headline),[entry,before,result,headline])
  const timeline=useMemo(()=>buildScoringTimeline(entry,nominee,leader,column.flipped||milestones.length>0),[entry,nominee,leader,column.flipped,milestones.length])
- const factor=rate*(timeline.significant?1980:1600)/timeline.totalMs
+ const factor=rate*(trial?(timeline.significant?2900:2400):(timeline.significant?1980:1600))/timeline.totalMs
  const [position,setPosition]=useState({run,index:0})
  const stepIdx=position.run===run?position.index:0
 
@@ -232,6 +234,100 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
  const natArrow=national.tppDelta>0?'▲':national.tppDelta<0?'▼':'—'
  const visibleFlips=national.flips.slice(0,6)
  const extraFlips=national.flips.slice(6)
+
+ const book=useMemo(()=>ledger(entry,nominee,leader),[entry,nominee,leader])
+ if(trial){
+  const scale=Math.max(book.gained,book.given,1)
+  const open=(key:string)=>stateOf(key)!=='pending'
+  const width=(n:number,on:boolean)=>({'--w':(on?Math.abs(n)/scale*100:0)+'%'}) as CSSProperties
+  const seg=(p:Part)=><span key={p.key} className="seg" data-tone={p.tone} data-state={stateOf(p.key)} style={width(p.value,open(p.key))} title={p.label+' '+signed(p.value)}>
+   <b>{signed(p.value)}</b>{!p.tone.startsWith('card')&&<small>{p.short}</small>}</span>
+  const gap=<span className="gap" data-on={pollStarted||undefined} style={width(book.net,pollStarted)}><b>Net {signed(book.net)}</b></span>
+  const row=(p:Part)=><li key={p.key} data-tone={p.tone} data-state={stateOf(p.key)}><i aria-hidden="true"/><span>{p.label}</span><b>{signed(p.value)}</b></li>
+  const ribbon=verdict.tier==='gold'||verdict.tier==='green'||verdict.tier==='lightgreen'?'up':verdict.tier==='neutral'?'flat':'down'
+  return <dialog ref={ref} className={`resolution table tier-${verdict.tier}`+(factor?' scoring':'')} style={{'--pace':factor} as CSSProperties}
+  onClick={e=>{if(!(e.target as HTMLElement).closest('button,select,label,summary,details'))skip(true)}}
+  onKeyDown={e=>{if(e.code==='Space'&&factor&&!(e.target instanceof HTMLElement&&e.target.closest('summary'))&&!(e.target instanceof HTMLSelectElement)&&!(e.target as HTMLElement).classList.contains('soundToggle')){e.preventDefault();skip(true)}}}
+  aria-labelledby="reportTitle" onCancel={e=>{e.preventDefault();finish()}}>
+  <div className="felt reportBody" tabIndex={0} aria-label="Campaign details">
+   <div className="mast">
+    <span className="verdictRibbon" data-tone={ribbon}>{verdict.label}</span>
+    <small className="kicker">Campaign dispatch{archived?' · Archive':''} · {fullDate(entry.date)} · {daily?countdown(turn):'Turn '+turn}</small>
+   </div>
+   <h2 id="reportTitle">{story.headline}</h2>
+   <p className="subhead">{story.subhead}</p>
+   {verdict.tier==='darkred'&&<div className="disasterAlert" role="note">Special bulletin · Heavy losses across the electorate after a costly misstep.</div>}
+
+   <div key={run} className={'reportCards fan'+(a.pair.name?' hasCombo':'')}>{cards.map((c,k)=>{
+    const cardState=stateOf('card-'+k)
+    const inCombo=slots[k]&&comboState!=='pending'
+    return <div key={c.id} className={`reportCard cardStep state-${cardState}`+(inCombo?' in-combo':'')+(slots[k]&&comboState==='firing'?' combo-firing':'')}>
+     <span className="reachChip" data-tone={'card'+k}>{signed(c.reach)}</span>
+     <div className="frame" data-row={k} data-tier="common" data-tilt={[-3,0,3][k]}>
+      <PlayCard row={k} id={c.id} name={c.name.replace(/ \(.*\)$/,'')} cost={c.cost} reach={c.reach} tag={tagName(c)} rules={[]} site=" "/><span className="sheen"/><span className="glare"/>
+     </div>
+    </div>
+   })}
+    {a.pair.name&&<span className="comboTag" data-state={comboState}>★ {a.pair.name} combo {a.convert?'· +10 Support':'+'+a.pair.boost}</span>}
+   </div>
+
+   <section className="tally" aria-labelledby="tallyTitle">
+    <header>
+     <h3 id="tallyTitle">How today added up</h3>
+     <b className={`runningReach ${shownReach>0?'pos':shownReach<0?'neg':''}`}><ModIcon of="reach"/>{currentStep?'Reach so far':'Net reach'} {signed(shownReach)}</b>
+    </header>
+    <p className="sentence" data-on={pollStarted||undefined}>{book.sentence}</p>
+    <div className="lanes" aria-hidden="true">
+     <span className="laneName">Won</span><div className="track">{book.won.map(seg)}{book.net<0&&gap}</div><b className="laneTotal up">+{book.gained}</b>
+     <span className="laneName">Lost</span><div className="track">{book.lost.map(seg)}{book.net>0&&gap}</div><b className="laneTotal down">{signed(-book.given)}</b>
+    </div>
+    <div className="legend">
+     <ul aria-label="Won">{book.won.map(row)}</ul>
+     <ul aria-label="Lost">{book.lost.map(row)}</ul>
+    </div>
+    {book.hint&&<p className="hint" data-on={pollStarted||undefined}>{book.hint}</p>}
+    <div className="netRow" data-on={pollStarted||undefined}>
+     <span>Net reach <b>{signed(book.net)}</b></span>
+     <span>Labor primary in {seat} <b>{pts(total)} pts</b></span>
+    </div>
+    {book.notes.length>0&&<p className="notes">{book.notes.join(' · ')}</p>}
+   </section>
+
+   <h3 className="papersHead">Also today</h3>
+   {pollStarted&&<Summary last={turn===DAYS} report={entry.effects} animate={!!factor}/>}
+   {showcases.length>0&&<div className="abilityStage cmp" aria-label="Triggered politician cards">
+    {showcases.map(card=><TradingCardActivation key={card.key} card={card} state={stateOf(card.key)}/>)}
+   </div>}
+   {milestones.length>0&&<div className={`milestoneList state-${consequenceState}`} aria-label="Campaign milestones">
+    {milestones.map(m=><div key={m.id} className={`milestoneCard tone-${m.tone}`} data-milestone={m.id}>
+     <div className="milestoneHead"><span className="milestoneIcon" aria-hidden="true">{m.tone==='bad'?'⚑':'★'}</span><small>{m.badge}</small></div>
+     <b>{m.title}</b><p>{m.detail}</p>
+    </div>)}
+   </div>}
+   {leader&&<SwingMap before={before} after={result} flips={national.flips} party="ALP" focus={seat} revealed={pollStarted}/>}
+   {leader&&<details className="nationalReport">
+    <summary>National report · {national.flips.length} {national.flips.length===1?'seat changes':'seats change'} hands</summary>
+    {national.headline&&<><div className="nationalHead"><small>{national.headline.title} · Labor {pts(national.headline.points)} nationally</small></div>
+    <FederalStops report={national.headline} home={seat}/></>}
+    <div className="natTppRow"><span>Estimated Labor TPP</span><b>{national.tppFrom.toFixed(2)}% → {national.tppTo.toFixed(2)}%</b></div>
+    {visibleFlips.length>0?<div className="seatFlips"><ul>{national.flips.map(f=><FlipRow key={f.name} flip={f}/>)}</ul></div>:<div className="noFlips">No House seats changed hands this turn.</div>}
+    <div className={`govProjection proj-${national.projectionTone}`}>{national.projection}</div>
+   </details>}
+   <div className="costline">Stamina spent {a.cost}/{entry.stamina}{turn<DAYS?' · Next day '+a.next:''}{factor>0?' · Tap to skip':''}</div>
+  </div>
+  <footer>
+   <div className="result" aria-live="off">
+    <Meter from={old} to={now} factor={factor} startMs={timeline.pollAtMs} durationMs={timeline.pollDurationMs}/>
+    <div>
+     <span><em className={shift>0?'up':shift<0?'down':'flat'}>{arrow} {Math.abs(shift/100).toFixed(2)}</em> after preferences, was {old.toFixed(2)}%</span>
+     <span><b className={`seatColumn ${column.flipped?'flipped':''}`}>{deskStatus}</b> · Labor {national.labor.to} seats ({seatDelta(national.labor.delta)})<span className="wide">, {result.government?result.names[result.government]+' majority':turn===DAYS?'hung parliament':'no majority'}</span></span>
+    </div>
+   </div>
+   {controls}
+   <button className="advance" autoFocus onClick={finish}>{next} →</button>
+  </footer>
+  </dialog>
+ }
 
  return <dialog ref={ref} className={`resolution tier-${verdict.tier}`+(factor?' scoring':'')} style={{'--pace':factor} as CSSProperties}
  onClick={e=>{if(!(e.target as HTMLElement).closest('button,select,label,summary,details'))skip(true)}}

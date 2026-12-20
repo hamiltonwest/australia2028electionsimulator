@@ -626,6 +626,19 @@ Boards are on the [visual directions canvas](https://claude.ai/artifact/D7Y4iJHd
 - The next day's hand stays out of sight until the dispatch closes, then deals in.
 - Played cards keep their colour while the dispatch scores them.
 
+### The dispatch: card table
+
+Chosen from three drafts (front page, map debrief, card table). Built in `Resolution.tsx` (beta branch), `ledger.ts` and `dispatchTable.css`.
+
+- **The table.** A dark, warm felt panel. Top to bottom: verdict ribbon (gold for gains, grey for flat, orange for setbacks), date line, headline and one-line subhead, then the three played cards fanned (outer cards tilted 3°) with their reach in a chip above each, and the combo as a gold-ringed tag under the fan. The flight lands on the tilted cards, turning with them.
+- **How today added up.** One plain sentence first (“Your stops won 36 reach, but leaving the rival unopposed cost 43.”). Then two bars on one scale: **Won** and **Lost**, each with its total at the end. The shorter bar is topped up with a hatched block marked **Net**, so the difference is the thing you see. Card pieces use the card-type pastels, matching the chips over the cards; the combo is gold; the rival is the strong orange; other losses are light orange. Pieces name themselves only when there is room; the legend under the bars always names every piece with its number.
+- **One tip.** When the biggest loss is the rival left unopposed, a single line says how to cut it.
+- **Net row.** Net reach and what it did to Labor's primary, then small notes (risk check passed, built-up rival pressure, early voting).
+- **Result in the footer.** The new two-party figure, its change, the seat line and the House count sit in the footer beside Next, so the answer is always on screen without scrolling.
+- **Also today.** Candidate and leader cards, milestones, the swing map and the national report follow as cream papers on the table: one stock, one radius, a thin gold or orange edge only for good or bad milestones.
+- **Motion.** Pieces grow into the bars as each step scores, legend rows brighten as they count, and the sentence, tip, Net block and net row arrive with the poll. Scoring runs a little slower than the standard game (about 2.4 s) so each piece can be read. All of it follows the motion setting.
+- **Phone.** Full screen, cards three across, legend in one column, footer shows the result over Replay and Next.
+
 ### Decisions and tags
 
 Chosen from three drafts: the panel from A, and the tags from C.
@@ -693,7 +706,7 @@ Proposed sequence — resolve cards, show dispatch, answer the national question
 | Draw capacity and recovery thresholds | `attributes.ts` |
 | Hand, holds, hearing swaps, local runs and comparisons | `hand.ts`, `cardRun.ts`, `compare.ts`, `Table.tsx` |
 | National rules, AI, geography and results | `leadership.ts`, `tour.ts`, `federalAI.ts`, `national.ts`, `house.ts`, `TourHand.tsx` |
-| Beta desk | `DeskBar.tsx` (top bar, panels, gallery), `News.tsx` (ticker, alerts and briefing), `Decisions.tsx` with `decisionBoard.css` (Decisions button, counts and panel), `DeskHand.tsx` (hand, stamina, plan bar), `field.css` (the campaign screen), `PlayCard.tsx` (hand card, report card and full card), `CardReader.tsx`, `cardRules.ts`, `Mod.tsx` (icons), `cardArt.ts`, `Outcome.tsx`, `deskMotion.ts`, `Ticker.tsx`, `desk.css`. Every rule in `desk.css` is limited to `.cdesk`, so it cannot reach the standard game. |
+| Beta desk | `DeskBar.tsx` (top bar, panels, gallery), `News.tsx` (ticker, alerts and briefing), `Decisions.tsx` with `decisionBoard.css`, `ledger.ts` and `dispatchTable.css` for the dispatch (Decisions button, counts and panel), `DeskHand.tsx` (hand, stamina, plan bar), `field.css` (the campaign screen), `PlayCard.tsx` (hand card, report card and full card), `CardReader.tsx`, `cardRules.ts`, `Mod.tsx` (icons), `cardArt.ts`, `Outcome.tsx`, `deskMotion.ts`, `Ticker.tsx`, `desk.css`. Every rule in `desk.css` is limited to `.cdesk`, so it cannot reach the standard game. |
 | Percentages, costs, dilemmas and promises | `attributes.ts`, `campaignEffects.ts`, `politicalPower.ts`, `localDecisions.ts`, `nationalDecisions.ts`, `dilemmas.ts` |
 | Existing local events and question material | `events.ts`, `questions.json`, `catalogue.mjs`. Check the original campaign assets for full coverage. |
 
