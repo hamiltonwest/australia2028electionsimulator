@@ -127,10 +127,11 @@ All four examples can keep the same hearing. The illustrative upgrades replace t
 
 ### N1–N4 · 150 cards, every one different
 
-The target is 50 Venue, 50 Diary and 50 Crew cards. [The catalogue](CARD-CATALOGUE.md) has the full draft, including new effects for 19 of the 39 live cards. [The roadmap](ROADMAP.md#new-cards--planned) sets the order.
+The target is 50 Venue, 50 Diary and 50 Crew cards. [The catalogue](CARD-CATALOGUE.md) has the full draft, including new effects for 19 of today’s cards. [The roadmap](ROADMAP.md#new-cards--planned) sets the order.
 
 - **No twins.** No two cards share an effect, and no two differ only in their numbers. `card-plan.mjs` fails if they do.
-- **Always a polling booth.** Every turn offers four stops: the rival’s stop, a Polling booth and two others. Going from three stops to four keeps two open choices. Redraws and pins never remove the booth.
+- **Always a polling booth.** Every turn offers three stops and one is a Polling booth. Redraws and pins never remove it.
+- **The rival is at one of the three.** It can be any stop, including the Polling booth. The stop keeps its own card, cost and reach, and gains the rival marker, pressure relief and risk. This replaces the separate Rival stop card.
 - **One idea per card.** A player should be able to say what makes a card special in one short sentence.
 - **Same language.** Cards use the trigger, signed number and unit from section 2D. New triggers need adding to `cardRules.ts` and its tests.
 - **A deck, not the whole pool.** A campaign uses about 20 cards per type, so cards come around again and two campaigns feel different.

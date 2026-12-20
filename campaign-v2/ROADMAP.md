@@ -12,7 +12,7 @@
 
 **Next balance step · B2** — Test the opening map and matched routes against [B1](BALANCE-B1.md) and C2b. Include the harder local seats found in C2b.
 
-**New cards · N1–N4 (planned)** — Grow from 39 to [150 cards, 50 in each type](CARD-CATALOGUE.md), with no two sharing an effect. N1 starts straight after B2.
+**New cards · N1–N4 (planned)** — Grow to [150 cards, 50 in each type](CARD-CATALOGUE.md), with no two sharing an effect. N1 starts straight after B2.
 
 **Next national story milestone · Phase E, stages 4.2–4.3** — Bring back the illustrated national questions and turn-four debate. Phases A through D are available via `?effects=1` in the campaign build.
 
@@ -107,20 +107,20 @@ Use Hearthstone’s clear costs, Balatro’s visible scoring and deck inspection
 
 ### New cards · Planned
 
-The [card catalogue](CARD-CATALOGUE.md) lists all 150 planned cards with cost, reach, rarity and effect. 39 are in the game today.
+The [card catalogue](CARD-CATALOGUE.md) lists all 150 planned cards with cost, reach, rarity and effect. 38 are in the game today. The rival’s stop becomes a marker.
 
 **Working order** — B2, N1, C3, N2, N3, N4, then C4. Phase E questions can run alongside from N2 onward.
 
 | Order | Deliverable | Why here | Ready when |
 | --- | --- | --- | --- |
-| N1 · Unique effects and the polling booth | 19 live cards gain or change an effect, with the same cost and reach. The Polling booth card arrives, and every Venue row becomes four stops: rival, Polling booth and two others. | It improves every hand now and needs no deck. It follows B2 so there is a fair baseline to compare against. | Every live card has its own effect. Tests find a Polling booth in every Venue row, including after a redraw or a pin. Four stops fit on a phone. Seat and win changes against B2 are recorded. |
-| C3 · Decks | Draw, hand, pinned and discard piles. Each campaign uses about 20 cards per type from the pool of 50. The rival’s stop and Polling booth sit outside the deck. | A pool of 50 only matters once cards run out and return. Some new cards also change draws. | See C3 above. |
-| N2 · 36 new cards | Cards built from effects the game already has, such as Support, Unity, Power, risk and tomorrow’s stamina | Lowest risk | Printed rules match the game in tests. No card is picked on over 80% of affordable offers. |
+| N1 · Unique effects and the polling booth | 19 live cards gain or change an effect, with the same cost and reach. The Polling booth card arrives. Every Venue row keeps three stops: one is always a Polling booth, and the rival is at one of the three. The separate Rival stop card retires. | It improves every hand now and needs no deck. It follows B2 so there is a fair baseline to compare against. | Every live card has its own effect. Tests find one Polling booth and one rival in every Venue row, including after a redraw or a pin. Seat and win changes against B2 are recorded. |
+| C3 · Decks | Draw, hand, pinned and discard piles. Each campaign uses about 20 cards per type from the pool of 50. The Polling booth sits outside the deck. | A pool of 50 only matters once cards run out and return. Some new cards also change draws. | See C3 above. |
+| N2 · 37 new cards | Cards built from effects the game already has, such as Support, Unity, Power, risk and tomorrow’s stamina | Lowest risk | Printed rules match the game in tests. No card is picked on over 80% of affordable offers. |
 | N3 · 38 new cards | Cards that look at your record, your position or your whole plan | Needs the play history that decks keep | The same checks, plus reload and Undo |
 | N4 · 36 new cards | Draw, pin, swap and second-stop cards, and the Legendaries | These bend the rules, so they come last | The same checks in both roles, with the AI rival using them too |
 | C4 · Rarity | Rarity goes live | It needs enough different cards to be worth finding | See C4 above. |
 
-Each new card also needs a cropped, credited photo and a flavour line. That is 111 photos, checked for licence.
+Each new card also needs a cropped, credited photo and a flavour line. That is 112 photos, checked for licence.
 
 ### Top bar · In beta
 

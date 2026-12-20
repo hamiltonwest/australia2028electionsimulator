@@ -1,13 +1,14 @@
 # Campaign ’28 | Planned card catalogue
 
-**150 cards, 50 in each type, no two with the same effect.** This is a plan. The game has the 39 cards in bold today, and some of them gain a new effect here. Costs, reach and effects are starting points for testing.
+**150 cards, 50 in each type, no two with the same effect.** This is a plan. The 38 cards in bold are in the game today, and some of them gain a new effect here. Costs, reach and effects are starting points for testing.
 
 Generated from `card-plan.txt` by `card-plan.mjs`. Edit the text file, then run the script. It fails if two cards share a name or an effect, or differ only in their numbers.
 
 ## How to read it
 
 - **Support** is Public Confidence in national campaigns. Risk figures are for local campaigns. National figures are smaller.
-- **Polling booth is in every Venue row.** Each turn offers four stops: the rival’s stop, a Polling booth and two others. A Polling booth always uses a real booth name.
+- **Polling booth is in every Venue row.** Each turn offers three stops and one is always a Polling booth, with a real booth name.
+- **The rival is at one of the three stops.** It can be any of them, including the Polling booth. That stop keeps its own cost, reach and effect, clears rival pressure and adds 29 points of risk. The rival is a marker, so today’s Rival stop card retires.
 - Rival pressure exists only in local campaigns. Cards that use it change national pitch instead.
 - Every card also keeps the general rule that matching tags score a pair. That bonus belongs to the plan, so it is not repeated on each card.
 - Rarity per type is 30 Common, 12 Uncommon, 6 Rare and 2 Legendary. It reflects how unusual a card is. Rare cards do not replace weaker copies.
@@ -16,55 +17,55 @@ Generated from `card-plan.txt` by `card-plan.mjs`. Edit the text file, then run 
 
 | # | Card | Tag | Stamina | Reach | Rarity | Effect |
 | ---: | --- | --- | ---: | ---: | --- | --- |
-| 1 | **Rival stop** | Rival | 4 | 18 | Common | At this stop, clears rival pressure. Risk +29 points. |
-| 2 | **Shopping strip** | Local | 1 | 4 | Common | With a Crew card costing 1 or less, +5 reach. |
-| 3 | **Friendly crowd** | Local | 2 | 8 | Common | With a Rest Crew card, +6 reach. |
-| 4 | **Marginal area** | Local | 3 | 13 | Common | If the seat is within 1 point, +6 reach. |
-| 5 | **Hostile turf** | Contest | 5 | 22 | Uncommon | Risk +29 points. If it works, tomorrow +10 reach. |
-| 6 | **Headquarters** | Rest | 0 | 0 | Common | Tomorrow +2 stamina. |
-| 7 | **Local studio** | Media | 2 | 7 | Common | With a Media Diary card, risk −10 points. |
-| 8 | **Station** | Local | 2 | 8 | Common | Pairs with Station greetings, +9 reach, −1 stamina. |
-| 9 | **Town hall** | Local | 3 | 12 | Common | Pairs with Community forum or Listening session, +9 reach, −1 stamina. |
-| 10 | **TV studio** | Media | 4 | 16 | Uncommon | Pairs with Late debate, +11 reach, −1 stamina. |
-| 11 | **Road trip** | Local | 3 | 16 | Common | Tomorrow −1 stamina. If tomorrow’s Venue is a different type, +6 reach. |
-| 12 | **Office** | Local | 1 | 2 | Common | Tomorrow +1 stamina. Pairs with Reply to residents, +10 reach, −1 stamina. |
-| 13 | Regional show | Local | 4 | 24 | Uncommon | Can be visited once only. Tomorrow −3 stamina. |
-| 14 | Front bar | Local | 2 | 5 | Common | +5 Unity, or +10 if Unity is 33% or less. |
-| 15 | School fete | Local | 2 | 7 | Common | +5 Support. |
-| 16 | Footy ground | Local | 4 | 17 | Common | If your last visit worked, +8 reach. |
-| 17 | Surf club | Local | 2 | 7 | Common | With 3 or more stamina left over, +6 reach. |
-| 18 | Growers’ market | Local | 1 | 3 | Common | With a Local Diary card, +5 reach. |
-| 19 | University campus | Local | 3 | 13 | Common | With a Media Crew card, +7 reach. |
-| 20 | Hospital forecourt | Local | 3 | 11 | Uncommon | Counts as keeping a hearing, whatever the Diary card. |
-| 21 | Retirement village | Local | 2 | 7 | Common | If Support is 33% or less, +9 reach. |
-| 22 | Factory floor | Local | 3 | 13 | Common | With a Crew card costing 4 or more, −1 stamina. |
-| 23 | Mine site | Contest | 4 | 21 | Common | Always −5 Support. |
-| 24 | Wharf gates | Local | 3 | 14 | Common | +5 Unity and −5 Support. |
-| 25 | Fire station | Local | 2 | 6 | Common | If it backfires, the vote loss is halved. |
-| 26 | Community garden | Local | 1 | 2 | Common | +2 reach for each Local Venue visited so far, up to +10. |
-| 27 | Library | Local | 1 | 3 | Uncommon | Swap one unplayed Diary card now, free. |
-| 28 | Indoor sports centre | Local | 2 | 8 | Common | +4 reach for each card carried over from yesterday. |
-| 29 | Childcare centre | Local | 2 | 7 | Rare | A Local issue today counts twice. |
-| 30 | Press club | Media | 3 | 13 | Rare | A Media issue today counts twice. |
-| 31 | Airport | Media | 3 | 12 | Uncommon | Tomorrow, choose from five Venues. |
-| 32 | Caravan park | Local | 1 | 5 | Common | Cancels the repeat penalty on your Diary card. |
-| 33 | New housing estate | Local | 3 | 12 | Uncommon | If you are behind in the seat, +7 reach. |
-| 34 | Main street parade | Local | 5 | 25 | Uncommon | Releases all pins. |
-| 35 | Memorial hall | Local | 2 | 6 | Rare | Halves rival pressure. |
-| 36 | Rooftop fundraiser | Media | 3 | 8 | Uncommon | +10 Power and −5 Support. |
-| 37 | Bowls club | Local | 2 | 7 | Common | If Unity is 67% or more, +7 reach. |
-| 38 | Community centre | Local | 2 | 7 | Common | If Support is 67% or more, +7 reach. |
-| 39 | Outside broadcast van | Media | 2 | 9 | Uncommon | Half the time +10 reach, otherwise −5 reach. |
-| 40 | Courthouse steps | Contest | 4 | 18 | Legendary | The rival cannot visit this place for three turns. |
-| 41 | Bus interchange | Local | 1 | 4 | Uncommon | After a Rest Diary card yesterday, costs 0 stamina. |
-| 42 | Ferry terminal | Local | 2 | 8 | Uncommon | Before the turn ends, move to any other stop for free. |
-| 43 | Trade school | Local | 2 | 8 | Common | With a Local Crew card, get 1 stamina back now. |
-| 44 | Bingo night | Local | 1 | 3 | Common | +1 reach for every two turns played. |
-| 45 | Garage sale | Local | 0 | 2 | Common | With a Diary card costing 2 or less, +6 Power. |
-| 46 | Food truck park | Local | 2 | 8 | Rare | With three different tags in play, +8 reach. |
-| 47 | Wind farm | Media | 3 | 13 | Rare | If your Diary card matches today’s issue, +10 Power. |
-| 48 | Storm clean-up | Local | 3 | 9 | Rare | With no Media cards in play, +10 Support. |
-| 49 | Polling booth | Local | 2 | 9 | Common | Ignores the early voting cut. |
+| 1 | **Shopping strip** | Local | 1 | 4 | Common | With a Crew card costing 1 or less, +5 reach. |
+| 2 | **Friendly crowd** | Local | 2 | 8 | Common | With a Rest Crew card, +6 reach. |
+| 3 | **Marginal area** | Local | 3 | 13 | Common | If the seat is within 1 point, +6 reach. |
+| 4 | **Hostile turf** | Contest | 5 | 22 | Uncommon | Risk +29 points. If it works, tomorrow +10 reach. |
+| 5 | **Headquarters** | Rest | 0 | 0 | Common | Tomorrow +2 stamina. |
+| 6 | **Local studio** | Media | 2 | 7 | Common | With a Media Diary card, risk −10 points. |
+| 7 | **Station** | Local | 2 | 8 | Common | Pairs with Station greetings, +9 reach, −1 stamina. |
+| 8 | **Town hall** | Local | 3 | 12 | Common | Pairs with Community forum or Listening session, +9 reach, −1 stamina. |
+| 9 | **TV studio** | Media | 4 | 16 | Uncommon | Pairs with Late debate, +11 reach, −1 stamina. |
+| 10 | **Road trip** | Local | 3 | 16 | Common | Tomorrow −1 stamina. If tomorrow’s Venue is a different type, +6 reach. |
+| 11 | **Office** | Local | 1 | 2 | Common | Tomorrow +1 stamina. Pairs with Reply to residents, +10 reach, −1 stamina. |
+| 12 | Regional show | Local | 4 | 24 | Uncommon | Can be visited once only. Tomorrow −3 stamina. |
+| 13 | Front bar | Local | 2 | 5 | Common | +5 Unity, or +10 if Unity is 33% or less. |
+| 14 | School fete | Local | 2 | 7 | Common | +5 Support. |
+| 15 | Footy ground | Local | 4 | 17 | Common | If your last visit worked, +8 reach. |
+| 16 | Surf club | Local | 2 | 7 | Common | With 3 or more stamina left over, +6 reach. |
+| 17 | Growers’ market | Local | 1 | 3 | Common | With a Local Diary card, +5 reach. |
+| 18 | University campus | Local | 3 | 13 | Common | With a Media Crew card, +7 reach. |
+| 19 | Hospital forecourt | Local | 3 | 11 | Uncommon | Counts as keeping a hearing, whatever the Diary card. |
+| 20 | Retirement village | Local | 2 | 7 | Common | If Support is 33% or less, +9 reach. |
+| 21 | Factory floor | Local | 3 | 13 | Common | With a Crew card costing 4 or more, −1 stamina. |
+| 22 | Mine site | Contest | 4 | 21 | Common | Always −5 Support. |
+| 23 | Wharf gates | Local | 3 | 14 | Common | +5 Unity and −5 Support. |
+| 24 | Fire station | Local | 2 | 6 | Common | If it backfires, the vote loss is halved. |
+| 25 | Community garden | Local | 1 | 2 | Common | +2 reach for each Local Venue visited so far, up to +10. |
+| 26 | Library | Local | 1 | 3 | Uncommon | Swap one unplayed Diary card now, free. |
+| 27 | Indoor sports centre | Local | 2 | 8 | Common | +4 reach for each card carried over from yesterday. |
+| 28 | Childcare centre | Local | 2 | 7 | Rare | A Local issue today counts twice. |
+| 29 | Press club | Media | 3 | 13 | Rare | A Media issue today counts twice. |
+| 30 | Airport | Media | 3 | 12 | Uncommon | Tomorrow, choose from four Venues. |
+| 31 | Caravan park | Local | 1 | 5 | Common | Cancels the repeat penalty on your Diary card. |
+| 32 | New housing estate | Local | 3 | 12 | Uncommon | If you are behind in the seat, +7 reach. |
+| 33 | Main street parade | Local | 5 | 25 | Uncommon | Releases all pins. |
+| 34 | Memorial hall | Local | 2 | 6 | Rare | Halves rival pressure. |
+| 35 | Rooftop fundraiser | Media | 3 | 8 | Uncommon | +10 Power and −5 Support. |
+| 36 | Bowls club | Local | 2 | 7 | Common | If Unity is 67% or more, +7 reach. |
+| 37 | Community centre | Local | 2 | 7 | Common | If Support is 67% or more, +7 reach. |
+| 38 | Outside broadcast van | Media | 2 | 9 | Uncommon | Half the time +10 reach, otherwise −5 reach. |
+| 39 | Courthouse steps | Contest | 4 | 18 | Legendary | The rival cannot visit this place for three turns. |
+| 40 | Bus interchange | Local | 1 | 4 | Uncommon | After a Rest Diary card yesterday, costs 0 stamina. |
+| 41 | Ferry terminal | Local | 2 | 8 | Uncommon | Before the turn ends, move to any other stop for free. |
+| 42 | Trade school | Local | 2 | 8 | Common | With a Local Crew card, get 1 stamina back now. |
+| 43 | Bingo night | Local | 1 | 3 | Common | +1 reach for every two turns played. |
+| 44 | Garage sale | Local | 0 | 2 | Common | With a Diary card costing 2 or less, +6 Power. |
+| 45 | Food truck park | Local | 2 | 8 | Rare | With three different tags in play, +8 reach. |
+| 46 | Wind farm | Media | 3 | 13 | Rare | If your Diary card matches today’s issue, +10 Power. |
+| 47 | Storm clean-up | Local | 3 | 9 | Rare | With no Media cards in play, +10 Support. |
+| 48 | Polling booth | Local | 2 | 9 | Common | Ignores the early voting cut. |
+| 49 | Riverside park | Local | 2 | 8 | Common | After a backfire yesterday, +8 reach. |
 | 50 | Rival heartland | Contest | 6 | 30 | Legendary | Risk +40 points. If it works, the rival loses a turn’s tactic. |
 
 ## Diary
@@ -127,7 +128,7 @@ Generated from `card-plan.txt` by `card-plan.mjs`. Edit the text file, then run 
 | # | Card | Tag | Stamina | Reach | Rarity | Effect |
 | ---: | --- | --- | ---: | ---: | --- | --- |
 | 1 | **Letterbox run** | Local | 1 | 5 | Common | +3 reach for each Letterbox run already played, up to +9. |
-| 2 | **Volunteers** | Local | 2 | 10 | Common | With Rival stop and Community forum, +12 reach. |
+| 2 | **Volunteers** | Local | 2 | 10 | Common | At the rival’s stop with Community forum, +12 reach. |
 | 3 | **Media advisers** | Media | 3 | 9 | Common | Risk −15 points. |
 | 4 | **Full mobilisation** | Local | 5 | 22 | Uncommon | Stops rival pressure growing. Always −10 Unity. Tomorrow −2 stamina. |
 | 5 | **Stand down** | Rest | 0 | 0 | Common | Tomorrow +2 stamina. With two other Rest cards, +10 Unity. |

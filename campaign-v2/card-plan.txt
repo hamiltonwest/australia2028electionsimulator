@@ -1,6 +1,5 @@
-# id | name | tag | cost | reach | rarity | effect     (first 12/14/13 are the cards in the game now)
+# id | name | tag | cost | reach | rarity | effect     (first 11/14/13 are in the game now; the rival is a marker, not a card)
 [Venue]
-rival|Rival stop|Rival|4|18|C|At this stop, clears rival pressure. Risk +29 points.
 market|Shopping strip|Local|1|4|C|With a Crew card costing 1 or less, +5 reach.
 home|Friendly crowd|Local|2|8|C|With a Rest Crew card, +6 reach.
 swing|Marginal area|Local|3|13|C|If the seat is within 1 point, +6 reach.
@@ -30,7 +29,7 @@ library|Library|Local|1|3|U|Swap one unplayed Diary card now, free.
 gym|Indoor sports centre|Local|2|8|C|+4 reach for each card carried over from yesterday.
 childcare|Childcare centre|Local|2|7|R|A Local issue today counts twice.
 pressclub|Press club|Media|3|13|R|A Media issue today counts twice.
-airport|Airport|Media|3|12|U|Tomorrow, choose from five Venues.
+airport|Airport|Media|3|12|U|Tomorrow, choose from four Venues.
 caravan|Caravan park|Local|1|5|C|Cancels the repeat penalty on your Diary card.
 estate|New housing estate|Local|3|12|U|If you are behind in the seat, +7 reach.
 parade|Main street parade|Local|5|25|U|Releases all pins.
@@ -49,6 +48,7 @@ trucks|Food truck park|Local|2|8|R|With three different tags in play, +8 reach.
 wind|Wind farm|Media|3|13|R|If your Diary card matches today’s issue, +10 Power.
 cleanup|Storm clean-up|Local|3|9|R|With no Media cards in play, +10 Support.
 polling|Polling booth|Local|2|9|C|Ignores the early voting cut.
+riverside|Riverside park|Local|2|8|C|After a backfire yesterday, +8 reach.
 heartland|Rival heartland|Contest|6|30|L|Risk +40 points. If it works, the rival loses a turn’s tactic.
 [Diary]
 forum|Community forum|Local|4|18|C|Keeps a hearing, +10 Support, or promise one.
@@ -103,7 +103,7 @@ earlyvote|Early voting push|Local|4|15|L|In the last four turns, +12 reach.
 finalpitch|Final pitch|Media|6|24|L|In the last two turns, pair bonuses double.
 [Crew]
 leaflet|Letterbox run|Local|1|5|C|+3 reach for each Letterbox run already played, up to +9.
-volunteers|Volunteers|Local|2|10|C|With Rival stop and Community forum, +12 reach.
+volunteers|Volunteers|Local|2|10|C|At the rival’s stop with Community forum, +12 reach.
 media|Media advisers|Media|3|9|C|Risk −15 points.
 blitz|Full mobilisation|Local|5|22|U|Stops rival pressure growing. Always −10 Unity. Tomorrow −2 stamina.
 off|Stand down|Rest|0|0|C|Tomorrow +2 stamina. With two other Rest cards, +10 Unity.

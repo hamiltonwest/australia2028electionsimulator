@@ -11,7 +11,7 @@ for(const line of readFileSync('card-plan.txt','utf8').split('\n')){
  if(!effect||extra.length)problems.push('Malformed: '+line)
  rows[row].push({id,name,tag,cost:+cost,reach:+reach,rarity,effect,row})
 }
-const all=Object.values(rows).flat(),live=printed.flat()
+const all=Object.values(rows).flat(),live=printed.flat().filter(c=>c.id!=='rival') // The rival becomes a marker on a stop
 for(const [k,list] of Object.entries(rows)){
  if(list.length!==50)problems.push(k+' has '+list.length)
  const n=r=>list.filter(c=>c.rarity===r).length
@@ -38,14 +38,15 @@ const R={C:'Common',U:'Uncommon',R:'Rare',L:'Legendary'},isLive=c=>live.some(x=>
 const table=list=>'| # | Card | Tag | Stamina | Reach | Rarity | Effect |\n| ---: | --- | --- | ---: | ---: | --- | --- |\n'+list.map((c,i)=>`| ${i+1} | ${isLive(c)?'**'+c.name+'**':c.name} | ${c.tag} | ${c.cost} | ${c.reach} | ${R[c.rarity]} | ${c.effect} |`).join('\n')
 writeFileSync('CARD-CATALOGUE.md',`# Campaign ’28 | Planned card catalogue
 
-**150 cards, 50 in each type, no two with the same effect.** This is a plan. The game has the 39 cards in bold today, and some of them gain a new effect here. Costs, reach and effects are starting points for testing.
+**150 cards, 50 in each type, no two with the same effect.** This is a plan. The 38 cards in bold are in the game today, and some of them gain a new effect here. Costs, reach and effects are starting points for testing.
 
 Generated from \`card-plan.txt\` by \`card-plan.mjs\`. Edit the text file, then run the script. It fails if two cards share a name or an effect, or differ only in their numbers.
 
 ## How to read it
 
 - **Support** is Public Confidence in national campaigns. Risk figures are for local campaigns. National figures are smaller.
-- **Polling booth is in every Venue row.** Each turn offers four stops: the rival’s stop, a Polling booth and two others. A Polling booth always uses a real booth name.
+- **Polling booth is in every Venue row.** Each turn offers three stops and one is always a Polling booth, with a real booth name.
+- **The rival is at one of the three stops.** It can be any of them, including the Polling booth. That stop keeps its own cost, reach and effect, clears rival pressure and adds 29 points of risk. The rival is a marker, so today’s Rival stop card retires.
 - Rival pressure exists only in local campaigns. Cards that use it change national pitch instead.
 - Every card also keeps the general rule that matching tags score a pair. That bonus belongs to the plan, so it is not repeated on each card.
 - Rarity per type is 30 Common, 12 Uncommon, 6 Rare and 2 Legendary. It reflects how unusual a card is. Rare cards do not replace weaker copies.
