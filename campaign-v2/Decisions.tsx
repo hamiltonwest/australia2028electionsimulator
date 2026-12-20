@@ -58,6 +58,16 @@ const Emblem=({id}:{id:string})=>{const l=looks[id]??'scales';return l in paths?
 const Price=({c}:{c:{cost:number,price?:string}})=><span className="price">{c.price?withIcons(c.price):c.cost?<><ModIcon of="power"/>{c.cost}</>:'Free'}</span>
 const parts=(detail:string)=>minus(detail).split(' · ').map((d,i)=><span className="effectChip" key={i}>{withIcons(d)}</span>)
 
+/** A pointy-topped hexagon about a centre, like the stamina tokens. */
+const hexPoints=(x:number,y:number,r:number)=>[0,60,120,180,240,300].map(a=>(x+r*Math.sin(a*Math.PI/180)).toFixed(2)+','+(y-r*Math.cos(a*Math.PI/180)).toFixed(2)).join(' ')
+/** A brass token, or an orange one for a question that ends today. */
+function Hex({kind}:{kind:string}){
+ const due=kind==='due',id='hex'+kind
+ return <svg viewBox="0 0 26 29" aria-hidden="true"><defs>
+  <linearGradient id={id+'Rim'} x1="0" y1="0" x2="1" y2="1">{(due?['#ffd2b0','#e0702a','#7a2e08']:['#fff1c4','#e3b956','#8a6018']).map((c,i)=><stop key={c} offset={i/2} stopColor={c}/>)}</linearGradient>
+  <linearGradient id={id+'Face'} x1="0" y1="0" x2="0" y2="1">{(due?['#f6a066','#d35d1c']:['#f2d27c','#c99a3a']).map((c,i)=><stop key={c} offset={i} stopColor={c}/>)}</linearGradient></defs>
+  <polygon points={hexPoints(13,14.500,13)} fill="#2a1f0c"/><polygon points={hexPoints(13,14.500,11.800)} fill={'url(#'+id+'Rim)'}/><polygon points={hexPoints(13,14.500,9.300)} fill={'url(#'+id+'Face)'}/></svg>
+}
 /** A count on the button. It pops in, bumps when it grows and shrinks away when it clears. */
 function Count({n,kind,label}:{n:number,kind:string,label:string}){
  const [shown,show]=useState(0),was=useRef(0),el=useRef<HTMLElement>(null),next=useRef<string>('')
@@ -80,10 +90,11 @@ function Count({n,kind,label}:{n:number,kind:string,label:string}){
   if(how==='in')badge.animate([{scale:0,opacity:0},{scale:1.3,opacity:1,offset:.6},{scale:1}],{duration:380*pace,easing:'cubic-bezier(.2,.9,.3,1.3)'})
   else{
    badge.animate([{scale:1},{scale:1.45,offset:.35},{scale:1}],{duration:340*pace,easing:'ease-out'})
-   badge.firstElementChild?.animate([{translate:'0 '+(how==='up'?'80%':'-80%'),opacity:0},{translate:'0 0',opacity:1}],{duration:260*pace,easing:'ease-out'})
+   badge.querySelector('b')?.animate([{translate:'0 '+(how==='up'?'80%':'-80%'),opacity:0},{translate:'0 0',opacity:1}],{duration:260*pace,easing:'ease-out'})
   }
  },[shown])
- return <>{shown>0&&<i ref={el} className="count" data-kind={kind}><b>{shown}</b><span className="srOnly"> {label}</span></i>}<span className="burst" data-kind={kind} aria-hidden="true"/></>
+ return <>{shown>0&&<i ref={el} className="count hex" data-kind={kind}><Hex kind={kind}/><b>{kind==='due'?'!':shown}</b><span className="srOnly"> {label}</span></i>}
+  <span className="burst" data-kind={kind} aria-hidden="true"><svg viewBox="0 0 26 29"><polygon points={hexPoints(13,14.500,12)}/></svg></span></>
 }
 
 function Board<T extends string>({choices,queued,balance,queue,targets}:Props<T>){

@@ -623,14 +623,15 @@ Boards are on the [visual directions canvas](https://claude.ai/artifact/D7Y4iJHd
 
 Chosen from three drafts: the panel from A, and the tags from C.
 
-- **Button.** A scales icon, with an orange count for a today-only question and a dark count for decisions ready to queue. Under 1320 px wide, and on phones, the word goes and only the icon and counts show. Once something is queued, the counts clear and a tick shows.
-- **Counts move.** A count pops in when it appears, bumps and rolls its number when it changes, and shrinks away with a small ring when it clears. The orange count pulses gently. All of it follows Normal, Fast and Instant, and reduced motion.
+- **Button.** A scales icon with brass hexagon tokens like the stamina tokens: an orange hexagon with “!” for a today-only question, and a brass one with the number of decisions ready to queue. The figure sits in the exact middle of each hexagon. Under 1320 px wide, and on phones, the word goes and only the icon and counts show. Once something is queued, the counts clear and a tick shows.
+- **Counts move.** A count pops in when it appears, bumps and rolls its number when it changes, and shrinks away with a small hexagon ring when it clears. The orange token glows gently. All of it follows Normal, Fast and Instant, and reduced motion.
 - **Panel.** It slides in from the right under the news ticker on desktop, and up from the bottom on phones. The today-only question comes first with both answers side by side. Next come the decisions ready now, each with its icon, Power cost, effects, uses left and a Queue button. Locked ones fold under “Not yet”, each saying what it needs.
 - **Tags.** Small tags sit on the thing that needs you: “Hearing Fri” on the Diary group, “−5 if ignored” on the rival's stop, and a gold plus on Unity or Support when a decision can raise it. Tags are local only for now.
 
 ### Still open
 
 - Tags for party leader campaigns.
+- On iPhone, Safari's tap highlight drew a large box around a tapped seat. It is switched off on the beta map.
 - Test on real phones with new players. Watch whether they find hold to read, and the map button.
 - Cards cover the bottom of the map. National seat counts are small on a laptop, and shrink to state names on the shortest phones.
 

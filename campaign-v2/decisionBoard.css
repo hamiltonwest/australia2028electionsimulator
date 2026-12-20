@@ -72,3 +72,19 @@
 .cdesk .decisionDrawer.board .pips i{display:block;flex:none;width:7px;min-width:0;height:7px;margin:0;padding:0;border:0;border-radius:1px;font-size:0;box-shadow:none}
 .cdesk[data-mark~=unity] .topBar .ring[data-mod=unity]:after,.cdesk[data-mark~=support] .topBar .ring[data-mod=support]:after{right:auto;left:-5px}
 @media(max-width:1320px) and (min-width:981px){.cdesk .decisionToggle .dtText{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.cdesk .topBar .decisionToggle{gap:5px;padding:0 9px}}
+
+/* Brass hex counts. The shape is drawn, and the figure sits in its exact middle. */
+.cdesk .topBar .decisionToggle .count.hex{position:relative;display:block;width:26px;min-width:0;height:29px;padding:0;overflow:visible;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 1.500px 1.500px #0000004d)}
+.cdesk .decisionToggle .count.hex svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cdesk .decisionToggle .count.hex b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 14px/1 var(--text);color:#2a1f0c;font-variant-numeric:tabular-nums}
+.cdesk .decisionToggle .count.hex[data-kind=due] b{color:#fff;text-shadow:0 1px 0 #7a2e0899}
+:root[data-pace]:not([data-pace="0"]) .cdesk .topBar .decisionToggle .count.hex[data-kind=due]{animation:hexGlow 1.8s 1s infinite}
+@keyframes hexGlow{0%{filter:drop-shadow(0 1.500px 1.500px #0000004d) drop-shadow(0 0 0 #e0702a)}60%,100%{filter:drop-shadow(0 1.500px 1.500px #0000004d) drop-shadow(0 0 7px #e0702a00)}}
+.cdesk .decisionToggle .burst{width:26px;height:29px;border:0;border-radius:0;top:calc(50% - 14.500px)}.cdesk .decisionToggle .burst svg{display:block;width:100%;height:100%;overflow:visible}
+.cdesk .decisionToggle .burst polygon{fill:none;stroke:#e3b956;stroke-width:2.200}.cdesk .decisionToggle .burst[data-kind=due] polygon{stroke:#e0702a}
+.cdesk .decisionToggle .burst[data-kind=ready]{right:10px}.cdesk .decisionToggle .burst[data-kind=due]{right:41px}
+@media(max-width:980px){
+ .cdesk .topBar .decisionToggle .counts{top:-9px;right:-5px;gap:0}.cdesk .topBar .decisionToggle .count.hex{width:23px;height:26px;box-shadow:none}.cdesk .topBar .decisionToggle .count.hex+.count.hex{margin-top:-3px}
+ .cdesk .decisionToggle .count.hex b{font-size:12.500px}
+ .cdesk .decisionToggle .burst{width:23px;height:26px;top:-9px;right:-5px}.cdesk .decisionToggle .burst[data-kind=due]{right:-5px}.cdesk .decisionToggle .burst[data-kind=ready]{top:14px;right:-5px}
+}
