@@ -45,8 +45,9 @@ Generated from \`card-plan.txt\` by \`card-plan.mjs\`. Edit the text file, then 
 ## How to read it
 
 - **Support** is Public Confidence in national campaigns. Risk figures are for local campaigns. National figures are smaller.
-- **Polling booth is in every Venue row.** Each turn offers three stops and one is always a Polling booth, with a real booth name.
-- **The rival is at one of the three stops.** It can be any of them, including the Polling booth. That stop keeps its own cost, reach and effect, clears rival pressure and adds 29 points of risk. The rival is a marker, so today’s Rival stop card retires.
+- **Polling stops keep to the election calendar.** None appear until early voting opens on day 10. From then one of the three stops is always a pre-poll, with a growing chance of more. On election day all three are polling places. Pre-poll cards are Early voting centre, Pre-poll queue, Shopping centre pre-poll and Mobile polling team. Election day cards are School polling place, Church hall booth, Democracy sausage stall and Showground booth.
+- **Polling stops never lose reach to early voting.** Other stops do, a little more each day.
+- **The rival is at one of the three stops.** It can be any of them, including a polling stop. That stop keeps its own cost, reach and effect, clears rival pressure and adds 29 points of risk. The rival is a marker, so today’s Rival stop card retires.
 - Rival pressure exists only in local campaigns. Cards that use it change national pitch instead.
 - Every card also keeps the general rule that matching tags score a pair. That bonus belongs to the plan, so it is not repeated on each card.
 - Rarity per type is 30 Common, 12 Uncommon, 6 Rare and 2 Legendary. It reflects how unusual a card is. Rare cards do not replace weaker copies.

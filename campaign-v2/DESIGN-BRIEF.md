@@ -5,7 +5,7 @@
 
 ### Start here if taking over development
 
-> Continue in campaign-v2. Check main and codex/campaign-v2 against the checkpoint before editing. B1 and C2b are complete. The beta opens at 3/2/2 on the new desk with the top bar, collector cards and modifier icons (sections 2B to 2D). Local between-turn events are a newspaper (section 2E). Next is B2 on the starting map. C3 finite decks follow. Test against the C2b results before changing deck strength. Phase E remains the next national story milestone. Push small verified checkpoints when authorised.
+> Continue in campaign-v2. Check main and codex/campaign-v2 against the checkpoint before editing. B1 and C2b are complete. The beta opens at 3/2/2 on the new desk with the top bar, collector cards and modifier icons (sections 2B to 2D). Local between-turn events are a newspaper (section 2E). Next is W1 and W2, the 21-day campaign and polling places. After that is B2 on the starting map. C3 finite decks follow. Test against the C2b results before changing deck strength. Phase E remains the next national story milestone. Push small verified checkpoints when authorised.
 
 This is the consolidated brief. The roadmap tracks delivery. Earlier card and interface studies include proposals and historical observations. For implemented behaviour, check the code and tests at the revision you are working on. The balance targets and event flow below are proposals unless explicitly described as shipped.
 
@@ -130,14 +130,65 @@ All four examples can keep the same hearing. The illustrative upgrades replace t
 The target is 50 Venue, 50 Diary and 50 Crew cards. [The catalogue](CARD-CATALOGUE.md) has the full draft, including new effects for 19 of today’s cards. [The roadmap](ROADMAP.md#new-cards--planned) sets the order.
 
 - **No twins.** No two cards share an effect, and no two differ only in their numbers. `card-plan.mjs` fails if they do.
-- **Always a polling booth.** Every turn offers three stops and one is a Polling booth. Redraws and pins never remove it.
-- **The rival is at one of the three.** It can be any stop, including the Polling booth. The stop keeps its own card, cost and reach, and gains the rival marker, pressure relief and risk. This replaces the separate Rival stop card.
+- **Polling places follow the calendar.** See [W1–W2](#w1w2--three-weeks-to-election-day). None before early voting opens, at least one a day after that, and all three on election day.
+- **The rival is at one of the three.** It can be any stop, including a polling stop. The stop keeps its own card, cost and reach, and gains the rival marker, pressure relief and risk. This replaces the separate Rival stop card.
 - **One idea per card.** A player should be able to say what makes a card special in one short sentence.
 - **Same language.** Cards use the trigger, signed number and unit from section 2D. New triggers need adding to `cardRules.ts` and its tests.
 - **A deck, not the whole pool.** A campaign uses about 20 cards per type, so cards come around again and two campaigns feel different.
 - **Rarity means unusual.** Each type has 30 Common, 12 Uncommon, 6 Rare and 2 Legendary. This replaces the upgraded copies described in C4. The forum family there stays as an early example.
 - **Both roles.** Every card works in local and national campaigns. The AI rival can use each one before it goes live.
 - **Numbers are a first draft.** Change them after testing, a few cards at a time.
+
+### W1–W2 · Three weeks to election day
+
+A campaign lasts **21 turns, one for each day**, in three Sunday-to-Saturday weeks. Turn 1 is Sunday 9 April 2028 with 20 days to go. Turn 21 is election day, Saturday 29 April. Play that day, then watch the count.
+
+#### The date plate
+
+Take the date display in Hearts of Iron IV as the idea: one fixed plate in the top bar that always shows where you are in time. It replaces “Turn 4 of 20”.
+
+- **Large:** the days left, such as “17 days”. On the last day it reads “Election day”.
+- **Small:** the date, such as “Wed 12 April 2028”.
+- **Underneath:** 21 marks in three groups of seven. Past days are filled and today is raised. Day 10 has a small ballot box for early voting. Election day has a larger mark.
+- **Open it** to see the three weeks as a calendar with holidays, early voting, hearings due and anything already booked.
+- **End turn** flips the plate to the next day, like a desk calendar. This follows Normal, Fast and Instant, and reduced motion swaps it without movement.
+- **On phones** show the days left and short date, with the marks as one thin line.
+- Red and blue stay reserved for parties. Use ink and gold here.
+
+#### When polling places appear
+
+The law allows early voting from 12 days before election day, but never on a public holiday ([AEC](https://aec.gov.au/farrer/service-plan.htm)). In 2028 that twelfth day is Easter Monday, so it opens on **Tuesday 18 April, 11 days out**. The 2025 election did the same.
+
+| Turn | Day | Days to go | Pre-poll stops | Chance for each other stop |
+| ---: | --- | ---: | --- | ---: |
+| 1–9 | Sun 9 to Mon 17 April | 20–12 | None | 0% |
+| 10 | Tue 18 April | 11 | At least 1 | 5% |
+| 11 | Wed 19 April | 10 | At least 1 | 13% |
+| 12 | Thu 20 April | 9 | At least 1 | 21% |
+| 13 | Fri 21 April | 8 | At least 1 | 29% |
+| 14 | Sat 22 April | 7 | At least 1 | 37% |
+| 15 | Sun 23 April | 6 | At least 1 | 45% |
+| 16 | Mon 24 April | 5 | At least 1 | 53% |
+| 17 | Tue 25 April | 4 | At least 1 | 61% |
+| 18 | Wed 26 April | 3 | At least 1 | 69% |
+| 19 | Thu 27 April | 2 | At least 1 | 77% |
+| 20 | Fri 28 April | 1 | At least 1 | 85% |
+| 21 | Sat 29 April | 0 | All 3 are polling places | 100% |
+
+- **Before day 10** no polling place appears on the map or in the hand. Stops are ordinary places, named by suburb or town and never as a booth.
+- **On day 10** the early voting centres appear on the map and the news reports it. The booth data already has each seat’s 2025 centres with map positions. Every seat has at least two. Bass has exactly two, so a third pre-poll stop there uses the Mobile polling team card.
+- **On election day** the ordinary booths appear too. Every seat has at least 16.
+- **National campaigns** use the same calendar. A polling stop is a named centre or booth in the seat being visited.
+- **Redraws and pins** never remove the guaranteed stop. A pinned ordinary stop cannot be held into election day.
+- **The rival** can be at any stop, including a polling stop.
+
+#### Early voting and reach
+
+More than half of voters voted before election day in 2025. Today the game cuts the last four swings by 40% all at once. Replace that with a steady slide: ordinary stops lose 4% on day 10 and 4 points more each day, reaching 44% on day 20. **Polling stops lose nothing**, which makes them the better choice as the campaign closes. These figures need testing in B2.
+
+#### The calendar as story
+
+Good Friday is turn 6, Easter Sunday turn 8, Easter Monday turn 9 and Anzac Day turn 17. Use them for news, events and card moods. Real centres close on Anzac Day, and in 2025 they also closed on the Sunday before election day. The guarantee stays on for both days for now, so the rule is easy to learn.
 
 ### C5 · Make the response feel good
 

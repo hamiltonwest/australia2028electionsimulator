@@ -26,7 +26,6 @@ wharf|Wharf gates|Local|3|14|C|+5 Unity and −5 Support.
 fire|Fire station|Local|2|6|C|If it backfires, the vote loss is halved.
 garden|Community garden|Local|1|2|C|+2 reach for each Local Venue visited so far, up to +10.
 library|Library|Local|1|3|U|Swap one unplayed Diary card now, free.
-gym|Indoor sports centre|Local|2|8|C|+4 reach for each card carried over from yesterday.
 childcare|Childcare centre|Local|2|7|R|A Local issue today counts twice.
 pressclub|Press club|Media|3|13|R|A Media issue today counts twice.
 airport|Airport|Media|3|12|U|Tomorrow, choose from four Venues.
@@ -35,20 +34,21 @@ estate|New housing estate|Local|3|12|U|If you are behind in the seat, +7 reach.
 parade|Main street parade|Local|5|25|U|Releases all pins.
 memorial|Memorial hall|Local|2|6|R|Halves rival pressure.
 rooftop|Rooftop fundraiser|Media|3|8|U|+10 Power and −5 Support.
-bowls|Bowls club|Local|2|7|C|If Unity is 67% or more, +7 reach.
-commhall|Community centre|Local|2|7|C|If Support is 67% or more, +7 reach.
 booth|Outside broadcast van|Media|2|9|U|Half the time +10 reach, otherwise −5 reach.
 court|Courthouse steps|Contest|4|18|L|The rival cannot visit this place for three turns.
-tram|Bus interchange|Local|1|4|U|After a Rest Diary card yesterday, costs 0 stamina.
-ferry|Ferry terminal|Local|2|8|U|Before the turn ends, move to any other stop for free.
 tafe|Trade school|Local|2|8|C|With a Local Crew card, get 1 stamina back now.
 bingo|Bingo night|Local|1|3|C|+1 reach for every two turns played.
-garage|Garage sale|Local|0|2|C|With a Diary card costing 2 or less, +6 Power.
-trucks|Food truck park|Local|2|8|R|With three different tags in play, +8 reach.
 wind|Wind farm|Media|3|13|R|If your Diary card matches today’s issue, +10 Power.
 cleanup|Storm clean-up|Local|3|9|R|With no Media cards in play, +10 Support.
-polling|Polling booth|Local|2|9|C|Ignores the early voting cut.
 riverside|Riverside park|Local|2|8|C|After a backfire yesterday, +8 reach.
+prepoll|Early voting centre|Local|2|9|C|+1 reach for each day early voting has been open.
+queue|Pre-poll queue|Local|3|12|C|With a Local Crew card, +8 reach.
+prepollshop|Shopping centre pre-poll|Media|3|13|C|With a Media Diary card, +9 reach.
+mobile|Mobile polling team|Local|2|7|U|If you have visited a hospital or retirement village, +12 reach.
+schoolbooth|School polling place|Local|3|14|C|+3 reach for each pre-poll stop you made, up to +15.
+church|Church hall booth|Local|2|10|C|No extra risk if the rival is here.
+sausage|Democracy sausage stall|Local|4|20|U|+1 reach for every 5 points of Unity above 50%.
+showground|Showground booth|Local|5|26|R|Spends all leftover stamina for +3 reach each.
 heartland|Rival heartland|Contest|6|30|L|Risk +40 points. If it works, the rival loses a turn’s tactic.
 [Diary]
 forum|Community forum|Local|4|18|C|Keeps a hearing, +10 Support, or promise one.
@@ -99,7 +99,7 @@ signing|Pledge signing|Local|2|7|U|Moves a hearing deadline back one turn.
 exclusive|Exclusive story|Media|3|16|R|Risk +21 points. Shows the rival’s next two stops.
 feature|Front-page feature|Media|6|32|R|Costs 15 Power as well as stamina.
 whistle|Whistle-stop tour|Local|5|20|R|+4 reach for each different Venue type in your last three turns.
-earlyvote|Early voting push|Local|4|15|L|In the last four turns, +12 reach.
+earlyvote|Early voting push|Local|4|15|L|At a polling stop, +12 reach.
 finalpitch|Final pitch|Media|6|24|L|In the last two turns, pair bonuses double.
 [Crew]
 leaflet|Letterbox run|Local|1|5|C|+3 reach for each Letterbox run already played, up to +9.
