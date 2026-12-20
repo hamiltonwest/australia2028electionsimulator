@@ -22,7 +22,9 @@
 
 **Corio in beta** — Richard Marles is the fifth local campaign, with a drawn map of Geelong, its real booths and Torquay as a centre shared with Corangamite. He starts 8.13 points ahead, so it is a gentler seat than Dickson.
 
-**Next · M2, then M3–M5 (planned)** — Cards on the map, named areas, the electorate office as headquarters, and support that lasts. Order: M2, M3, M4, B2, N1.
+**Full map screen in beta** — The map fills the screen on phones and desktop with your [cards fanned over it](DESIGN-BRIEF.md#2f-the-campaign-screen--full-map-hand-and-news). Every card has the same layout, stamina is brass hexagons, and tapping a pin plays its card. A moving news ticker replaces the Today line.
+
+**Next · Finish M2, then M3–M5 (planned)** — The rival's bus on the map, then named areas, the electorate office as headquarters, and support that lasts. Order: M2, M3, M4, B2, N1.
 
 **Balance step after that · B2** — Test the opening map and matched routes against [B1](BALANCE-B1.md) and C2b. Include the harder local seats found in C2b.
 
@@ -43,7 +45,7 @@ This page sets the delivery order and tracks progress. The [interface brief](UI-
 | Card overhaul | C1–C5 | Read effects, plan a turn, pin a spare and draw stronger rare cards from a finite deck | C1, C2a, C2b and most of C5 in beta, C3 next |
 | Three-week campaign | W1–W2 | Feel election day getting closer, with polling places appearing when they would in real life | W1 and W2 in beta |
 | Phone hand | H1–H3 | Pick, compare and change cards on a phone without scrolling or losing your place | In beta, tests with players outstanding |
-| Map | M1–M5 | Where you go matters, and the map shows the story of your campaign | M1 in beta, M2 next |
+| Map | M1–M5 | Where you go matters, and the map shows the story of your campaign | M1 and most of M2 in beta, M3 next |
 | New cards | N1–N4 | Every card does something different, and campaigns draw different sets | Catalogue drafted, N1 follows B2 |
 | Top bar | T1–T3 | See who you are, whether you are winning and what needs attention in one bar | T1–T3 in beta |
 | Between-turn events | V1–V3 | See what each answer does before choosing it | In beta for local campaigns |
@@ -130,7 +132,7 @@ Use Hearthstone’s clear costs, Balatro’s visible scoring and deck inspection
 | H2 · Pairs and swaps | Cards say what they pair with. Reopened rows show what each swap would change. A Pairs button lists every pair in the hand that you can afford. | Every figure shown before a swap matches the plan afterwards, in both roles. No hint suggests a plan over budget. |
 | H3 · Motion | Cards fly to their slots and back, rows slide, and a gold thread joins a pair | 60 frames a second in both engines. A tap during any movement still counts. Reduced motion and Instant have no movement. |
 
-Automated checks pass in Chromium and Safari's engine from 320 px up. Still to do: five people on their own phones. They should build a pair and change a card without help. Desktop and the standard game stay as they are.
+Automated checks pass in Chromium and Safari's engine from 320 px up. Still to do: five people on their own phones. They should build a pair and change a card without help. The layout moved to the full map screen on 20 December. Picking, swaps and pairs work as before.
 
 ### Three-week campaign · W1 in beta
 
@@ -194,6 +196,8 @@ Plan, wireframe and results are in [design brief sections 2B and 2C](DESIGN-BRIE
 | Collector cards | Full-size card to open and read, standard rules text, flavour lines, and all 46 in the gallery | Live |
 | Modifier icons | 13 icons beside every modifier, with a key in the Menu | Live |
 | House style | Colour, type, wording, icon, button and movement rules written down | In the brief |
+| Full map screen | Map edge to edge, cards fanned over it, fixed card zones, hexagon stamina, named pins and routes, for both campaigns | Live |
+| News ticker | Moving headlines under the top bar, a tap for the full briefing, and gold alerts | Live |
 | Between-turn newspaper | Local events are a front page with three stories, full effects and distinct buttons. Results are the late edition. | In beta |
 
 Fixed along the way: End turn ignoring quick taps at Instant speed, map moves lost during a zoom, and a Coalition portrait with three people in it. The standard game's layout is unchanged.

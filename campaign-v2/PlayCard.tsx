@@ -61,6 +61,34 @@ export const FullCard=memo(function FullCard({row,id,name,cost,reach,tag,rules,r
  </div><span className="sheen" aria-hidden="true"/><span className="glare" aria-hidden="true"/></div>
 },same)
 
+// Two lines of effects, always. A third modifier shares a line as an icon and its number.
+const plainNumber=new Set(['Risk','Funds','Travel','Tomorrow','Always','Repeat','Early votes','Discount','At this stop'])
+const tight=(r:Rule)=>shortRule(r).match(/^[+−][\d.]+%?/)?.[0]??shortRule(r).split(' ')[0]
+export function effectLines(rules:Rule[]):{rule:Rule,text:string}[][]{
+ if(rules.length<3)return rules.map(rule=>[{rule,text:shortRule(rule)}])
+ const pack=(all:boolean,room=18)=>{
+  const items=rules.map(rule=>({rule,text:all||plainNumber.has(rule.when)&&/^[+−]/.test(rule.text)?tight(rule):shortRule(rule)})).sort((a,b)=>Number(b.text.length>5)-Number(a.text.length>5)),lines:typeof items[]=[]
+  for(const item of items){
+   const size=(list:typeof items)=>list.reduce((n,x)=>n+x.text.length+3.500,0),line=lines.find(l=>size([...l,item])<=room)
+   if(line)line.push(item);else lines.push([item])
+  }
+  return lines
+ }
+ return [pack(false),pack(true)].find(lines=>lines.length<3)??pack(true,19)
+}
+/** A card in the hand. Every zone keeps its size whatever is printed in it: photo, two lines of name, tag and reach, two lines of effects. */
+export const HandCard=memo(function HandCard({row,id,name,cost,reach,tag,rules,rival,site,hint,delta}:Face){
+ const [,no,title]=name.match(/^(?:(\d) · )?(.*)$/)!,polling=rules.some(r=>r.when==='Polling place')
+ const lines=effectLines(rules.filter(r=>r.kind!=='pair'&&r.when!=='Polling place'))
+ return <span className="pcard">
+  <span className="pcArt"><Photo id={id}/>{no&&<span className="stopNo" data-rival={rival||undefined}><span className="srOnly">Stop </span>{no}{rival&&<><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 0h1.600v1H11L8.800 4 11 7H2.600v7H1z"/></svg><span className="srOnly">, rival here</span></>}</span>}
+   {delta?<Swap delta={delta}/>:hint?<span className="ribbon">★ {hint}</span>:site?.trim()&&<span className="siteTag">{polling&&<><ModIcon of="votes"/><span className="srOnly">Polling place, counts in full. </span></>}<span>{site}</span></span>}</span>
+  <span className="pcHead"><span className="coin" aria-hidden="true">{cost}</span><b className="pcName" data-long={title.length>22?'very':title.length>18?'yes':undefined}>{title.replace('pre-poll','pre\u2011poll')}</b><span className="srOnly">, {cost} stamina. </span></span>
+  <Line {...{row,tag,reach}}/>
+  <span className="pcText"><span className="pcNote">{lines.length?lines.map((line,i)=><span className="effectLine" key={i} data-many={line.length>2||undefined}>{line.map(({rule:r,text},j)=><span key={j} className="effect" data-tight={text.length<6||undefined} title={r.when+' '+r.text}><ModIcon of={ruleIcon(r)}/><span aria-hidden="true">{text}</span><span className="srOnly">{r.when} {r.text}. </span></span>)}</span>):<span className="none">No extra effects</span>}</span></span>
+ </span>
+},same)
+
 /** Decode every photo before the first deal so no card lands blank. */
 let warmed=false
 export function warmArt(){

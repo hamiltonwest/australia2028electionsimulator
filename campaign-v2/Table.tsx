@@ -1,9 +1,9 @@
 import {countdown,daily,dayName,DAYS,earlyVoting,when} from './days'
-import {Menu,Gallery,Today,TopBar,type Alert} from './DeskBar'
+import {Menu,Gallery,TopBar} from './DeskBar'
+import {News,diaryNews,type Alert,type Story} from './News'
 import {Chip,DeskHand,RowLimit,type Spot} from './DeskHand'
-import {MapToggle} from './PhoneHand'
 import {withIcons} from './Mod'
-import {cardRules,site,tagName} from './cardRules'
+import {cardRules,site,tagName,type Rule} from './cardRules'
 import {Decisions} from './Decisions'
 import {localHand,localChoices,type Action} from './localDecisions'
 import {applySwap,hearingSwap} from './hand'
@@ -90,7 +90,7 @@ function Session({scenario,seat,leader,nominee,back}:{scenario:Scenario,seat:Sea
 function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scenario:Scenario,seat:SeatName,save:CardSave,record:(s:CardSave)=>void,back:()=>void,error:boolean}){
  const sites:Sites=useMemo(()=>locations(seat),[seat]),spots=useMemo(()=>spotsOf(seat),[seat]),shared=(name:string)=>{const home=sharedWith(seat,name);return home&&'Shared centre in '+home}
  const [view,setView]=useState(0)
- const gallery=useRef<HTMLDialogElement>(null)
+ const gallery=useRef<HTMLDialogElement>(null),act=useRef<(j:number)=>void>(undefined)
  useEffect(()=>{if(trial)warmPaper()},[])
  const [unlockFailed,failUnlock]=useState(false)
  const [pins,pin]=useState<number[]>([-1,-1,-1])
@@ -266,10 +266,18 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    ...(choices.some(c=>'prompt' in c)&&!queued?[{text:'Decision available today',act:()=>document.querySelector<HTMLElement>('.decisionToggle')?.click()}]:[]),
    ...(due>i+1?[{text:'Hearing due by '+when(due),act:()=>go(1)}]:[])
   ]:[]
+  const news=current?briefing(g):undefined,wanted=news?.issue?'media':'local',wantedName=news?.issue?'Media':'Local',today:Rule={kind:'gain',when:'Today’s issue',text:'+9 reach'}
+  const house=result.tally,others=result.rows.length-(house.ALP??0)-(house.COA??0)
+  const stories:Story[]=news&&rival?[
+   {tag:'Today',hot:true,line:news.headline+'. '+wantedName+' Diary cards gain +9 reach',title:news.headline,effects:[wantedName+' Diary cards +9 reach']},
+   {tag:'Rival',hot:true,line:rival.name+' at '+news.target+'. '+rival.hint.replace(/−(?=\d)|-(?=\d)/g,'−').replace(/\.$/,''),title:rival.name+' at '+news.target,text:rival.hint.replace(/-(?=\d)/g,'−'),effects:g.rivalPressure?['Rival pressure −'+g.rivalPressure+' today']:[]},
+   {tag:seat,line:person.name.split(' ').at(-1)+' '+(ahead?'ahead':'behind')+' by '+(ahead?local.margin:Math.max(.01,50-alp)).toFixed(2)+' points',text:'An estimate after preferences. You need more than 50% to hold '+seat+'.'},
+   {tag:'House',line:'Labor '+(house.ALP??0)+', Coalition '+(house.COA??0)+', others '+others,text:'76 of 150 seats make a majority.'},
+   ...diaryNews(i+1)]:[]
   const hand:Spot[][]=(current??[]).map((row,k)=>row.map((c,j)=>{
    const hint=suggestions.get(c),on=selection[k]===j
    return {id:c.id,name:(k===0?(j+1)+' · ':'')+(k===0?c.name.replace(' ('+seat+')',''):c.name),cost:price(c),reach:c.reach,tag:tagName(c),rival:k===0&&atRival(c),site:k===0?shared(c.name)??site(c.id):undefined,
-    rules:cardRules({card:c,row:k,national:false,price:price(c),last,previous,turn:i+1}),
+    rules:[...(k===1&&c.tag===wanted?[today]:[]),...cardRules({card:c,row:k,national:false,price:price(c),last,previous,turn:i+1})],
     hint:hint&&on===!!all?hint.name+' +'+hint.boost:undefined,
     fresh:!c.carried&&(!save.redraw||replaceable(c)),carried:!!c.carried,blocked:c.swap?'Swapped in':c.carried?'Kept · use today':holdBlock(c,i),
     swap:swaps?.options.find(o=>o.k===k&&o.j===j)?.changes,delta:swaps?.options.find(o=>o.k===k&&o.j===j)?.delta}
@@ -321,31 +329,27 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
      <p>Rival pressure grows by 4 after an unanswered stop, up to 12. Visit the rival’s stop with a Local, Media or Contest Diary card to clear it. Two Local or two Media Diary cards in a row invite a counter.</p>
      <p>Cards that change stamina sit out the next turn. </p><p>Early voting opens on Tue 18 April. From then at least one stop each day is a polling place, and on election day all three are. Polling places count in full. Every other stop loses 4% of its swing on the first day of early voting and 4 points more each day after.</p></>}/>}/>
    {error&&<p role="alert">Storage unavailable. This game is in memory only.</p>}
-   {current?<Today alerts={alerts} issue={<><span className="todayText">{briefing(g).headline}</span> <em>+9 {briefing(g).issue?'Media':'Local'}</em></>} rival={<><span className="todayText">{rival?.name}</span> <em>{withIcons((rival?.hint??'')+(g.rivalPressure?' Rival pressure −'+g.rivalPressure+'.':''))}</em></>}/>:<div className="today"/>}
+   {current&&<News turn={i+1} stories={stories} pill={wantedName+' +9'} alerts={alerts}/>}
    {reports}
    <main className="deskMain">
     <div className="mapColumn">
-     {current&&<MapToggle view={view} setView={setView}/>}
-     <Atlas smooth projection={result} final={done} stops={current?.[0].map(c=>c.name)} spots={spots} rival={current?.[0].findIndex(atRival)} voting={i+1>=DAYS?sites.booths:i+1>=earlyVoting?sites.centres:undefined} shared={shared} seat={seat} choose={()=>{locate(-1);zoom(f=>f+1)}} focus={focus} booth={booth} onPin={n=>{
-      inspect(n);locate(n)
-     }} picked={current?.[0][selection[0]]?.name}/>
-     {current&&inspected>=0&&inspected!==selection[0]&&<div className="inspection"><div><b>{inspected+1} · {current[0][inspected].name}</b><span>{current[0][inspected].text}</span></div>
-      <button type="button" onClick={()=>choose(0,inspected)}>{pins[0]===inspected?'Release pin and use':'Use this stop'}</button></div>}
+     <Atlas smooth open={view===-1} projection={result} final={done} stops={current?.[0].map(c=>c.name)} spots={spots} rival={current?.[0].findIndex(atRival)} voting={i+1>=DAYS?sites.booths:i+1>=earlyVoting?sites.centres:undefined} shared={shared} seat={seat} choose={()=>{locate(-1);zoom(f=>f+1)}} focus={focus} booth={booth} onPin={n=>act.current?.(n)} picked={current?.[0][selection[0]]?.name}/>
     </div>
-    {current?<DeskHand key="hand" hand={hand} selected={selection} pins={pins} combo={mask} last={last} dealKey={save.review||pending?0:dealNumber} view={view} setView={setView}
+    {current?<DeskHand key="hand" act={act} hand={hand} selected={selection} pins={pins} combo={mask} last={last} dealKey={save.review||pending?0:dealNumber} view={view} setView={setView}
      stamina={{total:stamina,spent,next:a?.next}} undo={undo} play={choose} unplay={unplay} pairs={pairs} pin={(k,j)=>{
       snapshot()
       playCue(pins[k]===j?'release':'pin',soundPref())
       pin(old=>old.map((x,m)=>m===k?(x===j?-1:j):x))
      }}
-     tools={<button type="button" className="redraw" disabled={save.redraw||!canRedraw} onClick={redraw} title={'Replace '+redrawCount+' cards'+(held?' and clear pins':'')}>{save.redraw?'Redrawn':<>Redraw<small> {redrawCount} · {withIcons(redrawCost+' PP')}</small></>}</button>}
+     tools={<button type="button" className="redraw" disabled={save.redraw||!canRedraw} onClick={redraw} title={'Replace '+redrawCount+' cards for '+redrawCost+' Power'+(held?' and clear pins':'')}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 6.500A7 7 0 1 0 17 11M16.500 2.500v4.500H12"/></svg>{save.redraw?<span>Redrawn</span>:<>Redraw<small> · {redrawCost} Power</small></>}</button>}
      limit={k=>k>0&&current[k].length<3?<RowLimit tracks={g.tracks} row={k} count={current[k].length} last={last} swapped={swap}
       swap={k===1&&canSwap?()=>{snapshot();setTrade(false);setSwap(!swap);select(prior=>prior.map((x,m)=>m===1?0:x))}:undefined}/>:null}
      plan={{lead:!all?(n?'Choose '+(3-n)+' more card'+(n===2?'':'s'):'Choose your plan'):over?(spent-stamina)+' stamina short':a?.pair.name?a.pair.name:'Mixed plan',leadNote:a?.pair.discount&&!over?'−1 stamina':undefined,
       star:!!a?.pair.name&&!over,tone:over?'over':all?'ready':undefined,reach:a&&!over?a.power:undefined,
-      outcome:!a?'One card from each row':over?'Swap a card to fit your stamina':a.odds<100?a.odds+'% chance of '+points(a.swing(true))+' pts, otherwise '+points(a.swing(false)):points(a.swing(true))+' pts before events',
+      short:!a?(n?'One card from each group':'Tap to play. Hold to read'):over?undefined:a.odds<100?a.odds+'% for '+points(a.swing(true))+', else '+points(a.swing(false)):points(a.swing(true))+' pts',
+      outcome:!a?'One card from each group':over?'Swap a card to fit your stamina':a.odds<100?a.odds+'% chance of '+points(a.swing(true))+' pts, otherwise '+points(a.swing(false)):points(a.swing(true))+' pts before events',
       fix:over&&swaps?.fix?{label:'Use '+swaps.fix.name+' instead',act:()=>choose(swaps.fix!.k,swaps.fix!.j)}:undefined,
-      tomorrow:last?'Final turn':held+' pinned · '+tomorrow.fresh+' fresh next turn',notes:last?[]:tomorrow.notes,lines,
+      tomorrow:last?'Final turn':held+' pinned · '+tomorrow.fresh+' fresh next turn',notes:last?[]:tomorrow.notes.length?tomorrow.notes:held?[]:['Hover a card to pin it'],lines,
       more:a&&<p>{withIcons([a.covered?'You meet the rival and clear their pressure':'Rival unopposed'+(last?'':' · next pressure −'+a.nextPressure),a.scrutiny?'Low Support adds 8 risk points':'',save.queued==='radio'?'Local radio adds 8 risk points':''].filter(Boolean).join(' · '))}</p>,
       chips:(queued||canTrade||canPledge)&&<>
        {queued&&<span className={'chip queued'+(queued.reason?' invalid':'')}><span>{queued.name}{save.target?' · '+save.target:''}<small>{queued.reason||('price' in queued&&queued.price?queued.price:queued.cost+' PP')+' when you end the turn'}</small></span><button type="button" aria-label={'Undo '+queued.name} onClick={()=>queue()}>×</button></span>}

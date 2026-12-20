@@ -26,14 +26,14 @@ with sync_playwright() as w:
     # The smallest phones have no room for the map strip.
     shown=p.locator('.geo').evaluate('e=>e.clientHeight')>60
     if shown:assert p.locator('.venuePin').count()==3 and p.locator('.rivalPin').count()==1
-    assert p.locator('.rivalTag').count()==1
+    assert p.locator('.stopNo[data-rival]').count()==1
     if shown:assert stops[[bool(c.get('contested')) for c in stops].index(True)]['name'] in p.locator('.rivalPin').get_attribute('title')
     boxes=p.locator('.ballotPin').count()
     if shown:assert (boxes==0) if days<9 else 0<boxes<=11 if days<20 else boxes>=20,(seat,days,boxes)
     words=p.locator('.s0').text_content()
     assert ('% swing' in words)==(9<=days<20 and any(not c.get('poll') and c['tag']!='rest' for c in stops)),(days,words)
     if days==8:assert not any(x in words for x in ('pre-poll','booth')),words
-    cut=p.locator('.s0 .pcard').evaluate_all("es=>es.filter(e=>e.querySelector('.pcNote').getBoundingClientRect().bottom>e.getBoundingClientRect().bottom+2).map(e=>e.innerText)")
+    cut=p.locator('.s0 .pcard').evaluate_all("es=>es.filter(e=>e.querySelector('.pcNote').scrollHeight>33||e.querySelector('.pcName').scrollHeight>e.querySelector('.pcName').clientHeight+3).map(e=>e.innerText)")
     if cut:print('cut',width,seat,days,cut)
     if width>=390:assert not cut
     assert not errors,errors;p.close()

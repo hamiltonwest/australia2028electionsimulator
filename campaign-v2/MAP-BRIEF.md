@@ -15,7 +15,7 @@
 3. **Make it pay off at the ballot box.** Support built in an area makes its polling places stronger once voting opens. Three weeks of choices then show up on one map on election day.
 4. **Yes, roads can be shown in our own style.** The picture above uses Dickson's real ones.
 
-## 1. What the map does today
+## 1. What the map did before M1
 
 | | Local campaign | National campaign |
 | --- | --- | --- |
@@ -178,9 +178,9 @@ All of it follows Normal, Fast and Instant, and never holds up a tap.
 
 The map cannot need its own step, so:
 
-- **The strip earns its space.** Show only the part of the seat with today's three stops, the office and the bus. Make it about 110 px tall, and hide it on short screens as now.
+- **The map is the screen.** It now fills the phone behind the cards, framed on today's three stops and the office. The strip is gone.
 - **The card carries the facts.** Each Venue card gains one line, such as “Petrie · large · your ground +4”. The map confirms it but is never required.
-- **Tap a pin to highlight its card, and the other way round.**
+- **Tap a pin to play its card.** The chosen card marks its pin. In beta.
 - **Full map** opens with one tap and shows areas, standing and the route. Tapping an area explains it in a sheet.
 
 ## 8. Roads and map data
@@ -215,14 +215,14 @@ OpenStreetMap asks that people can [see the credit without having to tap](https:
 | Stage | What arrives | Changes rules? | Ready when |
 | --- | --- | --- | --- |
 | **M1 · The new look (in beta)** | Roads, land, water and suburb names for the four local seats. A lighter national map with city boxes | No | The map appears within 2 seconds on a mid-range phone. Five locals can point to a place they know |
-| **M2 · The hand on the map** | Venue pictures, routes, the rival's bus, card and pin highlighting | No | Choosing a card shows its effect in under 400 ms. A turn still takes three taps |
+| **M2 · The hand on the map (mostly in beta)** | In beta: full-screen map, named pins, routes, and pins that play their card. Open: the rival's bus and Venue pictures on the map | No | Choosing a card shows its effect in under 400 ms. A turn still takes three taps |
 | **M3 · Areas and headquarters** | Named areas, the electorate office and travel costs | Yes | At least one Venue in every hand is free to reach. Every hand still has a plan you can afford |
 | **M4 · Standing and payoff** | Signs, standing, polling bonus and the rival's effect | Yes | Players say why they chose a place, not just a card. Visits spread over at least four areas |
 | **M5 · National** | Home base, state standing, planes and seats in play | Yes | Both leaders and the AI follow the same rules |
 
 ### Where it fits
 
-**M1 and W2 are in beta. Next: M2, M3, M4, B2, N1.**
+**M1, W2 and most of M2 are in beta. Next: the rival's bus, then M3, M4, B2, N1.**
 
 - **M1 came before W2**, so polling places are drawn once, on the new map.
 - **M3 and M4 before B2**, because they change results. Measuring balance first would mean doing it twice.
@@ -245,7 +245,7 @@ OpenStreetMap asks that people can [see the credit without having to tap](https:
 - Each local seat has its own drawn map of 105 to 205 KB compressed, loaded only for that seat. It shows land, forest, water, rail, roads and suburb names.
 - The national map fell from 2.2 MB to about 0.3 MB compressed. It gains highways, state borders and five capital city boxes that open with a tap.
 - Polling places appear as small ballot boxes once voting opens, and election night shows them all.
-- The map credit stays visible, including on the small phone strip.
+- The map credit stays visible under the stamina cells at every size.
 - If a seat's map fails to load, the plain party-colour map appears instead.
 - `map-tools/local.py` and `map-tools/national.sh` rebuild the files. `map-browser.py` checks every seat in both browser engines.
 - **Fixed with W2:** ordinary stops and booths now sit inside their seat. Only real shared early voting centres can be outside it. Also, and the Sydney map includes the Balmain peninsula, which the first version left out.

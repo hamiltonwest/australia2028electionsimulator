@@ -16,6 +16,7 @@ import {ModIcon,withIcons,type Modifier} from './Mod'
 import {Key,Pie,sliceName,type Poll} from './VotePie'
 import './desk.css'
 import './bar.css'
+import './field.css'
 
 type PanelBody=ReactNode|((close:()=>void)=>ReactNode)
 /** A button and the panel under it. The browser handles Escape, outside taps, focus return and one-at-a-time. */
@@ -117,17 +118,6 @@ export function TopBar({party,portrait,name,role,you,score,polls,seats,tally,tra
   <Pop label="Menu" className="menuButton" width={340} body={menu} title="Menu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></Pop>
   {track}
  </header>
-}
-
-export type Alert={text:string,act?:()=>void}
-/** One line for today's issue, the rival's plan and the most urgent alert. */
-export function Today({issue,rival,alerts}:{issue:ReactNode,rival:ReactNode,alerts:Alert[]}){
- const [first]=alerts,[open,show]=useState(false)
- return <div className="today" data-open={open}><p><b>Today</b> {issue}</p><p><b>Rival</b> {rival}</p>
-  <button type="button" className="todayMore" aria-expanded={open} aria-label={open?'Show less':'Show today’s issue and the rival’s plan in full'} onClick={()=>show(!open)}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></button>
-  {first&&<button type="button" className="alert" key={first.text} disabled={!first.act} onClick={first.act}>
-   <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l9 9-9 9-9-9zM10 5.500v5.500M10 13.500v.600"/></svg>{first.text}{alerts.length>1&&<i>+{alerts.length-1}</i>}</button>}
- </div>
 }
 
 function Playback(){

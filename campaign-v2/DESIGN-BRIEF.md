@@ -5,7 +5,7 @@
 
 ### Start here if taking over development
 
-> Continue in campaign-v2. Check main and codex/campaign-v2 against the checkpoint before editing. B1 and C2b are complete. The beta opens at 3/2/2 on the new desk with the top bar, collector cards and modifier icons (sections 2B to 2D). Local between-turn events are a newspaper (section 2E). The beta plays 21 daily turns with a countdown (W1). Phones use the plan tray (H1 to H3). W2 polling places are in beta. Next is M2, cards on the map. After that is B2 on the starting map. C3 finite decks follow. Test against the C2b results before changing deck strength. Phase E remains the next national story milestone. Push small verified checkpoints when authorised.
+> Continue in campaign-v2. Check main and codex/campaign-v2 against the checkpoint before editing. B1 and C2b are complete. The beta opens at 3/2/2 on the new desk with the top bar, collector cards and modifier icons (sections 2B to 2D). Local between-turn events are a newspaper (section 2E). The beta plays 21 daily turns with a countdown (W1). The map fills the screen with the hand over it, under a news ticker (section 2F). W2 polling places are in beta. Next is the rest of M2, then M3 areas and headquarters. After that is B2 on the starting map. C3 finite decks follow. Test against the C2b results before changing deck strength. Phase E remains the next national story milestone. Push small verified checkpoints when authorised.
 
 This is the consolidated brief. The roadmap tracks delivery. Earlier card and interface studies include proposals and historical observations. For implemented behaviour, check the code and tests at the revision you are working on. The balance targets and event flow below are proposals unless explicitly described as shipped.
 
@@ -14,6 +14,7 @@ This is the consolidated brief. The roadmap tracks delivery. Earlier card and in
 **Look and motion** · Section 2C records the chosen trading card look, how it moves and what is still open.
 **House style** · Section 2D is the rulebook for colour, type, cards, wording, icons, buttons and movement. Read it before adding any screen.
 **Between-turn events** · Section 2E covers the broadsheet newspaper now in beta, and the options it was chosen from.
+**Campaign screen** · Section 2F covers the full map, the hand over it, the fixed card zones and the news ticker. It replaces the older layouts in sections 2A and 2B.
 
 ## 1. What the player should experience
 
@@ -143,7 +144,7 @@ The target is 50 Venue, 50 Diary and 50 Crew cards. [The catalogue](CARD-CATALOG
 
 ![Three phone screens. Picking a Venue, seeing which Diary cards pair, and reopening the Venue row to swap](phone-hand-plan.jpg)
 
-**In beta.** The picture is the original mock-up. Everything in H1 to H3 below is live. Real phones and new players are still to be tested.
+**In beta, with a new layout.** The picture is the original mock-up. How picking works below is still live: three taps, moving on by itself, swaps, pairs and motion. Where things sit changed with the full map. [Section 2F](#2f-the-campaign-screen--full-map-hand-and-news) has the current layout. Real phones and new players are still to be tested.
 
 **What was clunky.** Measured on a 390 × 664 screen, about an iPhone with Safari's bars showing:
 
@@ -160,8 +161,7 @@ The target is 50 Venue, 50 Diary and 50 Crew cards. [The catalogue](CARD-CATALOG
 - **Move on by itself.** After a pick, the next empty row slides in. This happens only while the plan is being filled. When a player goes back to change a card, the row stays put.
 - **Change your mind.** Tap a slot to reopen its row. Tap another card to swap it in, or the chosen card again to take it out. Swiping sideways also changes row.
 - **Read in full.** Hold a card to bring it up close. A visible Read button does the same for anyone who cannot hold.
-- **Pinning moves off the card face.** Once three cards are chosen, each spare shows a small pin at its corner with a 44 px touch area. Pin also stays in the close-up view.
-- **Make room.** The map strip shows only with the Venue row and opens to full size with a tap. The rival line folds behind Today. Stamina becomes one number beside the row name.
+- **Pinning lives in the close-up view.** Hold a card, then Pin for tomorrow. A pinned card shows a gold pin on its photo.
 
 #### H2 · Pairs and swaps
 
@@ -191,7 +191,7 @@ Movement never blocks a tap. A second tap redirects the card already moving. Fol
 
 #### Checks
 
-- A plan in 3 taps and no scrolling at 375 × 667, 390 × 664 and 393 × 852. At 320 px the map strip goes first, then the photo height. Text never shrinks below 12 px.
+- A plan in 3 taps and no scrolling at 375 × 667, 390 × 664 and 393 × 852. On short screens the photo height goes first. At 320 px the stamina cells become a number. Text never shrinks below 12 px.
 - Test in Chromium and Safari's engine, then on a real iPhone and Android phone.
 - Screen readers hear the row, the pick, the pair and the stamina left. Everything works without swiping or holding.
 - Local and national campaigns, rows of one to three cards, pinned cards, hearing swaps and travel costs all fit.
@@ -346,7 +346,7 @@ Read left to right. Items never move or change order between turns.
 
 - **What earns a place.** A number that carries over between turns goes in the bar. A number that resets each turn stays with the hand. Stamina, Undo, pins and End turn therefore stay where they are. Funds moves up from the stamina strip.
 - **Show the meaning beside the number.** “Support 50% · 2 Diary” and “Unity 50% · 2 Crew”. Power shows its next income.
-- **Today line.** One slim row below the bar merges today's issue, the rival's plan and the top alert. It replaces the agenda and rival strips. Redraw moves beside the hand, where it acts.
+- **News.** One slim ticker below the bar carries today's issue, the rival's plan and the top alert ([section 2F](#news-ticker)).
 - **Size.** Desktop bar 60 px and Today line 36 px. Map starts by 150 px at 1280 × 720. Phone uses two rows of about 52 px plus the Today line. Map starts by 200 px at 375 px in Hand view.
 
 ### T2 · Two kinds of panel
@@ -465,15 +465,17 @@ Values live at the top of `desk.css`.
 
 Every campaign card uses this order at every size.
 
-1. Gold coin with the stamina cost, then the name.
-2. Photo.
-3. Black line with the type icon, the tag and the reach.
+1. Brass hexagon with the stamina cost, and a bolt engraved behind the number.
+2. Name and photo. The photo comes first on a card in the hand.
+3. Black line with the tag and the reach.
 4. Rules.
 5. On the full card only: one flavour sentence, then rarity and card number.
 
 - The full card keeps one shape, close to 5:7. Show it wherever a player reads, compares or collects a card.
 - Frames carry rarity: plain, silver, gold, holo. A rival stop has a dark frame. Selection is always a dark outline, so it stays louder than rarity.
-- Selected means a dark outline, dark text panel and “✓ Playing”. Pinned means a gold strip and a filled pin. Carried means a gold strip with “Kept · use today”.
+- **Every card in the hand has the same zones:** photo, 36 px for two lines of name, 22 px for tag and reach, 41 px for two lines of effects. Nothing printed on a card can move or resize a zone. Ribbons and captions sit on the photo.
+- With three or more effects, plain amounts shrink to an icon and number so all of them fit in two lines. The full card spells out every rule.
+- Selected means a gold frame, a dark face and a raised card. Pinned means a gold pin on the photo. Carried means a gold “Kept for today” ribbon.
 - An empty slot is a dashed box that says why it is empty and what would fill it.
 - Every photo has a credit in the gallery, is public domain or Creative Commons, and is never used to show a politician.
 
@@ -523,8 +525,8 @@ Card types use line icons instead: a map pin for Venue, a calendar for Diary and
 
 ### Layout
 
-- **Desktop:** bar, Today line, then map beside hand, then plan bar. The board fits one screen without scrolling.
-- **Phone:** two-row bar, one Today line, map strip with the Venue row, three upright cards, then the plan tray and End turn fixed at the bottom.
+- **Desktop and phone:** top bar, news ticker, full map with the tools and hand floating over it, then the plan bar. Everything fits one screen without scrolling. See [section 2F](#2f-the-campaign-screen--full-map-hand-and-news).
+- Floating tools are dark, slightly see-through and 40 to 44 px tall. They sit at the top of the map and the cards at the bottom. Nothing the player must see goes beneath either.
 - Corners are 6 to 11 px on controls and 14 to 17 px on cards and dialogs. Dialogs have a dark header.
 - Check 320, 375, 1024, 1280, 1440 and 1920 px. No sideways scroll, cut text or overlap at any of them.
 
@@ -582,6 +584,46 @@ Options 4 to 6 use an invented paper, The Dickson Advertiser, with invented ads.
 
 Boards are on the [visual directions canvas](https://claude.ai/artifact/D7Y4iJHdFrGVMwEqsD5fdZ), page “Between-turn events” (private to the owner until shared).
 
+## 2F. The campaign screen | Full map, hand and news
+
+![The campaign screen on a desktop and a phone](full-map.jpg)
+
+**In beta for both campaigns, on every screen size.** Chosen from three phone drafts because the map was too small and the cards too tall. It also delivers most of [M2](MAP-BRIEF.md#9-order-of-work).
+
+### Map
+
+- The map runs edge to edge. Stops and the electorate office are always framed in the clear space between the tools and the cards.
+- Each numbered pin shows its place name on whichever side has room. The rival's pin has a flag.
+- Tapping a pin plays its card. The number on the card matches the pin.
+- A black and gold dotted line runs from the office to the chosen stop. National trips start from yesterday's seat.
+- The map button tucks the cards away to show the whole map, with search, layers and zoom on a phone. Tapping a plan slot brings the cards back.
+
+### Hand
+
+| | Desktop | Phone |
+| --- | --- | --- |
+| Cards in view | Every Venue, Diary and Crew card in three fans | One fan, with three photo slots to change type |
+| Locked slots | Dashed card with what it needs | Same |
+| Pin | Button on hover | Hold the card |
+| Plan details | Click the plan name | Tap the plan name |
+
+- The fan tilts 1.8 degrees, or 2.5 on a phone. The middle card is straight.
+- Stamina is a row of hexagon cells. A cell goes dark when it is spent. Up to 15 cells fit on one line.
+- A Diary card that matches today's issue says “+9 today”.
+
+### News ticker
+
+- It replaces the Today line. Headlines scroll at about 48 px a second: today's issue, the rival, the seat or closest race, the House forecast and the next date.
+- The figure that matters most today stays still at the right, such as “Local +9”.
+- A tap opens the day's briefing with each story in full. It pauses under a pointer or finger.
+- An urgent alert covers the headlines in gold until the player taps it. It then joins the headlines. It returns only if the problem goes away and comes back.
+- With animation off, one headline shows at a time and changes every 6.5 seconds.
+
+### Still open
+
+- Test on real phones with new players. Watch whether they find hold to read, and the map button.
+- Cards cover the bottom of the map. National seat counts are small on a laptop, and shrink to state names on the shortest phones.
+
 ## 3. Balance evidence at Phase D
 
 Opening forecasts come from the empty campaign in `leadership.ts` and `house.ts`. These are fictional scenario baselines. Other seats include all parties and independents outside the two major blocs.
@@ -633,7 +675,7 @@ Proposed sequence — resolve cards, show dispatch, answer the national question
 | Draw capacity and recovery thresholds | `attributes.ts` |
 | Hand, holds, hearing swaps, local runs and comparisons | `hand.ts`, `cardRun.ts`, `compare.ts`, `Table.tsx` |
 | National rules, AI, geography and results | `leadership.ts`, `tour.ts`, `federalAI.ts`, `national.ts`, `house.ts`, `TourHand.tsx` |
-| Beta desk | `DeskBar.tsx` (top bar, panels, Today, gallery), `DeskHand.tsx` (hand, stamina, plan bar), `PlayCard.tsx` (both card sizes), `CardReader.tsx`, `cardRules.ts`, `Mod.tsx` (icons), `cardArt.ts`, `Outcome.tsx`, `deskMotion.ts`, `Ticker.tsx`, `desk.css`. Every rule in `desk.css` is limited to `.cdesk`, so it cannot reach the standard game. |
+| Beta desk | `DeskBar.tsx` (top bar, panels, gallery), `News.tsx` (ticker, alerts and briefing), `DeskHand.tsx` (hand, stamina, plan bar), `field.css` (the campaign screen), `PlayCard.tsx` (hand card, report card and full card), `CardReader.tsx`, `cardRules.ts`, `Mod.tsx` (icons), `cardArt.ts`, `Outcome.tsx`, `deskMotion.ts`, `Ticker.tsx`, `desk.css`. Every rule in `desk.css` is limited to `.cdesk`, so it cannot reach the standard game. |
 | Percentages, costs, dilemmas and promises | `attributes.ts`, `campaignEffects.ts`, `politicalPower.ts`, `localDecisions.ts`, `nationalDecisions.ts`, `dilemmas.ts` |
 | Existing local events and question material | `events.ts`, `questions.json`, `catalogue.mjs`. Check the original campaign assets for full coverage. |
 

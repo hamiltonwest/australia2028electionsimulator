@@ -16,7 +16,7 @@ import type {Card} from './hand'
 import {useHandMotion} from './motion'
 import {Compare} from './Compare'
 import {pairPlans,compare,comboHints,nextHand,outlook} from './compare'
-import {useEffect,useState} from 'react'
+import {useEffect,useState,type RefObject} from 'react'
 import {type Desk,type Party} from './federalAI'
 import type {House} from './house'
 import {pollPlace} from './data'
@@ -26,7 +26,7 @@ import {funds,terms,type Order} from './leadership'
 import {pts} from './trail'
 import {playCue,soundPref} from './sound'
 
-export type DeskLink={slot:HTMLElement|null,view:number,setView:(n:number)=>void,report:(plan?:{projection:Projection,queued:boolean})=>void}
+export type DeskLink={slot:HTMLElement|null,view:number,setView:(n:number)=>void,act:RefObject<((j:number)=>void)|undefined>,report:(plan?:{projection:Projection,queued:boolean})=>void}
 type Props={link?:DeskLink,restorePlan:(venue:string|undefined,pin:number)=>void,pp?:Treasury,target?:string,setTarget:(seat?:string)=>void,tracks?:Attributes,previous:Card[],deal:boolean,heldStop:number,holdStop:(n:number)=>void,tour:Tour,poll:House,desk:Desk,party:Party,turn:number,route?:string,venue?:string,select:(seat:string)=>void,commit:(order:Order)=>void}
 export function TourHand({link,restorePlan,pp,target,setTarget,tracks,previous,deal,heldStop,holdStop,tour,poll,desk,party,turn,route,venue,select,commit}:Props){
  const [pledge,promise]=useState('')
@@ -122,7 +122,7 @@ export function TourHand({link,restorePlan,pp,target,setTarget,tracks,previous,d
   const n=cards.length,base=cards.reduce((sum,c)=>sum+c.reach,0)
   return <>
    {link.slot&&createPortal(<Decisions<Strategy> choices={choices} targets={targets} balance={pp.balance} queued={decision} queue={queue}/>,link.slot)}
-   <DeskHand hand={spots} selected={selected} pins={keep.map(x=>x?.slot??-1)} combo={trip?.pair.name?comboSlots(trip.cards):[false,false,false]} last={last} dealKey={Number(deal)}
+   <DeskHand act={link.act} hand={spots} selected={selected} pins={keep.map(x=>x?.slot??-1)} combo={trip?.pair.name?comboSlots(trip.cards):[false,false,false]} last={last} dealKey={Number(deal)}
     view={link.view} setView={link.setView} stamina={{total:tour.stamina,spent,next:trip?.next,travel}} undo={undo} play={play} unplay={unplay} pairs={pairs} pin={(k,j)=>{
      const held=keep[k]?.slot===j
      snapshot()
@@ -134,9 +134,10 @@ export function TourHand({link,restorePlan,pp,target,setTarget,tracks,previous,d
      swap={k===1&&canSwap?()=>{snapshot();promise('');setSwap(!swap);pick(old=>old.map((x,m)=>m===1?0:x))}:undefined}/>:null}
     plan={{lead:!trip||!chosen?(n?'Choose '+(3-n)+' more card'+(n===2?'':'s'):'Choose your plan'):over?(spent-tour.stamina)+' stamina short':chosen.mode+(trip.pair.name?' · '+trip.pair.name:''),leadNote:trip?.pair.discount&&!over?'−1 stamina':undefined,
      star:!!trip?.pair.name&&!over,tone:over?'over':trip?'ready':undefined,reach:trip&&!over?trip.reach:undefined,
-     outcome:!trip||!chosen?'One card from each row':over?'Swap a card to fit your stamina':(100-chosen.risk)+'% chance of '+points(chosen.gain)+' pts, otherwise '+points(-chosen.loss),
+     short:!trip||!chosen?(n?'One card from each group':'Tap to play. Hold to read'):over?undefined:(100-chosen.risk)+'% for '+points(chosen.gain)+', else '+points(-chosen.loss),
+     outcome:!trip||!chosen?'One card from each group':over?'Swap a card to fit your stamina':(100-chosen.risk)+'% chance of '+points(chosen.gain)+' pts, otherwise '+points(-chosen.loss),
      fix:over&&swaps?.fix?{label:'Use '+swaps.fix.name+' instead',act:()=>play(swaps.fix!.k,swaps.fix!.j)}:undefined,
-     tomorrow:last?'Final turn':tomorrow.held+' pinned · '+tomorrow.fresh+' fresh next turn',notes:last?[]:tomorrow.notes,
+     tomorrow:last?'Final turn':tomorrow.held+' pinned · '+tomorrow.fresh+' fresh next turn',notes:last?[]:tomorrow.notes.length?tomorrow.notes:tomorrow.held?[]:['Hover a card to pin it'],
      lines:trip&&chosen?[['Three cards','+'+base],...(trip.pair.name?[[trip.pair.name,'+'+trip.pair.boost]] as [string,string][]:[]),['Total reach',String(trip.reach)],
       ['Visit cost',chosen.cost+' fund'+(chosen.cost===1?'':'s')],['Headline pitch',(trip.pitch>=0?'+':'−')+Math.abs(trip.pitch).toFixed(2)]]:undefined,
      more:trip&&chosen&&<p>{withIcons([trip.travel?'Interstate travel costs 1 stamina':'No travel cost',chosen.repeat?'Repeat visit, half the gain':'',trip.relief?'Hearing assistance saves '+trip.relief+' stamina':'',

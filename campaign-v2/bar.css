@@ -36,7 +36,6 @@
 .cdesk .dayTrack>i:nth-child(7n+1):not(:first-child){margin-left:6px}.cdesk .dayTrack>i[data-vote]{background:#4a3f2a;color:#f0dfb4}.cdesk .dayTrack>i[data-day=past]{background:var(--gilt);color:var(--ink);box-shadow:inset 0 1px 0 #fff5d78c,0 1px 2px #00000080}.cdesk .dayTrack>i[data-day=today]{background:var(--gold);z-index:2}
 .cdesk .dayTrack>i:nth-child(10){flex-grow:1.3}.cdesk .dayTrack>i:last-child{flex:0 0 104px}.cdesk .dayTrack .ballot{width:14px;height:14px;stroke-width:2.5}.cdesk .dayTrack>i[data-due]:after{content:"";position:absolute;top:-4px;right:-3px;width:9px;height:9px;border-radius:50%;background:#ffb27a;box-shadow:0 0 0 2px var(--dark)}
 .cdesk .dayTrack img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:34px;height:34px;max-width:none;border-radius:50%;object-fit:cover;object-position:50% 8%;border:2px solid var(--alp);box-shadow:0 0 0 2px var(--gold),0 2px 5px #00000099}
-.cdesk .topBar+.today{padding-left:214px}
 .cdesk .voteTables{display:flex;flex-wrap:wrap;gap:14px 34px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}.cdesk .voteTables h3{font-size:16px;margin-bottom:8px}.cdesk .panel .pieKey{grid-template-columns:auto;gap:7px;min-width:190px}.cdesk .panel .pieKey>span{font-size:14px}.cdesk .panel .pieKey b{font-size:15px}
 @media(max-width:1340px) and (min-width:981px){.cdesk .ring{width:44px;height:44px}.cdesk .stats{gap:5px}.cdesk .stats>button{gap:6px}.cdesk .topBar .score{gap:9px;padding:0 2px}}
 @media(max-width:1260px){.cdesk .houseMini{display:none}}
@@ -52,7 +51,6 @@
  .cdesk .topBar .toward{height:12px;line-height:12px;font-size:13px}.cdesk .stats .statText:has(.toward) .statName{display:none}
  .cdesk .actions{grid-area:2/2/3/-1;justify-self:end}.cdesk .topBar .decisionToggle{position:relative;min-height:40px;padding:0 8px;border-radius:8px;font-size:13px;box-shadow:inset 0 1px 0 #fff,0 2px 0 #9b8348}.cdesk .topBar .decisionToggle:before{content:"";position:absolute;inset:-2px 0}.cdesk .topBar .decisionToggle i{position:absolute;right:-4px;top:-5px;min-width:19px;height:19px;padding:0 3px;background:var(--gold);color:var(--ink);font-size:12px;box-shadow:0 0 0 2px var(--dark)}
  .cdesk .dayTrack{grid-area:3/1/4/-1;gap:2px;margin-top:4px}.cdesk .dayTrack>i,.cdesk .dayTrack>i:nth-child(10),.cdesk .dayTrack>i:last-child{flex:1 1 0;height:12px;border-radius:3px}.cdesk .dayTrack>i span{display:none}.cdesk .dayTrack>i:nth-child(7n+1):not(:first-child){margin-left:3px}.cdesk .dayTrack .ballot{width:10px;height:10px;stroke-width:3}.cdesk .dayTrack img{width:24px;height:24px}.cdesk .dayTrack>i[data-due]:after{width:7px;height:7px}
- .cdesk .topBar+.today{padding-left:10px}
  .cdesk.national .topBar .you{grid-row:1}.cdesk.national .photo{height:58px}.cdesk.national .photo img{border-width:2px}.cdesk.national :is(.stats,.actions){grid-column:1/-1}
 }
 @media(max-width:384px){.cdesk .ring{width:26px;height:26px}.cdesk .topBar .ring .mi{width:11px;height:11px}.cdesk .stats{gap:3px}.cdesk .topBar .decisionToggle{padding:0 6px}}
@@ -61,7 +59,4 @@
  .cdesk.national .stats .statName{display:none}.cdesk.national .stats .statValue{font-size:14px}.cdesk.national .ring{width:27px;height:27px}
 }
 @media(prefers-reduced-motion:reduce){.cdesk .pie{animation:none}.cdesk .ring circle+circle{transition:none}}
-/* Short desktop screens give the bar its height back from gaps and padding, so the cards keep all their text. */
-@media(max-height:779px) and (min-width:981px),(min-width:981px) and (max-width:1100px){.cdesk .deskMain{padding-block:6px;row-gap:7px}.cdesk .handArea{gap:6px}.cdesk .handRows{gap:6px}.cdesk .staminaBar{min-height:36px}.cdesk .topBar+.today{min-height:33px}.cdesk .frame>:is(.pinState,.holdButton){min-height:23px}.cdesk .handSlot .pcText{padding-block:3px}.cdesk .handSlot .frame[data-rival] .pcNote{line-height:1.1;gap:0 8px}.cdesk .handSlot .pcArt,.cdesk .handSlot .frame[data-rival] .pcArt{min-height:17px}}
-@media(max-width:980px){.cdesk .handSlot .pcName[data-long]{font-size:13px;letter-spacing:-.01em}}
 .cdesk .panel .seatBar{background:var(--oth)}.cdesk .panel .seatBar i{background:var(--alp)}.cdesk .panel .seatBar i+i{background:var(--coa);margin-left:auto}.cdesk .panel .totals b:first-child{color:#b52730}.cdesk .panel .totals b:nth-child(2){color:#1c4f9c}

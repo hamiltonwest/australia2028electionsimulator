@@ -25,7 +25,12 @@ with sync_playwright() as w:
    credit=p.locator('.atlas>p');assert credit.is_visible() and 'OpenStreetMap' in credit.inner_text(),(seat,width)
    box=credit.bounding_box();assert box['x']>=0 and box['x']+box['width']<=width
    assert not any(u.endswith('/seats.geojson') for u in p.asked),'the heavy boundary file was loaded'
-   if width<980:p.locator('.mapToggle').click();p.wait_for_timeout(500)
+   # Every stop sits clear of the tools above it and the cards below it, with its name beside it.
+   low=p.locator('.suit:visible .handSlot').evaluate_all('es=>Math.min(...es.map(e=>e.getBoundingClientRect().top))');high=p.locator('.meter').bounding_box();high=high['y']+high['height']
+   for pin in p.locator('.venuePin').all():
+    box=pin.bounding_box();assert box['y']>=high-1 and box['y']+box['height']<=low+1,(seat,width,'pin hidden',box,high,low)
+   assert p.locator('.pinName[data-side]:not([data-side=none])').count()>=2,(seat,width,'names')
+   if width<980:p.locator('.mapToggle').click();p.wait_for_timeout(700)
    assert p.locator('.townName').count()>=3,(seat,width,p.locator('.townName').count())
    # Far out the country takes over, and coming home brings the streets back.
    p.locator('.modes button').first.click();p.wait_for_function("!document.querySelector('.geo').hasAttribute('data-art')")

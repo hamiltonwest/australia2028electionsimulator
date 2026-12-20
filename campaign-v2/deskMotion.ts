@@ -58,23 +58,6 @@ export function useDeal(root:RefObject<HTMLElement|null>,key:number){
  },[key])
 }
 
-/** Slide one highlight between the cards in a row instead of redrawing two outlines. */
-export function useGlide(index:number){
- const ref=useRef<HTMLSpanElement>(null),last=useRef<{x:number,y:number}>(undefined)
- useLayoutEffect(()=>{
-  const el=ref.current
-  if(!el||index<0){last.current=undefined;return}
-  const now={x:el.offsetLeft,y:el.offsetTop},old=last.current,pace=animationPace()
-  last.current=now
-  if(!pace||!el.offsetParent)return
-  const run=old&&(old.x!==now.x||old.y!==now.y)
-   ?el.animate([{transform:`translate(${old.x-now.x}px,${old.y-now.y}px)`},{transform:'none'}],{duration:340*pace,easing:settle})
-   :old?undefined:el.animate([{transform:'scale(.94)',opacity:0},{opacity:1,offset:.3},{transform:'none'}],{duration:320*pace,easing:bounce})
-  return ()=>run?.cancel()
- },[index])
- return ref
-}
-
 /** Grow a card out of its slot, or send it back. */
 export function lift(stage:HTMLElement|null,slot:HTMLElement|null,back:boolean):Promise<unknown>{
  const card=stage?.querySelector<HTMLElement>('.readLift'),pace=animationPace()
@@ -85,6 +68,13 @@ export function lift(stage:HTMLElement|null,slot:HTMLElement|null,back:boolean):
   :card.animate([small,{opacity:1,offset:.25},{transform:'none',opacity:1}],{duration:460*pace,easing:settle})).finished.catch(()=>{})
 }
 
+/** The stamina token hangs over the card's corner, so it turns about the middle of the card. */
+function token(card:HTMLElement,transform:string){
+ const el=card.nextElementSibling as HTMLElement|null
+ if(!el?.matches('.token'))return
+ if(transform)el.style.transformOrigin=card.offsetWidth/2-el.offsetLeft+'px '+(card.offsetHeight/2-el.offsetTop)+'px'
+ el.style.transform=transform
+}
 /** Cards lean towards the pointer with a spring. One listener and one frame loop serve the whole hand. */
 export function useTilt(root:RefObject<HTMLElement|null>){
  useLayoutEffect(()=>{
@@ -102,10 +92,11 @@ export function useTilt(root:RefObject<HTMLElement|null>){
     s.x+=s.vx*dt
     s.y+=s.vy*dt
     if(!s.live&&Math.abs(s.x)+Math.abs(s.y)<.02&&Math.abs(s.vx)+Math.abs(s.vy)<.2){
-     card.style.transform='';delete card.dataset.lean;cards.delete(card)
+     card.style.transform='';token(card,'');delete card.dataset.lean;cards.delete(card)
      continue
     }
     card.style.transform=`perspective(700px) rotateX(${(-s.y*7).toFixed(2)}deg) rotateY(${(s.x*8).toFixed(2)}deg)`
+    token(card,card.style.transform)
     const glare=card.lastElementChild as HTMLElement
     glare.style.transform=`translate(${(s.x*50).toFixed(1)}%,${(s.y*50).toFixed(1)}%)`
    }
@@ -131,7 +122,7 @@ export function useTilt(root:RefObject<HTMLElement|null>){
   el.addEventListener('pointerleave',leave)
   return ()=>{
    cancelAnimationFrame(frame)
-   cards.forEach((_,card)=>{card.style.transform='';delete card.dataset.lean})
+   cards.forEach((_,card)=>{card.style.transform='';token(card,'');delete card.dataset.lean})
    el.removeEventListener('pointermove',move)
    el.removeEventListener('pointerleave',leave)
   }
@@ -174,7 +165,6 @@ export function fromTray(card:HTMLElement|null|undefined,k:number){
  const pace=animationPace(),from=slotOf(k)?.getBoundingClientRect()
  if(!pace||!from||!card?.offsetParent)return
  const to=card.getBoundingClientRect()
- if(card.matches('.playing'))card.parentElement!.querySelector('.halo')?.animate([{opacity:0},{opacity:0,offset:.75},{opacity:1}],{duration:240*pace})
  card.animate([{transform:`translate(${from.left+from.width/2-to.left-to.width/2}px,${from.top+from.height/2-to.top-to.height/2}px) scale(${from.width/to.width*.7},${from.height/to.height})`,opacity:.2},{opacity:1,offset:.4},{transform:'none',opacity:1}],
   {duration:240*pace,easing:out})
 }
@@ -199,7 +189,8 @@ export function launch(root:HTMLElement|null):Promise<void>{
  const pace=animationPace()
  const picks=[...root?.querySelectorAll<HTMLElement>('.handSlot.playing .frame')??[]]
  if(!root||!pace||picks.length!==3||!HTMLElement.prototype.showPopover)return Promise.resolve()
- const boxes=picks.map(p=>p.getBoundingClientRect())
+ // Cards sit at an angle, so take their own size from the middle of the box around them.
+ const boxes=picks.map(p=>{const b=p.getBoundingClientRect(),width=p.offsetWidth,height=p.offsetHeight;return {left:b.left+(b.width-width)/2,top:b.top+(b.height-height)/2,width,height}})
  const layer=document.createElement('div')
  layer.className='cdesk flight'
  layer.popover='manual'
@@ -216,9 +207,7 @@ export function launch(root:HTMLElement|null):Promise<void>{
  })
  document.body.append(layer)
  layer.showPopover()
- const halos=[...root.querySelectorAll<HTMLElement>('.halo')]
  picks.forEach(p=>p.parentElement!.style.visibility='hidden')
- halos.forEach(h=>h.style.visibility='hidden')
  const falls=[...root.querySelectorAll<HTMLElement>('.handSlot:not(.playing),.rowLimit')].map(el=>
   el.animate([{},{opacity:0,transform:'translateY(16px) scale(.97)'}],{duration:190*pace,easing:'ease-in',fill:'forwards'}))
  if(phone){
@@ -241,7 +230,6 @@ export function launch(root:HTMLElement|null):Promise<void>{
  ],{duration:360*pace,delay:i*26*pace,easing:settle,fill:'both'}))
  flight={layer,clones,timer:window.setTimeout(clearFlight,2600),restore(){
   picks.forEach(p=>p.parentElement!.style.visibility='')
-  halos.forEach(h=>h.style.visibility='')
   falls.forEach(a=>a.cancel())
  }}
  // Commit while the cards are still travelling. The compositor hides the calculation.

@@ -20,7 +20,7 @@ with sync_playwright() as w:
    assert p.evaluate('seen')==[3]*turn,(width,p.evaluate('seen'))
    assert all(o=='' for o in p.evaluate("[...document.querySelectorAll('.reportCard .frame')].map(e=>e.style.opacity)"))
    p.locator('dialog[open] .commit').first.click();p.locator('dialog[open]').wait_for(state='detached')
-   assert p.evaluate("[...document.querySelectorAll('.handSlot,.halo')].every(e=>e.style.visibility!=='hidden')")
+   assert p.evaluate("[...document.querySelectorAll('.handSlot')].every(e=>e.style.visibility!=='hidden')")
   assert not errors,errors
   print(width,'flights',p.evaluate('seen'));p.close()
  b.close()

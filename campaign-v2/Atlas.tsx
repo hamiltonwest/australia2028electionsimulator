@@ -15,15 +15,17 @@ const partyRoom=(r:Row)=>seatParty(r.winner,r,seats)
 /** Softer tints keep black labels, pins and boundaries readable on the beta desk. */
 const soft=(r:Row)=>softTint(partyRoom(r))
 const national=L.latLngBounds([[-44,112],[-10,154]])
-type Props={smooth?:boolean,picked?:string,spread?:string,sites?:string[],origin?:string,selected?:string,prior?:House,targeting?:boolean,projection?:House,final?:boolean,stops?:string[],spots?:ReadonlyMap<string,[number,number]>,rival?:number,voting?:readonly string[],shared?:(name:string)=>string|undefined,seat:string,choose:(seat:string)=>void,focus:number,booth:number,onPin:(i:number)=>void}
+type Props={open?:boolean,onStop?:(j:number)=>void,smooth?:boolean,picked?:string,spread?:string,sites?:string[],origin?:string,selected?:string,prior?:House,targeting?:boolean,projection?:House,final?:boolean,stops?:string[],spots?:ReadonlyMap<string,[number,number]>,rival?:number,voting?:readonly string[],shared?:(name:string)=>string|undefined,seat:string,choose:(seat:string)=>void,focus:number,booth:number,onPin:(i:number)=>void}
 // Leaflet drops any camera move asked for during a zoom. Finish the running zoom first so the latest request wins.
 const settleZoom=(m:L.Map)=>{
  const inner=m as unknown as {_animatingZoom?:boolean,_onZoomTransitionEnd?:()=>void}
  if(inner._animatingZoom)inner._onZoomTransitionEnd?.()
 }
-export default function Atlas({smooth=false,picked,spread,sites,origin,selected,prior,targeting,projection,final,seat,choose,focus,booth,onPin,stops,spots,rival=0,voting,shared}:Props){
+export default function Atlas({open=false,onStop,smooth=false,picked,spread,sites,origin,selected,prior,targeting,projection,final,seat,choose,focus,booth,onPin,stops,spots,rival=0,voting,shared}:Props){
  const callback=useRef(choose)
  callback.current=choose
+ const stopped=useRef(onStop)
+ stopped.current=onStop
  const current=useRef(projection)
  current.current=projection
  const tint=forecastColours
@@ -44,14 +46,27 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
  const el=useRef<HTMLDivElement>(null)
  const map=useRef<L.Map|null>(null)
  const areas=useRef(new Map<string,L.Polygon>())
- const moved=useRef(false),lastFocus=useRef(focus),refit=useRef<()=>void>(undefined)
+ const moved=useRef(false),lastFocus=useRef(focus),refit=useRef<(animate?:boolean)=>void>(undefined)
  const [status,ready]=useState('Loading boundaries…')
  const [overview,setOverview]=useState(true)
  const [place,setPlace]=useState('')
  const art=useRef<{layer:ArtLayer,data:Art}>(undefined),[drawn,setDrawn]=useState('')
  // Leave space for the capital city boxes.
- const room=()=>!smooth||!targeting&&innerWidth<=980?{}:innerWidth>980?{paddingTopLeft:[74,0] as [number,number],paddingBottomRight:[30,0] as [number,number]}:
-  (el.current?.clientHeight??0)>150?{paddingTopLeft:[2,50] as [number,number],paddingBottomRight:[6,6] as [number,number]}:{}
+ const room=()=>{
+  if(!smooth)return {}
+  const {top,bottom}=cover(),wide=innerWidth>980
+  return {paddingTopLeft:[wide&&targeting?150:4,top] as [number,number],paddingBottomRight:[wide&&targeting?150:4,bottom] as [number,number]}
+ }
+ /** The tools float over the top of the beta map and the cards over the bottom. Frame everything in the space between. */
+ const cover=()=>{
+  const desk=el.current?.closest('.deskMain'),rows=desk?.querySelector<HTMLElement>('.handRows'),tools=desk?.querySelector<HTMLElement>('.staminaBar')
+  if(!desk||!rows)return {top:4,bottom:4}
+  const high=el.current!.clientHeight,top=(tools?.querySelector<HTMLElement>('.meter')?.offsetHeight??40)+16+(innerWidth<=980&&desk.parentElement!.dataset.view==='-1'?targeting?106:56:0)
+  const away=desk.parentElement!.dataset.view==='-1'
+  const bottom=away?12:rows.offsetHeight+(innerWidth>980?42:14)
+  return high-top-bottom>90?{top,bottom}:{top:4,bottom:Math.min(bottom,Math.max(4,high-100))}
+ }
+ const gap=()=>innerWidth>980?{left:150,right:150,y:26}:{left:40,right:92,y:22}
  // Western Australia fills a phone before it reaches zoom 5. Opening a state shows its seats whatever its size.
  const into=useRef<number>(undefined)
  const wide=()=>{
@@ -64,8 +79,9 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
   if(!m||!inside.length)return
   settleZoom(m)
   const box=inside.reduce((b,a)=>b.extend(a.getBounds()),L.latLngBounds([]))
-  into.current=m.getBoundsZoom(box,false,L.point(20,20))
-  m.fitBounds(box,{animate:true,padding:[10,10]})
+  into.current=m.getBoundsZoom(box,false,smooth?L.point(20,cover().top+cover().bottom+12):L.point(20,20))
+  const {top,bottom}=cover()
+  m.fitBounds(box,smooth?{animate:true,paddingTopLeft:[10,top+6],paddingBottomRight:[10,bottom+6]}:{animate:true,padding:[10,10]})
  }
  const stateView=useRef(zoomState)
  stateView.current=zoomState
@@ -77,14 +93,14 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
   const m=map.current=L.map(el.current!,{preferCanvas:false,zoomSnap:smooth?.1:.25,minZoom:smooth?1:2,maxZoom:16,attributionControl:false,zoomAnimation:smooth,markerZoomAnimation:smooth,zoomControl:!smooth})
   const far=()=>el.current?.toggleAttribute('data-far',m.getZoom()<6.5)
   far();m.on('zoomend',far)
-  if(smooth)L.control.zoom({position:'bottomright'}).addTo(m)
+  if(smooth)L.control.zoom({position:'topright'}).addTo(m)
   home()
   let tall=el.current!.clientHeight
   const observer=new ResizeObserver(()=>{
    m.invalidateSize()
    // A phone switches between a map strip and a full map. Frame the stops again for the new shape.
    const now=el.current?.clientHeight??0
-   if(smooth&&Math.abs(now-tall)>60){tall=now;refit.current?.()}
+   if(smooth&&Math.abs(now-tall)>30){tall=now;refit.current?.()}
   })
   observer.observe(el.current!)
   const controller=new AbortController()
@@ -127,8 +143,9 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
   const group=L.layerGroup().addTo(map.current!)
   const centre=(name:string)=>areas.current.get(name)!.getCenter()
   const from=origin&&centre(origin)
-  if(from&&selected)L.polyline([from,centre(selected)],{weight:3,dashArray:'6 6',color:smooth?'#1a1814':'#142939',interactive:false,className:'route'}).addTo(group)
   const m=map.current!
+  if(from&&selected)if(smooth)trip(from,centre(selected)).addTo(group)
+  else L.polyline([from,centre(selected)],{weight:3,dashArray:'6 6',color:'#142939',interactive:false,className:'route'}).addTo(group)
   if(selected&&spread){
    L.polyline([centre(selected),centre(spread)],{weight:4,color:'#f3a823',interactive:false}).addTo(group)
    L.circleMarker(centre(spread),{radius:17,color:'#ffcf4b',weight:4,fillOpacity:.15,interactive:false,className:'blitzTarget'}).addTo(group)
@@ -138,16 +155,18 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
    pins.clearLayers()
    const remaining=new Set(sites)
    for(const first of remaining){
-    const nearby=[...remaining].filter(name=>m.latLngToLayerPoint(centre(first)).distanceTo(m.latLngToLayerPoint(centre(name)))<32)
+    const nearby=[...remaining].filter(name=>m.latLngToLayerPoint(centre(first)).distanceTo(m.latLngToLayerPoint(centre(name)))<(smooth?38:32))
     nearby.forEach(n=>remaining.delete(n))
     const grouped=nearby.length>1
     const bounds=L.latLngBounds(nearby.map(centre))
     const label=grouped?'Zoom to '+nearby.join(', '):'Venue '+(sites!.indexOf(first)+1)+' · '+first
     const picked=selected&&nearby.includes(selected)
     const icon=L.divIcon({className:'tourPin'+(picked?' pickedStop':'')+(grouped?' tourCluster':''),
-     html:grouped?String(nearby.length)+'×':String(sites!.indexOf(first)+1),iconSize:grouped?[34,34]:[26,26]})
+     html:grouped?String(nearby.length)+'×':String(sites!.indexOf(first)+1)+(smooth?pinName(first):''),iconSize:smooth?wide()?[28,28]:pinSize():grouped?[34,34]:[26,26]})
     function inspect(){
-     if(grouped)m.fitBounds(bounds,{padding:[35,35],maxZoom:14,animate:smooth})
+     if(grouped&&smooth){settleZoom(m);const c=cover();m.fitBounds(bounds,{paddingTopLeft:[50,c.top+30],paddingBottomRight:[50,c.bottom+30],maxZoom:14,animate:true})}
+     else if(grouped)m.fitBounds(bounds,{padding:[35,35],maxZoom:14,animate:smooth})
+     else if(stopped.current)stopped.current(sites!.indexOf(first))
      else callback.current(first)
     }
     L.marker(bounds.getCenter(),{icon,title:label,alt:label,zIndexOffset:300}).bindTooltip(label)
@@ -161,28 +180,33 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
  useEffect(()=>{
   if(!spread||!selected||status)return
   const points=[spread,selected].map(n=>areas.current.get(n)!.getCenter())
-  map.current?.fitBounds(L.latLngBounds(points),{padding:[35,35],maxZoom:12,animate:smooth})
+  const c=cover()
+  map.current?.fitBounds(L.latLngBounds(points),smooth?{paddingTopLeft:[60,c.top+30],paddingBottomRight:[60,c.bottom+30],maxZoom:12,animate:true}:{padding:[35,35],maxZoom:12,animate:smooth})
  },[spread,selected,status])
  useEffect(()=>{
    if(status)return
    const m=map.current!, a=areas.current.get(seat)!
    a.setStyle({color:smooth?'#1a1814':'#172b37',weight:3,fillOpacity:smooth?1:.94}).bringToFront()
    // Sydney includes Lord Howe Island. Fit the dealt stops, even when one is offshore.
-   const points=results(seat).b
+   const points=results(seat).b,site=(offices as unknown as Record<string,[string,string,number,number]>)[seat]
    const tour=L.latLngBounds([])
    for(const [lat,lon,,,kind,name] of points){
     if(kind===1&&lat!=null&&lon!=null&&stops?.includes(name))tour.extend([lat,lon])
    }
-   if(spots)for(const n of stops??[]){const at=spot(n);if(at)tour.extend(at)}
+   if(spots){
+    for(const n of stops??[]){const at=spot(n);if(at)tour.extend(at)}
+    if(tour.isValid()&&site)tour.extend([site[2],site[3]])
+   }
    const frame=(animate:boolean)=>{
     if(smooth&&el.current!.clientHeight<60)return
     // Leaflet keeps its old size until told. An animated fit against that size lands in the wrong place.
     if(smooth&&m.getSize().y!==el.current!.clientHeight){m.invalidateSize({animate:false});animate=false}
     settleZoom(m)
-    const room=smooth?Math.min(54,el.current!.clientHeight*.17):30
-    m.fitBounds(tour.isValid()?tour:a.getBounds(),{padding:[room,room],maxZoom:13,animate})
+    if(!smooth){m.fitBounds(tour.isValid()?tour:a.getBounds(),{padding:[30,30],maxZoom:13,animate});return}
+    const c=cover(),g=gap()
+    m.fitBounds(tour.isValid()?tour:a.getBounds(),{paddingTopLeft:[g.left,c.top+g.y],paddingBottomRight:[g.right,c.bottom+g.y],maxZoom:13,animate})
    }
-   refit.current=targeting?()=>{if(into.current===undefined&&m.getZoom()<5.5&&el.current!.clientHeight>=60)m.fitBounds(national,{animate:false,...room()})}:()=>frame(false)
+   refit.current=targeting?(animate=false)=>{if(into.current===undefined&&m.getZoom()<5.5&&el.current!.clientHeight>=60){settleZoom(m);m.fitBounds(national,{animate,...room()})}}:(animate=false)=>frame(animate)
    // On the beta desk only an explicit zoom moves a national map. Picking a card never does.
    if(!targeting||(smooth?focus!==lastFocus.current:focus>0))frame(smooth&&moved.current)
    moved.current=true
@@ -193,9 +217,9 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
    const office=smooth?(offices as unknown as Record<string,[string,string,number,number,string]>)[seat]:undefined
    if(office){
     const label='Electorate office · '+office[0]+', '+office[1]
-    L.marker([office[2],office[3]],{keyboard:false,title:label,alt:label,zIndexOffset:-100,icon:L.divIcon({className:'officePin',iconSize:[22,22],html:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.200 3 9.200h2V16h3.600v-4h2.800v4H15V9.200h2z"/></svg>'})}).bindTooltip(label).addTo(base)
+    L.marker([office[2],office[3]],{keyboard:false,title:label,alt:label,zIndexOffset:-100,icon:L.divIcon({className:'officePin',iconSize:[28,28],html:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.200 3 9.200h2V16h3.600v-4h2.800v4H15V9.200h2z"/></svg>'})}).bindTooltip(label).addTo(base)
    }
-   const pinIcon=(n:number)=>L.divIcon({className:'venuePin pin'+n+(spots&&n===rival?' rivalPin':''),html:String(n+1),iconSize:[26,26]})
+   const pinIcon=(n:number)=>L.divIcon({className:'venuePin pin'+n+(spots&&n===rival?' rivalPin':''),html:String(n+1)+(spots&&stops?.[n]?pinName(stops[n]):''),iconSize:smooth?pinSize():[26,26]})
    if(spots){
     stops?.forEach((name,n)=>{
      const at=spot(name)
@@ -239,7 +263,8 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
    if(!row||status||row[0]==null||row[1]==null||smooth&&el.current!.clientHeight<60)return
    settleZoom(map.current!)
    // Keep the camera still when the chosen stop is already in view.
-   if(!smooth||!map.current!.getBounds().pad(-.02).contains([row[0],row[1]]))map.current!.setView([row[0],row[1]],stops?12:14,{animate:smooth})
+   if(!smooth)map.current!.setView([row[0],row[1]],stops?12:14,{animate:smooth})
+   else{const c=cover();map.current!.panInside([row[0],row[1]],{paddingTopLeft:[30,c.top+24],paddingBottomRight:[30,c.bottom+24],animate:true})}
    setPlace('2025 · '+row[5]+' · '+row[2].toLocaleString('en-AU')+' votes · '+(row[3]/10).toFixed(1)+'% '+results(seat).f[0][1])
  },[booth,seat,status])
  useEffect(()=>{
@@ -266,14 +291,15 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
   function write(){
    names.clearLayers()
    taken=[]
-   const view=m.getPixelBounds()
+   const view=m.getPixelBounds(),labels=pinNames()
    const places=[...(sites??[]).map(n=>areas.current.get(n)?.getBounds().getCenter()),...(m.getZoom()>=5?stops??[]:[]).map(n=>{
     const at=spot(n)
     return at?L.latLng(at):undefined})]
    const pins=places.flatMap(p=>p?[L.bounds(m.project(p).subtract([22,22]),m.project(p).add([22,22]))]:[])
+   taken.push(...labels)
    // Far out, each state's seat count says more than the names of a few huge electorates.
    // The phone's map strip is too short for them.
-   if(wide()){if(el.current!.clientHeight>=150)states();return}
+   if(wide()){taken=[];states();return}
    const boxes=projection!.rows.flatMap(r=>{
     const area=areas.current.get(r.name)
     if(!area)return []
@@ -286,7 +312,7 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
     const spots=[[0,0],[0,42],[0,-42],...(r.name===seat?[[-86,0],[86,0],[-78,42],[78,42],[0,78],[0,-78]]:[])]
     const found=spots.map(([x,y])=>middle.add([x,y])).find(p=>{
      const spot=L.bounds([p.x-62,p.y-19],[p.x+62,p.y+19])
-     return p.x>view.min!.x+58&&p.x<view.max!.x-58&&p.y>view.min!.y+20&&p.y<view.max!.y-48&&!taken.some(t=>t.intersects(spot))&&!pins.some(t=>t.intersects(spot))
+     return p.x>view.min!.x+58&&p.x<view.max!.x-58&&p.y>view.min!.y+cover().top+14&&p.y<view.max!.y-cover().bottom-20&&!taken.some(t=>t.intersects(spot))&&!pins.some(t=>t.intersects(spot))
     })
     if(!found)continue
     const at=found,box=L.bounds([at.x-64,at.y-22],[at.x+64,at.y+22])
@@ -296,13 +322,33 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
    }
    towns()
   }
+  /** Put each stop's name on the side of its pin with room. Names give way to pins, the screen edge and each other. */
+  function pinNames(){
+   const frame=el.current!.getBoundingClientRect(),origin=m.getPixelBounds().min!,far=wide(),safe=cover()
+   const pins=[...el.current!.querySelectorAll<HTMLElement>('.venuePin,.tourPin')].map(pin=>{const b=pin.getBoundingClientRect();return {pin,x:b.left+b.width/2-frame.left,y:b.top+b.height/2-frame.top,r:b.width/2}})
+   const on=(p:HTMLElement)=>Number(p.matches('.chosen,.pickedStop')),used:[number,number,number,number][]=[]
+   // The floating tools cover names too.
+   const tools=[...el.current!.closest('.deskMain')?.querySelectorAll('.meter,.mapTools,.modes,.mapSearch,.inspection')??[]].map(t=>t.getBoundingClientRect()).filter(b=>b.width).map(b=>[b.left-frame.left,b.top-frame.top,b.right-frame.left,b.bottom-frame.top])
+   for(const {pin,x,y,r} of [...pins].sort((a,b)=>on(b.pin)-on(a.pin))){
+    const name=pin.querySelector<HTMLElement>('.pinName')
+    if(!name)continue
+    const w=name.offsetWidth,sides:[string,number,number][]=[['right',x+r-6,y-13],['left',x-r+6-w,y-13],['below',x-w/2,y+r+1],['above',x-w/2,y-r-27]]
+    if(x>frame.width*.6)sides.unshift(...sides.splice(1,1))
+    const spot=far&&!on(pin)?undefined:sides.find(([,a,b])=>a>4&&a+w<frame.width-4&&b>safe.top-6&&b+26<frame.height-safe.bottom+12&&
+     !tools.some(u=>a<u[2]&&a+w>u[0]&&b<u[3]&&b+26>u[1])&&!used.some(u=>a<u[2]&&a+w>u[0]&&b<u[3]&&b+26>u[1])&&!pins.some(p=>p.pin!==pin&&a<p.x+p.r&&a+w>p.x-p.r&&b<p.y+p.r&&b+26>p.y-p.r))
+    name.dataset.side=spot?.[0]??'none'
+    if(spot)used.push([spot[1],spot[2],spot[1]+w,spot[2]+26])
+   }
+   return used.map(([a,b,c,d])=>L.bounds([a+origin.x,b+origin.y],[c+origin.x,d+origin.y]))
+  }
   function states(){
-   const phone=el.current!.clientWidth<520,pen=document.createElement('canvas').getContext('2d',{willReadFrequently:true})!
+   const clear=el.current!.clientHeight-cover().top-cover().bottom,tiny=clear<170,phone=el.current!.clientWidth<520||clear<330,pen=document.createElement('canvas').getContext('2d',{willReadFrequently:true})!
    const full={head:phone?14:15,size:12,high:phone?13:14},less={head:12,size:11,high:11.5},least={head:11,size:10,high:10},family=getComputedStyle(el.current!).getPropertyValue('--text')||'sans-serif'
    const width=(text:string,font:string)=>{pen.font=font;return pen.measureText(text).width+3}
-   for(const s of stateTally(projection!,seats)){
-    const settings=stateSettings(s.lines)
-    let lines=settings[phone&&s.state==='ACT'?settings.length/2:0],type=full,at=L.latLng(phone?actSpot.phone:actSpot.wide)
+   for(const s of stateTally(projection!,seats).sort((a,b)=>Number(a.state==='TAS')-Number(b.state==='TAS'))){
+    // A very small map has room for the initials only. Tapping a state shows the rest.
+    const settings=tiny?[[]]:stateSettings(s.lines)
+    let lines=settings[phone&&s.state==='ACT'&&!tiny?settings.length/2:0],type=full,at=L.latLng(phone?actSpot.phone:actSpot.wide)
     if(s.state!=='ACT'){
      // Draw the state, less any numbered stops, then find the fullest wording that lies wholly on it.
      const shapes=projection!.rows.flatMap(r=>r.state===s.state?areas.current.get(r.name)??[]:[])
@@ -320,14 +366,17 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
      // Where a summary has to spill, it spills into the sea and not over another state's text.
      for(const t of taken)for(let y=Math.max(0,Math.floor(t.min!.y-o.y));y<Math.min(h,t.max!.y-o.y);y++)for(let x=Math.max(0,Math.floor(t.min!.x-o.x));x<Math.min(w,t.max!.x-o.x);x++)land[y*w+x]=-3
      // Only a state too small for initials at full size drops a step or two. Tapping it zooms in.
-     const tries=[full,less,least].flatMap(type=>(type===full?settings:settings.slice(settings.length/2)).map(l=>({l,type,
+     const tries=[full,less,least].flatMap(type=>(type===full||tiny?settings:settings.slice(settings.length/2)).map(l=>({l,type,
       fit:fitText(land,w,h,[[width(s.state,`700 ${type.head}px ${family}`),type.head+2],...l.map(t=>[width(t,`600 ${type.size}px ${family}`),type.high] as [number,number])])})))
      const won=tries.find(t=>t.fit.cover>.985)??tries.reduce((a,b)=>b.fit.cover>a.fit.cover+.01?b:a)
      lines=won.l;type=won.type;at=m.unproject(o.add([won.fit.x,won.fit.y]))
     }
-    const wide=Math.ceil(Math.max(...lines.map(l=>width(l,`600 ${type.size}px ${family}`)))+4),tall=lines.length*type.high+type.head+2,middle=m.project(at)
+    const wide=Math.ceil(Math.max(width(s.state,`700 ${type.head}px ${family}`),...lines.map(l=>width(l,`600 ${type.size}px ${family}`)))+4),tall=lines.length*type.high+type.head+2
+    let middle=m.project(at)
+    // Tasmania has open sea below it, so it makes way for Victoria.
+    if(s.state==='TAS')for(const t of taken)if(t.intersects(L.bounds(middle.subtract([wide/2,tall/2]),middle.add([wide/2,tall/2]))))middle=L.point(middle.x,t.max!.y+tall/2)
     taken.push(L.bounds(middle.subtract([wide/2,tall/2]),middle.add([wide/2,tall/2])))
-    const label=L.marker(at,{title:stateText(s),alt:stateText(s),zIndexOffset:-400,icon:L.divIcon({className:'seatName stateName',iconSize:[wide,tall],
+    const label=L.marker(m.unproject(middle),{title:stateText(s),alt:stateText(s),zIndexOffset:-400,icon:L.divIcon({className:'seatName stateName',iconSize:[wide,tall],
      html:'<b style="font-size:'+type.head+'px;line-height:'+(type.head+2)+'px">'+s.state+'</b>'+lines.map(l=>'<span style="font-size:'+type.size+'px;line-height:'+type.high+'px">'+l+'</span>').join('')})}).addTo(names)
     const open=()=>zoomState(s.state)
     label.on('click',open).on('keydown',e=>{if(['Enter',' '].includes(e.originalEvent.key)){e.originalEvent.preventDefault();open()}})
@@ -337,7 +386,7 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
    const a=art.current
    if(!a||!el.current?.hasAttribute('data-art')||el.current.clientHeight<160)return
    const view=m.getPixelBounds(),zoom=m.getZoom()
-   const pins=(stops??[]).flatMap(n=>{const at=spot(n);return at?[m.project(at)]:[]}).concat(homeBase?[m.project(homeBase)]:[]).map(p=>L.bounds(p.subtract([19,19]),p.add([19,19])))
+   const pins=(stops??[]).flatMap(n=>{const at=spot(n);return at?[m.project(at)]:[]}).concat(homeBase?[m.project(homeBase)]:[]).map(p=>L.bounds(p.subtract([21,21]),p.add([21,21])))
    let left=Math.round(view.getSize().x*view.getSize().y/15000)
    for(const [name,lat,lon,rank,inside] of a.data.places){
     if(!left)break
@@ -354,14 +403,28 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
   write()
   m.on('moveend',write)
   return ()=>{m.off('moveend',write);if(map.current===m)names.remove()}
- },[status,projection,seat,smooth,siteKey,stopKey,drawn])
+ },[status,projection,seat,smooth,siteKey,stopKey,drawn,picked,selected,voteKey,focus])
  // Election night shows the whole country, wherever the player last zoomed.
  useEffect(()=>{if(smooth&&targeting&&final&&!status)home()},[final,status,smooth,targeting])
  useEffect(()=>{
   if(!smooth||status||!selected||final)return
-  const at=areas.current.get(selected)!.getCenter(),m=map.current!
-  if(!m.getBounds().contains(at))m.panTo(at,{animate:true,duration:.4})
+  const at=areas.current.get(selected)!.getCenter(),m=map.current!,c=cover()
+  m.panInside(at,{paddingTopLeft:[30,c.top+24],paddingBottomRight:[30,c.bottom+24],animate:true,duration:.4})
  },[selected,status,smooth])
+ // Tucking the cards away frees the bottom of the map, so frame it again.
+ const tucked=useRef(open)
+ useEffect(()=>{
+  if(!smooth||status||tucked.current===open)return
+  tucked.current=open
+  refit.current?.(true)
+ },[open,smooth,status])
+ useEffect(()=>{
+  // The trip from the electorate office to the chosen stop.
+  const from=(offices as unknown as Record<string,[string,string,number,number]>)[seat],to=picked&&spots?spot(picked):undefined
+  if(!smooth||status||!from||!to||final)return
+  const line=trip(L.latLng(from[2],from[3]),L.latLng(to)).addTo(map.current!)
+  return ()=>{line.remove()}
+ },[picked,seat,status,smooth,final])
  useEffect(()=>{
   if(!smooth)return
   // Mark the pin without rebuilding markers, which would restart their entrance.
@@ -377,12 +440,12 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
  </div>
  <div className="geo" ref={el} aria-label="Map of federal electorates"/>
  <div className="mapStrip" data-far={overview||undefined}> {smooth&&targeting&&projection&&!status&&<Cities areas={areas.current} projection={projection} faded={r=>layer==='Close races'?r.margin>2:layer==='Changes'?prior?.rows.find(x=>x.name===r.name)?.winner===r.winner:false}
-  sites={sites} selected={selected} seat={seat} open={b=>{if(!map.current)return;settleZoom(map.current);map.current.fitBounds(b,{animate:true,padding:[8,8]})}}/>}</div>
+  sites={sites} selected={selected} seat={seat} open={b=>{if(!map.current)return;settleZoom(map.current);const c=cover();map.current.fitBounds(b,{animate:true,paddingTopLeft:[8,c.top+4],paddingBottomRight:[8,c.bottom+4]})}}/>}</div>
  <div role="status">{status||place||(stops&&!overview?'1 · Rival     /     2 & 3 · Other venues':overview?'Select an electorate':'Zoom in for polling places')}</div>
  {projection&&<small>{final?'House winners':'Projected winners'} · {projection.rows.length} seats</small>}
  <div className="legend">{Object.keys(palette).slice(0,projection?5:4).map(p=><span key={p}><i style={{background:palette[p]}}/>{p}</span>)}</div>
  {smooth&&drawn?<p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a><span className="more"> contributors, via <a href="https://openmaptiles.org/">OpenMapTiles</a> · <a href="https://geo.abs.gov.au/arcgis/rest/services/ASGS2025/CED/MapServer/1">Adapted ABS boundaries</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Leaflet</span></p>:
- <p className={smooth?'full':undefined}>{!smooth&&'Simulator seats · '}2025 AEC booths · <a href="https://geo.abs.gov.au/arcgis/rest/services/ASGS2025/CED/MapServer/1">Adapted ABS boundaries</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Leaflet</p>}
+ <p className={smooth?'full':undefined}>{smooth?'AEC 2025 · ':'Simulator seats · 2025 AEC booths · '}<a href="https://geo.abs.gov.au/arcgis/rest/services/ASGS2025/CED/MapServer/1">{smooth?'ABS boundaries':'Adapted ABS boundaries'}</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Leaflet</p>}
  </div>
 }
 
@@ -403,6 +466,14 @@ function Cities({areas,projection,faded,sites,selected,seat,open}:{areas:Map<str
    <svg viewBox="0 0 100 100" aria-hidden="true">{shapes.map(x=>{const r=projection.rows.find(r=>r.name===x.seat)!;return <path key={x.seat} d={x.d} fill={faded(r)?'#ddd6c3':soft(r)}/>})}
     {shapes.filter(x=>x.seat===seat).map(x=><path key="seat" d={x.d} className="here"/>)}
     {here.map(h=><g key={h.s} className={h.s===selected?'on':undefined}><circle cx={h.at[0]} cy={h.at[1]} r="13"/><text x={h.at[0]} y={h.at[1]+6.500}>{h.i+1}</text></g>)}</svg><span>{name}</span></button>})}</div>
+}
+const pinSize=():[number,number]=>innerWidth>980?[36,36]:[34,34]
+const pinName=(name:string)=>'<span class="pinName" aria-hidden="true">'+name.replace(/[<&]/g,'').replace(/ \((?!Hon).*\)$/,'')+'</span>'
+/** A bowed line from where you are to where you are going. */
+function trip(from:L.LatLng,to:L.LatLng){
+ const crs=L.CRS.EPSG3857,a=crs.latLngToPoint(from,12),b=crs.latLngToPoint(to,12),bend=L.point((a.x+b.x)/2-(b.y-a.y)*.16,(a.y+b.y)/2+(b.x-a.x)*.16)
+ const line=Array.from({length:25},(_,i)=>{const t=i/24,u=1-t;return crs.pointToLatLng(L.point(u*u*a.x+2*u*t*bend.x+t*t*b.x,u*u*a.y+2*u*t*bend.y+t*t*b.y),12)})
+ return L.layerGroup([L.polyline(line,{weight:6,color:'#1a1814',interactive:false,className:'route',smoothFactor:0}),L.polyline(line,{weight:3,color:'#f3d58a',dashArray:'1 8',interactive:false,className:'route',smoothFactor:0})])
 }
 const stateText=(s:ReturnType<typeof stateTally>[number])=>s.state+', '+s.lines.map(l=>l.seats+' '+l.name).join(', ')+'. Zoom in'
 const rings=(x:unknown):L.LatLng[][]=>Array.isArray(x)?Array.isArray(x[0])?x.flatMap(rings):[x as L.LatLng[]]:[]

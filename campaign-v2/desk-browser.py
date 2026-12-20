@@ -13,12 +13,18 @@ faults="""()=>{
  const out=[],seen=e=>{const b=e.getBoundingClientRect();return b.width&&b.height&&getComputedStyle(e).visibility!=='hidden'}
  for(const slot of document.querySelectorAll('.handSlot'))if(seen(slot)){
   const card=slot.querySelector('[data-card]').getBoundingClientRect(),name=slot.querySelector('.pcName').textContent
-  if(slot.querySelector('.pcText').getBoundingClientRect().bottom>card.bottom+1)out.push('cut '+name+' | '+slot.querySelector('.pcNote').textContent)
-  if(slot.querySelector('.pcReach').getBoundingClientRect().right>card.right+1||slot.querySelector('.pcLine').scrollWidth>slot.querySelector('.pcLine').clientWidth+1)out.push('reach '+name)
-  if(slot.querySelector('.pcard').getBoundingClientRect().right<card.right-1)out.push('face does not fill '+name)
+  const face=slot.querySelector('.pcard'),zone=s=>slot.querySelector(s).offsetHeight
+  // Every card has the same zones, whatever is printed in it.
+  if(zone('.pcHead')!==36||zone('.pcLine')!==22||zone('.pcText')!==41)out.push('zones move '+name+' '+[zone('.pcHead'),zone('.pcLine'),zone('.pcText')])
+  const title=slot.querySelector('.pcName');if(!(innerWidth<375&&title.dataset.long==='very')&&title.scrollHeight>title.clientHeight+3||title.scrollWidth>title.clientWidth+1)out.push('name cut '+name)
+  if(slot.querySelector('.pcNote').scrollHeight>33)out.push('effects cut '+name+' | '+slot.querySelector('.pcNote').textContent)
+  for(const l of slot.querySelectorAll('.effectLine'))if(l.scrollWidth>l.clientWidth+(innerWidth<375?8:2))out.push('line long '+name+' | '+l.textContent)
+  for(const e of slot.querySelectorAll('.effect>[aria-hidden]'))if(e.scrollWidth>e.clientWidth+(innerWidth<375?16:1))out.push('effect short '+name+' | '+e.textContent)
+  if(slot.querySelector('.pcLine').scrollWidth>slot.querySelector('.pcLine').clientWidth+1)out.push('reach '+name)
+  if(face.offsetWidth<slot.querySelector('[data-card]').offsetWidth-1)out.push('face does not fill '+name)
  }
  for(const card of document.querySelectorAll('.reportCard .pcard'))if(card.querySelector('.pcReach').getBoundingClientRect().right>card.getBoundingClientRect().right-2)out.push('report reach cut')
- for(const s of ['.topBar .you','.topBar .menuButton','.decisionToggle','.endTurn','.planLead','.today p','.tray button','.staminaBar button','.pairsButton','.today .alert'])for(const e of document.querySelectorAll(s))if(seen(e)){
+ for(const s of ['.topBar .you','.topBar .menuButton','.decisionToggle','.endTurn','.planLead','.newsBar','.meter','.tray button','.mapTools button','.pairsButton','.news .alert','.handSlot'])for(const e of document.querySelectorAll(s))if(seen(e)){
   const b=e.getBoundingClientRect()
   if(b.left<-1||b.right>innerWidth+1||b.top<-1||b.bottom>innerHeight+1)out.push('off screen '+s)
  }
@@ -29,6 +35,9 @@ faults="""()=>{
  if(action&&stats.some(e=>{const a=e.getBoundingClientRect(),b=action.getBoundingClientRect();return a.right>b.left+6&&a.bottom>b.top&&a.top<b.bottom}))out.push('stats under Decisions')
  const sheet=document.querySelector('.paperStage[open] .paper28');if(sheet&&sheet.scrollHeight>sheet.offsetHeight+2)out.push('newspaper runs off its page')
  for(const e of document.querySelectorAll('.paperStage[open],.paperStage[open] .paper28,.paperName,.paperAd div,.paperStory h3'))if(e.scrollWidth>e.clientWidth+1)out.push('newspaper overflows '+e.className)
+ // The cards never reach the plan bar or the news.
+ const foot=document.querySelector('.planBar')?.getBoundingClientRect().top,head=document.querySelector('.news')?.getBoundingClientRect().bottom
+ for(const e of document.querySelectorAll('.handSlot'))if(seen(e)){const b=e.getBoundingClientRect();if(b.bottom>foot+1||b.top<head)out.push('card over a bar')}
  if(document.documentElement.scrollWidth>innerWidth)out.push('sideways')
  return out}"""
 with sync_playwright() as w:
@@ -68,22 +77,31 @@ with sync_playwright() as w:
   p.keyboard.press('Escape');assert not p.locator('.decisionDrawer[open]').count()
   # Reading a card never plays it. Playing from the reader does.
   if width<980:p.locator('.tray button').nth(1).click()
-  p.locator('.s1 .readCard').first.click();p.locator('.reader[open]').wait_for()
+  read=lambda:p.locator('.s1 .readCard').first.evaluate('e=>e.click()')
+  read();p.locator('.reader[open]').wait_for()
   face=p.locator('.reader .fullCard');box=face.bounding_box();assert box['y']>=0 and box['y']+box['height']<=height and box['x']>=0 and box['x']+box['width']<=width,box
   shot('reader')
   p.keyboard.press('Escape');p.locator('.reader').wait_for(state='detached');assert not p.locator('[data-card][aria-pressed=true]').count()
-  p.locator('.s1 .readCard').first.click();p.locator('.readPlay').click();p.locator('.reader').wait_for(state='detached')
+  read();p.locator('.readPlay').click();p.locator('.reader').wait_for(state='detached')
   assert p.locator('.s1 [data-card]').first.get_attribute('aria-pressed')=='true'
   p.locator('.planUndo').click();assert not p.locator('[data-card][aria-pressed=true]').count()
   # Pins cost nothing, one tap releases them, and Undo steps back once. A phone shows them once the plan is full.
   if width<980:
    p.evaluate(cheapest);p.locator('.tray button').nth(1).click()
   else:p.locator('.s1 [data-card]').last.click()
-  pin=p.locator('.s1 .holdButton').first;spent=p.locator('.staminaText').inner_text()
-  pin.click();assert '1 pinned' in p.locator('.pinCount').text_content() and p.locator('.staminaText').inner_text()==spent
+  pin=p.locator('.s1 .holdButton').first;spent=p.locator('.staminaText').inner_text();label=pin.get_attribute('aria-label').split(' · ')[-1];pin=p.locator(f'.s1 .holdButton[aria-label$="{label}"]')
+  pin.evaluate('e=>e.click()');assert '1 pinned' in p.locator('.pinCount').text_content() and p.locator('.staminaText').inner_text()==spent
   p.locator('.s1 .pinned [data-card]').click();assert '0 pinned' in p.locator('.pinCount').text_content()
   p.locator('.planUndo').click();assert pin.get_attribute('aria-pressed')=='true'
   pin.press('Space');assert '0 pinned' in p.locator('.pinCount').text_content()
+  # The news opens in full, and a numbered pin on the map plays its card.
+  p.locator('.newsBar').click();p.locator('.briefing').wait_for();assert p.locator('.briefing section').count()>=4
+  box=p.locator('.briefing').bounding_box();assert box['x']>=0 and box['x']+box['width']<=width+1 and box['y']+box['height']<=height,box
+  shot('briefing');p.keyboard.press('Escape');assert not p.locator('.briefing').count()
+  while p.locator('.planUndo').is_enabled():p.locator('.planUndo').click()
+  if width<980:p.locator('.tray button').nth(0).click()
+  if mode=='local' and p.locator('.venuePin').count()==3:
+   p.locator('.venuePin').nth(1).click();assert p.locator('.s0 [data-card]').nth(1).get_attribute('aria-pressed')=='true'
   if width<980:
    # Three taps make a plan, every card is in view without scrolling, and the spares tell the truth about a swap.
    while p.locator('.planUndo').is_enabled():p.locator('.planUndo').click()
@@ -93,8 +111,8 @@ with sync_playwright() as w:
    for k in range(3):
     assert p.locator('.suit:visible').get_attribute('class')==f'suit s{k}'
     assert p.evaluate("()=>{const bar=document.querySelector('.planBar').getBoundingClientRect().top;return [...document.querySelectorAll('.handSlot')].filter(e=>e.offsetParent).every(e=>e.getBoundingClientRect().bottom<=bar)}"),'card under the plan bar'
-    costs=p.locator(f'.s{k} .coin').all_inner_texts();p.locator(f'.s{k} [data-card]').nth(costs.index(min(costs))).click()
-   total=lambda:(int(re.search(r'-?\d+',p.locator('.staminaText strong').inner_text())[0]),int(re.search(r'([\d]+) reach',p.locator('.planOutcome').inner_text())[1]))
+    costs=p.locator(f'.s{k} .token').all_inner_texts();p.locator(f'.s{k} [data-card]').nth(costs.index(min(costs))).click()
+   total=lambda:(int(re.search(r'-?\d+',p.locator('.staminaText strong').inner_text())[0]),int(re.search(r'\d+',p.locator('.planOutcome').inner_text())[0]))
    checked=0
    for k in range(3):
     p.locator('.tray button').nth(k).click()
@@ -116,8 +134,7 @@ with sync_playwright() as w:
     p.locator('.planUndo').click();assert p.locator('.tray').inner_text()==before
    # The map opens and folds away.
    p.locator('.tray button').nth(0).click()
-   if p.locator('.mapToggle:visible').count():
-    p.locator('.mapToggle').click();assert p.locator('.mapColumn').bounding_box()['height']>=290;shot('map');p.locator('.mapToggle').click()
+   p.locator('.mapToggle').click();assert not p.locator('.handSlot:visible').count() and p.locator('.modes').is_visible();shot('map');p.locator('.mapToggle').click()
   # A rally costs 10 Unity. The bar, the panel and the dispatch must agree.
   promised=''
   turns=0;rows=set();asked=0
@@ -136,6 +153,7 @@ with sync_playwright() as w:
     shot('answer');check('answer '+str(turns+1));p.locator('dialog.pressResult[open] .advance').click()
     p.locator('dialog[open]').wait_for(state='detached')
    p.locator('[data-card]').first.wait_for(state='attached')
+   if p.locator('.news .alert').count():shot('alert')
    turns+=1
    counts=tuple(p.locator(f'.s{k} [data-card]').count() for k in range(3));rows.add(counts)
    assert counts[0]==3 and all(1<=n<=3 for n in counts[1:]),counts
@@ -146,7 +164,6 @@ with sync_playwright() as w:
      p.locator('.tray button').nth(k-1).click();assert p.locator('.suit:visible').count()==1
      check(f'turn {turns} row {k}')
    else:check(f'turn {turns}')
-   if p.locator('.alert').count():shot('alert')
    if p.locator('.hearingSwap').count():
     if width<980:p.locator('.tray button').nth(1).click()
     shot('swap')

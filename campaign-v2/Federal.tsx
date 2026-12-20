@@ -3,7 +3,8 @@ import {countdown,daily,dayName,DAYS,lateFrom,milestones,runLength,when} from '.
 import {ModIcon,mods} from './Mod'
 import {Summary} from './EffectSummary'
 import {trial,trialPrefix,minus} from './beta'
-import {Gallery,Menu,Today,TopBar,type Alert,type Projection} from './DeskBar'
+import {Gallery,Menu,TopBar,type Projection} from './DeskBar'
+import {News,diaryNews,type Alert,type Story} from './News'
 import {dilemmas} from './dilemmas'
 import {PlayCard} from './PlayCard'
 import {land,leave} from './deskMotion'
@@ -22,7 +23,6 @@ import {funds,leadership,roles,type Leadership,type Order} from './leadership'
 import {type Party} from './federalAI'
 import {scenarios,type Scenario} from './house'
 import {DatePlate,DayTrack} from './DatePlate'
-import {MapToggle} from './PhoneHand'
 import {leaders} from './calendar'
 import {Portrait} from './Leaders'
 import {HouseBoard,HouseDetails} from './HouseBoard'
@@ -128,7 +128,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
  const [actionSlot,setActionSlot]=useState<HTMLElement|null>(null)
  const [view,setView]=useState(0)
  const [planned,report]=useState<{projection:Projection,queued:boolean}>()
- const gallery=useRef<HTMLDialogElement>(null)
+ const gallery=useRef<HTMLDialogElement>(null),act=useRef<(j:number)=>void>(undefined)
  const commit=(order:Order)=>{setSpread(undefined);remember(undefined);holdStop(-1);chooseVenue(undefined);redirect(undefined);report(undefined);setView(0);record({...save,orders:[...orders,order],review:true})}
  if(pp){
   const last=turn===DAYS,hand=tour?.hand,due=tour?.hearing?.due
@@ -140,6 +140,13 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
    ...(!planned?.queued&&dilemmas(pp,tracks,turn).some(c=>!c.reason)?[{text:'Decision available today',act:()=>document.querySelector<HTMLElement>('.decisionToggle')?.click()}]:[]),
    ...(due&&due>turn?[{text:tour.hearing!.state+' hearing due by '+when(due),act:()=>choose(tour.hearing!.seat)}]:[])
   ]:[]
+  const close=ranked[0],others=result.rows.length-(result.tally.ALP??0)-(result.tally.COA??0)
+  const stories:Story[]=rival?[
+   {tag:'Today',hot:true,line:issue.title+'. '+(issue.focus?'Win the headline for an extra swing in '+issue.focus:'Win the headline to move every state'),title:issue.title,text:issue.focus?'The day’s headline moves every state, with an extra swing in '+issue.focus+'.':'The day’s headline moves every state.',effects:['The higher pitch wins the headline']},
+   {tag:'Rival',hot:true,line:rival.mode+' in '+rival.seat+'. Meet them for +0.5 pitch',title:rival.mode+' in '+rival.seat,text:'Play their stop to take them on, at some risk.',effects:['Meet them +0.5 pitch','Meet them +12 risk points']},
+   {tag:'House',line:'Labor '+(result.tally.ALP??0)+', Coalition '+(result.tally.COA??0)+', others '+others,text:(seats>=76?'You have a majority by '+(seats-75)+'.':'You need '+(76-seats)+' more for a majority.')+' 76 of 150 seats win.'},
+   {tag:'Closest',line:close.name+', '+result.names[close.winner]+' by '+close.margin.toFixed(2)+' points',title:close.name+' is the closest seat',text:result.names[close.winner]+' leads '+result.names[close.runner]+' by '+close.margin.toFixed(2)+' points after preferences.'},
+   ...diaryNews(turn)]:[]
   const sameState=result.rows.find(x=>x.name===tour?.origin)?.state===row.state
   const day={turn:save.review?turn-1:turn,over:!rival&&!save.review,due:tour?.hearing?[{turn:tour.hearing.due,name:tour.hearing.state+' hearing due'}]:[]}
   return <div className={'cdesk national'+(rival?'':' noHand')+(save.review?' reviewing':'')} data-view={view}>
@@ -162,24 +169,23 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
      <p>Media backfires cost 10 Confidence. At 30% or less, repeat visits add 8 risk points unless you listen. To keep a hearing promise, hold a forum or Listening session in that state within two turns.</p>
      <p>Repeat visits within three turns halve the gain. From Tue 18 April at least one stop each day is a polling place, which counts in full. Other stops lose 4% of their effect that day and 4 points more each day after. On election day all three are polling places.</p></>}/>}/>
    {warning&&<p role="alert">{warning}</p>}
-   {rival?<Today alerts={alerts} issue={<><span className="todayText">{issue.title}</span> <em>{issue.focus||'Nationwide'}</em></>} rival={<><span className="todayText">{rival.mode}</span> <em>in {rival.seat}</em></>}/>:<div className="today"/>}
+   {rival&&<News turn={turn} stories={stories} pill={issue.focus||'Nationwide'} alerts={alerts}/>}
    {shown>0&&<Bulletin effects={effects} resumed={resumed} party={party} turn={shown} polls={polls} reports={reports} trips={trips} archived={!save.review}
     close={()=>save.review?record({...save,review:false}):review(0)}/>}
    <main className="deskMain">
     <div className="mapColumn">
-     {rival&&<MapToggle view={view} setView={setView}/>}
      {rival&&<div className="mapSearch">
       <input aria-label="Find a seat or state" type="search" placeholder="Find a seat" value={search} onChange={e=>filter(e.target.value)}
        onKeyDown={e=>{if(e.key==='Enter'&&matches.length){inspect(matches[0].name);filter('')}}}/>
       <select aria-label="Inspect electorate" value={matches.includes(row)?seat:''} onChange={e=>inspect(e.target.value)}>
        {!matches.includes(row)&&<option disabled value="">{matches.length?matches.length+' match'+(matches.length===1?'':'es'):'No seats found'}</option>}
        {matches.map(x=><option key={x.name} value={x.name}>{x.name} · {x.state} · {x.winner} +{x.margin.toFixed(2)}</option>)}</select></div>}
-     <Atlas smooth targeting spread={spread} sites={rival?stops.map(c=>c.name):undefined} origin={tour?.origin} selected={venue} prior={polls[orders.length-1]} final={!rival} seat={seat} projection={result} focus={focus} choose={target} booth={-1} onPin={()=>{}}/>
+     <Atlas smooth targeting open={view===-1} onStop={j=>act.current?.(j)} spread={spread} sites={rival?stops.map(c=>c.name):undefined} origin={tour?.origin} selected={venue} prior={polls[orders.length-1]} final={!rival} seat={seat} projection={result} focus={focus} choose={name=>{target(name);if(innerWidth<=980)setView(-1)}} booth={-1} onPin={()=>{}}/>
      {rival&&<div className="inspection"><div><b>{seat} <small>{row.state} · {row.region}</small></b><span>{row.winner} +{row.margin.toFixed(2)} vs {row.runner} · {sameState?'No travel cost':'+1 travel without drivers'}{desk.recent.includes(seat)?' · Repeat visit':''}{venue!==seat&&replace?' · Replaces '+replace.name:''}</span></div>
       <button type="button" className="zoomTo" aria-label={'Zoom to '+seat} onClick={()=>zoom(n=>n+1)}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.500 3a5.500 5.500 0 1 1 0 11 5.500 5.500 0 0 1 0-11zM12.500 12.500L17 17M8.500 6v5M6 8.500h5"/></svg></button>
       <button type="button" disabled={venue===seat} onClick={()=>choose(seat)}>{venue===seat?'✓ In your plan':release?'Release pin and use':'Use this stop'}</button></div>}
     </div>
-    {rival&&tour?<TourHand link={{slot:actionSlot,view,setView,report}} restorePlan={(stop,pin)=>{
+    {rival&&tour?<TourHand link={{slot:actionSlot,view,setView,act,report}} restorePlan={(stop,pin)=>{
       redirect(route);chooseVenue(stop);holdStop(pin);remember(undefined)
       if(stop)target(stop)
      }} pp={pp} target={spread} setTarget={setSpread} tracks={tracks} previous={trips.at(-1)?.cards??[]} deal={deal} key={turn} tour={tour} poll={result} desk={desk} turn={turn} party={party} route={route} venue={venue} select={choose} heldStop={heldStop} holdStop={n=>{remember(undefined);holdStop(n)}} commit={commit}/>:
