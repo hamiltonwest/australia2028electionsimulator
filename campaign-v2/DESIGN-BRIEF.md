@@ -188,7 +188,7 @@ More than half of voters voted before election day in 2025. Today the game cuts 
 
 #### The calendar as story
 
-Good Friday is turn 6, Easter Sunday turn 8, Easter Monday turn 9 and Anzac Day turn 17. Use them for news, events and card moods. Real centres close on Anzac Day, and in 2025 they also closed on the Sunday before election day. The guarantee stays on for both days for now, so the rule is easy to learn.
+Good Friday is turn 6, Easter Sunday turn 8, Easter Monday turn 9 and Anzac Day turn 17. Use them for news, events and card moods. Real centres close on Anzac Day, and in 2025 they also closed on the Sunday before election day. The game keeps its guaranteed polling stop on both days. This is a settled choice that keeps the rule simple.
 
 ### C5 · Make the response feel good
 
