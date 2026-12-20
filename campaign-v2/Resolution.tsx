@@ -1,3 +1,4 @@
+import {ModIcon,mods} from './Mod'
 import {Summary} from './EffectSummary'
 import {SwingMap} from './SwingMap'
 import {FederalStops} from './FederalStops'
@@ -23,6 +24,7 @@ import './resolution.css'
 import {usePlayback} from './Playback'
 import {trial} from './beta'
 import {PlayCard} from './PlayCard'
+import {tagName} from './cardRules'
 import {land,leave} from './deskMotion'
 
 function Meter({from,to,factor,startMs,durationMs}:{from:number,to:number,factor:number,startMs:number,durationMs:number}){
@@ -120,7 +122,7 @@ function TradingCardActivation({card,state}:{card:AbilityShowcase,state:'pending
   <div className="abilityEffect">
    <small>{card.name} · {card.role}</small>
    <b>{card.positive?'+ ':'− '}{card.trait}</b>
-   <span className="effectChip">{card.effect}</span>
+   <span className="effectChip">{mods(card.effect)}</span>
   </div>
  </div>
 }
@@ -272,7 +274,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
   const inCombo=slots[k]&&comboState!=='pending'
   const comboFiring=slots[k]&&comboState==='firing'
   if(trial)return <div key={c.id} className={`reportCard cardStep state-${cardState}`+(inCombo?' in-combo paired':'')+(comboFiring?' combo-firing':'')}><div className="frame" data-row={k} data-tier="common">
-   <PlayCard row={k} id={c.id} name={c.name.replace(/ \(.*\)$/,'')} cost={c.cost} reach={c.reach} note={c.contested||c.id==='rival'?'Contested':''}/><span className="sheen"/><span className="glare"/></div></div>
+   <PlayCard row={k} id={c.id} name={c.name.replace(/ \(.*\)$/,'')} cost={c.cost} reach={c.reach} tag={tagName(c)} rules={[]} site=" "/><span className="sheen"/><span className="glare"/></div></div>
   return <div key={c.id} className={`cardStep state-${cardState}`+(inCombo?' in-combo':'')+(comboFiring?' combo-firing':'')}>
    <small>{['Venue','Diary','Crew'][k]} · {c.contested||c.id==='rival'?'contest':c.tag}{inCombo?' ★':''}</small>
    <b>{c.name}</b>
@@ -286,14 +288,14 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
 
  <div className="tallyBar" aria-live="off">
   <span className="stepCaption">{currentStep?`Step ${currentStep.phase}/9 · ${currentStep.caption}`:'Campaign scoring breakdown'}</span>
-  <b className={`runningReach ${shownReach>0?'pos':shownReach<0?'neg':''}`}>{trial&&!currentStep?'Net reach':'Reach'} {signed(shownReach)}</b>
+  <b className={`runningReach ${shownReach>0?'pos':shownReach<0?'neg':''}`}>{trial&&<ModIcon of="reach"/>}{trial&&!currentStep?'Net reach':'Reach'} {signed(shownReach)}</b>
  </div>
 
  {pollStarted&&<Summary last={turn===20} report={entry.effects} animate={!!factor}/>}
  <details className="scoreDetails">
  <summary>Scoring breakdown <b>{pts(total)} local primary pts</b></summary>
  <div className="breakdown">
-  <div className={`baseReach row-${stateOf('card-2')}`}><span>Base campaign reach</span><b>+{base} reach</b></div>
+  <div className={`baseReach row-${stateOf('card-2')}`}><span>Base campaign reach</span><b>{mods('+'+base+' reach')}</b></div>
   {lines.map(line=>{
    const rowState=stateOf(line.key)
    return <div key={line.key} className={`line-${line.kind} row-${rowState}`+(line.art?' activation':'')}>
@@ -302,7 +304,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
      {line.art&&<img src={'../'+line.art.src} alt="" style={{objectPosition:line.art.pos}}/>}
      <span>{line.label}</span>
     </span>
-    {line.value&&<b>{line.value}</b>}
+    {line.value&&<b>{mods(line.value)}</b>}
    </div>
   })}
   <div className={`net row-${stateOf('rival')}`}>
@@ -400,7 +402,7 @@ export function PressResult({seat='Dickson',entry,archived=false,close}:{seat?:s
      <i className="mark" aria-hidden="true">{d.dir==='up'?'▲':d.dir==='down'?'▼':'•'}</i>
      <span>{d.label}</span>
     </span>
-    {d.value&&<b>{d.value}</b>}
+    {d.value&&<b>{mods(d.value)}</b>}
    </div>)}
   </div>
   {outcome.commitmentNote&&<div className="commitmentCard" role="note">

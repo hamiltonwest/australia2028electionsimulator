@@ -54,6 +54,8 @@ const extraVenues=[
  card('road','',3,-1,'Road trip · cover more ground','local',16),
  card('office','',1,1,'Office · pairs with letters','local',2)
 ]
+/** Every printed card by row, for the gallery and its tests. */
+export const printed:Card[][]=[[card('rival','',4,0,'','contest',18),...venues,...extraVenues],[...diary,...extraDiary],[...crews,...extraCrews]]
 export type Hand=[Card[],Card[],Card[]]
 export type Pick3=[Card,Card,Card]
 export const isForum=(c:Card)=>c.id==='forum'||c.id==='listen'

@@ -1,3 +1,4 @@
+import {mods} from './Mod'
 import {trialPrefix} from './beta'
 import {useEffect,useRef,useState} from 'react'
 import {Local,d,parties,venues} from './Local'
@@ -39,7 +40,7 @@ export function Dispatch({seat='Dickson',card,date,respond}:{seat?:string,card:C
  <div className="story"><small>{seat} · Local MP · Fictional event</small>
  <h2 id="event-title">{card.title}</h2><p>{card.question}</p>
  {card.options.map((o,i)=><button key={o.label} onClick={()=>respond(i)}>
- <b>{o.label}</b><span>{o.benefit}</span><em>{o.cost}</em></button>)}
+ <b>{o.label}</b><span>{mods(o.benefit)}</span><em>{mods(o.cost)}</em></button>)}
  </div></dialog>
 }
 export function Campaign(props:Props){

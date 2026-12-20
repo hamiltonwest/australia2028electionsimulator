@@ -68,6 +68,16 @@ export function useGlide(index:number){
  return ref
 }
 
+/** Grow a card out of its slot, or send it back. */
+export function lift(stage:HTMLElement|null,slot:HTMLElement|null,back:boolean):Promise<unknown>{
+ const card=stage?.querySelector<HTMLElement>('.readLift'),pace=animationPace()
+ if(!card||!pace)return Promise.resolve()
+ const to=card.getBoundingClientRect(),at=slot?.getBoundingClientRect()
+ const small=at?.width?{transform:`translate(${at.left+at.width/2-to.left-to.width/2}px,${at.top+at.height/2-to.top-to.height/2}px) scale(${Math.min(at.width/to.width,at.height/to.height)}) rotate(-3deg)`,opacity:0}:{transform:'translateY(40px) scale(.9)',opacity:0}
+ return (back?card.animate([{transform:'none',opacity:1},{opacity:1,offset:.5},small],{duration:210*pace,easing:'cubic-bezier(.5,0,.8,.4)',fill:'forwards'})
+  :card.animate([small,{opacity:1,offset:.25},{transform:'none',opacity:1}],{duration:460*pace,easing:settle})).finished.catch(()=>{})
+}
+
 /** Cards lean towards the pointer with a spring. One listener and one frame loop serve the whole hand. */
 export function useTilt(root:RefObject<HTMLElement|null>){
  useLayoutEffect(()=>{

@@ -1,3 +1,4 @@
+import {ModIcon,mods} from './Mod'
 import {Summary} from './EffectSummary'
 import {trial,trialPrefix,minus} from './beta'
 import {Gallery,Menu,Today,TopBar,type Alert,type Projection} from './DeskBar'
@@ -24,6 +25,7 @@ import {HouseBoard,HouseDetails} from './HouseBoard'
 import {d} from './Local'
 import {pts} from './trail'
 import './federal.css'
+import {tagName} from './cardRules'
 import {Outcome,Shares} from './Outcome'
 
 const portraits={
@@ -142,7 +144,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
     actions={<div className="actionSlot" ref={setActionSlot}/>} turn={rival?'Turn '+turn+' of 20':'Election night'} date={rival?issue.date+' 2028':'29 April 2028'}
     you={close=><div className="youPanel">
      <div className="youHead"><img src={'../'+barArt[party].src} alt="" style={{objectPosition:barArt[party].pos}} data-party={party}/><div><h3>{r.name}</h3><p>{r.office} · {r.party}</p><p><b>Goal · Win 76 of 150 seats</b></p></div></div>
-     <dl className="traits"><dt className="good">{r.strength}</dt><dd>{r.good}</dd><dt className="bad">{r.liability}</dt><dd>{r.bad}</dd></dl>
+     <dl className="traits"><dt className="good">{r.strength}</dt><dd>{mods(r.good)}</dd><dt className="bad">{r.liability}</dt><dd>{mods(r.bad)}</dd></dl>
      <details className="journal" open={reports.length>0}><summary>Campaign journal · {reports.length}</summary>
       {reports.length?reports.map((item,i)=><button type="button" className="menuRow" key={i} onClick={()=>{close();review(i+1)}}>Turn {i+1} · {item.title}<small>{polls[i+1].tally[party]??0} seats · {item.date}</small></button>).reverse():<p>Your first turn will appear here.</p>}</details>
      <p className="fine">{scenarios[scenario].title} · Fictional 2028 · Own seat {r.home}</p></div>}
@@ -180,7 +182,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
       <Shares rows={Object.entries(result.tally).sort((x,y)=>y[1]-x[1]).map(([id,n])=>({name:result.names[id]??id,value:n,text:String(n)}))} of={Math.max(76,...Object.values(result.tally))*1.04} mark={{at:76,label:'The line marks 76 seats, a majority.'}}/>
       <p>{result.local.name} won by {result.names[result.local.winner]??result.local.winner}.</p></Outcome>}
    </main>
-   <Gallery dialog={gallery}/>
+   <Gallery national dialog={gallery}/>
   </div>
  }
  return <div className={'tabletop federal'+(rival?' liveBoard':'')}>
@@ -298,19 +300,19 @@ function Bulletin({effects,resumed,party,turn,polls,reports,trips,archived,close
  {trip&&<div className="tourRecap">
  {trial?<div className="tripCards reportCards" key={run}>{trip.cards.map((c,i)=>
   <div key={i} className={'reportCard '+(step<=i?'waiting':'landed')+(step>=4&&slots[i]?' paired':'')}><div className="frame" data-row={i} data-tier="common">
-   <PlayCard row={i} id={c.id} name={c.name} cost={c.cost} reach={c.reach} note=""/><span className="sheen"/><span className="glare"/></div></div>)}</div>:
+   <PlayCard row={i} id={c.id} name={c.name} cost={c.cost} reach={c.reach} tag={tagName(c)} rules={[]} site=" "/><span className="sheen"/><span className="glare"/></div></div>)}</div>:
  <div className="tripCards" key={run}>{trip.cards.map((c,i)=>
   <div key={i} className={(step<=i?'waiting':'landed')+(step>=4&&slots[i]?' paired':'')}>
    <small>{['Venue','Diary','Crew'][i]}</small><b>{c.name}</b><span>+{c.reach} reach</span>
   </div>)}</div>}
  {combo&&<div className={step>=4?'comboLine':'waiting'}>★ {combo} +{trip.pair.boost} reach{trip.pair.discount?' · −1 stamina':''}</div>}
- <div>{trip.reach} reach{trip.pair.name&&' including '+trip.pair.name+' +'+trip.pair.boost} · {trip.spent} stamina{trip.travel?' including 1 for travel':''}</div>
- <div>Pitch modifier {trip.pitch>=0?'+':''}{minus(trip.pitch.toFixed(2))} {player.backfire?'(lost to backfire)':''}{turn<20?' · Next turn '+trip.next+' stamina':''}</div>
+ <div>{mods(trip.reach+' reach'+(trip.pair.name?' including '+trip.pair.name+' +'+trip.pair.boost:'')+' · '+trip.spent+' stamina'+(trip.travel?' including 1 for travel':''))}</div>
+ <div>{trial&&<ModIcon of="pitch"/>}Pitch modifier {trip.pitch>=0?'+':''}{minus(trip.pitch.toFixed(2))} {player.backfire?'(lost to backfire)':''}{turn<20?' · Next turn '+trip.next+' stamina':''}</div>
  </div>}
  {!!player.traits?.length&&<div className={'traitLine '+(step<5?'waiting':'landed')}>
- <img src={'../'+(trial?barArt[party]:portraits[party].art).src} alt=""/><div><b>{roles[party].name}</b>{player.traits.map(t=><div key={t}>{t}</div>)}</div></div>}
+ <img src={'../'+(trial?barArt[party]:portraits[party].art).src} alt=""/><div><b>{roles[party].name}</b>{player.traits.map(t=><div key={t}>{mods(t)}</div>)}</div></div>}
  <div className={'riskLine '+(step<6?'waiting':player.backfire?'failed':'passed')}>
- {player.backfire?'Backfire':'Visit successful'} · {player.risk}% risk · {minus(pts(player.effect))} {roles[party].party} primary in {player.seat}</div>
+ {player.backfire?'Backfire':'Visit successful'} · {mods(player.risk+'% risk')} · {minus(pts(player.effect))} {roles[party].party} primary in {player.seat}</div>
  {step>=6&&<Summary last={turn===20} report={effects[turn-1]} animate={!!factor}/>}
  {step>=6&&player.hearing&&<p>{player.hearing}</p>}
  {step>=6&&player.decision&&<p><b>{player.decision} · {player.price??player.ppCost+' PP'}</b>{player.spread&&' · 1 extra fund · '+player.spread.seat+' '+pts(player.spread.effect)+' primary pts'}</p>}

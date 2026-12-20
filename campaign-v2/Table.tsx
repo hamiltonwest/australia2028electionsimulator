@@ -1,6 +1,7 @@
 import {Menu,Gallery,Today,TopBar,type Alert} from './DeskBar'
 import {Chip,DeskHand,RowLimit,type Spot} from './DeskHand'
-import {cardNote} from './cardNote'
+import {withIcons} from './Mod'
+import {cardRules,site,tagName} from './cardRules'
 import {Decisions} from './Decisions'
 import {localHand,localChoices,type Action} from './localDecisions'
 import {applySwap,hearingSwap} from './hand'
@@ -240,8 +241,8 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   ]:[]
   const hand:Spot[][]=(current??[]).map((row,k)=>row.map((c,j)=>{
    const hint=suggestions.get(c),on=selection[k]===j
-   return {id:c.id,name:(k===0?(j+1)+' · ':'')+(k===0?c.name.replace(' ('+seat+')',''):c.name),cost:price(c),reach:c.reach,tag:atRival(c)?'Rival':c.tag[0].toUpperCase()+c.tag.slice(1),
-    note:cardNote({card:c,row:k,price:price(c),last,previous,turn:i+1})||c.text,
+   return {id:c.id,name:(k===0?(j+1)+' · ':'')+(k===0?c.name.replace(' ('+seat+')',''):c.name),cost:price(c),reach:c.reach,tag:tagName(c),site:k===0&&!atRival(c)?site(c.id):undefined,
+    rules:cardRules({card:c,row:k,national:false,price:price(c),last,previous,turn:i+1}),
     hint:hint&&on===!!all?hint.name+' +'+hint.boost:undefined,
     fresh:!c.carried&&(!save.redraw||replaceable(c)),carried:!!c.carried,blocked:c.swap?'Swapped in':c.carried?'Kept · use today':holdBlock(c,i),
     swap:swaps?.options.find(o=>o.k===k&&o.j===j)?.changes}
@@ -262,8 +263,8 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
     turn={done?'Election night':'Turn '+(i+1)+' of '+dates.length} date={done?'29 April 2028':dates[i]+' 2028'}
     you={close=><div className="youPanel">
      <div className="youHead"><img src={'../'+person.art.src} alt="" style={{objectPosition:person.art.pos}} data-party="ALP"/><div><h3>{person.name}</h3><p>Labor candidate for {seat}</p><p><b>Goal · Hold {seat}</b></p></div></div>
-     <dl className="traits"><dt className="good">{localTraits[nominee][0]}</dt><dd>{localTraits[nominee][1]}</dd><dt className="bad">{localTraits[nominee][2]}</dt><dd>{localTraits[nominee][3]}</dd>
-      <dt>Party leader · {leaderCard.name}{nominee===leader?' (you)':''}</dt><dd>{effects[leader][0]} {effects[leader][1]}</dd></dl>
+     <dl className="traits"><dt className="good">{localTraits[nominee][0]}</dt><dd>{withIcons(localTraits[nominee][1])}</dd><dt className="bad">{localTraits[nominee][2]}</dt><dd>{withIcons(localTraits[nominee][3])}</dd>
+      <dt>Party leader · {leaderCard.name}{nominee===leader?' (you)':''}</dt><dd>{withIcons(effects[leader][0]+' '+effects[leader][1])}</dd></dl>
      <details className="journal" open={history.length>0}><summary>Campaign journal · {history.length}</summary>
       {history.length?<div onClick={e=>{if((e.target as Element).closest('button'))close()}}>{history.slice().reverse().map((entry,rev)=>{
   const n=history.length-1-rev
@@ -293,7 +294,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
      <p>Rival pressure grows by 4 after an unanswered stop, up to 12. Visit the rival’s stop with a Local, Media or Contest Diary card to clear it. Two Local or two Media Diary cards in a row invite a counter.</p>
      <p>Cards that change stamina sit out the next turn. Early voting cuts the last four swings by 40%.</p></>}/>}/>
    {error&&<p role="alert">Storage unavailable. This game is in memory only.</p>}
-   {current?<Today alerts={alerts} issue={<>{briefing(g).headline} <em>+9 {briefing(g).issue?'Media':'Local'}</em></>} rival={<>{rival?.name} <em>{rival?.hint}{g.rivalPressure?' Pressure −'+g.rivalPressure+'.':''}</em></>}/>:<div className="today"/>}
+   {current?<Today alerts={alerts} issue={<>{briefing(g).headline} <em>+9 {briefing(g).issue?'Media':'Local'}</em></>} rival={<>{rival?.name} <em>{withIcons((rival?.hint??'')+(g.rivalPressure?' Rival pressure −'+g.rivalPressure+'.':''))}</em></>}/>:<div className="today"/>}
    {reports}
    <main className="deskMain">
     <div className="mapColumn">
@@ -309,7 +310,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
       playCue(pins[k]===j?'release':'pin',soundPref())
       pin(old=>old.map((x,m)=>m===k?(x===j?-1:j):x))
      }}
-     tools={<button type="button" className="redraw" disabled={save.redraw||!canRedraw} onClick={redraw} title={'Replace '+redrawCount+' cards'+(held?' and clear pins':'')}>{save.redraw?'Redrawn':<>Redraw<small> {redrawCount} · {redrawCost} PP</small></>}</button>}
+     tools={<button type="button" className="redraw" disabled={save.redraw||!canRedraw} onClick={redraw} title={'Replace '+redrawCount+' cards'+(held?' and clear pins':'')}>{save.redraw?'Redrawn':<>Redraw<small> {redrawCount} · {withIcons(redrawCost+' PP')}</small></>}</button>}
      limit={k=>k>0&&current[k].length<3?<RowLimit tracks={g.tracks} row={k} count={current[k].length} last={last} swapped={swap}
       swap={k===1&&canSwap?()=>{snapshot();setTrade(false);setSwap(!swap);select(prior=>prior.map((x,m)=>m===1?0:x))}:undefined}/>:null}
      plan={{lead:!all?(n?'Choose '+(3-n)+' more card'+(n===2?'':'s'):'Choose your plan'):over?(spent-stamina)+' stamina short':a?.pair.name?a.pair.name:'Mixed plan',leadNote:a?.pair.discount&&!over?'−1 stamina':undefined,
@@ -317,7 +318,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
       outcome:!a?'One card from each row':over?'Swap a card to fit your stamina':a.odds<100?a.odds+'% chance of '+points(a.swing(true))+' pts, otherwise '+points(a.swing(false)):points(a.swing(true))+' pts before events',
       fix:over&&swaps?.fix?{label:'Use '+swaps.fix.name+' instead',act:()=>choose(swaps.fix!.k,swaps.fix!.j)}:undefined,
       tomorrow:last?'Final turn':held+' pinned · '+tomorrow.fresh+' fresh next turn',notes:last?[]:tomorrow.notes,lines,
-      more:a&&<p>{[a.covered?'You meet the rival and clear their pressure':'Rival unopposed'+(last?'':' · next pressure −'+a.nextPressure),a.scrutiny?'Low Support adds 8 risk points':'',save.queued==='radio'?'Local radio adds 8 risk points':''].filter(Boolean).join(' · ')}</p>,
+      more:a&&<p>{withIcons([a.covered?'You meet the rival and clear their pressure':'Rival unopposed'+(last?'':' · next pressure −'+a.nextPressure),a.scrutiny?'Low Support adds 8 risk points':'',save.queued==='radio'?'Local radio adds 8 risk points':''].filter(Boolean).join(' · '))}</p>,
       chips:(queued||canTrade||canPledge)&&<>
        {queued&&<span className={'chip queued'+(queued.reason?' invalid':'')}><span>{queued.name}{save.target?' · '+save.target:''}<small>{queued.reason||('price' in queued&&queued.price?queued.price:queued.cost+' PP')+' when you end the turn'}</small></span><button type="button" aria-label={'Undo '+queued.name} onClick={()=>queue()}>×</button></span>}
        {canTrade&&<Chip on={trade} change={setTrade} label="Trade reach for Support" detail="−9 reach, +10 Support"/>}

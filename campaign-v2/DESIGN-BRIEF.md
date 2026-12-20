@@ -208,8 +208,12 @@ At 320 px keep the portrait, score, three resources and Decisions. Phones show t
 
 | Part | What was built |
 | --- | --- |
-| Cards | 39 photos from the project's own library, all public domain or Creative Commons. Every card and credit is under Menu. No photo is used to show a politician. |
-| Card types | Each type has an icon on the photo and its own pastel: sage for Venue, apricot for Diary, lavender for Crew. None is close to party red or blue. The icon replaces the written type on dispatch cards, so names get the space. |
+| Full card | A fixed 5:7 collector card. Cost, name, framed photo, type and reach, rules, one flavour line, rarity and card number. Tap the photo on a phone, or the corner arrow on desktop, to hold it up and read it. Play or pin from there. All 39 are under Menu with their photo credits. |
+| Card in the hand | The same order, smaller. Each effect is one unbroken unit of icon, number and condition. |
+| Standard rules text | `cardRules.ts` builds every rule from one list of triggers, then a signed number and its unit. Gains come first, then costs, then the best partner. Tests check pair bonuses, tomorrow's stamina and local risk against the game's own scoring. |
+| Modifier icons | `Mod.tsx` holds 13 original icons, one per modifier. The same icon sits beside its number on cards, the top bar, panels, Decisions, Compare, the plan bar and dispatches. A key is under Menu → Icons. The idea follows the HoI4 Modifier Icons mod. No artwork was copied. |
+| Photos | All 39 come from the project's own library and are public domain or Creative Commons. None is used to show a politician. |
+| Card types | Each type has an icon and its own pastel: sage for Venue, apricot for Diary, lavender for Crew. None is close to party red or blue. The icon sits on the black type line and replaces the written type on small cards. |
 | Rarity | All live cards are Common. The card component already has plain, silver, gold and holo frames for C4. The gallery shows a sample of each. |
 | Playing a turn | Chosen cards lift out of the hand, fly into the dispatch and turn into the report. New cards deal in after it closes. |
 | Choosing | The dark selection outline glides between cards in a row. Numbers count to their new value. Stamina segments drain one after another. |
@@ -289,7 +293,7 @@ Proposed sequence — resolve cards, show dispatch, answer the national question
 | Draw capacity and recovery thresholds | `attributes.ts` |
 | Hand, holds, hearing swaps, local runs and comparisons | `hand.ts`, `cardRun.ts`, `compare.ts`, `Table.tsx` |
 | National rules, AI, geography and results | `leadership.ts`, `tour.ts`, `federalAI.ts`, `national.ts`, `house.ts`, `TourHand.tsx` |
-| Beta desk | `DeskBar.tsx` (top bar, panels, Today, gallery), `DeskHand.tsx` (hand, stamina, plan bar), `PlayCard.tsx`, `cardArt.ts`, `cardNote.ts`, `Outcome.tsx`, `deskMotion.ts`, `Ticker.tsx`, `desk.css`. Every rule in `desk.css` is limited to `.cdesk`, so it cannot reach the standard game. |
+| Beta desk | `DeskBar.tsx` (top bar, panels, Today, gallery), `DeskHand.tsx` (hand, stamina, plan bar), `PlayCard.tsx` (both card sizes), `CardReader.tsx`, `cardRules.ts`, `Mod.tsx` (icons), `cardArt.ts`, `Outcome.tsx`, `deskMotion.ts`, `Ticker.tsx`, `desk.css`. Every rule in `desk.css` is limited to `.cdesk`, so it cannot reach the standard game. |
 | Percentages, costs, dilemmas and promises | `attributes.ts`, `campaignEffects.ts`, `politicalPower.ts`, `localDecisions.ts`, `nationalDecisions.ts`, `dilemmas.ts` |
 | Existing local events and question material | `events.ts`, `questions.json`, `catalogue.mjs`. Check the original campaign assets for full coverage. |
 
@@ -305,7 +309,7 @@ for policy in early adaptive organise; do
 done
 ```
 
-The desk and C2b checkpoints pass the same 78 tests. No rule or balance figure changed with the desk. Phase D passed 74. The table in section 3 reproduces only on the pre-C2b rules. For a gameplay release, run `npm run build` and include the generated `../campaign-build/` with the source. Each production build changes the release stamp and resets beta runs. Keep classic saves and collection progress separate. Documentation-only edits need no game rebuild.
+The C2b checkpoint passes 78 tests. The collector cards add 3 that check the printed rules against the game. No rule or balance figure changed with the desk. Phase D passed 74. The table in section 3 reproduces only on the pre-C2b rules. For a gameplay release, run `npm run build` and include the generated `../campaign-build/` with the source. Each production build changes the release stamp and resets beta runs. Keep classic saves and collection progress separate. Documentation-only edits need no game rebuild.
 
 Serve the repository root with `python3 -m http.server 4917 --bind 127.0.0.1`. With Python Playwright and Chromium available, run these checks from `campaign-v2/` in a second terminal.
 

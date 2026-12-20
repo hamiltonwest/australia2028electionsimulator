@@ -1,7 +1,8 @@
 import {createPortal} from 'react-dom'
 import {Chip,DeskHand,RowLimit,type Spot} from './DeskHand'
 import type {Projection} from './DeskBar'
-import {cardNote} from './cardNote'
+import {withIcons} from './Mod'
+import {cardRules,site,tagName} from './cardRules'
 import {comboSlots} from './verdict'
 import {Decisions} from './Decisions'
 import {nationalChoices,blitzTargets,type Strategy} from './nationalDecisions'
@@ -99,9 +100,9 @@ export function TourHand({link,restorePlan,pp,target,setTarget,tracks,previous,d
   const hints=comboHints(hand,selected,p=>itinerary(tour,poll,desk,p,decision).spent<=tour.stamina)
   const spots:Spot[][]=hand.map((row,k)=>row.map((c,j)=>{
    const active=selected[k]===j,hint=hints.get(c)
-   return {id:c.id,name:(k===0?(j+1)+' · ':'')+c.name,cost:c.cost,reach:c.reach,tag:atRival(c)?'Rival':c.tag[0].toUpperCase()+c.tag.slice(1),
-    note:cardNote({card:c,row:k,price:c.cost,last,previous,desk,turn,seat:k===0?state(c.name):undefined,
-     travel:k===0&&state(c.name)!==state(tour.origin)&&!drivers&&!(active&&decision==='cover'&&trip?.canCover)})||c.text,
+   return {id:c.id,name:(k===0?(j+1)+' · ':'')+c.name,cost:c.cost,reach:c.reach,tag:tagName(c),site:k===0?(atRival(c)?'':site(c.id)+', ')+state(c.name):undefined,
+    rules:cardRules({card:c,row:k,national:true,last,previous,desk,turn,
+     travel:k===0&&state(c.name)!==state(tour.origin)&&!drivers&&!(active&&decision==='cover'&&trip?.canCover)}),
     hint:hint&&active===!!trip?hint.name+' +'+hint.boost:undefined,fresh:!c.carried,carried:!!c.carried,
     blocked:c.swap?'Swapped in':c.carried?'Kept · use today':holdBlock(c,turn-1),swap:swaps?.options.find(o=>o.k===k&&o.j===j)?.changes}
   }))
@@ -125,8 +126,8 @@ export function TourHand({link,restorePlan,pp,target,setTarget,tracks,previous,d
      tomorrow:last?'Final turn':tomorrow.held+' pinned · '+tomorrow.fresh+' fresh next turn',notes:last?[]:tomorrow.notes,
      lines:trip&&chosen?[['Three cards','+'+base],...(trip.pair.name?[[trip.pair.name,'+'+trip.pair.boost]] as [string,string][]:[]),['Total reach',String(trip.reach)],
       ['Visit cost',chosen.cost+' fund'+(chosen.cost===1?'':'s')],['Headline pitch',(trip.pitch>=0?'+':'−')+Math.abs(trip.pitch).toFixed(2)]]:undefined,
-     more:trip&&chosen&&<p>{[trip.travel?'Interstate travel costs 1 stamina':'No travel cost',chosen.repeat?'Repeat visit, half the gain':'',trip.relief?'Hearing assistance saves '+trip.relief+' stamina':'',
-      trip.mobilisation?'Mobilisation adds 0.5 pitch':'',trip.scrutiny?'Low Confidence adds 8 risk points on repeat visits':'',followup?.note].filter(Boolean).join(' · ')}</p>,
+     more:trip&&chosen&&<p>{withIcons([trip.travel?'Interstate travel costs 1 stamina':'No travel cost',chosen.repeat?'Repeat visit, half the gain':'',trip.relief?'Hearing assistance saves '+trip.relief+' stamina':'',
+      trip.mobilisation?'Mobilisation adds 0.5 pitch':'',trip.scrutiny?'Low Confidence adds 8 risk points on repeat visits':'',followup?.note].filter(Boolean).join(' · '))}</p>,
      chips:(queued||canPledge&&venue||tour.hearing)&&<>
       {queued&&<span className={'chip queued'+(invalid?' invalid':'')}><span>{queued.name}{target?' · '+target:''}<small>{invalid||(queued.price??queued.cost+' PP')+(decision==='digital'&&chosen?' · '+points(chosen.gain/2)+' or '+points(-chosen.loss/2)+' pts there':' when you end the turn')}</small></span><button type="button" aria-label={'Undo '+queued.name} onClick={()=>queue()}>×</button></span>}
       {canPledge&&venue&&<Chip on={accepted} change={on=>promise(on?venue:'')} label={'Promise a '+state(venue)+' hearing by turn '+(turn+2)} detail="+10 Confidence kept, −10 missed"/>}

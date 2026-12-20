@@ -1,12 +1,16 @@
-import {useEffect,useId,useRef,useState,type ReactNode} from 'react'
+import {Fragment,useEffect,useId,useRef,useState,type ReactNode} from 'react'
 import {handSlots,labels,nextSlotAt,type Attributes} from './attributes'
 import {income,type Treasury} from './politicalPower'
 import type {EffectReport} from './campaignEffects'
-import {artSrc,cardArt} from './cardArt'
-import {finishes,PlayCard,warmArt,type Tier} from './PlayCard'
+import {cardArt} from './cardArt'
+import {cardRules,names,tagName} from './cardRules'
+import {printed} from './hand'
+import {useTilt} from './deskMotion'
+import {finishes,FullCard,rows,warmArt,type Tier} from './PlayCard'
 import {animationPace,speeds,speedKey,speedPref,type Speed} from './motion'
 import {playCue,saveSoundPref,soundPref} from './sound'
 import {Ticker} from './Ticker'
+import {ModIcon,withIcons,type Modifier} from './Mod'
 import './desk.css'
 
 type PanelBody=ReactNode|((close:()=>void)=>ReactNode)
@@ -38,11 +42,12 @@ const path=(from:number,a:number,b:number)=>a===b?a===from?'No change':from+'% �
 
 function TrackStat({track,tracks,projection,risk,last,recent}:{track:'unity'|'support',tracks:Attributes,projection:Projection,risk:boolean,last:boolean,recent?:EffectReport}){
  const value=tracks[track],name=labels[tracks.scope][track],short=name.split(' ')[1]
+ const icon=short.toLowerCase() as Modifier
  const row=track==='unity'?'Crew':'Diary',slots=handSlots(tracks)[track==='unity'?1:0]
  const good=projection?.success.after[track]??value,bad=risk?projection?.backfire.after[track]??value:good
  const next=nextSlotAt(value),causes=recent?.changes.filter(c=>c[track])??[]
  return <Pop label={name} className="stat" body={<>
-  <h3>{name} <strong>{value}%</strong></h3>
+  <h3><span><ModIcon of={icon}/>{name}</span> <strong>{value}%</strong></h3>
   <div className="gauge" aria-hidden="true"><i style={{transform:`scaleX(${value/100})`}}/><u style={{left:'33.500%'}}/><u style={{left:'66.500%'}}/><u className="mark75" style={{left:'75%'}}/></div>
   <div className="gaugeKey" aria-hidden="true"><span>1 {row}</span><span>2 {row}</span><span>3 {row}</span></div>
   <dl>
@@ -51,10 +56,10 @@ function TrackStat({track,tracks,projection,risk,last,recent}:{track:'unity'|'su
    <dt>Your plan</dt><dd>{projection?path(value,good,bad):'Choose three cards to see the change'}</dd>
    <dt>Last turn</dt><dd>{causes.length?causes.map(c=>c.name+' '+(c[track]>0?'+':'−')+Math.abs(c[track])).join(' · '):'No change'}</dd>
   </dl>
-  {!last&&<details><summary>How to raise {short}</summary><ul>{ways[tracks.scope][track].map(w=><li key={w}>{w}</li>)}</ul></details>}
+  {!last&&<details><summary>How to raise {short}</summary><ul>{ways[tracks.scope][track].map(w=><li key={w}>{withIcons(w)}</li>)}</ul></details>}
  </>}>
   <span className="statName">{short} <span>· {slots} {row}</span></span>
-  <span className="statValue"><Ticker value={value} suffix="%"/>
+  <span className="statValue"><ModIcon of={icon}/><Ticker value={value} suffix="%"/>
    {good!==value&&<span className="toward" key={good}><i aria-hidden="true">→</i><span className="srOnly">could become </span>{good}%</span>}</span>
  </Pop>
 }
@@ -78,17 +83,17 @@ export function TopBar({party,portrait,name,role,you,score,seats,tracks,projecti
    <TrackStat track="unity" {...{tracks,projection,risk,last,recent}}/>
    <TrackStat track="support" {...{tracks,projection,risk,last,recent}}/>
    <Pop label="Political Power" className="stat" body={<>
-    <h3>Political Power <strong>{pp.balance}</strong></h3>
+    <h3><span><ModIcon of="power"/>Political Power</span> <strong>{pp.balance}</strong></h3>
     <div className="gauge" aria-hidden="true"><i style={{transform:`scaleX(${pp.balance/100})`}}/></div>
     <dl><dt>Now</dt><dd>{pp.balance} of 100. Spend it in Decisions{tracks.scope==='local'?' or on one redraw each turn':''}</dd>
      <dt>Next</dt><dd>{last||done?'No more income':'+'+gain+' next turn at your current Unity'}</dd>
      <dt>Last entry</dt><dd>Turn {entry.turn} · {entry.source} · {entry.change>0?'+':''}{entry.change}</dd></dl>
-   </>}><span className="statName">Power{!last&&!done&&<span> · +{gain}</span>}</span><span className="statValue"><Ticker value={pp.balance}/></span></Pop>
+   </>}><span className="statName">Power{!last&&!done&&<span> · +{gain}</span>}</span><span className="statValue"><ModIcon of="power"/><Ticker value={pp.balance}/></span></Pop>
    {funds!==undefined&&<Pop label="Campaign funds" className="stat" body={<>
-    <h3>Campaign funds <strong>{funds}</strong></h3>
+    <h3><span><ModIcon of="funds"/>Campaign funds</span> <strong>{funds}</strong></h3>
     <dl><dt>Now</dt><dd>{funds} of 8 to spend on this visit</dd><dt>Next</dt><dd>+2 each turn, up to 8</dd>
      <dt>Costs</dt><dd>Volunteer drive 1 · Town hall 2 · Ad blitz 4</dd></dl></>}>
-    <span className="statName">Funds<span> · +2</span></span><span className="statValue"><Ticker value={funds}/></span></Pop>}
+    <span className="statName">Funds<span> · +2</span></span><span className="statValue"><ModIcon of="funds"/><Ticker value={funds}/></span></Pop>}
   </div>
   {!done&&<div className="actions">{actions}</div>}
   <div className="when"><b>{turn}</b><small>{date}</small></div>
@@ -122,27 +127,28 @@ function Playback(){
  </div>
 }
 
-const catalogue:[string,[string,string][]][]=[
- ['Venues',[['rival','Rival stop'],['market','Shopping strip'],['home','Friendly crowd'],['swing','Marginal area'],['hostile','Hostile turf'],['hq','Headquarters'],['studio','Local studio'],['platform','Station'],['hall','Town hall'],['tv','TV studio'],['road','Road trip'],['office','Office']]],
- ['Diary',[['forum','Community forum'],['radio','Morning radio'],['rally','Marathon rally'],['walk','Street walk'],['post','Social post'],['policy','Policy launch'],['prep','Quiet preparation'],['doors','Door knocking'],['listen','Listening session'],['commute','Station greetings'],['callin','Talkback calls'],['night','Late debate'],['letters','Reply to residents'],['photo','Photo opportunity']]],
- ['Crew',[['leaflet','Letterbox run'],['volunteers','Volunteers'],['media','Media advisers'],['blitz','Full mobilisation'],['off','Stand down'],['research','Research desk'],['phones','Phone bank'],['press','Press delegation'],['union','Union organisers'],['camera','Camera operator'],['drivers','Volunteer drivers'],['digital','Digital team'],['mentors','Branch mentors']]]]
-const samples:[Tier,number][]=[['common',18],['uncommon',20],['rare',22],['legendary',25]]
-/** Every campaign card with its photo credit, and the four finishes waiting for the rarity stage. */
-export function Gallery({dialog}:{dialog:React.RefObject<HTMLDialogElement|null>}){
+const samples:Tier[]=['common','uncommon','rare','legendary']
+/** Every campaign card at full size with its photo credit, and the four finishes waiting for the rarity stage. */
+export function Gallery({dialog,national=false}:{dialog:React.RefObject<HTMLDialogElement|null>,national?:boolean}){
+ const body=useRef<HTMLDivElement>(null)
+ useTilt(body)
+ const face=(c:(typeof printed)[number][number],k:number,tier?:Tier)=><FullCard row={k} id={c.id} name={names[k].find(([id])=>id===c.id)![1]} cost={c.cost} reach={c.reach} tag={tagName(c)} rules={cardRules({card:c,row:k,national})} tier={tier}/>
  return <dialog ref={dialog} className="gallery" aria-label="Cards and photo credits" onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}>
   <div className="galleryHead"><h2>Cards and photo credits</h2><button type="button" onClick={()=>dialog.current?.close()}>Close</button></div>
-  <div className="galleryBody">
+  <div className="galleryBody" ref={body}>
+   {printed.map((cards,k)=><section key={k}><h3>{rows[k]} <small>{cards.length} cards</small></h3><div className="creditGrid">{cards.map(c=><figure key={c.id}>
+    {face(c,k)}<figcaption>{cardArt[c.id].credit}</figcaption></figure>)}</div></section>)}
    <h3>Finishes</h3><p>Every card in this beta is Common. Silver, gold and holo arrive with the rarity stage.</p>
-   <div className="finishRow">{samples.map(([tier,reach])=><div key={tier} className="frame" data-row={1} data-tier={tier}>
-    <PlayCard row={1} id="forum" name="Community forum" cost={4} reach={reach} tag="Local" note={finishes[tier]} tier={tier}/><span className="sheen"/><span className="glare"/></div>)}</div>
-   {catalogue.map(([row,cards])=><section key={row}><h3>{row}</h3><div className="creditGrid">{cards.map(([id,name])=><figure key={id}>
-    <img src={artSrc(id)} alt={cardArt[id].alt} width="600" height="400" loading="lazy"/><figcaption><b>{name}</b>{cardArt[id].credit}</figcaption></figure>)}</div></section>)}
+   <div className="creditGrid">{samples.map(tier=><figure key={tier}>{face(printed[1][0],1,tier)}<figcaption>{finishes[tier]}</figcaption></figure>)}</div>
    <p>Photos are cropped. Licence terms are at creativecommons.org/licenses.</p>
   </div></dialog>
 }
+const key:[Modifier,string,string][]=[['stamina','Stamina','What a card costs. Resets each turn'],['reach','Reach','Voters a card gets to'],['unity','Unity','Sets how many Crew cards you draw'],['support','Support','Local. Sets how many Diary cards you draw'],['confidence','Confidence','National. Sets how many Diary cards you draw'],
+ ['power','Power','Pays for Decisions'],['funds','Funds','Pays for national visits'],['risk','Risk','Chance the visit backfires'],['pitch','Pitch','Helps win the national headline'],['pressure','Pressure','What the rival gains if you leave them alone'],['travel','Travel','Crossing a state border'],['votes','Points','Change in the vote'],['pair','Pair','A bonus for playing cards together']]
 export function Menu({rules,leave,leaveLabel,gallery,close}:{rules:ReactNode,leave:()=>void,leaveLabel:string,gallery:()=>void,close:()=>void}){
  return <><h3>Menu</h3><Playback/>
   <details className="rules"><summary>Rules</summary>{rules}</details>
+  <details className="rules"><summary>Icons</summary><dl className="iconKey">{key.map(([of,name,text])=><Fragment key={of}><dt><ModIcon of={of}/>{name}</dt><dd>{text}</dd></Fragment>)}</dl></details>
   <button type="button" className="menuRow" onClick={()=>{close();gallery()}}>Cards and photo credits</button>
   <button type="button" className="menuRow" onClick={()=>{close();leave()}}>{leaveLabel}<small>Your campaign is saved</small></button></>
 }

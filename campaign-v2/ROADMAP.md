@@ -4,7 +4,7 @@
 
 **C2b in beta** — Open with 3 Venues, 2 Diary and 2 Crew. Support or Confidence sets Diary and Unity sets Crew. [Results against B1](BALANCE-C2B.md).
 
-**Trading card desk in beta** — One [top bar](DESIGN-BRIEF.md#2b-top-bar--who-am-i-am-i-winning-what-needs-me) with your politician in the top left, photo cards and [new movement](DESIGN-BRIEF.md#2c-look-and-motion--trading-cards) for both campaigns.
+**Trading card desk in beta** — One [top bar](DESIGN-BRIEF.md#2b-top-bar--who-am-i-am-i-winning-what-needs-me) with your politician in the top left, collector cards with standard rules text, an icon for every modifier and [new movement](DESIGN-BRIEF.md#2c-look-and-motion--trading-cards) for both campaigns.
 
 **Next balance step · B2** — Test the opening map and matched routes against [B1](BALANCE-B1.md) and C2b. Include the harder local seats found in C2b.
 

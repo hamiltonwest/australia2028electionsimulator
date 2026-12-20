@@ -1,5 +1,7 @@
 import {memo} from 'react'
 import {artSrc,cardArt} from './cardArt'
+import {ModIcon,ruleIcon} from './Mod'
+import {cardNumber,flavour,shortRule,type Rule} from './cardRules'
 
 export type Tier='common'|'uncommon'|'rare'|'legendary'
 export const finishes:Record<Tier,string>={common:'Plain stock',uncommon:'Silver foil',rare:'Gold foil',legendary:'Holo foil'}
@@ -12,20 +14,44 @@ export const rows=['Venue','Diary','Crew']
 const glyphs=['M12 21s-6-7-6-11a6 6 0 0 1 12 0c0 4-6 11-6 11zM12 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4z','M4 6h16v14H4zM4 10h16M8 3v5M16 3v5','M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2.500 20c0-7 11-7 11 0M16 11.500a2.500 2.500 0 1 0 0-5M16.500 14.500c3 .300 5 2 5 5.500']
 export const Glyph=({row}:{row:number})=><svg viewBox="0 0 24 24" aria-hidden="true"><path d={glyphs[row]}/></svg>
 
-export type Face={row:number,id:string,name:string,cost:number,reach:number,tag?:string,note:string,tier?:Tier,hint?:string}
-/** The printed side of a campaign card. Layout never changes with state. */
-export const PlayCard=memo(function PlayCard({row,id,name,cost,reach,tag,note,tier='common',hint}:Face){
+export type Face={row:number,id:string,name:string,cost:number,reach:number,tag:string,rules:Rule[],site?:string,tier?:Tier,hint?:string}
+const same=(a:Face,b:Face)=>(Object.keys({...a,...b}) as (keyof Face)[]).every(k=>k==='rules'?JSON.stringify(a.rules)===JSON.stringify(b.rules):a[k]===b[k])
+const Photo=({id}:{id:string})=>{
  const art=cardArt[id]
+ return <img src={artSrc(id)} alt="" width="600" height="400" loading="lazy" draggable={false} style={{objectPosition:art?art.x+'% '+art.y+'%':undefined}}/>
+}
+const Line=({row,tag,reach}:{row:number,tag:string,reach:number})=><span className="pcLine"><Glyph row={row}/><span className="srOnly">{rows[row]} · </span><span>{tag}</span>
+ <span className="pcReach"><ModIcon of="reach"/>+{reach}<small>reach</small></span></span>
+
+// Colour the number as well as signing it.
+const Amount=({rule:{kind,text}}:{rule:Rule})=>{
+ const [n]=text.match(/^[+−][\d.]+/)??['']
+ return n?<><strong className={kind}>{n}</strong>{text.slice(n.length)}</>:<>{text}</>
+}
+/** The card in the hand and the dispatch. Same order as the full card: cost and name, photo, type and reach, rules. */
+export const PlayCard=memo(function PlayCard({row,id,name,cost,reach,tag,rules,site,tier='common',hint}:Face){
+ const main=rules.filter(r=>r.kind!=='pair')
  return <span className="pcard">
-  <span className="pcTop"><span className="coin">{cost}</span><span className="unit">stamina</span>
-   <span className="pcReach">+{reach}<small>reach</small></span></span>
-  <span className="pcArt"><img src={artSrc(id)} alt="" width="600" height="400" draggable={false} style={{objectPosition:art?art.x+'% '+art.y+'%':undefined}}/>
-   <span className="typeIcon"><Glyph row={row}/><span className="srOnly">{rows[row]}</span></span>
+  <span className="pcHead"><span className="coin">{cost}</span><span className="srOnly"> stamina </span><b className="pcName">{name}</b></span>
+  <span className="pcArt"><Photo id={id}/>
    {tier!=='common'&&<span className="tierTag"><TierMark tier={tier}/>{tier[0].toUpperCase()+tier.slice(1)}</span>}
    {hint&&<span className="ribbon">★ {hint}</span>}</span>
-  <span className="pcText"><b className="pcName">{name}</b>{(tag||note)&&<span className="pcNote">{tag&&<em>{tag}</em>}{tag&&note&&' · '}{note}</span>}</span>
+  <Line {...{row,tag,reach}}/>
+  <span className="pcText"><span className="pcNote">{site?.trim()&&<b className="site">{site}</b>}{main.length?main.map((r,i)=><span key={i} className="effect" title={r.when+' '+r.text}><ModIcon of={ruleIcon(r)}/><span aria-hidden="true">{shortRule(r)}</span><span className="srOnly">{r.when} {r.text}. </span></span>):!site&&<span>No extra effects</span>}</span></span>
  </span>
-})
+},same)
+
+/** The whole card, at a fixed 5:7 shape. */
+export const FullCard=memo(function FullCard({row,id,name,cost,reach,tag,rules,site,tier='common'}:Face){
+ return <div className="frame fullCard" data-row={row} data-tier={tier}><div className="fcFace">
+  <div className="fcHead"><span className="coin">{cost}</span><div><h3>{name}</h3><p><ModIcon of="stamina"/>{cost} stamina{site&&' · '+site}</p></div></div>
+  <div className="fcArt"><Photo id={id}/></div>
+  <Line {...{row,reach}} tag={rows[row]+' · '+tag}/>
+  <ul className="fcRules">{rules.length?rules.map((r,i)=><li key={i}><ModIcon of={ruleIcon(r)}/><span><b>{r.when}</b> <Amount rule={r}/></span></li>):<li><span>No extra effects</span></li>}</ul>
+  <p className="fcFlavour">{flavour[id]}</p>
+  <div className="fcFoot"><span><TierMark tier={tier}/>{tier[0].toUpperCase()+tier.slice(1)}</span><span>{cardNumber(id)} of 39</span></div>
+ </div><span className="sheen" aria-hidden="true"/><span className="glare" aria-hidden="true"/></div>
+},same)
 
 /** Decode every photo before the first deal so no card lands blank. */
 let warmed=false

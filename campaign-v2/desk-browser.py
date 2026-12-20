@@ -13,7 +13,6 @@ faults="""()=>{
  for(const slot of document.querySelectorAll('.handSlot'))if(seen(slot)){
   const card=slot.querySelector('[data-card]').getBoundingClientRect(),name=slot.querySelector('.pcName').textContent
   if(slot.querySelector('.pcText').getBoundingClientRect().bottom>card.bottom+1)out.push('cut '+name+' | '+slot.querySelector('.pcNote').textContent)
-  if(slot.querySelector('.pcTop').scrollHeight>32)out.push('top strip wraps '+name)
   if(slot.querySelector('.pcReach').getBoundingClientRect().right>card.right+1)out.push('reach '+name)
  }
  for(const card of document.querySelectorAll('.reportCard .pcard'))if(card.querySelector('.pcReach').getBoundingClientRect().right>card.getBoundingClientRect().right-2)out.push('report reach cut')
@@ -56,11 +55,22 @@ with sync_playwright() as w:
   for s in ('.you','.score','.menuButton'):
    p.locator(s).click(position={'x':14,'y':12});p.locator('.panel:popover-open').wait_for();p.keyboard.press('Escape')
   p.locator('.menuButton').click();p.locator('.menuRow').first.click()
-  assert p.locator('.gallery[open] .creditGrid figure').count()==39
+  assert p.locator('.gallery[open] .creditGrid figure').count()==43
+  for x in p.evaluate("""()=>[...document.querySelectorAll('.gallery .creditGrid figure')].flatMap(f=>{f.style.contentVisibility='visible';const a=f.querySelector('.fcFace'),n=f.querySelector('h3').textContent
+   return a.scrollHeight>a.clientHeight+1||a.querySelector('.fcArt').clientHeight<50||a.querySelector('.fcFoot').getBoundingClientRect().bottom>a.getBoundingClientRect().bottom+1?['full card overflows '+n]:[]})"""):problems.append((mode,width,'gallery',x))
   p.locator('.galleryHead button').click()
   p.locator('.decisionToggle').click()
   assert p.locator('.decisionDrawer[open] section').count()>=3
   p.keyboard.press('Escape');assert not p.locator('.decisionDrawer[open]').count()
+  # Reading a card never plays it. Playing from the reader does.
+  if width<980:p.locator('.tabs button').nth(2).click()
+  p.locator('.s1 .readCard').first.click();p.locator('.reader[open]').wait_for()
+  face=p.locator('.reader .fullCard');box=face.bounding_box();assert box['y']>=0 and box['y']+box['height']<=height and box['x']>=0 and box['x']+box['width']<=width,box
+  shot('reader')
+  p.keyboard.press('Escape');p.locator('.reader').wait_for(state='detached');assert not p.locator('[data-card][aria-pressed=true]').count()
+  p.locator('.s1 .readCard').first.click();p.locator('.readPlay').click();p.locator('.reader').wait_for(state='detached')
+  assert p.locator('.s1 [data-card]').first.get_attribute('aria-pressed')=='true'
+  p.locator('.planUndo').click();assert not p.locator('[data-card][aria-pressed=true]').count()
   # Pins cost nothing, one tap releases them, and Undo steps back once.
   if width<980:p.locator('.tabs button').nth(2).click()
   pin=p.locator('.s1 .holdButton').first;spent=p.locator('.staminaText').inner_text()

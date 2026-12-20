@@ -1,6 +1,7 @@
 import type {EffectReport} from './campaignEffects'
 import {slotChanges} from './compare'
 import './resources.css'
+import {withIcons} from './Mod'
 
 function movement({before,after}:EffectReport){
  const values=[]
@@ -19,8 +20,8 @@ export function Summary({report,animate=false,last=false}:{last?:boolean,report?
  ].filter(Boolean).join(', '))
  if(capped.unity||capped.support)lines.push('Limit applied · Unity '+signed(-capped.unity)+' / '+(report.before.scope==='local'?'Support':'Confidence')+' '+signed(-capped.support))
  return <div className={'effectReport'+(animate?' showChange':'')}>
-  <strong>{movement(report)}</strong>
+  <strong>{withIcons(movement(report))}</strong>
   {!last&&slotChanges(report.before,report.after)&&<div>Next hand · {slotChanges(report.before,report.after)}</div>}
-  <div>{lines.join(' · ')}</div>
+  <div>{withIcons(lines.join(' · '))}</div>
  </div>
 }
