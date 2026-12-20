@@ -16,7 +16,7 @@
 
 **Next · W2 (planned)** — Polling places arrive when early voting opens. This comes before B2 because it changes the hands players are dealt.
 
-**Map look in beta · M1** — Each local seat has a [drawn map](MAP-BRIEF.md) with real roads, rail, forest, water and suburbs. The national map has highways and city boxes, and loads far faster.
+**Map look in beta · M1** — Each local seat has a [drawn map](MAP-BRIEF.md) with real roads, rail, forest, water and suburbs. The national map has highways and city boxes, and loads far faster. Zoomed out, plain text inside each state counts its seats by party. Every seat's real electorate office is marked.
 
 **Map · M2–M5 (planned)** — Cards on the map, named areas, the electorate office as headquarters, and support that lasts. Order: W2, M2, M3, M4, B2, N1.
 

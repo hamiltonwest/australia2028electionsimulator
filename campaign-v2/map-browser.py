@@ -1,6 +1,6 @@
 """The illustrated beta map: it draws in every local seat, hides polling places, credits its data and falls back when a file is missing.
 Usage: python3 map-browser.py 4917 [--webkit]"""
-import os,sys
+import os,re,sys
 from playwright.sync_api import sync_playwright
 url='http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1'
 people={'Dickson':'ali_france','Grayndler':'anthony_albanese','Rankin':'jim_chalmers','Sydney':'tanya_plibersek'}
@@ -20,7 +20,8 @@ with sync_playwright() as w:
   for width,height in ((1280,720),(390,720)):
    p=local(seat,width,height);p.locator('.geo[data-art]').wait_for();p.wait_for_timeout(700)
    assert p.evaluate(ink)>20,(seat,'blank map')
-   assert p.locator('.venuePin').count()==3 and not p.locator('.geo circle,.geo .leaflet-marker-pane path').count()
+   assert p.locator('.venuePin').count()==3 and not p.locator('.geo circle').count()
+   office=p.locator('.officePin');assert office.count()==1 and 'Electorate office' in office.get_attribute('title'),seat
    credit=p.locator('.atlas>p');assert credit.is_visible() and 'OpenStreetMap' in credit.inner_text(),(seat,width)
    box=credit.bounding_box();assert box['x']>=0 and box['x']+box['width']<=width
    assert not any(u.endswith('/seats.geojson') for u in p.asked),'the heavy boundary file was loaded'
@@ -35,7 +36,15 @@ with sync_playwright() as w:
  for width,height in ((1280,720),(390,720)):
   p=b.new_page(viewport={'width':width,'height':height});errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.goto(url)
   p.locator('.nationalStart').click();p.locator('[data-role=ALP] button').first.click();p.locator('.tourPin').first.wait_for()
-  if width<980:p.locator('.mapToggle').click()
+  if width<980:p.locator('.mapToggle').click();p.wait_for_timeout(600)
+  # Far out, plain text over each state counts its seats, and none of it overlaps.
+  states=p.locator('.stateName');p.wait_for_timeout(500);assert states.count()==8
+  words=states.evaluate_all('es=>es.map(e=>e.title)');assert sum(int(x) for t in words for x in re.findall(r'\b(\d+) ',t))==150,words
+  boxes=states.evaluate_all('es=>es.map(e=>{const b=e.getBoundingClientRect();return [b.left,b.top,b.right,b.bottom]})')
+  assert not [(a,c) for i,a in enumerate(boxes) for c in boxes[:i] if a[0]+4<c[2] and c[0]+4<a[2] and a[1]+4<c[3] and c[1]+4<a[3]],boxes
+  if width<980:
+   # A tap on a state opens it and brings back the city boxes.
+   states.filter(has_text='WA').click();p.wait_for_timeout(900);assert not p.locator('.stateName').count()
   assert p.locator('.cities button').count()==5
   p.locator('.cities button').nth(1).click();p.wait_for_timeout(700)
   boxes=p.locator('.cities button').evaluate_all('es=>es.map(e=>{const b=e.getBoundingClientRect();return [b.width,b.height]})');assert all(min(x)>=44 for x in boxes),boxes

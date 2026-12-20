@@ -1,0 +1,153 @@
+# Principal electorate offices. Source: Parliament of Australia, Members List, 29 January 2026, aph.gov.au.
+# Grayndler is from the member's page on aph.gov.au, which shows the office that opened after that list was made.
+# Seat|Address|Suburb|Postcode
+Banks|22 Revesby Place|Revesby|2212
+Barton|Level 2, 24 Montgomery Street|Kogarah|2217
+Bennelong|32 Beecroft Road|Epping|2121
+Berowra|Level 11, 423 Pennant Hills Road|Pennant Hills|2120
+Blaxland|Suite 7, Level 1, 400 Chapel Road|Bankstown|2200
+Bradfield|Suite 1, Level 2, 280 Pacific Highway|Lindfield|2070
+Calare|Suite 1, 179A Anson Street|Orange|2800
+Chifley|Shop 41, Plumpton Marketplace, corner Hyatts Road and Jersey Road|Plumpton|2761
+Cook|Suite 102, Level 1, 30 The Kingsway|Cronulla|2230
+Cowper|Level 4, 41-47 Horton Street|Port Macquarie|2444
+Cunningham|74 Crown Street|Wollongong|2500
+Dobell|T6-T7, Village Central, 18-34 Alison Road|Wyong|2259
+Eden-Monaro|1/21-25 Monaro Street|Queanbeyan|2620
+Farrer|517 Kiewa Street|Albury|2640
+Fowler|270 Canley Vale Road|Canley Heights|2166
+Gilmore|Unit 3, 59 Junction Street|Nowra|2541
+Grayndler|Tenancy R6, 14 Rich Street|Marrickville|2204
+Greenway|Suite 101C, 130 Main Street|Blacktown|2148
+Hughes|Shop 1, 9-15 East Parade|Sutherland|2232
+Hume|18 Hill Street|Camden|2570
+Hunter|3 Edward Street|Cessnock|2325
+Kingsford Smith|Shop 6, 205 Maroubra Road|Maroubra|2035
+Lindsay|331 High Street|Penrith|2750
+Lyne|Shops 2 and 3, 43 High Street|Wauchope|2446
+Macarthur|37 Queen Street|Campbelltown|2560
+Macquarie|Ground Floor, 299 George Street|Windsor|2756
+Mackellar|Shops 1 and 2, 1238-1246 Pittwater Road|Narrabeen|2101
+McMahon|Shops 3 and 4, 398 Hamilton Road|Fairfield|2165
+Mitchell|Suite 8, 23 Terminus Street|Castle Hill|2154
+New England|Suite 17, 454-456 Peel Street|Tamworth|2340
+Newcastle|427 Hunter Street|Newcastle|2300
+Page|63 Molesworth Street|Lismore|2480
+Parkes|Brookfield House, 275 Argent Street|Broken Hill|2880
+Parramatta|Shops 1 and 2, 25 Smith Street|Parramatta|2150
+Paterson|35 Sturgeon Street|Raymond Terrace|2324
+Reid|72 Burwood Road|Burwood|2134
+Richmond|Suite 6, Hallmark Centre, 107-111 Minjungbal Drive|Tweed Heads South|2486
+Riverina|Suite 2, 11-15 Fitzmaurice Street|Wagga Wagga|2650
+Robertson|Suites 3.04 and 3.05, Level 3, 69 Central Coast Highway|West Gosford|2250
+Shortland|Suite 1A, 571 Pacific Highway|Belmont|2280
+Sydney|1A Great Buckingham Street|Redfern|2016
+Warringah|Units 4-6, 8-28 The Corso|Manly|2095
+Watson|Shop 29, Broadway Plaza|Punchbowl|2196
+Wentworth|Suite 302, Level 3, 179-191 New South Head Road|Edgecliff|2027
+Werriwa|Shop 7, 441 Hoxton Park Road|Hinchinbrook|2168
+Whitlam|Shop 244, Stockland Shopping Centre|Shellharbour|2529
+Aston|Suite 4, Level 1, 420 Burwood Highway|Wantirna South|3152
+Ballarat|5 Lydiard Street North|Ballarat|3350
+Bendigo|corner Williamson Street and Myers Street|Bendigo|3550
+Bruce|45 Robinson Street|Dandenong|3175
+Calwell|14 Dimboola Road|Broadmeadows|3047
+Casey|110-112 Main Street|Lilydale|3140
+Chisholm|Ground Floor, 257 Blackburn Road|Mount Waverley|3149
+Cooper|159 High Street|Preston|3072
+Corangamite|26/500-540 Torquay Road|Armstrong Creek|3217
+Corio|Suite 1, Ground Floor, 92-100 Brougham Street|Geelong|3220
+Deakin|Unit 5, 602 Whitehorse Road|Mitcham|3132
+Dunkley|37 Playne Street|Frankston|3199
+Flinders|1/49 Eramosa Road West|Somerville|3912
+Fraser|Shop 1, 25-27 Clarke Street|Sunshine|3020
+Gellibrand|Ground Floor Units 2 and 3, 455 Melbourne Road|Newport|3015
+Gippsland|Level 1, 89 Raymond Street|Sale|3850
+Goldstein|677 Nepean Highway|Brighton East|3187
+Gorton|Shop 3, 11 Commercial Road|Caroline Springs|3023
+Hawke|100 McKenzie Street|Melton|3337
+Holt|Shop 7, 1060 Thompsons Road|Cranbourne West|3977
+Hotham|17-19 Atherton Road|Oakleigh|3166
+Indi|117 Murphy Street|Wangaratta|3677
+Isaacs|566 Main Street|Mordialloc|3195
+Jagajaga|2/37 Burgundy Street|Heidelberg|3084
+Kooyong|145 Camberwell Road|Hawthorn East|3123
+La Trobe|Unit 3, 16 Langmore Lane|Berwick|3806
+Lalor|Tenancies 3 and 4, 203-205 Watton Street|Werribee|3030
+Macnamara|219 Barkly Street|St Kilda|3182
+Maribyrnong|Suite 1A, 12 Hall Street|Moonee Ponds|3039
+Mallee|Ground Floor, 148 Eighth Street|Mildura|3500
+McEwen|57-59 High Street|Wallan|3756
+Melbourne|142 Johnston Street|Fitzroy|3065
+Menzies|Level 1, 651-653 Doncaster Road|Doncaster|3108
+Monash|46C Albert Street|Warragul|3820
+Nicholls|426 Wyndham Street|Shepparton|3630
+Scullin|187-189 High Street|Thomastown|3074
+Wannon|190 Gray Street|Hamilton|3300
+Wills|466-468 Sydney Road|Coburg|3058
+Blair|Level 1, The Tarpaulin Building, 2 The Terrace|North Ipswich|4305
+Bonner|69 Clara Street|Wynnum|4178
+Bowman|Ground Floor, Unit 1, 124 Queen Street|Cleveland|4163
+Brisbane|349 Sandgate Road|Albion|4010
+Capricornia|3/71-73 Denham Street|Rockhampton|4700
+Dawson|Level 2, 47 Gordon Street|Mackay|4740
+Dickson|454 Gympie Road|Strathpine|4500
+Fadden|Unit 1, 110 Brisbane Road|Labrador|4215
+Fairfax|17 Southern Drive|Maroochydore|4558
+Fisher|Unit 11, 10 Lake Kawana Boulevard|Bokarina|4575
+Flynn|76 Goondoon Street|Gladstone|4680
+Forde|110-112 George Street|Beenleigh|4207
+Griffith|76 Old Cleveland Road|Greenslopes|4120
+Groom|Ground Floor, 516 Ruthven Street|Toowoomba|4350
+Herbert|G06 Nathan Business Centre, 340 Ross River Road|Cranbrook|4814
+Hinkler|41 Woongarra Street|Bundaberg|4670
+Kennedy|14-20 Rankin Street|Innisfail|4860
+Leichhardt|Suites 3 and 4, 200 Mulgrave Road|Cairns|4870
+Lilley|Ground Floor, 1176 Sandgate Road|Nundah|4012
+Longman|Level 1, Unit A, 69 King Street|Caboolture|4510
+Maranoa|T40-42, Dalby Shopping World, 17-67 Cunningham Street|Dalby|4405
+McPherson|47 Watts Drive|Varsity Lakes|4227
+Moncrieff|65-67 Thomas Drive|Chevron Island|4217
+Moreton|Suite 106, Sunnybank Times Square, 250 McCullough Street|Sunnybank|4109
+Oxley|Unit 3, 205 Government Road|Richlands|4077
+Petrie|40 Hornibrook Esplanade|Clontarf|4019
+Rankin|Unit 2A, Logan Central Plaza, 38-74 Wembley Road|Logan Central|4114
+Ryan|188 Moggill Road|Taringa|4068
+Wide Bay|319 Kent Street|Maryborough|4650
+Wright|21 William Street|Beaudesert|4285
+Bullwinkel|Units 2 and 3, 14-16 Mead Street|Kalamunda|6076
+Burt|Unit 2, 2808 Albany Highway|Kelmscott|6111
+Brand|Units 1 and 2, 1-3 Kent Street|Rockingham|6168
+Canning|Unit 2, 61 Sutton Street|Mandurah|6210
+Cowan|Shop 6A, Stirling Central Shopping Centre, 478 Wanneroo Road|Westminster|6061
+Curtin|Shop 98, Floreat Forum Shopping Centre, 5 Howtree Place|Floreat|6014
+Durack|2B/209 Foreshore Drive|Geraldton|6530
+Forrest|Units 7 and 8, Grand Cinema Complex, corner Victoria Street and Clifton Street|Bunbury|6230
+Fremantle|Office 12, Level 1, 135 High Street|Fremantle|6160
+Hasluck|Shop 2, 257 Great Eastern Highway|Midland|6056
+Moore|Suite 6, 129 Grand Boulevard|Joondalup|6027
+O'Connor|345 Hannan Street|Kalgoorlie|6430
+Pearce|Unit 2, 23 Ocean Keys Boulevard|Clarkson|6030
+Perth|953A Beaufort Street|Inglewood|6052
+Swan|G3, 59 Albany Highway|Victoria Park|6101
+Tangney|6 Aveley Street|Willetton|6155
+Adelaide|161 Main North Road|Nailsworth|5083
+Barker|27 Commercial Street|Mount Gambier|5290
+Boothby|Shop 2, 670 Anzac Highway|Glenelg|5045
+O'Donoghue|43 Taylor Street|Kadina|5554
+Hindmarsh|21 Commercial Road|Port Adelaide|5015
+Kingston|232 Main South Road|Morphett Vale|5162
+Makin|959 North East Road|Modbury|5092
+Mayo|Shop 3, Barker Plaza Shopping Centre, 22-28 Hutchinson Street|Mount Barker|5251
+Spence|Tenancy 8, 2-10 James Street|Salisbury|5108
+Sturt|Level 1, 85 The Parade|Norwood|5067
+Bass|98-102 St John Street|Launceston|7250
+Braddon|Shop 9, 22 Wilmot Street|Burnie|7320
+Clark|188 Collins Street|Hobart|7000
+Franklin|18 Ross Avenue|Rosny Park|7018
+Lyons|Suite 105, Green Point Plaza, 28 Green Point Road|Bridgewater|7030
+Bean|205 Anketell Street|Tuggeranong|2900
+Canberra|221 London Circuit|Canberra|2601
+Fenner|corner Gungahlin Place and Efkarpidis Street|Gungahlin|2912
+Lingiari|79 Todd Mall|Alice Springs|0870
+Solomon|3/266 Trower Road|Casuarina|0810

@@ -1,4 +1,4 @@
-export type Seat={n:string,st:string,rg:string,inc:string,mem:string}
+export type Seat={n:string,st:string,rg:string,inc:string,mem:string,b:number[]}
 type Place=[number|null,number|null,number,number,number,string]
 type Result={b:Place[],f:[string,string][],t:Record<string,[number,number]>}
 declare global {

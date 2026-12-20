@@ -93,7 +93,8 @@ Your headquarters is the seat's **electorate office**. It is set for you, so day
 - The office belongs to the seat. Anyone standing there uses it.
 - Stops in the office's area or next to it cost nothing extra.
 - **Stops further away cost 1 stamina.** The Volunteer drivers card removes that, which gives it a local job for the first time.
-- The map shows the suburb only, never a street address.
+- **All 150 offices are in.** Addresses come from Parliament's [members' contact list](https://www.aph.gov.au/Senators_and_Members/Members), dated 29 January 2026. 97 sit on the exact building, 49 on the right street and 4 at the suburb centre. A gold house marks the office on the map.
+- A few offices are just outside their own seat, such as Blaxland's in Bankstown. That is where they really are.
 - A second, smaller office can be a Decision later.
 
 ### Standing
@@ -152,7 +153,7 @@ The national map already matters, so this is mostly about showing it.
 | Suburb names | Source Sans. Area names in Fraunces |
 | Seat boundary | Heavy ink line with a pale outer edge, like a cut-out |
 | Party lean | A light tint over each area, so roads and trees still show. Always paired with words, such as “Labor 53%” |
-| Your office | Gold pin with a house |
+| Your office | Gold square with a house (in beta) |
 | Venues | Round pins with a drawing of the venue type and its number |
 | Rival's bus | A bus on a purple pin, whichever party it is |
 

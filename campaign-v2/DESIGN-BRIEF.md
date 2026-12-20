@@ -349,6 +349,7 @@ At 320 px keep the portrait, score, three resources and Decisions. Phones show t
 | Playing a turn | Chosen cards lift out of the hand, fly into the dispatch and turn into the report. New cards deal in after it closes. |
 | Choosing | The dark selection outline glides between cards in a row. Numbers count to their new value. Stamina segments drain one after another. |
 | Map | Softer party colours, seat names that avoid the numbered pins, and a camera that holds still when a chosen stop is already in view. |
+| National map, zoomed out | Each state shows its seat count as plain text in the seat-name style, with no box behind it. The text sits inside the state's outline and clear of the numbered pins. Whole party names come first and ballot-paper initials (ALP, LIB, NAT) are used when the state is too small. LNP and CLP are named in Queensland and the Northern Territory. The ACT is too small for text, so its count sits beside it. Tap a state to open it. |
 | Election night | Vote or seat totals as bars beside the map, with New campaign always visible. |
 | Speed | Normal, Fast and Instant under Menu. Instant and the system reduced-motion setting remove all movement. |
 
@@ -412,7 +413,7 @@ Values live at the top of `desk.css`.
 - **Source Sans 3** for everything else. Figures are lining and tabular so columns line up and counting numbers do not jitter.
 - Sentence case. No all-capital labels and no letter-spacing.
 - **The newspaper is the one exception.** Between-turn events use Newsreader for news and UnifrakturCook for the masthead. Both stay inside `.paper28`. Figures, icons and buttons keep the house type.
-- Nothing below 12 px, apart from the map attribution at 11 px and the bar labels at 11.5 px on 320 px phones. Body text is 14 to 16 px.
+- Nothing below 12 px, apart from the map attribution at 11 px, the bar labels at 11.5 px on 320 px phones, and the Victoria and Tasmania seat counts on the national map, which may drop to 10 px to stay inside their outlines. Body text is 14 to 16 px.
 
 ### Cards
 
