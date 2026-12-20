@@ -4,7 +4,7 @@
 
 **C2b in beta** — Open with 3 Venues, 2 Diary and 2 Crew. Support or Confidence sets Diary and Unity sets Crew. [Results against B1](BALANCE-C2B.md).
 
-**Next interface step · T1 (planned)** — One [top bar](DESIGN-BRIEF.md#2b-proposed-top-bar--who-am-i-am-i-winning-what-needs-me) with your politician in the top left.
+**Trading card desk in beta** — One [top bar](DESIGN-BRIEF.md#2b-top-bar--who-am-i-am-i-winning-what-needs-me) with your politician in the top left, photo cards and [new movement](DESIGN-BRIEF.md#2c-look-and-motion--trading-cards) for both campaigns.
 
 **Next balance step · B2** — Test the opening map and matched routes against [B1](BALANCE-B1.md) and C2b. Include the harder local seats found in C2b.
 
@@ -20,8 +20,8 @@ This page sets the delivery order and tracks progress. The [interface brief](UI-
 | B | E2, D2, UI-4.2 | Manage a local team, recover lost Crew slots and keep promises | Implemented in beta |
 | C | E3, D3, UI-4.3 | Run a national campaign against an AI with the same constraints | Implemented in beta |
 | D | E4, D4, UI-4.4 | Trade influence for opportunities and build around politician traits | Implemented in beta |
-| Card overhaul | C1–C5 | Read effects, plan a turn, pin a spare and draw stronger rare cards from a finite deck | C1, C2a and C2b in beta, C3 next |
-| Top bar | T1–T3 | See who you are, whether you are winning and what needs attention in one bar | Planned, T1 next |
+| Card overhaul | C1–C5 | Read effects, plan a turn, pin a spare and draw stronger rare cards from a finite deck | C1, C2a, C2b and most of C5 in beta, C3 next |
+| Top bar | T1–T3 | See who you are, whether you are winning and what needs attention in one bar | T1–T3 in beta |
 | Balance | B1–B5 | Separate scenario difficulty from card, leader and event balance | B1 and C2b check complete, B2 next |
 | E | E5, D4 follow-up, UI-5, 4.2–4.3 | Face a national question each turn and a debate on turn four | Next |
 | F | 4.4–6.0 | Resolve the election, pursue leadership and build a collection | Planned |
@@ -88,25 +88,25 @@ See [the design brief, section 2A](DESIGN-BRIEF.md#2a-proposed-card-overhaul--re
 
 | Order | Deliverable | Ready when |
 | --- | --- | --- |
-| C1 · Card faces | Fixed stamina corner, category, named target, signed effect, trigger, cost or downside and written rarity. Link scope to the map or affected counter. | Four of five new testers can explain cost, area, benefit and drawback in five seconds on phone and desktop. |
+| C1 · Card faces (in beta) | Fixed stamina corner, category, named target, signed effect, trigger, cost or downside and written rarity. Link scope to the map or affected counter. | Four of five new testers can explain cost, area, benefit and drawback in five seconds on phone and desktop. |
 | C2a · Planning | Persistent stamina left and next turn, one-tap Pin per row, fresh draw count, affordable swaps, combo preview and Undo. | Pinning never plays a card. The player can predict tomorrow’s draw even with reduced Crew slots. Preview matches dispatch. |
 | C2b · Draw scaling (in beta) | Always three Locations. Candidate Support or national Public Confidence controls Diary. Local or Party Unity controls Crew. Each independently gives one at 1–33%, two at 34–66%, three at 67–100%. Start 3/2/2. | Pins occupy slots. Done. Thresholds, 3/1/1 recovery, promised hearings, previews and rival parity are tested. Local difficulty needs a wider check before C3. |
 | C3 · Deck | After B1, add seeded category piles, remaining copies, discards and reshuffles. Protect promises, rival venues, pins and an affordable trio. | Both roles complete 20 turns. Copy counts reconcile across redraw, replacements, save and replay. |
 | C4 · Rarity | Trial stronger Uncommon, Rare and Legendary effects against Common equivalents. Use shared preset lists. | B4 compares identical scenarios with and without upgrades. Rare pulls feel valuable and players can still win without them. |
-| C5 · Feedback | Refine deal, selection, pin, combo, rare reveal and map scoring. Apply existing speed, audio and reduced-motion settings. | Rapid interactions never block, duplicate effects or move controls. Verify 320 and 375 px, desktop and keyboard. |
+| C5 · Feedback (mostly in beta) | Deal, selection, pin, combo, card flight and speed settings are in. The rare reveal waits for C4. Phone card flight and map scoring are open. | Rapid interactions never block, duplicate effects or move controls. Verify 320 and 375 px, desktop and keyboard. |
 
 Use Hearthstone’s clear costs, Balatro’s visible scoring and deck inspection, and the predictable information placement of physical Pokémon cards. Retain the project’s own art. Test interaction timing from C1 onward. Keep Phase E event effects separately switchable during balance comparisons.
 
-### Top bar · Planned
+### Top bar · In beta
 
-Full plan and wireframe in [design brief section 2B](DESIGN-BRIEF.md#2b-proposed-top-bar--who-am-i-am-i-winning-what-needs-me). Layout only, in the current visual style.
+Plan, wireframe and results are in [design brief sections 2B and 2C](DESIGN-BRIEF.md#2b-top-bar--who-am-i-am-i-winning-what-needs-me).
 
 | Order | Deliverable | Ready when |
 | --- | --- | --- |
-| T0 · Choose a look | A is saved. D reuses the trading card foils and E borrows from card video games. See section 2B. | One is chosen, or parts are combined, before T1 styling begins. |
-| T1 · One bar | Portrait, score, resources, Decisions and turn in fixed positions for both roles. One Today line for the issue, rival and top alert. | The map starts by 150 px at 1280 × 720 and by 200 px on a 375 px phone. Every item from the old strips has one home. |
-| T2 · Panels | Portrait opens Your campaign. Each number opens a four-line explanation. Menu holds rules, sound and leaving. | New players find what Support does, their liability and how to leave, each in one attempt. |
-| T3 · Live changes | Show plan changes in the bar and one prioritised alert. | Previews match the dispatch. Four of five new players say who they are, whether they are winning and what needs attention in five seconds. |
+| T0 · Choose a look (done) | D, trading cards, was chosen. A and E are saved. | Built for both roles in the beta. |
+| T1 · One bar (in beta) | Portrait, score, resources, Decisions and turn in fixed positions for both roles. One Today line for the issue, rival and top alert. | Desktop target met, with the map starting at 113 px. The phone map starts at about 230 px against a 200 px target. Every item from the old strips has one home. |
+| T2 · Panels (in beta) | Portrait opens Your campaign. Each number opens a four-line explanation. Menu holds rules, sound and leaving. | New players find what Support does, their liability and how to leave, each in one attempt. |
+| T3 · Live changes (in beta) | Show plan changes in the bar and one prioritised alert. | Previews match the dispatch. Four of five new players say who they are, whether they are winning and what needs attention in five seconds. |
 
 ### Balance · Work alongside Phase E
 

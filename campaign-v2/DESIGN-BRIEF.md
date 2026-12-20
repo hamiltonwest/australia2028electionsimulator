@@ -1,16 +1,17 @@
 # Campaign ’28 | Design brief and AI handoff
 
-**Checkpoint** · C1, C2a and C2b beta, source [6419468](https://github.com/hamiltonwest/australia2028electionsimulator/commit/6419468) · [B1 results](BALANCE-B1.md) · [C2b results](BALANCE-C2B.md)
+**Checkpoint** · Trading card desk (T1–T3, C1 faces, C5 motion) and C2b beta, source [SRCHASH](https://github.com/hamiltonwest/australia2028electionsimulator/commit/SRCHASH) · [B1 results](BALANCE-B1.md) · [C2b results](BALANCE-C2B.md)
 **[Play the beta](https://electionsimulator2028.au/campaign-build/?effects=1)** · [Repository](https://github.com/hamiltonwest/australia2028electionsimulator) · [Roadmap](ROADMAP.md) · [Benchmark data](phase-d-balance.csv)
 
 ### Start here if taking over development
 
-> Continue in campaign-v2. Check main and codex/campaign-v2 against the checkpoint before editing. B1 and C2b are complete. The beta opens at 3/2/2. Next are the top bar layout (section 2B, T1) and B2 on the starting map. C3 finite decks follow. Test against the C2b results before changing deck strength. Phase E remains the next national story milestone. Push small verified checkpoints when authorised.
+> Continue in campaign-v2. Check main and codex/campaign-v2 against the checkpoint before editing. B1 and C2b are complete. The beta opens at 3/2/2 on the new desk with the top bar and trading cards (sections 2B and 2C). Next is B2 on the starting map. C3 finite decks follow. Test against the C2b results before changing deck strength. Phase E remains the next national story milestone. Push small verified checkpoints when authorised.
 
 This is the consolidated brief. The roadmap tracks delivery. Earlier card and interface studies include proposals and historical observations. For implemented behaviour, check the code and tests at the revision you are working on. The balance targets and event flow below are proposals unless explicitly described as shipped.
 
 **Card overhaul** · Section 2A covers face layout, map scope, stamina, pins, deck rules, stronger rarity tiers, feedback and acceptance tests.
-**Top bar** · Section 2B plans one bar for identity, score, resources and alerts.
+**Top bar** · Section 2B covers the bar for identity, score, resources and alerts. In beta.
+**Look and motion** · Section 2C records the chosen trading card look, how it moves and what is still open.
 
 ## 1. What the player should experience
 
@@ -39,7 +40,7 @@ Keep the browser and the existing React, TypeScript and Leaflet stack. Keep the 
 
 ## 2A. Proposed card overhaul | Read, plan, pin and play
 
-**Design goal.** In one glance a player can tell what a card costs, where its effect lands, what it changes and what they give up. In one tap they can play it or save it. The best moment is recognising a combination, seeing it fit the budget and watching the promised payoff reach the right place. C1, C2a and C2b are in beta with labelled costs, base reach, scope, conditional effects, mobile row tabs, one-tap pins, one-step Undo and the scaled draw. Finite piles, rarity, richer artwork, map previews and the new feedback sequence remain planned.
+**Design goal.** In one glance a player can tell what a card costs, where its effect lands, what it changes and what they give up. In one tap they can play it or save it. The best moment is recognising a combination, seeing it fit the budget and watching the promised payoff reach the right place. C1, C2a, C2b and most of C5 are in beta with photo cards, labelled costs, base reach, conditional effects, mobile row tabs, one-tap pins, one-step Undo, the scaled draw and the new movement. Finite piles, rarity and map previews remain planned.
 
 ### C1 · A consistent face for every campaign card
 
@@ -134,13 +135,15 @@ All four examples can keep the same hearing. The illustrative upgrades replace t
 
 **Prototype and acceptance.** Start with one local hand and one national hand, including a rare card, a conditional downside, a pin and a cross-state move. On a 375 px phone and desktop, ask five new players to identify cost, target, upside and drawback in five seconds, then pin a spare and explain tomorrow’s draw. Aim for at least four of five unaided. Check 320 px, keyboard and reduced motion independently. Test rapid taps for duplicate actions and verify preview totals against actual results. Run the B4 matched-seed tests with rarity off and on. Track draws, legal offers, picks, pins, turn time, rare-free runs and win changes by rarity exposure. Investigate forced picks and streaks before adjusting copy counts.
 
-## 2B. Proposed top bar | Who am I, am I winning, what needs me
+## 2B. Top bar | Who am I, am I winning, what needs me
 
-**Design goal.** In five seconds a player can say who they are, whether they are winning and whether anything needs attention. Everything else is one tap away. This is a layout plan using existing colours, type and artwork. Nothing here is built yet.
+**Design goal.** In five seconds a player can say who they are, whether they are winning and whether anything needs attention. Everything else is one tap away. T1, T2 and T3 are in beta for both roles. The standard game keeps its old strips.
 
 ![Wireframe of the top bar on desktop and phone, with the portrait and number panels open](top-bar-wireframe.svg)
 
-**The problem today.** The same information sits in separate strips. At 1280 px the map starts about 210 px down. On a 375 px phone it starts about 355 px down in a local campaign and 292 px in a national one. The candidate's portrait is below the board.
+**What it replaced.** The same information sat in separate strips. At 1280 px the map started about 210 px down. On a 375 px phone it started about 355 px down in a local campaign and 292 px in a national one.
+
+**Where it is now.** The map starts 113 px down at 1280 and about 230 px down at 375. The phone target of 200 px is not met yet. An alert on a small phone adds another line.
 
 ### What to take from Hearts of Iron IV
 
@@ -187,7 +190,7 @@ Open one panel at a time, below the bar. Close with the same button, Escape or a
 
 ### Small screens, access and acceptance
 
-At 320 px keep the portrait, score, three resources and Decisions. The date moves into Menu. On a phone, Funds sits beside Power and the labels shorten before any text shrinks. Use 44 × 44 px targets, text of 12 px or more, visible focus and a logical Tab order. Election night keeps the bar, with the result in the score zone and Decisions hidden.
+At 320 px keep the portrait, score, three resources and Decisions. Phones show the turn and leave the date to the dispatch. On a phone, Funds sits beside Power and the labels shorten before any text shrinks. Use 44 × 44 px targets, text of 12 px or more, visible focus and a logical Tab order. Election night keeps the bar, with the result in the score zone and Decisions hidden.
 
 | Check | Ready when |
 | --- | --- |
@@ -197,24 +200,42 @@ At 320 px keep the portrait, score, three resources and Decisions. The date move
 | Nothing lost | Every item in the old strips has one home. No number appears twice on the board. |
 | Accuracy | Bar previews match the dispatch in both roles after Undo, swaps, reload and turn 20. |
 
-**Build order.** T1 as one shared component for both roles, T2 panels, then T3. Keep it behind the beta switch and leave the standard game unchanged until the checks pass. Build T1 before the Phase E questions, which add another item competing for the top of the screen.
+**Still to test.** The five-player checks for understanding and finding things need real players. The space, accuracy and small-screen checks run in `desk-browser.py`.
 
-### Visual directions · To choose
+## 2C. Look and motion | Trading cards
+
+**Direction D was chosen and is in beta.** Each campaign card has a photo, one cost, one reach figure and one short note. The frame, type and foil come from the politician cards.
+
+| Part | What was built |
+| --- | --- |
+| Cards | 39 photos from the project's own library, all public domain or Creative Commons. Every card and credit is under Menu. No photo is used to show a politician. |
+| Rarity | All live cards are Common. The card component already has plain, silver, gold and holo frames for C4. The gallery shows a sample of each. |
+| Playing a turn | Chosen cards lift out of the hand, fly into the dispatch and turn into the report. New cards deal in after it closes. |
+| Choosing | The dark selection outline glides between cards in a row. Numbers count to their new value. Stamina segments drain one after another. |
+| Map | Softer party colours, seat names that avoid the numbered pins, and a camera that holds still when a chosen stop is already in view. |
+| Election night | Vote or seat totals as bars beside the map, with New campaign always visible. |
+| Speed | Normal, Fast and Instant under Menu. Instant and the system reduced-motion setting remove all movement. |
+
+**Measured.** In headless Chromium at 1280 × 720 the typical frame took 16.7 ms, which is 60 frames a second, and stayed there with the processor slowed four times. The worst single frame was 60 ms at normal speed and 239 ms when slowed, both while the turn was being calculated. Real phones have not been measured.
+
+**Still open.** Card flight runs on wide screens only, so phones open the dispatch directly. Map previews for an unplayed card, rarity itself and a reading test with new players remain.
+
+### Directions considered
 
 Boards for each look are on the [visual directions canvas](https://claude.ai/artifact/D7Y4iJHdFrGVMwEqsD5fdZ) (private to the owner until shared). Each has a desktop board, a phone board and a sheet of card states and rarity on the T1 layout.
 
 | Direction | Status | Idea | Best at | Watch for |
 | --- | --- | --- | --- | --- |
 | A. Ballot paper | Saved | Ballot green, black rules and numbered boxes. Stamina sits in a ballot box. | Clearest numbers and strongest contrast | Can feel plain without good card art |
-| D. Trading cards | New | Reuses the classic card stock, foil frames, Fraunces type and photo library for campaign draws | Rarity is already familiar, and the art exists | Photos are small on the desktop board. Each needs a licence check and visible credit. |
-| E. Card table | New | Chunky cards on a table, a colour per row, the rival's plan shown on the map and the turn's reach added up in the plan bar | Quickest to read at a glance, and it shows why a hand scored well | Needs original illustrations for all 39 campaign cards, plus any rarity upgrades |
+| D. Trading cards | **Chosen, in beta** | Reuses the classic card stock, foil frames, Fraunces type and photo library for campaign draws | Rarity is already familiar, and the art exists | Photos are small on the desktop board. Each needs a licence check and visible credit. |
+| E. Card table | Saved | Chunky cards on a table, a colour per row, the rival's plan shown on the map and the turn's reach added up in the plan bar | Quickest to read at a glance, and it shows why a hand scored well | Needs original illustrations for all 39 campaign cards, plus any rarity upgrades |
 | B. Tally room, C. Road trip | Earlier options | Election-night board, tourist road signs | Kept for reference | Not preferred so far |
 
 **Foil tiers in D.** Common is plain stock, Uncommon is the existing Silver foil, Rare is Gold and Legendary is Holo. Bronze and Vault stay with politician cards, so a campaign draw is never mistaken for a collected card. The holo effect should hold still under reduced motion.
 
-**What D and E change.** The map gives up about 75 px at 1280 so the cards can carry a picture. E's score line adds up every source of reach already shown in the dispatch.
+**Borrowed from E.** The plan bar opens a list that adds up every source of reach before the turn is played.
 
-**Rules for every direction.** Red and blue mean parties and appear only on the map, portrait border and party names. This replaces the green, red and blue row colours with icons and labels. Every state has a word as well as a colour. Rarity uses a shape, a word, a border and a larger crowd in the picture, and stays quieter than selection. Text contrast is at least 4.5 to 1. No textures sit behind numbers.
+**Rules for every direction.** Red and blue mean parties and appear only on the map, portrait border and party names. Icons and labels replace the green, red and blue row colours. Every state has a word as well as a colour. Rarity uses a shape, a word, a border and a larger crowd in the picture, and stays quieter than selection. Text contrast is at least 4.5 to 1. No textures sit behind numbers.
 
 ## 3. Balance evidence at Phase D
 
@@ -267,6 +288,7 @@ Proposed sequence — resolve cards, show dispatch, answer the national question
 | Draw capacity and recovery thresholds | `attributes.ts` |
 | Hand, holds, hearing swaps, local runs and comparisons | `hand.ts`, `cardRun.ts`, `compare.ts`, `Table.tsx` |
 | National rules, AI, geography and results | `leadership.ts`, `tour.ts`, `federalAI.ts`, `national.ts`, `house.ts`, `TourHand.tsx` |
+| Beta desk | `DeskBar.tsx` (top bar, panels, Today, gallery), `DeskHand.tsx` (hand, stamina, plan bar), `PlayCard.tsx`, `cardArt.ts`, `cardNote.ts`, `Outcome.tsx`, `deskMotion.ts`, `Ticker.tsx`, `desk.css`. Every rule in `desk.css` is limited to `.cdesk`, so it cannot reach the standard game. |
 | Percentages, costs, dilemmas and promises | `attributes.ts`, `campaignEffects.ts`, `politicalPower.ts`, `localDecisions.ts`, `nationalDecisions.ts`, `dilemmas.ts` |
 | Existing local events and question material | `events.ts`, `questions.json`, `catalogue.mjs`. Check the original campaign assets for full coverage. |
 
@@ -282,17 +304,24 @@ for policy in early adaptive organise; do
 done
 ```
 
-The C2b checkpoint passes 78 tests. Phase D passed 74. The table in section 3 reproduces only on the pre-C2b rules. For a gameplay release, run `npm run build` and include the generated `../campaign-build/` with the source. Each production build changes the release stamp and resets beta runs. Keep classic saves and collection progress separate. Documentation-only edits need no game rebuild.
+The desk and C2b checkpoints pass the same 78 tests. No rule or balance figure changed with the desk. Phase D passed 74. The table in section 3 reproduces only on the pre-C2b rules. For a gameplay release, run `npm run build` and include the generated `../campaign-build/` with the source. Each production build changes the release stamp and resets beta runs. Keep classic saves and collection progress separate. Documentation-only edits need no game rebuild.
 
 Serve the repository root with `python3 -m http.server 4917 --bind 127.0.0.1`. With Python Playwright and Chromium available, run these checks from `campaign-v2/` in a second terminal.
 
 ```sh
-python3 board-browser.py 4917 --effects
+# Beta
+python3 desk-browser.py 4917
 python3 compare-browser.py 4917
 python3 national-decisions-browser.py 4917
-python3 federal-browser.py 4917 --effects
 python3 beta-browser.py 4917
+# Standard game
+python3 board-browser.py 4917
+python3 federal-browser.py 4917
+python3 keep-browser.py 4917
+python3 motion-browser.py 4917
 ```
+
+`desk-browser.py` plays seven full 20-turn campaigns from 320 to 1920 px wide. It fails on cut text, sideways scroll, overlapping controls, or a preview that disagrees with the dispatch. Add `--shots folder` to save pictures.
 
 Keep new mechanics behind the beta switch while testing. Verify the standard route as well. GitHub Pages publishes from main. Verify the live release stamp and assets after deployment. Update this brief, the roadmap and the benchmark snapshot when a new balance baseline is accepted.
 

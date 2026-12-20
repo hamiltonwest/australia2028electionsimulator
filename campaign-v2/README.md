@@ -2,13 +2,15 @@
 
 [Design brief, balance plan and AI handoff](DESIGN-BRIEF.md) · [Campaign V2 roadmap](ROADMAP.md) · Current progress and delivery order for all stages.
 
-Campaign beta at `/campaign-build/?effects=1`. Start a 20-turn campaign and select the Unity, Support or PP counter for details. Playtest runs have separate local and national save slots. Playtest wins do not award collection unlocks. The standard address keeps existing rules. To check both layouts, run `python3 board-browser.py 4917` and repeat with `--effects` against the repository served on port 4917.
+Campaign beta at `/campaign-build/?effects=1`. Start a 20-turn campaign and select the Unity, Support or PP counter for details. Playtest runs have separate local and national save slots. Playtest wins do not award collection unlocks. The standard address keeps existing rules. With the repository served on port 4917, run `python3 desk-browser.py 4917` to check the beta and `python3 board-browser.py 4917` to check the standard game.
+
+The beta desk uses Fraunces and Source Sans 3, self-hosted under the SIL Open Font License. Card photos are in `assets/img/campaign-cards`. Their sources and licences are in `cardArt.ts` and shown in the game under **Menu → Cards and photo credits**.
 
 Open **Compare → Multiple cards** to try a different plan without ending the turn. Check **Decisions** for one-turn dilemmas and extra options when Unity, Candidate Support or Public Confidence reaches 75%. These actions compete for one decision per turn. Run `python3 compare-browser.py 4917` to check both roles.
 
 National beta campaigns include Party Unity, Public Confidence, state hearing promises, Team meetings, Backbench Peace Summits and a two-seat Digital Blitz. Select a complete plan at an outer-metro seat, then choose Decisions to extend the visit. Run `python3 national-decisions-browser.py 4917` to check both leaders through reload.
 
-Each production build stamps a release ID in the HTML. Beta runs resume only within that release. Classic campaign data and collection unlocks stay separate. Test a simulated update with `python3 beta-browser.py 4917`. Beta hands open at 3/2/2. Support or Confidence sets the Diary row and Unity sets the Crew row. The local beta includes the Decisions drawer, return hearings and compact phone controls.
+Each production build stamps a release ID in the HTML. Beta runs resume only within that release. Classic campaign data and collection unlocks stay separate. Test a simulated update with `python3 beta-browser.py 4917`. Beta hands open at 3/2/2. Support or Confidence sets the Diary row and Unity sets the Crew row. Both beta campaigns share one top bar, the Decisions drawer and row tabs on phones.
 
 Separate preview at /campaign-build/index.html. Serve the repository root over HTTP.
 Rebuild from campaign-v2 with Node 22.18+ and npm ci followed by npm run build.
