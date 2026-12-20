@@ -1,8 +1,6 @@
-import type {Action} from './localDecisions'
-import {hearing,previewEffects,type EffectReport} from './campaignEffects'
-import type {Attributes} from './attributes'
-import type {Pick3,Card} from './hand'
+import type {EffectReport} from './campaignEffects'
 import {slotChanges} from './compare'
+import './resources.css'
 
 function movement({before,after}:EffectReport){
  const values=[]
@@ -11,17 +9,10 @@ function movement({before,after}:EffectReport){
  return values.join(' · ')||'No change'
 }
 
-export function Preview({tracks,cards,previous,risk,hearingEffect,action,repeat,convert}:{convert?:boolean,repeat?:boolean,action?:Action|'summit'|'digital'|'cover'|'hearing',hearingEffect?:ReturnType<typeof hearing>,tracks:Attributes,cards:Pick3,previous:Card[],risk:boolean}){
- const outcomes=previewEffects(tracks,cards,previous,hearingEffect,action,repeat,convert)
- const good=movement(outcomes.success),bad=movement(outcomes.backfire)
- if(good==='No change'&&(!risk||bad===good))return null
- return <div className="effectPreview">{risk&&good!==bad?'Success · '+good+' / Backfire · '+bad:good}</div>
-}
-
 export function Summary({report,animate=false,last=false}:{last?:boolean,report?:EffectReport,animate?:boolean}){
  if(!report?.changes.length)return null
  const {changes,capped}=report
- const signed=(n:number)=>n>0?'+'+n:String(n)
+ const signed=(n:number)=>(n<0?'−':n>0?'+':'')+Math.abs(n)
  const lines=changes.map(c=>c.name+' '+[
   c.unity&&signed(c.unity)+' Unity',
   c.support&&signed(c.support)+(report.before.scope==='local'?' Support':' Confidence')

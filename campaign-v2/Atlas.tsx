@@ -10,6 +10,11 @@ import {colours,results,seats} from './data'
 
 const national=L.latLngBounds([[-44,112],[-10,154]])
 type Props={smooth?:boolean,picked?:string,spread?:string,sites?:string[],origin?:string,selected?:string,prior?:House,targeting?:boolean,projection?:House,final?:boolean,stops?:string[],seat:string,choose:(seat:string)=>void,focus:number,booth:number,onPin:(i:number)=>void}
+// Leaflet drops any camera move asked for during a zoom. Finish the running zoom first so the latest request wins.
+const settleZoom=(m:L.Map)=>{
+ const inner=m as unknown as {_animatingZoom?:boolean,_onZoomTransitionEnd?:()=>void}
+ if(inner._animatingZoom)inner._onZoomTransitionEnd?.()
+}
 export default function Atlas({smooth=false,picked,spread,sites,origin,selected,prior,targeting,projection,final,seat,choose,focus,booth,onPin,stops}:Props){
  const callback=useRef(choose)
  callback.current=choose
@@ -30,7 +35,7 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
  const [status,ready]=useState('Loading boundaries…')
  const [overview,setOverview]=useState(true)
  const [place,setPlace]=useState('')
- const home=()=>{map.current?.fitBounds(national,{animate:smooth&&moved.current});setOverview(true);setPlace('')}
+ const home=()=>{if(map.current)settleZoom(map.current);map.current?.fitBounds(national,{animate:smooth&&moved.current});setOverview(true);setPlace('')}
  useEffect(()=>{
   // SVG avoids a pending canvas redraw after the board unmounts.
   const m=map.current=L.map(el.current!,{preferCanvas:false,zoomSnap:.25,minZoom:2,maxZoom:16,attributionControl:false,zoomAnimation:smooth,markerZoomAnimation:smooth,zoomControl:!smooth})
@@ -128,10 +133,14 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
     if(kind===1&&lat!=null&&lon!=null&&stops?.includes(name))tour.extend([lat,lon])
    }
    const frame=(animate:boolean)=>{
+    if(smooth&&el.current!.clientHeight<60)return
+    // Leaflet keeps its old size until told. An animated fit against that size lands in the wrong place.
+    if(smooth&&m.getSize().y!==el.current!.clientHeight){m.invalidateSize({animate:false});animate=false}
+    settleZoom(m)
     const room=smooth?Math.min(54,el.current!.clientHeight*.17):30
     m.fitBounds(tour.isValid()?tour:a.getBounds(),{padding:[room,room],maxZoom:13,animate})
    }
-   refit.current=targeting?()=>{if(m.getZoom()<5.5)m.fitBounds(national,{animate:false})}:()=>frame(false)
+   refit.current=targeting?()=>{if(m.getZoom()<5.5&&el.current!.clientHeight>=60)m.fitBounds(national,{animate:false})}:()=>frame(false)
    // On the beta desk only an explicit zoom moves a national map. Picking a card never does.
    if(!targeting||(smooth?focus!==lastFocus.current:focus>0))frame(smooth&&moved.current)
    moved.current=true
@@ -162,18 +171,23 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
  },[seat,status,focus,stopKey,targeting])
  useEffect(()=>{
    const row=results(seat).b[booth]
-   if(!row||status||row[0]==null||row[1]==null)return
+   if(!row||status||row[0]==null||row[1]==null||smooth&&el.current!.clientHeight<60)return
+   settleZoom(map.current!)
    // Keep the camera still when the chosen stop is already in view.
    if(!smooth||!map.current!.getBounds().pad(-.02).contains([row[0],row[1]]))map.current!.setView([row[0],row[1]],stops?12:14,{animate:smooth})
    setPlace('2025 · '+row[5]+' · '+row[2].toLocaleString('en-AU')+' votes · '+(row[3]/10).toFixed(1)+'% '+results(seat).f[0][1])
  },[booth,seat,status])
  useEffect(()=>{
   // Name seats with room on screen, largest first, so labels never collide.
-  if(!smooth||status||!projection)return
+  if(!smooth||status||!projection||!el.current?.clientHeight)return
   const m=map.current!,names=L.layerGroup().addTo(m)
   function write(){
    names.clearLayers()
    const taken:L.Bounds[]=[],view=m.getPixelBounds()
+   const places=[...(sites??[]).map(n=>areas.current.get(n)?.getBounds().getCenter()),...(m.getZoom()>=5?stops??[]:[]).map(n=>{
+    const row=results(seat).b.find(b=>b[5]===n)
+    return row?.[0]!=null&&row[1]!=null?L.latLng(row[0],row[1]):undefined})]
+   const pins=places.flatMap(p=>p?[L.bounds(m.project(p).subtract([22,22]),m.project(p).add([22,22]))]:[])
    const boxes=projection!.rows.flatMap(r=>{
     const area=areas.current.get(r.name)
     if(!area)return []
@@ -181,10 +195,15 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
     return z.x-a.x<96||z.y-a.y<54||a.x>view.max!.x||z.x<view.min!.x||a.y>view.max!.y||z.y<view.min!.y?[]:[{r,area,size:(z.x-a.x)*(z.y-a.y)}]
    }).sort((a,b)=>Number(b.r.name===seat)-Number(a.r.name===seat)||b.size-a.size).slice(0,14)
    for(const {r,area} of boxes){
-    const at=m.project(area.getCenter())
-    if(sites?.includes(r.name))at.y+=36
-    const box=L.bounds([at.x-64,at.y-22],[at.x+64,at.y+22])
-    if(at.x<view.min!.x+58||at.x>view.max!.x-58||at.y<view.min!.y+20||at.y>view.max!.y-26||taken.some(t=>t.intersects(box)))continue
+    // A name moves clear of the numbered pins, or is left out when nothing nearby is free.
+    const middle=m.project(area.getCenter())
+    const spots=[[0,0],[0,42],[0,-42],...(r.name===seat?[[-86,0],[86,0],[-78,42],[78,42],[0,78],[0,-78]]:[])]
+    const found=spots.map(([x,y])=>middle.add([x,y])).find(p=>{
+     const spot=L.bounds([p.x-62,p.y-19],[p.x+62,p.y+19])
+     return p.x>view.min!.x+58&&p.x<view.max!.x-58&&p.y>view.min!.y+20&&p.y<view.max!.y-48&&!taken.some(t=>t.intersects(spot))&&!pins.some(t=>t.intersects(spot))
+    })
+    if(!found)continue
+    const at=found,box=L.bounds([at.x-64,at.y-22],[at.x+64,at.y+22])
     taken.push(box)
     L.marker(m.unproject(at),{interactive:false,keyboard:false,zIndexOffset:-500,icon:L.divIcon({className:'seatName'+(r.name===seat?' main':''),iconSize:[128,40],
      html:'<b>'+r.name.replace(/[<&]/g,'')+'</b><span>'+(partyName[r.winner]??'Crossbench')+' ahead</span>'})}).addTo(names)
@@ -193,9 +212,11 @@ export default function Atlas({smooth=false,picked,spread,sites,origin,selected,
   write()
   m.on('moveend',write)
   return ()=>{m.off('moveend',write);if(map.current===m)names.remove()}
- },[status,projection,seat,smooth,siteKey])
+ },[status,projection,seat,smooth,siteKey,stopKey])
+ // Election night shows the whole country, wherever the player last zoomed.
+ useEffect(()=>{if(smooth&&targeting&&final&&!status)home()},[final,status,smooth,targeting])
  useEffect(()=>{
-  if(!smooth||status||!selected)return
+  if(!smooth||status||!selected||final)return
   const at=areas.current.get(selected)!.getCenter(),m=map.current!
   if(!m.getBounds().contains(at))m.panTo(at,{animate:true,duration:.4})
  },[selected,status,smooth])

@@ -1,5 +1,5 @@
 import {Summary} from './EffectSummary'
-import {trial,trialPrefix} from './beta'
+import {trial,trialPrefix,minus} from './beta'
 import {Gallery,Menu,Today,TopBar,type Alert,type Projection} from './DeskBar'
 import {dilemmas} from './dilemmas'
 import {PlayCard} from './PlayCard'
@@ -24,6 +24,7 @@ import {HouseBoard,HouseDetails} from './HouseBoard'
 import {d} from './Local'
 import {pts} from './trail'
 import './federal.css'
+import {Outcome,Shares} from './Outcome'
 
 const portraits={
  ALP:leaders.anthony_albanese,
@@ -137,7 +138,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
   return <div className={'cdesk national'+(rival?'':' noHand')+(save.review?' reviewing':'')} data-view={view}>
    <TopBar party={party} portrait={barArt[party]} name={r.name} role={r.party+' · '+r.office} tracks={tracks} pp={pp} projection={planned?.projection} risk recent={effects.at(-1)} funds={rival?funds(desk):undefined} done={!rival} last={last}
     score={{label:r.party+' seats',value:seats,unit:'seats',note:seats>=76?'Majority by '+(seats-75):'Need '+(76-seats)+' more',behind:seats<76,aside:(result.tally[party==='ALP'?'COA':'ALP']??0)+' '+(party==='ALP'?'Coalition':'Labor')}}
-    seats={<HouseDetails result={result} reports={reports} done={!rival}/>}
+    seats={<HouseDetails head result={result} reports={reports} done={!rival}/>}
     actions={<div className="actionSlot" ref={setActionSlot}/>} turn={rival?'Turn '+turn+' of 20':'Election night'} date={rival?issue.date+' 2028':'29 April 2028'}
     you={close=><div className="youPanel">
      <div className="youHead"><img src={'../'+barArt[party].src} alt="" style={{objectPosition:barArt[party].pos}} data-party={party}/><div><h3>{r.name}</h3><p>{r.office} · {r.party}</p><p><b>Goal · Win 76 of 150 seats</b></p></div></div>
@@ -164,7 +165,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
       <select aria-label="Inspect electorate" value={matches.includes(row)?seat:''} onChange={e=>inspect(e.target.value)}>
        {!matches.includes(row)&&<option disabled value="">{matches.length?matches.length+' match'+(matches.length===1?'':'es'):'No seats found'}</option>}
        {matches.map(x=><option key={x.name} value={x.name}>{x.name} · {x.state} · {x.winner} +{x.margin.toFixed(2)}</option>)}</select></div>}
-     <Atlas smooth targeting={!!rival} spread={spread} sites={rival?stops.map(c=>c.name):undefined} origin={tour?.origin} selected={venue} prior={polls[orders.length-1]} final={!rival} seat={seat} projection={result} focus={focus} choose={target} booth={-1} onPin={()=>{}}/>
+     <Atlas smooth targeting spread={spread} sites={rival?stops.map(c=>c.name):undefined} origin={tour?.origin} selected={venue} prior={polls[orders.length-1]} final={!rival} seat={seat} projection={result} focus={focus} choose={target} booth={-1} onPin={()=>{}}/>
      {rival&&<div className="inspection"><div><b>{seat} <small>{row.state} · {row.region}</small></b><span>{row.winner} +{row.margin.toFixed(2)} vs {row.runner} · {sameState?'No travel cost':'+1 travel without drivers'}{desk.recent.includes(seat)?' · Repeat visit':''}{venue!==seat&&replace?' · Replaces '+replace.name:''}</span></div>
       <button type="button" className="zoomTo" aria-label={'Zoom to '+seat} onClick={()=>zoom(n=>n+1)}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.500 3a5.500 5.500 0 1 1 0 11 5.500 5.500 0 0 1 0-11zM12.500 12.500L17 17M8.500 6v5M6 8.500h5"/></svg></button>
       <button type="button" disabled={venue===seat} onClick={()=>choose(seat)}>{venue===seat?'✓ In your plan':release?'Release pin and use':'Use this stop'}</button></div>}
@@ -173,9 +174,11 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
       redirect(route);chooseVenue(stop);holdStop(pin);remember(undefined)
       if(stop)target(stop)
      }} pp={pp} target={spread} setTarget={setSpread} tracks={tracks} previous={trips.at(-1)?.cards??[]} deal={deal} key={turn} tour={tour} poll={result} desk={desk} turn={turn} party={party} route={route} venue={venue} select={choose} heldStop={heldStop} holdStop={n=>{remember(undefined);holdStop(n)}} commit={commit}/>:
-     <section className="deskOutcome"><div className="outcome"><small>Election night · {r.party}</small><h1>{outcome}</h1>
-      <p>{seats} of 150 seats. {result.local.name} won by {result.names[result.local.winner]??result.local.winner}.{result.government?'':' No party reached 76, so government is unresolved.'}</p>
-      <button type="button" className="endTurn" onClick={()=>{target(r.home);redirect(undefined);record(fresh(party,scenario))}}>New campaign</button></div></section>}
+     <Outcome kicker={'Election night · '+r.party} title={outcome} won={result.government===party} line={<>{seats} of 150 seats. {result.government?result.names[result.government]+' form government.':'No party reached 76, so government is unresolved.'}</>}
+      actions={<button type="button" onClick={()=>{target(r.home);redirect(undefined);record(fresh(party,scenario))}}>New campaign</button>}>
+      <h3>House of Representatives</h3>
+      <Shares rows={Object.entries(result.tally).sort((x,y)=>y[1]-x[1]).map(([id,n])=>({name:result.names[id]??id,value:n,text:String(n)}))} of={Math.max(76,...Object.values(result.tally))*1.04} mark={{at:76,label:'The line marks 76 seats, a majority.'}}/>
+      <p>{result.local.name} won by {result.names[result.local.winner]??result.local.winner}.</p></Outcome>}
    </main>
    <Gallery dialog={gallery}/>
   </div>
@@ -283,8 +286,8 @@ function Bulletin({effects,resumed,party,turn,polls,reports,trips,archived,close
  <div className="bulletinTop">
  <small>{archived?'Archive':'Campaign dispatch'} · Turn {turn} · {report.date}</small>
  <h2 id="dispatchTitle">{roles[winner].party} wins the headline</h2>
- <b>{report.title} · {roles[party].party} primary {pts(sign*report.points)} nationally
- {report.focus&&' · '+pts(sign*report.bonus)+' extra in '+report.focus}</b>
+ <b>{report.title} · {roles[party].party} primary {minus(pts(sign*report.points))} nationally
+ {report.focus&&' · '+minus(pts(sign*report.bonus))+' extra in '+report.focus}</b>
  </div>
  <div className="bulletinBody">
  <div className={'scoreboard '+(step<7?'waiting':crossed?'crossed':'settled')}>
@@ -302,12 +305,12 @@ function Bulletin({effects,resumed,party,turn,polls,reports,trips,archived,close
   </div>)}</div>}
  {combo&&<div className={step>=4?'comboLine':'waiting'}>★ {combo} +{trip.pair.boost} reach{trip.pair.discount?' · −1 stamina':''}</div>}
  <div>{trip.reach} reach{trip.pair.name&&' including '+trip.pair.name+' +'+trip.pair.boost} · {trip.spent} stamina{trip.travel?' including 1 for travel':''}</div>
- <div>Pitch modifier {trip.pitch>=0?'+':''}{trip.pitch.toFixed(2)} {player.backfire?'(lost to backfire)':''}{turn<20?' · Next turn '+trip.next+' stamina':''}</div>
+ <div>Pitch modifier {trip.pitch>=0?'+':''}{minus(trip.pitch.toFixed(2))} {player.backfire?'(lost to backfire)':''}{turn<20?' · Next turn '+trip.next+' stamina':''}</div>
  </div>}
  {!!player.traits?.length&&<div className={'traitLine '+(step<5?'waiting':'landed')}>
- <img src={'../'+portraits[party].art.src} alt=""/><div><b>{roles[party].name}</b>{player.traits.map(t=><div key={t}>{t}</div>)}</div></div>}
+ <img src={'../'+(trial?barArt[party]:portraits[party].art).src} alt=""/><div><b>{roles[party].name}</b>{player.traits.map(t=><div key={t}>{t}</div>)}</div></div>}
  <div className={'riskLine '+(step<6?'waiting':player.backfire?'failed':'passed')}>
- {player.backfire?'Backfire':'Visit successful'} · {player.risk}% risk · {pts(player.effect)} {roles[party].party} primary in {player.seat}</div>
+ {player.backfire?'Backfire':'Visit successful'} · {player.risk}% risk · {minus(pts(player.effect))} {roles[party].party} primary in {player.seat}</div>
  {step>=6&&<Summary last={turn===20} report={effects[turn-1]} animate={!!factor}/>}
  {step>=6&&player.hearing&&<p>{player.hearing}</p>}
  {step>=6&&player.decision&&<p><b>{player.decision} · {player.price??player.ppCost+' PP'}</b>{player.spread&&' · 1 extra fund · '+player.spread.seat+' '+pts(player.spread.effect)+' primary pts'}</p>}

@@ -1,0 +1,126 @@
+"""Play the beta desk for 20 turns at each size. Nothing may be cut off, hidden or pushed off screen.
+Usage: python3 desk-browser.py 4917 [--shots folder]"""
+import os,sys
+from playwright.sync_api import sync_playwright
+shots=sys.argv[sys.argv.index('--shots')+1] if '--shots' in sys.argv else None
+sizes=[(1280,720,'local','ALP'),(1440,900,'national','COA'),(1920,1080,'local','ALP'),(1024,768,'national','ALP'),(375,812,'national','COA'),(320,640,'local','ALP'),(320,640,'national','ALP')]
+cheapest="""()=>{for(const row of document.querySelectorAll('.suit')){
+ const cards=[...row.querySelectorAll('[data-card]')].sort((a,b)=>a.querySelector('.coin').textContent-b.querySelector('.coin').textContent)
+ if(cards[0].getAttribute('aria-pressed')!=='true')cards[0].click()}}"""
+# Text that runs past its card, controls outside the window, and sideways scroll.
+faults="""()=>{
+ const out=[],seen=e=>{const b=e.getBoundingClientRect();return b.width&&b.height&&getComputedStyle(e).visibility!=='hidden'}
+ for(const slot of document.querySelectorAll('.handSlot'))if(seen(slot)){
+  const card=slot.querySelector('[data-card]').getBoundingClientRect(),name=slot.querySelector('.pcName').textContent
+  if(slot.querySelector('.pcText').getBoundingClientRect().bottom>card.bottom+1)out.push('cut '+name+' | '+slot.querySelector('.pcNote').textContent)
+  if(slot.querySelector('.pcReach').getBoundingClientRect().right>card.right+1)out.push('reach '+name)
+ }
+ for(const s of ['.topBar .you','.topBar .menuButton','.decisionToggle','.endTurn','.planLead','.today p','.today .alert'])for(const e of document.querySelectorAll(s))if(seen(e)){
+  const b=e.getBoundingClientRect()
+  if(b.left<-1||b.right>innerWidth+1||b.top<-1||b.bottom>innerHeight+1)out.push('off screen '+s)
+ }
+ const bar=document.querySelector('.topBar')
+ if(bar){const parts=[...bar.children].filter(e=>e.matches(':not([popover])')&&seen(e)).map(e=>{const b=e.getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,bottom:b.bottom,name:e.className}})
+  for(const a of parts)for(const b of parts)if(a.name<b.name&&!(a.name==='score'&&b.name==='you')&&a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1)out.push('overlap '+a.name+' / '+b.name+' '+Math.round(Math.min(a.right,b.right)-Math.max(a.left,b.left)))}
+ const action=document.querySelector('.actions'),stats=[...document.querySelectorAll('.stat')]
+ if(action&&stats.some(e=>{const a=e.getBoundingClientRect(),b=action.getBoundingClientRect();return a.right>b.left+6&&a.bottom>b.top&&a.top<b.bottom}))out.push('stats under Decisions')
+ if(document.documentElement.scrollWidth>innerWidth)out.push('sideways')
+ return out}"""
+with sync_playwright() as w:
+ b=w.chromium.launch(executable_path='/usr/bin/chromium' if os.path.exists('/usr/bin/chromium') else None,args=['--no-sandbox'])
+ problems=[]
+ for width,height,mode,party in sizes:
+  p=b.new_page(viewport={'width':width,'height':height},reduced_motion='reduce')
+  p.set_default_timeout(9000)
+  errors=[];taken=set()
+  p.on('pageerror',lambda e:errors.append(str(e)))
+  def shot(name):
+   if shots and name not in taken:
+    taken.add(name);p.wait_for_timeout(250);p.screenshot(path=f'{shots}/{mode}{width}_{name}.png')
+  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1')
+  p.evaluate("""([party])=>{const x='beta_'+document.querySelector('meta[name=campaign-build]').content+'_'
+   localStorage.setItem(x+'campaign_national_1_'+party+'_tight',JSON.stringify({experiment:true,party,scenario:'tight',seed:6,orders:[]}))
+   localStorage.setItem(x+'campaign_v2_7_tight_Dickson_ali_france_anthony_albanese',JSON.stringify({experiment:true,version:3,revision:1,leader:'anthony_albanese',nominee:'ali_france',orders:[],seed:6,redraw:false}))}""",[party])
+  for s in (['.nationalStart',f'[data-role={party}] button'] if mode=='national' else ['.team .commit','[data-nominee]','[data-leader]']):p.locator(s).first.click()
+  def check(when):
+   for x in p.evaluate(faults):problems.append((mode,width,when,x))
+  # Every number opens its panel. Escape closes it and returns focus.
+  for k in range(p.locator('.stat').count()):
+   p.locator('.stat').nth(k).click()
+   panel=p.locator('.panel:popover-open');panel.wait_for()
+   box=panel.bounding_box();assert box['x']>=0 and box['x']+box['width']<=width and box['y']+box['height']<=height,box
+   assert panel.locator('dt').first.inner_text()=='Now'
+   p.keyboard.press('Escape');assert not panel.count()
+  for s in ('.you','.score','.menuButton'):
+   p.locator(s).click(position={'x':14,'y':12});p.locator('.panel:popover-open').wait_for();p.keyboard.press('Escape')
+  p.locator('.menuButton').click();p.locator('.menuRow').first.click()
+  assert p.locator('.gallery[open] .creditGrid figure').count()==39
+  p.locator('.galleryHead button').click()
+  p.locator('.decisionToggle').click()
+  assert p.locator('.decisionDrawer[open] section').count()>=3
+  p.keyboard.press('Escape');assert not p.locator('.decisionDrawer[open]').count()
+  # Pins cost nothing, one tap releases them, and Undo steps back once.
+  if width<980:p.locator('.tabs button').nth(2).click()
+  pin=p.locator('.s1 .holdButton').first;spent=p.locator('.staminaText').inner_text()
+  pin.click();assert '1 pinned' in p.locator('.pinCount').text_content() and p.locator('.staminaText').inner_text()==spent
+  p.locator('.s1 .pinned [data-card]').click();assert '0 pinned' in p.locator('.pinCount').text_content()
+  p.locator('.planUndo').click();assert pin.get_attribute('aria-pressed')=='true'
+  pin.press('Space');assert '0 pinned' in p.locator('.pinCount').text_content()
+  # A rally costs 10 Unity. The bar, the panel and the dispatch must agree.
+  promised=''
+  turns=0;rows=set()
+  while turns<20:
+   p.locator('.cdesk .when').wait_for()
+   # The local campaign sometimes asks a question before the next cards are dealt.
+   if p.locator('dialog.dispatch[open] .story button').count():
+    shot('question');check('question '+str(turns+1))
+    p.locator('dialog.dispatch[open] .story button').first.click()
+    p.locator('dialog.pressResult[open]').wait_for()
+    shot('answer');check('answer '+str(turns+1));p.locator('dialog.pressResult[open] .advance').click()
+    p.locator('dialog[open]').wait_for(state='detached')
+   p.locator('[data-card]').first.wait_for(state='attached')
+   turns+=1
+   counts=tuple(p.locator(f'.s{k} [data-card]').count() for k in range(3));rows.add(counts)
+   assert counts[0]==3 and all(1<=n<=3 for n in counts[1:]),counts
+   assert p.locator('.rowLimit').count()==sum(n<3 for n in counts[1:])
+   assert f'Turn {turns} of 20' in p.locator('.when').inner_text()
+   if width<980:
+    for k in (1,2,3):
+     p.locator('.tabs button').nth(k).click();assert p.locator('.suit:visible').count()==1
+     check(f'turn {turns} row {k}')
+   else:check(f'turn {turns}')
+   if p.locator('.alert').count():shot('alert')
+   if p.locator('.hearingSwap').count():
+    if width<980:p.locator('.tabs button').nth(2).click()
+    shot('swap')
+   p.evaluate(cheapest)
+   # A risky, dear plan every third turn moves the attributes both ways.
+   if turns%3==1 and p.locator('[data-card=rally]').count():p.locator('[data-card=rally]').evaluate("e=>e.getAttribute('aria-pressed')!=='true'&&e.click()")
+   if turns%4==0 and p.locator('[data-card=blitz]').count():p.locator('[data-card=blitz]').evaluate("e=>e.getAttribute('aria-pressed')!=='true'&&e.click()")
+   if p.locator('.endTurn').is_disabled():
+    check(f'turn {turns} short');shot('short')
+    if p.locator('.fix').count():p.locator('.fix').click()
+    if p.locator('.endTurn').is_disabled():p.evaluate(cheapest)
+   promised=p.evaluate("()=>document.querySelector('.stat .toward')?.lastChild.previousSibling.textContent+'%'") if mode=='local' and p.locator('.stat').first.locator('.toward').count() else ''
+   if width<980:p.locator('.tabs button').nth(1).click()
+   check(f'turn {turns} planned');shot('planned')
+   if p.locator('.chips .chip').count():shot('chips')
+   p.locator('.endTurn').click()
+   dialog=p.locator('dialog[open]')
+   dialog.wait_for()
+   assert dialog.locator('.reportCard').count()==3
+   check(f'turn {turns} report');shot('report')
+   if promised:assert promised==p.locator('.stat').first.locator('.statValue').text_content().split('→')[0],(promised,turns)
+   if dialog.locator('.abilityCard').count():shot('ability')
+   dialog.locator('.advance,.commit').first.click()
+   p.locator('dialog[open].resolution:not(.pressResult),dialog[open].bulletin').wait_for(state='detached')
+  p.locator('.outcome').wait_for();check('election night');shot('end')
+  assert not p.locator('[data-card]').count()
+  assert not errors,errors
+  print(mode,width,'hands seen',sorted(rows),'shots',sorted(taken))
+  p.close()
+ b.close()
+ grouped={}
+ for mode,width,when,x in problems:grouped.setdefault((mode,width,x),[]).append(when)
+ for (mode,width,x),when in grouped.items():print(mode,width,x,'·',len(when),'times, first at',when[0])
+ assert not problems

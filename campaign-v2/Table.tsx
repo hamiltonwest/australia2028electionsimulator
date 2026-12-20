@@ -13,13 +13,14 @@ import {compare,comboHints,nextHand,outlook} from './compare'
 import {BoardViews} from './BoardViews'
 import {playCue,soundPref} from './sound'
 import {Resolution,PressResult} from './Resolution'
+import {Outcome,Shares} from './Outcome'
 import {classifyTurn,turnTotal,comboSlots} from './verdict'
 import {turnStory} from './headlines'
 import {house,scenarios,type Scenario,type Round} from './house'
 import {nationalTrail} from './national'
 import {HouseBoard,HouseDetails} from './HouseBoard'
 import {useHandMotion} from './motion'
-import {useMemo,useRef} from 'react'
+import {Fragment,useMemo,useRef} from 'react'
 import {eligible,homes,progress,recordSeat,type SeatName} from './progress'
 import {localTraits,nominees,type Nominee} from './nominees'
 import {tactic} from './rival'
@@ -256,7 +257,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    <TopBar party="ALP" portrait={person.art} name={person.name} role={'Labor · '+seat} tracks={g.tracks} pp={pp} projection={projection} risk={!!a&&a.odds<100}
     recent={history.at(-1)?.effects} done={done} last={last}
     score={{label:seat+' · Labor '+(done?'result':'estimate'),value:alp,digits:2,suffix:'%',note:done?(won?'Seat retained':'Seat lost'):behindText,behind:!ahead,aside:(result.tally.ALP??0)+' to '+(result.tally.COA??0)}}
-    seats={federal&&<HouseDetails {...federal} done={done}/>}
+    seats={federal&&<HouseDetails head {...federal} done={done}/>}
     actions={current&&<Decisions targets={targets} choices={choices} balance={pp.balance} queued={save.queued} queue={queue}/>}
     turn={done?'Election night':'Turn '+(i+1)+' of '+dates.length} date={done?'29 April 2028':dates[i]+' 2028'}
     you={close=><div className="youPanel">
@@ -323,14 +324,15 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
        {canPledge&&<Chip on={pledge} change={setPledge} label={'Promise a hearing by turn '+(i+3)} detail="+10 Support kept, −10 missed"/>}</>,
       compare:swaps&&<Compare data={swaps} apply={choose}/>,
       end:{label:last?'Count votes':'End turn',disabled:!all||over||!!queued?.reason,act:()=>{if(all&&!over&&!queued?.reason)reset({...commit(save,all,held?keep:undefined,canPledge&&pledge,convert),review:'turn'})}}}}/>:
-     done?<section className="deskOutcome"><div className="outcome"><small>{seat} · 29 April 2028</small><h1>{won?'Seat retained':'Seat lost'}</h1>
- <h2>{pair}</h2>
- {trial&&done&&<p>Playtest results do not grant collection unlocks.</p>}
- {earned&&<p role="status">{unlockFailed?'Could not save this unlock.':nominees[nominee].name+' is now available as a candidate in every seat.'}</p>}
- <h3>First preferences</h3>{local&&result?Object.entries(local.primary).sort((a,b)=>b[1]-a[1]).map(([id,v])=><div key={id}>{result.names[id]} · {v.toFixed(2)}%</div>):trace[0].t.slice(0,5).map((n,j)=><div key={j}>{parties[j]} · {n.toFixed(2)}%</div>)}
- <h3>Preference count</h3>{trace.slice(1).filter(t=>trace[0].t[t.ex]>0).map(t=><p key={t.ex}>{local&&result?result.names[local.codes[t.ex]]:parties[t.ex]} excluded · Labor {t.t[0].toFixed(2)}%</p>)}
- <button onClick={()=>reset(begin(random(),leader,nominee))}>New campaign</button>
- <button onClick={()=>reset({...begin(save.seed,leader,nominee),revision:save.revision})}>Replay seed {save.seed}</button></div></section>:<section className="deskOutcome" aria-hidden="true"/>}
+     done?<Outcome kicker={seat+' · Saturday 29 April 2028'} title={won?'Seat retained':'Seat lost'} line={pair} won={won} actions={<>
+      <button type="button" onClick={()=>reset(begin(random(),leader,nominee))}>New campaign</button>
+      <button type="button" className="second" onClick={()=>reset({...begin(save.seed,leader,nominee),revision:save.revision})}>Replay seed {save.seed}</button></>}>
+      <h3>First preferences</h3>
+      <Shares rows={Object.entries(local.primary).sort((x,y)=>y[1]-x[1]).map(([id,v])=>({name:result.names[id],value:v,text:v.toFixed(2)+'%'}))} of={Math.max(...Object.values(local.primary))}/>
+      <h3>Labor as preferences flow</h3>
+      <dl className="flow">{trace.slice(1).filter(t=>trace[0].t[t.ex]>0).map(t=><Fragment key={t.ex}><dt>{result.names[local.codes[t.ex]]} excluded</dt><dd>{t.t[0].toFixed(2)}%</dd></Fragment>)}</dl>
+      {earned&&<p role="status">{unlockFailed?'Could not save this unlock.':nominees[nominee].name+' is now available as a candidate in every seat.'}</p>}
+      <p className="fine">Playtest results do not grant collection unlocks.</p></Outcome>:<section className="deskOutcome" aria-hidden="true"/>}
    </main>
    <Gallery dialog={gallery}/>
   </div>

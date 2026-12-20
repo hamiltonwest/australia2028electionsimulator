@@ -391,7 +391,7 @@ export function PressResult({seat='Dickson',entry,archived=false,close}:{seat?:s
    <small className="eyebrow">Your decision</small>
    <b>{card.options[option].label}</b>
   </div>
-  <div className={`checkBanner tone-${outcome.stampTone}`}>{outcome.stamp}</div>
+  {!trial&&<div className={`checkBanner tone-${outcome.stampTone}`}>{outcome.stamp}</div>}
   <h2 id="pressTitle">{outcome.headline}</h2>
   <p className="subhead">{outcome.summary}</p>
   <div className="breakdown consequenceList">

@@ -14,7 +14,7 @@ with sync_playwright() as w:
   def selection():
    return p.locator('[data-card][aria-pressed=true]').evaluate_all('es=>es.map(e=>e.dataset.card)')
   old=selection()
-  wallet=p.locator('.resourceRail').inner_text()
+  wallet=p.locator('.stats').inner_text()
   p.locator('.compareButton').click()
   p.get_by_role('button',name='Multiple cards').click()
   entry=p.locator('.swapList button').first
@@ -22,8 +22,8 @@ with sync_playwright() as w:
   entry.click()
   assert sum(a!=b for a,b in zip(old,selection()))>=2
   for i,name in enumerate(names):
-   assert name in p.locator('.s'+str(i)+' [data-card][aria-pressed=true]').inner_text()
-  assert p.locator('.resourceRail').inner_text()==wallet
-  assert p.locator('.resolve > button').first.is_enabled()
+   assert name in p.locator('.s'+str(i)+' [data-card][aria-pressed=true]').text_content()
+  assert p.locator('.stats').inner_text()==wallet
+  assert p.locator('.endTurn').is_enabled()
   print(mode,width,'passed')
  b.close()

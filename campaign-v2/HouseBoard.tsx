@@ -10,13 +10,13 @@ type BoardProps={result:House,reports:Reports,upcoming?:Reports[number],done:boo
 function story(r:Reports[number]){
  return r.title+' · '+(r.points>0?'Labor':'Coalition')+' gains ground. Labor primary '+pts(r.points)+' nationally'+(r.focus?', extra '+pts(r.bonus)+' in '+r.focus:'')+'.'
 }
-export function HouseDetails({result:h,reports,upcoming,done}:BoardProps){
+export function HouseDetails({result:h,reports,upcoming,done,head}:BoardProps&{head?:boolean}){
  const [query,search]=useState('')
  const [state,filter]=useState('')
  const alp=h.tally.ALP??0,coa=h.tally.COA??0
  const rows=h.rows.filter(r=>(!state||r.state===state)&&r.name.toLowerCase().includes(query.trim().toLowerCase())).sort((a,b)=>a.margin-b.margin)
  return <>
- <div className="houseHead"><h3>{done?'House results':'House forecast'}</h3><span className="totals"><b>Labor {alp}</b><b>Coalition {coa}</b><b>Others {h.rows.length-alp-coa}</b></span></div>
+ {head&&<div className="houseHead"><h3>{done?'House results':'House forecast'}</h3><span className="totals"><b>Labor {alp}</b><b>Coalition {coa}</b><b>Others {h.rows.length-alp-coa}</b></span></div>}
  <div className="seatBar" aria-hidden="true"><i style={{width:alp/1.5+'%'}}/><i style={{width:coa/1.5+'%'}}/></div>
  <p>{h.majority} seats for a majority · {Object.entries(h.tally).sort((a,b)=>b[1]-a[1]).map(([id,n])=>h.names[id]+' '+n).join(' · ')}</p>
  <p>National TPP · Labor {h.tpp.toFixed(2)}% · Coalition {(100-h.tpp).toFixed(2)}% · First preferences · Labor {h.votes.ALP.toFixed(2)}% · Coalition {h.votes.COA.toFixed(2)}% · Greens {h.votes.GRN.toFixed(2)}%</p>

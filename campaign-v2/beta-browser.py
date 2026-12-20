@@ -15,7 +15,7 @@ with sync_playwright() as w:
   def enter():
    for selector in (['.nationalStart','[data-role=ALP] button'] if mode=='national' else ['.team .commit','[data-nominee]','[data-leader]']):
     p.locator(selector).first.click()
-   p.locator('.resourceRail').wait_for()
+   p.locator('.topBar').wait_for()
   def key():
    return p.evaluate("""()=>Object.keys(localStorage).find(k=>k.startsWith('beta_'+document.querySelector('meta[name=campaign-build]').content+'_'))""")
   enter()

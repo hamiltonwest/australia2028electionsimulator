@@ -1,4 +1,4 @@
-import {trial,trialPrefix} from './Resources'
+import {trial,trialPrefix} from './beta'
 import {house,scenarios,type Scenario} from './house'
 import {d} from './Local'
 import {homes,eligible,incumbent,progress,type SeatName} from './progress'

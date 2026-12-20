@@ -5,7 +5,7 @@ import {animationPace} from './motion'
 // moving number never re-renders the board.
 export function Ticker({value,digits=0,suffix=''}:{value:number,digits?:number,suffix?:string}){
  const ref=useRef<HTMLSpanElement>(null),shown=useRef(value)
- const text=(n:number)=>n.toFixed(digits)+suffix
+ const text=(n:number)=>n.toFixed(digits)
  useLayoutEffect(()=>{
   const node=ref.current?.firstChild,from=shown.current,pace=animationPace()
   if(!node||from===value)return
@@ -22,5 +22,5 @@ export function Ticker({value,digits=0,suffix=''}:{value:number,digits?:number,s
   frame=requestAnimationFrame(step)
   return ()=>{cancelAnimationFrame(frame);node.nodeValue=text(value)}
  },[value])
- return <span ref={ref} className="tick">{text(value)}</span>
+ return <span ref={ref} className="tick">{text(value)}{suffix&&<span className="pct">{suffix}</span>}</span>
 }

@@ -151,8 +151,10 @@ export function launch(root:HTMLElement|null):Promise<void>{
  })
  document.body.append(layer)
  layer.showPopover()
+ const halos=[...root.querySelectorAll<HTMLElement>('.halo')]
  picks.forEach(p=>p.parentElement!.style.visibility='hidden')
- const falls=[...root.querySelectorAll<HTMLElement>('.handSlot:not(.playing),.rowLimit,.halo')].map(el=>
+ halos.forEach(h=>h.style.visibility='hidden')
+ const falls=[...root.querySelectorAll<HTMLElement>('.handSlot:not(.playing),.rowLimit')].map(el=>
   el.animate([{},{opacity:0,transform:'translateY(16px) scale(.97)'}],{duration:190*pace,easing:'ease-in',fill:'forwards'}))
  const gap=boxes[0].width+16,middle=innerWidth/2
  clones.forEach((c,i)=>c.animate([{transform:'none'},
@@ -160,6 +162,7 @@ export function launch(root:HTMLElement|null):Promise<void>{
  ],{duration:360*pace,delay:i*26*pace,easing:settle,fill:'both'}))
  flight={layer,clones,timer:window.setTimeout(clearFlight,2600),restore(){
   picks.forEach(p=>p.parentElement!.style.visibility='')
+  halos.forEach(h=>h.style.visibility='')
   falls.forEach(a=>a.cancel())
  }}
  // Commit while the cards are still travelling. The compositor hides the calculation.

@@ -16,7 +16,8 @@ export function RowLimit({tracks,row,count,last,swapped,swap}:{tracks:Attributes
  const track=row===1?'support':'unity',value=tracks[track]
  return <div className="rowLimit" style={{'--from':count} as CSSProperties}>
   <b>{rows[row]} {count} of 3</b>
-  <span>{labels[tracks.scope][track].split(' ')[1]} {value}%{!last&&<><br/>+{nextSlotAt(value)-value} for another card</>}</span>
+  <span>{labels[tracks.scope][track].split(' ')[1]} {value}%</span>
+  {!last&&<span>+{nextSlotAt(value)-value} for another card</span>}
   {swap&&<button type="button" className="hearingSwap" aria-pressed={swapped} onClick={swap}>{swapped?'Play the pinned card':'Swap for Listening session'}</button>}
  </div>
 }
@@ -99,8 +100,7 @@ export function PlanBar({root,peek,lead,leadNote,star,reach,outcome,tone,fix,chi
    <button type="button" className="endTurn" disabled={end.disabled} onClick={()=>{
     if(busy.current)return
     busy.current=true
-    setTimeout(()=>{busy.current=false},1500)
-    launch(root.current).then(end.act)
+    launch(root.current).then(end.act).finally(()=>{busy.current=false})
    }}>{end.label}<span aria-hidden="true"> →</span></button>
   </div></footer>
 }
