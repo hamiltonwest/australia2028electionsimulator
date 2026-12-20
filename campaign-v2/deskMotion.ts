@@ -20,6 +20,13 @@ export const bounce=modern?spring(.62,1.6):'cubic-bezier(.3,1.4,.5,1)'
 export const out='cubic-bezier(.2,.8,.2,1)'
 const wide=()=>innerWidth>980
 
+// Safari rings a button whenever a dialog focuses it, which looks like a choice already made.
+// Show focus rings only while a keyboard is in use.
+if(typeof document!=='undefined'){
+ document.addEventListener('keydown',()=>{document.documentElement.dataset.keys='true'},true)
+ document.addEventListener('pointerdown',()=>{delete document.documentElement.dataset.keys},true)
+}
+
 /** Deal fresh cards from the deck corner. Kept cards stay still. Touching a card lands it at once. */
 export function useDeal(root:RefObject<HTMLElement|null>,key:number){
  useLayoutEffect(()=>{
@@ -141,17 +148,34 @@ function clearFlight(){
  flight.layer.remove()
  flight=undefined
 }
+/** On phones the hand card is a strip, so it travels as the small tile the report prints. */
+function reportTile(pick:HTMLElement,layer:HTMLElement){
+ const tile=document.createElement('div'),frame=document.createElement('div'),face=pick.querySelector('.pcard')!.cloneNode(true) as HTMLElement
+ tile.className='reportCard'
+ frame.className='frame'
+ Object.assign(frame.dataset,{row:pick.dataset.row,tier:pick.dataset.tier})
+ face.querySelector('.ribbon')?.remove()
+ const name=face.querySelector('.pcName')
+ if(name)name.textContent=name.textContent!.replace(/^\d+ · /,'')
+ frame.append(face)
+ tile.append(frame)
+ Object.assign(tile.style,{position:'fixed',margin:'0'})
+ layer.append(tile)
+ return tile
+}
 export function launch(root:HTMLElement|null):Promise<void>{
  clearFlight()
  const pace=animationPace()
  const picks=[...root?.querySelectorAll<HTMLElement>('.handSlot.playing .frame')??[]]
- if(!root||!pace||!wide()||picks.length!==3||!HTMLElement.prototype.showPopover)return Promise.resolve()
+ if(!root||!pace||picks.length!==3||!HTMLElement.prototype.showPopover)return Promise.resolve()
  const boxes=picks.map(p=>p.getBoundingClientRect())
  const layer=document.createElement('div')
  layer.className='cdesk flight'
  layer.popover='manual'
  layer.setAttribute('aria-hidden','true')
+ const phone=!wide(),tabs=root.querySelectorAll<HTMLElement>('.tabs button')
  const clones=picks.map((p,i)=>{
+  if(phone)return reportTile(p,layer)
   const clone=p.cloneNode(true) as HTMLElement
   clone.removeAttribute('style')
   Object.assign(clone.style,{position:'fixed',margin:'0',left:boxes[i].left+'px',top:boxes[i].top+'px',width:boxes[i].width+'px',height:boxes[i].height+'px'})
@@ -166,8 +190,22 @@ export function launch(root:HTMLElement|null):Promise<void>{
  halos.forEach(h=>h.style.visibility='hidden')
  const falls=[...root.querySelectorAll<HTMLElement>('.handSlot:not(.playing),.rowLimit')].map(el=>
   el.animate([{},{opacity:0,transform:'translateY(16px) scale(.97)'}],{duration:190*pace,easing:'ease-in',fill:'forwards'}))
+ if(phone){
+  // Only one row shows at a time. Its card leaves from its slot and the others leave from their tabs.
+  const size=Math.min(150,(innerWidth-44)/3)
+  clones.forEach(c=>{c.style.width=size+'px'})
+  const heights=clones.map(c=>c.offsetHeight)
+  clones.forEach((c,i)=>{
+   const left=innerWidth/2+(i-1)*(size+8)-size/2,top=innerHeight*.42-heights[i]/2
+   Object.assign(c.style,{left:left+'px',top:top+'px',height:heights[i]+'px'})
+   const shown=boxes[i].width>0,from=shown?boxes[i]:tabs[i+1]?.getBoundingClientRect()
+   const x=from?from.left+(shown?59:from.width/2)-left-size/2:0,y=from?from.top+from.height/2-top-heights[i]/2:60
+   c.animate([{transform:`translate(${x}px,${y}px) scale(${shown?.95:.3})`,opacity:shown?1:0},{opacity:1,offset:.22},
+    {transform:`rotate(${(i-1)*2.5}deg) scale(1.03)`,opacity:1}],{duration:380*pace,delay:i*26*pace,easing:settle,fill:'both'})
+  })
+ }
  const gap=boxes[0].width+16,middle=innerWidth/2
- clones.forEach((c,i)=>c.animate([{transform:'none'},
+ if(!phone)clones.forEach((c,i)=>c.animate([{transform:'none'},
   {transform:`translate(${middle+(i-1)*gap-boxes[i].left-boxes[i].width/2}px,${innerHeight*.42-boxes[i].top-boxes[i].height/2}px) rotate(${(i-1)*2.5}deg) scale(1.06)`}
  ],{duration:360*pace,delay:i*26*pace,easing:settle,fill:'both'}))
  flight={layer,clones,timer:window.setTimeout(clearFlight,2600),restore(){
@@ -187,6 +225,9 @@ export function land(targets:HTMLElement[]){
  current.layer.hidePopover()
  current.layer.showPopover()
  const boxes=targets.map(t=>t.getBoundingClientRect())
+ // A short phone can hide part of the tiles behind the report's footer. Land behind it too.
+ const edge=targets[0].closest('dialog')?.querySelector('footer')?.getBoundingClientRect().top
+ if(edge&&boxes.some(b=>b.bottom>edge))current.layer.style.clipPath=`inset(0 0 ${Math.max(0,innerHeight-edge)}px 0)`
  const runs=current.clones.map((clone,i)=>{
   const to=boxes[i]
   const start=getComputedStyle(clone).transform

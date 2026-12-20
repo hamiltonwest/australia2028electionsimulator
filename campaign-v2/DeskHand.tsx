@@ -97,7 +97,7 @@ export function PlanBar({root,peek,lead,leadNote,star,reach,outcome,tone,fix,chi
   <div className="planMain">
    <button type="button" className="planLead" aria-expanded={open} disabled={!lines&&!more} onClick={()=>toggle(!open)}>
     <b key={lead}>{star&&<span aria-hidden="true">★ </span>}{lead}{leadNote&&<span className="leadNote"> · {withIcons(leadNote)}</span>}</b>
-    <span className="planOutcome">{peek?<span className="peek">If you switch · {withIcons(peek)}</span>:<>{reach!==undefined&&<><ModIcon of="reach"/><Ticker value={reach}/> reach · </>}{withIcons(outcome)}</>}</span></button>
+    <span className="planOutcome">{peek?<span className="peek">If you switch · {withIcons(peek.replace(/-(?=\d)/g,'−'))}</span>:<>{reach!==undefined&&<><ModIcon of="reach"/><Ticker value={reach}/> reach · </>}{withIcons(outcome)}</>}</span></button>
    {fix&&<button type="button" className="fix" onClick={fix.act}>{fix.label}</button>}
    {chips&&<div className="chips">{chips}</div>}
    <div className="planNext"><b className="pinCount">{tomorrow}</b><span>{notes.join(' · ')}</span></div>

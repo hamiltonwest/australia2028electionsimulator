@@ -19,7 +19,7 @@ body:has(.cdesk){background:#e9e1cd}
 .cdesk section{height:auto;min-width:0;padding:0;background:none;overflow:visible}
 .cdesk button{width:auto;font:inherit;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .cdesk button:disabled{cursor:default}
-.cdesk :focus-visible{outline:3px solid #8a6414;outline-offset:2px}
+.cdesk :focus-visible{outline:3px solid #8a6414;outline-offset:2px}:root:not([data-keys]) .cdesk :focus-visible{outline:none}
 .cdesk .topBar :focus-visible,.cdesk .planBar :focus-visible,.cdesk .staminaBar :focus-visible{outline-color:var(--gold)}
 .cdesk .srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
@@ -159,7 +159,7 @@ body:has(.cdesk){background:#e9e1cd}
 :where(.cdesk) .frame[data-tier=uncommon]{background:linear-gradient(135deg,#5d6267,#e9edf0 22%,#9ba1a7 42%,#fff 56%,#80868b 76%,#d7dbdf)}
 :where(.cdesk) .frame[data-tier=rare]{background:linear-gradient(135deg,#7a5410,#f7d97c 22%,#b8892a 40%,#fff1bd 55%,#a87a1d 75%,#f1cf6e)}
 :where(.cdesk) .frame[data-tier=legendary]{background:linear-gradient(125deg,#ff8fb4,#ffd77a 20%,#8ff0c4 40%,#7ccfff 60%,#c49bff 80%,#ff8fb4)}
-.cdesk .frame>button[data-card]{flex:1;min-height:0;width:100%;display:block;padding:0;border:0;border-radius:7px 7px 0 0;background:none;color:inherit;font-weight:500;text-align:left;overflow:hidden;box-shadow:none}
+.cdesk .frame>button[data-card]{flex:1;min-height:0;width:100%;display:block;align-items:stretch;padding:0;border:0;border-radius:7px 7px 0 0;background:none;color:inherit;font-weight:500;text-align:left;overflow:hidden;box-shadow:none}
 .cdesk .frame>button[data-card]:focus-visible{outline-offset:-4px}
 :where(.cdesk) .frame:has([data-card]:active){scale:.975}:where(.cdesk) .frame{transition:scale .16s var(--settle)}
 :where(.cdesk) .pcard{height:100%;display:flex;flex-direction:column;overflow:hidden;border-radius:7px 7px 0 0;background:var(--stock);color:var(--ink)}
@@ -222,13 +222,13 @@ body:has(.cdesk){background:#e9e1cd}
 /* Plan bar */
 .cdesk .planBar{background:none}:where(.cdesk) .planBar{grid-column:1/-1;position:relative;z-index:5}
 :where(.cdesk) .planMain{display:flex;align-items:center;gap:12px;min-height:64px;padding:0 10px 0 6px;border-radius:11px;background:var(--dark);color:var(--onDark);position:relative;z-index:1}
-.cdesk .planLead{display:grid;gap:3px;min-width:0;padding:8px 14px;border:0;border-radius:8px;background:none;color:inherit;text-align:left;opacity:1;transition:background-color .16s}.cdesk .planLead:enabled:hover{background:#ffffff12}
+.cdesk .planLead{margin-right:auto;display:grid;gap:3px;min-width:0;padding:8px 14px;border:0;border-radius:8px;background:none;color:inherit;text-align:left;opacity:1;transition:background-color .16s}.cdesk .planLead:enabled:hover{background:#ffffff12}
 :where(.cdesk) .planLead b{font:700 18px/1.1 var(--display);animation:arrive .34s var(--settle)}:where(.cdesk) .planLead:enabled b:after{content:"";display:inline-block;width:7px;height:7px;margin:0 0 3px 10px;border:solid var(--onDark2);border-width:2px 2px 0 0;transform:rotate(-45deg);transition:transform .24s var(--settle)}:where(.cdesk) .planLead[aria-expanded=true] b:after{transform:rotate(135deg) translate(-3px,3px)}
 :where(.cdesk) .leadNote{font-weight:600;color:var(--onDark2)}:where(.cdesk) .over .planLead b{color:#ffb9a8}
 :where(.cdesk) .planOutcome{font-size:14.5px;font-weight:500;color:var(--onDark2)}:where(.cdesk) .peek{color:var(--gold)}
 :where(.cdesk) .planNext{margin-left:auto;display:grid;gap:2px;text-align:right;font-size:13.5px;color:var(--onDark2)}.cdesk .planNext .pinCount{margin:0;font-size:14px;font-weight:650;color:var(--onDark)}:where(.cdesk) .planNext span:empty{display:none}
 :where(.cdesk) .chips{display:flex;gap:8px;min-width:0}
-:where(.cdesk) .chip{display:flex;align-items:center;gap:9px;min-height:44px;padding:4px 13px;border-radius:9px;background:#ffffff14;color:var(--onDark);font-weight:650;line-height:1.15;cursor:pointer;animation:arrive .34s var(--settle);transition:background-color .18s}.cdesk .chip span{display:grid;gap:2px}.cdesk .chip small{font-size:12.5px;font-weight:500;color:var(--onDark2)}
+:where(.cdesk) .chip{display:flex;align-items:center;gap:9px;min-height:44px;padding:4px 13px;border-radius:9px;background:#ffffff14;color:var(--onDark);font-weight:650;line-height:1.15;cursor:pointer;animation:arrive .34s var(--settle);transition:background-color .18s}.cdesk .chip>span{display:grid;gap:2px}.cdesk .chip small{font-size:12.5px;font-weight:500;color:var(--onDark2)}
 :where(.cdesk) .chip:hover{background:#ffffff22}:where(.cdesk) .chip input{appearance:none;flex:none;width:34px;height:20px;margin:0;padding:0;border:0;border-radius:99px;background:#6b6049;position:relative;cursor:pointer;transition:background-color .18s}:where(.cdesk) .chip input:after{content:"";position:absolute;width:14px;height:14px;left:3px;top:3px;border-radius:50%;background:var(--onDark);transition:transform .28s var(--bounce)}:where(.cdesk) .chip input:checked{background:var(--gold)}:where(.cdesk) .chip input:checked:after{transform:translateX(14px);background:var(--ink)}
 :where(.cdesk) .chip.queued{background:var(--gold);color:var(--ink);padding-right:5px;cursor:default}.cdesk .chip.queued small{color:#4a3a14}:where(.cdesk) .chip.invalid{background:#ffcabb}.cdesk .chip.queued button{width:34px;height:34px;padding:0;border:0;border-radius:7px;background:#1a18141f;color:inherit;font-size:20px;line-height:1}.cdesk button.chip{border:0}
 .cdesk .fix{min-height:44px;padding:0 16px;border:0;border-radius:9px;background:var(--panel);color:var(--ink);font-size:15px;animation:arrive .34s var(--settle)}

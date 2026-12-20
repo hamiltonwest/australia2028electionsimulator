@@ -104,7 +104,7 @@ See [the design brief, section 2A](DESIGN-BRIEF.md#2a-proposed-card-overhaul--re
 | C2b · Draw scaling (in beta) | Always three Locations. Candidate Support or national Public Confidence controls Diary. Local or Party Unity controls Crew. Each independently gives one at 1–33%, two at 34–66%, three at 67–100%. Start 3/2/2. | Pins occupy slots. Done. Thresholds, 3/1/1 recovery, promised hearings, previews and rival parity are tested. Local difficulty needs a wider check before C3. |
 | C3 · Deck | After B1, add seeded category piles, remaining copies, discards and reshuffles. Protect promises, rival venues, pins and an affordable trio. | Both roles complete 21 turns. Copy counts reconcile across redraw, replacements, save and replay. |
 | C4 · Rarity | Turn on the rarity printed in the catalogue, with its foil frames and deck limits. Rare cards have unusual effects and are no longer stronger copies of a Common card. | B4 compares identical scenarios with and without Rare and Legendary cards. Rare pulls feel valuable and players can still win without them. |
-| C5 · Feedback (mostly in beta) | Deal, selection, pin, combo, card flight and speed settings are in. The rare reveal waits for C4. Phone card flight and map scoring are open. | Rapid interactions never block, duplicate effects or move controls. Verify 320 and 375 px, desktop and keyboard. |
+| C5 · Feedback (mostly in beta) | Deal, selection, pin, combo, card flight on desktop and phones, and speed settings are in. The rare reveal waits for C4. Map scoring is open. | Rapid interactions never block, duplicate effects or move controls. Verify 320 and 375 px, desktop and keyboard. |
 
 Use Hearthstone’s clear costs, Balatro’s visible scoring and deck inspection, and the predictable information placement of physical Pokémon cards. Retain the project’s own art. Test interaction timing from C1 onward. Keep Phase E event effects separately switchable during balance comparisons.
 
@@ -162,6 +162,8 @@ Plan, wireframe and results are in [design brief sections 2B and 2C](DESIGN-BRIE
 | Trading card desk | Photo cards, card flight into the dispatch, gliding selection and animation speeds | Live |
 | Compare, election night and map | Three key numbers per swap, result bars, and seat names that avoid the pins | Live |
 | Phone layout | Larger photos, row tabs, shorter map strip and a plan bar on one line | Live |
+| Phone card flight | Played cards fly into the report on phones | Live |
+| Safari fixes | Card faces fill their cards, the newspaper background runs the full page, and no answer looks chosen before you tap it | Live |
 | Card types | Sage, apricot and lavender cards with a type icon in place of the word | Live |
 | Collector cards | Full-size card to open and read, standard rules text, flavour lines, and all 39 in the gallery | Live |
 | Modifier icons | 13 icons beside every modifier, with a key in the Menu | Live |

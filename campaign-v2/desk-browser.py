@@ -1,5 +1,6 @@
 """Play the beta desk for 20 turns at each size. Nothing may be cut off, hidden or pushed off screen.
-Usage: python3 desk-browser.py 4917 [--shots folder]"""
+Usage: python3 desk-browser.py 4917 [--shots folder] [--webkit]
+--webkit runs the engine Safari uses. Install it once with: python3 -m playwright install webkit"""
 import os,sys
 from playwright.sync_api import sync_playwright
 shots=sys.argv[sys.argv.index('--shots')+1] if '--shots' in sys.argv else None
@@ -14,6 +15,7 @@ faults="""()=>{
   const card=slot.querySelector('[data-card]').getBoundingClientRect(),name=slot.querySelector('.pcName').textContent
   if(slot.querySelector('.pcText').getBoundingClientRect().bottom>card.bottom+1)out.push('cut '+name+' | '+slot.querySelector('.pcNote').textContent)
   if(slot.querySelector('.pcReach').getBoundingClientRect().right>card.right+1)out.push('reach '+name)
+  if(slot.querySelector('.pcard').getBoundingClientRect().right<card.right-1)out.push('face does not fill '+name)
  }
  for(const card of document.querySelectorAll('.reportCard .pcard'))if(card.querySelector('.pcReach').getBoundingClientRect().right>card.getBoundingClientRect().right-2)out.push('report reach cut')
  for(const s of ['.topBar .you','.topBar .menuButton','.decisionToggle','.endTurn','.planLead','.today p','.today .alert'])for(const e of document.querySelectorAll(s))if(seen(e)){
@@ -25,11 +27,12 @@ faults="""()=>{
   for(const a of parts)for(const b of parts)if(a.name<b.name&&!(a.name==='score'&&b.name==='you')&&a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1)out.push('overlap '+a.name+' / '+b.name+' '+Math.round(Math.min(a.right,b.right)-Math.max(a.left,b.left)))}
  const action=document.querySelector('.actions'),stats=[...document.querySelectorAll('.stat')]
  if(action&&stats.some(e=>{const a=e.getBoundingClientRect(),b=action.getBoundingClientRect();return a.right>b.left+6&&a.bottom>b.top&&a.top<b.bottom}))out.push('stats under Decisions')
+ const sheet=document.querySelector('.paperStage[open] .paper28');if(sheet&&sheet.scrollHeight>sheet.offsetHeight+2)out.push('newspaper runs off its page')
  for(const e of document.querySelectorAll('.paperStage[open],.paperStage[open] .paper28,.paperName,.paperAd div,.paperStory h3'))if(e.scrollWidth>e.clientWidth+1)out.push('newspaper overflows '+e.className)
  if(document.documentElement.scrollWidth>innerWidth)out.push('sideways')
  return out}"""
 with sync_playwright() as w:
- b=w.chromium.launch(executable_path='/usr/bin/chromium' if os.path.exists('/usr/bin/chromium') else None,args=['--no-sandbox'])
+ b=w.webkit.launch() if '--webkit' in sys.argv else w.chromium.launch(executable_path='/usr/bin/chromium' if os.path.exists('/usr/bin/chromium') else None,args=['--no-sandbox'])
  problems=[]
  for width,height,mode,party in sizes:
   p=b.new_page(viewport={'width':width,'height':height},reduced_motion='reduce')

@@ -291,7 +291,9 @@ At 320 px keep the portrait, score, three resources and Decisions. Phones show t
 
 **Measured.** In headless Chromium at 1280 × 720 the typical frame took 16.7 ms, which is 60 frames a second, and stayed there with the processor slowed four times. The worst single frame was 60 ms at normal speed and 239 ms when slowed, both while the turn was being calculated. Real phones have not been measured.
 
-**Still open.** Card flight runs on wide screens only, so phones open the dispatch directly. Map previews for an unplayed card, rarity itself and a reading test with new players remain.
+**Phones.** The card on show lifts from its slot and the other two rise from their row tabs. They gather, then land on the report's tiles. On short screens they tuck behind the report's footer.
+
+**Still open.** Map previews for an unplayed card, rarity itself and a reading test with new players remain.
 
 ### Directions considered
 
@@ -404,6 +406,8 @@ Card types use line icons instead: a map pin for Venue, a calendar for Diary and
 | Unavailable | Faded, with the reason in words nearby | Needs Unity at 33% or below |
 
 - Buttons say what happens, starting with a verb.
+- Focus rings show only while a keyboard is in use.
+- Check every layout in Safari's engine as well as Chromium: `python3 desk-browser.py 4917 --webkit`.
 - Touch areas are at least 44 px on phones. A smaller visible control gets a larger invisible area.
 - Every panel closes with its own button, Escape or a tap outside.
 
