@@ -271,8 +271,8 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
   const cardState=stateOf('card-'+k)
   const inCombo=slots[k]&&comboState!=='pending'
   const comboFiring=slots[k]&&comboState==='firing'
-  if(trial)return <div key={c.id} className={`reportCard cardStep state-${cardState}`+(inCombo?' in-combo paired':'')+(comboFiring?' combo-firing':'')}><div className="frame" data-tier="common">
-   <PlayCard id={c.id} name={c.name.replace(/ \(.*\)$/,'')} cost={c.cost} reach={c.reach} tag={['Venue','Diary','Crew'][k]} note={c.contested||c.id==='rival'?'Contested':''}/><span className="sheen"/><span className="glare"/></div></div>
+  if(trial)return <div key={c.id} className={`reportCard cardStep state-${cardState}`+(inCombo?' in-combo paired':'')+(comboFiring?' combo-firing':'')}><div className="frame" data-row={k} data-tier="common">
+   <PlayCard row={k} id={c.id} name={c.name.replace(/ \(.*\)$/,'')} cost={c.cost} reach={c.reach} note={c.contested||c.id==='rival'?'Contested':''}/><span className="sheen"/><span className="glare"/></div></div>
   return <div key={c.id} className={`cardStep state-${cardState}`+(inCombo?' in-combo':'')+(comboFiring?' combo-firing':'')}>
    <small>{['Venue','Diary','Crew'][k]} · {c.contested||c.id==='rival'?'contest':c.tag}{inCombo?' ★':''}</small>
    <b>{c.name}</b>

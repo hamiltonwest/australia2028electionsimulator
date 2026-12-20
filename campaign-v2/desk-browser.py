@@ -13,8 +13,10 @@ faults="""()=>{
  for(const slot of document.querySelectorAll('.handSlot'))if(seen(slot)){
   const card=slot.querySelector('[data-card]').getBoundingClientRect(),name=slot.querySelector('.pcName').textContent
   if(slot.querySelector('.pcText').getBoundingClientRect().bottom>card.bottom+1)out.push('cut '+name+' | '+slot.querySelector('.pcNote').textContent)
+  if(slot.querySelector('.pcTop').scrollHeight>32)out.push('top strip wraps '+name)
   if(slot.querySelector('.pcReach').getBoundingClientRect().right>card.right+1)out.push('reach '+name)
  }
+ for(const card of document.querySelectorAll('.reportCard .pcard'))if(card.querySelector('.pcReach').getBoundingClientRect().right>card.getBoundingClientRect().right-2)out.push('report reach cut')
  for(const s of ['.topBar .you','.topBar .menuButton','.decisionToggle','.endTurn','.planLead','.today p','.today .alert'])for(const e of document.querySelectorAll(s))if(seen(e)){
   const b=e.getBoundingClientRect()
   if(b.left<-1||b.right>innerWidth+1||b.top<-1||b.bottom>innerHeight+1)out.push('off screen '+s)

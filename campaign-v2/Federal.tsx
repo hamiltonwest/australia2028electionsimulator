@@ -297,8 +297,8 @@ function Bulletin({effects,resumed,party,turn,polls,reports,trips,archived,close
  {roles[party].party}</div></div>
  {trip&&<div className="tourRecap">
  {trial?<div className="tripCards reportCards" key={run}>{trip.cards.map((c,i)=>
-  <div key={i} className={'reportCard '+(step<=i?'waiting':'landed')+(step>=4&&slots[i]?' paired':'')}><div className="frame" data-tier="common">
-   <PlayCard id={c.id} name={c.name} cost={c.cost} reach={c.reach} tag={['Venue','Diary','Crew'][i]} note=""/><span className="sheen"/><span className="glare"/></div></div>)}</div>:
+  <div key={i} className={'reportCard '+(step<=i?'waiting':'landed')+(step>=4&&slots[i]?' paired':'')}><div className="frame" data-row={i} data-tier="common">
+   <PlayCard row={i} id={c.id} name={c.name} cost={c.cost} reach={c.reach} note=""/><span className="sheen"/><span className="glare"/></div></div>)}</div>:
  <div className="tripCards" key={run}>{trip.cards.map((c,i)=>
   <div key={i} className={(step<=i?'waiting':'landed')+(step>=4&&slots[i]?' paired':'')}>
    <small>{['Venue','Diary','Crew'][i]}</small><b>{c.name}</b><span>+{c.reach} reach</span>

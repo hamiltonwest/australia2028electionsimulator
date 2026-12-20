@@ -133,8 +133,8 @@ export function Gallery({dialog}:{dialog:React.RefObject<HTMLDialogElement|null>
   <div className="galleryHead"><h2>Cards and photo credits</h2><button type="button" onClick={()=>dialog.current?.close()}>Close</button></div>
   <div className="galleryBody">
    <h3>Finishes</h3><p>Every card in this beta is Common. Silver, gold and holo arrive with the rarity stage.</p>
-   <div className="finishRow">{samples.map(([tier,reach])=><div key={tier} className="frame" data-tier={tier}>
-    <PlayCard id="forum" name="Community forum" cost={4} reach={reach} tag="Local" note={finishes[tier]} tier={tier}/><span className="sheen"/><span className="glare"/></div>)}</div>
+   <div className="finishRow">{samples.map(([tier,reach])=><div key={tier} className="frame" data-row={1} data-tier={tier}>
+    <PlayCard row={1} id="forum" name="Community forum" cost={4} reach={reach} tag="Local" note={finishes[tier]} tier={tier}/><span className="sheen"/><span className="glare"/></div>)}</div>
    {catalogue.map(([row,cards])=><section key={row}><h3>{row}</h3><div className="creditGrid">{cards.map(([id,name])=><figure key={id}>
     <img src={artSrc(id)} alt={cardArt[id].alt} width="600" height="400" loading="lazy"/><figcaption><b>{name}</b>{cardArt[id].credit}</figcaption></figure>)}</div></section>)}
    <p>Photos are cropped. Licence terms are at creativecommons.org/licenses.</p>

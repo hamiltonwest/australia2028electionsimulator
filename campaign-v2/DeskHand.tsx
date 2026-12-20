@@ -1,14 +1,11 @@
 import {Fragment,useEffect,useRef,useState,type CSSProperties,type ReactNode} from 'react'
 import {labels,nextSlotAt,type Attributes} from './attributes'
-import {PlayCard,type Tier} from './PlayCard'
+import {PlayCard,Glyph,rows,type Tier} from './PlayCard'
 import {launch,useDeal,useGlide,useTilt} from './deskMotion'
 import {Ticker} from './Ticker'
 
 export type Spot={id:string,name:string,cost:number,reach:number,tag:string,note:string,tier?:Tier,hint?:string,
  fresh:boolean,carried:boolean,blocked:string,swap?:string}
-const rows=['Venue','Diary','Crew']
-const glyphs=['M12 21s-6-7-6-11a6 6 0 0 1 12 0c0 4-6 11-6 11zM12 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4z','M4 6h16v14H4zM4 10h16M8 3v5M16 3v5','M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2.500 20c0-7 11-7 11 0M16 11.500a2.500 2.500 0 1 0 0-5M16.500 14.500c3 .300 5 2 5 5.500']
-const Glyph=({row}:{row:number})=><svg viewBox="0 0 24 24" aria-hidden="true"><path d={glyphs[row]}/></svg>
 const Pin=()=><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 2h6l-1 6 3 4H5l3-4ZM10 12v6"/></svg>
 
 /** Explain an empty slot where the missing card would be. */
@@ -33,11 +30,11 @@ function Row({k,cards,selected,pinned,combo,last,limit,play,pin,peek}:{k:number,
    const on=selected===j,held=pinned===j
    return <div key={c.id+c.name} data-fresh={c.fresh||undefined} style={{'--at':j} as CSSProperties}
     className={'handSlot'+(on?' playing':'')+(held?' pinned':'')+(c.carried?' carried':'')+(on&&combo?' inCombo':'')}>
-    <div className="frame" data-tier={c.tier??'common'} data-rival={c.tag==='Rival'||undefined}>
+    <div className="frame" data-row={k} data-tier={c.tier??'common'} data-rival={c.tag==='Rival'||undefined}>
      <button type="button" data-card={c.id} aria-pressed={on} onClick={()=>play(j)}
       onPointerEnter={e=>{if(e.pointerType!=='touch')peek(on?undefined:c.swap)}} onPointerLeave={()=>peek()}
       onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))peek(on?undefined:c.swap)}} onBlur={()=>peek()}>
-      <PlayCard id={c.id} name={c.name} cost={c.cost} reach={c.reach} tag={c.tag} note={c.note} tier={c.tier} hint={c.hint}/></button>
+      <PlayCard row={k} id={c.id} name={c.name} cost={c.cost} reach={c.reach} tag={c.tag} note={c.note} tier={c.tier} hint={c.hint}/></button>
      {on?<span className="pinState on">✓ Playing</span>:last&&!c.carried?null:c.blocked?<span className="pinState">{c.blocked}</span>:
       <button type="button" className="holdButton" aria-pressed={held} aria-label={(held?'Release ':'Pin for tomorrow · ')+c.name} onClick={()=>pin(j)}><Pin/>{held?'Pinned for tomorrow':'Pin for tomorrow'}</button>}
      <span className="sheen" aria-hidden="true"/><span className="glare" aria-hidden="true"/>

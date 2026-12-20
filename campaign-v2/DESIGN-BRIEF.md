@@ -209,6 +209,7 @@ At 320 px keep the portrait, score, three resources and Decisions. Phones show t
 | Part | What was built |
 | --- | --- |
 | Cards | 39 photos from the project's own library, all public domain or Creative Commons. Every card and credit is under Menu. No photo is used to show a politician. |
+| Card types | Each type has an icon on the photo and its own pastel: sage for Venue, apricot for Diary, lavender for Crew. None is close to party red or blue. The icon replaces the written type on dispatch cards, so names get the space. |
 | Rarity | All live cards are Common. The card component already has plain, silver, gold and holo frames for C4. The gallery shows a sample of each. |
 | Playing a turn | Chosen cards lift out of the hand, fly into the dispatch and turn into the report. New cards deal in after it closes. |
 | Choosing | The dark selection outline glides between cards in a row. Numbers count to their new value. Stamina segments drain one after another. |
