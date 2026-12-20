@@ -1,6 +1,6 @@
 # Campaign ’28 | Design brief and AI handoff
 
-**Checkpoint** · Trading card desk (T1–T3, C1 faces, C5 motion) and C2b beta, source [SRCHASH](https://github.com/hamiltonwest/australia2028electionsimulator/commit/SRCHASH) · [B1 results](BALANCE-B1.md) · [C2b results](BALANCE-C2B.md)
+**Checkpoint** · Trading card desk (T1–T3, C1 faces, C5 motion) and C2b beta, source [9a7e9a9](https://github.com/hamiltonwest/australia2028electionsimulator/commit/9a7e9a9) · [B1 results](BALANCE-B1.md) · [C2b results](BALANCE-C2B.md)
 **[Play the beta](https://electionsimulator2028.au/campaign-build/?effects=1)** · [Repository](https://github.com/hamiltonwest/australia2028electionsimulator) · [Roadmap](ROADMAP.md) · [Benchmark data](phase-d-balance.csv)
 
 ### Start here if taking over development
