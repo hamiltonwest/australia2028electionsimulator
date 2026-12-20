@@ -7,7 +7,8 @@ import './decisions.css'
 import './decisionBoard.css'
 import {withIcons,ModIcon,type Modifier} from './Mod'
 
-type Choice<T>={prompt?:string,price?:string,id:T,name:string,cost:number,gap:number,max:number,left:number,reason:string,detail:string}
+type Aim={label:string,empty:string,options:readonly string[]}
+type Choice<T>={aim?:Aim,prompt?:string,price?:string,id:T,name:string,cost:number,gap:number,max:number,left:number,reason:string,detail:string}
 type Props<T>={targets:string[],choices:Choice<T>[],queued?:T,balance:number,queue:(id?:T,target?:string)=>void}
 export function Decisions<T extends string>(props:Props<T>){
  return trial?<Board {...props}/>:<Drawer {...props}/>
@@ -53,7 +54,7 @@ const paths:Record<string,string>={
  paper:'M1.500 2h10.500v12H3a1.500 1.500 0 0 1-1.500-1.500zM12 5h2.500v7.500A1.500 1.500 0 0 1 13 14h-1zM3.700 4.200v1.200h6V4.200zm0 2.600v1.200h6V6.800zm0 2.600v1.200h4V9.400z'
 }
 const Glyph=({of}:{of:string})=><svg className="di" viewBox="0 0 16 16" aria-hidden="true"><path d={paths[of]} fillRule="evenodd"/></svg>
-const looks:Record<string,Modifier|string>={meeting:'unity',relief:'unity',mediation:'scales',summit:'scales',organisers:'flag',radio:'pitch',host:'support',hearing:'support',cover:'travel',digital:'reach'}
+const looks:Record<string,Modifier|string>={extra:'stamina',doorknock:'reach',release:'paper',shadow:'pressure',standby:'risk',barbecue:'unity',phonebank:'support',postal:'votes',fundraiser:'funds',adbuy:'reach',tour:'travel',debate:'pitch',preferences:'votes',prepoll:'clock',meeting:'unity',relief:'unity',mediation:'scales',summit:'scales',organisers:'flag',radio:'pitch',host:'support',hearing:'support',cover:'travel',digital:'reach'}
 const Emblem=({id}:{id:string})=>{const l=looks[id]??'scales';return l in paths?<Glyph of={l}/>:<ModIcon of={l as Modifier}/>}
 const Price=({c}:{c:{cost:number,price?:string}})=><span className="price">{c.price?withIcons(c.price):c.cost?<><ModIcon of="power"/>{c.cost}</>:'Free'}</span>
 const parts=(detail:string)=>minus(detail).split(' · ').map((d,i)=><span className="effectChip" key={i}>{withIcons(d)}</span>)
@@ -110,15 +111,16 @@ function Board<T extends string>({choices,queued,balance,queue,targets}:Props<T>
   d.showModal()
  }
  const act=(c:Choice<T>)=>{
-  const aimed=c.id==='organisers'||c.id==='digital'
+  const aimed=!!c.aim||c.id==='organisers'||c.id==='digital'
   queue(queued===c.id?undefined:c.id,aimed&&queued!==c.id?site:undefined)
   drawer.current?.close()
  }
  const label=(c:Choice<T>)=>queued===c.id?'Undo':queued?'Swap':'Queue'
- const aimed=(c:Choice<T>)=>(c.id==='organisers'||c.id==='digital')&&!c.reason&&queued!==c.id
+ const aimed=(c:Choice<T>)=>(!!c.aim||c.id==='organisers'||c.id==='digital')&&!c.reason&&queued!==c.id
+ const pool=(c:Choice<T>)=>c.aim?.options??targets
  const tile=(c:Choice<T>,body:ReactNode)=><section key={c.id} className={'tile'+(queued===c.id?' chosen':'')}>
   <span className="emblem"><Emblem id={c.id}/></span><div className="tileText"><b>{c.name}</b>{body}</div>
-  <div className="tileSide"><Price c={c}/><button type="button" aria-label={label(c)+' '+c.name} disabled={queued!==c.id&&aimed(c)&&!targets.includes(site)} onClick={()=>act(c)}>{label(c)}</button></div></section>
+  <div className="tileSide"><Price c={c}/><button type="button" aria-label={label(c)+' '+c.name} disabled={queued!==c.id&&aimed(c)&&!pool(c).includes(site)} onClick={()=>act(c)}>{label(c)}</button></div></section>
  return <>
   <button type="button" className={'decisionToggle'+(queued?' queued':'')} aria-haspopup="dialog" onClick={open}
    aria-label={queued?'Decisions. '+picked?.name+' queued':'Decisions'+(due?'. One for today only':'')+(count?'. '+count+' ready':'')}>
@@ -135,8 +137,8 @@ function Board<T extends string>({choices,queued,balance,queue,targets}:Props<T>
    <h4>Ready <span>{ready.length}</span></h4>
    {ready.length?ready.map(c=>tile(c,<>
     <p>{withIcons(minus(c.detail))}</p>
-    {aimed(c)&&<label>{c.id==='digital'?'Second electorate':daily?'Tomorrow’s stop':'Tomorrow’s booth'}
-     <select value={site} onChange={e=>setSite(e.target.value)}><option value="">{c.id==='digital'?'Choose an electorate':daily?'Choose a place':'Choose a booth'}</option>{targets.map(n=><option key={n}>{n}</option>)}</select></label>}
+    {aimed(c)&&<label>{c.aim?.label??(c.id==='digital'?'Second electorate':daily?'Tomorrow’s stop':'Tomorrow’s booth')}
+     <select value={pool(c).includes(site)?site:''} onChange={e=>setSite(e.target.value)}><option value="">{c.aim?.empty??(c.id==='digital'?'Choose an electorate':daily?'Choose a place':'Choose a booth')}</option>{pool(c).map(n=><option key={n}>{n}</option>)}</select></label>}
     {c.max<20&&<small className="uses"><span className="pips">{Array.from({length:c.max},(_,n)=><i key={n} data-on={n<c.left}/>)}</span>{c.left} of {c.max} left · every {c.gap} days</small>}</>))
     :<p className="none">Nothing to queue today. Locked decisions say what they need.</p>}
    {later.length>0&&<details className="later" open={!ready.length}><summary>Not yet <span>{later.length}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></summary>

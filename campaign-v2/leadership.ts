@@ -1,6 +1,7 @@
 import {DAYS} from './days.ts'
 import {voteScale} from './voting.ts'
-import {nationalChoices,blitzTargets} from './nationalDecisions.ts'
+import {nationalChoices,blitzTargets,adTargets,tourTargets} from './nationalDecisions.ts'
+import {debateTurn} from './days.ts'
 import {commitDecision,type Treasury,treasury,openTurn} from './politicalPower.ts'
 import {stateHearing,type ReturnVisit,previewEffects,type EffectReport} from './campaignEffects.ts'
 import {attributes} from './attributes.ts'
@@ -29,11 +30,12 @@ export const actions=[
 export type Order={seat:string,action:number,play?:TourPlay}
 export type Leadership={experiment?:true,seed:number,party:Party,scenario:Scenario,orders:Order[],review?:boolean}
 export const funds=(desk:Desk)=>Math.min(8,desk.funds+2)
-export function terms(party:Party,desk:Desk,turn:number,{seat,action}:Order,trip?:Trip){
+export function terms(party:Party,desk:Desk,turn:number,order:Order,trip?:Trip){
+ const {seat,action}=order
  const option=actions[action]
  if(!Number.isInteger(action)||!option)throw Error('Unknown action')
  const repeat=desk.recent.includes(seat)
- const late=voteScale(turn,trip?.cards[0].poll),scale=late*(repeat?.5:1)
+ const late=order.play?.decision==='prepoll'?1:voteScale(turn,trip?.cards[0].poll),scale=late*(repeat?.5:1)
  const gain=Math.round((trip?Math.max(2,option.gain+(.55*(trip.reach-39))):option.gain)*scale*(party==='ALP'?1.2:1))
  const loss=Math.round(option.loss*late*(party==='COA'?1.25:1))
  return {...option,repeat,gain,loss,risk:Math.max(3,option.risk+Number(repeat&&party==='ALP')*15+(trip?.risk??0))}
@@ -42,20 +44,24 @@ export function terms(party:Party,desk:Desk,turn:number,{seat,action}:Order,trip
 function visit(save:Leadership,turn:number,desk:Desk,poll:House,order:Order,trip?:Trip,pp?:Treasury,tracks=attributes('national')):Move{
  const {party,seed}=save
  const target=poll.rows.find(r=>r.name===order.seat)
- const {cost,risk,mode,gain,loss,repeat}=terms(party,desk,turn,order,trip)
+ const {cost,risk:base,mode,gain,loss,repeat}=terms(party,desk,turn,order,trip)
  if(!target||cost>funds(desk))throw Error('Invalid campaign stop')
  const decision=order.play?.decision,second=order.play?.target
- if(second!==undefined&&decision!=='digital')throw Error('Unexpected blitz target')
+ if(second!==undefined&&decision!=='digital'&&decision!=='adbuy'&&decision!=='tour')throw Error('Unexpected blitz target')
  let choice
  if(decision!==undefined){
   if(!pp||!trip)throw Error('Decisions unavailable')
   const eligible=blitzTargets(poll,order.seat).some(r=>r.name===second)
-  choice=nationalChoices(pp,tracks,turn,funds(desk)-cost,eligible).find(o=>o.id===decision)
+  const ads=adTargets(poll,order.seat),tours=tourTargets(poll,order.seat)
+  choice=nationalChoices(pp,tracks,turn,funds(desk)-cost,eligible,{planned:true,spare:funds(desk)-cost,early:voteScale(turn)<1,state:target.state,ads,tours}).find(o=>o.id===decision)
   if(!choice||choice.reason)throw Error('Invalid national decision')
+  if(decision==='adbuy'&&!ads.includes(second!)||decision==='tour'&&!tours.includes(second!))throw Error('Invalid national target')
   commitDecision(pp,{office:party,id:choice.id,cost:choice.cost,turn})
  }
+ const prepped=turn===debateTurn&&!!pp?.entries.some(e=>e.decision==='debate')
+ const risk=prepped?Math.max(3,base-10):base
  const backfire=roll(seed,party+'-event',turn)*100<risk
- const pitch=(backfire?-2:cost+(trip?.pitch??0)+Number(party==='COA'&&cost===4))+roll(seed,party+'-pitch',turn)*6
+ const pitch=(backfire?-2:cost+(trip?.pitch??0)+Number(party==='COA'&&cost===4))+roll(seed,party+'-pitch',turn)*6+(prepped?4:0)
  const traits:string[]=[]
  if(trip?.scrutiny)traits.push('Low confidence · +8 risk points')
  if(party==='ALP'){
@@ -64,10 +70,12 @@ function visit(save:Leadership,turn:number,desk:Desk,poll:House,order:Order,trip
  }else if(backfire)traits.push(roles.COA.liability+' · +25% visit loss')
  else if(cost===4)traits.push(roles.COA.strength+' · +1 pitch')
  const effect=backfire?-loss:gain
+ if(prepped)traits.push('Debate prep · +4 pitch, −10 risk')
+ const spread=!second?undefined:decision==='adbuy'?{seat:second,effect:Math.round(30*voteScale(turn))}:{seat:second,effect:effect/2}
  return {...(choice?{decision:choice.name,price:choice.price,ppCost:choice.cost}:{}),
-  ...(second?{spread:{seat:second,effect:effect/2}}:{}),party,traits,seat:target.name,state:target.state,attack:target.winner!==party,margin:target.margin,
-  mode,cost:cost+Number(!!second),risk,backfire,effect,pitch,
-  next:{funds:funds(desk)-cost-Number(!!second),recent:[order.seat,...desk.recent.slice(0,2)]}}
+  ...(spread?{spread}:{}),...(decision==='preferences'?{boost:{state:target.state,points:25}}:{}),party,traits,seat:target.name,state:target.state,attack:target.winner!==party,margin:target.margin,
+  mode,cost:cost+Number(decision==='digital'),risk,backfire,effect,pitch,
+  next:{funds:funds(desk)-cost-Number(decision==='digital')+Number(decision==='fundraiser'),recent:[order.seat,...desk.recent.slice(0,2)]}}
 }
 
 // Build an order from yesterday's geography and public results only.

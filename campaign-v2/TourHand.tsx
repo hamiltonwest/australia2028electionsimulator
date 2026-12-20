@@ -6,7 +6,8 @@ import {withIcons} from './Mod'
 import {cardRules,site,tagName} from './cardRules'
 import {comboSlots} from './verdict'
 import {Decisions} from './Decisions'
-import {nationalChoices,blitzTargets,type Strategy} from './nationalDecisions'
+import {nationalChoices,blitzTargets,adTargets,tourTargets,type Strategy} from './nationalDecisions'
+import {voteScale} from './voting'
 import {nationalHand} from './tour'
 import {previewEffects,stateHearing} from './campaignEffects'
 import {applySwap,hearingSwap,dealtId} from './hand'
@@ -43,17 +44,19 @@ export function TourHand({link,restorePlan,pp,target,setTarget,tracks,previous,d
  const cards=selected.map((j,k)=>hand[k][j]).filter(Boolean)
  const trip=cards.length===3?itinerary(tour,poll,desk,cards as Pick3,decision):null
  const {plans,pace}=useHandMotion(link?0:Number(deal),!link&&trip?.pair.name?trip.cards:null)
- const chosen=trip?terms(party,desk,turn,{seat:trip.cards[0].name,action:trip.action},trip):null
+ const chosen=trip?terms(party,desk,turn,{seat:trip.cards[0].name,action:trip.action,play:{decision,ids:[]}},trip):null
  const targets=blitzTargets(poll,venue).map(r=>r.name).sort()
- const choices=pp&&tracks?nationalChoices(pp,tracks,turn,chosen?funds(desk)-chosen.cost:0,!!chosen&&targets.length>0):[]
+ const state=(seat:string)=>poll.rows.find(r=>r.name===seat)!.state
+ const ads=chosen&&venue?adTargets(poll,venue):[],tours=chosen&&venue?tourTargets(poll,venue):[]
+ const choices=pp&&tracks?nationalChoices(pp,tracks,turn,chosen?funds(desk)-chosen.cost:0,!!chosen&&targets.length>0,
+  {planned:!!chosen,spare:chosen?funds(desk)-chosen.cost:0,early:voteScale(turn)<1,state:venue?state(venue):'',ads,tours}):[]
  for(const choice of choices){
   if(choice.id==='hearing')choice.reason=reason
   if(choice.id==='cover'&&!trip?.canCover)choice.reason='Choose an interstate trip short by 1 stamina'
  }
  const queued=choices.find(c=>c.id===decision)
- const invalid=queued?.reason||(decision==='digital'&&!targets.includes(target??'')?'Target changed. Undo and select again.':'')
+ const invalid=queued?.reason||((decision==='digital'&&!targets.includes(target??''))||(decision==='adbuy'&&!ads.includes(target??''))||(decision==='tour'&&!tours.includes(target??''))?'Target changed. Undo and select again.':'')
  const queue=(id?:Strategy,seat?:string)=>{setUndo(undefined);setDecision(id);setTarget(seat)}
- const state=(seat:string)=>poll.rows.find(r=>r.name===seat)!.state
  const canPledge=tracks&&turn<=DAYS-2&&!tour.hearing&&trip?.cards[1].id==='forum'
  const accepted=!!canPledge&&pledge===venue
  const followup=tracks&&trip?stateHearing(turn,tour.hearing,trip.cards[1],trip.cards[0].name,state(trip.cards[0].name),accepted):undefined
@@ -70,7 +73,8 @@ export function TourHand({link,restorePlan,pp,target,setTarget,tracks,previous,d
   const a=terms(party,desk,turn,{seat:plan[0].name,action:t.action},t)
   const stateResult=stateHearing(turn,tour.hearing,plan[1],plan[0].name,state(plan[0].name),accepted&&trip.cards[0]===plan[0]&&trip.cards[1]===plan[1])
   const blocked=decision==='hearing'&&!plan[1].original||decision==='cover'&&!t.canCover||
-    decision==='digital'&&(funds(desk)<=a.cost||!blitzTargets(poll,plan[0].name).some(r=>r.name===target))
+    decision==='digital'&&(funds(desk)<=a.cost||!blitzTargets(poll,plan[0].name).some(r=>r.name===target))||
+    decision==='adbuy'&&!adTargets(poll,plan[0].name).includes(target??'')||decision==='tour'&&!tourTargets(poll,plan[0].name).includes(target??'')
   const details=tracks?[t.pair.name,queued?.name,stateResult.note,party==='ALP'?'Incumbency +20% on success':'Backfires cost 25% more',
     a.repeat&&'Repeat · half gains',a.repeat&&party==='ALP'&&'+15 risk',party==='COA'&&a.cost===4&&'+1 pitch on success',
     outlook(previewEffects(tracks,plan,previous,stateResult,decision,a.repeat),a.risk,last)].filter(Boolean):[]
@@ -79,7 +83,7 @@ export function TourHand({link,restorePlan,pp,target,setTarget,tracks,previous,d
  },tracks?pins:undefined):null
  const pairs=link&&pp?pairPlans(hand,tour.stamina,plan=>{
   const t=itinerary(tour,poll,desk,plan,decision)
-  return {spent:t.spent,reach:t.reach,block:decision==='cover'&&!t.canCover||decision==='digital'&&!blitzTargets(poll,plan[0].name).some(r=>r.name===target)}
+  return {spent:t.spent,reach:t.reach,block:decision==='cover'&&!t.canCover||decision==='digital'&&!blitzTargets(poll,plan[0].name).some(r=>r.name===target)||decision==='adbuy'&&!adTargets(poll,plan[0].name).includes(target??'')||decision==='tour'&&!tourTargets(poll,plan[0].name).includes(target??'')}
  }):[]
  const interstate=!!venue&&state(venue)!==state(tour.origin)
  const drivers=hand[2][picks[2]]?.id==='drivers'&&decision!=='meeting'

@@ -31,7 +31,7 @@ import {useState,useEffect} from 'react'
 import {DatePlate,DayTrack} from './DatePlate'
 import {leaders,calendar,type Leader} from './calendar'
 import {Leaders,slot} from './Leaders'
-import {organiserSites,effects,assess,begin as start,commit,play,reply,type CardSave} from './cardRun'
+import {organiserSites,planFlags,effects,assess,begin as start,commit,play,reply,type CardSave} from './cardRun'
 import {type Pick3,type Card,type Keep,isForum,atRival,holdBlock,combo,cost} from './hand'
 import {Dispatch} from './Campaign'
 import {EventQuestion,EventResult,warmPaper} from './EventPaper'
@@ -116,7 +116,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const current=adjusted?.hand
  const selected=current?.map((row,k)=>row[selection[k]])
  const targets=pp&&selected?.every(Boolean)?organiserSites(g,selected as Pick3,current?.[0][pins[0]]?.name):[]
- const choices=pp&&current?[...(adjusted?.offers??[]),...localChoices(pp,g.tracks,g.orders.length+1,g.rivalPressure,current[1][selection[1]],current[0][selection[0]]?.name===briefing(g).target,targets.length>0)]:[]
+ const choices=pp&&current?[...(adjusted?.offers??[]),...localChoices(pp,g.tracks,g.orders.length+1,g.rivalPressure,current[1][selection[1]],current[0][selection[0]]?.name===briefing(g).target,targets.length>0,planFlags(g,selected?.every(Boolean)?selected as Pick3:null,previous,seat))]:[]
  const queued=choices.find(c=>c.id===save.queued)
  if(queued?.id==='organisers'&&!targets.includes(save.target??''))queued.reason=daily?'Choose a free stop or undo':'Choose a valid booth or undo'
  const queue=(queued?:Action,target?:string)=>{setUndo(undefined);setTrade(false);record({...save,queued,target})}
@@ -343,7 +343,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
      <Atlas smooth open={view===-1} projection={result} final={done} stops={current?.[0].map(c=>c.name)} spots={spots} rival={current?.[0].findIndex(atRival)} voting={i+1>=DAYS?sites.booths:i+1>=earlyVoting?sites.centres:undefined} shared={shared} seat={seat} choose={()=>{locate(-1);zoom(f=>f+1)}} focus={focus} booth={booth} onPin={n=>act.current?.(n)} picked={current?.[0][selection[0]]?.name}/>
     </div>
     {current?<DeskHand key="hand" act={act} hand={hand} selected={selection} pins={pins} combo={mask} last={last} dealKey={save.review||pending?0:dealNumber} view={view} setView={setView}
-     stamina={{total:stamina,spent,next:a?.next}} undo={undo} play={choose} unplay={unplay} pairs={pairs} pin={(k,j)=>{
+     stamina={{total:stamina+Number(save.queued==='extra'),spent:spent+Number(save.queued==='extra'&&!!a),next:a?.next}} undo={undo} play={choose} unplay={unplay} pairs={pairs} pin={(k,j)=>{
       snapshot()
       playCue(pins[k]===j?'release':'pin',soundPref())
       pin(old=>old.map((x,m)=>m===k?(x===j?-1:j):x))

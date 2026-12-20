@@ -41,6 +41,30 @@ All Unity, Candidate Support and Public Confidence values range from 1% to 100%.
 | Opposition leader · Costed Alternative Budget | 35 PP, economic policy launch, before a scheduled economic question | Unlock a prepared answer for that question. Lose 10 Party Unity points over spending cuts. | 6 / 1 |
 | PM · Bring forward the review | 30 PP, an outstanding state hearing promise | Extend its deadline by one turn within the campaign. Lose 10 Public Confidence points for the delay. | 5 / 1 |
 
+## Everyday decisions (beta, December 2026)
+
+Cheap, frequent ways to spend power so the balance does not sit at the cap. They appear in the beta only, listed once a plan exists. One decision per day still applies.
+
+| Role and decision | Cost and availability | Effect | Gap / uses |
+| --- | --- | --- | --- |
+| Candidate · Extra volunteers | 20 PP, complete plan | +1 stamina today | 1 / 4 |
+| Candidate · Doorknock blitz | 20 PP, a stop not visited before | +8 reach | 2 / 6 |
+| Candidate · Press release | 15 PP, active Diary card not already on the brief | Counts as on the brief, +9 reach | 2 / 6 |
+| Candidate · Shadow the rival | 30 PP, rival not already contested | Rival costs 8 less reach and built-up pressure clears | 3 / 3 |
+| Candidate · Crisis comms on standby | 15 PP, a risk check today | +15% odds (still capped at 95%) | 1 / 8 |
+| Candidate · Thank-you barbecue | 15 PP, Unity 41–74% | +8 Unity | 3 / 4 |
+| Candidate · Phone bank | 20 PP, Support 41–74% | +8 Candidate Support | 3 / 4 |
+| Candidate · Postal vote drive | 30 PP, before early voting | Early votes count 10 percentage points more for the rest of the campaign | once |
+| Leader · Fundraiser dinner | 20 PP, funds not already full tomorrow | +1 fund tomorrow | 2 / 5 |
+| Leader · Targeted ad buy | 25 PP, another seat within 6 points in the visit's state | +0.3 points in that seat, scaled by early voting | 2 / 5 |
+| Leader · Shadow cabinet tour | 30 PP, another seat in the visit's state | Half the visit's signed effect in that seat, backfires included, no extra fund | 3 / 3 |
+| Leader · Debate prep | 40 PP, before the debate day | On debate day +4 pitch and −10 risk | once |
+| Leader · Preference deal | 35 PP, a planned visit | +0.25 points across the visit's state for the rest of the campaign | once |
+| Leader · Pre-poll staffing | 30 PP, early voting under way | Today's visit gain ignores the early-voting discount | 2 / 4 |
+
+The AI rival does not use them yet. Prices are first guesses: run seeds and check PP wasted at the cap before and after.
+
+
 Use the same slot for high-track actions in the [card plan](CARD-EFFECTS.md). Charge only the displayed 20 percentage points from the relevant track. Team meeting stays available every low turn, even with zero PP and a held-only Crew. No double payment. Hide options without a valid target or remaining benefit. An explicit sacrifice must leave at least 1% on its track. Protect carried cards, promised hearings and rival venues.
 
 **Example** · A candidate opens turn 8 with 30 PP, Unity 25%, Candidate Support 65% and two Crew choices. Mediation reserves 25 PP, leaving 5 available, so redraw is unavailable. With no other effects, turn 9 opens at 15 PP, Unity 45%, Candidate Support 55% and three Crew choices. Team meeting would raise Unity to 40%, restore the third slot, preserve Candidate Support and leave 40 PP, at the cost of today's crew benefits. The quality of that crew determines which choice is attractive.

@@ -328,7 +328,7 @@ function Bulletin({effects,resumed,party,turn,polls,reports,trips,archived,close
  {player.backfire?'Backfire':'Visit successful'} · {mods(player.risk+'% risk')} · {minus(pts(player.effect))} {roles[party].party} primary in {player.seat}</div>
  {step>=6&&<Summary last={turn===DAYS} report={effects[turn-1]} animate={!!factor}/>}
  {step>=6&&player.hearing&&<p>{player.hearing}</p>}
- {step>=6&&player.decision&&<p><b>{player.decision} · {player.price??player.ppCost+' PP'}</b>{player.spread&&' · 1 extra fund · '+player.spread.seat+' '+pts(player.spread.effect)+' primary pts'}</p>}
+ {step>=6&&player.decision&&<p><b>{player.decision} · {player.price??player.ppCost+' PP'}</b>{player.spread&&(player.decision==='Outer-Suburbs Digital Blitz'?' · 1 extra fund':'')+' · '+player.spread.seat+' '+pts(player.spread.effect)+' primary pts'}{player.boost&&' · '+player.boost.state+' '+pts(player.boost.points)+' pts statewide'}</p>}
  <SwingMap extra={player.spread?.seat} before={before} after={after} flips={flips} party={party} focus={player.seat} revealed={step>=7}/>
  {step>=6&&opponent.hearing&&<p>Rival · {opponent.hearing}</p>}
  {step>=6&&opponent.decision&&<p>Rival · {opponent.decision} · {opponent.price??opponent.ppCost+' PP'}{opponent.spread&&' · '+opponent.spread.seat+' '+pts(opponent.spread.effect)+' pts'}</p>}

@@ -1,7 +1,7 @@
 import {daily,DAYS,lateFrom} from './days.ts'
 import {voteDay,voteScale} from './voting.ts'
 import type {Sites} from './places.ts'
-import {localHand,localChoices,type Action} from './localDecisions.ts'
+import {localHand,localChoices,type Action,type PlanFlags} from './localDecisions.ts'
 import {commitDecision,treasury,openTurn,spendRedraw} from './politicalPower.ts'
 import {hearing,previewEffects,type EffectReport} from './campaignEffects.ts'
 import {attributes,depleted,handSlots} from './attributes.ts'
@@ -16,12 +16,13 @@ import {calendar,leaders,type Leader} from './calendar.ts'
 type Order={swap?:true,convert?:boolean,target?:string,decision?:Action,pledge?:boolean,keep?:Keep,ids:string[],redraw:boolean,reply?:Decision}
 export type CardSave={target?:string,queued?:Action,experiment?:true,version:3,review?:'turn'|'press',nominee?:Nominee,leader?:Leader,revision?:1,seed:number,orders:Order[],redraw:boolean}
 export function begin(seed:number,leader?:Leader,nominee?:Nominee):CardSave{return {version:3,nominee,leader,revision:1,seed,orders:[],redraw:false}}
-export function assess(g:Run&{tracks?:ReturnType<typeof attributes>,experiment?:true,rivalPressure?:number,nominee?:Nominee,revision?:1,leader?:Leader},cards:Pick3,previous:Card[],action?:Action,convert=false){
+export function assess(g:Run&{postal?:boolean,tracks?:ReturnType<typeof attributes>,experiment?:true,rivalPressure?:number,nominee?:Nominee,revision?:1,leader?:Leader},cards:Pick3,previous:Card[],action?:Action,convert=false){
  const [v,d,c]=cards
  const {issue,target}=briefing(g)
- const matched=(issue===0?'local':'media')===d.tag
+ const matched=(issue===0?'local':'media')===d.tag||(action==='release'&&d.tag!=='rest')
  const repeat=d.id===previous[1]?.id
- const covered=v.name===target&&d.tag!=='rest'
+ const covered=(v.name===target&&d.tag!=='rest')||action==='shadow'
+ const knock=action==='doorknock'&&!g.orders.some(o=>o.venue===v.name)?8:0
  const pair=combo(cards)
  if(convert){
   if(!g.experiment||pair.name!=='Packed hall')throw Error('Unavailable combo conversion')
@@ -31,20 +32,20 @@ export function assess(g:Run&{tracks?:ReturnType<typeof attributes>,experiment?:
  const trait=leaderEffect(g.leader,cards,repeat)
  const local=localEffect(g.nominee,cards,repeat,!!g.experiment&&!!g.tracks&&g.tracks.support<=30)
  const scrutiny=g.experiment&&g.tracks&&g.tracks.support<=30&&d.tag==='media'&&c.tag!=='media'?8:0
- const odds=risk?Math.min(95,100-risk-scrutiny+local.odds+trait.odds+(c.tag==='media'?15:0)):100
+ const odds=risk?Math.min(95,100-risk-scrutiny+local.odds+trait.odds+(c.tag==='media'?15:0)+(action==='standby'?15:0)):100
  const opponent=g.leader?tactic(g):null
  const adjustment=opponent?impact(opponent.index,cards):0
  const reaction=opponent?opponent.name+' '+(adjustment>=0?'+':'')+adjustment+' reach':''
- const power=local.reach+adjustment+trait.reach+v.reach+d.reach+c.reach+pair.boost+(matched?9:0)-(repeat?9:0)
+ const power=local.reach+adjustment+trait.reach+v.reach+d.reach+c.reach+pair.boost+(matched?9:0)-(repeat?9:0)+knock
  const riskCost=g.revision?46:31
  const rivalPressure=g.leader?g.rivalPressure??0:0
  const mobilised=g.experiment&&c.id==='blitz'&&!c.meeting
  const nextPressure=g.leader&&!covered?(mobilised?rivalPressure:Math.min(12,rivalPressure+4)):0
  const pressure=rivalPressure+(covered?32:40)+(g.revision?2:0)+(g.nominee?1:0)
- const turn=g.orders.length+1,scale=g.leader?voteScale(turn,v.poll):turn>8?.6:1
+ const turn=g.orders.length+1,scale=g.leader?Math.min(1,voteScale(turn,v.poll)+(g.postal?.1:0)):turn>8?.6:1
  const early=scale<1
  const swing=(success:boolean)=>Math.round((power-pressure-(success?0:riskCost))*scale*(g.leader?.6:1))
- return {convert,scrutiny,tacticName:opponent?.name,adjustment,power,pressure,rivalPressure,nextPressure,riskCost,early,scale,local,reaction,trait,pair,odds,covered,matched,repeat,cost:cost(cards)-trait.discount,next:nextStamina(cards),swing}
+ return {knock,shadow:action==='shadow',release:action==='release',convert,scrutiny,tacticName:opponent?.name,adjustment,power,pressure,rivalPressure,nextPressure,riskCost,early,scale,local,reaction,trait,pair,odds,covered,matched,repeat,cost:Math.max(0,cost(cards)-trait.discount-(action==='extra'?1:0)),next:nextStamina(cards),swing}
 }
 export type TurnResult={
  effects?:EffectReport,
@@ -59,7 +60,7 @@ export function play(save:CardSave,sites:Sites){
  const dates=calendar(save)
  if((save.revision!==undefined&&save.revision!==1)||save.version!==3||!Number.isInteger(seed)||seed<0||seed>4294967295||!Array.isArray(orders)||orders.length>dates.length||typeof save.redraw!=='boolean')throw Error('Invalid save')
  const pp=save.experiment?treasury('candidate',seed):undefined
- const g={...initial(seed),tracks:attributes('local'),experiment:save.experiment,sites:save.leader?sites:undefined,rivalPressure:0,diaryTags:[] as string[],nominee:save.nominee,leader:save.leader,revision:save.revision},journal:string[]=[]
+ const g={...initial(seed),tracks:attributes('local'),experiment:save.experiment,postal:false,sites:save.leader?sites:undefined,rivalPressure:0,diaryTags:[] as string[],nominee:save.nominee,leader:save.leader,revision:save.revision},journal:string[]=[]
  if(pp)g.power=pp.balance
  let due=0
  let promise='',pending:ReturnType<typeof afterTurn>['pending']
@@ -103,10 +104,11 @@ export function play(save:CardSave,sites:Sites){
    if(!pp)throw Error('Decision unavailable')
    const targets=order.decision==='organisers'?organiserSites(g,cards,carry[0]?.card.name):[]
    if(order.decision==='organisers'&&(!order.target||!targets.includes(order.target)))throw Error('Invalid visit target')
-   const choice=offers.find(o=>o.id===order.decision)??localChoices(pp,g.tracks,i+1,g.rivalPressure,d,v.name===briefing(g).target,targets.length>0).find(x=>x.id===order.decision)
+   const choice=offers.find(o=>o.id===order.decision)??localChoices(pp,g.tracks,i+1,g.rivalPressure,d,v.name===briefing(g).target,targets.length>0,planFlags(g,cards,previous,'')).find(x=>x.id===order.decision)
    if(!choice||choice.reason)throw Error('Invalid decision')
    commitDecision(pp,{office:'candidate',id:choice.id,cost:choice.cost,turn:i+1})
    g.power=pp.balance
+   if(choice.id==='postal')g.postal=true
    journal.push(dates[i]+' · '+choice.name+' · '+('price' in choice?choice.price:choice.cost+' PP')+(order.target?' · '+order.target+' tomorrow':''))
   }
   if(d.swap)journal.push(dates[i]+' · Pinned Diary card swapped for a Listening session')
@@ -200,4 +202,12 @@ export function organiserSites(g:Run&{leader?:Leader,sites?:Sites},cards:Pick3,h
  const tomorrow=g.orders.length+2,vote=g.leader?voteDay(g.seed,tomorrow,g.sites):undefined
  const open=vote?.names&&vote.polls-Number(vote.rivalPoll)-Number(!!held&&vote.names.includes(held))>0?vote.names:g.sites
  return [...new Set(open.filter(site=>!blocked.has(site)))].sort()
+}
+
+// What today's plan allows, for the everyday decisions.
+export function planFlags(g:Parameters<typeof assess>[0],cards:Pick3|null,previous:Card[],seat:string):PlanFlags{
+ const early=voteScale(g.orders.length+1)<1
+ if(!cards)return {planned:false,fresh:false,onBrief:false,covered:false,risky:false,early,seat}
+ const a=assess(g,cards,previous)
+ return {planned:true,fresh:!g.orders.some(o=>o.venue===cards[0].name),onBrief:a.matched,covered:a.covered,risky:a.odds<100,early,seat}
 }

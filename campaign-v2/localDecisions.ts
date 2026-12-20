@@ -10,7 +10,19 @@ const catalogue=[
  {id:'organisers',name:'Borrow organisers',cost:20,gap:3,max:3,detail:'Guarantee '+(daily?'a place you choose':'an unvisited booth')+' in tomorrow’s Venue row. Lose 10 Unity.'},
  {id:'radio',name:'Call local radio',cost:15,gap:3,max:3,detail:'Clear 4 points of next rival pressure on success. Add 8 risk points. Pay even on a backfire.'}
 ] as const
-export type Action=ResponseId|typeof catalogue[number]['id']|'host'|'relief'
+// Everyday ways to spend power. Listed only when the caller passes today's plan.
+const everyday=[
+ {id:'extra',name:'Extra volunteers',cost:20,gap:1,max:4,detail:'+1 Stamina today.'},
+ {id:'doorknock',name:'Doorknock blitz',cost:20,gap:2,max:6,detail:'+8 reach at today’s stop if you have not been there before.'},
+ {id:'release',name:'Press release',cost:15,gap:2,max:6,detail:'Today’s Diary card counts as on the brief · +9 reach.'},
+ {id:'shadow',name:'Shadow the rival',cost:30,gap:3,max:3,detail:'Volunteers follow the rival · it costs 8 less reach today and built-up pressure clears.'},
+ {id:'standby',name:'Crisis comms on standby',cost:15,gap:1,max:8,detail:'+15% odds on today’s risk check.'},
+ {id:'barbecue',name:'Thank-you barbecue',cost:15,gap:3,max:4,detail:'+8 Unity.'},
+ {id:'phonebank',name:'Phone bank',cost:20,gap:3,max:4,detail:'+8 Candidate Support.'},
+ {id:'postal',name:'Postal vote drive',cost:30,gap:1,max:1,detail:'Early votes count 10% more in Corio for the rest of the campaign.'}
+] as const
+export type PlanFlags={planned:boolean,fresh:boolean,onBrief:boolean,covered:boolean,risky:boolean,early:boolean,seat:string}
+export type Action=ResponseId|typeof catalogue[number]['id']|typeof everyday[number]['id']|'host'|'relief'
 export function localOffers(hand:Hand,tracks:Attributes,turn:number,seed:number,previous:Card[],slots:number[]){
  return (['host','relief'] as const).flatMap(id=>{
   const row=id==='host'?1:2
@@ -29,8 +41,8 @@ export function localHand(raw:Hand,tracks:Attributes,turn:number,seed:number,pre
  const hand=offer&&!offer.reason?replaceSelected(raw,offer.row,slots[offer.row],offer.card):assignCrew(raw,action)
  return {offers,hand}
 }
-export function localChoices(book:Treasury,tracks:Attributes,turn:number,pressure:number,diary?:Card,covered=false,hasTargets=false){
- return [...dilemmas(book,tracks,turn),...catalogue.map(option=>{
+export function localChoices(book:Treasury,tracks:Attributes,turn:number,pressure:number,diary?:Card,covered=false,hasTargets=false,plan?:PlanFlags){
+ return [...dilemmas(book,tracks,turn),...[...catalogue,...(plan?everyday:[])].map(option=>{
   const uses=book.entries.filter(e=>e.decision===option.id)
   const ready=(uses.at(-1)?.turn??-20)+option.gap
   let reason=''
@@ -43,13 +55,23 @@ export function localChoices(book:Treasury,tracks:Attributes,turn:number,pressur
   else if(option.id==='radio'&&!pressure)reason='No rival pressure'
   else if(option.id==='radio'&&covered)reason='This stop already clears pressure'
   else if(option.id==='radio'&&diary?.tag!=='media')reason='Choose a media Diary card'
+  else if(plan&&(option.id==='extra'||option.id==='doorknock'||option.id==='release'||option.id==='shadow'||option.id==='standby')&&!plan.planned)reason='Complete a plan first'
+  else if(option.id==='doorknock'&&!plan?.fresh)reason='Choose a stop you have not visited'
+  else if(option.id==='release'&&plan?.onBrief)reason='Your Diary card is already on the brief'
+  else if(option.id==='release'&&diary?.tag==='rest')reason='Choose an active Diary card'
+  else if(option.id==='shadow'&&plan?.covered)reason='You already contest the rival today'
+  else if(option.id==='standby'&&!plan?.risky)reason='No risk check today'
+  else if(option.id==='barbecue'&&(tracks.unity<=40||tracks.unity>=75))reason='Needs Unity between 41% and 74%'
+  else if(option.id==='phonebank'&&(tracks.support<=40||tracks.support>=75))reason='Needs Support between 41% and 74%'
+  else if(option.id==='postal'&&plan?.early)reason='Early voting has started'
   else if(uses.length>=option.max)reason='All uses spent'
   else if(ready>turn)reason='Available '+when(ready)
   else if(book.balance<option.cost)reason='Needs '+(option.cost-book.balance)+' more PP'
-  return {...option,reason,left:option.max-uses.length}
+  const detail=option.id==='postal'&&plan?option.detail.replace('Corio',plan.seat):option.detail
+  return {...option,detail,reason,left:option.max-uses.length}
  })]
 }
-export function assignCrew(hand:Hand,action?:Action|'summit'|'digital'|'cover'|'hearing'):Hand{
+export function assignCrew(hand:Hand,action?:string):Hand{
  if(action!=='meeting')return hand
  return [hand[0],hand[1],hand[2].map(c=>({...c,meeting:true,reach:0,tag:'rest',next:Math.min(c.next,0),text:'In team meeting · no field benefits'}))]
 }

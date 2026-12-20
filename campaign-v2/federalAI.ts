@@ -38,4 +38,4 @@ export function plan(seed:number,turn:number,party:Party,desk:Desk,races:Race[],
   mode,cost,risk,backfire,effect,pitch,
   next:{funds:funds-cost,recent:[target.name,...desk.recent.slice(0,2)]}}
 }
-export type Move=ReturnType<typeof plan>&{traits?:string[],hearing?:string,decision?:string,price?:string,ppCost?:number,spread?:{seat:string,effect:number}}
+export type Move=ReturnType<typeof plan>&{traits?:string[],hearing?:string,decision?:string,price?:string,ppCost?:number,spread?:{seat:string,effect:number},boost?:{state:string,points:number}}

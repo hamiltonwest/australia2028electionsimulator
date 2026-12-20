@@ -200,6 +200,7 @@ Plan, wireframe and results are in [design brief sections 2B and 2C](DESIGN-BRIE
 | News ticker | Moving headlines under the top bar, a tap for the full briefing, and gold alerts | Live |
 | Decisions and tags | New Decisions panel, an icon button with animated counts, and tags on what needs you | Live |
 | Dispatch card table | Dispatch redesigned as a card table: fanned cards, a Won/Lost bar with a Net block, plain sentence, legend and tip, result in the footer | Live |
+| Everyday decisions | 8 local and 6 leader decisions so power has somewhere to go most days (see DECISIONS.md). Seat pickers for ad buy and cabinet tour. | Live, balance to check |
 | Between-turn newspaper | Local events are a front page with three stories, full effects and distinct buttons. Results are the late edition. | In beta |
 
 Fixed along the way: End turn ignoring quick taps at Instant speed, map moves lost during a zoom, and a Coalition portrait with three people in it. The standard game's layout is unchanged.

@@ -626,6 +626,13 @@ Boards are on the [visual directions canvas](https://claude.ai/artifact/D7Y4iJHd
 - The next day's hand stays out of sight until the dispatch closes, then deals in.
 - Played cards keep their colour while the dispatch scores them.
 
+### Everyday decisions
+
+- Same tiles as the other decisions, each with its own emblem (stamina, reach, paper, pressure, risk, Unity, Support, votes, funds, travel, pitch, clock).
+- A decision that needs a seat carries its own picker in the tile (Marginal seat, Second seat), listing only valid seats.
+- Extra volunteers shows on the stamina bar as one more point, not as a cheaper plan.
+- In the dispatch bar, Doorknock blitz is its own Won piece, Press release labels the brief piece, and Shadow the rival relabels the rival piece.
+
 ### The dispatch: card table
 
 Chosen from three drafts (front page, map debrief, card table). Built in `Resolution.tsx` (beta branch), `ledger.ts` and `dispatchTable.css`.

@@ -59,6 +59,7 @@ export function resolveFederal(seed:number,turn:number,swing:ReturnType<typeof n
     const extra=(m.party==='ALP'?1:-1)*m.spread.effect/100
     swing.seats[m.spread.seat]=(swing.seats[m.spread.seat]??0)+extra
    }
+   if(m.boost)swing.states[m.boost.state]=(swing.states[m.boost.state]??0)+(m.party==='ALP'?1:-1)*m.boost.points/100
    const delta=m.party==='ALP'?m.effect:-m.effect
    swing.seats[m.seat]=(swing.seats[m.seat]??0)+delta/100
   }

@@ -27,7 +27,7 @@ export function resolveEffects(before:Attributes,changes:Change[]){
 export type EffectReport=ReturnType<typeof resolveEffects>
 
 // Preview both branches without reading the risk roll. Only the played trio triggers.
-export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hearingEffect?:ReturnType<typeof hearing>,action?:Action|'summit'|'digital'|'cover'|'hearing',repeat=false,convert=false){
+export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hearingEffect?:ReturnType<typeof hearing>,action?:string,repeat=false,convert=false){
  const [venue,diary,crew]=cards
  function branch(success:boolean){
   const changes:Change[]=[]
@@ -46,6 +46,8 @@ export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hea
   if(action==='summit')changes.push({source:'summit',name:'Backbench Peace Summit',unity:20,support:-10})
   if(action==='organisers')changes.push({source:'organisers',name:'Borrow organisers',unity:-10,support:0})
   if(action==='mediation')changes.push({source:'mediation',name:'Branch mediation',unity:20,support:-10})
+  if(action==='barbecue')changes.push({source:'barbecue',name:'Thank-you barbecue',unity:8,support:0})
+  if(action==='phonebank')changes.push({source:'phonebank',name:'Phone bank',unity:0,support:8})
   if(crew.meeting)changes.push({source:'meeting',name:'Team meeting',unity:15,support:0})
   else if(crew.id==='blitz')add(crew,-10,0)
   if(!crew.meeting&&crew.id==='mentors'&&previous[2]?.id!=='mentors'&&
