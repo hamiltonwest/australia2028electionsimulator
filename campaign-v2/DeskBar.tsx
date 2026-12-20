@@ -10,6 +10,7 @@ import {finishes,FullCard,rows,warmArt,type Tier} from './PlayCard'
 import {animationPace,speeds,speedKey,speedPref,type Speed} from './motion'
 import {playCue,saveSoundPref,soundPref} from './sound'
 import {Ticker} from './Ticker'
+import questions from './questions.json'
 import {ModIcon,withIcons,type Modifier} from './Mod'
 import './desk.css'
 
@@ -140,6 +141,8 @@ export function Gallery({dialog,national=false}:{dialog:React.RefObject<HTMLDial
     {face(c,k)}<figcaption>{cardArt[c.id].credit}</figcaption></figure>)}</div></section>)}
    <h3>Finishes</h3><p>Every card in this beta is Common. Silver, gold and holo arrive with the rarity stage.</p>
    <div className="creditGrid">{samples.map(tier=><figure key={tier}>{face(printed[1][0],1,tier)}<figcaption>{finishes[tier]}</figcaption></figure>)}</div>
+   <h3>Newspaper photos</h3><p>The newspapers, ads and events are fictional. These photos are shown in black and white.</p>
+   <ul className="newsCredits">{Object.values(questions).map(q=><li key={q.title}><b>{q.title}</b> {q.photo.credit.replace(/^Photo: /,'')}</li>)}</ul>
    <p>Photos are cropped. Licence terms are at creativecommons.org/licenses.</p>
   </div></dialog>
 }

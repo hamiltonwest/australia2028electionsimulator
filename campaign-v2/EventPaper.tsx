@@ -48,8 +48,7 @@ const Kind=({k}:{k:number})=><p className="paperKind" data-kind={k}><Line d={kin
 const Box=({effects}:{effects:Effect[]})=><ul className="paperBox">{effects.map(e=><li key={e.when}><ModIcon of={e.of}/><span>{e.when}</span><strong className={e.good?'gain':'cost'}>{e.amount}</strong></li>)}</ul>
 function Photo({photo,children}:{photo:Event['photo'],children?:ReactNode}){
  const [missing,failed]=useState(false)
- return <figure className="paperPhoto"><div>{!missing&&<img src={'../'+photo.src} alt={photo.alt} style={{objectPosition:photo.pos}} onError={()=>failed(true)}/>}{children}</div>
-  <figcaption>{photo.credit.replace(/^Photo: /,'').replaceAll(' · ',', ')}. Fictional event and ads.</figcaption></figure>
+ return <figure className="paperPhoto"><div>{!missing&&<img src={'../'+photo.src} alt={photo.alt} style={{objectPosition:photo.pos}} onError={()=>failed(true)}/>}{children}</div></figure>
 }
 function Ad({n}:{n:number}){const [name,line,icon]=ads[n%ads.length];return <aside className="paperAd"><Line d={icon}/><div><b>{name}</b><span>{line}</span></div></aside>}
 function Masthead({seat,date,edition,n}:{seat:string,date:string,edition:string,n:number}){

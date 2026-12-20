@@ -372,7 +372,7 @@ Card types use line icons instead: a map pin for Venue, a calendar for Diary and
 | Answers | Three ruled columns on desktop, three stories down the page on a phone. Each has its kind, headline, story, condition, effects and its own coloured button. |
 | Late edition | The result's headline and story, a stamp such as “It worked”, the exact change, and what to do next for a promise |
 | Movement | The morning paper spins in and settles. The late edition drops on top and is stamped. Instant speed and reduced motion show it still. |
-| Copy | Four original lines for each of the six events. The paper, ads and events are fictional and the page says so. No real masthead was copied. |
+| Copy | Four original lines for each of the six events. The paper, ads and events are fictional. Photo credits and that note are under Menu → Cards and photo credits, because the photo licences need a visible credit. No real masthead was copied. |
 
 **No hidden effects.** The old answers left numbers out. Every answer now prints its full effect.
 
