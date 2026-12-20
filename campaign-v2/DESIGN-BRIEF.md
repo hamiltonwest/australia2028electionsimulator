@@ -5,13 +5,15 @@
 
 ### Start here if taking over development
 
-> Continue in campaign-v2. Check main and codex/campaign-v2 against the checkpoint before editing. B1 and C2b are complete. The beta opens at 3/2/2 on the new desk with the top bar and trading cards (sections 2B and 2C). Next is B2 on the starting map. C3 finite decks follow. Test against the C2b results before changing deck strength. Phase E remains the next national story milestone. Push small verified checkpoints when authorised.
+> Continue in campaign-v2. Check main and codex/campaign-v2 against the checkpoint before editing. B1 and C2b are complete. The beta opens at 3/2/2 on the new desk with the top bar, collector cards and modifier icons (sections 2B to 2D). Next for the interface is the chosen event design (section 2E). Next is B2 on the starting map. C3 finite decks follow. Test against the C2b results before changing deck strength. Phase E remains the next national story milestone. Push small verified checkpoints when authorised.
 
 This is the consolidated brief. The roadmap tracks delivery. Earlier card and interface studies include proposals and historical observations. For implemented behaviour, check the code and tests at the revision you are working on. The balance targets and event flow below are proposals unless explicitly described as shipped.
 
 **Card overhaul** · Section 2A covers face layout, map scope, stamina, pins, deck rules, stronger rarity tiers, feedback and acceptance tests.
 **Top bar** · Section 2B covers the bar for identity, score, resources and alerts. In beta.
 **Look and motion** · Section 2C records the chosen trading card look, how it moves and what is still open.
+**House style** · Section 2D is the rulebook for colour, type, cards, wording, icons, buttons and movement. Read it before adding any screen.
+**Between-turn events** · Section 2E holds three options and the standard effect wording. Awaiting a choice.
 
 ## 1. What the player should experience
 
@@ -204,7 +206,7 @@ At 320 px keep the portrait, score, three resources and Decisions. Phones show t
 
 ## 2C. Look and motion | Trading cards
 
-**Direction D was chosen and is in beta.** Each campaign card has a photo, one cost, one reach figure and one short note. The frame, type and foil come from the politician cards.
+**Direction D was chosen and is in beta.** Card faces follow the Collector card option, chosen over Scorecard and Full art. The frame, type and foil come from the politician cards.
 
 | Part | What was built |
 | --- | --- |
@@ -213,6 +215,7 @@ At 320 px keep the portrait, score, three resources and Decisions. Phones show t
 | Standard rules text | `cardRules.ts` builds every rule from one list of triggers, then a signed number and its unit. Gains come first, then costs, then the best partner. Tests check pair bonuses, tomorrow's stamina and local risk against the game's own scoring. |
 | Modifier icons | `Mod.tsx` holds 13 original icons, one per modifier. The same icon sits beside its number on cards, the top bar, panels, Decisions, Compare, the plan bar and dispatches. A key is under Menu → Icons. The idea follows the HoI4 Modifier Icons mod. No artwork was copied. |
 | Photos | All 39 come from the project's own library and are public domain or Creative Commons. None is used to show a politician. |
+| Card photos on phones | 118 px wide in the hand and 4:3 in the dispatch, after the first version cropped them too tightly. |
 | Card types | Each type has an icon and its own pastel: sage for Venue, apricot for Diary, lavender for Crew. None is close to party red or blue. The icon sits on the black type line and replaces the written type on small cards. |
 | Rarity | All live cards are Common. The card component already has plain, silver, gold and holo frames for C4. The gallery shows a sample of each. |
 | Playing a turn | Chosen cards lift out of the hand, fly into the dispatch and turn into the report. New cards deal in after it closes. |
@@ -240,7 +243,145 @@ Boards for each look are on the [visual directions canvas](https://claude.ai/art
 
 **Borrowed from E.** The plan bar opens a list that adds up every source of reach before the turn is played.
 
-**Rules for every direction.** Red and blue mean parties and appear only on the map, portrait border and party names. Icons and labels replace the green, red and blue row colours. Every state has a word as well as a colour. Rarity uses a shape, a word, a border and a larger crowd in the picture, and stays quieter than selection. Text contrast is at least 4.5 to 1. No textures sit behind numbers.
+## 2D. House style
+
+These rules are in force across the beta. A new screen should need no new colour, font or button style. If a rule has to bend, change it here first.
+
+### Principles
+
+1. **One look for one thing.** The same card, number, icon or button looks the same wherever it appears.
+2. **Number, then meaning.** Every figure has a sign where it is a change, a unit, and an icon.
+3. **Never colour alone.** Every state also has a word, a shape or a sign.
+4. **No hidden effects.** If a choice changes a number, show the number before the player commits. Show the odds when luck is involved.
+5. **Fixed places.** Controls and facts stay put between turns and between roles.
+6. **One main action.** Each screen has one gold or filled button for moving forward.
+
+### Colour
+
+Values live at the top of `desk.css`.
+
+| Name | Value | Use |
+| --- | --- | --- |
+| Page, stock, panel | `#e9e1cd` `#fbf6e9` `#f7f1e4` | Table, card and panel backgrounds |
+| Ink, dark | `#1a1814` `#1d1914` | Text, and the dark bars at the top and bottom |
+| Quiet text | `#5a5243` on light, `#d0c4ab` on dark | Labels and secondary lines |
+| Gold, gilt | `#f3d58a` `#c99a3a` | Main action, stamina, selected text on dark, and the rule under dark headers |
+| Line | `#b9a983` | Borders |
+| Venue | `#e3ebd3`, deep `#d5dfc1` | Sage. Venue cards only |
+| Diary | `#fae5c9`, deep `#f1d6b1` | Apricot. Diary cards only |
+| Crew | `#e7dff0`, deep `#d8cde5` | Lavender. Crew cards only |
+| Gain, cost | `#23602f` `#963f0c` | Signed numbers in rules text |
+
+- **Red and blue belong to the parties.** They appear only on the map, portrait borders, party names, and vote and seat charts.
+- Body text, notes and signed numbers measure at least 5.4 to 1 on every card colour. Keep new text above 4.5 to 1 and icons above 3 to 1.
+- No texture, gradient or photo sits behind a number.
+
+### Type
+
+- **Fraunces** for names and headlines: cards, people, panel titles, plan names, results.
+- **Source Sans 3** for everything else. Figures are lining and tabular so columns line up and counting numbers do not jitter.
+- Sentence case. No all-capital labels and no letter-spacing.
+- Nothing below 12 px, apart from the map attribution at 11 px and the bar labels at 11.5 px on 320 px phones. Body text is 14 to 16 px.
+
+### Cards
+
+Every campaign card uses this order at every size.
+
+1. Gold coin with the stamina cost, then the name.
+2. Photo.
+3. Black line with the type icon, the tag and the reach.
+4. Rules.
+5. On the full card only: one flavour sentence, then rarity and card number.
+
+- The full card keeps one shape, close to 5:7. Show it wherever a player reads, compares or collects a card.
+- Frames carry rarity: plain, silver, gold, holo. A rival stop has a dark frame. Selection is always a dark outline, so it stays louder than rarity.
+- Selected means a dark outline, dark text panel and “✓ Playing”. Pinned means a gold strip and a filled pin. Carried means a gold strip with “Kept · use today”.
+- An empty slot is a dashed box that says why it is empty and what would fill it.
+- Every photo has a credit in the gallery, is public domain or Creative Commons, and is never used to show a politician.
+
+### Rules text
+
+`cardRules.ts` is the only place that writes card rules.
+
+- **Form:** trigger, signed number, unit. “If it works +10 Support”. “Tomorrow −2 stamina”.
+- **Order:** gains, costs, best partner.
+- **Triggers:** use the existing list, such as If it works, If it fails, Always, Risk, Funds, Travel, Tomorrow, Keeps a hearing, Pairs with. Add a new one only when no existing trigger fits.
+- **Units:** stamina, reach, Unity, Support, Confidence, Power, funds, points of risk, pitch. Say Support in local campaigns and Confidence in national ones.
+- **Signs:** a true minus (−), never a hyphen. Always show the plus.
+- **Small cards** shorten to icon, number and condition, and never break inside an effect. “No extra effects” replaces filler.
+- **Flavour** is one sentence of 42 characters or fewer and never contains a rule.
+
+### Modifier icons
+
+`Mod.tsx` is the only source. Wrap text in `withIcons()` and the right icon appears before each modifier. The word or its condition stays beside it.
+
+| Icon | Modifier | Icon | Modifier |
+| --- | --- | --- | --- |
+| Lightning bolt | Stamina | Warning triangle | Risk |
+| Megaphone | Reach | Microphone | Pitch |
+| Three linked circles | Unity | Flame | Rival pressure |
+| Heart | Support | Plane | Travel |
+| Shield with tick | Confidence | Ballot box | Vote points |
+| Parliament | Power | Star | Pair or combo |
+| Coin | Funds | | |
+
+Card types use line icons instead: a map pin for Venue, a calendar for Diary and people for Crew. Each modifier has one colour for light backgrounds and one for dark.
+
+### Buttons and controls
+
+| Kind | Look | Example |
+| --- | --- | --- |
+| Main action | Gold fill, dark text, 46 px or taller | End turn, Play this card, New campaign |
+| Main action on a light dialog | Dark fill, gold text | Next turn |
+| Secondary | Outline or pale fill | Compare, Undo, Close |
+| Toggle | Switch with its effect written beneath | Promise a hearing |
+| Unavailable | Faded, with the reason in words nearby | Needs Unity at 33% or below |
+
+- Buttons say what happens, starting with a verb.
+- Touch areas are at least 44 px on phones. A smaller visible control gets a larger invisible area.
+- Every panel closes with its own button, Escape or a tap outside.
+
+### Layout
+
+- **Desktop:** bar, Today line, then map beside hand, then plan bar. The board fits one screen without scrolling.
+- **Phone:** two-row bar, Today line, row tabs, map strip, one row of cards, and the plan bar fixed at the bottom.
+- Corners are 6 to 11 px on controls and 14 to 17 px on cards and dialogs. Dialogs have a dark header.
+- Check 320, 375, 1024, 1280, 1440 and 1920 px. No sideways scroll, cut text or overlap at any of them.
+
+### Movement
+
+- Only position, scale, rotation and opacity move. Springs come from `deskMotion.ts`.
+- A move shows where something came from or went. A card rises from its slot and returns to it.
+- Taps respond at once. Nothing makes the player wait, and a running animation never swallows a tap.
+- Every animation obeys Normal, Fast and Instant, and the system reduced-motion setting. No meaning depends on seeing it.
+
+### Keeping it consistent
+
+- Every rule in `desk.css` is limited to `.cdesk`. Compare the standard game before and after a change. It should not move.
+- `cardRules.test.mjs` fails if printed pair bonuses, local risk, tomorrow's stamina or wording drift from the game.
+- `desk-browser.py` fails on cut text, overlaps, sideways scroll, an overflowing full card, or a preview that disagrees with the result.
+
+## 2E. Between-turn events | Options to choose from
+
+**The problem.** Today's answers hide part of their effect. Going on radio can win 0.22 points or lose 0.21, but the screen gives only the odds. “Give the rival tonight's headline” costs 0.07 points and does not say so. The three answers also look identical.
+
+**Agreed for every option.** Each answer shows its kind, its effects with icons and signs, any condition, and a button with its own verb and colour.
+
+| Kind | Meaning | Effects shown | Button |
+| --- | --- | --- | --- |
+| Promise | Pays off only if you follow through | If you keep it +0.09 pts. If you break it −0.28 pts. Needs a Community forum or Listening session next turn. | Make the promise, brown |
+| Gamble | One roll, settled tonight | The real odds for that event, such as 64% goes well +0.22 pts and 36% goes badly −0.21 pts | Go on air, purple |
+| Sure thing | Known result, no roll | +20 Power, less if Power is nearly full. −0.07 pts. | Stay quiet, green |
+
+| Option | Idea | Best at | Watch for |
+| --- | --- | --- | --- |
+| 1. Front page | The event is a newspaper. Each answer is a clipping, and on desktop it previews tomorrow's headline. | Most character | Headlines need room, so phones leave them out |
+| 2. Answer cards | Answers use the collector card layout from the hand | Most consistent with the rest of the game | Less of a change of scene |
+| 3. Live cross | A TV report. Each answer has a bar from losing to winning votes, with bigger dots for likelier results. Select, then confirm. | Clearest comparison of risk | One extra tap. Power does not fit on the vote bar |
+
+Boards for phone and desktop are on the [visual directions canvas](https://claude.ai/artifact/D7Y4iJHdFrGVMwEqsD5fdZ), page “Between-turn events” (private to the owner until shared). Nothing here is built yet.
+
+**Ready when.** All six events and their result screens use the chosen layout. The effects shown match the result for every answer. Rules and balance stay the same. Checks pass at 320 px and with the keyboard.
 
 ## 3. Balance evidence at Phase D
 
