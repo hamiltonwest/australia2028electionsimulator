@@ -132,7 +132,7 @@ export function NightMap({seat,booths,k,rival,phase,nation,names,won,onNation,pa
   <div className="nBug" aria-hidden="true"><span className="nLiveBug">{phase==='settled'?'FINAL':'LIVE'}</span>{phase!=='settled'&&<span className="nBugName">Election ’28</span>}</div>
   <div className={'nZCall'+(showCall?' in':'')} aria-live="polite">{last&&<><div className="nL3Top"><small>{last.kind==='booth'?'Booth declared':last.kind==='postal'?'Postal votes':'Pre-poll centre'}</small><b>{last.kind==='postal'?'Postal votes':last.name}</b></div>
    <div className="nL3Res"><em style={{background:colour('ALP')}}>{names.ALP??'Labor'} <b>{last.v.toFixed(1)}%</b></em><em style={{background:colour(rival)}}>{names[rival]??rival} <b>{(100-last.v).toFixed(1)}%</b></em></div></>}</div>
-  {house&&<div className={'nHouse'+(house.n>=(nation?.length??150)?' final':'')}>
+  {house&&<div className={'nHouse'+(house.n>=(nation?.length??150)?' final'+(house.a>=majority?'':house.c>=majority?' gC':' gH'):'')}>
    <Chamber house={house} gov={finalGov}/>
    <div className="nHText"><small className="nHKicker">House of Representatives</small>
     <div className="nHNums"><span style={{color:'#ff9a9d'}}><b>{house.a}</b>{names.ALP??'Labor'}</span><span><b>{house.o}</b>Others</span><span style={{color:'#9ab9ef'}}><b>{house.c}</b>{names.COA??'Coalition'}</span></div>
