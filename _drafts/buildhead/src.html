@@ -1,0 +1,130 @@
+<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campaign ’28 · Cards step drafts</title>
+<style>
+@font-face{font-family:F;src:url(data:font/woff2;base64,@@FRAUNCES@@) format('woff2');font-weight:100 900}
+@font-face{font-family:S;src:url(data:font/woff2;base64,@@SOURCE@@) format('woff2');font-weight:200 900}
+:root{--gold:#f3d58a;--gilt:#c99a3a;--ink:#1a1814;--on:#d0c4ab;--on2:#a89a7d;--rim:#3a3226}
+*{box-sizing:border-box}body{margin:0;background:#0d0b08;color:var(--on);font-family:S,system-ui,sans-serif}
+button{font:inherit;cursor:pointer;border:0}
+.pick{position:sticky;top:0;z-index:9;background:#15120d;padding:10px 12px;box-shadow:0 2px 0 var(--gilt)}
+.pick h1{margin:0 4px 8px;font:600 13px S;letter-spacing:.14em;text-transform:uppercase;color:var(--on2)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:560px}
+.tabs button{min-height:46px;border-radius:12px;background:#2a241b;color:var(--on);font-weight:700;font-size:14px;line-height:1.1;border:1px solid var(--rim)}
+.tabs button small{display:block;font-size:12px;font-weight:600;color:var(--on2)}
+.tabs button[aria-pressed=true]{background:linear-gradient(#f3d58a,#c99a3a);color:var(--ink)}.tabs button[aria-pressed=true] small{color:#4a3a1a}
+.blurb{max-width:760px;margin:14px 16px;font-size:14px;line-height:1.45}.blurb b{color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start;padding:0 16px 40px}
+.lab{font:700 12px S;letter-spacing:.12em;text-transform:uppercase;color:var(--on2);margin:0 0 8px}
+.phone{width:375px;height:740px;border-radius:30px;outline:7px solid #2b2620;overflow:hidden;position:relative;display:flex;flex-direction:column;background:#15120d}
+.desk{width:880px;height:620px;border-radius:14px;outline:1px solid var(--rim);overflow:hidden;position:relative;display:flex;flex-direction:column;background:#15120d}
+@media (max-width:960px){.deskWrap{width:100%;overflow:hidden}.desk{transform:scale(calc((100vw - 32px)/880));transform-origin:0 0;margin-bottom:calc((100vw - 32px)/880*620px - 620px)}}
+/* shared fake top bar */
+.bar{flex:none;background:#15120d;border-bottom:3px solid var(--gilt);padding:10px 14px;display:flex;align-items:center;gap:10px}
+.bar .em{width:30px;height:34px;background:linear-gradient(#fbe7ad,#8f6a24);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.bar b{font:700 18px F;color:var(--gold)}
+.bar .st{margin-left:auto;display:flex;gap:16px;font:700 12px S;letter-spacing:.1em;text-transform:uppercase;color:var(--on2)}.bar .st i{font-style:normal;color:var(--gold)}
+.stage{position:relative;flex:1;min-height:0;overflow:hidden;background:radial-gradient(85% 75% at 50% 42%,#3a2e20,#1e1912 72%)}
+.card{position:absolute;border-radius:14px;overflow:hidden;box-shadow:0 22px 30px #000a;width:200px;aspect-ratio:602/860}
+.card img{display:block;width:100%;height:100%}
+.go{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:13px;background:linear-gradient(#f7df9b,#e6c060);color:var(--ink);font:800 17px S;box-shadow:0 8px 20px -8px #8a6a1a}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#2a241b;border:1px solid var(--rim);font:700 13px S;color:var(--on)}
+.chip i{font-style:normal;color:var(--gold)}
+.ease{color:#bfe3a8}
+.draft{display:none}.draft.on{display:block}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.draft.on .anim{animation:up .6s cubic-bezier(.2,.9,.25,1) both}.draft.on .anim:nth-child(2){animation-delay:.08s}.draft.on .anim:nth-child(3){animation-delay:.16s}
+/* ---------- A · Ticket ---------- */
+.aHead{flex:none;padding:14px 16px 10px;text-align:center}
+.aEyebrow{display:inline-flex;gap:8px;align-items:center;font:700 12px S;letter-spacing:.16em;text-transform:uppercase;color:var(--gilt)}
+.aEyebrow::before,.aEyebrow::after{content:'';width:26px;height:1px;background:var(--gilt)}
+.aHead h2{margin:6px 0 2px;font:700 28px/1.05 F;color:#fbf3dc}
+.aHead p{margin:0;font-size:15px;color:var(--on)}.aHead p b{color:#fff}
+.aChips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
+.aStage .card{width:214px}.aStage .card.c1{left:calc(50% - 184px);top:14px;rotate:-4deg;z-index:2}.aStage .card.c2{left:calc(50% - 30px);top:24px;rotate:4deg}
+.aTags{position:absolute;left:0;right:0;top:332px;display:flex;justify-content:center;gap:120px;font:700 12px S;letter-spacing:.12em;text-transform:uppercase;color:var(--on2)}
+.aDock{flex:none;padding:10px 14px 14px;background:#15120d;border-top:1px solid var(--rim);display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+.faces{display:flex}.faces span{width:40px;height:40px;border-radius:50%;border:2px solid var(--gold);background:#333 center/cover;margin-right:-10px}
+.desk .aHead h2{font-size:34px}.desk .aHead{padding-top:10px}.desk .aStage .card{width:200px}.desk .aStage .card.c1{left:calc(50% - 220px)}.desk .aStage .card.c2{left:calc(50% - 10px)}
+.desk .aTags{gap:150px;top:308px}
+.desk .aDock{grid-template-columns:auto 1fr 320px}
+/* ---------- B · Dossier ---------- */
+.bPlate{flex:none;margin:12px 12px 0;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#2c241a,#1b1610);border:1px solid #4a3c28;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;box-shadow:inset 0 1px #ffffff14}
+.crest{width:58px;height:58px;border-radius:12px;background:#f3e6c6;display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--gilt)}
+.crest svg{width:46px;height:40px}
+.bPlate small{font:700 12px S;letter-spacing:.14em;text-transform:uppercase;color:var(--gilt)}
+.bPlate h2{margin:1px 0 2px;font:700 26px/1 F;color:#fbf3dc}
+.bPlate p{margin:0;font-size:14px;color:var(--on)}.bPlate p b{color:#fff}
+.bStats{flex:none;display:grid;grid-template-columns:repeat(4,1fr);margin:8px 12px 0;border-radius:12px;overflow:hidden;border:1px solid var(--rim)}
+.bStats div{padding:7px 4px;text-align:center;background:#1e1912;border-right:1px solid var(--rim)}.bStats div:last-child{border:0}
+.bStats b{display:block;font:700 17px F;color:var(--gold)}.bStats span{font-size:12px;color:var(--on2)}
+.bStage .card{top:16px;width:238px}.bStage .card.c1{left:calc(50% - 119px);z-index:2}.bStage .card.c2{left:calc(50% + 140px);opacity:.55;scale:.9}
+.bDots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:8px;align-items:center;font:700 12px S;color:var(--on2)}
+.bDots i{width:8px;height:8px;border-radius:50%;background:#4a4132}.bDots i.on{width:22px;border-radius:4px;background:var(--gold)}
+.bDock{flex:none;padding:10px 14px 14px;background:#15120d;border-top:1px solid var(--rim)}
+.desk .bPlate{margin:16px 24px 0}.desk .bStats{margin:10px 24px 0}.desk .bPlate h2{font-size:34px}
+.desk .bStage .card{width:196px}.desk .bStage .card.c1{left:calc(50% - 210px)}.desk .bStage .card.c2{left:calc(50% + 14px);opacity:1;scale:1}
+.desk .bDots{display:none}.desk .bDock{display:flex;justify-content:flex-end}.desk .bDock .go{width:320px}
+/* ---------- C · Lower third ---------- */
+.cStage .card{width:214px;top:14px}.cStage .card.c1{left:calc(50% - 186px);rotate:-5deg;z-index:2}.cStage .card.c2{left:calc(50% - 30px);top:24px;rotate:5deg}
+.third{position:absolute;left:12px;right:12px;bottom:12px;z-index:5;border-radius:12px;overflow:hidden;box-shadow:0 10px 26px #000c}
+.third .t1{display:flex;align-items:baseline;gap:8px;padding:8px 12px;background:linear-gradient(90deg,#f3d58a,#c99a3a);color:var(--ink)}
+.third .t1 b{font:800 21px/1.05 F}.third .t1 small{margin-left:auto;font:800 12px S;letter-spacing:.12em;text-transform:uppercase}
+.third .t2{padding:7px 12px;background:#15120dee;font-size:14px;color:var(--on)}.third .t2 b{color:#fff}
+.cDock{flex:none;display:grid;grid-template-columns:1fr 60px;gap:10px;align-items:center;padding:10px 14px 14px;background:#15120d;border-top:1px solid var(--rim)}
+.cDock .meta{display:flex;flex-wrap:wrap;gap:6px}
+.round{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#f7df9b,#e6c060);color:var(--ink);font:800 24px S;box-shadow:0 0 0 4px #f3d58a33,0 8px 20px -8px #8a6a1a}
+.desk .cStage .card{width:230px}.desk .cStage .card.c1{left:calc(50% - 230px)}.desk .cStage .card.c2{left:calc(50% - 10px)}
+.desk .third{left:auto;right:24px;bottom:24px;width:360px}
+.desk .cDock{grid-template-columns:1fr auto}.desk .cDock .go{width:300px}
+</style></head><body>
+<div class="pick"><h1>Cards step · three drafts (phone and computer)</h1><div class="tabs">
+<button data-d="A" aria-pressed="true">A<small>Ticket</small></button><button data-d="B" aria-pressed="false">B<small>Dossier</small></button><button data-d="C" aria-pressed="false">C<small>Lower Third</small></button></div></div>
+
+<section class="draft on" id="A"><p class="blurb"><b>A · Ticket.</b> One clear heading: who you are and where. The facts move into small chips instead of a long sentence. The cards sit lower, with “Candidate” and “Leader” tags under them. The dock shows both faces next to the button, so you can see your ticket at a glance.</p>
+<div class="row"><div><p class="lab">Phone</p><div class="phone">
+ <div class="bar"><span class="em"></span><b>Campaign ’28</b><span class="st"><i>2</i>/3 Cards</span></div>
+ <div class="aHead"><div class="aEyebrow anim">Your ticket</div><h2 class="anim">Richard Marles<br>in Corio</h2><p class="anim">with <b>Anthony Albanese</b> as leader</p>
+  <div class="aChips"><span class="chip"><i>21</i> days</span><span class="chip"><i>7</i> areas</span><span class="chip">Office <i>Geelong</i></span><span class="chip ease">Easy</span></div></div>
+ <div class="stage aStage"><div class="card c1"><img src="@@C1@@" alt=""></div><div class="card c2"><img src="@@C2@@" alt=""></div><div class="aTags"><span>Candidate</span><span>Leader</span></div></div>
+ <div class="aDock"><div class="faces"><span style="background-image:url(@@F1@@)"></span><span style="background-image:url(@@F2@@)"></span></div><button class="go">Next: The Race →</button></div>
+</div></div>
+<div class="deskWrap"><p class="lab">Computer (middle column)</p><div class="desk">
+ <div class="bar"><span class="em"></span><b>Campaign ’28</b><span class="st">Seat ✓ · <i>Cards</i> · Race</span></div>
+ <div class="aHead"><div class="aEyebrow">Your ticket</div><h2>Richard Marles in Corio</h2><p>with <b>Anthony Albanese</b> as leader</p>
+  <div class="aChips"><span class="chip"><i>21</i> days</span><span class="chip"><i>7</i> areas</span><span class="chip">Office <i>Geelong</i></span><span class="chip ease">Easy</span></div></div>
+ <div class="stage aStage"><div class="card c1"><img src="@@C1@@" alt=""></div><div class="card c2"><img src="@@C2@@" alt=""></div><div class="aTags"><span>Candidate</span><span>Leader</span></div></div>
+ <div class="aDock"><div class="faces"><span style="background-image:url(@@F1@@)"></span><span style="background-image:url(@@F2@@)"></span></div><span style="font-size:14px">Marles · Corio · Albanese</span><button class="go">Next: The Race →</button></div>
+</div></div></div></section>
+
+<section class="draft" id="B"><p class="blurb"><b>B · Dossier.</b> A compact name plate with the seat’s outline as a crest, and a four-box stat strip underneath. On phones, one card is shown big and flat; swipe for the leader (the dots show which). On computers, both cards sit side by side, flat and the same size.</p>
+<div class="row"><div><p class="lab">Phone</p><div class="phone">
+ <div class="bar"><span class="em"></span><b>Campaign ’28</b><span class="st"><i>2</i>/3 Cards</span></div>
+ <div class="bPlate anim"><div class="crest"><svg viewBox="0 0 46 40"><path d="M6 14l8-8 6 3 7-5 8 4 5 7-3 6 4 6-7 4-5 7-8-3-7 2-3-7-6-3z" fill="#f0b5a9" stroke="#b8474c" stroke-width="1.5"/></svg></div><div><small>Local campaign · Victoria</small><h2>Corio</h2><p><b>Richard Marles</b> · under Albanese</p></div></div>
+ <div class="bStats anim"><div><b>21</b><span>days</span></div><div><b>7</b><span>areas</span></div><div><b>Geelong</b><span>office</span></div><div><b style="color:#bfe3a8">Easy</b><span>difficulty</span></div></div>
+ <div class="stage bStage"><div class="card c1"><img src="@@C1@@" alt=""></div><div class="card c2"><img src="@@C2@@" alt=""></div><div class="bDots"><i class="on"></i><i></i><span>Candidate · swipe for leader</span></div></div>
+ <div class="bDock"><button class="go" style="width:100%">Next: The Race →</button></div>
+</div></div>
+<div class="deskWrap"><p class="lab">Computer (middle column)</p><div class="desk">
+ <div class="bar"><span class="em"></span><b>Campaign ’28</b><span class="st">Seat ✓ · <i>Cards</i> · Race</span></div>
+ <div class="bPlate"><div class="crest"><svg viewBox="0 0 46 40"><path d="M6 14l8-8 6 3 7-5 8 4 5 7-3 6 4 6-7 4-5 7-8-3-7 2-3-7-6-3z" fill="#f0b5a9" stroke="#b8474c" stroke-width="1.5"/></svg></div><div><small>Local campaign · Victoria</small><h2>Corio</h2><p><b>Richard Marles</b> · under Anthony Albanese</p></div></div>
+ <div class="bStats"><div><b>21</b><span>days</span></div><div><b>7</b><span>areas</span></div><div><b>Geelong</b><span>office</span></div><div><b style="color:#bfe3a8">Easy</b><span>difficulty</span></div></div>
+ <div class="stage bStage"><div class="card c1"><img src="@@C1@@" alt=""></div><div class="card c2"><img src="@@C2@@" alt=""></div></div>
+ <div class="bDock"><button class="go">Next: The Race →</button></div>
+</div></div></div></section>
+
+<section class="draft" id="C"><p class="blurb"><b>C · Lower Third.</b> The cards take the whole stage, like a TV shot. The name and seat sit in a gold news-style banner across the bottom of the cards. The dock is the facts as chips beside a big round “go” button.</p>
+<div class="row"><div><p class="lab">Phone</p><div class="phone">
+ <div class="bar"><span class="em"></span><b>Campaign ’28</b><span class="st"><i>2</i>/3 Cards</span></div>
+ <div class="stage cStage"><div class="card c1"><img src="@@C1@@" alt=""></div><div class="card c2"><img src="@@C2@@" alt=""></div>
+  <div class="third anim"><div class="t1"><b>Richard Marles</b><small>Corio · VIC</small></div><div class="t2">Labor candidate · under <b>Anthony Albanese</b></div></div></div>
+ <div class="cDock"><div class="meta"><span class="chip"><i>21</i> days</span><span class="chip"><i>7</i> areas</span><span class="chip"><i>Geelong</i></span><span class="chip ease">Easy</span></div><button class="round" aria-label="Next: the race">→</button></div>
+</div></div>
+<div class="deskWrap"><p class="lab">Computer (middle column)</p><div class="desk">
+ <div class="bar"><span class="em"></span><b>Campaign ’28</b><span class="st">Seat ✓ · <i>Cards</i> · Race</span></div>
+ <div class="stage cStage"><div class="card c1"><img src="@@C1@@" alt=""></div><div class="card c2"><img src="@@C2@@" alt=""></div>
+  <div class="third"><div class="t1"><b>Richard Marles</b><small>Corio · VIC</small></div><div class="t2">Labor candidate · under <b>Anthony Albanese</b></div></div></div>
+ <div class="cDock"><div class="meta"><span class="chip"><i>21</i> days</span><span class="chip"><i>7</i> areas</span><span class="chip">Office <i>Geelong</i></span><span class="chip ease">Easy</span></div><button class="go">Next: The Race →</button></div>
+</div></div></div></section>
+<script>
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('.draft').forEach(s=>s.classList.toggle('on',s.id===b.dataset.d))})
+</script></body></html>
