@@ -1,0 +1,376 @@
+<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Campaign ’28 · Election night drafts</title>
+<style>
+@font-face{font-family:F;src:url(data:font/woff2;base64,@@FRAUNCES@@) format('woff2');font-weight:100 900}
+@font-face{font-family:S;src:url(data:font/woff2;base64,@@SOURCE@@) format('woff2');font-weight:200 900}
+@font-face{font-family:N;src:url(data:font/woff2;base64,@@NEWS@@) format('woff2');font-weight:200 800}
+@font-face{font-family:M;src:url(data:font/woff2;base64,@@MAST@@) format('woff2');font-weight:700}
+:root{--gilt:#c99a3a;--gold:#f3d58a;--ink:#1a1814;--on:#d0c4ab;--paper:#f8f3e5;--cream:#ece4cf;--bar:#15120d;--settle:cubic-bezier(.2,.9,.25,1);
+--alp:#d9686c;--alpd:#b8474c;--lib:#5f7fb5;--libd:#3f5f95;--grn:#58b97f;--on1:#e9935c;--ind:#9aa0a5;--csa:#77736c}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#e6dfcc;font-family:S,system-ui,sans-serif;color:var(--ink);font-size:15px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px}
+.shell{max-width:460px;margin:0 auto;padding:0 0 60px}
+/* draft switcher */
+.pick{position:sticky;top:0;z-index:50;background:#15120d;padding:10px 12px 12px;box-shadow:0 2px 0 var(--gilt)}
+.pick h1{font:600 13px S;letter-spacing:.14em;text-transform:uppercase;color:#a89a7d;margin:2px 4px 8px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:6px}
+.tabs button{border-radius:12px;background:#2a241b;color:var(--on);font-weight:700;font-size:14px;line-height:1.1;padding:6px 4px;border:1px solid #3a3226}
+.tabs button small{display:block;font-weight:600;font-size:12px;color:#a89a7d}
+.tabs button[aria-pressed=true]{background:linear-gradient(#f3d58a,#c99a3a);color:#1a1814;border-color:#f3d58a}
+.tabs button[aria-pressed=true] small{color:#4a3a1a}
+.tabs .again{width:48px;font-size:20px;background:#2a241b;color:var(--gold)}
+.skip{position:fixed;right:14px;bottom:18px;z-index:60;background:#1a1814;color:var(--gold);border:1px solid var(--gilt);border-radius:999px;padding:0 18px;font-weight:700;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.3);transition:opacity .3s}
+.skip[hidden]{display:block;opacity:0;pointer-events:none}
+.draft{display:none;padding:14px 12px 0}.draft.on{display:block}
+.blurb{font-size:13px;color:#5a5244;margin:0 4px 12px;line-height:1.4}
+.blurb b{color:var(--ink)}
+/* shared */
+.card{background:var(--paper);border-radius:18px;border:1px solid #d8ccae;box-shadow:0 8px 22px rgba(60,45,20,.12);overflow:hidden;margin-bottom:14px}
+.k{font:700 12px S;letter-spacing:.12em;text-transform:uppercase;color:#8b7c5c}
+.num{font-variant-numeric:tabular-nums}
+.alp{color:var(--alpd)}.lib{color:var(--libd)}
+@keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+@keyframes slideIn{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}
+@keyframes shine{from{transform:translateX(-120%) skewX(-20deg)}to{transform:translateX(320%) skewX(-20deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(217,104,108,.7)}100%{box-shadow:0 0 0 10px rgba(217,104,108,0)}}
+@keyframes stamp{0%{transform:scale(2.4) rotate(-14deg);opacity:0}70%{transform:scale(.94) rotate(-8deg);opacity:1}100%{transform:scale(1) rotate(-8deg);opacity:1}}
+@keyframes medalIn{0%{transform:scale(2.6);opacity:0}70%{transform:scale(.94);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes fadeUp{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
+.reveal{opacity:0}.reveal.in{animation:fadeUp .7s var(--settle) forwards}
+
+/* ===== results block (shared end screen pieces) ===== */
+.grade{position:relative;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:18px}
+.medal{position:relative;width:104px;height:104px;border-radius:50%;display:grid;place-items:center;
+ background:radial-gradient(circle at 35% 30%,#fff3c8,#f3d58a 35%,#c99a3a 70%,#8a6420);box-shadow:inset 0 0 0 5px rgba(255,255,255,.35),inset 0 0 0 9px #b0832c,0 8px 20px rgba(120,80,10,.35)}
+.medal b{font:800 54px/1 F;color:#3a2a08;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.medal i{position:absolute;inset:-26px;border-radius:50%;background:repeating-conic-gradient(rgba(243,213,138,.55) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,transparent 52px,#000 54px,transparent 78px);mask:radial-gradient(circle,transparent 52px,#000 54px,transparent 78px);animation:spin 18s linear infinite;z-index:-1}
+.grade h3{font:700 22px F;margin:0 0 2px}
+.grade p{margin:0;font-size:14px;color:#5a5244;line-height:1.35}
+.stars{display:flex;gap:4px;margin:6px 0 2px}.stars span{font-size:22px;color:#d8ccae;transition:color .3s,transform .3s}.stars span.on{color:#c99a3a;transform:scale(1.15)}
+.rank{padding:4px 18px 18px}
+.hist{display:flex;align-items:flex-end;gap:3px;height:74px;margin:10px 0 6px;border-bottom:1px solid #d8ccae}
+.hist i{flex:1;background:#d8ccae;border-radius:3px 3px 0 0;transform-origin:bottom;transform:scaleY(0)}
+.hist i.lose{background:#e4c9c0}.hist i.you{background:linear-gradient(#f3d58a,#c99a3a);position:relative}
+.hist.go i{animation:rise .6s var(--settle) forwards}
+.hist i.you::after{content:'You';position:absolute;top:-20px;left:50%;transform:translateX(-50%);font:700 12px S;color:#8a6420}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:#8b7c5c}
+.rank strong{font:700 18px F}
+.rows{padding:0 18px 14px}
+.row{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-top:1px dashed #d8ccae;font-size:14px}
+.row b{font-variant-numeric:tabular-nums}
+.ach{padding:16px 18px 20px}
+.ach h4{font:700 18px F;margin:0 0 2px}
+.ach .k{margin-bottom:12px;display:block}
+.shelf{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.badge{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:12px;line-height:1.2;color:#5a5244}
+.badge .disc{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:26px;position:relative;
+ background:radial-gradient(circle at 35% 30%,#fff3c8,#f3d58a 40%,#c99a3a 80%);box-shadow:inset 0 0 0 3px #b0832c,0 4px 10px rgba(120,80,10,.3);overflow:hidden}
+.badge .disc::after{content:'';position:absolute;top:0;bottom:0;width:30%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:translateX(-120%) skewX(-20deg)}
+.badge.new .disc::after{animation:shine 1.4s .4s ease-out}
+.badge.new b{color:#8a6420}
+.badge.lock .disc{background:#cfc5ae;box-shadow:inset 0 0 0 3px #b8ac90;filter:grayscale(1);opacity:.75;font-size:20px}
+.badge b{font-weight:700;color:var(--ink)}
+.tag{display:inline-block;background:#1a1814;color:var(--gold);font:700 12px S;letter-spacing:.08em;text-transform:uppercase;border-radius:6px;padding:3px 7px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 0 10px}
+.acts button{border-radius:14px;font-weight:700;font-size:15px}
+.acts .go{background:linear-gradient(#f3d58a,#e2bd62);color:#1a1814}
+.acts .alt{background:var(--paper);border:1px solid #cbbd9a}
+
+/* ===== A · Tally Room ===== */
+.tv{background:radial-gradient(120% 80% at 50% 0%,#2b2418,#120f0b 70%);color:#efe6cf;border-radius:20px;overflow:hidden;position:relative;border:1px solid #3a3226;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.tv .lines{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(201,154,58,.06) 46px 47px);pointer-events:none}
+.tvTop{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid rgba(201,154,58,.35);position:relative}
+.live{display:flex;align-items:center;gap:8px;font:700 12px S;letter-spacing:.14em;text-transform:uppercase}
+.live i{width:10px;height:10px;border-radius:50%;background:var(--alp);animation:pulse 1.2s infinite}
+.clock{font:600 22px F;color:var(--gold)}
+.clock small{display:block;font:600 12px S;color:#a89a7d;text-align:right}
+.ring{position:relative;width:58px;height:58px}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 14px S;line-height:1}
+.ring b small{display:block;font:600 12px S;color:#a89a7d;margin-top:2px}
+.tvSeat{padding:14px 14px 4px;position:relative}
+.tvSeat h2{font:700 30px/1 F;margin:2px 0 10px;color:#fff}
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.side{border-radius:14px;padding:10px 12px;position:relative;overflow:hidden;transition:box-shadow .4s}
+.side.a{background:linear-gradient(135deg,#7a2f32,#4a1d20)}.side.c{background:linear-gradient(135deg,#2c3f66,#1b2742);text-align:right}
+.side.lead{box-shadow:0 0 0 2px var(--gold),0 0 22px rgba(243,213,138,.35)}
+.side small{font:700 12px S;letter-spacing:.1em;text-transform:uppercase;opacity:.85}
+.side .big{font:700 38px/1.05 F;font-variant-numeric:tabular-nums;color:#fff}
+.side .who{font-size:13px;opacity:.85}
+.tug{position:relative;height:14px;border-radius:7px;margin:12px 0 4px;background:var(--lib);overflow:hidden}
+.tug i{position:absolute;left:0;top:0;bottom:0;background:var(--alp);transition:width .6s var(--settle)}
+.tug::after{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:#fff;box-shadow:0 0 6px #fff}
+.tugL{display:flex;justify-content:space-between;font-size:12px;color:#a89a7d}
+.prim{padding:8px 14px 6px}
+.pr{display:grid;grid-template-columns:96px 1fr 54px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.pr .bar{height:10px;background:rgba(255,255,255,.08);border-radius:5px;overflow:hidden}
+.pr .bar i{display:block;height:100%;border-radius:5px;transition:width .6s var(--settle)}
+.pr b{text-align:right;font-variant-numeric:tabular-nums}
+.feed{padding:4px 14px 14px;min-height:178px}
+.feed .k{color:#a89a7d}
+.rep{display:grid;grid-template-columns:62px 1fr auto;gap:8px;align-items:center;padding:7px 10px;margin-top:6px;border-radius:10px;background:rgba(255,255,255,.05);font-size:13px;animation:slideIn .45s var(--settle)}
+.rep time{color:#a89a7d;font-variant-numeric:tabular-nums}
+.rep .chip{font-weight:700;border-radius:6px;padding:2px 6px;font-variant-numeric:tabular-nums}
+.chip.a{background:rgba(217,104,108,.25);color:#ffb7b9}.chip.c{background:rgba(95,127,181,.3);color:#b9cdf0}
+.call{position:absolute;left:0;right:0;top:40%;z-index:5;padding:16px 14px;background:linear-gradient(90deg,#8a6420,#f3d58a 30%,#fff3c8 50%,#f3d58a 70%,#8a6420);color:#1a1814;text-align:center;transform:scaleX(0);transition:transform .5s var(--settle);overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.call.in{transform:scaleX(1)}
+.call small{font:700 12px S;letter-spacing:.2em;text-transform:uppercase}
+.call b{display:block;font:800 26px/1.1 F}
+.call::after{content:'';position:absolute;top:0;bottom:0;width:30%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent);animation:shine 1.6s .3s ease-out}
+.call.out{transition:transform .5s, opacity .5s;opacity:0}
+.tvFoot{display:flex;justify-content:space-between;padding:10px 14px;border-top:1px solid rgba(201,154,58,.35);font-size:12px;color:#a89a7d;position:relative}
+.ticker{overflow:hidden;white-space:nowrap;background:#c99a3a;color:#1a1814;font-weight:700;font-size:13px;padding:8px 0}
+.ticker span{display:inline-block;padding-left:100%;animation:tick 26s linear infinite}
+@keyframes tick{to{transform:translateX(-100%)}}
+canvas.fx{position:fixed;inset:0;pointer-events:none;z-index:70;width:100%;height:100%}
+
+/* ===== B · Booth map ===== */
+.mapC{padding:14px}
+.mapHead{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:6px}
+.mapHead h2{font:700 24px/1 F;margin:2px 0 0}
+.mapHead .cnt{text-align:right;font:700 20px F}.mapHead .cnt small{display:block;font:600 12px S;color:#8b7c5c}
+.hexmap{position:relative;height:330px;background:radial-gradient(circle at 50% 50%,#f3ead3,#ece2c6);border-radius:14px;border:1px solid #ddd0b0;overflow:hidden}
+.hexmap .water{position:absolute;left:0;right:0;bottom:0;height:74px;background:#e2d7ba;border-top:1px dashed #cbbd9a}
+.hex{position:absolute;width:34px;height:38px;margin:-19px 0 0 -17px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#d8ccae;transition:background .5s;cursor:pointer;min-height:0}
+.hex::before{content:'';position:absolute;inset:3px;clip-path:inherit;background:#efe6cf}
+.hex.r::before{display:none}
+.hex.r{animation:pop .5s var(--settle)}
+.hexRing{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid;pointer-events:none;animation:ring 1s ease-out forwards}
+@keyframes ring{from{transform:scale(.6);opacity:1}to{transform:scale(2.6);opacity:0}}
+.hex.big{width:50px;height:56px;margin:-28px 0 0 -25px}
+.hexLab{position:absolute;font:700 12px S;color:#5a5244;transform:translate(-50%,18px);white-space:nowrap;pointer-events:none}
+.tip{position:absolute;z-index:4;background:#1a1814;color:#efe6cf;border-radius:10px;padding:8px 10px;font-size:13px;pointer-events:none;transform:translate(-50%,-120%);white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.legend{display:flex;justify-content:space-between;font-size:12px;color:#5a5244;margin-top:8px}
+.legend span{display:flex;gap:6px;align-items:center}.legend i{width:46px;height:8px;border-radius:4px}
+.swing{padding:6px 14px 14px;text-align:center}
+.gauge{position:relative;width:260px;height:140px;margin:0 auto}
+.gauge svg{overflow:visible}
+.needle{transform-origin:130px 130px;transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
+.gauge .read{position:absolute;left:0;right:0;bottom:-4px;font:700 30px F;font-variant-numeric:tabular-nums}
+.gauge .read small{display:block;font:600 12px S;color:#8b7c5c;margin-top:2px}
+.won{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:0 14px 14px;font-size:13px}
+.won b{font:700 24px F}.won .a{text-align:left}.won .c{text-align:right}
+.won .vs{color:#8b7c5c;font-size:12px}
+.cere{position:relative;background:radial-gradient(90% 70% at 50% 30%,#2b2418,#120f0b);color:#efe6cf;text-align:center;padding:26px 16px 20px;overflow:hidden}
+.cere .rays{position:absolute;left:50%;top:110px;width:560px;height:560px;margin:-280px 0 0 -280px;background:repeating-conic-gradient(rgba(243,213,138,.10) 0 8deg,transparent 8deg 20deg);animation:spin 40s linear infinite;border-radius:50%}
+.cere .medal{width:132px;height:132px;margin:0 auto;opacity:0}
+.cere .medal b{font-size:70px}
+.cere .medal.in{animation:medalIn .8s var(--settle) forwards}
+.cere h3{font:700 26px F;margin:14px 0 2px;position:relative;color:#fff}
+.cere p{margin:0;color:#c9bc9c;position:relative}
+.cere .stars{justify-content:center;position:relative}
+.cere .stars span{font-size:30px;color:#4a4132}.cere .stars span.on{color:var(--gold);text-shadow:0 0 12px rgba(243,213,138,.6)}
+.pts{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.pts div{background:rgba(255,255,255,.06);border:1px solid rgba(201,154,58,.3);border-radius:12px;padding:8px 4px}
+.pts b{display:block;font:700 20px F;color:var(--gold)}.pts small{font-size:12px;color:#a89a7d}
+
+/* ===== C · Night line + Late edition ===== */
+.night{padding:14px}
+.night h2{font:700 24px F;margin:2px 0 8px}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .now{font:700 30px F;font-variant-numeric:tabular-nums}
+.flag{font:600 12px S;fill:#5a5244}
+.paperWrap{perspective:900px}
+.press{background:#f4efe2;color:#1a1814;border-radius:6px;box-shadow:0 14px 30px rgba(40,30,10,.3);padding:14px 14px 16px;font-family:N,Georgia,serif;transform-origin:50% 0;transform:rotateX(70deg) translateY(-40px);opacity:0;transition:transform 1s var(--settle),opacity .6s;margin-bottom:14px;background-image:linear-gradient(rgba(0,0,0,.025) 1px,transparent 1px);background-size:100% 3px}
+.press.in{transform:none;opacity:1}
+.mast{font:700 34px/1 M;text-align:center;border-bottom:3px double #1a1814;padding-bottom:6px}
+.dateline{display:flex;justify-content:space-between;font:600 12px S;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid #1a1814;padding:5px 0;margin-bottom:10px}
+.hed{font:800 34px/1.02 N;letter-spacing:-.01em;margin:4px 0 8px;min-height:70px}
+.hed .caret{display:inline-block;width:3px;height:.9em;background:#1a1814;vertical-align:-2px;margin-left:2px;animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.deck{font:italic 500 16px/1.35 N;color:#3a342a;margin:0 0 10px}
+.fp{display:grid;grid-template-columns:1.1fr 1fr;gap:12px}
+.photo{position:relative;border:1px solid #1a1814;background:linear-gradient(160deg,#b8c4b0,#8e9a86);aspect-ratio:4/5;overflow:hidden;filter:grayscale(1) contrast(1.05)}
+.photo svg{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:84%}
+.photo figcaption{position:absolute;left:0;right:0;bottom:0;background:rgba(244,239,226,.92);font:600 12px S;padding:4px 6px}
+.facts{font:500 14px/1.35 N}
+.facts .fig{font:800 30px/1 N;font-variant-numeric:tabular-nums}
+.facts hr{border:0;border-top:1px solid #1a1814;margin:8px 0}
+.score{background:#15120d;color:#efe6cf;border-radius:18px;padding:16px;margin-bottom:14px;position:relative;overflow:hidden;border:1px solid #3a3226}
+.score .k{color:#a89a7d}
+.line{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-bottom:1px solid rgba(201,154,58,.2);font-size:14px;opacity:0;transform:translateX(-10px);transition:all .4s var(--settle)}
+.line.in{opacity:1;transform:none}
+.line b{font:700 18px F;color:var(--gold);font-variant-numeric:tabular-nums}
+.total{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.total b{font:800 40px F;color:#fff;font-variant-numeric:tabular-nums}
+.pb{position:absolute;right:14px;bottom:250px;border:3px solid var(--alp);color:var(--alp);font:800 15px/1.1 S;letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border-radius:8px;opacity:0;text-align:center}
+.pb.in{animation:stamp .6s var(--settle) forwards}
+.board{margin-top:12px}
+.board .row{border-top:1px solid rgba(201,154,58,.2);color:#d0c4ab}
+.board .row.me{color:var(--gold);font-weight:700}
+.cork{background:#b98a55;background-image:radial-gradient(rgba(0,0,0,.12) 1px,transparent 1.5px),radial-gradient(rgba(255,255,255,.1) 1px,transparent 1.5px);background-size:7px 7px,11px 11px;border-radius:16px;padding:16px;box-shadow:inset 0 0 0 6px #7a5530,inset 0 0 20px rgba(0,0,0,.35);margin-bottom:14px}
+.cork h4{font:700 20px F;color:#fff;margin:0 0 12px;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.pins{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.pin{background:#fffaf0;border-radius:4px;padding:10px;box-shadow:0 4px 8px rgba(0,0,0,.3);position:relative;font-size:13px;line-height:1.3;transform:rotate(var(--r,0deg))}
+.pin::before{content:'';position:absolute;top:-6px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff9a9c,var(--alpd));box-shadow:0 2px 3px rgba(0,0,0,.4)}
+.pin b{display:block;font:700 15px F;margin-bottom:2px}
+.pin.lock{background:#e8dfcc;color:#8b7c5c}.pin.lock::before{background:radial-gradient(circle at 35% 35%,#ccc,#888)}
+.pin.lock b{color:#8b7c5c}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style></head><body>
+<div class="shell">
+<div class="pick"><h1>Election night · three drafts</h1>
+<div class="tabs" role="group" aria-label="Draft">
+<button data-d="A" aria-pressed="true">A<small>Tally Room</small></button>
+<button data-d="B" aria-pressed="false">B<small>Booth Map</small></button>
+<button data-d="C" aria-pressed="false">C<small>Late Edition</small></button>
+<button class="again" aria-label="Replay">↻</button></div></div>
+
+<!-- ============ A ============ -->
+<section class="draft on" id="A">
+<p class="blurb"><b>A · Tally Room.</b> A live TV-style count. The clock runs from 6 pm, booths report in a feed, and the two-party numbers swing. The seat is called with a gold banner, then your night is graded.</p>
+<div class="tv"><div class="lines"></div>
+ <div class="tvTop"><span class="live"><i></i>Live · Corio</span>
+  <div class="ring"><svg width="58" height="58"><circle cx="29" cy="29" r="24" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="6"/><circle id="aRing" cx="29" cy="29" r="24" fill="none" stroke="#f3d58a" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8" style="transition:stroke-dashoffset .5s"/></svg><b><span id="aPct">0%</span><small>counted</small></b></div>
+  <div class="clock"><span id="aClock">6:00 pm</span><small>Sat 29 April</small></div></div>
+ <div class="tvSeat"><span class="k" style="color:#a89a7d">Two-party preferred</span><h2>Corio</h2>
+  <div class="duel"><div class="side a" id="aA"><small>Labor</small><div class="big" id="aAv">–</div><div class="who">Richard Marles</div></div>
+  <div class="side c" id="aC"><small>Coalition</small><div class="big" id="aCv">–</div><div class="who">Liberal candidate</div></div></div>
+  <div class="tug"><i id="aTug" style="width:50%"></i></div><div class="tugL"><span>Labor</span><span>50%</span><span>Coalition</span></div></div>
+ <div class="prim"><span class="k" style="color:#a89a7d">First preferences</span><div id="aPrim"></div></div>
+ <div class="feed"><span class="k">Booths reporting</span><div id="aFeed"></div></div>
+ <div class="call" id="aCall"><small>Called · 8:52 pm</small><b>Labor retains Corio</b></div>
+ <div class="ticker"><span>COUNT CENTRE · Corio: Labor ahead after preferences · Swing to Labor in the northern suburbs · Lara pre-poll counted · Greens third on primaries · Postal votes favour the Coalition · </span></div>
+</div>
+<div class="reveal" data-r>
+<div class="card"><div class="grade"><div class="medal"><i></i><b>A</b></div><div><span class="k">Campaign rating</span><h3>Strong hold</h3><div class="stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div><p>1.7 points better than an average Corio campaign.</p></div></div>
+ <div class="rank"><span class="k">How you compare</span><div><strong>Better than 78%</strong> of Corio campaigns</div><div class="hist"></div><div class="axis"><span>44%</span><span>50%</span><span>58%</span></div></div>
+ <div class="rows"><div class="row"><span>Two-party result</span><b>54.32%</b></div><div class="row"><span>Start of campaign</span><b>51.80%</b></div><div class="row"><span>Your campaign moved it</span><b class="alp">+2.52</b></div><div class="row"><span>Booths won</span><b>${WON} of ${NB}</b></div><div class="row"><span>Best booth</span><b>${BEST.n} Booth · ${BEST.v.toFixed(1)}%</b></div></div></div>
+<div class="card ach"><h4>Achievements</h4><span class="k">3 earned tonight · 3 of 24 overall</span><div class="shelf"></div></div>
+<div class="acts"><button class="go">New Campaign</button><button class="alt">Share Result</button></div></div>
+</section>
+
+<!-- ============ B ============ -->
+<section class="draft" id="B">
+<p class="blurb"><b>B · Booth Map.</b> Every polling place is a tile on the seat map. Tiles pop in red or blue as they report, and the swingometer needle follows the count. Tap any tile for its result. The ending is a medal ceremony.</p>
+<div class="card mapC"><div class="mapHead"><div><span class="k">Count centre</span><h2>Corio</h2></div><div class="cnt"><span id="bPct">0%</span><small id="bClock">6:00 pm · 0 of 38 in</small></div></div>
+ <div class="hexmap" id="bMap"><div class="water"></div></div>
+ <div class="legend"><span><i style="background:linear-gradient(90deg,#f0c6c7,#b8474c)"></i>Labor</span><span>Tap a booth</span><span>Coalition<i style="background:linear-gradient(90deg,#c4d0e6,#3f5f95)"></i></span></div></div>
+<div class="card"><div class="swing"><span class="k">Swingometer</span>
+ <div class="gauge"><svg width="260" height="140" viewBox="0 0 260 140">
+  <defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#d9686c"/><stop offset=".5" stop-color="#efe6cf"/><stop offset="1" stop-color="#5f7fb5"/></linearGradient></defs>
+  <path d="M20 130 A110 110 0 0 1 240 130" fill="none" stroke="url(#gg)" stroke-width="22" stroke-linecap="round"/>
+  <line x1="130" y1="12" x2="130" y2="36" stroke="#1a1814" stroke-width="2"/>
+  <text x="6" y="40" font-size="12" text-anchor="start" fill="#b8474c" font-family="S" font-weight="700">Labor</text>
+  <text x="254" y="40" font-size="12" text-anchor="end" fill="#3f5f95" font-family="S" font-weight="700">Coalition</text>
+  <g class="needle" id="bNeedle"><line x1="130" y1="130" x2="130" y2="34" stroke="#1a1814" stroke-width="4" stroke-linecap="round"/><circle cx="130" cy="130" r="10" fill="#c99a3a" stroke="#1a1814" stroke-width="2"/></g></svg>
+  <div class="read" style="bottom:-58px"><span id="bRead">–</span><small id="bWho">Waiting for the first booth</small></div></div><div style="height:64px"></div></div>
+ <div class="won"><div class="a"><b class="alp" id="bWa">0</b><br>booths Labor</div><div class="vs">won</div><div class="c"><b class="lib" id="bWc">0</b><br>booths Coalition</div></div></div>
+<div class="reveal" data-r>
+<div class="card" style="overflow:hidden"><div class="cere"><div class="rays"></div><div class="medal" id="bMedal"><i></i><b>A</b></div><h3>Labor retains Corio</h3><p>54.32% after preferences · a strong hold</p>
+ <div class="stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+ <div class="pts"><div><b>+2.52</b><small>you moved it</small></div><div><b>Top 22%</b><small>of Corio runs</small></div><div><b>${WON}/${NB}</b><small>booths won</small></div></div></div>
+ <div class="rank" style="padding-top:14px"><span class="k">Every Corio campaign</span><div class="hist"></div><div class="axis"><span>Lost</span><span>50%</span><span>Landslide</span></div></div></div>
+<div class="card ach"><h4>Achievements</h4><span class="k">3 earned tonight</span><div class="shelf"></div></div>
+<div class="acts"><button class="go">New Campaign</button><button class="alt">Share Result</button></div></div>
+</section>
+
+<!-- ============ C ============ -->
+<section class="draft" id="C">
+<p class="blurb"><b>C · Late Edition.</b> The night is drawn as one line as booths come in, with flags at the turning points. Then the morning paper prints, and an arcade-style score adds up to a personal best and pinned achievements.</p>
+<div class="card night"><span class="k">The night in one line</span><h2>Corio · two-party count</h2>
+ <div class="chart"><svg id="cSvg" viewBox="0 0 340 200"></svg></div>
+ <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:6px"><div><span class="k">Labor now</span><div class="now alp" id="cNow">–</div></div><div style="text-align:right"><span class="k" id="cClock">6:00 pm</span><div class="now" id="cPct" style="font-size:22px">0% counted</div></div></div></div>
+<div class="paperWrap reveal" data-r><div class="press" id="cPress">
+ <div class="mast">The Geelong Ledger</div>
+ <div class="dateline"><span>Sunday 30 April 2028</span><span>Late edition</span></div>
+ <div class="hed" id="cHed"></div>
+ <p class="deck">Labor holds the seat 54.3 to 45.7 after a slow start in the rural booths, as Norlane and Corio deliver the biggest margins of the night.</p>
+ <div class="fp"><figure class="photo" style="margin:0"><svg viewBox="0 0 100 110"><circle cx="50" cy="38" r="22" fill="#4b5246"/><path d="M8 110c4-30 22-44 42-44s38 14 42 44z" fill="#3b4238"/></svg><figcaption>Your member photo here</figcaption></figure>
+ <div class="facts"><span class="k" style="color:#3a342a">After preferences</span><div class="fig">54.32%</div>Labor<hr><span class="k" style="color:#3a342a">Swing</span><div class="fig">+2.5</div>to Labor in the campaign<hr><span class="k" style="color:#3a342a">Turnout</span><div class="fig">91.4%</div></div></div></div></div>
+<div class="score reveal" data-r><span class="k">Campaign score</span><div class="pb" id="cPb">New<br>personal best</div>
+ <div id="cLines"></div>
+ <div class="total"><span class="k">Total</span><b id="cTotal">0</b></div>
+ <div class="board"><span class="k">Your Corio runs</span><div class="row"><span>1 · Tonight</span><b id="cBest">–</b></div><div class="row"><span>2 · 19 Dec</span><b>7,160</b></div><div class="row"><span>3 · 14 Dec</span><b>5,905</b></div></div></div>
+<div class="cork reveal" data-r><h4>Achievements</h4><div class="pins"></div></div>
+<div class="acts reveal" data-r><button class="go">New Campaign</button><button class="alt">Share Result</button></div>
+</section>
+</div>
+<button class="skip" id="skip">Skip to result ›</button>
+<canvas class="fx" id="fx"></canvas>
+<script>
+/* ---------- data (draft values; game would pass the real count) ---------- */
+const BOOTHS=[["Anakie",.4],["Little River",.45],["Bannockburn North",.6],["Bannockburn",.8],["Lara Lake",.7],["Highton West",.9],["Highton South",1],["Bell Post Hill",.9],["Norlane",1.2],["Corio Central",1],["Belmont",1.1],["Herne Hill",.8],["Lara Central",.9],["Corio West",.9],["Geelong West",1.1],["Newtown",1],["North Shore",.8],["Highton",1.1],["Hamlyn Heights",.9],["Whittington",.9],["Bell Park",1],["Thomson",.8],["Lara East",.8],["Manifold Heights",.8],["Geelong",1.2],["Highton North",.9],["Newcomb",.9],["St Albans Park",.9],["Corio",1.1],["Geelong West Upper",.8],["Belmont North",1],["Newtown South",.8],["Newcomb South",.8],["Bell Park South",.8],["Lara CBD",.9],["Geelong South",.9],["Geelong Pre-Poll",5],["Lara Pre-Poll",3],["Postal Votes",5]];
+const GEO={"Anakie":[-37.912,144.255],"Little River":[-37.965,144.5],"Bannockburn North":[-38.041,144.16],"Bannockburn":[-38.047,144.171],"Lara Lake":[-38.026,144.387],"Highton West":[-38.166,144.316],"Highton South":[-38.186,144.324],"Bell Post Hill":[-38.101,144.326],"Norlane":[-38.089,144.343],"Corio Central":[-38.072,144.344],"Belmont":[-38.178,144.328],"Herne Hill":[-38.129,144.332],"Lara Central":[-38.022,144.398],"Corio West":[-38.072,144.351],"Geelong West":[-38.14,144.347],"Newtown":[-38.146,144.337],"North Shore":[-38.09,144.364],"Highton":[-38.172,144.317],"Hamlyn Heights":[-38.123,144.328],"Whittington":[-38.177,144.392],"Bell Park":[-38.106,144.336],"Thomson":[-38.176,144.383],"Lara East":[-38.019,144.412],"Manifold Heights":[-38.136,144.333],"Geelong":[-38.153,144.374],"Highton North":[-38.169,144.31],"Newcomb":[-38.165,144.395],"St Albans Park":[-38.184,144.389],"Corio":[-38.072,144.367],"Geelong West Upper":[-38.135,144.346],"Belmont North":[-38.171,144.342],"Newtown South":[-38.155,144.345],"Newcomb South":[-38.166,144.392],"Bell Park South":[-38.114,144.338],"Lara CBD":[-38.022,144.41],"Geelong South":[-38.166,144.379]};
+function lean(n){if(/Postal/.test(n))return 44;if(/Pre-Poll/.test(n))return n[0]=='G'?55:51;if(/Anakie|Bannockburn|Little River|Lara Lake/.test(n))return 41+((n.length*7)%5);if(/Highton|Belmont|Wandana/.test(n))return 46+((n.length*3)%5);if(/Norlane|Corio|North Shore|Bell Park/.test(n))return 62+((n.length*5)%7);if(/Whittington|Thomson|St Albans|Newcomb/.test(n))return 57+((n.length)%4);if(/Lara/.test(n))return 51+(n.length%3);return 55+((n.length*3)%5)}
+const FINAL=54.32;
+let rows=BOOTHS.map(([n,w])=>({n,w,v:lean(n)}));
+{const W=rows.reduce((s,r)=>s+r.w,0),m=rows.reduce((s,r)=>s+r.w*r.v,0)/W;rows.forEach(r=>r.v=+(r.v+FINAL-m).toFixed(1))}
+{const W=rows.reduce((s,r)=>s+r.w,0),m=rows.reduce((s,r)=>s+r.w*r.v,0)/W;rows[rows.length-1].v=+(rows[rows.length-1].v+(FINAL-m)*W/rows[rows.length-1].w).toFixed(2)}
+const TOTW=rows.reduce((s,r)=>s+r.w,0);const NB=rows.length,WON=rows.filter(r=>r.v>=50).length,BEST=rows.filter(r=>!/Pre-Poll|Postal/.test(r.n)).sort((a,b)=>b.v-a.v)[0];
+const PRIM=[["Coalition",34.05,"var(--lib)"],["Labor",33.67,"var(--alp)"],["Greens",15.87,"var(--grn)"],["One Nation",9.94,"var(--on1)"],["Independents",3.57,"var(--ind)"],["Socialist Alliance",2.91,"var(--csa)"]];
+const ACH=[["🏛️","Held the Line","Retain your seat",1],["↩️","Comeback","Behind early, won",1],["🏘️","Northern Sweep","Every northern booth",1],["⭐","Over Par","Beat an average run",0],["🌊","Landslide","Win 60% or more",-1],["🗡️","Giant Killer","Take a safe seat",-1],["🤝","Preference Whisperer","Win on preferences",-1],["🗺️","Every Booth","Win them all",-1]];
+const stamp=(i)=>{const m=360+i*(340/rows.length);const h=Math.floor(m/60),mm=Math.floor(m%60);return (h>12?h-12:h)+':'+String(mm).padStart(2,'0')+' pm'};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let timers=[],raf=0,cur='A',fast=false;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+function clear(){timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf);fxStop()}
+function later(ms,f){timers.push(setTimeout(f,(reduce||fast)?0:ms))}
+function running(k){let w=0,s=0;for(let i=0;i<k;i++){w+=rows[i].w;s+=rows[i].w*rows[i].v}return {tpp:w?s/w:null,pct:w/TOTW*100}}
+function primAt(tpp){const d=(tpp??FINAL)-FINAL;return PRIM.map(([n,v,c],i)=>[n,i==0?v-d*.8:i==1?v+d*.8:v,c])}
+function roll(el,to,ms=500,dp=2,suf='%'){const from=parseFloat(el.dataset.v||to);const t0=performance.now();el.dataset.v=to;const f=t=>{const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);el.textContent=(from+(to-from)*e).toFixed(dp)+suf;if(k<1)requestAnimationFrame(f)};reduce?el.textContent=to.toFixed(dp)+suf:requestAnimationFrame(f)}
+function badges(el,kind){el.innerHTML=ACH.map(([ic,t,d,s],i)=>kind=='pin'?`<div class="pin ${s<0?'lock':''}" style="--r:${[-2,1.5,-1,2,-1.5,1,-2,1][i]}deg"><b>${s<0?'🔒 ':ic+' '}${t}</b>${d}${s==1?' · <span class="tag" style="font-size:12px">New</span>':''}</div>`:`<div class="badge ${s==1?'new':s<0?'lock':''}"><div class="disc">${s<0?'🔒':ic}</div><span><b>${t}</b>${s==1?'<br><span class="tag">New</span>':''}</span></div>`).join('')}
+function hist(el){const xs=[];for(let i=0;i<22;i++){const x=44+i*14/21;xs.push(Math.exp(-Math.pow((x-52.6)/2.6,2)/2))}el.innerHTML=xs.map((h,i)=>{const x=44+i*14/21;return `<i class="${Math.abs(x-54.32)<.34?'you':x<50?'lose':''}" style="height:${Math.max(6,h*100)}%;animation-delay:${i*35}ms"></i>`}).join('')}
+function showResult(sec,then){$('#skip').hidden=true;$$('[data-r]',sec).forEach((el,i)=>later(i*450,()=>{el.classList.add('in');const h=$('.hist',el);if(h)setTimeout(()=>h.classList.add('go'),300);const st=$$('.stars span',el);st.forEach((s,j)=>later(500+j*220,()=>s.classList.toggle('on',j<4)))}));if(then)then()}
+/* ---------- confetti (gold + party) ---------- */
+const cv=$('#fx'),cx=cv.getContext('2d');let parts=[],fxOn=false;
+function fxStop(){fxOn=false;parts=[];cx.clearRect(0,0,cv.width,cv.height)}
+function burst(n=140,cols=['#f3d58a','#c99a3a','#fff3c8','#d9686c']){if(reduce)return;cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;for(let i=0;i<n;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*80,y:innerHeight*.42,vx:(Math.random()-.5)*11,vy:-Math.random()*13-3,r:Math.random()*6.28,vr:(Math.random()-.5)*.3,s:5+Math.random()*6,c:cols[i%cols.length],l:1});if(!fxOn){fxOn=true;const f=()=>{if(!fxOn)return;const d=devicePixelRatio;cx.clearRect(0,0,cv.width,cv.height);parts.forEach(p=>{p.vy+=.32;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.l-=.006;cx.save();cx.globalAlpha=Math.max(0,p.l);cx.translate(p.x*d,p.y*d);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s*d/2,-p.s*d/4,p.s*d,p.s*d/2);cx.restore()});parts=parts.filter(p=>p.l>0&&p.y<innerHeight+40);if(parts.length)requestAnimationFrame(f);else fxStop()};requestAnimationFrame(f)}}
+/* ---------- A ---------- */
+function runA(){const s=$('#A');$$('[data-r]',s).forEach(e=>e.classList.remove('in'));$('#aFeed').innerHTML='';$('#aCall').className='call';
+ $('#aPrim').innerHTML=PRIM.map(([n,v,c])=>`<div class="pr"><span>${n}</span><div class="bar"><i style="width:0;background:${c}"></i></div><b>–</b></div>`).join('');
+ ['#aAv','#aCv'].forEach(q=>{$(q).textContent='–';delete $(q).dataset.v});$('#aTug').style.width='50%';$('#aRing').style.strokeDashoffset=150.8;$('#aPct').textContent='0%';$('#aClock').textContent='6:00 pm';
+ badges($('#A .shelf'));hist($('#A .hist'));let called=false;
+ rows.forEach((r,i)=>later(700+i*360,()=>{const {tpp,pct}=running(i+1);$('#aClock').textContent=stamp(i);$('#aPct').textContent=Math.round(pct)+'%';$('#aRing').style.strokeDashoffset=150.8*(1-pct/100);
+  roll($('#aAv'),tpp);roll($('#aCv'),100-tpp);$('#aTug').style.width=tpp+'%';$('#aA').classList.toggle('lead',tpp>50);$('#aC').classList.toggle('lead',tpp<50);
+  primAt(tpp).forEach(([n,v],j)=>{const row=$$('#aPrim .pr')[j];$('i',row).style.width=(v/40*100)+'%';$('b',row).textContent=v.toFixed(2)+'%'});
+  const f=$('#aFeed');const el=document.createElement('div');el.className='rep';const a=r.v>=50;el.innerHTML=`<time>${stamp(i)}</time><span>${r.n}${/Pre-Poll|Postal/.test(r.n)?'':' Booth'}</span><span class="chip ${a?'a':'c'}">${a?'Labor':'Coalition'} ${(a?r.v:100-r.v).toFixed(1)}%</span>`;f.prepend(el);while(f.children.length>4)f.lastChild.remove();
+  if(!called&&pct>48&&tpp>52){called=true;$('#aCall small').textContent='Called · '+stamp(i);$('#aCall').classList.add('in');burst();later(2600,()=>$('#aCall').classList.add('out'))}
+  if(i==rows.length-1)later(900,()=>showResult(s))}))}
+/* ---------- B ---------- */
+function runB(){const s=$('#B');$$('[data-r]',s).forEach(e=>e.classList.remove('in'));const m=$('#bMap');$$('.hex,.hexLab,.tip,.hexRing',m).forEach(e=>e.remove());$('#bMedal').classList.remove('in');
+ const W=m.clientWidth||420,H=330;const lats=Object.values(GEO).map(g=>g[0]),lngs=Object.values(GEO).map(g=>g[1]);const la0=Math.min(...lats),la1=Math.max(...lats),ln0=Math.min(...lngs),ln1=Math.max(...lngs);
+ const P=(g)=>{let x=(g[1]-ln0)/(ln1-ln0),y=(la1-g[0])/(la1-la0);x=Math.sign(x-.55)*Math.pow(Math.abs(x-.55),.62)*.95+.5;y=Math.sign(y-.42)*Math.pow(Math.abs(y-.42),.7)*.98+.5;return [24+x*(W-48),22+y*(H-56)]};
+ const MH=H-74;const P2=(g)=>{const x=(g[1]-ln0)/(ln1-ln0),y=(la1-g[0])/(la1-la0);return [24+x*(W-48),22+y*(MH-30)]};
+ const pos=rows.map(r=>GEO[r.n]?P2(GEO[r.n]):null);
+ for(let it=0;it<260;it++){for(let a=0;a<pos.length;a++){if(!pos[a])continue;for(let b=a+1;b<pos.length;b++){if(!pos[b])continue;const dx=pos[b][0]-pos[a][0],dy=pos[b][1]-pos[a][1],d=Math.hypot(dx,dy)||.1;if(d<38){const k=(38-d)/2/d;pos[a][0]-=dx*k;pos[a][1]-=dy*k;pos[b][0]+=dx*k;pos[b][1]+=dy*k}}pos[a][0]=Math.max(22,Math.min(W-22,pos[a][0]));pos[a][1]=Math.max(22,Math.min(MH-12,pos[a][1]))}}
+ rows.forEach((r,i)=>{let xy;if(pos[i])xy=pos[i];else{const j=['Geelong Pre-Poll','Lara Pre-Poll','Postal Votes'].indexOf(r.n);xy=[W/2+(j-1)*(W/3.2),H-46]}const h=document.createElement('button');h.className='hex'+(GEO[r.n]?'':' big');h.style.left=xy[0]+'px';h.style.top=xy[1]+'px';h.setAttribute('aria-label',r.n);h.dataset.i=i;m.appendChild(h);
+  if(!GEO[r.n]){const l=document.createElement('span');l.className='hexLab';l.style.left=xy[0]+'px';l.style.top=(xy[1]+4)+'px';l.textContent=r.n.replace(' Votes','s');m.appendChild(l)}});
+ $('#bRead').textContent='–';$('#bWho').textContent='Waiting for the first booth';$('#bNeedle').style.transform='rotate(0deg)';$('#bWa').textContent=0;$('#bWc').textContent=0;$('#bPct').textContent='0%';
+ badges($('#B .shelf'));hist($('#B .hist'));let wa=0,wc=0;
+ rows.forEach((r,i)=>later(600+i*330,()=>{const h=$(`.hex[data-i="${i}"]`,m);const a=r.v>=50,d=Math.min(1,Math.abs(r.v-50)/16);h.style.background=a?`color-mix(in srgb,#b8474c ${30+d*70}%,#f0c6c7)`:`color-mix(in srgb,#3f5f95 ${30+d*70}%,#c4d0e6)`;h.classList.add('r');
+  const ring=document.createElement('i');ring.className='hexRing';ring.style.left=h.style.left;ring.style.top=h.style.top;ring.style.borderColor=a?'#d9686c':'#5f7fb5';m.appendChild(ring);setTimeout(()=>ring.remove(),1000);
+  a?wa++:wc++;$('#bWa').textContent=wa;$('#bWc').textContent=wc;const {tpp,pct}=running(i+1);$('#bPct').textContent=Math.round(pct)+'%';$('#bClock').textContent=stamp(i)+' · '+(i+1)+' of '+rows.length+' in';
+  $('#bNeedle').style.transform=`rotate(${Math.max(-80,Math.min(80,-(tpp-50)*9))}deg)`;$('#bRead').textContent=(tpp>=50?'Labor ':'Coalition ')+(tpp>=50?tpp:100-tpp).toFixed(2)+'%';$('#bWho').textContent=tpp>=50?'Labor ahead after preferences':'Coalition ahead after preferences';
+  if(i==rows.length-1)later(900,()=>{showResult(s);later(200,()=>{$('#bMedal').classList.add('in');later(500,()=>burst(160))})})}));
+ m.onclick=e=>{const h=e.target.closest('.hex');$$('.tip',m).forEach(t=>t.remove());if(!h||!h.classList.contains('r'))return;const r=rows[h.dataset.i];const t=document.createElement('div');t.className='tip';t.style.left=Math.max(80,Math.min(W-80,parseFloat(h.style.left)))+'px';t.style.top=(parseFloat(h.style.top)-14)+'px';t.innerHTML=`<b>${r.n}${GEO[r.n]?' Booth':''}</b><br>Labor ${r.v.toFixed(1)}% · Coalition ${(100-r.v).toFixed(1)}%`;m.appendChild(t)}}
+/* ---------- C ---------- */
+function runC(){const s=$('#C');$$('[data-r]',s).forEach(e=>e.classList.remove('in'));$('#cPress').classList.remove('in');$('#cPb').classList.remove('in');$('#cHed').innerHTML='';$('#cLines').innerHTML='';$('#cTotal').textContent='0';
+ const svg=$('#cSvg');const X=k=>20+k/rows.length*300,Y=v=>100-(v-50)*9;
+ svg.innerHTML=`<defs><linearGradient id="cg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d9686c" stop-opacity=".35"/><stop offset=".5" stop-color="#d9686c" stop-opacity="0"/><stop offset=".5" stop-color="#5f7fb5" stop-opacity="0"/><stop offset="1" stop-color="#5f7fb5" stop-opacity=".35"/></linearGradient></defs>
+ <rect x="20" y="10" width="300" height="90" fill="#d9686c" opacity=".06"/><rect x="20" y="100" width="300" height="90" fill="#5f7fb5" opacity=".07"/>
+ <line x1="20" x2="320" y1="100" y2="100" stroke="#1a1814" stroke-dasharray="3 4" opacity=".5"/><text x="322" y="104" class="flag">50</text><text x="24" y="24" class="flag" fill="#b8474c">Labor ahead</text><text x="24" y="184" class="flag">Coalition ahead</text>
+ <path id="cArea" fill="url(#cg)"/><path id="cPath" fill="none" stroke="#1a1814" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><g id="cFlags"></g><circle id="cDot" r="6" fill="#c99a3a" stroke="#1a1814" stroke-width="2" cx="20" cy="100"/>`;
+ $('#cNow').textContent='–';$('#cPct').textContent='0% counted';let pts=[],lead=null;
+ rows.forEach((r,i)=>later(500+i*300,()=>{const {tpp,pct}=running(i+1);pts.push([X(i+1),Y(tpp)]);const d='M'+pts.map(p=>p.join(',')).join('L');$('#cPath').setAttribute('d',d);$('#cArea').setAttribute('d',d+`L${pts.at(-1)[0]},100L${pts[0][0]},100Z`);$('#cDot').setAttribute('cx',pts.at(-1)[0]);$('#cDot').setAttribute('cy',pts.at(-1)[1]);
+  $('#cNow').textContent=tpp.toFixed(2)+'%';$('#cClock').textContent=stamp(i);$('#cPct').textContent=Math.round(pct)+'% counted';
+  const flag=(t,up)=>{let [x,y]=pts.at(-1);const w=t.length*6.4+10;const tx=Math.min(x,330-w);$('#cFlags').insertAdjacentHTML('beforeend',`<g style="animation:pop .5s var(--settle);transform-origin:${x}px ${y}px"><line x1="${x}" x2="${x}" y1="${y}" y2="${up?y-26:y+26}" stroke="#c99a3a" stroke-width="1.5"/><rect x="${tx-4}" y="${up?y-44:y+26}" rx="5" width="${w}" height="18" fill="#1a1814"/><text x="${tx+1}" y="${up?y-31:y+39}" font-size="12" font-family="S" font-weight="700" fill="#f3d58a">${t}</text></g>`)};
+  const nl=tpp>=50;if(lead!==null&&nl!==lead)flag(nl?'Labor takes the lead':'Coalition back in front',!nl);if(lead===null)flag('Rural booths first',false);lead=nl;
+  if(r.n=='Postal Votes')flag('Postals narrow it',true);
+  if(i==rows.length-1)later(800,()=>{showResult(s);later(150,()=>{$('#cPress').classList.add('in');type($('#cHed'),'Marles holds Corio as the north delivers',()=>score())})})}))}
+function type(el,t,done){let i=0;el.innerHTML='<span></span><i class="caret"></i>';const sp=el.firstChild;const f=()=>{sp.textContent=t.slice(0,++i);if(i<t.length)later(45,f);else{el.lastChild.remove();done&&done()}};later(700,f)}
+function score(){const L=[["Seat retained",5000],["Margin 4.32 points",1300],["Beat par by 1.7",1020],[WON+" of "+NB+" booths",WON*25],["Unity 86%",500]];let tot=0;const box=$('#cLines');
+ L.forEach(([t,v],i)=>later(400+i*420,()=>{box.insertAdjacentHTML('beforeend',`<div class="line"><span>${t}</span><b>+${v.toLocaleString('en-AU')}</b></div>`);requestAnimationFrame(()=>box.lastChild.classList.add('in'));const el=$('#cTotal');const from=tot;tot+=v;const t0=performance.now();const f=n=>{const k=Math.min(1,(n-t0)/380);el.textContent=Math.round(from+(tot-from)*k).toLocaleString('en-AU');if(k<1)requestAnimationFrame(f)};reduce?el.textContent=tot.toLocaleString('en-AU'):requestAnimationFrame(f);
+  if(i==L.length-1)later(600,()=>{$('#cBest').textContent=tot.toLocaleString('en-AU');$('#cPb').classList.add('in');burst(120,['#f3d58a','#d9686c','#fff3c8'])})}));badges($('#C .pins'),'pin')}
+/* ---------- control ---------- */
+const RUN={A:runA,B:runB,C:runC};
+function go(d){clear();fast=false;cur=d;$$('.tabs [data-d]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d==d));$$('.draft').forEach(s=>s.classList.toggle('on',s.id==d));scrollTo(0,0);$('#skip').hidden=false;RUN[d]()}
+$$('.tabs [data-d]').forEach(b=>b.onclick=()=>go(b.dataset.d));$('.again').onclick=()=>go(cur);
+$('#skip').onclick=()=>{clear();fast=true;$('#skip').hidden=true;RUN[cur]();setTimeout(()=>{fast=false},400)};
+$$('b').forEach(b=>{if(b.textContent.includes('${'))b.textContent=b.textContent.replace('${WON}',WON).replace('${NB}',NB).replace('${BEST.n} Booth · ${BEST.v.toFixed(1)}%',BEST.n+' Booth · '+BEST.v.toFixed(1)+'%')});
+go('A');
+</script></body></html>
