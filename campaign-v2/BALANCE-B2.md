@@ -95,3 +95,59 @@ for policy in early adaptive organise; do
   node --experimental-strip-types --import ./beta-env.mjs national-balance.mjs 100 "$policy" "$policy-b2.csv"
 done
 ```
+
+## Draft · Bigger campaigns with diminishing returns (not built)
+
+This draft replaces adjustments 1 and 2 above. Campaigns would be worth **5–10 points**, but every point is harder to win the further a seat is from 50–50, **in both directions**.
+
+### The rule
+
+- **Scale.** Card reach, rival pressure and decisions convert to about **6×** today's points. A careful 21-day campaign then makes about +5 to +10 raw points, and a poor one costs about the same.
+- **Resistance.** Any move that pushes a seat further from 50% loses strength:
+
+| Distance from 50–50 | Strength of a move pushing further out |
+| --- | ---: |
+| Up to 2 points (48–52%) | 100% |
+| 3 points | 86% |
+| 4 points | 61% |
+| 5 points (45 or 55%) | 41% |
+| 6 points | 28% |
+| 8 points | 15% |
+
+- **Return.** Moves back toward 50–50 are always full strength. A lead built on a 55% seat can be lost quickly, and a seat at 45% can be pulled back quickly.
+- The same curve applies to the rival, so the rival also struggles to push you below 45%.
+- It applies per seat and per day, so it works the same way nationally, in every seat each party campaigns in.
+
+### What a campaign is worth from 50–50
+
+| Raw campaign points | −10 | −6 | −2 | 0 | +2 | +6 | +10 | +16 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Final share | 43.8 | 45.2 | 48.0 | 50.0 | 52.0 | 54.8 | 56.2 | 57.4 |
+
+### Modelled on the B2 runs (6×, wins out of 100)
+
+The figures below come from scaling each B2 run's campaign effect by 6 and applying the curve. That also scales luck, so treat them as rough.
+
+| Seat | Script | Knife edge | Labor recovery | Coalition surge | Today, knife edge |
+| --- | --- | --- | --- | --- | --- |
+| Dickson | Random | 44.6%, 3 | 44.9%, 4 | 43.7%, 0 | 48.5%, 10 |
+| Dickson | Careful | 50.9%, 61 | 51.6%, 70 | 49.0%, 40 | 50.2%, 59 |
+| Dickson | Careful + decisions | 53.6%, 89 | 54.1%, 91 | 51.9%, 72 | 50.9%, 86 |
+| Corio | Random | 50.6%, 56 | 51.5%, 61 | 48.6%, 34 | 56.8%, 100 |
+| Corio | Careful + decisions | 59.0%, 100 | 59.8%, 100 | 57.4%, 100 | 59.4%, 100 |
+| Sydney | Random | 61.3%, 100 | 62.3%, 100 | 58.8%, 97 | 68.7%, 100 |
+
+- How you play now matters more than the scenario. In Dickson under Coalition surge, a careful player wins 40–72 times out of 100 instead of 0–4.
+- Safe seats stay safe for good play, but a poor campaign can now lose Corio, and with a very poor one even Sydney.
+- Strong seats hardly grow. Corio stays about 59% however well you play, so a landslide is never routine.
+
+### Variants to compare
+
+- **A · Wall at 50 (above).** It is simple to explain: "every point past 52 is harder".
+- **B · Wall around the opening.** Resistance builds from each seat's starting share instead of 50, so every seat has the same room to move, about ±5. This keeps safe seats more stable but gives up the 55% feel.
+- **C · Momentum.** As in A, plus three good days in a row add a small bonus that resets on a backfire. This rewards streaks without breaking the wall.
+
+### Showing it to players
+
+- The seat meter shades 52–55 and 45–48 as "hard ground" and past 55 or 45 as "very hard".
+- The plan preview shows the softened gain: "+3.1 (+5.0 before resistance)".
