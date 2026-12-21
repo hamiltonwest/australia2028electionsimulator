@@ -49,6 +49,7 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
  const el=useRef<HTMLDivElement>(null)
  const driven=useRef('')
  const map=useRef<L.Map|null>(null)
+ const seatTips=useRef(new Map<string,string>())
  const areas=useRef(new Map<string,L.Polygon>())
  const moved=useRef(false),lastFocus=useRef(focus),refit=useRef<(animate?:boolean)=>void>(undefined)
  const [status,ready]=useState('Loading boundaries…')
@@ -97,6 +98,20 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
   const m=map.current=L.map(el.current!,{preferCanvas:false,zoomDelta:smooth&&!targeting?.5:1,wheelPxPerZoomLevel:smooth&&!targeting?120:60,zoomSnap:smooth?.1:.25,minZoom:smooth?1:2,maxZoom:16,attributionControl:false,zoomAnimation:smooth,markerZoomAnimation:smooth,zoomControl:!smooth})
   // Keep the national geography beneath transparent streets and above the sea.
   if(smooth)m.createPane('geography').style.zIndex='320'
+  // Share one delay across all seats. A click or camera move cancels the hover.
+  const tip=L.tooltip({offset:[12,0]})
+  let timer:number|undefined
+  const cancelTip=()=>{window.clearTimeout(timer);tip.remove()}
+  const hoverSeat=(name:string,e:L.LeafletMouseEvent)=>{
+   cancelTip()
+   if(e.originalEvent.buttons||('sourceCapabilities' in e.originalEvent && (e.originalEvent.sourceCapabilities as {firesTouchEvents?:boolean}|null)?.firesTouchEvents))return
+   timer=window.setTimeout(()=>{
+    const label=seatTips.current.get(name)
+    if(label)tip.setContent(label).setLatLng(e.latlng).addTo(m)
+   },2000)
+  }
+  m.on('movestart zoomstart mousedown click mouseout',cancelTip)
+  window.addEventListener('blur',cancelTip)
   const far=()=>el.current?.toggleAttribute('data-far',m.getZoom()<6.5)
   far();m.on('zoomend',far)
   if(smooth)L.control.zoom({position:'topright'}).addTo(m)
@@ -117,7 +132,8 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
       const s=seats.find(s=>s.n===name)!
       const area=l as L.Polygon
       area.setStyle({fillColor:smooth?'#d9d2be':colours[s.inc],fillOpacity:smooth?1:.79,...line})
-      area.bindTooltip(name+' · '+(smooth?parties[partyOf(name)]?.[0]??s.inc:s.inc),{sticky:true})
+      seatTips.current.set(name,name+' · '+(smooth?parties[partyOf(name)]?.[0]??s.inc:s.inc))
+      area.on('mousemove',e=>hoverSeat(name,e)).on('mouseout',cancelTip)
       area.on('click',()=>{
         const row=current.current?.rows.find(r=>r.name===name)
         if(row)setPlace(name+' · '+row.winner+' +'+row.margin.toFixed(2)+' vs '+row.runner)
@@ -132,7 +148,7 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
      for(const k of ['roads','highways','borders'] as const)L.polyline(lines[k],{pane:'geography',interactive:false,className:'nat '+k,smoothFactor:1.5}).addTo(m)
     }).catch(()=>{})
   }).catch(()=>{if(!controller.signal.aborted)ready('Map unavailable. Use the electorate list.')})
-  return ()=>{controller.abort();observer.disconnect();map.current=null;m.stop();m.remove();areas.current.clear()}
+  return ()=>{cancelTip();window.removeEventListener('blur',cancelTip);seatTips.current.clear();controller.abort();observer.disconnect();map.current=null;m.stop();m.remove();areas.current.clear()}
  },[])
  useEffect(()=>{
    if(status)return
@@ -141,7 +157,7 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
     const area=areas.current.get(r.name)
     const faded=layer==='Close races'?r.margin>2:layer==='Changes'?prior?.rows[i].winner===r.winner:false
     area?.setStyle({fillColor:faded?(smooth?'#ddd6c3':'#c5cdd1'):smooth?soft(r):tint[r.winner]??tint.Other})
-    area?.setTooltipContent(r.name+' · '+r.winner+' +'+r.margin.toFixed(2)+' vs '+r.runner)
+    seatTips.current.set(r.name,r.name+' · '+r.winner+' +'+r.margin.toFixed(2)+' vs '+r.runner)
    }
  },[status,projection,layer,prior])
  useEffect(()=>{

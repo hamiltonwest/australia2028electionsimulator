@@ -95,13 +95,25 @@ export class ArtLayer extends L.Layer{
   const pattern=x.createPattern(this.tile,'repeat')
   if(pattern){pattern.setTransform(new DOMMatrix().scale(.5/s));fill('wood',pattern)}
   line('river','#8fb0b4',1.6*k)
-  fill('water','#a9c3c4')
+  fill('water','#c3d3d0')
   line('water','#7d9ea3',.8)
   line('minor','#fffaf0d9',1.5*k)
   line('main','#7a6d55',3.6*k);line('main','#fff6df',2.3*k)
   line('highway','#4a3a14',5.6*k);line('highway','#f0c768',3.6*k)
   line('rail','#3a3327',1.2*k);x.lineCap='butt';line('rail','#3a3327',4.4*k,[1.3,6.500]);x.lineCap='round'
   line('border','#6b604999',1.4,[5,4])
+  // Blend the edge of the street extract into the national map without obscuring it.
+  const edge=Math.min(90/s,Math.min(art.w,art.h)*.08)
+  x.save()
+  x.globalCompositeOperation='destination-out'
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+   const left=dx<0?art.w:0,top=dy<0?art.h:0
+   const mask=x.createLinearGradient(left,top,left+dx*edge,top+dy*edge)
+   mask.addColorStop(0,'black');mask.addColorStop(1,'transparent')
+   x.fillStyle=mask
+   x.fillRect(-art.w,-art.h,3*art.w,3*art.h)
+  }
+  x.restore()
   line('seat','#fffaf0',7);line('seat',ink,3.2)
  }
 }
