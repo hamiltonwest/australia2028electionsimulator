@@ -289,7 +289,7 @@ div.bd-areas.none{display:grid;place-items:center;min-height:110px;color:var(--s
  .bd-cols{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
  .bd-cols::-webkit-scrollbar{display:none}
  .bd-cols>*{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:auto}
- .bd[data-step="0"] .bd-table{clip-path:inset(0)}
+ .bd-table{clip-path:inset(0)}
  .bd-where{padding:12px 12px 0;border:0}.bd-map{height:150px}
  .bd-table{justify-content:flex-start;padding:14px 12px;gap:8px}
  .bd-table h1{font-size:24px}.bd-sub{font-size:14px}
@@ -406,11 +406,13 @@ div.bd-areas.none{display:grid;place-items:center;min-height:110px;color:var(--s
  .bd-sub{margin-bottom:4px}
  .bd-table h1{margin-top:2px}
  .bd-card{--cw:min(56vw,260px)}
- .bd-stage .bd-card .tc-3d{min-height:calc(var(--cw) * 1.86)}
- .bd-stage{flex:none;height:auto;min-height:calc(min(56vw,260px) * 1.86 + 44px);margin:6px 0 12px}
+ .bd-stage{flex:none;height:auto;min-height:calc(min(56vw,260px) * 1.68 + 40px);margin:6px 0 12px}
  .bd-card.c1:not(.solo){left:calc(50% - var(--cw) * .74);top:0}
  .bd-card.c2{left:calc(50% - var(--cw) * .26);top:16px}
  .bd-card.solo{--cw:min(66vw,290px)}
  .bd-pickers{margin-bottom:6px}
  .bd-dock{padding-top:12px;gap:10px}
 }
+
+/* Phones: keep the page colour dark under the dock and behind the browser bars */
+@media (max-width:980px){html:has(.cdesk.bd),html:has(.cdesk.bd) body{background:#15120d}}

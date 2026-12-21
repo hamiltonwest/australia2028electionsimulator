@@ -1,8 +1,9 @@
 // Election night (beta): live count, booth map, call, campaign rating and achievements.
-import {useEffect,useLayoutEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode} from 'react'
+import {useEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode} from 'react'
 import {official} from './partyColours'
 import {animationPace} from './motion'
 import {achievementLog,achievements,callAt,clock,earnedTonight,nightBooths,rating,ticks,type Booth} from './night'
+import {areasOf} from './areas'
 import './night.css'
 
 type Props={seat:string,seed:number,names:Record<string,string>,primary:Record<string,number>,pair:[string,string],share:number,won:boolean,
@@ -64,7 +65,7 @@ export function Night({seat,seed,names,primary,pair,share,won,standing,member,on
      <div className={'nSide right'+(lead===false?' lead':'')} style={{'--p':colour(rival)} as CSSProperties}><small>{names[rival]??rival}</small><b>{labor===undefined?'–':(100-labor).toFixed(2)+'%'}</b><span>{names[rival]??rival} candidate</span></div></div>
     <div className="nTug" style={{'--r':colour(rival)} as CSSProperties}><i style={{width:(labor??50)+'%'}}/></div>
     <div className="nTugL"><span>{names.ALP??'Labor'}</span><span>50%</span><span>{names[rival]??rival}</span></div></div>
-   <BoothMap booths={booths} k={k} rival={rival}/>
+   <SeatMap seat={seat} booths={booths} k={k} rival={rival}/>
    <div className="nPrim"><small className="nK">First preferences</small>
     {Object.entries(live).sort((x,y)=>primary[y[0]]-primary[x[0]]).map(([code,v])=><div key={code} className="nPr"><span>{names[code]??code}</span><i><u style={{width:(k?v/top*100:0)+'%',background:colour(code)}}/></i><b>{k?v.toFixed(2)+'%':'–'}</b></div>)}</div>
    <div className="nFeed" aria-live="polite"><small className="nK">{done?'Last to report':'Booths reporting'}</small>
@@ -104,37 +105,50 @@ function primaryAt(primary:Record<string,number>,final:number,now:number|undefin
  return Object.fromEntries(Object.entries(primary).filter(([,v])=>v>0).map(([c,v])=>[c,Math.max(0,c==='ALP'?v+d*.8:c===rival?v-d*.8:v)]))
 }
 
-function BoothMap({booths,k,rival}:{booths:readonly Booth[],k:number,rival:string}){
- const box=useRef<HTMLDivElement>(null)
- const [w,setW]=useState(360)
+// Draft A: the real seat from its campaign areas. A fisheye lens centred on the busiest booths
+// gives the town room without bending the map into straight lines.
+const VW=340,VH=310
+function lens(seat:string,booths:readonly Booth[]){
+ const data=areasOf(seat)
+ const pts=[...(data?.areas.flatMap(a=>a.shape.flat())??[]),...booths.filter(b=>b.at).map(b=>b.at!)]
+ const lat=pts.reduce((s,p)=>s+p[0],0)/pts.length,k=Math.cos(lat*Math.PI/180)
+ const flat=([la,ln]:[number,number]|number[])=>[ln*k,-la] as [number,number]
+ const town=booths.filter(b=>b.kind==='booth'&&b.at).map(b=>flat(b.at!))
+ const cx=town.reduce((s,p)=>s+p[0],0)/town.length,cy=town.reduce((s,p)=>s+p[1],0)/town.length
+ const raw=pts.map(flat),R=Math.max(...raw.map(p=>Math.hypot(p[0]-cx,p[1]-cy)))||1,d=1.8
+ const eye=([x,y]:[number,number])=>{const dx=x-cx,dy=y-cy,r=Math.hypot(dx,dy)/R;if(!r)return [x,y] as [number,number];const f=(1+d)*r/(1+d*r)/r;return [cx+dx*f,cy+dy*f] as [number,number]}
+ // Fit the polling places, not the whole seat: empty paddocks can run off the edge.
+ const all=booths.filter(b=>b.at).map(b=>eye(flat(b.at!))),x0=Math.min(...all.map(p=>p[0])),x1=Math.max(...all.map(p=>p[0])),y0=Math.min(...all.map(p=>p[1])),y1=Math.max(...all.map(p=>p[1]))
+ const pad=26,sc=Math.min((VW-2*pad)/(x1-x0||1),(VH-2*pad)/(y1-y0||1)),ox=(VW-(x1-x0)*sc)/2,oy=(VH-(y1-y0)*sc)/2
+ return (p:[number,number]|number[])=>{const [x,y]=eye(flat(p));return [ox+(x-x0)*sc,oy+(y-y0)*sc] as [number,number]}
+}
+function SeatMap({seat,booths,k,rival}:{seat:string,booths:readonly Booth[],k:number,rival:string}){
  const [tip,setTip]=useState<number|null>(null)
- useLayoutEffect(()=>{const el=box.current;if(!el)return;const o=new ResizeObserver(()=>setW(el.clientWidth||360));o.observe(el);setW(el.clientWidth||360);return ()=>o.disconnect()},[])
- const H=300,strip=66,MH=H-strip
- const pos=useMemo(()=>{
-  const geo=booths.filter(b=>b.kind==='booth'&&b.at)
-  const la=geo.map(b=>b.at![0]),ln=geo.map(b=>b.at![1])
-  const la0=Math.min(...la),la1=Math.max(...la),ln0=Math.min(...ln),ln1=Math.max(...ln)
-  // Half true position, half rank, so outlying booths don't squeeze the suburbs into a corner.
-  const rank=(v:number,all:number[])=>all.filter(x=>x<v).length/Math.max(1,all.length-1)
-  const fx=(b:Booth)=>.5*(b.at![1]-ln0)/(ln1-ln0||1)+.5*rank(b.at![1],ln),fy=(b:Booth)=>.5*(la1-b.at![0])/(la1-la0||1)+.5*(1-rank(b.at![0],la))
-  const xy:([number,number]|null)[]=booths.map(b=>b.kind==='booth'&&b.at?[24+fx(b)*(w-48),22+fy(b)*(MH-34)]:null)
-  const gap=Math.min(36,Math.sqrt(w*MH/Math.max(1,geo.length))*.78)
-  for(let it=0;it<240;it++)for(let i=0;i<xy.length;i++){const p=xy[i];if(!p)continue
-   for(let j=i+1;j<xy.length;j++){const q=xy[j];if(!q)continue;const dx=q[0]-p[0],dy=q[1]-p[1],d=Math.hypot(dx,dy)||.1;if(d<gap){const f=(gap-d)/2/d;p[0]-=dx*f;p[1]-=dy*f;q[0]+=dx*f;q[1]+=dy*f}}
-   p[0]=Math.max(20,Math.min(w-20,p[0]));p[1]=Math.max(20,Math.min(MH-12,p[1]))}
-  const extra=booths.map((b,i)=>b.kind==='booth'?-1:i).filter(i=>i>=0)
-  extra.forEach((i,j)=>xy[i]=[w/2+(j-(extra.length-1)/2)*Math.min(96,(w-40)/extra.length),H-strip/2+6])
-  return {xy,size:Math.max(22,gap*.92),labels:extra.length<=4}
- },[booths,w])
- return <div className="nMap" ref={box} style={{'--hex':pos.size+'px'} as CSSProperties} onClick={e=>{const el=(e.target as HTMLElement).closest('[data-i]') as HTMLElement|null;setTip(el&&Number(el.dataset.i)<k?Number(el.dataset.i):null)}}>
-  <div className="nStrip" aria-hidden="true"><small>Pre-poll and postal votes</small></div>
-  {booths.map((b,i)=>{const p=pos.xy[i]!,on=i<k,l=b.v>=50,strength=Math.min(1,Math.abs(b.v-50)/16)
-   return <button type="button" key={b.name} data-i={i} className={'nHex'+(b.kind==='booth'||!pos.labels?'':' big')+(on?' on':'')+(i===k-1?' last':'')} aria-label={label(b)+(on?(' · Labor '+b.v.toFixed(1)+'%'):' · not yet counted')}
-    style={{left:p[0],top:p[1],'--fill':on?`color-mix(in srgb, ${colour(l?'ALP':rival)} ${35+strength*65}%, #f3ead3)`:undefined} as CSSProperties}>
-    {b.kind!=='booth'&&pos.labels&&<span>{b.kind==='postal'?'Postals':b.name.replace(' Pre-Poll','')}</span>}</button>})}
-  {tip!==null&&pos.xy[tip]&&<div className="nTip" style={{left:Math.max(90,Math.min(w-90,pos.xy[tip]![0])),top:pos.xy[tip]![1]-16}}><b>{label(booths[tip])}</b><br/>Labor {booths[tip].v.toFixed(1)}% · {(100-booths[tip].v).toFixed(1)}%</div>}
+ const data=areasOf(seat)
+ const P=useMemo(()=>lens(seat,booths),[seat,booths])
+ const shapes=useMemo(()=>data?.areas.map(a=>a.shape.map(r=>'M'+r.map(p=>P(p).map(v=>v.toFixed(1)).join(',')).join('L')+'Z').join(''))??[],[P])
+ // Area names, largest first, skipping any that would sit on top of another.
+ const labels=useMemo(()=>{const out:{name:string,x:number,y:number}[]=[];(data?.areas??[]).map(a=>({a,p:P(a.label)})).sort((x,y)=>y.a.share-x.a.share).forEach(({a,p})=>{if(out.every(o=>Math.abs(o.x-p[0])>a.name.length*3.6+o.name.length*3.6||Math.abs(o.y-p[1])>14))out.push({name:a.name,x:p[0],y:p[1]})});return out},[P])
+ const tally=(data?.areas??[]).map(()=>({w:0,s:0}))
+ booths.slice(0,k).forEach(b=>{if(b.kind==='booth'&&b.area!==undefined&&tally[b.area]){tally[b.area].w+=b.w;tally[b.area].s+=b.w*b.v}})
+ const fill=(v:number,soft:number,base:string)=>{const d=Math.min(1,Math.abs(v-50)/14);return `color-mix(in srgb, ${colour(v>=50?'ALP':rival)} ${soft+d*42}%, ${base})`}
+ const extra=booths.map((b,i)=>[b,i] as const).filter(([b])=>b.kind!=='booth')
+ return <div className="nMap nSeatMap" onClick={e=>{const el=(e.target as Element).closest('[data-i]') as HTMLElement|SVGElement|null;const i=el?Number(el.getAttribute('data-i')):-1;setTip(i>=0&&i<k?i:null)}}>
+  <svg viewBox={`0 0 ${VW} ${VH}`} role="img" aria-label={seat+' polling places'}>
+   <g className="nAreas">{shapes.map((d,i)=><path key={i} d={d} style={{fill:tally[i]?.w?fill(tally[i].s/tally[i].w,16,'#f1e8d0'):undefined}}/>)}</g>
+   <g className="nLabels" aria-hidden="true">{labels.map(l=><text key={l.name} x={l.x} y={l.y} textAnchor="middle">{l.name}</text>)}</g>
+   <g className="nPins">{booths.map((b,i)=>{if(b.kind!=='booth'||!b.at)return null;const [x,y]=P(b.at),on=i<k,r=3.6+Math.sqrt(b.w)*1.4
+    if(!on)return <circle key={b.name} cx={x} cy={y} r={2.2} className="nTodo"/>
+    return <g key={b.name} data-i={i} className={'nPin2'+(i===k-1?' last':'')} style={{'--fill':fill(b.v,40,'#f3ead3')} as CSSProperties}>
+     {i===k-1&&<circle cx={x} cy={y} r={r} className="nRipple" style={{stroke:colour(b.v>=50?'ALP':rival)}}/>}
+     <path d={`M${x.toFixed(1)},${y.toFixed(1)}l${(-r*.78).toFixed(1)},${(-r*1.55).toFixed(1)}a${r.toFixed(1)},${r.toFixed(1)} 0 1 1 ${(r*1.56).toFixed(1)},0z`}/>
+     <circle cx={x} cy={y-r*1.85} r={r*.36}/><circle cx={x} cy={y-r*1.3} r={r*1.9} className="nHit"/></g>})}</g>
+  </svg>
+  <div className="nChips">{extra.map(([b,i])=><button type="button" key={b.name} data-i={i} className={i<k?'on':''} style={i<k?{'--fill':fill(b.v,50,'#f3ead3')} as CSSProperties:undefined}>{b.kind==='postal'?'Postals':b.name.replace(' Pre-Poll','')}<small>{b.kind==='postal'?'votes':'pre-poll'}</small></button>)}</div>
+  {tip!==null&&<div className="nTip2" role="status"><b>{label(booths[tip])}</b> · Labor {booths[tip].v.toFixed(1)}% · {names2(rival)} {(100-booths[tip].v).toFixed(1)}%</div>}
  </div>
 }
+const names2=(code:string)=>({COA:'Coalition',LIB:'Liberal',LNP:'LNP',GRN:'Greens',IND:'Independent',ON:'One Nation'} as Record<string,string>)[code]??code
 
 function burst(cv:HTMLCanvasElement|null){
  if(!cv)return
