@@ -94,7 +94,9 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
   // Ask for the seat's own map at the same time as the national outline.
   if(smooth&&!targeting)loadArt(seat).catch(()=>{})
   // SVG avoids a pending canvas redraw after the board unmounts.
-  const m=map.current=L.map(el.current!,{preferCanvas:false,zoomSnap:smooth?.1:.25,minZoom:smooth?1:2,maxZoom:16,attributionControl:false,zoomAnimation:smooth,markerZoomAnimation:smooth,zoomControl:!smooth})
+  const m=map.current=L.map(el.current!,{preferCanvas:false,zoomDelta:smooth&&!targeting?.5:1,wheelPxPerZoomLevel:smooth&&!targeting?120:60,zoomSnap:smooth?.1:.25,minZoom:smooth?1:2,maxZoom:16,attributionControl:false,zoomAnimation:smooth,markerZoomAnimation:smooth,zoomControl:!smooth})
+  // Keep the national geography beneath transparent streets and above the sea.
+  if(smooth)m.createPane('geography').style.zIndex='320'
   const far=()=>el.current?.toggleAttribute('data-far',m.getZoom()<6.5)
   far();m.on('zoomend',far)
   if(smooth)L.control.zoom({position:'topright'}).addTo(m)
@@ -110,7 +112,7 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
   const controller=new AbortController()
   fetch('../campaign-geography/seats'+(trial?'-light':'')+'.geojson',{signal:controller.signal}).then(r=>r.json()).then(data=>{
     if(controller.signal.aborted)return
-    L.geoJSON(data,{...(smooth?{style:{className:'seatArea'}}:{}),onEachFeature(f,l){
+    L.geoJSON(data,{...(smooth?{pane:'geography',style:{className:'seatArea'}}:{}),onEachFeature(f,l){
       const name=f.properties.name
       const s=seats.find(s=>s.n===name)!
       const area=l as L.Polygon
@@ -127,7 +129,7 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
     }}).addTo(m)
     ready('')
     if(smooth)fetch('../campaign-geography/national.json',{signal:controller.signal}).then(r=>r.json()).then((lines:Lines)=>{
-     for(const k of ['roads','highways','borders'] as const)L.polyline(lines[k],{interactive:false,className:'nat '+k,smoothFactor:1.5}).addTo(m)
+     for(const k of ['roads','highways','borders'] as const)L.polyline(lines[k],{pane:'geography',interactive:false,className:'nat '+k,smoothFactor:1.5}).addTo(m)
     }).catch(()=>{})
   }).catch(()=>{if(!controller.signal.aborted)ready('Map unavailable. Use the electorate list.')})
   return ()=>{controller.abort();observer.disconnect();map.current=null;m.stop();m.remove();areas.current.clear()}

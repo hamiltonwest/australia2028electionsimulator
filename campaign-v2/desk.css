@@ -81,10 +81,14 @@ body:has(.cdesk){background:#e9e1cd}
 .cdesk .deskMain{flex:1;min-height:0;display:grid;align-items:stretch;background:none;grid-template-columns:minmax(0,1fr) clamp(590px,48vw,900px);grid-template-rows:minmax(0,1fr) auto;gap:10px 14px;padding:10px 16px}
 .cdesk .mapColumn{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--stock)}
 .cdesk .atlas{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
-.cdesk .geo{flex:1;height:auto;min-height:0;border-radius:0;background:#c3d3d0;font-family:var(--text)}.cdesk .geo[data-art]{background:#e2d9c2}
+.cdesk .geo{flex:1;height:auto;min-height:0;border-radius:0;background:#c3d3d0;font-family:var(--text)}
 .cdesk .geo path{transition:fill .5s ease}
-/* The illustrated map. Seat shapes stay underneath it for taps. */
-.cdesk .geo[data-art] .seatArea{fill-opacity:0!important;stroke-opacity:0!important}.cdesk .geo[data-art] .nat{display:none}:where(.cdesk) .mapArt{animation:appear .4s ease-out}
+/* Local roads sit above the national network. Keep seats visible beyond the street data. */
+.cdesk .geo[data-art] .nat{opacity:.42}
+@media(prefers-reduced-motion:no-preference){
+ .cdesk .geo .mapArt{transition:opacity .22s ease-out}
+ .cdesk .geo .leaflet-zoom-anim .mapArt{transition:transform .25s cubic-bezier(0,0,.25,1),opacity .22s ease-out}
+}
 .cdesk .geo .nat{fill:none;stroke:#fffaf0;stroke-width:1.1;stroke-opacity:.8}.cdesk .geo .highways{stroke:#f7e3ae;stroke-width:1.8;stroke-opacity:.95}.cdesk .geo .borders{stroke:#1a1814;stroke-width:1.2;stroke-opacity:.65;stroke-dasharray:5 4}.cdesk .geo[data-far] .nat{stroke-width:.7px}.cdesk .geo[data-far] .highways{stroke-width:1.1px}.cdesk .geo[data-far] .borders{stroke-width:1px}
 :where(.cdesk) .townName{display:grid;place-items:center;white-space:nowrap;pointer-events:none;font:650 12.5px/1 var(--text);color:#2b261d;text-shadow:0 0 3px #fffaf0,0 0 3px #fffaf0,0 0 2px #fffaf0,0 0 1px #fffaf0;animation:appear .3s ease-out}:where(.cdesk) .townName.beyond{color:#5a5243;font-weight:550}
 .cdesk .stateName{pointer-events:auto;cursor:pointer;line-height:14px;text-shadow:0 0 3px #fffdf7,0 0 3px #fffdf7,0 0 2px #fffdf7,0 0 1px #fffdf7}:where(.cdesk) .stateName b{font-size:15px;line-height:17px}:where(.cdesk) .stateName span{white-space:nowrap}
