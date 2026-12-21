@@ -222,6 +222,7 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
  const [step,setStep]=useState(0)
  const [leaving,leave]=useState(false)
  const cols=useRef<HTMLDivElement>(null)
+ const settleStep=useRef<number>(undefined)
  useEffect(()=>{animationPace()},[])
  const p=useMemo(()=>progress(localStorage),[])
  const row=rows.find(r=>r.name===seat)!
@@ -250,6 +251,7 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
  const shown=rows.filter(r=>filters[filter](r)&&(!query||(r.name+' '+r.member+' '+r.state+' '+partyName[r.party]).toLowerCase().includes(query.toLowerCase())))
  const choose=(s:string)=>{setSeat(s);setNominee(undefined);if(innerWidth<=980)go(1)}
  function go(n:number){
+  window.clearTimeout(settleStep.current)
   setStep(n)
   const el=cols.current
   if(el&&innerWidth<=980)el.scrollTo({left:n*el.clientWidth,behavior:animationPace()?'smooth':'auto'})
@@ -257,9 +259,24 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
  useEffect(()=>{
   const el=cols.current
   if(!el)return
-  const on=()=>{if(innerWidth<=980)setStep(Math.round(el.scrollLeft/el.clientWidth))}
-  el.addEventListener('scroll',on,{passive:true})
-  return ()=>el.removeEventListener('scroll',on)
+  // Taps select immediately. Only reconcile swipes after snapping, so a
+  // smooth scroll past another panel cannot change the tab or bottom action.
+  const settle=()=>{
+   if(innerWidth>980||!el.clientWidth)return
+   const page=el.scrollLeft/el.clientWidth
+   const index=Math.max(0,Math.min(2,Math.round(page)))
+   if(Math.abs(page-index)*el.clientWidth<2)setStep(index)
+  }
+  // Older iOS versions lack scrollend. Cancel pending callbacks on a new tap.
+  const onScroll=()=>{
+   window.clearTimeout(settleStep.current)
+   settleStep.current=window.setTimeout(settle,110)
+  }
+  el.addEventListener('scroll',onScroll,{passive:true})
+  return ()=>{
+   window.clearTimeout(settleStep.current)
+   el.removeEventListener('scroll',onScroll)
+  }
  },[])
  const saveLabel=mode==='national'?status(trialPrefix+'campaign_national_1_'+party+'_'+scenario):
   ready&&nominee?status(slot(leader,nominee,seat as SeatName,scenario)):'Not playable yet'
