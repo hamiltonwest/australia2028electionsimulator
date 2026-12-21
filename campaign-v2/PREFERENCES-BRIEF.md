@@ -1,0 +1,189 @@
+# Primary vote and preferences · plan
+
+[Roadmap](ROADMAP.md) · [Design brief](DESIGN-BRIEF.md) · [B2 balance](BALANCE-B2.md)
+
+Status: plan, not built. Written 21 Dec 2026.
+
+## Why
+
+Today every local campaign point is Labor primary vote, taken only from the Coalition. Greens, One Nation and independent primaries never move, preference flows are fixed, and the player only sees the after-preferences figure. In practice an Australian seat is won in two steps:
+
+1. You win **first preferences**, the primary vote.
+2. You **survive the count** on other parties' preferences, which their how-to-vote (HTV) cards steer.
+
+This plan makes both steps something the player can see and play.
+
+## What exists already
+
+- **Count engine** (`assets/js/engine.js`): full preference distribution by party group (Labor, Coalition, Greens, One Nation, independents, others). It already supports how-to-vote cards per party (`D.htv[e] = {o: order, o0: 2025 order, f: share who follow, f0: share now}`), with a default card per party (`htvDefault`) and a test that a changed card moves seats (`htv.test.js`). The main simulator's sandbox edits these cards today.
+- **`house()`** shifts only Labor's primary, taking it from the Coalition, then counts every seat with one shared flow setting.
+- **B2 stakes** (`stakes.ts`) already work through a table of primary points against two-party share for the home seat, so a change to preferences can be fed in by rebuilding that table.
+- **HTV artwork** is in `assets/img/htv` (Labor red, Greens green, and leader cut-outs).
+
+## The plan in five stages
+
+### H1 · Show the primary (small)
+
+- **Top bar score:** "Primary 38.2% · After preferences 53.1%". The score tap shows a primary bar for every party in the seat, plus the final-two count rounds already produced by `house()` (the `trace`).
+- **Dispatch:** each day's result reads in primary first, for example "+1.4 primary → +1.1 after preferences".
+- **News ticker:** a "Count" line when the final two change, for example "Greens now second in Grayndler".
+
+Check: the numbers match `house()` exactly, and the standard game is unchanged.
+
+### H2 · Voter groups: who you win, and who preferences you (large, the core)
+
+Each seat's voters are split into **voter groups**. Every group has two numbers the player can move:
+
+- **Primary pull:** how many of the group vote Labor first. Moving this changes your primary vote.
+- **Preference lean:** of the group members who vote Greens, One Nation, independent or other first, how many number Labor above your main opponent. Moving this changes your after-preferences share without changing your primary.
+
+| Group | Typical home | Leans first to | Second-preference behaviour |
+| --- | --- | --- | --- |
+| Young renters | Inner city, near uni and rail | Greens, Labor | Strongly Labor over Coalition |
+| Mortgage-belt families | Middle and outer suburbs | Labor, Coalition | Split, and moves with cost-of-living news |
+| Retirees | Older suburbs, coast, towns | Coalition, Labor | Mild Coalition. Independents' voters split |
+| Tradies and small business | Outer suburbs, growth corridors | Coalition, One Nation | One Nation voters mostly to Coalition |
+| Multicultural communities | Logan, Ashfield, Norlane and similar | Labor | Strongly Labor, but can be lost on local issues |
+| Rural and peri-urban | Edge areas such as Dayboro, Bannockburn and Samford | Coalition, independents, One Nation | Independents' voters split. Protest voters mostly Coalition |
+
+- **Group sizes come from the sandbox's census data, which already exists for every seat** (`sim-data.js`):
+  - **`cr`:** 35 census figures per seat, such as renting, aged 65+, tradies and technicians, born overseas, farming, mortgage stress and apartment dwellers.
+  - **`cz`:** the same 35 figures as z-scores against the national average.
+  - **`census.f`:** their names.
+
+  Each group is built from a few of these:
+
+  | Group | Census figures used |
+  | --- | --- |
+  | Young renters | Renting, aged 18–34, apartments |
+  | Mortgage-belt families | Owned with a mortgage, couples with children, mortgage stress |
+  | Retirees | Aged 65+, median age |
+  | Tradies and small business | Tradies and technicians, construction, trade certificate |
+  | Multicultural communities | Born overseas, language other than English, plus the Muslim, South Asian, Chinese, Vietnamese and Filipino figures |
+  | Rural and peri-urban | Farming occupations, city–country seat type |
+
+  Within a seat, areas get their share from the 2025 booth primaries (`booths-2025.js`). Each area card shows its top two groups.
+- **Each group's party lean comes from the sandbox's demographic divides** (`dfac`: education, age, renters v owners, mortgage-belt squeeze, multicultural, city–country, affluence, secular v religious, hardship, family suburbs, Muslim, Chinese-Australian and South Asian communities). Each divide already has fitted points per party for one standard deviation (`load` and `slope`), and the engine already applies them seat by seat (`demoF`). Group standing becomes a divide setting for the home seat only, so the numbers stay the main simulator's numbers. The sandbox's named shifts, such as "Tradies swing to One Nation" and "Apartment renters go Green", become ready-made event answers.
+- **Group standing runs from −3 to +3**, starting at 0. Each step changes primary pull by about 1 point within the group and preference lean by 6 percentage points.
+
+#### How everything ties in
+
+**Between-turn events.** Every answer moves one to three groups, in both directions. The newspaper answer buttons show it with group icons, for example "Retirees ▲ · Young renters ▼".
+
+| Event | Answer | Effect |
+| --- | --- | --- |
+| Hospital wants a hearing | Back the nurses' roster claim | Retirees +1, Families +1, Tradies −1 (cost) |
+| Rental crisis rally | Join the march | Young renters +2 (Greens voters preference you more), Retirees −1 |
+| Local factory closing | Promise a retraining fund | Tradies +1, Families +1, PP −10 |
+| Mosque extension objection | Defend the approval | Multicultural +2, Rural −1 |
+
+**Cards.**
+- **Venue:** the area decides who you reach. A day's gain lands on each group in proportion to its share of that area.
+- **Diary cards carry a group tag.** Seniors forum: Retirees. Uni O-week stall: Young renters. Footy club canteen: Families, Tradies. Temple or mosque open day: Multicultural. Country show: Rural. A tagged card adds +1 group standing on success (once per group per three days), and its reach counts double toward that group's primary.
+- **Crew:** some Crew cards favour a group, such as Volunteer drivers for Rural and Phone bank callers for Retirees.
+- **N2–N4:** new cards built on groups, such as "Community radio interview: +1 standing with every group under 0" and "Targeted mailout: move 1 standing from one group to another".
+
+**Decisions** (political power).
+- **Phone bank** chooses a group: +1 standing with it, in place of +8 Support.
+- **Press release** chooses an issue. It gives +1 standing with the groups that care and −1 with one that disagrees.
+- **Postal vote drive:** Retirees +1 and a stronger early-vote effect.
+- **Doorknock blitz:** +1 standing with the top group in today's area.
+- **New decision "Courting the minor vote" (25 PP):** +1 preference lean with one group only, with no primary effect. A pure preference play.
+
+**HTV card (H3).** Each deal has a group reaction. The Greens swap gives Young renters +1 and Retirees −1. The One Nation exchange gives Tradies +1 and Rural +1, but Multicultural −2 and Young renters −2. Deals work on group preference lean, so a deal is worth most in a seat full of the groups it pleases.
+
+**The rival** campaigns for groups too. Its bus targets the area whose groups it leads least with, and the news ticker says so: "Coalition courting retirees in Belmont".
+
+#### In the engine
+
+- **Primary:** a group's standing change is fed into the engine's own demographic step (`demoF`, the same code the sandbox sliders use) for the home seat. That moves every party's primary by the fitted amounts, instead of only taking from the Coalition as now.
+- **Preferences:** for each minor party in the home seat, its flow to Labor versus the main opponent becomes the 2025 flow plus the sum over groups of (group's share of that party's voters × group lean change). This edits only the home seat's row of the flow matrix in the copy of the data passed to `count()`.
+- **B2 stakes:** groups feed the same primary-to-share table. A preference gain lifts the whole table, but the floor stays anchored to the opening.
+
+#### On screen
+
+- **Voter groups panel** (a tap on the seat score): one row per group with its icon, size, a primary bar showing you against your opponent, and a preference meter ("6 in 10 of their Greens and minor voters put you ahead of the Coalition").
+- **Plan preview:** "+1.6 primary · Families +1".
+- **Dispatch:** a "Groups" line, for example "Retirees warming (+1) · Tradies cooler (−1)".
+
+Check: B2 rerun with groups switched on, where scripts that ignore groups should finish within ±1 point of today. Add a test that every event answer, card tag and decision group effect appears in its printed text.
+
+### H3 · The how-to-vote card event (medium, the centrepiece)
+
+**When:** a between-turn newspaper event at the end of **day 8**, before early voting opens on day 10. Front page: "Preference deals close tonight". Cards are printed on day 9 and handed out from day 10.
+
+**What you choose:**
+
+1. **Your own card.** Choose who you number 2 and 3 (drag on a cream ballot card with numbered boxes, laid out like the main site's HTV cards). Your order matters only if Labor is knocked out, but other parties watch it.
+2. **One preference deal**, offered from the minor parties standing in your seat. Each deal changes how that party's card treats you:
+
+| Deal | What they do | What it costs you | Typical effect |
+| --- | --- | --- | --- |
+| Greens swap | Greens card puts Labor 2nd and pushes harder (more Greens voters follow the card) | You number Greens 2nd. Some centre voters dislike it: −0.3 primary from the centre pool | +0.4 to +1.0 after preferences in seats with a big Greens vote |
+| Independent or minor-party swap | Their card ranks Labor above the Coalition, where it was split | You rank them 2nd, and it takes 15 PP to seal | +0.3 to +1.2 where independents poll strongly |
+| Open ticket | No deal, so cards stay at their 2025 flows | Nothing | 0 |
+| One Nation exchange | One Nation runs an open card instead of putting the Coalition first | You rank One Nation above the Greens. Unity −15, a "Labor deal with One Nation" headline, and the Greens card goes open in reply | +0.5 to +1.5 in outer-suburban and regional seats, and −0.5 to −1.0 where the Greens are big. A true gamble |
+
+3. **Your group standings set the price.** A deal with a party whose voters sit in groups that like you is worth more, and the preview shows this.
+4. **The rival answers.** Seeded, and shown the next morning: the Coalition may sign its own deal (for example a One Nation card putting the Coalition first more firmly). The player sees "Coalition and One Nation swap preferences · flows to Coalition +6%".
+
+**How it works in the engine:** only the home seat's count changes. `house()` gets an optional per-seat HTV override and passes a copy of the data, with `htv` and the flow matrix adjusted, to `count()` for that seat. The B2 stakes table (primary points against share) is rebuilt with the deal in place, so all later days, floors and walls use the new preference picture. The floor stays anchored to the original opening, so a deal can't raise your floor.
+
+**Preview before you commit:** each option shows its expected change after preferences, worked out by recounting the seat at today's primaries ("Greens swap · about +0.7 after preferences · centre −0.3 primary"). Flow bars show each party's split to Labor, before and after.
+
+### H4 · Handing out the cards (small, links M4 standing)
+
+An HTV card only works if someone hands it out. The share of each party's voters who **follow** its card (`f` in the engine) depends on booth coverage:
+
+- **Your areas' standing** (M4) raises how many of your own voters follow your card, and how strongly your deal partner's voters follow theirs, because your volunteers staff joint booths. Standing 3 in an area: +6% follow there. Standing 0: −4%.
+- **Polling-place stops from day 10** count double for coverage.
+- **New Crew card "Booth captains"** for N2: +coverage at today's stop's area for the rest of the campaign.
+
+This gives the late campaign a second goal besides primary vote: cover the booths where the deals pay.
+
+### H5 · National preferences (later, with M5)
+
+The PM and opposition leader run the same event at party level on day 8: a national Greens or One Nation preference strategy, which changes the default cards in every seat. It uses the engine's existing global flow controls (`dLG`, `dCoa`, `coaON`) and the main simulator's HTV path. Local deals in the player's seat still override.
+
+## Re-tuning the B2 stakes
+
+Groups and preferences add new ways to move the seat, so the B2 stakes (`stakes.ts`: scale 6, floor 35% of margin, slip 30%, news ±1.2, momentum 10%) must be re-tuned as each stage lands.
+
+- **Everything goes through the stakes.** Group, event and preference gains pass through the same walls, momentum and slip as card gains. A preference deal rebuilds the primary-to-share table but keeps the original floor. This stops stacking past the walls.
+- **Keep the targets, retune the knobs.** After H2, H3 and H4, rerun `STAKES=1 b2-local.mjs` and hold these:
+
+  | Seat | Average play | Good play | Bad play |
+  | --- | --- | --- | --- |
+  | Dickson | 45–55 | 70–85 | under 15 |
+  | Corio and Rankin | 70–78 | 85–92 | under 30 |
+  | Grayndler and Sydney | 85–93 | 95+ | under 50 |
+
+  Change one knob at a time, in this order: scale, then floor, then news swing. Record each change in BALANCE-B2.md.
+- **Scripts learn the new tools.** The spending script gains group targeting and a fixed deal per run, so "good play" keeps meaning good use of every tool.
+- **Wider use means a bigger retune.** If voter groups reach national play (H5), the national B2 numbers (about one seat per campaign today) are re-measured before any national stakes are built.
+
+## Balance targets
+
+- A good deal is worth **0.5–1.5 points** after preferences. That is enough to swing Dickson, but should not decide a seat on its own when the campaign is weak.
+- **No option is always right.** Over 300 seeded runs per seat, each of the four deals should be the best choice in at least one seat or scenario.
+- **The One Nation exchange** should have a positive average only in seats where One Nation polls over 10%.
+- **Booth coverage** (H4) should move follow rates by at most ±8%.
+- Any B2 stakes results still hold. Rerun `b2-local.mjs` with each fixed deal as a script policy.
+
+## Build order and size
+
+| Stage | Size | Depends on | First check |
+| --- | --- | --- | --- |
+| H1 Show the primary | 1 session | Nothing | `house()` totals match. Standard game unchanged |
+| H2 Voter groups | 3–4 sessions | H1, area booth data | B2 rerun within ±1 point. Printed group effects match the game |
+| H3 HTV event | 2–3 sessions | H1. H2 helps but is not needed | Engine recount equals preview. Reload and Undo keep the choice |
+| H4 Handing out cards | 1 session | H3, M4 standing | Follow-rate range test |
+| H5 National | With M5 | H3 | Main simulator HTV test still passes |
+
+Saved games: H3 adds the deal to the save, so beta saves reset once, as with any push.
+
+## Open questions for review
+
+1. Should independent and minor deals name the real local parties and candidates (from the 2025 ballot), or use generic labels such as "Local independent"? Real names are richer, but need care with living candidates.
+2. Should the One Nation exchange exist at all for Labor? It is historically rare, but makes the dilemma sharp.
+3. Should deals ever be revealed as broken on election night (a partner's card handed out half-heartedly)? This adds luck, which the B2 drafts deliberately removed.

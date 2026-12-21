@@ -26,7 +26,13 @@
 
 **Full map screen in beta** — The map fills the screen on phones and desktop with your [cards fanned over it](DESIGN-BRIEF.md#2f-the-campaign-screen--full-map-hand-and-news). Every card has the same layout, stamina is brass hexagons, and tapping a pin plays its card. A moving news ticker replaces the Today line.
 
-**B2 measured · adjustments next** — [B2](BALANCE-B2.md) found that the Coalition gap comes from the starting map, not the rules. The bigger issue is that campaigns barely move results: about one seat nationally, and under a point locally for careful play. Four of the five local seats can't be lost. Next: one balance adjustment at a time (campaign strength, even openings, decision prices), then N1.
+**B2 · local stakes in beta** — [B2](BALANCE-B2.md) found that campaigns barely moved results. Draft 4 is now live in beta local campaigns:
+- campaigns worth 5–10 points;
+- soft walls past the opening and below 50%;
+- safe leads that slip toward a floor;
+- daily news swings and good-streak momentum.
+
+Average play now wins Dickson about half the time, Corio and Rankin about 75 and Grayndler and Sydney about 92, and bad play can lose any seat. Next: the Corio fix, national stakes, even openings and decision prices, then N1. Also planned: [primary vote, voter groups and how-to-vote cards](PREFERENCES-BRIEF.md) (H1–H5).
 
 **New cards · N1–N4 (planned)** — Grow to [150 cards, 50 in each type](CARD-CATALOGUE.md), with no two sharing an effect. N1 starts straight after B2.
 
@@ -49,7 +55,7 @@ This page sets the delivery order and tracks progress. The [interface brief](UI-
 | New cards | N1–N4 | Every card does something different, and campaigns draw different sets | Catalogue drafted, N1 follows B2 |
 | Top bar | T1–T3 | See who you are, whether you are winning and what needs attention in one bar | T1–T3 in beta |
 | Between-turn events | V1–V3 | See what each answer does before choosing it | In beta for local campaigns |
-| Balance | B1–B5 | Separate scenario difficulty from card, leader and event balance | B1, C2b and B2 measured. B2 adjustments next |
+| Balance | B1–B5 | Separate scenario difficulty from card, leader and event balance | B2 local stakes in beta. National and Corio next |
 | E | E5, D4 follow-up, UI-5, 4.2–4.3 | Face a national question each turn and a debate on turn four | Next |
 | F | 4.4–6.0 | Resolve the election, pursue leadership and build a collection | Planned |
 | G | 6.1–7.0 | Expand playable campaigns and prepare for release | Proposed |

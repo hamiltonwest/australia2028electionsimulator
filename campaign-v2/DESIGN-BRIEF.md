@@ -783,3 +783,10 @@ Keep new mechanics behind the beta switch while testing. Verify the standard rou
 - The brass hex emblem is the Campaign ’28 mark. Use it wherever the campaign needs a logo.
 - Step progress is shown as brass hexes on a gilt track (done = gold with a tick, current = pale gold with a pulsing halo, upcoming = dark). Under each step is a single line saying what was chosen.
 - Decorative motion (drifting contour lines, the glint on the rule) stays at an opacity of 0.2 or less and only runs when the pace is above 0.
+
+
+### Local stakes (B2, 21 Dec 2026)
+- **Points.** Seat figures are after preferences. The news "Overnight" line always shows both the headline swing and the slip, signed, to one decimal.
+- **Momentum** uses the brass "hot" news style. It is never red or blue, because those colours are for parties.
+- **Plan preview.** It names any correction in the order Momentum, then Hard ground, and only when the correction is 0.01 points or more.
+- **Next, from the drafts:** a floor line on the seat meter and momentum chevrons beside the vote share. These are planned, not yet built.

@@ -288,3 +288,43 @@ Under Coalition surge, average play wins Dickson 35 times out of 100, Corio 77, 
 - **Safety matters again.** Average play wins Grayndler and Sydney about 90 times in 100 and Corio and Rankin about 78. Bad play still loses the safest seats more often than not.
 - **Corio settles at about 78, not 70.** The test player does unusually well in Corio: its average campaign gains about four times what it does in Sydney. Pushing Corio to 70 with a rule for every seat would drag Grayndler and Sydney down to about 80. A Corio-only check (its shared Torquay centre and booth count) is the better fix.
 - **Dickson is more of a lottery.** Good play there wins 76 times in 100 instead of about 90, because the news swings add luck. A gentler swing of ±0.8 brings Dickson good play back to 79, but average play then wins Corio 91 times and Sydney 97.
+
+## Draft 4 · Built in the beta (21 Dec 2026)
+
+`stakes.ts` holds every number, and `cardRun.play()` applies it when the table passes the seat's lean (beta local campaigns only). The standard game is unchanged.
+
+- **Lookup table.** The game counts the seat once for every local primary point from −30 to +30, so the walls, floor and slip work on the real after-preferences share. This matters most in Grayndler, which is Labor against the Greens, where a primary point is worth only about a third of a share point.
+- **On screen.** The news briefing has an "Overnight" line (headlines and the lead's slip toward its floor) and a "Momentum" line. The plan preview's gain and loss figures include the stakes and name "Momentum" and "Hard ground" when they apply.
+
+### Results from real games (100 seeds, scripts, wins out of 100)
+
+[Per-run results](balance-b2-stakes.csv)
+
+| Seat | Bad play | Average play (knife edge / recovery / surge) | Good play | Model said (average) |
+| --- | --- | --- | --- | --- |
+| Dickson | 11 | 50 / 51 / 40 | 70 | 59 |
+| Corio | 23 | 75 / 80 / 73 | 86 | 78 |
+| Rankin | 27 | 76 / 80 / 71 | 88 | 78 |
+| Grayndler | 42 | 93 / 93 / 93 | 97 | 90 |
+| Sydney | 44 | 91 / 92 / 86 | 95 | 89 |
+
+The real game lands within a few wins of the model. Corio is now 75 for average play, close to the 70 target.
+
+### Why Corio was easy
+
+The same careful script, without stakes and averaged over 40 seeds, per day:
+
+| Seat | Rival met at your stop | Area size bonus | Rival pressure | Net primary per day |
+| --- | ---: | ---: | ---: | ---: |
+| Corio | 39% | +1.5 | 44.0 | +0.021 |
+| Rankin | 27% | +1.0 | 46.7 | +0.010 |
+| Dickson | 26% | +1.0 | 46.9 | −0.004 |
+| Sydney | 26% | −0.1 | 46.9 | −0.003 |
+
+- **Two large areas near the office.** Geelong and Belmont are both large and near, so the cheapest stops also carry the +3 large-area bonus. Every other seat has at most one large near area, and Sydney's only large area is the far one, Balmain.
+- **The rival is met far more often.** Corio has the most stops (31), and the rival's bus mostly picks the big central places the player is already near. Meeting the rival cuts its pressure by 8.
+
+**Possible fixes** (one at a time, then rerun):
+1. Count the large-area bonus only once per day for near areas. This applies to every seat but bites hardest in Corio.
+2. Weight the rival bus away from the player's office area.
+3. Mark Belmont medium. Its 2025 vote count is close to the large threshold, but this is a hand edit to the generated data.

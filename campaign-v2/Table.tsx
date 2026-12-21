@@ -21,6 +21,7 @@ import {classifyTurn,turnTotal,comboSlots} from './verdict'
 import {turnStory} from './headlines'
 import {house,scenarios,type Scenario,type Round} from './house'
 import {nationalTrail} from './national'
+import {campaign as stakeDay,momentumOf,STAKES,type Lean} from './stakes'
 import {HouseBoard,HouseDetails} from './HouseBoard'
 import {useHandMotion} from './motion'
 import {Fragment,useMemo,useRef,type CSSProperties} from 'react'
@@ -91,6 +92,7 @@ function Session({scenario,seat,leader,nominee,back}:{scenario:Scenario,seat:Sea
  if(!save)return <section>Could not read this campaign. <button onClick={()=>set(begin(random(),leader,nominee))}>Replace with a new game</button><button onClick={back}>Back</button></section>
  return <Board fresh={fresh} scenario={scenario} seat={seat} save={save} record={set} back={back} error={error}/>
 }
+const signed=(n:number)=>(n>=0?'+':'−')+Math.abs(n).toFixed(1)
 function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scenario:Scenario,seat:SeatName,save:CardSave,record:(s:CardSave)=>void,back:()=>void,error:boolean}){
  const sites:Sites=useMemo(()=>locations(seat),[seat]),spots=useMemo(()=>spotsOf(seat),[seat]),shared=(name:string)=>{const home=sharedWith(seat,name);return home&&'Shared centre in '+home}
  const [view,setView]=useState(0)
@@ -113,7 +115,15 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const [pledge,setPledge]=useState(false)
  const [swap,setSwap]=useState(false)
  // Replaying the order log is the expensive step. Hovering or picking a card must not repeat it.
- const {g,due,pp,previous,current:dealt,stamina,promise,journal,pending,history}=useMemo(()=>play(save,locations(seat)),[save,seat])
+ // B2 stakes (beta local campaigns): the seat's share with no campaign, for every local primary point from −30 to +30.
+ const lean=useMemo<Lean|undefined>(()=>{
+  if(!trial||!save.leader||!save.experiment)return undefined
+  const sw=nationalTrail(save.seed,DAYS,d,window.ENGINE.count,scenario).swing,lo=-30
+  const shares=Array.from({length:61},(_,k)=>{const l=house(d,window.ENGINE.count,seat,lo+k,sw,scenario).local;return l.winner==='ALP'?50+l.margin:50-l.margin})
+  return {c:shares[-lo],lo,shares}
+ },[save.seed,save.leader,save.experiment,scenario,seat])
+ const {g,due,pp,previous,current:dealt,stamina,promise,journal,pending,history,stake,today:dawn}=useMemo(()=>play(save,locations(seat),lean),[save,seat,lean])
+ const eff=(x:number,ok:boolean)=>stake?stakeDay(stake,x,ok,true).shift:x
  const canSwap=!!pp&&!!dealt&&!!hearingSwap(dealt)
  const rawHand=dealt&&canSwap&&swap?applySwap(dealt,true):dealt
  const adjusted=rawHand?localHand(rawHand,g.tracks,g.orders.length+1,save.seed,previous,selection,save.queued):null
@@ -167,9 +177,11 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    save.queued==='organisers'&&!organiserSites(g,plan,keep[0]?.name).includes(save.target??'')
   const details=pp?[t.local.note,t.trait.note,t.pair.name,queued?.name,future.note,
    convert&&!isBase&&'Resets conversion',outlook(previewEffects(g.tracks,plan,previous,future,save.queued,false,converted),100-t.odds,last)].filter(Boolean):[]
-  return {spent:t.cost,risk:100-t.odds,next:t.next,combo:t.pair.name,gain:t.swing(true),loss:t.swing(false),reach:t.power,
+  const up=stake?stakeDay(stake,t.swing(true),true,true):undefined
+  return {spent:t.cost,risk:100-t.odds,next:t.next,combo:t.pair.name,gain:eff(t.swing(true),true),loss:eff(t.swing(false),false),reach:t.power,
    block:blocked?'Undo decision first':'',
-   context:[t.covered?'Contested':'Unopposed',promise&&(isForum(plan[1])?'Hearing kept':'Promise broken'),...details,'Before events'].filter(Boolean).join(' · ')}
+   context:[t.covered?'Contested':'Unopposed',promise&&(isForum(plan[1])?'Hearing kept':'Promise broken'),...details,
+    up&&up.momentum>.005&&'Momentum +'+up.momentum.toFixed(1),up&&up.resisted<-.005&&'Hard ground '+up.resisted.toFixed(1).replace('-','−'),'Before events'].filter(Boolean).join(' · ')}
  },pp?pins:undefined):null
  const pairs=pp&&current?pairPlans(current,stamina,plan=>{
   const t=assess(g,plan,previous,save.queued)
@@ -248,7 +260,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const Question=trial?EventQuestion:Dispatch,Answered=trial?EventResult:PressResult
  const reports=save.review==='press'&&history[i-1]?.response?<Answered seat={seat} entry={history[i-1]} close={closeReview}/>:
  save.review==='turn'&&result&&history.length>0?<Resolution resumed={resumed} nominee={nominee} leader={leader} turn={i} scenario={scenario} seed={save.seed} result={result} entry={history[i-1]} next={pending?'Answer the press':done?'Election night':'Next turn'} close={closeReview}/>:
- pending?<Question seat={seat} card={pending} date={dates[i-1]} respond={n=>reset({...reply(save,sites,n),review:leader?'press':undefined})}/>:
+ pending?<Question seat={seat} card={pending} date={dates[i-1]} respond={n=>reset({...reply(save,sites,n,lean),review:leader?'press':undefined})}/>:
  archive?.kind==='press'&&history[archive.turn-1]?.response?<Answered archived seat={seat} entry={history[archive.turn-1]} close={()=>setArchive(null)}/>:
  archive?.kind==='turn'&&archivedResult&&history[archive.turn-1]?<Resolution archived nominee={nominee} leader={leader} turn={archive.turn} scenario={scenario} seed={save.seed} result={archivedResult} entry={history[archive.turn-1]} next="Close dispatch" close={()=>setArchive(null)}/>:null
  const points=(n:number)=>pts(n).replace('-','−')
@@ -283,6 +295,11 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    {tag:'Today',hot:true,line:news.headline+'. '+wantedName+' Diary cards gain +9 reach',title:news.headline,effects:[wantedName+' Diary cards +9 reach']},
    {tag:'Rival',hot:true,line:rival.name+' at '+news.target+'. '+rival.hint.replace(/−(?=\d)|-(?=\d)/g,'−').replace(/\.$/,''),title:rival.name+' at '+news.target,text:rival.hint.replace(/-(?=\d)/g,'−'),effects:[...(g.rivalPressure?['Rival pressure −'+g.rivalPressure+' today']:[]),...(rivalArea&&g.standing[rivalArea.index]?['Unanswered, −1 standing in '+rivalArea.name]:[])]},
    {tag:seat,line:person.name.split(' ').at(-1)+' '+(ahead?'ahead':'behind')+' by '+(ahead?local.margin:Math.max(.01,50-alp)).toFixed(2)+' points',text:'An estimate after preferences. You need more than 50% to hold '+seat+'.'},
+   ...(dawn&&stake?[{tag:'Overnight',hot:Math.abs(dawn.news+dawn.slip)>=1,line:'Headlines '+signed(dawn.news)+(dawn.slip<-.005?', lead slipped '+signed(dawn.slip)+' toward '+stake.floor.toFixed(1)+'%':''),
+     text:'Each morning the news moves '+seat+' a little either way. '+(stake.c>50.5?'A safe lead also slips back toward its floor of '+stake.floor.toFixed(1)+'% unless you keep campaigning.':'A true marginal has no cushion to lose.'),
+     effects:[...(Math.abs(dawn.news)>=.005?['News '+signed(dawn.news)+' pts']:[]),...(dawn.slip<-.005?['Lead slipped '+signed(dawn.slip)+' pts']:[])]}]:[]),
+   ...(stake&&momentumOf(stake).days>0?[{tag:'Momentum',hot:true,line:momentumOf(stake).days+' good '+(momentumOf(stake).days===1?'day':'days')+' running · next gain +'+Math.round(momentumOf(stake).next*100)+'%',
+     text:'Each good day in a row adds '+Math.round(STAKES.streak*100)+'% to the next gain, up to +'+Math.round(STAKES.streak*STAKES.streakCap*100)+'%. A backfire resets it.'}]:[]),
    {tag:'House',line:'Labor '+(house.ALP??0)+', Coalition '+(house.COA??0)+', others '+others,text:'76 of 150 seats make a majority.'},
    ...diaryNews(i+1)]:[]
   // M3: a stop's area sets its size bonus, and far areas cost 1 stamina unless Volunteer drivers come along.

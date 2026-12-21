@@ -13,6 +13,7 @@ import {initial,briefing,pts,roll,shuffled,type Run} from './trail.ts'
 import {areaOf,sizeReach} from './areas.ts'
 import {afterTurn,type Decision} from './events.ts'
 import {calendar,leaders,type Leader} from './calendar.ts'
+import {begin as stakeBegin,morning as stakeMorning,campaign as stakeCampaign,shiftTo,type Lean,type Morning,type Applied,type Stake} from './stakes.ts'
 
 type Order={swap?:true,convert?:boolean,target?:string,decision?:Action,pledge?:boolean,keep?:Keep,ids:string[],redraw:boolean,reply?:Decision}
 export type CardSave={target?:string,queued?:Action,experiment?:true,version:3,review?:'turn'|'press',nominee?:Nominee,leader?:Leader,revision?:1,seed:number,orders:Order[],redraw:boolean}
@@ -55,11 +56,12 @@ export function assess(g:Run&{standing?:number[],sites?:Sites,postal?:boolean,tr
  return {area:area?{name:area.name,size:area.size,near:area.near,outside:area.outside,index:area.index}:undefined,held,standing,size,travel,knock,shadow:action==='shadow',release:action==='release',convert,scrutiny,tacticName:opponent?.name,adjustment,power,pressure,rivalPressure,nextPressure,riskCost,early,scale,local,reaction,trait,pair,odds,covered,matched,repeat,cost:Math.max(0,cost(cards)+travel-trait.discount-(action==='extra'?1:0)),next:nextStamina(cards),swing}
 }
 export type TurnResult={
- standing?:Standing,effects?:EffectReport,
+ standing?:Standing,effects?:EffectReport,morning?:Morning,applied?:Applied,
  cards:Pick3,assessment:Omit<ReturnType<typeof assess>,'swing'>,success:boolean,delta:number,
  start:number,finish:number,stamina:number,date:string,commitment:string,response?:ReturnType<typeof afterTurn>['response']
 }
-export function play(save:CardSave,sites:Sites){
+// `lean` switches on the B2 stakes (beta local campaigns): the seat's share with no campaign and its primary-to-share slope.
+export function play(save:CardSave,sites:Sites,lean?:Lean){
  const history:TurnResult[]=[]
  const {seed,orders}=save
  if(save.leader!==undefined&&!Object.hasOwn(leaders,save.leader))throw Error('Unknown leader')
@@ -70,6 +72,8 @@ export function play(save:CardSave,sites:Sites){
  const g={...initial(seed),tracks:attributes('local'),experiment:save.experiment,postal:false,standing:[] as number[],built:[] as boolean[],lastArea:-1,standingLog:[] as Standing[],sites:save.leader?sites:undefined,rivalPressure:0,diaryTags:[] as string[],nominee:save.nominee,leader:save.leader,revision:save.revision},journal:string[]=[]
  if(pp)g.power=pp.balance
  let due=0
+ const st:Stake|undefined=lean&&pp&&save.leader?stakeBegin(lean):undefined
+ let today:Morning|undefined
  let promise='',pending:ReturnType<typeof afterTurn>['pending']
  let carry:Carry=[]
  let previous:Card[]=[],stamina=10
@@ -105,6 +109,8 @@ export function play(save:CardSave,sites:Sites){
    return card
   }) as Pick3
   const [v,d,c]=cards,i=g.orders.length
+  let dawn:Morning|undefined
+  if(st){dawn=stakeMorning(st,seed,i);g.shift+=(dawn as Morning&{shift:number}).shift}
   if(!save.leader&&order.keep!==undefined)throw Error('Invalid keep')
   carry=checkKeeps(raw,cards,order.keep,i)
   if(order.target!==undefined&&order.decision!=='organisers')throw Error('Unexpected visit target')
@@ -127,7 +133,8 @@ export function play(save:CardSave,sites:Sites){
   const success=roll(seed,'card-risk',i)*100<a.odds
   if(order.decision==='radio'&&success)a.nextPressure=Math.max(0,a.nextPressure-4)
   const {swing,...assessment}=a
-  const delta=swing(success)
+  let delta=swing(success),applied:Applied|undefined
+  if(st){applied=stakeCampaign(st,delta,success);delta=applied.shift}
   const start=g.shift,commitment=promise
   const plan={venue:v.name,action:isForum(d)?0:d.tag==='media'?1:2,team:c.tag==='local'?0:1,reply:order.reply}
   if(pp&&sites.seat)g.standingLog.push(stand(g,sites.seat,v.name,briefing(g).target,a.covered,success))
@@ -138,7 +145,9 @@ export function play(save:CardSave,sites:Sites){
   g.shift+=delta
   g.log.push([dates[i],v.name,d.name,c.name,a.pair.name,a.local.note,a.trait.note,a.reaction,a.covered?'Rival contested':'Rival unopposed',
    a.odds<100?(success?'Risk paid off':'Backfire'):'',pts(delta)+' pts',a.cost+'/'+stamina+' stamina'].filter(Boolean).join(' · '))
+  const beforeEvent=g.shift
   const outcome=afterTurn(g,plan,promise,journal,dates,pp)
+  if(st&&g.shift!==beforeEvent)shiftTo(st,st.p+(g.shift-beforeEvent)/100)
   promise=outcome.promise
   pending=outcome.pending
   if(order.pledge!==undefined&&(!pp||typeof order.pledge!=='boolean'))throw Error('Invalid pledge')
@@ -149,7 +158,7 @@ export function play(save:CardSave,sites:Sites){
   }
   const effects=save.experiment?previewEffects(g.tracks,cards,previous,hearingResult,order.decision,false,order.convert)[success?'success':'backfire']:undefined
   if(effects)g.tracks=effects.after
-  history.push({standing:pp&&sites.seat?g.standingLog.at(-1):undefined,effects,cards,assessment,success,delta,start,finish:g.shift-(outcome.response?.effect??0),response:outcome.response,stamina,date:dates[i],commitment})
+  history.push({morning:dawn,applied,standing:pp&&sites.seat?g.standingLog.at(-1):undefined,effects,cards,assessment,success,delta,start,finish:g.shift-(outcome.response?.effect??0),response:outcome.response,stamina,date:dates[i],commitment})
   if(pp&&!pending&&i+1<dates.length){
    openTurn(pp,i+2,g.tracks)
    g.power=pp.balance
@@ -159,13 +168,14 @@ export function play(save:CardSave,sites:Sites){
  }
  if((pending||orders.length===dates.length)&&save.redraw)throw Error('Invalid redraw')
  const current=pending||orders.length===dates.length?null:hand(save.redraw)
- return {g,due,pp,stamina,previous,journal,pending,promise,current,history}
+ if(st&&current){const m=stakeMorning(st,seed,orders.length);today=m;g.shift+=m.shift}
+ return {g,due,pp,stamina,previous,journal,pending,promise,current,history,stake:st,today}
 }
 export function commit(save:CardSave,cards:Pick3,keep?:Keep,pledge?:boolean,convert?:boolean):CardSave{
  return {...save,orders:[...save.orders,{...(cards[1].swap?{swap:true as const}:{}),...(convert?{convert}:{}),...(save.queued?{decision:save.queued,target:save.target}:{}),...(pledge?{pledge}:{}),...(keep?{keep}:{}),redraw:save.redraw,ids:cards.map(dealtId)}],target:undefined,queued:undefined,redraw:false}
 }
-export function reply(save:CardSave,sites:Sites,option:number):CardSave{
- const {pending}=play(save,sites)
+export function reply(save:CardSave,sites:Sites,option:number,lean?:Lean):CardSave{
+ const {pending}=play(save,sites,lean)
  if(!pending||!Number.isInteger(option)||!pending.options[option])throw Error('Invalid response')
  const orders=save.orders.slice()
  orders[orders.length-1]={...orders.at(-1)!,reply:{id:pending.id,option}}
