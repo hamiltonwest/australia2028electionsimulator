@@ -235,6 +235,7 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
  const options:Leader[]=ready?sameParty.filter(id=>eligible(p,seat as SeatName,home!,id)):[incumbent]
  const leader:Leader=options.includes(pickedLeader)?pickedLeader:options[0]??incumbent
  // The figure follows Labor when Labor is in the final two, otherwise the seat's leader.
+ const previous=byElections[seat]
  const local1=forecast.local,focus=local1.winner==='ALP'||local1.runner==='ALP'?'ALP':local1.winner
  const laborAhead=local1.winner===focus
  const labor=laborAhead?50+local1.margin:50-local1.margin
@@ -343,17 +344,23 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
      <div className="bd-house" aria-label="Seats now">{(['ALP','COA'] as const).map(id=><i key={id} className={'p-'+(id==='ALP'?'ALP':'LNP')} style={{'--w':((tally[id]??0)/150*100)+'%'} as CSSProperties}><span>{tally[id]??0}</span></i>)}<i className="p-IND" style={{'--w':((150-(tally.ALP??0)-(tally.COA??0))/150*100)+'%'} as CSSProperties}/><b className="mid"/></div>
      <div className="bd-facts"><div><small>You are</small><b>{nat.office}</b></div><div><small>Rival</small><b>{roles[party==='ALP'?'COA':'ALP'].name.split(' ').at(-1)}</b></div><div className="wide"><small>Strength</small><b>{nat.strength}</b></div><div className="wide"><small>Watch out for</small><b>{nat.liability}</b></div></div>
     </>:<>
-     <p className="bd-kicker">{row.state} · {partyName[row.party]} seat · 2028 forecast</p><h2>{seat}</h2>
-     <div className="bd-big"><b><Count value={labor} suffix="%"/></b><span>{focusName} after preferences<br/><em>{laborAhead?'Ahead':'Behind'} by <Count value={local1.margin} digits={2}/> points</em></span></div>
+     <p className="bd-kicker bd-seatLine"><b>{row.state}</b><span>{partyName[row.party]} seat</span><strong>2028 forecast</strong></p>
+     <h2 className="bd-seatTitle">{seat}</h2>
+     <div className="bd-big bd-share"><b><Count value={labor} suffix="%"/></b><span>{focusName} after preferences<br/><em>{laborAhead?'Ahead':'Behind'} by <Count value={local1.margin} digits={2}/> points</em></span></div>
      <div className="bd-meter" style={{'--v':labor+'%','--a':tone(focus),'--b':tone(focus===local1.winner?local1.runner:local1.winner)} as CSSProperties}><i/><b/></div>
-     <div className="bd-facts">
-      <div><small>Difficulty</small><b className="bd-diff">{difficulty(local1.margin,local1.winner===mine)}</b></div>
-      <div><small>Rival</small><b>{rival}</b></div>
-      <div><small>Office</small><b>{o?.[1]??'—'}</b></div>
-      <div><small>Areas</small><b>{area?area.areas.length+' · '+area.areas.filter(a=>a.near).length+' near':'View map'}</b></div>
+     <div className="bd-facts bd-seatFacts">
+      <div><small><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 17a9 9 0 1 1 18 0M5 13h1m6-6v2m6 4h1M12 16l4-6M13 16a1 1 0 1 1-2 0 1 1 0 1 1 2 0"/></svg>Difficulty</small><b className="bd-diff">{difficulty(local1.margin,local1.winner===mine)}</b></div>
+      <div><small><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 21V4c5-5 9 4 15 0v10c-6 4-10-5-15 0"/></svg>Rival</small><b>{rival}</b></div>
+      <div><small><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21h18M5 21V4h14v17M9 8h1m4 0h1m-6 4h1m4 0h1m-5 9v-5h4v5"/></svg>Office</small><b>{o?.[1]??'—'}</b></div>
+      <div><small><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15M15 6v15"/></svg>Areas</small><b>{area?area.areas.length+' · '+area.areas.filter(a=>a.near).length+' near':'View map'}</b></div>
      </div>
      {area&&<AreaMap seat={seat}/>}<ExploreSeat seat={seat}/>
-     <p className="bd-was">{byElections[seat]?byElections[seat].year+' by-election: '+partyName[byElections[seat].winner]+' by '+(byElections[seat].share-50).toFixed(1)+' points':'2025: '+(historical(seat)!==seat?historical(seat)+' · ':'')+partyName[row.party]+' by '+row.margin.toFixed(1)+' points'}</p>
+     <p className="bd-was">
+      <strong>{previous?.year??2025}</strong>
+      <span>{previous?'By-election · ':historical(seat)!==seat?historical(seat)+' · ':''}
+       <b style={{'--result':parties[previous?.winner??row.party]?.[2]} as CSSProperties}>{partyName[previous?.winner??row.party]}</b> by <b>{row.margin.toFixed(1)} points</b>
+      </span>
+     </p>
     </>}
     <p className="bd-label">Starting conditions</p>
     <div className="bd-seg" role="radiogroup" aria-label="Starting conditions">{(Object.keys(scenarios) as Scenario[]).map(k=><button key={k} role="radio" aria-checked={scenario===k} onClick={()=>setScenario(k)}>{scenarios[k].title}</button>)}</div>
