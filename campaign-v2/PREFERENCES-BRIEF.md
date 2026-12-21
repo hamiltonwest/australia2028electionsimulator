@@ -25,7 +25,7 @@ This plan makes both steps something the player can see and play.
 ### H1 · Show the primary (built 21 Dec, beta local campaigns with the B2 stakes)
 
 **As built:**
-- **Score note:** "Primary 36.7% · Ahead by 7.60".
+- **Score note:** unchanged ("Ahead by 7.60"). The pie already switches between two-party and primary, so the bar needs nothing new.
 - **Score panel:** a "Preference count" block ("Labor starts on 36.7% of first preferences", then each exclusion: "Greens out · Labor 57.6%").
 - **News:** a "Count" line ("Labor 35.4% primary → 56.3% after preferences", with the final two and the two parties whose preferences help Labor most).
 - **Plan outcome:** "50% chance of −0.42 primary (−0.4 after preferences), otherwise −2.04 primary (−2.0 after preferences)". The compact phone line keeps only the after-preferences figure.

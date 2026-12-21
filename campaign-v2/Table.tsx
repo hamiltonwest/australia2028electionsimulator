@@ -339,7 +339,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    style={marks?{'--markDiary':JSON.stringify(marks.diary),'--markRival':JSON.stringify(marks.rival)} as CSSProperties:undefined}>
    <TopBar party="ALP" portrait={photo} name={person.name} role={'Labor · '+seat} tracks={g.tracks} pp={pp} projection={projection} risk={!!a&&a.odds<100}
     recent={history.at(-1)?.effects} done={done} last={last}
-    score={{value:alp,digits:2,suffix:'%',note:(stake?'Primary '+(local.primary.ALP??0).toFixed(1)+'% · ':'')+(done?(won?'Seat retained':'Seat lost'):behindText),behind:!ahead}} polls={polls} tally={[result.tally.ALP??0,result.rows.length-(result.tally.ALP??0)-(result.tally.COA??0),result.tally.COA??0]}
+    score={{value:alp,digits:2,suffix:'%',note:done?(won?'Seat retained':'Seat lost'):behindText,behind:!ahead}} polls={polls} tally={[result.tally.ALP??0,result.rows.length-(result.tally.ALP??0)-(result.tally.COA??0),result.tally.COA??0]}
     seats={<>{stake&&<section className="countRounds"><h3>Preference count</h3><p>Labor starts on {(local.primary.ALP??0).toFixed(1)}% of first preferences.</p>
      <dl className="flow">{trace.slice(1).filter(t=>trace[0].t[t.ex]>0).map(t=><Fragment key={t.ex}><dt>{result.names[local.codes[t.ex]]??'Others'} out</dt><dd>Labor {t.t[0].toFixed(1)}%</dd></Fragment>)}</dl></section>}
      {federal&&<HouseDetails head {...federal} done={done}/>}</>}
