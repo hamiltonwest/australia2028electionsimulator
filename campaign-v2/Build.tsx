@@ -40,7 +40,7 @@ function margin2025(seat:string){
 }
 const rows:Row[]=seats.filter(s=>results(s.n)).map(s=>({name:s.n,state:s.st,party:partyOf(s.n),member:s.mem,margin:byElections[s.n]?byElections[s.n].share-50:margin2025(s.n),ready:(seatNames as string[]).includes(s.n)}))
  .sort((a,b)=>Number(b.ready)-Number(a.ready)||a.margin-b.margin)
-const filters={All:()=>true,Ready:(r:Row)=>r.ready,Labor:(r:Row)=>r.party==='ALP',Coalition:(r:Row)=>coalitionCodes.has(r.party),Crossbench:(r:Row)=>r.party!=='ALP'&&!coalitionCodes.has(r.party),Close:(r:Row)=>r.margin<3}
+const filters={All:()=>true,Ready:(r:Row)=>r.ready,Close:(r:Row)=>r.margin<3,Labor:(r:Row)=>r.party==='ALP',Coalition:(r:Row)=>coalitionCodes.has(r.party),Crossbench:(r:Row)=>r.party!=='ALP'&&!coalitionCodes.has(r.party)}
 type Filter=keyof typeof filters
 const difficulty=(m:number,ahead:boolean)=>!ahead?(m>4?'Long shot':'Hard'):m<1.5?'Hard':m<5?'Fair':'Easy'
 
@@ -87,6 +87,7 @@ function NationMap({seat,national,pick}:{seat?:string,national:boolean,pick:(s:s
    {list.map(s=><path key={s.name} d={s.d} style={{'--f':(parties[party.get(s.name)??'IND']??parties.IND)[2]} as CSSProperties} className={s.name===seat&&!national?'on':undefined} onClick={()=>pick(s.name)}/>)}
    {list.filter(s=>s.name===seat&&!national).map(s=><path key={'ring'+s.name} d={s.d} className="ring"/>)}
   </svg>
+  {seat&&list.length>0&&<span className="bd-locator"><i/>{seat} <b>{rows.find(r=>r.name===seat)?.state}</b></span>}
   {!list.length&&<span className="bd-mapWait">Loading map…</span>}
  </div>
 }
@@ -294,15 +295,18 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
     {mode==='local'?<>
      <label className="bd-search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.600"/><path d="M10.400 10.400 14 14"/></svg>
       <input type="search" placeholder="MP, seat, party or state" value={query} onChange={e=>setQuery(e.target.value)} aria-label="Find an MP or seat"/></label>
-     <div className="bd-filters">{(Object.keys(filters) as Filter[]).map(f=><button key={f} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f}{f==='Ready'?<small>{seatNames.length}</small>:null}</button>)}</div>
+     <div className="bd-filters">{(Object.keys(filters) as Filter[]).map(f=><button key={f} data-filter={f} title={f==='Close'?'Seats with a margin under 3 points':undefined} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f}{f==='Ready'?<small>{seatNames.length}</small>:null}</button>)}</div>
      <NationMap seat={seat} national={false} pick={choose}/>
+     <div className="bd-results"><span aria-live="polite">{shown.length} {shown.length===1?'seat':'seats'}</span><i/>Margin</div>
      <div className="bd-list" role="listbox" aria-label="Seats">
       {shown.map((r,k)=><button key={r.name} role="option" aria-selected={r.name===seat} className={'bd-ticket'+(r.ready?' ready':'')} data-seat={r.name} style={{'--k':Math.min(k,14)} as CSSProperties} onClick={()=>choose(r.name)}>
        <img src={imageOf(r.member)} alt="" loading="lazy"/>
        <span><b>{r.member}</b><small>{r.name}</small></span>
        <Logo party={r.party}/>
-       <em title="2025 margin after preferences">{r.margin.toFixed(1)}</em>
-       {r.ready?<span className="bd-ready">Ready</span>:<span className="bd-soon">Soon</span>}
+       <span className="bd-standing">
+        <span className={r.ready?'bd-ready':'bd-soon'}>{r.ready?'Ready':'Soon'}</span>
+        <em title="Margin after preferences">{r.margin.toFixed(1)}</em>
+       </span>
       </button>)}
       {!shown.length&&<p className="bd-none">No seat matches “{query}”.</p>}
      </div>
