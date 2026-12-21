@@ -586,6 +586,47 @@ Options 4 to 6 use an invented paper, The Dickson Advertiser, with invented ads.
 
 Boards are on the [visual directions canvas](https://claude.ai/artifact/D7Y4iJHdFrGVMwEqsD5fdZ), page “Between-turn events” (private to the owner until shared).
 
+## 2G. Election night | Live count, rating and achievements (beta, local seats)
+
+Election night should be the moment players play towards. In beta local campaigns, the old results card is replaced by `Night.tsx`, which is draft A (Tally Room) with the booth map from draft B and the achievements from draft C.
+
+**Live count**
+- A TV-style panel shows "Live · seat", a ring for the share counted, and a clock running from 6:00 pm to about 11:40 pm.
+- Labor and their final opponent each have a tile with a rolling two-party share. The side in front has a gold ring.
+- A tug bar has a white 50% line, and first preference bars drift towards the real figures.
+- A feed shows the last four polling places to report.
+- **Booth map:** every booth is a hex tile on the seat map, placed half by true position and half by rank so suburbs don't crowd into a corner. Pre-poll centres and postal votes sit in a strip below. A tile fills in the party colour as it reports, shaded by margin, and anyone can tap it to see its result.
+- **The call:** a gold banner "Labor retains [seat]" sweeps across once the count is 45% done, the lead is at least 1.2 points and it never changes back. Confetti fires on a Labor win.
+- While the count runs, the top bar follows the live count ("Counting · 43%") and hides the primary toggle, so the result isn't given away. "Skip to result" jumps to the end.
+- Each night plays once. Reopening a finished game shows the settled screen, as does the Instant pace.
+
+**Where booth figures come from (`night.ts`)**
+- The seat total is the real count.
+- Booth figures are spread around that total using:
+  - a seeded seat-wide lean in a random direction
+  - area standing (1.5 points a step)
+  - noise
+- They are then pinned so they add back to the total exactly. Postals lean away from Labor.
+- Booths report in this order: outlying booths first, pre-poll centres from about halfway, postals last. About half of 53% wins trail at some point, which gives the night its comebacks.
+
+**After the count**
+- **Campaign rating:** a gold medal with a grade from S to F against par, plus stars. Par is an average campaign in that seat (the adaptive policy), and the ranking spread covers every policy. Both come from `balance-h2-stakes.csv`, at 100 seeds each.
+- **How you compare:** "Better than X% of [seat] campaigns", with a histogram that marks "You". Rows show the result, par, the difference from par, polling places won and the best booth.
+- **Achievements:** a corkboard of eight pinned notes:
+  - Held the Line
+  - Comeback
+  - Clean Sweep
+  - Over Par
+  - Preference Whisperer
+  - Photo Finish
+  - Landslide
+  - Every Booth
+
+  Notes earned tonight glow and say "New". Ones not yet earned are grey with a lock. Achievements are saved in this browser (`campaign_v2_achievements`).
+- The full count (first preferences and preference flow) is folded under "Full count".
+
+**Motion:** every movement is gated on `:root[data-pace]:not([data-pace="0"])`. With Instant pace or reduced motion, the screen opens settled. Party colours are used only for parties.
+
 ## 2F. The campaign screen | Full map, hand and news
 
 ![The campaign screen on a desktop and a phone](full-map.jpg)

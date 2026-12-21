@@ -194,7 +194,7 @@ with sync_playwright() as w:
    if dialog.locator('.abilityCard').count():shot('ability')
    dialog.locator('.advance,.commit').first.click()
    p.locator('dialog[open].resolution:not(.pressResult),dialog[open].bulletin').wait_for(state='detached')
-  p.locator('.outcome').wait_for();check('election night');shot('end')
+  p.locator('.outcome,.night').first.wait_for();check('election night');shot('end')
   assert not p.locator('[data-card]').count()
   assert not errors,errors
   print(mode,width,'hands seen',sorted(rows),'shots',sorted(taken))

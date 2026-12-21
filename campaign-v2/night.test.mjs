@@ -1,0 +1,36 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {achievementLog,callAt,earnedTonight,nightBooths,rating,ticks} from './night.ts'
+
+const seats=['Dickson','Corio','Rankin','Grayndler','Sydney']
+test('booths add back to the real count and report in a fixed order',()=>{
+ for(const seat of seats)for(const seed of [0,6,99]){
+  const b=nightBooths(seat,seed,53.4,[1,-1,0,2])
+  assert.ok(Math.abs(ticks(b).at(-1).tpp-53.4)<1e-6,seat)
+  assert.equal(b.at(-1).kind,'postal')
+  assert.deepEqual(b.map(x=>x.name),nightBooths(seat,seed,53.4,[1,-1,0,2]).map(x=>x.name))
+  assert.ok(b.every(x=>x.v>=0&&x.v<=100))
+ }
+})
+test('the call never comes before the lead settles',()=>{
+ for(const seed of [1,2,3,4,5]){
+  const t=ticks(nightBooths('Corio',seed,50.6)),at=callAt(t),win=t.at(-1).tpp>=50
+  assert.ok(t.slice(at).every(x=>(x.tpp>=50)===win))
+ }
+})
+test('rating grades against par and ranks against every campaign',()=>{
+ assert.equal(rating('Corio',57,true).grade,'S')
+ assert.equal(rating('Corio',52.6,true).grade,'B')
+ assert.equal(rating('Corio',44,false).grade,'F')
+ assert.ok(rating('Corio',57,true).better>rating('Corio',50,false).better)
+})
+test('achievements only on a win, and logged once',()=>{
+ const b=nightBooths('Corio',5,54.32),t=ticks(b)
+ assert.equal(earnedTonight({share:45,won:false,booths:b,t,primary:{},diff:-5}).size,0)
+ const ids=earnedTonight({share:54.32,won:true,booths:b,t,primary:{ALP:33,COA:34},rival:'COA',diff:1.7})
+ assert.ok(ids.has('held')&&ids.has('prefs')&&ids.has('par'))
+ const mem=new Map(),store={getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v)}
+ assert.equal(achievementLog(store,5,'Corio',ids).fresh.size,ids.size)
+ assert.equal(achievementLog(store,5,'Corio',ids).fresh.size,ids.size,'the same night stays new on reload')
+ assert.equal(achievementLog(store,6,'Corio',ids).fresh.size,0)
+})

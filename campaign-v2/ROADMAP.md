@@ -26,12 +26,7 @@
 
 **Full map screen in beta** — The map fills the screen on phones and desktop with your [cards fanned over it](DESIGN-BRIEF.md#2f-the-campaign-screen--full-map-hand-and-news). Every card has the same layout, stamina is brass hexagons, and tapping a pin plays its card. A moving news ticker replaces the Today line.
 
-**Election night rework · drafting (22 Dec)** — The local results screen ends the campaign too flatly. Three animated drafts are being reviewed:
-- **A · Tally Room:** a TV-style live count with a clock, a counted ring, a booth feed, a gold call banner, then a grade.
-- **B · Booth Map:** booth tiles fill red or blue on the seat map, a swingometer follows the count, then a medal ceremony.
-- **C · Late Edition:** the night is drawn as one line with turning-point flags, then a printed front page, an arcade-style score and a personal best.
-
-All three end with a campaign rating against par (an average campaign for that seat), a ranking against every run of the seat, and an achievements shelf ready for when achievements are added. The booth results would come from the existing booth layer (`places.ts`), reported in a fixed order: rural booths first, then pre-poll, then postals.
+**Election night rework · in beta (22 Dec)** — Local campaigns now end with a live count: draft A's Tally Room with draft B's booth map and draft C's achievements corkboard. See [design brief 2G](DESIGN-BRIEF.md#2g-election-night--live-count-rating-and-achievements-beta-local-seats). The standard game keeps the old results card. Still to come: national election night, a share card, and more achievements once a wider achievement system exists.
 
 The HTV card now uses member cut-outs on a blurred outdoor backdrop, with a solid bottom edge and a light drop shadow (option C), and the deal sheet shows the count preview (S2).
 

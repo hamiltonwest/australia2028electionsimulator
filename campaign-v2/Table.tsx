@@ -17,6 +17,7 @@ import {BoardViews} from './BoardViews'
 import {playCue,soundPref} from './sound'
 import {Resolution,PressResult} from './Resolution'
 import {Outcome,Shares} from './Outcome'
+import {Night} from './Night'
 import {classifyTurn,turnTotal,comboSlots} from './verdict'
 import {turnStory} from './headlines'
 import {house,scenarios,type Scenario,type Round} from './house'
@@ -229,6 +230,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   return house(d,window.ENGINE.count,seat,entry.finish/100,nationalTrail(save.seed,archive.turn,d,window.ENGINE.count,scenario).swing,scenario,cardsOn(archive.turn))
  },[archive,history,leader,save.seed,scenario,seat,homeHtv])
  const local=result?.local
+ const [counting,setCounting]=useState<{tpp:number,pct:number}|null>(null)
  const trace:Round[]=local?.trace??[]
  const classic=local?null:window.ENGINE.count(primary(g),1,1,d,{coaON:d.coaON,dLG:0,dCoa:0},false,8,trace)
  const alp=local?local.trace.at(-1)!.t[0]:classic!.t[0]
@@ -315,8 +317,9 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   const leaderCard=leaders[leader],person=nominees[nominee],photo=portraitOf(person.name)
   // The last two standing after preferences, with Labor first when it is one of them.
   const room=seatParty('COA',local,seats),named=(p:string)=>p==='COA'?room:p,pairOf=[local.winner,local.runner]
-  const finals=pairOf.includes('ALP')?[{party:'ALP',value:alp},{party:named(pairOf.find(p=>p!=='ALP')!),value:100-alp}]:pairOf.map((p,k)=>({party:named(p),value:50+(k?-1:1)*local.margin}))
-  const polls:Poll[]=[{id:'final',label:finals.every(f=>f.party==='ALP'||f.party===room)?'Two-party':'Final two',digits:2,unit:'%',slices:finals},{id:'primary',label:'Primary',digits:1,unit:'%',slices:topSlices(local.primary,room,['ALP',room])}]
+  const shown=counting?.tpp??alp
+  const finals=pairOf.includes('ALP')?[{party:'ALP',value:shown},{party:named(pairOf.find(p=>p!=='ALP')!),value:100-shown}]:pairOf.map((p,k)=>({party:named(p),value:50+(k?-1:1)*local.margin}))
+  const polls:Poll[]=[{id:'final',label:finals.every(f=>f.party==='ALP'||f.party===room)?'Two-party':'Final two',digits:2,unit:'%',slices:finals},...(counting?[]:[{id:'primary',label:'Primary',digits:1,unit:'%',slices:topSlices(local.primary,room,['ALP',room])}])]
   const day={turn:save.review||pending?i:i+1,over:done&&!save.review,due:due?[{turn:due,name:'Return hearing due'}]:promise?[{turn:i+1,name:'Promised forum due'}]:[]}
   const hearingNow=!!promise||due===i+1
   const go=(row:number)=>{setView(row);document.querySelector('.s'+row)?.scrollIntoView({block:'nearest',behavior:'smooth'})}
@@ -384,7 +387,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    style={marks?{'--markDiary':JSON.stringify(marks.diary),'--markRival':JSON.stringify(marks.rival)} as CSSProperties:undefined}>
    <TopBar party="ALP" portrait={photo} name={person.name} role={'Labor · '+seat} tracks={g.tracks} pp={pp} projection={projection} risk={!!a&&a.odds<100}
     recent={history.at(-1)?.effects} done={done} last={last}
-    score={{value:alp,digits:2,suffix:'%',note:done?(won?'Seat retained':'Seat lost'):behindText,behind:!ahead}} polls={polls} tally={[result.tally.ALP??0,result.rows.length-(result.tally.ALP??0)-(result.tally.COA??0),result.tally.COA??0]}
+    score={counting?{value:counting.tpp,digits:2,suffix:'%',note:'Counting · '+Math.round(counting.pct)+'%',behind:counting.tpp<50}:{value:alp,digits:2,suffix:'%',note:done?(won?'Seat retained':'Seat lost'):behindText,behind:!ahead}} polls={polls} tally={[result.tally.ALP??0,result.rows.length-(result.tally.ALP??0)-(result.tally.COA??0),result.tally.COA??0]}
     seats={<>{worth&&<section className="countRounds groupsPanel"><h3>Voter groups</h3><p>Standing runs from −3 to +3. Events, cards, decisions and deals move it.</p>
      <dl className="flow">{groups.map((x,k)=><Fragment key={x.id}><dt>{x.name}<small>{presences[k]>=1.4?'Big here':presences[k]<=.6?'Small here':'Average here'} · {(worth[k]>=0?'+':'−')+Math.abs(worth[k]).toFixed(2)} a step</small></dt>
       <dd><span className="pips" aria-label={'Standing '+g.groups[k]}>{[-3,-2,-1,1,2,3].map(n=><i key={n} className={(n<0?g.groups[k]<=n:g.groups[k]>=n)?(n<0?'down':'up'):undefined}/>)}</span></dd></Fragment>)}</dl></section>}
@@ -454,6 +457,16 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
        {canPledge&&<Chip on={pledge} change={setPledge} label={'Promise a hearing by '+when(i+3)} detail="+10 Support kept, −10 missed"/>}</>,
       compare:swaps&&<Compare data={swaps} apply={choose}/>,
       end:{label:last?'Count votes':'End turn',disabled:!all||over||!!queued?.reason,act:()=>{if(all&&!over&&!queued?.reason)reset({...commit(save,all,held?keep:undefined,canPledge&&pledge,convert),review:'turn'})}}}}/>:
+     done&&trial&&local?<Night seat={seat} seed={save.seed} names={result.names} primary={local.primary} won={won}
+      pair={local.winner==='ALP'||local.runner==='ALP'?['ALP',local.winner==='ALP'?local.runner:local.winner]:[local.winner,local.runner]}
+      share={local.winner==='ALP'||local.runner==='ALP'?alp:50+local.margin} standing={g.standing} onCount={setCounting} member={nominee?nominees[nominee].name:undefined} actions={<>
+      <button type="button" onClick={()=>reset(begin(random(),leader,nominee))}>New Campaign</button>
+      <button type="button" className="second" onClick={()=>reset({...begin(save.seed,leader,nominee),revision:save.revision})}>Replay Seed {save.seed}</button></>}>
+      <h3>First preferences</h3>
+      <Shares rows={Object.entries(local.primary).sort((x,y)=>y[1]-x[1]).map(([id,v])=>({name:result.names[id],value:v,text:v.toFixed(2)+'%'}))} of={Math.max(...Object.values(local.primary))}/>
+      <h3>Labor as preferences flow</h3>
+      <dl className="flow">{trace.slice(1).filter(t=>trace[0].t[t.ex]>0).map(t=><Fragment key={t.ex}><dt>{result.names[local.codes[t.ex]]} excluded</dt><dd>{t.t[0].toFixed(2)}%</dd></Fragment>)}</dl>
+      <p className="fine">Playtest results do not grant collection unlocks.</p></Night>:
      done?<Outcome kicker={seat+' · Saturday 29 April 2028'} title={won?'Seat retained':'Seat lost'} line={pair} won={won} actions={<>
       <button type="button" onClick={()=>reset(begin(random(),leader,nominee))}>New campaign</button>
       <button type="button" className="second" onClick={()=>reset({...begin(save.seed,leader,nominee),revision:save.revision})}>Replay seed {save.seed}</button></>}>
