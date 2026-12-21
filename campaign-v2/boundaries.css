@@ -1,4 +1,18 @@
-.bd-race button.exploreSeat{flex:none;display:flex;align-items:center;justify-content:space-between;font:700 15px var(--text);color:var(--ink);background:#fdf7e6;border:1px solid #c9b997;border-radius:9px;padding:10px 14px;min-height:44px}
+.bd-race button.exploreSeat{
+ position:relative;isolation:isolate;overflow:hidden;flex:none;display:flex;align-items:center;gap:11px;
+ padding:11px 13px;font:700 16px/1.2 var(--text);color:#fff6df;
+ background:linear-gradient(115deg,#163b33,#215648);border:1px solid #153830;border-radius:11px;
+ box-shadow:inset 0 0 0 2px #153830,inset 0 0 0 3px #efd49250,0 3px 6px -3px #31231166
+}
+.exploreSeat::before{content:"";position:absolute;z-index:-1;inset:0 0 0 45%;background:repeating-radial-gradient(ellipse at 68% 50%,transparent 0 7px,#e9d89b40 8px,transparent 9px 12px);transform:rotate(-26deg) scaleY(3);mask-image:linear-gradient(90deg,transparent,#000)}
+.exploreSeat .foldMap{color:#f4d790;flex:none}
+.exploreSeat .mapArrow{margin-left:auto;color:#163b33;background:#f4d790;border-radius:50%;flex:none;padding:4px;box-sizing:border-box}
+.bd-race button.exploreSeat:hover{background:#225e4c}
+.bd-race button.exploreSeat:focus-visible{outline:3px solid #8b5825}
+@media(prefers-reduced-motion:no-preference){
+ .exploreSeat .mapArrow{transition:transform .16s ease}
+ .exploreSeat:hover .mapArrow{transform:translate(2px,-2px)}
+}
 .seatExplorer{box-sizing:border-box;width:min(650px,96vw);max-width:none;max-height:96dvh;padding:16px;background:#fbf5e5;color:#292319;border:1px solid #cfbf9f;border-radius:14px;font:16px/1.25 system-ui}
 .seatExplorer::backdrop{background:#100d09bc}
 .seatExplorer[open]{display:grid;gap:9px;grid-template-columns:minmax(0,1fr)}

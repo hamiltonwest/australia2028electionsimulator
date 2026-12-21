@@ -34,7 +34,16 @@ export async function boundaries(seat:string,layer:Layer,signal:AbortSignal){
 export function ExploreSeat({seat}:{seat:string}){
  const [open,setOpen]=useState(false)
  return <>
-  <button type="button" className="exploreSeat" onClick={()=>setOpen(true)}>Suburbs &amp; postcodes <span aria-hidden="true">↗</span></button>
+  <button type="button" className="exploreSeat" onClick={()=>setOpen(true)} aria-haspopup="dialog">
+   <svg className="foldMap" aria-hidden="true" viewBox="0 0 28 28" width="27" height="27" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round">
+    <path d="M2 6l8-3 8 3 8-3v19l-8 3-8-3-8 3zM10 3v19m8-16v19"/>
+    <path strokeDasharray="2 2" d="M5 18q4-12 10-5t8-4"/>
+   </svg>
+   Suburbs &amp; postcodes
+   <svg className="mapArrow" aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M7 17 17 7M7 7h10v10"/>
+   </svg>
+  </button>
   {open&&createPortal(<Explorer key={seat} seat={seat} close={()=>setOpen(false)}/>,document.body)}
  </>
 }
