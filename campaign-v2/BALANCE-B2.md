@@ -206,3 +206,53 @@ Each good day in a row (a success that gains ground) adds 10% to the next gain, 
 - **Momentum:** three brass chevrons beside the vote share, which light up as good days chain. The ticker says "France has the momentum". On a backfire the chevrons crack and fade.
 - **Two-way slump:** grey cracked chevrons pointing down, with "Campaign in a slump · next loss +20%".
 - **Plan preview:** "+4.2 (+5.0 · resistance −1.3 · momentum +0.5)".
+
+## Draft 3 · Safe seats about 70–75 for average play (not built, recommended)
+
+This draft aims for Corio at about 70 wins in 100 for average play, with the other safe seats balanced around it. It is modelled on the same day-by-day B2 runs, with campaigns at 6× strength.
+
+### Why the stake alone could not do it
+
+Average play gives very consistent results. In Draft 2, Corio finished between about 57% and 62% almost every time, so the stake multiplier could not bring it near 70 wins without making bad play unplayable. Draft 3 makes two changes instead.
+
+1. **Soft lead (replaces the ×stake multiplier).** At the start of each day, a seat's lead slips **a fifth of the way** back toward a floor of 50% plus a tenth of its opening margin.
+   - Corio's floor is 50.8% and Sydney's 52.0%.
+   - The slip is at full strength for seats 8 or more points ahead, and scales down below that.
+   - A true marginal like Dickson does not slip.
+   - Campaigning is what holds the lead up.
+2. **Election-night uncertainty.** The real result differs from the final day's figure by a random amount, typically about ±3 points (a standard deviation of 3). A seat that finishes the campaign on 52% can still fall. Wins below are the chance of winning after this.
+
+These stay the same as before:
+- the wall above the opening (2 free points, then harder);
+- the wall below 50%;
+- good-streak momentum (+10% a day, to +30%).
+
+### Results (mean share before election night, wins out of 100, knife edge)
+
+| Seat (margin) | Bad play | Average play | Good play |
+| --- | --- | --- | --- |
+| Dickson (0) | 44.5%, 5 | 50.1%, 52 | 53.1%, 81 |
+| Corio (8) | 46.1%, 13 | 52.1%, **74** | 53.2%, 84 |
+| Rankin (11) | 46.3%, 15 | 51.7%, 70 | 52.8%, 81 |
+| Grayndler (18) | 47.1%, 21 | 52.5%, 78 | 53.6%, 87 |
+| Sydney (20) | 47.1%, 21 | 52.3%, 75 | 53.5%, 86 |
+
+- **Balanced around 70–78.** Average play wins every safe seat about three times in four, good play about 81–87 times, and bad play loses about four in five.
+- **Dickson stays the coin flip** at 52 for average play. Under Coalition surge it is 34 for average play and 61 for good play.
+- **Safety still counts, a little.** The safest seats finish about half a point higher than Corio and Rankin.
+
+Two settings to tune:
+- To make safety count more, use a floor of 50% plus 15% of the margin. Average play then wins Corio 78 times, Rankin 75 and Grayndler and Sydney 84–85.
+- A slip of a quarter a day instead of a fifth brings Corio to 71 and the others to 67–74.
+
+### Side effects to know about
+
+- **The national scenario hardly matters in safe seats now.** Their results come from the campaign, not the national mood. Dickson still feels the scenario.
+- **The opening margin no longer protects a seat for long.** After about a week every seat plays like a marginal with a small cushion. This is the intended feel ("every seat is a fight"), but the opening forecast will overstate safety, so the seat meter should show the floor.
+- **Election night adds luck.** Good play in Dickson drops from about 92 wins to 81, because a narrow finish can now flip.
+
+### How it would show
+
+- **Seat meter:** a dashed line at the floor, labelled "Floor 50.8%".
+- **Overnight drift:** the daily line reads "Lead slipped 1.1 overnight".
+- **Final result:** "Final result can differ by about ±3 points on election night".
