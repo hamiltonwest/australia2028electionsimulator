@@ -586,6 +586,13 @@ Options 4 to 6 use an invented paper, The Dickson Advertiser, with invented ads.
 
 Boards are on the [visual directions canvas](https://claude.ai/artifact/D7Y4iJHdFrGVMwEqsD5fdZ), page “Between-turn events” (private to the owner until shared).
 
+
+**Cards step heading (22 Dec, draft A "Ticket")**
+- The middle column opens with a gilt "Your ticket" eyebrow (or "Your campaign" nationally), then one heading, "[Member] in [Seat]", then "with [Leader] as leader".
+- The facts sit in chips: days, areas, office and a difficulty chip coloured from easy to long shot.
+- On computers, "Candidate" and "Leader" tags sit under the cards. On phones, the dock shows both faces beside "Next: The Race".
+- Both cards are the same size. Tapping the back card brings it forward, and tapping the front card lifts it.
+
 ## 2G. Election night | Live count, rating and achievements (beta, local seats)
 
 Election night should be the moment players play towards. In beta local campaigns, the old results card is replaced by `Night.tsx`, which is draft A (Tally Room) with the booth map from draft B and the achievements from draft C.
