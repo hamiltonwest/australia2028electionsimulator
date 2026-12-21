@@ -1,0 +1,284 @@
+// Beta: the campaign build page. Choose a seat or a party, see the cards and the race, and start.
+import {useEffect,useLayoutEffect,useMemo,useRef,useState,type CSSProperties} from 'react'
+import {seats,results,historical,imageOf} from './data'
+import {house,scenarios,type Scenario} from './house'
+import {d} from './Local'
+import {homes,seatNames,eligible,incumbent,progress,type SeatName} from './progress'
+import {leaders,type Leader} from './calendar'
+import {effects} from './cardRun'
+import {nominees,localTraits,type Nominee} from './nominees'
+import {Portrait,slot} from './Leaders'
+import {roles} from './leadership'
+import {type Party} from './federalAI'
+import {areasOf} from './areas'
+import {DAYS,runLength} from './days'
+import {animationPace} from './motion'
+import {trialPrefix} from './beta'
+import offices from './offices.json'
+import './desk.css'
+import './table.css'
+import '../assets/css/campaign.css?card-front'
+import './build.css'
+
+type Row={name:string,state:string,party:string,member:string,margin:number,ready:boolean}
+const partyName:Record<string,string>={ALP:'Labor',LNP:'Coalition',IND:'Independent',GRN:'Greens'}
+const office=(seat:string)=>(offices as unknown as Record<string,[string,string,number,number]>)[seat]
+const nationalCards={
+ ALP:leaders.anthony_albanese,
+ COA:{name:roles.COA.name,party:'LNP',grade:'A',number:0,total:0,art:{src:'assets/img/cards/angus-taylor.webp',pos:'50% 22%',credit:'Wikimedia Commons · Peter Dutton and Angus Taylor 2018.jpg · cropped from the original game card.'}}
+}
+// 2025 two-candidate margin, from the AEC count.
+function margin2025(seat:string){
+ const r=results(seat)
+ if(!r)return 0
+ let a=0,b=0
+ for(const k in r.t){a+=r.t[k][0];b+=r.t[k][1]}
+ return (a/(a+b)-.5)*100
+}
+const rows:Row[]=seats.filter(s=>results(s.n)).map(s=>({name:s.n,state:s.st,party:s.inc,member:s.mem,margin:margin2025(s.n),ready:(seatNames as string[]).includes(s.n)}))
+ .sort((a,b)=>Number(b.ready)-Number(a.ready)||a.margin-b.margin)
+const filters={All:()=>true,Ready:(r:Row)=>r.ready,Labor:(r:Row)=>r.party==='ALP',Coalition:(r:Row)=>r.party==='LNP',Crossbench:(r:Row)=>r.party!=='ALP'&&r.party!=='LNP',Close:(r:Row)=>r.margin<3}
+type Filter=keyof typeof filters
+const difficulty=(m:number,ahead:boolean)=>!ahead?(m>4?'Long shot':'Hard'):m<1.5?'Hard':m<5?'Fair':'Easy'
+
+// ——— The national map: drawn once from the light seat shapes, then zoomed to the chosen seat ———
+type Shape={name:string,d:string,box:[number,number,number,number]}
+let shapes:Promise<Shape[]>|undefined
+const W=600,H=520,X0=112.8,Y0=-43.9,X1=153.9,Y1=-10.4,K=Math.min(W/((X1-X0)*Math.cos(27*Math.PI/180)),H/(Y1-Y0))
+const px=(lon:number,lat:number):[number,number]=>[(lon-X0)*Math.cos(27*Math.PI/180)*K,(Y1-lat)*K]
+function loadShapes(){
+ shapes??=fetch('../campaign-geography/seats-light.geojson').then(r=>r.json()).then((g:{features:{properties:{name:string},geometry:{type:string,coordinates:number[][][]|number[][][][]}}[]})=>g.features.map(f=>{
+  const polys=(f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates) as number[][][][]
+  let d='',x0=1e9,y0=1e9,x1=-1e9,y1=-1e9
+  for(const p of polys){const ring=p[0];d+='M'+ring.map(([lon,lat])=>{const [x,y]=px(lon,lat);x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);return x.toFixed(1)+','+y.toFixed(1)}).join('L')+'Z'}
+  return {name:f.properties.name,d,box:[x0,y0,x1,y1] as [number,number,number,number]}
+ }))
+ return shapes
+}
+function NationMap({seat,national,pick}:{seat?:string,national:boolean,pick:(s:string)=>void}){
+ const [list,setList]=useState<Shape[]>([])
+ const svg=useRef<SVGSVGElement>(null),view=useRef([0,0,W,H])
+ useEffect(()=>{loadShapes().then(setList).catch(()=>{})},[])
+ const party=useMemo(()=>new Map(rows.map(r=>[r.name,r.party])),[])
+ useLayoutEffect(()=>{
+  const el=svg.current,target=list.find(s=>s.name===seat)
+  if(!el)return
+  let to=[0,0,W,H]
+  if(target&&!national){
+   const [x0,y0,x1,y1]=target.box,cx=(x0+x1)/2,cy=(y0+y1)/2,w=Math.max(x1-x0,y1-y0)*2.6,size=Math.min(W,Math.max(w,46))
+   to=[cx-size*W/H/2,cy-size/2,size*W/H,size]
+  }
+  const from=view.current.slice(),pace=animationPace(),start=performance.now(),length=750*pace
+  let frame=0
+  const step=(now:number)=>{
+   const t=length?Math.min(1,(now-start)/length):1,e=1-Math.pow(1-t,3)
+   view.current=from.map((v,k)=>v+(to[k]-v)*e)
+   el.setAttribute('viewBox',view.current.map(v=>v.toFixed(2)).join(' '))
+   if(t<1)frame=requestAnimationFrame(step)
+  }
+  frame=requestAnimationFrame(step)
+  return ()=>cancelAnimationFrame(frame)
+ },[seat,list,national])
+ return <div className="bd-map" aria-hidden="true">
+  <svg ref={svg} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet">
+   {list.map(s=><path key={s.name} d={s.d} data-party={party.get(s.name)??'IND'} className={s.name===seat&&!national?'on':undefined} onClick={()=>pick(s.name)}/>)}
+   {list.filter(s=>s.name===seat&&!national).map(s=><path key={'ring'+s.name} d={s.d} className="ring"/>)}
+  </svg>
+  {!list.length&&<span className="bd-mapWait">Loading map…</span>}
+ </div>
+}
+
+// ——— The seat's areas, with the electorate office ———
+function AreaMap({seat}:{seat:string}){
+ const data=areasOf(seat),o=office(seat)
+ if(!data)return <div className="bd-areas none"><span>Areas arrive with this seat’s map</span></div>
+ const pts=data.areas.flatMap(a=>a.shape.flat())
+ const lat0=Math.min(...pts.map(p=>p[0])),lat1=Math.max(...pts.map(p=>p[0])),lon0=Math.min(...pts.map(p=>p[1])),lon1=Math.max(...pts.map(p=>p[1]))
+ const c=Math.cos((lat0+lat1)/2*Math.PI/180),w=300,h=200,k=Math.min((w-16)/((lon1-lon0)*c),(h-16)/(lat1-lat0))
+ const ox=(w-(lon1-lon0)*c*k)/2,oy=(h-(lat1-lat0)*k)/2
+ const p=(lat:number,lon:number)=>[(lon-lon0)*c*k+ox,(lat1-lat)*k+oy]
+ return <svg className="bd-areas" viewBox={`0 0 ${w} ${h}`} key={seat} role="img" aria-label={seat+' has '+data.areas.length+' campaign areas'}>
+  {data.areas.map((a,i)=><path key={a.name} className={a.near?'near':'far'} style={{'--i':i} as CSSProperties} d={a.shape.map(r=>'M'+r.map(([la,lo])=>p(la,lo).map(v=>v.toFixed(1)).join(',')).join('L')+'Z').join('')}><title>{a.name}{a.near?' · near the office':' · 1 stamina to reach'}</title></path>)}
+  {data.areas.map((a,i)=>{const [x,y]=p(a.label[0],a.label[1]);return <text key={'t'+a.name} x={x} y={y} style={{'--i':i} as CSSProperties}>{a.name}</text>})}
+  {o&&(()=>{const [x,y]=p(o[2],o[3]);return <g className="bd-office" transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}><rect x="-8" y="-8" width="16" height="16" rx="4"/><path d="M0-4.500-5 0h1.600v4.500h2.500V1.800h1.800v2.700h2.500V0H5z"/></g>})()}
+ </svg>
+}
+
+// Counts a figure up to its new value when the seat changes.
+function Count({value,digits=1,suffix=''}:{value:number,digits?:number,suffix?:string}){
+ const [shown,set]=useState(value),last=useRef(value)
+ useEffect(()=>{
+  const from=last.current,pace=animationPace(),start=performance.now(),length=650*pace
+  last.current=value
+  if(!length){set(value);return}
+  let frame=0
+  const step=(now:number)=>{const t=Math.min(1,(now-start)/length);set(from+(value-from)*(1-Math.pow(1-t,3)));if(t<1)frame=requestAnimationFrame(step)}
+  frame=requestAnimationFrame(step)
+  return ()=>cancelAnimationFrame(frame)
+ },[value])
+ return <>{shown.toFixed(digits)}{suffix}</>
+}
+
+function status(saveKey:string,days=DAYS){
+ try{
+  const data=localStorage.getItem(saveKey)
+  if(!data)return 'Start campaign'
+  const n=JSON.parse(data).orders.length
+  return n===days?'View result':'Resume campaign'
+ }catch{return 'Start campaign'}
+}
+
+export type LocalStart={seat:SeatName,nominee:Nominee,leader:Leader,scenario:Scenario}
+export function Build({local,national}:{local:(s:LocalStart)=>void,national:(party:Party,scenario:Scenario)=>void}){
+ const [mode,setMode]=useState<'local'|'national'>('local')
+ const [seat,setSeat]=useState<string>('Corio')
+ const [party,setParty]=useState<Party>('ALP')
+ const [query,setQuery]=useState('')
+ const [filter,setFilter]=useState<Filter>('All')
+ const [scenario,setScenario]=useState<Scenario>('tight')
+ const [pickedLeader,setLeader]=useState<Leader>(incumbent)
+ const [pickedNominee,setNominee]=useState<Nominee>()
+ const [step,setStep]=useState(0)
+ const [leaving,leave]=useState(false)
+ const cols=useRef<HTMLDivElement>(null)
+ useEffect(()=>{animationPace()},[])
+ const p=useMemo(()=>progress(localStorage),[])
+ const row=rows.find(r=>r.name===seat)!
+ const ready=row.ready
+ const forecast=useMemo(()=>house(d,window.ENGINE.count,seat,0,undefined,scenario),[seat,scenario])
+ const home=ready?homes[seat as SeatName]:undefined
+ const members=ready?(Object.keys(nominees) as Nominee[]).filter(id=>eligible(p,seat as SeatName,id,incumbent)):[]
+ const nominee=pickedNominee&&members.includes(pickedNominee)?pickedNominee:home
+ const options=ready?(Object.keys(leaders) as Leader[]).filter(id=>eligible(p,seat as SeatName,home!,id)):[incumbent]
+ const leader=options.includes(pickedLeader)?pickedLeader:incumbent
+ // The figure follows Labor when Labor is in the final two, otherwise the seat's leader.
+ const local1=forecast.local,focus=local1.winner==='ALP'||local1.runner==='ALP'?'ALP':local1.winner
+ const laborAhead=local1.winner===focus
+ const labor=laborAhead?50+local1.margin:50-local1.margin
+ const focusName=forecast.names[focus]??focus
+ const mine=ready||row.party==='ALP'?'ALP':row.party==='LNP'?'COA':local1.winner==='ALP'||local1.winner==='COA'?local1.runner:local1.winner
+ const other=local1.winner===mine?local1.runner:local1.winner
+ const tone=(code:string)=>code==='ALP'?'#c94a46':code==='COA'?'#5f7fae':code==='GRN'?'#3f9a5e':'#8f9599'
+ const rival=forecast.names[other]??other
+ const area=areasOf(seat)
+ const o=office(seat)
+ const shown=rows.filter(r=>filters[filter](r)&&(!query||(r.name+' '+r.member+' '+r.state+' '+partyName[r.party]).toLowerCase().includes(query.toLowerCase())))
+ const choose=(s:string)=>{setSeat(s);setNominee(undefined);if(innerWidth<=980)go(1)}
+ function go(n:number){
+  setStep(n)
+  const el=cols.current
+  if(el&&innerWidth<=980)el.scrollTo({left:n*el.clientWidth,behavior:animationPace()?'smooth':'auto'})
+ }
+ useEffect(()=>{
+  const el=cols.current
+  if(!el)return
+  const on=()=>{if(innerWidth<=980)setStep(Math.round(el.scrollLeft/el.clientWidth))}
+  el.addEventListener('scroll',on,{passive:true})
+  return ()=>el.removeEventListener('scroll',on)
+ },[])
+ const saveLabel=mode==='national'?status(trialPrefix+'campaign_national_1_'+party+'_'+scenario):
+  ready&&nominee?status(slot(leader,nominee,seat as SeatName,scenario)):'Not playable yet'
+ const canStart=mode==='national'||(ready&&!!nominee)
+ function start(){
+  if(!canStart)return
+  const pace=animationPace()
+  leave(true)
+  setTimeout(()=>mode==='national'?national(party,scenario):local({seat:seat as SeatName,nominee:nominee!,leader,scenario}),420*pace)
+ }
+ const lead=leaders[leader]
+ const cand=nominee?nominees[nominee]:undefined
+ const memberCard={name:row.member,party:row.party,grade:'N',number:0,total:0,art:{src:imageOf(row.member).slice(3),pos:'50% 14%',credit:'Parliamentary portrait from the simulator member directory.'}}
+ const nat=roles[party]
+ const title=mode==='national'?nat.name+' for '+(party==='ALP'?'Labor':'the Coalition'):row.member+' in '+seat
+ const sub=mode==='national'?nat.office+' · '+runLength+' · 150 seats, 76 to govern':
+  (ready?'Under '+lead.name+' · ':'')+runLength+(area?' · '+area.areas.length+' areas':'')+(o?' · office in '+o[1]:'')
+ const summary=mode==='national'?nat.name.split(' ').at(-1)+' · '+(party==='ALP'?'Labor':'Coalition'):(cand?cand.name.split(' ').at(-1):row.member.split(' ').at(-1))+' · '+seat+(ready?' · '+lead.name.split(' ').at(-1):'')
+ const tally=forecast.tally
+ return <div className={'cdesk bd'+(leaving?' leaving':'')} data-mode={mode} data-step={step}>
+  <header className="bd-bar">
+   <div className="bd-brand"><b>Campaign ’28</b><small>Build your campaign</small></div>
+   <div className="bd-role" role="radiogroup" aria-label="Campaign type">
+    <button role="radio" aria-checked={mode==='local'} data-mode="local" onClick={()=>setMode('local')}>Run a seat</button>
+    <button role="radio" aria-checked={mode==='national'} data-mode="national" onClick={()=>setMode('national')}>Lead a party</button>
+   </div>
+   <a className="bd-link" href="../index.html">Collection and simulator ↗</a>
+  </header>
+  <nav className="bd-steps" aria-label="Steps">{['Seat','Cards','Race'].map((n,k)=><button key={n} aria-current={step===k?'step':undefined} onClick={()=>go(k)}><i>{k+1}</i>{mode==='national'&&k===0?'Party':n}</button>)}</nav>
+  <div className="bd-cols" ref={cols}>
+   <section className="bd-where" style={{'--i':0} as CSSProperties} aria-label={mode==='national'?'Choose a party':'Choose a seat'}>
+    {mode==='local'?<>
+     <label className="bd-search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.600"/><path d="M10.400 10.400 14 14"/></svg>
+      <input type="search" placeholder="MP, seat, party or state" value={query} onChange={e=>setQuery(e.target.value)} aria-label="Find an MP or seat"/></label>
+     <div className="bd-filters">{(Object.keys(filters) as Filter[]).map(f=><button key={f} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f}{f==='Ready'?<small>{seatNames.length}</small>:null}</button>)}</div>
+     <NationMap seat={seat} national={false} pick={choose}/>
+     <div className="bd-list" role="listbox" aria-label="Seats">
+      {shown.map((r,k)=><button key={r.name} role="option" aria-selected={r.name===seat} className={'bd-ticket'+(r.ready?' ready':'')} data-seat={r.name} style={{'--k':Math.min(k,14)} as CSSProperties} onClick={()=>choose(r.name)}>
+       <img src={imageOf(r.member)} alt="" loading="lazy"/>
+       <span><b>{r.name}</b><small>{r.member}</small></span>
+       <i className={'bd-party p-'+r.party}>{partyName[r.party]}</i>
+       <em title="2025 margin after preferences">{r.margin.toFixed(1)}</em>
+       {r.ready?<span className="bd-ready">Ready</span>:<span className="bd-soon">Soon</span>}
+      </button>)}
+      {!shown.length&&<p className="bd-none">No seat matches “{query}”.</p>}
+     </div>
+    </>:<>
+     <p className="bd-kicker">Lead a party to government</p>
+     <NationMap national pick={()=>{}}/>
+     <div className="bd-list">{(['ALP','COA'] as Party[]).map(id=><button key={id} className="bd-ticket ready" data-party={id} aria-selected={party===id} onClick={()=>{setParty(id);if(innerWidth<=980)go(1)}}>
+      <img src={imageOf(roles[id].name)} alt=""/><span><b>{id==='ALP'?'Labor':'Coalition'}</b><small>{roles[id].name}</small></span>
+      <i className={'bd-party p-'+(id==='ALP'?'ALP':'LNP')}>{tally[id]??0} seats</i><em/><span className="bd-ready">Ready</span></button>)}</div>
+    </>}
+   </section>
+
+   <section className="bd-table" style={{'--i':1} as CSSProperties} aria-label="Your cards">
+    <p className="bd-kicker">{mode==='national'?'National campaign':'Local campaign'} · {runLength}</p>
+    <h1 key={title}>{title}</h1>
+    <p className="bd-sub">{sub}</p>
+    <div className="bd-stage cmp">
+     {mode==='national'?<div key={'n'+party} className="bd-card c1 solo" data-coa={party==='COA'||undefined}><Portrait person={nationalCards[party]} coalition={party==='COA'} badge={nat.office} caption="National" traits={[nat.strength,nat.good,nat.liability,nat.bad]} label="" choose={()=>{}}/></div>:
+     ready&&cand&&nominee?<>
+      <div key={'c'+seat+nominee} className="bd-card c1"><Portrait person={cand} candidate={nominee} badge="Candidate" caption={seat} traits={localTraits[nominee]} label="" choose={()=>{}}/></div>
+      <div key={'l'+leader} className="bd-card c2"><Portrait person={lead} party={leader} badge="Party leader" caption="Party-wide" traits={[lead.strength,effects[leader][0],lead.liability,effects[leader][1]]} label="" choose={()=>{}}/></div>
+     </>:<div key={'m'+seat} className="bd-card c1 solo soon" data-party={row.party}><Portrait person={memberCard} coalition={row.party==='LNP'} team={partyName[row.party]} badge="Sitting member" caption={seat} traits={['Their own campaign style','Arrives with this seat’s data.','Not yet in the beta',seat+' needs its map, places and areas first.']} label="" choose={()=>{}}/>
+      <span className="bd-ribbon">Coming in a later wave</span></div>}
+    </div>
+    {mode==='local'&&ready&&<div className="bd-pickers">
+     {members.length>1&&<div className="bd-pick"><small>Candidate</small>{members.map(id=><button key={id} aria-pressed={id===nominee} title={nominees[id].name} onClick={()=>setNominee(id)}><img src={'../'+nominees[id].art.src} alt={nominees[id].name} style={{objectPosition:nominees[id].art.pos}}/></button>)}</div>}
+     <div className="bd-pick"><small>Party leader</small>{(Object.keys(leaders) as Leader[]).filter(id=>leaders[id].grade!=='V'||options.includes(id)).slice(0,6).map(id=>{
+      const open=options.includes(id)
+      return <button key={id} aria-pressed={id===leader} disabled={!open} title={leaders[id].name+(open?'':' · Form government with them in the original campaign to unlock')} data-leader={id} onClick={()=>setLeader(id)}><img src={'../'+leaders[id].art.src} alt={leaders[id].name} style={{objectPosition:leaders[id].art.pos}}/>{!open&&<i aria-hidden="true">🔒</i>}</button>})}
+      <span className="bd-pickNote">{options.length} of {Object.values(leaders).filter(l=>l.grade!=='V').length} leaders unlocked</span></div>
+    </div>}
+    {mode==='local'&&!ready&&row.party!=='IND'&&row.party!=='GRN'&&<button className="bd-alt" onClick={()=>{setParty(row.party==='ALP'?'ALP':'COA');setMode('national')}}>Lead {row.party==='ALP'?'Labor':'the Coalition'} nationally instead →</button>}
+   </section>
+
+   <aside className="bd-race" style={{'--i':2} as CSSProperties} aria-label="The race">
+    <span className="bd-clip" aria-hidden="true"/>
+    {mode==='national'?<>
+     <p className="bd-kicker">Australia · 2028 forecast</p><h2>The House</h2>
+     <div className="bd-big"><b><Count value={tally[party]??0} digits={0}/></b><span>{party==='ALP'?'Labor':'Coalition'} seats now<br/><em>{(tally[party]??0)>=76?'Majority in reach':'Need 76 to govern'}</em></span></div>
+     <div className="bd-house" aria-label="Seats now">{(['ALP','COA'] as const).map(id=><i key={id} className={'p-'+(id==='ALP'?'ALP':'LNP')} style={{'--w':((tally[id]??0)/150*100)+'%'} as CSSProperties}><span>{tally[id]??0}</span></i>)}<i className="p-IND" style={{'--w':((150-(tally.ALP??0)-(tally.COA??0))/150*100)+'%'} as CSSProperties}/><b className="mid"/></div>
+     <div className="bd-facts"><div><small>You are</small><b>{nat.office}</b></div><div><small>Rival</small><b>{roles[party==='ALP'?'COA':'ALP'].name.split(' ').at(-1)}</b></div><div className="wide"><small>Strength</small><b>{nat.strength}</b></div><div className="wide"><small>Watch out for</small><b>{nat.liability}</b></div></div>
+    </>:<>
+     <p className="bd-kicker">{row.state} · {partyName[row.party]} seat · 2028 forecast</p><h2>{seat}</h2>
+     <div className="bd-big"><b><Count value={labor} suffix="%"/></b><span>{focusName} after preferences<br/><em>{laborAhead?'Ahead':'Behind'} by <Count value={local1.margin} digits={2}/> points</em></span></div>
+     <div className="bd-meter" style={{'--v':labor+'%','--a':tone(focus),'--b':tone(focus===local1.winner?local1.runner:local1.winner)} as CSSProperties}><i/><b/></div>
+     <div className="bd-facts">
+      <div><small>Difficulty</small><b className="bd-diff">{difficulty(local1.margin,local1.winner===mine)}</b></div>
+      <div><small>Rival</small><b>{rival}</b></div>
+      <div><small>Office</small><b>{o?.[1]??'—'}</b></div>
+      <div><small>Areas</small><b>{area?area.areas.length+' · '+area.areas.filter(a=>a.near).length+' near':'Soon'}</b></div>
+     </div>
+     <AreaMap seat={seat}/>
+     <p className="bd-was">2025: {historical(seat)!==seat?historical(seat)+' · ':''}{partyName[row.party]} by {row.margin.toFixed(1)} points</p>
+    </>}
+    <p className="bd-label">Starting conditions</p>
+    <div className="bd-seg" role="radiogroup" aria-label="Starting conditions">{(Object.keys(scenarios) as Scenario[]).map(k=><button key={k} role="radio" aria-checked={scenario===k} onClick={()=>setScenario(k)}>{scenarios[k].title}</button>)}</div>
+    <button className="bd-start" disabled={!canStart} onClick={start}>{saveLabel}<span aria-hidden="true">→</span></button>
+   </aside>
+  </div>
+  <div className="bd-dock"><p><span>{summary}</span><b>{mode==='national'?(tally[party]??0)+' seats':difficulty(local1.margin,local1.winner===mine)}</b></p>
+   {step<2?<button className="bd-start" onClick={()=>go(step+1)}>Next: {step===0?'the cards':'the race'} <span aria-hidden="true">→</span></button>:
+   <button className="bd-start" disabled={!canStart} onClick={start}>{saveLabel}<span aria-hidden="true">→</span></button>}</div>
+ </div>
+}

@@ -2,6 +2,8 @@
 Usage: python3 map-browser.py 4917 [--webkit]"""
 import os,re,sys
 from playwright.sync_api import sync_playwright
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from betastart import start_local,start_national
 url='http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1'
 people={'Dickson':'ali_france','Grayndler':'anthony_albanese','Rankin':'jim_chalmers','Sydney':'tanya_plibersek','Corio':'richard_marles'}
 ink="()=>{const c=document.querySelector('.mapArt');if(!c||!c.width)return 0;const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,s=new Set();for(let i=0;i<d.length;i+=4*97)s.add((d[i]>>4)+','+(d[i+1]>>4)+','+(d[i+2]>>4));return s.size}"
@@ -13,8 +15,7 @@ with sync_playwright() as w:
   if block:p.route('**/local/*.json',lambda r:r.abort())
   p.goto(url)
   p.evaluate("""([s,m])=>localStorage.setItem('beta_'+document.querySelector('meta[name=campaign-build]').content+'_campaign_v2_7_tight_'+s+'_'+m+'_anthony_albanese',JSON.stringify({experiment:true,version:3,revision:1,leader:'anthony_albanese',nominee:m,orders:[],seed:6,redraw:false}))""",[seat,people[seat]])
-  p.locator('.team .commit').first.click();p.locator('select').first.select_option(seat)
-  p.locator('[data-nominee]').first.click();p.locator('[data-leader]').first.click()
+  start_local(p,seat)
   return p
  for seat in people:
   for width,height in ((1280,720),(390,720)):
@@ -40,7 +41,7 @@ with sync_playwright() as w:
  assert not p.locator('.geo[data-art]').count() and p.locator('.seatArea').count()>100 and not p.errors;p.close()
  for width,height in ((1280,720),(390,720)):
   p=b.new_page(viewport={'width':width,'height':height});errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.goto(url)
-  p.locator('.nationalStart').click();p.locator('[data-role=ALP] button').first.click();p.locator('.tourPin').first.wait_for()
+  start_national(p);p.locator('.tourPin').first.wait_for()
   if width<980:p.locator('.mapToggle').click();p.wait_for_timeout(600)
   # Far out, plain text over each state counts its seats, and none of it overlaps.
   states=p.locator('.stateName');p.wait_for_timeout(500);assert states.count()==8

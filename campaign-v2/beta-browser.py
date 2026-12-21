@@ -1,5 +1,7 @@
 """Test the homepage link, same-build resume and next-build reset."""
 from playwright.sync_api import sync_playwright
+import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from betastart import start_local,start_national
 import sys, os
 with sync_playwright() as w:
  b=w.chromium.launch(executable_path='/usr/bin/chromium' if os.path.exists('/usr/bin/chromium') else None,args=['--no-sandbox'])
@@ -13,8 +15,7 @@ with sync_playwright() as w:
   link.click()
   assert p.url.endswith('/campaign-build/?effects=1')
   def enter():
-   for selector in (['.nationalStart','[data-role=ALP] button'] if mode=='national' else ['.team .commit','[data-nominee]','[data-leader]']):
-    p.locator(selector).first.click()
+   start_national(p) if mode=='national' else start_local(p)
    p.locator('.topBar').wait_for()
   def key():
    return p.evaluate("""()=>Object.keys(localStorage).find(k=>k.startsWith('beta_'+document.querySelector('meta[name=campaign-build]').content+'_'))""")

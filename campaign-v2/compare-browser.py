@@ -1,5 +1,7 @@
 """Compare and apply multi-card plans without committing or spending."""
 from playwright.sync_api import sync_playwright
+import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from betastart import start_local,start_national
 import sys,os
 with sync_playwright() as w:
  b=w.chromium.launch(executable_path='/usr/bin/chromium' if os.path.exists('/usr/bin/chromium') else None,args=['--no-sandbox'])
@@ -7,8 +9,7 @@ with sync_playwright() as w:
   p=b.new_page(viewport={'width':width,'height':850},reduced_motion='reduce')
   p.set_default_timeout(7000)
   p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1')
-  for selector in (['.nationalStart','[data-role=ALP] button'] if mode=='national' else ['.team .commit','[data-nominee]','[data-leader]']):
-   p.locator(selector).first.click()
+  start_national(p) if mode=='national' else start_local(p)
   for k in range(3):
    p.locator('.s'+str(k)+' [data-card]').first.evaluate('e=>e.click()')
   wallet=lambda:[p.locator('.stat').nth(i).locator('.tick').text_content() for i in range(3)]

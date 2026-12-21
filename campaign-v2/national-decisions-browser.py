@@ -1,6 +1,8 @@
 """National Decisions through commitment, replay and reload against the production build."""
 import os,sys
 from playwright.sync_api import sync_playwright
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from betastart import start_local,start_national
 with sync_playwright() as w:
  b=w.chromium.launch(executable_path='/usr/bin/chromium' if os.path.exists('/usr/bin/chromium') else None,args=['--no-sandbox'])
  for party,width in [('ALP',1280),('COA',375)]:
@@ -8,8 +10,7 @@ with sync_playwright() as w:
   p.set_default_timeout(6000)
   p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1')
   def start():
-   p.locator('.nationalStart').click()
-   p.locator('[data-role='+party+'] button').click()
+   start_national(p,party)
   start()
   if width<980:p.locator('.mapToggle').click()
   p.locator('[aria-label="Inspect electorate"]').select_option('Lindsay')

@@ -53,9 +53,11 @@ function load(party:Party,scenario:Scenario){
  }catch{return null}
 }
 
-export function Federal({back}:{back:()=>void}){
- const [scenario,setScenario]=useState<Scenario>('tight')
- const [save,set]=useState<Leadership>()
+export function Federal({back,start}:{back:()=>void,start?:{party:Party,scenario:Scenario}}){
+ const [scenario,setScenario]=useState<Scenario>(start?.scenario??'tight')
+ const [save,set]=useState<Leadership|undefined>(()=>start?load(start.party,start.scenario)??fresh(start.party,start.scenario):undefined)
+ const [first]=useState(()=>{if(!start)return false;try{return !localStorage.getItem(key(start.party,start.scenario))}catch{return false}})
+ useEffect(()=>{if(start&&save)record(save)},[])
  const [warning,warn]=useState('')
  const [resumed,resume]=useState(false)
  const [deal,setDeal]=useState(false)
@@ -69,7 +71,8 @@ export function Federal({back}:{back:()=>void}){
   set(s)
   window.scrollTo(0,0)
  }
- if(save)return <Command resumed={resumed} deal={deal} save={save} record={record} warning={warning} back={()=>{set(undefined);window.scrollTo(0,0)}}/>
+ if(save)return <Command resumed={resumed} deal={deal||first} save={save} record={record} warning={warning} back={()=>{if(start)back();else set(undefined);window.scrollTo(0,0)}}/>
+ if(start)return null
  return <div className="leadPick cmp">
  <div className="shortlist"><button onClick={back}>‹ Campaigns</button><small>National · {runLength} · 29 April 2028</small></div>
  <h1>Lead your party to government</h1>

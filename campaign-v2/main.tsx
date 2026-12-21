@@ -9,6 +9,9 @@ import {Campaign as Local} from './Campaign'
 import './style.css'
 import {Federal} from './Federal'
 import {Table} from './Table'
+import {Build,type LocalStart} from './Build'
+import {type Party} from './federalAI'
+import {type Scenario} from './house'
 import './board.css'
 
 const useGame=create<{who:number,seat:string}>(()=>({who:0,seat:'Dickson'}))
@@ -45,6 +48,14 @@ function Explorer({playing,back}:{playing:boolean,back:()=>void}){
  {places.map((row,i)=>{const [,,v,p,,n]=row;return <button className="line" key={n+i} disabled={row[0]==null||row[1]==null} onClick={()=>{locate(count.b.indexOf(row));document.querySelector(".geo")?.scrollIntoView({block:"nearest"})}}><span>{n}</span><span>{v.toLocaleString('en-AU')}</span><b>{(p/10).toFixed(1)}%</b></button>})}
  {!places.length&&<p>No matching booths</p>}</section></>
 }
-function App(){const [federal,lead]=useState(false);const [playing,set]=useState(false);const [table,show]=useState(false);return <><header><strong>Campaign ’28</strong><small>Federal election · Preview</small><a href="../index.html">Simulator ↗</a></header>
+function App(){const [federal,lead]=useState(false);const [playing,set]=useState(false);const [table,show]=useState(false)
+ const [built,build]=useState<{local?:LocalStart,national?:{party:Party,scenario:Scenario}}>()
+ // Beta: one build page chooses the campaign. The standard game keeps its explorer and two steps.
+ if(trial){
+  if(built?.local)return <Table initial={built.local.seat} start={built.local} back={()=>build(undefined)}/>
+  if(built?.national)return <Federal start={built.national} back={()=>build(undefined)}/>
+  return <Build local={s=>build({local:s})} national={(party,scenario)=>build({national:{party,scenario}})}/>
+ }
+ return <><header><strong>Campaign ’28</strong><small>Federal election · Preview</small><a href="../index.html">Simulator ↗</a></header>
 {federal?<Federal back={()=>lead(false)}/>:table?<Table initial={useGame.getState().seat} back={()=>show(false)}/>:<main>{trial&&!playing&&<p className="betaNotice">Beta campaigns reset with each update. Your original campaign and collection stay intact.</p>}{!playing&&<Roster national={()=>lead(true)} cards={()=>show(true)} play={()=>{useGame.setState({who:0,seat:'Dickson'});set(true)}}/>}<Explorer key={String(playing)} playing={playing} back={()=>set(false)}/></main>}</>}
 createRoot(document.getElementById('root')!).render(<App/>)

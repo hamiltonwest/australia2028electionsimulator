@@ -3,6 +3,8 @@ Usage: python3 desk-browser.py 4917 [--shots folder] [--webkit]
 --webkit runs the engine Safari uses. Install it once with: python3 -m playwright install webkit"""
 import os,re,sys
 from playwright.sync_api import sync_playwright
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from betastart import start_local,start_national
 shots=sys.argv[sys.argv.index('--shots')+1] if '--shots' in sys.argv else None
 sizes=[(1280,720,'local','ALP'),(1440,900,'national','COA'),(1920,1080,'local','ALP'),(1024,768,'national','ALP'),(375,812,'national','COA'),(320,640,'local','ALP'),(320,640,'national','ALP')]
 cheapest="""()=>{for(const row of document.querySelectorAll('.suit')){
@@ -55,7 +57,7 @@ with sync_playwright() as w:
   p.evaluate("""([party])=>{const x='beta_'+document.querySelector('meta[name=campaign-build]').content+'_'
    localStorage.setItem(x+'campaign_national_1_'+party+'_tight',JSON.stringify({experiment:true,party,scenario:'tight',seed:6,orders:[]}))
    localStorage.setItem(x+'campaign_v2_7_tight_Dickson_ali_france_anthony_albanese',JSON.stringify({experiment:true,version:3,revision:1,leader:'anthony_albanese',nominee:'ali_france',orders:[],seed:6,redraw:false}))}""",[party])
-  for s in (['.nationalStart',f'[data-role={party}] button'] if mode=='national' else ['.team .commit','[data-nominee]','[data-leader]']):p.locator(s).first.click()
+  start_national(p,party) if mode=='national' else start_local(p)
   def check(when):
    for x in p.evaluate(faults):problems.append((mode,width,when,x))
   # Every number opens its panel. Escape closes it and returns focus.

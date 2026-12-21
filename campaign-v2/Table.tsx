@@ -64,11 +64,14 @@ function load(scenario:Scenario,seat:SeatName,leader?:Leader,nominee?:Nominee):C
  }catch{return null}
 }
 const marks=['M12 22S4 13 4 9a8 8 0 1116 0c0 4-8 13-8 13ZM15 9a3 3 0 11-6 0 3 3 0 016 0Z','M4 5H20V21H4ZM4 10H20M8 2V7M16 2V7M8 14H16M8 17H13','M14 8a4 4 0 11-8 0 4 4 0 018 0ZM2 21a8 8 0 0116 0M17 4q6 4 0 8M18 14q4 2 4 7']
-export function Table({initial,back}:{initial:string,back:()=>void}){
- const [scenario,setScenario]=useState<Scenario>('tight')
- const [seat,setSeat]=useState<SeatName>(seatNames.find(s=>s===initial)??'Dickson')
- const [nominee,setNominee]=useState<Nominee>()
- const [id,choose]=useState<Leader|'old'|null>(null)
+export function Table({initial,back,start}:{initial:string,back:()=>void,start?:{seat:SeatName,nominee:Nominee,leader:Leader,scenario:Scenario}}){
+ const [scenario,setScenario]=useState<Scenario>(start?.scenario??'tight')
+ const [seat,setSeat]=useState<SeatName>(start?.seat??seatNames.find(s=>s===initial)??'Dickson')
+ const [nominee,setNominee]=useState<Nominee|undefined>(start?.nominee)
+ const [id,choose]=useState<Leader|'old'|null>(start?.leader??null)
+ // The beta build page chooses everything first, so leaving a campaign goes back to it.
+ useEffect(()=>{if(start&&!id)back()},[id])
+ if(!id&&start)return null
  if(!id)return <Leaders scenario={scenario} setScenario={setScenario} seat={seat} change={setSeat} open={(id,n)=>{
   if(id==='old')setSeat('Dickson')
   else if(!n||!eligible(progress(localStorage),seat,n,id))return

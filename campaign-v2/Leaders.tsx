@@ -28,17 +28,17 @@ function Card({id,seat,party,choose,label}:{seat:SeatName,id:Nominee,party?:Lead
   badge={party?'Party leader':'Candidate'} caption={party?'Party-wide':seat} traits={[good,bonus,bad,trial&&!party&&id==='ali_france'?'Media checks lose 10 points, reduced to 5 at 30% Support or less.':cost]}/>
 }
 
-export function Portrait({person,party,candidate,choose,label,badge,caption,traits,coalition=false}:{
+export function Portrait({person,party,candidate,choose,label,badge,caption,traits,coalition=false,team}:{
  person:{name:string,grade:string,party:string,number:number,total:number,art:{src:string,pos:string,credit:string}},
- party?:Leader,candidate?:Nominee,choose:()=>void,label:string,badge:string,caption:string,traits:string[],coalition?:boolean}){
+ party?:Leader,candidate?:Nominee,choose:()=>void,label:string,badge:string,caption:string,traits:string[],coalition?:boolean,team?:string}){
  const [good,bonus,bad,cost]=traits
  return <div className="cardSlot">
  <button className={'cmp-ltile tcard r-'+person.grade} data-leader={party} data-nominee={candidate} onClick={choose}>
  <span className="tc-3d"><span className="tc-flip"><span className="tc-face tc-front">
- <span className="tc-top"><b className="lt-name">{person.name}</b>{person.grade==='V'?<b>{person.party}</b>:<img className="crest" src={'../assets/img/logos/'+(coalition?'lnp':'alp')+'.png'} alt=""/>}</span>
+ <span className="tc-top"><b className="lt-name">{person.name}</b>{team&&!coalition&&team!=='Labor'?<b className="teamMark">{team}</b>:person.grade==='V'?<b>{person.party}</b>:<img className="crest" src={'../assets/img/logos/'+(coalition?'lnp':'alp')+'.png'} alt=""/>}</span>
  <span className="tc-art"><img className="lt-ph" src={'../'+person.art.src} alt="" style={{objectPosition:person.art.pos}}/>
  <i className="tc-holo"/><span className="lt-badge ch">{badge}</span></span>
- <span className="tc-type">{person.grade==='V'?'Vault guest':coalition?'Coalition':'Labor'} <small>{caption}</small></span>
+ <span className="tc-type">{team??(person.grade==='V'?'Vault guest':coalition?'Coalition':'Labor')} <small>{caption}</small></span>
  <span className="tc-moves">
  <span className="pk good"><b>+ {good}</b><br/>{bonus}</span>
  <span className="pk bad"><b>− {bad}</b><br/>{cost}</span>

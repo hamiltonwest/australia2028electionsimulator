@@ -626,6 +626,13 @@ Boards are on the [visual directions canvas](https://claude.ai/artifact/D7Y4iJHd
 - The next day's hand stays out of sight until the dispatch closes, then deals in.
 - Played cards keep their colour while the dispatch scores them.
 
+### The campaign build page
+
+- One page, three columns: a dark seat finder, the card table on felt (the dispatch's look), and a cream race dossier clipped to the table. On phones the columns are swipe steps with a dock.
+- Gold is the action colour: the role switch, the chosen ticket, the chosen seat on the map and Start. Party colours appear only for parties (chips, map tints, the meter).
+- Cards are the existing trading cards; the leader sits behind the candidate, both slightly turned.
+- Every entrance has a reason: things rise, deal or draw in once, then stay still. Only Start keeps a slow glow.
+
 ### The rival's bus
 
 - Purple (#6b4fa0) whichever party, with a cream edge: the one map colour that is neither a party nor the house brass. It sits up and right of the rival's numbered pin and replaces the old flag on that pin.

@@ -1,6 +1,6 @@
 # Campaign ’28 | The campaign build page
 
-**Status:** draft plan, December 2026. Nothing here is built yet.
+**Status:** P1 (the page itself) is in the beta, December 2026. P2–P5 are planned.
 
 The page where a campaign is set up: who you play, where, under which leader, with which cards. It replaces the beta's two plain setup steps and brings in the classic campaign's leader select, Binder and Store. It uses the desk's look (DESIGN-BRIEF section 2D). **Every sitting MP can be played.**
 
@@ -95,6 +95,18 @@ Until a seat's data is ready, its card says “Coming soon” and lets you start
 | **P5 · Loadout** | Choose or ban cards for your deck | C3 decks | Every loadout still has an affordable plan every day |
 
 **Fit with the roadmap.** P1 and P4 change no rules, so they can run now alongside B2. P2 and P3 change results, so B2's balance pass should include a sample of the new seats once wave 1 is in.
+
+## P1 as built
+
+Chosen from three drafts: A's three columns with B's card table. Code in `Build.tsx` and `build.css`. The beta opens on it; the standard game keeps its explorer and two steps.
+
+- **Bar:** brand, a sliding gold “Run a seat / Lead a party” switch, and a link to the classic collection and simulator. Binder, Store and Compare tabs wait for P4.
+- **Left, the seat finder:** search, chips (All, Ready, Labor, Coalition, Crossbench, Close), a national map that eases in on the chosen seat with a pulsing gold ring, and 149 seat tickets with portrait, party, 2025 margin and a Ready or Soon tag. The five playable seats come first.
+- **Centre, the card table:** “Richard Marles in Corio”, then the candidate and leader cards dealt onto the felt (candidate in front, leader behind), a row of leader cards with locks on the ones not yet won, and the candidate row when more than one is unlocked. Seats not ready show their MP’s card with a “Coming in a later wave” stamp, plus a link to lead their party nationally instead.
+- **Right, the race:** a cream dossier clipped to the table with the 2028 forecast after preferences, a two-colour meter, difficulty from your side of the seat, rival, office, areas, the mini area map with the office pin, the 2025 result, starting conditions as a segmented control, and Start (or Resume, or View result).
+- **Lead a party:** Labor and Coalition tickets, the leader’s card, the House split now, and the same Start.
+- **Phones:** the three columns become three swipe steps (Seat, Cards, Race) with step pills at the top and a dock at the bottom showing “Marles · Corio · Albanese”, the difficulty and Next or Start.
+- **Motion:** columns rise in, tickets slide in one after another, the chosen ticket gets a gold shine, the map eases to the seat, cards deal in with a little overshoot when the seat or leader changes, figures count to their new values, area shapes and names draw in and the office pin drops, the not-ready stamp thumps down, Start breathes gently, and on Start the cards lift away as the side panels slide off. All of it follows the motion setting.
 
 ## 8. Risks
 
