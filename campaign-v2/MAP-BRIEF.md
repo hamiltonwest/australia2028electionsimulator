@@ -1,6 +1,26 @@
 # Campaign ’28 | Bringing the map back into the game
 
-**Status: M1, the new look, is in beta. The rest is planned.** Numbers are first drafts for testing.
+**Beta geography update** · The Race panel offers Suburbs & postcodes for every electorate. Use the dropdown or select a shape to zoom. Local campaigns also offer Areas, Suburbs and Postcodes on the map. Only the selected layer and seat load on demand. Inspection never changes a campaign order.
+
+### Boundaries and gameplay
+
+The [ABS digital boundary files](https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs/edition-3-july-2021-june-2026/access-and-downloads/digital-boundary-files) supply 2021 SAL (Suburbs and Localities) and POA (Postal Areas), adapted under CC BY 4.0. Each is clipped to the simulator’s simplified 2025 electoral divisions. These are game-scale boundaries. POAs approximate postcodes. The explorer omits tiny overlaps flagged for review. Select Lord Howe Island by name in Sydney to view it separately.
+
+The five playable seats keep their named campaign groups. Additional localities join the group of the closest anchor suburb. A whole locality fragment within a seat belongs to one group. For locations outside those polygons, the nearest polygon supplies the group. Booth counts measure where votes were cast, not individual voters’ home addresses. Postal areas are informational. Other electorates have boundary inspection only until candidate rules, stops and campaign groups are prepared.
+
+### Regeneration
+
+From campaign-v2 with Node 24, Python, Shapely 2.2 and pyshp 3.2, download the two GDA2020 shapefile ZIPs above and run
+
+```sh
+python3 map-tools/clip.py SAL SAL_2021_AUST_GDA2020_SHP.zip SAL-150.zip
+python3 map-tools/clip.py POA POA_2021_AUST_GDA2020_SHP.zip POA-150.zip
+python3 map-tools/layers.py SAL-150.zip POA-150.zip
+python3 map-tools/areas.py
+node --test geography.test.mjs
+```
+
+With the repository root served on port 4917, run `python3 geography-browser.py 4917` and `python3 map-browser.py 4917` against a fresh production build.
 
 **Decided on 20 December 2026:** the new look comes before polling places, far stops cost 1 stamina, and every campaign starts from the seat's real electorate office.
 
@@ -100,15 +120,15 @@ Your headquarters is the seat's **electorate office**. It is set for you, so day
 
 ### Built in M3 (beta, December 2026)
 
-`map-tools/areas.py` groups each seat's suburbs into named areas and writes `areaData.ts`. Shapes are the suburbs' Voronoi cells clipped to the seat. Size comes from each area's share of 2025 ordinary booth votes: at least 1.3× an even share is large (+3 reach), at most 0.6× is small (−2). Near means the office's area or one that touches it. Pre-poll centres in another seat are always far.
+`map-tools/areas.py` groups each seat's suburbs into named areas and writes `areaData.ts`. Shapes follow the union of the seat’s clipped ABS localities. Size comes from each area's share of 2025 ordinary booth votes: at least 1.3× an even share is large (+3 reach), at most 0.6× is small (−2). Near means the office's area or one that touches it. Pre-poll centres in another seat are always far.
 
 | Seat | Office area | Near | Far (+1 stamina) |
 | --- | --- | --- | --- |
-| Dickson | Strathpine (large) | Petrie, Albany Creek (large) | The Hills, Samford Valley (small), Dayboro (small) |
-| Grayndler | Marrickville (large) | Stanmore (large), Ashfield, Canterbury (small) | Leichhardt, Croydon Park (small) |
+| Dickson | Strathpine (large) | Petrie, Albany Creek | The Hills, Samford Valley (small), Dayboro (small) |
+| Grayndler | Marrickville (large) | Stanmore, Ashfield, Canterbury (small) | Leichhardt, Croydon Park (small) |
 | Rankin | Logan Central | Springwood, Crestmead | Browns Plains, Calamvale (large) |
 | Sydney | Redfern | The City (small), Newtown, Green Square | Balmain (large), Glebe |
-| Corio | Geelong (large) | Norlane, Belmont (large), Whittington, Hamlyn Heights (small) | Lara, Bannockburn (small) |
+| Corio | Geelong (large) | Norlane, Belmont (large), Whittington, Hamlyn Heights | Lara, Bannockburn (small) |
 
 - Corio has seven areas, because Lara and the rural west are too far apart to share one.
 - **Every hand has a stop near the office.** If none of the cheapest stops is near, one of them moves to a near place of the same kind (suburb, pre-poll centre or booth), so the hand costs no more than before. The rival's stop, a kept stop and a stop asked for with Borrow organisers never move. Checked over 1,000 seeded campaigns (21,000 hands).

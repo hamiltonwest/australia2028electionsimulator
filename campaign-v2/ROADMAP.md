@@ -2,6 +2,8 @@
 
 **[Downloadable design brief and AI handoff](DESIGN-BRIEF.md)** · [Phase D results in CSV](phase-d-balance.csv)
 
+**Geography in beta** — [ABS suburb and postal layers](MAP-BRIEF.md) cover all 150 seat profiles. The five playable campaigns use locality-based travel areas weighted by 2025 booth votes. Additional playable MPs remain part of the build-page expansion.
+
 **C2b in beta** — Open with 3 Venues, 2 Diary and 2 Crew. Support or Confidence sets Diary and Unity sets Crew. [Results against B1](BALANCE-C2B.md).
 
 **Trading card desk in beta** — One [top bar](DESIGN-BRIEF.md#2b-top-bar--who-am-i-am-i-winning-what-needs-me) with your politician in the top left, collector cards with standard rules text, an icon for every modifier and [new movement](DESIGN-BRIEF.md#2c-look-and-motion--trading-cards) for both campaigns.
