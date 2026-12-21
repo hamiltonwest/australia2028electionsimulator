@@ -99,8 +99,8 @@ test('queue, replay and recover after consecutive high effort plays',()=>{
 test('every pairing of track values supports holds, redraws, a meeting and a hearing on seven stamina',()=>{
  const carry=[
   {slot:1,card:{id:'hostile',name:sites[1],cost:5,next:0}},
-  {slot:2,card:{id:'rally',name:'Marathon rally',cost:6,next:-2}},
-  {slot:2,card:{id:'blitz',name:'Full mobilisation',cost:5,next:-2}}
+  {slot:2,card:{id:'rally',name:'Marathon Rally',cost:6,next:-2}},
+  {slot:2,card:{id:'blitz',name:'Full Mobilisation',cost:5,next:-2}}
  ]
  const values=[1,2,15,16,30,31,33,34,50,66,67,75,100]
  for(const support of values)for(const unity of values)for(const redraw of [0,1])for(const turn of [9,18,19]){

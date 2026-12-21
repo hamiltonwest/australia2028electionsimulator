@@ -28,10 +28,10 @@ with sync_playwright() as w:
   card('photo').click()
   assert not p.locator('.pinned').count()
   for name in ['rival','forum','volunteers']:card(name).click()
-  assert 'Taking the fight' in p.locator('.resolve').inner_text()
+  assert 'Taking the Fight' in p.locator('.resolve').inner_text()
   p.locator('.compareButton').click()
   assert p.locator('.swapList button').count()==6
-  p.locator('.swapList button').filter(has_text='Volunteer drivers').first.click()
+  p.locator('.swapList button').filter(has_text='Volunteer Drivers').first.click()
   assert card('drivers').get_attribute('aria-pressed')=='true'
   card('volunteers').click()
   for name in ['tv','radio','drivers']:pin(name)

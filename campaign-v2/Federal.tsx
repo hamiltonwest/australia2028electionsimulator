@@ -166,10 +166,10 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
      <p className="fine">{scenarios[scenario].title} · Fictional 2028 · Own seat {r.home}</p></div>}
     menu={close=><Menu close={close} leave={back} leaveLabel="Back to leaders" gallery={()=>gallery.current?.showModal()} rules={<>
      <p>Play one Venue, one Diary and one Crew card. Win 76 of 150 seats.</p>
-     <p>Changing states costs 1 stamina unless you take Volunteer drivers. You always draw three Venues. Party Unity sets your Crew cards and Public Confidence sets your Diary cards.</p>
+     <p>Changing states costs 1 stamina unless you take Volunteer Drivers. You always draw three Venues. Party Unity sets your Crew cards and Public Confidence sets your Diary cards.</p>
      <p>The cheapest Diary cards run a volunteer drive. Media costing 3 or more buys an ad blitz when funds allow. Others hold a town hall. Funds recover by 2 each turn.</p>
      <p>The higher pitch wins the day’s national headline. Pitch adds spending, reach and a random score from 0 to 6. Meeting the rival adds 0.5 pitch and 12 risk points. A backfire starts at −2.</p>
-     <p>Media backfires cost 10 Confidence. At 30% or less, repeat visits add 8 risk points unless you listen. To keep a hearing promise, hold a forum or Listening session in that state within two turns.</p>
+     <p>Media backfires cost 10 Confidence. At 30% or less, repeat visits add 8 risk points unless you listen. To keep a hearing promise, hold a forum or Listening Session in that state within two turns.</p>
      <p>Repeat visits within three turns halve the gain. From Tue 18 April at least one stop each day is a polling place, which counts in full. Other stops lose 4% of their effect that day and 4 points more each day after. On election day all three are polling places.</p></>}/>}/>
    {warning&&<p role="alert">{warning}</p>}
    {rival&&<News turn={turn} stories={stories} pill={issue.focus||'Nationwide'} alerts={alerts}/>}

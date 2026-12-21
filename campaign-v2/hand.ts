@@ -7,68 +7,68 @@ function card(id:string,name:string,cost:number,next:number,text:string,tag:stri
  return {id,name,cost,next,text,tag,reach}
 }
 const diary=[
- card('forum','Community forum',4,0,'Meet locals. Keeps hearing promises.','local',18),
- card('radio','Morning radio',3,0,'Reach commuters. Risk a gaffe.','media',16),
- card('rally','Marathon rally',6,-2,'Big crowd. Drains tomorrow’s energy.','local',28),
- card('walk','Street walk',2,0,'Personal contact, limited reach.','local',10),
- card('post','Social post',1,0,'Quick exposure. Risk a backlash.','media',7),
- card('policy','Policy launch',5,0,'Make headlines. Face scrutiny.','media',23),
- card('prep','Quiet preparation',0,3,'Skip a public appearance.','rest',0),
- card('doors','Door knocking',3,0,'Persuade a few streets at a time.','local',14),
- card('listen','Listening session',2,0,'Small hearing. Keeps promises.','local',9)
+ card('forum','Community Forum',4,0,'Meet locals. Keeps hearing promises.','local',18),
+ card('radio','Morning Radio',3,0,'Reach commuters. Risk a gaffe.','media',16),
+ card('rally','Marathon Rally',6,-2,'Big crowd. Drains tomorrow’s energy.','local',28),
+ card('walk','Street Walk',2,0,'Personal contact, limited reach.','local',10),
+ card('post','Social Post',1,0,'Quick exposure. Risk a backlash.','media',7),
+ card('policy','Policy Launch',5,0,'Make headlines. Face scrutiny.','media',23),
+ card('prep','Quiet Preparation',0,3,'Skip a public appearance.','rest',0),
+ card('doors','Doorknocking',3,0,'Persuade a few streets at a time.','local',14),
+ card('listen','Listening Session',2,0,'Small hearing. Keeps promises.','local',9)
 ]
 const crews=[
- card('leaflet','Letterbox run',1,0,'Cover a few streets cheaply.','local',5),
+ card('leaflet','Letterbox Run',1,0,'Cover a few streets cheaply.','local',5),
  card('volunteers','Volunteers',2,0,'Extra feet on the ground.','local',10),
- card('media','Media advisers',3,0,'Shield against a bad interview.','media',9),
- card('blitz','Full mobilisation',5,-2,'Every team out. Heavy fatigue.','local',22),
- card('off','Stand down',0,2,'Forgo field support.','rest',0),
- card('research','Research desk',2,0,'Prepare for tough questions.','media',7),
- card('phones','Phone bank',3,0,'Reach households across the seat.','local',13),
- card('press','Press delegation',4,0,'Amplify your national profile.','media',16)
+ card('media','Media Advisers',3,0,'Shield against a bad interview.','media',9),
+ card('blitz','Full Mobilisation',5,-2,'Every team out. Heavy fatigue.','local',22),
+ card('off','Stand Down',0,2,'Forgo field support.','rest',0),
+ card('research','Research Desk',2,0,'Prepare for tough questions.','media',7),
+ card('phones','Phone Bank',3,0,'Reach households across the seat.','local',13),
+ card('press','Press Delegation',4,0,'Amplify your national profile.','media',16)
 ]
 const venues=[
- card('market','',1,0,'Shopping strip · modest reach','local',4),
- card('home','',2,0,'Friendly crowd · low risk','local',8),
- card('swing','',3,0,'Marginal area · persuade undecideds','local',13),
- card('hostile','',5,0,'Hostile turf · high risk','contest',22),
+ card('market','',1,0,'Shopping Strip · modest reach','local',4),
+ card('home','',2,0,'Friendly Crowd · low risk','local',8),
+ card('swing','',3,0,'Marginal Area · persuade undecideds','local',13),
+ card('hostile','',5,0,'Hostile Turf · high risk','contest',22),
  card('hq','',0,2,'Headquarters · no public exposure','rest',0),
- card('studio','',2,0,'Local studio · media bonus','media',7)
+ card('studio','',2,0,'Local Studio · media bonus','media',7)
 ]
 const extraDiary=[
- card('commute','Station greetings',2,-1,'Catch the early train crowd.','local',13),
- card('callin','Talkback calls',4,0,'Take questions live on air.','media',19),
- card('night','Late debate',5,-2,'Go head to head on TV.','media',27),
- card('letters','Reply to residents',1,1,'A quiet hour on local mail.','local',4),
- card('photo','Photo opportunity',2,0,'Get into the local paper.','media',11)
+ card('commute','Station Greetings',2,-1,'Catch the early train crowd.','local',13),
+ card('callin','Talkback Calls',4,0,'Take questions live on air.','media',19),
+ card('night','TV Debate',5,-2,'Go head to head on TV.','media',27),
+ card('letters','Reply to Residents',1,1,'A quiet hour on local mail.','local',4),
+ card('photo','Photo Opportunity',2,0,'Get into the local paper.','media',11)
 ]
 const extraCrews=[
- card('union','Union organisers',4,-1,'Bring in a field team.','local',20),
- card('camera','Camera operator',2,0,'Film a campaign clip.','media',8),
- card('drivers','Volunteer drivers',1,1,'Share the driving.','local',3),
- card('digital','Digital team',3,-1,'Push out clips overnight.','media',14),
- card('mentors','Branch mentors',2,0,'Coach first-time callers.','local',9)
+ card('union','Union Organisers',4,-1,'Bring in a field team.','local',20),
+ card('camera','Camera Operator',2,0,'Film a campaign clip.','media',8),
+ card('drivers','Volunteer Drivers',1,1,'Share the driving.','local',3),
+ card('digital','Digital Team',3,-1,'Push out clips overnight.','media',14),
+ card('mentors','Branch Mentors',2,0,'Coach first-time callers.','local',9)
 ]
 const extraVenues=[
- card('platform','',2,0,'Station · pairs with greetings','local',8),
- card('hall','',3,0,'Town hall · pairs with forums','local',12),
- card('tv','',4,0,'TV studio · pairs with debates','media',16),
- card('road','',3,-1,'Road trip · cover more ground','local',16),
- card('office','',1,1,'Office · pairs with letters','local',2)
+ card('platform','',2,0,'Station · pairs with Station Greetings','local',8),
+ card('hall','',3,0,'Town Hall · pairs with Community Forum','local',12),
+ card('tv','',4,0,'TV Studio · pairs with TV Debate','media',16),
+ card('road','',3,-1,'Road Trip · cover more ground','local',16),
+ card('office','',1,1,'Office · pairs with Reply to Residents','local',2)
 ]
-// Early voting centres open on day 10. Election day belongs to the booths.
+// Early Voting Centres open on day 10. Election day belongs to the booths.
 const poll=(id:string,cost:number,text:string,tag:string,reach:number):Card=>({...card(id,'',cost,0,text+' · counts in full',tag,reach),poll:true})
 export const earlyPolls=[
- poll('prepoll',2,'Early voting centre','local',9),
- poll('queue',3,'Pre-poll queue','local',12),
- poll('prepollshop',3,'Shopping centre pre-poll','media',13),
- poll('mobile',2,'Mobile polling team','local',7)
+ poll('prepoll',2,'Early Voting Centre','local',9),
+ poll('queue',3,'Pre-Poll Queue','local',12),
+ poll('prepollshop',3,'Shopping Centre Pre-Poll','media',13),
+ poll('mobile',2,'Mobile Polling Team','local',7)
 ]
 export const dayPolls=[
- poll('schoolbooth',3,'School polling place','local',14),
- poll('church',2,'Church hall booth','local',10),
- poll('sausage',4,'Democracy sausage stall','local',20),
- poll('showground',5,'Showground booth','local',26)
+ poll('schoolbooth',3,'School Polling Place','local',14),
+ poll('church',2,'Church Hall Booth','local',10),
+ poll('sausage',4,'Democracy Sausage Stall','local',20),
+ poll('showground',5,'Showground Booth','local',26)
 ]
 const venueIds=new Set([...venues,...extraVenues,...earlyPolls,...dayPolls].map(c=>c.id))
 /** Every printed card by row, for the gallery and its tests. */
@@ -79,15 +79,15 @@ export const isForum=(c:Card)=>c.id==='forum'||c.id==='listen'
 export const nextStamina=(cards:Card[])=>Math.max(7,Math.min(15,10+cards.reduce((n,c)=>n+c.next,0)))
 export function combo([v,d,c]:Pick3){
  if(c.meeting)return {name:'',boost:0,discount:0}
- if((v.id==='rival'||daily&&v.contested)&&d.id==='forum'&&c.id==='volunteers')return {name:'Taking the fight to them',boost:12,discount:0}
- if(v.id==='platform'&&d.id==='commute')return {name:'Morning rush',boost:9,discount:1}
- if(v.id==='hall'&&isForum(d))return {name:'Packed hall',boost:9,discount:1}
- if(v.id==='tv'&&d.id==='night')return {name:'National audience',boost:11,discount:1}
- if(v.id==='office'&&d.id==='letters')return {name:'Inbox cleared',boost:10,discount:1}
- if(d.id==='photo'&&c.id==='camera')return {name:'Front page',boost:10,discount:1}
- if(v.tag==='media'&&d.tag==='media'&&c.tag==='media')return {name:'Prime time',boost:10,discount:1}
- if(v.tag==='local'&&d.tag==='local'&&c.tag==='local')return {name:'Retail politics',boost:8,discount:1}
- if(d.tag===c.tag&&d.tag!=='rest')return {name:d.tag==='media'?'On message':'Ground game',boost:5,discount:0}
+ if((v.id==='rival'||daily&&v.contested)&&d.id==='forum'&&c.id==='volunteers')return {name:'Taking the Fight to Them',boost:12,discount:0}
+ if(v.id==='platform'&&d.id==='commute')return {name:'Morning Rush',boost:9,discount:1}
+ if(v.id==='hall'&&isForum(d))return {name:'Packed Hall',boost:9,discount:1}
+ if(v.id==='tv'&&d.id==='night')return {name:'National Audience',boost:11,discount:1}
+ if(v.id==='office'&&d.id==='letters')return {name:'Inbox Cleared',boost:10,discount:1}
+ if(d.id==='photo'&&c.id==='camera')return {name:'Front Page',boost:10,discount:1}
+ if(v.tag==='media'&&d.tag==='media'&&c.tag==='media')return {name:'Prime Time',boost:10,discount:1}
+ if(v.tag==='local'&&d.tag==='local'&&c.tag==='local')return {name:'Retail Politics',boost:8,discount:1}
+ if(d.tag===c.tag&&d.tag!=='rest')return {name:d.tag==='media'?'On Message':'Ground Game',boost:5,discount:0}
  return {name:'',boost:0,discount:0}
 }
 export const cost=(p:Pick3)=>p.reduce((n,c)=>n+c.cost,0)-combo(p).discount
@@ -115,7 +115,7 @@ export function checkKeeps(hand:Hand,played:Pick3,keep:Keep|undefined,turn:numbe
   return {slot:ref.slot,card:c}
  })
 }
-// A pin can fill the only Diary slot. Offer a Listening session in its place for
+// A pin can fill the only Diary slot. Offer a Listening Session in its place for
 // this turn. The pinned card stays available until the player commits the swap.
 export function hearingSwap(hand:Hand):Hand|undefined{
  const [pinned]=hand[1]
@@ -194,7 +194,7 @@ export function deal(seed:number,turn:number,locations:readonly string[],rival:s
   return [vote?venueRow(attempt):row(locationsPool,0,'venue'),row(diaryPool,1,'diary'),row(crewPool,2,'crew')]
  }
  function affordable(h:Hand){
-  // Price reduced hands without combos or crew discounts so a Team meeting
+  // Price reduced hands without combos or crew discounts so a Team Meeting
   // or hearing swap cannot remove the only affordable plan.
   const swap=hearingSwap(h)
   return combinations(h).concat(swap?combinations(swap):[]).filter(p=>reduced?

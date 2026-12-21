@@ -40,7 +40,7 @@ export const PlayCard=memo(function PlayCard({row,id,name,cost,reach,tag,rules,r
  // The ballot box beside a polling place already says its votes count in full.
  const main=rules.filter(r=>r.kind!=='pair'&&r.when!=='Polling place'&&!(rival&&r.when==='Risk')),risk=rival&&rules.find(r=>r.when==='Risk'),polling=rules.some(r=>r.when==='Polling place')
  return <span className="pcard">
-  <span className="pcHead"><span className="coin">{cost}</span><span className="srOnly"> stamina </span><b className="pcName" data-long={name.length>17||undefined}>{name.replace('pre-poll','pre\u2011poll')}</b></span>
+  <span className="pcHead"><span className="coin">{cost}</span><span className="srOnly"> stamina </span><b className="pcName" data-long={name.length>17||undefined}>{name.replace('Pre-Poll','Pre\u2011Poll')}</b></span>
   <span className="pcArt"><Photo id={id}/>{rival&&<span className="rivalTag"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 0h1.600v1H11L8.800 4 11 7H2.600v7H1z"/></svg><span>Rival</span>{risk&&<><ModIcon of="risk"/><span aria-hidden="true">{shortRule(risk)}</span><span className="srOnly"> here. {risk.when} {risk.text}. </span></>}</span>}
    {tier!=='common'&&<span className="tierTag"><TierMark tier={tier}/>{tier[0].toUpperCase()+tier.slice(1)}</span>}
    {delta?<Swap delta={delta}/>:hint&&<span className="ribbon">★ {hint}</span>}</span>
@@ -83,7 +83,7 @@ export const HandCard=memo(function HandCard({row,id,name,cost,reach,tag,rules,r
  return <span className="pcard">
   <span className="pcArt"><Photo id={id}/>{no&&<span className="stopNo" data-rival={rival||undefined}><span className="srOnly">Stop </span>{no}{rival&&<><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 0h1.600v1H11L8.800 4 11 7H2.600v7H1z"/></svg><span className="srOnly">, rival here</span></>}</span>}
    {delta?<Swap delta={delta}/>:hint?<span className="ribbon">★ {hint}</span>:site?.trim()&&<span className="siteTag">{polling&&<><ModIcon of="votes"/><span className="srOnly">Polling place, counts in full. </span></>}<span>{site}</span></span>}</span>
-  <span className="pcHead"><span className="coin" aria-hidden="true">{cost}</span><b className="pcName" data-long={title.length>22?'very':title.length>18?'yes':undefined}>{title.replace('pre-poll','pre\u2011poll')}</b><span className="srOnly">, {cost} stamina. </span></span>
+  <span className="pcHead"><span className="coin" aria-hidden="true">{cost}</span><b className="pcName" data-long={title.length>22?'very':title.length>18?'yes':undefined}>{title.replace('Pre-Poll','Pre\u2011Poll')}</b><span className="srOnly">, {cost} stamina. </span></span>
   <Line {...{row,tag,reach}}/>
   <span className="pcText"><span className="pcNote">{lines.length?lines.map((line,i)=><span className="effectLine" key={i} data-many={line.length>2||undefined}>{line.map(({rule:r,text},j)=><span key={j} className="effect" data-tight={text.length<6||undefined} title={r.when+' '+r.text}><ModIcon of={ruleIcon(r)}/><span aria-hidden="true">{text}</span><span className="srOnly">{r.when} {r.text}. </span></span>)}</span>):<span className="none">No extra effects</span>}</span></span>
  </span>

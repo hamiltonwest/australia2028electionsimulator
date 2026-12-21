@@ -174,7 +174,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const all=picked.length===3?picked as Pick3:null
  const canPledge=!!pp&&!due&&i<DAYS-2&&all?.[1].id==='forum'
  const followup=pp&&all?hearing(i+1,due,all[1],canPledge&&pledge):undefined
- const canTrade=!!pp&&!!due&&g.tracks.support<90&&!!all&&combo(all).name==='Packed hall'
+ const canTrade=!!pp&&!!due&&g.tracks.support<90&&!!all&&combo(all).name==='Packed Hall'
  const convert=canTrade&&trade
  const a=all?assess(g,all,previous,save.queued,convert):null
  const {plans,pace}=useHandMotion(pp?0:dealNumber,!pp&&leader&&a?.pair.name?all:null)
@@ -277,13 +277,13 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   setArchive(null);select([-1,-1,-1]);locate(-1);zoom(f=>f+1);record(s)
  }
  const summary=!a?'Choose one card from each row':over?'Over budget by '+(spent-stamina):[
-  save.queued==='radio'?'Radio · +8 risk':'',a.scrutiny?'Low support · +8 risk':'',a.local.note,a.reaction,a.trait.note,convert?'Packed hall · +10 Support':a.pair.name?a.pair.name+' +'+a.pair.boost+' reach':'Mixed plan',a.pair.discount?'−1 cost':'',a.matched?'Issue bonus':'',a.repeat?'Repeat penalty':'',
+  save.queued==='radio'?'Radio · +8 risk':'',a.scrutiny?'Low support · +8 risk':'',a.local.note,a.reaction,a.trait.note,convert?'Packed Hall · +10 Support':a.pair.name?a.pair.name+' +'+a.pair.boost+' reach':'Mixed plan',a.pair.discount?'−1 cost':'',a.matched?'Issue bonus':'',a.repeat?'Repeat penalty':'',
   a.covered?'Rival contested':'Rival unopposed',leader&&!last&&save.queued!=='radio'?'Next rival penalty '+(a.nextPressure?'−'+a.nextPressure:'0'):''
  ].filter(Boolean).join(' · ')
  const Question=trial?EventQuestion:Dispatch,Answered=trial?EventResult:PressResult
  const dealPreview=useCallback((h:Htv)=>{
   if(!federal||!htvDefaults)return 0
-  // The deal's own primary cost (the Greens swap) counts in the preview too.
+  // The deal's own primary cost (the Greens Swap) counts in the preview too.
   const l=house(d,window.ENGINE.count,seat,g.shift/100+(deals[h.deal].primary??0),federal.swing,scenario,overrides(h,htvDefaults,null)).local
   return l.winner==='ALP'?50+l.margin:50-l.margin
  },[federal,htvDefaults,seat,g.shift,scenario])
@@ -348,7 +348,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
      text:'Each good day in a row adds '+Math.round(STAKES.streak*100)+'% to the next gain, up to +'+Math.round(STAKES.streak*STAKES.streakCap*100)+'%. A backfire resets it.'}]:[]),
    {tag:'House',line:'Labor '+(house.ALP??0)+', Coalition '+(house.COA??0)+', others '+others,text:'76 of 150 seats make a majority.'},
    ...diaryNews(i+1)]:[]
-  // M3: a stop's area sets its size bonus, and far areas cost 1 stamina unless Volunteer drivers come along.
+  // M3: a stop's area sets its size bonus, and far areas cost 1 stamina unless Volunteer Drivers come along.
   const crew=current?.[2][selection[2]],driven=crew?.id==='drivers'&&!crew.meeting
   const placeRules=(c:Card,k:number)=>{
    if(k===2)return {area:areasOf(seat)?{name:'',size:''}:undefined}
@@ -411,7 +411,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
     menu={close=><Menu close={close} leave={back} leaveLabel="Back to candidates" gallery={()=>gallery.current?.showModal()} rules={<>
      <p>Play one Venue, one Diary and one Crew card. Win more than 50% after preferences.</p>
      <p>Stamina resets to 10 plus last turn’s effects, between 7 and 15. Unused stamina is lost.</p>
-     <p>Match Local or Media tags across Diary and Crew for a boost. Three matching cards also save 1 stamina. Station and greetings, town hall and hearing, TV studio and late debate, office and letters, or photo and camera each make a stronger pair.</p>
+     <p>Match Local or Media tags across Diary and Crew for a boost. Three matching cards also save 1 stamina. Station and Station Greetings, Town Hall and a hearing, TV Studio and TV Debate, Office and Reply to Residents, or Photo Opportunity and Camera Operator each make a stronger pair.</p>
      <p>Pin one spare per row for tomorrow. It takes one of tomorrow’s slots and must be used or lost.</p>
      <p>Rival pressure grows by 4 after an unanswered stop, up to 12. Visit the rival’s stop with a Local, Media or Contest Diary card to clear it. Two Local or two Media Diary cards in a row invite a counter.</p>
      <p>Cards that change stamina sit out the next turn. </p><p>Early voting opens on Tue 18 April. From then at least one stop each day is a polling place, and on election day all three are. Polling places count in full. Every other stop loses 4% of its swing on the first day of early voting and 4 points more each day after.</p></>}/>}/>
@@ -544,7 +544,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  {leader&&<p>Pressure grows by 4 after an unanswered stop, up to 12. Challenge at the rival stop with a non-rest diary to clear it next turn. Keep one unused card per row for free. Each replaces one new draw. Use it next turn or lose it. Redrawing protects carried cards and the rival location but clears new pins. A rival visiting a kept venue adds contest risk without changing its cost or combos.</p>}
  {leader&&<p>Two local or two media diary cards in a row give the rival a 70% chance to target that approach next turn. Redrawing keeps their tactic. Reach affects the swing before risk and early voting.</p>}
  <p>Match local or media tags across diary and crew for a boost. Three matching local or media cards also save 1 stamina. Rival + forum + volunteers gives the strongest boost. Contests and media can backfire. Media crews reduce risk.</p>
- {leader&&<p>Special pairs replace the usual combo. Try station + greetings, town hall + hearing, TV studio + late debate, office + letters or photo opportunity + camera operator. Each saves 1 stamina and adds 9–11 reach.</p>}
+ {leader&&<p>Special pairs replace the usual combo. Try Station + Station Greetings, Town Hall + a hearing, TV Studio + TV Debate, Office + Reply to Residents, or Photo Opportunity + Camera Operator. Each saves 1 stamina and adds 9–11 reach.</p>}
  <p>Repeating a diary card loses impact. Cards that change stamina sit out the next turn. Early voting cuts the final {leader?4:2} swings by 40%. Map locations use AEC booth names. Campaign settings and effects are fictional.</p></details>
  <details className="campaignJournal"><summary>Campaign journal ({history.length}) · Seed {save.seed}</summary>
  {leader?history.slice().reverse().map((entry,rev)=>{

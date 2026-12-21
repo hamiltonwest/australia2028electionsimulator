@@ -28,11 +28,11 @@ test('an open ticket with no rival deal changes nothing; deals move the seat the
   assert.ok(Math.abs(share(seat,overrides({deal:'open',o:defaults[0]},defaults,null))-base)<1e-9,seat)
   const greens=share(seat,overrides({deal:'greens',o:honour('greens',defaults[0])},defaults,null))
   // In a Labor v Greens seat the Greens are never excluded, so their card never counts.
-  if(seat==='Grayndler')assert.ok(Math.abs(greens-base)<.05,seat);else assert.ok(greens>base,seat+' Greens swap helps Labor')
+  if(seat==='Grayndler')assert.ok(Math.abs(greens-base)<.05,seat);else assert.ok(greens>base,seat+' Greens Swap helps Labor')
   if(seat!=='Grayndler')assert.ok(share(seat,overrides({deal:'open',o:defaults[0]},defaults,'onenation'))<=base,seat+' a Coalition–One Nation deal does not help Labor against the Coalition')
  }
 })
-test('the rival reply is seeded and never a One Nation deal after a One Nation exchange',()=>{
+test('the rival reply is seeded and never a One Nation deal after a One Nation Exchange',()=>{
  for(let seed=0;seed<200;seed++){
   assert.equal(rivalReply(seed,'greens'),rivalReply(seed,'greens'))
   assert.notEqual(rivalReply(seed,'onenation'),'onenation')

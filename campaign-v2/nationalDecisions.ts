@@ -5,20 +5,20 @@ import type {House} from './house.ts'
 import type {Treasury} from './politicalPower.ts'
 
 const options=[
- {id:'cover',name:'Frontbench travel',cost:0,gap:1,max:20,detail:'A frontbencher covers 1 interstate stamina to make an over-budget visit possible.'},
- {id:'hearing',name:'Public hearing',cost:0,gap:1,max:20,detail:'Replace the selected fresh Diary card with Community forum · 4 stamina · 18 reach.'},
- {id:'meeting',name:'Team meeting',cost:0,gap:1,max:20,detail:'+15 Party Unity. Crew benefits and combos are suspended. Costs and fatigue remain.'},
+ {id:'cover',name:'Frontbench Travel',cost:0,gap:1,max:20,detail:'A frontbencher covers 1 interstate stamina to make an over-budget visit possible.'},
+ {id:'hearing',name:'Public Hearing',cost:0,gap:1,max:20,detail:'Replace the selected fresh Diary card with Community Forum · 4 stamina · 18 reach.'},
+ {id:'meeting',name:'Team Meeting',cost:0,gap:1,max:20,detail:'+15 Party Unity. Crew benefits and combos are suspended. Costs and fatigue remain.'},
  {id:'summit',name:'Backbench Peace Summit',cost:35,gap:4,max:3,detail:'+20 Party Unity. Concessions cost 10 Public Confidence.'},
  {id:'digital',name:'Outer-Suburbs Digital Blitz',cost:30,gap:3,max:3,detail:'Spend 1 extra fund to spread half the visit effect to another outer-metro seat in this state. Backfires spread too.'}
 ] as const
 // Everyday ways to spend power. Listed only when the caller passes today's plan.
 const everyday=[
- {id:'fundraiser',name:'Fundraiser dinner',cost:20,gap:2,max:5,detail:'+1 fund tomorrow.'},
- {id:'adbuy',name:'Targeted ad buy',cost:25,gap:2,max:5,detail:'+0.3 points for you in one marginal seat in this state.'},
- {id:'tour',name:'Shadow cabinet tour',cost:30,gap:3,max:3,detail:'A frontbencher repeats half of today’s visit in another seat in this state. Backfires repeat too.'},
- {id:'debate',name:'Debate prep',cost:40,gap:1,max:1,detail:'On debate day: +4 pitch and −10 risk.'},
- {id:'preferences',name:'Preference deal',cost:35,gap:1,max:1,detail:'+0.25 points for you across this state for the rest of the campaign.'},
- {id:'prepoll',name:'Pre-poll staffing',cost:30,gap:2,max:4,detail:'Today’s visit counts at full strength despite early voting.'}
+ {id:'fundraiser',name:'Fundraiser Dinner',cost:20,gap:2,max:5,detail:'+1 fund tomorrow.'},
+ {id:'adbuy',name:'Targeted Ad Buy',cost:25,gap:2,max:5,detail:'+0.3 points for you in one marginal seat in this state.'},
+ {id:'tour',name:'Shadow Cabinet Tour',cost:30,gap:3,max:3,detail:'A frontbencher repeats half of today’s visit in another seat in this state. Backfires repeat too.'},
+ {id:'debate',name:'Debate Prep',cost:40,gap:1,max:1,detail:'On debate day: +4 pitch and −10 risk.'},
+ {id:'preferences',name:'Preference Deal',cost:35,gap:1,max:1,detail:'+0.25 points for you across this state for the rest of the campaign.'},
+ {id:'prepoll',name:'Pre-Poll Staffing',cost:30,gap:2,max:4,detail:'Today’s visit counts at full strength despite early voting.'}
 ] as const
 export type NationalPlan={planned:boolean,spare:number,early:boolean,state:string,ads:string[],tours:string[]}
 export type Strategy=ResponseId|typeof options[number]['id']|typeof everyday[number]['id']

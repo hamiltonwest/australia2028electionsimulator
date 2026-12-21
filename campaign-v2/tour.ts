@@ -55,7 +55,7 @@ export function itinerary(tour:Tour,poll:House,desk:Desk,cards:Pick3,decision?:S
  const risk=scrutiny+(atRival(v)||v.tag==='contest'?12:0)+(d.tag==='media'?6:0)-(c.tag==='media'?8:0)
  const mobilisation=tour.tracks&&c.id==='blitz'&&!c.meeting&&!atRival(v)?.5:0
  const pitch=(reach-39)/12+(atRival(v)?.5:0)+mobilisation
- // Only the cheapest crew and a Listening session at the promised stop
+ // Only the cheapest crew and a Listening Session at the promised stop
  // qualify for emergency assistance on the deadline.
  const relief=tour.due&&v.name===tour.hearing?.seat&&d.id==='listen'&&c.cost===Math.min(...tour.hand[2].map(x=>x.cost))?
   Math.max(0,cost(cards)+travel-tour.stamina):0
@@ -69,7 +69,7 @@ export function readTour(tour:Tour,poll:House,desk:Desk,play:TourPlay,i:number){
  const raw=applySwap(routeHand(tour,poll,play.route),play.swap)
  if(!Array.isArray(play.ids)||play.ids.length!==3)throw Error('Invalid play')
  const {hand,reason}=nationalHand(raw,raw[1].findIndex(c=>dealtId(c)===play.ids[1]),play.decision)
- if(play.decision==='hearing'&&(reason||!tour.tracks||tour.tracks.support<75))throw Error('Public hearing unavailable')
+ if(play.decision==='hearing'&&(reason||!tour.tracks||tour.tracks.support<75))throw Error('Public Hearing unavailable')
  const cards=hand.map((row,k)=>{
   const card=row.find(c=>dealtId(c)===play.ids[k])
   if(!card)throw Error('Card not dealt')

@@ -35,8 +35,8 @@ test('the number of polling stops follows the daily table',()=>{
 test('places are real, inside their seat, and never repeat',()=>{
  for(const [seat,p] of Object.entries(places)){
   const real=new Set(window.BOOTHS2025[seat].b.map(b=>b[5].replace(/ \(.*\)$/,'')))
-  for(const [n] of p.booths)assert(real.has(n.replace(/ booth$/,'')),n)
-  for(const [n] of p.centres)assert([...real].some(r=>r.startsWith(n.replace(/ pre-poll$/,''))&&r.endsWith('PPVC')),n)
+  for(const [n] of p.booths)assert(real.has(n.replace(/ Booth$/,'')),n)
+  for(const [n] of p.centres)assert([...real].some(r=>r.startsWith(n.replace(/ Pre-Poll$/,''))&&r.endsWith('PPVC')),n)
   const all=Object.values(p).flat().map(x=>x[0])
   assert.equal(new Set(all).size,all.length);assert.equal(spotsOf(seat).size,all.length)
   assert(p.centres.length>=3&&p.booths.length>=20&&p.places.length>=20)
@@ -44,7 +44,7 @@ test('places are real, inside their seat, and never repeat',()=>{
  }
 })
 test('shared centres are the ones at least 500 of the seat’s voters used, and busy centres come up more',()=>{
- const shared=s=>places[s].centres.filter(c=>c[4]).map(c=>c[0].replace(' pre-poll','')+' in '+c[4]).sort()
+ const shared=s=>places[s].centres.filter(c=>c[4]).map(c=>c[0].replace(' Pre-Poll','')+' in '+c[4]).sort()
  assert.deepEqual(shared('Dickson'),['Brisbane Central in Brisbane','Chermside West in Lilley','North Lakes in Petrie'])
  assert.deepEqual(shared('Grayndler'),['Glebe in Sydney','Haymarket in Sydney','Ultimo in Sydney','Wynyard in Sydney'])
  assert.deepEqual(shared('Rankin'),['Brisbane Central in Brisbane','Moorooka in Moreton'])
@@ -55,7 +55,7 @@ test('shared centres are the ones at least 500 of the seat’s voters used, and 
  for(const [s,r] of Object.entries(window.BOOTHS2025))assert(r.b.some(b=>b[4]===5&&b[0]!=null&&b[2]>=500&&!b[5].startsWith('EAV')),s)
  const sites=localSites('Dickson'),first={}
  for(let s=0;s<3000;s++){const n=byCrowd(s,'x',sites.centres,sites.votes)[0];first[n]=(first[n]??0)+1}
- assert(first['Strathpine pre-poll']>2.5*first['Brisbane Central pre-poll']&&first['Brisbane Central pre-poll']>100,JSON.stringify(first))
+ assert(first['Strathpine Pre-Poll']>2.5*first['Brisbane Central Pre-Poll']&&first['Brisbane Central Pre-Poll']>100,JSON.stringify(first))
 })
 test('1,000 campaigns keep to the calendar through redraws, pins and borrowed organisers',()=>{
  const seen={contest:0,carriedPoll:0,organised:0,slots:[0,0,0]}
@@ -133,7 +133,7 @@ test('every beta card is complete, and polling cards say what early voting does'
    assert.equal(rules.some(r=>r.when==='Polling place'),!!card.poll)
   }
  }
- assert.equal(combo([{id:'prepoll',tag:'local',contested:true},{id:'forum',tag:'local'},{id:'volunteers',tag:'local'}]).name,'Taking the fight to them')
+ assert.equal(combo([{id:'prepoll',tag:'local',contested:true},{id:'forum',tag:'local'},{id:'volunteers',tag:'local'}]).name,'Taking the Fight to Them')
  assert.equal(spareStop([{id:'a'},{id:'b',carried:true},{id:'c',contested:true}]),0)
 })
 test('Corio is a beta campaign for Richard Marles with traits of its own',async()=>{

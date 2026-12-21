@@ -23,9 +23,9 @@ export const roles={
   liability:'Two-Front Squeeze',bad:'Backfires cost 25% more support.'}
 }
 export const actions=[
- {mode:'Volunteer drive',cost:1,risk:5,gain:14,loss:10},
- {mode:'Town hall',cost:2,risk:14,gain:28,loss:10},
- {mode:'Ad blitz',cost:4,risk:30,gain:46,loss:25}
+ {mode:'Volunteer Drive',cost:1,risk:5,gain:14,loss:10},
+ {mode:'Town Hall',cost:2,risk:14,gain:28,loss:10},
+ {mode:'Ad Blitz',cost:4,risk:30,gain:46,loss:25}
 ]
 export type Order={seat:string,action:number,play?:TourPlay}
 export type Leadership={experiment?:true,seed:number,party:Party,scenario:Scenario,orders:Order[],review?:boolean}
@@ -70,7 +70,7 @@ function visit(save:Leadership,turn:number,desk:Desk,poll:House,order:Order,trip
  }else if(backfire)traits.push(roles.COA.liability+' · +25% visit loss')
  else if(cost===4)traits.push(roles.COA.strength+' · +1 pitch')
  const effect=backfire?-loss:gain
- if(prepped)traits.push('Debate prep · +4 pitch, −10 risk')
+ if(prepped)traits.push('Debate Prep · +4 pitch, −10 risk')
  const spread=!second?undefined:decision==='adbuy'?{seat:second,effect:Math.round(30*voteScale(turn))}:{seat:second,effect:effect/2}
  return {...(choice?{decision:choice.name,price:choice.price,ppCost:choice.cost}:{}),
   ...(spread?{spread}:{}),...(decision==='preferences'?{boost:{state:target.state,points:25}}:{}),party,traits,seat:target.name,state:target.state,attack:target.winner!==party,margin:target.margin,

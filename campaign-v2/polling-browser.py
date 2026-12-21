@@ -34,7 +34,7 @@ with sync_playwright() as w:
     if shown:assert (boxes==0) if days<9 else 0<boxes<=11 if days<20 else boxes>=20,(seat,days,boxes)
     words=p.locator('.s0').text_content()
     assert ('% swing' in words)==(9<=days<20 and any(not c.get('poll') and c['tag']!='rest' for c in stops)),(days,words)
-    if days==8:assert not any(x in words for x in ('pre-poll','booth')),words
+    if days==8:assert not any(x in words.lower() for x in ('pre-poll','booth')),words
     cut=p.locator('.s0 .pcard').evaluate_all("es=>es.filter(e=>e.querySelector('.pcNote').scrollHeight>33||e.querySelector('.pcName').scrollHeight>e.querySelector('.pcName').clientHeight+3).map(e=>e.innerText)")
     if cut:print('cut',width,seat,days,cut)
     if width>=390:assert not cut

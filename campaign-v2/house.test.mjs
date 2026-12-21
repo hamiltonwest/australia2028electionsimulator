@@ -68,12 +68,12 @@ test('national campaign report reconciles seat changes, national TPP and all eig
  const baseAssessment={
   power:80,pressure:35,riskCost:46,early:false,
   local:{reach:5,odds:0,note:'Candidate'},reaction:'',trait:{reach:6,odds:0,discount:0,note:'Leader'},
-  pair:{name:'Taking the fight to them',boost:12,discount:0},odds:80,covered:true,matched:true,repeat:false,cost:8,next:10
+  pair:{name:'Taking the Fight to Them',boost:12,discount:0},odds:80,covered:true,matched:true,repeat:false,cost:8,next:10
  }
  const winEntry={
   cards:[
    {id:'rival',name:'Strathpine',cost:4,next:0,text:'',tag:'contest',reach:18},
-   {id:'policy',name:'Policy launch',cost:5,next:0,text:'',tag:'media',reach:23},
+   {id:'policy',name:'Policy Launch',cost:5,next:0,text:'',tag:'media',reach:23},
    {id:'volunteers',name:'Volunteers',cost:2,next:0,text:'',tag:'local',reach:10}
   ],
   assessment:baseAssessment,

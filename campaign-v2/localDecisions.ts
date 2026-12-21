@@ -5,21 +5,21 @@ import {replaceSelected,replacement,type Card,type Hand} from './hand.ts'
 import type {Treasury} from './politicalPower.ts'
 
 const catalogue=[
- {id:'meeting',name:'Team meeting',cost:0,gap:1,max:20,detail:'+15 Unity. Give up Crew benefits and combos. Costs and fatigue still apply.'},
- {id:'mediation',name:'Branch mediation',cost:25,gap:4,max:2,detail:'+20 Unity, −10 Candidate Support. Keep your crew in the field.'},
- {id:'organisers',name:'Borrow organisers',cost:20,gap:3,max:3,detail:'Guarantee '+(daily?'a place you choose':'an unvisited booth')+' in tomorrow’s Venue row. Lose 10 Unity.'},
- {id:'radio',name:'Call local radio',cost:15,gap:3,max:3,detail:'Clear 4 points of next rival pressure on success. Add 8 risk points. Pay even on a backfire.'}
+ {id:'meeting',name:'Team Meeting',cost:0,gap:1,max:20,detail:'+15 Unity. Give up Crew benefits and combos. Costs and fatigue still apply.'},
+ {id:'mediation',name:'Branch Mediation',cost:25,gap:4,max:2,detail:'+20 Unity, −10 Candidate Support. Keep your crew in the field.'},
+ {id:'organisers',name:'Borrow Organisers',cost:20,gap:3,max:3,detail:'Guarantee '+(daily?'a place you choose':'an unvisited booth')+' in tomorrow’s Venue row. Lose 10 Unity.'},
+ {id:'radio',name:'Call Local Radio',cost:15,gap:3,max:3,detail:'Clear 4 points of next rival pressure on success. Add 8 risk points. Pay even on a backfire.'}
 ] as const
 // Everyday ways to spend power. Listed only when the caller passes today's plan.
 const everyday=[
- {id:'extra',name:'Extra volunteers',cost:20,gap:1,max:4,detail:'+1 Stamina today.'},
- {id:'doorknock',name:'Doorknock blitz',cost:20,gap:2,max:6,detail:'+8 reach at today’s stop if you have not been there before.'},
- {id:'release',name:'Press release',cost:15,gap:2,max:6,detail:'Today’s Diary card counts as on the brief · +9 reach.'},
- {id:'shadow',name:'Shadow the rival',cost:30,gap:3,max:3,detail:'Volunteers follow the rival · it costs 8 less reach today and built-up pressure clears.'},
- {id:'standby',name:'Crisis comms on standby',cost:15,gap:1,max:8,detail:'+15% odds on today’s risk check.'},
- {id:'barbecue',name:'Thank-you barbecue',cost:15,gap:3,max:4,detail:'+8 Unity.'},
- {id:'phonebank',name:'Phone bank',cost:20,gap:3,max:4,detail:'+8 Candidate Support.'},
- {id:'postal',name:'Postal vote drive',cost:30,gap:1,max:1,detail:'Early votes count 10% more in Corio for the rest of the campaign.'}
+ {id:'extra',name:'Extra Volunteers',cost:20,gap:1,max:4,detail:'+1 Stamina today.'},
+ {id:'doorknock',name:'Doorknock Blitz',cost:20,gap:2,max:6,detail:'+8 reach at today’s stop if you have not been there before.'},
+ {id:'release',name:'Press Release',cost:15,gap:2,max:6,detail:'Today’s Diary card counts as on the brief · +9 reach.'},
+ {id:'shadow',name:'Shadow the Rival',cost:30,gap:3,max:3,detail:'Volunteers follow the rival · it costs 8 less reach today and built-up pressure clears.'},
+ {id:'standby',name:'Crisis Comms on Standby',cost:15,gap:1,max:8,detail:'+15% odds on today’s risk check.'},
+ {id:'barbecue',name:'Thank-You Barbecue',cost:15,gap:3,max:4,detail:'+8 Unity.'},
+ {id:'phonebank',name:'Phone Bank',cost:20,gap:3,max:4,detail:'+8 Candidate Support.'},
+ {id:'postal',name:'Postal Vote Drive',cost:30,gap:1,max:1,detail:'Early votes count 10% more in your seat for the rest of the campaign.'}
 ] as const
 export type PlanFlags={planned:boolean,fresh:boolean,onBrief:boolean,covered:boolean,risky:boolean,early:boolean,seat:string}
 export type Action=ResponseId|typeof catalogue[number]['id']|typeof everyday[number]['id']|'host'|'relief'
@@ -31,7 +31,7 @@ export function localOffers(hand:Hand,tracks:Attributes,turn:number,seed:number,
   const card=replacement(hand,id,turn,seed,previous)
   const old=hand[row][slots[row]]
   const reason=!card?'Already in the hand':!old||old.carried?'Select a fresh '+(row===1?'Diary':'Crew')+' card':''
-  return [{id,name:row===1?'Community host':'Call in reserves',price:row===1?'20 Candidate Support':'20 Unity',
+  return [{id,name:row===1?'Community Host':'Call In Reserves',price:row===1?'20 Candidate Support':'20 Unity',
    cost:0,max:20,gap:1,left:20,row,card,reason,detail:card?'Replace '+(old?.name??'your selection')+' with '+card.name+' · '+card.cost+' stamina · '+card.reach+' reach':'No replacement available'}]
  })
 }

@@ -34,6 +34,8 @@
 
 Average play now wins Dickson about half the time, Corio and Rankin about 75 and Grayndler and Sydney about 92, and bad play can lose any seat. Next: the Corio fix, national stakes, even openings and decision prices, then N1. [Primary vote, voter groups and how-to-vote cards](PREFERENCES-BRIEF.md): H1–H4 are built: primary and preference count, voter groups, the day-8 how-to-vote card with preference deals, and booth coverage. The [retune](BALANCE-B2.md) holds every target, with Corio 2 wins high for average play. Next: the Corio fix, area-level groups, and designs for independent, Nationals and minor-party cards. H5 waits for M5.
 
+**Card names and pictures (22 Dec):** every card, polling place, combo, decision, rival tactic and preference deal now uses title case in Australian English. [CARD-PICTURES](CARD-PICTURES.md) lists the 19 pictures to replace (including two duplicates) and 10 to improve.
+
 **New cards · N1–N4 (planned)** — Grow to [150 cards, 50 in each type](CARD-CATALOGUE.md), with no two sharing an effect. N1 starts straight after B2.
 
 **Next national story milestone · Phase E, stages 4.2–4.3** — Bring back the illustrated national questions and turn-four debate. Phases A through D are available via `?effects=1` in the campaign build.

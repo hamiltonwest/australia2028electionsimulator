@@ -23,10 +23,10 @@ for(const seat of ['Dickson','Grayndler','Rankin','Sydney','Corio']){
  const centres=rows.filter(b=>b[4]===5&&b[0]!=null&&!b[5].startsWith('EAV')).flatMap(b=>{
   const home=shapes.find(f=>inside(f.geometry,b[0],b[1]))?.properties.name
   if(home!==seat&&b[2]<500)return []
-  return [[b[5].replace(new RegExp(' ('+seat+' )?PPVC$','i'),'')+' pre-poll',+b[0].toFixed(4),+b[1].toFixed(4),b[2],...(home===seat?[]:[home])]]
+  return [[b[5].replace(new RegExp(' ('+seat+' )?PPVC$','i'),'')+' Pre-Poll',+b[0].toFixed(4),+b[1].toFixed(4),b[2],...(home===seat?[]:[home])]]
  })
  const all={places:local.places.filter(p=>p[4]&&p[0]!=='Sydney').map(p=>[p[0],+p[1].toFixed(4),+p[2].toFixed(4)]),
-  centres,booths:of(1,n=>n+' booth')}
+  centres,booths:of(1,n=>n+' Booth')}
  for(const k in all){all[k].sort((a,b)=>a[0]<b[0]?-1:1);if(new Set(all[k].map(x=>x[0])).size!==all[k].length)throw Error('Same name twice in '+seat+' '+k)}
  out[seat]=all
  console.log(seat,Object.entries(all).map(([k,v])=>k+' '+v.length).join(', '))

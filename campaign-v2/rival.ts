@@ -3,10 +3,10 @@ import {roll, type Run} from './trail.ts'
 import type {Pick3} from './hand.ts'
 
 const tactics=[
- {name:'Ad blitz',hint:'Media diary −8 reach. Local diary +3.'},
- {name:'Doorstep blitz',hint:'Local diary −8 reach. Media diary +3.'},
- {name:'Rival rally',hint:'Challenge at their stop for +9 reach or leave it open for −5.'},
- {name:'Press ambush',hint:'Visit their stop for −8 reach. Other venues +2.'}
+ {name:'Ad Blitz',hint:'Media diary −8 reach. Local diary +3.'},
+ {name:'Doorstep Blitz',hint:'Local diary −8 reach. Media diary +3.'},
+ {name:'Rival Rally',hint:'Challenge at their stop for +9 reach or leave it open for −5.'},
+ {name:'Press Ambush',hint:'Visit their stop for −8 reach. Other venues +2.'}
 ]
 export function tactic(g:Run & {diaryTags?:string[]}){
  const turn=g.orders.length

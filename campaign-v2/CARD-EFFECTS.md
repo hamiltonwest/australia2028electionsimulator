@@ -54,7 +54,7 @@ A divided team has fewer people willing to work together. Limit **Crew** in both
 
 - Subtract each carried card from its row's capacity. At 1–15% Unity a held Crew fills the only slot. Warn before holding it and show the projected next hand for success and backfire. Normal hold expiry still applies.
 - Deal in stable seeded order. Preserve the rival venue and any required hearing. Show a small “Crew 2/3 · Unity 25%” label. Redraw replaces eligible fresh cards within the same limits. Never redraw a hold or unlock a missing slot mid-turn.
-- At Unity 1–30% offer **Team meeting** in Decisions for 0 Political Power. Commit the crew to internal work. Keep its printed cost and fatigue, waive its positive effects and combos, and restore 15 Unity points at close. This works even with a held crew. Show the lost benefits before confirmation. Recovery from 1% to 31% takes two meetings in the absence of other effects.
+- At Unity 1–30% offer **Team Meeting** in Decisions for 0 Political Power. Commit the crew to internal work. Keep its printed cost and fatigue, waive its positive effects and combos, and restore 15 Unity points at close. This works even with a held crew. Show the lost benefits before confirmation. Recovery from 1% to 31% takes two meetings in the absence of other effects.
 - No extra stamina or funds penalty for low Unity. Skip future-hand recovery on turn 20. Keep the opening hand limit for that turn.
 
 ## A card should have a verb
@@ -63,42 +63,42 @@ A venue determines where a consequence lands. A diary action establishes the pub
 
 | Existing card | Local rule to trial | National adaptation | Trade-off |
 | --- | --- | --- | --- |
-| Community forum | Accept a promise to return with a hearing within two turns. Gain 10 Candidate Support points on delivery, lose 10 on expiry. | The promise belongs to the visited state. Any qualifying return there counts. | Reserves a future diary or route. Only one open promise. |
-| Listening session | Gain 10 Candidate Support points when low or fulfil a hearing promise. | Restore 10 Confidence points after a repeat visit. | Low reach. No double recovery for fulfilling a promise. |
-| Marathon rally | Gain 10 Candidate Support points on success, lose 10 Unity points from overwork. | Build Confidence at the expense of Party Unity. | Existing stamina fatigue remains. Test reducing fatigue if the cost is excessive. |
-| Quiet preparation | Restore 10 Unity points if a crew was mobilised last turn. | Settle a frontbench disagreement. | Gives the rival a free stop. No public appearance. |
-| Morning radio | A successful rebuttal removes one step of rival pressure. A backfire loses 10 Candidate Support points. | A successful interview reveals the rival's likely tactic next turn. | Exposes the campaign to a gaffe. Reveal intent, never the roll. |
-| Policy launch | A successful launch with research creates a prepared response for the next press question. | Prepare an extra economic response option with an explicit cost. | Without research, a backfire loses 10 points of Public Confidence or Candidate Support. |
+| Community Forum | Accept a promise to return with a hearing within two turns. Gain 10 Candidate Support points on delivery, lose 10 on expiry. | The promise belongs to the visited state. Any qualifying return there counts. | Reserves a future diary or route. Only one open promise. |
+| Listening Session | Gain 10 Candidate Support points when low or fulfil a hearing promise. | Restore 10 Confidence points after a repeat visit. | Low reach. No double recovery for fulfilling a promise. |
+| Marathon Rally | Gain 10 Candidate Support points on success, lose 10 Unity points from overwork. | Build Confidence at the expense of Party Unity. | Existing stamina fatigue remains. Test reducing fatigue if the cost is excessive. |
+| Quiet Preparation | Restore 10 Unity points if a crew was mobilised last turn. | Settle a frontbench disagreement. | Gives the rival a free stop. No public appearance. |
+| Morning Radio | A successful rebuttal removes one step of rival pressure. A backfire loses 10 Candidate Support points. | A successful interview reveals the rival's likely tactic next turn. | Exposes the campaign to a gaffe. Reveal intent, never the roll. |
+| Policy Launch | A successful launch with research creates a prepared response for the next press question. | Prepare an extra economic response option with an explicit cost. | Without research, a backfire loses 10 points of Public Confidence or Candidate Support. |
 | Volunteers | Protect against one point of crew fatigue when Unity is steady or high. | Cover one point of overnight fatigue on a field visit. | Gives up media protection. Never raises base stamina. |
-| Branch mentors | Restore 10 Unity points after a contested appearance. | Reconcile two wings of the party following a failed visit. | Replace part of the existing reach. Cannot trigger two turns in a row. |
-| Full mobilisation | Prevent the rival from building pressure this turn even if unopposed. | Contest the opposing leader's national pitch from a different seat. | Costs 10 Unity points and existing fatigue. No free second seat swing. |
-| Research desk | Show a reliable follow-up option when a promise is due. | Reduce one issue-specific backfire penalty. | Sacrifice field reach. No generic immunity. |
-| Volunteer drivers | Move the next local venue shortlist towards an unvisited booth. | Preserve the existing free interstate journey. | Low reach and no protection against hostile media. |
+| Branch Mentors | Restore 10 Unity points after a contested appearance. | Reconcile two wings of the party following a failed visit. | Replace part of the existing reach. Cannot trigger two turns in a row. |
+| Full Mobilisation | Prevent the rival from building pressure this turn even if unopposed. | Contest the opposing leader's national pitch from a different seat. | Costs 10 Unity points and existing fatigue. No free second seat swing. |
+| Research Desk | Show a reliable follow-up option when a promise is due. | Reduce one issue-specific backfire penalty. | Sacrifice field reach. No generic immunity. |
+| Volunteer Drivers | Move the next local venue shortlist towards an unvisited booth. | Preserve the existing free interstate journey. | Low reach and no protection against hostile media. |
 | Headquarters | Unlock a reconciliation action when Unity is low. | Allow a single meeting with party organisers. | Forego the venue's usual recovery if reconciliation is used. |
 
-The first release should test six cards only. Start with Forum, Listening session, Rally, Quiet preparation, Branch mentors and Full mobilisation. Keep the longer list as alternatives. Reuse their existing art and IDs. Flag role-specific wording to prevent a local promise appearing in a national run.
+The first release should test six cards only. Start with Forum, Listening Session, Rally, Quiet Preparation, Branch Mentors and Full Mobilisation. Keep the longer list as alternatives. Reuse their existing art and IDs. Flag role-specific wording to prevent a local promise appearing in a national run.
 
 ### Combos and politician traits
 
-- **Packed hall** can offer an optional conversion of its +9 reach into +10 Candidate Support points when a community commitment is due. Keep the existing stamina discount. The player chooses which payoff they want.
-- **Taking the fight to them** can clear an internal complaint on success, with a Unity loss on backfire. Replace part of its immediate reach bonus during this test.
-- **Prime time** can create a one-turn scrutiny marker. The next media move gains a stronger pitch and carries greater risk. A local event lets scrutiny lapse.
+- **Packed Hall** can offer an optional conversion of its +9 reach into +10 Candidate Support points when a community commitment is due. Keep the existing stamina discount. The player chooses which payoff they want.
+- **Taking the Fight to Them** can clear an internal complaint on success, with a Unity loss on backfire. Replace part of its immediate reach bonus during this test.
+- **Prime Time** can create a one-turn scrutiny marker. The next media move gains a stronger pitch and carries greater risk. A local event lets scrutiny lapse.
 - A candidate trait changes conditions in the home electorate only. A party leader trait modifies national coordination or confidence. Where one person holds both roles, apply each distinct trait once in its own scope. Cap mitigation at five percentage points per turn and keep politician collection rarity separate from these modifiers. The proposed campaign deck has stronger rare draws as described in [design brief section 2A](DESIGN-BRIEF.md).
 
 These are later experiments. Add one conversion at a time. Avoid a confirmation screen on every combo. Use a reversible choice in the plan when a conversion exists.
 
 ## Example · three-turn recovery
 
-Start a local turn with Unity 35%, Candidate Support 65% and a narrow poll lead. A successful Marathon rally takes Unity to 25% and Candidate Support to 75%. The dispatch explains that tomorrow's hand will have two Crew choices. No automatic change is added to the vote estimate for reaching 75%.
+Start a local turn with Unity 35%, Candidate Support 65% and a narrow poll lead. A successful Marathon Rally takes Unity to 25% and Candidate Support to 75%. The dispatch explains that tomorrow's hand will have two Crew choices. No automatic change is added to the vote estimate for reaching 75%.
 
-Next morning the player can spend 20 Candidate Support points on a hosted listening session. They instead choose Quiet preparation after mobilising a crew at the rally. Unity returns to 35%. The rival is unopposed and builds pressure. Candidate Support stays at 75%. On the third morning all three Crew slots return, the rival has gained ground and the hosted session remains an option. No single choice fixed every problem.
+Next morning the player can spend 20 Candidate Support points on a hosted listening session. They instead choose Quiet Preparation after mobilising a crew at the rally. Unity returns to 35%. The rival is unopposed and builds pressure. Candidate Support stays at 75%. On the third morning all three Crew slots return, the rival has gained ground and the hosted session remains an option. No single choice fixed every problem.
 
 For a national example, a leader at Unity 75% and Confidence 35% can use a frontbencher to cover an interstate transfer. That makes a high-impact visit affordable now but takes Unity to 55%. Retaining Unity and using Drivers instead frees no media protection. The Compare panel should show both plans, including the next day's position.
 
 ## Keeping it fair and readable
 
 1. Apply at most one trigger per source and cap ordinary net movement at ±20 percentage points on each track per turn. Deduct an intervention separately. Clamp final values to 1–100%. Resolve simultaneous effects from a common opening snapshot. Record any capped amount in the expanded log.
-2. Guarantee Team meeting at low Unity and Listening session at low Candidate Support or Public Confidence. Allow both together. Check all 9, 18 or 27 combinations after travel and modifiers. Preserve three affordable plans and at least one affordable due hearing when owed. Reserve cheap fresh Venue and Diary options first. If a forced expensive crew still blocks this guarantee, show the smallest emergency stamina discount needed on the affected plans. Log every use and rebalance if frequent.
+2. Guarantee Team Meeting at low Unity and Listening Session at low Candidate Support or Public Confidence. Allow both together. Check all 9, 18 or 27 combinations after travel and modifiers. Preserve three affordable plans and at least one affordable due hearing when owed. Reserve cheap fresh Venue and Diary options first. If a forced expensive crew still blocks this guarantee, show the smallest emergency stamina discount needed on the affected plans. Log every use and rebalance if frequent.
 3. Avoid repeated punishment. A setback may cause one direct track loss or one delayed obligation from that source. Never stack a hidden second penalty for the same event. No random campaign collapse. Limit a spontaneous track event to one every three turns, on a separate seeded channel, and give it two viable responses.
 4. Turn 19 creates no obligation due beyond election day. On turn 20 replace delayed rewards with clearly priced immediate alternatives or remove the cards. Outstanding commitments resolve exactly once. Avoid endgame stockpiling bonuses.
 5. Keep two small labelled figures beside the resources. Example “Unity 35% → 25% · 2 Crew tomorrow”. During planning show conditional gains and losses separately. After play show actual changes and the next consequence. Journal entries must identify the originating card, promise or answer. Use labels as well as colour.

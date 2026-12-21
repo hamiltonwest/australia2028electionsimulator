@@ -266,7 +266,7 @@ export function buildScoringTimeline(entry:TurnResult,nominee?:Nominee,leader?:L
  if(a.pair.name){
   t+=stepGap
   reach+=a.pair.boost
-  steps.push({phase:3,key:'combo',atMs:t,reach,caption:a.convert?'Packed hall · +10 Candidate Support':`Combination · ${a.pair.name} (+${a.pair.boost})`})
+  steps.push({phase:3,key:'combo',atMs:t,reach,caption:a.convert?'Packed Hall · +10 Candidate Support':`Combination · ${a.pair.name} (+${a.pair.boost})`})
  }
  if(a.matched){
   t+=210

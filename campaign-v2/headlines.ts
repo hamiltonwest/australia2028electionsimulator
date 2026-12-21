@@ -36,7 +36,7 @@ export function turnStory(entry:TurnResult,seat:string,nominee?:Nominee,leader?:
  const name=nominee?nominees[nominee].name:'Ali France'
  const surname=surnameOf(name)
  const leaderName=leader?leaders[leader].name:''
- const venue=v.name.replace(/ (pre-poll|booth)$/,'')
+ const venue=v.name.replace(/ (Pre-Poll|Booth)$/,'')
  const crewLower=c.name.toLowerCase()
  const total=turnTotal(entry)
  const verdict=classifyTurn(entry)
@@ -110,56 +110,56 @@ export function turnStory(entry:TurnResult,seat:string,nominee?:Nominee,leader?:
  }
 
  if(a.pair.name&&total>=2){
-  if(a.pair.name==='Packed hall'){
+  if(a.pair.name==='Packed Hall'){
    return {
     scene,sceneLabel,
     headline:`${surname} Draws Record Crowd at ${venue} Forum`,
     subhead:`A packed community hall and an organised ${crewLower} operation have given Labor renewed momentum in ${seat}.`
    }
   }
-  if(a.pair.name==='Taking the fight to them'){
+  if(a.pair.name==='Taking the Fight to Them'){
    return {
     scene,sceneLabel,
     headline:`${surname} Steals the Spotlight on Rival Turf in ${venue}`,
     subhead:`Volunteers packed out ${venue} for a lively forum, blunting the opposition’s visit and swinging local undecideds in ${seat}.`
    }
   }
-  if(a.pair.name==='Morning rush'){
+  if(a.pair.name==='Morning Rush'){
    return {
     scene,sceneLabel,
     headline:`Commuters Rally Around ${surname} at ${venue} Station`,
     subhead:`Early platform greetings backed by ${crewLower} support turned the morning peak into clear gains across ${seat}.`
    }
   }
-  if(a.pair.name==='National audience'){
+  if(a.pair.name==='National Audience'){
    return {
     scene,sceneLabel,
     headline:`${surname} Commands the Studio Stage From ${venue}`,
     subhead:`A composed late-night debate performance and disciplined ${crewLower} follow-through lifted Labor’s standing across ${seat}.`
    }
   }
-  if(a.pair.name==='Front page'){
+  if(a.pair.name==='Front Page'){
    return {
     scene,sceneLabel,
     headline:`Sharp ${venue} Appearance Claims the Local Front Page`,
     subhead:`Crisp camera work and a focused local message earned ${name} standout coverage across ${seat}.`
    }
   }
-  if(a.pair.name==='Inbox cleared'){
+  if(a.pair.name==='Inbox Cleared'){
    return {
     scene,sceneLabel,
     headline:`Constituency Mail Drive Wins Quiet Praise in ${venue}`,
     subhead:`Personal replies to local residents reinforced ${name}’s reputation for practical representation in ${seat}.`
    }
   }
-  if(a.pair.name==='Prime time'){
+  if(a.pair.name==='Prime Time'){
    return {
     scene,sceneLabel,
     headline:`Disciplined Media Blitz Cuts Through From ${venue}`,
     subhead:`Coordinated studio messaging and ${crewLower} support carried ${name}’s pitch into households right across ${seat}.`
    }
   }
-  if(a.pair.name==='Retail politics'){
+  if(a.pair.name==='Retail Politics'){
    return {
     scene,sceneLabel,
     headline:`${surname}’s Ground Game Builds Momentum in ${venue}`,
@@ -343,7 +343,7 @@ export function pressConsequence(response:NonNullable<TurnResult['response']>,se
     {dir:'note',label:`Immediate ${seat} polling`,value:'0.00 pts'},
     {dir:'down',label:'Exposure if broken next turn',value:'−0.28 pts'}
    ],
-   commitmentNote:`Play Community forum or Listening session next turn to honour “${card.title}” (+0.09 pts). Breaking your word costs −0.28 pts.`
+   commitmentNote:`Play Community Forum or Listening Session next turn to honour “${card.title}” (+0.09 pts). Breaking your word costs −0.28 pts.`
   }
  }
 

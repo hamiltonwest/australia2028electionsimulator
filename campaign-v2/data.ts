@@ -12,7 +12,7 @@ const trimmed=(name:string)=>name.replace(/ \(.*\)$/,'')
 export function pollPlace(seat:string,turn:number,day:boolean){
  const rows=results(seat).b.filter(b=>b[4]===(day?1:5)&&b[0]!=null&&(day||b[2]>=500)&&!b[5].startsWith('EAV'))
  const name=trimmed(rows[(turn*7+seat.length)%rows.length]?.[5]??seat)
- return day?name+' booth':name.replace(/ ([A-Z'’ -]+ )?PPVC$/,'')+' pre-poll'
+ return day?name+' Booth':name.replace(/ ([A-Z'’ -]+ )?PPVC$/,'')+' Pre-Poll'
 }
 export const colours:Record<string,string>={ALP:'#b03445',LNP:'#245789',GRN:'#347852',IND:'#887043',ONP:'#ad5123'}
 export const candidates=[

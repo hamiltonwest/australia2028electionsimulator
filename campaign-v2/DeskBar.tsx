@@ -37,10 +37,10 @@ export function Pop({label,className='',width=370,body,children,title}:{title?:s
 }
 
 const ways={
- local:{unity:['Branch mentors at the rival’s stop, +10','Quiet preparation the turn after Full mobilisation, +10','Decisions · Branch mediation +20, or a free Team meeting +15 at 33% or less'],
-  support:['Promise a return hearing and keep it, +10','Marathon rally when it succeeds, +10','Listening session at 33% or less, +10']},
- national:{unity:['Decisions · Backbench Peace Summit, +20','Branch mentors when a visit backfires, +10','Decisions · a free Team meeting +15 at 33% or less'],
-  support:['Promise a state hearing and keep it, +10','Marathon rally when it succeeds, +10','Listening session on a repeat visit or at 33% or less, +10']}
+ local:{unity:['Branch Mentors at the rival’s stop, +10','Quiet Preparation the turn after Full Mobilisation, +10','Decisions · Branch Mediation +20, or a free Team Meeting +15 at 33% or less'],
+  support:['Promise a return hearing and keep it, +10','Marathon Rally when it succeeds, +10','Listening Session at 33% or less, +10']},
+ national:{unity:['Decisions · Backbench Peace Summit, +20','Branch Mentors when a visit backfires, +10','Decisions · a free Team Meeting +15 at 33% or less'],
+  support:['Promise a state hearing and keep it, +10','Marathon Rally when it succeeds, +10','Listening Session on a repeat visit or at 33% or less, +10']}
 }
 /** A gauge around its icon. */
 const Ring=({of,share}:{of:Modifier,share:number})=><span className="ring" data-mod={of}><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="20" pathLength="100" strokeDasharray="100" style={{strokeDashoffset:100-Math.max(0,Math.min(100,share))}}/></svg><ModIcon of={of}/></span>
@@ -110,7 +110,7 @@ export function TopBar({party,portrait,name,role,you,score,polls,seats,tally,tra
    {funds!==undefined&&<Pop label="Campaign funds" className="stat" body={<>
     <h3><span><ModIcon of="funds"/>Campaign funds</span> <strong>{funds}</strong></h3>
     <dl><dt>Now</dt><dd>{funds} of 8 to spend on this visit</dd><dt>Next</dt><dd>+2 each turn, up to 8</dd>
-     <dt>Costs</dt><dd>Volunteer drive 1 · Town hall 2 · Ad blitz 4</dd></dl></>}>
+     <dt>Costs</dt><dd>Volunteer Drive 1 · Town Hall 2 · Ad Blitz 4</dd></dl></>}>
     <Ring of="funds" share={funds*12.5}/><span className="statText"><span className="statValue"><Ticker value={funds}/></span><span className="statName">Funds</span><span className="nextUp" data-mod="funds">+2 next</span></span></Pop>}
   </div>
   {!done&&<div className="actions">{actions}</div>}

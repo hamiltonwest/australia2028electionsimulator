@@ -49,7 +49,7 @@ export function answerGroups(id:string,k:number){
  if(k===1){const w=groupLine(e[1]),l=groupLine(e[2]);return [w&&'If it goes well: '+w,l&&'If not: '+l].filter(Boolean).join('. ')}
  return groupLine(e[k===0?0:3])
 }
-const terms=['Hold a Community forum or Listening session next turn.','Settled tonight.','No risk.']
+const terms=['Hold a Community Forum or Listening Session next turn.','Settled tonight.','No risk.']
 
 const Line=({d}:{d:string})=><svg className="inkIcon" viewBox="0 0 24 24" aria-hidden="true"><path d={d}/></svg>
 const Kind=({k}:{k:number})=><p className="paperKind" data-kind={k}><Line d={kinds[k].icon}/>{kinds[k].name}</p>

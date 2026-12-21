@@ -29,7 +29,7 @@ export function assess(g:Run&{standing?:number[],sites?:Sites,postal?:boolean,tr
  const knock=action==='doorknock'&&!g.orders.some(o=>o.venue===v.name)?8:0
  const pair=combo(cards)
  if(convert){
-  if(!g.experiment||pair.name!=='Packed hall')throw Error('Unavailable combo conversion')
+  if(!g.experiment||pair.name!=='Packed Hall')throw Error('Unavailable combo conversion')
   pair.boost=0
  }
  const risk=(action==='radio'?8:0)+((atRival(v)||v.tag==='contest')?29:0)+(d.tag==='media'?21:0)
@@ -158,7 +158,7 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
    if(choice.id==='postal')g.postal=true
    journal.push(dates[i]+' · '+choice.name+' · '+('price' in choice?choice.price:choice.cost+' PP')+(order.target?' · '+order.target+' tomorrow':''))
   }
-  if(d.swap)journal.push(dates[i]+' · Pinned Diary card swapped for a Listening session')
+  if(d.swap)journal.push(dates[i]+' · Pinned Diary card swapped for a Listening Session')
   if(c.relief)journal.push(dates[i]+' · Emergency Crew discount · −'+c.relief+' stamina')
   if(order.convert&&(!due||g.tracks.support>=90))throw Error('No outstanding hearing benefit')
   const a=assess(g,cards,previous,order.decision,order.convert)

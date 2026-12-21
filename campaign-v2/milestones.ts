@@ -94,12 +94,12 @@ export type Milestone={
 }
 
 const rareCombos=new Set([
- 'Taking the fight to them',
- 'National audience',
- 'Packed hall',
- 'Morning rush',
- 'Front page',
- 'Inbox cleared'
+ 'Taking the Fight to Them',
+ 'National Audience',
+ 'Packed Hall',
+ 'Morning Rush',
+ 'Front Page',
+ 'Inbox Cleared'
 ])
 
 export function detectMilestones(entry:TurnResult,before:House,after:House,nat:FederalReport|null):Milestone[]{

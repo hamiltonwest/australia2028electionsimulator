@@ -24,10 +24,10 @@ export function ledger(entry:TurnResult,nominee?:Nominee,leader?:Leader):Ledger{
  cards.forEach((c,k)=>parts.push({key:'card-'+k,tone:(['card0','card1','card2'] as const)[k],label:plain(c.name),short:plain(c.name),value:c.reach}))
  if(a.pair.name&&a.pair.boost)parts.push({key:'combo',tone:'combo',label:a.pair.name+' combo',short:'Combo',value:a.pair.boost})
  if(a.pair.name&&a.convert)notes.push(a.pair.name+' combo turned into +10 Support')
- if(a.matched)parts.push({key:'issue',tone:'boost',label:(a.release?'Press release · ':'')+'On today’s '+(cards[1].tag==='media'?'media':'local')+' brief',short:'Brief',value:9})
+ if(a.matched)parts.push({key:'issue',tone:'boost',label:(a.release?'Press Release · ':'')+'On today’s '+(cards[1].tag==='media'?'media':'local')+' brief',short:'Brief',value:9})
  if(a.size&&a.area)parts.push({key:'card-0',tone:a.size>0?'boost':'loss',label:a.area.name+(a.size>0?' · large area':' · small area'),short:a.size>0?'Large area':'Small area',value:a.size,cause:'a small area'})
  if(a.standing&&a.area)parts.push({key:'card-0',tone:'boost',label:'Standing in '+a.area.name+' ('+a.held+')',short:'Standing',value:a.standing})
- if(a.knock)parts.push({key:'knock',tone:'boost',label:'Doorknock blitz · new ground',short:'Doorknock',value:a.knock})
+ if(a.knock)parts.push({key:'knock',tone:'boost',label:'Doorknock Blitz · new ground',short:'Doorknock',value:a.knock})
  if(a.repeat)parts.push({key:'repeat',tone:'loss',label:'Same diary card as yesterday',short:'Repeat',value:-9,cause:'repeating yesterday’s diary card'})
  if(nominee&&a.local.reach){
   const good=a.local.reach>0,person=nominees[nominee],trait=localTraits[nominee][good?0:2]

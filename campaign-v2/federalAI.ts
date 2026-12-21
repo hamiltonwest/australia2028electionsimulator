@@ -27,7 +27,7 @@ export function plan(seed:number,turn:number,party:Party,desk:Desk,races:Race[],
   if(score>best){best=score;target=r}
  }
  if(!target)throw Error('No eligible campaign stop')
- const mode=blitz?'Ad blitz':save?'Volunteer drive':'Town hall'
+ const mode=blitz?'Ad Blitz':save?'Volunteer Drive':'Town Hall'
  const risk=blitz?30:save?5:14
  const backfire=draw('event')*100<risk
  // Hundredths of a primary point. Early votes reduce the remaining audience.

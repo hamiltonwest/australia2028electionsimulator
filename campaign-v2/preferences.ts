@@ -1,4 +1,4 @@
-// H3 · Preference deals. On the evening of day 8, before early voting opens, the player sets their own
+// H3 · Preference Deals. On the evening of day 8, before early voting opens, the player sets their own
 // how-to-vote card and may strike one preference deal. Deals change how other parties' cards treat Labor,
 // in the home seat only, through the count engine's own how-to-vote support (D.htv, as the sandbox uses).
 // Groups: 0 Labor, 1 Coalition, 2 Greens, 3 One Nation, 4 independent, 5 minor parties.
@@ -16,10 +16,10 @@ export type RivalDeal='onenation'|'independent'|null
 export const F0:Record<number,number>={0:.30,1:.45,2:.20,3:.10,4:.05,5:.10}
 
 export const deals:Record<Deal,{name:string,partner?:number,cost?:number,unity?:number,primary?:number,blurb:string,price:string}>={
- open:{name:'Open ticket',blurb:'No deal. Every card stays at its 2025 order.',price:'Nothing'},
- greens:{name:'Greens swap',partner:2,primary:-.3,blurb:'You number the Greens 2nd. Their card puts Labor 2nd, and their booth workers lift how many Greens voters follow it from 20% to 35%.',price:'Some centre voters dislike it: −0.3 primary'},
- independent:{name:'Independent swap',partner:4,cost:15,blurb:'You number the independent 2nd. Their card ranks Labor above the Coalition, and their volunteers lift how many of their voters follow it from 5% to 25%.',price:'15 Power to seal'},
- onenation:{name:'One Nation exchange',partner:3,unity:-15,blurb:'You rank One Nation above the Greens. One Nation’s card puts Labor ahead of the Coalition, but the Greens answer with an open card and stop recommending Labor.',price:'Unity −15 and a bad headline'}
+ open:{name:'Open Ticket',blurb:'No deal. Every card stays at its 2025 order.',price:'Nothing'},
+ greens:{name:'Greens Swap',partner:2,primary:-.3,blurb:'You number the Greens 2nd. Their card puts Labor 2nd, and their booth workers lift how many Greens voters follow it from 20% to 35%.',price:'Some centre voters dislike it: −0.3 primary'},
+ independent:{name:'Independent Swap',partner:4,cost:15,blurb:'You number the independent 2nd. Their card ranks Labor above the Coalition, and their volunteers lift how many of their voters follow it from 5% to 25%.',price:'15 Power to seal'},
+ onenation:{name:'One Nation Exchange',partner:3,unity:-15,blurb:'You rank One Nation above the Greens. One Nation’s card puts Labor ahead of the Coalition, but the Greens answer with an open card and stop recommending Labor.',price:'Unity −15 and a bad headline'}
 }
 
 /** Does this order of Labor's card meet the deal's terms? */

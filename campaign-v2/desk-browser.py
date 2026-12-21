@@ -154,7 +154,7 @@ with sync_playwright() as w:
     for figure in p.locator('.pressResult .paperBox strong').all_inner_texts():assert figure in said,(figure,said)
     shot('answer');check('answer '+str(turns+1));p.locator('dialog.pressResult[open] .advance').click()
     p.locator('dialog[open]').wait_for(state='detached')
-   # Local campaigns stop on the evening of day 8 for preference deals (H3). Take the Greens swap and print.
+   # Local campaigns stop on the evening of day 8 for preference deals (H3). Take the Greens Swap and print.
    if mode=='local' and turns==8:
     p.locator('.htvEvent').wait_for();check('deals');shot('deals')
     p.locator('.htvDeal').nth(1).click();p.locator('.htvPrint').click();p.locator('.htvEvent').wait_for(state='detached')

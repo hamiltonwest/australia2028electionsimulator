@@ -79,7 +79,7 @@ test('trait price and media changes apply only to the matching role and band',()
  assert.equal(localEffect('ali_france',cards,false,true).odds,-5)
  assert.equal(localEffect('ali_france',cards,false,false).odds,-10)
 })
-test('Packed hall can exchange reach once for Support while keeping the discount',()=>{
+test('Packed Hall can exchange reach once for Support while keeping the discount',()=>{
  for(let seed=0;seed<500;seed++){
   let save={...begin(seed,'anthony_albanese','ali_france'),experiment:true}
   const first=play(save,sites)
@@ -88,7 +88,7 @@ test('Packed hall can exchange reach once for Support while keeping the discount
   save=commit(save,forum,undefined,true)
   if(play(save,sites).pending)save=reply(save,sites,2)
   const next=play(save,sites)
-  const cards=combinations(next.current).find(p=>combo(p).name==='Packed hall'&&cost(p)<=next.stamina)
+  const cards=combinations(next.current).find(p=>combo(p).name==='Packed Hall'&&cost(p)<=next.stamina)
   if(!cards)continue
   const normal=play(commit(save,cards),sites)
   const saved=commit(save,cards,undefined,false,true)

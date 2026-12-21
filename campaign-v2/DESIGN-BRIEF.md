@@ -457,7 +457,9 @@ Values live at the top of `desk.css`.
 
 - **Fraunces** for names and headlines: cards, people, panel titles, plan names, results.
 - **Source Sans 3** for everything else. Figures are lining and tabular so columns line up and counting numbers do not jitter.
-- Sentence case. No all-capital labels and no letter-spacing.
+- Sentence case for labels, body text and headlines. No all-capital labels and no letter-spacing.
+- **Names are title case.** This covers cards, polling places, combos, decisions, rival tactics and preference deals, for example "Reply to Residents", "Crisis Comms on Standby" and "Ashfield Pre-Poll". Short articles, conjunctions and prepositions stay lower case unless they come first, and both halves of a hyphenated name are capitalised. When a sentence names a card, the card keeps its title case: "Hold a Community Forum or Listening Session next turn."
+- **Australian English throughout:** doorknocking, letterbox, talkback, pre-poll, centre, organiser, mobilisation, adviser and barbecue. Never name a seat inside a general rule (the Postal Vote Drive says "your seat", not a seat's name).
 - **The newspaper is the one exception.** Between-turn events use Newsreader for news and UnifrakturCook for the masthead. Both stay inside `.paper28`. Figures, icons and buttons keep the house type.
 - Nothing below 12 px, apart from the map attribution at 11 px, the bar labels at 11.5 px on 320 px phones, and the Victoria and Tasmania seat counts on the national map, which may drop to 10 px to stay inside their outlines. Body text is 14 to 16 px.
 

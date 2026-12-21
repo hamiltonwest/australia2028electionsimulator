@@ -35,7 +35,7 @@ test('rival arriving at a held hall preserves combos and applies one contest ris
  assert.equal(venue.cost,3)
  assert.ok(venue.contested&&venue.carried)
  const plan=[venue,{id:'forum',tag:'local',cost:4,reach:18},{id:'off',tag:'rest',cost:0,reach:0}]
- assert.equal(combo(plan).name,'Packed hall')
+ assert.equal(combo(plan).name,'Packed Hall')
  assert.equal(assess(g,plan,[]).odds,71)
 })
 test('reject rival, played cards, altered references, carry chains and late recovery',()=>{

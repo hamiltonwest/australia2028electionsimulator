@@ -7,9 +7,9 @@ Generated from `card-plan.txt` by `card-plan.mjs`. Edit the text file, then run 
 ## How to read it
 
 - **Support** is Public Confidence in national campaigns. Risk figures are for local campaigns. National figures are smaller.
-- **Polling stops keep to the election calendar.** None appear until early voting opens on day 10. From then one of the three stops is always a pre-poll, with a growing chance of more. On election day all three are polling places. Pre-poll cards are Early voting centre, Pre-poll queue, Shopping centre pre-poll and Mobile polling team. Election day cards are School polling place, Church hall booth, Democracy sausage stall and Showground booth.
+- **Polling stops keep to the election calendar.** None appear until early voting opens on day 10. From then one of the three stops is always a pre-poll, with a growing chance of more. On election day all three are polling places. Pre-poll cards are Early Voting Centre, Pre-Poll Queue, Shopping Centre Pre-Poll and Mobile Polling Team. Election day cards are School Polling Place, Church Hall Booth, Democracy Sausage Stall and Showground Booth.
 - **Polling stops never lose reach to early voting.** Other stops do, a little more each day.
-- **The rival is at one of the three stops.** It can be any of them, including a polling stop. That stop keeps its own cost, reach and effect, clears rival pressure and adds 29 points of risk. The rival is a marker, so there is no separate Rival stop card.
+- **The rival is at one of the three stops.** It can be any of them, including a polling stop. That stop keeps its own cost, reach and effect, clears rival pressure and adds 29 points of risk. The rival is a marker, so there is no separate Rival Stop card.
 - Rival pressure exists only in local campaigns. Cards that use it change national pitch instead.
 - Every card also keeps the general rule that matching tags score a pair. That bonus belongs to the plan, so it is not repeated on each card.
 - Rarity per type is 30 Common, 12 Uncommon, 6 Rare and 2 Legendary. It reflects how unusual a card is. Rare cards do not replace weaker copies.
@@ -18,17 +18,17 @@ Generated from `card-plan.txt` by `card-plan.mjs`. Edit the text file, then run 
 
 | # | Card | Tag | Stamina | Reach | Rarity | Effect |
 | ---: | --- | --- | ---: | ---: | --- | --- |
-| 1 | **Shopping strip** | Local | 1 | 4 | Common | With a Crew card costing 1 or less, +5 reach. |
-| 2 | **Friendly crowd** | Local | 2 | 8 | Common | With a Rest Crew card, +6 reach. |
-| 3 | **Marginal area** | Local | 3 | 13 | Common | If the seat is within 1 point, +6 reach. |
-| 4 | **Hostile turf** | Contest | 5 | 22 | Uncommon | Risk +29 points. If it works, tomorrow +10 reach. |
+| 1 | **Shopping Strip** | Local | 1 | 4 | Common | With a Crew card costing 1 or less, +5 reach. |
+| 2 | **Friendly Crowd** | Local | 2 | 8 | Common | With a Rest Crew card, +6 reach. |
+| 3 | **Marginal Area** | Local | 3 | 13 | Common | If the seat is within 1 point, +6 reach. |
+| 4 | **Hostile Turf** | Contest | 5 | 22 | Uncommon | Risk +29 points. If it works, tomorrow +10 reach. |
 | 5 | **Headquarters** | Rest | 0 | 0 | Common | Tomorrow +2 stamina. |
-| 6 | **Local studio** | Media | 2 | 7 | Common | With a Media Diary card, risk −10 points. |
-| 7 | **Station** | Local | 2 | 8 | Common | Pairs with Station greetings, +9 reach, −1 stamina. |
-| 8 | **Town hall** | Local | 3 | 12 | Common | Pairs with Community forum or Listening session, +9 reach, −1 stamina. |
-| 9 | **TV studio** | Media | 4 | 16 | Uncommon | Pairs with Late debate, +11 reach, −1 stamina. |
-| 10 | **Road trip** | Local | 3 | 16 | Common | Tomorrow −1 stamina. If tomorrow’s Venue is a different type, +6 reach. |
-| 11 | **Office** | Local | 1 | 2 | Common | Tomorrow +1 stamina. Pairs with Reply to residents, +10 reach, −1 stamina. |
+| 6 | **Local Studio** | Media | 2 | 7 | Common | With a Media Diary card, risk −10 points. |
+| 7 | **Station** | Local | 2 | 8 | Common | Pairs with Station Greetings, +9 reach, −1 stamina. |
+| 8 | **Town Hall** | Local | 3 | 12 | Common | Pairs with Community Forum or Listening Session, +9 reach, −1 stamina. |
+| 9 | **TV Studio** | Media | 4 | 16 | Uncommon | Pairs with TV Debate, +11 reach, −1 stamina. |
+| 10 | **Road Trip** | Local | 3 | 16 | Common | Tomorrow −1 stamina. If tomorrow’s Venue is a different type, +6 reach. |
+| 11 | **Office** | Local | 1 | 2 | Common | Tomorrow +1 stamina. Pairs with Reply to Residents, +10 reach, −1 stamina. |
 | 12 | Regional show | Local | 4 | 24 | Uncommon | Can be visited once only. Tomorrow −3 stamina. |
 | 13 | Front bar | Local | 2 | 5 | Common | +5 Unity, or +10 if Unity is 33% or less. |
 | 14 | School fete | Local | 2 | 7 | Common | +5 Support. |
@@ -59,34 +59,34 @@ Generated from `card-plan.txt` by `card-plan.mjs`. Edit the text file, then run 
 | 39 | Wind farm | Media | 3 | 13 | Rare | If your Diary card matches today’s issue, +10 Power. |
 | 40 | Storm clean-up | Local | 3 | 9 | Rare | With no Media cards in play, +10 Support. |
 | 41 | Riverside park | Local | 2 | 8 | Common | After a backfire yesterday, +8 reach. |
-| 42 | **Early voting centre** | Local | 2 | 9 | Common | +1 reach for each day early voting has been open. |
-| 43 | **Pre-poll queue** | Local | 3 | 12 | Common | With a Local Crew card, +8 reach. |
-| 44 | **Shopping centre pre-poll** | Media | 3 | 13 | Common | With a Media Diary card, +9 reach. |
-| 45 | **Mobile polling team** | Local | 2 | 7 | Uncommon | If you have visited a hospital or retirement village, +12 reach. |
-| 46 | **School polling place** | Local | 3 | 14 | Common | +3 reach for each pre-poll stop you made, up to +15. |
-| 47 | **Church hall booth** | Local | 2 | 10 | Common | No extra risk if the rival is here. |
-| 48 | **Democracy sausage stall** | Local | 4 | 20 | Uncommon | +1 reach for every 5 points of Unity above 50%. |
-| 49 | **Showground booth** | Local | 5 | 26 | Rare | Spends all leftover stamina for +3 reach each. |
+| 42 | **Early Voting Centre** | Local | 2 | 9 | Common | +1 reach for each day early voting has been open. |
+| 43 | **Pre-Poll Queue** | Local | 3 | 12 | Common | With a Local Crew card, +8 reach. |
+| 44 | **Shopping Centre Pre-Poll** | Media | 3 | 13 | Common | With a Media Diary card, +9 reach. |
+| 45 | **Mobile Polling Team** | Local | 2 | 7 | Uncommon | If you have visited a hospital or retirement village, +12 reach. |
+| 46 | **School Polling Place** | Local | 3 | 14 | Common | +3 reach for each pre-poll stop you made, up to +15. |
+| 47 | **Church Hall Booth** | Local | 2 | 10 | Common | No extra risk if the rival is here. |
+| 48 | **Democracy Sausage Stall** | Local | 4 | 20 | Uncommon | +1 reach for every 5 points of Unity above 50%. |
+| 49 | **Showground Booth** | Local | 5 | 26 | Rare | Spends all leftover stamina for +3 reach each. |
 | 50 | Rival heartland | Contest | 6 | 30 | Legendary | Risk +40 points. If it works, the rival loses a turn’s tactic. |
 
 ## Diary
 
 | # | Card | Tag | Stamina | Reach | Rarity | Effect |
 | ---: | --- | --- | ---: | ---: | --- | --- |
-| 1 | **Community forum** | Local | 4 | 18 | Common | Keeps a hearing, +10 Support, or promise one. |
-| 2 | **Morning radio** | Media | 3 | 16 | Common | Risk +21 points. With a Station stop, +6 reach. |
-| 3 | **Marathon rally** | Local | 6 | 28 | Uncommon | If it works, +10 Support. Always −10 Unity. Tomorrow −2 stamina. |
-| 4 | **Street walk** | Local | 2 | 10 | Common | +2 reach for each Local card in today’s plan. |
-| 5 | **Social post** | Media | 1 | 7 | Common | Risk +21 points. If it works, +7 reach. |
-| 6 | **Policy launch** | Media | 5 | 23 | Uncommon | Risk +21 points. If it works, tomorrow’s Diary card gains +5 reach. |
-| 7 | **Quiet preparation** | Rest | 0 | 0 | Common | Tomorrow +3 stamina. After Full mobilisation, +10 Unity. |
-| 8 | **Door knocking** | Local | 3 | 14 | Common | Ignores rival pressure. |
-| 9 | **Listening session** | Local | 2 | 9 | Common | Keeps a hearing, +10 Support. If Support is 33% or less, +10 Support. |
-| 10 | **Station greetings** | Local | 2 | 13 | Common | Tomorrow −1 stamina. Pairs with Station, +9 reach, −1 stamina. |
-| 11 | **Talkback calls** | Media | 4 | 19 | Common | Risk +21 points, less 7 for each other Media card. |
-| 12 | **Late debate** | Media | 5 | 27 | Uncommon | Risk +21 points. Tomorrow −2 stamina. Pairs with TV studio, +11 reach, −1 stamina. |
-| 13 | **Reply to residents** | Local | 1 | 4 | Common | Tomorrow +1 stamina. Pairs with Office, +10 reach, −1 stamina. |
-| 14 | **Photo opportunity** | Media | 2 | 11 | Common | Risk +21 points. Pairs with Camera operator, +10 reach, −1 stamina. |
+| 1 | **Community Forum** | Local | 4 | 18 | Common | Keeps a hearing, +10 Support, or promise one. |
+| 2 | **Morning Radio** | Media | 3 | 16 | Common | Risk +21 points. With a Station stop, +6 reach. |
+| 3 | **Marathon Rally** | Local | 6 | 28 | Uncommon | If it works, +10 Support. Always −10 Unity. Tomorrow −2 stamina. |
+| 4 | **Street Walk** | Local | 2 | 10 | Common | +2 reach for each Local card in today’s plan. |
+| 5 | **Social Post** | Media | 1 | 7 | Common | Risk +21 points. If it works, +7 reach. |
+| 6 | **Policy Launch** | Media | 5 | 23 | Uncommon | Risk +21 points. If it works, tomorrow’s Diary card gains +5 reach. |
+| 7 | **Quiet Preparation** | Rest | 0 | 0 | Common | Tomorrow +3 stamina. After Full Mobilisation, +10 Unity. |
+| 8 | **Doorknocking** | Local | 3 | 14 | Common | Ignores rival pressure. |
+| 9 | **Listening Session** | Local | 2 | 9 | Common | Keeps a hearing, +10 Support. If Support is 33% or less, +10 Support. |
+| 10 | **Station Greetings** | Local | 2 | 13 | Common | Tomorrow −1 stamina. Pairs with Station, +9 reach, −1 stamina. |
+| 11 | **Talkback Calls** | Media | 4 | 19 | Common | Risk +21 points, less 7 for each other Media card. |
+| 12 | **TV Debate** | Media | 5 | 27 | Uncommon | Risk +21 points. Tomorrow −2 stamina. Pairs with TV Studio, +11 reach, −1 stamina. |
+| 13 | **Reply to Residents** | Local | 1 | 4 | Common | Tomorrow +1 stamina. Pairs with Office, +10 reach, −1 stamina. |
+| 14 | **Photo Opportunity** | Media | 2 | 11 | Common | Risk +21 points. Pairs with Camera Operator, +10 reach, −1 stamina. |
 | 15 | Doorstop interview | Media | 1 | 12 | Common | Risk +35 points. If it works, rival pressure −4. |
 | 16 | Public apology | Local | 2 | 0 | Uncommon | +15 Support and −5 Unity. |
 | 17 | Budget reply | Media | 5 | 21 | Uncommon | Risk +21 points. If it works, +10 Power and +5 Unity. |
@@ -105,7 +105,7 @@ Generated from `card-plan.txt` by `card-plan.mjs`. Edit the text file, then run 
 | 30 | Community barbecue | Local | 3 | 11 | Common | With two other Local cards, +10 Unity. |
 | 31 | Business lunch | Media | 2 | 7 | Common | −5 Support and +15 Power. |
 | 32 | Tele-town hall | Local | 3 | 13 | Uncommon | Takes the tag of your Venue card. |
-| 33 | Debate prep | Rest | 0 | 0 | Uncommon | Tomorrow, risk −20 points. |
+| 33 | Debate Prep | Rest | 0 | 0 | Uncommon | Tomorrow, risk −20 points. |
 | 34 | Day off | Rest | 0 | 0 | Common | Tomorrow +2 stamina and +5 Unity. |
 | 35 | Strategy retreat | Rest | 1 | 0 | Common | Tomorrow, draw 1 extra Crew card. |
 | 36 | Campaign review | Rest | 0 | 0 | Common | Tomorrow, one free redraw. |
@@ -128,19 +128,19 @@ Generated from `card-plan.txt` by `card-plan.mjs`. Edit the text file, then run 
 
 | # | Card | Tag | Stamina | Reach | Rarity | Effect |
 | ---: | --- | --- | ---: | ---: | --- | --- |
-| 1 | **Letterbox run** | Local | 1 | 5 | Common | +3 reach for each Letterbox run already played, up to +9. |
-| 2 | **Volunteers** | Local | 2 | 10 | Common | At the rival’s stop with Community forum, +12 reach. |
-| 3 | **Media advisers** | Media | 3 | 9 | Common | Risk −15 points. |
-| 4 | **Full mobilisation** | Local | 5 | 22 | Uncommon | Stops rival pressure growing. Always −10 Unity. Tomorrow −2 stamina. |
-| 5 | **Stand down** | Rest | 0 | 0 | Common | Tomorrow +2 stamina. With two other Rest cards, +10 Unity. |
-| 6 | **Research desk** | Media | 2 | 7 | Common | Risk −8 points, or −25 with Policy launch. |
-| 7 | **Phone bank** | Local | 3 | 13 | Common | +1 reach for every 5 points of Support above 50%. |
-| 8 | **Press delegation** | Media | 4 | 16 | Uncommon | Risk −15 points. If it works, +10 Power. |
-| 9 | **Union organisers** | Local | 4 | 20 | Common | Tomorrow −1 stamina, unless Unity is 67% or more. |
-| 10 | **Camera operator** | Media | 2 | 8 | Common | Risk −12 points. Pairs with Photo opportunity, +10 reach, −1 stamina. |
-| 11 | **Volunteer drivers** | Local | 1 | 3 | Common | Tomorrow +1 stamina. Interstate travel is free. |
-| 12 | **Digital team** | Media | 3 | 14 | Common | Risk −15 points. Tomorrow −1 stamina. |
-| 13 | **Branch mentors** | Local | 2 | 9 | Common | At the rival’s stop, +10 Unity. |
+| 1 | **Letterbox Run** | Local | 1 | 5 | Common | +3 reach for each Letterbox Run already played, up to +9. |
+| 2 | **Volunteers** | Local | 2 | 10 | Common | At the rival’s stop with Community Forum, +12 reach. |
+| 3 | **Media Advisers** | Media | 3 | 9 | Common | Risk −15 points. |
+| 4 | **Full Mobilisation** | Local | 5 | 22 | Uncommon | Stops rival pressure growing. Always −10 Unity. Tomorrow −2 stamina. |
+| 5 | **Stand Down** | Rest | 0 | 0 | Common | Tomorrow +2 stamina. With two other Rest cards, +10 Unity. |
+| 6 | **Research Desk** | Media | 2 | 7 | Common | Risk −8 points, or −25 with Policy Launch. |
+| 7 | **Phone Bank** | Local | 3 | 13 | Common | +1 reach for every 5 points of Support above 50%. |
+| 8 | **Press Delegation** | Media | 4 | 16 | Uncommon | Risk −15 points. If it works, +10 Power. |
+| 9 | **Union Organisers** | Local | 4 | 20 | Common | Tomorrow −1 stamina, unless Unity is 67% or more. |
+| 10 | **Camera Operator** | Media | 2 | 8 | Common | Risk −12 points. Pairs with Photo Opportunity, +10 reach, −1 stamina. |
+| 11 | **Volunteer Drivers** | Local | 1 | 3 | Common | Tomorrow +1 stamina. Interstate travel is free. |
+| 12 | **Digital Team** | Media | 3 | 14 | Common | Risk −15 points. Tomorrow −1 stamina. |
+| 13 | **Branch Mentors** | Local | 2 | 9 | Common | At the rival’s stop, +10 Unity. |
 | 14 | Fact checkers | Media | 3 | 6 | Rare | If it backfires, nothing is lost. |
 | 15 | Fundraisers | Local | 2 | 4 | Common | +15 Power. |
 | 16 | Advance team | Local | 2 | 7 | Common | Tomorrow’s Venue costs 1 less stamina. |
@@ -159,7 +159,7 @@ Generated from `card-plan.txt` by `card-plan.mjs`. Edit the text file, then run 
 | 29 | Translators | Local | 2 | 8 | Common | Matches any tag for pairs. |
 | 30 | Bus crew | Local | 3 | 9 | Rare | Visit a second Venue costing 2 or less for half its reach. |
 | 31 | Catering | Local | 1 | 2 | Common | With two other Local cards, tomorrow +2 stamina. |
-| 32 | Doorknock captains | Local | 3 | 12 | Common | Pairs with Door knocking, +10 reach, −1 stamina. |
+| 32 | Doorknock captains | Local | 3 | 12 | Common | Pairs with Doorknocking, +10 reach, −1 stamina. |
 | 33 | Sign crew | Local | 1 | 3 | Uncommon | This Venue type gains +3 reach for the rest of the campaign. |
 | 34 | Rival watchers | Local | 2 | 7 | Common | At the rival’s stop, +9 reach. |
 | 35 | Spin doctors | Media | 4 | 14 | Common | If it backfires, +15 Power. |

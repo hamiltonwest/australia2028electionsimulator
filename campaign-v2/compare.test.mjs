@@ -10,7 +10,7 @@ test('a comparison finds an affordable crew swap after travel and the hall disco
  const {base,fix}=compare(hand,selected,10,false,preview)
  assert.equal(base.spent,11)
  assert.equal(fix.alt.spent,7)
- assert.equal(fix.alt.combo,'Packed hall')
+ assert.equal(fix.alt.combo,'Packed Hall')
  assert.equal(fix.alt.risk,14)
  assert.equal(fix.alt.next,11)
  assert.equal(selected[2].id,'press')

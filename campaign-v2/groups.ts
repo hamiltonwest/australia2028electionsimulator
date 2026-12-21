@@ -70,7 +70,7 @@ export const eventGroups:Record<string,[Shift,Shift,Shift,Shift]>={
  CAMP_IR_01:[{tradies:2,retirees:-1},{tradies:1},{tradies:-1},{}],
  CAMP_B2_01:[{renters:1,families:1},{families:1},{families:-1},{}]
 }
-/** Preference deals (H3) please some groups and annoy others. */
+/** Preference Deals (H3) please some groups and annoy others. */
 export const dealGroups:Record<string,Shift>={greens:{renters:1,retirees:-1},independent:{rural:1},onenation:{tradies:1,rural:1,multicultural:-2,renters:-2},open:{}}
 
 export const clampStanding=(n:number)=>Math.max(-3,Math.min(3,n))

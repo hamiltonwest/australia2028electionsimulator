@@ -24,7 +24,7 @@ export function RowLimit({tracks,row,count,last,swapped,swap}:{tracks:Attributes
   <b>{count} of 3<span className="srOnly"> {rows[row]} cards</span></b>
   <span><ModIcon of={labels[tracks.scope][track].split(' ')[1].toLowerCase() as Modifier}/>{labels[tracks.scope][track].split(' ')[1]} {value}%</span>
   {!last&&<span>+{nextSlotAt(value)-value} for another</span>}
-  {swap&&<button type="button" className="hearingSwap" aria-pressed={swapped} onClick={swap}>{swapped?'Play the pinned card':'Swap for Listening session'}</button>}
+  {swap&&<button type="button" className="hearingSwap" aria-pressed={swapped} onClick={swap}>{swapped?'Play the pinned card':'Swap for Listening Session'}</button>}
  </div>
 }
 
