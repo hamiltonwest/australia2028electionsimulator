@@ -26,6 +26,8 @@
 
 **Full map screen in beta** — The map fills the screen on phones and desktop with your [cards fanned over it](DESIGN-BRIEF.md#2f-the-campaign-screen--full-map-hand-and-news). Every card has the same layout, stamina is brass hexagons, and tapping a pin plays its card. A moving news ticker replaces the Today line.
 
+**Before release · remove the dev skip tool** — The beta menu has a temporary "Dev: skip ahead" control (`DevSkip` and `devSkip` in `Table.tsx`, plus the `dev` slot in `Menu`). It auto-plays the cheapest plan each turn up to a chosen day: day 9 for the how-to-vote deals, or election night. It is for testing only. Delete it, or hide it behind a developer flag, before the beta becomes the standard game.
+
 **Election night rework · in beta (22 Dec)** — Local campaigns now end with a live count: draft A's Tally Room with draft B's booth map and draft C's achievements corkboard. See [design brief 2G](DESIGN-BRIEF.md#2g-election-night--live-count-rating-and-achievements-beta-local-seats). The standard game keeps the old results card. Still to come: national election night, a share card, and more achievements once a wider achievement system exists.
 
 The HTV card now uses member cut-outs on a blurred outdoor backdrop, with a solid bottom edge and a light drop shadow (option C), and the deal sheet shows the count preview (S2).

@@ -156,10 +156,10 @@ export function Gallery({dialog,national=false}:{dialog:React.RefObject<HTMLDial
 }
 const key:[Modifier,string,string][]=[['stamina','Stamina','What a card costs. Resets each turn'],['reach','Reach','Voters a card gets to'],['unity','Unity','Sets how many Crew cards you draw'],['support','Support','Local. Sets how many Diary cards you draw'],['confidence','Confidence','National. Sets how many Diary cards you draw'],
  ['power','Power','Pays for Decisions'],['funds','Funds','Pays for national visits'],['risk','Risk','Chance the visit backfires'],['pitch','Pitch','Helps win the national headline'],['pressure','Pressure','What the rival gains if you leave them alone'],['travel','Travel','Crossing a state border'],['votes','Points','Change in the vote'],['pair','Pair','A bonus for playing cards together']]
-export function Menu({rules,leave,leaveLabel,gallery,close}:{rules:ReactNode,leave:()=>void,leaveLabel:string,gallery:()=>void,close:()=>void}){
+export function Menu({rules,leave,leaveLabel,gallery,close,dev}:{rules:ReactNode,leave:()=>void,leaveLabel:string,gallery:()=>void,close:()=>void,dev?:ReactNode}){
  return <><h3>Menu</h3><Playback/>
   <details className="rules"><summary>Rules</summary>{rules}</details>
   <details className="rules"><summary>Icons</summary><dl className="iconKey">{key.map(([of,name,text])=><Fragment key={of}><dt><ModIcon of={of}/>{name}</dt><dd>{text}</dd></Fragment>)}</dl></details>
   <button type="button" className="menuRow" onClick={()=>{close();gallery()}}>Cards and photo credits</button>
-  <button type="button" className="menuRow" onClick={()=>{close();leave()}}>{leaveLabel}<small>Your campaign is saved</small></button></>
+  <button type="button" className="menuRow" onClick={()=>{close();leave()}}>{leaveLabel}<small>Your campaign is saved</small></button>{dev}</>
 }

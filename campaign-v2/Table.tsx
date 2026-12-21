@@ -6,7 +6,7 @@ import {withIcons} from './Mod'
 import {cardRules,site,tagName,type Rule} from './cardRules'
 import {Decisions} from './Decisions'
 import {localHand,localChoices,type Action} from './localDecisions'
-import {applySwap,hearingSwap} from './hand'
+import {applySwap,hearingSwap,combinations} from './hand'
 import {previewEffects,hearing} from './campaignEffects'
 import {Summary} from './EffectSummary'
 import {trial} from './beta'
@@ -23,7 +23,7 @@ import {turnStory} from './headlines'
 import {house,scenarios,type Scenario,type Round} from './house'
 import {nationalTrail} from './national'
 import {campaign as stakeDay,momentumOf,STAKES,type Lean} from './stakes'
-import {DEAL_DAY,deals,followFrom,overrides,rivalNews,rivalReply,type Htv,type Overrides,type RivalDeal} from './preferences'
+import {DEAL_DAY,deals,followFrom,honour,overrides,rivalNews,rivalReply,type Htv,type Overrides,type RivalDeal} from './preferences'
 import {HtvEvent} from './HtvEvent'
 import {backdropFor,type Front} from './htvCards'
 import {htvCuts} from './htvCuts'
@@ -274,6 +274,24 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   pin([-1,-1,-1])
   record({...save,redraw:true})
  }
+ // TEMPORARY dev tool (beta only): auto-plays the cheapest legal plan each turn up to the chosen day.
+ // Press questions take the first answer and the day-8 deal sheet prints an open ticket, unless the chosen day is day 9.
+ function devSkip(target:number){
+  let s:CardSave={...save,review:undefined,queued:undefined}
+  for(let guard=0;guard<80;guard++){
+   const lat=s.htv&&htvDefaults&&lean?leanOf(overrides(s.htv,htvDefaults,rivalReply(s.seed,s.htv.deal))):undefined
+   const st=play(s,sites,lean,lat,worth)
+   if(st.pending){s=reply(s,sites,1,lean);continue}
+   const done=st.history.length
+   if(done>=target-1||done>=DAYS)break
+   if(st.htvDue&&htvDefaults){s={...s,htv:{deal:'open',o:honour('open',htvDefaults[0]),follow:followFrom(st.g.standing??[],areasOf(seat)?.areas.length??0)}};continue}
+   if(!st.current)break
+   const plan=combinations(st.current).find(p=>{try{return assess(st.g,p,st.previous,undefined).cost<=st.stamina}catch{return false}})
+   if(!plan)break
+   s=commit({...s,queued:undefined},plan)
+  }
+  reset({...s,review:undefined})
+ }
  function reset(s:CardSave){
   setTrade(false)
   setUndo(undefined)
@@ -421,7 +439,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    </div>
   </div>})}</div>:<p>Your first turn will appear here.</p>}</details>
      <p className="fine">{scenarios[scenario].title} · Fictional 2028 · Seed {save.seed}</p></div>}
-    menu={close=><Menu close={close} leave={back} leaveLabel="Back to candidates" gallery={()=>gallery.current?.showModal()} rules={<>
+    menu={close=><Menu close={close} leave={back} leaveLabel="Back to candidates" gallery={()=>gallery.current?.showModal()} dev={trial&&<DevSkip day={i+1} go={d=>{close();devSkip(d)}}/>} rules={<>
      <p>Play one Venue, one Diary and one Crew card. Win more than 50% after preferences.</p>
      <p>Stamina resets to 10 plus last turn’s effects, between 7 and 15. Unused stamina is lost.</p>
      <p>Match Local or Media tags across Diary and Crew for a boost. Three matching cards also save 1 stamina. Station and Station Greetings, Town Hall and a hearing, TV Studio and TV Debate, Office and Reply to Residents, or Photo Opportunity and Camera Operator each make a stronger pair.</p>
@@ -606,4 +624,14 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  <button onClick={()=>choose(0,inspected)}>{pins[0]===inspected?'Release pin & use':'Use this stop'}</button></div>}
  </div>
  </div></div></div>
+}
+
+/** TEMPORARY dev tool. Remove before release (see ROADMAP). */
+function DevSkip({day,go}:{day:number,go:(day:number)=>void}){
+ const [to,setTo]=useState(Math.min(DAYS+1,Math.max(day+1,9)))
+ return <details className="rules devSkip"><summary>Dev: skip ahead</summary>
+  <p>Plays the cheapest plan each turn. Takes the first answer to press questions and an open ticket on day 8, unless you stop at day 9 to see the deal sheet.</p>
+  <label>Go to <select value={to} onChange={e=>setTo(+e.target.value)} style={{minHeight:44,fontSize:15}}>
+   {Array.from({length:DAYS+1-day},(_,k)=>day+1+k).map(n=><option key={n} value={n}>{n>DAYS?'Election night':n===9?'Day 9 (how-to-vote deals)':'Day '+n}</option>)}</select></label>
+  <button type="button" className="menuRow" onClick={()=>go(to)}>Skip</button></details>
 }
