@@ -1,0 +1,136 @@
+<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campaign ’28 · Election night map drafts</title>
+<style>
+@font-face{font-family:F;src:url(data:font/woff2;base64,@@FRAUNCES@@) format('woff2');font-weight:100 900}
+@font-face{font-family:S;src:url(data:font/woff2;base64,@@SOURCE@@) format('woff2');font-weight:200 900}
+:root{--gold:#f3d58a;--gilt:#c99a3a;--ink:#1a1814;--alp:#e13940;--lib:#1c4f9c}
+*{box-sizing:border-box}body{margin:0;background:#e6dfcc;font-family:S,system-ui,sans-serif;color:var(--ink)}
+button{font:inherit;cursor:pointer;min-height:44px;border:0}
+.shell{max-width:440px;margin:0 auto;padding-bottom:40px}
+.pick{position:sticky;top:0;z-index:9;background:#15120d;padding:10px 12px;box-shadow:0 2px 0 var(--gilt)}
+.pick h1{margin:0 4px 8px;font:600 13px S;letter-spacing:.14em;text-transform:uppercase;color:#a89a7d}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr) 48px;gap:6px}
+.tabs button{border-radius:12px;background:#2a241b;color:#d0c4ab;font-weight:700;font-size:14px;line-height:1.1;border:1px solid #3a3226}
+.tabs button small{display:block;font-size:12px;font-weight:600;color:#a89a7d}
+.tabs button[aria-pressed=true]{background:linear-gradient(#f3d58a,#c99a3a);color:#1a1814}.tabs button[aria-pressed=true] small{color:#4a3a1a}
+.again{color:var(--gold)!important;font-size:20px!important}
+.blurb{margin:14px 16px 10px;font-size:13px;line-height:1.4;color:#5a5244}.blurb b{color:var(--ink)}
+.tv{margin:0 12px;border-radius:16px;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#2b2418,#120f0b 70%);border:1px solid #3a3226;color:#efe6cf;padding:12px 12px 14px}
+.head{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 10px}
+.head b{font:700 22px F}.head span{font:600 13px S;color:#a89a7d;font-variant-numeric:tabular-nums}
+.map{position:relative;border-radius:12px;overflow:hidden}
+svg{display:block;width:100%;height:auto}
+.legend{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:#a89a7d}
+.tip{position:absolute;transform:translate(-50%,-110%);background:#1a1814;color:#efe6cf;border:1px solid var(--gilt);border-radius:9px;padding:6px 9px;font-size:13px;white-space:nowrap;pointer-events:none}
+.draft{display:none}.draft.on{display:block}
+/* A */
+.mA{background:#f1e8d0}
+.mA .area{stroke:#b59a63;stroke-width:1.2;transition:fill .8s}
+.mA .seat{fill:none;stroke:#1a1814;stroke-width:2;stroke-linejoin:round}
+.mA .lab{font:700 11px S;fill:#6b5d44;letter-spacing:.06em;text-transform:uppercase;paint-order:stroke;stroke:#f1e8d0;stroke-width:3}
+.mA .pin{transform-box:fill-box;transform-origin:50% 100%}
+.mA .pin.drop{animation:drop .55s cubic-bezier(.2,1.4,.4,1) both}
+.mA .ripple{fill:none;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:rip 1s ease-out forwards}
+@keyframes drop{from{transform:translateY(-30px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes rip{from{transform:scale(.4);opacity:1}to{transform:scale(3.2);opacity:0}}
+.strip{display:flex;gap:8px;justify-content:center;padding:8px;background:#e2d7ba;border-top:1px dashed #b8a882}
+.chipS{min-width:62px;height:40px;border-radius:8px;display:grid;place-items:center;font:700 12px S;color:#4a4132;background:#efe6cf;box-shadow:inset 0 0 0 2px #c9bb98;transition:background .5s,color .5s}
+/* B */
+.mB{background:radial-gradient(circle at 50% 40%,#f3ead3,#e2d6b6)}
+.mB .hx{transform-box:fill-box;transform-origin:center}
+.mB .hx.flip{animation:flip .6s cubic-bezier(.3,1.3,.5,1) both}
+@keyframes flip{0%{transform:scaleX(0)}60%{transform:scaleX(1.15)}100%{transform:none}}
+.mB .hull{fill:none;stroke:#b08a3a;stroke-width:2;stroke-dasharray:4 4;opacity:.8}
+.mB .alab{font:700 11px S;fill:#6b5d44;letter-spacing:.06em;text-transform:uppercase;paint-order:stroke;stroke:#f1e8d0;stroke-width:3}
+.mB .num{font:800 10px S;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+/* C */
+.mC{background:#0b0f19}
+.mC .area{fill:#141b2b;stroke:#243049;stroke-width:1}
+.mC .seat{fill:none;stroke:var(--gold);stroke-width:1.6;filter:url(#glow)}
+.mC .lab{font:600 10px S;fill:#5d6a85;letter-spacing:.08em;text-transform:uppercase}
+.mC .light{transition:r .4s}
+.mC .flare{transform-box:fill-box;transform-origin:center;animation:flare 1.2s ease-out forwards}
+@keyframes flare{0%{transform:scale(.3);opacity:1}100%{transform:scale(4);opacity:0}}
+.mC .sweep{transform-origin:170px 150px;animation:sweep 4s linear infinite}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.stripC{display:flex;gap:10px;justify-content:center;padding:8px;background:#0e1422;border-top:1px solid #243049}
+.stripC .chipS{background:#141b2b;color:#8b97b0;box-shadow:inset 0 0 0 1px #2c3958}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style></head><body><div class="shell">
+<div class="pick"><h1>Election night map · three drafts</h1><div class="tabs">
+<button data-d="A" aria-pressed="true">A<small>Seat Map</small></button><button data-d="B" aria-pressed="false">B<small>Hex Districts</small></button><button data-d="C" aria-pressed="false">C<small>Night Lights</small></button><button class="again" aria-label="Replay">↻</button></div></div>
+<section class="draft on" id="A"><p class="blurb"><b>A · Seat Map.</b> The real seat, drawn from its campaign areas. Each polling place drops in as a pin with a ripple, and each area shades towards the party leading its booths. Pre-poll and postals report in a strip below. Tap a pin or an area.</p>
+<div class="tv"><div class="head"><b>Corio</b><span class="cnt">6:00 pm · 0%</span></div><div class="map mA"><svg viewBox="0 0 340 300"></svg><div class="strip"></div></div><div class="legend"><span>Pins sized by votes</span><span>Areas shade as they report</span></div></div></section>
+<section class="draft" id="B"><p class="blurb"><b>B · Hex Districts.</b> A cartogram: one bevelled hex per booth, grouped into their campaign areas with a dashed boundary and label. Hexes flip over to reveal the winner and the margin. Tap for the booth.</p>
+<div class="tv"><div class="head"><b>Corio</b><span class="cnt">6:00 pm · 0%</span></div><div class="map mB"><svg viewBox="0 0 340 320"></svg></div><div class="legend"><span>Number = winning margin</span><span>Dashed line = campaign area</span></div></div></section>
+<section class="draft" id="C"><p class="blurb"><b>C · Night Lights.</b> The seat at night: dark streets with a glowing gold border. Booths light up like windows in the party colour with a flare, brighter for bigger booths, while a slow radar sweep shows the count is live.</p>
+<div class="tv"><div class="head"><b>Corio</b><span class="cnt">6:00 pm · 0%</span></div><div class="map mC"><svg viewBox="0 0 340 300"></svg><div class="stripC"></div></div><div class="legend"><span>Brightness = votes</span><span>Gold line = seat border</span></div></div></section>
+</div>
+<script>
+const D=@@DATA@@;
+const ns='http://www.w3.org/2000/svg',el=(t,a={},p)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let timers=[];const later=(ms,f)=>timers.push(setTimeout(f,reduce?0:ms));
+const pts=D.areas.flatMap(a=>a.shape.flat()),lat0=Math.min(...pts.map(p=>p[0])),lat1=Math.max(...pts.map(p=>p[0])),lng0=Math.min(...pts.map(p=>p[1])),lng1=Math.max(...pts.map(p=>p[1]));
+const allLat=[lat0,lat1,...D.booths.filter(b=>b.at).map(b=>b.at[0])],allLng=[lng0,lng1,...D.booths.filter(b=>b.at).map(b=>b.at[1])];
+const LA0=Math.min(...allLat),LA1=Math.max(...allLat),LN0=Math.min(...allLng),LN1=Math.max(...allLng),k=Math.cos((LA0+LA1)/2*Math.PI/180);
+// Spread the town: half true position, half booth rank (a smooth, order-keeping warp), so suburbs don't pile up.
+const bl=D.booths.filter(b=>b.at),cdf=vals=>{const v=[...vals].sort((a,b)=>a-b);return x=>{if(x<=v[0])return 0;if(x>=v.at(-1))return 1;let i=v.findIndex(u=>u>=x);const a=v[i-1],b=v[i];return (i-1+(x-a)/(b-a||1))/(v.length-1)}};
+const cLa=cdf(bl.map(b=>b.at[0])),cLn=cdf(bl.map(b=>b.at[1]));
+const warp=([la,ln])=>[LA0+(LA1-LA0)*(.45*(la-LA0)/(LA1-LA0)+.55*cLa(la)),LN0+(LN1-LN0)*(.45*(ln-LN0)/(LN1-LN0)+.55*cLn(ln))];
+function proj(W,H,pad=14){const base=projLin(W,H,pad);return p=>base(warp(p))}
+function projLin(W,H,pad=14){const sx=(W-2*pad)/((LN1-LN0)*k),sy=(H-2*pad)/(LA1-LA0),s=Math.min(sx,sy),ox=(W-(LN1-LN0)*k*s)/2,oy=(H-(LA1-LA0)*s)/2;return ([la,ln])=>[ox+(ln-LN0)*k*s,oy+(LA1-la)*s]}
+const path=(P,rings)=>rings.map(r=>'M'+r.map(p=>P(p).map(v=>v.toFixed(1)).join(',')).join('L')+'Z').join('');
+const col=(v,dark)=>{const l=v>=50,d=Math.min(1,Math.abs(v-50)/14);return `color-mix(in srgb, ${l?'#e13940':'#1c4f9c'} ${30+d*70}%, ${dark?'#141b2b':'#f3ead3'})`};
+const clock=i=>{const m=18*60+Math.round((i+1)/D.booths.length*340);return (Math.floor(m/60)-12)+':'+String(m%60).padStart(2,'0')+' pm'};
+const W=D.booths.reduce((s,b)=>s+b.w,0);
+function count(sec,i){let w=0;for(let j=0;j<=i;j++)w+=D.booths[j].w;sec.querySelector('.cnt').textContent=clock(i)+' · '+Math.round(w/W*100)+'%'}
+function tip(sec,x,y,b){sec.querySelectorAll('.tip').forEach(t=>t.remove());const t=document.createElement('div');t.className='tip';t.style.left=x+'px';t.style.top=y+'px';t.innerHTML=`<b>${b.n}</b><br>Labor ${b.v.toFixed(1)}% · Coalition ${(100-b.v).toFixed(1)}%`;sec.querySelector('.map').appendChild(t)}
+const extras=D.booths.map((b,i)=>[b,i]).filter(([b])=>b.k!=='booth');
+/* A */
+function A(){const s=document.getElementById('A'),svg=s.querySelector('svg');svg.innerHTML='';const P=proj(340,300);s.querySelector('.cnt').textContent='6:00 pm · 0%';
+ const g=el('g',{},svg),areaEls=D.areas.map((a,i)=>{const p=el('path',{d:path(P,a.shape),class:'area',fill:'#ece2c8'},g);p.dataset.i=i;return p});
+ D.areas.forEach(a=>{const [x,y]=P(a.label);const t=el('text',{x,y,'text-anchor':'middle',class:'lab'},svg);t.textContent=a.name});
+ const pins=el('g',{},svg);const strip=s.querySelector('.strip');strip.innerHTML=extras.map(([b,i])=>`<div class="chipS" data-i="${i}">${b.n.replace(' Pre-Poll','').replace('Postal Votes','Postals')}</div>`).join('');
+ const tally=D.areas.map(()=>({w:0,s:0}));
+ D.booths.forEach((b,i)=>later(500+i*260,()=>{count(s,i);
+  if(b.k==='booth'){const [x,y]=P(b.at),r=4+Math.sqrt(b.w)*1.6;const c=col(b.v);
+   const rp=el('circle',{cx:x,cy:y,r,class:'ripple',stroke:b.v>=50?'#e13940':'#1c4f9c'},pins);setTimeout(()=>rp.remove(),1000);
+   const gp=el('g',{class:'pin drop'},pins);el('path',{d:`M${x},${y} l-${r*.8},-${r*1.6} a${r},${r} 0 1 1 ${r*1.6},0 z`,fill:c,stroke:'#1a1814','stroke-width':1.2},gp);el('circle',{cx:x,cy:y-r*1.9,r:r*.38,fill:'#fff',opacity:.85},gp);
+   gp.onclick=e=>{const R=svg.getBoundingClientRect();tip(s,(x/340)*R.width,(y/300)*R.height-r*2,b)};
+   if(b.a!==undefined&&b.a!==null){tally[b.a].w+=b.w;tally[b.a].s+=b.w*b.v;{const v=tally[b.a].s/tally[b.a].w,d=Math.min(1,Math.abs(v-50)/12);areaEls[b.a].setAttribute('fill',`color-mix(in srgb, ${v>=50?'#e13940':'#1c4f9c'} ${18+d*42}%, #f1e8d0)`)}}}
+  else{const c=strip.querySelector(`[data-i="${i}"]`);c.style.background=col(b.v);c.style.color='#fff'}
+ }))
+ el('path',{d:D.areas.map(a=>path(P,a.shape)).join(''),class:'seat',fill:'none',stroke:'#1a1814','stroke-width':0},svg)}
+/* B */
+function B(){const s=document.getElementById('B'),svg=s.querySelector('svg');svg.innerHTML='';s.querySelector('.cnt').textContent='6:00 pm · 0%';
+ const P=proj(340,270,30);const R=15,hx=(x,y)=>{let d='';for(let j=0;j<6;j++){const a=Math.PI/3*j+Math.PI/6;d+=(j?'L':'M')+(x+R*Math.cos(a)).toFixed(1)+','+(y+R*Math.sin(a)).toFixed(1)}return d+'Z'};
+ const pos=D.booths.map(b=>b.at?P(b.at):null);const gap=R*1.8;
+ for(let it=0;it<300;it++)for(let i=0;i<pos.length;i++){if(!pos[i])continue;for(let j=i+1;j<pos.length;j++){if(!pos[j])continue;const dx=pos[j][0]-pos[i][0],dy=pos[j][1]-pos[i][1],d=Math.hypot(dx,dy)||.1;if(d<gap){const f=(gap-d)/2/d;pos[i][0]-=dx*f;pos[i][1]-=dy*f;pos[j][0]+=dx*f;pos[j][1]+=dy*f}}pos[i][0]=Math.max(18,Math.min(322,pos[i][0]));pos[i][1]=Math.max(18,Math.min(258,pos[i][1]))}
+ extras.forEach(([b,i],j)=>pos[i]=[170+(j-(extras.length-1)/2)*44,295]);
+ el('line',{x1:10,x2:330,y1:272,y2:272,stroke:'#b8a882','stroke-dasharray':'3 4'},svg);const tl=el('text',{x:12,y:268,class:'alab'},svg);tl.textContent='Pre-poll and postal';
+ // area hulls: circle around members
+ D.areas.forEach((a,ai)=>{const m=D.booths.map((b,i)=>b.a===ai&&b.k==='booth'?pos[i]:null).filter(Boolean);if(m.length<2)return;const cx=m.reduce((s,p)=>s+p[0],0)/m.length,cy=m.reduce((s,p)=>s+p[1],0)/m.length,rx=Math.max(...m.map(p=>Math.abs(p[0]-cx)))+R+4,ry=Math.max(...m.map(p=>Math.abs(p[1]-cy)))+R+4;el('ellipse',{cx,cy,rx,ry,class:'hull'},svg);const t=el('text',{x:cx,y:cy-ry-3,'text-anchor':'middle',class:'alab'},svg);t.textContent=a.name});
+ const defs=el('defs',{},svg);const lg=el('linearGradient',{id:'bev',x1:0,y1:0,x2:0,y2:1},defs);el('stop',{offset:0,'stop-color':'#fff','stop-opacity':.45},lg);el('stop',{offset:.5,'stop-color':'#fff','stop-opacity':0},lg);el('stop',{offset:1,'stop-color':'#000','stop-opacity':.25},lg);
+ const tiles=D.booths.map((b,i)=>{const [x,y]=pos[i];const g=el('g',{class:'hx'},svg);el('path',{d:hx(x,y),fill:'#efe6cf',stroke:'#c9bb98','stroke-width':2},g);g.onclick=()=>{const Rr=svg.getBoundingClientRect();tip(s,x/340*Rr.width,y/320*Rr.height-14,b)};return g});
+ D.booths.forEach((b,i)=>later(500+i*260,()=>{count(s,i);const [x,y]=pos[i];const g=tiles[i];g.innerHTML='';el('path',{d:hx(x,y),fill:col(b.v),stroke:'#1a1814','stroke-opacity':.35,'stroke-width':1},g);el('path',{d:hx(x,y),fill:'url(#bev)'},g);const t=el('text',{x,y,class:'num'},g);t.textContent=Math.round(Math.abs(b.v-50)*2);g.classList.remove('flip');void g.getBBox();g.classList.add('flip')}))}
+/* C */
+function C(){const s=document.getElementById('C'),svg=s.querySelector('svg');svg.innerHTML='';s.querySelector('.cnt').textContent='6:00 pm · 0%';const P=proj(340,300);
+ const defs=el('defs',{},svg);const f=el('filter',{id:'glow',x:'-20%',y:'-20%',width:'140%',height:'140%'},defs);el('feGaussianBlur',{stdDeviation:2.2,result:'b'},f);const mg=el('feMerge',{},f);el('feMergeNode',{in:'b'},mg);el('feMergeNode',{in:'SourceGraphic'},mg);
+ ['A','C'].forEach(p=>{const rg=el('radialGradient',{id:'lt'+p},defs);el('stop',{offset:0,'stop-color':'#fff'},rg);el('stop',{offset:.25,'stop-color':p=='A'?'#ff5a5f':'#4f86e8'},rg);el('stop',{offset:1,'stop-color':p=='A'?'#e13940':'#1c4f9c','stop-opacity':0},rg)});
+ const sg=el('linearGradient',{id:'sw',x1:0,x2:1},defs);el('stop',{offset:0,'stop-color':'#f3d58a','stop-opacity':0},sg);el('stop',{offset:1,'stop-color':'#f3d58a','stop-opacity':.18},sg);
+ D.areas.forEach(a=>el('path',{d:path(P,a.shape),class:'area'},svg));
+ // street grid hint
+ for(let i=0;i<30;i++)el('line',{x1:Math.random()*340,y1:Math.random()*300,x2:Math.random()*340,y2:Math.random()*300,stroke:'#1a2338','stroke-width':.6},svg);
+ el('path',{d:'M170,150 L340,150 A170,170 0 0 0 290,30 Z',fill:'url(#sw)',class:'sweep'},svg);
+ el('path',{d:D.areas.map(a=>path(P,a.shape)).join(''),class:'seat'},svg);
+ D.areas.forEach(a=>{const [x,y]=P(a.label);const t=el('text',{x,y,'text-anchor':'middle',class:'lab'},svg);t.textContent=a.name});
+ D.booths.forEach(b=>{if(b.k==='booth'){const [x,y]=P(b.at);el('circle',{cx:x,cy:y,r:1.6,fill:'#3a4563'},svg)}});
+ const strip=s.querySelector('.stripC');strip.innerHTML=extras.map(([b,i])=>`<div class="chipS" data-i="${i}">${b.n.replace(' Pre-Poll','').replace('Postal Votes','Postals')}</div>`).join('');
+ D.booths.forEach((b,i)=>later(500+i*260,()=>{count(s,i);const p=b.v>=50?'A':'C';
+  if(b.k==='booth'){const [x,y]=P(b.at),r=6+Math.sqrt(b.w)*3+Math.abs(b.v-50)*.25;el('circle',{cx:x,cy:y,r,fill:`url(#lt${p})`,class:'light'},svg);const fl=el('circle',{cx:x,cy:y,r:r*.8,fill:'none',stroke:p=='A'?'#ff8a8e':'#8db4ff','stroke-width':1.5,class:'flare'},svg);setTimeout(()=>fl.remove(),1200);
+   const hit=el('circle',{cx:x,cy:y,r:10,fill:'transparent'},svg);hit.onclick=()=>{const R=svg.getBoundingClientRect();tip(s,x/340*R.width,y/300*R.height-8,b)}}
+  else{const c=strip.querySelector(`[data-i="${i}"]`);c.style.background=p=='A'?'#7a1f24':'#1b3566';c.style.color='#fff';c.style.boxShadow=`0 0 14px ${p=='A'?'#e13940':'#4f86e8'}`}}))}
+const RUN={A,B,C};let cur='A';
+function go(d){timers.forEach(clearTimeout);timers=[];cur=d;document.querySelectorAll('.tabs [data-d]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d==d));document.querySelectorAll('.draft').forEach(x=>x.classList.toggle('on',x.id==d));document.querySelectorAll('.tip').forEach(t=>t.remove());RUN[d]()}
+document.querySelectorAll('.tabs [data-d]').forEach(b=>b.onclick=()=>go(b.dataset.d));document.querySelector('.again').onclick=()=>go(cur);go('A');
+</script></body></html>
