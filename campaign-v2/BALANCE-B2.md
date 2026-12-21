@@ -287,4 +287,4 @@ Under Coalition surge, average play wins Dickson 35 times out of 100, Corio 77, 
 
 - **Safety matters again.** Average play wins Grayndler and Sydney about 90 times in 100 and Corio and Rankin about 78. Bad play still loses the safest seats more often than not.
 - **Corio settles at about 78, not 70.** The test player does unusually well in Corio: its average campaign gains about four times what it does in Sydney. Pushing Corio to 70 with a rule for every seat would drag Grayndler and Sydney down to about 80. A Corio-only check (its shared Torquay centre and booth count) is the better fix.
-- **Dickson is more of a lottery.** Good play there wins 76 times in 100 instead of about 90, because the news swings add luck. A gentler swing of ±0.8 restores more of the skill gap, but makes the safe seats a little easier.
+- **Dickson is more of a lottery.** Good play there wins 76 times in 100 instead of about 90, because the news swings add luck. A gentler swing of ±0.8 brings Dickson good play back to 79, but average play then wins Corio 91 times and Sydney 97.
