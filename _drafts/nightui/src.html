@@ -1,0 +1,202 @@
+<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campaign ’28 · Election night graphics drafts</title>
+<style>
+@font-face{font-family:F;src:url(data:font/woff2;base64,@@FRAUNCES@@) format('woff2');font-weight:100 900}
+@font-face{font-family:S;src:url(data:font/woff2;base64,@@SOURCE@@) format('woff2');font-weight:200 900}
+*{box-sizing:border-box}body{margin:0;background:#0d0b08;font-family:S,system-ui,sans-serif;color:#d0c4ab}
+button{font:inherit;cursor:pointer;border:0}
+.pick{position:sticky;top:0;z-index:20;background:#15120d;padding:10px 12px;box-shadow:0 2px 0 #c99a3a}
+.pick h1{margin:0 4px 8px;font:600 13px S;letter-spacing:.14em;text-transform:uppercase;color:#a89a7d}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:520px}
+.tabs button{min-height:46px;border-radius:12px;background:#2a241b;color:#d0c4ab;font:700 14px/1.1 S;border:1px solid #3a3226}
+.tabs button small{display:block;font-size:12px;font-weight:600;color:#a89a7d}
+.tabs button[aria-pressed=true]{background:linear-gradient(#f3d58a,#c99a3a);color:#1a1814}.tabs button[aria-pressed=true] small{color:#4a3a1a}
+.blurb{max-width:740px;margin:12px 16px;font-size:14px;line-height:1.45}.blurb b{color:#fff}
+.phone{width:min(390px,100vw);margin:0 auto 40px;padding:12px;border-radius:0}
+.draft{display:none}.draft.on{display:block}
+.mapbox{height:250px;border-radius:8px;display:grid;place-items:center;font:700 12px S;letter-spacing:.14em;text-transform:uppercase}
+.num{font-variant-numeric:tabular-nums}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.draft.on .an{animation:up .6s cubic-bezier(.2,.9,.25,1) both}
+.draft.on .an:nth-child(2){animation-delay:.06s}.draft.on .an:nth-child(3){animation-delay:.12s}.draft.on .an:nth-child(4){animation-delay:.18s}.draft.on .an:nth-child(5){animation-delay:.24s}.draft.on .an:nth-child(6){animation-delay:.3s}.draft.on .an:nth-child(7){animation-delay:.36s}.draft.on .an:nth-child(8){animation-delay:.42s}
+/* ===== A · Network Broadcast ===== */
+#A .phone{background:#0a0f16}
+.aTop{display:grid;grid-template-columns:auto 1fr auto;align-items:stretch;border-radius:4px;overflow:hidden;background:#101820}
+.aTop .live{display:flex;align-items:center;gap:7px;padding:0 12px;background:#e13940;color:#fff;font:800 13px S;letter-spacing:.14em}
+.aTop .live::before{content:'';width:8px;height:8px;border-radius:50%;background:#fff;animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.aTop .seat{padding:8px 12px;color:#fff;font:800 20px/1 S;letter-spacing:.04em;text-transform:uppercase}.aTop .seat small{display:block;margin-top:3px;font:700 12px S;letter-spacing:.12em;color:#8b97a8}
+.aTop .clock{padding:8px 12px;text-align:right;background:#18222f;color:#f3d58a;font:800 20px/1 S}.aTop .clock small{display:block;margin-top:3px;font:700 12px S;color:#8b97a8;letter-spacing:.06em}
+.aProg{height:6px;margin-top:4px;background:#1a2431;border-radius:3px;overflow:hidden}.aProg i{display:block;height:100%;width:43%;background:linear-gradient(90deg,#f3d58a,#fff3c8)}
+.aProgL{display:flex;justify-content:space-between;margin-top:4px;font:800 12px S;letter-spacing:.1em;color:#8b97a8;text-transform:uppercase}
+.aScore{margin-top:12px;border-radius:4px;overflow:hidden;background:#101820}
+.aScore .row{display:grid;grid-template-columns:8px 1fr auto auto;align-items:center;gap:10px;padding:8px 12px 8px 0;border-bottom:1px solid #1f2a38}
+.aScore .row i{align-self:stretch}
+.aScore .row b{font:800 15px S;color:#fff;letter-spacing:.06em;text-transform:uppercase}.aScore .row b small{display:block;font:600 12px S;color:#8b97a8;letter-spacing:0;text-transform:none}
+.aScore .row .pct{font:800 30px/1 S;color:#fff}
+.aScore .row .sw{font:800 12px S;padding:3px 6px;border-radius:2px}
+.aScore .row.lead{background:linear-gradient(90deg,#1c2533,#101820)}
+.aScore .bar{position:relative;display:flex;height:12px}.aScore .bar span{display:block}.aScore .bar::after{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:#f3d58a}
+.aCtl{display:flex;margin:10px auto 0;width:max-content;border-radius:4px;overflow:hidden;background:#101820}.aCtl button{min-height:44px;min-width:52px;background:none;color:#c9d2de;font:800 13px S}.aCtl button.on{color:#f3d58a;box-shadow:inset 0 -3px #f3d58a;background:#18222f}.aCtl .skip{background:#e13940;color:#fff;padding:0 16px;letter-spacing:.12em}
+.aSec{margin-top:14px}
+.aTag{display:inline-block;padding:4px 10px;background:#f3d58a;color:#101820;font:800 12px S;letter-spacing:.14em;text-transform:uppercase;clip-path:polygon(0 0,100% 0,94% 100%,0 100%);padding-right:18px}
+.aPrim{margin-top:6px;background:#101820;border-radius:4px;padding:8px 10px}
+.aPrim .p{display:grid;grid-template-columns:28px 1fr 56px;gap:8px;align-items:center;padding:5px 0}
+.aPrim .p em{display:grid;place-items:center;height:22px;border-radius:2px;color:#fff;font:800 12px S;font-style:normal}
+.aPrim .p .t{position:relative;height:22px;background:#18222f;border-radius:2px;overflow:hidden}.aPrim .p .t span{position:absolute;inset:0 auto 0 0;display:flex;align-items:center;padding-left:8px;color:#fff;font:700 12px S;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.aPrim .p b{text-align:right;color:#fff;font:800 15px S}
+.aWire{margin-top:6px;display:grid;gap:4px}
+.aWire div{display:grid;grid-template-columns:58px 1fr auto;gap:8px;align-items:center;padding:8px 10px;background:#101820;border-left:4px solid var(--p);font:700 13px S;color:#e6ecf3}
+.aWire time{color:#f3d58a;font-weight:800}.aWire b{color:#fff}.aWire em{font-style:normal;font-weight:800;color:var(--p2)}
+.aHouse{margin-top:6px;display:grid;grid-template-columns:44% 1fr;gap:8px;align-items:center;background:#101820;border-radius:4px;padding:10px}
+.aHouse .n{display:flex;justify-content:space-between}.aHouse .n span{display:flex;flex-direction:column;font:800 12px S;letter-spacing:.08em;text-transform:uppercase}.aHouse .n b{font:800 30px/1 S}
+.aHouse .gov{margin-top:6px;padding:5px 8px;background:#e13940;color:#fff;font:800 12px S;letter-spacing:.1em;text-transform:uppercase;text-align:center}
+.aVerdict{margin-top:14px;position:relative;overflow:hidden;border-radius:4px;background:#101820;padding:14px}
+.aVerdict .g{float:left;width:84px;height:84px;margin-right:12px;display:grid;place-items:center;background:#f3d58a;color:#101820;font:800 56px/1 S;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.aVerdict h3{margin:0;color:#fff;font:800 22px S;text-transform:uppercase}.aVerdict p{margin:4px 0 0;font:600 14px S;color:#9aa6b5}
+.aStats{clear:both;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-top:12px}.aStats div{background:#18222f;padding:8px;text-align:center}.aStats b{display:block;color:#f3d58a;font:800 20px S}.aStats span{font:700 12px S;color:#8b97a8;text-transform:uppercase;letter-spacing:.06em}
+.aAch{margin-top:6px;display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.aAch div{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:center;padding:8px;background:#101820;border-top:3px solid #2a3646;font:600 12px S;color:#9aa6b5}
+.aAch div.got{border-top-color:#f3d58a}.aAch div b{display:block;color:#fff;font:800 13px S;text-transform:uppercase;letter-spacing:.04em}
+.aAch i{font-style:normal;font-size:20px;text-align:center}.aAch div:not(.got) i{filter:grayscale(1);opacity:.5}
+.aActs{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:6px}.aActs button{min-height:48px;border-radius:4px;font:800 14px S;letter-spacing:.08em;text-transform:uppercase}.aActs .go{background:#f3d58a;color:#101820}.aActs .alt{background:#18222f;color:#fff}
+/* ===== B · Tally Room ===== */
+#B .phone{background:#e9e1cd}
+.bHead{position:relative;padding:12px 14px;border-radius:14px;background:#1a1610;color:#efe6cf;border:1px solid #4a3c28;box-shadow:inset 0 1px #fff2}
+.bHead .r{display:flex;justify-content:space-between;align-items:flex-end}
+.bHead small{font:700 12px S;letter-spacing:.14em;text-transform:uppercase;color:#c99a3a}
+.bHead h2{margin:2px 0 0;font:700 30px/1 F;color:#fbf3dc}
+.bHead .clk{text-align:right;font:600 24px F;color:#f3d58a}.bHead .clk span{display:block;font:600 12px S;color:#a89a7d}
+.bBoard{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bSlat{border-radius:10px;padding:8px 10px 10px;background:linear-gradient(#2b2418,#1a160f);border:1px solid #4a3c28;color:#efe6cf;box-shadow:0 6px 14px #0003}
+.bSlat small{font:700 12px S;letter-spacing:.12em;text-transform:uppercase}
+.bSlat .digits{display:flex;gap:3px;margin-top:4px}
+.bSlat .digits span{flex:1;display:grid;place-items:center;height:46px;border-radius:4px;background:linear-gradient(#f8f3e5 50%,#ece4cf 50%);color:#1a1814;font:700 30px F;box-shadow:inset 0 -1px #0002,0 2px 3px #0005;position:relative}
+.bSlat .digits span::after{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:#0003}
+.bSlat .digits .dot{flex:.35;background:none;box-shadow:none;color:#f3d58a}.bSlat .digits .dot::after{display:none}
+.bSlat.lead{box-shadow:0 0 0 2px #f3d58a,0 6px 14px #0003}
+.bBeam{margin-top:10px;position:relative;height:30px}
+.bBeam .bar{position:absolute;left:0;right:0;top:12px;height:6px;border-radius:3px;background:linear-gradient(90deg,#e13940 0 46%,#1c4f9c 46%)}
+.bBeam .piv{position:absolute;left:50%;top:4px;width:2px;height:22px;background:#1a1814}
+.bBeam .needle{position:absolute;left:46%;top:0;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#c99a3a;border:2px solid #1a1814}
+.bBeam small{position:absolute;top:20px;font:700 12px S;color:#5a5244}.bBeam .l{left:0}.bBeam .rr{right:0}
+.bCtl{display:flex;margin:6px auto 0;width:max-content;padding:4px;border-radius:999px;background:#1a1610;border:1px solid #c99a3a}.bCtl button{min-height:40px;min-width:48px;border-radius:999px;background:none;color:#d0c4ab;font:700 14px S}.bCtl button.on{background:#3a3226;color:#f3d58a}.bCtl .skip{background:linear-gradient(#f3d58a,#c99a3a);color:#1a1814;padding:0 16px}
+.bCard{margin-top:12px;border-radius:14px;background:#f8f3e5;border:1px solid #d8ccae;padding:12px 14px;color:#1a1814;box-shadow:0 6px 16px #3c2d141a}
+.bCard h4{margin:0 0 8px;display:flex;align-items:center;gap:8px;font:700 17px F}.bCard h4::after{content:'';flex:1;border-top:1px solid #c99a3a}
+.bPrim{display:grid;gap:6px}.bPrim div{display:grid;grid-template-columns:96px 1fr 50px;gap:8px;align-items:center;font:600 13px S}
+.bPrim i{height:12px;border-radius:6px;background:#ece4cf;box-shadow:inset 0 1px 2px #0002;overflow:hidden}.bPrim u{display:block;height:100%;border-radius:6px}
+.bPrim b{text-align:right;font:700 14px F}
+.bChalk{border-radius:12px;padding:12px;background:#1f3a2c;background-image:radial-gradient(#ffffff0a 1px,transparent 1px);background-size:6px 6px;color:#e9f0e8;border:6px solid #6e4b2a;box-shadow:inset 0 0 18px #0006}
+.bChalk h4{margin:0 0 8px;font:700 16px F;color:#fff}
+.bChalk div{display:grid;grid-template-columns:60px 1fr auto;gap:8px;padding:5px 0;border-bottom:1px dashed #ffffff33;font:600 13px S;font-family:'Bradley Hand','Segoe Print','Comic Sans MS',cursive}
+.bChalk em{font-style:normal;font-weight:700}
+.bHouse{margin-top:12px;border-radius:14px;padding:12px;background:radial-gradient(120% 90% at 50% 0,#2f5c45,#183626);border:2px solid #c99a3a;color:#efe6cf;box-shadow:inset 0 1px #fff3,0 6px 16px #0003}
+.bHouse small{font:700 12px S;letter-spacing:.14em;text-transform:uppercase;color:#f3d58a}
+.bHouse .n{display:flex;justify-content:space-around;margin-top:6px}.bHouse .n span{text-align:center;font:600 12px S}.bHouse .n b{display:block;font:700 28px F}
+.bHouse .ribbon{margin:8px auto 0;width:max-content;padding:5px 16px;background:linear-gradient(90deg,#8a6420,#f3d58a,#8a6420);color:#1a1814;font:800 13px S;letter-spacing:.06em;clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
+.bMedal{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+.bMedal .m{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff3c8,#f3d58a 35%,#c99a3a 70%,#8a6420);box-shadow:inset 0 0 0 5px #fff6,inset 0 0 0 9px #b0832c,0 6px 16px #8a642066;font:800 48px F;color:#3a2a08}
+.bMedal h3{margin:0;font:700 21px F}.bMedal p{margin:2px 0 0;font:500 13px S;color:#5a5244}
+.bStars{color:#c99a3a;font-size:20px;letter-spacing:2px}
+.bCork{margin-top:12px;border-radius:14px;padding:12px;background:#b98a55;background-image:radial-gradient(#0000001f 1px,transparent 1.5px);background-size:7px 7px;box-shadow:inset 0 0 0 6px #7a5530}
+.bCork h4{margin:0 0 10px;font:700 18px F;color:#fff}
+.bCork .g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.bCork .g div{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:24px;background:radial-gradient(circle at 35% 30%,#fff3c8,#f3d58a 40%,#c99a3a 85%);box-shadow:inset 0 0 0 3px #b0832c,0 3px 6px #0006}
+.bCork .g div.lock{background:#cfc5ae;filter:grayscale(1);opacity:.75;font-size:16px}
+.bCork p{margin:8px 0 0;font:600 12px S;color:#fff4dd}
+.bActs{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.bActs button{min-height:50px;border-radius:13px;font:800 15px S}.bActs .go{background:linear-gradient(#f7df9b,#e6c060);color:#1a1814}.bActs .alt{background:#f8f3e5;border:1px solid #c9bb98;color:#1a1814}
+/* ===== C · Data Studio ===== */
+#C .phone{background:#f4f5f7;color:#1c2430}
+.cTop{display:flex;justify-content:space-between;align-items:center}
+.cPill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:#fff;box-shadow:0 1px 3px #0001;font:800 12px S;letter-spacing:.1em;text-transform:uppercase}.cPill i{width:8px;height:8px;border-radius:50%;background:#e13940;animation:blink 1.2s steps(2) infinite}
+.cTop .clk{font:800 18px S;color:#1c2430}
+.cHero{margin-top:10px;padding:14px;border-radius:18px;background:#fff;box-shadow:0 8px 24px #1c243014}
+.cHero small{font:700 12px S;letter-spacing:.12em;text-transform:uppercase;color:#7b8594}
+.cHero h2{margin:2px 0 4px;font:800 28px S}
+.cGauge{position:relative;height:150px;margin-top:4px}
+.cGauge svg{display:block;width:100%;height:150px}
+.cGauge .v{position:absolute;left:0;right:0;bottom:6px;text-align:center}.cGauge .v b{display:block;font:800 34px/1 S}.cGauge .v span{font:700 12px S;color:#7b8594;letter-spacing:.08em;text-transform:uppercase}
+.cSplit{display:flex;justify-content:space-between;margin-top:6px;font:800 14px S}.cSplit span{display:flex;align-items:center;gap:6px}.cSplit i{width:10px;height:10px;border-radius:3px}
+.cCtl{display:flex;gap:6px;justify-content:center;margin-top:10px}.cCtl button{min-height:40px;min-width:48px;border-radius:12px;background:#fff;box-shadow:0 1px 3px #0002;font:800 13px S;color:#1c2430}.cCtl button.on{background:#1c2430;color:#fff}.cCtl .skip{background:#2b6cf0;color:#fff;padding:0 16px}
+.cCard{margin-top:12px;padding:14px;border-radius:18px;background:#fff;box-shadow:0 8px 24px #1c243014}
+.cCard h4{margin:0 0 10px;font:800 15px S}
+.cDonut{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center}
+.cDonut ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}.cDonut li{display:grid;grid-template-columns:10px 1fr auto;gap:6px;align-items:center;font:600 13px S}.cDonut li i{width:10px;height:10px;border-radius:3px}.cDonut li b{font-weight:800}
+.cTime{position:relative;padding-left:18px}
+.cTime::before{content:'';position:absolute;left:5px;top:4px;bottom:4px;width:2px;background:#e3e6eb}
+.cTime div{position:relative;display:grid;grid-template-columns:1fr auto;gap:6px;padding:6px 0;font:600 13px S}
+.cTime div::before{content:'';position:absolute;left:-17px;top:10px;width:10px;height:10px;border-radius:50%;background:var(--p);box-shadow:0 0 0 3px #fff}
+.cTime time{grid-column:1/-1;font:700 12px S;color:#7b8594}.cTime b{font-weight:800;color:var(--p)}
+.cHouse .n{display:flex;justify-content:space-between;margin-top:6px}.cHouse .n span{font:700 12px S;color:#7b8594}.cHouse .n b{display:block;font:800 26px/1 S;color:#1c2430}
+.cHouse .prog{position:relative;display:flex;height:10px;border-radius:5px;overflow:hidden;background:#e3e6eb;margin-top:8px}.cHouse .prog::after{content:'';position:absolute;left:50.6%;top:0;bottom:0;width:2px;background:#1c2430}
+.cGrade{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center}
+.cRing{position:relative;width:96px;height:96px}.cRing svg{transform:rotate(-90deg)}.cRing b{position:absolute;inset:0;display:grid;place-items:center;font:800 40px S}
+.cGrade h3{margin:0;font:800 20px S}.cGrade p{margin:2px 0 0;font:600 13px S;color:#7b8594}
+.cPct{margin-top:12px}.cPct .track{position:relative;height:10px;border-radius:5px;background:linear-gradient(90deg,#f2b8b5,#f6e3a6 50%,#a8d8b0)}.cPct .me{position:absolute;top:-6px;left:78%;width:4px;height:22px;border-radius:2px;background:#1c2430}.cPct .me::after{content:'You';position:absolute;top:-18px;left:50%;transform:translateX(-50%);font:800 12px S}
+.cPct .ax{display:flex;justify-content:space-between;margin-top:4px;font:600 12px S;color:#7b8594}
+.cHex{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cHex div{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font:700 12px/1.15 S;color:#1c2430}
+.cHex i{width:54px;height:60px;display:grid;place-items:center;font-size:22px;font-style:normal;background:linear-gradient(135deg,#ffd76e,#f0a020);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.cHex div.lock i{background:#e3e6eb;filter:grayscale(1);opacity:.7;font-size:16px}.cHex div.lock{color:#9aa3af}
+.cActs{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.cActs button{min-height:50px;border-radius:14px;font:800 15px S}.cActs .go{background:#1c2430;color:#fff}.cActs .alt{background:#fff;color:#1c2430;box-shadow:0 1px 3px #0002}
+</style></head><body>
+<div class="pick"><h1>Election night graphics · three drafts</h1><div class="tabs">
+<button data-d="A" aria-pressed="true">A<small>Network Broadcast</small></button><button data-d="B" aria-pressed="false">B<small>Tally Room</small></button><button data-d="C" aria-pressed="false">C<small>Data Studio</small></button></div></div>
+
+<section class="draft on" id="A"><p class="blurb"><b>A · Network Broadcast.</b> Everything goes full TV news package to match the map: a LIVE header strip with the seat and clock, a sports-style score bug for the two-party count with swing tags, a counted progress rail, first preferences as labelled bars with party chips, a results wire for booths, and a slanted yellow tab heading each block. The rating becomes a hexagonal “verdict” plate.</p>
+<div class="phone">
+ <div class="aTop an"><span class="live">Live</span><span class="seat">Corio<small>Victoria · Labor held</small></span><span class="clock num">9:41 pm<small>Sat 29 April</small></span></div>
+ <div class="aProg an"><i></i></div><div class="aProgL"><span>43% counted</span><span>18 of 40 booths</span></div>
+ <div class="aScore an"><div class="row lead"><i style="background:#e13940"></i><b>Labor<small>Richard Marles</small></b><span class="sw" style="background:#e1394033;color:#ff9a9d">▲ 1.8</span><span class="pct num">52.31%</span></div>
+  <div class="row"><i style="background:#1c4f9c"></i><b>Coalition<small>Liberal candidate</small></b><span class="sw" style="background:#1c4f9c44;color:#9ab9ef">▼ 1.8</span><span class="pct num">47.69%</span></div>
+  <div class="bar"><span style="width:52.31%;background:#e13940"></span><span style="flex:1;background:#1c4f9c"></span></div></div>
+ <div class="aCtl an"><button class="on">1×</button><button>2×</button><button>4×</button><button class="skip">SKIP ›</button></div>
+ <div class="mapbox an" style="margin-top:12px;background:#7fb3d5;color:#101820">Map (unchanged)</div>
+ <div class="aSec an"><span class="aTag">House of Representatives</span>
+  <div class="aHouse"><svg viewBox="0 0 367 257"><g fill="#2a3442">@@CHAMBER@@</g></svg><div><div class="n"><span style="color:#ff9a9d"><b>79</b>Labor</span><span style="color:#fff"><b>11</b>Others</span><span style="color:#9ab9ef"><b>60</b>Coalition</span></div><div class="gov">Labor forms government</div></div></div></div>
+ <div class="aSec an"><span class="aTag">First preferences</span>
+  <div class="aPrim"><div class="p"><em style="background:#1c4f9c">LIB</em><div class="t"><span style="width:86%;background:#1c4f9c">Coalition</span></div><b class="num">34.1%</b></div><div class="p"><em style="background:#e13940">ALP</em><div class="t"><span style="width:84%;background:#e13940">Labor</span></div><b class="num">33.7%</b></div><div class="p"><em style="background:#10c25b">GRN</em><div class="t"><span style="width:40%;background:#10a050">Greens</span></div><b class="num">15.9%</b></div><div class="p"><em style="background:#f36c21">ON</em><div class="t"><span style="width:25%;background:#f36c21">One Nation</span></div><b class="num">9.9%</b></div></div></div>
+ <div class="aSec an"><span class="aTag">Results wire</span>
+  <div class="aWire"><div style="--p:#e13940;--p2:#ff9a9d"><time>9:41</time><b>Norlane Booth</b><em>ALP 64.1%</em></div><div style="--p:#1c4f9c;--p2:#9ab9ef"><time>9:38</time><b>Highton Booth</b><em>LIB 55.3%</em></div><div style="--p:#e13940;--p2:#ff9a9d"><time>9:35</time><b>Geelong Pre-Poll</b><em>ALP 54.8%</em></div></div></div>
+ <div class="aVerdict an"><div class="g">A</div><h3>Strong campaign</h3><p>1.7 points better than an average Corio campaign. Better than 78% of runs.</p><div class="aStats"><div><b>+2.5</b><span>Moved</span></div><div><b>24/40</b><span>Booths</span></div><div><b>Top 22%</b><span>Rank</span></div></div></div>
+ <div class="aSec an"><span class="aTag">Achievements · 3 new</span><div class="aAch"><div class="got"><i>🏛️</i><span><b>Held the Line</b>Retain your seat</span></div><div class="got"><i>↩️</i><span><b>Comeback</b>Trail, then win</span></div><div class="got"><i>🏘️</i><span><b>Clean Sweep</b>Every booth in an area</span></div><div><i>🌊</i><span><b>Landslide</b>Win 60% or more</span></div></div></div>
+ <div class="aActs an"><button class="go">New Campaign</button><button class="alt">Share Result</button></div>
+</div></section>
+
+<section class="draft" id="B"><p class="blurb"><b>B · Tally Room.</b> Back to the game’s own brass-and-parchment look, done properly. The count is shown on flip-number boards like the old national tally room, with a brass balance beam for the two-party lean. First preferences sit on a parchment card, booths are chalked up on a green tally board, and the House is drawn on the chamber’s green leather with a gold ribbon. The rating stays a gold medal and achievements are medals pinned to cork.</p>
+<div class="phone">
+ <div class="bHead an"><div class="r"><div><small>● Live · Election night</small><h2>Corio</h2></div><div class="clk num">9:41 pm<span>43% counted</span></div></div></div>
+ <div class="bBoard an"><div class="bSlat lead"><small style="color:#ff9a9d">Labor · Marles</small><div class="digits"><span>5</span><span>2</span><span class="dot">.</span><span>3</span><span>1</span></div></div><div class="bSlat"><small style="color:#9ab9ef">Coalition</small><div class="digits"><span>4</span><span>7</span><span class="dot">.</span><span>6</span><span>9</span></div></div></div>
+ <div class="bBeam an"><div class="bar"></div><div class="piv"></div><div class="needle" style="left:47.7%"></div><small class="l">Labor</small><small class="rr">Coalition</small></div>
+ <div class="bCtl an"><button class="on">1×</button><button>2×</button><button>4×</button><button class="skip">Skip ›</button></div>
+ <div class="mapbox an" style="margin-top:12px;background:#7fb3d5;color:#101820">Map (unchanged)</div>
+ <div class="bHouse an"><small>House of Representatives</small><svg viewBox="0 0 367 257" style="display:block;width:70%;margin:6px auto 0"><g fill="#ffffff22">@@CHAMBER@@</g></svg><div class="n"><span style="color:#ffb2b4"><b>79</b>Labor</span><span><b>11</b>Others</span><span style="color:#b9cdf0"><b>60</b>Coalition</span></div><div class="ribbon">Labor forms government</div></div>
+ <div class="bCard an"><h4>First preferences</h4><div class="bPrim"><div><span>Coalition</span><i><u style="width:86%;background:#1c4f9c"></u></i><b>34.1%</b></div><div><span>Labor</span><i><u style="width:84%;background:#e13940"></u></i><b>33.7%</b></div><div><span>Greens</span><i><u style="width:40%;background:#10a050"></u></i><b>15.9%</b></div><div><span>One Nation</span><i><u style="width:25%;background:#f36c21"></u></i><b>9.9%</b></div></div></div>
+ <div class="bChalk an" style="margin-top:12px"><h4>Booths reporting</h4><div><span>9:41</span><span>Norlane Booth</span><em style="color:#ffb2b4">Labor 64.1</em></div><div><span>9:38</span><span>Highton Booth</span><em style="color:#b9cdf0">Coalition 55.3</em></div><div><span>9:35</span><span>Geelong Pre-Poll</span><em style="color:#ffb2b4">Labor 54.8</em></div></div>
+ <div class="bCard an"><div class="bMedal"><div class="m">A</div><div><h3>Strong campaign</h3><div class="bStars">★★★★☆</div><p>1.7 points better than an average Corio campaign.</p></div></div></div>
+ <div class="bCork an"><h4>Achievements</h4><div class="g"><div>🏛️</div><div>↩️</div><div>🏘️</div><div class="lock">🔒</div></div><p>3 earned tonight · tap a medal to read it</p></div>
+ <div class="bActs an"><button class="go">New Campaign</button><button class="alt">Share Result</button></div>
+</div></section>
+
+<section class="draft" id="C"><p class="blurb"><b>C · Data Studio.</b> A clean modern infographic look: white cards on light grey, big confident numbers. The two-party count is a swingometer gauge, first preferences a donut with a legend, booths a timeline with coloured dots, and the House a simple progress bar to 76. The rating is a ring score, the ranking a percentile track with your marker, and achievements are hexagon badges.</p>
+<div class="phone">
+ <div class="cTop an"><span class="cPill"><i></i>Live · 43% counted</span><span class="clk num">9:41 pm</span></div>
+ <div class="cHero an"><small>Two-party preferred</small><h2>Corio</h2>
+  <div class="cGauge"><svg viewBox="0 0 300 150"><path d="M20 140A130 130 0 0 1 280 140" fill="none" stroke="#e3e6eb" stroke-width="22" stroke-linecap="round"/><path d="M20 140A130 130 0 0 1 156 10" fill="none" stroke="#e13940" stroke-width="22" stroke-linecap="round"/><line x1="150" y1="140" x2="160" y2="30" stroke="#1c2430" stroke-width="4" stroke-linecap="round"/><circle cx="150" cy="140" r="8" fill="#1c2430"/></svg><div class="v"><b class="num">52.31%</b><span>Labor ahead</span></div></div>
+  <div class="cSplit"><span><i style="background:#e13940"></i>Labor 52.31%</span><span>47.69% Coalition<i style="background:#1c4f9c"></i></span></div></div>
+ <div class="cCtl an"><button class="on">1×</button><button>2×</button><button>4×</button><button class="skip">Skip ›</button></div>
+ <div class="mapbox an" style="margin-top:12px;background:#7fb3d5;color:#101820">Map (unchanged)</div>
+ <div class="cCard cHouse an"><h4>House of Representatives</h4><svg viewBox="0 0 367 257" style="display:block;width:76%;margin:0 auto"><g fill="#e3e6eb">@@CHAMBER@@</g></svg><div class="n"><span><b style="color:#e13940">79</b>Labor</span><span style="text-align:center"><b>11</b>Others</span><span style="text-align:right"><b style="color:#1c4f9c">60</b>Coalition</span></div><div class="prog"><i style="width:52.7%;background:#e13940"></i><i style="width:7.3%;background:#9aa3af"></i><i style="flex:1;background:#1c4f9c"></i></div></div>
+ <div class="cCard an"><h4>First preferences</h4><div class="cDonut"><svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.9" fill="none" stroke="#1c4f9c" stroke-width="7" stroke-dasharray="34.1 65.9" stroke-dashoffset="25"/><circle cx="21" cy="21" r="15.9" fill="none" stroke="#e13940" stroke-width="7" stroke-dasharray="33.7 66.3" stroke-dashoffset="-9.1"/><circle cx="21" cy="21" r="15.9" fill="none" stroke="#10a050" stroke-width="7" stroke-dasharray="15.9 84.1" stroke-dashoffset="-42.8"/><circle cx="21" cy="21" r="15.9" fill="none" stroke="#f36c21" stroke-width="7" stroke-dasharray="9.9 90.1" stroke-dashoffset="-58.7"/><circle cx="21" cy="21" r="15.9" fill="none" stroke="#9aa3af" stroke-width="7" stroke-dasharray="6.4 93.6" stroke-dashoffset="-68.6"/></svg><ul><li><i style="background:#1c4f9c"></i>Coalition<b>34.1%</b></li><li><i style="background:#e13940"></i>Labor<b>33.7%</b></li><li><i style="background:#10a050"></i>Greens<b>15.9%</b></li><li><i style="background:#f36c21"></i>One Nation<b>9.9%</b></li><li><i style="background:#9aa3af"></i>Others<b>6.4%</b></li></ul></div></div>
+ <div class="cCard an"><h4>Booths reporting</h4><div class="cTime"><div style="--p:#e13940"><time>9:41 pm</time><span>Norlane Booth</span><b>Labor 64.1%</b></div><div style="--p:#1c4f9c"><time>9:38 pm</time><span>Highton Booth</span><b>Coalition 55.3%</b></div><div style="--p:#e13940"><time>9:35 pm</time><span>Geelong Pre-Poll</span><b>Labor 54.8%</b></div></div></div>
+ <div class="cCard an"><div class="cGrade"><div class="cRing"><svg width="96" height="96"><circle cx="48" cy="48" r="40" fill="none" stroke="#e3e6eb" stroke-width="10"/><circle cx="48" cy="48" r="40" fill="none" stroke="#2b6cf0" stroke-width="10" stroke-linecap="round" stroke-dasharray="201 251"/></svg><b>A</b></div><div><h3>Strong campaign</h3><p>1.7 points better than an average Corio campaign.</p></div></div>
+  <div class="cPct"><div class="track"><span class="me"></span></div><div class="ax"><span>Lost</span><span>Better than 78% of runs</span><span>Landslide</span></div></div></div>
+ <div class="cCard an"><h4>Achievements · 3 new</h4><div class="cHex"><div><i>🏛️</i>Held the Line</div><div><i>↩️</i>Comeback</div><div><i>🏘️</i>Clean Sweep</div><div class="lock"><i>🔒</i>Landslide</div></div></div>
+ <div class="cActs an"><button class="go">New Campaign</button><button class="alt">Share Result</button></div>
+</div></section>
+<script>
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('.draft').forEach(s=>s.classList.toggle('on',s.id===b.dataset.d));scrollTo(0,0)});
+// colour the chamber seats: Labor fills from the government bench, Coalition from the far end, others between
+document.querySelectorAll('svg g').forEach(g=>{const r=[...g.querySelectorAll('rect')];if(r.length<100)return;const seats=r.slice(3),n=seats.length;
+ seats.forEach((e,i)=>{e.style.fill=i<77?'#e13940':i>=n-59?'#1c4f9c':i<88?'#9aa3af':''});r[0].style.fill='#e13940';r[1].style.fill='#e13940';r[2].style.fill='#1c4f9c'})
+</script></body></html>
