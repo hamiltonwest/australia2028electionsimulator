@@ -1,0 +1,97 @@
+# Starting map and campaign strength · B2
+
+[Local runs](balance-b2-local.csv) · [National runs](balance-b2-national.csv) · [C2b](BALANCE-C2B.md) · [B1](BALANCE-B1.md) · [Roadmap](ROADMAP.md)
+
+Revision `178bcc2`, run on 21 Dec 2026. This covers the 21-day beta with its rival bus, M3 areas, M4 standing and the everyday decisions.
+
+- **Local runs:** seeds 0–99 in all five seats, with the home member and Anthony Albanese.
+- **National runs:** seeds 0–99 for both parties, all three scripts and all three scenarios.
+
+Scripts are not people. The point is to compare like with like on the same seeds, not to predict human win rates.
+
+## Answer
+
+**The Coalition gap comes from the starting map, not from the campaign rules.** Both parties' campaigns move the result by about the same small amount. The bigger problem is that **campaigns barely move anything**, locally or nationally, so the opening map decides almost every result.
+
+## National
+
+Each figure is the mean of 300 runs (three scripts × 100 seeds). Results barely differ between scripts.
+
+| Scenario | Player | Opens on | Finishes on | Change | Majorities / 300 | Hung / 300 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| On a knife edge | Labor | 75 | 75.9 | +0.9 | 177 | 123 |
+| On a knife edge | Coalition | 64 | 64.5 | +0.5 | 0 | 186 |
+| Labor recovery | Labor | 81 | 81.2 | +0.2 | 291 | 9 |
+| Labor recovery | Coalition | 59 | 60.5 | +1.5 | 0 | 20 |
+| Coalition surge | Labor | 62 | 64.1 | +2.1 | 0 | 149 |
+| Coalition surge | Coalition | 77 | 77.6 | +0.6 | 205 | 95 |
+
+- **The 21-day game matches C2b.** For example, a knife-edge Labor game averages 75.9 seats now and 75.95 in C2b, and a Coalition game 64.5 against 64.6.
+- **The campaign is worth about one seat.** The trailing side gains slightly more, up to about 2. A party that opens short of 76 never reaches it.
+- **"On a knife edge" is not a knife edge for the Coalition.** Labor opens one seat short of a majority and the Coalition twelve short. The Coalition has enough targets: 18 Labor seats within 3 points and 30 within 5. The campaign is simply too weak to win them.
+- **The two swing scenarios are not mirror images.** Labor recovery opens Labor at 81 seats, five over a majority, and Labor governs 97% of the time. Coalition surge opens the Coalition at 77, one over, and it governs about 68% of the time.
+
+### Seats in play at the opening
+
+Read each cell as "held / target", meaning the party's own close seats and the close seats it could take.
+
+| Scenario | Labor ≤1 pt | Labor ≤3 | Labor ≤5 | Coalition ≤1 | Coalition ≤3 | Coalition ≤5 | Labor v Coalition contests ≤5 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| On a knife edge | 7 / 5 | 18 / 10 | 30 / 16 | 5 / 5 | 13 / 18 | 23 / 30 | 41 |
+| Labor recovery | 6 / 2 | 16 / 9 | 27 / 12 | 2 / 5 | 14 / 15 | 20 / 25 | 34 |
+| Coalition surge | 4 / 6 | 14 / 16 | 23 / 21 | 6 / 7 | 16 / 17 | 26 / 28 | 43 |
+
+## Local
+
+**Change v. control** is the mean change in Labor's share against a control on the same seed where nobody campaigns, ± standard error. It is measured in the knife-edge scenario. In the other columns, the first figure is the mean share and the second is the number of wins out of 100.
+
+| Seat | Script | Knife edge share, wins | Labor recovery | Coalition surge | Change v. control | PP earned / spent / left |
+| --- | --- | --- | --- | --- | ---: | --- |
+| Dickson | No campaign (control) | 50.01, 50 | 50.89, 84 | 47.49, 0 | — | — |
+| Dickson | Random | 48.48, 10 | 49.36, 33 | 45.95, 0 | −1.54 ± 0.08 | 100 / 0 / 100 |
+| Dickson | Careful, no decisions | 50.21, 59 | 51.09, 85 | 47.68, 0 | +0.20 ± 0.08 | 100 / 0 / 100 |
+| Dickson | Careful + decisions | 50.86, 86 | 51.74, 93 | 48.34, 4 | +0.85 ± 0.07 | 240 / 224 / 17 |
+| Rankin | Careful + decisions | 61.88, 100 | 62.86, 100 | 59.39, 100 | +1.03 ± 0.07 | 240 / 225 / 15 |
+| Corio | Careful + decisions | 59.43, 100 | 60.41, 100 | 56.96, 100 | +1.35 ± 0.08 | 240 / 224 / 16 |
+| Sydney | Careful + decisions | 70.91, 100 | 71.59, 100 | 68.47, 100 | +0.75 ± 0.07 | 240 / 225 / 15 |
+| Grayndler | Careful + decisions | 68.51, 100 | 68.73, 100 | 67.98, 100 | +0.22 ± 0.01 | 240 / 224 / 16 |
+
+Every script in every seat is in the CSV.
+
+- **Good play barely pays, bad play is punished.** Over 21 days a careful script gains only +0.1 to +0.7 points on doing nothing, while a random one loses 1.3 to 1.5 (0.3 in Grayndler). The rival's bus almost cancels a good campaign. This is the "local drop" that W2 flagged.
+- **Decisions are worth more than card play.** Spending PP adds about 0.6 points and lifts Dickson from 59 to 86 wins out of 100. A player who never spends hits the 100 PP cap by about day 7 and wastes the rest of their income.
+- **Four of the five seats are never in doubt.** Grayndler, Rankin, Sydney and Corio were won in every run, even under Coalition surge with random play. The lowest single result was Corio at 52.0%. Dickson is the only real contest, and under Coalition surge it is almost unwinnable (0–4 wins out of 100).
+- **Areas and standing behave sensibly.** Runs visit about five areas each and finish with 5–8 standing points. Recovery works, with about one low turn per run.
+
+### Decisions taken by the spending script
+
+Mean uses per campaign, across all five seats.
+
+| Decision | Uses | Note |
+| --- | ---: | --- |
+| Doorknock blitz | 4.7 | Best value |
+| Press release | 3.9 | |
+| Crisis comms on standby | 2.4 | |
+| Thank-you barbecue | 1.2 | |
+| Shadow the rival | 0.4 | |
+| Phone bank | 0.3 | |
+| Extra volunteers, Postal vote drive, Call local radio, Branch mediation | 0 | Never worth it to the script, or never available |
+
+The script values decisions only by their effect on today's vote, plus a small value for Unity and Support. The zero rows still need a human check. Even so, +1 stamina for 20 PP is plainly overpriced next to +8 reach for the same price.
+
+## Recommended adjustments, one at a time
+
+1. **Make campaigning count (local).** Raise the player's reach-to-vote conversion, or lower the rival's bus pressure, until a careful script gains about 2 points on the control and a random one loses no more than about 1. In Dickson on a knife edge that would mean about 75–85 wins for careful play without decisions.
+2. **Make campaigning count (national).** Aim for a careful campaign moving 3–5 seats, so a trailing party can close a 5-seat gap but not a 12-seat one.
+3. **Even out the openings.** Make "On a knife edge" genuinely even, with both parties about equally short of 76. Mirror Labor recovery and Coalition surge so each leader opens on the same lead. Keep the current openings as the B1 control.
+4. **Reprice decisions.** Cut Extra volunteers to about 10 PP, check that Postal vote drive and Call local radio are offered often enough to be used, and either raise the 100 PP cap or show a warning before income is lost.
+5. **Harder seats.** Four of the five playable seats cannot be lost. P2, which brings in every seat, should open close seats first. Alternatively, add a "Tough local" option that starts the home seat closer.
+
+Not tested here: the early voting slide (ordinary stops losing value from day 10 while polling stops keep it). The scripts do not choose polling stops on purpose, so that needs its own run.
+
+```sh
+node --experimental-strip-types b2-local.mjs 100 balance-b2-local.csv
+for policy in early adaptive organise; do
+  node --experimental-strip-types --import ./beta-env.mjs national-balance.mjs 100 "$policy" "$policy-b2.csv"
+done
+```

@@ -26,9 +26,7 @@
 
 **Full map screen in beta** — The map fills the screen on phones and desktop with your [cards fanned over it](DESIGN-BRIEF.md#2f-the-campaign-screen--full-map-hand-and-news). Every card has the same layout, stamina is brass hexagons, and tapping a pin plays its card. A moving news ticker replaces the Today line.
 
-**Next · B2, then N1** — The rival's bus, M3 areas and M4 standing are in. M5 (national) waits. Done: the electorate office as headquarters, and support that lasts. Order: M2, M3, M4, B2, N1.
-
-**Balance step after that · B2** — Test the opening map and matched routes against [B1](BALANCE-B1.md) and C2b. Include the harder local seats found in C2b.
+**B2 measured · adjustments next** — [B2](BALANCE-B2.md) found that the Coalition gap comes from the starting map, not the rules. The bigger issue is that campaigns barely move results: about one seat nationally, and under a point locally for careful play. Four of the five local seats can't be lost. Next: one balance adjustment at a time (campaign strength, even openings, decision prices), then N1.
 
 **New cards · N1–N4 (planned)** — Grow to [150 cards, 50 in each type](CARD-CATALOGUE.md), with no two sharing an effect. N1 starts straight after B2.
 
@@ -51,7 +49,7 @@ This page sets the delivery order and tracks progress. The [interface brief](UI-
 | New cards | N1–N4 | Every card does something different, and campaigns draw different sets | Catalogue drafted, N1 follows B2 |
 | Top bar | T1–T3 | See who you are, whether you are winning and what needs attention in one bar | T1–T3 in beta |
 | Between-turn events | V1–V3 | See what each answer does before choosing it | In beta for local campaigns |
-| Balance | B1–B5 | Separate scenario difficulty from card, leader and event balance | B1 and C2b check complete, B2 follows M4 |
+| Balance | B1–B5 | Separate scenario difficulty from card, leader and event balance | B1, C2b and B2 measured. B2 adjustments next |
 | E | E5, D4 follow-up, UI-5, 4.2–4.3 | Face a national question each turn and a debate on turn four | Next |
 | F | 4.4–6.0 | Resolve the election, pursue leadership and build a collection | Planned |
 | G | 6.1–7.0 | Expand playable campaigns and prepare for release | Proposed |
@@ -218,7 +216,7 @@ Fixed along the way: End turn ignoring quick taps at Instant speed, map moves lo
 | Order | Deliverable | Review question |
 | --- | --- | --- |
 | B1 · Complete | Reproduce the [90-run snapshot](phase-d-balance.csv), then run 100 seeds per party, policy and scenario. Save per-seed opening and final seats, majority gaps, hung results and home-seat outcomes. | How much did each campaign move the opening map? |
-| B2 · Before changing polls | Compare no visits, matched targeting and selective holds. Measure seats within 1, 3 and 5 points. Trial a separate competitive baseline if needed. | Is the Coalition gap explained by the opening map, opportunities or campaign rules? |
+| B2 · Measured 21 Dec | Compare no visits, matched targeting and selective holds. Measure seats within 1, 3 and 5 points. Trial a separate competitive baseline if needed. | Answered in [BALANCE-B2](BALANCE-B2.md): the opening map. Campaigns move about one seat. Five adjustments are proposed there, to be tested one at a time. |
 | B3 · Economy | Split high turns into legal, offered, taken and skipped decisions. Test low Unity and recovery in both roles. | Can players find useful actions and recover from a bad hand? Investigate four low turns despite recovery. |
 | B4 · Cards and traits | Test all four local seats with beta effects enabled. Compare each trait on and off across multiple strategies. | Do different plans win? Review cards picked on over 80% of affordable offers and tracks that rarely change a choice. |
 | B5 · Phase E | Replay matched seeds with events off, questions only and debate enabled. Confirm changes on fresh seeds and in desktop and mobile playtests. | Can players explain the outcome? Are national effects counted once and local choices still meaningful? |

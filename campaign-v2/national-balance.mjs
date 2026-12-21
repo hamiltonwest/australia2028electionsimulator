@@ -10,6 +10,7 @@ import {depleted,handSlots} from './attributes.ts'
 import {itinerary,routeHand,nationalHand} from './tour.ts'
 import {assignCrew} from './localDecisions.ts'
 import {blitzTargets,nationalChoices} from './nationalDecisions.ts'
+import {DAYS} from './days.ts'
 const require=createRequire(import.meta.url)
 global.window={}
 require('../assets/js/sim-data.js')
@@ -30,7 +31,7 @@ for(const scenario of Object.keys(scenarios))for(const party of ['ALP','COA']){
   const diaryTurns=[0,0,0],crewTurns=[0,0,0],pairs=new Set()
   let swaps=0,lowRun=0,longestLow=0
   let eligibleCover=0,eligibleHearing=0,highAtStart=high
-  for(let turn=1;turn<=20;turn++){
+  for(let turn=1;turn<=DAYS;turn++){
    const {pp,tracks,desk,tour,result}=state
    if(tracks.unity<=30)low++
    const [diarySlots,crewSlots]=handSlots(tracks)
@@ -67,8 +68,8 @@ for(const scenario of Object.keys(scenarios))for(const party of ['ALP','COA']){
     const t=terms(party,desk,turn,{seat,action},trip)
     const target=blitzTargets(result,seat).sort((a,b)=>a.margin-b.margin)[0]?.name
     const digital=!useCover&&!recovery&&nationalChoices(pp,tracks,turn,funds(desk)-t.cost,!!target).some(o=>o.id==='digital'&&!o.reason)
-    const score=(policy==='organise'&&turn<20&&['blitz','rally'].some(id=>cards.some(c=>c.id===id))?-15:0)+(t.gain-(t.gain+t.loss)*t.risk/100)*(digital?1.35:1)+4*(trip.pitch+t.cost)*(1-t.risk/100)
-      -Math.min(12,result.rows.find(r=>r.name===seat).margin)*2+(turn===20?0:2*(trip.next-10))
+    const score=(policy==='organise'&&turn<DAYS&&['blitz','rally'].some(id=>cards.some(c=>c.id===id))?-15:0)+(t.gain-(t.gain+t.loss)*t.risk/100)*(digital?1.35:1)+4*(trip.pitch+t.cost)*(1-t.risk/100)
+      -Math.min(12,result.rows.find(r=>r.name===seat).margin)*2+(turn===DAYS?0:2*(trip.next-10))
     return [{cards,score,seat,action,decision:useCover?'cover':digital?'digital':recovery,target:digital?target:undefined}]
    })
    if(!plays.length)throw Error('Insufficient options')
@@ -84,7 +85,7 @@ for(const scenario of Object.keys(scenarios))for(const party of ['ALP','COA']){
   }
   if(file!==undefined){
    const {polls,result}=state
-   const counts=[0,1,5,10,15,20].map(i=>polls[i].tally[party])
+   const counts=[0,1,5,10,15,DAYS].map(i=>polls[i].tally[party])
    const used=id=>save.orders.filter(o=>o.play.decision===id).length
    writeSync(file,[revision,policy,scenario,party,seed,...counts,result.majority-counts[0],result.majority-counts[5],
     result.local.winner,result.government??'hung',Number(!result.government),high-highAtStart,eligibleCover,eligibleHearing,used('cover'),used('hearing'),...diaryTurns,...crewTurns,swaps,longestLow,pairs.size].join(',')+'\n')
