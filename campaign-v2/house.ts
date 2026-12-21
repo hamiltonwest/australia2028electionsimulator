@@ -36,7 +36,8 @@ function seatLaborTpp(p:number[],c:Count,k:number,data:Prepared):number{
 }
 
 // `homeHtv`: how-to-vote cards changed by preference deals, for the home seat only (H3). The engine reads them from data.htv, as in the sandbox.
-export function house(data:Prepared,count:Counter,home:string,localPoints:number,swing=neutral(),scenario:Scenario='tight',homeHtv?:Record<number,unknown>){
+// `homeMix`: primary points added in the home seat to [Labor, Coalition, Greens, One Nation, independent], as the sandbox's demographic step does (H2).
+export function house(data:Prepared,count:Counter,home:string,localPoints:number,swing=neutral(),scenario:Scenario='tight',homeHtv?:Record<number,unknown>,homeMix?:number[]){
  const homeData=homeHtv?{...data,htv:homeHtv}:data
  const tally:Record<string,number>={}
  const names:Record<string,string>={}
@@ -55,6 +56,14 @@ export function house(data:Prepared,count:Counter,home:string,localPoints:number
   if(coalition>0){
    p[1]*=1-delta/coalition
    p[2]*=1-delta/coalition
+  }
+  if(homeMix&&s.n===home){
+   p[0]=Math.max(0,p[0]+homeMix[0])
+   const coa=p[1]+p[2];if(coa>0){p[1]=Math.max(0,p[1]+homeMix[1]*p[1]/coa);p[2]=Math.max(0,p[2]+homeMix[1]*p[2]/coa)}
+   if(p[3]>0)p[3]=Math.max(0,p[3]+homeMix[2])
+   if(p[4]>0)p[4]=Math.max(0,p[4]+homeMix[3])
+   const ic=data.colG[s.lc]===4?s.lc:8;if(p[ic]>0)p[ic]=Math.max(0,p[ic]+homeMix[4])
+   const t=p.reduce((a,b)=>a+b,0);for(let j=0;j<p.length;j++)p[j]*=100/t
   }
   const trace:Round[]=[]
   const c=count(p,s.lead,s.k,s.n===home?homeData:data,flow,false,s.lc,s.n===home?trace:undefined)

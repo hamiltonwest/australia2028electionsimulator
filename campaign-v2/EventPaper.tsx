@@ -9,6 +9,7 @@ import {animationPace} from './motion'
 import {playCue,soundPref} from './sound'
 import {fullDate} from './verdict'
 import './paper.css'
+import {eventGroups,groups,groupIndex,type GroupId,type Shift} from './groups'
 
 type Event=Pick<ComponentProps<typeof Dispatch>['card'],'id'|'title'|'question'|'photo'|'odds'|'reward'|'options'>
 type Effect={when:string,amount:string,good:boolean,of:Modifier}
@@ -41,6 +42,13 @@ export const eventEffects=({odds,reward}:Pick<Event,'odds'|'reward'>):Effect[][]
  [{when:'If you keep it',amount:points(stakes.kept),good:true,of:'votes'},{when:'If you break it',amount:points(stakes.broken),good:false,of:'votes'}],
  [{when:odds+'% goes well',amount:points(stakes.win),good:true,of:'votes'},{when:100-odds+'% goes badly',amount:points(stakes.lose),good:false,of:'votes'}],
  [{when:reward?'You gain':'Power is full',amount:'+'+reward+' Power',good:true,of:'power'},{when:'You lose',amount:points(stakes.quiet),good:false,of:'votes'}]]
+// H2: who each answer pleases or annoys. A gamble's groups depend on how it goes.
+const groupLine=(shift:Shift)=>Object.entries(shift).filter(([,v])=>v).map(([id,v])=>groups[groupIndex[id as GroupId]].name+' '+(v!>0?'▲':'▼')+Math.abs(v!)).join(' · ')
+export function answerGroups(id:string,k:number){
+ const e=eventGroups[id];if(!e)return ''
+ if(k===1){const w=groupLine(e[1]),l=groupLine(e[2]);return [w&&'If it goes well: '+w,l&&'If not: '+l].filter(Boolean).join('. ')}
+ return groupLine(e[k===0?0:3])
+}
 const terms=['Hold a Community forum or Listening session next turn.','Settled tonight.','No risk.']
 
 const Line=({d}:{d:string})=><svg className="inkIcon" viewBox="0 0 24 24" aria-hidden="true"><path d={d}/></svg>
@@ -72,7 +80,7 @@ function useDelivery(dialog:RefObject<HTMLDialogElement|null>,still:boolean,late
  },[])
 }
 
-export function EventQuestion({seat='Dickson',card,date,respond}:{seat?:string,card:Event,date:string,respond:(n:number)=>void}){
+export function EventQuestion({seat='Dickson',card,date,respond,groupsOn=false}:{seat?:string,card:Event,date:string,respond:(n:number)=>void,groupsOn?:boolean}){
  const ref=useRef<HTMLDialogElement>(null),chosen=useRef(false)
  const effects=eventEffects(card),copy=stories[card.id]
  useDelivery(ref,false,false)
@@ -91,7 +99,7 @@ export function EventQuestion({seat='Dickson',card,date,respond}:{seat?:string,c
    <div className="paperLead"><Photo photo={card.photo}/><div className="paperSplash"><h2 id="event-title">{card.title}</h2><p className="paperDeck">{card.question}</p><p className="paperIntro">{copy[0]}</p></div></div>
    <div className="paperStories">{card.options.map((o,k)=><article className="paperStory" key={o.label} data-kind={k} aria-labelledby={'answer-'+k}>
     <Kind k={k}/><h3 id={'answer-'+k}>{o.label}</h3><p className="paperCopy">{copy[k+1]} <b>{terms[k]}</b></p>
-    <Box effects={effects[k]}/><button type="button" className="paperChoose" onClick={()=>answer(k)}><Line d={kinds[k].icon}/>{kinds[k].verb}</button></article>)}</div></div>
+    <Box effects={effects[k]}/>{groupsOn&&answerGroups(card.id,k)&&<p className="paperGroups"><b>Voters</b> {answerGroups(card.id,k)}</p>}<button type="button" className="paperChoose" onClick={()=>answer(k)}><Line d={kinds[k].icon}/>{kinds[k].verb}</button></article>)}</div></div>
  </dialog>
 }
 

@@ -24,6 +24,7 @@ import {nationalTrail} from './national'
 import {campaign as stakeDay,momentumOf,STAKES,type Lean} from './stakes'
 import {DEAL_DAY,deals,followFrom,overrides,rivalNews,rivalReply,type Htv,type Overrides,type RivalDeal} from './preferences'
 import {HtvEvent} from './HtvEvent'
+import {cardGroups,dealGroups,groups,groupIndex,leanCards,presence,stepOf,describe as groupText} from './groups'
 import {HouseBoard,HouseDetails} from './HouseBoard'
 import {useHandMotion} from './motion'
 import {Fragment,useCallback,useMemo,useRef,type CSSProperties} from 'react'
@@ -130,8 +131,21 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  // B2 stakes (beta local campaigns): the seat's share with no campaign, for every local primary point from −30 to +30.
  const lean=useMemo(()=>trial&&save.leader&&save.experiment?leanOf():undefined,[save.seed,save.leader,save.experiment,scenario,seat])
  const later=useMemo(()=>lean&&homeHtv?leanOf(homeHtv):undefined,[lean,homeHtv])
- const {g,due,pp,previous,current:dealt,stamina,promise,journal,pending,history,stake,today:dawn,htvDue}=useMemo(()=>play(save,locations(seat),lean,later),[save,seat,lean,later])
+ // H2: what one step of standing with each voter group is worth here, in share points (counted once per seat).
+ const worth=useMemo(()=>{
+  if(!lean||!htvDefaults)return undefined
+  const s=d.seats.find(x=>x.n===seat) as {fz?:number[]}|undefined,dfac=(window.SIM.DATA as unknown as {dfac:{k:string,load:number[]}[]}).dfac
+  if(!s?.fz)return undefined
+  const sw=nationalTrail(save.seed,DAYS,d,window.ENGINE.count,scenario).swing
+  return groups.map(x=>{const st=stepOf(x,s.fz!,dfac),l=house(d,window.ENGINE.count,seat,0,sw,scenario,leanCards(st.lean,htvDefaults),st.mix).local
+   return Math.round(((l.winner==='ALP'?50+l.margin:50-l.margin)-lean.c)*100)/100})
+ },[lean,htvDefaults,seat,scenario,save.seed])
+ const presences=useMemo(()=>{const s=d.seats.find(x=>x.n===seat) as {fz?:number[]}|undefined,dfac=(window.SIM.DATA as unknown as {dfac:{k:string,load:number[]}[]}).dfac
+  return groups.map(x=>{const k=dfac.findIndex(f=>f.k===x.fac);return presence(k<0?0:s?.fz?.[k]??0)})},[seat])
+ const {g,due,pp,previous,current:dealt,stamina,promise,journal,pending,history,stake,today:dawn,htvDue}=useMemo(()=>play(save,locations(seat),lean,later,worth),[save,seat,lean,later,worth])
  const cardsOn=(turn:number)=>turn>DEAL_DAY?homeHtv:undefined
+ // H2: the voter groups a plan's Diary and Crew cards would court on a good day (once per group every three days).
+ const courts=(plan:readonly {id:string}[])=>worth?[...new Set([plan[1],plan[2]].map(c=>cardGroups[c.id]).filter(id=>id&&i-g.groupLast[groupIndex[id]]>=3))].map(id=>groups[groupIndex[id!]].name+' +1'):[]
  const eff=(x:number,ok:boolean)=>stake?stakeDay(stake,x,ok,true).shift:x
  const canSwap=!!pp&&!!dealt&&!!hearingSwap(dealt)
  const rawHand=dealt&&canSwap&&swap?applySwap(dealt,true):dealt
@@ -190,7 +204,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   return {spent:t.cost,risk:100-t.odds,next:t.next,combo:t.pair.name,gain:eff(t.swing(true),true),loss:eff(t.swing(false),false),reach:t.power,
    block:blocked?'Undo decision first':'',
    context:[t.covered?'Contested':'Unopposed',promise&&(isForum(plan[1])?'Hearing kept':'Promise broken'),...details,
-    up&&up.momentum>.005&&'Momentum +'+up.momentum.toFixed(1),up&&up.resisted<-.005&&'Hard ground '+up.resisted.toFixed(1).replace('-','−'),'Before events'].filter(Boolean).join(' · ')}
+    up&&up.momentum>.005&&'Momentum +'+up.momentum.toFixed(1),...courts(plan).map(x=>x+' if it goes well'),up&&up.resisted<-.005&&'Hard ground '+up.resisted.toFixed(1).replace('-','−'),'Before events'].filter(Boolean).join(' · ')}
  },pp?pins:undefined):null
  const pairs=pp&&current?pairPlans(current,stamina,plan=>{
   const t=assess(g,plan,previous,save.queued)
@@ -277,7 +291,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   front={{name:nominees[nominee].name,seat,photo:'../'+portraitOf(nominees[nominee].name).src,pos:'50% 32%'}} commit={h=>reset({...save,htv:h})}/>:
  save.review==='press'&&history[i-1]?.response?<Answered seat={seat} entry={history[i-1]} close={closeReview}/>:
  save.review==='turn'&&result&&history.length>0?<Resolution resumed={resumed} nominee={nominee} leader={leader} turn={i} scenario={scenario} seed={save.seed} result={result} cards={cardsOn(i)} entry={history[i-1]} next={pending?'Answer the press':done?'Election night':'Next turn'} close={closeReview}/>:
- pending?<Question seat={seat} card={pending} date={dates[i-1]} respond={n=>reset({...reply(save,sites,n,lean),review:leader?'press':undefined})}/>:
+ pending?<Question seat={seat} card={pending} date={dates[i-1]} groupsOn={!!worth} respond={n=>reset({...reply(save,sites,n,lean),review:leader?'press':undefined})}/>:
  archive?.kind==='press'&&history[archive.turn-1]?.response?<Answered archived seat={seat} entry={history[archive.turn-1]} close={()=>setArchive(null)}/>:
  archive?.kind==='turn'&&archivedResult&&history[archive.turn-1]?<Resolution archived nominee={nominee} leader={leader} turn={archive.turn} scenario={scenario} seed={save.seed} result={archivedResult} cards={cardsOn(archive.turn)} entry={history[archive.turn-1]} next="Close dispatch" close={()=>setArchive(null)}/>:null
  const points=(n:number)=>pts(n).replace('-','−')
@@ -323,6 +337,8 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
     return {tag:'Count',line:'Labor '+(local.primary.ALP??0).toFixed(1)+'% primary → '+alp.toFixed(1)+'% after preferences',
      text:'Final two: '+pairOf.map(p=>p==='ALP'?'Labor':p==='COA'?room:result.names[p]??p).join(' v ')+'. '+(best.length?'Preferences from '+best.map(x=>x.name+' (+'+x.gain.toFixed(1)+')').join(' and ')+' do the most for Labor.':'Labor leads on first preferences alone.')+(first<alp-.05?'':'')}
    })()]:[]),
+   ...(worth&&history.at(-1)?.groups?.length?[{tag:'Voters',hot:true,line:history.at(-1)!.groups!.map(x=>groups[groupIndex[x.id]].name+' '+(x.change>0?'▲':'▼')+Math.abs(x.change)).join(' · '),
+     text:'Voter groups that warmed or cooled after yesterday. Each step changes their first preferences and how their minor-party voters preference you.'}]:[]),
    ...(save.htv&&i>=DEAL_DAY?[{tag:'Preferences',hot:i===DEAL_DAY,line:deals[save.htv.deal].name+(rivalDeal?' · '+rivalNews[rivalDeal].line:''),
      text:(save.htv.deal==='open'?'Your card runs an open ticket. ':'Your '+deals[save.htv.deal].name.toLowerCase()+' is printed and at every booth. ')+(rivalDeal?rivalNews[rivalDeal].text:'The Coalition struck no new deal.')}]:[]),
    ...(dawn&&stake?[{tag:'Overnight',hot:Math.abs(dawn.news+dawn.slip)>=1,line:'Headlines '+signed(dawn.news)+(dawn.slip<-.005?', lead slipped '+signed(dawn.slip)+' toward '+stake.floor.toFixed(1)+'%':''),
@@ -359,7 +375,10 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    <TopBar party="ALP" portrait={photo} name={person.name} role={'Labor · '+seat} tracks={g.tracks} pp={pp} projection={projection} risk={!!a&&a.odds<100}
     recent={history.at(-1)?.effects} done={done} last={last}
     score={{value:alp,digits:2,suffix:'%',note:done?(won?'Seat retained':'Seat lost'):behindText,behind:!ahead}} polls={polls} tally={[result.tally.ALP??0,result.rows.length-(result.tally.ALP??0)-(result.tally.COA??0),result.tally.COA??0]}
-    seats={<>{stake&&<section className="countRounds"><h3>Preference count</h3><p>Labor starts on {(local.primary.ALP??0).toFixed(1)}% of first preferences.</p>
+    seats={<>{worth&&<section className="countRounds groupsPanel"><h3>Voter groups</h3><p>Standing runs from −3 to +3. Events, cards, decisions and deals move it.</p>
+     <dl className="flow">{groups.map((x,k)=><Fragment key={x.id}><dt>{x.name}<small>{presences[k]>=1.4?'Big here':presences[k]<=.6?'Small here':'Average here'} · {(worth[k]>=0?'+':'−')+Math.abs(worth[k]).toFixed(2)} a step</small></dt>
+      <dd><span className="pips" aria-label={'Standing '+g.groups[k]}>{[-3,-2,-1,1,2,3].map(n=><i key={n} className={(n<0?g.groups[k]<=n:g.groups[k]>=n)?(n<0?'down':'up'):undefined}/>)}</span></dd></Fragment>)}</dl></section>}
+     {stake&&<section className="countRounds"><h3>Preference count</h3><p>Labor starts on {(local.primary.ALP??0).toFixed(1)}% of first preferences.</p>
      <dl className="flow">{trace.slice(1).filter(t=>trace[0].t[t.ex]>0).map(t=><Fragment key={t.ex}><dt>{result.names[local.codes[t.ex]]??'Others'} out</dt><dd>Labor {t.t[0].toFixed(1)}%</dd></Fragment>)}</dl></section>}
      {federal&&<HouseDetails head {...federal} done={done}/>}</>}
     actions={current&&<Decisions targets={targets} choices={choices} balance={pp.balance} queued={save.queued} queue={queue}/>}
@@ -415,7 +434,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
      plan={{lead:!all?(n?'Choose '+(3-n)+' more card'+(n===2?'':'s'):'Choose your plan'):over?(spent-stamina)+' stamina short':a?.pair.name?a.pair.name:'Mixed plan',leadNote:a?.pair.discount&&!over?'−1 stamina':undefined,
       star:!!a?.pair.name&&!over,tone:over?'over':all?'ready':undefined,reach:a&&!over?a.power:undefined,
       short:!a?(n?'One card from each group':'Tap to play. Hold to read'):over?undefined:a.odds<100?a.odds+'% for '+brief(a.swing(true),true)+', else '+brief(a.swing(false),false):brief(a.swing(true),true)+(stake?'':' pts'),
-      outcome:!a?'One card from each group':over?'Swap a card to fit your stamina':a.odds<100?a.odds+'% chance of '+full(a.swing(true),true)+', otherwise '+full(a.swing(false),false):full(a.swing(true),true)+' before events',
+      outcome:!a?'One card from each group':over?'Swap a card to fit your stamina':(a.odds<100?a.odds+'% chance of '+full(a.swing(true),true)+', otherwise '+full(a.swing(false),false):full(a.swing(true),true)+' before events')+(courts(picked).length?' · '+courts(picked).join(' · ')+' if it goes well':''),
       fix:over&&swaps?.fix?{label:'Use '+swaps.fix.name+' instead',act:()=>choose(swaps.fix!.k,swaps.fix!.j)}:undefined,
       tomorrow:last?'Final turn':held+' pinned · '+tomorrow.fresh+' fresh next turn',notes:last?[]:tomorrow.notes.length?tomorrow.notes:held?[]:['Hover a card to pin it'],lines,
       more:a&&<p>{withIcons([a.covered?'You meet the rival and clear their pressure':'Rival unopposed'+(last?'':' · next pressure −'+a.nextPressure),a.scrutiny?'Low Support adds 8 risk points':'',save.queued==='radio'?'Local radio adds 8 risk points':''].filter(Boolean).join(' · '))}</p>,

@@ -62,3 +62,8 @@
 .cdesk .panel .seatBar{background:var(--oth)}.cdesk .panel .seatBar i{background:var(--alp)}.cdesk .panel .seatBar i+i{background:var(--coa);margin-left:auto}.cdesk .panel .totals b:first-child{color:#b52730}.cdesk .panel .totals b:nth-child(2){color:#1c4f9c}
 /* H1 · the preference count under the vote tables (beta stakes only) */
 .cdesk .countRounds{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}.cdesk .countRounds h3{font-size:16px;margin-bottom:6px}.cdesk .countRounds p{font-size:14px;margin:0 0 8px;color:var(--sub)}.cdesk .countRounds .flow{max-width:380px;font-size:14px}
+/* H2 · voter groups in the score panel: six pips, three each side of level */
+.cdesk .groupsPanel dt small{display:block;font-size:12.5px;font-weight:600;color:var(--sub)}
+.cdesk .groupsPanel .pips{display:inline-flex;gap:3px}.cdesk .groupsPanel .pips i{width:10px;height:10px;border-radius:2px;background:#e4dccb;border:1px solid var(--line)}
+.cdesk .groupsPanel .pips i:nth-child(3){margin-right:5px}
+.cdesk .groupsPanel .pips i.up{background:#3f8a57;border-color:#2f6a42}.cdesk .groupsPanel .pips i.down{background:#a86a3c;border-color:#7d4d2a}
