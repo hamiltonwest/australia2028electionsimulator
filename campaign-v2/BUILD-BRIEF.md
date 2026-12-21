@@ -1,0 +1,112 @@
+# Campaign ’28 | The campaign build page
+
+**Status:** draft plan, December 2026. Nothing here is built yet.
+
+The page where a campaign is set up: who you play, where, under which leader, with which cards. It replaces the beta's two plain setup steps and brings in the classic campaign's leader select, Binder and Store. It uses the desk's look (DESIGN-BRIEF section 2D). **Every sitting MP can be played.**
+
+## 1. What exists today
+
+| | Classic campaign (main site) | Beta (campaign-build) |
+| --- | --- | --- |
+| Choose who | “Choose your leader”: 98 leader cards in party tabs, search, filters (Unlocked, Vault, Headliners, Comebacks, Fresh, factions), Random, favourites | Two steps: a seat drop-down (5 seats, each with its own MP), then the party leader card |
+| Settings | Mode (Free, Today’s challenge, Ironman), difficulty, opening scenario | Starting conditions drop-down |
+| Collection | **Binder**: album No. 001–116, completion by party and rarity, Card Dust, foil upgrades to Platinum and Prism | “Career unlocks” fold-out: members won as sitting member, Vault Legends |
+| Shop | **Card Store**: Series 1–3 packs bought with pack tokens (one per honour, then one per campaign), Vault packs with Dust, pack-opening animation | None |
+| Other | Compare two leaders, Hall and profile, Honours (215) | Electorate explorer, 10-turn version link |
+| Look | Light newsprint site, typewriter labels | Navy header and plain form controls. It does not match the desk yet |
+
+What carries over: trading-card faces, rarity grades and numbering, the collection idea, tokens and packs, Compare. What goes: drop-downs as the main way to choose, and the plain navy shell.
+
+## 2. What the page must do
+
+1. **Pick a role.** Run a seat as its local candidate, or lead a party nationally. Both exist in the beta now.
+2. **Pick your MP, any of the 150.** Search by name, seat, party or state, or tap the map. Each seat starts with its sitting member.
+3. **Pick the party leader** your campaign runs under. For the crossbench, see section 5.
+4. **See what you are taking on** before you start: margin, difficulty, rival, office, areas, and the candidate's and leader's traits.
+5. **Optional loadout.** Starting conditions now. Deck choices once C3 decks exist.
+6. **Collection and Store** in the same place, so a new card can be played as soon as it is opened.
+7. Three taps from landing to a running campaign: seat, leader, Start. Every choice beyond that has a sensible default.
+
+## 3. Layout
+
+One page, the same frame as the desk: dark top bar and cream stock, with Fraunces headings and Source Sans text.
+
+**Desktop: three columns.**
+
+- **Left, “Where”.** A national map with city boxes (reused from the national desk) and a search field above it. Seats are tinted by holding party, and tapping one selects it. Below the map, a compact list of results: seat, MP, party chip and margin. Filters are chips: party, state, Marginal (<3 pts), Safe, Played, Won.
+- **Centre, “Who”.** The candidate as a large trading card with photo, traits and number, then the leader card beside it, smaller and slightly behind. Tap the leader to swap. Parties with more than one leader card show them as a short fan to choose from. Locked cards show how to get them, never just a padlock.
+- **Right, “The race”.** A seat briefing in the desk's panel style:
+  - margin after preferences and the 2025 result;
+  - difficulty from the margin (Easy, Fair, Hard, Long shot);
+  - the rival party and their likely candidate;
+  - the electorate office and the number of areas, with a mini seat map showing areas and the office pin;
+  - starting conditions as a segmented control, not a drop-down.
+
+  Then a large gold **Start campaign** button.
+- **Top-bar tabs:** Build · Binder · Store · Compare, with the Dust and token counts as small chips in the bar, the way Power sits on the desk.
+
+**Phone: a stepper.** Three sheets that slide sideways (Seat → Leader → Race), with the card large in the middle of each. The seat finder opens full screen from a search pill. Start stays pinned at the bottom with the current choices in one line: “Marles · Corio · Albanese”.
+
+**Motion.** Choosing a seat flies its card in from the map, and choosing a leader slides theirs behind it. Start deals both cards onto the desk as the campaign opens, the same flight the hand uses. All of it follows Normal, Fast and Instant.
+
+## 4. Binder and Store, re-skinned
+
+- **Binder:** the same album and completion bars, as a grid of card fronts on the cream stock, with rarity frames from the beta cards. Filters are chips. A card opens a detail sheet: traits, where it can be played, how it was earned, foil level, and Play.
+- **Store:** the three Series packs and Vault packs as foil packets on a dark felt (the dispatch card-table look). Pack opening reuses the classic tear-and-fan, restyled. New cards land straight in the Binder with a “Play now” button.
+- **One economy across both games.** Tokens and Dust are read from the classic save, so a player keeps what they earned. The beta does not reset them. The beta's other saves still reset with each update.
+
+## 5. Any MP playable: what each seat needs
+
+| Need | Have now | Work for all 150 seats |
+| --- | --- | --- |
+| Sitting member and party | All 150 in the simulator data (94 Labor, 43 Coalition, 12 independent and minor, 1 Greens) | None |
+| Portrait | 148 of 150 under the simulator's naming. The other two are name spellings | Fix two file names |
+| Candidate traits | 5 hand-written. Everyone else falls back to three styles (field, forum, media) | Assign a style to every MP from role and record, plus hand-written traits for well-known MPs over time |
+| Electorate office | All 150 placed (from Parliament's members' list) | None |
+| Places, pre-poll centres and booths | 5 seats | Run `map-tools/places.mjs` for all seats. Booths and centres are already in the AEC data |
+| Illustrated map (roads, water, suburb names) | 5 seats, about 250–550 KB each | Run `map-tools/local.py` for all seats, loaded one seat at a time. The tile source is reachable from the build machine |
+| Areas (M3) and standing (M4) | 5 seats, hand-grouped | Group suburbs automatically from the AEC divisions' suburbs and booth clusters, then hand-check the 40 closest seats |
+| Rival | Coalition only | The 2025 runner-up's party, with that party's rival card set |
+| Colours and wording | Assumes Labor (red signs, “Labor after preferences”) | Use the player's party everywhere: signs, bars, report lines |
+| Party leader | Labor and Coalition | Greens and One Nation have leader cards in the classic set. Independents and teals run without a party leader. They get a **campaign manager** card instead: a local organiser with traits and no national effects |
+
+Seats are opened in waves, so every playable seat is complete:
+
+1. The **40 closest seats.**
+2. **All Labor and Coalition seats.**
+3. **The crossbench**, once the no-leader rules are written.
+
+Until a seat's data is ready, its card says “Coming soon” and lets you start the national campaign for that party instead.
+
+## 6. Unlocks
+
+- **Every MP can be played in their own seat from the start.** That is the “any MP” promise.
+- **Collecting a card**, from a pack or by winning with that MP, lets you field them in another seat or as party leader where the rules allow, as the beta's career unlocks already do.
+- **Foils and rarity are cosmetic**, apart from the existing grade and trait rules.
+
+## 7. Delivery stages
+
+| Stage | What arrives | Depends on | Ready when |
+| --- | --- | --- | --- |
+| **P1 · Shell** | New page layout for the 5 current seats: finder, card stage, race panel, Start, phone stepper | Nothing | Three taps to a campaign on phone and desktop. The standard game is unchanged |
+| **P2 · Data pipeline** | Places, map art, offices and areas generated for all seats, in waves | P1 | Every playable seat passes the 1,000-campaign checks (calendar, free stop, affordable plan) |
+| **P3 · Any party** | Party colours and wording, rival by runner-up, campaign manager for the crossbench | P2 wave 1 | A Coalition MP and an independent each finish 21 days with correct colours throughout |
+| **P4 · Binder and Store** | Re-skinned album and packs on the shared economy | P1 | Tokens and Dust match the classic save. Opened cards are playable at once |
+| **P5 · Loadout** | Choose or ban cards for your deck | C3 decks | Every loadout still has an affordable plan every day |
+
+**Fit with the roadmap.** P1 and P4 change no rules, so they can run now alongside B2. P2 and P3 change results, so B2's balance pass should include a sample of the new seats once wave 1 is in.
+
+## 8. Risks
+
+| Risk | Answer |
+| --- | --- |
+| 150 seats of map data make the game heavy | One seat's files load only when it is chosen. The page itself loads the light national map |
+| Some seats are not fun: very safe, or one big area | Difficulty label from the margin. Seats with too few places are merged into fewer, larger areas. Hold back any seat that fails the checks |
+| Crossbench rules are new | Ship them last (wave 3), with the campaign manager card kept simple |
+| Real people on cards | Parliamentary portraits with credits, as now. Traits stay about campaign style, never private life |
+| Two saves disagree about the collection | The classic save is the source of truth for cards, tokens and Dust. The beta only reads it, and writes back only through the Store |
+
+## 9. Questions for the next draft
+
+- Should senators be playable later, in a state-wide Senate campaign? Not in this plan.
+- Should national-role players also choose a home-base city here, as M5 suggests? Probably, as one more line in the race panel.

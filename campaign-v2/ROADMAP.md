@@ -204,6 +204,7 @@ Plan, wireframe and results are in [design brief sections 2B and 2C](DESIGN-BRIE
 | Rival's bus (M2) | A purple bus drives to the rival's stop each day, and a ghost bus forecasts tomorrow's stop (right two times in three) | Live |
 | Areas and headquarters (M3) | 5 to 7 named areas per seat, the electorate office as base, +1 stamina to far areas, size bonuses, and a near stop in every hand | Live |
 | Standing and payoff (M4) | Standing 0–3 per area shown as signs, +2 reach a step (+3 at polling places), lost when the rival is left unopposed | Live |
+| Campaign build page (P1–P5) | Plan drafted in [BUILD-BRIEF.md](BUILD-BRIEF.md): one setup page with seat finder, card stage and race panel, Binder and Store re-skinned, every sitting MP playable in waves | Planned |
 | Between-turn newspaper | Local events are a front page with three stories, full effects and distinct buttons. Results are the late edition. | In beta |
 
 Fixed along the way: End turn ignoring quick taps at Instant speed, map moves lost during a zoom, and a Coalition portrait with three people in it. The standard game's layout is unchanged.
