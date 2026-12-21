@@ -98,14 +98,28 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
   const backdrop=L.svg({pane:'geography',padding:.6})
   const overlay=L.svg({padding:.6})
   // SVG avoids a pending canvas redraw after the board unmounts.
-  const m=map.current=L.map(el.current!,{preferCanvas:false,...(smooth?{renderer:overlay}:{}),zoomDelta:smooth&&!targeting?.5:1,wheelPxPerZoomLevel:smooth&&!targeting?120:60,zoomSnap:smooth?.1:.25,minZoom:smooth?1:2,maxZoom:16,attributionControl:false,zoomAnimation:smooth,markerZoomAnimation:smooth,zoomControl:!smooth})
+  const m=map.current=L.map(el.current!,{preferCanvas:false,...(smooth?{renderer:overlay}:{}),zoomDelta:smooth&&!targeting?.5:1,wheelPxPerZoomLevel:smooth&&!targeting?120:60,zoomSnap:smooth?.01:.25,bounceAtZoomLimits:!smooth,minZoom:smooth?1:2,maxZoom:16,attributionControl:false,zoomAnimation:smooth,markerZoomAnimation:smooth,zoomControl:!smooth})
   // Keep the national geography beneath transparent streets and above the sea.
   if(smooth)m.createPane('geography').style.zIndex='320'
   if(smooth){
    // Leaflet normally clips paths until moveend. Refresh before a long drag
    // or inertial pan exhausts the buffer, never during a zoom transform.
    let anchor=L.point(0,0),zooming=false
-   m.on('zoomstart',()=>{zooming=true})
+   // Leaflet normally stretches the original clipped SVG until touchend.
+   // Reproject before the visible window reaches that clip, even for an
+   // off-centre pinch. Between refreshes Leaflet keeps its fast transforms.
+   let buffered:L.LatLngBounds|undefined
+   let baseZoom=0
+   const remember=()=>{buffered=m.getBounds().pad(.52);baseZoom=m.getZoom()}
+   m.whenReady(()=>m.on('zoomstart',()=>{zooming=true;remember()}))
+   m.on('zoom',event=>{
+    if(!('pinch' in event)||!buffered)return
+    if(buffered.contains(m.getBounds().pad(.06))&&Math.abs(m.getZoom()-baseZoom)<.65)return
+    for(const layer of [backdrop,overlay]){
+     if(m.hasLayer(layer))(layer as L.SVG & {_reset:()=>void})._reset()
+    }
+    remember()
+   })
    m.on('zoomend moveend',()=>{zooming=false;anchor=m.containerPointToLayerPoint([0,0])})
    m.on('move',()=>{
     if(zooming)return

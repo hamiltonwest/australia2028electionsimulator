@@ -10,7 +10,7 @@ ink="()=>{const c=document.querySelector('.mapArt');if(!c||!c.width)return 0;con
 with sync_playwright() as w:
  b=w.webkit.launch() if '--webkit' in sys.argv else w.chromium.launch(executable_path='/usr/bin/chromium' if os.path.exists('/usr/bin/chromium') else None,args=['--no-sandbox'])
  def local(seat,width,height,block=False):
-  p=b.new_page(viewport={'width':width,'height':height},device_scale_factor=2 if width<980 else 1);p.set_default_timeout(9000);p.errors=[];p.asked=[]
+  p=b.new_page(viewport={'width':width,'height':height},has_touch=width<980,device_scale_factor=2 if width<980 else 1);p.set_default_timeout(9000);p.errors=[];p.asked=[]
   p.on('pageerror',lambda e:p.errors.append(str(e)));p.on('request',lambda q:p.asked.append(q.url))
   if block:p.route('**/local/*.json*',lambda r:r.abort())
   p.goto(url)
@@ -33,6 +33,27 @@ with sync_playwright() as w:
    assert p.locator('.pinName[data-side]:not([data-side=none])').count()>=2,(seat,width,'names')
    if width<980:p.locator('.mapToggle').click();p.wait_for_timeout(700)
    assert p.locator('.townName').count()>=3,(seat,width,p.locator('.townName').count())
+   if seat=='Corio' and width<980 and '--webkit' not in sys.argv:
+    # Hold each pinch before release. Both renderers must still cover the
+    # viewport, with no extreme magnification of the last street frame.
+    touch=p.context.new_cdp_session(p)
+    frame=p.locator('.geo').bounding_box()
+    mid=frame['y']+frame['height']/2
+    for start,end in [(138,38),(38,138)]:
+     for i in range(17):
+      r=start+(end-start)*i/16
+      points=[{'x':width/2+s*r,'y':mid+s*r,'id':j} for j,s in enumerate([-1,1])]
+      touch.send('Input.dispatchTouchEvent',{'type':'touchMove' if i else 'touchStart','touchPoints':points})
+      p.wait_for_timeout(20)
+     p.wait_for_timeout(120)
+     for selector in ['.leaflet-geography-pane svg','.mapArt']:
+      assert p.locator(selector).evaluate("""el=>{
+       const b=el.closest('.geo').getBoundingClientRect(), r=el.getBoundingClientRect()
+       return r.left<=b.left && r.top<=b.top && r.right>=b.right && r.bottom>=b.bottom
+          && (el.tagName!=='CANVAS'||r.width/el.clientWidth<1.3)
+      }"""),selector
+     touch.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+     p.wait_for_timeout(400)
    if seat=='Corio' and width>980:
     # A long held drag used to expose a rectangular strip of sea until release.
     coverage="""()=>{const b=document.querySelector('.geo').getBoundingClientRect(),

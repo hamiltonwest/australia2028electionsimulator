@@ -83,6 +83,13 @@ body:has(.cdesk){background:#e9e1cd}
 .cdesk .atlas{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
 .cdesk .geo{flex:1;height:auto;min-height:0;border-radius:0;background:#c3d3d0;font-family:var(--text)}
 .cdesk .geo path{transition:fill .5s ease}
+.cdesk .geo .leaflet-overlay-pane path,.cdesk .geo .leaflet-geography-pane path{vector-effect:non-scaling-stroke}
+@media(max-width:600px){
+ .cdesk .geo .areaEdge{stroke-width:1.25px}
+ .cdesk .geo .seatName.main b{font-size:15px}
+ .cdesk .geo .seatName b{font-size:12px}
+ .cdesk .geo .townName{font-size:11.5px}
+}
 /* Local roads sit above the national network. Keep seats visible beyond the street data. */
 .cdesk .geo .nat{opacity:calc(1 - .58 * var(--street-detail,0))}
 .cdesk .geo .townName{opacity:var(--street-detail,0)}
