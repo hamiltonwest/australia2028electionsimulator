@@ -256,3 +256,35 @@ Two settings to tune:
 - **Seat meter:** a dashed line at the floor, labelled "Floor 50.8%".
 - **Overnight drift:** the daily line reads "Lead slipped 1.1 overnight".
 - **Final result:** "Final result can differ by about ±3 points on election night".
+
+## Draft 4 · Safe seats stay different, no election-night luck (not built, recommended)
+
+Draft 3 dropped, at the user's request. It made every seat finish near 51–52%, and it relied on a random result on election night.
+
+### What changed from Draft 3
+
+- **No election-night uncertainty.** The final day's figure is the result.
+- **Higher floors.** A lead slips 30% of the way each morning toward a floor of 50% plus **35%** of the opening margin.
+  - Corio's floor is 52.8%, Rankin's 53.8%, Grayndler's 56.4% and Sydney's 57.0%.
+  - The slip is at full strength from 8-point margins and scales down below that. Dickson does not slip.
+  - Safer seats therefore keep a real cushion, and each plays differently.
+- **Daily news swings.** Each morning's headlines move the seat by a random amount, typically about ±1.2 points.
+  - The swing is shown on the ticker before you plan, so you can react to it.
+  - This day-to-day luck replaces election-night luck. Without some luck, average play gives almost identical results every time, so a seat is either always won or always lost.
+- **Kept from before:** the wall above the opening, the wall below 50%, and good-streak momentum.
+
+### Results (mean final share, wins out of 100, knife edge)
+
+| Seat (margin, floor) | Bad play | Average play | Good play |
+| --- | --- | --- | --- |
+| Dickson (0, none) | 46.0%, 10 | 50.4%, 59 | 52.1%, 76 |
+| Corio (8, 52.8%) | 47.3%, 18 | 52.8%, **78** | 54.0%, 92 |
+| Rankin (11, 53.8%) | 47.8%, 23 | 52.9%, 78 | 54.1%, 88 |
+| Grayndler (18, 56.4%) | 49.6%, 42 | 55.3%, 90 | 56.7%, 96 |
+| Sydney (20, 57.0%) | 49.8%, 44 | 55.4%, 89 | 56.9%, 97 |
+
+Under Coalition surge, average play wins Dickson 35 times out of 100, Corio 77, Rankin 65, Grayndler 84 and Sydney 82.
+
+- **Safety matters again.** Average play wins Grayndler and Sydney about 90 times in 100 and Corio and Rankin about 78. Bad play still loses the safest seats more often than not.
+- **Corio settles at about 78, not 70.** The test player does unusually well in Corio: its average campaign gains about four times what it does in Sydney. Pushing Corio to 70 with a rule for every seat would drag Grayndler and Sydney down to about 80. A Corio-only check (its shared Torquay centre and booth count) is the better fix.
+- **Dickson is more of a lottery.** Good play there wins 76 times in 100 instead of about 90, because the news swings add luck. A gentler swing of ±0.8 restores more of the skill gap, but makes the safe seats a little easier.
