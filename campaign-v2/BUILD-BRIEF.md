@@ -31,6 +31,8 @@ What carries over: trading-card faces, rarity grades and numbering, the collecti
 
 One page, the same frame as the desk: dark top bar and cream stock, with Fraunces headings and Source Sans text.
 
+**Top bar (built 21 Dec):** the brass hex emblem (ballot box and "28") beside "Campaign ’28". Faint gilt contour lines drift behind it, and a glint runs along the gilt rule. In the middle is the gilt track: Seat (or Party) → Cards → Race as brass hexes on a track, each with what is picked so far ("Dickson · QLD", "France · Albanese", "On a knife edge"). Done steps show a tick and the current one pulses. On phones the track is the step switcher and follows the swipe. On wider screens it shows how far the picks have got, and tapping a step flashes that column. On the right are the mode pill and a round Collection and simulator button. All motion is off when the pace is 0.
+
 **Desktop: three columns.**
 
 - **Left, “Where”.** A national map with city boxes (reused from the national desk) and a search field above it. Seats are tinted by holding party, and tapping one selects it. Below the map, a compact list of results: seat, MP, party chip and margin. Filters are chips: party, state, Marginal (<3 pts), Safe, Played, Won.

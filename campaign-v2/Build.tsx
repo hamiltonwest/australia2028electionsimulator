@@ -221,6 +221,8 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
  const [pickedNominee,setNominee]=useState<Nominee>()
  const [step,setStep]=useState(0)
  const [leaving,leave]=useState(false)
+ const [narrow,setNarrow]=useState(()=>innerWidth<=980)
+ useEffect(()=>{const q=matchMedia('(max-width:980px)'),f=()=>setNarrow(q.matches);q.addEventListener('change',f);return ()=>q.removeEventListener('change',f)},[])
  const cols=useRef<HTMLDivElement>(null)
  const settleStep=useRef<number>(undefined)
  useEffect(()=>{animationPace()},[])
@@ -297,19 +299,32 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
   (ready?'Under '+lead.name+' · ':'')+runLength+(area?' · '+area.areas.length+' areas':'')+(o?' · office in '+o[1]:'')
  const summary=mode==='national'?nat.name.split(' ').at(-1)+' · '+(party==='ALP'?'Labor':'Coalition'):(cand?cand.name.split(' ').at(-1):row.member.split(' ').at(-1))+' · '+seat+(ready?' · '+lead.name.split(' ').at(-1):'')
  const tally=forecast.tally
+ // The header track: where you are on phones, how far your picks have got on wider screens.
+ const last=(n:string)=>n.split(' ').at(-1)
+ const stepNames=[mode==='national'?'Party':'Seat','Cards','Race']
+ const stepNotes=mode==='national'?[party==='ALP'?'Labor':'Coalition',last(nat.name),scenarios[scenario].title]:
+  [seat+' · '+row.state,ready&&cand?last(cand.name)+' · '+last(lead.name):'Not playable yet',ready?scenarios[scenario].title:'Coming later']
+ const now=narrow?step:mode==='national'||(ready&&nominee)?2:1
+ function pickStep(k:number){
+  if(narrow)return go(k)
+  const col=cols.current?.children[k] as HTMLElement|undefined
+  if(!col)return
+  col.classList.remove('flash');void col.offsetWidth;col.classList.add('flash')
+ }
  return <div className={'cdesk bd'+(leaving?' leaving':'')} data-mode={mode} data-step={step}>
   <header className="bd-bar">
+   <div className="bd-lines" aria-hidden="true"><svg viewBox="0 0 1560 84" preserveAspectRatio="none"><path d="M0 64C200 24 400 74 600 44S1000 14 1200 54 1500 34 1560 44"/><path d="M0 46C220 6 420 60 640 28S1020 2 1220 38 1500 16 1560 26"/><path d="M0 82C180 42 380 92 590 62S990 32 1190 72 1490 52 1560 62"/><path d="M0 28C240-10 440 44 660 12S1040-12 1240 22 1510 0 1560 8"/></svg></div>
    <div className="bd-brand">
-    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19"/><path d="M10 19h20v11H10zM13 19l-3-9 15-4 3 13M14 22h12M16 14l3 2 4-6"/></svg>
-    <div><b>Campaign ’28</b><small>Build your campaign</small></div>
+    <svg className="bd-emblem" viewBox="0 0 46 52" aria-hidden="true"><defs><linearGradient id="bdEmb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fbe7ad"/><stop offset=".55" stopColor="#d4a548"/><stop offset="1" stopColor="#8f6a24"/></linearGradient></defs><path d="M23 1 45 13.5v25L23 51 1 38.5v-25z" fill="url(#bdEmb)"/><path d="M23 6 40.5 16v20L23 46 5.5 36V16z" fill="#1a160f"/><rect x="13" y="23" width="20" height="13" rx="1.5"/><path d="M18 23v-3h10v3M17 23h12"/><text x="23" y="33.5" textAnchor="middle">28</text></svg>
+    <div><b>Campaign ’28</b><small>Build your campaign · Federal election</small></div>
    </div>
+   <nav className="bd-steps" aria-label="Steps" style={{'--p':now*50+'%'} as CSSProperties}><span className="bd-rail" aria-hidden="true"><i/></span>{stepNames.map((n,k)=><button key={n} className={k<now?'done':k===now?'now':undefined} aria-current={step===k?'step':undefined} onClick={()=>pickStep(k)}><span className="bd-hex" aria-hidden="true">{k<now?'✓':k+1}</span><b>{n}</b><small>{stepNotes[k]}</small></button>)}</nav>
    <div className="bd-role" role="radiogroup" aria-label="Campaign type">
-    <button role="radio" aria-checked={mode==='local'} data-mode="local" onClick={()=>setMode('local')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Run a seat</button>
-    <button role="radio" aria-checked={mode==='national'} data-mode="national" onClick={()=>setMode('national')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22V3c6-4 10 4 16 0v12c-6 4-10-4-16 0"/></svg>Lead a party</button>
+    <button role="radio" aria-checked={mode==='local'} data-mode="local" onClick={()=>setMode('local')}>Run a seat</button>
+    <button role="radio" aria-checked={mode==='national'} data-mode="national" onClick={()=>setMode('national')}>Lead a party</button>
    </div>
-   <a className="bd-link" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="13" height="16" rx="2"/><path d="M5 6H3v15h13M12 8h5m-5 4h3"/></svg>Collection and simulator <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+   <a className="bd-link" href="../index.html" title="Collection and simulator" aria-label="Collection and simulator"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="13" height="16" rx="2"/><path d="M5 6H3v15h13M12 8h5m-5 4h3"/></svg></a>
   </header>
-  <nav className="bd-steps" aria-label="Steps">{['Seat','Cards','Race'].map((n,k)=><button key={n} aria-current={step===k?'step':undefined} onClick={()=>go(k)}><i>{k+1}</i>{mode==='national'&&k===0?'Party':n}</button>)}</nav>
   <div className="bd-cols" ref={cols}>
    <section className="bd-where" style={{'--i':0} as CSSProperties} aria-label={mode==='national'?'Choose a party':'Choose a seat'}>
     {mode==='local'?<>

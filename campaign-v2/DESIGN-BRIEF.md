@@ -777,3 +777,9 @@ python3 motion-browser.py 4917
 Keep new mechanics behind the beta switch while testing. Verify the standard route as well. GitHub Pages publishes from main. Verify the live release stamp and assets after deployment. Update this brief, the roadmap and the benchmark snapshot when a new balance baseline is accepted.
 
 **Detailed references** · [Interface](UI-OVERHAUL.md) · [Card effects](CARD-EFFECTS.md) · [Decisions](DECISIONS.md) · [Original hand design](CARD-PLAN.md) · [Build notes](README.md)
+
+
+### Build page top bar (21 Dec 2026)
+- The brass hex emblem is the Campaign ’28 mark. Use it wherever the campaign needs a logo.
+- Step progress is shown as brass hexes on a gilt track (done = gold with a tick, current = pale gold with a pulsing halo, upcoming = dark). Under each step is a single line saying what was chosen.
+- Decorative motion (drifting contour lines, the glint on the rule) stays at an opacity of 0.2 or less and only runs when the pace is above 0.
