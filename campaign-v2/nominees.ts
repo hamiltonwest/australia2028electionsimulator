@@ -10,15 +10,15 @@ export const nominees={
 export type Nominee=keyof typeof nominees
 export const localTraits={
  ...adaptedTraits({
-  field:['Ground organiser','Local crews gain 2 reach.','Press pressure','Media crews lose 3 reach.'],
-  forum:['Community voice','Hearings gain 5 reach.','Live scrutiny','Media diary checks lose 10 percentage points.'],
-  media:['Public speaker','Media diary cards gain 4 reach.','Remote image','Local diary cards lose 2 reach.']
+  field:['Ground Organiser','Local crews gain 2 reach.','Press Pressure','Media crews lose 3 reach.'],
+  forum:['Community Voice','Forums and listening sessions gain 5 reach.','Live Scrutiny','Media diary checks lose 10 percentage points.'],
+  media:['Public Speaker','Media diary cards gain 4 reach.','Local Disconnect','Local diary cards lose 2 reach.']
  }),
- ali_france:['Community advocate','Forums and listening sessions gain 5 reach.','Media scrutiny','Media diary checks lose 10 percentage points.'],
- anthony_albanese:['Local organiser','Local diary cards gain 1 reach.','Familiar pitch','Repeating a diary card costs 6 reach.'],
- jim_chalmers:['Policy briefing','Media diary cards gain 4 reach.','Small crowds','Local diary cards lose 2 reach.'],
- richard_marles:['Defence minister','Meeting the rival at their stop gains 5 reach.','The submarine bill','Media diary cards lose 3 reach.'],
- tanya_plibersek:['Neighbourhood network','Local crews gain 2 reach.','Press pressure','Media crews lose 3 reach.']
+ ali_france:['Community Advocate','Forums and listening sessions gain 5 reach.','Media Scrutiny','Media diary checks lose 10 percentage points.'],
+ anthony_albanese:['Local Organiser','Local diary cards gain 1 reach.','Repetition Fatigue','Repeating a diary card costs 6 reach.'],
+ jim_chalmers:['Policy Briefing','Media diary cards gain 4 reach.','Small Crowds','Local diary cards lose 2 reach.'],
+ richard_marles:['Defence Minister','Visit your rival’s stop to gain 5 reach.','Media Scrutiny','Media diary cards lose 3 reach.'],
+ tanya_plibersek:['Neighbourhood Network','Local crews gain 2 reach.','Press Pressure','Media crews lose 3 reach.']
 } satisfies Record<Nominee,string[]>
 
 export function localEffect(id:Nominee|undefined,[v,d,c]:Pick3,repeat:boolean,lowSupport=false){

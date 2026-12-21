@@ -1,5 +1,6 @@
 import {countdown,daily,DAYS,runLength} from './days'
 import {trial,trialPrefix} from './beta'
+import {ModIcon,mods} from './Mod'
 import {parties} from './service'
 import {house,scenarios,type Scenario} from './house'
 import {d} from './Local'
@@ -29,6 +30,12 @@ function Card({id,seat,party,choose,label}:{seat:SeatName,id:Nominee,party?:Lead
   badge={party?'Party leader':'Candidate'} caption={party?'Party-wide':seat} traits={[good,bonus,bad,trial&&!party&&id==='ali_france'?'Media checks lose 10 points, reduced to 5 at 30% Support or less.':cost]}/>
 }
 
+function modifierText(text:string){
+ // Success checks use the risk icon. Their points are not vote margins.
+ if(trial&&/check/i.test(text))return <><ModIcon of="risk"/>{text}</>
+ return mods(text)
+}
+
 const partyCard:Record<string,[string,string|undefined]>={...Object.fromEntries(Object.entries(parties).map(([k,v])=>[k,[v[2],v[3]]])),DEM:['#b88200','dem']}
 const nationals=new Set(['John McEwen','Doug Anthony','Tim Fischer','Joh Bjelke-Petersen'])
 export function Portrait({person,party,candidate,choose,label,badge,caption,traits,coalition=false,team,art,service,code:given}:{
@@ -47,8 +54,8 @@ export function Portrait({person,party,candidate,choose,label,badge,caption,trai
  <i className="tc-holo"/><span className="lt-badge ch">{badge}</span></span>
  <span className="tc-type">{team??(person.grade==='V'?'Vault guest':trial&&parties[code]?parties[code][0]:coalition?'Coalition':'Labor')} <small>{caption}</small></span>
  <span className="tc-moves">
- <span className="pk good"><b>+ {good}</b><br/>{bonus}</span>
- <span className="pk bad"><b>− {bad}</b><br/>{cost}</span>
+ <span className="pk good"><b>+ {good}</b><br/>{modifierText(bonus)}</span>
+ <span className="pk bad"><b>− {bad}</b><br/>{modifierText(cost)}</span>
  </span>
  <span className="tc-foot"><span>{service?'Elected '+service[0]:person.number?'No. '+String(person.number).padStart(3,'0')+'/'+person.total:caption==='National'?'National edition':'Local edition'}</span>
  <span className="tc-rar">{person.grade==='V'?'Vault Legend':person.grade==='P'?'Prism':person.grade==='A'?'Holo Rare':person.grade==='B'?'Gold':person.grade==='C'?'Silver':person.grade==='D'?'Bronze':person.grade==='E'?'Common':'Unnumbered'}</span></span>

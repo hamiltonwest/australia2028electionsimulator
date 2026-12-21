@@ -282,12 +282,15 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
  const tally=forecast.tally
  return <div className={'cdesk bd'+(leaving?' leaving':'')} data-mode={mode} data-step={step}>
   <header className="bd-bar">
-   <div className="bd-brand"><b>Campaign ’28</b><small>Build your campaign</small></div>
-   <div className="bd-role" role="radiogroup" aria-label="Campaign type">
-    <button role="radio" aria-checked={mode==='local'} data-mode="local" onClick={()=>setMode('local')}>Run a seat</button>
-    <button role="radio" aria-checked={mode==='national'} data-mode="national" onClick={()=>setMode('national')}>Lead a party</button>
+   <div className="bd-brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19"/><path d="M10 19h20v11H10zM13 19l-3-9 15-4 3 13M14 22h12M16 14l3 2 4-6"/></svg>
+    <div><b>Campaign ’28</b><small>Build your campaign</small></div>
    </div>
-   <a className="bd-link" href="../index.html">Collection and simulator ↗</a>
+   <div className="bd-role" role="radiogroup" aria-label="Campaign type">
+    <button role="radio" aria-checked={mode==='local'} data-mode="local" onClick={()=>setMode('local')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Run a seat</button>
+    <button role="radio" aria-checked={mode==='national'} data-mode="national" onClick={()=>setMode('national')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22V3c6-4 10 4 16 0v12c-6 4-10-4-16 0"/></svg>Lead a party</button>
+   </div>
+   <a className="bd-link" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="13" height="16" rx="2"/><path d="M5 6H3v15h13M12 8h5m-5 4h3"/></svg>Collection and simulator <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
   </header>
   <nav className="bd-steps" aria-label="Steps">{['Seat','Cards','Race'].map((n,k)=><button key={n} aria-current={step===k?'step':undefined} onClick={()=>go(k)}><i>{k+1}</i>{mode==='national'&&k===0?'Party':n}</button>)}</nav>
   <div className="bd-cols" ref={cols}>
@@ -329,7 +332,7 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
       <div key={'c'+seat+nominee} className="bd-card c1"><Portrait person={served(cand,candService)} service={cand.grade==='V'?undefined:candService} candidate={nominee} badge="Candidate" caption={seat} traits={localTraits[nominee]} label="" choose={()=>{}}
        art={<Cork name={cand.name} seat={seat} party={cand.grade==='V'?cand.party:'ALP'} photo={'../'+pickerArt(cand).src} fallback={cand.art}/>}/></div>
       <div key={'l'+leader} className="bd-card c2"><Portrait person={served(lead,leaderService[leader])} service={lead.grade==='V'?undefined:leaderService[leader]} party={leader} badge="Party leader" caption="Party-wide" traits={[lead.strength,effects[leader][0],lead.liability,effects[leader][1]]} label="" choose={()=>{}}/></div>
-     </>:<div key={'m'+seat} className="bd-card c1 solo soon"><Portrait person={served(memberCard,memberService[seat])} service={memberService[seat]} code={row.party} team={partyName[row.party]} badge="Sitting member" caption={seat} art={<Cork name={row.member} seat={seat} party={row.party} photo={imageOf(row.member)} fallback={memberCard.art}/>} traits={['Their own campaign style','Arrives with this seat’s data.','Not yet in the beta',seat+' needs its map, places and areas first.']} label="" choose={()=>{}}/>
+     </>:<div key={'m'+seat} className="bd-card c1 solo soon"><Portrait person={served(memberCard,memberService[seat])} service={memberService[seat]} code={row.party} team={partyName[row.party]} badge="Sitting member" caption={seat} art={<Cork name={row.member} seat={seat} party={row.party} photo={imageOf(row.member)} fallback={memberCard.art}/>} traits={['Campaign Style','Arrives with this seat’s data.','Coming Soon',seat+' needs its map, places and areas first.']} label="" choose={()=>{}}/>
       <span className="bd-ribbon">Coming in a later wave</span></div>}
     </div>
     {mode==='local'&&ready&&<div className="bd-pickers">
