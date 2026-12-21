@@ -607,6 +607,13 @@ Election night should be the moment players play towards. In beta local campaign
 - While the count runs, the top bar follows the live count ("Counting · 43%") and hides the primary toggle, so the result isn't given away. "Skip to result" jumps to the end.
 - Each night plays once. Reopening a finished game shows the settled screen, as does the Instant pace.
 
+
+**Zooming map (22 Dec):** the count map is the seat's own illustrated map, painted once to an image so zooming stays smooth on phones, with its real border on top.
+- The camera flies to each of the first eight polling places as it reports, then pulls back to the whole seat for the rest.
+- Once the seat is called, the map zooms out to the nation. Every seat is declared from east to west, and the House fills in the sandbox's chamber layout: Speaker, government bench, opposition across the table, crossbench round the curve.
+- Buttons for 1×, 2× and 4× speed and Skip sit at the top of the panel.
+- Finished nights can switch between the seat and the nation.
+
 **Where booth figures come from (`night.ts`)**
 - The seat total is the real count.
 - Booth figures are spread around that total using:

@@ -477,7 +477,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
       end:{label:last?'Count votes':'End turn',disabled:!all||over||!!queued?.reason,act:()=>{if(all&&!over&&!queued?.reason)reset({...commit(save,all,held?keep:undefined,canPledge&&pledge,convert),review:'turn'})}}}}/>:
      done&&trial&&local?<Night seat={seat} seed={save.seed} names={result.names} primary={local.primary} won={won}
       pair={local.winner==='ALP'||local.runner==='ALP'?['ALP',local.winner==='ALP'?local.runner:local.winner]:[local.winner,local.runner]}
-      share={local.winner==='ALP'||local.runner==='ALP'?alp:50+local.margin} standing={g.standing} onCount={setCounting} member={nominee?nominees[nominee].name:undefined} actions={<>
+      share={local.winner==='ALP'||local.runner==='ALP'?alp:50+local.margin} standing={g.standing} onCount={setCounting} nation={result.rows.map(r=>({name:r.name,winner:r.winner,state:r.state}))} member={nominee?nominees[nominee].name:undefined} actions={<>
       <button type="button" onClick={()=>reset(begin(random(),leader,nominee))}>New Campaign</button>
       <button type="button" className="second" onClick={()=>reset({...begin(save.seed,leader,nominee),revision:save.revision})}>Replay Seed {save.seed}</button></>}>
       <h3>First preferences</h3>
