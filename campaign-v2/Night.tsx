@@ -72,7 +72,7 @@ export function Night({seat,seed,names,primary,pair,share,won,standing,member,na
    <div className="aScore">
     {[['ALP',labor,member??'Labor candidate'],[rival,labor===undefined?undefined:100-labor,(names[rival]??rival)+' candidate']].map(([code,v,who],r)=>{const up=r===0?swing:-swing,l=lead===undefined?false:r===0?lead:!lead
      return <div key={code as string} className={'aRow'+(l?' lead':'')} style={{'--p':colour(code as string)} as CSSProperties}><i/><b>{names[code as string]??code}<small>{who as string}</small></b>
-      {k>1&&Math.abs(up)>=.005?<span className={'aSw'+(up>0?' up':' down')}>{up>0?'▲':'▼'} {Math.abs(up).toFixed(2)}</span>:<span/>}
+      {!done&&k>1&&Math.abs(up)>=.005?<span className={'aSw'+(up>0?' up':' down')}>{up>0?'▲':'▼'} {Math.abs(up).toFixed(2)}</span>:<span/>}
       <span className="aPct">{v===undefined?'–':(v as number).toFixed(2)+'%'}</span></div>})}
     <div className="aBar" style={{'--r':colour(rival)} as CSSProperties}><span style={{width:(labor??50)+'%'}}/></div></div>
    {!settled&&<div className="nControls" role="group" aria-label="Count speed">{[1,2,4].map(x=><button key={x} type="button" aria-pressed={speed===x} onClick={()=>setSpeed(x)}>{x}×</button>)}
@@ -86,10 +86,10 @@ export function Night({seat,seed,names,primary,pair,share,won,standing,member,na
   </div>
   
   {settled&&<div className="nAfter">
-   <div className="aSec"><span className="aTag">Campaign rating</span><div className="cCard"><div className="cGrade"><div className="cRing"><svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40" className="trk"/><circle cx="48" cy="48" r="40" className="val" style={{strokeDasharray:(rate.stars/5*251.3).toFixed(1)+' 251.3'}}/></svg><b>{rate.grade}</b></div>
+   <div className="aSec"><span className="aTag">Campaign rating</span><div className="cCard"><div className="cGrade"><div className="cRing"><svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40" className="trk"/>{rate.stars>0&&<circle cx="48" cy="48" r="40" className="val" style={{strokeDasharray:(rate.stars/5*251.3).toFixed(1)+' 251.3'}}/>}</svg><b>{rate.grade}</b></div>
      <div><h3>{rate.title}</h3><p>{Math.abs(rate.diff).toFixed(1)} points {rate.diff>=0?'better':'worse'} than an average {seat} campaign.</p></div></div>
     <div className="cPct"><div className="track"><span className="me" style={{left:better+'%'}}/></div><div className="ax"><span>Lost</span><span>Better than {better}% of runs</span><span>Landslide</span></div></div>
-    <dl className="cRows"><div><dt>Result</dt><dd>{(a==='ALP'?share:100-share).toFixed(2)}%</dd></div><div><dt>Par</dt><dd>{rate.par.toFixed(1)}%</dd></div><div><dt>Against par</dt><dd className={rate.diff>=0?'up':'down'}>{rate.diff>=0?'+':'−'}{Math.abs(rate.diff).toFixed(2)}</dd></div><div><dt>Booths won</dt><dd>{booths.filter(x=>x.v>=50).length}/{n}</dd></div></dl></div></div>
+    <dl className="cRows"><div><dt>Result</dt><dd>{(a==='ALP'?share:100-share).toFixed(2)}%</dd></div><div><dt>Par</dt><dd>{rate.par.toFixed(1)}%</dd></div><div><dt>vs par</dt><dd className={rate.diff>=0?'up':'down'}>{rate.diff>=0?'+':'−'}{Math.abs(rate.diff).toFixed(2)}</dd></div><div><dt>Booths</dt><dd>{booths.filter(x=>x.v>=50).length}/{n}</dd></div></dl></div></div>
    <div className="aSec"><span className="aTag">Achievements</span><small className="aTagNote">{earned.size?earned.size+' new tonight':'None tonight'} · {log?.owned.size??0} of {achievements.length}</small><div className="cCard">
     <div className="cHex">{achievements.map((x,i)=>{const fresh=log?.fresh.has(x.id),own=log?.owned.has(x.id)
      return <div key={x.id} className={(own?'':'lock')+(fresh?' fresh':'')} style={{'--d':i} as CSSProperties} title={x.detail}><i aria-hidden="true">{own?x.icon:'🔒'}</i><span>{x.name}</span>{fresh&&<em>New</em>}</div>})}</div></div></div>

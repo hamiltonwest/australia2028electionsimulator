@@ -404,3 +404,11 @@
 .nAfter .nActs{position:static;margin-top:14px;padding:0;background:none;border:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .cdesk .nAfter .nActs button{min-height:48px;margin:0;border-radius:4px;background:#f3d58a;color:#101820;font:800 14px 'Source Sans 3',sans-serif;letter-spacing:.08em;text-transform:uppercase;border:0}
 .cdesk .nAfter .nActs .second{background:#18222f;color:#fff;border:0}
+
+/* Final touches */
+.aFullBody .shares>div{grid-template-columns:minmax(0,118px) minmax(0,1fr) 58px;gap:10px;align-items:center}
+.aFullBody .shares>div>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aFullBody .flow dt{min-width:0}
+.aFullBody>.fine{margin:8px 0 0}
+.nAfter .cRows dt{white-space:nowrap}
+.cHex>div span{min-height:2.3em}
