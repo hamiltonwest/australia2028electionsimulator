@@ -151,3 +151,58 @@ The figures below come from scaling each B2 run's campaign effect by 6 and apply
 
 - The seat meter shades 52–55 and 45–48 as "hard ground" and past 55 or 45 as "very hard".
 - The plan preview shows the softened gain: "+3.1 (+5.0 before resistance)".
+
+## Draft 2 · Every seat can be lost, and momentum (not built)
+
+This builds on variant B. Modelled on the real day-by-day results of the B2 test games (100 seeds per seat, script and scenario), with campaigns at 6× strength.
+
+### The rule
+
+1. **Above the opening:** each seat may gain 2 points freely, then pushes weaken: 61% at 4 points above the opening, 41% at 5 and 15% at 8. A good campaign adds about 3–7 points.
+2. **Between 50% and the opening, the seat's stake:** moves here are multiplied by **1 + margin ÷ 18**, so a safe seat's lead can drain or recover faster.
+   - Dickson (0 points): ×1
+   - Corio (8): ×1.45
+   - Rankin (11): ×1.6
+   - Sydney (20): ×2.1
+   - Maranoa, the safest seat (27): ×2.5, the baseline
+3. **Below 50%:** the rival meets the same wall, so it is hard to be pushed under 45%. Moves back toward 50% are full strength.
+
+The baseline is set so that a random, clueless campaign in the safest seat in the country loses about half the time. Every seat between there and a true 50–50 marginal falls in between.
+
+### Results (mean share, wins out of 100)
+
+| Seat (opening margin) | Random play | Careful play (average) | Careful + decisions (good) |
+| --- | --- | --- | --- |
+| Dickson (0) | 44.4%, 0 | 49.9%, 49 | 52.9%, 90 |
+| Corio (8) | 47.3%, 15 | 59.6%, 100 | 62.2%, 100 |
+| Rankin (11) | 48.3%, 24 | 60.6%, 100 | 63.7%, 100 |
+| Grayndler (18) | 50.7%, 43 | 67.0%, 100 | 70.9%, 100 |
+| Sydney (20) | 50.3%, 42 | 66.9%, 100 | 71.6%, 100 |
+
+The figures are for "On a knife edge". Under Coalition surge, careful play in Dickson wins 19 times out of 100 and good play 67.
+
+- Every seat can now be lost through bad play. Random play loses Sydney more than half the time, and Dickson every time.
+- Average play holds the safe seats, though they drift down 1–3 points as the rival chips away at them.
+- Good play adds 1–5 points.
+- Dickson is a true coin flip for average play and about a 90% win for good play.
+
+### Momentum
+
+Each good day in a row (a success that gains ground) adds 10% to the next gain, to a maximum of +30% from the fourth day. A backfire resets it.
+
+| Momentum | Dickson average play | Dickson good play | Coalition surge average | Random, Sydney |
+| --- | --- | --- | --- | --- |
+| None | 49.9%, 49 | 52.9%, 90 | 48.2%, 19 | 50.3%, 42 |
+| Good streaks only | 50.2%, 55 | 53.3%, 93 | 48.5%, 24 | 50.4%, 42 |
+| Two-way (bad days in a row also cost 10% more each, to 30%) | 49.9%, 51 | 53.2%, 90 | 48.3%, 23 | 48.6%, 27 |
+
+- Good-streak momentum is a gentle reward of about +5 wins in 100 for average play in Dickson, and does not change the safe seats.
+- Two-way momentum leaves average and good play about the same but punishes runs of bad days. Random play loses Sydney 73 times in 100 instead of 58.
+- At 10% a day, momentum is flavour, not a strategy. To make it something to plan around, use 15% a day to a maximum of 45%, and test that separately.
+
+### How it would show
+
+- **Seat meter:** the band from 50% to the opening is shaded "home ground" with its ×stake, the 2 free points above it are plain, and past that is hatched "hard ground".
+- **Momentum:** three brass chevrons beside the vote share, which light up as good days chain. The ticker says "France has the momentum". On a backfire the chevrons crack and fade.
+- **Two-way slump:** grey cracked chevrons pointing down, with "Campaign in a slump · next loss +20%".
+- **Plan preview:** "+4.2 (+5.0 · resistance −1.3 · momentum +0.5)".

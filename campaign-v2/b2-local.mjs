@@ -22,6 +22,7 @@ const engine=require('../assets/js/engine.js')
 const data=engine.prepare(window.SIM.DATA)
 const seeds=Number(process.argv[2]||100)
 const file=process.argv[3]?openSync(process.argv[3],'w'):undefined
+const dump=process.env.DUMP?openSync(process.env.DUMP,'w'):undefined
 const revision=execFileSync('git',['rev-parse','--short','HEAD'],{encoding:'utf8'}).trim()
 const leader='anthony_albanese'
 const seats=Object.keys(homes)
@@ -71,7 +72,8 @@ function campaign(seat,seed,policy){
   if(after.history.at(-1)&&!after.history.at(-1).success)backfires++
   if(after.pending)save=reply(save,sites,1)
  }
- const {g,pp}=play(save,sites)
+ const {g,pp,history}=play(save,sites)
+ if(process.env.DUMP)writeSync(dump,JSON.stringify({seat,seed,policy,days:history.map(h=>[+(h.delta).toFixed(3),h.success?1:0])})+'\n')
  const earned=pp.entries.filter(e=>e.change>0).reduce((s,e)=>s+e.change,0)
  const spent=-pp.entries.filter(e=>e.change<0).reduce((s,e)=>s+e.change,0)
  const fin=g.standingLog.at(-1)?.after??[],standing=fin.reduce((s,x)=>s+(x??0),0)
