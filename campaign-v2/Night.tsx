@@ -56,7 +56,7 @@ export function Night({seat,seed,names,primary,pair,share,won,standing,member,on
  return <section className="deskOutcome night"><div className={'nightRoll'+(done?' nDone':'')}>
   <div className="nTv"><div className="nLines" aria-hidden="true"/>
    <div className="nTop"><span className={'nLive'+(done?' off':'')}><i/>{done?'Final · ':'Live · '}{seat}</span>
-    <div className="nRing" aria-label={Math.round(now?.pct??0)+'% counted'}><svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="23" className="track"/><circle cx="28" cy="28" r="23" className="fill" style={{strokeDashoffset:144.5*(1-(now?.pct??0)/100)}}/></svg><b>{Math.round(now?.pct??0)}%<small>counted</small></b></div>
+    <div className="nCount"><div className="nRing" aria-label={Math.round(now?.pct??0)+'% counted'}><svg width="52" height="52" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="23" className="track"/><circle cx="28" cy="28" r="23" className="fill" style={{strokeDashoffset:144.5*(1-(now?.pct??0)/100)}}/></svg><b>{Math.round(now?.pct??0)}%</b></div><small>counted</small></div>
     <div className="nClock"><span>{k?clock(k-1,n):'6:00 pm'}</span><small>Sat 29 April</small></div></div>
    <div className="nSeat"><small className="nK">Two-party preferred</small><h2>{seat}</h2>
     <div className="nDuel">
@@ -87,7 +87,7 @@ export function Night({seat,seed,names,primary,pair,share,won,standing,member,on
      <div><dt>Best booth</dt><dd>{best(booths)}</dd></div></dl></div>
    <div className="nCork"><h4>Achievements</h4><p>{earned.size?earned.size+' earned tonight':'None tonight'} · {log?.owned.size??0} of {achievements.length} overall</p>
     <div className="nPins">{achievements.map((x,i)=>{const fresh=log?.fresh.has(x.id),own=log?.owned.has(x.id)
-     return <div key={x.id} className={'nPin'+(own?'':' lock')+(fresh?' fresh':'')} style={{'--r':[-2,1.5,-1,2,-1.5,1,-2,1][i]+'deg','--d':i} as CSSProperties}><b>{own?x.icon+' ':'🔒 '}{x.name}</b>{x.detail}{fresh&&<em>New</em>}</div>})}</div></div>
+     return <div key={x.id} className={'nPin'+(own?'':' lock')+(fresh?' fresh':'')} style={{'--r':[-.8,.6,-.5,.8,-.6,.5,-.8,.6][i]+'deg','--d':i} as CSSProperties}><span className="nPinIcon" aria-hidden="true">{own?x.icon:'🔒'}</span><span className="nPinText"><b>{x.name}</b><span>{x.detail}</span>{fresh&&<em>New</em>}</span></div>})}</div></div>
    {children&&<details className="nCard nFull"><summary>Full count</summary>{children}</details>}
    <div className="outcomeActions nActs">{actions}</div>
   </div>}

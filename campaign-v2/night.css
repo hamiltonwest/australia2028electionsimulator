@@ -1,6 +1,6 @@
 /* Election night (beta). Motion only runs when the dispatch pace allows it. */
 .night{--nGold:#f3d58a;--nGilt:#c99a3a;--nInk:#1a1814;--nPaper:#f8f3e5;--nSub:#8b7c5c;min-width:0;position:relative}
-.cdesk .deskOutcome.night{display:block;overflow:auto;background:#ebe3cf;color:var(--nInk)}
+.cdesk .deskOutcome.night{display:block;overflow:auto;scrollbar-width:none;background:#ebe3cf;color:var(--nInk)}
 .nightRoll{display:flex;flex-direction:column;gap:14px;padding:0 0 16px;font-size:15px;color:var(--nInk)}
 .nK{display:block;font:700 12px/1.3 'Source Sans 3',system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#a89a7d}
 .nTv{position:relative;overflow:hidden;border-radius:16px;border:1px solid #3a3226;color:#efe6cf;background:radial-gradient(120% 80% at 50% 0%,#2b2418,#120f0b 70%);box-shadow:0 10px 26px rgba(0,0,0,.3)}
@@ -9,12 +9,12 @@
 .nLive{display:flex;align-items:center;gap:8px;font:700 12px 'Source Sans 3',sans-serif;letter-spacing:.14em;text-transform:uppercase}
 .nLive i{width:10px;height:10px;border-radius:50%;background:#e13940}
 .nLive.off i{background:var(--nGold)}
-.nRing{position:relative;width:56px;height:56px}
+.nCount{display:flex;flex-direction:column;align-items:center;gap:2px}.nCount>small{font:600 12px 'Source Sans 3',sans-serif;color:#a89a7d}
+.nRing{position:relative;width:52px;height:52px}
 .nRing svg{transform:rotate(-90deg)}
 .nRing circle{fill:none;stroke-width:6}.nRing .track{stroke:rgba(255,255,255,.1)}
 .nRing .fill{stroke:var(--nGold);stroke-linecap:round;stroke-dasharray:144.5}
-.nRing b{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font:700 14px/1 'Source Sans 3',sans-serif}
-.nRing b small{font-size:12px;font-weight:600;color:#a89a7d;margin-top:2px}
+.nRing b{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font:700 13px/1 'Source Sans 3',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .nClock{text-align:right;font:600 22px/1.1 Fraunces,Georgia,serif;color:var(--nGold);font-variant-numeric:tabular-nums}
 .nClock small{display:block;font:600 12px 'Source Sans 3',sans-serif;color:#a89a7d}
 .nSeat{position:relative;padding:12px 14px 4px}
@@ -87,10 +87,13 @@
 .nCork h4{margin:0;font:700 20px Fraunces,Georgia,serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
 .nCork>p{margin:2px 0 14px;font-size:13px;font-weight:600;color:#fff4dd}
 .nPins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
-.nPin{position:relative;padding:12px 10px 10px;border-radius:4px;background:#fffaf0;box-shadow:0 4px 8px rgba(0,0,0,.3);font-size:13px;line-height:1.3;transform:rotate(var(--r))}
+.nPin{position:relative;display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:start;padding:14px 10px 12px;border-radius:4px;background:#fffaf0;box-shadow:0 4px 8px rgba(0,0,0,.3);font-size:13px;line-height:1.3;transform:rotate(var(--r))}
 .nPin::before{content:'';position:absolute;top:-6px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff9a9c,#b8474c);box-shadow:0 2px 3px rgba(0,0,0,.4)}
-.nPin b{display:block;margin-bottom:2px;font:700 15px Fraunces,Georgia,serif}
-.nPin em{display:inline-block;margin-left:6px;padding:2px 6px;border-radius:5px;background:var(--nInk);color:var(--nGold);font:700 12px 'Source Sans 3',sans-serif;letter-spacing:.06em;text-transform:uppercase;font-style:normal}
+.nPinIcon{font-size:18px;line-height:22px;text-align:center}
+.nPinText{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.nPin b{display:block;font:700 15px/1.2 Fraunces,Georgia,serif}
+.nPinText>span{font-size:13px;line-height:1.3}
+.nPin em{display:inline-block;margin-top:2px;padding:2px 6px;border-radius:5px;background:var(--nInk);color:var(--nGold);font:700 12px 'Source Sans 3',sans-serif;letter-spacing:.06em;text-transform:uppercase;font-style:normal}
 .nPin.lock{background:#e8dfcc;color:#7d705a}.nPin.lock b{color:#7d705a}
 .nPin.lock::before{background:radial-gradient(circle at 35% 35%,#ccc,#888)}
 .nFull summary{min-height:44px;display:flex;align-items:center;font:700 17px Fraunces,Georgia,serif;cursor:pointer}
@@ -131,3 +134,5 @@
 @keyframes nPin{from{transform:translateY(-24px) rotate(0);opacity:0}to{transform:rotate(var(--r));opacity:1}}
 .nStrip small{font:700 12px 'Source Sans 3',sans-serif;color:#6b5d44}
 
+.cdesk .deskOutcome.night::-webkit-scrollbar{display:none}
+@media (max-width:980px){.cdesk.noHand:has(.deskOutcome.night) .mapColumn{display:none}}

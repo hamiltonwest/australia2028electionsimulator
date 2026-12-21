@@ -46,6 +46,9 @@
 :root[data-pace]:not([data-pace="0"]) .cdesk .htvMeterBar i,:root[data-pace]:not([data-pace="0"]) .cdesk .htvMeterBar u{transition:width .45s var(--settle),left .45s var(--settle)}
 .cdesk .htvMeter small{font-size:13px;color:var(--sub)}
 .cdesk .htvFlow{display:grid;grid-template-columns:1fr auto;gap:3px 8px;margin-top:4px;font-size:13px}.cdesk .htvFlow b{font-weight:700}.cdesk .htvFlow em{font-style:normal;font-weight:800}
-.cdesk .htvFlow i{grid-column:1/-1;height:7px;border-radius:4px;background:linear-gradient(90deg,var(--gilt) var(--a),var(--gold) var(--a) var(--b),#e4dccb var(--b))}
-.cdesk .htvFlow i.down{background:linear-gradient(90deg,var(--gilt) var(--a),#c58a6a var(--a) var(--b),#e4dccb var(--b))}
+.cdesk .htvFlow i{grid-column:1/-1;height:12px;border-radius:6px;box-shadow:inset 0 0 0 1px #0002;background:linear-gradient(90deg,#7d6a45 var(--a),#2f8a4a var(--a) var(--b),#e4dccb var(--b))}
+.cdesk .htvFlow em.up{color:#2a7a42}.cdesk .htvFlow em.down{color:#b0362c}
+.cdesk .htvFlow em small{margin-left:6px;padding:1px 6px;border-radius:5px;font-size:12px;color:#fff;background:#2a7a42}
+.cdesk .htvFlow em.down small{background:#b0362c}
+.cdesk .htvFlow i.down{background:linear-gradient(90deg,#7d6a45 var(--a),transparent var(--a) var(--b),#e4dccb var(--b)),repeating-linear-gradient(135deg,#c0392b 0 4px,#e7a69e 4px 8px)}
 @media (max-width:760px){.cdesk .htvMeter{margin:12px 12px 0}}

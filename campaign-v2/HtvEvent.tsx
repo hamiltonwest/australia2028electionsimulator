@@ -47,7 +47,7 @@ export function HtvEvent({seat,front,defaults,power,unity,follow,preview,commit}
       return <button key={id} type="button" role="radio" aria-checked={deal===id} className={'htvDeal'+(deal===id?' on':'')} disabled={short(id)} onClick={()=>pick(id)}>
        <span className="htvDealHead"><b>{x.name}</b>{id!=='open'&&<em className={gain>=.05?'up':gain<=-.05?'down':'flat'}>{signed(gain)}</em>}</span>
        <span className="htvDealText">{x.blurb}</span>
-       {moved(id).map(f=><span key={f.n} className="htvFlow"><b>{f.n} to Labor</b><em>{Math.round(f.from*100)}% → {Math.round(f.to*100)}%</em><i style={{'--a':Math.round(Math.min(f.from,f.to)*100)+'%','--b':Math.round(Math.max(f.from,f.to)*100)+'%'} as CSSProperties} className={f.to>=f.from?'up':'down'}/></span>)}
+       {moved(id).map(f=><span key={f.n} className="htvFlow"><b>{f.n} to Labor</b><em className={f.to>=f.from?'up':'down'}>{Math.round(f.from*100)}% → {Math.round(f.to*100)}%<small>{f.to>=f.from?'▲':'▼'} {Math.abs(Math.round(f.to*100)-Math.round(f.from*100))}</small></em><i style={{'--a':Math.round(Math.min(f.from,f.to)*100)+'%','--b':Math.round(Math.max(f.from,f.to)*100)+'%'} as CSSProperties} className={f.to>=f.from?'up':'down'}/></span>)}
        <span className="htvDealCost">{short(id)?'Needs '+x.cost+' Power · you have '+power:x.price}</span>
       </button>})}</div>
      <p className="htvNote">Each figure is the change after preferences against an open ticket.</p>
