@@ -30,9 +30,9 @@ function Card({id,seat,party,choose,label}:{seat:SeatName,id:Nominee,party?:Lead
 
 const partyCard:Record<string,[string,string|undefined]>={ALP:['#E13940','alp'],LNP:['#1C4F9C','lnp'],GRN:['#10C25B','grn'],ONP:['#F36C21','onp'],KAP:['#8b2635','kap'],DEM:['#b88200','dem'],IND:['#8c9196',undefined]}
 const nationals=new Set(['John McEwen','Doug Anthony','Tim Fischer','Joh Bjelke-Petersen'])
-export function Portrait({person,party,candidate,choose,label,badge,caption,traits,coalition=false,team}:{
+export function Portrait({person,party,candidate,choose,label,badge,caption,traits,coalition=false,team,art}:{
  person:{name:string,grade:string,party:string,number:number,total:number,art:{src:string,pos:string,credit:string}},
- party?:Leader,candidate?:Nominee,choose:()=>void,label:string,badge:string,caption:string,traits:string[],coalition?:boolean,team?:string}){
+ party?:Leader,candidate?:Nominee,choose:()=>void,label:string,badge:string,caption:string,traits:string[],coalition?:boolean,team?:string,art?:React.ReactNode}){
  const [good,bonus,bad,cost]=traits
  // Beta: every card wears its own party's colour and crest, as in the original campaign.
  const code=trial?(team==='Independent'?'IND':team==='Greens'?'GRN':coalition&&person.party==='ALP'?'LNP':person.party):''
@@ -42,7 +42,7 @@ export function Portrait({person,party,candidate,choose,label,badge,caption,trai
  <span className="tc-3d"><span className="tc-flip"><span className="tc-face tc-front">
  <span className="tc-top"><b className="lt-name">{person.name}</b>{trial?<span className="tc-pcrest">{logo?<img className={'tc-logo'+(nat?' nat':code==='KAP'?' kap':code==='DEM'?' dem':'')} src={'../assets/img/logos/'+logo+'.png'} alt=""/>:<span className="tc-oth-crest">{code||'IND'}</span>}</span>:
  team&&!coalition&&team!=='Labor'?<b className="teamMark">{team}</b>:person.grade==='V'?<b>{person.party}</b>:<img className="crest" src={'../assets/img/logos/'+(coalition?'lnp':'alp')+'.png'} alt=""/>}</span>
- <span className="tc-art"><img className="lt-ph" src={'../'+person.art.src} alt="" style={{objectPosition:person.art.pos}}/>
+ <span className={'tc-art'+(art?' cork':'')}>{art??<img className="lt-ph" src={'../'+person.art.src} alt="" style={{objectPosition:person.art.pos}}/>}
  <i className="tc-holo"/><span className="lt-badge ch">{badge}</span></span>
  <span className="tc-type">{team??(person.grade==='V'?'Vault guest':coalition?'Coalition':'Labor')} <small>{caption}</small></span>
  <span className="tc-moves">

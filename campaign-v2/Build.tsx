@@ -88,6 +88,34 @@ function NationMap({seat,national,pick}:{seat?:string,national:boolean,pick:(s:s
  </div>
 }
 
+function useShapes(){
+ const [list,setList]=useState<Shape[]>([])
+ useEffect(()=>{loadShapes().then(setList).catch(()=>{})},[])
+ return list
+}
+// ——— Candidates and members: a campaign corkboard instead of a stretched portrait ———
+const partyLong:Record<string,string>={ALP:'Labor',LNP:'Coalition',COA:'Coalition',IND:'Independent',GRN:'Greens',KAP:'Katter’s Australian',DEM:'Democrats'}
+const finalists:Record<string,string>={ALP:'Labor',LP:'Liberal',LNP:'LNP',NP:'Nationals',GRN:'Greens',IND:'Independent',ON:'One Nation',KAP:'Katter’s'}
+function Cork({name,seat,party,photo,fallback}:{name:string,seat:string,party:string,photo:string,fallback:{src:string,pos:string}}){
+ const shapes=useShapes(),shape=shapes.find(s=>s.name===seat),row=rows.find(r=>r.name===seat)
+ const [src,setSrc]=useState(photo)
+ useEffect(()=>setSrc(photo),[photo])
+ const r=results(seat),[a,b]=r?.f??[]
+ let share=0
+ if(r){let x=0,y=0;for(const k in r.t){x+=r.t[k][0];y+=r.t[k][1]}share=x/(x+y)*100}
+ const pad=(box:[number,number,number,number])=>{const w=box[2]-box[0],h=box[3]-box[1],m=Math.max(w,h)*.12;return [box[0]-m,box[1]-m,w+2*m,h+2*m].map(v=>v.toFixed(2)).join(' ')}
+ return <span className="ck" aria-hidden="true">
+  <span className="ck-photo" style={{'--n':Math.max(10,name.length)} as CSSProperties}><img src={src} alt="" style={src===photo?undefined:{objectPosition:fallback.pos}} onError={()=>setSrc('../'+fallback.src)}/><b>{name}</b><i className="ck-pin"/></span>
+  <span className="ck-note"><i className="ck-tape"/>
+   {shape?<svg viewBox={pad(shape.box)} preserveAspectRatio="xMidYMid meet"><path d={shape.d}/></svg>:<span className="ck-blank"/>}
+   <b>{seat}</b></span>
+  <span className="ck-card"><i className="ck-pin small"/>
+   <small>{partyLong[party]??party}{row?' · '+row.state:''}</small>
+   {a&&b?<><b>2025: {finalists[a[1]]??a[1]} {share.toFixed(1)}%</b><small>vs {finalists[b[1]]??b[1]} · margin {(share-50).toFixed(1)}</small></>:<b>New seat</b>}
+  </span>
+ </span>
+}
+
 // ——— The seat's areas, with the electorate office ———
 function AreaMap({seat}:{seat:string}){
  const data=areasOf(seat),o=office(seat)
@@ -267,9 +295,10 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
     <div className="bd-stage cmp">
      {mode==='national'?<div key={'n'+party} className="bd-card c1 solo" data-coa={party==='COA'||undefined}><Portrait person={nationalCards[party]} coalition={party==='COA'} badge={nat.office} caption="National" traits={[nat.strength,nat.good,nat.liability,nat.bad]} label="" choose={()=>{}}/></div>:
      ready&&cand&&nominee?<>
-      <div key={'c'+seat+nominee} className="bd-card c1"><Portrait person={cand} candidate={nominee} badge="Candidate" caption={seat} traits={localTraits[nominee]} label="" choose={()=>{}}/></div>
+      <div key={'c'+seat+nominee} className="bd-card c1"><Portrait person={cand} candidate={nominee} badge="Candidate" caption={seat} traits={localTraits[nominee]} label="" choose={()=>{}}
+       art={<Cork name={cand.name} seat={seat} party={cand.party} photo={imageOf(cand.name)} fallback={cand.art}/>}/></div>
       <div key={'l'+leader} className="bd-card c2"><Portrait person={lead} party={leader} badge="Party leader" caption="Party-wide" traits={[lead.strength,effects[leader][0],lead.liability,effects[leader][1]]} label="" choose={()=>{}}/></div>
-     </>:<div key={'m'+seat} className="bd-card c1 solo soon" data-party={row.party}><Portrait person={memberCard} coalition={row.party==='LNP'} team={partyName[row.party]} badge="Sitting member" caption={seat} traits={['Their own campaign style','Arrives with this seat’s data.','Not yet in the beta',seat+' needs its map, places and areas first.']} label="" choose={()=>{}}/>
+     </>:<div key={'m'+seat} className="bd-card c1 solo soon" data-party={row.party}><Portrait person={memberCard} coalition={row.party==='LNP'} team={partyName[row.party]} badge="Sitting member" caption={seat} art={<Cork name={row.member} seat={seat} party={row.party} photo={imageOf(row.member)} fallback={memberCard.art}/>} traits={['Their own campaign style','Arrives with this seat’s data.','Not yet in the beta',seat+' needs its map, places and areas first.']} label="" choose={()=>{}}/>
       <span className="bd-ribbon">Coming in a later wave</span></div>}
     </div>
     {mode==='local'&&ready&&<div className="bd-pickers">
