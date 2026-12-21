@@ -613,6 +613,11 @@ Election night should be the moment players play towards. In beta local campaign
 - Once the seat is called, the map zooms out to the nation. Every seat is declared from east to west, and the House fills in the sandbox's chamber layout: Speaker, government bench, opposition across the table, crossbench round the curve.
 - Buttons for 1×, 2× and 4× speed and Skip sit at the top of the panel.
 - Finished nights can switch between the seat and the nation.
+- **Broadcast pass (22 Dec):**
+  - The whole count panel uses the news look: navy panels, yellow label tabs, flat party blocks and heavy capital lettering.
+  - The House panel sits under the map, above first preferences.
+  - The panel keeps one width (`contain:inline-size`).
+  - For phones, the local map is a single image layer moved with a CSS transform (GPU zoom), and the national seats are drawn only once the count leaves the seat. No SVG filters run while the map moves.
 - **TV look (22 Dec):** flat election-coverage colours: pale grey land, white roads, strong blue water and a thick shadowed seat border.
   - A red LIVE bug (FINAL when settled) sits in the top left.
   - Each declared booth slides in as a lower third, with the booth name on white and each party's share on its own colour.

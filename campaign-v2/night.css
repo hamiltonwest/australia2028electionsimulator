@@ -253,3 +253,64 @@
 .night .nControls button+button{border-left:1px solid #2a3442}
 .night .nControls button[aria-pressed=true]{background:#2a3442;color:#f3d58a;box-shadow:inset 0 -3px #f3d58a}
 .night .nControls .nSkipBtn{background:#e13940;color:#fff;letter-spacing:.12em;text-transform:uppercase}
+
+/* ===== Broadcast pass (22 Dec): one steady width, one news look, light on phones ===== */
+.cdesk .deskOutcome.night{width:100%;max-width:100%;min-width:0;contain:inline-size}
+.nightRoll,.nightRoll>*,.nTv>*{min-width:0}
+.nTv{--tv:#0f1620;--tv2:#18222f;--tvLine:#2a3646;--tvY:#f3d58a;background:linear-gradient(180deg,#141d29,#0c121a);border-color:var(--tvLine);border-radius:12px;font-family:'Source Sans 3',sans-serif}
+.nLines{display:none}
+.nTop{border-bottom:1px solid var(--tvLine);padding:10px 12px}
+.nLive{gap:0;letter-spacing:.12em;font-weight:800;border-radius:4px;overflow:hidden}
+.nLive i{width:auto;height:auto;border-radius:0;background:#e13940;padding:5px 9px;display:flex;align-items:center}
+.nLive i::before{content:'';width:7px;height:7px;border-radius:50%;background:#fff}
+.nLive.off i{background:#3a4656}
+.nLive{background:#0b1016}
+.nLive{padding-right:9px}
+.nLive i+*{margin-left:8px}
+.nClock{font:800 22px/1 'Source Sans 3',sans-serif;color:#fff;letter-spacing:.02em}
+.nClock small{margin-top:3px;font-weight:700;color:#8b97a8;letter-spacing:.06em;text-transform:uppercase}
+.nRing .track{stroke:#243041}.nRing .fill{stroke:var(--tvY)}
+.nCount>small{color:#8b97a8;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.nSeat{padding:12px 12px 2px}
+.nSeat .nK{color:var(--tvY);font-weight:800}
+.nSeat h2{font:800 30px/1 'Source Sans 3',sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:3px 0 10px}
+.nDuel{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.nSide{border-radius:4px;padding:9px 11px 10px;background:var(--p);box-shadow:inset 0 -3px #0003}
+.nSide.lead{box-shadow:inset 0 4px var(--tvY),inset 0 -3px #0003}
+.nSide small{font-weight:800;letter-spacing:.12em}
+.nSide b{font:800 34px/1.05 'Source Sans 3',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.nSide span{font-weight:600}
+.nTug{height:10px;border-radius:2px;margin:10px 0 4px}
+.nTug i{background:#e13940}
+.nTugL{color:#8b97a8;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.nZoom{margin:10px 12px 0;border-radius:6px;border:1px solid var(--tvLine,#2a3646);height:min(56vh,380px);contain:strict}
+.nNatSvg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.nLocal{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;backface-visibility:hidden}
+.nLocal img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+.nLocal svg{position:absolute;inset:0;overflow:visible}
+.nSeatHalo{fill:none;stroke:#ffffffb3;stroke-width:8px;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.nSeatLine{fill:none;stroke:#101820;stroke-width:3.5px;vector-effect:non-scaling-stroke;stroke-linejoin:round;filter:none}
+.nZoom.atNation .nLocal{opacity:0}
+.nPinLayer{contain:strict}
+.nZPin{will-change:transform}
+/* House panel, below the map */
+.nHouse{position:relative;left:auto;right:auto;bottom:auto;margin:10px 12px 0;border-radius:6px;border:1px solid var(--tvLine,#2a3646);background:#0b1016;box-shadow:none;grid-template-columns:minmax(0,46%) 1fr}
+.nHouse .nChamber{padding:12px 6px 12px 12px}
+.nHNums b{font-size:30px}
+/* First preferences and the feed */
+.nPrim{padding:14px 12px 4px}
+.nPrim>.nK,.nFeed>.nK{display:inline-block;margin-bottom:6px;padding:3px 8px;border-radius:2px;background:var(--tvY);color:#101820;font-weight:800;letter-spacing:.12em}
+.nPr{grid-template-columns:minmax(0,112px) 1fr 58px;font-weight:600}
+.nPr i{height:8px;border-radius:2px;background:#1f2a38}
+.nPr u{border-radius:2px}
+.nPr b{font-weight:800}
+.nFeed{padding:10px 12px 14px;min-height:0}
+.nRep{border-radius:4px;background:#141d29;border:1px solid #1f2a38;grid-template-columns:62px minmax(0,1fr) auto}
+.nRep time{color:var(--tvY);font-weight:700}
+.nRep b{border-radius:2px;background:var(--p);font-weight:800}
+.nCall{font-family:'Source Sans 3',sans-serif;background:linear-gradient(90deg,#101820,#1d2a3a 50%,#101820);color:#fff;border-top:3px solid var(--tvY,#f3d58a);border-bottom:3px solid var(--tvY,#f3d58a)}
+.nCall small{color:#f3d58a;font-weight:800}
+.nCall b{font:800 26px/1.1 'Source Sans 3',sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.night .nControls{margin:10px auto 0}
+@media (min-width:981px){.nZoom{height:min(50vh,420px)}}
+@media (max-width:380px){.nSide b{font-size:28px}.nSeat h2{font-size:26px}}

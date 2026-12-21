@@ -44,13 +44,14 @@ type Props={seat:string,booths:readonly Booth[],k:number,rival:string,phase:'cou
  nation?:{name:string,winner:string,state:string}[],names:Record<string,string>,won:boolean,onNation:()=>void,pace:number}
 
 export function NightMap({seat,booths,k,rival,phase,nation,names,won,onNation,pace}:Props){
- const box=useRef<HTMLDivElement>(null),svg=useRef<SVGSVGElement>(null),pinLayer=useRef<HTMLDivElement>(null),natG=useRef<SVGGElement>(null)
+ const box=useRef<HTMLDivElement>(null),svg=useRef<SVGSVGElement>(null),layer=useRef<HTMLDivElement>(null),pinLayer=useRef<HTMLDivElement>(null),natG=useRef<SVGGElement>(null)
  const [art,setArt]=useState<{url:string,art:Art}|null>(null)
  const [seats,setSeats]=useState<Seat[]>([])
  const [view,setView]=useState<'seat'|'nation'>('seat')
  const [house,setHouse]=useState<House|null>(null)
  const [news,setNews]=useState<string[]>([])
  const say=(t:string)=>setNews(n=>[t,...n].slice(0,8))
+ const paintedArt=useRef<number[]|null>(null),natOn=useRef(false)
  const cam=useRef([0,0,1,1]),raf=useRef(0),speed=useRef(pace)
  speed.current=pace
  const states=Object.fromEntries((nation??[]).map(r=>[r.name,r.state]))
@@ -61,10 +62,14 @@ export function NightMap({seat,booths,k,rival,phase,nation,names,won,onNation,pa
  const aspect=()=>{const el=box.current;return el&&el.clientWidth?el.clientHeight/el.clientWidth:1}
  const frame=(cx:number,cy:number,w:number,h=0)=>{const a=aspect(),W2=Math.max(w,h/a);return [cx-W2/2,cy-W2*a/2,W2,W2*a]}
  // Screen pins follow the camera every frame, so they keep their size while the map zooms.
- const place=()=>{const s=svg.current,layer=pinLayer.current;if(!s||!layer)return
-  const [x0,y0,w,h]=cam.current,W=s.clientWidth,H=s.clientHeight,sc=Math.max(W/w,H/h),ox=(W-w*sc)/2,oy=(H-h*sc)/2
-  for(const p of Array.from(layer.children) as HTMLElement[]){const x=Number(p.dataset.x),y=Number(p.dataset.y);p.style.transform=`translate(${(ox+(x-x0)*sc).toFixed(1)}px,${(oy+(y-y0)*sc).toFixed(1)}px)`}}
- const set=(c:number[])=>{cam.current=c;svg.current?.setAttribute('viewBox',c.map(v=>v.toFixed(5)).join(' '));place()}
+ // The local map is one composited layer moved with a CSS transform, so the phone's GPU does the zooming.
+ // The national seats are only drawn once the count leaves the seat.
+ const place=()=>{const el=box.current,pins=pinLayer.current;if(!el)return
+  const [x0,y0,w,h]=cam.current,W=el.clientWidth,H=el.clientHeight,sc=Math.max(W/w,H/h),ox=(W-w*sc)/2,oy=(H-h*sc)/2
+  const l=layer.current,a=paintedArt.current
+  if(l&&a){const [lx,ly,sx,sy]=a;l.style.transform=`translate3d(${(ox+(lx-x0)*sc).toFixed(2)}px,${(oy+(ly-y0)*sc).toFixed(2)}px,0) scale(${(sx*sc).toFixed(6)},${(sy*sc).toFixed(6)})`}
+  if(pins)for(const p of Array.from(pins.children) as HTMLElement[]){const x=Number(p.dataset.x),y=Number(p.dataset.y);p.style.transform=`translate3d(${(ox+(x-x0)*sc).toFixed(1)}px,${(oy+(y-y0)*sc).toFixed(1)}px,0)`}}
+ const set=(c:number[])=>{cam.current=c;if(natOn.current)svg.current?.setAttribute('viewBox',c.map(v=>v.toFixed(5)).join(' '));place()}
  const fly=(to:number[],ms:number)=>new Promise<void>(res=>{cancelAnimationFrame(raf.current);if(!ms){set(to);return res()}
   const from=cam.current.slice(),t0=performance.now(),lw=Math.log(from[2]),lw2=Math.log(to[2])
   const f=(t:number)=>{let q=Math.min(1,(t-t0)/ms);q=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2
@@ -72,7 +77,7 @@ export function NightMap({seat,booths,k,rival,phase,nation,names,won,onNation,pa
    set([cx-w/2,cy-h/2,w,h]);if(q<1)raf.current=requestAnimationFrame(f);else res()}
   raf.current=requestAnimationFrame(f)})
  useLayoutEffect(()=>{set(frame(seatBox.cx,seatBox.cy,seatBox.w));const o=new ResizeObserver(()=>set(frame(cam.current[0]+cam.current[2]/2,cam.current[1]+cam.current[3]/2,cam.current[2])));if(box.current)o.observe(box.current);return ()=>{o.disconnect();cancelAnimationFrame(raf.current)}},[seat])
- useLayoutEffect(place)
+ useLayoutEffect(()=>{if(natOn.current)svg.current?.setAttribute('viewBox',cam.current.map(v=>v.toFixed(5)).join(' '));place()})
  // Count: fly ahead to the next of the first booths, then pull back to the whole seat.
  useEffect(()=>{const b=k?booths[k-1]:undefined;if(phase!=='count'||!b)return
   const lead=b.v>=50?(names.ALP??'Labor'):(names[rival]??rival),pct=Math.max(b.v,100-b.v).toFixed(1)
@@ -116,32 +121,35 @@ export function NightMap({seat,booths,k,rival,phase,nation,names,won,onNation,pa
  const local=art&&art.art.bounds
  const lx=local?local[0][1]:0,ly=local?Y(local[1][0]):0,sx=local?(local[1][1]-local[0][1])/art!.art.w:1,sy=local?(Y(local[0][0])-Y(local[1][0]))/art!.art.h:1
  const seatPath=(art?.art as unknown as {paths?:Record<string,string>})?.paths?.seat
+ paintedArt.current=local?[lx,ly,sx,sy]:null
+ natOn.current=phase!=='count'
  const majority=Math.floor((nation?.length??150)/2)+1
  const finalGov=nation&&nation.filter(r=>coalition.has(r.winner)).length>nation.filter(r=>r.winner==='ALP').length?'COA':'ALP'
- return <div className={'nZoom'+(view==='nation'?' atNation':'')} ref={box}>
-  <svg ref={svg} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-   <defs><filter id="nTvShadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0.15" dy="0.35" stdDeviation="0.3" floodOpacity=".35"/></filter></defs>
-   <rect x="100" y="-60" width="70" height="80" fill="#7fb3d5"/>
-   <g ref={natG} className="nNat" filter="url(#nTvShadow)">{seats.map(s=><path key={s.name} data-n={s.name} d={s.d}/>)}</g>
-   {art&&<g className="nLocal" transform={`translate(${lx} ${ly}) scale(${sx} ${sy})`}>
-    <image href={art.url} x="0" y="0" width={art.art.w} height={art.art.h} preserveAspectRatio="none"/>
-    {seatPath&&<path d={seatPath} className="nSeatLine"/>}</g>}
-  </svg>
+ return <><div className={'nZoom'+(view==='nation'?' atNation':'')} ref={box}>
+  {phase!=='count'&&<svg ref={svg} className="nNatSvg" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+   <g ref={natG} className="nNat">{seats.map(s=><path key={s.name} data-n={s.name} d={s.d}/>)}</g>
+  </svg>}
+  {art&&<div className="nLocal" ref={layer} style={{width:art.art.w,height:art.art.h}}>
+   <img src={art.url} alt="" width={art.art.w} height={art.art.h} decoding="async"/>
+   {seatPath&&<svg viewBox={`0 0 ${art.art.w} ${art.art.h}`} width={art.art.w} height={art.art.h} aria-hidden="true"><path d={seatPath} className="nSeatHalo"/><path d={seatPath} className="nSeatLine"/></svg>}
+  </div>}
   <div className="nPinLayer" ref={pinLayer}>{booths.slice(0,k).map((b,i)=>b.kind==='booth'&&b.at?<i key={b.name} data-x={b.at[1]} data-y={Y(b.at[0])} className={'nZPin'+(i<FIRST?' big':'')} style={{'--p':colour(party(b.v))} as CSSProperties}><b/></i>:null)}</div>
   {!art&&<span className="nZWait">Loading the map…</span>}
   <div className="nBug" aria-hidden="true"><span className="nLiveBug">{phase==='settled'?'FINAL':'LIVE'}</span>{phase!=='settled'&&<span className="nBugName">Election ’28</span>}</div>
   <div className={'nZCall'+(showCall?' in':'')} aria-live="polite">{last&&<><div className="nL3Top"><small>{last.kind==='booth'?'Booth declared':last.kind==='postal'?'Postal votes':'Pre-poll centre'}</small><b>{last.kind==='postal'?'Postal votes':last.name}</b></div>
    <div className="nL3Res"><em style={{background:colour('ALP')}}>{names.ALP??'Labor'} <b>{last.v.toFixed(1)}%</b></em><em style={{background:colour(rival)}}>{names[rival]??rival} <b>{(100-last.v).toFixed(1)}%</b></em></div></>}</div>
-  {house&&<div className={'nHouse'+(house.n>=(nation?.length??150)?' final'+(house.a>=majority?'':house.c>=majority?' gC':' gH'):'')}>
-   <Chamber house={house} gov={finalGov}/>
-   <div className="nHText"><small className="nHKicker">House of Representatives</small>
-    <div className="nHNums"><span style={{color:'#ff9a9d'}}><b>{house.a}</b>{names.ALP??'Labor'}</span><span><b>{house.o}</b>Others</span><span style={{color:'#9ab9ef'}}><b>{house.c}</b>{names.COA??'Coalition'}</span></div>
-    <p>{house.n<(nation?.length??150)?house.n+' of '+(nation?.length??150)+' declared · '+majority+' to govern':house.a>=majority?'Labor forms government':house.c>=majority?'Coalition forms government':'Hung parliament'}</p></div></div>}
+
   <div className="nTick" aria-hidden="true"><b>{phase==='nation'?'NATIONAL':phase==='settled'?'RESULT':'LATEST'}</b><div><span key={news.length>0?'on':'off'}>{(news.length?news:['POLLS HAVE CLOSED · COUNTING UNDER WAY IN '+seat.toUpperCase()]).join('  ◆  ')}  ◆  </span></div></div>
   {phase==='settled'&&nation&&<div className="nZToggle" role="group" aria-label="Map view">
    <button type="button" aria-pressed={view==='seat'} onClick={()=>setView('seat')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10.5A6 6 0 0 1 18 10.5C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/></svg>{seat}</button>
    <button type="button" aria-pressed={view==='nation'} onClick={()=>setView('nation')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 5 8l3-1 1-2 3 1 2-2 2 2 1 3 3 2 1 3-1 3-3 2-2-1-2 1-2-1-3 1-2-2 1-2-3-1z"/></svg>Nation</button></div>}
  </div>
+  {house&&<div className={'nHouse'+(house.n>=(nation?.length??150)?' final'+(house.a>=majority?'':house.c>=majority?' gC':' gH'):'')}>
+   <Chamber house={house} gov={finalGov}/>
+   <div className="nHText"><small className="nHKicker">House of Representatives</small>
+    <div className="nHNums"><span style={{color:'#ff9a9d'}}><b>{house.a}</b>{names.ALP??'Labor'}</span><span><b>{house.o}</b>Others</span><span style={{color:'#9ab9ef'}}><b>{house.c}</b>{names.COA??'Coalition'}</span></div>
+    <p>{house.n<(nation?.length??150)?house.n+' of '+(nation?.length??150)+' declared · '+majority+' to govern':house.a>=majority?'Labor forms government':house.c>=majority?'Coalition forms government':'Hung parliament'}</p></div></div>}
+ </>
 }
 
 type House={a:number,c:number,o:number,n:number,cross:string[]}
