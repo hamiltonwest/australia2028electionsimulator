@@ -128,6 +128,36 @@ function status(saveKey:string,days=DAYS){
  }catch{return 'Start campaign'}
 }
 
+const logos:Record<string,string>={ALP:'alp',LNP:'lnp',GRN:'grn'}
+function Logo({party}:{party:string}){
+ return <span className={'bd-logo p-'+party} title={partyName[party]}>{logos[party]?<img src={'../assets/img/logos/'+logos[party]+'.png'} alt={partyName[party]}/>:<b>IND</b>}</span>
+}
+// A short row of faces: the current pick and a few others, with the rest in a pop-up grid.
+type Item={id:string,name:string,art:{src:string,pos:string},open:boolean,vault?:boolean}
+function Picker({label,items,value,pick,attr}:{label:string,items:Item[],value?:string,pick:(id:string)=>void,attr?:string}){
+ const [all,show]=useState(false),box=useRef<HTMLDivElement>(null)
+ const order=[...items].sort((a,b)=>Number(b.id===value)-Number(a.id===value)||Number(b.open)-Number(a.open))
+ const row=order.slice(0,5),more=items.length-row.length
+ const unlocked=items.filter(i=>i.open&&!i.vault).length,total=items.filter(i=>!i.vault).length,vault=items.filter(i=>i.vault).length
+ useEffect(()=>{
+  if(!all)return
+  const off=(e:Event)=>{if(e instanceof KeyboardEvent?e.key==='Escape':!box.current?.contains(e.target as Node))show(false)}
+  document.addEventListener('keydown',off);document.addEventListener('pointerdown',off)
+  return ()=>{document.removeEventListener('keydown',off);document.removeEventListener('pointerdown',off)}
+ },[all])
+ const face=(i:Item,big=false)=><button key={i.id} {...(attr?{[attr]:i.id}:{})} aria-pressed={i.id===value} disabled={!i.open} title={i.name+(i.open?'':' · Win with them in the original campaign to unlock')}
+  onClick={()=>{pick(i.id);show(false)}}><img src={'../'+i.art.src} alt={big?'':i.name} style={{objectPosition:i.art.pos}}/>{!i.open&&<i aria-hidden="true">🔒</i>}{big&&<span>{i.name}</span>}</button>
+ return <div className="bd-pick" ref={box}>
+  <small>{label}</small>{row.map(i=>face(i))}
+  {more>0&&<button className="bd-more" aria-expanded={all} onClick={()=>show(!all)}>+{more}</button>}
+  {label==='Party leader'&&<span className="bd-pickNote">{unlocked} of {total} unlocked{vault?' · '+vault+' Vault':''}</span>}
+  {all&&<div className="bd-grid" role="dialog" aria-label={'All '+label.toLowerCase()+'s'}>
+   <header><b>{label}</b><span>{items.filter(i=>i.open).length} of {items.length} available</span><button className="bd-x" aria-label="Close" onClick={()=>show(false)}>×</button></header>
+   <div>{order.map(i=>face(i,true))}</div>
+  </div>}
+ </div>
+}
+
 export type LocalStart={seat:SeatName,nominee:Nominee,leader:Leader,scenario:Scenario}
 export function Build({local,national}:{local:(s:LocalStart)=>void,national:(party:Party,scenario:Scenario)=>void}){
  const [mode,setMode]=useState<'local'|'national'>('local')
@@ -214,8 +244,8 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
      <div className="bd-list" role="listbox" aria-label="Seats">
       {shown.map((r,k)=><button key={r.name} role="option" aria-selected={r.name===seat} className={'bd-ticket'+(r.ready?' ready':'')} data-seat={r.name} style={{'--k':Math.min(k,14)} as CSSProperties} onClick={()=>choose(r.name)}>
        <img src={imageOf(r.member)} alt="" loading="lazy"/>
-       <span><b>{r.name}</b><small>{r.member}</small></span>
-       <i className={'bd-party p-'+r.party}>{partyName[r.party]}</i>
+       <span><b>{r.member}</b><small>{r.name}</small></span>
+       <Logo party={r.party}/>
        <em title="2025 margin after preferences">{r.margin.toFixed(1)}</em>
        {r.ready?<span className="bd-ready">Ready</span>:<span className="bd-soon">Soon</span>}
       </button>)}
@@ -225,8 +255,8 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
      <p className="bd-kicker">Lead a party to government</p>
      <NationMap national pick={()=>{}}/>
      <div className="bd-list">{(['ALP','COA'] as Party[]).map(id=><button key={id} className="bd-ticket ready" data-party={id} aria-selected={party===id} onClick={()=>{setParty(id);if(innerWidth<=980)go(1)}}>
-      <img src={imageOf(roles[id].name)} alt=""/><span><b>{id==='ALP'?'Labor':'Coalition'}</b><small>{roles[id].name}</small></span>
-      <i className={'bd-party p-'+(id==='ALP'?'ALP':'LNP')}>{tally[id]??0} seats</i><em/><span className="bd-ready">Ready</span></button>)}</div>
+      <img src={imageOf(roles[id].name)} alt=""/><span><b>{roles[id].name}</b><small>{id==='ALP'?'Labor':'Coalition'} · {tally[id]??0} seats now</small></span>
+      <Logo party={id==='ALP'?'ALP':'LNP'}/><em/><span className="bd-ready">Ready</span></button>)}</div>
     </>}
    </section>
 
@@ -243,11 +273,9 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
       <span className="bd-ribbon">Coming in a later wave</span></div>}
     </div>
     {mode==='local'&&ready&&<div className="bd-pickers">
-     {members.length>1&&<div className="bd-pick"><small>Candidate</small>{members.map(id=><button key={id} aria-pressed={id===nominee} title={nominees[id].name} onClick={()=>setNominee(id)}><img src={'../'+nominees[id].art.src} alt={nominees[id].name} style={{objectPosition:nominees[id].art.pos}}/></button>)}</div>}
-     <div className="bd-pick"><small>Party leader</small>{(Object.keys(leaders) as Leader[]).filter(id=>leaders[id].grade!=='V'||options.includes(id)).slice(0,6).map(id=>{
-      const open=options.includes(id)
-      return <button key={id} aria-pressed={id===leader} disabled={!open} title={leaders[id].name+(open?'':' · Form government with them in the original campaign to unlock')} data-leader={id} onClick={()=>setLeader(id)}><img src={'../'+leaders[id].art.src} alt={leaders[id].name} style={{objectPosition:leaders[id].art.pos}}/>{!open&&<i aria-hidden="true">🔒</i>}</button>})}
-      <span className="bd-pickNote">{options.length} of {Object.values(leaders).filter(l=>l.grade!=='V').length} leaders unlocked</span></div>
+     {members.length>1&&<Picker label="Candidate" value={nominee} pick={id=>setNominee(id as Nominee)} items={members.map(id=>({id,name:nominees[id].name,art:nominees[id].art,open:true}))}/>}
+     <Picker label="Party leader" value={leader} pick={id=>setLeader(id as Leader)} attr="data-leader"
+      items={(Object.keys(leaders) as Leader[]).filter(id=>leaders[id].grade!=='V'||options.includes(id)).map(id=>({id,name:leaders[id].name,art:leaders[id].art,open:options.includes(id),vault:leaders[id].grade==='V'}))}/>
     </div>}
     {mode==='local'&&!ready&&row.party!=='IND'&&row.party!=='GRN'&&<button className="bd-alt" onClick={()=>{setParty(row.party==='ALP'?'ALP':'COA');setMode('national')}}>Lead {row.party==='ALP'?'Labor':'the Coalition'} nationally instead →</button>}
    </section>
