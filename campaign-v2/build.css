@@ -260,6 +260,7 @@ div.bd-areas.none{display:grid;place-items:center;min-height:110px;color:var(--s
  .bd-cols{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
  .bd-cols::-webkit-scrollbar{display:none}
  .bd-cols>*{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:auto}
+ .bd[data-step="0"] .bd-table{clip-path:inset(0)}
  .bd-where{padding:12px 12px 0;border:0}.bd-map{height:150px}
  .bd-table{justify-content:flex-start;padding:14px 12px;gap:8px}
  .bd-table h1{font-size:24px}.bd-sub{font-size:14px}

@@ -3,7 +3,7 @@ import L from 'leaflet'
 // The illustrated map of a local seat, drawn like a printed campaign map. map-tools/local.py prepares the files.
 // One canvas a little larger than the window is redrawn after each move. A zoomed vector image this big is slow on phones.
 type Layers='water'|'wood'|'grass'|'town'|'river'|'rail'|'minor'|'main'|'highway'|'border'|'seat'
-export type Art={seat:string,w:number,h:number,bounds:[[number,number],[number,number]],office:[string,number,number],places:[name:string,lat:number,lon:number,rank:number,inside:0|1][],paths:Record<Layers,string>}
+export type Art={seat:string,w:number,h:number,bounds:[[number,number],[number,number]],coverage?:L.LatLngBoundsLiteral,office:[string,number,number],places:[name:string,lat:number,lon:number,rank:number,inside:0|1][],paths:Record<Layers,string>}
 const loaded=new Map<string,Promise<Art>>()
 export function loadArt(seat:string){
  if(!loaded.has(seat)){
@@ -66,9 +66,10 @@ export class ArtLayer extends L.Layer{
   const map=this._map,size=map?.getSize()
   if(!size?.x||!size.y)return
   const {art,canvas:c}=this,bounds=L.latLngBounds(art.bounds),zoom=map.getZoom()
+  const coverage=art.coverage?L.latLngBounds(art.coverage):bounds
   // Far out, the national map reads better than a smudge of streets.
-  const detail=Math.min(1,Math.max(0,zoom-map.getBoundsZoom(bounds)+1.3))
-  const near=detail>0&&map.getBounds().intersects(bounds)
+  const detail=Math.min(1,Math.max(0,zoom-Math.min(9,map.getBoundsZoom(coverage))+1.3))
+  const near=detail>0&&map.getBounds().intersects(coverage)
   c.style.opacity=String(detail)
   this.shown(near)
   c.style.display=near?'':'none'
@@ -107,15 +108,19 @@ export class ArtLayer extends L.Layer{
   line('rail','#3a3327',1.2*k);x.lineCap='butt';line('rail','#3a3327',4.4*k,[1.3,6.500]);x.lineCap='round'
   line('border','#6b604999',1.4,[5,4])
   // Blend the edge of the street extract into the national map without obscuring it.
-  const edge=Math.min(90/s,Math.min(art.w,art.h)*.08)
+  // Regional paths use the seat's coordinate system and extend beyond its original bounds.
+  const nw=map.latLngToLayerPoint(coverage.getNorthWest()).subtract(a).divideBy(s)
+  const se=map.latLngToLayerPoint(coverage.getSouthEast()).subtract(a).divideBy(s)
+  const extent=se.subtract(nw)
+  const edge=Math.min(160/s,Math.min(extent.x,extent.y)*.08)
   x.save()
   x.globalCompositeOperation='destination-out'
   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
-   const left=dx<0?art.w:0,top=dy<0?art.h:0
+   const left=dx<0?se.x:nw.x,top=dy<0?se.y:nw.y
    const mask=x.createLinearGradient(left,top,left+dx*edge,top+dy*edge)
    mask.addColorStop(0,'black');mask.addColorStop(1,'transparent')
    x.fillStyle=mask
-   x.fillRect(-art.w,-art.h,3*art.w,3*art.h)
+   x.fillRect(nw.x-2,nw.y-2,extent.x+4,extent.y+4)
   }
   x.restore()
   line('seat','#fffaf0',7);line('seat',ink,3.2)
