@@ -790,3 +790,7 @@ Keep new mechanics behind the beta switch while testing. Verify the standard rou
 - **Momentum** uses the brass "hot" news style. It is never red or blue, because those colours are for parties.
 - **Plan preview.** It names any correction in the order Momentum, then Hard ground, and only when the correction is 0.01 points or more.
 - **Next, from the drafts:** a floor line on the seat meter and momentum chevrons beside the vote share. These are planned, not yet built.
+
+### Primary first (H1, 21 Dec 2026)
+- Where a result is shown with the B2 stakes on, the primary comes first and the after-preferences figure second: "+1.4 primary (+1.1 after preferences)". Phone short lines keep only the after-preferences figure.
+- Preference counts list each exclusion as "{Party} out · Labor {share}%", to one decimal, in count order.

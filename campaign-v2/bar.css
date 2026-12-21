@@ -60,3 +60,5 @@
 }
 @media(prefers-reduced-motion:reduce){.cdesk .pie{animation:none}.cdesk .ring circle+circle{transition:none}}
 .cdesk .panel .seatBar{background:var(--oth)}.cdesk .panel .seatBar i{background:var(--alp)}.cdesk .panel .seatBar i+i{background:var(--coa);margin-left:auto}.cdesk .panel .totals b:first-child{color:#b52730}.cdesk .panel .totals b:nth-child(2){color:#1c4f9c}
+/* H1 · the preference count under the vote tables (beta stakes only) */
+.cdesk .countRounds{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}.cdesk .countRounds h3{font-size:16px;margin-bottom:6px}.cdesk .countRounds p{font-size:14px;margin:0 0 8px;color:var(--sub)}.cdesk .countRounds .flow{max-width:380px;font-size:14px}

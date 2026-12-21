@@ -32,7 +32,7 @@
 - safe leads that slip toward a floor;
 - daily news swings and good-streak momentum.
 
-Average play now wins Dickson about half the time, Corio and Rankin about 75 and Grayndler and Sydney about 92, and bad play can lose any seat. Next: the Corio fix, national stakes, even openings and decision prices, then N1. Also planned: [primary vote, voter groups and how-to-vote cards](PREFERENCES-BRIEF.md) (H1–H5).
+Average play now wins Dickson about half the time, Corio and Rankin about 75 and Grayndler and Sydney about 92, and bad play can lose any seat. Next: the Corio fix, national stakes, even openings and decision prices, then N1. [Primary vote, voter groups and how-to-vote cards](PREFERENCES-BRIEF.md): H1 (show the primary and the preference count) is built. H2–H5 are next.
 
 **New cards · N1–N4 (planned)** — Grow to [150 cards, 50 in each type](CARD-CATALOGUE.md), with no two sharing an effect. N1 starts straight after B2.
 

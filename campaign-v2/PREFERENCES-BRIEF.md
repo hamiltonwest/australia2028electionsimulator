@@ -2,7 +2,7 @@
 
 [Roadmap](ROADMAP.md) · [Design brief](DESIGN-BRIEF.md) · [B2 balance](BALANCE-B2.md)
 
-Status: plan, not built. Written 21 Dec 2026.
+Status: H1 built in the beta (21 Dec 2026). H2–H5 are planned.
 
 ## Why
 
@@ -22,7 +22,25 @@ This plan makes both steps something the player can see and play.
 
 ## The plan in five stages
 
-### H1 · Show the primary (small)
+### H1 · Show the primary (built 21 Dec, beta local campaigns with the B2 stakes)
+
+**As built:**
+- **Score note:** "Primary 36.7% · Ahead by 7.60".
+- **Score panel:** a "Preference count" block ("Labor starts on 36.7% of first preferences", then each exclusion: "Greens out · Labor 57.6%").
+- **News:** a "Count" line ("Labor 35.4% primary → 56.3% after preferences", with the final two and the two parties whose preferences help Labor most).
+- **Plan outcome:** "50% chance of −0.42 primary (−0.4 after preferences), otherwise −2.04 primary (−2.0 after preferences)". The compact phone line keeps only the after-preferences figure.
+- **Dispatch:** "Primary ▼ 2.62 · ▼ 2.62 after preferences, was 56.25%".
+
+H1 is display only. In 100-seed test games Corio's results are unchanged: 23, 75 and 86 wins for bad, average and good play. What the primary view shows is that **Corio's cushion is preferences**:
+
+| Seat | Average play primary | After preferences | Preferences add |
+| --- | ---: | ---: | ---: |
+| Corio | 31.5% | 52.4% | +20.9 (Greens alone about +16) |
+| Dickson | 30.4% | 50.2% | +19.8 |
+
+Labor's primary in Corio ends barely above Dickson's. H2 and H3, which let preferences move, will therefore move Corio's difficulty more than any primary-only change.
+
+**Original plan:**
 
 - **Top bar score:** "Primary 38.2% · After preferences 53.1%". The score tap shows a primary bar for every party in the seat, plus the final-two count rounds already produced by `house()` (the `trace`).
 - **Dispatch:** each day's result reads in primary first, for example "+1.4 primary → +1.1 after preferences".

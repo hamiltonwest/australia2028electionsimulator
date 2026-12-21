@@ -173,6 +173,8 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
 
  const old=before.local.trace.at(-1)!.t[0],now=result.local.trace.at(-1)!.t[0]
  const shift=Math.round(now*100)-Math.round(old*100)
+ // H1: the day's change in Labor's first preferences, shown before the after-preferences figure.
+ const primaryShift=(result.local.primary.ALP??0)-(before.local.primary.ALP??0)
  const verdict=classifyTurn(entry)
 
  useEffect(()=>{
@@ -319,7 +321,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
    <div className="result" aria-live="off">
     <Meter from={old} to={now} factor={factor} startMs={timeline.pollAtMs} durationMs={timeline.pollDurationMs}/>
     <div>
-     <span><em className={shift>0?'up':shift<0?'down':'flat'}>{arrow} {Math.abs(shift/100).toFixed(2)}</em> after preferences, was {old.toFixed(2)}%</span>
+     <span>{entry.applied&&<>Primary <em className={primaryShift>0?'up':primaryShift<0?'down':'flat'}>{primaryShift>0?'▲':primaryShift<0?'▼':'—'} {Math.abs(primaryShift).toFixed(2)}</em> · </>}<em className={shift>0?'up':shift<0?'down':'flat'}>{arrow} {Math.abs(shift/100).toFixed(2)}</em> after preferences, was {old.toFixed(2)}%</span>
      <span><b className={`seatColumn ${column.flipped?'flipped':''}`}>{deskStatus}</b> · Labor {national.labor.to} seats ({seatDelta(national.labor.delta)})<span className="wide">, {result.government?result.names[result.government]+' majority':turn===DAYS?'hung parliament':'no majority'}</span></span>
     </div>
    </div>

@@ -29,9 +29,9 @@ const file=process.argv[3]?openSync(process.argv[3],'w'):undefined
 const dump=process.env.DUMP?openSync(process.env.DUMP,'w'):undefined
 const revision=execFileSync('git',['rev-parse','--short','HEAD'],{encoding:'utf8'}).trim()
 const leader='anthony_albanese'
-const seats=Object.keys(homes)
+const seats=process.env.SEATS?process.env.SEATS.split(','):Object.keys(homes)
 const decisionIds=['extra','doorknock','release','shadow','standby','barbecue','phonebank','postal','radio','mediation']
-if(file!==undefined)writeSync(file,'revision,seat,policy,seed,shift,'+Object.keys(scenarios).map(s=>s+'_share').join(',')+',pp_earned,pp_spent,pp_left,decisions,standing_mean,areas_visited,low_turns,backfires\n')
+if(file!==undefined)writeSync(file,'revision,seat,policy,seed,shift,'+Object.keys(scenarios).map(s=>s+'_share,'+s+'_primary').join(',')+',pp_earned,pp_spent,pp_left,decisions,standing_mean,areas_visited,low_turns,backfires\n')
 const expected=a=>a.swing(true)*a.odds/100+a.swing(false)*(1-a.odds/100)
 function campaign(seat,seed,policy,lean){
  const sites=localSites(seat)
@@ -99,7 +99,7 @@ for(const seat of seats)for(const policy of ['none','random','adaptive','spender
    const l=share(seat,seed,per?per[s].shift:r.shift,s),alp=l.winner==='ALP'?50+l.margin:50-l.margin
    row.share[s]+=alp;row.wins[s]+=Number(l.winner==='ALP')
    ;[1,3,5].forEach((m,k)=>row.within[s][k]+=Number(Math.abs(alp-50)<=m))
-   return alp.toFixed(3)
+   return alp.toFixed(3)+','+(l.primary.ALP??0).toFixed(3)
   })
   if(file!==undefined)writeSync(file,[revision,seat,policy,seed,r.shift.toFixed(3),...shares,r.earned,r.spent,r.left,Object.entries(r.taken).map(([k,v])=>k+':'+v).join(' '),r.standing.toFixed(2),r.areas,r.low,r.backfires].join(',')+'\n')
  }

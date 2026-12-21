@@ -264,6 +264,10 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  archive?.kind==='press'&&history[archive.turn-1]?.response?<Answered archived seat={seat} entry={history[archive.turn-1]} close={()=>setArchive(null)}/>:
  archive?.kind==='turn'&&archivedResult&&history[archive.turn-1]?<Resolution archived nominee={nominee} leader={leader} turn={archive.turn} scenario={scenario} seed={save.seed} result={archivedResult} entry={history[archive.turn-1]} next="Close dispatch" close={()=>setArchive(null)}/>:null
  const points=(n:number)=>pts(n).replace('-','−')
+ // H1: with the B2 stakes on, a day's result is told as primary vote first, then after preferences.
+ const day1=(x:number,ok:boolean)=>stake?stakeDay(stake,x,ok,true):undefined
+ const full=(x:number,ok:boolean)=>{const d=day1(x,ok);return d?points(d.shift)+' primary ('+signed(d.landed)+' after preferences)':points(x)+' pts'}
+ const brief=(x:number,ok:boolean)=>{const d=day1(x,ok);return d?signed(d.landed)+' pts':points(x)}
  if(pp&&leader&&nominee&&result&&local){
   const ahead=local.winner==='ALP'
   const behindText=(ahead?'Ahead by ':'Behind by ')+(ahead?local.margin:Math.max(.01,50-alp)).toFixed(2)
@@ -295,6 +299,13 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    {tag:'Today',hot:true,line:news.headline+'. '+wantedName+' Diary cards gain +9 reach',title:news.headline,effects:[wantedName+' Diary cards +9 reach']},
    {tag:'Rival',hot:true,line:rival.name+' at '+news.target+'. '+rival.hint.replace(/−(?=\d)|-(?=\d)/g,'−').replace(/\.$/,''),title:rival.name+' at '+news.target,text:rival.hint.replace(/-(?=\d)/g,'−'),effects:[...(g.rivalPressure?['Rival pressure −'+g.rivalPressure+' today']:[]),...(rivalArea&&g.standing[rivalArea.index]?['Unanswered, −1 standing in '+rivalArea.name]:[])]},
    {tag:seat,line:person.name.split(' ').at(-1)+' '+(ahead?'ahead':'behind')+' by '+(ahead?local.margin:Math.max(.01,50-alp)).toFixed(2)+' points',text:'An estimate after preferences. You need more than 50% to hold '+seat+'.'},
+   ...(stake?[(()=>{
+    // The count, round by round: which parties' preferences carry Labor, and who the final two are.
+    const first=trace[0]?.t[0]??0,steps=trace.slice(1).map((t,k)=>({name:result.names[local.codes[t.ex]]??'Others',gain:t.t[0]-(trace[k]?.t[0]??0),out:trace[0].t[t.ex]})).filter(x=>x.out>0)
+    const best=steps.slice().sort((x,y)=>y.gain-x.gain).slice(0,2).filter(x=>x.gain>=.05)
+    return {tag:'Count',line:'Labor '+(local.primary.ALP??0).toFixed(1)+'% primary → '+alp.toFixed(1)+'% after preferences',
+     text:'Final two: '+pairOf.map(p=>p==='ALP'?'Labor':p==='COA'?room:result.names[p]??p).join(' v ')+'. '+(best.length?'Preferences from '+best.map(x=>x.name+' (+'+x.gain.toFixed(1)+')').join(' and ')+' do the most for Labor.':'Labor leads on first preferences alone.')+(first<alp-.05?'':'')}
+   })()]:[]),
    ...(dawn&&stake?[{tag:'Overnight',hot:Math.abs(dawn.news+dawn.slip)>=1,line:'Headlines '+signed(dawn.news)+(dawn.slip<-.005?', lead slipped '+signed(dawn.slip)+' toward '+stake.floor.toFixed(1)+'%':''),
      text:'Each morning the news moves '+seat+' a little either way. '+(stake.c>50.5?'A safe lead also slips back toward its floor of '+stake.floor.toFixed(1)+'% unless you keep campaigning.':'A true marginal has no cushion to lose.'),
      effects:[...(Math.abs(dawn.news)>=.005?['News '+signed(dawn.news)+' pts']:[]),...(dawn.slip<-.005?['Lead slipped '+signed(dawn.slip)+' pts']:[])]}]:[]),
@@ -328,8 +339,10 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    style={marks?{'--markDiary':JSON.stringify(marks.diary),'--markRival':JSON.stringify(marks.rival)} as CSSProperties:undefined}>
    <TopBar party="ALP" portrait={photo} name={person.name} role={'Labor · '+seat} tracks={g.tracks} pp={pp} projection={projection} risk={!!a&&a.odds<100}
     recent={history.at(-1)?.effects} done={done} last={last}
-    score={{value:alp,digits:2,suffix:'%',note:done?(won?'Seat retained':'Seat lost'):behindText,behind:!ahead}} polls={polls} tally={[result.tally.ALP??0,result.rows.length-(result.tally.ALP??0)-(result.tally.COA??0),result.tally.COA??0]}
-    seats={federal&&<HouseDetails head {...federal} done={done}/>}
+    score={{value:alp,digits:2,suffix:'%',note:(stake?'Primary '+(local.primary.ALP??0).toFixed(1)+'% · ':'')+(done?(won?'Seat retained':'Seat lost'):behindText),behind:!ahead}} polls={polls} tally={[result.tally.ALP??0,result.rows.length-(result.tally.ALP??0)-(result.tally.COA??0),result.tally.COA??0]}
+    seats={<>{stake&&<section className="countRounds"><h3>Preference count</h3><p>Labor starts on {(local.primary.ALP??0).toFixed(1)}% of first preferences.</p>
+     <dl className="flow">{trace.slice(1).filter(t=>trace[0].t[t.ex]>0).map(t=><Fragment key={t.ex}><dt>{result.names[local.codes[t.ex]]??'Others'} out</dt><dd>Labor {t.t[0].toFixed(1)}%</dd></Fragment>)}</dl></section>}
+     {federal&&<HouseDetails head {...federal} done={done}/>}</>}
     actions={current&&<Decisions targets={targets} choices={choices} balance={pp.balance} queued={save.queued} queue={queue}/>}
     clock={<DatePlate {...day}/>} track={<DayTrack {...day} photo={photo.src} party="ALP"/>}
     you={close=><div className="youPanel">
@@ -382,8 +395,8 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
       swap={k===1&&canSwap?()=>{snapshot();setTrade(false);setSwap(!swap);select(prior=>prior.map((x,m)=>m===1?0:x))}:undefined}/>:null}
      plan={{lead:!all?(n?'Choose '+(3-n)+' more card'+(n===2?'':'s'):'Choose your plan'):over?(spent-stamina)+' stamina short':a?.pair.name?a.pair.name:'Mixed plan',leadNote:a?.pair.discount&&!over?'−1 stamina':undefined,
       star:!!a?.pair.name&&!over,tone:over?'over':all?'ready':undefined,reach:a&&!over?a.power:undefined,
-      short:!a?(n?'One card from each group':'Tap to play. Hold to read'):over?undefined:a.odds<100?a.odds+'% for '+points(a.swing(true))+', else '+points(a.swing(false)):points(a.swing(true))+' pts',
-      outcome:!a?'One card from each group':over?'Swap a card to fit your stamina':a.odds<100?a.odds+'% chance of '+points(a.swing(true))+' pts, otherwise '+points(a.swing(false)):points(a.swing(true))+' pts before events',
+      short:!a?(n?'One card from each group':'Tap to play. Hold to read'):over?undefined:a.odds<100?a.odds+'% for '+brief(a.swing(true),true)+', else '+brief(a.swing(false),false):brief(a.swing(true),true)+(stake?'':' pts'),
+      outcome:!a?'One card from each group':over?'Swap a card to fit your stamina':a.odds<100?a.odds+'% chance of '+full(a.swing(true),true)+', otherwise '+full(a.swing(false),false):full(a.swing(true),true)+' before events',
       fix:over&&swaps?.fix?{label:'Use '+swaps.fix.name+' instead',act:()=>choose(swaps.fix!.k,swaps.fix!.j)}:undefined,
       tomorrow:last?'Final turn':held+' pinned · '+tomorrow.fresh+' fresh next turn',notes:last?[]:tomorrow.notes.length?tomorrow.notes:held?[]:['Hover a card to pin it'],lines,
       more:a&&<p>{withIcons([a.covered?'You meet the rival and clear their pressure':'Rival unopposed'+(last?'':' · next pressure −'+a.nextPressure),a.scrutiny?'Low Support adds 8 risk points':'',save.queued==='radio'?'Local radio adds 8 risk points':''].filter(Boolean).join(' · '))}</p>,
@@ -459,7 +472,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  {pinned?'Keeping':'Keep'}</button>)}
  </div>})}</div>)}
  <div className={'resolve'+(over?' over':'')} aria-live="polite">
- <div>{leader&&!last&&<div className="pinCount">{held} kept · {tomorrow.fresh} new next turn</div>}<b>{summary}{swaps?.fix&&' · Try '+swaps.fix.name+' for '+swaps.fix.from}</b><div>{a&&!over?((a.odds<100?a.odds+'% for '+pts(a.swing(true))+' / risk '+pts(a.swing(false)):pts(a.swing(true)))+' pts before events'): 'Unused stamina expires each turn.'}</div></div>
+ <div>{leader&&!last&&<div className="pinCount">{held} kept · {tomorrow.fresh} new next turn</div>}<b>{summary}{swaps?.fix&&' · Try '+swaps.fix.name+' for '+swaps.fix.from}</b><div>{a&&!over?(stake?(a.odds<100?a.odds+'% for '+full(a.swing(true),true)+' / risk '+full(a.swing(false),false):full(a.swing(true),true))+' before events':(a.odds<100?a.odds+'% for '+pts(a.swing(true))+' / risk '+pts(a.swing(false)):pts(a.swing(true)))+' pts before events'): 'Unused stamina expires each turn.'}</div></div>
  <button disabled={!all||over} onClick={()=>{if(all&&!over)reset({...commit(save,all,held?keep:undefined),review:leader?'turn':undefined})}}>{last?'Count votes':'End turn'} →</button>
  {swaps&&<Compare data={swaps} apply={choose}/>}
  </div></>}
