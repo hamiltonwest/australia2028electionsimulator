@@ -269,7 +269,7 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
   if(!m||!smooth||!zones?.length||final)return
   const group=L.layerGroup()
   for(const a of zones){
-   for(const ring of a.shape)L.polygon(ring,{className:'areaEdge'+(a.near?' near':' far'),interactive:false,weight:2,color:'#1a1814',opacity:.5,dashArray:'2 6',lineCap:'round',fill:!a.near,fillColor:'#3a2a10',fillOpacity:.1}).addTo(group)
+   L.polygon(a.shape,{className:'areaEdge'+(a.near?' near':' far'),interactive:false,weight:2,color:'#1a1814',opacity:.5,dashArray:'2 6',lineCap:'round',fill:!a.near,fillColor:'#3a2a10',fillOpacity:.1}).addTo(group)
    const tip=a.name+(a.standing?' · standing '+a.standing+' of 3':'')+(a.near?' · near your office':' · 1 stamina to reach')+(a.size==='large'?' · large, +3 reach':a.size==='small'?' · small, −2 reach':'')
    L.marker(a.label,{keyboard:false,interactive:false,zIndexOffset:-300,title:tip,icon:L.divIcon({className:'areaName'+(a.near?'':' far'),iconSize:null as unknown as L.PointExpression,html:'<b>'+a.name+'</b>'+(a.near?'':'<small>+1 stamina</small>')+signRow(a.standing??0,signs.current.get(a.name)??a.standing??0)})}).addTo(group)
   }

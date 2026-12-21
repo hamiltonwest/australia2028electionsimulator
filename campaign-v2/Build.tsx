@@ -123,13 +123,15 @@ function Cork({name,seat,party,photo,fallback}:{name:string,seat:string,party:st
 function AreaMap({seat}:{seat:string}){
  const data=areasOf(seat),o=office(seat)
  if(!data)return <div className="bd-areas none"><span>Areas arrive with this seat’s map</span></div>
- const pts=data.areas.flatMap(a=>a.shape.flat())
+ // Keep Sydney's distant islands out of the mainland thumbnail.
+ const rings=(a:typeof data.areas[number])=>a.shape.filter(r=>seat!=='Sydney'||r[0][1]<152)
+ const pts=data.areas.flatMap(a=>rings(a).flat())
  const lat0=Math.min(...pts.map(p=>p[0])),lat1=Math.max(...pts.map(p=>p[0])),lon0=Math.min(...pts.map(p=>p[1])),lon1=Math.max(...pts.map(p=>p[1]))
  const c=Math.cos((lat0+lat1)/2*Math.PI/180),w=300,h=200,k=Math.min((w-16)/((lon1-lon0)*c),(h-16)/(lat1-lat0))
  const ox=(w-(lon1-lon0)*c*k)/2,oy=(h-(lat1-lat0)*k)/2
  const p=(lat:number,lon:number)=>[(lon-lon0)*c*k+ox,(lat1-lat)*k+oy]
  return <svg className="bd-areas" viewBox={`0 0 ${w} ${h}`} key={seat} role="img" aria-label={seat+' has '+data.areas.length+' campaign areas'}>
-  {data.areas.map((a,i)=><path key={a.name} className={a.near?'near':'far'} style={{'--i':i} as CSSProperties} d={a.shape.map(r=>'M'+r.map(([la,lo])=>p(la,lo).map(v=>v.toFixed(1)).join(',')).join('L')+'Z').join('')}><title>{a.name}{a.near?' · near the office':' · 1 stamina to reach'}</title></path>)}
+  {data.areas.map((a,i)=><path key={a.name} className={a.near?'near':'far'} style={{'--i':i} as CSSProperties} fillRule="evenodd" d={rings(a).map(r=>'M'+r.map(([la,lo])=>p(la,lo).map(v=>v.toFixed(1)).join(',')).join('L')+'Z').join('')}><title>{a.name}{a.near?' · near the office':' · 1 stamina to reach'}</title></path>)}
   {data.areas.map((a,i)=>{const [x,y]=p(a.label[0],a.label[1]);return <text key={'t'+a.name} x={x} y={y} style={{'--i':i} as CSSProperties}>{a.name}</text>})}
   {o&&(()=>{const [x,y]=p(o[2],o[3]);return <g className="bd-office" transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}><rect x="-8" y="-8" width="16" height="16" rx="4"/><path d="M0-4.500-5 0h1.600v4.500h2.500V1.800h1.800v2.700h2.500V0H5z"/></g>})()}
  </svg>
