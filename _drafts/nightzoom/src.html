@@ -1,0 +1,124 @@
+<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Campaign ’28 · Election night, booth by booth to the nation</title>
+<style>
+@font-face{font-family:F;src:url(data:font/woff2;base64,@@FRAUNCES@@) format('woff2');font-weight:100 900}
+@font-face{font-family:S;src:url(data:font/woff2;base64,@@SOURCE@@) format('woff2');font-weight:200 900}
+:root{--gold:#f3d58a;--gilt:#c99a3a;--ink:#1a1814;--alp:#e13940;--lib:#1c4f9c}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0d0b08;font-family:S,system-ui,sans-serif;color:#efe6cf;overflow:hidden}
+.wrap{position:relative;height:100%;max-width:520px;margin:0 auto;overflow:hidden;background:#cfdde0}
+svg#map{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:10px;right:10px;top:10px;z-index:5;border-radius:14px;padding:10px 12px;background:#15120dee;border:1px solid #3a3226;box-shadow:0 8px 20px #0006;transition:opacity .4s}
+.hud .r1{display:flex;justify-content:space-between;align-items:baseline}
+.hud .seat{font:700 22px F}.hud .clock{font:600 16px F;color:var(--gold);font-variant-numeric:tabular-nums}
+.hud .r2{display:flex;justify-content:space-between;margin:6px 0 4px;font:700 15px S;font-variant-numeric:tabular-nums}
+.hud .a{color:#ff9a9d}.hud .c{color:#9ab9ef}
+.tug{position:relative;height:10px;border-radius:5px;background:var(--lib);overflow:hidden}.tug i{position:absolute;left:0;top:0;bottom:0;background:var(--alp);transition:width .5s}
+.tug::after{content:'';position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:#fff}
+.hud small{display:block;margin-top:5px;font-size:12px;color:#a89a7d}
+.callout{position:absolute;left:12px;right:12px;bottom:16px;z-index:6;border-radius:14px;padding:10px 14px;background:#fffaf0;color:var(--ink);box-shadow:0 10px 26px #0007;transform:translateY(140%);transition:transform .45s cubic-bezier(.2,1.2,.4,1)}
+.callout.in{transform:none}
+.callout small{font:700 12px S;letter-spacing:.12em;text-transform:uppercase;color:#8b7c5c}
+.callout b{display:block;font:700 19px F;margin:1px 0 3px}
+.callout .res{display:flex;justify-content:space-between;font:700 15px S;font-variant-numeric:tabular-nums}
+.banner{position:absolute;left:0;right:0;top:40%;z-index:8;padding:16px 12px;text-align:center;color:var(--ink);background:linear-gradient(90deg,#8a6420,#f3d58a 30%,#fff3c8 50%,#f3d58a 70%,#8a6420);transform:scaleX(0);transition:transform .5s cubic-bezier(.2,.9,.25,1);box-shadow:0 10px 30px #0008}
+.banner.in{transform:none}.banner small{font:700 12px S;letter-spacing:.2em;text-transform:uppercase}.banner b{display:block;font:800 26px/1.1 F}
+.house{position:absolute;left:10px;right:10px;bottom:14px;z-index:6;border-radius:14px;padding:10px 12px;background:#15120dee;border:1px solid #3a3226;opacity:0;transform:translateY(20px);transition:all .5s}
+.house.in{opacity:1;transform:none}
+.house .r1{display:flex;justify-content:space-between;font:700 14px S;font-variant-numeric:tabular-nums}
+.house .r1 b{font:700 22px F}
+.bar{position:relative;display:flex;height:14px;border-radius:7px;overflow:hidden;background:#3a3226;margin:6px 0 4px}
+.bar i{display:block;height:100%;transition:width .3s}
+.bar::after{content:'76';position:absolute;left:50.67%;top:0;bottom:0;width:2px;background:#fff}
+.house small{font-size:12px;color:#a89a7d}
+.replay{position:absolute;right:12px;top:150px;z-index:9;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--gilt);background:#15120d;color:var(--gold);font:700 14px S}
+.pin{transform-box:fill-box;transform-origin:50% 100%;animation:drop .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes drop{from{transform:translateY(-60%) scale(.5);opacity:0}to{transform:none;opacity:1}}
+.rip{fill:none;transform-box:fill-box;transform-origin:center;animation:rip 1s ease-out forwards}
+@keyframes rip{from{transform:scale(.4);opacity:1}to{transform:scale(3.5);opacity:0}}
+.seatN{transform-box:fill-box;transform-origin:center;transition:fill .3s}
+.seatN.pop{animation:pop .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{0%{transform:scale(.3)}60%{transform:scale(1.25)}100%{transform:none}}
+.lab{font-family:S;font-weight:700;fill:#4a4132;paint-order:stroke;stroke:#f3ecd9;text-anchor:middle}
+</style></head><body><div class="wrap">
+<svg id="map" preserveAspectRatio="xMidYMid slice"></svg>
+<div class="hud"><div class="r1"><span class="seat">Corio</span><span class="clock">6:00 pm</span></div><div class="r2"><span class="a">Labor <span id="ta">–</span></span><span class="c"><span id="tc">–</span> Coalition</span></div><div class="tug"><i id="tug" style="width:50%"></i></div><small id="cnt">Waiting for the first booth</small></div>
+<div class="callout" id="call"><small>Booth declared</small><b id="cb"></b><div class="res"><span class="a" id="cl" style="color:#b8474c"></span><span id="cr" style="color:#3f5f95"></span></div></div>
+<div class="banner" id="ban"><small id="bs">Called · 9:41 pm</small><b id="bb">Labor retains Corio</b></div>
+<div class="house" id="house"><div class="r1"><span style="color:#ff9a9d">Labor <b id="hA">0</b></span><span style="color:#d0c4ab">Others <b id="hO">0</b></span><span style="color:#9ab9ef"><b id="hC">0</b> Coalition</span></div><div class="bar"><i id="bA" style="background:#e13940;width:0"></i><i id="bO" style="background:#8f8a7c;width:0"></i><i id="bC" style="background:#1c4f9c;width:0;margin-left:auto"></i></div><small id="hs">0 of 150 seats declared</small></div>
+<button class="replay" id="again">↻ Replay</button>
+</div>
+<script>
+const D=@@DATA@@;const ns='http://www.w3.org/2000/svg',svg=document.getElementById('map');
+const el=(t,a={},p=svg)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const COL={ALP:'#e13940',LIB:'#1c4f9c',NAT:'#1f6e4c',LNP:'#2e8fd9',GRN:'#10c25b',IND:'#8c9196',ON:'#f36c21',KAP:'#8b2635',CSA:'#0fa3b1',CA:'#ffa24c'};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let timers=[],raf=0;const later=(ms,f)=>timers.push(setTimeout(f,reduce?0:ms));
+// Camera: viewBox in map degrees, tweened on a log scale for zoom.
+let cam=[0,0,1,1];function setCam(c){cam=c;svg.setAttribute('viewBox',c.map(v=>v.toFixed(5)).join(' '))}
+function fly(to,ms=900){return new Promise(res=>{if(reduce){setCam(to);return res()}const from=cam.slice(),t0=performance.now();cancelAnimationFrame(raf);
+ const lw=Math.log(from[2]),lw2=Math.log(to[2]);const f=t=>{let k=Math.min(1,(t-t0)/ms);k=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;const w=Math.exp(lw+(lw2-lw)*k),h=w*to[3]/to[2];const cx=(from[0]+from[2]/2)+((to[0]+to[2]/2)-(from[0]+from[2]/2))*k,cy=(from[1]+from[3]/2)+((to[1]+to[3]/2)-(from[1]+from[3]/2))*k;setCam([cx-w/2,cy-h/2,w,h]);if(k<1)raf=requestAnimationFrame(f);else res()};raf=requestAnimationFrame(f)})}
+const aspect=()=>svg.clientHeight/svg.clientWidth;
+const box=(cx,cy,w)=>[cx-w/2,cy-w*aspect()/2,w,w*aspect()];
+// ——— Build layers ———
+const L=D.local;let nat,loc,pins,labels;
+function build(){svg.innerHTML='';
+ const defs=el('defs');const sh=el('filter',{id:'sh',x:'-50%',y:'-50%',width:'200%',height:'200%'},defs);el('feDropShadow',{dx:0,dy:'0.0006',stdDeviation:'0.0008','flood-opacity':.5},sh);
+ nat=el('g',{id:'nat'});
+ D.seats.forEach(s=>{const p=el('path',{d:s.d,class:'seatN',fill:'#ece3cc',stroke:'#8f7c58','stroke-width':.8,'vector-effect':'non-scaling-stroke'},nat);p.dataset.n=s.n});
+ loc=el('g',{id:'loc',transform:`translate(${L.tx} ${L.ty}) scale(${L.sx} ${L.sy})`});
+ el('rect',{x:-4000,y:-4000,width:12000,height:12000,fill:'#e9e2cf'},loc);
+ const st={water:['#b9d3dc','none'],wood:['#cfdcb4','none'],grass:['#dfe6c3','none'],town:['#e4d3c0','none'],river:['none','#9ec3cf'],rail:['none','#9b8f7c'],main:['none','#ffffff'],highway:['none','#f3c77a'],seat:['none','#1a1814']};
+ const wd={river:1.2,rail:1,main:1.6,highway:2.6,seat:3};
+ for(const k in st){const [f,s]=st[k];el('path',{d:L.paths[k],fill:f,stroke:s,'stroke-width':wd[k]||0,'vector-effect':'non-scaling-stroke','stroke-linejoin':'round','stroke-dasharray':k==='seat'?'0':k==='rail'?'4 3':'0'},loc)}
+ labels=el('g');D.places.forEach(p=>{const t=el('text',{x:p.x,y:p.y,class:'lab','font-size':p.r<=6?.0075:.0055,'stroke-width':.0018},labels);t.textContent=p.n});
+ pins=el('g');
+}
+const seatOutline=()=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;D.booths.forEach(b=>{if(b.x){x0=Math.min(x0,b.x);x1=Math.max(x1,b.x);y0=Math.min(y0,b.y);y1=Math.max(y1,b.y)}});return [(x0+x1)/2,(y0+y1)/2,(x1-x0)*1.25]};
+const W=D.booths.reduce((s,b)=>s+b.w,0);
+const clock=i=>{const m=18*60+Math.round((i+1)/D.booths.length*220);return (Math.floor(m/60)-12)+':'+String(m%60).padStart(2,'0')+' pm'};
+function hud(i){let w=0,s=0;for(let j=0;j<=i;j++){w+=D.booths[j].w;s+=D.booths[j].w*D.booths[j].v}const t=s/w;
+ document.getElementById('ta').textContent=t.toFixed(2)+'%';document.getElementById('tc').textContent=(100-t).toFixed(2)+'%';document.getElementById('tug').style.width=t+'%';
+ document.getElementById('cnt').textContent=Math.round(w/W*100)+'% counted · '+(i+1)+' of '+D.booths.length+' polling places';document.querySelector('.hud .clock').textContent=clock(i);return t}
+function pin(b,big){const c=b.v>=50?COL.ALP:COL.LIB,u=cam[2]/(big?16:30);const x=b.x,y=b.y;
+ const r=el('circle',{cx:x,cy:y,r:u*.6,class:'rip',stroke:c,'stroke-width':u*.18},pins);setTimeout(()=>r.remove(),1000);
+ const g=el('g',{class:'pin'},pins);el('path',{d:`M${x},${y}l${-u*.5},${-u}a${u*.62},${u*.62} 0 1 1 ${u},0z`,fill:c,stroke:'#fff','stroke-width':u*.09,filter:'url(#sh)'},g);el('circle',{cx:x,cy:y-u*1.2,r:u*.24,fill:'#fff'},g)}
+function callout(b,on){const c=document.getElementById('call');if(!on){c.classList.remove('in');return}document.getElementById('cb').textContent=b.n.replace('Postal Votes','Postal votes');document.getElementById('cl').textContent='Labor '+b.v.toFixed(1)+'%';document.getElementById('cr').textContent='Coalition '+(100-b.v).toFixed(1)+'%';c.classList.add('in')}
+const sleep=ms=>new Promise(r=>later(ms,r));
+async function run(){timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf);build();
+ ['ban','house','call'].forEach(id=>document.getElementById(id).classList.remove('in'));document.querySelector('.hud').style.opacity=1;document.getElementById('cnt').textContent='Waiting for the first booth';
+ document.getElementById('nat').style.opacity=0;
+ const [sx,sy,sw]=seatOutline();setCam(box(sx,sy,sw));await sleep(900);
+ // Phase 1: fly to the first booths one by one.
+ const first=8;let t;
+ for(let i=0;i<D.booths.length;i++){const b=D.booths[i];
+  if(i<first&&b.x){await fly(box(b.x,b.y,sw/5),850);pin(b,true);t=hud(i);callout(b,true);await sleep(1100);callout(b,false)}
+  else{if(i===first){await fly(box(sx,sy,sw),1000)}if(b.x)pin(b,false);else{callout(b,true);later(700,()=>callout(b,false))}t=hud(i);await sleep(b.x?170:800)}
+ }
+ // Phase 2: the call.
+ const ban=document.getElementById('ban');document.getElementById('bs').textContent='Called · '+clock(D.booths.length-1);document.getElementById('bb').textContent=(t>=50?'Labor retains':'Coalition wins')+' Corio';ban.classList.add('in');await sleep(1800);ban.classList.remove('in');
+ // Phase 3: out to the nation.
+ const natG=document.getElementById('nat');natG.style.transition='opacity 1.2s';natG.style.opacity=1;
+ const corio=natG.querySelector('[data-n="Corio"]');corio.setAttribute('fill',t>=50?COL.ALP:COL.LIB);corio.setAttribute('stroke','#f3d58a');
+ document.getElementById('loc').style.transition='opacity 1.6s';later(500,()=>{document.getElementById('loc').style.opacity=0;pins.style.transition=labels.style.transition='opacity .6s';pins.style.opacity=labels.style.opacity=0});
+ document.querySelector('.hud').style.opacity=0;
+ await fly(box(147,39.5,22),2400);
+ document.getElementById('house').classList.add('in');
+ // Seats declared east to west, a little random within each state.
+ const order={NSW:0,ACT:0,VIC:1,TAS:1,QLD:2,SA:3,NT:3,WA:4};
+ const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(7);
+ const res=D.seats.map(s=>{let p=s.p;const r=rnd();if(p==='ALP'&&r<.07)p=s.s==='QLD'?'LNP':'LIB';else if((p==='LIB'||p==='NAT')&&r<.1)p='ALP';if(s.s==='QLD'&&(p==='LIB'||p==='NAT'))p='LNP';return {...s,p,k:order[s.s]??2+rnd()*1.5}});
+ if(t>=50)res.find(s=>s.n==='Corio').p='ALP';
+ res.sort((a,b)=>a.k-b.k||rnd()-.5);
+ const tally={A:0,C:0,O:0};const cls=p=>p==='ALP'?'A':['LIB','NAT','LNP'].includes(p)?'C':'O';
+ const per=60;let i=0;
+ for(const s of res){const p=natG.querySelector(`[data-n="${s.n}"]`);
+  if(s.n!=='Corio'){p.setAttribute('fill',COL[s.p]||'#888');p.classList.remove('pop');void p.getBBox();p.classList.add('pop')}
+  tally[cls(s.p)]++;i++;
+  document.getElementById('hA').textContent=tally.A;document.getElementById('hC').textContent=tally.C;document.getElementById('hO').textContent=tally.O;
+  document.getElementById('bA').style.width=tally.A/150*100+'%';document.getElementById('bO').style.width=tally.O/150*100+'%';document.getElementById('bC').style.width=tally.C/150*100+'%';
+  document.getElementById('hs').textContent=i+' of 150 seats declared';
+  if(i===70)fly(box(134,33,42),2600);
+  await sleep(per*(i<30?1.6:1))}
+ const win=tally.A>=76?'Labor forms government':tally.C>=76?'Coalition forms government':'Hung parliament';
+ document.getElementById('bs').textContent='Election night · '+tally.A+' Labor seats';document.getElementById('bb').textContent=win;ban.classList.add('in')}
+document.getElementById('again').onclick=run;run();
+</script></body></html>
