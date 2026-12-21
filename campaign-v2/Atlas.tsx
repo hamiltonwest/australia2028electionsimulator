@@ -1,3 +1,4 @@
+import {boundaries} from './Boundaries'
 import type {House} from './house'
 import {trial} from './beta'
 import {partyNames,seatParty,tint as softTint} from './partyColours'
@@ -261,6 +262,34 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
    zoom();m.on('zoomend',zoom)
    return ()=>{m.off('zoomend',zoom);if(map.current!==m)return;layer.remove();markers.remove();base.remove();a.setStyle({...line,fillOpacity:smooth?1:.79})}
  },[seat,status,focus,stopKey,voteKey,targeting,final])
+ const [detail,setDetail]=useState<'SAL'|'POA'|''>('')
+ const [notice,setNotice]=useState('')
+ useEffect(()=>{
+  const m=map.current
+  setNotice('')
+  if(!m||status||!detail||final)return
+  const controller=new AbortController(),overlay=L.layerGroup()
+  setNotice('Loading boundaries…')
+  const visibility=()=>{
+   if(m.getZoom()>=7)overlay.addTo(m)
+   else overlay.remove()
+  }
+  boundaries(seat,detail,controller.signal).then(list=>{
+   if(controller.signal.aborted)return
+   setNotice('')
+   let active:L.GeoJSON|undefined
+   for(const item of list){
+    item.polygon.setStyle({fillOpacity:.035,className:'absBoundary',color:'#124f58',weight:1.5}).on('click',()=>{
+     active?.setStyle({fillOpacity:.035,weight:1.5})
+     active=item.polygon
+     active.setStyle({fillOpacity:.24,weight:2.5})
+     setNotice(item.name+(item.area?' · '+item.area:''))
+    }).addTo(overlay)
+   }
+   visibility();m.on('zoomend',visibility)
+  }).catch(()=>{if(!controller.signal.aborted)setNotice('Boundaries unavailable')})
+  return ()=>{controller.abort();m.off('zoomend',visibility);overlay.remove()}
+ },[seat,detail,status,final,focus,stopKey])
  // M3 areas: soft dashed borders and names. Far areas say they cost travel.
  const zoneKey=zones?.map(a=>a.name+(a.standing??0)).join()
  const signs=useRef(new Map<string,number>())
@@ -269,7 +298,7 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
   if(!m||!smooth||!zones?.length||final)return
   const group=L.layerGroup()
   for(const a of zones){
-   L.polygon(a.shape,{className:'areaEdge'+(a.near?' near':' far'),interactive:false,weight:2,color:'#1a1814',opacity:.5,dashArray:'2 6',lineCap:'round',fill:!a.near,fillColor:'#3a2a10',fillOpacity:.1}).addTo(group)
+   if(!detail)L.polygon(a.shape,{className:'areaEdge'+(a.near?' near':' far'),interactive:false,weight:2,color:'#1a1814',opacity:.5,dashArray:'2 6',lineCap:'round',fill:!a.near,fillColor:'#3a2a10',fillOpacity:.1}).addTo(group)
    const tip=a.name+(a.standing?' · standing '+a.standing+' of 3':'')+(a.near?' · near your office':' · 1 stamina to reach')+(a.size==='large'?' · large, +3 reach':a.size==='small'?' · small, −2 reach':'')
    L.marker(a.label,{keyboard:false,interactive:false,zIndexOffset:-300,title:tip,icon:L.divIcon({className:'areaName'+(a.near?'':' far'),iconSize:null as unknown as L.PointExpression,html:'<b>'+a.name+'</b>'+(a.near?'':'<small>+1 stamina</small>')+signRow(a.standing??0,signs.current.get(a.name)??a.standing??0)})}).addTo(group)
   }
@@ -282,7 +311,7 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
   const go=()=>{if(document.querySelector('dialog[open]')||document.documentElement.dataset.flying)wait=window.setTimeout(go,150);else box.classList.remove('signWait')}
   wait=window.setTimeout(go,100)
   return ()=>{clearTimeout(wait);group.remove()}
- },[status,zoneKey,final,smooth])
+ },[status,zoneKey,final,smooth,detail])
  // The rival's bus: it drives in from yesterday's stop as the day starts, and a faint trail points to where it is likely to go next.
  const here=stops&&rival>=0?stops[rival]:undefined
  useEffect(()=>{
@@ -500,7 +529,11 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
  <div className="modes"><button aria-pressed={overview} onClick={home}>Australia</button><button onClick={()=>choose(seat)}>Locate {seat}</button>
  {sites&&<select aria-label="Map layer" value={layer} onChange={e=>setLayer(e.target.value)}>
  <option>Forecast</option><option value="Close races">Within 2 pts</option>{prior&&<option value="Changes">Changed hands</option>}</select>}
+ {smooth&&trial&&!final&&zones&&<select className="absChoice" aria-label="Local boundaries" value={detail} onChange={e=>setDetail(e.target.value as typeof detail)}>
+  <option value="">Areas</option><option value="SAL">Suburbs</option><option value="POA">Postcodes</option>
+ </select>}
  </div>
+ {detail&&!final&&<div className="absNotice" aria-live="polite">{overview?'Locate '+seat+' to see boundaries':notice||(detail==='SAL'?'Tap a suburb':'Tap a postal area')} · ABS 2021</div>}
  <div className="geo" ref={el} aria-label="Map of federal electorates"/>
  <div className="mapStrip" data-far={overview||undefined}> {smooth&&targeting&&projection&&!status&&<Cities areas={areas.current} projection={projection} faded={r=>layer==='Close races'?r.margin>2:layer==='Changes'?prior?.rows.find(x=>x.name===r.name)?.winner===r.winner:false}
   sites={sites} selected={selected} seat={seat} open={b=>{if(!map.current)return;settleZoom(map.current);const c=cover();map.current.fitBounds(b,{animate:true,paddingTopLeft:[8,c.top+4],paddingBottomRight:[8,c.bottom+4]})}}/>}</div>

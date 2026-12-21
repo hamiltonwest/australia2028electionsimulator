@@ -1,3 +1,4 @@
+import {ExploreSeat} from './Boundaries'
 // Beta: the campaign build page. Choose a seat or a party, see the cards and the race, and start.
 import {useEffect,useLayoutEffect,useMemo,useRef,useState,type CSSProperties} from 'react'
 import {seats,results,historical,imageOf} from './data'
@@ -341,9 +342,9 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
       <div><small>Difficulty</small><b className="bd-diff">{difficulty(local1.margin,local1.winner===mine)}</b></div>
       <div><small>Rival</small><b>{rival}</b></div>
       <div><small>Office</small><b>{o?.[1]??'—'}</b></div>
-      <div><small>Areas</small><b>{area?area.areas.length+' · '+area.areas.filter(a=>a.near).length+' near':'Soon'}</b></div>
+      <div><small>Areas</small><b>{area?area.areas.length+' · '+area.areas.filter(a=>a.near).length+' near':'View map'}</b></div>
      </div>
-     <AreaMap seat={seat}/>
+     {area&&<AreaMap seat={seat}/>}<ExploreSeat seat={seat}/>
      <p className="bd-was">{byElections[seat]?byElections[seat].year+' by-election: '+partyName[byElections[seat].winner]+' by '+(byElections[seat].share-50).toFixed(1)+' points':'2025: '+(historical(seat)!==seat?historical(seat)+' · ':'')+partyName[row.party]+' by '+row.margin.toFixed(1)+' points'}</p>
     </>}
     <p className="bd-label">Starting conditions</p>
