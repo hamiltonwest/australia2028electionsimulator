@@ -165,11 +165,10 @@ export function NightMap({seat,booths,k,rival,phase,nation,names,won,onNation,pa
    <button type="button" aria-pressed={view==='seat'} onClick={()=>setView('seat')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10.5A6 6 0 0 1 18 10.5C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/></svg>{seat}</button>
    <button type="button" aria-pressed={view==='nation'} onClick={()=>setView('nation')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 5 8l3-1 1-2 3 1 2-2 2 2 1 3 3 2 1 3-1 3-3 2-2-1-2 1-2-1-3 1-2-2 1-2-3-1z"/></svg>Nation</button></div>}
  </div>
-  {house&&<div className={'nHouse'+(house.n>=(nation?.length??150)?' final'+(house.a>=majority?'':house.c>=majority?' gC':' gH'):'')}>
-   <Chamber house={house} gov={finalGov}/>
-   <div className="nHText"><small className="nHKicker">House of Representatives</small>
-    <div className="nHNums"><span style={{color:'#ff9a9d'}}><b>{house.a}</b>{names.ALP??'Labor'}</span><span><b>{house.o}</b>Others</span><span style={{color:'#9ab9ef'}}><b>{house.c}</b>{names.COA??'Coalition'}</span></div>
-    <p>{house.n<(nation?.length??150)?house.n+' of '+(nation?.length??150)+' declared · '+majority+' to govern':house.a>=majority?'Labor forms government':house.c>=majority?'Coalition forms government':'Hung parliament'}</p></div></div>}
+  {house&&<div className="aSec"><span className="aTag">House of Representatives</span>
+   <div className={'aHouse'+(house.n>=(nation?.length??150)?' final':'')}><Chamber house={house} gov={finalGov}/>
+    <div><div className="aHN"><span style={{color:'#ff9a9d'}}><b>{house.a}</b>{names.ALP??'Labor'}</span><span><b>{house.o}</b>Others</span><span style={{color:'#9ab9ef'}}><b>{house.c}</b>{names.COA??'Coalition'}</span></div>
+     <p className={house.n<(nation?.length??150)?'':house.a>=majority?'gA':house.c>=majority?'gC':'gH'}>{house.n<(nation?.length??150)?house.n+' of '+(nation?.length??150)+' declared · '+majority+' to govern':house.a>=majority?'Labor forms government':house.c>=majority?'Coalition forms government':'Hung parliament'}</p></div></div></div>}
  </>
 }
 

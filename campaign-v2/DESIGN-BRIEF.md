@@ -598,6 +598,14 @@ Boards are on the [visual directions canvas](https://claude.ai/artifact/D7Y4iJHd
 Election night should be the moment players play towards. In beta local campaigns, the old results card is replaced by `Night.tsx`, which is draft A (Tally Room) with the booth map from draft B and the achievements from draft C.
 
 **Live count**
+
+**Graphics pass (22 Dec): draft A "Network Broadcast", with C's rating and achievements.**
+- **Header:** a LIVE strip with the seat, its state and holder, and the clock, then a counted rail ("43% counted · 18 of 40 polling places").
+- **Score panel:** a sports-style panel for the two-party count, with a colour strip per party, the candidate, a ▲▼ swing tag since the last booth and a 50% line.
+- **Blocks:** news-style speed controls, then slanted yellow tabs over the House, first preferences (a party chip plus a labelled bar) and the results wire.
+- **Campaign rating:** after the count, a white card with a grade ring and a percentile track marking "You", plus result, par, against par and booths won.
+- **Achievements:** hexagon badges with "New" tags.
+
 - A TV-style panel shows "Live · seat", a ring for the share counted, and a clock running from 6:00 pm to about 11:40 pm.
 - Labor and their final opponent each have a tile with a rolling two-party share. The side in front has a gold ring.
 - A tug bar has a white 50% line, and first preference bars drift towards the real figures.

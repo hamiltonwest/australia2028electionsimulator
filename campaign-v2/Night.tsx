@@ -1,6 +1,7 @@
 // Election night (beta): live count, booth map, call, campaign rating and achievements.
 import {useEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode} from 'react'
-import {official} from './partyColours'
+import {official,partyNames} from './partyColours'
+import {partyOf} from './service'
 import {animationPace} from './motion'
 import {achievementLog,achievements,callAt,clock,earnedTonight,nightBooths,rating,ticks,type Booth} from './night'
 import {NightMap,FIRST} from './NightMap'
@@ -58,49 +59,47 @@ export function Night({seat,seed,names,primary,pair,share,won,standing,member,na
  const winName=names[won?'ALP':rival]??'Labor'
  const verdict=won?'Labor retains '+seat:(winName+' wins '+seat)
  const better=rate.better
+ const stateOf=nation?.find(r=>r.name===seat)?.state
+ const swing=k>1?t[k-1].tpp-t[k-2].tpp:0
 
  return <section className="deskOutcome night"><div className={'nightRoll'+(done?' nDone':'')}>
   <div className="nTv"><div className="nLines" aria-hidden="true"/>
-   <div className="nTop"><span className={'nLive'+(done?' off':'')}><i/>{done?'Final · ':'Live · '}{seat}</span>
-    <div className="nCount"><div className="nRing" aria-label={Math.round(now?.pct??0)+'% counted'}><svg width="52" height="52" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="23" className="track"/><circle cx="28" cy="28" r="23" className="fill" style={{strokeDashoffset:144.5*(1-(now?.pct??0)/100)}}/></svg><b>{Math.round(now?.pct??0)}%</b></div><small>counted</small></div>
-    <div className="nClock"><span>{k?clock(k-1,n):'6:00 pm'}</span><small>Sat 29 April</small></div></div>
+   <div className="aTop"><span className={'aLive'+(done?' off':'')}>{done?'Final':'Live'}</span>
+    <span className="aSeat">{seat}<small>{[stateOf,(partyNames[partyOf(seat)]??partyOf(seat))+' held'].filter(Boolean).join(' · ')}</small></span>
+    <span className="aClock">{k?clock(k-1,n):'6:00 pm'}<small>Sat 29 April</small></span></div>
+   <div className="aProg" aria-label={Math.round(now?.pct??0)+'% counted'}><i style={{width:(now?.pct??0)+'%'}}/></div>
+   <div className="aProgL"><span>{Math.round(now?.pct??0)}% counted</span><span>{k} of {n} polling places</span></div>
+   <div className="aScore">
+    {[['ALP',labor,member??'Labor candidate'],[rival,labor===undefined?undefined:100-labor,(names[rival]??rival)+' candidate']].map(([code,v,who],r)=>{const up=r===0?swing:-swing,l=lead===undefined?false:r===0?lead:!lead
+     return <div key={code as string} className={'aRow'+(l?' lead':'')} style={{'--p':colour(code as string)} as CSSProperties}><i/><b>{names[code as string]??code}<small>{who as string}</small></b>
+      {k>1&&Math.abs(up)>=.005?<span className={'aSw'+(up>0?' up':' down')}>{up>0?'▲':'▼'} {Math.abs(up).toFixed(2)}</span>:<span/>}
+      <span className="aPct">{v===undefined?'–':(v as number).toFixed(2)+'%'}</span></div>})}
+    <div className="aBar" style={{'--r':colour(rival)} as CSSProperties}><span style={{width:(labor??50)+'%'}}/></div></div>
    {!settled&&<div className="nControls" role="group" aria-label="Count speed">{[1,2,4].map(x=><button key={x} type="button" aria-pressed={speed===x} onClick={()=>setSpeed(x)}>{x}×</button>)}
    <button type="button" className="nSkipBtn" onClick={()=>{setBanner(false);setK(n);setNationDone(true)}}>Skip ›</button></div>}
-   <div className="nSeat"><small className="nK">Two-party preferred</small><h2>{seat}</h2>
-    <div className="nDuel">
-     <div className={'nSide left'+(lead===true?' lead':'')} style={{'--p':colour('ALP')} as CSSProperties}><small>{names.ALP??'Labor'}</small><b>{labor===undefined?'–':labor.toFixed(2)+'%'}</b><span>{member??'Labor candidate'}</span></div>
-     <div className={'nSide right'+(lead===false?' lead':'')} style={{'--p':colour(rival)} as CSSProperties}><small>{names[rival]??rival}</small><b>{labor===undefined?'–':(100-labor).toFixed(2)+'%'}</b><span>{names[rival]??rival} candidate</span></div></div>
-    <div className="nTug" style={{'--r':colour(rival)} as CSSProperties}><i style={{width:(labor??50)+'%'}}/></div>
-    <div className="nTugL"><span>{names.ALP??'Labor'}</span><span>50%</span><span>{names[rival]??rival}</span></div></div>
    <NightMap seat={seat} booths={booths} k={k} rival={rival} names={names} won={won} nation={nation} pace={pace/speed} phase={!done?'count':settled?'settled':'nation'} onNation={()=>setNationDone(true)}/>
-   <div className="nPrim"><small className="nK">First preferences</small>
-    {Object.entries(live).sort((x,y)=>primary[y[0]]-primary[x[0]]).map(([code,v])=><div key={code} className="nPr"><span>{names[code]??code}</span><i><u style={{width:(k?v/top*100:0)+'%',background:colour(code)}}/></i><b>{k?v.toFixed(2)+'%':'–'}</b></div>)}</div>
-   <div className="nFeed" aria-live="polite"><small className="nK">{done?'Last to report':'Booths reporting'}</small>
-    {feed.map(({x,i})=>{const l=x.v>=50;return <div key={x.name} className="nRep"><time>{clock(i,n)}</time><span>{label(x)}</span><b style={{'--p':colour(l?'ALP':rival)} as CSSProperties}>{names[l?'ALP':rival]} {(l?x.v:100-x.v).toFixed(1)}%</b></div>})}</div>
+   <div className="aSec"><span className="aTag">First preferences</span>
+    <div className="aPrim">{Object.entries(live).sort((x,y)=>primary[y[0]]-primary[x[0]]).map(([code,v])=><div key={code} className="aP" style={{'--p':colour(code)} as CSSProperties}><em>{short(code)}</em><div className="aT"><u style={{width:(k?v/top*100:0)+'%'}}/><span>{names[code]??code}</span></div><b>{k?v.toFixed(1)+'%':'–'}</b></div>)}</div></div>
+   <div className="aSec" aria-live="polite"><span className="aTag">{done?'Last to report':'Results wire'}</span>
+    <div className="aWire">{feed.map(({x,i})=>{const l=x.v>=50;return <div key={x.name} style={{'--p':colour(l?'ALP':rival)} as CSSProperties}><time>{clock(i,n).replace(' pm','')}</time><b>{label(x)}</b><em>{short(l?'ALP':rival)} {(l?x.v:100-x.v).toFixed(1)}%</em></div>})}</div></div>
    <div className={'nCall'+(banner?' in':'')} aria-hidden={!banner}><small>Called · {clock(called,n)}</small><b>{verdict}</b></div>
   </div>
   
   {settled&&<div className="nAfter">
-   <div className="nCard nGrade"><div className={'nMedal g'+rate.grade}><i aria-hidden="true"/><b>{rate.grade}</b></div>
-    <div><small className="nK">Campaign rating</small><h3>{rate.title}</h3>
-     <div className="nStars" aria-label={rate.stars+' of 5 stars'}>{[0,1,2,3,4].map(s=><span key={s} className={s<rate.stars?'on':''} style={{'--d':s} as CSSProperties}>★</span>)}</div>
-     <p>{Math.abs(rate.diff).toFixed(1)} points {rate.diff>=0?'better':'worse'} than an average {seat} campaign.</p></div></div>
-   <div className="nCard nRank"><small className="nK">How you compare</small><p><strong>Better than {better}%</strong> of {seat} campaigns</p>
-    <div className="nHist" aria-hidden="true">{rate.bins.map((x,i)=><i key={i} className={i===rate.you?'you':x.at<50?'lose':''} style={{height:Math.max(6,x.h*100)+'%','--d':i} as CSSProperties}/>)}</div>
-    <div className="nAxis"><span>{rate.spread[0].toFixed(0)}%</span><span>50%</span><span>{rate.spread[1].toFixed(0)}%</span></div>
-    <dl className="nRows"><div><dt>Two-party result</dt><dd>{(a==='ALP'?share:100-share).toFixed(2)}%</dd></div><div><dt>Par for {seat}</dt><dd>{rate.par.toFixed(1)}%</dd></div>
-     <div><dt>Against par</dt><dd className={rate.diff>=0?'up':'down'}>{rate.diff>=0?'+':'−'}{Math.abs(rate.diff).toFixed(2)}</dd></div>
-     <div><dt>Polling places won</dt><dd>{booths.filter(x=>x.v>=50).length} of {n}</dd></div>
-     <div><dt>Best booth</dt><dd>{best(booths)}</dd></div></dl></div>
-   <div className="nCork"><h4>Achievements</h4><p>{earned.size?earned.size+' earned tonight':'None tonight'} · {log?.owned.size??0} of {achievements.length} overall</p>
-    <div className="nPins">{achievements.map((x,i)=>{const fresh=log?.fresh.has(x.id),own=log?.owned.has(x.id)
-     return <div key={x.id} className={'nPin'+(own?'':' lock')+(fresh?' fresh':'')} style={{'--r':[-.8,.6,-.5,.8,-.6,.5,-.8,.6][i]+'deg','--d':i} as CSSProperties}><span className="nPinIcon" aria-hidden="true">{own?x.icon:'🔒'}</span><span className="nPinText"><b>{x.name}</b><span>{x.detail}</span>{fresh&&<em>New</em>}</span></div>})}</div></div>
+   <div className="cCard"><div className="cGrade"><div className="cRing"><svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40" className="trk"/><circle cx="48" cy="48" r="40" className="val" style={{strokeDasharray:(rate.stars/5*251.3).toFixed(1)+' 251.3'}}/></svg><b>{rate.grade}</b></div>
+     <div><small>Campaign rating</small><h3>{rate.title}</h3><p>{Math.abs(rate.diff).toFixed(1)} points {rate.diff>=0?'better':'worse'} than an average {seat} campaign.</p></div></div>
+    <div className="cPct"><div className="track"><span className="me" style={{left:better+'%'}}/></div><div className="ax"><span>Lost</span><span>Better than {better}% of runs</span><span>Landslide</span></div></div>
+    <dl className="cRows"><div><dt>Result</dt><dd>{(a==='ALP'?share:100-share).toFixed(2)}%</dd></div><div><dt>Par</dt><dd>{rate.par.toFixed(1)}%</dd></div><div><dt>Against par</dt><dd className={rate.diff>=0?'up':'down'}>{rate.diff>=0?'+':'−'}{Math.abs(rate.diff).toFixed(2)}</dd></div><div><dt>Booths won</dt><dd>{booths.filter(x=>x.v>=50).length}/{n}</dd></div></dl></div>
+   <div className="cCard"><h4>Achievements<small>{earned.size?earned.size+' new tonight':'None tonight'} · {log?.owned.size??0} of {achievements.length}</small></h4>
+    <div className="cHex">{achievements.map((x,i)=>{const fresh=log?.fresh.has(x.id),own=log?.owned.has(x.id)
+     return <div key={x.id} className={(own?'':'lock')+(fresh?' fresh':'')} style={{'--d':i} as CSSProperties} title={x.detail}><i aria-hidden="true">{own?x.icon:'🔒'}</i><span>{x.name}</span>{fresh&&<em>New</em>}</div>})}</div></div>
    {children&&<details className="nCard nFull"><summary>Full count</summary>{children}</details>}
    <div className="outcomeActions nActs">{actions}</div>
   </div>}
  </div><canvas ref={fx} className="nFx" aria-hidden="true"/></section>
 }
 
+const short=(code:string)=>({ALP:'ALP',COA:'LIB',LIB:'LIB',NAT:'NAT',LNP:'LNP',GRN:'GRN',ON:'ON',IND:'IND',CSA:'SA'} as Record<string,string>)[code]??code.slice(0,3)
 function best(booths:readonly Booth[]){
  const b=booths.filter(x=>x.kind==='booth').sort((x,y)=>y.v-x.v)[0]
  return b?b.name+' · '+b.v.toFixed(1)+'%':'–'
