@@ -256,7 +256,7 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
   window.clearTimeout(settleStep.current)
   setStep(n)
   const el=cols.current
-  if(el&&innerWidth<=980)el.scrollTo({left:n*el.clientWidth,behavior:animationPace()?'smooth':'auto'})
+  if(el&&innerWidth<=980)el.scrollTo({top:0,left:n*el.clientWidth,behavior:animationPace()?'smooth':'auto'})
  }
  useEffect(()=>{
   const el=cols.current
@@ -294,6 +294,11 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
  const cand=nominee?nominees[nominee]:undefined
  const memberCard={name:row.member,party:row.party,grade:'N',number:0,total:0,art:{src:imageOf(row.member).slice(3),pos:'50% 14%',credit:'Parliamentary portrait from the simulator member directory.'}}
  const nat=roles[party]
+ // Phones have no hover: a tap on the back card brings it forward, a tap on the front card gives it a little lift.
+ const [front,setFront]=useState<'c1'|'c2'>('c1')
+ const [tap,setTap]=useState<{id:string,n:number}|null>(null)
+ const touch=(id:'c1'|'c2')=>{if(id!==front)setFront(id);setTap(t=>({id,n:(t?.n??0)+1}));setTimeout(()=>setTap(t=>t&&t.id===id?null:t),700)}
+ const cardClass=(id:'c1'|'c2',extra='')=>'bd-card '+id+extra+(id===front?' front':' back')+(tap?.id===id?(id===front?' tap':''):'')
  const title=mode==='national'?nat.name+' for '+(party==='ALP'?'Labor':'the Coalition'):row.member+' in '+seat
  const sub=mode==='national'?nat.office+' · '+runLength+' · 150 seats, 76 to govern':
   (ready?'Under '+lead.name+' · ':'')+runLength+(area?' · '+area.areas.length+' areas':'')+(o?' · office in '+o[1]:'')
@@ -361,9 +366,9 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
     <div className="bd-stage cmp">
      {mode==='national'?<div key={'n'+party} className="bd-card c1 solo"><Portrait code={party==='ALP'?'ALP':'LIB'} person={served(nationalCards[party],party==='ALP'?leaderService.anthony_albanese:memberService.Hume)} service={party==='ALP'?leaderService.anthony_albanese:memberService.Hume} coalition={party==='COA'} badge={nat.office} caption="National" traits={[nat.strength,nat.good,nat.liability,nat.bad]} label="" choose={()=>{}}/></div>:
      ready&&cand&&nominee?<>
-      <div key={'c'+seat+nominee} className="bd-card c1"><Portrait person={served(cand,candService)} service={cand.grade==='V'?undefined:candService} candidate={nominee} badge="Candidate" caption={seat} traits={localTraits[nominee]} label="" choose={()=>{}}
+      <div key={'c'+seat+nominee} className={cardClass('c1')} style={{'--nl':Math.max(10,cand.name.length)} as CSSProperties} onClick={()=>touch('c1')}><Portrait person={served(cand,candService)} service={cand.grade==='V'?undefined:candService} candidate={nominee} badge="Candidate" caption={seat} traits={localTraits[nominee]} label="" choose={()=>{}}
        art={<Cork name={cand.name} seat={seat} party={cand.grade==='V'?cand.party:'ALP'} photo={'../'+pickerArt(cand).src} fallback={cand.art}/>}/></div>
-      <div key={'l'+leader} className="bd-card c2"><Portrait person={served(lead,leaderService[leader])} service={lead.grade==='V'?undefined:leaderService[leader]} party={leader} badge="Party leader" caption="Party-wide" traits={[lead.strength,effects[leader][0],lead.liability,effects[leader][1]]} label="" choose={()=>{}}/></div>
+      <div key={'l'+leader} className={cardClass('c2')} style={{'--nl':Math.max(10,lead.name.length)} as CSSProperties} onClick={()=>touch('c2')}><Portrait person={served(lead,leaderService[leader])} service={lead.grade==='V'?undefined:leaderService[leader]} party={leader} badge="Party leader" caption="Party-wide" traits={[lead.strength,effects[leader][0],lead.liability,effects[leader][1]]} label="" choose={()=>{}}/></div>
      </>:<div key={'m'+seat} className="bd-card c1 solo soon"><Portrait person={served(memberCard,memberService[seat])} service={memberService[seat]} code={row.party} team={partyName[row.party]} badge="Sitting member" caption={seat} art={<Cork name={row.member} seat={seat} party={row.party} photo={imageOf(row.member)} fallback={memberCard.art}/>} traits={['Campaign Style','Arrives with this seat’s data.','Coming Soon',seat+' needs its map, places and areas first.']} label="" choose={()=>{}}/>
       <span className="bd-ribbon">Coming in a later wave</span></div>}
     </div>

@@ -309,7 +309,7 @@ div.bd-areas.none{display:grid;place-items:center;min-height:110px;color:var(--s
  .bd-brand b{font-size:17px}
  .bd-role button{font-size:13px;padding:0 6px}
 }
-@media (max-width:380px){.bd-emblem{width:28px;height:32px}.bd-brand{gap:6px}.bd .bd-brand b{font-size:16px}.bd-card{width:200px}.bd-role button{padding:0 5px}}
+@media (max-width:380px){.bd-emblem{width:28px;height:32px}.bd-brand{gap:6px}.bd .bd-brand b{font-size:16px}.bd-role button{padding:0 5px}}
 
 /* ——— Corkboard art for candidates and sitting members ——— */
 .tc-art.cork{aspect-ratio:5/4;container-type:inline-size;overflow:hidden;
@@ -383,3 +383,34 @@ div.bd-areas.none{display:grid;place-items:center;min-height:110px;color:var(--s
  .bd-grid{width:94vw}
 }
 @media (max-width:350px){.bd-emblem{display:none}}
+
+/* Card pair: same size, names on one line, tap to bring a card forward (phones have no hover) */
+.bd-card{--cw:min(300px,48vh);width:var(--cw)}
+.bd-card.c2{scale:1}
+.bd-card.front{z-index:3}.bd-card.back{z-index:1}
+.bd-card.c2.front{filter:drop-shadow(0 26px 30px #000a)}
+.bd-card.c1.back{filter:drop-shadow(0 20px 24px #0009) brightness(.94)}
+.bd-stage .bd-card .lt-name{white-space:nowrap;overflow:hidden;font-size:clamp(12px,calc(var(--cw) * 1.15 / var(--nl,14)),17px)}
+.bd-card{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bd-stage .tc-art.cork .ck-note,.bd-stage .tc-art.cork .ck-photo{transition:translate .35s var(--settle),rotate .35s var(--settle),scale .35s var(--settle)}
+.bd-stage .lt-ph{transition:scale .45s var(--settle)}
+.bd-card.tap .tc-art.cork .ck-note{translate:0 -1.6cqw;rotate:2deg;scale:1.06}
+.bd-card.tap .tc-art.cork .ck-photo{translate:0 -1.4cqw;rotate:-2deg;scale:1.08}
+.bd-card.tap .lt-ph{scale:1.06}
+.bd-card.c1{--tr:3deg}.bd-card.c2{--tr:-3deg}
+:root[data-pace]:not([data-pace="0"]) .bd-card.tap>:first-child{animation:bdTap .6s cubic-bezier(.2,1.3,.4,1)}
+@keyframes bdTap{0%{transform:none}35%{transform:translateY(-16px) scale(1.05) rotate(var(--tr))}100%{transform:none}}
+@media (max-width:1240px) and (min-width:981px){.bd-card{--cw:min(250px,44vh)}}
+@media (max-width:980px){
+ .bd-table{padding:24px 12px 16px;gap:10px}
+ .bd-sub{margin-bottom:4px}
+ .bd-table h1{margin-top:2px}
+ .bd-card{--cw:min(56vw,260px)}
+ .bd-stage .bd-card .tc-3d{min-height:calc(var(--cw) * 1.86)}
+ .bd-stage{flex:none;height:auto;min-height:calc(min(56vw,260px) * 1.86 + 44px);margin:6px 0 12px}
+ .bd-card.c1:not(.solo){left:calc(50% - var(--cw) * .74);top:0}
+ .bd-card.c2{left:calc(50% - var(--cw) * .26);top:16px}
+ .bd-card.solo{--cw:min(66vw,290px)}
+ .bd-pickers{margin-bottom:6px}
+ .bd-dock{padding-top:12px;gap:10px}
+}
