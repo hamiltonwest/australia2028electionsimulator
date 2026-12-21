@@ -274,9 +274,11 @@
 .nTug i{background:#e13940}
 .nTugL{color:#8b97a8;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
 .nZoom{margin:10px 12px 0;border-radius:6px;border:1px solid var(--tvLine,#2a3646);height:min(56vh,380px);contain:strict}
-.nNatSvg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.nLocal{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;backface-visibility:hidden}
+.nZoom>svg.nNatSvg{position:absolute;inset:auto;left:0;top:0;width:1200px;height:1152px;transform-origin:0 0;display:block;overflow:visible}
+.nZoom.flying .nNatSvg,.nZoom.flying .nLocal{will-change:transform}
+.nLocal{position:absolute;left:0;top:0;transform-origin:0 0;backface-visibility:hidden}
 .nLocal img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+.nLocal img.nTile{position:absolute;max-width:none}
 .nLocal svg{position:absolute;inset:0;overflow:visible}
 .nSeatHalo{fill:none;stroke:#ffffffb3;stroke-width:8px;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 .nSeatLine{fill:none;stroke:#101820;stroke-width:3.5px;vector-effect:non-scaling-stroke;stroke-linejoin:round;filter:none}
