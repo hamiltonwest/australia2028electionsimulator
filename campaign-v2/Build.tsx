@@ -161,7 +161,11 @@ function status(saveKey:string,days=DAYS){
 
 function Logo({party}:{party:string}){
  const [name,short,colour,logo]=parties[party]??parties.IND
- return <span className="bd-logo" title={name} style={{'--lc':colour} as CSSProperties}>{logo?<img src={'../assets/img/logos/'+logo+'.png'} alt={name}/>:<b>{short}</b>}</span>
+ const src=party==='CA'?'../assets/img/logo-ca.png':logo?'../assets/img/logos/'+logo+'.png':undefined
+ const [failed,setFailed]=useState(false)
+ return <span className="bd-logo" data-mark={party} role="img" aria-label={name} title={name} style={{'--lc':colour} as CSSProperties}>
+  {src&&!failed?<img src={src} alt="" onError={()=>setFailed(true)}/>:<b>{short}</b>}
+ </span>
 }
 // A short row of faces: the current pick and a few others, with the rest in a pop-up grid.
 type Item={id:string,name:string,art:{src:string,pos:string},open:boolean,vault?:boolean}

@@ -48,19 +48,26 @@
 :root[data-pace]:not([data-pace="0"]) .bd-ticket{animation:bdTicket .45s var(--settle) calc(.25s + var(--k)*35ms) both}
 @keyframes bdTicket{from{opacity:0;transform:translateX(-14px)}}
 .bd-ticket:hover{transform:translateX(4px);border-color:#5a4e3a;background:#2b251c}
-.bd-ticket img{width:44px;height:50px;border-radius:8px;object-fit:cover;object-position:50% 14%;background:#3a3226}
+.bd-ticket>img{width:44px;height:50px;border-radius:8px;object-fit:cover;object-position:50% 14%;background:#3a3226}
 .bd-ticket b{display:block;font:700 15.5px/1.12 var(--display);color:#fbf3dc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bd-ticket small{display:block;font-size:13.5px;color:var(--onDark2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bd-ticket em{font-style:normal;font-weight:800;font-size:14px;text-align:right;color:var(--onDark)}
-.bd-ticket:not(.ready){opacity:.78}
+.bd-ticket:not(.ready):not([aria-selected=true])>:not(.bd-logo){opacity:.82}
 .bd-ticket[aria-selected=true]{opacity:1;border-color:var(--gold);background:#352c1d;box-shadow:0 0 0 2px #f3d58a40,0 10px 22px -12px #000}
 .bd-ticket[aria-selected=true]:after{content:"";position:absolute;inset:0;border-radius:12px;background:linear-gradient(105deg,transparent 30%,#f3d58a2e 48%,transparent 66%) no-repeat;background-size:220% 100%;pointer-events:none}
 :root[data-pace]:not([data-pace="0"]) .bd-ticket[aria-selected=true]:after{animation:bdShine 1.1s ease-out}
 @keyframes bdShine{from{background-position:120% 0}to{background-position:-60% 0}}
-.bd-logo{display:grid;place-items:center;width:50px;height:34px;border-radius:8px;background:linear-gradient(180deg,var(--lc),color-mix(in srgb,var(--lc) 62%,#000));box-shadow:inset 0 1px #fff3,0 2px 6px -2px #0009}
-.bd-logo img{max-width:38px;max-height:22px;width:auto;height:auto;object-fit:contain}
-.bd-logo img[src*='/alp.']{max-height:17px}.bd-logo img[src*='/nat.']{max-width:42px}
-.bd-logo b{font:800 12.5px var(--text);color:#fff}
+/* Keep portrait crops off the marks. Reserve the same space for every party. */
+.bd-logo{display:grid;place-items:center;width:54px;height:36px;border-radius:7px;overflow:hidden;isolation:isolate;
+ background:linear-gradient(175deg,var(--lc),color-mix(in srgb,var(--lc) 72%,#000));
+ box-shadow:inset 0 0 0 1px #fff2,inset 0 1px #fff2,0 2px 4px #0004}
+.bd-logo img{display:block;width:46px;height:26px;object-fit:contain;object-position:center}
+.bd-logo[data-mark=ALP] img{width:46px}
+.bd-logo[data-mark=LIB] img,.bd-logo[data-mark=GRN] img{height:29px}
+.bd-logo[data-mark=NAT] img{width:48px}
+.bd-logo[data-mark=CA] img{filter:brightness(0) invert(1);transform:scale(2.8)}
+.bd-logo[data-mark=GRN],.bd-logo[data-mark=ON],.bd-logo[data-mark=CA],.bd-logo[data-mark=CSA],.bd-logo[data-mark=IND]{background:color-mix(in srgb,var(--lc) 73%,#101318)}
+.bd-logo b{font:800 14px/1 var(--text);letter-spacing:.06em;color:white}
 .bd-party{font-style:normal;font-size:12px;font-weight:800;padding:3px 7px;border-radius:6px;color:#fff;white-space:nowrap}
 .p-ALP{background:#b9433f}.p-LNP{background:#2f5d9e}.p-IND{background:#62676c}.p-GRN{background:#2d8049}
 .bd-ready,.bd-soon{position:absolute;top:-7px;right:10px;padding:1px 7px;border-radius:99px;font:800 12px/1.5 var(--text)}
