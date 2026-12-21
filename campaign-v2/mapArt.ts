@@ -48,7 +48,11 @@ export class ArtLayer extends L.Layer{
   return this
  }
  onRemove(){this.canvas.remove();this.shown(false);return this}
- getEvents(){return {moveend:()=>this.draw(),resize:()=>{this.zoom=-1;this.draw()},zoom:()=>this.scaleTo(this._map.getZoom(),this._map.getCenter()),zoomanim:(event:L.LeafletEvent)=>{
+ getEvents(){return {move:()=>{
+  // Repaint only when a pan approaches the edge of the cached street layer.
+  const map=this._map
+  if(map.getZoom()===this.zoom&&!this.box?.contains(map.getBounds().pad(.09)))this.draw()
+ },moveend:()=>this.draw(),resize:()=>{this.zoom=-1;this.draw()},zoom:()=>this.scaleTo(this._map.getZoom(),this._map.getCenter()),zoomanim:(event:L.LeafletEvent)=>{
   const e=event as L.ZoomAnimEvent
   this.scaleTo(e.zoom,e.center)
  }}}
@@ -70,7 +74,7 @@ export class ArtLayer extends L.Layer{
   c.style.display=near?'':'none'
   if(!near){this.zoom=-1;return}
   // A short pan is still covered by the last drawing.
-  if(zoom===this.zoom&&this.box?.contains(map.getBounds()))return
+  if(zoom===this.zoom&&this.box?.contains(map.getBounds().pad(.09)))return
   this.zoom=zoom
   const px=Math.min(2,devicePixelRatio||1),w=Math.round(size.x*(1+margin*2)),h=Math.round(size.y*(1+margin*2))
   const corner=map.containerPointToLayerPoint([-size.x*margin,-size.y*margin]).round()

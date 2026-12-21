@@ -33,6 +33,23 @@ with sync_playwright() as w:
    assert p.locator('.pinName[data-side]:not([data-side=none])').count()>=2,(seat,width,'names')
    if width<980:p.locator('.mapToggle').click();p.wait_for_timeout(700)
    assert p.locator('.townName').count()>=3,(seat,width,p.locator('.townName').count())
+   if seat=='Corio' and width>980:
+    # A long held drag used to expose a rectangular strip of sea until release.
+    coverage="""()=>{const b=document.querySelector('.geo').getBoundingClientRect(),
+     r=document.querySelector('.leaflet-geography-pane svg').getBoundingClientRect()
+     return r.left<=b.left&&r.top<=b.top&&r.right>=b.right&&r.bottom>=b.bottom}"""
+    p.evaluate("window.oldLabels=[...document.querySelectorAll('.townName,.seatName')]")
+    p.mouse.move(350,270);p.mouse.down();p.mouse.move(390,280,steps=4)
+    p.wait_for_timeout(180);p.mouse.up();p.wait_for_timeout(350)
+    assert p.evaluate("window.oldLabels.some(node=>node.isConnected)"),'labels remounted after pan'
+    p.mouse.move(240,250);p.mouse.down()
+    for x in (550,880,1160):
+     p.mouse.move(x,370,steps=8);p.wait_for_timeout(60)
+     assert p.evaluate(coverage),'seat colours clipped during drag'
+    p.wait_for_timeout(180);p.mouse.up()
+    p.locator('.leaflet-control-zoom-out').click();p.wait_for_timeout(120)
+    assert p.evaluate(coverage),'seat colours clipped during zoom'
+    p.wait_for_timeout(400)
    # Far out the country takes over, and coming home brings the streets back.
    p.locator('.modes button').first.click();p.wait_for_function("!document.querySelector('.geo').hasAttribute('data-art')")
    p.locator('.modes button').nth(1).click();p.locator('.geo[data-art]').wait_for()

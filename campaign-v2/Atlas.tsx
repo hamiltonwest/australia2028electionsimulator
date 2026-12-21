@@ -94,10 +94,29 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
  useEffect(()=>{
   // Ask for the seat's own map at the same time as the national outline.
   if(smooth&&!targeting)loadArt(seat).catch(()=>{})
+  // Overscan beyond the viewport so the SVG clip edge stays off screen during zoom.
+  const backdrop=L.svg({pane:'geography',padding:.6})
+  const overlay=L.svg({padding:.6})
   // SVG avoids a pending canvas redraw after the board unmounts.
-  const m=map.current=L.map(el.current!,{preferCanvas:false,zoomDelta:smooth&&!targeting?.5:1,wheelPxPerZoomLevel:smooth&&!targeting?120:60,zoomSnap:smooth?.1:.25,minZoom:smooth?1:2,maxZoom:16,attributionControl:false,zoomAnimation:smooth,markerZoomAnimation:smooth,zoomControl:!smooth})
+  const m=map.current=L.map(el.current!,{preferCanvas:false,...(smooth?{renderer:overlay}:{}),zoomDelta:smooth&&!targeting?.5:1,wheelPxPerZoomLevel:smooth&&!targeting?120:60,zoomSnap:smooth?.1:.25,minZoom:smooth?1:2,maxZoom:16,attributionControl:false,zoomAnimation:smooth,markerZoomAnimation:smooth,zoomControl:!smooth})
   // Keep the national geography beneath transparent streets and above the sea.
   if(smooth)m.createPane('geography').style.zIndex='320'
+  if(smooth){
+   // Leaflet normally clips paths until moveend. Refresh before a long drag
+   // or inertial pan exhausts the buffer, never during a zoom transform.
+   let anchor=L.point(0,0),zooming=false
+   m.on('zoomstart',()=>{zooming=true})
+   m.on('zoomend moveend',()=>{zooming=false;anchor=m.containerPointToLayerPoint([0,0])})
+   m.on('move',()=>{
+    if(zooming)return
+    const at=m.containerPointToLayerPoint([0,0]),delta=at.subtract(anchor),size=m.getSize()
+    if(Math.abs(delta.x)<size.x*.32&&Math.abs(delta.y)<size.y*.32)return
+    anchor=at
+    for(const renderer of [backdrop,overlay]){
+     if(m.hasLayer(renderer))(renderer as L.SVG & {_update:()=>void})._update()
+    }
+   })
+  }
   // Share one delay across all seats. A click or camera move cancels the hover.
   const tip=L.tooltip({offset:[12,0]})
   let timer:number|undefined
@@ -127,7 +146,7 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
   const controller=new AbortController()
   fetch('../campaign-geography/seats'+(trial?'-light':'')+'.geojson',{signal:controller.signal}).then(r=>r.json()).then(data=>{
     if(controller.signal.aborted)return
-    L.geoJSON(data,{...(smooth?{pane:'geography',style:{className:'seatArea'}}:{}),onEachFeature(f,l){
+    L.geoJSON(data,{...(smooth?{pane:'geography',renderer:backdrop,style:{className:'seatArea'}}:{}),onEachFeature(f,l){
       const name=f.properties.name
       const s=seats.find(s=>s.n===name)!
       const area=l as L.Polygon
@@ -145,7 +164,7 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
     }}).addTo(m)
     ready('')
     if(smooth)fetch('../campaign-geography/national.json',{signal:controller.signal}).then(r=>r.json()).then((lines:Lines)=>{
-     for(const k of ['roads','highways','borders'] as const)L.polyline(lines[k],{pane:'geography',interactive:false,className:'nat '+k,smoothFactor:1.5}).addTo(m)
+     for(const k of ['roads','highways','borders'] as const)L.polyline(lines[k],{pane:'geography',renderer:backdrop,interactive:false,className:'nat '+k,smoothFactor:1.5}).addTo(m)
     }).catch(()=>{})
   }).catch(()=>{if(!controller.signal.aborted)ready('Map unavailable. Use the electorate list.')})
   return ()=>{cancelTip();window.removeEventListener('blur',cancelTip);seatTips.current.clear();controller.abort();observer.disconnect();map.current=null;m.stop();m.remove();areas.current.clear()}
@@ -398,8 +417,28 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
   const m=map.current!,names=L.layerGroup().addTo(m)
   let taken:L.Bounds[]=[]
   const site=(offices as unknown as Record<string,[string,string,number,number]>)[seat],homeBase=site&&L.latLng(site[2],site[3])
+  // Reuse visible labels across camera moves so their entry animation runs once.
+  const active=new Map<string,L.Marker>(),seen=new Set<string>()
+  function labelAt(key:string,at:L.LatLng,options:L.MarkerOptions){
+   seen.add(key)
+   const existing=active.get(key)
+   if(existing){
+    if(!existing.getLatLng().equals(at))existing.setLatLng(at)
+    return
+   }
+   const marker=L.marker(at,options).addTo(names)
+   active.set(key,marker)
+   return marker
+  }
   function write(){
-   names.clearLayers()
+   seen.clear()
+   layout()
+   for(const [key,marker] of active)if(!seen.has(key)){
+    names.removeLayer(marker)
+    active.delete(key)
+   }
+  }
+  function layout(){
    taken=[]
    const view=m.getPixelBounds(),labels=pinNames()
    const places=[...(sites??[]).map(n=>areas.current.get(n)?.getBounds().getCenter()),...(m.getZoom()>=5?stops??[]:[]).map(n=>{
@@ -427,8 +466,8 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
     if(!found)continue
     const at=found,box=L.bounds([at.x-64,at.y-22],[at.x+64,at.y+22])
     taken.push(box)
-    L.marker(m.unproject(at),{interactive:false,keyboard:false,zIndexOffset:-500,icon:L.divIcon({className:'seatName'+(r.name===seat?' main':''),iconSize:[128,40],
-     html:'<b>'+r.name.replace(/[<&]/g,'')+'</b><span>'+(partyNames[partyRoom(r)]??'Crossbench')+' ahead</span>'})}).addTo(names)
+    labelAt('seat:'+r.name,m.unproject(at),{interactive:false,keyboard:false,zIndexOffset:-500,icon:L.divIcon({className:'seatName'+(r.name===seat?' main':''),iconSize:[128,40],
+     html:'<b>'+r.name.replace(/[<&]/g,'')+'</b><span>'+(partyNames[partyRoom(r)]??'Crossbench')+' ahead</span>'})})
    }
    towns()
   }
@@ -486,8 +525,9 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
     // Tasmania has open sea below it, so it makes way for Victoria.
     if(s.state==='TAS')for(const t of taken)if(t.intersects(L.bounds(middle.subtract([wide/2,tall/2]),middle.add([wide/2,tall/2]))))middle=L.point(middle.x,t.max!.y+tall/2)
     taken.push(L.bounds(middle.subtract([wide/2,tall/2]),middle.add([wide/2,tall/2])))
-    const label=L.marker(m.unproject(middle),{title:stateText(s),alt:stateText(s),zIndexOffset:-400,icon:L.divIcon({className:'seatName stateName',iconSize:[wide,tall],
-     html:'<b style="font-size:'+type.head+'px;line-height:'+(type.head+2)+'px">'+s.state+'</b>'+lines.map(l=>'<span style="font-size:'+type.size+'px;line-height:'+type.high+'px">'+l+'</span>').join('')})}).addTo(names)
+    const label=labelAt([s.state,wide,tall,...lines].join("|"),m.unproject(middle),{title:stateText(s),alt:stateText(s),zIndexOffset:-400,icon:L.divIcon({className:'seatName stateName',iconSize:[wide,tall],
+     html:'<b style="font-size:'+type.head+'px;line-height:'+(type.head+2)+'px">'+s.state+'</b>'+lines.map(l=>'<span style="font-size:'+type.size+'px;line-height:'+type.high+'px">'+l+'</span>').join('')})})
+    if(!label)continue
     const open=()=>zoomState(s.state)
     label.on('click',open).on('keydown',e=>{if(['Enter',' '].includes(e.originalEvent.key)){e.originalEvent.preventDefault();open()}})
    }
@@ -507,12 +547,20 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
     if(!spot)continue
     taken.push(spot);left--
     const at=m.unproject(spot.getCenter())
-    L.marker(at,{interactive:false,keyboard:false,zIndexOffset:-600,icon:L.divIcon({className:'townName'+(inside?'':' beyond'),iconSize:[w*2,18],html:name.replace(/[<&]/g,'')})}).addTo(names)
+    labelAt('town:'+name+':'+lat+':'+lon,at,{interactive:false,keyboard:false,zIndexOffset:-600,icon:L.divIcon({className:'townName'+(inside?'':' beyond'),iconSize:[w*2,18],html:name.replace(/[<&]/g,'')})})
    }
   }
-  write()
-  m.on('moveend',write)
-  return ()=>{m.off('moveend',write);if(map.current===m)names.remove()}
+  let origin=m.containerPointToLayerPoint([0,0])
+  function refresh(){
+   origin=m.containerPointToLayerPoint([0,0])
+   write()
+  }
+  function pan(){
+   if(!wide()&&origin.distanceTo(m.containerPointToLayerPoint([0,0]))>110)refresh()
+  }
+  refresh()
+  m.on('drag',pan).on('moveend',refresh)
+  return ()=>{m.off('drag',pan).off('moveend',refresh);if(map.current===m)names.remove()}
  },[status,projection,seat,smooth,siteKey,stopKey,drawn,picked,selected,voteKey,focus])
  // Election night shows the whole country, wherever the player last zoomed.
  useEffect(()=>{if(smooth&&targeting&&final&&!status)home()},[final,status,smooth,targeting])
