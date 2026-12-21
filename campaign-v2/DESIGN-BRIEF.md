@@ -794,3 +794,9 @@ Keep new mechanics behind the beta switch while testing. Verify the standard rou
 ### Primary first (H1, 21 Dec 2026)
 - Where a result is shown with the B2 stakes on, the primary comes first and the after-preferences figure second: "+1.4 primary (+1.1 after preferences)". Phone short lines keep only the after-preferences figure.
 - Preference counts list each exclusion as "{Party} out · Labor {share}%", to one decimal, in count order.
+
+### How-to-vote cards (H3, 22 Dec 2026)
+- **The cards are the sandbox's, not redrawn.** Markup is in `htvCards.ts`, the CSS is copied verbatim into `htv.css`, and they are drawn in a shadow root so desk styles can't reach them. Any visual change is made in the sandbox first and copied across.
+- **Always the sandbox phone layout:** 338px wide, with touch-size ▲▼ buttons on every screen.
+- **The player sees and edits only their own party's card.** The follow rate is a read-only prediction with a gauge, never a slider.
+- **The deal sheet itself is desk style:** cream stock, gilt top rule, Fraunces heads, gold Print button. Deal changes are shown in green or brown, never party red or blue.

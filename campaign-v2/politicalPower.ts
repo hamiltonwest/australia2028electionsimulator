@@ -41,6 +41,8 @@ export function spendRedraw(book:Treasury,turn:number,choice?:Reservation){
  if(available(book,choice)<redrawPrice)throw Error('Insufficient political power')
  post(book,turn,'redraw',-redrawPrice)
 }
+// H3: a preference deal sealed on the evening of day 8, paid on day 9.
+export const spendDeal=(book:Treasury,turn:number,cost:number)=>post(book,turn,'deal',-cost)
 export function commitDecision(book:Treasury,choice:Reservation){
  if(available(book,choice)<0)throw Error('Insufficient political power')
  post(book,choice.turn,'decision',-choice.cost)

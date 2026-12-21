@@ -35,7 +35,9 @@ function seatLaborTpp(p:number[],c:Count,k:number,data:Prepared):number{
  return p[0]+Math.max(0,100-p[0]-coa)*.5
 }
 
-export function house(data:Prepared,count:Counter,home:string,localPoints:number,swing=neutral(),scenario:Scenario='tight'){
+// `homeHtv`: how-to-vote cards changed by preference deals, for the home seat only (H3). The engine reads them from data.htv, as in the sandbox.
+export function house(data:Prepared,count:Counter,home:string,localPoints:number,swing=neutral(),scenario:Scenario='tight',homeHtv?:Record<number,unknown>){
+ const homeData=homeHtv?{...data,htv:homeHtv}:data
  const tally:Record<string,number>={}
  const names:Record<string,string>={}
  const votes:Record<string,number>={}
@@ -55,7 +57,7 @@ export function house(data:Prepared,count:Counter,home:string,localPoints:number
    p[2]*=1-delta/coalition
   }
   const trace:Round[]=[]
-  const c=count(p,s.lead,s.k,data,flow,false,s.lc,s.n===home?trace:undefined)
+  const c=count(p,s.lead,s.k,s.n===home?homeData:data,flow,false,s.lc,s.n===home?trace:undefined)
   const codes=[0,1,2,3,data.colG[s.lc],data.colG[c.mm]].map(i=>data.groups[i]?.ab??'OTH')
   const winner=c.share>.5?codes[c.hi]:codes[c.lo]
   const runner=c.share>.5?codes[c.lo]:codes[c.hi]

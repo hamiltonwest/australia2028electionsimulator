@@ -2,7 +2,8 @@ import {daily,DAYS,lateFrom} from './days.ts'
 import {voteDay,voteScale} from './voting.ts'
 import type {Sites} from './places.ts'
 import {localHand,localChoices,type Action,type PlanFlags} from './localDecisions.ts'
-import {commitDecision,treasury,openTurn,spendRedraw} from './politicalPower.ts'
+import {commitDecision,treasury,openTurn,spendRedraw,spendDeal} from './politicalPower.ts'
+import {DEAL_DAY,deals,followFrom,honours,type Htv} from './preferences.ts'
 import {hearing,previewEffects,type EffectReport} from './campaignEffects.ts'
 import {attributes,depleted,handSlots} from './attributes.ts'
 import {adaptedTraits,style} from './vault.ts'
@@ -10,13 +11,13 @@ import {localEffect,nominees,type Nominee} from './nominees.ts'
 import {tactic,impact} from './rival.ts'
 import {applySwap,dealtId,atRival,checkKeeps,spareStop,type Keep,type Carry,combo,cost,deal,isForum,nextStamina,type Pick3,type Card} from './hand.ts'
 import {initial,briefing,pts,roll,shuffled,type Run} from './trail.ts'
-import {areaOf,sizeReach} from './areas.ts'
+import {areaOf,areasOf,sizeReach} from './areas.ts'
 import {afterTurn,type Decision} from './events.ts'
 import {calendar,leaders,type Leader} from './calendar.ts'
-import {begin as stakeBegin,morning as stakeMorning,campaign as stakeCampaign,shiftTo,type Lean,type Morning,type Applied,type Stake} from './stakes.ts'
+import {begin as stakeBegin,morning as stakeMorning,campaign as stakeCampaign,shiftTo,relean,type Lean,type Morning,type Applied,type Stake} from './stakes.ts'
 
 type Order={swap?:true,convert?:boolean,target?:string,decision?:Action,pledge?:boolean,keep?:Keep,ids:string[],redraw:boolean,reply?:Decision}
-export type CardSave={target?:string,queued?:Action,experiment?:true,version:3,review?:'turn'|'press',nominee?:Nominee,leader?:Leader,revision?:1,seed:number,orders:Order[],redraw:boolean}
+export type CardSave={htv?:Htv,target?:string,queued?:Action,experiment?:true,version:3,review?:'turn'|'press',nominee?:Nominee,leader?:Leader,revision?:1,seed:number,orders:Order[],redraw:boolean}
 export function begin(seed:number,leader?:Leader,nominee?:Nominee):CardSave{return {version:3,nominee,leader,revision:1,seed,orders:[],redraw:false}}
 export function assess(g:Run&{standing?:number[],sites?:Sites,postal?:boolean,tracks?:ReturnType<typeof attributes>,experiment?:true,rivalPressure?:number,nominee?:Nominee,revision?:1,leader?:Leader},cards:Pick3,previous:Card[],action?:Action,convert=false){
  const [v,d,c]=cards
@@ -61,7 +62,8 @@ export type TurnResult={
  start:number,finish:number,stamina:number,date:string,commitment:string,response?:ReturnType<typeof afterTurn>['response']
 }
 // `lean` switches on the B2 stakes (beta local campaigns): the seat's share with no campaign and its primary-to-share slope.
-export function play(save:CardSave,sites:Sites,lean?:Lean){
+// `later` is the same table once the day-8 preference deals are in (H3); it takes over from day 9.
+export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean){
  const history:TurnResult[]=[]
  const {seed,orders}=save
  if(save.leader!==undefined&&!Object.hasOwn(leaders,save.leader))throw Error('Unknown leader')
@@ -74,6 +76,19 @@ export function play(save:CardSave,sites:Sites,lean?:Lean){
  let due=0
  const st:Stake|undefined=lean&&pp&&save.leader?stakeBegin(lean):undefined
  let today:Morning|undefined
+ // H3: the evening of day 8. Pay for the deal, then count with the new cards from day 9.
+ function dealDay(){
+  if(!save.htv)return
+  if(!st||!pp||!Object.hasOwn(deals,save.htv.deal)||!honours(save.htv.deal,save.htv.o))throw Error('Invalid preference deal')
+  // The booth roster is set by tonight's standing (H4).
+  if((save.htv.follow??0)!==followFrom(g.standing,areasOf(sites.seat??'')?.areas.length??0))throw Error('Invalid booth coverage')
+  const d=deals[save.htv.deal]
+  if(d.cost)spendDeal(pp,DEAL_DAY+1,d.cost)
+  if(d.unity)g.tracks=attributes('local',g.tracks.unity+d.unity,g.tracks.support)
+  if(later)relean(st,later)
+  if(d.primary){const was=g.shift;g.shift+=Math.round(d.primary*100);shiftTo(st,st.p+(g.shift-was)/100)}
+  if(pp)g.power=pp.balance
+ }
  let promise='',pending:ReturnType<typeof afterTurn>['pending']
  let carry:Carry=[]
  let previous:Card[]=[],stamina=10
@@ -110,6 +125,7 @@ export function play(save:CardSave,sites:Sites,lean?:Lean){
   }) as Pick3
   const [v,d,c]=cards,i=g.orders.length
   let dawn:Morning|undefined
+  if(i===DEAL_DAY)dealDay()
   if(st){dawn=stakeMorning(st,seed,i);g.shift+=(dawn as Morning&{shift:number}).shift}
   if(!save.leader&&order.keep!==undefined)throw Error('Invalid keep')
   carry=checkKeeps(raw,cards,order.keep,i)
@@ -168,8 +184,11 @@ export function play(save:CardSave,sites:Sites,lean?:Lean){
  }
  if((pending||orders.length===dates.length)&&save.redraw)throw Error('Invalid redraw')
  const current=pending||orders.length===dates.length?null:hand(save.redraw)
- if(st&&current){const m=stakeMorning(st,seed,orders.length);today=m;g.shift+=m.shift}
- return {g,due,pp,stamina,previous,journal,pending,promise,current,history,stake:st,today}
+ // The deal event stands between day 8 and day 9 in beta local campaigns.
+ const htvDue=!!st&&!pending&&orders.length===DEAL_DAY&&!save.htv
+ if(st&&current&&orders.length===DEAL_DAY&&save.htv)dealDay()
+ if(st&&current&&!htvDue){const m=stakeMorning(st,seed,orders.length);today=m;g.shift+=m.shift}
+ return {g,due,pp,stamina,previous,journal,pending,promise,current,history,stake:st,today,htvDue}
 }
 export function commit(save:CardSave,cards:Pick3,keep?:Keep,pledge?:boolean,convert?:boolean):CardSave{
  return {...save,orders:[...save.orders,{...(cards[1].swap?{swap:true as const}:{}),...(convert?{convert}:{}),...(save.queued?{decision:save.queued,target:save.target}:{}),...(pledge?{pledge}:{}),...(keep?{keep}:{}),redraw:save.redraw,ids:cards.map(dealtId)}],target:undefined,queued:undefined,redraw:false}

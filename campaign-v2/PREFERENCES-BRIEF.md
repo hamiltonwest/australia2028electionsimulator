@@ -2,7 +2,7 @@
 
 [Roadmap](ROADMAP.md) · [Design brief](DESIGN-BRIEF.md) · [B2 balance](BALANCE-B2.md)
 
-Status: H1 built in the beta (21 Dec 2026). H2–H5 are planned.
+Status: H1, H3 and H4 built in the beta (21–22 Dec 2026). H2 is in progress and H5 waits for M5.
 
 ## Why
 
@@ -126,7 +126,26 @@ Each seat's voters are split into **voter groups**. Every group has two numbers 
 
 Check: B2 rerun with groups switched on, where scripts that ignore groups should finish within ±1 point of today. Add a test that every event answer, card tag and decision group effect appears in its printed text.
 
-### H3 · The how-to-vote card event (medium, the centrepiece)
+### H3 · The how-to-vote card event (built 22 Dec, beta local campaigns)
+
+**As built:**
+- **When:** after day 8's dispatch and any press question, a sheet covers the desk: "Preference deals close tonight".
+- **Your card:** the sandbox's Labor how-to-vote card, lifted 1:1.
+  - The markup is ported in `htvCards.ts` and the sandbox CSS is copied unchanged into `htv.css`.
+  - It is drawn in a shadow root (`HtvCard.tsx`), always in the sandbox's phone layout, 338px wide.
+  - It is fronted by the player's candidate, seat and portrait.
+  - You reorder it with the sandbox's ▲▼ buttons, Reset and Random order.
+- **Only your own party's card is shown or edited.** The follow slider is replaced by a read-only prediction ("Labor voters predicted to follow the card 30%") with a gauge.
+- **Deals:** open ticket, Greens swap (Greens follow rate 20% → 35%, −0.3 primary), independent swap (5% → 25%, 15 Power) and One Nation exchange (One Nation puts Labor ahead of the Coalition, Greens go open, Unity −15). Choosing a deal moves your partner into place; breaking the terms disables Print.
+- **Each deal shows its change after preferences** at today's primaries, including the Greens swap's primary cost.
+- **The rival** replies on day 9 (seeded): usually a Coalition–One Nation swap, or a Coalition–independent deal after a One Nation exchange. The news "Preferences" line reports both.
+- **Engine:** `house()` takes the deal cards for the home seat only and passes them to `count()` as `data.htv`, the sandbox's own path. From day 9 the B2 stakes switch to a share table counted with the deal cards (`relean`), keeping the original opening and floor.
+- **Saves:** `save.htv = {o, deal, follow}`. The replay checks the terms and the coverage.
+- **Tests:** `preferences.test.mjs`. The full-play browser check takes the Greens swap on day 8 at every width.
+
+Other parties' cards (Greens, One Nation, Coalition) are lifted in `htvCards.ts` too, ready for later stages. They are not shown, since you only see your own party's card. Independents, Nationals and minor parties still need their own designs (later).
+
+**Original plan:**
 
 **When:** a between-turn newspaper event at the end of **day 8**, before early voting opens on day 10. Front page: "Preference deals close tonight". Cards are printed on day 9 and handed out from day 10.
 
@@ -149,7 +168,11 @@ Check: B2 rerun with groups switched on, where scripts that ignore groups should
 
 **Preview before you commit:** each option shows its expected change after preferences, worked out by recounting the seat at today's primaries ("Greens swap · about +0.7 after preferences · centre −0.3 primary"). Flow bars show each party's split to Labor, before and after.
 
-### H4 · Handing out the cards (small, links M4 standing)
+### H4 · Handing out the cards (built 22 Dec, first version)
+
+**As built:** the follow lift is set by your standing on the evening of day 8, when the booth roster is drawn up. Each area adds −4 points at standing 0, rising to +6 at standing 3, averaged over the seat's areas. The lift applies to your card and your deal partner's card. It shows under the prediction gauge ("Booth coverage +3 points from your standing in each area tonight"). Polling-place stops counting double, and the Booth captains card, are still to come.
+
+**Original plan:**
 
 An HTV card only works if someone hands it out. The share of each party's voters who **follow** its card (`f` in the engine) depends on booth coverage:
 

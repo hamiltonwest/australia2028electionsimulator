@@ -145,10 +145,10 @@ type Props={
 const signed=(n:number)=>n>0?'+'+n:n<0?'−'+Math.abs(n):'0'
 const seatDelta=(n:number)=>n>0?'+'+n:n<0?'−'+Math.abs(n):'—'
 
-export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,resumed=false,archived=false,close}:Props){
+export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,resumed=false,archived=false,close,cards:homeCards}:Props&{cards?:Record<number,unknown>}){
  const {factor:rate,controls,run,skip,soundOn}=usePlayback(archived||resumed)
  const seat=result.local.name
- const before=useMemo(()=>house(d,window.ENGINE.count,seat,entry.start/100,nationalTrail(seed,turn-1,d,window.ENGINE.count,scenario).swing,scenario),[seat,entry.start,turn,seed,scenario])
+ const before=useMemo(()=>house(d,window.ENGINE.count,seat,entry.start/100,nationalTrail(seed,turn-1,d,window.ENGINE.count,scenario).swing,scenario,homeCards),[seat,entry.start,turn,seed,scenario,homeCards])
  const column=useMemo(()=>seatStatus(before,result),[before,result])
  const winner=result.names[result.local.winner]
  const deskStatus=column.flipped?seat+' moves to '+winner:winner+' leads by '+result.local.margin.toFixed(2)+' points'

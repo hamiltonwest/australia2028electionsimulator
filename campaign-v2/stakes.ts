@@ -30,6 +30,8 @@ export function pointsAt(lean:Lean,s:number){
 }
 /** Local primary points per share point here, for converting card results. */
 const slope=(st:Stake)=>{const a=shareAt(st.lean,st.p+.5)-shareAt(st.lean,st.p-.5);return a>.05?a:.05}
+/** Preference deals redraw the share table from day 9. The opening and floor stay where they were. */
+export function relean(st:Stake,lean:Lean){st.lean=lean;st.s=shareAt(lean,st.p)}
 /** Settle the share after the primary points change outside the stakes (press answers). */
 export function shiftTo(st:Stake,p:number){st.p=p;st.s=shareAt(st.lean,p)}
 /** Move to share s and report the change in hundredths of a primary point. */

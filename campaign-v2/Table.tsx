@@ -22,9 +22,11 @@ import {turnStory} from './headlines'
 import {house,scenarios,type Scenario,type Round} from './house'
 import {nationalTrail} from './national'
 import {campaign as stakeDay,momentumOf,STAKES,type Lean} from './stakes'
+import {DEAL_DAY,deals,followFrom,overrides,rivalNews,rivalReply,type Htv,type Overrides,type RivalDeal} from './preferences'
+import {HtvEvent} from './HtvEvent'
 import {HouseBoard,HouseDetails} from './HouseBoard'
 import {useHandMotion} from './motion'
-import {Fragment,useMemo,useRef,type CSSProperties} from 'react'
+import {Fragment,useCallback,useMemo,useRef,type CSSProperties} from 'react'
 import {eligible,homes,seatNames,progress,recordSeat,type SeatName} from './progress'
 import {localTraits,nominees,type Nominee} from './nominees'
 import {tactic} from './rival'
@@ -116,13 +118,20 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const [swap,setSwap]=useState(false)
  // Replaying the order log is the expensive step. Hovering or picking a card must not repeat it.
  // B2 stakes (beta local campaigns): the seat's share with no campaign, for every local primary point from −30 to +30.
- const lean=useMemo<Lean|undefined>(()=>{
-  if(!trial||!save.leader||!save.experiment)return undefined
+ // H3: preference deals struck on the evening of day 8 change the home seat's cards from day 9.
+ const htvDefaults=useMemo(()=>trial?window.ENGINE.htvDefault(d):undefined,[])
+ const rivalDeal:RivalDeal=save.htv?rivalReply(save.seed,save.htv.deal):null
+ const homeHtv=useMemo(()=>save.htv&&htvDefaults?overrides(save.htv,htvDefaults,rivalDeal):undefined,[save.htv,htvDefaults,rivalDeal])
+ const leanOf=(cards?:Overrides):Lean=>{
   const sw=nationalTrail(save.seed,DAYS,d,window.ENGINE.count,scenario).swing,lo=-30
-  const shares=Array.from({length:61},(_,k)=>{const l=house(d,window.ENGINE.count,seat,lo+k,sw,scenario).local;return l.winner==='ALP'?50+l.margin:50-l.margin})
+  const shares=Array.from({length:61},(_,k)=>{const l=house(d,window.ENGINE.count,seat,lo+k,sw,scenario,cards).local;return l.winner==='ALP'?50+l.margin:50-l.margin})
   return {c:shares[-lo],lo,shares}
- },[save.seed,save.leader,save.experiment,scenario,seat])
- const {g,due,pp,previous,current:dealt,stamina,promise,journal,pending,history,stake,today:dawn}=useMemo(()=>play(save,locations(seat),lean),[save,seat,lean])
+ }
+ // B2 stakes (beta local campaigns): the seat's share with no campaign, for every local primary point from −30 to +30.
+ const lean=useMemo(()=>trial&&save.leader&&save.experiment?leanOf():undefined,[save.seed,save.leader,save.experiment,scenario,seat])
+ const later=useMemo(()=>lean&&homeHtv?leanOf(homeHtv):undefined,[lean,homeHtv])
+ const {g,due,pp,previous,current:dealt,stamina,promise,journal,pending,history,stake,today:dawn,htvDue}=useMemo(()=>play(save,locations(seat),lean,later),[save,seat,lean,later])
+ const cardsOn=(turn:number)=>turn>DEAL_DAY?homeHtv:undefined
  const eff=(x:number,ok:boolean)=>stake?stakeDay(stake,x,ok,true).shift:x
  const canSwap=!!pp&&!!dealt&&!!hearingSwap(dealt)
  const rawHand=dealt&&canSwap&&swap?applySwap(dealt,true):dealt
@@ -190,14 +199,14 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const federal=useMemo(()=>{
   if(!leader)return null
   const {reports,swing,upcoming}=nationalTrail(save.seed,i,d,window.ENGINE.count,scenario)
-  return {reports,upcoming,result:house(d,window.ENGINE.count,seat,g.shift/100,swing,scenario)}
- },[scenario,leader,seat,g.shift,save.seed,i])
+  return {reports,upcoming,swing,result:house(d,window.ENGINE.count,seat,g.shift/100,swing,scenario,cardsOn(i+1))}
+ },[scenario,leader,seat,g.shift,save.seed,i,homeHtv])
  const result=federal?.result
  const archivedResult=useMemo(()=>{
   if(!leader||!archive||archive.kind!=='turn'||!history[archive.turn-1])return null
   const entry=history[archive.turn-1]
-  return house(d,window.ENGINE.count,seat,entry.finish/100,nationalTrail(save.seed,archive.turn,d,window.ENGINE.count,scenario).swing,scenario)
- },[archive,history,leader,save.seed,scenario,seat])
+  return house(d,window.ENGINE.count,seat,entry.finish/100,nationalTrail(save.seed,archive.turn,d,window.ENGINE.count,scenario).swing,scenario,cardsOn(archive.turn))
+ },[archive,history,leader,save.seed,scenario,seat,homeHtv])
  const local=result?.local
  const trace:Round[]=local?.trace??[]
  const classic=local?null:window.ENGINE.count(primary(g),1,1,d,{coaON:d.coaON,dLG:0,dCoa:0},false,8,trace)
@@ -258,11 +267,19 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   a.covered?'Rival contested':'Rival unopposed',leader&&!last&&save.queued!=='radio'?'Next rival penalty '+(a.nextPressure?'−'+a.nextPressure:'0'):''
  ].filter(Boolean).join(' · ')
  const Question=trial?EventQuestion:Dispatch,Answered=trial?EventResult:PressResult
- const reports=save.review==='press'&&history[i-1]?.response?<Answered seat={seat} entry={history[i-1]} close={closeReview}/>:
- save.review==='turn'&&result&&history.length>0?<Resolution resumed={resumed} nominee={nominee} leader={leader} turn={i} scenario={scenario} seed={save.seed} result={result} entry={history[i-1]} next={pending?'Answer the press':done?'Election night':'Next turn'} close={closeReview}/>:
+ const dealPreview=useCallback((h:Htv)=>{
+  if(!federal||!htvDefaults)return 0
+  // The deal's own primary cost (the Greens swap) counts in the preview too.
+  const l=house(d,window.ENGINE.count,seat,g.shift/100+(deals[h.deal].primary??0),federal.swing,scenario,overrides(h,htvDefaults,null)).local
+  return l.winner==='ALP'?50+l.margin:50-l.margin
+ },[federal,htvDefaults,seat,g.shift,scenario])
+ const reports=htvDue&&!save.review&&htvDefaults&&nominee&&pp?<HtvEvent seat={seat} defaults={htvDefaults} power={pp.balance} unity={g.tracks.unity} preview={dealPreview} follow={followFrom(g.standing??[],areasOf(seat)?.areas.length??0)}
+  front={{name:nominees[nominee].name,seat,photo:'../'+portraitOf(nominees[nominee].name).src,pos:'50% 32%'}} commit={h=>reset({...save,htv:h})}/>:
+ save.review==='press'&&history[i-1]?.response?<Answered seat={seat} entry={history[i-1]} close={closeReview}/>:
+ save.review==='turn'&&result&&history.length>0?<Resolution resumed={resumed} nominee={nominee} leader={leader} turn={i} scenario={scenario} seed={save.seed} result={result} cards={cardsOn(i)} entry={history[i-1]} next={pending?'Answer the press':done?'Election night':'Next turn'} close={closeReview}/>:
  pending?<Question seat={seat} card={pending} date={dates[i-1]} respond={n=>reset({...reply(save,sites,n,lean),review:leader?'press':undefined})}/>:
  archive?.kind==='press'&&history[archive.turn-1]?.response?<Answered archived seat={seat} entry={history[archive.turn-1]} close={()=>setArchive(null)}/>:
- archive?.kind==='turn'&&archivedResult&&history[archive.turn-1]?<Resolution archived nominee={nominee} leader={leader} turn={archive.turn} scenario={scenario} seed={save.seed} result={archivedResult} entry={history[archive.turn-1]} next="Close dispatch" close={()=>setArchive(null)}/>:null
+ archive?.kind==='turn'&&archivedResult&&history[archive.turn-1]?<Resolution archived nominee={nominee} leader={leader} turn={archive.turn} scenario={scenario} seed={save.seed} result={archivedResult} cards={cardsOn(archive.turn)} entry={history[archive.turn-1]} next="Close dispatch" close={()=>setArchive(null)}/>:null
  const points=(n:number)=>pts(n).replace('-','−')
  // H1: with the B2 stakes on, a day's result is told as primary vote first, then after preferences.
  const day1=(x:number,ok:boolean)=>stake?stakeDay(stake,x,ok,true):undefined
@@ -306,6 +323,8 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
     return {tag:'Count',line:'Labor '+(local.primary.ALP??0).toFixed(1)+'% primary → '+alp.toFixed(1)+'% after preferences',
      text:'Final two: '+pairOf.map(p=>p==='ALP'?'Labor':p==='COA'?room:result.names[p]??p).join(' v ')+'. '+(best.length?'Preferences from '+best.map(x=>x.name+' (+'+x.gain.toFixed(1)+')').join(' and ')+' do the most for Labor.':'Labor leads on first preferences alone.')+(first<alp-.05?'':'')}
    })()]:[]),
+   ...(save.htv&&i>=DEAL_DAY?[{tag:'Preferences',hot:i===DEAL_DAY,line:deals[save.htv.deal].name+(rivalDeal?' · '+rivalNews[rivalDeal].line:''),
+     text:(save.htv.deal==='open'?'Your card runs an open ticket. ':'Your '+deals[save.htv.deal].name.toLowerCase()+' is printed and at every booth. ')+(rivalDeal?rivalNews[rivalDeal].text:'The Coalition struck no new deal.')}]:[]),
    ...(dawn&&stake?[{tag:'Overnight',hot:Math.abs(dawn.news+dawn.slip)>=1,line:'Headlines '+signed(dawn.news)+(dawn.slip<-.005?', lead slipped '+signed(dawn.slip)+' toward '+stake.floor.toFixed(1)+'%':''),
      text:'Each morning the news moves '+seat+' a little either way. '+(stake.c>50.5?'A safe lead also slips back toward its floor of '+stake.floor.toFixed(1)+'% unless you keep campaigning.':'A true marginal has no cushion to lose.'),
      effects:[...(Math.abs(dawn.news)>=.005?['News '+signed(dawn.news)+' pts']:[]),...(dawn.slip<-.005?['Lead slipped '+signed(dawn.slip)+' pts']:[])]}]:[]),

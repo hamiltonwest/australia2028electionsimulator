@@ -7,6 +7,7 @@ type Stage={ex:number,t:number[]}
 declare global {interface Window{ENGINE:{
  prepare(data:unknown):Prepared
  count:Counter
+ htvDefault(data:Prepared):Record<number,number[]>
 }}}
 export const d=window.ENGINE.prepare(structuredClone(window.SIM.DATA))
 const key=trialPrefix+'campaign_v2_dickson_1'
