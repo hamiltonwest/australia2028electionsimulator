@@ -125,6 +125,8 @@ Your standing in each area runs from 0 to 3 and shows as signs along its roads.
 - **Each step adds 2 reach** to your visits there.
 - **Two days running in the same area** adds no standing the second day, so it pays to move around.
 
+**Built in M4 (beta, December 2026).** As above: 0–3 per area, up 1 on a visit that works (2 the first time in a small area), none on a second day running in the same area, down 1 in the rival's area when it is left unopposed (contesting the stop or Shadow the rival protects it). Each step adds 2 reach, or 3 at a polling place, which is the payoff below. Signs sit on a cream chip under the area name; a new one springs up and a lost one tips over once the day's report closes. Cards print “+N standing” while there is room, the report shows it in the Won bar with a note of what changed, and the news warns when the rival threatens an area where you have standing. Over 200 simulated campaigns per play style, players visited about five areas (most at least four), and standing added about 3 reach a day.
+
 ### The payoff
 
 Once early voting opens, each step of standing adds **3 reach at that area's polling stops**. On election day the areas you built are the booths you win. This is also why a quiet early visit to Dayboro can matter in the last week.
@@ -236,12 +238,12 @@ OpenStreetMap asks that people can [see the credit without having to tap](https:
 | **M1 · The new look (in beta)** | Roads, land, water and suburb names for the four local seats. A lighter national map with city boxes | No | The map appears within 2 seconds on a mid-range phone. Five locals can point to a place they know |
 | **M2 · The hand on the map (mostly in beta)** | In beta: full-screen map, named pins, routes, pins that play their card, and the rival's bus. Open: Venue pictures on the map | No | Choosing a card shows its effect in under 400 ms. A turn still takes three taps |
 | **M3 · Areas and headquarters (in beta)** | Named areas, the electorate office and travel costs | Yes | At least one Venue in every hand is free to reach. Every hand still has a plan you can afford |
-| **M4 · Standing and payoff** | Signs, standing, polling bonus and the rival's effect | Yes | Players say why they chose a place, not just a card. Visits spread over at least four areas |
+| **M4 · Standing and payoff (in beta)** | Signs, standing, polling bonus and the rival's effect | Yes | Players say why they chose a place, not just a card. Visits spread over at least four areas |
 | **M5 · National** | Home base, state standing, planes and seats in play | Yes | Both leaders and the AI follow the same rules |
 
 ### Where it fits
 
-**M1, W2, most of M2 (including the rival's bus) and M3 are in beta. Next: M4, B2, N1.**
+**M1, W2, most of M2 (including the rival's bus), M3 and M4 are in beta. Next: B2, N1.**
 
 - **M1 came before W2**, so polling places are drawn once, on the new map.
 - **M3 and M4 before B2**, because they change results. Measuring balance first would mean doing it twice.

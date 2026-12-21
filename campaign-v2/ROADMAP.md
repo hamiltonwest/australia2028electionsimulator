@@ -24,7 +24,7 @@
 
 **Full map screen in beta** — The map fills the screen on phones and desktop with your [cards fanned over it](DESIGN-BRIEF.md#2f-the-campaign-screen--full-map-hand-and-news). Every card has the same layout, stamina is brass hexagons, and tapping a pin plays its card. A moving news ticker replaces the Today line.
 
-**Next · M4–M5 (planned)** — The rival's bus and M3 areas are in. Next: the electorate office as headquarters, and support that lasts. Order: M2, M3, M4, B2, N1.
+**Next · B2, then N1** — The rival's bus, M3 areas and M4 standing are in. M5 (national) waits. Done: the electorate office as headquarters, and support that lasts. Order: M2, M3, M4, B2, N1.
 
 **Balance step after that · B2** — Test the opening map and matched routes against [B1](BALANCE-B1.md) and C2b. Include the harder local seats found in C2b.
 
@@ -45,7 +45,7 @@ This page sets the delivery order and tracks progress. The [interface brief](UI-
 | Card overhaul | C1–C5 | Read effects, plan a turn, pin a spare and draw stronger rare cards from a finite deck | C1, C2a, C2b and most of C5 in beta, C3 next |
 | Three-week campaign | W1–W2 | Feel election day getting closer, with polling places appearing when they would in real life | W1 and W2 in beta |
 | Phone hand | H1–H3 | Pick, compare and change cards on a phone without scrolling or losing your place | In beta, tests with players outstanding |
-| Map | M1–M5 | Where you go matters, and the map shows the story of your campaign | M1, most of M2 (with the rival's bus) and M3 in beta, M4 next |
+| Map | M1–M5 | Where you go matters, and the map shows the story of your campaign | M1, most of M2 (with the rival's bus), M3 and M4 in beta. M5 later |
 | New cards | N1–N4 | Every card does something different, and campaigns draw different sets | Catalogue drafted, N1 follows B2 |
 | Top bar | T1–T3 | See who you are, whether you are winning and what needs attention in one bar | T1–T3 in beta |
 | Between-turn events | V1–V3 | See what each answer does before choosing it | In beta for local campaigns |
@@ -203,6 +203,7 @@ Plan, wireframe and results are in [design brief sections 2B and 2C](DESIGN-BRIE
 | Everyday decisions | 8 local and 6 leader decisions so power has somewhere to go most days (see DECISIONS.md). Seat pickers for ad buy and cabinet tour. | Live, balance to check |
 | Rival's bus (M2) | A purple bus drives to the rival's stop each day, and a ghost bus forecasts tomorrow's stop (right two times in three) | Live |
 | Areas and headquarters (M3) | 5 to 7 named areas per seat, the electorate office as base, +1 stamina to far areas, size bonuses, and a near stop in every hand | Live |
+| Standing and payoff (M4) | Standing 0–3 per area shown as signs, +2 reach a step (+3 at polling places), lost when the rival is left unopposed | Live |
 | Between-turn newspaper | Local events are a front page with three stories, full effects and distinct buttons. Results are the late edition. | In beta |
 
 Fixed along the way: End turn ignoring quick taps at Instant speed, map moves lost during a zoom, and a Coalition portrait with three people in it. The standard game's layout is unchanged.

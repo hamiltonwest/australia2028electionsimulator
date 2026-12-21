@@ -275,9 +275,10 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    unity:!queued&&open.some(id=>['meeting','mediation','relief'].includes(id)),support:!queued&&open.includes('host')}:undefined
   const news=current?briefing(g):undefined,wanted=news?.issue?'media':'local',wantedName=news?.issue?'Media':'Local',today:Rule={kind:'gain',when:'Today’s issue',text:'+9 reach'}
   const house=result.tally,others=result.rows.length-(house.ALP??0)-(house.COA??0)
+  const rivalArea=pp&&news?areaOf(seat,news.target):undefined
   const stories:Story[]=news&&rival?[
    {tag:'Today',hot:true,line:news.headline+'. '+wantedName+' Diary cards gain +9 reach',title:news.headline,effects:[wantedName+' Diary cards +9 reach']},
-   {tag:'Rival',hot:true,line:rival.name+' at '+news.target+'. '+rival.hint.replace(/−(?=\d)|-(?=\d)/g,'−').replace(/\.$/,''),title:rival.name+' at '+news.target,text:rival.hint.replace(/-(?=\d)/g,'−'),effects:g.rivalPressure?['Rival pressure −'+g.rivalPressure+' today']:[]},
+   {tag:'Rival',hot:true,line:rival.name+' at '+news.target+'. '+rival.hint.replace(/−(?=\d)|-(?=\d)/g,'−').replace(/\.$/,''),title:rival.name+' at '+news.target,text:rival.hint.replace(/-(?=\d)/g,'−'),effects:[...(g.rivalPressure?['Rival pressure −'+g.rivalPressure+' today']:[]),...(rivalArea&&g.standing[rivalArea.index]?['Unanswered, −1 standing in '+rivalArea.name]:[])]},
    {tag:seat,line:person.name.split(' ').at(-1)+' '+(ahead?'ahead':'behind')+' by '+(ahead?local.margin:Math.max(.01,50-alp)).toFixed(2)+' points',text:'An estimate after preferences. You need more than 50% to hold '+seat+'.'},
    {tag:'House',line:'Labor '+(house.ALP??0)+', Coalition '+(house.COA??0)+', others '+others,text:'76 of 150 seats make a majority.'},
    ...diaryNews(i+1)]:[]
@@ -286,7 +287,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   const placeRules=(c:Card,k:number)=>{
    if(k===2)return {area:areasOf(seat)?{name:'',size:''}:undefined}
    const at=k===0?areaOf(seat,c.name):undefined
-   return at?{area:{name:at.name,size:at.size},travel:!at.near&&!driven}:{}
+   return at?{area:{name:at.name,size:at.size,held:g.standing[at.index]??0},travel:!at.near&&!driven}:{}
   }
   const hand:Spot[][]=(current??[]).map((row,k)=>row.map((c,j)=>{
    const hint=suggestions.get(c),on=selection[k]===j
@@ -348,7 +349,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    {reports}
    <main className="deskMain">
     <div className="mapColumn">
-     <Atlas smooth open={view===-1} projection={result} final={done} stops={current?.[0].map(c=>c.name)} spots={spots} rival={current?.[0].findIndex(atRival)} zones={pp?areasOf(seat)?.areas:undefined} bus={leader&&!done?{from:g.targets.at(-1),next:rivalForecast(g,selected?.every(Boolean)?selected as Pick3:null),turn:g.orders.length}:undefined} voting={i+1>=DAYS?sites.booths:i+1>=earlyVoting?sites.centres:undefined} shared={shared} seat={seat} choose={()=>{locate(-1);zoom(f=>f+1)}} focus={focus} booth={booth} onPin={n=>act.current?.(n)} picked={current?.[0][selection[0]]?.name}/>
+     <Atlas smooth open={view===-1} projection={result} final={done} stops={current?.[0].map(c=>c.name)} spots={spots} rival={current?.[0].findIndex(atRival)} zones={pp?areasOf(seat)?.areas.map((a,k)=>({...a,standing:g.standing[k]??0})):undefined} bus={leader&&!done?{from:g.targets.at(-1),next:rivalForecast(g,selected?.every(Boolean)?selected as Pick3:null),turn:g.orders.length}:undefined} voting={i+1>=DAYS?sites.booths:i+1>=earlyVoting?sites.centres:undefined} shared={shared} seat={seat} choose={()=>{locate(-1);zoom(f=>f+1)}} focus={focus} booth={booth} onPin={n=>act.current?.(n)} picked={current?.[0][selection[0]]?.name}/>
     </div>
     {current?<DeskHand key="hand" act={act} hand={hand} selected={selection} pins={pins} combo={mask} last={last} dealKey={save.review||pending?0:dealNumber} view={view} setView={setView}
      stamina={{total:stamina+Number(save.queued==='extra'),spent:spent+Number(save.queued==='extra'&&!!a),next:a?.next}} undo={undo} play={choose} unplay={unplay} pairs={pairs} pin={(k,j)=>{

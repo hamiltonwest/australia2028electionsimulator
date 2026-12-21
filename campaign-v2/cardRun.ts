@@ -17,7 +17,7 @@ import {calendar,leaders,type Leader} from './calendar.ts'
 type Order={swap?:true,convert?:boolean,target?:string,decision?:Action,pledge?:boolean,keep?:Keep,ids:string[],redraw:boolean,reply?:Decision}
 export type CardSave={target?:string,queued?:Action,experiment?:true,version:3,review?:'turn'|'press',nominee?:Nominee,leader?:Leader,revision?:1,seed:number,orders:Order[],redraw:boolean}
 export function begin(seed:number,leader?:Leader,nominee?:Nominee):CardSave{return {version:3,nominee,leader,revision:1,seed,orders:[],redraw:false}}
-export function assess(g:Run&{sites?:Sites,postal?:boolean,tracks?:ReturnType<typeof attributes>,experiment?:true,rivalPressure?:number,nominee?:Nominee,revision?:1,leader?:Leader},cards:Pick3,previous:Card[],action?:Action,convert=false){
+export function assess(g:Run&{standing?:number[],sites?:Sites,postal?:boolean,tracks?:ReturnType<typeof attributes>,experiment?:true,rivalPressure?:number,nominee?:Nominee,revision?:1,leader?:Leader},cards:Pick3,previous:Card[],action?:Action,convert=false){
  const [v,d,c]=cards
  const {issue,target}=briefing(g)
  const matched=(issue===0?'local':'media')===d.tag||(action==='release'&&d.tag!=='rest')
@@ -40,7 +40,10 @@ export function assess(g:Run&{sites?:Sites,postal?:boolean,tracks?:ReturnType<ty
  const area=g.experiment?areaOf(g.sites?.seat,v.name):undefined
  const travel=area&&!area.near&&!(c.id==='drivers'&&!c.meeting)?1:0
  const size=area?sizeReach[area.size]:0
- const power=local.reach+adjustment+trait.reach+v.reach+d.reach+c.reach+pair.boost+(matched?9:0)-(repeat?9:0)+knock+size
+ // M4: standing in the area adds 2 reach a step, or 3 at a polling place once voting opens.
+ const held=area&&g.standing?g.standing[area.index]??0:0
+ const standing=held*(v.poll?3:2)
+ const power=local.reach+adjustment+trait.reach+v.reach+d.reach+c.reach+pair.boost+(matched?9:0)-(repeat?9:0)+knock+size+standing
  const riskCost=g.revision?46:31
  const rivalPressure=g.leader?g.rivalPressure??0:0
  const mobilised=g.experiment&&c.id==='blitz'&&!c.meeting
@@ -49,10 +52,10 @@ export function assess(g:Run&{sites?:Sites,postal?:boolean,tracks?:ReturnType<ty
  const turn=g.orders.length+1,scale=g.leader?Math.min(1,voteScale(turn,v.poll)+(g.postal?.1:0)):turn>8?.6:1
  const early=scale<1
  const swing=(success:boolean)=>Math.round((power-pressure-(success?0:riskCost))*scale*(g.leader?.6:1))
- return {area:area?{name:area.name,size:area.size,near:area.near,outside:area.outside}:undefined,size,travel,knock,shadow:action==='shadow',release:action==='release',convert,scrutiny,tacticName:opponent?.name,adjustment,power,pressure,rivalPressure,nextPressure,riskCost,early,scale,local,reaction,trait,pair,odds,covered,matched,repeat,cost:Math.max(0,cost(cards)+travel-trait.discount-(action==='extra'?1:0)),next:nextStamina(cards),swing}
+ return {area:area?{name:area.name,size:area.size,near:area.near,outside:area.outside,index:area.index}:undefined,held,standing,size,travel,knock,shadow:action==='shadow',release:action==='release',convert,scrutiny,tacticName:opponent?.name,adjustment,power,pressure,rivalPressure,nextPressure,riskCost,early,scale,local,reaction,trait,pair,odds,covered,matched,repeat,cost:Math.max(0,cost(cards)+travel-trait.discount-(action==='extra'?1:0)),next:nextStamina(cards),swing}
 }
 export type TurnResult={
- effects?:EffectReport,
+ standing?:Standing,effects?:EffectReport,
  cards:Pick3,assessment:Omit<ReturnType<typeof assess>,'swing'>,success:boolean,delta:number,
  start:number,finish:number,stamina:number,date:string,commitment:string,response?:ReturnType<typeof afterTurn>['response']
 }
@@ -64,7 +67,7 @@ export function play(save:CardSave,sites:Sites){
  const dates=calendar(save)
  if((save.revision!==undefined&&save.revision!==1)||save.version!==3||!Number.isInteger(seed)||seed<0||seed>4294967295||!Array.isArray(orders)||orders.length>dates.length||typeof save.redraw!=='boolean')throw Error('Invalid save')
  const pp=save.experiment?treasury('candidate',seed):undefined
- const g={...initial(seed),tracks:attributes('local'),experiment:save.experiment,postal:false,sites:save.leader?sites:undefined,rivalPressure:0,diaryTags:[] as string[],nominee:save.nominee,leader:save.leader,revision:save.revision},journal:string[]=[]
+ const g={...initial(seed),tracks:attributes('local'),experiment:save.experiment,postal:false,standing:[] as number[],built:[] as boolean[],lastArea:-1,standingLog:[] as Standing[],sites:save.leader?sites:undefined,rivalPressure:0,diaryTags:[] as string[],nominee:save.nominee,leader:save.leader,revision:save.revision},journal:string[]=[]
  if(pp)g.power=pp.balance
  let due=0
  let promise='',pending:ReturnType<typeof afterTurn>['pending']
@@ -127,6 +130,7 @@ export function play(save:CardSave,sites:Sites){
   const delta=swing(success)
   const start=g.shift,commitment=promise
   const plan={venue:v.name,action:isForum(d)?0:d.tag==='media'?1:2,team:c.tag==='local'?0:1,reply:order.reply}
+  if(pp&&sites.seat)g.standingLog.push(stand(g,sites.seat,v.name,briefing(g).target,a.covered,success))
   g.targets.push(briefing(g).target)
   g.rivalPressure=a.nextPressure
   g.diaryTags.push(d.tag)
@@ -145,7 +149,7 @@ export function play(save:CardSave,sites:Sites){
   }
   const effects=save.experiment?previewEffects(g.tracks,cards,previous,hearingResult,order.decision,false,order.convert)[success?'success':'backfire']:undefined
   if(effects)g.tracks=effects.after
-  history.push({effects,cards,assessment,success,delta,start,finish:g.shift-(outcome.response?.effect??0),response:outcome.response,stamina,date:dates[i],commitment})
+  history.push({standing:pp&&sites.seat?g.standingLog.at(-1):undefined,effects,cards,assessment,success,delta,start,finish:g.shift-(outcome.response?.effect??0),response:outcome.response,stamina,date:dates[i],commitment})
   if(pp&&!pending&&i+1<dates.length){
    openTurn(pp,i+2,g.tracks)
    g.power=pp.balance
@@ -244,4 +248,22 @@ function nearStop(row:Card[],sites:Sites,seed:number,turn:number,redraw:boolean,
   const near=shuffled(seed,'near'+turn+'-'+Number(redraw),pool.filter(n=>!taken.has(n)&&areaOf(seat,n)?.near))
   if(near.length){row[j]={...row[j],name:near[0]};return}
  }
+}
+
+// M4: standing in each area runs 0–3. A visit that works adds 1 (2 the first time in a small area),
+// but not two days running in the same area. The rival left unopposed takes 1 from its area.
+export type Standing={area?:string,gained:number,lost?:string,before:number[],after:number[]}
+function stand(g:{standing:number[],built:boolean[],lastArea:number},seat:string,venue:string,rival:string,covered:boolean,success:boolean):Standing{
+ const before=g.standing.slice(),here=areaOf(seat,venue),there=areaOf(seat,rival)
+ let lost:string|undefined
+ if(there&&!covered&&(g.standing[there.index]??0)>0){g.standing[there.index]--;lost=there.name}
+ let gained=0
+ if(here&&success&&here.index!==g.lastArea){
+  gained=here.size==='small'&&!g.built[here.index]?2:1
+  const was=g.standing[here.index]??0
+  g.standing[here.index]=Math.min(3,was+gained);gained=g.standing[here.index]-was
+  g.built[here.index]=true
+ }
+ g.lastArea=here?.index??-1
+ return {area:here?.name,gained,lost,before,after:g.standing.slice()}
 }

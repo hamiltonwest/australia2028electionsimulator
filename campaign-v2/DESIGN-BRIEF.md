@@ -639,6 +639,11 @@ Boards are on the [visual directions canvas](https://claude.ai/artifact/D7Y4iJHd
 - Far areas: a faint warm shade and a small dark chip, “+1 stamina”. Near areas carry nothing extra.
 - Venue cards add the area to the venue type (“Road trip · Strathpine”).
 
+### Standing signs (M4)
+
+- A campaign sign: Labor red board with a cream stripe on a brown stake, 19×25 px, up to three on a cream chip under the area name.
+- New sign: springs up from the ground, 400 ms with a slight overshoot, staggered 120 ms. Lost sign: tips over and fades, 300 ms. Both wait until the report closes and follow the motion setting.
+
 ### Everyday decisions
 
 - Same tiles as the other decisions, each with its own emblem (stamina, reach, paper, pressure, risk, Unity, Support, votes, funds, travel, pitch, clock).

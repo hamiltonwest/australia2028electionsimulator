@@ -95,6 +95,8 @@ test('1,000 campaigns keep to the calendar through redraws, pins and borrowed or
    if(state.pending){save=reply(save,sites,0);state=play(save,sites)}
   }
   assert.equal(state.history.length,21)
+  // M4: standing stays between 0 and 3 and moves by at most 2 up and 1 down a day.
+  for(const h of state.history){const st=h.standing;assert(st&&st.after.every(x=>x==null||(x>=0&&x<=3)));assert(st.gained<=2)}
  }
  assert(seen.carriedPoll>100&&seen.organised>100&&seen.contest>5,JSON.stringify(seen))
  for(const n of seen.slots)assert(Math.abs(n/21000-1/3)<.05,JSON.stringify(seen))

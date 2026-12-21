@@ -16,7 +16,7 @@ const partyRoom=(r:Row)=>seatParty(r.winner,r,seats)
 /** Softer tints keep black labels, pins and boundaries readable on the beta desk. */
 const soft=(r:Row)=>softTint(partyRoom(r))
 const national=L.latLngBounds([[-44,112],[-10,154]])
-type Props={open?:boolean,onStop?:(j:number)=>void,smooth?:boolean,picked?:string,spread?:string,sites?:string[],origin?:string,selected?:string,prior?:House,targeting?:boolean,projection?:House,final?:boolean,stops?:string[],spots?:ReadonlyMap<string,[number,number]>,rival?:number,voting?:readonly string[],shared?:(name:string)=>string|undefined,seat:string,choose:(seat:string)=>void,focus:number,booth:number,onPin:(i:number)=>void,zones?:{name:string,near:boolean,size:string,label:[number,number],shape:[number,number][][]}[],bus?:{from?:string,next?:string,turn:number}}
+type Props={open?:boolean,onStop?:(j:number)=>void,smooth?:boolean,picked?:string,spread?:string,sites?:string[],origin?:string,selected?:string,prior?:House,targeting?:boolean,projection?:House,final?:boolean,stops?:string[],spots?:ReadonlyMap<string,[number,number]>,rival?:number,voting?:readonly string[],shared?:(name:string)=>string|undefined,seat:string,choose:(seat:string)=>void,focus:number,booth:number,onPin:(i:number)=>void,zones?:{name:string,near:boolean,size:string,label:[number,number],shape:[number,number][][],standing?:number}[],bus?:{from?:string,next?:string,turn:number}}
 // Leaflet drops any camera move asked for during a zoom. Finish the running zoom first so the latest request wins.
 const settleZoom=(m:L.Map)=>{
  const inner=m as unknown as {_animatingZoom?:boolean,_onZoomTransitionEnd?:()=>void}
@@ -261,18 +261,26 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
    return ()=>{m.off('zoomend',zoom);if(map.current!==m)return;layer.remove();markers.remove();base.remove();a.setStyle({...line,fillOpacity:smooth?1:.79})}
  },[seat,status,focus,stopKey,voteKey,targeting,final])
  // M3 areas: soft dashed borders and names. Far areas say they cost travel.
- const zoneKey=zones?.map(a=>a.name).join()
+ const zoneKey=zones?.map(a=>a.name+(a.standing??0)).join()
+ const signs=useRef(new Map<string,number>())
  useEffect(()=>{
   const m=map.current
   if(!m||!smooth||!zones?.length||final)return
   const group=L.layerGroup()
   for(const a of zones){
    for(const ring of a.shape)L.polygon(ring,{className:'areaEdge'+(a.near?' near':' far'),interactive:false,weight:2,color:'#1a1814',opacity:.5,dashArray:'2 6',lineCap:'round',fill:!a.near,fillColor:'#3a2a10',fillOpacity:.1}).addTo(group)
-   const tip=a.name+(a.near?' · near your office':' · 1 stamina to reach')+(a.size==='large'?' · large, +3 reach':a.size==='small'?' · small, −2 reach':'')
-   L.marker(a.label,{keyboard:false,interactive:false,zIndexOffset:-300,title:tip,icon:L.divIcon({className:'areaName'+(a.near?'':' far'),iconSize:null as unknown as L.PointExpression,html:'<b>'+a.name+'</b>'+(a.near?'':'<small>+1 stamina</small>')})}).addTo(group)
+   const tip=a.name+(a.standing?' · standing '+a.standing+' of 3':'')+(a.near?' · near your office':' · 1 stamina to reach')+(a.size==='large'?' · large, +3 reach':a.size==='small'?' · small, −2 reach':'')
+   L.marker(a.label,{keyboard:false,interactive:false,zIndexOffset:-300,title:tip,icon:L.divIcon({className:'areaName'+(a.near?'':' far'),iconSize:null as unknown as L.PointExpression,html:'<b>'+a.name+'</b>'+(a.near?'':'<small>+1 stamina</small>')+signRow(a.standing??0,signs.current.get(a.name)??a.standing??0)})}).addTo(group)
   }
   group.addTo(m)
-  return ()=>{group.remove()}
+  for(const a of zones)signs.current.set(a.name,a.standing??0)
+  // Signs change once the day's report has closed, so the change is seen.
+  const box=el.current!
+  box.classList.add('signWait')
+  let wait=0
+  const go=()=>{if(document.querySelector('dialog[open]')||document.documentElement.dataset.flying)wait=window.setTimeout(go,150);else box.classList.remove('signWait')}
+  wait=window.setTimeout(go,100)
+  return ()=>{clearTimeout(wait);group.remove()}
  },[status,zoneKey,final,smooth])
  // The rival's bus: it drives in from yesterday's stop as the day starts, and a faint trail points to where it is likely to go next.
  const here=stops&&rival>=0?stops[rival]:undefined
@@ -533,3 +541,12 @@ const stateText=(s:ReturnType<typeof stateTally>[number])=>s.state+', '+s.lines.
 const rings=(x:unknown):L.LatLng[][]=>Array.isArray(x)?Array.isArray(x[0])?x.flatMap(rings):[x as L.LatLng[]]:[]
 
 const BUS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.500C5 3.100 6.100 2 7.500 2h9C17.900 2 19 3.100 19 4.500V17a1 1 0 0 1-1 1h-.500v1.500a1 1 0 0 1-2 0V18h-7v1.500a1 1 0 0 1-2 0V18H6a1 1 0 0 1-1-1zM7 5v5h10V5zm1 8.300a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 0 0 0-2.600zm8 0a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 0 0 0-2.600z"/></svg>'
+
+// M4: standing shows as campaign signs by the area's name. A new sign pops up; a lost one falls over.
+const SIGN='<svg viewBox="0 0 12 16" aria-hidden="true"><path d="M5.300 9h1.400v7H5.300z" fill="#5a4630"/><rect x=".5" y=".5" width="11" height="9" rx="1.200" fill="#E13940" stroke="#fbf6e9"/><path d="M2.500 4h7v1.600h-7z" fill="#fbf6e9"/></svg>'
+function signRow(now:number,was:number){
+ if(!now&&!was)return ''
+ let html='<span class="signs" aria-label="Standing '+now+' of 3">'
+ for(let k=0;k<Math.max(now,was);k++)html+='<i class="sign'+(k>=was?' pop':k>=now?' fall':'')+'" style="--k:'+(k-Math.min(now,was))+'">'+SIGN+'</i>'
+ return html+'</span>'
+}
