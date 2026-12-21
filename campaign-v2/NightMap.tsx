@@ -27,11 +27,11 @@ function painted(seat:string){
  if(!paint.has(seat))paint.set(seat,loadArt(seat).then(art=>{
   const P=(art as unknown as {paths:Record<string,string>}).paths,s=Math.min(1,3000/Math.max(art.w,art.h))
   const c=document.createElement('canvas');c.width=Math.round(art.w*s);c.height=Math.round(art.h*s)
-  const x=c.getContext('2d')!;x.scale(s,s);x.fillStyle='#ece4cf';x.fillRect(0,0,art.w,art.h)
-  const fill:[string,string][]=[['grass','#dfe6c3'],['wood','#cfdcb4'],['town','#e4d3c0'],['water','#b9d3dc']]
+  const x=c.getContext('2d')!;x.scale(s,s);x.fillStyle='#eef1f3';x.fillRect(0,0,art.w,art.h)
+  const fill:[string,string][]=[['grass','#e6ece6'],['wood','#dbe5dc'],['town','#e1e4ea'],['water','#5d9bd1']]
   for(const [k,c2] of fill)if(P[k]){x.fillStyle=c2;x.fill(new Path2D(P[k]))}
   x.lineJoin=x.lineCap='round'
-  const line:[string,string,number,number[]?][]=[['river','#9ec3cf',1.4],['rail','#9b8f7c',1.2,[5,4]],['minor','#fffaf0',1.2],['main','#fffdf6',2.2],['highway','#efc070',3.2]]
+  const line:[string,string,number,number[]?][]=[['river','#5d9bd1',1.8],['rail','#c4c9d2',1.2,[5,4]],['minor','#ffffff',1.6],['main','#ffffff',2.8],['highway','#ffffff',4.4]]
   for(const [k,c2,w,dash] of line)if(P[k]){x.strokeStyle=c2;x.lineWidth=w/s;x.setLineDash(dash?dash.map(v=>v/s):[]);x.stroke(new Path2D(P[k]))}
   return new Promise<{url:string,art:Art}>(res=>c.toBlob(b=>res({url:URL.createObjectURL(b!),art}),'image/jpeg',.86))
  }))
@@ -49,6 +49,8 @@ export function NightMap({seat,booths,k,rival,phase,nation,names,won,onNation,pa
  const [seats,setSeats]=useState<Seat[]>([])
  const [view,setView]=useState<'seat'|'nation'>('seat')
  const [house,setHouse]=useState<House|null>(null)
+ const [news,setNews]=useState<string[]>([])
+ const say=(t:string)=>setNews(n=>[t,...n].slice(0,8))
  const cam=useRef([0,0,1,1]),raf=useRef(0),speed=useRef(pace)
  speed.current=pace
  const states=Object.fromEntries((nation??[]).map(r=>[r.name,r.state]))
@@ -72,6 +74,9 @@ export function NightMap({seat,booths,k,rival,phase,nation,names,won,onNation,pa
  useLayoutEffect(()=>{set(frame(seatBox.cx,seatBox.cy,seatBox.w));const o=new ResizeObserver(()=>set(frame(cam.current[0]+cam.current[2]/2,cam.current[1]+cam.current[3]/2,cam.current[2])));if(box.current)o.observe(box.current);return ()=>{o.disconnect();cancelAnimationFrame(raf.current)}},[seat])
  useLayoutEffect(place)
  // Count: fly ahead to the next of the first booths, then pull back to the whole seat.
+ useEffect(()=>{const b=k?booths[k-1]:undefined;if(phase!=='count'||!b)return
+  const lead=b.v>=50?(names.ALP??'Labor'):(names[rival]??rival),pct=Math.max(b.v,100-b.v).toFixed(1)
+  say((b.kind==='postal'?'Postal votes':b.name).toUpperCase()+': '+lead+' '+pct+'%')},[k])
  useEffect(()=>{if(phase!=='count')return
   const next=booths[k]
   if(k<FIRST&&next?.kind==='booth'&&next.at)fly(frame(next.at[1],Y(next.at[0]),seatBox.w/5),850*pace)
@@ -87,7 +92,7 @@ export function NightMap({seat,booths,k,rival,phase,nation,names,won,onNation,pa
   let stop=false;const timers:number[]=[]
   const wait=(ms:number)=>new Promise(r=>timers.push(window.setTimeout(r,ms)))
   ;(async()=>{
-   fillAll(false);setView('nation')
+   fillAll(false);setView('nation');say(seat.toUpperCase()+' CALLED: '+(won?(names.ALP??'Labor')+' RETAINS':(names[rival]??rival)+' WINS')+' · NATIONAL COUNT UNDER WAY')
    await fly(frame(147,36,22,20),2400*speed.current);if(stop)return
    const east:Record<string,number>={NSW:0,ACT:0,VIC:1,TAS:1,QLD:2,SA:3,NT:3,WA:4}
    const order=[...nation].sort((a,b)=>(east[a.state]??2)-(east[b.state]??2)||a.name.localeCompare(b.name))
@@ -96,6 +101,7 @@ export function NightMap({seat,booths,k,rival,phase,nation,names,won,onNation,pa
     const p=g?.querySelector(`[data-n="${CSS.escape(r.name)}"]`) as SVGPathElement|null
     if(p){p.style.fill=colour(r.winner);p.classList.remove('pop');void p.getBBox();p.classList.add('pop')}
     setHouse(count(done))
+    if(i%6===0||r.name===seat)say(r.name.toUpperCase()+': '+(names[r.winner]??r.winner)+(r.name===seat?' · YOUR SEAT':''))
     if(i===70)fly(frame(134,29.5,42,40),2600*speed.current)
     await wait((i<30?95:60)*speed.current);if(stop)return}
    await wait(1400*speed.current);if(!stop)onNation()
@@ -114,21 +120,24 @@ export function NightMap({seat,booths,k,rival,phase,nation,names,won,onNation,pa
  const finalGov=nation&&nation.filter(r=>coalition.has(r.winner)).length>nation.filter(r=>r.winner==='ALP').length?'COA':'ALP'
  return <div className={'nZoom'+(view==='nation'?' atNation':'')} ref={box}>
   <svg ref={svg} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-   <rect x="100" y="-60" width="70" height="80" fill="#cfdde0"/>
-   <g ref={natG} className="nNat">{seats.map(s=><path key={s.name} data-n={s.name} d={s.d}/>)}</g>
+   <defs><filter id="nTvShadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0.15" dy="0.35" stdDeviation="0.3" floodOpacity=".35"/></filter></defs>
+   <rect x="100" y="-60" width="70" height="80" fill="#7fb3d5"/>
+   <g ref={natG} className="nNat" filter="url(#nTvShadow)">{seats.map(s=><path key={s.name} data-n={s.name} d={s.d}/>)}</g>
    {art&&<g className="nLocal" transform={`translate(${lx} ${ly}) scale(${sx} ${sy})`}>
     <image href={art.url} x="0" y="0" width={art.art.w} height={art.art.h} preserveAspectRatio="none"/>
     {seatPath&&<path d={seatPath} className="nSeatLine"/>}</g>}
   </svg>
   <div className="nPinLayer" ref={pinLayer}>{booths.slice(0,k).map((b,i)=>b.kind==='booth'&&b.at?<i key={b.name} data-x={b.at[1]} data-y={Y(b.at[0])} className={'nZPin'+(i<FIRST?' big':'')} style={{'--p':colour(party(b.v))} as CSSProperties}><b/></i>:null)}</div>
   {!art&&<span className="nZWait">Loading the map…</span>}
-  <div className={'nZCall'+(showCall?' in':'')} aria-live="polite">{last&&<><small>{last.kind==='booth'?'Booth declared':last.kind==='postal'?'Postal votes':'Pre-poll centre'}</small><b>{last.kind==='postal'?'Postal votes':last.name}</b>
-   <span><em style={{color:colour('ALP')}}>{names.ALP??'Labor'} {last.v.toFixed(1)}%</em><em style={{color:colour(rival)}}>{names[rival]??rival} {(100-last.v).toFixed(1)}%</em></span></>}</div>
+  <div className="nBug" aria-hidden="true"><span className="nLiveBug">{phase==='settled'?'FINAL':'LIVE'}</span>{phase!=='settled'&&<span className="nBugName">Election ’28</span>}</div>
+  <div className={'nZCall'+(showCall?' in':'')} aria-live="polite">{last&&<><div className="nL3Top"><small>{last.kind==='booth'?'Booth declared':last.kind==='postal'?'Postal votes':'Pre-poll centre'}</small><b>{last.kind==='postal'?'Postal votes':last.name}</b></div>
+   <div className="nL3Res"><em style={{background:colour('ALP')}}>{names.ALP??'Labor'} <b>{last.v.toFixed(1)}%</b></em><em style={{background:colour(rival)}}>{names[rival]??rival} <b>{(100-last.v).toFixed(1)}%</b></em></div></>}</div>
   {house&&<div className={'nHouse'+(house.n>=(nation?.length??150)?' final':'')}>
    <Chamber house={house} gov={finalGov}/>
    <div className="nHText"><small className="nHKicker">House of Representatives</small>
     <div className="nHNums"><span style={{color:'#ff9a9d'}}><b>{house.a}</b>{names.ALP??'Labor'}</span><span><b>{house.o}</b>Others</span><span style={{color:'#9ab9ef'}}><b>{house.c}</b>{names.COA??'Coalition'}</span></div>
     <p>{house.n<(nation?.length??150)?house.n+' of '+(nation?.length??150)+' declared · '+majority+' to govern':house.a>=majority?'Labor forms government':house.c>=majority?'Coalition forms government':'Hung parliament'}</p></div></div>}
+  <div className="nTick" aria-hidden="true"><b>{phase==='nation'?'NATIONAL':phase==='settled'?'RESULT':'LATEST'}</b><div><span key={news.length>0?'on':'off'}>{(news.length?news:['POLLS HAVE CLOSED · COUNTING UNDER WAY IN '+seat.toUpperCase()]).join('  ◆  ')}  ◆  </span></div></div>
   {phase==='settled'&&nation&&<div className="nZToggle" role="group" aria-label="Map view">
    <button type="button" aria-pressed={view==='seat'} onClick={()=>setView('seat')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10.5A6 6 0 0 1 18 10.5C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/></svg>{seat}</button>
    <button type="button" aria-pressed={view==='nation'} onClick={()=>setView('nation')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 5 8l3-1 1-2 3 1 2-2 2 2 1 3 3 2 1 3-1 3-3 2-2-1-2 1-2-1-3 1-2-2 1-2-3-1z"/></svg>Nation</button></div>}

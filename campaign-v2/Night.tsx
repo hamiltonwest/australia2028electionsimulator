@@ -78,7 +78,6 @@ export function Night({seat,seed,names,primary,pair,share,won,standing,member,na
    <div className="nFeed" aria-live="polite"><small className="nK">{done?'Last to report':'Booths reporting'}</small>
     {feed.map(({x,i})=>{const l=x.v>=50;return <div key={x.name} className="nRep"><time>{clock(i,n)}</time><span>{label(x)}</span><b style={{'--p':colour(l?'ALP':rival)} as CSSProperties}>{names[l?'ALP':rival]} {(l?x.v:100-x.v).toFixed(1)}%</b></div>})}</div>
    <div className={'nCall'+(banner?' in':'')} aria-hidden={!banner}><small>Called · {clock(called,n)}</small><b>{verdict}</b></div>
-   <div className="nTicker" aria-hidden="true"><span>Count centre · {seat}: {won?'Labor ahead after preferences':names[rival]+' ahead after preferences'} · {booths.filter(x=>x.v>=50).length} of {n} polling places favour Labor · Postal votes counted last · {names[rival]} second on two-party preferred · </span></div>
   </div>
   
   {settled&&<div className="nAfter">
