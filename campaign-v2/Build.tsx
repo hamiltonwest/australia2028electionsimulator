@@ -1,7 +1,7 @@
 import {ExploreSeat} from './Boundaries'
 // Beta: the campaign build page. Choose a seat or a party, see the cards and the race, and start.
 import {useEffect,useLayoutEffect,useMemo,useRef,useState,type CSSProperties} from 'react'
-import {seats,results,historical,imageOf} from './data'
+import {seats,results,historical,imageOf,portraitOf} from './data'
 import {house,scenarios,type Scenario} from './house'
 import {d} from './Local'
 import {homes,seatNames,eligible,incumbent,progress,type SeatName} from './progress'
@@ -171,12 +171,14 @@ function Logo({party}:{party:string}){
  </span>
 }
 // A short row of faces: the current pick and a few others, with the rest in a pop-up grid.
+// The parliamentary directory includes current members and some Vault portraits.
+const archival=new Set(['Malcolm Fraser','John Gorton','Harold Holt','John McEwen','Doug Anthony','Tim Fischer','Joh Bjelke-Petersen','Don Chipp','Natasha Stott Despoja'])
+const pickerArt=(person:{name:string,art:{src:string,pos:string}})=>archival.has(person.name)?person.art:portraitOf(person.name)
 type Item={id:string,name:string,art:{src:string,pos:string},open:boolean,vault?:boolean}
 function Picker({label,items,value,pick,attr}:{label:string,items:Item[],value?:string,pick:(id:string)=>void,attr?:string}){
  const [all,show]=useState(false),box=useRef<HTMLDivElement>(null)
  const order=[...items].sort((a,b)=>Number(b.id===value)-Number(a.id===value)||Number(b.open)-Number(a.open))
  const row=order.slice(0,5),more=items.length-row.length
- const unlocked=items.filter(i=>i.open&&!i.vault).length,total=items.filter(i=>!i.vault).length,vault=items.filter(i=>i.vault).length
  useEffect(()=>{
   if(!all)return
   const off=(e:Event)=>{if(e instanceof KeyboardEvent?e.key==='Escape':!box.current?.contains(e.target as Node))show(false)}
@@ -187,8 +189,7 @@ function Picker({label,items,value,pick,attr}:{label:string,items:Item[],value?:
   onClick={()=>{pick(i.id);show(false)}}><img src={'../'+i.art.src} alt={big?'':i.name} style={{objectPosition:i.art.pos}}/>{!i.open&&<i aria-hidden="true">🔒</i>}{big&&<span>{i.name}</span>}</button>
  return <div className="bd-pick" ref={box}>
   <small>{label}</small>{row.map(i=>face(i))}
-  {more>0&&<button className="bd-more" aria-expanded={all} onClick={()=>show(!all)}>+{more}</button>}
-  {label==='Party leader'&&<span className="bd-pickNote">{unlocked} of {total} unlocked{vault?' · '+vault+' Vault':''}</span>}
+  {more>0&&<button className="bd-more" aria-label={label+' · show '+more+' more'} aria-expanded={all} onClick={()=>show(!all)}>+{more}</button>}
   {all&&<div className="bd-grid" role="dialog" aria-label={'All '+label.toLowerCase()+'s'}>
    <header><b>{label}</b><span>{items.filter(i=>i.open).length} of {items.length} available</span><button className="bd-x" aria-label="Close" onClick={()=>show(false)}>×</button></header>
    <div>{order.map(i=>face(i,true))}</div>
@@ -314,15 +315,15 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
      {mode==='national'?<div key={'n'+party} className="bd-card c1 solo"><Portrait code={party==='ALP'?'ALP':'LIB'} person={served(nationalCards[party],party==='ALP'?leaderService.anthony_albanese:memberService.Hume)} service={party==='ALP'?leaderService.anthony_albanese:memberService.Hume} coalition={party==='COA'} badge={nat.office} caption="National" traits={[nat.strength,nat.good,nat.liability,nat.bad]} label="" choose={()=>{}}/></div>:
      ready&&cand&&nominee?<>
       <div key={'c'+seat+nominee} className="bd-card c1"><Portrait person={served(cand,candService)} service={cand.grade==='V'?undefined:candService} candidate={nominee} badge="Candidate" caption={seat} traits={localTraits[nominee]} label="" choose={()=>{}}
-       art={<Cork name={cand.name} seat={seat} party={cand.grade==='V'?cand.party:'ALP'} photo={imageOf(cand.name)} fallback={cand.art}/>}/></div>
+       art={<Cork name={cand.name} seat={seat} party={cand.grade==='V'?cand.party:'ALP'} photo={'../'+pickerArt(cand).src} fallback={cand.art}/>}/></div>
       <div key={'l'+leader} className="bd-card c2"><Portrait person={served(lead,leaderService[leader])} service={lead.grade==='V'?undefined:leaderService[leader]} party={leader} badge="Party leader" caption="Party-wide" traits={[lead.strength,effects[leader][0],lead.liability,effects[leader][1]]} label="" choose={()=>{}}/></div>
      </>:<div key={'m'+seat} className="bd-card c1 solo soon"><Portrait person={served(memberCard,memberService[seat])} service={memberService[seat]} code={row.party} team={partyName[row.party]} badge="Sitting member" caption={seat} art={<Cork name={row.member} seat={seat} party={row.party} photo={imageOf(row.member)} fallback={memberCard.art}/>} traits={['Their own campaign style','Arrives with this seat’s data.','Not yet in the beta',seat+' needs its map, places and areas first.']} label="" choose={()=>{}}/>
       <span className="bd-ribbon">Coming in a later wave</span></div>}
     </div>
     {mode==='local'&&ready&&<div className="bd-pickers">
-     {members.length>1&&<Picker label="Candidate" value={nominee} pick={id=>setNominee(id as Nominee)} items={members.map(id=>({id,name:nominees[id].name,art:nominees[id].art,open:true}))}/>}
+     {members.length>1&&<Picker label="Candidate" value={nominee} pick={id=>setNominee(id as Nominee)} items={members.map(id=>({id,name:nominees[id].name,art:pickerArt(nominees[id]),open:true}))}/>}
      <Picker label="Party leader" value={leader} pick={id=>setLeader(id as Leader)} attr="data-leader"
-      items={sameParty.filter(id=>leaders[id].grade!=='V'||options.includes(id)).map(id=>({id,name:leaders[id].name,art:leaders[id].art,open:options.includes(id),vault:leaders[id].grade==='V'}))}/>
+      items={sameParty.filter(id=>leaders[id].grade!=='V'||options.includes(id)).map(id=>({id,name:leaders[id].name,art:pickerArt(leaders[id]),open:options.includes(id),vault:leaders[id].grade==='V'}))}/>
     </div>}
     {mode==='local'&&!ready&&(row.party==='ALP'||coalitionCodes.has(row.party))&&<button className="bd-alt" onClick={()=>{setParty(row.party==='ALP'?'ALP':'COA');setMode('national')}}>Lead {row.party==='ALP'?'Labor':'the Coalition'} nationally instead →</button>}
    </section>

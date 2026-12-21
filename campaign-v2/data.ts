@@ -23,6 +23,8 @@ export const candidates=[
   ['Anthony Albanese','Grayndler','Incumbency','ALP'],
   ['Pauline Hanson','Queensland','National profile','ONP']
 ]
-export const imageOf=(n:string)=>'../assets/img/members/'+(n==='Pauline Hanson'?'sen-':'')+n.toLowerCase().replaceAll(' ','-')+'.jpg'
+const senators=new Set(['Pauline Hanson','Penny Wong','Katy Gallagher','Murray Watt'])
+const portraitNames:Record<string,string>={'Anne Maree Stanley':'Anne Stanley','Luke John Gosling':'Luke Gosling'}
+export const imageOf=(n:string)=>'../assets/img/members/'+(senators.has(n)?'sen-':'')+(portraitNames[n]??n).toLowerCase().replaceAll("'",'').replaceAll(' ','-')+'.jpg'
 /** The official parliamentary portrait, framed on the face for the small picture in the top bar. */
 export const portraitOf=(name:string)=>({src:imageOf(name).slice(3),pos:'50% 12%'})
