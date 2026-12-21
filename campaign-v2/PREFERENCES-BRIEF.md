@@ -160,6 +160,16 @@ Check: B2 rerun with groups switched on, where scripts that ignore groups should
 - **Saves:** `save.htv = {o, deal, follow}`. The replay checks the terms and the coverage.
 - **Tests:** `preferences.test.mjs`. The full-play browser check takes the Greens swap on day 8 at every width.
 
+**Card portrait and sheet (22 Dec, options C and S2):**
+- **Portrait:** the player's Labor card shows their parliamentary portrait cut out of its green backdrop, standing at its own size in front of a softly blurred outdoor photo inside the card's arch (`alp-cutout`), as real cards do. The arch, Step 1 box and ballot are unchanged.
+  - Cut-outs are made once with the site's Wikipedia Studio remover (`assets/wiki-studio/bg-remove.js`: MediaPipe person mask, plus the high-quality BRIA RMBG-1.4 matte and its edge clean-up), run in a headless browser.
+  - Files go to `assets/img/htv-cut/` and the list is in `htvCuts.ts` (`map-tools/htv-cuts.py`). A member without a cut-out keeps the plain portrait.
+  - Note: RMBG-1.4's licence is non-commercial.
+- **Backdrops:** four outdoor photos (a park, a street with trees, weatherboards and a main street; credits on the image), chosen per seat.
+- **Deal sheet (S2):**
+  - A meter shows the seat after preferences now and with the chosen deal.
+  - Every deal lists the preference flows it changes, for example "Greens to Labor 82% → 85%", with a bar from before to after. The flows come from the home seat's count rounds at tonight's first preferences.
+
 Other parties' cards (Greens, One Nation, Coalition) are lifted in `htvCards.ts` too, ready for later stages. They are not shown, since you only see your own party's card. Independents, Nationals and minor parties still need their own designs (later).
 
 **Original plan:**

@@ -24,6 +24,8 @@ import {nationalTrail} from './national'
 import {campaign as stakeDay,momentumOf,STAKES,type Lean} from './stakes'
 import {DEAL_DAY,deals,followFrom,overrides,rivalNews,rivalReply,type Htv,type Overrides,type RivalDeal} from './preferences'
 import {HtvEvent} from './HtvEvent'
+import {backdropFor,type Front} from './htvCards'
+import {htvCuts} from './htvCuts'
 import {cardGroups,dealGroups,groups,groupIndex,leanCards,presence,stepOf,describe as groupText} from './groups'
 import {HouseBoard,HouseDetails} from './HouseBoard'
 import {useHandMotion} from './motion'
@@ -94,6 +96,11 @@ function Session({scenario,seat,leader,nominee,back}:{scenario:Scenario,seat:Sea
  },[save])
  if(!save)return <section>Could not read this campaign. <button onClick={()=>set(begin(random(),leader,nominee))}>Replace with a new game</button><button onClick={back}>Back</button></section>
  return <Board fresh={fresh} scenario={scenario} seat={seat} save={save} record={set} back={back} error={error}/>
+}
+// The player's how-to-vote card: their cut-out on a blurred local backdrop when one exists, otherwise the portrait.
+function htvFront(name:string,seat:string):Front{
+ const src=portraitOf(name).src,slug=src.split('/').at(-1)!.replace(/\.jpg$/,'')
+ return {name,seat,photo:'../'+src,pos:'50% 32%',...(htvCuts.has(slug)?{cut:'../assets/img/htv-cut/'+slug+'.webp',backdrop:backdropFor(seat)}:{})}
 }
 const signed=(n:number)=>(n>=0?'+':'−')+Math.abs(n).toFixed(1)
 function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scenario:Scenario,seat:SeatName,save:CardSave,record:(s:CardSave)=>void,back:()=>void,error:boolean}){
@@ -282,13 +289,16 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  ].filter(Boolean).join(' · ')
  const Question=trial?EventQuestion:Dispatch,Answered=trial?EventResult:PressResult
  const dealPreview=useCallback((h:Htv)=>{
-  if(!federal||!htvDefaults)return 0
+  if(!federal||!htvDefaults)return {share:0,flows:{}}
   // The deal's own primary cost (the Greens Swap) counts in the preview too.
   const l=house(d,window.ENGINE.count,seat,g.shift/100+(deals[h.deal].primary??0),federal.swing,scenario,overrides(h,htvDefaults,null)).local
-  return l.winner==='ALP'?50+l.margin:50-l.margin
+  // S2: how much of each excluded party's pile reaches Labor in tonight's count.
+  const flows:Record<string,number>={}
+  l.trace.slice(1).forEach((t,k)=>{const out=l.trace[k].t[t.ex];if(out>.05)flows[result?.names[l.codes[t.ex]]??'Others']=Math.max(0,Math.min(1,(t.t[0]-l.trace[k].t[0])/out))})
+  return {share:l.winner==='ALP'?50+l.margin:50-l.margin,flows}
  },[federal,htvDefaults,seat,g.shift,scenario])
  const reports=htvDue&&!save.review&&htvDefaults&&nominee&&pp?<HtvEvent seat={seat} defaults={htvDefaults} power={pp.balance} unity={g.tracks.unity} preview={dealPreview} follow={followFrom(g.standing??[],areasOf(seat)?.areas.length??0)}
-  front={{name:nominees[nominee].name,seat,photo:'../'+portraitOf(nominees[nominee].name).src,pos:'50% 32%'}} commit={h=>reset({...save,htv:h})}/>:
+  front={htvFront(nominees[nominee].name,seat)} commit={h=>reset({...save,htv:h})}/>:
  save.review==='press'&&history[i-1]?.response?<Answered seat={seat} entry={history[i-1]} close={closeReview}/>:
  save.review==='turn'&&result&&history.length>0?<Resolution resumed={resumed} nominee={nominee} leader={leader} turn={i} scenario={scenario} seed={save.seed} result={result} cards={cardsOn(i)} entry={history[i-1]} next={pending?'Answer the press':done?'Election night':'Next turn'} close={closeReview}/>:
  pending?<Question seat={seat} card={pending} date={dates[i-1]} groupsOn={!!worth} respond={n=>reset({...reply(save,sites,n,lean),review:leader?'press':undefined})}/>:

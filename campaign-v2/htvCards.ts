@@ -18,7 +18,17 @@ const esc=(s:string)=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /** One card: the party whose card it is (e), its order of the other groups (o) and the share of its voters who follow it (f). */
 export type Card={o:number[],f:number}
 /** Who fronts the card. In the campaign the Labor card is the player's own: their name, seat and portrait. */
-export type Front={name:string,seat:string,photo?:string,pos?:string,credit?:string}
+export type Front={name:string,seat:string,photo?:string,pos?:string,credit?:string,cut?:string,backdrop?:Backdrop}
+/** Campaign change: a member's cut-out stands in front of a softly blurred outdoor photo, as real how-to-vote cards do. */
+export type Backdrop={src:string,credit:string}
+export const backdrops:Backdrop[]=[
+ {src:A+'htv-bg/park.webp',credit:'Photo: Bluedawe · Wikimedia Commons · CC BY-SA 3.0 · Edit: cropped and blurred'},
+ {src:A+'htv-bg/street-trees.webp',credit:'Photo: Kgbo · Wikimedia Commons · CC BY-SA 4.0 · Edit: cropped and blurred'},
+ {src:A+'htv-bg/weatherboards.webp',credit:'Photo: Tony 1212 · Wikimedia Commons · CC BY-SA 4.0 · Edit: cropped and blurred'},
+ {src:A+'htv-bg/main-street.webp',credit:'Photo: Mattinbgn · Wikimedia Commons · CC BY-SA 3.0 · Edit: cropped and blurred'}
+]
+/** The same backdrop for a seat every time. */
+export const backdropFor=(seat:string)=>backdrops[[...seat].reduce((n,c)=>n+c.charCodeAt(0),0)%backdrops.length]
 /** `edit`: show the ▲▼ buttons, Reset and Random order. `follow`: the follow line, read-only when set by the campaign. */
 export type Opts={edit:boolean,edited:boolean,followNote?:string}
 
@@ -36,7 +46,7 @@ export function htvAlp(e:number,c:Card,front:Front,x:Opts){const L=front.name,se
   return `<div class="htvcard htv-alp" role="tabpanel" aria-label="Labor how-to-vote card">
     <div class="alp-top"><span class="alp-pill">How to Vote</span><span class="alp-logo"><img src="${partyLogoSource('alp')}" alt="Labor"></span>
       <h3 class="alp-name">${esc(L)}</h3><p class="alp-sub">Labor${seat?' for '+esc(seat):''}</p></div>
-    <div class="alp-mid">${pic?`<div class="alp-photo wide"><img src="${pic}" alt=""${cr?` title="${esc(cr)}"`:''} style="${ppos?'object-position:'+ppos:''}"></div>`:''}<div class="alp-step"><b>Step 1</b><span>House of Representatives</span><small>Clearly number <em>every box</em> exactly as shown.</small></div></div>
+    <div class="alp-mid">${!hp&&front.cut?`<div class="alp-photo wide alp-cutout">${front.backdrop?`<img class="alp-bd" src="${front.backdrop.src}" alt="" title="${esc(front.backdrop.credit)}">`:''}<img class="alp-cut" src="${front.cut}" alt=""${cr?` title="${esc(cr)}"`:''}></div>`:pic?`<div class="alp-photo wide"><img src="${pic}" alt=""${cr?` title="${esc(cr)}"`:''} style="${ppos?'object-position:'+ppos:''}"></div>`:''}<div class="alp-step"><b>Step 1</b><span>House of Representatives</span><small>Clearly number <em>every box</em> exactly as shown.</small></div></div>
     <div class="alp-ballot alp-bal2"><p class="alp-bh"><small>(Small green ballot paper)</small><b>You must <u>number every box.</u></b><span>Electoral division of</span><strong>${esc((seat||'Your Electorate').toUpperCase())}</strong></p><ol>${HTV_BALLOT.map(row).join('')}</ol></div>
     ${foot('Labor',e,c,x)}
     <p class="alp-auth">Campaign card for this simulation · not an official Labor how-to-vote card</p></div>`}

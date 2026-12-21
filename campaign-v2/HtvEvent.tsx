@@ -1,13 +1,13 @@
 // H3 · "Preference deals close tonight": the evening of day 8. The player orders their own how-to-vote card
 // (the sandbox's Labor card, lifted 1:1) and may strike one preference deal before the cards are printed.
-import {useMemo,useState} from 'react'
+import {useMemo,useState,type CSSProperties} from 'react'
 import {HtvCard,type HtvAction} from './HtvCard'
 import {htvCardHtml,type Front} from './htvCards'
 import {F0,deals,honour,honours,type Deal,type Htv} from './preferences'
 import './htvEvent.css'
 
 type Props={seat:string,front:Front,defaults:Record<number,number[]>,power:number,unity:number,follow:number,
- preview:(htv:Htv)=>number,commit:(htv:Htv)=>void}
+ preview:(htv:Htv)=>{share:number,flows:Record<string,number>},commit:(htv:Htv)=>void}
 
 const order:Deal[]=['open','greens','independent','onenation']
 const signed=(n:number)=>(n>=0?'+':'−')+Math.abs(n).toFixed(1)
@@ -17,7 +17,10 @@ export function HtvEvent({seat,front,defaults,power,unity,follow,preview,commit}
  const [o,setO]=useState<number[]>(()=>defaults[0].slice())
  const ok=honours(deal,o)
  const short=(d:Deal)=>(deals[d].cost??0)>power
- const gains=useMemo(()=>Object.fromEntries(order.map(d=>[d,preview({deal:d,o:honour(d,o),follow})])),[o,preview,follow])
+ const views=useMemo(()=>Object.fromEntries(order.map(d=>[d,preview({deal:d,o:honour(d,o),follow})])) as Record<Deal,{share:number,flows:Record<string,number>}>,[o,preview,follow])
+ const gains=Object.fromEntries(order.map(d=>[d,views[d].share])) as Record<Deal,number>
+ // S2: the preference flows a deal changes, against an open ticket.
+ const moved=(d:Deal)=>Object.entries(views[d].flows).filter(([n,v])=>Math.abs(v-(views.open.flows[n]??v))>=.005).map(([n,v])=>({n,from:views.open.flows[n]??v,to:v}))
  function pick(d:Deal){if(short(d))return;setDeal(d);setO(prev=>honour(d,prev))}
  // Only your own party's card is shown or edited: other parties' cards are theirs to print.
  const html=htvCardHtml(0,{o,f:Math.max(0,F0[0]+follow)},front,{edit:true,edited:o.join()!==defaults[0].join(),
@@ -33,6 +36,9 @@ export function HtvEvent({seat,front,defaults,power,unity,follow,preview,commit}
    <div className="htvMast"><span className="htvKick">Evening of day 8 · Early voting opens on day 10</span>
     <h2 id="htvHead">Preference deals close tonight</h2>
     <p>The printers need {seat}’s how-to-vote cards by morning. Order your card and decide whether to trade preferences.</p></div>
+   <div className="htvMeter" aria-live="polite"><div className="htvMeterHead"><span>{seat} after preferences</span><b>{gains.open.toFixed(1)}%{deal!=='open'&&<> → {gains[deal].toFixed(1)}%</>}</b></div>
+    <div className="htvMeterBar" aria-hidden="true"><i style={{width:Math.min(gains.open,gains[deal])+'%'}}/><u className={gains[deal]>=gains.open?'up':'down'} style={{left:Math.min(gains.open,gains[deal])+'%',width:Math.abs(gains[deal]-gains.open)+'%'}}/><s/></div>
+    <small>At tonight’s first preferences{deal!=='open'?', with the '+d.name:''}. The Coalition answers tomorrow morning.</small></div>
    <div className="htvBody">
     <HtvCard className="htvCardHost" html={html} act={act}/>
     <section className="htvDeals" aria-label="Preference deal">
@@ -41,9 +47,10 @@ export function HtvEvent({seat,front,defaults,power,unity,follow,preview,commit}
       return <button key={id} type="button" role="radio" aria-checked={deal===id} className={'htvDeal'+(deal===id?' on':'')} disabled={short(id)} onClick={()=>pick(id)}>
        <span className="htvDealHead"><b>{x.name}</b>{id!=='open'&&<em className={gain>=.05?'up':gain<=-.05?'down':'flat'}>{signed(gain)}</em>}</span>
        <span className="htvDealText">{x.blurb}</span>
+       {moved(id).map(f=><span key={f.n} className="htvFlow"><b>{f.n} to Labor</b><em>{Math.round(f.from*100)}% → {Math.round(f.to*100)}%</em><i style={{'--a':Math.round(Math.min(f.from,f.to)*100)+'%','--b':Math.round(Math.max(f.from,f.to)*100)+'%'} as CSSProperties} className={f.to>=f.from?'up':'down'}/></span>)}
        <span className="htvDealCost">{short(id)?'Needs '+x.cost+' Power · you have '+power:x.price}</span>
       </button>})}</div>
-     <p className="htvNote">Change after preferences at today’s first preferences, against an open ticket. The Coalition answers tomorrow morning.</p>
+     <p className="htvNote">Each figure is the change after preferences against an open ticket.</p>
      {!ok&&<p className="htvWarn" role="alert">{deal==='onenation'?'Rank One Nation above the Greens':'Number your partner 2nd'} to keep the {d.name.toLowerCase()}.</p>}
      <button type="button" className="htvPrint" disabled={!ok} onClick={()=>commit({o,deal,follow})}>Print the cards{d.unity?` · Unity ${unity+d.unity}%`:''} →</button>
     </section>

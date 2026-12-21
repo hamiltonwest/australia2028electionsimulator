@@ -36,3 +36,16 @@
  .cdesk .htvCardHost{margin-inline:auto}
  .cdesk .htvPrint{position:sticky;bottom:10px}
 }
+/* S2 · count preview: the seat after preferences, now and with the chosen deal, and each deal's preference flows */
+.cdesk .htvMeter{margin:16px 24px 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.cdesk .htvMeterHead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px}.cdesk .htvMeterHead b{font:800 17px var(--display)}
+.cdesk .htvMeterBar{position:relative;height:12px;margin:8px 0 6px;border-radius:6px;background:var(--coa,#5f7fb5);overflow:hidden}
+.cdesk .htvMeterBar i{position:absolute;left:0;top:0;bottom:0;background:var(--alp,#d9686c)}
+.cdesk .htvMeterBar u{position:absolute;top:0;bottom:0;background:var(--gold)}.cdesk .htvMeterBar u.down{background:#9a4a2a}
+.cdesk .htvMeterBar s{position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:#fff}
+:root[data-pace]:not([data-pace="0"]) .cdesk .htvMeterBar i,:root[data-pace]:not([data-pace="0"]) .cdesk .htvMeterBar u{transition:width .45s var(--settle),left .45s var(--settle)}
+.cdesk .htvMeter small{font-size:13px;color:var(--sub)}
+.cdesk .htvFlow{display:grid;grid-template-columns:1fr auto;gap:3px 8px;margin-top:4px;font-size:13px}.cdesk .htvFlow b{font-weight:700}.cdesk .htvFlow em{font-style:normal;font-weight:800}
+.cdesk .htvFlow i{grid-column:1/-1;height:7px;border-radius:4px;background:linear-gradient(90deg,var(--gilt) var(--a),var(--gold) var(--a) var(--b),#e4dccb var(--b))}
+.cdesk .htvFlow i.down{background:linear-gradient(90deg,var(--gilt) var(--a),#c58a6a var(--a) var(--b),#e4dccb var(--b))}
+@media (max-width:760px){.cdesk .htvMeter{margin:12px 12px 0}}
