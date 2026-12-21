@@ -104,3 +104,10 @@
  .plans[data-motion] .pinned .holdButton svg{animation:pinDrop .18s ease-out}
 }
 @keyframes pinDrop{from{transform:translateY(-4px) rotate(24deg) scale(1.35)}to{transform:none}}
+/* Beta: party crests on card headers, copied from the original campaign's card styles. */
+.tc-top .tc-pcrest{flex:none;display:inline-flex;align-items:center;margin:-2px -1px -2px 0}
+.tc-top .tc-pcrest .tc-logo{height:24px;width:auto;max-width:48px;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.tc-top .tc-pcrest .tc-logo.nat{width:56px;height:auto;max-width:none;display:block}
+.tc-top .tc-pcrest .tc-logo.kap{width:52px;height:auto;max-width:none;display:block}
+.tc-top .tc-pcrest .tc-logo.dem{width:50px;height:auto;max-width:none;display:block}
+.tc-top .tc-pcrest .tc-oth-crest{display:inline-grid;place-items:center;min-width:34px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:4px;border:1.5px solid rgba(255,255,255,.78);background:rgba(0,0,0,.22);color:#fff;font:900 10px/1 var(--mono,monospace);letter-spacing:.08em}
