@@ -12,7 +12,7 @@ with sync_playwright() as w:
  def local(seat,width,height,block=False):
   p=b.new_page(viewport={'width':width,'height':height},device_scale_factor=2 if width<980 else 1);p.set_default_timeout(9000);p.errors=[];p.asked=[]
   p.on('pageerror',lambda e:p.errors.append(str(e)));p.on('request',lambda q:p.asked.append(q.url))
-  if block:p.route('**/local/*.json',lambda r:r.abort())
+  if block:p.route('**/local/*.json*',lambda r:r.abort())
   p.goto(url)
   p.evaluate("""([s,m])=>localStorage.setItem('beta_'+document.querySelector('meta[name=campaign-build]').content+'_campaign_v2_7_tight_'+s+'_'+m+'_anthony_albanese',JSON.stringify({experiment:true,version:3,revision:1,leader:'anthony_albanese',nominee:m,orders:[],seed:6,redraw:false}))""",[seat,people[seat]])
   start_local(p,seat)

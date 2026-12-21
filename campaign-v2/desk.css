@@ -84,10 +84,11 @@ body:has(.cdesk){background:#e9e1cd}
 .cdesk .geo{flex:1;height:auto;min-height:0;border-radius:0;background:#c3d3d0;font-family:var(--text)}
 .cdesk .geo path{transition:fill .5s ease}
 /* Local roads sit above the national network. Keep seats visible beyond the street data. */
-.cdesk .geo[data-art] .nat{opacity:.42}
+.cdesk .geo .nat{opacity:calc(1 - .58 * var(--street-detail,0))}
+.cdesk .geo .townName{opacity:var(--street-detail,0)}
 @media(prefers-reduced-motion:no-preference){
- .cdesk .geo .mapArt{transition:opacity .22s ease-out}
- .cdesk .geo .leaflet-zoom-anim .mapArt{transition:transform .25s cubic-bezier(0,0,.25,1),opacity .22s ease-out}
+ .cdesk .geo :is(.mapArt,.nat,.townName){transition:opacity .32s ease-out}
+ .cdesk .geo .leaflet-zoom-anim :is(.mapArt,.townName){transition:transform .25s cubic-bezier(0,0,.25,1),opacity .32s ease-out}
 }
 .cdesk .geo .nat{fill:none;stroke:#fffaf0;stroke-width:1.1;stroke-opacity:.8}.cdesk .geo .highways{stroke:#f7e3ae;stroke-width:1.8;stroke-opacity:.95}.cdesk .geo .borders{stroke:#1a1814;stroke-width:1.2;stroke-opacity:.65;stroke-dasharray:5 4}.cdesk .geo[data-far] .nat{stroke-width:.7px}.cdesk .geo[data-far] .highways{stroke-width:1.1px}.cdesk .geo[data-far] .borders{stroke-width:1px}
 :where(.cdesk) .townName{display:grid;place-items:center;white-space:nowrap;pointer-events:none;font:650 12.5px/1 var(--text);color:#2b261d;text-shadow:0 0 3px #fffaf0,0 0 3px #fffaf0,0 0 2px #fffaf0,0 0 1px #fffaf0;animation:appear .3s ease-out}:where(.cdesk) .townName.beyond{color:#5a5243;font-weight:550}

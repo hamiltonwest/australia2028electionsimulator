@@ -1,6 +1,6 @@
 """Prepare the illustrated map of each local seat from open data. Players never contact a map server.
-Usage: python3 map-tools/local.py [--extend] [Dickson ...]
-Run --extend once after building the seat files to add regional coverage.
+Usage: python3 map-tools/local.py [--extend | --regional] [Dickson ...]
+After generating local files, run --extend then --regional to add two wider bands.
 Needs: pip install mapbox-vector-tile shapely
 Output: campaign-geography/local/<Seat>.json. Data (c) OpenStreetMap contributors, ODbL 1.0, via OpenMapTiles and OpenFreeMap.
 These files are derived from that database and are offered under the same licence."""
@@ -23,8 +23,9 @@ shapes={f['properties']['name']:shape(f['geometry']) for f in json.load(open(os.
 def merc(lon,lat):return (lon+180)/360,(1-math.asinh(math.tan(math.radians(lat)))/math.pi)/2
 def unmerc(x,y):return x*360-180,math.degrees(math.atan(math.sinh(math.pi*(1-2*y))))
 def parts(g):return [p for x in g.geoms for p in parts(x)] if hasattr(g,'geoms') else [g]
-extend='--extend' in sys.argv
-for seat in [k for k in sys.argv[1:] if k!='--extend'] or seats:
+regional='--regional' in sys.argv
+extend=regional or '--extend' in sys.argv
+for seat in [k for k in sys.argv[1:] if k not in ('--extend','--regional')] or seats:
     z,(px,py),office=seats[seat];n=2**z
     home=unary_union([p.buffer(0) for p in parts(shapes[seat]) if p.bounds[0]<155]) # Sydney without Lord Howe Island
     w,s,e,north=home.bounds;w-=px;e+=px;s-=py;north+=py
@@ -38,15 +39,21 @@ for seat in [k for k in sys.argv[1:] if k!='--extend'] or seats:
     if extend:
         # Keep the original coordinate scale and the full-resolution inner extract.
         data=json.load(open(out))
-        if 'coverage' in data:raise ValueError('Regenerate the local file before extending it')
-        z=10;n=2**z
+        if regional!=('coverage' in data) or 'region' in data:
+            raise ValueError('Run the local build, --extend and --regional once each, in that order')
+        z=8 if regional else 10
+        n=2**z
         cx,cy=(x0+x1)/2,(y0+y1)/2
-        x0,x1=cx-5/n,cx+5/n
+        radius=4 if regional else 5
+        x0,x1=cx-radius/n,cx+radius/n
         y0,y1=cy-3/n,cy+3/n
         w,north=unmerc(x0,y0);e,s=unmerc(x1,y1)
         inner=frame
         frame=box(-round((x1-x0)/unit-W)//2,-round((y1-y0)/unit-H)//2,round(((x1-x0)/unit+W)/2),round(((y1-y0)/unit+H)/2))
         place=lambda g:affine_transform(g,[1/unit,0,0,1/unit,W/2-cx/unit,H/2-cy/unit])
+        if regional:
+            (south,west),(northEdge,east)=data['coverage']
+            inner=place(box(*merc(west,northEdge),*merc(east,south)))
     layers={}
     for x in range(int(x0*n),int(x1*n)+1):
         for y in range(int(y0*n),int(y1*n)+1):
@@ -95,7 +102,7 @@ for seat in [k for k in sys.argv[1:] if k!='--extend'] or seats:
                 if q.geom_type=='Polygon':[run(r.coords,True) for r in (q.exterior,*q.interiors)]
                 elif q.geom_type=='LineString':run(q.coords,False)
         return ''.join(out)
-    fine=40 if extend else 12 if z==13 else 18
+    fine=150 if regional else 40 if extend else 12 if z==13 else 18
     neighbours=[] if extend else [place(project(g)).boundary.intersection(frame).difference(seatShape.buffer(6)) for k,g in shapes.items() if k!=seat and g.intersects(box(w,s,e,north))]
     paths={
      'water':area('water',lambda p:True,9000,fine),
@@ -110,10 +117,12 @@ for seat in [k for k in sys.argv[1:] if k!='--extend'] or seats:
      'border':[q.simplify(m(25)) for g in neighbours for q in parts(g) if q.geom_type=='LineString'],
      'seat':[seatShape.simplify(m(10))]}
     if extend:
+        target={} if regional else data['paths']
         for key,items in paths.items():
             if key in ('seat','border'):continue
-            data['paths'][key]+=path(q.difference(inner) for q in items)
-        data['coverage']=[[s,w],[north,e]]
+            target[key]=target.get(key,'')+path(q.difference(inner) for q in items)
+        if regional:data['region']={'bounds':[[s,w],[north,e]],'paths':target}
+        else:data['coverage']=[[s,w],[north,e]]
         known={p[0] for p in data['places']}
         for p,g in sorted(layers['place'],key=lambda t:t[0].get('rank',15)):
             name=p.get('name')
