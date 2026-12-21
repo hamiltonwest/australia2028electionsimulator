@@ -9,14 +9,15 @@ import {adaptedTraits,style} from './vault.ts'
 import {localEffect,nominees,type Nominee} from './nominees.ts'
 import {tactic,impact} from './rival.ts'
 import {applySwap,dealtId,atRival,checkKeeps,spareStop,type Keep,type Carry,combo,cost,deal,isForum,nextStamina,type Pick3,type Card} from './hand.ts'
-import {initial,briefing,pts,roll,type Run} from './trail.ts'
+import {initial,briefing,pts,roll,shuffled,type Run} from './trail.ts'
+import {areaOf,sizeReach} from './areas.ts'
 import {afterTurn,type Decision} from './events.ts'
 import {calendar,leaders,type Leader} from './calendar.ts'
 
 type Order={swap?:true,convert?:boolean,target?:string,decision?:Action,pledge?:boolean,keep?:Keep,ids:string[],redraw:boolean,reply?:Decision}
 export type CardSave={target?:string,queued?:Action,experiment?:true,version:3,review?:'turn'|'press',nominee?:Nominee,leader?:Leader,revision?:1,seed:number,orders:Order[],redraw:boolean}
 export function begin(seed:number,leader?:Leader,nominee?:Nominee):CardSave{return {version:3,nominee,leader,revision:1,seed,orders:[],redraw:false}}
-export function assess(g:Run&{postal?:boolean,tracks?:ReturnType<typeof attributes>,experiment?:true,rivalPressure?:number,nominee?:Nominee,revision?:1,leader?:Leader},cards:Pick3,previous:Card[],action?:Action,convert=false){
+export function assess(g:Run&{sites?:Sites,postal?:boolean,tracks?:ReturnType<typeof attributes>,experiment?:true,rivalPressure?:number,nominee?:Nominee,revision?:1,leader?:Leader},cards:Pick3,previous:Card[],action?:Action,convert=false){
  const [v,d,c]=cards
  const {issue,target}=briefing(g)
  const matched=(issue===0?'local':'media')===d.tag||(action==='release'&&d.tag!=='rest')
@@ -36,7 +37,10 @@ export function assess(g:Run&{postal?:boolean,tracks?:ReturnType<typeof attribut
  const opponent=g.leader?tactic(g):null
  const adjustment=opponent?impact(opponent.index,cards):0
  const reaction=opponent?opponent.name+' '+(adjustment>=0?'+':'')+adjustment+' reach':''
- const power=local.reach+adjustment+trait.reach+v.reach+d.reach+c.reach+pair.boost+(matched?9:0)-(repeat?9:0)+knock
+ const area=g.experiment?areaOf(g.sites?.seat,v.name):undefined
+ const travel=area&&!area.near&&!(c.id==='drivers'&&!c.meeting)?1:0
+ const size=area?sizeReach[area.size]:0
+ const power=local.reach+adjustment+trait.reach+v.reach+d.reach+c.reach+pair.boost+(matched?9:0)-(repeat?9:0)+knock+size
  const riskCost=g.revision?46:31
  const rivalPressure=g.leader?g.rivalPressure??0:0
  const mobilised=g.experiment&&c.id==='blitz'&&!c.meeting
@@ -45,7 +49,7 @@ export function assess(g:Run&{postal?:boolean,tracks?:ReturnType<typeof attribut
  const turn=g.orders.length+1,scale=g.leader?Math.min(1,voteScale(turn,v.poll)+(g.postal?.1:0)):turn>8?.6:1
  const early=scale<1
  const swing=(success:boolean)=>Math.round((power-pressure-(success?0:riskCost))*scale*(g.leader?.6:1))
- return {knock,shadow:action==='shadow',release:action==='release',convert,scrutiny,tacticName:opponent?.name,adjustment,power,pressure,rivalPressure,nextPressure,riskCost,early,scale,local,reaction,trait,pair,odds,covered,matched,repeat,cost:Math.max(0,cost(cards)-trait.discount-(action==='extra'?1:0)),next:nextStamina(cards),swing}
+ return {area:area?{name:area.name,size:area.size,near:area.near,outside:area.outside}:undefined,size,travel,knock,shadow:action==='shadow',release:action==='release',convert,scrutiny,tacticName:opponent?.name,adjustment,power,pressure,rivalPressure,nextPressure,riskCost,early,scale,local,reaction,trait,pair,odds,covered,matched,repeat,cost:Math.max(0,cost(cards)+travel-trait.discount-(action==='extra'?1:0)),next:nextStamina(cards),swing}
 }
 export type TurnResult={
  effects?:EffectReport,
@@ -83,6 +87,7 @@ export function play(save:CardSave,sites:Sites){
    const index=daily?spareStop(drawn[0],!!(sites.centres?.includes(target)||sites.booths?.includes(target))):drawn[0].findIndex(c=>c.id!=='rival'&&!c.carried)
    drawn[0][index]={...drawn[0][index],name:target}
   }
+  if(pp)nearStop(drawn[0],sites,seed,g.orders.length,redraw,target,briefing(g).target)
   return drawn
  }
  for(const order of orders){
@@ -223,4 +228,20 @@ export function rivalForecast(g:Run&{leader?:Leader,sites?:Sites},cards:Pick3|nu
  if(roll(g.seed,'bus-hint',i)<2/3)return next
  const others=[...g.sites].filter(n=>n!==next&&n!==today&&!g.targets.slice(-1).includes(n))
  return others.length?others[Math.floor(roll(g.seed,'bus-decoy',i)*others.length)]:next
+}
+
+// M3: every hand offers at least one stop that is free to reach from the electorate office.
+// One of the cheapest stops moves to a near place of the same kind, so the hand stays as affordable as before.
+function nearStop(row:Card[],sites:Sites,seed:number,turn:number,redraw:boolean,target:string|undefined,rival:string){
+ const seat=sites.seat
+ const near=(c:Card)=>!!areaOf(seat,c.name)?.near,least=Math.min(...row.map(c=>c.cost))
+ // Travel must not make the hand dearer: one of the cheapest stops is near too.
+ if(!seat||row.some(c=>c.cost===least&&near(c)))return
+ const taken=new Set([...row.map(c=>c.name),rival])
+ const options=[...row.keys()].filter(j=>!atRival(row[j])&&row[j].name!==rival&&!row[j].carried&&row[j].name!==target).sort((a,b)=>row[a].cost-row[b].cost)
+ for(const j of options){
+  const name=row[j].name,pool=sites.centres?.includes(name)?sites.centres:sites.booths?.includes(name)?sites.booths:[...sites]
+  const near=shuffled(seed,'near'+turn+'-'+Number(redraw),pool.filter(n=>!taken.has(n)&&areaOf(seat,n)?.near))
+  if(near.length){row[j]={...row[j],name:near[0]};return}
+ }
 }

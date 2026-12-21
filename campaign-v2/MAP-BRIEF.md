@@ -98,6 +98,24 @@ Your headquarters is the seat's **electorate office**. It is set for you, so day
 - A few offices are just outside their own seat, such as Blaxland's in Bankstown. That is where they really are.
 - A second, smaller office can be a Decision later.
 
+### Built in M3 (beta, December 2026)
+
+`map-tools/areas.py` groups each seat's suburbs into named areas and writes `areaData.ts`. Shapes are the suburbs' Voronoi cells clipped to the seat. Size comes from each area's share of 2025 ordinary booth votes: at least 1.3× an even share is large (+3 reach), at most 0.6× is small (−2). Near means the office's area or one that touches it. Pre-poll centres in another seat are always far.
+
+| Seat | Office area | Near | Far (+1 stamina) |
+| --- | --- | --- | --- |
+| Dickson | Strathpine (large) | Petrie, Albany Creek (large) | The Hills, Samford Valley (small), Dayboro (small) |
+| Grayndler | Marrickville (large) | Stanmore (large), Ashfield, Canterbury (small) | Leichhardt, Croydon Park (small) |
+| Rankin | Logan Central | Springwood, Crestmead | Browns Plains, Calamvale (large) |
+| Sydney | Redfern | The City (small), Newtown, Green Square | Balmain (large), Glebe |
+| Corio | Geelong (large) | Norlane, Belmont (large), Whittington, Hamlyn Heights (small) | Lara, Bannockburn (small) |
+
+- Corio has seven areas, because Lara and the rural west are too far apart to share one.
+- **Every hand has a stop near the office.** If none of the cheapest stops is near, one of them moves to a near place of the same kind (suburb, pre-poll centre or booth), so the hand costs no more than before. The rival's stop, a kept stop and a stop asked for with Borrow organisers never move. Checked over 1,000 seeded campaigns (21,000 hands).
+- **Volunteer drivers** make far stops free, as on the national trail.
+- Cards print the area beside the venue type, travel as “+1 travel”, and size as “+3 big area” or “−2 small area” while the card has room. The report always shows size in the Won or Lost bar.
+- The map draws dotted area borders, names in Fraunces, and a faint shade with a “+1 stamina” chip on far areas.
+
 ### Standing
 
 Your standing in each area runs from 0 to 3 and shows as signs along its roads.
@@ -217,13 +235,13 @@ OpenStreetMap asks that people can [see the credit without having to tap](https:
 | --- | --- | --- | --- |
 | **M1 · The new look (in beta)** | Roads, land, water and suburb names for the four local seats. A lighter national map with city boxes | No | The map appears within 2 seconds on a mid-range phone. Five locals can point to a place they know |
 | **M2 · The hand on the map (mostly in beta)** | In beta: full-screen map, named pins, routes, pins that play their card, and the rival's bus. Open: Venue pictures on the map | No | Choosing a card shows its effect in under 400 ms. A turn still takes three taps |
-| **M3 · Areas and headquarters** | Named areas, the electorate office and travel costs | Yes | At least one Venue in every hand is free to reach. Every hand still has a plan you can afford |
+| **M3 · Areas and headquarters (in beta)** | Named areas, the electorate office and travel costs | Yes | At least one Venue in every hand is free to reach. Every hand still has a plan you can afford |
 | **M4 · Standing and payoff** | Signs, standing, polling bonus and the rival's effect | Yes | Players say why they chose a place, not just a card. Visits spread over at least four areas |
 | **M5 · National** | Home base, state standing, planes and seats in play | Yes | Both leaders and the AI follow the same rules |
 
 ### Where it fits
 
-**M1, W2 and most of M2 (including the rival's bus) are in beta. Next: M3, M4, B2, N1.**
+**M1, W2, most of M2 (including the rival's bus) and M3 are in beta. Next: M4, B2, N1.**
 
 - **M1 came before W2**, so polling places are drawn once, on the new map.
 - **M3 and M4 before B2**, because they change results. Measuring balance first would mean doing it twice.

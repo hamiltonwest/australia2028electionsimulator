@@ -9,7 +9,7 @@ import type {Desk} from './federalAI.ts'
  *  Gains come first, then costs, then the best partner. */
 export type Rule={kind:'gain'|'cost'|'pair',when:string,text:string}
 export const triggers=['If it works','If it backfires','At this stop','At the rival’s stop','Away from the rival','Keeps a hearing','Support 33% or less','Confidence 33% or less','Repeat visit',
- 'After Full mobilisation','Between states','Pressure','Risk','If it fails','Always','Funds','Travel','Repeat','Tomorrow','Discount','Team meeting','Pairs with','Polling place','Early votes','Today’s issue'] as const
+ 'After Full mobilisation','Between states','Pressure','Risk','If it fails','Always','Funds','Travel','Repeat','Tomorrow','Discount','Team meeting','Pairs with','Polling place','Early votes','Today’s issue','Large area','Small area','Far areas'] as const
 type When=typeof triggers[number]
 
 // One scene-setting sentence each. Rules never appear here.
@@ -55,11 +55,11 @@ export function partner(c:Card,row:number):Rule|undefined{
 
 // On a small card the icon names the modifier, so only the number and its condition are printed.
 const brief:Partial<Record<When,string>>={'If it works':'if it works','If it backfires':'on backfire','At the rival’s stop':'at rival','Away from the rival':'no rival','Keeps a hearing':'hearing','Support 33% or less':'if low','Confidence 33% or less':'if low','Repeat visit':'on repeat',
- 'After Full mobilisation':'if tired',Risk:'risk','If it fails':'if it fails',Funds:'funds',Travel:'travel',Repeat:'repeat',Tomorrow:'tomorrow',Discount:'included','Early votes':'swing','Today’s issue':'today'}
+ 'After Full mobilisation':'if tired',Risk:'risk','If it fails':'if it fails',Funds:'funds',Travel:'travel','Large area':'big area','Small area':'small area','Far areas':'far areas',Repeat:'repeat',Tomorrow:'tomorrow',Discount:'included','Early votes':'swing','Today’s issue':'today'}
 const phrases:Record<string,string>={'Clears rival pressure':'Calms rival','Stops it growing':'Holds rival','Counts in full':'Counts in full','Free travel':'Free travel','No crew effects or pairs':'No crew effects'}
 export const shortRule=(r:Rule)=>phrases[r.text]??(r.text.match(/^[+−][\d.]+%?/)?.[0]??'')+' '+(brief[r.when as When]??r.text.replace(/^[+−][\d.]+%? /,''))
-type Context={card:Card,row:number,national:boolean,price?:number,last?:boolean,desk?:Desk,travel?:boolean,previous?:Card[],turn?:number}
-export function cardRules({card:c,row,national,price=c.cost,last=false,desk,travel,previous=[],turn=1}:Context):Rule[]{
+type Context={card:Card,row:number,national:boolean,price?:number,last?:boolean,desk?:Desk,travel?:boolean,previous?:Card[],turn?:number,area?:{name:string,size:string}}
+export function cardRules({card:c,row,national,price=c.cost,last=false,desk,travel,previous=[],turn=1,area}:Context):Rule[]{
  const gains:Rule[]=[],costs:Rule[]=[]
  const gain=(when:When,text:string)=>gains.push({kind:'gain',when,text}),cost=(when:When,text:string)=>costs.push({kind:'cost',when,text})
  const track=national?'Confidence':'Support'
@@ -91,6 +91,7 @@ export function cardRules({card:c,row,national,price=c.cost,last=false,desk,trav
   if(c.tag==='media')gain('Risk',national?'−8 points':'−15 points')
   if(c.id==='mentors'&&previous[2]?.id!=='mentors')gain(national?'If it backfires':'At the rival’s stop','+10 Unity')
   if(c.id==='drivers'&&national)gain('Between states','Free travel')
+  if(c.id==='drivers'&&!national&&area)gain('Far areas','Free travel')
   if(c.id==='blitz'){
    if(national)gain('Away from the rival','+0.5 pitch')
    else gain('Pressure','Stops it growing')
@@ -98,9 +99,11 @@ export function cardRules({card:c,row,national,price=c.cost,last=false,desk,trav
   }
  }
  if(price<c.cost)gain('Discount','−'+(c.cost-price)+' stamina, included')
+ // Area size is printed only while the card has room. It always shows in the report and on the map.
  if(c.relief)gain('Discount','−'+c.relief+' stamina, included')
  if(c.next&&!last)(c.next>0?gain:cost)('Tomorrow',(c.next>0?'+':'−')+Math.abs(c.next)+' stamina')
  const pair=partner(c,row)
+ if(row===0&&area&&area.size!=='medium'&&gains.length+costs.length+Number(!!pair)<4)(area.size==='large'?gain:cost)(area.size==='large'?'Large area':'Small area',area.size==='large'?'+3 reach':'−2 reach')
  return [...gains,...costs,...(pair?[pair]:[])]
 }
 export const tagName=(c:Card)=>atRival(c)&&!daily?'Rival':c.tag==='contest'?'Contest':c.tag[0].toUpperCase()+c.tag.slice(1)

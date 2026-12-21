@@ -240,10 +240,10 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
   const scale=Math.max(book.gained,book.given,1)
   const open=(key:string)=>stateOf(key)!=='pending'
   const width=(n:number,on:boolean)=>({'--w':(on?Math.abs(n)/scale*100:0)+'%'}) as CSSProperties
-  const seg=(p:Part)=><span key={p.key} className="seg" data-tone={p.tone} data-state={stateOf(p.key)} style={width(p.value,open(p.key))} title={p.label+' '+signed(p.value)}>
+  const seg=(p:Part)=><span key={p.key+p.label} className="seg" data-tone={p.tone} data-state={stateOf(p.key)} style={width(p.value,open(p.key))} title={p.label+' '+signed(p.value)}>
    <b>{signed(p.value)}</b>{!p.tone.startsWith('card')&&<small>{p.short}</small>}</span>
   const gap=<span className="gap" data-on={pollStarted||undefined} style={width(book.net,pollStarted)}><b>Net {signed(book.net)}</b></span>
-  const row=(p:Part)=><li key={p.key} data-tone={p.tone} data-state={stateOf(p.key)}><i aria-hidden="true"/><span>{p.label}</span><b>{signed(p.value)}</b></li>
+  const row=(p:Part)=><li key={p.key+p.label} data-tone={p.tone} data-state={stateOf(p.key)}><i aria-hidden="true"/><span>{p.label}</span><b>{signed(p.value)}</b></li>
   const ribbon=verdict.tier==='gold'||verdict.tier==='green'||verdict.tier==='lightgreen'?'up':verdict.tier==='neutral'?'flat':'down'
   return <dialog ref={ref} className={`resolution table tier-${verdict.tier}`+(factor?' scoring':'')} style={{'--pace':factor} as CSSProperties}
   onClick={e=>{if(!(e.target as HTMLElement).closest('button,select,label,summary,details'))skip(true)}}

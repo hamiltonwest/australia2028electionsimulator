@@ -16,13 +16,13 @@ const partyRoom=(r:Row)=>seatParty(r.winner,r,seats)
 /** Softer tints keep black labels, pins and boundaries readable on the beta desk. */
 const soft=(r:Row)=>softTint(partyRoom(r))
 const national=L.latLngBounds([[-44,112],[-10,154]])
-type Props={open?:boolean,onStop?:(j:number)=>void,smooth?:boolean,picked?:string,spread?:string,sites?:string[],origin?:string,selected?:string,prior?:House,targeting?:boolean,projection?:House,final?:boolean,stops?:string[],spots?:ReadonlyMap<string,[number,number]>,rival?:number,voting?:readonly string[],shared?:(name:string)=>string|undefined,seat:string,choose:(seat:string)=>void,focus:number,booth:number,onPin:(i:number)=>void,bus?:{from?:string,next?:string,turn:number}}
+type Props={open?:boolean,onStop?:(j:number)=>void,smooth?:boolean,picked?:string,spread?:string,sites?:string[],origin?:string,selected?:string,prior?:House,targeting?:boolean,projection?:House,final?:boolean,stops?:string[],spots?:ReadonlyMap<string,[number,number]>,rival?:number,voting?:readonly string[],shared?:(name:string)=>string|undefined,seat:string,choose:(seat:string)=>void,focus:number,booth:number,onPin:(i:number)=>void,zones?:{name:string,near:boolean,size:string,label:[number,number],shape:[number,number][][]}[],bus?:{from?:string,next?:string,turn:number}}
 // Leaflet drops any camera move asked for during a zoom. Finish the running zoom first so the latest request wins.
 const settleZoom=(m:L.Map)=>{
  const inner=m as unknown as {_animatingZoom?:boolean,_onZoomTransitionEnd?:()=>void}
  if(inner._animatingZoom)inner._onZoomTransitionEnd?.()
 }
-export default function Atlas({open=false,onStop,smooth=false,picked,spread,sites,origin,selected,prior,targeting,projection,final,seat,choose,focus,booth,onPin,stops,spots,rival=0,voting,shared,bus}:Props){
+export default function Atlas({open=false,onStop,smooth=false,picked,spread,sites,origin,selected,prior,targeting,projection,final,seat,choose,focus,booth,onPin,stops,spots,rival=0,voting,shared,bus,zones}:Props){
  const callback=useRef(choose)
  callback.current=choose
  const stopped=useRef(onStop)
@@ -260,6 +260,20 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
    zoom();m.on('zoomend',zoom)
    return ()=>{m.off('zoomend',zoom);if(map.current!==m)return;layer.remove();markers.remove();base.remove();a.setStyle({...line,fillOpacity:smooth?1:.79})}
  },[seat,status,focus,stopKey,voteKey,targeting,final])
+ // M3 areas: soft dashed borders and names. Far areas say they cost travel.
+ const zoneKey=zones?.map(a=>a.name).join()
+ useEffect(()=>{
+  const m=map.current
+  if(!m||!smooth||!zones?.length||final)return
+  const group=L.layerGroup()
+  for(const a of zones){
+   for(const ring of a.shape)L.polygon(ring,{className:'areaEdge'+(a.near?' near':' far'),interactive:false,weight:2,color:'#1a1814',opacity:.5,dashArray:'2 6',lineCap:'round',fill:!a.near,fillColor:'#3a2a10',fillOpacity:.1}).addTo(group)
+   const tip=a.name+(a.near?' · near your office':' · 1 stamina to reach')+(a.size==='large'?' · large, +3 reach':a.size==='small'?' · small, −2 reach':'')
+   L.marker(a.label,{keyboard:false,interactive:false,zIndexOffset:-300,title:tip,icon:L.divIcon({className:'areaName'+(a.near?'':' far'),iconSize:null as unknown as L.PointExpression,html:'<b>'+a.name+'</b>'+(a.near?'':'<small>+1 stamina</small>')})}).addTo(group)
+  }
+  group.addTo(m)
+  return ()=>{group.remove()}
+ },[status,zoneKey,final,smooth])
  // The rival's bus: it drives in from yesterday's stop as the day starts, and a faint trail points to where it is likely to go next.
  const here=stops&&rival>=0?stops[rival]:undefined
  useEffect(()=>{

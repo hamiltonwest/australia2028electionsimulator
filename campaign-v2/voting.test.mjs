@@ -3,6 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createRequire} from 'node:module'
+import {areaOf} from './areas.ts'
 globalThis.location={search:'?effects=1'}
 const {byCrowd,pollStops,fade,voteScale,voteDay}=await import('./voting.ts')
 const {localSites,places,spotsOf}=await import('./places.ts')
@@ -72,6 +73,8 @@ test('1,000 campaigns keep to the calendar through redraws, pins and borrowed or
    assert.equal(rivals.length,1);assert.equal(rivals[0].name,target);assert(rivals[0].tag!=='rest'||rivals[0].carried)
    seen.slots[stops.indexOf(rivals[0])]++
    for(const c of stops)assert((c.poll?i===20?booths:centres:ordinary).has(c.name),seed+' day '+(i+1)+' '+c.id+' at '+c.name)
+   // M3: a stop is always free to reach from the electorate office, unless the player kept or asked for the others.
+   assert(stops.some(c=>areaOf(seat,c.name)?.near)||stops.every(c=>atRival(c)||c.carried||c.name===asked),seed+' day '+(i+1)+' has no stop near the office: '+stops.map(c=>c.name+(c.poll?'(poll)':'')).join('/'))
    if(asked){assert(stops.some(c=>c.name===asked));seen.organised++}
    asked=undefined
    seen.carriedPoll+=stops.filter(c=>c.carried&&c.poll).length;seen.contest+=stops.filter(c=>c.carried&&c.contested).length

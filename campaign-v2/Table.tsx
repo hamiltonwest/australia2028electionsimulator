@@ -43,6 +43,7 @@ import {seatParty} from './partyColours'
 import {topSlices,type Poll} from './VotePie'
 import {localSites,sharedWith,spotsOf,type Sites} from './places'
 import Atlas from './Atlas'
+import {areaOf,areasOf} from './areas'
 import './table.css'
 
 
@@ -280,10 +281,17 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    {tag:seat,line:person.name.split(' ').at(-1)+' '+(ahead?'ahead':'behind')+' by '+(ahead?local.margin:Math.max(.01,50-alp)).toFixed(2)+' points',text:'An estimate after preferences. You need more than 50% to hold '+seat+'.'},
    {tag:'House',line:'Labor '+(house.ALP??0)+', Coalition '+(house.COA??0)+', others '+others,text:'76 of 150 seats make a majority.'},
    ...diaryNews(i+1)]:[]
+  // M3: a stop's area sets its size bonus, and far areas cost 1 stamina unless Volunteer drivers come along.
+  const crew=current?.[2][selection[2]],driven=crew?.id==='drivers'&&!crew.meeting
+  const placeRules=(c:Card,k:number)=>{
+   if(k===2)return {area:areasOf(seat)?{name:'',size:''}:undefined}
+   const at=k===0?areaOf(seat,c.name):undefined
+   return at?{area:{name:at.name,size:at.size},travel:!at.near&&!driven}:{}
+  }
   const hand:Spot[][]=(current??[]).map((row,k)=>row.map((c,j)=>{
    const hint=suggestions.get(c),on=selection[k]===j
-   return {id:c.id,name:(k===0?(j+1)+' · ':'')+(k===0?c.name.replace(' ('+seat+')',''):c.name),cost:price(c),reach:c.reach,tag:tagName(c),rival:k===0&&atRival(c),site:k===0?shared(c.name)??site(c.id):undefined,
-    rules:[...(k===1&&c.tag===wanted?[today]:[]),...cardRules({card:c,row:k,national:false,price:price(c),last,previous,turn:i+1})],
+   return {id:c.id,name:(k===0?(j+1)+' · ':'')+(k===0?c.name.replace(' ('+seat+')',''):c.name),cost:price(c),reach:c.reach,tag:tagName(c),rival:k===0&&atRival(c),site:k===0?shared(c.name)??(pp&&areaOf(seat,c.name)?site(c.id)+' · '+areaOf(seat,c.name)!.name:site(c.id)):undefined,
+    rules:[...(k===1&&c.tag===wanted?[today]:[]),...cardRules({card:c,row:k,national:false,price:price(c),last,previous,turn:i+1,...(pp?placeRules(c,k):{})})],
     hint:hint&&on===!!all?hint.name+' +'+hint.boost:undefined,
     fresh:!c.carried&&(!save.redraw||replaceable(c)),carried:!!c.carried,blocked:c.swap?'Swapped in':c.carried?'Kept · use today':holdBlock(c,i),
     swap:swaps?.options.find(o=>o.k===k&&o.j===j)?.changes,delta:swaps?.options.find(o=>o.k===k&&o.j===j)?.delta}
@@ -340,7 +348,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    {reports}
    <main className="deskMain">
     <div className="mapColumn">
-     <Atlas smooth open={view===-1} projection={result} final={done} stops={current?.[0].map(c=>c.name)} spots={spots} rival={current?.[0].findIndex(atRival)} bus={leader&&!done?{from:g.targets.at(-1),next:rivalForecast(g,selected?.every(Boolean)?selected as Pick3:null),turn:g.orders.length}:undefined} voting={i+1>=DAYS?sites.booths:i+1>=earlyVoting?sites.centres:undefined} shared={shared} seat={seat} choose={()=>{locate(-1);zoom(f=>f+1)}} focus={focus} booth={booth} onPin={n=>act.current?.(n)} picked={current?.[0][selection[0]]?.name}/>
+     <Atlas smooth open={view===-1} projection={result} final={done} stops={current?.[0].map(c=>c.name)} spots={spots} rival={current?.[0].findIndex(atRival)} zones={pp?areasOf(seat)?.areas:undefined} bus={leader&&!done?{from:g.targets.at(-1),next:rivalForecast(g,selected?.every(Boolean)?selected as Pick3:null),turn:g.orders.length}:undefined} voting={i+1>=DAYS?sites.booths:i+1>=earlyVoting?sites.centres:undefined} shared={shared} seat={seat} choose={()=>{locate(-1);zoom(f=>f+1)}} focus={focus} booth={booth} onPin={n=>act.current?.(n)} picked={current?.[0][selection[0]]?.name}/>
     </div>
     {current?<DeskHand key="hand" act={act} hand={hand} selected={selection} pins={pins} combo={mask} last={last} dealKey={save.review||pending?0:dealNumber} view={view} setView={setView}
      stamina={{total:stamina+Number(save.queued==='extra'),spent:spent+Number(save.queued==='extra'&&!!a),next:a?.next}} undo={undo} play={choose} unplay={unplay} pairs={pairs} pin={(k,j)=>{

@@ -21,10 +21,10 @@ export const places:Record<string,Places>={
   booths:[["Anakie booth",-37.9122,144.2547],["Bannockburn North booth",-38.0407,144.1605],["Bannockburn booth",-38.0474,144.1712],["Bell Park South booth",-38.1142,144.3378],["Bell Park booth",-38.1057,144.3358],["Bell Post Hill booth",-38.1013,144.3259],["Belmont North booth",-38.1707,144.3421],["Belmont booth",-38.1783,144.3278],["Corio Central booth",-38.0724,144.3439],["Corio West booth",-38.0722,144.3513],["Corio booth",-38.0716,144.3668],["Geelong South booth",-38.166,144.3792],["Geelong West Upper booth",-38.1351,144.346],["Geelong West booth",-38.1399,144.3474],["Geelong booth",-38.153,144.3736],["Hamlyn Heights booth",-38.1228,144.3282],["Herne Hill booth",-38.1294,144.3324],["Highton North booth",-38.1691,144.3105],["Highton South booth",-38.1856,144.3241],["Highton West booth",-38.1663,144.3164],["Highton booth",-38.1722,144.317],["Lara CBD booth",-38.0221,144.4098],["Lara Central booth",-38.022,144.3976],["Lara East booth",-38.0185,144.4124],["Lara Lake booth",-38.0258,144.387],["Little River booth",-37.965,144.5005],["Manifold Heights booth",-38.136,144.3331],["Newcomb South booth",-38.1661,144.3921],["Newcomb booth",-38.1652,144.3947],["Newtown South booth",-38.1551,144.3454],["Newtown booth",-38.1457,144.3371],["Norlane booth",-38.0894,144.3427],["North Shore booth",-38.0901,144.3641],["St Albans Park booth",-38.1841,144.3887],["Thomson booth",-38.1759,144.3829]]}
 }
 /** The stops of a beta campaign. Ordinary days use suburbs, early voting uses centres and election day uses booths. */
-export type Sites=readonly string[]&{centres?:readonly string[],booths?:readonly string[],votes?:ReadonlyMap<string,number>}
+export type Sites=readonly string[]&{seat?:string,centres?:readonly string[],booths?:readonly string[],votes?:ReadonlyMap<string,number>}
 export const localSites=(seat:string):Sites=>{
  const {places:p,centres,booths}=places[seat],names=(x:(Spot|Centre)[])=>x.map(s=>s[0])
- return Object.assign(names(p),{centres:names(centres),booths:names(booths),votes:new Map(centres.map(c=>[c[0],c[3]]))})
+ return Object.assign(names(p),{seat,centres:names(centres),booths:names(booths),votes:new Map(centres.map(c=>[c[0],c[3]]))})
 }
 export const sharedWith=(seat:string,name:string)=>places[seat]?.centres.find(c=>c[0]===name)?.[4]
 export const spotsOf=(seat:string)=>new Map(Object.values(places[seat]??{}).flat().map(([n,lat,lon]:Spot|Centre)=>[n,[lat,lon] as [number,number]]))

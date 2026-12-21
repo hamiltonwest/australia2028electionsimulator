@@ -40,10 +40,10 @@ export const places:Record<string,Places>={
 ${Object.entries(out).map(([s,v])=>` ${s}:{${Object.entries(v).map(([k,l])=>k+':'+JSON.stringify(l)).join(',\n  ')}}`).join(',\n')}
 }
 /** The stops of a beta campaign. Ordinary days use suburbs, early voting uses centres and election day uses booths. */
-export type Sites=readonly string[]&{centres?:readonly string[],booths?:readonly string[],votes?:ReadonlyMap<string,number>}
+export type Sites=readonly string[]&{seat?:string,centres?:readonly string[],booths?:readonly string[],votes?:ReadonlyMap<string,number>}
 export const localSites=(seat:string):Sites=>{
  const {places:p,centres,booths}=places[seat],names=(x:(Spot|Centre)[])=>x.map(s=>s[0])
- return Object.assign(names(p),{centres:names(centres),booths:names(booths),votes:new Map(centres.map(c=>[c[0],c[3]]))})
+ return Object.assign(names(p),{seat,centres:names(centres),booths:names(booths),votes:new Map(centres.map(c=>[c[0],c[3]]))})
 }
 export const sharedWith=(seat:string,name:string)=>places[seat]?.centres.find(c=>c[0]===name)?.[4]
 export const spotsOf=(seat:string)=>new Map(Object.values(places[seat]??{}).flat().map(([n,lat,lon]:Spot|Centre)=>[n,[lat,lon] as [number,number]]))

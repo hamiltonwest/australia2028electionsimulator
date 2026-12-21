@@ -632,6 +632,13 @@ Boards are on the [visual directions canvas](https://claude.ai/artifact/D7Y4iJHd
 - It drives in from yesterday's stop after the report closes, 600 ms, eased in and out.
 - Tomorrow's forecast: a dotted purple trail to a dashed cream pill with a small bus and “Tomorrow?”, gently pulsing. It appears only with a full plan.
 
+### Areas on the map (M3)
+
+- Area borders: dotted ink lines (2 px, 50%), quieter than the seat boundary.
+- Area names: Fraunces italic, about half-strength ink with a cream halo, 19 px on desktop and 15 px on phones. They sit behind pins and never take taps.
+- Far areas: a faint warm shade and a small dark chip, “+1 stamina”. Near areas carry nothing extra.
+- Venue cards add the area to the venue type (“Road trip · Strathpine”).
+
 ### Everyday decisions
 
 - Same tiles as the other decisions, each with its own emblem (stamina, reach, paper, pressure, risk, Unity, Support, votes, funds, travel, pitch, clock).
