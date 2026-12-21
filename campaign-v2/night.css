@@ -368,3 +368,39 @@
 :root[data-pace]:not([data-pace="0"]) .cHex>div{animation:nUp .5s calc(.6s + var(--d)*70ms) cubic-bezier(.2,.9,.25,1) both}
 :root[data-pace]:not([data-pace="0"]) .cHex>div.fresh i{animation:nStar .6s calc(1s + var(--d)*70ms) both}
 :root[data-pace]:not([data-pace="0"]) .cRing .val{transition:stroke-dasharray 1s .4s}
+
+/* After the count: same broadcast panel as the count */
+.nAfter{padding:12px;border-radius:12px;background:linear-gradient(180deg,#141d29,#0c121a);border:1px solid #2a3646;gap:0}
+.nAfter>.aSec:first-child{margin-top:0}
+.aTagNote{margin-left:8px;font:700 12px 'Source Sans 3',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8b97a8}
+.nAfter .cCard{margin-top:6px;border-radius:4px;background:#101820;color:#fff;box-shadow:none}
+.nAfter .cRing .trk{stroke:#243041}.nAfter .cRing .val{stroke:#f3d58a}
+.nAfter .cRing b{color:#fff}
+.nAfter .cGrade small{color:#f3d58a;font-weight:800}
+.nAfter .cGrade h3{color:#fff;text-transform:uppercase;letter-spacing:.02em}
+.nAfter .cGrade p{color:#9aa6b5}
+.nAfter .cPct .track{background:linear-gradient(90deg,#7a2a2d,#6b5a2a 50%,#2a5a3a)}
+.nAfter .cPct .me{background:#f3d58a;box-shadow:0 0 0 2px #101820}
+.nAfter .cPct .me::after{color:#f3d58a}
+.nAfter .cPct .ax{color:#8b97a8;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.nAfter .cRows div{border-radius:2px;background:#18222f}
+.nAfter .cRows dt{color:#8b97a8;text-transform:uppercase;letter-spacing:.06em}
+.nAfter .cRows dd{color:#fff}
+.nAfter .cRows .up{color:#8fe0a6}.nAfter .cRows .down{color:#ff9a9d}
+.nAfter .cHex>div{color:#fff;text-transform:uppercase;letter-spacing:.03em}
+.nAfter .cHex i{background:linear-gradient(135deg,#f7df9b,#c99a3a)}
+.nAfter .cHex>div.lock{color:#5d6a7c}.nAfter .cHex>div.lock i{background:#243041;opacity:1;filter:none}
+.aFull{margin-top:14px}
+.aFull summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer;list-style:none}
+.aFull summary::-webkit-details-marker{display:none}
+.aFull summary i{color:#f3d58a;font-style:normal;transition:rotate .2s}.aFull[open] summary i{rotate:180deg}
+.aFullBody{margin-top:6px;padding:10px 12px;border-radius:4px;background:#101820;color:#e6ecf3;font-family:'Source Sans 3',sans-serif}
+.aFullBody h3{margin:8px 0 6px;font:800 12px 'Source Sans 3',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#f3d58a}
+.aFullBody .shares span,.aFullBody .shares b,.aFullBody dt,.aFullBody dd{color:#e6ecf3}
+.aFullBody .shares i{background:#18222f}
+.aFullBody .flow{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin:0}
+.aFullBody .flow dd{margin:0;font-weight:800;font-variant-numeric:tabular-nums}
+.aFullBody .fine{color:#8b97a8;font-size:12px}
+.nAfter .nActs{position:static;margin-top:14px;padding:0;background:none;border:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cdesk .nAfter .nActs button{min-height:48px;margin:0;border-radius:4px;background:#f3d58a;color:#101820;font:800 14px 'Source Sans 3',sans-serif;letter-spacing:.08em;text-transform:uppercase;border:0}
+.cdesk .nAfter .nActs .second{background:#18222f;color:#fff;border:0}
