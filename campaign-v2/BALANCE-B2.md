@@ -182,8 +182,8 @@ The baseline is set so that a random, clueless campaign in the safest seat in th
 The figures are for "On a knife edge". Under Coalition surge, careful play in Dickson wins 19 times out of 100 and good play 67.
 
 - Every seat can now be lost through bad play. Random play loses Sydney more than half the time, and Dickson every time.
-- Average play holds the safe seats, though they drift down 1–3 points as the rival chips away at them.
-- Good play adds 1–5 points.
+- Average play holds the safe seats. They stay about level, or drift down up to 3 points as the rival chips away.
+- Good play adds 1–4 points.
 - Dickson is a true coin flip for average play and about a 90% win for good play.
 
 ### Momentum
