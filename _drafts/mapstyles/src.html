@@ -1,0 +1,81 @@
+<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campaign ’28 · Election night map styles</title>
+<style>
+@font-face{font-family:F;src:url(data:font/woff2;base64,@@FRAUNCES@@) format('woff2');font-weight:100 900}
+@font-face{font-family:S;src:url(data:font/woff2;base64,@@SOURCE@@) format('woff2');font-weight:200 900}
+*{box-sizing:border-box}body{margin:0;background:#0d0b08;color:#d0c4ab;font-family:S,system-ui,sans-serif}
+.pick{position:sticky;top:0;z-index:9;background:#15120d;padding:10px 12px;box-shadow:0 2px 0 #c99a3a}
+.pick h1{margin:0 4px 8px;font:600 13px S;letter-spacing:.14em;text-transform:uppercase;color:#a89a7d}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:640px}
+.tabs button{min-height:46px;border-radius:12px;background:#2a241b;color:#d0c4ab;font:700 13px/1.1 S;border:1px solid #3a3226;cursor:pointer}
+.tabs button small{display:block;font-size:12px;font-weight:600;color:#a89a7d}
+.tabs button[aria-pressed=true]{background:linear-gradient(#f3d58a,#c99a3a);color:#1a1814}.tabs button[aria-pressed=true] small{color:#4a3a1a}
+.blurb{max-width:760px;margin:12px 16px;font-size:14px;line-height:1.45}.blurb b{color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:16px;padding:0 16px 30px}
+.pane{width:min(360px,calc(100vw - 32px))}
+.pane p{margin:0 0 6px;font:700 12px S;letter-spacing:.12em;text-transform:uppercase;color:#a89a7d}
+.frame{position:relative;height:420px;border-radius:14px;overflow:hidden;border:1px solid #5a4c34}
+.frame svg{position:absolute;inset:0;width:100%;height:100%}
+.lab{font-family:S;font-weight:700;text-anchor:middle;paint-order:stroke}
+</style></head><body>
+<div class="pick"><h1>Election night map · five looks</h1><div class="tabs">
+<button data-s="now" aria-pressed="true">Now<small>Printed map</small></button><button data-s="atlas" aria-pressed="false">A<small>Old Atlas</small></button><button data-s="night" aria-pressed="false">B<small>Night City</small></button><button data-s="tv" aria-pressed="false">C<small>TV Graphic</small></button><button data-s="blue" aria-pressed="false">D<small>Blueprint</small></button></div></div>
+<p class="blurb" id="blurb"></p>
+<div class="row"><div class="pane"><p>Seat, zoomed to a booth</p><div class="frame" id="f1"></div></div><div class="pane"><p>The whole seat</p><div class="frame" id="f2"></div></div><div class="pane"><p>The nation, seats declared</p><div class="frame" id="f3"></div></div></div>
+<script>
+const D=@@DATA@@;const L=D.local;
+const BLURB={now:'<b>Now.</b> The printed campaign map from the board: parchment land, green bush, blue water, white roads and a black seat border. For comparison.',
+atlas:'<b>A · Old Atlas.</b> An antique survey map: aged paper with a vignette, hatched bush, ink-wash water with coastline ripples, sepia roads, a red dashed seat border and serif place names. Pins become wax seals.',
+night:'<b>B · Night City.</b> The seat after dark: deep navy land, roads glowing amber like street lights, a gold seat border with a soft glow. Booths light up as glowing beacons. The nation is a dark globe with seats lighting up in party colours.',
+tv:'<b>C · TV Graphic.</b> Election-coverage style: flat, bold and high contrast. Pale grey land, white roads, one strong water blue, a thick seat border with a shadow, and big chunky labels. Seats extrude like 3D tiles with a slight tilt.',
+blue:'<b>D · Blueprint.</b> A campaign war-room plan: blueprint blue with a fine grid, white line-work for roads and water edges, a bright seat outline and stencilled labels. Results stamp onto it in solid colour.'};
+const Y=lat=>-Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))*180/Math.PI;
+const ns='http://www.w3.org/2000/svg';
+function make(style,view){
+ const geo=D.booths.filter(b=>b.x);const xs=geo.map(b=>b.x),ys=geo.map(b=>b.y);const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2,w=(Math.max(...xs)-Math.min(...xs))*1.3;
+ const b0=geo.find(b=>b.n.startsWith('Geelong West'))||geo[10];
+ const vb=view==='zoom'?[b0.x-w/10,b0.y-w/10*1.17,w/5,w/5*1.17]:view==='seat'?[cx-w/2,cy-w*1.17/2,w,w*1.17]:[112,8,44,44*1.17];
+ const T=`translate(${L.tx} ${L.ty}) scale(${L.sx} ${L.sy})`,P=L.paths;
+ const S={
+  now:{bg:'#cfdde0',land:'#ece4cf',grass:'#dfe6c3',wood:'#cfdcb4',town:'#e4d3c0',water:'#b9d3dc',river:'#9ec3cf',rail:'#9b8f7c',main:'#fffdf6',hw:'#efc070',seat:'#1a1814',seatW:2.6,lab:'#4a4132',halo:'#f3ecd9',natLand:'#ece3cc',natLine:'#8f7c58'},
+  atlas:{bg:'#c9b98f',land:'#efe1bf',grass:'#e6d8b0',wood:'url(#hatch)',town:'#e2c9a3',water:'#b7c2b0',river:'#8a9e93',rail:'#7a5f3c',main:'#a5835a',hw:'#8a5a2c',seat:'#a3302b',seatW:2.4,dash:'6 3',lab:'#4a3216',halo:'#efe1bf',natLand:'#efe1bf',natLine:'#a5835a',filter:'url(#age)',font:'F'},
+  night:{bg:'#060a14',land:'#0e1526',grass:'#101a2c',wood:'#0f1a28',town:'#16203a',water:'#03060d',river:'#1d3a66',rail:'#2a3550',main:'#e3a44a',hw:'#ffcf6e',seat:'#f3d58a',seatW:2,glow:1,lab:'#7f8db0',halo:'#0e1526',natLand:'#101828',natLine:'#2c3a5c'},
+  tv:{bg:'#7fb3d5',land:'#eef1f3',grass:'#e6ece6',wood:'#dfe7df',town:'#e1e4ea',water:'#5d9bd1',river:'#5d9bd1',rail:'#c4c9d2',main:'#ffffff',hw:'#ffffff',seat:'#101820',seatW:4,shadow:1,lab:'#101820',halo:'#ffffff',natLand:'#eef1f3',natLine:'#ffffff',font:'S',tilt:1},
+  blue:{bg:'#0f3d6e',land:'url(#grid)',grass:'none',wood:'none',town:'#14497f',water:'#0b2f57',river:'#cfe3ff',rail:'#8fb3dd',main:'#e6f1ff',hw:'#ffffff',seat:'#7fe0ff',seatW:2.6,lab:'#e6f1ff',halo:'#0f3d6e',natLand:'#134a82',natLine:'#7fb3e6',lines:1}
+ }[style];
+ let h=`<svg viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMid slice"><defs>
+  <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="8" height="8" fill="#dcd0a6"/><line x1="0" y1="0" x2="0" y2="8" stroke="#8f9a64" stroke-width="2" opacity=".6"/></pattern>
+  <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#11457a"/><path d="M40 0H0V40" fill="none" stroke="#2f6aa8" stroke-width="1"/></pattern>
+  <filter id="glow" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="6" dy="10" stdDeviation="6" flood-opacity=".35"/></filter>
+  <radialGradient id="vig" cx="50%" cy="50%" r="70%"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#3a2410" stop-opacity=".45"/></radialGradient>
+  <radialGradient id="beamA"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#ff5a5f"/><stop offset="1" stop-color="#e13940" stop-opacity="0"/></radialGradient><radialGradient id="beamC"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#4f86e8"/><stop offset="1" stop-color="#1c4f9c" stop-opacity="0"/></radialGradient>
+ </defs><rect x="0" y="-80" width="200" height="200" fill="${S.bg}"/>`;
+ if(view!=='nation'){
+  h+=`<g transform="${T}"><rect x="-4000" y="-4000" width="12000" height="12000" fill="${S.land}"/>`;
+  for(const [k,f] of [['grass',S.grass],['wood',S.wood],['town',S.town],['water',S.water]])if(f!=='none')h+=`<path d="${P[k]}" fill="${f}"${style==='blue'&&k==='water'?' stroke="#cfe3ff" stroke-width="1.2" vector-effect="non-scaling-stroke"':''}${style==='atlas'&&k==='water'?' stroke="#7d8d80" stroke-width="1" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"':''}/>`;
+  const line=(k,c,wd,ex='')=>`<path d="${P[k]}" fill="none" stroke="${c}" stroke-width="${wd}" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+  h+=line('river',S.river,1.4)+line('rail',S.rail,1.2,'stroke-dasharray="5 4"')+line('main',S.main,style==='tv'?2.4:1.6,S.glow?'filter="url(#glow)"':'')+line('highway',S.hw,style==='tv'?4:2.6,S.glow?'filter="url(#glow)"':'');
+  h+=`<path d="${P.seat}" fill="none" stroke="${S.seat}" stroke-width="${S.seatW}" vector-effect="non-scaling-stroke" stroke-linejoin="round" ${S.dash?`stroke-dasharray="${S.dash}"`:''} ${S.glow?'filter="url(#glow)"':''} ${S.shadow?'filter="url(#shadow)"':''}/></g>`;
+  const u=vb[2]/26;
+  D.places.forEach(p=>{h+=`<text x="${p.x}" y="${p.y}" class="lab" font-family="${S.font||'S'}" font-size="${(p.r<=6?1.1:.8)*u}" fill="${S.lab}" stroke="${S.halo}" stroke-width="${u*.25}" ${style==='blue'?'letter-spacing="'+u*.12+'"':''}>${style==='blue'||style==='tv'?p.n.toUpperCase():p.n}</text>`});
+  D.booths.forEach((b,i)=>{if(!b.x||i>30)return;const c=b.v>=50?'#e13940':'#1c4f9c',r=u*(view==='zoom'?.9:.55);
+   if(style==='night')h+=`<circle cx="${b.x}" cy="${b.y}" r="${r*2.6}" fill="url(#beam${b.v>=50?'A':'C'})"/>`;
+   else if(style==='atlas')h+=`<circle cx="${b.x}" cy="${b.y}" r="${r}" fill="${c}" stroke="#5a1a12" stroke-width="${r*.15}"/><circle cx="${b.x}" cy="${b.y}" r="${r*.55}" fill="none" stroke="#fff6" stroke-width="${r*.12}"/>`;
+   else if(style==='blue')h+=`<rect x="${b.x-r}" y="${b.y-r}" width="${r*2}" height="${r*2}" fill="${c}" stroke="#fff" stroke-width="${r*.18}" transform="rotate(45 ${b.x} ${b.y})"/>`;
+   else h+=`<path d="M${b.x},${b.y}l${-r*.8},${-r*1.6}a${r},${r} 0 1 1 ${r*1.6},0z" fill="${c}" stroke="#fff" stroke-width="${r*.18}" ${style==='tv'?'filter="url(#shadow)"':''}/>`});
+ }else{
+  const col={ALP:'#e13940',LIB:'#1c4f9c',NAT:'#1f6e4c',LNP:'#2e8fd9',GRN:'#10c25b',IND:'#8c9196',ON:'#f36c21',KAP:'#8b2635',CSA:'#0fa3b1',CA:'#ffa24c'};
+  h+=`<g ${style==='tv'?'filter="url(#shadow)"':''}>`;
+  D.seats.forEach((s,i)=>{const c=col[s.p]||'#888';
+   const f=style==='night'?c:style==='atlas'?`color-mix(in srgb,${c} 65%,#efe1bf)`:style==='blue'?c:c;
+   h+=`<path d="${s.d}" fill="${f}" stroke="${S.natLine}" stroke-width="${style==='tv'?1.4:.7}" vector-effect="non-scaling-stroke" ${style==='night'?'opacity=".9"':''}/>`});
+  h+='</g>';
+ }
+ if(style==='atlas')h+=`<rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="url(#vig)"/>`;
+ return h+'</svg>';
+}
+function show(s){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));document.getElementById('blurb').innerHTML=BLURB[s];
+ document.getElementById('f1').innerHTML=make(s,'zoom');document.getElementById('f2').innerHTML=make(s,'seat');document.getElementById('f3').innerHTML=make(s,'nation')}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.s));show('now');
+</script></body></html>
