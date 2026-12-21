@@ -337,7 +337,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
     return {tag:'Count',line:'Labor '+(local.primary.ALP??0).toFixed(1)+'% primary → '+alp.toFixed(1)+'% after preferences',
      text:'Final two: '+pairOf.map(p=>p==='ALP'?'Labor':p==='COA'?room:result.names[p]??p).join(' v ')+'. '+(best.length?'Preferences from '+best.map(x=>x.name+' (+'+x.gain.toFixed(1)+')').join(' and ')+' do the most for Labor.':'Labor leads on first preferences alone.')+(first<alp-.05?'':'')}
    })()]:[]),
-   ...(worth&&history.at(-1)?.groups?.length?[{tag:'Voters',hot:true,line:history.at(-1)!.groups!.map(x=>groups[groupIndex[x.id]].name+' '+(x.change>0?'▲':'▼')+Math.abs(x.change)).join(' · '),
+   ...(worth&&history.at(-1)?.groups?.length?[{tag:'Voters',hot:true,line:history.at(-1)!.groups!.map(x=>(x.why==='rival'?'Coalition courting ':'')+groups[groupIndex[x.id]].name+' '+(x.change>0?'▲':'▼')+Math.abs(x.change)).join(' · '),
      text:'Voter groups that warmed or cooled after yesterday. Each step changes their first preferences and how their minor-party voters preference you.'}]:[]),
    ...(save.htv&&i>=DEAL_DAY?[{tag:'Preferences',hot:i===DEAL_DAY,line:deals[save.htv.deal].name+(rivalDeal?' · '+rivalNews[rivalDeal].line:''),
      text:(save.htv.deal==='open'?'Your card runs an open ticket. ':'Your '+deals[save.htv.deal].name.toLowerCase()+' is printed and at every booth. ')+(rivalDeal?rivalNews[rivalDeal].text:'The Coalition struck no new deal.')}]:[]),

@@ -328,3 +328,21 @@ The same careful script, without stakes and averaged over 40 seeds, per day:
 1. Count the large-area bonus only once per day for near areas. This applies to every seat but bites hardest in Corio.
 2. Weight the rival bus away from the player's office area.
 3. Mark Belmont medium. Its 2025 vote count is close to the large threshold, but this is a hand edit to the generated data.
+
+## Retune after H2–H4 (22 Dec 2026)
+
+[Per-run results](balance-h2-stakes.csv) · 100 seeds per seat, script and scenario, with deals (H3), booth coverage (H4) and voter groups (H2).
+
+Each script now strikes a deal on day 8. The average script prints an open ticket, the random one picks any deal it can afford, and the spending one picks the deal worth most at that moment.
+
+**First pass:** groups only added gains. Cards court a group on good days, and nothing took standing away, so average play got easier: Corio 88, Dickson 78. The fix is that the rival's bus, whenever it goes unopposed, courts the group worth most to you (−1, at most every other day). No B2 setting (scale, floor, slip, news) needed changing.
+
+| Seat | Bad play | Average play | Good play | Target (bad / average / good) |
+| --- | --- | --- | --- | --- |
+| Dickson | 14 | 54 | 78 | under 15 / 45–55 / 70–85 ✓ |
+| Corio | 26 | 80 | 87 | under 30 / 70–78 / 85–92: average 2 high |
+| Rankin | 28 | 76 | 86 | under 30 / 70–78 / 85–92 ✓ |
+| Grayndler | 39 | 91 | 98 | under 50 / 85–93 / 95+ ✓ |
+| Sydney | 35 | 85 | 93 | under 50 / 85–93 / 95+: good 2 low |
+
+Wins out of 100, knife edge. Corio is still the easiest marginal-to-safe seat, for the reasons found earlier (two large near areas, and the rival is met often).

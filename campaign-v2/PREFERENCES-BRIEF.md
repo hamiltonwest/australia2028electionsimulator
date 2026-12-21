@@ -2,7 +2,7 @@
 
 [Roadmap](ROADMAP.md) · [Design brief](DESIGN-BRIEF.md) · [B2 balance](BALANCE-B2.md)
 
-Status: H1, H3 and H4 built in the beta (21–22 Dec 2026). H2 is in progress and H5 waits for M5.
+Status: H1–H4 built in the beta (21–22 Dec 2026). H5 waits for M5.
 
 ## Why
 
@@ -48,7 +48,24 @@ Labor's primary in Corio ends barely above Dickson's. H2 and H3, which let prefe
 
 Check: the numbers match `house()` exactly, and the standard game is unchanged.
 
-### H2 · Voter groups: who you win, and who preferences you (large, the core)
+### H2 · Voter groups (built 22 Dec, first version)
+
+**As built** (`groups.ts`):
+- **Six groups:** young renters, mortgage-belt families, retirees, tradies and small business, multicultural communities, and rural and peri-urban. Each is tied to one of the sandbox's demographic divides: `rent`, `fam`, `age`, `tradie`, `multi` and `rural`.
+- **Presence** in a seat comes from the seat's factor score (`seat.fz`), from 0.2 to 2 times average.
+- **One step of standing** (from −3 to +3) is two things. First, 0.35 × presence primary points to Labor, taken from the parties the divide's fitted loads say the group leans to. Second, 6% × presence of the group's minor-party voters tipped to Labor, passed to the engine as how-to-vote mixes.
+- **Worth per seat.** The engine counts each group's step once per seat ("+0.62 a step" for renters in Sydney, +0.76 for families in Dickson, about 0 in seats Labor cannot reach). Each step then goes through the B2 stakes (walls, slip) like any gain, as Labor primary points. The panel shows the parties it moved in its explanation only.
+- **What moves standing:**
+  - Every press answer has group effects, printed in the newspaper under its figures. For a gamble, both ways are shown.
+  - Diary and Crew cards carry a group (for example Community forum for retirees and Union organisers for tradies): +1 on a good day, once per group every three days. The plan outcome names it.
+  - Decisions: Phone bank and Postal vote drive court retirees; Doorknock blitz and Barbecue court families.
+  - Preference deals (Greens swap: renters +1, retirees −1; independent swap: rural +1; One Nation exchange: tradies +1, rural +1, multicultural −2, renters −2).
+  - The rival's bus, whenever it goes unopposed, courts the group worth most to you (−1, at most every other day).
+- **On screen:** a "Voter groups" section in the score panel (six pips per group, presence and worth a step), and a "Voters" news line for yesterday's changes, including "Coalition courting …".
+
+Not yet: area-level group mixes (each area's top groups), a group-targeting decision ("Courting the minor vote") and group-aware rival stops.
+
+**Original plan:**
 
 Each seat's voters are split into **voter groups**. Every group has two numbers the player can move:
 

@@ -57,6 +57,8 @@ export const cardGroups:Record<string,GroupId>={
  drivers:'rural'
 }
 export const CARD_COOLDOWN=3
+/** The rival's bus courts a group whenever it goes unopposed, at most every other day. */
+export const RIVAL_COOLDOWN=2
 /** Everyday decisions that court a group. */
 export const decisionGroups:Record<string,Shift>={phonebank:{retirees:1},postal:{retirees:1},doorknock:{families:1},barbecue:{families:1}}
 /** Between-turn events: [promise, gamble won, gamble lost, stay quiet]. */

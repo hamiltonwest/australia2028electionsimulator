@@ -32,7 +32,7 @@
 - safe leads that slip toward a floor;
 - daily news swings and good-streak momentum.
 
-Average play now wins Dickson about half the time, Corio and Rankin about 75 and Grayndler and Sydney about 92, and bad play can lose any seat. Next: the Corio fix, national stakes, even openings and decision prices, then N1. [Primary vote, voter groups and how-to-vote cards](PREFERENCES-BRIEF.md): H1 (primary and preference count), H3 (day-8 how-to-vote card and preference deals) and H4 (booth coverage) are built. H2 (voter groups) is next, then retuning. H5 waits for M5.
+Average play now wins Dickson about half the time, Corio and Rankin about 75 and Grayndler and Sydney about 92, and bad play can lose any seat. Next: the Corio fix, national stakes, even openings and decision prices, then N1. [Primary vote, voter groups and how-to-vote cards](PREFERENCES-BRIEF.md): H1–H4 are built: primary and preference count, voter groups, the day-8 how-to-vote card with preference deals, and booth coverage. The [retune](BALANCE-B2.md) holds every target, with Corio 2 wins high for average play. Next: the Corio fix, area-level groups, and designs for independent, Nationals and minor-party cards. H5 waits for M5.
 
 **New cards · N1–N4 (planned)** — Grow to [150 cards, 50 in each type](CARD-CATALOGUE.md), with no two sharing an effect. N1 starts straight after B2.
 

@@ -14,6 +14,9 @@ const {roll,briefing}=await import('./trail.ts')
 const {localSites}=await import('./places.ts')
 const {homes}=await import('./progress.ts')
 const {DAYS}=await import('./days.ts')
+const {DEAL_DAY,deals,followFrom,honour,overrides,rivalReply}=await import('./preferences.ts')
+const {groups,stepOf,leanCards}=await import('./groups.ts')
+const {areasOf}=await import('./areas.ts')
 const require=createRequire(import.meta.url)
 global.window={}
 require('../assets/js/sim-data.js')
@@ -24,7 +27,12 @@ const seeds=Number(process.argv[2]||100)
 // STAKES=1 plays with the B2 draft 4 stakes, which depend on the scenario.
 const stakes=process.env.STAKES==='1'
 const alp=l=>l.winner==='ALP'?50+l.margin:50-l.margin
-const leanOf=(seat,seed,scenario)=>{const sw=nationalTrail(seed,DAYS,data,engine.count,scenario).swing,lo=-30,shares=Array.from({length:61},(_,i)=>alp(house(data,engine.count,seat,lo+i,sw,scenario).local));return {c:shares[-lo],lo,shares}}
+const defaults=engine.htvDefault(data)
+const table=(seat,sw,scenario,cards)=>{const lo=-30,shares=Array.from({length:61},(_,i)=>alp(house(data,engine.count,seat,lo+i,sw,scenario,cards).local));return {c:shares[-lo],lo,shares}}
+// The seat's share table, what one step with each voter group is worth (H2), and the swing, as the table computes them.
+const leanOf=(seat,seed,scenario)=>{const sw=nationalTrail(seed,DAYS,data,engine.count,scenario).swing,t=table(seat,sw,scenario),s=data.seats.find(x=>x.n===seat)
+ const worth=groups.map(x=>{const st=stepOf(x,s.fz,window.SIM.DATA.dfac);return Math.round((alp(house(data,engine.count,seat,0,sw,scenario,leanCards(st.lean,defaults),st.mix).local)-t.c)*100)/100})
+ return {...t,worth,sw,scenario}}
 const file=process.argv[3]?openSync(process.argv[3],'w'):undefined
 const dump=process.env.DUMP?openSync(process.env.DUMP,'w'):undefined
 const revision=execFileSync('git',['rev-parse','--short','HEAD'],{encoding:'utf8'}).trim()
@@ -35,11 +43,24 @@ if(file!==undefined)writeSync(file,'revision,seat,policy,seed,shift,'+Object.key
 const expected=a=>a.swing(true)*a.odds/100+a.swing(false)*(1-a.odds/100)
 function campaign(seat,seed,policy,lean){
  const sites=localSites(seat)
+ let later
+ const run=s=>lean?play(s,sites,lean,later,lean.worth):play(s,sites)
  let save={...begin(seed,leader,homes[seat]),experiment:true}
  let low=0,backfires=0
  const taken={}
  for(let i=0;i<DAYS;i++){
-  const state=play(save,sites,lean)
+  let state=run(save)
+  if(state.htvDue){
+   // H3: the average script prints an open ticket, the random one any deal it can afford, the spending one the deal worth most now.
+   const follow=followFrom(state.g.standing,areasOf(seat)?.areas.length??0),ok=Object.keys(deals).filter(k=>(deals[k].cost??0)<=state.pp.balance)
+   const worthOf=k=>alp(house(data,engine.count,seat,state.g.shift/100+(deals[k].primary??0),lean.sw,lean.scenario,overrides({deal:k,o:honour(k,defaults[0]),follow},defaults,null)).local)
+   const deal=policy==='random'?ok[Math.floor(roll(seed,'b2-deal',0)*ok.length)]:policy==='spender'?ok.reduce((a,b)=>worthOf(b)>worthOf(a)+.05?b:a,'open'):'open'
+   save={...save,htv:{deal,o:honour(deal,defaults[0]),follow}}
+   taken['deal:'+deal]=(taken['deal:'+deal]??0)+1
+   later=table(seat,lean.sw,lean.scenario,overrides(save.htv,defaults,null))
+   later=table(seat,lean.sw,lean.scenario,overrides(save.htv,defaults,rivalReply(seed,deal)))
+   state=run(save)
+  }
   const {g,stamina,current:dealt,previous,promise,pp}=state
   low+=Number(g.tracks.unity<=30||g.tracks.support<=30)
   if(g.tracks.unity<=33&&i<DAYS-1)save={...save,queued:'meeting'}
@@ -69,21 +90,21 @@ function campaign(seat,seed,policy,lean){
    }
   }
   let next=commit({...save,queued:best.decision},best.p)
-  try{play(next,sites,lean)}catch{next=commit({...save,queued:save.queued},best.p);best.decision=save.queued}
+  try{run(next)}catch{next=commit({...save,queued:save.queued},best.p);best.decision=save.queued}
   if(best.decision&&best.decision!=='meeting')taken[best.decision]=(taken[best.decision]??0)+1
   save=next
-  const after=play(save,sites,lean)
+  const after=run(save)
   if(after.history.at(-1)&&!after.history.at(-1).success)backfires++
   if(after.pending)save=reply(save,sites,1,lean)
  }
- const {g,pp,history}=play(save,sites,lean)
+ const {g,pp,history}=run(save)
  if(process.env.DUMP)writeSync(dump,JSON.stringify({seat,seed,policy,days:history.map(h=>[+(h.delta).toFixed(3),h.success?1:0])})+'\n')
  const earned=pp.entries.filter(e=>e.change>0).reduce((s,e)=>s+e.change,0)
  const spent=-pp.entries.filter(e=>e.change<0).reduce((s,e)=>s+e.change,0)
  const fin=g.standingLog.at(-1)?.after??[],standing=fin.reduce((s,x)=>s+(x??0),0)
- return {shift:g.shift,earned,spent,left:pp.balance,taken,standing,areas:new Set(g.standingLog.map(x=>x.area).filter(Boolean)).size,low,backfires}
+ return {cards:save.htv?overrides(save.htv,defaults,rivalReply(seed,save.htv.deal)):undefined,groups:g.groups,shift:g.shift,earned,spent,left:pp.balance,taken,standing,areas:new Set(g.standingLog.map(x=>x.area).filter(Boolean)).size,low,backfires}
 }
-const share=(seat,seed,shift,scenario)=>house(data,engine.count,seat,shift/100,nationalTrail(seed,DAYS,data,engine.count,scenario).swing,scenario).local
+const share=(seat,seed,shift,scenario,cards)=>house(data,engine.count,seat,shift/100,nationalTrail(seed,DAYS,data,engine.count,scenario).swing,scenario,cards).local
 const summary=[]
 for(const seat of seats)for(const policy of ['none','random','adaptive','spender']){
  const row={seat,policy,n:0,shift:0,share:{},wins:{},pp:[0,0,0],taken:{},low:0,backfires:0,within:{}}
@@ -96,7 +117,7 @@ for(const seat of seats)for(const policy of ['none','random','adaptive','spender
   row.pp[0]+=r.earned;row.pp[1]+=r.spent;row.pp[2]+=r.left
   for(const [k,v] of Object.entries(r.taken))row.taken[k]=(row.taken[k]??0)+v
   const shares=Object.keys(scenarios).map(s=>{
-   const l=share(seat,seed,per?per[s].shift:r.shift,s),alp=l.winner==='ALP'?50+l.margin:50-l.margin
+   const l=share(seat,seed,per?per[s].shift:r.shift,s,per?per[s].cards:undefined),alp=l.winner==='ALP'?50+l.margin:50-l.margin
    row.share[s]+=alp;row.wins[s]+=Number(l.winner==='ALP')
    ;[1,3,5].forEach((m,k)=>row.within[s][k]+=Number(Math.abs(alp-50)<=m))
    return alp.toFixed(3)+','+(l.primary.ALP??0).toFixed(3)

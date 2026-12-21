@@ -4,7 +4,7 @@ import type {Sites} from './places.ts'
 import {localHand,localChoices,type Action,type PlanFlags} from './localDecisions.ts'
 import {commitDecision,treasury,openTurn,spendRedraw,spendDeal} from './politicalPower.ts'
 import {DEAL_DAY,deals,followFrom,honours,type Htv} from './preferences.ts'
-import {CARD_COOLDOWN,cardGroups,clampStanding,dealGroups,decisionGroups,eventGroups,groupIndex,type GroupId,type Shift} from './groups.ts'
+import {CARD_COOLDOWN,RIVAL_COOLDOWN,groups,cardGroups,clampStanding,dealGroups,decisionGroups,eventGroups,groupIndex,type GroupId,type Shift} from './groups.ts'
 import {hearing,previewEffects,type EffectReport} from './campaignEffects.ts'
 import {attributes,depleted,handSlots} from './attributes.ts'
 import {adaptedTraits,style} from './vault.ts'
@@ -73,7 +73,7 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
  const dates=calendar(save)
  if((save.revision!==undefined&&save.revision!==1)||save.version!==3||!Number.isInteger(seed)||seed<0||seed>4294967295||!Array.isArray(orders)||orders.length>dates.length||typeof save.redraw!=='boolean')throw Error('Invalid save')
  const pp=save.experiment?treasury('candidate',seed):undefined
- const g={...initial(seed),tracks:attributes('local'),experiment:save.experiment,postal:false,standing:[] as number[],built:[] as boolean[],lastArea:-1,standingLog:[] as Standing[],sites:save.leader?sites:undefined,rivalPressure:0,diaryTags:[] as string[],groups:[0,0,0,0,0,0],groupLast:[-9,-9,-9,-9,-9,-9],groupLog:[] as {day:number,id:GroupId,change:number,why:string}[],nominee:save.nominee,leader:save.leader,revision:save.revision},journal:string[]=[]
+ const g={...initial(seed),tracks:attributes('local'),experiment:save.experiment,postal:false,standing:[] as number[],built:[] as boolean[],lastArea:-1,standingLog:[] as Standing[],sites:save.leader?sites:undefined,rivalPressure:0,diaryTags:[] as string[],groups:[0,0,0,0,0,0],groupLast:[-9,-9,-9,-9,-9,-9],rivalCourted:-9,groupLog:[] as {day:number,id:GroupId,change:number,why:string}[],nominee:save.nominee,leader:save.leader,revision:save.revision},journal:string[]=[]
  if(pp)g.power=pp.balance
  let due=0
  const st:Stake|undefined=lean&&pp&&save.leader?stakeBegin(lean):undefined
@@ -180,6 +180,11 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
    // Decisions that court a group, then a tagged Diary or Crew card on a good day (once per group every three days).
    if(order.decision&&decisionGroups[order.decision])shiftGroups(decisionGroups[order.decision],'decision',i+1)
    if(success)for(const card of [d,c]){const id=cardGroups[card.id];if(id&&i-g.groupLast[groupIndex[id]]>=CARD_COOLDOWN){g.groupLast[groupIndex[id]]=i;shiftGroups({[id]:1},'card',i+1)}}
+   // An unopposed rival courts the group worth most to you here, at most every other day.
+   if(!a.covered&&i-g.rivalCourted>=RIVAL_COOLDOWN){
+    let best=-1;for(let k=0;k<worth.length;k++)if(g.groups[k]>-3&&(best<0||worth[k]>worth[best]))best=k
+    if(best>=0){g.rivalCourted=i;shiftGroups({[groups[best].id]:-1},'rival',i+1)}
+   }
   }
   g.log.push([dates[i],v.name,d.name,c.name,a.pair.name,a.local.note,a.trait.note,a.reaction,a.covered?'Rival contested':'Rival unopposed',
    a.odds<100?(success?'Risk paid off':'Backfire'):'',pts(delta)+' pts',a.cost+'/'+stamina+' stamina'].filter(Boolean).join(' · '))
