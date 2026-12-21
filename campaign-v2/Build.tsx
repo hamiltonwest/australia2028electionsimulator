@@ -178,6 +178,7 @@ type Item={id:string,name:string,art:{src:string,pos:string},open:boolean,vault?
 function Picker({label,items,value,pick,attr}:{label:string,items:Item[],value?:string,pick:(id:string)=>void,attr?:string}){
  const [all,show]=useState(false),box=useRef<HTMLDivElement>(null)
  const order=[...items].sort((a,b)=>Number(b.id===value)-Number(a.id===value)||Number(b.open)-Number(a.open))
+ const available=items.filter(i=>i.open).length
  const row=order.slice(0,5),more=items.length-row.length
  useEffect(()=>{
   if(!all)return
@@ -191,7 +192,13 @@ function Picker({label,items,value,pick,attr}:{label:string,items:Item[],value?:
   <small>{label}</small>{row.map(i=>face(i))}
   {more>0&&<button className="bd-more" aria-label={label+' · show '+more+' more'} aria-expanded={all} onClick={()=>show(!all)}>+{more}</button>}
   {all&&<div className="bd-grid" role="dialog" aria-label={'All '+label.toLowerCase()+'s'}>
-   <header><b>{label}</b><span>{items.filter(i=>i.open).length} of {items.length} available</span><button className="bd-x" aria-label="Close" onClick={()=>show(false)}>×</button></header>
+   <header>
+    <b>{label==='Candidate'?'Candidates':'Party leaders'}</b>
+    {available<items.length&&<span>{available} of {items.length} available</span>}
+    <button className="bd-x" aria-label="Close" onClick={()=>show(false)}>
+     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m4 4 12 12M16 4 4 16"/></svg>
+    </button>
+   </header>
    <div>{order.map(i=>face(i,true))}</div>
   </div>}
  </div>
