@@ -4,6 +4,7 @@ import {partyNames,seatParty,tint as softTint} from './partyColours'
 const forecastColours:Record<string,string>={ALP:'#b03445',COA:'#245789',GRN:'#347852',IND:'#887043',Other:'#684e85'}
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {animationPace} from './motion'
+import {parties,partyOf} from './service'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import {colours,results,seats} from './data'
@@ -113,7 +114,7 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
       const s=seats.find(s=>s.n===name)!
       const area=l as L.Polygon
       area.setStyle({fillColor:smooth?'#d9d2be':colours[s.inc],fillOpacity:smooth?1:.79,...line})
-      area.bindTooltip(name+' · '+s.inc,{sticky:true})
+      area.bindTooltip(name+' · '+(smooth?parties[partyOf(name)]?.[0]??s.inc:s.inc),{sticky:true})
       area.on('click',()=>{
         const row=current.current?.rows.find(r=>r.name===name)
         if(row)setPlace(name+' · '+row.winner+' +'+row.margin.toFixed(2)+' vs '+row.runner)

@@ -1,5 +1,6 @@
 import {countdown,daily,DAYS,runLength} from './days'
 import {trial,trialPrefix} from './beta'
+import {parties} from './service'
 import {house,scenarios,type Scenario} from './house'
 import {d} from './Local'
 import {homes,seatNames,eligible,incumbent,progress,type SeatName} from './progress'
@@ -28,30 +29,31 @@ function Card({id,seat,party,choose,label}:{seat:SeatName,id:Nominee,party?:Lead
   badge={party?'Party leader':'Candidate'} caption={party?'Party-wide':seat} traits={[good,bonus,bad,trial&&!party&&id==='ali_france'?'Media checks lose 10 points, reduced to 5 at 30% Support or less.':cost]}/>
 }
 
-const partyCard:Record<string,[string,string|undefined]>={ALP:['#E13940','alp'],LNP:['#1C4F9C','lnp'],GRN:['#10C25B','grn'],ONP:['#F36C21','onp'],KAP:['#8b2635','kap'],DEM:['#b88200','dem'],IND:['#8c9196',undefined]}
+const partyCard:Record<string,[string,string|undefined]>={...Object.fromEntries(Object.entries(parties).map(([k,v])=>[k,[v[2],v[3]]])),DEM:['#b88200','dem']}
 const nationals=new Set(['John McEwen','Doug Anthony','Tim Fischer','Joh Bjelke-Petersen'])
-export function Portrait({person,party,candidate,choose,label,badge,caption,traits,coalition=false,team,art}:{
+export function Portrait({person,party,candidate,choose,label,badge,caption,traits,coalition=false,team,art,service,code:given}:{
  person:{name:string,grade:string,party:string,number:number,total:number,art:{src:string,pos:string,credit:string}},
- party?:Leader,candidate?:Nominee,choose:()=>void,label:string,badge:string,caption:string,traits:string[],coalition?:boolean,team?:string,art?:React.ReactNode}){
+ party?:Leader,candidate?:Nominee,choose:()=>void,label:string,badge:string,caption:string,traits:string[],coalition?:boolean,team?:string,art?:React.ReactNode,service?:[number,number],code?:string}){
  const [good,bonus,bad,cost]=traits
  // Beta: every card wears its own party's colour and crest, as in the original campaign.
- const code=trial?(team==='Independent'?'IND':team==='Greens'?'GRN':coalition&&person.party==='ALP'?'LNP':person.party):''
- const nat=trial&&nationals.has(person.name),pc=trial?(nat?'#006946':partyCard[code]?.[0]):undefined,logo=nat?'nat':partyCard[code]?.[1]
+ const code=trial?(given??(person.party==='LNP'?'LIB':person.party==='ONP'?'ON':person.party)):''
+ const nat=trial&&(code==='NAT'||nationals.has(person.name)),pc=trial?(nat?'#006946':partyCard[code]?.[0]):undefined,logo=nat?'nat':partyCard[code]?.[1]
  return <div className="cardSlot">
  <button className={'cmp-ltile tcard r-'+person.grade} data-leader={party} data-nominee={candidate} onClick={choose} style={pc?{'--pc':pc} as React.CSSProperties:undefined}>
  <span className="tc-3d"><span className="tc-flip"><span className="tc-face tc-front">
- <span className="tc-top"><b className="lt-name">{person.name}</b>{trial?<span className="tc-pcrest">{logo?<img className={'tc-logo'+(nat?' nat':code==='KAP'?' kap':code==='DEM'?' dem':'')} src={'../assets/img/logos/'+logo+'.png'} alt=""/>:<span className="tc-oth-crest">{code||'IND'}</span>}</span>:
+ <span className="tc-top"><b className="lt-name">{person.name}</b>{trial?<span className="tc-pcrest">{logo?<img className={'tc-logo'+(nat?' nat':code==='KAP'?' kap':code==='DEM'?' dem':'')} src={'../assets/img/logos/'+logo+'.png'} alt=""/>:<span className="tc-oth-crest">{parties[code]?.[1]??code??'IND'}</span>}</span>:
  team&&!coalition&&team!=='Labor'?<b className="teamMark">{team}</b>:person.grade==='V'?<b>{person.party}</b>:<img className="crest" src={'../assets/img/logos/'+(coalition?'lnp':'alp')+'.png'} alt=""/>}</span>
  <span className={'tc-art'+(art?' cork':'')}>{art??<img className="lt-ph" src={'../'+person.art.src} alt="" style={{objectPosition:person.art.pos}}/>}
  <i className="tc-holo"/><span className="lt-badge ch">{badge}</span></span>
- <span className="tc-type">{team??(person.grade==='V'?'Vault guest':coalition?'Coalition':'Labor')} <small>{caption}</small></span>
+ <span className="tc-type">{team??(person.grade==='V'?'Vault guest':trial&&parties[code]?parties[code][0]:coalition?'Coalition':'Labor')} <small>{caption}</small></span>
  <span className="tc-moves">
  <span className="pk good"><b>+ {good}</b><br/>{bonus}</span>
  <span className="pk bad"><b>− {bad}</b><br/>{cost}</span>
  </span>
- <span className="tc-foot"><span>{person.number?'No. '+String(person.number).padStart(3,'0')+'/'+person.total:caption==='National'?'National edition':'Local edition'}</span>
- <span className="tc-rar">{person.grade==='V'?'Vault Legend':person.grade==='A'?'Holo Rare':person.grade==='B'?'Gold':person.grade==='C'?'Silver':person.grade==='D'?'Bronze':person.grade==='E'?'Common':'Unnumbered'}</span></span>
+ <span className="tc-foot"><span>{service?'Elected '+service[0]:person.number?'No. '+String(person.number).padStart(3,'0')+'/'+person.total:caption==='National'?'National edition':'Local edition'}</span>
+ <span className="tc-rar">{person.grade==='V'?'Vault Legend':person.grade==='P'?'Prism':person.grade==='A'?'Holo Rare':person.grade==='B'?'Gold':person.grade==='C'?'Silver':person.grade==='D'?'Bronze':person.grade==='E'?'Common':'Unnumbered'}</span></span>
  </span></span></span>
+ {service&&service[1]>=10&&<span className="tc-stars" aria-label={service[1]+' years in Parliament'}>{Array.from({length:Math.floor(service[1]/10)},(_,k)=><i key={k}/>)}</span>}
  <span className="selectRole">{label} →</span></button>
  <details><summary>Photo credit</summary>{person.art.credit}</details>
  </div>
