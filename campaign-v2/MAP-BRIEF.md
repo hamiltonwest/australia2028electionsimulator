@@ -292,6 +292,16 @@ OpenStreetMap asks that people can [see the credit without having to tap](https:
 - **Fixed with W2:** ordinary stops and booths now sit inside their seat. Only real shared early voting centres can be outside it. Also, and the Sydney map includes the Balmain peninsula, which the first version left out.
 - **Still open:** real phones are untested.
 
+## 12. Smooth zoom (beta, 23 Dec 2026)
+
+- The wheel, trackpad and + and − buttons glide continuously around the cursor or the centre. A long pull out settles on the whole country.
+- Streets are painted in the background (`artWorker.ts`, `artStudio.ts`, `artPaint.ts`). The last picture is scaled until the new one is ready. Browsers without background painting use the old way.
+- Seats and national roads are drawn on canvas, not as separate shapes. `glide.ts` holds the movement.
+- Area names show only where they fit. Small names and pins hide when far out.
+- The thin square lines in the sea were the straight edges of each seat's map data being drawn as shoreline. Those edges are now left out.
+- On a 1440×900 test window without a graphics card, the worst frame while zooming fell from about 220–330 ms to about 40–75 ms.
+- The standard game keeps its old map.
+
 ## Sources
 
 - Map code and rules: `Atlas.tsx`, `cardRun.ts`, `rival.ts`, `leadership.ts`

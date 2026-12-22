@@ -93,6 +93,12 @@ body:has(.cdesk){background:#e9e1cd}
 /* Local roads sit above the national network. Keep seats visible beyond the street data. */
 .cdesk .geo .nat{opacity:calc(1 - .58 * var(--street-detail,0))}
 .cdesk .geo .townName{opacity:var(--street-detail,0)}
+.cdesk .geo .leaflet-network-pane{opacity:calc(1 - .58 * var(--street-detail,0))}
+.cdesk .geo .leaflet-network-pane canvas{pointer-events:none}
+.cdesk .geo.gliding :is(.mapArt,.leaflet-geography-pane canvas,.leaflet-network-pane canvas){will-change:transform}
+.cdesk .geo.gliding .mapArt{transition:none}
+.cdesk .geo :is(.areaName,.busPin,.seatName){transition:opacity .16s ease-out}
+.cdesk .geo .areaName.tight,.cdesk .geo[data-small] :is(.areaName,.areaEdge),.cdesk .geo[data-small][data-far] :is(.busPin,.busTrail),.cdesk .geo.far :is(.townName,.seatName,.areaName){opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
  .cdesk .geo :is(.mapArt,.nat,.townName){transition:opacity .32s ease-out}
  .cdesk .geo .leaflet-zoom-anim :is(.mapArt,.townName){transition:transform .25s cubic-bezier(0,0,.25,1),opacity .32s ease-out}

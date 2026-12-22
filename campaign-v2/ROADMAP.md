@@ -223,6 +223,13 @@ Plan, wireframe and results are in [design brief sections 2B and 2C](DESIGN-BRIE
 
 Fixed along the way: End turn ignoring quick taps at Instant speed, map moves lost during a zoom, and a Coalition portrait with three people in it. The standard game's layout is unchanged.
 
+### Smoothness pass · 23 December 2026 · In beta
+
+- Campaign map: continuous zoom, background street painting, no square lines in the sea.
+- Election night: one-canvas map, a full-height PC layout, and a clearer zoom out with state-by-state declarations.
+- Build page: seat chips centred.
+- To confirm: how it feels on real PCs and phones. Timings so far come from a test browser.
+
 ### Balance · Work alongside Phase E
 
 **Start with the map.** On a knife edge opens at Labor 75, Coalition 64 and 11 others. The majority gaps are one and twelve seats. Distinguish losing government’s majority, winning government outright and a hung House. Preserve the existing scenario as a control. The benchmark uses five shared seeds, so avoid tuning to the observed win counts alone.

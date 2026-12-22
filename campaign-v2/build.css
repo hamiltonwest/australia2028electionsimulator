@@ -423,8 +423,10 @@ div.bd-areas.none{display:grid;place-items:center;min-height:110px;color:var(--s
 .bd-eyebrow::before,.bd-eyebrow::after{content:"";width:26px;height:1px;background:currentColor}
 .bd-head h1{margin:2px 0 0}
 .bd-head .bd-sub{margin:0;color:var(--onDark2)}.bd-head .bd-sub b{color:#fbf3dc}
-.bd-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:6px}
-.bd-chip{display:inline-block;line-height:28px;height:30px;box-sizing:border-box;padding:0 11px;border-radius:999px;background:#2a241b;border:1px solid var(--rim,#3a3226);font:700 13px var(--text);color:var(--onDark)}
+.bd-chips{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin-top:6px}
+/* The text box is trimmed to the letters themselves, so words sit in the true middle of the pill. */
+.bd-chip{display:inline-flex;align-items:center;justify-content:center;gap:.32em;height:30px;box-sizing:border-box;padding:0 12px;border-radius:999px;background:#2a241b;border:1px solid var(--rim,#3a3226);font:700 13px/1 var(--text);color:var(--onDark);white-space:nowrap}
+.bd-chip{text-box:trim-both cap alphabetic}
 .bd-chip i{font-style:normal;color:var(--gold)}
 .bd-chip.diff{color:#1a1814;background:#d9c08a;border-color:#e9d39f}
 .bd-chip.d-Easy{background:#9fd08a;border-color:#bfe3a8}.bd-chip.d-Fair{background:#f3d58a}.bd-chip.d-Hard{background:#eda27a}.bd-chip.d-Longshot{background:#e57f7f}

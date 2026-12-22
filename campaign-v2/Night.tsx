@@ -4,7 +4,7 @@ import {official,partyNames} from './partyColours'
 import {partyOf} from './service'
 import {animationPace} from './motion'
 import {achievementLog,achievements,callAt,clock,earnedTonight,nightBooths,rating,ticks,type Booth} from './night'
-import {NightMap,FIRST} from './NightMap'
+import {Chamber,NightMap,FIRST,countHouse,type House} from './NightMap'
 import './night.css'
 
 type Props={seat:string,seed:number,names:Record<string,string>,primary:Record<string,number>,pair:[string,string],share:number,won:boolean,
@@ -25,6 +25,7 @@ export function Night({seat,seed,names,primary,pair,share,won,standing,member,na
  const [k,setK]=useState(()=>seen||pace===0?n:0)
  const [banner,setBanner]=useState(false)
  const [speed,setSpeed]=useState(1)
+ const [mapReady,setMapReady]=useState(false),[house,setHouse]=useState<House|null>(null)
  const [nationDone,setNationDone]=useState(()=>seen||pace===0||!nation)
  const done=k>=n
  const settled=done&&nationDone
@@ -36,13 +37,15 @@ export function Night({seat,seed,names,primary,pair,share,won,standing,member,na
 
  useEffect(()=>{
   if(settled){try{localStorage.setItem(seenKey(seed,seat),'1')}catch{};return}
-  if(done)return
-  const next=booths[k],delay=k===0?900:k<FIRST?1900:next&&next.kind!=='booth'?900:220
+  // Wait for the map, but never for long: the count goes on without it.
+  if(done||(k===0&&!mapReady))return
+  const next=booths[k],delay=k===0?1500:k<FIRST?2350:k===FIRST?3000:next&&next.kind!=='booth'?900:220
   const id=setTimeout(()=>setK(x=>x+1),Math.max(40,delay*pace/speed))
   return ()=>clearTimeout(id)
- },[k,done])
+ },[k,done,settled,speed,mapReady])
+ useEffect(()=>{const id=setTimeout(()=>setMapReady(true),5000);return ()=>clearTimeout(id)},[])
  // The top bar follows the count until the last booth is in, so it never gives the result away.
- useEffect(()=>{onCount?.(done?null:k?{tpp:t[k-1].tpp,pct:t[k-1].pct}:{tpp:50,pct:0})},[k,done])
+ useEffect(()=>{onCount?.(settled?null:done?{tpp:t[n-1].tpp,pct:100}:k?{tpp:t[k-1].tpp,pct:t[k-1].pct}:{tpp:50,pct:0})},[k,done,settled])
  useEffect(()=>()=>onCount?.(null),[])
  useEffect(()=>{
   if(k!==called+1||seen||pace===0)return
@@ -59,11 +62,13 @@ export function Night({seat,seed,names,primary,pair,share,won,standing,member,na
  const winName=names[won?'ALP':rival]??'Labor'
  const verdict=won?'Labor retains '+seat:(winName+' wins '+seat)
  const better=rate.better
+ const gov=useMemo(()=>{const h=countHouse(nation??[]);return h.c>h.a?'COA' as const:'ALP' as const},[nation])
  const stateOf=nation?.find(r=>r.name===seat)?.state
  const swing=k>1?t[k-1].tpp-t[k-2].tpp:0
 
  return <section className="deskOutcome night"><div className={'nightRoll'+(done?' nDone':'')}>
-  <div className="nTv"><div className="nLines" aria-hidden="true"/>
+  <div className="nTv">
+   <div className="nHead">
    <div className="aTop"><span className={'aLive'+(done?' off':'')}>{done?'Final':'Live'}</span>
     <span className="aSeat">{seat}<small>{[stateOf,(partyNames[partyOf(seat)]??partyOf(seat))+' held'].filter(Boolean).join(' · ')}</small></span>
     <span className="aClock">{k?clock(k-1,n):'6:00 pm'}<small>Sat 29 April</small></span></div>
@@ -77,12 +82,18 @@ export function Night({seat,seed,names,primary,pair,share,won,standing,member,na
     <div className="aBar" style={{'--r':colour(rival)} as CSSProperties}><span style={{width:(labor??50)+'%'}}/></div></div>
    {!settled&&<div className="nControls" role="group" aria-label="Count speed">{[1,2,4].map(x=><button key={x} type="button" aria-pressed={speed===x} onClick={()=>setSpeed(x)}>{x}×</button>)}
    <button type="button" className="nSkipBtn" onClick={()=>{setBanner(false);setK(n);setNationDone(true)}}>Skip ›</button></div>}
-   <NightMap seat={seat} booths={booths} k={k} rival={rival} names={names} won={won} nation={nation} pace={pace/speed} phase={!done?'count':settled?'settled':'nation'} onNation={()=>setNationDone(true)}/>
+   </div>
+   <div className="nStage">
+    <NightMap seat={seat} booths={booths} k={k} rival={rival} names={names} won={won} nation={nation} pace={pace/speed} phase={!done?(k||mapReady?'count':'wait'):settled?'settled':'nation'} onReady={()=>setMapReady(true)} onHouse={setHouse} onNation={()=>setNationDone(true)}/>
+    <div className={'nCall'+(banner?' in':'')} aria-hidden={!banner}><small>Called · {clock(called,n)}</small><b>{verdict}</b></div>
+   </div>
+   <div className="nBody">
+   {house&&nation&&<HousePanel house={house} total={nation.length} names={names} gov={gov}/>}
    <div className="aSec"><span className="aTag">First preferences</span>
     <div className="aPrim">{Object.entries(live).sort((x,y)=>primary[y[0]]-primary[x[0]]).map(([code,v])=><div key={code} className="aP" style={{'--p':colour(code)} as CSSProperties}><em>{short(code)}</em><div className="aT"><u style={{width:(k?v/top*100:0)+'%'}}/><span>{names[code]??code}</span></div><b>{k?v.toFixed(1)+'%':'–'}</b></div>)}</div></div>
    <div className="aSec" aria-live="polite"><span className="aTag">{done?'Last to report':'Results wire'}</span>
     <div className="aWire">{feed.map(({x,i})=>{const l=x.v>=50;return <div key={x.name} style={{'--p':colour(l?'ALP':rival)} as CSSProperties}><time>{clock(i,n).replace(' pm','')}</time><b>{label(x)}</b><em>{short(l?'ALP':rival)} {(l?x.v:100-x.v).toFixed(1)}%</em></div>})}</div></div>
-   <div className={'nCall'+(banner?' in':'')} aria-hidden={!banner}><small>Called · {clock(called,n)}</small><b>{verdict}</b></div>
+   </div>
   </div>
   
   {settled&&<div className="nAfter">
@@ -99,6 +110,13 @@ export function Night({seat,seed,names,primary,pair,share,won,standing,member,na
  </div><canvas ref={fx} className="nFx" aria-hidden="true"/></section>
 }
 
+function HousePanel({house,total,names,gov}:{house:House,total:number,names:Record<string,string>,gov:'ALP'|'COA'}){
+ const majority=Math.floor(total/2)+1,open=house.n<total
+ return <div className="aSec"><span className="aTag">House of Representatives</span>
+  <div className={'aHouse'+(open?'':' final')}><Chamber house={house} gov={gov}/>
+   <div><div className="aHN"><span style={{color:'#ff9a9d'}}><b>{house.a}</b>{names.ALP??'Labor'}</span><span><b>{house.o}</b>Others</span><span style={{color:'#9ab9ef'}}><b>{house.c}</b>{names.COA??'Coalition'}</span></div>
+    <p className={open?'':house.a>=majority?'gA':house.c>=majority?'gC':'gH'}>{open?house.n+' of '+total+' declared · '+majority+' to govern':house.a>=majority?'Labor forms government':house.c>=majority?'Coalition forms government':'Hung parliament'}</p></div></div></div>
+}
 const short=(code:string)=>({ALP:'ALP',COA:'LIB',LIB:'LIB',NAT:'NAT',LNP:'LNP',GRN:'GRN',ON:'ON',IND:'IND',CSA:'SA'} as Record<string,string>)[code]??code.slice(0,3)
 function best(booths:readonly Booth[]){
  const b=booths.filter(x=>x.kind==='booth').sort((x,y)=>y.v-x.v)[0]

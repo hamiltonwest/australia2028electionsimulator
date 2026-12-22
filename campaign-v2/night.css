@@ -161,16 +161,6 @@
 
 /* Zooming election night map */
 .nZoom{position:relative;height:min(60vh,420px);margin:12px 14px 4px;border-radius:12px;overflow:hidden;background:#7fb3d5;border:1px solid #5a4c34;isolation:isolate;font-family:'Source Sans 3',sans-serif}
-.nZoom>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.nNat path{fill:#eef1f3;stroke:#ffffff;stroke-width:1.2px;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center}
-.nNat path.home{stroke:#f3d58a;stroke-width:2px}
-.nLocal,.nPinLayer{transition:opacity 1.4s}
-.nZoom.atNation .nLocal,.nZoom.atNation .nPinLayer{opacity:0}
-.nSeatLine{fill:none;stroke:#101820;stroke-width:4px;filter:drop-shadow(0 3px 4px #0006);vector-effect:non-scaling-stroke;stroke-linejoin:round}
-.nPinLayer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.nZPin{position:absolute;left:0;top:0;width:0;height:0}
-.nZPin b{position:absolute;left:-7px;top:-20px;width:14px;height:14px;border-radius:50% 50% 50% 0;rotate:-45deg;background:var(--p);border:2px solid #fff;box-shadow:0 2px 4px #0007}
-.nZPin.big b{left:-10px;top:-28px;width:20px;height:20px}
 .nZWait{position:absolute;inset:0;display:grid;place-items:center;font:600 13px 'Source Sans 3',sans-serif;color:#5a4c34}
 .nZCall{position:absolute;left:10px;right:10px;top:10px;z-index:3;padding:8px 12px;border-radius:12px;background:#fffaf0;color:#1a1814;box-shadow:0 10px 22px #0007;transform:translateY(-150%);pointer-events:none}
 .nZCall.in{transform:none}
@@ -195,11 +185,6 @@
 .night .nZToggle button[aria-pressed=true]{background:linear-gradient(#f7df9b,#d9ad55);color:#1a1814;box-shadow:inset 0 1px #fff8,0 2px 6px #0006}
 .night .nZToggle button[aria-pressed=true] svg{fill:#1a181422}
 :root[data-pace]:not([data-pace="0"]) .nZCall{transition:transform .45s cubic-bezier(.2,1.2,.4,1)}
-:root[data-pace]:not([data-pace="0"]) .nZPin b{animation:nPinDrop .5s cubic-bezier(.2,1.4,.4,1) both}
-:root[data-pace]:not([data-pace="0"]) .nNat path{transition:fill .3s}
-:root[data-pace]:not([data-pace="0"]) .nNat path.pop{animation:nSeatPop .45s cubic-bezier(.2,1.5,.4,1)}
-@keyframes nPinDrop{from{translate:0 -24px;opacity:0}to{translate:0 0;opacity:1}}
-@keyframes nSeatPop{0%{scale:.3}60%{scale:1.25}100%{scale:1}}
 @media (min-width:981px){.nZoom{height:min(52vh,440px)}}
 
 .night .nControls{position:relative;z-index:6;display:flex;justify-content:center;gap:4px;width:max-content;margin:10px auto 0;padding:4px;border-radius:999px;background:#15120df2;border:1px solid #c99a3a;box-shadow:0 6px 18px rgba(0,0,0,.35)}
@@ -226,7 +211,6 @@
 .nTick>div{flex:1;overflow:hidden;white-space:nowrap}
 .nTick span{display:inline-block;padding-left:12px}
 .nHouse{bottom:44px}
-:root[data-pace]:not([data-pace="0"]) .nTick span{padding-left:100%;animation:nTickRun 22s linear infinite}
 :root[data-pace]:not([data-pace="0"]) .nZCall{transition:transform .5s cubic-bezier(.2,1,.3,1)}
 :root[data-pace]:not([data-pace="0"]) .nLiveBug::before{animation:nBlink 1.2s steps(2) infinite}
 @keyframes nTickRun{to{transform:translateX(-100%)}}
@@ -274,17 +258,6 @@
 .nTug i{background:#e13940}
 .nTugL{color:#8b97a8;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
 .nZoom{margin:10px 12px 0;border-radius:6px;border:1px solid var(--tvLine,#2a3646);height:min(56vh,380px);contain:strict}
-.nZoom>svg.nNatSvg{position:absolute;inset:auto;left:0;top:0;width:1200px;height:1152px;transform-origin:0 0;display:block;overflow:visible}
-.nZoom.flying .nNatSvg,.nZoom.flying .nLocal{will-change:transform}
-.nLocal{position:absolute;left:0;top:0;transform-origin:0 0;backface-visibility:hidden}
-.nLocal img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
-.nLocal img.nTile{position:absolute;max-width:none}
-.nLocal svg{position:absolute;inset:0;overflow:visible}
-.nSeatHalo{fill:none;stroke:#ffffffb3;stroke-width:8px;vector-effect:non-scaling-stroke;stroke-linejoin:round}
-.nSeatLine{fill:none;stroke:#101820;stroke-width:3.5px;vector-effect:non-scaling-stroke;stroke-linejoin:round;filter:none}
-.nZoom.atNation .nLocal{opacity:0}
-.nPinLayer{contain:strict}
-.nZPin{will-change:transform}
 /* House panel sits under the map (earlier panel look kept) */
 .nHouse{position:relative;left:auto;right:auto;bottom:auto;margin:10px 12px 0}
 .nCall{font-family:'Source Sans 3',sans-serif;background:linear-gradient(90deg,#101820,#1d2a3a 50%,#101820);color:#fff;border-top:3px solid var(--tvY,#f3d58a);border-bottom:3px solid var(--tvY,#f3d58a)}
@@ -412,3 +385,44 @@
 .aFullBody>.fine{margin:8px 0 0}
 .nAfter .cRows dt{white-space:nowrap}
 .cHex>div span{min-height:2.3em}
+
+/* ===== One-canvas map and the PC broadcast stage (23 Dec) ===== */
+.nHead,.nBody,.nStage{min-width:0}
+.nStage{position:relative}
+.nZoom>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.nHome{position:absolute;left:0;top:0;z-index:2;width:0;height:0;pointer-events:none;opacity:0}
+.nHome b{position:absolute;left:0;bottom:12px;translate:-50% 0;padding:3px 9px;border:2px solid #f3d58a;border-radius:3px;color:#fff;font:800 12px/1.2 'Source Sans 3',sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;box-shadow:0 3px 8px #0006}
+.nHint{position:absolute;left:0;top:0;z-index:6;padding:5px 9px;border-radius:3px;background:#101820;color:#fff;font:700 13px/1.2 'Source Sans 3',sans-serif;white-space:nowrap;pointer-events:none;opacity:0}
+.nState .nL3Top{border-left-color:#e13940}
+.nTick>div{position:relative;container-type:inline-size}
+.nTick span{padding:0;position:absolute;left:0;top:0;padding-left:12px;will-change:transform}
+:root[data-pace]:not([data-pace="0"]) .nTick span{left:100%;padding:0;animation:nWire 14s linear both}
+@keyframes nWire{from{transform:translateX(0)}to{transform:translateX(calc(-100% - 100cqw))}}
+@media (min-width:981px){
+ /* The night takes the whole desk: the map fills the left, the results scroll beside it. */
+ .cdesk.noHand:has(.deskOutcome.night) .mapColumn{display:none}
+ .cdesk.noHand:has(.deskOutcome.night) .deskMain{grid-template-columns:minmax(0,1fr);background:#0c121a;padding:12px 16px}
+ .cdesk .deskOutcome.night{height:100%;contain:none;container-type:size;background:none;scrollbar-width:thin;scrollbar-color:#2a3646 transparent}
+ .cdesk .deskOutcome.night::-webkit-scrollbar{display:block;width:10px}
+ .cdesk .deskOutcome.night::-webkit-scrollbar-thumb{background:#2a3646;border-radius:5px;border:2px solid #0c121a}
+ .nightRoll{display:grid;grid-template-columns:minmax(0,1fr) clamp(370px,29cqw,470px);grid-template-rows:auto auto 1fr;align-items:start;gap:14px 16px;padding:0 4px 0 0;min-height:100cqh}
+ .nTv{display:contents}
+ .nStage{grid-column:1;grid-row:1/-1;position:sticky;top:0;height:100cqh}
+ .nTv .nZoom{height:100%;margin:0;border-radius:8px}
+ .nHead{grid-column:2;grid-row:1}
+ .nBody{grid-column:2;grid-row:3;padding-bottom:12px}
+ .nBody>.aSec:first-child{margin-top:0}
+ .nAfter{grid-column:2;grid-row:2}
+ .nZoom.free{cursor:grab}.nZoom.drag{cursor:grabbing}
+ .nBug{left:14px;top:14px;font-size:13px}
+ .nZToggle{right:10px;top:10px}
+ .nZCall{left:14px;right:auto;bottom:52px;width:min(430px,62%)}
+ .nL3Top b{font-size:24px}.nL3Top small{font-size:13px}
+ .nL3Res em{font-size:15px;padding:7px 14px}.nL3Res em b{font-size:22px}
+ .nHome b{font-size:14px}
+ .nTick{height:38px;font-size:15px;line-height:38px}
+ .nCall{top:36%;padding:22px 14px}.nCall small{font-size:14px}.nCall b{font-size:clamp(30px,3.6cqw,52px)}
+}
+
+.night .nControls button,.night .nZToggle button{display:inline-flex;align-items:center;justify-content:center;text-align:center;letter-spacing:.04em}
+.cdesk .nAfter .nActs button{display:flex;align-items:center;justify-content:center;text-align:center;letter-spacing:.05em;padding:0 8px;line-height:1.15}

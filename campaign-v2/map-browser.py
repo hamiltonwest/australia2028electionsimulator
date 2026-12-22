@@ -45,8 +45,9 @@ with sync_playwright() as w:
       points=[{'x':width/2+s*r,'y':mid+s*r,'id':j} for j,s in enumerate([-1,1])]
       touch.send('Input.dispatchTouchEvent',{'type':'touchMove' if i else 'touchStart','touchPoints':points})
       p.wait_for_timeout(20)
-     p.wait_for_timeout(120)
-     for selector in ['.leaflet-geography-pane svg','.mapArt']:
+     # The streets are painted in the background, so give the held view a moment.
+     p.wait_for_timeout(900)
+     for selector in ['.leaflet-geography-pane canvas','.mapArt']:
       assert p.locator(selector).evaluate("""el=>{
        const b=el.closest('.geo').getBoundingClientRect(), r=el.getBoundingClientRect()
        return r.left<=b.left && r.top<=b.top && r.right>=b.right && r.bottom>=b.bottom
@@ -57,7 +58,7 @@ with sync_playwright() as w:
    if seat=='Corio' and width>980:
     # A long held drag used to expose a rectangular strip of sea until release.
     coverage="""()=>{const b=document.querySelector('.geo').getBoundingClientRect(),
-     r=document.querySelector('.leaflet-geography-pane svg').getBoundingClientRect()
+     r=document.querySelector('.leaflet-geography-pane canvas').getBoundingClientRect()
      return r.left<=b.left&&r.top<=b.top&&r.right>=b.right&&r.bottom>=b.bottom}"""
     p.evaluate("window.oldLabels=[...document.querySelectorAll('.townName,.seatName')]")
     p.mouse.move(350,270);p.mouse.down();p.mouse.move(390,280,steps=4)
@@ -71,12 +72,19 @@ with sync_playwright() as w:
     p.locator('.leaflet-control-zoom-out').click();p.wait_for_timeout(120)
     assert p.evaluate(coverage),'seat colours clipped during zoom'
     p.wait_for_timeout(400)
+    # The wheel glides: the point under the cursor holds still, and a long pull out ends on the whole country.
+    p.mouse.move(620,260);pin=p.locator('.officePin').bounding_box()
+    p.mouse.move(pin['x']+14,pin['y']+14);p.mouse.wheel(0,-240);p.wait_for_function("!document.querySelector('.geo').classList.contains('gliding')");p.wait_for_timeout(500)
+    now=p.locator('.officePin').bounding_box();assert abs(now['x']-pin['x'])<3 and abs(now['y']-pin['y'])<3,('zoom slipped',pin,now)
+    for _ in range(16):p.mouse.wheel(0,240);p.wait_for_timeout(20)
+    p.locator('.stateName').first.wait_for();p.wait_for_timeout(300);assert p.locator('.stateName').count()==8
+    p.locator('.modes button').nth(1).click();p.wait_for_timeout(700)
    # Far out the country takes over, and coming home brings the streets back.
    p.locator('.modes button').first.click();p.wait_for_function("!document.querySelector('.geo').hasAttribute('data-art')")
    p.locator('.modes button').nth(1).click();p.locator('.geo[data-art]').wait_for()
    assert not p.errors,p.errors;p.close()
  p=local('Dickson',1280,720,True);p.locator('.venuePin').first.wait_for();p.wait_for_timeout(500)
- assert not p.locator('.geo[data-art]').count() and p.locator('.seatArea').count()>100 and not p.errors;p.close()
+ assert not p.locator('.geo[data-art]').count() and p.evaluate(ink.replace('.mapArt','.leaflet-geography-pane canvas'))>3 and not p.errors;p.close()
  for width,height in ((1280,720),(390,720)):
   p=b.new_page(viewport={'width':width,'height':height});errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.goto(url)
   start_national(p);p.locator('.tourPin').first.wait_for()

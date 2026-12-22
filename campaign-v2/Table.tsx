@@ -230,6 +230,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   return house(d,window.ENGINE.count,seat,entry.finish/100,nationalTrail(save.seed,archive.turn,d,window.ENGINE.count,scenario).swing,scenario,cardsOn(archive.turn))
  },[archive,history,leader,save.seed,scenario,seat,homeHtv])
  const local=result?.local
+ const nation=useMemo(()=>result?.rows.map(r=>({name:r.name,winner:r.winner,state:r.state})),[result])
  const [counting,setCounting]=useState<{tpp:number,pct:number}|null>(null)
  const trace:Round[]=local?.trace??[]
  const classic=local?null:window.ENGINE.count(primary(g),1,1,d,{coaON:d.coaON,dLG:0,dCoa:0},false,8,trace)
@@ -405,7 +406,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    style={marks?{'--markDiary':JSON.stringify(marks.diary),'--markRival':JSON.stringify(marks.rival)} as CSSProperties:undefined}>
    <TopBar party="ALP" portrait={photo} name={person.name} role={'Labor · '+seat} tracks={g.tracks} pp={pp} projection={projection} risk={!!a&&a.odds<100}
     recent={history.at(-1)?.effects} done={done} last={last}
-    score={counting?{value:counting.tpp,digits:2,suffix:'%',note:'Counting · '+Math.round(counting.pct)+'%',behind:counting.tpp<50}:{value:alp,digits:2,suffix:'%',note:done?(won?'Seat retained':'Seat lost'):behindText,behind:!ahead}} polls={polls} tally={[result.tally.ALP??0,result.rows.length-(result.tally.ALP??0)-(result.tally.COA??0),result.tally.COA??0]}
+    score={counting?{value:counting.tpp,digits:2,suffix:'%',note:counting.pct>=100?(won?'Seat retained':'Seat lost'):'Counting · '+Math.round(counting.pct)+'%',behind:counting.tpp<50}:{value:alp,digits:2,suffix:'%',note:done?(won?'Seat retained':'Seat lost'):behindText,behind:!ahead}} polls={polls} tally={counting?undefined:[result.tally.ALP??0,result.rows.length-(result.tally.ALP??0)-(result.tally.COA??0),result.tally.COA??0]}
     seats={<>{worth&&<section className="countRounds groupsPanel"><h3>Voter groups</h3><p>Standing runs from −3 to +3. Events, cards, decisions and deals move it.</p>
      <dl className="flow">{groups.map((x,k)=><Fragment key={x.id}><dt>{x.name}<small>{presences[k]>=1.4?'Big here':presences[k]<=.6?'Small here':'Average here'} · {(worth[k]>=0?'+':'−')+Math.abs(worth[k]).toFixed(2)} a step</small></dt>
       <dd><span className="pips" aria-label={'Standing '+g.groups[k]}>{[-3,-2,-1,1,2,3].map(n=><i key={n} className={(n<0?g.groups[k]<=n:g.groups[k]>=n)?(n<0?'down':'up'):undefined}/>)}</span></dd></Fragment>)}</dl></section>}
@@ -477,7 +478,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
       end:{label:last?'Count votes':'End turn',disabled:!all||over||!!queued?.reason,act:()=>{if(all&&!over&&!queued?.reason)reset({...commit(save,all,held?keep:undefined,canPledge&&pledge,convert),review:'turn'})}}}}/>:
      done&&trial&&local?<Night seat={seat} seed={save.seed} names={result.names} primary={local.primary} won={won}
       pair={local.winner==='ALP'||local.runner==='ALP'?['ALP',local.winner==='ALP'?local.runner:local.winner]:[local.winner,local.runner]}
-      share={local.winner==='ALP'||local.runner==='ALP'?alp:50+local.margin} standing={g.standing} onCount={setCounting} nation={result.rows.map(r=>({name:r.name,winner:r.winner,state:r.state}))} member={nominee?nominees[nominee].name:undefined} actions={<>
+      share={local.winner==='ALP'||local.runner==='ALP'?alp:50+local.margin} standing={g.standing} onCount={setCounting} nation={nation} member={nominee?nominees[nominee].name:undefined} actions={<>
       <button type="button" onClick={()=>reset(begin(random(),leader,nominee))}>New Campaign</button>
       <button type="button" className="second" onClick={()=>reset({...begin(save.seed,leader,nominee),revision:save.revision})}>Replay Seed {save.seed}</button></>}>
       <h3>First preferences</h3>

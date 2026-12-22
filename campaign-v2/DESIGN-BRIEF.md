@@ -658,6 +658,15 @@ Election night should be the moment players play towards. In beta local campaign
 
 **Motion:** every movement is gated on `:root[data-pace]:not([data-pace="0"])`. With Instant pace or reduced motion, the screen opens settled. Party colours are used only for parties.
 
+**One-canvas map and PC stage (23 Dec):**
+- The whole map is one canvas the size of the window, with a single camera, so nothing is stretched or swapped as it moves.
+- **PC (981 px and wider):** the map fills the left of the screen and stays put. Results scroll in a column on the right.
+- The camera waits on each of the first eight booths while its card shows, then flies on. Later booths are counted from the whole-seat view.
+- **Zoom out:** the seat shrinks into a plain national map with a gold tag marking it. Seats are then declared state by state, with a "Now declaring" caption. Wide maps also show boxes for Sydney, Melbourne, Brisbane, Perth and Adelaide.
+- Phones pull back to the east coast first, then the whole country.
+- When the night is over, PC players can wheel to zoom, drag, and hover for seat names. The seat and nation buttons remain.
+- The top bar hides the House tally until the count ends, so the result isn't given away.
+
 ## 2F. The campaign screen | Full map, hand and news
 
 ![The campaign screen on a desktop and a phone](full-map.jpg)
