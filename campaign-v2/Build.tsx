@@ -3,7 +3,6 @@ import {ExploreSeat} from './Boundaries'
 import {useEffect,useLayoutEffect,useMemo,useRef,useState,type CSSProperties} from 'react'
 import {seats,results,historical,imageOf,portraitOf} from './data'
 import {betaScenarios,house,houseLine,moods,scenarios,type Scenario} from './house'
-import {Mark} from './Mark'
 import {official,partyNames} from './partyColours'
 import {d} from './Local'
 import {homes,seatNames,eligible,incumbent,progress,type SeatName} from './progress'
@@ -270,7 +269,7 @@ function Mood({scenario,tally,total}:{scenario:Scenario,tally:Record<string,numb
  if(!m)return null
  return <div className="bd-mood" key={scenario}><p>{m.line}</p>
   <ul>{(['ALP','COA','ON','GRN','OTH'] as const).map(code=>{const v=m.votes[['ALP','COA','GRN','ON','OTH'].indexOf(code)]
-   return <li key={code} style={{'--p':official[code]} as CSSProperties} title={partyNames[code]+' '+v.toFixed(1)+'%'}><em>{code==='OTH'?'+':<Mark code={code==='COA'?'LIB':code}/>}</em><b>{v.toFixed(1)}</b></li>})}</ul>
+   return <li key={code} style={{'--p':official[code]} as CSSProperties} title={partyNames[code]+' '+v.toFixed(1)+'%'}><em>{code==='OTH'?'Others':<img src={'../assets/img/logos/'+{ALP:'alp',COA:'lnp',ON:'onp',GRN:'grn'}[code]+'.png'} alt={partyNames[code]}/>}</em><b>{v.toFixed(1)}</b></li>})}</ul>
   <p className="seats">{houseLine(tally,total,' · ')}</p><small>{m.polls}</small></div>
 }
 export type LocalStart={seat:SeatName,nominee:Nominee,leader:Leader,scenario:Scenario}

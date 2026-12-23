@@ -231,7 +231,9 @@ Fixed along the way: End turn ignoring quick taps at Instant speed, map moves lo
 - Build page: the seat map zooms and drags.
 - Three real-poll scenarios: Mid-Term Blues, Labor Recovers and Coalition Rebirth.
 - Title case applied across the game (rule in the design brief).
-- Next: rebalance national campaigns for the new openings, and decide how hard Dickson should be.
+- Seat difficulty follows real margins (rule in BALANCE-B2).
+- Next: rebalance national campaigns for the new openings, and give safe seats goals beyond holding on.
+- Top bar logo: four drafts, waiting for a choice.
 - To confirm: how it feels on real PCs and phones. Timings so far come from a test browser.
 
 ### Balance · Work alongside Phase E

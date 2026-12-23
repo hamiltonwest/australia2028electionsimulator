@@ -47,9 +47,8 @@ export function house(data:Prepared,count:Counter,home:string,localPoints:number
  const flow={coaON:data.coaON,dCoa:0,dLG:0}
  const rows=data.seats.map(s=>{
   // Fictional tight 2028 contest, with a smaller adverse swing in Dickson.
-  // The real polls below put Dickson out of reach, so it keeps the same 2.2-point head start.
   const opening=(openings.seats as unknown as Record<string,Record<string,Record<string,number>>>)[s.n]?.[scenario]
-  const base=opening?(s.n==='Dickson'?2.2:0):s.n==='Dickson'?-3.4:-5.6
+  const base=opening?0:s.n==='Dickson'?-3.4:-5.6
   const shift=base+scenarios[scenario].shift+swing.national+(swing.states[s.st]??0)+(swing.regions[s.rg]??0)+(swing.seats?.[s.n]??0)+(s.n===home?localPoints:0)
   const sum=s.b.reduce((a,b)=>a+b,0)
   const p=opening?s.b.map((_,j)=>opening[j]??0):s.b.map(v=>100*v/sum)

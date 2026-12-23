@@ -349,16 +349,22 @@ Wins out of 100, knife edge. Corio is still the easiest marginal-to-safe seat, f
 
 ## Real-poll openings (23 December 2026)
 
-Wins out of 100 (40 seeds each, `balance-openings.csv`), as Mid-Term Blues / Labor Recovers / Coalition Rebirth.
+**Rule: a seat is about as hard as it would be in real life with those polls.** This replaces the earlier win-rate targets, which squeezed safe and marginal seats together. A strong campaign is worth a point or two, not ten.
+
+Wins out of 100 (60 seeds each, `balance-openings.csv`), as Mid-Term Blues / Labor Recovers / Coalition Rebirth.
 
 | Seat | Random play | Average play | Spending play |
 | --- | --- | --- | --- |
-| Dickson | 2 / 7 / 2 | 22 / 32 / 20 | 37 / 52 / 22 |
-| Corio | 7 / 12 / 2 | 77 / 72 / 57 | 92 / 80 / 72 |
-| Rankin | 17 / 15 / 15 | 77 / 65 / 55 | 92 / 90 / 77 |
-| Grayndler | 22 / 22 / 27 | 87 / 90 / 90 | 97 / 95 / 97 |
-| Sydney | 20 / 25 / 20 | 75 / 80 / 75 | 95 / 92 / 90 |
+| Dickson | 0 / 0 / 0 | 10 / 28 / 10 | 15 / 31 / 8 |
+| Corio | 36 / 100 / 30 | 88 / 100 / 81 | 96 / 100 / 85 |
+| Rankin | 86 / 100 / 95 | 100 / 100 / 96 | 100 / 100 / 100 |
+| Grayndler | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 |
+| Sydney | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 |
 
-- Four seats stay near their targets. Dickson is a hard hold, well below the earlier 45–55 target for average play. That matches the polls, but needs a decision after playtesting.
-- Labor Recovers does not make Corio or Rankin easier, because a bigger lead also slips further.
-- National campaigns have not been rebalanced for these openings. The Coalition starts 27 seats short under Mid-Term Blues.
+What changed in `stakes.ts` and `house.ts`:
+
+- Dickson lost its 2.2-point head start.
+- Losses now meet growing resistance the further a seat falls below its opening share. Before, a bad campaign could take 20 points off Sydney.
+- A safe lead slips toward 70% of its opening margin, up from 35%.
+
+Safe seats are now about beating par rather than surviving. National campaigns have not been rebalanced for these openings. The Coalition starts 27 seats short under Mid-Term Blues.

@@ -66,14 +66,14 @@ export function callAt(t:readonly Tick[]){
  return last
 }
 
-// Par is an average campaign (the adaptive policy); the spread covers every policy that campaigns. 40 seeds each, balance-openings.csv.
+// Par is an average campaign (the adaptive policy); the spread covers every policy that campaigns. 60 seeds each, balance-openings.csv.
 type Bands=Record<string,Record<string,[par:number,mean:number,sd:number]>>
 const BANDS:Bands={
- Dickson:{blues:[48.5,47.9,2.3],recovers:[49.2,48.5,2.7],rebirth:[48.2,47.6,2.1]},
- Corio:{blues:[52,50.5,3.8],recovers:[52.1,50.6,3.9],rebirth:[50.7,49.6,3.6]},
- Rankin:{blues:[52.2,50.7,4.6],recovers:[52.1,51.1,4.7],rebirth:[51.6,50.7,4.8]},
- Grayndler:{blues:[53.8,52.2,5],recovers:[54.8,53.1,4.9],rebirth:[53.8,52.3,4.9]},
- Sydney:{blues:[53.5,52,4.8],recovers:[54.5,53,5],rebirth:[53.1,51.8,4.6]}
+ Dickson:{blues:[46.0,45.2,3.2],recovers:[47.5,46.8,3.0],rebirth:[45.2,44.4,3.5]},
+ Corio:{blues:[52.9,52.1,3.0],recovers:[57.7,56.4,2.8],rebirth:[52.4,51.5,2.9]},
+ Rankin:{blues:[54.9,54.3,2.5],recovers:[60.4,59.4,3.1],rebirth:[57.2,56.2,3.5]},
+ Grayndler:{blues:[63.4,63.1,1.4],recovers:[66.4,66.1,1.3],rebirth:[63.6,63.3,1.4]},
+ Sydney:{blues:[64.5,64.2,1.3],recovers:[67.7,67.4,1.2],rebirth:[63.7,63.4,1.4]}
 }
 const erf=(x:number)=>{const t=1/(1+.3275911*Math.abs(x)),y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x<0?-y:y}
 export type Rating={grade:'S'|'A'|'B'|'C'|'D'|'F',stars:number,title:string,par:number,diff:number,better:number,bins:{at:number,h:number}[],you:number,spread:[number,number]}

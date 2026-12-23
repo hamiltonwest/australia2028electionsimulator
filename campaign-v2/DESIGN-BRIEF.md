@@ -890,7 +890,7 @@ Three scenarios replace On a Knife Edge, Labor Recovery and Coalition Surge. Eac
 
 - One Nation can be the main rival in a seat. It is Labor's opponent in Corio and Rankin under Mid-Term Blues.
 - Labor's gains come from the Coalition and One Nation in proportion. Labor's losses go to the Coalition.
-- Dickson keeps the 2.2-point head start it had before, because the polls put it out of reach.
+- **Seats are about as hard as they would be in real life with those polls.** No seat gets a head start. Dickson is a long shot when Labor's vote collapses, and Sydney and Grayndler hold.
 - "Par" on election night is set for each seat and scenario. To refresh after new polls: run `node openings.mjs`, then `STAKES=1 node b2-local.mjs 40 balance-openings.csv`, then update `BANDS` in `night.ts`.
 - The build page shows the scenario's polls and opening House. The standard game keeps the old three.
 

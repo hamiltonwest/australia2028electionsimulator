@@ -4,7 +4,7 @@
 // one entry per point from `lo`, because the count is not linear in every seat (Grayndler is Labor v Greens).
 import {roll} from './trail.ts'
 
-export const STAKES={scale:6,free:2,soften:2.5,floor:.35,slip:.3,full:8,news:1.2,streak:.1,streakCap:3} as const
+export const STAKES={scale:6,free:2,soften:2.5,floor:.7,slip:.3,full:8,news:1.2,streak:.1,streakCap:3} as const
 export type Lean={c:number,lo:number,shares:number[]}
 export type Morning={slip:number,news:number}
 export type Stake={c:number,lean:Lean,p:number,s:number,floor:number,streak:number}
@@ -44,7 +44,7 @@ export function move(st:Stake,ds:number){
  let left=Math.abs(ds)
  while(left>1e-9){
   const d=Math.min(step,left)
-  const f=st.s<50?(sign<0?wall(50-st.s):1):(sign<0?1:st.s<st.c+STAKES.free?1:wall(st.s-st.c))
+  const f=sign<0?wall(st.c-st.s):st.s<50||st.s<st.c+STAKES.free?1:wall(st.s-st.c)
   st.s+=sign*d*f
   left-=d
  }
