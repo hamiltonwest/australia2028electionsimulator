@@ -1,3 +1,4 @@
+import {type Side} from './sides.ts'
 import {nominees,localTraits,type Nominee} from './nominees.ts'
 import {leaders,type Leader} from './calendar.ts'
 import {daily} from './days.ts'
@@ -314,21 +315,21 @@ export function buildScoringTimeline(entry:TurnResult,nominee?:Nominee,leader?:L
  return {steps,pollAtMs,pollDurationMs,consequenceAtMs,totalMs,significant}
 }
 
-export function seatStatus(before:House,after:House):{flipped:boolean,favorable:boolean,text:string}{
+export function seatStatus(before:House,after:House,side:Side='ALP',name='Labor'):{flipped:boolean,favorable:boolean,text:string}{
  const seat=after.local.name.toUpperCase()
  const winnerName=after.names[after.local.winner].toUpperCase()
  if(before.local.winner!==after.local.winner){
-  const alpWon=after.local.winner==='ALP'
+  const alpWon=after.local.winner===side
   return {
    flipped:true,
    favorable:alpWon,
-   text:alpWon?`SEAT MOVES INTO LABOR COLUMN`:`SEAT FALLS INTO ${winnerName} COLUMN`
+   text:alpWon?`SEAT MOVES INTO ${name.toUpperCase()} COLUMN`:`SEAT FALLS INTO ${winnerName} COLUMN`
   }
  }
- const alpLeads=after.local.winner==='ALP'
+ const alpLeads=after.local.winner===side
  return {
   flipped:false,
   favorable:alpLeads,
-  text:alpLeads?`LABOR HOLDS LEAD IN ${seat} (+${after.local.margin.toFixed(2)}%)`:`${winnerName} LEADS ${seat} BY ${after.local.margin.toFixed(2)}%`
+  text:alpLeads?`${name.toUpperCase()} HOLDS LEAD IN ${seat} (+${after.local.margin.toFixed(2)}%)`:`${winnerName} LEADS ${seat} BY ${after.local.margin.toFixed(2)}%`
  }
 }

@@ -19,7 +19,7 @@ function areaFor(seat:string,booth:string){
  return undefined
 }
 
-/** Every polling place in the seat, in the order they report, with Labor's two-party share in each. */
+/** Every polling place in the seat, in the order they report, with the player's share in each. */
 export function nightBooths(seat:string,seed:number,share:number,standing:readonly number[]=[]):Booth[]{
  const p=seatFile(seat)?.places
  const r=rng(seed^hash(seat))
@@ -91,7 +91,7 @@ export const achievements:Achievement[]=[
  {id:'landslide',icon:'🌊',name:'Landslide',detail:'Win 60% or more'},
  {id:'every',icon:'🗺️',name:'Every Booth',detail:'Win every polling place'},
 ]
-export function earnedTonight({share,won,booths,t,primary,rival,diff}:{share:number,won:boolean,booths:readonly Booth[],t:readonly Tick[],primary:Record<string,number>,rival?:string,diff:number}){
+export function earnedTonight({share,won,booths,t,primary,rival,diff,me='ALP'}:{share:number,won:boolean,booths:readonly Booth[],t:readonly Tick[],primary:Record<string,number>,rival?:string,diff:number,me?:string}){
  const ids=new Set<string>()
  if(!won)return ids
  ids.add('held')
@@ -100,7 +100,7 @@ export function earnedTonight({share,won,booths,t,primary,rival,diff}:{share:num
  booths.forEach(b=>{if(b.kind==='booth'&&b.area!==undefined)areas.set(b.area,[...(areas.get(b.area)??[]),b.v>=50])})
  if([...areas.values()].some(v=>v.length>=2&&v.every(Boolean)))ids.add('sweep')
  if(diff>0)ids.add('par')
- if(rival&&(primary.ALP??0)<(primary[rival]??0))ids.add('prefs')
+ if(rival&&(primary[me]??0)<(primary[rival]??0))ids.add('prefs')
  if(share<50.5)ids.add('photo')
  if(share>=60)ids.add('landslide')
  if(booths.every(b=>b.v>=50))ids.add('every')

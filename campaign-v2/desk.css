@@ -55,7 +55,7 @@ body:has(.cdesk){background:#e9e1cd}
 :where(.cdesk) .gauge i{position:absolute;inset:0;background:var(--ink);transform-origin:0 0;animation:fill .5s var(--settle)}
 :where(.cdesk) .gauge u{position:absolute;top:0;bottom:0;width:2px;background:var(--stock)}:where(.cdesk) .gauge .mark75{background:var(--gilt)}
 :where(.cdesk) .gaugeKey{display:grid;grid-template-columns:repeat(3,1fr);margin-top:5px;font-size:13px;color:var(--sub);text-align:center}
-:where(.cdesk) .youHead{display:flex;gap:14px}:where(.cdesk) .youHead img{width:auto;height:112px;border:3px solid var(--alp);border-radius:8px;flex:none}:where(.cdesk) .youHead h3{font-size:22px}:where(.cdesk) .youHead p{margin-top:5px}
+:where(.cdesk) .youHead{display:flex;gap:14px}:where(.cdesk) .youHead img{width:auto;height:112px;border:3px solid var(--mine,var(--alp));border-radius:8px;flex:none}:where(.cdesk) .youHead h3{font-size:22px}:where(.cdesk) .youHead p{margin-top:5px}
 :where(.cdesk) .panel .traits{display:block}:where(.cdesk) .traits dt{margin-top:11px}:where(.cdesk) .traits dt.good:before,:where(.cdesk) .traits dt.bad:before{content:"+";display:inline-grid;place-items:center;width:19px;height:19px;margin-right:7px;border-radius:50%;background:#2f6b3f;color:#fff;font-size:14px;line-height:1}:where(.cdesk) .traits dt.bad:before{content:"−";background:#8c4a12}
 .cdesk .menuRow{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:46px;margin-top:8px;padding:6px 13px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);text-align:left;transition:background-color .14s}
 .cdesk .menuRow:hover{background:var(--soft)}:where(.cdesk) .menuRow small{font-weight:500;color:var(--sub)}
@@ -224,7 +224,7 @@ body:has(.cdesk){background:#e9e1cd}
 .cdesk .resolution .mast,.cdesk .bulletinTop,.cdesk .resolution .pinnedPoll{background:var(--dark);color:var(--onDark)}.cdesk .resolution .mast{border-bottom:1px solid #4a4335}.cdesk .bulletinTop{border-bottom:3px solid var(--gilt)}
 .cdesk .resolution .kicker,.cdesk .bulletinTop :is(small,b),.cdesk .housePulse{color:var(--gold)}.cdesk .resolution .mast strong{font-size:15px;color:var(--onDark)}
 .cdesk .bulletinTop h2{font:700 clamp(24px,4vw,34px)/1.1 var(--display)}.cdesk .paper h2{font:700 clamp(22px,3.4vw,28px)/1.12 var(--display);color:var(--ink)}.cdesk .subhead{font:500 15px/1.4 var(--text);color:#3f392e}
-.cdesk .pollNumbers{font-family:var(--display)}.cdesk .pollFill{background:var(--alp)}.cdesk .pollTrack{background:#4a4335}.cdesk .pollMid{background:var(--gold)}.cdesk .seatColumn{background:#4a4335;border-radius:6px}
+.cdesk .pollNumbers{font-family:var(--display)}.cdesk .pollFill{background:var(--mine,var(--alp))}.cdesk .pollTrack{background:#4a4335}.cdesk .pollMid{background:var(--gold)}.cdesk .seatColumn{background:#4a4335;border-radius:6px}
 .cdesk :is(.sceneSvg){border-color:var(--line)}.cdesk .tallyBar{background:var(--dark);border-radius:8px}.cdesk .stepCaption{color:var(--onDark2)}.cdesk .runningReach{background:#4a4335}.cdesk .runningReach.pos{background:#2f6b3f}
 .cdesk .verdictPill{letter-spacing:0;text-transform:none;font:700 13.5px/1 var(--text);padding:7px 12px}
 .cdesk :is(.resolution,.bulletin) footer{background:var(--soft);border-color:#d5c8a6}

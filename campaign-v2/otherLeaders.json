@@ -1,0 +1,72 @@
+{
+ "angus_taylor": {
+  "name": "Angus Taylor",
+  "party": "LIB",
+  "number": 0,
+  "total": 0,
+  "grade": "A",
+  "strength": "Inflation Hawk",
+  "liability": "Two-Front Squeeze",
+  "art": {
+   "src": "assets/img/cards/angus-taylor.webp",
+   "pos": "50% 22%",
+   "credit": "Wikimedia Commons · Peter Dutton and Angus Taylor 2018.jpg · cropped from the original game card."
+  }
+ },
+ "david_shoebridge": {
+  "name": "David Shoebridge",
+  "party": "GRN",
+  "number": 0,
+  "total": 0,
+  "grade": "D",
+  "strength": "Renters’ Advocate",
+  "liability": "Senate Standoff",
+  "art": {
+   "src": "assets/img/cards/david-shoebridge.webp",
+   "pos": "50% 20%",
+   "credit": "From the original game card."
+  }
+ },
+ "pauline_hanson": {
+  "name": "Pauline Hanson",
+  "party": "ON",
+  "number": 0,
+  "total": 0,
+  "grade": "B",
+  "strength": "Hanson–Joyce Ticket",
+  "liability": "Two Alphas",
+  "art": {
+   "src": "assets/img/cards/pauline-hanson.webp",
+   "pos": "50% 20%",
+   "credit": "From the original game card."
+  }
+ },
+ "campaign_manager": {
+  "name": "Campaign Manager",
+  "party": "IND",
+  "number": 0,
+  "total": 0,
+  "grade": "N",
+  "strength": "Local Machine",
+  "liability": "No Party Behind You",
+  "art": {
+   "src": "assets/img/campaign-cards/volunteers.webp",
+   "pos": "45% 62%",
+   "credit": "ZonkaWonka · Wikimedia Commons · Public domain · Stands in for your own campaign team."
+  }
+ },
+ "matt_canavan": {
+  "name": "Matt Canavan",
+  "party": "NAT",
+  "number": 0,
+  "total": 0,
+  "grade": "C",
+  "strength": "Regional Champion",
+  "liability": "City Disconnect",
+  "art": {
+   "src": "assets/img/members/sen-matthew-canavan.jpg",
+   "pos": "50% 12%",
+   "credit": "Parliamentary portrait from the simulator member directory."
+  }
+ }
+}

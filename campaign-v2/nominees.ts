@@ -5,10 +5,10 @@ import {effectWords,memberEffect,type Stop} from './memberEffects.ts'
 import {atRival,isForum,type Pick3} from './hand.ts'
 
 // Members who are not in the card collection. Everyone else brings their card's name and number.
-const member=(name:string,file:string)=>({name,party:'ALP',grade:'N' as const,number:0,total:0,
+const member=(name:string,file:string,party='ALP')=>({name,party,grade:'N' as const,number:0,total:0,
  art:{src:'assets/img/members/'+file+'.jpg',pos:'50% 15%',credit:'Parliamentary portrait from the simulator member directory.'}})
 type MemberId=keyof typeof members
-const rest=Object.fromEntries((Object.keys(members) as MemberId[]).filter(id=>!Object.hasOwn(leaders,id)).map(id=>[id,member(members[id][0],members[id][1])])) as Record<Exclude<MemberId,keyof typeof leaders>,ReturnType<typeof member>>
+const rest=Object.fromEntries((Object.keys(members) as MemberId[]).filter(id=>!Object.hasOwn(leaders,id)).map(id=>[id,member(members[id][0],members[id][1],members[id][6])])) as Record<Exclude<MemberId,keyof typeof leaders>,ReturnType<typeof member>>
 export const nominees={
  ali_france:{name:'Ali France',party:'ALP',grade:'N',number:0,total:0,
   art:{src:'assets/img/members/ali-france.jpg',pos:'50% 15%',credit:'Parliamentary portrait from the simulator member directory.'}},
@@ -19,7 +19,10 @@ export const nominees={
 }
 export type Nominee=keyof typeof nominees
 const memberTraits=Object.fromEntries((Object.keys(members) as MemberId[]).map(id=>{const [,,g,good,b,bad]=members[id];return [id,[g,effectWords(good,false),b,effectWords(bad,true)]]})) as Record<MemberId,string[]>
+/** Party leaders who are not running in this seat have no candidate traits of their own yet. */
+const guest=['Party Leader','No candidate traits of their own.','Guest','No candidate traits of their own.']
 export const localTraits={
+ matt_canavan:guest,david_shoebridge:guest,pauline_hanson:guest,campaign_manager:guest,
  ...adaptedTraits({
   field:['Ground Organiser','Local crews gain 2 reach.','Press Pressure','Media crews lose 3 reach.'],
   forum:['Community Voice','Forums and listening sessions gain 5 reach.','Live Scrutiny','Media diary checks lose 10 percentage points.'],

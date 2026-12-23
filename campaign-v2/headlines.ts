@@ -1,3 +1,4 @@
+import {speakAll} from './sides.ts'
 import {atRival} from './hand.ts'
 import {nominees,type Nominee} from './nominees.ts'
 import {leaders,type Leader} from './calendar.ts'
@@ -30,7 +31,8 @@ function pickScene(entry:TurnResult):{scene:DispatchScene,sceneLabel:string}{
  return {scene:'street',sceneLabel:'Local streetfront'}
 }
 
-export function turnStory(entry:TurnResult,seat:string,nominee?:Nominee,leader?:Leader):TurnStory{
+export const turnStory=(entry:TurnResult,seat:string,nominee?:Nominee,leader?:Leader)=>speakAll(laborStory(entry,seat,nominee,leader),seat)
+function laborStory(entry:TurnResult,seat:string,nominee?:Nominee,leader?:Leader):TurnStory{
  const [v,d,c]=entry.cards
  const {assessment:a,success,delta}=entry
  const name=nominee?nominees[nominee].name:'Ali France'
@@ -318,7 +320,8 @@ const pressCopy:Record<string,{
 
 /** The headline each answer can lead to. The gamble has two. */
 export const tomorrow=(id:string)=>{const c=pressCopy[id];return c?[[c.pledgeHeadline],[c.winHeadline,c.lossHeadline],[c.briefHeadline]]:[[],[],[]]}
-export function pressConsequence(response:NonNullable<TurnResult['response']>,seat:string):PressConsequence{
+export const pressConsequence=(response:NonNullable<TurnResult['response']>,seat:string)=>speakAll(laborConsequence(response,seat),seat)
+function laborConsequence(response:NonNullable<TurnResult['response']>,seat:string):PressConsequence{
  const {card,option,effect,power,success}=response
  const copy=pressCopy[card.id]??{
   topic:'Campaign credibility',

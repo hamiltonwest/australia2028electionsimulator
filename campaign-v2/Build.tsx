@@ -4,9 +4,10 @@ import {useEffect,useLayoutEffect,useMemo,useRef,useState,type CSSProperties} fr
 import {seats,results,historical,imageOf,portraitOf} from './data'
 import {betaScenarios,house,houseLine,moods,scenarios,type Scenario} from './house'
 import {Emblem} from './Emblem'
-import {official,partyNames} from './partyColours'
+import {official,partyNames,partyWord,coalitionParty} from './partyColours'
 import {d} from './Local'
-import {homes,seatNames,eligible,incumbent,progress,type SeatName} from './progress'
+import {homes,leadersOf,seatNames,eligible,incumbent,progress,suits,type SeatName} from './progress'
+import {sideOf,wordsOf} from './sides'
 import {leaders,type Leader} from './calendar'
 import {effects} from './cardRun'
 import {nominees,localTraits,type Nominee} from './nominees'
@@ -162,8 +163,10 @@ function useShapes(){
  return list
 }
 // ——— Candidates and members: a campaign corkboard instead of a stretched portrait ———
-const partyLong:Record<string,string>={...Object.fromEntries(Object.entries(parties).map(([k,v])=>[k,v[1]==='Labor'?'Labor':v[0].length>9?v[1]:v[0]])),LNP:'LNP',COA:'Coalition',DEM:'DEM',ONP:'ON'}
-const finalists:Record<string,string>={ALP:'Labor',LP:'Liberal',LNP:'LNP',NP:'NAT',GRN:'Greens',IND:'IND',ON:'ON',KAP:'KAP',XEN:'CA',CA:'CA'}
+const cardParty=(code:string)=>code==='DEM'?'Democrats':code==='ONP'?'One Nation':partyWord(code)
+/** One line of the index card, set smaller when the party's full name needs the room. */
+const Line=({text,kind=''}:{text:string,kind?:string})=><span className={'ck-l '+kind} style={{'--n':text.length} as CSSProperties}>{text}</span>
+const against=(code:string,by:number)=>'vs '+partyWord(code)+(partyWord(code).length>10?' · ':' · margin ')+by.toFixed(1)
 function Cork({name,seat,party,photo,fallback}:{name:string,seat:string,party:string,photo:string,fallback:{src:string,pos:string}}){
  const shapes=useShapes(),shape=shapes.find(s=>s.name===seat),row=rows.find(r=>r.name===seat)
  const [src,setSrc]=useState(photo)
@@ -176,11 +179,11 @@ function Cork({name,seat,party,photo,fallback}:{name:string,seat:string,party:st
   <span className="ck-photo" style={{'--n':Math.max(10,name.length)} as CSSProperties}><img src={src} alt="" style={src===photo?undefined:{objectPosition:fallback.pos}} onError={()=>setSrc('../'+fallback.src)}/><b>{name}</b><i className="ck-pin"/></span>
   <span className="ck-note"><i className="ck-tape"/>
    {shape?<svg viewBox={pad(shape.box)} preserveAspectRatio="xMidYMid meet"><path d={shape.d}/></svg>:<span className="ck-blank"/>}
-   <b>{seat}</b></span>
+   <b style={{'--n':seat.length} as CSSProperties}>{seat}</b></span>
   <span className="ck-card"><i className="ck-pin small"/>
-   <span className="ck-l ck-h">{partyLong[party]??party}{row?' · '+row.state:''}</span>
-   {by?<><span className="ck-l ck-b">{by.year}: {finalists[by.winner]??by.winner} {by.share.toFixed(1)}%</span><span className="ck-l">By-election vs {finalists[by.runner]??by.runner} · {(by.share-50).toFixed(1)}</span></>:
-   a&&b?<><span className="ck-l ck-b">2025: {finalists[a[1]]??a[1]} {share.toFixed(1)}%</span><span className="ck-l">vs {finalists[b[1]]??b[1]} · margin {(share-50).toFixed(1)}</span></>:<span className="ck-l ck-b">New Seat</span>}
+   <Line kind="ck-h" text={cardParty(party)+(row?' · '+row.state:'')}/>
+   {by?<><Line kind="ck-b" text={by.year+': '+partyWord(by.winner)+' '+by.share.toFixed(1)+'%'}/><Line text={'By-election vs '+partyWord(by.runner)+' · '+(by.share-50).toFixed(1)}/></>:
+   a&&b?<><Line kind="ck-b" text={'2025: '+partyWord(a[1])+' '+share.toFixed(1)+'%'}/><Line text={against(b[1],share-50)}/></>:<Line kind="ck-b" text="New Seat"/>}
   </span>
  </span>
 }
@@ -237,7 +240,7 @@ function Logo({party}:{party:string}){
 }
 // A short row of faces: the current pick and a few others, with the rest in a pop-up grid.
 // The parliamentary directory includes current members and some Vault portraits.
-const archival=new Set(['Malcolm Fraser','John Gorton','Harold Holt','John McEwen','Doug Anthony','Tim Fischer','Joh Bjelke-Petersen','Don Chipp','Natasha Stott Despoja'])
+const archival=new Set(['Campaign Manager','Malcolm Fraser','John Gorton','Harold Holt','John McEwen','Doug Anthony','Tim Fischer','Joh Bjelke-Petersen','Don Chipp','Natasha Stott Despoja'])
 const pickerArt=(person:{name:string,art:{src:string,pos:string}})=>archival.has(person.name)?person.art:portraitOf(person.name)
 type Item={id:string,name:string,art:{src:string,pos:string},open:boolean,vault?:boolean}
 function Picker({label,items,value,pick,attr}:{label:string,items:Item[],value?:string,pick:(id:string)=>void,attr?:string}){
@@ -302,24 +305,24 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
  const p=useMemo(()=>progress(localStorage),[])
  const row=rows.find(r=>r.name===seat)!
  const ready=row.ready
- const forecast=useMemo(()=>house(d,window.ENGINE.count,seat,0,undefined,scenario),[seat,scenario])
+ const forecast=useMemo(()=>house(d,window.ENGINE.count,seat,0,undefined,scenario),[seat,scenario]),side=sideOf(seat),mineWords=wordsOf(seat)
  const home=ready?homes[seat as SeatName]:undefined
- const members=ready?(Object.keys(nominees) as Nominee[]).filter(id=>eligible(p,seat as SeatName,id,incumbent)):[]
+ const members=ready?(Object.keys(nominees) as Nominee[]).filter(id=>eligible(p,seat as SeatName,id,leadersOf(seat)[0])):[]
  const nominee=pickedNominee&&members.includes(pickedNominee)?pickedNominee:home
  // Party leaders come only from the candidate's own party.
- const candParty=nominee?nominees[nominee].party:'ALP'
- const sameParty=(Object.keys(leaders) as Leader[]).filter(id=>leaders[id].party===candParty)
+ const guest=nominee&&nominees[nominee].grade==='V'?nominees[nominee].party:undefined
+ const sameParty=side==='ALP'?(Object.keys(leaders) as Leader[]).filter(id=>leaders[id].party===(guest??'ALP')):[...leadersOf(seat),...(Object.keys(leaders) as Leader[]).filter(id=>leaders[id].grade==='V'&&suits(seat,id))]
  const options:Leader[]=ready?sameParty.filter(id=>eligible(p,seat as SeatName,home!,id)):[incumbent]
- const leader:Leader=options.includes(pickedLeader)?pickedLeader:options[0]??incumbent
- // The figure follows Labor when Labor is in the final two, otherwise the seat's leader.
- const previous=byElections[seat]
- const local1=forecast.local,focus=local1.winner==='ALP'||local1.runner==='ALP'?'ALP':local1.winner
+ const leader:Leader=options.includes(pickedLeader)?pickedLeader:options[0]??leadersOf(seat)[0]
+ // The figure follows the seat's own party when it is in the final two, otherwise the seat's leader.
+ const previous=byElections[seat],wonBy=previous?.winner??results(seat)?.f?.[0]?.[1]??row.party
+ const local1=forecast.local,focus=local1.winner===side||local1.runner===side?side:local1.winner
  const laborAhead=local1.winner===focus
  const labor=laborAhead?50+local1.margin:50-local1.margin
- const focusName=forecast.names[focus]??focus
- const mine=ready||row.party==='ALP'?'ALP':coalitionCodes.has(row.party)?'COA':local1.winner==='ALP'||local1.winner==='COA'?local1.runner:local1.winner
+ const focusName=focus===side?mineWords.name:forecast.names[focus]??focus
+ const mine:string=side
  const other=local1.winner===mine?local1.runner:local1.winner
- const tone=(code:string)=>code==='ALP'?'#c94a46':code==='COA'?'#5f7fae':code==='GRN'?'#3f9a5e':code==='ON'?'#e07b3a':'#8f9599'
+ const tone=(code:string)=>code==='ALP'?'#c94a46':code==='COA'?(coalitionParty(row.state,seats.find(s=>s.n===seat)?.b)==='NAT'?'#3d7f5f':'#5f7fae'):code==='GRN'?'#3f9a5e':code==='ON'?'#e07b3a':'#8f9599'
  const rival=forecast.names[other]??other
  // The seat's own file arrives when the seat is chosen.
  const [,arrived]=useState(''),[trouble,setTrouble]=useState('')
@@ -380,7 +383,7 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
  const cardClass=(id:'c1'|'c2',extra='')=>'bd-card '+id+extra+(id===front?' front':' back')+(tap?.id===id?(id===front?' tap':''):'')
  const title=mode==='national'?nat.name+' for '+(party==='ALP'?'Labor':'the Coalition'):row.member+' in '+seat
  // Draft A (ticket): one heading, the leader on its own line and the facts as chips.
- const lead2=mode==='national'?<>{nat.office} · <b>national campaign</b></>:ready?<>with <b>{lead.name}</b> as leader</>:<>{seat} arrives in a later wave</>
+ const lead2=mode==='national'?<>{nat.office} · <b>national campaign</b></>:ready?leader==='campaign_manager'?<>with your own <b>campaign team</b></>:<>with <b>{lead.name}</b> as leader</>:<>{seat} arrives in a later wave</>
  const diffWord=mode==='local'?difficulty(local1.margin,local1.winner===mine):''
  const unit=runLength.split(' ')[1]
  const chips:{key:string,pre?:string,n?:string|number,post?:string,tone?:string}[]=mode==='national'?[{key:'d',n:DAYS,post:' '+unit},{key:'s',n:150,post:' seats'},{key:'g',n:76,post:' to govern'}]:
@@ -452,17 +455,17 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
     <div className="bd-stage cmp">
      {mode==='national'?<div key={'n'+party} className="bd-card c1 solo"><Portrait code={party==='ALP'?'ALP':'LIB'} person={served(nationalCards[party],party==='ALP'?leaderService.anthony_albanese:memberService.Hume)} service={party==='ALP'?leaderService.anthony_albanese:memberService.Hume} coalition={party==='COA'} badge={nat.office} caption="National" traits={[nat.strength,nat.good,nat.liability,nat.bad]} label="" choose={()=>{}}/></div>:
      ready&&cand&&nominee?<>
-      <div key={'c'+seat+nominee} className={cardClass('c1')} style={{'--nl':Math.max(10,cand.name.length)} as CSSProperties} onClick={()=>touch('c1')}><Portrait person={served(cand,candService)} service={cand.grade==='V'?undefined:candService} candidate={nominee} badge="Candidate" caption={seat} traits={localTraits[nominee]} label="" choose={()=>{}}
-       art={<Cork name={cand.name} seat={seat} party={cand.grade==='V'?cand.party:'ALP'} photo={'../'+pickerArt(cand).src} fallback={cand.art}/>}/></div>
-      <div key={'l'+leader} className={cardClass('c2')} style={{'--nl':Math.max(10,lead.name.length)} as CSSProperties} onClick={()=>touch('c2')}><Portrait person={served(lead,leaderService[leader])} service={lead.grade==='V'?undefined:leaderService[leader]} party={leader} badge="Party Leader" caption="Party-Wide" traits={[lead.strength,effects[leader][0],lead.liability,effects[leader][1]]} label="" choose={()=>{}}/></div>
-      <div className="bd-tags" aria-hidden="true"><span>Candidate</span><span>Leader</span></div>
+      <div key={'c'+seat+nominee} className={cardClass('c1')} style={{'--nl':Math.max(10,cand.name.length)} as CSSProperties} onClick={()=>touch('c1')}><Portrait code={cand.grade==='V'?undefined:row.party} person={served(cand,candService)} service={cand.grade==='V'?undefined:candService} candidate={nominee} badge="Candidate" caption={seat} traits={localTraits[nominee]} label="" choose={()=>{}}
+       art={<Cork name={cand.name} seat={seat} party={cand.grade==='V'?cand.party:row.party} photo={'../'+pickerArt(cand).src} fallback={cand.art}/>}/></div>
+      <div key={'l'+leader} className={cardClass('c2')} style={{'--nl':Math.max(10,lead.name.length)} as CSSProperties} onClick={()=>touch('c2')}><Portrait code={lead.grade==='V'||side==='ALP'?undefined:leader==='campaign_manager'?row.party:lead.party} person={served(lead,leaderService[leader])} service={lead.grade==='V'?undefined:leaderService[leader]} party={leader} badge={leader==='campaign_manager'?'Your Team':'Party Leader'} caption={leader==='campaign_manager'?seat:'Party-Wide'} traits={[lead.strength,effects[leader][0],lead.liability,effects[leader][1]]} label="" choose={()=>{}}/></div>
+      <div className="bd-tags" aria-hidden="true"><span>Candidate</span><span>{leader==='campaign_manager'?'Campaign Team':'Leader'}</span></div>
      </>:<div key={'m'+seat} className="bd-card c1 solo soon"><Portrait person={served(memberCard,memberService[seat])} service={memberService[seat]} code={row.party} team={partyName[row.party]} badge="Sitting Member" caption={seat} art={<Cork name={row.member} seat={seat} party={row.party} photo={imageOf(row.member)} fallback={memberCard.art}/>} traits={['Campaign Style','Arrives with this seat’s data.','Coming Soon',seat+' needs its map, places and areas first.']} label="" choose={()=>{}}/>
       <span className="bd-ribbon">Coming in a later wave</span></div>}
     </div>
     {mode==='local'&&ready&&<div className="bd-pickers">
      {members.length>1&&<Picker label="Candidate" value={nominee} pick={id=>setNominee(id as Nominee)} items={members.map(id=>({id,name:nominees[id].name,art:pickerArt(nominees[id]),open:true}))}/>}
-     <Picker label="Party Leader" value={leader} pick={id=>setLeader(id as Leader)} attr="data-leader"
-      items={sameParty.filter(id=>leaders[id].grade!=='V'||options.includes(id)).map(id=>({id,name:leaders[id].name,art:pickerArt(leaders[id]),open:options.includes(id),vault:leaders[id].grade==='V'}))}/>
+     {sameParty.length>1&&<Picker label="Party Leader" value={leader} pick={id=>setLeader(id as Leader)} attr="data-leader"
+      items={sameParty.filter(id=>leaders[id].grade!=='V'||options.includes(id)).map(id=>({id,name:leaders[id].name,art:pickerArt(leaders[id]),open:options.includes(id),vault:leaders[id].grade==='V'}))}/>}
     </div>}
     {mode==='local'&&!ready&&(row.party==='ALP'||coalitionCodes.has(row.party))&&<button className="bd-alt" onClick={()=>{setParty(row.party==='ALP'?'ALP':'COA');setMode('national')}}>Lead {row.party==='ALP'?'Labor':'the Coalition'} nationally instead →</button>}
    </section>
@@ -489,7 +492,7 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
      <p className="bd-was">
       <strong>{previous?.year??2025}</strong>
       <span>{previous?'By-election · ':historical(seat)!==seat?historical(seat)+' · ':''}
-       <b style={{'--result':parties[previous?.winner??row.party]?.[2]} as CSSProperties}>{partyName[previous?.winner??row.party]}</b> by <b>{row.margin.toFixed(1)} points</b>
+       <b style={{'--result':(parties[wonBy]??parties[({LP:'LIB',NP:'NAT',GVIC:'GRN',XEN:'CA'} as Record<string,string>)[wonBy]])?.[2]} as CSSProperties}>{partyWord(wonBy)}</b> by <b>{row.margin.toFixed(1)} points</b>
       </span>
      </p>
     </>}

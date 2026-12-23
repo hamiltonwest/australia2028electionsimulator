@@ -9,7 +9,7 @@ import {createRequire} from 'node:module'
 import {files} from './allSeats.mjs'
 globalThis.location={search:'?effects=1'}
 const {begin,play,commit,reply,assess}=await import('./cardRun.ts'),{combinations,holdBlock,atRival}=await import('./hand.ts')
-const {localSites}=await import('./places.ts'),{homes}=await import('./progress.ts'),{areaOf}=await import('./areas.ts'),{putSeat}=await import('./seatFiles.ts')
+const {localSites}=await import('./places.ts'),{homes,leadersOf}=await import('./progress.ts'),{areaOf}=await import('./areas.ts'),{putSeat}=await import('./seatFiles.ts')
 const require=createRequire(import.meta.url)
 globalThis.window={};require('../assets/js/sim-data.js')
 const members=new Map(window.SIM.DATA.seats.map(s=>[s.n,s])),{nominees}=await import('./nominees.ts')
@@ -52,7 +52,7 @@ export function structure(seat,file=files[seat],map=undefined){
 export function campaigns(seat,count){
  const bad=[]
  for(let seed=0;seed<count&&bad.length<5;seed++){
-  const sites=localSites(seat);let save={...begin(seed,'anthony_albanese',homes[seat]),experiment:true}
+  const sites=localSites(seat);let save={...begin(seed,leadersOf(seat)[0],homes[seat]),experiment:true}
   try{
    let state=play(save,sites)
    for(let i=0;i<21;i++){

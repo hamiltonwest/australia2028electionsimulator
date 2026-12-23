@@ -87,7 +87,27 @@ One page, the same frame as the desk: dark top bar and cream stock, with Fraunce
 | **Wave 3 · Coalition seats** | 43 seats | Liberal, National, LNP and CLP members | Each seat passes X3 |
 | **Wave 4 · Crossbench** | 13 seats | A campaign manager card replaces the party leader | An independent finishes 21 days |
 
-**Where it is up to (23 Dec 2026):** X1, X2, X3 and Waves 1 and 2 are in the beta: all 94 Labor seats are playable. Next is X4, playing for any party.
+**Where it is up to (23 Dec 2026):** X1–X4 and Waves 1 and 2 are in the beta. All 94 Labor seats are playable, plus 11 pilots for every other party in the House. Next are the other 45 Coalition and crossbench seats.
+
+**X4 as built.** Every seat is played for its sitting member's party (`sides.ts`).
+
+| Seat | Candidate | Party | Leader card |
+| --- | --- | --- | --- |
+| Hume | Angus Taylor | Liberal | Angus Taylor |
+| Goldstein | Tim Wilson | Liberal | Angus Taylor |
+| Cowper | Pat Conaghan | Nationals | Matt Canavan |
+| Maranoa | David Littleproud | LNP | Matt Canavan |
+| Bowman | Henry Pike | LNP | Angus Taylor |
+| Ryan | Elizabeth Watson-Brown | Greens | David Shoebridge |
+| New England | Barnaby Joyce | One Nation | Pauline Hanson |
+| Indi | Helen Haines | Independent | Campaign Manager |
+| Warringah | Zali Steggall | Community Strong | Campaign Manager |
+| Mayo | Rebekha Sharkie | Centre Alliance | Campaign Manager |
+| Kennedy | Bob Katter | Katter’s Party | Campaign Manager |
+
+- The vote share, forecast, rival, top bar, election night, stories and how-to-vote card all follow the player's party. The rival is whoever the seat's count puts against them.
+- Union Organisers is a Labor card. Other parties hold the same card under their own name: Branch Members, Climate Volunteers, Market Stall Team, Community Volunteers or Station Hands.
+- Labor campaigns give exactly the same results as before.
 
 | Wave 1 seat | Type | Candidate | Strength |
 | --- | --- | --- | --- |
@@ -135,7 +155,7 @@ What the ten taught us:
 | --- | --- | --- | --- |
 | **P1 · Shell** | New page layout for the 5 current seats: finder, card stage, race panel, Start, phone stepper | Nothing | Three taps to a campaign on phone and desktop. The standard game is unchanged |
 | **P2 · Data pipeline** | X1–X3 and Waves 1–2 in section 5 | P1 | Every playable seat passes the 1,000-campaign checks (calendar, free stop, affordable plan) |
-| **P3 · Any party** | Party colours and wording, rival by runner-up, campaign manager for the crossbench (X4 and Waves 3–4 in section 5) | P2 wave 1 | A Coalition MP and an independent each finish 21 days with correct colours throughout |
+| **P3 · Any party** | Party colours and wording, rival by runner-up, campaign manager for the crossbench (X4 built, Waves 3–4 to come, section 5) | P2 wave 1 | A Coalition MP and an independent each finish 21 days with correct colours throughout |
 | **P4 · Binder and Store** | Re-skinned album and packs on the shared economy | P1 | Tokens and Dust match the classic save. Opened cards are playable at once |
 | **P5 · Loadout** | Choose or ban cards for your deck | C3 decks | Every loadout still has an affordable plan every day |
 

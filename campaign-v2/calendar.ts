@@ -2,6 +2,7 @@ import {longDates} from './days.ts'
 import {dates,news} from './game.ts'
 import standard from './leaders.json' with {type:'json'}
 import {vault} from './vault.ts'
+import others from './otherLeaders.json' with {type:'json'}
 // Keep the original binder data intact. Campaign headings also appear in turn reports.
 const campaignTitles:Record<string,string>={
  'The Submarine Bill':'Media Scrutiny','Coup Scar':'Rival Pressure','The Ghost of 2019':'Hostile Crowds',
@@ -16,9 +17,11 @@ function title(name:string){
   ['the','of','for','and','with','on','to'].includes(part)?word:prefix+part[0].toUpperCase()+part.slice(1))
 }
 const roster={...standard,...vault}
-const leaders=Object.fromEntries(Object.entries(roster).map(([id,p])=>[id,{
+const known=Object.fromEntries(Object.entries(roster).map(([id,p])=>[id,{
  ...p,strength:title(p.strength),liability:title(p.liability)
 }])) as typeof roster
+/** Leaders of the other parties, and the campaign manager who stands behind an independent (beta). */
+const leaders={...known,...others}
 export type Leader=keyof typeof leaders
 export {leaders}
 export {longDates}

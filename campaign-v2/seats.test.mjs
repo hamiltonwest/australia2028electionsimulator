@@ -35,14 +35,14 @@ test('candidate traits do what their words say',()=>{
  for(const id of Object.values(homes))assert.equal(localTraits[id].length,4,id)
 })
 test('Labor missing the final two never reads as a better result',async()=>{
- const {laborShare,shareTable,inFinal}=await import('./house.ts')
+ const {shareOf,shareTable,inFinal}=await import('./house.ts')
  const near={winner:'ON',runner:'ALP',margin:4,primary:{ALP:30,ON:34,NAT:29}},out={winner:'NAT',runner:'ON',margin:1,primary:{ALP:28,ON:33,NAT:30}}
- assert.equal(laborShare(near),46);assert(!inFinal(out));assert(laborShare(out)<=45)
+ assert.equal(shareOf(near,'ALP'),46);assert(!inFinal(out));assert(shareOf(out,'ALP')<=45)
  const t=shareTable([out,{...out,primary:{ALP:29,ON:33,NAT:30}},near,{winner:'ALP',runner:'ON',margin:1,primary:{}}])
  for(let k=1;k<t.length;k++)assert(t[k]>t[k-1],t.join())
 })
 test('every member effect does what its words say, once in a plan it needs and never in one it does not',async()=>{
- const {members,memberSeats}=await import('./members.ts'),{good,bad,risky,memberEffect}=await import('./memberEffects.ts')
+ const {members,memberSeats,otherSeats}=await import('./members.ts'),{good,bad,risky,memberEffect}=await import('./memberEffects.ts')
  const card=(id,tag,more={})=>({id,tag,name:'x',...more}),tags=['local','media','rest'],plans=[]
  for(const vt of [...tags,'contest'])for(const rival of [false,true])for(const poll of [false,true])for(const d of [card('radio','media'),card('walk','local'),card('forum','local'),card('rest','rest')])
   for(const ct of tags)for(const repeat of [false,true])for(const size of ['large','medium','small'])for(const near of [true,false])
@@ -55,7 +55,7 @@ test('every member effect does what its words say, once in a plan it needs and n
  for(const [id,[,,,g,,b]] of Object.entries(members)){
   const on=plans.filter(good[g][2]),net=on.map(p=>memberEffect(g,b,p)[0]);assert(net.some(x=>x>=good[g][1]),id);assert(Math.max(...net)>0)
  }
- assert.equal(new Set(Object.values(members).map(m=>m.slice(2).join())).size,Object.keys(members).length)
- assert.equal(Object.keys(memberSeats).length,79)
- const labor=window.SIM.DATA.seats.filter(s=>s.inc==='ALP').map(s=>s.n).sort();assert.deepEqual(Object.keys(homes).sort(),labor)
+ assert.equal(new Set(Object.values(members).map(m=>m.slice(2,6).join())).size,Object.keys(members).length)
+ assert.equal(Object.keys(memberSeats).length-Object.keys(otherSeats).filter(s=>memberSeats[s]).length,79)
+ const labor=window.SIM.DATA.seats.filter(s=>s.inc==='ALP').map(s=>s.n).sort();assert.deepEqual(Object.keys(homes).sort(),[...labor,...Object.keys(otherSeats)].sort())
 })

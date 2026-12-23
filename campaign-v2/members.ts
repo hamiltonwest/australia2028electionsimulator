@@ -1,7 +1,7 @@
 // Wave 2, 23 December 2026: every other Labor member. The strength's name comes from the member's role, earlier work or electoral record.
 // Names only point at an effect below, so a new member needs one line. Roles checked against the ministry list of December 2026.
 import type {Bad,Good} from './memberEffects.ts'
-type Row=[name:string,file:string,strength:string,good:Good,weakness:string,bad:Bad]
+type Row=[name:string,file:string,strength:string,good:Good,weakness:string,bad:Bad,party?:string]
 export const members={
  tony_burke:["Tony Burke",'tony-burke','Home Affairs Minister','rivalMedia','Cabinet Workload','localCrew'],
  jason_clare:["Jason Clare",'jason-clare','Education Minister','forum','Portfolio Pressure','mediaOdds'],
@@ -82,6 +82,19 @@ export const members={
  alicia_payne:["Alicia Payne",'alicia-payne','Canberra Local','near','Public Service Town','mediaDiary'],
  david_smith:["David Smith",'david-smith','Union Official','localCrew','Independent Challenge','rival'],
  luke_gosling:["Luke Gosling",'luke-gosling','Army Veteran','rival','Knife-Edge Margin','large']
+,
+ // Members of every other party. The last entry is their party.
+ angus_taylor:['Angus Taylor','angus-taylor','Opposition Leader','allMedia','Always Travelling','localCrew','LIB'],
+ tim_wilson:['Tim Wilson','tim-wilson','Won It Back','rivalLocal','Marginal Ground','large','LIB'],
+ pat_conaghan:['Pat Conaghan','pat-conaghan','Held Off an Independent','forumLocal','Narrow Margin','rivalOdds','NAT'],
+ david_littleproud:['David Littleproud','david-littleproud','Former Nationals Leader','venueMedia','Vast Seat','far','NAT'],
+ henry_pike:['Henry Pike','henry-pike','Former Opposition Whip','crewAny','Quiet Achiever','mediaDiary','LIB'],
+ barnaby_joyce:['Barnaby Joyce','barnaby-joyce','New Colours','rival','Straight Talker','mediaOdds','ON'],
+ elizabeth_watson_brown:['Elizabeth Watson-Brown','elizabeth-watson-brown','Architect','venueLocal','Only Green in the House','rivalOdds','GRN'],
+ helen_haines:['Helen Haines','helen-haines','Nurse and Researcher','forumLocal','Spread-Out Seat','far','IND'],
+ zali_steggall:['Zali Steggall','zali-steggall','Olympic Medallist','fresh','New Party','localDiary','CSA'],
+ rebekha_sharkie:['Rebekha Sharkie','rebekha-sharkie','Hills Local','small','Party of One','mediaCrew','CA'],
+ katter_kennedy:['Bob Katter','bob-katter','Longest-Serving Member','mediaCrew','Vast Seat','far','KAP']
 } as const satisfies Record<string,Row>
 export const memberSeats={Watson:'tony_burke', Blaxland:'jason_clare', Chifley:'ed_husic', Barton:'ash_ambihaipahar',
  'Kingsford Smith':'matt_thistlethwaite', Newcastle:'sharon_claydon', Cunningham:'alison_byrnes', Whitlam:'carol_berry',
@@ -103,3 +116,6 @@ export const memberSeats={Watson:'tony_burke', Blaxland:'jason_clare', Chifley:'
  Kingston:'amanda_rishworth', Makin:'tony_zappia', Spence:'matt_burnell', Boothby:'louise_miller_frost',
  Sturt:'claire_clutterham', Franklin:'julie_collins', Bass:'jess_teesdale', Braddon:'anne_urquhart',
  Canberra:'alicia_payne', Bean:'david_smith', Solomon:'luke_gosling'} as const satisfies Record<string,keyof typeof members>
+/** Pilot seats for every other party (X4). */
+export const otherSeats={Hume:'angus_taylor',Goldstein:'tim_wilson',Cowper:'pat_conaghan',Maranoa:'david_littleproud',Bowman:'henry_pike','New England':'barnaby_joyce',
+ Ryan:'elizabeth_watson_brown',Indi:'helen_haines',Warringah:'zali_steggall',Mayo:'rebekha_sharkie',Kennedy:'katter_kennedy'} as const satisfies Record<string,keyof typeof members>

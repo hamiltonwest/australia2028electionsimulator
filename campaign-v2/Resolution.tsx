@@ -8,7 +8,8 @@ import {type Leader} from './calendar'
 import {useLayoutEffect,useState,type CSSProperties} from 'react'
 import {useEffect,useMemo,useRef} from 'react'
 import type {TurnResult} from './cardRun'
-import {house,type House,type Scenario} from './house'
+import {house,shareOf,type House,type Scenario} from './house'
+import {sideOf,wordsOf} from './sides'
 import {nationalTrail} from './national'
 import {d} from './Local'
 import {pts} from './trail'
@@ -148,8 +149,9 @@ const seatDelta=(n:number)=>n>0?'+'+n:n<0?'−'+Math.abs(n):'—'
 export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,resumed=false,archived=false,close,cards:homeCards}:Props&{cards?:Record<number,unknown>}){
  const {factor:rate,controls,run,skip,soundOn}=usePlayback(archived||resumed)
  const seat=result.local.name
- const before=useMemo(()=>house(d,window.ENGINE.count,seat,entry.start/100,nationalTrail(seed,turn-1,d,window.ENGINE.count,scenario).swing,scenario,homeCards),[seat,entry.start,turn,seed,scenario,homeCards])
- const column=useMemo(()=>seatStatus(before,result),[before,result])
+ const side=sideOf(seat),mine=wordsOf(seat)
+ const before=useMemo(()=>house(d,window.ENGINE.count,seat,entry.start/100,nationalTrail(seed,turn-1,d,window.ENGINE.count,scenario).swing,scenario,homeCards,undefined,side),[seat,entry.start,turn,seed,scenario,homeCards])
+ const column=useMemo(()=>seatStatus(before,result,side,mine.name),[before,result])
  const winner=result.names[result.local.winner]
  const deskStatus=column.flipped?seat+' moves to '+winner:winner+' leads by '+result.local.margin.toFixed(2)+' points'
  const headline=nationalTrail(seed,turn,d,window.ENGINE.count,scenario).reports.at(-1)??null
@@ -171,10 +173,10 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
   return ()=>{for(const id of timers)clearTimeout(id)}
  },[factor,timeline,run])
 
- const old=before.local.trace.at(-1)!.t[0],now=result.local.trace.at(-1)!.t[0]
+ const old=side==='ALP'?before.local.trace.at(-1)!.t[0]:shareOf(before.local,side),now=side==='ALP'?result.local.trace.at(-1)!.t[0]:shareOf(result.local,side)
  const shift=Math.round(now*100)-Math.round(old*100)
  // H1: the day's change in Labor's first preferences, shown before the after-preferences figure.
- const primaryShift=(result.local.primary.ALP??0)-(before.local.primary.ALP??0)
+ const primaryShift=(result.local.primary[side]??0)-(before.local.primary[side]??0)
  const verdict=classifyTurn(entry)
 
  useEffect(()=>{
@@ -290,7 +292,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
     {book.hint&&<p className="hint" data-on={pollStarted||undefined}>{book.hint}</p>}
     <div className="netRow" data-on={pollStarted||undefined}>
      <span>Net reach <b>{signed(book.net)}</b></span>
-     <span>Labor primary in {seat} <b>{pts(total)} pts</b></span>
+     <span>{mine.adj} primary in {seat} <b>{pts(total)} pts</b></span>
     </div>
     {book.notes.length>0&&<p className="notes">{book.notes.join(' · ')}</p>}
    </section>
@@ -340,7 +342,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
   <span className={`verdictPill pill-${verdict.tier}`}>{verdict.label}</span>
  </div>
  <div className="poll pinnedPoll">
-  <div className="verdictBanner"><small>{seat} · Labor after preferences</small>
+  <div className="verdictBanner"><small>{seat} · {mine.name} after preferences</small>
    <span className={`pollDelta ${shift>0?'up':shift<0?'down':'flat'}`}>{arrow} {Math.abs(shift/100).toFixed(2)} pts</span>
   </div>
   <div className="pollNumbers">

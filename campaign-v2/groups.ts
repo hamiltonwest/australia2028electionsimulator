@@ -25,9 +25,18 @@ export const LEAN=.06
 
 type Divide={k:string,load:number[]}
 /** One step with group g in this seat: the primary mix [ALP, Coalition, Greens, One Nation, independent] and the preference lean per minor party. */
-export function stepOf(g:Group,fz:number[],dfac:Divide[]){
+export function stepOf(g:Group,fz:number[],dfac:Divide[],me=0,foe=1){
  const i=dfac.findIndex(f=>f.k===g.fac),load=i<0?[1,-1,0,0,0]:dfac[i].load,w=presence(i<0?0:fz[i]??0)
  const gain=STEP*w
+ if(me){
+  // Another party's step: votes come from whoever the group leans to, and everyone but the main rival can preference you.
+  const mix=[0,0,0,0,0],others=[0,1,2,3,4].filter(j=>j!==me),w1=others.map(j=>Math.max(0,load[j])),sum=w1.reduce((a,b)=>a+b,0)
+  mix[me]=gain
+  if(sum>0)others.forEach((j,k)=>mix[j]=-gain*w1[k]/sum);else mix[foe]=-gain
+  const minor=others.filter(j=>j!==foe),w2=minor.map(j=>Math.max(0,load[j])),m=w2.reduce((a,b)=>a+b,0),lean:Record<number,number>={}
+  minor.forEach((j,k)=>lean[j]=LEAN*w*(m>0?w2[k]/m:1/minor.length))
+  return {mix,lean,presence:w}
+ }
  // Taken from the parties the group leans to (positive loads), or from the Coalition when it leans to none but Labor.
  const from=[1,2,3,4].map(j=>Math.max(0,load[j]))
  const total=from.reduce((a,b)=>a+b,0)
@@ -39,10 +48,10 @@ export function stepOf(g:Group,fz:number[],dfac:Divide[]){
  ;[2,3,4].forEach((j,k)=>lean[j]=LEAN*w*(m>0?minor[k]/m:1/3))
  return {mix,lean,presence:w}
 }
-/** Engine cards that tip minor-party preferences to Labor by `lean` (the share of each pile). `defaults` is engine.htvDefault. */
-export function leanCards(lean:Record<number,number>,defaults:Record<number,number[]>){
+/** Engine cards that tip other parties' preferences to `me` (Labor unless told) by `lean` (the share of each pile). `defaults` is engine.htvDefault. */
+export function leanCards(lean:Record<number,number>,defaults:Record<number,number[]>,me=0){
  const out:Record<number,{o:number[],o0:number[],f:number,f0:number}>={}
- for(const [k,v] of Object.entries(lean)){const j=+k;if(v>0){const o=[0,...defaults[j].filter(x=>x!==0)];out[j]={o,o0:o,f:v,f0:0}}}
+ for(const [k,v] of Object.entries(lean)){const j=+k;if(v>0){const o=[me,...defaults[j].filter(x=>x!==me)];out[j]={o,o0:o,f:v,f0:0}}}
  return out
 }
 
@@ -71,7 +80,7 @@ export const eventGroups:Record<string,[Shift,Shift,Shift,Shift]>={
  CAMP_B2_01:[{renters:1,families:1},{families:1},{families:-1},{}]
 }
 /** Preference Deals (H3) please some groups and annoy others. */
-export const dealGroups:Record<string,Shift>={greens:{renters:1,retirees:-1},independent:{rural:1},onenation:{tradies:1,rural:1,multicultural:-2,renters:-2},open:{}}
+export const dealGroups:Record<string,Shift>={greens:{renters:1,retirees:-1},independent:{rural:1},onenation:{tradies:1,rural:1,multicultural:-2,renters:-2},labor:{multicultural:1,families:1,rural:-1},coalition:{retirees:1,tradies:1,renters:-1},open:{}}
 
 export const clampStanding=(n:number)=>Math.max(-3,Math.min(3,n))
 export const describe=(s:Shift)=>Object.entries(s).filter(([,v])=>v).map(([id,v])=>groups[groupIndex[id as GroupId]].name+' '+(v!>0?'+':'−')+Math.abs(v!)).join(' · ')

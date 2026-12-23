@@ -18,7 +18,7 @@ const esc=(s:string)=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /** One card: the party whose card it is (e), its order of the other groups (o) and the share of its voters who follow it (f). */
 export type Card={o:number[],f:number}
 /** Who fronts the card. In the campaign the Labor card is the player's own: their name, seat and portrait. */
-export type Front={name:string,seat:string,photo?:string,pos?:string,credit?:string,cut?:string,backdrop?:Backdrop}
+export type Front={name:string,seat:string,party?:string,photo?:string,pos?:string,credit?:string,cut?:string,backdrop?:Backdrop}
 /** Campaign change: a member's cut-out stands in front of a softly blurred outdoor photo, as real how-to-vote cards do. */
 export type Backdrop={src:string,credit:string}
 export const backdrops:Backdrop[]=[
@@ -52,15 +52,15 @@ export function htvAlp(e:number,c:Card,front:Front,x:Opts){const L=front.name,se
     <p class="alp-auth">Campaign card for this simulation · not an official Labor how-to-vote card</p></div>`}
 
 // Coalition card, styled after a Victorian Liberal card. Same blocks and sizes as the Labor card so the two line up.
-export function htvLib(e:number,c:Card,front:Front,x:Opts){const L=front.name,seat=front.seat,pn='Liberal',hp=HTV_PHOTO[L],pic=hp?hp.src:front.photo,{sur,giv}=split(L)
-  const row=(j:number)=>j===e?`<li class="alp-me"><span class="alp-box"><i class="alp-n">1</i></span><span class="alp-cand"><b>${sur}</b>, ${giv}<small>${pn.toUpperCase()}</small></span><img class="alp-mini lib-mini" src="${A}logo-lib.png" alt=""></li>`:other(e,c,x)(j)
-  return `<div class="htvcard htv-alp htv-lib" role="tabpanel" aria-label="Coalition how-to-vote card">
-    <div class="lib-hero${hp?' hp':''}">${hp?`<img class="lib-hero-img" src="${hp.src}" alt="" title="${esc(hp.credit)}">`:''}<div class="alp-top lib-top"><h3 class="lib-name"><span>${esc(giv.toUpperCase())}</span>${esc(sur)}</h3>
+export function htvLib(e:number,c:Card,front:Front,x:Opts){const L=front.name,seat=front.seat,room=front.party,pn=room==='NAT'?'Nationals':room==='LNP'?'LNP':'Liberal',logo=room==='NAT'?partyLogoSource('nat'):room==='LNP'?partyLogoSource('lnp'):A+'logo-lib.png',hp=HTV_PHOTO[L],pic=hp?hp.src:front.photo,{sur,giv}=split(L)
+  const row=(j:number)=>j===e?`<li class="alp-me"><span class="alp-box"><i class="alp-n">1</i></span><span class="alp-cand"><b>${sur}</b>, ${giv}<small>${pn.toUpperCase()}</small></span><img class="alp-mini lib-mini" src="${logo}" alt=""></li>`:other(e,c,x)(j)
+  return `<div class="htvcard htv-alp htv-lib${room==='NAT'?' htv-nat':''}" role="tabpanel" aria-label="Coalition how-to-vote card">
+    <div class="lib-hero${hp?' hp':front.cut?' lib-cut':''}">${hp?`<img class="lib-hero-img" src="${hp.src}" alt="" title="${esc(hp.credit)}">`:''}<div class="alp-top lib-top"><h3 class="lib-name"${sur.length>6?` style="font-size:${Math.max(1.2,13.6/sur.length).toFixed(2)}rem"`:''}><span>${esc(giv.toUpperCase())}</span>${esc(sur)}</h3>
       <div class="lib-how"><div class="lib-how-t"><span>How to vote<br>${pn} in</span><b>${esc(seat||'Your Electorate')}</b></div><span class="lib-ico">${HTV_BOXSVG}</span></div></div>
-    <div class="alp-mid">${pic&&!hp?`<div class="alp-photo lib-photo"><img src="${pic}" alt=""></div>`:''}<p class="lib-slogan">A Fresh Start for Australia.<span>Vote ${pn} for a stronger economy and a safer future.</span></p><div class="alp-step lib-step"><b>Step 1.</b><small>Start here and number <em>every box</em>.</small></div></div></div>
+    <div class="alp-mid">${pic&&!hp?`<div class="alp-photo lib-photo"><img src="${front.cut??pic}" alt=""></div>`:''}<p class="lib-slogan">A Fresh Start for Australia.<span>Vote ${pn} for a stronger economy and a safer future.</span></p><div class="alp-step lib-step"><b>Step 1.</b><small>Start here and number <em>every box</em>.</small></div></div></div>
     <div class="alp-ballot lib-ballot"><p class="lib-bh"><small>(Green ballot paper)</small><b>You must number every box.</b><small>Electoral Division of <strong>${esc(seat||'Your Electorate')}</strong></small></p><ol>${HTV_BALLOT.map(row).join('')}</ol></div>
     ${foot('Coalition',e,c,x)}
-    <p class="alp-auth">Campaign card for this simulation · not an official Liberal how-to-vote card</p></div>`}
+    <p class="alp-auth">Campaign card for this simulation · not an official ${pn} how-to-vote card</p></div>`}
 
 // Greens card, styled after a Queensland Greens card.
 export function htvGrn(e:number,c:Card,front:Front,x:Opts){const L=front.name,seat=front.seat||'Your Electorate',hp=HTV_PHOTO[L],pic=hp?hp.src:front.photo,ppos=hp&&hp.pos?hp.pos:front.pos??'50% 20%',{sur,giv}=split(L),cr=hp?hp.credit:front.credit??''
@@ -91,7 +91,20 @@ export function htvOn(e:number,c:Card,front:Front,x:Opts){const L=front.name,sea
     <p class="alp-auth">Campaign card for this simulation · not an official One Nation how-to-vote card</p></div>`}
 
 // Independents and minor parties: the sandbox's plain card, until their own designs are drawn.
-export function htvPlain(e:number,c:Card,x:Opts){return `<div class="htvcard" style="--pc:${htvCol(e)}" role="tabpanel">
+export function htvPlain(e:number,c:Card,x:Opts,front?:Front){
+  if(front?.party){
+   // Campaign change: an independent or smaller party's candidate fronts their own card, on the shared card frame in their own colour.
+   const {sur,giv}=split(front.name),[label,colour,logo]=({CSA:['Community Strong','#0b7f8c','csa'],KAP:['Katter’s Australian Party','#8b2635','kap'],CA:['Centre Alliance','#b8621a','']} as Record<string,[string,string,string]>)[front.party]??['Independent','#4a5563','']
+   const row=(j:number)=>j===e?`<li class="alp-me"><span class="alp-box"><i class="alp-n">1</i></span><span class="alp-cand"><b>${sur}</b>, ${giv}<small>${label}</small></span></li>`:other(e,c,x)(j)
+   return `<div class="htvcard htv-alp htv-own" style="--r:${colour}" role="tabpanel" aria-label="${esc(front.name)} how-to-vote card">
+    <div class="alp-top"><span class="alp-pill">How to Vote</span>${logo?`<span class="alp-logo"><img src="${partyLogoSource(logo)}" alt="${label}"></span>`:''}
+      <h3 class="alp-name">${esc(front.name)}</h3><p class="alp-sub">${label} for ${esc(front.seat)}</p></div>
+    <div class="alp-mid">${front.cut?`<div class="alp-photo wide alp-cutout">${front.backdrop?`<img class="alp-bd" src="${front.backdrop.src}" alt="" title="${esc(front.backdrop.credit)}">`:''}<img class="alp-cut" src="${front.cut}" alt=""></div>`:`<div class="alp-photo wide"><img src="${front.photo}" alt="" style="object-position:${front.pos??''}"></div>`}<div class="alp-step"><b>Step 1</b><span>House of Representatives</span><small>Clearly number <em>every box</em> exactly as shown.</small></div></div>
+    <div class="alp-ballot alp-bal2"><p class="alp-bh"><small>(Small green ballot paper)</small><b>You must <u>number every box.</u></b><span>Electoral division of</span><strong>${esc(front.seat.toUpperCase())}</strong></p><ol>${HTV_BALLOT.map(row).join('')}</ol></div>
+    ${foot(label,e,c,x)}
+    <p class="alp-auth">Campaign card for this simulation · not an official how-to-vote card</p></div>`
+  }
+  return `<div class="htvcard" style="--pc:${htvCol(e)}" role="tabpanel">
       <div class="htvhd"><span class="htvk">How to Vote</span><b>${htvName(e)}</b></div>
       <ol class="htvlist"><li class="htv1"><span class="htvn">1</span><span class="htvp">${htvName(e)}</span></li>${c.o.map((j,k)=>`<li style="--qc:${htvCol(j)}"><span class="htvn">${k+2}</span><span class="htvp">${htvName(j)}</span>${x.edit?`<span class="htvmv"><button type="button" data-mv="-1" data-k="${k}" ${k===0?'disabled':''} aria-label="Move ${htvName(j)} up">▲</button><button type="button" data-mv="1" data-k="${k}" ${k===c.o.length-1?'disabled':''} aria-label="Move ${htvName(j)} down">▼</button></span>`:''}</li>`).join('')}</ol>
       ${predict(htvName(e),c,x)}</div>`}
@@ -99,6 +112,6 @@ export function htvPlain(e:number,c:Card,x:Opts){return `<div class="htvcard" st
 /** The sandbox's fronts for the other parties' cards. */
 export const fronts:Record<number,Front>={1:{name:'Angus Taylor',seat:'Hume'},2:{name:'Elizabeth Watson-Brown',seat:'Ryan'},3:{name:'Barnaby Joyce',seat:'New England'}}
 /** The card for party e, in its own design. */
-export function htvCardHtml(e:number,c:Card,front:Front,x:Opts){return e===0?htvAlp(e,c,front,x):e===1?htvLib(e,c,front,x):e===2?htvGrn(e,c,front,x):e===3?htvOn(e,c,front,x):htvPlain(e,c,x)}
+export function htvCardHtml(e:number,c:Card,front:Front,x:Opts){return e===0?htvAlp(e,c,front,x):e===1?htvLib(e,c,front,x):e===2?htvGrn(e,c,front,x):e===3?htvOn(e,c,front,x):htvPlain(e,c,x,front)}
 /** The sandbox's slip tabs for picking a card. */
 export function htvBar(sel:number,parties:number[],edited:(j:number)=>boolean){return `<div class="htvbar" role="tablist" aria-label="Party how-to-vote cards">${parties.map(j=>`<button type="button" role="tab" class="htvtab${edited(j)?' ed':''}" data-e="${j}" aria-selected="${sel===j}" style="--pc:${htvCol(j)}"><span class="htvt-band"></span><span class="htvt-box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M7.2 6.6 10.8 4.2V16"/><path d="M7.6 16h6.4"/></svg></span><span class="htvt-name">${htvName(j)}</span><span class="htvt-ed" title="Changed"></span></button>`).join('')}</div>`}

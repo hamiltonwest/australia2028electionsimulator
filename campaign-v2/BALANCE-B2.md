@@ -473,3 +473,24 @@ Same method: 60 campaigns each, wins for average play then play with decisions, 
 | Kingston | 63.7 → 62.5, 100 / 100 | 66.6 → 65.2, 100 / 100 | 60.0 → 59, 100 / 100 |
 | Canberra | 66.2 → 63.3, 100 / 100 | 70.8 → 67, 100 / 100 | 66.2 → 63.2, 100 / 100 |
 | Perth | 67.8 → 68.5, 100 / 100 | 64.5 → 61.9, 100 / 100 | 59.9 → 58, 100 / 100 |
+
+## X4 pilot seats (23 December 2026)
+
+Same method, for the player's own party. Wins are average play then play with decisions, in 100.
+
+| Seat | Blues: no campaign → par, wins | Recovers | Rebirth |
+| --- | --- | --- | --- |
+| Hume | 55.4 → 56.6, 100 / 98 | 57.8 → 59.4, 100 / 100 | 60.0 → 59.1, 98 / 98 |
+| Maranoa | 49.0 → 49.8, 48 / 70 | 52.2 → 52.3, 80 / 88 | 53.8 → 53.3, 90 / 93 |
+| New England | 48.6 → 51.3, 75 / 85 | 45.2 → 48.6, 40 / 45 | 43.8 → 48.1, 25 / 38 |
+| Kennedy | 55.2 → 52.7, 88 / 95 | 60.4 → 56.9, 100 / 100 | 57.7 → 54.4, 95 / 100 |
+| Bowman | 48.7 → 48.9, 42 / 50 | 54.6 → 55, 100 / 100 | 58.8 → 57.4, 98 / 100 |
+| Cowper | 50.8 → 52.3, 92 / 93 | 50.3 → 50.9, 67 / 93 | 53.4 → 53.1, 92 / 100 |
+| Goldstein | 57.1 → 55.9, 100 / 100 | 55.2 → 54.4, 98 / 100 | 59.2 → 57.6, 100 / 100 |
+| Ryan | 49.9 → 51.1, 67 / 90 | 45.0 → 45.2, 22 / 42 | 48.5 → 50.2, 60 / 82 |
+| Warringah | 51.8 → 51.4, 67 / 80 | 53.4 → 52.8, 88 / 95 | 49.1 → 49.7, 47 / 63 |
+| Mayo | 62.3 → 61.2, 100 / 100 | 60.5 → 59.7, 100 / 100 | 57.5 → 57.4, 100 / 100 |
+| Indi | 55.7 → 53.6, 97 / 97 | 57.0 → 55, 100 / 100 | 53.5 → 52.3, 82 / 95 |
+
+- Hume, Goldstein and Mayo are safe, as their polling says. Bowman, Maranoa, New England, Ryan and Warringah are real contests.
+- A candidate can finish third. Bowman and Hume sit close to that line against One Nation, so a few primary points can decide the seat.

@@ -60,5 +60,16 @@
  "Bean": {
   "Conder": "Tuggeranong",
   "Waramanga": "Weston Creek"
+ },
+ "Kennedy": {
+  "Goondi Bend": "Innisfail",
+  "Mount Isa City": "Mount Isa"
+ },
+ "Bowman": {
+  "Russell Island": "Bay Islands"
+ },
+ "New England": {
+  "South Tamworth": "Tamworth South",
+  "Quirindi": "Liverpool Plains"
  }
 }

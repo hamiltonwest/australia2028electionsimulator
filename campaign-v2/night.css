@@ -445,3 +445,5 @@
 .night .aP em img{width:28px;height:18px}
 .night .aWire em{display:inline-flex;align-items:center;gap:6px}
 .night .aWire em img{width:22px;height:15px}
+@media (max-width:760px){.aSeat{white-space:normal}.aSeat small{letter-spacing:.04em;line-height:1.2}}
+.aOut{margin:8px 12px 2px;font:700 14px/1.3 'Source Sans 3',sans-serif;color:#f2d28a}

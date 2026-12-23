@@ -95,10 +95,10 @@ const running=['NSW','ACT','VIC','TAS','QLD','SA','NT','WA']
 const LAND:Box=[112.6,Y(-9.8),154,Y(-43.9)],EAST:Box=[137.5,Y(-24),154,Y(-44)]
 const insets=cities.map(([name,[[s,w],[n,e]]])=>({name,box:[w,Y(n),e,Y(s)] as Box}))
 
-type Props={seat:string,booths:readonly Booth[],k:number,rival:string,phase:'wait'|'count'|'nation'|'settled',nation?:readonly Row[],names:Record<string,string>,won:boolean,
+type Props={me:string,seat:string,booths:readonly Booth[],k:number,rival:string,phase:'wait'|'count'|'nation'|'settled',nation?:readonly Row[],names:Record<string,string>,won:boolean,
  onReady:()=>void,onNation:()=>void,onHouse:(h:House)=>void,pace:number}
 
-export function NightMap({seat,booths,k,rival,phase,nation,names,won,onReady,onNation,onHouse,pace}:Props){
+export function NightMap({me,seat,booths,k,rival,phase,nation,names,won,onReady,onNation,onHouse,pace}:Props){
  const box=useRef<HTMLDivElement>(null),stack=useRef<HTMLDivElement>(null),over=useRef<HTMLDivElement>(null),tag=useRef<HTMLSpanElement>(null),hint=useRef<HTMLSpanElement>(null)
  const [ready,setReady]=useState(false),[view,setView]=useState<'seat'|'nation'>('seat'),[travel,setTravel]=useState(false),[state,setState]=useState('')
  // Everything the painter needs lives outside React, so drawing a frame never re-renders the page.
@@ -253,7 +253,7 @@ export function NightMap({seat,booths,k,rival,phase,nation,names,won,onReady,onN
    let e=g.pins[i]
    if(!e){
     e=g.pins[i]=document.createElement('i');e.className='nDrop'+(speed.current&&phase==='count'&&i===k-1?' drop':'')
-    e.style.setProperty('--p',colour(b.v>=50?'ALP':rival));e.style.setProperty('--s',String((i<FIRST?1:.77)*(roomy()?1.12:1)))
+    e.style.setProperty('--p',colour(b.v>=50?me:rival));e.style.setProperty('--s',String((i<FIRST?1:.77)*(roomy()?1.12:1)))
     e.style.setProperty('--t',(.46*(speed.current||1)).toFixed(2)+'s')
     e.innerHTML='<u></u><svg viewBox="-14 -34 28 36"><ellipse rx="5" ry="2.100" fill="#10182038"/><path d="M0 0Q-2.200-6-7.700-11A9 9 0 1 1 7.700-11Q2.200-6 0 0Z" fill="var(--p)" stroke="#fff" stroke-width="2"/><circle cy="-15.700" r="3.100" fill="#fff"/></svg>'
     pins.append(e)
@@ -386,7 +386,7 @@ export function NightMap({seat,booths,k,rival,phase,nation,names,won,onReady,onN
    if(!h)return
    let text=''
    const span=g.cam.w
-   if(span<3){const deg=span/g.size[0],b=booths.find(b=>b.kind==='booth'&&b.at&&Math.hypot((b.at[1]-p.lon)/deg,(Y(b.at[0])-14*deg-p.lat)/deg)<13);if(b)text=b.name+' · '+(b.v>=50?(names.ALP??'Labor')+' '+b.v.toFixed(1):(names[rival]??rival)+' '+(100-b.v).toFixed(1))+'%'}
+   if(span<3){const deg=span/g.size[0],b=booths.find(b=>b.kind==='booth'&&b.at&&Math.hypot((b.at[1]-p.lon)/deg,(Y(b.at[0])-14*deg-p.lat)/deg)<13);if(b)text=b.name+' · '+(b.v>=50?(names[me]??me)+' '+b.v.toFixed(1):(names[rival]??rival)+' '+(100-b.v).toFixed(1))+'%'}
    if(!text&&nation){const s=g.land?.seats.find(s=>s.box[0]<=p.lon&&s.box[2]>=p.lon&&s.box[1]<=p.lat&&s.box[3]>=p.lat&&probe.isPointInPath(s.fine,p.lon,p.lat)),w=s&&g.winners.get(s.name);if(s&&w)text=s.name+' · '+(partyNames[w]??names[w]??w)}
    h.style.opacity=text?'1':'0'
    if(text){h.textContent=text;h.style.transform=`translate(${Math.min(g.size[0]-200,p.x+14)}px,${Math.max(6,p.y-34)}px)`}
@@ -396,7 +396,7 @@ export function NightMap({seat,booths,k,rival,phase,nation,names,won,onReady,onN
   return ()=>{cancelAnimationFrame(glide);el.removeEventListener('wheel',wheel);el.removeEventListener('pointerdown',down);el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);el.removeEventListener('pointerleave',leave)}
  },[phase,ready])
  const last=k?booths[k-1]:undefined,showCall=phase==='count'&&last&&(k<=FIRST?!travel:last.kind!=='booth')
- const lead=won?'ALP':rival
+ const lead=won?me:rival
  return <div className={'nZoom'+(phase==='settled'?' free':'')} ref={box}>
   <div ref={stack} className="nStack" role="img" aria-label={view==='nation'?'Map of Australia with every seat in its winner’s colour':'Map of '+seat+' with a pin for each booth counted'}/>
   <div ref={over} className="nDrops" aria-hidden="true"/>
@@ -405,7 +405,7 @@ export function NightMap({seat,booths,k,rival,phase,nation,names,won,onReady,onN
   {!ready&&<span className="nZWait">Loading the map…</span>}
   <div className="nBug" aria-hidden="true"><span className="nLiveBug">{phase==='settled'?'FINAL':'LIVE'}</span>{phase!=='settled'&&<span className="nBugName">Election ’28</span>}</div>
   {last&&<div className={'nZCall'+(showCall?' in':'')} aria-live="polite"><div className="nL3Top"><small>{last.kind==='booth'?'Booth Declared':last.kind==='postal'?'Postal Votes':'Pre-Poll Centre'}</small><b>{last.kind==='postal'?'Postal Votes':last.name}</b></div>
-   <div className="nL3Res"><em style={{background:colour('ALP')}}>{names.ALP??'Labor'} <b>{last.v.toFixed(1)}%</b></em><em style={{background:colour(rival)}}>{names[rival]??rival} <b>{(100-last.v).toFixed(1)}%</b></em></div></div>}
+   <div className="nL3Res"><em style={{background:colour(me)}}>{names[me]??me} <b>{last.v.toFixed(1)}%</b></em><em style={{background:colour(rival)}}>{names[rival]??rival} <b>{(100-last.v).toFixed(1)}%</b></em></div></div>}
   <div className={'nZCall nState'+(phase==='nation'&&state?' in':'')} aria-live="polite"><div className="nL3Top"><small>Now Declaring</small><b>{state||'Australia'}</b></div></div>
   <Wire seat={seat} phase={phase} items={wireItems()}/>
   {phase==='settled'&&nation&&<div className="nZToggle" role="group" aria-label="Map View">
@@ -414,13 +414,13 @@ export function NightMap({seat,booths,k,rival,phase,nation,names,won,onReady,onN
  </div>
  function wireItems(){
   if(phase==='nation'||phase==='settled'){
-   const call=seat+' called: '+(won?(names.ALP??'Labor')+' retains':(names[rival]??rival)+' wins')
+   const call=seat+' called: '+(won?(names[me]??me)+(me==='LIB'||me==='NAT'||me==='GRN'?' hold':' retains'):(names[rival]??rival)+' wins')
    if(phase==='nation')return [call,state?'Counting now in '+state:'National count under way']
    const h=countHouse(nation??[]);return [call,...(nation?['House: '+h.a+' '+(names.ALP??'Labor')+', '+h.c+' Coalition, '+h.o+' others']:[]),...booths.slice(-4).map(line)]
   }
   return k?booths.slice(Math.max(0,k-5),k).reverse().map(line):['Polls have closed','Counting under way in '+seat]
  }
- function line(b:Booth){return (b.kind==='postal'?'Postal Votes':b.name)+': '+(b.v>=50?(names.ALP??'Labor')+' '+b.v.toFixed(1):(names[rival]??rival)+' '+(100-b.v).toFixed(1))+'%'}
+ function line(b:Booth){return (b.kind==='postal'?'Postal Votes':b.name)+': '+(b.v>=50?(names[me]??me)+' '+b.v.toFixed(1):(names[rival]??rival)+' '+(100-b.v).toFixed(1))+'%'}
 }
 /** The ticker takes new headlines only as it wraps round, at a steady reading speed. Changing it mid-run made it jump. */
 function Wire({seat,phase,items}:{seat:string,phase:string,items:string[]}){

@@ -20,10 +20,10 @@ import {Outcome,Shares} from './Outcome'
 import {Night} from './Night'
 import {classifyTurn,turnTotal,comboSlots} from './verdict'
 import {turnStory} from './headlines'
-import {house,inFinal,laborShare,onlySeat,shareTable,houseLine,houseSlices,scenarios,type Scenario,type Round} from './house'
+import {house,inFinal,shareOf,onlySeat,shareTable,houseLine,houseSlices,scenarios,type Scenario,type Round} from './house'
 import {nationalTrail} from './national'
 import {campaign as stakeDay,momentumOf,STAKES,type Lean} from './stakes'
-import {DEAL_DAY,deals,followFrom,honour,overrides,rivalNews,rivalReply,type Htv,type Overrides,type RivalDeal} from './preferences'
+import {DEAL_DAY,dealOf,followFrom,honour,overrides,partners,rivalNewsOf,rivalReply,type Who,type Htv,type Overrides,type RivalDeal} from './preferences'
 import {HtvEvent} from './HtvEvent'
 import {backdropFor,type Front} from './htvCards'
 import {htvCuts} from './htvCuts'
@@ -34,6 +34,7 @@ import {Fragment,useCallback,useMemo,useRef,type CSSProperties} from 'react'
 import {eligible,homes,seatNames,progress,recordSeat,type SeatName} from './progress'
 import {localTraits,nominees,type Nominee} from './nominees'
 import {tactic} from './rival'
+import {ballotParty,foeOf,groupOf,sideOf,speak,wordsOf} from './sides'
 import {useState,useEffect} from 'react'
 import {DatePlate,DayTrack} from './DatePlate'
 import {leaders,calendar,type Leader} from './calendar'
@@ -46,7 +47,7 @@ import {d,parties,venues} from './Local'
 import {primary} from './game'
 import {briefing,pts} from './trail'
 import {imageOf,portraitOf,results,seats} from './data'
-import {seatParty} from './partyColours'
+import {partyNames,solid,seatParty} from './partyColours'
 import {topSlices,type Poll} from './VotePie'
 import {localSites,sharedWith,spotsOf,type Sites} from './places'
 import Atlas from './Atlas'
@@ -101,7 +102,7 @@ function Session({scenario,seat,leader,nominee,back}:{scenario:Scenario,seat:Sea
 // The player's how-to-vote card: their cut-out on a blurred local backdrop when one exists, otherwise the portrait.
 function htvFront(name:string,seat:string):Front{
  const src=portraitOf(name).src,slug=src.split('/').at(-1)!.replace(/\.jpg$/,'')
- return {name,seat,photo:'../'+src,pos:'50% 32%',...(htvCuts.has(slug)?{cut:'../assets/img/htv-cut/'+slug+'.webp',backdrop:backdropFor(seat)}:{})}
+ return {name,seat,party:ballotParty(seat),photo:'../'+src,pos:'50% 32%',...(htvCuts.has(slug)?{cut:'../assets/img/htv-cut/'+slug+'.webp',backdrop:backdropFor(seat)}:{})}
 }
 const signed=(n:number)=>(n>=0?'+':'−')+Math.abs(n).toFixed(1)
 function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scenario:Scenario,seat:SeatName,save:CardSave,record:(s:CardSave)=>void,back:()=>void,error:boolean}){
@@ -128,12 +129,15 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  // Replaying the order log is the expensive step. Hovering or picking a card must not repeat it.
  // B2 stakes (beta local campaigns): the seat's share with no campaign, for every local primary point from −30 to +30.
  // H3: preference deals struck on the evening of day 8 change the home seat's cards from day 9.
+ // Whose campaign this is: the sitting member's party. `foe` is the main opponent on the seat's opening polls.
+ const side=sideOf(seat),mine=wordsOf(seat),me=groupOf(side)
+ const who=useMemo<Who|undefined>(()=>side==='ALP'?undefined:{me,foe:foeOf(house(onlySeat(d,seat),window.ENGINE.count,seat,0,undefined,scenario).local,side)},[side,me,seat,scenario])
  const htvDefaults=useMemo(()=>trial?window.ENGINE.htvDefault(d):undefined,[])
- const rivalDeal:RivalDeal=save.htv?rivalReply(save.seed,save.htv.deal):null
+ const rivalDeal:RivalDeal=save.htv?rivalReply(save.seed,save.htv.deal,save.htv.who):null
  const homeHtv=useMemo(()=>save.htv&&htvDefaults?overrides(save.htv,htvDefaults,rivalDeal):undefined,[save.htv,htvDefaults,rivalDeal])
  const leanOf=(cards?:Overrides):Lean=>{
   const sw=nationalTrail(save.seed,DAYS,d,window.ENGINE.count,scenario).swing,lo=-30
-  const shares=shareTable(Array.from({length:61},(_,k)=>house(onlySeat(d,seat),window.ENGINE.count,seat,lo+k,sw,scenario,cards).local))
+  const shares=shareTable(Array.from({length:61},(_,k)=>house(onlySeat(d,seat),window.ENGINE.count,seat,lo+k,sw,scenario,cards,undefined,side).local),side)
   return {c:shares[-lo],lo,shares}
  }
  // B2 stakes (beta local campaigns): the seat's share with no campaign, for every local primary point from −30 to +30.
@@ -145,8 +149,8 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   const s=d.seats.find(x=>x.n===seat) as {fz?:number[]}|undefined,dfac=(window.SIM.DATA as unknown as {dfac:{k:string,load:number[]}[]}).dfac
   if(!s?.fz)return undefined
   const sw=nationalTrail(save.seed,DAYS,d,window.ENGINE.count,scenario).swing
-  return groups.map(x=>{const st=stepOf(x,s.fz!,dfac),l=house(onlySeat(d,seat),window.ENGINE.count,seat,0,sw,scenario,leanCards(st.lean,htvDefaults),st.mix).local
-   return Math.round((laborShare(l)-lean.c)*100)/100})
+  return groups.map(x=>{const st=stepOf(x,s.fz!,dfac,me,who?.foe),l=house(onlySeat(d,seat),window.ENGINE.count,seat,0,sw,scenario,leanCards(st.lean,htvDefaults,me),st.mix,side).local
+   return Math.round((shareOf(l,side)-lean.c)*100)/100})
  },[lean,htvDefaults,seat,scenario,save.seed])
  const presences=useMemo(()=>{const s=d.seats.find(x=>x.n===seat) as {fz?:number[]}|undefined,dfac=(window.SIM.DATA as unknown as {dfac:{k:string,load:number[]}[]}).dfac
   return groups.map(x=>{const k=dfac.findIndex(f=>f.k===x.fac);return presence(k<0?0:s?.fz?.[k]??0)})},[seat])
@@ -221,21 +225,21 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const federal=useMemo(()=>{
   if(!leader)return null
   const {reports,swing,upcoming}=nationalTrail(save.seed,i,d,window.ENGINE.count,scenario)
-  return {reports,upcoming,swing,result:house(d,window.ENGINE.count,seat,g.shift/100,swing,scenario,cardsOn(i+1))}
+  return {reports,upcoming,swing,result:house(d,window.ENGINE.count,seat,g.shift/100,swing,scenario,cardsOn(i+1),undefined,side)}
  },[scenario,leader,seat,g.shift,save.seed,i,homeHtv])
  const result=federal?.result
  const archivedResult=useMemo(()=>{
   if(!leader||!archive||archive.kind!=='turn'||!history[archive.turn-1])return null
   const entry=history[archive.turn-1]
-  return house(d,window.ENGINE.count,seat,entry.finish/100,nationalTrail(save.seed,archive.turn,d,window.ENGINE.count,scenario).swing,scenario,cardsOn(archive.turn))
+  return house(d,window.ENGINE.count,seat,entry.finish/100,nationalTrail(save.seed,archive.turn,d,window.ENGINE.count,scenario).swing,scenario,cardsOn(archive.turn),undefined,side)
  },[archive,history,leader,save.seed,scenario,seat,homeHtv])
  const local=result?.local
  const nation=useMemo(()=>result?.rows.map(r=>({name:r.name,winner:r.winner,state:r.state})),[result])
  const [counting,setCounting]=useState<{tpp:number,pct:number,house?:{a:number,c:number,n:number,cross:string[]}|null}|null>(null)
  const trace:Round[]=local?.trace??[]
  const classic=local?null:window.ENGINE.count(primary(g),1,1,d,{coaON:d.coaON,dLG:0,dCoa:0},false,8,trace)
- const alp=local?inFinal(local)?local.trace.at(-1)!.t[0]:laborShare(local):classic!.t[0]
- const won=local?local.winner==='ALP':alp>classic!.t[1]
+ const alp=local?inFinal(local,side)?side==='ALP'?local.trace.at(-1)!.t[0]:shareOf(local,side):shareOf(local,side):classic!.t[0]
+ const won=local?local.winner===side:alp>classic!.t[1]
  const pair=local&&result?[local.winner,local.runner].map((id,k)=>result.names[id]+' '+(50+(k?-1:1)*local.margin).toFixed(2)+'%').join(' · '):'Labor '+alp.toFixed(2)+'% · Coalition '+classic!.t[1].toFixed(2)+'%'
  const earned=!trial&&done&&won&&nominee===homes[seat]
  useEffect(()=>{
@@ -280,12 +284,12 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  function devSkip(target:number){
   let s:CardSave={...save,review:undefined,queued:undefined}
   for(let guard=0;guard<80;guard++){
-   const lat=s.htv&&htvDefaults&&lean?leanOf(overrides(s.htv,htvDefaults,rivalReply(s.seed,s.htv.deal))):undefined
+   const lat=s.htv&&htvDefaults&&lean?leanOf(overrides(s.htv,htvDefaults,rivalReply(s.seed,s.htv.deal,s.htv.who))):undefined
    const st=play(s,sites,lean,lat,worth)
    if(st.pending){s=reply(s,sites,1,lean);continue}
    const done=st.history.length
    if(done>=target-1||done>=DAYS)break
-   if(st.htvDue&&htvDefaults){s={...s,htv:{deal:'open',o:honour('open',htvDefaults[0]),follow:followFrom(st.g.standing??[],areasOf(seat)?.areas.length??0)}};continue}
+   if(st.htvDue&&htvDefaults){s={...s,htv:{...(who?{who}:{}),deal:'open',o:honour('open',htvDefaults[me],who),follow:followFrom(st.g.standing??[],areasOf(seat)?.areas.length??0)}};continue}
    if(!st.current)break
    const plan=combinations(st.current).find(p=>{try{return assess(st.g,p,st.previous,undefined).cost<=st.stamina}catch{return false}})
    if(!plan)break
@@ -312,13 +316,14 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const dealPreview=useCallback((h:Htv)=>{
   if(!federal||!htvDefaults)return {share:0,flows:{}}
   // The deal's own primary cost (the Greens Swap) counts in the preview too.
-  const l=house(d,window.ENGINE.count,seat,g.shift/100+(deals[h.deal].primary??0),federal.swing,scenario,overrides(h,htvDefaults,null)).local
+  const l=house(d,window.ENGINE.count,seat,g.shift/100+(dealOf(h.deal,h.who)?.primary??0),federal.swing,scenario,overrides(h,htvDefaults,null),undefined,side).local
+  const mineAt=l.codes.indexOf(side)
   // S2: how much of each excluded party's pile reaches Labor in tonight's count.
   const flows:Record<string,number>={}
-  l.trace.slice(1).forEach((t,k)=>{const out=l.trace[k].t[t.ex];if(out>.05)flows[result?.names[l.codes[t.ex]]??'Others']=Math.max(0,Math.min(1,(t.t[0]-l.trace[k].t[0])/out))})
-  return {share:laborShare(l),flows}
- },[federal,htvDefaults,seat,g.shift,scenario])
- const reports=htvDue&&!save.review&&htvDefaults&&nominee&&pp?<HtvEvent seat={seat} defaults={htvDefaults} power={pp.balance} unity={g.tracks.unity} preview={dealPreview} follow={followFrom(g.standing??[],areasOf(seat)?.areas.length??0)}
+  l.trace.slice(1).forEach((t,k)=>{const out=l.trace[k].t[t.ex];if(out>.05)flows[result?.names[l.codes[t.ex]]??'Others']=Math.max(0,Math.min(1,(t.t[mineAt]-l.trace[k].t[mineAt])/out))})
+  return {share:shareOf(l,side),flows}
+ },[federal,htvDefaults,seat,g.shift,scenario,side])
+ const reports=htvDue&&!save.review&&htvDefaults&&nominee&&pp?<HtvEvent who={who} colours={who&&local?[solid(seatParty(side,local,seats)),solid(seatParty(local.winner===side?local.runner:local.winner,local,seats))]:undefined} seat={seat} defaults={htvDefaults} power={pp.balance} unity={g.tracks.unity} preview={dealPreview} follow={followFrom(g.standing??[],areasOf(seat)?.areas.length??0)}
   front={htvFront(nominees[nominee].name,seat)} commit={h=>reset({...save,htv:h})}/>:
  save.review==='press'&&history[i-1]?.response?<Answered seat={seat} entry={history[i-1]} close={closeReview}/>:
  save.review==='turn'&&result&&history.length>0?<Resolution resumed={resumed} nominee={nominee} leader={leader} turn={i} scenario={scenario} seed={save.seed} result={result} cards={cardsOn(i)} entry={history[i-1]} next={pending?'Answer the press':done?'Election Night':'Next Turn'} close={closeReview}/>:
@@ -331,14 +336,14 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const full=(x:number,ok:boolean)=>{const d=day1(x,ok);return d?points(d.shift)+' primary ('+signed(d.landed)+' after preferences)':points(x)+' pts'}
  const brief=(x:number,ok:boolean)=>{const d=day1(x,ok);return d?signed(d.landed)+' pts':points(x)}
  if(pp&&leader&&nominee&&result&&local){
-  const ahead=local.winner==='ALP'
-  const third=!inFinal(local),behindText=third?'Out of the Final Two':(ahead?'Ahead by ':'Behind by ')+(ahead?local.margin:Math.max(.01,50-alp)).toFixed(2)
+  const ahead=local.winner===side,at=local.codes.indexOf(side)
+  const third=!inFinal(local,side),behindText=third?'Out of the Final Two':(ahead?'Ahead by ':'Behind by ')+(ahead?local.margin:Math.max(.01,50-alp)).toFixed(2)
   const leaderCard=leaders[leader],person=nominees[nominee],photo=portraitOf(person.name)
   // The last two standing after preferences, with Labor first when it is one of them.
   const room=seatParty('COA',local,seats),named=(p:string)=>p==='COA'?room:p,pairOf=[local.winner,local.runner]
   const shown=counting?.tpp??alp
-  const finals=pairOf.includes('ALP')?[{party:'ALP',value:shown},{party:named(pairOf.find(p=>p!=='ALP')!),value:100-shown}]:pairOf.map((p,k)=>({party:named(p),value:50+(k?-1:1)*local.margin}))
-  const polls:Poll[]=[{id:'final',label:finals.every(f=>f.party==='ALP'||f.party===room)?'Two-party':'Final Two',digits:2,unit:'%',slices:finals},...(counting?[]:[{id:'primary',label:'Primary',digits:1,unit:'%',slices:topSlices(local.primary,room,['ALP',room])}])]
+  const finals=pairOf.includes(side)?[{party:named(side),value:shown},{party:named(pairOf.find(p=>p!==side)!),value:100-shown}]:pairOf.map((p,k)=>({party:named(p),value:50+(k?-1:1)*local.margin}))
+  const polls:Poll[]=[{id:'final',label:finals.every(f=>f.party==='ALP'||f.party===room)?'Two-party':'Final Two',digits:2,unit:'%',slices:finals},...(counting?[]:[{id:'primary',label:'Primary',digits:1,unit:'%',slices:topSlices(local.primary,room,[named(side),named(pairOf.find(p=>p!==side)??'ALP')])}])]
   const day={turn:save.review||pending?i:i+1,over:done&&!save.review,due:due?[{turn:due,name:'Return hearing due'}]:promise?[{turn:i+1,name:'Promised forum due'}]:[]}
   const hearingNow=!!promise||due===i+1
   const go=(row:number)=>{setView(row);document.querySelector('.s'+row)?.scrollIntoView({block:'nearest',behavior:'smooth'})}
@@ -364,15 +369,15 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    {tag:seat,line:person.name.split(' ').at(-1)+' '+(third?'out of the final two':(ahead?'ahead':'behind')+' by '+(ahead?local.margin:Math.max(.01,50-alp)).toFixed(2)+' points'),text:'An estimate after preferences. You need more than 50% to hold '+seat+'.'},
    ...(stake?[(()=>{
     // The count, round by round: which parties' preferences carry Labor, and who the final two are.
-    const first=trace[0]?.t[0]??0,steps=trace.slice(1).map((t,k)=>({name:result.names[local.codes[t.ex]]??'Others',gain:t.t[0]-(trace[k]?.t[0]??0),out:trace[0].t[t.ex]})).filter(x=>x.out>0)
+    const first=trace[0]?.t[at]??0,steps=trace.slice(1).map((t,k)=>({name:result.names[local.codes[t.ex]]??'Others',gain:t.t[at]-(trace[k]?.t[at]??0),out:trace[0].t[t.ex]})).filter(x=>x.out>0)
     const best=steps.slice().sort((x,y)=>y.gain-x.gain).slice(0,2).filter(x=>x.gain>=.05)
-    return {tag:'Count',line:'Labor '+(local.primary.ALP??0).toFixed(1)+'% primary → '+(third?'out of the final two':alp.toFixed(1)+'% after preferences'),
-     text:'Final two: '+pairOf.map(p=>p==='ALP'?'Labor':p==='COA'?room:result.names[p]??p).join(' v ')+'. '+(best.length?'Preferences from '+best.map(x=>x.name+' (+'+x.gain.toFixed(1)+')').join(' and ')+' do the most for Labor.':'Labor leads on first preferences alone.')+(first<alp-.05?'':'')}
+    return {tag:'Count',line:mine.name+' '+(local.primary[side]??0).toFixed(1)+'% primary → '+(third?'out of the final two':alp.toFixed(1)+'% after preferences'),
+     text:'Final two: '+pairOf.map(p=>p==='ALP'?'Labor':p==='COA'?partyNames[room]??room:result.names[p]??p).join(' v ')+'. '+(best.length?'Preferences from '+best.map(x=>x.name+' (+'+x.gain.toFixed(1)+')').join(' and ')+' do the most for '+mine.the+'.':'You lead on first preferences alone.')+(first<alp-.05?'':'')}
    })()]:[]),
    ...(worth&&history.at(-1)?.groups?.length?[{tag:'Voters',hot:true,line:history.at(-1)!.groups!.map(x=>(x.why==='rival'?'Rival courting ':'')+groups[groupIndex[x.id]].name+' '+(x.change>0?'▲':'▼')+Math.abs(x.change)).join(' · '),
      text:'Voter groups that warmed or cooled after yesterday. Each step changes their first preferences and how their minor-party voters preference you.'}]:[]),
-   ...(save.htv&&i>=DEAL_DAY?[{tag:'Preferences',hot:i===DEAL_DAY,line:deals[save.htv.deal].name+(rivalDeal?' · '+rivalNews[rivalDeal].line:''),
-     text:(save.htv.deal==='open'?'Your card runs an open ticket. ':'Your '+deals[save.htv.deal].name.toLowerCase()+' is printed and at every booth. ')+(rivalDeal?rivalNews[rivalDeal].text:'Your rival struck no new deal.')}]:[]),
+   ...(save.htv&&i>=DEAL_DAY?[{tag:'Preferences',hot:i===DEAL_DAY,line:dealOf(save.htv.deal,save.htv.who)!.name+(rivalDeal?' · '+rivalNewsOf(rivalDeal,save.htv.who).line:''),
+     text:(save.htv.deal==='open'?'Your card runs an open ticket. ':'Your '+dealOf(save.htv.deal,save.htv.who)!.name.toLowerCase()+' is printed and at every booth. ')+(rivalDeal?rivalNewsOf(rivalDeal,save.htv.who).text:'Your rival struck no new deal.')}]:[]),
    ...(dawn&&stake?[{tag:'Overnight',hot:Math.abs(dawn.news+dawn.slip)>=1,line:'Headlines '+signed(dawn.news)+(dawn.slip<-.005?', lead slipped '+signed(dawn.slip)+' toward '+stake.floor.toFixed(1)+'%':''),
      text:'Each morning the news moves '+seat+' a little either way. '+(stake.c>50.5?'A safe lead also slips back toward its floor of '+stake.floor.toFixed(1)+'% unless you keep campaigning.':'A true marginal has no cushion to lose.'),
      effects:[...(Math.abs(dawn.news)>=.005?['News '+signed(dawn.news)+' pts']:[]),...(dawn.slip<-.005?['Lead slipped '+signed(dawn.slip)+' pts']:[])]}]:[]),
@@ -399,26 +404,26 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   const base=all?.reduce((n,c)=>n+c.reach,0)??0
   const line=(name:string|undefined|false,n:number):[string,string][]=>name&&n?[[name,(n>0?'+':'−')+Math.abs(n)]]:[]
   const lines:[string,string][]|undefined=a?[['Three cards','+'+base],...line(a.pair.name||false,a.pair.boost),...line('Today’s Issue',a.matched?9:0),...line('Repeated Diary card',a.repeat?-9:0),
-   ...line(person.name,a.local.reach),...line(leaderCard.name+', party leader',a.trait.reach),...line('Rival’s '+(a.tacticName??'tactic').toLowerCase(),a.adjustment),
+   ...line(person.name,a.local.reach),...line(leaderCard.name+(leader==='campaign_manager'?'':', party leader'),a.trait.reach),...line('Rival’s '+(a.tacticName??'tactic').toLowerCase(),a.adjustment),
    ['Total reach',String(a.power)],['Reach needed to gain ground',String(a.pressure)]]:undefined
   const n=picked.length
   return <div className={'cdesk'+(current?'':' noHand')+(save.review||pending?' reviewing':'')} data-view={view} data-mark={marks?[marks.diary&&'diary',marks.rival&&'rival',marks.unity&&'unity',marks.support&&'support'].filter(Boolean).join(' ')||undefined:undefined}
-   style={marks?{'--markDiary':JSON.stringify(marks.diary),'--markRival':JSON.stringify(marks.rival)} as CSSProperties:undefined}>
-   <TopBar party="ALP" portrait={photo} name={person.name} role={'Labor · '+seat} tracks={g.tracks} pp={pp} projection={projection} risk={!!a&&a.odds<100}
+   style={{'--mine':side==='ALP'?undefined:solid(named(side)),...(marks?{'--markDiary':JSON.stringify(marks.diary),'--markRival':JSON.stringify(marks.rival)}:{})} as CSSProperties}>
+   <TopBar party={named(side)} portrait={photo} name={person.name} role={mine.name+' · '+seat} tracks={g.tracks} pp={pp} projection={projection} risk={!!a&&a.odds<100}
     recent={history.at(-1)?.effects} done={done} last={last}
     score={counting?{value:counting.tpp,digits:2,suffix:'%',note:counting.pct>=100?(won?'Seat Retained':'Seat Lost'):'Counting · '+Math.round(counting.pct)+'%',behind:counting.tpp<50}:{value:alp,digits:2,suffix:'%',note:done?(won?'Seat Retained':'Seat Lost'):behindText,short:done?undefined:seat+' '+(third?'· Third':ahead?'+'+local.margin.toFixed(2):'−'+Math.max(.01,50-alp).toFixed(2)),behind:!ahead}} polls={polls} tally={counting?houseSlices({ALP:counting.house?.a??0,COA:counting.house?.c??0,ON:counting.house?.cross.filter(x=>x==='ON').length??0},result.rows.length,result.rows.length-(counting.house?.n??0)):houseSlices(result.tally,result.rows.length)}
     seats={<>{worth&&<section className="countRounds groupsPanel"><h3>Voter Groups</h3><p>Standing runs from −3 to +3. Events, cards, decisions and deals move it.</p>
      <dl className="flow">{groups.map((x,k)=><Fragment key={x.id}><dt>{x.name}<small>{presences[k]>=1.4?'Big here':presences[k]<=.6?'Small here':'Average here'} · {(worth[k]>=0?'+':'−')+Math.abs(worth[k]).toFixed(2)} a step</small></dt>
       <dd><span className="pips" aria-label={'Standing '+g.groups[k]}>{[-3,-2,-1,1,2,3].map(n=><i key={n} className={(n<0?g.groups[k]<=n:g.groups[k]>=n)?(n<0?'down':'up'):undefined}/>)}</span></dd></Fragment>)}</dl></section>}
-     {stake&&<section className="countRounds"><h3>Preference Count</h3><p>Labor starts on {(local.primary.ALP??0).toFixed(1)}% of first preferences.</p>
-     <dl className="flow">{trace.slice(1).filter(t=>trace[0].t[t.ex]>0).map(t=><Fragment key={t.ex}><dt>{result.names[local.codes[t.ex]]??'Others'} out</dt><dd>Labor {t.t[0].toFixed(1)}%</dd></Fragment>)}</dl></section>}
+     {stake&&<section className="countRounds"><h3>Preference Count</h3><p>{speak('Labor',seat)[0].toUpperCase()+speak('Labor',seat).slice(1)} {side==='COA'&&room!=='LNP'||side==='GRN'?'start':'starts'} on {(local.primary[side]??0).toFixed(1)}% of first preferences.</p>
+     <dl className="flow">{trace.slice(1).filter(t=>trace[0].t[t.ex]>0).map(t=><Fragment key={t.ex}><dt>{result.names[local.codes[t.ex]]??'Others'} out</dt><dd>{mine.name} {t.t[at]<0?'out':t.t[at].toFixed(1)+'%'}</dd></Fragment>)}</dl></section>}
      {federal&&<HouseDetails head {...federal} done={done}/>}</>}
     actions={current&&<Decisions targets={targets} choices={choices} balance={pp.balance} queued={save.queued} queue={queue}/>}
-    clock={<DatePlate {...day}/>} track={<DayTrack {...day} photo={photo.src} party="ALP"/>}
+    clock={<DatePlate {...day}/>} track={<DayTrack {...day} photo={photo.src} party={named(side)}/>}
     you={close=><div className="youPanel">
-     <div className="youHead"><img src={'../'+photo.src} alt="" data-party="ALP"/><div><h3>{person.name}</h3><p>Labor candidate for {seat}</p><p><b>Goal · Hold {seat}</b></p></div></div>
+     <div className="youHead"><img src={'../'+photo.src} alt="" data-party={named(side)}/><div><h3>{person.name}</h3><p>{mine.adj} candidate for {seat}</p><p><b>Goal · Hold {seat}</b></p></div></div>
      <dl className="traits"><dt className="good">{localTraits[nominee][0]}</dt><dd>{withIcons(localTraits[nominee][1])}</dd><dt className="bad">{localTraits[nominee][2]}</dt><dd>{withIcons(localTraits[nominee][3])}</dd>
-      <dt>Party Leader · {leaderCard.name}{nominee===leader?' (you)':''}</dt><dd>{withIcons(effects[leader][0]+' '+effects[leader][1])}</dd></dl>
+      <dt>{leader==='campaign_manager'?'':'Party Leader · '}{leaderCard.name}{nominee===leader?' (you)':''}</dt><dd>{withIcons(effects[leader][0]+' '+effects[leader][1])}</dd></dl>
      <details className="journal" open={history.length>0}><summary>Campaign Journal · {history.length}</summary>
       {history.length?<div onClick={e=>{if((e.target as Element).closest('button'))close()}}>{history.slice().reverse().map((entry,rev)=>{
   const n=history.length-1-rev
@@ -476,15 +481,15 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
        {canPledge&&<Chip on={pledge} change={setPledge} label={'Promise a hearing by '+when(i+3)} detail="+10 Support kept, −10 missed"/>}</>,
       compare:swaps&&<Compare data={swaps} apply={choose}/>,
       end:{label:last?'Count Votes':'End Turn',disabled:!all||over||!!queued?.reason,act:()=>{if(all&&!over&&!queued?.reason)reset({...commit(save,all,held?keep:undefined,canPledge&&pledge,convert),review:'turn'})}}}}/>:
-     done&&trial&&local?<Night seat={seat} scenario={scenario} seed={save.seed} names={result.names} primary={local.primary} won={won}
-      pair={local.winner==='ALP'||local.runner==='ALP'?['ALP',local.winner==='ALP'?local.runner:local.winner]:[local.winner,local.runner]}
-      share={local.winner==='ALP'||local.runner==='ALP'?alp:50+local.margin} standing={g.standing} onCount={setCounting} nation={nation} member={nominee?nominees[nominee].name:undefined} actions={<>
+     done&&trial&&local?<Night side={side} seat={seat} scenario={scenario} seed={save.seed} names={result.names} primary={local.primary} won={won}
+      pair={inFinal(local,side)?[side,local.winner===side?local.runner:local.winner]:[local.winner,local.runner]}
+      yours={alp} share={inFinal(local,side)?alp:50+local.margin} standing={g.standing} onCount={setCounting} nation={nation} member={nominee?nominees[nominee].name:undefined} actions={<>
       <button type="button" onClick={()=>reset(begin(random(),leader,nominee))}>New Campaign</button>
       <button type="button" className="second" onClick={()=>reset({...begin(save.seed,leader,nominee),revision:save.revision})}>Replay Seed {save.seed}</button></>}>
       <h3>First Preferences</h3>
       <Shares rows={Object.entries(local.primary).sort((x,y)=>y[1]-x[1]).map(([id,v])=>({name:result.names[id],value:v,text:v.toFixed(2)+'%'}))} of={Math.max(...Object.values(local.primary))}/>
-      <h3>Labor as Preferences Flow</h3>
-      <dl className="flow">{trace.slice(1).filter(t=>trace[0].t[t.ex]>0).map(t=><Fragment key={t.ex}><dt>{result.names[local.codes[t.ex]]} excluded</dt><dd>{t.t[0].toFixed(2)}%</dd></Fragment>)}</dl>
+      <h3>{mine.name} as Preferences Flow</h3>
+      <dl className="flow">{trace.slice(1).filter(t=>trace[0].t[t.ex]>0).map(t=><Fragment key={t.ex}><dt>{result.names[local.codes[t.ex]]} excluded</dt><dd>{t.t[at]<0?'Out':t.t[at].toFixed(2)+'%'}</dd></Fragment>)}</dl>
       <p className="fine">Playtest results do not grant collection unlocks.</p></Night>:
      done?<Outcome kicker={seat+' · Saturday 29 April 2028'} title={won?'Seat Retained':'Seat Lost'} line={pair} won={won} actions={<>
       <button type="button" onClick={()=>reset(begin(random(),leader,nominee))}>New Campaign</button>

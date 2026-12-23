@@ -42,7 +42,7 @@ Average play now wins Dickson about half the time, Corio and Rankin about 75 and
 
 **Card names and pictures (22 Dec):** every card, polling place, combo, decision, rival tactic and preference deal now uses title case in Australian English. [CARD-PICTURES](CARD-PICTURES.md) lists the 19 pictures to replace (including two duplicates) and 10 to improve.
 
-**Electorate expansion · X1–X3 and Waves 1–2 in beta** — all 94 Labor seats are playable, up from 5. A [one-command builder and an automatic check](BUILD-BRIEF.md#how-the-expansion-happens-plan-23-dec-2026) now make each seat. Next: any party (X4), then the Coalition and the crossbench.
+**Electorate expansion · X1–X4 and Waves 1–2 in beta** — any party can be played. All 94 Labor seats and 11 pilot seats are open, 105 in all. A [one-command builder and an automatic check](BUILD-BRIEF.md#how-the-expansion-happens-plan-23-dec-2026) now make each seat. Next: the other 45 Coalition and crossbench seats (Waves 3–4).
 
 **New cards · N1–N4 (planned)** — Grow to [150 cards, 50 in each type](CARD-CATALOGUE.md), with no two sharing an effect. N1 starts straight after B2.
 
@@ -62,7 +62,7 @@ This page sets the delivery order and tracks progress. The [interface brief](UI-
 | Three-week campaign | W1–W2 | Feel election day getting closer, with polling places appearing when they would in real life | W1 and W2 in beta |
 | Phone hand | H1–H3 | Pick, compare and change cards on a phone without scrolling or losing your place | In beta, tests with players outstanding |
 | Map | M1–M5 | Where you go matters, and the map shows the story of your campaign | M1, most of M2 (with the rival's bus), M3 and M4 in beta. M5 later |
-| Electorate expansion | X1–X4, Waves 1–4 | Run in any of the 150 seats, for any party | X1–X3 and Waves 1–2 in beta (94 seats). X4 next |
+| Electorate expansion | X1–X4, Waves 1–4 | Run in any of the 150 seats, for any party | X1–X4 and Waves 1–2 in beta (105 seats). Waves 3–4 next |
 | New cards | N1–N4 | Every card does something different, and campaigns draw different sets | Catalogue drafted, N1 follows B2 |
 | Top bar | T1–T3 | See who you are, whether you are winning and what needs attention in one bar | T1–T3 in beta |
 | Between-turn events | V1–V3 | See what each answer does before choosing it | In beta for local campaigns |

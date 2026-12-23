@@ -1,17 +1,18 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {nominees} from './nominees.ts'
-import {progress,recordSeat,eligible,homes,incumbent} from './progress.ts'
+import {leadersOf,progress,recordSeat,eligible,homes,incumbent} from './progress.ts'
+import {sideOf} from './sides.ts'
 import {collection} from './collection.mjs'
 function memory(){
  const store=new Map()
  return {getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)}
 }
-test('new profiles only offer real home members and the current Labor leader',()=>{
+test('new profiles only offer real home members and their own party leader',()=>{
  const p=progress(memory())
  for(const [seat,id] of Object.entries(homes)){
   assert.equal(window.SIM.DATA.seats.find(x=>x.n===seat).mem.replace('Anne Maree','Anne').replace('Luke John','Luke'),nominees[id].name)
-  for(const other of Object.values(homes))assert.equal(eligible(p,seat,other,incumbent),id===other)
+  for(const other of Object.values(homes))assert.equal(eligible(p,seat,other,leadersOf(seat)[0]),id===other,seat+' '+other)
   assert.ok(!eligible(p,seat,id,'jim_chalmers'))
  }
 })
@@ -49,7 +50,7 @@ test('a classic Labor win unlocks leadership across seats without granting local
  const store=memory()
  store.setItem('es2028_campaign_hof_v1',JSON.stringify([{party:'ALP',leader:'penny_wong',gov:true}]))
  for(const [seat,member] of Object.entries(homes)){
-  assert.ok(eligible(progress(store),seat,member,'penny_wong'))
+  assert.equal(eligible(progress(store),seat,member,'penny_wong'),sideOf(seat)==='ALP',seat)
   assert.ok(!eligible(progress(store),seat,'penny_wong',incumbent))
  }
 })

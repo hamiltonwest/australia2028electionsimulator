@@ -320,11 +320,11 @@ div.bd-areas.none{display:grid;place-items:center;min-height:110px;color:var(--s
 .ck{position:absolute;inset:0}
 .ck-photo{position:absolute;left:5%;top:7%;width:37%;padding:3.2cqw 3.2cqw 9.5cqw;background:linear-gradient(170deg,#fffefa,#f2eee4);rotate:-5deg;box-shadow:0 1px 1px #0004,0 2.4cqw 4cqw -1.4cqw #0009;z-index:2}
 .tc-art.cork .ck-photo img{position:static;display:block;width:100%;height:auto;max-height:none;border-radius:0;aspect-ratio:4/5;object-fit:cover;object-position:50% 14%;filter:contrast(1.04) saturate(1.05);box-shadow:inset 0 0 0 1px #0002}
-.ck-photo b{position:absolute;left:0;right:0;bottom:2.6cqw;text-align:center;font:600 italic clamp(3cqw,calc(58cqw / var(--n)),4.6cqw)/1 var(--display,Georgia);color:#22201c;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2cqw}
+.ck-photo b{position:absolute;left:0;right:0;bottom:2.6cqw;text-align:center;font:600 italic clamp(2.4cqw,calc(56cqw / var(--n)),4.6cqw)/1 var(--display,Georgia);color:#22201c;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2cqw}
 .ck-pin{position:absolute;left:50%;top:-1.6cqw;width:5.2cqw;height:5.2cqw;translate:-50% 0;border-radius:50%;z-index:3;
  background:radial-gradient(circle at 35% 30%,#fff9 0 12%,transparent 30%),radial-gradient(circle at 50% 50%,var(--pc),color-mix(in srgb,var(--pc) 55%,#000));
  box-shadow:0.8cqw 1.4cqw 1.2cqw -0.2cqw #0008}
-.ck-pin.small{left:14%;width:4.2cqw;height:4.2cqw;top:-1.2cqw}
+.ck-pin.small{left:6.5%;width:4.2cqw;height:4.2cqw;top:-1.2cqw}
 .ck-note{position:absolute;right:7%;top:5%;width:37%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;padding:4cqw 3cqw 2.6cqw;rotate:5deg;z-index:1;
  background:linear-gradient(135deg,#fff7b0,#fdeb7d 70%),#fdeb7d;
  box-shadow:0 1px 1px #0003,0 2.6cqw 4cqw -2cqw #0008;
@@ -333,7 +333,7 @@ div.bd-areas.none{display:grid;place-items:center;min-height:110px;color:var(--s
 .ck-tape{position:absolute;left:50%;top:-1.6cqw;width:46%;height:6cqw;translate:-50% 0;rotate:-6deg;background:linear-gradient(#ffffffa6,#f3ecd9b8);box-shadow:0 1px 1px #0002;opacity:.85}
 .ck-note svg{flex:1;min-height:0;width:100%;overflow:visible}
 .ck-note path{fill:color-mix(in srgb,var(--pc) 26%,#fff8);stroke:var(--pc);stroke-width:1.8;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.ck-note b{margin-top:1.4cqw;font:700 italic 5.2cqw/1 var(--display,Georgia);color:#2b2516;white-space:nowrap}
+.ck-note b{margin-top:1.4cqw;font:700 italic min(5.2cqw,calc(52cqw / var(--n,10)))/1 var(--display,Georgia);color:#2b2516;white-space:nowrap}
 .ck-blank{flex:1}
 .ck-card{--L:5.6cqw;position:absolute;right:4%;bottom:6%;width:50%;display:flex;flex-direction:column;padding:1.2cqw 2.6cqw 1.6cqw 6.4cqw;rotate:-3deg;z-index:2;
  background:
@@ -341,9 +341,9 @@ div.bd-areas.none{display:grid;place-items:center;min-height:110px;color:var(--s
   repeating-linear-gradient(transparent 0 calc(var(--L) - 1px),#9bb7d8 calc(var(--L) - 1px) var(--L)) 0 1.2cqw/100% calc(var(--L) * 3) no-repeat,
   #fffdf6;
  box-shadow:0 1px 1px #0003,0 2.6cqw 4cqw -2cqw #0009}
-.ck-l{display:block;height:var(--L);line-height:calc(var(--L) + .9cqw);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:600 3.5cqw var(--text,system-ui);line-height:calc(var(--L) + .8cqw);color:#3f392e}
-.ck-l.ck-h{font-weight:800;font-size:3.3cqw;letter-spacing:.05em;text-transform:uppercase;color:#5a5243}
-.ck-l.ck-b{font-weight:800;font-size:4.2cqw;color:#1a1814}
+.ck-l{display:block;height:var(--L);line-height:calc(var(--L) + .9cqw);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:600 min(3.5cqw,calc(82cqw / var(--n,20))) var(--text,system-ui);line-height:calc(var(--L) + .8cqw);color:#3f392e}
+.ck-l.ck-h{font-weight:800;font-size:min(3.3cqw,calc(56cqw / var(--n,10)));letter-spacing:.05em;text-transform:uppercase;color:#5a5243}
+.ck-l.ck-b{font-weight:800;font-size:min(4.2cqw,calc(76cqw / var(--n,18)));color:#1a1814}
 .tc-art.cork .lt-badge{z-index:4}
 .tc-art.cork .tc-holo{display:none}
 .tcard:hover .tc-art.cork .ck-note{translate:0 -1.2cqw;rotate:3deg}

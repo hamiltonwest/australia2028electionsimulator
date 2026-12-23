@@ -693,6 +693,12 @@ Election night should be the moment players play towards. In beta local campaign
 - A 21-chip track fills with real progress: boundaries, seat colours, streets. It shows for at least 0.9 seconds so it never flashes, and lifts after 8 seconds whatever happens.
 - The card deal waits behind it and plays as it lifts. Reduced motion drops the drawing and the fade.
 
+### Party names (23 Dec 2026)
+
+- Use a party's everyday name wherever a player reads it: Greens, never GVIC or GRN; Nationals, never NP. `partyWord` in `partyColours.ts` turns any filed code into the name.
+- LNP is the exception, because that is the name on the ballot. Small logo tiles and the map's tightest state labels may keep initials for parties without a logo.
+- Long names get smaller type on the pinned note. They are never shortened or cut off.
+
 ### Title case (23 Dec 2026)
 
 - **Title Case:** headings, buttons, tabs, field and section labels, and the names of cards, options, decisions, parties, achievements and results ("End Turn", "Starting Conditions", "Election Night", "20 Days to Go").
@@ -931,3 +937,8 @@ Three scenarios replace On a Knife Edge, Labor Recovery and Coalition Surge. Eac
 - **Always the sandbox phone layout:** 338px wide, with touch-size ▲▼ buttons on every screen.
 - **The player sees and edits only their own party's card.** The follow rate is a read-only prediction with a gauge, never a slider.
 - **The deal sheet itself is desk style:** cream stock, gilt top rule, Fraunces heads, gold Print button. Deal changes are shown in green or brown, never party red or blue.
+
+### Finishing third on election night (23 Dec 2026)
+
+- When the player's candidate misses the final two, the count shows the two who made it, under their own names and colours, with the line "Henry Pike missed the final two."
+- The rating still judges the player's own result.

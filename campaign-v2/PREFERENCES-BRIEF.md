@@ -255,3 +255,11 @@ Saved games: H3 adds the deal to the save, so beta saves reset once, as with any
 1. Should independent and minor deals name the real local parties and candidates (from the 2025 ballot), or use generic labels such as "Local independent"? Real names are richer, but need care with living candidates.
 2. Should the One Nation exchange exist at all for Labor? It is historically rare, but makes the dilemma sharp.
 3. Should deals ever be revealed as broken on election night (a partner's card handed out half-heartedly)? This adds luck, which the B2 drafts deliberately removed.
+
+## Deals for every party (X4, 23 Dec 2026)
+
+- A player from another party gets an open ticket, a swap with their friendliest party, a swap with a neutral one, and an exchange with a rival's friend. Their main opponent is never on the list.
+- Labor and the Greens never swap with One Nation, and One Nation never swaps with them. A One Nation player can still strike a Labor or Greens Exchange. It costs 15 Unity, and half the partner's usual followers tear the card up.
+- One Nation as the rival only courts the Coalition or an independent.
+- Labor's own four deals are unchanged.
+- Coalition cards are green for the Nationals and blue for the Liberals and LNP. Independents, Community Strong, Centre Alliance and Katter’s Party use the shared card in their own colour.

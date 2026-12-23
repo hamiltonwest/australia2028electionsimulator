@@ -1,3 +1,4 @@
+import {sideOf,speak,wordsOf,type Side} from './sides.ts'
 import type {TurnResult} from './cardRun.ts'
 import type {House} from './house.ts'
 import type {FederalReport} from './national.ts'
@@ -103,6 +104,12 @@ const rareCombos=new Set([
 ])
 
 export function detectMilestones(entry:TurnResult,before:House,after:House,nat:FederalReport|null):Milestone[]{
+ const seat=after.local.name,side=sideOf(seat)
+ // National milestones are Labor's and the Coalition's to win. Smaller parties hear only about their own seat.
+ const list=laborMilestones(entry,before,after,nat,side).filter(m=>side==='ALP'||!['majority_gained','majority_lost'].includes(m.id)&&!(m.id==='debate_won'&&m.title.startsWith('Leaders')))
+ return list.map(m=>({...m,title:speak(m.title,seat),detail:speak(m.detail,seat)}))
+}
+function laborMilestones(entry:TurnResult,before:House,after:House,nat:FederalReport|null,side:Side):Milestone[]{
  const list:Milestone[]=[]
  const seat=after.local.name
  const verdict=classifyTurn(entry)
@@ -110,21 +117,21 @@ export function detectMilestones(entry:TurnResult,before:House,after:House,nat:F
  const [v,d]=entry.cards
  const pair=entry.assessment.pair.name
 
- if(before.local.winner!=='ALP'&&after.local.winner==='ALP'){
+ if(before.local.winner!==side&&after.local.winner===side){
   list.push({
    id:'local_lead_gained',
    tone:'gold',
    badge:'Electorate Milestone',
-   title:`Labor Takes the Lead in ${seat}`,
-   detail:`${seat} moves into the Labor column by ${after.local.margin.toFixed(2)} points after preferences.`
+   title:`${side==='ALP'?'Labor':wordsOf(seat).name} Takes the Lead in ${seat}`,
+   detail:`${seat} moves into ${side==='ALP'?'the Labor':'your'} column by ${after.local.margin.toFixed(2)} points after preferences.`
   })
- }else if(before.local.winner==='ALP'&&after.local.winner!=='ALP'){
+ }else if(before.local.winner===side&&after.local.winner!==side){
   const opp=after.names[after.local.winner]??after.local.winner
   list.push({
    id:'local_lead_lost',
    tone:'bad',
    badge:'Electorate Warning',
-   title:`Labor Falls Behind in ${seat}`,
+   title:`${side==='ALP'?'Labor':wordsOf(seat).name} Falls Behind in ${seat}`,
    detail:`${opp} moves ahead in ${seat} by ${after.local.margin.toFixed(2)} points after preferences.`
   })
  }

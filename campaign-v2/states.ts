@@ -4,7 +4,7 @@ import {coalitionParty,partyNames} from './partyColours.ts'
 export const stateOrder=['NSW','VIC','QLD','WA','SA','TAS','ACT','NT'] as const
 export type State=typeof stateOrder[number]
 /** Seat counts read as people say them: "24 Labor, 1 Green, 2 Independent". */
-const words:Record<string,string>={...partyNames,GRN:'Green'}
+const words:Record<string,string>={...partyNames,GRN:'Green',NAT:'National',KAP:'Katter’s'}
 export type Line={party:string,name:string,seats:number}
 type Primary={n:string,b:number[]}
 export function stateTally(house:House,seats:Primary[]):{state:State,total:number,lines:Line[]}[]{
@@ -22,7 +22,7 @@ export function stateTally(house:House,seats:Primary[]):{state:State,total:numbe
 }
 /** The ACT is a dot at this size, so its line sits in the sea beside it. Every other summary goes inside its state. */
 export const actSpot:{wide:[number,number],phone:[number,number]}={wide:[-36.4,153.6],phone:[-37.6,154.4]}
-const codes:Record<string,string>={ALP:'ALP',GRN:'GRN',IND:'IND',KAP:'KAP',CSA:'CSA',XEN:'CA'}
+const codes:Record<string,string>={ALP:'ALP',GRN:'Greens',IND:'IND',KAP:'KAP',CSA:'CSA',XEN:'CA'}
 /** Ways to set a summary, best first: whole names, then ballot-paper initials for a state too small for them. */
 export function stateSettings(lines:Line[]):string[][]{
  const set=(each:string[])=>[1,2,3].filter(by=>by===1||each.length>by-1).map(by=>Array.from({length:Math.ceil(each.length/by)},(_,i)=>each.slice(i*by,i*by+by).join(', ')))

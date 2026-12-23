@@ -1,31 +1,32 @@
 // Election night (beta): live count, booth map, call, campaign rating and achievements.
 import {useEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode} from 'react'
 import {official,partyNames,seatParty} from './partyColours'
-import {partyOf} from './service'
 import {seats} from './data'
 import {animationPace} from './motion'
 import {achievementLog,achievements,callAt,clock,earnedTonight,nightBooths,rating,ticks,type Booth} from './night'
 import {Chamber,NightMap,FIRST,countHouse,type House} from './NightMap'
 import {Mark} from './Mark'
+import {ballotParty,type Side} from './sides'
 import './night.css'
 
-type Props={seat:string,scenario:string,seed:number,names:Record<string,string>,primary:Record<string,number>,pair:[string,string],share:number,won:boolean,
+type Props={side?:Side,seat:string,scenario:string,seed:number,names:Record<string,string>,primary:Record<string,number>,pair:[string,string],share:number,yours?:number,won:boolean,
  standing?:readonly number[],member?:string,nation?:{name:string,winner:string,state:string}[],onCount?:(c:{tpp:number,pct:number,house?:House|null}|null)=>void,actions:ReactNode,children?:ReactNode}
 
 const colour=(code:string)=>official[code]??official.OTH
 const label=(b:Booth)=>b.kind==='postal'?'Postal Votes':b.name
 const seenKey=(seed:number,seat:string)=>'campaign_v2_night_'+seat+'_'+seed
 
-export function Night({seat,scenario,seed,names:given,primary:votes,pair:final,share,won,standing,member,nation:rooms,onCount,actions,children}:Props){
+export function Night({side='ALP',seat,scenario,seed,names:given,primary:votes,pair:final,share,yours,won,standing,member,nation:rooms,onCount,actions,children}:Props){
  // The Coalition stands as one of its member parties in each seat: Liberal in Corio, the LNP in Dickson, Nationals in Mallee.
  const own=(code:string,name=seat)=>code==='COA'?seatParty(code,{name,state:rooms?.find(r=>r.name===name)?.state??''},seats):code
  const pair=useMemo(()=>final.map(c=>own(c)) as [string,string],[final[0],final[1],rooms,seat])
- const names=useMemo(()=>({...given,[own('COA')]:partyNames[own('COA')]}),[given,rooms,seat])
+ const names:Record<string,string>=useMemo(()=>({...given,...(given.KAP?{KAP:partyNames.KAP}:{}),...(given.IND?{IND:partyNames.IND}:{}),[own('COA')]:partyNames[own('COA')]}),[given,rooms,seat])
  const primary=useMemo(()=>Object.fromEntries(Object.entries(votes).map(([c,v])=>[own(c),v])),[votes,rooms,seat])
  const nation=useMemo(()=>rooms?.map(r=>({...r,winner:own(r.winner,r.name)})),[rooms])
- // pair[0] is Labor when Labor made the final two; share is pair[0]'s share.
- const [a,b]=pair
- const booths=useMemo(()=>nightBooths(seat,seed,a==='ALP'?share:100-share,standing),[seat,seed,share,a])
+ // When the player's party misses the final two, the count shows the two that made it and says so.
+ // pair[0] is the player's party when it made the final two; share is pair[0]'s share.
+ const [a,b]=pair,out=!pair.includes(own(side)),me=out?b:own(side),mine=a===me?share:100-share
+ const booths=useMemo(()=>nightBooths(seat,seed,mine,standing),[seat,seed,share,a])
  const t=useMemo(()=>ticks(booths),[booths])
  const n=booths.length,called=useMemo(()=>callAt(t),[t])
  const seen=useMemo(()=>{try{return localStorage.getItem(seenKey(seed,seat))==='1'}catch{return false}},[seed,seat])
@@ -37,9 +38,9 @@ export function Night({seat,scenario,seed,names:given,primary:votes,pair:final,s
  const [nationDone,setNationDone]=useState(()=>seen||pace===0||!nation)
  const done=k>=n
  const settled=done&&nationDone
- const rival=a==='ALP'?b:a
- const rate=useMemo(()=>rating(seat,a==='ALP'?share:100-share,won,scenario),[seat,share,won,a,scenario])
- const earned=useMemo(()=>earnedTonight({share:a==='ALP'?share:100-share,won,booths,t,primary,rival,diff:rate.diff}),[booths])
+ const rival=a===me?b:a
+ const rate=useMemo(()=>rating(seat,out?yours??mine:mine,won,scenario),[seat,share,won,a,scenario])
+ const earned=useMemo(()=>earnedTonight({share:mine,won,booths,t,primary,rival,me,diff:rate.diff}),[booths])
  const log=useMemo(()=>done?achievementLog(typeof localStorage==='undefined'?undefined:localStorage,seed,seat,earned):undefined,[done])
  const fx=useRef<HTMLCanvasElement>(null)
 
@@ -64,11 +65,12 @@ export function Night({seat,scenario,seed,names:given,primary:votes,pair:final,s
  const now=k?t[k-1]:undefined
  const labor=now?.tpp
  const lead=labor===undefined?undefined:labor>=50
- const live=primaryAt(primary,a==='ALP'?share:100-share,labor,rival)
+ const live=primaryAt(primary,mine,labor,rival,me)
  const top=Math.max(...Object.values(live))
  const feed=booths.slice(Math.max(0,k-4),k).map((x,i)=>({x,i:Math.max(0,k-4)+i})).reverse()
- const winName=names[won?'ALP':rival]??'Labor'
- const verdict=won?'Labor retains '+seat:(winName+' wins '+seat)
+ const winName=names[won?me:rival]??'Labor'
+ const plural=(c:string)=>c==='LIB'||c==='NAT'||c==='GRN'
+ const verdict=won?(side==='ALP'?'Labor retains ':side==='IND'?(member??'The independent')+' retains ':plural(me)?'The '+(me==='GRN'?'Greens':me==='LIB'?'Liberals':'Nationals')+' retain ':winName+' retains ')+seat:(winName+' wins '+seat)
  const better=rate.better
  const gov=useMemo(()=>{const h=countHouse(nation??[]);return h.c>h.a?'COA' as const:'ALP' as const},[nation])
  const stateOf=nation?.find(r=>r.name===seat)?.state
@@ -78,21 +80,22 @@ export function Night({seat,scenario,seed,names:given,primary:votes,pair:final,s
   <div className="nTv">
    <div className="nHead">
    <div className="aTop"><span className={'aLive'+(done?' off':'')}>{done?'Final':'Live'}</span>
-    <span className="aSeat">{seat}<small>{[stateOf,(partyNames[partyOf(seat)]??partyOf(seat))+' held'].filter(Boolean).join(' · ')}</small></span>
+    <span className="aSeat">{seat}<small>{[stateOf,(partyNames[ballotParty(seat)]??ballotParty(seat))+' held'].filter(Boolean).join(' · ')}</small></span>
     <span className="aClock">{k?clock(k-1,n):'6:00 pm'}<small>Sat 29 April</small></span></div>
    <div className="aProg" aria-label={Math.round(now?.pct??0)+'% counted'}><i style={{width:(now?.pct??0)+'%'}}/></div>
    <div className="aProgL"><span>{Math.round(now?.pct??0)}% counted</span><span>{k} of {n} polling places</span></div>
    <div className="aScore">
-    {[['ALP',labor,member??'Labor candidate'],[rival,labor===undefined?undefined:100-labor,(names[rival]??rival)+' candidate']].map(([code,v,who],r)=>{const up=r===0?swing:-swing,l=lead===undefined?false:r===0?lead:!lead
+    {[[me,labor,out?(names[me]??me)+' candidate':member??'Your candidate'],[rival,labor===undefined?undefined:100-labor,(names[rival]??rival)+' candidate']].map(([code,v,who],r)=>{const up=r===0?swing:-swing,l=lead===undefined?false:r===0?lead:!lead
      return <div key={code as string} className={'aRow'+(l?' lead':'')} style={{'--p':colour(code as string)} as CSSProperties}><i/><b>{names[code as string]??code}<small>{who as string}</small></b>
       {!done&&k>1&&Math.abs(up)>=.005?<span className={'aSw'+(up>0?' up':' down')}>{up>0?'▲':'▼'} {Math.abs(up).toFixed(2)}</span>:<span/>}
       <span className="aPct">{v===undefined?'–':(v as number).toFixed(2)+'%'}</span></div>})}
-    <div className="aBar" style={{'--r':colour(rival)} as CSSProperties}><span style={{width:(labor??50)+'%'}}/></div></div>
+    <div className="aBar" style={{'--r':colour(rival)} as CSSProperties}><span style={{width:(labor??50)+'%',background:colour(me)}}/></div>
+    {out&&done&&<p className="aOut">{member??'Your candidate'} missed the final two.</p>}</div>
    {!settled&&<div className="nControls" role="group" aria-label="Count Speed">{[1,2,4].map(x=><button key={x} type="button" aria-pressed={speed===x} onClick={()=>setSpeed(x)}>{x}×</button>)}
    <button type="button" className="nSkipBtn" onClick={()=>{setBanner(false);setK(n);setNationDone(true)}}>Skip ›</button></div>}
    </div>
    <div className="nStage">
-    <NightMap seat={seat} booths={booths} k={k} rival={rival} names={names} won={won} nation={nation} pace={pace/speed} phase={!done?(k||mapReady?'count':'wait'):settled?'settled':'nation'} onReady={()=>setMapReady(true)} onHouse={setHouse} onNation={()=>setNationDone(true)}/>
+    <NightMap me={me} seat={seat} booths={booths} k={k} rival={rival} names={names} won={won} nation={nation} pace={pace/speed} phase={!done?(k||mapReady?'count':'wait'):settled?'settled':'nation'} onReady={()=>setMapReady(true)} onHouse={setHouse} onNation={()=>setNationDone(true)}/>
     <div className={'nCall'+(banner?' in':'')} aria-hidden={!banner}><small>Called · {clock(called,n)}</small><b>{verdict}</b></div>
    </div>
    <div className="nBody">
@@ -100,7 +103,7 @@ export function Night({seat,scenario,seed,names:given,primary:votes,pair:final,s
    <div className="aSec"><span className="aTag">First Preferences</span>
     <div className="aPrim">{Object.entries(live).sort((x,y)=>primary[y[0]]-primary[x[0]]).map(([code,v])=><div key={code} className="aP" style={{'--p':colour(code)} as CSSProperties}><em><Mark code={code}/></em><div className="aT"><u style={{width:(k?v/top*100:0)+'%'}}/><span>{names[code]??code}</span></div><b>{k?v.toFixed(1)+'%':'–'}</b></div>)}</div></div>
    <div className="aSec" aria-live="polite"><span className="aTag">{done?'Last to Report':'Results Wire'}</span>
-    <div className="aWire">{feed.map(({x,i})=>{const l=x.v>=50;return <div key={x.name} style={{'--p':colour(l?'ALP':rival)} as CSSProperties}><time>{clock(i,n).replace(' pm','')}</time><b>{label(x)}</b><em><Mark code={l?'ALP':rival}/> {(l?x.v:100-x.v).toFixed(1)}%</em></div>})}</div></div>
+    <div className="aWire">{feed.map(({x,i})=>{const l=x.v>=50;return <div key={x.name} style={{'--p':colour(l?me:rival)} as CSSProperties}><time>{clock(i,n).replace(' pm','')}</time><b>{label(x)}</b><em><Mark code={l?me:rival}/> {(l?x.v:100-x.v).toFixed(1)}%</em></div>})}</div></div>
    </div>
   </div>
   
@@ -108,7 +111,7 @@ export function Night({seat,scenario,seed,names:given,primary:votes,pair:final,s
    <div className="aSec"><span className="aTag">Campaign Rating</span><div className="cCard"><div className="cGrade"><div className="cRing"><svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40" className="trk"/>{rate.stars>0&&<circle cx="48" cy="48" r="40" className="val" style={{strokeDasharray:(rate.stars/5*251.3).toFixed(1)+' 251.3'}}/>}</svg><b>{rate.grade}</b></div>
      <div><h3>{rate.title}</h3><p>{Math.abs(rate.diff).toFixed(1)} points {rate.diff>=0?'better':'worse'} than an average {seat} campaign.</p></div></div>
     <div className="cPct"><div className="track"><span className="me" style={{left:better+'%'}}/></div><div className="ax"><span>Lost</span><span>Better than {better}% of runs</span><span>Landslide</span></div></div>
-    <dl className="cRows"><div><dt>Result</dt><dd>{(a==='ALP'?share:100-share).toFixed(2)}%</dd></div><div><dt>Par</dt><dd>{rate.par.toFixed(1)}%</dd></div><div><dt>vs par</dt><dd className={rate.diff>=0?'up':'down'}>{rate.diff>=0?'+':'−'}{Math.abs(rate.diff).toFixed(2)}</dd></div><div><dt>Booths</dt><dd>{booths.filter(x=>x.v>=50).length}/{n}</dd></div></dl></div></div>
+    <dl className="cRows"><div><dt>Result</dt><dd>{(out?yours??mine:mine).toFixed(2)}%</dd></div><div><dt>Par</dt><dd>{rate.par.toFixed(1)}%</dd></div><div><dt>vs par</dt><dd className={rate.diff>=0?'up':'down'}>{rate.diff>=0?'+':'−'}{Math.abs(rate.diff).toFixed(2)}</dd></div><div><dt>Booths</dt><dd>{out?0:booths.filter(x=>x.v>=50).length}/{n}</dd></div></dl></div></div>
    <div className="aSec"><span className="aTag">Achievements</span><small className="aTagNote">{earned.size?earned.size+' new tonight':'None tonight'} · {log?.owned.size??0} of {achievements.length}</small><div className="cCard">
     <div className="cHex">{achievements.map((x,i)=>{const fresh=log?.fresh.has(x.id),own=log?.owned.has(x.id)
      return <div key={x.id} className={(own?'':'lock')+(fresh?' fresh':'')} style={{'--d':i} as CSSProperties} title={x.detail}><i aria-hidden="true">{own?x.icon:'🔒'}</i><span>{x.name}</span>{fresh&&<em>New</em>}</div>})}</div></div></div>
@@ -130,9 +133,9 @@ function best(booths:readonly Booth[]){
  return b?b.name+' · '+b.v.toFixed(1)+'%':'–'
 }
 // First preferences drift with the running two-party count and land on the real figures.
-function primaryAt(primary:Record<string,number>,final:number,now:number|undefined,rival:string){
+function primaryAt(primary:Record<string,number>,final:number,now:number|undefined,rival:string,me:string){
  const d=(now??final)-final
- return Object.fromEntries(Object.entries(primary).filter(([,v])=>v>0).map(([c,v])=>[c,Math.max(0,c==='ALP'?v+d*.8:c===rival?v-d*.8:v)]))
+ return Object.fromEntries(Object.entries(primary).filter(([,v])=>v>0).map(([c,v])=>[c,Math.max(0,c===me?v+d*.8:c===rival?v-d*.8:v)]))
 }
 
 function burst(cv:HTMLCanvasElement|null){

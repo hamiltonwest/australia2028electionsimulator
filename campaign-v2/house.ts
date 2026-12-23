@@ -1,4 +1,5 @@
 import openings from './openings.json' with {type:'json'}
+import {columnsOf,type Side} from './sides.ts'
 // The simulator stores primary votes by column and preference rounds by contender.
 type Division={n:string,st:string,rg:string,b:number[],lead:number,k:number,lc:number,fv:number}
 export type Prepared={
@@ -38,7 +39,7 @@ function seatLaborTpp(p:number[],c:Count,k:number,data:Prepared):number{
 
 // `homeHtv`: how-to-vote cards changed by preference deals, for the home seat only (H3). The engine reads them from data.htv, as in the sandbox.
 // `homeMix`: primary points added in the home seat to [Labor, Coalition, Greens, One Nation, independent], as the sandbox's demographic step does (H2).
-export function house(data:Prepared,count:Counter,home:string,localPoints:number,swing=neutral(),scenario:Scenario='tight',homeHtv?:Record<number,unknown>,homeMix?:number[]){
+export function house(data:Prepared,count:Counter,home:string,localPoints:number,swing=neutral(),scenario:Scenario='tight',homeHtv?:Record<number,unknown>,homeMix?:number[],side:Side='ALP'){
  const homeData=homeHtv?{...data,htv:homeHtv}:data
  const tally:Record<string,number>={}
  const names:Record<string,string>={}
@@ -49,7 +50,7 @@ export function house(data:Prepared,count:Counter,home:string,localPoints:number
   // Fictional tight 2028 contest, with a smaller adverse swing in Dickson.
   const opening=(openings.seats as unknown as Record<string,Record<string,Record<string,number>>>)[s.n]?.[scenario]
   const base=opening?0:s.n==='Dickson'?-3.4:-5.6
-  const shift=base+scenarios[scenario].shift+swing.national+(swing.states[s.st]??0)+(swing.regions[s.rg]??0)+(swing.seats?.[s.n]??0)+(s.n===home?localPoints:0)
+  const shift=base+scenarios[scenario].shift+swing.national+(swing.states[s.st]??0)+(swing.regions[s.rg]??0)+(swing.seats?.[s.n]??0)+(s.n===home&&side==='ALP'?localPoints:0)
   const sum=s.b.reduce((a,b)=>a+b,0)
   const p=opening?s.b.map((_,j)=>opening[j]??0):s.b.map(v=>100*v/sum)
   const coalition=p[1]+p[2]
@@ -64,12 +65,18 @@ export function house(data:Prepared,count:Counter,home:string,localPoints:number
    p[1]*=1-delta/coalition
    p[2]*=1-delta/coalition
   }
+  if(localPoints&&side!=='ALP'&&s.n===home){
+   // Another party's campaign wins votes from every serious rival, in proportion.
+   const mine=columnsOf(side,s.lc),have=mine.reduce((n,j)=>n+p[j],0),from=p.map((_,j)=>j).filter(j=>!mine.includes(j)&&p[j]>=5),pool=from.reduce((n,j)=>n+p[j],0)
+   const won=pool>0?Math.max(-have,Math.min(pool,localPoints)):0
+   if(won){for(const j of from)p[j]*=1-won/pool;if(have>0)for(const j of mine)p[j]*=1+won/have;else p[mine[0]]=won}
+  }
   if(homeMix&&s.n===home){
    p[0]=Math.max(0,p[0]+homeMix[0])
    const coa=p[1]+p[2];if(coa>0){p[1]=Math.max(0,p[1]+homeMix[1]*p[1]/coa);p[2]=Math.max(0,p[2]+homeMix[1]*p[2]/coa)}
    if(p[3]>0)p[3]=Math.max(0,p[3]+homeMix[2])
    if(p[4]>0)p[4]=Math.max(0,p[4]+homeMix[3])
-   const ic=data.colG[s.lc]===4?s.lc:8;if(p[ic]>0)p[ic]=Math.max(0,p[ic]+homeMix[4])
+   const ic=side!=='ALP'&&side!=='COA'&&side!=='GRN'&&side!=='ON'||data.colG[s.lc]===4?s.lc:8;if(p[ic]>0)p[ic]=Math.max(0,p[ic]+homeMix[4])
    const t=p.reduce((a,b)=>a+b,0);for(let j=0;j<p.length;j++)p[j]*=100/t
   }
   const trace:Round[]=[]
@@ -108,16 +115,23 @@ export const onlySeat=(data:Prepared,seat:string):Prepared=>{
  return have.get(seat)!
 }
 type Final={winner:string,runner:string,margin:number,primary:Record<string,number>}
-export const inFinal=(l:Final)=>l.winner==='ALP'||l.runner==='ALP'
-/** Labor's share after preferences. When Labor misses the final two, its first preferences against the winner's stand in, always short of 45. */
-export const laborShare=(l:Final)=>{
- if(inFinal(l))return l.winner==='ALP'?50+l.margin:50-l.margin
- const a=l.primary.ALP??0
+export const inFinal=(l:Final,side:Side='ALP')=>l.winner===side||l.runner===side
+/** The player's share after preferences. When their party misses the final two, its first preferences against the winner's stand in, always short of 45. */
+export const shareOf=(l:Final,side:Side='ALP')=>{
+ if(inFinal(l,side))return l.winner===side?50+l.margin:50-l.margin
+ const a=l.primary[side]??0
  return Math.min(45,100*a/(a+(l.primary[l.winner]??0)||1))
 }
-/** Labor's share for each local primary point. It must rise all the way, even where Labor falls out of the final two, or a point lost could read as a point won. */
-export const shareTable=(list:readonly Final[])=>{
- const t=list.map(laborShare)
+/** The player's share for each local primary point. It must rise all the way, even where they fall out of the final two, or a point lost could read as a point won. */
+export const shareTable=(list:readonly Final[],side:Side='ALP')=>{
+ const t=list.map(l=>shareOf(l,side))
+ if(side!=='ALP'){
+  // Their opponent can change along the way. Keep the seat's real starting share and climb or fall from there.
+  const at=(t.length-1)/2
+  for(let k=at+1;k<t.length;k++)t[k]=Math.max(t[k],t[k-1]+.05)
+  for(let k=at-1;k>=0;k--)t[k]=Math.min(t[k],t[k+1]-(inFinal(list[k],side)?.05:.4))
+  return t
+ }
  for(let k=t.length-2;k>=0;k--)if(!inFinal(list[k]))t[k]=Math.min(t[k],t[k+1]-.4)
  return t
 }

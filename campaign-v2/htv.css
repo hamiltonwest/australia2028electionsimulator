@@ -521,3 +521,17 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .htv-alp .alp-cutout img.alp-bd{position:absolute;left:-12px;top:-12px;width:calc(100% + 24px);height:224px;object-fit:cover;object-position:50% 55%;filter:blur(2px) saturate(.95) brightness(1.03);clip-path:none;-webkit-mask-image:none;mask-image:none;border-radius:0}
 .htv-alp .alp-cutout img.alp-cut{position:absolute;left:50%;transform:translateX(-50%);bottom:-34px;width:auto!important;max-width:none;height:226px!important;object-fit:contain;object-position:50% 100%;clip-path:none;-webkit-mask-image:none;mask-image:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.22));border-radius:0}
 .htvmv button,.htv-alp .htvmv button{display:inline-grid;place-items:center;padding:0;line-height:1;font-family:system-ui,sans-serif}
+
+/* Campaign addition: the Nationals print the Coalition card in their own green and gold. */
+.htv-lib.htv-nat{--r:#006946;background:linear-gradient(180deg,#0a7d55 0%,#00492f 100%);box-shadow:0 10px 26px #00301f40}.htv-nat .lib-top{background:radial-gradient(120% 90% at 15% 0%,#2f9a74 0%,transparent 60%)}
+.htv-own .alp-top{background:none}
+
+/* Coalition members with a cut-out: standing on the card's own colour, with the slogan and Step 1 tag beside them */
+.lib-cut .alp-mid{position:relative;height:200px}
+.htv-lib .lib-cut .alp-photo.lib-photo{width:58%;height:206px;overflow:hidden;-webkit-mask-image:none;mask-image:none}
+.htv-lib .lib-cut .lib-photo img{height:206px;object-fit:contain;object-position:50% 100%;-webkit-mask-image:none;mask-image:none;filter:drop-shadow(0 3px 8px #0005)}
+.lib-cut .lib-slogan{right:10px;top:12px;bottom:auto;width:44%;box-sizing:border-box;padding:0 0 0 12px;border-left:3px solid var(--liby);font:800 .98rem/1.1 var(--alpf);letter-spacing:-.01em}
+.lib-cut .lib-slogan span{margin-top:4px;font:500 .66rem/1.3 var(--alpf);letter-spacing:0;opacity:.95}
+.htv-lib .lib-cut .lib-step{left:auto;right:10px;top:auto;bottom:10px;transform:none;width:44%}
+.htv-nat .lib-hero::before{background:linear-gradient(180deg,#0a7d55d9 0%,#00694699 45%,#00492fd9 100%)}
+.htv-own .alp-sub{max-width:68%;text-wrap:balance}

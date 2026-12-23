@@ -72,7 +72,7 @@ function TrackStat({track,tracks,projection,risk,last,recent}:{track:'unity'|'su
  </Pop>
 }
 
-type Bar={party:'ALP'|'COA',portrait:{src:string,pos:string},name:string,role:string,you:PanelBody,
+type Bar={party:string,portrait:{src:string,pos:string},name:string,role:string,you:PanelBody,
  score:{value:number,digits?:number,suffix?:string,unit?:string,note:string,short?:string,behind?:boolean},polls:Poll[],seats:ReactNode,tally:Slice[],
  tracks:Attributes,projection:Projection,risk:boolean,recent?:EffectReport,pp:Treasury,funds?:number,done:boolean,last:boolean,
  actions?:ReactNode,clock:ReactNode,track:ReactNode,menu:PanelBody}
@@ -87,7 +87,7 @@ export function TopBar({party,portrait,name,role,you,score,polls,seats,tally,tra
  const said=poll.label+': '+poll.slices.map(s=>sliceName(s.party)+' '+s.value.toFixed(poll.digits)+poll.unit).join(', ')
  // Two-party figures carry the margin. First preferences name whoever is in front.
  const first=shown===0,note=first?score.note:sliceName(leader.party)+(leader===mine?' leads':' on '+leader.value.toFixed(1)),
-  behind=first?score.behind:(leader.party==='ALP')!==(party==='ALP'),small=innerWidth<=980
+  behind=first?score.behind:leader.party!==party&&!(party==='COA'&&leader.party!=='ALP'),small=innerWidth<=980
  return <header className="topBar" ref={bar}>
   <Pop label="Your Campaign" className="you" width={400} body={you} title={'Your Campaign · '+name}><span className="photo"><img src={'../'+portrait.src} alt="" data-party={party}/></span></Pop>
   <button type="button" className="pieButton" aria-label={said+(polls.length>1?'. Switch to '+polls[1-shown].label.toLowerCase():'. Open the House forecast')} onClick={()=>{

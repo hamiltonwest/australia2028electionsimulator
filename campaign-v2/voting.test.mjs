@@ -57,13 +57,13 @@ test('shared centres are the ones at least 500 of the seat’s voters used, and 
  for(let s=0;s<3000;s++){const n=byCrowd(s,'x',sites.centres,sites.votes)[0];first[n]=(first[n]??0)+1}
  assert(first['Strathpine Pre-Poll']>2.5*first['Brisbane Central Pre-Poll']&&first['Brisbane Central Pre-Poll']>100,JSON.stringify(first))
 })
-const {homes}=await import('./progress.ts'),seatList=Object.keys(homes)
+const {homes,leadersOf}=await import('./progress.ts'),seatList=Object.keys(homes)
 test('1,000 campaigns keep to the calendar through redraws, pins and borrowed organisers',()=>{
  const seen={contest:0,carriedPoll:0,organised:0,slots:[0,0,0]}
  for(let seed=0;seed<1000;seed++){
   const seat=seatList[seed%seatList.length],sites=localSites(seat),where=p=>new Set(places[seat][p].map(x=>x[0]))
   const ordinary=where('places'),centres=where('centres'),booths=where('booths')
-  let save={...begin(seed,'anthony_albanese',homes[seat]),experiment:true},state=play(save,sites),asked
+  let save={...begin(seed,leadersOf(seat)[0],homes[seat]),experiment:true},state=play(save,sites),asked
   for(let i=0;i<21;i++){
    if((seed+i)%5===0&&state.pp.balance>=20){save={...save,redraw:true};state=play(save,sites)}
    const [stops]=state.current,polls=stops.filter(c=>c.poll),target=briefing(state.g).target

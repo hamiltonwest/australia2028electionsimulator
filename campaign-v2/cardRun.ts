@@ -3,7 +3,9 @@ import {voteDay,voteScale} from './voting.ts'
 import type {Sites} from './places.ts'
 import {localHand,localChoices,type Action,type PlanFlags} from './localDecisions.ts'
 import {commitDecision,treasury,openTurn,spendRedraw,spendDeal} from './politicalPower.ts'
-import {DEAL_DAY,deals,followFrom,honours,type Htv} from './preferences.ts'
+import {DEAL_DAY,dealOf,followFrom,honours,type Htv} from './preferences.ts'
+import {crewName,sideOf} from './sides.ts'
+import {effectWords,memberEffect,type Bad,type Good} from './memberEffects.ts'
 import {CARD_COOLDOWN,RIVAL_COOLDOWN,groups,cardGroups,clampStanding,dealGroups,decisionGroups,eventGroups,groupIndex,type GroupId,type Shift} from './groups.ts'
 import {hearing,previewEffects,type EffectReport} from './campaignEffects.ts'
 import {attributes,depleted,handSlots} from './attributes.ts'
@@ -95,10 +97,10 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
  // H3: the evening of day 8. Pay for the deal, then count with the new cards from day 9.
  function dealDay(){
   if(!save.htv)return
-  if(!st||!pp||!Object.hasOwn(deals,save.htv.deal)||!honours(save.htv.deal,save.htv.o))throw Error('Invalid preference deal')
+  if(!st||!pp||!dealOf(save.htv.deal,save.htv.who)||!honours(save.htv.deal,save.htv.o,save.htv.who))throw Error('Invalid preference deal')
   // The booth roster is set by tonight's standing (H4).
   if((save.htv.follow??0)!==followFrom(g.standing,areasOf(sites.seat??'')?.areas.length??0))throw Error('Invalid booth coverage')
-  const d=deals[save.htv.deal]
+  const d=dealOf(save.htv.deal,save.htv.who)!
   if(d.cost)spendDeal(pp,DEAL_DAY+1,d.cost)
   if(d.unity)g.tracks=attributes('local',g.tracks.unity+d.unity,g.tracks.support)
   if(later)relean(st,later)
@@ -109,6 +111,7 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
  let promise='',pending:ReturnType<typeof afterTurn>['pending']
  let carry:Carry=[]
  let previous:Card[]=[],stamina=10
+ const crew=pp?crewName[sideOf(sites.seat)]:undefined
  function hand(redraw:boolean){
   if(typeof redraw!=='boolean'||pending||g.orders.length>=dates.length)throw Error('Hand unavailable')
   if(redraw){
@@ -126,6 +129,7 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
    const index=daily?spareStop(drawn[0],!!(sites.centres?.includes(target)||sites.booths?.includes(target))):drawn[0].findIndex(c=>c.id!=='rival'&&!c.carried)
    drawn[0][index]={...drawn[0][index],name:target}
   }
+  if(crew)drawn[2]=drawn[2].map(c=>c.id==='union'?{...c,name:crew}:c)
   if(pp)nearStop(drawn[0],sites,seed,g.orders.length,redraw,target,briefing(g).target)
   return drawn
  }
@@ -238,6 +242,9 @@ export function reply(save:CardSave,sites:Sites,option:number,lean?:Lean):CardSa
  return {...save,orders}
 }
 
+/** The other parties' leaders use the same strengths and weaknesses as candidates do. */
+const otherLeaders={angus_taylor:['mediaMedia','rival'],matt_canavan:['rivalLocal','mediaCrew'],pauline_hanson:['rival','repeat'],david_shoebridge:['forum','mediaCrew'],campaign_manager:['localCrew','mediaDiary']} as const satisfies Partial<Record<Leader,[Good,Bad]>>
+type OtherLeader=keyof typeof otherLeaders
 // Local adaptations of the classic traits. Keep the numbers visible in the preview.
 export const effects={
  ...adaptedTraits({
@@ -247,10 +254,12 @@ export const effects={
  }),
  anthony_albanese:['Volunteers cost 1 less stamina.','Repeat diary plays lose 6 extra reach.'],
  jim_chalmers:['Media diary plays gain 10 points on success checks, capped at 95%.','Contesting a rival costs 8 points on the check.'],
- tanya_plibersek:['Forums and listening sessions gain 6 reach.','Contested and hostile venues lose 5 reach.']
+ tanya_plibersek:['Forums and listening sessions gain 6 reach.','Contested and hostile venues lose 5 reach.'],
+ ...Object.fromEntries((Object.keys(otherLeaders) as OtherLeader[]).map(id=>[id,[effectWords(otherLeaders[id][0],false),effectWords(otherLeaders[id][1],true)]])) as Record<OtherLeader,string[]>
 }
 export function leaderEffect(leader:Leader|undefined,[v,d,c]:Pick3,repeat:boolean){
  let odds=0,reach=0,discount=0
+ if(leader&&Object.hasOwn(otherLeaders,leader)){const [up,down]=otherLeaders[leader as OtherLeader];[reach,odds]=memberEffect(up,down,{v,d,c,repeat})}
  if(leader==='anthony_albanese'){
   if(!c.meeting&&c.id==='volunteers')discount=1
   if(repeat)reach=-6
