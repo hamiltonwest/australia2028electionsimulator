@@ -1,0 +1,11 @@
+html,body{margin:0;background:white;color:#202122;overflow:visible}
+#reader{padding:20px 24px 80px;max-width:1450px;margin:auto;font:16px/1.6 sans-serif}
+#reader>h1{clear:both;font:normal 32px/1.25 Georgia,serif;border-bottom:1px solid #a2a9b1;margin:0 0 8px;padding:8px 0}
+#reader .qf,#reader .pmlist{position:static!important;transform:none;visibility:visible;transition:none;box-shadow:none;padding:0;max-width:100%!important;overflow:visible;background:white}
+#reader .qf{float:right!important;width:min(48%,510px)!important;margin:8px 0 16px 22px!important}
+#reader .pmlist{width:100%;margin-top:10px!important}
+@media(max-width:880px){
+ #reader{padding:12px}
+ #reader .qf{float:none!important;width:min(100%,510px)!important;margin:14px auto!important}
+ #reader>h1{font-size:28px}
+}

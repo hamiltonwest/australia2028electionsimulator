@@ -22,3 +22,4 @@
  :root:not([data-pace="0"]) .wikiDesk.reading .wikiPage{animation:wikiIn .16s ease-out}
 }
 @keyframes wikiIn{from{opacity:0}}
+iframe.wikiPage{display:block;width:100%;height:100%;border:0}

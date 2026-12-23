@@ -1,0 +1,30 @@
+// Bundle only the sandbox's data declarations, infobox and download handlers.
+// Never run app.js's startup, forecast worker, storage or navigation in the reader.
+import fs from 'node:fs'
+import ts from 'typescript'
+const read=name=>fs.readFileSync(new URL(name,import.meta.url),'utf8')
+function between(source,start,end){
+ const a=source.indexOf(start),b=source.indexOf(end,a+start.length)
+ if(a<0||b<0)throw Error('Review sandbox article boundary '+start)
+ return source.slice(a,b)
+}
+export function wikiSource(){
+ const app=read('../assets/js/app.js')
+ const vars=new Set(('EV LP HELD INC gOf col LEAD TB ORIGINAL_LEADERSHIP originalLeadership originalIncumbent originalGroup FAC FACORD FACN isNationalsMember SINCE PHOTO MOODPICS PH_M FEM FFN isFem phOf partyNames majorBrand CNAMES CINDS BASE isLaborSplit S $ STN GI S2 SCOL scol seed EL_ENROL elYear fmt1 REPLAY SENATE SENCAND senNew SENBY WIKI WSTATE wikiURL COASUB TPP25 TCP25 TCP_COA PH_CAND WPIB_CSS').split(' '))
+ const funcs=new Set('prevTcp senHemi senRoster senFate wl govSides formOK elDate elEnrol canCap referencePrimaries'.split(' '))
+ const src=ts.createSourceFile('app.js',app,ts.ScriptTarget.Latest,true)
+ const selected=src.statements.filter(s=>ts.isVariableStatement(s)?vars.delete(s.declarationList.declarations[0].name.getText()):ts.isFunctionDeclaration(s)&&funcs.delete(s.name.text))
+ if(vars.size||funcs.size)throw Error('Missing sandbox definitions '+[...vars,...funcs])
+ return [
+  between(app,'const DATA =','function applyCind('),
+  ...selected.map(s=>s.getText()),
+  'Object.entries(window.SIM.PHALIAS).forEach(([a,b])=>{if(PHOTO[b]&&!PHOTO[a])PHOTO[a]=PHOTO[b]});',
+  between(app,'function renderArticle(){','  const lead=`<p>The <b>${elYear()} Australian federal election'),'return box;}',
+  between(app,"{const st=document.createElement('style');st.id='wpib-css'",'// "Download infobox"'),
+  between(app,"document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ibdl]')",'// infobox portraits:'),
+  read('./wikiBridge.js')
+ ].join('\n')
+}
+export const wikiBuild={name:'wiki-reader',enforce:'pre',load(id){
+ if(id.endsWith('/wikiBridge.js?raw'))return 'export default '+JSON.stringify(wikiSource())
+}}

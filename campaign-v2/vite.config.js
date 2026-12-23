@@ -1,7 +1,8 @@
+import {wikiBuild} from './wikiBuild.mjs'
 import {defineConfig} from 'vite'
 export default defineConfig({
   // Share the classic card face without applying the national game layout to V2.
-  plugins:[{
+  plugins:[wikiBuild,{
     name:'campaign-release',
     apply:'build',
     transformIndexHtml(){

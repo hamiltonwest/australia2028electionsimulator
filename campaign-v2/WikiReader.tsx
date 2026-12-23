@@ -1,0 +1,29 @@
+import type {Election} from './WikiStage'
+import bridge from './wikiBridge.js?raw'
+import style from './wikiReader.css?raw'
+
+// All scripts and styles come from this build or the site's own sandbox assets.
+// Pass the result separately so no save data becomes executable markup.
+const page=`<!doctype html><html lang="en-AU"><head><meta charset="utf-8">
+<base href="${new URL('../',location.href).href}">
+<link rel="stylesheet" href="assets/css/site.css">
+<style>${style}</style></head><body>
+<main id="reader">
+<h1>2028 Australian federal election</h1>
+<small>From Wikipedia, the free encyclopedia · Simulated history</small>
+<div id="box"></div>
+<div id="story"></div>
+<h1>List of prime ministers of Australia</h1>
+<div id="future"></div></main>
+${['sim-data','engine','labor-split','facts-2025','pm-list'].map(name=>'<script src="assets/js/'+name+'.js"></script>').join('')}
+<script>${bridge.replace(/<\/script/gi,'<\\/script')}</script></body></html>`
+
+export default function WikiReader({election}:{election:Election}){
+ return <iframe className="wikiPage" title="Simulated election history" srcDoc={page} onLoad={e=>{
+  const frame=e.currentTarget.contentWindow as Window&{readElection:(r:Election)=>void}
+  try{frame.readElection(election)}catch(error){
+   console.error(error)
+   frame.document.getElementById('reader')?.prepend('The article could not load. Reopen the campaign to retry.')
+  }
+ }}/>
+}
