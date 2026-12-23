@@ -1,12 +1,16 @@
 // Election night (beta): live count, booth map, call, campaign rating and achievements.
 import {useEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode} from 'react'
-import {official,partyNames} from './partyColours'
+import {official,partyNames,seatParty} from './partyColours'
 import {partyOf} from './service'
+import {seats} from './data'
 import {animationPace} from './motion'
 import {achievementLog,achievements,callAt,clock,earnedTonight,nightBooths,rating,ticks,type Booth} from './night'
 import {Chamber,NightMap,FIRST,countHouse,type House} from './NightMap'
 import './night.css'
 
+// White marks from the main game's small party icons, to sit on each party's colour.
+const marks=Object.fromEntries(Object.entries(import.meta.glob('./partyMarks/*.png',{eager:true,import:'default'}) as Record<string,string>).map(([k,v])=>[k.slice(13,-4),v]))
+export function Mark({code}:{code:string}){return marks[code]?<img src={marks[code]} alt={partyNames[code]??code}/>:<>{code.slice(0,3)}</>}
 type Props={seat:string,seed:number,names:Record<string,string>,primary:Record<string,number>,pair:[string,string],share:number,won:boolean,
  standing?:readonly number[],member?:string,nation?:{name:string,winner:string,state:string}[],onCount?:(c:{tpp:number,pct:number}|null)=>void,actions:ReactNode,children?:ReactNode}
 
@@ -14,7 +18,13 @@ const colour=(code:string)=>official[code]??official.OTH
 const label=(b:Booth)=>b.kind==='postal'?'Postal votes':b.name
 const seenKey=(seed:number,seat:string)=>'campaign_v2_night_'+seat+'_'+seed
 
-export function Night({seat,seed,names,primary,pair,share,won,standing,member,nation,onCount,actions,children}:Props){
+export function Night({seat,seed,names:given,primary:votes,pair:final,share,won,standing,member,nation:rooms,onCount,actions,children}:Props){
+ // The Coalition stands as one of its member parties in each seat: Liberal in Corio, the LNP in Dickson, Nationals in Mallee.
+ const own=(code:string,name=seat)=>code==='COA'?seatParty(code,{name,state:rooms?.find(r=>r.name===name)?.state??''},seats):code
+ const pair=useMemo(()=>final.map(c=>own(c)) as [string,string],[final[0],final[1],rooms,seat])
+ const names=useMemo(()=>({...given,[own('COA')]:partyNames[own('COA')]}),[given,rooms,seat])
+ const primary=useMemo(()=>Object.fromEntries(Object.entries(votes).map(([c,v])=>[own(c),v])),[votes,rooms,seat])
+ const nation=useMemo(()=>rooms?.map(r=>({...r,winner:own(r.winner,r.name)})),[rooms])
  // pair[0] is Labor when Labor made the final two; share is pair[0]'s share.
  const [a,b]=pair
  const booths=useMemo(()=>nightBooths(seat,seed,a==='ALP'?share:100-share,standing),[seat,seed,share,a])
@@ -90,9 +100,9 @@ export function Night({seat,seed,names,primary,pair,share,won,standing,member,na
    <div className="nBody">
    {house&&nation&&<HousePanel house={house} total={nation.length} names={names} gov={gov}/>}
    <div className="aSec"><span className="aTag">First preferences</span>
-    <div className="aPrim">{Object.entries(live).sort((x,y)=>primary[y[0]]-primary[x[0]]).map(([code,v])=><div key={code} className="aP" style={{'--p':colour(code)} as CSSProperties}><em>{short(code)}</em><div className="aT"><u style={{width:(k?v/top*100:0)+'%'}}/><span>{names[code]??code}</span></div><b>{k?v.toFixed(1)+'%':'–'}</b></div>)}</div></div>
+    <div className="aPrim">{Object.entries(live).sort((x,y)=>primary[y[0]]-primary[x[0]]).map(([code,v])=><div key={code} className="aP" style={{'--p':colour(code)} as CSSProperties}><em><Mark code={code}/></em><div className="aT"><u style={{width:(k?v/top*100:0)+'%'}}/><span>{names[code]??code}</span></div><b>{k?v.toFixed(1)+'%':'–'}</b></div>)}</div></div>
    <div className="aSec" aria-live="polite"><span className="aTag">{done?'Last to report':'Results wire'}</span>
-    <div className="aWire">{feed.map(({x,i})=>{const l=x.v>=50;return <div key={x.name} style={{'--p':colour(l?'ALP':rival)} as CSSProperties}><time>{clock(i,n).replace(' pm','')}</time><b>{label(x)}</b><em>{short(l?'ALP':rival)} {(l?x.v:100-x.v).toFixed(1)}%</em></div>})}</div></div>
+    <div className="aWire">{feed.map(({x,i})=>{const l=x.v>=50;return <div key={x.name} style={{'--p':colour(l?'ALP':rival)} as CSSProperties}><time>{clock(i,n).replace(' pm','')}</time><b>{label(x)}</b><em><Mark code={l?'ALP':rival}/> {(l?x.v:100-x.v).toFixed(1)}%</em></div>})}</div></div>
    </div>
   </div>
   
@@ -117,7 +127,6 @@ function HousePanel({house,total,names,gov}:{house:House,total:number,names:Reco
    <div><div className="aHN"><span style={{color:'#ff9a9d'}}><b>{house.a}</b>{names.ALP??'Labor'}</span><span><b>{house.o}</b>Others</span><span style={{color:'#9ab9ef'}}><b>{house.c}</b>{names.COA??'Coalition'}</span></div>
     <p className={open?'':house.a>=majority?'gA':house.c>=majority?'gC':'gH'}>{open?house.n+' of '+total+' declared · '+majority+' to govern':house.a>=majority?'Labor forms government':house.c>=majority?'Coalition forms government':'Hung parliament'}</p></div></div></div>
 }
-const short=(code:string)=>({ALP:'ALP',COA:'LIB',LIB:'LIB',NAT:'NAT',LNP:'LNP',GRN:'GRN',ON:'ON',IND:'IND',CSA:'SA'} as Record<string,string>)[code]??code.slice(0,3)
 function best(booths:readonly Booth[]){
  const b=booths.filter(x=>x.kind==='booth').sort((x,y)=>y.v-x.v)[0]
  return b?b.name+' · '+b.v.toFixed(1)+'%':'–'

@@ -226,7 +226,7 @@ Fixed along the way: End turn ignoring quick taps at Instant speed, map moves lo
 ### Smoothness pass · 23 December 2026 · In beta
 
 - Campaign map: continuous zoom, background street painting, no square lines in the sea.
-- Election night: one-canvas map, a full-height PC layout, and a clearer zoom out with state-by-state declarations.
+- Election night: sliding map layers, full-sharpness booth views, party names and icons, a full-height PC layout, and a clearer zoom out with state-by-state declarations.
 - Build page: seat chips centred.
 - To confirm: how it feels on real PCs and phones. Timings so far come from a test browser.
 

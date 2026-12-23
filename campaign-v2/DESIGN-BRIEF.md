@@ -658,8 +658,11 @@ Election night should be the moment players play towards. In beta local campaign
 
 **Motion:** every movement is gated on `:root[data-pace]:not([data-pace="0"])`. With Instant pace or reduced motion, the screen opens settled. Party colours are used only for parties.
 
-**One-canvas map and PC stage (23 Dec):**
-- The whole map is one canvas the size of the window, with a single camera, so nothing is stretched or swapped as it moves.
+**Layered map and PC stage (23 Dec):**
+- The map is a stack of finished pictures under one camera, each sharp at its own height. Pins are small elements above it. Nothing is drawn while the camera moves.
+- Each booth stop and the whole-seat view get their own street picture at full screen sharpness, painted while the stop before is on screen.
+- Once the count ends, the streets are trimmed to the seat's border and the neighbours' colours come right up to it.
+- **Parties:** the Coalition is named and coloured by its member party in each seat (Liberal, National, LNP or CLP). Only the House total says Coalition. First preferences and the results wire use white party icons (`partyMarks/`, made from the main game's small icons). Parties without an icon keep their letters.
 - **PC (981 px and wider):** the map fills the left of the screen and stays put. Results scroll in a column on the right.
 - The camera waits on each of the first eight booths while its card shows, then flies on. Later booths are counted from the whole-seat view.
 - **Zoom out:** the seat shrinks into a plain national map with a gold tag marking it. Seats are then declared state by state, with a "Now declaring" caption. Wide maps also show boxes for Sydney, Melbourne, Brisbane, Perth and Adelaide.

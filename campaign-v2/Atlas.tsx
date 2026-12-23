@@ -12,7 +12,7 @@ import {colours,results,seats} from './data'
 import {actSpot,fitText,stateSettings,stateTally} from './states'
 import offices from './offices.json'
 import {glide,stopGlide,type Glide} from './glide'
-import {ArtLayer,cities,loadArt,type Art,type Lines} from './mapArt'
+import {ArtLayer,SeatLayer,Touch,cities,flat,loadArt,type Art,type Lines} from './mapArt'
 
 type Row={name:string,state:string,winner:string}
 const partyRoom=(r:Row)=>seatParty(r.winner,r,seats)
@@ -52,7 +52,7 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
  }
  const el=useRef<HTMLDivElement>(null)
  const driven=useRef('')
- const map=useRef<L.Map|null>(null)
+ const map=useRef<L.Map|null>(null),land=useRef<SeatLayer>(undefined)
  const seatTips=useRef(new Map<string,string>())
  const areas=useRef(new Map<string,L.Polygon>())
  const moved=useRef(false),lastFocus=useRef(focus),refit=useRef<(animate?:boolean)=>void>(undefined)
@@ -99,14 +99,12 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
   // Ask for the seat's own map at the same time as the national outline.
   if(smooth&&!targeting)loadArt(seat).catch(()=>{})
   // Overscan beyond the viewport so the SVG clip edge stays off screen during zoom.
-  const backdrop=swift?L.canvas({pane:'geography',padding:.35}):L.svg({pane:'geography',padding:.6})
-  const network=swift?L.canvas({pane:'network',padding:.35}):backdrop
-  const overlay=L.svg({padding:.6})
+  const backdrop=swift?new Touch({pane:'geography',padding:.35}):L.svg({pane:'geography',padding:.6})
+  const overlay=L.svg({padding:swift?.35:.6})
   // SVG avoids a pending canvas redraw after the board unmounts.
   const m=map.current=L.map(el.current!,{preferCanvas:false,...(smooth?{renderer:overlay}:{}),zoomDelta:swift?.8:smooth&&!targeting?.5:1,wheelPxPerZoomLevel:smooth&&!targeting?120:60,zoomSnap:smooth?.01:.25,bounceAtZoomLimits:!smooth,minZoom:smooth?1:2,maxZoom:16,attributionControl:false,zoomAnimation:smooth,markerZoomAnimation:smooth,zoomControl:!smooth,...(swift?{scrollWheelZoom:false}:{})})
   // Keep the national geography beneath transparent streets and above the sea.
   if(smooth)m.createPane('geography').style.zIndex='320'
-  if(swift){const pane=m.createPane('network');pane.style.zIndex='321';pane.style.pointerEvents='none'}
   let glider:Glide|undefined
   if(smooth){
    // Leaflet normally clips paths until moveend. Refresh before a long drag
@@ -117,14 +115,14 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
    // off-centre pinch. Between refreshes Leaflet keeps its fast transforms.
    let buffered:L.LatLngBounds|undefined
    let baseZoom=0
-   const layers=[...new Set([backdrop,network,overlay])]
+   const layers=swift?[overlay]:[backdrop,overlay]
    const remember=()=>{buffered=m.getBounds().pad(swift?.3:.52);baseZoom=m.getZoom()}
    m.whenReady(()=>m.on('zoomstart',()=>{zooming=true;remember()}))
    m.on('zoom',event=>{
-    if(!('pinch' in event||'glide' in event)||!buffered)return
-    if(buffered.contains(m.getBounds().pad(.06))&&Math.abs(m.getZoom()-baseZoom)<('glide' in event?1:swift?.34:.65))return
     // A glide is over in a moment, so the few thin lines above the seats simply scale until it ends.
-    for(const layer of layers)if(!('glide' in event&&layer===overlay)){
+    if(!('pinch' in event)||!buffered)return
+    if(buffered.contains(m.getBounds().pad(.06))&&Math.abs(m.getZoom()-baseZoom)<(swift?.34:.65))return
+    for(const layer of layers){
      if(m.hasLayer(layer))(layer as L.Renderer & {_reset:()=>void})._reset()
     }
     remember()
@@ -155,21 +153,11 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
   }
   m.on('movestart zoomstart mousedown click mouseout',cancelTip)
   window.addEventListener('blur',cancelTip)
-  let wasFar:boolean|undefined
-  const lines:[L.Polyline,number,number][]=[]
-  const far=()=>{
-   const now=m.getZoom()<6.5
-   el.current?.toggleAttribute('data-far',now)
-   if(!swift||now===wasFar)return
-   wasFar=now
-   // Canvas lines take their weight from here. The vector map takes it from the stylesheet.
-   for(const area of areas.current.values())if((area.options.weight??0)<2)area.setStyle({weight:now?.35:.5})
-   for(const [l,near,away] of lines)l.setStyle({weight:now?away:near})
-  }
+  const far=()=>el.current?.toggleAttribute('data-far',m.getZoom()<6.5)
   far();m.on('zoomend',far)
   if(smooth)L.control.zoom({position:'topright'}).addTo(m)
   if(swift){
-   const g=glider=glide(m,{settle:()=>settleZoom(m),aim:view=>art.current?.layer.aim(view),still:()=>!animationPace(),
+   const g=glider=glide(m,{settle:()=>settleZoom(m),aim:view=>{land.current?.aim(view);art.current?.layer.aim(view)},still:()=>!animationPace(),
     whole:()=>{const {paddingTopLeft:a=[4,4],paddingBottomRight:b=[4,4]}=room();return (m as unknown as {_getBoundsCenterZoom:(b:L.LatLngBounds,o:object)=>{center:L.LatLng,zoom:number}})._getBoundsCenterZoom(national,{paddingTopLeft:a,paddingBottomRight:b})}})
    m.zoomIn=(delta=1)=>{g.by(delta);return m}
    m.zoomOut=(delta=1)=>{g.by(-delta);return m}
@@ -205,13 +193,17 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
     ready('')
     if(smooth)fetch('../campaign-geography/national.json',{signal:controller.signal}).then(r=>r.json()).then((data:Lines)=>{
      if(swift){
-      const now=m.getZoom()<6.5
-      for(const [k,near,away,style] of [['roads',1.1,.7,{color:'#fffaf0',opacity:.8}],['highways',1.8,1.1,{color:'#f7e3ae',opacity:.95}],['borders',1.2,1,{color:'#1a1814',opacity:.65,dashArray:'5 4'}]] as const)
-       lines.push([L.polyline(data[k],{pane:'network',renderer:network,interactive:false,smoothFactor:1.5,weight:now?away:near,...style}).addTo(m),near,away])
+      // Seats and roads become one picture, painted in the background.
+      const line=(l:[number,number][][])=>l.map(p=>flat(p.map(q=>L.latLng(q)))),list=[...areas.current]
+      const picture=land.current=new SeatLayer({seats:list.map(([,a])=>rings(a.getLatLngs()).map(flat)),lines:{roads:line(data.roads),highways:line(data.highways),borders:line(data.borders)}},L.latLngBounds(list.map(([,a])=>a.getBounds().getCenter())).extend([[-45,110],[-9,157]]))
+      const dress=()=>{waiting=0;let chosen=-1;const fills=list.map(([,a],i)=>{if((a.options.weight??0)>2)chosen=i;return a.options.fillColor!});picture.dress({fills,chosen})}
+      let waiting=0
+      dress();picture.addTo(m)
+      backdrop.on('dress',()=>{if(!waiting)waiting=requestAnimationFrame(dress)})
      }else for(const k of ['roads','highways','borders'] as const)L.polyline(data[k],{pane:'geography',renderer:backdrop,interactive:false,className:'nat '+k,smoothFactor:1.5}).addTo(m)
     }).catch(()=>{})
   }).catch(()=>{if(!controller.signal.aborted)ready('Map unavailable. Use the electorate list.')})
-  return ()=>{cancelTip();glider?.off();window.removeEventListener('blur',cancelTip);seatTips.current.clear();controller.abort();observer.disconnect();map.current=null;m.stop();m.remove();areas.current.clear()}
+  return ()=>{cancelTip();glider?.off();window.removeEventListener('blur',cancelTip);seatTips.current.clear();controller.abort();observer.disconnect();map.current=null;land.current=undefined;m.stop();m.remove();areas.current.clear()}
  },[])
  useEffect(()=>{
    if(status)return
@@ -341,7 +333,7 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
     setOverview(smooth?wide():m.getZoom()<5)
    }
    zoom();m.on('zoomend',zoom)
-   return ()=>{m.off('zoomend',zoom);if(map.current!==m)return;layer.remove();markers.remove();base.remove();a.setStyle({...line,...(swift&&m.getZoom()<6.5?{weight:.35}:{}),fillOpacity:smooth?1:.79})}
+   return ()=>{m.off('zoomend',zoom);if(map.current!==m)return;layer.remove();markers.remove();base.remove();a.setStyle({...line,fillOpacity:smooth?1:.79})}
  },[seat,status,focus,stopKey,voteKey,targeting,final])
  const [detail,setDetail]=useState<'SAL'|'POA'|''>('')
  const [notice,setNotice]=useState('')

@@ -295,11 +295,13 @@ OpenStreetMap asks that people can [see the credit without having to tap](https:
 ## 12. Smooth zoom (beta, 23 Dec 2026)
 
 - The wheel, trackpad and + and − buttons glide continuously around the cursor or the centre. A long pull out settles on the whole country.
-- Streets are painted in the background (`artWorker.ts`, `artStudio.ts`, `artPaint.ts`). The last picture is scaled until the new one is ready. Browsers without background painting use the old way.
-- Seats and national roads are drawn on canvas, not as separate shapes. `glide.ts` holds the movement.
+- **Nothing is painted while the map moves.** Streets, seats and national roads are finished pictures painted in the background (`artWorker.ts`, `painters.ts`, `artPaint.ts`, `seatPaint.ts`). The page only slides and scales them (`Picture` in `mapArt.ts`), then swaps in a sharp one when the zoom settles.
+- A small picture of the whole country sits underneath, so there is never a gap while zooming out.
+- Each picture is capped at 9 million pixels. The first version (23 Dec, morning) moved about 45 million on a 150% display, which is why it lagged.
+- `Touch` in `mapArt.ts` handles clicks and hovering, and draws nothing. `glide.ts` holds the movement.
 - Area names show only where they fit. Small names and pins hide when far out.
 - The thin square lines in the sea were the straight edges of each seat's map data being drawn as shoreline. Those edges are now left out.
-- On a 1440×900 test window without a graphics card, the worst frame while zooming fell from about 220–330 ms to about 40–75 ms.
+- Measure at 1920×1000 at 150% and 2560×1300, not only 1440×900. Without a graphics card, slow frames (over 34 ms) while zooming fell from 47 of 55 to 20 of 125 at 150%, and from 20 of 116 to 1 of 154 at 1440×900.
 - The standard game keeps its old map.
 
 ## Sources

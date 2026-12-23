@@ -93,9 +93,8 @@ body:has(.cdesk){background:#e9e1cd}
 /* Local roads sit above the national network. Keep seats visible beyond the street data. */
 .cdesk .geo .nat{opacity:calc(1 - .58 * var(--street-detail,0))}
 .cdesk .geo .townName{opacity:var(--street-detail,0)}
-.cdesk .geo .leaflet-network-pane{opacity:calc(1 - .58 * var(--street-detail,0))}
-.cdesk .geo .leaflet-network-pane canvas{pointer-events:none}
-.cdesk .geo.gliding :is(.mapArt,.leaflet-geography-pane canvas,.leaflet-network-pane canvas){will-change:transform}
+.cdesk .geo :is(.seatArt,.seatBack,.mapArt){will-change:transform}
+.cdesk .geo.gliding .leaflet-overlay-pane svg{will-change:transform}
 .cdesk .geo.gliding .mapArt{transition:none}
 .cdesk .geo :is(.areaName,.busPin,.seatName){transition:opacity .16s ease-out}
 .cdesk .geo .areaName.tight,.cdesk .geo[data-small] :is(.areaName,.areaEdge),.cdesk .geo[data-small][data-far] :is(.busPin,.busTrail),.cdesk .geo.far :is(.townName,.seatName,.areaName){opacity:0;pointer-events:none}

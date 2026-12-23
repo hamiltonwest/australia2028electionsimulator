@@ -1,6 +1,7 @@
 // Sends painting to the worker. Older browsers without worker canvases paint on the page, as before.
-import {Painter,paintNight,type Shapes,type Shot} from './artPaint'
-type Picture=ImageBitmap|HTMLCanvasElement
+import {brush} from './artPaint'
+import {painter,type Any,type Brush,type Source} from './painters'
+export type Picture=ImageBitmap|HTMLCanvasElement
 let worker:Worker|null|undefined,next=1
 const waiting=new Map<number,(p:Picture|null)=>void>()
 function studio(){
@@ -16,15 +17,15 @@ function studio(){
  return worker
 }
 const ask=(job:(id:number)=>unknown)=>new Promise<Picture|null>(done=>{const id=next++;waiting.set(id,done);studio()!.postMessage(job(id))})
-/** Paints one seat. While a picture is on its way only the latest request is kept. */
+/** Paints one seat's streets, or the country's seats. While a picture is on its way only the latest request is kept. */
 export class Studio{
  private id=next++
- private painter?:Painter
+ private painter?:Brush
  private busy=false
- private queued?:{shot:Shot,done:(p:Picture)=>void}
- constructor(private shapes:Shapes){studio()?.postMessage({kind:'art',art:this.id,shapes})}
+ private queued?:{shot:Any,done:(p:Picture)=>void}
+ constructor(private from:Source){studio()?.postMessage({kind:'load',art:this.id,from})}
  close(){this.queued=undefined;worker?.postMessage({kind:'drop',art:this.id})}
- shoot(shot:Shot,done:(p:Picture)=>void){
+ shoot(shot:Any,done:(p:Picture)=>void){
   if(this.busy){this.queued={shot,done};return}
   if(!studio()){done(this.local(shot));return}
   this.busy=true
@@ -35,12 +36,11 @@ export class Studio{
    if(q)this.shoot(q.shot,q.done)
   })
  }
- private local(shot:Shot){
+ /** One picture, whatever else has been asked for. */
+ async take(shot:Any):Promise<Picture>{return (studio()?await ask(id=>({kind:'shot',id,art:this.id,shot})):null)??this.local(shot)}
+ private local(shot:Any){
   const c=document.createElement('canvas');c.width=shot.w*shot.px;c.height=shot.h*shot.px
-  ;(this.painter??=new Painter(this.shapes)).paint(c.getContext('2d')!,shot)
+  ;(this.painter??=painter(this.from)).paint(brush(c),shot as never)
   return c
  }
-}
-export async function nightPicture(paths:Record<string,string>,box:[number,number,number,number,number,number]):Promise<Picture>{
- return (studio()?await ask(id=>({kind:'night',id,paths,box})):null)??paintNight(paths,...box) as HTMLCanvasElement
 }

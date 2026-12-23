@@ -2,15 +2,26 @@
 export type Layers='water'|'wood'|'grass'|'town'|'river'|'rail'|'minor'|'main'|'highway'|'border'|'seat'
 export type Shapes={size?:[number,number],paths:Record<Layers,string>,chunks?:Partial<Record<Layers,number[][]>>,region?:Partial<Record<Layers,string>>}
 /** One picture: its size, where the seat's own origin falls on it, the scale, and the street data's edges in seat units. */
-export type Shot={w:number,h:number,px:number,x:number,y:number,s:number,compact:boolean,detail:number,zoom:number,tint:string,inside:boolean,edge:[number,number,number,number]}
+export type Shot={w:number,h:number,px:number,x:number,y:number,s:number,compact:boolean,detail:number,zoom:number,tint:string,inside:boolean,edge:[number,number,number,number],soft?:number}
 type Ctx=CanvasRenderingContext2D|OffscreenCanvasRenderingContext2D
 const ink='#1a1814',land='#f5ecd8'
 export function surface(w:number,h:number):HTMLCanvasElement|OffscreenCanvas{
  if(typeof document==='undefined')return new OffscreenCanvas(w,h)
  const c=document.createElement('canvas');c.width=w;c.height=h;return c
 }
+/** Drawing kept on the thread that asked for it. Large graphics-card drawing in a worker holds up the page's own frames. */
+export const brush=(c:HTMLCanvasElement|OffscreenCanvas)=>c.getContext('2d',{willReadFrequently:true}) as Ctx
+/** Fades the outer strip of a picture, so its edge never shows as a line while the map is scaled down. */
+export function feather(x:Ctx,w:number,h:number,ex:number,ey:number){
+ x.save();x.globalCompositeOperation='destination-out'
+ for(const [x0,y0,x1,y1] of [[0,0,ex,0],[w,0,w-ex,0],[0,0,0,ey],[0,h,0,h-ey]]){
+  const m=x.createLinearGradient(x0,y0,x1,y1);m.addColorStop(0,'#000');m.addColorStop(1,'#0000');x.fillStyle=m
+  x.fillRect(x0===x1?0:Math.min(x0,x1),y0===y1?0:Math.min(y0,y1),x0===x1?w:ex,y0===y1?h:ey)
+ }
+ x.restore()
+}
 function trees(){
- const c=surface(34,30),x=c.getContext('2d') as Ctx
+ const c=surface(34,30),x=brush(c)
  x.scale(2,2)
  x.fillStyle='#6f835873'
  for(const [a,b,s] of [[4,9,3.2],[12,14,2.7]]){x.beginPath();x.moveTo(a-s,b);x.lineTo(a,b-s*2);x.lineTo(a+s,b);x.fill()}
@@ -111,21 +122,34 @@ export class Painter{
   x.restore()
   const outline=(compact?1.65:2.25)*(.65+.35*detail)
   line('seat','#fffaf0',outline*2.15);line('seat',ink,outline)
+  if(q.soft){x.setTransform(px,0,0,px,0,0);feather(x,w,h,q.soft,q.soft*h/w)}
  }
 }
-/** The election night version: flat broadcast colours, cropped to a box in seat units. */
-export function paintNight(paths:Record<string,string>,s:number,ox:number,oy:number,w:number,h:number,fade:number){
- const c=surface(Math.round(w*s),Math.round(h*s)),x=c.getContext('2d') as Ctx
- x.scale(s,s);x.translate(-ox,-oy);x.fillStyle='#eef1f3';x.fillRect(ox,oy,w,h)
- for(const [k,colour] of [['grass','#e6ece6'],['wood','#dbe5dc'],['town','#e1e4ea'],['water','#6aa5d4']])if(paths[k]){x.fillStyle=colour;x.fill(new Path2D(paths[k]))}
- x.lineJoin=x.lineCap='round'
- const lines:[string,string,number,number[]?][]=[['river','#6aa5d4',1.8],['rail','#c4c9d2',1.2,[5,4]],['minor','#ffffff',1.6],['main','#ffffff',2.8],['highway','#ffffff',4.4]]
- for(const [k,colour,width,dash] of lines)if(paths[k]){x.strokeStyle=colour;x.lineWidth=width/s;x.setLineDash((dash??[]).map(v=>v/s));x.stroke(new Path2D(paths[k]))}
- // Soft edges, so the street map melts into the national one instead of ending in a square.
- if(fade){
-  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-out'
-  const W=c.width,H=c.height,e=Math.min(W,H)*fade
-  for(const [x0,y0,x1,y1] of [[0,0,e,0],[W,0,W-e,0],[0,0,0,e],[0,H,0,H-e]]){const m=x.createLinearGradient(x0,y0,x1,y1);m.addColorStop(0,'#000');m.addColorStop(1,'#0000');x.fillStyle=m;x.fillRect(Math.min(x0,x1),Math.min(y0,y1),x0===x1?W:e,y0===y1?H:e)}
+/** The election night streets: flat broadcast colours. `cut` trims them to the seat's own border. */
+export type StreetShot={w:number,h:number,px:number,s:number,x:number,y:number,grow:number,cut:boolean,soft:number,line:number}
+export class NightStreets{
+ private whole:Record<string,Path2D>={}
+ constructor(private art:Shapes){}
+ private path(k:Layers,area:number[]){
+  const {paths,chunks}=this.art,spans=chunks?.[k]
+  if(!paths[k])return
+  if(!spans)return this.whole[k]??=new Path2D(paths[k])
+  let start=0,d='',all=true
+  for(const [x,y,right,bottom,end] of spans){if(x<=area[2]&&y<=area[3]&&right>=area[0]&&bottom>=area[1])d+=paths[k].slice(start,end);else all=false;start=end}
+  return all?this.whole[k]??=new Path2D(paths[k]):new Path2D(d)
  }
- return c
+ paint(x:Ctx,q:StreetShot){
+  const {w,h,s}=q,area=[q.x,q.y,q.x+w/s,q.y+h/s]
+  x.fillStyle='#eef1f3';x.fillRect(0,0,w,h);x.setTransform(s,0,0,s,-q.x*s,-q.y*s)
+  for(const [k,colour] of [['grass','#e6ece6'],['wood','#dbe5dc'],['town','#e1e4ea'],['water','#6aa5d4']] as [Layers,string][]){const p=this.path(k,area);if(p){x.fillStyle=colour;x.fill(p)}}
+  x.lineJoin=x.lineCap='round'
+  const lines:[Layers,string,number,number[]?][]=[['river','#6aa5d4',1.8],['rail','#c4c9d2',1.2,[5,4]],['minor','#ffffff',1.6],['main','#ffffff',2.8],['highway','#ffffff',4.4]]
+  for(const [k,colour,width,dash] of lines){const p=this.path(k,area);if(p){x.strokeStyle=colour;x.lineWidth=width*q.grow/s;x.setLineDash((dash??[]).map(v=>v*q.grow/s));x.stroke(p)}}
+  x.setLineDash([])
+  if(q.cut){x.globalCompositeOperation='destination-in';x.fill(this.whole.seat??=new Path2D(this.art.paths.seat));x.globalCompositeOperation='source-over'}
+  const seat=this.whole.seat??=new Path2D(this.art.paths.seat)
+  x.strokeStyle='#ffffffb3';x.lineWidth=8*q.line/s;x.stroke(seat);x.strokeStyle='#101820';x.lineWidth=3.4*q.line/s;x.stroke(seat)
+  x.setTransform(1,0,0,1,0,0)
+  if(q.soft)feather(x,w,h,w*q.soft,h*q.soft)
+ }
 }

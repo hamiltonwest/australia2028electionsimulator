@@ -6,7 +6,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from betastart import start_local,start_national
 url='http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1'
 people={'Dickson':'ali_france','Grayndler':'anthony_albanese','Rankin':'jim_chalmers','Sydney':'tanya_plibersek','Corio':'richard_marles'}
-ink="()=>{const c=document.querySelector('.mapArt');if(!c||!c.width)return 0;const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,s=new Set();for(let i=0;i<d.length;i+=4*97)s.add((d[i]>>4)+','+(d[i+1]>>4)+','+(d[i+2]>>4));return s.size}"
+ink="()=>{const c=document.querySelector('.mapArt');if(!c||!c.width)return 0;const w=Math.min(1200,c.offsetWidth),h=Math.min(900,c.offsetHeight),t=document.createElement('canvas');t.width=w;t.height=h;const x=t.getContext('2d');x.drawImage(c,0,0);const d=x.getImageData(0,0,w,h).data,s=new Set();for(let i=0;i<d.length;i+=4*97)s.add((d[i]>>4)+','+(d[i+1]>>4)+','+(d[i+2]>>4));return s.size}"
 with sync_playwright() as w:
  b=w.webkit.launch() if '--webkit' in sys.argv else w.chromium.launch(executable_path='/usr/bin/chromium' if os.path.exists('/usr/bin/chromium') else None,args=['--no-sandbox'])
  def local(seat,width,height,block=False):
@@ -47,7 +47,7 @@ with sync_playwright() as w:
       p.wait_for_timeout(20)
      # The streets are painted in the background, so give the held view a moment.
      p.wait_for_timeout(900)
-     for selector in ['.leaflet-geography-pane canvas','.mapArt']:
+     for selector in ['.seatArt','.mapArt']:
       assert p.locator(selector).evaluate("""el=>{
        const b=el.closest('.geo').getBoundingClientRect(), r=el.getBoundingClientRect()
        return r.left<=b.left && r.top<=b.top && r.right>=b.right && r.bottom>=b.bottom
@@ -58,7 +58,7 @@ with sync_playwright() as w:
    if seat=='Corio' and width>980:
     # A long held drag used to expose a rectangular strip of sea until release.
     coverage="""()=>{const b=document.querySelector('.geo').getBoundingClientRect(),
-     r=document.querySelector('.leaflet-geography-pane canvas').getBoundingClientRect()
+     r=document.querySelector('.seatArt').getBoundingClientRect()
      return r.left<=b.left&&r.top<=b.top&&r.right>=b.right&&r.bottom>=b.bottom}"""
     p.evaluate("window.oldLabels=[...document.querySelectorAll('.townName,.seatName')]")
     p.mouse.move(350,270);p.mouse.down();p.mouse.move(390,280,steps=4)
@@ -84,7 +84,7 @@ with sync_playwright() as w:
    p.locator('.modes button').nth(1).click();p.locator('.geo[data-art]').wait_for()
    assert not p.errors,p.errors;p.close()
  p=local('Dickson',1280,720,True);p.locator('.venuePin').first.wait_for();p.wait_for_timeout(500)
- assert not p.locator('.geo[data-art]').count() and p.evaluate(ink.replace('.mapArt','.leaflet-geography-pane canvas'))>3 and not p.errors;p.close()
+ assert not p.locator('.geo[data-art]').count() and p.evaluate(ink.replace('.mapArt','.seatArt'))>3 and not p.errors;p.close()
  for width,height in ((1280,720),(390,720)):
   p=b.new_page(viewport={'width':width,'height':height});errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.goto(url)
   start_national(p);p.locator('.tourPin').first.wait_for()

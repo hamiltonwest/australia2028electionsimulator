@@ -1,18 +1,19 @@
 // Election night map (beta): the seat's own illustrated map with its real border. The camera flies to each of the
 // first booths as they report, pulls back for the rest, then zooms straight out to the nation while every seat is declared.
-// Everything is drawn on one canvas the size of the window, so there is a single camera and nothing can slip or tear.
+// The country and the streets are painted in the background as finished pictures, each sharp at one height. A frame only
+// slides and scales the right ones, so nothing is drawn while the camera moves. Pins are small elements above, and their drop runs in the stylesheet.
 // Coordinates are longitude and Mercator latitude in degrees, so the local map and the national seats line up.
 import {memo,useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {official,partyNames} from './partyColours'
-import {cities,loadArt,type Art} from './mapArt'
-import {nightPicture} from './artStudio'
+import {cities,easel,loadArt,type Art} from './mapArt'
+import {Studio,type Picture} from './artStudio'
 import type {Booth} from './night'
 
 export const FIRST=8
 const Y=(lat:number)=>-Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))*180/Math.PI
 type Box=[number,number,number,number]
-type Seat={name:string,fine:Path2D,coarse:Path2D,box:Box,mid:[number,number]}
-type Nation={seats:Seat[],by:Map<string,Seat>}
+type Seat={name:string,fine:Path2D,coarse:Path2D,box:Box,mid:[number,number],rings:Float64Array[]}
+type Nation={seats:Seat[],by:Map<string,Seat>,studio:Studio}
 let national:Promise<Nation>|undefined
 /** Every seat as ready-made paths: a fine one for close views and a light one for the whole country. */
 export function loadNation(){
@@ -37,44 +38,41 @@ export function loadNation(){
     return path
    }
    const fine=at(.003),coarse=at(.03)
-   return {name:f.properties.name,fine,coarse,box,mid}
+   const rings=polys.map(p=>{const o=new Float64Array(p[0].length*2);p[0].forEach(([x,lat],i)=>{o[i*2]=x;o[i*2+1]=Y(lat)});return o})
+   return {name:f.properties.name,fine,coarse,box,mid,rings}
   })
-  return {seats,by:new Map(seats.map(s=>[s.name,s]))}
+  return {seats,by:new Map(seats.map(s=>[s.name,s])),studio:new Studio({nightLand:seats.map(s=>s.rings)})}
  })
  national.catch(()=>{national=undefined})
  return national
 }
-// The seat's streets are painted once in the background: the whole map, plus a sharper tile over the town.
-type Picture=CanvasImageSource&{width:number,height:number}
-type Tile={picture:Picture,box:Box}
-type Local={tiles:Tile[],line:Path2D,place:Box}
+/** A finished picture and the part of the map it shows. */
+type Tile={picture:HTMLCanvasElement,box:Box,cut?:boolean,key?:string,born:number}
+type Local={base:Tile,trim:Promise<Tile>,place:Box,studio:Studio,unit:number,world:(x:number,y:number)=>[number,number],size:[number,number]}
+/** `open` pictures can be drawn on later. The rest go straight to the screen uncopied. */
+const hold=(p:Picture,open=false)=>{
+ const {width,height}=p;let c:HTMLCanvasElement
+ if(open){c=document.createElement('canvas');c.width=width;c.height=height;c.getContext('2d')!.drawImage(p,0,0);if('close' in p)p.close()}
+ else{const e=easel('');e.put(p);c=e.canvas}
+ c.dataset.w=String(width);c.style.width=width+'px';c.style.height=height+'px';return c
+}
 const painted=new Map<string,Promise<Local>>()
-function paintLocal(seat:string,booths:readonly Booth[]){
+function paintLocal(seat:string){
  if(!painted.has(seat)){
   const job=loadArt(seat).then(async(art:Art)=>{
-   const [[la0,ln0],[la1,ln1]]=art.bounds,y0=Y(la1),y1=Y(la0),limit=innerWidth<700?2400:3600
-   const paths=art.paths as Record<string,string>,X=(ln:number)=>(ln-ln0)/(ln1-ln0)*art.w,V=(la:number)=>(Y(la)-y0)/(y1-y0)*art.h
+   const [[la0,ln0],[la1,ln1]]=art.bounds,y0=Y(la1),y1=Y(la0),studio=new Studio({nightStreets:{paths:art.paths,chunks:art.chunks}})
    const world=(x:number,y:number):[number,number]=>[ln0+x/art.w*(ln1-ln0),y0+y/art.h*(y1-y0)]
-   const shoot=async(s:number,x:number,y:number,w:number,h:number):Promise<Tile>=>({picture:await nightPicture(paths,[s,x,y,w,h,w===art.w&&h===art.h?.1:0]) as Picture,box:[...world(x,y),...world(x+w,y+h)]})
-   const big=Math.min(1,limit/Math.max(art.w,art.h)),jobs=[shoot(big,0,0,art.w,art.h)]
-   const at=booths.filter(b=>b.kind==='booth'&&b.at).map(b=>[X(b.at![1]),V(b.at![0])])
-   if(at.length){
-    const xs=at.map(p=>p[0]).sort((a,b)=>a-b),ys=at.map(p=>p[1]).sort((a,b)=>a-b),q=(v:number[],f:number)=>v[Math.round((v.length-1)*f)]
-    // The middle of the town, where most of the booths and the closest views are.
-    const px=(q(xs,.9)-q(xs,.1))*.3+60,py=(q(ys,.9)-q(ys,.1))*.3+60
-    const x=Math.max(0,q(xs,.1)-px),y=Math.max(0,q(ys,.1)-py),w=Math.min(art.w,q(xs,.9)+px)-x,h=Math.min(art.h,q(ys,.9)+py)-y
-    const s=Math.min(3,limit/Math.max(w,h))
-    if(s>big*1.25)jobs.push(shoot(s,x,y,w,h))
-   }
-   const line=new Path2D();line.addPath(new Path2D(paths.seat),new DOMMatrix([(ln1-ln0)/art.w,0,0,(y1-y0)/art.h,ln0,y0]))
-   return {tiles:await Promise.all(jobs),line,place:[ln0,y0,ln1,y1] as Box}
+   const s=Math.min(1,(innerWidth<700?1500:2200)/Math.max(art.w,art.h)),w=Math.round(art.w*s),h=Math.round(art.h*s)
+   const whole=async(cut:boolean):Promise<Tile>=>({picture:hold(await studio.take({w,h,px:1,s,x:0,y:0,grow:.9,line:.8,cut,soft:cut?0:.1})),box:[...world(0,0),...world(art.w,art.h)] as Box,cut,born:-1e9})
+   const base=await whole(false)
+   return {base,trim:whole(true),place:[ln0,y0,ln1,y1] as Box,studio,unit:art.w/(ln1-ln0),world,size:[art.w,art.h] as [number,number]}
   })
   job.catch(()=>painted.delete(seat))
   painted.set(seat,job)
  }
  return painted.get(seat)!
 }
-export const prepareNight=(seat:string,booths:readonly Booth[])=>Promise.all([paintLocal(seat,booths),loadNation()])
+export const prepareNight=(seat:string)=>Promise.all([paintLocal(seat),loadNation()])
 
 const colour=(code:string)=>official[code]??official.OTH
 const coalition=new Set(['COA','LIB','NAT','LNP','CLP'])
@@ -100,10 +98,12 @@ type Props={seat:string,booths:readonly Booth[],k:number,rival:string,phase:'wai
  onReady:()=>void,onNation:()=>void,onHouse:(h:House)=>void,pace:number}
 
 export function NightMap({seat,booths,k,rival,phase,nation,names,won,onReady,onNation,onHouse,pace}:Props){
- const box=useRef<HTMLDivElement>(null),canvas=useRef<HTMLCanvasElement>(null),tag=useRef<HTMLSpanElement>(null),hint=useRef<HTMLSpanElement>(null)
+ const box=useRef<HTMLDivElement>(null),stack=useRef<HTMLDivElement>(null),over=useRef<HTMLDivElement>(null),tag=useRef<HTMLSpanElement>(null),hint=useRef<HTMLSpanElement>(null)
  const [ready,setReady]=useState(false),[view,setView]=useState<'seat'|'nation'>('seat'),[travel,setTravel]=useState(false),[state,setState]=useState('')
  // Everything the painter needs lives outside React, so drawing a frame never re-renders the page.
- const g=useRef({cam:{x:0,y:0,w:1} as Cam,size:[0,0],dpr:1,local:undefined as Local|undefined,land:undefined as Nation|undefined,shown:new Map<string,number>(),pins:[] as number[],flight:0,frame:0,dirty:false,drawn:'',beat:0,closed:false,winners:new Map<string,string>()}).current
+ const g=useRef({cam:{x:0,y:0,w:1} as Cam,size:[0,0],dpr:1,local:undefined as Local|undefined,land:undefined as Nation|undefined,
+  live:undefined as Tile|undefined,wide:[] as Tile[],crisp:undefined as Tile|undefined,streets:[] as Tile[],trim:undefined as Tile|undefined,city:undefined as HTMLCanvasElement|undefined,
+  told:new Set<string>(),pins:[] as HTMLElement[],flight:0,frame:0,dirty:false,trimmed:0,trimAt:0,asked:'',later:0,at:'',closed:false,winners:new Map<string,string>()}).current
  const speed=useRef(pace);speed.current=pace
  const live=useRef({k,phase,booths,rival,view});live.current={k,phase,booths,rival,view}
  const geo=booths.filter(b=>b.kind==='booth'&&b.at)
@@ -118,96 +118,146 @@ export function NightMap({seat,booths,k,rival,phase,nation,names,won,onReady,onN
  const insetWidth=()=>Math.round(Math.max(92,Math.min(168,(g.size[1]-70)/5-10)))
  const seatView=()=>{const b=bounds(),w=(b[2]-b[0])||.3,h=(b[3]-b[1])||.3,m=Math.max(w,h)*.04+.004;return fit([b[0]-m,b[1]-m*2,b[2]+m,b[3]+m])}
  const nationView=()=>fit(LAND,1.03)
+ const sharp=()=>g.dpr
+ /** The whole country in one picture, clear at the height the count is watched from. Seats are coloured on it as they are declared. */
+ const liveView=():[Cam,number]=>{const all=nationView();return roomy()?[all,1]:[all,all.w/fit(EAST).w]}
+ const fills=(all:boolean)=>g.land!.seats.map(s=>{const w=g.winners.get(s.name);return w&&(all||s.name===seat||g.told.has(s.name))?colour(w):'#e9edf0'})
+ /** `more` widens the picture past the window, and `zoom` paints it finer than the window needs. */
+ const landPicture=async(cam:Cam,more:number,all:boolean,soft:number,zoom=1,open=false):Promise<Tile>=>{
+  const [W,H]=g.size,k=sharp()*zoom,w=Math.round(W*sharp())+2*Math.round(W*(more-1)*sharp()/2),h=Math.round(H*sharp())+2*Math.round(H*(more-1)*sharp()/2),scale=Math.round(W*sharp())/cam.w*zoom,W2=Math.round(w*zoom),H2=Math.round(h*zoom),x0=cam.x-W2/scale/2,y0=cam.y-H2/scale/2
+  return {picture:hold(await g.land!.studio.take({w:W2,h:H2,px:1,x:x0*scale,y:y0*scale,scale,fills:fills(all),line:(scale/k<12?.8:1.1)*k,soft,home:g.land!.seats.findIndex(q=>q.name===seat)}),open),box:[x0,y0,x0+W2/scale,y0+H2/scale],born:performance.now()}
+ }
+ /** Pictures of the country from the top down to the seat, each three times closer than the last. */
+ const paintLand=async(all:boolean)=>{
+  if(!g.land||!g.size[0])return
+  const [cam,more]=liveView(),home=seatView(),list=[landPicture(cam,1,all,0,Math.min(more,2600/(g.size[0]*sharp())),true)],way=route(home,cam)
+  // Follow the camera's own route out, so each picture lies where it will be looking.
+  for(let i=1,t=1,w=cam.w/3;w>home.w*.9;w/=3,i++){while(t>0&&way.at(t).w>w)t-=.004;const at=way.at(Math.max(0,t));list.push(landPicture({x:at.x,y:at.y,w},1.35,all,.08))}
+  const got=await Promise.all(list)
+  if(g.closed)return
+  g.live=got[0];g.wide=got.slice(1);paintCities();repaint()
+ }
+ const cityBox=(i:number):Box=>{const [W,H]=g.size,size=insetWidth(),top=(roomy()?58:10)+i*((H-58-44)/5);return [W-size-10,top,W-10,top+(H-58-44)/5-8]}
+ const cityFrame=(i:number)=>{const [l,t,r,b]=cityBox(i),[a,m,c,d]=insets[i].box,s=Math.max((r-l)/(c-a),(b-t)/(d-m));return {l,t,r,b,s,ox:(l+r)/2-(a+c)/2*s,oy:(t+b)/2-(m+d)/2*s}}
+ /** Paint some seats, or all of them, into the capital city boxes. */
+ const paintCities=(only?:Map<string,string>)=>{
+  if(!g.land||!roomy()||!g.size[0])return
+  const [W,H]=g.size,k=sharp(),size=insetWidth(),left=W-size-12
+  if(!g.city||!only){g.city?.remove();g.city=document.createElement('canvas');g.city.width=Math.ceil((size+4)*k);g.city.height=Math.ceil(H*k);g.city.style.cssText=`width:${size+4}px;height:${Math.ceil(H*k)/k}px;transform:translate(${left}px,0)`}
+  const x=g.city.getContext('2d')!,home=g.land.by.get(seat),now=fills(false)
+  insets.forEach((city,i)=>{
+   const f=cityFrame(i),[x1,y1,x2,y2]=[(f.l-f.ox)/f.s,(f.t-f.oy)/f.s,(f.r-f.ox)/f.s,(f.b-f.oy)/f.s]
+   const near=g.land!.seats.filter(q=>q.box[0]<x2&&q.box[2]>x1&&q.box[1]<y2&&q.box[3]>y1&&(!only||only.has(q.name)))
+   if(only&&!near.length)return
+   x.save();x.setTransform(k,0,0,k,-left*k,0);x.beginPath();x.roundRect(f.l,f.t,size,f.b-f.t,4);x.clip()
+   if(!only){x.fillStyle='#6aa5d4';x.fill()}
+   x.save();x.translate(f.ox,f.oy);x.scale(f.s,f.s);x.lineJoin='round'
+   for(const q of near){x.fillStyle=only?.get(q.name)??now[g.land!.seats.indexOf(q)];x.fill(q.fine)}
+   x.strokeStyle='#fff';x.lineWidth=.9/f.s;for(const q of near)x.stroke(q.fine)
+   if(home){x.strokeStyle='#101820';x.lineWidth=4/f.s;x.stroke(home.fine);x.strokeStyle='#f3d58a';x.lineWidth=2/f.s;x.stroke(home.fine)}
+   x.restore()
+   x.fillStyle='#101820';x.font="800 11px 'Source Sans 3',sans-serif";x.fillRect(f.l,f.t,x.measureText(city.name.toUpperCase()).width+12,17);x.fillStyle='#fff';x.textBaseline='middle';x.fillText(city.name.toUpperCase(),f.l+6,f.t+9.5)
+   x.strokeStyle='#101820';x.lineWidth=2.5;x.beginPath();x.roundRect(f.l,f.t,size,f.b-f.t,4);x.stroke();x.restore()
+  })
+ }
+ /** Colour seats on the finished picture, so nothing else has to be drawn again. */
+ const declare=(list:Map<string,string>)=>{
+  const t=g.live
+  if(!t||!g.land||!list.size)return
+  const x=t.picture.getContext('2d')!,s=t.picture.width/(t.box[2]-t.box[0]),k=t.picture.width/g.size[0]
+  x.setTransform(s,0,0,s,-t.box[0]*s,-t.box[1]*s);x.lineJoin='round'
+  for(const [name,shade] of list){const q=g.land.by.get(name);if(q){const p=s<70?q.coarse:q.fine;x.fillStyle=shade;x.fill(p);x.strokeStyle='#fff';x.lineWidth=(k*.8)/s;x.stroke(p)}}
+  const own=g.land.by.get(seat)!;x.strokeStyle='#101820';x.lineWidth=k*4/s;x.stroke(own.fine);x.strokeStyle='#f3d58a';x.lineWidth=k*2/s;x.stroke(own.fine)
+  paintCities(list);repaint()
+ }
+ /** Streets as sharp as the screen for one view, a little wider than the window. */
+ const streetsFor=async(cam:Cam,cut:boolean,key:string)=>{
+  const l=g.local,[W,H]=g.size,k=sharp()
+  if(!l||!W||g.streets.some(t=>t.key===key))return
+  const sc=W/cam.w,s=sc*k/l.unit,[x0,y0,x1,y1]=l.place,wide=cam.w*.62,high=H/sc*.62
+  const at=(v:number,a:number,b:number,n:number)=>(Math.max(a,Math.min(b,v))-a)/(b-a)*n
+  const left=at(cam.x-wide,x0,x1,l.size[0]),right=at(cam.x+wide,x0,x1,l.size[0]),top=at(cam.y-high,y0,y1,l.size[1]),bottom=at(cam.y+high,y0,y1,l.size[1])
+  const w=Math.round((right-left)*s),h=Math.round((bottom-top)*s)
+  // Line the picture up with the screen's own pixels, so it is as crisp as it can be when the camera stops.
+  const vx=(cam.x-cam.w/2-x0)*l.unit*s,vy=(cam.y-H/sc/2-y0)*l.unit*s,snap=(v:number,o:number)=>(o+Math.round(v*s-o))/s,lx=snap(left,vx),ty=snap(top,vy)
+  if(w<40||h<40)return
+  const grow=k*Math.max(.75,Math.min(2.6,Math.sqrt(seatView().w/cam.w)*.85))
+  const picture=hold(await l.studio.take({w,h,px:1,s,x:lx,y:ty,grow,line:k,cut,soft:.07}))
+  if(g.closed||g.local!==l)return
+  g.streets=[...g.streets.slice(-3),{picture,box:[...l.world(lx,ty),...l.world(lx+w/s,ty+h/s)] as Box,cut,key,born:performance.now()}];repaint()
+ }
+ /** Once a free look around has stopped, sharpen what is on screen. */
+ const settle=()=>{
+  clearTimeout(g.later)
+  g.later=window.setTimeout(async()=>{
+   if(g.closed||g.flight||!g.land)return
+   const cam=g.cam,key='view'+[cam.x,cam.y,cam.w].map(n=>n.toFixed(4)).join()
+   if(cam.w<seatView().w*6)streetsFor(cam,true,key)
+   if(cam.w<nationView().w*.97){g.asked=key;const t=await landPicture(cam,1.3,true,.05);if(!g.closed&&g.asked===key){g.crisp=t;repaint()}}
+  },140)
+ }
  const draw=()=>{
-  const c=canvas.current,x=c?.getContext('2d'),[W,H]=g.size
-  if(!c||!x||!W)return
-  const now=performance.now(),{cam,dpr}=g,deg=cam.w/W,sc=1/deg,x0=cam.x-cam.w/2,y0=cam.y-H/2*deg,{phase,booths,k,rival}=live.current
-  const px=(lon:number,y:number):[number,number]=>[(lon-x0)*sc,(y-y0)*sc]
+  const box=stack.current,pins=over.current,[W,H]=g.size
+  if(!box||!pins||!W)return
+  const now=performance.now(),{cam}=g,sc=W/cam.w,x0=cam.x-cam.w/2,y0=cam.y-H/2/sc,{phase,booths,k,rival}=live.current
   // The streets hand over to the national map as the camera leaves the seat, whatever the speed.
-  const [l0,m0,l1,m1]=g.local?.place??[0,0,1,1],span=(l1-l0)*sc/W,streets=g.local?Math.max(0,Math.min(1,(span-.3)/.45)):0
-  let busy=false
-  // While the camera is still, only the seats being declared are painted again, not the whole country.
-  const same=[cam.x,cam.y,cam.w,W,H,dpr,phase].join()
-  const only=phase==='nation'&&streets===0&&same===g.drawn?new Set([...g.shown].filter(([,t])=>now-t<520).map(([n])=>n)):undefined
-  g.drawn=same
-  if(!only){x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle='#6aa5d4';x.fillRect(0,0,W,H)}
-  const country=(sx:number,sy:number,s:number,x1:number,y1:number,x2:number,y2:number,thick:number)=>{
-   // Draw the seats in one part of the country, at one scale, in map degrees.
-   x.setTransform(dpr*s,0,0,dpr*s,dpr*sx,dpr*sy);x.lineJoin='round'
-   const near=g.land!.seats.filter(q=>q.box[0]<x2&&q.box[2]>x1&&q.box[1]<y2&&q.box[3]>y1&&(!only||only.has(q.name))),light=s<55
-   for(const q of near){
-    const t=g.shown.get(q.name),path=light?q.coarse:q.fine,winner=g.winners.get(q.name)
-    x.fillStyle=t===undefined||!winner?'#e9edf0':colour(winner);x.fill(path)
-    if(t!==undefined&&now-t<420){busy=true;x.globalAlpha=1-(now-t)/420;x.fillStyle='#fff';x.fill(path);x.globalAlpha=1}
-   }
-   x.strokeStyle='#fff';x.lineWidth=thick/s
-   for(const q of near)x.stroke(light?q.coarse:q.fine)
+  const l=g.local,span=l?(l.place[2]-l.place[0])*sc/W:0,streets=l?Math.max(0,Math.min(1,(span-.3)/.45)):0
+  let busy=false,order=0
+  const used=new Set<Element>()
+  const put=(t:Tile,alpha:number)=>{
+   const c=t.picture,z=String(++order),w=t.box[2]-t.box[0]
+   used.add(c)
+   if(c.parentNode!==box)box.append(c)
+   if(c.style.zIndex!==z)c.style.zIndex=z
+   const off=alpha<=.003||(t.box[2]-x0)*sc<0||(t.box[0]-x0)*sc>W||(t.box[3]-y0)*sc<0||(t.box[1]-y0)*sc>H
+   c.style.visibility=off?'hidden':'visible'
+   if(off)return
+   c.style.opacity=alpha>.997?'1':alpha.toFixed(3)
+   c.style.transform=`translate3d(${((t.box[0]-x0)*sc).toFixed(3)}px,${((t.box[1]-y0)*sc).toFixed(3)}px,0) scale(${(w*sc/+c.dataset.w!).toFixed(6)})`
   }
-  const place=g.local?.place,edge=(l1-l0)*.1,inside=!!place&&x0>l0+edge&&x0+cam.w<l1-edge&&y0>m0+edge&&y0+H*deg<m1-edge
-  if(g.land&&(streets<1||!inside))country(-x0*sc,-y0*sc,sc,x0,y0,x0+cam.w,y0+H*deg,sc<12?.8:1.1)
-  if(g.local&&streets>0){
-   x.setTransform(dpr,0,0,dpr,0,0);x.globalAlpha=streets;x.imageSmoothingQuality='high'
-   // The sharp town picture comes in only once the wide one runs out of detail, so its edges never show.
-   const base=g.local.tiles[0],worn=(base.box[2]-base.box[0])*sc*dpr/base.picture.width
-   for(const t of g.local.tiles){
-    const show=t===base?1:Math.max(0,Math.min(1,(worn-1)/.5))
-    if(!show)continue
-    x.globalAlpha=streets*show
-    const [a,b]=px(t.box[0],t.box[1]),w=(t.box[2]-t.box[0])*sc,h=(t.box[3]-t.box[1])*sc
-    // Only the part on screen is copied. Browsers slow right down scaling a large picture that is mostly hidden.
-    const cx=Math.max(0,-a),cy=Math.max(0,-b),cw=Math.min(w-cx,W-a-cx),ch=Math.min(h-cy,H-b-cy)
-    if(cw>0&&ch>0){const kx=t.picture.width/w,ky=t.picture.height/h;x.drawImage(t.picture,cx*kx,cy*ky,cw*kx,ch*ky,a+cx,b+cy,cw,ch)}
-   }
-   x.globalAlpha=streets
-   x.setTransform(dpr*sc,0,0,dpr*sc,-dpr*x0*sc,-dpr*y0*sc);x.lineJoin='round'
-   x.strokeStyle='#ffffffb3';x.lineWidth=8/sc;x.stroke(g.local.line);x.strokeStyle='#101820';x.lineWidth=3.4/sc;x.stroke(g.local.line)
-   x.globalAlpha=1
-  }
-  // The player's seat keeps its gold outline and a beacon, so it can be found from any height.
-  const home=g.land?.by.get(seat)
-  if(home&&streets<1&&phase!=='count'){
-   x.globalAlpha=1-streets;x.setTransform(dpr*sc,0,0,dpr*sc,-dpr*x0*sc,-dpr*y0*sc)
-   x.strokeStyle='#101820';x.lineWidth=5/sc;x.stroke(home.fine);x.strokeStyle='#f3d58a';x.lineWidth=2.6/sc;x.stroke(home.fine);x.globalAlpha=1
-  }
-  x.setTransform(dpr,0,0,dpr,0,0)
-  if(streets>0){
-   x.globalAlpha=streets;x.lineJoin='round'
-   booths.slice(0,k).forEach((b,i)=>{
-    if(b.kind!=='booth'||!b.at)return
-    const [a,c0]=px(b.at[1],Y(b.at[0]))
-    if(a<-30||a>W+30||c0<-10||c0>H+50)return
-    const age=speed.current?(now-(g.pins[i]??-1e9))/460:9,t=Math.min(1,age),r=(i===k-1&&phase==='count'?11:i<FIRST?8.5:6.5)*(roomy()?1.12:1),drop=t<1?-(1-t)*(1-t)*46:0
-    const shade=colour(b.v>=50?'ALP':rival)
-    if(age<2){busy=true;const u=age/2;x.strokeStyle=shade;x.globalAlpha=streets*(1-u);x.lineWidth=2.5;x.beginPath();x.arc(a,c0,4+u*30,0,7);x.stroke();x.globalAlpha=streets}
-    x.globalAlpha=streets*Math.min(1,age*3)
-    const y=c0+drop,cy=y-r*1.75
-    x.fillStyle='#10182038';x.beginPath();x.ellipse(a,c0,r*.55,r*.24,0,0,7);x.fill()
-    x.beginPath();x.moveTo(a,y);x.quadraticCurveTo(a-r*.25,y-r*.7,a-r*.86,cy+r*.5);x.arc(a,cy,r,Math.PI*.83,Math.PI*2.17);x.quadraticCurveTo(a+r*.25,y-r*.7,a,y);x.closePath()
-    x.fillStyle=shade;x.strokeStyle='#fff';x.lineWidth=2;x.stroke();x.fill()
-    x.fillStyle='#fff';x.beginPath();x.arc(a,cy,r*.34,0,7);x.fill()
-    x.globalAlpha=streets
-   })
-   x.globalAlpha=1
+  const fresh=(t:Tile)=>{const q=Math.min(1,(now-t.born)/180);if(q<1)busy=true;return q}
+  const settled=phase==='settled'
+  if(g.live)put(g.live,1)
+  for(const t of g.wide)put(t,Math.max(0,Math.min(1,((t.box[2]-t.box[0])/cam.w-.4)/.35)))
+  if(settled&&g.crisp)put(g.crisp,fresh(g.crisp)*Math.max(0,Math.min(1,((g.crisp.box[2]-g.crisp.box[0])/cam.w-.6)/.3)))
+  if(l){
+   // While the seat is counted its streets run past the border. Then the neighbours' colours come right up to it.
+   if(phase==='nation'||settled){
+    if(!g.trimAt)g.trimAt=now
+    g.trimmed=!g.trim?0:settled||!speed.current?1:Math.min(1,(now-g.trimAt)/(420*speed.current));if(g.trimmed<1&&g.trim)busy=true
+   }else{g.trimmed=0;g.trimAt=0}
+   // The trimmed picture comes in over the open one, which leaves once it is covered, so the seat never dims between them.
+   const open=g.trimmed<1?streets:0,shut=streets*g.trimmed,lift=streets*(g.trimmed<.5?1:2-2*g.trimmed)
+   put(l.base,Math.min(open,lift));for(const t of g.streets)if(!t.cut)put(t,Math.min(open,lift)*fresh(t))
+   if(g.trim)put(g.trim,shut);for(const t of g.streets)if(t.cut)put(t,shut*fresh(t))
   }
   // City boxes: most of the seats are here, and too small to see on the country itself.
-  const far=roomy()&&g.land&&live.current.view==='nation'?Math.max(0,Math.min(1,(cam.w-18)/14)):0
-  if(far>0){
-   const size=insetWidth()
-   insets.forEach((city,i)=>{
-    const left=W-size-10,top=(roomy()?58:10)+i*((H-58-44)/5),high=(H-58-44)/5-8,[a,b,c1,d]=city.box,s=Math.max(size/(c1-a),high/(d-b)),ox=left+size/2-(a+c1)/2*s,oy=top+high/2-(b+d)/2*s
-    x.save();x.setTransform(dpr,0,0,dpr,0,0);x.globalAlpha=far;x.beginPath();x.roundRect(left,top,size,high,4);x.fillStyle='#6aa5d4';if(!only)x.fill();x.save();x.clip()
-    country(ox,oy,s,(left-ox)/s,(top-oy)/s,(left+size-ox)/s,(top+high-oy)/s,.9)
-    if(home){x.strokeStyle='#101820';x.lineWidth=4/s;x.stroke(home.fine);x.strokeStyle='#f3d58a';x.lineWidth=2/s;x.stroke(home.fine)}
-    x.restore();x.setTransform(dpr,0,0,dpr,0,0);x.globalAlpha=far
-    x.fillStyle='#101820';x.font="800 11px 'Source Sans 3',sans-serif";const w=x.measureText(city.name.toUpperCase()).width+12;x.fillRect(left,top,w,17);x.fillStyle='#fff';x.textBaseline='middle';x.fillText(city.name.toUpperCase(),left+6,top+9.5)
-    x.strokeStyle='#101820';x.lineWidth=1.5;x.beginPath();x.roundRect(left,top,size,high,4);x.stroke();x.restore()
-   })
+  if(g.city){
+   const c=g.city,far=roomy()&&live.current.view==='nation'?Math.max(0,Math.min(1,(cam.w-18)/14)):0
+   used.add(c);if(c.parentNode!==box)box.append(c)
+   c.style.zIndex='40';c.style.visibility=far?'visible':'hidden';c.style.opacity=far.toFixed(3)
   }
+  for(const c of [...box.children])if(!used.has(c))c.remove()
+  const home=g.land?.by.get(seat)
   if(tag.current&&home){
-   const [a,b]=px(...home.mid),on=streets<.5&&phase!=='count'&&a>0&&a<W&&b>0&&b<H
-   tag.current.style.opacity=on?'1':'0'
-   if(on)tag.current.style.transform=`translate(${Math.round(Math.max(60,Math.min(W-60,a)))}px,${Math.round(b)}px)`
+   const a=(home.mid[0]-x0)*sc,b=(home.mid[1]-y0)*sc,on=streets<.5&&phase!=='count'&&phase!=='wait'&&a>0&&a<W&&b>0&&b<H,at=on?`translate(${Math.round(Math.max(60,Math.min(W-60,a)))}px,${Math.round(b)}px)`:''
+   if(at!==g.at){g.at=at;tag.current.style.opacity=on?'1':'0';if(on)tag.current.style.transform=at}
   }
+  // Pins hold their size, so each is moved by itself.
+  pins.style.opacity=streets.toFixed(3);pins.style.visibility=streets?'visible':'hidden'
+  if(streets)booths.slice(0,k).forEach((b,i)=>{
+   if(b.kind!=='booth'||!b.at)return
+   let e=g.pins[i]
+   if(!e){
+    e=g.pins[i]=document.createElement('i');e.className='nDrop'+(speed.current&&phase==='count'&&i===k-1?' drop':'')
+    e.style.setProperty('--p',colour(b.v>=50?'ALP':rival));e.style.setProperty('--s',String((i<FIRST?1:.77)*(roomy()?1.12:1)))
+    e.style.setProperty('--t',(.46*(speed.current||1)).toFixed(2)+'s')
+    e.innerHTML='<u></u><svg viewBox="-14 -34 28 36"><ellipse rx="5" ry="2.100" fill="#10182038"/><path d="M0 0Q-2.200-6-7.700-11A9 9 0 1 1 7.700-11Q2.200-6 0 0Z" fill="var(--p)" stroke="#fff" stroke-width="2"/><circle cy="-15.700" r="3.100" fill="#fff"/></svg>'
+    pins.append(e)
+   }
+   const latest=i===k-1&&phase==='count';if(e.classList.contains('last')!==latest)e.classList.toggle('last',latest)
+   e.style.transform=`translate3d(${((b.at[1]-x0)*sc).toFixed(2)}px,${((Y(b.at[0])-y0)*sc).toFixed(2)}px,0)`
+  })
   if(busy)repaint()
  }
  const repaint=()=>{if(g.dirty||g.closed)return;g.dirty=true;g.frame=requestAnimationFrame(()=>{g.dirty=false;draw()})}
@@ -227,33 +277,42 @@ export function NightMap({seat,booths,k,rival,phase,nation,names,won,onReady,onN
   g.flight=requestAnimationFrame(step)
  }
  const measure=()=>{
-  const el=box.current,c=canvas.current
-  if(!el||!c||!el.clientWidth)return false
-  const W=el.clientWidth,H=el.clientHeight,dpr=Math.min(2,devicePixelRatio||1)
+  const el=box.current
+  if(!el?.clientWidth)return false
+  const W=el.clientWidth,H=el.clientHeight,dpr=Math.min(2,devicePixelRatio||1,Math.sqrt(6e6/(W*H)))
   if(g.size[0]===W&&g.size[1]===H&&g.dpr===dpr)return false
-  g.size=[W,H];g.dpr=dpr;c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);return true
+  g.size=[W,H];g.dpr=dpr;g.city?.remove();g.city=undefined;return true
  }
+ /** The view of a coming booth, asked for while the one before it is on screen. */
+ const boothView=(i:number):Cam|undefined=>{const b=booths[i];if(i>=FIRST||b?.kind!=='booth'||!b.at)return;const town=bounds(.12),w=Math.max((town[2]-town[0])*.5,seatView().w/7);return {x:b.at[1],y:Y(b.at[0])+(roomy()?18:34)*w/g.size[0],w}}
+ const upcoming=(i:number)=>{const v=boothView(i);return v?streetsFor(v,false,'booth'+i):i===FIRST?streetsFor(seatView(),false,'seat'):i===booths.length-2?streetsFor(seatView(),true,'trim'):undefined}
  const rest=()=>live.current.view==='nation'?nationView():seatView()
  useLayoutEffect(()=>{
   g.closed=false;g.dirty=false;measure();g.cam=seatView();draw()
-  const watch=new ResizeObserver(()=>{if(measure()){if(!g.flight)g.cam=rest();draw()}})
+  let again=0
+  const watch=new ResizeObserver(()=>{if(measure()){if(!g.flight)g.cam=rest();draw();clearTimeout(again);again=window.setTimeout(()=>{g.streets=[];paintLand(live.current.phase==='settled');if(live.current.phase==='settled')settle()},200)}})
   watch.observe(box.current!)
   let alive=true
-  Promise.allSettled([paintLocal(seat,booths).then(l=>{if(alive){g.local=l;repaint()}}),loadNation().then(n=>{if(alive){g.land=n;repaint()}})]).then(()=>{if(alive)setReady(true)})
-  return ()=>{alive=false;g.closed=true;watch.disconnect();halt();cancelAnimationFrame(g.frame)}
+  const close=async()=>{
+   // The opening view and the first booth are ready before the count starts.
+   const l=await paintLocal(seat);if(!alive)return
+   g.local=l;l.trim.then(t=>{if(alive){g.trim=t;repaint()}})
+   if(phase!=='settled')await Promise.all([streetsFor(seatView(),false,'seat'),upcoming(0)])
+  }
+  Promise.allSettled([close(),loadNation().then(n=>{if(alive){g.land=n;return paintLand(phase==='settled')}})]).then(()=>{if(alive)setReady(true)})
+  return ()=>{alive=false;g.closed=true;clearTimeout(again);clearTimeout(g.later);watch.disconnect();halt();cancelAnimationFrame(g.frame)}
  },[seat])
  useEffect(()=>{if(ready)onReady()},[ready])
- useEffect(()=>{g.winners=new Map((nation??[]).map(r=>[r.name,r.winner]));repaint()},[nation])
+ useEffect(()=>{g.winners=new Map((nation??[]).map(r=>[r.name,r.winner]));if(g.live)paintLand(live.current.phase==='settled')},[nation])
  // Count: be at each of the first booths as it is declared, then pull back to the whole seat.
  useEffect(()=>{
   if(phase!=='count')return
-  if(k)g.pins[k-1]=performance.now()
-  setTravel(false);repaint()
-  const next=booths[k],town=bounds(.12),close=Math.max((town[2]-town[0])*.5,seatView().w/7)
+  setTravel(false);repaint();upcoming(k+1)
+  const next=boothView(k)
   // Stay on a booth while its result is up. The card leaves first, then the camera moves on.
   let timer=0
   const go=(to:Cam,base:number)=>{const start=()=>{setTravel(true);fly(to,base)};if(k&&speed.current)timer=window.setTimeout(start,1150*speed.current);else start()}
-  if(k<FIRST&&next?.kind==='booth'&&next.at){const deg=close/g.size[0];go({x:next.at[1],y:Y(next.at[0])+(roomy()?18:34)*deg,w:close},850)}
+  if(next)go(next,850)
   else if(k===FIRST)go(seatView(),1300)
   else if(k>FIRST&&!g.flight&&g.cam.w<seatView().w*.9)fly(seatView(),1300)
   return ()=>clearTimeout(timer)
@@ -261,33 +320,37 @@ export function NightMap({seat,booths,k,rival,phase,nation,names,won,onReady,onN
  useEffect(()=>{
   if(phase==='settled'){
    if(!nation||!g.land)return
-   for(const r of nation)if(!g.shown.has(r.name))g.shown.set(r.name,-1e9)
-   onHouse(countHouse(nation));setState('');repaint();return
+   for(const r of nation)g.told.add(r.name)
+   onHouse(countHouse(nation));setState('');paintLand(true);return
   }
   if(phase!=='nation'||!nation||!ready)return
   let stop=false,timer=0
   const wait=(ms:number)=>new Promise<void>(done=>{timer=window.setTimeout(done,ms*speed.current)})
   ;(async()=>{
    // Your seat first, in its colour. Then straight out from it.
-   g.shown.set(seat,performance.now());setView('nation');live.current.view='nation'
+   g.told.add(seat);g.streets=g.streets.filter(t=>t.key==='seat'||t.key==='trim');setView('nation');live.current.view='nation'
    await new Promise<void>(done=>fly(roomy()?nationView():fit(EAST),2300,done));if(stop)return
    const order=[...nation].sort((a,b)=>running.indexOf(a.state)-running.indexOf(b.state)||a.name.localeCompare(b.name)),done:Row[]=[]
-   let at=''
+   // From here on seats are coloured straight onto the national picture. Each one lands white, then takes its colour.
+   g.wide=[]
+   let at='',white:Row[]=[]
    for(const r of order){
     if(r.state!==at){
      at=r.state;setState(stateNames[at]??at)
      if(at==='QLD'&&!roomy())fly(nationView(),1700)
      await wait(360);if(stop)return
     }
-    done.push(r);if(r.name!==seat)g.shown.set(r.name,performance.now());repaint()
-    if(done.length%3===0||done.length===order.length)onHouse(countHouse(done))
+    done.push(r);g.told.add(r.name);white.push(r)
+    const next=new Map(white.length>2?[[white[0].name,colour(white.shift()!.winner)]]:[]);next.set(r.name,'#ffffff');declare(next)
+    if(done.length%6===0||done.length===order.length)onHouse(countHouse(done))
     await wait(58);if(stop)return
    }
+   declare(new Map(white.map(r=>[r.name,colour(r.winner)])))
    setState('');await wait(1300);if(!stop)onNation()
   })()
   return ()=>{stop=true;clearTimeout(timer)}
  },[phase,ready])
- useEffect(()=>{if(phase==='settled'&&ready)fly(rest(),pace?800:0)},[view,phase,ready])
+ useEffect(()=>{if(phase==='settled'&&ready)fly(rest(),pace?800:0,settle)},[view,phase,ready])
  // Once the night is over the map is the player's: wheel to zoom, drag to look around, point at a seat for its result.
  useEffect(()=>{
   const el=box.current
@@ -298,7 +361,7 @@ export function NightMap({seat,booths,k,rival,phase,nation,names,won,onReady,onN
    if(!target){glide=0;return}
    const f=1-Math.exp(-Math.min(50,t-last)/85),c=g.cam,done=Math.abs(Math.log(target.w/c.w))<.003,w=done?target.w:c.w*Math.pow(target.w/c.w,f),q=Math.abs(target.w-c.w)<1e-9?1:(w-c.w)/(target.w-c.w)
    last=t;g.cam={w,x:c.x+(target.x-c.x)*q,y:c.y+(target.y-c.y)*q};cancelAnimationFrame(g.frame);g.dirty=false;draw()
-   if(done){glide=0;target=undefined}else glide=requestAnimationFrame(step)
+   if(done){glide=0;target=undefined;settle()}else glide=requestAnimationFrame(step)
   }
   const wheel=(e:WheelEvent)=>{
    if(innerWidth<=980)return
@@ -313,7 +376,7 @@ export function NightMap({seat,booths,k,rival,phase,nation,names,won,onReady,onN
    if(drag){const deg=drag.cam.w/g.size[0];if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>3)drag.moved=true;g.cam={...drag.cam,x:drag.cam.x-(e.clientX-drag.x)*deg,y:drag.cam.y-(e.clientY-drag.y)*deg};el.classList.add('drag');repaint();return}
    if(e.pointerType!=='touch')tell(e)
   }
-  const up=()=>{drag=undefined;el.classList.remove('drag')}
+  const up=()=>{if(drag?.moved)settle();drag=undefined;el.classList.remove('drag')}
   const probe=document.createElement('canvas').getContext('2d')!
   const tell=(e:PointerEvent)=>{
    const h=hint.current,p=point(e)
@@ -332,7 +395,8 @@ export function NightMap({seat,booths,k,rival,phase,nation,names,won,onReady,onN
  const last=k?booths[k-1]:undefined,showCall=phase==='count'&&last&&(k<=FIRST?!travel:last.kind!=='booth')
  const lead=won?'ALP':rival
  return <div className={'nZoom'+(phase==='settled'?' free':'')} ref={box}>
-  <canvas ref={canvas} role="img" aria-label={view==='nation'?'Map of Australia with every seat in its winner’s colour':'Map of '+seat+' with a pin for each booth counted'}/>
+  <div ref={stack} className="nStack" role="img" aria-label={view==='nation'?'Map of Australia with every seat in its winner’s colour':'Map of '+seat+' with a pin for each booth counted'}/>
+  <div ref={over} className="nDrops" aria-hidden="true"/>
   <span className="nHome" ref={tag} aria-hidden="true"><b style={{background:colour(lead)}}>{seat}</b></span>
   <span className="nHint" ref={hint} aria-hidden="true"/>
   {!ready&&<span className="nZWait">Loading the map…</span>}
@@ -342,14 +406,14 @@ export function NightMap({seat,booths,k,rival,phase,nation,names,won,onReady,onN
   <div className={'nZCall nState'+(phase==='nation'&&state?' in':'')} aria-live="polite"><div className="nL3Top"><small>Now declaring</small><b>{state||'Australia'}</b></div></div>
   <Wire seat={seat} phase={phase} items={wireItems()}/>
   {phase==='settled'&&nation&&<div className="nZToggle" role="group" aria-label="Map view">
-   <button type="button" aria-pressed={view==='seat'} onClick={()=>view==='seat'?fly(seatView(),800):setView('seat')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10.5A6 6 0 0 1 18 10.5C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/></svg>{seat}</button>
-   <button type="button" aria-pressed={view==='nation'} onClick={()=>view==='nation'?fly(nationView(),800):setView('nation')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 5 8l3-1 1-2 3 1 2-2 2 2 1 3 3 2 1 3-1 3-3 2-2-1-2 1-2-1-3 1-2-2 1-2-3-1z"/></svg>Nation</button></div>}
+   <button type="button" aria-pressed={view==='seat'} onClick={()=>view==='seat'?fly(seatView(),800,settle):setView('seat')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10.5A6 6 0 0 1 18 10.5C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/></svg>{seat}</button>
+   <button type="button" aria-pressed={view==='nation'} onClick={()=>view==='nation'?fly(nationView(),800,settle):setView('nation')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 5 8l3-1 1-2 3 1 2-2 2 2 1 3 3 2 1 3-1 3-3 2-2-1-2 1-2-1-3 1-2-2 1-2-3-1z"/></svg>Nation</button></div>}
  </div>
  function wireItems(){
   if(phase==='nation'||phase==='settled'){
    const call=seat+' called: '+(won?(names.ALP??'Labor')+' retains':(names[rival]??rival)+' wins')
    if(phase==='nation')return [call,state?'Counting now in '+state:'National count under way']
-   const h=countHouse(nation??[]);return [call,...(nation?['House: '+h.a+' '+(names.ALP??'Labor')+', '+h.c+' '+(names.COA??'Coalition')+', '+h.o+' others']:[]),...booths.slice(-4).map(line)]
+   const h=countHouse(nation??[]);return [call,...(nation?['House: '+h.a+' '+(names.ALP??'Labor')+', '+h.c+' Coalition, '+h.o+' others']:[]),...booths.slice(-4).map(line)]
   }
   return k?booths.slice(Math.max(0,k-5),k).reverse().map(line):['Polls have closed','Counting under way in '+seat]
  }
