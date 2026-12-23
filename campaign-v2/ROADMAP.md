@@ -14,11 +14,12 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 **Next, in order**
 
-1. **M5 · National map** ([MAP-BRIEF section 9](MAP-BRIEF.md#9-order-of-work)): home base, state standing, planes and seats in play. A big job. Build **H5** national preference deals with it ([PREFERENCES-BRIEF](PREFERENCES-BRIEF.md)). Measure national balance again afterwards.
-2. **N1 · New cards** ([CARD-CATALOGUE](CARD-CATALOGUE.md)): the first batch of the plan for 150 different cards. Then C3 finite decks, N2, N3, N4 and C4.
-3. **National election night**, to match the local one. National campaigns still end on a plain results card.
-4. **Phase E · National questions and debate** (stages 4.2–4.3 below). It can run alongside the new cards from N2.
-5. **P4 · Binder and Store** on the build page ([BUILD-BRIEF](BUILD-BRIEF.md)). It changes no rules, so it can run at any time.
+1. **Wikipedia on Election Night · WIKI-1–4** — [Design brief §2H and draft layout](DESIGN-BRIEF.md#2h-wikipedia-on-election-night). Start with the second page in the left results window of the local beta. Deliver the election article, exact sandbox infobox and future prime minister article before M5. [Stages and checks](#wikipedia-delivery-plan).
+2. **M5 · National map** ([MAP-BRIEF section 9](MAP-BRIEF.md#9-order-of-work)): home base, state standing, planes and seats in play. A big job. Build **H5** national preference deals with it ([PREFERENCES-BRIEF](PREFERENCES-BRIEF.md)). Measure national balance again afterwards.
+3. **N1 · New cards** ([CARD-CATALOGUE](CARD-CATALOGUE.md)): the first batch of the plan for 150 different cards. Then C3 finite decks, N2, N3, N4 and C4.
+4. **National election night**, to match the local one. National campaigns still end on a plain results card. Connect the same Wikipedia page when this screen is ready.
+5. **Phase E · National questions and debate** (stages 4.2–4.3 below). It can run alongside the new cards from N2.
+6. **P4 · Binder and Store** on the build page ([BUILD-BRIEF](BUILD-BRIEF.md)). It changes no rules, so it can run at any time.
 
 **Must do before the beta replaces the standard game**
 
@@ -33,6 +34,19 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 - Area names overlap in Lingiari's far north when zoomed right out.
 - Coalition roles on cards come from the March 2026 shadow ministry. Check them after any reshuffle.
 - Very safe local seats still win nearly every time. The Margin Goal is the challenge there. Watch whether players find it enough.
+
+## Wikipedia delivery plan
+
+**Next task · planned, beta only.** [Design brief §2H](DESIGN-BRIEF.md#2h-wikipedia-on-election-night) defines the page, data and acceptance checks. WIKI-1–4 are the first release. WIKI-5–6 are follow-ups and do not delay M5.
+
+| Stage | Deliverable | Check before moving on |
+| --- | --- | --- |
+| **WIKI-1 · Start here** | Add Election Night and Wikipedia tabs to the left window. Keep the broadcast first, with the existing results rail on desktop. | Unlock only after both counts settle. Test Skip, returning to a finished run, map position, independent scrolling and phone navigation. |
+| WIKI-2 · Election record and infobox | Capture the completed 150-seat result and government formation. Feed the sandbox election infobox its campaign inputs. | Match sandbox output 1:1 at equal widths. Reconcile votes, leaders, seats, date and any pending government. |
+| WIKI-3 · Election article | Write the opening paragraphs from the result, with notable contests, the player’s electorate and relevant campaign events. | Check majority, hung, upset and split local/national outcomes against the same record. |
+| WIKI-4 · Prime ministers | Start a new full-width article below the first. Reuse the sandbox list, controls and ten-year generator 1:1. | Reopening preserves the timeline. A deliberate reroll changes only the future. Verify the original can be restored. |
+| WIKI-5 · Later | Expand background, debates, state results, seats changing hands, electorate infobox and aftermath. | Include only developments backed by recorded data. |
+| WIKI-6 · Later | Archive completed campaigns, export the article and support comparisons. | Preserve the original election and mark shared histories as simulated. |
 
 ## Progress notes, by feature
 
@@ -64,7 +78,7 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 **Before release · remove the dev skip tool** — The beta menu has a temporary "Dev: skip ahead" control (`DevSkip` and `devSkip` in `Table.tsx`, plus the `dev` slot in `Menu`). It auto-plays the cheapest plan each turn up to a chosen day: day 9 for the how-to-vote deals, or election night. It is for testing only. Delete it, or hide it behind a developer flag, before the beta becomes the standard game.
 
-**Election night rework · in beta (22 Dec)** — Local campaigns now end with a live count: draft A's Tally Room with draft B's booth map and draft C's achievements corkboard. See [design brief 2G](DESIGN-BRIEF.md#2g-election-night--live-count-rating-and-achievements-beta-local-seats). The standard game keeps the old results card. Still to come: national election night, a share card, and more achievements once a wider achievement system exists.
+**Election night rework · in beta (22 Dec)** — Local campaigns now end with a live count: draft A's Tally Room with draft B's booth map and draft C's achievements corkboard. See [design brief 2G](DESIGN-BRIEF.md#2g-election-night--live-count-rating-and-achievements-beta-local-seats). The standard game keeps the old results card. Next is the Wikipedia page for the local count. Later work includes national election night, a share card, and more achievements once a wider achievement system exists.
 
 The HTV card now uses member cut-outs on a blurred outdoor backdrop, with a solid bottom edge and a light drop shadow (option C), and the deal sheet shows the count preview (S2).
 
@@ -78,7 +92,7 @@ Average play now wins Dickson about half the time, Corio and Rankin about 75 and
 
 **Card names and pictures (22 Dec):** every card, polling place, combo, decision, rival tactic and preference deal now uses title case in Australian English. [CARD-PICTURES](CARD-PICTURES.md) lists the 19 pictures to replace (including two duplicates) and 10 to improve.
 
-**Electorate expansion · all 150 seats in beta** — every seat can be played, for its sitting member's party. A [one-command builder and an automatic check](BUILD-BRIEF.md#how-the-expansion-happens-plan-23-dec-2026) now make each seat. National campaigns are rebalanced with bigger stakes and [seat targets](BALANCE-B2.md). Next: national map work (M5).
+**Electorate expansion · all 150 seats in beta** — every seat can be played, for its sitting member's party. A [one-command builder and an automatic check](BUILD-BRIEF.md#how-the-expansion-happens-plan-23-dec-2026) now make each seat. National campaigns are rebalanced with bigger stakes and [seat targets](BALANCE-B2.md). National map work (M5) follows WIKI-1–4.
 
 **New cards · N1–N4 (planned)** — Grow to [150 cards, 50 in each type](CARD-CATALOGUE.md), with no two sharing an effect. N1 starts straight after B2.
 
@@ -103,7 +117,8 @@ This page sets the delivery order and tracks progress. The [interface brief](UI-
 | Top bar | T1–T3 | See who you are, whether you are winning and what needs attention in one bar | T1–T3 in beta |
 | Between-turn events | V1–V3 | See what each answer does before choosing it | In beta for local campaigns |
 | Balance | B1–B5 | Separate scenario difficulty from card, leader and event balance | B2 local stakes in beta. National and Corio next |
-| E | E5, D4 follow-up, UI-5, 4.2–4.3 | Face a national question each turn and a debate on turn four | Next |
+| Wikipedia | WIKI-1–4 | Read the election result and the following decade as two articles | **Next** · WIKI-5–6 later |
+| E | E5, D4 follow-up, UI-5, 4.2–4.3 | Face a national question each turn and a debate on turn four | Planned after national election night |
 | F | 4.4–6.0 | Resolve the election, pursue leadership and build a collection | Planned |
 | G | 6.1–7.0 | Expand playable campaigns and prepare for release | Proposed |
 

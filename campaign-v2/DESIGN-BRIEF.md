@@ -4,7 +4,7 @@
 
 ### Start here if taking over development
 
-Read [AGENTS.md](../AGENTS.md), then "Where things stand" at the top of the [roadmap](ROADMAP.md). Work on `main`. Next is M5, the national map.
+Read [AGENTS.md](../AGENTS.md), then "Where things stand" at the top of the [roadmap](ROADMAP.md). Work on `main`. Start with [§2H · Wikipedia on Election Night](#2h-wikipedia-on-election-night), WIKI-1. The national map (M5) follows WIKI-1–4.
 
 This is the consolidated brief. The roadmap tracks delivery. Earlier card and interface studies include proposals and historical observations. For implemented behaviour, check the code and tests at the revision you are working on. The balance targets and event flow below are proposals unless explicitly described as shipped.
 
@@ -705,6 +705,80 @@ Election night should be the moment players play towards. In beta local campaign
 - **Sentence case:** full sentences, hints, live status lines and measurements ("Ahead by 2.6 points", "Labor after preferences", "7 fresh next turn", "Within 2 pts").
 - Short words (a, and, by, for, in, of, on, the, to, v) stay lower case unless first or last.
 
+## 2H. Wikipedia on Election Night
+
+**Next task · planned for the beta.** Follow the [roadmap stages](ROADMAP.md#wikipedia-delivery-plan). Start with the local Election Night screen in §2G. Reuse the same article when the national campaign receives its own election night. Leave the standard game, classic collection, sandbox behaviour and campaign balance unchanged.
+
+### WIKI-1 · A second page in the left window
+
+Let the player watch the count, then read how the election is remembered and who governed over the following decade. A narrow loss should leave as much to discover as a landslide.
+
+In `Night.tsx`, keep `NightMap` and its electorate/Nation controls on the default **Election Night** page. Put a **Wikipedia** tab with a serif W beside it in the left stage. Keep the tab visible but locked while counting. Unlock on `settled` (local count and national declarations complete), including Skip and completed saves. Never switch automatically or reveal partial future results. Preserve the camera, selected map, count, achievements and scroll positions when switching. Returning must not replay the count or grant rewards twice.
+
+**Desktop draft · Wikipedia selected**
+
+```text
+┌──────────────────────────────────────────────────────────────┬─────────────────────┐
+│ Election Night   [W Wikipedia]    Simulated history   Expand │ Final Results       │
+├──────────────────────────────────────────────────────────────┤                     │
+│ 2028 Australian federal election                            │ Electorate result   │
+│ ──────────────────────────────────────────────────────────── │ Campaign rating     │
+│ Article    Results    Prime ministers              Contents │ Margin goal         │
+│ From Wikipedia, the free encyclopedia                       │ Achievements        │
+│                                                             │                     │
+│ Opening, election date and outcome   ┌─────────────────────┐ │ House of Reps       │
+│ Government and opposition           │ Sandbox election    │ │ First preferences   │
+│ Vote, swing and crossbench          │ infobox, unchanged  │ │ Full count          │
+│ Significant contests                │                     │ │                     │
+│ Player’s electorate and aftermath   └─────────────────────┘ │ New Campaign        │
+│                                                             │ Replay Seed         │
+│ List of prime ministers of Australia                        │                     │
+│ ──────────────────────────────────────────────────────────── │                     │
+│ From Wikipedia, the free encyclopedia                       │                     │
+│ Introduction · highlight filters · reroll · download        │                     │
+│ Full sandbox PM table, summary, notes and records           │                     │
+└──────────────────────────────────────────────────────────────┴─────────────────────┘
+```
+
+Keep the existing navy and gold game controls outside the white article. The desktop results rail stays usable alongside the independently scrolling left document. Expand temporarily fills the desk and restores the split view on close. Support keyboard navigation, visible focus, 44 px touch targets and reduced motion. Use a short 150–180 ms fade at normal speed and an immediate switch at Instant. No animated typing or repeated number reveals.
+
+**Article style.** Follow the [2025 election](https://en.wikipedia.org/wiki/2025_Australian_federal_election) and [2010 hung parliament](https://en.wikipedia.org/wiki/2010_Australian_federal_election) articles. Use sentence case for article titles and sections, Title Case for game controls. Use a regular 30–34 px Libertine or Georgia heading, 23–25 px section headings, thin grey rules, 16 px sans-serif body text at 1.6 line height, dark ink (#202122) and blue links (#3366CC). Bold the article name on first mention. Provide working section links only. Keep a visible “Simulated history” label in the frame and on exports. Never invent citations.
+
+**Phone draft.** Tabs → title and attribution → opening paragraph → centred sandbox mobile infobox → remaining paragraphs → collapsible sections → second article title → PM list. At 850 px of available article width and above, float the infobox right. Below that, centre it. Below 650 px use a single column with the article occupying the results area. Keep results accessible via Election Night. Only the wide PM table scrolls sideways. A vertical swipe must never change pages. Clear the infobox before the second article begins.
+
+### WIKI-2 · One final election record and the exact sandbox infobox
+
+Capture the full final `house.ts` result in `Table.tsx` before it is reduced to the map’s name, winner and state rows. Keep the campaign ID, seed, scenario, actual election date, leaders, incumbent, player, party identities, all 150 division results, winning and defeated MPs, preferences, margins, weighted primary and two-party votes, seats, comparison baselines, government arrangements and significant events. Give `Federal.tsx` the same contract when its results screen is upgraded.
+
+- Reuse the national sandbox renderer in `assets/js/app.js` → `renderArticle()` → `.qf` / `.wpib`. Extract shared rendering and scoped styles or isolate the renderer. Avoid booting a second simulator, running a fresh House forecast or reading a previous sandbox run.
+- Require **1:1 visual and functional parity** with the sandbox for identical inputs. Preserve flag, date navigation, party grouping and order, portraits and crops, leader seats, totals, changes, primary votes, TPP, Senate table, diagrams, maps, PM before/after, links and download. Use the sandbox’s own two- and three-column rules. Compare screenshots at equal container widths.
+- Use Saturday 29 April 2028 for this scenario. Compute swings from the appropriate previous election. Source enrolment, turnout, absolute votes and Senate results from compatible sandbox calculations using the campaign inputs. Save once. Mark missing information unavailable until supported. Do not turn percentages into invented counts.
+- Require 150 seats in total and 76 for an outright majority. In a hung House, use the sandbox formation rules with the actual winners and support agreements. While unresolved, describe the caretaker government, mark the succession pending and defer future generation. The largest party alone cannot establish who governs.
+
+### WIKI-3 · Write the election article from the result
+
+Generate four to six original paragraphs, roughly 220–400 words, in neutral Australian English and past tense. Start with polling day, the 49th Parliament and seats contested. Then cover the government, opposition, leaders and term, seat changes, national vote and swing, crossbench and significant contests. Include historical comparisons only when verified. Avoid second person, card mechanics, scores and claims about events the player never triggered.
+
+> **Illustrative lead for a Labor hold.** The **2028 Australian federal election** was held on Saturday, 29 April 2028, to elect members of the 49th Parliament of Australia. The incumbent Australian Labor Party, led by Prime Minister Anthony Albanese, was returned for a third consecutive term with a reduced majority.
+
+Branch on incumbent returned, change of government, a bare majority, minority government or unresolved negotiations. Distinguish a seat majority from a two-party vote victory. Use the actual leader, including alternatives, and resolve defeated leaders before announcing succession. Separate known results from later developments.
+
+Give every player a short account under **Notable results** with their electorate, candidates, margin and swing where available. Handle missing the final two correctly. Promote a contest to the lead only if it changes government, unseats a leader or meets a verified significance threshold. Use recorded booth results and campaign events for local detail. A player can lose locally while their party wins nationally, or vice versa.
+
+### WIKI-4 · List of prime ministers of Australia
+
+Begin a distinct second article below the first with its own full-width title, rule, attribution and introductory paragraph. Reuse [the sandbox generator](../assets/js/pm-list.js) and its rendered list **1:1**, including historical rows, portraits, terms, deputies, parties, highlights, spills, retirements, election outcomes, minority arrangements, records, notes, downloads and Re-roll Timeline. Keep its probabilities and ten-year horizon through 29 April 2038.
+
+Adapt the sandbox’s `window.__pmInfo` inputs to `pmListHTML(info)` using the same election record. Include outgoing and incoming PMs, party IDs, seat and chamber, coalition partners, confidence and supply, opposition, minor parties and the lists of retained and defeated members. A defeated MP must regain parliamentary eligibility before taking office.
+
+Persist the original generated future, article version, selected variation and generator inputs against the completed run. The sandbox uses a session salt, so the campaign seed alone cannot guarantee the same timeline. Switching tabs or reopening must never reroll. Explicit rerolls change only subsequent events. Offer **Restore Original Timeline**. Load this work after the count, outside the live turn loop.
+
+### Release checks and follow-ups
+
+- Test 76 seats, a landslide, opposition victory, hung and minority outcomes, opposite local and national outcomes, leader defeat, alternative leaders, a minor-party breakthrough and winning seats while losing TPP. Compare the map, article, infobox and PM list against one final record.
+- Check 320, 390 and 1440 px, keyboard, reduced motion, Skip, reload, repeat visits, expand, reroll, restore and downloads. Verify sandbox parity and unchanged standard play.
+- **WIKI-5** expands background, debates, state tables, changed seats, the sandbox seat infobox and aftermath as evidence becomes available. **WIKI-6** adds archives, full article export and campaign comparisons. Later ideas include linked biographies and a playable negotiation phase.
+
 ## 2F. The campaign screen | Full map, hand and news
 
 ![The campaign screen on a desktop and a phone](full-map.jpg)
@@ -845,6 +919,8 @@ The Coalition won all 15 Coalition surge trials as the player and none of the 15
 The sample sizes and review thresholds above are proposed working targets. Record each change, its rationale, the before/after figures and a revert decision. If a high action is legal but overlooked, improve its explanation first. If rarely reachable even with deliberate preparation, test a smaller threshold or a stronger build-up card separately. If always selected when offered, examine the cost and competing options. Avoid changing starting polls, trait values and card prices together.
 
 ## 5. Next feature and later roadmap
+
+**Next · [Wikipedia on Election Night](#2h-wikipedia-on-election-night).** Deliver WIKI-1–4 first. Resume M5 and H5 afterwards, then new cards and national election night in [roadmap order](ROADMAP.md). The national story work below remains planned.
 
 **Phase E · 4.2–4.3 / E5 / UI-5.** Audit the classic question bank, photographs and credit lines. Tag questions by office, topic, date, geographical scope and repeat eligibility. Start with one complete PM event and one opposition event. Save the pending question ID and the committed answer. Show a short response report with affected states or seat types, the political trade-off and any deadline. Use the existing preference count for all 150 seats. Avoid granting the same benefit through both legacy swing and a new track effect.
 
