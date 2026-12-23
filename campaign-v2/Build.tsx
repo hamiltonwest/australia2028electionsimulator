@@ -3,6 +3,7 @@ import {ExploreSeat} from './Boundaries'
 import {useEffect,useLayoutEffect,useMemo,useRef,useState,type CSSProperties} from 'react'
 import {seats,results,historical,imageOf,portraitOf} from './data'
 import {betaScenarios,house,houseLine,moods,scenarios,type Scenario} from './house'
+import {Emblem} from './Emblem'
 import {official,partyNames} from './partyColours'
 import {d} from './Local'
 import {homes,seatNames,eligible,incumbent,progress,type SeatName} from './progress'
@@ -50,11 +51,19 @@ type Shape={name:string,d:string,far:string,box:[number,number,number,number]}
 let shapes:Promise<Shape[]>|undefined
 const W=600,H=520,X0=112.8,Y0=-43.9,X1=153.9,Y1=-10.4,K=Math.min(W/((X1-X0)*Math.cos(27*Math.PI/180)),H/(Y1-Y0))
 const px=(lon:number,lat:number):[number,number]=>[(lon-X0)*Math.cos(27*Math.PI/180)*K,(Y1-lat)*K]
-function loadShapes(){
+export function loadShapes(){
  shapes??=fetch('../campaign-geography/seats-light.geojson').then(r=>r.json()).then((g:{features:{properties:{name:string},geometry:{type:string,coordinates:number[][][]|number[][][][]}}[]})=>g.features.map(f=>{
   const polys=(f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates) as number[][][][]
-  let d='',far='',x0=1e9,y0=1e9,x1=-1e9,y1=-1e9
-  for(const p of polys){const ring=p[0];d+='M'+ring.map(([lon,lat])=>{const [x,y]=px(lon,lat);x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);return x.toFixed(1)+','+y.toFixed(1)}).join('L')+'Z'
+  let d='',far=''
+  // Frame a seat on the part with its electorate office. Sydney also holds Lord Howe Island, 600 km out to sea.
+  const spans=polys.map(p=>{const q=p[0].map(([lon,lat])=>px(lon,lat)),xs=q.map(v=>v[0]),ys=q.map(v=>v[1]);return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]})
+  const site=(offices as unknown as Record<string,[string,string,number,number]>)[f.properties.name],spot=site&&px(site[3],site[2]),gap=(b:number[])=>spot?Math.hypot(Math.max(b[0]-spot[0],0,spot[0]-b[2]),Math.max(b[1]-spot[1],0,spot[1]-b[3])):0,size=(b:number[])=>(b[2]-b[0])*(b[3]-b[1])
+  const main=spans.reduce((a,b)=>gap(b)<gap(a)-.01||Math.abs(gap(b)-gap(a))<=.01&&size(b)>size(a)?b:a),reach=Math.max(main[2]-main[0],main[3]-main[1])
+  // City seats are tiny on this scale and need finer points.
+  const fine=reach<8?3:reach<30?2:1
+  const near=spans.filter(b=>b[0]<main[2]+reach&&b[2]>main[0]-reach&&b[1]<main[3]+reach&&b[3]>main[1]-reach)
+  const x0=Math.min(...near.map(b=>b[0])),y0=Math.min(...near.map(b=>b[1])),x1=Math.max(...near.map(b=>b[2])),y1=Math.max(...near.map(b=>b[3]))
+  for(const p of polys){const ring=p[0];d+='M'+ring.map(([lon,lat])=>{const [x,y]=px(lon,lat);return x.toFixed(fine)+','+y.toFixed(fine)}).join('L')+'Z'
    // A light outline for when the whole country is on show.
    let last=[1e9,1e9];const few=ring.map(([lon,lat])=>px(lon,lat)).filter(q=>Math.hypot(q[0]-last[0],q[1]-last[1])>1.1?(last=q,true):false);if(few.length>3)far+='M'+few.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join('L')+'Z'}
   return {name:f.properties.name,d,far:far||d,box:[x0,y0,x1,y1] as [number,number,number,number]}
@@ -387,7 +396,7 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
   <header className="bd-bar">
    <div className="bd-lines" aria-hidden="true"><svg viewBox="0 0 1560 84" preserveAspectRatio="none"><path d="M0 64C200 24 400 74 600 44S1000 14 1200 54 1500 34 1560 44"/><path d="M0 46C220 6 420 60 640 28S1020 2 1220 38 1500 16 1560 26"/><path d="M0 82C180 42 380 92 590 62S990 32 1190 72 1490 52 1560 62"/><path d="M0 28C240-10 440 44 660 12S1040-12 1240 22 1510 0 1560 8"/></svg></div>
    <div className="bd-brand">
-    <svg className="bd-emblem" viewBox="0 0 74 58" aria-hidden="true"><defs><linearGradient id="bdEmb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fbe7ad"/><stop offset=".5" stopColor="#e0b75c"/><stop offset="1" stopColor="#a2782c"/></linearGradient></defs><g fill="url(#bdEmb)"><path d="M36.100 2h1.800v13h-1.800z" fill="#f3d58a"/><path d="M37 2.500h11.500l-2.500 3.200 2.500 3.300H37z"/><path d="M37 13 22 38h4l11-18.500L48 38h4z"/><path d="M3 38c10-5.500 20-6.500 34-6.500S61 32.500 71 38v3H3z"/><path d="M3 54.500h68v2.500H3z"/></g><path d="M8 43h58v10H8z" fill="#e0b75c"/><path d="M13 44.500v7m6-7v7m6-7v7m24-7v7m6-7v7m6-7v7" stroke="#1a160f" strokeWidth="2.200"/><path d="M29 43h16v10H29z" fill="#1a160f"/><path d="M31.500 53v-8h11v8" fill="none" stroke="#e0b75c" strokeWidth="1.400"/></svg>
+    <Emblem/>
     <div><b>Campaign ’28</b><small>The Race for Canberra</small></div>
    </div>
    <nav className="bd-steps" aria-label="Steps" style={{'--p':now*50+'%'} as CSSProperties}><span className="bd-rail" aria-hidden="true"><i/></span>{stepNames.map((n,k)=><button key={n} className={k<now?'done':k===now?'now':undefined} aria-current={step===k?'step':undefined} onClick={()=>pickStep(k)}><span className="bd-hex" aria-hidden="true">{k<now?'✓':k+1}</span><b>{n}</b><small>{stepNotes[k]}</small></button>)}</nav>

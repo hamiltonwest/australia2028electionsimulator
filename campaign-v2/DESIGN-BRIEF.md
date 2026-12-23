@@ -681,6 +681,12 @@ Election night should be the moment players play towards. In beta local campaign
 - **National campaigns:** the pie shows the national two-party or primary vote.
 - **Logo:** Capital Hill, Parliament House and its flag mast in gilt, with "Campaign ’28" and "The Race for Canberra". The subtitle is hidden on phones.
 
+### Loading screen (23 Dec 2026)
+
+- Covers the board from Start Campaign until the map is really on screen (`Loading.tsx`, `mapReady.ts`). The seat's outline draws itself in gilt, or all of Australia for a national campaign, above the candidate, the scenario and one tip.
+- A 21-chip track fills with real progress: boundaries, seat colours, streets. It shows for at least 0.9 seconds so it never flashes, and lifts after 8 seconds whatever happens.
+- The card deal waits behind it and plays as it lifts. Reduced motion drops the drawing and the fade.
+
 ### Title case (23 Dec 2026)
 
 - **Title Case:** headings, buttons, tabs, field and section labels, and the names of cards, options, decisions, parties, achievements and results ("End Turn", "Starting Conditions", "Election Night", "20 Days to Go").

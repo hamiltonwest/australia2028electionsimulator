@@ -11,6 +11,7 @@ import 'leaflet/dist/leaflet.css'
 import {colours,results,seats} from './data'
 import {actSpot,fitText,stateSettings,stateTally} from './states'
 import offices from './offices.json'
+import {mapStage} from './mapReady'
 import {glide,stopGlide,type Glide} from './glide'
 import {ArtLayer,SeatLayer,Touch,cities,flat,loadArt,type Art,type Lines} from './mapArt'
 
@@ -189,7 +190,7 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
       })
       areas.current.set(name,area)
     }}).addTo(m)
-    ready('')
+    ready('');mapStage('outline')
     if(smooth)fetch('../campaign-geography/national.json',{signal:controller.signal}).then(r=>r.json()).then((data:Lines)=>{
      if(swift){
       // Seats and roads become one picture, painted in the background.
@@ -197,11 +198,11 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
       const picture=land.current=new SeatLayer({seats:list.map(([,a])=>rings(a.getLatLngs()).map(flat)),lines:{roads:line(data.roads),highways:line(data.highways),borders:line(data.borders)}},L.latLngBounds(list.map(([,a])=>a.getBounds().getCenter())).extend([[-45,110],[-9,157]]))
       const dress=()=>{waiting=0;let chosen=-1;const fills=list.map(([,a],i)=>{if((a.options.weight??0)>2)chosen=i;return a.options.fillColor!});picture.dress({fills,chosen})}
       let waiting=0
-      dress();picture.addTo(m)
+      picture.first=()=>mapStage('seats');dress();picture.addTo(m)
       backdrop.on('dress',()=>{if(!waiting)waiting=requestAnimationFrame(dress)})
      }else for(const k of ['roads','highways','borders'] as const)L.polyline(data[k],{pane:'geography',renderer:backdrop,interactive:false,className:'nat '+k,smoothFactor:1.5}).addTo(m)
-    }).catch(()=>{})
-  }).catch(()=>{if(!controller.signal.aborted)ready('Map unavailable. Use the electorate list.')})
+    }).catch(()=>{if(!controller.signal.aborted)mapStage('seats')})
+  }).catch(()=>{if(!controller.signal.aborted){ready('Map unavailable. Use the electorate list.');mapStage('outline','seats','data','streets')}})
   return ()=>{cancelTip();glider?.off();window.removeEventListener('blur',cancelTip);seatTips.current.clear();controller.abort();observer.disconnect();map.current=null;land.current=undefined;m.stop();m.remove();areas.current.clear()}
  },[])
  useEffect(()=>{
@@ -445,11 +446,13 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
   let gone=false
   loadArt(seat).then(data=>{
    if(gone||!map.current)return
+   mapStage('data')
    const layer=new ArtLayer(data,on=>el.current?.toggleAttribute('data-art',on)).colour(shade.current)
    art.current={layer,data}
+   layer.first=()=>mapStage('streets')
    layer.addTo(map.current)
    setDrawn(seat)
-  }).catch(()=>{})
+  }).catch(()=>{if(!gone)mapStage('data','streets')})
   return ()=>{gone=true;if(map.current)art.current?.layer.remove();art.current=undefined;setDrawn('')}
  },[seat,status,smooth,targeting])
  const ahead=projection?.rows.find(r=>r.name===seat),shade=useRef('')

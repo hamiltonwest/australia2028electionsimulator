@@ -47,6 +47,9 @@ abstract class Picture extends L.Layer{
  private asked?:{box:L.LatLngBounds,zoom:number,look:string}
  private ticket=0
  private last=0
+ /** Called once, when the first picture is on screen or there is nothing to paint here. */
+ first?:()=>void
+ private begun(){this.first?.();this.first=undefined}
  protected look=''
  protected constructor(className:string,private pane:string,private order:string){
   super()
@@ -102,6 +105,7 @@ abstract class Picture extends L.Layer{
   this.box=next.box;this.zoom=next.zoom
   c.style.display=''
   this.scaleTo(map.getZoom(),map.getCenter())
+  this.begun()
  }
  protected frameAt(zoom:number,middle:L.Point,window:L.LatLngBounds,most=9e6):Frame{
   const map=this._map,size=map.getSize(),compact=size.x<=600,margin=compact?.44:.24
@@ -119,7 +123,7 @@ abstract class Picture extends L.Layer{
   const window=L.latLngBounds(at(-size.x/2,-size.y/2),at(size.x/2,size.y/2)),near=this.wanted(zoom,window)
   if(!view){
    this.moved(zoom,true,near)
-   if(!near){this.canvas.style.display='none';this.zoom=-1;this.asked=this.ready=undefined;this.ticket++;return}
+   if(!near){this.canvas.style.display='none';this.zoom=-1;this.asked=this.ready=undefined;this.ticket++;this.begun();return}
   }else if(!near)return
   // A short pan is still covered by the last picture, painted or on its way.
   const fits=(p?:{box?:L.LatLngBounds,zoom:number})=>!!p?.box&&Math.abs(p.zoom-zoom)<.004&&p.box.contains(window.pad(.07))
