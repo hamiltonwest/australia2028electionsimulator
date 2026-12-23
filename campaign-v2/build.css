@@ -16,10 +16,8 @@
 @keyframes bdDrift{to{transform:translateX(-120px)}}
 .bd-brand{display:flex;align-items:center;gap:12px;flex:none}
 .bd-brand>div{display:flex;flex-direction:column}
-.bd-emblem{width:44px;height:50px;flex:none;filter:drop-shadow(0 3px 6px #000a)}
-.bd-emblem rect,.bd-emblem path:nth-of-type(3){fill:none;stroke:var(--gold);stroke-width:1.6}
-.bd-emblem text{font:800 9px var(--display);fill:var(--gold)}
-.bd-brand b{font:700 22px/1 var(--display);color:var(--gold)}.bd-brand small{margin-top:4px;font-size:12.5px;color:var(--onDark2)}
+.bd-emblem{width:70px;height:55px;flex:none;filter:drop-shadow(0 3px 6px #000a)}
+.bd-brand b{font:800 23px/1 var(--display);letter-spacing:-.01em;color:var(--gold)}.bd-brand small{margin-top:4px;font-size:12.5px;color:var(--onDark2)}
 .bd-steps{flex:1;max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);--p:0%}
 .bd-rail{position:absolute;left:16.67%;right:16.67%;top:17px;height:4px;border-radius:4px;background:#3a3226}
 .bd-rail i{position:absolute;inset:0 auto 0 0;width:var(--p);border-radius:4px;background:linear-gradient(90deg,var(--gilt),var(--gold));box-shadow:0 0 10px #f3d58a66;transition:width .6s var(--settle)}
@@ -282,7 +280,7 @@ div.bd-areas.none{display:grid;place-items:center;min-height:110px;color:var(--s
 @media (max-width:980px){
  .cdesk.bd{height:100dvh;min-height:0;display:flex;flex-direction:column}
  .bd-bar{height:auto;flex-wrap:wrap;gap:6px 10px;padding:10px 12px 6px}
- .bd-brand small,.bd-link{display:none}.bd-brand b{font-size:20px}.bd-emblem{width:34px;height:39px}.bd-brand{gap:9px}
+ .bd-brand small,.bd-link{display:none}.bd-brand b{font-size:20px}.bd-emblem{width:46px;height:36px}.bd-brand{gap:9px}
  .bd-role{margin-left:auto}.bd-role button{min-height:40px;padding:0 11px;font-size:14px}
  .bd-steps{order:3;flex:0 0 100%;max-width:none;margin:0}
  .bd-steps button{min-height:64px}.bd .bd-steps small{display:block}
@@ -309,7 +307,7 @@ div.bd-areas.none{display:grid;place-items:center;min-height:110px;color:var(--s
  .bd-brand b{font-size:17px}
  .bd-role button{font-size:13px;padding:0 6px}
 }
-@media (max-width:380px){.bd-emblem{width:28px;height:32px}.bd-brand{gap:6px}.bd .bd-brand b{font-size:16px}.bd-role button{padding:0 5px}}
+@media (max-width:380px){.bd-emblem{width:36px;height:28px}.bd-brand{gap:6px}.bd .bd-brand b{font-size:16px}.bd-role button{padding:0 5px}}
 
 /* ——— Corkboard art for candidates and sitting members ——— */
 .tc-art.cork{aspect-ratio:5/4;container-type:inline-size;overflow:hidden;
@@ -465,9 +463,9 @@ div.bd-areas.none{display:grid;place-items:center;min-height:110px;color:var(--s
 /* The top bar follows the three columns below it (23 Dec) */
 @media (min-width:981px){
  .bd-bar{display:grid;grid-template-columns:minmax(300px,24vw) minmax(0,1fr) minmax(340px,26vw);gap:0;padding:0}
- .bd-brand{padding-left:16px;min-width:0}.bd-brand small{white-space:nowrap}
+ .bd-brand{padding-left:16px;min-width:0}.bd-brand small{white-space:nowrap;display:flex;align-items:center;gap:7px;font-weight:600}.bd-brand small:before,.bd-brand small:after{content:"";width:16px;height:1px;background:var(--gilt)}
  .bd-steps{width:min(600px,100% - 24px)}
  .bd-role{justify-self:center;margin-right:16px}
  .bd-bar>.bd-link{position:absolute;right:12px;top:18px}
 }
-@media (min-width:981px) and (max-width:1240px){.bd-bar{grid-template-columns:290px minmax(0,1fr) 320px}.bd-bar .bd-brand small{display:none}}
+@media (min-width:981px) and (max-width:1240px){.bd-bar{grid-template-columns:290px minmax(0,1fr) 320px}}

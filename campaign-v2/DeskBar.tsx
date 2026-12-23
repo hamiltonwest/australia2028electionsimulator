@@ -13,7 +13,8 @@ import {playCue,saveSoundPref,soundPref} from './sound'
 import {Ticker} from './Ticker'
 import questions from './questions.json'
 import {ModIcon,withIcons,type Modifier} from './Mod'
-import {Key,Pie,sliceName,type Poll} from './VotePie'
+import {Key,Pie,sliceName,type Poll,type Slice} from './VotePie'
+import {Tug} from './Tug'
 import './desk.css'
 import './bar.css'
 import './field.css'
@@ -72,7 +73,7 @@ function TrackStat({track,tracks,projection,risk,last,recent}:{track:'unity'|'su
 }
 
 type Bar={party:'ALP'|'COA',portrait:{src:string,pos:string},name:string,role:string,you:PanelBody,
- score:{value:number,digits?:number,suffix?:string,unit?:string,note:string,behind?:boolean},polls:Poll[],seats:ReactNode,tally?:[number,number,number],
+ score:{value:number,digits?:number,suffix?:string,unit?:string,note:string,behind?:boolean},polls:Poll[],seats:ReactNode,tally?:Slice[],
  tracks:Attributes,projection:Projection,risk:boolean,recent?:EffectReport,pp:Treasury,funds?:number,done:boolean,last:boolean,
  actions?:ReactNode,clock:ReactNode,track:ReactNode,menu:PanelBody}
 // The chosen view of the pie lasts until the page closes.
@@ -94,9 +95,7 @@ export function TopBar({party,portrait,name,role,you,score,polls,seats,tally,tra
   <div className="who"><b>{name}</b>{polls.length>1?<span className="pieSwitch" role="group" aria-label="Vote shown in the pie">{polls.map((p,n)=><button type="button" key={p.id} aria-pressed={n===shown} onClick={()=>pick(n)}>{p.label}</button>)}</span>:
    <><small>{role}</small><span className={'scoreNote'+(score.behind?' behind':'')}>{score.note}</span></>}</div>
   <Pop label="House Forecast" className="score" width={560} title={said+'. '+score.note+'. Open the forecast'} body={<>{polls.length>1&&<div className="voteTables">{polls.map(p=><section key={p.id}><h3>{p.label}</h3><Key slices={p.slices} digits={p.digits}/></section>)}</div>}{seats}</>}>
-   <span className="keyWrap"><Key slices={poll.slices} digits={poll.digits} compact/>{polls.length>1&&first&&<span className={'scoreNote'+(score.behind?' behind':'')}>{score.note}</span>}</span>
-   {tally&&<span className="houseMini"><span className="statName">House of 150</span><span className="houseScore"><b>{tally[0]}</b> to <b>{tally[2]}</b></span><span className="houseBar" aria-hidden="true">{tally.map((n,i)=><i key={i} style={{flexGrow:n}}/>)}</span></span>}
-   <span className="phoneScore"><small>{poll.label}</small><span className="scoreValue"><Ticker key={poll.id} value={first?score.value:mine.value} digits={first?score.digits:1} suffix={first?score.suffix:'%'}/>{first&&score.unit&&<span className="phoneUnit"> {score.unit}</span>}</span><span className={'scoreNote'+((first?score.behind:leader!==mine)?' behind':'')}>{note}</span></span></Pop>
+   <Tug poll={poll} note={polls.length>1?note:score.note} twice={polls.length<2} behind={first?score.behind:leader!==mine} house={tally}/></Pop>
   <div className="stats">
    <TrackStat track="unity" {...{tracks,projection,risk,last,recent}}/>
    <TrackStat track="support" {...{tracks,projection,risk,last,recent}}/>

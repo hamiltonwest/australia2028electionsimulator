@@ -671,6 +671,14 @@ Election night should be the moment players play towards. In beta local campaign
 - When the night is over, PC players can wheel to zoom, drag, and hover for seat names. The seat and nation buttons remain.
 - The top bar hides the House tally until the count ends, so the result isn't given away.
 
+### Vote bar and logo (23 Dec 2026)
+
+- **Tug of War** (`Tug.tsx`): the vote is one brass-framed bar in party colours with white icons. A pin marks the winning line. Beneath it sit the score note and the House race, Labor on the left and the Coalition on the right, with a line at 76.
+- **Primary** view orders parties from largest to smallest. Slices too thin for a number lose the icon first, then the number.
+- **National** campaigns use the same bar for the House itself.
+- **Phones** show the bar without icons, with its label above and the score note below. The House race stays in the panel.
+- **Logo:** Capital Hill, Parliament House and its flag mast in gilt, with "Campaign ’28" and "The Race for Canberra". The subtitle is hidden on phones.
+
 ### Title case (23 Dec 2026)
 
 - **Title Case:** headings, buttons, tabs, field and section labels, and the names of cards, options, decisions, parties, achievements and results ("End Turn", "Starting Conditions", "Election Night", "20 Days to Go").
