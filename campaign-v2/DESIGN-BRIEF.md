@@ -671,12 +671,14 @@ Election night should be the moment players play towards. In beta local campaign
 - When the night is over, PC players can wheel to zoom, drag, and hover for seat names. The seat and nation buttons remain.
 - The top bar hides the House tally until the count ends, so the result isn't given away.
 
-### Vote bar and logo (23 Dec 2026)
+### Pie, House bar and logo (23 Dec 2026)
 
-- **Tug of War** (`Tug.tsx`): the vote is one brass-framed bar in party colours with white icons. A pin marks the winning line. Beneath it sit the score note and the House race, Labor on the left and the Coalition on the right, with a line at 76.
-- **Primary** view orders parties from largest to smallest. Slices too thin for a number lose the icon first, then the number.
-- **National** campaigns use the same bar for the House itself.
-- **Phones** show the bar without icons, with its label above and the score note below. The House race stays in the panel.
+- **One thing each:** the pie shows your vote, the bar shows the House. They never repeat each other.
+- **Pie** (`VotePie.tsx`): the brass ring, ticks, pointer and centre dot stay. Each share is set into its slice like a dial figure: tinted from the slice colour, cut in at the top edge, with a smaller decimal. PCs show one decimal in the two-party view. Thin slices have no figure.
+- **House bar** (`Tug.tsx`): sits in the same dark well as the view switch, with chips like the day track and the same cream pointer as the pie, marking 76. Labor on the left, the middle, then the Coalition. Icons, then numbers, drop out as space runs short.
+- The score note ("Behind by 3.24") sits under the candidate's name. Phones show it under the bar as "Dickson −3.24".
+- **Election night:** the bar starts empty and fills as seats are declared, so it never gives the result away.
+- **National campaigns:** the pie shows the national two-party or primary vote.
 - **Logo:** Capital Hill, Parliament House and its flag mast in gilt, with "Campaign ’28" and "The Race for Canberra". The subtitle is hidden on phones.
 
 ### Title case (23 Dec 2026)

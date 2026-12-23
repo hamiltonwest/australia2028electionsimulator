@@ -231,7 +231,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  },[archive,history,leader,save.seed,scenario,seat,homeHtv])
  const local=result?.local
  const nation=useMemo(()=>result?.rows.map(r=>({name:r.name,winner:r.winner,state:r.state})),[result])
- const [counting,setCounting]=useState<{tpp:number,pct:number}|null>(null)
+ const [counting,setCounting]=useState<{tpp:number,pct:number,house?:{a:number,c:number,n:number,cross:string[]}|null}|null>(null)
  const trace:Round[]=local?.trace??[]
  const classic=local?null:window.ENGINE.count(primary(g),1,1,d,{coaON:d.coaON,dLG:0,dCoa:0},false,8,trace)
  const alp=local?local.trace.at(-1)!.t[0]:classic!.t[0]
@@ -406,7 +406,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    style={marks?{'--markDiary':JSON.stringify(marks.diary),'--markRival':JSON.stringify(marks.rival)} as CSSProperties:undefined}>
    <TopBar party="ALP" portrait={photo} name={person.name} role={'Labor · '+seat} tracks={g.tracks} pp={pp} projection={projection} risk={!!a&&a.odds<100}
     recent={history.at(-1)?.effects} done={done} last={last}
-    score={counting?{value:counting.tpp,digits:2,suffix:'%',note:counting.pct>=100?(won?'Seat Retained':'Seat Lost'):'Counting · '+Math.round(counting.pct)+'%',behind:counting.tpp<50}:{value:alp,digits:2,suffix:'%',note:done?(won?'Seat Retained':'Seat Lost'):behindText,behind:!ahead}} polls={polls} tally={counting?undefined:houseSlices(result.tally,result.rows.length)}
+    score={counting?{value:counting.tpp,digits:2,suffix:'%',note:counting.pct>=100?(won?'Seat Retained':'Seat Lost'):'Counting · '+Math.round(counting.pct)+'%',behind:counting.tpp<50}:{value:alp,digits:2,suffix:'%',note:done?(won?'Seat Retained':'Seat Lost'):behindText,short:done?undefined:seat+' '+(ahead?'+'+local.margin.toFixed(2):'−'+Math.max(.01,50-alp).toFixed(2)),behind:!ahead}} polls={polls} tally={counting?houseSlices({ALP:counting.house?.a??0,COA:counting.house?.c??0,ON:counting.house?.cross.filter(x=>x==='ON').length??0},result.rows.length,result.rows.length-(counting.house?.n??0)):houseSlices(result.tally,result.rows.length)}
     seats={<>{worth&&<section className="countRounds groupsPanel"><h3>Voter Groups</h3><p>Standing runs from −3 to +3. Events, cards, decisions and deals move it.</p>
      <dl className="flow">{groups.map((x,k)=><Fragment key={x.id}><dt>{x.name}<small>{presences[k]>=1.4?'Big here':presences[k]<=.6?'Small here':'Average here'} · {(worth[k]>=0?'+':'−')+Math.abs(worth[k]).toFixed(2)} a step</small></dt>
       <dd><span className="pips" aria-label={'Standing '+g.groups[k]}>{[-3,-2,-1,1,2,3].map(n=><i key={n} className={(n<0?g.groups[k]<=n:g.groups[k]>=n)?(n<0?'down':'up'):undefined}/>)}</span></dd></Fragment>)}</dl></section>}

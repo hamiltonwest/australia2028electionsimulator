@@ -116,10 +116,10 @@ export const moods:Partial<Record<Scenario,{line:string,polls:string,votes:numbe
  recovers:{line:'Labor is back to its January support and the One Nation surge has cooled.',polls:'Average of January 2026 polls',votes:openings.national.recovers},
  rebirth:{line:'Conservative voters come home. The Coalition takes four points back from One Nation.',polls:'Poll average to '+openings.cutoff+' + Coalition recovery',votes:openings.national.rebirth}
 }
-/** The House as slices for the top bar. */
-export function houseSlices(tally:Record<string,number>,total:number){
+/** The House as slices for the top bar, with any seats not yet declared in the middle. */
+export function houseSlices(tally:Record<string,number>,total:number,open=0){
  const [a,c,n]=[tally.ALP??0,tally.COA??0,tally.ON??0],named=n>=3?n:0
- return [{party:'ALP',value:a},...(named?[{party:'ON',value:named}]:[]),{party:'OTH',value:total-a-c-named},{party:'COA',value:c}]
+ return [{party:'ALP',value:a},...(named?[{party:'ON',value:named}]:[]),{party:'OTH',value:total-a-c-named-open},...(open?[{party:'OPEN',value:open}]:[]),{party:'COA',value:c}].filter(s=>s.value>0||s.party==='ALP'||s.party==='COA')
 }
 /** "Labor 68, Coalition 49, One Nation 22, others 11". One Nation is named once it holds enough seats to matter. */
 export function houseLine(tally:Record<string,number>,total:number,sep=', '){

@@ -20,7 +20,8 @@ export function glide(map:L.Map,{settle,aim,still,whole}:{settle:()=>void,aim:(v
  const tick=(now:number)=>{
   const dt=Math.min(50,now-last);last=now
   const z=m.getZoom(),left=to.zoom-z,close=Math.abs(left)<.004
-  const next=close?to.zoom:z+left*(1-Math.exp(-dt/85))
+  // A hard fling eases out over a moment instead of jumping, so the pictures keep up.
+  const most=dt*.0105,next=close?to.zoom:z+Math.max(-most,Math.min(most,left*(1-Math.exp(-dt/85))))
   m._move(centreAt(next),next,{glide:true})
   // Place names would pile up on a long zoom. They step aside and return when it stops.
   if(Math.abs(next-began)>.6)box.classList.add('far')

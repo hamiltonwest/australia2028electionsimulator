@@ -10,7 +10,7 @@ import {Mark} from './Mark'
 import './night.css'
 
 type Props={seat:string,scenario:string,seed:number,names:Record<string,string>,primary:Record<string,number>,pair:[string,string],share:number,won:boolean,
- standing?:readonly number[],member?:string,nation?:{name:string,winner:string,state:string}[],onCount?:(c:{tpp:number,pct:number}|null)=>void,actions:ReactNode,children?:ReactNode}
+ standing?:readonly number[],member?:string,nation?:{name:string,winner:string,state:string}[],onCount?:(c:{tpp:number,pct:number,house?:House|null}|null)=>void,actions:ReactNode,children?:ReactNode}
 
 const colour=(code:string)=>official[code]??official.OTH
 const label=(b:Booth)=>b.kind==='postal'?'Postal Votes':b.name
@@ -53,7 +53,7 @@ export function Night({seat,scenario,seed,names:given,primary:votes,pair:final,s
  },[k,done,settled,speed,mapReady])
  useEffect(()=>{const id=setTimeout(()=>setMapReady(true),5000);return ()=>clearTimeout(id)},[])
  // The top bar follows the count until the last booth is in, so it never gives the result away.
- useEffect(()=>{onCount?.(settled?null:done?{tpp:t[n-1].tpp,pct:100}:k?{tpp:t[k-1].tpp,pct:t[k-1].pct}:{tpp:50,pct:0})},[k,done,settled])
+ useEffect(()=>{onCount?.(settled?null:done?{tpp:t[n-1].tpp,pct:100,house}:k?{tpp:t[k-1].tpp,pct:t[k-1].pct}:{tpp:50,pct:0})},[k,done,settled,done?house:null])
  useEffect(()=>()=>onCount?.(null),[])
  useEffect(()=>{
   if(k!==called+1||seen||pace===0)return

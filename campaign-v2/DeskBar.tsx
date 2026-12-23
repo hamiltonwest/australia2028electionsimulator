@@ -14,7 +14,7 @@ import {Ticker} from './Ticker'
 import questions from './questions.json'
 import {ModIcon,withIcons,type Modifier} from './Mod'
 import {Key,Pie,sliceName,type Poll,type Slice} from './VotePie'
-import {Tug} from './Tug'
+import {HouseBar} from './Tug'
 import './desk.css'
 import './bar.css'
 import './field.css'
@@ -73,7 +73,7 @@ function TrackStat({track,tracks,projection,risk,last,recent}:{track:'unity'|'su
 }
 
 type Bar={party:'ALP'|'COA',portrait:{src:string,pos:string},name:string,role:string,you:PanelBody,
- score:{value:number,digits?:number,suffix?:string,unit?:string,note:string,behind?:boolean},polls:Poll[],seats:ReactNode,tally?:Slice[],
+ score:{value:number,digits?:number,suffix?:string,unit?:string,note:string,short?:string,behind?:boolean},polls:Poll[],seats:ReactNode,tally:Slice[],
  tracks:Attributes,projection:Projection,risk:boolean,recent?:EffectReport,pp:Treasury,funds?:number,done:boolean,last:boolean,
  actions?:ReactNode,clock:ReactNode,track:ReactNode,menu:PanelBody}
 // The chosen view of the pie lasts until the page closes.
@@ -86,16 +86,17 @@ export function TopBar({party,portrait,name,role,you,score,polls,seats,tally,tra
  const gain=Math.min(100-pp.balance,income(pp,tracks)),entry=pp.entries.at(-1)!
  const said=poll.label+': '+poll.slices.map(s=>sliceName(s.party)+' '+s.value.toFixed(poll.digits)+poll.unit).join(', ')
  // Two-party figures carry the margin. First preferences name whoever is in front.
- const first=shown===0,note=first?score.note:leader===mine?'Labor leads':sliceName(leader.party)+' on '+leader.value.toFixed(1)
+ const first=shown===0,note=first?score.note:sliceName(leader.party)+(leader===mine?' leads':' on '+leader.value.toFixed(1)),
+  behind=first?score.behind:(leader.party==='ALP')!==(party==='ALP'),small=innerWidth<=980
  return <header className="topBar" ref={bar}>
   <Pop label="Your Campaign" className="you" width={400} body={you} title={'Your Campaign · '+name}><span className="photo"><img src={'../'+portrait.src} alt="" data-party={party}/></span></Pop>
   <button type="button" className="pieButton" aria-label={said+(polls.length>1?'. Switch to '+polls[1-shown].label.toLowerCase():'. Open the House forecast')} onClick={()=>{
    if(polls.length>1)pick(1-shown);else bar.current?.querySelector<HTMLElement>('.score')?.click()
-  }}><Pie key={poll.id} slices={poll.slices}/></button>
-  <div className="who"><b>{name}</b>{polls.length>1?<span className="pieSwitch" role="group" aria-label="Vote shown in the pie">{polls.map((p,n)=><button type="button" key={p.id} aria-pressed={n===shown} onClick={()=>pick(n)}>{p.label}</button>)}</span>:
+  }}><Pie key={poll.id} slices={poll.slices} fine={!small}/></button>
+  <div className="who"><b>{name}</b>{polls.length>1&&<span className={'scoreNote'+(behind?' behind':'')}>{note}</span>}{polls.length>1?<span className="pieSwitch" role="group" aria-label="Vote shown in the pie">{polls.map((p,n)=><button type="button" key={p.id} aria-pressed={n===shown} onClick={()=>pick(n)}>{p.label}</button>)}</span>:
    <><small>{role}</small><span className={'scoreNote'+(score.behind?' behind':'')}>{score.note}</span></>}</div>
   <Pop label="House Forecast" className="score" width={560} title={said+'. '+score.note+'. Open the forecast'} body={<>{polls.length>1&&<div className="voteTables">{polls.map(p=><section key={p.id}><h3>{p.label}</h3><Key slices={p.slices} digits={p.digits}/></section>)}</div>}{seats}</>}>
-   <Tug poll={poll} note={polls.length>1?note:score.note} twice={polls.length<2} behind={first?score.behind:leader!==mine} house={tally}/></Pop>
+   <HouseBar house={tally} note={first?score.short??score.note:note} behind={behind}/></Pop>
   <div className="stats">
    <TrackStat track="unity" {...{tracks,projection,risk,last,recent}}/>
    <TrackStat track="support" {...{tracks,projection,risk,last,recent}}/>

@@ -119,9 +119,8 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
    const remember=()=>{buffered=m.getBounds().pad(swift?.3:.52);baseZoom=m.getZoom()}
    m.whenReady(()=>m.on('zoomstart',()=>{zooming=true;remember()}))
    m.on('zoom',event=>{
-    // A glide is over in a moment, so the few thin lines above the seats simply scale until it ends.
-    if(!('pinch' in event)||!buffered)return
-    if(buffered.contains(m.getBounds().pad(.06))&&Math.abs(m.getZoom()-baseZoom)<(swift?.34:.65))return
+    if(!('pinch' in event||'glide' in event)||!buffered)return
+    if(buffered.contains(m.getBounds().pad(.06))&&Math.abs(m.getZoom()-baseZoom)<('glide' in event?.6:swift?.34:.65))return
     for(const layer of layers){
      if(m.hasLayer(layer))(layer as L.Renderer & {_reset:()=>void})._reset()
     }

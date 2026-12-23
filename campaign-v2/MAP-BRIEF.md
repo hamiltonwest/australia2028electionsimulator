@@ -296,6 +296,7 @@ OpenStreetMap asks that people can [see the credit without having to tap](https:
 
 - The wheel, trackpad and + and − buttons glide continuously around the cursor or the centre. A long pull out settles on the whole country.
 - **Nothing is painted while the map moves.** Streets, seats and national roads are finished pictures painted in the background (`artWorker.ts`, `painters.ts`, `artPaint.ts`, `seatPaint.ts`). The page only slides and scales them (`Picture` in `mapArt.ts`), then swaps in a sharp one when the zoom settles.
+- **Fast zooms:** streets take about ten times longer to paint than seats, so each has its own worker. The seat's streets are also kept ready at five heights (`ladder` in `mapArt.ts`), painted in quiet moments. During a zoom the picture nearest the right size shows, so road widths stay right. A fling is capped at about ten zoom levels a second.
 - A small picture of the whole country sits underneath, so there is never a gap while zooming out.
 - Each picture is capped at 9 million pixels. The first version (23 Dec, morning) moved about 45 million on a 150% display, which is why it lagged.
 - `Touch` in `mapArt.ts` handles clicks and hovering, and draws nothing. `glide.ts` holds the movement.

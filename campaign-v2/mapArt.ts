@@ -47,7 +47,6 @@ abstract class Picture extends L.Layer{
  private asked?:{box:L.LatLngBounds,zoom:number,look:string}
  private ticket=0
  private last=0
- private soon=0
  protected look=''
  protected constructor(className:string,private pane:string,private order:string){
   super()
@@ -66,12 +65,12 @@ abstract class Picture extends L.Layer{
   this.request()
   return this
  }
- onRemove(){this.ticket++;clearTimeout(this.soon);this.studio.close();this.canvas.remove();return this}
+ onRemove(){this.ticket++;this.studio.close();this.canvas.remove();return this}
  getEvents(){return {move:()=>{
   // Repaint only when a pan approaches the edge of the picture.
   const map=this._map
   if(map.getZoom()===this.zoom&&!this.box?.contains(map.getBounds().pad(.08)))this.request()
- },moveend:()=>{clearTimeout(this.soon);this.show();this.request()},resize:()=>{this.asked=undefined;this.request()},zoom:(event:L.LeafletEvent)=>{
+ },moveend:()=>{this.show();this.request()},resize:()=>{this.asked=undefined;this.request()},zoom:(event:L.LeafletEvent)=>{
   const m=this._map,z=m.getZoom()
   // A pinch repaints as it goes, a little wider than needed when pulling out. A glide has already asked for the view it is heading to.
   if('pinch' in event&&(Math.abs(z-this.zoom)>.34||!this.box?.contains(m.getBounds().pad(.05))))this.request({zoom:z<this.last?z-.28:z,center:m.getCenter()})
@@ -82,8 +81,8 @@ abstract class Picture extends L.Layer{
   const e=event as L.ZoomAnimEvent
   this.scaleTo(e.zoom,e.center)
  }}}
- /** Start painting the view a zoom is heading to, once the wheel has settled on one. */
- aim(view:View){clearTimeout(this.soon);this.soon=window.setTimeout(()=>{if(this._map)this.request(view)},60)}
+ /** Start painting the view a zoom is heading to. While one picture is being painted only the latest request is kept. */
+ aim(view:View){if(this._map)this.request(view)}
  // Pinch, glide and animated zoom all scale from the last painted picture.
  protected scaleTo(zoom:number,center:L.LatLng){
   if(!this.box||this.zoom<0)return
@@ -104,6 +103,14 @@ abstract class Picture extends L.Layer{
   c.style.display=''
   this.scaleTo(map.getZoom(),map.getCenter())
  }
+ protected frameAt(zoom:number,middle:L.Point,window:L.LatLngBounds,most=9e6):Frame{
+  const map=this._map,size=map.getSize(),compact=size.x<=600,margin=compact?.44:.24
+  const w=Math.round(size.x*(1+margin*2)),h=Math.round(size.y*(1+margin*2))
+  // As sharp as the screen, up to a size any graphics chip moves easily.
+  const px=Math.min(2,devicePixelRatio||1,Math.sqrt(most/(w*h)))
+  const corner=L.point(middle.x-w/2,middle.y-h/2)
+  return {zoom,w,h,px,corner,box:L.latLngBounds(map.unproject(corner,zoom),map.unproject(corner.add([w,h]),zoom)),window,compact,soft:size.x*.05}
+ }
  protected request(view?:View){
   const map=this._map,size=map?.getSize()
   if(!size?.x||!size.y)return
@@ -117,33 +124,68 @@ abstract class Picture extends L.Layer{
   // A short pan is still covered by the last picture, painted or on its way.
   const fits=(p?:{box?:L.LatLngBounds,zoom:number})=>!!p?.box&&Math.abs(p.zoom-zoom)<.004&&p.box.contains(window.pad(.07))
   if(this.asked?.look===this.look&&fits(this.asked))return
-  const compact=size.x<=600,margin=compact?.44:.24
-  const w=Math.round(size.x*(1+margin*2)),h=Math.round(size.y*(1+margin*2))
-  // As sharp as the screen, up to a size any graphics chip moves easily.
-  const px=Math.min(2,devicePixelRatio||1,Math.sqrt(9e6/(w*h)))
-  const corner=L.point(middle.x-w/2,middle.y-h/2)
-  const box=L.latLngBounds(map.unproject(corner,zoom),map.unproject(corner.add([w,h]),zoom))
+  const f=this.frameAt(zoom,middle,window),{w,h,box}=f
   this.asked={box,zoom,look:this.look}
   const ticket=this.ticket
   // A picture that was overtaken by a newer request is still worth showing if it covers the window.
-  this.studio.shoot(this.shot({zoom,w,h,px,corner,box,window,compact,soft:size.x*.05}),picture=>{
+  this.studio.shoot(this.shot(f),picture=>{
    if(ticket!==this.ticket||!this._map){if('close' in picture)picture.close();return}
    this.ready={picture,box,zoom,w,h}
    this.show(this._map.getZoom()===zoom)
   })
  }
 }
+/** Heights at which the seat's streets are kept ready, so a fast zoom always has a picture close to the right size. */
+const ladder=[7.2,8.4,9.6,10.8,12]
 export class ArtLayer extends Picture{
+ private rungs:{canvas:HTMLCanvasElement,box:L.LatLngBounds,zoom:number}[]=[]
+ private spare:Studio
+ private idle=0
+ private run=0
  protected studio:Studio
  private faded=-1
  private told=-1
  constructor(private art:Art,private shown:(on:boolean)=>void){
   super('mapArt','art','350')
   this.studio=new Studio({shapes:{size:[art.w,art.h],paths:art.paths,chunks:art.chunks,region:art.region?.paths}})
+  this.spare=this.studio
  }
  private get coverage(){const {art}=this;return L.latLngBounds(art.region?.bounds??art.coverage??art.bounds)}
- colour(tint:string){this.repaint(tint);return this}
- onRemove(){const box=this._map.getContainer();super.onRemove();box.style.removeProperty('--street-detail');this.shown(false);return this}
+ colour(tint:string){if(tint!==this.look){this.repaint(tint);if(this._map)this.stock()}return this}
+ onAdd(map:L.Map){super.onAdd(map);this.stock();map.on('resize',this.stock,this);return this}
+ /** Paint the ladder in quiet moments, one picture at a time. */
+ private stock(){
+  clearTimeout(this.idle);const run=++this.run
+  const next=async(k:number)=>{
+   const map=this._map as Inner|undefined
+   if(!map||run!==this.run||k<0)return
+   if(map._animatingZoom||map.getContainer().classList.contains('gliding')){this.idle=window.setTimeout(()=>next(k),300);return}
+   const size=map.getSize();if(!size.x||!size.y)return
+   const zoom=ladder[k],middle=map.project(L.latLng(this.art.office[1],this.art.office[2]),zoom),at=(x:number,y:number)=>map.unproject(middle.add([x,y]),zoom)
+   const f=this.frameAt(zoom,middle,L.latLngBounds(at(-size.x/2,-size.y/2),at(size.x/2,size.y/2)),3.6e6),picture=await this.spare.take(this.shot(f))
+   if(run!==this.run||!this._map){if('close' in picture)picture.close();return}
+   const e=easel('mapRung leaflet-zoom-animated');e.canvas.style.width=f.w+'px';e.canvas.style.height=f.h+'px';e.canvas.style.visibility='hidden';e.put(picture)
+   const old=this.rungs.find(r=>r.zoom===zoom);old?.canvas.remove()
+   this.rungs=[...this.rungs.filter(r=>r!==old),{canvas:e.canvas,box:f.box,zoom}];this.canvas.before(e.canvas)
+   this.idle=window.setTimeout(()=>next(k-1),120)
+  }
+  this.idle=window.setTimeout(()=>next(ladder.length-1),900)
+ }
+ protected scaleTo(zoom:number,center:L.LatLng){
+  super.scaleTo(zoom,center)
+  // Streets are see-through, so only one picture shows: the own one, unless a ready one is much nearer the right size.
+  const map=this._map as Inner,off=this.zoom<0?99:Math.abs(zoom-this.zoom),half=map.getSize().divideBy(2),mid=map.project(center,zoom)
+  const seen=L.latLngBounds(map.unproject(mid.subtract(half),zoom),map.unproject(mid.add(half),zoom))
+  let best:typeof this.rungs[number]|undefined
+  if(off>.55&&!map._animatingZoom)for(const r of this.rungs)if(Math.abs(zoom-r.zoom)<Math.min(off-.2,best?Math.abs(zoom-best.zoom):99)&&r.box.contains(seen))best=r
+  for(const r of this.rungs)if(r!==best&&r.canvas.style.visibility!=='hidden')r.canvas.style.visibility='hidden'
+  // Badly stretched streets are worse than none: the sharp seat colours carry the last moment of a very fast zoom.
+  this.canvas.style.visibility=best||zoom-this.zoom>2.8?'hidden':''
+  if(!best)return
+  best.canvas.style.visibility='visible';best.canvas.style.opacity=this.canvas.style.opacity
+  L.DomUtil.setTransform(best.canvas,map._latLngBoundsToNewLayerBounds(best.box,zoom,center).min!,map.getZoomScale(zoom,best.zoom))
+ }
+ onRemove(){const box=this._map.getContainer();this.run++;clearTimeout(this.idle);this._map.off('resize',this.stock,this);for(const r of this.rungs)r.canvas.remove();this.rungs=[];super.onRemove();box.style.removeProperty('--street-detail');this.shown(false);return this}
  // Far out, the national map reads better than a smudge of streets.
  protected wanted(zoom:number,window:L.LatLngBounds){return detailAt(zoom)>0&&window.intersects(this.coverage)}
  protected moved(zoom:number,settled:boolean,near=true){

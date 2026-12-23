@@ -1,3 +1,4 @@
+import {topSlices} from './VotePie'
 import {portraitOf} from './data'
 import {countdown,daily,dayName,DAYS,lateFrom,milestones,runLength,when} from './days'
 import {ModIcon,mods} from './Mod'
@@ -21,7 +22,7 @@ import {FederalStops} from './FederalStops'
 import {useMemo,useState,useRef,useEffect,useLayoutEffect} from 'react'
 import {funds,leadership,roles,type Leadership,type Order} from './leadership'
 import {type Party} from './federalAI'
-import {betaScenarios,houseLine,scenarios,standardScenarios,type Scenario} from './house'
+import {betaScenarios,houseLine,houseSlices,scenarios,standardScenarios,type Scenario} from './house'
 import {DatePlate,DayTrack} from './DatePlate'
 import {leaders} from './calendar'
 import {Portrait} from './Leaders'
@@ -143,8 +144,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
    ...(!planned?.queued&&dilemmas(pp,tracks,turn).some(c=>!c.reason)?[{text:'Decision available today',act:()=>document.querySelector<HTMLElement>('.decisionToggle')?.click()}]:[]),
    ...(due&&due>turn?[{text:tour.hearing!.state+' hearing due by '+when(due),act:()=>choose(tour.hearing!.seat)}]:[])
   ]:[]
-  // A small PC window has no room for a fourth party in the top bar. The news still names One Nation.
-  const close=ranked[0],hanson=(result.tally.ON??0)>=3&&(innerWidth>1120||innerWidth<=980)?result.tally.ON:0
+  const close=ranked[0]
   const stories:Story[]=rival?[
    {tag:'Today',hot:true,line:issue.title+'. '+(issue.focus?'Win the headline for an extra swing in '+issue.focus:'Win the headline to move every state'),title:issue.title,text:issue.focus?'The day’s headline moves every state, with an extra swing in '+issue.focus+'.':'The day’s headline moves every state.',effects:['The higher pitch wins the headline']},
    {tag:'Rival',hot:true,line:rival.mode+' in '+rival.seat+'. Meet them for +0.5 pitch',title:rival.mode+' in '+rival.seat,text:'Play their stop to take them on, at some risk.',effects:['Meet them +0.5 pitch','Meet them +12 risk points']},
@@ -156,7 +156,8 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
   return <div className={'cdesk national'+(rival?'':' noHand')+(save.review?' reviewing':'')} data-view={view}>
    <TopBar party={party} portrait={barArt[party]} name={r.name} role={r.party+' · '+r.office} tracks={tracks} pp={pp} projection={planned?.projection} risk recent={effects.at(-1)} funds={rival?funds(desk):undefined} done={!rival} last={last}
     score={{value:seats,unit:'seats',note:seats>=76?'Majority by '+(seats-75):'Need '+(76-seats)+' more',behind:seats<76}}
-    polls={[{id:'house',label:'House',digits:0,unit:' seats',slices:[{party:'ALP',value:result.tally.ALP??0},{party:'COA',value:result.tally.COA??0},...(hanson?[{party:'ON',value:hanson}]:[]),{party:'OTH',value:result.rows.length-(result.tally.ALP??0)-(result.tally.COA??0)-hanson}]}]}
+    tally={houseSlices(result.tally,result.rows.length)}
+    polls={[{id:'final',label:'Two-party',digits:1,unit:'%',slices:[{party:'ALP',value:result.tpp},{party:'COA',value:100-result.tpp}]},{id:'primary',label:'Primary',digits:1,unit:'%',slices:topSlices(result.votes,'COA',['ALP','COA'])}]}
     seats={<HouseDetails head result={result} reports={reports} done={!rival}/>}
     actions={<div className="actionSlot" ref={setActionSlot}/>} clock={<DatePlate {...day} booked={milestones}/>} track={<DayTrack {...day} photo={barArt[party].src} party={party}/>}
     you={close=><div className="youPanel">

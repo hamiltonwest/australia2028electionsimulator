@@ -233,7 +233,8 @@ Fixed along the way: End turn ignoring quick taps at Instant speed, map moves lo
 - Title case applied across the game (rule in the design brief).
 - Seat difficulty follows real margins (rule in BALANCE-B2).
 - Next: rebalance national campaigns for the new openings, and give safe seats goals beyond holding on.
-- Capital Hill logo and Tug of War vote bar built. The vote pie now repeats the bar, so consider retiring it.
+- Capital Hill logo. The pie carries your vote with figures set into it, and the bar beside it carries the House.
+- Fast zooms stay sharp: streets and seats paint separately, and the seat's streets are kept ready at five heights.
 - To confirm: how it feels on real PCs and phones. Timings so far come from a test browser.
 
 ### Balance · Work alongside Phase E
