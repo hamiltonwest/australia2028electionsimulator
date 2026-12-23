@@ -1,3 +1,4 @@
+import {WikiStage,type Election} from './WikiStage'
 // Election night (beta): live count, booth map, call, campaign rating and achievements.
 import {useEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode} from 'react'
 import {official,partyNames,seatParty} from './partyColours'
@@ -9,14 +10,14 @@ import {Mark} from './Mark'
 import {ballotParty,type Side} from './sides'
 import './night.css'
 
-type Props={side?:Side,seat:string,scenario:string,seed:number,names:Record<string,string>,primary:Record<string,number>,pair:[string,string],share:number,yours?:number,won:boolean,
+type Props={result:Election["result"],leader?:string,side?:Side,seat:string,scenario:string,seed:number,names:Record<string,string>,primary:Record<string,number>,pair:[string,string],share:number,yours?:number,won:boolean,
  standing?:readonly number[],member?:string,nation?:{name:string,winner:string,state:string}[],onCount?:(c:{tpp:number,pct:number,house?:House|null}|null)=>void,actions:ReactNode,children?:ReactNode}
 
 const colour=(code:string)=>official[code]??official.OTH
 const label=(b:Booth)=>b.kind==='postal'?'Postal Votes':b.name
 const seenKey=(seed:number,seat:string)=>'campaign_v2_night_'+seat+'_'+seed
 
-export function Night({side='ALP',seat,scenario,seed,names:given,primary:votes,pair:final,share,yours,won,standing,member,nation:rooms,onCount,actions,children}:Props){
+export function Night({result,leader,side='ALP',seat,scenario,seed,names:given,primary:votes,pair:final,share,yours,won,standing,member,nation:rooms,onCount,actions,children}:Props){
  // The Coalition stands as one of its member parties in each seat: Liberal in Corio, the LNP in Dickson, Nationals in Mallee.
  const own=(code:string,name=seat)=>code==='COA'?seatParty(code,{name,state:rooms?.find(r=>r.name===name)?.state??''},seats):code
  const pair=useMemo(()=>final.map(c=>own(c)) as [string,string],[final[0],final[1],rooms,seat])
@@ -95,10 +96,10 @@ export function Night({side='ALP',seat,scenario,seed,names:given,primary:votes,p
    {!settled&&<div className="nControls" role="group" aria-label="Count Speed">{[1,2,4].map(x=><button key={x} type="button" aria-pressed={speed===x} onClick={()=>setSpeed(x)}>{x}×</button>)}
    <button type="button" className="nSkipBtn" onClick={()=>{setBanner(false);setK(n);setNationDone(true)}}>Skip ›</button></div>}
    </div>
-   <div className="nStage">
+   <WikiStage settled={settled} election={{result,seed,scenario,side,member,leader}}>
     <NightMap me={me} seat={seat} booths={booths} k={k} rival={rival} names={names} won={won} nation={nation} pace={pace/speed} phase={!done?(k||mapReady?'count':'wait'):settled?'settled':'nation'} onReady={()=>setMapReady(true)} onHouse={setHouse} onNation={()=>setNationDone(true)}/>
     <div className={'nCall'+(banner?' in':'')} aria-hidden={!banner}><small>Called · {clock(called,n)}</small><b>{verdict}</b></div>
-   </div>
+   </WikiStage>
    <div className="nBody">
    {house&&nation&&<HousePanel house={house} total={nation.length} names={names} gov={gov}/>}
    <div className="aSec"><span className="aTag">First Preferences</span>

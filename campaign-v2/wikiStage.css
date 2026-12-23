@@ -1,0 +1,24 @@
+.wikiDesk{background:#101c2c;color:white;border-radius:8px;overflow:hidden}
+.wikiDesk nav{display:flex;align-items:center;gap:4px;padding:3px}
+.wikiDesk nav button{font:700 15px 'Source Sans 3',sans-serif;background:none;color:white;padding:0 12px;min-height:44px;border:0;border-radius:5px;cursor:pointer}
+.wikiDesk nav button[aria-pressed=true]{background:#f2d48f;color:#121c29}
+.wikiDesk nav button:disabled{opacity:.55;cursor:wait}
+.wikiDesk nav b{font:22px Georgia}
+.wikiDesk nav button:focus-visible{outline:2px solid #649fff}
+.wikiDesk nav small{margin-left:auto;color:#efd490}
+.wikiDesk .wikiExpand{margin-left:8px;background:#253950}
+.wikiDesk.reading{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column}
+.wikiMap{position:relative}
+.wikiMap[inert]{visibility:hidden}
+.wikiPage{background:#fff;color:#202122;flex:1;min-height:0}
+.wikiDesk.reading.wide{position:fixed;inset:8px;z-index:1000;box-shadow:0 0 0 100vmax #091324df}
+@media(min-width:981px){.wikiMap{height:calc(100% - 50px)}}
+@media(max-width:980px){
+ .wikiDesk.reading{position:fixed;z-index:1000;inset:0;border-radius:0}
+ .wikiDesk nav small,.wikiDesk .wikiExpand{display:none}
+ .wikiDesk nav button{flex:1;padding:0 3px}
+}
+@media(prefers-reduced-motion:no-preference){
+ :root:not([data-pace="0"]) .wikiDesk.reading .wikiPage{animation:wikiIn .16s ease-out}
+}
+@keyframes wikiIn{from{opacity:0}}
