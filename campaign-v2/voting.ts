@@ -24,3 +24,8 @@ export function voteDay(seed:number,turn:number,sites?:Sites):Vote|undefined{
  const polls=Math.min(pollStops(seed,turn),(turn>=DAYS?sites?.booths:sites?.centres)?.length??3)
  return {polls,rivalPoll:roll(seed,'rival-polling',turn)<polls/3,names:turn>=DAYS?sites?.booths:sites?.centres,votes:turn>=DAYS?undefined:sites?.votes}
 }
+
+/** National stakes in the beta: how much harder visits, ads and headlines land than in the standard game. */
+export const national=daily?{visit:3,headline:3,room:4}:{visit:1,headline:1,room:Infinity}
+/** A swing that pushes a party further out meets resistance. Coming back toward the start is always full strength. */
+export const resisted=(now:number,move:number,room=national.room)=>now*move<=0||room===Infinity?move:move/(1+(now/room*2)**2)

@@ -18,7 +18,7 @@ const engine=require('../assets/js/engine.js'),data=engine.prepare(window.SIM.DA
 const run=s=>leadership(s,data,engine.count)
 const runs=Number(process.argv[2]??3)
 const policy=process.argv[3]??'early'
-if(!Number.isInteger(runs)||runs<1||!['early','adaptive','organise'].includes(policy))throw Error('Usage: node national-balance.mjs <runs> early|adaptive|organise')
+if(!Number.isInteger(runs)||runs<1||!['early','adaptive','organise','poor','quiet'].includes(policy))throw Error('Usage: node national-balance.mjs <runs> early|adaptive|organise')
 // Optional fourth argument writes one row per run, preserving the original summary.
 const file=process.argv[4]?openSync(process.argv[4],'wx'):undefined
 const revision=file===undefined?'':execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim()
@@ -73,7 +73,9 @@ for(const scenario of Object.keys(scenarios))for(const party of ['ALP','COA']){
     return [{cards,score,seat,action,decision:useCover?'cover':digital?'digital':recovery,target:digital?target:undefined}]
    })
    if(!plays.length)throw Error('Insufficient options')
-   const {cards,seat,action,decision,target}=plays.sort((a,b)=>b.score-a.score)[0]
+   // 'poor' plays the worst legal plan each day and 'quiet' a middling one.
+   plays.sort((a,b)=>b.score-a.score)
+   const {cards,seat,action,decision,target}=policy==='poor'?plays.at(-1):policy==='quiet'?plays[plays.length>>1]:plays[0]
    if(decision==='cover')cover++
    pairs.add(cards[1].id+'/'+cards[2].id)
    const keep=hand.map((row,k)=>{

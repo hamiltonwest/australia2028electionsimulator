@@ -549,3 +549,21 @@ Same method, for the player's own party. Wins are average play then play with de
 
 - Capricornia, Forrest, Longman, Hinkler, Wright and Canning are hard because One Nation leads or comes close there in current polls.
 - One person as candidate and leader now carries one weakness, not two. Par was reset for Grayndler and Hume.
+
+## National stakes and seat targets (23 December 2026)
+
+In the beta, national visits, ad buys and daily headlines now count three times as much, for both parties (`national` in `voting.ts`). A national swing that pushes a party further out meets growing resistance. Coming back is always full strength. The standard game is unchanged.
+
+Mean final seats over 40 scripted campaigns, with the target shown to the player:
+
+| Opening | Party | Average play | Good play | Target |
+| --- | --- | ---: | ---: | ---: |
+| Mid-Term Blues | Labor | 59.1 | 69.7 | 65 |
+| Mid-Term Blues | Coalition | 47.2 | 53.8 | 51 |
+| Labor Recovers | Labor | 81.7 | 89.1 | 86 |
+| Labor Recovers | Coalition | 39.6 | 46.1 | 43 |
+| Coalition Rebirth | Labor | 51.5 | 61.8 | 57 |
+| Coalition Rebirth | Coalition | 73.8 | 81.8 | 78 |
+
+- In 12-run samples, bad to good play in Mid-Term Blues went from a 5-seat gap to a 15-seat gap for Labor.
+- Good play from Mid-Term Blues wins Labor a majority about 1 time in 6, and the Coalition almost never. The openings still follow the polls, so the target is the goal, not 76.

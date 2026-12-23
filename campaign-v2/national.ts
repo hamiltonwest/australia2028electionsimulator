@@ -1,7 +1,7 @@
 import {openingDesk,plan,type Move} from './federalAI.ts'
 import {neutral,house,type Scenario,type Prepared,type Counter} from './house.ts'
 import {roll,shuffled} from './trail.ts'
-import {voteScale} from './voting.ts'
+import {national as stakes,resisted,voteScale} from './voting.ts'
 import {DAYS,longDates,milestones} from './days.ts'
 
 const issues=[
@@ -65,8 +65,8 @@ export function resolveFederal(seed:number,turn:number,swing:ReturnType<typeof n
   }
   const sign=labor.pitch>coalition.pitch?1:-1
   const scale=voteScale(turn)
-  const points=Math.round(scale*sign*((milestone?14:4)+Math.floor(roll(seed,'federal-size',turn)*8)))
-  const bonus=focus?Math.round(scale*sign*17):0
+  const points=Math.round(100*resisted(swing.national,stakes.headline*scale*sign*((milestone?14:4)+Math.floor(roll(seed,'federal-size',turn)*8))/100))
+  const bonus=focus?Math.round(stakes.headline*scale*sign*17):0
   swing.national+=points/100
   if(focus){
    const scope=focus.length<=3?swing.states:swing.regions

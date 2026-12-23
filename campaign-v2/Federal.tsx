@@ -22,7 +22,7 @@ import {FederalStops} from './FederalStops'
 import {useMemo,useState,useRef,useEffect,useLayoutEffect} from 'react'
 import {funds,leadership,roles,type Leadership,type Order} from './leadership'
 import {type Party} from './federalAI'
-import {betaScenarios,houseLine,houseSlices,scenarios,standardScenarios,type Scenario} from './house'
+import {betaScenarios,houseLine,houseSlices,seatTargets,scenarios,standardScenarios,type Scenario} from './house'
 import {DatePlate,DayTrack} from './DatePlate'
 import {leaders} from './calendar'
 import {Portrait} from './Leaders'
@@ -128,6 +128,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
  const matches=ranked.filter(x=>(x.name+' '+x.state+(x.name==="O'Donoghue"?' Grey':'')).toLowerCase().includes(search.trim().toLowerCase()))
  const row=ranked.find(x=>x.name===seat)!
  const seats=result.tally[party]??0
+ const goal=seatTargets[scenario]?.[party],hit=goal!==undefined&&seats>=goal
  const outcome=!result.government?'Hung parliament':result.government===party?'Majority won':'Election lost'
  const [actionSlot,setActionSlot]=useState<HTMLElement|null>(null)
  const [view,setView]=useState(0)
@@ -148,7 +149,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
   const stories:Story[]=rival?[
    {tag:'Today',hot:true,line:issue.title+'. '+(issue.focus?'Win the headline for an extra swing in '+issue.focus:'Win the headline to move every state'),title:issue.title,text:issue.focus?'The day’s headline moves every state, with an extra swing in '+issue.focus+'.':'The day’s headline moves every state.',effects:['The higher pitch wins the headline']},
    {tag:'Rival',hot:true,line:rival.mode+' in '+rival.seat+'. Meet them for +0.5 pitch',title:rival.mode+' in '+rival.seat,text:'Play their stop to take them on, at some risk.',effects:['Meet them +0.5 pitch','Meet them +12 risk points']},
-   {tag:'House',line:houseLine(result.tally,result.rows.length),text:(seats>=76?'You have a majority by '+(seats-75)+'.':'You need '+(76-seats)+' more for a majority.')+' 76 of 150 seats win.'},
+   {tag:'House',line:houseLine(result.tally,result.rows.length),text:(seats>=76?'You have a majority by '+(seats-75)+'.':'You need '+(76-seats)+' more for a majority.')+' 76 of 150 seats win.'+(goal?' Your target is '+goal+' seats.':'')},
    {tag:'Closest',line:close.name+', '+result.names[close.winner]+' by '+close.margin.toFixed(2)+' points',title:close.name+' is the closest seat',text:result.names[close.winner]+' leads '+result.names[close.runner]+' by '+close.margin.toFixed(2)+' points after preferences.'},
    ...diaryNews(turn)]:[]
   const sameState=result.rows.find(x=>x.name===tour?.origin)?.state===row.state
@@ -194,7 +195,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
       redirect(route);chooseVenue(stop);holdStop(pin);remember(undefined)
       if(stop)target(stop)
      }} pp={pp} target={spread} setTarget={setSpread} tracks={tracks} previous={trips.at(-1)?.cards??[]} deal={deal} key={turn} tour={tour} poll={result} desk={desk} turn={turn} party={party} route={route} venue={venue} select={choose} heldStop={heldStop} holdStop={n=>{remember(undefined);holdStop(n)}} commit={commit}/>:
-     <Outcome kicker={'Election Night · '+r.party} title={outcome} won={result.government===party} line={<>{seats} of 150 seats. {result.government?result.names[result.government]+' form government.':'No party reached 76, so government is unresolved.'}</>}
+     <Outcome kicker={'Election Night · '+r.party} title={outcome} won={result.government===party||hit} line={<>{seats} of 150 seats. {goal?hit?<b>Target of {goal} reached. </b>:<b>Target of {goal} missed by {goal-seats}. </b>:null}{result.government?result.names[result.government]+' form government.':'No party reached 76, so government is unresolved.'}</>}
       actions={<button type="button" onClick={()=>{target(r.home);redirect(undefined);record(fresh(party,scenario))}}>New Campaign</button>}>
       <h3>House of Representatives</h3>
       <Shares rows={Object.entries(result.tally).sort((x,y)=>y[1]-x[1]).map(([id,n])=>({name:result.names[id]??id,value:n,text:String(n)}))} of={Math.max(76,...Object.values(result.tally))*1.04} mark={{at:76,label:'The line marks 76 seats, a majority.'}}/>

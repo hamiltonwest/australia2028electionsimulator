@@ -2,7 +2,7 @@ import {ExploreSeat} from './Boundaries'
 // Beta: the campaign build page. Choose a seat or a party, see the cards and the race, and start.
 import {useEffect,useLayoutEffect,useMemo,useRef,useState,type CSSProperties} from 'react'
 import {seats,results,historical,imageOf,portraitOf} from './data'
-import {betaScenarios,house,houseLine,moods,scenarios,type Scenario} from './house'
+import {seatTargets,betaScenarios,house,houseLine,moods,scenarios,type Scenario} from './house'
 import {Emblem} from './Emblem'
 import {official,partyNames,partyWord,coalitionParty} from './partyColours'
 import {d} from './Local'
@@ -476,7 +476,7 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
      <p className="bd-kicker">Australia · 2028 forecast</p><h2>The House</h2>
      <div className="bd-big"><b><Count value={tally[party]??0} digits={0}/></b><span>{party==='ALP'?'Labor':'Coalition'} seats now<br/><em>{(tally[party]??0)>=76?'Majority in reach':'Need 76 to govern'}</em></span></div>
      <div className="bd-house" aria-label="Seats Now">{(['ALP','COA'] as const).map(id=><i key={id} className={'p-'+(id==='ALP'?'ALP':'LNP')} style={{'--w':((tally[id]??0)/150*100)+'%'} as CSSProperties}><span>{tally[id]??0}</span></i>)}<i className="p-IND" style={{'--w':((150-(tally.ALP??0)-(tally.COA??0))/150*100)+'%'} as CSSProperties}/><b className="mid"/></div>
-     <div className="bd-facts"><div><small>You Are</small><b>{nat.office}</b></div><div><small>Rival</small><b>{roles[party==='ALP'?'COA':'ALP'].name.split(' ').at(-1)}</b></div><div className="wide"><small>Strength</small><b>{nat.strength}</b></div><div className="wide"><small>Watch Out For</small><b>{nat.liability}</b></div></div>
+     <div className="bd-facts"><div><small>You Are</small><b>{nat.office}</b></div><div><small>Rival</small><b>{roles[party==='ALP'?'COA':'ALP'].name.split(' ').at(-1)}</b></div>{seatTargets[scenario]&&<div className="wide"><small>Seat Target</small><b>{seatTargets[scenario]![party==='ALP'?'ALP':'COA']} Seats</b></div>}<div className="wide"><small>Strength</small><b>{nat.strength}</b></div><div className="wide"><small>Watch Out For</small><b>{nat.liability}</b></div></div>
     </>:<>
      <p className="bd-kicker bd-seatLine"><b>{row.state}</b><span>{partyName[row.party]} seat</span><strong>2028 forecast</strong></p>
      <h2 className="bd-seatTitle">{seat}</h2>

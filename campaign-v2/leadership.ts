@@ -1,5 +1,5 @@
 import {DAYS} from './days.ts'
-import {voteScale} from './voting.ts'
+import {national as stakes,voteScale} from './voting.ts'
 import {nationalChoices,blitzTargets,adTargets,tourTargets} from './nationalDecisions.ts'
 import {debateTurn} from './days.ts'
 import {commitDecision,type Treasury,treasury,openTurn} from './politicalPower.ts'
@@ -35,7 +35,7 @@ export function terms(party:Party,desk:Desk,turn:number,order:Order,trip?:Trip){
  const option=actions[action]
  if(!Number.isInteger(action)||!option)throw Error('Unknown action')
  const repeat=desk.recent.includes(seat)
- const late=order.play?.decision==='prepoll'?1:voteScale(turn,trip?.cards[0].poll),scale=late*(repeat?.5:1)
+ const late=stakes.visit*(order.play?.decision==='prepoll'?1:voteScale(turn,trip?.cards[0].poll)),scale=late*(repeat?.5:1)
  const gain=Math.round((trip?Math.max(2,option.gain+(.55*(trip.reach-39))):option.gain)*scale*(party==='ALP'?1.2:1))
  const loss=Math.round(option.loss*late*(party==='COA'?1.25:1))
  return {...option,repeat,gain,loss,risk:Math.max(3,option.risk+Number(repeat&&party==='ALP')*15+(trip?.risk??0))}
@@ -71,9 +71,9 @@ function visit(save:Leadership,turn:number,desk:Desk,poll:House,order:Order,trip
  else if(cost===4)traits.push(roles.COA.strength+' · +1 pitch')
  const effect=backfire?-loss:gain
  if(prepped)traits.push('Debate Prep · +4 pitch, −10 risk')
- const spread=!second?undefined:decision==='adbuy'?{seat:second,effect:Math.round(30*voteScale(turn))}:{seat:second,effect:effect/2}
+ const spread=!second?undefined:decision==='adbuy'?{seat:second,effect:Math.round(30*stakes.visit*voteScale(turn))}:{seat:second,effect:effect/2}
  return {...(choice?{decision:choice.name,price:choice.price,ppCost:choice.cost}:{}),
-  ...(spread?{spread}:{}),...(decision==='preferences'?{boost:{state:target.state,points:25}}:{}),party,traits,seat:target.name,state:target.state,attack:target.winner!==party,margin:target.margin,
+  ...(spread?{spread}:{}),...(decision==='preferences'?{boost:{state:target.state,points:25*stakes.visit}}:{}),party,traits,seat:target.name,state:target.state,attack:target.winner!==party,margin:target.margin,
   mode,cost:cost+Number(decision==='digital'),risk,backfire,effect,pitch,
   next:{funds:funds(desk)-cost-Number(decision==='digital')+Number(decision==='fundraiser'),recent:[order.seat,...desk.recent.slice(0,2)]}}
 }

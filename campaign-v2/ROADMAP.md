@@ -42,7 +42,7 @@ Average play now wins Dickson about half the time, Corio and Rankin about 75 and
 
 **Card names and pictures (22 Dec):** every card, polling place, combo, decision, rival tactic and preference deal now uses title case in Australian English. [CARD-PICTURES](CARD-PICTURES.md) lists the 19 pictures to replace (including two duplicates) and 10 to improve.
 
-**Electorate expansion · all 150 seats in beta** — every seat can be played, for its sitting member's party. A [one-command builder and an automatic check](BUILD-BRIEF.md#how-the-expansion-happens-plan-23-dec-2026) now make each seat. Next: rebalance the national campaigns, then national map work (M5).
+**Electorate expansion · all 150 seats in beta** — every seat can be played, for its sitting member's party. A [one-command builder and an automatic check](BUILD-BRIEF.md#how-the-expansion-happens-plan-23-dec-2026) now make each seat. National campaigns are rebalanced with bigger stakes and [seat targets](BALANCE-B2.md). Next: national map work (M5).
 
 **New cards · N1–N4 (planned)** — Grow to [150 cards, 50 in each type](CARD-CATALOGUE.md), with no two sharing an effect. N1 starts straight after B2.
 
@@ -235,7 +235,7 @@ Fixed along the way: End turn ignoring quick taps at Instant speed, map moves lo
 - Three real-poll scenarios: Mid-Term Blues, Labor Recovers and Coalition Rebirth.
 - Title case applied across the game (rule in the design brief).
 - Seat difficulty follows real margins (rule in BALANCE-B2).
-- Next: rebalance national campaigns for the new openings, and give safe seats goals beyond holding on.
+- National campaigns are rebalanced (23 Dec 2026). Next: give safe seats goals beyond holding on.
 - Capital Hill logo. The pie carries your vote with figures set into it, and the bar beside it carries the House.
 - Loading screen while the campaign map is drawn.
 - Fast zooms stay sharp: streets and seats paint separately, and the seat's streets are kept ready at five heights.

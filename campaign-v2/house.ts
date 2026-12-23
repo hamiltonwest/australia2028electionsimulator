@@ -163,3 +163,5 @@ export function houseLine(tally:Record<string,number>,total:number,sep=', '){
 }
 export type Scenario=keyof typeof scenarios
 export const standardScenarios:Scenario[]=['tight','tailwind','backlash'],betaScenarios:Scenario[]=['blues','recovers','rebirth']
+/** Seats a solid national campaign finishes with from each beta opening, halfway between scripted middling and good play (BALANCE-B2). */
+export const seatTargets:Partial<Record<Scenario,Record<'ALP'|'COA',number>>>={blues:{ALP:65,COA:51},recovers:{ALP:86,COA:43},rebirth:{ALP:57,COA:78}}
