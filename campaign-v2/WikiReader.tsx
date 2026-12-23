@@ -9,11 +9,14 @@ const page=`<!doctype html><html lang="en-AU"><head><meta charset="utf-8">
 <link rel="stylesheet" href="assets/css/site.css">
 <style>${style}</style></head><body>
 <main id="reader">
-<h1>2028 Australian federal election</h1>
+<h1 id="article">2028 Australian federal election</h1>
+<nav><button data-jump="article">Article</button><button data-jump="box">Results</button><button data-jump="notable">Notable results</button><button data-jump="ministers">Prime ministers</button></nav>
 <small>From Wikipedia, the free encyclopedia · Simulated history</small>
 <div id="box"></div>
 <div id="story"></div>
-<h1>List of prime ministers of Australia</h1>
+<h1 id="ministers">List of prime ministers of Australia</h1>
+<small>From Wikipedia, the free encyclopedia · Simulated history</small>
+<p>The prime minister of Australia is the head of the Australian Government. The following list covers prime ministers from Malcolm Turnbull onwards and the simulated decade following the 2028 election, ending on 29 April 2038.</p>
 <div id="future"></div></main>
 ${['sim-data','engine','labor-split','facts-2025','pm-list'].map(name=>'<script src="assets/js/'+name+'.js"></script>').join('')}
 <script>${bridge.replace(/<\/script/gi,'<\\/script')}</script></body></html>`

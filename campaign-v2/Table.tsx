@@ -483,7 +483,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
        {canPledge&&<Chip on={pledge} change={setPledge} label={'Promise a hearing by '+when(i+3)} detail="+10 Support kept, −10 missed"/>}</>,
       compare:swaps&&<Compare data={swaps} apply={choose}/>,
       end:{label:last?'Count Votes':'End Turn',disabled:!all||over||!!queued?.reason,act:()=>{if(all&&!over&&!queued?.reason)reset({...commit(save,all,held?keep:undefined,canPledge&&pledge,convert),review:'turn'})}}}}/>:
-     done&&trial&&local?<Night result={result} leader={leader&&leader!=='campaign_manager'?leaders[leader].name:undefined} side={side} seat={seat} scenario={scenario} seed={save.seed} names={result.names} primary={local.primary} won={won}
+     done&&trial&&local?<Night deal={save.htv?.deal} result={result} leader={leader&&leader!=='campaign_manager'?leaders[leader].name:undefined} side={side} seat={seat} scenario={scenario} seed={save.seed} names={result.names} primary={local.primary} won={won}
       pair={inFinal(local,side)?[side,local.winner===side?local.runner:local.winner]:[local.winner,local.runner]}
       yours={alp} share={inFinal(local,side)?alp:50+local.margin} standing={g.standing} onCount={setCounting} nation={nation} member={nominee?nominees[nominee].name:undefined} actions={<>
       <button type="button" onClick={()=>reset(begin(random(),leader,nominee))}>New Campaign</button>

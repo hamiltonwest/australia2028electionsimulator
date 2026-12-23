@@ -9,3 +9,18 @@ html,body{margin:0;background:white;color:#202122;overflow:visible}
  #reader .qf{float:none!important;width:min(100%,510px)!important;margin:14px auto!important}
  #reader>h1{font-size:28px}
 }
+#reader nav{display:flex;gap:0 18px;flex-wrap:wrap;border-bottom:1px solid #c8ccd1;margin-bottom:8px}
+#reader nav button{padding:0;border:0;font:14px sans-serif;min-height:44px;color:#3366cc;background:none;cursor:pointer}
+#reader nav button:hover{text-decoration:underline}
+#reader nav button:first-child{border-bottom:2px solid #202122;color:#202122}
+#story h2{font:24px Georgia,serif;border-bottom:1px solid #a2a9b1;overflow:hidden}
+#story p,#reader>p{font:16px/1.6 sans-serif;color:#202122;margin:1em 0}
+#reader #box{display:flow-root;float:right;width:min(48%,510px);margin:8px 0 16px 22px}
+#reader #box .qf{width:100%!important;margin:0!important}
+@media(max-width:880px){
+ #reader{display:flex;flex-direction:column}
+ #reader #box{float:none;width:100%;max-width:510px;align-self:center;margin:12px 0}
+ #story{display:contents}
+ #story p:first-child{order:-1}
+ #article,#reader>nav,#reader>small:first-of-type{order:-2}
+}

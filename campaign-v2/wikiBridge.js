@@ -21,8 +21,7 @@ function finalRecord({result,side,leader,member}){
   return {...r,trace}
  })
  // engine.js considers majority governments first, then confidence and supply.
- const [a,c,g,o]=likeCount
- const outcome=a>=76?'la':c>=76?'ca':a+g>=76?'lg':c+o>=76?'co':'pending'
+ const outcome=formation(likeCount)
  const gov={la:0,ca:0,lg:0,co:0,[outcome]:1}
  window.APP={govOv:outcome==="pending"?null:outcome.startsWith("l")?0:1}
  const dist=likeCount.map(med=>({med,p95:med}))
@@ -35,5 +34,25 @@ window.readElection=election=>{
  const pending=R.outcome==='pending'||!info.name||info.chamber==='none'||info.lost.includes(info.name)
  if(pending)document.querySelector('.wpmr p').textContent='Pending'
  document.querySelector('.pollink')?.closest('tr')?.remove()
+ const previous=prevTcp({n:election.result.local.name})?.map(({ab,pct})=>({code:TCP_COA.includes(ab)?'COA':ab==='GVIC'?'GRN':ab,pct}))
+ const paragraphs=report(election,{outcome:R.outcome,counts:R.likeCount,last:DATA.last,previous,tpp25:TPP25,labor:S.ldr.Labor,coalition:S.ldr.Coalition,pm:pending?'':info.name})
+ const story=document.getElementById('story')
+ paragraphs.forEach((text,i)=>{
+  if(i===3){
+   const title=document.createElement('h2')
+   title.id='notable';title.textContent='Notable results';story.append(title)
+  }
+  const p=document.createElement('p')
+  if(i===0){
+   const name=document.createElement('b')
+   name.textContent='2028 Australian federal election'
+   p.append('The ',name,text.slice(4+name.textContent.length))
+  }else p.textContent=text
+  story.append(p)
+ })
+ document.querySelectorAll('[data-jump]').forEach(link=>link.onclick=()=>{
+  const target=document.getElementById(link.dataset.jump)
+  target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView()
+ })
  if(!pending)document.getElementById('future').innerHTML=window.pmListHTML(info)
 }

@@ -22,6 +22,7 @@ export function wikiSource(){
   between(app,'function renderArticle(){','  const lead=`<p>The <b>${elYear()} Australian federal election'),'return box;}',
   between(app,"{const st=document.createElement('style');st.id='wpib-css'",'// "Download infobox"'),
   between(app,"document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ibdl]')",'// infobox portraits:'),
+  read('./wikiStory.js').replaceAll('export function ','function '),
   read('./wikiBridge.js')
  ].join('\n')
 }

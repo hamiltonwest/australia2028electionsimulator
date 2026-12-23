@@ -4,7 +4,7 @@ import {useEffect,useState,type ReactNode} from 'react'
 import type {House} from './house'
 import './wikiStage.css'
 
-export type Election={result:House,seed:number,scenario:string,side:string,member?:string,leader?:string}
+export type Election={deal?:string,booth?:string,result:House,seed:number,scenario:string,side:string,member?:string,leader?:string}
 
 export function WikiStage({children,settled,election}:{children:ReactNode,settled:boolean,election:Election}){
  const [reading,read]=useState(false),[opened,open]=useState(false),[wide,expand]=useState(false)
