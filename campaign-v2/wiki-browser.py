@@ -1,0 +1,66 @@
+"""Run against the repository root on port 4917. Uses the beta's dev skip tool."""
+import shutil
+from playwright.sync_api import sync_playwright
+from betastart import start_local
+
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch(executable_path=shutil.which('chromium'), args=['--no-sandbox'])
+    page = browser.new_page(viewport={'width':1440, 'height':860})
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    url = 'http://127.0.0.1:4917/campaign-build/?effects=1'
+    tabs = page.locator('.wikiDesk nav button')
+
+    def enter():
+        page.goto(url)
+        start_local(page, 'Corio')
+
+    def article():
+        tabs.nth(1).click()
+        frame = page.frame_locator('.wikiPage iframe')
+        frame.locator('#story p').first.wait_for()
+        assert 'Corio' in frame.locator('#story').inner_text()
+        assert frame.locator('.ibsenhemi circle').count() == 76
+        return frame
+
+    enter()
+    page.locator('.menuButton').first.click()
+    page.locator('.devSkip summary').click()
+    page.locator('.devSkip select').select_option('22')
+    page.locator('.devSkip button.menuRow').click()
+    page.locator('.nSkipBtn').first.wait_for()
+    assert tabs.nth(1).is_disabled()
+    page.locator('.nSkipBtn').first.click()
+    frame = article()
+    box = frame.locator('.qf table.wpib').inner_text()
+    assert '29 April 2028' in box
+    page.locator('.wikiExpand').click()
+    page.locator('.wikiExpand').click()
+    pending = 'Pending' in box
+    if not pending:
+        original = frame.locator('.pmscroll').inner_text()
+        frame.locator('[data-pmreroll]').click()
+        variation = frame.locator('.pmscroll').inner_text()
+        assert variation != original
+    tabs.first.click()
+    article()
+    enter()
+    frame = article()
+    assert frame.locator('.qf table.wpib').inner_text() == box
+    if pending:
+        assert not frame.locator('#pmlist').count()
+    else:
+        assert frame.locator('.pmscroll').inner_text() == variation
+        frame.locator('#restore').click()
+        assert frame.locator('.pmscroll').inner_text() == original
+        for button in ['[data-ibdl]', '[data-pmdl]']:
+            with page.expect_download() as download:
+                frame.locator(button).click()
+            assert download.value.path().stat().st_size > 10000
+    for width in (390, 320):
+        page.set_viewport_size({'width':width, 'height':820})
+        page.wait_for_timeout(350)
+        assert frame.locator('html').evaluate('el => el.scrollWidth <= innerWidth')
+    assert not errors, errors
+    print('Passed election reader', 'pending' if pending else 'with timeline')
+    browser.close()

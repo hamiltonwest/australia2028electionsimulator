@@ -39,6 +39,7 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 ## Wikipedia delivery plan
 
 **First release · local beta.** [Design brief §2H](DESIGN-BRIEF.md#2h-wikipedia-on-election-night) defines the page, data and acceptance checks. WIKI-1–4 are the first release. WIKI-5–6 are follow-ups and do not delay M5.
+Run `python3 wiki-browser.py` from `campaign-v2` with the repository root served on port 4917. It uses Dev Skip to check the lock, full count, reload, phone widths and, when government is settled, both downloads and timeline restoration.
 
 | Stage | Deliverable | Regression checks |
 | --- | --- | --- |
