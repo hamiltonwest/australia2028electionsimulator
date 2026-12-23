@@ -11,13 +11,12 @@ const page=`<!doctype html><html lang="en-AU" data-theme="light"><head><meta cha
 <style>${style}</style></head><body>
 <main id="reader">
 <h1 id="article">2028 Australian federal election</h1>
-<nav><button data-jump="article">Article</button><button data-jump="box">Results</button><button data-jump="notable">Notable results</button><button data-jump="ministers">Prime ministers</button></nav>
-<small>From Wikipedia, the free encyclopedia · Simulated history</small>
-<div id="box"></div>
-<div id="story"></div>
+<nav><button data-jump="article">Article</button><button data-jump="box">Results</button><button data-jump="notable">Seats</button><button data-jump="ministers">Prime ministers</button></nav>
+<small>From Wikipedia, the free encyclopedia</small>
+<div class="electionColumns"><div id="story"></div><div id="box"></div></div>
 <h1 id="ministers">List of prime ministers of Australia</h1>
-<small>From Wikipedia, the free encyclopedia · Simulated history</small>
-<p>The prime minister of Australia is the head of the Australian Government. The following list covers prime ministers from Malcolm Turnbull onwards and the simulated decade following the 2028 election, ending on 29 April 2038.</p>
+<small>From Wikipedia, the free encyclopedia</small>
+<p>This list covers <b>prime ministers of Australia</b> from Malcolm Turnbull to the end of the simulated decade on 29 April 2038.</p>
 <button id="restore" hidden>Restore Original Timeline</button>
 <span id="warning" role="status"></span><div id="future"></div></main>
 ${['sim-data','engine','labor-split','facts-2025'].map(name=>'<script src="assets/js/'+name+'.js"></script>').join('')}

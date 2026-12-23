@@ -1,4 +1,4 @@
-import{j as r,t as s}from"./index-BvsuCPfJ.js";const o=`/* "List of prime ministers of Australia" box in the style of the Wikipedia table: Turnbull (29) onwards, then whoever wins 2028 and invented successors.
+import{j as r,t as s}from"./index-DBHV3UmF.js";const o=`/* "List of prime ministers of Australia" box in the style of the Wikipedia table: Turnbull (29) onwards, then whoever wins 2028 and invented successors.
    Rows 29-31 are copied from Wikipedia (CC BY-SA 4.0, https://en.wikipedia.org/wiki/List_of_prime_ministers_of_Australia). */
 const PML={"head": "<tr><th rowspan=\\"2\\" scope=\\"col\\"><abbr title=\\"Number\\">No.</abbr></th><th rowspan=\\"2\\" scope=\\"col\\">Portrait</th><th rowspan=\\"2\\" scope=\\"col\\">Name<br><span style=\\"font-size: 85%;\\">(Birth–Death)<br>Constituency</span></th><th colspan=\\"3\\" scope=\\"col\\">Term of office</th><th colspan=\\"2\\" rowspan=\\"2\\" scope=\\"col\\">Political<br>party<br><span style=\\"font-size: 85%;\\">Coalition partner</span></th><th rowspan=\\"2\\" scope=\\"col\\">Election<br><span style=\\"font-size: 85%;\\">(Parliament)</span></th><th rowspan=\\"2\\" scope=\\"col\\">Seats</th><th rowspan=\\"2\\" scope=\\"col\\">Ministry</th><th rowspan=\\"2\\" scope=\\"col\\">Portrait</th><th rowspan=\\"2\\" scope=\\"col\\">Deputy Prime Minister<br><span style=\\"font-size: 85%;\\">(Birth–Death)<br>Constituency</span></th><th colspan=\\"2\\" rowspan=\\"2\\" scope=\\"col\\">Political<br>party<br><span style=\\"font-size: 85%;\\">Coalition partner</span></th><th rowspan=\\"2\\" scope=\\"col\\">Monarch(s)</th></tr>", "t1": "<tr><th rowspan=\\"2\\" scope=\\"row\\">29</th><td rowspan=\\"2\\"><span class=\\"mw-default-size\\"><a class=\\"mw-file-description\\" href=\\"https://en.wikipedia.org/wiki/File:Malcolm_Turnbull_PEO_(cropped).jpg\\"><img class=\\"mw-file-element mw-file-upright\\" height=\\"146\\" src=\\"assets/img/members/malcolm-turnbull-commons.jpg\\" style=\\"--mw-file-upright: 0.4\\" width=\\"100\\"></a></span></td><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Malcolm_Turnbull\\" title=\\"Malcolm Turnbull\\">Malcolm Turnbull</a><br><span style=\\"font-size: 85%;\\">(b. 1954)</span><br><span style=\\"font-size: 85%;\\">MP for <a href=\\"https://en.wikipedia.org/wiki/Division_of_Wentworth\\" title=\\"Division of Wentworth\\">Wentworth, NSW</a></span></td><td rowspan=\\"2\\">15 September 2015</td><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/2018_Liberal_Party_of_Australia_leadership_spills\\" title=\\"2018 Liberal Party of Australia leadership spills\\">24 August 2018</a></td><td rowspan=\\"2\\"><span>2</span><span> </span><span>years, 343</span><span> </span><span>days</span></td><th rowspan=\\"2\\" style=\\"background:#1C4F9C;\\"></th><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Liberal_Party_of_Australia\\" title=\\"Liberal Party of Australia\\">Liberal</a><br>(<i><a href=\\"https://en.wikipedia.org/wiki/Liberal–National_Coalition\\" title=\\"Liberal–National Coalition\\">Coalition</a></i>)</td><td>— (<a href=\\"https://en.wikipedia.org/wiki/44th_Parliament_of_Australia\\" title=\\"44th Parliament of Australia\\">44th</a>)</td><td><a class=\\"mw-redirect\\" href=\\"https://en.wikipedia.org/wiki/First_Turnbull_Ministry\\" title=\\"First Turnbull Ministry\\">Turnbull I</a></td></tr>", "t2": "<tr><td><a href=\\"https://en.wikipedia.org/wiki/2016_Australian_federal_election\\" title=\\"2016 Australian federal election\\">2016</a> (<a href=\\"https://en.wikipedia.org/wiki/45th_Parliament_of_Australia\\" title=\\"45th Parliament of Australia\\">45th</a>)</td><td><a class=\\"mw-redirect\\" href=\\"https://en.wikipedia.org/wiki/Second_Turnbull_Ministry\\" title=\\"Second Turnbull Ministry\\">Turnbull II</a></td></tr>", "m1": "<tr><th rowspan=\\"2\\" scope=\\"row\\">30</th><td rowspan=\\"2\\"><span class=\\"mw-default-size\\"><a class=\\"mw-file-description\\" href=\\"https://en.wikipedia.org/wiki/File:Scott_Morrison_portrait_(3x4_cropped).jpg\\"><img class=\\"mw-file-element mw-file-upright\\" height=\\"133\\" src=\\"assets/img/members/scott-morrison.jpg\\" style=\\"--mw-file-upright: 0.4\\" width=\\"100\\"></a></span></td><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Scott_Morrison\\" title=\\"Scott Morrison\\">Scott Morrison</a><br><span style=\\"font-size: 85%;\\">(b. 1968)</span><br><span style=\\"font-size: 85%;\\">MP for <a href=\\"https://en.wikipedia.org/wiki/Division_of_Cook\\" title=\\"Division of Cook\\">Cook, NSW</a></span></td><td rowspan=\\"2\\">24 August 2018</td><td rowspan=\\"2\\">23 May 2022</td><td rowspan=\\"2\\"><span>3</span><span> </span><span>years, 272</span><span> </span><span>days</span></td><th rowspan=\\"2\\" style=\\"background:#1C4F9C;\\"></th><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Liberal_Party_of_Australia\\" title=\\"Liberal Party of Australia\\">Liberal</a><br>(<i><a href=\\"https://en.wikipedia.org/wiki/Liberal–National_Coalition\\" title=\\"Liberal–National Coalition\\">Coalition</a></i>)</td><td>— (<a href=\\"https://en.wikipedia.org/wiki/45th_Parliament_of_Australia\\" title=\\"45th Parliament of Australia\\">45th</a>)</td><td><a class=\\"mw-redirect\\" href=\\"https://en.wikipedia.org/wiki/First_Morrison_Ministry\\" title=\\"First Morrison Ministry\\">Morrison I</a></td></tr>", "m2": "<tr><td><a href=\\"https://en.wikipedia.org/wiki/2019_Australian_federal_election\\" title=\\"2019 Australian federal election\\">2019</a> (<a href=\\"https://en.wikipedia.org/wiki/46th_Parliament_of_Australia\\" title=\\"46th Parliament of Australia\\">46th</a>)</td><td><a class=\\"mw-redirect\\" href=\\"https://en.wikipedia.org/wiki/Second_Morrison_Ministry\\" title=\\"Second Morrison Ministry\\">Morrison II</a></td></tr>", "a1": "<tr><th rowspan=\\"2\\" scope=\\"row\\">31</th><td rowspan=\\"2\\"><span class=\\"mw-default-size\\"><a class=\\"mw-file-description\\" href=\\"https://en.wikipedia.org/wiki/File:Anthony_Albanese_2026_Portrait.webp\\"><img class=\\"mw-file-element mw-file-upright\\" height=\\"125\\" src=\\"assets/img/members/anthony-albanese.jpg\\" style=\\"--mw-file-upright: 0.4\\" width=\\"100\\"></a></span></td><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Anthony_Albanese\\" title=\\"Anthony Albanese\\">Anthony Albanese</a><br><span style=\\"font-size: 85%;\\">(b. 1963)</span><br><span style=\\"font-size: 85%;\\">MP for <a href=\\"https://en.wikipedia.org/wiki/Division_of_Grayndler\\" title=\\"Division of Grayndler\\">Grayndler, NSW</a></span></td><td rowspan=\\"2\\">23 May 2022</td><td rowspan=\\"2\\">Incumbent</td><td rowspan=\\"2\\"><span>4</span><span> </span><span>years, 199</span><span> </span><span>days</span><sup class=\\"mw-ref reference\\"><a class=\\"mw-selflink-fragment\\" href=\\"#cite_note-as_of-52\\"><span class=\\"mw-reflink-text\\"><span class=\\"cite-bracket\\">[</span>i<span class=\\"cite-bracket\\">]</span></span></a></sup></td><th rowspan=\\"2\\" style=\\"background:#E03A40;\\"></th><td rowspan=\\"2\\"><a href=\\"https://en.wikipedia.org/wiki/Australian_Labor_Party\\" title=\\"Australian Labor Party\\">Labor</a> <img class=\\"pmico\\" src=\\"assets/img/party-icons/alp.png\\" alt=\\"\\"></td><td><a href=\\"https://en.wikipedia.org/wiki/2022_Australian_federal_election\\" title=\\"2022 Australian federal election\\">2022</a> (<a href=\\"https://en.wikipedia.org/wiki/47th_Parliament_of_Australia\\" title=\\"47th Parliament of Australia\\">47th</a>)</td><td><a href=\\"https://en.wikipedia.org/wiki/First_Albanese_ministry\\" title=\\"First Albanese ministry\\">Albanese I</a></td></tr>", "a2": "<tr><td><a href=\\"https://en.wikipedia.org/wiki/2025_Australian_federal_election\\" title=\\"2025 Australian federal election\\">2025</a> (<a href=\\"https://en.wikipedia.org/wiki/48th_Parliament_of_Australia\\" title=\\"48th Parliament of Australia\\">48th</a>)</td><td><a href=\\"https://en.wikipedia.org/wiki/Second_Albanese_ministry\\" title=\\"Second Albanese ministry\\">Albanese II</a></td><td><a href=\\"https://en.wikipedia.org/wiki/Charles_III\\" title=\\"Charles III\\">Charles III</a><sup class=\\"mw-ref reference\\"><a class=\\"mw-selflink-fragment\\" href=\\"#cite_note-54\\"><span class=\\"mw-reflink-text\\"><span class=\\"cite-bracket\\">[</span>j<span class=\\"cite-bracket\\">]</span></span></a></sup><br><span style=\\"font-size: 85%;\\">r. 2022–present</span></td></tr>", "head2": "<tr><th>Took office</th><th>Left office</th><th>Time in office</th></tr>"};
 (function(){
@@ -901,7 +901,8 @@ window.pmListHTML=function(info){
   const lib25=seats.filter(s=>s.inc==='LNP'&&!s.nr).length||28,nat25=seats.filter(s=>s.inc==='LNP'&&!!s.nr).length||15;
   const BASE={0:94,1:43,2:1,3:0,4:12},prim=(g,nat,rb)=>g===1&&!rb?(nat?COL.nat:COL[1]):pCol(g,rb),part=(g,nat)=>nat?COL[1]:COL.nat;
   const ab28=(g,rb)=>brandInfo.get(rb)?.ab||(g===0?(rb==='plp'?'PLP':'ALP'):g===1?'Lib':g===2?'Grn':g===3?'ON':isNatG(g)?'Nat':isCsaG(g)?'CSA':isDlpG(g)?'DLP':((typeof P!=='undefined'&&P[g]&&P[g].ab)||'Oth'));
-  const sc28=(()=>{const q=info.sc;if(!q)return null;let qa=q.a,qb=q.b;if(selectedCoa&&info.g===1){qa+=qb;qb=0;}else if(!split&&info.g===1&&!info.nat&&qb===0&&qa>0){qb=Math.round(qa*0.3);qa-=qb;}const segs=[[qa,prim(info.g,info.nat,init28Rb)]];if(!split&&info.g===1&&qb>0)segs.push([qb,part(info.g,info.nat)]);if(split&&info.g===1&&qb>0)segs.push([qb,COL.nat]);const tot=segs.reduce((n,x)=>n+x[0],0);const pn0=info.pt&&info.pt.n>0?info.pt.n:0;const prb0=pn0?initialBrand(info.pt.g):null;if(pn0)segs.push([pn0,pCol(info.pt.g,prb0)]);const tot2=segs.reduce((n,x)=>n+x[0],0);let chgs=null;if(!split&&info.g===1&&init28Rb!=='lnp'&&init28Rb!=='uap'&&init28Rb!=='natp'&&init28Rb!=='cons'){const lb=info.nat?qb:qa,nt=info.nat?qa:qb;chgs=info.nat?[{ab:'Nat',d:nt-nat25},{ab:'Lib',d:lb-lib25}]:[{ab:'Lib',d:lb-lib25},{ab:'Nat',d:nt-nat25}];if(pn0&&info.pt)chgs.push({ab:ab28(info.pt.g,prb0),d:pn0-(BASE[info.pt.g]||0)});}else if(pn0&&info.pt){chgs=[{ab:ab28(info.g,init28Rb),d:tot-(BASE[info.g]||0)},{ab:ab28(info.pt.g,prb0),d:pn0-(BASE[info.pt.g]||0)}];}return {segs,tot:tot2,g:info.g,split,rebrand:init28Rb,chg:tot2-(BASE[info.g]||0),chgs,pn:pn0,pg:pn0?info.pt.g:-1,pco:!!(info.pt&&info.pt.co),prb:prb0};})();
+  const sc28=(()=>{const q=info.sc;if(!q)return null;let qa=q.a,qb=q.b;if(selectedCoa&&info.g===1){qa+=qb;qb=0;}else if(!split&&info.g===1&&!info.nat&&qb===0&&qa>0){qb=Math.round(qa*0.3);qa-=qb;}const segs=[[qa,prim(info.g,info.nat,init28Rb)]];if(!split&&info.g===1&&qb>0)segs.push([qb,part(info.g,info.nat)]);if(split&&info.g===1&&qb>0)segs.push([qb,COL.nat]);const tot=segs.reduce((n,x)=>n+x[0],0);const pn0=info.pt&&info.pt.n>0?info.pt.n:0;const prb0=pn0?initialBrand(info.pt.g):null;if(pn0)segs.push([pn0,pCol(info.pt.g,prb0)]);const tot2=segs.reduce((n,x)=>n+x[0],0);let chgs=null;if(!split&&info.g===1&&init28Rb!=='lnp'&&init28Rb!=='uap'&&init28Rb!=='natp'&&init28Rb!=='cons'){const lb=info.nat?qb:qa,nt=info.nat?qa:qb;chgs=info.nat?[{ab:'Nat',d:nt-nat25},{ab:'Lib',d:lb-lib25}]:[{ab:'Lib',d:lb-lib25},{ab:'Nat',d:nt-nat25}];if(pn0&&info.pt&&!info.pt.partners)chgs.push({ab:ab28(info.pt.g,prb0),d:pn0-(BASE[info.pt.g]||0)});}else if(pn0&&info.pt){chgs=[{ab:ab28(info.g,init28Rb),d:tot-(BASE[info.g]||0)},{ab:ab28(info.pt.g,prb0),d:pn0-(BASE[info.pt.g]||0)}];}if(info.pt?.partners&&info.g===0)chgs=chgs.slice(0,1);
+ return {segs,tot:tot2,g:info.g,split,rebrand:init28Rb,chg:tot2-(BASE[info.g]||0),chgs,pn:pn0,pg:pn0?info.pt.g:-1,pco:!!(info.pt&&info.pt.co),prb:prb0};})();
   const mkSc=(p,key,prev)=>{const h=hash('sc|'+key+'|'+run+'|'+info.date.getTime()),g=p.g,tot=(g<=1||(natG>=0&&g===natG)||(dlpG>=0&&g===dlpG))?72+h%22:(g===2?24+h%16:28+h%18);let segs;
     if(!split&&g===1){const nt=Math.round(tot*(0.2+((h>>>5)%8)/100));segs=p.nat?[[nt,COL.nat],[tot-nt,COL[1]]]:[[tot-nt,COL[1]],[nt,COL.nat]];}else segs=[[tot,pCol(g,p.rebrand)]];
     const pt=prev&&prev.g===g?prev.tot:52+((h>>>9)%26);return {segs,tot,g,split,rebrand:p.rebrand||null,chg:tot-pt};};
@@ -1248,7 +1249,15 @@ window.pmListHTML=function(info){
   };
   const oppParlPack=(parl,csPt)=>{
     if(!parl)return null;
-    const csG=(csPt&&!csPt.co&&csPt.g!=null&&csPt.g>=0)?csPt.g:-1;
+    if(csPt?.partners){
+   const parts=csPt.partners,rest={...parl};
+   const backing=parts.map(({g,n})=>{
+    rest[g]-=n;
+    return [P[g].ab,n,pCol(g),1,P[g].n];
+   });
+   return oppParlPack(rest,null).concat(backing).sort((a,b)=>b[1]-a[1]);
+  }
+  const csG=(csPt&&!csPt.co&&csPt.g!=null&&csPt.g>=0)?csPt.g:-1;
     const out=[];
     const addE=(g,lb,c)=>{
       const n=parl[g]||0;
@@ -3514,30 +3523,94 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ib
   }catch(e){console.error(e);b.textContent='Download failed';setTimeout(()=>{b.textContent=old;b.disabled=false;},2500);return;}
   b.textContent=old;b.disabled=false;});
 
-// Use the same order as the sandbox engine's government counters.
-function formation([a,c,g,o]){
- return a>=76?'la':c>=76?'ca':a+g>=76?'lg':c+o>=76?'co':'pending'
+// Simulated confidence negotiations. Positive lean favours Labor. Parties
+// negotiate as blocs, independents separately. Never count a division twice.
+function formation(rows,tpp,seed){
+ const own=[0,0],groups=new Map()
+ for(const row of rows){
+  const code=row.winner
+  if(code==='ALP'||code==='COA'){own[code==='ALP'?0:1]++;continue}
+  const key=code==='IND'?code+row.name:code
+  if(!groups.has(key))groups.set(key,{code,seats:[],local:0})
+  const group=groups.get(key)
+  group.seats.push(row.name)
+  group.local+=(row.primary?.ALP||0)-(row.primary?.COA||0)
+ }
+ for(const g of [0,1])if(own[g]>=76)return {g,total:own[g],partners:[],minority:false}
+ const offers=[]
+ for(const [key,group] of groups){
+  const {code,seats,local}=group
+  let h=seed>>>0
+  for(const ch of key)h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0
+  // A small, repeatable negotiating preference only affects swing MPs.
+  const lean=({GRN:100,ON:-100,KAP:-14,CSA:5,XEN:1}[code]??0)
+   +Math.max(-9,Math.min(9,local/seats.length/2))+(h%11-5)
+  offers.push({code,seats:seats.sort(),lean})
+ }
+ const plans=own.map((n,g)=>{
+  const sign=g===0?1:-1
+  // Compare complete deals. Keep the cheapest path to each possible
+  // floor total. Adding surplus signatories always carries a cost.
+  const paths=new Map([[n,{total:n,cost:0,partners:[]}]])
+  for(const x of offers.sort((a,b)=>a.seats[0].localeCompare(b.seats[0]))){
+   const affinity=sign*x.lean
+   if(affinity < -50)continue
+   const price=1+Math.max(0,8-affinity)*.45
+   for(const path of [...paths.values()]){
+    if(path.total>=76)continue
+    const total=path.total+x.seats.length
+    const cost=path.cost+price+Math.max(0,total-76)*.4
+    if(!paths.has(total)||paths.get(total).cost>cost)
+     paths.set(total,{total,cost,partners:[...path.partners,x]})
+   }
+  }
+  const deal=[...paths.values()].filter(x=>x.total>=76).sort((a,b)=>a.cost-b.cost)[0]||paths.get(75)
+  if(!deal)return null
+  const {total,cost,partners}=deal
+  // A 75–75 division can be resolved by electing a Speaker from outside
+  // the supporting bloc. The Speaker has only a casting vote.
+  const speaker=total===75
+  const rank=n+sign*(tpp-50)*.35-cost
+  return {g,total,partners,minority:true,speaker,rank}
+ })
+ return plans.filter(Boolean).sort((a,b)=>Number(a.speaker)-Number(b.speaker)||b.rank-a.rank||a.g-b.g)[0]
+}
+
+function agreement(plan,names){
+ const format=new Intl.ListFormat('en-AU')
+ const members=plan.partners.filter(x=>x.code==='IND').flatMap(x=>x.seats)
+ const list=plan.partners.filter(x=>x.code!=='IND').map(({code})=>
+  ({GRN:'the Greens',ON:'One Nation',KAP:'Katter’s Australian Party',CSA:'Community Strong',XEN:'Centre Alliance'}[code]||names[code]||code))
+ if(members.length)list.push('the independent member'+(members.length>1?'s':'')+' for '+format.format(members))
+ return format.format(list)
+}
+
+function successor(info){
+ const order=info.g===0?['Richard Marles','Jim Chalmers','Tanya Plibersek','Tony Burke','Chris Bowen']:
+  ['Andrew Hastie','Dan Tehan','Julian Leeser','Angie Bell','Ted O’Brien']
+ const eligible=info.keep.filter(([name,g])=>g===info.g&&name!==info.name&&!info.lost.includes(name))
+ const rank=name=>order.includes(name)?order.indexOf(name):order.length
+ return eligible.sort(([a],[b])=>rank(a)-rank(b)||a.localeCompare(b))[0]
 }
 
 function report(election,record){
  const {member,side,booth,deal,result:{local:l,votes,rows,tpp,names}}=election
- const {outcome,counts:[a,c,g,o],last,previous,tpp25,labor,coalition,pm}=record
+ const {plan,replaced,counts:[a,c,g,o],last,previous,tpp25,labor,coalition,pm}=record
  const party=code=>({COA:'the Coalition',ALP:'Labor',ON:'One Nation',GRN:'the Greens',IND:'an independent'}[code]||names[code]||code)
  const pct=v=>v.toFixed(2)+'%'
  const change=(now,then)=>now===then?'unchanged from 2025':Math.abs(now-then)+(now>then?' more':' fewer')+' than in 2025'
  const lead='The 2028 Australian federal election was held on Saturday, 29 April 2028, to elect members of the 49th Parliament of Australia. All 150 seats in the House of Representatives and 40 of the 76 seats in the Senate were contested.'
  const incumbent='The incumbent Australian Labor Party, led by Prime Minister '+labor
  const opposition='the Liberal–National Coalition, led by '+coalition
- const outcomeText={
-  la:incumbent+', was returned for a third consecutive term, defeating '+opposition+'.',
-  ca:'The Australian Labor Party government of '+labor+' was defeated by '+opposition+'. Labor had held office since 2022.',
-  lg:incumbent+', formed a minority government with the support of the Greens on confidence and supply.',
-  co:'The election resulted in a hung parliament. The Liberal–National Coalition, led by '+coalition+', formed a minority government with the support of One Nation on confidence and supply.',
-  pending:'Neither Labor nor the Coalition secured the 76 seats required for a majority. The government of '+labor+' remained in office in a caretaker capacity while negotiations continued.'
- }[outcome]
+ const govt=plan.g===0?'Labor':'The Coalition'
+ const outcomeText=plan.minority?'The election resulted in a hung parliament. '+govt+' formed a minority government'+(plan.g===0?' for a third consecutive term.':', ending six years of Labor government.'):
+  plan.g===0?incumbent+', was returned for a third consecutive term, defeating '+opposition+'.':
+  'The Australian Labor Party government of '+labor+' was defeated by '+opposition+'. Labor had held office since 2022.'
+ const support=plan.partners.length?' '+govt+' secured confidence and supply from '+agreement(plan,names)+', bringing its support to '+plan.total+' members.':''
+ const speaker=plan.speaker?' With the House evenly divided, the election of a Speaker from outside the government bloc gave it a 75–74 advantage on the floor.':''
  const majority=a===76||c===76?' The government won exactly the 76 seats required for a majority.':''
- const succession=outcome==='pending'?'':pm?' '+pm+(pm===labor?' continued as':' became')+' prime minister.':' The succession to the prime ministership remained unresolved.'
- const house='Labor won '+a+' seats, '+change(a,last[0])+'. The Coalition won '+c+', '+change(c,last[1])+'. Of the '+(150-a-c)+' seats won outside the two major groups, '+g+' went to the Greens and '+o+' to One Nation.'+majority+succession
+ const succession=pm?replaced?' After '+replaced+' lost their seat, '+pm+' was elected party leader and became prime minister.':' '+pm+(pm===labor?' continued as':' became')+' prime minister.':' The succession to the prime ministership remained unresolved.'
+ const house='Labor won '+a+' seats, '+change(a,last[0])+'. The Coalition won '+c+', '+change(c,last[1])+'. Of the '+(150-a-c)+' seats won outside the two major groups, '+g+' went to the Greens and '+o+' to One Nation.'+majority+(plan.minority?'':succession)
  const swing=tpp-tpp25
  const vote='On first preferences, Labor received '+pct(votes.ALP||0)+' of the national vote and the Coalition received '+pct(votes.COA||0)+'. After the distribution of preferences, Labor recorded '+pct(tpp)+' of the national two-party-preferred vote'+(Math.abs(swing)<.005?', unchanged from 2025.':', a swing of '+Math.abs(swing).toFixed(2)+' percentage points towards '+(swing>0?'Labor':'the Coalition')+' since 2025.')+((a>=76&&tpp<50)||(c>=76&&tpp>50)?' The party grouping with a majority of seats received less than half of the two-party-preferred vote.':'')
  const closest=rows.reduce((x,y)=>x.margin<y.margin?x:y)
@@ -3548,13 +3621,13 @@ function report(election,record){
  const local='In '+l.name+' ('+l.state+'), '+party(l.winner)+' defeated '+party(l.runner)+' with '+pct(50+l.margin)+' of the two-candidate-preferred vote, a margin of '+l.margin.toFixed(2)+' percentage points.'+(Math.abs(delta)>=.005?' The swing towards '+party(delta>0?l.winner:l.runner)+' was '+Math.abs(delta).toFixed(2)+' percentage points.':'')
  const action={open:'issued an open how-to-vote card',greens:'reached a preference agreement with the Greens',independent:'reached a preference agreement with an independent',onenation:'reached a preference agreement with One Nation',labor:'reached a preference agreement with Labor',coalition:'reached a preference agreement with the Coalition'}[deal]
  const personal=candidate+(l.winner===side?' won the seat':l.runner===side?' was defeated in the final count':' was eliminated before the final two')+' after receiving '+pct(l.primary[side]||0)+' of first preferences.'+(action?' During the campaign, '+candidate+' '+action+'.':'')+(booth?' The strongest polling booth for '+candidate+' after preferences was '+booth.replace(' · ',' at ')+'.':'')
- return [lead+' '+outcomeText,house,vote,close,local,personal]
+ return [lead+' '+outcomeText,house,vote,...(plan.minority?[(support+speaker+succession).trim()]:[]),close,local,personal]
 }
 
 // Runs in the isolated reader, after the sandbox declarations (wikiBuild.mjs).
 const natCentral=()=>R.primary, tppTeams=()=>[0,1], twoPP=()=>({a:R.tpp/100})
 const byeBoxesHTML=()=>'' // No sandbox pre-election by-elections in a local run.
-function finalRecord({result,side,leader,member}){
+function finalRecord({seed,result,side,leader,member}){
  const {rows,tally,votes,tpp,local}=result
  const seats=new Map(rows.map(row=>[row.name,row]))
  const likely=D.seats.map(s=>GI(seats.get(s.n)?.winner))
@@ -3579,12 +3652,12 @@ function finalRecord({result,side,leader,member}){
   r.won.forEach((v,g)=>tot[g]+=v)
   return {...r,trace}
  })
- // engine.js considers majority governments first, then confidence and supply.
- const outcome=formation(likeCount)
- const gov={la:0,ca:0,lg:0,co:0,[outcome]:1}
- window.APP={govOv:outcome==="pending"?null:outcome.startsWith("l")?0:1}
+ const plan=formation(rows,tpp,seed)
+ const gov={la:0,ca:0,lg:0,co:0}
+ gov[plan.g?(plan.minority?'co':'ca'):(plan.minority?'lg':'la')]=1
+ window.APP={govOv:plan.g}
  const dist=likeCount.map(med=>({med,p95:med}))
- R={likely,likeCount,dist,primary,tpp,senState:[],senCentral:{tot,st},gov,outcome}
+ R={likely,likeCount,dist,primary,tpp,senState:[],senCentral:{tot,st},gov,plan}
 }
 // A replay of the same seed may produce a different House. Identify the count
 // as well as the campaign, and never inject stored markup into the document.
@@ -3610,12 +3683,13 @@ function futureArticle(info,history,pending){
  const {state,save}=history
  state.inputs=info
  if(pending){
-  future.textContent=R.outcome==='pending'?'Government formation remained unresolved. The incumbent government continued in a caretaker capacity.':'The incoming prime minister had yet to be confirmed.'
+  future.textContent='The incoming prime minister had yet to be confirmed.'
   save()
   return
  }
  function show(){
   future.innerHTML=window.pmListHTML({...info,_reroll:state.selected})
+  future.querySelector('.pmacts')?.append(restore)
   restore.hidden=!state.selected
   save()
  }
@@ -3642,19 +3716,43 @@ window.readElection=(election,version)=>{
  info.lost=[...new Set([...info.lost,...defeated])].filter(n=>n&&n!=='—'&&!retained.has(n))
  const senator=info.chamber==='sen'&&SENBY[info.name]
  const lostSenate=senator&&!senFate(senator).cont&&!senFate(senator).hold
- const pending=lostSenate||R.outcome==='pending'||!info.name||info.chamber==='none'||info.lost.includes(info.name)
+ const plan=R.plan
+ const partners=plan.partners.map(x=>({g:GI(x.code),n:x.seats.length}))
+ info.pt=partners.length?{g:partners.length===1?partners[0].g:4,n:plan.total-R.likeCount[plan.g],co:false,partners}:null
+ let pending=lostSenate||!info.name||info.chamber==='none'||info.lost.includes(info.name)
+ const originalLeader=info.name
+ const after=document.querySelector('.wpmr p')
+ if(pending&&plan.minority){
+  const next=successor(info)
+  if(next){
+   const [name,,seat,st]=next
+   Object.assign(info,{name,seat,st,chamber:'mp',real:true,nat:false})
+   if(info.dep===name)info.dep=''
+   if(plan.g===1)info.libLeader=name
+   after.innerHTML=wl(name)+'<br>'+wl(plan.g?'Liberal–National Coalition':'Labor')
+   pending=false
+  }
+ }
+ if(plan.minority&&!pending){
+  after.querySelector('.pmp')?.remove()
+  const note=document.createElement('span')
+  note.className='pmp'
+  note.textContent=' (minority government)'
+  after.append(note)
+ }
  if(pending){
   document.querySelector('.wpmr p').textContent='Pending'
   document.querySelector('#ministers + small + p').hidden=true
  }
  document.querySelector('.pollink')?.closest('tr')?.remove()
  const previous=prevTcp({n:election.result.local.name})?.map(({ab,pct})=>({code:TCP_COA.includes(ab)?'COA':ab==='GVIC'?'GRN':ab,pct}))
- const paragraphs=report(election,{outcome:R.outcome,counts:R.likeCount,last:DATA.last,previous,tpp25:TPP25,labor:S.ldr.Labor,coalition:S.ldr.Coalition,pm:pending?'':info.name})
+ const paragraphs=report(election,{plan,replaced:originalLeader!==info.name?originalLeader:null,counts:R.likeCount,last:DATA.last,previous,tpp25:TPP25,labor:S.ldr.Labor,coalition:S.ldr.Coalition,pm:pending?'':info.name})
  const story=document.getElementById('story')
  paragraphs.forEach((text,i)=>{
-  if(i===3){
+  if(i===3||i===paragraphs.length-3){
    const title=document.createElement('h2')
-   title.id='notable';title.textContent='Notable results';story.append(title)
+   const notable=i===paragraphs.length-3
+   title.id=notable?'notable':'formation';title.textContent=notable?'Notable results':'Formation of government';story.append(title)
   }
   const p=document.createElement('p')
   if(i===0){
@@ -3664,35 +3762,45 @@ window.readElection=(election,version)=>{
   }else p.textContent=text
   story.append(p)
  })
+ new ResizeObserver(([entry])=>{
+  story.style.setProperty('--story-height',Math.ceil(entry.contentRect.height)+'px')
+ }).observe(story)
  document.querySelectorAll('[data-jump]').forEach(link=>link.onclick=()=>{
   const target=document.getElementById(link.dataset.jump)
+  // A sticky section's visual position may be far below its natural
+  // position when jumping back from the list.
+  if(story.contains(target))document.querySelector('.electionColumns').scrollIntoView()
   target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView()
  })
  futureArticle(info,history,pending)
 }
 `,i=`html,body{margin:0;padding:0;background:white;color:#202122;overflow:visible}
-#reader{padding:20px 24px 80px;max-width:1450px;margin:auto;font:16px/1.6 sans-serif}
-#reader>h1{clear:both;font:normal 32px/1.25 Georgia,serif;border-bottom:1px solid #a2a9b1;margin:0 0 8px;padding:8px 0}
+#reader{padding:14px clamp(14px,2vw,28px) 32px;max-width:1360px;margin:auto;font:16px/1.6 sans-serif}
+#reader>h1{clear:both;font:normal 31px/1.18 Georgia,serif;border-bottom:1px solid #a2a9b1;margin:0;padding:0 0 5px}
 #reader .qf,#reader .pmlist{position:static!important;transform:none;visibility:visible;transition:none;box-shadow:none;padding:0;max-width:100%!important;overflow:visible;background:white}
 #reader .pmlist{width:100%;margin-top:10px!important}
 @media(max-width:849px){
  #reader{padding:12px}
- #reader>h1{font-size:28px}
+ #reader>h1{font-size:27px}
 }
-#reader nav{display:flex;gap:0 18px;flex-wrap:wrap;border-bottom:1px solid #c8ccd1;margin-bottom:8px}
+#reader nav{display:flex;gap:0 16px;flex-wrap:wrap;border-bottom:1px solid #c8ccd1;margin-bottom:4px}
 #reader nav button{padding:0;border:0;font:14px sans-serif;min-height:44px;color:#3366cc;background:none;cursor:pointer}
 #reader nav button:hover{text-decoration:underline}
 #reader nav button:first-child{border-bottom:2px solid #202122;color:#202122}
-#story h2{font:24px Georgia,serif;border-bottom:1px solid #a2a9b1;overflow:hidden}
-#story p,#reader>p{font:16px/1.6 sans-serif;color:#202122;margin:1em 0}
-#reader #box{display:flow-root;float:right;width:min(48%,510px);margin:8px 0 16px 22px}
+#story h2{margin:.75em 0 .2em;padding-bottom:3px;font:normal 23px/1.2 Georgia,serif;border-bottom:1px solid #a2a9b1;overflow:hidden}
+#story p,#reader>p{font:16px/1.52 sans-serif;color:#202122;margin:.55em 0}
+/* The infobox can run several screens longer than the lead. Keep the end
+   of the article alongside it until both columns reach the PM section. */
+.electionColumns{display:grid;grid-template-columns:minmax(0,1fr) min(46%,485px);gap:20px;align-items:start}
+#story{position:sticky;top:min(0px,calc(100vh - var(--story-height,100vh)))}
+#reader #box{display:flow-root;margin:10px 0}
 #reader #box .qf{width:100%!important;margin:0!important}
 @media(max-width:849px){
- #reader{display:flex;flex-direction:column}
- #reader #box{float:none;width:100%;max-width:510px;align-self:center;margin:12px 0}
+ .electionColumns{display:flex;flex-direction:column;align-items:stretch;gap:0}
+ #reader #box{float:none;width:100%;max-width:510px;align-self:center;margin:6px 0}
  #story{display:contents}
- #story p:first-child{order:-1}
- #article,#reader>nav,#reader>small:first-of-type{order:-2}
+ #reader #box{order:-1}
+ #story p:first-child{order:-2}
 }
 #restore{min-height:44px;padding:6px 14px;background:#f8f9fa;border:1px solid #a2a9b1;font:600 14px sans-serif;color:#36c;cursor:pointer}
 #future .pmscroll{max-height:none;overscroll-behavior:auto}
@@ -3706,19 +3814,39 @@ window.readElection=(election,version)=>{
  #reader .wpib .wnw{white-space:normal}
  #reader .wpib td{overflow-wrap:anywhere}
 }
+
+#reader>small{display:block;font:13px/1.4 sans-serif;color:#54595d}
+#reader #ministers{padding-top:16px;margin-bottom:5px}
+#reader nav button{min-height:36px}
+#reader #story p:first-child{margin-top:10px}
+#reader .pmlist .pmhead{border:0;margin:0;padding:0 0 6px}
+#reader .pmacts{max-width:100%}
+#reader .pmacts button{font-weight:600;min-height:34px}
+#reader .pmacts #restore{font-size:13px}
+#reader .pmacts #restore[hidden]{display:none}
+@media(pointer:coarse){#reader nav button,#reader .pmacts button{min-height:44px}}
+@media(max-width:480px){
+ #reader nav{justify-content:space-between;gap:0 4px}
+ #reader nav button{font-size:clamp(12px,3.45vw,14px)}
+ #reader>small{font-size:12px}
+ #reader #story p,#reader>p{font-size:15px;line-height:1.5}
+}
+#reader .wpib .wnav>div:first-child{white-space:nowrap;padding-right:2px}
+@media(max-width:980px){
+ #reader>small::after{content:' · Simulated history';color:#54595d}
+}
 `,l=`<!doctype html><html lang="en-AU" data-theme="light"><head><meta charset="utf-8">
 <base href="${new URL("../",location.href).href}">
 <link rel="stylesheet" href="assets/css/site.css">
 <style>${i}</style></head><body>
 <main id="reader">
 <h1 id="article">2028 Australian federal election</h1>
-<nav><button data-jump="article">Article</button><button data-jump="box">Results</button><button data-jump="notable">Notable results</button><button data-jump="ministers">Prime ministers</button></nav>
-<small>From Wikipedia, the free encyclopedia · Simulated history</small>
-<div id="box"></div>
-<div id="story"></div>
+<nav><button data-jump="article">Article</button><button data-jump="box">Results</button><button data-jump="notable">Seats</button><button data-jump="ministers">Prime ministers</button></nav>
+<small>From Wikipedia, the free encyclopedia</small>
+<div class="electionColumns"><div id="story"></div><div id="box"></div></div>
 <h1 id="ministers">List of prime ministers of Australia</h1>
-<small>From Wikipedia, the free encyclopedia · Simulated history</small>
-<p>The prime minister of Australia is the head of the Australian Government. The following list covers prime ministers from Malcolm Turnbull onwards and the simulated decade following the 2028 election, ending on 29 April 2038.</p>
+<small>From Wikipedia, the free encyclopedia</small>
+<p>This list covers <b>prime ministers of Australia</b> from Malcolm Turnbull to the end of the simulated decade on 29 April 2038.</p>
 <button id="restore" hidden>Restore Original Timeline</button>
 <span id="warning" role="status"></span><div id="future"></div></main>
 ${["sim-data","engine","labor-split","facts-2025"].map(n=>'<script src="assets/js/'+n+'.js"><\/script>').join("")}

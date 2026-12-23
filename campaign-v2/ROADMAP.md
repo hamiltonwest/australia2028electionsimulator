@@ -12,7 +12,7 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 - Full map screen, collector cards, news ticker, newspaper events, voter groups, preference deals on day 8 and a live election night for local seats.
 - **Margin Goal:** seats where par is 55% or more ask for a strong campaign (par plus 1.5). It shows on the build page, in the news ticker and on election night, and earns the Bigger Mandate achievement.
 
-- **Wikipedia on Election Night · WIKI-1–4** — After both counts finish, switch from the map to the [election article and ten-year PM list](DESIGN-BRIEF.md#2h-wikipedia-on-election-night). Local beta only. [Stages and checks](#wikipedia-delivery-plan).
+- **Wikipedia on Election Night · WIKI-1–4** — After both counts finish, switch from the map to the [election article and ten-year PM list](DESIGN-BRIEF.md#2h-wikipedia-on-election-night). The local beta now automatically negotiates minority government, names supporting MPs or parties and resolves a defeated incoming leader before generating the PM list. [Stages and checks](#wikipedia-delivery-plan).
 
 **Next, in order**
 
@@ -44,7 +44,7 @@ Run `python3 wiki-browser.py` from `campaign-v2` with the repository root served
 | Stage | Deliverable | Regression checks |
 | --- | --- | --- |
 | WIKI-1 · Page switch | Add Election Night and Wikipedia tabs to the left window. Keep the broadcast first, with the existing results rail on desktop. | Unlock only after both counts settle. Test Skip, returning to a finished run, map position, independent scrolling and phone navigation. |
-| WIKI-2 · Election record and infobox | Capture the completed 150-seat result and government formation. Feed the sandbox election infobox its campaign inputs. | Match sandbox output 1:1 at equal widths. Reconcile votes, leaders, seats, date and any pending government. |
+| WIKI-2 · Election record and infobox | Capture the completed 150-seat result and government formation. Feed the sandbox election infobox its campaign inputs. | Match sandbox output 1:1 at equal widths. Reconcile votes, leaders, seats, date and confidence agreements. Test independent support, a tied House and a defeated leader. |
 | WIKI-3 · Election article | Write the opening paragraphs from the result, with notable contests, the player’s electorate and relevant campaign events. | Check majority, hung, upset and split local/national outcomes against the same record. |
 | WIKI-4 · Prime ministers | Start a new full-width article below the first. Reuse the sandbox list, controls and ten-year generator 1:1. | Reopening preserves the timeline. A deliberate reroll changes only the future. Verify the original can be restored. |
 | WIKI-5 · Later | Expand background, debates, state results, seats changing hands, electorate infobox and aftermath. | Include only developments backed by recorded data. |

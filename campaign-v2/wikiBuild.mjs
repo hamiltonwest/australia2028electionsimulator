@@ -20,6 +20,20 @@ function timeline(){
  pm=adapt(pm,'aus28_pm_records_v1','campaign_pm_records_v1')
  pm=adapt(pm,'if(recKey!==lastRecSig){','if(recKey!==lastRecSig && !window.revisiting){')
  pm=adapt(pm,'wrap.append(h,clone);',"h.append(' · Simulated history');wrap.append(h,clone);")
+ // A pact is not a party. Show the government's own seat change and
+ // separate supporting MPs from other crossbenchers in the House breakdown.
+ pm=adapt(pm,'if(pn0&&info.pt)chgs.push','if(pn0&&info.pt&&!info.pt.partners)chgs.push')
+ pm=adapt(pm,'return {segs,tot:tot2,g:info.g',`if(info.pt?.partners&&info.g===0)chgs=chgs.slice(0,1);
+ return {segs,tot:tot2,g:info.g`)
+ pm=adapt(pm,'const csG=(csPt',`if(csPt?.partners){
+   const parts=csPt.partners,rest={...parl};
+   const backing=parts.map(({g,n})=>{
+    rest[g]-=n;
+    return [P[g].ab,n,pCol(g),1,P[g].n];
+   });
+   return oppParlPack(rest,null).concat(backing).sort((a,b)=>b[1]-a[1]);
+  }
+  const csG=(csPt`)
  return pm
 }
 export function wikiSource(){

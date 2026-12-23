@@ -1,7 +1,7 @@
 // Runs in the isolated reader, after the sandbox declarations (wikiBuild.mjs).
 const natCentral=()=>R.primary, tppTeams=()=>[0,1], twoPP=()=>({a:R.tpp/100})
 const byeBoxesHTML=()=>'' // No sandbox pre-election by-elections in a local run.
-function finalRecord({result,side,leader,member}){
+function finalRecord({seed,result,side,leader,member}){
  const {rows,tally,votes,tpp,local}=result
  const seats=new Map(rows.map(row=>[row.name,row]))
  const likely=D.seats.map(s=>GI(seats.get(s.n)?.winner))
@@ -26,12 +26,12 @@ function finalRecord({result,side,leader,member}){
   r.won.forEach((v,g)=>tot[g]+=v)
   return {...r,trace}
  })
- // engine.js considers majority governments first, then confidence and supply.
- const outcome=formation(likeCount)
- const gov={la:0,ca:0,lg:0,co:0,[outcome]:1}
- window.APP={govOv:outcome==="pending"?null:outcome.startsWith("l")?0:1}
+ const plan=formation(rows,tpp,seed)
+ const gov={la:0,ca:0,lg:0,co:0}
+ gov[plan.g?(plan.minority?'co':'ca'):(plan.minority?'lg':'la')]=1
+ window.APP={govOv:plan.g}
  const dist=likeCount.map(med=>({med,p95:med}))
- R={likely,likeCount,dist,primary,tpp,senState:[],senCentral:{tot,st},gov,outcome}
+ R={likely,likeCount,dist,primary,tpp,senState:[],senCentral:{tot,st},gov,plan}
 }
 // A replay of the same seed may produce a different House. Identify the count
 // as well as the campaign, and never inject stored markup into the document.
@@ -57,12 +57,13 @@ function futureArticle(info,history,pending){
  const {state,save}=history
  state.inputs=info
  if(pending){
-  future.textContent=R.outcome==='pending'?'Government formation remained unresolved. The incumbent government continued in a caretaker capacity.':'The incoming prime minister had yet to be confirmed.'
+  future.textContent='The incoming prime minister had yet to be confirmed.'
   save()
   return
  }
  function show(){
   future.innerHTML=window.pmListHTML({...info,_reroll:state.selected})
+  future.querySelector('.pmacts')?.append(restore)
   restore.hidden=!state.selected
   save()
  }
@@ -89,19 +90,43 @@ window.readElection=(election,version)=>{
  info.lost=[...new Set([...info.lost,...defeated])].filter(n=>n&&n!=='—'&&!retained.has(n))
  const senator=info.chamber==='sen'&&SENBY[info.name]
  const lostSenate=senator&&!senFate(senator).cont&&!senFate(senator).hold
- const pending=lostSenate||R.outcome==='pending'||!info.name||info.chamber==='none'||info.lost.includes(info.name)
+ const plan=R.plan
+ const partners=plan.partners.map(x=>({g:GI(x.code),n:x.seats.length}))
+ info.pt=partners.length?{g:partners.length===1?partners[0].g:4,n:plan.total-R.likeCount[plan.g],co:false,partners}:null
+ let pending=lostSenate||!info.name||info.chamber==='none'||info.lost.includes(info.name)
+ const originalLeader=info.name
+ const after=document.querySelector('.wpmr p')
+ if(pending&&plan.minority){
+  const next=successor(info)
+  if(next){
+   const [name,,seat,st]=next
+   Object.assign(info,{name,seat,st,chamber:'mp',real:true,nat:false})
+   if(info.dep===name)info.dep=''
+   if(plan.g===1)info.libLeader=name
+   after.innerHTML=wl(name)+'<br>'+wl(plan.g?'Liberal–National Coalition':'Labor')
+   pending=false
+  }
+ }
+ if(plan.minority&&!pending){
+  after.querySelector('.pmp')?.remove()
+  const note=document.createElement('span')
+  note.className='pmp'
+  note.textContent=' (minority government)'
+  after.append(note)
+ }
  if(pending){
   document.querySelector('.wpmr p').textContent='Pending'
   document.querySelector('#ministers + small + p').hidden=true
  }
  document.querySelector('.pollink')?.closest('tr')?.remove()
  const previous=prevTcp({n:election.result.local.name})?.map(({ab,pct})=>({code:TCP_COA.includes(ab)?'COA':ab==='GVIC'?'GRN':ab,pct}))
- const paragraphs=report(election,{outcome:R.outcome,counts:R.likeCount,last:DATA.last,previous,tpp25:TPP25,labor:S.ldr.Labor,coalition:S.ldr.Coalition,pm:pending?'':info.name})
+ const paragraphs=report(election,{plan,replaced:originalLeader!==info.name?originalLeader:null,counts:R.likeCount,last:DATA.last,previous,tpp25:TPP25,labor:S.ldr.Labor,coalition:S.ldr.Coalition,pm:pending?'':info.name})
  const story=document.getElementById('story')
  paragraphs.forEach((text,i)=>{
-  if(i===3){
+  if(i===3||i===paragraphs.length-3){
    const title=document.createElement('h2')
-   title.id='notable';title.textContent='Notable results';story.append(title)
+   const notable=i===paragraphs.length-3
+   title.id=notable?'notable':'formation';title.textContent=notable?'Notable results':'Formation of government';story.append(title)
   }
   const p=document.createElement('p')
   if(i===0){
@@ -111,8 +136,14 @@ window.readElection=(election,version)=>{
   }else p.textContent=text
   story.append(p)
  })
+ new ResizeObserver(([entry])=>{
+  story.style.setProperty('--story-height',Math.ceil(entry.contentRect.height)+'px')
+ }).observe(story)
  document.querySelectorAll('[data-jump]').forEach(link=>link.onclick=()=>{
   const target=document.getElementById(link.dataset.jump)
+  // A sticky section's visual position may be far below its natural
+  // position when jumping back from the list.
+  if(story.contains(target))document.querySelector('.electionColumns').scrollIntoView()
   target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView()
  })
  futureArticle(info,history,pending)
