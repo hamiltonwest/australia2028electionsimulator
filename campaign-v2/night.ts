@@ -1,7 +1,7 @@
 // Election night (beta): booth-by-booth count, campaign rating and achievements.
 // The seat total is the real count. Booth figures are spread around it from area
 // standing, a seat-wide lean and seeded noise, then pinned so they add back to the total.
-import {places} from './places.ts'
+import {seatFile} from './seatFiles.ts'
 import {areaOf} from './areas.ts'
 
 export type BoothKind='booth'|'centre'|'postal'
@@ -21,7 +21,7 @@ function areaFor(seat:string,booth:string){
 
 /** Every polling place in the seat, in the order they report, with Labor's two-party share in each. */
 export function nightBooths(seat:string,seed:number,share:number,standing:readonly number[]=[]):Booth[]{
- const p=places[seat]
+ const p=seatFile(seat)?.places
  const r=rng(seed^hash(seat))
  if(!p)return [{name:'Ordinary Votes',kind:'booth',w:1,v:share},{name:'Postal Votes',kind:'postal',w:.15,v:share}]
  const pts=[...p.booths.map(b=>[b[1],b[2]]),...p.centres.map(c=>[c[1],c[2]])]
@@ -66,19 +66,11 @@ export function callAt(t:readonly Tick[]){
  return last
 }
 
-// Par is an average campaign (the adaptive policy); the spread covers every policy that campaigns. 60 seeds each, balance-openings.csv.
-type Bands=Record<string,Record<string,[par:number,mean:number,sd:number]>>
-const BANDS:Bands={
- Dickson:{blues:[46.0,45.2,3.2],recovers:[47.5,46.8,3.0],rebirth:[45.2,44.4,3.5]},
- Corio:{blues:[52.9,52.1,3.0],recovers:[57.7,56.4,2.8],rebirth:[52.4,51.5,2.9]},
- Rankin:{blues:[54.9,54.3,2.5],recovers:[60.4,59.4,3.1],rebirth:[57.2,56.2,3.5]},
- Grayndler:{blues:[63.4,63.1,1.4],recovers:[66.4,66.1,1.3],rebirth:[63.6,63.3,1.4]},
- Sydney:{blues:[64.5,64.2,1.3],recovers:[67.7,67.4,1.2],rebirth:[63.7,63.4,1.4]}
-}
+// Par is an average campaign (the adaptive policy); the spread covers every policy that campaigns. It is in the seat's file.
 const erf=(x:number)=>{const t=1/(1+.3275911*Math.abs(x)),y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x<0?-y:y}
 export type Rating={grade:'S'|'A'|'B'|'C'|'D'|'F',stars:number,title:string,par:number,diff:number,better:number,bins:{at:number,h:number}[],you:number,spread:[number,number]}
 export function rating(seat:string,share:number,won:boolean,scenario='blues'):Rating{
- const [par,mean,sd]=BANDS[seat]?.[scenario]??BANDS[seat]?.blues??[52,51,4],diff=share-par
+ const [par,mean,sd]=seatFile(seat)?.par?.[scenario]??seatFile(seat)?.par?.blues??[52,51,4],diff=share-par
  const steps:[number,Rating['grade'],string][]=[[4,'S','Landmark Campaign'],[1.5,'A','Strong Campaign'],[-1,'B','Solid Campaign'],[-3,'C','Below Par'],[-5,'D','Tough Night'],[-99,'F','Campaign to Forget']]
  const [,grade,title]=steps.find(s=>diff>=s[0])!
  const better=Math.round(50*(1+erf((share-mean)/sd/Math.SQRT2)))

@@ -6,7 +6,7 @@ import {createRequire} from 'node:module'
 import {areaOf} from './areas.ts'
 globalThis.location={search:'?effects=1'}
 const {byCrowd,pollStops,fade,voteScale,voteDay}=await import('./voting.ts')
-const {localSites,places,spotsOf}=await import('./places.ts')
+const {localSites,spotsOf}=await import('./places.ts'),{places}=await import('./allSeats.mjs')
 const {begin,play,commit,reply,assess,organiserSites}=await import('./cardRun.ts')
 const {atRival,combinations,combo,deal,holdBlock,printed,spareStop}=await import('./hand.ts')
 const {briefing}=await import('./trail.ts')
@@ -39,7 +39,7 @@ test('places are real, inside their seat, and never repeat',()=>{
   for(const [n] of p.centres)assert([...real].some(r=>r.startsWith(n.replace(/ Pre-Poll$/,''))&&r.endsWith('PPVC')),n)
   const all=Object.values(p).flat().map(x=>x[0])
   assert.equal(new Set(all).size,all.length);assert.equal(spotsOf(seat).size,all.length)
-  assert(p.centres.length>=3&&p.booths.length>=20&&p.places.length>=20)
+  assert(p.centres.length>=3&&p.booths.length>=15&&p.places.length>=15,seat)
   assert(!all.some(n=>/Brisbane City|Lord Howe/.test(n)))
  }
 })
@@ -57,12 +57,13 @@ test('shared centres are the ones at least 500 of the seat’s voters used, and 
  for(let s=0;s<3000;s++){const n=byCrowd(s,'x',sites.centres,sites.votes)[0];first[n]=(first[n]??0)+1}
  assert(first['Strathpine Pre-Poll']>2.5*first['Brisbane Central Pre-Poll']&&first['Brisbane Central Pre-Poll']>100,JSON.stringify(first))
 })
+const {homes}=await import('./progress.ts'),seatList=Object.keys(homes)
 test('1,000 campaigns keep to the calendar through redraws, pins and borrowed organisers',()=>{
  const seen={contest:0,carriedPoll:0,organised:0,slots:[0,0,0]}
  for(let seed=0;seed<1000;seed++){
-  const seat=Object.keys(places)[seed%5],sites=localSites(seat),where=p=>new Set(places[seat][p].map(x=>x[0]))
+  const seat=seatList[seed%seatList.length],sites=localSites(seat),where=p=>new Set(places[seat][p].map(x=>x[0]))
   const ordinary=where('places'),centres=where('centres'),booths=where('booths')
-  let save={...begin(seed,'anthony_albanese',{Dickson:'ali_france',Grayndler:'anthony_albanese',Rankin:'jim_chalmers',Sydney:'tanya_plibersek',Corio:'richard_marles'}[seat]),experiment:true},state=play(save,sites),asked
+  let save={...begin(seed,'anthony_albanese',homes[seat]),experiment:true},state=play(save,sites),asked
   for(let i=0;i<21;i++){
    if((seed+i)%5===0&&state.pp.balance>=20){save={...save,redraw:true};state=play(save,sites)}
    const [stops]=state.current,polls=stops.filter(c=>c.poll),target=briefing(state.g).target

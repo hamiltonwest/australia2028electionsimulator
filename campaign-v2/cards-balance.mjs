@@ -1,3 +1,4 @@
+import './allSeats.mjs'
 import {house} from './house.ts'
 import {nationalTrail} from './national.ts'
 import {createRequire} from 'node:module'

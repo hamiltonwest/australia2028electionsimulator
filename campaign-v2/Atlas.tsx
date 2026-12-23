@@ -13,14 +13,14 @@ import {actSpot,fitText,stateSettings,stateTally} from './states'
 import offices from './offices.json'
 import {mapStage} from './mapReady'
 import {glide,stopGlide,type Glide} from './glide'
-import {ArtLayer,SeatLayer,Touch,cities,flat,loadArt,type Art,type Lines} from './mapArt'
+import {ArtLayer,SeatLayer,Touch,cities,flat,loadArt,loadEdges,outsideOf,type Art,type Lines} from './mapArt'
 
 type Row={name:string,state:string,winner:string}
 const partyRoom=(r:Row)=>seatParty(r.winner,r,seats)
 /** Softer tints keep black labels, pins and boundaries readable on the beta desk. */
 const soft=(r:Row)=>softTint(partyRoom(r))
 const national=L.latLngBounds([[-44,112],[-10,154]])
-type Props={open?:boolean,onStop?:(j:number)=>void,smooth?:boolean,picked?:string,spread?:string,sites?:string[],origin?:string,selected?:string,prior?:House,targeting?:boolean,projection?:House,final?:boolean,stops?:string[],spots?:ReadonlyMap<string,[number,number]>,rival?:number,voting?:readonly string[],shared?:(name:string)=>string|undefined,seat:string,choose:(seat:string)=>void,focus:number,booth:number,onPin:(i:number)=>void,zones?:{name:string,near:boolean,size:string,label:[number,number],shape:[number,number][][],standing?:number}[],bus?:{from?:string,next?:string,turn:number}}
+type Props={open?:boolean,onStop?:(j:number)=>void,smooth?:boolean,picked?:string,spread?:string,sites?:string[],origin?:string,selected?:string,prior?:House,targeting?:boolean,projection?:House,final?:boolean,stops?:string[],spots?:ReadonlyMap<string,[number,number]>,rival?:number,voting?:readonly string[],shared?:(name:string)=>string|undefined,seat:string,choose:(seat:string)=>void,focus:number,booth:number,onPin:(i:number)=>void,zones?:{name:string,near:boolean,size:string,label:[number,number],shape:[number,number][][],edge?:[number,number][][],standing?:number}[],bus?:{from?:string,next?:string,turn:number}}
 // Leaflet drops any camera move asked for during a zoom. Finish the running zoom first so the latest request wins.
 const settleZoom=(m:L.Map)=>{
  const inner=m as unknown as {_animatingZoom?:boolean,_onZoomTransitionEnd?:()=>void}
@@ -79,10 +79,17 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
  const gap=()=>innerWidth>980?{left:150,right:150,y:26}:{left:40,right:92,y:22}
  // Western Australia fills a phone before it reaches zoom 5. Opening a state shows its seats whatever its size.
  const into=useRef<number>(undefined)
+ // A seat the size of the Northern Territory fills the map before zoom 5 too, so its own view decides where the country view starts.
+ const seatZoom=()=>{
+  if(!smooth||targeting||!spots?.size||!map.current)return 99
+  const c=cover(),g=gap()
+  return map.current.getBoundsZoom(L.latLngBounds([...spots.values()]),false,L.point(g.left+g.right,c.top+c.bottom+2*g.y))
+ }
+ const brink=useRef(5)
  const wide=()=>{
   const z=map.current?.getZoom()??0
   if(into.current!==undefined&&z<into.current-.2)into.current=undefined
-  return z<5&&into.current===undefined
+  return z<brink.current&&into.current===undefined
  }
  const zoomState=(state:string)=>{
   const m=map.current,inside=(projection?.rows??[]).flatMap(r=>r.state===state?areas.current.get(r.name)??[]:[])
@@ -172,8 +179,11 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
   })
   observer.observe(el.current!)
   const controller=new AbortController()
-  fetch('../campaign-geography/seats'+(trial?'-light':'')+'.geojson',{signal:controller.signal}).then(r=>r.json()).then(data=>{
+  // In a local campaign the seat and its neighbours swap their light outlines for exact ones wherever there are streets.
+  const near=smooth&&!targeting?loadEdges(seat).catch(()=>undefined):Promise.resolve(undefined)
+  Promise.all([fetch('../campaign-geography/seats'+(trial?'-light':'')+'.geojson',{signal:controller.signal}).then(r=>r.json()),near]).then(([data,edges])=>{
     if(controller.signal.aborted)return
+    if(edges)for(const f of data.features){const c=edges.seats[f.properties.name];if(c)f.geometry={type:'MultiPolygon',coordinates:c}}
     L.geoJSON(data,{...(smooth?{pane:'geography',renderer:backdrop,style:{className:'seatArea'}}:{}),onEachFeature(f,l){
       const name=f.properties.name
       const s=seats.find(s=>s.n===name)!
@@ -195,7 +205,7 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
      if(swift){
       // Seats and roads become one picture, painted in the background.
       const line=(l:[number,number][][])=>l.map(p=>flat(p.map(q=>L.latLng(q)))),list=[...areas.current]
-      const picture=land.current=new SeatLayer({seats:list.map(([,a])=>rings(a.getLatLngs()).map(flat)),lines:{roads:line(data.roads),highways:line(data.highways),borders:line(data.borders)}},L.latLngBounds(list.map(([,a])=>a.getBounds().getCenter())).extend([[-45,110],[-9,157]]))
+      const picture=land.current=new SeatLayer({seats:list.map(([,a])=>rings(a.getLatLngs()).map(flat)),lines:{roads:line(data.roads),highways:line(data.highways),borders:line(edges?outsideOf(data.borders,edges.bounds):data.borders)}},L.latLngBounds(list.map(([,a])=>a.getBounds().getCenter())).extend([[-45,110],[-9,157]]))
       const dress=()=>{waiting=0;let chosen=-1;const fills=list.map(([,a],i)=>{if((a.options.weight??0)>2)chosen=i;return a.options.fillColor!});picture.dress({fills,chosen})}
       let waiting=0
       picture.first=()=>mapStage('seats');dress();picture.addTo(m)
@@ -276,6 +286,7 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
    }
    const frame=(animate:boolean)=>{
     if(smooth&&el.current!.clientHeight<60)return
+    brink.current=Math.min(5,seatZoom()-.3)
     // Leaflet keeps its old size until told. An animated fit against that size lands in the wrong place.
     if(smooth&&m.getSize().y!==el.current!.clientHeight){m.invalidateSize({animate:false});animate=false}
     settleZoom(m)
@@ -328,8 +339,9 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
        .bindTooltip(name).on('click',()=>{pin.current(index);m.setView([lat,lon],Math.max(m.getZoom(),13));setPlace('2025 · '+name+' · '+votes.toLocaleString('en-AU')+' votes · '+(share/10).toFixed(1)+'% '+results(seat).f[0][1])}).addTo(layer)
    })
    function zoom(){
-    if(m.getZoom()>=8){layer.addTo(m);base.addTo(m)}else{layer.remove();base.remove()}
-    if(m.getZoom()>=5)markers.addTo(m);else markers.remove()
+    if(m.getZoom()>=8)layer.addTo(m);else layer.remove()
+    if(m.getZoom()>=Math.min(8,seatZoom()-.3))base.addTo(m);else base.remove()
+    if(m.getZoom()>=brink.current)markers.addTo(m);else markers.remove()
     setOverview(smooth?wide():m.getZoom()<5)
    }
    zoom();m.on('zoomend',zoom)
@@ -374,11 +386,15 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
   const names:[L.Marker,number][]=[]
   const near=()=>{
    const z=m.getZoom()
-   el.current?.toggleAttribute('data-small',z<(innerWidth<=980?8.2:8.9))
+   el.current?.toggleAttribute('data-small',z<Math.min(innerWidth<=980?8.2:8.9,seatZoom()-.4))
    for(const [mark,width] of names)mark.getElement()?.classList.toggle('tight',width*2**z<78)
   }
   for(const a of zones){
-   if(!detail)L.polygon(a.shape,{className:'areaEdge'+(a.near?' near':' far'),interactive:false,weight:2,color:'#1a1814',opacity:.5,dashArray:'2 6',lineCap:'round',fill:!a.near,fillColor:'#3a2a10',fillOpacity:.1}).addTo(group)
+   if(!detail){
+    const near=a.near?' near':' far'
+    if(!a.near)L.polygon(a.shape,{className:'areaEdge far',interactive:false,stroke:!a.edge,weight:2,color:'#1a1814',opacity:.5,dashArray:'2 6',lineCap:'round',fillColor:'#3a2a10',fillOpacity:.1}).addTo(group)
+    L.polyline(a.edge??(a.near?a.shape:[]),{className:'areaEdge'+near,interactive:false,weight:2,color:'#1a1814',opacity:.5,dashArray:'2 6',lineCap:'round',fill:false}).addTo(group)
+   }
    const tip=a.name+(a.standing?' · standing '+a.standing+' of 3':'')+(a.near?' · near your office':' · 1 stamina to reach')+(a.size==='large'?' · large, +3 reach':a.size==='small'?' · small, −2 reach':'')
    const lons=a.shape.flat().map(p=>p[1]),mark=L.marker(a.label,{keyboard:false,interactive:false,zIndexOffset:-300,title:tip,icon:L.divIcon({className:'areaName'+(a.near?'':' far'),iconSize:null as unknown as L.PointExpression,html:'<b>'+a.name+'</b>'+(a.near?'':'<small>+1 stamina</small>')+signRow(a.standing??0,signs.current.get(a.name)??a.standing??0)})}).addTo(group)
    names.push([mark,(Math.max(...lons)-Math.min(...lons))*256/360])
@@ -488,7 +504,7 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
   function layout(){
    taken=[]
    const view=m.getPixelBounds(),labels=pinNames()
-   const places=[...(sites??[]).map(n=>areas.current.get(n)?.getBounds().getCenter()),...(m.getZoom()>=5?stops??[]:[]).map(n=>{
+   const places=[...(sites??[]).map(n=>areas.current.get(n)?.getBounds().getCenter()),...(m.getZoom()>=brink.current?stops??[]:[]).map(n=>{
     const at=spot(n)
     return at?L.latLng(at):undefined})]
    const pins=places.flatMap(p=>p?[L.bounds(m.project(p).subtract([22,22]),m.project(p).add([22,22]))]:[])

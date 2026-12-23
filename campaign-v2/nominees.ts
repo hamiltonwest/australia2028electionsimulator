@@ -2,9 +2,14 @@ import {adaptedTraits,style} from './vault.ts'
 import {leaders} from './calendar.ts'
 import {atRival,isForum,type Pick3} from './hand.ts'
 
+// Members who are not in the card collection. Everyone else brings their card's name and number.
+const member=(name:string,file:string)=>({name,party:'ALP',grade:'N' as const,number:0,total:0,
+ art:{src:'assets/img/members/'+file+'.jpg',pos:'50% 15%',credit:'Parliamentary portrait from the simulator member directory.'}})
 export const nominees={
  ali_france:{name:'Ali France',party:'ALP',grade:'N',number:0,total:0,
   art:{src:'assets/img/members/ali-france.jpg',pos:'50% 15%',credit:'Parliamentary portrait from the simulator member directory.'}},
+ dan_repacholi:member('Dan Repacholi','dan-repacholi'),lisa_chesters:member('Lisa Chesters','lisa-chesters'),
+ marion_scrymgour:member('Marion Scrymgour','marion-scrymgour'),rebecca_white:member('Rebecca White','rebecca-white'),
  ...leaders
 }
 export type Nominee=keyof typeof nominees
@@ -18,12 +23,39 @@ export const localTraits={
  anthony_albanese:['Local Organiser','Local diary cards gain 1 reach.','Repetition Fatigue','Repeating a diary card costs 6 reach.'],
  jim_chalmers:['Policy Briefing','Media diary cards gain 4 reach.','Small Crowds','Local diary cards lose 2 reach.'],
  richard_marles:['Defence Minister','Visit your rival’s stop to gain 5 reach.','Media Scrutiny','Media diary cards lose 3 reach.'],
- tanya_plibersek:['Neighbourhood Network','Local crews gain 2 reach.','Press Pressure','Media crews lose 3 reach.']
+ tanya_plibersek:['Neighbourhood Network','Local crews gain 2 reach.','Press Pressure','Media crews lose 3 reach.'],
+ // Wave 1. Each strength comes from the member's role or record.
+ chris_bowen:['Energy Minister','Media Diary cards with a Media Crew card gain 5 reach.','Power Bill Backlash','Local crews lose 2 reach.'],
+ mark_butler:['Medicare Messenger','Forums and listening sessions gain 6 reach.','Cabinet Workload','Local crews lose 1 reach.'],
+ clare_oneil:['Housing Minister','Media Diary cards with a Local Crew card gain 5 reach.','Rent Pressure','Forums and listening sessions lose 3 reach.'],
+ anika_wells:['Sports Minister','Local Diary cards with a Media Crew card gain 5 reach.','Press Pressure','Media Diary cards lose 2 reach.'],
+ madeleine_king:['Resources Minister','Stops in large areas gain 3 reach.','Distant Press','Media Diary cards lose 2 reach.'],
+ andrew_leigh:['Fresh Ideas','A Diary card you did not play yesterday gains 2 reach.','Long Answers','Media crews lose 4 reach.'],
+ dan_repacholi:['Coalfields Local','Local Diary cards gain 3 reach.','Straight Talker','Media Diary checks lose 10 percentage points.'],
+ lisa_chesters:['Union Organiser','Local crews gain 3 reach.','Backbench Voice','Media Diary cards lose 3 reach.'],
+ marion_scrymgour:['Remote Communities Envoy','Stops that cost travel gain 5 reach.','Distant Press','Media crews lose 2 reach.'],
+ rebecca_white:['Known Statewide','Stops in small areas gain 5 reach.','State Record','Media Diary cards lose 2 reach.']
 } satisfies Record<Nominee,string[]>
 
-export function localEffect(id:Nominee|undefined,[v,d,c]:Pick3,repeat:boolean,lowSupport=false){
+/** What the Wave 1 members add to a plan: [reach, odds]. `area` is where the stop is, when the seat has areas. */
+type Stop={size:'large'|'medium'|'small',near:boolean}
+const traitRules:Partial<Record<Nominee,(p:Pick3,repeat:boolean,area?:Stop)=>[reach:number,odds?:number]>>={
+ chris_bowen:([,d,c])=>[(d.tag==='media'&&c.tag==='media'?5:0)-(c.tag==='local'?2:0)],
+ mark_butler:([,d,c])=>[(isForum(d)?6:0)-(c.tag==='local'?1:0)],
+ clare_oneil:([,d,c])=>[(d.tag==='media'&&c.tag==='local'?5:0)-(isForum(d)?3:0)],
+ anika_wells:([,d,c])=>[(d.tag==='local'&&c.tag==='media'?5:0)-(d.tag==='media'?2:0)],
+ madeleine_king:([,d],_,area)=>[(area?.size==='large'?3:0)-(d.tag==='media'?2:0)],
+ andrew_leigh:([,d,c],repeat)=>[(!repeat&&d.tag!=='rest'?2:0)-(c.tag==='media'?4:0)],
+ dan_repacholi:([,d])=>[d.tag==='local'?3:0,d.tag==='media'?-10:0],
+ lisa_chesters:([,d,c])=>[(c.tag==='local'?3:0)-(d.tag==='media'?3:0)],
+ marion_scrymgour:([,,c],_,area)=>[(area&&!area.near?5:0)-(c.tag==='media'?2:0)],
+ rebecca_white:([,d],_,area)=>[(area?.size==='small'?5:0)-(d.tag==='media'?2:0)]
+}
+export function localEffect(id:Nominee|undefined,[v,d,c]:Pick3,repeat:boolean,lowSupport=false,area?:Stop){
  let reach=0,odds=0
- if(id==='ali_france'||style(id)==='forum'){
+ const rule=id&&traitRules[id]
+ if(rule)[reach,odds=0]=rule([v,d,c],repeat,area)
+ else if(id==='ali_france'||style(id)==='forum'){
   if(isForum(d))reach=5
   if(d.tag==='media')odds=id==='ali_france'&&lowSupport?-5:-10
  }else if(id==='anthony_albanese'){

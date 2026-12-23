@@ -100,6 +100,20 @@ export function house(data:Prepared,count:Counter,home:string,localPoints:number
  return {rows,local,tally,names,votes,tpp,majority,government}
 }
 export type House=ReturnType<typeof house>
+type Final={winner:string,runner:string,margin:number,primary:Record<string,number>}
+export const inFinal=(l:Final)=>l.winner==='ALP'||l.runner==='ALP'
+/** Labor's share after preferences. When Labor misses the final two, its first preferences against the winner's stand in, always short of 45. */
+export const laborShare=(l:Final)=>{
+ if(inFinal(l))return l.winner==='ALP'?50+l.margin:50-l.margin
+ const a=l.primary.ALP??0
+ return Math.min(45,100*a/(a+(l.primary[l.winner]??0)||1))
+}
+/** Labor's share for each local primary point. It must rise all the way, even where Labor falls out of the final two, or a point lost could read as a point won. */
+export const shareTable=(list:readonly Final[])=>{
+ const t=list.map(laborShare)
+ for(let k=t.length-2;k>=0;k--)if(!inFinal(list[k]))t[k]=Math.min(t[k],t[k+1]-.4)
+ return t
+}
 
 export const scenarios={
  tight:{title:'On a knife edge',shift:0},

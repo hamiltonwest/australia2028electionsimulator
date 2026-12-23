@@ -1,3 +1,4 @@
+import './allSeats.mjs'
 // The beta campaign lasts 21 days. The standard length is covered by every other test file.
 import test from 'node:test'
 import assert from 'node:assert/strict'

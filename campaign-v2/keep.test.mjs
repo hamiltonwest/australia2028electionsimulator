@@ -1,3 +1,4 @@
+import './allSeats.mjs'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {atRival,checkKeeps,combo,combinations,cost,deal,holdBlock,isForum} from './hand.ts'

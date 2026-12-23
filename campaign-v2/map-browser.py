@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from betastart import start_local,start_national
 url='http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1'
-people={'Dickson':'ali_france','Grayndler':'anthony_albanese','Rankin':'jim_chalmers','Sydney':'tanya_plibersek','Corio':'richard_marles'}
+people={'Dickson':'ali_france','Grayndler':'anthony_albanese','Rankin':'jim_chalmers','Sydney':'tanya_plibersek','Corio':'richard_marles','Hotham':'clare_oneil','Lyons':'rebecca_white'}
 ink="()=>{const c=document.querySelector('.mapArt');if(!c||!c.width)return 0;const w=Math.min(1200,c.offsetWidth),h=Math.min(900,c.offsetHeight),t=document.createElement('canvas');t.width=w;t.height=h;const x=t.getContext('2d');x.drawImage(c,0,0);const d=x.getImageData(0,0,w,h).data,s=new Set();for(let i=0;i<d.length;i+=4*97)s.add((d[i]>>4)+','+(d[i+1]>>4)+','+(d[i+2]>>4));return s.size}"
 with sync_playwright() as w:
  b=w.webkit.launch() if '--webkit' in sys.argv else w.chromium.launch(executable_path='/usr/bin/chromium' if os.path.exists('/usr/bin/chromium') else None,args=['--no-sandbox'])

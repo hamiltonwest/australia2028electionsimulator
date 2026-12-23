@@ -6,11 +6,21 @@ import type {Land,SeatShot} from './seatPaint'
 // The illustrated map of a local seat, drawn like a printed campaign map. map-tools/local.py prepares the files.
 // One picture a little larger than the window is repainted after each move, on a background thread (artStudio.ts).
 // Until it arrives the last picture keeps moving and scaling with the map, so the page never waits.
-export type Art={seat:string,w:number,h:number,bounds:[[number,number],[number,number]],coverage?:L.LatLngBoundsLiteral,chunks?:Partial<Record<Layers,number[][]>>,region?:{bounds:L.LatLngBoundsLiteral,paths:Partial<Record<Layers,string>>},office:[string,number,number],places:[name:string,lat:number,lon:number,rank:number,inside:0|1][],paths:Record<Layers,string>}
+export type Art={seat:string,w:number,h:number,cuts?:number[][],bounds:[[number,number],[number,number]],coverage?:L.LatLngBoundsLiteral,chunks?:Partial<Record<Layers,number[][]>>,region?:{bounds:L.LatLngBoundsLiteral,paths:Partial<Record<Layers,string>>},office:[string,number,number],places:[name:string,lat:number,lon:number,rank:number,inside:0|1][],paths:Record<Layers,string>}
+type Box=[[number,number],[number,number]]
+/** Exact borders for a seat and its neighbours inside its street map, so the party colours meet the streets on one line. */
+export const loadEdges=(seat:string)=>fetch('../campaign-geography/edges/'+encodeURIComponent(seat)+'.json?v=1').then(r=>{if(!r.ok)throw Error('No edges');return r.json() as Promise<{bounds:Box,seats:Record<string,number[][][][]>}>})
+/** The parts of [lat,lon] lines outside a box. The light state borders stop where the exact seat borders take over. */
+export const outsideOf=(lines:[number,number][][],[[s,w],[n,e]]:Box)=>lines.flatMap(l=>{
+ const out:[number,number][][]=[];let run:[number,number][]=[]
+ for(const p of l){if(p[0]>s&&p[0]<n&&p[1]>w&&p[1]<e){if(run.length>1)out.push(run);run=[]}else run.push(p)}
+ if(run.length>1)out.push(run)
+ return out
+})
 const loaded=new Map<string,Promise<Art>>()
 export function loadArt(seat:string){
  if(!loaded.has(seat)){
-  const job=fetch('../campaign-geography/local/'+seat+'.json?v=indexed1').then(r=>{if(!r.ok)throw Error('No map');return r.json() as Promise<Art>})
+  const job=fetch('../campaign-geography/local/'+seat+'.json?v=4').then(r=>{if(!r.ok)throw Error('No map');return r.json() as Promise<Art>})
   job.catch(()=>loaded.delete(seat))
   loaded.set(seat,job)
  }
@@ -151,7 +161,7 @@ export class ArtLayer extends Picture{
  private told=-1
  constructor(private art:Art,private shown:(on:boolean)=>void){
   super('mapArt','art','350')
-  this.studio=new Studio({shapes:{size:[art.w,art.h],paths:art.paths,chunks:art.chunks,region:art.region?.paths}})
+  this.studio=new Studio({shapes:{size:[art.w,art.h],cuts:art.cuts,paths:art.paths,chunks:art.chunks,region:art.region?.paths}})
   this.spare=this.studio
  }
  private get coverage(){const {art}=this;return L.latLngBounds(art.region?.bounds??art.coverage??art.bounds)}

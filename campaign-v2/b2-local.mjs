@@ -1,3 +1,4 @@
+import './allSeats.mjs'
 // B2 local check: the 21-day beta in all five seats, with the home member and Anthony Albanese.
 // Policies: none (nobody campaigns, the control), random, adaptive (B1/C2b script) and spender (adaptive plus the best-paying decision).
 // Usage: node --experimental-strip-types b2-local.mjs <seeds> [out.csv]
@@ -5,7 +6,7 @@ globalThis.location={search:'?effects=1'}
 const {openSync,writeSync,closeSync}=await import('node:fs')
 const {execFileSync}=await import('node:child_process')
 const {createRequire}=await import('node:module')
-const {house,scenarios:every}=await import('./house.ts')
+const {house,laborShare,shareTable,scenarios:every}=await import('./house.ts')
 // SCENARIOS=blues,recovers limits the run. The beta's three are the default.
 const scenarios=Object.fromEntries((process.env.SCENARIOS??'blues,recovers,rebirth').split(',').map(k=>[k,every[k]])),main=Object.keys(scenarios)[0]
 const {nationalTrail}=await import('./national.ts')
@@ -28,9 +29,9 @@ const data=engine.prepare(window.SIM.DATA)
 const seeds=Number(process.argv[2]||100)
 // STAKES=1 plays with the B2 draft 4 stakes, which depend on the scenario.
 const stakes=process.env.STAKES==='1'
-const alp=l=>l.winner==='ALP'?50+l.margin:50-l.margin
+const alp=laborShare
 const defaults=engine.htvDefault(data)
-const table=(seat,sw,scenario,cards)=>{const lo=-30,shares=Array.from({length:61},(_,i)=>alp(house(data,engine.count,seat,lo+i,sw,scenario,cards).local));return {c:shares[-lo],lo,shares}}
+const table=(seat,sw,scenario,cards)=>{const lo=-30,shares=shareTable(Array.from({length:61},(_,i)=>house(data,engine.count,seat,lo+i,sw,scenario,cards).local));return {c:shares[-lo],lo,shares}}
 // The seat's share table, what one step with each voter group is worth (H2), and the swing, as the table computes them.
 const leanOf=(seat,seed,scenario)=>{const sw=nationalTrail(seed,DAYS,data,engine.count,scenario).swing,t=table(seat,sw,scenario),s=data.seats.find(x=>x.n===seat)
  const worth=groups.map(x=>{const st=stepOf(x,s.fz,window.SIM.DATA.dfac);return Math.round((alp(house(data,engine.count,seat,0,sw,scenario,leanCards(st.lean,defaults),st.mix).local)-t.c)*100)/100})
@@ -119,7 +120,7 @@ for(const seat of seats)for(const policy of ['none','random','adaptive','spender
   row.pp[0]+=r.earned;row.pp[1]+=r.spent;row.pp[2]+=r.left
   for(const [k,v] of Object.entries(r.taken))row.taken[k]=(row.taken[k]??0)+v
   const shares=Object.keys(scenarios).map(s=>{
-   const l=share(seat,seed,per?per[s].shift:r.shift,s,per?per[s].cards:undefined),alp=l.winner==='ALP'?50+l.margin:50-l.margin
+   const l=share(seat,seed,per?per[s].shift:r.shift,s,per?per[s].cards:undefined),alp=laborShare(l)
    row.share[s]+=alp;row.wins[s]+=Number(l.winner==='ALP')
    ;[1,3,5].forEach((m,k)=>row.within[s][k]+=Number(Math.abs(alp-50)<=m))
    return alp.toFixed(3)+','+(l.primary.ALP??0).toFixed(3)

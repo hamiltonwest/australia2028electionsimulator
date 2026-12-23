@@ -368,3 +368,22 @@ What changed in `stakes.ts` and `house.ts`:
 - A safe lead slips toward 70% of its opening margin, up from 35%.
 
 Safe seats are now about beating par rather than surviving. National campaigns have not been rebalanced for these openings. The Coalition starts 27 seats short under Mid-Term Blues.
+
+## Wave 1 seats (23 December 2026)
+
+60 campaigns each. “No campaign” is where the polls leave the seat. Wins are average play, then play with decisions.
+
+| Seat | Blues: no campaign → par, wins | Recovers | Rebirth |
+| --- | --- | --- | --- |
+| Lilley | 55.3 → 54, 98 / 100% | 59.5 → 57.3, 100 / 100% | 54.3 → 53.2, 93 / 100% |
+| McMahon | 52.9 → 52.8, 90 / 100% | 58.3 → 57.9, 100 / 100% | 50.9 → 50.4, 57 / 70% |
+| Hunter | 45.3 → 46.3, 20 / 32% | 51.1 → 51.4, 58 / 75% | 47.1 → 47.7, 33 / 42% |
+| Hotham | 56.7 → 55.5, 100 / 100% | 61.1 → 59, 100 / 100% | 55.8 → 54.7, 100 / 100% |
+| Bendigo | 45.5 → 45.5, 8 / 10% | 49.0 → 48.8, 37 / 52% | 44.2 → 44.6, 8 / 7% |
+| Hindmarsh | 61.9 → 61.7, 100 / 100% | 62.9 → 60.5, 100 / 100% | 57.9 → 56.3, 100 / 100% |
+| Brand | 55.6 → 54.7, 92 / 100% | 60.9 → 59.1, 100 / 100% | 56.7 → 54.8, 97 / 100% |
+| Lyons | 51.5 → 51, 60 / 77% | 56.6 → 55.4, 100 / 100% | 53.0 → 53, 80 / 93% |
+| Fenner | 63.2 → 60.6, 100 / 100% | 66.9 → 63.6, 100 / 100% | 61.9 → 59.4, 100 / 100% |
+| Lingiari | 51.1 → 52.2, 85 / 85% | 54.6 → 53.4, 98 / 97% | 49.5 → 49.3, 38 / 67% |
+
+The order follows real margins: Bendigo and Hunter are the hardest, Lyons, McMahon and Lingiari can go either way when the polls are poor, and Fenner, Hindmarsh and Hotham stay safe. As in the first five, a safe seat drifts down a little during a campaign.

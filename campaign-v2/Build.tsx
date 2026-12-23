@@ -14,6 +14,7 @@ import {Portrait,slot} from './Leaders'
 import {roles} from './leadership'
 import {type Party} from './federalAI'
 import {areasOf} from './areas'
+import {loadSeat} from './seatFiles'
 import {DAYS,runLength} from './days'
 import {animationPace} from './motion'
 import {trialPrefix} from './beta'
@@ -187,7 +188,7 @@ function Cork({name,seat,party,photo,fallback}:{name:string,seat:string,party:st
 // ——— The seat's areas, with the electorate office ———
 function AreaMap({seat}:{seat:string}){
  const data=areasOf(seat),o=office(seat)
- if(!data)return <div className="bd-areas none"><span>Areas arrive with this seat’s map</span></div>
+ if(!data)return <div className="bd-areas none"><span>Loading areas…</span></div>
  // Keep Sydney's distant islands out of the mainland thumbnail.
  const rings=(a:typeof data.areas[number])=>a.shape.filter(r=>seat!=='Sydney'||r[0][1]<152)
  const pts=data.areas.flatMap(a=>rings(a).flat())
@@ -320,6 +321,9 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
  const other=local1.winner===mine?local1.runner:local1.winner
  const tone=(code:string)=>code==='ALP'?'#c94a46':code==='COA'?'#5f7fae':code==='GRN'?'#3f9a5e':code==='ON'?'#e07b3a':'#8f9599'
  const rival=forecast.names[other]??other
+ // The seat's own file arrives when the seat is chosen.
+ const [,arrived]=useState(''),[trouble,setTrouble]=useState('')
+ useEffect(()=>{setTrouble('');if(ready)loadSeat(seat).then(()=>arrived(seat)).catch(()=>{})},[seat,ready])
  const area=areasOf(seat)
  const o=office(seat)
  const shown=rows.filter(r=>filters[filter](r)&&(!query||(r.name+' '+r.member+' '+r.state+' '+partyName[r.party]).toLowerCase().includes(query.toLowerCase())))
@@ -355,12 +359,15 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
  const saveLabel=mode==='national'?status(trialPrefix+'campaign_national_1_'+party+'_'+scenario):
   ready&&nominee?status(slot(leader,nominee,seat as SeatName,scenario)):'Not playable yet'
  const canStart=mode==='national'||(ready&&!!nominee)
- function start(){
-  if(!canStart)return
+ async function start(){
+  if(!canStart||leaving)return
+  setTrouble('')
+  if(mode==='local')try{await loadSeat(seat)}catch{setTrouble('Could not load '+seat+'. Check your connection and try again.');return}
   const pace=animationPace()
   leave(true)
   setTimeout(()=>mode==='national'?national(party,scenario):local({seat:seat as SeatName,nominee:nominee!,leader,scenario}),420*pace)
  }
+
  const lead=leaders[leader]
  const candService=nominee?(nominee===home?memberService[seat]:leaderService[nominee as Leader]??memberService[seat]):undefined
  const cand=nominee?nominees[nominee]:undefined
@@ -489,6 +496,7 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
     <p className="bd-label">Starting Conditions</p>
     <div className="bd-seg" role="radiogroup" aria-label="Starting Conditions">{betaScenarios.map(k=><button key={k} role="radio" aria-checked={scenario===k} onClick={()=>setScenario(k)}>{scenarios[k].title}</button>)}</div>
     <Mood scenario={scenario} tally={forecast.tally} total={forecast.rows.length}/>
+    {trouble&&<p className="bd-trouble" role="alert">{trouble}</p>}
     <button className="bd-start" disabled={!canStart} onClick={start}>{saveLabel}<span aria-hidden="true">→</span></button>
    </aside>
   </div>

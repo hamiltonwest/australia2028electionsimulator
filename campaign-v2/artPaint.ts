@@ -1,6 +1,6 @@
 // Paints a seat's illustrated streets. No Leaflet and no page in here, so it runs the same in a background worker or on the page.
 export type Layers='water'|'wood'|'grass'|'town'|'river'|'rail'|'minor'|'main'|'highway'|'border'|'seat'
-export type Shapes={size?:[number,number],paths:Record<Layers,string>,chunks?:Partial<Record<Layers,number[][]>>,region?:Partial<Record<Layers,string>>}
+export type Shapes={size?:[number,number],cuts?:number[][],paths:Record<Layers,string>,chunks?:Partial<Record<Layers,number[][]>>,region?:Partial<Record<Layers,string>>}
 /** One picture: its size, where the seat's own origin falls on it, the scale, and the street data's edges in seat units. */
 export type Shot={w:number,h:number,px:number,x:number,y:number,s:number,compact:boolean,detail:number,zoom:number,tint:string,inside:boolean,edge:[number,number,number,number],soft?:number}
 type Ctx=CanvasRenderingContext2D|OffscreenCanvasRenderingContext2D
@@ -36,6 +36,8 @@ export class Painter{
  constructor(private art:Shapes){for(const [k,d] of Object.entries(art.paths))this.paths[k]=new Path2D(d)
   const spans=art.chunks?.water
   if(art.size)this.frames.push([0,0,...art.size])
+  // A very large seat has street detail only around its towns, in blocks of their own.
+  if(art.cuts)this.frames.push(...art.cuts)
   if(spans?.length)this.frames.push(spans.reduce((a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])],[1e9,1e9,-1e9,-1e9]))
  }
  private pathsFor(q:Shot){

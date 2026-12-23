@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
 import L from 'leaflet'
 import {areasOf} from './areas'
+import {spotsOf} from './places'
 import './boundaries.css'
 
 type Layer='SAL'|'POA'
@@ -77,11 +78,11 @@ function Explorer({seat,close}:{seat:string,close:()=>void}){
  },[seat,layer])
  useEffect(()=>{
   if(!entries.length)return
-  const bounds=L.latLngBounds([])
+  const bounds=L.latLngBounds([]),stops=[...spotsOf(seat).values()],middle=stops.length?L.latLngBounds(stops).pad(.5):undefined
   for(const item of entries){
    const box=item.polygon.getBounds()
-   // Sydney also contains Lord Howe Island. Keep it selectable at its own scale.
-   if(chosen?item===chosen:seat!=='Sydney'||box.getWest()<152)bounds.extend(box)
+   // Sydney holds Lord Howe Island, Fenner Jervis Bay and Lingiari Christmas Island. Keep those selectable at their own scale.
+   if(chosen?item===chosen:middle?middle.intersects(box):seat!=='Sydney'||box.getWest()<152)bounds.extend(box)
   }
   chosen?.polygon.setStyle(highlight).bringToFront()
   map.current?.fitBounds(bounds,{padding:[18,18],animate:false,maxZoom:15})

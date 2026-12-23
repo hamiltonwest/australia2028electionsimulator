@@ -1,0 +1,43 @@
+// Every playable seat: files, stops, areas and candidate. check-seat.mjs runs the long version and sets par.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {structure} from './check-seat.mjs'
+import {files} from './allSeats.mjs'
+const {homes}=await import('./progress.ts'),{localTraits,localEffect}=await import('./nominees.ts')
+test('every playable seat has sound files, and par for the three beta scenarios',()=>{
+ assert.deepEqual(Object.keys(files).sort(),Object.keys(homes).sort())
+ for(const seat of Object.keys(homes)){
+  assert.deepEqual(structure(seat),[],seat)
+  for(const k of ['blues','recovers','rebirth'])assert(files[seat].par[k]?.length===3&&files[seat].par[k][2]>0,seat+' par '+k)
+ }
+})
+test('the seat check catches broken seats',()=>{
+ const broken=(change)=>{const f=structuredClone(files.Corio);change(f);return structure('Corio',f).join('; ')}
+ assert.match(broken(f=>f.places.places.push([...f.places.places[0]])),/same name twice/)
+ assert.match(broken(f=>{f.places.places[0][1]=-20}),/outside the seat/)
+ assert.match(broken(f=>{delete f.areas.of[f.places.booths[0][0]]}),/has no area/)
+ assert.match(broken(f=>f.areas.areas.forEach(a=>{a.near=true})),/no area costs travel/)
+ assert.match(broken(f=>{f.places.booths.length=3}),/only 3 booths/)
+ assert.match(structure('Corio',files.Corio,{...{paths:{},bounds:[[-39,143],[-37,146]]}}).join(),/map has no/)
+})
+test('candidate traits do what their words say',()=>{
+ const local={id:'x',tag:'local'},media={id:'y',tag:'media'},forum={id:'forum',tag:'local'},v={id:'home',tag:'local',name:'z'}
+ const reach=(who,d,c,area,repeat=false)=>localEffect(who,[v,d,c],repeat,false,area).reach
+ assert.equal(reach('chris_bowen',media,media),5);assert.equal(reach('chris_bowen',local,local),-2)
+ assert.equal(reach('mark_butler',forum,local),5);assert.equal(reach('clare_oneil',media,local),5);assert.equal(reach('clare_oneil',forum,media),-3)
+ assert.equal(reach('anika_wells',local,media),5);assert.equal(reach('anika_wells',media,media),-2)
+ assert.equal(reach('madeleine_king',local,local,{size:'large',near:true}),3);assert.equal(reach('madeleine_king',media,local),-2)
+ assert.equal(reach('andrew_leigh',local,local),2);assert.equal(reach('andrew_leigh',local,local,undefined,true),0);assert.equal(reach('andrew_leigh',local,media),-2)
+ assert.equal(reach('dan_repacholi',local,local),3);assert.equal(localEffect('dan_repacholi',[v,media,local],false).odds,-10)
+ assert.equal(reach('lisa_chesters',local,local),3);assert.equal(reach('lisa_chesters',media,media),-3)
+ assert.equal(reach('marion_scrymgour',local,local,{size:'medium',near:false}),5);assert.equal(reach('marion_scrymgour',local,media,{size:'medium',near:true}),-2)
+ assert.equal(reach('rebecca_white',local,local,{size:'small',near:true}),5);assert.equal(reach('rebecca_white',media,local),-2)
+ for(const id of Object.values(homes))assert.equal(localTraits[id].length,4,id)
+})
+test('Labor missing the final two never reads as a better result',async()=>{
+ const {laborShare,shareTable,inFinal}=await import('./house.ts')
+ const near={winner:'ON',runner:'ALP',margin:4,primary:{ALP:30,ON:34,NAT:29}},out={winner:'NAT',runner:'ON',margin:1,primary:{ALP:28,ON:33,NAT:30}}
+ assert.equal(laborShare(near),46);assert(!inFinal(out));assert(laborShare(out)<=45)
+ const t=shareTable([out,{...out,primary:{ALP:29,ON:33,NAT:30}},near,{winner:'ALP',runner:'ON',margin:1,primary:{}}])
+ for(let k=1;k<t.length;k++)assert(t[k]>t[k-1],t.join())
+})

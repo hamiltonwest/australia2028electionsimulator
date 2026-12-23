@@ -1,3 +1,4 @@
+import './allSeats.mjs'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {deal,combinations,cost,nextStamina,isForum} from './hand.ts'

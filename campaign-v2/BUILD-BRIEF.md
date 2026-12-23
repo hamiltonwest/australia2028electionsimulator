@@ -63,11 +63,11 @@ One page, the same frame as the desk: dark top bar and cream stock, with Fraunce
 | --- | --- | --- |
 | Sitting member and party | All 150 in the simulator data (94 Labor, 43 Coalition, 12 independent and minor, 1 Greens) | None |
 | Portrait | 148 of 150 under the simulator's naming. The other two are name spellings | Fix two file names |
-| Candidate traits | 5 hand-written. Everyone else falls back to three styles (field, forum, media) | Assign a style to every MP from role and record, plus hand-written traits for well-known MPs over time |
+| Candidate traits | 15 hand-written. Everyone else falls back to three styles (field, forum, media) | Assign a style to every MP from role and record, plus hand-written traits for well-known MPs over time |
 | Electorate office | All 150 placed (from Parliament's members' list) | None |
-| Places, pre-poll centres and booths | 5 seats | Run `map-tools/places.mjs` for all seats. Booths and centres are already in the AEC data |
-| Illustrated map (roads, water, suburb names) | 5 seats, about 250–550 KB each | Run `map-tools/local.py` for all seats, loaded one seat at a time. The tile source is reachable from the build machine |
-| Areas (M3) and standing (M4) | 5 seats, hand-grouped | Group suburbs automatically from the AEC divisions' suburbs and booth clusters, then hand-check the 40 closest seats |
+| Places, pre-poll centres and booths | 15 seats | `map-tools/build-seat.py` makes them for any seat |
+| Illustrated map (roads, water, suburb names) | 15 seats, about 300–700 KB each | Same tool, loaded one seat at a time |
+| Areas (M3) and standing (M4) | 15 seats, 5 grouped by hand and 10 automatically | Group suburbs automatically from the AEC divisions' suburbs and booth clusters, then hand-check the 40 closest seats |
 | Rival | Coalition only | The 2025 runner-up's party, with that party's rival card set |
 | Colours and wording | Assumes Labor (red signs, “Labor after preferences”) | Use the player's party everywhere: signs, bars, report lines |
 | Party leader | Labor and Coalition | Greens and One Nation have leader cards in the classic set. Independents and teals run without a party leader. They get a **campaign manager** card instead: a local organiser with traits and no national effects |
@@ -86,6 +86,28 @@ One page, the same frame as the desk: dark top bar and cream stock, with Fraunce
 | **X4 · Any party** | Play as someone other than Labor | Colours, signs, wording, crew, how-to-vote card and vote share follow the player's party. The rival is the seat's main opponent, One Nation included | A Coalition member finishes 21 days with nothing in the game assuming Labor |
 | **Wave 3 · Coalition seats** | 43 seats | Liberal, National, LNP and CLP members | Each seat passes X3 |
 | **Wave 4 · Crossbench** | 13 seats | A campaign manager card replaces the party leader | An independent finishes 21 days |
+
+**Where it is up to (23 Dec 2026):** X1, X2, X3 and Wave 1 are in the beta. Next is Wave 2.
+
+| Wave 1 seat | Type | Candidate | Strength |
+| --- | --- | --- | --- |
+| Lilley, QLD | Inner metro | Anika Wells | Sports Minister: a Local Diary card with a Media Crew card +5 reach |
+| Hotham, VIC | Inner metro | Clare O'Neil | Housing Minister: a Media Diary card with a Local Crew card +5 |
+| Hindmarsh, SA | Inner metro | Mark Butler | Medicare Messenger: forums and listening sessions +6 |
+| McMahon, NSW | Outer metro | Chris Bowen | Energy Minister: a Media Diary card with a Media Crew card +5 |
+| Brand, WA | Outer metro | Madeleine King | Resources Minister: stops in large areas +3 |
+| Fenner, ACT | Outer metro | Andrew Leigh | Fresh Ideas: a Diary card not played yesterday +2 |
+| Bendigo, VIC | Provincial | Lisa Chesters | Union Organiser: Local crews +3 |
+| Hunter, NSW | Rural | Dan Repacholi | Coalfields Local: Local Diary cards +3 |
+| Lyons, TAS | Rural | Rebecca White | Known Statewide: stops in small areas +5 |
+| Lingiari, NT | Rural, very large | Marion Scrymgour | Remote Communities Envoy: stops that cost travel +5 |
+
+What the ten taught us:
+
+- **Labor can miss the final two.** A bad campaign in Hunter, Bendigo or even Dickson can end with the Coalition against One Nation. The game used to read that as a good result for Labor, or throw the campaign to its worst score. Its share now keeps falling, and the top bar says “Out of the Final Two”.
+- **A day with nothing affordable** came up about once in 700 campaigns, in the old seats too. That morning now starts with enough stamina for the cheapest plan.
+- **Mobile polling teams** take more than a quarter of Lingiari's votes with no recorded place. They are shared between 26 towns and communities by census population.
+- **Distant islands and enclaves** (Jervis Bay, Christmas Island, Cocos) are left out of the campaign map.
 
 - **Why Labor first:** the five current seats are all Labor and the rules assume it, so Labor seats need data only. This replaces the earlier plan to start with the 40 closest seats of any party.
 - **Difficulty** needs no hand tuning. It follows the seat's real polling margin (BALANCE-B2), and par comes from X3's simulations.

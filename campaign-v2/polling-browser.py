@@ -8,13 +8,13 @@ here=os.path.dirname(os.path.abspath(__file__))
 script="""
 globalThis.location={search:'?effects=1'}
 const b='file://%s/'
-const {begin,play,commit,reply,assess}=await import(b+'cardRun.ts'),{combinations}=await import(b+'hand.ts'),{localSites}=await import(b+'places.ts')
+await import(b+'allSeats.mjs');const {begin,play,commit,reply,assess}=await import(b+'cardRun.ts'),{combinations}=await import(b+'hand.ts'),{localSites}=await import(b+'places.ts')
 const [seat,who,days,seed]=process.argv.slice(2),sites=localSites(seat);let save={...begin(+seed,'anthony_albanese',who),experiment:true},s=play(save,sites)
 for(let i=0;i<+days;i++){const l=combinations(s.current).filter(p=>assess(s.g,p,s.previous).cost<=s.stamina);save=commit(save,l[(i*7+3)%%l.length]);s=play(save,sites);if(s.pending){save=reply(save,sites,0);s=play(save,sites)}}
 console.log(JSON.stringify({save,stops:s.current[0]}))"""%here
 tool=os.path.join(tempfile.mkdtemp(),'run.mjs');open(tool,'w').write(script)
 def run(*a):return json.loads(subprocess.run(['node','--experimental-strip-types',tool,*map(str,a)],capture_output=True,text=True,check=True).stdout)
-people={'Dickson':'ali_france','Grayndler':'anthony_albanese','Rankin':'jim_chalmers','Sydney':'tanya_plibersek','Corio':'richard_marles'}
+people={'Dickson':'ali_france','Grayndler':'anthony_albanese','Rankin':'jim_chalmers','Sydney':'tanya_plibersek','Corio':'richard_marles','Hotham':'clare_oneil','Lyons':'rebecca_white'}
 with sync_playwright() as w:
  b=w.webkit.launch() if '--webkit' in sys.argv else w.chromium.launch(executable_path='/usr/bin/chromium' if os.path.exists('/usr/bin/chromium') else None,args=['--no-sandbox'])
  for width,height in ((1280,720),(390,664),(320,640)):

@@ -2,10 +2,15 @@ import {daily} from './days.ts'
 import {leaders,type Leader} from './calendar.ts'
 import {type Nominee} from './nominees.ts'
 
-export const homes={Dickson:'ali_france',Grayndler:'anthony_albanese',Rankin:'jim_chalmers',Sydney:'tanya_plibersek',Corio:'richard_marles'} as const
+/** Every seat that can be played, with its sitting member or Labor candidate. A seat joins once check-seat.mjs passes it. */
+export const homes={Dickson:'ali_france',Grayndler:'anthony_albanese',Rankin:'jim_chalmers',Sydney:'tanya_plibersek',Corio:'richard_marles',
+ // Wave 1, 23 December 2026
+ Lilley:'anika_wells',McMahon:'chris_bowen',Hunter:'dan_repacholi',Hotham:'clare_oneil',Bendigo:'lisa_chesters',
+ Hindmarsh:'mark_butler',Brand:'madeleine_king',Lyons:'rebecca_white',Fenner:'andrew_leigh',Lingiari:'marion_scrymgour'} as const satisfies Record<string,Nominee>
 export type SeatName=keyof typeof homes
-/** Corio is only in the beta, with its own map and stops. */
-export const seatNames=(Object.keys(homes) as SeatName[]).filter(s=>daily||s!=='Corio')
+/** The standard game keeps its four seats. */
+const standardSeats=['Dickson','Grayndler','Rankin','Sydney']
+export const seatNames=(Object.keys(homes) as SeatName[]).filter(s=>daily||standardSeats.includes(s))
 export const incumbent='anthony_albanese'
 export const progressKey='campaign_v2_career_1'
 type StoragePort=Pick<Storage,'getItem'|'setItem'>

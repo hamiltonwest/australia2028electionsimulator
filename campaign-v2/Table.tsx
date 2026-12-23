@@ -20,7 +20,7 @@ import {Outcome,Shares} from './Outcome'
 import {Night} from './Night'
 import {classifyTurn,turnTotal,comboSlots} from './verdict'
 import {turnStory} from './headlines'
-import {house,houseLine,houseSlices,scenarios,type Scenario,type Round} from './house'
+import {house,inFinal,laborShare,shareTable,houseLine,houseSlices,scenarios,type Scenario,type Round} from './house'
 import {nationalTrail} from './national'
 import {campaign as stakeDay,momentumOf,STAKES,type Lean} from './stakes'
 import {DEAL_DAY,deals,followFrom,honour,overrides,rivalNews,rivalReply,type Htv,type Overrides,type RivalDeal} from './preferences'
@@ -133,7 +133,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const homeHtv=useMemo(()=>save.htv&&htvDefaults?overrides(save.htv,htvDefaults,rivalDeal):undefined,[save.htv,htvDefaults,rivalDeal])
  const leanOf=(cards?:Overrides):Lean=>{
   const sw=nationalTrail(save.seed,DAYS,d,window.ENGINE.count,scenario).swing,lo=-30
-  const shares=Array.from({length:61},(_,k)=>{const l=house(d,window.ENGINE.count,seat,lo+k,sw,scenario,cards).local;return l.winner==='ALP'?50+l.margin:50-l.margin})
+  const shares=shareTable(Array.from({length:61},(_,k)=>house(d,window.ENGINE.count,seat,lo+k,sw,scenario,cards).local))
   return {c:shares[-lo],lo,shares}
  }
  // B2 stakes (beta local campaigns): the seat's share with no campaign, for every local primary point from −30 to +30.
@@ -146,7 +146,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   if(!s?.fz)return undefined
   const sw=nationalTrail(save.seed,DAYS,d,window.ENGINE.count,scenario).swing
   return groups.map(x=>{const st=stepOf(x,s.fz!,dfac),l=house(d,window.ENGINE.count,seat,0,sw,scenario,leanCards(st.lean,htvDefaults),st.mix).local
-   return Math.round(((l.winner==='ALP'?50+l.margin:50-l.margin)-lean.c)*100)/100})
+   return Math.round((laborShare(l)-lean.c)*100)/100})
  },[lean,htvDefaults,seat,scenario,save.seed])
  const presences=useMemo(()=>{const s=d.seats.find(x=>x.n===seat) as {fz?:number[]}|undefined,dfac=(window.SIM.DATA as unknown as {dfac:{k:string,load:number[]}[]}).dfac
   return groups.map(x=>{const k=dfac.findIndex(f=>f.k===x.fac);return presence(k<0?0:s?.fz?.[k]??0)})},[seat])
@@ -234,7 +234,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const [counting,setCounting]=useState<{tpp:number,pct:number,house?:{a:number,c:number,n:number,cross:string[]}|null}|null>(null)
  const trace:Round[]=local?.trace??[]
  const classic=local?null:window.ENGINE.count(primary(g),1,1,d,{coaON:d.coaON,dLG:0,dCoa:0},false,8,trace)
- const alp=local?local.trace.at(-1)!.t[0]:classic!.t[0]
+ const alp=local?inFinal(local)?local.trace.at(-1)!.t[0]:laborShare(local):classic!.t[0]
  const won=local?local.winner==='ALP':alp>classic!.t[1]
  const pair=local&&result?[local.winner,local.runner].map((id,k)=>result.names[id]+' '+(50+(k?-1:1)*local.margin).toFixed(2)+'%').join(' · '):'Labor '+alp.toFixed(2)+'% · Coalition '+classic!.t[1].toFixed(2)+'%'
  const earned=!trial&&done&&won&&nominee===homes[seat]
@@ -316,7 +316,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   // S2: how much of each excluded party's pile reaches Labor in tonight's count.
   const flows:Record<string,number>={}
   l.trace.slice(1).forEach((t,k)=>{const out=l.trace[k].t[t.ex];if(out>.05)flows[result?.names[l.codes[t.ex]]??'Others']=Math.max(0,Math.min(1,(t.t[0]-l.trace[k].t[0])/out))})
-  return {share:l.winner==='ALP'?50+l.margin:50-l.margin,flows}
+  return {share:laborShare(l),flows}
  },[federal,htvDefaults,seat,g.shift,scenario])
  const reports=htvDue&&!save.review&&htvDefaults&&nominee&&pp?<HtvEvent seat={seat} defaults={htvDefaults} power={pp.balance} unity={g.tracks.unity} preview={dealPreview} follow={followFrom(g.standing??[],areasOf(seat)?.areas.length??0)}
   front={htvFront(nominees[nominee].name,seat)} commit={h=>reset({...save,htv:h})}/>:
@@ -332,7 +332,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const brief=(x:number,ok:boolean)=>{const d=day1(x,ok);return d?signed(d.landed)+' pts':points(x)}
  if(pp&&leader&&nominee&&result&&local){
   const ahead=local.winner==='ALP'
-  const behindText=(ahead?'Ahead by ':'Behind by ')+(ahead?local.margin:Math.max(.01,50-alp)).toFixed(2)
+  const third=!inFinal(local),behindText=third?'Out of the Final Two':(ahead?'Ahead by ':'Behind by ')+(ahead?local.margin:Math.max(.01,50-alp)).toFixed(2)
   const leaderCard=leaders[leader],person=nominees[nominee],photo=portraitOf(person.name)
   // The last two standing after preferences, with Labor first when it is one of them.
   const room=seatParty('COA',local,seats),named=(p:string)=>p==='COA'?room:p,pairOf=[local.winner,local.runner]
@@ -361,12 +361,12 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   const stories:Story[]=news&&rival?[
    {tag:'Today',hot:true,line:news.headline+'. '+wantedName+' Diary cards gain +9 reach',title:news.headline,effects:[wantedName+' Diary cards +9 reach']},
    {tag:'Rival',hot:true,line:rival.name+' at '+news.target+'. '+rival.hint.replace(/−(?=\d)|-(?=\d)/g,'−').replace(/\.$/,''),title:rival.name+' at '+news.target,text:rival.hint.replace(/-(?=\d)/g,'−'),effects:[...(g.rivalPressure?['Rival pressure −'+g.rivalPressure+' today']:[]),...(rivalArea&&g.standing[rivalArea.index]?['Unanswered, −1 standing in '+rivalArea.name]:[])]},
-   {tag:seat,line:person.name.split(' ').at(-1)+' '+(ahead?'ahead':'behind')+' by '+(ahead?local.margin:Math.max(.01,50-alp)).toFixed(2)+' points',text:'An estimate after preferences. You need more than 50% to hold '+seat+'.'},
+   {tag:seat,line:person.name.split(' ').at(-1)+' '+(third?'out of the final two':(ahead?'ahead':'behind')+' by '+(ahead?local.margin:Math.max(.01,50-alp)).toFixed(2)+' points'),text:'An estimate after preferences. You need more than 50% to hold '+seat+'.'},
    ...(stake?[(()=>{
     // The count, round by round: which parties' preferences carry Labor, and who the final two are.
     const first=trace[0]?.t[0]??0,steps=trace.slice(1).map((t,k)=>({name:result.names[local.codes[t.ex]]??'Others',gain:t.t[0]-(trace[k]?.t[0]??0),out:trace[0].t[t.ex]})).filter(x=>x.out>0)
     const best=steps.slice().sort((x,y)=>y.gain-x.gain).slice(0,2).filter(x=>x.gain>=.05)
-    return {tag:'Count',line:'Labor '+(local.primary.ALP??0).toFixed(1)+'% primary → '+alp.toFixed(1)+'% after preferences',
+    return {tag:'Count',line:'Labor '+(local.primary.ALP??0).toFixed(1)+'% primary → '+(third?'out of the final two':alp.toFixed(1)+'% after preferences'),
      text:'Final two: '+pairOf.map(p=>p==='ALP'?'Labor':p==='COA'?room:result.names[p]??p).join(' v ')+'. '+(best.length?'Preferences from '+best.map(x=>x.name+' (+'+x.gain.toFixed(1)+')').join(' and ')+' do the most for Labor.':'Labor leads on first preferences alone.')+(first<alp-.05?'':'')}
    })()]:[]),
    ...(worth&&history.at(-1)?.groups?.length?[{tag:'Voters',hot:true,line:history.at(-1)!.groups!.map(x=>(x.why==='rival'?'Rival courting ':'')+groups[groupIndex[x.id]].name+' '+(x.change>0?'▲':'▼')+Math.abs(x.change)).join(' · '),
@@ -406,7 +406,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    style={marks?{'--markDiary':JSON.stringify(marks.diary),'--markRival':JSON.stringify(marks.rival)} as CSSProperties:undefined}>
    <TopBar party="ALP" portrait={photo} name={person.name} role={'Labor · '+seat} tracks={g.tracks} pp={pp} projection={projection} risk={!!a&&a.odds<100}
     recent={history.at(-1)?.effects} done={done} last={last}
-    score={counting?{value:counting.tpp,digits:2,suffix:'%',note:counting.pct>=100?(won?'Seat Retained':'Seat Lost'):'Counting · '+Math.round(counting.pct)+'%',behind:counting.tpp<50}:{value:alp,digits:2,suffix:'%',note:done?(won?'Seat Retained':'Seat Lost'):behindText,short:done?undefined:seat+' '+(ahead?'+'+local.margin.toFixed(2):'−'+Math.max(.01,50-alp).toFixed(2)),behind:!ahead}} polls={polls} tally={counting?houseSlices({ALP:counting.house?.a??0,COA:counting.house?.c??0,ON:counting.house?.cross.filter(x=>x==='ON').length??0},result.rows.length,result.rows.length-(counting.house?.n??0)):houseSlices(result.tally,result.rows.length)}
+    score={counting?{value:counting.tpp,digits:2,suffix:'%',note:counting.pct>=100?(won?'Seat Retained':'Seat Lost'):'Counting · '+Math.round(counting.pct)+'%',behind:counting.tpp<50}:{value:alp,digits:2,suffix:'%',note:done?(won?'Seat Retained':'Seat Lost'):behindText,short:done?undefined:seat+' '+(third?'· Third':ahead?'+'+local.margin.toFixed(2):'−'+Math.max(.01,50-alp).toFixed(2)),behind:!ahead}} polls={polls} tally={counting?houseSlices({ALP:counting.house?.a??0,COA:counting.house?.c??0,ON:counting.house?.cross.filter(x=>x==='ON').length??0},result.rows.length,result.rows.length-(counting.house?.n??0)):houseSlices(result.tally,result.rows.length)}
     seats={<>{worth&&<section className="countRounds groupsPanel"><h3>Voter Groups</h3><p>Standing runs from −3 to +3. Events, cards, decisions and deals move it.</p>
      <dl className="flow">{groups.map((x,k)=><Fragment key={x.id}><dt>{x.name}<small>{presences[k]>=1.4?'Big here':presences[k]<=.6?'Small here':'Average here'} · {(worth[k]>=0?'+':'−')+Math.abs(worth[k]).toFixed(2)} a step</small></dt>
       <dd><span className="pips" aria-label={'Standing '+g.groups[k]}>{[-3,-2,-1,1,2,3].map(n=><i key={n} className={(n<0?g.groups[k]<=n:g.groups[k]>=n)?(n<0?'down':'up'):undefined}/>)}</span></dd></Fragment>)}</dl></section>}
@@ -570,7 +570,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  <div className="hero"><img src={nominee?'../'+nominees[nominee].art.src:imageOf('Ali France')} alt=""/><div><small>ALP · Defend {seat}</small><h2>{nominee?nominees[nominee].name:'Ali France'}</h2>{leader?scenarios[scenario].title:'Local Campaign'} · Fictional 2028</div></div>
  {nominee&&<details className="localRole"><summary>Candidate · {localTraits[nominee][0]} / {localTraits[nominee][2]}</summary>
  <p>{localTraits[nominee][1]} {localTraits[nominee][3]}</p>
- {nominee!=='ali_france'&&nominee!==leader&&<p>Inactive leadership traits · {leaders[nominee].strength} / {leaders[nominee].liability}. Only the selected party leader supplies these effects.</p>}
+ {nominee!==leader&&nominee in leaders&&<p>Inactive leadership traits · {leaders[nominee as Leader].strength} / {leaders[nominee as Leader].liability}. Only the selected party leader supplies these effects.</p>}
  {nominee===leader&&<p>You hold both roles. Your local and leadership traits are active.</p>}</details>}
  {leader&&<details className="activeLeader"><summary><img src={'../'+leaders[leader].art.src} alt="" style={{objectPosition:leaders[leader].art.pos}}/><span>Party Leader<br/><b>{leaders[leader].name}</b></span></summary>
  <p>{leaders[leader].strength} · {effects[leader][0]}</p>

@@ -1,3 +1,4 @@
+import './allSeats.mjs'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {available,commitDecision,income,openTurn,rewardPress,spendRedraw,treasury} from './politicalPower.ts'

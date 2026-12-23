@@ -1,8 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {areaData} from './areaData.ts'
-import {places} from './places.ts'
+import {areaData,places} from './allSeats.mjs'
 import {areaOf} from './areas.ts'
 
 const read=name=>JSON.parse(readFileSync('../campaign-geography/'+name+'.geojson','utf8')).features

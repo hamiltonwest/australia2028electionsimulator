@@ -16,7 +16,7 @@ From campaign-v2 with Node 24, Python, Shapely 2.2 and pyshp 3.2, download the t
 python3 map-tools/clip.py SAL SAL_2021_AUST_GDA2020_SHP.zip SAL-150.zip
 python3 map-tools/clip.py POA POA_2021_AUST_GDA2020_SHP.zip POA-150.zip
 python3 map-tools/layers.py SAL-150.zip POA-150.zip
-python3 map-tools/areas.py
+python3 map-tools/build-seat.py --no-map <Seat>
 node --test geography.test.mjs
 ```
 
@@ -120,7 +120,7 @@ Your headquarters is the seat's **electorate office**. It is set for you, so day
 
 ### Built in M3 (beta, December 2026)
 
-`map-tools/areas.py` groups each seat's suburbs into named areas and writes `areaData.ts`. Shapes follow the union of the seat’s clipped ABS localities. Size comes from each area's share of 2025 ordinary booth votes: at least 1.3× an even share is large (+3 reach), at most 0.6× is small (−2). Near means the office's area or one that touches it. Pre-poll centres in another seat are always far.
+`map-tools/build-seat.py` groups each seat's suburbs into named areas and writes `campaign-geography/play/<Seat>.json`. The first five seats keep areas grouped by hand. Shapes follow the union of the seat’s clipped ABS localities. Size comes from each area's share of 2025 ordinary booth votes: at least 1.3× an even share is large (+3 reach), at most 0.6× is small (−2). Near means the office's area or one that touches it. Pre-poll centres in another seat are always far.
 
 | Seat | Office area | Near | Far (+1 stamina) |
 | --- | --- | --- | --- |
@@ -288,7 +288,9 @@ OpenStreetMap asks that people can [see the credit without having to tap](https:
 - Polling places appear as small ballot boxes once voting opens, and election night shows them all.
 - The map credit stays visible under the stamina cells at every size.
 - If a seat's map fails to load, the plain party-colour map appears instead.
-- `map-tools/local.py` and `map-tools/national.sh` rebuild the files. `map-browser.py` checks every seat in both browser engines.
+- **Borders:** wherever there are streets, the party colours, the black outline and the streets all use one exact border (`campaign-geography/edges/<Seat>.json`, from `map-tools/edges.py`). The dashed area lines stop short of it. The lighter national outlines carry on outside the street map.
+- `map-tools/build-seat.py` and `map-tools/national.sh` rebuild the files. A very large seat, such as Lingiari, has street detail around its towns and a plainer map between them.
+- The country view starts below the zoom that shows the whole seat, so stops stay visible in a seat the size of the Northern Territory. `map-browser.py` checks every seat in both browser engines.
 - **Fixed with W2:** ordinary stops and booths now sit inside their seat. Only real shared early voting centres can be outside it. Also, and the Sydney map includes the Balmain peninsula, which the first version left out.
 - **Still open:** real phones are untested.
 

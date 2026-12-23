@@ -10,7 +10,7 @@ import {attributes,depleted,handSlots} from './attributes.ts'
 import {adaptedTraits,style} from './vault.ts'
 import {localEffect,nominees,type Nominee} from './nominees.ts'
 import {tactic,impact} from './rival.ts'
-import {applySwap,dealtId,atRival,checkKeeps,spareStop,type Keep,type Carry,combo,cost,deal,isForum,nextStamina,type Pick3,type Card} from './hand.ts'
+import {applySwap,dealtId,atRival,checkKeeps,combinations,type Hand,spareStop,type Keep,type Carry,combo,cost,deal,isForum,nextStamina,type Pick3,type Card} from './hand.ts'
 import {initial,briefing,pts,roll,shuffled,type Run} from './trail.ts'
 import {areaOf,areasOf,sizeReach} from './areas.ts'
 import {afterTurn,type Decision} from './events.ts'
@@ -34,13 +34,13 @@ export function assess(g:Run&{standing?:number[],sites?:Sites,postal?:boolean,tr
  }
  const risk=(action==='radio'?8:0)+((atRival(v)||v.tag==='contest')?29:0)+(d.tag==='media'?21:0)
  const trait=leaderEffect(g.leader,cards,repeat)
- const local=localEffect(g.nominee,cards,repeat,!!g.experiment&&!!g.tracks&&g.tracks.support<=30)
+ const area=g.experiment?areaOf(g.sites?.seat,v.name):undefined
+ const local=localEffect(g.nominee,cards,repeat,!!g.experiment&&!!g.tracks&&g.tracks.support<=30,area)
  const scrutiny=g.experiment&&g.tracks&&g.tracks.support<=30&&d.tag==='media'&&c.tag!=='media'?8:0
  const odds=risk?Math.min(95,100-risk-scrutiny+local.odds+trait.odds+(c.tag==='media'?15:0)+(action==='standby'?15:0)):100
  const opponent=g.leader?tactic(g):null
  const adjustment=opponent?impact(opponent.index,cards):0
  const reaction=opponent?opponent.name+' '+(adjustment>=0?'+':'')+adjustment+' reach':''
- const area=g.experiment?areaOf(g.sites?.seat,v.name):undefined
  const travel=area&&!area.near&&!(c.id==='drivers'&&!c.meeting)?1:0
  const size=area?sizeReach[area.size]:0
  // M4: standing in the area adds 2 reach a step, or 3 at a polling place once voting opens.
@@ -129,10 +129,17 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
   if(pp)nearStop(drawn[0],sites,seed,g.orders.length,redraw,target,briefing(g).target)
   return drawn
  }
+ // Travel can lift every plan above the day's stamina about once in 700 campaigns. The day then starts with enough for the cheapest one.
+ function enough(dealt:Hand){
+  if(!pp||dealt.reduce((t,row)=>t+Math.min(...row.map(c=>c.cost)),1)<=stamina)return
+  stamina=Math.max(stamina,Math.min(...combinations(dealt).map(p=>assess(g,p,previous).cost)))
+ }
  for(const order of orders){
   if(!Array.isArray(order.ids)||order.ids.length!==3)throw Error('Invalid selection')
   if(order.swap!==undefined&&!pp)throw Error('Hearing swap unavailable')
-  const raw=applySwap(hand(order.redraw),order.swap)
+  const drawn=hand(order.redraw)
+  enough(drawn)
+  const raw=applySwap(drawn,order.swap)
   const slots=raw.map((row,k)=>row.findIndex(c=>dealtId(c)===order.ids[k]))
   const {hand:dealt,offers}=localHand(raw,g.tracks,g.orders.length+1,seed,previous,slots,order.decision)
   const cards=dealt.map((row,i)=>{
@@ -213,6 +220,7 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
  }
  if((pending||orders.length===dates.length)&&save.redraw)throw Error('Invalid redraw')
  const current=pending||orders.length===dates.length?null:hand(save.redraw)
+ if(current)enough(current)
  // The deal event stands between day 8 and day 9 in beta local campaigns.
  const htvDue=!!st&&!pending&&orders.length===DEAL_DAY&&!save.htv
  if(st&&current&&orders.length===DEAL_DAY&&save.htv)dealDay()

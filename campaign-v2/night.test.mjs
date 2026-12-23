@@ -1,3 +1,4 @@
+import './allSeats.mjs'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {achievementLog,callAt,earnedTonight,nightBooths,rating,ticks} from './night.ts'

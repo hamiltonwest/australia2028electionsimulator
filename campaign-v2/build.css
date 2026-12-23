@@ -469,3 +469,4 @@ div.bd-areas.none{display:grid;place-items:center;min-height:110px;color:var(--s
  .bd-bar>.bd-link{position:absolute;right:12px;top:18px}
 }
 @media (min-width:981px) and (max-width:1240px){.bd-bar{grid-template-columns:290px minmax(0,1fr) 320px}}
+.bd-trouble{margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#f7d9d2;color:#7c1f1a;font-size:13.5px;font-weight:700}
