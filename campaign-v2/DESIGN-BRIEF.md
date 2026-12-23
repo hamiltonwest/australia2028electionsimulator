@@ -298,7 +298,7 @@ Good Friday is turn 6, Easter Sunday turn 8, Easter Monday turn 9 and Anzac Day 
 
 1. `python3 map-tools/build-seat.py <Seat>` makes its stops, areas and street map (about 3 minutes).
 2. Read the areas it prints. If a name reads badly, give a better one in `map-tools/area-names.json` and run again with `--no-map`.
-3. Add the seat and its member to `homes` in `progress.ts`, and traits no other candidate has to `nominees.ts`, taken from the member's role or record.
+3. Add one line for the member to `members.ts` and the seat to `memberSeats` in the same file. Take the strength's name from the member's role or record, and pick its effect from `memberEffects.ts`.
 4. `node --experimental-strip-types check-seat.mjs <Seat>` plays 1,000 campaigns, sets par and says whether the seat can open.
 5. `python3 seat-shots.py 4917 <folder> <Seat>` takes pictures of the finished build at desktop and phone size. Look at them.
 

@@ -21,7 +21,7 @@ export function structure(seat,file=files[seat],map=undefined){
  const bad=[],say=(ok,text)=>{if(!ok)bad.push(text)}
  if(!file)return ['no seat file']
  const {places:p,areas:a}=file,geo=shapes.find(f=>f.properties.name===seat).geometry
- say(p.places.length>=9,'only '+p.places.length+' places');say(p.booths.length>=9,'only '+p.booths.length+' booths');say(p.centres.length>=2,'only '+p.centres.length+' early voting centres')
+ say(p.places.length>=9,'only '+p.places.length+' places');say(p.booths.length>=9,'only '+p.booths.length+' booths');say(p.centres.length>=1,'only '+p.centres.length+' early voting centres')
  for(const kind of ['places','centres','booths']){
   const names=p[kind].map(r=>r[0]);say(new Set(names).size===names.length,'same name twice in '+kind)
   for(const [name,lat,lon,,home] of p[kind]){
@@ -36,7 +36,7 @@ export function structure(seat,file=files[seat],map=undefined){
  say(a.areas[a.home]?.near,'the office area is not near');say(a.areas.some(x=>!x.near),'no area costs travel')
  say(p.places.filter(r=>a.areas[a.of[r[0]]].near).length>=3,'fewer than 3 stops near the office')
  const home=homes[seat],mem=members.get(seat)?.mem
- say(home&&(nominees[home].name===mem||seat==='Dickson'),'the candidate is not the sitting member, '+mem)
+ say(home&&(nominees[home].name===mem||mem.split(' ')[0]===nominees[home].name.split(' ')[0]&&mem.split(' ').at(-1)===nominees[home].name.split(' ').at(-1)),'the candidate is not the sitting member, '+mem)
  const mapFile='../campaign-geography/local/'+seat+'.json'
  if(!map&&fs.existsSync(mapFile))map=JSON.parse(fs.readFileSync(mapFile))
  if(!map)bad.push('no street map')
@@ -69,11 +69,11 @@ export function campaigns(seat,count){
  }
  return bad
 }
-const run=promisify(execFile)
+const run=promisify(execFile),trails=os.tmpdir()+'/trails-'+process.pid+'.json'
 /** Par is the average player's share. The mean and spread cover every kind of campaign. */
 export async function par(seat,seeds=60){
  const csv=os.tmpdir()+'/par-'+seat.replace(/\W/g,'_')+'.csv'
- const {stdout}=await run('node',['--experimental-strip-types','b2-local.mjs',String(seeds),csv],{env:{...process.env,SEATS:seat,STAKES:'1'},maxBuffer:1e8})
+ const {stdout}=await run('node',['--experimental-strip-types','b2-local.mjs',String(seeds),csv],{env:{...process.env,SEATS:seat,STAKES:'1',TRAILS:trails},maxBuffer:1e8})
  const lines=fs.readFileSync(csv,'utf8').trim().split('\n').map(l=>l.split(',')),head=lines.shift(),out={},wins={}
  for(const k of ['blues','recovers','rebirth']){
   const c=head.indexOf(k+'_share'),of=(...ps)=>lines.filter(l=>ps.includes(l[2])).map(l=>+l[c]),mean=x=>x.reduce((s,v)=>s+v,0)/x.length
@@ -91,12 +91,16 @@ if(process.argv[1]&&import.meta.url.endsWith(process.argv[1].split('/').at(-1)))
   if(bad.length){failed++;console.log('FAIL '+seat+'\n   '+bad.slice(0,8).join('\n   '));return}
   let note=''
   if(!args.includes('--no-par')){
-   const r=await par(seat),name='../campaign-geography/play/'+seat+'.json',file=JSON.parse(fs.readFileSync(name))
+   const r=await par(seat).catch(e=>e);if(r instanceof Error){failed++;console.log('FAIL '+seat+'\n   '+(/Error: .*/.exec(r.stderr??'')?.[0]??r.message));return}
+   const name='../campaign-geography/play/'+seat+'.json',file=JSON.parse(fs.readFileSync(name))
    note=Object.entries(r.wins).map(([k,[idle,avg,spend]])=>k+' '+idle.toFixed(1)+'→'+r.par[k][0]+' wins '+avg+'/'+spend+'%').join(' · ')
    if(!args.includes('--dry')){file.par=r.par;fs.writeFileSync(name,JSON.stringify(file))}else note+=' '+JSON.stringify([file.par,r.par])
   }
   console.log('ok   '+seat+'  '+note)
  }
- const queue=[...jobs];await Promise.all([0,1].map(async()=>{while(queue.length)await one(queue.shift())}))
+ const queue=[...jobs]
+ // The first seat alone fills the shared file of national campaigns.
+ if(!args.includes('--no-par')&&queue.length>1)await one(queue.shift())
+ await Promise.all(Array.from({length:+(process.env.JOBS??2)}).map(async()=>{while(queue.length)await one(queue.shift())}))
  process.exitCode=failed?1:0
 }

@@ -41,3 +41,21 @@ test('Labor missing the final two never reads as a better result',async()=>{
  const t=shareTable([out,{...out,primary:{ALP:29,ON:33,NAT:30}},near,{winner:'ALP',runner:'ON',margin:1,primary:{}}])
  for(let k=1;k<t.length;k++)assert(t[k]>t[k-1],t.join())
 })
+test('every member effect does what its words say, once in a plan it needs and never in one it does not',async()=>{
+ const {members,memberSeats}=await import('./members.ts'),{good,bad,risky,memberEffect}=await import('./memberEffects.ts')
+ const card=(id,tag,more={})=>({id,tag,name:'x',...more}),tags=['local','media','rest'],plans=[]
+ for(const vt of [...tags,'contest'])for(const rival of [false,true])for(const poll of [false,true])for(const d of [card('radio','media'),card('walk','local'),card('forum','local'),card('rest','rest')])
+  for(const ct of tags)for(const repeat of [false,true])for(const size of ['large','medium','small'])for(const near of [true,false])
+   plans.push({v:card('home',vt,{...(rival?{contested:true}:{}),...(poll?{poll:true}:{})}),d,c:card('crew',ct),repeat,area:{size,near}})
+ for(const [table,sign] of [[good,1],[bad,-1],[risky,-1]])for(const [k,[words,n,when]] of Object.entries(table)){
+  const share=plans.filter(when).length/plans.length
+  assert(share>0&&share<.95,k+' applies to '+share);assert.equal(Math.sign(n),sign,k);assert(words.includes(String(Math.abs(n))),k+': '+words);assert(words.endsWith('.'))
+ }
+ // A strength must not be cancelled by its own weakness every time it applies.
+ for(const [id,[,,,g,,b]] of Object.entries(members)){
+  const on=plans.filter(good[g][2]),net=on.map(p=>memberEffect(g,b,p)[0]);assert(net.some(x=>x>=good[g][1]),id);assert(Math.max(...net)>0)
+ }
+ assert.equal(new Set(Object.values(members).map(m=>m.slice(2).join())).size,Object.keys(members).length)
+ assert.equal(Object.keys(memberSeats).length,79)
+ const labor=window.SIM.DATA.seats.filter(s=>s.inc==='ALP').map(s=>s.n).sort();assert.deepEqual(Object.keys(homes).sort(),labor)
+})

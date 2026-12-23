@@ -100,6 +100,13 @@ export function house(data:Prepared,count:Counter,home:string,localPoints:number
  return {rows,local,tally,names,votes,tpp,majority,government}
 }
 export type House=ReturnType<typeof house>
+const alone=new WeakMap<Prepared,Map<string,Prepared>>()
+/** The seat list cut down to one seat, for working out that seat's own result many times over. Seats never affect each other's count. */
+export const onlySeat=(data:Prepared,seat:string):Prepared=>{
+ const have=alone.get(data)??new Map<string,Prepared>();alone.set(data,have)
+ if(!have.has(seat))have.set(seat,{...data,seats:data.seats.filter(s=>s.n===seat)})
+ return have.get(seat)!
+}
 type Final={winner:string,runner:string,margin:number,primary:Record<string,number>}
 export const inFinal=(l:Final)=>l.winner==='ALP'||l.runner==='ALP'
 /** Labor's share after preferences. When Labor misses the final two, its first preferences against the winner's stand in, always short of 45. */

@@ -157,6 +157,8 @@ export function deal(seed:number,turn:number,locations:readonly string[],rival:s
   const ordinary=pick(locationsPool,'venue'),polling=pick(final?dayPolls:earlyPolls,'polling')
   const centres=vote!.names&&byCrowd(seed,'polls'+turn+'-'+redraw,vote!.names.filter(n=>n!==rival&&n!==fixed?.card.name),vote!.votes)
   const suburbs=[...names],free=shuffled(seed,'slots'+turn+'-'+redraw,[0,1,2].filter(j=>!slots[j]))
+  // No early voting centre left to visit: the stop is an ordinary one.
+  if(centres){let left=centres.length;for(const s of stops)if(s.poll&&!s.rival&&--left<0)s.poll=false}
   stops.forEach((s,n)=>{
    const pool=s.poll?polling:ordinary
    const c=pool.splice(Math.max(0,s.rival?pool.findIndex(c=>c.tag!=='rest'):0),1)[0]

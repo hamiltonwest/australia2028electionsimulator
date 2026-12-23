@@ -440,6 +440,8 @@
 @keyframes nPinIn{from{translate:0 -46px;opacity:0}40%{opacity:1}}
 @keyframes nPinRing{from{scale:.12;opacity:1}to{scale:1;opacity:0}}
 .night .aP{grid-template-columns:38px minmax(0,1fr) 52px}
-.night .aP em img{display:block;max-width:28px;max-height:16px}
+/* Party marks keep their own shape. The desk's photo style would crop and round them. */
+.night :is(.aP,.aWire) em img{display:block;flex:none;object-fit:contain;object-position:center;border:0;border-radius:0;padding:0}
+.night .aP em img{width:28px;height:18px}
 .night .aWire em{display:inline-flex;align-items:center;gap:6px}
-.night .aWire em img{display:block;max-width:22px;max-height:13px}
+.night .aWire em img{width:22px;height:15px}

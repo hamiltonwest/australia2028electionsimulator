@@ -1,12 +1,14 @@
 import {daily} from './days.ts'
 import {leaders,type Leader} from './calendar.ts'
 import {type Nominee} from './nominees.ts'
+import {memberSeats} from './members.ts'
 
 /** Every seat that can be played, with its sitting member or Labor candidate. A seat joins once check-seat.mjs passes it. */
 export const homes={Dickson:'ali_france',Grayndler:'anthony_albanese',Rankin:'jim_chalmers',Sydney:'tanya_plibersek',Corio:'richard_marles',
  // Wave 1, 23 December 2026
  Lilley:'anika_wells',McMahon:'chris_bowen',Hunter:'dan_repacholi',Hotham:'clare_oneil',Bendigo:'lisa_chesters',
- Hindmarsh:'mark_butler',Brand:'madeleine_king',Lyons:'rebecca_white',Fenner:'andrew_leigh',Lingiari:'marion_scrymgour'} as const satisfies Record<string,Nominee>
+ Hindmarsh:'mark_butler',Brand:'madeleine_king',Lyons:'rebecca_white',Fenner:'andrew_leigh',Lingiari:'marion_scrymgour',
+ ...memberSeats} as const satisfies Record<string,Nominee>
 export type SeatName=keyof typeof homes
 /** The standard game keeps its four seats. */
 const standardSeats=['Dickson','Grayndler','Rankin','Sydney']

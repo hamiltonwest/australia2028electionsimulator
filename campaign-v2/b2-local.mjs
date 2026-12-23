@@ -6,10 +6,13 @@ globalThis.location={search:'?effects=1'}
 const {openSync,writeSync,closeSync}=await import('node:fs')
 const {execFileSync}=await import('node:child_process')
 const {createRequire}=await import('node:module')
-const {house,laborShare,shareTable,scenarios:every}=await import('./house.ts')
+const {house,laborShare,onlySeat,shareTable,scenarios:every}=await import('./house.ts')
 // SCENARIOS=blues,recovers limits the run. The beta's three are the default.
 const scenarios=Object.fromEntries((process.env.SCENARIOS??'blues,recovers,rebirth').split(',').map(k=>[k,every[k]])),main=Object.keys(scenarios)[0]
-const {nationalTrail}=await import('./national.ts')
+const {nationalTrail:followTrail}=await import('./national.ts')
+// The national campaign is the same whichever seat is played. Work out each one once. TRAILS names a file that shares them between runs.
+const fs=await import('node:fs'),trails=process.env.TRAILS&&fs.existsSync(process.env.TRAILS)?JSON.parse(fs.readFileSync(process.env.TRAILS,'utf8')):{}
+const nationalTrail=(seed,days,data,count,scenario)=>trails[scenario+seed]??={swing:followTrail(seed,days,data,count,scenario).swing}
 const {begin,play,commit,assess,reply,planFlags}=await import('./cardRun.ts')
 const {combinations,holdBlock,isForum}=await import('./hand.ts')
 const {assignCrew,localChoices}=await import('./localDecisions.ts')
@@ -31,10 +34,10 @@ const seeds=Number(process.argv[2]||100)
 const stakes=process.env.STAKES==='1'
 const alp=laborShare
 const defaults=engine.htvDefault(data)
-const table=(seat,sw,scenario,cards)=>{const lo=-30,shares=shareTable(Array.from({length:61},(_,i)=>house(data,engine.count,seat,lo+i,sw,scenario,cards).local));return {c:shares[-lo],lo,shares}}
+const table=(seat,sw,scenario,cards)=>{const lo=-30,shares=shareTable(Array.from({length:61},(_,i)=>house(onlySeat(data,seat),engine.count,seat,lo+i,sw,scenario,cards).local));return {c:shares[-lo],lo,shares}}
 // The seat's share table, what one step with each voter group is worth (H2), and the swing, as the table computes them.
 const leanOf=(seat,seed,scenario)=>{const sw=nationalTrail(seed,DAYS,data,engine.count,scenario).swing,t=table(seat,sw,scenario),s=data.seats.find(x=>x.n===seat)
- const worth=groups.map(x=>{const st=stepOf(x,s.fz,window.SIM.DATA.dfac);return Math.round((alp(house(data,engine.count,seat,0,sw,scenario,leanCards(st.lean,defaults),st.mix).local)-t.c)*100)/100})
+ const worth=groups.map(x=>{const st=stepOf(x,s.fz,window.SIM.DATA.dfac);return Math.round((alp(house(onlySeat(data,seat),engine.count,seat,0,sw,scenario,leanCards(st.lean,defaults),st.mix).local)-t.c)*100)/100})
  return {...t,worth,sw,scenario}}
 const file=process.argv[3]?openSync(process.argv[3],'w'):undefined
 const dump=process.env.DUMP?openSync(process.env.DUMP,'w'):undefined
@@ -47,7 +50,9 @@ const expected=a=>a.swing(true)*a.odds/100+a.swing(false)*(1-a.odds/100)
 function campaign(seat,seed,policy,lean){
  const sites=localSites(seat)
  let later
- const run=s=>lean?play(s,sites,lean,later,lean.worth):play(s,sites)
+ // The same saved game is asked for up to three times a day. Replay it once.
+ const seen=new Map()
+ const run=s=>{let k=seen.get(s);if(!k||k.later!==later)seen.set(s,k={later,state:lean?play(s,sites,lean,later,lean.worth):play(s,sites)});return k.state}
  let save={...begin(seed,leader,homes[seat]),experiment:true}
  let low=0,backfires=0
  const taken={}
@@ -56,7 +61,7 @@ function campaign(seat,seed,policy,lean){
   if(state.htvDue){
    // H3: the average script prints an open ticket, the random one any deal it can afford, the spending one the deal worth most now.
    const follow=followFrom(state.g.standing,areasOf(seat)?.areas.length??0),ok=Object.keys(deals).filter(k=>(deals[k].cost??0)<=state.pp.balance)
-   const worthOf=k=>alp(house(data,engine.count,seat,state.g.shift/100+(deals[k].primary??0),lean.sw,lean.scenario,overrides({deal:k,o:honour(k,defaults[0]),follow},defaults,null)).local)
+   const worthOf=k=>alp(house(onlySeat(data,seat),engine.count,seat,state.g.shift/100+(deals[k].primary??0),lean.sw,lean.scenario,overrides({deal:k,o:honour(k,defaults[0]),follow},defaults,null)).local)
    const deal=policy==='random'?ok[Math.floor(roll(seed,'b2-deal',0)*ok.length)]:policy==='spender'?ok.reduce((a,b)=>worthOf(b)>worthOf(a)+.05?b:a,'open'):'open'
    save={...save,htv:{deal,o:honour(deal,defaults[0]),follow}}
    taken['deal:'+deal]=(taken['deal:'+deal]??0)+1
@@ -67,8 +72,10 @@ function campaign(seat,seed,policy,lean){
   const {g,stamina,current:dealt,previous,promise,pp}=state
   low+=Number(g.tracks.unity<=30||g.tracks.support<=30)
   if(g.tracks.unity<=33&&i<DAYS-1)save={...save,queued:'meeting'}
-  const current=save.queued?assignCrew(dealt,'meeting'):dealt
-  const legal=combinations(current).filter(p=>assess(g,p,previous,save.queued).cost<=stamina)
+  let current=save.queued?assignCrew(dealt,'meeting'):dealt
+  let legal=combinations(current).filter(p=>assess(g,p,previous,save.queued).cost<=stamina)
+  // A queued Team Meeting can leave nothing affordable. A player would take it back.
+  if(!legal.length&&save.queued){save={...save,queued:undefined};current=dealt;legal=combinations(current).filter(p=>assess(g,p,previous).cost<=stamina)}
   if(!legal.length)throw Error('No legal plan '+seat+' '+seed+' '+i)
   const value=(p,a)=>expected(a)+(promise&&isForum(p[1])?37:0)+(i===DAYS-1?0:(a.next-10)*3)
   let best={score:-1e9,p:legal[0],decision:save.queued}
@@ -107,7 +114,7 @@ function campaign(seat,seed,policy,lean){
  const fin=g.standingLog.at(-1)?.after??[],standing=fin.reduce((s,x)=>s+(x??0),0)
  return {cards:save.htv?overrides(save.htv,defaults,rivalReply(seed,save.htv.deal)):undefined,groups:g.groups,shift:g.shift,earned,spent,left:pp.balance,taken,standing,areas:new Set(g.standingLog.map(x=>x.area).filter(Boolean)).size,low,backfires}
 }
-const share=(seat,seed,shift,scenario,cards)=>house(data,engine.count,seat,shift/100,nationalTrail(seed,DAYS,data,engine.count,scenario).swing,scenario,cards).local
+const share=(seat,seed,shift,scenario,cards)=>house(onlySeat(data,seat),engine.count,seat,shift/100,nationalTrail(seed,DAYS,data,engine.count,scenario).swing,scenario,cards).local
 const summary=[]
 for(const seat of seats)for(const policy of ['none','random','adaptive','spender']){
  const row={seat,policy,n:0,shift:0,share:{},wins:{},pp:[0,0,0],taken:{},low:0,backfires:0,within:{}}
@@ -131,3 +138,4 @@ for(const seat of seats)for(const policy of ['none','random','adaptive','spender
  console.log(JSON.stringify(row))
 }
 if(file!==undefined)closeSync(file)
+if(process.env.TRAILS&&!fs.existsSync(process.env.TRAILS))fs.writeFileSync(process.env.TRAILS,JSON.stringify(trails))

@@ -18,7 +18,9 @@ export function loadSeat(seat:string){
  if(have)return Promise.resolve(have)
  if(!asked.has(seat)){
   const stamp=document.querySelector<HTMLMetaElement>('meta[name=campaign-build]')?.content??''
-  const job=fetch('../campaign-geography/play/'+encodeURIComponent(seat)+'.json?v='+stamp,{signal:AbortSignal.timeout?.(15000)}).then(r=>{if(!r.ok)throw Error('No seat file');return r.json() as Promise<SeatFile>}).then(f=>{files.set(seat,f);return f})
+  // A stalled connection gets a second, fresh request after five seconds.
+  const ask=(wait:number,again:string)=>fetch('../campaign-geography/play/'+encodeURIComponent(seat)+'.json?v='+stamp+again,{signal:AbortSignal.timeout?.(wait)}).then(r=>{if(!r.ok)throw Error('No seat file');return r.json() as Promise<SeatFile>})
+  const job=ask(5000,'').catch(()=>ask(15000,'&again')).then(f=>{files.set(seat,f);return f})
   job.catch(()=>asked.delete(seat))
   asked.set(seat,job)
  }

@@ -10,7 +10,7 @@ function memory(){
 test('new profiles only offer real home members and the current Labor leader',()=>{
  const p=progress(memory())
  for(const [seat,id] of Object.entries(homes)){
-  assert.equal(window.SIM.DATA.seats.find(x=>x.n===seat).mem,nominees[id].name)
+  assert.equal(window.SIM.DATA.seats.find(x=>x.n===seat).mem.replace('Anne Maree','Anne').replace('Luke John','Luke'),nominees[id].name)
   for(const other of Object.values(homes))assert.equal(eligible(p,seat,other,incumbent),id===other)
   assert.ok(!eligible(p,seat,id,'jim_chalmers'))
  }

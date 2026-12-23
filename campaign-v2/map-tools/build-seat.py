@@ -106,6 +106,12 @@ def build(seat,withMap=True):
         p=names.get(n)
         if p and home.covers(Point(p[2],p[1])) and l['g'].buffer(.003).covers(Point(p[2],p[1])):la,lo=p[1],p[2]
         seen.add(n);stops.append([n,round(la,4),round(lo,4)])
+    # New suburbs can be so big that a seat has only a handful. Its polling areas then stand in, those named after a suburb first.
+    if len(stops)<12:
+        extra=[b for b in booths if '(' not in b[5] and b[5] not in seen]
+        for b in sorted(extra,key=lambda b:(not any(b[5].startswith(n+' ') for n in seen),-b[2])):
+            if len(stops)>=14:break
+            seen.add(b[5]);stops.append([b[5],round(b[0],4),round(b[1],4)])
     def unique(rows):
         out={}
         for r in rows:

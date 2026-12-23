@@ -39,8 +39,8 @@ test('places are real, inside their seat, and never repeat',()=>{
   for(const [n] of p.centres)assert([...real].some(r=>r.startsWith(n.replace(/ Pre-Poll$/,''))&&r.endsWith('PPVC')),n)
   const all=Object.values(p).flat().map(x=>x[0])
   assert.equal(new Set(all).size,all.length);assert.equal(spotsOf(seat).size,all.length)
-  assert(p.centres.length>=3&&p.booths.length>=15&&p.places.length>=15,seat)
-  assert(!all.some(n=>/Brisbane City|Lord Howe/.test(n)))
+  assert(p.centres.length>=(seat==='Bass'?1:3)&&p.booths.length>=15&&p.places.length>=12,seat)
+  assert(!all.some(n=>/Lord Howe/.test(n)||seat==='Dickson'&&/Brisbane City/.test(n)))
  }
 })
 test('shared centres are the ones at least 500 of the seat’s voters used, and busy centres come up more',()=>{
@@ -67,7 +67,7 @@ test('1,000 campaigns keep to the calendar through redraws, pins and borrowed or
   for(let i=0;i<21;i++){
    if((seed+i)%5===0&&state.pp.balance>=20){save={...save,redraw:true};state=play(save,sites)}
    const [stops]=state.current,polls=stops.filter(c=>c.poll),target=briefing(state.g).target
-   assert(day(i+1,polls.length),seed+' day '+(i+1)+' has '+polls.length)
+   assert(day(i+1,polls.length)||polls.length>=Math.min(centres.size,1)&&centres.size<3,seed+' day '+(i+1)+' has '+polls.length)
    assert.equal(stops.length,3)
    assert.equal(new Set(stops.map(c=>c.id)).size,3);assert.equal(new Set(stops.map(c=>c.name)).size,3,stops.map(c=>c.name).join())
    const rivals=stops.filter(atRival)

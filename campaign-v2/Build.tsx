@@ -293,7 +293,7 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
  const [pickedLeader,setLeader]=useState<Leader>(incumbent)
  const [pickedNominee,setNominee]=useState<Nominee>()
  const [step,setStep]=useState(0)
- const [leaving,leave]=useState(false)
+ const [leaving,leave]=useState(false),[waiting,wait]=useState(false)
  const [narrow,setNarrow]=useState(()=>innerWidth<=980)
  useEffect(()=>{const q=matchMedia('(max-width:980px)'),f=()=>setNarrow(q.matches);q.addEventListener('change',f);return ()=>q.removeEventListener('change',f)},[])
  const cols=useRef<HTMLDivElement>(null)
@@ -360,9 +360,9 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
   ready&&nominee?status(slot(leader,nominee,seat as SeatName,scenario)):'Not playable yet'
  const canStart=mode==='national'||(ready&&!!nominee)
  async function start(){
-  if(!canStart||leaving)return
+  if(!canStart||leaving||waiting)return
   setTrouble('')
-  if(mode==='local')try{await loadSeat(seat)}catch{setTrouble('Could not load '+seat+'. Check your connection and try again.');return}
+  if(mode==='local')try{wait(true);await loadSeat(seat)}catch{setTrouble('Could not load '+seat+'. Check your connection and try again.');return}finally{wait(false)}
   const pace=animationPace()
   leave(true)
   setTimeout(()=>mode==='national'?national(party,scenario):local({seat:seat as SeatName,nominee:nominee!,leader,scenario}),420*pace)
@@ -497,11 +497,11 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
     <div className="bd-seg" role="radiogroup" aria-label="Starting Conditions">{betaScenarios.map(k=><button key={k} role="radio" aria-checked={scenario===k} onClick={()=>setScenario(k)}>{scenarios[k].title}</button>)}</div>
     <Mood scenario={scenario} tally={forecast.tally} total={forecast.rows.length}/>
     {trouble&&<p className="bd-trouble" role="alert">{trouble}</p>}
-    <button className="bd-start" disabled={!canStart} onClick={start}>{saveLabel}<span aria-hidden="true">→</span></button>
+    <button className="bd-start" disabled={!canStart} onClick={start}>{waiting?'Loading '+seat+'…':saveLabel}<span aria-hidden="true">→</span></button>
    </aside>
   </div>
   <div className="bd-dock">{mode==='local'&&ready&&cand?<span className="bd-faces" aria-label={summary}><img src={'../'+pickerArt(cand).src} alt=""/><img src={'../'+pickerArt(lead).src} alt=""/></span>:<p><span>{summary}</span><b>{mode==='national'?(tally[party]??0)+' seats':difficulty(local1.margin,local1.winner===mine)}</b></p>}
    {step<2?<button className="bd-start" onClick={()=>go(step+1)}>Next: {step===0?'The Cards':'The Race'} <span aria-hidden="true">→</span></button>:
-   <button className="bd-start" disabled={!canStart} onClick={start}>{saveLabel}<span aria-hidden="true">→</span></button>}</div>
+   <button className="bd-start" disabled={!canStart} onClick={start}>{waiting?'Loading '+seat+'…':saveLabel}<span aria-hidden="true">→</span></button>}</div>
  </div>
 }

@@ -20,6 +20,7 @@ export type Vote={polls:number,rivalPoll:boolean,names?:readonly string[],votes?
 /** The rival is at one of the three stops, so the more polling stops there are, the likelier they are at one. */
 export function voteDay(seed:number,turn:number,sites?:Sites):Vote|undefined{
  if(!daily)return
- const polls=pollStops(seed,turn)
+ // A seat can have a single early voting centre, as Bass did in 2025, so a day never offers more polling places than exist.
+ const polls=Math.min(pollStops(seed,turn),(turn>=DAYS?sites?.booths:sites?.centres)?.length??3)
  return {polls,rivalPoll:roll(seed,'rival-polling',turn)<polls/3,names:turn>=DAYS?sites?.booths:sites?.centres,votes:turn>=DAYS?undefined:sites?.votes}
 }

@@ -1,1 +1,47 @@
-{"Lingiari":{"Tennant Creek":3080,"Maningrida":2518,"Galiwinku":2199,"Nhulunbuy":3267,"Wadeye":1924,"Wurrumiyanga":1421,"Gunbalanya":1153,"Milingimbi":1097,"Ngukurr":1088,"Ramingining":915,"Angurugu":883,"Borroloola":755,"Jabiru":755,"Yuendumu":740,"Numbulwar":681,"Yirrkala":657,"Lajamanu":654,"Hermannsburg":551,"Papunya":438,"Santa Teresa":579,"Ali Curung":394,"Kalkarindji":383,"Barunga":337,"Elliott":287,"Yulara":853,"Milikapiti":419}}
+{
+ "Lingiari": {
+  "Tennant Creek": 3080,
+  "Maningrida": 2518,
+  "Galiwinku": 2199,
+  "Nhulunbuy": 3267,
+  "Wadeye": 1924,
+  "Wurrumiyanga": 1421,
+  "Gunbalanya": 1153,
+  "Milingimbi": 1097,
+  "Ngukurr": 1088,
+  "Ramingining": 915,
+  "Angurugu": 883,
+  "Borroloola": 755,
+  "Jabiru": 755,
+  "Yuendumu": 740,
+  "Numbulwar": 681,
+  "Yirrkala": 657,
+  "Lajamanu": 654,
+  "Hermannsburg": 551,
+  "Papunya": 438,
+  "Santa Teresa": 579,
+  "Ali Curung": 394,
+  "Kalkarindji": 383,
+  "Barunga": 337,
+  "Elliott": 287,
+  "Yulara": 853,
+  "Milikapiti": 419
+ },
+ "Leichhardt": {
+  "Aurukun": 1100,
+  "Kowanyama": 1080,
+  "Pormpuraaw": 610,
+  "Lockhart River": 640,
+  "Hope Vale": 1000,
+  "Bamaga": 1190,
+  "New Mapoon": 380,
+  "Umagico": 420,
+  "Injinoo": 560,
+  "Seisia": 290,
+  "Badu Island": 700,
+  "Moa Island": 690,
+  "Coen": 320,
+  "Laura": 130,
+  "Wujal Wujal": 280
+ }
+}

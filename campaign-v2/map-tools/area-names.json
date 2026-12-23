@@ -1,1 +1,64 @@
-{"Lingiari":{"Wadeye":"Katherine"},"Fenner":{"Evatt":"Belconnen"}}
+{
+ "Lingiari": {
+  "Wadeye": "Katherine"
+ },
+ "Fenner": {
+  "Evatt": "Belconnen"
+ },
+ "Ballarat": {
+  "Lake Wendouree": "Ballarat Central"
+ },
+ "Paterson": {
+  "Tanilba Bay": "Nelson Bay"
+ },
+ "Whitlam": {
+  "Oak Flats": "Shellharbour"
+ },
+ "Hawke": {
+  "Melton South": "Melton"
+ },
+ "McEwen": {
+  "Woodend": "Macedon Ranges"
+ },
+ "Bass": {
+  "Trevallyn": "Launceston"
+ },
+ "Canberra": {
+  "Parkes": "Inner South",
+  "Turner": "Civic",
+  "Lyneham": "Inner North",
+  "Curtin": "Woden"
+ },
+ "Blair": {
+  "Raceview": "Ipswich"
+ },
+ "Solomon": {
+  "Parap": "Darwin City",
+  "Driver": "Palmerston"
+ },
+ "Hasluck": {
+  "Caversham": "Midland"
+ },
+ "Boothby": {
+  "Park Holme": "Glenelg"
+ },
+ "Spence": {
+  "Elizabeth East": "Elizabeth"
+ },
+ "Makin": {
+  "Para Vista": "Modbury"
+ },
+ "Leichhardt": {
+  "Redlynch": "Cairns",
+  "Bamaga": "Torres Strait",
+  "Kowanyama": "Western Cape"
+ },
+ "Braddon": {
+  "Somerset": "Burnie",
+  "Ridgley": "West Coast"
+ },
+ "Bean": {
+  "Conder": "Tuggeranong",
+  "Waramanga": "Weston Creek"
+ }
+}

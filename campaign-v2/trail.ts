@@ -37,7 +37,9 @@ export function briefing(g:Run & {leader?:Leader,sites?:Sites}){
  // Prefer places the campaign has left open and avoid repeating the last two visits.
  const unguarded=new Set(g.orders.slice(-3).filter(p=>p.action===0||p.team===0).map(p=>p.venue))
  const vote=dated?voteDay(g.seed,i+1,g.sites):undefined
- const pool=(vote?.rivalPoll&&vote.names||g.sites||news.map(x=>x[1])).filter(n=>!g.targets.slice(-2).includes(n))
+ const every=vote?.rivalPoll&&vote.names||g.sites||news.map(x=>x[1]),fresh=every.filter(n=>!g.targets.slice(-2).includes(n))
+ // With a single early voting centre the rival has to go back to it.
+ const pool=fresh.length?fresh:every
  const left=pool.filter(n=>!unguarded.has(n)),open=vote&&!left.length?pool:left
  const target=vote?.rivalPoll&&vote.votes?byCrowd(g.seed,'rival'+i,open,vote.votes)[0]:open[Math.floor(roll(g.seed,'rival',i)*open.length)]
  const repeat=g.orders.at(-1)?.action

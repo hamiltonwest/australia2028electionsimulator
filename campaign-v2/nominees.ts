@@ -1,18 +1,24 @@
 import {adaptedTraits,style} from './vault.ts'
 import {leaders} from './calendar.ts'
+import {members} from './members.ts'
+import {effectWords,memberEffect,type Stop} from './memberEffects.ts'
 import {atRival,isForum,type Pick3} from './hand.ts'
 
 // Members who are not in the card collection. Everyone else brings their card's name and number.
 const member=(name:string,file:string)=>({name,party:'ALP',grade:'N' as const,number:0,total:0,
  art:{src:'assets/img/members/'+file+'.jpg',pos:'50% 15%',credit:'Parliamentary portrait from the simulator member directory.'}})
+type MemberId=keyof typeof members
+const rest=Object.fromEntries((Object.keys(members) as MemberId[]).filter(id=>!Object.hasOwn(leaders,id)).map(id=>[id,member(members[id][0],members[id][1])])) as Record<Exclude<MemberId,keyof typeof leaders>,ReturnType<typeof member>>
 export const nominees={
  ali_france:{name:'Ali France',party:'ALP',grade:'N',number:0,total:0,
   art:{src:'assets/img/members/ali-france.jpg',pos:'50% 15%',credit:'Parliamentary portrait from the simulator member directory.'}},
  dan_repacholi:member('Dan Repacholi','dan-repacholi'),lisa_chesters:member('Lisa Chesters','lisa-chesters'),
  marion_scrymgour:member('Marion Scrymgour','marion-scrymgour'),rebecca_white:member('Rebecca White','rebecca-white'),
+ ...rest,
  ...leaders
 }
 export type Nominee=keyof typeof nominees
+const memberTraits=Object.fromEntries((Object.keys(members) as MemberId[]).map(id=>{const [,,g,good,b,bad]=members[id];return [id,[g,effectWords(good,false),b,effectWords(bad,true)]]})) as Record<MemberId,string[]>
 export const localTraits={
  ...adaptedTraits({
   field:['Ground Organiser','Local crews gain 2 reach.','Press Pressure','Media crews lose 3 reach.'],
@@ -34,11 +40,11 @@ export const localTraits={
  dan_repacholi:['Coalfields Local','Local Diary cards gain 3 reach.','Straight Talker','Media Diary checks lose 10 percentage points.'],
  lisa_chesters:['Union Organiser','Local crews gain 3 reach.','Backbench Voice','Media Diary cards lose 3 reach.'],
  marion_scrymgour:['Remote Communities Envoy','Stops that cost travel gain 5 reach.','Distant Press','Media crews lose 2 reach.'],
- rebecca_white:['Known Statewide','Stops in small areas gain 5 reach.','State Record','Media Diary cards lose 2 reach.']
+ rebecca_white:['Known Statewide','Stops in small areas gain 5 reach.','State Record','Media Diary cards lose 2 reach.'],
+ ...memberTraits
 } satisfies Record<Nominee,string[]>
 
 /** What the Wave 1 members add to a plan: [reach, odds]. `area` is where the stop is, when the seat has areas. */
-type Stop={size:'large'|'medium'|'small',near:boolean}
 const traitRules:Partial<Record<Nominee,(p:Pick3,repeat:boolean,area?:Stop)=>[reach:number,odds?:number]>>={
  chris_bowen:([,d,c])=>[(d.tag==='media'&&c.tag==='media'?5:0)-(c.tag==='local'?2:0)],
  mark_butler:([,d,c])=>[(isForum(d)?6:0)-(c.tag==='local'?1:0)],
@@ -55,6 +61,7 @@ export function localEffect(id:Nominee|undefined,[v,d,c]:Pick3,repeat:boolean,lo
  let reach=0,odds=0
  const rule=id&&traitRules[id]
  if(rule)[reach,odds=0]=rule([v,d,c],repeat,area)
+ else if(id&&Object.hasOwn(members,id)){const [,,,good,,bad]=members[id as MemberId];[reach,odds]=memberEffect(good,bad,{v,d,c,repeat,area})}
  else if(id==='ali_france'||style(id)==='forum'){
   if(isForum(d))reach=5
   if(d.tag==='media')odds=id==='ali_france'&&lowSupport?-5:-10

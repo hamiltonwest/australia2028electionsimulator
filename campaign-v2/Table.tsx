@@ -20,7 +20,7 @@ import {Outcome,Shares} from './Outcome'
 import {Night} from './Night'
 import {classifyTurn,turnTotal,comboSlots} from './verdict'
 import {turnStory} from './headlines'
-import {house,inFinal,laborShare,shareTable,houseLine,houseSlices,scenarios,type Scenario,type Round} from './house'
+import {house,inFinal,laborShare,onlySeat,shareTable,houseLine,houseSlices,scenarios,type Scenario,type Round} from './house'
 import {nationalTrail} from './national'
 import {campaign as stakeDay,momentumOf,STAKES,type Lean} from './stakes'
 import {DEAL_DAY,deals,followFrom,honour,overrides,rivalNews,rivalReply,type Htv,type Overrides,type RivalDeal} from './preferences'
@@ -133,7 +133,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const homeHtv=useMemo(()=>save.htv&&htvDefaults?overrides(save.htv,htvDefaults,rivalDeal):undefined,[save.htv,htvDefaults,rivalDeal])
  const leanOf=(cards?:Overrides):Lean=>{
   const sw=nationalTrail(save.seed,DAYS,d,window.ENGINE.count,scenario).swing,lo=-30
-  const shares=shareTable(Array.from({length:61},(_,k)=>house(d,window.ENGINE.count,seat,lo+k,sw,scenario,cards).local))
+  const shares=shareTable(Array.from({length:61},(_,k)=>house(onlySeat(d,seat),window.ENGINE.count,seat,lo+k,sw,scenario,cards).local))
   return {c:shares[-lo],lo,shares}
  }
  // B2 stakes (beta local campaigns): the seat's share with no campaign, for every local primary point from −30 to +30.
@@ -145,7 +145,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   const s=d.seats.find(x=>x.n===seat) as {fz?:number[]}|undefined,dfac=(window.SIM.DATA as unknown as {dfac:{k:string,load:number[]}[]}).dfac
   if(!s?.fz)return undefined
   const sw=nationalTrail(save.seed,DAYS,d,window.ENGINE.count,scenario).swing
-  return groups.map(x=>{const st=stepOf(x,s.fz!,dfac),l=house(d,window.ENGINE.count,seat,0,sw,scenario,leanCards(st.lean,htvDefaults),st.mix).local
+  return groups.map(x=>{const st=stepOf(x,s.fz!,dfac),l=house(onlySeat(d,seat),window.ENGINE.count,seat,0,sw,scenario,leanCards(st.lean,htvDefaults),st.mix).local
    return Math.round((laborShare(l)-lean.c)*100)/100})
  },[lean,htvDefaults,seat,scenario,save.seed])
  const presences=useMemo(()=>{const s=d.seats.find(x=>x.n===seat) as {fz?:number[]}|undefined,dfac=(window.SIM.DATA as unknown as {dfac:{k:string,load:number[]}[]}).dfac
