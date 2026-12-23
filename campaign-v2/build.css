@@ -272,7 +272,7 @@ div.bd-areas.none{display:grid;place-items:center;min-height:110px;color:var(--s
 /* Narrower desktops */
 @media (max-width:1240px) and (min-width:981px){
  .bd-cols{grid-template-columns:290px minmax(0,1fr) 320px}
- .bd-card{width:min(250px,44vh)}.bd-card.c1{left:calc(50% - 210px)}.bd-card.c2{left:calc(50% - 30px)}
+ .bd-card{width:min(250px,44vh)}.bd-card.c1:not(.solo){left:calc(50% - 210px)}.bd-card.c2{left:calc(50% - 30px)}
  .bd-big>b{font-size:38px}.bd-race h2{font-size:34px}
 }
 
