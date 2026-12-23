@@ -65,7 +65,7 @@ export function Night({deal,result,leader,side='ALP',seat,scenario,seed,names:gi
  },[k])
 
  const now=k?t[k-1]:undefined
- const labor=now?.tpp
+ const labor=done?mine:now?.tpp
  const lead=labor===undefined?undefined:labor>=50
  const live=primaryAt(primary,mine,labor,rival,me)
  const top=Math.max(...Object.values(live))

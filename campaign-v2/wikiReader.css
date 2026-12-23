@@ -24,3 +24,10 @@ html,body{margin:0;background:white;color:#202122;overflow:visible}
  #story p:first-child{order:-1}
  #article,#reader>nav,#reader>small:first-of-type{order:-2}
 }
+#restore{min-height:44px;padding:6px 14px;background:#f8f9fa;border:1px solid #a2a9b1;font:600 14px sans-serif;color:#36c;cursor:pointer}
+#future .pmscroll{max-height:none;overscroll-behavior:auto}
+#future .pmhead{padding-right:0}
+#future .pmh{display:none}
+#future .pmacts{flex-wrap:wrap}
+#future .pmdl{min-height:44px}
+#future{min-width:0}

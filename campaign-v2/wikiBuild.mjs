@@ -8,6 +8,20 @@ function between(source,start,end){
  if(a<0||b<0)throw Error('Review sandbox article boundary '+start)
  return source.slice(a,b)
 }
+function adapt(source,from,to){
+ if(!source.includes(from))throw Error('Review sandbox integration '+from)
+ return source.replace(from,to)
+}
+// Preserve the sandbox probabilities and controls. Isolate its record book and
+// replace only the session salt (the campaign restores RUNNO and the variation).
+function timeline(){
+ let pm=read('../assets/js/pm-list.js')
+ pm=adapt(pm,'const PMSALT=Math.random().toString(36).slice(2,8);',"const PMSALT='campaign-v1';")
+ pm=adapt(pm,'aus28_pm_records_v1','campaign_pm_records_v1')
+ pm=adapt(pm,'if(recKey!==lastRecSig){','if(recKey!==lastRecSig && !window.revisiting){')
+ pm=adapt(pm,'wrap.append(h,clone);',"h.append(' · Simulated history');wrap.append(h,clone);")
+ return pm
+}
 export function wikiSource(){
  const app=read('../assets/js/app.js')
  const vars=new Set(('EV LP HELD INC gOf col LEAD TB ORIGINAL_LEADERSHIP originalLeadership originalIncumbent originalGroup FAC FACORD FACN isNationalsMember SINCE PHOTO MOODPICS PH_M FEM FFN isFem phOf partyNames majorBrand CNAMES CINDS BASE isLaborSplit S $ STN GI S2 SCOL scol seed EL_ENROL elYear fmt1 REPLAY SENATE SENCAND senNew SENBY WIKI WSTATE wikiURL COASUB TPP25 TCP25 TCP_COA PH_CAND WPIB_CSS').split(' '))
@@ -16,12 +30,13 @@ export function wikiSource(){
  const selected=src.statements.filter(s=>ts.isVariableStatement(s)?vars.delete(s.declarationList.declarations[0].name.getText()):ts.isFunctionDeclaration(s)&&funcs.delete(s.name.text))
  if(vars.size||funcs.size)throw Error('Missing sandbox definitions '+[...vars,...funcs])
  return [
+  timeline(),
   between(app,'const DATA =','function applyCind('),
   ...selected.map(s=>s.getText()),
   'Object.entries(window.SIM.PHALIAS).forEach(([a,b])=>{if(PHOTO[b]&&!PHOTO[a])PHOTO[a]=PHOTO[b]});',
   between(app,'function renderArticle(){','  const lead=`<p>The <b>${elYear()} Australian federal election'),'return box;}',
   between(app,"{const st=document.createElement('style');st.id='wpib-css'",'// "Download infobox"'),
-  between(app,"document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ibdl]')",'// infobox portraits:'),
+  adapt(between(app,"document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ibdl]')",'// infobox portraits:'),'wrap.appendChild(clone);',"wrap.append('Simulated history',clone);"),
   read('./wikiStory.js').replaceAll('export function ','function '),
   read('./wikiBridge.js')
  ].join('\n')

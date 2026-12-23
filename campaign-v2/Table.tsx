@@ -62,13 +62,40 @@ function begin(seed:number,leader?:Leader,nominee?:Nominee):CardSave{
 }
 const random=()=>crypto.getRandomValues(new Uint32Array(1))[0]
 const locations=(seat:SeatName)=>daily?localSites(seat):seat==='Dickson'?venues.filter(n=>!n.includes('Brisbane City')):results(seat).b.filter(b=>b[4]===1&&b[0]!=null&&b[1]!=null).map(b=>b[5]).sort()
+// Reload must replay with the same stakes, preference deal and voter groups as the desk.
+function conditions(save:CardSave,seat:SeatName,scenario:Scenario){
+ const side=sideOf(seat),mine=wordsOf(seat),me=groupOf(side)
+ const who:Who|undefined=side==='ALP'?undefined:{me,foe:foeOf(house(onlySeat(d,seat),window.ENGINE.count,seat,0,undefined,scenario).local,side)}
+ const htvDefaults=trial?window.ENGINE.htvDefault(d):undefined
+ const rivalDeal:RivalDeal=save.htv?rivalReply(save.seed,save.htv.deal,save.htv.who):null
+ const homeHtv=save.htv&&htvDefaults?overrides(save.htv,htvDefaults,rivalDeal):undefined
+ const leanOf=(cards?:Overrides):Lean=>{
+  const sw=nationalTrail(save.seed,DAYS,d,window.ENGINE.count,scenario).swing,lo=-30
+  const shares=shareTable(Array.from({length:61},(_,k)=>house(onlySeat(d,seat),window.ENGINE.count,seat,lo+k,sw,scenario,cards,undefined,side).local),side)
+  return {c:shares[-lo],lo,shares}
+ }
+ // B2 stakes (beta local campaigns): the seat's share with no campaign, for every local primary point from −30 to +30.
+ const lean=trial&&save.leader&&save.experiment?leanOf():undefined
+ const later=lean&&homeHtv?leanOf(homeHtv):undefined
+ // H2: what one step of standing with each voter group is worth here, in share points (counted once per seat).
+ const worth=(()=>{
+  if(!lean||!htvDefaults)return undefined
+  const s=d.seats.find(x=>x.n===seat) as {fz?:number[]}|undefined,dfac=(window.SIM.DATA as unknown as {dfac:{k:string,load:number[]}[]}).dfac
+  if(!s?.fz)return undefined
+  const sw=nationalTrail(save.seed,DAYS,d,window.ENGINE.count,scenario).swing
+  return groups.map(x=>{const st=stepOf(x,s.fz!,dfac,me,who?.foe),l=house(onlySeat(d,seat),window.ENGINE.count,seat,0,sw,scenario,leanCards(st.lean,htvDefaults,me),st.mix,side).local
+   return Math.round((shareOf(l,side)-lean.c)*100)/100})
+ })()
+ return {side,mine,me,who,htvDefaults,rivalDeal,homeHtv,leanOf,lean,later,worth}
+}
 function load(scenario:Scenario,seat:SeatName,leader?:Leader,nominee?:Nominee):CardSave|null{
  try{
   const raw=localStorage.getItem(slot(leader,nominee,seat,scenario))
   if(!raw)return begin(random(),leader,nominee)
   const save=JSON.parse(raw)
   if(save.leader!==leader||save.nominee!==nominee)return null
-  play(save,locations(seat))
+  const {lean,later,worth}=conditions(save,seat,scenario)
+  play(save,locations(seat),lean,later,worth)
   return save
  }catch{return null}
 }
@@ -131,28 +158,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  // B2 stakes (beta local campaigns): the seat's share with no campaign, for every local primary point from −30 to +30.
  // H3: preference deals struck on the evening of day 8 change the home seat's cards from day 9.
  // Whose campaign this is: the sitting member's party. `foe` is the main opponent on the seat's opening polls.
- const side=sideOf(seat),mine=wordsOf(seat),me=groupOf(side)
- const who=useMemo<Who|undefined>(()=>side==='ALP'?undefined:{me,foe:foeOf(house(onlySeat(d,seat),window.ENGINE.count,seat,0,undefined,scenario).local,side)},[side,me,seat,scenario])
- const htvDefaults=useMemo(()=>trial?window.ENGINE.htvDefault(d):undefined,[])
- const rivalDeal:RivalDeal=save.htv?rivalReply(save.seed,save.htv.deal,save.htv.who):null
- const homeHtv=useMemo(()=>save.htv&&htvDefaults?overrides(save.htv,htvDefaults,rivalDeal):undefined,[save.htv,htvDefaults,rivalDeal])
- const leanOf=(cards?:Overrides):Lean=>{
-  const sw=nationalTrail(save.seed,DAYS,d,window.ENGINE.count,scenario).swing,lo=-30
-  const shares=shareTable(Array.from({length:61},(_,k)=>house(onlySeat(d,seat),window.ENGINE.count,seat,lo+k,sw,scenario,cards,undefined,side).local),side)
-  return {c:shares[-lo],lo,shares}
- }
- // B2 stakes (beta local campaigns): the seat's share with no campaign, for every local primary point from −30 to +30.
- const lean=useMemo(()=>trial&&save.leader&&save.experiment?leanOf():undefined,[save.seed,save.leader,save.experiment,scenario,seat])
- const later=useMemo(()=>lean&&homeHtv?leanOf(homeHtv):undefined,[lean,homeHtv])
- // H2: what one step of standing with each voter group is worth here, in share points (counted once per seat).
- const worth=useMemo(()=>{
-  if(!lean||!htvDefaults)return undefined
-  const s=d.seats.find(x=>x.n===seat) as {fz?:number[]}|undefined,dfac=(window.SIM.DATA as unknown as {dfac:{k:string,load:number[]}[]}).dfac
-  if(!s?.fz)return undefined
-  const sw=nationalTrail(save.seed,DAYS,d,window.ENGINE.count,scenario).swing
-  return groups.map(x=>{const st=stepOf(x,s.fz!,dfac,me,who?.foe),l=house(onlySeat(d,seat),window.ENGINE.count,seat,0,sw,scenario,leanCards(st.lean,htvDefaults,me),st.mix,side).local
-   return Math.round((shareOf(l,side)-lean.c)*100)/100})
- },[lean,htvDefaults,seat,scenario,save.seed])
+ const {side,mine,me,who,htvDefaults,rivalDeal,homeHtv,leanOf,lean,later,worth}=useMemo(()=>conditions(save,seat,scenario),[save.seed,save.leader,save.experiment,save.htv,seat,scenario])
  const presences=useMemo(()=>{const s=d.seats.find(x=>x.n===seat) as {fz?:number[]}|undefined,dfac=(window.SIM.DATA as unknown as {dfac:{k:string,load:number[]}[]}).dfac
   return groups.map(x=>{const k=dfac.findIndex(f=>f.k===x.fac);return presence(k<0?0:s?.fz?.[k]??0)})},[seat])
  const {g,due,pp,previous,current:dealt,stamina,promise,journal,pending,history,stake,today:dawn,htvDue}=useMemo(()=>play(save,locations(seat),lean,later,worth),[save,seat,lean,later,worth])
@@ -485,7 +491,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
       end:{label:last?'Count Votes':'End Turn',disabled:!all||over||!!queued?.reason,act:()=>{if(all&&!over&&!queued?.reason)reset({...commit(save,all,held?keep:undefined,canPledge&&pledge,convert),review:'turn'})}}}}/>:
      done&&trial&&local?<Night deal={save.htv?.deal} result={result} leader={leader&&leader!=='campaign_manager'?leaders[leader].name:undefined} side={side} seat={seat} scenario={scenario} seed={save.seed} names={result.names} primary={local.primary} won={won}
       pair={inFinal(local,side)?[side,local.winner===side?local.runner:local.winner]:[local.winner,local.runner]}
-      yours={alp} share={inFinal(local,side)?alp:50+local.margin} standing={g.standing} onCount={setCounting} nation={nation} member={nominee?nominees[nominee].name:undefined} actions={<>
+      yours={alp} share={inFinal(local,side)?shareOf(local,side):50+local.margin} standing={g.standing} onCount={setCounting} nation={nation} member={nominee?nominees[nominee].name:undefined} actions={<>
       <button type="button" onClick={()=>reset(begin(random(),leader,nominee))}>New Campaign</button>
       <button type="button" className="second" onClick={()=>reset({...begin(save.seed,leader,nominee),revision:save.revision})}>Replay Seed {save.seed}</button></>}>
       <h3>First Preferences</h3>

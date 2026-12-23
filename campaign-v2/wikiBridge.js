@@ -27,10 +27,60 @@ function finalRecord({result,side,leader,member}){
  const dist=likeCount.map(med=>({med,p95:med}))
  R={likely,likeCount,dist,primary,tpp,senState:[],senCentral:{tot,st},gov,outcome}
 }
-window.readElection=election=>{
+// A replay of the same seed may produce a different House. Identify the count
+// as well as the campaign, and never inject stored markup into the document.
+function historyFor(election,version){
+ const {scenario,seed,member,leader,result}=election
+ const signature=JSON.stringify([scenario,seed,member,leader,result.local.name,R.likely,R.primary,R.tpp])
+ let hash=2166136261
+ for(const ch of signature)hash=Math.imul(hash^ch.charCodeAt(0),16777619)>>>0
+ const key=version+'wiki1_'+seed+'_'+hash
+ let saved
+ try{saved=JSON.parse(localStorage.getItem(key))}catch{}
+ window.revisiting=!!saved
+ RUNNO=saved?.salt??crypto.getRandomValues(new Uint32Array(1))[0]
+ if(saved?.enrol)EL_ENROL.set(R,saved.enrol)
+ const state={version:1,salt:RUNNO,enrol:elEnrol(R),selected:saved?.selected||0,latest:saved?.latest||0}
+ return {state,save(){
+  try{localStorage.setItem(key,JSON.stringify(state))}
+  catch{document.getElementById('warning').textContent='Timeline changes will last only until this page closes.'}
+ }}
+}
+function futureArticle(info,history,pending){
+ const future=document.getElementById('future'),restore=document.getElementById('restore')
+ const {state,save}=history
+ state.inputs=info
+ if(pending){
+  future.textContent=R.outcome==='pending'?'Government formation remained unresolved. The incumbent government continued in a caretaker capacity.':'The incoming prime minister had yet to be confirmed.'
+  save()
+  return
+ }
+ function show(){
+  future.innerHTML=window.pmListHTML({...info,_reroll:state.selected})
+  restore.hidden=!state.selected
+  save()
+ }
+ // Keep the sandbox filters, notes and download handlers. Control the variation
+ // here so restoring the original never overwrites or repeats the latest roll.
+ document.addEventListener('click',e=>{
+  const reroll=e.target.closest('[data-pmreroll]')
+  if(!reroll&&e.target!==restore)return
+  e.stopImmediatePropagation()
+  window.revisiting=!reroll
+  state.selected=reroll?++state.latest:0
+  show()
+  future.querySelector('[data-pmreroll]')?.focus({preventScroll:true})
+ },true)
+ show()
+}
+window.readElection=(election,version)=>{
  finalRecord(election)
+ const history=historyFor(election,version)
  document.getElementById('box').innerHTML=renderArticle()
  const info=window.__pmInfo
+ const retained=new Set(info.keep.map(row=>row[0]))
+ const defeated=D.seats.filter((s,i)=>R.likely[i]!==gOf(s)).map(s=>HELDBY[s.n]||s.mem)
+ info.lost=[...new Set([...info.lost,...defeated])].filter(n=>n&&n!=='—'&&!retained.has(n))
  const pending=R.outcome==='pending'||!info.name||info.chamber==='none'||info.lost.includes(info.name)
  if(pending)document.querySelector('.wpmr p').textContent='Pending'
  document.querySelector('.pollink')?.closest('tr')?.remove()
@@ -54,5 +104,5 @@ window.readElection=election=>{
   const target=document.getElementById(link.dataset.jump)
   target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView()
  })
- if(!pending)document.getElementById('future').innerHTML=window.pmListHTML(info)
+ futureArticle(info,history,pending)
 }

@@ -23,3 +23,7 @@
 }
 @keyframes wikiIn{from{opacity:0}}
 iframe.wikiPage{display:block;width:100%;height:100%;border:0}
+.wikiDesk[popover]{width:auto;height:auto;max-width:none;max-height:none;border:0;margin:0;padding:0}
+.wikiDesk::backdrop{background:#091324df}
+.cdesk:has(.wikiDesk.wide) .topBar{visibility:hidden}
+@media(max-width:980px){.cdesk:has(.wikiDesk.reading) .topBar{visibility:hidden}}
