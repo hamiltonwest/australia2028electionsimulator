@@ -12,14 +12,15 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 - Full map screen, collector cards, news ticker, newspaper events, voter groups, preference deals on day 8 and a live election night for local seats.
 - **Margin Goal:** seats where par is 55% or more ask for a strong campaign (par plus 1.5). It shows on the build page, in the news ticker and on election night, and earns the Bigger Mandate achievement.
 
+- **Wikipedia on Election Night · WIKI-1–4** — After both counts finish, switch from the map to the [election article and ten-year PM list](DESIGN-BRIEF.md#2h-wikipedia-on-election-night). Local beta only. [Stages and checks](#wikipedia-delivery-plan).
+
 **Next, in order**
 
-1. **Wikipedia on Election Night · WIKI-1–4** — [Design brief §2H and draft layout](DESIGN-BRIEF.md#2h-wikipedia-on-election-night). Start with the second page in the left results window of the local beta. Deliver the election article, exact sandbox infobox and future prime minister article before M5. [Stages and checks](#wikipedia-delivery-plan).
-2. **M5 · National map** ([MAP-BRIEF section 9](MAP-BRIEF.md#9-order-of-work)): home base, state standing, planes and seats in play. A big job. Build **H5** national preference deals with it ([PREFERENCES-BRIEF](PREFERENCES-BRIEF.md)). Measure national balance again afterwards.
-3. **N1 · New cards** ([CARD-CATALOGUE](CARD-CATALOGUE.md)): the first batch of the plan for 150 different cards. Then C3 finite decks, N2, N3, N4 and C4.
-4. **National election night**, to match the local one. National campaigns still end on a plain results card. Connect the same Wikipedia page when this screen is ready.
-5. **Phase E · National questions and debate** (stages 4.2–4.3 below). It can run alongside the new cards from N2.
-6. **P4 · Binder and Store** on the build page ([BUILD-BRIEF](BUILD-BRIEF.md)). It changes no rules, so it can run at any time.
+1. **M5 · National map** ([MAP-BRIEF section 9](MAP-BRIEF.md#9-order-of-work)): home base, state standing, planes and seats in play. A big job. Build **H5** national preference deals with it ([PREFERENCES-BRIEF](PREFERENCES-BRIEF.md)). Measure national balance again afterwards.
+2. **N1 · New cards** ([CARD-CATALOGUE](CARD-CATALOGUE.md)): the first batch of the plan for 150 different cards. Then C3 finite decks, N2, N3, N4 and C4.
+3. **National election night**, to match the local one. National campaigns still end on a plain results card. Connect the same Wikipedia page when this screen is ready.
+4. **Phase E · National questions and debate** (stages 4.2–4.3 below). It can run alongside the new cards from N2.
+5. **P4 · Binder and Store** on the build page ([BUILD-BRIEF](BUILD-BRIEF.md)). It changes no rules, so it can run at any time.
 
 **Must do before the beta replaces the standard game**
 
@@ -37,11 +38,11 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 ## Wikipedia delivery plan
 
-**Next task · planned, beta only.** [Design brief §2H](DESIGN-BRIEF.md#2h-wikipedia-on-election-night) defines the page, data and acceptance checks. WIKI-1–4 are the first release. WIKI-5–6 are follow-ups and do not delay M5.
+**First release · local beta.** [Design brief §2H](DESIGN-BRIEF.md#2h-wikipedia-on-election-night) defines the page, data and acceptance checks. WIKI-1–4 are the first release. WIKI-5–6 are follow-ups and do not delay M5.
 
-| Stage | Deliverable | Check before moving on |
+| Stage | Deliverable | Regression checks |
 | --- | --- | --- |
-| **WIKI-1 · Start here** | Add Election Night and Wikipedia tabs to the left window. Keep the broadcast first, with the existing results rail on desktop. | Unlock only after both counts settle. Test Skip, returning to a finished run, map position, independent scrolling and phone navigation. |
+| WIKI-1 · Page switch | Add Election Night and Wikipedia tabs to the left window. Keep the broadcast first, with the existing results rail on desktop. | Unlock only after both counts settle. Test Skip, returning to a finished run, map position, independent scrolling and phone navigation. |
 | WIKI-2 · Election record and infobox | Capture the completed 150-seat result and government formation. Feed the sandbox election infobox its campaign inputs. | Match sandbox output 1:1 at equal widths. Reconcile votes, leaders, seats, date and any pending government. |
 | WIKI-3 · Election article | Write the opening paragraphs from the result, with notable contests, the player’s electorate and relevant campaign events. | Check majority, hung, upset and split local/national outcomes against the same record. |
 | WIKI-4 · Prime ministers | Start a new full-width article below the first. Reuse the sandbox list, controls and ten-year generator 1:1. | Reopening preserves the timeline. A deliberate reroll changes only the future. Verify the original can be restored. |
@@ -117,7 +118,7 @@ This page sets the delivery order and tracks progress. The [interface brief](UI-
 | Top bar | T1–T3 | See who you are, whether you are winning and what needs attention in one bar | T1–T3 in beta |
 | Between-turn events | V1–V3 | See what each answer does before choosing it | In beta for local campaigns |
 | Balance | B1–B5 | Separate scenario difficulty from card, leader and event balance | B2 local stakes in beta. National and Corio next |
-| Wikipedia | WIKI-1–4 | Read the election result and the following decade as two articles | **Next** · WIKI-5–6 later |
+| Wikipedia | WIKI-1–4 | Read the election result and the following decade as two articles | **Local beta** · WIKI-5–6 later |
 | E | E5, D4 follow-up, UI-5, 4.2–4.3 | Face a national question each turn and a debate on turn four | Planned after national election night |
 | F | 4.4–6.0 | Resolve the election, pursue leadership and build a collection | Planned |
 | G | 6.1–7.0 | Expand playable campaigns and prepare for release | Proposed |

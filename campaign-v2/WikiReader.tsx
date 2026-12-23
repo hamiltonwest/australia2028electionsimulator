@@ -5,7 +5,7 @@ import style from './wikiReader.css?raw'
 
 // All scripts and styles come from this build or the site's own sandbox assets.
 // Pass the result separately so no save data becomes executable markup.
-const page=`<!doctype html><html lang="en-AU"><head><meta charset="utf-8">
+const page=`<!doctype html><html lang="en-AU" data-theme="light"><head><meta charset="utf-8">
 <base href="${new URL('../',location.href).href}">
 <link rel="stylesheet" href="assets/css/site.css">
 <style>${style}</style></head><body>
@@ -26,6 +26,9 @@ ${['sim-data','engine','labor-split','facts-2025'].map(name=>'<script src="asset
 export default function WikiReader({election}:{election:Election}){
  return <iframe className="wikiPage" title="Simulated election history" srcDoc={page} onLoad={e=>{
   const frame=e.currentTarget.contentWindow as Window&{readElection:(r:Election,version:string)=>void}
+  frame.addEventListener('keydown',event=>{
+   if(event.key==='Escape')window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))
+  })
   try{frame.readElection(election,trialPrefix)}catch(error){
    console.error(error)
    frame.document.getElementById('reader')?.prepend('The article could not load. Reopen the campaign to retry.')

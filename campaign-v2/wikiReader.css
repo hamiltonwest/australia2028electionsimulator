@@ -1,12 +1,10 @@
-html,body{margin:0;background:white;color:#202122;overflow:visible}
+html,body{margin:0;padding:0;background:white;color:#202122;overflow:visible}
 #reader{padding:20px 24px 80px;max-width:1450px;margin:auto;font:16px/1.6 sans-serif}
 #reader>h1{clear:both;font:normal 32px/1.25 Georgia,serif;border-bottom:1px solid #a2a9b1;margin:0 0 8px;padding:8px 0}
 #reader .qf,#reader .pmlist{position:static!important;transform:none;visibility:visible;transition:none;box-shadow:none;padding:0;max-width:100%!important;overflow:visible;background:white}
-#reader .qf{float:right!important;width:min(48%,510px)!important;margin:8px 0 16px 22px!important}
 #reader .pmlist{width:100%;margin-top:10px!important}
-@media(max-width:880px){
+@media(max-width:849px){
  #reader{padding:12px}
- #reader .qf{float:none!important;width:min(100%,510px)!important;margin:14px auto!important}
  #reader>h1{font-size:28px}
 }
 #reader nav{display:flex;gap:0 18px;flex-wrap:wrap;border-bottom:1px solid #c8ccd1;margin-bottom:8px}
@@ -17,7 +15,7 @@ html,body{margin:0;background:white;color:#202122;overflow:visible}
 #story p,#reader>p{font:16px/1.6 sans-serif;color:#202122;margin:1em 0}
 #reader #box{display:flow-root;float:right;width:min(48%,510px);margin:8px 0 16px 22px}
 #reader #box .qf{width:100%!important;margin:0!important}
-@media(max-width:880px){
+@media(max-width:849px){
  #reader{display:flex;flex-direction:column}
  #reader #box{float:none;width:100%;max-width:510px;align-self:center;margin:12px 0}
  #story{display:contents}
@@ -31,3 +29,8 @@ html,body{margin:0;background:white;color:#202122;overflow:visible}
 #future .pmacts{flex-wrap:wrap}
 #future .pmdl{min-height:44px}
 #future{min-width:0}
+/* Let long leader electorates and their state flags wrap on narrow phones. */
+@media(max-width:380px){
+ #reader .wpib .wnw{white-space:normal}
+ #reader .wpib td{overflow-wrap:anywhere}
+}

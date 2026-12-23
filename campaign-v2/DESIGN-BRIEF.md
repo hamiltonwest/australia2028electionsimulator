@@ -4,7 +4,7 @@
 
 ### Start here if taking over development
 
-Read [AGENTS.md](../AGENTS.md), then "Where things stand" at the top of the [roadmap](ROADMAP.md). Work on `main`. Start with [§2H · Wikipedia on Election Night](#2h-wikipedia-on-election-night), WIKI-1. The national map (M5) follows WIKI-1–4.
+Read [AGENTS.md](../AGENTS.md), then "Where things stand" at the top of the [roadmap](ROADMAP.md). Work on `main`. Start with M5 and H5. [§2H · Wikipedia on Election Night](#2h-wikipedia-on-election-night) covers the local beta reader.
 
 This is the consolidated brief. The roadmap tracks delivery. Earlier card and interface studies include proposals and historical observations. For implemented behaviour, check the code and tests at the revision you are working on. The balance targets and event flow below are proposals unless explicitly described as shipped.
 
@@ -707,7 +707,16 @@ Election night should be the moment players play towards. In beta local campaign
 
 ## 2H. Wikipedia on Election Night
 
-**Next task · planned for the beta.** Follow the [roadmap stages](ROADMAP.md#wikipedia-delivery-plan). Start with the local Election Night screen in §2G. Reuse the same article when the national campaign receives its own election night. Leave the standard game, classic collection, sandbox behaviour and campaign balance unchanged.
+**First release · local beta.** The broadcast remains the default. Select Wikipedia once both counts finish. On phones, Election Night returns to results. Desktop also has Expand and Collapse.
+
+**Implementation notes**
+
+- `WikiStage.tsx` keeps the map mounted. `WikiReader.tsx` loads an isolated document on demand. `wikiBuild.mjs` extracts the sandbox infobox, its styles, PNG export and the PM list from source at build time. Review the extraction boundaries and rebuild after changing the sandbox. No second House simulation runs.
+- `wikiBridge.js` joins divisions by name and uses the completed campaign's weighted primaries and TPP. The Senate count, registration and turnout are sandbox estimates. `wikiStory.js` follows the engine's majority and support order. The PM list waits if the numbers or the incoming leader's eligibility are unresolved. There is no independent party-room succession simulation.
+- A build-scoped record stores the turnout estimate, generator inputs, random salt and selected variation. Variation zero reproduces the original. The beta uses a separate PM record book. A new beta build resets campaigns as usual. Completed saves replay the same polling, preference and voter group inputs as the active desk.
+- The first article includes local first preferences, the preference agreement, final pair, comparable swing and best booth where available. The campaign supplies the player's name and parties for opponents. The broadcast map stays on the first page. The sandbox-only polls shortcut and by-election cards are omitted. Full article export, additional local details and archives remain later work.
+
+Follow the [roadmap stages](ROADMAP.md#wikipedia-delivery-plan). Start with the local Election Night screen in §2G. Reuse the same article when the national campaign receives its own election night. Leave the standard game, classic collection, sandbox behaviour and campaign balance unchanged.
 
 ### WIKI-1 · A second page in the left window
 
@@ -920,7 +929,7 @@ The sample sizes and review thresholds above are proposed working targets. Recor
 
 ## 5. Next feature and later roadmap
 
-**Next · [Wikipedia on Election Night](#2h-wikipedia-on-election-night).** Deliver WIKI-1–4 first. Resume M5 and H5 afterwards, then new cards and national election night in [roadmap order](ROADMAP.md). The national story work below remains planned.
+**Next · M5 and H5.** Follow with new cards and national election night in [roadmap order](ROADMAP.md). The national story work below remains planned.
 
 **Phase E · 4.2–4.3 / E5 / UI-5.** Audit the classic question bank, photographs and credit lines. Tag questions by office, topic, date, geographical scope and repeat eligibility. Start with one complete PM event and one opposition event. Save the pending question ID and the committed answer. Show a short response report with affected states or seat types, the political trade-off and any deadline. Use the existing preference count for all 150 seats. Avoid granting the same benefit through both legacy swing and a new track effect.
 

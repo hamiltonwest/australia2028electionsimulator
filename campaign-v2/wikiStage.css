@@ -1,6 +1,6 @@
 .wikiDesk{background:#101c2c;color:white;border-radius:8px;overflow:hidden}
 .wikiDesk nav{display:flex;align-items:center;gap:4px;padding:3px}
-.wikiDesk nav button{font:700 15px 'Source Sans 3',sans-serif;background:none;color:white;padding:0 12px;min-height:44px;border:0;border-radius:5px;cursor:pointer}
+.wikiDesk nav button{font:700 15px 'Source Sans 3',sans-serif;background:none;color:white;padding:0 12px;min-height:44px;border:0;border-radius:5px;cursor:pointer;text-align:center}
 .wikiDesk nav button[aria-pressed=true]{background:#f2d48f;color:#121c29}
 .wikiDesk nav button:disabled{opacity:.55;cursor:wait}
 .wikiDesk nav b{font:22px Georgia}

@@ -1,7 +1,8 @@
 import {lazy,Suspense,useEffect,useLayoutEffect,useRef,useState,type ReactNode} from "react"
-const Reader=lazy(()=>import("./WikiReader"))
 import type {House} from './house'
 import './wikiStage.css'
+
+const Reader=lazy(()=>import('./WikiReader'))
 
 export type Election={deal?:string,booth?:string,result:House,seed:number,scenario:string,side:string,member?:string,leader?:string}
 
@@ -32,9 +33,7 @@ export function WikiStage({children,settled,election}:{children:ReactNode,settle
   if(!active)return
   function escape(e:KeyboardEvent){if(e.key==='Escape')wide?expand(false):close()}
   window.addEventListener('keydown',escape)
-  const frame=desk.current?.querySelector('iframe')?.contentWindow
-  frame?.addEventListener('keydown',escape)
-  return ()=>{window.removeEventListener('keydown',escape);frame?.removeEventListener('keydown',escape)}
+  return ()=>window.removeEventListener('keydown',escape)
  },[active,wide])
  return <div className="nStage">
   <div ref={desk} className={'wikiDesk'+(active?' reading':'')+(wide?' wide':'')}>

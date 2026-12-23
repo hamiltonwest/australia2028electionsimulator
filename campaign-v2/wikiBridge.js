@@ -11,7 +11,13 @@ function finalRecord({result,side,leader,member}){
  const primary=P.map(p=>(votes[p.ab]||0)/100)
  const group={ALP:'Labor',COA:'Coalition',GRN:'Greens',ON:'One Nation',CSA:'Community Strong',KAP:'Katter’s Australian'}[side]
  if(group&&leader)S.ldr[group]=leader
- if(member)HELDBY[local.name]=member
+ if(member){
+  HELDBY[local.name]=member
+  if(member===leader){
+   const candidate=DATA.leaders.find(l=>l.name===member&&l.party===group)
+   if(candidate)candidate.seat=local.name+' ('+local.state+')'
+  }
+ }
  LS={days:DATA.days-21} // 29 April, three weeks before the sandbox default.
  // Mirror the central Senate count in engine.js, with this House's weighted vote.
  const tot=S2.cont.slice()
@@ -81,8 +87,13 @@ window.readElection=(election,version)=>{
  const retained=new Set(info.keep.map(row=>row[0]))
  const defeated=D.seats.filter((s,i)=>R.likely[i]!==gOf(s)).map(s=>HELDBY[s.n]||s.mem)
  info.lost=[...new Set([...info.lost,...defeated])].filter(n=>n&&n!=='—'&&!retained.has(n))
- const pending=R.outcome==='pending'||!info.name||info.chamber==='none'||info.lost.includes(info.name)
- if(pending)document.querySelector('.wpmr p').textContent='Pending'
+ const senator=info.chamber==='sen'&&SENBY[info.name]
+ const lostSenate=senator&&!senFate(senator).cont&&!senFate(senator).hold
+ const pending=lostSenate||R.outcome==='pending'||!info.name||info.chamber==='none'||info.lost.includes(info.name)
+ if(pending){
+  document.querySelector('.wpmr p').textContent='Pending'
+  document.querySelector('#ministers + small + p').hidden=true
+ }
  document.querySelector('.pollink')?.closest('tr')?.remove()
  const previous=prevTcp({n:election.result.local.name})?.map(({ab,pct})=>({code:TCP_COA.includes(ab)?'COA':ab==='GVIC'?'GRN':ab,pct}))
  const paragraphs=report(election,{outcome:R.outcome,counts:R.likeCount,last:DATA.last,previous,tpp25:TPP25,labor:S.ldr.Labor,coalition:S.ldr.Coalition,pm:pending?'':info.name})
