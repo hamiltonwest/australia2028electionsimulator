@@ -554,9 +554,9 @@ Same method, for the player's own party. Wins are average play then play with de
 
 In the beta, national visits, ad buys and daily headlines now count three times as much, for both parties (`national` in `voting.ts`). A national swing that pushes a party further out meets growing resistance. Coming back is always full strength. The standard game is unchanged.
 
-Mean final seats over 40 scripted campaigns, with the target shown to the player:
+Mean final seats over 40 scripted campaigns, with the solid result used to judge a campaign:
 
-| Opening | Party | Average play | Good play | Target |
+| Opening | Party | Average play | Good play | Solid |
 | --- | --- | ---: | ---: | ---: |
 | Mid-Term Blues | Labor | 59.1 | 69.7 | 65 |
 | Mid-Term Blues | Coalition | 47.2 | 53.8 | 51 |
@@ -566,4 +566,16 @@ Mean final seats over 40 scripted campaigns, with the target shown to the player
 | Coalition Rebirth | Coalition | 73.8 | 81.8 | 78 |
 
 - In 12-run samples, bad to good play in Mid-Term Blues went from a 5-seat gap to a 15-seat gap for Labor.
-- Good play from Mid-Term Blues wins Labor a majority about 1 time in 6, and the Coalition almost never. The openings still follow the polls, so the target is the goal, not 76.
+
+**Goals (24 December 2026).** The goal shown to the player is what the party would really be playing for, not an average result. A government in trouble still plays to stay in government. Chances are for good scripted play over 40 campaigns.
+
+| Opening | Party | Opens on | Goal | Reached |
+| --- | --- | ---: | --- | ---: |
+| Mid-Term Blues | Labor | 68 | 76, Stay in Government | 17% |
+| Mid-Term Blues | Coalition | 49 | 60, Get Within Reach of Government | 27% |
+| Labor Recovers | Labor | 86 | 90, Win a Bigger Majority | 50% |
+| Labor Recovers | Coalition | 44 | 50, Rebuild the Coalition | 35% |
+| Coalition Rebirth | Labor | 58 | 65, Stay in the Fight | 40% |
+| Coalition Rebirth | Coalition | 78 | 76, Win Government | 75% |
+
+If a campaign misses its goal but reaches the solid figure, election night says it was still a solid campaign from where it started.

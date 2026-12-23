@@ -16,6 +16,7 @@ import {roles} from './leadership'
 import {type Party} from './federalAI'
 import {areasOf} from './areas'
 import {loadSeat} from './seatFiles'
+import {marginGoal} from './night'
 import {DAYS,runLength} from './days'
 import {animationPace} from './motion'
 import {trialPrefix} from './beta'
@@ -328,6 +329,8 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
  const [,arrived]=useState(''),[trouble,setTrouble]=useState('')
  useEffect(()=>{setTrouble('');if(ready)loadSeat(seat).then(()=>arrived(seat)).catch(()=>{})},[seat,ready])
  const area=areasOf(seat)
+ const natGoal=seatTargets[scenario]?.[party==='ALP'?'ALP':'COA']
+ const goal=area?marginGoal(seat,scenario):undefined
  const o=office(seat)
  const shown=rows.filter(r=>filters[filter](r)&&(!query||(r.name+' '+r.member+' '+r.state+' '+partyName[r.party]).toLowerCase().includes(query.toLowerCase())))
  const choose=(s:string)=>{setSeat(s);setNominee(undefined);if(innerWidth<=980)go(1)}
@@ -476,7 +479,7 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
      <p className="bd-kicker">Australia · 2028 forecast</p><h2>The House</h2>
      <div className="bd-big"><b><Count value={tally[party]??0} digits={0}/></b><span>{party==='ALP'?'Labor':'Coalition'} seats now<br/><em>{(tally[party]??0)>=76?'Majority in reach':'Need 76 to govern'}</em></span></div>
      <div className="bd-house" aria-label="Seats Now">{(['ALP','COA'] as const).map(id=><i key={id} className={'p-'+(id==='ALP'?'ALP':'LNP')} style={{'--w':((tally[id]??0)/150*100)+'%'} as CSSProperties}><span>{tally[id]??0}</span></i>)}<i className="p-IND" style={{'--w':((150-(tally.ALP??0)-(tally.COA??0))/150*100)+'%'} as CSSProperties}/><b className="mid"/></div>
-     <div className="bd-facts"><div><small>You Are</small><b>{nat.office}</b></div><div><small>Rival</small><b>{roles[party==='ALP'?'COA':'ALP'].name.split(' ').at(-1)}</b></div>{seatTargets[scenario]&&<div className="wide"><small>Seat Target</small><b>{seatTargets[scenario]![party==='ALP'?'ALP':'COA']} Seats</b></div>}<div className="wide"><small>Strength</small><b>{nat.strength}</b></div><div className="wide"><small>Watch Out For</small><b>{nat.liability}</b></div></div>
+     <div className="bd-facts"><div><small>You Are</small><b>{nat.office}</b></div><div><small>Rival</small><b>{roles[party==='ALP'?'COA':'ALP'].name.split(' ').at(-1)}</b></div>{natGoal&&<div className="wide"><small>Your Goal · {natGoal.seats} Seats</small><b>{natGoal.aim}</b></div>}<div className="wide"><small>Strength</small><b>{nat.strength}</b></div><div className="wide"><small>Watch Out For</small><b>{nat.liability}</b></div></div>
     </>:<>
      <p className="bd-kicker bd-seatLine"><b>{row.state}</b><span>{partyName[row.party]} seat</span><strong>2028 forecast</strong></p>
      <h2 className="bd-seatTitle">{seat}</h2>
@@ -488,6 +491,7 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
       <div><small><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21h18M5 21V4h14v17M9 8h1m4 0h1m-6 4h1m4 0h1m-5 9v-5h4v5"/></svg>Office</small><b>{o?.[1]??'—'}</b></div>
       <div><small><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15M15 6v15"/></svg>Areas</small><b>{area?area.areas.length+' · '+area.areas.filter(a=>a.near).length+' near':'View map'}</b></div>
      </div>
+     {goal!==undefined&&<p className="bd-goal"><small>Margin Goal</small><b>{goal}% or more</b><span>This seat is safe, so play for the margin.</span></p>}
      {area&&<AreaMap seat={seat}/>}<ExploreSeat seat={seat}/>
      <p className="bd-was">
       <strong>{previous?.year??2025}</strong>

@@ -3,7 +3,7 @@ import {useEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode} fro
 import {official,partyNames,seatParty} from './partyColours'
 import {seats} from './data'
 import {animationPace} from './motion'
-import {achievementLog,achievements,callAt,clock,earnedTonight,nightBooths,rating,ticks,type Booth} from './night'
+import {marginGoal,achievementLog,achievements,callAt,clock,earnedTonight,nightBooths,rating,ticks,type Booth} from './night'
 import {Chamber,NightMap,FIRST,countHouse,type House} from './NightMap'
 import {Mark} from './Mark'
 import {ballotParty,type Side} from './sides'
@@ -40,7 +40,8 @@ export function Night({side='ALP',seat,scenario,seed,names:given,primary:votes,p
  const settled=done&&nationDone
  const rival=a===me?b:a
  const rate=useMemo(()=>rating(seat,out?yours??mine:mine,won,scenario),[seat,share,won,a,scenario])
- const earned=useMemo(()=>earnedTonight({share:mine,won,booths,t,primary,rival,me,diff:rate.diff}),[booths])
+ const goal=marginGoal(seat,scenario),reached=goal!==undefined&&won&&mine>=goal
+ const earned=useMemo(()=>earnedTonight({share:mine,won,booths,t,primary,rival,me,goal,diff:rate.diff}),[booths])
  const log=useMemo(()=>done?achievementLog(typeof localStorage==='undefined'?undefined:localStorage,seed,seat,earned):undefined,[done])
  const fx=useRef<HTMLCanvasElement>(null)
 
@@ -111,7 +112,8 @@ export function Night({side='ALP',seat,scenario,seed,names:given,primary:votes,p
    <div className="aSec"><span className="aTag">Campaign Rating</span><div className="cCard"><div className="cGrade"><div className="cRing"><svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40" className="trk"/>{rate.stars>0&&<circle cx="48" cy="48" r="40" className="val" style={{strokeDasharray:(rate.stars/5*251.3).toFixed(1)+' 251.3'}}/>}</svg><b>{rate.grade}</b></div>
      <div><h3>{rate.title}</h3><p>{Math.abs(rate.diff).toFixed(1)} points {rate.diff>=0?'better':'worse'} than an average {seat} campaign.</p></div></div>
     <div className="cPct"><div className="track"><span className="me" style={{left:better+'%'}}/></div><div className="ax"><span>Lost</span><span>Better than {better}% of runs</span><span>Landslide</span></div></div>
-    <dl className="cRows"><div><dt>Result</dt><dd>{(out?yours??mine:mine).toFixed(2)}%</dd></div><div><dt>Par</dt><dd>{rate.par.toFixed(1)}%</dd></div><div><dt>vs par</dt><dd className={rate.diff>=0?'up':'down'}>{rate.diff>=0?'+':'−'}{Math.abs(rate.diff).toFixed(2)}</dd></div><div><dt>Booths</dt><dd>{out?0:booths.filter(x=>x.v>=50).length}/{n}</dd></div></dl></div></div>
+    <dl className="cRows"><div><dt>Result</dt><dd>{(out?yours??mine:mine).toFixed(2)}%</dd></div><div><dt>Par</dt><dd>{rate.par.toFixed(1)}%</dd></div><div><dt>vs par</dt><dd className={rate.diff>=0?'up':'down'}>{rate.diff>=0?'+':'−'}{Math.abs(rate.diff).toFixed(2)}</dd></div><div><dt>Booths</dt><dd>{out?0:booths.filter(x=>x.v>=50).length}/{n}</dd></div></dl>
+    {goal!==undefined&&<p className={'cGoal'+(reached?' hit':'')}>Margin goal {goal}% · {reached?'reached':'missed by '+(goal-(out?yours??mine:mine)).toFixed(1)+' points'}</p>}</div></div>
    <div className="aSec"><span className="aTag">Achievements</span><small className="aTagNote">{earned.size?earned.size+' new tonight':'None tonight'} · {log?.owned.size??0} of {achievements.length}</small><div className="cCard">
     <div className="cHex">{achievements.map((x,i)=>{const fresh=log?.fresh.has(x.id),own=log?.owned.has(x.id)
      return <div key={x.id} className={(own?'':'lock')+(fresh?' fresh':'')} style={{'--d':i} as CSSProperties} title={x.detail}><i aria-hidden="true">{own?x.icon:'🔒'}</i><span>{x.name}</span>{fresh&&<em>New</em>}</div>})}</div></div></div>

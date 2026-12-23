@@ -470,3 +470,5 @@ div.bd-areas.none{display:grid;place-items:center;min-height:110px;color:var(--s
 }
 @media (min-width:981px) and (max-width:1240px){.bd-bar{grid-template-columns:290px minmax(0,1fr) 320px}}
 .bd-trouble{margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#f7d9d2;color:#7c1f1a;font-size:13.5px;font-weight:700}
+.bd-goal{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline;margin:10px 0 0;padding:9px 12px;border-radius:10px;background:#efe7d3;border:1px solid #d9cba8;color:#2a251c}
+.bd-goal small{font:600 13px var(--text)}.bd-goal b{font:700 17px var(--display,Fraunces,serif)}.bd-goal span{grid-column:1/-1;font:400 13px/1.35 var(--text);color:#5a5140}

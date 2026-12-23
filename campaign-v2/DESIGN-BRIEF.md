@@ -1,11 +1,10 @@
 # Campaign ’28 | Design brief and AI handoff
 
-**Checkpoint** · Trading card desk (T1–T3, C1 faces, C5 motion) and C2b beta, source [6442c35](https://github.com/hamiltonwest/australia2028electionsimulator/commit/6442c35) · [B1 results](BALANCE-B1.md) · [C2b results](BALANCE-C2B.md)
-**[Play the beta](https://electionsimulator2028.au/campaign-build/?effects=1)** · [Repository](https://github.com/hamiltonwest/australia2028electionsimulator) · [Roadmap](ROADMAP.md) · [Benchmark data](phase-d-balance.csv)
+**[Play the beta](https://electionsimulator2028.au/campaign-build/?effects=1)** · [Setup and rules for coding agents](../AGENTS.md) · [Roadmap](ROADMAP.md)
 
 ### Start here if taking over development
 
-> Continue in campaign-v2. Check main and codex/campaign-v2 against the checkpoint before editing. B1 and C2b are complete. The beta opens at 3/2/2 on the new desk with the top bar, collector cards and modifier icons (sections 2B to 2D). Local between-turn events are a newspaper (section 2E). The beta plays 21 daily turns with a countdown (W1). The map fills the screen with the hand over it, under a news ticker (section 2F). W2 polling places are in beta. Next is the rest of M2, then M3 areas and headquarters. After that is B2 on the starting map. C3 finite decks follow. Test against the C2b results before changing deck strength. Phase E remains the next national story milestone. Push small verified checkpoints when authorised.
+Read [AGENTS.md](../AGENTS.md), then "Where things stand" at the top of the [roadmap](ROADMAP.md). Work on `main`. Next is M5, the national map.
 
 This is the consolidated brief. The roadmap tracks delivery. Earlier card and interface studies include proposals and historical observations. For implemented behaviour, check the code and tests at the revision you are working on. The balance targets and event flow below are proposals unless explicitly described as shipped.
 
@@ -658,6 +657,7 @@ Election night should be the moment players play towards. In beta local campaign
   - Photo Finish
   - Landslide
   - Every Booth
+  - Bigger Mandate (reach the Margin Goal in a safe seat)
 
   Notes earned tonight glow and say "New". Ones not yet earned are grey with a lock. Achievements are saved in this browser (`campaign_v2_achievements`).
 - The full count (first preferences and preference flow) is folded under "Full count".
@@ -861,6 +861,12 @@ Proposed sequence — resolve cards, show dispatch, answer the national question
 | National rules, AI, geography and results | `leadership.ts`, `tour.ts`, `federalAI.ts`, `national.ts`, `house.ts`, `TourHand.tsx` |
 | Beta desk | `DeskBar.tsx` (top bar, panels, gallery), `News.tsx` (ticker, alerts and briefing), `Decisions.tsx` with `decisionBoard.css`, `ledger.ts` and `dispatchTable.css` for the dispatch (Decisions button, counts and panel), `DeskHand.tsx` (hand, stamina, plan bar), `field.css` (the campaign screen), `PlayCard.tsx` (hand card, report card and full card), `CardReader.tsx`, `cardRules.ts`, `Mod.tsx` (icons), `cardArt.ts`, `Outcome.tsx`, `deskMotion.ts`, `Ticker.tsx`, `desk.css`. Every rule in `desk.css` is limited to `.cdesk`, so it cannot reach the standard game. |
 | Percentages, costs, dilemmas and promises | `attributes.ts`, `campaignEffects.ts`, `politicalPower.ts`, `localDecisions.ts`, `nationalDecisions.ts`, `dilemmas.ts` |
+| Whose campaign it is, wording and colours | `sides.ts`, `partyColours.ts`, `members.ts`, `memberEffects.ts`, `otherLeaders.json` |
+| Preferences and how-to-vote cards | `preferences.ts`, `groups.ts`, `HtvEvent.tsx`, `htvCards.ts`, `htv.css` |
+| Local stakes and national stakes | `stakes.ts`, and `national` in `voting.ts`. National goals are `seatTargets` in `house.ts` |
+| Election night, rating, Margin Goal | `night.ts`, `Night.tsx`, `NightMap.tsx`, `night.css` |
+| Build page | `Build.tsx`, `build.css`, `progress.ts` (who can be picked) |
+| Seat files and builder | `seatFiles.ts`, `map-tools/build-seat.py`, `check-seat.mjs`, `seat-shots.py`, `../campaign-geography/{play,local,edges}` |
 | Existing local events and question material | `events.ts`, `questions.json`, `catalogue.mjs`. Check the original campaign assets for full coverage. |
 
 Run from a full checkout with Node 22.18+ and the shared assets present. The benchmark was reproduced on Node 24. From the repository root run the following.
@@ -875,7 +881,7 @@ for policy in early adaptive organise; do
 done
 ```
 
-The C2b checkpoint passes 78 tests. The collector cards add 3 that check the printed rules against the game, and the newspaper adds 1 for its figures. No rule or balance figure changed with the desk. Phase D passed 74. The table in section 3 reproduces only on the pre-C2b rules. For a gameplay release, run `npm run build` and include the generated `../campaign-build/` with the source. Each production build changes the release stamp and resets beta runs. Keep classic saves and collection progress separate. Documentation-only edits need no game rebuild.
+There are 119 tests at 24 December 2026. The table in section 3 is historical and reproduces only on the pre-C2b rules. For a gameplay release, run `npm run build` and include the generated `../campaign-build/` with the source. Each production build changes the release stamp and resets beta runs. Keep classic saves and collection progress separate. Documentation-only edits need no game rebuild.
 
 Serve the repository root with `python3 -m http.server 4917 --bind 127.0.0.1`. With Python Playwright and Chromium available, run these checks from `campaign-v2/` in a second terminal.
 
@@ -942,3 +948,9 @@ Three scenarios replace On a Knife Edge, Labor Recovery and Coalition Surge. Eac
 
 - When the player's candidate misses the final two, the count shows the two who made it, under their own names and colours, with the line "Henry Pike missed the final two."
 - The rating still judges the player's own result.
+
+### Margin Goal (24 Dec 2026)
+
+- A seat has a goal when par is 55% or more in the chosen starting conditions. The goal is par plus 1.5 points, to the nearest half point, which matches a Strong Campaign.
+- It appears as a cream strip under the race facts, at the end of the Count line in the news ticker, and under the rating on election night, green when reached.
+- It changes no rules or results. Close seats have no goal, because holding on is the challenge.

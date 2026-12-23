@@ -1,6 +1,6 @@
 # Campaign ’28 | The campaign build page
 
-**Status:** P1 (the page itself) is in the beta, December 2026. P2–P5 are planned.
+**Status (24 December 2026):** P1, P2 and P3 are in the beta, so every seat is playable. P4 (Binder and Store) and P5 (loadout) are planned.
 
 The page where a campaign is set up: who you play, where, under which leader, with which cards. It replaces the beta's two plain setup steps and brings in the classic campaign's leader select, Binder and Store. It uses the desk's look (DESIGN-BRIEF section 2D). **Every sitting MP can be played.**
 
@@ -62,15 +62,15 @@ One page, the same frame as the desk: dark top bar and cream stock, with Fraunce
 | Need | Have now | Work for all 150 seats |
 | --- | --- | --- |
 | Sitting member and party | All 150 in the simulator data (94 Labor, 43 Coalition, 12 independent and minor, 1 Greens) | None |
-| Portrait | 148 of 150 under the simulator's naming. The other two are name spellings | Fix two file names |
+| Portrait | All 150, with how-to-vote cut-outs | None |
 | Candidate traits | All 150 sitting members | Assign a style to every MP from role and record, plus hand-written traits for well-known MPs over time |
 | Electorate office | All 150 placed (from Parliament's members' list) | None |
-| Places, pre-poll centres and booths | 94 seats | `map-tools/build-seat.py` makes them for any seat |
-| Illustrated map (roads, water, suburb names) | 94 seats, about 300–700 KB each | Same tool, loaded one seat at a time |
-| Areas (M3) and standing (M4) | 94 seats, 5 grouped by hand and 89 automatically | Group suburbs automatically from the AEC divisions' suburbs and booth clusters, then hand-check the 40 closest seats |
-| Rival | Coalition only | The 2025 runner-up's party, with that party's rival card set |
-| Colours and wording | Assumes Labor (red signs, “Labor after preferences”) | Use the player's party everywhere: signs, bars, report lines |
-| Party leader | Labor and Coalition | Greens and One Nation have leader cards in the classic set. Independents and teals run without a party leader. They get a **campaign manager** card instead: a local organiser with traits and no national effects |
+| Places, pre-poll centres and booths | All 150 | `map-tools/build-seat.py` makes them for any seat |
+| Illustrated map (roads, water, suburb names) | All 150, about 300–700 KB each | Same tool, loaded one seat at a time |
+| Areas (M3) and standing (M4) | All 150, 5 grouped by hand and 145 automatically | Group suburbs automatically from the AEC divisions' suburbs and booth clusters, then hand-check the 40 closest seats |
+| Rival | Done: the seat's real opponent | The 2025 runner-up's party, with that party's rival card set |
+| Colours and wording | Done: follows the player's party | Use the player's party everywhere: signs, bars, report lines |
+| Party leader | Done for every party, with a Campaign Manager for the crossbench | Greens and One Nation have leader cards in the classic set. Independents and teals run without a party leader. They get a **campaign manager** card instead: a local organiser with traits and no national effects |
 
 ### How the expansion happens (plan, 23 Dec 2026)
 
@@ -86,6 +86,19 @@ One page, the same frame as the desk: dark top bar and cream stock, with Fraunce
 | **X4 · Any party** | Play as someone other than Labor | Colours, signs, wording, crew, how-to-vote card and vote share follow the player's party. The rival is the seat's main opponent, One Nation included | A Coalition member finishes 21 days with nothing in the game assuming Labor |
 | **Wave 3 · Coalition seats** | 43 seats | Liberal, National, LNP and CLP members | Each seat passes X3 |
 | **Wave 4 · Crossbench** | 13 seats | A campaign manager card replaces the party leader | An independent finishes 21 days |
+
+**Building or changing a seat.** Run these from `campaign-v2/`. Python needs shapely.
+
+```sh
+python3 map-tools/build-seat.py "Seat Name"            # map, stops and areas. Several minutes, needs OpenStreetMap access
+python3 map-tools/build-seat.py --no-map "Seat Name"   # stops and areas only, after editing names
+node --experimental-strip-types check-seat.mjs "Seat Name"   # checks the seat and writes its par. Always run after a rebuild
+python3 seat-shots.py 4917 /tmp/shots "Seat Name"      # opens it on PC and phone
+```
+
+- Better area names go in `map-tools/area-names.json`. Remote voting towns go in `map-tools/remote-towns.json`.
+- The candidate is one line in `members.ts`: name, picture, strength, weakness and party. Effects come from `memberEffects.ts`. A test fails if a weakness always cancels a strength.
+- A change of member also needs the simulator's seat list, `service.ts`, and a portrait. Cut-outs for how-to-vote cards come from `tools/cut-portraits.py`, then `map-tools/htv-cuts.py`.
 
 **Where it is up to (23 Dec 2026):** X1–X4 and all four waves are in the beta. All 150 seats are playable: 94 Labor, 41 Coalition, 2 One Nation, 1 Greens and 12 independents and smaller parties.
 

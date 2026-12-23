@@ -25,6 +25,7 @@ import {nationalTrail} from './national'
 import {campaign as stakeDay,momentumOf,STAKES,type Lean} from './stakes'
 import {DEAL_DAY,dealOf,followFrom,honour,overrides,partners,rivalNewsOf,rivalReply,type Who,type Htv,type Overrides,type RivalDeal} from './preferences'
 import {HtvEvent} from './HtvEvent'
+import {marginGoal} from './night'
 import {backdropFor,type Front} from './htvCards'
 import {htvCuts} from './htvCuts'
 import {cardGroups,dealGroups,groups,groupIndex,leanCards,presence,stepOf,describe as groupText} from './groups'
@@ -363,6 +364,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   const news=current?briefing(g):undefined,wanted=news?.issue?'media':'local',wantedName=news?.issue?'Media':'Local',today:Rule={kind:'gain',when:'Today’s Issue',text:'+9 reach'}
   const house=result.tally
   const rivalArea=pp&&news?areaOf(seat,news.target):undefined
+  const goal=stake?marginGoal(seat,scenario):undefined
   const stories:Story[]=news&&rival?[
    {tag:'Today',hot:true,line:news.headline+'. '+wantedName+' Diary cards gain +9 reach',title:news.headline,effects:[wantedName+' Diary cards +9 reach']},
    {tag:'Rival',hot:true,line:rival.name+' at '+news.target+'. '+rival.hint.replace(/−(?=\d)|-(?=\d)/g,'−').replace(/\.$/,''),title:rival.name+' at '+news.target,text:rival.hint.replace(/-(?=\d)/g,'−'),effects:[...(g.rivalPressure?['Rival pressure −'+g.rivalPressure+' today']:[]),...(rivalArea&&g.standing[rivalArea.index]?['Unanswered, −1 standing in '+rivalArea.name]:[])]},
@@ -371,7 +373,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
     // The count, round by round: which parties' preferences carry Labor, and who the final two are.
     const first=trace[0]?.t[at]??0,steps=trace.slice(1).map((t,k)=>({name:result.names[local.codes[t.ex]]??'Others',gain:t.t[at]-(trace[k]?.t[at]??0),out:trace[0].t[t.ex]})).filter(x=>x.out>0)
     const best=steps.slice().sort((x,y)=>y.gain-x.gain).slice(0,2).filter(x=>x.gain>=.05)
-    return {tag:'Count',line:mine.name+' '+(local.primary[side]??0).toFixed(1)+'% primary → '+(third?'out of the final two':alp.toFixed(1)+'% after preferences'),
+    return {tag:'Count',line:mine.name+' '+(local.primary[side]??0).toFixed(1)+'% primary → '+(third?'out of the final two':alp.toFixed(1)+'% after preferences')+(goal?' · Goal '+goal+'%':''),
      text:'Final two: '+pairOf.map(p=>p==='ALP'?'Labor':p==='COA'?partyNames[room]??room:result.names[p]??p).join(' v ')+'. '+(best.length?'Preferences from '+best.map(x=>x.name+' (+'+x.gain.toFixed(1)+')').join(' and ')+' do the most for '+mine.the+'.':'You lead on first preferences alone.')+(first<alp-.05?'':'')}
    })()]:[]),
    ...(worth&&history.at(-1)?.groups?.length?[{tag:'Voters',hot:true,line:history.at(-1)!.groups!.map(x=>(x.why==='rival'?'Rival courting ':'')+groups[groupIndex[x.id]].name+' '+(x.change>0?'▲':'▼')+Math.abs(x.change)).join(' · '),

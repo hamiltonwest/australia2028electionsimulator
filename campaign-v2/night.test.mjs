@@ -1,7 +1,7 @@
 import './allSeats.mjs'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {achievementLog,callAt,earnedTonight,nightBooths,rating,ticks} from './night.ts'
+import {marginGoal,achievementLog,callAt,earnedTonight,nightBooths,rating,ticks} from './night.ts'
 
 const seats=['Dickson','Corio','Rankin','Grayndler','Sydney']
 test('booths add back to the real count and report in a fixed order',()=>{
@@ -34,4 +34,10 @@ test('achievements only on a win, and logged once',()=>{
  assert.equal(achievementLog(store,5,'Corio',ids).fresh.size,ids.size)
  assert.equal(achievementLog(store,5,'Corio',ids).fresh.size,ids.size,'the same night stays new on reload')
  assert.equal(achievementLog(store,6,'Corio',ids).fresh.size,0)
+})
+test('safe seats have a margin goal above par, close seats do not',()=>{
+ assert.equal(marginGoal('Dickson','blues'),undefined)
+ const goal=marginGoal('Grayndler','blues');assert.ok(goal>=rating('Grayndler',60,true).par+1.2)
+ const b=nightBooths('Grayndler',1,goal),base={won:true,booths:b,t:ticks(b),primary:{},diff:2,goal}
+ assert.ok(earnedTonight({...base,share:goal}).has('mandate'));assert.ok(!earnedTonight({...base,share:goal-1}).has('mandate'))
 })

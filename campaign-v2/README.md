@@ -1,27 +1,20 @@
 # Campaign V2
 
-[Design brief, balance plan and AI handoff](DESIGN-BRIEF.md) · [Campaign V2 roadmap](ROADMAP.md) · Current progress and delivery order for all stages.
+Source for the campaign beta at `/campaign-build/?effects=1` and the standard game at `/campaign-build/`.
 
-Campaign beta at `/campaign-build/?effects=1`. Start a 21-day campaign and select the Unity, Support or PP counter for details. Playtest runs have separate local and national save slots. Playtest wins do not award collection unlocks. The standard address keeps existing rules. With the repository served on port 4917, run `python3 desk-browser.py 4917` to check the beta and `python3 board-browser.py 4917` to check the standard game.
+**Start with [AGENTS.md](../AGENTS.md)** for setup, checks and rules, then [ROADMAP.md](ROADMAP.md) for what is next.
 
-The beta desk uses Fraunces and Source Sans 3, and the between-turn newspaper uses Newsreader and UnifrakturCook. All are self-hosted under the SIL Open Font License. Card photos are in `assets/img/campaign-cards`. Their sources and licences are in `cardArt.ts` and shown in the game under **Menu → Cards and photo credits**.
+- Beta campaigns last 21 days. All 150 seats can be played, each for its sitting member's party, or you can lead Labor or the Coalition nationally.
+- Local and national runs save separately in the browser. Beta runs resume only within the same release, and never award classic collection unlocks.
+- The desk uses Fraunces and Source Sans 3, and the newspaper uses Newsreader and UnifrakturCook, all self-hosted under the SIL Open Font License. Card photo credits are in `cardArt.ts` and under **Menu → Cards and photo credits**.
+- Maps use Leaflet, OpenStreetMap data and Australian Bureau of Statistics boundaries (CC BY 4.0). Counts use AEC 2025 booth data. Grey is the old name for O'Donoghue.
+- `CARD-CATALOGUE.md` is generated from `card-plan.txt`. Run `node --experimental-strip-types card-plan.mjs` after editing it.
 
-Open **Compare → Multiple cards** to try a different plan without ending the turn. Check **Decisions** for one-turn dilemmas and extra options when Unity, Candidate Support or Public Confidence reaches 75%. These actions compete for one decision per turn. Run `python3 compare-browser.py 4917` to check both roles.
+# Older notes
 
-National beta campaigns include Party Unity, Public Confidence, state hearing promises, Team meetings, Backbench Peace Summits and a two-seat Digital Blitz. Select a complete plan at an outer-metro seat, then choose Decisions to extend the visit. Run `python3 national-decisions-browser.py 4917` to check both leaders through reload.
+Everything below describes earlier stages. It is kept for reference and some of it no longer applies to the beta.
 
-Each production build stamps a release ID in the HTML. Beta runs resume only within that release. Classic campaign data and collection unlocks stay separate. Test a simulated update with `python3 beta-browser.py 4917`. Beta hands open at 3/2/2. Support or Confidence sets the Diary row and Unity sets the Crew row. Both beta campaigns share one top bar, the Decisions drawer and row tabs on phones.
-
-Separate preview at /campaign-build/index.html. Serve the repository root over HTTP.
-Rebuild from campaign-v2 with Node 22.18+ and npm ci followed by npm run build.
-Commit the campaign-build output alongside the source for static hosting.
-The roster and 2025 polling places use the shared simulator data. Grey is the historical name for the O’Donoghue entry.
-
-The map uses Leaflet and adapted Australian Bureau of Statistics ASGS 2025 Commonwealth Electoral Divisions, CC BY 4.0. To regenerate the simplified boundaries run python3 campaign-v2/boundaries.py from the repository root. Counts use the project's AEC 2025 booth data. The map is for gameplay, not legal boundary identification.
-
-The [planned card catalogue](CARD-CATALOGUE.md) is generated from `card-plan.txt`. Run `node --experimental-strip-types card-plan.mjs` after editing it.
-
-## Current preview · Stage 4.1 and UI-1–4
+## Earlier preview · Stage 4.1 and UI-1–4
 
 Choose **National campaign** to lead Labor or the Coalition for 20 turns. The three polling scenarios each save separately per party in browser storage. Choose **Local campaign** for the nine-card candidate game. See [the roadmap](ROADMAP.md) for the active rules and upcoming stages.
 

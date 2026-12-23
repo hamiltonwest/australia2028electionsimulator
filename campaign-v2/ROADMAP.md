@@ -1,8 +1,44 @@
 # Campaign V2 roadmap
 
-**[Downloadable design brief and AI handoff](DESIGN-BRIEF.md)** · [Phase D results in CSV](phase-d-balance.csv)
+New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
-**Geography in beta** — [ABS suburb and postal layers](MAP-BRIEF.md) cover all 150 seat profiles. The 94 playable campaigns use locality-based travel areas weighted by 2025 booth votes.
+## Where things stand · 24 December 2026
+
+**In the beta now**
+
+- All 150 seats, each played for its sitting member's party, with its own map, areas, stops, par and how-to-vote card.
+- National campaigns for Labor and the Coalition, with bigger stakes and a named goal for each opening, such as Stay in Government on 76 seats.
+- Three starting conditions from real polls: Mid-Term Blues, Labor Recovers and Coalition Rebirth.
+- Full map screen, collector cards, news ticker, newspaper events, voter groups, preference deals on day 8 and a live election night for local seats.
+- **Margin Goal:** seats where par is 55% or more ask for a strong campaign (par plus 1.5). It shows on the build page, in the news ticker and on election night, and earns the Bigger Mandate achievement.
+
+**Next, in order**
+
+1. **M5 · National map** ([MAP-BRIEF section 9](MAP-BRIEF.md#9-order-of-work)): home base, state standing, planes and seats in play. A big job. Build **H5** national preference deals with it ([PREFERENCES-BRIEF](PREFERENCES-BRIEF.md)). Measure national balance again afterwards.
+2. **N1 · New cards** ([CARD-CATALOGUE](CARD-CATALOGUE.md)): the first batch of the plan for 150 different cards. Then C3 finite decks, N2, N3, N4 and C4.
+3. **National election night**, to match the local one. National campaigns still end on a plain results card.
+4. **Phase E · National questions and debate** (stages 4.2–4.3 below). It can run alongside the new cards from N2.
+5. **P4 · Binder and Store** on the build page ([BUILD-BRIEF](BUILD-BRIEF.md)). It changes no rules, so it can run at any time.
+
+**Must do before the beta replaces the standard game**
+
+- Remove the "Dev: skip ahead" tool (`DevSkip` and `devSkip` in `Table.tsx`, and the `dev` slot in `Menu`). `tools/play-seats.py` depends on it.
+- Test on real phones and PCs with new players.
+
+**Smaller open items**
+
+- Replace the 19 card pictures listed in [CARD-PICTURES](CARD-PICTURES.md).
+- National results call Bob Katter's party "Katter’s Australian". It should read "Katter’s Party", as elsewhere.
+- National results use "Hung parliament" in sentence case, against the Title Case rule.
+- Area names overlap in Lingiari's far north when zoomed right out.
+- Coalition roles on cards come from the March 2026 shadow ministry. Check them after any reshuffle.
+- Very safe local seats still win nearly every time. The Margin Goal is the challenge there. Watch whether players find it enough.
+
+## Progress notes, by feature
+
+**[Design brief](DESIGN-BRIEF.md)** · [Phase D results in CSV](phase-d-balance.csv)
+
+**Geography in beta** — [ABS suburb and postal layers](MAP-BRIEF.md) cover all 150 seat profiles. All 150 playable campaigns use locality-based travel areas weighted by 2025 booth votes.
 
 **C2b in beta** — Open with 3 Venues, 2 Diary and 2 Crew. Support or Confidence sets Diary and Unity sets Crew. [Results against B1](BALANCE-C2B.md).
 
@@ -38,7 +74,7 @@ The HTV card now uses member cut-outs on a blurred outdoor backdrop, with a soli
 - safe leads that slip toward a floor;
 - daily news swings and good-streak momentum.
 
-Average play now wins Dickson about half the time, Corio and Rankin about 75 and Grayndler and Sydney about 92, and bad play can lose any seat. Next: the Corio fix, national stakes, even openings and decision prices, then N1. [Primary vote, voter groups and how-to-vote cards](PREFERENCES-BRIEF.md): H1–H4 are built: primary and preference count, voter groups, the day-8 how-to-vote card with preference deals, and booth coverage. The [retune](BALANCE-B2.md) holds every target, with Corio 2 wins high for average play. Next: the Corio fix, area-level groups, and designs for independent, Nationals and minor-party cards. H5 waits for M5.
+Average play now wins Dickson about half the time, Corio and Rankin about 75 and Grayndler and Sydney about 92, and bad play can lose any seat. National stakes are done. Still open: decision prices. [Primary vote, voter groups and how-to-vote cards](PREFERENCES-BRIEF.md): H1–H4 are built: primary and preference count, voter groups, the day-8 how-to-vote card with preference deals, and booth coverage. The [retune](BALANCE-B2.md) holds every target, with Corio 2 wins high for average play. Independent, Nationals and minor-party cards are done. Still open: area-level groups. H5 waits for M5.
 
 **Card names and pictures (22 Dec):** every card, polling place, combo, decision, rival tactic and preference deal now uses title case in Australian English. [CARD-PICTURES](CARD-PICTURES.md) lists the 19 pictures to replace (including two duplicates) and 10 to improve.
 
@@ -235,7 +271,7 @@ Fixed along the way: End turn ignoring quick taps at Instant speed, map moves lo
 - Three real-poll scenarios: Mid-Term Blues, Labor Recovers and Coalition Rebirth.
 - Title case applied across the game (rule in the design brief).
 - Seat difficulty follows real margins (rule in BALANCE-B2).
-- National campaigns are rebalanced (23 Dec 2026). Next: give safe seats goals beyond holding on.
+- National campaigns are rebalanced (23 Dec 2026). Safe seats have a Margin Goal (24 Dec 2026).
 - Capital Hill logo. The pie carries your vote with figures set into it, and the bar beside it carries the House.
 - Loading screen while the campaign map is drawn.
 - Fast zooms stay sharp: streets and seats paint separately, and the seat's streets are kept ready at five heights.

@@ -263,7 +263,7 @@ OpenStreetMap asks that people can [see the credit without having to tap](https:
 
 ### Where it fits
 
-**M1, W2, most of M2 (including the rival's bus), M3 and M4 are in beta. Next: B2, N1.**
+**M1, W2, most of M2 (including the rival's bus), M3 and M4 are in beta. Next: M5, then N1.**
 
 - **M1 came before W2**, so polling places are drawn once, on the new map.
 - **M3 and M4 before B2**, because they change results. Measuring balance first would mean doing it twice.

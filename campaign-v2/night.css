@@ -447,3 +447,4 @@
 .night .aWire em img{width:22px;height:15px}
 @media (max-width:760px){.aSeat{white-space:normal}.aSeat small{letter-spacing:.04em;line-height:1.2}}
 .aOut{margin:8px 12px 2px;font:700 14px/1.3 'Source Sans 3',sans-serif;color:#f2d28a}
+.cGoal{margin:8px 0 0;padding:8px 10px;border-left:3px solid #c9a24a;background:#18222f;color:#e9edf3;font:700 14px/1.3 'Source Sans 3',sans-serif}.cGoal.hit{border-color:#8fe0a6;color:#8fe0a6}

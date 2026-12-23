@@ -80,6 +80,12 @@ export function rating(seat:string,share:number,won:boolean,scenario='blues'):Ra
  return {grade,stars:{S:5,A:4,B:3,C:2,D:1,F:0}[grade],title:won?title:title==='Strong Campaign'||title==='Landmark Campaign'?'Unlucky Night':title,par,diff,better:Math.max(1,Math.min(99,better)),bins,you,spread:[lo,hi]}
 }
 
+/** Safe seats play for the margin. Where an average campaign finishes on 55% or more, the goal is a strong one: par plus 1.5, to the nearest half point. */
+export function marginGoal(seat:string,scenario='blues'){
+ const par=seatFile(seat)?.par?.[scenario]?.[0]
+ return par!==undefined&&par>=55?Math.round((par+1.5)*2)/2:undefined
+}
+
 export type Achievement={id:string,icon:string,name:string,detail:string}
 export const achievements:Achievement[]=[
  {id:'held',icon:'🏛️',name:'Held the Line',detail:'Retain your seat'},
@@ -89,9 +95,10 @@ export const achievements:Achievement[]=[
  {id:'prefs',icon:'🤝',name:'Preference Whisperer',detail:'Win after trailing on first preferences'},
  {id:'photo',icon:'📸',name:'Photo Finish',detail:'Win by less than half a point'},
  {id:'landslide',icon:'🌊',name:'Landslide',detail:'Win 60% or more'},
+ {id:'mandate',icon:'🎯',name:'Bigger Mandate',detail:'Reach the margin goal in a safe seat'},
  {id:'every',icon:'🗺️',name:'Every Booth',detail:'Win every polling place'},
 ]
-export function earnedTonight({share,won,booths,t,primary,rival,diff,me='ALP'}:{share:number,won:boolean,booths:readonly Booth[],t:readonly Tick[],primary:Record<string,number>,rival?:string,diff:number,me?:string}){
+export function earnedTonight({share,won,booths,t,primary,rival,diff,goal,me='ALP'}:{goal?:number,share:number,won:boolean,booths:readonly Booth[],t:readonly Tick[],primary:Record<string,number>,rival?:string,diff:number,me?:string}){
  const ids=new Set<string>()
  if(!won)return ids
  ids.add('held')
@@ -101,6 +108,7 @@ export function earnedTonight({share,won,booths,t,primary,rival,diff,me='ALP'}:{
  if([...areas.values()].some(v=>v.length>=2&&v.every(Boolean)))ids.add('sweep')
  if(diff>0)ids.add('par')
  if(rival&&(primary[me]??0)<(primary[rival]??0))ids.add('prefs')
+ if(goal!==undefined&&share>=goal)ids.add('mandate')
  if(share<50.5)ids.add('photo')
  if(share>=60)ids.add('landslide')
  if(booths.every(b=>b.v>=50))ids.add('every')

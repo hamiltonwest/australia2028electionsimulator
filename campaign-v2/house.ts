@@ -163,5 +163,9 @@ export function houseLine(tally:Record<string,number>,total:number,sep=', '){
 }
 export type Scenario=keyof typeof scenarios
 export const standardScenarios:Scenario[]=['tight','tailwind','backlash'],betaScenarios:Scenario[]=['blues','recovers','rebirth']
-/** Seats a solid national campaign finishes with from each beta opening, halfway between scripted middling and good play (BALANCE-B2). */
-export const seatTargets:Partial<Record<Scenario,Record<'ALP'|'COA',number>>>={blues:{ALP:65,COA:51},recovers:{ALP:86,COA:43},rebirth:{ALP:57,COA:78}}
+/** What each party is really playing for from each beta opening. `solid` is where a decent campaign finishes, used only to judge the result (BALANCE-B2). */
+export const seatTargets:Partial<Record<Scenario,Record<'ALP'|'COA',{seats:number,aim:string,solid:number}>>>={
+ blues:{ALP:{seats:76,aim:'Stay in Government',solid:65},COA:{seats:60,aim:'Get Within Reach of Government',solid:51}},
+ recovers:{ALP:{seats:90,aim:'Win a Bigger Majority',solid:86},COA:{seats:50,aim:'Rebuild the Coalition',solid:43}},
+ rebirth:{ALP:{seats:65,aim:'Stay in the Fight',solid:57},COA:{seats:76,aim:'Win Government',solid:78}},
+}
