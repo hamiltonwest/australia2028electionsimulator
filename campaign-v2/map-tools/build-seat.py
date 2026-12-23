@@ -63,8 +63,10 @@ def cluster(units,links,n,seed):
             own[i]=b;mem[a],mem[b]=ma,mb;cost[a],cost[b]=ca,cb
     return sum(cost),own
 def build(seat,withMap=True):
-    home=mainland(seat);o=offices[seat];rows=B[seat]['b'];cos=math.cos(math.radians(o[2]))
-    inside=lambda b:home.buffer(.002).covers(Point(b[1],b[0]))
+    home=mainland(seat);o=offices[seat];rows=B['Grey' if seat=="O'Donoghue" else seat]['b'];cos=math.cos(math.radians(o[2]))
+    from shapely import prepare
+    rim=home.buffer(.002);band=home.buffer(.02);prepare(rim);prepare(band) # once: Durack's coast is long
+    inside=lambda b:rim.covers(Point(b[1],b[0]))
     real=[b for b in rows if b[0] is not None and not b[5].startswith('EAV')]
     booths=[b for b in real if b[4]==1 and inside(b)]
     # Localities, whole, with their booths.
@@ -72,7 +74,7 @@ def build(seat,withMap=True):
     for f in json.load(open(root+'/SAL/'+seat+'.geojson'))['features']:
         p=f['properties'];g=shape(f['geometry']).buffer(0)
         if g.is_empty:continue
-        loc.append({'code':p['code'],'name':p['name'].split(' (')[0],'g':g,'v':0,'at':[],'far':not g.intersects(home.buffer(.02))})
+        loc.append({'code':p['code'],'name':p['name'].split(' (')[0],'g':g,'v':0,'at':[],'far':not band.intersects(g)})
     known=[l for l in loc if not l['far']]
     for b in booths:
         l=min(known,key=lambda l:l['g'].distance(Point(b[1],b[0])));l['v']+=b[2];l['at'].append(b)

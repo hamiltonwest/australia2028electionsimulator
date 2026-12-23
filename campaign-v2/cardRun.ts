@@ -35,7 +35,7 @@ export function assess(g:Run&{standing?:number[],sites?:Sites,postal?:boolean,tr
   pair.boost=0
  }
  const risk=(action==='radio'?8:0)+((atRival(v)||v.tag==='contest')?29:0)+(d.tag==='media'?21:0)
- const trait=leaderEffect(g.leader,cards,repeat)
+ const trait=leaderEffect(g.leader,cards,repeat,!!g.experiment&&g.leader===g.nominee)
  const area=g.experiment?areaOf(g.sites?.seat,v.name):undefined
  const local=localEffect(g.nominee,cards,repeat,!!g.experiment&&!!g.tracks&&g.tracks.support<=30,area)
  const scrutiny=g.experiment&&g.tracks&&g.tracks.support<=30&&d.tag==='media'&&c.tag!=='media'?8:0
@@ -257,21 +257,23 @@ export const effects={
  tanya_plibersek:['Forums and listening sessions gain 6 reach.','Contested and hostile venues lose 5 reach.'],
  ...Object.fromEntries((Object.keys(otherLeaders) as OtherLeader[]).map(id=>[id,[effectWords(otherLeaders[id][0],false),effectWords(otherLeaders[id][1],true)]])) as Record<OtherLeader,string[]>
 }
-export function leaderEffect(leader:Leader|undefined,[v,d,c]:Pick3,repeat:boolean){
+/** What the leader card says to this candidate. One person holding both cards has one set of weaknesses, on the candidate card. */
+export const leaderWords=(leader:Leader,nominee?:Nominee):[good:string,bad:string]=>[effects[leader][0],leader===nominee?'Already counted on the candidate card.':effects[leader][1]]
+export function leaderEffect(leader:Leader|undefined,[v,d,c]:Pick3,repeat:boolean,both=false){
  let odds=0,reach=0,discount=0
- if(leader&&Object.hasOwn(otherLeaders,leader)){const [up,down]=otherLeaders[leader as OtherLeader];[reach,odds]=memberEffect(up,down,{v,d,c,repeat})}
+ if(leader&&Object.hasOwn(otherLeaders,leader)){const [up,down]=otherLeaders[leader as OtherLeader];[reach,odds]=memberEffect(up,both?undefined:down,{v,d,c,repeat})}
  if(leader==='anthony_albanese'){
   if(!c.meeting&&c.id==='volunteers')discount=1
-  if(repeat)reach=-6
+  if(repeat&&!both)reach=-6
  }else if(leader==='jim_chalmers'){
   if(d.tag==='media')odds+=10
-  if(atRival(v))odds-=8
+  if(atRival(v)&&!both)odds-=8
  }else if(leader==='tanya_plibersek'||style(leader)==='forum'){
   if(isForum(d))reach+=6
-  if(atRival(v)||v.tag==='contest')reach-=5
+  if((atRival(v)||v.tag==='contest')&&!both)reach-=5
  }
- if(style(leader)==='field')reach=d.tag==='local'?3:d.tag==='media'?-4:0
- if(style(leader)==='media')reach=d.tag==='media'?5:d.tag==='local'?-3:0
+ if(style(leader)==='field')reach=d.tag==='local'?3:d.tag==='media'&&!both?-4:0
+ if(style(leader)==='media')reach=d.tag==='media'?5:d.tag==='local'&&!both?-3:0
  const note=[discount?'−1 stamina':'',reach?(reach>0?'+':'')+reach+' reach':'',odds?(odds>0?'+':'')+odds+' odds':''].filter(Boolean).join(', ')
  return {odds,reach,discount,note:note&&leader?leaders[leader].name+' · '+note:''}
 }

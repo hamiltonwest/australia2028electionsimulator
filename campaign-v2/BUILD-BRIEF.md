@@ -63,7 +63,7 @@ One page, the same frame as the desk: dark top bar and cream stock, with Fraunce
 | --- | --- | --- |
 | Sitting member and party | All 150 in the simulator data (94 Labor, 43 Coalition, 12 independent and minor, 1 Greens) | None |
 | Portrait | 148 of 150 under the simulator's naming. The other two are name spellings | Fix two file names |
-| Candidate traits | All 94 Labor members. Everyone else falls back to three styles (field, forum, media) | Assign a style to every MP from role and record, plus hand-written traits for well-known MPs over time |
+| Candidate traits | All 150 sitting members | Assign a style to every MP from role and record, plus hand-written traits for well-known MPs over time |
 | Electorate office | All 150 placed (from Parliament's members' list) | None |
 | Places, pre-poll centres and booths | 94 seats | `map-tools/build-seat.py` makes them for any seat |
 | Illustrated map (roads, water, suburb names) | 94 seats, about 300–700 KB each | Same tool, loaded one seat at a time |
@@ -87,9 +87,9 @@ One page, the same frame as the desk: dark top bar and cream stock, with Fraunce
 | **Wave 3 · Coalition seats** | 43 seats | Liberal, National, LNP and CLP members | Each seat passes X3 |
 | **Wave 4 · Crossbench** | 13 seats | A campaign manager card replaces the party leader | An independent finishes 21 days |
 
-**Where it is up to (23 Dec 2026):** X1–X4 and Waves 1 and 2 are in the beta. All 94 Labor seats are playable, plus 11 pilots for every other party in the House. Next are the other 45 Coalition and crossbench seats.
+**Where it is up to (23 Dec 2026):** X1–X4 and all four waves are in the beta. All 150 seats are playable: 94 Labor, 41 Coalition, 2 One Nation, 1 Greens and 12 independents and smaller parties.
 
-**X4 as built.** Every seat is played for its sitting member's party (`sides.ts`).
+**X4 as built.** Every seat is played for its sitting member's party (`sides.ts`). These 11 opened first, and the other 45 follow the same rules.
 
 | Seat | Candidate | Party | Leader card |
 | --- | --- | --- | --- |
@@ -155,7 +155,7 @@ What the ten taught us:
 | --- | --- | --- | --- |
 | **P1 · Shell** | New page layout for the 5 current seats: finder, card stage, race panel, Start, phone stepper | Nothing | Three taps to a campaign on phone and desktop. The standard game is unchanged |
 | **P2 · Data pipeline** | X1–X3 and Waves 1–2 in section 5 | P1 | Every playable seat passes the 1,000-campaign checks (calendar, free stop, affordable plan) |
-| **P3 · Any party** | Party colours and wording, rival by runner-up, campaign manager for the crossbench (X4 built, Waves 3–4 to come, section 5) | P2 wave 1 | A Coalition MP and an independent each finish 21 days with correct colours throughout |
+| **P3 · Any party** | Party colours and wording, rival by runner-up, campaign manager for the crossbench (X4 and Waves 3–4 built, section 5) | P2 wave 1 | A Coalition MP and an independent each finish 21 days with correct colours throughout |
 | **P4 · Binder and Store** | Re-skinned album and packs on the shared economy | P1 | Tokens and Dust match the classic save. Opened cards are playable at once |
 | **P5 · Loadout** | Choose or ban cards for your deck | C3 decks | Every loadout still has an affordable plan every day |
 

@@ -39,7 +39,7 @@ import {useState,useEffect} from 'react'
 import {DatePlate,DayTrack} from './DatePlate'
 import {leaders,calendar,type Leader} from './calendar'
 import {Leaders,slot} from './Leaders'
-import {organiserSites,planFlags,rivalForecast,effects,assess,begin as start,commit,play,reply,type CardSave} from './cardRun'
+import {organiserSites,planFlags,rivalForecast,effects,leaderWords,assess,begin as start,commit,play,reply,type CardSave} from './cardRun'
 import {type Pick3,type Card,type Keep,isForum,atRival,holdBlock,combo,cost} from './hand'
 import {Dispatch} from './Campaign'
 import {EventQuestion,EventResult,warmPaper} from './EventPaper'
@@ -423,7 +423,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
     you={close=><div className="youPanel">
      <div className="youHead"><img src={'../'+photo.src} alt="" data-party={named(side)}/><div><h3>{person.name}</h3><p>{mine.adj} candidate for {seat}</p><p><b>Goal · Hold {seat}</b></p></div></div>
      <dl className="traits"><dt className="good">{localTraits[nominee][0]}</dt><dd>{withIcons(localTraits[nominee][1])}</dd><dt className="bad">{localTraits[nominee][2]}</dt><dd>{withIcons(localTraits[nominee][3])}</dd>
-      <dt>{leader==='campaign_manager'?'':'Party Leader · '}{leaderCard.name}{nominee===leader?' (you)':''}</dt><dd>{withIcons(effects[leader][0]+' '+effects[leader][1])}</dd></dl>
+      <dt>{leader==='campaign_manager'?'':'Party Leader · '}{leaderCard.name}{nominee===leader?' (you)':''}</dt><dd>{withIcons(leaderWords(leader,trial?nominee:undefined).join(' '))}</dd></dl>
      <details className="journal" open={history.length>0}><summary>Campaign Journal · {history.length}</summary>
       {history.length?<div onClick={e=>{if((e.target as Element).closest('button'))close()}}>{history.slice().reverse().map((entry,rev)=>{
   const n=history.length-1-rev

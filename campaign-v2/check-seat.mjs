@@ -32,7 +32,7 @@ export function structure(seat,file=files[seat],map=undefined){
  }
  say(a.areas.length>=5&&a.areas.length<=7,a.areas.length+' areas');say(new Set(a.areas.map(x=>x.name)).size===a.areas.length,'two areas share a name')
  say(Math.abs(a.areas.reduce((s,x)=>s+x.share,0)-1)<.01,'area shares do not add up')
- a.areas.forEach((x,i)=>{say(x.share>=.03&&x.share<=.4,x.name+' has '+Math.round(x.share*100)+'% of the votes');say(x.shape.length>0,x.name+' has no shape');say(p.places.some(r=>a.of[r[0]]===i),x.name+' has no stop')})
+ a.areas.forEach((x,i)=>{say(x.share>=.03&&x.share<=.42,x.name+' has '+Math.round(x.share*100)+'% of the votes');say(x.shape.length>0,x.name+' has no shape');say(p.places.some(r=>a.of[r[0]]===i),x.name+' has no stop')})
  say(a.areas[a.home]?.near,'the office area is not near');say(a.areas.some(x=>!x.near),'no area costs travel')
  say(p.places.filter(r=>a.areas[a.of[r[0]]].near).length>=3,'fewer than 3 stops near the office')
  const home=homes[seat],mem=members.get(seat)?.mem

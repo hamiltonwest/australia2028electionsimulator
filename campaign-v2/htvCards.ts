@@ -52,10 +52,12 @@ export function htvAlp(e:number,c:Card,front:Front,x:Opts){const L=front.name,se
     <p class="alp-auth">Campaign card for this simulation · not an official Labor how-to-vote card</p></div>`}
 
 // Coalition card, styled after a Victorian Liberal card. Same blocks and sizes as the Labor card so the two line up.
+/** Roughly how many average capitals wide a surname is. */
+const width=(t:string)=>[...t.toUpperCase()].reduce((n,c)=>n+(/[MW]/.test(c)?1.35:/[COGQ]/.test(c)?1.08:/[IJ'’]/.test(c)?.55:1),0)
 export function htvLib(e:number,c:Card,front:Front,x:Opts){const L=front.name,seat=front.seat,room=front.party,pn=room==='NAT'?'Nationals':room==='LNP'?'LNP':'Liberal',logo=room==='NAT'?partyLogoSource('nat'):room==='LNP'?partyLogoSource('lnp'):A+'logo-lib.png',hp=HTV_PHOTO[L],pic=hp?hp.src:front.photo,{sur,giv}=split(L)
   const row=(j:number)=>j===e?`<li class="alp-me"><span class="alp-box"><i class="alp-n">1</i></span><span class="alp-cand"><b>${sur}</b>, ${giv}<small>${pn.toUpperCase()}</small></span><img class="alp-mini lib-mini" src="${logo}" alt=""></li>`:other(e,c,x)(j)
   return `<div class="htvcard htv-alp htv-lib${room==='NAT'?' htv-nat':''}" role="tabpanel" aria-label="Coalition how-to-vote card">
-    <div class="lib-hero${hp?' hp':front.cut?' lib-cut':''}">${hp?`<img class="lib-hero-img" src="${hp.src}" alt="" title="${esc(hp.credit)}">`:''}<div class="alp-top lib-top"><h3 class="lib-name"${sur.length>6?` style="font-size:${Math.max(1.2,13.6/sur.length).toFixed(2)}rem"`:''}><span>${esc(giv.toUpperCase())}</span>${esc(sur)}</h3>
+    <div class="lib-hero${hp?' hp':front.cut?' lib-cut':''}">${hp?`<img class="lib-hero-img" src="${hp.src}" alt="" title="${esc(hp.credit)}">`:''}<div class="alp-top lib-top"><h3 class="lib-name"${width(sur)>6?` style="font-size:${Math.max(1.15,13.4/width(sur)).toFixed(2)}rem"`:''}><span>${esc(giv.toUpperCase())}</span>${esc(sur)}</h3>
       <div class="lib-how"><div class="lib-how-t"><span>How to vote<br>${pn} in</span><b>${esc(seat||'Your Electorate')}</b></div><span class="lib-ico">${HTV_BOXSVG}</span></div></div>
     <div class="alp-mid">${pic&&!hp?`<div class="alp-photo lib-photo"><img src="${front.cut??pic}" alt=""></div>`:''}<p class="lib-slogan">A Fresh Start for Australia.<span>Vote ${pn} for a stronger economy and a safer future.</span></p><div class="alp-step lib-step"><b>Step 1.</b><small>Start here and number <em>every box</em>.</small></div></div></div>
     <div class="alp-ballot lib-ballot"><p class="lib-bh"><small>(Green ballot paper)</small><b>You must number every box.</b><small>Electoral Division of <strong>${esc(seat||'Your Electorate')}</strong></small></p><ol>${HTV_BALLOT.map(row).join('')}</ol></div>
@@ -83,7 +85,7 @@ export function htvOn(e:number,c:Card,front:Front,x:Opts){const L=front.name,sea
   return `<div class="htvcard htv-alp htv-on htv-eq" role="tabpanel" aria-label="One Nation how-to-vote card">
     <div class="on-hero"><div class="alp-top on-top"><span class="on-pill">How to Vote</span><img class="on-logo" src="${partyLogoSource('onp')}" alt="One Nation">
       <span class="on-giv">${esc(giv)}</span><h3 class="on-sur">${esc(sur)}</h3></div>
-    <div class="alp-mid on-mid">${pic?`<div class="on-photo${hp&&hp.cut?' fit':''}"><img src="${pic}" alt="" decoding="async" style="object-position:${ppos}"${cr?` title="${esc(cr)}"`:''}></div>`:''}<span class="on-line"></span>
+    <div class="alp-mid on-mid">${!hp&&front.cut?`<div class="on-photo fit on-back">${front.backdrop?`<img src="${front.backdrop.src}" alt="" title="${esc(front.backdrop.credit)}">`:''}</div><div class="on-member"><img src="${front.cut}" alt=""></div>`:pic?`<div class="on-photo${hp&&hp.cut?' fit':''}"><img src="${pic}" alt="" decoding="async" style="object-position:${ppos}"${cr?` title="${esc(cr)}"`:''}></div>`:''}<span class="on-line"></span>
       <span class="on-seat">${esc(seat.toUpperCase())}</span>
       <div class="on-side"><div class="on-step"><b>Step 1</b><strong>Remember to number every box</strong></div></div></div>${hp&&hp.cut?`<div class="on-cut" aria-hidden="true"><img src="${hp.cut}" alt="" decoding="async"></div>`:''}</div>
     <div class="alp-ballot on-ballot"><p class="on-bh">House of Representatives · Division of <b>${esc(seat)}</b></p><ol>${HTV_BALLOT.map(row).join('')}</ol><p class="on-note"><i>Number the box</i> next to your One Nation candidate with a <b>1</b>, then number every other box.</p></div>

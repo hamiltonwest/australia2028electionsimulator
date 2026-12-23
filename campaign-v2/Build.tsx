@@ -9,7 +9,7 @@ import {d} from './Local'
 import {homes,leadersOf,seatNames,eligible,incumbent,progress,suits,type SeatName} from './progress'
 import {sideOf,wordsOf} from './sides'
 import {leaders,type Leader} from './calendar'
-import {effects} from './cardRun'
+import {effects,leaderWords} from './cardRun'
 import {nominees,localTraits,type Nominee} from './nominees'
 import {Portrait,slot} from './Leaders'
 import {roles} from './leadership'
@@ -457,7 +457,7 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
      ready&&cand&&nominee?<>
       <div key={'c'+seat+nominee} className={cardClass('c1')} style={{'--nl':Math.max(10,cand.name.length)} as CSSProperties} onClick={()=>touch('c1')}><Portrait code={cand.grade==='V'?undefined:row.party} person={served(cand,candService)} service={cand.grade==='V'?undefined:candService} candidate={nominee} badge="Candidate" caption={seat} traits={localTraits[nominee]} label="" choose={()=>{}}
        art={<Cork name={cand.name} seat={seat} party={cand.grade==='V'?cand.party:row.party} photo={'../'+pickerArt(cand).src} fallback={cand.art}/>}/></div>
-      <div key={'l'+leader} className={cardClass('c2')} style={{'--nl':Math.max(10,lead.name.length)} as CSSProperties} onClick={()=>touch('c2')}><Portrait code={lead.grade==='V'||side==='ALP'?undefined:leader==='campaign_manager'?row.party:lead.party} person={served(lead,leaderService[leader])} service={lead.grade==='V'?undefined:leaderService[leader]} party={leader} badge={leader==='campaign_manager'?'Your Team':'Party Leader'} caption={leader==='campaign_manager'?seat:'Party-Wide'} traits={[lead.strength,effects[leader][0],lead.liability,effects[leader][1]]} label="" choose={()=>{}}/></div>
+      <div key={'l'+leader} className={cardClass('c2')} style={{'--nl':Math.max(10,lead.name.length)} as CSSProperties} onClick={()=>touch('c2')}><Portrait code={lead.grade==='V'||side==='ALP'?undefined:leader==='campaign_manager'?row.party:lead.party} person={served(lead,leaderService[leader])} service={lead.grade==='V'?undefined:leaderService[leader]} party={leader} badge={leader==='campaign_manager'?'Your Team':'Party Leader'} caption={leader==='campaign_manager'?seat:'Party-Wide'} traits={[lead.strength,effects[leader][0],lead.liability,leaderWords(leader,nominee)[1]]} label="" choose={()=>{}}/></div>
       <div className="bd-tags" aria-hidden="true"><span>Candidate</span><span>{leader==='campaign_manager'?'Campaign Team':'Leader'}</span></div>
      </>:<div key={'m'+seat} className="bd-card c1 solo soon"><Portrait person={served(memberCard,memberService[seat])} service={memberService[seat]} code={row.party} team={partyName[row.party]} badge="Sitting Member" caption={seat} art={<Cork name={row.member} seat={seat} party={row.party} photo={imageOf(row.member)} fallback={memberCard.art}/>} traits={['Campaign Style','Arrives with this seat’s data.','Coming Soon',seat+' needs its map, places and areas first.']} label="" choose={()=>{}}/>
       <span className="bd-ribbon">Coming in a later wave</span></div>}

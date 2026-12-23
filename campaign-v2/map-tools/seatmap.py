@@ -5,6 +5,7 @@ Bands go from fine to coarse and each stops where the finer one starts:
  streets  the whole seat with a margin, or only its towns when the seat is too large
  seat     the districts around it (or the rest of a very large seat)
  region   the wider region, drawn only when the view leaves the first two"""
+import shapely
 import gzip,json,math,os,sys,tempfile,urllib.request
 from concurrent.futures import ThreadPoolExecutor
 import mapbox_vector_tile as mvt
@@ -117,7 +118,12 @@ def build(seat,home,others,office,towns,out):
             pieces=[q for q in parts(merged.intersection(inside or frame)) if q.geom_type=='LineString' and q.length]
             if not pieces:return []
             # Judge a road by the whole network it joins, so a short link between two long ones is never lost.
-            blobs=parts(unary_union([q.buffer(2.5) for q in pieces]));tree=STRtree(blobs);total=[0]*len(blobs);at=[]
+            # Now and then two outlines nearly touch in a way the geometry library rejects. A hair wider gets past it.
+            for r in (2.5,2.51,2.53,2.57,2.6):
+                try:joined=unary_union([q.buffer(r) for q in pieces]);break
+                except shapely.errors.GEOSException:
+                    if r==2.6:raise
+            blobs=parts(joined);tree=STRtree(blobs);total=[0]*len(blobs);at=[]
             for q in pieces:
                 i=int(tree.query(Point(q.coords[0]),predicate='intersects')[0]);at.append(i);total[i]+=q.length
             return [q.simplify(m(tol)) for q,i in zip(pieces,at) if total[i]>m(short)]

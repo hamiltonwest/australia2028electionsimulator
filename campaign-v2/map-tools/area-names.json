@@ -63,7 +63,8 @@
  },
  "Kennedy": {
   "Goondi Bend": "Innisfail",
-  "Mount Isa City": "Mount Isa"
+  "Mount Isa City": "Mount Isa",
+  "Charters Towers City": "Charters Towers"
  },
  "Bowman": {
   "Russell Island": "Bay Islands"
@@ -71,5 +72,41 @@
  "New England": {
   "South Tamworth": "Tamworth South",
   "Quirindi": "Liverpool Plains"
+ },
+ "Flynn": {
+  "Clinton": "Gladstone"
+ },
+ "Capricornia": {
+  "Wandal": "Rockhampton",
+  "Frenchville": "North Rockhampton"
+ },
+ "O'Connor": {
+  "Lockyer": "Albany"
+ },
+ "Riverina": {
+  "Kooringal": "Wagga Wagga South"
+ },
+ "Dawson": {
+  "Annandale": "Townsville South"
+ },
+ "Fisher": {
+  "Bokarina": "Kawana Waters"
+ },
+ "Hinkler": {
+  "Urangan": "Hervey Bay",
+  "Bundaberg South": "Bundaberg"
+ },
+ "O'Donoghue": {
+  "Whyalla Norrie": "Whyalla",
+  "Port Pirie South": "Southern Flinders",
+  "Jamestown": "Port Pirie"
+ },
+ "Durack": {
+  "Nickol": "Pilbara",
+  "Broome": "Kimberley",
+  "Bullsbrook": "Gingin",
+  "Bindoon": "Wheatbelt",
+  "Exmouth": "Gascoyne",
+  "Mount Tarcoola": "Jurien Bay"
  }
 }

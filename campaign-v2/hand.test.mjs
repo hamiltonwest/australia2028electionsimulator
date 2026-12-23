@@ -65,7 +65,7 @@ test('pre-tuning card saves retain the earlier pressure rules',()=>{
  assert.throws(()=>play({...save,revision:999},sites))
 })
 import {leaders,calendar} from './calendar.ts'
-import {leaderEffect} from './cardRun.ts'
+import {leaderEffect,effects,leaderWords} from './cardRun.ts'
 import {briefing} from './trail.ts'
 test('20-turn campaigns keep their chosen leader, final turn and hearing deadlines',()=>{
  for(const leader of Object.keys(leaders)){
@@ -97,6 +97,10 @@ test('leader bonuses and liabilities are applied independently',()=>{
  assert.equal(leaderEffect('jim_chalmers',set,false).odds,-8)
  assert.equal(leaderEffect('tanya_plibersek',set,false).reach,1)
  assert.equal(leaderEffect(undefined,set,true).note,'')
+ // One person holding both cards: the leader card keeps its strength and drops its weakness.
+ assert.equal(leaderEffect('anthony_albanese',set,true,true).reach,0);assert.equal(leaderEffect('anthony_albanese',set,true,true).discount,1)
+ for(const id of Object.keys(effects))for(const repeat of [true,false]){const x=leaderEffect(id,set,repeat,true);assert(x.reach>=0&&x.odds>=0,id)}
+ assert.match(leaderWords('anthony_albanese','anthony_albanese')[1],/Already counted/)
 })
 import {tactic,impact} from './rival.ts'
 test('rival responds to repeated strategies and holds its tactic on redraw',()=>{

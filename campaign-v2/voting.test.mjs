@@ -34,7 +34,7 @@ test('the number of polling stops follows the daily table',()=>{
 })
 test('places are real, inside their seat, and never repeat',()=>{
  for(const [seat,p] of Object.entries(places)){
-  const real=new Set(window.BOOTHS2025[seat].b.map(b=>b[5].replace(/ \(.*\)$/,'')))
+  const real=new Set(window.BOOTHS2025[seat==="O'Donoghue"?'Grey':seat].b.map(b=>b[5].replace(/ \(.*\)$/,'')))
   for(const [n] of p.booths)assert(real.has(n.replace(/ Booth$/,'')),n)
   for(const [n] of p.centres)assert([...real].some(r=>r.startsWith(n.replace(/ Pre-Poll$/,''))&&r.endsWith('PPVC')),n)
   const all=Object.values(p).flat().map(x=>x[0])

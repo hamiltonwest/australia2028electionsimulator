@@ -57,7 +57,9 @@ export const risky={
 export type Good=keyof typeof good
 export type Bad=keyof typeof bad|keyof typeof risky
 export const effectWords=(k:Good|Bad,weak:boolean)=>weak?(k in risky?risky[k as keyof typeof risky]:bad[k as keyof typeof bad])[0]:good[k as Good][0]
-export function memberEffect(g:Good,b:Bad,p:Play):[reach:number,odds:number]{
- const up=good[g] as Effect,down=(b in risky?risky[b as keyof typeof risky]:bad[b as keyof typeof bad]) as Effect
- return [(up[2](p)?up[1]:0)+(b in bad&&down[2](p)?down[1]:0),b in risky&&down[2](p)?down[1]:0]
+export function memberEffect(g:Good,b:Bad|undefined,p:Play):[reach:number,odds:number]{
+ const up=good[g] as Effect,gain=up[2](p)?up[1]:0
+ if(!b)return [gain,0]
+ const down=(b in risky?risky[b as keyof typeof risky]:bad[b as keyof typeof bad]) as Effect,loss=down[2](p)?down[1]:0
+ return b in risky?[gain,loss]:[gain+loss,0]
 }
