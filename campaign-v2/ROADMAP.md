@@ -42,6 +42,8 @@ Average play now wins Dickson about half the time, Corio and Rankin about 75 and
 
 **Card names and pictures (22 Dec):** every card, polling place, combo, decision, rival tactic and preference deal now uses title case in Australian English. [CARD-PICTURES](CARD-PICTURES.md) lists the 19 pictures to replace (including two duplicates) and 10 to improve.
 
+**Electorate expansion · X1–X4 (planned)** — From 5 playable seats to all 150: [seat files, one-command builder and automatic check, then four waves](BUILD-BRIEF.md#how-the-expansion-happens-plan-23-dec-2026). 10 Labor seats first as a pilot, then the other Labor seats, the Coalition and the crossbench.
+
 **New cards · N1–N4 (planned)** — Grow to [150 cards, 50 in each type](CARD-CATALOGUE.md), with no two sharing an effect. N1 starts straight after B2.
 
 **Next national story milestone · Phase E, stages 4.2–4.3** — Bring back the illustrated national questions and turn-four debate. Phases A through D are available via `?effects=1` in the campaign build.
@@ -60,6 +62,7 @@ This page sets the delivery order and tracks progress. The [interface brief](UI-
 | Three-week campaign | W1–W2 | Feel election day getting closer, with polling places appearing when they would in real life | W1 and W2 in beta |
 | Phone hand | H1–H3 | Pick, compare and change cards on a phone without scrolling or losing your place | In beta, tests with players outstanding |
 | Map | M1–M5 | Where you go matters, and the map shows the story of your campaign | M1, most of M2 (with the rival's bus), M3 and M4 in beta. M5 later |
+| Electorate expansion | X1–X4, Waves 1–4 | Run in any of the 150 seats, for any party | Planned |
 | New cards | N1–N4 | Every card does something different, and campaigns draw different sets | Catalogue drafted, N1 follows B2 |
 | Top bar | T1–T3 | See who you are, whether you are winning and what needs attention in one bar | T1–T3 in beta |
 | Between-turn events | V1–V3 | See what each answer does before choosing it | In beta for local campaigns |

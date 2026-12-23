@@ -72,13 +72,27 @@ One page, the same frame as the desk: dark top bar and cream stock, with Fraunce
 | Colours and wording | Assumes Labor (red signs, “Labor after preferences”) | Use the player's party everywhere: signs, bars, report lines |
 | Party leader | Labor and Coalition | Greens and One Nation have leader cards in the classic set. Independents and teals run without a party leader. They get a **campaign manager** card instead: a local organiser with traits and no national effects |
 
-Seats are opened in waves, so every playable seat is complete:
+### How the expansion happens (plan, 23 Dec 2026)
 
-1. The **40 closest seats.**
-2. **All Labor and Coalition seats.**
-3. **The crossbench**, once the no-leader rules are written.
+**Principle:** one command builds a seat, and an automatic check decides whether it opens. No seat is hand-built. Hand work goes only into names and character.
 
-Until a seat's data is ready, its card says “Coming soon” and lets you start the national campaign for that party instead.
+| Stage | What | How | Opens when |
+| --- | --- | --- | --- |
+| **X1 · Seat files** | Each seat's places, areas and par move out of the main bundle into one file per seat, loaded when chosen | Split `places.ts` and `areaData.ts`. The map file already loads this way. Shrink maps first: they are 1.6–2.2 MB each, so 150 would add about 280 MB | The five seats play exactly as before, from files |
+| **X2 · Seat builder** | `build-seat <name>` makes places, centres, booths, map, areas and par | Generalise `places.mjs`, `local.py` and `areas.py`. Areas are grouped automatically: 5–7 touching clusters of suburbs, balanced by 2025 booth votes and named after the biggest suburb | The builder's areas for the current five seats hold up beside the hand-made ones |
+| **X3 · Seat check** | Pass or fail for each seat | 1,000 simulated campaigns (a free stop and an affordable plan every day), no duplicate names, every stop inside the seat, map captures at phone and PC size, par and win rates that follow the seat's margin | It passes the current five and catches a deliberately broken seat |
+| **Wave 1 · 10 Labor seats** | A pilot across inner metro, outer metro, provincial and rural seats | No new rules. Candidate traits come from the member's role and record | All 10 pass X3 and you have played some |
+| **Wave 2 · The other Labor seats** | 79 more, 94 in all | Builder runs, then a hand-check of area names in the closest seats | Each seat passes X3 |
+| **X4 · Any party** | Play as someone other than Labor | Colours, signs, wording, crew, how-to-vote card and vote share follow the player's party. The rival is the seat's main opponent, One Nation included | A Coalition member finishes 21 days with nothing in the game assuming Labor |
+| **Wave 3 · Coalition seats** | 43 seats | Liberal, National, LNP and CLP members | Each seat passes X3 |
+| **Wave 4 · Crossbench** | 13 seats | A campaign manager card replaces the party leader | An independent finishes 21 days |
+
+- **Why Labor first:** the five current seats are all Labor and the rules assume it, so Labor seats need data only. This replaces the earlier plan to start with the 40 closest seats of any party.
+- **Difficulty** needs no hand tuning. It follows the seat's real polling margin (BALANCE-B2), and par comes from X3's simulations.
+- **Very large seats** (Durack, Lingiari, Maranoa and others) need care: towns are far apart, so areas are groups of towns and most cost travel. At least one is in Wave 1.
+- **Retirements and changes of member** are read from the sandbox's seat list, so both games agree.
+- **The build page** keeps showing seats as "Soon" until they pass.
+- **Order with other work:** X1–X3 and Wave 1 can run before N1. X4 should land before national map work (M5), which also needs both parties treated alike.
 
 ## 6. Unlocks
 
@@ -91,8 +105,8 @@ Until a seat's data is ready, its card says “Coming soon” and lets you start
 | Stage | What arrives | Depends on | Ready when |
 | --- | --- | --- | --- |
 | **P1 · Shell** | New page layout for the 5 current seats: finder, card stage, race panel, Start, phone stepper | Nothing | Three taps to a campaign on phone and desktop. The standard game is unchanged |
-| **P2 · Data pipeline** | Places, map art, offices and areas generated for all seats, in waves | P1 | Every playable seat passes the 1,000-campaign checks (calendar, free stop, affordable plan) |
-| **P3 · Any party** | Party colours and wording, rival by runner-up, campaign manager for the crossbench | P2 wave 1 | A Coalition MP and an independent each finish 21 days with correct colours throughout |
+| **P2 · Data pipeline** | X1–X3 and Waves 1–2 in section 5 | P1 | Every playable seat passes the 1,000-campaign checks (calendar, free stop, affordable plan) |
+| **P3 · Any party** | Party colours and wording, rival by runner-up, campaign manager for the crossbench (X4 and Waves 3–4 in section 5) | P2 wave 1 | A Coalition MP and an independent each finish 21 days with correct colours throughout |
 | **P4 · Binder and Store** | Re-skinned album and packs on the shared economy | P1 | Tokens and Dust match the classic save. Opened cards are playable at once |
 | **P5 · Loadout** | Choose or ban cards for your deck | C3 decks | Every loadout still has an affordable plan every day |
 
