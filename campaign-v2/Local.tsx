@@ -37,8 +37,8 @@ export function Local({venue,target,back}:{venue:string,target:(name:string)=>vo
  }
  return <section className="local">
  <small>Fictional 2028 · Dickson 01</small>
- <h2>{finished?(alp>lnp?'Seat retained':'Seat lost'):'Defend Dickson'}</h2>
- <div className="score"><small>{finished?'29 April · Final count':'Turn '+(i+1)+' / 10 · '+dates[i]}</small>
+ <h2>{finished?(alp>lnp?'Seat Retained':'Seat Lost'):'Defend Dickson'}</h2>
+ <div className="score"><small>{finished?'29 April · Final Count':'Turn '+(i+1)+' / 10 · '+dates[i]}</small>
  <h2>{alp.toFixed(2)}% Labor</h2>
  <div className="meter"><div style={{width:alp+'%'}}/></div>
  {finished?lnp.toFixed(2)+'% Coalition':'After preferences · estimate'}
@@ -46,20 +46,20 @@ export function Local({venue,target,back}:{venue:string,target:(name:string)=>vo
  {error&&<p role="alert">Storage unavailable. This run is in memory only.</p>}
  {!finished?<><p><b>{g.power} power · {g.volunteers}/3 volunteer teams</b></p>
  <b>{headline}</b><p>Bonus for {issue?'an interview':'a forum'}. Rival in <b>{rival}</b>. Hold a forum or knock on doors there to counter.</p>
- <label>Campaign venue<select value={place} onChange={e=>target(e.target.value)}>{venues.map(n=><option key={n}>{n}</option>)}</select></label>
+ <label>Campaign Venue<select value={place} onChange={e=>target(e.target.value)}>{venues.map(n=><option key={n}>{n}</option>)}</select></label>
  <button onClick={()=>target(rival)}>Locate rival · {rival}</button>
  <label>Diary<select value={action} onChange={e=>pick(+e.target.value)}>{diary.map((n,j)=><option key={n} value={j}>{n}</option>)}</select></label>
  <label>Crew<select value={team} onChange={e=>assign(+e.target.value)}>{crew.map((n,j)=><option key={n} value={j}>{n}</option>)}</select></label>
  <p>{[g.visits.includes(place)?'Repeat forum · smaller audience':'First forum · full audience',team===1?'Interview prepared':'Interview lacks a briefing','Earn 3 power'][action]} · {['Fieldwork boosted by volunteers',action===1?'Briefing ready':'No interview to prepare',g.volunteers===3?'All teams recruited':'Add a volunteer team'][team]}</p>
- <button className="commit" disabled={cost>g.power} onClick={()=>record([...plans,{action,team,venue:place}])}>{i===9?'Count votes':'End turn'} · {cost} power</button>
+ <button className="commit" disabled={cost>g.power} onClick={()=>record([...plans,{action,team,venue:place}])}>{i===9?'Count Votes':'End Turn'} · {cost} power</button>
  <p>{i>=8?'Early voting reduces movement by 40%. ':''}Gain 1 power each Thursday. Visits and doorknocking cost 1 each.</p></>:<>
- <b>First preferences</b>
+ <b>First Preferences</b>
  {trace[0].t.slice(0,5).map((v,j)=><div key={j}>{parties[j]} · {v.toFixed(2)}%</div>)}
- <h2>Preference count</h2>
+ <h2>Preference Count</h2>
  {trace.slice(1).map(r=><p key={r.ex}>{parties[r.ex]} excluded · Labor reaches {r.t[0].toFixed(2)}%</p>)}
  <button className="commit" onClick={()=>{record([]);pick(0);assign(0);target('Strathpine')}}>Play again</button></>}
  <div aria-live="polite"><p>{g.log.at(-1)}</p></div>
- {i>1&&<details><summary>Earlier turns</summary>{g.log.slice(0,-1).reverse().map(l=><p key={l}>{l}</p>)}</details>}
- <button onClick={back}>Return to cards</button>
+ {i>1&&<details><summary>Earlier Turns</summary>{g.log.slice(0,-1).reverse().map(l=><p key={l}>{l}</p>)}</details>}
+ <button onClick={back}>Return to Cards</button>
  </section>
 }

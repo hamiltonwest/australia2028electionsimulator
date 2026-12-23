@@ -251,10 +251,10 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
   onClick={e=>{if(!(e.target as HTMLElement).closest('button,select,label,summary,details'))skip(true)}}
   onKeyDown={e=>{if(e.code==='Space'&&factor&&!(e.target instanceof HTMLElement&&e.target.closest('summary'))&&!(e.target instanceof HTMLSelectElement)&&!(e.target as HTMLElement).classList.contains('soundToggle')){e.preventDefault();skip(true)}}}
   aria-labelledby="reportTitle" onCancel={e=>{e.preventDefault();finish()}}>
-  <div className="felt reportBody" tabIndex={0} aria-label="Campaign details">
+  <div className="felt reportBody" tabIndex={0} aria-label="Campaign Details">
    <div className="mast">
     <span className="verdictRibbon" data-tone={ribbon}>{verdict.label}</span>
-    <small className="kicker">Campaign dispatch{archived?' · Archive':''} · {fullDate(entry.date)} · {daily?countdown(turn):'Turn '+turn}</small>
+    <small className="kicker">Campaign Dispatch{archived?' · Archive':''} · {fullDate(entry.date)} · {daily?countdown(turn):'Turn '+turn}</small>
    </div>
    <h2 id="reportTitle">{story.headline}</h2>
    <p className="subhead">{story.subhead}</p>
@@ -275,8 +275,8 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
 
    <section className="tally" aria-labelledby="tallyTitle">
     <header>
-     <h3 id="tallyTitle">How today added up</h3>
-     <b className={`runningReach ${shownReach>0?'pos':shownReach<0?'neg':''}`}><ModIcon of="reach"/>{currentStep?'Reach so far':'Net reach'} {signed(shownReach)}</b>
+     <h3 id="tallyTitle">How Today Added Up</h3>
+     <b className={`runningReach ${shownReach>0?'pos':shownReach<0?'neg':''}`}><ModIcon of="reach"/>{currentStep?'Reach so far':'Net Reach'} {signed(shownReach)}</b>
     </header>
     <p className="sentence" data-on={pollStarted||undefined}>{book.sentence}</p>
     <div className="lanes" aria-hidden="true">
@@ -295,12 +295,12 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
     {book.notes.length>0&&<p className="notes">{book.notes.join(' · ')}</p>}
    </section>
 
-   <h3 className="papersHead">Also today</h3>
+   <h3 className="papersHead">Also Today</h3>
    {pollStarted&&<Summary last={turn===DAYS} report={entry.effects} animate={!!factor}/>}
-   {showcases.length>0&&<div className="abilityStage cmp" aria-label="Triggered politician cards">
+   {showcases.length>0&&<div className="abilityStage cmp" aria-label="Triggered Politician Cards">
     {showcases.map(card=><TradingCardActivation key={card.key} card={card} state={stateOf(card.key)}/>)}
    </div>}
-   {milestones.length>0&&<div className={`milestoneList state-${consequenceState}`} aria-label="Campaign milestones">
+   {milestones.length>0&&<div className={`milestoneList state-${consequenceState}`} aria-label="Campaign Milestones">
     {milestones.map(m=><div key={m.id} className={`milestoneCard tone-${m.tone}`} data-milestone={m.id}>
      <div className="milestoneHead"><span className="milestoneIcon" aria-hidden="true">{m.tone==='bad'?'⚑':'★'}</span><small>{m.badge}</small></div>
      <b>{m.title}</b><p>{m.detail}</p>
@@ -308,7 +308,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
    </div>}
    {leader&&<SwingMap before={before} after={result} flips={national.flips} party="ALP" focus={seat} revealed={pollStarted}/>}
    {leader&&<details className="nationalReport">
-    <summary>National report · {national.flips.length} {national.flips.length===1?'seat changes':'seats change'} hands</summary>
+    <summary>National Report · {national.flips.length} {national.flips.length===1?'seat changes':'seats change'} hands</summary>
     {national.headline&&<><div className="nationalHead"><small>{national.headline.title} · Labor {pts(national.headline.points)} nationally</small></div>
     <FederalStops report={national.headline} home={seat}/></>}
     <div className="natTppRow"><span>Estimated Labor TPP</span><b>{national.tppFrom.toFixed(2)}% → {national.tppTo.toFixed(2)}%</b></div>
@@ -336,7 +336,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
  onKeyDown={e=>{if(e.code==='Space'&&factor&&!(e.target instanceof HTMLElement&&e.target.closest('summary'))&&!(e.target instanceof HTMLSelectElement)&&!(e.target as HTMLElement).classList.contains('soundToggle')){e.preventDefault();skip(true)}}}
  aria-labelledby="reportTitle" onCancel={e=>{e.preventDefault();finish()}}>
  <div className="mast">
-  <div><small className="kicker">Campaign dispatch{archived?' · Archive':''}</small><strong>{daily?countdown(turn):'Turn '+String(turn).padStart(2,'0')+' / 20'} · {fullDate(entry.date)}</strong></div>
+  <div><small className="kicker">Campaign Dispatch{archived?' · Archive':''}</small><strong>{daily?countdown(turn):'Turn '+String(turn).padStart(2,'0')+' / 20'} · {fullDate(entry.date)}</strong></div>
   <span className={`verdictPill pill-${verdict.tier}`}>{verdict.label}</span>
  </div>
  <div className="poll pinnedPoll">
@@ -357,7 +357,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
    <span>{result.government?result.names[result.government]+' majority':turn===DAYS?'Hung parliament':'No majority'}</span>
   </div>
  </div>
- <div className="paper reportBody" tabIndex={0} aria-label="Campaign details">
+ <div className="paper reportBody" tabIndex={0} aria-label="Campaign Details">
  <div className="headlineLead">
   <SceneArt scene={story.scene}/>
   <div className="headlineCopy">
@@ -381,20 +381,20 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
   </div>
  })}</div>
 
- {showcases.length>0&&<div className="abilityStage cmp" aria-label="Triggered politician cards">
+ {showcases.length>0&&<div className="abilityStage cmp" aria-label="Triggered Politician Cards">
   {showcases.map(card=><TradingCardActivation key={card.key} card={card} state={stateOf(card.key)}/>)}
  </div>}
 
  <div className="tallyBar" aria-live="off">
   <span className="stepCaption">{currentStep?`Step ${currentStep.phase}/9 · ${currentStep.caption}`:'Campaign scoring breakdown'}</span>
-  <b className={`runningReach ${shownReach>0?'pos':shownReach<0?'neg':''}`}>{trial&&<ModIcon of="reach"/>}{trial&&!currentStep?'Net reach':'Reach'} {signed(shownReach)}</b>
+  <b className={`runningReach ${shownReach>0?'pos':shownReach<0?'neg':''}`}>{trial&&<ModIcon of="reach"/>}{trial&&!currentStep?'Net Reach':'Reach'} {signed(shownReach)}</b>
  </div>
 
  {pollStarted&&<Summary last={turn===DAYS} report={entry.effects} animate={!!factor}/>}
  <details className="scoreDetails">
  <summary>Scoring breakdown <b>{pts(total)} local primary pts</b></summary>
  <div className="breakdown">
-  <div className={`baseReach row-${stateOf('card-2')}`}><span>Base campaign reach</span><b>{mods('+'+base+' reach')}</b></div>
+  <div className={`baseReach row-${stateOf('card-2')}`}><span>Base Campaign Reach</span><b>{mods('+'+base+' reach')}</b></div>
   {lines.map(line=>{
    const rowState=stateOf(line.key)
    return <div key={line.key} className={`line-${line.kind} row-${rowState}`+(line.art?' activation':'')}>
@@ -407,13 +407,13 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
    </div>
   })}
   <div className={`net row-${stateOf('rival')}`}>
-   <span>Net campaign reach {signed(finalReach)}{a.early?' · Early voting (×'+a.scale+')':''}</span>
+   <span>Net campaign reach {signed(finalReach)}{a.early?' · Early Voting (×'+a.scale+')':''}</span>
    <b>{pts(total)} primary pts</b>
   </div>
  </div>
 
  </details>
- {milestones.length>0&&<div className={`milestoneList state-${consequenceState}`} aria-label="Campaign milestones">
+ {milestones.length>0&&<div className={`milestoneList state-${consequenceState}`} aria-label="Campaign Milestones">
   {milestones.map(m=><div key={m.id} className={`milestoneCard tone-${m.tone}`} data-milestone={m.id}>
    <div className="milestoneHead">
     <span className="milestoneIcon" aria-hidden="true">{m.tone==='bad'?'⚑':'★'}</span>
@@ -426,7 +426,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
 
  {leader&&<SwingMap before={before} after={result} flips={national.flips} party="ALP" focus={seat} revealed={pollStarted}/>}
  {leader&&<details className="nationalReport">
-  <summary>National report · {national.flips.length} {national.flips.length===1?'seat changes':'seats change'} hands</summary>
+  <summary>National Report · {national.flips.length} {national.flips.length===1?'seat changes':'seats change'} hands</summary>
   <div className="nationalHead">
    {national.headline&&<small>{national.headline.title} · Labor {pts(national.headline.points)} nationally{national.headline.focus?` (${pts(national.headline.bonus)} in ${national.headline.focus})`:''}</small>}
   </div>
@@ -442,7 +442,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
    <div><span><i className="partySwatch p-xb" aria-hidden="true"/>Crossbench</span><b>{national.crossbench.from} → {national.crossbench.to}</b><em>{seatDelta(national.crossbench.delta)}</em></div>
   </div>
   {visibleFlips.length>0?<div className="seatFlips">
-   <small>Seats changing hands ({national.flips.length})</small>
+   <small>Seats Changing Hands ({national.flips.length})</small>
    <ul>{visibleFlips.map(f=><FlipRow key={f.name} flip={f}/>)}</ul>
    {extraFlips.length>0&&<details className="moreFlips"><summary>+{extraFlips.length} more {extraFlips.length===1?'seat':'seats'} changing hands</summary>
     <ul>{extraFlips.map(f=><FlipRow key={f.name} flip={f}/>)}</ul>
@@ -480,7 +480,7 @@ export function PressResult({seat='Dickson',entry,archived=false,close}:{seat?:s
  }
  return <dialog className="resolution dispatch pressResult" ref={ref} onCancel={e=>{e.preventDefault();finish()}} aria-labelledby="pressTitle">
  <div className="mast">
-  <div><small className="kicker">Event consequences{archived?' · Archive':''} · {fullDate(entry.date)}</small><strong>{card.title}</strong></div>
+  <div><small className="kicker">Event Consequences{archived?' · Archive':''} · {fullDate(entry.date)}</small><strong>{card.title}</strong></div>
   <span className={`verdictPill ${outcome.stampTone==='good'?'pill-green':outcome.stampTone==='bad'?'pill-red':outcome.stampTone==='pledge'?'pill-gold':'pill-neutral'}`}>{outcome.stamp}</span>
  </div>
  <div className="banner">
@@ -489,7 +489,7 @@ export function PressResult({seat='Dickson',entry,archived=false,close}:{seat?:s
  </div>
  <div className="paper">
   <div className="decisionBox">
-   <small className="eyebrow">Your decision</small>
+   <small className="eyebrow">Your Decision</small>
    <b>{card.options[option].label}</b>
   </div>
   {!trial&&<div className={`checkBanner tone-${outcome.stampTone}`}>{outcome.stamp}</div>}

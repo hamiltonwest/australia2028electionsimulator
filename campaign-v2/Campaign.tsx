@@ -28,7 +28,7 @@ export function Dispatch({seat='Dickson',card,date,respond}:{seat?:string,card:C
  useEffect(()=>{ref.current?.showModal()},[])
  return <dialog className="dispatch" aria-labelledby="event-title" ref={ref} onCancel={e=>e.preventDefault()}>
  <div className="banner">
- <small>Campaign dispatch · {date} 2028</small>
+ <small>Campaign Dispatch · {date} 2028</small>
  {!missing?<figure><img src={'../'+card.photo.src} alt={card.photo.alt} style={{objectPosition:card.photo.pos}} onError={()=>failed(true)}/><figcaption>{card.photo.credit}</figcaption></figure>:<svg aria-hidden="true" viewBox="0 0 540 100" preserveAspectRatio="xMidYMax meet">
  <circle cx="378" cy="59" r="45" fill="#fad99b"/>
  <path d="M0 62 Q85 43 170 69 T350 58 T540 66 V100H0Z" fill="#8a9487"/>
@@ -76,8 +76,8 @@ function Desk({save,record,error,venue,target,back,legacy}:Props&{save:Save,reco
  }
  return <section ref={panel} className="local stage">
  <small>Dickson · Fictional 2028</small>
- <h2>{finished?(alp>lnp?'Seat retained':'Seat lost'):'Defend Dickson'}</h2>
- <div className="score"><small>{finished?'29 April · Final count':'Turn '+(i+1)+' / 10 · '+dates[i]}</small>
+ <h2>{finished?(alp>lnp?'Seat Retained':'Seat Lost'):'Defend Dickson'}</h2>
+ <div className="score"><small>{finished?'29 April · Final Count':'Turn '+(i+1)+' / 10 · '+dates[i]}</small>
  <h2>{alp.toFixed(2)}% Labor</h2>
  <div className="meter"><div style={{width:alp+'%'}}/></div>
  {finished?lnp.toFixed(2)+'% Coalition':g.power+' power · '+g.volunteers+'/3 teams'}
@@ -93,20 +93,20 @@ function Desk({save,record,error,venue,target,back,legacy}:Props&{save:Save,reco
  {g.briefed&&<small>Briefing available this turn</small>}
  <div className="impact" aria-live="polite"><b>{v.upside}</b><p>{v.downside} {v.crewNote} {action===v.repeat?'Repeated tactic · reduced effect.':''}</p>
  {v.covered?'Countering the rival visit.':'Rival has a free run in '+v.target+'.'} {i>=8?'Early voting reduces swings by 40%.':''}</div>
- <button className="commit" disabled={!!v.block} onClick={end}>{v.block||(i===9?'Count votes':'End turn')+' · '+v.cost+' power'}</button>
- <details><summary>How to play</summary><p>Win over 50% after preferences. Choose a venue from the map or list. Hold a forum or knock on doors at the rival’s destination to counter them. Read the news for opportunities. Repeating diary actions weakens them. Gain 1 power each Thursday. Recruit to boost the next door knock.</p></details></>:<>
- <h3>First preferences</h3>
+ <button className="commit" disabled={!!v.block} onClick={end}>{v.block||(i===9?'Count Votes':'End Turn')+' · '+v.cost+' power'}</button>
+ <details><summary>How to Play</summary><p>Win over 50% after preferences. Choose a venue from the map or list. Hold a forum or knock on doors at the rival’s destination to counter them. Read the news for opportunities. Repeating diary actions weakens them. Gain 1 power each Thursday. Recruit to boost the next door knock.</p></details></>:<>
+ <h3>First Preferences</h3>
  {trace[0].t.slice(0,5).map((n,j)=><div key={j}>{parties[j]} · {n.toFixed(2)}%</div>)}
- <h3>Preference count</h3>
+ <h3>Preference Count</h3>
  {trace.slice(1).map(t=><p key={t.ex}>{parties[t.ex]} excluded · Labor {t.t[0].toFixed(2)}%</p>)}
- <button className="commit" onClick={()=>reset(newSeed())}>New campaign</button>
+ <button className="commit" onClick={()=>reset(newSeed())}>New Campaign</button>
  <button onClick={()=>reset(save.seed)}>Replay same seed</button></>}
  <p aria-live="polite">{g.log.at(-1)}</p>
  {journal.filter(m=>m.startsWith(dates[i-1]+' ·')).map(m=><p className="due" key={m}>{m}</p>)}
- <details open={finished}><summary>Event journal ({journal.length})</summary>{journal.slice().reverse().map(m=><p key={m}>{m}</p>)}</details>
- <details><summary>Campaign log ({i})</summary>{g.log.slice().reverse().map(m=><p key={m}>{m}</p>)}</details>
+ <details open={finished}><summary>Event Journal ({journal.length})</summary>{journal.slice().reverse().map(m=><p key={m}>{m}</p>)}</details>
+ <details><summary>Campaign Log ({i})</summary>{g.log.slice().reverse().map(m=><p key={m}>{m}</p>)}</details>
  <p>Seed {save.seed} · {error?'Unsaved':'Autosave'}</p>
- <button onClick={back}>Return to cards</button>
- <button onClick={legacy}>Original Dickson save · 0.3</button>
+ <button onClick={back}>Return to Cards</button>
+ <button onClick={legacy}>Original Dickson Save · 0.3</button>
  </section>
 }

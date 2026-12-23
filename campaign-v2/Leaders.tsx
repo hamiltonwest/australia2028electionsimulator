@@ -2,7 +2,7 @@ import {countdown,daily,DAYS,runLength} from './days'
 import {trial,trialPrefix} from './beta'
 import {ModIcon,mods} from './Mod'
 import {parties} from './service'
-import {house,scenarios,type Scenario} from './house'
+import {betaScenarios,house,scenarios,standardScenarios,type Scenario} from './house'
 import {d} from './Local'
 import {homes,seatNames,eligible,incumbent,progress,type SeatName} from './progress'
 import {useState} from 'react'
@@ -15,10 +15,10 @@ export const slot=(id?:Leader,nominee?:Nominee,seat?:SeatName,scenario:Scenario=
 function status(id?:Leader,nominee?:Nominee,seat?:SeatName,scenario?:Scenario){
  try{
   const data=localStorage.getItem(slot(id,nominee,seat,scenario))
-  if(!data)return 'Start campaign'
+  if(!data)return 'Start Campaign'
   const last=JSON.parse(data)
   const n=last.orders.length
-  return n===(id?DAYS:10)?'View result':'Resume · '+(id&&daily?countdown(n+1):'Turn '+(n+1))
+  return n===(id?DAYS:10)?'View Result':'Resume · '+(id&&daily?countdown(n+1):'Turn '+(n+1))
  }catch{return 'Open campaign'}
 }
 
@@ -27,7 +27,7 @@ function Card({id,seat,party,choose,label}:{seat:SeatName,id:Nominee,party?:Lead
  const l=party&&leaders[party]
  const [good,bonus,bad,cost]=party&&l?[l.strength,effects[party][0],l.liability,effects[party][1]]:localTraits[id]
  return <Portrait person={person} party={party} candidate={party?undefined:id} choose={choose} label={label}
-  badge={party?'Party leader':'Candidate'} caption={party?'Party-wide':seat} traits={[good,bonus,bad,trial&&!party&&id==='ali_france'?'Media checks lose 10 points, reduced to 5 at 30% Support or less.':cost]}/>
+  badge={party?'Party Leader':'Candidate'} caption={party?'Party-Wide':seat} traits={[good,bonus,bad,trial&&!party&&id==='ali_france'?'Media checks lose 10 points, reduced to 5 at 30% Support or less.':cost]}/>
 }
 
 function modifierText(text:string){
@@ -62,7 +62,7 @@ export function Portrait({person,party,candidate,choose,label,badge,caption,trai
  </span></span></span>
  {service&&service[1]>=10&&<span className="tc-stars" aria-label={service[1]+' years in Parliament'}>{Array.from({length:Math.floor(service[1]/10)},(_,k)=><i key={k}/>)}</span>}
  <span className="selectRole">{label} →</span></button>
- <details><summary>Photo credit</summary>{person.art.credit}</details>
+ <details><summary>Photo Credit</summary>{person.art.credit}</details>
  </div>
 }
 
@@ -80,10 +80,10 @@ export function Leaders({scenario,setScenario,seat,change,open,back}:{scenario:S
  <><label>Electorate<select value={seat} onChange={e=>change(e.target.value as SeatName)}>
  {seatNames.map(s=><option key={s} value={s}>{s} · {nominees[homes[s]].name}</option>)}
  </select></label>
- <label>2028 starting conditions<select value={scenario} onChange={e=>setScenario(e.target.value as Scenario)}>
- {Object.entries(scenarios).map(([key,s])=><option key={key} value={key}>{s.title}</option>)}
+ <label>2028 Starting Conditions<select value={scenario} onChange={e=>setScenario(e.target.value as Scenario)}>
+ {(trial?betaScenarios:standardScenarios).map(key=><option key={key} value={key}>{scenarios[key].title}</option>)}
  </select></label>
- <p><b>{seat} · {start.local.winner} ahead by {start.local.margin.toFixed(2)} pts</b> · House forecast · Labor {start.tally.ALP} / Coalition {start.tally.COA} / Others {150-start.tally.ALP-start.tally.COA}</p>
+ <p><b>{seat} · {start.local.winner} ahead by {start.local.margin.toFixed(2)} pts</b> · House Forecast · Labor {start.tally.ALP} / Coalition {start.tally.COA} / Others {150-start.tally.ALP-start.tally.COA}</p>
  <p>Fictional swing from 2025 results. Win as the sitting member to field them anywhere. Each scenario saves separately.</p></>}
  {candidate&&<p>Anthony Albanese starts as Labor leader. Form government with another Labor leader in the original campaign to unlock them here.</p>}
  {p.vault.length>0&&<p>Owned Vault Legends can fill either role as fictional guests in this Labor campaign.</p>}
@@ -91,11 +91,11 @@ export function Leaders({scenario,setScenario,seat,change,open,back}:{scenario:S
  {candidate?options.map(id=>
  <Card seat={seat} key={'party'+id} id={id} party={id} choose={()=>open(id,candidate)} label={status(id,candidate,seat,scenario)}/>):
  members.map(id=>
- <Card seat={seat} key={id} id={id} choose={()=>{setCandidate(id);window.scrollTo(0,0)}} label={id===homes[seat]?'Sitting member':'Unlocked candidate'}/>)}
+ <Card seat={seat} key={id} id={id} choose={()=>{setCandidate(id);window.scrollTo(0,0)}} label={id===homes[seat]?'Sitting Member':'Unlocked candidate'}/>)}
  </div>
- <details className="careerRecord"><summary>Career unlocks · {p.members.length}/{seatNames.length} members · {p.vault.length} Vault Legends</summary>
+ <details className="careerRecord"><summary>Career Unlocks · {p.members.length}/{seatNames.length} members · {p.vault.length} Vault Legends</summary>
  {seatNames.map(s=><p key={s}>{nominees[homes[s]].name} · {p.members.includes(homes[s])?'Available everywhere':'Win '+s}</p>)}
- <p>Party leaders · {options.map(id=>leaders[id].name).join(', ')}</p>
+ <p>Party Leaders · {options.map(id=>leaders[id].name).join(', ')}</p>
  <p>Progress is saved in this browser. Original campaign rewards must be on this same site.</p></details>
  <div className="archive"><button onClick={back}>‹ Electorate explorer</button><button data-classic onClick={()=>open('old')}>10-turn version · {status()}</button></div>
  </div>

@@ -136,7 +136,7 @@ export function TourHand({link,restorePlan,pp,target,setTarget,tracks,previous,d
     }}
     limit={k=>k>0&&hand[k].length<3?<RowLimit tracks={tracks} row={k} count={hand[k].length} last={last} swapped={swap}
      swap={k===1&&canSwap?()=>{snapshot();promise('');setSwap(!swap);pick(old=>old.map((x,m)=>m===1?0:x))}:undefined}/>:null}
-    plan={{lead:!trip||!chosen?(n?'Choose '+(3-n)+' more card'+(n===2?'':'s'):'Choose your plan'):over?(spent-tour.stamina)+' stamina short':chosen.mode+(trip.pair.name?' · '+trip.pair.name:''),leadNote:trip?.pair.discount&&!over?'−1 stamina':undefined,
+    plan={{lead:!trip||!chosen?(n?'Choose '+(3-n)+' More Card'+(n===2?'':'s'):'Choose Your Plan'):over?(spent-tour.stamina)+' Stamina Short':chosen.mode+(trip.pair.name?' · '+trip.pair.name:''),leadNote:trip?.pair.discount&&!over?'−1 stamina':undefined,
      star:!!trip?.pair.name&&!over,tone:over?'over':trip?'ready':undefined,reach:trip&&!over?trip.reach:undefined,
      short:!trip||!chosen?(n?'One card from each group':'Tap to play. Hold to read'):over?undefined:(100-chosen.risk)+'% for '+points(chosen.gain)+', else '+points(-chosen.loss),
      outcome:!trip||!chosen?'One card from each group':over?'Swap a card to fit your stamina':(100-chosen.risk)+'% chance of '+points(chosen.gain)+' pts, otherwise '+points(-chosen.loss),
@@ -151,7 +151,7 @@ export function TourHand({link,restorePlan,pp,target,setTarget,tracks,previous,d
       {canPledge&&venue&&<Chip on={accepted} change={on=>promise(on?venue:'')} label={'Promise a '+state(venue)+' hearing by '+when(turn+2)} detail="+10 Confidence kept, −10 missed"/>}
       {tour.hearing&&venue!==tour.hearing.seat&&<button type="button" className="chip go" onClick={()=>select(tour.hearing!.seat)}><span>Return to {tour.hearing.seat}<small>{tour.hearing.state} hearing by {when(tour.hearing.due)}</small></span></button>}</>,
      compare:swaps&&<Compare data={swaps} apply={play}/>,
-     end:{label:last?'Count votes':'End turn',disabled:!trip||over||!!invalid,act:()=>{
+     end:{label:last?'Count Votes':'End Turn',disabled:!trip||over||!!invalid,act:()=>{
       if(trip&&!over&&!invalid)commit({seat:trip.cards[0].name,action:trip.action,play:{...(cards[1].swap?{swap:true as const}:{}),pledge:accepted||undefined,decision,target,ids:cards.map(dealtId),route,keep}})
      }}}}/></>
  }

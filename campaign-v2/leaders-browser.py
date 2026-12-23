@@ -117,7 +117,7 @@ with sync_playwright() as w:
   p.locator('.outcome').wait_for()
   assert not p.locator('.house > .federalStops').count()
   assert p.locator('.house details details .federalStops').count()==20
-  assert 'House results' in p.locator('.house').inner_text()
+  assert 'House Results' in p.locator('.house').inner_text()
   assert p.locator('.seatList tbody tr').count()==150
   assert '20' in p.locator('.house details details summary').text_content()
   p.locator('.campaignJournal > summary').click()

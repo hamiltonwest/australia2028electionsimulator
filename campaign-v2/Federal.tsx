@@ -21,7 +21,7 @@ import {FederalStops} from './FederalStops'
 import {useMemo,useState,useRef,useEffect,useLayoutEffect} from 'react'
 import {funds,leadership,roles,type Leadership,type Order} from './leadership'
 import {type Party} from './federalAI'
-import {scenarios,type Scenario} from './house'
+import {betaScenarios,houseLine,scenarios,standardScenarios,type Scenario} from './house'
 import {DatePlate,DayTrack} from './DatePlate'
 import {leaders} from './calendar'
 import {Portrait} from './Leaders'
@@ -54,7 +54,7 @@ function load(party:Party,scenario:Scenario){
 }
 
 export function Federal({back,start}:{back:()=>void,start?:{party:Party,scenario:Scenario}}){
- const [scenario,setScenario]=useState<Scenario>(start?.scenario??'tight')
+ const [scenario,setScenario]=useState<Scenario>(start?.scenario??(trial?'blues':'tight'))
  const [save,set]=useState<Leadership|undefined>(()=>start?load(start.party,start.scenario)??fresh(start.party,start.scenario):undefined)
  const [first]=useState(()=>{if(!start)return false;try{return !localStorage.getItem(key(start.party,start.scenario))}catch{return false}})
  useEffect(()=>{if(start&&save)record(save)},[])
@@ -75,15 +75,15 @@ export function Federal({back,start}:{back:()=>void,start?:{party:Party,scenario
  if(start)return null
  return <div className="leadPick cmp">
  <div className="shortlist"><button onClick={back}>‹ Campaigns</button><small>National · {runLength} · 29 April 2028</small></div>
- <h1>Lead your party to government</h1>
+ <h1>Lead Your Party to Government</h1>
  <p>Win 76 of 150 seats. Choose a stop and a campaign action each turn. The opposing leader will compete for the headline and target close races.</p>
- <label>Starting conditions<select value={scenario} onChange={e=>setScenario(e.target.value as Scenario)}>
- {Object.entries(scenarios).map(([id,s])=><option key={id} value={id}>{s.title}</option>)}</select></label>
+ <label>Starting Conditions<select value={scenario} onChange={e=>setScenario(e.target.value as Scenario)}>
+ {(trial?betaScenarios:standardScenarios).map(id=><option key={id} value={id}>{scenarios[id].title}</option>)}</select></label>
  <div className="leaders career">{(['ALP','COA'] as const).map(p=>{
   const r=roles[p],s=load(p,scenario)
   return <div key={p} data-role={p} style={p==='COA'?{'--pc':'#245789'} as React.CSSProperties:undefined}>
   <Portrait person={portraits[p]} coalition={p==='COA'} badge={r.office} caption="National"
-   traits={[r.strength,r.good+(trial?(p==='ALP'?' Summit −5 PP at ≤20% Unity.':' Blitz −5 PP at ≥75% Confidence.'):''),r.liability,r.bad]} label={!s?'Unreadable save · start again':s.orders.length===DAYS?'View result':s.orders.length?'Resume campaign':'Start campaign'}
+   traits={[r.strength,r.good+(trial?(p==='ALP'?' Summit −5 PP at ≤20% Unity.':' Blitz −5 PP at ≥75% Confidence.'):''),r.liability,r.bad]} label={!s?'Unreadable save · start again':s.orders.length===DAYS?'View Result':s.orders.length?'Resume Campaign':'Start Campaign'}
    choose={()=>{if(s||confirm('Replace this unreadable national save?'))record(s??fresh(p,scenario))}}/>
   </div>
  })}</div><p>Fictional 2028 scenarios. Each leader and starting condition has its own save.</p></div>
@@ -143,11 +143,12 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
    ...(!planned?.queued&&dilemmas(pp,tracks,turn).some(c=>!c.reason)?[{text:'Decision available today',act:()=>document.querySelector<HTMLElement>('.decisionToggle')?.click()}]:[]),
    ...(due&&due>turn?[{text:tour.hearing!.state+' hearing due by '+when(due),act:()=>choose(tour.hearing!.seat)}]:[])
   ]:[]
-  const close=ranked[0],others=result.rows.length-(result.tally.ALP??0)-(result.tally.COA??0)
+  // A small PC window has no room for a fourth party in the top bar. The news still names One Nation.
+  const close=ranked[0],hanson=(result.tally.ON??0)>=3&&(innerWidth>1120||innerWidth<=980)?result.tally.ON:0
   const stories:Story[]=rival?[
    {tag:'Today',hot:true,line:issue.title+'. '+(issue.focus?'Win the headline for an extra swing in '+issue.focus:'Win the headline to move every state'),title:issue.title,text:issue.focus?'The day’s headline moves every state, with an extra swing in '+issue.focus+'.':'The day’s headline moves every state.',effects:['The higher pitch wins the headline']},
    {tag:'Rival',hot:true,line:rival.mode+' in '+rival.seat+'. Meet them for +0.5 pitch',title:rival.mode+' in '+rival.seat,text:'Play their stop to take them on, at some risk.',effects:['Meet them +0.5 pitch','Meet them +12 risk points']},
-   {tag:'House',line:'Labor '+(result.tally.ALP??0)+', Coalition '+(result.tally.COA??0)+', others '+others,text:(seats>=76?'You have a majority by '+(seats-75)+'.':'You need '+(76-seats)+' more for a majority.')+' 76 of 150 seats win.'},
+   {tag:'House',line:houseLine(result.tally,result.rows.length),text:(seats>=76?'You have a majority by '+(seats-75)+'.':'You need '+(76-seats)+' more for a majority.')+' 76 of 150 seats win.'},
    {tag:'Closest',line:close.name+', '+result.names[close.winner]+' by '+close.margin.toFixed(2)+' points',title:close.name+' is the closest seat',text:result.names[close.winner]+' leads '+result.names[close.runner]+' by '+close.margin.toFixed(2)+' points after preferences.'},
    ...diaryNews(turn)]:[]
   const sameState=result.rows.find(x=>x.name===tour?.origin)?.state===row.state
@@ -155,13 +156,13 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
   return <div className={'cdesk national'+(rival?'':' noHand')+(save.review?' reviewing':'')} data-view={view}>
    <TopBar party={party} portrait={barArt[party]} name={r.name} role={r.party+' · '+r.office} tracks={tracks} pp={pp} projection={planned?.projection} risk recent={effects.at(-1)} funds={rival?funds(desk):undefined} done={!rival} last={last}
     score={{value:seats,unit:'seats',note:seats>=76?'Majority by '+(seats-75):'Need '+(76-seats)+' more',behind:seats<76}}
-    polls={[{id:'house',label:'House',digits:0,unit:' seats',slices:[{party:'ALP',value:result.tally.ALP??0},{party:'COA',value:result.tally.COA??0},{party:'OTH',value:result.rows.length-(result.tally.ALP??0)-(result.tally.COA??0)}]}]}
+    polls={[{id:'house',label:'House',digits:0,unit:' seats',slices:[{party:'ALP',value:result.tally.ALP??0},{party:'COA',value:result.tally.COA??0},...(hanson?[{party:'ON',value:hanson}]:[]),{party:'OTH',value:result.rows.length-(result.tally.ALP??0)-(result.tally.COA??0)-hanson}]}]}
     seats={<HouseDetails head result={result} reports={reports} done={!rival}/>}
     actions={<div className="actionSlot" ref={setActionSlot}/>} clock={<DatePlate {...day} booked={milestones}/>} track={<DayTrack {...day} photo={barArt[party].src} party={party}/>}
     you={close=><div className="youPanel">
      <div className="youHead"><img src={'../'+barArt[party].src} alt="" data-party={party}/><div><h3>{r.name}</h3><p>{r.office} · {r.party}</p><p><b>Goal · Win 76 of 150 seats</b></p></div></div>
      <dl className="traits"><dt className="good">{r.strength}</dt><dd>{mods(r.good)}</dd><dt className="bad">{r.liability}</dt><dd>{mods(r.bad)}</dd></dl>
-     <details className="journal" open={reports.length>0}><summary>Campaign journal · {reports.length}</summary>
+     <details className="journal" open={reports.length>0}><summary>Campaign Journal · {reports.length}</summary>
       {reports.length?reports.map((item,i)=><button type="button" className="menuRow" key={i} onClick={()=>{close();review(i+1)}}>{daily?dayName(i+1):'Turn '+(i+1)} · {item.title}<small>{polls[i+1].tally[party]??0} seats{daily?'':' · '+item.date}</small></button>).reverse():<p>Your first turn will appear here.</p>}</details>
      <p className="fine">{scenarios[scenario].title} · Fictional 2028 · Own seat {r.home}</p></div>}
     menu={close=><Menu close={close} leave={back} leaveLabel="Back to leaders" gallery={()=>gallery.current?.showModal()} rules={<>
@@ -178,9 +179,9 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
    <main className="deskMain">
     <div className="mapColumn">
      {rival&&<div className="mapSearch">
-      <input aria-label="Find a seat or state" type="search" placeholder="Find a seat" value={search} onChange={e=>filter(e.target.value)}
+      <input aria-label="Find a Seat or State" type="search" placeholder="Find a Seat" value={search} onChange={e=>filter(e.target.value)}
        onKeyDown={e=>{if(e.key==='Enter'&&matches.length){inspect(matches[0].name);filter('')}}}/>
-      <select aria-label="Inspect electorate" value={matches.includes(row)?seat:''} onChange={e=>inspect(e.target.value)}>
+      <select aria-label="Inspect Electorate" value={matches.includes(row)?seat:''} onChange={e=>inspect(e.target.value)}>
        {!matches.includes(row)&&<option disabled value="">{matches.length?matches.length+' match'+(matches.length===1?'':'es'):'No seats found'}</option>}
        {matches.map(x=><option key={x.name} value={x.name}>{x.name} · {x.state} · {x.winner} +{x.margin.toFixed(2)}</option>)}</select></div>}
      <Atlas smooth targeting open={view===-1} onStop={j=>act.current?.(j)} spread={spread} sites={rival?stops.map(c=>c.name):undefined} origin={tour?.origin} selected={venue} prior={polls[orders.length-1]} final={!rival} seat={seat} projection={result} focus={focus} choose={name=>{target(name);if(innerWidth<=980)setView(-1)}} booth={-1} onPin={()=>{}}/>
@@ -192,8 +193,8 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
       redirect(route);chooseVenue(stop);holdStop(pin);remember(undefined)
       if(stop)target(stop)
      }} pp={pp} target={spread} setTarget={setSpread} tracks={tracks} previous={trips.at(-1)?.cards??[]} deal={deal} key={turn} tour={tour} poll={result} desk={desk} turn={turn} party={party} route={route} venue={venue} select={choose} heldStop={heldStop} holdStop={n=>{remember(undefined);holdStop(n)}} commit={commit}/>:
-     <Outcome kicker={'Election night · '+r.party} title={outcome} won={result.government===party} line={<>{seats} of 150 seats. {result.government?result.names[result.government]+' form government.':'No party reached 76, so government is unresolved.'}</>}
-      actions={<button type="button" onClick={()=>{target(r.home);redirect(undefined);record(fresh(party,scenario))}}>New campaign</button>}>
+     <Outcome kicker={'Election Night · '+r.party} title={outcome} won={result.government===party} line={<>{seats} of 150 seats. {result.government?result.names[result.government]+' form government.':'No party reached 76, so government is unresolved.'}</>}
+      actions={<button type="button" onClick={()=>{target(r.home);redirect(undefined);record(fresh(party,scenario))}}>New Campaign</button>}>
       <h3>House of Representatives</h3>
       <Shares rows={Object.entries(result.tally).sort((x,y)=>y[1]-x[1]).map(([id,n])=>({name:result.names[id]??id,value:n,text:String(n)}))} of={Math.max(76,...Object.values(result.tally))*1.04} mark={{at:76,label:'The line marks 76 seats, a majority.'}}/>
       <p>{result.local.name} won by {result.names[result.local.winner]??result.local.winner}.</p></Outcome>}
@@ -203,7 +204,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
  }
  return <div className={'tabletop federal'+(rival?' liveBoard':'')}>
  <div className="strip"><button onClick={back}>‹ Leaders</button>
- <b className="identity"><img src={'../'+portraits[party].art.src} alt=""/>{r.name}</b><span>{rival?issue.date+' · Turn '+turn+'/20':'Election night · 29 Apr'}</span>
+ <b className="identity"><img src={'../'+portraits[party].art.src} alt=""/>{r.name}</b><span>{rival?issue.date+' · Turn '+turn+'/20':'Election Night · 29 Apr'}</span>
  <b>{r.party} · {seats} seats · {seats>=76?'Majority':'Need '+(76-seats)+' more'}</b></div>
  {warning&&<p role="alert">{warning}</p>}
  <HouseBoard result={result} reports={reports} done={!rival}/>
@@ -223,9 +224,9 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
  <div className="strategy">
  <div className="mapColumn">
  <div className="mapSearch">
- <input aria-label="Find a seat or state" type="search" placeholder="Seat or state…" value={search} onChange={e=>filter(e.target.value)}
+ <input aria-label="Find a Seat or State" type="search" placeholder="Seat or state…" value={search} onChange={e=>filter(e.target.value)}
  onKeyDown={e=>{if(e.key==='Enter'&&matches.length)inspect(matches[0].name)}}/>
- <select aria-label="Inspect electorate" value={matches.includes(row)?seat:''} onChange={e=>inspect(e.target.value)}>
+ <select aria-label="Inspect Electorate" value={matches.includes(row)?seat:''} onChange={e=>inspect(e.target.value)}>
  {!matches.includes(row)&&<option disabled value="">{matches.length?'Choose a seat':'No seats found'}</option>}
  {matches.map(x=><option key={x.name} value={x.name}>{x.name} · {x.state} · {x.winner} +{x.margin.toFixed(2)}</option>)}</select>
  </div>
@@ -238,19 +239,19 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
  {undo&&<button onClick={restore}>Undo</button>}</div>
  </div>
  <div className="boardNotes">
- <details><summary>Leader traits and campaign rules</summary>
+ <details><summary>Leader Traits and Campaign Rules</summary>
  <p>Play one per row. Keep one spare per row. Changing states costs one stamina unless you take drivers.</p>
  <p>{r.office} · {scenarios[scenario].title}</p><b>{r.strength}</b><p>{r.good}</p><b>{r.liability}</b><p>{r.bad}</p>
- <h2>Winning the headline</h2>
+ <h2>Winning the Headline</h2>
  <p>A successful pitch adds spending, a reach modifier and a random score from 0 to 6. Challenging the rival adds 0.5 to a successful pitch and 12 points of risk. A backfire starts at −2. The higher pitch wins a national swing and a bonus in the featured area.</p>
  <p>Funds recover by 2 each turn. Expensive media events use a town hall if funds are low. Visits shift primary votes between Labor and the Coalition in one seat. Repeat visits within three turns halve gains. Early voting reduces changes from turn {lateFrom}.</p></details>
  </div></div></div>:<div className="brief">
- <small>Election night · {r.party}</small><h1>{outcome}</h1>
+ <small>Election Night · {r.party}</small><h1>{outcome}</h1>
  <p>{seats} of 150 seats · {result.local.name} won by {result.local.winner}. {result.government?'':'No party reached 76 seats. Government formation remains unresolved.'}</p>
- <button className="commit" onClick={()=>{target(r.home);redirect(undefined);record(fresh(party,scenario))}}>New campaign</button>
+ <button className="commit" onClick={()=>{target(r.home);redirect(undefined);record(fresh(party,scenario))}}>New Campaign</button>
  <Atlas targeting final seat={seat} projection={result} focus={focus} choose={inspect} booth={-1} onPin={()=>{}}/>
  </div>}
- {reports.length>0&&<details className="nationalJournal"><summary>Campaign dispatches · {reports.length}</summary>
+ {reports.length>0&&<details className="nationalJournal"><summary>Campaign Dispatches · {reports.length}</summary>
  {reports.map((report,i)=><button key={i} onClick={()=>review(i+1)}>{report.date} · {report.title} · {polls[i+1].tally[party]??0} seats</button>)}</details>}
  </div>
 }
@@ -302,7 +303,7 @@ function Bulletin({effects,resumed,party,turn,polls,reports,trips,archived,close
  onClick={e=>{if(!(e.target as HTMLElement).closest('button,select,label,summary,details'))skip(true)}}
  onKeyDown={e=>{if(e.code==='Space'&&factor&&(e.target as HTMLElement).closest('.commit')){e.preventDefault();skip(true)}}} aria-labelledby="dispatchTitle" onCancel={e=>{e.preventDefault();finish()}}>
  <div className="bulletinTop">
- <small>{archived?'Archive':'Campaign dispatch'} · {daily?countdown(turn)+' · '+dayName(turn):'Turn '+turn+' · '+report.date}</small>
+ <small>{archived?'Archive':'Campaign Dispatch'} · {daily?countdown(turn)+' · '+dayName(turn):'Turn '+turn+' · '+report.date}</small>
  <h2 id="dispatchTitle">{roles[winner].party} wins the headline</h2>
  <b>{report.title} · {roles[party].party} primary {minus(pts(sign*report.points))} nationally
  {report.focus&&' · '+minus(pts(sign*report.bonus))+' extra in '+report.focus}</b>
@@ -341,6 +342,6 @@ function Bulletin({effects,resumed,party,turn,polls,reports,trips,archived,close
  <b>{flips.length===1?'1 seat changed hands':flips.length?flips.length+' seats changed hands':'No seats changed hands'}</b>
  {flips.map(x=><div className="seatChange" key={x.name}><b>{x.name}</b><span>{x.from} → {x.to}</span><span>{x.margin.toFixed(2)} pts</span></div>)}
  </div>
- <footer>{controls}<button className="commit" onClick={finish}>{archived?'Close dispatch':turn===DAYS?'Election night':'Next turn →'}</button></footer>
+ <footer>{controls}<button className="commit" onClick={finish}>{archived?'Close dispatch':turn===DAYS?'Election Night':'Next turn →'}</button></footer>
  </dialog>
 }

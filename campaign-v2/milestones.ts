@@ -114,7 +114,7 @@ export function detectMilestones(entry:TurnResult,before:House,after:House,nat:F
   list.push({
    id:'local_lead_gained',
    tone:'gold',
-   badge:'Electorate milestone',
+   badge:'Electorate Milestone',
    title:`Labor Takes the Lead in ${seat}`,
    detail:`${seat} moves into the Labor column by ${after.local.margin.toFixed(2)} points after preferences.`
   })
@@ -123,7 +123,7 @@ export function detectMilestones(entry:TurnResult,before:House,after:House,nat:F
   list.push({
    id:'local_lead_lost',
    tone:'bad',
-   badge:'Electorate warning',
+   badge:'Electorate Warning',
    title:`Labor Falls Behind in ${seat}`,
    detail:`${opp} moves ahead in ${seat} by ${after.local.margin.toFixed(2)} points after preferences.`
   })
@@ -133,7 +133,7 @@ export function detectMilestones(entry:TurnResult,before:House,after:House,nat:F
   list.push({
    id:'majority_gained',
    tone:'gold',
-   badge:'National milestone',
+   badge:'National Milestone',
    title:'Majority Threshold Crossed',
    detail:`Labor reaches ${after.tally.ALP??0} projected House seats, passing the ${after.majority}-seat majority line.`
   })
@@ -141,7 +141,7 @@ export function detectMilestones(entry:TurnResult,before:House,after:House,nat:F
   list.push({
    id:'majority_lost',
    tone:'bad',
-   badge:'National setback',
+   badge:'National Setback',
    title:'Projected Labor Majority Lost',
    detail:after.government==='COA'
     ?`The Coalition overtakes Labor with ${after.tally.COA??0} projected House seats.`
@@ -155,7 +155,7 @@ export function detectMilestones(entry:TurnResult,before:House,after:House,nat:F
   list.push({
    id:'debate_won',
    tone:'good',
-   badge:'Debate milestone',
+   badge:'Debate Milestone',
    title:nationalDebateWin?'Leaders’ Debate Won':'Commanding Studio Debate Victory',
    detail:nationalDebateWin
     ?'A strong national debate night lifts Labor across key battlegrounds.'
@@ -178,7 +178,7 @@ export function detectMilestones(entry:TurnResult,before:House,after:House,nat:F
   list.push({
    id:'campaign_scandal',
    tone:'bad',
-   badge:'Campaign crisis',
+   badge:'Campaign Crisis',
    title:broken?'Broken Promise Fallout':'Significant Campaign Scandal',
    detail:broken
     ?`Failing to honour the ${entry.commitment} pledge triggers a sharp local backlash in ${seat}.`
@@ -190,7 +190,7 @@ export function detectMilestones(entry:TurnResult,before:House,after:House,nat:F
   list.push({
    id:'rare_combo',
    tone:'good',
-   badge:'Signature combo',
+   badge:'Signature Combo',
    title:`${pair} Combination Triggered`,
    detail:`Matching ${v.name}, ${d.name.toLowerCase()} and ${entry.cards[2].name.toLowerCase()} unlocked +${entry.assessment.pair.boost} bonus reach.`
   })

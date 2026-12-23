@@ -1,3 +1,4 @@
+import openings from './openings.json' with {type:'json'}
 // The simulator stores primary votes by column and preference rounds by contender.
 type Division={n:string,st:string,rg:string,b:number[],lead:number,k:number,lc:number,fv:number}
 export type Prepared={
@@ -46,14 +47,21 @@ export function house(data:Prepared,count:Counter,home:string,localPoints:number
  const flow={coaON:data.coaON,dCoa:0,dLG:0}
  const rows=data.seats.map(s=>{
   // Fictional tight 2028 contest, with a smaller adverse swing in Dickson.
-  const base=s.n==='Dickson'?-3.4:-5.6
+  // The real polls below put Dickson out of reach, so it keeps the same 2.2-point head start.
+  const opening=(openings.seats as unknown as Record<string,Record<string,Record<string,number>>>)[s.n]?.[scenario]
+  const base=opening?(s.n==='Dickson'?2.2:0):s.n==='Dickson'?-3.4:-5.6
   const shift=base+scenarios[scenario].shift+swing.national+(swing.states[s.st]??0)+(swing.regions[s.rg]??0)+(swing.seats?.[s.n]??0)+(s.n===home?localPoints:0)
   const sum=s.b.reduce((a,b)=>a+b,0)
-  const p=s.b.map(v=>100*v/sum)
+  const p=opening?s.b.map((_,j)=>opening[j]??0):s.b.map(v=>100*v/sum)
   const coalition=p[1]+p[2]
-  const delta=Math.max(-p[0],Math.min(coalition,shift))
+  // With One Nation this strong, votes Labor wins come from both parties on the right, in proportion.
+  const right=opening&&shift>0?p[4]:0
+  const delta=Math.max(-p[0],Math.min(coalition+right,shift))
   p[0]+=delta
-  if(coalition>0){
+  if(right>0){
+   const keep=1-delta/(coalition+right)
+   p[1]*=keep;p[2]*=keep;p[4]*=keep
+  }else if(coalition>0){
    p[1]*=1-delta/coalition
    p[2]*=1-delta/coalition
   }
@@ -97,6 +105,22 @@ export type House=ReturnType<typeof house>
 export const scenarios={
  tight:{title:'On a knife edge',shift:0},
  tailwind:{title:'Labor recovery',shift:1},
- backlash:{title:'Coalition surge',shift:-2.5}
+ backlash:{title:'Coalition surge',shift:-2.5},
+ // Beta: each opens on real 2026 polling, spread across the seats by the sandbox (openings.mjs).
+ blues:{title:'Mid-Term Blues',shift:0},
+ recovers:{title:'Labor Recovers',shift:0},
+ rebirth:{title:'Coalition Rebirth',shift:0}
+}
+/** What each beta opening is about, and where its polls come from. */
+export const moods:Partial<Record<Scenario,{line:string,polls:string,votes:number[]}>>={
+ blues:{line:'Labor sits at a record low, One Nation leads on first preferences and nobody has a majority.',polls:'Poll average to '+openings.cutoff,votes:openings.national.blues},
+ recovers:{line:'Labor is back to its January support and the One Nation surge has cooled.',polls:'Average of January 2026 polls',votes:openings.national.recovers},
+ rebirth:{line:'Conservative voters come home. The Coalition takes four points back from One Nation.',polls:'Poll average to '+openings.cutoff+' + Coalition recovery',votes:openings.national.rebirth}
+}
+/** "Labor 68, Coalition 49, One Nation 22, others 11". One Nation is named once it holds enough seats to matter. */
+export function houseLine(tally:Record<string,number>,total:number,sep=', '){
+ const [a,c,n]=[tally.ALP??0,tally.COA??0,tally.ON??0],named=n>=3
+ return ['Labor '+a,'Coalition '+c,...(named?['One Nation '+n]:[]),(sep===', '?'others ':'Others ')+(total-a-c-(named?n:0))].join(sep)
 }
 export type Scenario=keyof typeof scenarios
+export const standardScenarios:Scenario[]=['tight','tailwind','backlash'],betaScenarios:Scenario[]=['blues','recovers','rebirth']

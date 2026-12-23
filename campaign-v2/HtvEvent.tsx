@@ -1,4 +1,4 @@
-// H3 · "Preference deals close tonight": the evening of day 8. The player orders their own how-to-vote card
+// H3 · "Preference Deals Close Tonight": the evening of day 8. The player orders their own how-to-vote card
 // (the sandbox's Labor card, lifted 1:1) and may strike one preference deal before the cards are printed.
 import {useMemo,useState,type CSSProperties} from 'react'
 import {HtvCard,type HtvAction} from './HtvCard'
@@ -34,16 +34,16 @@ export function HtvEvent({seat,front,defaults,power,unity,follow,preview,commit}
  return <div className="htvEvent" role="dialog" aria-modal="true" aria-labelledby="htvHead">
   <div className="htvSheet">
    <div className="htvMast"><span className="htvKick">Evening of day 8 · Early voting opens on day 10</span>
-    <h2 id="htvHead">Preference deals close tonight</h2>
+    <h2 id="htvHead">Preference Deals Close Tonight</h2>
     <p>The printers need {seat}’s how-to-vote cards by morning. Order your card and decide whether to trade preferences.</p></div>
    <div className="htvMeter" aria-live="polite"><div className="htvMeterHead"><span>{seat} after preferences</span><b>{gains.open.toFixed(1)}%{deal!=='open'&&<> → {gains[deal].toFixed(1)}%</>}</b></div>
     <div className="htvMeterBar" aria-hidden="true"><i style={{width:Math.min(gains.open,gains[deal])+'%'}}/><u className={gains[deal]>=gains.open?'up':'down'} style={{left:Math.min(gains.open,gains[deal])+'%',width:Math.abs(gains[deal]-gains.open)+'%'}}/><s/></div>
     <small>At tonight’s first preferences{deal!=='open'?', with the '+d.name:''}. The Coalition answers tomorrow morning.</small></div>
    <div className="htvBody">
     <HtvCard className="htvCardHost" html={html} act={act}/>
-    <section className="htvDeals" aria-label="Preference deal">
+    <section className="htvDeals" aria-label="Preference Deal">
      <h3>One deal, or none</h3>
-     <div role="radiogroup" aria-label="Preference deal">{order.map(id=>{const x=deals[id],gain=gains[id]-gains.open
+     <div role="radiogroup" aria-label="Preference Deal">{order.map(id=>{const x=deals[id],gain=gains[id]-gains.open
       return <button key={id} type="button" role="radio" aria-checked={deal===id} className={'htvDeal'+(deal===id?' on':'')} disabled={short(id)} onClick={()=>pick(id)}>
        <span className="htvDealHead"><b>{x.name}</b>{id!=='open'&&<em className={gain>=.05?'up':gain<=-.05?'down':'flat'}>{signed(gain)}</em>}</span>
        <span className="htvDealText">{x.blurb}</span>

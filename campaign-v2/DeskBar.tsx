@@ -60,8 +60,8 @@ function TrackStat({track,tracks,projection,risk,last,recent}:{track:'unity'|'su
   <dl>
    <dt>Now</dt><dd>Draw {slots} {row} card{slots===1?'':'s'} each turn{value<=30?'. Low '+short+' adds risk':value>=75?'. A 20-point action is open in Decisions':''}</dd>
    <dt>Next</dt><dd>{next?next-value+' more for another '+row+' card':value<75?75-value+' more opens a special action in Decisions':'You are at the highest level'}</dd>
-   <dt>Your plan</dt><dd>{projection?path(value,good,bad):'Choose three cards to see the change'}</dd>
-   <dt>Last turn</dt><dd>{causes.length?causes.map(c=>c.name+' '+(c[track]>0?'+':'−')+Math.abs(c[track])).join(' · '):'No change'}</dd>
+   <dt>Your Plan</dt><dd>{projection?path(value,good,bad):'Choose three cards to see the change'}</dd>
+   <dt>Last Turn</dt><dd>{causes.length?causes.map(c=>c.name+' '+(c[track]>0?'+':'−')+Math.abs(c[track])).join(' · '):'No change'}</dd>
   </dl>
   {!last&&<details><summary>How to raise {short}</summary><ul>{ways[tracks.scope][track].map(w=><li key={w}>{withIcons(w)}</li>)}</ul></details>}
  </>}>
@@ -87,13 +87,13 @@ export function TopBar({party,portrait,name,role,you,score,polls,seats,tally,tra
  // Two-party figures carry the margin. First preferences name whoever is in front.
  const first=shown===0,note=first?score.note:leader===mine?'Labor leads':sliceName(leader.party)+' on '+leader.value.toFixed(1)
  return <header className="topBar" ref={bar}>
-  <Pop label="Your campaign" className="you" width={400} body={you} title={'Your campaign · '+name}><span className="photo"><img src={'../'+portrait.src} alt="" data-party={party}/></span></Pop>
+  <Pop label="Your Campaign" className="you" width={400} body={you} title={'Your Campaign · '+name}><span className="photo"><img src={'../'+portrait.src} alt="" data-party={party}/></span></Pop>
   <button type="button" className="pieButton" aria-label={said+(polls.length>1?'. Switch to '+polls[1-shown].label.toLowerCase():'. Open the House forecast')} onClick={()=>{
    if(polls.length>1)pick(1-shown);else bar.current?.querySelector<HTMLElement>('.score')?.click()
   }}><Pie key={poll.id} slices={poll.slices}/></button>
   <div className="who"><b>{name}</b>{polls.length>1?<span className="pieSwitch" role="group" aria-label="Vote shown in the pie">{polls.map((p,n)=><button type="button" key={p.id} aria-pressed={n===shown} onClick={()=>pick(n)}>{p.label}</button>)}</span>:
    <><small>{role}</small><span className={'scoreNote'+(score.behind?' behind':'')}>{score.note}</span></>}</div>
-  <Pop label="House forecast" className="score" width={560} title={said+'. '+score.note+'. Open the forecast'} body={<>{polls.length>1&&<div className="voteTables">{polls.map(p=><section key={p.id}><h3>{p.label}</h3><Key slices={p.slices} digits={p.digits}/></section>)}</div>}{seats}</>}>
+  <Pop label="House Forecast" className="score" width={560} title={said+'. '+score.note+'. Open the forecast'} body={<>{polls.length>1&&<div className="voteTables">{polls.map(p=><section key={p.id}><h3>{p.label}</h3><Key slices={p.slices} digits={p.digits}/></section>)}</div>}{seats}</>}>
    <span className="keyWrap"><Key slices={poll.slices} digits={poll.digits} compact/>{polls.length>1&&first&&<span className={'scoreNote'+(score.behind?' behind':'')}>{score.note}</span>}</span>
    {tally&&<span className="houseMini"><span className="statName">House of 150</span><span className="houseScore"><b>{tally[0]}</b> to <b>{tally[2]}</b></span><span className="houseBar" aria-hidden="true">{tally.map((n,i)=><i key={i} style={{flexGrow:n}}/>)}</span></span>}
    <span className="phoneScore"><small>{poll.label}</small><span className="scoreValue"><Ticker key={poll.id} value={first?score.value:mine.value} digits={first?score.digits:1} suffix={first?score.suffix:'%'}/>{first&&score.unit&&<span className="phoneUnit"> {score.unit}</span>}</span><span className={'scoreNote'+((first?score.behind:leader!==mine)?' behind':'')}>{note}</span></span></Pop>
@@ -105,10 +105,10 @@ export function TopBar({party,portrait,name,role,you,score,polls,seats,tally,tra
     <div className="gauge" aria-hidden="true"><i style={{transform:`scaleX(${pp.balance/100})`}}/></div>
     <dl><dt>Now</dt><dd>{pp.balance} of 100. Spend it in Decisions{tracks.scope==='local'?' or on one redraw each turn':''}</dd>
      <dt>Next</dt><dd>{last||done?'No more income':'+'+gain+' next turn at your current Unity'}</dd>
-     <dt>Last entry</dt><dd>{daily?dayName(entry.turn):'Turn '+entry.turn} · {entry.source} · {entry.change>0?'+':''}{entry.change}</dd></dl>
+     <dt>Last Entry</dt><dd>{daily?dayName(entry.turn):'Turn '+entry.turn} · {entry.source} · {entry.change>0?'+':''}{entry.change}</dd></dl>
    </>}><Ring of="power" share={pp.balance}/><span className="statText"><span className="statValue"><Ticker value={pp.balance}/></span><span className="statName">Power</span>{!last&&!done&&<span className="nextUp" data-mod="power">{pp.balance>=100?'Full':'+'+gain+' next'}</span>}</span></Pop>
-   {funds!==undefined&&<Pop label="Campaign funds" className="stat" body={<>
-    <h3><span><ModIcon of="funds"/>Campaign funds</span> <strong>{funds}</strong></h3>
+   {funds!==undefined&&<Pop label="Campaign Funds" className="stat" body={<>
+    <h3><span><ModIcon of="funds"/>Campaign Funds</span> <strong>{funds}</strong></h3>
     <dl><dt>Now</dt><dd>{funds} of 8 to spend on this visit</dd><dt>Next</dt><dd>+2 each turn, up to 8</dd>
      <dt>Costs</dt><dd>Volunteer Drive 1 · Town Hall 2 · Ad Blitz 4</dd></dl></>}>
     <Ring of="funds" share={funds*12.5}/><span className="statText"><span className="statValue"><Ticker value={funds}/></span><span className="statName">Funds</span><span className="nextUp" data-mod="funds">+2 next</span></span></Pop>}
@@ -124,7 +124,7 @@ function Playback(){
  const [speed,change]=useState(speedPref),[sound,hear]=useState(soundPref)
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  return <div className="menuSettings">
-  <div role="group" aria-label="Animation speed"><span>Animation</span>{Object.keys(speeds).map(k=><button key={k} type="button" disabled={reduced} aria-pressed={speed===k} onClick={()=>{
+  <div role="group" aria-label="Animation Speed"><span>Animation</span>{Object.keys(speeds).map(k=><button key={k} type="button" disabled={reduced} aria-pressed={speed===k} onClick={()=>{
    change(k as Speed)
    try{localStorage.setItem(speedKey,k)}catch{}
    animationPace()
@@ -142,14 +142,14 @@ export function Gallery({dialog,national=false}:{dialog:React.RefObject<HTMLDial
  const body=useRef<HTMLDivElement>(null)
  useTilt(body)
  const face=(c:(typeof printed)[number][number],k:number,tier?:Tier)=><FullCard row={k} id={c.id} name={names[k].find(([id])=>id===c.id)![1]} cost={c.cost} reach={c.reach} tag={tagName(c)} rules={cardRules({card:c,row:k,national})} tier={tier}/>
- return <dialog ref={dialog} className="gallery" aria-label="Cards and photo credits" onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}>
-  <div className="galleryHead"><h2>Cards and photo credits</h2><button type="button" onClick={()=>dialog.current?.close()}>Close</button></div>
+ return <dialog ref={dialog} className="gallery" aria-label="Cards and Photo Credits" onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}>
+  <div className="galleryHead"><h2>Cards and Photo Credits</h2><button type="button" onClick={()=>dialog.current?.close()}>Close</button></div>
   <div className="galleryBody" ref={body}>
    {printed.map((cards,k)=><section key={k}><h3>{rows[k]} <small>{cards.length} cards</small></h3><div className="creditGrid">{cards.map(c=><figure key={c.id}>
     {face(c,k)}<figcaption>{cardArt[c.id].credit}</figcaption></figure>)}</div></section>)}
    <h3>Finishes</h3><p>Every card in this beta is Common. Silver, gold and holo arrive with the rarity stage.</p>
    <div className="creditGrid">{samples.map(tier=><figure key={tier}>{face(printed[1][0],1,tier)}<figcaption>{finishes[tier]}</figcaption></figure>)}</div>
-   <h3>Newspaper photos</h3><p>The newspapers, ads and events are fictional. These photos are shown in black and white.</p>
+   <h3>Newspaper Photos</h3><p>The newspapers, ads and events are fictional. These photos are shown in black and white.</p>
    <ul className="newsCredits">{Object.values(questions).map(q=><li key={q.title}><b>{q.title}</b> {q.photo.credit.replace(/^Photo: /,'')}</li>)}</ul>
    <p>Photos are cropped. Licence terms are at creativecommons.org/licenses.</p>
   </div></dialog>
@@ -160,6 +160,6 @@ export function Menu({rules,leave,leaveLabel,gallery,close,dev}:{rules:ReactNode
  return <><h3>Menu</h3><Playback/>
   <details className="rules"><summary>Rules</summary>{rules}</details>
   <details className="rules"><summary>Icons</summary><dl className="iconKey">{key.map(([of,name,text])=><Fragment key={of}><dt><ModIcon of={of}/>{name}</dt><dd>{text}</dd></Fragment>)}</dl></details>
-  <button type="button" className="menuRow" onClick={()=>{close();gallery()}}>Cards and photo credits</button>
+  <button type="button" className="menuRow" onClick={()=>{close();gallery()}}>Cards and Photo Credits</button>
   <button type="button" className="menuRow" onClick={()=>{close();leave()}}>{leaveLabel}<small>Your campaign is saved</small></button>{dev}</>
 }

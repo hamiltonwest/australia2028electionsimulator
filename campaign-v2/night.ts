@@ -23,7 +23,7 @@ function areaFor(seat:string,booth:string){
 export function nightBooths(seat:string,seed:number,share:number,standing:readonly number[]=[]):Booth[]{
  const p=places[seat]
  const r=rng(seed^hash(seat))
- if(!p)return [{name:'Ordinary votes',kind:'booth',w:1,v:share},{name:'Postal Votes',kind:'postal',w:.15,v:share}]
+ if(!p)return [{name:'Ordinary Votes',kind:'booth',w:1,v:share},{name:'Postal Votes',kind:'postal',w:.15,v:share}]
  const pts=[...p.booths.map(b=>[b[1],b[2]]),...p.centres.map(c=>[c[1],c[2]])]
  const cLat=pts.reduce((s,q)=>s+q[0],0)/pts.length,cLng=pts.reduce((s,q)=>s+q[1],0)/pts.length
  const span=Math.max(...pts.map(q=>Math.hypot(q[0]-cLat,q[1]-cLng)))||1
@@ -66,20 +66,26 @@ export function callAt(t:readonly Tick[]){
  return last
 }
 
-// Par is an average campaign (the adaptive policy); the spread covers every policy. 100 seeds each, balance-h2-stakes.csv.
-const PAR:Record<string,number>={Dickson:50.6,Corio:52.6,Rankin:52.6,Grayndler:54.8,Sydney:54.5}
-const SPREAD:Record<string,[number,number]>={Dickson:[50,3.3],Corio:[51.4,3.9],Rankin:[51.6,3.9],Grayndler:[53.3,4.8],Sydney:[53.4,4.8]}
+// Par is an average campaign (the adaptive policy); the spread covers every policy that campaigns. 40 seeds each, balance-openings.csv.
+type Bands=Record<string,Record<string,[par:number,mean:number,sd:number]>>
+const BANDS:Bands={
+ Dickson:{blues:[48.5,47.9,2.3],recovers:[49.2,48.5,2.7],rebirth:[48.2,47.6,2.1]},
+ Corio:{blues:[52,50.5,3.8],recovers:[52.1,50.6,3.9],rebirth:[50.7,49.6,3.6]},
+ Rankin:{blues:[52.2,50.7,4.6],recovers:[52.1,51.1,4.7],rebirth:[51.6,50.7,4.8]},
+ Grayndler:{blues:[53.8,52.2,5],recovers:[54.8,53.1,4.9],rebirth:[53.8,52.3,4.9]},
+ Sydney:{blues:[53.5,52,4.8],recovers:[54.5,53,5],rebirth:[53.1,51.8,4.6]}
+}
 const erf=(x:number)=>{const t=1/(1+.3275911*Math.abs(x)),y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x<0?-y:y}
 export type Rating={grade:'S'|'A'|'B'|'C'|'D'|'F',stars:number,title:string,par:number,diff:number,better:number,bins:{at:number,h:number}[],you:number,spread:[number,number]}
-export function rating(seat:string,share:number,won:boolean):Rating{
- const par=PAR[seat]??52,[mean,sd]=SPREAD[seat]??[par-1,4],diff=share-par
- const steps:[number,Rating['grade'],string][]=[[4,'S','Landmark campaign'],[1.5,'A','Strong campaign'],[-1,'B','Solid campaign'],[-3,'C','Below par'],[-5,'D','Tough night'],[-99,'F','Campaign to forget']]
+export function rating(seat:string,share:number,won:boolean,scenario='blues'):Rating{
+ const [par,mean,sd]=BANDS[seat]?.[scenario]??BANDS[seat]?.blues??[52,51,4],diff=share-par
+ const steps:[number,Rating['grade'],string][]=[[4,'S','Landmark Campaign'],[1.5,'A','Strong Campaign'],[-1,'B','Solid Campaign'],[-3,'C','Below Par'],[-5,'D','Tough Night'],[-99,'F','Campaign to Forget']]
  const [,grade,title]=steps.find(s=>diff>=s[0])!
  const better=Math.round(50*(1+erf((share-mean)/sd/Math.SQRT2)))
  const lo=mean-3*sd,hi=mean+3*sd,n=22
  const bins=Array.from({length:n},(_,i)=>{const at=lo+(i+.5)*(hi-lo)/n;return {at,h:Math.exp(-Math.pow((at-mean)/sd,2)/2)}})
  const you=Math.max(0,Math.min(n-1,Math.floor((share-lo)/(hi-lo)*n)))
- return {grade,stars:{S:5,A:4,B:3,C:2,D:1,F:0}[grade],title:won?title:title==='Strong campaign'||title==='Landmark campaign'?'Unlucky night':title,par,diff,better:Math.max(1,Math.min(99,better)),bins,you,spread:[lo,hi]}
+ return {grade,stars:{S:5,A:4,B:3,C:2,D:1,F:0}[grade],title:won?title:title==='Strong Campaign'||title==='Landmark Campaign'?'Unlucky Night':title,par,diff,better:Math.max(1,Math.min(99,better)),bins,you,spread:[lo,hi]}
 }
 
 export type Achievement={id:string,icon:string,name:string,detail:string}

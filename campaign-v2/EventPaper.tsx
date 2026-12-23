@@ -17,7 +17,7 @@ type Effect={when:string,amount:string,good:boolean,of:Modifier}
 const kinds=[
  {name:'Promise',verb:'Make the promise',icon:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M9 15l2 2 4-4'},
  {name:'Gamble',verb:'Go on air',icon:'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4M8.500 21h7'},
- {name:'Sure thing',verb:'Stay quiet',icon:'M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5'}]
+ {name:'Sure Thing',verb:'Stay quiet',icon:'M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5'}]
 // The story under each answer, written for its event. The rule that matters is printed separately.
 const stories:Record<Event['id'],[string,string,string,string]>={
  CAMP_ECON_02:['Shoppers want answers, and the campaign has until tonight to give one.','Families would bring their dockets and have their say.','A sharp answer wins the breakfast audience. A stumble leads the evening news.','Volunteers would collect dockets while the rival takes tonight’s headline.'],

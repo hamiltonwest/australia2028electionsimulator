@@ -31,7 +31,7 @@ export const SwingMap=memo(function SwingMap({extra,before,after,flips,party,foc
    <small>{party==='ALP'?'Labor':'Coalition'} · House movement</small>
    <div className="swingTotal"><b>{gains} gained</b><b>{losses} lost</b>
     {flips.length>gains+losses&&<span>{flips.length-gains-losses} other changes</span>}</div>
-   {names.length>1?<select aria-label="Inspect movement" value={selected} onChange={e=>select(e.target.value)}>
+   {names.length>1?<select aria-label="Inspect Movement" value={selected} onChange={e=>select(e.target.value)}>
     {names.map(n=><option key={n}>{n}</option>)}</select>:<b>{selected}</b>}
    <div aria-live="polite">{old.winner} +{old.margin.toFixed(2)} → {row.winner} +{row.margin.toFixed(2)} vs {row.runner}</div>
    <span>Gold ring · {selected} · Adapted ABS 2025</span>

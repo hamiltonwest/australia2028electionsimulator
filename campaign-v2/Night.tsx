@@ -6,19 +6,17 @@ import {seats} from './data'
 import {animationPace} from './motion'
 import {achievementLog,achievements,callAt,clock,earnedTonight,nightBooths,rating,ticks,type Booth} from './night'
 import {Chamber,NightMap,FIRST,countHouse,type House} from './NightMap'
+import {Mark} from './Mark'
 import './night.css'
 
-// White marks from the main game's small party icons, to sit on each party's colour.
-const marks=Object.fromEntries(Object.entries(import.meta.glob('./partyMarks/*.png',{eager:true,import:'default'}) as Record<string,string>).map(([k,v])=>[k.slice(13,-4),v]))
-export function Mark({code}:{code:string}){return marks[code]?<img src={marks[code]} alt={partyNames[code]??code}/>:<>{code.slice(0,3)}</>}
-type Props={seat:string,seed:number,names:Record<string,string>,primary:Record<string,number>,pair:[string,string],share:number,won:boolean,
+type Props={seat:string,scenario:string,seed:number,names:Record<string,string>,primary:Record<string,number>,pair:[string,string],share:number,won:boolean,
  standing?:readonly number[],member?:string,nation?:{name:string,winner:string,state:string}[],onCount?:(c:{tpp:number,pct:number}|null)=>void,actions:ReactNode,children?:ReactNode}
 
 const colour=(code:string)=>official[code]??official.OTH
-const label=(b:Booth)=>b.kind==='postal'?'Postal votes':b.name
+const label=(b:Booth)=>b.kind==='postal'?'Postal Votes':b.name
 const seenKey=(seed:number,seat:string)=>'campaign_v2_night_'+seat+'_'+seed
 
-export function Night({seat,seed,names:given,primary:votes,pair:final,share,won,standing,member,nation:rooms,onCount,actions,children}:Props){
+export function Night({seat,scenario,seed,names:given,primary:votes,pair:final,share,won,standing,member,nation:rooms,onCount,actions,children}:Props){
  // The Coalition stands as one of its member parties in each seat: Liberal in Corio, the LNP in Dickson, Nationals in Mallee.
  const own=(code:string,name=seat)=>code==='COA'?seatParty(code,{name,state:rooms?.find(r=>r.name===name)?.state??''},seats):code
  const pair=useMemo(()=>final.map(c=>own(c)) as [string,string],[final[0],final[1],rooms,seat])
@@ -40,7 +38,7 @@ export function Night({seat,seed,names:given,primary:votes,pair:final,share,won,
  const done=k>=n
  const settled=done&&nationDone
  const rival=a==='ALP'?b:a
- const rate=useMemo(()=>rating(seat,a==='ALP'?share:100-share,won),[seat,share,won,a])
+ const rate=useMemo(()=>rating(seat,a==='ALP'?share:100-share,won,scenario),[seat,share,won,a,scenario])
  const earned=useMemo(()=>earnedTonight({share:a==='ALP'?share:100-share,won,booths,t,primary,rival,diff:rate.diff}),[booths])
  const log=useMemo(()=>done?achievementLog(typeof localStorage==='undefined'?undefined:localStorage,seed,seat,earned):undefined,[done])
  const fx=useRef<HTMLCanvasElement>(null)
@@ -90,7 +88,7 @@ export function Night({seat,seed,names:given,primary:votes,pair:final,share,won,
       {!done&&k>1&&Math.abs(up)>=.005?<span className={'aSw'+(up>0?' up':' down')}>{up>0?'▲':'▼'} {Math.abs(up).toFixed(2)}</span>:<span/>}
       <span className="aPct">{v===undefined?'–':(v as number).toFixed(2)+'%'}</span></div>})}
     <div className="aBar" style={{'--r':colour(rival)} as CSSProperties}><span style={{width:(labor??50)+'%'}}/></div></div>
-   {!settled&&<div className="nControls" role="group" aria-label="Count speed">{[1,2,4].map(x=><button key={x} type="button" aria-pressed={speed===x} onClick={()=>setSpeed(x)}>{x}×</button>)}
+   {!settled&&<div className="nControls" role="group" aria-label="Count Speed">{[1,2,4].map(x=><button key={x} type="button" aria-pressed={speed===x} onClick={()=>setSpeed(x)}>{x}×</button>)}
    <button type="button" className="nSkipBtn" onClick={()=>{setBanner(false);setK(n);setNationDone(true)}}>Skip ›</button></div>}
    </div>
    <div className="nStage">
@@ -99,22 +97,22 @@ export function Night({seat,seed,names:given,primary:votes,pair:final,share,won,
    </div>
    <div className="nBody">
    {house&&nation&&<HousePanel house={house} total={nation.length} names={names} gov={gov}/>}
-   <div className="aSec"><span className="aTag">First preferences</span>
+   <div className="aSec"><span className="aTag">First Preferences</span>
     <div className="aPrim">{Object.entries(live).sort((x,y)=>primary[y[0]]-primary[x[0]]).map(([code,v])=><div key={code} className="aP" style={{'--p':colour(code)} as CSSProperties}><em><Mark code={code}/></em><div className="aT"><u style={{width:(k?v/top*100:0)+'%'}}/><span>{names[code]??code}</span></div><b>{k?v.toFixed(1)+'%':'–'}</b></div>)}</div></div>
-   <div className="aSec" aria-live="polite"><span className="aTag">{done?'Last to report':'Results wire'}</span>
+   <div className="aSec" aria-live="polite"><span className="aTag">{done?'Last to Report':'Results Wire'}</span>
     <div className="aWire">{feed.map(({x,i})=>{const l=x.v>=50;return <div key={x.name} style={{'--p':colour(l?'ALP':rival)} as CSSProperties}><time>{clock(i,n).replace(' pm','')}</time><b>{label(x)}</b><em><Mark code={l?'ALP':rival}/> {(l?x.v:100-x.v).toFixed(1)}%</em></div>})}</div></div>
    </div>
   </div>
   
   {settled&&<div className="nAfter">
-   <div className="aSec"><span className="aTag">Campaign rating</span><div className="cCard"><div className="cGrade"><div className="cRing"><svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40" className="trk"/>{rate.stars>0&&<circle cx="48" cy="48" r="40" className="val" style={{strokeDasharray:(rate.stars/5*251.3).toFixed(1)+' 251.3'}}/>}</svg><b>{rate.grade}</b></div>
+   <div className="aSec"><span className="aTag">Campaign Rating</span><div className="cCard"><div className="cGrade"><div className="cRing"><svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40" className="trk"/>{rate.stars>0&&<circle cx="48" cy="48" r="40" className="val" style={{strokeDasharray:(rate.stars/5*251.3).toFixed(1)+' 251.3'}}/>}</svg><b>{rate.grade}</b></div>
      <div><h3>{rate.title}</h3><p>{Math.abs(rate.diff).toFixed(1)} points {rate.diff>=0?'better':'worse'} than an average {seat} campaign.</p></div></div>
     <div className="cPct"><div className="track"><span className="me" style={{left:better+'%'}}/></div><div className="ax"><span>Lost</span><span>Better than {better}% of runs</span><span>Landslide</span></div></div>
     <dl className="cRows"><div><dt>Result</dt><dd>{(a==='ALP'?share:100-share).toFixed(2)}%</dd></div><div><dt>Par</dt><dd>{rate.par.toFixed(1)}%</dd></div><div><dt>vs par</dt><dd className={rate.diff>=0?'up':'down'}>{rate.diff>=0?'+':'−'}{Math.abs(rate.diff).toFixed(2)}</dd></div><div><dt>Booths</dt><dd>{booths.filter(x=>x.v>=50).length}/{n}</dd></div></dl></div></div>
    <div className="aSec"><span className="aTag">Achievements</span><small className="aTagNote">{earned.size?earned.size+' new tonight':'None tonight'} · {log?.owned.size??0} of {achievements.length}</small><div className="cCard">
     <div className="cHex">{achievements.map((x,i)=>{const fresh=log?.fresh.has(x.id),own=log?.owned.has(x.id)
      return <div key={x.id} className={(own?'':'lock')+(fresh?' fresh':'')} style={{'--d':i} as CSSProperties} title={x.detail}><i aria-hidden="true">{own?x.icon:'🔒'}</i><span>{x.name}</span>{fresh&&<em>New</em>}</div>})}</div></div></div>
-   {children&&<details className="aFull"><summary><span className="aTag">Full count</span><i aria-hidden="true">▾</i></summary><div className="aFullBody">{children}</div></details>}
+   {children&&<details className="aFull"><summary><span className="aTag">Full Count</span><i aria-hidden="true">▾</i></summary><div className="aFullBody">{children}</div></details>}
    <div className="outcomeActions nActs">{actions}</div>
   </div>}
  </div><canvas ref={fx} className="nFx" aria-hidden="true"/></section>

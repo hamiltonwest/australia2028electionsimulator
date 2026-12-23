@@ -75,6 +75,7 @@ function paintLocal(seat:string){
 export const prepareNight=(seat:string)=>Promise.all([paintLocal(seat),loadNation()])
 
 const colour=(code:string)=>official[code]??official.OTH
+const pale=(hex:string,by:number)=>'#'+[1,3,5].map((i,k)=>Math.round(parseInt(hex.slice(i,i+2),16)*(1-by)+[238,241,243][k]*by).toString(16).padStart(2,'0')).join('')
 const coalition=new Set(['COA','LIB','NAT','LNP','CLP'])
 export type House={a:number,c:number,o:number,n:number,cross:string[]}
 export const countHouse=(list:readonly {winner:string}[]):House=>{const cross=list.filter(r=>r.winner!=='ALP'&&!coalition.has(r.winner)).map(r=>r.winner).sort(),a=list.filter(r=>r.winner==='ALP').length;return {a,c:list.length-a-cross.length,o:cross.length,n:list.length,cross}}
@@ -121,11 +122,13 @@ export function NightMap({seat,booths,k,rival,phase,nation,names,won,onReady,onN
  const sharp=()=>g.dpr
  /** The whole country in one picture, clear at the height the count is watched from. Seats are coloured on it as they are declared. */
  const liveView=():[Cam,number]=>{const all=nationView();return roomy()?[all,1]:[all,all.w/fit(EAST).w]}
+ /** Party colours are soft close to the seat, where they fill the screen, and reach full strength as the camera pulls out. */
+ const calm=(w:number)=>.58*Math.max(0,Math.min(1,1-Math.log(w/seatView().w)/Math.log(9)))
  const fills=(all:boolean)=>g.land!.seats.map(s=>{const w=g.winners.get(s.name);return w&&(all||s.name===seat||g.told.has(s.name))?colour(w):'#e9edf0'})
  /** `more` widens the picture past the window, and `zoom` paints it finer than the window needs. */
  const landPicture=async(cam:Cam,more:number,all:boolean,soft:number,zoom=1,open=false):Promise<Tile>=>{
-  const [W,H]=g.size,k=sharp()*zoom,w=Math.round(W*sharp())+2*Math.round(W*(more-1)*sharp()/2),h=Math.round(H*sharp())+2*Math.round(H*(more-1)*sharp()/2),scale=Math.round(W*sharp())/cam.w*zoom,W2=Math.round(w*zoom),H2=Math.round(h*zoom),x0=cam.x-W2/scale/2,y0=cam.y-H2/scale/2
-  return {picture:hold(await g.land!.studio.take({w:W2,h:H2,px:1,x:x0*scale,y:y0*scale,scale,fills:fills(all),line:(scale/k<12?.8:1.1)*k,soft,home:g.land!.seats.findIndex(q=>q.name===seat)}),open),box:[x0,y0,x0+W2/scale,y0+H2/scale],born:performance.now()}
+  const [W,H]=g.size,l=g.local,k=sharp()*zoom,w=Math.round(W*sharp())+2*Math.round(W*(more-1)*sharp()/2),h=Math.round(H*sharp())+2*Math.round(H*(more-1)*sharp()/2),scale=Math.round(W*sharp())/cam.w*zoom,W2=Math.round(w*zoom),H2=Math.round(h*zoom),x0=cam.x-W2/scale/2,y0=cam.y-H2/scale/2
+  return {picture:hold(await g.land!.studio.take({w:W2,h:H2,px:1,x:x0*scale,y:y0*scale,scale,fills:fills(all).map(c=>pale(c,calm(cam.w))),line:(scale/k<12?.8:1.1)*k,soft,home:g.land!.seats.findIndex(q=>q.name===seat),near:!!l&&(l.place[2]-l.place[0])/cam.w>.75}),open),box:[x0,y0,x0+W2/scale,y0+H2/scale],born:performance.now()}
  }
  /** Pictures of the country from the top down to the seat, each three times closer than the last. */
  const paintLand=async(all:boolean)=>{
@@ -401,11 +404,11 @@ export function NightMap({seat,booths,k,rival,phase,nation,names,won,onReady,onN
   <span className="nHint" ref={hint} aria-hidden="true"/>
   {!ready&&<span className="nZWait">Loading the map…</span>}
   <div className="nBug" aria-hidden="true"><span className="nLiveBug">{phase==='settled'?'FINAL':'LIVE'}</span>{phase!=='settled'&&<span className="nBugName">Election ’28</span>}</div>
-  {last&&<div className={'nZCall'+(showCall?' in':'')} aria-live="polite"><div className="nL3Top"><small>{last.kind==='booth'?'Booth declared':last.kind==='postal'?'Postal votes':'Pre-poll centre'}</small><b>{last.kind==='postal'?'Postal votes':last.name}</b></div>
+  {last&&<div className={'nZCall'+(showCall?' in':'')} aria-live="polite"><div className="nL3Top"><small>{last.kind==='booth'?'Booth Declared':last.kind==='postal'?'Postal Votes':'Pre-Poll Centre'}</small><b>{last.kind==='postal'?'Postal Votes':last.name}</b></div>
    <div className="nL3Res"><em style={{background:colour('ALP')}}>{names.ALP??'Labor'} <b>{last.v.toFixed(1)}%</b></em><em style={{background:colour(rival)}}>{names[rival]??rival} <b>{(100-last.v).toFixed(1)}%</b></em></div></div>}
-  <div className={'nZCall nState'+(phase==='nation'&&state?' in':'')} aria-live="polite"><div className="nL3Top"><small>Now declaring</small><b>{state||'Australia'}</b></div></div>
+  <div className={'nZCall nState'+(phase==='nation'&&state?' in':'')} aria-live="polite"><div className="nL3Top"><small>Now Declaring</small><b>{state||'Australia'}</b></div></div>
   <Wire seat={seat} phase={phase} items={wireItems()}/>
-  {phase==='settled'&&nation&&<div className="nZToggle" role="group" aria-label="Map view">
+  {phase==='settled'&&nation&&<div className="nZToggle" role="group" aria-label="Map View">
    <button type="button" aria-pressed={view==='seat'} onClick={()=>view==='seat'?fly(seatView(),800,settle):setView('seat')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10.5A6 6 0 0 1 18 10.5C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/></svg>{seat}</button>
    <button type="button" aria-pressed={view==='nation'} onClick={()=>view==='nation'?fly(nationView(),800,settle):setView('nation')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 5 8l3-1 1-2 3 1 2-2 2 2 1 3 3 2 1 3-1 3-3 2-2-1-2 1-2-1-3 1-2-2 1-2-3-1z"/></svg>Nation</button></div>}
  </div>
@@ -417,7 +420,7 @@ export function NightMap({seat,booths,k,rival,phase,nation,names,won,onReady,onN
   }
   return k?booths.slice(Math.max(0,k-5),k).reverse().map(line):['Polls have closed','Counting under way in '+seat]
  }
- function line(b:Booth){return (b.kind==='postal'?'Postal votes':b.name)+': '+(b.v>=50?(names.ALP??'Labor')+' '+b.v.toFixed(1):(names[rival]??rival)+' '+(100-b.v).toFixed(1))+'%'}
+ function line(b:Booth){return (b.kind==='postal'?'Postal Votes':b.name)+': '+(b.v>=50?(names.ALP??'Labor')+' '+b.v.toFixed(1):(names[rival]??rival)+' '+(100-b.v).toFixed(1))+'%'}
 }
 /** The ticker takes new headlines only as it wraps round, at a steady reading speed. Changing it mid-run made it jump. */
 function Wire({seat,phase,items}:{seat:string,phase:string,items:string[]}){

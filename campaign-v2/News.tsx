@@ -12,7 +12,7 @@ export type Story={tag:string,hot?:boolean,line:string,title?:string,text?:strin
 /** What the calendar adds to the news: the next date, and what voting does to today's stops. */
 export function diaryNews(turn:number):Story[]{
  const next=occasions.find(o=>o.turn>turn),n=(next?.turn??0)-turn,lost=Math.round((1-voteScale(turn))*100)
- return [...(turn===DAYS?[{tag:'Today',line:'Polls are open across the country',title:'Election day',text:'All three stops are polling places. They count in full.'}]:
+ return [...(turn===DAYS?[{tag:'Today',line:'Polls are open across the country',title:'Election Day',text:'All three stops are polling places. They count in full.'}]:
   turn>=earlyVoting?[{tag:'Voting',line:'Early voting is open. Other stops lose '+lost+'% of their swing',title:'Early voting is open',text:'Polling places count in full. Other stops lose '+lost+'% of their swing today and 4 points more each day.'}]:[]),
   ...(next?[{tag:'Coming up',line:next.name+(n===1?' tomorrow':' in '+n+' days'),text:next.turn===earlyVoting?'From '+dayName(next.turn)+', polling places count in full and other stops count for less each day.':dayName(next.turn)+' 2028.'}]:[])]
 }
@@ -57,7 +57,7 @@ export function News({turn,stories,pill,alerts}:{turn:number,stories:Story[],pil
    <span className="newsPill">{open?'Close':pill}</span></button>
   {first&&<button type="button" className="alert" key={first.text} onClick={()=>{see(old=>[...old,first.text]);if(first.act)first.act();else show(true)}}>
    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l9 9-9 9-9-9zM10 5.500v5.500M10 13.500v.600"/></svg><span>{first.text}</span>{fresh.length>1&&<i>+{fresh.length-1}</i>}</button>}
-  {open&&<div className="briefing" role="region" aria-label="Today’s briefing">
+  {open&&<div className="briefing" role="region" aria-label="Today’s Briefing">
    {alerts.map(a=><button type="button" key={a.text} className="briefAlert" disabled={!a.act} onClick={()=>{show(false);a.act?.()}}>{a.text}{a.act&&<span aria-hidden="true"> →</span>}</button>)}
    {stories.map(s=><section key={s.tag}><h3><i>{s.tag}</i>{s.title??s.line}</h3>{s.text&&<p>{s.text}</p>}
     {!!s.effects?.length&&<ul>{s.effects.map(e=><li key={e}>{withIcons(e)}</li>)}</ul>}</section>)}</div>}

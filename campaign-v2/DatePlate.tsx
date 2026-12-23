@@ -19,22 +19,22 @@ export function DayTrack({turn,over,photo,party,due=[]}:{turn:number,over:boolea
    {duration:620*pace,delay:160*pace,easing:'cubic-bezier(.4,0,.2,1)',fill:'backwards'})
   return ()=>run.cancel()
  },[today])
- return <div className="dayTrack" role="img" aria-label={(over?'Election night':dayName(today)+', day '+today+' of '+DAYS)+'. Early voting opens on '+dayName(earlyVoting)+'.'} onClick={e=>e.currentTarget.parentElement!.querySelector<HTMLElement>('.when')?.click()}>
+ return <div className="dayTrack" role="img" aria-label={(over?'Election Night':dayName(today)+', day '+today+' of '+DAYS)+'. Early voting opens on '+dayName(earlyVoting)+'.'} onClick={e=>e.currentTarget.parentElement!.querySelector<HTMLElement>('.when')?.click()}>
   {Array.from({length:DAYS},(_,i)=>{const t=i+1,now=t===today,names=[...occasions,...due].filter(o=>o.turn===t).map(o=>o.name)
    return <i key={t} title={dayName(t)+(names.length?' · '+names.join(', '):'')} data-day={t<today?'past':now?'today':undefined} data-vote={t>=earlyVoting||undefined} data-poll={t===earlyVoting||t===DAYS||undefined} data-due={due.some(d=>d.turn===t)||undefined}>
-    {now?<img ref={piece} src={'../'+photo} alt="" data-party={party}/>:<>{(t===earlyVoting||t===DAYS)&&<Ballot/>}<span>{t===DAYS?'Election day':t+8}</span></>}</i>})}
+    {now?<img ref={piece} src={'../'+photo} alt="" data-party={party}/>:<>{(t===earlyVoting||t===DAYS)&&<Ballot/>}<span>{t===DAYS?'Election Day':t+8}</span></>}</i>})}
  </div>
 }
 
 /** How far away election day is. Opens the three weeks as a calendar. */
 export function DatePlate({turn,over,due=[],booked}:{turn:number,over:boolean,due?:Note[],booked?:ReadonlyMap<number,string>}){
  const today=Math.min(turn,DAYS),left=daysToGo(today)
- const title=over?'Election night':countdown(today)
+ const title=over?'Election Night':countdown(today)
  const notes:(Note&{mark:string})[]=[...occasions,...[...booked??[]].filter(([t,name])=>!occasions.some(o=>o.turn===t&&o.name===name)).map(([turn,name])=>({turn,name,mark:'booked'})),
   ...due.map(d=>({...d,mark:'due'}))].sort((a,b)=>a.turn-b.turn)
  const ahead=notes.filter(n=>n.turn>=today)
  const marks=(t:number)=>notes.filter(n=>n.turn===t).map(n=>n.mark)
- return <Pop label="Campaign calendar" className="when" width={380} title={title+', '+dayName(today)+' 2028. Open the campaign calendar'} body={<>
+ return <Pop label="Campaign Calendar" className="when" width={380} title={title+', '+dayName(today)+' 2028. Open the campaign calendar'} body={<>
    <h3><span>April 2028</span> <strong>{title}</strong></h3>
    <table className="month"><thead><tr>{weekdays.map(d=><th key={d} scope="col">{d}</th>)}</tr></thead>
     <tbody>{[0,1,2].map(week=><tr key={week}>{weekdays.map((_,d)=>{
@@ -43,6 +43,6 @@ export function DatePlate({turn,over,due=[],booked}:{turn:number,over:boolean,du
       <b>{t+8}</b>{t===DAYS||t===earlyVoting?<Ballot/>:set.length>0&&<i/>}</td>})}</tr>)}</tbody></table>
    {!over&&<dl className="ahead">{ahead.map(n=><div key={n.turn+n.name} data-mark={n.mark}><dt>{n.turn===today?'Today':dayName(n.turn).replace(' April','')}</dt><dd>{n.name}</dd></div>)}</dl>}
   </>}>
-  <span className="whenText"><b>{over?'Election night':left===0?'Election day':<>{left} {left===1?'day':'days'}<span className="toGo"> to go</span></>}</b><small>{dayName(today)}</small></span>
+  <span className="whenText"><b>{over?'Election Night':left===0?'Election Day':<>{left} {left===1?'Day':'Days'}<span className="toGo"> to Go</span></>}</b><small>{dayName(today)}</small></span>
  </Pop>
 }

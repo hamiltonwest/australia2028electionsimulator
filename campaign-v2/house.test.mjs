@@ -114,3 +114,21 @@ test('each stop affects only its electorate and uses the previous scenario forec
   withStops.rows.forEach((row,i)=>assert.ok(Math.abs(row.primary.ALP-without.rows[i].primary.ALP-(seats[row.name]??0))<1e-7))
  }
 })
+
+test('beta scenarios open on their polls, each with its own House',async()=>{
+ const {betaScenarios,houseLine}=await import('./house.ts'),{default:openings}=await import('./openings.json',{with:{type:'json'}})
+ const open=k=>house(data,engine.count,'Corio',0,undefined,k)
+ for(const k of betaScenarios){
+  const h=open(k),v=h.votes,want=openings.national[k],got=[v.ALP,v.COA,v.GRN,v.ON]
+  got.forEach((x,i)=>assert.ok(Math.abs(x-want[i])<.4,k+' '+i+' '+x+' '+want[i]))
+  assert.equal(Object.values(h.tally).reduce((a,b)=>a+b,0),150)
+ }
+ assert.equal(open('blues').government,undefined)
+ assert.ok(open('blues').tally.ON>=15)
+ assert.equal(open('recovers').government,'ALP')
+ assert.equal(open('rebirth').government,'COA')
+ // A Labor gain comes from both parties on the right and always leaves 100%.
+ const up=house(data,engine.count,'Corio',5,undefined,'blues').local.primary,was=open('blues').local.primary
+ assert.ok(up.ON<was.ON&&up.COA<was.COA&&Math.abs(Object.values(up).reduce((a,b)=>a+b,0)-100)<.1)
+ assert.equal(houseLine({ALP:68,COA:49,ON:22},150),'Labor 68, Coalition 49, One Nation 22, others 11')
+})

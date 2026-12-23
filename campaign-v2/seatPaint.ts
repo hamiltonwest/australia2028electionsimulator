@@ -57,7 +57,7 @@ export class SeatPainter{
  }
 }
 /** The election night country: flat colours and white borders, in whatever units the shapes came in. */
-export type NightShot={w:number,h:number,px:number,x:number,y:number,scale:number,fills:string[],line:number,soft:number,home:number}
+export type NightShot={w:number,h:number,px:number,x:number,y:number,scale:number,fills:string[],line:number,soft:number,home:number,near:boolean}
 export class NightLand{
  private seats:Ring[][]
  constructor(land:Float64Array[][]){this.seats=land.map(s=>s.map(ring))}
@@ -79,7 +79,12 @@ export class NightLand{
   x.strokeStyle='#fff';x.lineWidth=q.line
   for(const p of drawn)if(p)x.stroke(p)
   const own=drawn[q.home]
-  if(own){x.strokeStyle='#101820';x.lineWidth=q.line*5;x.stroke(own);x.strokeStyle='#f3d58a';x.lineWidth=q.line*2.6;x.stroke(own)}
+  if(own&&q.near){
+   // The streets on top have a finer border than these shapes. Let the neighbours reach in under it, so no gap shows between them.
+   x.save();x.clip(own);x.lineWidth=q.line*60
+   drawn.forEach((p,i)=>{if(p&&i!==q.home){x.strokeStyle=q.fills[i];x.stroke(p)}})
+   x.restore()
+  }else if(own){x.strokeStyle='#101820';x.lineWidth=q.line*5;x.stroke(own);x.strokeStyle='#f3d58a';x.lineWidth=q.line*2.6;x.stroke(own)}
   if(q.soft)feather(x,w,h,w*q.soft,h*q.soft)
  }
 }

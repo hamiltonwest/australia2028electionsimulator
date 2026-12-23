@@ -210,7 +210,7 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
    if(!projection)return
    for(const [i,r] of projection.rows.entries()){
     const area=areas.current.get(r.name)
-    const faded=layer==='Close races'?r.margin>2:layer==='Changes'?prior?.rows[i].winner===r.winner:false
+    const faded=layer==='Close Races'?r.margin>2:layer==='Changes'?prior?.rows[i].winner===r.winner:false
     area?.setStyle({fillColor:faded?(smooth?'#ddd6c3':'#c5cdd1'):smooth?soft(r):tint[r.winner]??tint.Other})
     seatTips.current.set(r.name,r.name+' · '+r.winner+' +'+r.margin.toFixed(2)+' vs '+r.runner)
    }
@@ -301,7 +301,7 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
     stops?.forEach((name,n)=>{
      const at=spot(name)
      if(!at)return
-     const label=(n===rival?'Rival here · ':'Venue ')+(n+1)+' · '+name
+     const label=(n===rival?'Rival Here · ':'Venue ')+(n+1)+' · '+name
      const note=shared?.(name),tip=label+(note?' · '+note:'')
      L.marker(at,{icon:pinIcon(n),title:label,alt:tip}).bindTooltip(tip)
       .on('click',()=>pin.current(n)).on('keydown',event=>{if(['Enter',' '].includes(event.originalEvent.key)){event.originalEvent.preventDefault();pin.current(n)}}).addTo(markers)
@@ -546,7 +546,7 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
     if(s.state!=='ACT'){
      // Draw the state, less any numbered stops, then find the fullest wording that lies wholly on it.
      const shapes=projection!.rows.flatMap(r=>r.state===s.state?areas.current.get(r.name)??[]:[])
-     const b=shapes.reduce((b,a)=>b.extend(a.getBounds()),L.latLngBounds([])),o=m.project(b.getNorthWest()).floor(),e=m.project(b.getSouthEast()).ceil(),w=e.x-o.x+1,h=e.y-o.y+1
+     const b=shapes.reduce((b,a)=>b.extend(a.getBounds()),L.latLngBounds([])),o=m.project(b.getNorthWest()).floor().subtract([40,40]),e=m.project(b.getSouthEast()).ceil().add([40,40]),w=e.x-o.x+1,h=e.y-o.y+1
      pen.canvas.width=w;pen.canvas.height=h
      for(const a of shapes){
       pen.beginPath()
@@ -558,7 +558,7 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
      const image=pen.getImageData(0,0,w,h).data,land=new Int8Array(w*h)
      for(let i=0;i<land.length;i++)land[i]=image[i*4+3]>127?1:0
      // Where a summary has to spill, it spills into the sea and not over another state's text.
-     for(const t of taken)for(let y=Math.max(0,Math.floor(t.min!.y-o.y));y<Math.min(h,t.max!.y-o.y);y++)for(let x=Math.max(0,Math.floor(t.min!.x-o.x));x<Math.min(w,t.max!.x-o.x);x++)land[y*w+x]=-3
+     for(const t of taken)for(let y=Math.max(0,Math.floor(t.min!.y-o.y));y<Math.min(h,t.max!.y-o.y);y++)for(let x=Math.max(0,Math.floor(t.min!.x-o.x));x<Math.min(w,t.max!.x-o.x);x++)land[y*w+x]=-60
      // Only a state too small for initials at full size drops a step or two. Tapping it zooms in.
      const tries=[full,less,least].flatMap(type=>(type===full||tiny?settings:settings.slice(settings.length/2)).map(l=>({l,type,
       fit:fitText(land,w,h,[[width(s.state,`700 ${type.head}px ${family}`),type.head+2],...l.map(t=>[width(t,`600 ${type.size}px ${family}`),type.high] as [number,number])])})))
@@ -646,15 +646,15 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
  },[picked,stopKey,status,focus,smooth])
  return <div className="atlas">
  <div className="modes"><button aria-pressed={overview} onClick={home}>Australia</button><button onClick={()=>choose(seat)}>Locate {seat}</button>
- {sites&&<select aria-label="Map layer" value={layer} onChange={e=>setLayer(e.target.value)}>
- <option>Forecast</option><option value="Close races">Within 2 pts</option>{prior&&<option value="Changes">Changed hands</option>}</select>}
- {smooth&&trial&&!final&&zones&&<select className="absChoice" aria-label="Local boundaries" value={detail} onChange={e=>setDetail(e.target.value as typeof detail)}>
+ {sites&&<select aria-label="Map Layer" value={layer} onChange={e=>setLayer(e.target.value)}>
+ <option>Forecast</option><option value="Close Races">Within 2 pts</option>{prior&&<option value="Changes">Changed Hands</option>}</select>}
+ {smooth&&trial&&!final&&zones&&<select className="absChoice" aria-label="Local Boundaries" value={detail} onChange={e=>setDetail(e.target.value as typeof detail)}>
   <option value="">Areas</option><option value="SAL">Suburbs</option><option value="POA">Postcodes</option>
  </select>}
  </div>
  {detail&&!final&&<div className="absNotice" aria-live="polite">{overview?'Locate '+seat+' to see boundaries':notice||(detail==='SAL'?'Tap a suburb':'Tap a postal area')} · ABS 2021</div>}
  <div className="geo" ref={el} aria-label="Map of federal electorates"/>
- <div className="mapStrip" data-far={overview||undefined}> {smooth&&targeting&&projection&&!status&&<Cities areas={areas.current} projection={projection} faded={r=>layer==='Close races'?r.margin>2:layer==='Changes'?prior?.rows.find(x=>x.name===r.name)?.winner===r.winner:false}
+ <div className="mapStrip" data-far={overview||undefined}> {smooth&&targeting&&projection&&!status&&<Cities areas={areas.current} projection={projection} faded={r=>layer==='Close Races'?r.margin>2:layer==='Changes'?prior?.rows.find(x=>x.name===r.name)?.winner===r.winner:false}
   sites={sites} selected={selected} seat={seat} open={b=>{if(!map.current)return;settleZoom(map.current);const c=cover();map.current.fitBounds(b,{animate:true,paddingTopLeft:[8,c.top+4],paddingBottomRight:[8,c.bottom+4]})}}/>}</div>
  <div role="status">{status||place||(stops&&!overview?'1 · Rival     /     2 & 3 · Other venues':overview?'Select an electorate':'Zoom in for polling places')}</div>
  {projection&&<small>{final?'House winners':'Projected winners'} · {projection.rows.length} seats</small>}
@@ -675,7 +675,7 @@ function Cities({areas,projection,faded,sites,selected,seat,open}:{areas:Map<str
    d:rings(area.getLatLngs()).map(r=>'M'+r.map(p=>at(p).map(n=>n.toFixed(1)).join(' ')).join('L')+'Z').join('')}))
   return {name,b,shapes}
  }),[areas.size])
- return <div className="cities" role="group" aria-label="Capital cities">{boxes.map(({name,b,shapes})=>{
+ return <div className="cities" role="group" aria-label="Capital Cities">{boxes.map(({name,b,shapes})=>{
   const here=(sites??[]).flatMap((s,i)=>{const at=shapes.find(x=>x.seat===s);return at&&at.centre.every(n=>n>0&&n<100)?[{s,i,at:at.centre}]:[]})
   return <button type="button" key={name} aria-label={'Zoom to '+name+(here.length?', stop '+here.map(h=>h.i+1).join(' and '):'')} onClick={()=>open(b)}>
    <svg viewBox="0 0 100 100" aria-hidden="true">{shapes.map(x=>{const r=projection.rows.find(r=>r.name===x.seat)!;return <path key={x.seat} d={x.d} fill={faded(r)?'#ddd6c3':soft(r)}/>})}

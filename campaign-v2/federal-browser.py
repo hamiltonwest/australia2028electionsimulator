@@ -64,7 +64,7 @@ with sync_playwright() as w:
   p.locator('.nationalJournal button').first.click()
   assert first==p.locator('.bulletinBody').inner_text()
   p.locator('.bulletin .commit').click()
-  assert 'Election night' in p.locator('.strip').inner_text()
+  assert 'Election Night' in p.locator('.strip').inner_text()
   assert p.locator('.seatList tbody tr').count()==150
   assert p.locator('.house .federalStops').count()==20
   assert not errors,errors

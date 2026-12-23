@@ -22,10 +22,10 @@ function Drawer<T extends string>({choices,queued,balance,queue,targets}:Props<T
   <button type="button" className={'decisionToggle'+(queued?' queued':'')} aria-haspopup="dialog" onClick={()=>drawer.current?.showModal()}>
    {queued?'Decision queued':'Decisions'}{!queued&&ready>0&&<i>{ready}<span className="srOnly"> ready</span></i>}
   </button>
-  <dialog ref={drawer} className="decisionDrawer" aria-label="Campaign decisions" onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}>
+  <dialog ref={drawer} className="decisionDrawer" aria-label="Campaign Decisions" onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}>
    <div className="decisionHead"><strong>Decisions · {withIcons(balance+' PP')}</strong><button onClick={()=>drawer.current?.close()}>Close</button></div>
    <p>Queue one action. Pay when you end the turn.</p>
-   {prompt&&<div className="dilemma"><b>Today only</b><p>{prompt}</p>Choose a response or leave your plan unchanged.</div>}
+   {prompt&&<div className="dilemma"><b>Today Only</b><p>{prompt}</p>Choose a response or leave your plan unchanged.</div>}
    {[...choices].sort((a,b)=>Number(!!b.prompt)-Number(!!a.prompt)).map(c=><section key={c.id} className={c.prompt?'responseOption':''}>
     <strong>{c.name}<span className="price">{withIcons(c.price??(c.cost?c.cost+' PP':'Free'))}</span></strong>
     <p>{withIcons(c.detail)}</p>
@@ -128,10 +128,10 @@ function Board<T extends string>({choices,queued,balance,queue,targets}:Props<T>
    {queued&&<svg className="dtTick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.500l3.200 3.200L13 4.800"/></svg>}
    <span className="counts" aria-hidden="true"><Count n={due} kind="due" label="today only"/><Count n={count} kind="ready" label="ready"/></span>
   </button>
-  <dialog ref={drawer} className="decisionDrawer board" aria-label="Campaign decisions" onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}>
+  <dialog ref={drawer} className="decisionDrawer board" aria-label="Campaign Decisions" onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}>
    <header><span className="boardName"><Glyph of="scales"/>Decisions</span><span className="balance"><ModIcon of="power"/>{balance}<span className="srOnly"> Power</span></span>
     <button type="button" className="boardClose" aria-label="Close" onClick={()=>drawer.current?.close()}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.500 3.500l9 9M12.500 3.500l-9 9"/></svg></button></header>
-   {prompt&&<section className="todayOnly"><span className="ends"><Glyph of="clock"/>Today only · ends tonight</span><h3>{prompt}</h3>
+   {prompt&&<section className="todayOnly"><span className="ends"><Glyph of="clock"/>Today Only · ends tonight</span><h3>{prompt}</h3>
     <div className="answers">{responses.map(c=><button type="button" key={c.id} aria-pressed={queued===c.id} disabled={!!c.reason} onClick={()=>act(c)}>
      <b>{c.name}</b><span className="chips">{parts(c.detail)}</span><em>{queued===c.id?'Chosen · tap to undo':'Free'}</em></button>)}</div></section>}
    <h4>Ready <span>{ready.length}</span></h4>

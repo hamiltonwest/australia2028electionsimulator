@@ -3,10 +3,10 @@ import type {Attributes} from './attributes.ts'
 import type {Treasury} from './politicalPower.ts'
 
 export const responses={
- restTeam:{name:'Shorten the shift',unity:15,support:-8},
- extend:{name:'Keep the doors open',unity:-12,support:10},
- consult:{name:'Consult the team first',unity:10,support:-12},
- explain:{name:'Take questions live',unity:-8,support:15}
+ restTeam:{name:'Shorten the Shift',unity:15,support:-8},
+ extend:{name:'Keep the Doors Open',unity:-12,support:10},
+ consult:{name:'Consult the Team First',unity:10,support:-12},
+ explain:{name:'Take Questions Live',unity:-8,support:15}
 }
 export type ResponseId=keyof typeof responses
 

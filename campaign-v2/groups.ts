@@ -6,12 +6,12 @@
 export type GroupId='renters'|'families'|'retirees'|'tradies'|'multicultural'|'rural'
 export type Group={id:GroupId,name:string,fac:string}
 export const groups:Group[]=[
- {id:'renters',name:'Young renters',fac:'rent'},
+ {id:'renters',name:'Young Renters',fac:'rent'},
  {id:'families',name:'Mortgage-belt families',fac:'fam'},
  {id:'retirees',name:'Retirees',fac:'age'},
- {id:'tradies',name:'Tradies and small business',fac:'tradie'},
- {id:'multicultural',name:'Multicultural communities',fac:'multi'},
- {id:'rural',name:'Rural and peri-urban',fac:'rural'}
+ {id:'tradies',name:'Tradies and Small Business',fac:'tradie'},
+ {id:'multicultural',name:'Multicultural Communities',fac:'multi'},
+ {id:'rural',name:'Rural and Peri-Urban',fac:'rural'}
 ]
 export const groupIndex=Object.fromEntries(groups.map((x,k)=>[x.id,k])) as Record<GroupId,number>
 export type Shift=Partial<Record<GroupId,number>>

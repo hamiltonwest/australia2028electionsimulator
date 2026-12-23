@@ -662,6 +662,7 @@ Election night should be the moment players play towards. In beta local campaign
 - The map is a stack of finished pictures under one camera, each sharp at its own height. Pins are small elements above it. Nothing is drawn while the camera moves.
 - Each booth stop and the whole-seat view get their own street picture at full screen sharpness, painted while the stop before is on screen.
 - Once the count ends, the streets are trimmed to the seat's border and the neighbours' colours come right up to it.
+- Party colours are pale up close, where they fill the screen, and return to full strength as the camera pulls out.
 - **Parties:** the Coalition is named and coloured by its member party in each seat (Liberal, National, LNP or CLP). Only the House total says Coalition. First preferences and the results wire use white party icons (`partyMarks/`, made from the main game's small icons). Parties without an icon keep their letters.
 - **PC (981 px and wider):** the map fills the left of the screen and stays put. Results scroll in a column on the right.
 - The camera waits on each of the first eight booths while its card shows, then flies on. Later booths are counted from the whole-seat view.
@@ -669,6 +670,12 @@ Election night should be the moment players play towards. In beta local campaign
 - Phones pull back to the east coast first, then the whole country.
 - When the night is over, PC players can wheel to zoom, drag, and hover for seat names. The seat and nation buttons remain.
 - The top bar hides the House tally until the count ends, so the result isn't given away.
+
+### Title case (23 Dec 2026)
+
+- **Title Case:** headings, buttons, tabs, field and section labels, and the names of cards, options, decisions, parties, achievements and results ("End Turn", "Starting Conditions", "Election Night", "20 Days to Go").
+- **Sentence case:** full sentences, hints, live status lines and measurements ("Ahead by 2.6 points", "Labor after preferences", "7 fresh next turn", "Within 2 pts").
+- Short words (a, and, by, for, in, of, on, the, to, v) stay lower case unless first or last.
 
 ## 2F. The campaign screen | Full map, hand and news
 
@@ -870,6 +877,22 @@ Keep new mechanics behind the beta switch while testing. Verify the standard rou
 - Step progress is shown as brass hexes on a gilt track (done = gold with a tick, current = pale gold with a pulsing halo, upcoming = dark). Under each step is a single line saying what was chosen.
 - Decorative motion (drifting contour lines, the glint on the rule) stays at an opacity of 0.2 or less and only runs when the pace is above 0.
 
+
+### Starting conditions (23 Dec 2026, beta)
+
+Three scenarios replace On a Knife Edge, Labor Recovery and Coalition Surge. Each opens on real 2026 polling. The sandbox's own projection spreads it across the 150 seats (`openings.mjs` writes `openings.json`).
+
+| Scenario | Polls (Labor / Coalition / One Nation / Greens / others) | Opening House | Where the polls come from |
+| --- | --- | --- | --- |
+| Mid-Term Blues (default) | 25.2 / 24.7 / 25.7 / 13.5 / 10.9 | Labor 68, Coalition 49, One Nation 22, others 11 | The sandbox's weighted average to 5 December 2026 |
+| Labor Recovers | 30.3 / 24.8 / 20.7 / 12.1 / 12.1 | Labor 86, Coalition 44, One Nation 9 | Mean of the January 2026 polls |
+| Coalition Rebirth | 25.2 / 28.7 / 21.7 / 13.5 / 10.9 | Coalition 78, Labor 58, One Nation 6 | The December average with the sandbox's Coalition recovery (four points from One Nation) |
+
+- One Nation can be the main rival in a seat. It is Labor's opponent in Corio and Rankin under Mid-Term Blues.
+- Labor's gains come from the Coalition and One Nation in proportion. Labor's losses go to the Coalition.
+- Dickson keeps the 2.2-point head start it had before, because the polls put it out of reach.
+- "Par" on election night is set for each seat and scenario. To refresh after new polls: run `node openings.mjs`, then `STAKES=1 node b2-local.mjs 40 balance-openings.csv`, then update `BANDS` in `night.ts`.
+- The build page shows the scenario's polls and opening House. The standard game keeps the old three.
 
 ### Local stakes (B2, 21 Dec 2026)
 - **Points.** Seat figures are after preferences. The news "Overnight" line always shows both the headline swing and the slip, signed, to one decimal.

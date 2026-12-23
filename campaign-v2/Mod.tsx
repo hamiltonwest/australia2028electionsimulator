@@ -37,7 +37,7 @@ export function withIcons(text:string):ReactNode{
  }
  return parts.length?[...parts,text.slice(at)].map((p,i)=><Fragment key={i}>{p}</Fragment>):text
 }
-const byTrigger:Record<string,Modifier>={Risk:'risk',Funds:'funds',Travel:'travel','Between states':'travel',Pressure:'pressure','Pairs with':'pair','Polling place':'votes','Early votes':'votes','Today’s issue':'reach'}
+const byTrigger:Record<string,Modifier>={Risk:'risk',Funds:'funds',Travel:'travel','Between states':'travel',Pressure:'pressure','Pairs with':'pair','Polling place':'votes','Early votes':'votes','Today’s Issue':'reach'}
 export const ruleIcon=(r:Rule):Modifier=>byTrigger[r.when]??modifier(r.text)??'unity'
 /** For screens both games share. The standard game keeps plain text. */
 export const mods=(text:string):ReactNode=>trial?withIcons(text):text

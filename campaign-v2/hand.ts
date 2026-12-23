@@ -137,7 +137,7 @@ export function deal(seed:number,turn:number,locations:readonly string[],rival:s
  const final=turn===length-1
  const available=(c:Card)=>!(final&&c.next>0)&&!(c.next!==0&&previous.some(last=>last.id===c.id))
  const names=shuffled(seed,'sites'+turn+'-'+redraw,locations.filter(n=>n!==rival&&n!==carry[0]?.card.name))
- const contest=card('rival',rival,4,0,'Rival here · disrupt or backfire','contest',18)
+ const contest=card('rival',rival,4,0,'Rival Here · disrupt or backfire','contest',18)
  const held=carry.some(Boolean)
  // Three stops: the rival is at one of them, and the calendar says how many are polling places.
  function venueRow(attempt:number):Card[]{
@@ -160,7 +160,7 @@ export function deal(seed:number,turn:number,locations:readonly string[],rival:s
   stops.forEach((s,n)=>{
    const pool=s.poll?polling:ordinary
    const c=pool.splice(Math.max(0,s.rival?pool.findIndex(c=>c.tag!=='rest'):0),1)[0]
-   slots[free[n]]={...c,name:s.rival?rival:(s.poll&&centres?.shift()||suburbs.shift())!,...(s.rival?{contested:true,text:'Rival here · '+c.text}:{})}
+   slots[free[n]]={...c,name:s.rival?rival:(s.poll&&centres?.shift()||suburbs.shift())!,...(s.rival?{contested:true,text:'Rival Here · '+c.text}:{})}
   })
   return slots
  }

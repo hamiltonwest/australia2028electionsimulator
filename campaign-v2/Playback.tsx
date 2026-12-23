@@ -11,7 +11,7 @@ export function usePlayback(settled:boolean){
  const pace=reduced?0:speeds[speed]
  const factor=skipped?0:pace
  const controls=<div className="footerControls">
-  <label>Speed<select aria-label="Playback speed" disabled={reduced} value={reduced?'Instant':speed} onChange={e=>{
+  <label>Speed<select aria-label="Playback Speed" disabled={reduced} value={reduced?'Instant':speed} onChange={e=>{
    const value=e.target.value as Speed
    change(value)
    skip(true)

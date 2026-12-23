@@ -55,8 +55,8 @@ with sync_playwright() as w:
     taken.add(name);p.wait_for_timeout(250);p.screenshot(path=f'{shots}/{mode}{width}_{name}.png')
   p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1')
   p.evaluate("""([party])=>{const x='beta_'+document.querySelector('meta[name=campaign-build]').content+'_'
-   localStorage.setItem(x+'campaign_national_1_'+party+'_tight',JSON.stringify({experiment:true,party,scenario:'tight',seed:6,orders:[]}))
-   localStorage.setItem(x+'campaign_v2_7_tight_Dickson_ali_france_anthony_albanese',JSON.stringify({experiment:true,version:3,revision:1,leader:'anthony_albanese',nominee:'ali_france',orders:[],seed:6,redraw:false}))}""",[party])
+   localStorage.setItem(x+'campaign_national_1_'+party+'_blues',JSON.stringify({experiment:true,party,scenario:'blues',seed:6,orders:[]}))
+   localStorage.setItem(x+'campaign_v2_7_blues_Dickson_ali_france_anthony_albanese',JSON.stringify({experiment:true,version:3,revision:1,leader:'anthony_albanese',nominee:'ali_france',orders:[],seed:6,redraw:false}))}""",[party])
   start_national(p,party) if mode=='national' else start_local(p)
   def check(when):
    for x in p.evaluate(faults):problems.append((mode,width,when,x))
@@ -164,7 +164,7 @@ with sync_playwright() as w:
    counts=tuple(p.locator(f'.s{k} [data-card]').count() for k in range(3));rows.add(counts)
    assert counts[0]==3 and all(1<=n<=3 for n in counts[1:]),counts
    assert p.locator('.rowLimit').count()==sum(n<3 for n in counts[1:])
-   left=21-turns;assert p.locator('.when').get_attribute('aria-label').startswith('Election day,' if not left else f'{left} day'+('' if left==1 else 's')+' to go,'),(turns,p.locator('.when').get_attribute('aria-label'))
+   left=21-turns;assert p.locator('.when').get_attribute('aria-label').startswith('Election Day,' if not left else f'{left} Day'+('' if left==1 else 's')+' to Go,'),(turns,p.locator('.when').get_attribute('aria-label'))
    if width<980:
     for k in (1,2,3):
      p.locator('.tray button').nth(k-1).click();assert p.locator('.suit:visible').count()==1

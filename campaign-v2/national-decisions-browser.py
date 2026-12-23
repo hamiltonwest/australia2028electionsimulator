@@ -13,7 +13,7 @@ with sync_playwright() as w:
    start_national(p,party)
   start()
   if width<980:p.locator('.mapToggle').click()
-  p.locator('[aria-label="Inspect electorate"]').select_option('Lindsay')
+  p.locator('[aria-label="Inspect Electorate"]').select_option('Lindsay')
   p.locator('.inspection button').last.click()
   p.evaluate("""()=>{for(const row of document.querySelectorAll('.s1,.s2')){
     const cards=[...row.querySelectorAll('[data-card]')]

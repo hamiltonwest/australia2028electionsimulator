@@ -18,7 +18,7 @@ const useGame=create<{who:number,seat:string}>(()=>({who:0,seat:'Dickson'}))
 const select=(seat:string)=>useGame.setState({seat})
 function Roster({play,cards,national}:{national:()=>void,play:()=>void,cards:()=>void}){
  const {who}=useGame()
- return <section className="team"><button className="commit" onClick={cards}>Local campaign · {runLength}</button><button className="nationalStart" onClick={national}>National campaign · {runLength}</button><button className="previous" onClick={play}>Previous campaigns · 2.2 / 0.3</button><small>Politician cards · 0{who+1} / 06</small><h2>Choose a campaign</h2><div className="deck">{candidates.map(([n,home,trait,party],i)=>
+ return <section className="team"><button className="commit" onClick={cards}>Local Campaign · {runLength}</button><button className="nationalStart" onClick={national}>National Campaign · {runLength}</button><button className="previous" onClick={play}>Previous Campaigns · 2.2 / 0.3</button><small>Politician Cards · 0{who+1} / 06</small><h2>Choose a Campaign</h2><div className="deck">{candidates.map(([n,home,trait,party],i)=>
  <button key={n} aria-pressed={i===who} onClick={()=>useGame.setState({who:i,seat:home==='Queensland'?'Dickson':home})}>
  <img src={imageOf(n)} alt=""/><span><b>{n}</b><em>{home} · {party}</em></span>
  </button>)}</div><p>Senators open on a featured seat in their state.</p></section>
@@ -37,14 +37,14 @@ function Explorer({playing,back}:{playing:boolean,back:()=>void}){
  const target=(n:string)=>{locate(results('Dickson').b.findIndex(r=>r[5]===n))}
  return <>{playing&&<Local back={back} venue={count.b[booth]?.[5]||''} target={target}/>}<section className="desk"><div className="hero" style={{backgroundColor:colours[party]}}>
  <img src={imageOf(name)} alt=""/><div><small>{party} · {home}</small><h1>{name}</h1>{trait}</div></div>
- {!playing&&<label>Explore an electorate<select value={seat} onChange={e=>{choose(e.target.value)}}>{[...seats].sort((a,b)=>a.n.localeCompare(b.n)).map(s=><option key={s.n} value={s.n}>{s.n} · {s.st}</option>)}</select></label>}
+ {!playing&&<label>Explore an Electorate<select value={seat} onChange={e=>{choose(e.target.value)}}>{[...seats].sort((a,b)=>a.n.localeCompare(b.n)).map(s=><option key={s.n} value={s.n}>{s.n} · {s.st}</option>)}</select></label>}
  <Atlas seat={seat} choose={n=>{if(!playing||n==='Dickson')choose(n)}} onPin={locate} focus={focus} booth={booth}/>
  <small>{info.st} / {info.rg}</small><h1>{seat}</h1>
  <b>{info.mem} · {info.inc}</b>
  <p>2025 final pair in {historical(seat)} — {count.f.map(([n,p])=>n+' ('+p+')').join(' vs ')}</p>
- </section><section className="booths"><small>2025 election · AEC</small><h2>Polling places</h2>
- <input aria-label="Search polling places" placeholder="Find a booth…" value={filter} onChange={e=>search(e.target.value)}/>
- <div className="line"><b>Ordinary booths</b><b>Votes</b><b>{count.f[0][0]}</b></div>
+ </section><section className="booths"><small>2025 election · AEC</small><h2>Polling Places</h2>
+ <input aria-label="Search Polling Places" placeholder="Find a booth…" value={filter} onChange={e=>search(e.target.value)}/>
+ <div className="line"><b>Ordinary Booths</b><b>Votes</b><b>{count.f[0][0]}</b></div>
  {places.map((row,i)=>{const [,,v,p,,n]=row;return <button className="line" key={n+i} disabled={row[0]==null||row[1]==null} onClick={()=>{locate(count.b.indexOf(row));document.querySelector(".geo")?.scrollIntoView({block:"nearest"})}}><span>{n}</span><span>{v.toLocaleString('en-AU')}</span><b>{(p/10).toFixed(1)}%</b></button>})}
  {!places.length&&<p>No matching booths</p>}</section></>
 }
@@ -56,6 +56,6 @@ function App(){const [federal,lead]=useState(false);const [playing,set]=useState
   if(built?.national)return <Federal start={built.national} back={()=>build(undefined)}/>
   return <Build local={s=>build({local:s})} national={(party,scenario)=>build({national:{party,scenario}})}/>
  }
- return <><header><strong>Campaign ’28</strong><small>Federal election · Preview</small><a href="../index.html">Simulator ↗</a></header>
+ return <><header><strong>Campaign ’28</strong><small>Federal Election · Preview</small><a href="../index.html">Simulator ↗</a></header>
 {federal?<Federal back={()=>lead(false)}/>:table?<Table initial={useGame.getState().seat} back={()=>show(false)}/>:<main>{trial&&!playing&&<p className="betaNotice">Beta campaigns reset with each update. Your original campaign and collection stay intact.</p>}{!playing&&<Roster national={()=>lead(true)} cards={()=>show(true)} play={()=>{useGame.setState({who:0,seat:'Dickson'});set(true)}}/>}<Explorer key={String(playing)} playing={playing} back={()=>set(false)}/></main>}</>}
 createRoot(document.getElementById('root')!).render(<App/>)

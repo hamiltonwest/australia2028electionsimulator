@@ -228,6 +228,10 @@ Fixed along the way: End turn ignoring quick taps at Instant speed, map moves lo
 - Campaign map: continuous zoom, background street painting, no square lines in the sea.
 - Election night: sliding map layers, full-sharpness booth views, party names and icons, a full-height PC layout, and a clearer zoom out with state-by-state declarations.
 - Build page: seat chips centred.
+- Build page: the seat map zooms and drags.
+- Three real-poll scenarios: Mid-Term Blues, Labor Recovers and Coalition Rebirth.
+- Title case applied across the game (rule in the design brief).
+- Next: rebalance national campaigns for the new openings, and decide how hard Dickson should be.
 - To confirm: how it feels on real PCs and phones. Timings so far come from a test browser.
 
 ### Balance · Work alongside Phase E

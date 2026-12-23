@@ -47,7 +47,7 @@ function Row({k,cards,selected,pinned,combo,last,phone,limit,play,pin,read,peek}
     </div>
     <span className="coin token" aria-hidden="true">{c.cost}</span>
     <span className="cardTools">{canPin&&<button type="button" className="holdButton" aria-pressed={held} aria-label={(held?'Release ':'Pin for tomorrow · ')+c.name} title={held?'Release pin':'Pin for tomorrow'} onClick={()=>pin(j)}><Pin/></button>}
-     <button type="button" className="readCard" aria-label={'Read card · '+c.name} title="Read card" onClick={()=>read(j)}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11.500 3.500h5v5M16.500 3.500l-6 6M8.500 16.500h-5v-5M3.500 16.500l6-6"/></svg></button></span>
+     <button type="button" className="readCard" aria-label={'Read Card · '+c.name} title="Read Card" onClick={()=>read(j)}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11.500 3.500h5v5M16.500 3.500l-6 6M8.500 16.500h-5v-5M3.500 16.500l6-6"/></svg></button></span>
    </div>})}
   {limit}</div></section>
 }
@@ -104,7 +104,7 @@ export function DeskHand({hand,selected,pins,combo,last,dealKey,stamina,undo,too
    <span className="mapTools">
    {phone&&pairs.length>0&&<PairSheet pairs={pairs} hand={hand} selected={selected} apply={cards=>{
     cards.forEach((j,k)=>{if(selected[k]!==j){toTray(card(k,j),k);commitPlay(k,j)}})}}/>}
-   {tools}<button type="button" className="planUndo" disabled={!undo} onClick={undo} aria-label="Undo last card or pin">{phone?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4L3 8l4 4M3.500 8H12a4.500 4.500 0 0 1 0 9H8"/></svg>:<><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4L3 8l4 4M3.500 8H12a4.500 4.500 0 0 1 0 9H8"/></svg>Undo</>}</button>
+   {tools}<button type="button" className="planUndo" disabled={!undo} onClick={undo} aria-label="Undo Last Card or Pin">{phone?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4L3 8l4 4M3.500 8H12a4.500 4.500 0 0 1 0 9H8"/></svg>:<><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4L3 8l4 4M3.500 8H12a4.500 4.500 0 0 1 0 9H8"/></svg>Undo</>}</button>
    <MapToggle view={view} setView={setView}/></span>
    <span className="deckPoint" aria-hidden="true"/>
   </div>
@@ -132,13 +132,13 @@ export function PlanBar({phone,short,tray,root,peek,lead,leadNote,star,reach,out
  return <footer ref={bar} className={'planBar'+(tone?' '+tone:'')} aria-live="polite">
   <div className="planDetails" data-open={open} inert={!open}><div>
    {phone&&<p><b>{withIcons(outcome)}</b></p>}
-   {lines&&<><h3>Where the reach comes from</h3><dl>{lines.map(([name,n])=><Fragment key={name}><dt>{name}</dt><dd>{/fund/.test(n)?withIcons(n):<><ModIcon of={/pitch/.test(name)?'pitch':'reach'}/>{n}</>}</dd></Fragment>)}</dl></>}
+   {lines&&<><h3>Where the Reach Comes From</h3><dl>{lines.map(([name,n])=><Fragment key={name}><dt>{name}</dt><dd>{/fund/.test(n)?withIcons(n):<><ModIcon of={/pitch/.test(name)?'pitch':'reach'}/>{n}</>}</dd></Fragment>)}</dl></>}
    {more}<p>{withIcons(tomorrow+notes.map(n=>' · '+n).join(''))}</p></div></div>
   <div className="planMain">
    {tray}
    <button type="button" className="planLead" aria-expanded={open} disabled={!lines&&!more} onClick={()=>toggle(!open)}>
     <b key={lead}>{star&&<span aria-hidden="true">★ </span>}{lead}{leadNote&&<span className="leadNote"> · {withIcons(leadNote)}</span>}</b>
-    <span className="planOutcome">{peek?<span className="peek">If you switch · {withIcons(peek.replace(/-(?=\d)/g,'−'))}</span>:<>{reach!==undefined&&<><ModIcon of="reach"/><Ticker value={reach}/> {phone?'':'reach '}· </>}{withIcons(phone&&short||outcome)}</>}</span></button>
+    <span className="planOutcome">{peek?<span className="peek">If You Switch · {withIcons(peek.replace(/-(?=\d)/g,'−'))}</span>:<>{reach!==undefined&&<><ModIcon of="reach"/><Ticker value={reach}/> {phone?'':'reach '}· </>}{withIcons(phone&&short||outcome)}</>}</span></button>
    {fix&&<button type="button" className="fix" onClick={fix.act}>{fix.label}</button>}
    {chips&&<div className="chips">{chips}</div>}
    <div className="planNext"><b className="pinCount">{tomorrow}</b><span>{notes.join(' · ')}</span></div>

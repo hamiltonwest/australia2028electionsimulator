@@ -13,9 +13,9 @@ export function Compare({data,apply}:{data:Comparison,apply:(k:number,j:number)=
   <span className="factNote">{withIcons(minus(String(p.context)))}</span></>:<span>{outcomes(p)}</span>
  return <>
  <button type="button" className="compareButton" aria-label={trial?'Compare':undefined} onClick={()=>{toggle(false);ref.current?.showModal()}}>{trial?<><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7h11l-3-3M16 13H5l3 3"/></svg><span>Compare</span></>:'Compare'}</button>
- <dialog className="swapPanel" ref={ref} aria-label="Compare cards">
+ <dialog className="swapPanel" ref={ref} aria-label="Compare Cards">
  <div className="swapHeader"><button type="button" onClick={()=>ref.current?.close()}>Close</button>
- <h2>Compare plans</h2>{trial?<div className="currentPlan"><b>Your plan</b>{facts(data.base)}</div>:<div>Current · {outcomes(data.base)}</div>}
+ <h2>Compare Plans</h2>{trial?<div className="currentPlan"><b>Your Plan</b>{facts(data.base)}</div>:<div>Current · {outcomes(data.base)}</div>}
  {data.plans.length>0&&<div className="compareModes">
   <button aria-pressed={!multi} onClick={()=>toggle(false)}>One card</button>
   <button aria-pressed={multi} onClick={()=>toggle(true)}>Multiple cards</button>

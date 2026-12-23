@@ -30,7 +30,7 @@ test('each day matches the 2028 calendar and counts down to Saturday 29 April',(
   assert.equal(fullDate(longDates[turn-1]),weekday+' '+date.getUTCDate()+' April 2028')
  }
  assert.equal(fullDate(longDates[20]),'Saturday 29 April 2028')
- assert.deepEqual([1,20,21].map(countdown),['20 days to go','1 day to go','Election day'])
+ assert.deepEqual([1,20,21].map(countdown),['20 Days to Go','1 Day to Go','Election Day'])
  assert.equal(when(5),'Thu 13 April')
  // Gregorian Easter for 2028 is 16 April, so Good Friday is the 14th and Monday the 17th.
  assert.deepEqual(occasions.map(o=>longDates[o.turn-1]),['14 Apr','16 Apr','17 Apr','18 Apr','25 Apr','29 Apr'])

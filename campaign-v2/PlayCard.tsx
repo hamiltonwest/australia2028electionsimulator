@@ -28,7 +28,7 @@ const signed=(n:number)=>(n>0?'+':n<0?'−':'')+Math.abs(n)
 /** What the plan gains or loses if this card replaces the chosen one. Less stamina left is a minus. */
 const Swap=({delta:{stamina,reach,short,pair,lost}}:{delta:Delta})=><span className="ribbon swapNote" data-warn={!!short||!!lost&&!pair||undefined}>
  <span>{stamina!==0&&<><ModIcon of="stamina"/>{signed(stamina)}<span className="srOnly"> stamina left, </span></>}{(reach!==0||stamina===0)&&<><ModIcon of="reach"/>{reach?signed(reach):'Same'}<span className="srOnly"> reach. </span></>}</span>
- {short>0?<small>{short} short</small>:pair?<small>★ {pair}</small>:lost&&<small>Breaks pair</small>}</span>
+ {short>0?<small>{short} short</small>:pair?<small>★ {pair}</small>:lost&&<small>Breaks Pair</small>}</span>
 
 // Colour the number as well as signing it.
 const Amount=({rule:{kind,text}}:{rule:Rule})=>{
@@ -53,7 +53,7 @@ export const PlayCard=memo(function PlayCard({row,id,name,cost,reach,tag,rules,r
 export const FullCard=memo(function FullCard({row,id,name,cost,reach,tag,rules,rival,site,tier='common'}:Face){
  return <div className="frame fullCard" data-row={row} data-tier={tier}><div className="fcFace">
   <div className="fcHead"><span className="coin">{cost}</span><div><h3>{name}</h3><p><ModIcon of="stamina"/>{cost} stamina{site&&' · '+site}</p></div></div>
-  <div className="fcArt"><Photo id={id}/>{rival&&<span className="rivalTag">Rival here</span>}</div>
+  <div className="fcArt"><Photo id={id}/>{rival&&<span className="rivalTag">Rival Here</span>}</div>
   <Line {...{row,reach}} tag={rows[row]+' · '+tag}/>
   <ul className="fcRules">{rules.length?rules.map((r,i)=><li key={i}><ModIcon of={ruleIcon(r)}/><span><b>{r.when}</b> <Amount rule={r}/></span></li>):<li><span>No extra effects</span></li>}</ul>
   <p className="fcFlavour">{flavour[id]}</p>

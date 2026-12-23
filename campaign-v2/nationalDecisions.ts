@@ -69,7 +69,7 @@ export function nationalChoices(pp:Treasury,tracks:Attributes,turn:number,spare:
   else if(pp.balance<o.cost)reason='Needs '+(o.cost-pp.balance)+' more PP'
   const detail=o.id==='debate'?'Leaders’ debate '+when(debateTurn)+': +4 pitch and −10 risk.':
    (o.id==='adbuy'||o.id==='tour'||o.id==='preferences')&&plan!.state?o.detail.replace('this state',plan!.state):o.detail
-  const aim=o.id==='adbuy'?{label:'Marginal seat',empty:'Choose a seat',options:plan!.ads}:o.id==='tour'?{label:'Second seat',empty:'Choose a seat',options:plan!.tours}:undefined
+  const aim=o.id==='adbuy'?{label:'Marginal Seat',empty:'Choose a seat',options:plan!.ads}:o.id==='tour'?{label:'Second Seat',empty:'Choose a seat',options:plan!.tours}:undefined
   return {...o,detail,price:undefined,aim,reason,left:o.max-used.length}
  })]
 }

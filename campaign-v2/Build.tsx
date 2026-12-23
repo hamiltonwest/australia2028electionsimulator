@@ -2,7 +2,9 @@ import {ExploreSeat} from './Boundaries'
 // Beta: the campaign build page. Choose a seat or a party, see the cards and the race, and start.
 import {useEffect,useLayoutEffect,useMemo,useRef,useState,type CSSProperties} from 'react'
 import {seats,results,historical,imageOf,portraitOf} from './data'
-import {house,scenarios,type Scenario} from './house'
+import {betaScenarios,house,houseLine,moods,scenarios,type Scenario} from './house'
+import {Mark} from './Mark'
+import {official,partyNames} from './partyColours'
 import {d} from './Local'
 import {homes,seatNames,eligible,incumbent,progress,type SeatName} from './progress'
 import {leaders,type Leader} from './calendar'
@@ -45,22 +47,25 @@ type Filter=keyof typeof filters
 const difficulty=(m:number,ahead:boolean)=>!ahead?(m>4?'Long shot':'Hard'):m<1.5?'Hard':m<5?'Fair':'Easy'
 
 // ——— The national map: drawn once from the light seat shapes, then zoomed to the chosen seat ———
-type Shape={name:string,d:string,box:[number,number,number,number]}
+type Shape={name:string,d:string,far:string,box:[number,number,number,number]}
 let shapes:Promise<Shape[]>|undefined
 const W=600,H=520,X0=112.8,Y0=-43.9,X1=153.9,Y1=-10.4,K=Math.min(W/((X1-X0)*Math.cos(27*Math.PI/180)),H/(Y1-Y0))
 const px=(lon:number,lat:number):[number,number]=>[(lon-X0)*Math.cos(27*Math.PI/180)*K,(Y1-lat)*K]
 function loadShapes(){
  shapes??=fetch('../campaign-geography/seats-light.geojson').then(r=>r.json()).then((g:{features:{properties:{name:string},geometry:{type:string,coordinates:number[][][]|number[][][][]}}[]})=>g.features.map(f=>{
   const polys=(f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates) as number[][][][]
-  let d='',x0=1e9,y0=1e9,x1=-1e9,y1=-1e9
-  for(const p of polys){const ring=p[0];d+='M'+ring.map(([lon,lat])=>{const [x,y]=px(lon,lat);x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);return x.toFixed(1)+','+y.toFixed(1)}).join('L')+'Z'}
-  return {name:f.properties.name,d,box:[x0,y0,x1,y1] as [number,number,number,number]}
+  let d='',far='',x0=1e9,y0=1e9,x1=-1e9,y1=-1e9
+  for(const p of polys){const ring=p[0];d+='M'+ring.map(([lon,lat])=>{const [x,y]=px(lon,lat);x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);return x.toFixed(1)+','+y.toFixed(1)}).join('L')+'Z'
+   // A light outline for when the whole country is on show.
+   let last=[1e9,1e9];const few=ring.map(([lon,lat])=>px(lon,lat)).filter(q=>Math.hypot(q[0]-last[0],q[1]-last[1])>1.1?(last=q,true):false);if(few.length>3)far+='M'+few.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join('L')+'Z'}
+  return {name:f.properties.name,d,far:far||d,box:[x0,y0,x1,y1] as [number,number,number,number]}
  }))
  return shapes
 }
+const frameTo=(el:SVGSVGElement,v:number[])=>{el.setAttribute('viewBox',v.map(n=>n.toFixed(2)).join(' '));const far=v[3]>170;if(el.classList.contains('far')!==far)el.classList.toggle('far',far)}
 function NationMap({seat,national,pick}:{seat?:string,national:boolean,pick:(s:string)=>void}){
  const [list,setList]=useState<Shape[]>([])
- const svg=useRef<SVGSVGElement>(null),view=useRef([0,0,W,H])
+ const svg=useRef<SVGSVGElement>(null),view=useRef([0,0,W,H]),flight=useRef(0),zoomBy=useRef((_steps:number)=>{})
  useEffect(()=>{loadShapes().then(setList).catch(()=>{})},[])
  const party=useMemo(()=>new Map(rows.map(r=>[r.name,r.party])),[])
  useLayoutEffect(()=>{
@@ -72,22 +77,72 @@ function NationMap({seat,national,pick}:{seat?:string,national:boolean,pick:(s:s
    to=[cx-size*W/H/2,cy-size/2,size*W/H,size]
   }
   const from=view.current.slice(),pace=animationPace(),start=performance.now(),length=750*pace
-  let frame=0
+  cancelAnimationFrame(flight.current)
   const step=(now:number)=>{
    const t=length?Math.min(1,(now-start)/length):1,e=1-Math.pow(1-t,3)
    view.current=from.map((v,k)=>v+(to[k]-v)*e)
-   el.setAttribute('viewBox',view.current.map(v=>v.toFixed(2)).join(' '))
-   if(t<1)frame=requestAnimationFrame(step)
+   frameTo(el,view.current)
+   if(t<1)flight.current=requestAnimationFrame(step)
   }
-  frame=requestAnimationFrame(step)
-  return ()=>cancelAnimationFrame(frame)
+  flight.current=requestAnimationFrame(step)
+  return ()=>cancelAnimationFrame(flight.current)
  },[seat,list,national])
+ // Wheel, pinch and the buttons zoom about a point; a drag slides the country. A tap still chooses a seat.
+ useEffect(()=>{
+  const el=svg.current
+  if(!el)return
+  const show=()=>frameTo(el,view.current)
+  const scale=()=>{const b=el.getBoundingClientRect(),[,,w,h]=view.current;return {b,s:Math.min(b.width/w,b.height/h)}}
+  const at=(x:number,y:number)=>{const {b,s}=scale(),[vx,vy,w,h]=view.current;return [vx+w/2+(x-b.left-b.width/2)/s,vy+h/2+(y-b.top-b.height/2)/s]}
+  const keep=(v:number[])=>{const [x,y,w,h]=v,cx=Math.max(0,Math.min(W,x+w/2)),cy=Math.max(0,Math.min(H,y+h/2));return [cx-w/2,cy-h/2,w,h]}
+  const zoomed=(v:number[],p:number[],f:number)=>{
+   const h=Math.max(7,Math.min(H*1.05,v[3]*f)),k=h/v[3],n=[p[0]-(p[0]-v[0])*k,p[1]-(p[1]-v[1])*k,v[2]*k,h]
+   // Pulling right out always comes back to the framed country.
+   const t=Math.max(0,Math.min(1,(h/H-.55)/.45));n[0]+=(W/2-n[2]/2-n[0])*t;n[1]+=(H/2-h/2-n[1])*t
+   return keep(n)
+  }
+  let to:number[]|undefined,last=0
+  const ease=(now:number)=>{
+   if(!to)return
+   const f=animationPace()?1-Math.exp(-Math.min(50,now-last)/80):1,v=view.current;last=now
+   const done=Math.abs(to[3]/v[3]-1)<.004
+   // Every side moves in step with the zoom, so the point under the cursor holds still.
+   const h=done?to[3]:v[3]*Math.pow(to[3]/v[3],f),q=Math.abs(to[3]-v[3])<1e-9?1:(h-v[3])/(to[3]-v[3])
+   view.current=v.map((n,k)=>n+(to![k]-n)*q);show()
+   if(done)to=undefined;else flight.current=requestAnimationFrame(ease)
+  }
+  const go=(p:number[],f:number)=>{const fresh=!to;to=zoomed(to??view.current,p,f);if(fresh){cancelAnimationFrame(flight.current);last=performance.now();flight.current=requestAnimationFrame(ease)}}
+  zoomBy.current=n=>{const [x,y,w,h]=view.current;go([x+w/2,y+h/2],Math.pow(2,-n))}
+  const wheel=(e:WheelEvent)=>{e.preventDefault();const px=e.deltaY*(e.deltaMode===1?33:1);go(at(e.clientX,e.clientY),Math.pow(2,Math.max(-1.2,Math.min(1.2,px*(e.ctrlKey?.012:.0055)))))}
+  const fingers=new Map<number,number[]>()
+  let moved=0,frame=0
+  const queue=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;show()})}
+  const down=(e:PointerEvent)=>{if(e.button)return;cancelAnimationFrame(flight.current);to=undefined;if(!fingers.size)moved=0;fingers.set(e.pointerId,[e.clientX,e.clientY])}
+  const move=(e:PointerEvent)=>{
+   const was=fingers.get(e.pointerId)
+   if(!was)return
+   const now=[e.clientX,e.clientY],other=[...fingers].find(([id])=>id!==e.pointerId)?.[1]
+   moved+=Math.hypot(now[0]-was[0],now[1]-was[1])
+   if(moved<4&&!other)return
+   if(!el.hasPointerCapture(e.pointerId)){el.setPointerCapture(e.pointerId);el.classList.add('drag')}
+   fingers.set(e.pointerId,now)
+   const {s}=scale(),share=other?2:1
+   view.current=keep([view.current[0]-(now[0]-was[0])/s/share,view.current[1]-(now[1]-was[1])/s/share,view.current[2],view.current[3]])
+   if(other){const a=Math.hypot(was[0]-other[0],was[1]-other[1]),b=Math.hypot(now[0]-other[0],now[1]-other[1]);if(a>8&&b>8)view.current=zoomed(view.current,at((now[0]+other[0])/2,(now[1]+other[1])/2),a/b)}
+   queue()
+  }
+  const up=(e:PointerEvent)=>{fingers.delete(e.pointerId);if(!fingers.size)el.classList.remove('drag')}
+  const click=(e:MouseEvent)=>{if(moved>=4){e.stopPropagation();e.preventDefault();moved=0}}
+  el.addEventListener('wheel',wheel,{passive:false});el.addEventListener('pointerdown',down);el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('click',click,true)
+  return ()=>{cancelAnimationFrame(frame);el.removeEventListener('wheel',wheel);el.removeEventListener('pointerdown',down);el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);el.removeEventListener('click',click,true)}
+ },[])
  return <div className="bd-map" aria-hidden="true">
   <svg ref={svg} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet">
-   {list.map(s=><path key={s.name} d={s.d} style={{'--f':(parties[party.get(s.name)??'IND']??parties.IND)[2]} as CSSProperties} className={s.name===seat&&!national?'on':undefined} onClick={()=>pick(s.name)}/>)}
+   {(['far','fine'] as const).map(k=><g key={k} className={k}>{list.map(s=><path key={s.name} d={k==='far'?s.far:s.d} style={{'--f':(parties[party.get(s.name)??'IND']??parties.IND)[2]} as CSSProperties} className={s.name===seat&&!national?'on':undefined} onClick={()=>pick(s.name)}/>)}</g>)}
    {list.filter(s=>s.name===seat&&!national).map(s=><path key={'ring'+s.name} d={s.d} className="ring"/>)}
   </svg>
   {seat&&list.length>0&&<span className="bd-locator"><i/>{seat} <b>{rows.find(r=>r.name===seat)?.state}</b></span>}
+  {list.length>0&&<span className="bd-zoom"><button type="button" tabIndex={-1} title="Zoom In" onClick={()=>zoomBy.current(1)}>+</button><button type="button" tabIndex={-1} title="Zoom Out" onClick={()=>zoomBy.current(-1)}>−</button></span>}
   {!list.length&&<span className="bd-mapWait">Loading map…</span>}
  </div>
 }
@@ -116,7 +171,7 @@ function Cork({name,seat,party,photo,fallback}:{name:string,seat:string,party:st
   <span className="ck-card"><i className="ck-pin small"/>
    <span className="ck-l ck-h">{partyLong[party]??party}{row?' · '+row.state:''}</span>
    {by?<><span className="ck-l ck-b">{by.year}: {finalists[by.winner]??by.winner} {by.share.toFixed(1)}%</span><span className="ck-l">By-election vs {finalists[by.runner]??by.runner} · {(by.share-50).toFixed(1)}</span></>:
-   a&&b?<><span className="ck-l ck-b">2025: {finalists[a[1]]??a[1]} {share.toFixed(1)}%</span><span className="ck-l">vs {finalists[b[1]]??b[1]} · margin {(share-50).toFixed(1)}</span></>:<span className="ck-l ck-b">New seat</span>}
+   a&&b?<><span className="ck-l ck-b">2025: {finalists[a[1]]??a[1]} {share.toFixed(1)}%</span><span className="ck-l">vs {finalists[b[1]]??b[1]} · margin {(share-50).toFixed(1)}</span></>:<span className="ck-l ck-b">New Seat</span>}
   </span>
  </span>
 }
@@ -157,10 +212,10 @@ function Count({value,digits=1,suffix=''}:{value:number,digits?:number,suffix?:s
 function status(saveKey:string,days=DAYS){
  try{
   const data=localStorage.getItem(saveKey)
-  if(!data)return 'Start campaign'
+  if(!data)return 'Start Campaign'
   const n=JSON.parse(data).orders.length
-  return n===days?'View result':'Resume campaign'
- }catch{return 'Start campaign'}
+  return n===days?'View Result':'Resume Campaign'
+ }catch{return 'Start Campaign'}
 }
 
 function Logo({party}:{party:string}){
@@ -194,7 +249,7 @@ function Picker({label,items,value,pick,attr}:{label:string,items:Item[],value?:
   {more>0&&<button className="bd-more" aria-label={label+' · show '+more+' more'} aria-expanded={all} onClick={()=>show(!all)}>+{more}</button>}
   {all&&<div className="bd-grid" role="dialog" aria-label={'All '+label.toLowerCase()+'s'}>
    <header>
-    <b>{label==='Candidate'?'Candidates':'Party leaders'}</b>
+    <b>{label==='Candidate'?'Candidates':'Party Leaders'}</b>
     {available<items.length&&<span>{available} of {items.length} available</span>}
     <button className="bd-x" aria-label="Close" onClick={()=>show(false)}>
      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m4 4 12 12M16 4 4 16"/></svg>
@@ -209,6 +264,15 @@ function Picker({label,items,value,pick,attr}:{label:string,items:Item[],value?:
 function served<T extends {grade:string}>(person:T,service?:[number,number]):T{
  return service&&person.grade!=='V'?{...person,grade:tierOf(service[1])}:person
 }
+/** The polls a campaign opens on, and the House they would elect. */
+function Mood({scenario,tally,total}:{scenario:Scenario,tally:Record<string,number>,total:number}){
+ const m=moods[scenario]
+ if(!m)return null
+ return <div className="bd-mood" key={scenario}><p>{m.line}</p>
+  <ul>{(['ALP','COA','ON','GRN','OTH'] as const).map(code=>{const v=m.votes[['ALP','COA','GRN','ON','OTH'].indexOf(code)]
+   return <li key={code} style={{'--p':official[code]} as CSSProperties} title={partyNames[code]+' '+v.toFixed(1)+'%'}><em>{code==='OTH'?'+':<Mark code={code==='COA'?'LIB':code}/>}</em><b>{v.toFixed(1)}</b></li>})}</ul>
+  <p className="seats">{houseLine(tally,total,' · ')}</p><small>{m.polls}</small></div>
+}
 export type LocalStart={seat:SeatName,nominee:Nominee,leader:Leader,scenario:Scenario}
 export function Build({local,national}:{local:(s:LocalStart)=>void,national:(party:Party,scenario:Scenario)=>void}){
  const [mode,setMode]=useState<'local'|'national'>('local')
@@ -216,7 +280,7 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
  const [party,setParty]=useState<Party>('ALP')
  const [query,setQuery]=useState('')
  const [filter,setFilter]=useState<Filter>('All')
- const [scenario,setScenario]=useState<Scenario>('tight')
+ const [scenario,setScenario]=useState<Scenario>('blues')
  const [pickedLeader,setLeader]=useState<Leader>(incumbent)
  const [pickedNominee,setNominee]=useState<Nominee>()
  const [step,setStep]=useState(0)
@@ -246,7 +310,7 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
  const focusName=forecast.names[focus]??focus
  const mine=ready||row.party==='ALP'?'ALP':coalitionCodes.has(row.party)?'COA':local1.winner==='ALP'||local1.winner==='COA'?local1.runner:local1.winner
  const other=local1.winner===mine?local1.runner:local1.winner
- const tone=(code:string)=>code==='ALP'?'#c94a46':code==='COA'?'#5f7fae':code==='GRN'?'#3f9a5e':'#8f9599'
+ const tone=(code:string)=>code==='ALP'?'#c94a46':code==='COA'?'#5f7fae':code==='GRN'?'#3f9a5e':code==='ON'?'#e07b3a':'#8f9599'
  const rival=forecast.names[other]??other
  const area=areasOf(seat)
  const o=office(seat)
@@ -312,7 +376,7 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
  const last=(n:string)=>n.split(' ').at(-1)
  const stepNames=[mode==='national'?'Party':'Seat','Cards','Race']
  const stepNotes=mode==='national'?[party==='ALP'?'Labor':'Coalition',last(nat.name),scenarios[scenario].title]:
-  [seat+' · '+row.state,ready&&cand?last(cand.name)+' · '+last(lead.name):'Not playable yet',ready?scenarios[scenario].title:'Coming later']
+  [seat+' · '+row.state,ready&&cand?last(cand.name)+' · '+last(lead.name):'Not playable yet',ready?scenarios[scenario].title:'Coming Later']
  const now=narrow?step:mode==='national'||(ready&&nominee)?2:1
  function pickStep(k:number){
   if(narrow)return go(k)
@@ -325,20 +389,20 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
    <div className="bd-lines" aria-hidden="true"><svg viewBox="0 0 1560 84" preserveAspectRatio="none"><path d="M0 64C200 24 400 74 600 44S1000 14 1200 54 1500 34 1560 44"/><path d="M0 46C220 6 420 60 640 28S1020 2 1220 38 1500 16 1560 26"/><path d="M0 82C180 42 380 92 590 62S990 32 1190 72 1490 52 1560 62"/><path d="M0 28C240-10 440 44 660 12S1040-12 1240 22 1510 0 1560 8"/></svg></div>
    <div className="bd-brand">
     <svg className="bd-emblem" viewBox="0 0 46 52" aria-hidden="true"><defs><linearGradient id="bdEmb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fbe7ad"/><stop offset=".55" stopColor="#d4a548"/><stop offset="1" stopColor="#8f6a24"/></linearGradient></defs><path d="M23 1 45 13.5v25L23 51 1 38.5v-25z" fill="url(#bdEmb)"/><path d="M23 6 40.5 16v20L23 46 5.5 36V16z" fill="#1a160f"/><rect x="13" y="23" width="20" height="13" rx="1.5"/><path d="M18 23v-3h10v3M17 23h12"/><text x="23" y="33.5" textAnchor="middle">28</text></svg>
-    <div><b>Campaign ’28</b><small>Build your campaign · Federal election</small></div>
+    <div><b>Campaign ’28</b><small>Build Your Campaign · Federal Election</small></div>
    </div>
    <nav className="bd-steps" aria-label="Steps" style={{'--p':now*50+'%'} as CSSProperties}><span className="bd-rail" aria-hidden="true"><i/></span>{stepNames.map((n,k)=><button key={n} className={k<now?'done':k===now?'now':undefined} aria-current={step===k?'step':undefined} onClick={()=>pickStep(k)}><span className="bd-hex" aria-hidden="true">{k<now?'✓':k+1}</span><b>{n}</b><small>{stepNotes[k]}</small></button>)}</nav>
-   <div className="bd-role" role="radiogroup" aria-label="Campaign type">
+   <div className="bd-role" role="radiogroup" aria-label="Campaign Type">
     <button role="radio" aria-checked={mode==='local'} data-mode="local" onClick={()=>setMode('local')}>Run a Seat</button>
     <button role="radio" aria-checked={mode==='national'} data-mode="national" onClick={()=>setMode('national')}>Lead a Party</button>
    </div>
-   <a className="bd-link" href="../index.html" title="Collection and simulator" aria-label="Collection and simulator"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="13" height="16" rx="2"/><path d="M5 6H3v15h13M12 8h5m-5 4h3"/></svg></a>
+   <a className="bd-link" href="../index.html" title="Collection and Simulator" aria-label="Collection and Simulator"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="13" height="16" rx="2"/><path d="M5 6H3v15h13M12 8h5m-5 4h3"/></svg></a>
   </header>
   <div className="bd-cols" ref={cols}>
    <section className="bd-where" style={{'--i':0} as CSSProperties} aria-label={mode==='national'?'Choose a party':'Choose a seat'}>
     {mode==='local'?<>
      <label className="bd-search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.600"/><path d="M10.400 10.400 14 14"/></svg>
-      <input type="search" placeholder="MP, seat, party or state" value={query} onChange={e=>setQuery(e.target.value)} aria-label="Find an MP or seat"/></label>
+      <input type="search" placeholder="MP, seat, party or state" value={query} onChange={e=>setQuery(e.target.value)} aria-label="Find an MP or Seat"/></label>
      <div className="bd-filters">{(Object.keys(filters) as Filter[]).map(f=><button key={f} data-filter={f} title={f==='Close'?'Seats with a margin under 3 points':undefined} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f}{f==='Ready'?<small>{seatNames.length}</small>:null}</button>)}</div>
      <NationMap seat={seat} national={false} pick={choose}/>
      <div className="bd-results"><span aria-live="polite">{shown.length} {shown.length===1?'seat':'seats'}</span><i/>Margin</div>
@@ -355,7 +419,7 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
       {!shown.length&&<p className="bd-none">No seat matches “{query}”.</p>}
      </div>
     </>:<>
-     <p className="bd-kicker">Lead a party to government</p>
+     <p className="bd-kicker">Lead a Party to Government</p>
      <NationMap national pick={()=>{}}/>
      <div className="bd-list">{(['ALP','COA'] as Party[]).map(id=><button key={id} className="bd-ticket ready" data-party={id} aria-selected={party===id} onClick={()=>{setParty(id);if(innerWidth<=980)go(1)}}>
       <img src={imageOf(roles[id].name)} alt=""/><span><b>{roles[id].name}</b><small>{id==='ALP'?'Labor':'Coalition'} · {tally[id]??0} seats now</small></span>
@@ -363,9 +427,9 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
     </>}
    </section>
 
-   <section className="bd-table" style={{'--i':1} as CSSProperties} aria-label="Your cards">
+   <section className="bd-table" style={{'--i':1} as CSSProperties} aria-label="Your Cards">
     <div className="bd-head">
-     <p className="bd-eyebrow">{mode==='national'?'Your campaign':ready?'Your ticket':'Coming later'}</p>
+     <p className="bd-eyebrow">{mode==='national'?'Your Campaign':ready?'Your Ticket':'Coming Later'}</p>
      <h1 key={title}>{title}</h1>
      <p className="bd-sub">{lead2}</p>
      <div className="bd-chips">{chips.map(c=><span key={c.key} className={'bd-chip'+(c.tone?' '+c.tone:'')}>{c.pre}{c.n!==undefined&&<i>{c.n}</i>}{c.post}</span>)}</div>
@@ -375,26 +439,26 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
      ready&&cand&&nominee?<>
       <div key={'c'+seat+nominee} className={cardClass('c1')} style={{'--nl':Math.max(10,cand.name.length)} as CSSProperties} onClick={()=>touch('c1')}><Portrait person={served(cand,candService)} service={cand.grade==='V'?undefined:candService} candidate={nominee} badge="Candidate" caption={seat} traits={localTraits[nominee]} label="" choose={()=>{}}
        art={<Cork name={cand.name} seat={seat} party={cand.grade==='V'?cand.party:'ALP'} photo={'../'+pickerArt(cand).src} fallback={cand.art}/>}/></div>
-      <div key={'l'+leader} className={cardClass('c2')} style={{'--nl':Math.max(10,lead.name.length)} as CSSProperties} onClick={()=>touch('c2')}><Portrait person={served(lead,leaderService[leader])} service={lead.grade==='V'?undefined:leaderService[leader]} party={leader} badge="Party leader" caption="Party-wide" traits={[lead.strength,effects[leader][0],lead.liability,effects[leader][1]]} label="" choose={()=>{}}/></div>
+      <div key={'l'+leader} className={cardClass('c2')} style={{'--nl':Math.max(10,lead.name.length)} as CSSProperties} onClick={()=>touch('c2')}><Portrait person={served(lead,leaderService[leader])} service={lead.grade==='V'?undefined:leaderService[leader]} party={leader} badge="Party Leader" caption="Party-Wide" traits={[lead.strength,effects[leader][0],lead.liability,effects[leader][1]]} label="" choose={()=>{}}/></div>
       <div className="bd-tags" aria-hidden="true"><span>Candidate</span><span>Leader</span></div>
-     </>:<div key={'m'+seat} className="bd-card c1 solo soon"><Portrait person={served(memberCard,memberService[seat])} service={memberService[seat]} code={row.party} team={partyName[row.party]} badge="Sitting member" caption={seat} art={<Cork name={row.member} seat={seat} party={row.party} photo={imageOf(row.member)} fallback={memberCard.art}/>} traits={['Campaign Style','Arrives with this seat’s data.','Coming Soon',seat+' needs its map, places and areas first.']} label="" choose={()=>{}}/>
+     </>:<div key={'m'+seat} className="bd-card c1 solo soon"><Portrait person={served(memberCard,memberService[seat])} service={memberService[seat]} code={row.party} team={partyName[row.party]} badge="Sitting Member" caption={seat} art={<Cork name={row.member} seat={seat} party={row.party} photo={imageOf(row.member)} fallback={memberCard.art}/>} traits={['Campaign Style','Arrives with this seat’s data.','Coming Soon',seat+' needs its map, places and areas first.']} label="" choose={()=>{}}/>
       <span className="bd-ribbon">Coming in a later wave</span></div>}
     </div>
     {mode==='local'&&ready&&<div className="bd-pickers">
      {members.length>1&&<Picker label="Candidate" value={nominee} pick={id=>setNominee(id as Nominee)} items={members.map(id=>({id,name:nominees[id].name,art:pickerArt(nominees[id]),open:true}))}/>}
-     <Picker label="Party leader" value={leader} pick={id=>setLeader(id as Leader)} attr="data-leader"
+     <Picker label="Party Leader" value={leader} pick={id=>setLeader(id as Leader)} attr="data-leader"
       items={sameParty.filter(id=>leaders[id].grade!=='V'||options.includes(id)).map(id=>({id,name:leaders[id].name,art:pickerArt(leaders[id]),open:options.includes(id),vault:leaders[id].grade==='V'}))}/>
     </div>}
     {mode==='local'&&!ready&&(row.party==='ALP'||coalitionCodes.has(row.party))&&<button className="bd-alt" onClick={()=>{setParty(row.party==='ALP'?'ALP':'COA');setMode('national')}}>Lead {row.party==='ALP'?'Labor':'the Coalition'} nationally instead →</button>}
    </section>
 
-   <aside className="bd-race" style={{'--i':2} as CSSProperties} aria-label="The race">
+   <aside className="bd-race" style={{'--i':2} as CSSProperties} aria-label="The Race">
     <span className="bd-clip" aria-hidden="true"/>
     {mode==='national'?<>
      <p className="bd-kicker">Australia · 2028 forecast</p><h2>The House</h2>
      <div className="bd-big"><b><Count value={tally[party]??0} digits={0}/></b><span>{party==='ALP'?'Labor':'Coalition'} seats now<br/><em>{(tally[party]??0)>=76?'Majority in reach':'Need 76 to govern'}</em></span></div>
-     <div className="bd-house" aria-label="Seats now">{(['ALP','COA'] as const).map(id=><i key={id} className={'p-'+(id==='ALP'?'ALP':'LNP')} style={{'--w':((tally[id]??0)/150*100)+'%'} as CSSProperties}><span>{tally[id]??0}</span></i>)}<i className="p-IND" style={{'--w':((150-(tally.ALP??0)-(tally.COA??0))/150*100)+'%'} as CSSProperties}/><b className="mid"/></div>
-     <div className="bd-facts"><div><small>You are</small><b>{nat.office}</b></div><div><small>Rival</small><b>{roles[party==='ALP'?'COA':'ALP'].name.split(' ').at(-1)}</b></div><div className="wide"><small>Strength</small><b>{nat.strength}</b></div><div className="wide"><small>Watch out for</small><b>{nat.liability}</b></div></div>
+     <div className="bd-house" aria-label="Seats Now">{(['ALP','COA'] as const).map(id=><i key={id} className={'p-'+(id==='ALP'?'ALP':'LNP')} style={{'--w':((tally[id]??0)/150*100)+'%'} as CSSProperties}><span>{tally[id]??0}</span></i>)}<i className="p-IND" style={{'--w':((150-(tally.ALP??0)-(tally.COA??0))/150*100)+'%'} as CSSProperties}/><b className="mid"/></div>
+     <div className="bd-facts"><div><small>You Are</small><b>{nat.office}</b></div><div><small>Rival</small><b>{roles[party==='ALP'?'COA':'ALP'].name.split(' ').at(-1)}</b></div><div className="wide"><small>Strength</small><b>{nat.strength}</b></div><div className="wide"><small>Watch Out For</small><b>{nat.liability}</b></div></div>
     </>:<>
      <p className="bd-kicker bd-seatLine"><b>{row.state}</b><span>{partyName[row.party]} seat</span><strong>2028 forecast</strong></p>
      <h2 className="bd-seatTitle">{seat}</h2>
@@ -414,8 +478,9 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
       </span>
      </p>
     </>}
-    <p className="bd-label">Starting conditions</p>
-    <div className="bd-seg" role="radiogroup" aria-label="Starting conditions">{(Object.keys(scenarios) as Scenario[]).map(k=><button key={k} role="radio" aria-checked={scenario===k} onClick={()=>setScenario(k)}>{scenarios[k].title}</button>)}</div>
+    <p className="bd-label">Starting Conditions</p>
+    <div className="bd-seg" role="radiogroup" aria-label="Starting Conditions">{betaScenarios.map(k=><button key={k} role="radio" aria-checked={scenario===k} onClick={()=>setScenario(k)}>{scenarios[k].title}</button>)}</div>
+    <Mood scenario={scenario} tally={forecast.tally} total={forecast.rows.length}/>
     <button className="bd-start" disabled={!canStart} onClick={start}>{saveLabel}<span aria-hidden="true">→</span></button>
    </aside>
   </div>

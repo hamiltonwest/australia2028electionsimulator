@@ -21,13 +21,13 @@ export type VerdictTier='gold'|'green'|'lightgreen'|'neutral'|'orange'|'red'|'da
 export type Verdict={tier:VerdictTier,label:string,rank:number}
 
 export const VERDICTS:readonly Verdict[]=[
- {tier:'gold',label:'Exceptional breakthrough',rank:3},
- {tier:'green',label:'Successful campaign stop',rank:2},
- {tier:'lightgreen',label:'Modest gains',rank:1},
- {tier:'neutral',label:'Uneventful appearance',rank:0},
- {tier:'orange',label:'Campaign setback',rank:-1},
- {tier:'red',label:'Major embarrassment',rank:-2},
- {tier:'darkred',label:'Campaign disaster',rank:-3}
+ {tier:'gold',label:'Exceptional Breakthrough',rank:3},
+ {tier:'green',label:'Successful Campaign Stop',rank:2},
+ {tier:'lightgreen',label:'Modest Gains',rank:1},
+ {tier:'neutral',label:'Uneventful Appearance',rank:0},
+ {tier:'orange',label:'Campaign Setback',rank:-1},
+ {tier:'red',label:'Major Embarrassment',rank:-2},
+ {tier:'darkred',label:'Campaign Disaster',rank:-3}
 ]
 
 export function netReach(entry:TurnResult):number{
@@ -71,12 +71,12 @@ export type BreakdownLine={
  mark:'★'|'✕'|'•'
  label:string
  value:string
- art?:{src:string,pos?:string,role:'Candidate'|'Party leader',name:string,grade:string}
+ art?:{src:string,pos?:string,role:'Candidate'|'Party Leader',name:string,grade:string}
 }
 
 export type AbilityShowcase={
  key:'candidate'|'leader'
- role:'Candidate'|'Party leader'
+ role:'Candidate'|'Party Leader'
  name:string
  party:string
  grade:string
@@ -125,7 +125,7 @@ export function abilityShowcases(entry:TurnResult,nominee?:Nominee,leader?:Leade
   ].filter(Boolean).join(' · ')
   cards.push({
    key:'leader',
-   role:'Party leader',
+   role:'Party Leader',
    name:person.name,
    party:person.party,
    grade:person.grade,
@@ -191,7 +191,7 @@ export function dispatchLines(entry:TurnResult,nominee?:Nominee,leader?:Leader):
    mark:positive?'★':'✕',
    label:`Leader · ${person.name} (${traitName})`,
    value:parts,
-   art:{src:person.art.src,pos:person.art.pos,role:'Party leader',name:person.name,grade:person.grade}
+   art:{src:person.art.src,pos:person.art.pos,role:'Party Leader',name:person.name,grade:person.grade}
   })
  }
  if(a.odds<100){

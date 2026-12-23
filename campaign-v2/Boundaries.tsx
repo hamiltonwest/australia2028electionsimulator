@@ -39,7 +39,7 @@ export function ExploreSeat({seat}:{seat:string}){
     <path d="M2 6l8-3 8 3 8-3v19l-8 3-8-3-8 3zM10 3v19m8-16v19"/>
     <path strokeDasharray="2 2" d="M5 18q4-12 10-5t8-4"/>
    </svg>
-   Suburbs &amp; postcodes
+   Suburbs &amp; Postcodes
    <svg className="mapArrow" aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <path d="M7 17 17 7M7 7h10v10"/>
    </svg>
@@ -93,7 +93,7 @@ function Explorer({seat,close}:{seat:string,close:()=>void}){
    <button aria-pressed={layer==='SAL'} onClick={()=>setLayer('SAL')}>Suburbs</button>
    <button aria-pressed={layer==='POA'} onClick={()=>setLayer('POA')}>Postcodes</button>
   </div>
-  <select value={selected} disabled={!entries.length} aria-label="Find boundary" onChange={e=>select(e.target.value)}>
+  <select value={selected} disabled={!entries.length} aria-label="Find Boundary" onChange={e=>select(e.target.value)}>
    <option value="">{failed?'Map unavailable':!entries.length?'Loading…':'All '+entries.length+(layer==='SAL'?' localities':' postal areas')}</option>
    {entries.map(e=><option key={e.code} value={e.code}>{e.name}</option>)}
   </select>

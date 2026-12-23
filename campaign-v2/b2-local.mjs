@@ -5,7 +5,9 @@ globalThis.location={search:'?effects=1'}
 const {openSync,writeSync,closeSync}=await import('node:fs')
 const {execFileSync}=await import('node:child_process')
 const {createRequire}=await import('node:module')
-const {house,scenarios}=await import('./house.ts')
+const {house,scenarios:every}=await import('./house.ts')
+// SCENARIOS=blues,recovers limits the run. The beta's three are the default.
+const scenarios=Object.fromEntries((process.env.SCENARIOS??'blues,recovers,rebirth').split(',').map(k=>[k,every[k]])),main=Object.keys(scenarios)[0]
 const {nationalTrail}=await import('./national.ts')
 const {begin,play,commit,assess,reply,planFlags}=await import('./cardRun.ts')
 const {combinations,holdBlock,isForum}=await import('./hand.ts')
@@ -112,7 +114,7 @@ for(const seat of seats)for(const policy of ['none','random','adaptive','spender
  for(let seed=0;seed<seeds;seed++){
   const none={shift:0,earned:0,spent:0,left:0,taken:{},standing:0,areas:0,low:0,backfires:0}
   const per=stakes?Object.fromEntries(Object.keys(scenarios).map(sc=>[sc,policy==='none'?none:campaign(seat,seed,policy,leanOf(seat,seed,sc))])):null
-  const r=per?per.tight:policy==='none'?none:campaign(seat,seed,policy)
+  const r=per?per[main]:policy==='none'?none:campaign(seat,seed,policy)
   row.n++;row.shift+=r.shift;row.low+=r.low;row.backfires+=r.backfires
   row.pp[0]+=r.earned;row.pp[1]+=r.spent;row.pp[2]+=r.left
   for(const [k,v] of Object.entries(r.taken))row.taken[k]=(row.taken[k]??0)+v

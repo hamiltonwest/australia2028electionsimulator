@@ -11,7 +11,7 @@ with sync_playwright() as w:
   p.on('pageerror',lambda e:errors.append(str(e)))
   p.add_init_script("""window.seen=[];new MutationObserver(list=>{for(const m of list)for(const n of m.addedNodes)if(n.classList?.contains('flight'))seen.push(n.children.length)}).observe(document,{childList:true,subtree:true})""")
   p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1')
-  p.evaluate("localStorage.setItem('beta_'+document.querySelector('meta[name=campaign-build]').content+'_campaign_national_1_ALP_tight',JSON.stringify({experiment:true,party:'ALP',scenario:'tight',seed:6,orders:[]}))")
+  p.evaluate("localStorage.setItem('beta_'+document.querySelector('meta[name=campaign-build]').content+'_campaign_national_1_ALP_blues',JSON.stringify({experiment:true,party:'ALP',scenario:'blues',seed:6,orders:[]}))")
   start_national(p)
   for turn in (1,2):
    p.locator('[data-card]').first.wait_for(state='attached')
