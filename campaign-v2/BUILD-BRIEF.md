@@ -8,7 +8,7 @@ The page where a campaign is set up: who you play, where, under which leader, wi
 
 The beta starts at `?effects=1`. Play opens setup at `?effects=1#play`. The Parliament emblem on desktop and menu button on mobile lead back to the title. The standard route still opens its explorer. Shop opens the same store or pending reveal used in setup. Binder opens the collection grid with access to balances and backups. Build with a newly revealed card opens the Cards step for review. Quit Game returns to the simulator without clearing saves.
 
-Use the shared electorate outlines, one gently moving background layer and original stepped lettering. Carry the campaign desk’s cream, gold and dark timber colours through to the raised buttons. Options saves the map toggle independently and shares the game's sound and animation preferences. Instant playback or reduced motion stops the panorama. Test via `python3 menu-browser.py 4917` and `python3 beta-browser.py 4917` from a repository-root server. Setup-specific fixtures use the direct link.
+Use the shared electorate outlines, one gently moving background layer and the setup screen’s gold Parliament emblem and Fraunces wordmark. Use Source Sans for controls, with smooth line icons and the same rounded gold and dark finishes as setup. Options saves the map toggle independently and shares the game's sound and animation preferences. Instant playback or reduced motion stops the panorama. Test via `python3 menu-browser.py 4917` and `python3 beta-browser.py 4917` from a repository-root server. Setup-specific fixtures use the direct link.
 
 ## 1. What exists today
 

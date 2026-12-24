@@ -49,51 +49,24 @@ const Panorama=memo(function Panorama(){
  </div>
 })
 
-// Original stepped lettering with a brass year and a deep printed edge.
-const letters:Record<string,string>={
- C:'M1 0H6V2H2V6H6V8H1V7H0V1H1Z',
- A:'M1 0H5V1H6V8H4V6H2V8H0V1H1ZM2 2V4H4V2Z',
- M:'M0 0H2V1H3V2H4V1H5V0H7V8H5V4H4V5H3V4H2V8H0Z',
- P:'M0 0H5V1H6V5H5V6H2V8H0ZM2 2V4H4V2Z',
- I:'M0 0H4V2H3V6H4V8H0V6H1V2H0Z',
- G:'M1 0H6V2H2V6H4V5H3V3.5H6V8H1V7H0V1H1Z',
- N:'M0 0H2V1H3V2.5H4V4H5V0H7V8H5V7H4V5.5H3V4H2V8H0Z',
- '’':'M0 0H2V2H1.4V3H0V2H.5V1.6H0Z',
- '2':'M0 0H5V1H6V4H5V5H2V6H6V8H0V4H1V3H4V2H0Z',
- '8':'M1 0H5V1H6V3.5H5V4.5H6V7H5V8H1V7H0V4.5H1V3.5H0V1H1ZM2 1.7V3.2H4V1.7ZM2 4.8V6.3H4V4.8Z'
-}
 function Wordmark(){
  return <div className="mmBrand">
-  <div className="mmCrest"><i/>✦<Emblem/>✦<i/></div>
-  <h1 aria-label="Campaign ’28">
-   <svg aria-hidden="true" viewBox="-1 -1 71 11.5">
-    <defs>{['ivory','brass'].map((id,i)=><linearGradient key={id} id={id} x2="0" y2="1">
-     <stop stopColor={i?'#ffefa5':'#fffef1'}/><stop offset=".54" stopColor={i?'#ffce54':'#fff1cb'}/>
-     <stop offset=".55" stopColor={i?'#edb336':'#ead5a7'}/><stop offset="1" stopColor={i?'#ffda72':'#fff3d2'}/>
-    </linearGradient>)}</defs>
-    {Array.from('CAMPAIGN’28',(letter,i)=><g key={i} transform={'translate('+[0,6.6,13.2,20.8,27.4,34,38.6,45.2,54.1,56.8,63.4][i]+' 0)'} fillRule="evenodd">
-     <path d={letters[letter]} stroke="#180f07" strokeWidth="1" transform="translate(0 1.15)"/>
-     <path d={letters[letter]} stroke="#180f07" strokeWidth="1" transform="translate(0 .45)"/>
-     <path d={letters[letter]} fill={i<8?'#927046':'#a46012'} transform="translate(0 1)"/>
-     <path d={letters[letter]} fill={'url(#'+(i<8?'ivory':'brass')+')'} stroke="#251808" strokeWidth=".2"/>
-    </g>)}
-   </svg>
-  </h1>
+  <div className="mmCrest" aria-hidden="true"><i/><Emblem/><i/></div>
+  <h1>Campaign ’28</h1>
   <div className="mmSub">Australian Federal Election</div>
-  <div className="mmSplash">Every vote counts!</div>
  </div>
 }
 
 const icons={
- Play:'M5 2H8V4H11V6H14V8H17V12H14V14H11V16H8V18H5Z',
- Shop:'M3 2H17V4H18V7H19V10H16V9H14V10H11V9H9V10H6V9H4V10H1V7H2V4H3ZM3 11H5V16H9V12H13V16H15V11H17V18H3Z',
- Binder:'M4 2H17V18H4V16H2V14H4V11H2V9H4V6H2V4H4ZM7 4V16H8V4ZM10 5V8H15V5Z',
- Options:'M8 1H12V4H14V3H16V5H18V7H16V8H19V12H16V14H18V16H16V18H14V16H12V19H8V16H6V18H4V16H2V14H4V12H1V8H4V6H2V4H4V2H6V4H8ZM8 7V8H7V12H8V13H12V12H13V8H12V7Z',
- 'Quit Game':'M2 2H11V5H5V15H11V18H2ZM12 5H14V7H16V9H18V11H16V13H14V15H12V12H7V8H12Z'
+ Play:<path fill="currentColor" strokeWidth="1" d="M6 4.9a1.5 1.5 0 0 1 2.27-1.28l12 7.1a1.5 1.5 0 0 1 0 2.56l-12 7.1A1.5 1.5 0 0 1 6 19.1Z"/>,
+ Shop:<path d="M3 10v10a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V10M2 8l2.3-5h15.4L22 8v.5a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0ZM7 8.5 8 3m4 5.5V3m5 5.5L16 3M9 21v-6h6v6"/>,
+ Binder:<><rect x="5" y="2.5" width="15" height="19" rx="2.5"/><path d="M2.5 7H7m-4.5 5H7m-4.5 5H7m3-14v18M13 7h4"/></>,
+ Options:<><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></>,
+ 'Quit Game':<path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5m-1-9h12m-5-5 5 5-5 5"/>
 }
 function Key({label,action}:{label:keyof typeof icons,action:()=>void}){
  return <button className="mmKey" onClick={action}>
-  <svg viewBox="0 0 20 20" aria-hidden="true"><path fillRule="evenodd" d={icons[label]}/></svg>{label}
+  <svg viewBox="0 0 24 24" aria-hidden="true">{icons[label]}</svg>{label}
  </button>
 }
 
@@ -123,7 +96,7 @@ export function MainMenu({play}:{play:(ticket?:Ticket)=>void}){
     </div>
    </nav>
   </div>
-  <div className="mmFoot"><span>Campaign ’28 · Beta</span><span>Australia 2028 Election Simulator</span></div>
+  <div className="mmFoot"><span>Campaign ’28 · Beta</span><span className="mmMotto">Every vote counts!</span><span>Australia 2028 Election Simulator</span></div>
   <dialog className="mmOptions" ref={options} aria-labelledby="mmHeading">
    <h2 id="mmHeading">Options</h2>
    <label>Animation Speed<select disabled={reduced} value={speed} onChange={e=>{

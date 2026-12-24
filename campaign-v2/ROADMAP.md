@@ -6,7 +6,7 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 **In the beta now**
 
-- **Main menu** opens the beta with Play, Shop, Binder, Options and Quit Game. Use [direct setup](https://electionsimulator2028.au/campaign-build/?effects=1#play) to skip it. The map respects reduced motion. [Menu brief](BUILD-BRIEF.md#main-menu).
+- **Main menu** opens the beta with Play, Shop, Binder, Options and Quit Game. Use [direct setup](https://electionsimulator2028.au/campaign-build/?effects=1#play) to skip it. The menu shares the setup screen’s typography and rounded controls. The map respects reduced motion. [Menu brief](BUILD-BRIEF.md#main-menu).
 
 - All 150 seats, each played for its sitting member's party, with its own map, areas, stops, par and how-to-vote card.
 - **H5 · National preference deals** give both leaders an editable party ticket on day 8. Preview House changes, then see the rival response on day 9. [Rules](PREFERENCES-BRIEF.md) and [first measurements](BALANCE-B2.md).

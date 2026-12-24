@@ -1081,4 +1081,4 @@ Start from newly rewarded campaigns. A card used twice on a single ticket earns 
 
 ### Main menu
 
-Use the [Campaign ’28 title screen](BUILD-BRIEF.md#main-menu) as the entry to the beta. The gently blurred map behind the controls uses real electorate shapes with an illustrative campaign trail. Keep Play, Shop and Binder full width in that order, followed by Options and Quit Game side by side. Respect reduced motion and keep every action accessible by touch and keyboard.
+Use the [Campaign ’28 title screen](BUILD-BRIEF.md#main-menu) as the entry to the beta. Match the Play screen’s serif title, Parliament emblem, line icons and rounded buttons. The gently blurred map behind the controls uses real electorate shapes with an illustrative campaign trail. Keep Play, Shop and Binder full width in that order, followed by Options and Quit Game side by side. Respect reduced motion and keep every action accessible by touch and keyboard.
