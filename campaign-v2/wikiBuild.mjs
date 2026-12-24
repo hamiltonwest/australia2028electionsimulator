@@ -52,6 +52,7 @@ export function wikiSource(){
   between(app,"{const st=document.createElement('style');st.id='wpib-css'",'// "Download infobox"'),
   adapt(between(app,"document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ibdl]')",'// infobox portraits:'),'wrap.appendChild(clone);',"wrap.append('Simulated history',clone);"),
   read('./wikiStory.js').replaceAll('export function ','function '),
+  read('./wikiLayout.js'),
   read('./wikiBridge.js')
  ].join('\n')
 }

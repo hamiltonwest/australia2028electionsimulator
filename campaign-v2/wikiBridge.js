@@ -116,35 +116,12 @@ window.readElection=(election,version)=>{
  }
  if(pending){
   document.querySelector('.wpmr p').textContent='Pending'
-  document.querySelector('#ministers + small + p').hidden=true
+  document.querySelector('#reader>p').hidden=true
  }
  document.querySelector('.pollink')?.closest('tr')?.remove()
  const previous=prevTcp({n:election.result.local.name})?.map(({ab,pct})=>({code:TCP_COA.includes(ab)?'COA':ab==='GVIC'?'GRN':ab,pct}))
  const paragraphs=report(election,{plan,replaced:originalLeader!==info.name?originalLeader:null,counts:R.likeCount,last:DATA.last,previous,tpp25:TPP25,labor:S.ldr.Labor,coalition:S.ldr.Coalition,pm:pending?'':info.name})
- const story=document.getElementById('story')
- paragraphs.forEach((text,i)=>{
-  if(i===3||i===paragraphs.length-3){
-   const title=document.createElement('h2')
-   const notable=i===paragraphs.length-3
-   title.id=notable?'notable':'formation';title.textContent=notable?'Notable results':'Formation of government';story.append(title)
-  }
-  const p=document.createElement('p')
-  if(i===0){
-   const name=document.createElement('b')
-   name.textContent='2028 Australian federal election'
-   p.append('The ',name,text.slice(4+name.textContent.length))
-  }else p.textContent=text
-  story.append(p)
- })
- new ResizeObserver(([entry])=>{
-  story.style.setProperty('--story-height',Math.ceil(entry.contentRect.height)+'px')
- }).observe(story)
- document.querySelectorAll('[data-jump]').forEach(link=>link.onclick=()=>{
-  const target=document.getElementById(link.dataset.jump)
-  // A sticky section's visual position may be far below its natural
-  // position when jumping back from the list.
-  if(story.contains(target))document.querySelector('.electionColumns').scrollIntoView()
-  target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView()
- })
+ renderElectionText(election,paragraphs,info)
  futureArticle(info,history,pending)
+ setupContents()
 }

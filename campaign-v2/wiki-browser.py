@@ -32,6 +32,13 @@ with sync_playwright() as playwright:
     assert tabs.nth(1).is_disabled()
     page.locator('.nSkipBtn').first.click()
     frame = article()
+    assert frame.locator('#story h2').all_text_contents()[:3] == ['Background', 'Electoral system', 'Results']
+    assert frame.locator('#results + h3').inner_text() == 'House of Representatives'
+    assert frame.locator('#story > .resultsTable tbody').evaluate(
+        'body => Array.from(body.rows).slice(0,-1).reduce((sum,row)=>sum+Number(row.cells[2].textContent),0)') == 150
+    frame.locator('.contentsMenu summary').first.click()
+    frame.locator('.contentsMenu [data-jump="senate"]').first.click()
+    assert frame.locator('#senate').evaluate('el=>document.activeElement===el')
     box = frame.locator('.qf table.wpib').inner_text()
     assert '29 April 2028' in box
     page.locator('.wikiExpand').click()
@@ -60,6 +67,15 @@ with sync_playwright() as playwright:
     for width in (390, 320):
         page.set_viewport_size({'width':width, 'height':820})
         page.wait_for_timeout(350)
+        frame.locator('#results button').click()
+        assert frame.locator('#house').is_hidden()
+        frame.locator('.contentsMenu summary').first.click()
+        frame.locator('.contentsMenu [data-jump="house"]').first.click()
+        assert frame.locator('#house').is_visible()
+        if frame.locator('.seatChanges summary').count():
+            frame.locator('.seatChanges summary').click()
+        assert frame.locator('.resultsTable').evaluate_all(
+            'tables=>tables.every(t=>t.scrollWidth<=t.clientWidth+1)')
         assert frame.locator('html').evaluate('el => el.scrollWidth <= innerWidth')
     assert not errors, errors
     print('Passed election reader', 'pending' if pending else 'with timeline')

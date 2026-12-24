@@ -38,7 +38,7 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 ## Wikipedia delivery plan
 
-**First release · local beta.** [Design brief §2H](DESIGN-BRIEF.md#2h-wikipedia-on-election-night) defines the page, data and acceptance checks. WIKI-1–4 are the first release. WIKI-5–6 are follow-ups and do not delay M5.
+**First release · local beta.** [Design brief §2H](DESIGN-BRIEF.md#2h-wikipedia-on-election-night) defines the page, data and acceptance checks. The reader now follows the 2025 article hierarchy with navigable headings, phone section toggles, a House table and division changes since 2025. WIKI-5–6 are follow-ups and do not delay M5.
 Run `python3 wiki-browser.py` from `campaign-v2` with the repository root served on port 4917. It uses Dev Skip to check the lock, full count, reload, phone widths and, when government is settled, both downloads and timeline restoration.
 
 | Stage | Deliverable | Regression checks |
@@ -47,7 +47,7 @@ Run `python3 wiki-browser.py` from `campaign-v2` with the repository root served
 | WIKI-2 · Election record and infobox | Capture the completed 150-seat result and government formation. Feed the sandbox election infobox its campaign inputs. | Match sandbox output 1:1 at equal widths. Reconcile votes, leaders, seats, date and confidence agreements. Test independent support, a tied House and a defeated leader. |
 | WIKI-3 · Election article | Write the opening paragraphs from the result, with notable contests, the player’s electorate and relevant campaign events. | Check majority, hung, upset and split local/national outcomes against the same record. |
 | WIKI-4 · Prime ministers | Start a new full-width article below the first. Reuse the sandbox list, controls and ten-year generator 1:1. | Reopening preserves the timeline. A deliberate reroll changes only the future. Verify the original can be restored. |
-| WIKI-5 · Later | Expand background, debates, state results, seats changing hands, electorate infobox and aftermath. | Include only developments backed by recorded data. |
+| WIKI-5 · Later | Expand campaign coverage, debates, state results, electorate infobox and aftermath. | Include only developments backed by recorded data. |
 | WIKI-6 · Later | Archive completed campaigns, export the article and support comparisons. | Preserve the original election and mark shared histories as simulated. |
 
 ## Progress notes, by feature

@@ -712,6 +712,8 @@ Election night should be the moment players play towards. In beta local campaign
 **Implementation notes**
 
 - `WikiStage.tsx` keeps the map mounted. `WikiReader.tsx` loads an isolated document on demand. `wikiBuild.mjs` extracts the sandbox infobox, its styles, PNG export and the PM list from source at build time. Review the extraction boundaries and rebuild after changing the sandbox. No second House simulation runs.
+- `wikiLayout.js` follows the [2025 Australian federal election](https://en.wikipedia.org/wiki/2025_Australian_federal_election) article hierarchy. A linked lead precedes Background, Electoral system and Results. House of Representatives, Seats changing hands and Senate sit under Results. Minority outcomes add Aftermath and Formation of government. The contents menu links to both articles and opens collapsed phone sections.
+- The House table compares the final campaign count with 2025. The division table compares the winning groups in the sandbox's `TCP25` counts with the current campaign. It groups Coalition partners and independents, so it does not measure individual MP turnover. External links explain real terms and historical results. The 2028 figures and subsequent timeline are simulated.
 - `wikiBridge.js` joins divisions by name and uses the completed campaign's weighted primaries and TPP. The Senate count, registration and turnout are sandbox estimates. The interim government model in `wikiStory.js` is confined to the local election reader. It leaves the national game's objectives and the sandbox unchanged.
 - A build-scoped record stores the turnout estimate, generator inputs, random salt and selected variation. Variation zero reproduces the original. The beta uses a separate PM record book. A new beta build resets campaigns as usual. Completed saves replay the same polling, preference and voter group inputs as the active desk.
 - The first article includes local first preferences, the preference agreement, final pair, comparable swing and best booth where available. The campaign supplies the player's name and parties for opponents. The broadcast map stays on the first page. The sandbox-only polls shortcut and by-election cards are omitted. Full article export, additional local details and archives remain later work.
@@ -732,14 +734,14 @@ In `Night.tsx`, keep `NightMap` and its electorate/Nation controls on the defaul
 ├──────────────────────────────────────────────────────────────┤                     │
 │ 2028 Australian federal election                            │ Electorate result   │
 │ ──────────────────────────────────────────────────────────── │ Campaign rating     │
-│ Article    Results    Prime ministers              Contents │ Margin goal         │
+│ Article    Prime ministers                      Read  Tools │ Margin goal         │
 │ From Wikipedia, the free encyclopedia                       │ Achievements        │
 │                                                             │                     │
 │ Opening, election date and outcome   ┌─────────────────────┐ │ House of Reps       │
-│ Government and opposition           │ Sandbox election    │ │ First preferences   │
-│ Vote, swing and crossbench          │ infobox, unchanged  │ │ Full count          │
-│ Significant contests                │                     │ │                     │
-│ Player’s electorate and aftermath   └─────────────────────┘ │ New Campaign        │
+│ Background and electoral system     │ Sandbox election    │ │ First preferences   │
+│ Results and House table             │ infobox, unchanged  │ │ Full count          │
+│ Seats changing hands and Senate     │                     │ │                     │
+│ Aftermath and government formation  └─────────────────────┘ │ New Campaign        │
 │                                                             │ Replay Seed         │
 │ List of prime ministers of Australia                        │                     │
 │ ──────────────────────────────────────────────────────────── │                     │
@@ -789,7 +791,7 @@ Persist the original generated future, article version, selected variation and g
 
 - Test 76 seats, a landslide, opposition victory, hung and minority outcomes, opposite local and national outcomes, leader defeat, alternative leaders, a minor-party breakthrough and winning seats while losing TPP. Compare the map, article, infobox and PM list against one final record.
 - Check 320, 390 and 1440 px, keyboard, reduced motion, Skip, reload, repeat visits, expand, reroll, restore and downloads. Verify sandbox parity and unchanged standard play.
-- **WIKI-5** expands background, debates, state tables, changed seats, the sandbox seat infobox and aftermath as evidence becomes available. **WIKI-6** adds archives, full article export and campaign comparisons. Later ideas include linked biographies and a playable negotiation phase.
+- **WIKI-5** expands campaign coverage, debates, state tables, the sandbox seat infobox and aftermath as evidence becomes available. **WIKI-6** adds archives, full article export and campaign comparisons. Later ideas include linked biographies and a playable negotiation phase.
 
 ## 2F. The campaign screen | Full map, hand and news
 
