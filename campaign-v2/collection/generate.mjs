@@ -31,5 +31,5 @@ const candidates=Object.entries(homes).sort(([a],[b])=>a.localeCompare(b,'en-AU'
   number:pool+'–'+pad(counts[pool]),name:n.name,party:partyOf(seat),grade:tierOf(memberService[seat][1]),
   art:n.art,traits:localTraits[id],ticket:[],adapted:true}
 })
-export const manifest={starters,honours,cards:[...originals,...candidates]}
+export const manifest={starters,honours,answers:legacy.LO.map(o=>o.lo),cards:[...originals,...candidates]}
 if(process.argv[1]===new URL(import.meta.url).pathname)writeFileSync(new URL('catalogue.json',import.meta.url),JSON.stringify(manifest,null,1)+'\n')

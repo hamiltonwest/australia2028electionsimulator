@@ -15,7 +15,7 @@
 .mmKeys{display:grid;gap:clamp(10px,1.6dvh,17px);width:min(88vw,54dvh,510px);min-width:min(320px,90vw)}
 .mmKeys .mmKey{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:clamp(53px,7.5dvh,74px);border-radius:14px;border:1px solid #9d8051;color:var(--stock);background:linear-gradient(#342b20,#241e16);box-shadow:inset 0 1px #ffffff15,0 5px 14px -4px #100c08a6;font:750 clamp(21px,2.8dvh,28px)/1 var(--text);padding:0}
 .mmKey svg{position:absolute;left:6%;width:1.05em;fill:none;color:var(--gold);stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.mmKeys>.mmKey:first-child,.mmOptions button:last-child{background:linear-gradient(#ffe7a6,var(--gold) 55%,#e7bf69);box-shadow:inset 0 1px #fff3cb,0 8px 20px -8px #39280c;border-color:#ebca79;color:var(--ink);font-weight:800}
+.mmKeys>.mmKey:first-child,.mmOptions>button:last-child{background:linear-gradient(#ffe7a6,var(--gold) 55%,#e7bf69);box-shadow:inset 0 1px #fff3cb,0 8px 20px -8px #39280c;border-color:#ebca79;color:var(--ink);font-weight:800}
 .mmKeys>.mmKey:first-child svg{color:inherit}
 .mmPair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:clamp(6px,1.3dvh,18px)}
 .mmPair .mmKey{font-size:clamp(17px,2.25dvh,22px);height:clamp(48px,6.7dvh,62px);padding-left:1em}
@@ -27,7 +27,7 @@
 .mmOptions::backdrop{background:#0c0806ab}
 .mmOptions h2{text-align:center;color:var(--gold);font-size:28px;margin-bottom:20px}
 .mmOptions button,.mmOptions label{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;margin-top:9px;background:#372c21;color:inherit;border:1px solid #846e4c;padding:6px 12px;border-radius:10px;font:700 17px/1.1 var(--text)}
-.mmOptions button:last-child{justify-content:center;margin-top:20px}
+.mmOptions>button:last-child{justify-content:center;margin-top:20px}
 .mmOptions select{width:auto;max-width:48%;margin:0;padding:7px 3px;color:#2f2215;background:var(--stock)}
 .mmOptions span{color:var(--gold)}
 .mmOptions p{margin-top:12px}

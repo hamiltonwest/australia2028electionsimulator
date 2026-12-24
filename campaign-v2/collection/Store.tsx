@@ -19,7 +19,7 @@ export function Store({album,dialog,open,face}:Props){
  const {key,editions,missing,playable,archival}=current
  const ordered=[...playable,...missing.filter(c=>!playable.includes(c)),...editions.filter(c=>album.owned.has(c.id))]
  const vault=kind==='vault',complete=!missing.length,cost=costs[kind]
- const gates=vault?vaultStatus(album.owned):undefined
+ const gates=vault?vaultStatus(album.owned,album.allSeries):undefined
  const locked=gates&&!gates[key].unlocked
  const required=gates?.[key].gate?.filter(k=>!gates[k].done).map(k=>titles[k]).join(', ')
  const price=vault?cost.toLocaleString('en-AU')+' Dust':cost+' token'+(cost===1?'':'s')

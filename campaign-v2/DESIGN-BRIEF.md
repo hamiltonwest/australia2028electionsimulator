@@ -1082,3 +1082,9 @@ Start from newly rewarded campaigns. A card used twice on a single ticket earns 
 ### Main menu
 
 Use the [Campaign ’28 title screen](BUILD-BRIEF.md#main-menu) as the entry to the beta. Match the Play screen’s serif title, Parliament emblem, line icons and rounded buttons. The gently blurred map behind the controls uses real electorate shapes with an illustrative campaign trail. Keep Play, Shop and Binder full width in that order, followed by Options and Quit Game side by side. Respect reduced motion and keep every action accessible by touch and keyboard.
+
+### Profile transfer and setup portraits
+
+Keep [Save / Load Profile](BUILD-BRIEF.md#profile-controls) in Options. Show the current collection count, Pack Tokens and Dust above the controls. Allow .txt files and pasted Classic codes. Preserve favourites, mastery, unfinished reveals and rewards on beta transfers. Merge duplicate records once and retain the better daily scores. Keep cheats behind the Saved checkmark and require confirmation for ResetProfile.
+
+Use monochrome portraits in setup for unlocked candidates and leaders too. Dim locked entries and retain explicit Ready and Locked labels. Keep party colours and full trading card artwork intact.

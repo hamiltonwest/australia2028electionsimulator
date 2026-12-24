@@ -1,3 +1,4 @@
+import {ProfilePanel} from './collection/ProfilePanel'
 import {memo,useEffect,useRef,useState} from 'react'
 import {loadShapes,useAlbum,albumArt} from './Build'
 import {Emblem} from './Emblem'
@@ -109,6 +110,7 @@ export function MainMenu({play}:{play:(ticket?:Ticket)=>void}){
     pan(!motion);try{localStorage.setItem(mapKey,motion?'off':'on')}catch{}
    }}>Moving Map <span>{motion&&speed!=='Instant'?'On':'Off'}</span></button>
    <button aria-pressed={sound} onClick={()=>{audio(!sound);saveSoundPref(!sound)}}>Sound Effects <span>{sound?'On':'Off'}</span></button>
+   <ProfilePanel album={album} refresh={update}/>
    {reduced&&<p>Reduced motion is enabled on this device.</p>}
    <button onClick={()=>options.current?.close()}>Done</button>
   </dialog>

@@ -9,10 +9,14 @@ import {progressKey} from '../progress.ts'
 type Records=Record<string,unknown>
 export type PackKind='candidate'|'leader'|'vault'
 export type Opening={kind:PackKind,key:string,serial:number,items:{id:string,dust:number}[],seal:number,total:number}
-type Wallet={betaMastery?:Careers,betaSerial?:number,betaCards?:string[],betaOpening?:Opening,owned:Records,dust:number,opened:number,bonusPacks:number,allPacks?:boolean,betaRewards?:Records,betaLegacy?:Records}
+export type Wallet={allSeries?:boolean,secrets?:Records,betaMastery?:Careers,betaSerial?:number,betaCards?:string[],betaOpening?:Opening,owned:Records,dust:number,opened:number,bonusPacks:number,allPacks?:boolean,betaRewards?:Records,betaLegacy?:Records}
 type VaultCard={id:string,craftOnly:true,party:string,sb:string}
 type VaultStatus={unlocked:boolean,gate?:string[],done:boolean,left:number}
 type Economy={
+ CHEAT_DUST_VAULT:number
+ CHEAT_MACHINE_DUST:number
+ CHEAT_PACK_TOKENS:number
+ mergeCardProfiles:(a:Wallet,b:Wallet)=>Wallet
  VAULT_PACK_COST:number
  vaultPackStatus:(state:{owned:Records},cards:VaultCard[])=>Record<string,VaultStatus>
  applyVaultPack:(state:Wallet,cards:VaultCard[],key:string,rnd:()=>number)=>{ok:true,state:Wallet,id:string}|{ok:false,reason:string}
@@ -21,24 +25,26 @@ type Economy={
  isDemUnlocked:(raw:unknown,ach:Records,history:Records[])=>boolean
  finishOf:(state:Wallet,id:string)=>string
 }
-const economy=(globalThis as unknown as {CAMPAIGN_ECON?:Economy}).CAMPAIGN_ECON??
+export const economy=(globalThis as unknown as {CAMPAIGN_ECON?:Economy}).CAMPAIGN_ECON??
  (window as unknown as {CAMPAIGN_ECON:Economy}).CAMPAIGN_ECON
 // Classic groups Coalition Legends using the Nationals subdivision.
 const legends:VaultCard[]=catalogue.filter(c=>c.kind==='vault').map(c=>({
  id:c.person,craftOnly:true,party:c.party,sb:c.pool==='NAT'?'Nationals':''
 }))
 const vaultOwned=(owned:Set<string>)=>Object.fromEntries(legends.filter(c=>owned.has('vault:'+c.id)).map(c=>[c.id,1]))
-export function vaultStatus(owned:Set<string>){
- return economy.vaultPackStatus({owned:vaultOwned(owned)},legends)
+export function vaultStatus(owned:Set<string>,allSeries=false){
+ const groups=economy.vaultPackStatus({owned:vaultOwned(owned)},legends)
+ if(allSeries)for(const g of Object.values(groups))g.unlocked=true
+ return groups
 }
 export const packsKey='campaign_v2_pack_editions_1'
 export const favouritesKey='campaign_v2_favourites_1'
-const keys={packs:packsKey,favourites:favouritesKey,cards:'es2028_campaign_cards_v1',honours:'es2028_campaign_achievements_v1',history:'es2028_campaign_hof_v1',career:progressKey}
+export const keys={packs:packsKey,favourites:favouritesKey,cards:'es2028_campaign_cards_v1',honours:'es2028_campaign_achievements_v1',history:'es2028_campaign_hof_v1',career:progressKey}
 type Source=keyof typeof keys
 const sources=Object.keys(keys) as Source[]
-type Data=Partial<Record<Source,unknown>>
+export type Data=Partial<Record<Source,unknown>>
 const object=(v:unknown):v is Records=>!!v&&typeof v==='object'&&!Array.isArray(v)
-function validate(data:Data){
+export function validate(data:Data){
  if(!object(data)||!Object.keys(data).every(k=>Object.hasOwn(keys,k)))throw Error('Unknown collection format.')
  for(const key of sources){
   const v=data[key]
@@ -65,7 +71,7 @@ function validate(data:Data){
  for(const key of ['betaSerial','opened','bonusPacks','dust'])
   if(cards?.[key]!==undefined&&(!Number.isSafeInteger(cards[key])||Number(cards[key])<0))throw Error('Invalid '+key+' balance.')
 }
-function read(store:Pick<Storage,'getItem'>){
+export function read(store:Pick<Storage,'getItem'>){
  const data:Data={}
  for(const key of sources){
   const raw=store.getItem(keys[key])
@@ -75,7 +81,7 @@ function read(store:Pick<Storage,'getItem'>){
  return data
 }
 // The permanent classic records stay authoritative. Never mint a second balance or write on load.
-function wallet(store:Pick<Storage,'getItem'>){
+export function wallet(store:Pick<Storage,'getItem'>){
  const data=read(store),history=(data.history??[]) as Records[],ach=(data.honours??{}) as Records
  const dem=economy.isDemUnlocked(data.cards,ach,history)
  const visible=honours.filter(h=>!h.secret||dem)
@@ -100,7 +106,7 @@ function album({state,data,tokens}:ReturnType<typeof wallet>){
   owned.add(c.id)
   finishes.set(c.id,economy.finishOf(state,person))
  }
- return {owned,finishes,mastery:state.betaMastery??{},tokens,dust:state.dust,opening:state.betaOpening,serial:state.betaSerial??0}
+ return {owned,finishes,allSeries:state.allSeries===true,mastery:state.betaMastery??{},tokens,dust:state.dust,opening:state.betaOpening,serial:state.betaSerial??0}
 }
 // Record the receipt and both currencies in one write. The same seed stays paid
 // across result views, build changes and retries with a different final score.
@@ -135,7 +141,10 @@ export function tear(store:Store,kind:PackKind,key:string,serial:number,random=M
  const {owned}=profile(store)
  if(kind==='vault'){
   if(costs.vault!==economy.VAULT_PACK_COST)throw Error('Vault price changed. Refresh the store.')
-  const result=economy.applyVaultPack({...state,owned:vaultOwned(owned)},legends,key,random)
+  // Classic waives prerequisites outside the supplied catalogue. PackAddict
+  // exposes the selected group alone without granting any prerequisite cards.
+  const eligible=state.allSeries===true?legends.filter(l=>classic.get(l.id)?.pool===key):legends
+  const result=economy.applyVaultPack({...state,owned:vaultOwned(owned)},eligible,key,random)
   if(!result.ok){
    if(result.reason==='insufficient')throw Error('Not enough Dust.')
    if(result.reason==='locked')throw Error('This Vault pack is locked.')

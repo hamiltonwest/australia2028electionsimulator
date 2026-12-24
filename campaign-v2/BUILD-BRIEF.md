@@ -10,6 +10,14 @@ The beta starts at `?effects=1`. Play opens setup at `?effects=1#play`. The Parl
 
 Use the shared electorate outlines, one gently moving background layer and the setup screen’s gold Parliament emblem and Fraunces wordmark. Use Source Sans for controls, with smooth line icons and the same rounded gold and dark finishes as setup. Options saves the map toggle independently and shares the game's sound and animation preferences. Instant playback or reduced motion stops the panorama. Test via `python3 menu-browser.py 4917` and `python3 beta-browser.py 4917` from a repository-root server. Setup-specific fixtures use the direct link.
 
+### Profile controls
+
+Open Options → Save / Load Profile on the beta main menu. Download a .txt file or copy the code. Load Profile accepts either Classic or beta codes and merges progress with this browser. For a complete beta transfer, use the beta on both devices. Classic reads its own fields. The Binder’s separate JSON restore still requires an empty profile. Active runs stay on the original device.
+
+Tap the gold Saved checkmark three times to reveal the five shortcuts, or type a code directly. Select Load Profile to apply it. PackRippers adds 250 Pack Tokens. DustVault adds 100,000 Dust. PackAddict opens all Vault groups at their usual prices. CheatMachine unlocks every edition, honours, achievements and Classic leader answers and adds 5,000 Dust. ResetProfile asks before clearing shared Classic and beta progress and saved campaigns. It preserves the Hall of Fame and daily scores.
+
+Run `node --experimental-strip-types --test transfer.test.mjs` for Classic compatibility and merge checks, then `python3 profile-browser.py 4917` for the menu, cheats, reset confirmation and file round trip.
+
 ## 1. What exists today
 
 | | Classic campaign (main site) | Beta (campaign-build) |
