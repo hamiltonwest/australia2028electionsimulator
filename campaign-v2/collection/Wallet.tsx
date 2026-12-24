@@ -1,9 +1,22 @@
 import {useRef,useState} from 'react'
 import {backup,restore,type Profile} from './profile'
-import {cards} from './catalogue'
+import {cards,type Edition} from './catalogue'
+import {Inspector,type Face} from './TradingCard'
+import {memberService} from '../service'
 import './wallet.css'
 
-export function Wallet({value}:{value:Profile|null}){
+function archiveFace(c:Edition,render:(c:Edition)=>React.ReactNode):Face{
+ const local=c.kind==='candidate'
+ return {id:c.id,person:{...c,number:+c.number||0,total:116},traits:c.traits,
+  badge:local?'Candidate':c.kind==='vault'?'Vault Legend':'Party Leader',
+  caption:c.seat??'Classic',code:local?c.party:c.pool==='ONP'?'ON':c.pool,
+  service:c.seat?memberService[c.seat]:undefined,art:local?render(c):undefined}
+}
+export function Wallet({value,render}:{value:Profile|null,render:(c:Edition)=>React.ReactNode}){
+ const [inspect,show]=useState<string>()
+ const [selection,select]=useState('')
+ const owned=cards.filter(c=>value?.owned.has(c.id))
+ const at=owned.findIndex(c=>c.id===inspect)
  const dialog=useRef<HTMLDialogElement>(null)
  const [message,report]=useState('')
  function download(){
@@ -38,6 +51,12 @@ export function Wallet({value}:{value:Profile|null}){
      const group=cards.filter(c=>c.kind===kind),n=group.filter(c=>value.owned.has(c.id)).length
      return <div className="albumRow" key={kind}><b>{['Candidates','Party Leaders','Vault Legends'][i]}</b><span>{n} / {group.length}</span><progress value={n} max={group.length}/></div>
     })}
+    {owned.length>0&&<div className="albumBrowse">
+     <select aria-label="Collected edition" value={selection||owned[0].id} onChange={e=>select(e.target.value)}>
+      {owned.map(c=><option key={c.id} value={c.id}>{c.number} · {c.name}</option>)}
+     </select>
+     <button onClick={()=>show(selection||owned[0].id)}>Inspect</button>
+    </div>}
     <p>Win a home seat with its sitting member to collect their candidate edition. Classic shares your leader cards, Legends, tokens and Dust. Owning a card and qualifying to play it are separate.</p>
     <p>Saved in this browser across campaign updates. Back up your collection, honours, career and classic Hall of Fame before changing devices. Restore requires an empty profile.</p>
     <div className="albumActions"><button onClick={download}>Save Backup</button>
@@ -46,5 +65,6 @@ export function Wallet({value}:{value:Profile|null}){
    {message&&<p role="alert">{message}</p>}
    <a href="../index.html">Classic Collection and Simulator ↗</a>
   </dialog>
+  {at>=0&&<Inspector cards={owned.map(c=>archiveFace(c,render))} start={at} album={value} close={()=>show(undefined)}/>}
  </>
 }

@@ -38,7 +38,8 @@ function modifierText(text:string){
 
 const partyCard:Record<string,[string,string|undefined]>={...Object.fromEntries(Object.entries(parties).map(([k,v])=>[k,[v[2],v[3]]])),DEM:['#b88200','dem']}
 const nationals=new Set(['John McEwen','Doug Anthony','Tim Fischer','Joh Bjelke-Petersen'])
-export function Portrait({person,party,candidate,choose,label,badge,caption,traits,coalition=false,team,art,service,code:given}:{
+export function Portrait({interaction,person,party,candidate,choose,label,badge,caption,traits,coalition=false,team,art,service,code:given}:{
+ interaction?:{style:React.CSSProperties,classes:string,label:string,back?:React.ReactNode,reverse:boolean,events:React.HTMLAttributes<HTMLButtonElement>},
  person:{name:string,grade:string,party:string,number:number,total:number,art:{src:string,pos:string,credit:string}},
  party?:Leader,candidate?:Nominee,choose:()=>void,label:string,badge:string,caption:string,traits:string[],coalition?:boolean,team?:string,art?:React.ReactNode,service?:[number,number],code?:string}){
  const [good,bonus,bad,cost]=traits
@@ -46,8 +47,9 @@ export function Portrait({person,party,candidate,choose,label,badge,caption,trai
  const code=trial?(given??(person.party==='LNP'?'LIB':person.party==='ONP'?'ON':person.party)):''
  const nat=trial&&(code==='NAT'||nationals.has(person.name)),pc=trial?(nat?'#006946':partyCard[code]?.[0]):undefined,logo=nat?'nat':partyCard[code]?.[1]
  return <div className="cardSlot">
- <button className={'cmp-ltile tcard r-'+person.grade} data-leader={party} data-nominee={candidate} onClick={choose} style={pc?{'--pc':pc} as React.CSSProperties:undefined}>
- <span className="tc-3d"><span className="tc-flip"><span className="tc-face tc-front">
+ <button {...interaction?.events} aria-label={interaction?.label} className={'cmp-ltile tcard r-'+person.grade+(interaction?.classes??'')} data-leader={party} data-nominee={candidate} onClick={choose} style={{...interaction?.style,...(pc?{'--pc':pc}:{})} as React.CSSProperties}>
+ <span className="tc-3d"><span className="tc-flip"><span className="tc-face tc-front" aria-hidden={interaction?.reverse}>
+ {interaction&&<i className="tc-shine" aria-hidden="true"/>}
  <span className="tc-top"><b className="lt-name">{person.name}</b>{trial?<span className="tc-pcrest">{logo?<img className={'tc-logo'+(nat?' nat':code==='KAP'?' kap':code==='DEM'?' dem':'')} src={'../assets/img/logos/'+logo+'.png'} alt=""/>:<span className="tc-oth-crest">{parties[code]?.[1]??code??'IND'}</span>}</span>:
  team&&!coalition&&team!=='Labor'?<b className="teamMark">{team}</b>:person.grade==='V'?<b>{person.party}</b>:<img className="crest" src={'../assets/img/logos/'+(coalition?'lnp':'alp')+'.png'} alt=""/>}</span>
  <span className={'tc-art'+(art?' cork':'')}>{art??<img className="lt-ph" src={'../'+person.art.src} alt="" style={{objectPosition:person.art.pos}}/>}
@@ -59,7 +61,7 @@ export function Portrait({person,party,candidate,choose,label,badge,caption,trai
  </span>
  <span className="tc-foot"><span>{service?'Elected '+service[0]:person.number?'No. '+String(person.number).padStart(3,'0')+'/'+person.total:caption==='National'?'National edition':'Local edition'}</span>
  <span className="tc-rar">{person.grade==='V'?'Vault Legend':person.grade==='P'?'Prism':person.grade==='A'?'Holo Rare':person.grade==='B'?'Gold':person.grade==='C'?'Silver':person.grade==='D'?'Bronze':person.grade==='E'?'Common':'Unnumbered'}</span></span>
- </span></span></span>
+ </span>{interaction?.back}</span></span>
  {service&&service[1]>=10&&<span className="tc-stars" aria-label={service[1]+' years in Parliament'}>{Array.from({length:Math.floor(service[1]/10)},(_,k)=><i key={k}/>)}</span>}
  <span className="selectRole">{label} →</span></button>
  <details><summary>Photo Credit</summary>{person.art.credit}</details>

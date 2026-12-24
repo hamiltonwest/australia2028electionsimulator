@@ -1,3 +1,4 @@
+import {Ticket,type Face} from './collection/TradingCard'
 import {profile} from './collection/profile'
 import {Wallet} from './collection/Wallet'
 import {ExploreSeat} from './Boundaries'
@@ -391,15 +392,28 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
  }
 
  const lead=leaders[leader]
- const candService=nominee?(nominee===home?memberService[seat]:leaderService[nominee as Leader]??memberService[seat]):undefined
+ const homeSeat=nominee===home?seat:seatNames.find(s=>homes[s]===nominee)
+ const candService=homeSeat?memberService[homeSeat]:undefined
  const cand=nominee?nominees[nominee]:undefined
  const memberCard={name:row.member,party:row.party,grade:'N',number:0,total:0,art:{src:imageOf(row.member).slice(3),pos:'50% 14%',credit:'Parliamentary portrait from the simulator member directory.'}}
  const nat=roles[party]
- // Phones have no hover: a tap on the back card brings it forward, a tap on the front card gives it a little lift.
- const [front,setFront]=useState<'c1'|'c2'>('c1')
- const [tap,setTap]=useState<{id:string,n:number}|null>(null)
- const touch=(id:'c1'|'c2')=>{if(id!==front)setFront(id);setTap(t=>({id,n:(t?.n??0)+1}));setTimeout(()=>setTap(t=>t&&t.id===id?null:t),700)}
- const cardClass=(id:'c1'|'c2',extra='')=>'bd-card '+id+extra+(id===front?' front':' back')+(tap?.id===id?(id===front?' tap':''):'')
+ const ticket:Face[]=mode==='national'?[{
+  id:'leader:'+(party==='ALP'?'anthony_albanese':'angus_taylor'),code:party==='ALP'?'ALP':'LIB',
+  person:served(nationalCards[party],party==='ALP'?leaderService.anthony_albanese:memberService.Hume),
+  service:party==='ALP'?leaderService.anthony_albanese:memberService.Hume,coalition:party==='COA',
+  badge:nat.office,caption:'National',traits:[nat.strength,nat.good,nat.liability,nat.bad]
+ }]:ready&&cand&&nominee?[{
+  id:(cand.grade==='V'?'vault:':'candidate:')+nominee,
+  code:cand.grade==='V'?undefined:row.party,person:served(cand,candService),service:cand.grade==='V'?undefined:candService,
+  candidate:nominee,badge:'Candidate',caption:seat,traits:localTraits[nominee],
+  art:<Cork name={cand.name} seat={seat} party={cand.grade==='V'?cand.party:row.party} photo={'../'+pickerArt(cand).src} fallback={cand.art}/>
+ },{
+  id:(lead.grade==='V'?'vault:':'leader:')+leader,
+  code:lead.grade==='V'||side==='ALP'?undefined:leader==='campaign_manager'?row.party:lead.party,
+  person:served(lead,leaderService[leader]),service:lead.grade==='V'?undefined:leaderService[leader],
+  party:leader,badge:leader==='campaign_manager'?'Your Team':'Party Leader',caption:leader==='campaign_manager'?seat:'Party-Wide',
+  traits:[lead.strength,effects[leader][0],lead.liability,leaderWords(leader,nominee)[1]]
+ }]:[]
  const title=mode==='national'?nat.name+' for '+(party==='ALP'?'Labor':'the Coalition'):row.member+' in '+seat
  // Draft A (ticket): one heading, the leader on its own line and the facts as chips.
  const lead2=mode==='national'?<>{nat.office} · <b>national campaign</b></>:ready?leader==='campaign_manager'?<>with your own <b>campaign team</b></>:<>with <b>{lead.name}</b> as leader</>:<>{seat} arrives in a later wave</>
@@ -426,7 +440,7 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
    <div className="bd-lines" aria-hidden="true"><svg viewBox="0 0 1560 84" preserveAspectRatio="none"><path d="M0 64C200 24 400 74 600 44S1000 14 1200 54 1500 34 1560 44"/><path d="M0 46C220 6 420 60 640 28S1020 2 1220 38 1500 16 1560 26"/><path d="M0 82C180 42 380 92 590 62S990 32 1190 72 1490 52 1560 62"/><path d="M0 28C240-10 440 44 660 12S1040-12 1240 22 1510 0 1560 8"/></svg></div>
    <div className="bd-brand">
     <Emblem/>
-    <Wallet value={album}/>
+    <Wallet value={album} render={c=><Cork name={c.name} seat={c.seat!} party={c.party} photo={imageOf(c.name)} fallback={c.art}/>}/>
    </div>
    <nav className="bd-steps" aria-label="Steps" style={{'--p':now*50+'%'} as CSSProperties}><span className="bd-rail" aria-hidden="true"><i/></span>{stepNames.map((n,k)=><button key={n} className={k<now?'done':k===now?'now':undefined} aria-current={step===k?'step':undefined} onClick={()=>pickStep(k)}><span className="bd-hex" aria-hidden="true">{k<now?'✓':k+1}</span><b>{n}</b><small>{stepNotes[k]}</small></button>)}</nav>
    <div className="bd-role" role="radiogroup" aria-label="Campaign Type">
@@ -472,13 +486,7 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
      <div className="bd-chips">{chips.map(c=><span key={c.key} className={'bd-chip'+(c.tone?' '+c.tone:'')}>{c.pre}{c.n!==undefined&&<i>{c.n}</i>}{c.post}</span>)}</div>
     </div>
     <div className="bd-stage cmp">
-     {mode==='national'?<div key={'n'+party} className="bd-card c1 solo"><Portrait code={party==='ALP'?'ALP':'LIB'} person={served(nationalCards[party],party==='ALP'?leaderService.anthony_albanese:memberService.Hume)} service={party==='ALP'?leaderService.anthony_albanese:memberService.Hume} coalition={party==='COA'} badge={nat.office} caption="National" traits={[nat.strength,nat.good,nat.liability,nat.bad]} label="" choose={()=>{}}/></div>:
-     ready&&cand&&nominee?<>
-      <div key={'c'+seat+nominee} className={cardClass('c1')} style={{'--nl':Math.max(10,cand.name.length)} as CSSProperties} onClick={()=>touch('c1')}><Portrait code={cand.grade==='V'?undefined:row.party} person={served(cand,candService)} service={cand.grade==='V'?undefined:candService} candidate={nominee} badge="Candidate" caption={seat} traits={localTraits[nominee]} label="" choose={()=>{}}
-       art={<Cork name={cand.name} seat={seat} party={cand.grade==='V'?cand.party:row.party} photo={'../'+pickerArt(cand).src} fallback={cand.art}/>}/></div>
-      <div key={'l'+leader} className={cardClass('c2')} style={{'--nl':Math.max(10,lead.name.length)} as CSSProperties} onClick={()=>touch('c2')}><Portrait code={lead.grade==='V'||side==='ALP'?undefined:leader==='campaign_manager'?row.party:lead.party} person={served(lead,leaderService[leader])} service={lead.grade==='V'?undefined:leaderService[leader]} party={leader} badge={leader==='campaign_manager'?'Your Team':'Party Leader'} caption={leader==='campaign_manager'?seat:'Party-Wide'} traits={[lead.strength,effects[leader][0],lead.liability,leaderWords(leader,nominee)[1]]} label="" choose={()=>{}}/></div>
-      <div className="bd-tags" aria-hidden="true"><span>Candidate</span><span>{leader==='campaign_manager'?'Campaign Team':'Leader'}</span></div>
-     </>:<div key={'m'+seat} className="bd-card c1 solo soon"><Portrait person={served(memberCard,memberService[seat])} service={memberService[seat]} code={row.party} team={partyName[row.party]} badge="Sitting Member" caption={seat} art={<Cork name={row.member} seat={seat} party={row.party} photo={imageOf(row.member)} fallback={memberCard.art}/>} traits={['Campaign Style','Arrives with this seat’s data.','Coming Soon',seat+' needs its map, places and areas first.']} label="" choose={()=>{}}/>
+     {ticket.length?<Ticket cards={ticket} album={album}/>: <div key={'m'+seat} className="bd-card c1 solo soon"><Portrait person={served(memberCard,memberService[seat])} service={memberService[seat]} code={row.party} team={partyName[row.party]} badge="Sitting Member" caption={seat} art={<Cork name={row.member} seat={seat} party={row.party} photo={imageOf(row.member)} fallback={memberCard.art}/>} traits={['Campaign Style','Arrives with this seat’s data.','Coming Soon',seat+' needs its map, places and areas first.']} label="" choose={()=>{}}/>
       <span className="bd-ribbon">Coming in a later wave</span></div>}
     </div>
     {mode==='local'&&ready&&<div className="bd-pickers">

@@ -16,7 +16,19 @@ export default defineConfig({
     const vault=css.indexOf('.tcard.r-V{')
     const locks=css.indexOf('.tcard.locked .tc-lock.vault-lock',vault)
     if(vault<0||locks<0)throw Error('Review Vault frame styles')
+    const part=(from,to)=>{
+      const a=css.indexOf(from),b=css.indexOf(to,a+from.length)
+      if(a<0||b<0)throw Error('Review classic card CSS near '+from)
+      return css.slice(a,b)
+    }
     return css.slice(start,end)+css.slice(vault,locks)
+      +part('/* back */','/* actions under the card */')
+      +part('.tc-back{overflow-y:auto!important','.cmp-pcols.one')
+      +part('.tcard.foil-1{','/* ---- Pack Reveal Duplicate Dust')
+      +part('.tcard.set-done{--sc:', '.tc-set{display:inline-flex')
+      +part('/* set frames: engraved guilloche','/* ==== moving light:')
+      +part('/* ==== moving light:', '/* ==== Binder sets:')
+      +part('/* card backs: the frame stays put','/* the tear strip is cut')
   }}],
   base:'./',
   server:{fs:{allow:['..']}},

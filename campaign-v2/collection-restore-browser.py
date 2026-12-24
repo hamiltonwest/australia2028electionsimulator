@@ -1,0 +1,35 @@
+import json,sys
+from playwright.sync_api import sync_playwright
+with sync_playwright() as w:
+ b=w.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ p=b.new_page(viewport={'width':390,'height':780},has_touch=True,is_mobile=True,reduced_motion="reduce")
+ p.set_default_timeout(8000)
+ p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1')
+ p.locator('.albumBalance').tap()
+ p.on("dialog",lambda dialog:dialog.accept())
+ profile={"format":"campaign-collection-1","records":{"cards":{"dust":2500,"dustCredited":1,"owned":{"bob_hawke":1}},"career":{"members":["richard_marles"],"leaders":[]}}}
+ with p.expect_navigation():
+  p.locator('.albumActions input').set_input_files({'name':'collection.json','mimeType':'application/json','buffer':json.dumps(profile).encode()})
+ p.locator('.albumBalance').tap()
+ assert '2,500' in p.locator('.albumTotals').inner_text()
+ p.locator('.albumBrowse select').select_option('candidate:richard_marles')
+ p.locator('.albumBrowse button').tap()
+ viewer=p.locator('.inspectCard[open]')
+ assert 'Marles' in viewer.inner_text()
+ c=viewer.locator('.tcard')
+ c.tap()
+ assert viewer.locator('.flipped').count()
+ assert 'Collected' in viewer.inner_text()
+ c.tap()
+ tap=c.bounding_box()
+ x=int(tap['x']+tap['width']*.8)
+ y=int(tap['y']+tap['height']*.4)
+ session=p.context.new_cdp_session(p)
+ for n in range(10):
+  session.send('Input.dispatchTouchEvent',{'type':'touchStart' if not n else 'touchMove','touchPoints':[{'x':x-15*n,'y':y}]})
+ session.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+ p.wait_for_timeout(400)
+ print(viewer.inner_text()[:135],flush=True)
+ assert 'Marles' not in viewer.inner_text() and not viewer.locator('.flipped').count()
+ print('Restore, owned edition, instant motion and swipe passed')
+ b.close()

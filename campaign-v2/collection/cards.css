@@ -1,0 +1,35 @@
+.bd-stage .cmp-ltile.tcard.interactiveCard{cursor:zoom-in;user-select:none;-webkit-touch-callout:none}
+.interactiveCard .tc-face>.tc-shine{position:absolute;inset:7px;border-radius:9px}
+.bd-stage .interactiveCard:focus-visible{outline:3px solid var(--gold);outline-offset:6px}
+.cdesk dialog.inspectCard{position:fixed;inset:0;margin:auto;width:100%;height:100%;max-width:100vw;max-height:100dvh;padding:0;border:0;background:transparent;color:#fff6da;overflow:auto;overscroll-behavior:contain}
+.inspectCard[open]{display:flex}
+.cdesk dialog.inspectCard::backdrop{background:radial-gradient(ellipse at center,#3d301ff5,#0e0c0aff 80%)}
+.inspectInner{width:min(356px,89vw, max(288px,51dvh));margin:auto;padding:8px 0 18px;--cw:330px;text-align:left}
+.inspectBar,.inspectActions{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.inspectBar{margin-bottom:10px;font:700 15px var(--text);color:var(--gold)}
+.inspectBar button,.inspectActions button{min-width:44px;min-height:44px;border:1px solid #796745;border-radius:10px;background:#30281d;color:#ffe6a9;font:700 22px var(--text);cursor:pointer}
+.inspectActions{margin:26px auto 0;justify-content:center;gap:20px;font:700 15px var(--text);font-variant-numeric:tabular-nums}
+.cdesk dialog.inspectCard .tcard{width:100%;margin:0;cursor:pointer;touch-action:pan-y;perspective:1100px}
+.inspectCard .tc-flip{position:relative}
+.inspectCard .tc-flip .tc-back{position:absolute;inset:0;display:flex;text-align:left}
+.inspectCard .tc-bscroll{padding:5px 3px 12px}
+.inspectCard .tc-bhead b{font-size:19px}
+.inspectCard .tc-bhead small,.inspectCard .tc-bk,.inspectCard .tc-cred{display:block;font:600 12px/1.35 var(--text)}
+.inspectCard .tc-cred{margin:14px 9px 0;color:var(--mut2);overflow-wrap:anywhere}
+.inspectCard .tc-btxt{display:block;font:15px/1.32 var(--text);margin:5px 0}
+.inspectCard .tc-btxt b{display:block;font-weight:800}
+.inspectCard .flipped .tc-stars{visibility:hidden}
+.inspectCard .tc-front .pk{font-size:14px}
+.inspectCard .tc-type,.inspectCard .tc-foot{font-size:12px}
+.inspectCard .tc-back .tc-bscroll{touch-action:pan-y}
+:root[data-pace="0"] .interactiveCard :is(.tc-3d,.tc-face,.tc-shine,.tc-holo){transition:none!important;animation:none!important}
+@media(prefers-reduced-motion:no-preference){
+ :root:not([data-pace="0"]) .inspectCard[open] .inspectInner{animation:inspectIn .22s ease-out}
+}
+@keyframes inspectIn{from{opacity:0;transform:translateY(12px) scale(.96)}}
+.cdesk dialog.inspectCard.bd-stage{min-height:0;max-width:100vw;max-height:100dvh;--body:var(--text);--mono:var(--text)}
+.inspectCard .inspectInner .tc-type small,.inspectCard .inspectInner .tc-bhead small{display:block}
+.inspectCard .inspectInner .tc-front .lt-name{white-space:normal;overflow-wrap:anywhere}
+.inspectCard .tc-bscroll{overflow-wrap:anywhere}
+.inspectCard .tc-bhead small{white-space:normal}
+.inspectCard .tc-bhead small::before,.inspectCard .tc-bhead small::after{display:none}

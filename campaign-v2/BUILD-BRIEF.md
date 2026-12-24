@@ -1,6 +1,6 @@
 # Campaign ’28 | The campaign build page
 
-**Status (24 December 2026):** P1, P2 and P3 are in the beta, so every seat is playable. P4 (Binder and Store) and P5 (loadout) are planned.
+**Status (24 December 2026):** P1, P2 and P3 are in the beta, so every seat is playable. P4.0–P4.2 add the catalogue, shared profile and inspection. P4.3 Binder is next. The Store and P5 loadout follow.
 
 The page where a campaign is set up: who you play, where, under which leader, with which cards. It replaces the beta's two plain setup steps and brings in the classic campaign's leader select, Binder and Store. It uses the desk's look (DESIGN-BRIEF section 2D). **Every sitting MP can be played.**
 
@@ -10,7 +10,7 @@ The page where a campaign is set up: who you play, where, under which leader, wi
 | --- | --- | --- |
 | Choose who | “Choose your leader”: 98 leader cards in party tabs, search, filters (Unlocked, Vault, Headliners, Comebacks, Fresh, factions), Random, favourites | Two steps: a seat drop-down (5 seats, each with its own MP), then the party leader card |
 | Settings | Mode (Free, Today’s challenge, Ironman), difficulty, opening scenario | Starting conditions drop-down |
-| Collection | **Binder**: album No. 001–116, completion by party and rarity, Card Dust, foil upgrades to Platinum and Prism | “Career unlocks” fold-out: members won as sitting member, Vault Legends |
+| Collection | **Binder**: album No. 001–116, completion by party and rarity, Card Dust, foil upgrades to Platinum and Prism | My Collection under Campaign ’28, shared balances, collected editions and backups |
 | Shop | **Card Store**: Series 1–3 packs bought with pack tokens (one per honour, then one per campaign), Vault packs with Dust, pack-opening animation | None |
 | Other | Compare two leaders, Hall and profile, Honours (215) | Electorate explorer, 10-turn version link |
 | Look | Light newsprint site, typewriter labels | Navy header and plain form controls. It does not match the desk yet |
@@ -174,7 +174,7 @@ What the ten taught us:
 | **P1 · Shell** | New page layout for the 5 current seats: finder, card stage, race panel, Start, phone stepper | Nothing | Three taps to a campaign on phone and desktop. The standard game is unchanged |
 | **P2 · Data pipeline** | X1–X3 and Waves 1–2 in section 5 | P1 | Every playable seat passes the 1,000-campaign checks (calendar, free stop, affordable plan) |
 | **P3 · Any party** | Party colours and wording, rival by runner-up, campaign manager for the crossbench (X4 and Waves 3–4 built, section 5) | P2 wave 1 | A Coalition MP and an independent each finish 21 days with correct colours throughout |
-| **P4 · Binder and Store** | Re-skinned album and packs on the shared economy | P1 | Tokens and Dust match the classic save. Opened cards are playable at once |
+| **P4 · Binder and Store** | Re-skinned album and packs on the shared economy | P1 | Tokens and Dust match the classic save. Play follows the career eligibility rules |
 | **P5 · Loadout** | Choose or ban cards for your deck | C3 decks | Every loadout still has an affordable plan every day |
 
 **Fit with the roadmap.** P1 and P4 change no rules, so they can run now alongside B2. P2 and P3 change results, so B2's balance pass should include a sample of the new seats once wave 1 is in.
@@ -216,3 +216,10 @@ Chosen from three drafts: A's three columns with B's card table. Code in `Build.
 ### P4.1 · Shared collection
 
 The Campaign ’28 heading opens My Collection. Read the original permanent wallet, honours, classic Hall of Fame and beta career in place. Classic owns its saved balances. The beta uses the same starter and retroactive Dust calculation without writing a second copy. A home win counts as a candidate edition. Classic ownership alone never grants a campaign win. Backup covers those four records and excludes active runs. Restore is for an empty browser profile only. The 64 unadapted leaders count towards ownership but are not playable yet.
+
+
+### P4.2 · Interactive trading cards
+
+Open a card from Build or select an owned edition in My Collection. Tap or click either face to turn it over. Enter and Space work on the focused card. There is no separate flip control. Swipe or use the arrows to inspect adjacent cards, and press Escape to return. Vertical movement scrolls long backs. The classic frame, foil, flip and glare styles come from campaign.css through the Vite extractor. The viewer adapts the original pointer geometry for touch and respects reduced motion.
+
+Build displays current campaign traits. The archive labels original leadership rules as Classic. Viewing an unadapted card never activates its old effects. The next stage, P4.3, should open this same viewer from the Binder grid. Run `python3 collection-browser.py 4917` and `python3 collection-restore-browser.py 4917` against a build served from the repository root.

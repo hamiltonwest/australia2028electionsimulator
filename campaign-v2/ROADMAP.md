@@ -18,11 +18,12 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 **Next, in order**
 
-**P4 is the current priority.** P4.0 indexes 266 editions. P4.1 brings across ownership and balances. P4.2 adds card inspection to Build. Then P4.3 Binder, P4.4 rewards, P4.5 opening, P4.6 Store, P4.7 leader adaptations, P4.8 Vault and P4.9 mastery. See [Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned).
+**P4.0–P4.2 are in beta.** P4.0 indexes 266 editions. P4.1 brings across ownership and balances. P4.2 adds card inspection to Build. Next is P4.3 Binder, then P4.4 rewards, P4.5 opening, P4.6 Store, P4.7 leader adaptations, P4.8 Vault and P4.9 mastery. See [Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned).
 
-1. **N1 · New cards** ([CARD-CATALOGUE](CARD-CATALOGUE.md)): the first batch of the plan for 150 different cards. Then C3 finite decks, N2, N3, N4 and C4.
-2. **National election night**, to match the local one. National campaigns still end on a plain results card. Connect the same Wikipedia page when this screen is ready.
-3. **Phase E · National questions and debate** (stages 4.2–4.3 below). It can run alongside the new cards from N2.
+1. **P4.3 · Binder** — grid, filters, favourites, missing cards and collection progress using the shared inspector.
+2. **N1 · New cards** ([CARD-CATALOGUE](CARD-CATALOGUE.md)): the first batch of the plan for 150 different cards. Then C3 finite decks, N2, N3, N4 and C4.
+3. **National election night**, to match the local one. National campaigns still end on a plain results card. Connect the same Wikipedia page when this screen is ready.
+4. **Phase E · National questions and debate** (stages 4.2–4.3 below). It can run alongside the new cards from N2.
 
 **Must do before the beta replaces the standard game**
 
@@ -276,7 +277,7 @@ Plan, wireframe and results are in [design brief sections 2B and 2C](DESIGN-BRIE
 | Rival's bus (M2) | A purple bus drives to the rival's stop each day, and a ghost bus forecasts tomorrow's stop (right two times in three) | Live |
 | Areas and headquarters (M3) | 5 to 7 named areas per seat, the electorate office as base, +1 stamina to far areas, size bonuses, and a near stop in every hand | Live |
 | Standing and payoff (M4) | Standing 0–3 per area shown as signs, +2 reach a step (+3 at polling places), lost when the rival is left unopposed | Live |
-| Campaign build page (P1–P5) | [BUILD-BRIEF.md](BUILD-BRIEF.md). P1 live: one setup page with seat finder and map, card table and race dossier, phone swipe steps. P2–P5 (all seats, other parties, Binder and Store, loadout) planned | P1 live |
+| Campaign build page (P1–P5) | [BUILD-BRIEF.md](BUILD-BRIEF.md). P1 live: one setup page with seat finder and map, card table and race dossier, phone swipe steps. All seats and parties, shared wallet and interactive cards. Binder, Store and loadout to follow | P1 through P4.2 live |
 | Between-turn newspaper | Local events are a front page with three stories, full effects and distinct buttons. Results are the late edition. | In beta |
 
 Fixed along the way: End turn ignoring quick taps at Instant speed, map moves lost during a zoom, and a Coalition portrait with three people in it. The standard game's layout is unchanged.

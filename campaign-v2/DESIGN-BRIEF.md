@@ -4,7 +4,7 @@
 
 ### Start here if taking over development
 
-Read [AGENTS.md](../AGENTS.md), then "Where things stand" at the top of the [roadmap](ROADMAP.md). Work on `main`. M5 and H5 are in beta. Start with N1. [§2H · Wikipedia on Election Night](#2h-wikipedia-on-election-night) covers the local beta reader.
+Read [AGENTS.md](../AGENTS.md), then "Where things stand" at the top of the [roadmap](ROADMAP.md). Work on `main`. M5, H5 and P4.0–P4.2 are in beta. Next is P4.3, the Binder. [§2H · Wikipedia on Election Night](#2h-wikipedia-on-election-night) covers the local beta reader.
 
 This is the consolidated brief. The roadmap tracks delivery. Earlier card and interface studies include proposals and historical observations. For implemented behaviour, check the code and tests at the revision you are working on. The balance targets and event flow below are proposals unless explicitly described as shipped.
 
@@ -938,7 +938,7 @@ The sample sizes and review thresholds above are proposed working targets. Recor
 
 ## 5. Next feature and later roadmap
 
-**M5 and H5 are in beta.** Follow with new cards and national election night in [roadmap order](ROADMAP.md). The national story work below remains planned.
+**M5 and H5 are in beta.** Continue the collection, then new cards and national election night in [roadmap order](ROADMAP.md). The national story work below remains planned.
 
 **Phase E · 4.2–4.3 / E5 / UI-5.** Audit the classic question bank, photographs and credit lines. Tag questions by office, topic, date, geographical scope and repeat eligibility. Start with one complete PM event and one opposition event. Save the pending question ID and the committed answer. Show a short response report with affected states or seat types, the political trade-off and any deadline. Use the existing preference count for all 150 seats. Avoid granting the same benefit through both legacy swing and a new track effect.
 
@@ -1048,3 +1048,8 @@ Three scenarios replace On a Knife Edge, Labor Recovery and Coalition Surge. Eac
 - A seat has a goal when par is 55% or more in the chosen starting conditions. The goal is par plus 1.5 points, to the nearest half point, which matches a Strong Campaign.
 - It appears as a cream strip under the race facts, at the end of the Count line in the news ticker, and under the rating on election night, green when reached.
 - It changes no rules or results. Close seats have no goal, because holding on is the challenge.
+
+
+## P4.0–P4.2 · Collection and inspection
+
+Open My Collection from the Campaign ’28 heading. The permanent wallet and album live outside release-specific campaigns. The shared inspector uses the same card face as Build. Tapping or clicking the card flips it, and swiping changes cards. Keep the controls limited to close and navigation. Preserve the separate candidate, leader and Vault editions. Use [the Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned) for the rollout and backup rules.
