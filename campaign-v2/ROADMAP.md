@@ -18,10 +18,11 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 **Next, in order**
 
+**P4 is the current priority.** P4.0 indexes 266 editions. P4.1 brings across ownership and balances. P4.2 adds card inspection to Build. Then P4.3 Binder, P4.4 rewards, P4.5 opening, P4.6 Store, P4.7 leader adaptations, P4.8 Vault and P4.9 mastery. See [Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned).
+
 1. **N1 · New cards** ([CARD-CATALOGUE](CARD-CATALOGUE.md)): the first batch of the plan for 150 different cards. Then C3 finite decks, N2, N3, N4 and C4.
 2. **National election night**, to match the local one. National campaigns still end on a plain results card. Connect the same Wikipedia page when this screen is ready.
 3. **Phase E · National questions and debate** (stages 4.2–4.3 below). It can run alongside the new cards from N2.
-4. **P4 · Binder and Store** on the build page ([BUILD-BRIEF](BUILD-BRIEF.md)). It changes no rules, so it can run at any time.
 
 **Must do before the beta replaces the standard game**
 

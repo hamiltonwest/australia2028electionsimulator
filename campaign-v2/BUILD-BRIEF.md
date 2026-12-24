@@ -53,8 +53,13 @@ One page, the same frame as the desk: dark top bar and cream stock, with Fraunce
 
 ## 4. Binder and Store, re-skinned
 
+**P4.0 catalogue.** Run `node collection/generate.mjs` after roster changes. The checked snapshot has 150 candidate editions, 98 classic leaders and 18 Vault cards. Candidate numbers follow the state and seat name. Classic numbers 001–116 are retained. Permanent keys use the edition and source ID, never a display number. The Kennedy and Vault editions share Bob Katter’s identity but have separate keys. Classic traits are archival text. Only the 34 adapted regular leaders and 18 Legends have beta definitions. The campaign manager is outside the album. Eligibility still comes from career rules.
+
+**Store plan.** State packs cost one token, leadership packs two. Each has three distinct cards and guarantees a missing card in the selected pool while possible. Tasmania has one national candidate slot, ACT and NT two. Keep the six classic Vault pools, sequential gates, one missing Legend and 1,000 Dust price. Retain tear, fan, flip, reveal and recovery on interruption. Test income and duplicate rates in P4.4 before pricing goes live.
+
+
 - **Binder:** the same album and completion bars, as a grid of card fronts on the cream stock, with rarity frames from the beta cards. Filters are chips. A card opens a detail sheet: traits, where it can be played, how it was earned, foil level, and Play.
-- **Store:** the three Series packs and Vault packs as foil packets on a dark felt (the dispatch card-table look). Pack opening reuses the classic tear-and-fan, restyled. New cards land straight in the Binder with a “Play now” button.
+- **Store:** eight state and territory candidate packs, six national leadership packs and six existing Vault packs as foil packets on a dark felt (the dispatch card-table look). Pack opening reuses the classic tear-and-fan, restyled. New cards land straight in the Binder with a “Play now” button.
 - **One economy across both games.** Tokens and Dust are read from the classic save, so a player keeps what they earned. The beta does not reset them. The beta's other saves still reset with each update.
 
 ## 5. Any MP playable: what each seat needs
