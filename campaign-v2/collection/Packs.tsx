@@ -1,33 +1,30 @@
 import {useRef,useState,useEffect,type CSSProperties} from 'react'
-import {cards,pool,byId,type Edition} from './catalogue'
+import {Store,palette} from './Store'
+import {ticketFor,type Ticket} from './store'
+import {byId,type Edition} from './catalogue'
 import {tear,finishPack,type Profile,type Regular} from './profile'
 import {costs} from './rewards'
 import {TradingCard,Inspector,type Face} from './TradingCard'
 import '../../assets/css/campaign.css?pack-opening'
 import './packs.css'
 
-const groups=(['candidate','leader'] as const).flatMap(kind=>
- [...new Set(cards.filter(c=>c.kind===kind).map(c=>c.pool))].sort().map(key=>({kind,key})))
 const strip=<span className="pk-strip-in"><span className="pk-crimp t"/><i>Tear here</i></span>
 const star=<svg viewBox="22 19 76 76"><path d="M60 25L67.86 49.18L93.29 49.18L73 64L81 88L60 73L39 88L47 64L27 49L52 49Z"/></svg>
 const locked=<T,>(action:()=>T)=>navigator.locks?navigator.locks.request('campaign-28-wallet',action):Promise.resolve().then(action)
-const palette:Record<string,string>={ALP:'#a42539',LIB:'#144b9d',NAT:'#08714e',GRN:'#297139',ONP:'#b45a12',IND:'#565371',VIC:'#34317c',NSW:'#246892',QLD:'#873051',TAS:'#246757',NT:'#a24c28',WA:'#996e1b',ACT:'#355c91',SA:'#96333b'}
-type Props={album:Profile,refresh:()=>void,face:(c:Edition)=>Face,binder:()=>void}
-export function Packs({album,refresh,face,binder}:Props){
- const [choice,choose]=useState('VIC'),[error,warn]=useState('')
+type Props={play:(ticket:Ticket)=>void,album:Profile,refresh:()=>void,face:(c:Edition)=>Face,binder:()=>void}
+export function Packs({play,album,refresh,face,binder}:Props){
+ const [selection,choose]=useState<{kind:Regular,key:string}>({kind:'candidate',key:'VIC'}),[error,warn]=useState('')
  const [shown,show]=useState<number[]>([]),[up,rise]=useState(false)
  const [inspect,view]=useState<number>()
  const dialog=useRef<HTMLDialogElement>(null),row=useRef<HTMLDivElement>(null)
  const busy=useRef(false),drag=useRef<number|null>(null)
- const selection=groups.find(g=>g.key===choice)!
+ const store=useRef<HTMLDialogElement>(null)
  const receipt=album.opening
  const {kind,key}=receipt??selection
  const cost=costs[kind],price=cost+' token'+(cost===1?'':'s')
  const results=receipt?.items.map(i=>byId.get(i.id)!)??[]
  const complete=shown.length===3
  const name=(k:Regular)=>k==='candidate'?'Candidate':'Leadership'
- const missing=(k:Regular,code:string)=>pool(k,code).filter(c=>!album.owned.has(c.id)).length
- const available=missing(kind,key)
  const serial=useRef(album.serial)
  useEffect(()=>{
   show([]);rise(false);view(undefined)
@@ -49,7 +46,7 @@ export function Packs({album,refresh,face,binder}:Props){
   catch(e){warn(e instanceof Error?e.message:'Could not open pack.');refresh()}
   finally{busy.current=false}
  }
- async function close(toBinder=false){
+ async function close(toBinder=false,ticket?:Ticket){
   if(busy.current)return
   if(receipt&&complete){
    busy.current=true
@@ -58,16 +55,16 @@ export function Packs({album,refresh,face,binder}:Props){
    finally{busy.current=false}
   }
   dialog.current?.close()
+  if(toBinder||ticket||!complete&&receipt)store.current?.close()
   if(toBinder)binder()
+  if(ticket)play(ticket)
  }
  const best=results.some(c=>['P','A'].includes(c.grade))?'A':results.some(c=>c.grade==='B')?'B':'C'
  return <>
   <div className="packPick">
-   {!receipt&&<select aria-label="Choose a pack" value={choice} onChange={e=>choose(e.target.value)}>
-    {groups.map(g=><option key={g.key} value={g.key}>{g.key} {name(g.kind)} · {missing(g.kind,g.key)} missing</option>)}
-   </select>}
-   <button onClick={open} disabled={!receipt&&(!available||cost>album.tokens)}>{receipt?'Resume '+key+' Pack':!available?'Pack Complete':cost>album.tokens?'Requires '+price:'View Pack · '+price}</button>
+   <button onClick={()=>receipt?open():store.current?.showModal()}>{receipt?'Resume '+key+' Pack':'Open Pack Store →'}</button>
   </div>
+  <Store dialog={store} album={album} face={face} open={(kind,key)=>{choose({kind,key});open()}}/>
   <dialog className="packDialog cmp" ref={dialog} aria-label="Open campaign pack" onCancel={e=>{e.preventDefault();close()}}>
    <div className={'pk-ov pk3 r-'+best+(receipt?' torn':'')+(up?' out up':'')+(complete?' revealed':'')} style={{'--packColour':palette[key]} as CSSProperties}>
     <div className="pk-stage">
@@ -123,6 +120,10 @@ export function Packs({album,refresh,face,binder}:Props){
        <button onClick={()=>close()}>{complete?'Done':receipt?'Finish Later':'Cancel'}</button>
        {!receipt?<button onClick={spend}>Open · {price}</button>:complete?<button onClick={()=>close(true)}>Open Binder</button>:<button disabled={!up} onClick={()=>show([0,1,2])}>Reveal All</button>}
       </div>
+      {complete&&<div className="packPlay">{results.map((c,i)=>{
+       const ticket=ticketFor(c,album)
+       return ticket&&!receipt?.items[i].dust?<button key={c.id} onClick={()=>close(false,ticket)}>Build with {c.name} →</button>:null
+      })}</div>}
       {receipt&&<div className="packSteps">{results.map((c,i)=><button key={i} onClick={()=>row.current?.children[i]?.scrollIntoView({block:'nearest',inline:'center'})}>{i+1}{shown.includes(i)?' ✓':''}</button>)}</div>}
      </div>
     </div>

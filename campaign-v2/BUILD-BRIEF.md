@@ -1,6 +1,6 @@
 # Campaign ’28 | The campaign build page
 
-**Status (24 December 2026):** P1, P2 and P3 are in the beta, with all 150 seats modelled. P4.0–P4.2 add the catalogue, shared profile and inspection. P4.3 adds the binder and pack-based eligibility. P4.4 adds shared campaign rewards. P4.5 adds regular packs and doubled beta rewards. P4.6 Store is next. The Store and P5 loadout follow.
+**Status (24 December 2026):** P1, P2 and P3 are in the beta, with all 150 seats modelled. P4.0–P4.2 add the catalogue, shared profile and inspection. P4.3 adds the binder and pack-based eligibility. P4.4 adds shared campaign rewards. P4.5 adds regular packs and doubled beta rewards. P4.6 adds the Pack Store. P4.7 leader adaptations are next. The Store and P5 loadout follow.
 
 The page where a campaign is set up: who you play, where, under which leader, with which cards. It replaces the beta's two plain setup steps and brings in the classic campaign's leader select, Binder and Store. It uses the desk's look (DESIGN-BRIEF section 2D). **Every sitting MP can be previewed.**
 
@@ -11,7 +11,7 @@ The page where a campaign is set up: who you play, where, under which leader, wi
 | Choose who | “Choose your leader”: 98 leader cards in party tabs, search, filters (Unlocked, Vault, Headliners, Comebacks, Fresh, factions), Random, favourites | Two steps: a seat drop-down (5 seats, each with its own MP), then the party leader card |
 | Settings | Mode (Free, Today’s challenge, Ironman), difficulty, opening scenario | Starting conditions drop-down |
 | Collection | **Binder**: album No. 001–116, completion by party and rarity, Card Dust, foil upgrades to Platinum and Prism | My Collection under Campaign ’28, shared balances, collected editions and backups |
-| Shop | **Card Store**: Series 1–3 packs bought with pack tokens (one per honour, then one per campaign), Vault packs with Dust, pack-opening animation | None |
+| Shop | **Card Store**: Series 1–3 packs bought with pack tokens (one per honour, then one per campaign), Vault packs with Dust, pack-opening animation | Pack Store with state and party previews, classic opening animation and a Vault preview |
 | Other | Compare two leaders, Hall and profile, Honours (215) | Electorate explorer, 10-turn version link |
 | Look | Light newsprint site, typewriter labels | Navy header and plain form controls. It does not match the desk yet |
 
@@ -257,7 +257,7 @@ Count a local win or a national majority as a win. For a seat with a displayed m
 
 ### P4.5 · Opening and completion time
 
-Open the Campaign ’28 wallet and choose one of eight candidate or six leadership packs. The compact picker shows missing counts. Complete pools cannot be purchased. The classic stylesheet supplies the foil, tear, deal, reveal and rarity effects. A cancelled preview costs nothing. On tear, write the token debit, ownership, Dust, serial and pending reveal together. The original wallet's opened counter counts tokens spent. Beta openings have a separate serial. Finish Later or reload resumes the same draw. Acknowledging the reveal clears only its pending record. The binder inspector remains available on revealed cards.
+Open the Campaign ’28 wallet and choose one of eight candidate or six leadership packs. The store shows missing counts. Complete pools cannot be purchased. The classic stylesheet supplies the foil, tear, deal, reveal and rarity effects. A cancelled preview costs nothing. On tear, write the token debit, ownership, Dust, serial and pending reveal together. The original wallet's opened counter counts tokens spent. Beta openings have a separate serial. Finish Later or reload resumes the same draw. Acknowledging the reveal clears only its pending record. The binder inspector remains available on revealed cards.
 
 Beta income is doubled from P4.4. The starter token, prior balances, Classic rewards and prices stay unchanged. Each regular pack awards 40 Dust plus 50 for Common or unnumbered duplicates, 80 for Bronze, 120 for Silver, 200 for Gold and 360 for Holo Rare or Prism. Use `python3 packs-browser.py 4917` and `node --experimental-strip-types collection-balance.mjs`.
 
@@ -270,3 +270,12 @@ Beta income is doubled from P4.4. The starter token, prior balances, Classic rew
 | Miss every goal | 89 | 92 | 95 |
 
 Median regular purchases total 132 packs, 183 earned tokens after the starter token and 24,020 Dust from seals and duplicates alone. The 248 regular cards are collectible now. P4.7 must adapt 64 leaders before they can be used. P4.8 adds beta Vault purchasing. Prices and the full completion calculation remain projections until that stage.
+
+
+### P4.6 · Pack Store
+
+From Campaign ’28, open the Pack Store in My Collection or the binder. The felt shelf displays eight candidate packs, six leadership packs and six preview-only Vault packs. On narrow screens swipe the shelf horizontally. Each pack shows its missing count and the preview lists playable missing cards first, followed by other missing and owned editions. Inspecting or cancelling costs nothing. The ticket count covers the named pool only. Extra interstate slots are identified separately. It is a count of possible tickets, not a promise to draw them.
+
+Candidate previews check the leader or campaign manager for that seat. Leadership previews require the matching candidate for local play, except that the two national leaders can head straight to their national campaign setup. Classic-only cards show their status before spending. Completed packs are unavailable and suggest an incomplete group with the most playable missing cards in the same category. Vault packs remain previews until P4.8.
+
+After revealing all three cards, Build with a newly playable politician selects a compatible ticket on the Cards step. The player reviews the ticket and starts or resumes explicitly. Keep this path on the existing wallet transaction. Run `python3 store-browser.py 4917`, `python3 packs-browser.py 4917` and `npm test`. New leader adaptations in P4.7 should update the catalogue, Build and collection/store.ts together.

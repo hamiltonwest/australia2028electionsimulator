@@ -1,3 +1,4 @@
+import type {Ticket} from './store'
 import {Packs} from './Packs'
 import {useRef,useState} from 'react'
 import {backup,restore,type Profile} from './profile'
@@ -15,7 +16,7 @@ function archiveFace(c:Edition,render:(c:Edition)=>React.ReactNode):Face{
   caption:c.seat??'Classic',code:local?c.party:c.pool==='ONP'?'ON':c.pool,
   service:c.seat?memberService[c.seat]:undefined,art:local?render(c):undefined}
 }
-export function Wallet({value,render,refresh}:{refresh:()=>void,value:Profile|null,render:(c:Edition)=>React.ReactNode}){
+export function Wallet({value,render,refresh,play}:{play:(ticket:Ticket)=>void,refresh:()=>void,value:Profile|null,render:(c:Edition)=>React.ReactNode}){
  const [inspect,show]=useState<{items:Edition[],index:number}>()
  const [binder,setBinder]=useState(false)
  const [selection,select]=useState('')
@@ -51,7 +52,7 @@ export function Wallet({value,render,refresh}:{refresh:()=>void,value:Profile|nu
    <button className="albumX" onClick={()=>dialog.current?.close()} aria-label="Close collection">×</button>
    <small>CAMPAIGN ’28</small><h2 id="albumTitle">{binder?'Card Binder':'My Collection'}</h2>
    {value&&<button className="albumSwitch" onClick={()=>{setBinder(!binder);dialog.current?.scrollTo(0,0)}}>{binder?'‹ Balances and Backups':'Open Card Binder →'}</button>}
-   {value&&<Packs album={value} refresh={refresh} face={c=>archiveFace(c,render)} binder={()=>{setBinder(true);dialog.current?.scrollTo(0,0)}}/>}
+   {value&&<Packs play={ticket=>{dialog.current?.close();play(ticket)}} album={value} refresh={refresh} face={c=>archiveFace(c,render)} binder={()=>{setBinder(true);dialog.current?.scrollTo(0,0)}}/>}
    {value&&binder?<Binder album={value} inspect={(items,index)=>show({items,index})}/>:<>
    {value?<><div className="albumTotals"><div><b>{value.owned.size} / {cards.length}</b>Cards</div><div><b>{value.tokens}</b>Pack Tokens</div><div><b>{value.dust.toLocaleString()}</b>Card Dust</div></div>
     {(['candidate','leader','vault'] as const).map((kind,i)=>{

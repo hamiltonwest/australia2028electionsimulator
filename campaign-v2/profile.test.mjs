@@ -168,3 +168,26 @@ test('P4.5 · double seal and rarity Dust, no spend on a complete pack',()=>{
  assert.throws(()=>tear(s,'candidate','NT',0))
  assert.equal(profile(s).tokens,1)
 })
+
+import {shelves,stock,ticketFor} from './collection/store.ts'
+import {byId} from './collection/catalogue.ts'
+test('P4.6 · all editions are listed once and playable previews honour role locks',()=>{
+ const p=profile(memory())
+ const inventory=Object.entries(shelves).flatMap(([kind,keys])=>keys.map(key=>stock(kind,key,p)))
+ assert.equal(inventory.length,20)
+ const ids=inventory.flatMap(g=>g.editions.map(c=>c.id))
+ assert.equal(ids.length,266)
+ assert.equal(new Set(ids).size,266)
+ assert.equal(inventory.reduce((n,g)=>n+g.archival.length,0),64)
+ assert.equal(inventory.reduce((n,g)=>n+g.missing.length,0),264)
+ assert.deepEqual(ticketFor(byId.get('candidate:anthony_albanese'),p),{seat:'Grayndler',leader:'anthony_albanese'})
+ assert.deepEqual(ticketFor(byId.get('leader:richard_marles'),p),{seat:'Corio',leader:'richard_marles'})
+ assert.deepEqual(ticketFor(byId.get('leader:angus_taylor'),p),{party:'COA'})
+ assert.equal(ticketFor(byId.get('candidate:angus_taylor'),p),undefined)
+ assert.equal(stock('leader','LIB',p).playable.length,1)
+ assert.equal(stock('leader','LIB',p).archival.length,27)
+ assert.equal(stock('leader','IND',p).playable.length,0)
+ p.owned.add('leader:angus_taylor')
+ assert.deepEqual(ticketFor(byId.get('candidate:angus_taylor'),p),{seat:'Hume',leader:'angus_taylor'})
+ assert.equal(stock('leader','LIB',p).playable.length,0)
+})

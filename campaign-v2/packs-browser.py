@@ -12,6 +12,7 @@ with sync_playwright() as w:
   def show():
    p.locator('.albumBalance').click()
    p.locator('.packPick button').click()
+   if p.locator('.storeDesk[open]').count():p.locator('.storeView').click()
   show()
   pack=p.locator('.pk-pack')
   p.wait_for_timeout(800)

@@ -4,7 +4,7 @@
 
 ### Start here if taking over development
 
-Read [AGENTS.md](../AGENTS.md), then "Where things stand" at the top of the [roadmap](ROADMAP.md). Work on `main`. M5, H5 and P4.0–P4.5 are in beta. Next is P4.6, the Store. [§2H · Wikipedia on Election Night](#2h-wikipedia-on-election-night) covers the local beta reader.
+Read [AGENTS.md](../AGENTS.md), then "Where things stand" at the top of the [roadmap](ROADMAP.md). Work on `main`. M5, H5 and P4.0–P4.6 are in beta. Next is P4.7, leader adaptations. [§2H · Wikipedia on Election Night](#2h-wikipedia-on-election-night) covers the local beta reader.
 
 This is the consolidated brief. The roadmap tracks delivery. Earlier card and interface studies include proposals and historical observations. For implemented behaviour, check the code and tests at the revision you are working on. The balance targets and event flow below are proposals unless explicitly described as shipped.
 
@@ -1050,7 +1050,7 @@ Three scenarios replace On a Knife Edge, Labor Recovery and Coalition Surge. Eac
 - It changes no rules or results. Close seats have no goal, because holding on is the challenge.
 
 
-## P4.0–P4.5 · Collection and inspection
+## P4.0–P4.6 · Collection and inspection
 
 Open My Collection from the Campaign ’28 heading. The binder supports favourites, missing cards, search, pack and rarity filters, and inspection of the filtered results. The permanent wallet and album live outside release-specific campaigns. The shared inspector uses the same card face as Build. Tapping or clicking the card flips it, and swiping changes cards. Keep the controls limited to close and navigation. Preserve the separate candidate, leader and Vault editions. Use [the Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned) for the rollout and backup rules.
 
@@ -1059,4 +1059,4 @@ Open My Collection from the Campaign ’28 heading. The binder supports favourit
 
 Show a receipt when both local counts finish or the final national dispatch closes. Finishing earns two Pack Tokens and 60 Dust. A local win or national majority adds 40 Dust. Meeting the margin goal (or retaining the seat when there is no margin goal) or reaching the national seat target adds two tokens and 50 Dust. A leader can meet a difficult target without winning government. A fresh campaign earns again. Practice, replayed seeds and revisiting results never grant extra rewards. The wallet lists the rules under Earn Tokens and Dust.
 
-The first state pack should give the player at least one candidate they can immediately field with their existing leader or campaign manager. Keep card ownership separate from currency rewards. In My Collection, preview any available state or party pack and swipe across the seal or use Open. The first completed tear spends the tokens and secures all three cards, 40 Dust and twice the Classic duplicate Dust. Reveal individually, reveal all or resume later. The full store follows in P4.6.
+The first state pack should give the player at least one candidate they can immediately field with their existing leader or campaign manager. Keep card ownership separate from currency rewards. In My Collection, preview any available state or party pack and swipe across the seal or use Open. The first completed tear spends the tokens and secures all three cards, 40 Dust and twice the Classic duplicate Dust. Reveal individually, reveal all or resume later. The Pack Store shows the price, collection progress and missing cards that can immediately complete a ticket. Check the cream preview before tearing the foil. The six Vault packs are preview-only until P4.8. After revealing all three cards, select Build with a playable new card to review a compatible campaign before starting.
