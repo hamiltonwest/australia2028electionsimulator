@@ -228,6 +228,7 @@ function status(saveKey:string,days=DAYS){
   const data=localStorage.getItem(saveKey)
   if(!data)return 'Start Campaign'
   const n=JSON.parse(data).orders.length
+  if(!n&&saveKey.includes('campaign_national_'))return 'Start Campaign'
   return n===days?'View Result':'Resume Campaign'
  }catch{return 'Start Campaign'}
 }
@@ -366,7 +367,7 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
  },[])
  const saveKey=trialPrefix+'campaign_national_1_'+party+'_'+scenario
  useEffect(()=>{
-  try{const raw=localStorage.getItem(saveKey);if(raw){const s=JSON.parse(raw);if(s.orders?.length&&s.base&&Object.hasOwn(baseCities,s.base))setBase(s.base)}}catch{}
+  try{const raw=localStorage.getItem(saveKey);if(raw){const s=JSON.parse(raw);if(s.base&&Object.hasOwn(baseCities,s.base))setBase(s.base)}}catch{}
  },[saveKey])
  const saveLabel=mode==='national'?status(saveKey):
   ready&&nominee?status(slot(leader,nominee,seat as SeatName,scenario)):'Not playable yet'
@@ -486,7 +487,8 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
      <div className="bd-big"><b><Count value={tally[party]??0} digits={0}/></b><span>{party==='ALP'?'Labor':'Coalition'} seats now<br/><em>{(tally[party]??0)>=76?'Majority in reach':'Need 76 to govern'}</em></span></div>
      <div className="bd-house" aria-label="Seats Now">{(['ALP','COA'] as const).map(id=><i key={id} className={'p-'+(id==='ALP'?'ALP':'LNP')} style={{'--w':((tally[id]??0)/150*100)+'%'} as CSSProperties}><span>{tally[id]??0}</span></i>)}<i className="p-IND" style={{'--w':((150-(tally.ALP??0)-(tally.COA??0))/150*100)+'%'} as CSSProperties}/><b className="mid"/></div>
      <div className="bd-facts"><div><small>You Are</small><b>{nat.office}</b></div><div><small>Rival</small><b>{roles[party==='ALP'?'COA':'ALP'].name.split(' ').at(-1)}</b></div>{natGoal&&<div className="wide"><small>Your Goal · {natGoal.seats} Seats</small><b>{natGoal.aim}</b></div>}<div className="wide"><small>Strength</small><b>{nat.strength}</b></div><div className="wide"><small>Watch Out For</small><b>{nat.liability}</b></div></div>
-     <p className="bd-label">Campaign Base</p>
+     <p className="bd-label">Campaign Base · {baseCities[base].state}</p>
+     <small>First interstate trip into {baseCities[base].state} each week saves 1 stamina.</small>
      <div className="bd-seg bd-bases" role="radiogroup" aria-label="Campaign Base">{baseCityNames.map(c=><button key={c} role="radio" aria-checked={base===c} disabled={saveLabel!=='Start Campaign'&&base!==c} title={c+' · First trip to '+baseCities[c].state+' each week costs no travel'} onClick={()=>setBase(c)}>{c}</button>)}</div>
     </>:<>
      <p className="bd-kicker bd-seatLine"><b>{row.state}</b><span>{partyName[row.party]} seat</span><strong>2028 forecast</strong></p>

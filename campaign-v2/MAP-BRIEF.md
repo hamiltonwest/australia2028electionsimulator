@@ -170,9 +170,9 @@ Today those three would be separated only by the number on the card.
 
 ## 5. The recommended rules · National campaigns
 
-The national map already matters, so this is mostly about showing it.
+The beta national desk uses the same rules for both leaders. The rival chooses its base by the number of competitive seats within six points, then seats held.
 
-- **Home base.** Choose a base city at the start. Its state costs no travel on the first trip each week.
+- **Home base.** Choose a base city at the start. The first interstate trip into its state each week is free. Weeks start on days 1, 8 and 15. The base locks after the first order.
 - **Standing by state**, from 0 to 3, earned by visits that work. Each step adds 0.02 points to a visit in that state. It replaces nothing and stays small, because seats decide the House.
 - **The campaign plane.** A route line stays on the map for the last three stops and fades with age.
 - **The other leader** appears as a plane at their next stop.
@@ -263,12 +263,12 @@ OpenStreetMap asks that people can [see the credit without having to tap](https:
 
 ### Where it fits
 
-**M1, W2, most of M2 (including the rival's bus), M3 and M4 are in beta. Next: M5, then N1.**
+**M1, W2, most of M2 (including the rival's bus), M3, M4 and M5 are in beta.**
 
 - **M1 came before W2**, so polling places are drawn once, on the new map.
 - **M3 and M4 before B2**, because they change results. Measuring balance first would mean doing it twice.
 - **New cards (N1 on) after that**, so some can use areas. Several drafts would suit, including Sign crew, Volunteer drivers, Road trip and Two-town tour.
-- **M5** can wait until the local version has been played.
+- **M5** uses the national forecast layer. Seats above six points fade.
 
 ## 10. Risks
 

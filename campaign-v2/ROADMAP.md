@@ -7,6 +7,7 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 **In the beta now**
 
 - All 150 seats, each played for its sitting member's party, with its own map, areas, stops, par and how-to-vote card.
+- **M5 · National map** includes six base cities, weekly travel relief, state standing, both planes, three recent legs and competitive seats in the forecast and city insets.
 - National campaigns for Labor and the Coalition, with bigger stakes and a named goal for each opening, such as Stay in Government on 76 seats.
 - Three starting conditions from real polls: Mid-Term Blues, Labor Recovers and Coalition Rebirth.
 - Full map screen, collector cards, news ticker, newspaper events, voter groups, preference deals on day 8 and a live election night for local seats.
@@ -16,7 +17,7 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 **Next, in order**
 
-1. **M5 · National map** ([MAP-BRIEF section 9](MAP-BRIEF.md#9-order-of-work)): home base, state standing, planes and seats in play. A big job. Build **H5** national preference deals with it ([PREFERENCES-BRIEF](PREFERENCES-BRIEF.md)). Measure national balance again afterwards.
+1. **H5 · National preference deals** ([brief](PREFERENCES-BRIEF.md)). Measure national balance again afterwards.
 2. **N1 · New cards** ([CARD-CATALOGUE](CARD-CATALOGUE.md)): the first batch of the plan for 150 different cards. Then C3 finite decks, N2, N3, N4 and C4.
 3. **National election night**, to match the local one. National campaigns still end on a plain results card. Connect the same Wikipedia page when this screen is ready.
 4. **Phase E · National questions and debate** (stages 4.2–4.3 below). It can run alongside the new cards from N2.
@@ -90,11 +91,11 @@ The HTV card now uses member cut-outs on a blurred outdoor backdrop, with a soli
 - safe leads that slip toward a floor;
 - daily news swings and good-streak momentum.
 
-Average play now wins Dickson about half the time, Corio and Rankin about 75 and Grayndler and Sydney about 92, and bad play can lose any seat. National stakes are done. Still open: decision prices. [Primary vote, voter groups and how-to-vote cards](PREFERENCES-BRIEF.md): H1–H4 are built: primary and preference count, voter groups, the day-8 how-to-vote card with preference deals, and booth coverage. The [retune](BALANCE-B2.md) holds every target, with Corio 2 wins high for average play. Independent, Nationals and minor-party cards are done. Still open: area-level groups. H5 waits for M5.
+Average play now wins Dickson about half the time, Corio and Rankin about 75 and Grayndler and Sydney about 92, and bad play can lose any seat. National stakes are done. Still open: decision prices. [Primary vote, voter groups and how-to-vote cards](PREFERENCES-BRIEF.md): H1–H4 are built: primary and preference count, voter groups, the day-8 how-to-vote card with preference deals, and booth coverage. The [retune](BALANCE-B2.md) holds every target, with Corio 2 wins high for average play. Independent, Nationals and minor-party cards are done. Still open: area-level groups. H5 next.
 
 **Card names and pictures (22 Dec):** every card, polling place, combo, decision, rival tactic and preference deal now uses title case in Australian English. [CARD-PICTURES](CARD-PICTURES.md) lists the 19 pictures to replace (including two duplicates) and 10 to improve.
 
-**Electorate expansion · all 150 seats in beta** — every seat can be played, for its sitting member's party. A [one-command builder and an automatic check](BUILD-BRIEF.md#how-the-expansion-happens-plan-23-dec-2026) now make each seat. National campaigns are rebalanced with bigger stakes and [seat targets](BALANCE-B2.md). National map work (M5) follows WIKI-1–4.
+**Electorate expansion · all 150 seats in beta** — every seat can be played, for its sitting member's party. A [one-command builder and an automatic check](BUILD-BRIEF.md#how-the-expansion-happens-plan-23-dec-2026) now make each seat. National campaigns are rebalanced with bigger stakes and [seat targets](BALANCE-B2.md). National map work (M5) is in beta.
 
 **New cards · N1–N4 (planned)** — Grow to [150 cards, 50 in each type](CARD-CATALOGUE.md), with no two sharing an effect. N1 starts straight after B2.
 
@@ -113,7 +114,7 @@ This page sets the delivery order and tracks progress. The [interface brief](UI-
 | Card overhaul | C1–C5 | Read effects, plan a turn, pin a spare and draw stronger rare cards from a finite deck | C1, C2a, C2b and most of C5 in beta, C3 next |
 | Three-week campaign | W1–W2 | Feel election day getting closer, with polling places appearing when they would in real life | W1 and W2 in beta |
 | Phone hand | H1–H3 | Pick, compare and change cards on a phone without scrolling or losing your place | In beta, tests with players outstanding |
-| Map | M1–M5 | Where you go matters, and the map shows the story of your campaign | M1, most of M2 (with the rival's bus), M3 and M4 in beta. M5 later |
+| Map | M1–M5 | Where you go matters, and the map shows the story of your campaign | M1, most of M2 (with the rival's bus), M3 and M4 in beta. M5 in beta |
 | Electorate expansion | X1–X4, Waves 1–4 | Run in any of the 150 seats, for any party | All 150 seats in beta |
 | New cards | N1–N4 | Every card does something different, and campaigns draw different sets | Catalogue drafted, N1 follows B2 |
 | Top bar | T1–T3 | See who you are, whether you are winning and what needs attention in one bar | T1–T3 in beta |
