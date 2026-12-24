@@ -283,7 +283,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  // TEMPORARY dev tool (beta only): auto-plays the cheapest legal plan each turn up to the chosen day.
  // Press questions take the first answer and the day-8 deal sheet prints an open ticket, unless the chosen day is day 9.
  function devSkip(target:number){
-  let s:CardSave={...save,review:undefined,queued:undefined}
+  let s:CardSave={...save,practice:true,review:undefined,queued:undefined}
   for(let guard=0;guard<80;guard++){
    const lat=s.htv&&htvDefaults&&lean?leanOf(overrides(s.htv,htvDefaults,rivalReply(s.seed,s.htv.deal,s.htv.who))):undefined
    const st=play(s,sites,lean,lat,worth)
@@ -483,19 +483,19 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
        {canPledge&&<Chip on={pledge} change={setPledge} label={'Promise a hearing by '+when(i+3)} detail="+10 Support kept, −10 missed"/>}</>,
       compare:swaps&&<Compare data={swaps} apply={choose}/>,
       end:{label:last?'Count Votes':'End Turn',disabled:!all||over||!!queued?.reason,act:()=>{if(all&&!over&&!queued?.reason)reset({...commit(save,all,held?keep:undefined,canPledge&&pledge,convert),review:'turn'})}}}}/>:
-     done&&trial&&local?<Night deal={save.htv?.deal} result={result} leader={leader&&leader!=='campaign_manager'?leaders[leader].name:undefined} side={side} seat={seat} scenario={scenario} seed={save.seed} names={result.names} primary={local.primary} won={won}
+     done&&trial&&local?<Night readyToPay={!save.review&&!pending} practice={save.practice} deal={save.htv?.deal} result={result} leader={leader&&leader!=='campaign_manager'?leaders[leader].name:undefined} side={side} seat={seat} scenario={scenario} seed={save.seed} names={result.names} primary={local.primary} won={won}
       pair={inFinal(local,side)?[side,local.winner===side?local.runner:local.winner]:[local.winner,local.runner]}
       yours={alp} share={inFinal(local,side)?shareOf(local,side):50+local.margin} standing={g.standing} onCount={setCounting} nation={nation} member={nominee?nominees[nominee].name:undefined} actions={<>
       <button type="button" onClick={()=>reset(begin(random(),leader,nominee))}>New Campaign</button>
-      <button type="button" className="second" onClick={()=>reset({...begin(save.seed,leader,nominee),revision:save.revision})}>Replay Seed {save.seed}</button></>}>
+      <button type="button" className="second" onClick={()=>reset({...begin(save.seed,leader,nominee),practice:trial||undefined,revision:save.revision})}>Replay Seed {save.seed}</button></>}>
       <h3>First Preferences</h3>
       <Shares rows={Object.entries(local.primary).sort((x,y)=>y[1]-x[1]).map(([id,v])=>({name:result.names[id],value:v,text:v.toFixed(2)+'%'}))} of={Math.max(...Object.values(local.primary))}/>
       <h3>{mine.name} as Preferences Flow</h3>
       <dl className="flow">{trace.slice(1).filter(t=>trace[0].t[t.ex]>0).map(t=><Fragment key={t.ex}><dt>{result.names[local.codes[t.ex]]} excluded</dt><dd>{t.t[at]<0?'Out':t.t[at].toFixed(2)+'%'}</dd></Fragment>)}</dl>
-      <p className="fine">Playtest results do not grant collection unlocks.</p></Night>:
+      </Night>:
      done?<Outcome kicker={seat+' · Saturday 29 April 2028'} title={won?'Seat Retained':'Seat Lost'} line={pair} won={won} actions={<>
       <button type="button" onClick={()=>reset(begin(random(),leader,nominee))}>New Campaign</button>
-      <button type="button" className="second" onClick={()=>reset({...begin(save.seed,leader,nominee),revision:save.revision})}>Replay seed {save.seed}</button></>}>
+      <button type="button" className="second" onClick={()=>reset({...begin(save.seed,leader,nominee),practice:trial||undefined,revision:save.revision})}>Replay seed {save.seed}</button></>}>
       <h3>First Preferences</h3>
       <Shares rows={Object.entries(local.primary).sort((x,y)=>y[1]-x[1]).map(([id,v])=>({name:result.names[id],value:v,text:v.toFixed(2)+'%'}))} of={Math.max(...Object.values(local.primary))}/>
       <h3>Labor as Preferences Flow</h3>
@@ -570,7 +570,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  <h3>First Preferences</h3>{local&&result?Object.entries(local.primary).sort((a,b)=>b[1]-a[1]).map(([id,v])=><div key={id}>{result.names[id]} · {v.toFixed(2)}%</div>):trace[0].t.slice(0,5).map((n,j)=><div key={j}>{parties[j]} · {n.toFixed(2)}%</div>)}
  <h3>Preference Count</h3>{trace.slice(1).filter(t=>trace[0].t[t.ex]>0).map(t=><p key={t.ex}>{local&&result?result.names[local.codes[t.ex]]:parties[t.ex]} excluded · Labor {t.t[0].toFixed(2)}%</p>)}
  <button onClick={()=>reset(begin(random(),leader,nominee))}>New Campaign</button>
- <button onClick={()=>reset({...begin(save.seed,leader,nominee),revision:save.revision})}>Replay seed {save.seed}</button></div>}
+ <button onClick={()=>reset({...begin(save.seed,leader,nominee),practice:trial||undefined,revision:save.revision})}>Replay seed {save.seed}</button></div>}
  </div>
  <div className="intel">
  <div className="boardNotes">

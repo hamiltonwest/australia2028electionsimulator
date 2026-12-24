@@ -20,7 +20,7 @@ import {calendar,leaders,type Leader} from './calendar.ts'
 import {begin as stakeBegin,morning as stakeMorning,campaign as stakeCampaign,shiftTo,relean,nudge,type Lean,type Morning,type Applied,type Stake} from './stakes.ts'
 
 type Order={swap?:true,convert?:boolean,target?:string,decision?:Action,pledge?:boolean,keep?:Keep,ids:string[],redraw:boolean,reply?:Decision}
-export type CardSave={htv?:Htv,target?:string,queued?:Action,experiment?:true,version:3,review?:'turn'|'press',nominee?:Nominee,leader?:Leader,revision?:1,seed:number,orders:Order[],redraw:boolean}
+export type CardSave={practice?:true,htv?:Htv,target?:string,queued?:Action,experiment?:true,version:3,review?:'turn'|'press',nominee?:Nominee,leader?:Leader,revision?:1,seed:number,orders:Order[],redraw:boolean}
 export function begin(seed:number,leader?:Leader,nominee?:Nominee):CardSave{return {version:3,nominee,leader,revision:1,seed,orders:[],redraw:false}}
 export function assess(g:Run&{standing?:number[],sites?:Sites,postal?:boolean,tracks?:ReturnType<typeof attributes>,experiment?:true,rivalPressure?:number,nominee?:Nominee,revision?:1,leader?:Leader},cards:Pick3,previous:Card[],action?:Action,convert=false){
  const [v,d,c]=cards

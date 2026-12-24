@@ -1,6 +1,6 @@
 # Campaign ’28 | The campaign build page
 
-**Status (24 December 2026):** P1, P2 and P3 are in the beta, with all 150 seats modelled. P4.0–P4.2 add the catalogue, shared profile and inspection. P4.3 adds the binder and pack-based eligibility. P4.4 rewards are next. The Store and P5 loadout follow.
+**Status (24 December 2026):** P1, P2 and P3 are in the beta, with all 150 seats modelled. P4.0–P4.2 add the catalogue, shared profile and inspection. P4.3 adds the binder and pack-based eligibility. P4.4 adds shared campaign rewards. P4.5 opening is next. The Store and P5 loadout follow.
 
 The page where a campaign is set up: who you play, where, under which leader, with which cards. It replaces the beta's two plain setup steps and brings in the classic campaign's leader select, Binder and Store. It uses the desk's look (DESIGN-BRIEF section 2D). **Every sitting MP can be previewed.**
 
@@ -55,7 +55,7 @@ One page, the same frame as the desk: dark top bar and cream stock, with Fraunce
 
 **P4.0 catalogue.** Run `node collection/generate.mjs` after roster changes. The checked snapshot has 150 candidate editions, 98 classic leaders and 18 Vault cards. Candidate numbers follow the state and seat name. Classic numbers 001–116 are retained. Permanent keys use the edition and source ID, never a display number. The Kennedy and Vault editions share Bob Katter’s identity but have separate keys. Classic traits are archival text. Only the 34 adapted regular leaders and 18 Legends have beta definitions. The campaign manager is outside the album. The beta checks edition ownership before starting either mode.
 
-**Store plan.** State packs cost one token, leadership packs two. Each has three distinct cards and guarantees a missing card in the selected pool while possible. Tasmania has one national candidate slot, ACT and NT two. Keep the six classic Vault pools, sequential gates, one missing Legend and 1,000 Dust price. Retain tear, fan, flip, reveal and recovery on interruption. Test income and duplicate rates in P4.4 before pricing goes live.
+**Store plan.** State packs cost one token, leadership packs two. Each has three distinct cards and guarantees a missing card in the selected pool while possible. Tasmania has one national candidate slot, ACT and NT two. Fill these slots from other jurisdictions. Keep the six classic Vault pools, sequential gates, one missing Legend and 1,000 Dust price. Retain tear, fan, flip, reveal and recovery on interruption. Test income and duplicate rates in P4.4 before pricing goes live.
 
 
 - **Binder:** the same album and completion bars, as a grid of card fronts on the cream stock, with rarity frames from the beta cards. Filters are chips. A card opens a detail sheet: traits, where it can be played, how it was earned, foil level, and Play.
@@ -231,4 +231,28 @@ Open Campaign ’28, then Open Card Binder. Search the 266 editions by name, sea
 
 Use `packsKey` in collection/profile.ts for the permanent list of edition IDs from future beta openings. Preserve real Classic pulls and Vault records, excluding Classic starter markers (value 1 on the five incumbent IDs). Classic saves do not retain a complete acquisition history. Imported wins and career results never independently unlock an edition. Never write beta starters into Classic. The standard campaign retains its original career rules.
 
-P4.4 must test the first playable unlock from a two-card start. Avoid spending the only token on an unusable ticket with no route to earn its partner. Include rewards for repeat Corio and Labor campaigns and show which cards complete a playable ticket before purchase. P4.5 and P4.6 implement opening and purchasing.
+### P4.4 · Campaign rewards
+
+| Result | Pack Tokens | Dust | Fresh campaigns to 1,000 Dust |
+| --- | ---: | ---: | ---: |
+| Finish only | 1 | 30 | 34 |
+| Win only | 1 | 50 | 20 |
+| Meet national goal without a majority | 2 | 55 | 19 |
+| Win and meet goal | 2 | 75 | 14 |
+
+Count a local win or a national majority as a win. For a seat with a displayed margin goal, use that goal for the bonus. Else use retention. For national campaigns use the scenario seat target. These figures exclude all other income. Repeat Corio or Labor on new seeds for the same rates. The single Classic wallet stores bonusPacks, Dust and a receipt keyed by mode, seat or party, scenario and seed in one write. Browser locks serialise beta claims where supported. A failed write can be retried. A backup contains receipts, excluding active runs. Developer shortcuts and Replay Seed are practice. A normal election-night fast-forward remains eligible.
+
+**Model for P4.5 and P4.6.** Run `node --experimental-strip-types rewards-balance.mjs`. For each group, simulate 500 independent starter profiles opening five packs of that group, including purchases after completion to expose duplicate risk. All 4,000 first candidate packs gave a ready second seat using the starter leader or a manager. Once purchases ship, the initial token covers that pack with zero campaigns. A player with zero tokens needs one completed campaign, even after losing. A leadership pack from zero takes one successful goal or two finishes. Beta spending is not live yet.
+
+| Candidate packs | Duplicate share | Leadership packs | Duplicate share |
+| --- | ---: | --- | ---: |
+| NSW | 8.5% | ALP | 14.1% |
+| VIC | 11.5% | LIB | 13.6% |
+| QLD | 12.5% | NAT | 23.8% |
+| WA | 22.5% | GRN | 29.9% |
+| SA | 36.0% | ONP | 66.7% |
+| TAS | 34.0% | IND | 53.3% |
+| ACT | 15.2% | | |
+| NT | 22.3% | | |
+
+P4.5 should use collection/draw.ts, preserve the three distinct editions and guarantee a missing in-pool edition until complete. Keep spend and pending reveal recoverable. P4.6 should show missing and playable counts, warn on completion, and recommend a different pack for tiny pools. Recheck Dust pacing with duplicate conversion before opening Vault purchases. Test with `python3 rewards-browser.py 4917` and `npm test`.

@@ -1,0 +1,6 @@
+.cdesk .campaignPay{display:grid;gap:6px;margin:12px 0;padding:14px;background:linear-gradient(120deg,#2d2419,#443725);border:1px solid #b99953;border-radius:10px;color:#fff5dc;text-align:left;font:600 14px/1.25 var(--text)}
+.campaignPay strong{font:800 18px var(--display)}
+.campaignPay>div{display:flex;flex-wrap:wrap;gap:6px}
+.campaignPay b{color:#302416;background:#f6d780;padding:5px 9px;border-radius:6px}
+.campaignPay span:last-child{color:#f7dc9d}
+.cdesk .campaignPay button{color:#231c11;background:#ffdf85;border:none;border-radius:5px;padding:6px 12px}

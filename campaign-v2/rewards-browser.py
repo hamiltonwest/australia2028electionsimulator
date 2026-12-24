@@ -1,0 +1,51 @@
+"""Check practice, fresh results and reloading both kinds of election night."""
+import json,os,subprocess,sys
+from playwright.sync_api import sync_playwright
+from betastart import start_local,start_national
+
+script="globalThis.location={search:'?effects=1'};await import('./national-balance.mjs')"
+save=json.loads(subprocess.check_output(['node','--experimental-strip-types','--input-type=module','-e',script,'fixture','1'],
+ env={**os.environ,'TICKET':'open','REWARD_FIXTURE':'1'}).splitlines()[-1])
+assert len(save['orders'])==21
+with sync_playwright() as w:
+ b=w.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ for mode,width in [('local',1366),('national',390)]:
+  p=b.new_page(viewport={'width':width,'height':840},reduced_motion='reduce')
+  p.set_default_timeout(20000)
+  errors=[]
+  p.on('pageerror',lambda e:errors.append(str(e)) or print(e,flush=True))
+  url='http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1'
+  p.goto(url)
+  pay=p.locator('.campaignPay')
+  def enter():
+   if mode=='local':start_local(p,'Corio')
+   else:start_national(p)
+  if mode=='local':
+   enter()
+   p.locator('.menuButton').first.click()
+   p.locator('.devSkip summary').click()
+   p.locator('.devSkip select').select_option('22')
+   p.locator('.devSkip button.menuRow').click()
+   pay.get_by_text('Practice run',exact=False).wait_for()
+   assert not p.evaluate("localStorage.getItem('es2028_campaign_cards_v1')")
+   # Reuse the resulting legal order history as a separate non-practice fixture.
+   p.evaluate("""()=>{const k=Object.keys(localStorage).find(k=>k.includes('campaign_v2_7_blues_Corio'))
+    const s=JSON.parse(localStorage[k]);delete s.practice;localStorage[k]=JSON.stringify(s)}""")
+   p.reload()
+  else:
+   p.evaluate("""s=>localStorage.setItem('beta_'+document.querySelector('meta[name=campaign-build]').content+'_campaign_national_1_ALP_blues',JSON.stringify(s))""",save)
+  enter()
+  pay.locator('b').first.wait_for()
+  pay.scroll_into_view_if_needed()
+  p.wait_for_timeout(500)
+  print(mode,pay.inner_text(),flush=True)
+  p.screenshot(path='/tmp/pay-'+mode+'.png')
+  def wallet():return p.evaluate("JSON.parse(localStorage.getItem('es2028_campaign_cards_v1'))")
+  paid=wallet()
+  assert paid['bonusPacks'] in (1,2) and paid['dust'] in (30,50,55,75)
+  p.reload()
+  enter()
+  pay.get_by_text('Already collected',exact=False).wait_for()
+  assert wallet()==paid and not errors
+  p.close()
+ b.close()

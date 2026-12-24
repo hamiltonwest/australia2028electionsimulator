@@ -94,6 +94,11 @@ for(const scenario of (strategy?betaScenarios:Object.keys(scenarios)))for(const 
    }
    state=run(save)
   }
+  // Browser reward tests need one complete, legal beta order history.
+  if(process.env.REWARD_FIXTURE==='1'&&scenario==='blues'&&party==='ALP'){
+   console.log(JSON.stringify(save))
+   process.exit(0)
+  }
   if(file!==undefined){
    const {polls,result}=state
    const counts=[0,1,5,10,15,DAYS].map(i=>polls[i].tally[party])

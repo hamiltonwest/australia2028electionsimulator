@@ -73,3 +73,58 @@ test('P4.3 · editions gate tickets independently, including Classic starter gra
  assert.equal(copy.getItem(favouritesKey),s.getItem(favouritesKey))
  assert.deepEqual(profile(copy),profile(s))
 })
+
+import {credit} from './collection/profile.ts'
+import {payout} from './collection/rewards.ts'
+import {draw} from './collection/draw.ts'
+import {cards as editions} from './collection/catalogue.ts'
+test('P4.4 · completion pays even on a loss and seat goals are independent of majorities',()=>{
+ for(const [won,goal,tokens,dust] of [[false,false,1,30],[true,false,1,50],[true,true,2,75],[false,true,2,55]])
+  assert.deepEqual(payout({won,goal}),{tokens,dust})
+})
+test('P4.4 · one atomic credit per campaign across reloads, backups and changed outcomes',()=>{
+ const s=memory(),id='seat/Corio/blues/91',win={won:true,goal:true}
+ s.setItem(cards,JSON.stringify({owned:{bob_hawke:1},bonusPacks:2,opened:2,dust:110,dustCredited:1,other:'intact'}))
+ assert.deepEqual(credit(s,id,win),{tokens:2,dust:75,totalTokens:3,totalDust:185})
+ const raw=JSON.parse(s.getItem(cards))
+ assert.equal(raw.other,'intact')
+ assert.equal(raw.bonusPacks,4)
+ assert.equal(credit(s,id,{won:false,goal:false}),null)
+ const copy=memory()
+ restore(copy,backup(s))
+ assert.equal(credit(copy,id,win),null)
+ credit(copy,'national/ALP/blues/91',{won:false,goal:false})
+ assert.equal(profile(copy).tokens,4)
+ assert.equal(profile(copy).dust,215)
+ assert.deepEqual(profile(copy).owned,profile(s).owned)
+})
+test('P4.4 · retry a storage failure and preserve Classic migration without minting beta cards',()=>{
+ const s=memory(),win={won:true,goal:true}
+ s.setItem(hof,JSON.stringify([{leader:'richard_marles',gov:true}]))
+ const before=profile(s)
+ assert.throws(()=>credit({...s,setItem(){throw Error('quota')}},'a',win))
+ assert.equal(s.getItem(cards),null)
+ credit(s,'a',win)
+ assert.deepEqual(profile(s).owned,before.owned)
+ assert.equal(profile(s).dust,125)
+ credit(s,'b',win)
+ assert.equal(profile(s).dust,200)
+})
+test('P4.4 · every opening candidate pack gives a second ready seat and all regular packs guarantee missing editions',()=>{
+ for(const kind of ['candidate','leader']){
+  for(const key of new Set(editions.filter(c=>c.kind===kind).map(c=>c.pool))){
+   for(const n of [0,.5,.99999]){
+    const p=profile(memory())
+    const group=editions.filter(c=>c.kind===kind&&c.pool===key)
+    for(let i=0;i<group.length;i++){
+     const draw3=draw(kind,key,p.owned,()=>n)
+     assert.equal(new Set(draw3.map(c=>c.id)).size,3)
+     assert.equal(draw3.filter(c=>c.pool===key).length,({TAS:2,ACT:1,NT:1})[key]??3)
+     if(group.some(c=>!p.owned.has(c.id)))assert.ok(draw3.some(c=>c.pool===key&&!p.owned.has(c.id)))
+     for(const c of draw3)p.owned.add(c.id)
+     if(!i&&kind==='candidate')assert.ok(draw3.some(c=>c.seat!=='Corio'&&homeReady(p,c.seat)),key)
+    }
+   }
+  }
+ }
+})

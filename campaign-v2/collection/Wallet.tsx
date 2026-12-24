@@ -3,6 +3,7 @@ import {backup,restore,type Profile} from './profile'
 import {cards,type Edition} from './catalogue'
 import {Inspector,type Face} from './TradingCard'
 import {memberService} from '../service'
+import {costs,income} from './rewards'
 import {Binder} from './Binder'
 import './wallet.css'
 
@@ -61,6 +62,14 @@ export function Wallet({value,render}:{value:Profile|null,render:(c:Edition)=>Re
      </select>
      <button onClick={()=>show({items:owned,index:Math.max(0,owned.findIndex(c=>c.id===selection))})}>Inspect</button>
     </div>}
+    <details className="payGuide">
+     <summary>Earn Tokens and Dust</summary>
+     <div><span>Finish a campaign</span><b>1 token · {income.finish} Dust</b></div>
+     <div><span>Retain the seat or win a majority</span><b>+{income.win} Dust</b></div>
+     <div><span>Meet your target</span><b>+1 token · {income.goal} Dust</b></div>
+     <p>Reach the margin goal where shown, otherwise retain your seat. National campaigns use the seat target. Start a new campaign to earn again. Replays and developer skips are practice.</p>
+     <p>Planned pack prices · {costs.candidate} token for candidates, {costs.leader} for leaders or {costs.vault.toLocaleString()} Dust for a Vault Legend.</p>
+    </details>
     <p>Start with Richard Marles in Corio and Anthony Albanese as leader. Collect each additional edition from its pack. Beta packs are coming soon. Existing Classic pulls carry over.</p>
     <p>Saved in this browser across campaign updates. Back up your collection, honours, career and classic Hall of Fame before changing devices. Restore requires an empty profile.</p>
     <div className="albumActions"><button onClick={download}>Save Backup</button>

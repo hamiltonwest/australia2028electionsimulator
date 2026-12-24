@@ -18,9 +18,9 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 **Next, in order**
 
-**P4.0–P4.3 are in beta.** P4.0 indexes 266 editions. P4.1 brings across ownership and balances. P4.2 adds card inspection to Build. P4.3 adds the binder and pack locks. Fresh profiles start with Marles in Corio and Albanese as Labor leader. Other editions require pack ownership. Next is P4.4 rewards, P4.5 opening, P4.6 Store, P4.7 leader adaptations, P4.8 Vault and P4.9 mastery. See [Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned).
+**P4.0–P4.4 are in beta.** P4.0 indexes 266 editions. P4.1 brings across ownership and balances. P4.2 adds card inspection to Build. P4.3 adds the binder and pack locks. Fresh profiles start with Marles in Corio and Albanese as Labor leader. Other editions require pack ownership. P4.4 pays repeatable campaign rewards into the shared wallet. Next is P4.5 opening, P4.6 Store, P4.7 leader adaptations, P4.8 Vault and P4.9 mastery. See [Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned).
 
-1. **P4.4 · Rewards** — balance repeatable token and Dust income, measure time to a playable second ticket and ensure a new player can always afford a route to their next unlock. Beta packs and purchases arrive in P4.5–6.
+1. **P4.5 · Pack opening** — use the P4.4 draw model and restore the classic tear, fan and reveal. Guarantee a playable second seat in the first candidate pack, three distinct editions, duplicate Dust and interruption recovery. P4.6 adds purchases, playable ticket previews and warnings for completed pools. See [reward and duplicate measurements](BUILD-BRIEF.md#p44--campaign-rewards).
 2. **N1 · New cards** ([CARD-CATALOGUE](CARD-CATALOGUE.md)): the first batch of the plan for 150 different cards. Then C3 finite decks, N2, N3, N4 and C4.
 3. **National election night**, to match the local one. National campaigns still end on a plain results card. Connect the same Wikipedia page when this screen is ready.
 4. **Phase E · National questions and debate** (stages 4.2–4.3 below). It can run alongside the new cards from N2.
