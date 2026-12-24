@@ -3,6 +3,7 @@ import {backup,restore,type Profile} from './profile'
 import {cards,type Edition} from './catalogue'
 import {Inspector,type Face} from './TradingCard'
 import {memberService} from '../service'
+import {Binder} from './Binder'
 import './wallet.css'
 
 function archiveFace(c:Edition,render:(c:Edition)=>React.ReactNode):Face{
@@ -13,10 +14,11 @@ function archiveFace(c:Edition,render:(c:Edition)=>React.ReactNode):Face{
   service:c.seat?memberService[c.seat]:undefined,art:local?render(c):undefined}
 }
 export function Wallet({value,render}:{value:Profile|null,render:(c:Edition)=>React.ReactNode}){
- const [inspect,show]=useState<string>()
+ const [inspect,show]=useState<{items:Edition[],index:number}>()
+ const [binder,setBinder]=useState(false)
  const [selection,select]=useState('')
  const owned=cards.filter(c=>value?.owned.has(c.id))
- const at=owned.findIndex(c=>c.id===inspect)
+
  const dialog=useRef<HTMLDialogElement>(null)
  const [message,report]=useState('')
  function download(){
@@ -43,9 +45,11 @@ export function Wallet({value,render}:{value:Profile|null,render:(c:Edition)=>Re
   <button className="albumBalance" aria-label="My collection and balances" onClick={()=>{report('');dialog.current?.showModal()}}>
    <b>Campaign ’28</b><span>{value?<>{value.owned.size} cards <i/> {value.tokens} {value.tokens===1?'token':'tokens'} <i/> {value.dust.toLocaleString()} Dust</>:'My Collection'} <strong>›</strong></span>
   </button>
-  <dialog className="albumWallet" ref={dialog} aria-labelledby="albumTitle">
+  <dialog className={'albumWallet'+(binder?' expanded':'')} ref={dialog} aria-labelledby="albumTitle">
    <button className="albumX" onClick={()=>dialog.current?.close()} aria-label="Close collection">×</button>
-   <small>CAMPAIGN ’28</small><h2 id="albumTitle">My Collection</h2>
+   <small>CAMPAIGN ’28</small><h2 id="albumTitle">{binder?'Card Binder':'My Collection'}</h2>
+   {value&&<button className="albumSwitch" onClick={()=>{setBinder(!binder);dialog.current?.scrollTo(0,0)}}>{binder?'‹ Balances and Backups':'Open Card Binder →'}</button>}
+   {value&&binder?<Binder album={value} inspect={(items,index)=>show({items,index})}/>:<>
    {value?<><div className="albumTotals"><div><b>{value.owned.size} / {cards.length}</b>Cards</div><div><b>{value.tokens}</b>Pack Tokens</div><div><b>{value.dust.toLocaleString()}</b>Card Dust</div></div>
     {(['candidate','leader','vault'] as const).map((kind,i)=>{
      const group=cards.filter(c=>c.kind===kind),n=group.filter(c=>value.owned.has(c.id)).length
@@ -55,16 +59,16 @@ export function Wallet({value,render}:{value:Profile|null,render:(c:Edition)=>Re
      <select aria-label="Collected edition" value={selection||owned[0].id} onChange={e=>select(e.target.value)}>
       {owned.map(c=><option key={c.id} value={c.id}>{c.number} · {c.name}</option>)}
      </select>
-     <button onClick={()=>show(selection||owned[0].id)}>Inspect</button>
+     <button onClick={()=>show({items:owned,index:Math.max(0,owned.findIndex(c=>c.id===selection))})}>Inspect</button>
     </div>}
-    <p>Win a home seat with its sitting member to collect their candidate edition. Classic shares your leader cards, Legends, tokens and Dust. Owning a card and qualifying to play it are separate.</p>
+    <p>Start with Richard Marles in Corio and Anthony Albanese as leader. Collect each additional edition from its pack. Beta packs are coming soon. Existing Classic pulls carry over.</p>
     <p>Saved in this browser across campaign updates. Back up your collection, honours, career and classic Hall of Fame before changing devices. Restore requires an empty profile.</p>
     <div className="albumActions"><button onClick={download}>Save Backup</button>
      <label>Restore Backup<input type="file" accept=".json" onChange={e=>{recover(e.target.files?.[0]);e.target.value=''}}/></label></div></>:
     <p role="alert">Collection unavailable. Your stored records have been left untouched.</p>}
    {message&&<p role="alert">{message}</p>}
-   <a href="../index.html">Classic Collection and Simulator ↗</a>
+   <a href="../index.html">Classic Collection and Simulator ↗</a></>}
   </dialog>
-  {at>=0&&<Inspector cards={owned.map(c=>archiveFace(c,render))} start={at} album={value} close={()=>show(undefined)}/>}
+  {inspect&&<Inspector cards={inspect.items.map(c=>archiveFace(c,render))} start={inspect.index} album={value} close={()=>show(undefined)}/>}
  </>
 }

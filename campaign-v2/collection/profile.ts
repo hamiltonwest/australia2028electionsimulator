@@ -11,7 +11,9 @@ type Economy={
 }
 const economy=(globalThis as unknown as {CAMPAIGN_ECON?:Economy}).CAMPAIGN_ECON??
  (window as unknown as {CAMPAIGN_ECON:Economy}).CAMPAIGN_ECON
-const keys={cards:'es2028_campaign_cards_v1',honours:'es2028_campaign_achievements_v1',history:'es2028_campaign_hof_v1',career:progressKey}
+export const packsKey='campaign_v2_pack_editions_1'
+export const favouritesKey='campaign_v2_favourites_1'
+const keys={packs:packsKey,favourites:favouritesKey,cards:'es2028_campaign_cards_v1',honours:'es2028_campaign_achievements_v1',history:'es2028_campaign_hof_v1',career:progressKey}
 type Source=keyof typeof keys
 const sources=Object.keys(keys) as Source[]
 type Data=Partial<Record<Source,unknown>>
@@ -21,6 +23,10 @@ function validate(data:Data){
  for(const key of sources){
   const v=data[key]
   if(v===undefined)continue
+  if(key==='packs'||key==='favourites'){
+   if(!Array.isArray(v)||!v.every(id=>typeof id==='string'&&byId.has(id)))throw Error('Invalid edition list.')
+   continue
+  }
   if(key==='history'?!(Array.isArray(v)&&v.every(object)):!object(v))throw Error('Unreadable '+key+' record.')
  }
  const cards=data.cards as Records|undefined
@@ -46,13 +52,13 @@ export function profile(store:Pick<Storage,'getItem'>){
  const earned=visible.filter(h=>Object.hasOwn(ach,h.id)).length
  const {state}=economy.ensureCardState(data.cards,starters,history,earned)
  const tokens=Math.max(0,1+(state.allPacks?visible.length:earned)+state.bonusPacks-state.opened)
- const owned=new Set<string>(),finishes=new Map<string,string>()
- for(const [person,c] of classic)if(state.owned[person]){
+ const owned=new Set<string>(['candidate:richard_marles','leader:anthony_albanese',...((data.packs??[]) as string[])]),finishes=new Map<string,string>()
+ for(const [person,c] of classic)if((data.cards as Wallet|undefined)?.owned?.[person]){
+  // Classic seeds incumbents with 1. Pack pulls carry timestamps.
+  if(starters.includes(person)&&state.owned[person]===1&&!owned.has(c.id))continue
   owned.add(c.id)
   finishes.set(c.id,economy.finishOf(state,person))
  }
- const members=(data.career as Records|undefined)?.members
- if(Array.isArray(members))for(const id of members)if(typeof id==='string'&&byId.has('candidate:'+id))owned.add('candidate:'+id)
  return {owned,finishes,tokens,dust:state.dust}
 }
 export type Profile=ReturnType<typeof profile>

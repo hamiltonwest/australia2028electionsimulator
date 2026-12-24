@@ -4,7 +4,7 @@
 
 ### Start here if taking over development
 
-Read [AGENTS.md](../AGENTS.md), then "Where things stand" at the top of the [roadmap](ROADMAP.md). Work on `main`. M5, H5 and P4.0–P4.2 are in beta. Next is P4.3, the Binder. [§2H · Wikipedia on Election Night](#2h-wikipedia-on-election-night) covers the local beta reader.
+Read [AGENTS.md](../AGENTS.md), then "Where things stand" at the top of the [roadmap](ROADMAP.md). Work on `main`. M5, H5 and P4.0–P4.3 are in beta. Next is P4.4, rewards and first-pack balance. [§2H · Wikipedia on Election Night](#2h-wikipedia-on-election-night) covers the local beta reader.
 
 This is the consolidated brief. The roadmap tracks delivery. Earlier card and interface studies include proposals and historical observations. For implemented behaviour, check the code and tests at the revision you are working on. The balance targets and event flow below are proposals unless explicitly described as shipped.
 
@@ -27,7 +27,7 @@ Keep the browser and the existing React, TypeScript and Leaflet stack. Keep the 
 | PM or opposition leader | Lead Labor or the Coalition across 150 seats. A majority requires 76. Report the leader’s own seat separately. | Illustrated questions, debate, election-night count and negotiations for a hung House. |
 | Leadership challenger | Planned | Secure individual and faction support, promise posts and face the consequences. On winning leadership, replace the active leader effect. Keep the candidate effect local and apply each once. |
 
-**Collection rule to preserve.** Start with the sitting member and actual party leader for the scenario. The intended progression unlocks a candidate across seats after a home win and an alternative leader for future runs after taking leadership and winning government. Owned Vault Legends are exceptions in either role. Keep existing card art, later restore packs and binder, and keep politician ownership separate from the stronger campaign draws proposed in section 2A. Beta wins currently award no permanent unlocks.
+**Beta collection rule.** A new player starts with the Richard Marles candidate edition in Corio and the Anthony Albanese leader edition for Labor. All other politicians require their role-specific pack edition. Local campaigns require both cards unless the team uses a free campaign manager. National campaigns require the leader. Owned Vault Legends can fill compatible roles. Keep previews open, identify required packs and distinguish collecting a politician from drawing a turn card. Wins alone grant no editions.
 
 ## 2. The live turn
 
@@ -1050,6 +1050,6 @@ Three scenarios replace On a Knife Edge, Labor Recovery and Coalition Surge. Eac
 - It changes no rules or results. Close seats have no goal, because holding on is the challenge.
 
 
-## P4.0–P4.2 · Collection and inspection
+## P4.0–P4.3 · Collection and inspection
 
-Open My Collection from the Campaign ’28 heading. The permanent wallet and album live outside release-specific campaigns. The shared inspector uses the same card face as Build. Tapping or clicking the card flips it, and swiping changes cards. Keep the controls limited to close and navigation. Preserve the separate candidate, leader and Vault editions. Use [the Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned) for the rollout and backup rules.
+Open My Collection from the Campaign ’28 heading. The binder supports favourites, missing cards, search, pack and rarity filters, and inspection of the filtered results. The permanent wallet and album live outside release-specific campaigns. The shared inspector uses the same card face as Build. Tapping or clicking the card flips it, and swiping changes cards. Keep the controls limited to close and navigation. Preserve the separate candidate, leader and Vault editions. Use [the Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned) for the rollout and backup rules.

@@ -25,3 +25,25 @@
 .albumBrowse select,.albumBrowse button{min-height:44px;border:1px solid #c8ae77;border-radius:7px;padding:0 9px;font:700 14px var(--text);color:#302317;background:#fffaf0;cursor:pointer}
 .albumBrowse select{flex:1;min-width:0}
 .albumBrowse button{background:var(--gold)}
+.cdesk dialog.albumWallet.expanded{width:min(920px,96vw);height:92dvh}
+.albumWallet .albumSwitch,.binderKinds button,.binderTools>*{text-align:center;color:#31271a;background:#fffaf0;border:1px solid #cbb688;font:700 14px var(--text);border-radius:8px;padding:9px;min-height:42px;min-width:0;cursor:pointer}
+.albumWallet .albumSwitch,.binderKinds button[aria-pressed=true]{background:#30261a;color:#ffe197}
+.albumWallet .albumSwitch{width:100%;text-align:center}
+.binderKinds,.binderTools{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.binderKinds button,.binderTools>*{flex:1 1 auto}
+.binderTools{display:grid;grid-template-columns:2fr repeat(3,1fr)}.binderTools input{cursor:text}
+.binderGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(145px,100%),1fr));gap:12px}
+.binderSlot{position:relative;border-radius:10px;box-shadow:0 3px 6px #36230825;--rim:#d6bc78}
+.binderSlot[data-grade=V],.binderSlot[data-grade=P],.binderSlot[data-grade=A]{--rim:linear-gradient(135deg,#f9d688,#d6b2ef,#84d9cf,#ffdf9c)}
+.binderSlot.missing{--rim:#d8d1bf}
+.albumWallet .binderFace{display:flex;flex-direction:column;text-align:left;gap:3px;width:100%;height:100%;padding:10px;background:linear-gradient(#fffaf0,#f7eed6) padding-box,var(--rim) border-box;border:4px solid transparent;border-radius:inherit;cursor:pointer;color:#31261a;font:600 12px/1.2 var(--text);transition:transform .14s}
+.binderFace:hover{transform:translateY(-2px)}
+.binderFace b{font:800 16px/1.1 var(--display)}
+.binderFace img{width:100%;height:auto;aspect-ratio:1.15;object-fit:cover;border-radius:4px;margin:3px 0}
+.missing .binderFace img{filter:grayscale(1);opacity:.65}
+.binderFace em{font-style:normal;margin-top:auto;padding-top:6px;color:#765322}
+.collected .binderFace em{color:#24654d}
+.albumWallet .binderStar{position:absolute;right:7px;top:32px;display:grid;place-items:center;padding:0;width:36px;height:36px;border:0;border-radius:50%;background:#231d16e8;color:white;font-size:22px;cursor:pointer}
+.albumWallet .binderStar[aria-pressed=true]{color:#ffda74}
+@media(max-width:540px){.binderGrid,.binderKinds,.binderTools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.albumWallet .binderFace{padding:6px;font-size:11px}.binderFace b{font-size:14px}.binderTools input{grid-column:1/-1;font-size:16px}.binderTools select:first-of-type{grid-column:1/-1}.binderKinds button{font-size:13px;padding:4px}}
+.albumWallet.expanded .albumX{position:sticky;float:right;top:0;background:#efe1be;z-index:2;border-radius:50%}

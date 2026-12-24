@@ -1,5 +1,6 @@
 """Exercise a non-default HQ, resume and verify both leaders."""
 import sys
+from betastart import seed_collection
 from playwright.sync_api import sync_playwright
 
 with sync_playwright() as w:
@@ -10,6 +11,7 @@ with sync_playwright() as w:
   errors=[]
   p.on('pageerror',lambda e:errors.append(e.stack) or print(e.stack,flush=True))
   p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1')
+  if party=='COA':seed_collection(p)
   def select():
    p.locator('.bd-role [data-mode=national]').click()
    p.locator(f'.bd-ticket[data-party={party}]').click()

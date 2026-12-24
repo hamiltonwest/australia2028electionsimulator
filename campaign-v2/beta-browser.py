@@ -15,7 +15,7 @@ with sync_playwright() as w:
   link.click()
   assert p.url.endswith('/campaign-build/?effects=1')
   def enter():
-   start_national(p) if mode=='national' else start_local(p)
+   start_national(p) if mode=='national' else start_local(p,'Corio')
    p.locator('.topBar').wait_for()
   def key():
    return p.evaluate("""()=>Object.keys(localStorage).find(k=>k.startsWith('beta_'+document.querySelector('meta[name=campaign-build]').content+'_'))""")

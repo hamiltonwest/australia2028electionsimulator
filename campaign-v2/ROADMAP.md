@@ -18,9 +18,9 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 **Next, in order**
 
-**P4.0–P4.2 are in beta.** P4.0 indexes 266 editions. P4.1 brings across ownership and balances. P4.2 adds card inspection to Build. Next is P4.3 Binder, then P4.4 rewards, P4.5 opening, P4.6 Store, P4.7 leader adaptations, P4.8 Vault and P4.9 mastery. See [Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned).
+**P4.0–P4.3 are in beta.** P4.0 indexes 266 editions. P4.1 brings across ownership and balances. P4.2 adds card inspection to Build. P4.3 adds the binder and pack locks. Fresh profiles start with Marles in Corio and Albanese as Labor leader. Other editions require pack ownership. Next is P4.4 rewards, P4.5 opening, P4.6 Store, P4.7 leader adaptations, P4.8 Vault and P4.9 mastery. See [Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned).
 
-1. **P4.3 · Binder** — grid, filters, favourites, missing cards and collection progress using the shared inspector.
+1. **P4.4 · Rewards** — balance repeatable token and Dust income, measure time to a playable second ticket and ensure a new player can always afford a route to their next unlock. Beta packs and purchases arrive in P4.5–6.
 2. **N1 · New cards** ([CARD-CATALOGUE](CARD-CATALOGUE.md)): the first batch of the plan for 150 different cards. Then C3 finite decks, N2, N3, N4 and C4.
 3. **National election night**, to match the local one. National campaigns still end on a plain results card. Connect the same Wikipedia page when this screen is ready.
 4. **Phase E · National questions and debate** (stages 4.2–4.3 below). It can run alongside the new cards from N2.
@@ -399,7 +399,7 @@ Use `node --experimental-strip-types cards-balance.mjs 100 anthony_albanese ali_
 
 Pressing **End turn** in the 20-turn campaign opens an itemised Campaign Dispatch modal before any between-turn press question. Every turn receives one of seven colour-coded classifications (*Exceptional breakthrough* to *Campaign disaster*), an authored Australian press headline and subhead paired with one of six contextual editorial vignettes, and a nine-phase sequential scoring sequence showcasing triggered candidate and party-leader trading cards. The dispatch includes a **National Campaign Report** tracking national two-party-preferred movement, House seat totals across Labor, Coalition and the crossbench, individual seats changing hands and projected government status, alongside achievement-style **Milestone Presentations** (crossing or losing a 76-seat majority, taking or losing the local electorate lead, debate wins, policy breakthroughs, campaign scandals and rare combinations) and optional Web Audio sound cues. Answering a between-turn press question opens a dedicated Event Consequences report retaining the original credited photograph, check stamp, directional effects and any newly created forum commitment. Every turn and press report persists in the Campaign Journal.
 
-## Stage 3.5 career progression
+## Stage 3.5 career progression (historical, superseded in beta by P4.3)
 
 Dickson, Rankin, Sydney and Grayndler start with their sitting members. A home win unlocks that candidate across seats. Labor starts with Anthony Albanese. The picker imports successful Labor government results from the original Hall of Fame and remembers them across runs. Ordinary ownership alone does not unlock a leader. Owned Vault Legends are guests in either role, regardless of their historical party. Local progress and classic rewards require the same browser profile and site origin.
 

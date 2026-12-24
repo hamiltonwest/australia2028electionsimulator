@@ -1,8 +1,8 @@
 # Campaign ’28 | The campaign build page
 
-**Status (24 December 2026):** P1, P2 and P3 are in the beta, so every seat is playable. P4.0–P4.2 add the catalogue, shared profile and inspection. P4.3 Binder is next. The Store and P5 loadout follow.
+**Status (24 December 2026):** P1, P2 and P3 are in the beta, with all 150 seats modelled. P4.0–P4.2 add the catalogue, shared profile and inspection. P4.3 adds the binder and pack-based eligibility. P4.4 rewards are next. The Store and P5 loadout follow.
 
-The page where a campaign is set up: who you play, where, under which leader, with which cards. It replaces the beta's two plain setup steps and brings in the classic campaign's leader select, Binder and Store. It uses the desk's look (DESIGN-BRIEF section 2D). **Every sitting MP can be played.**
+The page where a campaign is set up: who you play, where, under which leader, with which cards. It replaces the beta's two plain setup steps and brings in the classic campaign's leader select, Binder and Store. It uses the desk's look (DESIGN-BRIEF section 2D). **Every sitting MP can be previewed.**
 
 ## 1. What exists today
 
@@ -53,7 +53,7 @@ One page, the same frame as the desk: dark top bar and cream stock, with Fraunce
 
 ## 4. Binder and Store, re-skinned
 
-**P4.0 catalogue.** Run `node collection/generate.mjs` after roster changes. The checked snapshot has 150 candidate editions, 98 classic leaders and 18 Vault cards. Candidate numbers follow the state and seat name. Classic numbers 001–116 are retained. Permanent keys use the edition and source ID, never a display number. The Kennedy and Vault editions share Bob Katter’s identity but have separate keys. Classic traits are archival text. Only the 34 adapted regular leaders and 18 Legends have beta definitions. The campaign manager is outside the album. Eligibility still comes from career rules.
+**P4.0 catalogue.** Run `node collection/generate.mjs` after roster changes. The checked snapshot has 150 candidate editions, 98 classic leaders and 18 Vault cards. Candidate numbers follow the state and seat name. Classic numbers 001–116 are retained. Permanent keys use the edition and source ID, never a display number. The Kennedy and Vault editions share Bob Katter’s identity but have separate keys. Classic traits are archival text. Only the 34 adapted regular leaders and 18 Legends have beta definitions. The campaign manager is outside the album. The beta checks edition ownership before starting either mode.
 
 **Store plan.** State packs cost one token, leadership packs two. Each has three distinct cards and guarantees a missing card in the selected pool while possible. Tasmania has one national candidate slot, ACT and NT two. Keep the six classic Vault pools, sequential gates, one missing Legend and 1,000 Dust price. Retain tear, fan, flip, reveal and recovery on interruption. Test income and duplicate rates in P4.4 before pricing goes live.
 
@@ -163,8 +163,8 @@ What the ten taught us:
 
 ## 6. Unlocks
 
-- **Every MP can be played in their own seat from the start.** That is the “any MP” promise.
-- **Collecting a card**, from a pack or by winning with that MP, lets you field them in another seat or as party leader where the rules allow, as the beta's career unlocks already do.
+- **Start with exactly two editions** on a fresh profile, Richard Marles as Corio candidate and Anthony Albanese as Labor leader. A leader card never grants the corresponding candidate card.
+- **Collect each other edition from its pack.** Local tickets need the candidate and compatible leader. A campaign manager is free. A national run requires the selected leader. Owned Vault Legends can fill compatible roles. Wins alone cannot grant editions.
 - **Foils and rarity are cosmetic**, apart from the existing grade and trait rules.
 
 ## 7. Delivery stages
@@ -174,10 +174,10 @@ What the ten taught us:
 | **P1 · Shell** | New page layout for the 5 current seats: finder, card stage, race panel, Start, phone stepper | Nothing | Three taps to a campaign on phone and desktop. The standard game is unchanged |
 | **P2 · Data pipeline** | X1–X3 and Waves 1–2 in section 5 | P1 | Every playable seat passes the 1,000-campaign checks (calendar, free stop, affordable plan) |
 | **P3 · Any party** | Party colours and wording, rival by runner-up, campaign manager for the crossbench (X4 and Waves 3–4 built, section 5) | P2 wave 1 | A Coalition MP and an independent each finish 21 days with correct colours throughout |
-| **P4 · Binder and Store** | Re-skinned album and packs on the shared economy | P1 | Tokens and Dust match the classic save. Play follows the career eligibility rules |
+| **P4 · Binder and Store** | Re-skinned album and packs on the shared economy | P1 | Tokens and Dust match the classic save. Play requires the appropriate editions |
 | **P5 · Loadout** | Choose or ban cards for your deck | C3 decks | Every loadout still has an affordable plan every day |
 
-**Fit with the roadmap.** P1 and P4 change no rules, so they can run now alongside B2. P2 and P3 change results, so B2's balance pass should include a sample of the new seats once wave 1 is in.
+**Fit with the roadmap.** P1 and P4 leave vote calculations unchanged, so they can run now alongside B2. P2 and P3 change results, so B2's balance pass should include a sample of the new seats once wave 1 is in.
 
 ## P1 as built
 
@@ -215,11 +215,20 @@ Chosen from three drafts: A's three columns with B's card table. Code in `Build.
 
 ### P4.1 · Shared collection
 
-The Campaign ’28 heading opens My Collection. Read the original permanent wallet, honours, classic Hall of Fame and beta career in place. Classic owns its saved balances. The beta uses the same starter and retroactive Dust calculation without writing a second copy. A home win counts as a candidate edition. Classic ownership alone never grants a campaign win. Backup covers those four records and excludes active runs. Restore is for an empty browser profile only. The 64 unadapted leaders count towards ownership but are not playable yet.
+The Campaign ’28 heading opens My Collection. Read the original permanent wallet, honours, classic Hall of Fame and beta career in place. Classic owns its saved balances. The beta uses the same starter and retroactive Dust calculation without writing a second copy. Backups include those four records plus beta pack editions and favourites, excluding active runs. Restore is for an empty browser profile only. The 64 unadapted leaders count towards ownership but are not playable yet.
 
 
 ### P4.2 · Interactive trading cards
 
 Open a card from Build or select an owned edition in My Collection. Tap or click either face to turn it over. Enter and Space work on the focused card. There is no separate flip control. Swipe or use the arrows to inspect adjacent cards, and press Escape to return. Vertical movement scrolls long backs. The classic frame, foil, flip and glare styles come from campaign.css through the Vite extractor. The viewer adapts the original pointer geometry for touch and respects reduced motion.
 
-Build displays current campaign traits. The archive labels original leadership rules as Classic. Viewing an unadapted card never activates its old effects. The next stage, P4.3, should open this same viewer from the Binder grid. Run `python3 collection-browser.py 4917` and `python3 collection-restore-browser.py 4917` against a build served from the repository root.
+Build displays current campaign traits. The archive labels original leadership rules as Classic. Viewing an unadapted card never activates its old effects. The Binder grid opens this same viewer. Run `python3 collection-browser.py 4917` and `python3 collection-restore-browser.py 4917` against a build served from the repository root.
+
+
+### P4.3 · Binder and pack access
+
+Open Campaign ’28, then Open Card Binder. Search the 266 editions by name, seat or number. Filter by role, collection status, pack group and rarity. Stars save favourites including missing cards. Inspections follow the filtered list. Locked tickets stay visible and identify required packs. Test with `python3 binder-browser.py 4917` on a clean profile.
+
+Use `packsKey` in collection/profile.ts for the permanent list of edition IDs from future beta openings. Preserve real Classic pulls and Vault records, excluding Classic starter markers (value 1 on the five incumbent IDs). Classic saves do not retain a complete acquisition history. Imported wins and career results never independently unlock an edition. Never write beta starters into Classic. The standard campaign retains its original career rules.
+
+P4.4 must test the first playable unlock from a two-card start. Avoid spending the only token on an unusable ticket with no route to earn its partner. Include rewards for repeat Corio and Labor campaigns and show which cards complete a playable ticket before purchase. P4.5 and P4.6 implement opening and purchasing.
