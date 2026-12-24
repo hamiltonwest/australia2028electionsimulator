@@ -34,7 +34,7 @@ export function HtvEvent({national,who,seat,colours,front,defaults,power,unity,f
   setDeal(d)
  }
  // Only your own party's card is shown or edited: other parties' cards are theirs to print.
- const html=htvCardHtml(me,{o,f:Math.max(0,F0[me]+follow)},front,{edit:true,edited:o.join()!==defaults[me].join(),
+ const html=htvCardHtml(me,{o,f:Math.max(0,F0[me]+follow)},front,{edit:true,edited:o.join()!==honour(deal,defaults[me],who).join(),
   followNote:national?'This sample card sets the order for all 150 divisions.':follow?'Booth coverage '+(follow>0?'+':'−')+Math.abs(Math.round(follow*100))+' points from your standing in each area tonight.':'Your standing tonight sets how many booths you can staff.'})
  function act(a:HtvAction){
   if(a.kind==='move')setO(prev=>{const n=prev.slice();[n[a.k],n[a.k+a.d]]=[n[a.k+a.d],n[a.k]];return n})

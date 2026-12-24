@@ -47,6 +47,12 @@ with sync_playwright() as w:
   assert p.locator('.htvDeal').count()==3 and p.locator('.htvcard').count()==1
   assert p.locator('.htvSheet').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
   p.locator('.htvDeal').nth(1).click()
+  # On the Coalition card, demoting One Nation restores the original order but breaks the swap.
+  p.locator('[data-mv="1"][data-k="0"]').click()
+  p.locator('.htvWarn').wait_for()
+  assert p.locator('.htvPrint').is_disabled()
+  p.locator('.htvrs').click()
+  p.locator('.htvWarn').wait_for(state='detached')
   p.screenshot(path=f'/tmp/print{width}.png')
   p.locator('.htvPrint').click()
   p.locator('.planePin').wait_for(state='attached')
