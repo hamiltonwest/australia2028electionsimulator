@@ -602,3 +602,17 @@ for strategy in open friend cross; do
   TICKET=$strategy node --import ./beta-env.mjs national-balance.mjs 5 early
 done
 ```
+
+### P4.7 · Local leadership
+
+Run `LEADER_SWEEP=1 node --experimental-strip-types b2-local.mjs 20`. In Mid-Term Blues, compare the adaptive player with each new leader against the first default for the same seat and 20 matching seeds. These 1,380 runs cover 64 alternatives and five defaults. The figures are changes in the player's mean final vote share in percentage points, averaged equally across alternatives.
+
+| Seat | Alternatives | Average change | Range of leader means vs default |
+| --- | ---: | ---: | ---: |
+| Bowman | 27 | −0.09 | −2.49 to +2.96 |
+| Wide Bay | 15 | −0.49 | −2.63 to +1.59 |
+| Ryan | 11 | +0.32 | −0.18 to +0.70 |
+| Bradfield | 7 | −0.40 | −0.47 to −0.27 |
+| Farrer | 4 | −0.10 | −0.46 to +0.41 |
+
+This is an initial check with one seat per group. Recheck Michaelia Cash, Tim Wilson and Mark Vaile across more seats and seeds before tuning. All seven advisers trailed the free manager in Bradfield. Check other independent seats and strategies before deciding whether advisers need a boost. The three-seed Corio baseline matched the preceding build exactly.

@@ -51,13 +51,13 @@ const seats=process.env.SEATS?process.env.SEATS.split(','):Object.keys(homes)
 const decisionIds=['extra','doorknock','release','shadow','standby','barbecue','phonebank','postal','radio','mediation']
 if(file!==undefined)writeSync(file,'revision,seat,policy,seed,shift,'+Object.keys(scenarios).map(s=>s+'_share,'+s+'_primary').join(',')+',pp_earned,pp_spent,pp_left,decisions,standing_mean,areas_visited,low_turns,backfires\n')
 const expected=a=>a.swing(true)*a.odds/100+a.swing(false)*(1-a.odds/100)
-function campaign(seat,seed,policy,lean){
+function campaign(seat,seed,policy,lean,leader=leadersOf(seat)[0]){
  const sites=localSites(seat)
  let later
  // The same saved game is asked for up to three times a day. Replay it once.
  const seen=new Map()
  const run=s=>{let k=seen.get(s);if(!k||k.later!==later)seen.set(s,k={later,state:lean?play(s,sites,lean,later,lean.worth):play(s,sites)});return k.state}
- let save={...begin(seed,leadersOf(seat)[0],homes[seat]),experiment:true}
+ let save={...begin(seed,leader,homes[seat]),experiment:true}
  let low=0,backfires=0
  const taken={}
  for(let i=0;i<DAYS;i++){
@@ -119,6 +119,25 @@ function campaign(seat,seed,policy,lean){
  return {cards:save.htv?overrides(save.htv,defaults,rivalReply(seed,save.htv.deal,save.htv.who)):undefined,groups:g.groups,shift:g.shift,earned,spent,left:pp.balance,taken,standing,areas:new Set(g.standingLog.map(x=>x.area).filter(Boolean)).size,low,backfires}
 }
 const share=(seat,seed,shift,scenario,cards)=>house(onlySeat(data,seat),engine.count,seat,shift/100,nationalTrail(seed,DAYS,data,engine.count,scenario).swing,scenario,cards,undefined,sideOf(seat)).local
+// Paired beta leadership smoke test. All leaders in a party face the same hands and opponent seeds.
+if(process.env.LEADER_SWEEP==='1'){
+ const {localLeaders}=await import('./collection/access.ts')
+ const {profiles}=await import('./leaderProfiles.ts')
+ for(const seat of ['Bowman','Wide Bay','Ryan','Bradfield','Farrer']){
+  const ids=[leadersOf(seat)[0],...localLeaders(seat).filter(id=>Object.hasOwn(profiles,id))]
+  const totals=ids.map(()=>0)
+  for(let seed=0;seed<seeds;seed++){
+   const lean=leanOf(seat,seed,main)
+   ids.forEach((id,i)=>{
+    const result=campaign(seat,seed,'adaptive',lean,id)
+    const t=share(seat,seed,result.shift,main,result.cards)
+    totals[i]+=shareOf(t,sideOf(seat))
+   })
+  }
+  console.log(JSON.stringify({seat,scenario:main,seeds,mean:totals[0]/seeds,deltas:Object.fromEntries(ids.slice(1).map((id,i)=>[id,(totals[i+1]-totals[0])/seeds]))}))
+ }
+ process.exit(0)
+}
 const summary=[]
 for(const seat of seats)for(const policy of ['none','random','adaptive','spender']){
  const row={seat,policy,n:0,shift:0,share:{},wins:{},pp:[0,0,0],taken:{},low:0,backfires:0,within:{}}

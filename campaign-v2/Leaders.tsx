@@ -6,7 +6,7 @@ import {betaScenarios,house,scenarios,standardScenarios,type Scenario} from './h
 import {d} from './Local'
 import {homes,seatNames,eligible,incumbent,progress,type SeatName} from './progress'
 import {useState} from 'react'
-import {leaders,type Leader} from './calendar'
+import {leaders,originalLeaders,type Leader} from './calendar'
 import {effects} from './cardRun'
 import {nominees,localTraits,type Nominee} from './nominees'
 import '../assets/css/campaign.css?card-front'
@@ -73,7 +73,7 @@ export function Leaders({scenario,setScenario,seat,change,open,back}:{scenario:S
  const p=progress(localStorage)
  const start=house(d,window.ENGINE.count,seat,0,undefined,scenario)
  const members=(Object.keys(nominees) as Nominee[]).filter(id=>eligible(p,seat,id,incumbent))
- const options=(Object.keys(leaders) as Leader[]).filter(id=>eligible(p,seat,homes[seat],id))
+ const options=(Object.keys(originalLeaders) as (keyof typeof originalLeaders)[]).filter(id=>eligible(p,seat,homes[seat],id))
  return <div className="leadPick cmp">
  <small>{seat} · Labor · {runLength} · {candidate?'2':'1'} of 2</small>
  <h1>{candidate?'Choose your party leader':'Choose your local candidate'}</h1>

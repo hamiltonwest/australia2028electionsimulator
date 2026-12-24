@@ -1,0 +1,77 @@
+import type {Good,Bad} from './memberEffects.ts'
+
+// Local leadership editions. The same effect keys drive both the rules and their printed values.
+// Group membership and artwork come from the original pack, never from a candidate's seat.
+export const profiles={
+ // Liberal
+ andrew_hastie:['Defence Briefing','rivalMedia','Local Pushback','localDiary'],
+ julian_leeser:['Community Dialogue','forumLocal','Broadcast Pressure','mediaOdds'],
+ gladys_berejiklian:['Daily Briefing','mediaMedia','Repeat Scrutiny','repeat'],
+ tim_wilson:['Suburban Outreach','venueLocal','Rival Spotlight','rivalOdds'],
+ jacinta_nampijinpa_price:['Talkback Reach','mediaDiary','Forum Friction','forum'],
+ ted_obrien:['Energy Pitch','mediaLocal','Repeat Questions','repeat'],
+ matt_kean:['Local Climate Pitch','localMedia','Rival Pressure','rival'],
+ peter_costello:['Dispatch Box','allMedia','Local Disconnect','localCrew'],
+ alex_hawke:['Field Organisers','localCrew','Press Scrutiny','mediaOdds'],
+ julie_bishop:['Diplomatic Pitch','forumMedia','Repeat Fatigue','repeat'],
+ david_crisafulli:['Field Discipline','allLocal','National Spotlight','mediaCrew'],
+ jane_hume:['Economics Desk','venueMedia','Forum Pressure','forum'],
+ dan_tehan:['Listening Tour','forum','Press Pressure','mediaCrew'],
+ jeff_kennett:['Direct Challenge','rival','Media Scrutiny','mediaOdds'],
+ mike_baird:['Neighbourhood Forums','forumLocal','Repeat Fatigue','repeat'],
+ michaelia_cash:['Workplace Debate','rivalForum','Local Strain','localCrew'],
+ josh_frydenberg:['Economic Briefing','mediaMedia','Local Strain','localCrew'],
+ christopher_pyne:['Debate Floor','rivalLocal','Broadcast Fatigue','mediaDiary'],
+ zoe_mckenzie:['Fresh Pitch','fresh','Rival Pressure','rivalOdds'],
+ steven_marshall:['Local Partnerships','localLocal','Repeat Fatigue','repeat'],
+ james_paterson:['Security Briefing','rivalMedia','Forum Pressure','forum'],
+ dominic_perrottet:['Budget Launch','venueMedia','Rival Pressure','rival'],
+ sussan_ley:['Suburban Listening','forum','Repeat Fatigue','repeat'],
+ tony_abbott:['Campaign Challenge','rivalLocal','Press Scrutiny','mediaOdds'],
+ peter_dutton:['Security Pitch','rivalMedia','Local Strain','localCrew'],
+ campbell_newman:['Field Push','venueLocal','Forum Pressure','forum'],
+ scott_morrison:['Broadcast Blitz','allMedia','Repeat Fatigue','repeat'],
+ // Nationals
+ john_anderson:['Regional Dialogue','forumLocal','Media Fatigue','mediaDiary'],
+ david_littleproud:['Regional Challenge','rivalLocal','Press Team Strain','mediaCrew'],
+ anne_webster:['Health Forums','forum','Media Scrutiny','mediaOdds'],
+ warren_truss:['Regional Network','localCrew','Repeat Fatigue','repeat'],
+ darren_chester:['Broad Coalition','mixed','Rival Pressure','rivalOdds'],
+ bridget_mckenzie:['Regional Coverage','localMedia','Repeat Scrutiny','repeat'],
+ michael_mccormack:['Country Tour','venueLocal','Broadcast Pressure','mediaOdds'],
+ pat_conaghan:['Local Briefing','localLocal','Press Team Strain','mediaCrew'],
+ mark_vaile:['Trade Dialogue','forumMedia','Rival Pressure','rival'],
+ dugald_saunders:['Country Radio','mediaLocal','Rival Pressure','rivalOdds'],
+ sam_birrell:['Regional Bridge','mixed','Repeat Fatigue','repeat'],
+ keith_pitt:['Resources Pitch','rival','Broadcast Fatigue','mediaDiary'],
+ perin_davey:['Water Forums','rivalForum','Press Scrutiny','mediaOdds'],
+ kevin_hogan:['Community Network','localLocal','Media Fatigue','mediaDiary'],
+ john_barilaro:['Direct Challenge','rival','Repeat Fatigue','repeat'],
+ // Greens
+ mehreen_faruqi:['Urban Organising','allLocal','Rival Pressure','rivalOdds'],
+ sarah_hanson_young:['Youth Outreach','mediaLocal','Forum Pressure','forum'],
+ adam_bandt:['Housing Campaign','venueLocal','Media Fatigue','mediaDiary'],
+ max_chandler_mather:['Doorstep Network','allLocal','Repeat Fatigue','repeat'],
+ elizabeth_watson_brown:['Community Design','forumLocal','Rival Pressure','rival'],
+ larissa_waters:['Climate Briefing','mediaMedia','Rival Pressure','rivalOdds'],
+ richard_di_natale:['Health Outreach','forum','Rival Pressure','rival'],
+ nick_mckim:['Cost of Living Debate','rivalForum','Media Fatigue','mediaDiary'],
+ steph_hodgins_may:['Volunteer Network','localCrew','Rival Pressure','rival'],
+ christine_milne:['Climate Pitch','localMedia','Forum Pressure','forum'],
+ penny_allman_payne:['Education Forums','forumMedia','Rival Pressure','rivalOdds'],
+ // Independent advisers
+ monique_ryan:['Health Forums','forumLocal','Rival Pressure','rivalOdds'],
+ zali_steggall:['Community Campaign','allLocal','Broadcast Pressure','mediaOdds'],
+ malcolm_turnbull:['National Profile','mediaDiary','Rival Pressure','rival'],
+ allegra_spender:['Economic Outreach','mediaLocal','Press Team Strain','mediaCrew'],
+ kerryn_phelps:['Health Briefing','forumMedia','Media Fatigue','mediaDiary'],
+ simon_holmes_a_court:['Campaign Network','mixed','Press Scrutiny','mediaOdds'],
+ cathy_mcgowan:['Grassroots Teams','localLocal','Rival Pressure','rivalOdds'],
+ // One Nation
+ barnaby_joyce:['Regional Challenge','rivalLocal','Repeat Fatigue','repeat'],
+ malcolm_roberts:['Grassroots Debate','rivalForum','Press Team Strain','mediaCrew'],
+ cory_bernardi:['Talkback Challenge','rivalMedia','Repeat Fatigue','repeat'],
+ mark_latham:['Direct Debate','rival','Forum Pressure','forum']
+} as const satisfies Record<string,readonly [string,Good,string,Bad]>
+export type NewLeader=keyof typeof profiles
+export const profileIds=Object.keys(profiles) as NewLeader[]

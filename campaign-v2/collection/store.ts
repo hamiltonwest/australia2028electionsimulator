@@ -1,6 +1,6 @@
 import {cards,pool,type Edition} from './catalogue.ts'
-import {canUse,leaderId,nationalId} from './access.ts'
-import {leadersOf,type SeatName} from '../progress.ts'
+import {canUse,leaderId,nationalId,localLeaders} from './access.ts'
+import {type SeatName} from '../progress.ts'
 import type {Leader} from '../calendar.ts'
 import type {Profile} from './profile.ts'
 
@@ -15,14 +15,14 @@ const locals=cards.filter(c=>c.kind==='candidate')
 export function ticketFor(c:Edition,album:Profile):Ticket|undefined{
  if(!c.adapted||c.kind==='vault')return
  if(c.seat){
-  const leader=leadersOf(c.seat).find(id=>canUse(album,leaderId(id)))
+  const leader=localLeaders(c.seat).find(id=>canUse(album,leaderId(id)))
   if(leader)return {seat:c.seat as SeatName,leader}
   return
  }
  for(const party of ['ALP','COA'] as const)if(c.id===nationalId(party))return {party}
  const leader=c.person as Leader
  const seat=locals.find(x=>x.seat&&album.owned.has(x.id)&&
-  (leadersOf(x.seat).includes(leader)||c.pool==='ALP'&&leadersOf(x.seat)[0]==='anthony_albanese'))?.seat
+  localLeaders(x.seat).includes(leader))?.seat
  if(seat)return {seat:seat as SeatName,leader}
 }
 export function stock(kind:keyof typeof shelves,key:string,album:Profile){

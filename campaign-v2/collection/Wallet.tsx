@@ -1,3 +1,5 @@
+import {leaders,type Leader} from '../calendar'
+import {effects} from '../cardRun'
 import type {Ticket} from './store'
 import {Packs} from './Packs'
 import {useRef,useState} from 'react'
@@ -11,9 +13,12 @@ import './wallet.css'
 
 function archiveFace(c:Edition,render:(c:Edition)=>React.ReactNode):Face{
  const local=c.kind==='candidate'
- return {id:c.id,person:{...c,number:+c.number||0,total:116},traits:c.traits,
-  badge:local?'Candidate':c.kind==='vault'?'Vault Legend':'Party Leader',
-  caption:c.seat??'Classic',code:local?c.party:c.pool==='ONP'?'ON':c.pool,
+ const id=c.person as Leader
+ const leader=c.kind==='leader'&&c.adapted?leaders[id]:undefined
+ const traits=leader?[leader.strength,effects[id][0],leader.liability,effects[id][1]]:c.traits
+ return {id:c.id,person:{...c,number:+c.number||0,total:116},traits,
+  badge:local?'Candidate':c.kind==='vault'?'Vault Legend':c.pool==='IND'?'Campaign Adviser':'Party Leader',
+  caption:c.seat??(leader?'Local Campaign':'Classic'),code:local?c.party:c.pool==='ONP'?'ON':c.pool,
   service:c.seat?memberService[c.seat]:undefined,art:local?render(c):undefined}
 }
 export function Wallet({value,render,refresh,play}:{play:(ticket:Ticket)=>void,refresh:()=>void,value:Profile|null,render:(c:Edition)=>React.ReactNode}){

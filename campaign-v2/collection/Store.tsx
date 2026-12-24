@@ -4,8 +4,6 @@ import {shelves,titles,stock,ticketFor} from './store'
 import {costs} from './rewards'
 import {type Profile,type Regular} from './profile'
 import {Inspector,type Face} from './TradingCard'
-import {leadersOf} from '../progress'
-import {leaders} from '../calendar'
 import './store.css'
 
 export const palette:Record<string,string>={ALP:'#a42539',LIB:'#144b9d',NAT:'#08714e',GRN:'#297139',ONP:'#b45a12',IND:'#565371',VIC:'#34317c',NSW:'#246892',QLD:'#873051',TAS:'#246757',NT:'#a24c28',WA:'#996e1b',ACT:'#355c91',SA:'#96333b',KAP:'#934229',DEM:'#bb6424'}
@@ -35,7 +33,7 @@ export function Store({album,dialog,open,face}:Props){
   if(!c.adapted)return 'Classic only'
   const ticket=ticketFor(c,album)
   if(ticket)return 'party' in ticket?'National campaign':c.seat?'Ready · '+c.seat:'Ready with '+ticket.seat
-  return c.seat?'Needs '+leaders[leadersOf(c.seat)[0]].name:'Needs a matching candidate'
+  return c.seat?'Needs a compatible leader':'Needs a matching candidate'
  }
  const split=kind==='candidate'&&['ACT','NT','TAS'].includes(key)
  const outside=key==='TAS'?1:2

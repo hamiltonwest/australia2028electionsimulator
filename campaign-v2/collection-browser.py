@@ -33,6 +33,7 @@ with sync_playwright() as w:
   assert viewer.locator('.inspectActions button').count()==2
   flip()
   p.wait_for_timeout(500)
+  assert 'CAMPAIGN TRAITS' in viewer.inner_text().upper()
   assert 'CLASSIC TRAITS' in viewer.inner_text().upper()
   p.keyboard.press('ArrowRight')
   assert 'Hastie' not in viewer.inner_text()

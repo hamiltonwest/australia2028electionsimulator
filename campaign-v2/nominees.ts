@@ -1,5 +1,5 @@
 import {adaptedTraits,style} from './vault.ts'
-import {leaders} from './calendar.ts'
+import {originalLeaders as leaders} from './calendar.ts'
 import {members} from './members.ts'
 import {effectWords,memberEffect,type Stop} from './memberEffects.ts'
 import {atRival,isForum,type Pick3} from './hand.ts'

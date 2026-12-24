@@ -1,5 +1,6 @@
+import {profiles} from './leaderProfiles'
 import {Ticket,type Face} from './collection/TradingCard'
-import {canUse,homeReady,nationalId,leaderId,packName} from './collection/access'
+import {canUse,localLeaders,homeReady,nationalId,leaderId,packName} from './collection/access'
 import {byId} from './collection/catalogue'
 import {profile} from './collection/profile'
 import {Wallet} from './collection/Wallet'
@@ -269,7 +270,7 @@ function Picker({label,items,value,pick,attr}:{label:string,items:Item[],value?:
   {more>0&&<button className="bd-more" aria-label={label+' · show '+more+' more'} aria-expanded={all} onClick={()=>show(!all)}>+{more}</button>}
   {all&&<div className="bd-grid" role="dialog" aria-label={'All '+label.toLowerCase()+'s'}>
    <header>
-    <b>{label==='Candidate'?'Candidates':'Party Leaders'}</b>
+    <b>{label==='Candidate'?'Candidates':label==='Adviser'?'Campaign Advisers':'Party Leaders'}</b>
     {available<items.length&&<span>{available} of {items.length} available</span>}
     <button className="bd-x" aria-label="Close" onClick={()=>show(false)}>
      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m4 4 12 12M16 4 4 16"/></svg>
@@ -328,7 +329,8 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
  const nominee=pickedNominee&&members.includes(pickedNominee)?pickedNominee:home
  // Party leaders come only from the candidate's own party.
  const guest=nominee&&nominees[nominee].grade==='V'?nominees[nominee].party:undefined
- const sameParty=side==='ALP'?(Object.keys(leaders) as Leader[]).filter(id=>leaders[id].party===(guest??'ALP')):[...leadersOf(seat),...(Object.keys(leaders) as Leader[]).filter(id=>leaders[id].grade==='V'&&suits(seat,id))]
+ const sameParty=localLeaders(seat,guest)
+ const adviser=row.party==='IND'
  const options:Leader[]=ready?sameParty.filter(id=>canUse(album,leaderId(id))):[incumbent]
  const leader:Leader=options.includes(pickedLeader)?pickedLeader:options[0]??leadersOf(seat)[0]
  // The figure follows the seat's own party when it is in the final two, otherwise the seat's leader.
@@ -421,12 +423,12 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
   id:leaderId(leader),
   code:lead.grade==='V'||side==='ALP'?undefined:leader==='campaign_manager'?row.party:lead.party,
   person:served(lead,leaderService[leader]),service:lead.grade==='V'?undefined:leaderService[leader],
-  party:leader,badge:leader==='campaign_manager'?'Your Team':'Party Leader',caption:leader==='campaign_manager'?seat:'Party-Wide',
+  party:leader,badge:leader==='campaign_manager'?'Your Team':adviser?'Campaign Adviser':'Party Leader',caption:leader==='campaign_manager'||adviser?seat:'Party-Wide',
   traits:[lead.strength,effects[leader][0],lead.liability,leaderWords(leader,nominee)[1]]
  }]:[]
  const title=mode==='national'?nat.name+' for '+(party==='ALP'?'Labor':'the Coalition'):(cand?.name??row.member)+' in '+seat
  // Draft A (ticket): one heading, the leader on its own line and the facts as chips.
- const lead2=mode==='national'?<>{nat.office} · <b>national campaign</b></>:ready?leader==='campaign_manager'?<>with your own <b>campaign team</b></>:<>with <b>{lead.name}</b> as leader</>:<>{seat} arrives in a later wave</>
+ const lead2=mode==='national'?<>{nat.office} · <b>national campaign</b></>:ready?leader==='campaign_manager'?<>with your own <b>campaign team</b></>:<>with <b>{lead.name}</b> as {adviser?'adviser':'leader'}</>:<>{seat} arrives in a later wave</>
  const diffWord=mode==='local'?difficulty(local1.margin,local1.winner===mine):''
  const unit=runLength.split(' ')[1]
  const chips:{key:string,pre?:string,n?:string|number,post?:string,tone?:string}[]=mode==='national'?[{key:'d',n:DAYS,post:' '+unit},{key:'s',n:150,post:' seats'},{key:'g',n:76,post:' to govern'},{key:'b',pre:'Base ',n:base}]:
@@ -505,8 +507,8 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
     </div>
     {mode==='local'&&ready&&<div className="bd-pickers">
      {members.length>1&&<Picker label="Candidate" value={nominee} pick={id=>setNominee(id as Nominee)} items={members.map(id=>({id,name:nominees[id].name,art:pickerArt(nominees[id]),open:canUse(album,(nominees[id].grade==='V'?'vault:':'candidate:')+id)}))}/>}
-     {sameParty.length>1&&<Picker label="Party Leader" value={leader} pick={id=>setLeader(id as Leader)} attr="data-leader"
-      items={sameParty.filter(id=>leaders[id].grade!=='V'||options.includes(id)).map(id=>({id,name:leaders[id].name,art:pickerArt(leaders[id]),open:options.includes(id),vault:leaders[id].grade==='V'}))}/>}
+     {sameParty.length>1&&<Picker label={adviser?"Adviser":"Party Leader"} value={leader} pick={id=>setLeader(id as Leader)} attr="data-leader"
+      items={sameParty.filter(id=>leaders[id].grade!=='V'||options.includes(id)).map(id=>({id,name:leaders[id].name,art:Object.hasOwn(profiles,id)?leaders[id].art:pickerArt(leaders[id]),open:options.includes(id),vault:leaders[id].grade==='V'}))}/>}
     </div>}
     {mode==='local'&&!ready&&(row.party==='ALP'||coalitionCodes.has(row.party))&&<button className="bd-alt" onClick={()=>{setParty(row.party==='ALP'?'ALP':'COA');setMode('national')}}>Lead {row.party==='ALP'?'Labor':'the Coalition'} nationally instead →</button>}
    </section>
@@ -549,7 +551,7 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
     <button className="bd-start" disabled={!canStart} onClick={start}>{locked?'Cards Required':waiting?'Loading '+seat+'…':saveLabel}<span aria-hidden="true">→</span></button>
    </aside>
   </div>
-  <div className="bd-dock">{mode==='local'&&ready&&cand?<span className="bd-faces" aria-label={summary}><img src={'../'+pickerArt(cand).src} alt=""/><img src={'../'+pickerArt(lead).src} alt=""/></span>:<p><span>{summary}</span><b>{mode==='national'?(tally[party]??0)+' seats':difficulty(local1.margin,local1.winner===mine)}</b></p>}
+  <div className="bd-dock">{mode==='local'&&ready&&cand?<span className="bd-faces" aria-label={summary}><img src={'../'+pickerArt(cand).src} alt=""/><img src={'../'+(Object.hasOwn(profiles,leader)?lead.art:pickerArt(lead)).src} alt=""/></span>:<p><span>{summary}</span><b>{mode==='national'?(tally[party]??0)+' seats':difficulty(local1.margin,local1.winner===mine)}</b></p>}
    {step<2?<button className="bd-start" onClick={()=>go(step+1)}>Next: {step===0?'The Cards':'The Race'} <span aria-hidden="true">→</span></button>:
    <button className="bd-start" disabled={!canStart} onClick={start}>{locked?'Cards Required':waiting?'Loading '+seat+'…':saveLabel}<span aria-hidden="true">→</span></button>}</div>
  </div>

@@ -1,6 +1,6 @@
 # Campaign ’28 | The campaign build page
 
-**Status (24 December 2026):** P1, P2 and P3 are in the beta, with all 150 seats modelled. P4.0–P4.2 add the catalogue, shared profile and inspection. P4.3 adds the binder and pack-based eligibility. P4.4 adds shared campaign rewards. P4.5 adds regular packs and doubled beta rewards. P4.6 adds the Pack Store. P4.7 leader adaptations are next. The Store and P5 loadout follow.
+**Status (24 December 2026):** P1, P2 and P3 are in the beta, with all 150 seats modelled. P4.0–P4.2 add the catalogue, shared profile and inspection. P4.3 adds the binder and pack-based eligibility. P4.4 adds shared campaign rewards. P4.5 adds regular packs and doubled beta rewards. P4.6 adds the Pack Store. P4.7 adapts all remaining regular leaders. Next is P4.8 Vault purchasing.
 
 The page where a campaign is set up: who you play, where, under which leader, with which cards. It replaces the beta's two plain setup steps and brings in the classic campaign's leader select, Binder and Store. It uses the desk's look (DESIGN-BRIEF section 2D). **Every sitting MP can be previewed.**
 
@@ -215,7 +215,7 @@ Chosen from three drafts: A's three columns with B's card table. Code in `Build.
 
 ### P4.1 · Shared collection
 
-The Campaign ’28 heading opens My Collection. Read the original permanent wallet, honours, classic Hall of Fame and beta career in place. Classic owns its saved balances. The beta uses the same starter and retroactive Dust calculation without writing a second copy. Backups include those four records plus beta pack editions and favourites, excluding active runs. Restore is for an empty browser profile only. The 64 unadapted leaders count towards ownership but are not playable yet.
+The Campaign ’28 heading opens My Collection. Read the original permanent wallet, honours, classic Hall of Fame and beta career in place. Classic owns its saved balances. The beta uses the same starter and retroactive Dust calculation without writing a second copy. Backups include those four records plus beta pack editions and favourites, excluding active runs. Restore is for an empty browser profile only. Existing ownership carries over to the newly adapted leaders.
 
 
 ### P4.2 · Interactive trading cards
@@ -269,13 +269,19 @@ Beta income is doubled from P4.4. The starter token, prior balances, Classic rew
 | Alternate a goal win with a loss missing the goal | 59 | 61 | 63 |
 | Miss every goal | 89 | 92 | 95 |
 
-Median regular purchases total 132 packs, 183 earned tokens after the starter token and 24,020 Dust from seals and duplicates alone. The 248 regular cards are collectible now. P4.7 must adapt 64 leaders before they can be used. P4.8 adds beta Vault purchasing. Prices and the full completion calculation remain projections until that stage.
+Median regular purchases total 132 packs, 183 earned tokens after the starter token and 24,020 Dust from seals and duplicates alone. The 248 regular cards are collectible now. All 248 regular editions can now be used on compatible tickets. P4.8 adds beta Vault purchasing. Prices and the full completion calculation remain projections until that stage.
 
 
 ### P4.6 · Pack Store
 
 From Campaign ’28, open the Pack Store in My Collection or the binder. The felt shelf displays eight candidate packs, six leadership packs and six preview-only Vault packs. On narrow screens swipe the shelf horizontally. Each pack shows its missing count and the preview lists playable missing cards first, followed by other missing and owned editions. Inspecting or cancelling costs nothing. The ticket count covers the named pool only. Extra interstate slots are identified separately. It is a count of possible tickets, not a promise to draw them.
 
-Candidate previews check the leader or campaign manager for that seat. Leadership previews require the matching candidate for local play, except that the two national leaders can head straight to their national campaign setup. Classic-only cards show their status before spending. Completed packs are unavailable and suggest an incomplete group with the most playable missing cards in the same category. Vault packs remain previews until P4.8.
+Candidate previews check the leader or campaign manager for that seat. Leadership previews require the matching candidate for local play, except that the two national leaders can head straight to their national campaign setup. Show a missing partner requirement before spending. Completed packs are unavailable and suggest an incomplete group with the most playable missing cards in the same category. Vault packs remain previews until P4.8.
 
 After revealing all three cards, Build with a newly playable politician selects a compatible ticket on the Cards step. The player reviews the ticket and starts or resumes explicitly. Keep this path on the existing wallet transaction. Run `python3 store-browser.py 4917`, `python3 packs-browser.py 4917` and `npm test`. New leader adaptations in P4.7 should update the catalogue, Build and collection/store.ts together.
+
+### P4.7 · Local leadership
+
+The 64 new profiles in `leaderProfiles.ts` cover 27 Liberal, 15 Nationals, 11 Greens, seven independent and four One Nation cards. Keep `originalLeaders` stable for the standard game and sitting member portraits. Use the shared effect predicates and descriptions from `memberEffects.ts`. Preserve original numbers, pack assignments, artwork and Classic wording. Only the beta effects score.
+
+Use `localLeaders` for Build, playable draws and Store suggestions. An owned compatible alternative works even without the default. Keep the independent campaign manager free. Never infer a national unlock from local compatibility. Run `node --experimental-strip-types --test leaderProfiles.test.mjs` and `python3 local-leaders-browser.py 4917` alongside the collection checks. See [measured balance](BALANCE-B2.md#p47--local-leadership).

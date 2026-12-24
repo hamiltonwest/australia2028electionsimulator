@@ -1,5 +1,5 @@
 import {daily} from './days.ts'
-import {leaders,type Leader} from './calendar.ts'
+import {leaders,originalLeaders,type Leader} from './calendar.ts'
 import {type Nominee} from './nominees.ts'
 import {memberSeats,otherSeats} from './members.ts'
 import {sideOf} from './sides.ts'
@@ -31,7 +31,7 @@ export function progress(store:StoragePort):Progress{
  if(Array.isArray(history))for(const result of history){
   if(result?.gov===true&&!result.ab&&result.party==='ALP')wins.add(result.leader)
  }
- const ids=Object.keys(leaders) as Leader[]
+ const ids=Object.keys(originalLeaders) as Leader[]
  const unlocked=ids.filter(id=>leaders[id].grade!=='V'&&wins.has(id))
  const vault=ids.filter(id=>leaders[id].grade==='V'&&owned?.[id])
  const members=seatNames.map(s=>homes[s]).filter(id=>list(saved?.members).includes(id))

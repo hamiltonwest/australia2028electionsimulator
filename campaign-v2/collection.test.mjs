@@ -16,7 +16,7 @@ test('P4 · the committed catalogue matches all source cards, traits, credits an
   assert.ok(card.traits.length===4&&card.traits.every(Boolean),card.id)
   if(card.kind!=='candidate')assert.equal(+card.number,collection[card.person].number)
  }
- assert.equal(cards.filter(c=>!c.adapted).length,64)
+ assert.equal(cards.filter(c=>!c.adapted).length,0)
  assert.deepEqual(editions('bob_katter').map(c=>c.kind),['vault','candidate'])
 })
 test('P4 · every edition belongs to its own pack family',()=>{

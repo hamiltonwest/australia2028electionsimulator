@@ -406,7 +406,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   const base=all?.reduce((n,c)=>n+c.reach,0)??0
   const line=(name:string|undefined|false,n:number):[string,string][]=>name&&n?[[name,(n>0?'+':'−')+Math.abs(n)]]:[]
   const lines:[string,string][]|undefined=a?[['Three cards','+'+base],...line(a.pair.name||false,a.pair.boost),...line('Today’s Issue',a.matched?9:0),...line('Repeated Diary card',a.repeat?-9:0),
-   ...line(person.name,a.local.reach),...line(leaderCard.name+(leader==='campaign_manager'?'':', party leader'),a.trait.reach),...line('Rival’s '+(a.tacticName??'tactic').toLowerCase(),a.adjustment),
+   ...line(person.name,a.local.reach),...line(leaderCard.name+(leader==='campaign_manager'?'':side==='IND'?', campaign adviser':', party leader'),a.trait.reach),...line('Rival’s '+(a.tacticName??'tactic').toLowerCase(),a.adjustment),
    ['Total reach',String(a.power)],['Reach needed to gain ground',String(a.pressure)]]:undefined
   const n=picked.length
   return <div className={'cdesk'+(current?'':' noHand')+(save.review||pending?' reviewing':'')} data-view={view} data-mark={marks?[marks.diary&&'diary',marks.rival&&'rival',marks.unity&&'unity',marks.support&&'support'].filter(Boolean).join(' ')||undefined:undefined}
@@ -425,7 +425,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
     you={close=><div className="youPanel">
      <div className="youHead"><img src={'../'+photo.src} alt="" data-party={named(side)}/><div><h3>{person.name}</h3><p>{mine.adj} candidate for {seat}</p><p><b>Goal · Hold {seat}</b></p></div></div>
      <dl className="traits"><dt className="good">{localTraits[nominee][0]}</dt><dd>{withIcons(localTraits[nominee][1])}</dd><dt className="bad">{localTraits[nominee][2]}</dt><dd>{withIcons(localTraits[nominee][3])}</dd>
-      <dt>{leader==='campaign_manager'?'':'Party Leader · '}{leaderCard.name}{nominee===leader?' (you)':''}</dt><dd>{withIcons(leaderWords(leader,trial?nominee:undefined).join(' '))}</dd></dl>
+      <dt>{leader==='campaign_manager'?'':side==='IND'?'Campaign Adviser · ':'Party Leader · '}{leaderCard.name}{nominee===leader?' (you)':''}</dt><dd>{withIcons(leaderWords(leader,trial?nominee:undefined).join(' '))}</dd></dl>
      <details className="journal" open={history.length>0}><summary>Campaign Journal · {history.length}</summary>
       {history.length?<div onClick={e=>{if((e.target as Element).closest('button'))close()}}>{history.slice().reverse().map((entry,rev)=>{
   const n=history.length-1-rev

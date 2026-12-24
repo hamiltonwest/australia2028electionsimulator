@@ -1410,7 +1410,7 @@
     "Jacinta Nampijinpa Price",
     "Matt Canavan"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:angus_taylor",
@@ -1462,7 +1462,7 @@
     "Tim Wilson",
     "Matt Canavan"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:david_shoebridge",
@@ -1538,7 +1538,7 @@
     "Dominic Perrottet",
     "Matt Canavan"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:tanya_plibersek",
@@ -1589,7 +1589,7 @@
     "Julian Leeser",
     "Matt Canavan"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:jacinta_nampijinpa_price",
@@ -1615,7 +1615,7 @@
     "Andrew Hastie",
     "Matt Canavan"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:john_anderson",
@@ -1641,7 +1641,7 @@
     "Mark Vaile",
     "Peter Costello"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:ted_obrien",
@@ -1667,7 +1667,7 @@
     "Sussan Ley",
     "Matt Canavan"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:matt_kean",
@@ -1693,7 +1693,7 @@
     "Tim Wilson",
     "Sam Birrell"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:peter_costello",
@@ -1719,7 +1719,7 @@
     "Josh Frydenberg",
     "John Anderson"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:alex_hawke",
@@ -1745,7 +1745,7 @@
     "Angus Taylor",
     "Michael McCormack"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:julie_bishop",
@@ -1771,7 +1771,7 @@
     "Ben Morton",
     "Matt Canavan"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:monique_ryan",
@@ -1796,7 +1796,7 @@
    "ticket": [
     "Zoe Daniel"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:matt_canavan",
@@ -1848,7 +1848,7 @@
     "Ted O'Brien",
     "David Littleproud"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:jane_hume",
@@ -1874,7 +1874,7 @@
     "Tim Wilson",
     "Bridget McKenzie"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:dan_tehan",
@@ -1900,7 +1900,7 @@
     "Sarah Henderson",
     "Matt Canavan"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:jeff_kennett",
@@ -1926,7 +1926,7 @@
     "Dan Tehan",
     "Anne Webster"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:mike_baird",
@@ -1952,7 +1952,7 @@
     "Gladys Berejiklian",
     "Kevin Hogan"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:michaelia_cash",
@@ -1978,7 +1978,7 @@
     "Andrew Hastie",
     "David Littleproud"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:richard_marles",
@@ -2029,7 +2029,7 @@
     "Kevin Hogan",
     "Angus Taylor"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:josh_frydenberg",
@@ -2055,7 +2055,7 @@
     "Jane Hume",
     "Matt Canavan"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:mehreen_faruqi",
@@ -2080,7 +2080,7 @@
    "ticket": [
     "David Shoebridge"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:anne_webster",
@@ -2106,7 +2106,7 @@
     "Sam Birrell",
     "Dan Tehan"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:christopher_pyne",
@@ -2132,7 +2132,7 @@
     "Simon Birmingham",
     "Matt Canavan"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:warren_truss",
@@ -2158,7 +2158,7 @@
     "Llew O'Brien",
     "Angus Taylor"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:zoe_mckenzie",
@@ -2184,7 +2184,7 @@
     "Tim Wilson",
     "Darren Chester"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:sarah_hanson_young",
@@ -2209,7 +2209,7 @@
    "ticket": [
     "Mehreen Faruqi"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:darren_chester",
@@ -2235,7 +2235,7 @@
     "Anne Webster",
     "Angus Taylor"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:steven_marshall",
@@ -2261,7 +2261,7 @@
     "Nicolle Flint",
     "Matt Canavan"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:james_paterson",
@@ -2287,7 +2287,7 @@
     "Andrew Hastie",
     "Matt Canavan"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:dominic_perrottet",
@@ -2313,7 +2313,7 @@
     "Matt Kean",
     "Matt Canavan"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:sussan_ley",
@@ -2339,7 +2339,7 @@
     "Ted O'Brien",
     "Matt Canavan"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:adam_bandt",
@@ -2364,7 +2364,7 @@
    "ticket": [
     "Max Chandler-Mather"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:max_chandler_mather",
@@ -2389,7 +2389,7 @@
    "ticket": [
     "Elizabeth Watson-Brown"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:tony_abbott",
@@ -2415,7 +2415,7 @@
     "Julie Bishop",
     "Matt Canavan"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:barnaby_joyce",
@@ -2440,7 +2440,7 @@
    "ticket": [
     "Pauline Hanson"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:bridget_mckenzie",
@@ -2466,7 +2466,7 @@
     "Matt Canavan",
     "Angus Taylor"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:michael_mccormack",
@@ -2492,7 +2492,7 @@
     "Michelle Landry",
     "Angus Taylor"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:elizabeth_watson_brown",
@@ -2517,7 +2517,7 @@
    "ticket": [
     "Max Chandler-Mather"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:peter_dutton",
@@ -2543,7 +2543,7 @@
     "Angus Taylor",
     "David Littleproud"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:pat_conaghan",
@@ -2569,7 +2569,7 @@
     "Kevin Hogan",
     "Julian Leeser"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:zali_steggall",
@@ -2594,7 +2594,7 @@
    "ticket": [
     "Allegra Spender"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:malcolm_turnbull",
@@ -2619,7 +2619,7 @@
    "ticket": [
     "Kerryn Phelps"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:larissa_waters",
@@ -2644,7 +2644,7 @@
    "ticket": [
     "David Shoebridge"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:richard_di_natale",
@@ -2669,7 +2669,7 @@
    "ticket": [
     "Nick McKim"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:nick_mckim",
@@ -2694,7 +2694,7 @@
    "ticket": [
     "Larissa Waters"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:allegra_spender",
@@ -2719,7 +2719,7 @@
    "ticket": [
     "Monique Ryan"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:campbell_newman",
@@ -2745,7 +2745,7 @@
     "Tim Nicholls",
     "Matt Canavan"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:mark_vaile",
@@ -2771,7 +2771,7 @@
     "John Anderson",
     "Angus Taylor"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:dugald_saunders",
@@ -2797,7 +2797,7 @@
     "Kevin Hogan",
     "Dominic Perrottet"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:kerryn_phelps",
@@ -2822,7 +2822,7 @@
    "ticket": [
     "Allegra Spender"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:tony_burke",
@@ -2872,7 +2872,7 @@
    "ticket": [
     "Sarah Hanson-Young"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:christine_milne",
@@ -2897,7 +2897,7 @@
    "ticket": [
     "Nick McKim"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:penny_allman_payne",
@@ -2922,7 +2922,7 @@
    "ticket": [
     "Larissa Waters"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:simon_holmes_a_court",
@@ -2947,7 +2947,7 @@
    "ticket": [
     "Zali Steggall"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:sam_birrell",
@@ -2973,7 +2973,7 @@
     "Darren Chester",
     "Jane Hume"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:roger_cook",
@@ -3074,7 +3074,7 @@
     "Matt Canavan",
     "Ted O'Brien"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:perin_davey",
@@ -3100,7 +3100,7 @@
     "Michael McCormack",
     "Sussan Ley"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:kristina_keneally",
@@ -3251,7 +3251,7 @@
     "Pat Conaghan",
     "Angus Taylor"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:john_barilaro",
@@ -3277,7 +3277,7 @@
     "Michael McCormack",
     "Angus Taylor"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:chris_minns",
@@ -3377,7 +3377,7 @@
    "ticket": [
     "Helen Haines"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:stephen_conroy",
@@ -3602,7 +3602,7 @@
    "ticket": [
     "Tyron Whitten"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:ed_husic",
@@ -3727,7 +3727,7 @@
    "ticket": [
     "Malcolm Roberts"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:andrew_leigh",
@@ -3803,7 +3803,7 @@
     "Josh Frydenberg",
     "Matt Canavan"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "leader:mark_latham",
@@ -3828,7 +3828,7 @@
    "ticket": [
     "Pauline Hanson"
    ],
-   "adapted": false
+   "adapted": true
   },
   {
    "id": "candidate:steve_georganas",

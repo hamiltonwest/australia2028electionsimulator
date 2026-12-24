@@ -1,3 +1,5 @@
+import {classic} from './collection/catalogue.ts'
+import {profiles,profileIds,type NewLeader} from './leaderProfiles.ts'
 import {longDates} from './days.ts'
 import {dates,news} from './game.ts'
 import standard from './leaders.json' with {type:'json'}
@@ -21,7 +23,14 @@ const known=Object.fromEntries(Object.entries(roster).map(([id,p])=>[id,{
  ...p,strength:title(p.strength),liability:title(p.liability)
 }])) as typeof roster
 /** Leaders of the other parties, and the campaign manager who stands behind an independent (beta). */
-const leaders={...known,...others}
+export const originalLeaders={...known,...others}
+const additions=Object.fromEntries(profileIds.map(id=>{
+ const card=classic.get(id)!
+ const [strength,,liability]=profiles[id]
+ return [id,{name:card.name,art:card.art,grade:card.grade,number:Number(card.number),total:116,
+  party:card.pool==='ONP'?'ON':card.pool,strength,liability}]
+})) as Record<NewLeader,typeof others.angus_taylor>
+const leaders={...originalLeaders,...additions}
 export type Leader=keyof typeof leaders
 export {leaders}
 export {longDates}

@@ -72,12 +72,12 @@ export type BreakdownLine={
  mark:'★'|'✕'|'•'
  label:string
  value:string
- art?:{src:string,pos?:string,role:'Candidate'|'Party Leader',name:string,grade:string}
+ art?:{src:string,pos?:string,role:'Candidate'|'Party Leader'|'Campaign Adviser',name:string,grade:string}
 }
 
 export type AbilityShowcase={
  key:'candidate'|'leader'
- role:'Candidate'|'Party Leader'
+ role:'Candidate'|'Party Leader'|'Campaign Adviser'
  name:string
  party:string
  grade:string
@@ -126,7 +126,7 @@ export function abilityShowcases(entry:TurnResult,nominee?:Nominee,leader?:Leade
   ].filter(Boolean).join(' · ')
   cards.push({
    key:'leader',
-   role:'Party Leader',
+   role:person.party==='IND'?'Campaign Adviser':'Party Leader',
    name:person.name,
    party:person.party,
    grade:person.grade,
@@ -192,7 +192,7 @@ export function dispatchLines(entry:TurnResult,nominee?:Nominee,leader?:Leader):
    mark:positive?'★':'✕',
    label:`Leader · ${person.name} (${traitName})`,
    value:parts,
-   art:{src:person.art.src,pos:person.art.pos,role:'Party Leader',name:person.name,grade:person.grade}
+   art:{src:person.art.src,pos:person.art.pos,role:person.party==='IND'?'Campaign Adviser':'Party Leader',name:person.name,grade:person.grade}
   })
  }
  if(a.odds<100){
@@ -287,7 +287,7 @@ export function buildScoringTimeline(entry:TurnResult,nominee?:Nominee,leader?:L
  if(a.trait.note&&leader){
   t+=stepGap+40
   reach+=a.trait.reach
-  steps.push({phase:5,key:'leader',atMs:t,reach,caption:`Party leader card · ${leaders[leader].name}`})
+  steps.push({phase:5,key:'leader',atMs:t,reach,caption:`${leaders[leader].party==='IND'?'Campaign adviser':'Party leader'} card · ${leaders[leader].name}`})
  }
  if(a.odds<100){
   t+=stepGap+30

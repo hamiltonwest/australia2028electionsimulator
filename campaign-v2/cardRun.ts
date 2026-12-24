@@ -1,3 +1,4 @@
+import {profiles,profileIds,type NewLeader} from './leaderProfiles.ts'
 import {daily,DAYS,lateFrom} from './days.ts'
 import {voteDay,voteScale} from './voting.ts'
 import type {Sites} from './places.ts'
@@ -243,7 +244,8 @@ export function reply(save:CardSave,sites:Sites,option:number,lean?:Lean):CardSa
 }
 
 /** The other parties' leaders use the same strengths and weaknesses as candidates do. */
-const otherLeaders={angus_taylor:['mediaMedia','rival'],matt_canavan:['rivalLocal','mediaCrew'],pauline_hanson:['rival','repeat'],david_shoebridge:['forum','mediaCrew'],campaign_manager:['localCrew','mediaDiary']} as const satisfies Partial<Record<Leader,[Good,Bad]>>
+const additions=Object.fromEntries(profileIds.map(id=>[id,[profiles[id][1],profiles[id][3]]])) as Record<NewLeader,[Good,Bad]>
+const otherLeaders={...additions,angus_taylor:['mediaMedia','rival'],matt_canavan:['rivalLocal','mediaCrew'],pauline_hanson:['rival','repeat'],david_shoebridge:['forum','mediaCrew'],campaign_manager:['localCrew','mediaDiary']} as const satisfies Partial<Record<Leader,[Good,Bad]>>
 type OtherLeader=keyof typeof otherLeaders
 // Local adaptations of the classic traits. Keep the numbers visible in the preview.
 export const effects={
