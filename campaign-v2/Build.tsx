@@ -454,7 +454,7 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
     <Emblem/>
     <Wallet play={ticket=>{
      if('party' in ticket){setParty(ticket.party);setMode('national')}
-     else{setQuery('');setFilter('All');setMode('local');setSeat(ticket.seat);setNominee(undefined);setLeader(ticket.leader)}
+     else{setQuery('');setFilter('All');setMode('local');setSeat(ticket.seat);setNominee(ticket.nominee);setLeader(ticket.leader)}
      go(1)
     }} refresh={()=>refresh(v=>v+1)} value={album} render={c=><Cork name={c.name} seat={c.seat!} party={c.party} photo={imageOf(c.name)} fallback={c.art}/>}/>
    </div>

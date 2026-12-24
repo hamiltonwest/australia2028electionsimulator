@@ -18,9 +18,9 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 **Next, in order**
 
-**P4.0–P4.7 are in beta.** P4.0 indexes 266 editions. P4.1 brings across ownership and balances. P4.2 adds card inspection to Build. P4.3 adds the binder and pack locks. Fresh profiles start with Marles in Corio and Albanese as Labor leader. Other editions require pack ownership. P4.4 pays repeatable campaign rewards into the shared wallet. P4.5 adds regular pack opening from My Collection and doubles beta rewards. P4.6 adds the Pack Store, playable ticket previews and a shortcut to Build. P4.7 makes all 98 regular leaders playable on compatible local tickets. P4.8 Vault and P4.9 mastery follow. See [Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned).
+**P4.0–P4.8 are in beta.** P4.0 indexes 266 editions. P4.1 brings across ownership and balances. P4.2 adds card inspection to Build. P4.3 adds the binder and pack locks. Fresh profiles start with Marles in Corio and Albanese as Labor leader. Other editions require pack ownership. P4.4 pays repeatable campaign rewards into the shared wallet. P4.5 adds regular pack opening from My Collection and doubles beta rewards. P4.6 adds the Pack Store, playable ticket previews and a shortcut to Build. P4.7 makes all 98 regular leaders playable on compatible local tickets. P4.8 enables all six Vault packs with the Classic gates, 1,000 Dust price and one new Legend per tear. P4.9 mastery follows. See [Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned).
 
-1. **P4.8 · Vault packs** — enable purchases for the six Vault groups. Check Dust pricing, ownership shared with Classic, duplicate protection and recovery before enabling purchases. [Store brief](BUILD-BRIEF.md#p46--pack-store).
+1. **P4.9 · Mastery** — plan visible career progress for collected editions. Preserve pack ownership, the shared wallet and campaign balance. [Store brief](BUILD-BRIEF.md#p48--vault-packs).
 2. **N1 · New cards** ([CARD-CATALOGUE](CARD-CATALOGUE.md)): the first batch of the plan for 150 different cards. Then C3 finite decks, N2, N3, N4 and C4.
 3. **National election night**, to match the local one. National campaigns still end on a plain results card. Connect the same Wikipedia page when this screen is ready.
 4. **Phase E · National questions and debate** (stages 4.2–4.3 below). It can run alongside the new cards from N2.

@@ -2,7 +2,7 @@ import {useRef,useState,useEffect,type CSSProperties} from 'react'
 import {Store,palette} from './Store'
 import {ticketFor,type Ticket} from './store'
 import {byId,type Edition} from './catalogue'
-import {tear,finishPack,type Profile,type Regular} from './profile'
+import {tear,finishPack,type Profile,type PackKind} from './profile'
 import {costs} from './rewards'
 import {TradingCard,Inspector,type Face} from './TradingCard'
 import '../../assets/css/campaign.css?pack-opening'
@@ -13,7 +13,7 @@ const star=<svg viewBox="22 19 76 76"><path d="M60 25L67.86 49.18L93.29 49.18L73
 const locked=<T,>(action:()=>T)=>navigator.locks?navigator.locks.request('campaign-28-wallet',action):Promise.resolve().then(action)
 type Props={play:(ticket:Ticket)=>void,album:Profile,refresh:()=>void,face:(c:Edition)=>Face,binder:()=>void}
 export function Packs({play,album,refresh,face,binder}:Props){
- const [selection,choose]=useState<{kind:Regular,key:string}>({kind:'candidate',key:'VIC'}),[error,warn]=useState('')
+ const [selection,choose]=useState<{kind:PackKind,key:string}>({kind:'candidate',key:'VIC'}),[error,warn]=useState('')
  const [shown,show]=useState<number[]>([]),[up,rise]=useState(false)
  const [inspect,view]=useState<number>()
  const dialog=useRef<HTMLDialogElement>(null),row=useRef<HTMLDivElement>(null)
@@ -21,10 +21,10 @@ export function Packs({play,album,refresh,face,binder}:Props){
  const store=useRef<HTMLDialogElement>(null)
  const receipt=album.opening
  const {kind,key}=receipt??selection
- const cost=costs[kind],price=cost+' token'+(cost===1?'':'s')
+ const vault=kind==='vault',cost=costs[kind],price=vault?cost.toLocaleString('en-AU')+' Dust':cost+' token'+(cost===1?'':'s')
  const results=receipt?.items.map(i=>byId.get(i.id)!)??[]
- const complete=shown.length===3
- const name=(k:Regular)=>k==='candidate'?'Candidate':'Leadership'
+ const complete=results.length>0&&shown.length===results.length
+ const name=(k:PackKind)=>k==='candidate'?'Candidate':k==='vault'?'Vault':'Leadership'
  const serial=useRef(album.serial)
  useEffect(()=>{
   show([]);rise(false);view(undefined)
@@ -59,7 +59,7 @@ export function Packs({play,album,refresh,face,binder}:Props){
   if(toBinder)binder()
   if(ticket)play(ticket)
  }
- const best=results.some(c=>['P','A'].includes(c.grade))?'A':results.some(c=>c.grade==='B')?'B':'C'
+ const best=vault?'A':results.some(c=>['P','A'].includes(c.grade))?'A':results.some(c=>c.grade==='B')?'B':'C'
  return <>
   <div className="packPick">
    <button onClick={()=>receipt?open():store.current?.showModal()}>{receipt?'Resume '+key+' Pack':'Open Pack Store →'}</button>
@@ -95,8 +95,8 @@ export function Packs({play,album,refresh,face,binder}:Props){
         <span className="pk-foil"/><span className="pk-seam l"/><span className="pk-seam r"/><span className="pk-crimp b"/><span className="pk-perf"/>
         <span className="pk-brand"><small>Australia</small><b>2028</b><em className="pk-ser">{name(kind)} Series</em></span>
         <span className="pk-emb packSeal">{key}</span>
-        <span className="pk-title"><b>{name(kind)} Pack</b><em>3 cards + 40 Dust</em></span>
-        <span className="pk-odds">{price} · {album.tokens} available</span>
+        <span className="pk-title"><b>{name(kind)} Pack</b><em>{vault?'1 new Legend':'3 cards + 40 Dust'}</em></span>
+        <span className="pk-odds">{price} · {vault?album.dust.toLocaleString()+' Dust':album.tokens} available</span>
        </span>
        <span className="pk-strip" aria-hidden="true">{strip}<span className="pk-peel">{strip}</span><span className="pk-tearline"/></span>
       </button>
@@ -115,16 +115,16 @@ export function Packs({play,album,refresh,face,binder}:Props){
       <span className="pk-sparks">{Array.from({length:26},(_,i)=><i key={i} style={{'--a':i*360/26+'deg','--d':120+i%6*24+'px','--t':i%4*.05+'s'} as CSSProperties}/>)}</span>
      </div>
      <div className="packFoot">
-      <div role="status">{error||(!receipt?'Swipe across the foil to open':complete?results.filter((_,i)=>!receipt.items[i].dust).length+' new · +'+receipt.total+' Dust including '+receipt.seal+' seal bonus':shown.length+' / 3 revealed · Tap each card')}</div>
+      <div role="status">{error||(!receipt?'Swipe across the foil to open':vault?(complete?'Vault Legend collected · '+album.dust.toLocaleString()+' Dust left':'Tap to reveal your Legend'):complete?results.filter((_,i)=>!receipt.items[i].dust).length+' new · +'+receipt.total+' Dust including '+receipt.seal+' seal bonus':shown.length+' / 3 revealed · Tap each card')}</div>
       <div>
        <button onClick={()=>close()}>{complete?'Done':receipt?'Finish Later':'Cancel'}</button>
-       {!receipt?<button onClick={spend}>Open · {price}</button>:complete?<button onClick={()=>close(true)}>Open Binder</button>:<button disabled={!up} onClick={()=>show([0,1,2])}>Reveal All</button>}
+       {!receipt?<button onClick={spend}>Open · {price}</button>:complete?<button onClick={()=>close(true)}>Open Binder</button>:<button disabled={!up} onClick={()=>show(results.map((_,i)=>i))}>{vault?'Reveal Legend':'Reveal All'}</button>}
       </div>
       {complete&&<div className="packPlay">{results.map((c,i)=>{
        const ticket=ticketFor(c,album)
        return ticket&&!receipt?.items[i].dust?<button key={c.id} onClick={()=>close(false,ticket)}>Build with {c.name} →</button>:null
       })}</div>}
-      {receipt&&<div className="packSteps">{results.map((c,i)=><button key={i} onClick={()=>row.current?.children[i]?.scrollIntoView({block:'nearest',inline:'center'})}>{i+1}{shown.includes(i)?' ✓':''}</button>)}</div>}
+      {receipt&&!vault&&<div className="packSteps">{results.map((c,i)=><button key={i} onClick={()=>row.current?.children[i]?.scrollIntoView({block:'nearest',inline:'center'})}>{i+1}{shown.includes(i)?' ✓':''}</button>)}</div>}
      </div>
     </div>
    </div>

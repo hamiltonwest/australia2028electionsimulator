@@ -1,6 +1,6 @@
 # Campaign ’28 | The campaign build page
 
-**Status (24 December 2026):** P1, P2 and P3 are in the beta, with all 150 seats modelled. P4.0–P4.2 add the catalogue, shared profile and inspection. P4.3 adds the binder and pack-based eligibility. P4.4 adds shared campaign rewards. P4.5 adds regular packs and doubled beta rewards. P4.6 adds the Pack Store. P4.7 adapts all remaining regular leaders. Next is P4.8 Vault purchasing.
+**Status (24 December 2026):** P1, P2 and P3 are in the beta, with all 150 seats modelled. P4.0–P4.2 add the catalogue, shared profile and inspection. P4.3 adds the binder and pack-based eligibility. P4.4 adds shared campaign rewards. P4.5 adds regular packs and doubled beta rewards. P4.6 adds the Pack Store. P4.7 adapts all remaining regular leaders. P4.8 enables Vault purchases. Next is P4.9 mastery.
 
 The page where a campaign is set up: who you play, where, under which leader, with which cards. It replaces the beta's two plain setup steps and brings in the classic campaign's leader select, Binder and Store. It uses the desk's look (DESIGN-BRIEF section 2D). **Every sitting MP can be previewed.**
 
@@ -11,7 +11,7 @@ The page where a campaign is set up: who you play, where, under which leader, wi
 | Choose who | “Choose your leader”: 98 leader cards in party tabs, search, filters (Unlocked, Vault, Headliners, Comebacks, Fresh, factions), Random, favourites | Two steps: a seat drop-down (5 seats, each with its own MP), then the party leader card |
 | Settings | Mode (Free, Today’s challenge, Ironman), difficulty, opening scenario | Starting conditions drop-down |
 | Collection | **Binder**: album No. 001–116, completion by party and rarity, Card Dust, foil upgrades to Platinum and Prism | My Collection under Campaign ’28, shared balances, collected editions and backups |
-| Shop | **Card Store**: Series 1–3 packs bought with pack tokens (one per honour, then one per campaign), Vault packs with Dust, pack-opening animation | Pack Store with state and party previews, classic opening animation and a Vault preview |
+| Shop | **Card Store**: Series 1–3 packs bought with pack tokens (one per honour, then one per campaign), Vault packs with Dust, pack-opening animation | Pack Store with state and party previews, classic opening animation and six Vault packs |
 | Other | Compare two leaders, Hall and profile, Honours (215) | Electorate explorer, 10-turn version link |
 | Look | Light newsprint site, typewriter labels | Navy header and plain form controls. It does not match the desk yet |
 
@@ -53,7 +53,7 @@ One page, the same frame as the desk: dark top bar and cream stock, with Fraunce
 
 ## 4. Binder and Store, re-skinned
 
-**P4.0 catalogue.** Run `node collection/generate.mjs` after roster changes. The checked snapshot has 150 candidate editions, 98 classic leaders and 18 Vault cards. Candidate numbers follow the state and seat name. Classic numbers 001–116 are retained. Permanent keys use the edition and source ID, never a display number. The Kennedy and Vault editions share Bob Katter’s identity but have separate keys. Classic traits are archival text. Only the 34 adapted regular leaders and 18 Legends have beta definitions. The campaign manager is outside the album. The beta checks edition ownership before starting either mode.
+**P4.0 catalogue.** Run `node collection/generate.mjs` after roster changes. The checked snapshot has 150 candidate editions, 98 classic leaders and 18 Vault cards. Candidate numbers follow the state and seat name. Classic numbers 001–116 are retained. Permanent keys use the edition and source ID, never a display number. The Kennedy and Vault editions share Bob Katter’s identity but have separate keys. Classic traits are archival text. All 98 regular leaders and 18 Legends have beta definitions. The campaign manager is outside the album. The beta checks edition ownership before starting either mode.
 
 **Store plan.** State packs cost one token, leadership packs two. Each has three distinct cards and guarantees a missing card in the selected pool while possible. Tasmania has one national candidate slot, ACT and NT two. Fill these slots from other jurisdictions. Keep the six classic Vault pools, sequential gates, one missing Legend and 1,000 Dust price. Retain tear, fan, flip, reveal and recovery on interruption. Test income and duplicate rates in P4.4 before pricing goes live.
 
@@ -261,7 +261,7 @@ Open the Campaign ’28 wallet and choose one of eight candidate or six leadersh
 
 Beta income is doubled from P4.4. The starter token, prior balances, Classic rewards and prices stay unchanged. Each regular pack awards 40 Dust plus 50 for Common or unnumbered duplicates, 80 for Bronze, 120 for Silver, 200 for Gold and 360 for Holo Rare or Prism. Use `python3 packs-browser.py 4917` and `node --experimental-strip-types collection-balance.mjs`.
 
-**Collection projection.** Across 1,000 seeded collections starting with Marles, Albanese and one token, open only incomplete pools. Start with NT, ACT and Tasmania to make use of the cross-state slots. Then finish the other state and leadership pools. Reserve all Dust for 18 future Vault packs at 1,000 each. Exclude other rewards, foil spending and practice. Approximate 10th, 50th and 90th percentiles for campaigns to collect 266 editions follow.
+**Collection projection.** Across 1,000 seeded collections starting with Marles, Albanese and one token, open only incomplete pools. Start with NT, ACT and Tasmania to make use of the cross-state slots. Then finish the other state and leadership pools. Reserve all Dust for 18 Vault packs at 1,000 each. Exclude other rewards, foil spending and practice. Approximate 10th, 50th and 90th percentiles for campaigns to collect 266 editions follow.
 
 | Results | 10th | Median | 90th |
 | --- | ---: | ---: | ---: |
@@ -269,14 +269,14 @@ Beta income is doubled from P4.4. The starter token, prior balances, Classic rew
 | Alternate a goal win with a loss missing the goal | 59 | 61 | 63 |
 | Miss every goal | 89 | 92 | 95 |
 
-Median regular purchases total 132 packs, 183 earned tokens after the starter token and 24,020 Dust from seals and duplicates alone. The 248 regular cards are collectible now. All 248 regular editions can now be used on compatible tickets. P4.8 adds beta Vault purchasing. Prices and the full completion calculation remain projections until that stage.
+Median regular purchases total 132 packs, 183 earned tokens after the starter token and 24,020 Dust from seals and duplicates alone. P4.8 makes all 266 editions collectible. Rerunning the simulation produced the same medians. Actual progress depends on pack order, results and other Dust spending.
 
 
 ### P4.6 · Pack Store
 
-From Campaign ’28, open the Pack Store in My Collection or the binder. The felt shelf displays eight candidate packs, six leadership packs and six preview-only Vault packs. On narrow screens swipe the shelf horizontally. Each pack shows its missing count and the preview lists playable missing cards first, followed by other missing and owned editions. Inspecting or cancelling costs nothing. The ticket count covers the named pool only. Extra interstate slots are identified separately. It is a count of possible tickets, not a promise to draw them.
+From Campaign ’28, open the Pack Store in My Collection or the binder. The felt shelf displays eight candidate packs, six leadership packs and six Vault packs. On narrow screens swipe the shelf horizontally. Each pack shows its missing count and the preview lists playable missing cards first, followed by other missing and owned editions. Inspecting or cancelling costs nothing. The ticket count covers the named pool only. Extra interstate slots are identified separately. It is a count of possible tickets, not a promise to draw them.
 
-Candidate previews check the leader or campaign manager for that seat. Leadership previews require the matching candidate for local play, except that the two national leaders can head straight to their national campaign setup. Show a missing partner requirement before spending. Completed packs are unavailable and suggest an incomplete group with the most playable missing cards in the same category. Vault packs remain previews until P4.8.
+Candidate previews check the leader or campaign manager for that seat. Leadership previews require the matching candidate for local play, except that the two national leaders can head straight to their national campaign setup. Show a missing partner requirement before spending. Completed packs are unavailable and suggest an incomplete group with the most playable missing cards in the same category. Vault groups use the separate Dust rules below.
 
 After revealing all three cards, Build with a newly playable politician selects a compatible ticket on the Cards step. The player reviews the ticket and starts or resumes explicitly. Keep this path on the existing wallet transaction. Run `python3 store-browser.py 4917`, `python3 packs-browser.py 4917` and `npm test`. New leader adaptations in P4.7 should update the catalogue, Build and collection/store.ts together.
 
@@ -285,3 +285,11 @@ After revealing all three cards, Build with a newly playable politician selects 
 The 64 new profiles in `leaderProfiles.ts` cover 27 Liberal, 15 Nationals, 11 Greens, seven independent and four One Nation cards. Keep `originalLeaders` stable for the standard game and sitting member portraits. Use the shared effect predicates and descriptions from `memberEffects.ts`. Preserve original numbers, pack assignments, artwork and Classic wording. Only the beta effects score.
 
 Use `localLeaders` for Build, playable draws and Store suggestions. An owned compatible alternative works even without the default. Keep the independent campaign manager free. Never infer a national unlock from local compatibility. Run `node --experimental-strip-types --test leaderProfiles.test.mjs` and `python3 local-leaders-browser.py 4917` alongside the collection checks. See [measured balance](BALANCE-B2.md#p47--local-leadership).
+
+### P4.8 · Vault packs
+
+Use Classic’s vaultPackStatus and applyVaultPack with the catalogue’s original IDs and Nationals subdivision. Labor has five Legends, Liberal five, Nationals four and Greens one. Collect all 15 to open KAP, then obtain Katter to open both Democrats. Each tear spends 1,000 Dust, so all 18 cost 18,000 Dust from empty. Preserve Pack Tokens, regular pack counters and prior timestamps. Save the Classic ownership record, beta edition, purchase count, Dust balance and single-card receipt together. A restored receipt is already paid.
+
+Build with a Legend prefers an owned same-party candidate. Otherwise use the Legend in both local roles, using the existing guest rule in Corio for a party without a matching seat. The player reviews the ticket before launch. Classic rules remain on the reverse for reference.
+
+Run `node --test vault-packs.test.mjs` and `python3 vault-browser.py 4917`. The tests cover six pools, gating, duplicate prevention, backups, rejected writes, recovery and a local ticket after a single-card reveal. Repeat regular pack and Store checks alongside these tests.

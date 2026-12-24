@@ -71,7 +71,7 @@ function Back({card,reverse,owned,finish}:{card:Face,reverse:boolean,owned:boole
    <span className="tc-bsec"><b className="tc-bk">{card.caption==='Classic'?'Classic Traits':'Campaign Traits'}</b>
     <span className="tc-btxt"><b>+ {good}</b>{bonus}</span>
     <span className="tc-btxt"><b>− {bad}</b>{cost}</span></span>
-   {c?.kind==='leader'&&card.caption!=='Classic'&&<span className="tc-bsec">
+   {c&&c.kind!=='candidate'&&card.caption!=='Classic'&&<span className="tc-bsec">
     <b className="tc-bk">Classic Traits · Original Game Only</b>
     <span className="tc-btxt"><b>+ {c.traits[0]}</b>{c.traits[1]}</span>
     <span className="tc-btxt"><b>− {c.traits[2]}</b>{c.traits[3]}</span>

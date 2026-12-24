@@ -14,7 +14,7 @@ import './wallet.css'
 function archiveFace(c:Edition,render:(c:Edition)=>React.ReactNode):Face{
  const local=c.kind==='candidate'
  const id=c.person as Leader
- const leader=c.kind==='leader'&&c.adapted?leaders[id]:undefined
+ const leader=!local&&c.adapted?leaders[id]:undefined
  const traits=leader?[leader.strength,effects[id][0],leader.liability,effects[id][1]]:c.traits
  return {id:c.id,person:{...c,number:+c.number||0,total:116},traits,
   badge:local?'Candidate':c.kind==='vault'?'Vault Legend':c.pool==='IND'?'Campaign Adviser':'Party Leader',
@@ -76,9 +76,9 @@ export function Wallet({value,render,refresh,play}:{play:(ticket:Ticket)=>void,r
      <div><span>Retain the seat or win a majority</span><b>+{income.win} Dust</b></div>
      <div><span>Meet your target</span><b>+{income.tokens} tokens · {income.goal} Dust</b></div>
      <p>Reach the margin goal where shown, otherwise retain your seat. National campaigns use the seat target. Start a new campaign to earn again. Replays and developer skips are practice.</p>
-     <p>Each regular pack gives 40 Dust plus 50–360 per duplicate. Pack prices · {costs.candidate} token for candidates, {costs.leader} for leaders or {costs.vault.toLocaleString()} Dust for a Vault Legend (coming soon).</p>
+     <p>Each regular pack gives 40 Dust plus 50–360 per duplicate. Pack prices · {costs.candidate} token for candidates, {costs.leader} for leaders or {costs.vault.toLocaleString()} Dust for a Vault Legend.</p>
     </details>
-    <p>Start with Richard Marles in Corio and Anthony Albanese as leader. Collect each additional edition from its pack. Tear a pack to spend its tokens. Existing Classic pulls carry over.</p>
+    <p>Start with Richard Marles in Corio and Anthony Albanese as leader. Collect each additional edition from its pack. Tearing the foil spends tokens for regular packs or Dust for Vault packs. Existing Classic pulls carry over.</p>
     <p>Saved in this browser across campaign updates. Back up your collection, honours, career and classic Hall of Fame before changing devices. Restore requires an empty profile.</p>
     <div className="albumActions"><button onClick={download}>Save Backup</button>
      <label>Restore Backup<input type="file" accept=".json" onChange={e=>{recover(e.target.files?.[0]);e.target.value=''}}/></label></div></>:

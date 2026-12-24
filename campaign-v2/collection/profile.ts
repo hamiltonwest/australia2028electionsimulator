@@ -1,15 +1,20 @@
 import '../../assets/js/campaign-economy.js'
 import {draw} from './draw.ts'
 import {costs} from './rewards.ts'
-import {byId,classic,honours,starters,pool} from './catalogue.ts'
+import {byId,cards as catalogue,classic,honours,starters,pool} from './catalogue.ts'
 import {payout,type Result} from './rewards.ts'
 import {progressKey} from '../progress.ts'
 
 type Records=Record<string,unknown>
-export type Regular='candidate'|'leader'
-export type Opening={kind:Regular,key:string,serial:number,items:{id:string,dust:number}[],seal:number,total:number}
+export type PackKind='candidate'|'leader'|'vault'
+export type Opening={kind:PackKind,key:string,serial:number,items:{id:string,dust:number}[],seal:number,total:number}
 type Wallet={betaSerial?:number,betaCards?:string[],betaOpening?:Opening,owned:Records,dust:number,opened:number,bonusPacks:number,allPacks?:boolean,betaRewards?:Records,betaLegacy?:Records}
+type VaultCard={id:string,craftOnly:true,party:string,sb:string}
+type VaultStatus={unlocked:boolean,gate?:string[],done:boolean,left:number}
 type Economy={
+ VAULT_PACK_COST:number
+ vaultPackStatus:(state:{owned:Records},cards:VaultCard[])=>Record<string,VaultStatus>
+ applyVaultPack:(state:Wallet,cards:VaultCard[],key:string,rnd:()=>number)=>{ok:true,state:Wallet,id:string}|{ok:false,reason:string}
  computePackDust:(ids:string[],owned:Records,rarity:(id:string)=>string)=>{perCard:Opening['items'],sealDust:number,totalDust:number}
  ensureCardState:(raw:unknown,starters:string[],history:Records[],count:number)=>{state:Wallet}
  isDemUnlocked:(raw:unknown,ach:Records,history:Records[])=>boolean
@@ -17,6 +22,14 @@ type Economy={
 }
 const economy=(globalThis as unknown as {CAMPAIGN_ECON?:Economy}).CAMPAIGN_ECON??
  (window as unknown as {CAMPAIGN_ECON:Economy}).CAMPAIGN_ECON
+// Classic groups Coalition Legends using the Nationals subdivision.
+const legends:VaultCard[]=catalogue.filter(c=>c.kind==='vault').map(c=>({
+ id:c.person,craftOnly:true,party:c.party,sb:c.pool==='NAT'?'Nationals':''
+}))
+const vaultOwned=(owned:Set<string>)=>Object.fromEntries(legends.filter(c=>owned.has('vault:'+c.id)).map(c=>[c.id,1]))
+export function vaultStatus(owned:Set<string>){
+ return economy.vaultPackStatus({owned:vaultOwned(owned)},legends)
+}
 export const packsKey='campaign_v2_pack_editions_1'
 export const favouritesKey='campaign_v2_favourites_1'
 const keys={packs:packsKey,favourites:favouritesKey,cards:'es2028_campaign_cards_v1',honours:'es2028_campaign_achievements_v1',history:'es2028_campaign_hof_v1',career:progressKey}
@@ -36,13 +49,15 @@ function validate(data:Data){
   if(key==='history'?!(Array.isArray(v)&&v.every(object)):!object(v))throw Error('Unreadable '+key+' record.')
  }
  const cards=data.cards as Records|undefined
- for(const key of ['owned','finish','foil','secrets','crafted','setbuy','betaRewards','betaLegacy'])
+ for(const key of ['owned','finish','foil','secrets','crafted','vaultPacks','setbuy','betaRewards','betaLegacy'])
   if(cards?.[key]!==undefined&&!object(cards[key]))throw Error('Invalid '+key+' record.')
  if(cards?.betaCards!==undefined&&(!Array.isArray(cards.betaCards)||!cards.betaCards.every(id=>byId.has(id))))throw Error('Invalid beta cards.')
  const opening=cards?.betaOpening as Opening|undefined
- if(opening!==undefined&&(!opening||!Array.isArray(opening.items)||opening.items.length!==3||
+ if(opening!==undefined&&(!opening||!Array.isArray(opening.items)||opening.items.length!==(opening.kind==='vault'?1:3)||
   !opening.items.every(i=>byId.has(i.id)&&Number.isSafeInteger(i.dust))||
-  !['candidate','leader'].includes(opening.kind)||!pool(opening.kind,opening.key).length||
+  (opening.kind==='vault'&&(opening.seal!==0||opening.total!==0||opening.items[0].dust!==0||
+   !pool('vault',opening.key).some(c=>c.id===opening.items[0].id)))||
+  !['candidate','leader','vault'].includes(opening.kind)||!pool(opening.kind,opening.key).length||
   opening.serial!==cards?.betaSerial||!Number.isSafeInteger(opening.total)||!Number.isSafeInteger(opening.seal)))throw Error('Invalid opening.')
  for(const key of ['betaSerial','opened','bonusPacks','dust'])
   if(cards?.[key]!==undefined&&(!Number.isSafeInteger(cards[key])||Number(cards[key])<0))throw Error('Invalid '+key+' balance.')
@@ -105,12 +120,29 @@ export function dustFor(ids:string[],owned:Set<string>){
 }
 type Store=Pick<Storage,'getItem'|'setItem'>
 // The cards, cost, Dust and resumable reveal share one atomic wallet write.
-export function tear(store:Store,kind:Regular,key:string,serial:number,random=Math.random){
+export function tear(store:Store,kind:PackKind,key:string,serial:number,random=Math.random){
  const {state,tokens}=wallet(store)
  if(state.betaOpening)return state.betaOpening
  if(serial!==(state.betaSerial??0))throw Error('Collection changed. Reopen your collection.')
- if(tokens<costs[kind])throw Error('Not enough Pack Tokens.')
  const {owned}=profile(store)
+ if(kind==='vault'){
+  if(costs.vault!==economy.VAULT_PACK_COST)throw Error('Vault price changed. Refresh the store.')
+  const result=economy.applyVaultPack({...state,owned:vaultOwned(owned)},legends,key,random)
+  if(!result.ok){
+   if(result.reason==='insufficient')throw Error('Not enough Dust.')
+   if(result.reason==='locked')throw Error('This Vault pack is locked.')
+   throw Error('This Vault pack is complete or unavailable.')
+  }
+  const id='vault:'+result.id
+  const next=result.state
+  next.owned={...next.owned,...state.owned,[result.id]:next.owned[result.id]}
+  next.betaCards=[...new Set([...(state.betaCards??[]),id])]
+  next.betaSerial=serial+1
+  next.betaOpening={kind,key,serial:next.betaSerial,items:[{id,dust:0}],seal:0,total:0}
+  store.setItem(keys.cards,JSON.stringify(next))
+  return next.betaOpening
+ }
+ if(tokens<costs[kind])throw Error('Not enough Pack Tokens.')
  if(!pool(kind,key).some(c=>!owned.has(c.id)))throw Error('This pack is complete.')
  const ids=draw(kind,key,owned,random).map(c=>c.id)
  const dust=dustFor(ids,owned)
