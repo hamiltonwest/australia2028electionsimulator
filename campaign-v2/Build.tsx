@@ -1,3 +1,5 @@
+import {profile} from './collection/profile'
+import {Wallet} from './collection/Wallet'
 import {ExploreSeat} from './Boundaries'
 // Beta: the campaign build page. Choose a seat or a party, see the cards and the race, and start.
 import {useEffect,useLayoutEffect,useMemo,useRef,useState,type CSSProperties} from 'react'
@@ -306,7 +308,14 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
  const cols=useRef<HTMLDivElement>(null)
  const settleStep=useRef<number>(undefined)
  useEffect(()=>{animationPace()},[])
- const p=useMemo(()=>progress(localStorage),[])
+ const [revision,refresh]=useState(0)
+ useEffect(()=>{
+  const update=()=>refresh(v=>v+1)
+  window.addEventListener('storage',update)
+  return ()=>window.removeEventListener('storage',update)
+ },[])
+ const p=useMemo(()=>progress(localStorage),[revision])
+ const album=useMemo(()=>{try{return profile(localStorage)}catch{return null}},[revision])
  const row=rows.find(r=>r.name===seat)!
  const ready=row.ready
  const forecast=useMemo(()=>house(d,window.ENGINE.count,seat,0,undefined,scenario),[seat,scenario]),side=sideOf(seat),mineWords=wordsOf(seat)
@@ -417,7 +426,7 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
    <div className="bd-lines" aria-hidden="true"><svg viewBox="0 0 1560 84" preserveAspectRatio="none"><path d="M0 64C200 24 400 74 600 44S1000 14 1200 54 1500 34 1560 44"/><path d="M0 46C220 6 420 60 640 28S1020 2 1220 38 1500 16 1560 26"/><path d="M0 82C180 42 380 92 590 62S990 32 1190 72 1490 52 1560 62"/><path d="M0 28C240-10 440 44 660 12S1040-12 1240 22 1510 0 1560 8"/></svg></div>
    <div className="bd-brand">
     <Emblem/>
-    <div><b>Campaign ’28</b><small>The Race for Canberra</small></div>
+    <Wallet value={album}/>
    </div>
    <nav className="bd-steps" aria-label="Steps" style={{'--p':now*50+'%'} as CSSProperties}><span className="bd-rail" aria-hidden="true"><i/></span>{stepNames.map((n,k)=><button key={n} className={k<now?'done':k===now?'now':undefined} aria-current={step===k?'step':undefined} onClick={()=>pickStep(k)}><span className="bd-hex" aria-hidden="true">{k<now?'✓':k+1}</span><b>{n}</b><small>{stepNotes[k]}</small></button>)}</nav>
    <div className="bd-role" role="radiogroup" aria-label="Campaign Type">

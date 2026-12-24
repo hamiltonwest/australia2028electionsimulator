@@ -212,3 +212,7 @@ Chosen from three drafts: A's three columns with B's card table. Code in `Build.
 
 - Should senators be playable later, in a state-wide Senate campaign? Not in this plan.
 - Should national-role players also choose a home-base city here, as M5 suggests? Probably, as one more line in the race panel.
+
+### P4.1 · Shared collection
+
+The Campaign ’28 heading opens My Collection. Read the original permanent wallet, honours, classic Hall of Fame and beta career in place. Classic owns its saved balances. The beta uses the same starter and retroactive Dust calculation without writing a second copy. A home win counts as a candidate edition. Classic ownership alone never grants a campaign win. Backup covers those four records and excludes active runs. Restore is for an empty browser profile only. The 64 unadapted leaders count towards ownership but are not playable yet.
