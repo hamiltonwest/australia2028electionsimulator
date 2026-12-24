@@ -1,3 +1,4 @@
+import postcss from 'postcss'
 import {wikiBuild} from './wikiBuild.mjs'
 import {defineConfig} from 'vite'
 export default defineConfig({
@@ -9,6 +10,21 @@ export default defineConfig({
       return [{tag:'meta',attrs:{name:'campaign-build',content:String(Date.now())},injectTo:'head'}]
     }
   },{name:'classic-card-front',enforce:'pre',transform(css,id){
+    if(id.endsWith('/assets/css/campaign.css?pack-opening')){
+      // Retain the original foil, tear strip, deal and reveal without Classic's global layout.
+      const sheet=postcss.parse(css)
+      sheet.walkComments(c=>{c.remove()})
+      sheet.walkRules(rule=>{
+        if(rule.parent.type==='atrule'&&rule.parent.name==='keyframes')return
+        const selectors=rule.selectors.filter(s=>/\.pk(?:-|3|b-)/.test(s))
+        if(selectors.length)rule.selectors=selectors
+        else rule.remove()
+      })
+      sheet.walkAtRules(rule=>{
+        if(rule.name==='keyframes'? !/^(pk|pullGlow|dusted)/.test(rule.params):!rule.nodes?.length)rule.remove()
+      })
+      return sheet.toString()
+    }
     if(!id.endsWith('/assets/css/campaign.css?card-front'))return
     const start=css.indexOf('.cmp .cmp-ltile.tcard{')
     const end=css.indexOf('/* back */',start)

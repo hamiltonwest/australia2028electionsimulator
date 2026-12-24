@@ -1,6 +1,6 @@
 # Campaign ’28 | The campaign build page
 
-**Status (24 December 2026):** P1, P2 and P3 are in the beta, with all 150 seats modelled. P4.0–P4.2 add the catalogue, shared profile and inspection. P4.3 adds the binder and pack-based eligibility. P4.4 adds shared campaign rewards. P4.5 opening is next. The Store and P5 loadout follow.
+**Status (24 December 2026):** P1, P2 and P3 are in the beta, with all 150 seats modelled. P4.0–P4.2 add the catalogue, shared profile and inspection. P4.3 adds the binder and pack-based eligibility. P4.4 adds shared campaign rewards. P4.5 adds regular packs and doubled beta rewards. P4.6 Store is next. The Store and P5 loadout follow.
 
 The page where a campaign is set up: who you play, where, under which leader, with which cards. It replaces the beta's two plain setup steps and brings in the classic campaign's leader select, Binder and Store. It uses the desk's look (DESIGN-BRIEF section 2D). **Every sitting MP can be previewed.**
 
@@ -229,20 +229,20 @@ Build displays current campaign traits. The archive labels original leadership r
 
 Open Campaign ’28, then Open Card Binder. Search the 266 editions by name, seat or number. Filter by role, collection status, pack group and rarity. Stars save favourites including missing cards. Inspections follow the filtered list. Locked tickets stay visible and identify required packs. Test with `python3 binder-browser.py 4917` on a clean profile.
 
-Use `packsKey` in collection/profile.ts for the permanent list of edition IDs from future beta openings. Preserve real Classic pulls and Vault records, excluding Classic starter markers (value 1 on the five incumbent IDs). Classic saves do not retain a complete acquisition history. Imported wins and career results never independently unlock an edition. Never write beta starters into Classic. The standard campaign retains its original career rules.
+Keep reading the legacy `packsKey` list. New openings store editions in the shared wallet so purchases need just one write. Preserve real Classic pulls and Vault records, excluding Classic starter markers (value 1 on the five incumbent IDs). Classic saves do not retain a complete acquisition history. Imported wins and career results never independently unlock an edition. Never write beta starters into Classic. The standard campaign retains its original career rules.
 
 ### P4.4 · Campaign rewards
 
 | Result | Pack Tokens | Dust | Fresh campaigns to 1,000 Dust |
 | --- | ---: | ---: | ---: |
-| Finish only | 1 | 30 | 34 |
-| Win only | 1 | 50 | 20 |
-| Meet national goal without a majority | 2 | 55 | 19 |
-| Win and meet goal | 2 | 75 | 14 |
+| Finish only | 2 | 60 | 17 |
+| Win only | 2 | 100 | 10 |
+| Meet national goal without a majority | 4 | 110 | 10 |
+| Win and meet goal | 4 | 150 | 7 |
 
 Count a local win or a national majority as a win. For a seat with a displayed margin goal, use that goal for the bonus. Else use retention. For national campaigns use the scenario seat target. These figures exclude all other income. Repeat Corio or Labor on new seeds for the same rates. The single Classic wallet stores bonusPacks, Dust and a receipt keyed by mode, seat or party, scenario and seed in one write. Browser locks serialise beta claims where supported. A failed write can be retried. A backup contains receipts, excluding active runs. Developer shortcuts and Replay Seed are practice. A normal election-night fast-forward remains eligible.
 
-**Model for P4.5 and P4.6.** Run `node --experimental-strip-types rewards-balance.mjs`. For each group, simulate 500 independent starter profiles opening five packs of that group, including purchases after completion to expose duplicate risk. All 4,000 first candidate packs gave a ready second seat using the starter leader or a manager. Once purchases ship, the initial token covers that pack with zero campaigns. A player with zero tokens needs one completed campaign, even after losing. A leadership pack from zero takes one successful goal or two finishes. Beta spending is not live yet.
+**Model for P4.5 and P4.6.** Run `node --experimental-strip-types rewards-balance.mjs`. For each group, simulate 500 independent starter profiles opening five packs of that group, including purchases after completion to expose duplicate risk. All 4,000 first candidate packs gave a ready second seat using the starter leader or a manager. The initial token covers that pack with zero campaigns. A player with zero tokens needs one completed campaign, even after losing. A leadership pack from zero takes one finish.
 
 | Candidate packs | Duplicate share | Leadership packs | Duplicate share |
 | --- | ---: | --- | ---: |
@@ -255,4 +255,18 @@ Count a local win or a national majority as a win. For a seat with a displayed m
 | ACT | 15.2% | | |
 | NT | 22.3% | | |
 
-P4.5 should use collection/draw.ts, preserve the three distinct editions and guarantee a missing in-pool edition until complete. Keep spend and pending reveal recoverable. P4.6 should show missing and playable counts, warn on completion, and recommend a different pack for tiny pools. Recheck Dust pacing with duplicate conversion before opening Vault purchases. Test with `python3 rewards-browser.py 4917` and `npm test`.
+### P4.5 · Opening and completion time
+
+Open the Campaign ’28 wallet and choose one of eight candidate or six leadership packs. The compact picker shows missing counts. Complete pools cannot be purchased. The classic stylesheet supplies the foil, tear, deal, reveal and rarity effects. A cancelled preview costs nothing. On tear, write the token debit, ownership, Dust, serial and pending reveal together. The original wallet's opened counter counts tokens spent. Beta openings have a separate serial. Finish Later or reload resumes the same draw. Acknowledging the reveal clears only its pending record. The binder inspector remains available on revealed cards.
+
+Beta income is doubled from P4.4. The starter token, prior balances, Classic rewards and prices stay unchanged. Each regular pack awards 40 Dust plus 50 for Common or unnumbered duplicates, 80 for Bronze, 120 for Silver, 200 for Gold and 360 for Holo Rare or Prism. Use `python3 packs-browser.py 4917` and `node --experimental-strip-types collection-balance.mjs`.
+
+**Collection projection.** Across 1,000 seeded collections starting with Marles, Albanese and one token, open only incomplete pools. Start with NT, ACT and Tasmania to make use of the cross-state slots. Then finish the other state and leadership pools. Reserve all Dust for 18 future Vault packs at 1,000 each. Exclude other rewards, foil spending and practice. Approximate 10th, 50th and 90th percentiles for campaigns to collect 266 editions follow.
+
+| Results | 10th | Median | 90th |
+| --- | ---: | ---: | ---: |
+| Meet every goal | 45 | 46 | 48 |
+| Alternate a goal win with a loss missing the goal | 59 | 61 | 63 |
+| Miss every goal | 89 | 92 | 95 |
+
+Median regular purchases total 132 packs, 183 earned tokens after the starter token and 24,020 Dust from seals and duplicates alone. The 248 regular cards are collectible now. P4.7 must adapt 64 leaders before they can be used. P4.8 adds beta Vault purchasing. Prices and the full completion calculation remain projections until that stage.

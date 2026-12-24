@@ -1,3 +1,4 @@
+import {Packs} from './Packs'
 import {useRef,useState} from 'react'
 import {backup,restore,type Profile} from './profile'
 import {cards,type Edition} from './catalogue'
@@ -14,7 +15,7 @@ function archiveFace(c:Edition,render:(c:Edition)=>React.ReactNode):Face{
   caption:c.seat??'Classic',code:local?c.party:c.pool==='ONP'?'ON':c.pool,
   service:c.seat?memberService[c.seat]:undefined,art:local?render(c):undefined}
 }
-export function Wallet({value,render}:{value:Profile|null,render:(c:Edition)=>React.ReactNode}){
+export function Wallet({value,render,refresh}:{refresh:()=>void,value:Profile|null,render:(c:Edition)=>React.ReactNode}){
  const [inspect,show]=useState<{items:Edition[],index:number}>()
  const [binder,setBinder]=useState(false)
  const [selection,select]=useState('')
@@ -50,6 +51,7 @@ export function Wallet({value,render}:{value:Profile|null,render:(c:Edition)=>Re
    <button className="albumX" onClick={()=>dialog.current?.close()} aria-label="Close collection">×</button>
    <small>CAMPAIGN ’28</small><h2 id="albumTitle">{binder?'Card Binder':'My Collection'}</h2>
    {value&&<button className="albumSwitch" onClick={()=>{setBinder(!binder);dialog.current?.scrollTo(0,0)}}>{binder?'‹ Balances and Backups':'Open Card Binder →'}</button>}
+   {value&&<Packs album={value} refresh={refresh} face={c=>archiveFace(c,render)} binder={()=>{setBinder(true);dialog.current?.scrollTo(0,0)}}/>}
    {value&&binder?<Binder album={value} inspect={(items,index)=>show({items,index})}/>:<>
    {value?<><div className="albumTotals"><div><b>{value.owned.size} / {cards.length}</b>Cards</div><div><b>{value.tokens}</b>Pack Tokens</div><div><b>{value.dust.toLocaleString()}</b>Card Dust</div></div>
     {(['candidate','leader','vault'] as const).map((kind,i)=>{
@@ -64,13 +66,13 @@ export function Wallet({value,render}:{value:Profile|null,render:(c:Edition)=>Re
     </div>}
     <details className="payGuide">
      <summary>Earn Tokens and Dust</summary>
-     <div><span>Finish a campaign</span><b>1 token · {income.finish} Dust</b></div>
+     <div><span>Finish a campaign</span><b>{income.tokens} tokens · {income.finish} Dust</b></div>
      <div><span>Retain the seat or win a majority</span><b>+{income.win} Dust</b></div>
-     <div><span>Meet your target</span><b>+1 token · {income.goal} Dust</b></div>
+     <div><span>Meet your target</span><b>+{income.tokens} tokens · {income.goal} Dust</b></div>
      <p>Reach the margin goal where shown, otherwise retain your seat. National campaigns use the seat target. Start a new campaign to earn again. Replays and developer skips are practice.</p>
-     <p>Planned pack prices · {costs.candidate} token for candidates, {costs.leader} for leaders or {costs.vault.toLocaleString()} Dust for a Vault Legend.</p>
+     <p>Each regular pack gives 40 Dust plus 50–360 per duplicate. Pack prices · {costs.candidate} token for candidates, {costs.leader} for leaders or {costs.vault.toLocaleString()} Dust for a Vault Legend (coming soon).</p>
     </details>
-    <p>Start with Richard Marles in Corio and Anthony Albanese as leader. Collect each additional edition from its pack. Beta packs are coming soon. Existing Classic pulls carry over.</p>
+    <p>Start with Richard Marles in Corio and Anthony Albanese as leader. Collect each additional edition from its pack. Tear a pack to spend its tokens. Existing Classic pulls carry over.</p>
     <p>Saved in this browser across campaign updates. Back up your collection, honours, career and classic Hall of Fame before changing devices. Restore requires an empty profile.</p>
     <div className="albumActions"><button onClick={download}>Save Backup</button>
      <label>Restore Backup<input type="file" accept=".json" onChange={e=>{recover(e.target.files?.[0]);e.target.value=''}}/></label></div></>:

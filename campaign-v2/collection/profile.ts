@@ -1,11 +1,16 @@
 import '../../assets/js/campaign-economy.js'
-import {byId,classic,honours,starters} from './catalogue.ts'
+import {draw} from './draw.ts'
+import {costs} from './rewards.ts'
+import {byId,classic,honours,starters,pool} from './catalogue.ts'
 import {payout,type Result} from './rewards.ts'
 import {progressKey} from '../progress.ts'
 
 type Records=Record<string,unknown>
-type Wallet={owned:Records,dust:number,opened:number,bonusPacks:number,allPacks?:boolean,betaRewards?:Records,betaLegacy?:Records}
+export type Regular='candidate'|'leader'
+export type Opening={kind:Regular,key:string,serial:number,items:{id:string,dust:number}[],seal:number,total:number}
+type Wallet={betaSerial?:number,betaCards?:string[],betaOpening?:Opening,owned:Records,dust:number,opened:number,bonusPacks:number,allPacks?:boolean,betaRewards?:Records,betaLegacy?:Records}
 type Economy={
+ computePackDust:(ids:string[],owned:Records,rarity:(id:string)=>string)=>{perCard:Opening['items'],sealDust:number,totalDust:number}
  ensureCardState:(raw:unknown,starters:string[],history:Records[],count:number)=>{state:Wallet}
  isDemUnlocked:(raw:unknown,ach:Records,history:Records[])=>boolean
  finishOf:(state:Wallet,id:string)=>string
@@ -33,7 +38,13 @@ function validate(data:Data){
  const cards=data.cards as Records|undefined
  for(const key of ['owned','finish','foil','secrets','crafted','setbuy','betaRewards','betaLegacy'])
   if(cards?.[key]!==undefined&&!object(cards[key]))throw Error('Invalid '+key+' record.')
- for(const key of ['opened','bonusPacks','dust'])
+ if(cards?.betaCards!==undefined&&(!Array.isArray(cards.betaCards)||!cards.betaCards.every(id=>byId.has(id))))throw Error('Invalid beta cards.')
+ const opening=cards?.betaOpening as Opening|undefined
+ if(opening!==undefined&&(!opening||!Array.isArray(opening.items)||opening.items.length!==3||
+  !opening.items.every(i=>byId.has(i.id)&&Number.isSafeInteger(i.dust))||
+  !['candidate','leader'].includes(opening.kind)||!pool(opening.kind,opening.key).length||
+  opening.serial!==cards?.betaSerial||!Number.isSafeInteger(opening.total)||!Number.isSafeInteger(opening.seal)))throw Error('Invalid opening.')
+ for(const key of ['betaSerial','opened','bonusPacks','dust'])
   if(cards?.[key]!==undefined&&(!Number.isSafeInteger(cards[key])||Number(cards[key])<0))throw Error('Invalid '+key+' balance.')
 }
 function read(store:Pick<Storage,'getItem'>){
@@ -53,18 +64,23 @@ function wallet(store:Pick<Storage,'getItem'>){
  const earned=visible.filter(h=>Object.hasOwn(ach,h.id)).length
  const {state}=economy.ensureCardState(data.cards,starters,history,earned)
  const tokens=Math.max(0,1+(state.allPacks?visible.length:earned)+state.bonusPacks-state.opened)
+ if(!data.cards){
+  // Classic migrates old Hall of Fame leaders when it first creates the wallet.
+  // Preserve that migration without turning historical runs into beta pack pulls.
+  state.betaLegacy=Object.fromEntries(Object.entries(state.owned).filter(([key])=>!starters.includes(key)))
+ }
  return {state,data,tokens}
 }
 export function profile(store:Pick<Storage,'getItem'>){
  const {state,data,tokens}=wallet(store)
- const owned=new Set<string>(['candidate:richard_marles','leader:anthony_albanese',...((data.packs??[]) as string[])]),finishes=new Map<string,string>()
+ const owned=new Set<string>(['candidate:richard_marles','leader:anthony_albanese',...(state.betaCards??[]),...((data.packs??[]) as string[])]),finishes=new Map<string,string>()
  for(const [person,c] of classic)if((data.cards as Wallet|undefined)?.owned?.[person]){
   // Classic seeds incumbents with 1. Pack pulls carry timestamps.
   if(!owned.has(c.id)&&((starters.includes(person)&&state.owned[person]===1)||state.betaLegacy?.[person]===state.owned[person]))continue
   owned.add(c.id)
   finishes.set(c.id,economy.finishOf(state,person))
  }
- return {owned,finishes,tokens,dust:state.dust}
+ return {owned,finishes,tokens,dust:state.dust,opening:state.betaOpening,serial:state.betaSerial??0}
 }
 // Record the receipt and both currencies in one write. The same seed stays paid
 // across result views, build changes and retries with a different final score.
@@ -72,17 +88,47 @@ export function credit(store:Pick<Storage,'getItem'|'setItem'>,id:string,result:
  const {state,data,tokens}=wallet(store)
  if(Object.hasOwn(state.betaRewards??{},id))return null
  const award=payout(result)
- if(!data.cards){
-  // Classic migrates old Hall of Fame leaders when it first creates the wallet.
-  // Preserve that migration without turning historical runs into beta pack pulls.
-  state.betaLegacy=Object.fromEntries(Object.entries(state.owned).filter(([key])=>!starters.includes(key)))
- }
  state.bonusPacks+=award.tokens
  state.dust+=award.dust
  if(!Number.isSafeInteger(state.dust)||!Number.isSafeInteger(state.bonusPacks))throw Error('Invalid balance')
  state.betaRewards={...state.betaRewards,[id]:award.dust}
  store.setItem(keys.cards,JSON.stringify(state))
  return {...award,totalTokens:tokens+award.tokens,totalDust:state.dust}
+}
+export function dustFor(ids:string[],owned:Set<string>){
+ const classicDust=economy.computePackDust(ids,Object.fromEntries(ids.filter(id=>owned.has(id)).map(id=>[id,true])),id=>{
+  const grade=byId.get(id)!.grade
+  return grade==='P'?'A':grade
+ })
+ return {sealDust:classicDust.sealDust*2,totalDust:classicDust.totalDust*2,
+  perCard:classicDust.perCard.map(({id,dust})=>({id,dust:dust*2}))}
+}
+type Store=Pick<Storage,'getItem'|'setItem'>
+// The cards, cost, Dust and resumable reveal share one atomic wallet write.
+export function tear(store:Store,kind:Regular,key:string,serial:number,random=Math.random){
+ const {state,tokens}=wallet(store)
+ if(state.betaOpening)return state.betaOpening
+ if(serial!==(state.betaSerial??0))throw Error('Collection changed. Reopen your collection.')
+ if(tokens<costs[kind])throw Error('Not enough Pack Tokens.')
+ const {owned}=profile(store)
+ if(!pool(kind,key).some(c=>!owned.has(c.id)))throw Error('This pack is complete.')
+ const ids=draw(kind,key,owned,random).map(c=>c.id)
+ const dust=dustFor(ids,owned)
+ state.betaCards=[...new Set([...(state.betaCards??[]),...ids])]
+ if(kind==='leader')for(const id of ids)if(!owned.has(id))state.owned[byId.get(id)!.person]=Date.now()
+ state.opened+=costs[kind]
+ state.dust+=dust.totalDust
+ if(!Number.isSafeInteger(state.dust))throw Error('Invalid balance.')
+ state.betaSerial=serial+1
+ state.betaOpening={kind,key,serial:state.betaSerial,items:dust.perCard,seal:dust.sealDust,total:dust.totalDust}
+ store.setItem(keys.cards,JSON.stringify(state))
+ return state.betaOpening
+}
+export function finishPack(store:Store,serial:number){
+ const {state}=wallet(store)
+ if(state.betaOpening?.serial!==serial)return
+ delete state.betaOpening
+ store.setItem(keys.cards,JSON.stringify(state))
 }
 export type Profile=ReturnType<typeof profile>
 export function backup(store:Storage){

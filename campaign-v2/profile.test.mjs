@@ -79,23 +79,23 @@ import {payout} from './collection/rewards.ts'
 import {draw} from './collection/draw.ts'
 import {cards as editions} from './collection/catalogue.ts'
 test('P4.4 · completion pays even on a loss and seat goals are independent of majorities',()=>{
- for(const [won,goal,tokens,dust] of [[false,false,1,30],[true,false,1,50],[true,true,2,75],[false,true,2,55]])
+ for(const [won,goal,tokens,dust] of [[false,false,2,60],[true,false,2,100],[true,true,4,150],[false,true,4,110]])
   assert.deepEqual(payout({won,goal}),{tokens,dust})
 })
 test('P4.4 · one atomic credit per campaign across reloads, backups and changed outcomes',()=>{
  const s=memory(),id='seat/Corio/blues/91',win={won:true,goal:true}
  s.setItem(cards,JSON.stringify({owned:{bob_hawke:1},bonusPacks:2,opened:2,dust:110,dustCredited:1,other:'intact'}))
- assert.deepEqual(credit(s,id,win),{tokens:2,dust:75,totalTokens:3,totalDust:185})
+ assert.deepEqual(credit(s,id,win),{tokens:4,dust:150,totalTokens:5,totalDust:260})
  const raw=JSON.parse(s.getItem(cards))
  assert.equal(raw.other,'intact')
- assert.equal(raw.bonusPacks,4)
+ assert.equal(raw.bonusPacks,6)
  assert.equal(credit(s,id,{won:false,goal:false}),null)
  const copy=memory()
  restore(copy,backup(s))
  assert.equal(credit(copy,id,win),null)
  credit(copy,'national/ALP/blues/91',{won:false,goal:false})
- assert.equal(profile(copy).tokens,4)
- assert.equal(profile(copy).dust,215)
+ assert.equal(profile(copy).tokens,7)
+ assert.equal(profile(copy).dust,320)
  assert.deepEqual(profile(copy).owned,profile(s).owned)
 })
 test('P4.4 · retry a storage failure and preserve Classic migration without minting beta cards',()=>{
@@ -106,9 +106,9 @@ test('P4.4 · retry a storage failure and preserve Classic migration without min
  assert.equal(s.getItem(cards),null)
  credit(s,'a',win)
  assert.deepEqual(profile(s).owned,before.owned)
- assert.equal(profile(s).dust,125)
- credit(s,'b',win)
  assert.equal(profile(s).dust,200)
+ credit(s,'b',win)
+ assert.equal(profile(s).dust,350)
 })
 test('P4.4 · every opening candidate pack gives a second ready seat and all regular packs guarantee missing editions',()=>{
  for(const kind of ['candidate','leader']){
@@ -127,4 +127,44 @@ test('P4.4 · every opening candidate pack gives a second ready seat and all reg
    }
   }
  }
+})
+
+import {tear,finishPack,dustFor} from './collection/profile.ts'
+test('P4.5 · a tear saves cost, cards and Dust together, survives backup and cannot reroll',()=>{
+ const s=memory()
+ assert.throws(()=>tear(s,'leader','ALP',0))
+ assert.throws(()=>tear(s,'candidate','bad',0))
+ assert.throws(()=>tear({...s,setItem(){throw Error('quota')}},'candidate','VIC',0))
+ assert.equal(s.getItem(cards),null)
+ const pack=tear(s,'candidate','VIC',0,()=>0)
+ assert.equal(pack.seal,40)
+ const p=profile(s)
+ assert.equal(p.tokens,0)
+ assert.equal(p.dust,pack.total)
+ assert.equal(pack.items.length,3)
+ assert.ok(pack.items.every(c=>p.owned.has(c.id)))
+ assert.ok(pack.items.some(c=>editions.find(e=>e.id===c.id).seat!=='Corio'&&homeReady(p,editions.find(e=>e.id===c.id).seat)))
+ const copy=memory()
+ restore(copy,backup(s))
+ assert.deepEqual(tear(copy,'candidate','WA',0,()=>.5),pack)
+ assert.deepEqual(profile(copy),p)
+ finishPack(copy,2)
+ assert.deepEqual(profile(copy).opening,pack)
+ finishPack(copy,1)
+ credit(copy,'test',{won:false,goal:false})
+ assert.throws(()=>tear(copy,'candidate','VIC',0))
+ const leader=tear(copy,'leader','LIB',1,()=>0)
+ assert.equal(profile(copy).tokens,0)
+ assert.equal(profile(copy).dust,pack.total+60+leader.total)
+ assert.ok(leader.items.every(c=>JSON.parse(copy.getItem(cards)).owned[c.id.slice(7)]))
+})
+test('P4.5 · double seal and rarity Dust, no spend on a complete pack',()=>{
+ const ids=['A','E','B'].map(g=>editions.find(c=>c.grade===g).id)
+ const dust=dustFor(ids,new Set(ids.slice(0,2)))
+ assert.deepEqual(dust.perCard.map(c=>c.dust),[360,50,0])
+ assert.equal(dust.totalDust,450)
+ const s=memory()
+ s.setItem(packsKey,JSON.stringify(editions.filter(e=>e.pool==='NT').map(c=>c.id)))
+ assert.throws(()=>tear(s,'candidate','NT',0))
+ assert.equal(profile(s).tokens,1)
 })

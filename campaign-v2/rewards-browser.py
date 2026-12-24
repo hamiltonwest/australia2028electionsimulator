@@ -42,7 +42,7 @@ with sync_playwright() as w:
   p.screenshot(path='/tmp/pay-'+mode+'.png')
   def wallet():return p.evaluate("JSON.parse(localStorage.getItem('es2028_campaign_cards_v1'))")
   paid=wallet()
-  assert paid['bonusPacks'] in (1,2) and paid['dust'] in (30,50,55,75)
+  assert paid['bonusPacks'] in (2,4) and paid['dust'] in (60,100,110,150)
   p.reload()
   enter()
   pay.get_by_text('Already collected',exact=False).wait_for()

@@ -78,7 +78,7 @@ function Back({card,reverse,owned,finish}:{card:Face,reverse:boolean,owned:boole
   </span>
  </span>
 }
-function TradingCard({card,album,open,next}:{card:Face,album:Profile|null,open?:()=>void,next?:(step:number)=>void}){
+export function TradingCard({card,album,open,next}:{card:Face,album:Profile|null,open?:()=>void,next?:(step:number)=>void}){
  const [reverse,turn]=useState(false)
  const [flipping,setFlipping]=useState(false)
  const timer=useRef(0)

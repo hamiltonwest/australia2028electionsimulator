@@ -23,7 +23,7 @@ export function Rewards({id,won,goal,label,practice}:Props){
    receipt===undefined?<span>Saving rewards…</span>:
    receipt===null?<span>Already collected for this campaign.</span>:<>
     <div><b>+{receipt.tokens} Pack Token{receipt.tokens===1?'':'s'}</b><b>+{receipt.dust} Dust</b></div>
-    <span>Finished +{income.finish}{won?' · Win +'+income.win:''}{goal?' · '+label+' +'+income.goal+' and bonus token':''}</span>
+    <span>Finished +{income.finish}{won?' · Win +'+income.win:''}{goal?' · '+label+' +'+income.goal+' and '+income.tokens+' bonus tokens':''}</span>
     <span>Balance · {receipt.totalTokens} {receipt.totalTokens===1?'token':'tokens'} · {receipt.totalDust.toLocaleString()} Dust</span>
    </>}
  </div>
