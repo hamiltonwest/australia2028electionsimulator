@@ -1,6 +1,6 @@
 # Campaign ’28 | The campaign build page
 
-**Status (24 December 2026):** P1, P2 and P3 are in the beta, with all 150 seats modelled. P4.0–P4.2 add the catalogue, shared profile and inspection. P4.3 adds the binder and pack-based eligibility. P4.4 adds shared campaign rewards. P4.5 adds regular packs and doubled beta rewards. P4.6 adds the Pack Store. P4.7 adapts all remaining regular leaders. P4.8 enables Vault purchases. Next is P4.9 mastery.
+**Status (24 December 2026):** P1, P2 and P3 are in the beta, with all 150 seats modelled. P4.0–P4.2 add the catalogue, shared profile and inspection. P4.3 adds the binder and pack-based eligibility. P4.4 adds shared campaign rewards. P4.5 adds regular packs and doubled beta rewards. P4.6 adds the Pack Store. P4.7 adapts all remaining regular leaders. P4.8 enables Vault purchases. P4.9 adds card mastery. N1 begins the new turn cards.
 
 The page where a campaign is set up: who you play, where, under which leader, with which cards. It replaces the beta's two plain setup steps and brings in the classic campaign's leader select, Binder and Store. It uses the desk's look (DESIGN-BRIEF section 2D). **Every sitting MP can be previewed.**
 
@@ -293,3 +293,9 @@ Use Classic’s vaultPackStatus and applyVaultPack with the catalogue’s origin
 Build with a Legend prefers an owned same-party candidate. Otherwise use the Legend in both local roles, using the existing guest rule in Corio for a party without a matching seat. The player reviews the ticket before launch. Classic rules remain on the reverse for reference.
 
 Run `node --test vault-packs.test.mjs` and `python3 vault-browser.py 4917`. The tests cover six pools, gating, duplicate prevention, backups, rejected writes, recovery and a local ticket after a single-card reveal. Repeat regular pack and Store checks alongside these tests.
+
+### P4.9 · Card mastery
+
+The beta reward transaction writes runs, wins and targets met to betaMastery in the shared wallet, keyed by complete edition ID. Award one point per count. Derive stars at 1, 3, 6, 10 and 15 total points. Keep counting after the fifth star. A qualifying local result credits each owned edition on the ticket once. The free manager has no edition. National results credit the leader alone. A single Vault card in both slots earns one record. Two editions of one politician have independent records.
+
+Keep the existing campaign receipt key, wallet lock and one-write retry behaviour. Practice, replay and old paid campaigns earn no additional progress. Earlier payouts did not store the editions, so there is no backfill. Collection backup and restore include career counters. Check with `node --test profile.test.mjs`, `python3 rewards-browser.py 4917` and `python3 mastery-browser.py 4917`. Preserve ownership, rarity, prices, payouts and election calculations.

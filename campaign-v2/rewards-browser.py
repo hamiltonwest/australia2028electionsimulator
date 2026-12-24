@@ -42,6 +42,10 @@ with sync_playwright() as w:
   p.screenshot(path='/tmp/pay-'+mode+'.png')
   def wallet():return p.evaluate("JSON.parse(localStorage.getItem('es2028_campaign_cards_v1'))")
   paid=wallet()
+  expected={'leader:anthony_albanese'}
+  if mode=='local':expected.add('candidate:richard_marles')
+  assert set(paid['betaMastery'])==expected and pay.locator('.careerPay').count()==len(expected)
+  assert all(c['runs']==1 for c in paid['betaMastery'].values())
   assert paid['bonusPacks'] in (2,4) and paid['dust'] in (60,100,110,150)
   p.reload()
   enter()

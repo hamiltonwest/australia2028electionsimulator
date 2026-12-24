@@ -1,3 +1,4 @@
+import {nationalId} from './collection/access'
 import {Rewards} from './collection/Rewards'
 import {HtvEvent} from './HtvEvent'
 import {htvFront} from './htvFront'
@@ -232,7 +233,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
      }} pp={pp} target={spread} setTarget={setSpread} tracks={tracks} previous={trips.at(-1)?.cards??[]} deal={deal} key={turn} tour={tour} poll={result} desk={desk} turn={turn} party={party} route={route} venue={venue} select={choose} heldStop={heldStop} holdStop={n=>{remember(undefined);holdStop(n)}} commit={commit}/>:
      <Outcome kicker={'Election Night · '+r.party} title={betaOutcome} won={result.government===party||hit} line={<>{seats} of 150 seats. {goal?hit?<b>You reached your goal of {goal.seats}. </b>:<><b>You fell {goal.seats-seats} short of your goal of {goal.seats}. </b>{seats>=goal.solid?'It was still a solid campaign from where you started. ':''}</>:null}{result.government?partyWord(result.government)+' form government.':'No party reached 76, so government is unresolved.'}</>}
       actions={<button type="button" onClick={()=>{target(r.home);redirect(undefined);record(fresh(party,scenario,save.base))}}>New Campaign</button>}>
-      {!save.review&&orders.length===DAYS&&<Rewards id={['national',party,scenario,save.seed].join('/')} won={result.government===party} goal={hit} label="Seat target"/>}
+      {!save.review&&orders.length===DAYS&&<Rewards leaderId={nationalId(party)} id={['national',party,scenario,save.seed].join('/')} won={result.government===party} goal={hit} label="Seat target"/>}
       <h3>House of Representatives</h3>
       <Shares rows={Object.entries(result.tally).sort((x,y)=>y[1]-x[1]).map(([id,n])=>({name:partyWord(id),value:n,text:String(n)}))} of={Math.max(76,...Object.values(result.tally))*1.04} mark={{at:76,label:'The line marks 76 seats, a majority.'}}/>
       <p>{result.local.name} won by {partyWord(result.local.winner)}.</p></Outcome>}

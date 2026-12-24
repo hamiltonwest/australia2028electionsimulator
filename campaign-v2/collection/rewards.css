@@ -4,3 +4,5 @@
 .campaignPay b{color:#302416;background:#f6d780;padding:5px 9px;border-radius:6px}
 .campaignPay span:last-child{color:#f7dc9d}
 .cdesk .campaignPay button{color:#231c11;background:#ffdf85;border:none;border-radius:5px;padding:6px 12px}
+.campaignPay .careerPay{border-top:1px solid #f5cd7944;padding-top:6px;justify-content:space-between}
+.campaignPay .careerPay span:last-child{font-weight:800}

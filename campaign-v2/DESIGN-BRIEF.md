@@ -4,7 +4,7 @@
 
 ### Start here if taking over development
 
-Read [AGENTS.md](../AGENTS.md), then "Where things stand" at the top of the [roadmap](ROADMAP.md). Work on `main`. M5, H5 and P4.0–P4.8 are in beta. Next is P4.9, mastery. [§2H · Wikipedia on Election Night](#2h-wikipedia-on-election-night) covers the local beta reader.
+Read [AGENTS.md](../AGENTS.md), then "Where things stand" at the top of the [roadmap](ROADMAP.md). Work on `main`. M5, H5 and P4.0–P4.9 are in beta. Next is N1, the first batch of new turn cards. [§2H · Wikipedia on Election Night](#2h-wikipedia-on-election-night) covers the local beta reader.
 
 This is the consolidated brief. The roadmap tracks delivery. Earlier card and interface studies include proposals and historical observations. For implemented behaviour, check the code and tests at the revision you are working on. The balance targets and event flow below are proposals unless explicitly described as shipped.
 
@@ -1050,7 +1050,7 @@ Three scenarios replace On a Knife Edge, Labor Recovery and Coalition Surge. Eac
 - It changes no rules or results. Close seats have no goal, because holding on is the challenge.
 
 
-## P4.0–P4.8 · Collection and inspection
+## P4.0–P4.9 · Collection and inspection
 
 Open My Collection from the Campaign ’28 heading. The binder supports favourites, missing cards, search, pack and rarity filters, and inspection of the filtered results. The permanent wallet and album live outside release-specific campaigns. The shared inspector uses the same card face as Build. Tapping or clicking the card flips it, and swiping changes cards. Keep the controls limited to close and navigation. Preserve the separate candidate, leader and Vault editions. Use [the Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned) for the rollout and backup rules.
 
@@ -1072,3 +1072,9 @@ Keep the default leader first, then offer owned alternatives from the candidate�
 In the Pack Store, show six party groups with progress, remaining Legends, lock requirements and the exact Dust shortfall. Opening a preview is free. Keep the regular foil tear. Reveal one guaranteed missing Legend in the centre and offer inspection, the binder or a local ticket. Each tear costs 1,000 Dust with no seal rebate or token charge. Labor, Liberal, Nationals and Greens are open first. Completing those four opens Katter’s Australian Party. Collecting Katter opens the Democrats.
 
 Keep the Classic and beta collections in sync for Legends. The Kennedy candidate edition remains separate from Katter’s Vault edition. An interrupted reveal or restored backup returns the same Legend. Keep the national leader restrictions intact.
+
+### P4.9 · Career progress on collected cards
+
+Show the gain and current rank beside each played edition on the election-night receipt. Award one point each for finishing, winning and meeting the target. Give stars at 1, 3, 6, 10 and 15 points. A loss still advances the card. Display the five-star track on owned binder entries, with Played and Mastered filters. Flip a card to see campaigns, wins and targets met. Keep mastery separate from printed rarity, power and pack access.
+
+Start from newly rewarded campaigns. A card used twice on a single ticket earns progress once. Practice and reopened results earn none. A player can reach five stars in five perfect campaigns or fifteen finishes without bonuses. Keep recording results after mastery.

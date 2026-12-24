@@ -191,3 +191,33 @@ test('P4.6 · all editions are listed once and playable previews honour role loc
  assert.deepEqual(ticketFor(byId.get('candidate:angus_taylor'),p),{seat:'Hume',leader:'angus_taylor'})
  assert.equal(stock('leader','LIB',p).playable.length,0)
 })
+
+import {progress} from './collection/mastery.ts'
+test('P4.9 · mastery follows played editions once, separately from ownership and payment',()=>{
+ const s=memory(),v='vault:bob_katter',c='candidate:katter_kennedy',l='leader:anthony_albanese'
+ s.setItem(packsKey,JSON.stringify([v,c]))
+ const win={won:true,goal:true}
+ const first=credit(s,'one',win,[v,v,'leader:campaign_manager','leader:angus_taylor'])
+ assert.equal(first.mastery.length,1)
+ assert.deepEqual(first.mastery[0],{id:v,stars:2,points:3,next:6,gained:3,promoted:true})
+ assert.equal(credit(s,'one',win,[c,l]),null)
+ assert.equal(profile(s).mastery[c],undefined)
+ credit(s,'two',{won:false,goal:true},[c,l])
+ assert.deepEqual(profile(s).mastery[l],{runs:1,wins:0,goals:1})
+ assert.deepEqual(profile(s).mastery[c],profile(s).mastery[l])
+ for(let i=0;i<5;i++)credit(s,'repeat'+i,win,[v])
+ const copy=memory()
+ restore(copy,backup(s))
+ assert.equal(credit(copy,'one',win,[v]),null)
+ assert.deepEqual(progress(profile(copy).mastery[v]),{points:18,stars:5,next:undefined})
+ assert.deepEqual(profile(copy),profile(s))
+})
+test('P4.9 · malformed counters cannot be restored, failed writes leave both rewards and mastery unpaid',()=>{
+ const s=memory(),id='candidate:richard_marles',loss={won:false,goal:false}
+ assert.throws(()=>credit({...s,setItem(){throw Error('full')}},'game',loss,[id]))
+ assert.equal(profile(s).mastery[id],undefined)
+ assert.equal(credit(s,'game',loss,[id]).mastery[0].stars,1)
+ const snapshot=JSON.parse(backup(s))
+ snapshot.records.cards.betaMastery[id].wins=2
+ assert.throws(()=>restore(memory(),JSON.stringify(snapshot)),/careers/)
+})

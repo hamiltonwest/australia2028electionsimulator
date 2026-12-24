@@ -52,3 +52,6 @@
 .payGuide>div{display:flex;justify-content:space-between;gap:10px;margin-top:9px}
 .payGuide b{white-space:nowrap;color:#695021}
 .payGuide p:last-child{margin-bottom:0}
+.binder .masteryNote{background:#efe3c8;border-left:3px solid #986116;padding:9px 12px;margin:10px 0;font:600 14px/1.35 var(--text)}
+.binder .binderRank{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-weight:700}
+.binder .binderRank span{color:#995a09;font:700 15px/1.1 var(--text)}

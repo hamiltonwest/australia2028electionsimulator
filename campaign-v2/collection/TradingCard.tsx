@@ -1,6 +1,7 @@
 import {useEffect,useLayoutEffect,useRef,useState,type ComponentProps,type CSSProperties,type HTMLAttributes} from 'react'
 import {Portrait} from '../Leaders'
 import {byId} from './catalogue'
+import {progress,type Career} from './mastery'
 import type {Profile} from './profile'
 import './cards.css'
 
@@ -58,13 +59,19 @@ function useCardMotion(inspecting:boolean,next?:(step:number)=>void){
  }
  return events
 }
-function Back({card,reverse,owned,finish}:{card:Face,reverse:boolean,owned:boolean,finish:string}){
+function Back({card,reverse,owned,finish,career}:{career?:Career,card:Face,reverse:boolean,owned:boolean,finish:string}){
  const c=byId.get(card.id),[good,bonus,bad,cost]=card.traits
+ const rank=progress(career)
  const role=c?.kind==='candidate'?c.seat+' · '+c.pool:card.caption
  return <span className="tc-face tc-back" aria-hidden={!reverse}>
   <i className="tc-shine" aria-hidden="true"/>
   <span className="tc-bscroll">
    <span className="tc-bhead"><span><b>{card.person.name}</b><small>{role} · {card.badge}</small></span></span>
+   {owned&&c&&<span className="tc-bsec careerBack">
+    <b className="tc-bk">Card Mastery · {rank.stars} / 5 ★</b>
+    <span className="tc-btxt">{rank.next?rank.points+' / '+rank.next+' points to next star':'Mastered · '+rank.points+' points'}</span>
+    <span className="tc-btxt">Campaigns {career?.runs??0} · Wins {career?.wins??0} · Targets met {career?.goals??0}</span>
+   </span>}
    <span className="tc-bsec"><b className="tc-bk">{c?.ticket.length?'The Ticket':'Campaign'}</b>
     <span className="tc-btxt">{c?.ticket.length?c.ticket.join(' · '):card.caption}
      {card.service&&<> · Elected {card.service[0]} · {card.service[1]} years in Parliament</>}</span></span>
@@ -99,7 +106,7 @@ export function TradingCard({card,album,open,next}:{card:Face,album:Profile|null
  }
  const label=(open?'Inspect ':reverse?'Show front of ':'Show back of ')+card.person.name+' · '+card.badge
  return <Portrait {...card} label="" choose={open??flip} interaction={{events,label,classes,reverse,style:{'--setc-f':colour} as CSSProperties,
-   back:!open&&<Back card={card} reverse={reverse} finish={finish} owned={!!album?.owned.has(card.id)}/>}}/>
+   back:!open&&<Back career={album?.mastery[card.id]} card={card} reverse={reverse} finish={finish} owned={!!album?.owned.has(card.id)}/>}}/>
 }
 
 export function Ticket({cards,album}:{cards:Face[],album:Profile|null}){

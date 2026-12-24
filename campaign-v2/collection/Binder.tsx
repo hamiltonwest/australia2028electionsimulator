@@ -1,6 +1,7 @@
 import {useState} from 'react'
 import {cards,type Edition} from './catalogue'
 import {favouritesKey,type Profile} from './profile'
+import {progress} from './mastery'
 import {packName} from './access'
 
 const grades:Record<string,string>={V:'Legend',P:'Prism',A:'Holo Rare',B:'Gold',C:'Silver',D:'Bronze',E:'Common',F:'Unnumbered'}
@@ -26,15 +27,22 @@ export function Binder({album,inspect}:{album:Profile,inspect:(items:Edition[],i
  const results=group.filter(c=>(!pool||c.pool===pool)&&(!grade||grade===c.grade)&&
   [c.name,c.pool,c.party,c.seat,c.number].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
  const count=results.filter(c=>album.owned.has(c.id)).length
- const shown=results.filter(c=>!filter||(filter==='stars'?stars.has(c.id):album.owned.has(c.id)===(filter==='owned')))
+ const shown=results.filter(c=>{
+  if(filter==='stars')return stars.has(c.id)
+  if(filter==='played')return !!album.mastery[c.id]
+  if(filter==='mastered')return progress(album.mastery[c.id]).stars===5
+  return !filter||album.owned.has(c.id)===(filter==='owned')
+ })
   .sort((a,b)=>Number(album.owned.has(b.id))-Number(album.owned.has(a.id)))
  return <div className="binder">
+  <div className="masteryNote"><strong>Card Mastery</strong> · +1 for finishing, +1 for winning and +1 for meeting the target. Earn stars at 1, 3, 6, 10 and 15 points. Cosmetic only.</div>
   <div className="binderKinds">{['',...Object.keys(kinds)].map(k=><button key={k} aria-pressed={kind===k}
    onClick={()=>{setKind(k);setPool('')}}>{kinds[k]??'All'}</button>)}</div>
   <div className="binderTools">
    <input type="search" aria-label="Search binder" placeholder="Name, seat or number" value={query} onChange={e=>search(e.target.value)}/>
    <select aria-label="Collection status" value={filter} onChange={e=>setFilter(e.target.value)}>
     <option value="">All cards</option><option value="owned">Collected</option><option value="missing">Missing</option><option value="stars">★ Favourites</option>
+    <option value="played">Played</option><option value="mastered">Mastered</option>
    </select>
    <select aria-label="Pack group" value={pool} onChange={e=>setPool(e.target.value)}><option value="">All packs</option>
     {[...new Set(group.map(c=>c.pool))].sort().map(k=><option key={k}>{k}</option>)}</select>
@@ -45,13 +53,13 @@ export function Binder({album,inspect}:{album:Profile,inspect:(items:Edition[],i
   {error&&<p role="alert">Could not save favourite.</p>}
   {!shown.length&&<p>No matching cards. Try another filter.</p>}
   <div className="binderGrid">{shown.map((c,i)=>{
-   const owned=album.owned.has(c.id)
+   const owned=album.owned.has(c.id),rank=progress(album.mastery[c.id])
    return <div key={c.id} className={'binderSlot '+(owned?'collected':'missing')} data-grade={c.grade}>
     <button className="binderFace" onClick={()=>inspect(shown,i)}>
      <span>{c.number} · {grades[c.grade]}</span>
      <img src={'../'+c.art.src} style={{objectPosition:c.art.pos}} alt="" loading="lazy"/>
      <b>{c.name}</b><span>{c.seat??(c.kind==='vault'?'Vault Legend':'Party Leader')}</span>
-     <em>{owned?c.adapted?'Collected':'Classic only':packName(c)}</em>
+     {owned?<em className="binderRank"><span aria-label={rank.stars+' of 5 mastery stars'}>{'★'.repeat(rank.stars)}{'☆'.repeat(5-rank.stars)}</span> {rank.next?rank.points+'/'+rank.next:'Mastered'}</em>:<em>{packName(c)}</em>}
     </button>
     <button className="binderStar" aria-label={'Favourite '+c.name} aria-pressed={stars.has(c.id)} onClick={()=>toggle(c.id)}>{stars.has(c.id)?'★':'☆'}</button>
    </div>

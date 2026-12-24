@@ -11,14 +11,14 @@ import {Mark} from './Mark'
 import {ballotParty,type Side} from './sides'
 import './night.css'
 
-type Props={readyToPay:boolean,practice?:boolean,deal?:string,result:Election["result"],leader?:string,side?:Side,seat:string,scenario:string,seed:number,names:Record<string,string>,primary:Record<string,number>,pair:[string,string],share:number,yours?:number,won:boolean,
+type Props={candidateId?:string,leaderId?:string,readyToPay:boolean,practice?:boolean,deal?:string,result:Election["result"],leader?:string,side?:Side,seat:string,scenario:string,seed:number,names:Record<string,string>,primary:Record<string,number>,pair:[string,string],share:number,yours?:number,won:boolean,
  standing?:readonly number[],member?:string,nation?:{name:string,winner:string,state:string}[],onCount?:(c:{tpp:number,pct:number,house?:House|null}|null)=>void,actions:ReactNode,children?:ReactNode}
 
 const colour=(code:string)=>official[code]??official.OTH
 const label=(b:Booth)=>b.kind==='postal'?'Postal Votes':b.name
 const seenKey=(seed:number,seat:string)=>'campaign_v2_night_'+seat+'_'+seed
 
-export function Night({readyToPay,practice,deal,result,leader,side='ALP',seat,scenario,seed,names:given,primary:votes,pair:final,share,yours,won,standing,member,nation:rooms,onCount,actions,children}:Props){
+export function Night({candidateId,leaderId,readyToPay,practice,deal,result,leader,side='ALP',seat,scenario,seed,names:given,primary:votes,pair:final,share,yours,won,standing,member,nation:rooms,onCount,actions,children}:Props){
  // The Coalition stands as one of its member parties in each seat: Liberal in Corio, the LNP in Dickson, Nationals in Mallee.
  const own=(code:string,name=seat)=>code==='COA'?seatParty(code,{name,state:rooms?.find(r=>r.name===name)?.state??''},seats):code
  const pair=useMemo(()=>final.map(c=>own(c)) as [string,string],[final[0],final[1],rooms,seat])
@@ -111,7 +111,7 @@ export function Night({readyToPay,practice,deal,result,leader,side='ALP',seat,sc
   </div>
   
   {settled&&<div className="nAfter">
-   {readyToPay&&<Rewards id={['seat',seat,scenario,seed].join('/')} practice={practice} won={won} goal={goal===undefined?won:reached} label={goal===undefined?'Seat retained':'Margin goal'}/>}
+   {readyToPay&&<Rewards candidateId={candidateId} leaderId={leaderId} id={['seat',seat,scenario,seed].join('/')} practice={practice} won={won} goal={goal===undefined?won:reached} label={goal===undefined?'Seat retained':'Margin goal'}/>}
    <div className="aSec"><span className="aTag">Campaign Rating</span><div className="cCard"><div className="cGrade"><div className="cRing"><svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40" className="trk"/>{rate.stars>0&&<circle cx="48" cy="48" r="40" className="val" style={{strokeDasharray:(rate.stars/5*251.3).toFixed(1)+' 251.3'}}/>}</svg><b>{rate.grade}</b></div>
      <div><h3>{rate.title}</h3><p>{Math.abs(rate.diff).toFixed(1)} points {rate.diff>=0?'better':'worse'} than an average {seat} campaign.</p></div></div>
     <div className="cPct"><div className="track"><span className="me" style={{left:better+'%'}}/></div><div className="ax"><span>Lost</span><span>Better than {better}% of runs</span><span>Landslide</span></div></div>

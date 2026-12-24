@@ -1,4 +1,5 @@
 import '../../assets/js/campaign-economy.js'
+import {advance,validCareer,type Careers} from './mastery.ts'
 import {draw} from './draw.ts'
 import {costs} from './rewards.ts'
 import {byId,cards as catalogue,classic,honours,starters,pool} from './catalogue.ts'
@@ -8,7 +9,7 @@ import {progressKey} from '../progress.ts'
 type Records=Record<string,unknown>
 export type PackKind='candidate'|'leader'|'vault'
 export type Opening={kind:PackKind,key:string,serial:number,items:{id:string,dust:number}[],seal:number,total:number}
-type Wallet={betaSerial?:number,betaCards?:string[],betaOpening?:Opening,owned:Records,dust:number,opened:number,bonusPacks:number,allPacks?:boolean,betaRewards?:Records,betaLegacy?:Records}
+type Wallet={betaMastery?:Careers,betaSerial?:number,betaCards?:string[],betaOpening?:Opening,owned:Records,dust:number,opened:number,bonusPacks:number,allPacks?:boolean,betaRewards?:Records,betaLegacy?:Records}
 type VaultCard={id:string,craftOnly:true,party:string,sb:string}
 type VaultStatus={unlocked:boolean,gate?:string[],done:boolean,left:number}
 type Economy={
@@ -52,6 +53,8 @@ function validate(data:Data){
  for(const key of ['owned','finish','foil','secrets','crafted','vaultPacks','setbuy','betaRewards','betaLegacy'])
   if(cards?.[key]!==undefined&&!object(cards[key]))throw Error('Invalid '+key+' record.')
  if(cards?.betaCards!==undefined&&(!Array.isArray(cards.betaCards)||!cards.betaCards.every(id=>byId.has(id))))throw Error('Invalid beta cards.')
+ const history=cards?.betaMastery
+ if(history!==undefined&&(!object(history)||Object.entries(history).some(([id,c])=>!byId.has(id)||!validCareer(c))))throw Error('Invalid card careers.')
  const opening=cards?.betaOpening as Opening|undefined
  if(opening!==undefined&&(!opening||!Array.isArray(opening.items)||opening.items.length!==(opening.kind==='vault'?1:3)||
   !opening.items.every(i=>byId.has(i.id)&&Number.isSafeInteger(i.dust))||
@@ -87,7 +90,9 @@ function wallet(store:Pick<Storage,'getItem'>){
  return {state,data,tokens}
 }
 export function profile(store:Pick<Storage,'getItem'>){
- const {state,data,tokens}=wallet(store)
+ return album(wallet(store))
+}
+function album({state,data,tokens}:ReturnType<typeof wallet>){
  const owned=new Set<string>(['candidate:richard_marles','leader:anthony_albanese',...(state.betaCards??[]),...((data.packs??[]) as string[])]),finishes=new Map<string,string>()
  for(const [person,c] of classic)if((data.cards as Wallet|undefined)?.owned?.[person]){
   // Classic seeds incumbents with 1. Pack pulls carry timestamps.
@@ -95,20 +100,23 @@ export function profile(store:Pick<Storage,'getItem'>){
   owned.add(c.id)
   finishes.set(c.id,economy.finishOf(state,person))
  }
- return {owned,finishes,tokens,dust:state.dust,opening:state.betaOpening,serial:state.betaSerial??0}
+ return {owned,finishes,mastery:state.betaMastery??{},tokens,dust:state.dust,opening:state.betaOpening,serial:state.betaSerial??0}
 }
 // Record the receipt and both currencies in one write. The same seed stays paid
 // across result views, build changes and retries with a different final score.
-export function credit(store:Pick<Storage,'getItem'|'setItem'>,id:string,result:Result){
+export function credit(store:Pick<Storage,'getItem'|'setItem'>,id:string,result:Result,editions:string[]=[]){
  const {state,data,tokens}=wallet(store)
  if(Object.hasOwn(state.betaRewards??{},id))return null
  const award=payout(result)
  state.bonusPacks+=award.tokens
  state.dust+=award.dust
  if(!Number.isSafeInteger(state.dust)||!Number.isSafeInteger(state.bonusPacks))throw Error('Invalid balance')
+ const {owned}=album({state,data,tokens})
+ const played=editions.filter(e=>owned.has(e))
+ const mastery=played.length?advance(state.betaMastery??={},played,result):undefined
  state.betaRewards={...state.betaRewards,[id]:award.dust}
  store.setItem(keys.cards,JSON.stringify(state))
- return {...award,totalTokens:tokens+award.tokens,totalDust:state.dust}
+ return {...award,...(mastery?{mastery}:{}),totalTokens:tokens+award.tokens,totalDust:state.dust}
 }
 export function dustFor(ids:string[],owned:Set<string>){
  const classicDust=economy.computePackDust(ids,Object.fromEntries(ids.filter(id=>owned.has(id)).map(id=>[id,true])),id=>{
