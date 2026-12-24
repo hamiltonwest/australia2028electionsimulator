@@ -17,7 +17,7 @@ export type RivalDeal=Exclude<Deal,'open'>|null
 /** Share of each group's voters who follow its card before any deal (the sandbox's starting estimates). */
 export const F0:Record<number,number>={0:.30,1:.45,2:.20,3:.10,4:.05,5:.10}
 
-type Terms={name:string,partner?:number,cost?:number,unity?:number,primary?:number,blurb:string,price:string}
+export type Terms={name:string,partner?:number,cost?:number,unity?:number,primary?:number,blurb:string,price:string}
 const laborDeals:Partial<Record<Deal,Terms>>={
  open:{name:'Open Ticket',blurb:'No deal. Every card stays at its 2025 order.',price:'Nothing'},
  greens:{name:'Greens Swap',partner:2,primary:-.3,blurb:'You number the Greens 2nd. Their card puts Labor 2nd, and their booth workers lift how many Greens voters follow it from 20% to 35%.',price:'Some centre voters dislike it: −0.3 primary'},

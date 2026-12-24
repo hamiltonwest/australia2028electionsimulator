@@ -1,3 +1,5 @@
+import {DEAL_DAY} from './preferences.ts'
+import {nationalPolicy,type Defaults,type NationalTicket} from './nationalPreferences.ts'
 import {DAYS} from './days.ts'
 import {national as stakes,voteScale} from './voting.ts'
 import {nationalChoices,blitzTargets,adTargets,tourTargets} from './nationalDecisions.ts'
@@ -29,7 +31,7 @@ export const actions=[
  {mode:'Ad Blitz',cost:4,risk:30,gain:46,loss:25}
 ]
 export type Order={seat:string,action:number,play?:TourPlay}
-export type Leadership={experiment?:true,seed:number,party:Party,scenario:Scenario,base?:BaseCity,orders:Order[],review?:boolean}
+export type Leadership={experiment?:true,seed:number,party:Party,scenario:Scenario,base?:BaseCity,ticket?:NationalTicket,orders:Order[],review?:boolean}
 export const funds=(desk:Desk)=>Math.min(8,desk.funds+2)
 const weekOf=(turn:number)=>Math.floor((turn-1)/7)
 /** The opposing leader sets up headquarters in the state capital with the thickest cluster of close contests. */
@@ -134,14 +136,21 @@ function rivalOrder(seed:number,turn:number,party:Party,desk:Desk,poll:House,pre
 }
 
 export type StateStep={state:string,before:number,after:number}
-export function leadership(save:Leadership,data:Prepared,count:Counter){
+export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?:Defaults){
  const {seed,scenario,party,orders}=save
  if(!Number.isInteger(seed)||seed<0||seed>4294967295||!Object.hasOwn(roles,party)||!Object.hasOwn(scenarios,scenario)||
   (save.base!==undefined&&!Object.hasOwn(baseCities,save.base))||
   !Array.isArray(orders)||orders.length>DAYS||(save.review!==undefined&&typeof save.review!=='boolean'))throw Error('Invalid campaign')
  const swing={...neutral(),seats:{} as Record<string,number>}
  const agenda=federalAgenda(seed)
- const forecast=()=>house(data,count,roles[party].home,0,swing,scenario)
+ if(save.ticket!==undefined&&(!save.experiment||!save.ticket||orders.length<DEAL_DAY||!defaults))throw Error('Unexpected national preferences')
+ const signed=save.ticket?nationalPolicy(party,save.ticket,defaults!,seed):undefined
+ const forecast=(policy?:ReturnType<typeof nationalPolicy>['policy'])=>house(data,count,roles[party].home,0,swing,scenario,undefined,undefined,'ALP',policy)
+ const previewTicket=(ticket:NationalTicket)=>{
+  if(!save.experiment||orders.length!==DEAL_DAY||!defaults||signed)throw Error('Printing closed')
+  return forecast(nationalPolicy(party,ticket,defaults).policy)
+ }
+ let morning:House|undefined
  const polls=[forecast()],reports=[]
  let desk=openingDesk(),opponent=openingDesk()
  let previous:Card[]=[],carry:Carry=[]
@@ -164,7 +173,7 @@ export function leadership(save:Leadership,data:Prepared,count:Counter){
  const rivalM5=(turn:number):TourM5|undefined=>rivalPP?{base:aiBase,baseFree:rivalBaseWeek!==weekOf(turn),standing:rivalStanding}:undefined
  const chooseRival=(poll:House,turn:number)=>rivalPP?rivalOrder(seed,turn,other,opponent,poll,rivalCards,desk.recent[0]??roles[party].home,rivalTracks,rivalPP,rivalHearing,rivalM5(turn)):null
  for(const [i,order] of orders.entries()){
-  const poll=polls[i],turn=i+1
+  const poll=i===DEAL_DAY&&morning?morning:polls[i],turn=i+1
   const choice=chooseRival(poll,turn)
   let ai:Move
   if(choice&&rivalPP){
@@ -218,12 +227,13 @@ export function leadership(save:Leadership,data:Prepared,count:Counter){
   opponent=ai.next
   const {title,focus}=agenda[i]
   reports.push(resolveFederal(seed,turn,swing,title,focus,party==='ALP'?player:ai,party==='ALP'?ai:player))
-  polls.push(forecast())
+  polls.push(forecast(turn>DEAL_DAY?signed?.policy:undefined))
+  if(turn===DEAL_DAY&&signed)morning=forecast(signed.policy)
  }
- const result=polls[orders.length]
+ const result=orders.length===DEAL_DAY&&morning?morning:polls[orders.length]
  const planned=orders.length<DAYS?chooseRival(result,orders.length+1):null
  const rival=planned?{seat:planned.order.seat,mode:actions[planned.order.action].mode}:
   orders.length<DAYS?plan(seed,orders.length+1,other,opponent,result.rows,result.majority):null
  const tour=rival?drawTour(seed,orders.length,result,party,rival.seat,previous,carry,pp?tracks:undefined,hearing,playerM5(orders.length+1)):null
- return {base:pp?base:undefined,rivalBase:rivalPP?aiBase:undefined,baseFree:!!pp&&baseWeek!==weekOf(orders.length+1),standing,rivalStanding,standingHistory,rivalPP,rivalTracks,opponentHistory,pp,tracks,effects,result,polls,reports,desk,rival,tour,trips,issue:agenda[orders.length]}
+ return {previewTicket,reply:signed?.reply,morning,base:pp?base:undefined,rivalBase:rivalPP?aiBase:undefined,baseFree:!!pp&&baseWeek!==weekOf(orders.length+1),standing,rivalStanding,standingHistory,rivalPP,rivalTracks,opponentHistory,pp,tracks,effects,result,polls,reports,desk,rival,tour,trips,issue:agenda[orders.length]}
 }

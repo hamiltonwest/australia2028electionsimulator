@@ -1,10 +1,12 @@
+import {DEAL_DAY,honour} from './preferences.ts'
+import {leaderGroups,naturalDeal} from './nationalPreferences.ts'
 // Paired national smoke test. Uses visible expected effects, never future outcomes.
 // Columns: policy, scenario, party, runs, mean seats, wins, low turns, high turns, responses, travel covers, decisions, rival decisions.
 import {openSync,writeSync,closeSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
 import {createRequire} from 'node:module'
 import {leadership,terms,funds} from './leadership.ts'
-import {scenarios} from './house.ts'
+import {scenarios,betaScenarios} from './house.ts'
 import {applySwap,combinations,dealtId,hearingSwap,holdBlock} from './hand.ts'
 import {depleted,handSlots} from './attributes.ts'
 import {itinerary,routeHand,nationalHand} from './tour.ts'
@@ -15,7 +17,10 @@ const require=createRequire(import.meta.url)
 global.window={}
 require('../assets/js/sim-data.js')
 const engine=require('../assets/js/engine.js'),data=engine.prepare(window.SIM.DATA)
-const run=s=>leadership(s,data,engine.count)
+const defaults=engine.htvDefault(data)
+const strategy=process.env.TICKET
+if(strategy&&!['open','friend','cross'].includes(strategy))throw Error('Use TICKET=open, friend or cross')
+const run=s=>leadership(s,data,engine.count,defaults)
 const runs=Number(process.argv[2]??3)
 const policy=process.argv[3]??'early'
 if(!Number.isInteger(runs)||runs<1||!['early','adaptive','organise','poor','quiet'].includes(policy))throw Error('Usage: node national-balance.mjs <runs> early|adaptive|organise')
@@ -23,7 +28,7 @@ if(!Number.isInteger(runs)||runs<1||!['early','adaptive','organise','poor','quie
 const file=process.argv[4]?openSync(process.argv[4],'wx'):undefined
 const revision=file===undefined?'':execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim()
 if(file!==undefined)writeSync(file,'revision,policy,scenario,party,seed,opening,turn1,turn5,turn10,turn15,final,opening_gap,final_gap,home_winner,government,hung,high_turns,cover_legal_turns,hearing_legal_turns,cover_used,hearing_used,diary1,diary2,diary3,crew1,crew2,crew3,swaps,longest_low,distinct_openings\n')
-for(const scenario of Object.keys(scenarios))for(const party of ['ALP','COA']){
+for(const scenario of (strategy?betaScenarios:Object.keys(scenarios)))for(const party of ['ALP','COA']){
  let high=0,cover=0,offers=0,seats=0,wins=0,low=0,decisions=0,opposing=0
  for(let seed=0;seed<runs;seed++){
   const save={experiment:true,party,scenario,seed,orders:[]}
@@ -65,7 +70,7 @@ for(const scenario of Object.keys(scenarios))for(const party of ['ALP','COA']){
     const trip=itinerary(tour,result,desk,cards,useCover?'cover':undefined)
     if(trip.spent>tour.stamina)return []
     const seat=cards[0].name,action=trip.action
-    const t=terms(party,desk,turn,{seat,action},trip)
+    const t=terms(party,desk,turn,{seat,action},trip,state.standing[result.rows.find(r=>r.name===seat).state])
     const target=blitzTargets(result,seat).sort((a,b)=>a.margin-b.margin)[0]?.name
     const digital=!useCover&&!recovery&&nationalChoices(pp,tracks,turn,funds(desk)-t.cost,!!target).some(o=>o.id==='digital'&&!o.reason)
     const score=(policy==='organise'&&turn<DAYS&&['blitz','rally'].some(id=>cards.some(c=>c.id===id))?-15:0)+(t.gain-(t.gain+t.loss)*t.risk/100)*(digital?1.35:1)+4*(trip.pitch+t.cost)*(1-t.risk/100)
@@ -83,6 +88,10 @@ for(const scenario of Object.keys(scenarios))for(const party of ['ALP','COA']){
     return slot<0?null:{slot,id:row[slot].id,name:row[slot].name}
    })
    save.orders.push({seat,action,play:{...(swap?{swap:true}:{}),ids:cards.map(dealtId),decision,target,route,keep}})
+   if(turn===DEAL_DAY&&strategy){
+    const who=leaderGroups(party),deal=strategy==='open'?'open':naturalDeal(strategy==='friend'?party:party==='ALP'?'COA':'ALP')
+    save.ticket={deal,o:honour(deal,defaults[who.me],who)}
+   }
    state=run(save)
   }
   if(file!==undefined){

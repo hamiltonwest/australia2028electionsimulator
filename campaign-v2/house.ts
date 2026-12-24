@@ -1,3 +1,4 @@
+import type {NationalPolicy} from './nationalPreferences.ts'
 import openings from './openings.json' with {type:'json'}
 import {columnsOf,type Side} from './sides.ts'
 // The simulator stores primary votes by column and preference rounds by contender.
@@ -39,18 +40,19 @@ function seatLaborTpp(p:number[],c:Count,k:number,data:Prepared):number{
 
 // `homeHtv`: how-to-vote cards changed by preference deals, for the home seat only (H3). The engine reads them from data.htv, as in the sandbox.
 // `homeMix`: primary points added in the home seat to [Labor, Coalition, Greens, One Nation, independent], as the sandbox's demographic step does (H2).
-export function house(data:Prepared,count:Counter,home:string,localPoints:number,swing=neutral(),scenario:Scenario='tight',homeHtv?:Record<number,unknown>,homeMix?:number[],side:Side='ALP'){
- const homeData=homeHtv?{...data,htv:homeHtv}:data
+export function house(data:Prepared,count:Counter,home:string,localPoints:number,swing=neutral(),scenario:Scenario='tight',homeHtv?:Record<number,unknown>,homeMix?:number[],side:Side='ALP',policy?:NationalPolicy){
+ const country=policy?{...data,htv:policy.htv}:data
+ const homeData=homeHtv?{...data,htv:{...policy?.htv,...homeHtv}}:country
  const tally:Record<string,number>={}
  const names:Record<string,string>={}
  const votes:Record<string,number>={}
  let formal=0,tppWeighted=0
- const flow={coaON:data.coaON,dCoa:0,dLG:0}
+ const flow={coaON:data.coaON,dCoa:policy?.dCoa??0,dLG:policy?.dLG??0}
  const rows=data.seats.map(s=>{
   // Fictional tight 2028 contest, with a smaller adverse swing in Dickson.
   const opening=(openings.seats as unknown as Record<string,Record<string,Record<string,number>>>)[s.n]?.[scenario]
   const base=opening?0:s.n==='Dickson'?-3.4:-5.6
-  const shift=base+scenarios[scenario].shift+swing.national+(swing.states[s.st]??0)+(swing.regions[s.rg]??0)+(swing.seats?.[s.n]??0)+(s.n===home&&side==='ALP'?localPoints:0)
+  const shift=base+scenarios[scenario].shift+swing.national+(policy?.shift??0)+(swing.states[s.st]??0)+(swing.regions[s.rg]??0)+(swing.seats?.[s.n]??0)+(s.n===home&&side==='ALP'?localPoints:0)
   const sum=s.b.reduce((a,b)=>a+b,0)
   const p=opening?s.b.map((_,j)=>opening[j]??0):s.b.map(v=>100*v/sum)
   const coalition=p[1]+p[2]
@@ -80,7 +82,7 @@ export function house(data:Prepared,count:Counter,home:string,localPoints:number
    const t=p.reduce((a,b)=>a+b,0);for(let j=0;j<p.length;j++)p[j]*=100/t
   }
   const trace:Round[]=[]
-  const c=count(p,s.lead,s.k,s.n===home?homeData:data,flow,false,s.lc,s.n===home?trace:undefined)
+  const c=count(p,s.lead,s.k,s.n===home?homeData:country,flow,false,s.lc,s.n===home?trace:undefined)
   const codes=[0,1,2,3,data.colG[s.lc],data.colG[c.mm]].map(i=>data.groups[i]?.ab??'OTH')
   const winner=c.share>.5?codes[c.hi]:codes[c.lo]
   const runner=c.share>.5?codes[c.lo]:codes[c.hi]
