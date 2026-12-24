@@ -9,7 +9,7 @@ with sync_playwright() as w:
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)))
   p.add_init_script("""if(!localStorage.es2028_campaign_cards_v1)localStorage.es2028_campaign_cards_v1=JSON.stringify({dust:1000,dustCredited:1,owned:{}})""")
-  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1')
+  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#play')
   def wallet():return p.evaluate("JSON.parse(localStorage.es2028_campaign_cards_v1)")
   def show():
    p.locator('.albumBalance').click()

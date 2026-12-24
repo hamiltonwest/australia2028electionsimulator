@@ -14,6 +14,8 @@ with sync_playwright() as w:
   assert link.is_visible() and link.bounding_box()['y']<740
   link.click()
   assert p.url.endswith('/campaign-build/?effects=1')
+  p.get_by_role('button',name='Play',exact=True).click()
+  p.locator('.bd-bar').wait_for()
   def enter():
    start_national(p) if mode=='national' else start_local(p,'Corio')
    p.locator('.topBar').wait_for()

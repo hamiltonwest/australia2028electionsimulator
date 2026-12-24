@@ -8,7 +8,7 @@ with sync_playwright() as w:
  for mode,width in [('national',375),('local',1280)]:
   p=b.new_page(viewport={'width':width,'height':850},reduced_motion='reduce')
   p.set_default_timeout(7000)
-  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1')
+  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#play')
   start_national(p) if mode=='national' else start_local(p)
   for k in range(3):
    p.locator('.s'+str(k)+' [data-card]').first.evaluate('e=>e.click()')

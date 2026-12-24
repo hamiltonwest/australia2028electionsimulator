@@ -11,7 +11,7 @@ with sync_playwright() as w:
   for width,height in ((1440,860),(390,780)):
    p=b.new_page(viewport={'width':width,'height':height},has_touch=width<980);p.set_default_timeout(20000);errors=[]
    p.on('pageerror',lambda e:errors.append(str(e)));p.on('response',lambda r:errors.append(str(r.status)+' '+r.url) if r.status>=400 else None)
-   p.goto(f'http://127.0.0.1:{port}/campaign-build/?effects=1');slug=seat.replace(' ','-')
+   p.goto(f'http://127.0.0.1:{port}/campaign-build/?effects=1#play');slug=seat.replace(' ','-')
    if width>980:p.locator(f'.bd-ticket[data-seat="{seat}"]').click();p.wait_for_timeout(1500);p.screenshot(path=f'{out}/{slug}-build.jpg',type='jpeg',quality=75)
    start_local(p,seat);p.wait_for_timeout(5000)
    p.screenshot(path=f'{out}/{slug}-{width}.jpg',type='jpeg',quality=75)

@@ -7,7 +7,7 @@ with sync_playwright() as w:
   p.set_default_timeout(8500)
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)) or print(e,flush=True))
-  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1')
+  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#play')
   def wallet():return p.evaluate("JSON.parse(localStorage.getItem('es2028_campaign_cards_v1'))")
   def show():
    p.locator('.albumBalance').click()

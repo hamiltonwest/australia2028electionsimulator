@@ -9,7 +9,7 @@ with sync_playwright() as w:
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)) or print(e,flush=True))
   p.add_init_script("""localStorage.setItem('es2028_campaign_cards_v1',JSON.stringify({owned:{anthony_albanese:1,bob_hawke:1,andrew_hastie:1},dust:789,bonusPacks:5,opened:2,foil:{anthony_albanese:2},dustCredited:1}))""")
-  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1')
+  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#play')
   p.locator('.albumBalance').click()
   wallet=p.locator('.albumWallet')
   print(width,wallet.inner_text()[:125],flush=True)

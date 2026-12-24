@@ -8,7 +8,7 @@ with sync_playwright() as playwright:
     page = browser.new_page(viewport={'width':1440, 'height':860})
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
-    url = 'http://127.0.0.1:4917/campaign-build/?effects=1'
+    url = 'http://127.0.0.1:4917/campaign-build/?effects=1#play'
     tabs = page.locator('.wikiDesk nav button')
 
     def enter():

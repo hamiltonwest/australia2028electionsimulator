@@ -8,7 +8,7 @@ with sync_playwright() as w:
   p.set_default_timeout(10000)
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)) or print(e,flush=True))
-  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1')
+  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#play')
   start=p.locator('.bd-race .bd-start')
   assert p.locator('.bd-ticket.ready').wait_for(state='attached') is None
   assert p.locator('.bd-ticket.ready').get_attribute('data-seat')=='Corio' and start.is_enabled()

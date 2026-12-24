@@ -4,7 +4,7 @@ with sync_playwright() as w:
  b=w.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  p=b.new_page(viewport={'width':390,'height':780},has_touch=True,is_mobile=True,reduced_motion="reduce")
  p.set_default_timeout(8000)
- p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1')
+ p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#play')
  p.locator('.albumBalance').tap()
  p.on("dialog",lambda dialog:dialog.accept())
  profile={"format":"campaign-collection-1","records":{"cards":{"dust":2500,"dustCredited":1,"owned":{"bob_hawke":1}},"career":{"members":["richard_marles"],"leaders":[]}}}

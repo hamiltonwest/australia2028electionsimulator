@@ -53,7 +53,7 @@ with sync_playwright() as w:
   def shot(name):
    if shots and name not in taken:
     taken.add(name);p.wait_for_timeout(250);p.screenshot(path=f'{shots}/{mode}{width}_{name}.png')
-  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1')
+  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#play')
   p.evaluate("""([party])=>{const x='beta_'+document.querySelector('meta[name=campaign-build]').content+'_'
    localStorage.setItem(x+'campaign_national_1_'+party+'_blues',JSON.stringify({experiment:true,party,scenario:'blues',seed:6,orders:[]}))
    localStorage.setItem(x+'campaign_v2_7_blues_Dickson_ali_france_anthony_albanese',JSON.stringify({experiment:true,version:3,revision:1,leader:'anthony_albanese',nominee:'ali_france',orders:[],seed:6,redraw:false}))}""",[party])

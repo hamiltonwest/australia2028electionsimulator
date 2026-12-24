@@ -1,7 +1,8 @@
 import {profiles} from './leaderProfiles'
 import {Ticket,type Face} from './collection/TradingCard'
 import {canUse,localLeaders,homeReady,nationalId,leaderId,packName} from './collection/access'
-import {byId} from './collection/catalogue'
+import {byId,type Edition} from './collection/catalogue'
+import type {Ticket as PackTicket} from './collection/store'
 import {profile} from './collection/profile'
 import {Wallet} from './collection/Wallet'
 import {ExploreSeat} from './Boundaries'
@@ -295,23 +296,7 @@ function Mood({scenario,tally,total}:{scenario:Scenario,tally:Record<string,numb
   <p className="seats">{houseLine(tally,total,' · ')}</p><small>{m.polls}</small></div>
 }
 export type LocalStart={seat:SeatName,nominee:Nominee,leader:Leader,scenario:Scenario}
-export function Build({local,national}:{local:(s:LocalStart)=>void,national:(party:Party,scenario:Scenario,base:BaseCity)=>void}){
- const [mode,setMode]=useState<'local'|'national'>('local')
- const [seat,setSeat]=useState<string>('Corio')
- const [party,setParty]=useState<Party>('ALP')
- const [base,setBase]=useState<BaseCity>('Sydney')
- const [query,setQuery]=useState('')
- const [filter,setFilter]=useState<Filter>('All')
- const [scenario,setScenario]=useState<Scenario>('blues')
- const [pickedLeader,setLeader]=useState<Leader>(incumbent)
- const [pickedNominee,setNominee]=useState<Nominee>()
- const [step,setStep]=useState(0)
- const [leaving,leave]=useState(false),[waiting,wait]=useState(false)
- const [narrow,setNarrow]=useState(()=>innerWidth<=980)
- useEffect(()=>{const q=matchMedia('(max-width:980px)'),f=()=>setNarrow(q.matches);q.addEventListener('change',f);return ()=>q.removeEventListener('change',f)},[])
- const cols=useRef<HTMLDivElement>(null)
- const settleStep=useRef<number>(undefined)
- useEffect(()=>{animationPace()},[])
+export function useAlbum(){
  const [revision,refresh]=useState(0)
  useEffect(()=>{
   const update=()=>refresh(v=>v+1)
@@ -320,6 +305,32 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
  },[])
 
  const album=useMemo(()=>{try{return profile(localStorage)}catch{return null}},[revision])
+ return {album,refresh}
+}
+export const albumArt=(c:Edition)=><Cork name={c.name} seat={c.seat!} party={c.party} photo={imageOf(c.name)} fallback={c.art}/>
+
+export function Build({local,national,ticket:initial,home:menuHome}:{home:()=>void, ticket?:PackTicket,local:(s:LocalStart)=>void,national:(party:Party,scenario:Scenario,base:BaseCity)=>void}){
+ const selected=initial&&'seat' in initial?initial:undefined
+ const [mode,setMode]=useState<'local'|'national'>(initial&&!selected?'national':'local')
+ const [seat,setSeat]=useState<string>(selected?.seat??'Corio')
+ const [party,setParty]=useState<Party>(initial&&'party' in initial?initial.party:'ALP')
+ const [base,setBase]=useState<BaseCity>('Sydney')
+ const [query,setQuery]=useState('')
+ const [filter,setFilter]=useState<Filter>('All')
+ const [scenario,setScenario]=useState<Scenario>('blues')
+ const [pickedLeader,setLeader]=useState<Leader>(selected?.leader??incumbent)
+ const [pickedNominee,setNominee]=useState<Nominee|undefined>(selected?.nominee)
+ const [step,setStep]=useState(initial?1:0)
+ const [leaving,leave]=useState(false),[waiting,wait]=useState(false)
+ const [narrow,setNarrow]=useState(()=>innerWidth<=980)
+ useEffect(()=>{const q=matchMedia('(max-width:980px)'),f=()=>setNarrow(q.matches);q.addEventListener('change',f);return ()=>q.removeEventListener('change',f)},[])
+ const cols=useRef<HTMLDivElement>(null)
+ const settleStep=useRef<number>(undefined)
+ useLayoutEffect(()=>{
+  animationPace()
+  if(initial&&cols.current&&innerWidth<=980)cols.current.scrollLeft=cols.current.clientWidth
+ },[initial])
+ const {album,refresh}=useAlbum()
  const playable=useMemo(()=>new Set(rows.filter(r=>r.ready&&homeReady(album,r.name as SeatName)).map(r=>r.name)),[album])
  const row=rows.find(r=>r.name===seat)!
  const ready=row.ready
@@ -451,12 +462,12 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
   <header className="bd-bar">
    <div className="bd-lines" aria-hidden="true"><svg viewBox="0 0 1560 84" preserveAspectRatio="none"><path d="M0 64C200 24 400 74 600 44S1000 14 1200 54 1500 34 1560 44"/><path d="M0 46C220 6 420 60 640 28S1020 2 1220 38 1500 16 1560 26"/><path d="M0 82C180 42 380 92 590 62S990 32 1190 72 1490 52 1560 62"/><path d="M0 28C240-10 440 44 660 12S1040-12 1240 22 1510 0 1560 8"/></svg></div>
    <div className="bd-brand">
-    <Emblem/>
+    <button className="bd-home" title="Main Menu" aria-label="Main Menu" onClick={menuHome}><Emblem/><span aria-hidden="true">☰</span></button>
     <Wallet play={ticket=>{
      if('party' in ticket){setParty(ticket.party);setMode('national')}
      else{setQuery('');setFilter('All');setMode('local');setSeat(ticket.seat);setNominee(ticket.nominee);setLeader(ticket.leader)}
      go(1)
-    }} refresh={()=>refresh(v=>v+1)} value={album} render={c=><Cork name={c.name} seat={c.seat!} party={c.party} photo={imageOf(c.name)} fallback={c.art}/>}/>
+    }} refresh={()=>refresh(v=>v+1)} value={album} render={albumArt}/>
    </div>
    <nav className="bd-steps" aria-label="Steps" style={{'--p':now*50+'%'} as CSSProperties}><span className="bd-rail" aria-hidden="true"><i/></span>{stepNames.map((n,k)=><button key={n} className={k<now?'done':k===now?'now':undefined} aria-current={step===k?'step':undefined} onClick={()=>pickStep(k)}><span className="bd-hex" aria-hidden="true">{k<now?'✓':k+1}</span><b>{n}</b><small>{stepNotes[k]}</small></button>)}</nav>
    <div className="bd-role" role="radiogroup" aria-label="Campaign Type">

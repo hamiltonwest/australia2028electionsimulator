@@ -15,7 +15,7 @@ with sync_playwright() as w:
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)))
   p.add_init_script("localStorage.setItem('campaign_v2_pack_editions_1',JSON.stringify("+json.dumps(owned)+"))")
-  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1')
+  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#play')
   for seat,leader in cases.items():
    if width<980:
     p.locator('.bd-steps button').first.click()

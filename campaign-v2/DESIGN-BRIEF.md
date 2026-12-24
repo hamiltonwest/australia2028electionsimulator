@@ -1078,3 +1078,7 @@ Keep the Classic and beta collections in sync for Legends. The Kennedy candidate
 Show the gain and current rank beside each played edition on the election-night receipt. Award one point each for finishing, winning and meeting the target. Give stars at 1, 3, 6, 10 and 15 points. A loss still advances the card. Display the five-star track on owned binder entries, with Played and Mastered filters. Flip a card to see campaigns, wins and targets met. Keep mastery separate from printed rarity, power and pack access.
 
 Start from newly rewarded campaigns. A card used twice on a single ticket earns progress once. Practice and reopened results earn none. A player can reach five stars in five perfect campaigns or fifteen finishes without bonuses. Keep recording results after mastery.
+
+### Main menu
+
+Use the [Campaign ’28 title screen](BUILD-BRIEF.md#main-menu) as the entry to the beta. The gently blurred map behind the controls uses real electorate shapes with an illustrative campaign trail. Keep Play, Shop and Binder full width in that order, followed by Options and Quit Game side by side. Respect reduced motion and keep every action accessible by touch and keyboard.

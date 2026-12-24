@@ -21,7 +21,7 @@ with sync_playwright() as w:
   for n,(seat,who) in enumerate(people.items()):
    for days in (8,9,15,20):
     game=run(seat,who,days,n+days);stops=game['stops'];p=b.new_page(viewport={'width':width,'height':height});p.set_default_timeout(9000);errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
-    p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1')
+    p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#play')
     p.evaluate("""([s,m,v])=>localStorage.setItem('beta_'+document.querySelector('meta[name=campaign-build]').content+'_campaign_v2_7_blues_'+s+'_'+m+'_anthony_albanese',v)""",[seat,who,json.dumps(game['save'])])
     start_local(p,seat)
     p.locator('.s0 .pcard').first.wait_for();p.wait_for_timeout(1200)

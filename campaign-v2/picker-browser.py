@@ -7,7 +7,7 @@ with sync_playwright() as w:
  for width in [1920,1280,375,320]:
   p=b.new_page(viewport={'width':width,'height':890},reduced_motion='reduce')
   p.set_default_timeout(6500)
-  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1')
+  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#play')
   p.evaluate("""ids=>localStorage.setItem('es2028_campaign_cards_v1',JSON.stringify({owned:Object.fromEntries(ids.map(k=>[k,1]))}))""",list(json.loads(Path('vault.json').read_text())))
   p.reload()
   if width<980:p.locator('.bd-steps button').nth(1).click()

@@ -10,7 +10,7 @@ with sync_playwright() as w:
    'leader:anthony_albanese':{runs:6,wins:5,goals:4},
    'candidate:richard_marles':{runs:2,wins:1,goals:1}
   }})""")
-  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1')
+  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#play')
   p.locator('.albumBalance').click()
   p.locator('.albumSwitch').click()
   filter=p.locator('[aria-label="Collection status"]')

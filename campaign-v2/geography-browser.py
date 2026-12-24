@@ -2,7 +2,7 @@
 import sys,shutil
 from playwright.sync_api import sync_playwright
 from betastart import start_local
-url='http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1'
+url='http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#play'
 with sync_playwright() as w:
  b=w.chromium.launch(executable_path=shutil.which('chromium'),args=['--no-sandbox'])
  for width,seat in [(1280,'Sydney'),(375,'Durack'),(320,'Dickson')]:

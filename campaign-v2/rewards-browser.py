@@ -14,7 +14,7 @@ with sync_playwright() as w:
   p.set_default_timeout(20000)
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)) or print(e,flush=True))
-  url='http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1'
+  url='http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#play'
   p.goto(url)
   pay=p.locator('.campaignPay')
   def enter():

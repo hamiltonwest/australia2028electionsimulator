@@ -7,7 +7,7 @@ with sync_playwright() as w:
     browser = w.webkit.launch() if webkit else w.chromium.launch(executable_path=shutil.which('chromium'), args=['--no-sandbox'])
     for width, motion in [(393, 'no-preference'), (320, 'reduce')]:
         page = browser.new_page(viewport={'width': width, 'height': 852}, is_mobile=True, has_touch=True, reduced_motion=motion)
-        page.goto('http://127.0.0.1:' + sys.argv[1] + '/campaign-build/?effects=1')
+        page.goto('http://127.0.0.1:' + sys.argv[1] + '/campaign-build/?effects=1#play')
         tabs = page.locator('.bd-steps button')
         tabs.first.wait_for()
         page.wait_for_timeout(850)

@@ -8,7 +8,7 @@ with sync_playwright() as w:
  for party,width in [('ALP',1280),('COA',375)]:
   p=b.new_page(viewport={'width':width,'height':850},reduced_motion='reduce')
   p.set_default_timeout(6000)
-  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1')
+  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#play')
   def start():
    start_national(p,party)
   start()

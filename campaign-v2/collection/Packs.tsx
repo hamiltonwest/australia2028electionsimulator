@@ -11,8 +11,8 @@ import './packs.css'
 const strip=<span className="pk-strip-in"><span className="pk-crimp t"/><i>Tear here</i></span>
 const star=<svg viewBox="22 19 76 76"><path d="M60 25L67.86 49.18L93.29 49.18L73 64L81 88L60 73L39 88L47 64L27 49L52 49Z"/></svg>
 const locked=<T,>(action:()=>T)=>navigator.locks?navigator.locks.request('campaign-28-wallet',action):Promise.resolve().then(action)
-type Props={play:(ticket:Ticket)=>void,album:Profile,refresh:()=>void,face:(c:Edition)=>Face,binder:()=>void}
-export function Packs({play,album,refresh,face,binder}:Props){
+type Props={launcher?:(show:()=>void)=>React.ReactNode,play:(ticket:Ticket)=>void,album:Profile,refresh:()=>void,face:(c:Edition)=>Face,binder:()=>void}
+export function Packs({launcher,play,album,refresh,face,binder}:Props){
  const [selection,choose]=useState<{kind:PackKind,key:string}>({kind:'candidate',key:'VIC'}),[error,warn]=useState('')
  const [shown,show]=useState<number[]>([]),[up,rise]=useState(false)
  const [inspect,view]=useState<number>()
@@ -59,11 +59,12 @@ export function Packs({play,album,refresh,face,binder}:Props){
   if(toBinder)binder()
   if(ticket)play(ticket)
  }
+ const launch=()=>receipt?open():store.current?.showModal()
  const best=vault?'A':results.some(c=>['P','A'].includes(c.grade))?'A':results.some(c=>c.grade==='B')?'B':'C'
  return <>
-  <div className="packPick">
-   <button onClick={()=>receipt?open():store.current?.showModal()}>{receipt?'Resume '+key+' Pack':'Open Pack Store →'}</button>
-  </div>
+  {launcher?launcher(launch):<div className="packPick">
+   <button onClick={launch}>{receipt?'Resume '+key+' Pack':'Open Pack Store →'}</button>
+  </div>}
   <Store dialog={store} album={album} face={face} open={(kind,key)=>{choose({kind,key});open()}}/>
   <dialog className="packDialog cmp" ref={dialog} aria-label="Open campaign pack" onCancel={e=>{e.preventDefault();close()}}>
    <div className={'pk-ov pk3 r-'+best+(receipt?' torn':'')+(up?' out up':'')+(complete?' revealed':'')} style={{'--packColour':palette[key]} as CSSProperties}>

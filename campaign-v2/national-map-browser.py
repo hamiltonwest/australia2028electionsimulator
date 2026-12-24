@@ -10,7 +10,7 @@ with sync_playwright() as w:
   p.set_default_timeout(15000)
   errors=[]
   p.on('pageerror',lambda e:errors.append(e.stack) or print(e.stack,flush=True))
-  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1')
+  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#play')
   if party=='COA':seed_collection(p)
   def select():
    p.locator('.bd-role [data-mode=national]').click()
