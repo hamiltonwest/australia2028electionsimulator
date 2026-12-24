@@ -21,6 +21,7 @@ import {DAYS,runLength} from './days'
 import {animationPace} from './motion'
 import {trialPrefix} from './beta'
 import {memberService,leaderService,tierOf,partyOf,parties,byElections} from './service'
+import {baseCities,baseCityNames,type BaseCity} from './states'
 import offices from './offices.json'
 import './desk.css'
 import './table.css'
@@ -287,10 +288,11 @@ function Mood({scenario,tally,total}:{scenario:Scenario,tally:Record<string,numb
   <p className="seats">{houseLine(tally,total,' · ')}</p><small>{m.polls}</small></div>
 }
 export type LocalStart={seat:SeatName,nominee:Nominee,leader:Leader,scenario:Scenario}
-export function Build({local,national}:{local:(s:LocalStart)=>void,national:(party:Party,scenario:Scenario)=>void}){
+export function Build({local,national}:{local:(s:LocalStart)=>void,national:(party:Party,scenario:Scenario,base:BaseCity)=>void}){
  const [mode,setMode]=useState<'local'|'national'>('local')
  const [seat,setSeat]=useState<string>('Corio')
  const [party,setParty]=useState<Party>('ALP')
+ const [base,setBase]=useState<BaseCity>('Sydney')
  const [query,setQuery]=useState('')
  const [filter,setFilter]=useState<Filter>('All')
  const [scenario,setScenario]=useState<Scenario>('blues')
@@ -362,7 +364,11 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
    el.removeEventListener('scroll',onScroll)
   }
  },[])
- const saveLabel=mode==='national'?status(trialPrefix+'campaign_national_1_'+party+'_'+scenario):
+ const saveKey=trialPrefix+'campaign_national_1_'+party+'_'+scenario
+ useEffect(()=>{
+  try{const raw=localStorage.getItem(saveKey);if(raw){const s=JSON.parse(raw);if(s.orders?.length&&s.base&&Object.hasOwn(baseCities,s.base))setBase(s.base)}}catch{}
+ },[saveKey])
+ const saveLabel=mode==='national'?status(saveKey):
   ready&&nominee?status(slot(leader,nominee,seat as SeatName,scenario)):'Not playable yet'
  const canStart=mode==='national'||(ready&&!!nominee)
  async function start(){
@@ -371,7 +377,7 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
   if(mode==='local')try{wait(true);await loadSeat(seat)}catch{setTrouble('Could not load '+seat+'. Check your connection and try again.');return}finally{wait(false)}
   const pace=animationPace()
   leave(true)
-  setTimeout(()=>mode==='national'?national(party,scenario):local({seat:seat as SeatName,nominee:nominee!,leader,scenario}),420*pace)
+  setTimeout(()=>mode==='national'?national(party,scenario,base):local({seat:seat as SeatName,nominee:nominee!,leader,scenario}),420*pace)
  }
 
  const lead=leaders[leader]
@@ -389,7 +395,7 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
  const lead2=mode==='national'?<>{nat.office} · <b>national campaign</b></>:ready?leader==='campaign_manager'?<>with your own <b>campaign team</b></>:<>with <b>{lead.name}</b> as leader</>:<>{seat} arrives in a later wave</>
  const diffWord=mode==='local'?difficulty(local1.margin,local1.winner===mine):''
  const unit=runLength.split(' ')[1]
- const chips:{key:string,pre?:string,n?:string|number,post?:string,tone?:string}[]=mode==='national'?[{key:'d',n:DAYS,post:' '+unit},{key:'s',n:150,post:' seats'},{key:'g',n:76,post:' to govern'}]:
+ const chips:{key:string,pre?:string,n?:string|number,post?:string,tone?:string}[]=mode==='national'?[{key:'d',n:DAYS,post:' '+unit},{key:'s',n:150,post:' seats'},{key:'g',n:76,post:' to govern'},{key:'b',pre:'Base ',n:base}]:
   [{key:'d',n:DAYS,post:' '+unit},...(area?[{key:'a',n:area.areas.length,post:' areas'}]:[]),...(o?[{key:'o',pre:'Office ',n:o[1]}]:[]),...(ready?[{key:'x',post:diffWord,tone:'diff d-'+diffWord.replace(/\s/g,'')}]:[])]
  const summary=mode==='national'?nat.name.split(' ').at(-1)+' · '+(party==='ALP'?'Labor':'Coalition'):(cand?cand.name.split(' ').at(-1):row.member.split(' ').at(-1))+' · '+seat+(ready?' · '+lead.name.split(' ').at(-1):'')
  const tally=forecast.tally
@@ -480,6 +486,8 @@ export function Build({local,national}:{local:(s:LocalStart)=>void,national:(par
      <div className="bd-big"><b><Count value={tally[party]??0} digits={0}/></b><span>{party==='ALP'?'Labor':'Coalition'} seats now<br/><em>{(tally[party]??0)>=76?'Majority in reach':'Need 76 to govern'}</em></span></div>
      <div className="bd-house" aria-label="Seats Now">{(['ALP','COA'] as const).map(id=><i key={id} className={'p-'+(id==='ALP'?'ALP':'LNP')} style={{'--w':((tally[id]??0)/150*100)+'%'} as CSSProperties}><span>{tally[id]??0}</span></i>)}<i className="p-IND" style={{'--w':((150-(tally.ALP??0)-(tally.COA??0))/150*100)+'%'} as CSSProperties}/><b className="mid"/></div>
      <div className="bd-facts"><div><small>You Are</small><b>{nat.office}</b></div><div><small>Rival</small><b>{roles[party==='ALP'?'COA':'ALP'].name.split(' ').at(-1)}</b></div>{natGoal&&<div className="wide"><small>Your Goal · {natGoal.seats} Seats</small><b>{natGoal.aim}</b></div>}<div className="wide"><small>Strength</small><b>{nat.strength}</b></div><div className="wide"><small>Watch Out For</small><b>{nat.liability}</b></div></div>
+     <p className="bd-label">Campaign Base</p>
+     <div className="bd-seg bd-bases" role="radiogroup" aria-label="Campaign Base">{baseCityNames.map(c=><button key={c} role="radio" aria-checked={base===c} disabled={saveLabel!=='Start Campaign'&&base!==c} title={c+' · First trip to '+baseCities[c].state+' each week costs no travel'} onClick={()=>setBase(c)}>{c}</button>)}</div>
     </>:<>
      <p className="bd-kicker bd-seatLine"><b>{row.state}</b><span>{partyName[row.party]} seat</span><strong>2028 forecast</strong></p>
      <h2 className="bd-seatTitle">{seat}</h2>

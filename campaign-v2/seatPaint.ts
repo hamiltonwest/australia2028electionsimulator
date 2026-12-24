@@ -2,7 +2,7 @@
 import {feather} from './artPaint'
 export type Land={seats:Float64Array[][],lines:{roads:Float64Array[],highways:Float64Array[],borders:Float64Array[]}}
 /** One picture: its size, its corner in world pixels at its own zoom, and how each seat looks. */
-export type SeatShot={w:number,h:number,px:number,x:number,y:number,scale:number,fills:string[],chosen:number,far:boolean,roads:number,soft:number}
+export type SeatShot={w:number,h:number,px:number,x:number,y:number,scale:number,fills:string[],chosen:number,close?:number[],far:boolean,roads:number,soft:number}
 type Ctx=CanvasRenderingContext2D|OffscreenCanvasRenderingContext2D
 type Ring={p:Float64Array,box:[number,number,number,number]}
 const ring=(p:Float64Array):Ring=>{
@@ -35,6 +35,10 @@ export class SeatPainter{
   }
   x.strokeStyle='#1a1814b0';x.lineWidth=q.far?.35:.5
   this.seats.forEach((s,i)=>{if(i!==q.chosen&&area(s)){x.fillStyle=q.fills[i];x.fill('evenodd');x.stroke()}})
+  if(q.close?.length){
+   x.strokeStyle='#1a1814';x.lineWidth=q.far?1.15:1.75
+   for(const i of q.close)if(i!==q.chosen&&this.seats[i]&&area(this.seats[i]))x.stroke()
+  }
   const top=this.seats[q.chosen]
   if(top&&area(top)){x.fillStyle=q.fills[q.chosen];x.fill('evenodd');x.strokeStyle='#1a1814';x.lineWidth=3;x.stroke()}
   x.lineCap='round'

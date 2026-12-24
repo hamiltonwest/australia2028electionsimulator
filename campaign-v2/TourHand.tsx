@@ -44,7 +44,7 @@ export function TourHand({link,restorePlan,pp,target,setTarget,tracks,previous,d
  const cards=selected.map((j,k)=>hand[k][j]).filter(Boolean)
  const trip=cards.length===3?itinerary(tour,poll,desk,cards as Pick3,decision):null
  const {plans,pace}=useHandMotion(link?0:Number(deal),!link&&trip?.pair.name?trip.cards:null)
- const chosen=trip?terms(party,desk,turn,{seat:trip.cards[0].name,action:trip.action,play:{decision,ids:[]}},trip):null
+ const chosen=trip?terms(party,desk,turn,{seat:trip.cards[0].name,action:trip.action,play:{decision,ids:[]}},trip,tour.standing?.[poll.rows.find(r=>r.name===trip.cards[0].name)!.state]??0):null
  const targets=blitzTargets(poll,venue).map(r=>r.name).sort()
  const state=(seat:string)=>poll.rows.find(r=>r.name===seat)!.state
  const ads=chosen&&venue?adTargets(poll,venue):[],tours=chosen&&venue?tourTargets(poll,venue):[]
@@ -70,24 +70,26 @@ export function TourHand({link,restorePlan,pp,target,setTarget,tracks,previous,d
  const last=turn===DAYS
  const swaps=trip?compare(hand,trip.cards,tour.stamina,last,plan=>{
   const t=itinerary(tour,poll,desk,plan,decision)
-  const a=terms(party,desk,turn,{seat:plan[0].name,action:t.action},t)
+  const a=terms(party,desk,turn,{seat:plan[0].name,action:t.action},t,tour.standing?.[state(plan[0].name)]??0)
   const stateResult=stateHearing(turn,tour.hearing,plan[1],plan[0].name,state(plan[0].name),accepted&&trip.cards[0]===plan[0]&&trip.cards[1]===plan[1])
   const blocked=decision==='hearing'&&!plan[1].original||decision==='cover'&&!t.canCover||
     decision==='digital'&&(funds(desk)<=a.cost||!blitzTargets(poll,plan[0].name).some(r=>r.name===target))||
     decision==='adbuy'&&!adTargets(poll,plan[0].name).includes(target??'')||decision==='tour'&&!tourTargets(poll,plan[0].name).includes(target??'')
   const details=tracks?[t.pair.name,queued?.name,stateResult.note,party==='ALP'?'Incumbency +20% on success':'Backfires cost 25% more',
+    a.standing&&state(plan[0].name)+' standing +'+(a.bonus/100).toFixed(2)+' pts',
     a.repeat&&'Repeat · half gains',a.repeat&&party==='ALP'&&'+15 risk',party==='COA'&&a.cost===4&&'+1 pitch on success',
     outlook(previewEffects(tracks,plan,previous,stateResult,decision,a.repeat),a.risk,last)].filter(Boolean):[]
   return {block:blocked?'Undo decision first':'',spent:t.spent,risk:a.risk,next:t.next,combo:t.pair.name,gain:a.gain,loss:-a.loss,reach:t.reach,
-   context:[(a.cost+Number(decision==='digital'))+' funds',t.travel?'Interstate +1':'Free travel',t.reach+' reach',...details].join(' · ')}
+   context:[(a.cost+Number(decision==='digital'))+' funds',t.travel?'Interstate +1':t.baseTrip?'Base travel free':'Free travel',t.reach+' reach',...details].join(' · ')}
  },tracks?pins:undefined):null
  const pairs=link&&pp?pairPlans(hand,tour.stamina,plan=>{
   const t=itinerary(tour,poll,desk,plan,decision)
   return {spent:t.spent,reach:t.reach,block:decision==='cover'&&!t.canCover||decision==='digital'&&!blitzTargets(poll,plan[0].name).some(r=>r.name===target)||decision==='adbuy'&&!adTargets(poll,plan[0].name).includes(target??'')||decision==='tour'&&!tourTargets(poll,plan[0].name).includes(target??'')}
  }):[]
  const interstate=!!venue&&state(venue)!==state(tour.origin)
+ const baseFreeHere=!!(interstate&&tour.baseFree&&state(venue!)===tour.baseState)
  const drivers=hand[2][picks[2]]?.id==='drivers'&&decision!=='meeting'
- const travel=trip?.travel??Number(interstate&&!drivers)
+ const travel=trip?.travel??Number(interstate&&!baseFreeHere&&!drivers)
  const spent=trip?.spent??(cards.reduce((sum,c)=>sum+c.cost,0)+(pp?travel:0))
  const over=spent>tour.stamina
  function snapshot(){
@@ -117,9 +119,10 @@ export function TourHand({link,restorePlan,pp,target,setTarget,tracks,previous,d
   const hints=comboHints(hand,selected,p=>itinerary(tour,poll,desk,p,decision).spent<=tour.stamina)
   const spots:Spot[][]=hand.map((row,k)=>row.map((c,j)=>{
    const active=selected[k]===j,hint=hints.get(c)
-   return {id:c.id,name:(k===0?(j+1)+' · ':'')+c.name,cost:c.cost,reach:c.reach,tag:tagName(c),rival:k===0&&atRival(c),site:k===0?(c.poll?pollPlace(c.name,turn,last):site(c.id))+', '+state(c.name):undefined,
-    rules:cardRules({card:c,row:k,national:true,last,previous,desk,turn,
-     travel:k===0&&state(c.name)!==state(tour.origin)&&!drivers&&!(active&&decision==='cover'&&trip?.canCover)}),
+   const cardState=k===0?state(c.name):'',cardInter=k===0&&cardState!==state(tour.origin),cardBase=!!(cardInter&&tour.baseFree&&cardState===tour.baseState)
+   return {id:c.id,name:(k===0?(j+1)+' · ':'')+c.name,cost:c.cost,reach:c.reach,tag:tagName(c),rival:k===0&&atRival(c),site:k===0?(c.poll?pollPlace(c.name,turn,last):site(c.id))+', '+cardState:undefined,
+    rules:cardRules({card:c,row:k,national:true,last,previous,desk,turn,baseFree:cardBase,stateStanding:k===0?tour.standing?.[cardState]:undefined,
+     travel:cardInter&&!cardBase&&!drivers&&!(active&&decision==='cover'&&trip?.canCover)}),
     hint:hint&&active===!!trip?hint.name+' +'+hint.boost:undefined,fresh:!c.carried,carried:!!c.carried,
     blocked:c.swap?'Swapped in':c.carried?'Kept · use today':holdBlock(c,turn-1),swap:swaps?.options.find(o=>o.k===k&&o.j===j)?.changes,delta:swaps?.options.find(o=>o.k===k&&o.j===j)?.delta}
   }))
@@ -143,8 +146,9 @@ export function TourHand({link,restorePlan,pp,target,setTarget,tracks,previous,d
      fix:over&&swaps?.fix?{label:'Use '+swaps.fix.name+' instead',act:()=>play(swaps.fix!.k,swaps.fix!.j)}:undefined,
      tomorrow:last?'Final turn':tomorrow.held+' pinned · '+tomorrow.fresh+' fresh next turn',notes:last?[]:tomorrow.notes.length?tomorrow.notes:tomorrow.held?[]:['Hover a card to pin it'],
      lines:trip&&chosen?[['Three cards','+'+base],...(trip.pair.name?[[trip.pair.name,'+'+trip.pair.boost]] as [string,string][]:[]),['Total reach',String(trip.reach)],
+      ...(chosen.standing?[[state(trip.cards[0].name)+' standing ('+chosen.standing+'/3)','+'+(chosen.bonus/100).toFixed(2)+' pts']] as [string,string][]:[]),
       ['Visit cost',chosen.cost+' fund'+(chosen.cost===1?'':'s')],['Headline pitch',(trip.pitch>=0?'+':'−')+Math.abs(trip.pitch).toFixed(2)]]:undefined,
-     more:trip&&chosen&&<p>{withIcons([trip.travel?'Interstate travel costs 1 stamina':'No travel cost',chosen.repeat?'Repeat visit, half the gain':'',trip.relief?'Hearing assistance saves '+trip.relief+' stamina':'',
+     more:trip&&chosen&&<p>{withIcons([trip.travel?'Interstate travel costs 1 stamina':trip.baseTrip?'First trip to '+tour.base+' base this week is free':'No travel cost',chosen.repeat?'Repeat visit, half the gain':'',trip.relief?'Hearing assistance saves '+trip.relief+' stamina':'',
       trip.mobilisation?'Mobilisation adds 0.5 pitch':'',trip.scrutiny?'Low Confidence adds 8 risk points on repeat visits':'',followup?.note].filter(Boolean).join(' · '))}</p>,
      chips:(queued||canPledge&&venue||tour.hearing)&&<>
       {queued&&<span className={'chip queued'+(invalid?' invalid':'')}><span>{queued.name}{target?' · '+target:''}<small>{invalid||(queued.price??queued.cost+' PP')+(decision==='digital'&&chosen?' · '+points(chosen.gain/2)+' or '+points(-chosen.loss/2)+' pts there':' when you end the turn')}</small></span><button type="button" aria-label={'Undo '+queued.name} onClick={()=>queue()}>×</button></span>}

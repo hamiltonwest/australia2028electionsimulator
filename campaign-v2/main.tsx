@@ -15,6 +15,7 @@ import {scenarios,type Scenario} from './house'
 import {Loading} from './Loading'
 import {nominees} from './nominees'
 import {roles} from './leadership'
+import {type BaseCity} from './states'
 import {resetMap} from './mapReady'
 import './board.css'
 
@@ -54,13 +55,13 @@ function Explorer({playing,back}:{playing:boolean,back:()=>void}){
 }
 function App(){const [federal,lead]=useState(false);const [playing,set]=useState(false);const [table,show]=useState(false)
  const [loading,load]=useState(false)
- const [built,build]=useState<{local?:LocalStart,national?:{party:Party,scenario:Scenario}}>()
+ const [built,build]=useState<{local?:LocalStart,national?:{party:Party,scenario:Scenario,base:BaseCity}}>()
  // Beta: one build page chooses the campaign. The standard game keeps its explorer and two steps.
  if(trial){
   const open=(b:typeof built)=>{resetMap();load(true);build(b)},shut=()=>{load(false);build(undefined)}
   if(built?.local){const l=built.local,who=nominees[l.nominee];return <><Table initial={l.seat} start={l} back={shut}/>{loading&&<Loading kind="local" title={l.seat} seat={l.seat} line={who.name+' · '+scenarios[l.scenario].title} done={()=>load(false)}/>}</>}
   if(built?.national){const n=built.national;return <><Federal start={n} back={shut}/>{loading&&<Loading kind="national" title="Australia" line={roles[n.party].name+' · '+scenarios[n.scenario].title} done={()=>load(false)}/>}</>}
-  return <Build local={s=>open({local:s})} national={(party,scenario)=>open({national:{party,scenario}})}/>
+  return <Build local={s=>open({local:s})} national={(party,scenario,base)=>open({national:{party,scenario,base}})}/>
  }
  return <><header><strong>Campaign ’28</strong><small>Federal Election · Preview</small><a href="../index.html">Simulator ↗</a></header>
 {federal?<Federal back={()=>lead(false)}/>:table?<Table initial={useGame.getState().seat} back={()=>show(false)}/>:<main>{trial&&!playing&&<p className="betaNotice">Beta campaigns reset with each update. Your original campaign and collection stay intact.</p>}{!playing&&<Roster national={()=>lead(true)} cards={()=>show(true)} play={()=>{useGame.setState({who:0,seat:'Dickson'});set(true)}}/>}<Explorer key={String(playing)} playing={playing} back={()=>set(false)}/></main>}</>}

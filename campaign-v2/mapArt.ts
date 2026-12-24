@@ -218,8 +218,8 @@ export class ArtLayer extends Picture{
    inside:!art.coverage||L.latLngBounds(art.coverage).contains(box)}
  }
 }
-/** How the seats look now: a colour each, and which one is yours. */
-export type Look={fills:string[],chosen:number}
+/** How the seats look now: a colour each, which one is yours, and any within 2 points to outline. */
+export type Look={fills:string[],chosen:number,close?:number[]}
 const world=L.CRS.EPSG3857,backZoom=5.6
 export const flat=(points:L.LatLng[])=>{const o=new Float64Array(points.length*2);points.forEach((p,i)=>{const q=world.latLngToPoint(p,0);o[i*2]=q.x;o[i*2+1]=q.y});return o}
 /** The seats and national roads, with a small picture of the whole country underneath to fill in as the map zooms out. */
@@ -234,7 +234,7 @@ export class SeatLayer extends Picture{
   super('seatArt','geography','320')
   this.studio=new Studio({land});this.backs=new Studio({land});this.frame=bounds
  }
- dress(look:Look){this.paint=look;const key=look.chosen+look.fills.join();if(key!==this.look){this.repaint(key);if(this._map)this.back()}return this}
+ dress(look:Look){this.paint=look;const key=look.chosen+'|'+(look.close?.join('.')??'')+'|'+look.fills.join();if(key!==this.look){this.repaint(key);if(this._map)this.back()}return this}
  onAdd(map:L.Map){super.onAdd(map);this.canvas.before(this.under.canvas);this.back();return this}
  onRemove(){super.onRemove();clearTimeout(this.later);this.backs.close();this.under.canvas.remove();return this}
  protected wanted(){return true}

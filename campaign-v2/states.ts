@@ -3,6 +3,17 @@ import {coalitionParty,partyNames} from './partyColours.ts'
 
 export const stateOrder=['NSW','VIC','QLD','WA','SA','TAS','ACT','NT'] as const
 export type State=typeof stateOrder[number]
+/** M5 · Campaign headquarters cities. A base city's state costs no travel on the first interstate trip there each week. */
+export const baseCities={
+ Sydney:{state:'NSW' as State,at:[-33.8688,151.2093] as [number,number]},
+ Melbourne:{state:'VIC' as State,at:[-37.8136,144.9631] as [number,number]},
+ Brisbane:{state:'QLD' as State,at:[-27.4705,153.026] as [number,number]},
+ Perth:{state:'WA' as State,at:[-31.9523,115.8613] as [number,number]},
+ Adelaide:{state:'SA' as State,at:[-34.9285,138.6007] as [number,number]},
+ Hobart:{state:'TAS' as State,at:[-42.8821,147.3272] as [number,number]}
+} as const
+export type BaseCity=keyof typeof baseCities
+export const baseCityNames=Object.keys(baseCities) as BaseCity[]
 /** Seat counts read as people say them: "24 Labor, 1 Green, 2 Independent". */
 const words:Record<string,string>={...partyNames,GRN:'Green',NAT:'National',KAP:'Katter’s'}
 export type Line={party:string,name:string,seats:number}

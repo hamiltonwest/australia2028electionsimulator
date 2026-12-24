@@ -5,12 +5,14 @@ import {depleted,handSlots,type Attributes} from './attributes.ts'
 import type {Strategy} from './nationalDecisions.ts'
 import {assignCrew} from './localDecisions.ts'
 import {applySwap,dealtId,replacement,replaceSelected,spareStop,atRival,checkKeeps,combo,cost,deal,nextStamina,type Card,type Carry,type Hand,type Keep,type Pick3} from './hand.ts'
+import { baseCities, type BaseCity, type State } from './states.ts'
 import type {House} from './house.ts'
 import type {Party,Desk} from './federalAI.ts'
 
+export type TourM5={base:BaseCity,baseFree:boolean,standing:Readonly<Record<string,number>>}
 export type TourPlay={swap?:true,pledge?:boolean,decision?:Strategy,target?:string,ids:string[],keep?:Keep,route?:string}
-export type Tour={hearing?:ReturnVisit,due?:boolean,tracks?:Attributes,hand:Hand,stamina:number,origin:string}
-export function drawTour(seed:number,i:number,poll:House,party:Party,rival:string,previous:Card[],carry:Carry,tracks?:Attributes,hearing?:ReturnVisit):Tour{
+export type Tour={hearing?:ReturnVisit,due?:boolean,tracks?:Attributes,hand:Hand,stamina:number,origin:string,base?:BaseCity,baseState?:State,baseFree?:boolean,standing?:Readonly<Record<string,number>>}
+export function drawTour(seed:number,i:number,poll:House,party:Party,rival:string,previous:Card[],carry:Carry,tracks?:Attributes,hearing?:ReturnVisit,m5?:TourM5):Tour{
  const races=poll.rows.filter(r=>r.winner===party||r.runner===party).sort((a,b)=>a.margin-b.margin)
  const stamina=nextStamina(previous)
  const origin=previous[0]?.name??poll.local.name
@@ -21,7 +23,7 @@ export function drawTour(seed:number,i:number,poll:House,party:Party,rival:strin
   const slot=spareStop(hand[0])
   hand[0][slot]={...hand[0][slot],name:hearing.seat}
  }
- return {hand,stamina,origin,tracks,hearing,due}
+ return {hand,stamina,origin,tracks,hearing,due,...(m5?{base:m5.base,baseState:baseCities[m5.base].state,baseFree:m5.baseFree,standing:m5.standing}:{})}
 }
 
 export function routeHand(tour:Tour,poll:House,route?:string):Hand{
@@ -47,7 +49,9 @@ export function visitAction(d:Card,desk:Desk){
 export function itinerary(tour:Tour,poll:House,desk:Desk,cards:Pick3,decision?:Strategy){
  const [v,d,c]=cards
  const state=(name:string)=>poll.rows.find(r=>r.name===name)!.state
- let travel=Number(state(tour.origin)!==state(v.name)&&(c.id!=='drivers'||!!c.meeting))
+ const interstate=state(tour.origin)!==state(v.name)
+ const baseTrip=!!(interstate&&tour.baseFree&&state(v.name)===tour.baseState)
+ let travel=Number(interstate&&!baseTrip&&(c.id!=='drivers'||!!c.meeting))
  const pair=combo(cards)
  const action=visitAction(d,desk)
  const reach=cards.reduce((n,x)=>n+x.reach,0)+pair.boost
@@ -61,7 +65,7 @@ export function itinerary(tour:Tour,poll:House,desk:Desk,cards:Pick3,decision?:S
   Math.max(0,cost(cards)+travel-tour.stamina):0
  const canCover=travel===1&&cost(cards)+travel-relief===tour.stamina+1
  if(decision==='cover'&&canCover)travel=0
- return {canCover,relief,mobilisation,scrutiny,cards,action,travel,spent:cost(cards)+travel-relief,reach,risk,pitch,pair,next:nextStamina(cards)}
+ return {baseTrip,canCover,relief,mobilisation,scrutiny,cards,action,travel,spent:cost(cards)+travel-relief,reach,risk,pitch,pair,next:nextStamina(cards)}
 }
 
 export function readTour(tour:Tour,poll:House,desk:Desk,play:TourPlay,i:number){
