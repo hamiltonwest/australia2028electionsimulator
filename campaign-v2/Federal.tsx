@@ -1,3 +1,7 @@
+import {HtvEvent} from './HtvEvent'
+import {htvFront} from './htvFront'
+import {DEAL_DAY} from './preferences'
+import {leaderGroups,strategyName} from './nationalPreferences'
 import {topSlices} from './VotePie'
 import {portraitOf} from './data'
 import {countdown,daily,dayName,DAYS,lateFrom,milestones,runLength,when} from './days'
@@ -35,6 +39,7 @@ import './federal.css'
 import {tagName} from './cardRules'
 import {Outcome,Shares} from './Outcome'
 
+const defaults=trial?window.ENGINE.htvDefault(d):undefined
 const portraits={
  ALP:leaders.anthony_albanese,
  COA:{name:roles.COA.name,party:'LNP',grade:'A',number:0,total:0,art:{
@@ -51,7 +56,7 @@ function load(party:Party,scenario:Scenario){
   if(!raw)return fresh(party,scenario)
   const save:Leadership=JSON.parse(raw)
   if(save.party!==party||save.scenario!==scenario)return null
-  leadership(save,d,window.ENGINE.count)
+  leadership(save,d,window.ENGINE.count,defaults)
   return save
  }catch{return null}
 }
@@ -99,7 +104,7 @@ export function Federal({back,start}:{back:()=>void,start?:{party:Party,scenario
 
 function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:boolean,save:Leadership,record:(s:Leadership)=>void,warning:string,back:()=>void}){
  const {party,orders,scenario}=save
- const {base,baseFree,standing,standingHistory,tracks,pp,effects,result,reports,rival,issue,desk,polls,tour,trips}=useMemo(()=>leadership(save,d,window.ENGINE.count),[save])
+ const {previewTicket,reply,morning,base,baseFree,standing,standingHistory,tracks,pp,effects,result,reports,rival,issue,desk,polls,tour,trips}=useMemo(()=>leadership(save,d,window.ENGINE.count,defaults),[save])
  const r=roles[party],turn=orders.length+1
  const ranked=useMemo(()=>[...result.rows].sort((a,b)=>a.margin-b.margin),[result])
  const [seat,target]=useState(()=>ranked.find(x=>x.winner===party||x.runner===party)!.name)
@@ -144,6 +149,15 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
  const gallery=useRef<HTMLDialogElement>(null),act=useRef<(j:number)=>void>(undefined)
  const commit=(order:Order)=>{setSpread(undefined);remember(undefined);holdStop(-1);chooseVenue(undefined);redirect(undefined);report(undefined);setView(0);record({...save,orders:[...orders,order],review:true})}
  if(pp){
+  if(defaults&&orders.length===DEAL_DAY&&!save.review&&!save.ticket)return <div className="cdesk national">
+   <HtvEvent national={{party,seats}} who={leaderGroups(party)} seat={r.home} front={htvFront(r.name,r.home)} defaults={defaults}
+    power={pp.balance} unity={tracks.unity} follow={0} preview={ticket=>{
+     const next=previewTicket(ticket)
+     const changed=next.rows.filter((row,i)=>(row.winner===party)!==(result.rows[i].winner===party))
+     const changes=changed.slice(0,3).map(row=>(row.winner===party?'Gain ':'Lose ')+row.name).join(', ')
+     return {share:next.tally[party]??0,flows:{},changes:changes?changes+(changed.length>3?' and '+(changed.length-3)+' more':'')+'.':'No seats change hands for your party.'}
+    }} commit={({deal,o})=>record({...save,ticket:{deal,o}})}/>
+  </div>
   const last=turn===DAYS,hand=tour?.hand,due=tour?.hearing?.due
   const go=(n:number)=>{setView(n);document.querySelector('.s'+n)?.scrollIntoView({block:'nearest',behavior:'smooth'})}
   const alerts:Alert[]=hand?[
@@ -155,7 +169,9 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
   ]:[]
   const close=ranked[0]
   const baseState=base?baseCities[base].state:undefined
+  const printNews=save.ticket&&reply&&morning?strategyName(save.ticket.deal)+' · Rival '+strategyName(reply)+' · '+polls[DEAL_DAY].tally[party]+' → '+morning.tally[party]+' seats overnight':''
   const stories:Story[]=rival?[
+   ...(turn===DEAL_DAY+1&&printNews?[{tag:'Preferences',hot:true,line:printNews,title:'How-to-vote cards printed',text:'Both campaigns have issued their national recommendations. Local agreements take priority.'}]:[]),
    {tag:'Today',hot:true,line:issue.title+'. '+(issue.focus?'Win the headline for an extra swing in '+issue.focus:'Win the headline to move every state'),title:issue.title,text:issue.focus?'The day’s headline moves every state, with an extra swing in '+issue.focus+'.':'The day’s headline moves every state.',effects:['The higher pitch wins the headline']},
    {tag:'Rival',hot:true,line:rival.mode+' in '+rival.seat+'. Meet them for +0.5 pitch',title:rival.mode+' in '+rival.seat,text:'Play their stop to take them on, at some risk.',effects:['Meet them +0.5 pitch','Meet them +12 risk points']},
    {tag:'House',line:houseLine(result.tally,result.rows.length),text:(seats>=76?'You have a majority by '+(seats-75)+'.':'You need '+(76-seats)+' more for a majority.')+' 76 of 150 seats win.'+(goal?' Your goal is '+goal.seats+' seats: '+goal.aim.toLowerCase().replace('coalition','Coalition')+'.':'')},
@@ -175,11 +191,13 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
     you={close=><div className="youPanel">
      <div className="youHead"><img src={'../'+barArt[party].src} alt="" data-party={party}/><div><h3>{r.name}</h3><p>{r.office} · {r.party}</p><p><b>Goal · Win 76 of 150 seats</b></p></div></div>
      <dl className="traits"><dt className="good">{r.strength}</dt><dd>{mods(r.good)}</dd><dt className="bad">{r.liability}</dt><dd>{mods(r.bad)}</dd></dl>
+     {printNews&&<p>{printNews}</p>}
      <details className="journal" open={reports.length>0}><summary>Campaign Journal · {reports.length}</summary>
       {reports.length?reports.map((item,i)=><button type="button" className="menuRow" key={i} onClick={()=>{close();review(i+1)}}>{daily?dayName(i+1):'Turn '+(i+1)} · {item.title}<small>{polls[i+1].tally[party]??0} seats{daily?'':' · '+item.date}</small></button>).reverse():<p>Your first turn will appear here.</p>}</details>
      <p className="fine">{scenarios[scenario].title} · Fictional 2028 · Own seat {r.home}{base?' · Base '+base+' ('+baseState+')':''}</p></div>}
     menu={close=><Menu close={close} leave={back} leaveLabel="Back to leaders" gallery={()=>gallery.current?.showModal()} rules={<>
      <p>Play one Venue, one Diary and one Crew card. Win 76 of 150 seats.</p>
+     <p>On the evening of day 8, set your national how-to-vote order and decide whether to swap preferences.</p>
      <p>Changing states costs 1 stamina unless you take Volunteer Drivers, or it is your first trip of the week to your campaign base’s state. Successful visits build standing in that state from 0 to 3 (+0.02 points a step).</p>
      <p>You always draw three Venues. Party Unity sets your Crew cards and Public Confidence sets your Diary cards.</p>
      <p>The cheapest Diary cards run a volunteer drive. Media costing 3 or more buys an ad blitz when funds allow. Others hold a town hall. Funds recover by 2 each turn.</p>
@@ -188,7 +206,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
      <p>Repeat visits within three turns halve the gain. From Tue 18 April at least one stop each day is a polling place, which counts in full. Other stops lose 4% of their effect that day and 4 points more each day after. On election day all three are polling places.</p></>}/>}/>
    {warning&&<p role="alert">{warning}</p>}
    {rival&&<News turn={turn} stories={stories} pill={issue.focus||'Nationwide'} alerts={alerts}/>}
-   {shown>0&&<Bulletin standingStep={standingHistory[shown-1]} effects={effects} resumed={resumed} party={party} turn={shown} polls={polls} reports={reports} trips={trips} archived={!save.review}
+   {shown>0&&<Bulletin morning={morning} standingStep={standingHistory[shown-1]} effects={effects} resumed={resumed} party={party} turn={shown} polls={polls} reports={reports} trips={trips} archived={!save.review}
     close={()=>save.review?record({...save,review:false}):review(0)}/>}
    <main className="deskMain">
     <div className="mapColumn">
@@ -198,7 +216,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
       <select aria-label="Inspect Electorate" value={matches.includes(row)?seat:''} onChange={e=>inspect(e.target.value)}>
        {!matches.includes(row)&&<option disabled value="">{matches.length?matches.length+' match'+(matches.length===1?'':'es'):'No seats found'}</option>}
        {matches.map(x=><option key={x.name} value={x.name}>{x.name} · {x.state} · {x.winner} +{x.margin.toFixed(2)}</option>)}</select></div>}
-     <Atlas smooth targeting open={view===-1} onStop={j=>act.current?.(j)} spread={spread} sites={rival?stops.map(c=>c.name):undefined} origin={tour?.origin} selected={venue} prior={polls[orders.length-1]} final={!rival} seat={seat} projection={result} focus={focus} choose={name=>{target(name);if(innerWidth<=980)setView(-1)}} booth={-1} onPin={()=>{}}
+     <Atlas smooth targeting open={view===-1} onStop={j=>act.current?.(j)} spread={spread} sites={rival?stops.map(c=>c.name):undefined} origin={tour?.origin} selected={venue} prior={orders.length===DEAL_DAY+1&&morning?morning:polls[orders.length-1]} final={!rival} seat={seat} projection={result} focus={focus} choose={name=>{target(name);if(innerWidth<=980)setView(-1)}} booth={-1} onPin={()=>{}}
       flightTrail={[r.home,...orders.map(o=>o.seat)].slice(-4)}
       rivalPlane={rival?{at:rival.seat,from:reports.at(-1)?.[party==='ALP'?'coalition':'labor'].seat,who:roles[party==='ALP'?'COA':'ALP'].name,mode:rival.mode,turn}:undefined}
       nationalBase={base&&baseState?{city:base,state:baseState,at:baseCities[base].at,free:baseFree}:undefined}
@@ -275,14 +293,14 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
 }
 
 type History=Pick<ReturnType<typeof leadership>,'effects'|'reports'|'polls'|'trips'>
-function Bulletin({standingStep,effects,resumed,party,turn,polls,reports,trips,archived,close}:History&{standingStep?:{state:string,before:number,after:number},resumed:boolean,party:Party,turn:number,archived:boolean,close:()=>void}){
+function Bulletin({morning,standingStep,effects,resumed,party,turn,polls,reports,trips,archived,close}:History&{morning?:History['polls'][number],standingStep?:{state:string,before:number,after:number},resumed:boolean,party:Party,turn:number,archived:boolean,close:()=>void}){
  const ref=useRef<HTMLDialogElement>(null)
  useLayoutEffect(()=>{
   ref.current?.showModal();ref.current?.querySelector<HTMLButtonElement>('.commit')?.focus({preventScroll:true})
   if(trial&&!archived)land([...ref.current!.querySelectorAll<HTMLElement>('.reportCard .frame')])
  },[])
  const finish=()=>trial?leave(ref.current,close):close()
- const before=polls[turn-1],after=polls[turn],report=reports[turn-1]
+ const before=turn===DEAL_DAY+1&&morning?morning:polls[turn-1],after=polls[turn],report=reports[turn-1]
  const {flips}=useMemo(()=>nationalReport(before,after,report),[before,after,report])
  const winner=report.points>0?'ALP':'COA'
  const partySeats=after.tally[party]??0

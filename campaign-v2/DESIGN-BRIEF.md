@@ -4,7 +4,7 @@
 
 ### Start here if taking over development
 
-Read [AGENTS.md](../AGENTS.md), then "Where things stand" at the top of the [roadmap](ROADMAP.md). Work on `main`. M5 is in beta. Finish H5 next. [§2H · Wikipedia on Election Night](#2h-wikipedia-on-election-night) covers the local beta reader.
+Read [AGENTS.md](../AGENTS.md), then "Where things stand" at the top of the [roadmap](ROADMAP.md). Work on `main`. M5 and H5 are in beta. Start with N1. [§2H · Wikipedia on Election Night](#2h-wikipedia-on-election-night) covers the local beta reader.
 
 This is the consolidated brief. The roadmap tracks delivery. Earlier card and interface studies include proposals and historical observations. For implemented behaviour, check the code and tests at the revision you are working on. The balance targets and event flow below are proposals unless explicitly described as shipped.
 
@@ -198,6 +198,10 @@ Movement never blocks a tap. A second tap redirects the card already moving. Fol
 ### M1–M5 · The map
 
 A local stop's location barely affects the result today, so the map has little to do. [The map brief](MAP-BRIEF.md) covers named areas, the electorate office as headquarters, lasting support and the order to build them. In national beta play, the base saves one interstate fare per week. State signs show standing. Planes mark both leaders and the last three legs fade behind you. The forecast outlines races within two points.
+
+### H5 · National how-to-vote cards
+
+At the end of day 8, close the dispatch to open the existing sandbox card editor. Show only the player’s own card using their electorate as the sample. Offer an open ticket, a Greens swap and a One Nation swap. Compare each with the current House, flag seats changing hands and prevent printing an order that breaks the deal. On day 9, report both strategies and the overnight change in the news and the leader panel. The archived day 8 report stays unchanged. See [preference rules](PREFERENCES-BRIEF.md).
 
 ### W1–W2 · Three weeks to election day
 
@@ -934,7 +938,7 @@ The sample sizes and review thresholds above are proposed working targets. Recor
 
 ## 5. Next feature and later roadmap
 
-**Next · H5.** Follow with new cards and national election night in [roadmap order](ROADMAP.md). The national story work below remains planned.
+**M5 and H5 are in beta.** Follow with new cards and national election night in [roadmap order](ROADMAP.md). The national story work below remains planned.
 
 **Phase E · 4.2–4.3 / E5 / UI-5.** Audit the classic question bank, photographs and credit lines. Tag questions by office, topic, date, geographical scope and repeat eligibility. Start with one complete PM event and one opposition event. Save the pending question ID and the committed answer. Show a short response report with affected states or seat types, the political trade-off and any deadline. Use the existing preference count for all 150 seats. Avoid granting the same benefit through both legacy swing and a new track effect.
 

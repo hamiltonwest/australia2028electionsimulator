@@ -579,3 +579,26 @@ Mean final seats over 40 scripted campaigns, with the solid result used to judge
 | Coalition Rebirth | Coalition | 78 | 76, Win Government | 75% |
 
 If a campaign misses its goal but reaches the solid figure, election night says it was still a solid campaign from where it started.
+
+## M5 and H5 national comparison · 24 December 2026
+
+Mean final seats across 90 full campaigns. Each row uses the same five seeds (0–4) for each choice, default Sydney headquarters, the early intervention policy, and the rival’s seeded reply. All runs include M5. This compares tickets within the new rules. It does not isolate the effect of the map changes.
+
+| Opening | Party | Open | Usual partner | Cross-party |
+| --- | --- | ---: | ---: | ---: |
+| Mid-Term Blues | Labor | 68.0 | 67.0 | 63.6 |
+| Mid-Term Blues | Coalition | 55.8 | 58.0 | 54.8 |
+| Labor Recovers | Labor | 87.0 | 86.8 | 85.0 |
+| Labor Recovers | Coalition | 50.0 | 52.2 | 52.2 |
+| Coalition Rebirth | Labor | 59.2 | 57.8 | 59.2 |
+| Coalition Rebirth | Coalition | 87.8 | 88.0 | 87.0 |
+
+Labor’s usual partner is the Greens. The Coalition’s is One Nation. The usual swap beat the open ticket for the Coalition and trailed it for Labor in all three openings. Check this across more seeds, different bases and playing styles before changing the seat targets. The result includes decisions made after printing as the map changes. Five seeds give a first indication only.
+
+Run from campaign-v2 with Node 24.
+
+```sh
+for strategy in open friend cross; do
+  TICKET=$strategy node --import ./beta-env.mjs national-balance.mjs 5 early
+done
+```

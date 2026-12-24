@@ -7,6 +7,7 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 **In the beta now**
 
 - All 150 seats, each played for its sitting member's party, with its own map, areas, stops, par and how-to-vote card.
+- **H5 · National preference deals** give both leaders an editable party ticket on day 8. Preview House changes, then see the rival response on day 9. [Rules](PREFERENCES-BRIEF.md) and [first measurements](BALANCE-B2.md).
 - **M5 · National map** includes six base cities, weekly travel relief, state standing, both planes, three recent legs and competitive seats in the forecast and city insets.
 - National campaigns for Labor and the Coalition, with bigger stakes and a named goal for each opening, such as Stay in Government on 76 seats.
 - Three starting conditions from real polls: Mid-Term Blues, Labor Recovers and Coalition Rebirth.
@@ -17,11 +18,10 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 **Next, in order**
 
-1. **H5 · National preference deals** ([brief](PREFERENCES-BRIEF.md)). Measure national balance again afterwards.
-2. **N1 · New cards** ([CARD-CATALOGUE](CARD-CATALOGUE.md)): the first batch of the plan for 150 different cards. Then C3 finite decks, N2, N3, N4 and C4.
-3. **National election night**, to match the local one. National campaigns still end on a plain results card. Connect the same Wikipedia page when this screen is ready.
-4. **Phase E · National questions and debate** (stages 4.2–4.3 below). It can run alongside the new cards from N2.
-5. **P4 · Binder and Store** on the build page ([BUILD-BRIEF](BUILD-BRIEF.md)). It changes no rules, so it can run at any time.
+1. **N1 · New cards** ([CARD-CATALOGUE](CARD-CATALOGUE.md)): the first batch of the plan for 150 different cards. Then C3 finite decks, N2, N3, N4 and C4.
+2. **National election night**, to match the local one. National campaigns still end on a plain results card. Connect the same Wikipedia page when this screen is ready.
+3. **Phase E · National questions and debate** (stages 4.2–4.3 below). It can run alongside the new cards from N2.
+4. **P4 · Binder and Store** on the build page ([BUILD-BRIEF](BUILD-BRIEF.md)). It changes no rules, so it can run at any time.
 
 **Must do before the beta replaces the standard game**
 
@@ -91,7 +91,7 @@ The HTV card now uses member cut-outs on a blurred outdoor backdrop, with a soli
 - safe leads that slip toward a floor;
 - daily news swings and good-streak momentum.
 
-Average play now wins Dickson about half the time, Corio and Rankin about 75 and Grayndler and Sydney about 92, and bad play can lose any seat. National stakes are done. Still open: decision prices. [Primary vote, voter groups and how-to-vote cards](PREFERENCES-BRIEF.md): H1–H4 are built: primary and preference count, voter groups, the day-8 how-to-vote card with preference deals, and booth coverage. The [retune](BALANCE-B2.md) holds every target, with Corio 2 wins high for average play. Independent, Nationals and minor-party cards are done. Still open: area-level groups. H5 next.
+Average play now wins Dickson about half the time, Corio and Rankin about 75 and Grayndler and Sydney about 92, and bad play can lose any seat. National stakes are done. Still open: decision prices. [Primary vote, voter groups and how-to-vote cards](PREFERENCES-BRIEF.md): H1–H4 are built: primary and preference count, voter groups, the day-8 how-to-vote card with preference deals, and booth coverage. The [retune](BALANCE-B2.md) holds every target, with Corio 2 wins high for average play. Independent, Nationals and minor-party cards are done. Still open: area-level groups. H5 is in the national beta.
 
 **Card names and pictures (22 Dec):** every card, polling place, combo, decision, rival tactic and preference deal now uses title case in Australian English. [CARD-PICTURES](CARD-PICTURES.md) lists the 19 pictures to replace (including two duplicates) and 10 to improve.
 

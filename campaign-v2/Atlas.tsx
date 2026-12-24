@@ -692,6 +692,8 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
   }
   let origin=m.containerPointToLayerPoint([0,0])
   function refresh(){
+   // Leaflet can emit one final moveend from stop() after React detaches the map.
+   if(!el.current||map.current!==m)return
    origin=m.containerPointToLayerPoint([0,0])
    write()
   }

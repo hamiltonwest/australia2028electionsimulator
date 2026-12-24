@@ -8,7 +8,7 @@ with sync_playwright() as w:
   p=b.new_page(viewport={'width':width,'height':800},reduced_motion='reduce')
   p.set_default_timeout(15000)
   errors=[]
-  p.on('pageerror',lambda e:errors.append(str(e)))
+  p.on('pageerror',lambda e:errors.append(e.stack) or print(e.stack,flush=True))
   p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1')
   def select():
    p.locator('.bd-role [data-mode=national]').click()
@@ -31,7 +31,34 @@ with sync_playwright() as w:
   enter()
   p.wait_for_timeout(650)
   p.screenshot(path=f'/tmp/hq{width}.png')
+  key=p.evaluate("""party=>Object.keys(localStorage).find(k=>k.includes('campaign_national_1_'+party))""",party)
+  p.evaluate("""key=>{const s=JSON.parse(localStorage[key]);s.seed=6;localStorage[key]=JSON.stringify(s)}""",key)
+  p.reload()
+  select()
+  enter()
+  for turn in range(8):
+   p.locator('[data-card]').first.wait_for(state='attached')
+   p.evaluate("""()=>{for(const row of document.querySelectorAll('.suit')){const c=[...row.querySelectorAll('[data-card]')].sort((a,b)=>a.querySelector('.coin').textContent-b.querySelector('.coin').textContent)[0];if(c.getAttribute('aria-pressed')!=='true')c.click()}}""")
+   p.locator('.endTurn').click()
+   p.locator('dialog[open] .commit').first.click()
+   p.locator('dialog[open]').wait_for(state='detached')
+  assert p.evaluate('key=>JSON.parse(localStorage[key]).orders.length',key)==8,errors
+  p.locator('.htvEvent').wait_for()
+  assert p.locator('.htvDeal').count()==3 and p.locator('.htvcard').count()==1
+  assert p.locator('.htvSheet').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+  p.locator('.htvDeal').nth(1).click()
+  p.screenshot(path=f'/tmp/print{width}.png')
+  p.locator('.htvPrint').click()
+  p.locator('.planePin').wait_for(state='attached')
+  saved=p.evaluate('key=>JSON.parse(localStorage[key])',key)
+  assert saved['ticket']['deal']==('greens' if party=='ALP' else 'onenation')
+  assert len(saved['orders'])==8
+  p.reload()
+  select()
+  assert p.locator('.bd-bases button:enabled').count()==1
+  enter()
+  assert not p.locator('.htvEvent').count()
   assert not errors,errors
-  print(width,party,'HQ OK',flush=True)
+  print(width,party,'HQ, day 8 and reload OK',flush=True)
   p.close()
  b.close()

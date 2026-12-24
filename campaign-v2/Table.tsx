@@ -26,8 +26,7 @@ import {campaign as stakeDay,momentumOf,STAKES,type Lean} from './stakes'
 import {DEAL_DAY,dealOf,followFrom,honour,overrides,partners,rivalNewsOf,rivalReply,type Who,type Htv,type Overrides,type RivalDeal} from './preferences'
 import {HtvEvent} from './HtvEvent'
 import {marginGoal} from './night'
-import {backdropFor,type Front} from './htvCards'
-import {htvCuts} from './htvCuts'
+import {htvFront} from './htvFront'
 import {cardGroups,dealGroups,groups,groupIndex,leanCards,presence,stepOf,describe as groupText} from './groups'
 import {HouseBoard,HouseDetails} from './HouseBoard'
 import {useHandMotion} from './motion'
@@ -35,7 +34,7 @@ import {Fragment,useCallback,useMemo,useRef,type CSSProperties} from 'react'
 import {eligible,homes,seatNames,progress,recordSeat,type SeatName} from './progress'
 import {localTraits,nominees,type Nominee} from './nominees'
 import {tactic} from './rival'
-import {ballotParty,foeOf,groupOf,sideOf,speak,wordsOf} from './sides'
+import {foeOf,groupOf,sideOf,speak,wordsOf} from './sides'
 import {useState,useEffect} from 'react'
 import {DatePlate,DayTrack} from './DatePlate'
 import {leaders,calendar,type Leader} from './calendar'
@@ -126,11 +125,6 @@ function Session({scenario,seat,leader,nominee,back}:{scenario:Scenario,seat:Sea
  },[save])
  if(!save)return <section>Could not read this campaign. <button onClick={()=>set(begin(random(),leader,nominee))}>Replace with a new game</button><button onClick={back}>Back</button></section>
  return <Board fresh={fresh} scenario={scenario} seat={seat} save={save} record={set} back={back} error={error}/>
-}
-// The player's how-to-vote card: their cut-out on a blurred local backdrop when one exists, otherwise the portrait.
-function htvFront(name:string,seat:string):Front{
- const src=portraitOf(name).src,slug=src.split('/').at(-1)!.replace(/\.jpg$/,'')
- return {name,seat,party:ballotParty(seat),photo:'../'+src,pos:'50% 32%',...(htvCuts.has(slug)?{cut:'../assets/img/htv-cut/'+slug+'.webp',backdrop:backdropFor(seat)}:{})}
 }
 const signed=(n:number)=>(n>=0?'+':'−')+Math.abs(n).toFixed(1)
 function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scenario:Scenario,seat:SeatName,save:CardSave,record:(s:CardSave)=>void,back:()=>void,error:boolean}){

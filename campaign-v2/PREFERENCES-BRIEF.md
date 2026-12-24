@@ -2,7 +2,7 @@
 
 [Roadmap](ROADMAP.md) · [Design brief](DESIGN-BRIEF.md) · [B2 balance](BALANCE-B2.md)
 
-Status: H1–H4 built in the beta (21–22 Dec 2026). H5 waits for M5.
+H1–H5 are in the beta. National preference deals shipped with M5.
 
 ## Why
 
@@ -209,9 +209,13 @@ An HTV card only works if someone hands it out. The share of each party's voters
 
 This gives the late campaign a second goal besides primary vote: cover the booths where the deals pay.
 
-### H5 · National preferences (later, with M5)
+### H5 · National preferences (in beta)
 
 The PM and opposition leader run the same event at party level on day 8: a national Greens or One Nation preference strategy, which changes the default cards in every seat. It uses the engine's existing global flow controls (`dLG`, `dCoa`, `coaON`) and the main simulator's HTV path. Local deals in the player's seat still override.
+
+The player orders their own party’s card. An open ticket leaves the other cards unchanged before the reply. A Labor–Greens or Coalition–One Nation swap requires second place and adds five percentage points to partner follow, with a 0.1 point national swing penalty. A cross-party swap requires ranking that partner above the usual one. Only 3% follow, backlash costs 1.1 points, and the opponent loses access to that partner. These are game parameters, not polling estimates.
+
+The preview counts all 150 seats before the reply. The other leader can make their usual swap with the same terms if the partner is free. The seeded chance is 45% after an open ticket and 60% after a friendly swap. The response and the cost are derived from the saved order and deal. Only the national defaults feed the national run. Where the count also receives a local override, the local order wins for that group. Local and national campaigns have separate saves.
 
 ## Re-tuning the B2 stakes
 
@@ -228,7 +232,7 @@ Groups and preferences add new ways to move the seat, so the B2 stakes (`stakes.
 
   Change one knob at a time, in this order: scale, then floor, then news swing. Record each change in BALANCE-B2.md.
 - **Scripts learn the new tools.** The spending script gains group targeting and a fixed deal per run, so "good play" keeps meaning good use of every tool.
-- **Wider use means a bigger retune.** If voter groups reach national play (H5), the national B2 numbers (about one seat per campaign today) are re-measured before any national stakes are built.
+- **Wider use means a bigger retune.** The first national preference comparison is in BALANCE-B2. Run it again if local voter groups expand to national play.
 
 ## Balance targets
 
@@ -246,7 +250,7 @@ Groups and preferences add new ways to move the seat, so the B2 stakes (`stakes.
 | H2 Voter groups | 3–4 sessions | H1, area booth data | B2 rerun within ±1 point. Printed group effects match the game |
 | H3 HTV event | 2–3 sessions | H1. H2 helps but is not needed | Engine recount equals preview. Reload and Undo keep the choice |
 | H4 Handing out cards | 1 session | H3, M4 standing | Follow-rate range test |
-| H5 National | With M5 | H3 | Main simulator HTV test still passes |
+| H5 National | In beta | H3 | Main simulator HTV test still passes |
 
 Saved games: H3 adds the deal to the save, so beta saves reset once, as with any push.
 
