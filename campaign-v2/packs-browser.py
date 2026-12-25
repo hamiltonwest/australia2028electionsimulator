@@ -44,6 +44,7 @@ with sync_playwright() as w:
   assert p.locator('.inspectCard .flipped').count()==1
   p.keyboard.press('Escape')
   p.locator('.packFoot button').nth(1).click()
+  p.locator('.packDialog[open]').wait_for(state='detached')
   assert 'betaOpening' not in wallet() and wallet()['opened']==1
   p.locator('.albumX').click()
   assert p.locator('.bd-ticket.ready').count()>=2

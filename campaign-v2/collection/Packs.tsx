@@ -1,10 +1,10 @@
-import {useRef,useState,useEffect,type CSSProperties} from 'react'
+import {useRef,useState,useEffect,useLayoutEffect,type CSSProperties} from 'react'
 import {Store,palette} from './Store'
 import {ticketFor,type Ticket} from './store'
 import {byId,type Edition} from './catalogue'
 import {tear,finishPack,type Profile,type PackKind} from './profile'
 import {costs} from './rewards'
-import {TradingCard,Inspector,type Face} from './TradingCard'
+import {CARD_H,CARD_W,TradingCard,Inspector,type Face} from './TradingCard'
 import '../../assets/css/campaign.css?pack-opening'
 import './packs.css'
 
@@ -16,7 +16,7 @@ export function Packs({launcher,play,album,refresh,face,binder}:Props){
  const [selection,choose]=useState<{kind:PackKind,key:string}>({kind:'candidate',key:'VIC'}),[error,warn]=useState('')
  const [shown,show]=useState<number[]>([]),[up,rise]=useState(false)
  const [inspect,view]=useState<number>()
- const dialog=useRef<HTMLDialogElement>(null),row=useRef<HTMLDivElement>(null)
+ const dialog=useRef<HTMLDialogElement>(null),overlay=useRef<HTMLDivElement>(null),row=useRef<HTMLDivElement>(null)
  const busy=useRef(false),drag=useRef<number|null>(null)
  const store=useRef<HTMLDialogElement>(null)
  const receipt=album.opening
@@ -26,6 +26,21 @@ export function Packs({launcher,play,album,refresh,face,binder}:Props){
  const complete=results.length>0&&shown.length===results.length
  const name=(k:PackKind)=>k==='candidate'?'Candidate':k==='vault'?'Vault':'Leadership'
  const serial=useRef(album.serial)
+ useLayoutEffect(()=>{
+  const fit=()=>{
+   const el=overlay.current
+   if(!el)return
+   const phone=innerWidth<=760
+   const spanW=!phone&&!vault?CARD_W*3+40:CARD_W
+   const availW=innerWidth-(phone?40:48)
+   const availH=innerHeight-(phone?210:180)
+   const cs=Math.max(.45,Math.min(1,availW/spanW,availH/CARD_H))
+   el.style.setProperty('--cs',cs.toFixed(4))
+  }
+  fit()
+  window.addEventListener('resize',fit)
+  return ()=>window.removeEventListener('resize',fit)
+ },[vault])
  useEffect(()=>{
   show([]);rise(false);view(undefined)
   if(!receipt)return
@@ -36,8 +51,7 @@ export function Packs({launcher,play,album,refresh,face,binder}:Props){
   serial.current=album.serial
   warn('');drag.current=null
   dialog.current?.showModal()
-  const overlay=dialog.current?.querySelector('.pk-ov')
-  if(overlay)overlay.scrollLeft=0
+  if(overlay.current)overlay.current.scrollLeft=0
  }
  async function spend(){
   if(receipt||busy.current)return
@@ -67,7 +81,7 @@ export function Packs({launcher,play,album,refresh,face,binder}:Props){
   </div>}
   <Store dialog={store} album={album} face={face} open={(kind,key)=>{choose({kind,key});open()}}/>
   <dialog className="packDialog cmp" ref={dialog} aria-label="Open campaign pack" onCancel={e=>{e.preventDefault();close()}}>
-   <div className={'pk-ov pk3 r-'+best+(receipt?' torn':'')+(up?' out up':'')+(complete?' revealed':'')} style={{'--packColour':palette[key]} as CSSProperties}>
+   <div ref={overlay} className={'pk-ov pk3 r-'+best+(receipt?' torn':'')+(up?' out up':'')+(complete?' revealed':'')} style={{'--packColour':palette[key]} as CSSProperties}>
     <div className="pk-stage">
      <div className="pk-slot">
       <span className="pk-glow"/><span className="pk-rays"/>
@@ -105,11 +119,13 @@ export function Packs({launcher,play,album,refresh,face,binder}:Props){
        const visible=shown.includes(i),dust=receipt.items[i].dust
        return <div key={c.id} className={'pk-card r-'+c.grade+(visible?' shown '+(dust?'dusted':'fresh-pull'):'')} style={{'--k':i} as CSSProperties}>
         <span className={'pk-new'+(dust?' dup dup-dust':'')} aria-hidden={!visible}>{dust?'Duplicate · +'+dust+' Dust':'New!'}</span>
-        <div className="pk-flip">
-         <button className="pk-back" aria-label={'Reveal card '+(i+1)} disabled={visible||!up} onClick={()=>show(v=>v.includes(i)?v:[...v,i])}>
-          <span className="pkb-in"><b>2028</b><small>Australia</small><em>{key} · {name(kind)}</em>{star}</span>
-         </button>
-         <div className="pk-front" inert={!visible}>{visible&&<TradingCard album={album} card={face(c)} open={()=>view(i)}/>}</div>
+        <div className="pk-scale">
+         <div className="pk-flip">
+          <button className="pk-back" aria-label={'Reveal card '+(i+1)} disabled={visible||!up} onClick={()=>show(v=>v.includes(i)?v:[...v,i])}>
+           <span className="pkb-in"><b>2028</b><small>Australia</small><em>{key} · {name(kind)}</em>{star}</span>
+          </button>
+          <div className="pk-front" inert={!visible}>{visible&&<TradingCard album={album} card={face(c)} open={()=>view(i)}/>}</div>
+         </div>
         </div>
        </div>
       })}</div>}

@@ -47,7 +47,7 @@ export function Portrait({interaction,person,party,candidate,choose,label,badge,
  const code=trial?(given??(person.party==='LNP'?'LIB':person.party==='ONP'?'ON':person.party)):''
  const nat=trial&&(code==='NAT'||nationals.has(person.name)),pc=trial?(nat?'#006946':partyCard[code]?.[0]):undefined,logo=nat?'nat':partyCard[code]?.[1]
  return <div className="cardSlot">
- <button {...interaction?.events} aria-label={interaction?.label} className={'cmp-ltile tcard r-'+person.grade+(interaction?.classes??'')} data-leader={party} data-nominee={candidate} onClick={choose} style={{...interaction?.style,...(pc?{'--pc':pc}:{})} as React.CSSProperties}>
+ <button {...interaction?.events} aria-label={interaction?.label} className={'cmp-ltile tcard r-'+person.grade+(interaction?.classes??'')} data-leader={party} data-nominee={candidate} onClick={choose} style={{...interaction?.style,...(trial?{'--nl':Math.max(14,person.name.length)}:{}),...(pc?{'--pc':pc}:{})} as React.CSSProperties}>
  <span className="tc-3d"><span className="tc-flip"><span className="tc-face tc-front" aria-hidden={interaction?.reverse}>
  {interaction&&<i className="tc-shine" aria-hidden="true"/>}
  <span className="tc-top"><b className="lt-name">{person.name}</b>{trial?<span className="tc-pcrest">{logo?<img className={'tc-logo'+(nat?' nat':code==='KAP'?' kap':code==='DEM'?' dem':'')} src={'../assets/img/logos/'+logo+'.png'} alt=""/>:<span className="tc-oth-crest">{parties[code]?.[1]??code??'IND'}</span>}</span>:

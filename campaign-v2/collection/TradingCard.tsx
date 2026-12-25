@@ -110,12 +110,35 @@ export function TradingCard({card,album,open,next}:{card:Face,album:Profile|null
    back:!open&&<Back career={album?.mastery[card.id]} card={card} reverse={reverse} finish={finish} owned={!!album?.owned.has(card.id)}/>}}/>
 }
 
+export const CARD_W=340,CARD_H=475
+
+export function useStageScale(ref:React.RefObject<HTMLElement|null>,count:number){
+ useLayoutEffect(()=>{
+  const el=ref.current
+  if(!el)return
+  const fit=()=>{
+   const phone=innerWidth<=980
+   const w=el.clientWidth||innerWidth-24
+   const h=phone?Math.max(290,innerHeight-300):(el.clientHeight||496)
+   const spanW=count>1?(phone?504:566):(phone?348:360)
+   const spanH=count>1?(phone?504:516):492
+   const cs=Math.max(.42,Math.min(1,w/spanW,h/spanH))
+   el.style.setProperty('--cs',cs.toFixed(4))
+  }
+  fit()
+  const ro=new ResizeObserver(fit)
+  ro.observe(el)
+  window.addEventListener('resize',fit)
+  return ()=>{ro.disconnect();window.removeEventListener('resize',fit)}
+ },[count])
+}
+
 export function Ticket({cards,album}:{cards:Face[],album:Profile|null}){
  const [index,setIndex]=useState<number|null>(null)
  const slots=useRef<(HTMLDivElement|null)[]>([])
  const [front,raise]=useState(0)
  return <>
-  {cards.map((card,i)=><div ref={el=>{slots.current[i]=el}} key={card.id+card.caption} className={'bd-card c'+(i+1)+(cards.length===1?' solo':front===i?' front':' back')} style={{'--nl':Math.max(10,card.person.name.length)} as CSSProperties}>
+  {cards.map((card,i)=><div ref={el=>{slots.current[i]=el}} key={card.id+card.caption} className={'bd-card c'+(i+1)+(cards.length===1?' solo':front===i?' front':' back')}>
    <TradingCard card={card} album={album} open={()=>{raise(i);setIndex(i)}}/>
   </div>)}
   {cards.length===2&&<div className="bd-tags" aria-hidden="true"><span>Candidate</span><span>{cards[1].party==='campaign_manager'?'Campaign Team':'Leader'}</span></div>}
@@ -127,11 +150,27 @@ export function Inspector({cards,album,start,close,origin}:{origin:(index:number
  const [index,setIndex]=useState(start)
  const current=cards[index]
  const dialog=useRef<HTMLDialogElement>(null)
+ const inner=useRef<HTMLDivElement>(null)
  const lift=useRef<HTMLDivElement>(null)
  const closing=useRef(false)
  const next=cards.length>1?(step:number)=>{
   if(!closing.current)setIndex(i=>(i+step+cards.length)%cards.length)
  }:undefined
+
+ useLayoutEffect(()=>{
+  const fit=()=>{
+   const box=inner.current
+   if(!box)return
+   const side=innerHeight<=520&&innerWidth>=530
+   const overhead=side?20:next?138:78
+   const sideW=side?186:24
+   const cs=Math.max(.42,Math.min(1,(innerWidth-sideW)/CARD_W,(innerHeight-overhead)/CARD_H))
+   box.style.setProperty('--cs',cs.toFixed(4))
+  }
+  fit()
+  window.addEventListener('resize',fit)
+  return ()=>window.removeEventListener('resize',fit)
+ },[!!next])
 
  // Measure in viewport coordinates, including the current shelf or binder scroll.
  function restingPose(){
@@ -140,7 +179,7 @@ export function Inspector({cards,album,start,close,origin}:{origin:(index:number
   if(!from?.width||!to.width||from.bottom<=0||from.top>=innerHeight||from.right<=0||from.left>=innerWidth)return 'scale(.84)'
   const x=from.left-to.left+(from.width-to.width)/2
   const y=from.top-to.top+(from.height-to.height)/2
-  const scale=Math.min(from.width/to.width,from.height/to.height, .96)
+  const scale=Math.min(from.width/to.width,from.height/to.height,1)
   return 'translate('+x+'px,'+y+'px) scale('+scale+') rotate('+(x>0?3:-3)+'deg)'
  }
  useLayoutEffect(()=>{
@@ -181,7 +220,7 @@ export function Inspector({cards,album,start,close,origin}:{origin:(index:number
      if(back){e.preventDefault();back.scrollBy(0,e.key==='ArrowDown'?70:-70)}
     }
    }}>
-   <div className="inspectInner">
+   <div ref={inner} className="inspectInner">
     <div className="inspectBar"><span aria-live="polite">{current.badge} · {current.caption}</span>
      <button onClick={dismiss} aria-label="Close card">×</button></div>
     <div ref={lift} className="inspectLift"><TradingCard key={current.id+index} card={current} album={album} next={next}/></div>

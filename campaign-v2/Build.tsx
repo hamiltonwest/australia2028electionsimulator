@@ -1,5 +1,5 @@
 import {profiles} from './leaderProfiles'
-import {Ticket,type Face} from './collection/TradingCard'
+import {Ticket,useStageScale,type Face} from './collection/TradingCard'
 import {canUse,localLeaders,homeReady,nationalId,leaderId,packName} from './collection/access'
 import {byId,type Edition} from './collection/catalogue'
 import type {Ticket as PackTicket} from './collection/store'
@@ -437,6 +437,8 @@ export function Build({local,national,ticket:initial,home:menuHome}:{home:()=>vo
   party:leader,badge:leader==='campaign_manager'?'Your Team':adviser?'Campaign Adviser':'Party Leader',caption:leader==='campaign_manager'||adviser?seat:'Party-Wide',
   traits:[lead.strength,effects[leader][0],lead.liability,leaderWords(leader,nominee)[1]]
  }]:[]
+ const stage=useRef<HTMLDivElement>(null)
+ useStageScale(stage,Math.max(1,ticket.length))
  const title=mode==='national'?nat.name+' for '+(party==='ALP'?'Labor':'the Coalition'):(cand?.name??row.member)+' in '+seat
  // Draft A (ticket): one heading, the leader on its own line and the facts as chips.
  const lead2=mode==='national'?<>{nat.office} · <b>national campaign</b></>:ready?leader==='campaign_manager'?<>with your own <b>campaign team</b></>:<>with <b>{lead.name}</b> as {adviser?'adviser':'leader'}</>:<>{seat} arrives in a later wave</>
@@ -503,7 +505,7 @@ export function Build({local,national,ticket:initial,home:menuHome}:{home:()=>vo
       <img src={imageOf(roles[id].name)} alt=""/><span><b>{roles[id].name}</b><small>{id==='ALP'?'Labor':'Coalition'} · {tally[id]??0} seats now</small></span>
       <Logo party={id==='ALP'?'ALP':'LIB'}/><em/><span className={canUse(album,nationalId(id))?'bd-ready':'bd-soon'}>{canUse(album,nationalId(id))?'Ready':'Locked'}</span></button>)}</div>
     </>}
-   </section>
+  </section>
 
    <section className="bd-table" style={{'--i':1} as CSSProperties} aria-label="Your Cards">
     <div className="bd-head">
@@ -512,7 +514,7 @@ export function Build({local,national,ticket:initial,home:menuHome}:{home:()=>vo
      <p className="bd-sub">{locked?'Requires '+locked:lead2}</p>
      <div className="bd-chips">{chips.map(c=><span key={c.key} className={'bd-chip'+(c.tone?' '+c.tone:'')}>{c.pre}{c.n!==undefined&&<i>{c.n}</i>}{c.post}</span>)}</div>
     </div>
-    <div className="bd-stage cmp">
+    <div ref={stage} className={'bd-stage cmp'+(ticket.length<=1?' soloStage':'')}>
      {ticket.length?<Ticket cards={ticket} album={album}/>: <div key={'m'+seat} className="bd-card c1 solo soon"><Portrait person={served(memberCard,memberService[seat])} service={memberService[seat]} code={row.party} team={partyName[row.party]} badge="Sitting Member" caption={seat} art={<Cork name={row.member} seat={seat} party={row.party} photo={imageOf(row.member)} fallback={memberCard.art}/>} traits={['Campaign Style','Arrives with this seat’s data.','Coming Soon',seat+' needs its map, places and areas first.']} label="" choose={()=>{}}/>
       <span className="bd-ribbon">Coming in a later wave</span></div>}
     </div>

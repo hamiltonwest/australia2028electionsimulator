@@ -3,11 +3,13 @@ import {ModIcon,mods} from './Mod'
 import {Summary} from './EffectSummary'
 import {SwingMap} from './SwingMap'
 import {FederalStops} from './FederalStops'
-import {type Nominee} from './nominees'
-import {type Leader} from './calendar'
+import {localTraits,nominees,type Nominee} from './nominees'
+import {leaders,type Leader} from './calendar'
 import {useLayoutEffect,useState,type CSSProperties} from 'react'
 import {useEffect,useMemo,useRef} from 'react'
-import type {TurnResult} from './cardRun'
+import {effects as leaderEffects,type TurnResult} from './cardRun'
+import {Portrait} from './Leaders'
+import {leaderService,memberService,partyOf,tierOf} from './service'
 import {house,shareOf,type House,type Scenario} from './house'
 import {sideOf,wordsOf} from './sides'
 import {nationalTrail} from './national'
@@ -104,7 +106,25 @@ function SceneArt({scene}:{scene:DispatchScene}){
  </svg>
 }
 
-function TradingCardActivation({card,state}:{card:AbilityShowcase,state:'pending'|'firing'|'done'}){
+function TradingCardActivation({card,state,seat,nominee,leader}:{card:AbilityShowcase,state:'pending'|'firing'|'done',seat?:string,nominee?:Nominee,leader?:Leader}){
+ if(trial){
+  const isCand=card.key==='candidate'
+  const cand=isCand&&nominee?nominees[nominee]:undefined
+  const lead=!isCand&&leader?leaders[leader]:undefined
+  const srv=isCand?(seat?memberService[seat]:undefined):(leader?leaderService[leader]:undefined)
+  const person=cand??lead??{name:card.name,party:card.party,grade:card.grade,number:card.number,total:card.total,art:{src:card.art.src,pos:card.art.pos??'50% 16%',credit:card.art.credit}}
+  const graded=srv&&person.grade!=='V'?{...person,grade:tierOf(srv[1])}:person
+  const traits=isCand&&nominee?localTraits[nominee]:!isCand&&leader&&lead?[lead.strength,leaderEffects[leader][0],lead.liability,leaderEffects[leader][1]]:[card.trait,card.effect,card.trait,card.effect]
+  const code=isCand&&person.grade!=='V'&&seat?partyOf(seat):leader==='campaign_manager'&&seat?partyOf(seat):undefined
+  return <div className={`abilityCard state-${state} ${card.positive?'is-good':'is-bad'}`} data-ability={card.key}>
+   <div className="abilityThumb" inert><Portrait person={graded} service={person.grade==='V'?undefined:srv} code={code} badge={card.role} caption={isCand&&seat?seat:'Party-Wide'} traits={traits} label="" choose={()=>{}}/></div>
+   <div className="abilityEffect">
+    <small>{card.name} · {card.role}</small>
+    <b>{card.positive?'+ ':'− '}{card.trait}</b>
+    <span className="effectChip">{mods(card.effect)}</span>
+   </div>
+  </div>
+ }
  return <div className={`abilityCard state-${state} ${card.positive?'is-good':'is-bad'}`} data-ability={card.key}>
   <div className={`cmp-ltile tcard miniCard r-${card.grade}`}>
    <span className="tc-3d"><span className="tc-flip"><span className="tc-face tc-front">
@@ -299,8 +319,8 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
 
    <h3 className="papersHead">Also Today</h3>
    {pollStarted&&<Summary last={turn===DAYS} report={entry.effects} animate={!!factor}/>}
-   {showcases.length>0&&<div className="abilityStage cmp" aria-label="Triggered Politician Cards">
-    {showcases.map(card=><TradingCardActivation key={card.key} card={card} state={stateOf(card.key)}/>)}
+   {showcases.length>0&&<div className="abilityStage betaAbilityStage cmp" aria-label="Triggered Politician Cards">
+    {showcases.map(card=><TradingCardActivation key={card.key} card={card} state={stateOf(card.key)} seat={seat} nominee={nominee} leader={leader}/>)}
    </div>}
    {milestones.length>0&&<div className={`milestoneList state-${consequenceState}`} aria-label="Campaign Milestones">
     {milestones.map(m=><div key={m.id} className={`milestoneCard tone-${m.tone}`} data-milestone={m.id}>
