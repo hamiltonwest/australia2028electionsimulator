@@ -10,6 +10,14 @@ export type Face=Omit<ComponentProps<typeof Portrait>,'label'|'choose'|'interact
 const frameColours:Record<string,string>={labpm:'#c8102e',coapm:'#1c4f9c',nats:'#2f7d4f',greens:'#10a043',premiers:'#8a5a00',treas:'#6b4fa0',crossbench:'#00a3ad'}
 
 // Original campaign-ui.js pointer geometry and foil variables. One pending frame per active card.
+function sweepShine(root:ParentNode|null|undefined){
+ if(!root||!animationPace())return
+ root.querySelectorAll<HTMLElement>('.tc-shine').forEach(s=>{
+  s.classList.add('go')
+  s.addEventListener('animationend',()=>s.classList.remove('go'),{once:true})
+ })
+}
+
 function useCardMotion(inspecting:boolean,next?:(step:number)=>void){
  const raf=useRef(0),drag=useRef<{x:number,y:number}|null>(null),moved=useRef(false)
  useEffect(()=>()=>cancelAnimationFrame(raf.current),[])
@@ -18,6 +26,7 @@ function useCardMotion(inspecting:boolean,next?:(step:number)=>void){
   card.classList.remove('tilting')
   const t=card.querySelector<HTMLElement>('.tc-3d')
   for(const key of ['--rx','--ry','--mx','--my'])t?.style.removeProperty(key)
+  for(const key of ['--mx','--my'])card.style.removeProperty(key)
  }
  const events:HTMLAttributes<HTMLButtonElement>={
   onDragStart:e=>e.preventDefault(),
@@ -37,12 +46,16 @@ function useCardMotion(inspecting:boolean,next?:(step:number)=>void){
     if(!t)return
     const o=card.getBoundingClientRect()
     const x=Math.max(0,Math.min(1,(e.clientX-o.left)/o.width))
-    const y=Math.max(0,Math.min(1,(e.clientY-o.top-t.offsetTop)/t.offsetHeight))
+    const y=Math.max(0,Math.min(1,(e.clientY-o.top)/o.height))
+    const degX=inspecting?11:8,degY=inspecting?14:10
     card.classList.add('tilting')
-    t.style.setProperty('--ry',((x-.5)*10).toFixed(2)+'deg')
-    t.style.setProperty('--rx',((.5-y)*8).toFixed(2)+'deg')
-    t.style.setProperty('--mx',(x*100).toFixed(1)+'%')
-    t.style.setProperty('--my',(y*100).toFixed(1)+'%')
+    t.style.setProperty('--ry',((x-.5)*degY).toFixed(2)+'deg')
+    t.style.setProperty('--rx',((.5-y)*degX).toFixed(2)+'deg')
+    const mx=(x*100).toFixed(1)+'%',my=(y*100).toFixed(1)+'%'
+    t.style.setProperty('--mx',mx)
+    t.style.setProperty('--my',my)
+    card.style.setProperty('--mx',mx)
+    card.style.setProperty('--my',my)
    })
   },
   onPointerUp:e=>{
@@ -99,14 +112,17 @@ export function TradingCard({card,album,open,next}:{card:Face,album:Profile|null
  const events=useCardMotion(!open,next)
  const finish=album?.finishes.get(card.id)??'std',colour=frameColours[finish.slice(4)]
  const classes=' interactiveCard'+(finish==='f2'?' foil-2':finish==='f1'?' foil-1':colour?' set-done':'')+(reverse?' flipped':'')+(flipping?' flipping':'')
- function flip(){
+ function flip(e?:React.MouseEvent<HTMLButtonElement>){
+  const btn=e?.currentTarget
   turn(v=>!v)
   setFlipping(true)
   clearTimeout(timer.current)
+  const pace=animationPace()
+  if(pace&&btn)window.setTimeout(()=>sweepShine(btn),230*pace)
   timer.current=window.setTimeout(()=>setFlipping(false),480)
  }
  const label=(open?'Inspect ':reverse?'Show front of ':'Show back of ')+card.person.name+' · '+card.badge
- return <Portrait {...card} label="" choose={open??flip} interaction={{events,label,classes,reverse,style:{'--setc-f':colour} as CSSProperties,
+ return <Portrait {...card} label="" choose={open?()=>open():flip} interaction={{events,label,classes,reverse,style:{'--setc-f':colour} as CSSProperties,
    back:!open&&<Back career={album?.mastery[card.id]} card={card} reverse={reverse} finish={finish} owned={!!album?.owned.has(card.id)}/>}}/>
 }
 
@@ -139,23 +155,35 @@ export function Ticket({cards,album}:{cards:Face[],album:Profile|null}){
  const [front,raise]=useState(0)
  return <>
   {cards.map((card,i)=><div ref={el=>{slots.current[i]=el}} key={card.id+card.caption} className={'bd-card c'+(i+1)+(cards.length===1?' solo':front===i?' front':' back')}>
-   <TradingCard card={card} album={album} open={()=>{raise(i);setIndex(i)}}/>
+   <TradingCard card={card} album={album} open={()=>setIndex(i)}/>
   </div>)}
   {cards.length===2&&<div className="bd-tags" aria-hidden="true"><span>Candidate</span><span>{cards[1].party==='campaign_manager'?'Campaign Team':'Leader'}</span></div>}
-  {index!==null&&cards[index]&&<Inspector origin={i=>slots.current[i]?.querySelector(".interactiveCard")} cards={cards} album={album} start={index} close={()=>setIndex(null)}/>}
+  {index!==null&&cards[index]&&<Inspector origin={i=>slots.current[i]?.querySelector(".interactiveCard")} onSelect={raise} cards={cards} album={album} start={index} close={()=>setIndex(null)}/>}
  </>
 }
 
-export function Inspector({cards,album,start,close,origin}:{origin:(index:number)=>Element|null|undefined,cards:Face[],album:Profile|null,start:number,close:()=>void}){
+export function Inspector({cards,album,start,close,origin,onSelect}:{origin:(index:number)=>Element|null|undefined,onSelect?:(index:number)=>void,cards:Face[],album:Profile|null,start:number,close:()=>void}){
  const [index,setIndex]=useState(start)
+ const stepDir=useRef(1)
+ const lifted=useRef<HTMLElement|null>(null)
  const current=cards[index]
  const dialog=useRef<HTMLDialogElement>(null)
  const inner=useRef<HTMLDivElement>(null)
  const lift=useRef<HTMLDivElement>(null)
  const closing=useRef(false)
  const next=cards.length>1?(step:number)=>{
-  if(!closing.current)setIndex(i=>(i+step+cards.length)%cards.length)
+  if(!closing.current){stepDir.current=step;setIndex(i=>(i+step+cards.length)%cards.length)}
  }:undefined
+
+ function markOrigin(el:Element|null|undefined){
+  const prev=lifted.current
+  const nextEl=el instanceof HTMLElement&&el.matches('.interactiveCard,.binderFace')?el:null
+  if(prev&&prev!==nextEl)delete prev.dataset.lifted
+  if(nextEl)nextEl.dataset.lifted='true'
+  lifted.current=nextEl
+  return !!nextEl
+ }
+ useEffect(()=>()=>{if(lifted.current)delete lifted.current.dataset.lifted;lifted.current=null},[])
 
  useLayoutEffect(()=>{
   const fit=()=>{
@@ -172,45 +200,67 @@ export function Inspector({cards,album,start,close,origin}:{origin:(index:number
   return ()=>window.removeEventListener('resize',fit)
  },[!!next])
 
- // Measure in viewport coordinates, including the current shelf or binder scroll.
- function restingPose(){
-  const from=origin(index)?.getBoundingClientRect()
+ // Measure in viewport coordinates before hiding the resting source card.
+ function restingPose(source?:Element|null){
+  const from=source?.getBoundingClientRect()
   const to=lift.current!.getBoundingClientRect()
-  if(!from?.width||!to.width||from.bottom<=0||from.top>=innerHeight||from.right<=0||from.left>=innerWidth)return 'scale(.84)'
+  if(!from?.width||!to.width||from.bottom<=0||from.top>=innerHeight||from.right<=0||from.left>=innerWidth)
+   return {pose:'perspective(1100px) translate(0px,28px) scale(.84) rotateX(10deg)',dx:0,dy:28}
   const x=from.left-to.left+(from.width-to.width)/2
   const y=from.top-to.top+(from.height-to.height)/2
   const scale=Math.min(from.width/to.width,from.height/to.height,1)
-  return 'translate('+x+'px,'+y+'px) scale('+scale+') rotate('+(x>0?3:-3)+'deg)'
+  const tilt=x>8?4:x<-8?-4:-2
+  return {
+   pose:`perspective(1100px) translate(${x}px,${y}px) scale(${scale}) rotate(${tilt}deg) rotateX(8deg)`,
+   dx:x,dy:y
+  }
  }
  useLayoutEffect(()=>{
   const el=dialog.current!,card=lift.current!
   const opening=!el.open
   if(opening)el.showModal()
   el.scrollTop=0
+  const src=origin(index)
+  const {pose,dx,dy}=restingPose(src)
+  const fromCard=markOrigin(src)
+  onSelect?.(index)
   const pace=animationPace()
   if(!pace)return
+  const dir=stepDir.current
   const motion=card.animate(opening?[
-   {transform:restingPose(),opacity:.5},
-   {transform:'scale(1.018)',opacity:1,offset:.8},
+   {transform:pose,opacity:fromCard?1:.35},
+   {transform:`perspective(1100px) translate(${(dx*.12).toFixed(1)}px,${(dy*.12-18).toFixed(1)}px) scale(1.062) rotate(${dx>0?-1.4:1.4}deg) rotateX(-6deg) rotateY(${dx>0?-8:8}deg)`,opacity:1,offset:.56},
+   {transform:'perspective(1100px) translate(0px,-3px) scale(1.015) rotateX(2deg) rotateY(0deg)',opacity:1,offset:.84},
    {transform:'none',opacity:1}
-  ]:[{transform:'scale(.97)',opacity:.65},{transform:'none',opacity:1}],
-   {duration:(opening?330:155)*pace,easing:'cubic-bezier(.22,.8,.3,1)'})
-  return ()=>motion.cancel()
+  ]:[
+   {transform:`perspective(1100px) translate(${dir*34}px,8px) scale(.94) rotate(${dir*3.5}deg) rotateY(${dir*14}deg)`,opacity:.45},
+   {transform:`perspective(1100px) translate(${-dir*4}px,-4px) scale(1.02) rotateY(${-dir*3}deg)`,opacity:1,offset:.72},
+   {transform:'none',opacity:1}
+  ],{duration:(opening?330:210)*pace,easing:'cubic-bezier(.2,.88,.28,1)'})
+  const glintTimer=window.setTimeout(()=>sweepShine(card),35*pace)
+  return ()=>{clearTimeout(glintTimer);motion.cancel()}
  },[index])
  function dismiss(){
   if(closing.current)return
   closing.current=true
   const el=dialog.current!,card=lift.current!,pace=animationPace()
-  if(!pace)return el.close()
+  const release=()=>{if(lifted.current){delete lifted.current.dataset.lifted;lifted.current=null};el.close()}
+  if(!pace)return release()
   // A quick second tap can interrupt pickup. Return from the current frame.
   const {transform,opacity}=getComputedStyle(card)
   for(const animation of card.getAnimations())animation.cancel()
   el.dataset.returning=''
-  const down=card.animate([{transform,opacity},{transform:restingPose(),opacity:.2}],
-   {duration:235*pace,easing:'cubic-bezier(.42,0,.5,1)',fill:'forwards'})
-  down.finished.then(()=>el.close(),()=>el.close())
+  const src=origin(index)
+  const {pose}=restingPose(src)
+  const toCard=!!(src instanceof HTMLElement&&src.matches('.interactiveCard,.binderFace'))
+  const down=card.animate([
+   {transform,opacity},
+   {transform:'perspective(1100px) translate(0px,-8px) scale(1.025)',opacity:1,offset:.18},
+   {transform:pose,opacity:toCard?1:0}
+  ],{duration:235*pace,easing:'cubic-bezier(.4,0,.45,1)',fill:'forwards'})
+  down.finished.then(release,release)
  }
- return <dialog ref={dialog} className="inspectCard cmp bd-stage" aria-label="Inspect campaign card" onClose={close}
+ return <dialog ref={dialog} className="inspectCard cmp bd-stage" aria-label="Inspect campaign card" onClose={()=>{if(lifted.current){delete lifted.current.dataset.lifted;lifted.current=null};close()}}
    onCancel={e=>{e.preventDefault();dismiss()}}
    onClick={e=>{if(e.target===e.currentTarget)dismiss()}}
    onKeyDown={e=>{

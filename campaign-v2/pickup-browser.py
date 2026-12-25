@@ -25,10 +25,12 @@ with sync_playwright() as w:
   pick()
   viewer=p.locator('.inspectCard[open]')
   viewer.wait_for()
+  assert p.locator('.binderSlot:has([data-lifted])').evaluate('e=>getComputedStyle(e).opacity==="0"')
   p.wait_for_timeout(400)
   assert viewer.evaluate('e=>e.scrollWidth<=e.clientWidth+1 && e.scrollHeight<=e.clientHeight+1'),viewer.evaluate('e=>[e.scrollHeight,e.clientHeight]')
   p.keyboard.press('Escape')
   viewer.wait_for(state='detached')
+  assert p.locator('[data-lifted]').count()==0
   lifts=p.evaluate('lifts')
   if speed=='Instant':assert not lifts
   else:

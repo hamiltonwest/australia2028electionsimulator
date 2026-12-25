@@ -29,6 +29,8 @@
 .cdesk dialog.inspectCard .tcard{cursor:pointer;touch-action:pan-y;perspective:1100px}
 .inspectCard .tc-flip{position:relative}
 .inspectCard .tc-flip .tc-back{position:absolute;inset:0;display:flex;text-align:left}
+.inspectCard .tcard .tc-face{box-shadow:0 1px 0 #ffffff66 inset,0 0 32px #f3d28436,0 28px 44px -10px #000e,0 10px 18px -4px #000a}
+.inspectCard .tcard.r-P .tc-face{box-shadow:0 0 0 2px #1a1814,0 0 0 4px #e9c262,0 0 34px -2px #f3d58ab8,0 28px 44px -10px #000e}
 .inspectCard .tc-bscroll{padding:4px 3px 10px;overflow-wrap:anywhere;touch-action:pan-y}
 .inspectCard .tc-bhead b{font-size:17px}
 .inspectCard .tc-bhead small,.inspectCard .tc-bk,.inspectCard .tc-cred{display:block;font:600 12px/1.32 var(--text)}
@@ -42,15 +44,29 @@
 .inspectCard .tc-bhead small{white-space:normal}
 .inspectCard .tc-bhead small::before,.inspectCard .tc-bhead small::after{display:none}
 
+/* Hide the resting card while that exact physical card is lifted into the inspector — never double up. */
+.bd-card:has([data-lifted]),.pk-card:has([data-lifted]),.binderSlot:has([data-lifted]),.interactiveCard[data-lifted]{opacity:0!important;pointer-events:none!important;transition:none!important}
+
 /* The lift owns the translation, leaving tilt and flip on the card itself. */
 .cdesk dialog.inspectCard.bd-stage{transition:none;transform:none;opacity:1;--fade:195ms}
-.cdesk dialog.inspectCard.bd-stage::backdrop{transition:opacity var(--fade) ease}
+.cdesk dialog.inspectCard.bd-stage::backdrop{background:radial-gradient(circle at 50% 46%,#4a3820f2,#0b0907fa 74%);transition:opacity var(--fade) ease}
 .cdesk dialog.inspectCard[data-returning]::backdrop{opacity:0}
 .inspectLift{position:relative;width:calc(var(--card-w) * var(--cs));height:calc(var(--card-h) * var(--cs));min-width:0}
 .inspectLift>.cardSlot{transform:scale(var(--cs));transform-origin:top left}
+
+/* Diagonal prism sheen sweep on pickup, card switch and flip */
+.interactiveCard .tc-face>.tc-shine{position:absolute;inset:0;border-radius:14px;overflow:hidden;z-index:20;pointer-events:none;background-repeat:no-repeat}
+.interactiveCard .tc-face>.tc-shine::before{display:none}
+:root:not([data-pace="0"]) .interactiveCard .tc-face>.tc-shine.go{background-image:linear-gradient(112deg,transparent 28%,#ffffff00 36%,#ffffff78 48%,#fff9e6a8 51%,#ffffff00 63%,transparent 72%);background-size:260% 100%;animation:tcLiftSweep .34s cubic-bezier(.22,.74,.28,1) both}
+:root:not([data-pace="0"]) .interactiveCard:is(.r-A,.r-P,.foil-2) .tc-face>.tc-shine.go{background-image:linear-gradient(112deg,transparent 24%,#ff9ad57a 36%,#ffe88590 46%,#92ffe694 54%,#94c6ff80 64%,transparent 76%)}
+:root:not([data-pace="0"]) .interactiveCard:is(.r-B,.r-V,.foil-1) .tc-face>.tc-shine.go{background-image:linear-gradient(112deg,transparent 28%,#ffe79e90 42%,#fff8dcb8 50%,#ffd36b85 58%,transparent 72%)}
+@keyframes tcLiftSweep{0%{opacity:0;background-position:130% 0}20%{opacity:1}82%{opacity:.95}100%{opacity:0;background-position:-30% 0}}
+.interactiveCard.tilting .tc-face{background-position:var(--mx,50%) var(--my,50%)}
+
 .inspectCard .inspectInner :is(.inspectBar,.inspectActions){transition:opacity var(--fade)}
 .inspectCard[data-returning] :is(.inspectBar,.inspectActions){opacity:0}
-.inspectCard .inspectInner button:is([aria-label="Close card"],[aria-label="Next card"],[aria-label="Previous card"]){display:grid;place-items:center;line-height:1;padding:0;width:44px;height:44px}
+.inspectCard .inspectInner button:is([aria-label="Close card"],[aria-label="Next card"],[aria-label="Previous card"]){display:grid;place-items:center;line-height:1;padding:0;width:44px;height:44px;transition:transform .16s ease,border-color .16s ease}
+.inspectCard .inspectInner button:is([aria-label="Close card"],[aria-label="Next card"],[aria-label="Previous card"]):hover{border-color:var(--gold);transform:translateY(-1px)}
 .inspectBar button{flex:none;border-radius:50%}
 @media(max-height:650px){
  .inspectInner{padding:4px 0}

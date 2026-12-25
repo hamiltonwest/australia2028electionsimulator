@@ -41,7 +41,7 @@ const nationals=new Set(['John McEwen','Doug Anthony','Tim Fischer','Joh Bjelke-
 export function Portrait({interaction,person,party,candidate,choose,label,badge,caption,traits,coalition=false,team,art,service,code:given}:{
  interaction?:{style:React.CSSProperties,classes:string,label:string,back?:React.ReactNode,reverse:boolean,events:React.HTMLAttributes<HTMLButtonElement>},
  person:{name:string,grade:string,party:string,number:number,total:number,art:{src:string,pos:string,credit:string}},
- party?:Leader,candidate?:Nominee,choose:()=>void,label:string,badge:string,caption:string,traits:string[],coalition?:boolean,team?:string,art?:React.ReactNode,service?:[number,number],code?:string}){
+ party?:Leader,candidate?:Nominee,choose:(e?:React.MouseEvent<HTMLButtonElement>)=>void,label:string,badge:string,caption:string,traits:string[],coalition?:boolean,team?:string,art?:React.ReactNode,service?:[number,number],code?:string}){
  const [good,bonus,bad,cost]=traits
  // Beta: every card wears its own party's colour and crest, as in the original campaign.
  const code=trial?(given??(person.party==='LNP'?'LIB':person.party==='ONP'?'ON':person.party)):''
@@ -53,7 +53,7 @@ export function Portrait({interaction,person,party,candidate,choose,label,badge,
  <span className="tc-top"><b className="lt-name">{person.name}</b>{trial?<span className="tc-pcrest">{logo?<img className={'tc-logo'+(nat?' nat':code==='KAP'?' kap':code==='DEM'?' dem':'')} src={'../assets/img/logos/'+logo+'.png'} alt=""/>:<span className="tc-oth-crest">{parties[code]?.[1]??code??'IND'}</span>}</span>:
  team&&!coalition&&team!=='Labor'?<b className="teamMark">{team}</b>:person.grade==='V'?<b>{person.party}</b>:<img className="crest" src={'../assets/img/logos/'+(coalition?'lnp':'alp')+'.png'} alt=""/>}</span>
  <span className={'tc-art'+(art?' cork':'')}>{art??<img className="lt-ph" src={'../'+person.art.src} alt="" style={{objectPosition:person.art.pos}}/>}
- <i className="tc-holo"/><span className="lt-badge ch">{badge}</span></span>
+ <i className="tc-holo"/>{trial&&<i className="tc-glare" aria-hidden="true"/>}<span className="lt-badge ch">{badge}</span></span>
  <span className="tc-type">{team??(person.grade==='V'?'Vault guest':trial&&parties[code]?parties[code][0]:coalition?'Coalition':'Labor')} <small>{caption}</small></span>
  <span className="tc-moves">
  <span className="pk good"><b>+ {good}</b><br/>{modifierText(bonus)}</span>
