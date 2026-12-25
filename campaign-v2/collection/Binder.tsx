@@ -35,7 +35,9 @@ export function Binder({album,inspect}:{album:Profile,inspect:(items:Edition[],i
  })
   .sort((a,b)=>Number(album.owned.has(b.id))-Number(album.owned.has(a.id)))
  return <div className="binder">
-  <div className="masteryNote"><strong>Card Mastery</strong> · +1 for finishing, +1 for winning and +1 for meeting the target. Earn stars at 1, 3, 6, 10 and 15 points. Cosmetic only.</div>
+  <details className="masteryNote"><summary>Card Mastery</summary>
+   Earn a point for finishing, winning and meeting your target. Stars appear at 1, 3, 6, 10 and 15 points. They don’t change card effects.
+  </details>
   <div className="binderKinds">{['',...Object.keys(kinds)].map(k=><button key={k} aria-pressed={kind===k}
    onClick={()=>{setKind(k);setPool('')}}>{kinds[k]??'All'}</button>)}</div>
   <div className="binderTools">

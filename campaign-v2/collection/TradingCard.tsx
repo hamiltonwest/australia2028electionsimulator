@@ -1,4 +1,5 @@
 import {useEffect,useLayoutEffect,useRef,useState,type ComponentProps,type CSSProperties,type HTMLAttributes} from 'react'
+import {animationPace} from '../motion'
 import {Portrait} from '../Leaders'
 import {byId} from './catalogue'
 import {progress,type Career} from './mastery'
@@ -111,28 +112,68 @@ export function TradingCard({card,album,open,next}:{card:Face,album:Profile|null
 
 export function Ticket({cards,album}:{cards:Face[],album:Profile|null}){
  const [index,setIndex]=useState<number|null>(null)
+ const slots=useRef<(HTMLDivElement|null)[]>([])
  const [front,raise]=useState(0)
  return <>
-  {cards.map((card,i)=><div key={card.id+card.caption} className={'bd-card c'+(i+1)+(cards.length===1?' solo':front===i?' front':' back')} style={{'--nl':Math.max(10,card.person.name.length)} as CSSProperties}>
+  {cards.map((card,i)=><div ref={el=>{slots.current[i]=el}} key={card.id+card.caption} className={'bd-card c'+(i+1)+(cards.length===1?' solo':front===i?' front':' back')} style={{'--nl':Math.max(10,card.person.name.length)} as CSSProperties}>
    <TradingCard card={card} album={album} open={()=>{raise(i);setIndex(i)}}/>
   </div>)}
   {cards.length===2&&<div className="bd-tags" aria-hidden="true"><span>Candidate</span><span>{cards[1].party==='campaign_manager'?'Campaign Team':'Leader'}</span></div>}
-  {index!==null&&cards[index]&&<Inspector cards={cards} album={album} start={index} close={()=>setIndex(null)}/>}
+  {index!==null&&cards[index]&&<Inspector origin={i=>slots.current[i]?.querySelector(".interactiveCard")} cards={cards} album={album} start={index} close={()=>setIndex(null)}/>}
  </>
 }
 
-export function Inspector({cards,album,start,close}:{cards:Face[],album:Profile|null,start:number,close:()=>void}){
+export function Inspector({cards,album,start,close,origin}:{origin:(index:number)=>Element|null|undefined,cards:Face[],album:Profile|null,start:number,close:()=>void}){
  const [index,setIndex]=useState(start)
  const current=cards[index]
  const dialog=useRef<HTMLDialogElement>(null)
- const next=cards.length>1?(step:number)=>setIndex(i=>(i+step+cards.length)%cards.length):undefined
+ const lift=useRef<HTMLDivElement>(null)
+ const closing=useRef(false)
+ const next=cards.length>1?(step:number)=>{
+  if(!closing.current)setIndex(i=>(i+step+cards.length)%cards.length)
+ }:undefined
+
+ // Measure in viewport coordinates, including the current shelf or binder scroll.
+ function restingPose(){
+  const from=origin(index)?.getBoundingClientRect()
+  const to=lift.current!.getBoundingClientRect()
+  if(!from?.width||!to.width||from.bottom<=0||from.top>=innerHeight||from.right<=0||from.left>=innerWidth)return 'scale(.84)'
+  const x=from.left-to.left+(from.width-to.width)/2
+  const y=from.top-to.top+(from.height-to.height)/2
+  const scale=Math.min(from.width/to.width,from.height/to.height, .96)
+  return 'translate('+x+'px,'+y+'px) scale('+scale+') rotate('+(x>0?3:-3)+'deg)'
+ }
  useLayoutEffect(()=>{
-  const el=dialog.current!
-  if(!el.open)el.showModal()
+  const el=dialog.current!,card=lift.current!
+  const opening=!el.open
+  if(opening)el.showModal()
   el.scrollTop=0
+  const pace=animationPace()
+  if(!pace)return
+  const motion=card.animate(opening?[
+   {transform:restingPose(),opacity:.5},
+   {transform:'scale(1.018)',opacity:1,offset:.8},
+   {transform:'none',opacity:1}
+  ]:[{transform:'scale(.97)',opacity:.65},{transform:'none',opacity:1}],
+   {duration:(opening?330:155)*pace,easing:'cubic-bezier(.22,.8,.3,1)'})
+  return ()=>motion.cancel()
  },[index])
+ function dismiss(){
+  if(closing.current)return
+  closing.current=true
+  const el=dialog.current!,card=lift.current!,pace=animationPace()
+  if(!pace)return el.close()
+  // A quick second tap can interrupt pickup. Return from the current frame.
+  const {transform,opacity}=getComputedStyle(card)
+  for(const animation of card.getAnimations())animation.cancel()
+  el.dataset.returning=''
+  const down=card.animate([{transform,opacity},{transform:restingPose(),opacity:.2}],
+   {duration:235*pace,easing:'cubic-bezier(.42,0,.5,1)',fill:'forwards'})
+  down.finished.then(()=>el.close(),()=>el.close())
+ }
  return <dialog ref={dialog} className="inspectCard cmp bd-stage" aria-label="Inspect campaign card" onClose={close}
-   onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close()}}
+   onCancel={e=>{e.preventDefault();dismiss()}}
+   onClick={e=>{if(e.target===e.currentTarget)dismiss()}}
    onKeyDown={e=>{
     if(next&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();next(e.key==='ArrowRight'?1:-1)}
     if(e.key==='ArrowDown'||e.key==='ArrowUp') {
@@ -142,8 +183,8 @@ export function Inspector({cards,album,start,close}:{cards:Face[],album:Profile|
    }}>
    <div className="inspectInner">
     <div className="inspectBar"><span aria-live="polite">{current.badge} · {current.caption}</span>
-     <button onClick={()=>dialog.current?.close()} aria-label="Close card">×</button></div>
-    <TradingCard key={current.id+index} card={current} album={album} next={next}/>
+     <button onClick={dismiss} aria-label="Close card">×</button></div>
+    <div ref={lift} className="inspectLift"><TradingCard key={current.id+index} card={current} album={album} next={next}/></div>
     {next&&<div className="inspectActions">
      <button onClick={()=>next(-1)} aria-label="Previous card">←</button>
      <span>{index+1} / {cards.length}</span>

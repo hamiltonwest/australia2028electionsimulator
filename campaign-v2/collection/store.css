@@ -75,3 +75,23 @@
  .storeHeader b{font-size:13px}
  .storeHeader i{margin:0 2px}
 }
+
+.cdesk dialog.storeDesk{overscroll-behavior:contain}
+.storeDesk .storeHeader button{display:grid;place-items:center;line-height:1;border-radius:50%;border:1px solid #786345}
+.storeShelf nav button{min-width:0}
+.storeDesk .storeList button{gap:10px;min-height:66px}
+.storeList button>span:last-child{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#efe3c6;font-size:18px}
+.storeList img{flex:none}
+.storeList .usable{font-weight:700}
+.storeRail{align-content:safe center}
+@media(min-width:961px){.storeRail:has(>:nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){
+ .storeShelf{padding:8px 10px 10px;gap:8px}
+ .storeRail{scrollbar-width:thin;scrollbar-color:#a58751 transparent;overscroll-behavior-x:contain}
+ .storeRail button{flex-basis:clamp(98px,28vw,126px)}
+ .storeRail .foilPacket{width:min(100%,94px)}
+ .storeRail .foilPacket em{font-size:12px;letter-spacing:0}
+ .storeHeader div{flex-wrap:wrap;justify-content:center}
+ .storeDesk .storeHeader h2{white-space:nowrap}
+ .storeList{padding-bottom:env(safe-area-inset-bottom)}
+}

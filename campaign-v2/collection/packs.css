@@ -18,8 +18,8 @@
 .packDialog .pk3.out .pk-pack{visibility:hidden;transition:visibility 0s .55s}
 .packFoot{position:relative;z-index:9;display:grid;gap:10px;text-align:center;font:700 16px var(--text);color:#ffedc1}
 .packFoot>div{display:flex;justify-content:center;gap:8px}
-.packDialog .packFoot button{min-height:44px;color:#241d14;padding:8px 16px;background:#f6d780;border-radius:10px;border:1px solid #f5dfaa;font:800 15px var(--text)}
-.packDialog .packFoot button:first-child{background:#30291f;color:#fff4d6}
+.packDialog .packFoot button{text-align:center;min-height:44px;color:#241d14;padding:8px 16px;background:#f6d780;border-radius:10px;border:1px solid #f5dfaa;font:800 15px var(--text)}
+.packDialog .packFoot>div:not(.packPlay,.packSteps) button:first-child{background:#30291f;color:#fff4d6}
 .packFoot .packSteps{display:none}
 @media(max-width:760px){.packFoot .packSteps{display:flex}.packDialog .pk3 .pk-row{pointer-events:auto}.packDialog .pk3 .pk-card{scroll-snap-align:center}.packDialog .pk3 .pk-slot{height:496px}}
 [data-pace="0"] .packDialog *{animation:none!important;transition:none!important}
@@ -37,3 +37,15 @@
 .packDialog .pk-slot{max-width:100%}
 .packDialog .pk-front .interactiveCard{cursor:zoom-in}
 @media(max-width:760px){.packDialog .pk3 .pk-row{padding-inline:max(34px,calc(50% - 150px))}.packDialog .pk3 .pk-card{width:min(300px,calc(100vw - 68px))}}
+.packDialog .packFoot{padding:0 12px max(8px,env(safe-area-inset-bottom));justify-items:center;line-height:1.25}
+.packDialog .packFoot>div{align-items:center;flex-wrap:wrap}
+.packDialog .packSteps button{min-width:46px;font-variant-numeric:tabular-nums}
+.packDialog .packFoot button:disabled{opacity:.62}
+.packDialog .packFoot .packSteps{order:-1}
+.packDialog .packFoot .packSteps button{background:#30291f;color:#ffe49d}
+@media(max-width:760px){
+ .packDialog .packFoot .packPlay:not(:empty){width:min(100%,520px);align-items:stretch;flex-wrap:nowrap}
+ .packDialog .packPlay button{flex:1 1 0;min-width:0;padding:7px 4px;line-height:1.12;text-wrap:balance;overflow-wrap:anywhere}
+ .packDialog .pk-ov.revealed .pk-stage{padding-block:6px}
+ .packDialog .pk-ov.revealed .packFoot{gap:8px}
+}

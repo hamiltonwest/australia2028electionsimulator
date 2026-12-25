@@ -55,3 +55,37 @@
 .binder .masteryNote{background:#efe3c8;border-left:3px solid #986116;padding:9px 12px;margin:10px 0;font:600 14px/1.35 var(--text)}
 .binder .binderRank{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-weight:700}
 .binder .binderRank span{color:#995a09;font:700 15px/1.1 var(--text)}
+
+.cdesk dialog.albumWallet{width:min(460px,95vw);padding:clamp(14px,3vw,24px);overscroll-behavior:contain}
+.albumWallet .albumX,.albumWallet.expanded .albumX{display:grid;place-items:center;position:sticky;float:right;top:0;z-index:2;padding:0;line-height:1;border:1px solid #cbb688;background:var(--soft);border-radius:50%}
+.albumWallet h2{margin:0 0 12px;font-size:clamp(22px,5vw,28px)}
+.albumWallet h3{font:800 19px var(--display);margin:16px 0 0}
+.albumWallet h3+p{margin:6px 0 12px}
+.albumNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;clear:both}
+.albumNav .packPick{margin:0}
+.albumNav .albumSwitch,.albumNav .packPick button,.binderKinds button,.binderTools>*{min-height:44px;padding:6px;line-height:1.15}
+.albumWallet .albumTotals div{align-content:center;min-width:0;overflow-wrap:anywhere}
+.albumWallet .albumBrowse select,.albumWallet .binderTools>*{margin:0;width:100%;height:44px;text-align:left;font-size:16px}
+.albumWallet .albumBrowse select{width:0}
+.albumWallet .albumRow progress{appearance:none;background:#e6d8b7;border:none;border-radius:8px;overflow:hidden;height:7px}
+.albumRow progress::-webkit-progress-bar{background:#e6d8b7}
+.albumRow progress::-webkit-progress-value{background:#527457;border-radius:8px}
+.albumRow progress::-moz-progress-bar{background:#527457}
+.binder .masteryNote{padding:0 12px;border:0;border-radius:9px;margin:10px 0;background:#f0e6ce}
+.binder .masteryNote summary{line-height:44px;cursor:pointer;font-weight:750}
+.binder .masteryNote summary::after{content:"★★★★★";float:right;color:#916213;letter-spacing:2px}
+.binder .masteryNote[open]{padding-bottom:10px}
+.binderKinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.albumWallet .binderFace{font-size:12px;overflow-wrap:anywhere}
+.albumWallet .binderStar{display:grid;place-items:center;line-height:1}
+.albumWallet .binderStar::before{content:"";position:absolute;inset:-4px}
+.albumWallet .binderFace:hover{transform:none}
+@media(hover:hover){.albumWallet .binderSlot:hover{translate:0 -3px;box-shadow:0 6px 12px #56330825}}
+@media(max-width:650px){
+ .binderKinds,.binderTools{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}
+ .binder .binderTools input,.binder .binderTools select:first-of-type{grid-column:auto}
+ .binder .binderTools input{grid-column:1/-1}
+ .binder .binderTools{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .albumWallet .binderTools select{font-size:14px;padding:2px}
+}
+@media(max-width:375px){.binder .binderTools{grid-template-columns:repeat(2,minmax(0,1fr))}.binder .binderTools select:first-of-type{grid-column:1/-1}}

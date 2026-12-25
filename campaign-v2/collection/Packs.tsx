@@ -63,7 +63,7 @@ export function Packs({launcher,play,album,refresh,face,binder}:Props){
  const best=vault?'A':results.some(c=>['P','A'].includes(c.grade))?'A':results.some(c=>c.grade==='B')?'B':'C'
  return <>
   {launcher?launcher(launch):<div className="packPick">
-   <button onClick={launch}>{receipt?'Resume '+key+' Pack':'Open Pack Store →'}</button>
+   <button onClick={launch}>{receipt?'Resume '+key+' Pack':'Pack Store →'}</button>
   </div>}
   <Store dialog={store} album={album} face={face} open={(kind,key)=>{choose({kind,key});open()}}/>
   <dialog className="packDialog cmp" ref={dialog} aria-label="Open campaign pack" onCancel={e=>{e.preventDefault();close()}}>
@@ -130,6 +130,6 @@ export function Packs({launcher,play,album,refresh,face,binder}:Props){
     </div>
    </div>
   </dialog>
-  {inspect!==undefined&&results[inspect]&&<Inspector cards={results.filter((_,i)=>shown.includes(i)).map(face)} album={album} start={shown.filter(i=>i<inspect).length} close={()=>view(undefined)}/>}
+  {inspect!==undefined&&results[inspect]&&<Inspector origin={i=>row.current?.querySelectorAll('.pk-front .interactiveCard')[i]} cards={results.filter((_,i)=>shown.includes(i)).map(face)} album={album} start={shown.filter(i=>i<inspect).length} close={()=>view(undefined)}/>}
  </>
 }

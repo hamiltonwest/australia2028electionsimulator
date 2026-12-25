@@ -23,13 +23,38 @@
 .inspectCard .tc-type,.inspectCard .tc-foot{font-size:12px}
 .inspectCard .tc-back .tc-bscroll{touch-action:pan-y}
 :root[data-pace="0"] .interactiveCard :is(.tc-3d,.tc-face,.tc-shine,.tc-holo){transition:none!important;animation:none!important}
-@media(prefers-reduced-motion:no-preference){
- :root:not([data-pace="0"]) .inspectCard[open] .inspectInner{animation:inspectIn .22s ease-out}
-}
-@keyframes inspectIn{from{opacity:0;transform:translateY(12px) scale(.96)}}
 .cdesk dialog.inspectCard.bd-stage{min-height:0;max-width:100vw;max-height:100dvh;--body:var(--text);--mono:var(--text)}
 .inspectCard .inspectInner .tc-type small,.inspectCard .inspectInner .tc-bhead small{display:block}
 .inspectCard .inspectInner .tc-front .lt-name{white-space:normal;overflow-wrap:anywhere}
 .inspectCard .tc-bscroll{overflow-wrap:anywhere}
 .inspectCard .tc-bhead small{white-space:normal}
 .inspectCard .tc-bhead small::before,.inspectCard .tc-bhead small::after{display:none}
+
+/* The lift owns the translation, leaving tilt and flip on the card itself. */
+.cdesk dialog.inspectCard.bd-stage{transition:none;transform:none;opacity:1;--fade:195ms}
+.cdesk dialog.inspectCard.bd-stage::backdrop{transition:opacity var(--fade) ease}
+.cdesk dialog.inspectCard[data-returning]::backdrop{opacity:0}
+.inspectLift{display:grid;min-width:0}
+.inspectCard .inspectInner :is(.inspectBar,.inspectActions){transition:opacity var(--fade)}
+.inspectCard[data-returning] :is(.inspectBar,.inspectActions){opacity:0}
+.inspectCard .inspectInner button:is([aria-label="Close card"],[aria-label="Next card"],[aria-label="Previous card"]){display:grid;place-items:center;line-height:1;padding:0;width:44px;height:44px}
+.inspectBar button{flex:none;border-radius:50%}
+@media(max-height:650px){
+ .inspectInner{width:min(89vw,calc(71dvh - 94px));padding:5px 0}
+ .inspectBar{margin-bottom:6px}
+ .inspectActions{margin-top:15px}
+}
+@media(max-height:520px) and (min-width:530px){
+ .inspectInner{width:min(56vw,330px);position:relative;padding:8px 0}
+ .inspectBar,.inspectActions{position:absolute;left:calc(100% + 14px);width:min(130px,calc(50vw - 50% - 20px));flex-direction:column;text-align:center;margin:0}
+ .inspectBar{top:12px;flex-direction:column-reverse}
+ .inspectActions{bottom:12px;gap:6px}
+ .inspectLift .tcard .tc-3d{height:calc(100dvh - 28px)}
+ .inspectLift .tc-front .tc-art{height:clamp(68px,calc(100dvh - 262px),172px)}
+}
+@media(min-height:521px) and (max-height:630px){
+ .inspectLift .tcard .tc-3d{height:calc(100dvh - 134px)}
+ .inspectLift .tc-front .tc-art{height:clamp(90px,calc(100dvh - 365px),172px)}
+}
+:root[data-pace=".4"] .cdesk dialog.inspectCard,:root[data-pace="0.4"] .cdesk dialog.inspectCard{--fade:80ms}
+:root[data-pace="0"] .cdesk dialog.inspectCard{--fade:0ms}

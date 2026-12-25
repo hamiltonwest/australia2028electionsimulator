@@ -10,6 +10,12 @@ The beta starts at `?effects=1`. Play opens setup at `?effects=1#play`. The Parl
 
 Use the shared electorate outlines, one gently moving background layer and the setup screen’s gold Parliament emblem and Fraunces wordmark. Use Source Sans for controls, with smooth line icons and the same rounded gold and dark finishes as setup. Options saves the map toggle independently and shares the game's sound and animation preferences. Instant playback or reduced motion stops the panorama. Test via `python3 menu-browser.py 4917` and `python3 beta-browser.py 4917` from a repository-root server. Setup-specific fixtures use the direct link.
 
+### Card pickup
+
+Use one inspector for setup, the Binder, Balances, Pack Store previews and revealed cards. Measure the visible source when opening and the current card’s source again when closing. Move the viewer from that position to the centre over 330 ms. Ease back over 235 ms on Close, Escape or a tap outside. If the source is off screen, use a small centred zoom. Swiping or using the arrows changes cards in place. Tap the inspected card to flip. Keep the lift on a separate wrapper so hover tilt, foil and flip continue independently.
+
+Use the shared speed preference. Fast takes 40% of normal time. Instant and reduced motion skip pickup and return. Run `python3 pickup-browser.py 4917` for geometry, early dismissal and speed checks, then `python3 collection-browser.py 4917` for the card faces, archive and setup.
+
 ### Profile controls
 
 Open Options → Save / Load Profile on the beta main menu. Download a .txt file or copy the code. Load Profile accepts either Classic or beta codes and merges progress with this browser. For a complete beta transfer, use the beta on both devices. Classic reads its own fields. The Binder’s separate JSON restore still requires an empty profile. Active runs stay on the original device.
@@ -241,7 +247,7 @@ Build displays current campaign traits. The archive labels original leadership r
 
 ### P4.3 · Binder and pack access
 
-Open Campaign ’28, then Open Card Binder. Search the 266 editions by name, seat or number. Filter by role, collection status, pack group and rarity. Stars save favourites including missing cards. Inspections follow the filtered list. Locked tickets stay visible and identify required packs. Test with `python3 binder-browser.py 4917` on a clean profile.
+Choose Binder on the main menu or open Campaign ’28, then Card Binder in setup. Balances opens the collection summary and backup tools. Expand Card Mastery to read the scoring rules. Search the 266 editions by name, seat or number. Filter by role, collection status, pack group and rarity. Stars save favourites including missing cards. Inspections follow the filtered list. Locked tickets stay visible and identify required packs. Test with `python3 binder-browser.py 4917` on a clean profile.
 
 Keep reading the legacy `packsKey` list. New openings store editions in the shared wallet so purchases need just one write. Preserve real Classic pulls and Vault records, excluding Classic starter markers (value 1 on the five incumbent IDs). Classic saves do not retain a complete acquisition history. Imported wins and career results never independently unlock an edition. Never write beta starters into Classic. The standard campaign retains its original career rules.
 

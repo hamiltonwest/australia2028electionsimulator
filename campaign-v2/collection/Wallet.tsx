@@ -61,9 +61,11 @@ export function Wallet({launcher,value,render,refresh,play}:{launcher?:(binder:(
   <dialog onClose={()=>setBinder(false)} className={'albumWallet'+(binder?' expanded':'')} ref={dialog} aria-labelledby="albumTitle">
    <button className="albumX" onClick={()=>dialog.current?.close()} aria-label="Close collection">×</button>
    <small>CAMPAIGN ’28</small><h2 id="albumTitle">{binder?'Card Binder':'My Collection'}</h2>
-   {value&&<button className="albumSwitch" onClick={()=>{setBinder(!binder);dialog.current?.scrollTo(0,0)}}>{binder?'‹ Balances and Backups':'Open Card Binder →'}</button>}
-   {value&&(shop?<div className="packPick"><button onClick={shop}>{value.opening?'Resume '+value.opening.key+' Pack':'Open Pack Store →'}</button></div>:
+   <div className="albumNav">
+   {value&&<button className="albumSwitch" onClick={()=>{setBinder(!binder);dialog.current?.scrollTo(0,0)}}>{binder?'‹ Balances':'Card Binder →'}</button>}
+   {value&&(shop?<div className="packPick"><button onClick={shop}>{value.opening?'Resume '+value.opening.key+' Pack':'Pack Store →'}</button></div>:
     <Packs play={ticket=>{dialog.current?.close();play(ticket)}} album={value} refresh={refresh} face={c=>archiveFace(c,render)} binder={openBinder}/>)}
+   </div>
    {value&&binder?<Binder album={value} inspect={(items,index)=>show({items,index})}/>:<>
    {value?<><div className="albumTotals"><div><b>{value.owned.size} / {cards.length}</b>Cards</div><div><b>{value.tokens}</b>Pack Tokens</div><div><b>{value.dust.toLocaleString()}</b>Card Dust</div></div>
     {(['candidate','leader','vault'] as const).map((kind,i)=>{
@@ -84,15 +86,15 @@ export function Wallet({launcher,value,render,refresh,play}:{launcher?:(binder:(
      <p>Reach the margin goal where shown, otherwise retain your seat. National campaigns use the seat target. Start a new campaign to earn again. Replays and developer skips are practice.</p>
      <p>Each regular pack gives 40 Dust plus 50–360 per duplicate. Pack prices · {costs.candidate} token for candidates, {costs.leader} for leaders or {costs.vault.toLocaleString()} Dust for a Vault Legend.</p>
     </details>
-    <p>Start with Richard Marles in Corio and Anthony Albanese as leader. Collect each additional edition from its pack. Tearing the foil spends tokens for regular packs or Dust for Vault packs. Existing Classic pulls carry over.</p>
-    <p>Saved in this browser across campaign updates. Back up your collection, honours, career and classic Hall of Fame before changing devices. Restore requires an empty profile.</p>
+    <h3>Collection Backup</h3>
+    <p>Restore a JSON backup into an empty profile. To merge progress across devices, use Save / Load Profile in Options.</p>
     <div className="albumActions"><button onClick={download}>Save Backup</button>
      <label>Restore Backup<input type="file" accept=".json" onChange={e=>{recover(e.target.files?.[0]);e.target.value=''}}/></label></div></>:
     <p role="alert">Collection unavailable. Your stored records have been left untouched.</p>}
    {message&&<p role="alert">{message}</p>}
    <a href="../index.html">Classic Collection and Simulator ↗</a></>}
   </dialog>
-  {inspect&&<Inspector cards={inspect.items.map(c=>archiveFace(c,render))} start={inspect.index} album={value} close={()=>show(undefined)}/>}
+  {inspect&&<Inspector origin={i=>binder?dialog.current?.querySelectorAll('.binderFace')[i]:dialog.current?.querySelector('.albumBrowse button')} cards={inspect.items.map(c=>archiveFace(c,render))} start={inspect.index} album={value} close={()=>show(undefined)}/>}
  </>
  // From the title screen, the store and binder are sibling dialogs sharing one pack transaction.
  return launcher&&value?<Packs launcher={contents} play={play} album={value} refresh={refresh} face={c=>archiveFace(c,render)} binder={openBinder}/>:contents()

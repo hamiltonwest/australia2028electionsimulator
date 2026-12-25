@@ -1088,3 +1088,9 @@ Use the [Campaign ’28 title screen](BUILD-BRIEF.md#main-menu) as the entry to 
 Keep [Save / Load Profile](BUILD-BRIEF.md#profile-controls) in Options. Show the current collection count, Pack Tokens and Dust above the controls. Allow .txt files and pasted Classic codes. Preserve favourites, mastery, unfinished reveals and rewards on beta transfers. Merge duplicate records once and retain the better daily scores. Keep cheats behind the Saved checkmark and require confirmation for ResetProfile.
 
 Use monochrome portraits in setup for unlocked candidates and leaders too. Dim locked entries and retain explicit Ready and Locked labels. Keep party colours and full trading card artwork intact.
+
+### Menu layout and trading card motion
+
+Keep the main menu and Options in dark brown with gold accents and cream labels. Use light paper for reading, balances and profile transfers. Align primary and secondary actions in equal columns, give close controls a round 44 px target and use the same green collection progress bars in the Binder and Shop. Keep the mastery guide collapsible so the first cards appear sooner. On short landscape screens, put navigation beside the inspected card.
+
+[Card pickup](BUILD-BRIEF.md#card-pickup) should feel reversible. Start at the tapped portrait or card and return to the current edition on dismissal. Preserve the underlying filters, scroll position and pack reveal. Give the card a slight tilt and a gentle settle. Honour reduced motion and the animation speed control throughout.

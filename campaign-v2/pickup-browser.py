@@ -1,0 +1,45 @@
+"""Check origin-aware card motion, return, immediate dismissal and short screens."""
+import sys
+from playwright.sync_api import sync_playwright
+with sync_playwright() as w:
+ b=w.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ for width,height,speed in [(1440,900,'Normal'),(390,844,'Normal'),(320,568,'Fast'),(844,390,'Instant')]:
+  p=b.new_page(viewport={'width':width,'height':height},has_touch=width<980)
+  p.set_default_timeout(10000)
+  p.route('https://**',lambda r:r.abort())
+  errors=[]
+  p.on('pageerror',lambda e:errors.append(str(e)))
+  p.add_init_script(f"localStorage.campaign_v2_dispatch_speed='{speed}'")
+  p.add_init_script("""window.lifts=[]
+  const animate=Element.prototype.animate
+  Element.prototype.animate=function(frames,options){
+   if(this.matches('.inspectLift'))lifts.push({frames,duration:options.duration})
+   return animate.call(this,frames,options)
+  }""")
+  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1')
+  p.get_by_role('button',name='Binder',exact=True).click()
+  face=p.locator('.binderFace').first
+  def pick():
+   if width<980:face.tap()
+   else:face.click()
+  pick()
+  viewer=p.locator('.inspectCard[open]')
+  viewer.wait_for()
+  p.wait_for_timeout(400)
+  assert viewer.evaluate('e=>e.scrollWidth<=e.clientWidth+1 && e.scrollHeight<=e.clientHeight+1'),viewer.evaluate('e=>[e.scrollHeight,e.clientHeight]')
+  p.keyboard.press('Escape')
+  viewer.wait_for(state='detached')
+  lifts=p.evaluate('lifts')
+  if speed=='Instant':assert not lifts
+  else:
+   assert len(lifts)==2 and lifts[0]['duration']==(330 if speed=='Normal' else 132)
+   for frame in (lifts[0]['frames'][0],lifts[1]['frames'][-1]):
+    assert 'translate(' in frame['transform'] and 'scale(' in frame['transform'],frame
+  pick()
+  viewer.wait_for()
+  p.keyboard.press('Escape')
+  viewer.wait_for(state='detached')
+  assert not errors,errors
+  print(width,speed,'OK',flush=True)
+  p.close()
+ b.close()

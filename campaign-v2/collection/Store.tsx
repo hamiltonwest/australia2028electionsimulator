@@ -63,7 +63,7 @@ export function Store({album,dialog,open,face}:Props){
     <div className="shelfNote">{vault?'One missing Legend per pack · No duplicates':'3 cards · 40 Dust per pack · Duplicates add 50–360 Dust each'}</div>
    </div>
    <div role="region" className="storePreview" aria-label="Pack preview">
-    <div className="stockHead">
+    <div className="stockHead" key={kind+key}>
      <small>{names[kind]} · {price}</small>
      <h3>{titles[key]}</h3>
      <div className="stockProgress"><progress aria-label="Collected editions" value={editions.length-missing.length} max={editions.length}/><b>{editions.length-missing.length} / {editions.length}</b></div>
@@ -87,6 +87,6 @@ export function Store({album,dialog,open,face}:Props){
    </div>
   </div>
  </dialog>
- {inspect&&ordered.includes(inspect)&&<Inspector cards={ordered.map(face)} album={album} start={ordered.indexOf(inspect)} close={()=>view(undefined)}/>}
+ {inspect&&ordered.includes(inspect)&&<Inspector origin={i=>list.current?.children[i]?.querySelector('img')} cards={ordered.map(face)} album={album} start={ordered.indexOf(inspect)} close={()=>view(undefined)}/>}
  </>
 }

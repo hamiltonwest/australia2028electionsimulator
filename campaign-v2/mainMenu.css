@@ -23,16 +23,16 @@
 .mmFoot .mmMotto{position:absolute;left:50%;transform:translateX(-50%);color:var(--gold);font:700 16px var(--display)}
 .mmFoot{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:42px;padding:6px 18px max(10px,env(safe-area-inset-bottom));font:700 15px/1.2 var(--text);text-shadow:0 2px 3px #120e08}
 .mmFoot span:last-child{text-align:right}
-.mmOptions{width:min(92vw,390px);padding:22px;color:#fff1cf;background:#241d16;border:1px solid #cfa958;box-shadow:0 6px 0 #1e140d;border-radius:18px}
+.cdesk dialog.mmOptions{max-height:94dvh;overscroll-behavior:contain;width:min(92vw,390px);padding:22px;color:#fff1cf;background:#241d16;border:1px solid #cfa958;box-shadow:0 6px 0 #1e140d;border-radius:18px}
 .mmOptions::backdrop{background:#0c0806ab}
-.mmOptions h2{text-align:center;color:var(--gold);font-size:28px;margin-bottom:20px}
-.mmOptions button,.mmOptions label{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;margin-top:9px;background:#372c21;color:inherit;border:1px solid #846e4c;padding:6px 12px;border-radius:10px;font:700 17px/1.1 var(--text)}
+.mmOptions>h2{margin:0;text-align:center;color:var(--gold);font-size:28px;margin-bottom:20px}
+.mmOptions>button,.mmOptions>label{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;margin-top:9px;background:#372c21;color:inherit;border:1px solid #846e4c;padding:6px 12px;border-radius:10px;font:700 17px/1.1 var(--text)}
 .mmOptions>button:last-child{justify-content:center;margin-top:20px}
 .mmOptions select{width:auto;max-width:48%;margin:0;padding:7px 3px;color:#2f2215;background:var(--stock)}
-.mmOptions span{color:var(--gold)}
+.mmOptions>button span{color:var(--gold)}
 .mmOptions p{margin-top:12px}
 .mm .mmKey:focus-visible,.mm .mmOptions :focus-visible{outline:3px solid ivory;outline-offset:3px}
-@media(hover:hover){.mmKey:hover,.mmOptions button:hover:enabled{filter:brightness(1.22);translate:0 -2px;outline:2px solid #ffdf92;outline-offset:1px}}
+@media(hover:hover){.mmKey:hover,.mmOptions>button:hover:enabled{filter:brightness(1.22);translate:0 -2px;outline:2px solid #ffdf92;outline-offset:1px}}
 .mmKeys .mmKey:active{translate:0 1px;filter:brightness(.94)}
 @media(prefers-reduced-motion:no-preference){
  :root[data-pace]:not([data-pace="0"]) .mm[data-pan=true] .mmPan{animation:mmPan 38s ease-in-out infinite alternate}
@@ -67,4 +67,36 @@
  .bd .bd-brand .albumBalance span{max-width:68px;white-space:normal;line-height:1}
  .bd .bd-brand .albumBalance span:before{display:block;line-height:1.1;font-size:14px;color:var(--gold)}
  .bd .bd-brand .albumBalance strong{display:none}
+}
+
+.mmOptions>button[aria-pressed] span{display:flex;align-items:center;gap:7px}
+.mmOptions>button[aria-pressed] span:before{content:"";width:8px;height:8px;border-radius:50%;background:#aa9980}
+.mmOptions>button[aria-pressed=true] span:before{background:#99dec0;box-shadow:0 0 7px #99dec064}
+.mmOptions>button:disabled{color:#cfbfa7}
+.mmOptions>label select{border-radius:7px;text-align:center;font-size:16px}
+@media(max-height:450px){
+ .cdesk dialog.mmOptions{padding:12px 16px}
+ .mmOptions>h2{font-size:22px;margin-bottom:8px}
+ .mmOptions>button,.mmOptions>label,.mmOptions>button:last-child{min-height:44px;margin-top:6px;padding-block:3px}
+}
+
+/* Shared menu motion, independent of the foil reveal and card flip. */
+.cdesk :is(.mmOptions,.profilePanel,.albumWallet,.storeDesk,.packDialog)::backdrop{background:#100d09bd}
+.cdesk :is(.albumWallet,.profilePanel,.storeDesk){box-shadow:0 18px 52px #100d094d}
+.cdesk :is(.albumWallet,.profilePanel,.storeDesk,.packFoot,.inspectInner) button{touch-action:manipulation}
+.cdesk :is(.albumWallet,.profilePanel,.storeDesk,.packFoot,.inspectInner) button:enabled{cursor:pointer}
+@keyframes menuEnter{from{opacity:0;translate:0 7px}}
+@keyframes menuStar{50%{scale:1.16}}
+@media(prefers-reduced-motion:no-preference){
+ :root[data-pace="1"] .cdesk{--menu-time:175ms}
+ :root[data-pace="0.4"] .cdesk{--menu-time:80ms}
+ .cdesk :is(.mmKeys,.binder,.albumTotals,.pfCheats,.stockHead,.packFoot){animation:menuEnter var(--menu-time,0ms) ease-out}
+ .cdesk .binderStar[aria-pressed=true]{animation:menuStar var(--menu-time,0ms) ease-out}
+ .cdesk :is(.mmOptions,.profilePanel,.binderKinds,.albumNav,.storeDesk,.packFoot,.inspectBar,.inspectActions) button,
+ .cdesk .binderSlot{transition-property:translate,background-color,border-color,box-shadow,filter,color;transition-duration:var(--menu-time,0ms)}
+ .cdesk :is(.mmOptions,.albumWallet,.storeDesk,.packFoot,.inspectBar,.inspectActions) button:enabled:active{filter:brightness(.94);translate:0 1px}
+}
+@media(hover:hover){
+ .cdesk :is(.albumNav,.albumActions,.binderKinds,.packFoot,.inspectActions,.inspectBar,.albumBrowse) button:enabled:hover{filter:brightness(1.06);box-shadow:0 0 0 2px #c8a359}
+ .storeDesk .storeShelf nav button:hover,.storeDesk .storeHeader button:hover{box-shadow:inset 0 0 0 1px #dcb666}
 }
