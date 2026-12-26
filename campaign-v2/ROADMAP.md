@@ -50,10 +50,36 @@ From the design brief “The hand and the map”, Edition 3. Complete one stage 
 
 | Stage | State | What it needs |
 | --- | --- | --- |
-| N1.0 · Baseline | Code done | `rules-n10.mjs` is a frozen copy of the pair rules. `replay-baseline.json` holds state hashes for fixed seeds. [Figures](BALANCE-B2.md#n10--baseline-before-the-card-redesign). Still to do: watch 10 players on the build before N1.1, and an opt-in local recorder for test sessions. |
+| N1.0 · Baseline | Code done | `rules-n10.mjs` is a frozen copy of the pair rules. `replay-baseline.json` holds state hashes for fixed seeds. [Figures](BALANCE-B2.md#n10--baseline-before-the-card-redesign). Still to do: watch 10 players on the pairs as they were. Lab version A plays today’s rules with an opt-in recorder, but on the N1.1 screen. |
 | N1.1 · Legible rules | In code, waiting for players | On each device, 8 of 10 new players name a pair and its price before tapping, 8 of 10 explain a pair lost in a swap, and 4 of 5 read a simple card in five seconds. |
-| N1.2 · Seven-day lab | Not started | Waits for the N1.1 review. Days 7–13 only, from its own launcher, with nothing saved. |
+| N1.2 · Seven-day lab | In code, waiting for players | [How to run it](#the-n12-lab). In a 12-person comparison: 8 give up score now for a named later gain, 8 explain a delayed result, 7 describe two good lines in one hand, 8 prefer B+ for a reason tied to a decision, and at most 2 need help after day 8. |
 | N1.3 and N1.4 | Not started | See the brief. |
+
+### The N1.2 lab
+
+Open `campaign-build/?effects=1#lab`. No menu links to it. It plays days 7 to 13 in Corio from a fixed start, shows a debrief, and never saves. Closing or reloading the page ends the run. Tick Record This Session to save a file of choices and times at the end.
+
+| Version | Rules |
+| --- | --- |
+| A | Today’s pairs and the rival’s tactic. |
+| B | +2 reach for each Local or Media link, Venue to Diary and Diary to Crew. Both links save 1 stamina. Packed Hall and Front Page add 5 and 6 reach, so with their links they pay what they do today. |
+| B+ | The same links. Packed Hall adds 1 Standing instead. Front Page banks a story: +8 on tomorrow’s Media Diary. Doorknocking places a team that stops one loss of Standing or adds 12 reach at that area’s polling stop. The rival’s target is shown, and their hidden reach penalty is gone. |
+
+Scripts: Main, Places and Pressure Reversed, Recovery After a Bad Start, and Hearing Due on Day 9 (S04). Each session number has its own rolls, shared by all three versions.
+
+Left out on purpose so the cards are the only difference: candidate and leader traits, voter groups, daily news, press questions, paid decisions and redraws. The how-to-vote card is an open ticket in every version, so the brief’s day 8 spending choice is not tested. Not built: the §4 teaching hand, which needs recipes outside this test. The B top-ups of 5 and 6 are our reading of “comparable named recipes”.
+
+`lab.ts` holds the rules, `lab-balance.mjs` the scripted players, `n1-lab.test.mjs` and `n1-lab-browser.py` the checks.
+
+First scripted result, mean change in forecast over 20 runs:
+
+| Version | Best plan today | Planning one day ahead | Gain from planning |
+| --- | --- | --- | --- |
+| A | +1.34 | +1.69 | 0.35 |
+| B | +0.68 | +0.97 | 0.29 |
+| B+ | +0.16 | +1.15 | 0.99 |
+
+Neither script ever banked a story in B+, so Front Page may be too weak at +8. Nothing has been tuned. Watch whether players choose it.
 
 `recipes.ts` is the one list of pairs. Rules, hints, the pairs list and reports all read it. `n1.test.mjs` covers scenarios S01–S06 and `n1-browser.py` covers S20. Only change the frozen copy or the hashes for a deliberate rules change.
 

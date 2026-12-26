@@ -234,7 +234,7 @@ export default function Atlas({open=false,onStop,smooth=false,picked,spread,site
      }else for(const k of ['roads','highways','borders'] as const)L.polyline(data[k],{pane:'geography',renderer:backdrop,interactive:false,className:'nat '+k,smoothFactor:1.5}).addTo(m)
     }).catch(()=>{if(!controller.signal.aborted)mapStage('seats')})
   }).catch(()=>{if(!controller.signal.aborted){ready('Map unavailable. Use the electorate list.');mapStage('outline','seats','data','streets')}})
-  return ()=>{cancelTip();glider?.off();window.removeEventListener('blur',cancelTip);seatTips.current.clear();controller.abort();observer.disconnect();map.current=null;land.current=undefined;m.stop();m.remove();areas.current.clear()}
+  return ()=>{cancelTip();glider?.off();window.removeEventListener('blur',cancelTip);seatTips.current.clear();controller.abort();observer.disconnect();map.current=null;land.current=undefined;m.stop();(m as unknown as {_animatingZoom?:boolean})._animatingZoom=false /* or its last timer runs on a closed map */;m.remove();areas.current.clear()}
  },[])
  const inPlay=smooth&&trial&&!!targeting&&!final&&layer==='Forecast'
  useEffect(()=>{
