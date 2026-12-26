@@ -57,7 +57,8 @@ function campaign(seat,seed,policy,lean,leader=leadersOf(seat)[0]){
  // The same saved game is asked for up to three times a day. Replay it once.
  const seen=new Map()
  const run=s=>{let k=seen.get(s);if(!k||k.later!==later)seen.set(s,k={later,state:lean?play(s,sites,lean,later,lean.worth):play(s,sites)});return k.state}
- let save={...begin(seed,leader,homes[seat]),experiment:true}
+ // RULES=new plays the N1.4 card rules.
+ let save={...begin(seed,leader,homes[seat]),experiment:true,...(process.env.RULES==='new'?{rules:'new'}:{})}
  let low=0,backfires=0
  const taken={}
  for(let i=0;i<DAYS;i++){
@@ -87,6 +88,8 @@ function campaign(seat,seed,policy,lean,leader=leadersOf(seat)[0]){
    const a=assess(g,p,previous,save.queued)
    const score=policy==='random'?roll(seed,'random'+j,i):value(p,a)
    if(score>best.score)best={score,p,decision:save.queued}
+   // Spending a team on a polling stop is a second way to play the same cards.
+   if(a.now&&!a.now.cash&&policy!=='random'){const b=assess(g,p,previous,save.queued,false,true),more=value(p,b)-8;if(b.now.cash&&more>best.score)best={score:more,p,decision:save.queued,cash:true}}
   })
   if(policy==='spender'&&!save.queued&&pp){
    for(const p of legal){
@@ -103,8 +106,8 @@ function campaign(seat,seed,policy,lean,leader=leadersOf(seat)[0]){
     }
    }
   }
-  let next=commit({...save,queued:best.decision},best.p)
-  try{run(next)}catch{next=commit({...save,queued:save.queued},best.p);best.decision=save.queued}
+  let next=commit({...save,queued:best.decision},best.p,undefined,undefined,undefined,best.cash)
+  try{run(next)}catch{next=commit({...save,queued:save.queued},best.p,undefined,undefined,undefined,best.cash);best.decision=save.queued}
   if(best.decision&&best.decision!=='meeting')taken[best.decision]=(taken[best.decision]??0)+1
   save=next
   const after=run(save)

@@ -2,12 +2,13 @@ import {daily,DAYS} from './days.ts'
 import {voteScale} from './voting.ts'
 import {atRival,combo,type Card,type Pick3} from './hand.ts'
 import {actions} from './leadership.ts'
+import {faces,jobs,pairRule} from './newRules.ts'
 import {visitAction} from './tour.ts'
 import type {Desk} from './federalAI.ts'
 
 /** Every rule reads the same way: a trigger from the list below, then a signed number and its unit.
  *  Gains come first, then costs, then the best partner. */
-export type Rule={kind:'gain'|'cost'|'pair',when:string,text:string}
+export type Rule={kind:'gain'|'cost'|'pair',when:string,text:string,/** Only in the reader: the small card has no room for it today. */quiet?:true}
 export const triggers=['If it works','If it backfires','At this stop','At the rival’s stop','Away from the rival','Keeps a hearing','Support 33% or less','Confidence 33% or less','Repeat visit',
  'After Full Mobilisation','Between states','Home base','Pressure','Risk','If it fails','Always','Funds','Travel','Repeat','Tomorrow','Discount','Team Meeting','Pairs with','Polling place','Early votes','Today’s Issue','Large area','Small area','Far areas','Standing'] as const
 type When=typeof triggers[number]
@@ -56,10 +57,10 @@ export function partner(c:Card,row:number):Rule|undefined{
 // On a small card the icon names the modifier, so only the number and its condition are printed.
 const brief:Partial<Record<When,string>>={'If it works':'if it works','If it backfires':'on backfire','At the rival’s stop':'at rival','Away from the rival':'no rival','Keeps a hearing':'hearing','Support 33% or less':'if low','Confidence 33% or less':'if low','Repeat visit':'on repeat',
  'After Full Mobilisation':'if tired','Home base':'base',Risk:'risk','If it fails':'if it fails',Funds:'funds',Travel:'travel','Large area':'big area','Small area':'small area','Far areas':'far areas',Standing:'standing',Repeat:'repeat',Tomorrow:'tomorrow',Discount:'included','Early votes':'swing','Today’s Issue':'today'}
-const phrases:Record<string,string>={'Places a team':'Places a team','+1 Standing':'+1 Standing','Clears rival pressure':'Calms rival','Stops it growing':'Holds rival','Counts in full':'Counts in full','Free travel':'Free travel','No crew effects or pairs':'No crew effects'}
-export const shortRule=(r:Rule)=>phrases[r.text]??(r.text.match(/^[+−][\d.]+%?/)?.[0]??'')+' '+(brief[r.when as When]??r.text.replace(/^[+−][\d.]+%? /,''))
-type Context={card:Card,row:number,national:boolean,price?:number,last?:boolean,desk?:Desk,travel?:boolean,baseFree?:boolean,stateStanding?:number,previous?:Card[],turn?:number,area?:{name:string,size:string,held?:number}}
-export function cardRules({card:c,row,national,price=c.cost,last=false,desk,travel,baseFree,stateStanding,previous=[],turn=1,area}:Context):Rule[]{
+const phrases:Record<string,string>={'Clears rival pressure':'Calms rival','Stops it growing':'Holds rival','Counts in full':'Counts in full','Free travel':'Free travel','No crew effects or pairs':'No crew effects'}
+export const shortRule=(r:Rule)=>phrases[r.text]??faces[r.text]??(r.text.match(/^[+−][\d.]+%?/)?.[0]??'')+' '+(brief[r.when as When]??r.text.replace(/^[+−][\d.]+%? /,''))
+type Context={/** N1.4 preview rules. */fresh?:boolean,card:Card,row:number,national:boolean,price?:number,last?:boolean,desk?:Desk,travel?:boolean,baseFree?:boolean,stateStanding?:number,previous?:Card[],turn?:number,area?:{name:string,size:string,held?:number}}
+export function cardRules({fresh,card:c,row,national,price=c.cost,last=false,desk,travel,baseFree,stateStanding,previous=[],turn=1,area}:Context):Rule[]{
  const gains:Rule[]=[],costs:Rule[]=[]
  const gain=(when:When,text:string)=>gains.push({kind:'gain',when,text}),cost=(when:When,text:string)=>costs.push({kind:'cost',when,text})
  const track=national?'Confidence':'Support'
@@ -71,7 +72,7 @@ export function cardRules({card:c,row,national,price=c.cost,last=false,desk,trav
   if(baseFree)gain('Home base','Free travel')
   const lost=daily&&!c.poll&&c.name&&c.tag!=='rest'?Math.round((1-voteScale(turn))*100):0
   if(lost)cost('Early votes','−'+lost+'% swing')
-  if(travel)cost('Travel','+1 stamina')
+  if(travel&&!(fresh&&(c.id==='road'||c.id==='mobile')))cost('Travel','+1 stamina')
  }
  if(row===1){
   if(c.id==='rally')gain('If it works','+10 '+track)
@@ -89,7 +90,7 @@ export function cardRules({card:c,row,national,price=c.cost,last=false,desk,trav
   if(!national&&previous[1]?.id===c.id)cost('Repeat','−9 reach')
  }
  if(row===2){
-  if(c.tag==='media')gain('Risk',national?'−8 points':'−15 points')
+  if(c.tag==='media'&&(!fresh||c.id==='media'||c.id==='camera'))gain('Risk',national?'−8 points':'−15 points')
   if(c.id==='mentors'&&previous[2]?.id!=='mentors')gain(national?'If it backfires':'At the rival’s stop','+10 Unity')
   if(c.id==='drivers'&&national)gain('Between states','Free travel')
   if(c.id==='drivers'&&!national&&area)gain('Far areas','Free travel')
@@ -103,7 +104,9 @@ export function cardRules({card:c,row,national,price=c.cost,last=false,desk,trav
  // Area size is printed only while the card has room. It always shows in the report and on the map.
  if(c.relief)gain('Discount','−'+c.relief+' stamina, included')
  if(c.next&&!last)(c.next>0?gain:cost)('Tomorrow',(c.next>0?'+':'−')+Math.abs(c.next)+' stamina')
- const pair=partner(c,row)
+ // A crowded stop keeps its job for the reader. Free travel is only news when the trip would have cost something.
+ if(fresh)for(const r of jobs[c.id]??[])if(r.when!=='Travel'||travel)(r.kind==='cost'?costs:gains).push(row===0&&gains.length+costs.length>1?{...r,quiet:true}:r)
+ const pair=fresh?pairRule(c,row,partners):partner(c,row)
  if(row===0&&national&&stateStanding&&gains.length+costs.length+Number(!!pair)<4)gain('Standing','+'+(stateStanding*.02).toFixed(2)+' points')
  if(row===0&&area?.held&&gains.length+costs.length+Number(!!pair)<4)gain('Standing','+'+area.held*(c.poll?3:2)+' reach')
  if(row===0&&area&&area.size!=='medium'&&gains.length+costs.length+Number(!!pair)<4)(area.size==='large'?gain:cost)(area.size==='large'?'Large area':'Small area',area.size==='large'?'+3 reach':'−2 reach')

@@ -4,7 +4,7 @@ import {credit} from './profile'
 import {income,type Result} from './rewards'
 import './rewards.css'
 
-type Props=Result&{candidateId?:string,leaderId?:string,id:string,label:string,practice?:boolean}
+type Props=Result&{candidateId?:string,leaderId?:string,id:string,label:string,practice?:boolean|'preview'}
 export function Rewards({candidateId,leaderId,id,won,goal,label,practice}:Props){
  const [retry,attempt]=useState(0)
  const [receipt,set]=useState<ReturnType<typeof credit>|'error'>()
@@ -19,7 +19,7 @@ export function Rewards({candidateId,leaderId,id,won,goal,label,practice}:Props)
  },[id,won,goal,practice,retry,candidateId,leaderId])
  return <div className="campaignPay" role="status">
   <strong>Campaign Rewards</strong>
-  {practice?<span>Practice run · Start a new campaign to earn rewards.</span>:
+  {practice?<span>{practice==='preview'?'Preview rules · These runs don’t pay rewards.':'Practice run · Start a new campaign to earn rewards.'}</span>:
    receipt==='error'?<span>Rewards could not be saved. <button onClick={()=>attempt(n=>n+1)}>Retry</button></span>:
    receipt===undefined?<span>Saving rewards…</span>:
    receipt===null?<span>Already collected for this campaign.</span>:<>

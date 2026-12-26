@@ -54,7 +54,8 @@ From the design brief “The hand and the map”, Edition 3. Complete one stage 
 | N1.1 · Legible rules | In code, waiting for players | On each device, 8 of 10 new players name a pair and its price before tapping, 8 of 10 explain a pair lost in a swap, and 4 of 5 read a simple card in five seconds. |
 | N1.2 · Seven-day lab | In code. Provisional pass with simulated players | [How to run it](#the-n12-lab). In a 12-person comparison: 8 give up score now for a named later gain, 8 explain a delayed result, 7 describe two good lines in one hand, 8 prefer B+ for a reason tied to a decision, and at most 2 need help after day 8. |
 | N1.3 · Three new cards | Simulated. One held, two cut | [Results](#n13--three-new-cards-one-at-a-time). |
-| N1.4 · All 46 cards, 21 days | Not started | Would bring B+ rules into full campaigns. |
+| N1.4a · New rules, local campaign | Preview, off by default | [What it does](#n14a--new-card-rules-local-preview). |
+| N1.4b · New rules, national campaign | Not started | The same faces with state operations, pitch and a second seat. |
 
 ### The N1.2 lab
 
@@ -101,6 +102,26 @@ Each had the two revisions the brief allows. The card is offered in a good hand 
 Public Apology is playable in the lab under New Card. The other two are rules only, for the panel. Our own readings: the apology costs 2 for 9 reach, a missed hearing counts as a recorded loss, and the tour's second stop counts half its share of the crowd.
 
 Two faults the panel found in the lab itself, now fixed: day 11 made Front Page pointless in every version, and the players ignored built-up rival pressure.
+
+### N1.4a · New card rules, local preview
+
+Setup → The Race → Card Rules → New Rules Preview. It plays the full 21 days in any local seat, keeps its own save, and pays no rewards. The current rules stay the default and are unchanged.
+
+- **Links:** neighbours that match on Local or Media pay 2 reach each. Both save 1 stamina.
+- **Special pairs change the map:** Packed Hall and Taking the Fight to Them add 1 Standing. National Audience adds 1 in a second area. Inbox Cleared holds the rival’s target. Front Page banks a story. Morning Rush cancels tomorrow’s fatigue.
+- **Rival:** says each morning whether they will canvass (1 Standing tonight) or attack the launch (+12 risk on Media Diary cards). It replaces their hidden tactic. A canvass can be met, held by a team, by Phone Bank or by Inbox Cleared.
+- **Teams and stories:** as in lab version B+.
+- **New jobs for 17 cards**, listed in `newRules.ts` and printed on the cards.
+
+Difficulty, 100 seeds in six seats: a sensible script finishes 0.03 points from where it does now, with 2 more wins in 100. Random play does 0.5 points better, so the gap between good and random play is a little narrower. Watch this.
+
+Card use, one-day-ahead script, 40 seeds in four seats (`card-use.mjs`): every card is played between 11% and 82% of the times it is offered. None is dead and none is automatic. Special pairs still come up on only about 5% of days, the same as now. The brief wants 30–50%. That needs C3’s finite decks and a visible next card, not bigger rewards.
+
+Waiting on something else, so still on their old text: Street Walk, Morning Radio, Policy Launch, Station and Social Post need a visible next card or a new kind of promise. School Polling Place and Letterbox Run need the voter-group rules changed. Morning Rush’s reward is a stand-in until C3.
+
+Not done: the margin target on the top bar. The house rules say to leave that score note as it is.
+
+`newRules.ts` holds the rules, `new-rules.test.mjs` and `new-rules-browser.py` the checks. `RULES=new` runs `b2-local.mjs` on them.
 
 `recipes.ts` is the one list of pairs. Rules, hints, the pairs list and reports all read it. `n1.test.mjs` covers scenarios S01–S06 and `n1-browser.py` covers S20. Only change the frozen copy or the hashes for a deliberate rules change.
 

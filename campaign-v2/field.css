@@ -209,3 +209,7 @@
 .cdesk .tray .waiting{position:absolute;left:4px;top:2px;color:var(--gold);font-size:14px;font-style:normal;line-height:1}
 @media(min-width:981px){.cdesk .pairSheet{margin:auto;border-radius:16px}.cdesk .pairsButton{color:var(--gold)}}
 @media(max-width:980px){.cdesk .pairsLabel,.cdesk .hintNote .wide{display:none}.cdesk .hintNote .slim{display:inline;white-space:nowrap}.cdesk .planDetails>div{max-height:max(210px,calc(100dvh - 350px))}}
+/* What changed on the map, in the plan, the day report and the lab. */
+.cdesk .receipts{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:15px;line-height:1.35}.receipts li{display:flex;gap:9px}.receiptMark{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#e8dfc8;color:var(--ink);font-size:14px;font-weight:800;line-height:1}
+.receipts [data-mark=gain] .receiptMark,.receipts [data-mark=held] .receiptMark{background:#d5e8d0}.receipts [data-mark=loss] .receiptMark{background:#f3d3bb}
+.cdesk .onTheMap{margin-top:14px}.cdesk .onTheMap h3{margin:0 0 8px;font:700 19px/1.15 var(--display)}

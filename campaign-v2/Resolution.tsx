@@ -1,3 +1,4 @@
+import {Receipts} from './Receipts'
 import {countdown,daily,DAYS} from './days'
 import {ModIcon,mods} from './Mod'
 import {Summary} from './EffectSummary'
@@ -231,7 +232,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
  const base=cards[0].reach+cards[1].reach+cards[2].reach
  const finalReach=netReach(entry)
  const total=turnTotal(entry)
- const slots=comboSlots(cards)
+ const slots=a.now?a.now.paid.slots:comboSlots(cards)
  const story=useMemo(()=>turnStory(entry,seat,nominee,leader),[entry,seat,nominee,leader])
  const lines=useMemo(()=>dispatchLines(entry,nominee,leader),[entry,nominee,leader])
  const showcases=useMemo(()=>abilityShowcases(entry,nominee,leader),[entry,nominee,leader])
@@ -292,7 +293,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
      </div>
     </div>
    })}
-    {a.pair.name&&<span className="comboTag" data-state={comboState}>★ {a.pair.name} combo {a.convert?'· +10 Support':'+'+a.pair.boost}</span>}
+    {a.pair.name&&<span className="comboTag" data-state={comboState}>★ {a.pair.name}{a.now?'':' combo'} {a.convert?'· +10 Support':a.pair.boost?'+'+a.pair.boost:''}</span>}
    </div>
 
    <section className="tally" aria-labelledby="tallyTitle">
@@ -317,6 +318,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
     {book.notes.length>0&&<p className="notes">{book.notes.join(' · ')}</p>}
    </section>
 
+   {!!entry.receipts?.length&&pollStarted&&<section className="onTheMap"><h3>On the Map</h3><Receipts of={entry.receipts}/></section>}
    <h3 className="papersHead">Also Today</h3>
    {pollStarted&&<Summary last={turn===DAYS} report={entry.effects} animate={!!factor}/>}
    {showcases.length>0&&<div className="abilityStage betaAbilityStage cmp" aria-label="Triggered Politician Cards">

@@ -27,7 +27,7 @@ export function resolveEffects(before:Attributes,changes:Change[]){
 export type EffectReport=ReturnType<typeof resolveEffects>
 
 // Preview both branches without reading the risk roll. Only the played trio triggers.
-export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hearingEffect?:ReturnType<typeof hearing>,action?:string,repeat=false,convert=false){
+export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hearingEffect?:ReturnType<typeof hearing>,action?:string,repeat=false,convert=false,/** New rules: Unity from the day's stop. */stopUnity=0){
  const [venue,diary,crew]=cards
  function branch(success:boolean){
   const changes:Change[]=[]
@@ -40,6 +40,7 @@ export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hea
   else if(diary.id==='listen'&&(depleted(before.support)||before.scope==='national'&&repeat))add(diary,0,10)
   if(before.scope==='national'&&!success&&diary.tag==='media')add(diary,0,-10)
   if(action&&Object.hasOwn(responses,action))changes.push({source:action,...responses[action as ResponseId]})
+  if(stopUnity&&(success||stopUnity<0))changes.push({source:'stop',name:venue.name,unity:stopUnity,support:0})
   if(convert)changes.push({source:'packed',name:'Packed Hall',unity:0,support:10})
   if(action==='relief'||action==='cover')changes.push({source:action,name:action==='cover'?'Frontbench Travel':'Call In Reserves',unity:-20,support:0,spend:true})
   if(action==='host'||action==='hearing')changes.push({source:'spend-'+action,name:action==='host'?'Community Host':'Public Hearing',unity:0,support:-20,spend:true})

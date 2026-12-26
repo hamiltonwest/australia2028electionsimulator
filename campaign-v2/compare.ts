@@ -128,16 +128,16 @@ export function pairPlans(hand:Hand,stamina:number,preview:(plan:Pick3)=>{spent:
 
 /** Signature pairs in this hand that cannot be played now, and what each is waiting for. */
 export type PairGap={name:string,reason:string,has:string}
-export function pairGaps(hand:Hand,stamina:number,preview:(plan:Pick3)=>{spent:number,block?:boolean}):PairGap[]{
+export function pairGaps(hand:Hand,stamina:number,preview:(plan:Pick3)=>{spent:number,block?:boolean},winner=(plan:Pick3)=>paid(plan)?.name):PairGap[]{
  if(hand[2].some(c=>c.meeting))return [{name:'Pairs Are Off',reason:'Team Meeting replaces your Crew',has:''}]
  const plans=combinations(hand).map(plan=>({plan,...preview(plan)})),short:PairGap[]=[],missing:PairGap[]=[]
  for(const recipe of recipes){
   if(!recipe.parts)continue
-  const all=plans.filter(p=>recipe.test(p.plan)),wins=all.filter(p=>paid(p.plan)===recipe)
+  const all=plans.filter(p=>recipe.test(p.plan)),wins=all.filter(p=>winner(p.plan)===recipe.name)
   if(wins.some(p=>!p.block&&p.spent<=stamina))continue
   if(all.length){
    const open=wins.filter(p=>!p.block),least=Math.min(...open.map(p=>p.spent))
-   const reason=open.length?least-stamina+' stamina short':wins.length?'Undo your decision first':paid(all[0].plan)!.name+' pays instead'
+   const reason=open.length?least-stamina+' stamina short':wins.length?'Undo your decision first':winner(all[0].plan)+' pays instead'
    short.push({name:recipe.name,reason,has:recipe.parts.map(p=>all[0].plan[p.row].name).join(' · ')})
    continue
   }
@@ -145,4 +145,25 @@ export function pairGaps(hand:Hand,stamina:number,preview:(plan:Pick3)=>{spent:n
   if(gone.length===1)missing.push({name:recipe.name,reason:'Needs '+gone[0].needs,has:recipe.parts.filter(p=>p!==gone[0]).map(p=>hand[p.row].find(p.is)!.name).join(' · ')})
  }
  return [...short,...missing]
+}
+
+type Links={name:string,named:boolean,boost:number,discount:number,slots:readonly boolean[],links?:readonly boolean[],/** The rows a named play itself needs. */parts:readonly boolean[],label:string}
+/** Pairs and card marks when matching neighbours pay. Named plays show before the first tap, links once a card is chosen. */
+export function linkPlans(hand:Hand,selection:readonly number[],pay:(plan:Pick3)=>Links,preview:(plan:Pick3)=>{spent:number,reach:number,block?:boolean}){
+ const best=new Map<string,PairPlan>(),marks=new Map<Card,{label:string,worth:number}>(),picked=hand.map((row,k)=>row[selection[k]]),chosen=picked.filter(Boolean)
+ for(const p of combinations(hand)){
+  const x=pay(p),t=preview(p)
+  if(!x.name||t.block)continue
+  const key=[x.name,...p.map((c,k)=>x.slots[k]?c.id+c.name:'')].join('/')
+  if((best.get(key)?.reach??-Infinity)<t.reach&&!hand.some((row,k)=>row.some(c=>c.original)&&!p[k].original))
+   best.set(key,{name:x.name,boost:x.boost,discount:x.discount,named:x.named,slots:x.slots,cards:p.map((c,k)=>hand[k].indexOf(c)),spent:t.spent,reach:t.reach})
+  if(p.some((c,k)=>selection[k]>=0&&picked[k]!==c)||!x.named&&!chosen.length)continue
+  p.forEach((c,k)=>{
+   // A link counts only between neighbours that are both in the plan. Old pairs join every row they use.
+   const linked=p.some((o,n)=>n!==k&&chosen.includes(o)&&(x.links?Math.abs(n-k)===1&&x.links[Math.min(n,k)]:x.slots[k]&&x.slots[n]))
+   const own=x.named&&x.parts[k],worth=own?100+x.boost:x.links?2:x.boost
+   if((own||linked)&&worth>(marks.get(c)?.worth??0))marks.set(c,{label:own||!x.links?x.label:'Link +2',worth})
+  })
+ }
+ return {pairs:[...best.values()].sort((a,b)=>b.reach-a.reach),hints:new Map([...marks].map(([c,m])=>[c,m.label]))}
 }

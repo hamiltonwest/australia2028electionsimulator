@@ -87,7 +87,7 @@ export function effectLines(rules:Rule[]):{rule:Rule,text:string}[][]{
 /** A card in the hand. Every zone keeps its size whatever is printed in it: photo, two lines of name, tag and reach, two lines of effects. */
 export const HandCard=memo(function HandCard({row,id,name,cost,reach,tag,rules,rival,site,hint,delta}:Face){
  const [,no,title]=name.match(/^(?:(\d) · )?(.*)$/)!,polling=rules.some(r=>r.when==='Polling place')
- const lines=effectLines(rules.filter(r=>r.kind!=='pair'&&r.when!=='Polling place'))
+ const lines=effectLines(rules.filter(r=>r.kind!=='pair'&&r.when!=='Polling place'&&!r.quiet))
  return <span className="pcard">
   <span className="pcArt"><Photo id={id}/>{no&&<span className="stopNo" data-rival={rival||undefined}><span className="srOnly">Stop </span>{no}{rival&&<><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 0h1.600v1H11L8.800 4 11 7H2.600v7H1z"/></svg><span className="srOnly">, rival here</span></>}</span>}
    {/* The place stays readable under a hint or a swap preview. */}

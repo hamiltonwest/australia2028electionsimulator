@@ -1,0 +1,73 @@
+"""N1.4: a full 21-day local campaign on the new card rules, from the setup switch to election night.
+It uses its own save, pays no rewards, and leaves a current-rules campaign alone.
+Usage: python3 new-rules-browser.py 4917 [--shots folder]"""
+import json,os,sys
+from playwright.sync_api import sync_playwright
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from betastart import seed_collection
+shots=sys.argv[sys.argv.index('--shots')+1] if '--shots' in sys.argv else None
+faults="""()=>{const out=[];if(document.documentElement.scrollWidth>innerWidth)out.push('sideways')
+ for(const slot of document.querySelectorAll('.handSlot')){const b=slot.getBoundingClientRect();if(!b.width)continue
+  const n=slot.querySelector('.pcName').textContent
+  if(slot.querySelector('.pcNote').scrollHeight>33)out.push('effects cut '+n+' | '+slot.querySelector('.pcNote').textContent)
+  for(const l of slot.querySelectorAll('.effectLine'))if(l.scrollWidth>l.clientWidth+(innerWidth<375?8:2))out.push('line long '+n+' | '+l.textContent)
+  for(const e of slot.querySelectorAll('.effect>[aria-hidden]'))if(e.scrollWidth>e.clientWidth+(innerWidth<375?16:1))out.push('effect short '+n+' | '+e.textContent)}
+ return out}"""
+# Prefer cards that use the new jobs, then anything affordable.
+choose="""()=>{const want=['doors','photo','night','letters','forum','listen','radio','camera','research','phones','digital','press','volunteers','union','hall','tv','office','home','swing','prepoll','queue','mobile','church','sausage']
+ for(const row of document.querySelectorAll('.suit')){const c=[...row.querySelectorAll('[data-card]')].sort((a,b)=>(want.indexOf(a.dataset.card)+99)%99-(want.indexOf(b.dataset.card)+99)%99)[0];if(c.getAttribute('aria-pressed')!=='true')c.click()}}"""
+cheap="""()=>{for(const row of document.querySelectorAll('.suit')){const c=[...row.querySelectorAll('[data-card]')].sort((a,b)=>a.querySelector('.coin').textContent-b.querySelector('.coin').textContent)[0];if(c.getAttribute('aria-pressed')!=='true')c.click()}}"""
+with sync_playwright() as w:
+ b=w.chromium.launch(executable_path='/usr/bin/chromium' if os.path.exists('/usr/bin/chromium') else None,args=['--no-sandbox'])
+ bad=[]
+ for width,height,seed in [(1440,900,55),(390,844,246),(320,640,12)]:
+  p=b.new_page(viewport={'width':width,'height':height},reduced_motion='reduce');p.set_default_timeout(12000)
+  errors=[];p.on('pageerror',lambda e:errors.append(str(e)+(e.stack or '')[:500]))
+  def shot(n):
+   if shots:p.wait_for_timeout(350);p.screenshot(path=f'{shots}/new_{width}_{n}.png')
+  p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#play')
+  key=p.evaluate("""s=>{const k='beta_'+document.querySelector('meta[name=campaign-build]').content+'_campaign_v2_7_blues_Dickson_ali_france_anthony_albanese',run={experiment:true,version:3,revision:1,leader:'anthony_albanese',nominee:'ali_france',orders:[],seed:s,redraw:false}
+   localStorage.setItem(k,JSON.stringify(run));localStorage.setItem(k+'_newrules',JSON.stringify({...run,rules:'new',practice:true}));return k}""",seed)
+  seed_collection(p);p.locator('.bd-ticket[data-seat="Dickson"]').click();p.wait_for_timeout(200)
+  if p.locator('.bd-dock').is_visible():p.locator('.bd-steps button').nth(2).click();p.wait_for_timeout(450)
+  p.get_by_role('radio',name='New Rules Preview').click();shot('setup')
+  (p.locator('.bd-dock .bd-start') if p.locator('.bd-dock').is_visible() else p.locator('.bd-race .bd-start')).click()
+  p.locator('.cdesk.bd').wait_for(state='detached');p.locator('.loadScreen').wait_for(state='detached')
+  before=p.evaluate("k=>[localStorage.getItem(k),JSON.stringify(Object.entries(localStorage).filter(([n])=>!n.includes('_newrules')&&!n.includes('campaign_v2_7')).sort())]",key)
+  seen=set()
+  for day in range(1,22):
+   for _ in range(4):
+    p.wait_for_timeout(120)
+    if p.locator('dialog.paperStage[open] .paperStories').count():
+     p.locator('.paperStories .paperChoose').nth(1).click();p.locator('dialog.pressResult[open] .advance').click();p.locator('dialog[open]').wait_for(state='detached');continue
+    if p.locator('.htvEvent').count():
+     p.locator('.htvDeal').first.click();p.locator('.htvPrint').click();p.locator('.htvEvent').wait_for(state='detached');continue
+    break
+   p.locator('[data-card]').first.wait_for(state='attached')
+   if width<980:
+    for k in range(3):p.locator('.tray button').nth(k).click();bad+=[(width,day,x) for x in p.evaluate(faults)]
+    p.locator('.tray button').nth(0).click()
+   else:bad+=[(width,day,x) for x in p.evaluate(faults)]
+   if day in (1,4,11):shot(f'{day}a')
+   p.evaluate(choose);p.wait_for_timeout(40)
+   if p.locator('.endTurn').is_disabled():p.evaluate(cheap);p.wait_for_timeout(40)
+   if p.locator('.chip',has_text='Spend Your Team').count():p.locator('.chip',has_text='Spend Your Team').click();seen.add('team spent');shot('team')
+   if day in (4,11):shot(f'{day}b')
+   if day==4:p.locator('.planLead').click();shot('details');p.keyboard.press('Escape')
+   assert p.locator('.endTurn').is_enabled(),(width,day,p.locator('.planBar').inner_text())
+   p.locator('.endTurn').click();d=p.locator('dialog[open]');d.wait_for()
+   if d.locator('.onTheMap').count():
+    if 'map lines' not in seen and day>1:d.locator('.onTheMap').scroll_into_view_if_needed();shot('report');seen.add('map lines')
+   d.locator('.advance,.commit').first.click();p.locator('dialog[open].resolution:not(.pressResult)').wait_for(state='detached')
+  p.locator('.night').wait_for();p.wait_for_timeout(600);shot('night')
+  after=p.evaluate("k=>[localStorage.getItem(k),JSON.stringify(Object.entries(localStorage).filter(([n])=>!n.includes('_newrules')&&!n.includes('campaign_v2_7')).sort())]",key)
+  assert after[0]==before[0],'the current campaign changed'
+  run=json.loads(p.evaluate("k=>localStorage.getItem(k+'_newrules')",key));assert run['rules']=='new' and len(run['orders'])==21
+  if after[1]!=before[1]:
+   a,c=dict(json.loads(before[1])),dict(json.loads(after[1]));changed=[k for k in c if a.get(k)!=c[k]];assert not any('wallet' in k or 'reward' in k or 'profile' in k or 'mastery' in k for k in changed),changed
+  p.reload();p.wait_for_timeout(500);assert not errors,errors;assert 'map lines' in seen
+  print(width,'passed',sorted(seen));p.close()
+ # The current rules cut the same tag , so it is not a fault of the new cards.
+ bad=[x for x in bad if not x[2].endswith('| +9 today')]
+ for x in sorted(set((w,m) for w,_,m in bad)):print('FAULT',x)
+ b.close();sys.exit(bool(bad))

@@ -13,54 +13,60 @@ import {attributes,depleted,handSlots} from './attributes.ts'
 import {adaptedTraits,style} from './vault.ts'
 import {localEffect,nominees,type Nominee} from './nominees.ts'
 import {tactic,impact} from './rival.ts'
-import {applySwap,dealtId,atRival,checkKeeps,combinations,type Hand,spareStop,type Keep,type Carry,combo,cost,deal,isForum,nextStamina,type Pick3,type Card} from './hand.ts'
+import {applySwap,dealtId,atRival,checkKeeps,combinations,type Hand,spareStop,type Keep,type Carry,combo,deal,isForum,nextStamina,type Pick3,type Card} from './hand.ts'
 import {initial,briefing,pts,roll,shuffled,type Run} from './trail.ts'
 import {areaOf,areasOf,sizeReach} from './areas.ts'
 import {afterTurn,type Decision} from './events.ts'
 import {calendar,leaders,type Leader} from './calendar.ts'
 import {begin as stakeBegin,morning as stakeMorning,campaign as stakeCampaign,shiftTo,relean,nudge,type Lean,type Morning,type Applied,type Stake} from './stakes.ts'
 
-type Order={swap?:true,convert?:boolean,target?:string,decision?:Action,pledge?:boolean,keep?:Keep,ids:string[],redraw:boolean,reply?:Decision}
-export type CardSave={practice?:true,htv?:Htv,target?:string,queued?:Action,experiment?:true,version:3,review?:'turn'|'press',nominee?:Nominee,leader?:Leader,revision?:1,seed:number,orders:Order[],redraw:boolean}
+import {newState,numbers,intentOf,settle,terms,type NewState,type Receipt} from './newRules.ts'
+
+type Order={cash?:true,swap?:true,convert?:boolean,target?:string,decision?:Action,pledge?:boolean,keep?:Keep,ids:string[],redraw:boolean,reply?:Decision}
+export type CardSave={/** N1.4 preview. Unset plays the current rules. */rules?:'new',practice?:true,htv?:Htv,target?:string,queued?:Action,experiment?:true,version:3,review?:'turn'|'press',nominee?:Nominee,leader?:Leader,revision?:1,seed:number,orders:Order[],redraw:boolean}
 export function begin(seed:number,leader?:Leader,nominee?:Nominee):CardSave{return {version:3,nominee,leader,revision:1,seed,orders:[],redraw:false}}
-export function assess(g:Run&{standing?:number[],sites?:Sites,postal?:boolean,tracks?:ReturnType<typeof attributes>,experiment?:true,rivalPressure?:number,nominee?:Nominee,revision?:1,leader?:Leader},cards:Pick3,previous:Card[],action?:Action,convert=false){
+export function assess(g:Run&{standing?:number[],sites?:Sites,postal?:boolean,tracks?:ReturnType<typeof attributes>,experiment?:true,rivalPressure?:number,nominee?:Nominee,revision?:1,leader?:Leader,fresh?:NewState},cards:Pick3,previous:Card[],action?:Action,convert=false,cash=false){
  const [v,d,c]=cards
  const {issue,target}=briefing(g)
  const matched=(issue===0?'local':'media')===d.tag||(action==='release'&&d.tag!=='rest')
  const repeat=d.id===previous[1]?.id
  const covered=(v.name===target&&d.tag!=='rest')||action==='shadow'
  const knock=action==='doorknock'&&!g.orders.some(o=>o.venue===v.name)?8:0
- const pair=combo(cards)
+ const pair:ReturnType<typeof combo>=combo(cards)
+ const intent=g.fresh?intentOf({...g,...g.fresh},target):undefined,now=g.fresh&&intent?terms({...g,...g.fresh},cards,{covered,issue:issue===0?'local':'media',turn:g.orders.length+1,area:areaOf(g.sites?.seat,v.name),intent},{cash}):undefined
+ if(now)Object.assign(pair,{name:now.paid.name,boost:now.paid.boost,discount:now.paid.discount})
  if(convert){
   if(!g.experiment||pair.name!=='Packed Hall')throw Error('Unavailable combo conversion')
-  pair.boost=0
+  if(!now)pair.boost=0
  }
- const risk=(action==='radio'?8:0)+((atRival(v)||v.tag==='contest')?29:0)+(d.tag==='media'?21:0)
+ const risk=(action==='radio'?8:0)+((atRival(v)&&!now?.shielded||v.tag==='contest')?29:0)+(d.tag==='media'?21:0)+(now?.risk??0)
  const trait=leaderEffect(g.leader,cards,repeat,!!g.experiment&&g.leader===g.nominee)
  const area=g.experiment?areaOf(g.sites?.seat,v.name):undefined
  const local=localEffect(g.nominee,cards,repeat,!!g.experiment&&!!g.tracks&&g.tracks.support<=30,area)
- const scrutiny=g.experiment&&g.tracks&&g.tracks.support<=30&&d.tag==='media'&&c.tag!=='media'?8:0
- const odds=risk?Math.min(95,100-risk-scrutiny+local.odds+trait.odds+(c.tag==='media'?15:0)+(action==='standby'?15:0)):100
- const opponent=g.leader?tactic(g):null
+ const scrutiny=g.experiment&&g.tracks&&g.tracks.support<=30&&d.tag==='media'&&c.tag!=='media'&&!now?.calm?8:0
+ const odds=risk?Math.min(95,100-risk-scrutiny+local.odds+trait.odds+((now?now.steady&&!c.meeting:c.tag==='media')?15:0)+(action==='standby'?15:0)):100
+ const opponent=g.leader&&!now?tactic(g):null
  const adjustment=opponent?impact(opponent.index,cards):0
  const reaction=opponent?opponent.name+' '+(adjustment>=0?'+':'')+adjustment+' reach':''
- const travel=area&&!area.near&&!(c.id==='drivers'&&!c.meeting)?1:0
+ const travel=area&&!area.near&&!(c.id==='drivers'&&!c.meeting)&&(now?.travels??true)?1:0
  const size=area?sizeReach[area.size]:0
  // M4: standing in the area adds 2 reach a step, or 3 at a polling place once voting opens.
  const held=area&&g.standing?g.standing[area.index]??0:0
  const standing=held*(v.poll?3:2)
- const power=local.reach+adjustment+trait.reach+v.reach+d.reach+c.reach+pair.boost+(matched?9:0)-(repeat?9:0)+knock+size+standing
- const riskCost=g.revision?46:31
+ const power=local.reach+adjustment+trait.reach+v.reach+d.reach+c.reach+pair.boost+(matched?9:0)-(repeat?9:0)+knock+size+standing+(now?.extra??0)
+ const riskCost=now?now.cost:g.revision?46:31
  const rivalPressure=g.leader?g.rivalPressure??0:0
  const mobilised=g.experiment&&c.id==='blitz'&&!c.meeting
- const nextPressure=g.leader&&!covered?(mobilised?rivalPressure:Math.min(12,rivalPressure+4)):0
- const pressure=rivalPressure+(covered?32:40)+(g.revision?2:0)+(g.nominee?1:0)
+ const nextPressure=g.leader&&!covered&&!now?.clears?(mobilised?rivalPressure:Math.min(12,rivalPressure+4)):0
+ const pressure=rivalPressure+(covered?32:40)+(g.revision?2:0)+(g.nominee?1:0)-(now?numbers.ease:0)
  const turn=g.orders.length+1,scale=g.leader?Math.min(1,voteScale(turn,v.poll)+(g.postal?.1:0)):turn>8?.6:1
  const early=scale<1
  const swing=(success:boolean)=>Math.round((power-pressure-(success?0:riskCost))*scale*(g.leader?.6:1))
- return {area:area?{name:area.name,size:area.size,near:area.near,outside:area.outside,index:area.index}:undefined,held,standing,size,travel,knock,shadow:action==='shadow',release:action==='release',convert,scrutiny,tacticName:opponent?.name,adjustment,power,pressure,rivalPressure,nextPressure,riskCost,early,scale,local,reaction,trait,pair,odds,covered,matched,repeat,cost:Math.max(0,cost(cards)+travel-trait.discount-(action==='extra'?1:0)),next:nextStamina(cards),swing}
+ return {...(now?{intent,now}:{}),area:area?{name:area.name,size:area.size,near:area.near,outside:area.outside,index:area.index}:undefined,held,standing,size,travel,knock,shadow:action==='shadow',release:action==='release',convert,scrutiny,tacticName:opponent?.name,adjustment,power,pressure,rivalPressure,nextPressure,riskCost,early,scale,local,reaction,trait,pair,odds,covered,matched,repeat,cost:Math.max(0,cards.reduce((n,x)=>n+x.cost,0)-pair.discount+travel-trait.discount-(action==='extra'?1:0)),next:Math.min(15,nextStamina(cards)+(now?.next??0)),swing}
 }
 export type TurnResult={
+ /** New rules only: what changed on the map, and why. */
+ receipts?:Receipt[],
  standing?:Standing,effects?:EffectReport,morning?:Morning,applied?:Applied,groups?:{day:number,id:GroupId,change:number,why:string}[],
  cards:Pick3,assessment:Omit<ReturnType<typeof assess>,'swing'>,success:boolean,delta:number,
  start:number,finish:number,stamina:number,date:string,commitment:string,response?:ReturnType<typeof afterTurn>['response']
@@ -68,6 +74,7 @@ export type TurnResult={
 // `lean` switches on the B2 stakes (beta local campaigns): the seat's share with no campaign and its primary-to-share slope.
 // `later` is the same table once the day-8 preference deals are in (H3); it takes over from day 9.
 // `worth`: each voter group's worth in share points per step of standing in this seat (H2).
+type Playing=Run&{tracks:ReturnType<typeof attributes>,experiment?:true,postal:boolean,standing:number[],built:boolean[],lastArea:number,standingLog:Standing[],sites?:Sites,rivalPressure:number,diaryTags:string[],groups:number[],groupLast:number[],rivalCourted:number,groupLog:{day:number,id:GroupId,change:number,why:string}[],nominee?:Nominee,leader?:Leader,revision?:1,fresh?:NewState}
 export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:number[]){
  const history:TurnResult[]=[]
  const {seed,orders}=save
@@ -75,8 +82,9 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
  if(save.nominee!==undefined&&(!save.leader||!Object.hasOwn(nominees,save.nominee)))throw Error('Unknown nominee')
  const dates=calendar(save)
  if((save.revision!==undefined&&save.revision!==1)||save.version!==3||!Number.isInteger(seed)||seed<0||seed>4294967295||!Array.isArray(orders)||orders.length>dates.length||typeof save.redraw!=='boolean')throw Error('Invalid save')
+ if(save.rules!==undefined&&(save.rules!=='new'||!save.experiment||!save.leader))throw Error('Invalid rules')
  const pp=save.experiment?treasury('candidate',seed):undefined
- const g={...initial(seed),tracks:attributes('local'),experiment:save.experiment,postal:false,standing:[] as number[],built:[] as boolean[],lastArea:-1,standingLog:[] as Standing[],sites:save.leader?sites:undefined,rivalPressure:0,diaryTags:[] as string[],groups:[0,0,0,0,0,0],groupLast:[-9,-9,-9,-9,-9,-9],rivalCourted:-9,groupLog:[] as {day:number,id:GroupId,change:number,why:string}[],nominee:save.nominee,leader:save.leader,revision:save.revision},journal:string[]=[]
+ const g={...initial(seed),tracks:attributes('local'),experiment:save.experiment,postal:false,standing:[] as number[],built:[] as boolean[],lastArea:-1,standingLog:[] as Standing[],sites:save.leader?sites:undefined,rivalPressure:0,diaryTags:[] as string[],groups:[0,0,0,0,0,0],groupLast:[-9,-9,-9,-9,-9,-9],rivalCourted:-9,groupLog:[] as {day:number,id:GroupId,change:number,why:string}[],nominee:save.nominee,leader:save.leader,revision:save.revision,...(save.rules==='new'?{fresh:newState()}:{})} as Playing,journal:string[]=[]
  if(pp)g.power=pp.balance
  let due=0
  const st:Stake|undefined=lean&&pp&&save.leader?stakeBegin(lean):undefined
@@ -173,7 +181,8 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
   if(d.swap)journal.push(dates[i]+' · Pinned Diary card swapped for a Listening Session')
   if(c.relief)journal.push(dates[i]+' · Emergency Crew discount · −'+c.relief+' stamina')
   if(order.convert&&(!due||g.tracks.support>=90))throw Error('No outstanding hearing benefit')
-  const a=assess(g,cards,previous,order.decision,order.convert)
+  const a=assess(g,cards,previous,order.decision,order.convert,!!order.cash)
+  if(order.cash&&!a.now?.cash)throw Error('No team to spend here')
   if(a.cost>stamina)throw Error('Over budget')
   const success=roll(seed,'card-risk',i)*100<a.odds
   if(order.decision==='radio'&&success)a.nextPressure=Math.max(0,a.nextPressure-4)
@@ -182,7 +191,11 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
   if(st){applied=stakeCampaign(st,delta,success);delta=applied.shift}
   const start=g.shift,commitment=promise
   const plan={venue:v.name,action:isForum(d)?0:d.tag==='media'?1:2,team:c.tag==='local'?0:1,reply:order.reply}
-  if(pp&&sites.seat)g.standingLog.push(stand(g,sites.seat,v.name,briefing(g).target,a.covered,success))
+  const map=g.fresh&&a.now&&a.intent?settle({...g,...g.fresh},cards,{covered:a.covered,turn:i+1,intent:a.intent,...a.now},success,{convert:order.convert}):undefined
+  if(map&&g.fresh){
+   g.standing=map.standing;g.built=map.built;g.lastArea=map.lastArea;g.standingLog.push(map.change)
+   g.fresh={teams:map.teams,planted:map.planted,lostIn:map.lostIn,story:map.story,kept:g.fresh.kept-map.used,intents:[...g.fresh.intents,a.intent!.kind]}
+  }else if(pp&&sites.seat)g.standingLog.push(stand(g,sites.seat,v.name,briefing(g).target,a.covered,success))
   g.targets.push(briefing(g).target)
   g.rivalPressure=a.nextPressure
   g.diaryTags.push(d.tag)
@@ -213,9 +226,10 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
    due=hearingResult.next
    if(hearingResult.note)journal.push(dates[i]+' · '+hearingResult.note)
   }
-  const effects=save.experiment?previewEffects(g.tracks,cards,previous,hearingResult,order.decision,false,order.convert)[success?'success':'backfire']:undefined
+  if(g.fresh&&hearingResult?.support===10)g.fresh.kept++
+  const effects=save.experiment?previewEffects(g.tracks,cards,previous,hearingResult,order.decision,false,order.convert,map?.unity)[success?'success':'backfire']:undefined
   if(effects)g.tracks=effects.after
-  history.push({morning:dawn,applied,standing:pp&&sites.seat?g.standingLog.at(-1):undefined,effects,cards,assessment,success,delta,start,finish:g.shift-(outcome.response?.effect??0)-answerGroups,response:outcome.response,groups:g.groupLog.filter(x=>x.day===i+1),stamina,date:dates[i],commitment})
+  history.push({...(map?{receipts:map.receipts}:{}),morning:dawn,applied,standing:pp&&sites.seat?g.standingLog.at(-1):undefined,effects,cards,assessment,success,delta,start,finish:g.shift-(outcome.response?.effect??0)-answerGroups,response:outcome.response,groups:g.groupLog.filter(x=>x.day===i+1),stamina,date:dates[i],commitment})
   if(pp&&!pending&&i+1<dates.length){
    openTurn(pp,i+2,g.tracks)
    g.power=pp.balance
@@ -232,8 +246,8 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
  if(st&&current&&!htvDue){const m=stakeMorning(st,seed,orders.length);today=m;g.shift+=m.shift}
  return {g,due,pp,stamina,previous,journal,pending,promise,current,history,stake:st,today,htvDue}
 }
-export function commit(save:CardSave,cards:Pick3,keep?:Keep,pledge?:boolean,convert?:boolean):CardSave{
- return {...save,orders:[...save.orders,{...(cards[1].swap?{swap:true as const}:{}),...(convert?{convert}:{}),...(save.queued?{decision:save.queued,target:save.target}:{}),...(pledge?{pledge}:{}),...(keep?{keep}:{}),redraw:save.redraw,ids:cards.map(dealtId)}],target:undefined,queued:undefined,redraw:false}
+export function commit(save:CardSave,cards:Pick3,keep?:Keep,pledge?:boolean,convert?:boolean,cash?:boolean):CardSave{
+ return {...save,orders:[...save.orders,{...(cash?{cash:true as const}:{}),...(cards[1].swap?{swap:true as const}:{}),...(convert?{convert}:{}),...(save.queued?{decision:save.queued,target:save.target}:{}),...(pledge?{pledge}:{}),...(keep?{keep}:{}),redraw:save.redraw,ids:cards.map(dealtId)}],target:undefined,queued:undefined,redraw:false}
 }
 export function reply(save:CardSave,sites:Sites,option:number,lean?:Lean):CardSave{
  const {pending}=play(save,sites,lean)
@@ -346,3 +360,6 @@ function stand(g:{standing:number[],built:boolean[],lastArea:number},seat:string
  g.lastArea=here?.index??-1
  return {area:here?.name,gained,lost,before,after:g.standing.slice()}
 }
+
+/** New rules: what this plan would leave on the map on each branch. */
+export const leaves=(g:Playing,cards:Pick3,a:ReturnType<typeof assess>,success:boolean,convert=false)=>g.fresh&&a.now&&a.intent?settle({...g,...g.fresh},cards,{covered:a.covered,turn:g.orders.length+1,intent:a.intent,...a.now},success,{convert}):undefined

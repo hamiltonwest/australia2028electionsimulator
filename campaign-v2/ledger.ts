@@ -22,12 +22,13 @@ export function ledger(entry:TurnResult,nominee?:Nominee,leader?:Leader):Ledger{
  const parts:Part[]=[]
  const notes:string[]=[]
  cards.forEach((c,k)=>parts.push({key:'card-'+k,tone:(['card0','card1','card2'] as const)[k],label:plain(c.name),short:plain(c.name),value:c.reach}))
- if(a.pair.name&&a.pair.boost)parts.push({key:'combo',tone:'combo',label:a.pair.name+' combo',short:'Combo',value:a.pair.boost})
- if(a.pair.name&&a.convert)notes.push(a.pair.name+' combo turned into +10 Support')
+ if(a.pair.name&&a.pair.boost)parts.push({key:'combo',tone:'combo',label:a.pair.name+(a.now?'':' combo'),short:a.now?'Links':'Combo',value:a.pair.boost})
+ if(a.pair.name&&a.convert)notes.push(a.pair.name+(a.now?' gave +10 Support in place of a Standing':' combo turned into +10 Support'))
  if(a.matched)parts.push({key:'issue',tone:'boost',label:(a.release?'Press Release · ':'')+'On today’s '+(cards[1].tag==='media'?'media':'local')+' brief',short:'Brief',value:9})
  if(a.size&&a.area)parts.push({key:'card-0',tone:a.size>0?'boost':'loss',label:a.area.name+(a.size>0?' · large area':' · small area'),short:a.size>0?'Large area':'Small area',value:a.size,cause:'a small area'})
  if(a.standing&&a.area)parts.push({key:'card-0',tone:'boost',label:'Standing in '+a.area.name+' ('+a.held+')',short:'Standing',value:a.standing})
  if(a.knock)parts.push({key:'knock',tone:'boost',label:'Doorknock Blitz · new ground',short:'Doorknock',value:a.knock})
+ for(const [name,n] of a.now?.notes??[])parts.push({key:'combo',tone:n>0?'boost':'loss',label:name,short:name.split(',')[0],value:n,cause:name[0].toLowerCase()+name.slice(1)})
  if(a.repeat)parts.push({key:'repeat',tone:'loss',label:'Same diary card as yesterday',short:'Repeat',value:-9,cause:'repeating yesterday’s diary card'})
  if(nominee&&a.local.reach){
   const good=a.local.reach>0,person=nominees[nominee],trait=localTraits[nominee][good?0:2]
@@ -48,7 +49,8 @@ export function ledger(entry:TurnResult,nominee?:Nominee,leader?:Leader):Ledger{
  parts.push(a.covered?
   {key:'rival',tone:'rival',label:a.shadow?'Rival, shadowed by your volunteers':'Rival, contested at your stop',short:'Rival',value:-a.pressure,cause:'the rival, even contested,'}:
   {key:'rival',tone:'rival',label:'Rival left unopposed',short:'Rival unopposed',value:-a.pressure,cause:'leaving the rival unopposed'})
- const st=entry.standing
+ // The new rules list what moved on the map in their own section.
+ const st=a.now?undefined:entry.standing
  if(st?.gained&&st.area)notes.push('Standing in '+st.area+' up '+st.gained)
  if(st?.lost)notes.push('Standing in '+st.lost+' down 1, rival unopposed')
  if(a.rivalPressure)notes.push('Rival total includes '+a.rivalPressure+' built-up pressure')

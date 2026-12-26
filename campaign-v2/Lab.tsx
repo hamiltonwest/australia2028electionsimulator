@@ -5,11 +5,11 @@ import Atlas from './Atlas'
 import {areaOf,areasOf} from './areas'
 import {depleted} from './attributes'
 import {cardRules,site,tagName,type Rule} from './cardRules'
-import {compare,nextHand,type PairPlan} from './compare'
+import {compare,linkPlans,nextHand,type PairPlan} from './compare'
 import {Chip,DeskHand,RowLimit,type Spot} from './DeskHand'
-import {combinations,dealtId,hearingSwap,holdBlock,type Card,type Keep,type Pick3} from './hand'
+import {dealtId,hearingSwap,holdBlock,type Card,type Keep,type Pick3} from './hand'
 import {house,onlySeat,shareTable} from './house'
-import {FINAL,areaName,arrange,assess,canApologise,canCash,dealDay,decisive,legal,lossWords,nextStops,pay,run,scripts,seat,seedOf,seeds,settle,tactics,threatened,tomorrow,versions,type Order,type Receipt,type Setup} from './lab'
+import {FINAL,areaName,arrange,assess,canApologise,canCash,dealDay,decisive,legal,lossWords,nextStops,pay,run,scripts,seat,seedOf,seeds,settle,tactics,threatened,tomorrow,versions,type Order,type Setup} from './lab'
 import {d} from './Local'
 import {resetMap} from './mapReady'
 import {spotsOf} from './places'
@@ -19,6 +19,7 @@ import {loadSeat,seatFile} from './seatFiles'
 import {dayName} from './days'
 import type {Lean} from './stakes'
 import './desk.css'
+import {inBrief,Receipts} from './Receipts'
 import './lab.css'
 
 const minus=(n:number,digits=1)=>(n>=0?'+':'−')+Math.abs(n).toFixed(digits)
@@ -27,7 +28,6 @@ function leanNow():Lean{
  return {c:shares[-lo],lo,shares}
 }
 export type Event={at:number,type:string}&Record<string,unknown>
-const List=({of}:{of:readonly Receipt[]})=><ul className="labReceipts">{of.map((r,i)=><li key={i} data-mark={r.mark}><span className="labMark" aria-hidden="true">{{gain:'+',loss:'−',held:'✓',note:'·'}[r.mark]}</span><span><b>{r.source}</b> {r.text}</span></li>)}</ul>
 function Sheet({title,children}:{title:string,children:ReactNode}){
  const ref=useRef<HTMLDialogElement>(null)
  useEffect(()=>{ref.current?.showModal()},[])
@@ -80,37 +80,18 @@ function Desk({setup,lean,record,replay,leave}:{setup:Setup,lean:Lean,record:boo
  const keep:Keep=pins.map((j,k)=>{const c=deal.hand[k][j];return c&&selection[k]!==j?{slot:j,id:c.id,name:c.name}:null})
  // What the cards earn together, by name. A link has no name of its own, so it says how many are lit.
  const title=(p:Pick3)=>{const x=pay(version,p),lit=x.links.filter(Boolean).length;return x.name||(lit===2?'Both Links':lit?'One Link':'')}
- const afford=(p:Pick3)=>see(p).cost<=state.stamina
- const {pairs,hints}=useMemo(()=>{
-  const pairs=new Map<string,PairPlan>(),hints=new Map<Card,{name:string,worth:number}>()
-  if(over)return {pairs:[] as PairPlan[],hints}
-  for(const p of combinations(hand)){
-   const name=title(p),x=pay(version,p),slots=x.slots
-   if(!name||!afford(p))continue
-   const own=see(p),special=['Packed Hall','Front Page'].includes(name)||version==='A'&&!['Prime Time','Retail Politics','On Message','Ground Game'].includes(name)
-   const key=[name,...p.map((c,k)=>slots[k]?c.id+c.name:'')].join('/')
-   if((pairs.get(key)?.reach??-1)<own.power&&!hand.some((row,k)=>row.some(c=>c.original)&&!p[k].original))pairs.set(key,{name,boost:x.reach,discount:x.discount,named:special,slots,cards:p.map((c,k)=>hand[k].indexOf(c)),spent:own.cost,reach:own.power})
-   // Before a tap only the special plays are marked. After one, every card that would join the plan is.
-   if(p.some((c,k)=>selection[k]>=0&&picked[k]!==c)&&!all)continue
-   if(all&&p.some((c,k)=>c!==all[k]))continue
-   if(!special&&!chosen.length)continue
-   p.forEach((c,k)=>{
-    // A named play marks only its own two cards. Links mark whatever they join.
-    const own2=version==='A'||name!=='Packed Hall'&&name!=='Front Page'?slots:[name==='Packed Hall',true,name==='Front Page']
-    const joined=special?own2[k]:slots[k]&&(p.some((o,n)=>n!==k&&slots[n]&&chosen.includes(o)&&(version==='A'||Math.abs(n-k)===1&&x.links[Math.min(n,k)])))
-    if(!joined)return
-    const link=!special&&version!=='A',worth=link?2:x.reach,label=link?'Link':name
-    if(special&&!(hints.get(c)?.name===name)||worth>(hints.get(c)?.worth??0))hints.set(c,{name:label,worth})
-   })
-  }
-  return {pairs:[...pairs.values()].sort((m,n)=>n.reach-m.reach),hints}
- },[hand,selection,state,cash])
+ const {pairs,hints}=useMemo(()=>over?{pairs:[] as PairPlan[],hints:new Map<Card,string>()}:linkPlans(hand,selection,p=>{
+  const x=pay(version,p),name=title(p),special=['Packed Hall','Front Page'].includes(name)||version==='A'&&!['Prime Time','Retail Politics','On Message','Ground Game'].includes(name)
+  // A named play marks only its own two cards. Links mark whatever they join.
+  return {...x,name,boost:x.reach,named:special,links:version==='A'?undefined:x.links,parts:version==='A'||!special?x.slots:[name==='Packed Hall',true,name==='Front Page'],label:special&&plus?name:name+' +'+x.reach}
+ },p=>{const t=see(p);return {spent:t.cost,reach:t.power,block:t.cost>state.stamina}})
+ ,[hand,selection,state,cash])
  const after=good?[good.state,...(bad?[bad.state]:[])]:[]
  const swaps=all?compare(hand,all,state.stamina,false,p=>{
   const o=p===all?options:{cash:cash&&canCash(version,state,p[0]),pledge:pledge&&!state.due&&p[1].id==='forum',...(p[1].id==='apology'?{apology:sorry}:{})},t=see(p,o)
   return {spent:t.cost,risk:100-t.odds,next:t.next,combo:title(p),gain:0,loss:0,reach:t.power,context:''}
  }):null
- const say=(x:NonNullable<typeof good>)=>x.receipts.filter(r=>r.mark!=='note'||/Expired|No reward/.test(r.text)).map(r=>r.source+' '+(/^[A-Z]{2}/.test(r.text)?r.text:r.text[0].toLowerCase()+r.text.slice(1)))
+ const say=(x:NonNullable<typeof good>)=>inBrief(x.receipts)
  function snapshot(){setUndo(()=>()=>{select(selection);pin(pins);setCash(cash);setPledge(pledge);setMeeting(meeting);setSwap(swap);setSorry(sorry);setUndo(undefined);note('undo')})}
  function choose(k:number,j:number){snapshot();if(k===0)setCash(false);if(k===1){setPledge(false);if(hand[1][j].id!=='apology')setSorry(undefined)}pin(old=>old.map((x,n)=>n===k&&x===j?-1:x));select(old=>old.map((x,n)=>n===k?j:x));note('choose',{day:state.day,row:k,card:dealtId(hand[k][j])})}
  function commit(){
@@ -135,7 +116,7 @@ function Desk({setup,lean,record,replay,leave}:{setup:Setup,lean:Lean,record:boo
   if(k===1&&c.tag===deal.issue)rules.unshift({kind:'gain',when:'Today’s Issue',text:'+9 reach'})
   if(plus&&c.id==='doors')rules.push({kind:'gain',when:'If it works',text:'Places a team'})
   return {id:c.id,name:(k===0?(j+1)+' · ':'')+c.name,cost:c.cost,reach:c.reach,tag:tagName(c),rival:k===0&&!!c.contested,site:at?site(c.id)+' · '+at.name:undefined,rules,
-   hint:hint&&(selection[k]===j)===!!all?hint.name+(plus&&hint.name!=='Link'?'':' +'+hint.worth):undefined,fresh:!c.carried,carried:!!c.carried,blocked:last?'Test ends today':c.swap?'Swapped in':c.carried?'Kept · use today':holdBlock(c,state.day-1),swap:swapTo?.changes,delta:swapTo?.delta}
+   hint:hint&&(selection[k]===j)===!!all?hint:undefined,fresh:!c.carried,carried:!!c.carried,blocked:last?'Test ends today':c.swap?'Swapped in':c.carried?'Kept · use today':holdBlock(c,state.day-1),swap:swapTo?.changes,delta:swapTo?.delta}
  }))
  const name=all?title(all):'',x=a?.pay
  return <div className={'cdesk lab'+(review?' reviewing':'')} data-view={view}>
@@ -158,7 +139,7 @@ function Desk({setup,lean,record,replay,leave}:{setup:Setup,lean:Lean,record:boo
      outcome:!a?'One card from each group':short?'Swap a card to fit your stamina':a.odds+'% chance of '+minus(good!.share-state.stake.s,2)+' on the forecast'+(bad?', otherwise '+minus(bad.share-state.stake.s,2):'')+(say(good!).length?' · '+say(good!).join(' · '):''),
      fix:short&&swaps?.fix?{label:'Use '+swaps.fix.name+' instead',act:()=>choose(swaps.fix!.k,swaps.fix!.j)}:undefined,
      tomorrow:last?'Test ends today':spares.held+' pinned · '+spares.fresh+' fresh tomorrow',notes:last?[]:spares.notes,
-     more:a&&<><h3>{bad?'If It Works':'What Happens'}</h3><List of={good!.receipts}/>{bad&&<><h3>If It Backfires</h3><List of={bad.receipts}/></>}</>,
+     more:a&&<><h3>{bad?'If It Works':'What Happens'}</h3><Receipts of={good!.receipts}/>{bad&&<><h3>If It Backfires</h3><Receipts of={bad.receipts}/></>}</>,
      chips:(canSpend||canPledge||canSorry||depleted(state.tracks.unity))&&<>
       {canSpend&&<Chip on={cash} change={on=>{snapshot();setCash(on);note('team',{on})}} label={'Spend the '+a?.area.name+' Team'} detail="+12 reach now. It can’t defend tonight"/>}
       {canSorry&&<Chip on={!!sorry} change={on=>{snapshot();setPledge(false);setSorry(on?dealtId(fresh!):undefined);note('apology',{on})}} label="Make It a Public Apology" detail={'Hearing by '+dayName(state.day+2)+', or −10 Support'}/>}
@@ -168,7 +149,7 @@ function Desk({setup,lean,record,replay,leave}:{setup:Setup,lean:Lean,record:boo
   </main>
   {review&&entry&&<Sheet key={entry.day} title={'Day '+entry.day+' · '+(entry.odds===100?'Done':entry.success?'It Worked':'It Backfired')}>
    <p className="labCards">{entry.plan.map(c=>c.name).join(' · ')}{entry.played&&' · ★ '+entry.played}</p>
-   <p className="labMove"><b>{entry.from.toFixed(1)}% → {entry.to.toFixed(1)}%</b> Corio forecast</p><List of={entry.receipts}/>
+   <p className="labMove"><b>{entry.from.toFixed(1)}% → {entry.to.toFixed(1)}%</b> Corio forecast</p><Receipts of={entry.receipts}/>
    {entry.day===8&&<p className="labNote">Your how-to-vote card is printed today with an open ticket. It is the same in every version and costs nothing.</p>}
    <div className="labActions"><button type="button" autoFocus onClick={next}>{over?'See the Debrief':'Start Day '+state.day}</button></div></Sheet>}
  </div>
@@ -188,7 +169,7 @@ function Debrief({setup,state,history,record,choice,pick,save,replay,leave}:{set
    {state.teams.some(Boolean)&&<><dt>Teams still in place</dt><dd>{state.teams.flatMap((t,k)=>t?[areaName(k)]:[]).join(', ')}</dd></>}
    {state.story>0&&<><dt>Story still banked</dt><dd>For day {state.story}</dd></>}
    <dt>Biggest day</dt><dd>Day {top.day}, {top.plan.map(c=>c.name).join(' · ')}, {minus(top.to-top.from,2)} points</dd></dl>
-  {effects.length>0&&<><h2>What Your Plays Set Up</h2><ul className="labReceipts">{effects.map((r,i)=><li key={i} data-mark={r.mark}><span className="labMark" aria-hidden="true">{r.day}</span><span><b>Day {r.day} · {r.source}</b> {r.text}</span></li>)}</ul></>}
+  {effects.length>0&&<><h2>What Your Plays Set Up</h2><ul className="receipts">{effects.map((r,i)=><li key={i} data-mark={r.mark}><span className="receiptMark" aria-hidden="true">{r.day}</span><span><b>Day {r.day} · {r.source}</b> {r.text}</span></li>)}</ul></>}
   <h2>Where Would You Go on Day 14?</h2><div className="labStops" role="radiogroup" aria-label="Day 14 stop">{nextStops(setup,state).map(c=><button type="button" role="radio" key={c.name} aria-checked={choice===c.name} onClick={()=>pick(c.name)}><b>{c.name}</b><span>{site(c.id)} · {areaOf(seat,c.name)?.name}{c.contested?' · Rival here':''}</span></button>)}</div>
   <div className="labActions"><button type="button" onClick={replay}>Replay</button>{record&&<button type="button" className="second" onClick={save}>Save Session File</button>}<button type="button" className="second" onClick={leave}>Exit</button></div>
  </div></main>

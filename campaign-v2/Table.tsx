@@ -12,9 +12,11 @@ import {Summary} from './EffectSummary'
 import {trial} from './beta'
 import {redrawPrice} from './politicalPower'
 import {Compare} from './Compare'
-import {pairGaps,pairHints,pairPlans,compare,comboHints,nextHand,outlook} from './compare'
+import {linkPlans,pairGaps,pairHints,pairPlans,compare,comboHints,nextHand,outlook} from './compare'
 import {costNotes,reachNotes,signedNote} from './planNotes'
 import {overlap} from './recipes'
+import {canCash,intentOf,intentWords,partsOf,pay as payNew} from './newRules'
+import {inBrief,Receipts} from './Receipts'
 import {BoardViews} from './BoardViews'
 import {playCue,soundPref} from './sound'
 import {Resolution,PressResult} from './Resolution'
@@ -42,7 +44,7 @@ import {useState,useEffect} from 'react'
 import {DatePlate,DayTrack} from './DatePlate'
 import {leaders,calendar,type Leader} from './calendar'
 import {Leaders,slot} from './Leaders'
-import {organiserSites,planFlags,rivalForecast,effects,leaderWords,assess,begin as start,commit,play,reply,type CardSave} from './cardRun'
+import {organiserSites,planFlags,rivalForecast,effects,leaderWords,assess,leaves,begin as start,commit,play,reply,type CardSave} from './cardRun'
 import {type Pick3,type Card,type Keep,isForum,atRival,holdBlock,combo,cost} from './hand'
 import {Dispatch} from './Campaign'
 import {EventQuestion,EventResult,warmPaper} from './EventPaper'
@@ -58,9 +60,10 @@ import {areaOf,areasOf} from './areas'
 import './table.css'
 
 
-function begin(seed:number,leader?:Leader,nominee?:Nominee):CardSave{
+function begin(seed:number,leader?:Leader,nominee?:Nominee,rules?:'new'):CardSave{
  const save=start(seed,leader,nominee)
- return trial&&leader?{...save,experiment:true}:save
+ // Preview runs never pay rewards.
+ return trial&&leader?{...save,experiment:true,...(rules?{rules,practice:true as const}:{})}:save
 }
 const random=()=>crypto.getRandomValues(new Uint32Array(1))[0]
 const locations=(seat:SeatName)=>daily?localSites(seat):seat==='Dickson'?venues.filter(n=>!n.includes('Brisbane City')):results(seat).b.filter(b=>b[4]===1&&b[0]!=null&&b[1]!=null).map(b=>b[5]).sort()
@@ -90,19 +93,19 @@ function conditions(save:CardSave,seat:SeatName,scenario:Scenario){
  })()
  return {side,mine,me,who,htvDefaults,rivalDeal,homeHtv,leanOf,lean,later,worth}
 }
-function load(scenario:Scenario,seat:SeatName,leader?:Leader,nominee?:Nominee):CardSave|null{
+function load(scenario:Scenario,seat:SeatName,leader?:Leader,nominee?:Nominee,rules?:'new'):CardSave|null{
  try{
-  const raw=localStorage.getItem(slot(leader,nominee,seat,scenario))
-  if(!raw)return begin(random(),leader,nominee)
+  const raw=localStorage.getItem(slot(leader,nominee,seat,scenario,rules))
+  if(!raw)return begin(random(),leader,nominee,rules)
   const save=JSON.parse(raw)
-  if(save.leader!==leader||save.nominee!==nominee)return null
+  if(save.leader!==leader||save.nominee!==nominee||save.rules!==rules)return null
   const {lean,later,worth}=conditions(save,seat,scenario)
   play(save,locations(seat),lean,later,worth)
   return save
  }catch{return null}
 }
 const marks=['M12 22S4 13 4 9a8 8 0 1116 0c0 4-8 13-8 13ZM15 9a3 3 0 11-6 0 3 3 0 016 0Z','M4 5H20V21H4ZM4 10H20M8 2V7M16 2V7M8 14H16M8 17H13','M14 8a4 4 0 11-8 0 4 4 0 018 0ZM2 21a8 8 0 0116 0M17 4q6 4 0 8M18 14q4 2 4 7']
-export function Table({initial,back,start}:{initial:string,back:()=>void,start?:{seat:SeatName,nominee:Nominee,leader:Leader,scenario:Scenario}}){
+export function Table({initial,back,start}:{initial:string,back:()=>void,start?:{seat:SeatName,nominee:Nominee,leader:Leader,scenario:Scenario,rules?:'new'}}){
  const [scenario,setScenario]=useState<Scenario>(start?.scenario??(trial?'blues':'tight'))
  const [seat,setSeat]=useState<SeatName>(start?.seat??seatNames.find(s=>s===initial)??'Dickson')
  const [nominee,setNominee]=useState<Nominee|undefined>(start?.nominee)
@@ -115,18 +118,18 @@ export function Table({initial,back,start}:{initial:string,back:()=>void,start?:
   else if(!n||!eligible(progress(localStorage),seat,n,id))return
   setNominee(n);choose(id);window.scrollTo(0,0)
  }} back={back}/>
- return <Session scenario={scenario} seat={seat} key={id} nominee={nominee} leader={id==='old'?undefined:id} back={()=>choose(null)}/>
+ return <Session scenario={scenario} seat={seat} key={id} nominee={nominee} leader={id==='old'?undefined:id} rules={start?.rules} back={()=>choose(null)}/>
 }
-function Session({scenario,seat,leader,nominee,back}:{scenario:Scenario,seat:SeatName,nominee?:Nominee,leader?:Leader,back:()=>void}){
+function Session({scenario,seat,leader,nominee,rules,back}:{rules?:'new',scenario:Scenario,seat:SeatName,nominee?:Nominee,leader?:Leader,back:()=>void}){
  const [fresh]=useState(()=>{
-  try{return !localStorage.getItem(slot(leader,nominee,seat,scenario))}catch{return false}
+  try{return !localStorage.getItem(slot(leader,nominee,seat,scenario,rules))}catch{return false}
  })
- const [save,set]=useState(()=>load(scenario,seat,leader,nominee))
+ const [save,set]=useState(()=>load(scenario,seat,leader,nominee,rules))
  const [error,warn]=useState(false)
  useEffect(()=>{
-  if(save)try{localStorage.setItem(slot(leader,nominee,seat,scenario),JSON.stringify(save));warn(false)}catch{warn(true)}
+  if(save)try{localStorage.setItem(slot(leader,nominee,seat,scenario,rules),JSON.stringify(save));warn(false)}catch{warn(true)}
  },[save])
- if(!save)return <section>Could not read this campaign. <button onClick={()=>set(begin(random(),leader,nominee))}>Replace with a new game</button><button onClick={back}>Back</button></section>
+ if(!save)return <section>Could not read this campaign. <button onClick={()=>set(begin(random(),leader,nominee,rules))}>Replace with a new game</button><button onClick={back}>Back</button></section>
  return <Board fresh={fresh} scenario={scenario} seat={seat} save={save} record={set} back={back} error={error}/>
 }
 const signed=(n:number)=>(n>=0?'+':'−')+Math.abs(n).toFixed(1)
@@ -145,10 +148,10 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const [undo,setUndo]=useState<()=>void>()
  function snapshot(){
   if(pp)setUndo(()=>()=>{
-   select(selection);pin(pins);locate(booth);setTrade(trade);setPledge(pledge);setSwap(swap);setUndo(undefined)
+   select(selection);pin(pins);locate(booth);setTrade(trade);setCash(cash);setPledge(pledge);setSwap(swap);setUndo(undefined)
   })
  }
- const [trade,setTrade]=useState(false)
+ const [trade,setTrade]=useState(false),[cash,setCash]=useState(false)
  const [pledge,setPledge]=useState(false)
  const [swap,setSwap]=useState(false)
  // Replaying the order log is the expensive step. Hovering or picking a card must not repeat it.
@@ -185,37 +188,45 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   if(current&&!pending&&!done)reveal()
   record({...save,review:undefined})
  }
- const rival=leader&&current?tactic(g):null
+ const intent=g.fresh&&current?intentOf({...g,...g.fresh},briefing(g).target):undefined
+ const rival=intent?{name:intent.kind==='canvass'?'Canvassing':'Launch Attack',hint:intentWords(intent,areaOf(seat,intent.target)?.name??intent.target)}:leader&&current?tactic(g):null
  const picked=(selected??[]).filter(Boolean) as Card[]
  const all=picked.length===3?picked as Pick3:null
  const canPledge=!!pp&&!due&&i<DAYS-2&&all?.[1].id==='forum'
  const followup=pp&&all?hearing(i+1,due,all[1],canPledge&&pledge):undefined
- const canTrade=!!pp&&!!due&&g.tracks.support<90&&!!all&&combo(all).name==='Packed Hall'
+ const canTrade=!!pp&&!!due&&g.tracks.support<90&&!!all&&(g.fresh?payNew(all):combo(all)).name==='Packed Hall'
  const convert=canTrade&&trade
- const a=all?assess(g,all,previous,save.queued,convert):null
+ const spendable=!!g.fresh&&!!selected?.[0]&&canCash({...g,...g.fresh},selected[0]),cashed=cash&&spendable
+ const a=all?assess(g,all,previous,save.queued,convert,cashed):null
+ // New rules: both branches of what the plan leaves on the map, and the tracks that follow from them.
+ const mapOk=all&&a?leaves(g,all,a,true,convert):undefined,mapBad=all&&a&&a.odds<100?leaves(g,all,a,false,convert):undefined
+ const tracksOf=(plan:Pick3,t:ReturnType<typeof assess>,future:ReturnType<typeof hearing>|undefined,converted:boolean)=>{
+  const run=(ok:boolean)=>previewEffects(g.tracks,plan,previous,future,save.queued,false,converted,leaves(g,plan,t,ok,converted)?.unity)
+  return {success:run(true).success,backfire:run(false).backfire}
+ }
  const {plans,pace}=useHandMotion(pp?0:dealNumber,!pp&&leader&&a?.pair.name?all:null)
  const keep:Keep=pins.map((slot,k)=>{
   const c=current?.[k][slot]
   return c?{slot,id:c.id,name:c.name}:null
  })
- const projection=pp&&all?previewEffects(g.tracks,all,previous,followup,save.queued,false,convert):null
+ const projection=pp&&all&&a?tracksOf(all,a,followup,convert):null
  const tomorrow=nextHand(pp?g.tracks:undefined,projection,!!a&&a.odds<100,keep.map(Boolean)),held=tomorrow.held
  const replaceable=(c:Card)=>!c.carried&&(daily||!atRival(c))
  const redrawCount=current?.flat().filter(replaceable).length??0
- const suggestions=leader&&current?pp?pairHints(current,selection,p=>assess(g,p,previous,save.queued).cost<=stamina):comboHints(current,selection,p=>cost(p)-Number(leader==='anthony_albanese'&&!p[2].meeting&&p[2].id==='volunteers')<=stamina):new Map<Card,ReturnType<typeof combo>>()
+ const suggestions=leader&&current&&!g.fresh?pp?pairHints(current,selection,p=>assess(g,p,previous,save.queued).cost<=stamina):comboHints(current,selection,p=>cost(p)-Number(leader==='anthony_albanese'&&!p[2].meeting&&p[2].id==='volunteers')<=stamina):new Map<Card,ReturnType<typeof combo>>()
  const price=(c:Card)=>c.cost-Number(leader==='anthony_albanese'&&!c.meeting&&c.id==='volunteers')
  const spent=a?.cost??picked.reduce((s,c)=>s+price(c),0)
  const over=spent>stamina
  const swaps=leader&&current&&all?compare(current,all,stamina,last,plan=>{
   const isBase=plan===all
   const converted=isBase&&convert
-  const t=assess(g,plan,previous,save.queued,converted)
+  const t=assess(g,plan,previous,save.queued,converted,cash&&!!g.fresh&&canCash({...g,...g.fresh},plan[0]))
   const future=hearing(i+1,due,plan[1],canPledge&&pledge&&plan[1]===all[1])
   const blocked=all.some((c,k)=>c.original&&plan[k]!==c)||
    save.queued==='radio'&&(t.covered||plan[1].tag!=='media')||
    save.queued==='organisers'&&!organiserSites(g,plan,keep[0]?.name).includes(save.target??'')
   const details=pp?[t.local.note,t.trait.note,t.pair.name,queued?.name,future.note,
-   convert&&!isBase&&'Resets conversion',outlook(previewEffects(g.tracks,plan,previous,future,save.queued,false,converted),100-t.odds,last)].filter(Boolean):[]
+   convert&&!isBase&&'Resets conversion',outlook(tracksOf(plan,t,future,converted),100-t.odds,last)].filter(Boolean):[]
   const up=stake?stakeDay(stake,t.swing(true),true,true):undefined
   return {spent:t.cost,risk:100-t.odds,next:t.next,combo:t.pair.name,gain:eff(t.swing(true),true),loss:eff(t.swing(false),false),reach:t.power,
    block:blocked?'Undo decision first':'',
@@ -226,7 +237,8 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   const t=assess(g,plan,previous,save.queued)
   return {spent:t.cost,reach:t.power,block:save.queued==='radio'&&(t.covered||plan[1].tag!=='media')||save.queued==='organisers'&&!organiserSites(g,plan,keep[0]?.name).includes(save.target??'')}
  }
- const pairs=pp&&current?pairPlans(current,stamina,pairPreview):[],gaps=pp&&current?pairGaps(current,stamina,pairPreview):[]
+ const linked=g.fresh&&current?linkPlans(current,selection,p=>{const x=payNew(p);return {...x,parts:partsOf(x.name)??x.slots,label:x.named?x.name:x.name+' +'+x.boost}},p=>{const t=pairPreview(p);return {...t,block:t.block||t.spent>stamina}}):undefined
+ const pairs=linked?linked.pairs:pp&&current?pairPlans(current,stamina,pairPreview):[],gaps=pp&&current?pairGaps(current,stamina,pairPreview,g.fresh?p=>payNew(p).name:undefined):[]
  const federal=useMemo(()=>{
   if(!leader)return null
   const {reports,swing,upcoming}=nationalTrail(save.seed,i,d,window.ENGINE.count,scenario)
@@ -254,7 +266,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   snapshot()
   setTrade(false)
   if(k===1)setPledge(false)
-  if(k===0)inspect(-1)
+  if(k===0){inspect(-1);setCash(false)}
   if(!current)return
   if(leader&&selection[k]!==j)playCue(suggestions.has(current[k][j])?'combo':(['card-0','card-1','card-2'] as const)[k],soundPref())
   pin(prior=>prior.map((x,row)=>row===k&&x===j?-1:x))
@@ -266,7 +278,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   snapshot()
   setTrade(false)
   if(k===1)setPledge(false)
-  if(k===0)locate(-1)
+  if(k===0){locate(-1);setCash(false)}
   playCue('release',soundPref())
   select(prior=>prior.map((x,row)=>row===k?-1:x))
  }
@@ -303,7 +315,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   reset({...s,review:undefined})
  }
  function reset(s:CardSave){
-  setTrade(false)
+  setTrade(false);setCash(false)
   setUndo(undefined)
   setPledge(false)
   setSwap(false)
@@ -353,6 +365,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   const hearingNow=!!promise||due===i+1
   const go=(row:number)=>{setView(row);document.querySelector('.s'+row)?.scrollIntoView({block:'nearest',behavior:'smooth'})}
   const alerts:Alert[]=current?[
+   ...(intent?[{text:intentWords(intent,areaOf(seat,intent.target)?.name??intent.target),act:()=>go(intent.kind==='canvass'?0:1)}]:[]),
    ...(hearingNow?[{text:all&&isForum(all[1])?'Hearing kept this turn':'Hearing due this turn',act:()=>go(1)}]:[]),
    ...(current[1].length===1?[{text:'Down to one Diary card',act:()=>go(1)}]:[]),
    ...(current[2].length===1?[{text:'Down to one Crew card',act:()=>go(2)}]:[]),
@@ -363,7 +376,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   const ignored=rival?.hint.match(/leave it open for ([−-]\d+)/)?.[1]?.replace('-','−'),open=choices.filter(c=>!c.reason&&!('prompt' in c)).map(c=>c.id as string)
   const marks=current&&!done?{
    diary:hearingNow?'Hearing today':due>i+1&&due<=i+3?'Hearing '+when(due).split(' ')[0]:'',
-   rival:ignored?ignored+' if ignored':'',
+   rival:intent?.kind==='canvass'?'−1 Standing':ignored?ignored+' if ignored':'',
    unity:!queued&&open.some(id=>['meeting','mediation','relief'].includes(id)),support:!queued&&open.includes('host')}:undefined
   const news=current?briefing(g):undefined,wanted=news?.issue?'media':'local',wantedName=news?.issue?'Media':'Local',today:Rule={kind:'gain',when:'Today’s Issue',text:'+9 reach'}
   const house=result.tally
@@ -371,7 +384,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   const goal=stake?marginGoal(seat,scenario):undefined
   const stories:Story[]=news&&rival?[
    {tag:'Today',hot:true,line:news.headline+'. '+wantedName+' Diary cards gain +9 reach',title:news.headline,effects:[wantedName+' Diary cards +9 reach']},
-   {tag:'Rival',hot:true,line:rival.name+' at '+news.target+'. '+rival.hint.replace(/−(?=\d)|-(?=\d)/g,'−').replace(/\.$/,''),title:rival.name+' at '+news.target,text:rival.hint.replace(/-(?=\d)/g,'−'),effects:[...(g.rivalPressure?['Rival pressure −'+g.rivalPressure+' today']:[]),...(rivalArea&&g.standing[rivalArea.index]?['Unanswered, −1 standing in '+rivalArea.name]:[])]},
+   {tag:'Rival',hot:true,line:rival.name+' at '+news.target+'. '+rival.hint.replace(/−(?=\d)|-(?=\d)/g,'−').replace(/\.$/,''),title:rival.name+' at '+news.target,text:rival.hint.replace(/-(?=\d)/g,'−'),effects:[...(g.rivalPressure?['Rival pressure −'+g.rivalPressure+' today']:[]),...(rivalArea&&!intent&&g.standing[rivalArea.index]?['Unanswered, −1 standing in '+rivalArea.name]:[])]},
    {tag:seat,line:person.name.split(' ').at(-1)+' '+(third?'out of the final two':(ahead?'ahead':'behind')+' by '+(ahead?local.margin:Math.max(.01,50-alp)).toFixed(2)+' points'),text:'An estimate after preferences. You need more than 50% to hold '+seat+'.'},
    ...(stake?[(()=>{
     // The count, round by round: which parties' preferences carry Labor, and who the final two are.
@@ -401,12 +414,12 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   const hand:Spot[][]=(current??[]).map((row,k)=>row.map((c,j)=>{
    const hint=suggestions.get(c),on=selection[k]===j
    return {id:c.id,name:(k===0?(j+1)+' · ':'')+(k===0?c.name.replace(' ('+seat+')',''):c.name),cost:price(c),reach:c.reach,tag:tagName(c),rival:k===0&&atRival(c),site:k===0?shared(c.name)??(pp&&areaOf(seat,c.name)?site(c.id)+' · '+areaOf(seat,c.name)!.name:site(c.id)):undefined,
-    rules:[...(k===1&&c.tag===wanted?[today]:[]),...cardRules({card:c,row:k,national:false,price:price(c),last,previous,turn:i+1,...(pp?placeRules(c,k):{})})],
-    hint:hint&&on===!!all?hint.name+' +'+hint.boost:undefined,
+    rules:[...(k===1&&c.tag===wanted?[today]:[]),...cardRules({fresh:!!g.fresh,card:c,row:k,national:false,price:price(c),last,previous,turn:i+1,...(pp?placeRules(c,k):{})})],
+    hint:linked?on===!!all?linked.hints.get(c):undefined:hint&&on===!!all?hint.name+' +'+hint.boost:undefined,
     fresh:!c.carried&&(!save.redraw||replaceable(c)),carried:!!c.carried,blocked:c.swap?'Swapped in':c.carried?'Kept · use today':holdBlock(c,i),
     swap:swaps?.options.find(o=>o.k===k&&o.j===j)?.changes,delta:swaps?.options.find(o=>o.k===k&&o.j===j)?.delta}
   }))
-  const mask=all&&a?.pair.name?comboSlots(all):[false,false,false]
+  const mask=a?.now?[...a.now.paid.slots]:all&&a?.pair.name?comboSlots(all):[false,false,false]
   const party=leader==='campaign_manager'?'':side==='IND'?', campaign adviser':', party leader',extra=Number(save.queued==='extra')
   const lines:[string,string][]|undefined=a&&all?[...reachNotes(a,all,{candidate:person.name,leader:leaderCard.name+party}).map(signedNote),
    ['Total reach',String(a.power)],['Reach needed to gain ground',String(a.pressure)]]:undefined
@@ -461,7 +474,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    {reports}
    <main className="deskMain">
     <div className="mapColumn">
-     <Atlas smooth open={view===-1} projection={result} final={done} stops={current?.[0].map(c=>c.name)} spots={spots} rival={current?.[0].findIndex(atRival)} zones={pp?areasOf(seat)?.areas.map((a,k)=>({...a,standing:g.standing[k]??0})):undefined} bus={leader&&!done?{from:g.targets.at(-1),next:rivalForecast(g,selected?.every(Boolean)?selected as Pick3:null),turn:g.orders.length}:undefined} voting={i+1>=DAYS?sites.booths:i+1>=earlyVoting?sites.centres:undefined} shared={shared} seat={seat} choose={()=>{locate(-1);zoom(f=>f+1)}} focus={focus} booth={booth} onPin={n=>act.current?.(n)} picked={current?.[0][selection[0]]?.name}/>
+     <Atlas smooth open={view===-1} projection={result} final={done} stops={current?.[0].map(c=>c.name)} spots={spots} rival={current?.[0].findIndex(atRival)} zones={pp?areasOf(seat)?.areas.map((a,k)=>({...a,name:a.name+(g.fresh?.teams[k]?' · Team':'')+(intent?.kind==='canvass'&&intent.area===k?' · −1 tonight':''),standing:g.standing[k]??0})):undefined} bus={leader&&!done?{from:g.targets.at(-1),next:rivalForecast(g,selected?.every(Boolean)?selected as Pick3:null),turn:g.orders.length}:undefined} voting={i+1>=DAYS?sites.booths:i+1>=earlyVoting?sites.centres:undefined} shared={shared} seat={seat} choose={()=>{locate(-1);zoom(f=>f+1)}} focus={focus} booth={booth} onPin={n=>act.current?.(n)} picked={current?.[0][selection[0]]?.name}/>
     </div>
     {current?<DeskHand key="hand" act={act} hand={hand} selected={selection} pins={pins} combo={mask} last={last} dealKey={save.review||pending?0:dealNumber} view={view} setView={setView}
      stamina={{total:stamina+Number(save.queued==='extra'),spent:spent+Number(save.queued==='extra'&&!!a),next:a?.next}} undo={undo} play={choose} unplay={unplay} pairs={pairs} gaps={gaps} pin={(k,j)=>{
@@ -474,34 +487,35 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
       swap={k===1&&canSwap?()=>{snapshot();setTrade(false);setSwap(!swap);select(prior=>prior.map((x,m)=>m===1?0:x))}:undefined}/>:null}
      plan={{lead:!all?(n?'Choose '+(3-n)+' More Card'+(n===2?'':'s'):'Choose Your Plan'):over?(spent-stamina)+' Stamina Short':a?.pair.name?a.pair.name:'Mixed Plan',leadNote:a?.pair.discount&&!over?'−1 stamina':undefined,
       star:!!a?.pair.name&&!over,tone:over?'over':all?'ready':undefined,reach:a&&!over?a.power:undefined,cost:a?{spent:spent+extra,of:stamina+extra,
-       lines:[...costNotes(a,all!,leaderCard.name).map(signedNote),['Total cost',(spent+extra)+' of '+(stamina+extra)+' stamina']]}:undefined,why:all?overlap(all):'',ready:pairs.filter(p=>p.named).map(p=>p.name),
+       lines:[...costNotes(a,all!,leaderCard.name).map(signedNote),['Total cost',(spent+extra)+' of '+(stamina+extra)+' stamina']]}:undefined,why:all&&!g.fresh?overlap(all):'',ready:pairs.filter(p=>p.named).map(p=>p.name),
       short:!a?(n?'One card from each group':'Tap to play. Hold to read'):over?undefined:a.odds<100?a.odds+'% for '+brief(a.swing(true),true)+', else '+brief(a.swing(false),false):brief(a.swing(true),true)+(stake?'':' pts'),
-      outcome:!a?'One card from each group':over?'Swap a card to fit your stamina':(a.odds<100?a.odds+'% chance of '+full(a.swing(true),true)+', otherwise '+full(a.swing(false),false):full(a.swing(true),true)+' before events')+(courts(picked).length?' · '+courts(picked).join(' · ')+' if it goes well':''),
+      outcome:!a?'One card from each group':over?'Swap a card to fit your stamina':(a.odds<100?a.odds+'% chance of '+full(a.swing(true),true)+', otherwise '+full(a.swing(false),false):full(a.swing(true),true)+' before events')+(mapOk?inBrief(mapOk.receipts).map(x=>' · '+x).join(''):'')+(courts(picked).length?' · '+courts(picked).join(' · ')+' if it goes well':''),
       fix:over&&swaps?.fix?{label:'Use '+swaps.fix.name+' instead',act:()=>choose(swaps.fix!.k,swaps.fix!.j)}:undefined,
       tomorrow:last?'Final turn':held+' pinned · '+tomorrow.fresh+' fresh next turn',notes:last?[]:tomorrow.notes.length?tomorrow.notes:held?[]:['Hover a card to pin it'],lines,
-      more:a&&<p>{withIcons([a.covered?'You meet the rival and clear their pressure':'Rival unopposed'+(last?'':' · next pressure −'+a.nextPressure),a.scrutiny?'Low Support adds 8 risk points':'',save.queued==='radio'?'Local radio adds 8 risk points':''].filter(Boolean).join(' · '))}</p>,
-      chips:(queued||canTrade||canPledge)&&<>
+      more:a&&<>{mapOk&&<><h3>{mapBad?'If It Works':'On the Map'}</h3><Receipts of={mapOk.receipts}/>{mapBad&&<><h3>If It Backfires</h3><Receipts of={mapBad.receipts}/></>}</>}<p>{withIcons([a.covered?'You meet the rival and clear their pressure':'Rival unopposed'+(last?'':' · next pressure −'+a.nextPressure),a.scrutiny?'Low Support adds 8 risk points':'',save.queued==='radio'?'Local radio adds 8 risk points':''].filter(Boolean).join(' · '))}</p></>,
+      chips:(queued||canTrade||canPledge||spendable)&&<>
+       {spendable&&<Chip on={cashed} change={on=>{snapshot();setCash(on)}} label={'Spend Your Team in '+(areaOf(seat,selected![0].name)?.name??'This Area')} detail="+12 reach now. It can’t defend tonight"/>}
        {queued&&<span className={'chip queued'+(queued.reason?' invalid':'')}><span>{queued.name}{save.target?' · '+save.target:''}<small>{queued.reason||('price' in queued&&queued.price?queued.price:queued.cost+' PP')+' when you end the turn'}</small></span><button type="button" aria-label={'Undo '+queued.name} onClick={()=>queue()}>×</button></span>}
-       {canTrade&&<Chip on={trade} change={setTrade} label="Trade Reach for Support" detail="−9 reach, +10 Support"/>}
+       {canTrade&&<Chip on={trade} change={setTrade} label={g.fresh?'Trade the Extra Standing for Support':'Trade Reach for Support'} detail={g.fresh?'+10 Support in its place':'−9 reach, +10 Support'}/>}
        {canPledge&&<Chip on={pledge} change={setPledge} label={'Promise a hearing by '+when(i+3)} detail="+10 Support kept, −10 missed"/>}</>,
       compare:swaps&&<Compare data={swaps} apply={choose}/>,
-      end:{label:last?'Count Votes':'End Turn',disabled:!all||over||!!queued?.reason,act:()=>{if(all&&!over&&!queued?.reason)reset({...commit(save,all,held?keep:undefined,canPledge&&pledge,convert),review:'turn'})}}}}/>:
+      end:{label:last?'Count Votes':'End Turn',disabled:!all||over||!!queued?.reason,act:()=>{if(all&&!over&&!queued?.reason)reset({...commit(save,all,held?keep:undefined,canPledge&&pledge,convert,cashed),review:'turn'})}}}}/>:
      done&&trial&&local?<Night
       candidateId={nominee&&(nominees[nominee].grade==='V'?'vault:':'candidate:')+nominee}
       leaderId={leader&&leader!=='campaign_manager'?leaderId(leader):undefined}
-      readyToPay={!save.review&&!pending} practice={save.practice} deal={save.htv?.deal} result={result} leader={leader&&leader!=='campaign_manager'?leaders[leader].name:undefined} side={side} seat={seat} scenario={scenario} seed={save.seed} names={result.names} primary={local.primary} won={won}
+      readyToPay={!save.review&&!pending} practice={save.rules?'preview':save.practice} deal={save.htv?.deal} result={result} leader={leader&&leader!=='campaign_manager'?leaders[leader].name:undefined} side={side} seat={seat} scenario={scenario} seed={save.seed} names={result.names} primary={local.primary} won={won}
       pair={inFinal(local,side)?[side,local.winner===side?local.runner:local.winner]:[local.winner,local.runner]}
       yours={alp} share={inFinal(local,side)?shareOf(local,side):50+local.margin} standing={g.standing} onCount={setCounting} nation={nation} member={nominee?nominees[nominee].name:undefined} actions={<>
-      <button type="button" onClick={()=>reset(begin(random(),leader,nominee))}>New Campaign</button>
-      <button type="button" className="second" onClick={()=>reset({...begin(save.seed,leader,nominee),practice:trial||undefined,revision:save.revision})}>Replay Seed {save.seed}</button></>}>
+      <button type="button" onClick={()=>reset(begin(random(),leader,nominee,save.rules))}>New Campaign</button>
+      <button type="button" className="second" onClick={()=>reset({...begin(save.seed,leader,nominee,save.rules),practice:trial||undefined,revision:save.revision})}>Replay Seed {save.seed}</button></>}>
       <h3>First Preferences</h3>
       <Shares rows={Object.entries(local.primary).sort((x,y)=>y[1]-x[1]).map(([id,v])=>({name:result.names[id],value:v,text:v.toFixed(2)+'%'}))} of={Math.max(...Object.values(local.primary))}/>
       <h3>{mine.name} as Preferences Flow</h3>
       <dl className="flow">{trace.slice(1).filter(t=>trace[0].t[t.ex]>0).map(t=><Fragment key={t.ex}><dt>{result.names[local.codes[t.ex]]} excluded</dt><dd>{t.t[at]<0?'Out':t.t[at].toFixed(2)+'%'}</dd></Fragment>)}</dl>
       </Night>:
      done?<Outcome kicker={seat+' · Saturday 29 April 2028'} title={won?'Seat Retained':'Seat Lost'} line={pair} won={won} actions={<>
-      <button type="button" onClick={()=>reset(begin(random(),leader,nominee))}>New Campaign</button>
-      <button type="button" className="second" onClick={()=>reset({...begin(save.seed,leader,nominee),practice:trial||undefined,revision:save.revision})}>Replay seed {save.seed}</button></>}>
+      <button type="button" onClick={()=>reset(begin(random(),leader,nominee,save.rules))}>New Campaign</button>
+      <button type="button" className="second" onClick={()=>reset({...begin(save.seed,leader,nominee,save.rules),practice:trial||undefined,revision:save.revision})}>Replay seed {save.seed}</button></>}>
       <h3>First Preferences</h3>
       <Shares rows={Object.entries(local.primary).sort((x,y)=>y[1]-x[1]).map(([id,v])=>({name:result.names[id],value:v,text:v.toFixed(2)+'%'}))} of={Math.max(...Object.values(local.primary))}/>
       <h3>Labor as Preferences Flow</h3>
@@ -575,8 +589,8 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  {earned&&<p role="status">{unlockFailed?'Could not save this unlock.':nominees[nominee].name+' is now available as a candidate in every seat.'}</p>}
  <h3>First Preferences</h3>{local&&result?Object.entries(local.primary).sort((a,b)=>b[1]-a[1]).map(([id,v])=><div key={id}>{result.names[id]} · {v.toFixed(2)}%</div>):trace[0].t.slice(0,5).map((n,j)=><div key={j}>{parties[j]} · {n.toFixed(2)}%</div>)}
  <h3>Preference Count</h3>{trace.slice(1).filter(t=>trace[0].t[t.ex]>0).map(t=><p key={t.ex}>{local&&result?result.names[local.codes[t.ex]]:parties[t.ex]} excluded · Labor {t.t[0].toFixed(2)}%</p>)}
- <button onClick={()=>reset(begin(random(),leader,nominee))}>New Campaign</button>
- <button onClick={()=>reset({...begin(save.seed,leader,nominee),practice:trial||undefined,revision:save.revision})}>Replay seed {save.seed}</button></div>}
+ <button onClick={()=>reset(begin(random(),leader,nominee,save.rules))}>New Campaign</button>
+ <button onClick={()=>reset({...begin(save.seed,leader,nominee,save.rules),practice:trial||undefined,revision:save.revision})}>Replay seed {save.seed}</button></div>}
  </div>
  <div className="intel">
  <div className="boardNotes">
