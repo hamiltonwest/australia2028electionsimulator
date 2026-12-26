@@ -37,7 +37,7 @@ with sync_playwright() as w:
   p.locator('.pk-front .tcard').click()
   p.locator('.inspectCard[open] .tcard').click()
   p.wait_for_timeout(600)
-  assert 'CLASSIC TRAITS' in p.locator('.inspectCard').inner_text().upper()
+  assert 'CLASSIC TRAITS' not in p.locator('.inspectCard').inner_text().upper() and 'POLITICAL PROFILE' in p.locator('.inspectCard').inner_text().upper()
   p.keyboard.press('Escape')
   p.locator('.packPlay button').click()
   p.locator('.bd-pick [data-leader=bob_brown][aria-pressed=true]').wait_for()

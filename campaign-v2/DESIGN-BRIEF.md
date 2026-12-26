@@ -960,6 +960,7 @@ Proposed sequence — resolve cards, show dispatch, answer the national question
 | Local stakes and national stakes | `stakes.ts`, and `national` in `voting.ts`. National goals are `seatTargets` in `house.ts` |
 | Election night, rating, Margin Goal | `night.ts`, `Night.tsx`, `NightMap.tsx`, `night.css` |
 | Build page | `Build.tsx`, `build.css`, `progress.ts` (who can be picked) |
+| Collection, packs and trading cards | `Leaders.tsx`, `collection/` (`TradingCard.tsx`, `cards.css`, `cardDossiers.ts`, `leaderDossiers.ts`, `Wallet.tsx`, `Packs.tsx`, `packs.css`, `store.ts`, `profile.ts`, `catalogue.json`) |
 | Seat files and builder | `seatFiles.ts`, `map-tools/build-seat.py`, `check-seat.mjs`, `seat-shots.py`, `../campaign-geography/{play,local,edges}` |
 | Existing local events and question material | `events.ts`, `questions.json`, `catalogue.mjs`. Check the original campaign assets for full coverage. |
 
@@ -975,7 +976,7 @@ for policy in early adaptive organise; do
 done
 ```
 
-There are 119 tests at 24 December 2026. The table in section 3 is historical and reproduces only on the pre-C2b rules. For a gameplay release, run `npm run build` and include the generated `../campaign-build/` with the source. Each production build changes the release stamp and resets beta runs. Keep classic saves and collection progress separate. Documentation-only edits need no game rebuild.
+There are 159 tests at 26 December 2026. The table in section 3 is historical and reproduces only on the pre-C2b rules. For a gameplay release, run `npm run build` and include the generated `../campaign-build/` with the source. Each production build changes the release stamp and resets beta runs. Keep classic saves and collection progress separate. Documentation-only edits need no game rebuild.
 
 Serve the repository root with `python3 -m http.server 4917 --bind 127.0.0.1`. With Python Playwright and Chromium available, run these checks from `campaign-v2/` in a second terminal.
 
@@ -1052,7 +1053,7 @@ Three scenarios replace On a Knife Edge, Labor Recovery and Coalition Surge. Eac
 
 ## P4.0–P4.9 · Collection and inspection
 
-Open My Collection from the Campaign ’28 heading. The binder supports favourites, missing cards, search, pack and rarity filters, and inspection of the filtered results. The permanent wallet and album live outside release-specific campaigns. The shared inspector uses the same card face as Build. Tapping or clicking the card flips it, and swiping changes cards. Keep the controls limited to close and navigation. Preserve the separate candidate, leader and Vault editions. Use [the Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned) for the rollout and backup rules.
+Open My Collection from the Campaign ’28 heading. The binder supports favourites, missing cards, search, pack and rarity filters, and inspection of the filtered results. The permanent wallet and album live outside release-specific campaigns. The shared inspector uses the same canonical 340 × 475 px card face as Build, Pack Store reveals and turn dispatches, scaling the whole card uniformly when space is tight. Tapping or clicking the card flips it, and swiping changes cards. Keep the controls limited to close and navigation. Preserve the separate candidate, leader and Vault editions. Use [the Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned) for the rollout and backup rules.
 
 
 ### Campaign rewards
@@ -1063,7 +1064,7 @@ The first state pack should give the player at least one candidate they can imme
 
 ### P4.7 · Local leaders and advisers
 
-All 98 regular leadership editions have local campaign effects. Show the active strengths and weaknesses on the face, with the archived Classic rules clearly separated on the reverse. The archived effects never stack with campaign effects. A politician serving in both roles contributes both strengths and the candidate weakness once.
+All 98 regular leadership editions have local campaign effects. Show the active strengths and weaknesses and everyday party names on the face, with a Political Profile of real parliamentary roles, electorate or Senate state, running-mate ticket and public political character traits on the reverse instead of Classic rules. Candidates show an Electorate Profile with AEC 2025/2026 margins, electorate office hub, regional class and Census community profile. A politician serving in both roles contributes both strengths and the candidate weakness once.
 
 Keep the default leader first, then offer owned alternatives from the candidate’s party. Nationals can also choose Taylor. Independent candidates can retain the free campaign manager or appoint an owned independent adviser. The Store, pack reveals and Build must agree on who can play together. A leadership card never grants its candidate edition. National play remains limited to Albanese and Taylor.
 
@@ -1093,4 +1094,4 @@ Use monochrome portraits in setup for unlocked candidates and leaders too. Dim l
 
 Keep the main menu and Options in dark brown with gold accents and cream labels. Use light paper for reading, balances and profile transfers. Align primary and secondary actions in equal columns, give close controls a round 44 px target and use the same green collection progress bars in the Binder and Shop. Keep the mastery guide collapsible so the first cards appear sooner. On short landscape screens, put navigation beside the inspected card.
 
-[Card pickup](BUILD-BRIEF.md#card-pickup) should feel reversible. Start at the tapped portrait or card and return to the current edition on dismissal. Preserve the underlying filters, scroll position and pack reveal. Give the card a slight tilt and a gentle settle. Honour reduced motion and the animation speed control throughout.
+[Card pickup](BUILD-BRIEF.md#card-pickup) should feel reversible and tactile. Start at the tapped portrait or card, hide the resting source card (`data-lifted`) while it is held up so it never doubles up, and return to the current edition on dismissal. Preserve the underlying filters, scroll position and pack reveal. Lift along a 3D spring arc with a diagonal foil sheen sweep, responsive 3D tilt and specular glare. Honour reduced motion and the animation speed control throughout.

@@ -46,6 +46,8 @@ export function Portrait({interaction,person,party,candidate,choose,label,badge,
  // Beta: every card wears its own party's colour and crest, as in the original campaign.
  const code=trial?(given??(person.party==='LNP'?'LIB':person.party==='ONP'?'ON':person.party)):''
  const nat=trial&&(code==='NAT'||nationals.has(person.name)),pc=trial?(nat?'#006946':partyCard[code]?.[0]):undefined,logo=nat?'nat':partyCard[code]?.[1]
+ const partyLabel=trial?(nat?'Nationals':code==='DEM'?'Democrats':code==='KAP'?'Katter’s Party':coalition?'Coalition':parties[code]?.[0]??'Labor'):undefined
+ const shownTeam=trial&&team==='Katter’s Australian'?'Katter’s Party':team
  return <div className="cardSlot">
  <button {...interaction?.events} aria-label={interaction?.label} className={'cmp-ltile tcard r-'+person.grade+(interaction?.classes??'')} data-leader={party} data-nominee={candidate} onClick={choose} style={{...interaction?.style,...(trial?{'--nl':Math.max(14,person.name.length)}:{}),...(pc?{'--pc':pc}:{})} as React.CSSProperties}>
  <span className="tc-3d"><span className="tc-flip"><span className="tc-face tc-front" aria-hidden={interaction?.reverse}>
@@ -54,7 +56,7 @@ export function Portrait({interaction,person,party,candidate,choose,label,badge,
  team&&!coalition&&team!=='Labor'?<b className="teamMark">{team}</b>:person.grade==='V'?<b>{person.party}</b>:<img className="crest" src={'../assets/img/logos/'+(coalition?'lnp':'alp')+'.png'} alt=""/>}</span>
  <span className={'tc-art'+(art?' cork':'')}>{art??<img className="lt-ph" src={'../'+person.art.src} alt="" style={{objectPosition:person.art.pos}}/>}
  <i className="tc-holo"/>{trial&&<i className="tc-glare" aria-hidden="true"/>}<span className="lt-badge ch">{badge}</span></span>
- <span className="tc-type">{team??(person.grade==='V'?'Vault guest':trial&&parties[code]?parties[code][0]:coalition?'Coalition':'Labor')} <small>{caption}</small></span>
+ <span className="tc-type">{shownTeam??partyLabel??(person.grade==='V'?'Vault guest':coalition?'Coalition':'Labor')} <small>{caption}</small></span>
  <span className="tc-moves">
  <span className="pk good"><b>+ {good}</b><br/>{modifierText(bonus)}</span>
  <span className="pk bad"><b>− {bad}</b><br/>{modifierText(cost)}</span>

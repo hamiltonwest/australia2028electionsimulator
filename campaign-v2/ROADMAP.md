@@ -2,13 +2,13 @@
 
 New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
-## Where things stand · 24 December 2026
+## Where things stand · 26 December 2026
 
 **In the beta now**
 
 - **Main menu** opens the beta with Play, Shop, Binder, Options and Quit Game. Use [direct setup](https://electionsimulator2028.au/campaign-build/?effects=1#play) to skip it. The menu shares the setup screen’s typography and rounded controls. The map respects reduced motion. [Menu brief](BUILD-BRIEF.md#main-menu).
 
-- **Menus and card inspection** share responsive controls and panel transitions. Cards lift from the Binder, Pack Store, pack reveal, Balances or setup ticket. Closing returns the inspected card to its place. [Interaction brief](BUILD-BRIEF.md#card-pickup).
+- **Menus and card inspection** share responsive controls and panel transitions. Politician cards keep Classic’s canonical 340 × 475 px frame everywhere (setup, pack reveals, inspector and turn dispatches), scaling uniformly via `--cs` when space is tight on phones or multi-card fans. Cards lift in a 3D spring arc with a diagonal foil sheen while hiding the resting card underneath so it never doubles up, and backs show real Electorate Profile or Political Profile dossiers instead of Classic rules. [Interaction brief](BUILD-BRIEF.md#card-pickup).
 - **Options → Save / Load Profile** transfers Classic and beta progress by text file or code. All five Classic cheats work in the beta. Setup portraits use greyscale for both Ready and Locked entries. [Profile controls](BUILD-BRIEF.md#profile-controls)
 - All 150 seats, each played for its sitting member's party, with its own map, areas, stops, par and how-to-vote card.
 - **H5 · National preference deals** give both leaders an editable party ticket on day 8. Preview House changes, then see the rival response on day 9. [Rules](PREFERENCES-BRIEF.md) and [first measurements](BALANCE-B2.md).

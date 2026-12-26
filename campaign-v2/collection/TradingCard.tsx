@@ -2,6 +2,8 @@ import {useEffect,useLayoutEffect,useRef,useState,type ComponentProps,type CSSPr
 import {animationPace} from '../motion'
 import {Portrait} from '../Leaders'
 import {byId} from './catalogue'
+import {packName} from './access'
+import {candidateDossier,leaderDossier} from './cardDossiers'
 import {progress,type Career} from './mastery'
 import type {Profile} from './profile'
 import './cards.css'
@@ -76,29 +78,31 @@ function useCardMotion(inspecting:boolean,next?:(step:number)=>void){
 function Back({card,reverse,owned,finish,career}:{career?:Career,card:Face,reverse:boolean,owned:boolean,finish:string}){
  const c=byId.get(card.id),[good,bonus,bad,cost]=card.traits
  const rank=progress(career)
- const role=c?.kind==='candidate'?c.seat+' · '+c.pool:card.caption
+ const seat=c?.kind==='candidate'?c.seat!:card.candidate?card.caption:undefined
+ const personId=c?.person??card.party??(card.coalition?'angus_taylor':'anthony_albanese')
+ const dossier=seat&&c?.kind==='candidate'?candidateDossier(seat,c.party,card.service):leaderDossier(personId,c?.ticket??[],card.service)
  return <span className="tc-face tc-back" aria-hidden={!reverse}>
   <i className="tc-shine" aria-hidden="true"/>
   <span className="tc-bscroll">
-   <span className="tc-bhead"><span><b>{card.person.name}</b><small>{role} · {card.badge}</small></span></span>
+   <span className="tc-bhead"><span><b>{card.person.name}</b><small>{dossier.subtitle}</small></span></span>
    {owned&&c&&<span className="tc-bsec careerBack">
     <b className="tc-bk">Card Mastery · {rank.stars} / 5 ★</b>
-    <span className="tc-btxt">{rank.next?rank.points+' / '+rank.next+' points to next star':'Mastered · '+rank.points+' points'}</span>
-    <span className="tc-btxt">Campaigns {career?.runs??0} · Wins {career?.wins??0} · Targets met {career?.goals??0}</span>
+    <span className="tc-btxt">Campaigns {career?.runs??0} · Wins {career?.wins??0} · Targets met {career?.goals??0} · {rank.next?rank.points+' / '+rank.next+' points':'Mastered · '+rank.points+' points'}</span>
    </span>}
-   <span className="tc-bsec"><b className="tc-bk">{c?.ticket.length?'The Ticket':'Campaign'}</b>
-    <span className="tc-btxt">{c?.ticket.length?c.ticket.join(' · '):card.caption}
-     {card.service&&<> · Elected {card.service[0]} · {card.service[1]} years in Parliament</>}</span></span>
-   <span className="tc-bsec"><b className="tc-bk">{card.caption==='Classic'?'Classic Traits':'Campaign Traits'}</b>
-    <span className="tc-btxt"><b>+ {good}</b>{bonus}</span>
-    <span className="tc-btxt"><b>− {bad}</b>{cost}</span></span>
-   {c&&c.kind!=='candidate'&&card.caption!=='Classic'&&<span className="tc-bsec">
-    <b className="tc-bk">Classic Traits · Original Game Only</b>
-    <span className="tc-btxt"><b>+ {c.traits[0]}</b>{c.traits[1]}</span>
-    <span className="tc-btxt"><b>− {c.traits[2]}</b>{c.traits[3]}</span>
-   </span>}
+   <span className="tc-bsec">
+    <b className="tc-bk">{dossier.heading}</b>
+    {dossier.ticket&&<span className="tc-btxt tc-bticket">{dossier.ticket}</span>}
+    {dossier.lines.map((line,i)=><span key={i} className="tc-btxt">{line}</span>)}
+    {dossier.traits&&<>
+     <span className="tc-btxt"><b>{dossier.traits[0]}</b>{dossier.traits[1]}</span>
+     <span className="tc-btxt"><b>{dossier.traits[2]}</b>{dossier.traits[3]}</span>
+    </>}
+   </span>
+   <span className="tc-bsec"><b className="tc-bk">Campaign Traits</b>
+    <span className="tc-btxt tc-bgood"><b>+ {good}</b>{bonus}</span>
+    <span className="tc-btxt tc-bbad"><b>− {bad}</b>{cost}</span></span>
    {c&&<span className="tc-bsec"><b className="tc-bk">Your Collection</b>
-    <span className="tc-btxt">No. {c.number} · {owned?'Collected':'Uncollected'}{finish==='f2'?' · Prism':finish==='f1'?' · Platinum':finish.startsWith('set:')?' · Set frame':''}</span>
+    <span className="tc-btxt">No. {c.number} · {owned?'Collected':'Uncollected · '+packName(c)}{finish==='f2'?' · Prism':finish==='f1'?' · Platinum':finish.startsWith('set:')?' · Set frame':''}</span>
    </span>}
    <span className="tc-cred">{card.art&&card.person.grade!=='V'?'Parliamentary portrait from the simulator member directory.':card.person.art.credit}</span>
   </span>

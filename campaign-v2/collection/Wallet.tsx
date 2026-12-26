@@ -6,20 +6,21 @@ import {useRef,useState} from 'react'
 import {backup,restore,type Profile} from './profile'
 import {cards,type Edition} from './catalogue'
 import {Inspector,type Face} from './TradingCard'
-import {memberService} from '../service'
+import {leaderService,memberService} from '../service'
 import {costs,income} from './rewards'
 import {Binder} from './Binder'
+import {leaderDossiers} from './leaderDossiers'
 import './wallet.css'
 
 function archiveFace(c:Edition,render:(c:Edition)=>React.ReactNode):Face{
  const local=c.kind==='candidate'
  const id=c.person as Leader
- const leader=!local&&c.adapted?leaders[id]:undefined
+ const leader=!local?leaders[id]:undefined
  const traits=leader?[leader.strength,effects[id][0],leader.liability,effects[id][1]]:c.traits
  return {id:c.id,person:{...c,number:+c.number||0,total:116},traits,
   badge:local?'Candidate':c.kind==='vault'?'Vault Legend':c.pool==='IND'?'Campaign Adviser':'Party Leader',
-  caption:c.seat??(leader?'Local Campaign':'Classic'),code:local?c.party:c.pool==='ONP'?'ON':c.pool,
-  service:c.seat?memberService[c.seat]:undefined,art:local?render(c):undefined}
+  caption:c.seat??leaderDossiers[id]?.[0]??'Party-Wide',code:local?c.party:c.pool==='ONP'?'ON':c.pool,
+  service:c.seat?memberService[c.seat]:c.kind!=='vault'?leaderService[id]:undefined,art:local?render(c):undefined}
 }
 export function Wallet({launcher,value,render,refresh,play}:{launcher?:(binder:()=>void,shop:()=>void)=>React.ReactNode,play:(ticket:Ticket)=>void,refresh:()=>void,value:Profile|null,render:(c:Edition)=>React.ReactNode}){
  const [inspect,show]=useState<{items:Edition[],index:number}>()

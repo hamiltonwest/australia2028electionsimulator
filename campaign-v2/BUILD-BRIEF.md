@@ -1,6 +1,6 @@
 # Campaign ’28 | The campaign build page
 
-**Status (24 December 2026):** P1, P2 and P3 are in the beta, with all 150 seats modelled. P4.0–P4.2 add the catalogue, shared profile and inspection. P4.3 adds the binder and pack-based eligibility. P4.4 adds shared campaign rewards. P4.5 adds regular packs and doubled beta rewards. P4.6 adds the Pack Store. P4.7 adapts all remaining regular leaders. P4.8 enables Vault purchases. P4.9 adds card mastery. N1 begins the new turn cards.
+**Status (26 December 2026):** P1, P2 and P3 are in the beta, with all 150 seats modelled. P4.0–P4.2 add the catalogue, shared profile and inspection. P4.3 adds the binder and pack-based eligibility. P4.4 adds shared campaign rewards. P4.5 adds regular packs and doubled beta rewards. P4.6 adds the Pack Store. P4.7 adapts all remaining regular leaders. P4.8 enables Vault purchases. P4.9 adds card mastery. Politician trading cards use Classic’s canonical 340 × 475 px size with uniform `--cs` scaling, 3D spring lift and real electorate/political dossiers on the reverse. N1 begins the new turn cards.
 
 The page where a campaign is set up: who you play, where, under which leader, with which cards. It replaces the beta's two plain setup steps and brings in the classic campaign's leader select, Binder and Store. It uses the desk's look (DESIGN-BRIEF section 2D). **Every sitting MP can be previewed.**
 
@@ -12,9 +12,9 @@ Use the shared electorate outlines, one gently moving background layer and the s
 
 ### Card pickup
 
-Use one inspector for setup, the Binder, Balances, Pack Store previews and revealed cards. Measure the visible source when opening and the current card’s source again when closing. Move the viewer from that position to the centre over 330 ms. Ease back over 235 ms on Close, Escape or a tap outside. If the source is off screen, use a small centred zoom. Swiping or using the arrows changes cards in place. Tap the inspected card to flip. Keep the lift on a separate wrapper so hover tilt, foil and flip continue independently.
+Every politician card in the beta renders at Classic’s canonical 340 × 475 px frame (`192 px` art window) across setup, Pack Store reveals, the inspector and turn dispatches, and scales uniformly with `transform: scale(var(--cs))` whenever a phone viewport or multi-card fan has less room. Use one inspector for setup, the Binder, Balances, Pack Store previews and revealed cards. Measure the visible source when opening, mark it `[data-lifted]` so the resting card underneath hides cleanly without doubling up, and move the lifted card along a 3D spring arc to the centre over 330 ms with a diagonal foil sheen sweep. Updating the card via swipe or arrows moves `[data-lifted]` to the new resting slot and sweeps the sheen again. Ease back over 235 ms on Close, Escape or a tap outside, restoring the resting card once landed. If the source is off screen, use a centred 3D zoom. Tap the inspected card to flip with a mid-turn foil glint. Keep the lift on `.inspectLift` and elevation shadows as `box-shadow` on `.tc-face` so 3D hover tilt, specular glare and flip run without compositing stalls.
 
-Use the shared speed preference. Fast takes 40% of normal time. Instant and reduced motion skip pickup and return. Run `python3 pickup-browser.py 4917` for geometry, early dismissal and speed checks, then `python3 collection-browser.py 4917` for the card faces, archive and setup.
+Use the shared speed preference. Fast takes 40% of normal time. Instant and reduced motion skip pickup, sheen and return. Run `python3 pickup-browser.py 4917` for geometry, hidden-origin, early dismissal and speed checks, then `python3 collection-browser.py 4917` for the card faces, dossiers and setup.
 
 ### Profile controls
 
@@ -240,9 +240,9 @@ The Campaign ’28 heading opens My Collection. Read the original permanent wall
 
 ### P4.2 · Interactive trading cards
 
-Open a card from Build or select an owned edition in My Collection. Tap or click either face to turn it over. Enter and Space work on the focused card. There is no separate flip control. Swipe or use the arrows to inspect adjacent cards, and press Escape to return. Vertical movement scrolls long backs. The classic frame, foil, flip and glare styles come from campaign.css through the Vite extractor. The viewer adapts the original pointer geometry for touch and respects reduced motion.
+Open a card from Build or select an edition in My Collection or the Binder. Tap or click either face to turn it over. Enter and Space work on the focused card. There is no separate flip control. Swipe or use the arrows to inspect adjacent cards, and press Escape to return. Vertical movement scrolls long backs if needed. The classic frame, foil, flip and glare styles come from campaign.css through the Vite extractor, locked to Classic’s canonical 340 × 475 px proportions and scaled uniformly on smaller viewports. The viewer adapts the original pointer geometry for touch and respects reduced motion.
 
-Build displays current campaign traits. The archive labels original leadership rules as Classic. Viewing an unadapted card never activates its old effects. The Binder grid opens this same viewer. Run `python3 collection-browser.py 4917` and `python3 collection-restore-browser.py 4917` against a build served from the repository root.
+Card fronts show active campaign traits and everyday party names. Card backs replace Classic rules with an Electorate Profile for candidates (AEC 2025/2026 two-candidate result, electorate office hub, AEC regional class and Census community profile) or a Political Profile for leaders and Vault Legends (parliamentary office, electorate or Senate state, running-mate ticket and two public political character traits), followed by Card Mastery, Campaign Traits, Your Collection and portrait credit. Run `python3 collection-browser.py 4917` and `python3 collection-restore-browser.py 4917` against a build served from the repository root.
 
 
 ### P4.3 · Binder and pack access
@@ -310,7 +310,7 @@ Use `localLeaders` for Build, playable draws and Store suggestions. An owned com
 
 Use Classic’s vaultPackStatus and applyVaultPack with the catalogue’s original IDs and Nationals subdivision. Labor has five Legends, Liberal five, Nationals four and Greens one. Collect all 15 to open KAP, then obtain Katter to open both Democrats. Each tear spends 1,000 Dust, so all 18 cost 18,000 Dust from empty. Preserve Pack Tokens, regular pack counters and prior timestamps. Save the Classic ownership record, beta edition, purchase count, Dust balance and single-card receipt together. A restored receipt is already paid.
 
-Build with a Legend prefers an owned same-party candidate. Otherwise use the Legend in both local roles, using the existing guest rule in Corio for a party without a matching seat. The player reviews the ticket before launch. Classic rules remain on the reverse for reference.
+Build with a Legend prefers an owned same-party candidate. Otherwise use the Legend in both local roles, using the existing guest rule in Corio for a party without a matching seat. The player reviews the ticket before launch. Vault Legends carry their everyday party name on the front and a historical Political Profile on the reverse.
 
 Run `node --test vault-packs.test.mjs` and `python3 vault-browser.py 4917`. The tests cover six pools, gating, duplicate prevention, backups, rejected writes, recovery and a local ticket after a single-card reveal. Repeat regular pack and Store checks alongside these tests.
 

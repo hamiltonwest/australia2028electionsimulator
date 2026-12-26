@@ -34,7 +34,7 @@ with sync_playwright() as w:
   flip()
   p.wait_for_timeout(500)
   assert 'CAMPAIGN TRAITS' in viewer.inner_text().upper()
-  assert 'CLASSIC TRAITS' in viewer.inner_text().upper()
+  assert 'CLASSIC TRAITS' not in viewer.inner_text().upper() and 'POLITICAL PROFILE' in viewer.inner_text().upper()
   p.keyboard.press('ArrowRight')
   assert 'Hastie' not in viewer.inner_text()
   p.keyboard.press('Escape')
