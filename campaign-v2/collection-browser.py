@@ -30,7 +30,7 @@ with sync_playwright() as w:
    card=viewer.locator('.tcard')
    if width<980:card.tap()
    else:card.click()
-  assert viewer.locator('.inspectActions button').count()==2
+  assert viewer.locator('button:not(.tcard)').count()==0
   flip()
   p.wait_for_timeout(500)
   assert 'CAMPAIGN TRAITS' in viewer.inner_text().upper()
@@ -59,7 +59,7 @@ with sync_playwright() as w:
   p.screenshot(path=f'/tmp/back{width}.png')
   assert 'VIC–010' in dialog.inner_text(),dialog.inner_text()
   assert dialog.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
-  dialog.locator('[aria-label="Next card"]').click()
+  p.keyboard.press('ArrowRight')
   assert dialog.locator('.foil-2').count()==1
   flip()
   p.wait_for_timeout(550)
@@ -73,14 +73,16 @@ with sync_playwright() as w:
    p.wait_for_timeout(500)
   p.locator('.bd-card.solo .tcard').click()
   dialog.wait_for()
-  assert not dialog.locator('.inspectActions button').count()
+  assert not dialog.locator('button:not(.tcard)').count()
   flip()
   p.wait_for_timeout(550)
   assert dialog.locator('.flipped').count()==1
   flip()
   p.wait_for_timeout(550)
   assert not dialog.locator('.flipped').count()
-  dialog.locator('[aria-label="Close card"]').click()
+  if width<980:p.touchscreen.tap(8,8)
+  else:p.mouse.click(8,8)
+  dialog.wait_for(state='detached')
   print(width,'cards OK',flush=True)
   assert not errors,errors
   p.close()

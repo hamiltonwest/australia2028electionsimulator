@@ -170,6 +170,7 @@ export function Inspector({cards,album,start,close,origin,onSelect}:{origin:(ind
  const [index,setIndex]=useState(start)
  const stepDir=useRef(1)
  const lifted=useRef<HTMLElement|null>(null)
+ const outsideDown=useRef(true)
  const current=cards[index]
  const dialog=useRef<HTMLDialogElement>(null)
  const inner=useRef<HTMLDivElement>(null)
@@ -193,16 +194,14 @@ export function Inspector({cards,album,start,close,origin,onSelect}:{origin:(ind
   const fit=()=>{
    const box=inner.current
    if(!box)return
-   const side=innerHeight<=520&&innerWidth>=530
-   const overhead=side?20:next?138:78
-   const sideW=side?186:24
-   const cs=Math.max(.42,Math.min(1,(innerWidth-sideW)/CARD_W,(innerHeight-overhead)/CARD_H))
+   // Reserve headroom for the 3D perspective flip (475 * 1100 / 930 ≈ 562 px) so top and bottom never clip.
+   const cs=Math.max(.36,Math.min(1,(innerWidth-32)/CARD_W,(innerHeight-28)/(CARD_H+96)))
    box.style.setProperty('--cs',cs.toFixed(4))
   }
   fit()
   window.addEventListener('resize',fit)
   return ()=>window.removeEventListener('resize',fit)
- },[!!next])
+ },[])
 
  // Measure in viewport coordinates before hiding the resting source card.
  function restingPose(source?:Element|null){
@@ -266,7 +265,12 @@ export function Inspector({cards,album,start,close,origin,onSelect}:{origin:(ind
  }
  return <dialog ref={dialog} className="inspectCard cmp bd-stage" aria-label="Inspect campaign card" onClose={()=>{if(lifted.current){delete lifted.current.dataset.lifted;lifted.current=null};close()}}
    onCancel={e=>{e.preventDefault();dismiss()}}
-   onClick={e=>{if(e.target===e.currentTarget)dismiss()}}
+   onPointerDown={e=>{outsideDown.current=!(e.target as Element).closest('.tcard')}}
+   onClick={e=>{
+    const outside=outsideDown.current&&!(e.target as Element).closest('.tcard')
+    outsideDown.current=true
+    if(outside)dismiss()
+   }}
    onKeyDown={e=>{
     if(next&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();next(e.key==='ArrowRight'?1:-1)}
     if(e.key==='ArrowDown'||e.key==='ArrowUp') {
@@ -275,14 +279,7 @@ export function Inspector({cards,album,start,close,origin,onSelect}:{origin:(ind
     }
    }}>
    <div ref={inner} className="inspectInner">
-    <div className="inspectBar"><span aria-live="polite">{current.badge} · {current.caption}</span>
-     <button onClick={dismiss} aria-label="Close card">×</button></div>
     <div ref={lift} className="inspectLift"><TradingCard key={current.id+index} card={current} album={album} next={next}/></div>
-    {next&&<div className="inspectActions">
-     <button onClick={()=>next(-1)} aria-label="Previous card">←</button>
-     <span>{index+1} / {cards.length}</span>
-     <button onClick={()=>next(1)} aria-label="Next card">→</button>
-    </div>}
    </div>
   </dialog>
 }
