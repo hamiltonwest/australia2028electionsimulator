@@ -2,6 +2,7 @@ import {memo} from 'react'
 import {artSrc,cardArt} from './cardArt'
 import {ModIcon,ruleIcon} from './Mod'
 import type {Delta} from './compare'
+import {shortPair} from './recipes'
 import {cardNumber,cardTotal,flavour,shortRule,type Rule} from './cardRules'
 
 export type Tier='common'|'uncommon'|'rare'|'legendary'
@@ -26,9 +27,16 @@ const Line=({row,tag,reach}:{row:number,tag:string,reach:number})=><span classNa
 
 const signed=(n:number)=>(n>0?'+':n<0?'−':'')+Math.abs(n)
 /** What the plan gains or loses if this card replaces the chosen one. Less stamina left is a minus. */
-const Swap=({delta:{stamina,reach,short,pair,lost}}:{delta:Delta})=><span className="ribbon swapNote" data-warn={!!short||!!lost&&!pair||undefined}>
+const Swap=({delta:{stamina,reach,short,pair,lost}}:{delta:Delta})=><span className="ribbon swapNote" data-warn={!!short||!!lost||undefined}>
  <span>{stamina!==0&&<><ModIcon of="stamina"/>{signed(stamina)}<span className="srOnly"> stamina left, </span></>}{(reach!==0||stamina===0)&&<><ModIcon of="reach"/>{reach?signed(reach):'Same'}<span className="srOnly"> reach. </span></>}</span>
- {short>0?<small>{short} short</small>:pair?<small>★ {pair}</small>:lost&&<small>Breaks Pair</small>}</span>
+ {(short>0||lost||pair)&&<small><span className="srOnly">{[short>0&&short+' stamina short',lost&&'Lose '+lost,!short&&pair&&'Gain '+pair].filter(Boolean).join('. ')}. </span>
+  <span aria-hidden="true">{short>0?short+' short':lost&&pair?<><i>{shortPair(lost)}</i> → {shortPair(pair)}</>:lost?'Lose '+shortPair(lost):'★ '+shortPair(pair)}</span></small>}</span>
+
+/** Phones use the pair's short name, so the photo and the place still show. */
+const Hint=({text}:{text:string})=>{
+ const [,name,plus]=text.match(/^(.*?)( \+\d+)?$/)!
+ return <span className="ribbon hintNote"><span className="wide">★ {text}</span><span className="slim">★ {shortPair(name)}{plus}</span></span>
+}
 
 // Colour the number as well as signing it.
 const Amount=({rule:{kind,text}}:{rule:Rule})=>{
@@ -82,7 +90,8 @@ export const HandCard=memo(function HandCard({row,id,name,cost,reach,tag,rules,r
  const lines=effectLines(rules.filter(r=>r.kind!=='pair'&&r.when!=='Polling place'))
  return <span className="pcard">
   <span className="pcArt"><Photo id={id}/>{no&&<span className="stopNo" data-rival={rival||undefined}><span className="srOnly">Stop </span>{no}{rival&&<><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 0h1.600v1H11L8.800 4 11 7H2.600v7H1z"/></svg><span className="srOnly">, rival here</span></>}</span>}
-   {delta?<Swap delta={delta}/>:hint?<span className="ribbon">★ {hint}</span>:site?.trim()&&<span className="siteTag">{polling&&<><ModIcon of="votes"/><span className="srOnly">Polling place, counts in full. </span></>}<span>{site}</span></span>}</span>
+   {/* The place stays readable under a hint or a swap preview. */}
+   <span className="artFoot">{delta?<Swap delta={delta}/>:hint&&<Hint text={hint}/>}{site?.trim()&&<span className="siteTag">{polling&&<><ModIcon of="votes"/><span className="srOnly">Polling place, counts in full. </span></>}<span>{site}</span></span>}</span></span>
   <span className="pcHead"><span className="coin" aria-hidden="true">{cost}</span><b className="pcName" data-long={title.length>22?'very':title.length>18?'yes':undefined}>{title.replace('Pre-Poll','Pre\u2011Poll')}</b><span className="srOnly">, {cost} stamina. </span></span>
   <Line {...{row,tag,reach}}/>
   <span className="pcText"><span className="pcNote">{lines.length?lines.map((line,i)=><span className="effectLine" key={i} data-many={line.length>2||undefined}>{line.map(({rule:r,text},j)=><span key={j} className="effect" data-tight={text.length<6||undefined} title={r.when+' '+r.text}><ModIcon of={ruleIcon(r)}/><span aria-hidden="true">{text}</span><span className="srOnly">{r.when} {r.text}. </span></span>)}</span>):<span className="none">No extra effects</span>}</span></span>

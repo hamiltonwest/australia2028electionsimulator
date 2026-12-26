@@ -1,6 +1,7 @@
 import {daily,DAYS} from './days.ts'
 import {byCrowd,type Vote} from './voting.ts'
 import {shuffled} from './trail.ts'
+import {paid} from './recipes.ts'
 
 export type Card={poll?:true,swap?:true,original?:string,relief?:number,meeting?:boolean,carried?:boolean,contested?:boolean,id:string,name:string,cost:number,next:number,text:string,tag:string,reach:number}
 function card(id:string,name:string,cost:number,next:number,text:string,tag:string,reach:number):Card{
@@ -77,18 +78,10 @@ export type Hand=[Card[],Card[],Card[]]
 export type Pick3=[Card,Card,Card]
 export const isForum=(c:Card)=>c.id==='forum'||c.id==='listen'
 export const nextStamina=(cards:Card[])=>Math.max(7,Math.min(15,10+cards.reduce((n,c)=>n+c.next,0)))
-export function combo([v,d,c]:Pick3){
- if(c.meeting)return {name:'',boost:0,discount:0}
- if((v.id==='rival'||daily&&v.contested)&&d.id==='forum'&&c.id==='volunteers')return {name:'Taking the Fight to Them',boost:12,discount:0}
- if(v.id==='platform'&&d.id==='commute')return {name:'Morning Rush',boost:9,discount:1}
- if(v.id==='hall'&&isForum(d))return {name:'Packed Hall',boost:9,discount:1}
- if(v.id==='tv'&&d.id==='night')return {name:'National Audience',boost:11,discount:1}
- if(v.id==='office'&&d.id==='letters')return {name:'Inbox Cleared',boost:10,discount:1}
- if(d.id==='photo'&&c.id==='camera')return {name:'Front Page',boost:10,discount:1}
- if(v.tag==='media'&&d.tag==='media'&&c.tag==='media')return {name:'Prime Time',boost:10,discount:1}
- if(v.tag==='local'&&d.tag==='local'&&c.tag==='local')return {name:'Retail Politics',boost:8,discount:1}
- if(d.tag===c.tag&&d.tag!=='rest')return {name:d.tag==='media'?'On Message':'Ground Game',boost:5,discount:0}
- return {name:'',boost:0,discount:0}
+/** The pair these cards are paid for. The list, and which one wins, is in recipes.ts. */
+export function combo(plan:Pick3){
+ const {name,boost,discount}=paid(plan)??{name:'',boost:0,discount:0}
+ return {name,boost,discount}
 }
 export const cost=(p:Pick3)=>p.reduce((n,c)=>n+c.cost,0)-combo(p).discount
 export function combinations([v,d,c]:Hand){

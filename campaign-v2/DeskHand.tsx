@@ -7,7 +7,7 @@ import {ModIcon,withIcons,type Modifier} from './Mod'
 import {CardReader} from './CardReader'
 import {MapToggle,PairSheet,Tray,useHold,usePhone,useSwipe} from './PhoneHand'
 import {fromTray,toTray} from './deskMotion'
-import type {Delta,PairPlan} from './compare'
+import type {Delta,PairGap,PairPlan} from './compare'
 import type {Rule} from './cardRules'
 
 export type Spot={id:string,name:string,cost:number,reach:number,tag:string,rules:Rule[],rival?:boolean,site?:string,tier?:Tier,hint?:string,
@@ -28,8 +28,8 @@ export function RowLimit({tracks,row,count,last,swapped,swap}:{tracks:Attributes
  </div>
 }
 
-function Row({k,cards,selected,pinned,combo,last,phone,limit,play,pin,read,peek}:{phone:boolean,k:number,cards:Spot[],selected:number,pinned:number,combo:boolean,last:boolean,limit?:ReactNode,
- play:(j:number)=>void,pin:(j:number)=>void,read:(j:number)=>void,peek:(text?:string)=>void}){
+function Row({k,cards,selected,pinned,combo,last,phone,limit,partners,play,pin,read,peek}:{partners:ReadonlySet<number>,phone:boolean,k:number,cards:Spot[],selected:number,pinned:number,combo:boolean,last:boolean,limit?:ReactNode,
+ play:(j:number)=>void,pin:(j:number)=>void,read:(j:number)=>void,peek:(j:number,text?:string)=>void}){
  const hold=useHold(read)
  return <section className={'suit s'+k} aria-label={rows[k]}>
   <span className="suitTag"><Glyph row={k}/>{rows[k]}{selected>=0&&<i aria-label="chosen">✓</i>}</span>
@@ -37,11 +37,11 @@ function Row({k,cards,selected,pinned,combo,last,phone,limit,play,pin,read,peek}
   {cards.map((c,j)=>{
    const on=selected===j,held=pinned===j,canPin=!on&&!last&&!c.carried&&!c.blocked
    return <div key={c.id+c.name} data-fresh={c.fresh||undefined} style={{'--at':j} as CSSProperties}
-    className={'handSlot'+(on?' playing':'')+(held?' pinned':'')+(c.carried?' carried':'')+(on&&combo?' inCombo':'')}>
+    className={'handSlot'+(on?' playing':'')+(held?' pinned':'')+(c.carried?' carried':'')+(on&&combo?' inCombo':'')} data-partner={!on&&partners.has(j)||undefined}>
     <div className="frame" data-row={k} data-tier={c.tier??'common'} data-rival={c.rival||c.tag==='Rival'||undefined}>
      <button type="button" data-card={c.id} aria-pressed={on} onClick={()=>play(j)} {...hold(j)}
-      onPointerEnter={e=>{if(e.pointerType!=='touch')peek(on?undefined:c.swap)}} onPointerLeave={()=>peek()}
-      onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))peek(on?undefined:c.swap)}} onBlur={()=>peek()}>
+      onPointerEnter={e=>{if(e.pointerType!=='touch')peek(j,on?undefined:c.swap)}} onPointerLeave={()=>peek(-1)}
+      onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))peek(j,on?undefined:c.swap)}} onBlur={()=>peek(-1)}>
       <HandCard row={k} id={c.id} name={c.name} cost={c.cost} reach={c.reach} tag={c.tag} rules={c.rules} rival={c.rival} site={c.site} tier={c.tier} hint={c.hint??(c.carried&&!on?'Kept for today':undefined)} delta={phone&&!on&&!c.delta?.block?c.delta:undefined}/></button>
      <span className="sheen" aria-hidden="true"/><span className="glare" aria-hidden="true"/>
     </div>
@@ -54,11 +54,17 @@ function Row({k,cards,selected,pinned,combo,last,phone,limit,play,pin,read,peek}
 
 type Hand={hand:Spot[][],selected:number[],pins:number[],combo:boolean[],last:boolean,dealKey:number,
  stamina:{total:number,spent:number,next?:number,travel?:number},undo?:()=>void,tools?:ReactNode,
- limit:(k:number)=>ReactNode,play:(k:number,j:number)=>void,unplay:(k:number)=>void,pairs:PairPlan[],pin:(k:number,j:number)=>void,
+ limit:(k:number)=>ReactNode,play:(k:number,j:number)=>void,unplay:(k:number)=>void,pairs:PairPlan[],gaps:PairGap[],pin:(k:number,j:number)=>void,
  view:number,setView:(n:number)=>void,act:RefObject<((j:number)=>void)|undefined>,plan:Omit<PlanProps,'root'|'peek'>}
-export function DeskHand({hand,selected,pins,combo,last,dealKey,stamina,undo,tools,limit,play:commitPlay,unplay,pairs,pin,view,setView,act,plan}:Hand){
+export function DeskHand({hand,selected,pins,combo,last,dealKey,stamina,undo,tools,limit,play:commitPlay,unplay,pairs,gaps,pin,view,setView,act,plan}:Hand){
  const root=useRef<HTMLDivElement>(null)
- const [peek,setPeek]=useState<string>()
+ const [peek,setPeek]=useState<string>(),[at,look]=useState<readonly [number,number]>()
+ // The cards that would make a pair with the one under the pointer. Signature pairs come first.
+ const partners=[0,1,2].map(()=>new Set<number>())
+ if(at){
+  const mine=pairs.filter(p=>p.slots[at[0]]&&p.cards[at[0]]===at[1]),best=mine.filter(p=>p.named)
+  for(const p of best.length?best:mine)p.cards.forEach((j,k)=>{if(k!==at[0]&&p.slots[k])partners[k].add(j)})
+ }
  const [reading,read]=useState<[number,number]>()
  useDeal(root,dealKey)
  useTilt(root)
@@ -99,17 +105,17 @@ export function DeskHand({hand,selected,pins,combo,last,dealKey,stamina,undo,too
  <div className="handArea" ref={root} data-row={view} data-full={full||undefined}>
   <div className={'staminaBar'+(left<0?' short':'')}>
    <span className="meter"><span className="segments" aria-hidden="true">{Array.from({length:stamina.total},(_,n)=><i key={n} data-lit={n<left} style={{'--n':n} as CSSProperties}><Cell/></i>)}</span>
-   <span className="staminaText" aria-live="polite"><span className="srOnly">Stamina </span><strong>{left<0?-left:<Ticker value={left}/>}</strong>{left<0?' short':' left'}<span className="srOnly"> of {stamina.total}</span></span>
+   <span className="staminaText" aria-live="polite"><span className="srOnly">Stamina </span>{phone&&stamina.spent>0&&<>{stamina.spent} used · </>}<strong>{left<0?-left:<Ticker value={left}/>}</strong>{left<0?' short':' left'}<span className="srOnly"> of {stamina.total}</span></span>
    <span className="nextStamina">{stamina.travel?<><ModIcon of="travel"/>Travel +1 · </>:''}{last?'Final turn':stamina.next===undefined?'':'Next '+stamina.next}</span></span>
    <span className="mapTools">
-   {phone&&pairs.length>0&&<PairSheet pairs={pairs} hand={hand} selected={selected} apply={cards=>{
-    cards.forEach((j,k)=>{if(selected[k]!==j){toTray(card(k,j),k);commitPlay(k,j)}})}}/>}
+   {pairs.length+gaps.length>0&&<PairSheet pairs={pairs} gaps={gaps} hand={hand} selected={selected} apply={cards=>{
+    cards.forEach((j,k)=>{if(selected[k]!==j){if(phone)toTray(card(k,j),k);commitPlay(k,j)}})}}/>}
    {tools}<button type="button" className="planUndo" disabled={!undo} onClick={undo} aria-label="Undo Last Card or Pin">{phone?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4L3 8l4 4M3.500 8H12a4.500 4.500 0 0 1 0 9H8"/></svg>:<><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4L3 8l4 4M3.500 8H12a4.500 4.500 0 0 1 0 9H8"/></svg>Undo</>}</button>
    <MapToggle view={view} setView={setView}/></span>
    <span className="deckPoint" aria-hidden="true"/>
   </div>
   <div className="handRows" {...phone?swipe:{}}>{hand.map((cards,k)=><Row key={k} {...{k,cards,last,phone}} selected={selected[k]} pinned={pins[k]} combo={combo[k]}
-   limit={limit(k)} play={j=>play(k,j)} pin={j=>pin(k,j)} read={j=>read([k,j])} peek={setPeek}/>)}</div>
+   limit={limit(k)} play={j=>play(k,j)} pin={j=>pin(k,j)} read={j=>read([k,j])} partners={partners[k]} peek={(j,text)=>{look(j<0?undefined:[k,j]);setPeek(text)}}/>)}</div>
  </div>
  <PlanBar {...plan} phone={phone} root={root} peek={phone?undefined:peek} tray={phone&&<Tray {...{hand,selected,pins,combo,view}} open={go}/>}/>
  {reading&&hand[reading[0]][reading[1]]&&<CardReader card={hand[reading[0]][reading[1]]} row={reading[0]} from={()=>root.current?.querySelectorAll<HTMLElement>('.s'+reading[0]+' .handSlot')[reading[1]]??null}
@@ -117,10 +123,10 @@ export function DeskHand({hand,selected,pins,combo,last,dealKey,stamina,undo,too
   play={()=>play(...reading)} pin={()=>pin(...reading)} close={()=>read(undefined)}/>}</>
 }
 
-export type PlanProps={phone?:boolean,short?:string,tray?:ReactNode,root:React.RefObject<HTMLDivElement|null>,peek?:string,lead:string,leadNote?:string,star?:boolean,reach?:number,outcome:string,tone?:'over'|'ready',
+export type PlanProps={phone?:boolean,short?:string,tray?:ReactNode,root:React.RefObject<HTMLDivElement|null>,peek?:string,lead:string,leadNote?:string,star?:boolean,reach?:number,cost?:{spent:number,of:number,lines:[string,string][]},why?:string,ready?:string[],outcome:string,tone?:'over'|'ready',
  fix?:{label:string,act:()=>void},chips?:ReactNode,tomorrow:string,notes:string[],lines?:[string,string][],more?:ReactNode,compare?:ReactNode,
  end:{label:string,disabled:boolean,act:()=>void}}
-export function PlanBar({phone,short,tray,root,peek,lead,leadNote,star,reach,outcome,tone,fix,chips,tomorrow,notes,lines,more,compare,end}:PlanProps){
+export function PlanBar({phone,short,tray,root,peek,lead,leadNote,star,reach,cost,why,ready=[],outcome,tone,fix,chips,tomorrow,notes,lines,more,compare,end}:PlanProps){
  const [open,toggle]=useState(false),busy=useRef(false)
  const bar=useRef<HTMLElement>(null)
  useEffect(()=>{
@@ -132,13 +138,15 @@ export function PlanBar({phone,short,tray,root,peek,lead,leadNote,star,reach,out
  return <footer ref={bar} className={'planBar'+(tone?' '+tone:'')} aria-live="polite">
   <div className="planDetails" data-open={open} inert={!open}><div>
    {phone&&<p><b>{withIcons(outcome)}</b></p>}
+   {why&&<p className="pairWhy">★ {withIcons(why)}</p>}
+   {cost&&<><h3>What It Costs</h3><dl>{cost.lines.map(([name,n])=><Fragment key={name}><dt>{name}</dt><dd><ModIcon of={/travel/i.test(name)?'travel':'stamina'}/>{n}</dd></Fragment>)}</dl></>}
    {lines&&<><h3>Where the Reach Comes From</h3><dl>{lines.map(([name,n])=><Fragment key={name}><dt>{name}</dt><dd>{/fund/.test(n)?withIcons(n):<><ModIcon of={/pitch/.test(name)?'pitch':'reach'}/>{n}</>}</dd></Fragment>)}</dl></>}
    {more}<p>{withIcons(tomorrow+notes.map(n=>' · '+n).join(''))}</p></div></div>
   <div className="planMain">
    {tray}
    <button type="button" className="planLead" aria-expanded={open} disabled={!lines&&!more} onClick={()=>toggle(!open)}>
     <b key={lead}>{star&&<span aria-hidden="true">★ </span>}{lead}{leadNote&&<span className="leadNote"> · {withIcons(leadNote)}</span>}</b>
-    <span className="planOutcome">{peek?<span className="peek">If You Switch · {withIcons(peek.replace(/-(?=\d)/g,'−'))}</span>:<>{reach!==undefined&&<><ModIcon of="reach"/><Ticker value={reach}/> {phone?'':'reach '}· </>}{withIcons(phone&&short||outcome)}</>}</span></button>
+    <span className="planOutcome">{peek?<span className="peek">If You Switch · {withIcons(peek.replace(/-(?=\d)/g,'−'))}</span>:<>{cost&&!phone&&<><ModIcon of="stamina"/>{cost.spent} stamina · </>}{reach!==undefined&&<><ModIcon of="reach"/><Ticker value={reach}/> {phone?'':'reach '}· </>}{!cost&&ready.length?'★ Ready · '+ready.join(', '):withIcons(phone&&short||outcome)}</>}</span></button>
    {fix&&<button type="button" className="fix" onClick={fix.act}>{fix.label}</button>}
    {chips&&<div className="chips">{chips}</div>}
    <div className="planNext"><b className="pinCount">{tomorrow}</b><span>{notes.join(' · ')}</span></div>

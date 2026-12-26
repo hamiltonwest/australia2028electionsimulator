@@ -12,7 +12,9 @@ import {Summary} from './EffectSummary'
 import {trial} from './beta'
 import {redrawPrice} from './politicalPower'
 import {Compare} from './Compare'
-import {pairPlans,compare,comboHints,nextHand,outlook} from './compare'
+import {pairGaps,pairHints,pairPlans,compare,comboHints,nextHand,outlook} from './compare'
+import {costNotes,reachNotes,signedNote} from './planNotes'
+import {overlap} from './recipes'
 import {BoardViews} from './BoardViews'
 import {playCue,soundPref} from './sound'
 import {Resolution,PressResult} from './Resolution'
@@ -200,7 +202,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const tomorrow=nextHand(pp?g.tracks:undefined,projection,!!a&&a.odds<100,keep.map(Boolean)),held=tomorrow.held
  const replaceable=(c:Card)=>!c.carried&&(daily||!atRival(c))
  const redrawCount=current?.flat().filter(replaceable).length??0
- const suggestions=leader&&current?comboHints(current,selection,p=>cost(p)-Number(leader==='anthony_albanese'&&!p[2].meeting&&p[2].id==='volunteers')<=stamina):new Map<Card,ReturnType<typeof combo>>()
+ const suggestions=leader&&current?pp?pairHints(current,selection,p=>assess(g,p,previous,save.queued).cost<=stamina):comboHints(current,selection,p=>cost(p)-Number(leader==='anthony_albanese'&&!p[2].meeting&&p[2].id==='volunteers')<=stamina):new Map<Card,ReturnType<typeof combo>>()
  const price=(c:Card)=>c.cost-Number(leader==='anthony_albanese'&&!c.meeting&&c.id==='volunteers')
  const spent=a?.cost??picked.reduce((s,c)=>s+price(c),0)
  const over=spent>stamina
@@ -220,10 +222,11 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    context:[t.covered?'Contested':'Unopposed',promise&&(isForum(plan[1])?'Hearing kept':'Promise broken'),...details,
     up&&up.momentum>.005&&'Momentum +'+up.momentum.toFixed(1),...courts(plan).map(x=>x+' if it goes well'),up&&up.resisted<-.005&&'Hard ground '+up.resisted.toFixed(1).replace('-','−'),'Before events'].filter(Boolean).join(' · ')}
  },pp?pins:undefined):null
- const pairs=pp&&current?pairPlans(current,stamina,plan=>{
+ const pairPreview=(plan:Pick3)=>{
   const t=assess(g,plan,previous,save.queued)
   return {spent:t.cost,reach:t.power,block:save.queued==='radio'&&(t.covered||plan[1].tag!=='media')||save.queued==='organisers'&&!organiserSites(g,plan,keep[0]?.name).includes(save.target??'')}
- }):[]
+ }
+ const pairs=pp&&current?pairPlans(current,stamina,pairPreview):[],gaps=pp&&current?pairGaps(current,stamina,pairPreview):[]
  const federal=useMemo(()=>{
   if(!leader)return null
   const {reports,swing,upcoming}=nationalTrail(save.seed,i,d,window.ENGINE.count,scenario)
@@ -404,10 +407,8 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
     swap:swaps?.options.find(o=>o.k===k&&o.j===j)?.changes,delta:swaps?.options.find(o=>o.k===k&&o.j===j)?.delta}
   }))
   const mask=all&&a?.pair.name?comboSlots(all):[false,false,false]
-  const base=all?.reduce((n,c)=>n+c.reach,0)??0
-  const line=(name:string|undefined|false,n:number):[string,string][]=>name&&n?[[name,(n>0?'+':'−')+Math.abs(n)]]:[]
-  const lines:[string,string][]|undefined=a?[['Three cards','+'+base],...line(a.pair.name||false,a.pair.boost),...line('Today’s Issue',a.matched?9:0),...line('Repeated Diary card',a.repeat?-9:0),
-   ...line(person.name,a.local.reach),...line(leaderCard.name+(leader==='campaign_manager'?'':side==='IND'?', campaign adviser':', party leader'),a.trait.reach),...line('Rival’s '+(a.tacticName??'tactic').toLowerCase(),a.adjustment),
+  const party=leader==='campaign_manager'?'':side==='IND'?', campaign adviser':', party leader',extra=Number(save.queued==='extra')
+  const lines:[string,string][]|undefined=a&&all?[...reachNotes(a,all,{candidate:person.name,leader:leaderCard.name+party}).map(signedNote),
    ['Total reach',String(a.power)],['Reach needed to gain ground',String(a.pressure)]]:undefined
   const n=picked.length
   return <div className={'cdesk'+(current?'':' noHand')+(save.review||pending?' reviewing':'')} data-view={view} data-mark={marks?[marks.diary&&'diary',marks.rival&&'rival',marks.unity&&'unity',marks.support&&'support'].filter(Boolean).join(' ')||undefined:undefined}
@@ -451,7 +452,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
     menu={close=><Menu close={close} leave={back} leaveLabel="Back to candidates" gallery={()=>gallery.current?.showModal()} dev={trial&&<DevSkip day={i+1} go={d=>{close();devSkip(d)}}/>} rules={<>
      <p>Play one Venue, one Diary and one Crew card. Win more than 50% after preferences.</p>
      <p>Stamina resets to 10 plus last turn’s effects, between 7 and 15. Unused stamina is lost.</p>
-     <p>Match Local or Media tags across Diary and Crew for a boost. Three matching cards also save 1 stamina. Station and Station Greetings, Town Hall and a hearing, TV Studio and TV Debate, Office and Reply to Residents, or Photo Opportunity and Camera Operator each make a stronger pair.</p>
+     <p>Match Local or Media tags across Diary and Crew for a boost. Three matching cards also save 1 stamina. A Venue and Diary that match on tag alone earn nothing. Station and Station Greetings, Town Hall and a hearing, TV Studio and TV Debate, Office and Reply to Residents, or Photo Opportunity and Camera Operator each make a stronger pair. Only one pair pays each turn. Community Forum and Volunteers at the rival’s stop always make Taking the Fight to Them, which adds 12 reach but saves no stamina.</p>
      <p>Pin one spare per row for tomorrow. It takes one of tomorrow’s slots and must be used or lost.</p>
      <p>Rival pressure grows by 4 after an unanswered stop, up to 12. Visit the rival’s stop with a Local, Media or Contest Diary card to clear it. Two Local or two Media Diary cards in a row invite a counter.</p>
      <p>Cards that change stamina sit out the next turn. </p><p>Early voting opens on Tue 18 April. From then at least one stop each day is a polling place, and on election day all three are. Polling places count in full. Every other stop loses 4% of its swing on the first day of early voting and 4 points more each day after.</p></>}/>}/>
@@ -463,7 +464,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
      <Atlas smooth open={view===-1} projection={result} final={done} stops={current?.[0].map(c=>c.name)} spots={spots} rival={current?.[0].findIndex(atRival)} zones={pp?areasOf(seat)?.areas.map((a,k)=>({...a,standing:g.standing[k]??0})):undefined} bus={leader&&!done?{from:g.targets.at(-1),next:rivalForecast(g,selected?.every(Boolean)?selected as Pick3:null),turn:g.orders.length}:undefined} voting={i+1>=DAYS?sites.booths:i+1>=earlyVoting?sites.centres:undefined} shared={shared} seat={seat} choose={()=>{locate(-1);zoom(f=>f+1)}} focus={focus} booth={booth} onPin={n=>act.current?.(n)} picked={current?.[0][selection[0]]?.name}/>
     </div>
     {current?<DeskHand key="hand" act={act} hand={hand} selected={selection} pins={pins} combo={mask} last={last} dealKey={save.review||pending?0:dealNumber} view={view} setView={setView}
-     stamina={{total:stamina+Number(save.queued==='extra'),spent:spent+Number(save.queued==='extra'&&!!a),next:a?.next}} undo={undo} play={choose} unplay={unplay} pairs={pairs} pin={(k,j)=>{
+     stamina={{total:stamina+Number(save.queued==='extra'),spent:spent+Number(save.queued==='extra'&&!!a),next:a?.next}} undo={undo} play={choose} unplay={unplay} pairs={pairs} gaps={gaps} pin={(k,j)=>{
       snapshot()
       playCue(pins[k]===j?'release':'pin',soundPref())
       pin(old=>old.map((x,m)=>m===k?(x===j?-1:j):x))
@@ -472,7 +473,8 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
      limit={k=>k>0&&current[k].length<3?<RowLimit tracks={g.tracks} row={k} count={current[k].length} last={last} swapped={swap}
       swap={k===1&&canSwap?()=>{snapshot();setTrade(false);setSwap(!swap);select(prior=>prior.map((x,m)=>m===1?0:x))}:undefined}/>:null}
      plan={{lead:!all?(n?'Choose '+(3-n)+' More Card'+(n===2?'':'s'):'Choose Your Plan'):over?(spent-stamina)+' Stamina Short':a?.pair.name?a.pair.name:'Mixed Plan',leadNote:a?.pair.discount&&!over?'−1 stamina':undefined,
-      star:!!a?.pair.name&&!over,tone:over?'over':all?'ready':undefined,reach:a&&!over?a.power:undefined,
+      star:!!a?.pair.name&&!over,tone:over?'over':all?'ready':undefined,reach:a&&!over?a.power:undefined,cost:a?{spent:spent+extra,of:stamina+extra,
+       lines:[...costNotes(a,all!,leaderCard.name).map(signedNote),['Total cost',(spent+extra)+' of '+(stamina+extra)+' stamina']]}:undefined,why:all?overlap(all):'',ready:pairs.filter(p=>p.named).map(p=>p.name),
       short:!a?(n?'One card from each group':'Tap to play. Hold to read'):over?undefined:a.odds<100?a.odds+'% for '+brief(a.swing(true),true)+', else '+brief(a.swing(false),false):brief(a.swing(true),true)+(stake?'':' pts'),
       outcome:!a?'One card from each group':over?'Swap a card to fit your stamina':(a.odds<100?a.odds+'% chance of '+full(a.swing(true),true)+', otherwise '+full(a.swing(false),false):full(a.swing(true),true)+' before events')+(courts(picked).length?' · '+courts(picked).join(' · ')+' if it goes well':''),
       fix:over&&swaps?.fix?{label:'Use '+swaps.fix.name+' instead',act:()=>choose(swaps.fix!.k,swaps.fix!.j)}:undefined,

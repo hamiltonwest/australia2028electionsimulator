@@ -1,7 +1,7 @@
 // Picking cards on a phone. Three cards sit side by side and the plan stays in a tray above End turn.
 import {Fragment,useRef,useSyncExternalStore,type TouchEvent} from 'react'
 import type {Spot} from './DeskHand'
-import type {PairPlan} from './compare'
+import type {PairGap,PairPlan} from './compare'
 import {artSrc,cardArt} from './cardArt'
 import {Glyph,rows} from './PlayCard'
 import {ModIcon} from './Mod'
@@ -54,28 +54,31 @@ export function useSwipe(turn:(step:number)=>void){
 /** The plan so far. Each slot opens its row, so it is also the way back. */
 export function Tray({hand,selected,pins,combo,view,open}:{hand:Spot[][],selected:number[],pins:number[],combo:boolean[],view:number,open:(k:number)=>void}){
  return <nav className="tray" aria-label="Your Plan">{hand.map((cards,k)=>{
-  const c=cards[selected[k]],art=c&&cardArt[c.id]
+  const c=cards[selected[k]],art=c&&cardArt[c.id],waiting=!c&&cards.find(x=>x.hint)?.hint
   return <Fragment key={k}>{k>0&&<i className="thread" data-on={combo[k-1]&&combo[k]||undefined} aria-hidden="true"/>}
    <button type="button" data-slot={k} data-row={k} data-filled={!!c||undefined} aria-current={view===k||undefined} data-pair={combo[k]||undefined} onClick={()=>open(k)}
-    aria-label={rows[k]+', '+(c?plain(c.name)+'. Tap to change':'choose from '+cards.length)+(pins[k]>=0?'. One card pinned':'')}>
+    aria-label={rows[k]+', '+(c?plain(c.name)+'. Tap to change':'choose from '+cards.length+(waiting?'. '+waiting+' is possible here':''))+(pins[k]>=0?'. One card pinned':'')}>
     {c?<img src={artSrc(c.id)} alt="" style={{objectPosition:art?art.x+'% '+art.y+'%':undefined}}/>:<Glyph row={k}/>}
     <span><small>{rows[k]}</small><b>{c?plain(c.name):'Choose'}</b></span>
-    {pins[k]>=0&&<em aria-hidden="true"/>}</button></Fragment>})}</nav>
+    {waiting&&<i className="waiting" aria-hidden="true">★</i>}{pins[k]>=0&&<em aria-hidden="true"/>}</button></Fragment>})}</nav>
 }
 
-/** Every pair in the hand the player can afford. It fills the tray only when asked. */
-export function PairSheet({pairs,hand,selected,apply}:{pairs:PairPlan[],hand:Spot[][],selected:number[],apply:(cards:number[])=>void}){
- const sheet=useRef<HTMLDialogElement>(null)
- return <><button type="button" className="pairsButton" onClick={()=>sheet.current?.showModal()}>★<span className="srOnly"> Pairs you can afford, {pairs.length}</span></button>
+/** Every pair in the hand the player can afford, and what the others are waiting for. It fills the plan only when asked. */
+export function PairSheet({pairs,gaps,hand,selected,apply}:{pairs:PairPlan[],gaps:PairGap[],hand:Spot[][],selected:number[],apply:(cards:number[])=>void}){
+ const sheet=useRef<HTMLDialogElement>(null),special=pairs.filter(p=>p.named),tags=pairs.filter(p=>!p.named)
+ const list=(rows:PairPlan[])=><ul>{rows.map(p=>{
+  const now=p.cards.every((j,k)=>selected[k]===j)
+  return <li key={p.name+p.cards.join()}><button type="button" disabled={now} onClick={()=>{sheet.current?.close();apply(p.cards)}}>
+   <span className="pairArt" aria-hidden="true">{p.cards.map((j,k)=><img key={k} src={artSrc(hand[k][j].id)} alt=""/>)}</span>
+   <span className="pairText"><b>★ {p.name} +{p.boost}</b><span>{p.cards.map((j,k)=>plain(hand[k][j].name)).join(' · ')}</span>
+    <span className="pairCost"><ModIcon of="reach"/>{p.reach} reach <ModIcon of="stamina"/>{p.spent} stamina{p.discount?', '+p.discount+' saved':''}{now&&' · Your Plan'}</span></span></button></li>})}</ul>
+ return <><button type="button" className="pairsButton" onClick={()=>sheet.current?.showModal()}>★<span className="pairsLabel" aria-hidden="true"> Pairs{special.length?' · '+special.length:''}</span><span className="srOnly"> Pairs in this hand. {special.length} special pairs ready</span></button>
   <dialog ref={sheet} className="pairSheet" aria-label="Pairs in This Hand" onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}><div className="pairBody">
    <div className="pairHead"><h2>Pairs in This Hand</h2><button type="button" onClick={()=>sheet.current?.close()}>Close</button></div>
-   <p>You can afford all of these. Tap one to fill your plan.</p>
-   <ul>{pairs.map(p=>{
-    const now=p.cards.every((j,k)=>selected[k]===j)
-    return <li key={p.name+p.cards.join()}><button type="button" disabled={now} onClick={()=>{sheet.current?.close();apply(p.cards)}}>
-     <span className="pairArt" aria-hidden="true">{p.cards.map((j,k)=><img key={k} src={artSrc(hand[k][j].id)} alt=""/>)}</span>
-     <span className="pairText"><b>★ {p.name} +{p.boost}</b><span>{p.cards.map((j,k)=>plain(hand[k][j].name)).join(' · ')}</span>
-      <span className="pairCost"><ModIcon of="reach"/>{p.reach} reach <ModIcon of="stamina"/>{p.spent} stamina{now&&' · Your Plan'}</span></span></button></li>})}</ul>
+   <p>{pairs.length?'Choose a pair you can afford to fill your plan. Only one pays each turn.':'You can’t afford a pair with this hand.'}</p>
+   {special.length>0&&<><h3>Special Pairs</h3>{list(special)}</>}
+   {gaps.length>0&&<><h3>Not Ready</h3><dl className="pairGaps">{gaps.map(x=><Fragment key={x.name}><dt>{x.name}{x.has&&<small>{x.has}</small>}</dt><dd>{x.reason}</dd></Fragment>)}</dl></>}
+   {tags.length>0&&<><h3>Matching Tags</h3>{list(tags)}</>}
   </div></dialog></>
 }
 

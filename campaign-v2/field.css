@@ -109,7 +109,7 @@
 .cdesk .inspection .zoomTo{justify-self:start;width:44px}
 .cdesk .endTurn:enabled{background:linear-gradient(#fbe6a9,#e3b956);box-shadow:inset 0 1px 0 #fff8dc,0 3px 0 #8a6a26}
 .cdesk .planDetails{left:14px}
-.cdesk :is(.tray,.pairsButton){display:none}
+.cdesk .tray{display:none}
 
 @media(max-width:1320px) and (min-width:981px),(max-height:799px) and (min-width:981px){
  :is(.handSlot,.flight)>.frame{--photo:58px}.cdesk .handRows{gap:20px;padding:0 18px 10px}.cdesk .slots{gap:5px}.cdesk .suitTag{top:-37px}
@@ -198,3 +198,14 @@
 .cdesk .ownPlanePin svg{width:16px;height:16px;fill:var(--gold);transform:rotate(var(--bearing,45deg))}
 @keyframes signUp{from{transform:translateY(6px) scaleY(0);opacity:0}to{transform:none;opacity:1}}
 @keyframes signDown{from{transform:none;opacity:1}to{transform:rotate(80deg) translateY(2px);opacity:0}}
+
+/* N1.1: pairs on the hand. The place name keeps its own line, a partner card lifts its edge, and the pairs list says what is missing. */
+.cdesk .artFoot,.flight .artFoot{position:absolute;inset:auto 0 0;display:flex;flex-direction:column}.cdesk .handSlot .artFoot>*,.flight .artFoot>*{position:static}
+.artFoot>.ribbon+.siteTag>span:last-child{-webkit-line-clamp:1}
+.cdesk .handSlot[data-partner]>.frame{outline:3px solid var(--gold);outline-offset:1px}.cdesk .handSlot[data-partner]:after{content:"★";position:absolute;z-index:6;left:50%;top:-14px;translate:-50% 0;width:26px;height:26px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--ink);color:var(--ink);font-size:15px;line-height:26px;text-align:center;pointer-events:none}
+.cdesk .hintNote .slim{display:none}.cdesk .handSlot .swapNote small{display:flex;max-width:100%;white-space:nowrap}.cdesk .swapNote small>span:last-child{display:flex;gap:3px;min-width:0}.cdesk .swapNote i{min-width:0;overflow:hidden;text-overflow:ellipsis;font-style:normal;text-decoration:line-through}
+.cdesk .planDetails>div{max-height:min(62vh,560px);overflow-y:auto}.cdesk .planDetails .pairWhy{padding:8px 11px;border-radius:8px;background:var(--soft);color:var(--ink);font-weight:600}
+.cdesk .pairSheet h3{margin:16px 0 6px;font:700 17px/1.1 var(--display)}.cdesk .pairGaps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 14px;margin:0;font-size:14px;line-height:1.25}.cdesk .pairGaps dt{font-weight:700}.cdesk .pairGaps small{display:block;font-size:12.5px;font-weight:500;color:var(--sub)}.cdesk .pairGaps dd{margin:0;font-weight:600;color:#7a3410}
+.cdesk .tray .waiting{position:absolute;left:4px;top:2px;color:var(--gold);font-size:14px;font-style:normal;line-height:1}
+@media(min-width:981px){.cdesk .pairSheet{margin:auto;border-radius:16px}.cdesk .pairsButton{color:var(--gold)}}
+@media(max-width:980px){.cdesk .pairsLabel,.cdesk .hintNote .wide{display:none}.cdesk .hintNote .slim{display:inline;white-space:nowrap}.cdesk .planDetails>div{max-height:calc(100dvh - 350px)}}

@@ -1,0 +1,50 @@
+{
+ "local": {
+  "Corio": [
+   "fb93994300196489",
+   "d8e81cd7f6316ed3",
+   "f82abd449b6c5c49",
+   "9aca24f483d89b6d"
+  ],
+  "Dickson": [
+   "83e0264854ca0ac2",
+   "bc6243d0f5692af7",
+   "e1856517ebae3955",
+   "ceff2d6fbf2fabcd"
+  ],
+  "Bowman": [
+   "2000cc4c6b686272",
+   "f310bf6360fbe91e",
+   "739936e05bee52e7",
+   "a717fd8780a38f3a"
+  ],
+  "Bradfield": [
+   "d1130b4054bb0714",
+   "a0ce3a739381f6af",
+   "c01759f64eecdc70",
+   "97e1fdc975fc5844"
+  ],
+  "Indi": [
+   "3daa15cdf9e0dc4e",
+   "1780115beefd767e",
+   "30f5b3bebae07a2b",
+   "4583f52be84d8a39"
+  ],
+  "Ryan": [
+   "f47299fb3c9f87a1",
+   "84e78c87b5b63295",
+   "e7bd410d42f2d9ae",
+   "b6bca610b3e41736"
+  ]
+ },
+ "national": {
+  "ALP": [
+   "85d3e819c3d2bbbd",
+   "61d16ad3bdd472c9"
+  ],
+  "COA": [
+   "565410f7716a7de5",
+   "394c931c3b1a832b"
+  ]
+ }
+}

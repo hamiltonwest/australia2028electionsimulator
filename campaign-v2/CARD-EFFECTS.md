@@ -115,3 +115,7 @@ For a national example, a leader at Unity 75% and Confidence 35% can use a front
 | E5 | Classic question integration | Review each old response individually. Map original unity and popularity effects to the new scale. Avoid also awarding the full old polling bonus for the same effect. |
 
 Run paired 20-turn seeds with reach-first, risk-aware, organisation-first and adaptive policies. Compare median margins, seats, majority rates, proportion of turns stuck low, repeated card choices, comeback frequency and ignored high-band actions. Investigate any run trapped low for four consecutive turns despite taking recovery actions. Aim for each track to change a real choice two to five times per campaign. Verify with human playtests. Separate scenario difficulty from party balance and test targeted travel and selective holds before changing the starting polls.
+
+## Pairs
+
+The list and its order live in `recipes.ts`. Only the first pair that fits is paid. A Venue and a Diary that match on tag alone earn nothing. Community Forum and Volunteers at the rival’s stop always make Taking the Fight to Them, even at a Town Hall, so the plan loses Packed Hall’s 1 stamina saving.

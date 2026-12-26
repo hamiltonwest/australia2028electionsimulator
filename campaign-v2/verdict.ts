@@ -2,7 +2,8 @@ import {type Side} from './sides.ts'
 import {nominees,localTraits,type Nominee} from './nominees.ts'
 import {leaders,type Leader} from './calendar.ts'
 import {daily} from './days.ts'
-import {isForum,type Pick3} from './hand.ts'
+import type {Pick3} from './hand.ts'
+import {paid} from './recipes.ts'
 import type {TurnResult} from './cardRun.ts'
 import type {House} from './house.ts'
 import {pts} from './trail.ts'
@@ -52,19 +53,7 @@ export function classifyTurn(entry:TurnResult):Verdict{
  return VERDICTS[6]
 }
 
-export function comboSlots([v,d,c]:Pick3):[boolean,boolean,boolean]{
- if(c.meeting)return [false,false,false]
- if((v.id==='rival'||daily&&v.contested)&&d.id==='forum'&&c.id==='volunteers')return [true,true,true]
- if(v.id==='platform'&&d.id==='commute')return [true,true,false]
- if(v.id==='hall'&&isForum(d))return [true,true,false]
- if(v.id==='tv'&&d.id==='night')return [true,true,false]
- if(v.id==='office'&&d.id==='letters')return [true,true,false]
- if(d.id==='photo'&&c.id==='camera')return [false,true,true]
- if(v.tag==='media'&&d.tag==='media'&&c.tag==='media')return [true,true,true]
- if(v.tag==='local'&&d.tag==='local'&&c.tag==='local')return [true,true,true]
- if(d.tag===c.tag&&d.tag!=='rest')return [false,true,true]
- return [false,false,false]
-}
+export const comboSlots=(plan:Pick3):[boolean,boolean,boolean]=>[...paid(plan)?.slots??[false,false,false]] as [boolean,boolean,boolean]
 
 export type BreakdownLine={
  key:string

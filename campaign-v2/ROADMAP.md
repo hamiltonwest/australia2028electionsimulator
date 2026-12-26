@@ -20,6 +20,8 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 - **Wikipedia on Election Night · WIKI-1–4** — After both counts finish, switch from the map to the [election article and ten-year PM list](DESIGN-BRIEF.md#2h-wikipedia-on-election-night). The local beta now automatically negotiates minority government, names supporting MPs or parties and resolves a defeated incoming leader before generating the PM list. [Stages and checks](#wikipedia-delivery-plan).
 
+- **N1.0 and N1.1 · Pairs you can see** — Special pairs you can afford are marked from the deal, on both campaigns. The pairs list now opens on PC as well, and says what each unfinished pair is waiting for. The plan panel shows what a plan costs, why one pair paid over another, and every source of reach. A swap names the pair it breaks. No rule, price or result changed. [What is checked](#n1--prove-the-core-game).
+
 **Next, in order**
 
 **P4.0–P4.9 are in beta.** P4.0 indexes 266 editions. P4.1 brings across ownership and balances. P4.2 adds card inspection to Build. P4.3 adds the binder and pack locks. Fresh profiles start with Marles in Corio and Albanese as Labor leader. Other editions require pack ownership. P4.4 pays repeatable campaign rewards into the shared wallet. P4.5 adds regular pack opening from My Collection and doubles beta rewards. P4.6 adds the Pack Store, playable ticket previews and a shortcut to Build. P4.7 makes all 98 regular leaders playable on compatible local tickets. P4.8 enables all six Vault packs with the Classic gates, 1,000 Dust price and one new Legend per tear. P4.9 tracks mastery for each collected edition in election results, the binder and card backs. See [Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned).
@@ -41,6 +43,19 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 - Area names overlap in Lingiari's far north when zoomed right out.
 - Coalition roles on cards come from the March 2026 shadow ministry. Check them after any reshuffle.
 - Very safe local seats still win nearly every time. The Margin Goal is the challenge there. Watch whether players find it enough.
+
+## N1 · Prove the core game
+
+From the design brief “The hand and the map”, Edition 3. Complete one stage at a time.
+
+| Stage | State | What it needs |
+| --- | --- | --- |
+| N1.0 · Baseline | Code done | `rules-n10.mjs` is a frozen copy of the pair rules. `replay-baseline.json` holds state hashes for fixed seeds. [Figures](BALANCE-B2.md#n10--baseline-before-the-card-redesign). Still to do: watch 10 players on the build before N1.1, and an opt-in local recorder for test sessions. |
+| N1.1 · Legible rules | In code, waiting for players | On each device, 8 of 10 new players name a pair and its price before tapping, 8 of 10 explain a pair lost in a swap, and 4 of 5 read a simple card in five seconds. |
+| N1.2 · Seven-day lab | Not started | Waits for the N1.1 review. Days 7–13 only, from its own launcher, with nothing saved. |
+| N1.3 and N1.4 | Not started | See the brief. |
+
+`recipes.ts` is the one list of pairs. Rules, hints, the pairs list and reports all read it. `n1.test.mjs` covers scenarios S01–S06 and `n1-browser.py` covers S20. Only change the frozen copy or the hashes for a deliberate rules change.
 
 ## Wikipedia delivery plan
 

@@ -1,6 +1,8 @@
 import {handSlots,type Attributes} from './attributes.ts'
 import {combinations,combo,type Card,type Hand,type Pick3} from './hand.ts'
 import {comboSlots} from './verdict.ts'
+import {paid,recipes} from './recipes.ts'
+import {daily} from './days.ts'
 
 import type {EffectReport} from './campaignEffects.ts'
 // Describe tomorrow's Diary and Crew capacity when a track crosses a threshold.
@@ -52,7 +54,7 @@ export function compare(hand:Hand,cards:Pick3,stamina:number,final:boolean,previ
    signed(alt.spent-base.spent)+' stamina cost',
    signed(alt.risk-base.risk)+' risk pts',
    !final&&alt.next!==base.next?signed(alt.next-base.next)+' tomorrow':'',
-   alt.combo!==base.combo?alt.combo||'Lose '+base.combo:''
+   alt.combo===base.combo?'':daily?[base.combo&&'Lose '+base.combo,alt.combo&&'Gain '+alt.combo].filter(Boolean).join(' · '):alt.combo||'Lose '+base.combo
   ].filter(Boolean).join(' · ')
   return [{k,j,id:card.id,name:card.name,from:cards[k].name,changes,alt,short:Math.max(0,alt.spent-stamina),
    delta:{stamina:base.spent-alt.spent,reach:(alt.reach??0)-(base.reach??0),short:Math.max(0,alt.spent-stamina),
@@ -93,10 +95,22 @@ export function comboHints(hand:Hand,selection:number[],afford:(plan:Pick3)=>boo
  return hints
 }
 
+/** N1.1: as above, and before the first tap it also marks every signature pair the player can afford. */
+export function pairHints(hand:Hand,selection:number[],afford:(plan:Pick3)=>boolean){
+ const hints=comboHints(hand,selection,afford)
+ if(selection.every(j=>j>=0))return hints
+ for(const plan of combinations(hand)){
+  const pair=paid(plan)
+  if(!pair?.parts||plan.some((c,k)=>selection[k]>=0&&hand[k][selection[k]]!==c)||!afford(plan))continue
+  plan.forEach((c,k)=>{if(pair.slots[k]&&pair.boost>(hints.get(c)?.boost??0))hints.set(c,combo(plan))})
+ }
+ return hints
+}
+
 export type Delta=ReturnType<typeof compare>['options'][number]['delta']
 
 /** Every different pair in this hand the player can afford, best reach first. Each comes with its strongest third card. */
-export type PairPlan={name:string,boost:number,cards:number[],spent:number,reach:number}
+export type PairPlan={name:string,boost:number,discount:number,named:boolean,slots:readonly boolean[],cards:number[],spent:number,reach:number}
 export function pairPlans(hand:Hand,stamina:number,preview:(plan:Pick3)=>{spent:number,reach:number,block?:boolean}):PairPlan[]{
  const best=new Map<string,PairPlan>()
  for(const plan of combinations(hand)){
@@ -107,7 +121,28 @@ export function pairPlans(hand:Hand,stamina:number,preview:(plan:Pick3)=>{spent:
   if(block||spent>stamina)continue
   const slots=comboSlots(plan),key=[pair.name,...plan.map((c,k)=>slots[k]?c.id+c.name:'')].join('/')
   if((best.get(key)?.reach??-Infinity)>=reach)continue
-  best.set(key,{name:pair.name,boost:pair.boost,cards:plan.map((c,k)=>hand[k].indexOf(c)),spent,reach})
+  best.set(key,{name:pair.name,boost:pair.boost,discount:pair.discount,named:!!paid(plan)?.parts,slots,cards:plan.map((c,k)=>hand[k].indexOf(c)),spent,reach})
  }
  return [...best.values()].sort((a,b)=>b.reach-a.reach)
+}
+
+/** Signature pairs in this hand that cannot be played now, and what each is waiting for. */
+export type PairGap={name:string,reason:string,has:string}
+export function pairGaps(hand:Hand,stamina:number,preview:(plan:Pick3)=>{spent:number,block?:boolean}):PairGap[]{
+ if(hand[2].some(c=>c.meeting))return [{name:'Pairs Are Off',reason:'Team Meeting replaces your Crew',has:''}]
+ const plans=combinations(hand).map(plan=>({plan,...preview(plan)})),short:PairGap[]=[],missing:PairGap[]=[]
+ for(const recipe of recipes){
+  if(!recipe.parts)continue
+  const all=plans.filter(p=>recipe.test(p.plan)),wins=all.filter(p=>paid(p.plan)===recipe)
+  if(wins.some(p=>!p.block&&p.spent<=stamina))continue
+  if(all.length){
+   const open=wins.filter(p=>!p.block),least=Math.min(...open.map(p=>p.spent))
+   const reason=open.length?least-stamina+' stamina short':wins.length?'Undo your decision first':paid(all[0].plan)!.name+' pays instead'
+   short.push({name:recipe.name,reason,has:recipe.parts.map(p=>all[0].plan[p.row].name).join(' · ')})
+   continue
+  }
+  const gone=recipe.parts.filter(p=>!hand[p.row].some(p.is))
+  if(gone.length===1)missing.push({name:recipe.name,reason:'Needs '+gone[0].needs,has:recipe.parts.filter(p=>p!==gone[0]).map(p=>hand[p.row].find(p.is)!.name).join(' · ')})
+ }
+ return [...short,...missing]
 }

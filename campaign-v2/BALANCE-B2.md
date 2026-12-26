@@ -616,3 +616,18 @@ Run `LEADER_SWEEP=1 node --experimental-strip-types b2-local.mjs 20`. In Mid-Ter
 | Farrer | 4 | −0.10 | −0.46 to +0.41 |
 
 This is an initial check with one seat per group. Recheck Michaelia Cash, Tim Wilson and Mark Vaile across more seats and seeds before tuning. All seven advisers trailed the free manager in Bradfield. Check other independent seats and strategies before deciding whether advisers need a boost. The three-seed Corio baseline matched the preceding build exactly.
+
+## N1.0 · Baseline before the card redesign
+
+Recorded at aefb8be, before any N1 change, with 100 seeds a cell. Each cell is seats held out of 100, then the mean share after preferences. “No campaign” is a control nobody can play. These are scripts, not estimates of how people do. Rows are in `balance-n1-corio.csv` and `balance-n1-seats.csv`. National runs (20 seeds a cell, adaptive) are in `balance-n1-national.csv`.
+
+| Seat and opening | No campaign | Random | Adaptive | Spender |
+| --- | --- | --- | --- | --- |
+| Corio · Mid-Term Blues | 100 · 52.6% | 47 · 49.9% | 91 · 53.3% | 95 · 54.1% |
+| Corio · Labor Recovers | 100 · 57.6% | 98 · 54.1% | 99 · 57.5% | 100 · 57.8% |
+| Corio · Coalition Rebirth | 99 · 52.2% | 33 · 49.2% | 80 · 52.3% | 91 · 53.0% |
+| Dickson · Mid-Term Blues | 0 · 45.7% | 0 · 43.0% | 11 · 46.0% | 16 · 47.2% |
+| Bowman · Mid-Term Blues | 45 · 51.2% | 40 · 48.4% | 57 · 51.9% | 53 · 51.7% |
+| Bradfield · Mid-Term Blues | 0 · 46.9% | 22 · 47.3% | 49 · 49.5% | 61 · 50.0% |
+| Indi · Mid-Term Blues | 100 · 55.8% | 80 · 51.6% | 97 · 53.6% | 98 · 54.7% |
+| Ryan · Mid-Term Blues | 48 · 49.9% | 28 · 47.9% | 69 · 51.2% | 88 · 52.7% |
