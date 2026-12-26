@@ -9,7 +9,7 @@ import {compare,nextHand,type PairPlan} from './compare'
 import {Chip,DeskHand,RowLimit,type Spot} from './DeskHand'
 import {combinations,dealtId,hearingSwap,holdBlock,type Card,type Keep,type Pick3} from './hand'
 import {house,onlySeat,shareTable} from './house'
-import {FINAL,areaName,arrange,assess,canCash,dealDay,decisive,legal,nextStops,pay,run,scripts,seat,seedOf,seeds,settle,tactics,threatened,tomorrow,versions,type Order,type Receipt,type Setup} from './lab'
+import {FINAL,areaName,arrange,assess,canApologise,canCash,dealDay,decisive,legal,lossWords,nextStops,pay,run,scripts,seat,seedOf,seeds,settle,tactics,threatened,tomorrow,versions,type Order,type Receipt,type Setup} from './lab'
 import {d} from './Local'
 import {resetMap} from './mapReady'
 import {spotsOf} from './places'
@@ -42,8 +42,9 @@ export function Lab({leave}:{leave:()=>void}){
  if(playing&&lean)return <Desk key={playing} setup={setup} lean={lean} record={record} replay={()=>play(n=>n+1)} leave={()=>play(0)}/>
  return <main className="cdesk labStart"><form onSubmit={e=>{e.preventDefault();if(ready){resetMap();play(1)}}}>
   <h1>Card Lab</h1><p>A test of seven days, 7 to 13, inside the 21-day campaign. It doesn’t touch saved campaigns, results or rewards. Closing the page ends the run.</p>
-  <label>Version<select value={setup.version} onChange={e=>change({...setup,version:e.target.value as Setup['version']})}>{versions.map(v=><option key={v}>{v}</option>)}</select></label>
-  <label>Script<select value={setup.script} onChange={e=>change({...setup,script:e.target.value as Setup['script']})}>{Object.entries(scripts).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
+  <label>Version<select value={setup.version} onChange={e=>change({...setup,extra:undefined,version:e.target.value as Setup['version']})}>{versions.map(v=><option key={v}>{v}</option>)}</select></label>
+  <label>Script<select value={setup.script} onChange={e=>change({...setup,extra:undefined,script:e.target.value as Setup['script']})}>{Object.entries(scripts).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
+  <label>New Card<select value={setup.extra??''} onChange={e=>change(e.target.value?{...setup,version:'B+',script:'main',extra:'apology'}:{...setup,extra:undefined})}><option value="">None</option><option value="apology">Public Apology (B+, from day 9)</option></select></label>
   <label>Session<select value={setup.session} onChange={e=>change({...setup,session:Number(e.target.value)})}>{seeds.map((_,k)=><option key={k}>{k+1}</option>)}</select></label>
   <label className="labCheck"><input type="checkbox" checked={record} onChange={e=>keepRecord(e.target.checked)}/><span>Record This Session<small>Choices and times only. No names. It stays in this tab until you save the file.</small></span></label>
   {trouble&&<p role="alert">Could not load Corio. Check your connection and reload the page.</p>}
@@ -55,12 +56,12 @@ function Desk({setup,lean,record,replay,leave}:{setup:Setup,lean:Lean,record:boo
  const {version}=setup,plus=version==='B+'
  const [orders,setOrders]=useState<Order[]>([]),[review,show]=useState(false),[done,finish]=useState(false)
  const none=[-1,-1,-1],[selection,select]=useState(none),[pins,pin]=useState(none)
- const [cash,setCash]=useState(false),[pledge,setPledge]=useState(false),[meeting,setMeeting]=useState(false),[swap,setSwap]=useState(false)
+ const [cash,setCash]=useState(false),[pledge,setPledge]=useState(false),[meeting,setMeeting]=useState(false),[swap,setSwap]=useState(false),[sorry,setSorry]=useState<string>()
  const [view,setView]=useState(0),[undo,setUndo]=useState<()=>void>(),[focus,zoom]=useState(0),[choice,choose14]=useState('')
  const act=useRef<(j:number)=>void>(undefined),began=useRef(performance.now()),log=useRef<Event[]>([]),dealt=useRef(-1)
  const note=(type:string,more:Record<string,unknown>={})=>{if(record)log.current.push({at:Math.round(performance.now()-began.current),type,...more})}
  const {state,history}=useMemo(()=>run(setup,orders,lean),[orders]),over=state.day>FINAL
- const deal=useMemo(()=>dealDay(setup,state),[state]),hand=useMemo(()=>arrange(state,deal.hand,{swap,meeting}),[deal,swap,meeting])
+ const deal=useMemo(()=>dealDay(setup,state),[state]),hand=useMemo(()=>arrange(state,deal.hand,{swap,meeting,apology:sorry}),[deal,swap,meeting,sorry])
  const spots=useMemo(()=>spotsOf(seat),[]),last=state.day===FINAL,rival=threatened(deal.hand)
  useEffect(()=>{
   if(over||review||dealt.current===state.day)return
@@ -70,8 +71,9 @@ function Desk({setup,lean,record,replay,leave}:{setup:Setup,lean:Lean,record:boo
  },[state.day,review])
  const picked=hand.map((row,k)=>row[selection[k]]),chosen=picked.filter(Boolean) as Card[],all=chosen.length===3?picked as Pick3:null
  const canPledge=!state.due&&picked[1]?.id==='forum',canSpend=!!picked[0]&&canCash(version,state,picked[0]!)
- const options={cash:cash&&canSpend,pledge:pledge&&canPledge}
- const see=(p:Pick3,o:{cash?:boolean,pledge?:boolean}=options)=>assess(version,state,deal,p,o)
+ const fresh=picked[1],canSorry=canApologise(setup,state)&&!!fresh&&!fresh.carried
+ const options={cash:cash&&canSpend,pledge:pledge&&canPledge,...(sorry?{apology:sorry}:{})}
+ const see=(p:Pick3,o:{cash?:boolean,pledge?:boolean,apology?:string}=options)=>assess(version,state,deal,p,o)
  const a=all?see(all):null,good=all?settle(setup,state,deal,all,options,true):null,bad=all&&a!.odds<100?settle(setup,state,deal,all,options,false):null
  const travel=(c?:Card)=>c&&!areaOf(seat,c.name)?.near&&picked[2]?.id!=='drivers'?1:0
  const spent=a?.cost??chosen.reduce((n,c)=>n+c.cost,0)+travel(picked[0]),short=spent>state.stamina
@@ -105,17 +107,17 @@ function Desk({setup,lean,record,replay,leave}:{setup:Setup,lean:Lean,record:boo
  },[hand,selection,state,cash])
  const after=good?[good.state,...(bad?[bad.state]:[])]:[]
  const swaps=all?compare(hand,all,state.stamina,false,p=>{
-  const o=p===all?options:{cash:cash&&canCash(version,state,p[0]),pledge:pledge&&!state.due&&p[1].id==='forum'},t=see(p,o)
+  const o=p===all?options:{cash:cash&&canCash(version,state,p[0]),pledge:pledge&&!state.due&&p[1].id==='forum',...(p[1].id==='apology'?{apology:sorry}:{})},t=see(p,o)
   return {spent:t.cost,risk:100-t.odds,next:t.next,combo:title(p),gain:0,loss:0,reach:t.power,context:''}
  }):null
  const say=(x:NonNullable<typeof good>)=>x.receipts.filter(r=>r.mark!=='note'||/Expired|No reward/.test(r.text)).map(r=>r.source+' '+(/^[A-Z]{2}/.test(r.text)?r.text:r.text[0].toLowerCase()+r.text.slice(1)))
- function snapshot(){setUndo(()=>()=>{select(selection);pin(pins);setCash(cash);setPledge(pledge);setMeeting(meeting);setSwap(swap);setUndo(undefined);note('undo')})}
- function choose(k:number,j:number){snapshot();if(k===0)setCash(false);if(k===1)setPledge(false);pin(old=>old.map((x,n)=>n===k&&x===j?-1:x));select(old=>old.map((x,n)=>n===k?j:x));note('choose',{day:state.day,row:k,card:dealtId(hand[k][j])})}
+ function snapshot(){setUndo(()=>()=>{select(selection);pin(pins);setCash(cash);setPledge(pledge);setMeeting(meeting);setSwap(swap);setSorry(sorry);setUndo(undefined);note('undo')})}
+ function choose(k:number,j:number){snapshot();if(k===0)setCash(false);if(k===1){setPledge(false);if(hand[1][j].id!=='apology')setSorry(undefined)}pin(old=>old.map((x,n)=>n===k&&x===j?-1:x));select(old=>old.map((x,n)=>n===k?j:x));note('choose',{day:state.day,row:k,card:dealtId(hand[k][j])})}
  function commit(){
   if(!all||short)return
-  const order:Order={ids:all.map(dealtId),keep:last?undefined:keep,...(options.cash?{cash:true}:{}),...(options.pledge?{pledge:true}:{}),...(meeting?{meeting:true}:{}),...(swap?{swap:true}:{})}
+  const order:Order={ids:all.map(dealtId),keep:last?undefined:keep,...(options.cash?{cash:true}:{}),...(options.pledge?{pledge:true}:{}),...(sorry?{apology:sorry}:{}),...(meeting?{meeting:true}:{}),...(swap?{swap:true}:{})}
   note('commit',{day:state.day,...order,cost:a!.cost,odds:a!.odds,reach:a!.power})
-  setUndo(undefined);select(none);pin(none);setCash(false);setPledge(false);setMeeting(false);setSwap(false);setView(0);show(true);setOrders([...orders,order])
+  setUndo(undefined);select(none);pin(none);setCash(false);setPledge(false);setMeeting(false);setSwap(false);setSorry(undefined);setView(0);show(true);setOrders([...orders,order])
  }
  const entry=history.at(-1)
  function next(){note('continue');show(false);if(over)finish(true);else zoom(f=>f+1)}
@@ -141,7 +143,7 @@ function Desk({setup,lean,record,replay,leave}:{setup:Setup,lean:Lean,record:boo
    <span><small>Corio Forecast</small><b>{shown.stake.s.toFixed(1)}%</b></span><span><small>Support</small><b>{shown.tracks.support}%</b></span><span><small>Unity</small><b>{shown.tracks.unity}%</b></span>
    <button type="button" onClick={()=>{if(!orders.length||confirmLeave())leave()}}>End Test</button></header>
   <div className="labIntent" role="status"><span data-kind="rival"><b>Rival</b> {plus?rival>=0&&state.standing[rival]?areaName(rival)+' loses 1 Standing tonight':areaName(rival)+' has no Standing to lose':tactic+' · '+effect}</span>
-   {state.due>0&&<span><b>Hearing</b> {state.due===state.day?'Due today':'Due by '+dayName(state.due)}</span>}{plus&&state.story>=state.day&&<span><b>Banked Story</b> +8 on a Media Diary, today only</span>}
+   {state.due>0&&<span><b>Hearing</b> {state.due===state.day?'Due today':'Due by '+dayName(state.due)}</span>}{canApologise(setup,state)&&<span><b>Lost Yesterday</b> {lossWords(state.lost!)}. An apology could win it back</span>}{state.recover&&<span><b>To Win Back</b> {lossWords(state.recover)}</span>}{plus&&state.story>=state.day&&<span><b>Banked Story</b> +8 on a Media Diary, today only</span>}
    <span><b>Today</b> {deal.issue==='local'?'Local':'Media'} Diary +9</span>{!over&&<span><b>Next</b> {tomorrow(setup,after.length?after:[{...state,day:state.day+1}])}</span>}</div>
   <main className="deskMain"><div className="mapColumn">
    <Atlas smooth open={view===-1} stops={over?undefined:deal.hand[0].map(c=>c.name)} spots={spots} rival={deal.hand[0].findIndex(c=>c.contested)} zones={zones} voting={state.day>=10?deal.hand[0].filter(c=>c.poll).map(c=>c.name):undefined} seat={seat} choose={()=>zoom(f=>f+1)} focus={focus} booth={-1} onPin={n=>act.current?.(n)} picked={picked[0]?.name}/></div>
@@ -157,8 +159,9 @@ function Desk({setup,lean,record,replay,leave}:{setup:Setup,lean:Lean,record:boo
      fix:short&&swaps?.fix?{label:'Use '+swaps.fix.name+' instead',act:()=>choose(swaps.fix!.k,swaps.fix!.j)}:undefined,
      tomorrow:last?'Test ends today':spares.held+' pinned · '+spares.fresh+' fresh tomorrow',notes:last?[]:spares.notes,
      more:a&&<><h3>{bad?'If It Works':'What Happens'}</h3><List of={good!.receipts}/>{bad&&<><h3>If It Backfires</h3><List of={bad.receipts}/></>}</>,
-     chips:(canSpend||canPledge||depleted(state.tracks.unity))&&<>
+     chips:(canSpend||canPledge||canSorry||depleted(state.tracks.unity))&&<>
       {canSpend&&<Chip on={cash} change={on=>{snapshot();setCash(on);note('team',{on})}} label={'Spend the '+a?.area.name+' Team'} detail="+12 reach now. It can’t defend tonight"/>}
+      {canSorry&&<Chip on={!!sorry} change={on=>{snapshot();setPledge(false);setSorry(on?dealtId(fresh!):undefined);note('apology',{on})}} label="Make It a Public Apology" detail={'Hearing by '+dayName(state.day+2)+', or −10 Support'}/>}
       {canPledge&&<Chip on={pledge} change={on=>{snapshot();setPledge(on);note('pledge',{on})}} label={'Promise a Hearing by '+dayName(state.day+2)} detail="+10 Support kept, −10 missed"/>}
       {depleted(state.tracks.unity)&&<Chip on={meeting} change={on=>{snapshot();setMeeting(on);note('meeting',{on})}} label="Team Meeting" detail="+15 Unity. Crew give up their reach today"/>}</>,
      end:{label:'End Day',disabled:!all||short,act:commit}}}/>}
@@ -175,7 +178,7 @@ const confirmLeave=()=>window.confirm('End this test? The run will be lost.')
 function Debrief({setup,state,history,record,choice,pick,save,replay,leave}:{setup:Setup,state:ReturnType<typeof run>['state'],history:ReturnType<typeof run>['history'],record:boolean,choice:string,pick:(name:string)=>void,save:()=>void,replay:()=>void,leave:()=>void}){
  const first=history[0].before,top=decisive(history),all=history.flatMap(h=>h.receipts.map(r=>({...r,day:h.day})))
  const about=(...names:string[])=>all.filter(r=>names.some(n=>r.source.startsWith(n))),kept=about('Hearing').filter(r=>r.mark==='gain').length,missed=about('Hearing').filter(r=>r.mark==='loss').length
- const effects=all.filter(r=>/^(Doorknocking|Banked story|Front Page|Packed Hall|Team in)/.test(r.source)||/team/i.test(r.text)||/Packed Hall/.test(r.text))
+ const effects=all.filter(r=>/^(Doorknocking|Banked story|Front Page|Packed Hall|Team in)/.test(r.source)||/team/i.test(r.text)||/Packed Hall|Apology/.test(r.text))
  const moved=state.standing.flatMap((n,k)=>n===first.standing[k]?[]:[[areaName(k),first.standing[k]+' → '+n]])
  return <main className="cdesk labStart"><div className="labDebrief">
   <h1>Day 13 Debrief</h1><p>The campaign has eight days left. This is a forecast, not a result.</p>

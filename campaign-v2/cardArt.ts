@@ -50,4 +50,6 @@ export const cardArt:Record<string,Art>={
  digital:{x:50,y:58,alt:"City lights reflected in a river",credit:"Dietmar Rabich · Wikimedia Commons · CC BY-SA 4.0"},
  mentors:{x:45,y:70,alt:"Sausages on a barbecue at a polling place",credit:"Kerry Raymond · Wikimedia Commons · CC BY 4.0"},
 }
-export const artSrc=(id:string)=>'../assets/img/campaign-cards/'+id+'.webp'
+/** Lab cards borrow a printed card's picture until they earn their own. */
+const borrowed:Record<string,string>={apology:'listen'}
+export const artSrc=(id:string)=>'../assets/img/campaign-cards/'+(borrowed[id]??id)+'.webp'

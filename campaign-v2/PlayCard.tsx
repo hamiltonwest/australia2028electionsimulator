@@ -65,7 +65,7 @@ export const FullCard=memo(function FullCard({row,id,name,cost,reach,tag,rules,r
   <Line {...{row,reach}} tag={rows[row]+' · '+tag}/>
   <ul className="fcRules">{rules.length?rules.map((r,i)=><li key={i}><ModIcon of={ruleIcon(r)}/><span><b>{r.when}</b> <Amount rule={r}/></span></li>):<li><span>No extra effects</span></li>}</ul>
   <p className="fcFlavour">{flavour[id]}</p>
-  <div className="fcFoot"><span><TierMark tier={tier}/>{tier[0].toUpperCase()+tier.slice(1)}</span><span>{cardNumber(id)} of {cardTotal}</span></div>
+  <div className="fcFoot"><span><TierMark tier={tier}/>{tier[0].toUpperCase()+tier.slice(1)}</span><span>{cardNumber(id)?cardNumber(id)+' of '+cardTotal:'Lab card'}</span></div>
  </div><span className="sheen" aria-hidden="true"/><span className="glare" aria-hidden="true"/></div>
 },same)
 

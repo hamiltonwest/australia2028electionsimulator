@@ -153,3 +153,37 @@ test('S24: the lab has no route to a save, a reward, a result or the network',()
   assert.ok(!/setItem|removeItem|sessionStorage|indexedDB|fetch\(|sendBeacon/.test(src),f)
   assert.ok(!/from '[^']*(rewards|progress|mastery|profile|store|achievement|access)/i.test(src),f)}
 })
+
+const X=(extra,script='main')=>({version:'B+',script,session:1,extra})
+const {canApologise,moves}=lab
+test('S11: an apology answers a real loss once, wins back no more than was lost, and never stacks with the usual reward',()=>{
+ const setup=X('apology'),s=opening(setup,lean),deal=dealDay(setup,s);assert.deepEqual(s.lost,{support:10,area:area('Geelong'),standing:1})
+ const o={apology:'doors'},hand=arrange(s,deal.hand,o),plan=[hand[0].find(c=>c.id==='hall'),hand[1].find(c=>c.id==='apology'),hand[2][0]]
+ const said=settle(setup,s,deal,plan,o,true).state;assert.equal(said.due,11);assert.equal(said.tracks.support,s.tracks.support);assert.deepEqual(said.recover,s.lost);assert.ok(!canApologise(setup,said))
+ const kept=force(setup,said,['prepoll','listen','drivers']);assert.equal(kept.state.tracks.support,s.tracks.support+10);assert.equal(kept.state.recover,undefined)
+ assert.equal(kept.receipts.filter(r=>/Apology kept/.test(r.text)).length,1)
+ // Missing it is an ordinary broken promise.
+ const late={...said,day:11,previous:[]},missed=force(setup,late,['hall','photo','camera']);assert.equal(missed.state.tracks.support,s.tracks.support-10);assert.equal(missed.state.recover,undefined)
+ // No loss, an open promise, or another test: no offer.
+ for(const [x,y] of [[setup,{...s,lost:undefined}],[setup,{...s,due:10}],[S(),s]])assert.ok(!canApologise(x,y))
+ assert.throws(()=>arrange({...s,due:10},deal.hand,o),/No apology/)
+ const r=run(setup,[{ids:['hall','doors','volunteers'],apology:'doors'}],lean);assert.equal(r.state.due,11);assert.throws(()=>run(S('B+','hearing'),[{ids:['hall','forum','volunteers'],apology:'forum'}],lean),/No apology/)
+})
+test('S10: the bus moves only a rival who said they would follow, once, and they stay wise for three days',()=>{
+ const setup=X('bus'),s={...opening(setup,lean),day:8,standing:[1,2,2,1,0,0,0]},decoy=dealDay(setup,s).hand[0].find(c=>c.id==='platform').name
+ const sent=force(setup,s,['tv','listen','media']),go=(()=>{const d=dealDay(setup,s);return settle(setup,s,d,pickOf(d.hand,'tv','radio','bus'),{decoy},true)})()
+ assert.equal(threatened(dealDay(setup,sent.state).hand),area('Belmont'));assert.equal(threatened(dealDay(setup,go.state).hand),area('Geelong'));assert.equal(go.state.wise,11)
+ const late={...s,day:12},fork=bus=>threatened(dealDay(setup,{...late,day:13,bus}).hand);assert.equal(fork(-1),fork(area('Geelong')))
+ assert.throws(()=>run(setup,[{ids:['market','doors','volunteers'],decoy:'Highton'}],lean),/Invalid stop/)
+})
+test('S12: a tour pays one Crew, one roll and one plain second visit, and prices both trips',()=>{
+ const setup=X('tour'),s=opening(setup,lean),deal=dealDay(setup,s),plan=pickOf(deal.hand,'market','tour','volunteers'),one=assess('B+',s,deal,plan),two=assess('B+',s,deal,plan,{second:'Highton'})
+ assert.equal(two.cost-one.cost,2);assert.equal(two.odds,one.odds);assert.ok(two.power<one.power)
+ const r=settle(setup,s,deal,plan,{second:'Highton'},true).state;assert.equal(r.standing[area('Highton')],2);assert.equal(r.standing[area('Norlane')],2);assert.ok(!r.teams.some(Boolean))
+ const d={...s,day:12},far=dealDay(setup,d),p=pickOf(far.hand,'prepoll','tour','research');assert.equal(assess('B+',d,far,p,{second:'Lara'}).cost-assess('B+',d,far,p).cost,3)
+ assert.throws(()=>run(setup,[{ids:['market','tour','volunteers']}],lean),/Invalid stop/)
+})
+test('every move the simulated players can make is one the lab accepts',()=>{
+ for(const extra of [undefined,'bus','apology','tour']){const x=X(extra);let s=opening(x,lean);const list=moves(x,s,dealDay(x,s));assert.ok(list.length)
+  for(const m of list)run(x,[{ids:m.plan.map(dealtId),...m.o}],lean)}
+})

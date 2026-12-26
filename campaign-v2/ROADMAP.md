@@ -52,8 +52,9 @@ From the design brief “The hand and the map”, Edition 3. Complete one stage 
 | --- | --- | --- |
 | N1.0 · Baseline | Code done | `rules-n10.mjs` is a frozen copy of the pair rules. `replay-baseline.json` holds state hashes for fixed seeds. [Figures](BALANCE-B2.md#n10--baseline-before-the-card-redesign). Still to do: watch 10 players on the pairs as they were. Lab version A plays today’s rules with an opt-in recorder, but on the N1.1 screen. |
 | N1.1 · Legible rules | In code, waiting for players | On each device, 8 of 10 new players name a pair and its price before tapping, 8 of 10 explain a pair lost in a swap, and 4 of 5 read a simple card in five seconds. |
-| N1.2 · Seven-day lab | In code, waiting for players | [How to run it](#the-n12-lab). In a 12-person comparison: 8 give up score now for a named later gain, 8 explain a delayed result, 7 describe two good lines in one hand, 8 prefer B+ for a reason tied to a decision, and at most 2 need help after day 8. |
-| N1.3 and N1.4 | Not started | See the brief. |
+| N1.2 · Seven-day lab | In code. Provisional pass with simulated players | [How to run it](#the-n12-lab). In a 12-person comparison: 8 give up score now for a named later gain, 8 explain a delayed result, 7 describe two good lines in one hand, 8 prefer B+ for a reason tied to a decision, and at most 2 need help after day 8. |
+| N1.3 · Three new cards | Simulated. One held, two cut | [Results](#n13--three-new-cards-one-at-a-time). |
+| N1.4 · All 46 cards, 21 days | Not started | Would bring B+ rules into full campaigns. |
 
 ### The N1.2 lab
 
@@ -62,24 +63,44 @@ Open `campaign-build/?effects=1#lab`. No menu links to it. It plays days 7 to 13
 | Version | Rules |
 | --- | --- |
 | A | Today’s pairs and the rival’s tactic. |
-| B | +2 reach for each Local or Media link, Venue to Diary and Diary to Crew. Both links save 1 stamina. Packed Hall and Front Page add 5 and 6 reach, so with their links they pay what they do today. |
+| B | +2 reach for each Local or Media link, Venue to Diary and Diary to Crew. Both links save 1 stamina. Packed Hall and Front Page add 5 and 6 reach, so with their links they pay about what they do today. |
 | B+ | The same links. Packed Hall adds 1 Standing instead. Front Page banks a story: +8 on tomorrow’s Media Diary. Doorknocking places a team that stops one loss of Standing or adds 12 reach at that area’s polling stop. The rival’s target is shown, and their hidden reach penalty is gone. |
 
 Scripts: Main, Places and Pressure Reversed, Recovery After a Bad Start, and Hearing Due on Day 9 (S04). Each session number has its own rolls, shared by all three versions.
 
 Left out on purpose so the cards are the only difference: candidate and leader traits, voter groups, daily news, press questions, paid decisions and redraws. The how-to-vote card is an open ticket in every version, so the brief’s day 8 spending choice is not tested. Not built: the §4 teaching hand, which needs recipes outside this test. The B top-ups of 5 and 6 are our reading of “comparable named recipes”.
 
-`lab.ts` holds the rules, `lab-balance.mjs` the scripted players, `n1-lab.test.mjs` and `n1-lab-browser.py` the checks.
+`lab.ts` holds the rules. `n1-lab.test.mjs` and `n1-lab-browser.py` are the checks.
 
-First scripted result, mean change in forecast over 20 runs:
+### Simulated players, in place of real ones
 
-| Version | Best plan today | Planning one day ahead | Gain from planning |
-| --- | --- | --- | --- |
-| A | +1.34 | +1.69 | 0.35 |
-| B | +0.68 | +0.97 | 0.29 |
-| B+ | +0.16 | +1.15 | 0.99 |
+No players are available, so `lab-panel.mjs` stands in: twelve scripted players in three groups, differing in how far they look ahead, how much they value later gains, how often they misjudge a plan and how often they miss a new effect. The pass marks sit at the top of that file and were written before the first run. **This is evidence about the rules, not about people.** It says nothing on whether players understand a card, enjoy it, prefer B+ or come back. Those marks stay open.
 
-Neither script ever banked a story in B+, so Front Page may be too weak at +8. Nothing has been tuned. Watch whether players choose it.
+Confirmed on 60 seeds not used for tuning:
+
+| Mark | Result |
+| --- | --- |
+| P1 Gives up score now for later | 12 of 12, but they pass in A and B too, so this mark proves nothing |
+| P2 Teams and stories get used | Pass, 98% |
+| P3 Two good lines on 70% of days | **Fail**, 65% in B+, 66% in B, 49% in A |
+| P4 Planning gains more in B+ than in B | Pass, 0.68 points (95% interval 0.51 to 0.83) |
+| P5 No play on autopilot | Pass, Packed Hall 42%, Front Page 13% |
+
+**Provisional decision:** B+ is the control for the next work. Repeat with people before any of it reaches the beta.
+
+### N1.3 · Three new cards, one at a time
+
+Each had the two revisions the brief allows. The card is offered in a good hand and in a wrong one, to the four careful players.
+
+| Card | Taken in the good hand (needs 50%) | Taken in the wrong hand (at most 25%) | Worth a run (0 to 0.4) | Decision |
+| --- | --- | --- | --- | --- |
+| Public Apology | 84% | 15% | 0.00 (−0.04 to 0.03) | Hold for people. It is used well but may add little |
+| Bus Crew | 0% | 0% | 0.00 | Cut in this form. Still ignored when a shadowing rival takes 2 Standing and chasing the bus clears their pressure |
+| Two-Town Tour | 1% | 98% | 0.12 | Cut in this form. Spare stamina is lost each night, so a costly second stop is close to free |
+
+Public Apology is playable in the lab under New Card. The other two are rules only, for the panel. Our own readings: the apology costs 2 for 9 reach, a missed hearing counts as a recorded loss, and the tour's second stop counts half its share of the crowd.
+
+Two faults the panel found in the lab itself, now fixed: day 11 made Front Page pointless in every version, and the players ignored built-up rival pressure.
 
 `recipes.ts` is the one list of pairs. Rules, hints, the pairs list and reports all read it. `n1.test.mjs` covers scenarios S01–S06 and `n1-browser.py` covers S20. Only change the frozen copy or the hashes for a deliberate rules change.
 
