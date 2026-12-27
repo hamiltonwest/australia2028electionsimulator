@@ -167,7 +167,10 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
   if(!pp||dealt.reduce((t,row)=>t+Math.min(...row.map(c=>c.cost)),1)<=stamina)return
   stamina=Math.max(stamina,Math.min(...combinations(dealt).map(p=>assess(g,p,previous).cost)))
  }
+ /** Your share at the start and after each day, for the office graph. */
+ const trend:number[]=[]
  for(const order of orders){
+  if(st)trend.push(st.s)
   if(!Array.isArray(order.ids)||order.ids.length!==3)throw Error('Invalid selection')
   if(order.swap!==undefined&&!pp)throw Error('Hearing swap unavailable')
   if(st&&g.orders.length===DEAL_DAY&&g.hq)dealDay()
@@ -277,6 +280,7 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
    g.power=pp.balance
   }
  }
+ if(st)trend.push(st.s)
  if(save.office&&save.office.length>visitsBy(orders.length))throw Error('Invalid office')
  if((pending||open||orders.length===dates.length)&&(save.redraw||save.use||save.borrow||save.peek))throw Error('Invalid redraw')
  // A deal struck last night is paid before today's office choices are read.
@@ -289,7 +293,7 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
  const htvDue=!!st&&!pending&&orders.length===DEAL_DAY&&!save.htv
  if(st&&current&&orders.length===DEAL_DAY&&save.htv&&!deal9)dealDay()
  if(st&&current&&!htvDue){const m=stakeMorning(st,seed,orders.length);today=m;g.shift+=m.shift;if(g.hq)g.hq.behind=st.s<50}
- return {g,due,pp,stamina,previous,journal,pending,promise,current,history,stake:st,today,htvDue,/** The office is open tonight, waiting for you. */officeDue:open?g.hq!.office:undefined}
+ return {g,due,pp,stamina,previous,journal,pending,promise,current,history,trend,stake:st,today,htvDue,/** The office is open tonight, waiting for you. */officeDue:open?g.hq!.office:undefined}
 }
 const hearingKept=(due:number,d:Card,turn:number)=>hearing(turn,due,d).support===10
 const officeCtx=(g:Playing,a:{covered:boolean,cost:number,area?:{name:string}},kept:boolean)=>({place:a.area?.name,turn:g.orders.length+1,met:a.covered,kept,spent:a.cost})

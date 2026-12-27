@@ -1,4 +1,5 @@
 import {seatVerdict} from './seatVerdict'
+import type {Wall} from './OfficeWall'
 import {OfficeDesk,OfficeOver,type Doing} from './OfficeDesk'
 import {act as officeAct,visitOf,type Office} from './office'
 import {guarded,spoiled} from './officeEffects'
@@ -34,7 +35,7 @@ import {funds,leadership,roles,type Leadership,type Order} from './leadership'
 import {type Party} from './federalAI'
 import {betaScenarios,houseLine,houseSlices,seatTargets,scenarios,standardScenarios,type Scenario} from './house'
 import {baseCities,type BaseCity} from './states'
-import {partyWord} from './partyColours'
+import {partyNames,partyWord} from './partyColours'
 import {DatePlate,DayTrack} from './DatePlate'
 import {leaders} from './calendar'
 import {Portrait} from './Leaders'
@@ -196,6 +197,8 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
   const freeBase=!sameState&&baseFree&&row.state===baseState
   const rowStand=standing[row.state]??0
   const day={turn:save.review?turn-1:turn,over:!rival&&!save.review,due:tour?.hearing?[{turn:tour.hearing.due,name:tour.hearing.state+' hearing due'}]:[]}
+  const foeParty=party==='ALP'?'COA':'ALP',dailySeats=(p:string)=>polls.slice(0,orders.length+1).map(q=>q.tally[p]??0)
+  const wall:Wall={unit:'seats',you:{name:partyNames[party],party},foe:{name:partyNames[foeParty],party:foeParty},yours:dailySeats(party),theirs:dailySeats(foeParty),target:result.majority,stops:orders.map(o=>o.seat),map:{kind:'national',seats:result.rows,standing}}
   return <div className={'cdesk national'+(officeDue&&peeking?' peeking':'')+(rival&&!officeDue?'':' noHand')+(save.review?' reviewing':'')} data-view={view}>
    <TopBar party={party} portrait={barArt[party]} name={r.name} role={r.party+' · '+r.office} tracks={tracks} pp={pp} projection={planned?.projection} risk recent={effects.at(-1)} funds={rival?funds(desk):undefined} done={!rival} last={last}
     score={{value:seats,unit:'seats',note:seats>=76?'Majority by '+(seats-75):'Need '+(76-seats)+' more',behind:seats<76}}
@@ -221,7 +224,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
      <p>Media backfires cost 10 Confidence. At 30% or less, repeat visits add 8 risk points unless you listen. To keep a hearing promise, hold a forum or Listening Session in that state within two turns.</p>
      <p>Repeat visits within three turns halve the gain. From Tue 18 April at least one stop each day is a polling place, which counts in full. Other stops lose 4% of their effect that day and 4 points more each day after. On election day all three are polling places.</p></>}/>}/>
    {warning&&<p role="alert">{warning}</p>}
-   {officeDue&&!save.review&&!archive&&(peeking?<button type="button" className="ofReturn" onClick={()=>peekAt(false)}>Back to Campaign HQ</button>:<OfficeOver name="Campaign HQ"><OfficeDesk office={officeDue} place="Campaign HQ" peek={()=>{setView(-1);peekAt(true);setTimeout(()=>document.querySelector<HTMLElement>('.modes button')?.click(),150)}} dispatch={m=>visit(officeDue,m)}/></OfficeOver>)}
+   {officeDue&&!save.review&&!archive&&(peeking?<button type="button" className="ofReturn" onClick={()=>peekAt(false)}>Back to Campaign HQ</button>:<OfficeOver name="Campaign HQ"><OfficeDesk office={officeDue} wall={wall} place="Campaign HQ" peek={()=>{setView(-1);peekAt(true);setTimeout(()=>document.querySelector<HTMLElement>('.modes button')?.click(),150)}} dispatch={m=>visit(officeDue,m)}/></OfficeOver>)}
    {rival&&!officeDue&&<News turn={turn} stories={stories} pill={issue.focus||'Nationwide'} alerts={alerts}/>}
    {shown>0&&<Bulletin next={officeDue&&save.review?'Open Campaign HQ':undefined} receipts={receipts[shown-1]} morning={morning} standingStep={standingHistory[shown-1]} effects={effects} resumed={resumed} party={party} turn={shown} polls={polls} reports={reports} trips={trips} archived={!save.review}
     close={()=>save.review?record({...save,review:false}):review(0)}/>}

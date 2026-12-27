@@ -700,4 +700,10 @@ For leaders, Local Hero now pays once a state, not once a seat.
 
 `reachPerks` in `officeEffects.ts` lists every perk that adds reach, so a new one is a line.
 
-**Desk scenes.** The owner asked on 27 December for the office to look like a computer or phone on a desk, with an early 2000s auction site on it. Three designs are drafted and none is chosen yet.
+**Desk scene (live in the new rules preview).** The owner chose “late night war room” on 27 December from the drafts. The office is now an early 2000s auction site, Backbench Bargains, on a monitor for PC or a phone lying on the desk.
+
+- `OfficeRoom.tsx` lays out the room. `layoutFor` keeps the words at a readable size and crops the edges of the room first. Under 960 px wide it’s a phone, and under 560 px tall there’s no room at all.
+- `tools/office-scene.py` draws the fixed parts to one scale and writes `officeScene.ts`. Change the drawing there. Every cord ends somewhere: the mouse and keyboard behind the monitor, and the lamp and monitor at the power point.
+- `OfficeWall.tsx` draws the graph and map. They hang on the wall on a PC and open full size in the Campaign Wall tab on both. Local: your two-party share each day, area Standing, your stops in order and where the rival last took ground. National: seats each day, every seat’s leader and your stops.
+- `play()` returns `trend`, the share at the start and after each settled day. A test checks earlier days never move.
+- Each offer has its own Buy button. Undo still works. The practice page at `#office` has no campaign, so its wall is blank paper.

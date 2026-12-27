@@ -5,6 +5,7 @@ import {Chip,DeskHand,RowLimit,type Spot} from './DeskHand'
 import {withIcons} from './Mod'
 import {cardRules,site,tagName,type Rule} from './cardRules'
 import {Decisions} from './Decisions'
+import type {Wall} from './OfficeWall'
 import {OfficeDesk,OfficeOver,type Doing} from './OfficeDesk'
 import {OfficeTray} from './OfficeTray'
 import {act as officeAct,item,visitOf} from './office'
@@ -169,7 +170,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const {side,mine,me,who,htvDefaults,rivalDeal,homeHtv,leanOf,lean,later,worth}=useMemo(()=>conditions(save,seat,scenario),[save.seed,save.leader,save.experiment,save.htv,seat,scenario])
  const presences=useMemo(()=>{const s=d.seats.find(x=>x.n===seat) as {fz?:number[]}|undefined,dfac=(window.SIM.DATA as unknown as {dfac:{k:string,load:number[]}[]}).dfac
   return groups.map(x=>{const k=dfac.findIndex(f=>f.k===x.fac);return presence(k<0?0:s?.fz?.[k]??0)})},[seat])
- const {g,due,pp,previous,current:dealt,stamina,promise,journal,pending,history,stake,today:dawn,htvDue,officeDue}=useMemo(()=>play(save,locations(seat),lean,later,worth),[save,seat,lean,later,worth])
+ const {g,due,pp,previous,current:dealt,stamina,promise,journal,pending,history,trend,stake,today:dawn,htvDue,officeDue}=useMemo(()=>play(save,locations(seat),lean,later,worth),[save,seat,lean,later,worth])
  const cardsOn=(turn:number)=>turn>DEAL_DAY?homeHtv:undefined
  // H2: the voter groups a plan's Diary and Crew cards would court on a good day (once per group every three days).
  const courts=(plan:readonly {id:string}[])=>worth?[...new Set([plan[1],plan[2]].map(c=>cardGroups[c.id]).filter(id=>id&&i-g.groupLast[groupIndex[id]]>=3))].map(id=>groups[groupIndex[id!]].name+' +1'):[]
@@ -373,6 +374,11 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   const leaderCard=leaders[leader],person=nominees[nominee],photo=portraitOf(person.name)
   // The last two standing after preferences, with Labor first when it is one of them.
   const room=seatParty('COA',local,seats),named=(p:string)=>p==='COA'?room:p,pairOf=[local.winner,local.runner]
+  const wall=():Wall|undefined=>{
+   if(!trend.length)return
+   const foe=pairOf.find(p=>p!==side)??local.winner,call=(p:string)=>p==='COA'?partyNames[room]??room:partyNames[p]??result.names[p]??p
+   return {unit:'%',you:{name:call(side),party:named(side)},foe:{name:call(foe),party:named(foe)},yours:trend,theirs:trend.map(n=>100-n),target:50,stops:history.map(h=>h.cards[0].name),lost:g.standingLog.filter(x=>x.lost).at(-1)?.lost,map:{kind:'local',seat,standing:g.standing}}
+  }
   const shown=counting?.tpp??alp
   const finals=pairOf.includes(side)?[{party:named(side),value:shown},{party:named(pairOf.find(p=>p!==side)!),value:100-shown}]:pairOf.map((p,k)=>({party:named(p),value:50+(k?-1:1)*local.margin}))
   const polls:Poll[]=[{id:'final',label:finals.every(f=>f.party==='ALP'||f.party===room)?'Two-party':'Final Two',digits:2,unit:'%',slices:finals},...(counting?[]:[{id:'primary',label:'Primary',digits:1,unit:'%',slices:topSlices(local.primary,room,[named(side),named(pairOf.find(p=>p!==side)??'ALP')])}])]
@@ -491,7 +497,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    {error&&<p role="alert">Storage unavailable. This game is in memory only.</p>}
    {current&&<News turn={i+1} stories={stories} pill={wantedName+' +9'} alerts={alerts}/>}
    {reports}
-   {officeDue&&!save.review&&!archive&&(peeking?<button type="button" className="ofReturn" onClick={()=>peekAt(false)}>Back to the Office</button>:<OfficeOver><OfficeDesk office={officeDue} place="Electorate Office" peek={()=>{setView(-1);peekAt(true)}} dispatch={m=>{const next=visit(save,officeDue,m);peekAt(false);if(m.type==='next')reset(next);else record(next)}}/></OfficeOver>)}
+   {officeDue&&!save.review&&!archive&&(peeking?<button type="button" className="ofReturn" onClick={()=>peekAt(false)}>Back to the Office</button>:<OfficeOver><OfficeDesk office={officeDue} wall={wall()} place="Electorate Office" peek={()=>{setView(-1);peekAt(true)}} dispatch={m=>{const next=visit(save,officeDue,m);peekAt(false);if(m.type==='next')reset(next);else record(next)}}/></OfficeOver>)}
    <main className="deskMain">
     <div className="mapColumn">
      <Atlas smooth open={view===-1} projection={result} final={done} stops={current?.[0].map(c=>c.name)} spots={spots} rival={current?.[0].findIndex(atRival)} zones={pp?areasOf(seat)?.areas.map((a,k)=>({...a,name:a.name+(g.fresh?.teams[k]?' · Team':'')+(intent?.kind==='canvass'&&intent.area===k?' · −1 tonight':''),standing:g.standing[k]??0})):undefined} bus={leader&&!done?{from:g.targets.at(-1),next:rivalForecast(g,selected?.every(Boolean)?selected as Pick3:null),turn:g.orders.length}:undefined} voting={i+1>=DAYS?sites.booths:i+1>=earlyVoting?sites.centres:undefined} shared={shared} seat={seat} choose={()=>{locate(-1);zoom(f=>f+1)}} focus={focus} booth={booth} onPin={n=>act.current?.(n)} picked={current?.[0][selection[0]]?.name}/>

@@ -38,6 +38,7 @@ import './build.css'
 type Row={name:string,state:string,party:string,member:string,margin:number,ready:boolean}
 const partyName:Record<string,string>=Object.fromEntries(Object.entries(parties).map(([k,v])=>[k,v[0]]))
 const coalitionCodes=new Set(['LIB','NAT'])
+export const officeOf=(seat:string)=>office(seat)
 const office=(seat:string)=>(offices as unknown as Record<string,[string,string,number,number]>)[seat]
 const nationalCards={
  ALP:leaders.anthony_albanese,

@@ -1,7 +1,7 @@
 """N1.4 and HQ2: a full 21-day local campaign on the new card rules with the campaign office, from the setup switch to election night.
 It uses its own save, pays no rewards, and leaves a current-rules campaign alone.
 Usage: python3 new-rules-browser.py 4917 [--shots folder]"""
-import json,os,sys
+import json,os,re,sys
 from playwright.sync_api import sync_playwright
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from betastart import seed_collection
@@ -51,6 +51,11 @@ with sync_playwright() as w:
    o=p.locator('.officeOver');evenings.append(day);assert f'Evening {day} of 21' in o.inner_text(),o.inner_text()[:80]
    bad.extend((width,day,x) for x in p.evaluate(office))
    if day in (1,9):shot(f'office{day}')
+   if day in (1,9,19):
+    # The wall follows the campaign: one graph point a day, and both figures add to 100.
+    o.get_by_role('button',name='Campaign Wall').click();wall=o.locator('.wallTab');wall.wait_for();bad.extend((width,day,x) for x in p.evaluate(office));shot(f'wall{day}')
+    label=wall.locator('.wallGraph').get_attribute('aria-label');assert f'after {day} days' in label,label;n=[float(x) for x in re.findall(r'([\d.]+)%',label)];assert abs(sum(n)-100)<.11,label
+    o.get_by_role('button',name='Tonight’s Offers').click();o.locator('.ofGrid,.ofSwaps').wait_for()
    if day==3:
     p.get_by_role('button',name='See the Map').click();p.locator('.ofReturn').wait_for();shot('peek');p.locator('.ofReturn').click();o.locator('.office').wait_for()
    if o.locator('.ofSwaps').count():

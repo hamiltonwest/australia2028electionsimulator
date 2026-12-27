@@ -286,3 +286,17 @@ test('Fresh Pack returns every discard, and Hold the Line and Postal Push work i
  }
  assert.ok(Object.values(seen).every(n=>n>=2),JSON.stringify(seen))
 })
+test('the office graph has the start and one honest figure for each day, and looking changes nothing',()=>{
+ const sites=localSites('Corio'),lean={c:49.9,lo:-30,shares:Array.from({length:61},(_,k)=>49.9+(k-30))};let save={...start('Corio',7),deck:true},was=[],log=[]
+ for(let guard=0;guard<80;guard++){
+  const s=play(save,sites,lean)
+  if(s.pending){save=reply(save,sites,1,lean);continue}
+  assert.equal(s.trend.length,s.history.length+1);assert.equal(s.trend[0],lean.c)
+  // Earlier days never move once they are settled.
+  assert.deepEqual(s.trend.slice(0,was.length),was);was=s.trend
+  if(s.officeDue){assert.ok(Math.abs(s.trend.at(-1)-s.stake.s)<1e-9);save=send(save,s.officeDue,s.officeDue.exchange?{type:'exchange',pick:-1}:{type:'next'});continue}
+  if(!s.current)break
+  save=commit(save,combinations(s.current).find(p=>assess(s.g,p,s.previous).cost<=s.stamina))
+ }
+ assert.equal(was.length,22);if(process.env.WHY)console.log(was.map(n=>n.toFixed(2)).join(' '))
+})

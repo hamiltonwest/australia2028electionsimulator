@@ -8,6 +8,8 @@ import {animationPace} from './motion'
 import {dayName} from './days'
 import {LAST,PERK_LIMIT,RESERVES,ahead,bookingBlock,buyBlock,item,purchases,refreshBlock,refreshPrice,refund,sellBlock,tomorrowOf,type Office,type Owned} from './office'
 import {passOf,ruleOf,type Item} from './officeStock'
+import {OfficeRoom} from './OfficeRoom'
+import {WallTab,type Wall} from './OfficeWall'
 import './office.css'
 
 export type Doing={type:'exchange',pick:number}|{type:'buy',slot:number}|{type:'sell',uid:number,discard?:true}|{type:'undo'}|{type:'refresh'}|{type:'next'}
@@ -17,8 +19,8 @@ const rows=['Venue','Diary','Crew']
 const label=(x:Item)=>x.kind==='perk'?'Perk · '+x.tier![0].toUpperCase()+x.tier!.slice(1):x.kind==='booking'?'Booking · '+rows[x.row!]:'Advantage · Once'
 const Picture=({x}:{x:Item})=>x.kind==='booking'?<img src={artSrc(x.id)} alt="" draggable={false}/>:<span className="ofMark"><ModIcon of={x.icon}/></span>
 
-export function OfficeDesk({office:s,place,dispatch,side,peek}:{office:Office,place:'Electorate Office'|'Campaign HQ',dispatch:(d:Doing)=>void,side?:ReactNode,/** Step out to the map and come back to the same desk. */peek?:()=>void}){
- const [picked,pick]=useState<Pick>(),[sure,confirm]=useState(false),[held,hold]=useState<Pick>(),[over,hover]=useState(false),[said,say]=useState('')
+export function OfficeDesk({office:s,place,dispatch,side,peek,wall}:{/** Tonight's graph and map. */wall?:Wall,office:Office,place:'Electorate Office'|'Campaign HQ',dispatch:(d:Doing)=>void,side?:ReactNode,/** Step out to the map and come back to the same desk. */peek?:()=>void}){
+ const [picked,pick]=useState<Pick>(),[sure,confirm]=useState(false),[held,hold]=useState<Pick>(),[over,hover]=useState(false),[said,say]=useState(''),[tab,turn]=useState<'offers'|'wall'>('offers')
  const bar=useRef<HTMLDivElement>(null),go=useRef<HTMLButtonElement>(null),lift=useRef<{end:()=>void}>(undefined),moved=useRef(false)
  const clear=()=>{pick(undefined);confirm(false)}
  // Anything settled, or a new evening, starts from an empty bar.
@@ -77,27 +79,30 @@ export function OfficeDesk({office:s,place,dispatch,side,peek}:{office:Office,pl
 
  const lead=s.setup.role==='leader',t=tomorrowOf(s),count=purchases(s),refreshWhy=refreshBlock(s),chosen=now?.x,row=chosen?.kind==='booking'?chosen.row!:-1
  const mini=(o:Owned)=>{const x=item(o.id);return <span className="ofPlace" key={o.uid}><button type="button" className="ofMini" data-kind={x.kind} data-tier={x.tier} aria-label={x.name+'. Sells for '+refund(o)+' PP'} {...tap({from:'owned',uid:o.uid})}><span data-grip><Picture x={x}/></span><b>{x.name}</b></button></span>}
- return <div className="cdesk office" data-pace={animationPace()||undefined}>
-  <header className="ofTop"><div><h1>{place}</h1><p>Evening {s.day} of {LAST} · {dayName(s.day)} <span>· {ahead(s.day,s.setup.role,s.live)}</span></p></div>
+ const next=ahead(s.day,s.setup.role,s.live)
+ return <OfficeRoom wall={wall} open={()=>turn('wall')}><div className="cdesk office" data-pace={animationPace()||undefined}>
+  <div className="ofWindow" aria-hidden="true"><b>Backbench Bargains - {place}</b><span><i>Address</i><em>www.backbenchbargains.example/{lead?'hq':'office'}/evening-{s.day}</em></span></div>
+  <header className="ofTop"><h1 aria-label="Backbench Bargains">backbench<span>bargains</span></h1><p>{place} · Evening {s.day} of {LAST} · {dayName(s.day)} <span>{next}</span></p>
    <div className="ofTopRight">{peek&&<button type="button" className="ofPeek" onClick={peek} aria-label="See the Map"><span className="wide">See the Map</span><span className="slim">Map</span></button>}<div className="ofPower" key={s.pp}><ModIcon of="power"/><b>{s.pp}</b><small>PP</small></div></div></header>
-  <div className={"ofBody"+(side?"":" alone")}><div className="ofMain" role="main">
+  {wall&&<nav className="ofTabs" aria-label="Pages"><button type="button" aria-pressed={tab==='offers'} onClick={()=>turn('offers')}>Tonight’s Offers</button><button type="button" aria-pressed={tab==='wall'} onClick={()=>turn('wall')}>Campaign Wall</button></nav>}
+  <div className="ofBody">{tab==='wall'&&wall?<WallTab wall={wall}/>:<div className="ofMain" role="main"><div className="ofShop">
    {s.exchange?<div className="ofSwaps"><h2>Change One Card</h2><p>Swap a spare card for a second copy of one your deck can use. It’s free, and you can do it twice a campaign. Or keep your deck as it is. Tonight’s offers come next.</p>
     {s.exchange.map((x,k)=>{const card=types[x.row].find(c=>c.id===x.into)!,out=cardOf(x.row,x.out),call=(c:typeof card)=>x.row===0?c.text.split(' · ')[0]:c.name
      return <button type="button" key={k} onClick={()=>dispatch({type:'exchange',pick:k})}><img src={artSrc(x.into)} alt=""/><b>Add {call(card)}</b><span>{rowNames[x.row]} · {card.cost} stamina, +{card.reach} reach · Good for {x.why}. Your spare {call(out)} leaves</span></button>})}
-    <button type="button" className="keep" onClick={()=>dispatch({type:'exchange',pick:-1})}>Keep My Deck</button></div>:<><div className="ofGrid" role="group" aria-label="Tonight’s offers">{s.stock.map((o,k)=>{
+    <button type="button" className="keep" onClick={()=>dispatch({type:'exchange',pick:-1})}>Keep My Deck</button></div>:<><div className="ofHeads" aria-hidden="true"><span>Picture</span><span>Item</span><span>Type</span><span>Price</span></div><div className="ofGrid" role="group" aria-label="Tonight’s offers">{s.stock.map((o,k)=>{
     if(!('id' in o))return <div className="ofPlace ofEmpty" key={k}><p>{'sold' in o?item(o.sold).name+' bought':o.none}</p></div>
     const x=item(o.id),why=buyBlock(s,o),cut=o.price<x.price
     return <div className="ofPlace" key={s.day+'-'+s.refreshes+'-'+k} style={{'--n':k} as CSSProperties}><button type="button" className="ofCard" data-kind={x.kind} data-tier={x.tier} data-no={!!why||undefined} {...tap({from:'offer',slot:k})}>
-     <span className="ofArt" data-grip><Picture x={x}/><i>{x.tier&&<TierMark tier={x.tier}/>}{label(x)}</i></span>
+     <span className="ofArt" data-grip><Picture x={x}/></span>
      <b className="ofName">{x.name}</b><span className="ofRule">{withIcons(ruleOf(x,lead))}</span>
-     <span className="ofPrice">{cut&&<s>{x.price}<span className="srOnly"> PP, now </span></s>}{o.price} PP</span>{why&&<span className="ofWhy">{why}</span>}</button></div>
+     <span className="ofType">{x.tier&&<TierMark tier={x.tier}/>}{label(x)}</span><span className="ofPrice">{cut&&<s>{x.price}<span className="srOnly"> PP, now </span></s>}{o.price} PP</span>{why&&<span className="ofWhy">{why}</span>}</button><button type="button" className="ofBuy" disabled={!!why} aria-label={'Buy '+x.name+' for '+o.price+' PP'} onClick={()=>settle({from:'offer',slot:k})}>Buy</button></div>
    })}</div>
    <div className="ofBar" ref={bar} data-on={over&&!now?.why||undefined} data-lit={!!now||undefined} data-bad={!!now?.why||undefined}>
     {held&&now?<p className="ofHint" data-drag><b>{now.why||now.verb+' '+now.x.name}</b>{!now.why&&<> · {now.change>0?'+':now.change<0?'−':''}{Math.abs(now.change)} PP · {s.pp} → {s.pp+now.change}</>}</p>:now?<><div className="ofInspect"><b>{now.x.name}</b><p>{withIcons(ruleOf(now.x,lead))}</p><p className="ofPass"><b>Pass if</b> {passOf(now.x,lead)[0].toLowerCase()+passOf(now.x,lead).slice(1)}</p>
       {now.verb!=='Buy'&&<p>{now.free?'It was free, so it sells for nothing. ':`You paid ${now.paid} PP and get half back. `}{now.x.kind==='perk'&&s.setup.variant==='lifetime'?'The purchase still counts towards '+PERK_LIMIT+'.':now.x.kind==='perk'?'This frees a place, and you can’t buy it again.':''}</p>}</div>
      <button type="button" ref={go} className="ofGo" disabled={!!now.why} onClick={()=>settle(picked)}>{now.why?<span>{now.why}</span>:sure?<span>Tap Again to Discard {now.x.name}</span>:<><span>{now.verb} {now.x.name}</span><small>{now.change>0?'+':now.change<0?'−':''}{Math.abs(now.change)} PP · {s.pp} → {s.pp+now.change}</small></>}</button></>:
-     <p className="ofHint">Tap a card to read it, or drag it here to buy or sell</p>}
-   </div></>}
+     <p className="ofHint">Tap an item to read it, or drag it here to buy or sell</p>}
+   </div></>}</div>
    <div className="ofOwned">
     <section aria-label="Your perks"><h2>Perks <small>{s.setup.variant==='lifetime'?'Bought '+count+'/'+PERK_LIMIT+' · Holding '+s.perks.length:'Holding '+count+'/'+PERK_LIMIT}</small></h2>
      <div>{s.perks.map(mini)}{!s.perks.length&&<p>None yet</p>}</div></section>
@@ -107,13 +112,13 @@ export function OfficeDesk({office:s,place,dispatch,side,peek}:{office:Office,pl
       const may=ghost&&!!chosen&&!bookingBlock(t,chosen.id)
       return <li key={r}><b>{name}</b><span>{mine.map(h=><em key={h.id}>{h.name} <small>{h.why}</small></em>)}{b&&<em className="booked">{b.name} <small>Booked</small></em>}{may&&<em className="maybe">{chosen.name}</em>}<small>{t.rows[r]-mine.length-Number(!!b||may)} open</small></span></li>})}</ul></section>
    </div>
-  </div>{side&&<div className="ofSide">{side}</div>}</div>
+  </div>}{side&&<div className="ofSide">{side}</div>}</div>
   <footer className="ofFoot">
    <button type="button" disabled={!!refreshWhy||!!s.exchange} onClick={()=>dispatch({type:'refresh'})}><span>Refresh</span><small>{refreshWhy||refreshPrice(s)+' PP for four new offers'}</small></button>
    <button type="button" disabled={!s.before} onClick={()=>{say('Undone. '+s.before!.pp+' PP.');dispatch({type:'undo'})}}><span>Undo</span><small>{s.before?s.before.label:'Nothing to undo'}</small></button>
    <button type="button" className="ofOn" onClick={()=>dispatch({type:'next'})}><span>Continue →</span></button></footer>
   <p className="srOnly" role="status">{said}</p>
- </div>
+ </div></OfficeRoom>
 }
 /** The office covers the desk until you continue. Escape lets go of a card, and never leaves. */
 export function OfficeOver({name='Electorate Office',children}:{name?:string,children:ReactNode}){
