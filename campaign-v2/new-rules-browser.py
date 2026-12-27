@@ -9,7 +9,11 @@ shots=sys.argv[sys.argv.index('--shots')+1] if '--shots' in sys.argv else None
 faults="""()=>{const out=[];if(document.documentElement.scrollWidth>innerWidth)out.push('sideways')
  for(const slot of document.querySelectorAll('.handSlot')){const b=slot.getBoundingClientRect();if(!b.width)continue
   const n=slot.querySelector('.pcName').textContent
-  if(slot.querySelector('.pcNote').scrollHeight>33)out.push('effects cut '+n+' | '+slot.querySelector('.pcNote').textContent)
+  if(slot.querySelector('.pcNote').scrollHeight>(innerWidth<981?53:36))out.push('effects cut '+n+' | '+slot.querySelector('.pcNote').textContent)
+  const pic=slot.querySelector('.pcArt').getBoundingClientRect(),tag=slot.querySelector('.siteTag'),tab=slot.querySelector('.cardTab'),head=slot.closest('.suit').querySelector('.suitHead')?.getBoundingClientRect()
+  if(pic.height<(innerHeight<700?50:75))out.push('small picture '+n+' '+Math.round(pic.height));if(tag&&tag.getBoundingClientRect().top<pic.bottom-6)out.push('label on the picture '+n)
+  if(tag&&[...tag.children].some(e=>!e.classList.contains('srOnly')&&e.scrollWidth>e.clientWidth+1&&e.tagName==='SPAN'&&e.textContent.length<16))out.push('label cut '+n+' | '+tag.textContent)
+  if(tab){const t=tab.getBoundingClientRect();if(t.left<0||t.right>innerWidth)out.push('tab off screen '+n);if(head&&head.width&&t.top<head.bottom-1&&t.left<head.right&&t.right>head.left)out.push('tab under the row name '+n+' '+Math.round(head.bottom-t.top))}
   for(const l of slot.querySelectorAll('.effectLine'))if(l.scrollWidth>l.clientWidth+(innerWidth<375?8:2))out.push('line long '+n+' | '+l.textContent)
   for(const e of slot.querySelectorAll('.effect>[aria-hidden]'))if(e.scrollWidth>e.clientWidth+(innerWidth<375?16:1))out.push('effect short '+n+' | '+e.textContent)}
  return out}"""

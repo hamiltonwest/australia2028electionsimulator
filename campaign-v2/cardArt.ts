@@ -49,6 +49,13 @@ export const cardArt:Record<string,Art>={
  drivers:{x:50,y:45,alt:"A motorway sign listing distances",credit:"Joninbrisbane · Wikimedia Commons · Public domain"},
  digital:{x:50,y:58,alt:"City lights reflected in a river",credit:"Dietmar Rabich · Wikimedia Commons · CC BY-SA 4.0"},
  mentors:{x:45,y:70,alt:"Sausages on a barbecue at a polling place",credit:"Kerry Raymond · Wikimedia Commons · CC BY 4.0"},
+ bar:{x:50,y:55,alt:"A two-storey country pub with verandas",credit:"denisbin · Wikimedia Commons · CC BY-SA 2.0"},
+ fete:{x:55,y:45,alt:"Volunteers serving food at an outdoor table",credit:"U.S. Marines, Lance Cpl. Kevan Dunlop · Wikimedia Commons · Public domain"},
+ mine:{x:50,y:60,alt:"A terraced open-cut mine",credit:"Calistemon · Wikimedia Commons · CC BY-SA 4.0"},
+ budget:{x:50,y:55,alt:"Desks and benches in the House of Representatives",credit:"JJ Harrison (https://www.jjharrison.com.au/) · Wikimedia Commons · CC BY-SA 3.0"},
+ lunch:{x:50,y:55,alt:"A city corner with restaurants and palm trees",credit:"Bahnfrend · Wikimedia Commons · CC BY-SA 4.0"},
+ funds:{x:50,y:65,alt:"A packed Sydney Town Hall, long ago",credit:"Sam Hood · Wikimedia Commons · Public domain"},
+ youth:{x:50,y:55,alt:"A crowd at a rally in Melbourne",credit:"Philip Mallis · Wikimedia Commons · CC BY-SA 4.0"},
 }
 /** Lab cards borrow a printed card's picture until they earn their own. */
 const borrowed:Record<string,string>={apology:'listen'}

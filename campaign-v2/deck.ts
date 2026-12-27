@@ -1,5 +1,6 @@
 // C3: a deck the player can learn. Twenty cards a row, drawn in order, and every card is always in exactly one place.
 // Polling places come from the calendar, not the deck. Places and the rival are put on the cards after they are drawn.
+import {fresh} from './everyday.ts'
 import {DAYS} from './days.ts'
 import {combinations,dayPolls,earlyPolls,isForum,placeStops,printed,type Card,type Carry,type Hand} from './hand.ts'
 import {shuffled} from './trail.ts'
@@ -11,16 +12,21 @@ export type Deck={piles:[Pile,Pile,Pile],/** Today's cards, pins included. */han
 export const SIZE=20,rowNames=['Venue','Diary','Crew'] as const
 /** A copy's name is its own number and its type, such as "1-07.forum". */
 export const typeOf=(copy:string)=>copy.slice(copy.indexOf('.')+1)
-export const types:[Card[],Card[],Card[]]=[printed[0].filter(c=>!c.poll&&c.id!=='rival'),printed[1],printed[2]]
+const base:[Card[],Card[],Card[]]=[printed[0].filter(c=>!c.poll&&c.id!=='rival'),printed[1],printed[2]]
+export const types=base.map((row,k)=>[...row,...fresh[k]]) as [Card[],Card[],Card[]]
+/** Simulations only: play the deck from before the new cards, to compare. Always false in the game. */
+export const trialDeck={old:false}
 export const cardOf=(row:Row,copy:string):Card=>({...types[row].find(c=>c.id===typeOf(copy))!,copy})
+/** Second copies that made way for new cards, in the order they left. */
+const spares:[string[],string[],string[]]=[['home','office','road'],['radio','walk'],['leaflet','union']]
 /** The second copies that fill each row up to twenty. All are everyday cards, and the player can see them. */
 export const doubles:[string[],string[],string[]]=[
- ['market','home','swing','studio','platform','hall','office','tv','road'],
- ['forum','listen','doors','radio','walk','photo'],
- ['leaflet','volunteers','media','phones','camera','drivers','union']
+ ['market','swing','studio','platform','hall','tv'],
+ ['forum','listen','doors','photo'],
+ ['volunteers','media','phones','camera','drivers']
 ]
 export function newDeck(seed:number):Deck{
- const pile=(row:Row):Pile=>({draw:shuffled(seed,'deck-'+row,[...types[row].map(c=>c.id),...doubles[row]].map((id,n)=>row+'-'+String(n).padStart(2,'0')+'.'+id)),discard:[],cycle:0})
+ const pile=(row:Row):Pile=>({draw:shuffled(seed,'deck-'+row,[...(trialDeck.old?base:types)[row].map(c=>c.id),...doubles[row],...(trialDeck.old?spares[row]:[])].map((id,n)=>row+'-'+String(n).padStart(2,'0')+'.'+id)),discard:[],cycle:0})
  return {piles:[pile(0),pile(1),pile(2)],hand:[[],[],[]],pins:[]}
 }
 export const copiesOf=(d:Deck,row:Row)=>[...d.piles[row].draw,...d.piles[row].discard,...d.hand[row],...(d.pins[row]?[d.pins[row]!]:[])]

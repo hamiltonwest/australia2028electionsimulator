@@ -17,6 +17,7 @@ if(process.env.PERK)trial.perks=process.env.PERK.split('+')
 const {useBlock}=await import('./officeEffects.ts')
 const {nationalChoices,adTargets}=await import('./nationalDecisions.ts')
 const {funds}=await import('./leadership.ts')
+if(process.env.OLD)(await import('./deck.ts')).trialDeck.old=true
 const bought={}
 const {swings}=await import('./voting.ts')
 const {seatTargets}=await import('./house.ts')

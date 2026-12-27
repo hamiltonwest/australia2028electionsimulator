@@ -1,0 +1,74 @@
+// N2: every new card does what it prints, in decks only, for both roles.
+import './beta-env.mjs'
+import './allSeats.mjs'
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync,existsSync} from 'node:fs'
+const {assess,begin,commit,leaves,play,purchases,reply}=await import('./cardRun.ts')
+const {previewEffects,hearing}=await import('./campaignEffects.ts')
+const {combinations,printed}=await import('./hand.ts')
+const {act}=await import('./office.ts')
+const D=await import('./deck.ts'),E=await import('./officeEffects.ts'),N=await import('./everyday.ts')
+const {cardRules,cardNumber,totalFor,triggers,site,shortRule}=await import('./cardRules.ts')
+const {localSites}=await import('./places.ts'),{homes,leadersOf}=await import('./progress.ts'),{attributes}=await import('./attributes.ts'),{campaignOffice}=await import('./office.ts')
+const {DAYS}=await import('./days.ts')
+const card=id=>({...D.types.flat().find(c=>c.id===id)}),trio=(...ids)=>ids.map(card),hq=unity=>({...E.newHQ(campaignOffice(1,'candidate')),unity}),X={place:'Norlane',turn:5,met:false,kept:false}
+const change=(p,unity,ok)=>E.officeChanges(hq(unity),p,X)[ok?'success':'backfire'].reduce((t,c)=>[t[0]+c.unity,t[1]+c.support],[0,0])
+const power=(p,unity,ok,turn=5)=>{const h=hq(unity);return E.dusk(h,{cards:p,terms:E.officeTerms(h,p,turn,{off:0,held:0,others:[],far:false,unity}),success:ok,spare:0,spent:9,turn,tracks:attributes('local')}).chest}
+test('each card pays in the state it is for, and the reverse state changes the answer',()=>{
+ for(const [id,p,unity,good,bad,pp] of [
+  ['bar',trio('bar','walk','phones'),33,[10,0],[0,0],[0,0]],['bar',trio('bar','walk','phones'),34,[5,0],[0,0],[0,0]],
+  ['fete',trio('fete','walk','phones'),50,[0,5],[0,0],[0,0]],['mine',trio('mine','walk','phones'),50,[0,-5],[0,-5],[0,0]],
+  ['budget',trio('market','budget','phones'),50,[5,0],[0,0],[10,0]],['lunch',trio('market','lunch','phones'),50,[0,-5],[0,-5],[15,15]],
+  ['funds',trio('market','walk','funds'),50,[0,0],[0,0],[15,15]],['youth',trio('market','walk','youth'),50,[-5,0],[-5,0],[0,0]],['youth',trio('market','walk','youth'),33,[0,0],[0,0],[0,0]]]){
+  assert.deepEqual([change(p,unity,true),change(p,unity,false)],[good,bad],id+unity);assert.deepEqual([power(p,unity,true),power(p,unity,false)],pp,id)}
+ const reach=u=>E.officeTerms(hq(u),trio('market','walk','youth'),5,{off:0,held:0,others:[],far:false,unity:u}).reach;assert.deepEqual([reach(34),reach(33)],[0,-3])
+ // A Team Meeting sends the Crew home, so its card does nothing.
+ const p=trio('market','walk','youth');p[2].meeting=true;assert.deepEqual(change(p,50,true),[0,0])
+})
+test('the new cards are only in decks, with a number, words, a credited picture and one job each',()=>{
+ const art=readFileSync('cardArt.ts','utf8'),old=new Set(printed.flat().map(c=>c.id)),lines=new Set()
+ for(const [k,row] of N.fresh.entries())for(const c of row){
+  assert.ok(!old.has(c.id));assert.ok(existsSync('../assets/img/campaign-cards/'+c.id+'.webp')&&art.includes(' '+c.id+':{'));assert.ok(cardNumber(c.id)>46&&cardNumber(c.id)<=totalFor(c.id));assert.ok(N.everyday.get(c.id).line.length<=42);if(k===0)assert.ok(site(c.id))
+  for(const national of [false,true]){const r=cardRules({card:{...c,name:c.name||'Corio'},row:k,national,fresh:true});for(const x of r)assert.ok(triggers.includes(x.when),x.when);const words=JSON.stringify(r);assert.ok(!words.includes(national?'Support':'Confidence'),c.id+words);for(const x of r)if(x.kind!=='pair')assert.ok(shortRule(x).trim().length>1)}
+  const mine=JSON.stringify(N.everyday.get(c.id).rules);assert.ok(!lines.has(mine),c.id);lines.add(mine)
+ }
+ for(const row of [0,1,2])assert.equal(D.copiesOf(D.newDeck(3),row).length,D.SIZE)
+})
+const send=(save,o,m)=>{const k=(o.day-1)/2,v=save.office.slice();v[k]=[...(v[k]??[]),act(o,m)];return {...save,office:v}}
+const move=o=>o.exchange?{type:'exchange',pick:-1}:{type:'next'}
+test('full local campaigns: the forecast is the result, and Power arrives once, the same night',()=>{
+ const sites=localSites('Corio'),seen={}
+ for(let seed=0;seed<24;seed++){
+  let save={...begin(seed,leadersOf('Corio')[0],homes.Corio),experiment:true,rules:'new',office:[],deck:true}
+  for(let guard=0;guard<90;guard++){
+   const s=play(save,sites);if(s.pending){save=reply(save,sites,1);continue}
+   if(s.officeDue){save=send(save,s.officeDue,move(s.officeDue));continue}
+   if(!s.current)break
+   const fits=combinations(s.current).filter(p=>assess(s.g,p,s.previous).cost<=s.stamina),p=fits.sort((a,b)=>b.filter(c=>N.everyday.has(c.id)).length-a.filter(c=>N.everyday.has(c.id)).length)[0]
+   const a=assess(s.g,p,s.previous),turn=s.history.length+1,future=hearing(turn,s.due,p[1]),told=ok=>previewEffects(s.g.tracks,p,s.previous,future,undefined,false,false,leaves(s.g,p,a,ok).unity,purchases(s.g,p,a,future.support===10))[ok?'success':'backfire']
+   save=commit(save,p);const done=play(save,sites),h=done.history.at(-1);assert.deepEqual(h.effects.after,told(h.success).after)
+   const fx=N.effectsOf(p,s.g.tracks.unity,h.success),pp=fx.reduce((n,e)=>n+e.power,0),got=done.pp.entries.filter(e=>e.turn===turn&&e.source==='war chest').reduce((n,e)=>n+e.change,0)
+   if(pp&&turn<DAYS){assert.ok(h.receipts.some(r=>r.text==='+'+(fx.find(e=>e.power).power)+' PP tonight'));if(got!==undefined&&s.pp.balance+pp<=100)assert.equal(got,pp)}
+   for(const e of fx)seen[e.id]=(seen[e.id]??0)+1
+  }
+ }
+ for(const id of N.everyday.keys())assert.ok(seen[id]>5,id+' '+seen[id])
+})
+
+test('national campaigns: leaders draw and play the new cards, and a failed Business Lunch pays both prices once',async()=>{
+ const {createRequire}=await import('node:module'),require=createRequire(import.meta.url);global.window??={};require('../assets/js/sim-data.js');const engine=require('../assets/js/engine.js'),data=engine.prepare(window.SIM.DATA)
+ const {leadership}=await import('./leadership.ts'),{itinerary}=await import('./tour.ts'),{dealtId}=await import('./hand.ts'),run=s=>leadership(s,data,engine.count),seen={};let both=0
+ for(const party of ['ALP','COA'])for(let seed=0;seed<14;seed++){
+  let save={rules:'new',office:[],deck:true,experiment:true,party,scenario:'blues',seed,orders:[]}
+  for(let guard=0;guard<60;guard++){
+   const s=run(save);if(s.officeDue){save=send(save,s.officeDue,move(s.officeDue));continue}
+   if(save.orders.length===DAYS)break
+   const t=combinations(s.tour.hand).map(p=>itinerary(s.tour,s.result,s.desk,p)).filter(t=>t.spent<=s.tour.stamina).sort((a,b)=>b.cards.filter(c=>N.everyday.has(c.id)).length-a.cards.filter(c=>N.everyday.has(c.id)).length)[0]
+   for(const c of t.cards)if(N.everyday.has(c.id))seen[c.id]=(seen[c.id]??0)+1
+   save={...save,orders:[...save.orders,{seat:t.cards[0].name,action:t.action,play:{ids:t.cards.map(dealtId)}}]}
+   const r=run(save).effects.at(-1);if(t.cards[1].id==='lunch'&&r.changes.some(c=>c.source==='lunch')){both++;assert.equal(r.changes.filter(c=>c.name==='Business Lunch').reduce((n,c)=>n+c.support,0),-15)}
+  }
+ }
+ for(const id of N.everyday.keys())assert.ok(seen[id]>3,id+' '+seen[id]);assert.ok(both>0)
+})

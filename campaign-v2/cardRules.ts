@@ -2,6 +2,7 @@ import {daily,DAYS} from './days.ts'
 import {voteScale} from './voting.ts'
 import {atRival,combo,type Card,type Pick3} from './hand.ts'
 import {actions} from './leadership.ts'
+import {everyday,nameOf} from './everyday.ts'
 import {faces,jobs,pairRule} from './newRules.ts'
 import {nationalJobs,nationalRewards} from './newRulesNational.ts'
 import {visitAction} from './tour.ts'
@@ -10,7 +11,7 @@ import type {Desk} from './federalAI.ts'
 /** Every rule reads the same way: a trigger from the list below, then a signed number and its unit.
  *  Gains come first, then costs, then the best partner. */
 export type Rule={kind:'gain'|'cost'|'pair',when:string,text:string,/** Only in the reader: the small card has no room for it today. */quiet?:true}
-export const triggers=['If it works','If it backfires','At this stop','At the rival’s stop','Away from the rival','Keeps a hearing','Support 33% or less','Confidence 33% or less','Repeat visit',
+export const triggers=['If it works','If it backfires','Tonight','Unity above 33%','Unity 33% or less','At this stop','At the rival’s stop','Away from the rival','Keeps a hearing','Support 33% or less','Confidence 33% or less','Repeat visit',
  'After Full Mobilisation','Between states','Home base','Pressure','Risk','If it fails','Always','Funds','Travel','Repeat','Tomorrow','Discount','Team Meeting','Pairs with','Polling place','Early votes','Today’s Issue','Large area','Small area','Far areas','Standing'] as const
 type When=typeof triggers[number]
 
@@ -33,8 +34,11 @@ export const names:[string,string][][]=[
  [['leaflet','Letterbox Run'],['volunteers','Volunteers'],['media','Media Advisers'],['blitz','Full Mobilisation'],['off','Stand Down'],['research','Research Desk'],['phones','Phone Bank'],['press','Press Delegation'],['union','Union Organisers'],['camera','Camera Operator'],['drivers','Volunteer Drivers'],['digital','Digital Team'],['mentors','Branch Mentors']]]
 const order=names.flat().map(([id])=>id)
 export const cardTotal=order.length
-export const cardNumber=(id:string)=>order.indexOf(id)+1
-export const site=(id:string)=>names[0].find(([x])=>x===id)?.[1]??''
+/** New cards carry on from the last printed number. */
+const later=[...everyday.keys()]
+export const cardNumber=(id:string)=>order.indexOf(id)+1||(later.includes(id)?order.length+later.indexOf(id)+1:0)
+export const totalFor=(id:string)=>later.includes(id)?order.length+later.length:order.length
+export const site=(id:string)=>names[0].find(([x])=>x===id)?.[1]??nameOf(id)??''
 
 // The partner worth printing: a named pair first, otherwise two more cards of the same kind.
 export const partners:Record<string,[string,string[]]>={
@@ -56,7 +60,7 @@ export function partner(c:Card,row:number):Rule|undefined{
 }
 
 // On a small card the icon names the modifier, so only the number and its condition are printed.
-const brief:Partial<Record<When,string>>={'If it works':'if it works','If it backfires':'on backfire','At the rival’s stop':'at rival','Away from the rival':'no rival','Keeps a hearing':'hearing','Support 33% or less':'if low','Confidence 33% or less':'if low','Repeat visit':'on repeat',
+const brief:Partial<Record<When,string>>={'If it works':'if it works','If it backfires':'on backfire',Tonight:'tonight','Unity above 33%':'Unity','Unity 33% or less':'if tired','At the rival’s stop':'at rival','Away from the rival':'no rival','Keeps a hearing':'hearing','Support 33% or less':'if low','Confidence 33% or less':'if low','Repeat visit':'on repeat',
  'After Full Mobilisation':'if tired','Home base':'base',Risk:'risk','If it fails':'if it fails',Funds:'funds',Travel:'travel','Large area':'big area','Small area':'small area','Far areas':'far areas',Standing:'standing',Repeat:'repeat',Tomorrow:'tomorrow',Discount:'included','Early votes':'swing','Today’s Issue':'today'}
 const phrases:Record<string,string>={'Clears rival pressure':'Calms rival','Stops it growing':'Holds rival','Counts in full':'Counts in full','Free travel':'Free travel','No crew effects or pairs':'No crew effects'}
 export const shortRule=(r:Rule)=>phrases[r.text]??faces[r.text]??(r.text.match(/^[+−][\d.]+%?/)?.[0]??'')+' '+(brief[r.when as When]??r.text.replace(/^[+−][\d.]+%? /,''))
@@ -106,7 +110,7 @@ export function cardRules({fresh,card:c,row,national,price=c.cost,last=false,des
  if(c.relief)gain('Discount','−'+c.relief+' stamina, included')
  if(c.next&&!last)(c.next>0?gain:cost)('Tomorrow',(c.next>0?'+':'−')+Math.abs(c.next)+' stamina')
  // A crowded stop keeps its job for the reader. Free travel is only news when the trip would have cost something.
- if(fresh)for(const r of (national?nationalJobs[c.id]:undefined)??jobs[c.id]??[])if(r.when!=='Travel'||travel)(r.kind==='cost'?costs:gains).push(row===0&&gains.length+costs.length>1?{...r,quiet:true}:r)
+ if(fresh)for(const r of (national?nationalJobs[c.id]??everyday.get(c.id)?.national:undefined)??jobs[c.id]??everyday.get(c.id)?.rules??[])if(r.when!=='Travel'||travel)(r.kind==='cost'?costs:gains).push(row===0&&gains.length+costs.length>1?{...r,quiet:true}:r)
  const pair=fresh?pairRule(c,row,partners,national?nationalRewards:undefined):partner(c,row)
  if(row===0&&national&&stateStanding&&gains.length+costs.length+Number(!!pair)<4)gain('Standing','+'+(stateStanding*(fresh?.08:.02)).toFixed(2)+' points')
  if(row===0&&area?.held&&gains.length+costs.length+Number(!!pair)<4)gain('Standing','+'+area.held*(c.poll?3:2)+' reach')

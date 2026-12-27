@@ -62,7 +62,7 @@ From the design brief “The hand and the map”, Edition 3. Complete one stage 
 | HQ2b · Campaign HQ in national campaigns | In the new rules preview, waiting for players | [What it does](#hq2b--campaign-hq-in-national-campaigns). The same tests as HQ2a. |
 | C3 · Finite decks | In the new rules preview, waiting for players | [What it does](#c3--finite-decks). 8 of 10 predict tomorrow’s row size, pin and next card, 6 change a plan because of a card they know is coming, and ordinary turns need no extra tap. |
 | HQ3 · 50 perks and 25 Advantages | Done, in the new rules preview | [All three batches](#hq3--more-for-the-office). 50 perks and 25 Advantages. Each design can still be changed or dropped by the owner. |
-| N2 · 34 everyday cards | Next | 13 Venues, 11 Diaries and 10 Crew in five batches. |
+| N2 · 34 everyday cards | 7 so far, in the new rules preview | [First batch](#n2--everyday-cards). 10 Venues, 9 Diaries and 8 Crew to go, in four batches. |
 
 ### The N1.2 lab
 
@@ -707,3 +707,19 @@ For leaders, Local Hero now pays once a state, not once a seat.
 - `OfficeWall.tsx` draws the graph and map. They hang on the wall on a PC and open full size in the Campaign Wall tab on both. Local: your two-party share each day, area Standing, your stops in order and where the rival last took ground. National: seats each day, every seat’s leader and your stops.
 - `play()` returns `trend`, the share at the start and after each settled day. A test checks earlier days never move.
 - Each offer has its own Buy button. Undo still works. The practice page at `#office` has no campaign, so its wall is blank paper.
+
+## N2 · Everyday cards
+
+New cards live in `everyday.ts`: one entry has the card, its effect and its words, so the forecast, result and card face can’t disagree. They are only in decks, so the standard game and the current beta rules never draw one. Each takes the place of a second copy in `doubles`. Once a row has more than 20 designs, the brief wants a seeded choice with a guaranteed core. Venues and Crew reach that in the third batch.
+
+| Card | Type | Stamina | Reach | What it does |
+| --- | --- | ---: | ---: | --- |
+| Front Bar | Venue, Local | 2 | 5 | +5 Unity if it works, +10 at 33% or less |
+| School Fete | Venue, Local | 2 | 7 | +5 Support if it works |
+| Mine Site | Venue, Contest | 4 | 21 | −5 Support |
+| Budget Reply | Diary, Media | 5 | 21 | +10 PP and +5 Unity if it works |
+| Business Lunch | Diary, Media | 2 | 7 | +15 PP tonight, −5 Support |
+| Fundraisers | Crew, Local | 2 | 4 | +15 PP tonight |
+| Youth Wing | Crew, Local | 2 | 13 | −5 Unity, or −3 reach at 33% or less |
+
+Pictures come from the site’s own library, public domain or Creative Commons only. Front Bar, Budget Reply and Youth Wing reuse photos already on other cards, cropped differently, so they join the list to replace.

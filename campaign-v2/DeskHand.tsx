@@ -2,7 +2,7 @@ import {NextTag} from './DeckViewer'
 import type {RowAhead} from './officeEffects'
 import {Fragment,useEffect,useLayoutEffect,useRef,useState,type CSSProperties,type ReactNode,type RefObject} from 'react'
 import {labels,nextSlotAt,type Attributes} from './attributes'
-import {HandCard,Glyph,rows,type Tier} from './PlayCard'
+import {CardTab,HandCard,Glyph,rows,type Tier} from './PlayCard'
 import {launch,useDeal,useTilt} from './deskMotion'
 import {Ticker} from './Ticker'
 import {ModIcon,withIcons,type Modifier} from './Mod'
@@ -47,6 +47,7 @@ function Row({k,cards,selected,pinned,combo,last,phone,limit,next,partners,play,
       <HandCard row={k} id={c.id} name={c.name} cost={c.cost} reach={c.reach} tag={c.tag} rules={c.rules} rival={c.rival} site={c.site} tier={c.tier} hint={c.hint??(c.carried&&!on?'Kept for today':undefined)} delta={phone&&!on&&!c.delta?.block?c.delta:undefined}/></button>
      <span className="sheen" aria-hidden="true"/><span className="glare" aria-hidden="true"/>
     </div>
+    <CardTab hint={c.hint??(c.carried&&!on?'Kept for today':undefined)} delta={phone&&!on&&!c.delta?.block?c.delta:undefined}/>
     <span className="coin token" aria-hidden="true">{c.cost}</span>
     <span className="cardTools">{canPin&&<button type="button" className="holdButton" aria-pressed={held} aria-label={(held?'Release ':'Pin for tomorrow · ')+c.name} title={held?'Release pin':'Pin for tomorrow'} onClick={()=>pin(j)}><Pin/></button>}
      <button type="button" className="readCard" aria-label={'Read Card · '+c.name} title="Read Card" onClick={()=>read(j)}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11.500 3.500h5v5M16.500 3.500l-6 6M8.500 16.500h-5v-5M3.500 16.500l6-6"/></svg></button></span>

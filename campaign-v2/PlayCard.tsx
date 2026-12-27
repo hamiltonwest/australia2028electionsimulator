@@ -1,9 +1,11 @@
 import {memo} from 'react'
+import {daily} from './days'
+import {everyday} from './everyday'
 import {artSrc,cardArt} from './cardArt'
 import {ModIcon,ruleIcon} from './Mod'
 import type {Delta} from './compare'
 import {shortPair} from './recipes'
-import {cardNumber,cardTotal,flavour,shortRule,type Rule} from './cardRules'
+import {cardNumber,totalFor,flavour,shortRule,type Rule} from './cardRules'
 
 export type Tier='common'|'uncommon'|'rare'|'legendary'
 export const finishes:Record<Tier,string>={common:'Plain stock',uncommon:'Silver foil',rare:'Gold foil',legendary:'Holo foil'}
@@ -30,7 +32,7 @@ const signed=(n:number)=>(n>0?'+':n<0?'−':'')+Math.abs(n)
 const Swap=({delta:{stamina,reach,short,pair,lost}}:{delta:Delta})=><span className="ribbon swapNote" data-warn={!!short||!!lost||undefined}>
  <span>{stamina!==0&&<><ModIcon of="stamina"/>{signed(stamina)}<span className="srOnly"> stamina left, </span></>}{(reach!==0||stamina===0)&&<><ModIcon of="reach"/>{reach?signed(reach):'Same'}<span className="srOnly"> reach. </span></>}</span>
  {(short>0||lost||pair)&&<small><span className="srOnly">{[short>0&&short+' stamina short',lost&&'Lose '+lost,!short&&pair&&'Gain '+pair].filter(Boolean).join('. ')}. </span>
-  <span aria-hidden="true">{short>0?short+' short':lost&&pair?<><i>{shortPair(lost)}</i> → {shortPair(pair)}</>:lost?'Lose '+shortPair(lost):'★ '+shortPair(pair)}</span></small>}</span>
+  <span aria-hidden="true">{short>0?short+' short':lost&&pair?<>Now {shortPair(pair)}</>:lost?'Lose '+shortPair(lost):'★ '+shortPair(pair)}</span></small>}</span>
 
 /** Phones use the pair's short name, so the photo and the place still show. */
 const Hint=({text}:{text:string})=>{
@@ -64,14 +66,14 @@ export const FullCard=memo(function FullCard({row,id,name,cost,reach,tag,rules,r
   <div className="fcArt"><Photo id={id}/>{rival&&<span className="rivalTag">Rival Here</span>}</div>
   <Line {...{row,reach}} tag={rows[row]+' · '+tag}/>
   <ul className="fcRules">{rules.length?rules.map((r,i)=><li key={i}><ModIcon of={ruleIcon(r)}/><span><b>{r.when}</b> <Amount rule={r}/></span></li>):<li><span>No extra effects</span></li>}</ul>
-  <p className="fcFlavour">{flavour[id]}</p>
-  <div className="fcFoot"><span><TierMark tier={tier}/>{tier[0].toUpperCase()+tier.slice(1)}</span><span>{cardNumber(id)?cardNumber(id)+' of '+cardTotal:'Lab card'}</span></div>
+  <p className="fcFlavour">{flavour[id]??everyday.get(id)?.line}</p>
+  <div className="fcFoot"><span><TierMark tier={tier}/>{tier[0].toUpperCase()+tier.slice(1)}</span><span>{cardNumber(id)?cardNumber(id)+' of '+totalFor(id):'Lab card'}</span></div>
  </div><span className="sheen" aria-hidden="true"/><span className="glare" aria-hidden="true"/></div>
 },same)
 
 // Two lines of effects, always. On a very full card, the free trip home is left to the map and the reader.
 //  A third modifier shares a line as an icon and its number.
-const plainNumber=new Set(['Risk','Funds','Travel','Tomorrow','Always','Repeat','Early votes','Discount','At this stop'])
+const plainNumber=new Set(['Risk','Funds','Travel','Tomorrow','Always','Repeat','Early votes','Discount','At this stop','Tonight'])
 const tight=(r:Rule)=>shortRule(r).match(/^[+−][\d.]+%?/)?.[0]??shortRule(r).split(' ')[0]
 export function effectLines(rules:Rule[]):{rule:Rule,text:string}[][]{
  if(rules.length<3)return rules.map(rule=>[{rule,text:shortRule(rule)}])
@@ -85,17 +87,27 @@ export function effectLines(rules:Rule[]):{rule:Rule,text:string}[][]{
  }
  return [pack(false),pack(true)].find(lines=>lines.length<3)??(rules.length>4&&rules.some(r=>r.when==='Home base')?effectLines(rules.filter(r=>r.when!=='Home base')):pack(true,19))
 }
+/** Short names for polling stops. The ballot box beside them already says what they are. */
+const stops:Record<string,string>={'Early Voting Centre':'Early Voting','Shopping Centre Pre-Poll':'Shops','Pre-Poll Queue':'Queue','Church Hall Booth':'Church Hall','Showground Booth':'Showground','Mobile Polling Team':'Mobile Team','School Polling Place':'School','Democracy Sausage Stall':'Sausage Stall'}
+/** What kind of stop it is. The area follows when it's news and there is room. The map and the reader always have it. */
+function Kind({site,place,poll}:{site:string,place:string,poll:boolean}){
+ const [kind,area]=site.split(/ · |, /),plain=poll?kind.replace(/ (Pre-Poll|Booth)$/,''):kind,name=(stops[kind]??(plain===place?kind.slice(plain.length+1)||kind:plain)).replace('Shared centre in','In'),show=area&&area!==place&&(name+area).length<(poll?14:20)
+ return <><span aria-hidden="true" data-long={name.length>10||undefined}>{name}{show&&<i> · {area}</i>}</span><span className="srOnly">{site}. </span></>
+}
+/** Sits above the card, so nothing covers the picture. The button inside says the same to a screen reader. */
+export const CardTab=({hint,delta}:Pick<Face,'hint'|'delta'>)=>delta||hint?<span className="cardTab" aria-hidden="true">{delta?<Swap delta={delta}/>:<Hint text={hint!}/>}</span>:null
 /** A card in the hand. Every zone keeps its size whatever is printed in it: photo, two lines of name, tag and reach, two lines of effects. */
 export const HandCard=memo(function HandCard({row,id,name,cost,reach,tag,rules,rival,site,hint,delta}:Face){
  const [,no,title]=name.match(/^(?:(\d) · )?(.*)$/)!,polling=rules.some(r=>r.when==='Polling place')
  const lines=effectLines(rules.filter(r=>r.kind!=='pair'&&r.when!=='Polling place'&&!r.quiet))
  return <span className="pcard">
   <span className="pcArt"><Photo id={id}/>{no&&<span className="stopNo" data-rival={rival||undefined}><span className="srOnly">Stop </span>{no}{rival&&<><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 0h1.600v1H11L8.800 4 11 7H2.600v7H1z"/></svg><span className="srOnly">, rival here</span></>}</span>}
-   {/* The place stays readable under a hint or a swap preview. */}
-   <span className="artFoot">{delta?<Swap delta={delta}/>:hint&&<Hint text={hint}/>}{site?.trim()&&<span className="siteTag">{polling&&<><ModIcon of="votes"/><span className="srOnly">Polling place, counts in full. </span></>}<span>{site}</span></span>}</span></span>
+  </span>
   <span className="pcHead"><span className="coin" aria-hidden="true">{cost}</span><b className="pcName" data-long={title.length>22?'very':title.length>18?'yes':undefined}>{title.replace('Pre-Poll','Pre\u2011Poll')}</b><span className="srOnly">, {cost} stamina. </span></span>
+  {site?.trim()&&<span className="siteTag">{polling&&<><ModIcon of="votes"/><span className="srOnly">Polling place, counts in full. </span></>}<Kind site={site} place={title} poll={polling}/></span>}
+  {(delta||hint)&&<span className="srOnly">{delta?<Swap delta={delta}/>:hint}. </span>}
   <Line {...{row,tag,reach}}/>
-  <span className="pcText"><span className="pcNote">{lines.length?lines.map((line,i)=><span className="effectLine" key={i} data-many={line.length>2||undefined}>{line.map(({rule:r,text},j)=><span key={j} className="effect" data-tight={text.length<7||undefined} title={r.when+' '+r.text}><ModIcon of={ruleIcon(r)}/><span aria-hidden="true">{text}</span><span className="srOnly">{r.when} {r.text}. </span></span>)}</span>):<span className="none">No extra effects</span>}</span></span>
+  <span className="pcText"><span className="pcNote">{lines.length?lines.map((line,i)=><span className="effectLine" key={i} data-many={line.length>2||undefined}>{line.map(({rule:r,text},j)=><span key={j} className="effect" data-tight={text.length<6||undefined} title={r.when+' '+r.text}><ModIcon of={ruleIcon(r)}/><span aria-hidden="true">{text}</span><span className="srOnly">{r.when} {r.text}. </span></span>)}</span>):<span className="none">No extra effects</span>}</span></span>
  </span>
 },same)
 
@@ -105,6 +117,7 @@ export function warmArt(){
  if(warmed)return
  warmed=true
  for(const id of Object.keys(cardArt)){
+  if(!daily&&everyday.has(id))continue
   const img=new Image()
   img.src=artSrc(id)
   img.decode?.().catch(()=>{})

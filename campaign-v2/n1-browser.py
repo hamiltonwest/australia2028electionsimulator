@@ -19,7 +19,7 @@ with sync_playwright() as w:
   # Before any tap: both signature pairs are named, and the place is still printed beside the hint.
   assert 'Taking the Fight to Them' in p.locator('.planOutcome').text_content()
   hall=p.locator('[data-card=hall]')
-  assert hall.locator('.ribbon').count()==1 and 'Town Hall' in hall.locator('.siteTag').text_content()
+  assert p.locator('.handSlot:has([data-card=hall]) .cardTab .ribbon').count()==1 and 'Town Hall' in hall.locator('.siteTag').text_content()
   p.locator('.pairsButton').click();sheet=p.locator('.pairSheet[open]')
   assert 'Packed Hall' in sheet.inner_text() and 'Needs Reply to Residents' in sheet.inner_text()
   assert p.evaluate("()=>document.querySelector('.pairSheet').scrollWidth<=document.querySelector('.pairSheet').clientWidth+1")

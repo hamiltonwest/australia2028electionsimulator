@@ -823,3 +823,21 @@ Fifteen perks and seven Advantages, for the full 50 and 25. Same method: 40 seed
 
 **The gate**, on new seeds: 150 strong national campaigns average +9.3 seats without purchases and +9.9 with perks first. Four local seats: 51.1% and 51.8%. “Perks first” buys all five in 62% of campaigns, inside the brief’s 40–70%.
 
+## N2 · First batch of everyday cards (27 December 2026)
+
+Seven cards take the place of seven second copies, so every row still has 20. `PICKS=1 DECK=1 FROM=20000 node --experimental-strip-types office-balance.mjs 25` plays 100 local campaigns with no purchases, and `OLD=1` plays the same seeds with the old deck. These are scripts, not people.
+
+| Card | Afforded | Played when afforded |
+| --- | ---: | ---: |
+| Youth Wing | 185 | 75% |
+| Fundraisers | 188 | 44% |
+| School Fete | 212 | 34% |
+| Budget Reply | 189 | 33% |
+| Mine Site | 164 | 24% |
+| Business Lunch | 214 | 18% |
+| Front Bar | 200 | 17% |
+
+- All seven are inside the brief’s 10% to 80%. Youth Wing is the one to watch. The script ends campaigns with low Unity (28%), and it doesn’t mind.
+- The deck as a whole: 50.8% of the vote against 51.3% with the old deck, and Unity 28 against 34. Strong national play: +10.5 seats against +10.6.
+- Outside the brief’s range already: Marathon Rally (86%) and Doorknocking (85%) are played too often, and Headquarters (9%) too rarely. They are for the next every-card review (B4).
+

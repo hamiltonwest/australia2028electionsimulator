@@ -29,14 +29,18 @@ const table=(seat,sw,cards)=>{const shares=shareTable(Array.from({length:61},(_,
 const swings={},leans={},swingOf=seed=>swings[seed]??=nationalTrail(seed,DAYS,data,engine.count,'blues').swing
 const leanFor=(seat,seed)=>leans[seat+seed]??=table(seat,swingOf(seed))
 const whoOf=seat=>sideOf(seat)==='ALP'?undefined:{me:groupOf(sideOf(seat)),foe:foeOf(house(onlySeat(data,seat),engine.count,seat,0,undefined,'blues').local,sideOf(seat))}
+const N=await import('./everyday.ts'),D=await import('./deck.ts');if(process.env.OLD)D.trialDeck.old=true
+// PICKS=1 counts how often each card could be afforded and was played, and how often its extra did nothing.
+const picks={}
 const seeds=Number(process.argv[2]??30),places=(process.argv[3]??'Corio,Dickson,Bradfield,Ryan').split(',')
 const value=(s,p,cash)=>{
  const {g,previous,stamina,due,promise}=s,i=s.history.length,left=DAYS-1-i,a=assess(g,p,previous,undefined,false,cash);if(a.cost>stamina)return
  const future=hearing(i+1,due,p[1])
  const val=ok=>{const m=leaves(g,p,a,ok),t=previewEffects(g.tracks,p,previous,future,undefined,false,false,m.unity,purchases(g,p,a,future.support===10))[ok?'success':'backfire'].after
   return a.swing(ok)/.6+Math.min(left,8)*.5*m.standing.reduce((x,y)=>x+y,0)+(left?10:0)*m.teams.filter(Boolean).length+(m.story>i+1?5:0)+(left?.25*(Math.min(t.unity,75)+Math.min(t.support,75)):0)}
- return {p,cash,a,v:(process.env.PLAN&&named.has(a.pair.name)?12:0)+a.odds/100*val(true)+(1-a.odds/100)*val(false)+(isForum(p[1])&&(due||promise)?20:0)+(left?(a.next-10)*2:0)-a.nextPressure*(left?.7:0)}
+ return {p,cash,a,v:(process.env.PLAN&&named.has(a.pair.name)?12:0)+a.odds/100*val(true)+(1-a.odds/100)*val(false)+(isForum(p[1])&&(due||promise)?20:0)+(left?(a.next-10)*2:0)+(left&&g.hq?.4*(a.odds/100*powerOf(p,g,true)+(1-a.odds/100)*powerOf(p,g,false))*Math.min(1,(100-(s.pp?.balance??0))/15):0)-a.nextPressure*(left?.7:0)}
 }
+const powerOf=(p,g,ok)=>N.effectsOf(p,g.hq.unity,ok).reduce((n,e)=>n+e.power,0)
 const best=s=>{let b;for(const p of combinations(s.current))for(const cash of canCash({teams:[],...s.g,...s.g.fresh},p[0])?[false,true]:[false]){const x=value(s,p,cash);if(x&&(!b||x.v>b.v))b=x}return b}
 const worth={personalBrand:.7,underdog:.7,masterDebater:.8,campaignManager:.6}
 /** What each shopper reaches for first. */
@@ -83,6 +87,7 @@ function campaign(place,seed,mode){
     if(next[o]===other||k>=0){keep[r]={slot:j,id:mine,name:s.current[r][j].name};if(next[o]!==other&&!keep[o])keep[o]={slot:k,id:other,name:s.current[o][k].name}}
    }
   }
+  if(process.env.PICKS){const fits=combinations(s.current).filter(p=>assess(s.g,p,s.previous).cost<=s.stamina),week=i<7?0:i<14?1:2;for(const c of new Set(fits.flat().map(c=>c.id))){const x=picks[c]??=[0,0,0,0,0,0,0];x[0]++;x[4+week]+=Number(b.p.some(z=>z.id===c));if(b.p.some(z=>z.id===c)){x[1]++;const e=N.effectsOf(b.p,s.g.hq?.unity??50,true).find(e=>e.id===c);if(e&&!e.unity&&!e.support&&!e.power)x[2]++}}}
   save=commit(queued?{...save,queued}:save,b.p,keep,undefined,undefined,b.cash)
  }
  throw Error('stuck')
@@ -94,6 +99,8 @@ if(process.env.EACH){
  each('',false);for(const id of ids){trial.perks=id.split('+');const [v,u,c,e]=each(id,true);console.log(id.padEnd(18),(v>=0?'+':'')+v.toFixed(2),'±'+(2*e).toFixed(2),'share | unity',u.toFixed(1),'support',c.toFixed(1))}
  process.exit()
 }
+if(process.env.PICKS){for(const place of places)for(let seed=Number(process.env.FROM??0);seed<Number(process.env.FROM??0)+seeds;seed++){const s=campaign(place,seed,'nothing');for(const k of ['share','unity','support','pp'])sum[k]=(sum[k]??0)+{share:s.stake.s,unity:s.g.tracks.unity,support:s.g.tracks.support,pp:s.pp.balance}[k]/seeds/places.length}
+ console.log(sum);for(const [id,x] of Object.entries(picks).sort((a,b)=>b[1][1]/b[1][0]-a[1][1]/a[1][0]))console.log((N.everyday.has(id)?'* ':'  ')+id.padEnd(12),'afforded',x[0],'played',(100*x[1]/x[0]).toFixed(0)+'%','weeks',x.slice(4).join('/'));process.exit()}
 console.log('seat | mode | mean share | held % | unity | support | perks bought | PP left')
 for(const place of places)for(const mode of ['nothing','decisions','random','perks','useful']){
  const t=[0,0,0,0,0,0];for(let seed=0;seed<seeds;seed++){const s=campaign(place,seed,mode);t[0]+=s.stake.s;t[1]+=Number(s.stake.s>50);t[2]+=s.g.tracks.unity;t[3]+=s.g.tracks.support;t[4]+=s.g.hq?.office.bought.length??0;t[5]+=s.pp.balance}

@@ -19,7 +19,7 @@ faults="""()=>{
   // Every card has the same zones, whatever is printed in it.
   if(zone('.pcHead')!==36||zone('.pcLine')!==22||zone('.pcText')!==41)out.push('zones move '+name+' '+[zone('.pcHead'),zone('.pcLine'),zone('.pcText')])
   const title=slot.querySelector('.pcName');if(!(innerWidth<375&&title.dataset.long==='very')&&title.scrollHeight>title.clientHeight+3||title.scrollWidth>title.clientWidth+1)out.push('name cut '+name)
-  if(slot.querySelector('.pcNote').scrollHeight>33)out.push('effects cut '+name+' | '+slot.querySelector('.pcNote').textContent)
+  if(slot.querySelector('.pcNote').scrollHeight>(innerWidth<981?53:36))out.push('effects cut '+name+' | '+slot.querySelector('.pcNote').textContent)
   for(const l of slot.querySelectorAll('.effectLine'))if(l.scrollWidth>l.clientWidth+(innerWidth<375?8:2))out.push('line long '+name+' | '+l.textContent)
   for(const e of slot.querySelectorAll('.effect>[aria-hidden]'))if(e.scrollWidth>e.clientWidth+(innerWidth<375?16:1))out.push('effect short '+name+' | '+e.textContent)
   if(slot.querySelector('.pcLine').scrollWidth>slot.querySelector('.pcLine').clientWidth+1)out.push('reach '+name)
@@ -119,7 +119,7 @@ with sync_playwright() as w:
    for k in range(3):
     p.locator('.tray button').nth(k).click()
     for j in range(p.locator(f'.s{k} [data-card]').count()):
-     note=p.locator(f'.s{k} .handSlot').nth(j).locator('.swapNote')
+     note=p.locator(f'.s{k} .handSlot').nth(j).locator('.cardTab .swapNote')
      if not note.count() or note.get_attribute('data-warn'):continue
      said=note.locator('>span').text_content().replace('−','-');was=total()
      stamina=re.search(r'([+-]\d+) stamina',said);reach=re.search(r'([+-]\d+) reach',said)

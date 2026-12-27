@@ -5,6 +5,7 @@ import {income,type Treasury} from './politicalPower'
 import type {EffectReport} from './campaignEffects'
 import {cardArt} from './cardArt'
 import {cardRules,names,tagName} from './cardRules'
+import {everyday,fresh,nameOf} from './everyday'
 import {printed} from './hand'
 import {useTilt} from './deskMotion'
 import {finishes,FullCard,rows,warmArt,type Tier} from './PlayCard'
@@ -141,11 +142,11 @@ const samples:Tier[]=['common','uncommon','rare','legendary']
 export function Gallery({dialog,national=false}:{dialog:React.RefObject<HTMLDialogElement|null>,national?:boolean}){
  const body=useRef<HTMLDivElement>(null)
  useTilt(body)
- const face=(c:(typeof printed)[number][number],k:number,tier?:Tier)=><FullCard row={k} id={c.id} name={names[k].find(([id])=>id===c.id)![1]} cost={c.cost} reach={c.reach} tag={tagName(c)} rules={cardRules({card:c,row:k,national})} tier={tier}/>
+ const face=(c:(typeof printed)[number][number],k:number,tier?:Tier)=><FullCard row={k} id={c.id} name={names[k].find(([id])=>id===c.id)?.[1]??nameOf(c.id)!} cost={c.cost} reach={c.reach} tag={tagName(c)} rules={cardRules({card:c,row:k,national,fresh:everyday.has(c.id)})} tier={tier}/>
  return <dialog ref={dialog} className="gallery" aria-label="Cards and Photo Credits" onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}>
   <div className="galleryHead"><h2>Cards and Photo Credits</h2><button type="button" onClick={()=>dialog.current?.close()}>Close</button></div>
   <div className="galleryBody" ref={body}>
-   {printed.map((cards,k)=><section key={k}><h3>{rows[k]} <small>{cards.length} cards</small></h3><div className="creditGrid">{cards.map(c=><figure key={c.id}>
+   {(daily?[...printed.map((cards,k)=>({cards,k,more:false})),...fresh.map((cards,k)=>({cards,k,more:true}))]:printed.map((cards,k)=>({cards,k,more:false}))).map(({cards,k,more})=><section key={k+(more?'new':'')}><h3>{more?'New '+rows[k]+' Cards':rows[k]} <small>{more?'New Rules Preview':cards.length+' cards'}</small></h3><div className="creditGrid">{cards.map(c=><figure key={c.id}>
     {face(c,k)}<figcaption>{cardArt[c.id].credit}</figcaption></figure>)}</div></section>)}
    <h3>Finishes</h3><p>Every card in this beta is Common. Silver, gold and holo arrive with the rarity stage.</p>
    <div className="creditGrid">{samples.map(tier=><figure key={tier}>{face(printed[1][0],1,tier)}<figcaption>{finishes[tier]}</figcaption></figure>)}</div>

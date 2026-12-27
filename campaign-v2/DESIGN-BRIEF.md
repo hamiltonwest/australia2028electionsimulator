@@ -1095,3 +1095,13 @@ Use monochrome portraits in setup for unlocked candidates and leaders too. Dim l
 Keep the main menu and Options in dark brown with gold accents and cream labels. Use light paper for reading, balances and profile transfers. Align primary and secondary actions in equal columns, give close controls a round 44 px target and use the same green collection progress bars in the Binder and Shop. Keep the mastery guide collapsible so the first cards appear sooner.
 
 [Card pickup](BUILD-BRIEF.md#card-pickup) should feel reversible and tactile. Start at the tapped portrait or card, hide the resting source card (`data-lifted`) while it is held up so it never doubles up, and return to the current edition on any click or tap outside the card (or Escape). Preserve the underlying filters, scroll position and pack reveal. Lift along a 3D spring arc with a diagonal foil sheen sweep, responsive 3D tilt and specular glare. Honour reduced motion and the animation speed control throughout.
+
+### Hand cards: nothing covers the picture (27 December 2026)
+
+The owner likes the PC cards as they are: the fan, the angles and the order. Only visibility changed, and phones now use the same card at nearly the same size.
+
+- The picture carries the stamina coin and the stop number, and nothing else. Links and swap previews sit on a tab above the card. The kind of stop has its own line under the name.
+- The kind of stop leaves out the area when it repeats the place, or when there is no room. The map, the reader and screen readers always have it. Polling stops use short names beside the ballot box.
+- Pictures are 80 px tall on a PC and 88 px on a phone, up from about 30 clear pixels. Diary and Crew cards have no stop, so their pictures are 19 px taller. Effects are 13 px or larger, and phones allow three lines.
+- `new-rules-browser.py` fails if a label sits on a picture, a label is cut, or a tab leaves the screen.
+
