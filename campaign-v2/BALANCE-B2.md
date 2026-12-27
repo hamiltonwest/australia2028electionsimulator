@@ -687,3 +687,20 @@ Known limits: the strong script beats a rival that does not adapt, and the best 
 - The brief wants 40–70% of runs to buy five perks. At these prices even “Perks first” manages 17%, so the limit of five hardly matters. Look at prices or income in HQ2, once perks do something.
 - Heavy spenders often can’t pay for a preference deal on day 8.
 - No place in the shop was ever empty.
+
+## HQ2 · The office in local campaigns (27 December 2026)
+
+`node --experimental-strip-types office-balance.mjs 60 Corio,Dickson,Bradfield,Ryan`. Matched seeds in Mid-Term Blues on the new rules, 60 a cell, with an open ticket on day 8 in every mode. The same script plays the cards each time, so only the shopping differs. These are scripts, not people.
+
+| Mean share after preferences | No spending | Old Decisions | Office, random buys | Office, perks first | Office, a fixed list |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Corio | 53.9% | 54.8% | 54.3% | 54.4% | 54.3% |
+| Dickson | 47.9% | 49.5% | 48.4% | 48.8% | 48.4% |
+| Bradfield | 50.4% | 51.0% | 50.9% | 50.6% | 50.7% |
+| Ryan | 52.5% | 53.4% | 52.7% | 53.1% | 52.9% |
+| Mean gain | | +1.0 | +0.4 | +0.5 | +0.4 |
+
+- The office is worth about half what the old Decisions were, to a script. The shoppers don’t plan around what they buy, so a person should do better. Don’t raise it until people have played it.
+- “Perks first” now buys 4.9 perks a campaign, against 3.8 in the HQ1 test. Press answers also pay up to 20 PP, and this shopper ignores the preference deal. So prices stay as they are for now.
+- Unity ends 10 to 18 points lower than with Decisions, because the Thank-You Barbecue is gone. The script never holds a Team Meeting, which is free. Watch this with people.
+

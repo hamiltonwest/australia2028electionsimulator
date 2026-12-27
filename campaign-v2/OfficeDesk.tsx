@@ -5,7 +5,7 @@ import {ModIcon,withIcons} from './Mod'
 import {TierMark} from './PlayCard'
 import {animationPace} from './motion'
 import {dayName} from './days'
-import {LAST,PERK_LIMIT,RESERVES,ahead,bookingBlock,buyBlock,item,purchases,refreshBlock,refreshPrices,refund,sellBlock,tomorrowOf,type Office,type Owned} from './office'
+import {LAST,PERK_LIMIT,RESERVES,ahead,bookingBlock,buyBlock,item,purchases,refreshBlock,refreshPrice,refund,sellBlock,tomorrowOf,type Office,type Owned} from './office'
 import {kindName,type Item} from './officeStock'
 import './office.css'
 
@@ -16,7 +16,7 @@ const rows=['Venue','Diary','Crew']
 const label=(x:Item)=>x.kind==='perk'?'Perk · '+x.tier![0].toUpperCase()+x.tier!.slice(1):x.kind==='booking'?'Booking · '+rows[x.row!]:'Advantage · Once'
 const Picture=({x}:{x:Item})=>x.kind==='booking'?<img src={artSrc(x.id)} alt="" draggable={false}/>:<span className="ofMark"><ModIcon of={x.icon}/></span>
 
-export function OfficeDesk({office:s,place,dispatch,side}:{office:Office,place:'Electorate Office'|'Campaign HQ',dispatch:(d:Doing)=>void,side?:ReactNode}){
+export function OfficeDesk({office:s,place,dispatch,side,peek}:{office:Office,place:'Electorate Office'|'Campaign HQ',dispatch:(d:Doing)=>void,side?:ReactNode,/** Step out to the map and come back to the same desk. */peek?:()=>void}){
  const [picked,pick]=useState<Pick>(),[sure,confirm]=useState(false),[held,hold]=useState<Pick>(),[over,hover]=useState(false),[said,say]=useState('')
  const bar=useRef<HTMLDivElement>(null),go=useRef<HTMLButtonElement>(null),lift=useRef<{end:()=>void}>(undefined),moved=useRef(false)
  const clear=()=>{pick(undefined);confirm(false)}
@@ -78,8 +78,8 @@ export function OfficeDesk({office:s,place,dispatch,side}:{office:Office,place:'
  const mini=(o:Owned)=>{const x=item(o.id);return <span className="ofPlace" key={o.uid}><button type="button" className="ofMini" data-kind={x.kind} data-tier={x.tier} aria-label={x.name+'. Sells for '+refund(o)+' PP'} {...tap({from:'owned',uid:o.uid})}><span data-grip><Picture x={x}/></span><b>{x.name}</b></button></span>}
  return <div className="cdesk office" data-pace={animationPace()||undefined}>
   <header className="ofTop"><div><h1>{place}</h1><p>Evening {s.day} of {LAST} · {dayName(s.day)} <span>· {ahead(s.day,s.setup.role)}</span></p></div>
-   <div className="ofPower" key={s.pp}><ModIcon of="power"/><b>{s.pp}</b><small>PP</small></div></header>
-  <div className="ofBody"><div className="ofMain" role="main">
+   <div className="ofTopRight">{peek&&<button type="button" className="ofPeek" onClick={peek} aria-label="See the Map"><span className="wide">See the Map</span><span className="slim">Map</span></button>}<div className="ofPower" key={s.pp}><ModIcon of="power"/><b>{s.pp}</b><small>PP</small></div></div></header>
+  <div className={"ofBody"+(side?"":" alone")}><div className="ofMain" role="main">
    <div className="ofGrid" role="group" aria-label="Tonight’s offers">{s.stock.map((o,k)=>{
     if(!('id' in o))return <div className="ofPlace ofEmpty" key={k}><p>{'sold' in o?item(o.sold).name+' bought':o.none}</p></div>
     const x=item(o.id),why=buyBlock(s,o),cut=o.price<x.price
@@ -105,7 +105,7 @@ export function OfficeDesk({office:s,place,dispatch,side}:{office:Office,place:'
    </div>
   </div>{side&&<div className="ofSide">{side}</div>}</div>
   <footer className="ofFoot">
-   <button type="button" disabled={!!refreshWhy} onClick={()=>dispatch({type:'refresh'})}><span>Refresh</span><small>{refreshWhy||refreshPrices[s.refreshes]+' PP for four new offers'}</small></button>
+   <button type="button" disabled={!!refreshWhy} onClick={()=>dispatch({type:'refresh'})}><span>Refresh</span><small>{refreshWhy||refreshPrice(s)+' PP for four new offers'}</small></button>
    <button type="button" disabled={!s.before} onClick={()=>{say('Undone. '+s.before!.pp+' PP.');dispatch({type:'undo'})}}><span>Undo</span><small>{s.before?s.before.label:'Nothing to undo'}</small></button>
    <button type="button" className="ofOn" onClick={()=>dispatch({type:'next'})}><span>Continue →</span></button></footer>
   <p className="srOnly" role="status">{said}</p>

@@ -3,7 +3,7 @@ import {byCrowd,type Vote} from './voting.ts'
 import {shuffled} from './trail.ts'
 import {paid} from './recipes.ts'
 
-export type Card={poll?:true,swap?:true,original?:string,relief?:number,meeting?:boolean,carried?:boolean,contested?:boolean,id:string,name:string,cost:number,next:number,text:string,tag:string,reach:number}
+export type Card={/** Office purchases: a second type to link with, a link with any Diary, a promised place, and a card for today only. */also?:string,endorsed?:true,booked?:true,temp?:true,poll?:true,swap?:true,original?:string,relief?:number,meeting?:boolean,carried?:boolean,contested?:boolean,id:string,name:string,cost:number,next:number,text:string,tag:string,reach:number}
 function card(id:string,name:string,cost:number,next:number,text:string,tag:string,reach:number):Card{
  return {id,name,cost,next,text,tag,reach}
 }
@@ -92,6 +92,7 @@ export type Keep=({slot:number,id:string,name:string}|null)[]
 export const atRival=(c:Card)=>c.id==='rival'||!!c.contested
 export function holdBlock(c:Card,turn:number){
  if(turn>=DAYS-1)return 'Final turn'
+ if(c.temp)return 'Today only'
  if(c.carried)return 'Kept · use now'
  if(atRival(c))return 'Rival moves'
  if(daily&&turn===DAYS-2&&venueIds.has(c.id))return 'Election day tomorrow'

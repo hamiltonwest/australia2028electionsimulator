@@ -25,8 +25,11 @@ function post(book:Treasury,turn:number,source:string,amount:number){
  book.balance=balance
  return change
 }
-export function openTurn(book:Treasury,turn:number,tracks:Attributes){
- if(turn>1)post(book,turn,'income',income(book,tracks))
+/** With a campaign office, every role earns the same each morning. */
+export const officeIncome=10
+export const officePost=post
+export function openTurn(book:Treasury,turn:number,tracks:Attributes,flat=false){
+ if(turn>1)post(book,turn,'income',flat?officeIncome:income(book,tracks))
 }
 export const rewardPress=(book:Treasury,turn:number)=>post(book,turn,'press',pressReward)
 export type Reservation={id:string,cost:number,office:Office,turn:number}

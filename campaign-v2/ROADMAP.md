@@ -58,7 +58,8 @@ From the design brief “The hand and the map”, Edition 3. Complete one stage 
 | N1.4b · New rules, national campaign | Preview, off by default | [What it does](#n14b--new-card-rules-national-preview). |
 | National swing | Live in the beta | Campaign quality now moves the House. Figures in [BALANCE-B2](BALANCE-B2.md#national-swing-27-december-2026). |
 | HQ1 · Campaign office | Standalone test built, waiting for players | [What it does](#hq1--the-campaign-office). On each input, 8 of 10 players predict a sale’s refund and how many purchases are left. |
-| HQ2 · Perks that work | Next | 12 perks, 8 Advantages and Bookings, in the new rules preview. |
+| HQ2a · Office in local campaigns | In the new rules preview, waiting for players | [What it does](#hq2a--the-office-in-local-campaigns). By day 10, 75% explain their strategy and 70% combine a perk with a card. A repeat visit takes under 20 seconds. |
+| HQ2b · Office in national campaigns | Next | The same 12 perks and 8 Advantages for leaders, as Campaign HQ. National previews keep Decisions until then. |
 
 ### The N1.2 lab
 
@@ -532,6 +533,36 @@ Open `campaign-build/?effects=1#office`. No menu links to it. It touches no camp
 - **Limits:** five perks, two reserves, one booking. The test offers both versions of the five-perk limit.
 - **Refused, with the reason shown:** a booking with no free place, a sale that would waste power over 100, a sixth perk.
 
-Six fixed starts cover the brief’s cases H01–H05, H07, H08 and H10. H06 (a loan still owed after its perk is sold) and H09 need working perks, so they wait for HQ2. So does the map peek, because this page has no campaign to look at.
+Six fixed starts cover the brief’s cases H01–H05, H07, H08 and H10. H06 (a loan still owed after its perk is sold) is tested in HQ2a. H09 needs people. The map peek is in campaigns only, because this page has no map.
 
 `officeStock.ts` holds the first 12 perks, 8 Advantages and 13 Bookings. `office.ts` holds the rules, `OfficeDesk.tsx` the screen, and `office.test.mjs`, `office-browser.py` and `office-sim.mjs` the checks. The office replays a list of actions, and each names the state it was made against, so a double tap or reload can’t charge twice.
+
+### HQ2a · The office in local campaigns
+
+New local campaigns on New Rules Preview open the Electorate Office every second evening. All 12 perks, 8 Advantages and 13 Bookings work. The forecast shows each effect before you end the turn, and the report names it after.
+
+- **Office button:** replaces Decisions. It holds your Advantages, your perks and where each is up to, today-only questions and the free Team Meeting.
+- **Power:** a flat 10 each morning for everyone, plus press answers as before. The 10 PP redraw stays. It gives up a booked card, and says so.
+- **Questions:** days 2, 6, 10, 14, 16 and 18, so they never share an evening with the office or the day 8 preference deal.
+
+Where the old Decisions went:
+
+| Old Decision | Now |
+| --- | --- |
+| Extra Volunteers | Emergency Team |
+| Branch Mediation, Thank-You Barbecue | Party Intervention |
+| Phone Bank | Local Hero, Personal Brand |
+| Crisis Comms on Standby | Friendly Press, Crisis Management |
+| Community Host, Call In Reserves | Bookings, Late Schedule Change, Extra Shift |
+| Team Meeting and today-only questions | Kept, free |
+| Borrow Organisers, Call Local Radio, Doorknock Blitz, Press Release, Shadow the Rival, Postal Vote Drive | Gone from the preview |
+
+Our readings, where the brief didn’t fit the local rules:
+
+- **Crisis Management** saves votes. A local backfire costs votes, not Candidate Support.
+- **Late Schedule Change** covers Diary and Crew cards. Venues are real places tied to the map.
+- **Internal Polling** shows likely cards for the plan you’ve chosen. Pins, hearings and bookings can change them. Finite decks (C3) will make it exact.
+- **Extra Shift** only works when your Crew row has a free place.
+- **Bookings** can’t be a card that changes stamina if you played it that day, because those rest for a day.
+
+`officeEffects.ts` holds what each purchase does. `office-campaign.test.mjs` plays 56 full campaigns and checks that every forecast matches its result. `office-balance.mjs` has the matched simulations. `rules:'new'` without `office` still plays the preview with Decisions, for comparisons.

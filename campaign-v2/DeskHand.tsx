@@ -137,7 +137,7 @@ export function PlanBar({phone,short,tray,root,peek,lead,leadNote,star,reach,cos
  },[open])
  return <footer ref={bar} className={'planBar'+(tone?' '+tone:'')} aria-live="polite">
   <div className="planDetails" data-open={open} inert={!open}><div>
-   {phone&&<p><b>{withIcons(outcome)}</b></p>}
+   {(phone||outcome.length>130)&&<p><b>{withIcons(outcome)}</b></p>}
    {why&&<p className="pairWhy">★ {withIcons(why)}</p>}
    {cost&&<><h3>What It Costs</h3><dl>{cost.lines.map(([name,n])=><Fragment key={name}><dt>{name}</dt><dd><ModIcon of={/travel/i.test(name)?'travel':'stamina'}/>{n}</dd></Fragment>)}</dl></>}
    {lines&&<><h3>Where the Reach Comes From</h3><dl>{lines.map(([name,n])=><Fragment key={name}><dt>{name}</dt><dd>{/fund/.test(n)?withIcons(n):<><ModIcon of={/pitch/.test(name)?'pitch':'reach'}/>{n}</>}</dd></Fragment>)}</dl></>}

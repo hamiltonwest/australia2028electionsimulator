@@ -16,10 +16,11 @@ export type Decision={id:Id,option:number}
 type Order=Plan & {reply?:Decision}
 export type Save={version:2,seed:number,orders:Order[]}
 export function fresh(seed:number):Save{return {version:2,seed,orders:[]}}
-function schedule(seed:number,long:boolean){
+function schedule(seed:number,long:boolean,office=false){
  const deck=shuffled(seed,'cards',Object.keys(questions) as Id[])
  if(long){
-  const rounds=[2,5,8,12,16,19].slice(0,roll(seed,'extra',1)<.5?5:6)
+  // With a campaign office, questions keep to the evenings it is shut, and leave day 8 to preference deals.
+  const rounds=(office?[2,6,10,14,16,18]:[2,5,8,12,16,19]).slice(0,roll(seed,'extra',1)<.5?5:6)
   return new Map(rounds.map((turn,i)=>[turn,deck[i]]))
  }
  const times=[2,roll(seed,'timing',1)<.5?4:5,7]
@@ -55,7 +56,7 @@ export function answer(save:Save,venues:readonly string[],option:number):Save{
  return {...save,orders}
 }
 
-export function afterTurn(g:ReturnType<typeof initial>,p:Order,promise:string,journal:string[],timeline=dates,pp?:Treasury){
+export function afterTurn(g:ReturnType<typeof initial>,p:Order,promise:string,journal:string[],timeline=dates,pp?:Treasury,office=false){
   const turn=g.orders.length
   if(promise){
    const kept=p.action===0, effect=kept?stakes.kept:stakes.broken
@@ -63,7 +64,7 @@ export function afterTurn(g:ReturnType<typeof initial>,p:Order,promise:string,jo
    journal.push(timeline[turn-1]+' · '+promise+' · '+(kept?'Forum delivered':'Broken commitment')+' · '+pts(effect)+' pts')
    promise=''
   }
-  const id=schedule(g.seed,timeline.length>=20).get(turn)
+  const id=schedule(g.seed,timeline.length>=20,office).get(turn)
   if(!id){
    if(p.reply)throw Error('Unexpected reply')
    return {promise,pending:undefined}

@@ -11,6 +11,6 @@ export function reachNotes(a:Local,cards:Pick3,who:{candidate:string,leader:stri
   [area+(a.size>0?', a large area':', a small area'),a.size],['Standing in '+area,a.standing],[who.candidate,a.local.reach],[who.leader,a.trait.reach],['Rival’s '+(a.tacticName??'tactic').toLowerCase(),a.adjustment]])]
 }
 const printed=(cards:Pick3)=>cards.reduce((n,c)=>n+c.cost,0)
-export const costNotes=(a:Local,cards:Pick3,leader:string):Note[]=>[['Three cards',printed(cards)],...kept([[a.now?'Both links lit':a.pair.name,-a.pair.discount],[leader+', Volunteers',-a.trait.discount],['Travel',a.travel]])]
+export const costNotes=(a:Local,cards:Pick3,leader:string):Note[]=>[['Three cards',printed(cards)],...kept([[a.now?'Both links lit':a.pair.name,-a.pair.discount],[leader+', Volunteers',-a.trait.discount],['Travel',a.travel],...(a.hq?.notes??[])])]
 export const tripCostNotes=(t:ReturnType<typeof itinerary>):Note[]=>[['Three cards',printed(t.cards)],...kept([[t.pair.name,-t.pair.discount],['Interstate travel',t.travel],['Hearing assistance',-t.relief]])]
 export const signedNote=([name,n]:Note,i:number):[string,string]=>[name,i===0?String(n):(n>0?'+':'−')+Math.abs(n)]

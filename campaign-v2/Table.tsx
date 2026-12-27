@@ -5,6 +5,11 @@ import {Chip,DeskHand,RowLimit,type Spot} from './DeskHand'
 import {withIcons} from './Mod'
 import {cardRules,site,tagName,type Rule} from './cardRules'
 import {Decisions} from './Decisions'
+import {OfficeDesk,type Doing} from './OfficeDesk'
+import {OfficeTray} from './OfficeTray'
+import {act as officeAct,item,visitOf} from './office'
+import {instant,loanLimit,lookAhead,useBlock,type Use} from './officeEffects'
+import {depleted} from './attributes'
 import {localHand,localChoices,type Action} from './localDecisions'
 import {applySwap,hearingSwap,combinations} from './hand'
 import {previewEffects,hearing} from './campaignEffects'
@@ -34,7 +39,7 @@ import {htvFront} from './htvFront'
 import {cardGroups,dealGroups,groups,groupIndex,leanCards,presence,stepOf,describe as groupText} from './groups'
 import {HouseBoard,HouseDetails} from './HouseBoard'
 import {useHandMotion} from './motion'
-import {Fragment,useCallback,useMemo,useRef,type CSSProperties} from 'react'
+import {Fragment,useCallback,useMemo,useRef,type CSSProperties,type ReactNode} from 'react'
 import {eligible,homes,seatNames,progress,recordSeat,type SeatName} from './progress'
 import {leaderId} from './collection/access'
 import {localTraits,nominees,type Nominee} from './nominees'
@@ -44,8 +49,8 @@ import {useState,useEffect} from 'react'
 import {DatePlate,DayTrack} from './DatePlate'
 import {leaders,calendar,type Leader} from './calendar'
 import {Leaders,slot} from './Leaders'
-import {organiserSites,planFlags,rivalForecast,effects,leaderWords,assess,leaves,begin as start,commit,play,reply,type CardSave} from './cardRun'
-import {type Pick3,type Card,type Keep,isForum,atRival,holdBlock,combo,cost} from './hand'
+import {officeDecision,purchases,organiserSites,planFlags,rivalForecast,effects,leaderWords,assess,leaves,begin as start,commit,play,reply,type CardSave} from './cardRun'
+import {type Pick3,type Card,type Keep,isForum,atRival,holdBlock,combo,cost,dealtId} from './hand'
 import {Dispatch} from './Campaign'
 import {EventQuestion,EventResult,warmPaper} from './EventPaper'
 import {d,parties,venues} from './Local'
@@ -63,7 +68,7 @@ import './table.css'
 function begin(seed:number,leader?:Leader,nominee?:Nominee,rules?:'new'):CardSave{
  const save=start(seed,leader,nominee)
  // Preview runs never pay rewards.
- return trial&&leader?{...save,experiment:true,...(rules?{rules,practice:true as const}:{})}:save
+ return trial&&leader?{...save,experiment:true,...(rules?{rules,practice:true as const,office:[]}:{})}:save
 }
 const random=()=>crypto.getRandomValues(new Uint32Array(1))[0]
 const locations=(seat:SeatName)=>daily?localSites(seat):seat==='Dickson'?venues.filter(n=>!n.includes('Brisbane City')):results(seat).b.filter(b=>b[4]===1&&b[0]!=null&&b[1]!=null).map(b=>b[5]).sort()
@@ -132,6 +137,12 @@ function Session({scenario,seat,leader,nominee,rules,back}:{rules?:'new',scenari
  if(!save)return <section>Could not read this campaign. <button onClick={()=>set(begin(random(),leader,nominee,rules))}>Replace with a new game</button><button onClick={back}>Back</button></section>
  return <Board fresh={fresh} scenario={scenario} seat={seat} save={save} record={set} back={back} error={error}/>
 }
+/** The office covers the desk until you continue. Escape lets go of a card, and never leaves. */
+function OfficeOver({children}:{children:ReactNode}){
+ const ref=useRef<HTMLDialogElement>(null)
+ useEffect(()=>{ref.current?.showModal()},[])
+ return <dialog className="officeOver" ref={ref} aria-label="Electorate Office" onCancel={e=>e.preventDefault()} onClose={()=>ref.current?.showModal()}>{children}</dialog>
+}
 const signed=(n:number)=>(n>=0?'+':'−')+Math.abs(n).toFixed(1)
 function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scenario:Scenario,seat:SeatName,save:CardSave,record:(s:CardSave)=>void,back:()=>void,error:boolean}){
  const sites:Sites=useMemo(()=>locations(seat),[seat]),spots=useMemo(()=>spotsOf(seat),[seat]),shared=(name:string)=>{const home=sharedWith(seat,name);return home&&'Shared centre in '+home}
@@ -151,6 +162,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    select(selection);pin(pins);locate(booth);setTrade(trade);setCash(cash);setPledge(pledge);setSwap(swap);setUndo(undefined)
   })
  }
+ const [peeking,peekAt]=useState(false)
  const [trade,setTrade]=useState(false),[cash,setCash]=useState(false)
  const [pledge,setPledge]=useState(false)
  const [swap,setSwap]=useState(false)
@@ -161,7 +173,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const {side,mine,me,who,htvDefaults,rivalDeal,homeHtv,leanOf,lean,later,worth}=useMemo(()=>conditions(save,seat,scenario),[save.seed,save.leader,save.experiment,save.htv,seat,scenario])
  const presences=useMemo(()=>{const s=d.seats.find(x=>x.n===seat) as {fz?:number[]}|undefined,dfac=(window.SIM.DATA as unknown as {dfac:{k:string,load:number[]}[]}).dfac
   return groups.map(x=>{const k=dfac.findIndex(f=>f.k===x.fac);return presence(k<0?0:s?.fz?.[k]??0)})},[seat])
- const {g,due,pp,previous,current:dealt,stamina,promise,journal,pending,history,stake,today:dawn,htvDue}=useMemo(()=>play(save,locations(seat),lean,later,worth),[save,seat,lean,later,worth])
+ const {g,due,pp,previous,current:dealt,stamina,promise,journal,pending,history,stake,today:dawn,htvDue,officeDue}=useMemo(()=>play(save,locations(seat),lean,later,worth),[save,seat,lean,later,worth])
  const cardsOn=(turn:number)=>turn>DEAL_DAY?homeHtv:undefined
  // H2: the voter groups a plan's Diary and Crew cards would court on a good day (once per group every three days).
  const courts=(plan:readonly {id:string}[])=>worth?[...new Set([plan[1],plan[2]].map(c=>cardGroups[c.id]).filter(id=>id&&i-g.groupLast[groupIndex[id]]>=3))].map(id=>groups[groupIndex[id!]].name+' +1'):[]
@@ -172,11 +184,12 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const current=adjusted?.hand
  const selected=current?.map((row,k)=>row[selection[k]])
  const targets=pp&&selected?.every(Boolean)?organiserSites(g,selected as Pick3,current?.[0][pins[0]]?.name):[]
- const choices=pp&&current?[...(adjusted?.offers??[]),...localChoices(pp,g.tracks,g.orders.length+1,g.rivalPressure,current[1][selection[1]],current[0][selection[0]]?.name===briefing(g).target,targets.length>0,planFlags(g,selected?.every(Boolean)?selected as Pick3:null,previous,seat))]:[]
+ const choices=pp&&current?[...(g.hq?[]:adjusted?.offers??[]),...localChoices(pp,g.tracks,g.orders.length+1,g.rivalPressure,current[1][selection[1]],current[0][selection[0]]?.name===briefing(g).target,targets.length>0,planFlags(g,selected?.every(Boolean)?selected as Pick3:null,previous,seat))].filter(c=>!g.hq||officeDecision(c.id)):[]
  const queued=choices.find(c=>c.id===save.queued)
  if(queued?.id==='organisers'&&!targets.includes(save.target??''))queued.reason=daily?'Choose a free stop or undo':'Choose a valid booth or undo'
  const queue=(queued?:Action,target?:string)=>{setUndo(undefined);setTrade(false);record({...save,queued,target})}
- const canRedraw=save.queued!=='host'&&save.queued!=='relief'&&g.power-(queued?.cost??0)>=(pp?redrawPrice:1)
+ // A redraw would throw away cards an Advantage has already shown.
+ const canRedraw=!(save.use&&instant(save.use.id))&&save.queued!=='host'&&save.queued!=='relief'&&g.power-(queued?.cost??0)>=(pp?redrawPrice:1)
  const redrawCost=pp?redrawPrice:1
  const dates=calendar(save),leader=save.leader,nominee=save.nominee
  const i=g.orders.length,done=i===dates.length,last=i===dates.length-1
@@ -199,9 +212,9 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const spendable=!!g.fresh&&!!selected?.[0]&&canCash({...g,...g.fresh},selected[0]),cashed=cash&&spendable
  const a=all?assess(g,all,previous,save.queued,convert,cashed):null
  // New rules: both branches of what the plan leaves on the map, and the tracks that follow from them.
- const mapOk=all&&a?leaves(g,all,a,true,convert):undefined,mapBad=all&&a&&a.odds<100?leaves(g,all,a,false,convert):undefined
+ const facts={due,stamina},mapOk=all&&a?leaves(g,all,a,true,convert,facts):undefined,mapBad=all&&a&&a.odds<100?leaves(g,all,a,false,convert,facts):undefined
  const tracksOf=(plan:Pick3,t:ReturnType<typeof assess>,future:ReturnType<typeof hearing>|undefined,converted:boolean)=>{
-  const run=(ok:boolean)=>previewEffects(g.tracks,plan,previous,future,save.queued,false,converted,leaves(g,plan,t,ok,converted)?.unity)
+  const run=(ok:boolean)=>previewEffects(g.tracks,plan,previous,future,save.queued,false,converted,leaves(g,plan,t,ok,converted)?.unity,purchases(g,plan,t,future?.support===10))
   return {success:run(true).success,backfire:run(false).backfire}
  }
  const {plans,pace}=useHandMotion(pp?0:dealNumber,!pp&&leader&&a?.pair.name?all:null)
@@ -296,6 +309,8 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   pin([-1,-1,-1])
   record({...save,redraw:true})
  }
+ /** Add one action to tonight's office visit. Built from the screen's own state, so a second tap changes nothing. */
+ const visit=(s:CardSave,o:NonNullable<typeof officeDue>,m:Doing):CardSave=>{const k=visitOf(o.day)-1,visits=(s.office??[]).slice();visits[k]=[...(visits[k]??[]),officeAct(o,m)];return {...s,office:visits}}
  // TEMPORARY dev tool (beta only): auto-plays the cheapest legal plan each turn up to the chosen day.
  // Press questions take the first answer and the day-8 deal sheet prints an open ticket, unless the chosen day is day 9.
  function devSkip(target:number){
@@ -304,6 +319,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    const lat=s.htv&&htvDefaults&&lean?leanOf(overrides(s.htv,htvDefaults,rivalReply(s.seed,s.htv.deal,s.htv.who))):undefined
    const st=play(s,sites,lean,lat,worth)
    if(st.pending){s=reply(s,sites,1,lean);continue}
+   if(st.officeDue){s=visit(s,st.officeDue,{type:'next'});continue}
    const done=st.history.length
    if(done>=target-1||done>=DAYS)break
    if(st.htvDue&&htvDefaults){s={...s,htv:{...(who?{who}:{}),deal:'open',o:honour('open',htvDefaults[me],who),follow:followFrom(st.g.standing??[],areasOf(seat)?.areas.length??0)}};continue}
@@ -329,6 +345,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   save.queued==='radio'?'Radio · +8 risk':'',a.scrutiny?'Low support · +8 risk':'',a.local.note,a.reaction,a.trait.note,convert?'Packed Hall · +10 Support':a.pair.name?a.pair.name+' +'+a.pair.boost+' reach':'Mixed Plan',a.pair.discount?'−1 cost':'',a.matched?'Issue bonus':'',a.repeat?'Repeat penalty':'',
   a.covered?'Rival contested':'Rival unopposed',leader&&!last&&save.queued!=='radio'?'Next rival penalty '+(a.nextPressure?'−'+a.nextPressure:'0'):''
  ].filter(Boolean).join(' · ')
+ const likely=(p:Pick3)=>{const n=save.use?.id==='internalPolling'?3:1,x=lookAhead(save.seed,i+1,p,keep,n);return 'Diary: '+x.diary.join(', ')+(n>1?'. Crew: '+x.crew.join(', '):'')+'. Pins, hearings and bookings can change this'}
  const Question=trial?EventQuestion:Dispatch,Answered=trial?EventResult:PressResult
  const dealPreview=useCallback((h:Htv)=>{
   if(!federal||!htvDefaults)return {share:0,flows:{}}
@@ -343,7 +360,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const reports=htvDue&&!save.review&&htvDefaults&&nominee&&pp?<HtvEvent who={who} colours={who&&local?[solid(seatParty(side,local,seats)),solid(seatParty(local.winner===side?local.runner:local.winner,local,seats))]:undefined} seat={seat} defaults={htvDefaults} power={pp.balance} unity={g.tracks.unity} preview={dealPreview} follow={followFrom(g.standing??[],areasOf(seat)?.areas.length??0)}
   front={htvFront(nominees[nominee].name,seat)} commit={h=>reset({...save,htv:h})}/>:
  save.review==='press'&&history[i-1]?.response?<Answered seat={seat} entry={history[i-1]} close={closeReview}/>:
- save.review==='turn'&&result&&history.length>0?<Resolution resumed={resumed} nominee={nominee} leader={leader} turn={i} scenario={scenario} seed={save.seed} result={result} cards={cardsOn(i)} entry={history[i-1]} next={pending?'Answer the press':done?'Election Night':'Next Turn'} close={closeReview}/>:
+ save.review==='turn'&&result&&history.length>0?<Resolution resumed={resumed} nominee={nominee} leader={leader} turn={i} scenario={scenario} seed={save.seed} result={result} cards={cardsOn(i)} entry={history[i-1]} next={pending?'Answer the press':done?'Election Night':officeDue?'Open the Office':'Next Turn'} close={closeReview}/>:
  pending?<Question seat={seat} card={pending} date={dates[i-1]} groupsOn={!!worth} respond={n=>reset({...reply(save,sites,n,lean),review:leader?'press':undefined})}/>:
  archive?.kind==='press'&&history[archive.turn-1]?.response?<Answered archived seat={seat} entry={history[archive.turn-1]} close={()=>setArchive(null)}/>:
  archive?.kind==='turn'&&archivedResult&&history[archive.turn-1]?<Resolution archived nominee={nominee} leader={leader} turn={archive.turn} scenario={scenario} seed={save.seed} result={archivedResult} cards={cardsOn(archive.turn)} entry={history[archive.turn-1]} next="Close dispatch" close={()=>setArchive(null)}/>:null
@@ -370,6 +387,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
    ...(current[1].length===1?[{text:'Down to one Diary card',act:()=>go(1)}]:[]),
    ...(current[2].length===1?[{text:'Down to one Crew card',act:()=>go(2)}]:[]),
    ...(choices.some(c=>'prompt' in c)&&!queued?[{text:'Decision available today',act:()=>document.querySelector<HTMLElement>('.decisionToggle')?.click()}]:[]),
+   ...(current.flat().some(c=>c.booked)?[{text:current.flat().filter(c=>c.booked).map(c=>c.name).join(' and ')+' arrived as promised',act:()=>go(current[1].some(c=>c.booked)?1:2)}]:[]),
    ...(due>i+1?[{text:'Hearing due by '+when(due),act:()=>go(1)}]:[])
   ]:[]
   // Small tags on whatever needs the player: the Diary group, the rival's stop and the gauges a decision can raise.
@@ -414,7 +432,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   const hand:Spot[][]=(current??[]).map((row,k)=>row.map((c,j)=>{
    const hint=suggestions.get(c),on=selection[k]===j
    return {id:c.id,name:(k===0?(j+1)+' · ':'')+(k===0?c.name.replace(' ('+seat+')',''):c.name),cost:price(c),reach:c.reach,tag:tagName(c),rival:k===0&&atRival(c),site:k===0?shared(c.name)??(pp&&areaOf(seat,c.name)?site(c.id)+' · '+areaOf(seat,c.name)!.name:site(c.id)):undefined,
-    rules:[...(k===1&&c.tag===wanted?[today]:[]),...cardRules({fresh:!!g.fresh,card:c,row:k,national:false,price:price(c),last,previous,turn:i+1,...(pp?placeRules(c,k):{})})],
+    rules:[...(k===1&&c.tag===wanted?[today]:[]),...(c.also?[{kind:'gain' as const,when:'Media Empire',text:'Also links as Local'}]:[]),...(c.endorsed&&!c.meeting?[{kind:'gain' as const,when:'Endorsement',text:'Links with any Diary'}]:[]),...cardRules({fresh:!!g.fresh,card:c,row:k,national:false,price:price(c),last,previous,turn:i+1,...(pp?placeRules(c,k):{})})],
     hint:linked?on===!!all?linked.hints.get(c):undefined:hint&&on===!!all?hint.name+' +'+hint.boost:undefined,
     fresh:!c.carried&&(!save.redraw||replaceable(c)),carried:!!c.carried,blocked:c.swap?'Swapped in':c.carried?'Kept · use today':holdBlock(c,i),
     swap:swaps?.options.find(o=>o.k===k&&o.j===j)?.changes,delta:swaps?.options.find(o=>o.k===k&&o.j===j)?.delta}
@@ -424,7 +442,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   const lines:[string,string][]|undefined=a&&all?[...reachNotes(a,all,{candidate:person.name,leader:leaderCard.name+party}).map(signedNote),
    ['Total reach',String(a.power)],['Reach needed to gain ground',String(a.pressure)]]:undefined
   const n=picked.length
-  return <div className={'cdesk'+(current?'':' noHand')+(save.review||pending?' reviewing':'')} data-view={view} data-mark={marks?[marks.diary&&'diary',marks.rival&&'rival',marks.unity&&'unity',marks.support&&'support'].filter(Boolean).join(' ')||undefined:undefined}
+  return <div className={'cdesk'+(peeking&&officeDue?' peeking':'')+(current?'':' noHand')+(save.review||pending?' reviewing':'')} data-view={view} data-mark={marks?[marks.diary&&'diary',marks.rival&&'rival',marks.unity&&'unity',marks.support&&'support'].filter(Boolean).join(' ')||undefined:undefined}
    style={{'--mine':side==='ALP'?undefined:solid(named(side)),...(marks?{'--markDiary':JSON.stringify(marks.diary),'--markRival':JSON.stringify(marks.rival)}:{})} as CSSProperties}>
    <TopBar party={named(side)} portrait={photo} name={person.name} role={mine.name+' · '+seat} tracks={g.tracks} pp={pp} projection={projection} risk={!!a&&a.odds<100}
     recent={history.at(-1)?.effects} done={done} last={last}
@@ -435,7 +453,9 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
      {stake&&<section className="countRounds"><h3>Preference Count</h3><p>{speak('Labor',seat)[0].toUpperCase()+speak('Labor',seat).slice(1)} {side==='COA'&&room!=='LNP'||side==='GRN'?'start':'starts'} on {(local.primary[side]??0).toFixed(1)}% of first preferences.</p>
      <dl className="flow">{trace.slice(1).filter(t=>trace[0].t[t.ex]>0).map(t=><Fragment key={t.ex}><dt>{result.names[local.codes[t.ex]]??'Others'} out</dt><dd>{mine.name} {t.t[at]<0?'out':t.t[at].toFixed(1)+'%'}</dd></Fragment>)}</dl></section>}
      {federal&&<HouseDetails head {...federal} done={done}/>}</>}
-    actions={current&&<Decisions targets={targets} choices={choices} balance={pp.balance} queued={save.queued} queue={queue}/>}
+    actions={current&&(g.hq?<OfficeTray h={g.hq} turn={i+1} used={save.use} choices={choices} queued={save.queued} queue={x=>queue(x as Action|undefined)} loan={loanLimit(g.hq,g.tracks,i+1)} lend={n=>{setUndo(undefined);record({...save,borrow:n||undefined})}} peek={()=>record({...save,peek:true})}
+      block={(x,row)=>useBlock(g.hq!,x,{turn:i+1,hand:current,tracks:g.tracks,card:row?current[row][selection[row]]:undefined,due:hearingNow,low:depleted(g.tracks.support)})}
+      play={u=>{setUndo(undefined);const picks:Use|undefined=u?.row?{...u,card:dealtId(current[u.row][selection[u.row]])}:u;record({...save,use:picks})}}/>:<Decisions targets={targets} choices={choices} balance={pp.balance} queued={save.queued} queue={queue}/>)}
     clock={<DatePlate {...day}/>} track={<DayTrack {...day} photo={photo.src} party={named(side)}/>}
     you={close=><div className="youPanel">
      <div className="youHead"><img src={'../'+photo.src} alt="" data-party={named(side)}/><div><h3>{person.name}</h3><p>{mine.adj} candidate for {seat}</p><p><b>Goal · Hold {seat}</b></p></div></div>
@@ -468,10 +488,12 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
      <p>Match Local or Media tags across Diary and Crew for a boost. Three matching cards also save 1 stamina. A Venue and Diary that match on tag alone earn nothing. Station and Station Greetings, Town Hall and a hearing, TV Studio and TV Debate, Office and Reply to Residents, or Photo Opportunity and Camera Operator each make a stronger pair. Only one pair pays each turn. Community Forum and Volunteers at the rival’s stop always make Taking the Fight to Them, which adds 12 reach but saves no stamina.</p>
      <p>Pin one spare per row for tomorrow. It takes one of tomorrow’s slots and must be used or lost.</p>
      <p>Rival pressure grows by 4 after an unanswered stop, up to 12. Visit the rival’s stop with a Local, Media or Contest Diary card to clear it. Two Local or two Media Diary cards in a row invite a counter.</p>
+     {g.hq&&<p>The Electorate Office opens every second evening. Perks work until the count, Advantages work once, and a Booking puts a card in tomorrow’s hand. You earn 10 Power each morning.</p>}
      <p>Cards that change stamina sit out the next turn. </p><p>Early voting opens on Tue 18 April. From then at least one stop each day is a polling place, and on election day all three are. Polling places count in full. Every other stop loses 4% of its swing on the first day of early voting and 4 points more each day after.</p></>}/>}/>
    {error&&<p role="alert">Storage unavailable. This game is in memory only.</p>}
    {current&&<News turn={i+1} stories={stories} pill={wantedName+' +9'} alerts={alerts}/>}
    {reports}
+   {officeDue&&!save.review&&!archive&&(peeking?<button type="button" className="ofReturn" onClick={()=>peekAt(false)}>Back to the Office</button>:<OfficeOver><OfficeDesk office={officeDue} place="Electorate Office" peek={()=>{setView(-1);peekAt(true)}} dispatch={m=>{const next=visit(save,officeDue,m);peekAt(false);if(m.type==='next')reset(next);else record(next)}}/></OfficeOver>)}
    <main className="deskMain">
     <div className="mapColumn">
      <Atlas smooth open={view===-1} projection={result} final={done} stops={current?.[0].map(c=>c.name)} spots={spots} rival={current?.[0].findIndex(atRival)} zones={pp?areasOf(seat)?.areas.map((a,k)=>({...a,name:a.name+(g.fresh?.teams[k]?' · Team':'')+(intent?.kind==='canvass'&&intent.area===k?' · −1 tonight':''),standing:g.standing[k]??0})):undefined} bus={leader&&!done?{from:g.targets.at(-1),next:rivalForecast(g,selected?.every(Boolean)?selected as Pick3:null),turn:g.orders.length}:undefined} voting={i+1>=DAYS?sites.booths:i+1>=earlyVoting?sites.centres:undefined} shared={shared} seat={seat} choose={()=>{locate(-1);zoom(f=>f+1)}} focus={focus} booth={booth} onPin={n=>act.current?.(n)} picked={current?.[0][selection[0]]?.name}/>
@@ -482,7 +504,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
       playCue(pins[k]===j?'release':'pin',soundPref())
       pin(old=>old.map((x,m)=>m===k?(x===j?-1:j):x))
      }}
-     tools={<button type="button" className="redraw" disabled={save.redraw||!canRedraw} onClick={redraw} title={'Replace '+redrawCount+' cards for '+redrawCost+' Power'+(held?' and clear pins':'')}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 6.500A7 7 0 1 0 17 11M16.500 2.500v4.500H12"/></svg>{save.redraw?<span>Redrawn</span>:<>Redraw<small> · {redrawCost} Power</small></>}</button>}
+     tools={<button type="button" className="redraw" disabled={save.redraw||!canRedraw} onClick={redraw} title={'Replace '+redrawCount+' cards for '+redrawCost+' Power'+(held?' and clear pins':'')}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 6.500A7 7 0 1 0 17 11M16.500 2.500v4.500H12"/></svg>{save.redraw?<span>Redrawn</span>:<>Redraw<small> · {redrawCost} Power{current.flat().some(c=>c.booked)?', lose booking':''}</small></>}</button>}
      limit={k=>k>0&&current[k].length<3?<RowLimit tracks={g.tracks} row={k} count={current[k].length} last={last} swapped={swap}
       swap={k===1&&canSwap?()=>{snapshot();setTrade(false);setSwap(!swap);select(prior=>prior.map((x,m)=>m===1?0:x))}:undefined}/>:null}
      plan={{lead:!all?(n?'Choose '+(3-n)+' More Card'+(n===2?'':'s'):'Choose Your Plan'):over?(spent-stamina)+' Stamina Short':a?.pair.name?a.pair.name:'Mixed Plan',leadNote:a?.pair.discount&&!over?'−1 stamina':undefined,
@@ -493,7 +515,10 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
       fix:over&&swaps?.fix?{label:'Use '+swaps.fix.name+' instead',act:()=>choose(swaps.fix!.k,swaps.fix!.j)}:undefined,
       tomorrow:last?'Final turn':held+' pinned · '+tomorrow.fresh+' fresh next turn',notes:last?[]:tomorrow.notes.length?tomorrow.notes:held?[]:['Hover a card to pin it'],lines,
       more:a&&<>{mapOk&&<><h3>{mapBad?'If It Works':'On the Map'}</h3><Receipts of={mapOk.receipts}/>{mapBad&&<><h3>If It Backfires</h3><Receipts of={mapBad.receipts}/></>}</>}<p>{withIcons([a.covered?'You meet the rival and clear their pressure':'Rival unopposed'+(last?'':' · next pressure −'+a.nextPressure),a.scrutiny?'Low Support adds 8 risk points':'',save.queued==='radio'?'Local radio adds 8 risk points':''].filter(Boolean).join(' · '))}</p></>,
-      chips:(queued||canTrade||canPledge||spendable)&&<>
+      chips:(queued||canTrade||canPledge||spendable||save.use||save.borrow||g.hq?.peek)&&<>
+       {save.use&&<span className="chip queued"><span>{item(save.use.id).name}<small>{withIcons(instant(save.use.id)?'Used today':'Spent at End Turn')}</small></span>{!instant(save.use.id)&&<button type="button" aria-label={'Undo '+item(save.use.id).name} onClick={()=>record({...save,use:undefined})}>×</button>}</span>}
+       {!!save.borrow&&<span className="chip queued"><span>Borrowed {save.borrow} Stamina<small>{withIcons('−'+save.borrow*5+' Unity, and '+save.borrow+' less stamina tomorrow')}</small></span><button type="button" aria-label="Undo the loan" onClick={()=>record({...save,borrow:undefined})}>×</button></span>}
+       {(save.use?.id==='internalPolling'||g.hq?.peek)&&<span className="chip queued look"><span>Likely Tomorrow<small>{all?likely(all):'Choose a plan to see the cards that follow it'}</small></span></span>}
        {spendable&&<Chip on={cashed} change={on=>{snapshot();setCash(on)}} label={'Spend Your Team in '+(areaOf(seat,selected![0].name)?.name??'This Area')} detail="+12 reach now. It can’t defend tonight"/>}
        {queued&&<span className={'chip queued'+(queued.reason?' invalid':'')}><span>{queued.name}{save.target?' · '+save.target:''}<small>{queued.reason||('price' in queued&&queued.price?queued.price:queued.cost+' PP')+' when you end the turn'}</small></span><button type="button" aria-label={'Undo '+queued.name} onClick={()=>queue()}>×</button></span>}
        {canTrade&&<Chip on={trade} change={setTrade} label={g.fresh?'Trade the Extra Standing for Support':'Trade Reach for Support'} detail={g.fresh?'+10 Support in its place':'−9 reach, +10 Support'}/>}

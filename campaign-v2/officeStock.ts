@@ -12,7 +12,7 @@ export const perks:Item[]=[
  perk('volunteerNetwork','Volunteer Network','common',35,'unity','Your first Crew costing 1 or 2 each campaign week is free.','You rely on expensive specialists.'),
  perk('grassroots','Grassroots Movement','uncommon',40,'unity','Every third successful Local Diary reserves Volunteers for tomorrow. With no free slot, gain 2 Unity.','You already carry a Crew card most days.'),
  perk('personalBrand','Personal Brand','uncommon',35,'support','Keeping a hearing promise gives 5 Support and costs 2 Unity.','Losing 2 Unity would shrink your Crew row.'),
- perk('underdog','The Underdog','uncommon',40,'pressure','If you start the day behind, your first Contest win restores 6 Unity.','You are defending a comfortable lead.'),
+ perk('underdog','The Underdog','uncommon',40,'pressure','If you start the day behind, a good visit to your rival’s stop restores 6 Unity.','You are defending a comfortable lead.'),
  perk('warChest','War Chest','rare',55,'power','Each evening, spare stamina becomes 2 PP each, up to 6 PP.','You spend your full stamina most days.'),
  perk('campaignManager','Campaign Manager','rare',60,'pair','Your first refresh each visit costs 5 less, from the next visit. Once a week, see your next Diary card before pinning.','Few office visits are left.',17),
  perk('masterDebater','Master Debater','rare',50,'pitch','One successful TV debate banks a headline and restores 8 Unity. Then this effect ends.','No TV debate is left to play.'),
@@ -21,12 +21,12 @@ export const perks:Item[]=[
 ]
 export const advantages:Item[]=[
  one('emergencyTeam','Emergency Team',15,'stamina','Add 2 stamina today.','Your plan already fits.'),
- one('lateChange','Late Schedule Change',15,'pair','Replace one unprotected card in today’s hand with the next one in that row.','You like your hand.'),
- one('internalPolling','Internal Polling',20,'votes','See the next three cards in each row.','You already know what you need.'),
+ one('lateChange','Late Schedule Change',15,'pair','Replace one Diary or Crew card with the next one in that row. Not a pin, a booking or a hearing you owe.','You like your hand.'),
+ one('internalPolling','Internal Polling',20,'votes','See the next three Diary and Crew cards for tomorrow.','You already know what you need.'),
  one('intervention','Party Intervention',25,'unity','After today, trade 10 Support for 20 Unity.','Your Support is already low.'),
  one('bus','Campaign Bus',20,'travel','Travel to one stop is free today.','Your best stop is close by.'),
- one('endorsement','Last-Minute Endorsement',25,'pair','One Crew card links with today’s Diary, whatever its type.','Your cards already link.'),
- one('crisis','Crisis Management',30,'confidence','If today backfires, you lose no Support.','Today is low risk.'),
+ one('endorsement','Last-Minute Endorsement',25,'pair','Your Crew card links with today’s Diary, whatever its type. It doesn’t save stamina.','Your cards already link.'),
+ one('crisis','Crisis Management',30,'confidence','If today backfires, you lose no votes.','Today is low risk.'),
  one('extraShift','Extra Shift',35,'unity','Add one more Crew option today. You still play one.','Your Crew row is already full.')
 ]
 const book=(id:string,name:string,price:number,row:number):Item=>({id,kind:'booking',name,price,row,icon:'reach',rule:'Guaranteed in tomorrow’s '+['Venue','Diary','Crew'][row]+' row. You still pay stamina to play it.',pass:'Tomorrow’s plan works without it.'})

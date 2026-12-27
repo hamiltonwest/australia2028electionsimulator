@@ -1,0 +1,80 @@
+// HQ2: matched local campaigns on the new rules, with the old Decisions, with no purchases, and with the office. Scripts, not people.
+// Usage: node --experimental-strip-types office-balance.mjs <seeds> [seats]
+import './beta-env.mjs'
+import './allSeats.mjs'
+const {assess,begin,commit,leaves,play,purchases,reply,planFlags}=await import('./cardRun.ts')
+const {hearing,previewEffects}=await import('./campaignEffects.ts')
+const {combinations,isForum,dealtId}=await import('./hand.ts')
+const {act,buyBlock}=await import('./office.ts')
+const E=await import('./officeEffects.ts')
+const {catalogue}=await import('./officeStock.ts')
+const {canCash}=await import('./newRules.ts')
+const {localChoices}=await import('./localDecisions.ts')
+const {localSites}=await import('./places.ts')
+const {homes,leadersOf}=await import('./progress.ts')
+const {DAYS}=await import('./days.ts')
+const {house,onlySeat,shareTable}=await import('./house.ts')
+const {nationalTrail}=await import('./national.ts')
+const {honour,followFrom,overrides,rivalReply}=await import('./preferences.ts')
+const {sideOf,groupOf,foeOf}=await import('./sides.ts')
+const {areasOf}=await import('./areas.ts')
+const {createRequire}=await import('node:module')
+const require=createRequire(import.meta.url);global.window={}
+require('../assets/js/sim-data.js');const engine=require('../assets/js/engine.js'),data=engine.prepare(window.SIM.DATA),defaults=engine.htvDefault(data)
+// Mid-Term Blues, with an open ticket on day 8 in every mode, so only the shopping differs.
+const table=(seat,sw,cards)=>{const shares=shareTable(Array.from({length:61},(_,k)=>house(onlySeat(data,seat),engine.count,seat,k-30,sw,'blues',cards,undefined,sideOf(seat)).local),sideOf(seat));return {c:shares[30],lo:-30,shares}}
+const swings={},leans={},swingOf=seed=>swings[seed]??=nationalTrail(seed,DAYS,data,engine.count,'blues').swing
+const leanFor=(seat,seed)=>leans[seat+seed]??=table(seat,swingOf(seed))
+const whoOf=seat=>sideOf(seat)==='ALP'?undefined:{me:groupOf(sideOf(seat)),foe:foeOf(house(onlySeat(data,seat),engine.count,seat,0,undefined,'blues').local,sideOf(seat))}
+const seeds=Number(process.argv[2]??30),places=(process.argv[3]??'Corio,Dickson,Bradfield,Ryan').split(',')
+const value=(s,p,cash)=>{
+ const {g,previous,stamina,due,promise}=s,i=s.history.length,left=DAYS-1-i,a=assess(g,p,previous,undefined,false,cash);if(a.cost>stamina)return
+ const future=hearing(i+1,due,p[1])
+ const val=ok=>{const m=leaves(g,p,a,ok),t=previewEffects(g.tracks,p,previous,future,undefined,false,false,m.unity,purchases(g,p,a,future.support===10))[ok?'success':'backfire'].after
+  return a.swing(ok)/.6+Math.min(left,8)*.5*m.standing.reduce((x,y)=>x+y,0)+(left?10:0)*m.teams.filter(Boolean).length+(m.story>i+1?5:0)+(left?.25*(Math.min(t.unity,75)+Math.min(t.support,75)):0)}
+ return {p,cash,a,v:a.odds/100*val(true)+(1-a.odds/100)*val(false)+(isForum(p[1])&&(due||promise)?20:0)+(left?(a.next-10)*2:0)-a.nextPressure*(left?.7:0)}
+}
+const best=s=>{let b;for(const p of combinations(s.current))for(const cash of canCash({teams:[],...s.g,...s.g.fresh},p[0])?[false,true]:[false]){const x=value(s,p,cash);if(x&&(!b||x.v>b.v))b=x}return b}
+const worth={personalBrand:.7,underdog:.7,masterDebater:.8,campaignManager:.6}
+/** What each shopper reaches for first. */
+const shop={random:(o,n)=>o[n%o.length],
+ perks:o=>o.filter(x=>x.o.kind==='perk').sort((a,b)=>(worth[b.o.id]??1)*(b.o.price)-(worth[a.o.id]??1)*a.o.price)[0]??o.find(x=>x.o.kind==='advantage'),
+ useful:o=>o.filter(x=>['localHero','volunteerNetwork','earlyRiser','grassroots','emergencyTeam','crisis','bus','endorsement'].includes(x.o.id)).sort((a,b)=>a.o.price-b.o.price)[0]??o.filter(x=>x.o.id==='forum'||x.o.id==='union'||x.o.id==='rally')[0]}
+const bought={},seen={},used={},sum={}
+function campaign(place,seed,mode){
+ const sites=localSites(place),lean=leanFor(place,seed);let save={...begin(seed,leadersOf(place)[0],homes[place]),experiment:true,rules:'new',...(mode==='decisions'?{}:{office:[]})};let later;const look=()=>play(save,sites,lean,later)
+ for(let guard=0;guard<400;guard++){
+  let s=look()
+  if(s.pending){save=reply(save,sites,1,lean);continue}
+  if(s.officeDue){
+   const o=s.officeDue,k=(o.day-1)/2,send=m=>{const v=save.office.slice();v[k]=[...(v[k]??[]),act(o,m)];save={...save,office:v}}
+   const can=o.stock.map((x,j)=>({o:x,j})).filter(x=>'id' in x.o&&!buyBlock(o,x.o))
+   if(mode==='useful'&&!o.visitBuys.length)for(const x of o.stock){(seen[x.id]??=[0,0])[0]++;if(!buyBlock(o,x))seen[x.id][1]++}
+   const x=mode==='nothing'||!can.length?undefined:shop[mode](can,seed+o.revision)
+   if(x){(bought[mode]??={})[x.o.id]=(bought[mode][x.o.id]??0)+1;send({type:'buy',slot:x.j})}else send({type:'next'});continue
+  }
+  if(s.htvDue){const who=whoOf(place),me=who?.me??0;save={...save,htv:{...(who?{who}:{}),deal:'open',o:honour('open',defaults[me],who),follow:followFrom(s.g.standing,areasOf(place)?.areas.length??0)}};later=table(place,swingOf(seed),overrides(save.htv,defaults,rivalReply(seed,'open',who)));continue}
+  const i=s.history.length;if(i===DAYS)return s
+  let b=best(s),queued
+  if(mode==='decisions'){
+   // The old tab: the best everyday spend for this plan, when it can afford one.
+   const c=localChoices(s.pp,s.g.tracks,i+1,s.g.rivalPressure,b.p[1],b.a.covered,false,planFlags(s.g,b.p,s.previous,place)).filter(c=>!c.reason&&['doorknock','release','standby','barbecue','phonebank','postal'].includes(c.id)).sort((x,y)=>Number(y.id==='postal')-Number(x.id==='postal')||x.cost-y.cost)[0];queued=c?.id
+  }else if(mode!=='nothing'){
+   const h=s.g.hq;let top=b.v+3,pickUse
+   for(const o of h.office.reserves)for(const [row,c] of o.id==='lateChange'?[[1,s.current[1].find(c=>c!==b.p[1])],[2,s.current[2].find(c=>c!==b.p[2])]]:[[undefined,undefined]]){
+    if(o.id==='internalPolling'||E.useBlock(h,o.id,{turn:i+1,hand:s.current,tracks:s.g.tracks,card:c,due:s.due===i+1||!!s.promise,low:s.g.tracks.support<=33}))continue
+    const use={id:o.id,uid:o.uid,...(row?{row,card:dealtId(c)}:{})},t=play({...save,use},sites,lean,later),n=best(t);if(n&&n.v>top){top=n.v;pickUse={use,n}}
+   }
+   if(pickUse){save={...save,use:pickUse.use};b=pickUse.n;used[pickUse.use.id]=(used[pickUse.use.id]??0)+1}
+  }
+  save=commit(queued?{...save,queued}:save,b.p,undefined,undefined,undefined,b.cash)
+ }
+ throw Error('stuck')
+}
+console.log('seat | mode | mean share | held % | unity | support | perks bought | PP left')
+for(const place of places)for(const mode of ['nothing','decisions','random','perks','useful']){
+ const t=[0,0,0,0,0,0];for(let seed=0;seed<seeds;seed++){const s=campaign(place,seed,mode);t[0]+=s.stake.s;t[1]+=Number(s.stake.s>50);t[2]+=s.g.tracks.unity;t[3]+=s.g.tracks.support;t[4]+=s.g.hq?.office.bought.length??0;t[5]+=s.pp.balance}
+ const m=t.map(x=>x/seeds);(sum[mode]??=[]).push(m[0]);console.log(place,'|',mode,'|',m[0].toFixed(2),'|',(100*m[1]).toFixed(0),'|',m[2].toFixed(0),'|',m[3].toFixed(0),'|',m[4].toFixed(1),'|',m[5].toFixed(0))
+}
+console.log(Object.entries(sum).map(([k,a])=>k+' '+(a.reduce((x,y)=>x+y,0)/a.length).toFixed(2)).join(' · '))
+console.log('Advantages used',JSON.stringify(used))

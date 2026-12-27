@@ -11,19 +11,19 @@ const tiers:Record<Tier,number>={common:55,uncommon:28,rare:13,legendary:4},lowe
 /** `lifetime` counts every purchase towards five. `active` counts only perks you still hold. The brief tests both. */
 export type Variant='lifetime'|'active'
 export type Role='candidate'|'leader'
-export type Tomorrow={/** Cards tomorrow's rows can hold. */rows:[number,number,number],/** Pinned or promised cards already taking a place. */held:{row:number,id:string,name:string,cost:number,why:string}[],stamina:number}
+export type Tomorrow={/** Cards tomorrow's rows can hold. */rows:[number,number,number],/** Pinned or promised cards already taking a place. */held:{row:number,id:string,name:string,cost:number,why:string}[],stamina:number,/** Bookings that must rest tomorrow. */resting?:string[]}
 export type Offer={id:string,kind:Kind,price:number}
 export type Slot=Offer|{sold:string}|{none:string}
 export type Owned={uid:number,id:string,paid:number,day:number}
 export type Post={id:string,day:number,source:string,change:number,balance:number,overflow:number}
 export type Setup={seed:number,role:Role,variant:Variant,day?:number,pp?:number,owned?:{id:string,paid:number}[],bought?:string[],stock?:Offer[],tomorrow?:Tomorrow}
 type Core={pp:number,stock:Slot[],refreshes:number,bought:string[],perks:Owned[],reserves:Owned[],booking?:Owned,visitBuys:string[],posts:Post[],uid:number}
-export type Office=Core&{setup:Setup,revision:number,day:number,seen:string[],usedDay:number,debt:number,/** The state before the latest trade. */before?:Core&{label:string},delivered?:{id:string,day:number},over:boolean}
+export type Office=Core&{setup:Setup,/** Inside a campaign: perks work, and the campaign keeps the calendar and the power. */live?:true,closed?:boolean,tomorrow?:Tomorrow,revision:number,day:number,seen:string[],usedDay:number,debt:number,/** The state before the latest trade. */before?:Core&{label:string},delivered?:{id:string,day:number},over:boolean}
 export type Action={at:number}&({type:'buy',slot:number}|{type:'sell',uid:number,discard?:true}|{type:'undo'}|{type:'refresh'}|{type:'next',deal?:number}|{type:'use',uid:number})
 type Move=Action extends infer A?A extends Action?Omit<A,'at'>:never:never
 
 export const plainDay:Tomorrow={rows:[3,2,2],held:[],stamina:10}
-export const tomorrowOf=(s:Office)=>s.setup.tomorrow??plainDay
+export const tomorrowOf=(s:Office)=>s.tomorrow??s.setup.tomorrow??plainDay
 export const item=(id:string)=>catalogue.get(id)!
 const offer=(x:Item):Offer=>({id:x.id,kind:x.kind,price:x.price})
 export const purchases=(s:Office)=>s.setup.variant==='lifetime'?s.bought.length:s.perks.length
@@ -33,6 +33,7 @@ export const refund=(o:{paid:number})=>Math.floor(o.paid/2)
 export function bookingBlock(t:Tomorrow,id:string){
  const x=item(id),row=x.row!,name=['Venue','Diary','Crew'][row],held=t.held.filter(h=>h.row===row)
  if(t.held.some(h=>h.id===id))return x.name+' is already in tomorrow’s hand'
+ if(t.resting?.includes(id))return x.name+' needs a rest tomorrow'
  if(held.length>=t.rows[row])return 'Every '+name+' place tomorrow is taken'
  return ''
 }
@@ -50,12 +51,14 @@ export function sellBlock(s:Office,uid:number){
  const over=s.pp+refund(x)-CAP
  return over>0?'Power is capped at '+CAP+'. Spend '+over+' PP first':''
 }
+/** Campaign Manager takes 5 off the first refresh, from the visit after you buy it. */
+export const refreshPrice=(s:Office)=>refreshPrices[s.refreshes]-(s.live&&!s.refreshes&&s.perks.some(p=>p.id==='campaignManager'&&p.day<s.day)?5:0)
 const kindsLeft=(s:Office):Kind[]=>[...(purchases(s)<PERK_LIMIT?['perk' as const]:[]),...(s.reserves.length<RESERVES?['advantage' as const]:[]),...(!s.booking&&bookings.some(b=>!bookingBlock(tomorrowOf(s),b.id))?['booking' as const]:[])]
 export function refreshBlock(s:Office){
  if(!officeOpen(s.day)||s.over)return 'The office is closed'
  if(s.refreshes>=refreshPrices.length)return 'No refreshes left tonight'
  if(!kindsLeft(s).length)return 'Nothing new could be bought'
- const need=refreshPrices[s.refreshes]-s.pp
+ const need=refreshPrice(s)-s.pp
  return need>0?'Needs '+need+' more PP':''
 }
 
@@ -102,8 +105,15 @@ function post(s:Office,source:string,amount:number){
 }
 const openDesk=(s:Office)=>{s.refreshes=0;s.visitBuys=[];const next=stockFor(s);s.stock=next.stock;s.seen=next.seen}
 
+const blank=(setup:Setup):Office=>({setup,revision:0,day:setup.day??1,pp:0,stock:[],refreshes:0,bought:[...(setup.bought??[])],perks:[],reserves:[],visitBuys:[],posts:[],uid:0,seen:[],usedDay:0,debt:0,over:false})
+/** An office with its doors still shut, for a campaign to open on each visit. */
+export const campaignOffice=(seed:number,role:Role):Office=>({...blank({seed,role,variant:'lifetime'}),live:true,closed:true})
+/** Open the doors for one evening of a campaign. */
+export function enter(old:Office,day:number,pp:number,tomorrow:Tomorrow):Office{
+ const s=structuredClone(old);s.day=day;s.pp=pp;s.tomorrow=tomorrow;s.posts=[];s.closed=false;delete s.before;delete s.booking;openDesk(s);return s
+}
 export function begin(setup:Setup):Office{
- const s:Office={setup,revision:0,day:setup.day??1,pp:0,stock:[],refreshes:0,bought:[...(setup.bought??[])],perks:[],reserves:[],visitBuys:[],posts:[],uid:0,seen:[],usedDay:0,debt:0,over:false}
+ const s=blank(setup)
  post(s,'Opening balance',setup.pp??OPENING)
  for(const o of setup.owned??[]){
   const x=item(o.id),mine={uid:++s.uid,id:o.id,paid:o.paid,day:0}
@@ -116,7 +126,7 @@ export function begin(setup:Setup):Office{
 
 /** One settled step. A stale or repeated request, made against an older revision, changes nothing. */
 export function step(old:Office,a:Action):Office{
- if(a.at!==old.revision||old.over)return old
+ if(a.at!==old.revision||old.over||old.closed)return old
  const s=structuredClone(old);s.revision++
  const evening=officeOpen(s.day)
  if(a.type==='buy'){
@@ -137,13 +147,14 @@ export function step(old:Office,a:Action):Office{
   const {label,...was}=s.before;Object.assign(s,was);if(!was.booking)delete s.booking;delete s.before
  }else if(a.type==='refresh'){
   const why=refreshBlock(s);if(why)throw Error(why)
-  post(s,'Refresh',-refreshPrices[s.refreshes]);s.refreshes++;delete s.before
+  post(s,'Refresh',-refreshPrice(s));s.refreshes++;delete s.before
   const next=stockFor(s);s.stock=next.stock;s.seen=next.seen
  }else if(a.type==='use'){
-  if(evening||s.day===LAST&&s.over)throw Error('Advantages are played during the day')
+  if(s.live||evening||s.day===LAST&&s.over)throw Error('Advantages are played during the day')
   if(s.usedDay===s.day)throw Error('One Advantage a day')
   if(!s.reserves.some(r=>r.uid===a.uid))throw Error('Not in reserve')
   s.reserves=s.reserves.filter(r=>r.uid!==a.uid);s.usedDay=s.day
+ }else if(s.live){s.closed=true;delete s.before
  }else{
   if(a.deal){if(s.day!==8||!deals.some(x=>x.cost===a.deal)||a.deal>s.pp)throw Error('Invalid deal');s.debt=a.deal}
   delete s.before

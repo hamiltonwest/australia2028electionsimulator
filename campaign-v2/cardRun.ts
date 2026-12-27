@@ -3,11 +3,12 @@ import {daily,DAYS,lateFrom} from './days.ts'
 import {voteDay,voteScale} from './voting.ts'
 import type {Sites} from './places.ts'
 import {localHand,localChoices,type Action,type PlanFlags} from './localDecisions.ts'
-import {commitDecision,treasury,openTurn,spendRedraw,spendDeal} from './politicalPower.ts'
+import {commitDecision,officePost,treasury,openTurn,spendRedraw,spendDeal} from './politicalPower.ts'
 import {DEAL_DAY,dealOf,followFrom,honours,type Htv} from './preferences.ts'
 import {crewName,sideOf} from './sides.ts'
 import {effectWords,memberEffect,type Bad,type Good} from './memberEffects.ts'
 import {CARD_COOLDOWN,RIVAL_COOLDOWN,groups,cardGroups,clampStanding,dealGroups,decisionGroups,eventGroups,groupIndex,type GroupId,type Shift} from './groups.ts'
+import {responses} from './dilemmas.ts'
 import {hearing,previewEffects,type EffectReport} from './campaignEffects.ts'
 import {attributes,depleted,handSlots} from './attributes.ts'
 import {adaptedTraits,style} from './vault.ts'
@@ -20,12 +21,14 @@ import {afterTurn,type Decision} from './events.ts'
 import {calendar,leaders,type Leader} from './calendar.ts'
 import {begin as stakeBegin,morning as stakeMorning,campaign as stakeCampaign,shiftTo,relean,nudge,type Lean,type Morning,type Applied,type Stake} from './stakes.ts'
 
+import {campaignOffice,officeOpen,step as officeStep,visitOf,type Action as OfficeAction} from './office.ts'
+import {has,loanLimit,canPeek,newHQ,office as numbersHQ,officeChanges,officeHand,officeReceipts,officeTerms,openOffice,plainCard,tomorrowFor,useBlock,weekOf,type HQ,type Use} from './officeEffects.ts'
 import {newState,numbers,intentOf,settle,terms,type NewState,type Receipt} from './newRules.ts'
 
-type Order={cash?:true,swap?:true,convert?:boolean,target?:string,decision?:Action,pledge?:boolean,keep?:Keep,ids:string[],redraw:boolean,reply?:Decision}
-export type CardSave={/** N1.4 preview. Unset plays the current rules. */rules?:'new',practice?:true,htv?:Htv,target?:string,queued?:Action,experiment?:true,version:3,review?:'turn'|'press',nominee?:Nominee,leader?:Leader,revision?:1,seed:number,orders:Order[],redraw:boolean}
+type Order={use?:Use,borrow?:number,peek?:true,cash?:true,swap?:true,convert?:boolean,target?:string,decision?:Action,pledge?:boolean,keep?:Keep,ids:string[],redraw:boolean,reply?:Decision}
+export type CardSave={/** HQ2: one list of actions for each office visit. Needs the new rules. */office?:OfficeAction[][],use?:Use,borrow?:number,peek?:true,/** N1.4 preview. Unset plays the current rules. */rules?:'new',practice?:true,htv?:Htv,target?:string,queued?:Action,experiment?:true,version:3,review?:'turn'|'press',nominee?:Nominee,leader?:Leader,revision?:1,seed:number,orders:Order[],redraw:boolean}
 export function begin(seed:number,leader?:Leader,nominee?:Nominee):CardSave{return {version:3,nominee,leader,revision:1,seed,orders:[],redraw:false}}
-export function assess(g:Run&{standing?:number[],sites?:Sites,postal?:boolean,tracks?:ReturnType<typeof attributes>,experiment?:true,rivalPressure?:number,nominee?:Nominee,revision?:1,leader?:Leader,fresh?:NewState},cards:Pick3,previous:Card[],action?:Action,convert=false,cash=false){
+export function assess(g:Run&{standing?:number[],sites?:Sites,postal?:boolean,tracks?:ReturnType<typeof attributes>,experiment?:true,rivalPressure?:number,nominee?:Nominee,revision?:1,leader?:Leader,fresh?:NewState,hq?:HQ},cards:Pick3,previous:Card[],action?:Action,convert=false,cash=false){
  const [v,d,c]=cards
  const {issue,target}=briefing(g)
  const matched=(issue===0?'local':'media')===d.tag||(action==='release'&&d.tag!=='rest')
@@ -44,11 +47,12 @@ export function assess(g:Run&{standing?:number[],sites?:Sites,postal?:boolean,tr
  const area=g.experiment?areaOf(g.sites?.seat,v.name):undefined
  const local=localEffect(g.nominee,cards,repeat,!!g.experiment&&!!g.tracks&&g.tracks.support<=30,area)
  const scrutiny=g.experiment&&g.tracks&&g.tracks.support<=30&&d.tag==='media'&&c.tag!=='media'&&!now?.calm?8:0
- const odds=risk?Math.min(95,100-risk-scrutiny+local.odds+trait.odds+((now?now.steady&&!c.meeting:c.tag==='media')?15:0)+(action==='standby'?15:0)):100
+ const hq=g.hq&&now?officeTerms(g.hq,cards,g.orders.length+1,trait.discount):undefined
+ const chance=risk?Math.min(95,100-risk-scrutiny+local.odds+trait.odds+((now?now.steady&&!c.meeting:c.tag==='media')?15:0)+(action==='standby'?15:0)):100,odds=Math.min(100,chance+(risk&&hq?hq.odds:0))
  const opponent=g.leader&&!now?tactic(g):null
  const adjustment=opponent?impact(opponent.index,cards):0
  const reaction=opponent?opponent.name+' '+(adjustment>=0?'+':'')+adjustment+' reach':''
- const travel=area&&!area.near&&!(c.id==='drivers'&&!c.meeting)&&(now?.travels??true)?1:0
+ const travel=area&&!area.near&&!(c.id==='drivers'&&!c.meeting)&&(now?.travels??true)&&!hq?.freeTravel?1:0
  const size=area?sizeReach[area.size]:0
  // M4: standing in the area adds 2 reach a step, or 3 at a polling place once voting opens.
  const held=area&&g.standing?g.standing[area.index]??0:0
@@ -61,8 +65,8 @@ export function assess(g:Run&{standing?:number[],sites?:Sites,postal?:boolean,tr
  const pressure=rivalPressure+(covered?32:40)+(g.revision?2:0)+(g.nominee?1:0)-(now?numbers.ease:0)
  const turn=g.orders.length+1,scale=g.leader?Math.min(1,voteScale(turn,v.poll)+(g.postal?.1:0)):turn>8?.6:1
  const early=scale<1
- const swing=(success:boolean)=>Math.round((power-pressure-(success?0:riskCost))*scale*(g.leader?.6:1))
- return {...(now?{intent,now}:{}),area:area?{name:area.name,size:area.size,near:area.near,outside:area.outside,index:area.index}:undefined,held,standing,size,travel,knock,shadow:action==='shadow',release:action==='release',convert,scrutiny,tacticName:opponent?.name,adjustment,power,pressure,rivalPressure,nextPressure,riskCost,early,scale,local,reaction,trait,pair,odds,covered,matched,repeat,cost:Math.max(0,cards.reduce((n,x)=>n+x.cost,0)-pair.discount+travel-trait.discount-(action==='extra'?1:0)),next:Math.min(15,nextStamina(cards)+(now?.next??0)),swing}
+ const lands=(success:boolean)=>Math.round((power-pressure-(success?0:riskCost))*scale*(g.leader?.6:1)),swing=(success:boolean)=>!success&&hq?.shield?Math.max(0,lands(false)):lands(success)
+ return {...(now?{intent,now}:{}),...(hq?{hq}:{}),area:area?{name:area.name,size:area.size,near:area.near,outside:area.outside,index:area.index}:undefined,held,standing,size,travel,knock,shadow:action==='shadow',release:action==='release',convert,scrutiny,tacticName:opponent?.name,adjustment,power,pressure,rivalPressure,nextPressure,riskCost,early,scale,local,reaction,trait,pair,odds,covered,matched,repeat,cost:Math.max(0,cards.reduce((n,x)=>n+x.cost,0)-pair.discount+travel-trait.discount-(hq?.discount??0)-(action==='extra'?1:0)),next:Math.min(15,nextStamina(cards)+(now?.next??0)+(hq?.next??0)),swing}
 }
 export type TurnResult={
  /** New rules only: what changed on the map, and why. */
@@ -74,7 +78,7 @@ export type TurnResult={
 // `lean` switches on the B2 stakes (beta local campaigns): the seat's share with no campaign and its primary-to-share slope.
 // `later` is the same table once the day-8 preference deals are in (H3); it takes over from day 9.
 // `worth`: each voter group's worth in share points per step of standing in this seat (H2).
-type Playing=Run&{tracks:ReturnType<typeof attributes>,experiment?:true,postal:boolean,standing:number[],built:boolean[],lastArea:number,standingLog:Standing[],sites?:Sites,rivalPressure:number,diaryTags:string[],groups:number[],groupLast:number[],rivalCourted:number,groupLog:{day:number,id:GroupId,change:number,why:string}[],nominee?:Nominee,leader?:Leader,revision?:1,fresh?:NewState}
+type Playing=Run&{tracks:ReturnType<typeof attributes>,experiment?:true,postal:boolean,standing:number[],built:boolean[],lastArea:number,standingLog:Standing[],sites?:Sites,rivalPressure:number,diaryTags:string[],groups:number[],groupLast:number[],rivalCourted:number,groupLog:{day:number,id:GroupId,change:number,why:string}[],nominee?:Nominee,leader?:Leader,revision?:1,fresh?:NewState,hq?:HQ}
 export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:number[]){
  const history:TurnResult[]=[]
  const {seed,orders}=save
@@ -83,8 +87,9 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
  const dates=calendar(save)
  if((save.revision!==undefined&&save.revision!==1)||save.version!==3||!Number.isInteger(seed)||seed<0||seed>4294967295||!Array.isArray(orders)||orders.length>dates.length||typeof save.redraw!=='boolean')throw Error('Invalid save')
  if(save.rules!==undefined&&(save.rules!=='new'||!save.experiment||!save.leader))throw Error('Invalid rules')
+ if(save.office!==undefined&&(save.rules!=='new'||!Array.isArray(save.office)))throw Error('Invalid office')
  const pp=save.experiment?treasury('candidate',seed):undefined
- const g={...initial(seed),tracks:attributes('local'),experiment:save.experiment,postal:false,standing:[] as number[],built:[] as boolean[],lastArea:-1,standingLog:[] as Standing[],sites:save.leader?sites:undefined,rivalPressure:0,diaryTags:[] as string[],groups:[0,0,0,0,0,0],groupLast:[-9,-9,-9,-9,-9,-9],rivalCourted:-9,groupLog:[] as {day:number,id:GroupId,change:number,why:string}[],nominee:save.nominee,leader:save.leader,revision:save.revision,...(save.rules==='new'?{fresh:newState()}:{})} as Playing,journal:string[]=[]
+ const g={...initial(seed),tracks:attributes('local'),experiment:save.experiment,postal:false,standing:[] as number[],built:[] as boolean[],lastArea:-1,standingLog:[] as Standing[],sites:save.leader?sites:undefined,rivalPressure:0,diaryTags:[] as string[],groups:[0,0,0,0,0,0],groupLast:[-9,-9,-9,-9,-9,-9],rivalCourted:-9,groupLog:[] as {day:number,id:GroupId,change:number,why:string}[],nominee:save.nominee,leader:save.leader,revision:save.revision,...(save.rules==='new'?{fresh:newState()}:{}),...(save.office?{hq:newHQ(campaignOffice(seed,'candidate'))}:{})} as Playing,journal:string[]=[]
  if(pp)g.power=pp.balance
  let due=0
  const st:Stake|undefined=lean&&pp&&save.leader?stakeBegin(lean):undefined
@@ -117,13 +122,14 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
   shiftGroups(dealGroups[save.htv.deal]??{},'deal',DEAL_DAY+1)
   if(pp)g.power=pp.balance
  }
+ let open=false
  let promise='',pending:ReturnType<typeof afterTurn>['pending']
  let carry:Carry=[]
- let previous:Card[]=[],stamina=10
+ let previous:Card[]=[],stamina=10,base=10
  const crew=pp?crewName[sideOf(sites.seat)]:undefined
- function hand(redraw:boolean){
+ function hand(redraw:boolean,look=false){
   if(typeof redraw!=='boolean'||pending||g.orders.length>=dates.length)throw Error('Hand unavailable')
-  if(redraw){
+  if(redraw&&!look){
    if(pp){
     spendRedraw(pp,g.orders.length+1)
     g.power=pp.balance
@@ -132,15 +138,34 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
     g.power--
    }
   }
-  const drawn=deal(seed,g.orders.length,sites,briefing(g).target,stamina,previous,!!promise||due===g.orders.length+1,Number(redraw),dates.length,carry,save.leader==='anthony_albanese',!!pp&&depleted(g.tracks.support),handSlots(pp?g.tracks:undefined),save.leader?voteDay(seed,g.orders.length+1,sites):undefined)
+  const drawn=deal(seed,g.orders.length,sites,briefing(g).target,base,previous,!!promise||due===g.orders.length+1,Number(redraw),dates.length,carry,save.leader==='anthony_albanese',!!pp&&depleted(g.tracks.support),handSlots(pp?g.tracks:undefined),save.leader?voteDay(seed,g.orders.length+1,sites):undefined)
   const target=orders[g.orders.length-1]?.target
   if(target&&!drawn[0].some(c=>c.name===target)){
    const index=daily?spareStop(drawn[0],!!(sites.centres?.includes(target)||sites.booths?.includes(target))):drawn[0].findIndex(c=>c.id!=='rival'&&!c.carried)
    drawn[0][index]={...drawn[0][index],name:target}
   }
+  const h=g.hq?officeHand(drawn,g.hq,{seed,turn:g.orders.length+1,previous,due:!!promise||due===g.orders.length+1,low:!!pp&&depleted(g.tracks.support),redraw}):undefined
+  if(h){drawn[1]=h[1];drawn[2]=h[2]}
   if(crew)drawn[2]=drawn[2].map(c=>c.id==='union'?{...c,name:crew}:c)
   if(pp)nearStop(drawn[0],sites,seed,g.orders.length,redraw,target,briefing(g).target)
   return drawn
+ }
+ /** Read today's office choices before the hand is dealt, because some of them change it. */
+ function morningOffice({use,borrow,peek}:{use?:Use,borrow?:number,peek?:true},redraw:boolean){
+  // Stamina bought today never reshuffles the hand already dealt.
+  base=stamina
+  const h=g.hq,turn=g.orders.length+1
+  if(!h){if(use||borrow||peek)throw Error('No office');return}
+  const lent=borrow??0
+  if(!Number.isInteger(lent)||lent<0||lent>loanLimit(h,g.tracks,turn))throw Error('Invalid loan')
+  if(peek&&!canPeek(h,turn))throw Error('No look ahead left this week')
+  if(use){
+   if(!h.office.reserves.some(r=>r.uid===use.uid&&r.id===use.id))throw Error('Not in reserve')
+   const owed=!!promise||due===turn,low=depleted(g.tracks.support),before=hand(redraw,true),card=use.id==='lateChange'&&(use.row===1||use.row===2)?before[use.row].find(c=>c.id===use.card):undefined
+   if(useBlock(h,use.id,{turn,hand:before,tracks:g.tracks,card,due:owed,low}))throw Error('Invalid Advantage')
+   if(use.id==='emergencyTeam')stamina+=numbersHQ.team
+  }
+  stamina+=lent;h.use=use;h.borrow=lent||undefined;h.peek=peek
  }
  // Travel can lift every plan above the day's stamina about once in 700 campaigns. The day then starts with enough for the cheapest one.
  function enough(dealt:Hand){
@@ -150,7 +175,10 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
  for(const order of orders){
   if(!Array.isArray(order.ids)||order.ids.length!==3)throw Error('Invalid selection')
   if(order.swap!==undefined&&!pp)throw Error('Hearing swap unavailable')
+  if(st&&g.orders.length===DEAL_DAY&&g.hq)dealDay()
+  morningOffice(order,order.redraw)
   const drawn=hand(order.redraw)
+  if(g.hq&&!st)g.hq.behind=false
   enough(drawn)
   const raw=applySwap(drawn,order.swap)
   const slots=raw.map((row,k)=>row.findIndex(c=>dealtId(c)===order.ids[k]))
@@ -162,13 +190,14 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
   }) as Pick3
   const [v,d,c]=cards,i=g.orders.length
   let dawn:Morning|undefined
-  if(i===DEAL_DAY)dealDay()
-  if(st){dawn=stakeMorning(st,seed,i);g.shift+=(dawn as Morning&{shift:number}).shift}
+  if(i===DEAL_DAY&&!(st&&g.hq))dealDay()
+  if(st){dawn=stakeMorning(st,seed,i);g.shift+=(dawn as Morning&{shift:number}).shift;if(g.hq)g.hq.behind=st.s<50}
   if(!save.leader&&order.keep!==undefined)throw Error('Invalid keep')
-  carry=checkKeeps(raw,cards,order.keep,i)
+  carry=checkKeeps(raw,cards,order.keep,i).map(x=>x&&g.hq?{...x,card:plainCard(x.card)}:x)
   if(order.target!==undefined&&order.decision!=='organisers')throw Error('Unexpected visit target')
   if(order.decision!==undefined){
    if(!pp)throw Error('Decision unavailable')
+   if(g.hq&&!officeDecision(order.decision))throw Error('Decision unavailable')
    const targets=order.decision==='organisers'?organiserSites(g,cards,carry[0]?.card.name):[]
    if(order.decision==='organisers'&&(!order.target||!targets.includes(order.target)))throw Error('Invalid visit target')
    const choice=offers.find(o=>o.id===order.decision)??localChoices(pp,g.tracks,i+1,g.rivalPressure,d,v.name===briefing(g).target,targets.length>0,planFlags(g,cards,previous,'')).find(x=>x.id===order.decision)
@@ -196,6 +225,9 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
    g.standing=map.standing;g.built=map.built;g.lastArea=map.lastArea;g.standingLog.push(map.change)
    g.fresh={teams:map.teams,planted:map.planted,lostIn:map.lostIn,story:map.story,kept:g.fresh.kept-map.used,intents:[...g.fresh.intents,a.intent!.kind]}
   }else if(pp&&sites.seat)g.standingLog.push(stand(g,sites.seat,v.name,briefing(g).target,a.covered,success))
+  const h=g.hq,spare=stamina-a.cost,visited=g.orders.map(o=>o.venue),story=h&&map&&has(h,'masterDebater')&&d.id==='night'&&success&&i+1<DAYS
+  if(map&&h)map.receipts.push(...officeReceipts(h,cards,officeCtx(g,cards,a,hearingKept(due,d,i+1)),a.hq!,success,spare,swing(false)>lossOf(a)))
+  if(story&&g.fresh)g.fresh.story=i+2
   g.targets.push(briefing(g).target)
   g.rivalPressure=a.nextPressure
   g.diaryTags.push(d.tag)
@@ -214,7 +246,7 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
   g.log.push([dates[i],v.name,d.name,c.name,a.pair.name,a.local.note,a.trait.note,a.reaction,a.covered?'Rival contested':'Rival unopposed',
    a.odds<100?(success?'Risk paid off':'Backfire'):'',pts(delta)+' pts',a.cost+'/'+stamina+' stamina'].filter(Boolean).join(' · '))
   const beforeEvent=g.shift
-  const outcome=afterTurn(g,plan,promise,journal,dates,pp)
+  const outcome=afterTurn(g,plan,promise,journal,dates,pp,!!g.hq)
   if(st&&g.shift!==beforeEvent)shiftTo(st,st.p+(g.shift-beforeEvent)/100)
   // The press answer's groups land with the answer, after the day's own result.
   const r=outcome.response,answerGroups=r&&eventGroups[r.card.id]?shiftGroups(eventGroups[r.card.id][r.option===0?0:r.option===1?(r.success?1:2):3],'answer',i+1):0
@@ -227,27 +259,67 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
    if(hearingResult.note)journal.push(dates[i]+' · '+hearingResult.note)
   }
   if(g.fresh&&hearingResult?.support===10)g.fresh.kept++
-  const effects=save.experiment?previewEffects(g.tracks,cards,previous,hearingResult,order.decision,false,order.convert,map?.unity)[success?'success':'backfire']:undefined
+  const effects=save.experiment?previewEffects(g.tracks,cards,previous,hearingResult,order.decision,false,order.convert,map?.unity,h&&officeChanges(h,cards,{sites:g.sites,visited,turn:i+1,met:a.covered,kept:hearingResult?.support===10}))[success?'success':'backfire']:undefined
   if(effects)g.tracks=effects.after
   history.push({...(map?{receipts:map.receipts}:{}),morning:dawn,applied,standing:pp&&sites.seat?g.standingLog.at(-1):undefined,effects,cards,assessment,success,delta,start,finish:g.shift-(outcome.response?.effect??0)-answerGroups,response:outcome.response,groups:g.groupLog.filter(x=>x.day===i+1),stamina,date:dates[i],commitment})
-  if(pp&&!pending&&i+1<dates.length){
-   openTurn(pp,i+2,g.tracks)
-   g.power=pp.balance
-  }
+  if(h&&pp&&i+1<dates.length)settleOffice(h,cards,a,success,spare,order,i+1)
   previous=cards
   stamina=a.next
+  if(h&&pp&&officeOpen(i+1)){
+   const slots=handSlots(g.tracks)
+   const visit=save.office![visitOf(i+1)-1]??[]
+   h.office=openOffice(h,i+1,pp.balance,tomorrowFor(g.tracks,slots,stamina,order.keep,cards,h,{due:!!promise||due===i+2,low:depleted(g.tracks.support)}))
+   for(const move of visit){const was=h.office;h.office=officeStep(was,move);if(h.office===was)throw Error('Invalid office action')}
+   for(const p of h.office.posts)officePost(pp,i+1,'office-'+p.id,p.change)
+   if(!h.office.closed){if(orders.length!==i+1)throw Error('The office is still open');open=true}
+   else{for(const p of h.office.posts)journal.push(dates[i]+' · '+p.source+' · '+(p.change<0?'−':'+')+Math.abs(p.change)+' PP');h.booked=h.office.booking?.id;delete h.office.booking}
+   g.power=pp.balance
+  }
+  if(pp&&!pending&&!open&&i+1<dates.length){
+   openTurn(pp,i+2,g.tracks,!!h)
+   g.power=pp.balance
+  }
  }
- if((pending||orders.length===dates.length)&&save.redraw)throw Error('Invalid redraw')
- const current=pending||orders.length===dates.length?null:hand(save.redraw)
+ if(save.office&&save.office.length>Math.ceil(Math.min(orders.length,DAYS-1)/2))throw Error('Invalid office')
+ if((pending||open||orders.length===dates.length)&&(save.redraw||save.use||save.borrow||save.peek))throw Error('Invalid redraw')
+ // A deal struck last night is paid before today's office choices are read.
+ const deal9=st&&!pending&&!open&&g.hq&&orders.length===DEAL_DAY&&save.htv
+ if(deal9)dealDay()
+ if(!pending&&!open&&orders.length<dates.length)morningOffice(save,save.redraw)
+ const current=pending||open||orders.length===dates.length?null:hand(save.redraw)
  if(current)enough(current)
  // The deal event stands between day 8 and day 9 in beta local campaigns.
  const htvDue=!!st&&!pending&&orders.length===DEAL_DAY&&!save.htv
- if(st&&current&&orders.length===DEAL_DAY&&save.htv)dealDay()
- if(st&&current&&!htvDue){const m=stakeMorning(st,seed,orders.length);today=m;g.shift+=m.shift}
- return {g,due,pp,stamina,previous,journal,pending,promise,current,history,stake:st,today,htvDue}
+ if(st&&current&&orders.length===DEAL_DAY&&save.htv&&!deal9)dealDay()
+ if(st&&current&&!htvDue){const m=stakeMorning(st,seed,orders.length);today=m;g.shift+=m.shift;if(g.hq)g.hq.behind=st.s<50}
+ return {g,due,pp,stamina,previous,journal,pending,promise,current,history,stake:st,today,htvDue,/** The office is open tonight, waiting for you. */officeDue:open?g.hq!.office:undefined}
+ /** Counters, rewards and debts from today's purchases. */
+ function settleOffice(h:HQ,cards:Pick3,a:ReturnType<typeof assess>,success:boolean,spare:number,order:Order,turn:number){
+  const d=cards[1]
+  if(h.use)h.office={...h.office,reserves:h.office.reserves.filter(r=>r.uid!==h.use!.uid)}
+  if(a.hq?.crew)h.crewWeek=weekOf(turn)
+  if(order.peek)h.peekWeek=weekOf(turn)
+  if(has(h,'warChest')&&spare>0)officePost(pp!,turn,'war chest',Math.min(numbersHQ.chestMost,spare*numbersHQ.chest))
+  if(has(h,'masterDebater')&&d.id==='night'&&success)h.office={...h.office,perks:h.office.perks.filter(p=>p.id!=='masterDebater')}
+  h.reserve=false;delete h.booked
+  if(!has(h,'grassroots'))h.grass=0
+  else if(success&&d.tag==='local'&&++h.grass===3){
+   h.grass=0
+   const t=tomorrowFor(g.tracks,handSlots(g.tracks),0,order.keep,cards,{},{due:false,low:false}),free=t.rows[2]-t.held.filter(x=>x.row===2).length>0&&!t.held.some(x=>x.id==='volunteers')
+   if(free)h.reserve=true;else g.tracks=attributes('local',g.tracks.unity+numbersHQ.fallback,g.tracks.support)
+  }
+  delete h.use;delete h.borrow;delete h.peek
+ }
 }
+/** With an office, only the free choices of the old Decisions tab remain. */
+export const officeDecision=(id:string)=>id==='meeting'||Object.hasOwn(responses,id)
+const hearingKept=(due:number,d:Card,turn:number)=>hearing(turn,due,d).support===10
+const officeCtx=(g:Playing,cards:Pick3,a:{covered:boolean},kept:boolean)=>({sites:g.sites,visited:g.orders.map(o=>o.venue),turn:g.orders.length+1,met:a.covered,kept})
+const lossOf=(a:{power:number,pressure:number,riskCost:number,scale:number})=>Math.round((a.power-a.pressure-a.riskCost)*a.scale*.6)
+/** Unity and Support from purchases, for the forecast. */
+export const purchases=(g:Playing,cards:Pick3,a:ReturnType<typeof assess>,kept:boolean)=>g.hq&&officeChanges(g.hq,cards,officeCtx(g,cards,a,kept))
 export function commit(save:CardSave,cards:Pick3,keep?:Keep,pledge?:boolean,convert?:boolean,cash?:boolean):CardSave{
- return {...save,orders:[...save.orders,{...(cash?{cash:true as const}:{}),...(cards[1].swap?{swap:true as const}:{}),...(convert?{convert}:{}),...(save.queued?{decision:save.queued,target:save.target}:{}),...(pledge?{pledge}:{}),...(keep?{keep}:{}),redraw:save.redraw,ids:cards.map(dealtId)}],target:undefined,queued:undefined,redraw:false}
+ return {...save,use:undefined,borrow:undefined,peek:undefined,orders:[...save.orders,{...(save.use?{use:save.use}:{}),...(save.borrow?{borrow:save.borrow}:{}),...(save.peek?{peek:true as const}:{}),...(cash?{cash:true as const}:{}),...(cards[1].swap?{swap:true as const}:{}),...(convert?{convert}:{}),...(save.queued?{decision:save.queued,target:save.target}:{}),...(pledge?{pledge}:{}),...(keep?{keep}:{}),redraw:save.redraw,ids:cards.map(dealtId)}],target:undefined,queued:undefined,redraw:false}
 }
 export function reply(save:CardSave,sites:Sites,option:number,lean?:Lean):CardSave{
  const {pending}=play(save,sites,lean)
@@ -362,4 +434,9 @@ function stand(g:{standing:number[],built:boolean[],lastArea:number},seat:string
 }
 
 /** New rules: what this plan would leave on the map on each branch. */
-export const leaves=(g:Playing,cards:Pick3,a:ReturnType<typeof assess>,success:boolean,convert=false)=>g.fresh&&a.now&&a.intent?settle({...g,...g.fresh},cards,{covered:a.covered,turn:g.orders.length+1,intent:a.intent,...a.now},success,{convert}):undefined
+export function leaves(g:Playing,cards:Pick3,a:ReturnType<typeof assess>,success:boolean,convert=false,office?:{due:number,stamina:number}){
+ if(!g.fresh||!a.now||!a.intent)return
+ const map=settle({...g,...g.fresh},cards,{covered:a.covered,turn:g.orders.length+1,intent:a.intent,...a.now},success,{convert})
+ if(g.hq&&a.hq&&office)map.receipts.push(...officeReceipts(g.hq,cards,officeCtx(g,cards,a,hearingKept(office.due,cards[1],g.orders.length+1)),a.hq,success,office.stamina-a.cost,a.swing(false)>lossOf(a)))
+ return map
+}

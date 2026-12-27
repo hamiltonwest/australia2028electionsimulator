@@ -4,7 +4,7 @@ import type {Action} from './localDecisions.ts'
 import {attributes,depleted,type Attributes} from './attributes.ts'
 import {atRival,type Pick3,type Card} from './hand.ts'
 
-type Change={spend?:boolean,source:string,name:string,unity:number,support:number}
+export type Change={spend?:boolean,source:string,name:string,unity:number,support:number}
 export function resolveEffects(before:Attributes,changes:Change[]){
  const sources=new Set<string>()
  let unity=0,support=0,unityCost=0,supportCost=0
@@ -27,7 +27,7 @@ export function resolveEffects(before:Attributes,changes:Change[]){
 export type EffectReport=ReturnType<typeof resolveEffects>
 
 // Preview both branches without reading the risk roll. Only the played trio triggers.
-export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hearingEffect?:ReturnType<typeof hearing>,action?:string,repeat=false,convert=false,/** New rules: Unity from the day's stop. */stopUnity=0){
+export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hearingEffect?:ReturnType<typeof hearing>,action?:string,repeat=false,convert=false,/** New rules: Unity from the day's stop. */stopUnity=0,/** Office purchases. */office?:{success:Change[],backfire:Change[]}){
  const [venue,diary,crew]=cards
  function branch(success:boolean){
   const changes:Change[]=[]
@@ -53,6 +53,7 @@ export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hea
   else if(crew.id==='blitz')add(crew,-10,0)
   if(!crew.meeting&&crew.id==='mentors'&&previous[2]?.id!=='mentors'&&
     (before.scope==='local'?atRival(venue)&&diary.tag!=='rest':!success))add(crew,10,0)
+  if(office)changes.push(...office[success?'success':'backfire'])
   return resolveEffects(before,changes)
  }
  return {success:branch(true),backfire:branch(false)}

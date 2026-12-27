@@ -33,12 +33,12 @@ const play=(name:string,p:Pick3)=>recipes.find(r=>r.name===name)!.test(p)
 export const order=['Packed Hall','Taking the Fight to Them','Morning Rush','National Audience','Inbox Cleared','Front Page'] as const
 /** The rows a named play needs, whatever its links do. */
 export const partsOf=(name:string)=>recipes.find(r=>r.name===name&&r.parts)?.slots
-const joined=(a:Card,b:Card)=>a.tag===b.tag&&(a.tag==='local'||a.tag==='media')
+const joined=(a:Card,b:Card)=>a.tag===b.tag&&(a.tag==='local'||a.tag==='media')||b.also===a.tag||a.also===b.tag
 export function pay(p:Pick3){
- const [v,d,c]=p,links:[boolean,boolean]=[joined(v,d),joined(d,c)],lit=Number(links[0])+Number(links[1])
+ const [v,d,c]=p,own=joined(d,c),links:[boolean,boolean]=[joined(v,d),own||!!c.endorsed&&!c.meeting&&(d.tag==='local'||d.tag==='media')],lit=Number(links[0])+Number(links[1])
  // A Team Meeting takes the Crew out of every pair but leaves the Venue and Diary alone.
  const named=order.find(n=>(!c.meeting||!partsOf(n)![2])&&play(n,p))??'',parts=partsOf(named)??[false,false,false]
- return {name:named||(lit===2?'Both Links':lit?'One Link':''),named:!!named,links,boost:lit*numbers.link,discount:Number(lit===2),
+ return {name:named||(lit===2?'Both Links':lit?'One Link':''),named:!!named,links,boost:lit*numbers.link,discount:Number(links[0]&&own),
   slots:[links[0]||parts[0],lit>0||parts[1],links[1]||parts[2]] as [boolean,boolean,boolean]}
 }
 

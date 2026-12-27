@@ -1,4 +1,4 @@
-"""N1.4: a full 21-day local campaign on the new card rules, from the setup switch to election night.
+"""N1.4 and HQ2: a full 21-day local campaign on the new card rules with the campaign office, from the setup switch to election night.
 It uses its own save, pays no rewards, and leaves a current-rules campaign alone.
 Usage: python3 new-rules-browser.py 4917 [--shots folder]"""
 import json,os,sys
@@ -17,6 +17,8 @@ faults="""()=>{const out=[];if(document.documentElement.scrollWidth>innerWidth)o
 choose="""()=>{const want=['doors','photo','night','letters','forum','listen','radio','camera','research','phones','digital','press','volunteers','union','hall','tv','office','home','swing','prepoll','queue','mobile','church','sausage']
  for(const row of document.querySelectorAll('.suit')){const c=[...row.querySelectorAll('[data-card]')].sort((a,b)=>(want.indexOf(a.dataset.card)+99)%99-(want.indexOf(b.dataset.card)+99)%99)[0];if(c.getAttribute('aria-pressed')!=='true')c.click()}}"""
 cheap="""()=>{for(const row of document.querySelectorAll('.suit')){const c=[...row.querySelectorAll('[data-card]')].sort((a,b)=>a.querySelector('.coin').textContent-b.querySelector('.coin').textContent)[0];if(c.getAttribute('aria-pressed')!=='true')c.click()}}"""
+office="()=>{const out=[];for(const e of document.querySelectorAll('.office button,.office b,.office small,.office p')){const b=e.getBoundingClientRect();if(!b.width)continue;if(b.right>innerWidth+1||b.left<-1)out.push('office off screen '+e.textContent.slice(0,30));if(e.tagName==='BUTTON'&&b.height<43.5)out.push('office small '+e.textContent.slice(0,30))}return out}"
+tray="()=>{const out=[];for(const e of document.querySelectorAll('.tray-office button,.tray-office p,.tray-office b')){const b=e.getBoundingClientRect();if(!b.width)continue;if(b.right>innerWidth+1)out.push('tray off screen '+e.textContent.slice(0,30));if(e.tagName==='BUTTON'&&b.height<43.5)out.push('tray small '+e.textContent.slice(0,30)+b.height)}return out}"
 with sync_playwright() as w:
  b=w.chromium.launch(executable_path='/usr/bin/chromium' if os.path.exists('/usr/bin/chromium') else None,args=['--no-sandbox'])
  bad=[]
@@ -27,17 +29,43 @@ with sync_playwright() as w:
    if shots:p.wait_for_timeout(350);p.screenshot(path=f'{shots}/new_{width}_{n}.png')
   p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#play')
   key=p.evaluate("""s=>{const k='beta_'+document.querySelector('meta[name=campaign-build]').content+'_campaign_v2_7_blues_Dickson_ali_france_anthony_albanese',run={experiment:true,version:3,revision:1,leader:'anthony_albanese',nominee:'ali_france',orders:[],seed:s,redraw:false}
-   localStorage.setItem(k,JSON.stringify(run));localStorage.setItem(k+'_newrules',JSON.stringify({...run,rules:'new',practice:true}));return k}""",seed)
+   localStorage.setItem(k,JSON.stringify(run));localStorage.setItem(k+'_newrules',JSON.stringify({...run,rules:'new',practice:true,office:[]}));return k}""",seed)
   seed_collection(p);p.locator('.bd-ticket[data-seat="Dickson"]').click();p.wait_for_timeout(200)
   if p.locator('.bd-dock').is_visible():p.locator('.bd-steps button').nth(2).click();p.wait_for_timeout(450)
   p.get_by_role('radio',name='New Rules Preview').click();shot('setup')
   (p.locator('.bd-dock .bd-start') if p.locator('.bd-dock').is_visible() else p.locator('.bd-race .bd-start')).click()
   p.locator('.cdesk.bd').wait_for(state='detached');p.locator('.loadScreen').wait_for(state='detached')
+  def resume():
+   p.locator('.bd-ticket[data-seat="Dickson"]').click();p.wait_for_timeout(200)
+   if p.locator('.bd-dock').is_visible():p.locator('.bd-steps button').nth(2).click();p.wait_for_timeout(450)
+   p.get_by_role('radio',name='New Rules Preview').click()
+   (p.locator('.bd-dock .bd-start') if p.locator('.bd-dock').is_visible() else p.locator('.bd-race .bd-start')).click()
+   p.locator('.cdesk.bd').wait_for(state='detached');p.locator('.loadScreen').wait_for(state='detached')
   before=p.evaluate("k=>[localStorage.getItem(k),JSON.stringify(Object.entries(localStorage).filter(([n])=>!n.includes('_newrules')&&!n.includes('campaign_v2_7')).sort())]",key)
-  seen=set()
+  seen=set();evenings=[]
+  def visit(day):
+   """Buy what is affordable, look at the map and come back, reload, and leave."""
+   o=p.locator('.officeOver');evenings.append(day);assert f'Evening {day} of 21' in o.inner_text(),o.inner_text()[:80]
+   bad.extend((width,day,x) for x in p.evaluate(office))
+   if day in (1,9):shot(f'office{day}')
+   if day==3:
+    p.get_by_role('button',name='See the Map').click();p.locator('.ofReturn').wait_for();shot('peek');p.locator('.ofReturn').click();o.locator('.office').wait_for()
+   for k in range(4):
+    c=o.locator('.ofCard:not([data-no])')
+    if not c.count():break
+    names=c.locator('.ofName').all_inner_texts();want=['Community Forum','Emergency Team','Campaign Bus','Local Hero','Friendly Press'];j=next((names.index(n) for n in want if n in names),0)
+    c.nth(j).click();was=int(o.locator('.ofPower b').inner_text());price=int(c.nth(j).locator('.ofPrice').inner_text().split()[-2]);o.locator('.ofGo').click();p.wait_for_timeout(60)
+    assert int(o.locator('.ofPower b').inner_text())==was-price;seen.add('bought')
+   stock=o.locator('.ofGrid').inner_text();booked=o.locator('.ofNext .booked').count()
+   if day==5:
+    p.reload();resume();p.locator('.officeOver .ofGrid').wait_for();assert p.locator('.ofGrid').inner_text()==stock,'the desk changed on reload'
+   p.locator('.ofOn').click();p.locator('.officeOver').wait_for(state='detached')
+   if booked:
+    p.locator('[data-card]').first.wait_for(state='attached');assert 'arrived as promised' in p.evaluate("()=>document.body.innerText") or p.locator('.news').count();seen.add('booking')
   for day in range(1,22):
-   for _ in range(4):
+   for _ in range(5):
     p.wait_for_timeout(120)
+    if p.locator('.officeOver[open]').count():visit(day-1);continue
     if p.locator('dialog.paperStage[open] .paperStories').count():
      p.locator('.paperStories .paperChoose').nth(1).click();p.locator('dialog.pressResult[open] .advance').click();p.locator('dialog[open]').wait_for(state='detached');continue
     if p.locator('.htvEvent').count():
@@ -50,6 +78,18 @@ with sync_playwright() as w:
    else:bad+=[(width,day,x) for x in p.evaluate(faults)]
    if day in (1,4,11):shot(f'{day}a')
    p.evaluate(choose);p.wait_for_timeout(40)
+   if day%2==0:
+    p.locator('.decisionToggle').click();t=p.locator('.tray-office[open]');t.wait_for();bad+=[(width,day,x) for x in p.evaluate(tray)]
+    if day in (2,10):shot(f'tray{day}')
+    act=t.locator('.tileSide button:enabled',has_text='Play')
+    if act.count():
+     act.first.click()
+     if t.locator('.sure').count():t.get_by_role('button',name='Confirm').click()
+     t.wait_for(state='hidden');seen.add('advantage')
+     if 'played' not in seen:shot('played');seen.add('played')
+     p.evaluate(choose)
+    else:t.locator('.boardClose').click()
+    p.wait_for_timeout(40)
    if p.locator('.endTurn').is_disabled():p.evaluate(cheap);p.wait_for_timeout(40)
    if p.locator('.chip',has_text='Spend Your Team').count():p.locator('.chip',has_text='Spend Your Team').click();seen.add('team spent');shot('team')
    if day in (4,11):shot(f'{day}b')
@@ -65,7 +105,7 @@ with sync_playwright() as w:
   run=json.loads(p.evaluate("k=>localStorage.getItem(k+'_newrules')",key));assert run['rules']=='new' and len(run['orders'])==21
   if after[1]!=before[1]:
    a,c=dict(json.loads(before[1])),dict(json.loads(after[1]));changed=[k for k in c if a.get(k)!=c[k]];assert not any('wallet' in k or 'reward' in k or 'profile' in k or 'mastery' in k for k in changed),changed
-  p.reload();p.wait_for_timeout(500);assert not errors,errors;assert 'map lines' in seen
+  p.reload();p.wait_for_timeout(500);assert not errors,errors;assert {'map lines','bought','advantage'}<=seen,seen;assert evenings==list(range(1,20,2)),evenings
   print(width,'passed',sorted(seen));p.close()
  # The current rules cut the same tag , so it is not a fault of the new cards.
  bad=[x for x in bad if not x[2].endswith('| +9 today')]
