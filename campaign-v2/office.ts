@@ -174,7 +174,7 @@ export const deals=[{cost:0,name:'Open Ticket'},{cost:20,name:'Preference Deal'}
 /** What the evening of an even day is for. */
 export const evening=(day:number,role:Role)=>day===LAST?'Election Day':day===8?'Preference Deals':day===4&&role==='leader'?'Leaders’ Debate':'Evening Question'
 /** One line about tomorrow, for the header. */
-export const ahead=(day:number,role:Role)=>day===9?'Early voting opens tomorrow':day===7?'Preference deals tomorrow':day===3&&role==='leader'?'Leaders’ debate tomorrow':day===19?'Last office visit':day===20?'Election Day tomorrow':'Next visit in 2 days'
+export const ahead=(day:number,role:Role,/** In a real campaign the debate is on day 15. */live=false)=>live&&role==='leader'&&(day===13||day===3)?day===13?'Leaders’ debate in 2 days':'Next visit in 2 days':day===9?'Early voting opens tomorrow':day===7?'Preference deals tomorrow':day===3&&role==='leader'?'Leaders’ debate tomorrow':day===19?'Last office visit':day===20?'Election Day tomorrow':'Next visit in 2 days'
 
 const held=(row:number,id:string,name:string,cost:number,why:string)=>({row,id,name,cost,why})
 const offers=(...ids:string[])=>ids.map(id=>offer(item(id)))

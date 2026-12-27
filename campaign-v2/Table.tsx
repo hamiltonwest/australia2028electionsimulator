@@ -5,7 +5,7 @@ import {Chip,DeskHand,RowLimit,type Spot} from './DeskHand'
 import {withIcons} from './Mod'
 import {cardRules,site,tagName,type Rule} from './cardRules'
 import {Decisions} from './Decisions'
-import {OfficeDesk,type Doing} from './OfficeDesk'
+import {OfficeDesk,OfficeOver,type Doing} from './OfficeDesk'
 import {OfficeTray} from './OfficeTray'
 import {act as officeAct,item,visitOf} from './office'
 import {instant,loanLimit,lookAhead,useBlock,type Use} from './officeEffects'
@@ -49,7 +49,8 @@ import {useState,useEffect} from 'react'
 import {DatePlate,DayTrack} from './DatePlate'
 import {leaders,calendar,type Leader} from './calendar'
 import {Leaders,slot} from './Leaders'
-import {officeDecision,purchases,organiserSites,planFlags,rivalForecast,effects,leaderWords,assess,leaves,begin as start,commit,play,reply,type CardSave} from './cardRun'
+import {officeDecision} from './dilemmas'
+import {purchases,organiserSites,planFlags,rivalForecast,effects,leaderWords,assess,leaves,begin as start,commit,play,reply,type CardSave} from './cardRun'
 import {type Pick3,type Card,type Keep,isForum,atRival,holdBlock,combo,cost,dealtId} from './hand'
 import {Dispatch} from './Campaign'
 import {EventQuestion,EventResult,warmPaper} from './EventPaper'
@@ -136,12 +137,6 @@ function Session({scenario,seat,leader,nominee,rules,back}:{rules?:'new',scenari
  },[save])
  if(!save)return <section>Could not read this campaign. <button onClick={()=>set(begin(random(),leader,nominee,rules))}>Replace with a new game</button><button onClick={back}>Back</button></section>
  return <Board fresh={fresh} scenario={scenario} seat={seat} save={save} record={set} back={back} error={error}/>
-}
-/** The office covers the desk until you continue. Escape lets go of a card, and never leaves. */
-function OfficeOver({children}:{children:ReactNode}){
- const ref=useRef<HTMLDialogElement>(null)
- useEffect(()=>{ref.current?.showModal()},[])
- return <dialog className="officeOver" ref={ref} aria-label="Electorate Office" onCancel={e=>e.preventDefault()} onClose={()=>ref.current?.showModal()}>{children}</dialog>
 }
 const signed=(n:number)=>(n>=0?'+':'−')+Math.abs(n).toFixed(1)
 function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scenario:Scenario,seat:SeatName,save:CardSave,record:(s:CardSave)=>void,back:()=>void,error:boolean}){

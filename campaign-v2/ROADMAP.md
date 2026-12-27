@@ -59,7 +59,8 @@ From the design brief “The hand and the map”, Edition 3. Complete one stage 
 | National swing | Live in the beta | Campaign quality now moves the House. Figures in [BALANCE-B2](BALANCE-B2.md#national-swing-27-december-2026). |
 | HQ1 · Campaign office | Standalone test built, waiting for players | [What it does](#hq1--the-campaign-office). On each input, 8 of 10 players predict a sale’s refund and how many purchases are left. |
 | HQ2a · Office in local campaigns | In the new rules preview, waiting for players | [What it does](#hq2a--the-office-in-local-campaigns). By day 10, 75% explain their strategy and 70% combine a perk with a card. A repeat visit takes under 20 seconds. |
-| HQ2b · Office in national campaigns | Next | The same 12 perks and 8 Advantages for leaders, as Campaign HQ. National previews keep Decisions until then. |
+| HQ2b · Campaign HQ in national campaigns | In the new rules preview, waiting for players | [What it does](#hq2b--campaign-hq-in-national-campaigns). The same tests as HQ2a. |
+| C3 · Finite decks | Next | A deck you can count, a visible next card, and an optional exchange after days 7 and 15. |
 
 ### The N1.2 lab
 
@@ -566,3 +567,25 @@ Our readings, where the brief didn’t fit the local rules:
 - **Bookings** can’t be a card that changes stamina if you played it that day, because those rest for a day.
 
 `officeEffects.ts` holds what each purchase does. `office-campaign.test.mjs` plays 56 full campaigns and checks that every forecast matches its result. `office-balance.mjs` has the matched simulations. `rules:'new'` without `office` still plays the preview with Decisions, for comparisons.
+
+### HQ2b · Campaign HQ in national campaigns
+
+New national campaigns on New Rules Preview open Campaign HQ every second evening, with the same perks, Advantages and Bookings. The Office button replaces Decisions. Leaders read Confidence where candidates read Support.
+
+| Purchase | For a leader |
+| --- | --- |
+| Local Hero | +5 Confidence for the first visit to a seat |
+| The Underdog | Counts when you start the day with fewer seats than your rival |
+| Campaign Bus | Free travel to another state |
+| Crisis Management | A backfire costs no votes and no Confidence. The headline pitch is still lost |
+| Whatever It Takes, War Chest and the rest | As in a seat |
+
+Gone from the preview: Frontbench Travel, Public Hearing, Backbench Peace Summit, Digital Blitz, Fundraiser Dinner, Targeted Ad Buy, Shadow Cabinet Tour, Debate Prep, Preference Deal and Pre-Poll Staffing. The day 8 preference choice, Team Meeting and today-only questions stay.
+
+Not done from the brief:
+
+- **Leader questions on even evenings.** The brief wants PM and opposition questions there. National campaigns have never had them, so this is a new feature, for B5.
+- **The debate on day 4.** Ours is on day 15, so HQ says so on day 13.
+- **A 10 PP redraw.** National campaigns don’t have one.
+
+Local and national share one set of rules in `officeEffects.ts` for the morning, the evening and the forecast. `office-national.test.mjs` plays 32 full campaigns and checks every forecast against its result.

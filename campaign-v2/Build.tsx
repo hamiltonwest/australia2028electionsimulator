@@ -559,7 +559,7 @@ export function Build({local,national,ticket:initial,home:menuHome}:{home:()=>vo
     <p className="bd-label">Starting Conditions</p>
     <div className="bd-seg" role="radiogroup" aria-label="Starting Conditions">{betaScenarios.map(k=><button key={k} role="radio" aria-checked={scenario===k} onClick={()=>setScenario(k)}>{scenarios[k].title}</button>)}</div>
     <p className="bd-label">Card Rules</p><div className="bd-seg" role="radiogroup" aria-label="Card Rules"><button role="radio" aria-checked={!rules} onClick={()=>setRules(undefined)}>Current</button><button role="radio" aria-checked={!!rules} onClick={()=>setRules('new')}>New Rules Preview</button></div>
-     {rules&&<p className="bd-rules">Neighbouring cards that match pay +2 reach. Special pairs change the map, and your rival says what’s coming. {mode==='local'?'The Electorate Office opens every second evening and replaces Decisions. ':''}Previews use their own save and don’t pay rewards.</p>}
+     {rules&&<p className="bd-rules">Neighbouring cards that match pay +2 reach. Special pairs change the map, and your rival says what’s coming. {mode==='local'?'The Electorate Office':'Campaign HQ'} opens every second evening and replaces Decisions. Previews use their own save and don’t pay rewards.</p>}
     <Mood scenario={scenario} tally={forecast.tally} total={forecast.rows.length}/>
     {locked&&<p className="bd-trouble" role="status">Requires {locked}</p>}
     {trouble&&<p className="bd-trouble" role="alert">{trouble}</p>}

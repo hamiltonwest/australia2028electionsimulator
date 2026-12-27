@@ -704,3 +704,19 @@ Known limits: the strong script beats a rival that does not adapt, and the best 
 - “Perks first” now buys 4.9 perks a campaign, against 3.8 in the HQ1 test. Press answers also pay up to 20 PP, and this shopper ignores the preference deal. So prices stay as they are for now.
 - Unity ends 10 to 18 points lower than with Decisions, because the Thank-You Barbecue is gone. The script never holds a Team Meeting, which is free. Watch this with people.
 
+## HQ2b · Campaign HQ in national campaigns (27 December 2026)
+
+`national-swing.mjs 16` with `FROM=40000 RULES=new`, 96 campaigns a cell on matched seeds: both leaders, three openings. `OFFICE=shop` buys perks first, and `DECIDE=1` spends on Debate Prep, a Preference Deal and ad buys instead. These are scripts, not people.
+
+| Mean seats gained | No spending | Old Decisions | Campaign HQ |
+| --- | ---: | ---: | ---: |
+| Strong play | +11.5 | +16.2 | +14.2 |
+| Middling play | −0.8 | +3.1 | +0.7 |
+| Random play | +0.6 | +5.1 | +1.2 |
+| Weak play | −14.9 | −9.8 | −15.4 |
+
+- Visiting without buying (`OFFICE=open`) gives the same results as no office, seat for seat. The office itself moves nothing.
+- HQ helps strong play and not weak play. The old Decisions helped everyone by about the same amount, because they add votes directly.
+- Shoppers end with about 20 points more Confidence, mostly from Local Hero, because a leader is nearly always in a new seat. Watch whether it becomes an automatic purchase.
+- The rival leader has no office. They still spend on the old Decisions.
+

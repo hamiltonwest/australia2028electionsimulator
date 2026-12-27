@@ -3,6 +3,7 @@ import {useRef,useState} from 'react'
 import {ModIcon,withIcons} from './Mod'
 import {dayName,DAYS} from './days'
 import {item} from './office'
+import {ruleOf} from './officeStock'
 import {canPeek,instant,weekOf,type HQ,type Use} from './officeEffects'
 import './decisions.css'
 import './decisionBoard.css'
@@ -23,7 +24,7 @@ export function perkState(h:HQ,p:{id:string,day:number},turn:number){
 export function OfficeTray({h,turn,block,play,used,choices,queued,queue,loan,lend,peek}:{h:HQ,turn:number,/** Why an Advantage can't be played. */block:(id:string,row?:1|2)=>string,play:(u?:Use)=>void,used?:Use,
  choices:Free[],queued?:string,queue:(id?:string)=>void,loan:number,lend:(n:number)=>void,peek:()=>void}){
  const drawer=useRef<HTMLDialogElement>(null),[sure,ask]=useState('')
- const {reserves,perks}=h.office,prompt=choices.find(c=>c.prompt),recovery=choices.filter(c=>!c.prompt&&!c.reason),ready=used?0:reserves.length
+ const lead=h.office.setup.role==='leader',{reserves,perks}=h.office,prompt=choices.find(c=>c.prompt),recovery=choices.filter(c=>!c.prompt&&!c.reason),ready=used?0:reserves.length
  const open=()=>{
   const d=drawer.current!,news=document.querySelector('.cdesk .news');ask('')
   d.style.setProperty('--top',(innerWidth>980&&news?news.getBoundingClientRect().top:0)+'px');d.showModal()
@@ -38,19 +39,19 @@ export function OfficeTray({h,turn,block,play,used,choices,queued,queue,loan,len
  return <>
   <button type="button" className={'decisionToggle'+(used||queued?' queued':'')} aria-haspopup="dialog" onClick={open} aria-label={'Your office. '+perks.length+' perks, '+reserves.length+' in reserve'+(prompt&&!queued?'. A question for today only':'')}>
    <ModIcon of="power"/><span className="dtText" aria-hidden="true">Office</span>{(ready>0||prompt&&!queued)&&<i className="trayCount" aria-hidden="true">{prompt&&!queued?'!':ready}</i>}</button>
-  <dialog ref={drawer} className="decisionDrawer board tray-office" aria-label="Your Office" onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}>
-   <header><span className="boardName">Your Office</span><button type="button" className="boardClose" aria-label="Close" onClick={shut}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.500 3.500l9 9M12.500 3.500l-9 9"/></svg></button></header>
+  <dialog ref={drawer} className="decisionDrawer board tray-office" aria-label={lead?'Campaign HQ':'Your Office'} onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}>
+   <header><span className="boardName">{lead?'Campaign HQ':'Your Office'}</span><button type="button" className="boardClose" aria-label="Close" onClick={shut}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.500 3.500l9 9M12.500 3.500l-9 9"/></svg></button></header>
    {prompt&&<section className="todayOnly"><span className="ends">Today Only · ends tonight</span><h3>{prompt.prompt}</h3><div className="answers">{choices.filter(c=>c.prompt).map(c=><button type="button" key={c.id} aria-pressed={queued===c.id} disabled={!!c.reason} onClick={()=>{queue(queued===c.id?undefined:c.id);shut()}}>
      <b>{c.name}</b><span className="chips">{c.detail.replace(/-(?=\d)/g,'−').split(' · ').map(d=><span className="effectChip" key={d}>{withIcons(d)}</span>)}</span><em>{queued===c.id?'Chosen · tap to undo':'Free'}</em></button>)}</div></section>}
    <h4>Advantages <span>{reserves.length}/2</span></h4>
    {reserves.map(o=>{const x=item(o.id),mine=used?.uid===o.uid,rows=o.id==='lateChange'?[1,2] as const:[undefined]
-    return <section className={'tile'+(mine?' chosen':'')} key={o.uid}><span className="emblem"><ModIcon of={x.icon}/></span><div className="tileText"><b>{x.name}</b><p>{withIcons(x.rule)}</p>
+    return <section className={'tile'+(mine?' chosen':'')} key={o.uid}><span className="emblem"><ModIcon of={x.icon}/></span><div className="tileText"><b>{x.name}</b><p>{withIcons(ruleOf(x,lead))}</p>
      {!mine&&rows.map(r=>block(o.id,r)).every(Boolean)&&<small className="uses">{block(o.id,rows[0])}</small>}</div>
      <div className="tileSide">{mine?instant(o.id)?<span className="done">Used</span>:<button type="button" onClick={()=>play()}>Undo</button>:rows.map(r=><button type="button" key={r??0} disabled={!!block(o.id,r)} onClick={()=>use(o,r)}>{sure===o.uid+'-'+(r??0)?'Confirm':r===1?'Diary':r===2?'Crew':'Play'}</button>)}</div>
      {sure.startsWith(o.uid+'-')&&<p className="sure" role="status">This shows new cards, so you can’t undo it. Tap Confirm to go ahead.</p>}</section>})}
-   {!reserves.length&&<p className="none">None in reserve. The office sells them every second evening.</p>}
+   {!reserves.length&&<p className="none">None in reserve. {lead?'Campaign HQ':'The office'} sells them every second evening.</p>}
    <h4>Perks <span>{perks.length}</span></h4>
-   {perks.map(p=>{const x=item(p.id);return <section className="tile" key={p.uid}><span className="emblem"><ModIcon of={x.icon}/></span><div className="tileText"><b>{x.name}</b><p>{withIcons(x.rule)}</p><small className="uses">{perkState(h,p,turn)}</small></div>
+   {perks.map(p=>{const x=item(p.id);return <section className="tile" key={p.uid}><span className="emblem"><ModIcon of={x.icon}/></span><div className="tileText"><b>{x.name}</b><p>{withIcons(ruleOf(x,lead))}</p><small className="uses">{perkState(h,p,turn)}</small></div>
     <div className="tileSide">{p.id==='campaignManager'&&(h.peek?<span className="done">Looked</span>:<button type="button" disabled={!canPeek(h,turn)} onClick={()=>{peek();shut()}}>Look</button>)}</div>
     {p.id==='whateverItTakes'&&<div className="loan" role="radiogroup" aria-label="Borrow stamina">{[0,1,2,3].map(n=><button type="button" role="radio" key={n} aria-checked={(h.borrow??0)===n} disabled={n>loan} onClick={()=>lend(n)}>{n?'Borrow '+n:'None'}{n>0&&<small>−{n*5} Unity</small>}</button>)}</div>}</section>})}
    {!perks.length&&<p className="none">No perks yet.</p>}

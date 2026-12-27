@@ -66,3 +66,4 @@
 .cdesk.peeking .deskMain{display:block;padding:0}.cdesk.peeking .deskOutcome{display:none}.cdesk.peeking :is(.mapColumn,.mapColumn .geo){width:100%;height:100%;max-width:none;margin:0;box-sizing:border-box}
 .cdesk .decisionDrawer.board.tray-office .tileSide button{min-height:44px;box-sizing:border-box}
 .ofPeek .slim{display:none}@media(max-width:760px){.ofPeek .slim{display:inline}.ofPeek .wide{display:none}}
+@media(max-width:980px){.cdesk.national .ofReturn{bottom:calc(108px + env(safe-area-inset-bottom))}}

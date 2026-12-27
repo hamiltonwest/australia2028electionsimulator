@@ -1,4 +1,6 @@
 import {seatVerdict} from './seatVerdict'
+import {OfficeDesk,OfficeOver,type Doing} from './OfficeDesk'
+import {act as officeAct,visitOf,type Office} from './office'
 import {nationalId} from './collection/access'
 import {Rewards} from './collection/Rewards'
 import {HtvEvent} from './HtvEvent'
@@ -54,7 +56,7 @@ const portraits={
 // The top bar needs one face, so the Coalition uses the member directory portrait there.
 const barArt={ALP:portraitOf('Anthony Albanese'),COA:portraitOf('Angus Taylor')}
 const key=(party:Party,scenario:Scenario,rules?:'new')=>trialPrefix+'campaign_national_1_'+party+'_'+scenario+(rules?'_newrules':'')
-const fresh=(party:Party,scenario:Scenario,base?:BaseCity,rules?:'new'):Leadership=>({...(rules?{rules}:{}),experiment:trial||undefined,party,scenario,...(trial&&base?{base}:{}),seed:crypto.getRandomValues(new Uint32Array(1))[0],orders:[]})
+const fresh=(party:Party,scenario:Scenario,base?:BaseCity,rules?:'new'):Leadership=>({...(rules?{rules,office:[]}:{}),experiment:trial||undefined,party,scenario,...(trial&&base?{base}:{}),seed:crypto.getRandomValues(new Uint32Array(1))[0],orders:[]})
 function load(party:Party,scenario:Scenario,rules?:'new'){
  try{
   const raw=localStorage.getItem(key(party,scenario,rules))
@@ -109,7 +111,7 @@ export function Federal({back,start}:{back:()=>void,start?:{party:Party,scenario
 
 function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:boolean,save:Leadership,record:(s:Leadership)=>void,warning:string,back:()=>void}){
  const {party,orders,scenario}=save
- const {ground,receipts,previewTicket,reply,morning,base,baseFree,standing,standingHistory,tracks,pp,effects,result,reports,rival,issue,desk,polls,tour,trips}=useMemo(()=>leadership(save,d,window.ENGINE.count,defaults),[save])
+ const {hq,officeDue,ground,receipts,previewTicket,reply,morning,base,baseFree,standing,standingHistory,tracks,pp,effects,result,reports,rival,issue,desk,polls,tour,trips}=useMemo(()=>leadership(save,d,window.ENGINE.count,defaults),[save])
  const r=roles[party],turn=orders.length+1
  const ranked=useMemo(()=>[...result.rows].sort((a,b)=>a.margin-b.margin),[result])
  const [seat,target]=useState(()=>ranked.find(x=>x.winner===party||x.runner===party)!.name)
@@ -152,7 +154,10 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
  const [view,setView]=useState(0)
  const [planned,report]=useState<{projection:Projection,queued:boolean}>()
  const gallery=useRef<HTMLDialogElement>(null),act=useRef<(j:number)=>void>(undefined)
- const commit=(order:Order)=>{setSpread(undefined);remember(undefined);holdStop(-1);chooseVenue(undefined);redirect(undefined);report(undefined);setView(0);record({...save,orders:[...orders,order],review:true})}
+ const commit=(order:Order)=>{setSpread(undefined);remember(undefined);holdStop(-1);chooseVenue(undefined);redirect(undefined);report(undefined);setView(0);const {use,borrow,peek,...rest}=save;record({...rest,orders:[...orders,{...order,play:{...order.play!,...(use?{use}:{}),...(borrow?{borrow}:{}),...(peek?{peek}:{})}}],review:true})}
+ const [peeking,peekAt]=useState(false)
+ /** One more action in tonight’s visit, built from this screen’s own state, so a second tap changes nothing. */
+ const visit=(o:Office,m:Doing)=>{const k=visitOf(o.day)-1,office=(save.office??[]).slice();office[k]=[...(office[k]??[]),officeAct(o,m)];peekAt(false);if(m.type==='next')setView(0);record({...save,office})}
  if(pp){
   if(defaults&&orders.length===DEAL_DAY&&!save.review&&!save.ticket)return <div className="cdesk national">
    <HtvEvent national={{party,seats}} who={leaderGroups(party)} seat={r.home} front={htvFront(r.name,r.home)} defaults={defaults}
@@ -168,6 +173,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
   const threat=tour?.fresh?.intent
   const alerts:Alert[]=hand?[
    ...(threat?[{text:stateIntentWords(threat),act:()=>go(threat.kind==='canvass'?0:1)}]:[]),
+   ...(hand.flat().some(c=>c.booked)?[{text:hand.flat().filter(c=>c.booked).map(c=>c.name).join(' and ')+' arrived as promised',act:()=>go(hand[1].some(c=>c.booked)?1:2)}]:[]),
    ...(due===turn?[{text:tour.hearing!.state+' hearing due this turn',act:()=>choose(tour.hearing!.seat)}]:[]),
    ...(hand[1].length===1?[{text:'Down to one Diary card',act:()=>go(1)}]:[]),
    ...(hand[2].length===1?[{text:'Down to one Crew card',act:()=>go(2)}]:[]),
@@ -189,7 +195,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
   const freeBase=!sameState&&baseFree&&row.state===baseState
   const rowStand=standing[row.state]??0
   const day={turn:save.review?turn-1:turn,over:!rival&&!save.review,due:tour?.hearing?[{turn:tour.hearing.due,name:tour.hearing.state+' hearing due'}]:[]}
-  return <div className={'cdesk national'+(rival?'':' noHand')+(save.review?' reviewing':'')} data-view={view}>
+  return <div className={'cdesk national'+(officeDue&&peeking?' peeking':'')+(rival&&!officeDue?'':' noHand')+(save.review?' reviewing':'')} data-view={view}>
    <TopBar party={party} portrait={barArt[party]} name={r.name} role={r.party+' · '+r.office} tracks={tracks} pp={pp} projection={planned?.projection} risk recent={effects.at(-1)} funds={rival?funds(desk):undefined} done={!rival} last={last}
     score={{value:seats,unit:'seats',note:seats>=76?'Majority by '+(seats-75):'Need '+(76-seats)+' more',behind:seats<76}}
     tally={houseSlices(result.tally,result.rows.length)}
@@ -209,12 +215,14 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
      <p>Changing states costs 1 stamina unless you take Volunteer Drivers, or it is your first trip of the week to your campaign base’s state. Successful visits build standing in that state from 0 to 3 (+0.02 points a step).</p>
      <p>You always draw three Venues. Party Unity sets your Crew cards and Public Confidence sets your Diary cards.</p>
      <p>The cheapest Diary cards run a volunteer drive. Media costing 3 or more buys an ad blitz when funds allow. Others hold a town hall. Funds recover by 2 each turn.</p>
+     {hq&&<p>Campaign HQ opens every second evening. Perks work until the count, Advantages work once, and a Booking puts a card in tomorrow’s hand. You earn 10 Power each morning.</p>}
      <p>The higher pitch wins the day’s national headline. Pitch adds spending, reach and a random score from 0 to 6. Meeting the rival adds 0.5 pitch and 12 risk points. A backfire starts at −2.</p>
      <p>Media backfires cost 10 Confidence. At 30% or less, repeat visits add 8 risk points unless you listen. To keep a hearing promise, hold a forum or Listening Session in that state within two turns.</p>
      <p>Repeat visits within three turns halve the gain. From Tue 18 April at least one stop each day is a polling place, which counts in full. Other stops lose 4% of their effect that day and 4 points more each day after. On election day all three are polling places.</p></>}/>}/>
    {warning&&<p role="alert">{warning}</p>}
-   {rival&&<News turn={turn} stories={stories} pill={issue.focus||'Nationwide'} alerts={alerts}/>}
-   {shown>0&&<Bulletin receipts={receipts[shown-1]} morning={morning} standingStep={standingHistory[shown-1]} effects={effects} resumed={resumed} party={party} turn={shown} polls={polls} reports={reports} trips={trips} archived={!save.review}
+   {officeDue&&!save.review&&!archive&&(peeking?<button type="button" className="ofReturn" onClick={()=>peekAt(false)}>Back to Campaign HQ</button>:<OfficeOver name="Campaign HQ"><OfficeDesk office={officeDue} place="Campaign HQ" peek={()=>{setView(-1);peekAt(true);setTimeout(()=>document.querySelector<HTMLElement>('.modes button')?.click(),150)}} dispatch={m=>visit(officeDue,m)}/></OfficeOver>)}
+   {rival&&!officeDue&&<News turn={turn} stories={stories} pill={issue.focus||'Nationwide'} alerts={alerts}/>}
+   {shown>0&&<Bulletin next={officeDue&&save.review?'Open Campaign HQ':undefined} receipts={receipts[shown-1]} morning={morning} standingStep={standingHistory[shown-1]} effects={effects} resumed={resumed} party={party} turn={shown} polls={polls} reports={reports} trips={trips} archived={!save.review}
     close={()=>save.review?record({...save,review:false}):review(0)}/>}
    <main className="deskMain">
     <div className="mapColumn">
@@ -229,11 +237,11 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
       rivalPlane={rival?{at:rival.seat,from:reports.at(-1)?.[party==='ALP'?'coalition':'labor'].seat,who:roles[party==='ALP'?'COA':'ALP'].name,mode:rival.mode,turn}:undefined}
       nationalBase={base&&baseState?{city:base,state:baseState,at:baseCities[base].at,free:baseFree}:undefined}
       stateStanding={standing} signParty={party}/>
-     {rival&&<div className="inspection"><div><b>{seat} <small>{row.state} · {row.region}</small></b><span>{row.winner} +{row.margin.toFixed(2)} vs {row.runner} · {sameState?'No travel cost':freeBase?'Free trip to '+base+' base':'+1 travel without drivers'}{rowStand>0?' · '+row.state+' standing '+rowStand+'/3 (+'+(rowStand*(ground?.08:.02)).toFixed(2)+' pts)':''}{ground?.teams[row.state]?' · Team in '+row.state:''}{desk.recent.includes(seat)?' · Repeat visit':''}{venue!==seat&&replace?' · Replaces '+replace.name:''}</span></div>
+     {rival&&!officeDue&&<div className="inspection"><div><b>{seat} <small>{row.state} · {row.region}</small></b><span>{row.winner} +{row.margin.toFixed(2)} vs {row.runner} · {sameState?'No travel cost':freeBase?'Free trip to '+base+' base':'+1 travel without drivers'}{rowStand>0?' · '+row.state+' standing '+rowStand+'/3 (+'+(rowStand*(ground?.08:.02)).toFixed(2)+' pts)':''}{ground?.teams[row.state]?' · Team in '+row.state:''}{desk.recent.includes(seat)?' · Repeat visit':''}{venue!==seat&&replace?' · Replaces '+replace.name:''}</span></div>
       <button type="button" className="zoomTo" aria-label={'Zoom to '+seat} onClick={()=>zoom(n=>n+1)}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.500 3a5.500 5.500 0 1 1 0 11 5.500 5.500 0 0 1 0-11zM12.500 12.500L17 17M8.500 6v5M6 8.500h5"/></svg></button>
       <button type="button" disabled={venue===seat} onClick={()=>choose(seat)}>{venue===seat?'✓ In your plan':release?'Release pin and use':'Use this stop'}</button></div>}
     </div>
-    {rival&&tour?<TourHand link={{slot:actionSlot,view,setView,act,report}} restorePlan={(stop,pin)=>{
+    {officeDue?<section className="deskOutcome" aria-hidden="true"/>:rival&&tour?<TourHand seed={save.seed} choice={{use:save.use,borrow:save.borrow,peek:save.peek}} choose={c=>record({...save,...c})} link={{slot:actionSlot,view,setView,act,report}} restorePlan={(stop,pin)=>{
       redirect(route);chooseVenue(stop);holdStop(pin);remember(undefined)
       if(stop)target(stop)
      }} pp={pp} target={spread} setTarget={setSpread} tracks={tracks} previous={trips.at(-1)?.cards??[]} deal={deal} key={turn} tour={tour} poll={result} desk={desk} turn={turn} party={party} route={route} venue={venue} select={choose} heldStop={heldStop} holdStop={n=>{remember(undefined);holdStop(n)}} commit={commit}/>:
@@ -302,7 +310,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
 }
 
 type History=Pick<ReturnType<typeof leadership>,'effects'|'reports'|'polls'|'trips'>
-function Bulletin({receipts,morning,standingStep,effects,resumed,party,turn,polls,reports,trips,archived,close}:History&{receipts?:NonNullable<ReturnType<typeof leadership>['receipts'][number]>,morning?:History['polls'][number],standingStep?:{state:string,before:number,after:number},resumed:boolean,party:Party,turn:number,archived:boolean,close:()=>void}){
+function Bulletin({next,receipts,morning,standingStep,effects,resumed,party,turn,polls,reports,trips,archived,close}:History&{next?:string,receipts?:NonNullable<ReturnType<typeof leadership>['receipts'][number]>,morning?:History['polls'][number],standingStep?:{state:string,before:number,after:number},resumed:boolean,party:Party,turn:number,archived:boolean,close:()=>void}){
  const ref=useRef<HTMLDialogElement>(null)
  useLayoutEffect(()=>{
   ref.current?.showModal();ref.current?.querySelector<HTMLButtonElement>('.commit')?.focus({preventScroll:true})
@@ -391,6 +399,6 @@ function Bulletin({receipts,morning,standingStep,effects,resumed,party,turn,poll
  <b>{flips.length===1?'1 seat changed hands':flips.length?flips.length+' seats changed hands':'No seats changed hands'}</b>
  {flips.map(x=><div className="seatChange" key={x.name}><b>{x.name}</b><span>{x.from} → {x.to}</span><span>{x.margin.toFixed(2)} pts</span></div>)}
  </div>
- <footer>{controls}<button className="commit" onClick={finish}>{archived?'Close dispatch':turn===DAYS?'Election Night':'Next turn →'}</button></footer>
+ <footer>{controls}<button className="commit" onClick={finish}>{archived?'Close dispatch':turn===DAYS?'Election Night':next??'Next turn →'}</button></footer>
  </dialog>
 }

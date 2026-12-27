@@ -3,14 +3,17 @@ import {band,type Attributes} from './attributes.ts'
 
 export type Office='candidate'|'ALP'|'COA'
 type Entry={decision?:string,turn:number,source:string,change:number,balance:number,overflow:number}
-export function treasury(office:Office,seed?:number){
+/** With a campaign office, every role earns the same each morning. */
+export const officeIncome=10
+export function treasury(office:Office,seed?:number,/** Paid the office's flat income. */flat=false){
  const entries:Entry[]=[{turn:1,source:'opening',change:40,balance:40,overflow:0}]
- return {office,seed,balance:40,entries}
+ return {office,seed,balance:40,entries,...(flat?{flat}:{})}
 }
 export type Treasury=ReturnType<typeof treasury>
 export const redrawPrice=10
 export const pressReward=20
 export function income(book:Treasury,tracks:Attributes){
+ if(book.flat)return officeIncome
  // Classic leader PP ratings for the two serving national leaders.
  const rating={ALP:6,COA:4,candidate:4}[book.office]
  return Math.min(12,8+Math.ceil(rating/2))+Number(band(tracks.unity)==='High')
@@ -25,11 +28,9 @@ function post(book:Treasury,turn:number,source:string,amount:number){
  book.balance=balance
  return change
 }
-/** With a campaign office, every role earns the same each morning. */
-export const officeIncome=10
 export const officePost=post
-export function openTurn(book:Treasury,turn:number,tracks:Attributes,flat=false){
- if(turn>1)post(book,turn,'income',flat?officeIncome:income(book,tracks))
+export function openTurn(book:Treasury,turn:number,tracks:Attributes){
+ if(turn>1)post(book,turn,'income',income(book,tracks))
 }
 export const rewardPress=(book:Treasury,turn:number)=>post(book,turn,'press',pressReward)
 export type Reservation={id:string,cost:number,office:Office,turn:number}

@@ -6,7 +6,7 @@ import {TierMark} from './PlayCard'
 import {animationPace} from './motion'
 import {dayName} from './days'
 import {LAST,PERK_LIMIT,RESERVES,ahead,bookingBlock,buyBlock,item,purchases,refreshBlock,refreshPrice,refund,sellBlock,tomorrowOf,type Office,type Owned} from './office'
-import {kindName,type Item} from './officeStock'
+import {passOf,ruleOf,type Item} from './officeStock'
 import './office.css'
 
 export type Doing={type:'buy',slot:number}|{type:'sell',uid:number,discard?:true}|{type:'undo'}|{type:'refresh'}|{type:'next'}
@@ -74,10 +74,10 @@ export function OfficeDesk({office:s,place,dispatch,side,peek}:{office:Office,pl
   confirm(false);pick(p)
  },'aria-pressed':same(picked,p),'data-held':same(held,p)||undefined})
 
- const t=tomorrowOf(s),count=purchases(s),refreshWhy=refreshBlock(s),chosen=now?.x,row=chosen?.kind==='booking'?chosen.row!:-1
+ const lead=s.setup.role==='leader',t=tomorrowOf(s),count=purchases(s),refreshWhy=refreshBlock(s),chosen=now?.x,row=chosen?.kind==='booking'?chosen.row!:-1
  const mini=(o:Owned)=>{const x=item(o.id);return <span className="ofPlace" key={o.uid}><button type="button" className="ofMini" data-kind={x.kind} data-tier={x.tier} aria-label={x.name+'. Sells for '+refund(o)+' PP'} {...tap({from:'owned',uid:o.uid})}><span data-grip><Picture x={x}/></span><b>{x.name}</b></button></span>}
  return <div className="cdesk office" data-pace={animationPace()||undefined}>
-  <header className="ofTop"><div><h1>{place}</h1><p>Evening {s.day} of {LAST} · {dayName(s.day)} <span>· {ahead(s.day,s.setup.role)}</span></p></div>
+  <header className="ofTop"><div><h1>{place}</h1><p>Evening {s.day} of {LAST} · {dayName(s.day)} <span>· {ahead(s.day,s.setup.role,s.live)}</span></p></div>
    <div className="ofTopRight">{peek&&<button type="button" className="ofPeek" onClick={peek} aria-label="See the Map"><span className="wide">See the Map</span><span className="slim">Map</span></button>}<div className="ofPower" key={s.pp}><ModIcon of="power"/><b>{s.pp}</b><small>PP</small></div></div></header>
   <div className={"ofBody"+(side?"":" alone")}><div className="ofMain" role="main">
    <div className="ofGrid" role="group" aria-label="Tonight’s offers">{s.stock.map((o,k)=>{
@@ -85,11 +85,11 @@ export function OfficeDesk({office:s,place,dispatch,side,peek}:{office:Office,pl
     const x=item(o.id),why=buyBlock(s,o),cut=o.price<x.price
     return <div className="ofPlace" key={s.day+'-'+s.refreshes+'-'+k} style={{'--n':k} as CSSProperties}><button type="button" className="ofCard" data-kind={x.kind} data-tier={x.tier} data-no={!!why||undefined} {...tap({from:'offer',slot:k})}>
      <span className="ofArt" data-grip><Picture x={x}/><i>{x.tier&&<TierMark tier={x.tier}/>}{label(x)}</i></span>
-     <b className="ofName">{x.name}</b><span className="ofRule">{withIcons(x.rule)}</span>
+     <b className="ofName">{x.name}</b><span className="ofRule">{withIcons(ruleOf(x,lead))}</span>
      <span className="ofPrice">{cut&&<s>{x.price}</s>}{o.price} PP</span>{why&&<span className="ofWhy">{why}</span>}</button></div>
    })}</div>
    <div className="ofBar" ref={bar} data-on={over&&!now?.why||undefined} data-lit={!!now||undefined} data-bad={!!now?.why||undefined}>
-    {held&&now?<p className="ofHint" data-drag><b>{now.why||now.verb+' '+now.x.name}</b>{!now.why&&<> · {now.change>0?'+':now.change<0?'−':''}{Math.abs(now.change)} PP · {s.pp} → {s.pp+now.change}</>}</p>:now?<><div className="ofInspect"><b>{now.x.name}</b><p>{withIcons(now.x.rule)}</p><p className="ofPass"><b>Pass if</b> {now.x.pass[0].toLowerCase()+now.x.pass.slice(1)}</p>
+    {held&&now?<p className="ofHint" data-drag><b>{now.why||now.verb+' '+now.x.name}</b>{!now.why&&<> · {now.change>0?'+':now.change<0?'−':''}{Math.abs(now.change)} PP · {s.pp} → {s.pp+now.change}</>}</p>:now?<><div className="ofInspect"><b>{now.x.name}</b><p>{withIcons(ruleOf(now.x,lead))}</p><p className="ofPass"><b>Pass if</b> {passOf(now.x,lead)[0].toLowerCase()+passOf(now.x,lead).slice(1)}</p>
       {now.verb!=='Buy'&&<p>{now.free?'It was free, so it sells for nothing. ':`You paid ${now.paid} PP and get half back. `}{now.x.kind==='perk'&&s.setup.variant==='lifetime'?'The purchase still counts towards '+PERK_LIMIT+'.':now.x.kind==='perk'?'This frees a place, and you can’t buy it again.':''}</p>}</div>
      <button type="button" ref={go} className="ofGo" disabled={!!now.why} onClick={()=>settle(picked)}>{now.why?<span>{now.why}</span>:sure?<span>Tap Again to Discard {now.x.name}</span>:<><span>{now.verb} {now.x.name}</span><small>{now.change>0?'+':now.change<0?'−':''}{Math.abs(now.change)} PP · {s.pp} → {s.pp+now.change}</small></>}</button></>:
      <p className="ofHint">Tap a card to read it, or drag it here to buy or sell</p>}
@@ -110,4 +110,10 @@ export function OfficeDesk({office:s,place,dispatch,side,peek}:{office:Office,pl
    <button type="button" className="ofOn" onClick={()=>dispatch({type:'next'})}><span>Continue →</span></button></footer>
   <p className="srOnly" role="status">{said}</p>
  </div>
+}
+/** The office covers the desk until you continue. Escape lets go of a card, and never leaves. */
+export function OfficeOver({name='Electorate Office',children}:{name?:string,children:ReactNode}){
+ const ref=useRef<HTMLDialogElement>(null)
+ useEffect(()=>{ref.current?.showModal()},[])
+ return <dialog className="officeOver" ref={ref} aria-label={name} onCancel={e=>e.preventDefault()} onClose={()=>ref.current?.showModal()}>{children}</dialog>
 }

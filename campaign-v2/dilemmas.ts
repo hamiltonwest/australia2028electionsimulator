@@ -30,3 +30,5 @@ export function dilemmas(book:Treasury,tracks:Attributes,turn:number){
    detail:signed(unity)+' Unity · '+signed(support)+' '+label}
  }).filter(option=>!option.reason)
 }
+/** With a campaign office, only the free choices of the old Decisions tab remain. */
+export const officeDecision=(id:string)=>id==='meeting'||Object.hasOwn(responses,id)

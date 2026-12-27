@@ -73,11 +73,10 @@ test('full campaigns: the forecast is the result, nothing is charged twice, and 
  for(const x of advantages)assert.ok(used[x.id]>0,'never used '+x.id)
  assert.ok(peeks>5&&right/peeks>.8,right+'/'+peeks)
 })
-const at=(p,name)=>[{...p[0],name},p[1],p[2]],T={odds:0,discount:0,next:0}
 test('each perk does what its card says',()=>{
- const seat='Corio',sites=localSites(seat),ctx={sites,visited:[],turn:5,met:false,kept:false},names=[...sites]
- const first=E.officeChanges(holding(['localHero']),at(trio('market','radio','media'),names[0]),ctx);assert.deepEqual([first.success.map(c=>c.support),first.backfire.length],[[5],0])
- assert.equal(E.officeChanges(holding(['localHero']),at(trio('market','radio','media'),names[0]),{...ctx,visited:[names[0]]}).success.length,0)
+ const ctx={place:'Norlane',turn:5,met:false,kept:false}
+ const first=E.officeChanges(holding(['localHero']),trio('market','radio','media'),ctx);assert.deepEqual([first.success.map(c=>c.support),first.backfire.length],[[5],0])
+ assert.equal(E.officeChanges(holding(['localHero'],{visited:['Norlane']}),trio('market','radio','media'),ctx).success.length,0)
  assert.equal(E.officeTerms(holding(['friendlyPress']),trio('hall','radio','off'),5,0).odds,5);assert.equal(E.officeTerms(holding(['friendlyPress']),trio('hall','forum','off'),5,0).odds,0)
  const wake=holding(['earlyRiser']);assert.deepEqual([1,2,3,4,5,6].map(t=>E.officeTerms(wake,trio('hall','forum','off'),t,0).next),[0,0,2,0,0,2])
  const net=holding(['volunteerNetwork']);assert.equal(E.officeTerms(net,trio('hall','forum','volunteers'),5,1).discount,1);assert.equal(E.officeTerms({...net,crewWeek:0},trio('hall','forum','volunteers'),5,0).discount,0);assert.equal(E.officeTerms({...net,crewWeek:0},trio('hall','forum','volunteers'),8,0).discount,2);assert.equal(E.officeTerms(net,trio('hall','forum','union'),5,0).discount,0)

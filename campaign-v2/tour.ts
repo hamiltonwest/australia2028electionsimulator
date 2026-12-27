@@ -8,14 +8,15 @@ import {applySwap,dealtId,replacement,replaceSelected,spareStop,atRival,checkKee
 import { baseCities, type BaseCity, type State } from './states.ts'
 import type {House} from './house.ts'
 import type {Party,Desk} from './federalAI.ts'
+import {officeHand,officeTerms,type HQ,type Use} from './officeEffects.ts'
 import {national as fresher,tripTerms,type Fresh} from './newRulesNational.ts'
 
 export type TourM5={base:BaseCity,baseFree:boolean,standing:Readonly<Record<string,number>>}
-export type TourPlay={/** New rules: spend the team in this state. */cash?:true,swap?:true,pledge?:boolean,decision?:Strategy,target?:string,ids:string[],keep?:Keep,route?:string}
-export type Tour={/** N1.4 preview rules. */fresh?:Fresh,hearing?:ReturnVisit,due?:boolean,tracks?:Attributes,hand:Hand,stamina:number,origin:string,base?:BaseCity,baseState?:State,baseFree?:boolean,standing?:Readonly<Record<string,number>>}
-export function drawTour(seed:number,i:number,poll:House,party:Party,rival:string,previous:Card[],carry:Carry,tracks?:Attributes,hearing?:ReturnVisit,m5?:TourM5,fresh?:Fresh):Tour{
+export type TourPlay={/** HQ2: today's Advantage, loan and look ahead. */use?:Use,borrow?:number,peek?:true,/** New rules: spend the team in this state. */cash?:true,swap?:true,pledge?:boolean,decision?:Strategy,target?:string,ids:string[],keep?:Keep,route?:string}
+export type Tour={/** HQ2. The player's office, never the rival's. */hq?:HQ,/** N1.4 preview rules. */fresh?:Fresh,hearing?:ReturnVisit,due?:boolean,tracks?:Attributes,hand:Hand,stamina:number,origin:string,base?:BaseCity,baseState?:State,baseFree?:boolean,standing?:Readonly<Record<string,number>>}
+export function drawTour(seed:number,i:number,poll:House,party:Party,rival:string,previous:Card[],carry:Carry,tracks?:Attributes,hearing?:ReturnVisit,m5?:TourM5,fresh?:Fresh,hq?:HQ):Tour{
  const races=poll.rows.filter(r=>r.winner===party||r.runner===party).sort((a,b)=>a.margin-b.margin)
- const rush=fresh&&previous.length===3?tripTerms(fresh,previous as Pick3).next:0,stamina=Math.min(15,nextStamina(previous)+rush)
+ const rush=fresh&&previous.length===3?tripTerms(fresh,previous as Pick3).next:0,stamina=Math.min(15,nextStamina(previous)+rush+(hq?.dawn??0))
  const origin=previous[0]?.name??poll.local.name
  // Reserve the maximum travel cost so the hand remains playable after a reroute.
  const due=hearing?.due===i+1
@@ -24,7 +25,8 @@ export function drawTour(seed:number,i:number,poll:House,party:Party,rival:strin
   const slot=spareStop(hand[0])
   hand[0][slot]={...hand[0][slot],name:hearing.seat}
  }
- return {...(fresh?{fresh}:{}),hand,stamina,origin,tracks,hearing,due,...(m5?{base:m5.base,baseState:baseCities[m5.base].state,baseFree:m5.baseFree,standing:m5.standing}:{})}
+ if(hq){const h=officeHand(hand,hq,{seed,turn:i+1,previous,due,low:!!tracks&&depleted(tracks.support),redraw:false});hand[1]=h[1];hand[2]=h[2]}
+ return {...(fresh?{fresh}:{}),...(hq?{hq}:{}),hand,stamina,origin,tracks,hearing,due,...(m5?{base:m5.base,baseState:baseCities[m5.base].state,baseFree:m5.baseFree,standing:m5.standing}:{})}
 }
 
 export function routeHand(tour:Tour,poll:House,route?:string):Hand{
@@ -52,9 +54,9 @@ export function itinerary(tour:Tour,poll:House,desk:Desk,cards:Pick3,decision?:S
  const state=(name:string)=>poll.rows.find(r=>r.name===name)!.state
  const interstate=state(tour.origin)!==state(v.name)
  const baseTrip=!!(interstate&&tour.baseFree&&state(v.name)===tour.baseState)
- const now=tour.fresh?tripTerms(tour.fresh,cards):undefined
- let travel=Number(interstate&&!baseTrip&&(c.id!=='drivers'||!!c.meeting)&&(now?.travels??true))
- const pair:ReturnType<typeof combo>=now?{name:now.paid.name,boost:now.paid.boost,discount:now.paid.discount}:combo(cards),price=cards.reduce((n,x)=>n+x.cost,0)-pair.discount
+ const now=tour.fresh?tripTerms(tour.fresh,cards):undefined,office=tour.hq&&tour.fresh?officeTerms(tour.hq,cards,tour.fresh.turn,0):undefined
+ let travel=Number(interstate&&!baseTrip&&(c.id!=='drivers'||!!c.meeting)&&(now?.travels??true)&&!office?.freeTravel)
+ const pair:ReturnType<typeof combo>=now?{name:now.paid.name,boost:now.paid.boost,discount:now.paid.discount}:combo(cards),price=cards.reduce((n,x)=>n+x.cost,0)-pair.discount-(office?.discount??0)
  const action=visitAction(d,desk)
  const reach=cards.reduce((n,x)=>n+x.reach,0)+pair.boost+(now?.extra??0)
  const scrutiny=!now?.calm&&tour.tracks&&tour.tracks.support<=30&&desk.recent.includes(v.name)&&d.id!=='listen'?8:0
@@ -67,7 +69,7 @@ export function itinerary(tour:Tour,poll:House,desk:Desk,cards:Pick3,decision?:S
   Math.max(0,price+travel-tour.stamina):0
  const canCover=travel===1&&price+travel-relief===tour.stamina+1
  if(decision==='cover'&&canCover)travel=0
- return {...(now?{now}:{}),baseTrip,canCover,relief,mobilisation,scrutiny,cards,action,travel,spent:price+travel-relief,reach,risk,pitch,pair,next:Math.min(15,nextStamina(cards)+(now?.next??0))}
+ return {...(now?{now}:{}),...(office?{office}:{}),baseTrip,canCover,relief,mobilisation,scrutiny,cards,action,travel,spent:price+travel-relief,reach,risk,pitch,pair,next:Math.min(15,nextStamina(cards)+(now?.next??0)+(office?.next??0))}
 }
 
 export function readTour(tour:Tour,poll:House,desk:Desk,play:TourPlay,i:number){

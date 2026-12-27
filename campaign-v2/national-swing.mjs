@@ -1,5 +1,5 @@
 // How far a national campaign moves the House, against real Australian campaigns (BALANCE-B2).
-// Usage: node --experimental-strip-types national-swing.mjs <seeds> ['{"size":2}']. RULES=new plays the new card rules.
+// Usage: node --experimental-strip-types national-swing.mjs <seeds> ['{"size":2}']. RULES=new plays the new card rules. OFFICE=open visits Campaign HQ and buys nothing, OFFICE=shop buys perks first. DECIDE=1 spends on the old Decisions instead.
 import './beta-env.mjs'
 import {createRequire} from 'node:module'
 const require=createRequire(import.meta.url)
@@ -11,6 +11,11 @@ const {itinerary}=await import('./tour.ts')
 const {combinations,dealtId}=await import('./hand.ts')
 const {DAYS}=await import('./days.ts')
 const {roll}=await import('./trail.ts')
+const {act,buyBlock}=await import('./office.ts')
+const {useBlock}=await import('./officeEffects.ts')
+const {nationalChoices,adTargets}=await import('./nationalDecisions.ts')
+const {funds}=await import('./leadership.ts')
+const bought={}
 const {swings}=await import('./voting.ts')
 const {seatTargets}=await import('./house.ts')
 const seeds=Number(process.argv[2]??10),from=Number(process.env.FROM??0);Object.assign(swings,JSON.parse(process.argv[3]??'{}'))
@@ -21,21 +26,30 @@ const q=(a,f)=>a[Math.min(a.length-1,Math.max(0,Math.round(f*(a.length-1))))]
 for(const [name,choose] of Object.entries(pick)){
  const all=[],goals={},vote=[],each={},sides={}
  for(const party of ['ALP','COA'])for(const scenario of ['blues','recovers','rebirth'])for(let seed=from;seed<from+seeds;seed++){
-  const save={experiment:true,party,scenario,seed,orders:[],...(process.env.RULES==='new'?{rules:'new'}:{})};let st=run(save)
+  const save={experiment:true,party,scenario,seed,orders:[],...(process.env.RULES==='new'?{rules:'new',...(process.env.OFFICE?{office:[]}:{})}:{})};let st=run(save);const go=m=>{const o=st.officeDue,k=(o.day-1)/2;save.office[k]=[...(save.office[k]??[]),act(o,m)];st=run(save)}
   for(let i=0;i<DAYS;i++){
+   while(st.officeDue){
+    const o=st.officeDue,k=process.env.OFFICE==='shop'?o.stock.map((x,j)=>({x,j})).filter(({x})=>'id' in x&&!buyBlock(o,x)&&(x.kind!=='booking'||o.pp>=60)).sort((a,b)=>Number(b.x.kind==='perk')-Number(a.x.kind==='perk')||b.x.price-a.x.price)[0]:undefined
+    if(k){bought[k.x.id]=(bought[k.x.id]??0)+1;go({type:'buy',slot:k.j})}else go({type:'next'})
+   }
+   let use
+   for(const o of st.hq?.office.reserves??[])if(!use&&['emergencyTeam','crisis','bus','endorsement','intervention'].includes(o.id)&&!useBlock(st.hq,o.id,{turn:i+1,hand:st.tour.hand,tracks:st.tracks,due:false,low:false})&&(o.id!=='intervention'||st.tracks.unity<=45&&st.tracks.support>=45)){use={id:o.id,uid:o.uid};save.use=use;st=run(save)}
    const {tour,result,desk,standing}=st
    const plans=combinations(tour.hand).flatMap(p=>{
     const t=itinerary(tour,result,desk,p);if(t.spent>tour.stamina)return []
     const row=result.rows.find(r=>r.name===p[0].name),a=terms(party,desk,i+1,{seat:row.name,action:t.action},t,standing[row.state]??0),due=tour.hearing
     return [{t,seat:row.name,score:a.gain-(a.gain+a.loss)*a.risk/100+22*(t.pitch+a.cost)*(1-a.risk/100)-Math.min(12,row.margin)*2+(i<DAYS-1?3*(t.next-10):0)+(due&&row.state===due.state&&['listen','forum'].includes(p[1].id)?40:0)}]
    }).sort((a,b)=>b.score-a.score)
-   const {t,seat}=choose(plans,seed,i);save.orders.push({seat,action:t.action,play:{ids:t.cards.map(dealtId)}});st=run(save)
+   const {t,seat}=choose(plans,seed,i);let spend={}
+   if(process.env.DECIDE){const spare=funds(desk)-terms(party,desk,i+1,{seat,action:t.action},t,0).cost,ads=adTargets(result,seat),c=nationalChoices(st.pp,st.tracks,i+1,spare,false,{planned:true,spare,early:false,state:'',ads,tours:[]}).filter(c=>!c.reason&&['debate','preferences','adbuy'].includes(c.id)).sort((a,b)=>b.cost-a.cost)[0];if(c)spend={decision:c.id,...(c.id==='adbuy'?{target:ads.sort((a,b)=>result.rows.find(r=>r.name===a).margin-result.rows.find(r=>r.name===b).margin)[0]}:{})}}
+   delete save.use;save.orders.push({seat,action:t.action,play:{...(use?{use}:{}),...spend,ids:t.cards.map(dealtId)}});st=run(save)
   }
   for(const r of st.reports){const me=party==='ALP'?r.labor:r.coalition,it=party==='ALP'?r.coalition:r.labor;for(const [k,m] of [['me '+party,me],['rival of '+party,it]]){const x=sides[k]??=[0,0,0,0,0];x[0]++;x[1]+=m.pitch;x[2]+=m.cost;x[3]+=m.backfire;x[4]+=m.effect}}
-  const d=st.result.tally[party]-st.polls[0].tally[party];all.push(d);(goals[party+' '+scenario]??=[]).push(st.result.tally[party]>=seatTargets[scenario][party].seats?100:0);(each[party+' '+scenario]??=[]).push(d);vote.push((st.result.tpp-st.polls[0].tpp)*(party==='ALP'?1:-1))
+  const gone=st.tracks;(sides.unity??=[0,0])[0]++;sides.unity[1]+=gone.unity;(sides.confidence??=[0,0])[0]++;sides.confidence[1]+=gone.support;const d=st.result.tally[party]-st.polls[0].tally[party];all.push(d);(goals[party+' '+scenario]??=[]).push(st.result.tally[party]>=seatTargets[scenario][party].seats?100:0);(each[party+' '+scenario]??=[]).push(d);vote.push((st.result.tpp-st.polls[0].tpp)*(party==='ALP'?1:-1))
  }
  all.sort((a,b)=>a-b);vote.sort((a,b)=>a-b);const mean=a=>a.reduce((x,y)=>x+y,0)/a.length
  console.log(name.padEnd(9),'seats mean',mean(all).toFixed(1).padStart(5),' 5–95%',q(all,.05),'to',q(all,.95),' range',all[0],'to',all.at(-1),' | 2PP mean',mean(vote).toFixed(1),' 5–95%',q(vote,.05).toFixed(1),'to',q(vote,.95).toFixed(1),'|',Object.entries(each).map(([k,a])=>k+' '+mean(a).toFixed(0)).join(', '))
  if(process.env.GOALS)console.log('    goal reached %',Object.entries(goals).map(([k,a])=>k+' '+mean(a).toFixed(0)).join(', '))
- if(process.env.WHY)for(const [k,x] of Object.entries(sides))console.log('   ',k.padEnd(14),'pitch',(x[1]/x[0]).toFixed(2),'cost',(x[2]/x[0]).toFixed(2),'backfire',(100*x[3]/x[0]).toFixed(0)+'%','effect',(x[4]/x[0]).toFixed(0))
+ if(process.env.WHY)for(const [k,x] of Object.entries(sides))x.length===2?console.log('   ',k,(x[1]/x[0]).toFixed(0)):console.log('   ',k.padEnd(14),'pitch',(x[1]/x[0]).toFixed(2),'cost',(x[2]/x[0]).toFixed(2),'backfire',(100*x[3]/x[0]).toFixed(0)+'%','effect',(x[4]/x[0]).toFixed(0))
 }
+if(process.env.OFFICE==='shop')console.log('bought',JSON.stringify(bought))
