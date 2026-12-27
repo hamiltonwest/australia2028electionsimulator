@@ -5,7 +5,6 @@ import {News,diaryNews,type Alert,type Story} from './News'
 import {Chip,DeskHand,RowLimit,type Spot} from './DeskHand'
 import {withIcons} from './Mod'
 import {cardRules,site,tagName,type Rule} from './cardRules'
-import {Decisions} from './Decisions'
 import type {Wall} from './OfficeWall'
 import {OfficeDesk,OfficeOver,type Doing} from './OfficeDesk'
 import {OfficeTray} from './OfficeTray'
@@ -71,9 +70,9 @@ import {areaOf,areasOf} from './areas'
 import './table.css'
 
 
-function begin(seed:number,leader?:Leader,nominee?:Nominee,rules?:'new'):CardSave{
+function begin(seed:number,leader?:Leader,nominee?:Nominee):CardSave{
  const save=start(seed,leader,nominee)
- return trial&&leader?{...save,experiment:true,...(rules?{rules,office:[],deck:true as const}:{})}:save
+ return trial&&leader?{...save,experiment:true,rules:'new',office:[],deck:true}:save
 }
 const random=()=>crypto.getRandomValues(new Uint32Array(1))[0]
 const locations=(seat:SeatName)=>daily?localSites(seat):seat==='Dickson'?venues.filter(n=>!n.includes('Brisbane City')):results(seat).b.filter(b=>b[4]===1&&b[0]!=null&&b[1]!=null).map(b=>b[5]).sort()
@@ -103,19 +102,19 @@ function conditions(save:CardSave,seat:SeatName,scenario:Scenario){
  })()
  return {side,mine,me,who,htvDefaults,rivalDeal,homeHtv,leanOf,lean,later,worth}
 }
-function load(scenario:Scenario,seat:SeatName,leader?:Leader,nominee?:Nominee,rules?:'new'):CardSave|null{
+function load(scenario:Scenario,seat:SeatName,leader?:Leader,nominee?:Nominee):CardSave|null{
  try{
-  const raw=localStorage.getItem(slot(leader,nominee,seat,scenario,rules))
-  if(!raw)return begin(random(),leader,nominee,rules)
+  const raw=localStorage.getItem(slot(leader,nominee,seat,scenario))
+  if(!raw)return begin(random(),leader,nominee)
   const save=JSON.parse(raw)
-  if(save.leader!==leader||save.nominee!==nominee||save.rules!==rules)return null
+  if(save.leader!==leader||save.nominee!==nominee||trial&&!!leader&&save.rules!=='new')return null
   const {lean,later,worth}=conditions(save,seat,scenario)
   play(save,locations(seat),lean,later,worth)
   return save
  }catch{return null}
 }
 const marks=['M12 22S4 13 4 9a8 8 0 1116 0c0 4-8 13-8 13ZM15 9a3 3 0 11-6 0 3 3 0 016 0Z','M4 5H20V21H4ZM4 10H20M8 2V7M16 2V7M8 14H16M8 17H13','M14 8a4 4 0 11-8 0 4 4 0 018 0ZM2 21a8 8 0 0116 0M17 4q6 4 0 8M18 14q4 2 4 7']
-export function Table({initial,back,start}:{initial:string,back:()=>void,start?:{seat:SeatName,nominee:Nominee,leader:Leader,scenario:Scenario,rules?:'new'}}){
+export function Table({initial,back,start}:{initial:string,back:()=>void,start?:{seat:SeatName,nominee:Nominee,leader:Leader,scenario:Scenario}}){
  const [scenario,setScenario]=useState<Scenario>(start?.scenario??(trial?'blues':'tight'))
  const [seat,setSeat]=useState<SeatName>(start?.seat??seatNames.find(s=>s===initial)??'Dickson')
  const [nominee,setNominee]=useState<Nominee|undefined>(start?.nominee)
@@ -128,18 +127,18 @@ export function Table({initial,back,start}:{initial:string,back:()=>void,start?:
   else if(!n||!eligible(progress(localStorage),seat,n,id))return
   setNominee(n);choose(id);window.scrollTo(0,0)
  }} back={back}/>
- return <Session scenario={scenario} seat={seat} key={id} nominee={nominee} leader={id==='old'?undefined:id} rules={start?.rules} back={()=>choose(null)}/>
+ return <Session scenario={scenario} seat={seat} key={id} nominee={nominee} leader={id==='old'?undefined:id} back={()=>choose(null)}/>
 }
-function Session({scenario,seat,leader,nominee,rules,back}:{rules?:'new',scenario:Scenario,seat:SeatName,nominee?:Nominee,leader?:Leader,back:()=>void}){
+function Session({scenario,seat,leader,nominee,back}:{scenario:Scenario,seat:SeatName,nominee?:Nominee,leader?:Leader,back:()=>void}){
  const [fresh]=useState(()=>{
-  try{return !localStorage.getItem(slot(leader,nominee,seat,scenario,rules))}catch{return false}
+  try{return !localStorage.getItem(slot(leader,nominee,seat,scenario))}catch{return false}
  })
- const [save,set]=useState(()=>load(scenario,seat,leader,nominee,rules))
+ const [save,set]=useState(()=>load(scenario,seat,leader,nominee))
  const [error,warn]=useState(false)
  useEffect(()=>{
-  if(save)try{localStorage.setItem(slot(leader,nominee,seat,scenario,rules),JSON.stringify(save));warn(false)}catch{warn(true)}
+  if(save)try{localStorage.setItem(slot(leader,nominee,seat,scenario),JSON.stringify(save));warn(false)}catch{warn(true)}
  },[save])
- if(!save)return <section>Could not read this campaign. <button onClick={()=>set(begin(random(),leader,nominee,rules))}>Replace with a new game</button><button onClick={back}>Back</button></section>
+ if(!save)return <section>Could not read this campaign. <button onClick={()=>set(begin(random(),leader,nominee))}>Replace with a new game</button><button onClick={back}>Back</button></section>
  return <Board fresh={fresh} scenario={scenario} seat={seat} save={save} record={set} back={back} error={error}/>
 }
 const signed=(n:number)=>(n>=0?'+':'−')+Math.abs(n).toFixed(1)
@@ -459,9 +458,9 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
      {stake&&<section className="countRounds"><h3>Preference Count</h3><p>{speak('Labor',seat)[0].toUpperCase()+speak('Labor',seat).slice(1)} {side==='COA'&&room!=='LNP'||side==='GRN'?'start':'starts'} on {(local.primary[side]??0).toFixed(1)}% of first preferences.</p>
      <dl className="flow">{trace.slice(1).filter(t=>trace[0].t[t.ex]>0).map(t=><Fragment key={t.ex}><dt>{result.names[local.codes[t.ex]]??'Others'} out</dt><dd>{mine.name} {t.t[at]<0?'out':t.t[at].toFixed(1)+'%'}</dd></Fragment>)}</dl></section>}
      {federal&&<HouseDetails head {...federal} done={done}/>}</>}
-    actions={current&&(g.hq?<OfficeTray h={g.hq} turn={i+1} used={save.use} choices={choices} queued={save.queued} queue={x=>queue(x as Action|undefined)} loan={loanLimit(g.hq,g.tracks,i+1)} lend={n=>{setUndo(undefined);record({...save,borrow:n||undefined})}} peek={()=>record({...save,peek:true})}
+    actions={current&&(g.hq&&<OfficeTray h={g.hq} turn={i+1} used={save.use} choices={choices} queued={save.queued} queue={x=>queue(x as Action|undefined)} loan={loanLimit(g.hq,g.tracks,i+1)} lend={n=>{setUndo(undefined);record({...save,borrow:n||undefined})}} peek={()=>record({...save,peek:true})}
       block={(x,row)=>useBlock(g.hq!,x,{turn:i+1,hand:current,tracks:g.tracks,card:row?current[row][selection[row]]:undefined,due:hearingNow,low:depleted(g.tracks.support)})}
-      play={u=>{setUndo(undefined);const picks:Use|undefined=u?.row?{...u,card:dealtId(current[u.row][selection[u.row]])}:u;record({...save,use:picks})}}/>:<Decisions targets={targets} choices={choices} balance={pp.balance} queued={save.queued} queue={queue}/>)}
+      play={u=>{setUndo(undefined);const picks:Use|undefined=u?.row?{...u,card:dealtId(current[u.row][selection[u.row]])}:u;record({...save,use:picks})}}/>)}
     clock={<DatePlate {...day}/>} track={<DayTrack {...day} photo={photo.src} party={named(side)}/>}
     you={close=><div className="youPanel">
      <div className="youHead"><img src={'../'+photo.src} alt="" data-party={named(side)}/><div><h3>{person.name}</h3><p>{mine.adj} candidate for {seat}</p><p><b>Goal · Hold {seat}</b></p></div></div>
@@ -491,9 +490,10 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
     menu={close=><Menu close={close} leave={back} leaveLabel="Back to candidates" gallery={()=>gallery.current?.showModal()} dev={trial&&<DevSkip day={i+1} go={d=>{close();devSkip(d)}}/>} rules={<>
      <p>Play one Venue, one Diary and one Crew card. Win more than 50% after preferences.</p>
      <p>Stamina resets to 10 plus last turn’s effects, between 7 and 15. Unused stamina is lost.</p>
-     <p>Match Local or Media tags across Diary and Crew for a boost. Three matching cards also save 1 stamina. A Venue and Diary that match on tag alone earn nothing. Station and Station Greetings, Town Hall and a hearing, TV Studio and TV Debate, Office and Reply to Residents, or Photo Opportunity and Camera Operator each make a stronger pair. Only one pair pays each turn. Community Forum and Volunteers at the rival’s stop always make Taking the Fight to Them, which adds 12 reach but saves no stamina.</p>
+     <p>Neighbouring cards that match on Local or Media are linked, and each link adds 2 reach. Both links together also save 1 stamina. Special pairs, such as a hearing at a Town Hall, do more and change the map. Only one special pair counts each day.</p>
+     <p>Each row is a deck of 20 cards. You can see what comes next.</p>
      <p>Pin one spare per row for tomorrow. It takes one of tomorrow’s slots and must be used or lost.</p>
-     <p>Rival pressure grows by 4 after an unanswered stop, up to 12. Visit the rival’s stop with a Local, Media or Contest Diary card to clear it. Two Local or two Media Diary cards in a row invite a counter.</p>
+     <p>Rival pressure grows by 4 after an unanswered stop, up to 12. Visit the rival’s stop with a Local, Media or Contest Diary card to clear it. Each morning your rival says what they will do. A canvass takes 1 Standing tonight. An attack makes Media Diary cards 12 points riskier.</p>
      {g.hq&&<p>The Electorate Office opens every second evening. Perks work until the count, Advantages work once, and a Booking puts a card in tomorrow’s hand. You earn 10 Power each morning.</p>}
      <p>Cards that change stamina sit out the next turn. </p><p>Early voting opens on Tue 18 April. From then at least one stop each day is a polling place, and on election day all three are. Polling places count in full. Every other stop loses 4% of its swing on the first day of early voting and 4 points more each day after.</p></>}/>}/>
    {error&&<p role="alert">Storage unavailable. This game is in memory only.</p>}
@@ -538,16 +538,16 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
       readyToPay={!save.review&&!pending} practice={save.practice} deal={save.htv?.deal} result={result} leader={leader&&leader!=='campaign_manager'?leaders[leader].name:undefined} side={side} seat={seat} scenario={scenario} seed={save.seed} names={result.names} primary={local.primary} won={won}
       pair={inFinal(local,side)?[side,local.winner===side?local.runner:local.winner]:[local.winner,local.runner]}
       yours={alp} share={inFinal(local,side)?shareOf(local,side):50+local.margin} standing={g.standing} onCount={setCounting} nation={nation} member={nominee?nominees[nominee].name:undefined} actions={<>
-      <button type="button" onClick={()=>reset(begin(random(),leader,nominee,save.rules))}>New Campaign</button>
-      <button type="button" className="second" onClick={()=>reset({...begin(save.seed,leader,nominee,save.rules),practice:trial||undefined,revision:save.revision})}>Replay Seed {save.seed}</button></>}>
+      <button type="button" onClick={()=>reset(begin(random(),leader,nominee))}>New Campaign</button>
+      <button type="button" className="second" onClick={()=>reset({...begin(save.seed,leader,nominee),practice:trial||undefined,revision:save.revision})}>Replay Seed {save.seed}</button></>}>
       <h3>First Preferences</h3>
       <Shares rows={Object.entries(local.primary).sort((x,y)=>y[1]-x[1]).map(([id,v])=>({name:result.names[id],value:v,text:v.toFixed(2)+'%'}))} of={Math.max(...Object.values(local.primary))}/>
       <h3>{mine.name} as Preferences Flow</h3>
       <dl className="flow">{trace.slice(1).filter(t=>trace[0].t[t.ex]>0).map(t=><Fragment key={t.ex}><dt>{result.names[local.codes[t.ex]]} excluded</dt><dd>{t.t[at]<0?'Out':t.t[at].toFixed(2)+'%'}</dd></Fragment>)}</dl>
       </Night>:
      done?<Outcome kicker={seat+' · Saturday 29 April 2028'} title={won?'Seat Retained':'Seat Lost'} line={pair} won={won} actions={<>
-      <button type="button" onClick={()=>reset(begin(random(),leader,nominee,save.rules))}>New Campaign</button>
-      <button type="button" className="second" onClick={()=>reset({...begin(save.seed,leader,nominee,save.rules),practice:trial||undefined,revision:save.revision})}>Replay seed {save.seed}</button></>}>
+      <button type="button" onClick={()=>reset(begin(random(),leader,nominee))}>New Campaign</button>
+      <button type="button" className="second" onClick={()=>reset({...begin(save.seed,leader,nominee),practice:trial||undefined,revision:save.revision})}>Replay seed {save.seed}</button></>}>
       <h3>First Preferences</h3>
       <Shares rows={Object.entries(local.primary).sort((x,y)=>y[1]-x[1]).map(([id,v])=>({name:result.names[id],value:v,text:v.toFixed(2)+'%'}))} of={Math.max(...Object.values(local.primary))}/>
       <h3>Labor as Preferences Flow</h3>
@@ -621,8 +621,8 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  {earned&&<p role="status">{unlockFailed?'Could not save this unlock.':nominees[nominee].name+' is now available as a candidate in every seat.'}</p>}
  <h3>First Preferences</h3>{local&&result?Object.entries(local.primary).sort((a,b)=>b[1]-a[1]).map(([id,v])=><div key={id}>{result.names[id]} · {v.toFixed(2)}%</div>):trace[0].t.slice(0,5).map((n,j)=><div key={j}>{parties[j]} · {n.toFixed(2)}%</div>)}
  <h3>Preference Count</h3>{trace.slice(1).filter(t=>trace[0].t[t.ex]>0).map(t=><p key={t.ex}>{local&&result?result.names[local.codes[t.ex]]:parties[t.ex]} excluded · Labor {t.t[0].toFixed(2)}%</p>)}
- <button onClick={()=>reset(begin(random(),leader,nominee,save.rules))}>New Campaign</button>
- <button onClick={()=>reset({...begin(save.seed,leader,nominee,save.rules),practice:trial||undefined,revision:save.revision})}>Replay seed {save.seed}</button></div>}
+ <button onClick={()=>reset(begin(random(),leader,nominee))}>New Campaign</button>
+ <button onClick={()=>reset({...begin(save.seed,leader,nominee),practice:trial||undefined,revision:save.revision})}>Replay seed {save.seed}</button></div>}
  </div>
  <div className="intel">
  <div className="boardNotes">

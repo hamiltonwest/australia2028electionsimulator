@@ -1,5 +1,5 @@
-"""N1.4 and HQ2: a full 21-day local campaign on the new card rules with the campaign office, from the setup switch to election night.
-It uses its own save and leaves an old-rules campaign alone. rewards-browser.py covers what it pays.
+"""N1.4 and HQ2: a full 21-day local campaign on the new card rules with the campaign office, from setup to election night.
+rewards-browser.py covers what it pays.
 Usage: python3 new-rules-browser.py 4917 [--shots folder]"""
 import json,os,re,sys
 from playwright.sync_api import sync_playwright
@@ -36,19 +36,17 @@ with sync_playwright() as w:
    if shots:p.wait_for_timeout(350);p.screenshot(path=f'{shots}/new_{width}_{n}.png')
   p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#play')
   key=p.evaluate("""s=>{const k='beta_'+document.querySelector('meta[name=campaign-build]').content+'_campaign_v2_7_blues_Dickson_ali_france_anthony_albanese',run={experiment:true,version:3,revision:1,leader:'anthony_albanese',nominee:'ali_france',orders:[],seed:s,redraw:false}
-   localStorage.setItem(k,JSON.stringify(run));localStorage.setItem(k+'_newrules',JSON.stringify({...run,rules:'new',office:[],deck:true}));return k}""",seed)
+   localStorage.setItem(k,JSON.stringify({...run,rules:'new',office:[],deck:true}));return k}""",seed)
   seed_collection(p);p.locator('.bd-ticket[data-seat="Dickson"]').click();p.wait_for_timeout(200)
   if p.locator('.bd-dock').is_visible():p.locator('.bd-steps button').nth(2).click();p.wait_for_timeout(450)
-  p.get_by_role('radio',name='New Rules').click();shot('setup')
+  shot('setup')
   (p.locator('.bd-dock .bd-start') if p.locator('.bd-dock').is_visible() else p.locator('.bd-race .bd-start')).click()
   p.locator('.cdesk.bd').wait_for(state='detached');p.locator('.loadScreen').wait_for(state='detached')
   def resume():
    p.locator('.bd-ticket[data-seat="Dickson"]').click();p.wait_for_timeout(200)
    if p.locator('.bd-dock').is_visible():p.locator('.bd-steps button').nth(2).click();p.wait_for_timeout(450)
-   p.get_by_role('radio',name='New Rules').click()
    (p.locator('.bd-dock .bd-start') if p.locator('.bd-dock').is_visible() else p.locator('.bd-race .bd-start')).click()
    p.locator('.cdesk.bd').wait_for(state='detached');p.locator('.loadScreen').wait_for(state='detached')
-  before=p.evaluate("k=>[localStorage.getItem(k),JSON.stringify(Object.entries(localStorage).filter(([n])=>!n.includes('_newrules')&&!n.includes('campaign_v2_7')).sort())]",key)
   seen=set();evenings=[];shown=None
   def visit(day):
    """Buy what is affordable, look at the map and come back, reload, and leave."""
@@ -127,9 +125,7 @@ with sync_playwright() as w:
     if 'map lines' not in seen and day>1:d.locator('.onTheMap').scroll_into_view_if_needed();shot('report');seen.add('map lines')
    d.locator('.advance,.commit').first.click();p.locator('dialog[open].resolution:not(.pressResult)').wait_for(state='detached')
   p.locator('.night').wait_for();p.wait_for_timeout(600);shot('night')
-  after=p.evaluate("k=>[localStorage.getItem(k),JSON.stringify(Object.entries(localStorage).filter(([n])=>!n.includes('_newrules')&&!n.includes('campaign_v2_7')).sort())]",key)
-  assert after[0]==before[0],'the current campaign changed'
-  run=json.loads(p.evaluate("k=>localStorage.getItem(k+'_newrules')",key));assert run['rules']=='new' and len(run['orders'])==21
+  run=json.loads(p.evaluate("k=>localStorage.getItem(k)",key));assert run['rules']=='new' and len(run['orders'])==21
   p.reload();p.wait_for_timeout(500);assert not errors,errors;assert {'map lines','bought','advantage'}<=seen and 'exchange' in seen,seen;assert evenings==list(range(1,20,2)),evenings
   print(width,'passed',sorted(seen));p.close()
  print('next card right',total[0],'of',total[1],missed[:6]);assert total[0]/total[1]>.93

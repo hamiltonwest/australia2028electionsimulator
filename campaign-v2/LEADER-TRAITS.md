@@ -18,7 +18,7 @@ Two strengths, no weakness.
 | Doug Anthony | **PM from the Caravan** · A Road Trip gains 10 reach and costs 1 less stamina. | **Country Party Heir** · A Media Diary far from your office gains 7 reach. |
 | Tim Fischer | **Boy from Boree Creek** · A Station stop gains 8 reach and costs 1 less stamina. | **Akubra Diplomacy** · A hearing with a Media Crew gains 10 reach. |
 | Bob Brown | **Franklin River Blockade** · A Hostile Turf stop gains 8 reach and costs 1 less stamina. | **Tarkine Campfire** · A Forum or Listening Session gains 3 reach and costs 1 less stamina. |
-| Bob Katter | **Let a Thousand Blossoms Bloom** · A stop that costs travel gains 4 reach and costs 1 less stamina. | **The Crocodile Speech** · A Hostile Turf stop gains 10 reach. |
+| Bob Katter | **Let a Thousand Blossoms Bloom** · A stop that costs travel gains 4 reach and costs 1 less stamina. | **Punch Blokes in the Mouth for That** · A Hostile Turf stop gains 10 reach. |
 | Bob Hawke | **The Accord** · Union Organisers gain 6 reach and cost 2 less stamina. | **America’s Cup Morning** · At 55% Unity or more, plans gain 5 reach. |
 | John Curtin | **Look to America** · In the last week, plans gain 6 reach. | **Wartime Austerity** · A plan of cards costing 6 or less gains 3 reach and costs 1 less stamina. |
 | Paul Keating | **The Big Picture** · A Diary costing 4 or more gains 9 reach. | **I Want to Do You Slowly** · Your rival’s stop with a Media Diary gains 10 reach. |
@@ -154,7 +154,14 @@ Two strengths, no weakness.
 | Barnaby Joyce | **Weatherboard and Iron** · A Road Trip gains 9 reach. | **Defected from the Nats** · At 55% Unity or more, plans are 6 points riskier. |
 | Malcolm Roberts | **Empirical Evidence** · The Research Desk gains 6 reach and costs 1 less stamina. | **Fact-Checked** · A TV Debate loses 6 reach. |
 | Cory Bernardi | **Weekly Dose of Common Sense** · Reply to Residents gains 10 reach. | **Party of One** · Your Volunteers lose 5 reach. |
-| Mark Latham | **Ease the Squeeze** · Morning Radio gains 6 reach and costs 1 less stamina. | **That Handshake** · A hearing at your rival’s stop loses 8 reach. |
+
+## Two weaknesses
+
+No strength at all.
+
+| Leader | Weakness | Second weakness |
+| --- | --- | --- |
+| Mark Latham | **L-Plate Latham** · A plan of cards costing 10 or more loses 5 reach. | **That Handshake** · A hearing at your rival’s stop loses 8 reach. |
 
 ## The same people as candidates
 

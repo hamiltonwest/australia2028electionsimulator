@@ -2,22 +2,22 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import './beta-env.mjs'
 import './allSeats.mjs'
-const {leaderTraits,scenes,words,legend,named,helps}=await import('./leaderTraits.ts')
+const {leaderTraits,scenes,words,legend,dud,named,helps,hurts}=await import('./leaderTraits.ts')
 const {leaders}=await import('./calendar.ts'),{printed}=await import('./hand.ts'),{cards}=await import('./collection/catalogue.ts')
 const {copiesOf,newDeck,typeOf}=await import('./deck.ts'),{leaderPair,candidatePair,assess,begin,play}=await import('./cardRun.ts'),{localSites}=await import('./places.ts')
 const ids=Object.keys(leaderTraits)
 
 test('Every leader has a pair of their own, and no strength is printed twice',()=>{
  assert.deepEqual([...ids].sort(),Object.keys(leaders).sort())
- const good=ids.flatMap(i=>leaderTraits[i].filter((_,k)=>k===0||legend(i)).map(words)),bad=ids.filter(i=>!legend(i)).map(i=>words(leaderTraits[i][1]))
+ const good=ids.flatMap(i=>leaderTraits[i].filter((_,k)=>k===0&&!dud(i)||legend(i)).map(words)),bad=ids.flatMap(i=>leaderTraits[i].filter((_,k)=>k===1&&!legend(i)||dud(i)).map(words))
  const names=ids.flatMap(i=>leaderTraits[i].map(h=>h[0]))
  assert.equal(new Set(good).size,good.length,good.filter((x,k)=>good.indexOf(x)!==k).join());assert.equal(new Set(bad).size,bad.length,bad.filter((x,k)=>bad.indexOf(x)!==k).join());assert.equal(new Set(names).size,names.length)
  for(const half of [good,bad]){const n={};for(const w of half){const s=w.replace(/ (gains?|loses?|costs?|is|are) .*/,'');n[s]=(n[s]??0)+1}for(const [s,k] of Object.entries(n))assert(k<=4,s+' '+k)}
- for(const i of ids)for(const h of leaderTraits[i]){assert(h[0].length<=32,h[0]);assert(words(h).length<=80,words(h));assert(!words(h).includes('undefined'))}
+ for(const i of ids)for(const h of leaderTraits[i]){assert(h[0].length<=34,h[0]);assert(words(h).length<=80,words(h));assert(!words(h).includes('undefined'))}
 })
-test('Vault Legends have two strengths, and everyone else has one of each',()=>{
+test('Vault Legends have two strengths, Latham has two weaknesses, and everyone else has one of each',()=>{
  const vault=cards.filter(c=>c.kind==='vault').map(c=>c.person);assert.equal(vault.length,18)
- for(const i of ids){const n=leaderTraits[i].map(h=>Object.values(h[2]));assert(n[0].every(x=>x>0),i);assert(n[1].every(x=>vault.includes(i)?x>0:x<0),i);assert.equal(legend(i),vault.includes(i),i);assert.equal(helps(leaderTraits[i][1][0]),vault.includes(i),i)}
+ for(const i of ids){const n=leaderTraits[i].map(h=>Object.values(h[2]));assert(n[0].every(x=>i==='mark_latham'?x<0:x>0),i);assert.equal(dud(i),i==='mark_latham');assert.equal(hurts(leaderTraits[i][0][0]),dud(i),i);assert(n[1].every(x=>vault.includes(i)?x>0:x<0),i);assert.equal(legend(i),vault.includes(i),i);assert.equal(helps(leaderTraits[i][1][0]),vault.includes(i),i)}
 })
 test('A strength and a weakness do not keep cancelling, and each can happen',()=>{
  const worlds=[1,5,9,13,17,20].flatMap(turn=>[['large',true],['medium',false],['small',false],['medium',true]].flatMap(([size,near])=>[0,2].flatMap(held=>[40,50,60].flatMap(unity=>[true,false].map(issue=>({turn,area:{size,near},held,unity,issue,repeat:(turn+held+unity+size.length+Number(issue))%3===0}))))))
@@ -25,7 +25,7 @@ test('A strength and a weakness do not keep cancelling, and each can happen',()=
  for(const i of ids){
   const [[,a],[,b]]=leaderTraits[i];let up=0,both=0,down=0
   for(const p of plans)for(const w of worlds){const x={...p,...w},on=scenes[a][1](x),off=scenes[b][1](x);up+=on;down+=off;both+=on&&off}
-  assert(up&&down,i);if(!legend(i))assert(both/up<=.6,i+' cancels '+Math.round(100*both/up)+'%')
+  assert(up&&down,i);if(!legend(i)&&!dud(i))assert(both/up<=.6,i+' cancels '+Math.round(100*both/up)+'%')
  }
 })
 test('A leader and the same person as a candidate have separate traits, and both are counted',async()=>{
@@ -70,7 +70,7 @@ test('A deck holds two of each card that helps your leader',()=>{
  for(const i of ids)for(let seed=0;seed<4;seed++){
   const d=newDeck(seed,named(i)),have=[0,1,2].flatMap(r=>copiesOf(d,r).map(typeOf))
   for(const r of [0,1,2])assert.equal(copiesOf(d,r).length,20)
-  for(const [k,h] of leaderTraits[i].entries())if(named(i).includes(h[1]))assert(have.filter(x=>x===h[1]).length>=(k===0||legend(i)?2:1),i+' '+h[1])
+  for(const [k,h] of leaderTraits[i].entries())if(named(i).includes(h[1]))assert(have.filter(x=>x===h[1]).length>=(k===0&&!dud(i)||legend(i)?2:1),i+' '+h[1])
  }
 })
 test('No screen keeps the old discount for Albanese in the beta',async()=>{

@@ -12,8 +12,8 @@ with sync_playwright() as w:
  for width,height in [(1440,900),(390,844),(320,640)]:
   p=b.new_page(viewport={'width':width,'height':height});p.set_default_timeout(20000);errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
   p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#play');p.locator('.bd-ticket').first.wait_for(state='attached')
-  p.evaluate("s=>localStorage.setItem('beta_'+document.querySelector('meta[name=campaign-build]').content+'_campaign_national_1_ALP_blues_newrules',JSON.stringify(s))",save)
-  start_national(p,'ALP','New Rules');p.locator('.natNight .nSkipBtn').wait_for()
+  p.evaluate("s=>localStorage.setItem('beta_'+document.querySelector('meta[name=campaign-build]').content+'_campaign_national_1_ALP_blues',JSON.stringify(s))",save)
+  start_national(p,'ALP');p.locator('.natNight .nSkipBtn').wait_for()
   # While the count runs, nothing on the page gives the ending away.
   assert not p.locator('.natTitle').count() and 'Counting' in p.locator('.topBar').inner_text(),p.locator('.topBar .score').inner_text()
   assert p.get_by_role('button',name='Wikipedia').is_disabled()
@@ -32,7 +32,7 @@ with sync_playwright() as w:
   text=p.evaluate("()=>{const e=document.querySelector('.wikiPage'),f=e.querySelector('iframe');return (f?.contentDocument?.body?.innerText??'')+e.innerText}");assert '2028' in text and str(seats[0]) in text and str(seats[1]) in text,text[:300]
   if shots:p.screenshot(path=f'{shots}/night_{width}_wiki.png')
   # A second visit goes straight to the result.
-  p.reload();start_national(p,'ALP','New Rules');p.locator('.natTitle').wait_for();assert p.locator('.natTitle').inner_text()==title and not p.locator('.nSkipBtn').count()
+  p.reload();start_national(p,'ALP');p.locator('.natTitle').wait_for();assert p.locator('.natTitle').inner_text()==title and not p.locator('.nSkipBtn').count()
   assert not errors,errors
   print(width,'passed',title,seats,flush=True);p.close()
  b.close()

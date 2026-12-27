@@ -1,6 +1,6 @@
 // Every leader's own pair, for the beta. The words are built from the same entry the game reads, so a card can't say one thing and do another.
 // Each strength and weakness comes from the leader's public record: their job, their style or a well-known moment. Nothing private.
-// Vault Legends have two strengths and no weakness. The same person's candidate card has its own, simpler pair in candidateTraits.ts.
+// Vault Legends have two strengths and no weakness. Mark Latham has two weaknesses and no strength. The same person's candidate card has its own, simpler pair in candidateTraits.ts.
 import {atRival,isForum,type Card} from './hand.ts'
 import type {Stop} from './memberEffects.ts'
 
@@ -139,7 +139,8 @@ export const leaderTraits:Record<string,[Half,Half]>={
  barnaby_joyce:[['Weatherboard and Iron','road',r(9)],['Defected from the Nats','united',o(-6)]],
  malcolm_roberts:[['Empirical Evidence','research',s(1,{r:6})],['Fact-Checked','night',r(-6)]],
  cory_bernardi:[['Weekly Dose of Common Sense','letters',r(10)],['Party of One','volunteers',r(-5)]],
- mark_latham:[['Ease the Squeeze','radio',s(1,{r:6})],['That Handshake','rivalH',r(-8)]],
+ // The one dud: two weaknesses, by the owner's decision
+ mark_latham:[['L-Plate Latham','dear',r(-5)],['That Handshake','rivalH',r(-8)]],
  // Vault Legends: two strengths
  robert_menzies:[['The Forgotten People','radio',r(11)],['Father of the Party','strong',r(5)]],
  john_howard:[['Howard’s Battlers','callin',r(13)],['Morning Power Walk','walk',s(1,{r:4})]],
@@ -151,7 +152,7 @@ export const leaderTraits:Record<string,[Half,Half]>={
  doug_anthony:[['PM from the Caravan','road',s(1,{r:10})],['Country Party Heir','farM',r(7)]],
  tim_fischer:[['Boy from Boree Creek','platform',s(1,{r:8})],['Akubra Diplomacy','hearingM',r(10)]],
  bob_brown:[['Franklin River Blockade','hostile',s(1,{r:8})],['Tarkine Campfire','hearing',s(1,{r:3})]],
- bob_katter:[['Let a Thousand Blossoms Bloom','far',s(1,{r:4})],['The Crocodile Speech','hostile',r(10)]],
+ bob_katter:[['Let a Thousand Blossoms Bloom','far',s(1,{r:4})],['Punch Blokes in the Mouth for That','hostile',r(10)]],
  bob_hawke:[['The Accord','union',s(2,{r:6})],['America’s Cup Morning','united',r(5)]],
  john_curtin:[['Look to America','late',r(6)],['Wartime Austerity','cheap',s(1,{r:3})]],
  paul_keating:[['The Big Picture','bigDiary',r(9)],['I Want to Do You Slowly','rivalM',r(10)]],
@@ -166,11 +167,13 @@ export function words([,when,pays]:Half){
  const many=/plans$|^(Station Greetings|Talkback Calls|Your Volunteers|Media Advisers|Union Organisers|Volunteer Drivers|Branch Mentors)$/.test(scenes[when][0]),text=part.join(' and ')
  return scenes[when][0]+' '+(many?text.replace(/\bgains\b/,'gain').replace(/\bloses\b/,'lose').replace(/\bcosts\b/,'cost').replace(/\bis\b/,'are'):text)+'.'
 }
-/** A Vault Legend: the second half helps too. */
 /** Name and words for both halves, in the order the cards print them. */
 export const pairOf=(id:string):string[]=>leaderTraits[id].flatMap(h=>[h[0],words(h)])
 export const personal=(id?:string)=>!!id&&Object.hasOwn(leaderTraits,id)
+/** A Vault Legend: the second half helps too. */
 export const legend=(id:string)=>!!leaderTraits[id]&&Object.values(leaderTraits[id][1][2]).every(n=>n>0)
+/** Both halves hurt. */
+export const dud=(id:string)=>!!leaderTraits[id]&&Object.values(leaderTraits[id][0][2]).every(n=>n<0)
 /** What today's plan gets from one leader. */
 export function traitsFor(id:string,p:Scene){
  let reach=0,discount=0,odds=0;const on:string[]=[]
@@ -181,7 +184,10 @@ export function traitsFor(id:string,p:Scene){
  return {reach,discount,odds,on}
 }
 /** The cards a leader's traits name. A deck holds two of each card that helps them, and one of a card that hurts. */
-export const named=(id:string)=>(leaderTraits[id]??[]).flatMap((h,k)=>/^(market|home|swing|hostile|studio|platform|hall|tv|road|office|radio|rally|walk|post|policy|doors|listen|forum|commute|callin|night|letters|photo|leaflet|volunteers|media|blitz|research|phones|press|union|camera|drivers|digital|mentors)$/.test(h[1])?k===0||legend(id)?[h[1],h[1]]:[h[1]]:[])
+export const named=(id:string)=>(leaderTraits[id]??[]).flatMap((h,k)=>/^(market|home|swing|hostile|studio|platform|hall|tv|road|office|radio|rally|walk|post|policy|doors|listen|forum|commute|callin|night|letters|photo|leaflet|volunteers|media|blitz|research|phones|press|union|camera|drivers|digital|mentors)$/.test(h[1])?k===0&&!dud(id)||legend(id)?[h[1],h[1]]:[h[1]]:[])
 const second=new Set(Object.keys(leaderTraits).filter(legend).map(i=>leaderTraits[i][1][0]))
 /** The second panel on a card is green when it is a Legend's second strength. */
 export const helps=(name:string)=>second.has(name)
+const sore=new Set(Object.keys(leaderTraits).filter(dud).map(i=>leaderTraits[i][0][0]))
+/** The first panel is red when even that half hurts. */
+export const hurts=(name:string)=>sore.has(name)

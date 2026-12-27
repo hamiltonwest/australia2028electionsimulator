@@ -18,8 +18,8 @@ with sync_playwright() as w:
   def shot(n):
    if shots:p.wait_for_timeout(250);p.screenshot(path=f'{shots}/ev_{width}_{n}.png')
   p.goto('http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#play');p.locator('.bd-ticket').first.wait_for(state='attached')
-  start_national(p,party,'New Rules')
-  saved=lambda:p.evaluate("()=>{const k=Object.keys(localStorage).find(k=>k.includes('campaign_national')&&k.endsWith('_newrules'));return JSON.parse(localStorage.getItem(k))}")
+  start_national(p,party)
+  saved=lambda:p.evaluate("()=>{const k=Object.keys(localStorage).find(k=>k.includes('campaign_national'));return JSON.parse(localStorage.getItem(k))}")
   seen=[]
   for step in range(90):
    p.wait_for_timeout(140)
@@ -33,7 +33,7 @@ with sync_playwright() as w:
     # Escape can't skip it, and a reload brings the same one back.
     p.keyboard.press('Escape');p.wait_for_timeout(60);assert p.locator('.natq').is_visible()
     if day==2 or n==2:
-     text=p.locator('.natq h2').inner_text();p.reload();start_national(p,party,'New Rules');p.locator('.natq').wait_for();assert p.locator('.natq h2').inner_text()==text
+     text=p.locator('.natq h2').inner_text();p.reload();start_national(p,party);p.locator('.natq').wait_for();assert p.locator('.natq h2').inner_text()==text
     p.locator('.nqOption:enabled').nth(day%2).click();assert p.locator('.nqOption[aria-checked=true]').count()==1
     # Two taps on the same answer give one answer.
     p.evaluate("()=>{const g=document.querySelector('.nqGo');g.click();g.click()}");p.wait_for_timeout(120);seen.append(('answer',day));continue

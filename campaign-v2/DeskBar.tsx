@@ -40,9 +40,9 @@ export function Pop({label,className='',width=370,body,children,title}:{title?:s
 }
 
 const ways={
- local:{unity:['Branch Mentors at the rival’s stop, +10','Quiet Preparation the turn after Full Mobilisation, +10','Decisions · Branch Mediation +20, or a free Team Meeting +15 at 33% or less'],
+ local:{unity:['Branch Mentors at the rival’s stop, +10','Quiet Preparation the turn after Full Mobilisation, +10','Office · a free Team Meeting, +15 at 33% or less','Party Intervention from the Office, +20 for 10 Support'],
   support:['Promise a return hearing and keep it, +10','Marathon Rally when it succeeds, +10','Listening Session at 33% or less, +10']},
- national:{unity:['Decisions · Backbench Peace Summit, +20','Branch Mentors when a visit backfires, +10','Decisions · a free Team Meeting +15 at 33% or less'],
+ national:{unity:['Party Intervention from Campaign HQ, +20 for 10 Confidence','Branch Mentors when a visit backfires, +10','Office · a free Team Meeting, +15 at 33% or less'],
   support:['Promise a state hearing and keep it, +10','Marathon Rally when it succeeds, +10','Listening Session on a repeat visit or at 33% or less, +10']}
 }
 /** A gauge around its icon. */
@@ -58,11 +58,11 @@ function TrackStat({track,tracks,projection,risk,last,recent}:{track:'unity'|'su
  const next=nextSlotAt(value),causes=recent?.changes.filter(c=>c[track])??[]
  return <Pop label={name} className="stat" body={<>
   <h3><span><ModIcon of={icon}/>{name}</span> <strong>{value}%</strong></h3>
-  <div className="gauge" aria-hidden="true"><i style={{transform:`scaleX(${value/100})`}}/><u style={{left:'33.500%'}}/><u style={{left:'66.500%'}}/><u className="mark75" style={{left:'75%'}}/></div>
+  <div className="gauge" aria-hidden="true"><i style={{transform:`scaleX(${value/100})`}}/><u style={{left:'33.500%'}}/><u style={{left:'66.500%'}}/></div>
   <div className="gaugeKey" aria-hidden="true"><span>1 {row}</span><span>2 {row}</span><span>3 {row}</span></div>
   <dl>
-   <dt>Now</dt><dd>Draw {slots} {row} card{slots===1?'':'s'} each turn{value<=30?'. Low '+short+' adds risk':value>=75?'. A 20-point action is open in Decisions':''}</dd>
-   <dt>Next</dt><dd>{next?next-value+' more for another '+row+' card':value<75?75-value+' more opens a special action in Decisions':'You are at the highest level'}</dd>
+   <dt>Now</dt><dd>Draw {slots} {row} card{slots===1?'':'s'} each turn{value<=30?'. Low '+short+' adds risk':''}</dd>
+   <dt>Next</dt><dd>{next?next-value+' more for another '+row+' card':'You are at the highest level'}</dd>
    <dt>Your Plan</dt><dd>{projection?path(value,good,bad):'Choose three cards to see the change'}</dd>
    <dt>Last Turn</dt><dd>{causes.length?causes.map(c=>c.name+' '+(c[track]>0?'+':'−')+Math.abs(c[track])).join(' · '):'No change'}</dd>
   </dl>
@@ -105,7 +105,7 @@ export function TopBar({party,portrait,name,role,you,score,polls,seats,tally,tra
    <Pop label="Political Power" className="stat" body={<>
     <h3><span><ModIcon of="power"/>Political Power</span> <strong>{pp.balance}</strong></h3>
     <div className="gauge" aria-hidden="true"><i style={{transform:`scaleX(${pp.balance/100})`}}/></div>
-    <dl><dt>Now</dt><dd>{pp.balance} of 100. Spend it in Decisions{tracks.scope==='local'?' or on one redraw each turn':''}</dd>
+    <dl><dt>Now</dt><dd>{pp.balance} of 100. Spend it {tracks.scope==='local'?'in the Electorate Office, or on one redraw each turn':'at Campaign HQ'}</dd>
      <dt>Next</dt><dd>{last||done?'No more income':'+'+gain+' next turn at your current Unity'}</dd>
      <dt>Last Entry</dt><dd>{daily?dayName(entry.turn):'Turn '+entry.turn} · {entry.source} · {entry.change>0?'+':''}{entry.change}</dd></dl>
    </>}><Ring of="power" share={pp.balance}/><span className="statText"><span className="statValue"><Ticker value={pp.balance}/></span><span className="statName">Power</span>{!last&&!done&&<span className="nextUp" data-mod="power">{pp.balance>=100?'Full':'+'+gain+' next'}</span>}</span></Pop>
@@ -157,7 +157,7 @@ export function Gallery({dialog,national=false}:{dialog:React.RefObject<HTMLDial
   </div></dialog>
 }
 const key:[Modifier,string,string][]=[['stamina','Stamina','What a card costs. Resets each turn'],['reach','Reach','Voters a card gets to'],['unity','Unity','Sets how many Crew cards you draw'],['support','Support','Local. Sets how many Diary cards you draw'],['confidence','Confidence','National. Sets how many Diary cards you draw'],
- ['power','Power','Pays for Decisions'],['funds','Funds','Pays for national visits'],['risk','Risk','Chance the visit backfires'],['pitch','Pitch','Helps win the national headline'],['pressure','Pressure','What the rival gains if you leave them alone'],['travel','Travel','Crossing a state border'],['votes','Points','Change in the vote'],['pair','Pair','A bonus for playing cards together']]
+ ['power','Power','Pays for perks, Advantages and Bookings'],['funds','Funds','Pays for national visits'],['risk','Risk','Chance the visit backfires'],['pitch','Pitch','Helps win the national headline'],['pressure','Pressure','What the rival gains if you leave them alone'],['travel','Travel','Crossing a state border'],['votes','Points','Change in the vote'],['pair','Pair','A bonus for playing cards together']]
 export function Menu({rules,leave,leaveLabel,gallery,close,dev}:{rules:ReactNode,leave:()=>void,leaveLabel:string,gallery:()=>void,close:()=>void,dev?:ReactNode}){
  return <><h3>Menu</h3><Playback/>
   <details className="rules"><summary>Rules</summary>{rules}</details>

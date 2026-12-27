@@ -60,38 +60,38 @@ const portraits={
 }
 // The top bar needs one face, so the Coalition uses the member directory portrait there.
 const barArt={ALP:portraitOf('Anthony Albanese'),COA:portraitOf('Angus Taylor')}
-const key=(party:Party,scenario:Scenario,rules?:'new')=>trialPrefix+'campaign_national_1_'+party+'_'+scenario+(rules?'_newrules':'')
-const fresh=(party:Party,scenario:Scenario,base?:BaseCity,rules?:'new'):Leadership=>({...(rules?{rules,office:[],deck:true as const,events:true as const}:{}),experiment:trial||undefined,party,scenario,...(trial&&base?{base}:{}),seed:crypto.getRandomValues(new Uint32Array(1))[0],orders:[]})
-function load(party:Party,scenario:Scenario,rules?:'new'){
+const key=(party:Party,scenario:Scenario)=>trialPrefix+'campaign_national_1_'+party+'_'+scenario
+const fresh=(party:Party,scenario:Scenario,base?:BaseCity):Leadership=>({...(trial?{rules:'new' as const,office:[],deck:true as const,events:true as const}:{}),experiment:trial||undefined,party,scenario,...(trial&&base?{base}:{}),seed:crypto.getRandomValues(new Uint32Array(1))[0],orders:[]})
+function load(party:Party,scenario:Scenario){
  try{
-  const raw=localStorage.getItem(key(party,scenario,rules))
-  if(!raw)return fresh(party,scenario,undefined,rules)
+  const raw=localStorage.getItem(key(party,scenario))
+  if(!raw)return fresh(party,scenario)
   const save:Leadership=JSON.parse(raw)
-  if(save.party!==party||save.scenario!==scenario||save.rules!==rules)return null
+  if(save.party!==party||save.scenario!==scenario||trial&&save.rules!=='new')return null
   leadership(save,d,window.ENGINE.count,defaults)
   return save
  }catch{return null}
 }
 
-export function Federal({back,start}:{back:()=>void,start?:{party:Party,scenario:Scenario,base?:BaseCity,rules?:'new'}}){
+export function Federal({back,start}:{back:()=>void,start?:{party:Party,scenario:Scenario,base?:BaseCity}}){
  const [scenario,setScenario]=useState<Scenario>(start?.scenario??(trial?'blues':'tight'))
  const [save,set]=useState<Leadership|undefined>(()=>{
   if(!start)return undefined
-  const saved=load(start.party,start.scenario,start.rules)
-  if(!saved)return fresh(start.party,start.scenario,start.base,start.rules)
+  const saved=load(start.party,start.scenario)
+  if(!saved)return fresh(start.party,start.scenario,start.base)
   return !saved.orders.length&&start.base&&saved.base!==start.base?{...saved,base:start.base}:saved
  })
- const [first]=useState(()=>{if(!start)return false;try{return !localStorage.getItem(key(start.party,start.scenario,start.rules))}catch{return false}})
+ const [first]=useState(()=>{if(!start)return false;try{return !localStorage.getItem(key(start.party,start.scenario))}catch{return false}})
  useEffect(()=>{if(start&&save)record(save)},[])
  const [warning,warn]=useState('')
  const [resumed,resume]=useState(false)
  const [deal,setDeal]=useState(false)
  function record(s:Leadership){
   let isNew=false
-  try{isNew=!localStorage.getItem(key(s.party,s.scenario,s.rules))}catch{}
+  try{isNew=!localStorage.getItem(key(s.party,s.scenario))}catch{}
   resume(!save&&!!s.review)
   setDeal(!s.review&&(isNew||!!save?.review||!!save&&!s.orders.length))
-  try{localStorage.setItem(key(s.party,s.scenario,s.rules),JSON.stringify(s));warn('')}
+  try{localStorage.setItem(key(s.party,s.scenario),JSON.stringify(s));warn('')}
   catch{warn('Storage unavailable. Progress is temporary.')}
   set(s)
   window.scrollTo(0,0)
@@ -226,7 +226,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
     menu={close=><Menu close={close} leave={back} leaveLabel="Back to leaders" gallery={()=>gallery.current?.showModal()} rules={<>
      <p>Play one Venue, one Diary and one Crew card. Win 76 of 150 seats.</p>
      <p>On the evening of day 8, set your national how-to-vote order and decide whether to swap preferences.</p>
-     <p>Changing states costs 1 stamina unless you take Volunteer Drivers, or it is your first trip of the week to your campaign base’s state. Successful visits build standing in that state from 0 to 3 (+0.02 points a step).</p>
+     <p>Changing states costs 1 stamina unless you take Volunteer Drivers, or it is your first trip of the week to your campaign base’s state. Successful visits build standing in that state from 0 to 3 (+0.08 points a step).</p>
      <p>You always draw three Venues. Party Unity sets your Crew cards and Public Confidence sets your Diary cards.</p>
      <p>The cheapest Diary cards run a volunteer drive. Media costing 3 or more buys an ad blitz when funds allow. Others hold a town hall. Funds recover by 2 each turn.</p>
      {hq&&<p>Campaign HQ opens every second evening. Perks work until the count, Advantages work once, and a Booking puts a card in tomorrow’s hand. You earn 10 Power each morning.</p>}
@@ -261,7 +261,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
       if(stop)target(stop)
      }} pp={pp} target={spread} setTarget={setSpread} tracks={tracks} previous={trips.at(-1)?.cards??[]} deal={deal} key={turn} tour={tour} poll={result} desk={desk} turn={turn} party={party} route={route} venue={venue} select={choose} heldStop={heldStop} holdStop={n=>{remember(undefined);holdStop(n)}} commit={commit}/>:
      <NationalNight party={party} leader={r.name} home={r.home} seed={save.seed} scenario={scenario} result={result} start={polls[0]} goal={goal} deal={save.ticket&&strategyName(save.ticket.deal)} verdict={save.review?'':seatVerdict(polls[0].tally[party],seats)} onCount={setCounting} talks={talks} offer={t=>{if(talks&&!talks.plan)record({...save,talks:[...(save.talks??[]),t]})}}
-      rewards={!save.review&&orders.length===DAYS&&<Rewards leaderId={nationalId(party)} id={['national',party,scenario,save.seed].join('/')} won={result.government===party} goal={hit} label="Seat target"/>} actions={<button type="button" onClick={()=>{target(r.home);redirect(undefined);record(fresh(party,scenario,save.base,save.rules))}}>New Campaign</button>}/>}
+      rewards={!save.review&&orders.length===DAYS&&<Rewards leaderId={nationalId(party)} id={['national',party,scenario,save.seed].join('/')} won={result.government===party} goal={hit} label="Seat target"/>} actions={<button type="button" onClick={()=>{target(r.home);redirect(undefined);record(fresh(party,scenario,save.base))}}>New Campaign</button>}/>}
    </main>
    <Gallery national dialog={gallery}/>
   </div>

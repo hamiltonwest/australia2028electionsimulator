@@ -20,13 +20,12 @@ with sync_playwright() as w:
   touch=width<980 and full;ctx=b.new_context(viewport={'width':width,'height':height},has_touch=bool(touch),is_mobile=bool(touch));p=ctx.new_page();p.set_default_timeout(12000)
   errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
   url='http://127.0.0.1:'+sys.argv[1]+'/campaign-build/?effects=1#play';p.goto(url)
-  key=p.evaluate("""()=>{const k='beta_'+document.querySelector('meta[name=campaign-build]').content+'_campaign_v2_7_blues_Dickson_ali_france_anthony_albanese_newrules'
+  key=p.evaluate("""()=>{const k='beta_'+document.querySelector('meta[name=campaign-build]').content+'_campaign_v2_7_blues_Dickson_ali_france_anthony_albanese'
    localStorage.setItem(k,JSON.stringify({experiment:true,version:3,revision:1,leader:'anthony_albanese',nominee:'ali_france',orders:[],seed:55,redraw:false,rules:'new',practice:true,office:[],deck:true}));return k}""")
-  seed_collection(p)
+  seed_collection(p);p.reload()
   def enter():
    p.locator('.bd-ticket[data-seat="Dickson"]').click();p.wait_for_timeout(250)
    if p.locator('.bd-dock').is_visible():p.locator('.bd-steps button').nth(2).click();p.wait_for_timeout(500)
-   p.get_by_role('radio',name='New Rules').click()
    (p.locator('.bd-dock .bd-start') if p.locator('.bd-dock').is_visible() else p.locator('.bd-race .bd-start')).click()
    p.locator('.cdesk.bd').wait_for(state='detached');p.locator('.loadScreen').wait_for(state='detached');p.locator('[data-card],.officeOver .ofOn,.commit,.advance').first.wait_for(state='attached');p.wait_for_timeout(1200)
   saved=lambda:p.evaluate('k=>JSON.parse(localStorage.getItem(k))',key)

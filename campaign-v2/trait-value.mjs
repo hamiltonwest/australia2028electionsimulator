@@ -4,7 +4,7 @@ import './beta-env.mjs'
 import './allSeats.mjs'
 const {assess,begin,commit,play,reply}=await import('./cardRun.ts'),{combinations}=await import('./hand.ts'),T=await import('./leaderTraits.ts'),{act}=await import('./office.ts')
 const {localSites}=await import('./places.ts'),{homes}=await import('./progress.ts')
-const all=Object.keys(T.leaderTraits).filter(i=>i!=='katter_kennedy'),only=process.argv.slice(3),n=+(process.argv[2]??6),rows=[]
+const all=Object.keys(T.leaderTraits).filter(i=>i!=='katter_kennedy'&&!T.dud(i)),only=process.argv.slice(3),n=+(process.argv[2]??6),rows=[]
 const worth=t=>t.reach+4*t.discount+.35*t.odds,at=a=>a.power*Math.min(1,a.odds/100+.25)-.4*Math.max(0,a.cost-9)
 for(const id of only.length?only:all){
  let days=0,net=0,up=0,used=0,good=0,both=0

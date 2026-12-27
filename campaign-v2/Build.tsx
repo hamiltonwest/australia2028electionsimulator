@@ -296,7 +296,7 @@ function Mood({scenario,tally,total}:{scenario:Scenario,tally:Record<string,numb
    return <li key={code} style={{'--p':official[code]} as CSSProperties} title={partyNames[code]+' '+v.toFixed(1)+'%'}><em>{code==='OTH'?'Others':<img src={'../assets/img/logos/'+{ALP:'alp',COA:'lnp',ON:'onp',GRN:'grn'}[code]+'.png'} alt={partyNames[code]}/>}</em><b>{v.toFixed(1)}</b></li>})}</ul>
   <p className="seats">{houseLine(tally,total,' · ')}</p><small>{m.polls}</small></div>
 }
-export type LocalStart={rules?:'new',seat:SeatName,nominee:Nominee,leader:Leader,scenario:Scenario}
+export type LocalStart={seat:SeatName,nominee:Nominee,leader:Leader,scenario:Scenario}
 export function useAlbum(){
  const [revision,refresh]=useState(0)
  useEffect(()=>{
@@ -310,7 +310,7 @@ export function useAlbum(){
 }
 export const albumArt=(c:Edition)=><Cork name={c.name} seat={c.seat!} party={c.party} photo={imageOf(c.name)} fallback={c.art}/>
 
-export function Build({local,national,ticket:initial,home:menuHome}:{home:()=>void, ticket?:PackTicket,local:(s:LocalStart)=>void,national:(party:Party,scenario:Scenario,base:BaseCity,rules?:'new')=>void}){
+export function Build({local,national,ticket:initial,home:menuHome}:{home:()=>void, ticket?:PackTicket,local:(s:LocalStart)=>void,national:(party:Party,scenario:Scenario,base:BaseCity)=>void}){
  const selected=initial&&'seat' in initial?initial:undefined
  const [mode,setMode]=useState<'local'|'national'>(initial&&!selected?'national':'local')
  const [seat,setSeat]=useState<string>(selected?.seat??'Corio')
@@ -318,7 +318,7 @@ export function Build({local,national,ticket:initial,home:menuHome}:{home:()=>vo
  const [base,setBase]=useState<BaseCity>('Sydney')
  const [query,setQuery]=useState('')
  const [filter,setFilter]=useState<Filter>('All')
- const [scenario,setScenario]=useState<Scenario>('blues'),[rules,setRules]=useState<'new'|undefined>('new')
+ const [scenario,setScenario]=useState<Scenario>('blues')
  const [pickedLeader,setLeader]=useState<Leader>(selected?.leader??incumbent)
  const [pickedNominee,setNominee]=useState<Nominee|undefined>(selected?.nominee)
  const [step,setStep]=useState(initial?1:0)
@@ -392,12 +392,12 @@ export function Build({local,national,ticket:initial,home:menuHome}:{home:()=>vo
    el.removeEventListener('scroll',onScroll)
   }
  },[])
- const saveKey=trialPrefix+'campaign_national_1_'+party+'_'+scenario+(rules?'_newrules':'')
+ const saveKey=trialPrefix+'campaign_national_1_'+party+'_'+scenario
  useEffect(()=>{
   try{const raw=localStorage.getItem(saveKey);if(raw){const s=JSON.parse(raw);if(s.base&&Object.hasOwn(baseCities,s.base))setBase(s.base)}}catch{}
  },[saveKey])
  const saveLabel=mode==='national'?status(saveKey):
-  ready&&nominee?status(slot(leader,nominee,seat as SeatName,scenario,rules)):'Not playable yet'
+  ready&&nominee?status(slot(leader,nominee,seat as SeatName,scenario)):'Not playable yet'
  const required=mode==='national'?[nationalId(party)]:nominee?[(nominees[nominee].grade==='V'?'vault:':'candidate:')+nominee,leaderId(leader)]:[]
  const missing=required.filter(id=>!canUse(album,id))
  const locked=missing.map(id=>byId.get(id)).map(c=>c?packName(c):'Card unavailable').join(' + ')
@@ -412,7 +412,7 @@ export function Build({local,national,ticket:initial,home:menuHome}:{home:()=>vo
   }catch{setTrouble('Could not verify your collection.');return}
   const pace=animationPace()
   leave(true)
-  setTimeout(()=>mode==='national'?national(party,scenario,base,rules):local({seat:seat as SeatName,nominee:nominee!,leader,scenario,...(rules?{rules}:{})}),420*pace)
+  setTimeout(()=>mode==='national'?national(party,scenario,base):local({seat:seat as SeatName,nominee:nominee!,leader,scenario}),420*pace)
  }
 
  const lead=leaders[leader]
@@ -559,8 +559,6 @@ export function Build({local,national,ticket:initial,home:menuHome}:{home:()=>vo
     </>}
     <p className="bd-label">Starting Conditions</p>
     <div className="bd-seg" role="radiogroup" aria-label="Starting Conditions">{betaScenarios.map(k=><button key={k} role="radio" aria-checked={scenario===k} onClick={()=>setScenario(k)}>{scenarios[k].title}</button>)}</div>
-    <p className="bd-label">Card Rules</p><div className="bd-seg" role="radiogroup" aria-label="Card Rules"><button role="radio" aria-checked={!!rules} onClick={()=>setRules('new')}>New Rules</button><button role="radio" aria-checked={!rules} onClick={()=>setRules(undefined)}>Old Rules</button></div>
-     <p className="bd-rules">{rules?<>Neighbouring cards that match pay +2 reach. Each row is a deck of 20 cards, and you can see what comes next. Special pairs change the map, and your rival says what’s coming. {mode==='local'?'The Electorate Office':'Campaign HQ'} opens every second evening and replaces Decisions.</>:<>The earlier beta rules, with a fresh hand each day and Decisions instead of {mode==='local'?'the Electorate Office':'Campaign HQ'}.</>} Each set of rules keeps its own save, and both pay rewards.</p>
     <Mood scenario={scenario} tally={forecast.tally} total={forecast.rows.length}/>
     {locked&&<p className="bd-trouble" role="status">Requires {locked}</p>}
     {trouble&&<p className="bd-trouble" role="alert">{trouble}</p>}

@@ -26,7 +26,7 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 **P4.0–P4.9 are in beta.** P4.0 indexes 266 editions. P4.1 brings across ownership and balances. P4.2 adds card inspection to Build. P4.3 adds the binder and pack locks. Fresh profiles start with Marles in Corio and Albanese as Labor leader. Other editions require pack ownership. P4.4 pays repeatable campaign rewards into the shared wallet. P4.5 adds regular pack opening from My Collection and doubles beta rewards. P4.6 adds the Pack Store, playable ticket previews and a shortcut to Build. P4.7 makes all 98 regular leaders playable on compatible local tickets. P4.8 enables all six Vault packs with the Classic gates, 1,000 Dust price and one new Legend per tear. P4.9 tracks mastery for each collected edition in election results, the binder and card backs. See [Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned).
 
-1. **N1 · New cards** ([CARD-CATALOGUE](CARD-CATALOGUE.md)): all 150 cards, finite decks and rarity are in New Rules. The B3 and B4 reviews by script and C5 are done too. Phase E, the national questions and debate, is in New Rules too. National election night and talks after a hung result are in the beta. New Rules became the beta’s default on 28 December 2026. Next is the rest of Phase F, then the jobs below that need a decision or real players.
+1. **N1 · New cards** ([CARD-CATALOGUE](CARD-CATALOGUE.md)): all 150 cards, finite decks and rarity are in New Rules. The B3 and B4 reviews by script and C5 are done too. Phase E, the national questions and debate, is in New Rules too. National election night and talks after a hung result are in the beta. New Rules became the beta’s only rules on 28 December 2026. Next is the rest of Phase F, then the jobs below that need a decision or real players.
 
 **Must do before the beta replaces the standard game**
 
@@ -50,8 +50,8 @@ From the design brief “The hand and the map”, Edition 3. Complete one stage 
 | N1.1 · Legible rules | In code, waiting for players | On each device, 8 of 10 new players name a pair and its price before tapping, 8 of 10 explain a pair lost in a swap, and 4 of 5 read a simple card in five seconds. |
 | N1.2 · Seven-day lab | In code. Provisional pass with simulated players | [How to run it](#the-n12-lab). In a 12-person comparison: 8 give up score now for a named later gain, 8 explain a delayed result, 7 describe two good lines in one hand, 8 prefer B+ for a reason tied to a decision, and at most 2 need help after day 8. |
 | N1.3 · Three new cards | Simulated. One held, two cut | [Results](#n13--three-new-cards-one-at-a-time). |
-| N1.4a · New rules, local campaign | The beta’s default since 28 December 2026 | [What it does](#n14a--new-card-rules-local-preview). |
-| N1.4b · New rules, national campaign | The beta’s default since 28 December 2026 | [What it does](#n14b--new-card-rules-national-preview). |
+| N1.4a · New rules, local campaign | The beta’s only rules since 28 December 2026 | [What it does](#n14a--new-card-rules-local-preview). |
+| N1.4b · New rules, national campaign | The beta’s only rules since 28 December 2026 | [What it does](#n14b--new-card-rules-national-preview). |
 | National swing | Live in the beta | Campaign quality now moves the House. Figures in [BALANCE-B2](BALANCE-B2.md#national-swing-27-december-2026). |
 | HQ1 · Campaign office | Standalone test built, waiting for players | [What it does](#hq1--the-campaign-office). On each input, 8 of 10 players predict a sale’s refund and how many purchases are left. |
 | HQ2a · Office in local campaigns | In New Rules, waiting for players | [What it does](#hq2a--the-office-in-local-campaigns). By day 10, 75% explain their strategy and 70% combine a perk with a card. A repeat visit takes under 20 seconds. |
@@ -117,7 +117,7 @@ Two faults the panel found in the lab itself, now fixed: day 11 made Front Page 
 
 ### N1.4a · New card rules, local preview
 
-**The beta’s default since 28 December 2026, by the owner’s decision.** It plays the full 21 days in any local seat, keeps its own save and pays the same rewards as the old rules. Setup → The Race → Card Rules → Old Rules brings the earlier beta back. The standard game is unchanged.
+**The beta’s only rules since 28 December 2026, by the owner’s decision.** Every beta campaign plays them and pays the usual rewards. The choice of rules, the old Decisions screen and the old saves are gone. The standard game is unchanged. The engine still runs without `rules:'new'`, because the standard game shares it and the balance comparisons need it.
 
 - **Links:** neighbours that match on Local or Media pay 2 reach each. Both save 1 stamina.
 - **Special pairs change the map:** Packed Hall and Taking the Fight to Them add 1 Standing. National Audience adds 1 in a second area. Inbox Cleared holds the rival’s target. Front Page banks a story. Morning Rush lets you choose tomorrow’s first Diary card.
@@ -522,7 +522,7 @@ All twelve pairings use the same fictional local race. Only the three numbered c
 
 ### N1.4b · New card rules, national preview
 
-The same switch as local, for either leader. It is also the default, keeps its own save and pays rewards.
+The same for either leader.
 
 - **Standing** is held by state, and each step is worth 0.08 points on a visit there.
 - **Teams** are placed in a state and spent on a later visit for half the day’s gain in a second seat.
@@ -873,7 +873,7 @@ In New Rules, for national campaigns. `nationalEvents.ts` has the schedule and r
 
 ## National election night
 
-National campaigns now end on a live count, for both sets of rules. `NationalNight.tsx` has the screen and `nationalNight.ts` the facts.
+National campaigns now end on a live count, for every beta campaign. `NationalNight.tsx` has the screen and `nationalNight.ts` the facts.
 
 - Every seat is declared state by state on the real map, at 1×, 2× or 4×, with Skip. The top bar follows the count, so it can’t give the ending away. The last day goes straight there for the same reason.
 - Then: the headline, your goal, seats won and lost since day one, each state, the five closest seats, and the same Wikipedia article as the local night.
@@ -900,7 +900,7 @@ After a hung national result you can talk to the crossbench. It is in every nati
 Every leader in the beta has a pair of their own: [the full list](LEADER-TRAITS.md). `leaderTraits.ts` holds one table, and both the words and the rules come from it. The standard game keeps its old traits.
 
 - No strength or weakness is printed twice, and a leader’s two halves rarely fire on the same plan.
-- The 18 Vault Legends have two strengths and no weakness as leaders.
+- The 18 Vault Legends have two strengths and no weakness as leaders. Mark Latham is the opposite: two weaknesses and no strength, by the owner’s decision. He has no candidate card.
 - The same person’s candidate card is separate: one everyday strength and one weakness from `candidateTraits.ts`. If one person holds both roles, both cards count in full.
 - A deck always holds two of each card a strength names, and one of a card a weakness names.
 - To change one, edit the table, run `leader-traits-doc.mjs`, then measure it with `trait-value.mjs`.

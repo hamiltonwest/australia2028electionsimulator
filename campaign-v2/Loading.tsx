@@ -7,7 +7,7 @@ import {animationPace} from './motion'
 import {DAYS} from './days'
 import './loading.css'
 
-const tips=['Far areas cost 1 stamina to reach.','Playing the same Diary card two days running earns less.','Early voting opens on Tuesday 18 April.','Meeting your rival at their stop clears the pressure they left.','Political Power stops at 100, so spend some in Decisions.']
+const tips=['Far areas cost 1 stamina to reach.','Playing the same Diary card two days running earns less.','Early voting opens on Tuesday 18 April.','Meeting your rival at their stop clears the pressure they left.','Political Power stops at 100, so spend some at the office.']
 type Props={kind:'local'|'national',title:string,line:string,seat?:string,done:()=>void}
 export function Loading({kind,title,line,seat,done}:Props){
  const [stages,setStages]=useState(0),[leaving,leave]=useState(false),[tip]=useState(()=>tips[Math.floor(Math.random()*tips.length)]),[shape,setShape]=useState<{d:string,box:[number,number,number,number]}[]>([])
