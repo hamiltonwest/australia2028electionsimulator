@@ -12,6 +12,7 @@ with sync_playwright() as playwright:
     tabs = page.locator('.wikiDesk nav button')
 
     def enter():
+        page.goto('about:blank')
         page.goto(url)
         start_local(page, 'Corio')
 

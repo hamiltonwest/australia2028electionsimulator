@@ -34,6 +34,16 @@ const run=s=>{run.save=s;let r=leadership(s,data,engine.count);if(r.asking)r=rep
 /** Strong play takes the best visible plan each day, middling one from the middle, weak the worst. Random picks any. Nobody sees a roll. */
 const pick=process.env.PERK!==undefined?{strong:p=>p[0]}:{strong:p=>p[0],middling:p=>p[p.length>>1],random:(p,s,i)=>p[Math.floor(roll(s,'swing',i)*p.length)],weak:p=>p.at(-1)}
 const q=(a,f)=>a[Math.min(a.length-1,Math.max(0,Math.round(f*(a.length-1))))]
+// TALKS=1 adds how often the result is hung, and how four ways of talking to the crossbench end.
+const {talks:hold}=await import('./negotiation.ts'),{formation}=await import('./wikiStory.js'),talked={}
+const policies={block:(o,t)=>o.find(x=>x[2].key===t.next)??o[0],full:o=>o.find(x=>x[1])??o[0],half:o=>o.find(x=>!x[1])??o[0],random:(o,t,k)=>o[Math.floor(roll(t.budget,'rt'+t.you,k)*o.length)]}
+function tryTalks(st,save,party,name){
+ const x=talked[name]??={runs:0,hung:0,offered:0,article:0,nights:0,win:{}};x.runs++;if(st.result.government)return;x.hung++;if(!st.talks)return;x.offered++
+ x.article+=formation(st.result.rows,st.result.tpp,save.seed).g===(party==='ALP'?0:1)
+ for(const [k,choose] of Object.entries(policies)){let m=[],t=st.talks
+  while(!t.plan){const o=t.groups.filter(g=>!g.fate&&g.willing).flatMap(g=>[[g.key,true,g,g.price],...(g.half?[[g.key,false,g,g.half.price]]:[])]).filter(o=>o[3]<=t.left).sort((a,b)=>b[2].seats.length/b[3]-a[2].seats.length/a[3]);const o1=choose(o,t,m.length);m=[...m,[o1[0],o1[1]]];t=hold(st.result.rows,save.seed,party,st.tracks.unity,m)}
+  x.win[k]=(x.win[k]??0)+(t.plan.g===(party==='ALP'?0:1));if(k==='block')x.nights+=m.length}
+}
 for(const [name,choose] of Object.entries(pick)){
  const all=[],goals={},vote=[],each={},sides={}
  for(const party of ['ALP','COA'])for(const scenario of ['blues','recovers','rebirth'])for(let seed=from;seed<from+seeds;seed++){
@@ -56,6 +66,7 @@ for(const [name,choose] of Object.entries(pick)){
    if(process.env.DECIDE){const spare=funds(desk)-terms(party,desk,i+1,{seat,action:t.action},t,0).cost,ads=adTargets(result,seat),c=nationalChoices(st.pp,st.tracks,i+1,spare,false,{planned:true,spare,early:false,state:'',ads,tours:[]}).filter(c=>!c.reason&&['debate','preferences','adbuy'].includes(c.id)).sort((a,b)=>b.cost-a.cost)[0];if(c)spend={decision:c.id,...(c.id==='adbuy'?{target:ads.sort((a,b)=>result.rows.find(r=>r.name===a).margin-result.rows.find(r=>r.name===b).margin)[0]}:{})}}
    delete save.use;save.orders.push({seat,action:t.action,play:{...(use?{use}:{}),...spend,ids:t.cards.map(dealtId)}});st=run(save)
   }
+  if(process.env.TALKS)tryTalks(st,save,party,name);
   for(const r of st.reports){const me=party==='ALP'?r.labor:r.coalition,it=party==='ALP'?r.coalition:r.labor;for(const [k,m] of [['me '+party,me],['rival of '+party,it]]){const x=sides[k]??=[0,0,0,0,0];x[0]++;x[1]+=m.pitch;x[2]+=m.cost;x[3]+=m.backfire;x[4]+=m.effect}}
   const gone=st.tracks;(sides.unity??=[0,0])[0]++;sides.unity[1]+=gone.unity;(sides.confidence??=[0,0])[0]++;sides.confidence[1]+=gone.support;const d=st.result.tally[party]-st.polls[0].tally[party];all.push(d);(goals[party+' '+scenario]??=[]).push(st.result.tally[party]>=seatTargets[scenario][party].seats?100:0);(each[party+' '+scenario]??=[]).push(d);vote.push((st.result.tpp-st.polls[0].tpp)*(party==='ALP'?1:-1))
  }
@@ -65,3 +76,5 @@ for(const [name,choose] of Object.entries(pick)){
  if(process.env.WHY)for(const [k,x] of Object.entries(sides))x.length===2?console.log('   ',k,(x[1]/x[0]).toFixed(0)):console.log('   ',k.padEnd(14),'pitch',(x[1]/x[0]).toFixed(2),'cost',(x[2]/x[0]).toFixed(2),'backfire',(100*x[3]/x[0]).toFixed(0)+'%','effect',(x[4]/x[0]).toFixed(0))
 }
 if(process.env.OFFICE==='shop')console.log('bought',JSON.stringify(bought))
+
+if(process.env.TALKS)console.log(JSON.stringify(talked,null,1))

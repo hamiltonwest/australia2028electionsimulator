@@ -457,3 +457,5 @@
 .natTable{width:100%;border-collapse:collapse;font-size:15px;color:#fff}.natTable :is(th,td){text-align:left;padding:6px 4px;border-bottom:1px solid #243041}.natTable [data-up="1"]{color:#8fe0a6;font-weight:700}.natTable [data-up="-1"]{color:#ffb3a1;font-weight:700}
 .natNight .nActs{grid-template-columns:1fr!important}
 @media(prefers-reduced-motion:reduce){.natNight .natBars i{transition:none}}
+/* Phones: election night is a page that scrolls. The campaign screen's fixed height would hide the result. */
+@media(max-width:980px){.cdesk.noHand:has(.deskOutcome.night){height:auto;min-height:100dvh;overflow:visible;overflow-x:clip}}

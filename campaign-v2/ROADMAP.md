@@ -26,7 +26,7 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 **P4.0–P4.9 are in beta.** P4.0 indexes 266 editions. P4.1 brings across ownership and balances. P4.2 adds card inspection to Build. P4.3 adds the binder and pack locks. Fresh profiles start with Marles in Corio and Albanese as Labor leader. Other editions require pack ownership. P4.4 pays repeatable campaign rewards into the shared wallet. P4.5 adds regular pack opening from My Collection and doubles beta rewards. P4.6 adds the Pack Store, playable ticket previews and a shortcut to Build. P4.7 makes all 98 regular leaders playable on compatible local tickets. P4.8 enables all six Vault packs with the Classic gates, 1,000 Dust price and one new Legend per tear. P4.9 tracks mastery for each collected edition in election results, the binder and card backs. See [Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned).
 
-1. **N1 · New cards** ([CARD-CATALOGUE](CARD-CATALOGUE.md)): all 150 cards, finite decks and rarity are in the new rules preview. The B3 and B4 reviews by script and C5 are done too. Phase E, the national questions and debate, is in the preview, and national election night is in the beta. Next are the jobs below that need a decision or real players.
+1. **N1 · New cards** ([CARD-CATALOGUE](CARD-CATALOGUE.md)): all 150 cards, finite decks and rarity are in the new rules preview. The B3 and B4 reviews by script and C5 are done too. Phase E, the national questions and debate, is in the preview, and national election night and talks after a hung result are in the beta. Next is the rest of Phase F, then the jobs below that need a decision or real players.
 
 **Must do before the beta replaces the standard game**
 
@@ -66,6 +66,7 @@ From the design brief “The hand and the map”, Edition 3. Complete one stage 
 | B3 and B4 · Economy and skill | Checked by script, waiting for players | [Figures](BALANCE-B2.md#b3-and-b4--economy-and-skill-28-december-2026). |
 | Phase E · National questions and debate | Done, in the new rules preview | [What it does](#phase-e--national-questions-and-the-debate). Waiting for players. |
 | National election night | Done, in beta | [What it does](#national-election-night). |
+| Phase F · Forming a government | In beta. The rest of Phase F is open | [What it does](#phase-f--forming-a-government). |
 | Leader traits | Done, in beta | [A pair of their own for all 117](#leader-traits). |
 
 ### The N1.2 lab
@@ -878,7 +879,21 @@ National campaigns now end on a live count, for the current beta rules and the p
 - Then: the headline, your goal, seats won and lost since day one, each state, the five closest seats, and the same Wikipedia article as the local night.
 - A second visit goes straight to the result. `national-night-browser.py` checks it on a fixed campaign. After any change to cards or rules, remake that with `tools/night-fixture.mjs`.
 
-Still to come: negotiations after a hung parliament.
+## Phase F · Forming a government
+
+After a hung national result you can talk to the crossbench. It is in every national beta campaign. The rules are in `negotiation.ts` and the screen is `Talks.tsx`.
+
+- Talks open when nobody has 76 and you could still get there. Otherwise the result says who governs and with whom.
+- See one group a night. Agree in full and they sign. Offer half and there is a stated chance; if it fails it costs nothing, but they walk out.
+- What you can concede depends on Unity: two, plus one for every 15%.
+- Your rival signs one group a night too, and you can see who is next. Sign them first and your rival loses the night.
+- The Greens never back the Coalition and One Nation never backs Labor. Each group’s lean is the one the Wikipedia article already used, and the article now follows your result.
+- If nobody reaches 76, the larger side governs. At 75 a Speaker from outside the government breaks the tie.
+- Requests are generic local projects or broad party themes. They are not predictions of what any member would ask for.
+- Talks don’t change campaign rewards.
+- `talks-browser.py` plays one through on `talks.fixture.json`. Remake that with `tools/talks-fixture.mjs` after changes to cards or rules.
+
+**Left in Phase F:** Party Room challenges, cabinet promises, verified branches and collection features. Phase G follows: more leaders, electorates, start dates and polling baselines.
 
 ## Leader traits
 

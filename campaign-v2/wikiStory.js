@@ -1,17 +1,16 @@
 // Simulated confidence negotiations. Positive lean favours Labor. Parties
 // negotiate as blocs, independents separately. Never count a division twice.
-export function formation(rows,tpp,seed){
- const own=[0,0],groups=new Map()
+export function blocs(rows,seed){
+ const groups=new Map()
  for(const row of rows){
   const code=row.winner
-  if(code==='ALP'||code==='COA'){own[code==='ALP'?0:1]++;continue}
+  if(code==='ALP'||code==='COA')continue
   const key=code==='IND'?code+row.name:code
   if(!groups.has(key))groups.set(key,{code,seats:[],local:0})
   const group=groups.get(key)
   group.seats.push(row.name)
   group.local+=(row.primary?.ALP||0)-(row.primary?.COA||0)
  }
- for(const g of [0,1])if(own[g]>=76)return {g,total:own[g],partners:[],minority:false}
  const offers=[]
  for(const [key,group] of groups){
   const {code,seats,local}=group
@@ -20,8 +19,14 @@ export function formation(rows,tpp,seed){
   // A small, repeatable negotiating preference only affects swing MPs.
   const lean=({GRN:100,ON:-100,KAP:-14,CSA:5,XEN:1}[code]??0)
    +Math.max(-9,Math.min(9,local/seats.length/2))+(h%11-5)
-  offers.push({code,seats:seats.sort(),lean})
+  offers.push({key,code,seats:seats.sort(),lean})
  }
+ return offers
+}
+export function formation(rows,tpp,seed){
+ const own=['ALP','COA'].map(p=>rows.filter(r=>r.winner===p).length)
+ for(const g of [0,1])if(own[g]>=76)return {g,total:own[g],partners:[],minority:false}
+ const offers=blocs(rows,seed)
  const plans=own.map((n,g)=>{
   const sign=g===0?1:-1
   // Compare complete deals. Keep the cheapest path to each possible

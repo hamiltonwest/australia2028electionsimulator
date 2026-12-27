@@ -11,10 +11,13 @@ import {Mark} from './Mark'
 import {official,partyNames,seatParty} from './partyColours'
 import {loadSeat,seatFile} from './seatFiles'
 import {WikiStage} from './WikiStage'
-import {moved,nightStory,type Change} from './nationalNight'
+import {moved,nightStory,talkStory,type Change} from './nationalNight'
+import {Talks} from './Talks'
+import type {Talk,Talks as TalkState} from './negotiation'
+import {formation} from './wikiStory.js'
 import './night.css'
 
-type Props={party:'ALP'|'COA',leader:string,home:string,seed:number,scenario:string,result:Result,/** The forecast on day one. */start:Result,goal?:{seats:number,aim:string},deal?:string,verdict:string,onCount:(h:House|null)=>void,rewards:ReactNode,actions:ReactNode}
+type Props={party:'ALP'|'COA',leader:string,home:string,seed:number,scenario:string,result:Result,/** The forecast on day one. */start:Result,goal?:{seats:number,aim:string},deal?:string,verdict:string,onCount:(h:House|null)=>void,/** Set when a hung House leaves you a chance. */talks?:TalkState,offer:(t:Talk)=>void,rewards:ReactNode,actions:ReactNode}
 const seen=(seed:number,party:string)=>'campaign_v2_national_night_'+party+'_'+seed
 const colour=(code:string)=>official[code]??official.OTH
 /** The map needs the leader’s own seat before it can start. If that file never comes, the count goes on from the seat’s total. */
@@ -23,7 +26,7 @@ export function NationalNight(props:Props){
  useEffect(()=>{if(!ready)loadSeat(props.home).catch(()=>{}).finally(()=>go(true))},[])
  return ready?<Night {...props}/>:<section className="deskOutcome night" aria-busy="true"/>
 }
-function Night({party,leader,home,seed,scenario,result,start,goal,deal,verdict,onCount,rewards,actions}:Props){
+function Night({party,leader,home,seed,scenario,result,start,goal,deal,verdict,onCount,talks,offer,rewards,actions}:Props){
  const nation=useMemo(()=>result.rows.map(r=>({name:r.name,state:r.state,winner:r.winner==='COA'?seatParty('COA',{name:r.name,state:r.state},roll):r.winner})),[result])
  const names:Record<string,string>=useMemo(()=>({...result.names,LIB:partyNames.LIB,NAT:partyNames.NAT,LNP:partyNames.LNP,CLP:partyNames.CLP??'CLP',KAP:partyNames.KAP,IND:partyNames.IND}),[result])
  const own=result.local,share=own.winner===party?50+own.margin:own.runner===party?50-own.margin:shareOf(own,party as Side)
@@ -32,7 +35,7 @@ function Night({party,leader,home,seed,scenario,result,start,goal,deal,verdict,o
  const [ready,setReady]=useState(false),[settled,setSettled]=useState(before||pace===0),[house,setHouse]=useState<House|null>(null),[speed,setSpeed]=useState(1),[banner,setBanner]=useState(false)
  const all=useMemo(()=>countHouse(nation),[nation]),shown=settled?all:house??{a:0,c:0,o:0,n:0,cross:[]}
  const mine=party==='ALP'?all.a:all.c,theirs=party==='ALP'?all.c:all.a,won=mine>=76
- const story=useMemo(()=>moved(start,result,party),[start,result,party]),tale=nightStory(mine,theirs,party)
+ const story=useMemo(()=>moved(start,result,party),[start,result,party]),hung=mine<76&&theirs<76,plan=useMemo(()=>talks?talks.plan:hung?formation(result.rows,result.tpp,seed):undefined,[talks,hung]),tale=plan?talkStory(mine,theirs,plan,result.names):nightStory(mine,theirs,party)
  // The count is never held up for long by the map.
  useEffect(()=>{const id=setTimeout(()=>setReady(true),6000);return ()=>clearTimeout(id)},[])
  useEffect(()=>{onCount(settled?null:shown)},[settled,shown.n]);useEffect(()=>()=>onCount(null),[])
@@ -47,12 +50,13 @@ function Night({party,leader,home,seed,scenario,result,start,goal,deal,verdict,o
    <div className="aScore">{([[party,party==='ALP'?shown.a:shown.c,leader],[party==='ALP'?'COA':'ALP',party==='ALP'?shown.c:shown.a,'']] as const).map(([code,v,who])=><div key={code} className={'aRow'+(v===Math.max(shown.a,shown.c)&&shown.a!==shown.c?' lead':'')} style={{'--p':colour(code)} as CSSProperties}><i/><b>{names[code]??code}<small>{who||'Your rival'}</small></b><span/><span className="aPct">{v}</span></div>)}
     <div className="natBars" aria-hidden="true">{(['ALP','COA'] as const).map(c=><i key={c} style={{width:100*(c==='ALP'?shown.a:shown.c)/top+'%',background:colour(c)}}/>)}<u style={{left:100*76/top+'%'}}/></div></div>
    {!settled&&<div className="nControls" role="group" aria-label="Count Speed">{[1,2,4].map(x=><button key={x} type="button" aria-pressed={speed===x} onClick={()=>setSpeed(x)}>{x}×</button>)}<button type="button" className="nSkipBtn" onClick={()=>{setBanner(false);setSettled(true)}}>Skip ›</button></div>}</div>
-  <WikiStage settled={settled} election={{result,seed,scenario,side:party,leader,deal}}>
+  <WikiStage settled={settled} ready={!hung||!!plan} election={{plan,result,seed,scenario,side:party,leader,deal}}>
    <NightMap country me={party} seat={home} booths={booths} k={booths.length} rival={party==='ALP'?'COA':'ALP'} names={names} won={own.winner===party} nation={nation} pace={pace/speed} phase={settled?'settled':ready?'nation':'wait'} onReady={()=>setReady(true)} onHouse={setHouse} onNation={()=>setSettled(true)}/>
    <div className={'nCall'+(banner?' in':'')} aria-hidden={!banner}><small>Called</small><b>{(shown.a>=76?'Labor':'The Coalition')+' forms government'}</b></div>
   </WikiStage>
   <div className="nBody"><HousePanel house={shown} total={150} names={names} gov={all.a>=all.c?'ALP':'COA'}/></div></div>
   {settled&&<div className="nAfter"><h2 className="natTitle" role="status">{tale.title}</h2><p className="natLine">{tale.line} {goal&&(mine>=goal.seats?'You reached your goal of '+goal.seats+'.':'You fell '+(goal.seats-mine)+' short of your goal of '+goal.seats+'.')} {verdict}</p>
+   {talks&&<Talks state={talks} party={party} offer={offer}/>}
    {rewards}
    <div className="aSec"><span className="aTag">Seats You Won and Lost</span><small className="aTagNote">Against the forecast on day one</small><div className="cCard natMoves"><div><h3>Gained {story.gained.length}</h3><ul>{story.gained.slice(0,8).map(line)}</ul>{story.gained.length>8&&<p>and {story.gained.length-8} more</p>}{!story.gained.length&&<p>None</p>}</div>
     <div><h3>Lost {story.lost.length}</h3><ul>{story.lost.slice(0,8).map(line)}</ul>{story.lost.length>8&&<p>and {story.lost.length-8} more</p>}{!story.lost.length&&<p>None</p>}</div></div></div>

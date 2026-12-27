@@ -116,7 +116,7 @@ export function Federal({back,start}:{back:()=>void,start?:{party:Party,scenario
 
 function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:boolean,save:Leadership,record:(s:Leadership)=>void,warning:string,back:()=>void}){
  const {party,orders,scenario}=save
- const {hq,officeDue,ground,receipts,previewTicket,reply,morning,base,baseFree,standing,standingHistory,tracks,pp,effects,result,reports,rival,issue,desk,polls,tour,trips,asking,nights}=useMemo(()=>leadership(save,d,window.ENGINE.count,defaults),[save])
+ const {hq,officeDue,ground,receipts,previewTicket,reply,morning,base,baseFree,standing,standingHistory,tracks,pp,effects,result,reports,rival,issue,desk,polls,tour,trips,asking,nights,talks}=useMemo(()=>leadership(save,d,window.ENGINE.count,defaults),[save])
  const r=roles[party],turn=orders.length+1
  const ranked=useMemo(()=>[...result.rows].sort((a,b)=>a.margin-b.margin),[result])
  const [seat,target]=useState(()=>ranked.find(x=>x.winner===party||x.runner===party)!.name)
@@ -260,7 +260,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
       redirect(route);chooseVenue(stop);holdStop(pin);remember(undefined)
       if(stop)target(stop)
      }} pp={pp} target={spread} setTarget={setSpread} tracks={tracks} previous={trips.at(-1)?.cards??[]} deal={deal} key={turn} tour={tour} poll={result} desk={desk} turn={turn} party={party} route={route} venue={venue} select={choose} heldStop={heldStop} holdStop={n=>{remember(undefined);holdStop(n)}} commit={commit}/>:
-     <NationalNight party={party} leader={r.name} home={r.home} seed={save.seed} scenario={scenario} result={result} start={polls[0]} goal={goal} deal={save.ticket&&strategyName(save.ticket.deal)} verdict={save.review?'':seatVerdict(polls[0].tally[party],seats)} onCount={setCounting}
+     <NationalNight party={party} leader={r.name} home={r.home} seed={save.seed} scenario={scenario} result={result} start={polls[0]} goal={goal} deal={save.ticket&&strategyName(save.ticket.deal)} verdict={save.review?'':seatVerdict(polls[0].tally[party],seats)} onCount={setCounting} talks={talks} offer={t=>{if(talks&&!talks.plan)record({...save,talks:[...(save.talks??[]),t]})}}
       rewards={!save.review&&orders.length===DAYS&&<Rewards practice={save.rules?'preview':undefined} leaderId={nationalId(party)} id={['national',party,scenario,save.seed].join('/')} won={result.government===party} goal={hit} label="Seat target"/>} actions={<button type="button" onClick={()=>{target(r.home);redirect(undefined);record(fresh(party,scenario,save.base,save.rules))}}>New Campaign</button>}/>}
    </main>
    <Gallery national dialog={gallery}/>

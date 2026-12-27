@@ -23,7 +23,7 @@ The owner has asked for changes to be pushed as they are finished, and for the b
 ```sh
 cd campaign-v2
 npm ci                 # Node 22.18 or newer
-npm test               # 267 tests
+npm test               # 272 tests
 npx tsc --noEmit -p .
 npm run build          # writes ../campaign-build, commit it too
 

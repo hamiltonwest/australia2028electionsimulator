@@ -23,6 +23,7 @@ import {newDeck} from './deck.ts'
 import {answerBlock,answerOutcome,debate,debateOutcome,DEBATE,eventAt,eventDays,questionOn,rivalAnswer,ROUNDS,scoreRound,styles,type EventReport,type Outcome,type Question,type Round,type Style} from './nationalEvents.ts'
 import {banksStory,closeDeck,dusk,newHQ,officeChanges,officeReceipts,plainCard,startDay,tomorrowFor,visitOffice,visitsBy,type Choice,type HQ} from './officeEffects.ts'
 import {officeDecision} from './dilemmas.ts'
+import {talks as hold,type Talk} from './negotiation.ts'
 
 export const roles={
  ALP:{party:'Labor',office:'Prime Minister',name:'Anthony Albanese',home:'Grayndler',
@@ -38,7 +39,7 @@ export const actions=[
  {mode:'Ad Blitz',cost:4,risk:30,gain:46,loss:25}
 ]
 export type Order={seat:string,action:number,play?:TourPlay}
-export type Leadership=Choice&{/** Phase E: your answers, one list for each event evening. A debate takes four. */answers?:number[][],/** Phase E is on. Needs the new rules. */events?:true,/** C3: play from a finite deck. Needs the office. */deck?:true,/** HQ2: one list of actions for each visit to Campaign HQ. Needs the new rules. */office?:OfficeAction[][],/** N1.4 preview. Unset plays the current rules. */rules?:'new',experiment?:true,seed:number,party:Party,scenario:Scenario,base?:BaseCity,ticket?:NationalTicket,orders:Order[],review?:boolean}
+export type Leadership=Choice&{/** Phase F: talks with the crossbench after a hung result, one entry a night. */talks?:Talk[],/** Phase E: your answers, one list for each event evening. A debate takes four. */answers?:number[][],/** Phase E is on. Needs the new rules. */events?:true,/** C3: play from a finite deck. Needs the office. */deck?:true,/** HQ2: one list of actions for each visit to Campaign HQ. Needs the new rules. */office?:OfficeAction[][],/** N1.4 preview. Unset plays the current rules. */rules?:'new',experiment?:true,seed:number,party:Party,scenario:Scenario,base?:BaseCity,ticket?:NationalTicket,orders:Order[],review?:boolean}
 export const funds=(desk:Desk)=>Math.min(8,desk.funds+2)
 const weekOf=(turn:number)=>Math.floor((turn-1)/7)
 /** The opposing leader sets up headquarters in the state capital with the thickest cluster of close contests. */
@@ -329,5 +330,7 @@ export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?
  const fresh:Fresh|undefined=ground&&rival?{...(save.deck?{decks:true as const}:{}),ground,turn:orders.length+1,tracks,intent:stateIntent(seed,orders.length+1,ground,standing,{seat:rival.seat,state:stateOf(result,rival.seat)})}:undefined
  if(save.office&&save.office.length>visitsBy(orders.length)||hq&&(open||orders.length===DAYS)&&(save.use||save.borrow||save.peek))throw Error('Invalid office')
  const tour=rival&&!open?playerTour(save,seed,orders.length,result,party,rival.seat,previous,carry,pp?tracks:undefined,hearing,playerM5(orders.length+1),fresh):null
- return {hq,/** Campaign HQ is open tonight, waiting for you. */officeDue:open&&!asking?hq!.office:undefined,/** Tonight's question or debate round, waiting for an answer. */asking,nights,ground,rivalGround,receipts,previewTicket,reply:signed?.reply,morning,base:pp?base:undefined,rivalBase:rivalPP?aiBase:undefined,baseFree:!!pp&&baseWeek!==weekOf(orders.length+1),standing,rivalStanding,standingHistory,rivalPP,rivalTracks,opponentHistory,pp,tracks,effects,result,polls,reports,desk,rival,tour,trips,issue:agenda[orders.length]}
+ if(save.talks!==undefined&&(!Array.isArray(save.talks)||!pp||orders.length<DAYS))throw Error('Talks before the count')
+ const talks=pp&&orders.length===DAYS?hold(result.rows,seed,party,tracks.unity,save.talks):undefined
+ return {talks,hq,/** Campaign HQ is open tonight, waiting for you. */officeDue:open&&!asking?hq!.office:undefined,/** Tonight's question or debate round, waiting for an answer. */asking,nights,ground,rivalGround,receipts,previewTicket,reply:signed?.reply,morning,base:pp?base:undefined,rivalBase:rivalPP?aiBase:undefined,baseFree:!!pp&&baseWeek!==weekOf(orders.length+1),standing,rivalStanding,standingHistory,rivalPP,rivalTracks,opponentHistory,pp,tracks,effects,result,polls,reports,desk,rival,tour,trips,issue:agenda[orders.length]}
 }

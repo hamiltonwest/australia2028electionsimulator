@@ -22,9 +22,12 @@ with sync_playwright() as w:
   if shots:p.screenshot(path=f'{shots}/night_{width}_count.png')
   p.locator('.nSkipBtn').click();p.locator('.natTitle').wait_for();title=p.locator('.natTitle').inner_text();seats=[int(x) for x in p.locator('.natNight .aPct').all_inner_texts()]
   p.wait_for_timeout(1500);bar=p.locator('.topBar').inner_text();assert str(seats[0]) in bar and 'Counting' not in bar
-  assert ('Hung' in title)==(max(seats)<76),(title,seats)
+  assert ('Minority' in title)==(max(seats)<76),(title,seats)
   assert p.evaluate("()=>document.documentElement.scrollWidth<=innerWidth+1&&[...document.querySelectorAll('.natNight .nAfter li,.natNight .nAfter button,.natNight table')].every(e=>e.getBoundingClientRect().right<=innerWidth+1)")
   if shots:p.locator('.natTitle').scroll_into_view_if_needed();p.wait_for_timeout(900);p.screenshot(path=f'{shots}/night_{width}_result.png')
+  # A real scroll reaches the last button, not only the script's own jump.
+  p.mouse.move(width-60,height-80);p.mouse.wheel(0,9000);p.wait_for_timeout(700);box=p.locator('.natNight .nActs button').bounding_box();assert box and 0<box['y']<height,box
+  p.mouse.wheel(0,-9000);p.wait_for_timeout(400)
   p.get_by_role('button',name='Wikipedia').click();p.locator('.wikiPage:visible').wait_for();p.wait_for_timeout(2500)
   text=p.evaluate("()=>{const e=document.querySelector('.wikiPage'),f=e.querySelector('iframe');return (f?.contentDocument?.body?.innerText??'')+e.innerText}");assert '2028' in text and str(seats[0]) in text and str(seats[1]) in text,text[:300]
   if shots:p.screenshot(path=f'{shots}/night_{width}_wiki.png')

@@ -944,7 +944,7 @@ The sample sizes and review thresholds above are proposed working targets. Recor
 
 Proposed sequence — resolve cards, show dispatch, answer the national question, see consequences, advance. On turn four substitute a four-question debate for the routine question to avoid two mandatory interruptions. On turn 20 resolve the final answer before certifying the count. Keep optional Decisions independent. Confirm that reload, Back, replay and double-click cannot skip a required choice or apply an effect twice. Keep candidate-only play free of leader-only questions.
 
-**Phase F** covers election night and negotiations, verified branches, Party Room challenges, cabinet promises and collection features. **Phase G** expands the roster, electorates, start dates and tested polling baselines before release. Retain fixed scenario snapshots for reproducible balance tests even when live polling changes.
+**Phase F** covers election night and negotiations (both in beta), verified branches, Party Room challenges, cabinet promises and collection features. **Phase G** expands the roster, electorates, start dates and tested polling baselines before release. Retain fixed scenario snapshots for reproducible balance tests even when live polling changes.
 
 ## 6. Engineering and verification
 

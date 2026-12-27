@@ -1,7 +1,7 @@
 // Runs in the isolated reader, after the sandbox declarations (wikiBuild.mjs).
 const natCentral=()=>R.primary, tppTeams=()=>[0,1], twoPP=()=>({a:R.tpp/100})
 const byeBoxesHTML=()=>'' // No sandbox pre-election by-elections in a local run.
-function finalRecord({seed,result,side,leader,member}){
+function finalRecord({seed,result,side,leader,member,plan:agreed}){
  const {rows,tally,votes,tpp,local}=result
  const seats=new Map(rows.map(row=>[row.name,row]))
  const likely=D.seats.map(s=>GI(seats.get(s.n)?.winner))
@@ -26,7 +26,7 @@ function finalRecord({seed,result,side,leader,member}){
   r.won.forEach((v,g)=>tot[g]+=v)
   return {...r,trace}
  })
- const plan=formation(rows,tpp,seed)
+ const plan=agreed??formation(rows,tpp,seed)
  const gov={la:0,ca:0,lg:0,co:0}
  gov[plan.g?(plan.minority?'co':'ca'):(plan.minority?'lg':'la')]=1
  window.APP={govOv:plan.g}
@@ -37,7 +37,7 @@ function finalRecord({seed,result,side,leader,member}){
 // as well as the campaign, and never inject stored markup into the document.
 function historyFor(election,version){
  const {scenario,seed,member,leader,result}=election
- const signature=JSON.stringify([scenario,seed,member,leader,result.local.name,R.likely,R.primary,R.tpp])
+ const signature=JSON.stringify([scenario,seed,member,leader,result.local.name,R.likely,R.primary,R.tpp,...(election.plan?[election.plan]:[])])
  let hash=2166136261
  for(const ch of signature)hash=Math.imul(hash^ch.charCodeAt(0),16777619)>>>0
  const key=version+'wiki1_'+seed+'_'+hash

@@ -1043,3 +1043,17 @@ Still to do: 1,000 paired seeds before any release decision, and the same review
 | Smart | 11.1 | 0.6 | -14.1 |
 
 Card skill still decides most of it: strong play beats weak play by more than 20 seats whatever is answered. The answers are worth a few seats on top. Going for votes beats looking after Unity and Confidence, which is the thing to watch with players. The spread of results is about the same with questions as without.
+
+## Talks after a hung result (28 December 2026)
+
+About a third of scripted national campaigns ended hung, and about a fifth led to talks. These figures replay 71 of those Houses with 20 talk seeds each (`TALKS=1 national-swing.mjs` gives the smaller version).
+
+| How you negotiate | You govern | You govern, when it could go either way |
+| --- | ---: | ---: |
+| Sign the rival’s next target first | 62% | 74% |
+| Always agree in full | 59% | 61% |
+| Always offer half | 60% | 65% |
+| Biggest group first | 58% | 52% |
+| Random | 54% | 31% |
+
+Talks last about 3.8 nights. The seats decide most of them: only 18% could go either way between these five plans. In those, watching your rival clearly helps. Scripts, not people.
