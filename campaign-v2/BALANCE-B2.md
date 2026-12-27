@@ -948,3 +948,84 @@ Seven more, in place of seven second copies. `FROM=30000`, 100 local campaigns w
 - A weakness never lands on more than 60% of the plans that use the strength. Before, some always did: Katter’s forum strength and rival-stop weakness met on every forum at a contested stop.
 - Candidate cards of leaders now have separate traits, so one person in both roles gets both pairs in full.
 - With both sets of traits removed, the fixed-seed replays match the old recording exactly, so nothing else in the current beta rules moved. The new recording is `replay-baseline-traits.json`.
+
+## N4 and C4 · Rule-bending cards and rarity (28 December 2026)
+
+120 local campaigns with no purchases. Scripts, not people.
+
+| Card id | Afforded | Played when afforded |
+| --- | ---: | ---: |
+| evpush | 198 | 76% |
+| gotv | 289 | 72% |
+| streetteam | 356 | 70% |
+| stall | 254 | 70% |
+| twotown | 238 | 68% |
+| buscrew | 295 | 64% |
+| scrutineers | 303 | 61% |
+| oldhands | 307 | 61% |
+| momentum | 332 | 57% |
+| nightshift | 158 | 54% |
+| signing | 230 | 53% |
+| logistics | 241 | 49% |
+| damage | 342 | 48% |
+| director | 245 | 46% |
+| finalpitch | 269 | 45% |
+| speech | 270 | 44% |
+| translators | 309 | 39% |
+| parade | 203 | 37% |
+| nightcrew | 230 | 37% |
+| review | 199 | 35% |
+| recruiters | 334 | 35% |
+| courthouse | 178 | 35% |
+| elders | 336 | 35% |
+| factory | 327 | 33% |
+| datateam | 375 | 32% |
+| van | 448 | 31% |
+| airport | 346 | 25% |
+| presser | 253 | 25% |
+| village | 236 | 24% |
+| crisisteam | 292 | 21% |
+| heartland | 242 | 18% |
+| library | 336 | 18% |
+| sunday | 215 | 13% |
+| retreat | 245 | 13% |
+| exclusive_story | 215 | 5% |
+
+Exclusive Story was picked 5% of the time and has gained 4 reach since. Everything else was inside 10% to 80%.
+
+The same seeds with decks capped at each rarity (`TOP=common` and so on):
+
+| Highest rarity in the deck | Share | Unity | Support |
+| --- | ---: | ---: | ---: |
+| Common | 50.6 | 39.5 | 67.0 |
+| Uncommon | 50.6 | 52.9 | 62.4 |
+| Rare | 50.4 | 52.6 | 59.9 |
+| Legendary | 50.5 | 52.7 | 59.7 |
+
+Rarity moves the vote by less than half a point, far under the brief’s five-point review trigger. A deck of Commons alone still wins as often, but it ends with less Unity.
+
+## B3 and B4 · Economy and skill (28 December 2026)
+
+`FROM=5000 review.mjs 30`: 120 held-out local campaigns for each way of playing, on matched seeds, with no purchases. Scripts, not people.
+
+| Way of playing | Share | Wins | Corio | Dickson | Bradfield | Ryan | Over random, 95% interval | Days with a second good plan |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| random | 46.22 | 18% | 47% | 0% | 10% | 13% | 0.00 [0.00, 0.00] | 66% |
+| biggest | 47.86 | 31% | 53% | 3% | 33% | 33% | 1.64 [1.19, 2.10] | 64% |
+| matcher | 48.93 | 45% | 73% | 10% | 43% | 53% | 2.71 [2.20, 3.20] | 67% |
+| today | 50.63 | 64% | 93% | 20% | 67% | 77% | 4.41 [3.92, 4.89] | 65% |
+| planner | 51.37 | 73% | 93% | 43% | 63% | 93% | 5.15 [4.63, 5.62] | 58% |
+| field | 50.04 | 55% | 87% | 10% | 47% | 77% | 3.82 [3.33, 4.32] | 68% |
+| media | 49.50 | 47% | 80% | 10% | 43% | 53% | 3.29 [2.83, 3.76] | 66% |
+| defence | 49.84 | 57% | 87% | 27% | 60% | 57% | 3.62 [3.12, 4.12] | 69% |
+| organiser | 50.84 | 65% | 93% | 27% | 63% | 77% | 4.62 [4.11, 5.09] | 69% |
+
+**Skill counts.** Good play wins about 45 points more often than random play. The brief asks for a look above 30. The gap comes from one-day value (risk, the rival and the issue). Playing the biggest printed number closes about a third of it, so reading the cards matters.
+
+**Planning pays.** The planner sees tomorrow’s cards, as the deck shows a player, and can pin. All seats +0.74 [0.42, 1.07]. Corio 0.58 [0.14, 1.02]. Dickson 1.32 [0.60, 2.04]. Bradfield -0.13 [-0.77, 0.47]. Ryan 1.17 [0.68, 1.70]. That is clear of zero in three of the four seats. Bradfield is unresolved.
+
+**More than one approach works.** Field, media, defence and organising all beat random play, and organising is as good as playing for today. On about two days in three there is a second plan, with at least two different cards, within one link’s worth of the best. The target is 70%.
+
+**Low Unity and Support.** Nobody gets stuck. Days at 33% or less are rare: under 1% for every sensible policy, and 4% for the one that only chases big numbers. A free Team Meeting or a legal plan could lift the low track on all of them. Policies that hold Team Meetings were above 33% Unity the next morning every time. Support came back at once in all but a few cases for the media policy. No campaign had four days in a row with one Diary and one Crew. These scripts seldom fall that low, so careless human play is still the open question.
+
+Still to do: 1,000 paired seeds before any release decision, and the same review for national campaigns.

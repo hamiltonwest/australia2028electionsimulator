@@ -29,7 +29,7 @@ const table=(seat,sw,cards)=>{const shares=shareTable(Array.from({length:61},(_,
 const swings={},leans={},swingOf=seed=>swings[seed]??=nationalTrail(seed,DAYS,data,engine.count,'blues').swing
 const leanFor=(seat,seed)=>leans[seat+seed]??=table(seat,swingOf(seed))
 const whoOf=seat=>sideOf(seat)==='ALP'?undefined:{me:groupOf(sideOf(seat)),foe:foeOf(house(onlySeat(data,seat),engine.count,seat,0,undefined,'blues').local,sideOf(seat))}
-const N=await import('./everyday.ts'),D=await import('./deck.ts');if(process.env.OLD)D.trialDeck.batches=Number(process.env.OLD)
+const N=await import('./everyday.ts'),D=await import('./deck.ts');if(process.env.OLD)D.trialDeck.batches=Number(process.env.OLD);if(process.env.TOP)D.trialDeck.top=process.env.TOP
 // PICKS=1 counts how often each card could be afforded and was played, and how often its extra did nothing.
 const picks={}
 const seeds=Number(process.argv[2]??30),places=(process.argv[3]??'Corio,Dickson,Bradfield,Ryan').split(',')

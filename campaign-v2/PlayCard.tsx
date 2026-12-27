@@ -92,7 +92,7 @@ export function effectLines(rules:Rule[]):{rule:Rule,text:string}[][]{
 const stops:Record<string,string>={'Early Voting Centre':'Early Voting','Shopping Centre Pre-Poll':'Shops','Pre-Poll Queue':'Queue','Church Hall Booth':'Church Hall','Showground Booth':'Showground','Mobile Polling Team':'Mobile Team','School Polling Place':'School','Democracy Sausage Stall':'Sausage Stall'}
 /** What kind of stop it is. The area follows when it's news and there is room. The map and the reader always have it. */
 function Kind({site,place,poll}:{site:string,place:string,poll:boolean}){
- const [kind,area]=site.split(/ · |, /),plain=poll?kind.replace(/ (Pre-Poll|Booth)$/,''):kind,name=(stops[kind]??(plain===place?kind.slice(plain.length+1)||kind:plain)).replace('Shared centre in','In').replace(/^(South|North)(?= .{7})/,d=>poll?d==='South'?'Sth':'Nth':d),show=area&&area!==place&&(name+area).length<(poll?14:20)
+ const [kind,area]=site.split(/ · |, /),plain=poll?kind.replace(/ (Pre-Poll|Booth)$/,''):kind,name=(stops[kind]??(plain===place?kind.slice(plain.length+1)||kind:plain)).replace('Shared centre in','In').replace(/^(South|North|West|East)(?= .{7})|(?<=.{6}) (Terrace|Heights|Gardens|Junction)$/g,d=>poll?({South:'Sth',North:'Nth',West:'W',East:'E',' Terrace':' Tce',' Heights':' Hts',' Gardens':' Gdns',' Junction':' Jn'} as Record<string,string>)[d]:d),show=area&&area!==place&&(name+area).length<(poll?14:20)
  return <><span aria-hidden="true" data-long={name.length>10||undefined}>{name}{show&&<i> · {area}</i>}</span><span className="srOnly">{site}. </span></>
 }
 /** Sits above the card, so nothing covers the picture. The button inside says the same to a screen reader. */

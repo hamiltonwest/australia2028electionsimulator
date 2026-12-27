@@ -188,8 +188,8 @@ test('The Messiah echoes half the day’s gain once, and the forecast shows it',
    if(s.htvDue||s.history.length===DAYS)break
    const p=combinations(s.current).filter(p=>assess(s.g,p,s.previous).cost<=s.stamina).sort((a,b)=>assess(s.g,b,s.previous).swing(true)-assess(s.g,a,s.previous).swing(true))[0],a=assess(s.g,p,s.previous),plain=assess({...s.g,hq:{...s.g.hq,behind:false}},p,s.previous)
    save=commit(save,p);const after=play(save,sites,LOSING),h=after.history.at(-1)
-   if(was)assert.equal(a.hq.echo.length,0)
-   if(a.hq.echo.length&&h.success){assert.ok(!after.g.hq.office.perks.length&&h.receipts.some(r=>r.source==='The Messiah'));const base=plain.swing(true);assert.equal(a.swing(true),base+Math.max(0,Math.round(base*.5*a.hq.echo.length)));was=true;seen++}
+   if(was)assert.equal(a.hq.messiah,false)
+   if(a.hq.messiah&&p[1].id!=='twotown'&&h.success){assert.ok(!after.g.hq.office.perks.length&&h.receipts.some(r=>r.source==='The Messiah'));const base=plain.swing(true);assert.equal(a.swing(true),base+Math.max(0,Math.round(base*.5*a.hq.echo.length)));was=true;seen++}
   }
  }}finally{trial.perks=[]}
  assert.ok(seen>4)

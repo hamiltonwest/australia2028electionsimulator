@@ -146,7 +146,7 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
    }
   }
   const owed=!!promise||due===g.orders.length+1,low=!!pp&&depleted(g.tracks.support),decked=g.hq?.deck?deckHand(g.hq,{seed,turn:g.orders.length+1,stamina:base,slots:handSlots(g.tracks),vote:voteDay(seed,g.orders.length+1,sites)!,rival:briefing(g).target,names:sites,carry,due:owed,low,redraw}):undefined
-  const drawn=decked??deal(seed,g.orders.length,sites,briefing(g).target,base,previous,!!promise||due===g.orders.length+1,Number(redraw),dates.length,carry,save.leader==='anthony_albanese',!!pp&&depleted(g.tracks.support),handSlots(pp?g.tracks:undefined),save.leader?voteDay(seed,g.orders.length+1,sites):undefined)
+  const drawn=decked??deal(seed,g.orders.length,sites,briefing(g).target,base,previous,!!promise||due===g.orders.length+1,Number(redraw),dates.length,carry,save.leader==='anthony_albanese'&&!save.experiment,!!pp&&depleted(g.tracks.support),handSlots(pp?g.tracks:undefined),save.leader?voteDay(seed,g.orders.length+1,sites):undefined)
   const target=orders[g.orders.length-1]?.target
   if(target&&!drawn[0].some(c=>c.name===target)){
    const index=daily?spareStop(drawn[0],!!(sites.centres?.includes(target)||sites.booths?.includes(target))):drawn[0].findIndex(c=>c.id!=='rival'&&!c.carried)
@@ -268,7 +268,7 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
   history.push({...(map?{receipts:map.receipts}:{}),morning:dawn,applied,standing:pp&&sites.seat?g.standingLog.at(-1):undefined,effects,cards,assessment,success,delta,start,finish:g.shift-(outcome.response?.effect??0)-answerGroups,response:outcome.response,groups:g.groupLog.filter(x=>x.day===i+1),stamina,date:dates[i],commitment})
   if(order.flip&&!(g.hq?.deck&&a.pair.name==='Morning Rush'&&i+1<dates.length))throw Error('No Diary to bring forward')
   // Before the evening clears today's Advantage, because Encore sends a card back.
-  if(g.hq)closeDeck(g.hq,carry,i+1,order.flip,c)
+  if(g.hq)closeDeck(g.hq,carry,i+1,order.flip,cards)
   if(h&&pp&&i+1<dates.length){
    const end=dusk(h,{cards,terms:a.hq!,success,spare,spent:a.cost,turn:i+1,tracks:g.tracks,keep:order.keep,place:a.area?.name,kept:hearingResult?.support===10,met:a.covered,struck:map?.receipts.some(r=>/^Rival unanswered/.test(r.text)),survived:effects?.changes.some(c=>c.source==='survivor')})
    g.tracks=end.tracks;if(end.chest)officePost(pp,i+1,'war chest',Math.max(-pp.balance,end.chest))

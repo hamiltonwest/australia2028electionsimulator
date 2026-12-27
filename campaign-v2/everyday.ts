@@ -2,16 +2,19 @@
 // Each card's numbers are here once. The forecast, the result, the receipts and the words on the card all read them.
 import type {Rule} from './cardRules.ts'
 import type {Card,Pick3} from './hand.ts'
+import {bends} from './bend.ts'
 import {history,pledgeDue} from './history.ts'
 
+/** Post: Reply to Residents or a Phone Bank comes back. Crew: your best used Crew card does. Cheap: a cheap Diary is next. Order: the stronger of the next two Crew is next. Shuffle: every used card goes back in. */
+export type DeckWork='post'|'crew'|'cheap'|'order'|'shuffle'
 type Effect={unity?:number,support?:number,/** Political Power, paid tonight. */power?:number}
 /** The day as it began. `leader` plays on the national scale, where risks are smaller. */
-export type State={unity:number,support:number,leader?:boolean,/** Power as the day began, and today's issue. A leader has no issue, so a Local Diary stands in. */purse?:number,issue?:'local'|'media',/** N3: finished days, today's number and where the plan goes. */log?:readonly Past[],turn?:number,place?:string}
+export type State={unity:number,support:number,leader?:boolean,/** Power as the day began, and today's issue. A leader has no issue, so a Local Diary stands in. */purse?:number,issue?:'local'|'media',/** N3: finished days, today's number and where the plan goes. */log?:readonly Past[],turn?:number,place?:string,/** N4: today's Diary cards, and whether the stop costs travel. */spare?:readonly Card[],far?:boolean}
 /** One finished day, as the history cards remember it. */
-export type Past={turn:number,ids:[string,string,string],tags:[string,string,string],place?:string,ok:boolean,/** A stop costing 2 or less. */cheap:boolean,/** The Diary's printed reach. */reach:number,met:boolean,struck?:boolean}
-export type Everyday={/** Which release it came in. */batch:number,row:0|1|2,card:Card,/** The plan it needs before `works` pays. */needs?:(cards:Pick3)=>boolean,/** Only if the day backfires. */fails?:Effect,
+export type Past={turn:number,ids:[string,string,string],tags:[string,string,string],place?:string,ok:boolean,/** A stop costing 2 or less. */cheap:boolean,/** The Diary's printed reach. */reach:number,met:boolean,struck?:boolean,/** Yesterday's Crew reach, and the reach its links paid. */crew?:number,links?:number}
+export type Everyday={/** N4. The card also links as Local. */also?:'local',/** What it does to the piles tonight. */deck?:DeckWork,/** A backfire costs no votes. */shields?:(cards:Pick3)=>boolean,/** Half the gain also lands in one more place. */tours?:true,/** Banks its story whatever happens. */sure?:true,/** Which release it came in. */batch:number,row:0|1|2,card:Card,/** The plan it needs before `works` pays. */needs?:(cards:Pick3)=>boolean,/** Only if the day backfires. */fails?:Effect,
  /** Stamina off the plan. */saves?:(cards:Pick3,s?:State)=>number,/** Risk points added, or taken off below zero. */risk?:(cards:Pick3,s:State)=>number,/** Extra reach, only if the day works. */wins?:number,/** Its own rows replace the usual Media risk. */ownRisk?:true,
- /** N3: what the plan earns once history is counted. */gives?:(cards:Pick3,s:State,ok:boolean)=>Effect,/** Gifts to tomorrow that hang on history. */gift?:(cards:Pick3,s:State)=>{coupon?:0|2,guards?:true,next?:number},/** What the card is waiting for, in words. */proof?:(s:State)=>[boolean,string],/** A good day banks a story. */story?:true,
+ /** N3: what the plan earns once history is counted. */gives?:(cards:Pick3,s:State,ok:boolean)=>Effect,/** Gifts to tomorrow that hang on history. */gift?:(cards:Pick3,s:State)=>{coupon?:0|2,guards?:true,next?:number,/** Free travel tomorrow, and Volunteers in tomorrow's hand. */fly?:true,reserve?:true},/** What the card is waiting for, in words. */proof?:(s:State)=>[boolean,string],/** A good day banks a story. */story?:true,
  /** Reach the plan adds or costs. */adds?:(cards:Pick3,s:State)=>number,/** Rival pressure steps it clears if the day works. Half a pitch each for a leader. */calms?:number,/** Halves rival pressure tonight. */hush?:true,/** A cheaper first stop or Crew card tomorrow. */coupon?:0|2,/** Tomorrow's Media Diary is safer. */prep?:true,/** At the rival's stop, a good day protects tomorrow's Standing. */guards?:true,/** Power it needs in hand. Without it, nothing is bought. */pays?:number,/** Voters it speaks to, and the plan it needs. */courts?:[group:string,when:(cards:Pick3,s:State)=>boolean],/** The Diary it must be played with before a backfire is softened. */saver?:(cards:Pick3)=>boolean,
  /** Whatever happens. */always?:Effect,/** Only if the day works. */works?:Effect,/** In place of the above while Unity is 33% or less. */tired?:{always?:Effect,works?:Effect,reach?:number},line:string,rules:Rule[],/** The same for leaders, where Support is Confidence. */national?:Rule[]}
 const card=(id:string,name:string,cost:number,text:string,tag:string,reach:number):Card=>({id,name,cost,next:0,text,tag,reach})
@@ -94,7 +97,7 @@ const list:Everyday[]=[
  {batch:5,row:2,card:card('band','Local Band',2,'A big stage needs a big sound.','local',7),adds:([v])=>v.cost>=4?6:0,line:'They only know four songs.',
   rules:[gain('At a stop costing 4 or more','+6 reach')]}
 ]
-list.push(...history)
+list.push(...history,...bends)
 export const everyday=new Map(list.map(e=>[e.card.id,e]))
 /** New cards by row, for decks and the gallery. */
 export const fresh:[Card[],Card[],Card[]]=[0,1,2].map(row=>list.filter(e=>e.row===row).map(e=>e.card)) as [Card[],Card[],Card[]]
@@ -122,13 +125,23 @@ export const effectsOf=(cards:Pick3,s:State,success:boolean)=>played(cards).map(
 type Line=[string,number]
 /** Prices, reach and risk the cards change before the roll. `wins` only counts if the day works. */
 export function termsOf(cards:Pick3,s:State){
- const reach:Line[]=[],cost:Line[]=[];let risk=0,wins=0,calm=0,hush=false,prep=false,guards=false,next=0,coupon:0|2|undefined
+ const reach:Line[]=[],cost:Line[]=[];let risk=0,wins=0,calm=0,hush=false,prep=false,guards=false,next=0,coupon:0|2|undefined,fly=false,reserve=false,shield=false,tours=false
+ const from:{next?:string,coupon?:string,guards?:string,fly?:string,reserve?:string,shield?:string,tours?:string}={}
  for(const e of played(cards)){
   const name=nameOf(e.card.id)!,saved=Math.min(e.card.cost,e.saves?.(cards,s)??0)
   if(s.unity<=TIRED&&e.tired?.reach)reach.push([name+', worn out',e.tired.reach])
   if(saved)cost.push([name,-saved])
-  risk+=e.risk?.(cards,s)??0;wins+=e.wins??0;calm+=e.calms??0;hush||=!!e.hush;prep||=!!e.prep;guards||=!!e.guards&&(!!cards[0].contested||cards[0].id==='rival');coupon=e.coupon??coupon;const g=e.gift?.(cards,s);if(g){coupon=g.coupon??coupon;guards||=!!g.guards;next+=g.next??0}
+  risk+=e.risk?.(cards,s)??0;wins+=e.wins??0;calm+=e.calms??0;hush||=!!e.hush;prep||=!!e.prep;guards||=!!e.guards&&(!!cards[0].contested||cards[0].id==='rival');coupon=e.coupon??coupon;const g=e.gift?.(cards,s);if(g){coupon=g.coupon??coupon;guards||=!!g.guards;next+=g.next??0;fly||=!!g.fly;reserve||=!!g.reserve}
+  if(e.coupon!==undefined||g?.coupon!==undefined)from.coupon=name
+  if(g?.next)from.next=name
+  if(e.guards||g?.guards)from.guards=name
+  if(g?.fly)from.fly=name
+  if(g?.reserve)from.reserve=name
+  if(e.shields?.(cards)){shield=true;from.shield=name}
+  if(e.tours){tours=true;from.tours=name}
   const n=e.adds?.(cards,s);if(n)reach.push([name,n])
  }
- return {reach,cost,risk,wins,calm,hush,prep,guards,coupon,next}
+ return {reach,cost,risk,wins,calm,hush,prep,guards,coupon,next,fly,reserve,shield,tours,from}
 }
+/** N4: what tonight's cards do to the piles. */
+export const deckWork=(cards:Pick3)=>played(cards).flatMap(e=>e.deck?[e.deck]:[])

@@ -18,6 +18,7 @@ const {useBlock}=await import('./officeEffects.ts')
 const {nationalChoices,adTargets}=await import('./nationalDecisions.ts')
 const {funds}=await import('./leadership.ts')
 if(process.env.OLD)(await import('./deck.ts')).trialDeck.batches=Number(process.env.OLD)
+if(process.env.TOP)(await import('./deck.ts')).trialDeck.top=process.env.TOP
 const bought={}
 const {swings}=await import('./voting.ts')
 const {seatTargets}=await import('./house.ts')

@@ -73,3 +73,7 @@ test('A deck holds two of each card that helps your leader',()=>{
   for(const [k,h] of leaderTraits[i].entries())if(named(i).includes(h[1]))assert(have.filter(x=>x===h[1]).length>=(k===0||legend(i)?2:1),i+' '+h[1])
  }
 })
+test('No screen keeps the old discount for Albanese in the beta',async()=>{
+ const {readFileSync}=await import('node:fs')
+ for(const f of ['cardRun.ts','Table.tsx'])for(const line of readFileSync(f,'utf8').split('\n'))if(/leader==='anthony_albanese'/.test(line)&&/olunteers|deal\(/.test(line))assert.match(line,/!save\.experiment/,f)
+})

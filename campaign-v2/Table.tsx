@@ -1,3 +1,4 @@
+import {rarityOf} from './rarity'
 import {countdown,daily,dayName,DAYS,earlyVoting,when} from './days'
 import {Menu,Gallery,TopBar} from './DeskBar'
 import {News,diaryNews,type Alert,type Story} from './News'
@@ -38,7 +39,7 @@ import {DEAL_DAY,dealOf,followFrom,honour,overrides,partners,rivalNewsOf,rivalRe
 import {HtvEvent} from './HtvEvent'
 import {marginGoal} from './night'
 import {htvFront} from './htvFront'
-import {courted} from './everyday'
+import {courted,everyday} from './everyday'
 import type {GroupId} from './groups'
 import {cardGroups,dealGroups,groups,groupIndex,leanCards,presence,stepOf,describe as groupText} from './groups'
 import {HouseBoard,HouseDetails} from './HouseBoard'
@@ -227,8 +228,8 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const deckView=g.hq&&current?deckAhead(g.hq,{turn:i+1,tracks:projection?[projection.success.after,projection.backfire.after]:[g.tracks],keep,cards:all,due:due===i+2&&!(all&&isForum(all[1])),polls:voteDay(save.seed,i+2,sites)?.polls??0,flip:flipped}):undefined
  const replaceable=(c:Card)=>!c.carried&&(daily||!atRival(c))
  const redrawCount=current?.flat().filter(replaceable).length??0
- const suggestions=leader&&current&&!g.fresh?pp?pairHints(current,selection,p=>assess(g,p,previous,save.queued).cost<=stamina):comboHints(current,selection,p=>cost(p)-Number(leader==='anthony_albanese'&&!p[2].meeting&&p[2].id==='volunteers')<=stamina):new Map<Card,ReturnType<typeof combo>>()
- const price=(c:Card)=>c.cost-Number(leader==='anthony_albanese'&&!c.meeting&&c.id==='volunteers')
+ const suggestions=leader&&current&&!g.fresh?pp?pairHints(current,selection,p=>assess(g,p,previous,save.queued).cost<=stamina):comboHints(current,selection,p=>cost(p)-Number(leader==='anthony_albanese'&&!save.experiment&&!p[2].meeting&&p[2].id==='volunteers')<=stamina):new Map<Card,ReturnType<typeof combo>>()
+ const price=(c:Card)=>c.cost-Number(leader==='anthony_albanese'&&!save.experiment&&!c.meeting&&c.id==='volunteers')
  const spent=a?.cost??picked.reduce((s,c)=>s+price(c),0)
  const over=spent>stamina
  const swaps=leader&&current&&all?compare(current,all,stamina,last,plan=>{
@@ -437,8 +438,8 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   }
   const hand:Spot[][]=(current??[]).map((row,k)=>row.map((c,j)=>{
    const hint=suggestions.get(c),on=selection[k]===j
-   return {id:c.id,name:(k===0?(j+1)+' · ':'')+(k===0?c.name.replace(' ('+seat+')',''):c.name),cost:price(c),reach:c.reach,tag:tagName(c),rival:k===0&&atRival(c),site:k===0?shared(c.name)??(pp&&areaOf(seat,c.name)?site(c.id)+' · '+areaOf(seat,c.name)!.name:site(c.id)):undefined,
-    rules:[...(k===1&&c.tag===wanted?[today]:[]),...(c.kept?[{kind:'gain' as const,when:'In Your Hand',text:c.kept}]:[]),...(c.also?[{kind:'gain' as const,when:'Media Empire',text:'Also links as Local'}]:[]),...(c.endorsed&&!c.meeting?[{kind:'gain' as const,when:'Endorsement',text:'Links with any Diary'}]:[]),...cardRules({so:g.hq&&stateOf(g.hq,{turn:i+1,place:k===0?areaOf(seat,c.name)?.name:undefined}),fresh:!!g.fresh,card:c,row:k,national:false,price:price(c),last,previous,turn:i+1,...(pp?placeRules(c,k):{})}).filter(r=>r.when!=='Early votes'||g.hq?.use?.id!=='postalPush')],
+   return {id:c.id,name:(k===0?(j+1)+' · ':'')+(k===0?c.name.replace(' ('+seat+')',''):c.name),cost:price(c),reach:c.reach,tier:rarityOf(c.id),tag:tagName(c),rival:k===0&&atRival(c),site:k===0?shared(c.name)??(pp&&areaOf(seat,c.name)?site(c.id)+' · '+areaOf(seat,c.name)!.name:site(c.id)):undefined,
+    rules:[...(k===1&&c.tag===wanted?[today]:[]),...(c.kept?[{kind:'gain' as const,when:'In Your Hand',text:c.kept}]:[]),...(c.also&&!everyday.get(c.id)?.also?[{kind:'gain' as const,when:'Media Empire',text:'Also links as Local'}]:[]),...(c.endorsed&&!c.meeting?[{kind:'gain' as const,when:'Endorsement',text:'Links with any Diary'}]:[]),...cardRules({so:g.hq&&stateOf(g.hq,{turn:i+1,place:k===0?areaOf(seat,c.name)?.name:undefined}),fresh:!!g.fresh,card:c,row:k,national:false,price:price(c),last,previous,turn:i+1,...(pp?placeRules(c,k):{})}).filter(r=>r.when!=='Early votes'||g.hq?.use?.id!=='postalPush')],
     hint:linked?on===!!all?linked.hints.get(c):undefined:hint&&on===!!all?hint.name+' +'+hint.boost:undefined,
     fresh:!c.carried&&(!save.redraw||replaceable(c)),carried:!!c.carried,blocked:c.swap?'Swapped in':c.carried?'Kept · use today':holdBlock(c,i),
     swap:swaps?.options.find(o=>o.k===k&&o.j===j)?.changes,delta:swaps?.options.find(o=>o.k===k&&o.j===j)?.delta}

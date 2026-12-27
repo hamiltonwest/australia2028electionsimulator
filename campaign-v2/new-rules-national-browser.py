@@ -36,7 +36,7 @@ with sync_playwright() as w:
    for k in range(4):
     c=o.locator('.ofCard:not([data-no])')
     if not c.count():break
-    names=c.locator('.ofName').all_inner_texts();want=['Community Forum','Emergency Team','Campaign Bus','Local Hero','Friendly Press'];c.nth(next((names.index(n) for n in want if n in names),0)).click();o.locator('.ofGo').click();p.wait_for_timeout(60);seen.add('bought')
+    names=c.locator('.ofName').all_inner_texts();want=['Community Forum','Emergency Team','Campaign Bus','Local Hero','Friendly Press'];kinds=c.evaluate_all('l=>l.map(e=>e.dataset.kind)');c.nth(next((names.index(n) for n in want if n in names),kinds.index('advantage') if 'advantage' in kinds else 0)).click();o.locator('.ofGo').click();p.wait_for_timeout(60);seen.add('bought')
    stock=o.locator('.ofGrid').inner_text()
    if day==5:
     p.reload();start_national(p,party,'New Rules Preview');p.locator('.officeOver .ofGrid').wait_for();assert p.locator('.ofGrid').inner_text()==stock,'the desk changed on reload'

@@ -1,3 +1,5 @@
+import {everyday} from './everyday'
+import {rarityOf} from './rarity'
 import {DAYS,when} from './days'
 import {createPortal} from 'react-dom'
 import {Chip,DeskHand,RowLimit,type Spot} from './DeskHand'
@@ -144,8 +146,8 @@ export function TourHand({choice={},choose:decide=()=>{},seed=0,link,restorePlan
   const spots:Spot[][]=hand.map((row,k)=>row.map((c,j)=>{
    const active=selected[k]===j,hint=hints.get(c)
    const cardState=k===0?state(c.name):'',cardInter=k===0&&cardState!==state(tour.origin),cardBase=!!(cardInter&&tour.baseFree&&cardState===tour.baseState)
-   return {id:c.id,name:(k===0?(j+1)+' · ':'')+c.name,cost:c.cost,reach:c.reach,tag:tagName(c),rival:k===0&&atRival(c),site:k===0?(c.poll?pollPlace(c.name,turn,last):site(c.id))+', '+cardState:undefined,
-    rules:[...(c.kept?[{kind:'gain' as const,when:'In Your Hand',text:c.kept}]:[]),...(c.also?[{kind:'gain' as const,when:'Media Empire',text:'Also links as Local'}]:[]),...(c.endorsed&&!c.meeting?[{kind:'gain' as const,when:'Endorsement',text:'Links with any Diary'}]:[]),...cardRules({so:tour.hq&&stateOf(tour.hq,{turn,place:k===0?cardState:undefined}),fresh:!!now,card:c,row:k,national:true,last,previous,desk,turn,baseFree:cardBase,stateStanding:k===0?tour.standing?.[cardState]:undefined,
+   return {id:c.id,name:(k===0?(j+1)+' · ':'')+c.name,cost:c.cost,reach:c.reach,tier:rarityOf(c.id),tag:tagName(c),rival:k===0&&atRival(c),site:k===0?(c.poll?pollPlace(c.name,turn,last):site(c.id))+', '+cardState:undefined,
+    rules:[...(c.kept?[{kind:'gain' as const,when:'In Your Hand',text:c.kept}]:[]),...(c.also&&!everyday.get(c.id)?.also?[{kind:'gain' as const,when:'Media Empire',text:'Also links as Local'}]:[]),...(c.endorsed&&!c.meeting?[{kind:'gain' as const,when:'Endorsement',text:'Links with any Diary'}]:[]),...cardRules({so:tour.hq&&stateOf(tour.hq,{turn,place:k===0?cardState:undefined}),fresh:!!now,card:c,row:k,national:true,last,previous,desk,turn,baseFree:cardBase,stateStanding:k===0?tour.standing?.[cardState]:undefined,
      travel:cardInter&&!cardBase&&!drivers&&!(active&&decision==='cover'&&trip?.canCover)}).filter(r=>r.when!=='Early votes'||hq?.use?.id!=='postalPush')],
     hint:linked?active===!!trip?linked.hints.get(c):undefined:hint&&active===!!trip?hint.name+' +'+hint.boost:undefined,fresh:!c.carried,carried:!!c.carried,
     blocked:c.swap?'Swapped in':c.carried?'Kept · use today':holdBlock(c,turn-1),swap:swaps?.options.find(o=>o.k===k&&o.j===j)?.changes,delta:swaps?.options.find(o=>o.k===k&&o.j===j)?.delta}

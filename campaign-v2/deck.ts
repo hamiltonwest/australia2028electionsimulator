@@ -1,8 +1,9 @@
 // C3: a deck the player can learn. Twenty cards a row, drawn in order, and every card is always in exactly one place.
 // Polling places come from the calendar, not the deck. Places and the rival are put on the cards after they are drawn.
-import {everyday,fresh} from './everyday.ts'
+import {everyday,fresh,type DeckWork} from './everyday.ts'
 import {DAYS} from './days.ts'
 import {combinations,dayPolls,earlyPolls,isForum,placeStops,printed,type Card,type Carry,type Hand} from './hand.ts'
+import {RARES,rarityOf,tiers} from './rarity.ts'
 import {shuffled} from './trail.ts'
 import type {Vote} from './voting.ts'
 
@@ -13,12 +14,12 @@ export const SIZE=20,rowNames=['Venue','Diary','Crew'] as const
 /** A copy's name is its own number and its type, such as "1-07.forum". */
 export const typeOf=(copy:string)=>copy.slice(copy.indexOf('.')+1)
 /** The every-card review: cards the scripts took too often, or too rarely, have new reach in decks. The other rules keep the old numbers. */
-const review:Record<string,number>={doors:-5,forum:-2,phones:-2,union:-3,rally:-2,guest:-5,youth:-1,hq:5,post:3,market:2,office:3,lunch:4,doorstop:3,podcast:2}
+const review:Record<string,number>={doors:-5,forum:-2,phones:-2,union:-5,rally:-3,blitz:-2,guest:-6,youth:-1,hq:5,post:3,market:2,office:3,lunch:4,doorstop:3,podcast:2}
 const tuned=(c:Card):Card=>review[c.id]?{...c,reach:c.reach+review[c.id]}:c
 const base:[Card[],Card[],Card[]]=[printed[0].filter(c=>!c.poll&&c.id!=='rival'),printed[1],printed[2]].map(r=>r.map(tuned)) as [Card[],Card[],Card[]]
 export const types=base.map((row,k)=>[...row,...fresh[k].map(tuned)]) as [Card[],Card[],Card[]]
 /** Simulations only: play an earlier deck, by how many batches of new cards it had. Never set in the game. */
-export const trialDeck:{batches?:number}={}
+export const trialDeck:{batches?:number,/** The highest rarity a deck may hold. */top?:'common'|'uncommon'|'rare'|'legendary'}={}
 export const cardOf=(row:Row,copy:string):Card=>({...types[row].find(c=>c.id===typeOf(copy))!,copy})
 /** In every deck: the hearings, both halves of each special pair, a rest and the cards promises and Bookings call on. */
 export const core:[string[],string[],string[]]=[
@@ -33,10 +34,13 @@ const signatures:[string,string][]=[['platform','commute'],['hall','listen'],['t
 export const signature=(seed:number)=>shuffled(seed,'signature',signatures)[0]
 /** What a row must hold whatever is dealt into it. */
 const sound=(row:Row,ids:string[])=>{const c=ids.map(id=>types[row].find(z=>z.id===id)!);return c.filter(z=>z.cost<=2).length>=10&&['local','media'].every(t=>c.filter(z=>z.tag===t).length>=5)}
+/** The campaign's one Legendary, and the row it is in. */
+export const relic=(seed:number):{row:Row,id:string}=>shuffled(seed,'relic',tiers.legendary.flatMap((ids,row)=>ids.map(id=>({row:row as Row,id}))))[0]
+const rank=['common','uncommon','rare','legendary'] as const
 /** The designs a new deck starts with. There are more than twenty a row, so the rest of the deck is the campaign's own. */
 export function recipe(seed:number,row:Row,/** Cards your people's traits name. They are always in the deck. */own:readonly string[]=[]):string[]{
- const have=trialDeck.batches??99,open=types[row].map(c=>c.id).filter(id=>!core[row].includes(id)&&!own.includes(id)&&(everyday.get(id)?.batch??0)<=have),fixed=[...core[row],...doubles[row],...(row===2?[]:[signature(seed)[row]]),...own.filter((id,k)=>types[row].some(c=>c.id===id)&&(!core[row].includes(id)||own.indexOf(id)!==k))].filter((id,k,all)=>all.slice(0,k).filter(x=>x===id).length<2)
- for(let k=0;;k++){const ids=[...fixed,...shuffled(seed,'recipe-'+row+'-'+k,open).slice(0,SIZE-fixed.length)];if(k>40||sound(row,ids))return ids}
+ const have=trialDeck.batches??99,top=rank.indexOf(trialDeck.top??'legendary'),open=types[row].map(c=>c.id).filter(id=>!core[row].includes(id)&&!own.includes(id)&&(everyday.get(id)?.batch??0)<=have&&rarityOf(id)!=='legendary'&&rank.indexOf(rarityOf(id))<=top),star=relic(seed),fixed=[...core[row],...(top===3&&have>10&&star.row===row?[star.id]:[]),...doubles[row],...(row===2?[]:[signature(seed)[row]]),...own.filter((id,k)=>types[row].some(c=>c.id===id)&&(!core[row].includes(id)||own.indexOf(id)!==k))].filter((id,k,all)=>all.slice(0,k).filter(x=>x===id).length<2)
+ for(let k=0;;k++){let rares=0;const ids=[...fixed,...shuffled(seed,'recipe-'+row+'-'+k,open).filter(id=>rarityOf(id)!=='rare'||rares++<RARES).slice(0,SIZE-fixed.length)];if(k>40||sound(row,ids))return ids}
 }
 export function newDeck(seed:number,own:readonly string[]=[]):Deck{
  const pile=(row:Row):Pile=>({draw:shuffled(seed,'deck-'+row,recipe(seed,row,own).map((id,n)=>row+'-'+String(n).padStart(2,'0')+'.'+id)),discard:[],cycle:0})
@@ -136,13 +140,22 @@ export function dealDay(old:Deck,x:DeckDay):{hand:Hand,deck:Deck}{
  return {hand,deck:d}
 }
 /** End of the day: pins wait aside, and everything else in the hand is discarded, played or not. */
-export function endDay(old:Deck,keep:Carry,turn:number,{flip,again,fresh}:{/** Morning Rush: tomorrow's second Diary card comes first. */flip?:boolean,/** Encore: this played copy goes back on top. */again?:string,/** Fresh Pack: shuffle everything back in, with this seed. */fresh?:number}={}):Deck{
+export function endDay(old:Deck,keep:Carry,turn:number,{flip,again,fresh,work=[]}:{/** Morning Rush: tomorrow's second Diary card comes first. */flip?:boolean,/** Encore: this played copy goes back on top. */again?:string,/** Fresh Pack: shuffle everything back in, with this seed. */fresh?:number,/** N4: what tonight's cards do. */work?:readonly DeckWork[]}={}):Deck{
  const d=structuredClone(old)
+ // Cards used before today, so nothing can bring itself back.
+ const used=[0,1,2].map(row=>d.piles[row as Row].discard.slice())
  for(const row of [0,1,2] as const){
   const pin=keep[row]?.card.copy
   d.piles[row].discard.push(...d.hand[row].filter(c=>c!==pin));d.hand[row]=[];d.pins[row]=pin
  }
  if(fresh!==undefined)for(const row of [0,1,2] as const){const p=d.piles[row];p.draw=shuffled(fresh,'fresh-pack-'+turn+'-'+row,[...p.draw,...p.discard]);p.discard=[]}
+ const top=(row:Row,copy?:string)=>{if(!copy)return;const p=d.piles[row];for(const list of [p.discard,p.draw]){const at=list.indexOf(copy);if(at>=0){list.splice(at,1);p.draw.unshift(copy);return}}}
+ for(const w of work){
+  if(w==='post'){const letters=used[1].find(c=>typeOf(c)==='letters'),phones=used[2].find(c=>typeOf(c)==='phones');if(letters)top(1,letters);else top(2,phones)}
+  if(w==='crew')top(2,used[2].slice().sort((a,b)=>cardOf(2,b).reach-cardOf(2,a).reach)[0])
+  if(w==='cheap')top(1,d.piles[1].draw.find(c=>cardOf(1,c).cost<=2))
+  if(w==='order'){const [a,b]=d.piles[2].draw;if(b&&cardOf(2,b).reach>cardOf(2,a).reach)top(2,b)}
+ }
  if(again){const p=d.piles[2],at=p.discard.lastIndexOf(again);if(at>=0)p.draw.unshift(...p.discard.splice(at,1))}
  if(flip){
   const [a,b]=nextUp(d,1,2,turn+1,keep[1]?[keep[1].card.id]:[]),p=d.piles[1].draw
@@ -167,7 +180,7 @@ export function exchangeOffers(d:Deck,seed:number,day:number,bookable:readonly {
   const single=(copy:string)=>{const c=cardOf(row,copy);return keeps(copy)&&c.tag!=='rest'&&!isForum(c)&&!partners[c.id]}
   const spare=pick(c=>count(typeOf(c))>1&&keeps(c))??pick(single)
   const others=[0,1,2].flatMap(k=>k===row?[]:copiesOf(d,k as Row).map(typeOf))
-  const wanted=shuffled(seed,'exchange-in-'+day+'-'+row,types[row].filter(c=>c.id!==typeOf(spare??'.')&&count(c.id)<=1&&c.tag!=='rest'))
+  const wanted=shuffled(seed,'exchange-in-'+day+'-'+row,types[row].filter(c=>c.id!==typeOf(spare??'.')&&count(c.id)<=1&&c.tag!=='rest'&&rarityOf(c.id)!=='legendary'))
   const into=wanted.find(c=>partners[c.id]&&others.includes(partners[c.id][0]))??wanted[0]
   if(!spare||!into)return []
   const mate=partners[into.id],why=mate&&others.includes(mate[0])?mate[1]:(into.tag==='media'?'Media':'Local')+' links'

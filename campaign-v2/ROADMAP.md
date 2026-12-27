@@ -26,7 +26,7 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 **P4.0–P4.9 are in beta.** P4.0 indexes 266 editions. P4.1 brings across ownership and balances. P4.2 adds card inspection to Build. P4.3 adds the binder and pack locks. Fresh profiles start with Marles in Corio and Albanese as Labor leader. Other editions require pack ownership. P4.4 pays repeatable campaign rewards into the shared wallet. P4.5 adds regular pack opening from My Collection and doubles beta rewards. P4.6 adds the Pack Store, playable ticket previews and a shortcut to Build. P4.7 makes all 98 regular leaders playable on compatible local tickets. P4.8 enables all six Vault packs with the Classic gates, 1,000 Dust price and one new Legend per tear. P4.9 tracks mastery for each collected edition in election results, the binder and card backs. See [Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned).
 
-1. **N1 · New cards** ([CARD-CATALOGUE](CARD-CATALOGUE.md)): N1, C3, N2 and N3 are in the new rules preview. Next is N4, the last 35 of the 150 cards, then C4 rarity.
+1. **N1 · New cards** ([CARD-CATALOGUE](CARD-CATALOGUE.md)): all 150 cards, finite decks and rarity are in the new rules preview. The B3 and B4 reviews by script and C5 are done too. Next is Phase E, national questions and a debate, then national election night.
 2. **National election night**, to match the local one. National campaigns still end on a plain results card. Connect the same Wikipedia page when this screen is ready.
 3. **Phase E · National questions and debate** (stages 4.2–4.3 below). It can run alongside the new cards from N2.
 
@@ -64,6 +64,10 @@ From the design brief “The hand and the map”, Edition 3. Complete one stage 
 | HQ3 · 50 perks and 25 Advantages | Done, in the new rules preview | [All three batches](#hq3--more-for-the-office). 50 perks and 25 Advantages. Each design can still be changed or dropped by the owner. |
 | N2 · 34 everyday cards | Done, in the new rules preview | [All 34](#n2--everyday-cards). Waiting for players. |
 | N3 · 35 history cards | Done, in the new rules preview | [All 35](#n3--cards-that-remember). Waiting for players. |
+| N4 · 35 rule-bending cards | Done, in the new rules preview | [All 35](#n4--cards-that-bend-a-rule). Waiting for players. |
+| C4 · Rarity | Done, in the new rules preview | [What it does](#c4--rarity). Waiting for players. |
+| C5 · Feel and accessibility | Checked by script, waiting for real devices | [What it does](#c5--feel-and-accessibility). |
+| B3 and B4 · Economy and skill | Checked by script, waiting for players | [Figures](BALANCE-B2.md#b3-and-b4--economy-and-skill-28-december-2026). |
 | Leader traits | Done, in beta | [A pair of their own for all 117](#leader-traits). |
 
 ### The N1.2 lab
@@ -794,6 +798,68 @@ All 35 are in the new rules preview, in `history.ts`. The campaign keeps a recor
 | News Monitors | Crew, Media | 2 | 7 | The day after a Media Crew: 18 points less risk on air |
 | Canvassers | Crew, Local | 3 | 12 | After a good Local Diary: +5 Support if it works |
 | Merch Stand | Crew, Local | 2 | 8 | With a Local Diary: +12 PP, no Crew link |
+
+## N4 · Cards that bend a rule
+
+All 35 are in the new rules preview, in `bend.ts`. That makes 150 designs, 50 of each type. Each card bends one rule once, and the target is chosen for you and named on the card. Nothing touches votes already counted, and no card can bring itself back. Several ideas in the brief needed a second tap or a second screen (a rewritten card, a reserve folder, a chosen satellite stop), so a simpler design took the slot.
+
+The pictures are original drawings, made by `tools/card-art.py`. They need no photo credit and always show the card’s own subject.
+
+| Card | Type | Rarity | Stamina | Reach | What it does |
+| --- | --- | --- | ---: | ---: | --- |
+| Retirement Village | Venue, Local | Rare | 2 | 8 | Tonight: Phone Bank or Residents’ mail next |
+| Factory Floor | Venue, Local | Rare | 3 | 11 | Tonight: Your best used Crew is next |
+| Library | Venue, Local | Rare | 1 | 5 | Tonight: A cheap Diary is next |
+| Airport | Venue, Media | Rare | 3 | 12 | Tomorrow: Free travel |
+| Main Street Parade | Venue, Local | Rare | 3 | 11 | Each pinned card you play: +5 reach |
+| Outside Broadcast Van | Venue, Media | Legendary | 3 | 10 | With a Local Diary: Links to it |
+| Courthouse Steps | Venue, Local | Rare | 3 | 10 | After losing Standing: +7 reach. If it works: Calms rival pressure |
+| Rival Heartland | Venue, Contest | Legendary | 4 | 18 | If it works: Calms rival pressure twice. If it works: No Standing lost tomorrow. If it backfires: −10 Unity |
+| Two-Town Tour | Diary, Local | Legendary | 4 | 12 | If it works: Half counts in your next best place |
+| Street Stall | Diary, Local | Rare | 2 | 7 | With a spare cheap Diary: Half its reach, up to +8 |
+| Press Conference | Diary, Media | Rare | 4 | 12 | Off today’s issue: +9 reach |
+| Night Shift Visit | Diary, Local | Rare | 2 | 14 | Tomorrow: −2 stamina |
+| Sunday at Home | Diary, Rest | Uncommon | 0 | 0 | +10 Unity |
+| Strategy Retreat | Diary, Rest | Rare | 2 | 0 | Tomorrow: Your Crew costs 1 less. Tomorrow: +2 stamina |
+| Campaign Review | Diary, Local | Rare | 1 | 5 | Tonight: Shuffles every used card back in |
+| Pledge Signing | Diary, Local | Uncommon | 2 | 8 | Support 50% or less: +10 Support if it works. Otherwise: +5 Unity if it works |
+| Exclusive Story | Diary, Media | Rare | 2 | 9 | Banks a story |
+| Early Voting Push | Diary, Local | Uncommon | 3 | 9 | At a polling place: +8 reach |
+| Final Pitch | Diary, Media | Legendary | 4 | 12 | Each good day in the last 3: +4 reach |
+| Field Director | Crew, Local | Rare | 3 | 9 | If it works: No Standing lost tomorrow |
+| Speechwriter | Crew, Media | Uncommon | 2 | 7 | With a Diary of 8 reach or less: +7 reach |
+| Street Team | Crew, Local | Uncommon | 3 | 9 | Travel: +8 reach |
+| Data Team | Crew, Media | Rare | 2 | 8 | Tonight: The stronger of your next 2 Crew is next |
+| Scrutineers | Crew, Local | Uncommon | 2 | 7 | At a polling place: +4 reach and 12 points safer |
+| Crisis Team | Crew, Local | Legendary | 2 | 6 | Pinned: A backfire costs no votes |
+| Party Elders | Crew, Local | Uncommon | 2 | 5 | Unity 50% or less: +10 Unity. Otherwise: +3 Unity |
+| Translators | Crew, Local | Uncommon | 2 | 8 | With a hearing Diary: Wins multicultural voters |
+| Bus Crew | Crew, Local | Uncommon | 3 | 9 | Tomorrow: Your stop costs 1 less. Tomorrow: +1 stamina |
+| Damage Control | Crew, Media | Uncommon | 3 | 10 | After a backfire: +9 reach |
+| Recruiters | Crew, Local | Rare | 2 | 7 | Tomorrow: Volunteers join your hand |
+| Night Crew | Crew, Local | Rare | 2 | 7 | With cards costing 10 or more in all: −2 stamina |
+| Old Hands | Crew, Local | Rare | 2 | 6 | The day after a Crew: Half its reach, up to +8 |
+| Logistics Desk | Crew, Local | Uncommon | 2 | 7 | With 3 different stamina costs: +6 reach |
+| Momentum Team | Crew, Media | Rare | 3 | 10 | After a day with links: Half that reach, up to +8 |
+| Get-Out-the-Vote Team | Crew, Local | Legendary | 4 | 12 | Last week, each place visited: +3 reach, up to +12 |
+
+## C4 · Rarity
+
+In the new rules preview. `rarity.ts` marks every design: 30 Common, 12 Uncommon, 6 Rare and 2 Legendary in each type. It says how unusual a card is, not how strong. The silver, gold and holo frames now show it.
+
+- A campaign’s deck has exactly one Legendary, in one row, picked from the seed. A row starts with at most three Rares.
+- Core cards are all Common, so hearings, rests and special pairs never depend on luck.
+- The weekly exchange never offers a Legendary.
+- It has nothing to do with packs, collected people or mastery.
+
+## C5 · Feel and accessibility
+
+`feel-browser.py` handles the new rules roughly at ten sizes, from 320 px to 1,440 px, sideways phones and a desktop at 200% zoom. It taps two cards in the same instant, turns the phone in the middle of a decision, presses End Turn six times in a burst, reloads while a result is showing, and plays a card with the keyboard alone.
+
+- No burst ends a day twice, and no reload loses or repeats one.
+- **Fixed:** End Turn was off the screen on a phone held sideways. The top bar is now one slim line there, and the cards and End Turn always fit.
+- **Fixed:** five controls took taps from less than 44 px. The news strip is still 34 px on a sideways phone.
+- Not tested: a real iPhone, real Safari, or a real screen reader.
 
 ## Leader traits
 

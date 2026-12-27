@@ -1,3 +1,4 @@
+import {rarityOf} from './rarity'
 import {daily,dayName} from './days'
 import {Fragment,useEffect,useId,useRef,useState,type ReactNode} from 'react'
 import {handSlots,labels,nextSlotAt,type Attributes} from './attributes'
@@ -138,7 +139,7 @@ function Playback(){
 }
 
 const samples:Tier[]=['common','uncommon','rare','legendary']
-/** Every campaign card at full size with its photo credit, and the four finishes waiting for the rarity stage. */
+/** Every campaign card at full size with its photo credit, and the four finishes. */
 export function Gallery({dialog,national=false}:{dialog:React.RefObject<HTMLDialogElement|null>,national?:boolean}){
  const body=useRef<HTMLDivElement>(null)
  useTilt(body)
@@ -147,8 +148,8 @@ export function Gallery({dialog,national=false}:{dialog:React.RefObject<HTMLDial
   <div className="galleryHead"><h2>Cards and Photo Credits</h2><button type="button" onClick={()=>dialog.current?.close()}>Close</button></div>
   <div className="galleryBody" ref={body}>
    {(daily?[...printed.map((cards,k)=>({cards,k,more:false})),...fresh.map((cards,k)=>({cards,k,more:true}))]:printed.map((cards,k)=>({cards,k,more:false}))).map(({cards,k,more})=><section key={k+(more?'new':'')}><h3>{more?'New '+rows[k]+' Cards':rows[k]} <small>{more?'New Rules Preview':cards.length+' cards'}</small></h3><div className="creditGrid">{cards.map(c=><figure key={c.id}>
-    {face(c,k)}<figcaption>{cardArt[c.id].credit}</figcaption></figure>)}</div></section>)}
-   <h3>Finishes</h3><p>Every card in this beta is Common. Silver, gold and holo arrive with the rarity stage.</p>
+    {face(c,k,rarityOf(c.id))}<figcaption>{cardArt[c.id].credit}</figcaption></figure>)}</div></section>)}
+   <h3>Finishes</h3><p>Rarity shows how unusual a card is, not how strong. Each campaign deck has at most one Legendary.</p>
    <div className="creditGrid">{samples.map(tier=><figure key={tier}>{face(printed[1][0],1,tier)}<figcaption>{finishes[tier]}</figcaption></figure>)}</div>
    <h3>Newspaper Photos</h3><p>The newspapers, ads and events are fictional. These photos are shown in black and white.</p>
    <ul className="newsCredits">{Object.values(questions).map(q=><li key={q.title}><b>{q.title}</b> {q.photo.credit.replace(/^Photo: /,'')}</li>)}</ul>
