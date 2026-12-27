@@ -1,7 +1,7 @@
 import {openingDesk,plan,type Move} from './federalAI.ts'
 import {neutral,house,type Scenario,type Prepared,type Counter} from './house.ts'
 import {roll,shuffled} from './trail.ts'
-import {national as stakes,resisted,voteScale} from './voting.ts'
+import {national as stakes,resisted,voteScale,decisive,swings} from './voting.ts'
 import {DAYS,longDates,milestones} from './days.ts'
 
 const issues=[
@@ -52,21 +52,23 @@ export function federalAgenda(seed:number){
  })
 }
 
-export function resolveFederal(seed:number,turn:number,swing:ReturnType<typeof neutral>&{seats:Record<string,number>},title:string,focus:string,labor:Move,coalition:Move){
+export function resolveFederal(seed:number,turn:number,swing:ReturnType<typeof neutral>&{seats:Record<string,number>},title:string,focus:string,labor:Move,coalition:Move,/** The player's own national campaign. Local campaigns keep the old backdrop. */led=false){
   const milestone=milestones.has(turn)
   for(const m of [labor,coalition]){
    if(m.spread){
     const extra=(m.party==='ALP'?1:-1)*m.spread.effect/100
     swing.seats[m.spread.seat]=(swing.seats[m.spread.seat]??0)+extra
    }
+   for(const x of m.reaches??[])swing.seats[x.seat]=(swing.seats[x.seat]??0)+(m.party==='ALP'?1:-1)*x.effect/100
    if(m.boost)swing.states[m.boost.state]=(swing.states[m.boost.state]??0)+(m.party==='ALP'?1:-1)*m.boost.points/100
    const delta=m.party==='ALP'?m.effect:-m.effect
    swing.seats[m.seat]=(swing.seats[m.seat]??0)+delta/100
   }
   const sign=labor.pitch>coalition.pitch?1:-1
   const scale=voteScale(turn)
-  const points=Math.round(100*resisted(swing.national,stakes.headline*scale*sign*((milestone?14:4)+Math.floor(roll(seed,'federal-size',turn)*8))/100))
-  const bonus=focus?Math.round(stakes.headline*scale*sign*17):0
+  const won=led?swings.size*decisive(labor.pitch-coalition.pitch):1
+  const points=Math.round(100*resisted(swing.national,won*stakes.headline*scale*sign*((milestone?14:4)+Math.floor(roll(seed,'federal-size',turn)*8))/100,led?swings.room:undefined))
+  const bonus=focus?Math.round(won*stakes.headline*scale*sign*17):0
   swing.national+=points/100
   if(focus){
    const scope=focus.length<=3?swing.states:swing.regions

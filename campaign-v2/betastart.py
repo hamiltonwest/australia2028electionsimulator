@@ -9,14 +9,16 @@ def seed_collection(p):
    window.dispatchEvent(new Event('storage'))
  }""",[c['id'] for c in cards if c['kind']!='vault'])
 
-def _go(p):
+def _go(p,rules=None):
  if p.locator('.bd-dock').is_visible():
-  p.locator('.bd-steps button').nth(2).click();p.wait_for_timeout(450);p.locator('.bd-dock .bd-start').click()
+  p.locator('.bd-steps button').nth(2).click();p.wait_for_timeout(450)
+ if rules:p.get_by_role('radio',name=rules).click()
+ if p.locator('.bd-dock').is_visible():p.locator('.bd-dock .bd-start').click()
  else:p.locator('.bd-race .bd-start').click()
  p.locator('.cdesk.bd').wait_for(state='detached');p.locator('.loadScreen').wait_for(state='detached')
 def start_local(p,seat='Dickson'):
  if seat!='Corio':seed_collection(p)
  p.locator(f'.bd-ticket[data-seat="{seat}"]').click();p.wait_for_timeout(150);_go(p)
-def start_national(p,party='ALP'):
+def start_national(p,party='ALP',rules=None):
  if party!='ALP':seed_collection(p)
- p.locator('.bd-role [data-mode=national]').click();p.locator(f'.bd-ticket[data-party={party}]').click();p.wait_for_timeout(150);_go(p)
+ p.locator('.bd-role [data-mode=national]').click();p.locator(f'.bd-ticket[data-party={party}]').click();p.wait_for_timeout(150);_go(p,rules)

@@ -309,7 +309,7 @@ export function useAlbum(){
 }
 export const albumArt=(c:Edition)=><Cork name={c.name} seat={c.seat!} party={c.party} photo={imageOf(c.name)} fallback={c.art}/>
 
-export function Build({local,national,ticket:initial,home:menuHome}:{home:()=>void, ticket?:PackTicket,local:(s:LocalStart)=>void,national:(party:Party,scenario:Scenario,base:BaseCity)=>void}){
+export function Build({local,national,ticket:initial,home:menuHome}:{home:()=>void, ticket?:PackTicket,local:(s:LocalStart)=>void,national:(party:Party,scenario:Scenario,base:BaseCity,rules?:'new')=>void}){
  const selected=initial&&'seat' in initial?initial:undefined
  const [mode,setMode]=useState<'local'|'national'>(initial&&!selected?'national':'local')
  const [seat,setSeat]=useState<string>(selected?.seat??'Corio')
@@ -391,7 +391,7 @@ export function Build({local,national,ticket:initial,home:menuHome}:{home:()=>vo
    el.removeEventListener('scroll',onScroll)
   }
  },[])
- const saveKey=trialPrefix+'campaign_national_1_'+party+'_'+scenario
+ const saveKey=trialPrefix+'campaign_national_1_'+party+'_'+scenario+(rules?'_newrules':'')
  useEffect(()=>{
   try{const raw=localStorage.getItem(saveKey);if(raw){const s=JSON.parse(raw);if(s.base&&Object.hasOwn(baseCities,s.base))setBase(s.base)}}catch{}
  },[saveKey])
@@ -411,7 +411,7 @@ export function Build({local,national,ticket:initial,home:menuHome}:{home:()=>vo
   }catch{setTrouble('Could not verify your collection.');return}
   const pace=animationPace()
   leave(true)
-  setTimeout(()=>mode==='national'?national(party,scenario,base):local({seat:seat as SeatName,nominee:nominee!,leader,scenario,...(rules?{rules}:{})}),420*pace)
+  setTimeout(()=>mode==='national'?national(party,scenario,base,rules):local({seat:seat as SeatName,nominee:nominee!,leader,scenario,...(rules?{rules}:{})}),420*pace)
  }
 
  const lead=leaders[leader]
@@ -558,8 +558,8 @@ export function Build({local,national,ticket:initial,home:menuHome}:{home:()=>vo
     </>}
     <p className="bd-label">Starting Conditions</p>
     <div className="bd-seg" role="radiogroup" aria-label="Starting Conditions">{betaScenarios.map(k=><button key={k} role="radio" aria-checked={scenario===k} onClick={()=>setScenario(k)}>{scenarios[k].title}</button>)}</div>
-    {mode==='local'&&<><p className="bd-label">Card Rules</p><div className="bd-seg" role="radiogroup" aria-label="Card Rules"><button role="radio" aria-checked={!rules} onClick={()=>setRules(undefined)}>Current</button><button role="radio" aria-checked={!!rules} onClick={()=>setRules('new')}>New Rules Preview</button></div>
-     {rules&&<p className="bd-rules">Neighbouring cards that match pay +2 reach. Special pairs change the map, and your rival says what’s coming. Previews use their own save and don’t pay rewards.</p>}</>}
+    <p className="bd-label">Card Rules</p><div className="bd-seg" role="radiogroup" aria-label="Card Rules"><button role="radio" aria-checked={!rules} onClick={()=>setRules(undefined)}>Current</button><button role="radio" aria-checked={!!rules} onClick={()=>setRules('new')}>New Rules Preview</button></div>
+     {rules&&<p className="bd-rules">Neighbouring cards that match pay +2 reach. Special pairs change the map, and your rival says what’s coming. Previews use their own save and don’t pay rewards.</p>}
     <Mood scenario={scenario} tally={forecast.tally} total={forecast.rows.length}/>
     {locked&&<p className="bd-trouble" role="status">Requires {locked}</p>}
     {trouble&&<p className="bd-trouble" role="alert">{trouble}</p>}

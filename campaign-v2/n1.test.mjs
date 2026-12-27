@@ -35,9 +35,11 @@ test('the shared list pays exactly what the frozen rules paid, for every printed
  // Callers change the result, so each call has to return its own.
  const plan=trio('hall','forum','off');combo(plan).boost=0;assert.equal(combo(plan).boost,9)
 })
-test('fixed seeds replay to the states recorded before the change',async()=>{
+test('fixed seeds replay: local campaigns as recorded before the redesign, national ones since the swing change',async()=>{
  const {record}=await import('./replay-baseline.mjs')
- assert.deepEqual(record(),JSON.parse(readFileSync(new URL('./replay-baseline.json',import.meta.url))))
+ const now=record(),saved=f=>JSON.parse(readFileSync(new URL(f,import.meta.url)))
+ assert.deepEqual(now.local,saved('./replay-baseline.json').local)
+ assert.deepEqual(now.national,saved('./replay-baseline-swing.json').national)
 })
 test('S01 and S02: the hall costs 8, and 9 once the rival is there, with the reason given',()=>{
  const plan=trio('hall','forum','volunteers'),rival=[{...plan[0],contested:true},plan[1],plan[2]]

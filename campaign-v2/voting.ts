@@ -27,5 +27,12 @@ export function voteDay(seed:number,turn:number,sites?:Sites):Vote|undefined{
 
 /** National stakes in the beta: how much harder visits, ads and headlines land than in the standard game. */
 export const national=daily?{visit:3,headline:3,room:4}:{visit:1,headline:1,room:Infinity}
+/** National campaigns in the beta: a headline is worth more the more decisively it is won. Sized from real Australian campaigns (BALANCE-B2).
+ *  `sharp` to `loose` is the rival's form, drawn once a campaign as pitch a day: some rivals run a tight ship and some a shambles.
+ *  `luck` is the spread of each day's pitch roll around 3.
+ *  `size` scales every headline, `par` is an ordinary winning margin in pitch, `most` caps a rout, `room` is where the soft wall sits in points. */
+export const swings={size:1.5,par:2.2,most:2.5,room:3.5,sharp:0,loose:-1.4,luck:2.5}
+export const decisive=(margin:number)=>Math.max(.2,Math.min(swings.most,Math.abs(margin)/swings.par))
+export const rivalForm=(draw:number)=>Math.round((swings.loose+(swings.sharp-swings.loose)*draw)*10)/10
 /** A swing that pushes a party further out meets resistance. Coming back toward the start is always full strength. */
 export const resisted=(now:number,move:number,room=national.room)=>now*move<=0||room===Infinity?move:move/(1+(now/room*2)**2)

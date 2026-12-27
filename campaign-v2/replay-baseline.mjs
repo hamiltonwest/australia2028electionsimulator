@@ -53,4 +53,5 @@ export function national(party,seed){
  return hash(days)
 }
 export const record=()=>({local:Object.fromEntries(seats.map(s=>[s,seeds.map(n=>local(s,n))])),national:Object.fromEntries(['ALP','COA'].map(p=>[p,seeds.slice(0,2).map(n=>national(p,n))]))})
-if(process.argv.includes('--write'))writeFileSync(new URL('./replay-baseline.json',import.meta.url),JSON.stringify(record(),null,1)+'\n')
+// replay-baseline.json is the game before the card redesign and is never rewritten. National campaigns became swingier on 27 December 2026.
+if(process.argv.includes('--write'))writeFileSync(new URL('./replay-baseline-swing.json',import.meta.url),JSON.stringify({national:record().national},null,1)+'\n')

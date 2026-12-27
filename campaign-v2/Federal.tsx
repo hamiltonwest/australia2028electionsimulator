@@ -1,3 +1,4 @@
+import {seatVerdict} from './seatVerdict'
 import {nationalId} from './collection/access'
 import {Rewards} from './collection/Rewards'
 import {HtvEvent} from './HtvEvent'
@@ -40,6 +41,8 @@ import {pts} from './trail'
 import './federal.css'
 import {tagName} from './cardRules'
 import {Outcome,Shares} from './Outcome'
+import {Receipts} from './Receipts'
+import {stateIntentWords} from './newRulesNational'
 
 const defaults=trial?window.ENGINE.htvDefault(d):undefined
 const portraits={
@@ -50,38 +53,38 @@ const portraits={
 }
 // The top bar needs one face, so the Coalition uses the member directory portrait there.
 const barArt={ALP:portraitOf('Anthony Albanese'),COA:portraitOf('Angus Taylor')}
-const key=(party:Party,scenario:Scenario)=>trialPrefix+'campaign_national_1_'+party+'_'+scenario
-const fresh=(party:Party,scenario:Scenario,base?:BaseCity):Leadership=>({experiment:trial||undefined,party,scenario,...(trial&&base?{base}:{}),seed:crypto.getRandomValues(new Uint32Array(1))[0],orders:[]})
-function load(party:Party,scenario:Scenario){
+const key=(party:Party,scenario:Scenario,rules?:'new')=>trialPrefix+'campaign_national_1_'+party+'_'+scenario+(rules?'_newrules':'')
+const fresh=(party:Party,scenario:Scenario,base?:BaseCity,rules?:'new'):Leadership=>({...(rules?{rules}:{}),experiment:trial||undefined,party,scenario,...(trial&&base?{base}:{}),seed:crypto.getRandomValues(new Uint32Array(1))[0],orders:[]})
+function load(party:Party,scenario:Scenario,rules?:'new'){
  try{
-  const raw=localStorage.getItem(key(party,scenario))
-  if(!raw)return fresh(party,scenario)
+  const raw=localStorage.getItem(key(party,scenario,rules))
+  if(!raw)return fresh(party,scenario,undefined,rules)
   const save:Leadership=JSON.parse(raw)
-  if(save.party!==party||save.scenario!==scenario)return null
+  if(save.party!==party||save.scenario!==scenario||save.rules!==rules)return null
   leadership(save,d,window.ENGINE.count,defaults)
   return save
  }catch{return null}
 }
 
-export function Federal({back,start}:{back:()=>void,start?:{party:Party,scenario:Scenario,base?:BaseCity}}){
+export function Federal({back,start}:{back:()=>void,start?:{party:Party,scenario:Scenario,base?:BaseCity,rules?:'new'}}){
  const [scenario,setScenario]=useState<Scenario>(start?.scenario??(trial?'blues':'tight'))
  const [save,set]=useState<Leadership|undefined>(()=>{
   if(!start)return undefined
-  const saved=load(start.party,start.scenario)
-  if(!saved)return fresh(start.party,start.scenario,start.base)
+  const saved=load(start.party,start.scenario,start.rules)
+  if(!saved)return fresh(start.party,start.scenario,start.base,start.rules)
   return !saved.orders.length&&start.base&&saved.base!==start.base?{...saved,base:start.base}:saved
  })
- const [first]=useState(()=>{if(!start)return false;try{return !localStorage.getItem(key(start.party,start.scenario))}catch{return false}})
+ const [first]=useState(()=>{if(!start)return false;try{return !localStorage.getItem(key(start.party,start.scenario,start.rules))}catch{return false}})
  useEffect(()=>{if(start&&save)record(save)},[])
  const [warning,warn]=useState('')
  const [resumed,resume]=useState(false)
  const [deal,setDeal]=useState(false)
  function record(s:Leadership){
   let isNew=false
-  try{isNew=!localStorage.getItem(key(s.party,s.scenario))}catch{}
+  try{isNew=!localStorage.getItem(key(s.party,s.scenario,s.rules))}catch{}
   resume(!save&&!!s.review)
   setDeal(!s.review&&(isNew||!!save?.review||!!save&&!s.orders.length))
-  try{localStorage.setItem(key(s.party,s.scenario),JSON.stringify(s));warn('')}
+  try{localStorage.setItem(key(s.party,s.scenario,s.rules),JSON.stringify(s));warn('')}
   catch{warn('Storage unavailable. Progress is temporary.')}
   set(s)
   window.scrollTo(0,0)
@@ -106,7 +109,7 @@ export function Federal({back,start}:{back:()=>void,start?:{party:Party,scenario
 
 function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:boolean,save:Leadership,record:(s:Leadership)=>void,warning:string,back:()=>void}){
  const {party,orders,scenario}=save
- const {previewTicket,reply,morning,base,baseFree,standing,standingHistory,tracks,pp,effects,result,reports,rival,issue,desk,polls,tour,trips}=useMemo(()=>leadership(save,d,window.ENGINE.count,defaults),[save])
+ const {ground,receipts,previewTicket,reply,morning,base,baseFree,standing,standingHistory,tracks,pp,effects,result,reports,rival,issue,desk,polls,tour,trips}=useMemo(()=>leadership(save,d,window.ENGINE.count,defaults),[save])
  const r=roles[party],turn=orders.length+1
  const ranked=useMemo(()=>[...result.rows].sort((a,b)=>a.margin-b.margin),[result])
  const [seat,target]=useState(()=>ranked.find(x=>x.winner===party||x.runner===party)!.name)
@@ -162,7 +165,9 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
   </div>
   const last=turn===DAYS,hand=tour?.hand,due=tour?.hearing?.due
   const go=(n:number)=>{setView(n);document.querySelector('.s'+n)?.scrollIntoView({block:'nearest',behavior:'smooth'})}
+  const threat=tour?.fresh?.intent
   const alerts:Alert[]=hand?[
+   ...(threat?[{text:stateIntentWords(threat),act:()=>go(threat.kind==='canvass'?0:1)}]:[]),
    ...(due===turn?[{text:tour.hearing!.state+' hearing due this turn',act:()=>choose(tour.hearing!.seat)}]:[]),
    ...(hand[1].length===1?[{text:'Down to one Diary card',act:()=>go(1)}]:[]),
    ...(hand[2].length===1?[{text:'Down to one Crew card',act:()=>go(2)}]:[]),
@@ -176,6 +181,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
    ...(turn===DEAL_DAY+1&&printNews?[{tag:'Preferences',hot:true,line:printNews,title:'How-to-vote cards printed',text:'Both campaigns have issued their national recommendations. Local agreements take priority.'}]:[]),
    {tag:'Today',hot:true,line:issue.title+'. '+(issue.focus?'Win the headline for an extra swing in '+issue.focus:'Win the headline to move every state'),title:issue.title,text:issue.focus?'The day’s headline moves every state, with an extra swing in '+issue.focus+'.':'The day’s headline moves every state.',effects:['The higher pitch wins the headline']},
    {tag:'Rival',hot:true,line:rival.mode+' in '+rival.seat+'. Meet them for +0.5 pitch',title:rival.mode+' in '+rival.seat,text:'Play their stop to take them on, at some risk.',effects:['Meet them +0.5 pitch','Meet them +12 risk points']},
+   ...(ground&&(Object.keys(ground.teams).length||ground.story>=turn)?[{tag:'Yours',hot:true,line:[Object.keys(ground.teams).length&&'Teams in '+Object.keys(ground.teams).join(', '),ground.story>=turn&&'Story banked, +8 on a Media Diary today'].filter(Boolean).join(' · '),text:'A team stops one loss of Standing in its state, or carries half a visit’s gain to a second seat there.'}]:[]),
    {tag:'House',line:houseLine(result.tally,result.rows.length),text:(seats>=76?'You have a majority by '+(seats-75)+'.':'You need '+(76-seats)+' more for a majority.')+' 76 of 150 seats win.'+(goal?' Your goal is '+goal.seats+' seats: '+goal.aim.toLowerCase().replace('coalition','Coalition')+'.':'')},
    {tag:'Closest',line:close.name+', '+result.names[close.winner]+' by '+close.margin.toFixed(2)+' points',title:close.name+' is the closest seat',text:result.names[close.winner]+' leads '+result.names[close.runner]+' by '+close.margin.toFixed(2)+' points after preferences.'},
    ...diaryNews(turn)]:[]
@@ -208,7 +214,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
      <p>Repeat visits within three turns halve the gain. From Tue 18 April at least one stop each day is a polling place, which counts in full. Other stops lose 4% of their effect that day and 4 points more each day after. On election day all three are polling places.</p></>}/>}/>
    {warning&&<p role="alert">{warning}</p>}
    {rival&&<News turn={turn} stories={stories} pill={issue.focus||'Nationwide'} alerts={alerts}/>}
-   {shown>0&&<Bulletin morning={morning} standingStep={standingHistory[shown-1]} effects={effects} resumed={resumed} party={party} turn={shown} polls={polls} reports={reports} trips={trips} archived={!save.review}
+   {shown>0&&<Bulletin receipts={receipts[shown-1]} morning={morning} standingStep={standingHistory[shown-1]} effects={effects} resumed={resumed} party={party} turn={shown} polls={polls} reports={reports} trips={trips} archived={!save.review}
     close={()=>save.review?record({...save,review:false}):review(0)}/>}
    <main className="deskMain">
     <div className="mapColumn">
@@ -223,7 +229,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
       rivalPlane={rival?{at:rival.seat,from:reports.at(-1)?.[party==='ALP'?'coalition':'labor'].seat,who:roles[party==='ALP'?'COA':'ALP'].name,mode:rival.mode,turn}:undefined}
       nationalBase={base&&baseState?{city:base,state:baseState,at:baseCities[base].at,free:baseFree}:undefined}
       stateStanding={standing} signParty={party}/>
-     {rival&&<div className="inspection"><div><b>{seat} <small>{row.state} · {row.region}</small></b><span>{row.winner} +{row.margin.toFixed(2)} vs {row.runner} · {sameState?'No travel cost':freeBase?'Free trip to '+base+' base':'+1 travel without drivers'}{rowStand>0?' · '+row.state+' standing '+rowStand+'/3 (+'+(rowStand*.02).toFixed(2)+' pts)':''}{desk.recent.includes(seat)?' · Repeat visit':''}{venue!==seat&&replace?' · Replaces '+replace.name:''}</span></div>
+     {rival&&<div className="inspection"><div><b>{seat} <small>{row.state} · {row.region}</small></b><span>{row.winner} +{row.margin.toFixed(2)} vs {row.runner} · {sameState?'No travel cost':freeBase?'Free trip to '+base+' base':'+1 travel without drivers'}{rowStand>0?' · '+row.state+' standing '+rowStand+'/3 (+'+(rowStand*(ground?.08:.02)).toFixed(2)+' pts)':''}{ground?.teams[row.state]?' · Team in '+row.state:''}{desk.recent.includes(seat)?' · Repeat visit':''}{venue!==seat&&replace?' · Replaces '+replace.name:''}</span></div>
       <button type="button" className="zoomTo" aria-label={'Zoom to '+seat} onClick={()=>zoom(n=>n+1)}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.500 3a5.500 5.500 0 1 1 0 11 5.500 5.500 0 0 1 0-11zM12.500 12.500L17 17M8.500 6v5M6 8.500h5"/></svg></button>
       <button type="button" disabled={venue===seat} onClick={()=>choose(seat)}>{venue===seat?'✓ In your plan':release?'Release pin and use':'Use this stop'}</button></div>}
     </div>
@@ -231,9 +237,9 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
       redirect(route);chooseVenue(stop);holdStop(pin);remember(undefined)
       if(stop)target(stop)
      }} pp={pp} target={spread} setTarget={setSpread} tracks={tracks} previous={trips.at(-1)?.cards??[]} deal={deal} key={turn} tour={tour} poll={result} desk={desk} turn={turn} party={party} route={route} venue={venue} select={choose} heldStop={heldStop} holdStop={n=>{remember(undefined);holdStop(n)}} commit={commit}/>:
-     <Outcome kicker={'Election Night · '+r.party} title={betaOutcome} won={result.government===party||hit} line={<>{seats} of 150 seats. {goal?hit?<b>You reached your goal of {goal.seats}. </b>:<><b>You fell {goal.seats-seats} short of your goal of {goal.seats}. </b>{seats>=goal.solid?'It was still a solid campaign from where you started. ':''}</>:null}{result.government?partyWord(result.government)+' form government.':'No party reached 76, so government is unresolved.'}</>}
-      actions={<button type="button" onClick={()=>{target(r.home);redirect(undefined);record(fresh(party,scenario,save.base))}}>New Campaign</button>}>
-      {!save.review&&orders.length===DAYS&&<Rewards leaderId={nationalId(party)} id={['national',party,scenario,save.seed].join('/')} won={result.government===party} goal={hit} label="Seat target"/>}
+     <Outcome kicker={'Election Night · '+r.party} title={betaOutcome} won={result.government===party||hit} line={<>{seats} of 150 seats. {goal?hit?<b>You reached your goal of {goal.seats}. </b>:<><b>You fell {goal.seats-seats} short of your goal of {goal.seats}. </b></>:null}{!save.review&&seatVerdict(polls[0].tally[party],seats)+' '}{result.government?partyWord(result.government)+' form government.':'No party reached 76, so government is unresolved.'}</>}
+      actions={<button type="button" onClick={()=>{target(r.home);redirect(undefined);record(fresh(party,scenario,save.base,save.rules))}}>New Campaign</button>}>
+      {!save.review&&orders.length===DAYS&&<Rewards practice={save.rules?'preview':undefined} leaderId={nationalId(party)} id={['national',party,scenario,save.seed].join('/')} won={result.government===party} goal={hit} label="Seat target"/>}
       <h3>House of Representatives</h3>
       <Shares rows={Object.entries(result.tally).sort((x,y)=>y[1]-x[1]).map(([id,n])=>({name:partyWord(id),value:n,text:String(n)}))} of={Math.max(76,...Object.values(result.tally))*1.04} mark={{at:76,label:'The line marks 76 seats, a majority.'}}/>
       <p>{result.local.name} won by {partyWord(result.local.winner)}.</p></Outcome>}
@@ -296,7 +302,7 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
 }
 
 type History=Pick<ReturnType<typeof leadership>,'effects'|'reports'|'polls'|'trips'>
-function Bulletin({morning,standingStep,effects,resumed,party,turn,polls,reports,trips,archived,close}:History&{morning?:History['polls'][number],standingStep?:{state:string,before:number,after:number},resumed:boolean,party:Party,turn:number,archived:boolean,close:()=>void}){
+function Bulletin({receipts,morning,standingStep,effects,resumed,party,turn,polls,reports,trips,archived,close}:History&{receipts?:NonNullable<ReturnType<typeof leadership>['receipts'][number]>,morning?:History['polls'][number],standingStep?:{state:string,before:number,after:number},resumed:boolean,party:Party,turn:number,archived:boolean,close:()=>void}){
  const ref=useRef<HTMLDialogElement>(null)
  useLayoutEffect(()=>{
   ref.current?.showModal();ref.current?.querySelector<HTMLButtonElement>('.commit')?.focus({preventScroll:true})
@@ -311,12 +317,13 @@ function Bulletin({morning,standingStep,effects,resumed,party,turn,polls,reports
  const trip=trips[turn-1]
  const player=party==='ALP'?report.labor:report.coalition
  const opponent=party==='ALP'?report.coalition:report.labor
+ const form=opponent.traits?.find(t=>t.startsWith('Loose Campaign')||t.startsWith('Sharp Campaign'))
  const target=after.rows.find(x=>x.name===player.seat)!
  const {factor,controls,run,skip,soundOn}=usePlayback(archived||resumed)
  const [phase,setPhase]=useState(0)
  const step=factor?phase:7
  const combo=trip?.pair.name
- const slots=trip?comboSlots(trip.cards):[]
+ const slots=trip?.now?trip.now.paid.slots:trip?comboSlots(trip.cards):[]
  const delta=partySeats-(before.tally[party]??0)
  const crossed=(partySeats>=76)!==((before.tally[party]??0)>=76)
  const sound=useRef(soundOn)
@@ -361,7 +368,7 @@ function Bulletin({morning,standingStep,effects,resumed,party,turn,polls,reports
   <div key={i} className={(step<=i?'waiting':'landed')+(step>=4&&slots[i]?' paired':'')}>
    <small>{['Venue','Diary','Crew'][i]}</small><b>{c.name}</b><span>+{c.reach} reach</span>
   </div>)}</div>}
- {combo&&<div className={step>=4?'comboLine':'waiting'}>★ {combo} +{trip.pair.boost} reach{trip.pair.discount?' · −1 stamina':''}</div>}
+ {combo&&<div className={step>=4?'comboLine':'waiting'}>★ {combo}{trip.pair.boost?' +'+trip.pair.boost+' reach':''}{trip.pair.discount?' · −1 stamina':''}</div>}
  <div>{mods(trip.reach+' reach'+(trip.pair.name?' including '+trip.pair.name+' +'+trip.pair.boost:'')+' · '+trip.spent+' stamina'+(trip.travel?' including 1 for travel':trip.baseTrip?' · free base trip':''))}</div>
  <div>{trial&&<ModIcon of="pitch"/>}Pitch modifier {trip.pitch>=0?'+':''}{minus(trip.pitch.toFixed(2))} {player.backfire?'(lost to backfire)':''}{turn<DAYS?' · Next turn '+trip.next+' stamina':''}</div>
  </div>}
@@ -369,12 +376,14 @@ function Bulletin({morning,standingStep,effects,resumed,party,turn,polls,reports
  <img src={'../'+(trial?barArt[party]:portraits[party].art).src} alt=""/><div><b>{roles[party].name}</b>{player.traits.map(t=><div key={t}>{mods(t)}</div>)}</div></div>}
  <div className={'riskLine '+(step<6?'waiting':player.backfire?'failed':'passed')}>
  {player.backfire?'Backfire':'Visit successful'} · {mods(player.risk+'% risk')} · {minus(pts(player.effect))} {roles[party].party} primary in {player.seat}</div>
- {step>=6&&standingStep&&standingStep.after>standingStep.before&&<p><b>{standingStep.state} standing ▲ {standingStep.after} of 3</b> · +{(standingStep.after*.02).toFixed(2)} pts on future visits in {standingStep.state}</p>}
+ {step>=6&&standingStep&&standingStep.after>standingStep.before&&!receipts&&<p><b>{standingStep.state} standing ▲ {standingStep.after} of 3</b> · +{(standingStep.after*.02).toFixed(2)} pts on future visits in {standingStep.state}</p>}
+ {step>=6&&!!receipts&&(receipts.length>0||!!player.reaches)&&<section className="onTheMap"><h3>On the Map</h3><Receipts of={[...(player.reaches??[]).map(x=>({mark:'gain' as const,source:x.why,text:x.seat+' '+minus(pts(x.effect))+' pts too'})),...receipts]}/></section>}
  {step>=6&&<Summary last={turn===DAYS} report={effects[turn-1]} animate={!!factor}/>}
  {step>=6&&player.hearing&&<p>{player.hearing}</p>}
  {step>=6&&player.decision&&<p><b>{player.decision} · {player.price??player.ppCost+' PP'}</b>{player.spread&&(player.decision==='Outer-Suburbs Digital Blitz'?' · 1 extra fund':'')+' · '+player.spread.seat+' '+pts(player.spread.effect)+' primary pts'}{player.boost&&' · '+player.boost.state+' '+pts(player.boost.points)+' pts statewide'}</p>}
  <SwingMap extra={player.spread?.seat} before={before} after={after} flips={flips} party={party} focus={player.seat} revealed={step>=7}/>
  {step>=6&&opponent.hearing&&<p>Rival · {opponent.hearing}</p>}
+ {step>=6&&form&&<p>Rival · {form} a day</p>}
  {step>=6&&opponent.decision&&<p>Rival · {opponent.decision} · {opponent.price??opponent.ppCost+' PP'}{opponent.spread&&' · '+opponent.spread.seat+' '+pts(opponent.spread.effect)+' pts'}</p>}
  <p>National pitch · Labor {report.labor.pitch.toFixed(2)} / Coalition {report.coalition.pitch.toFixed(2)}</p>
  <FederalStops report={report} home={after.local.name}/>

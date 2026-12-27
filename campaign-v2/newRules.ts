@@ -127,10 +127,10 @@ export const rewards:Record<string,string>={'Packed Hall':'+1 Standing here','Ta
 export const intentWords=(i:Intent,area:string)=>i.kind==='canvass'?'Rival canvass. '+area+' loses 1 Standing tonight':'Rival attack. Media Diary +'+numbers.attack+' risk today'
 /** The same words cut to fit a small card. */
 export const faces:Record<string,string>={'+8 Unity, not Standing':'+8 Unity instead','Wins back lost ground':'Regains','No low-Support penalty':'No scrutiny','Short Diary avoids rival':'2-cost safe','A story fits the issue':'Story fits issue','+8 reach for −10 Unity':'+8 if Unity 44',
- '−8 reach if contested':'−8 if beaten','Places a team':'Places a team','Ignores rival attacks':'Safe on air','Halves a Media backfire':'Halves backfire','Holds the rival’s target':'Holds target','+5 reach on Media':'+5 on Media','−6 reach off Local':'−6 off Local','+4 reach on a story':'+4 on a story','+8 reach once':'+8 if kept'}
+ '−8 reach if contested':'−8 if beaten','Places a team':'Places a team','Ignores rival attacks':'Safe on air','Halves a Media backfire':'Halves backfire','Halves a Media loss':'Halves backfire','25% more lost if met':'Worse if beaten','Holds the rival’s target':'Holds target','+5 reach on Media':'+5 on Media','−6 reach off Local':'−6 off Local','+4 reach on a story':'+4 on a story','+8 reach once':'+8 if kept'}
 /** The pair line in the reader. */
-export function pairRule(c:Card,row:number,names:Record<string,[string,string[]]>):Rule|undefined{
+export function pairRule(c:Card,row:number,names:Record<string,[string,string[]]>,pays=rewards):Rule|undefined{
  const play=order.find(n=>recipes.find(r=>r.name===n)!.parts!.some(p=>p.row===row&&p.is(c))),who=names[c.id]
- if(play&&who)return {kind:'pair',when:'Pairs with',text:who[0]+'. '+rewards[play]}
+ if(play&&who)return {kind:'pair',when:'Pairs with',text:who[0]+'. '+(pays[play]??rewards[play])}
  return c.tag==='local'||c.tag==='media'?{kind:'pair',when:'Pairs with',text:'a matching neighbour, +'+numbers.link+' reach'}:undefined
 }

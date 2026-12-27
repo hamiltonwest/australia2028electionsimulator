@@ -3,6 +3,7 @@ import {voteScale} from './voting.ts'
 import {atRival,combo,type Card,type Pick3} from './hand.ts'
 import {actions} from './leadership.ts'
 import {faces,jobs,pairRule} from './newRules.ts'
+import {nationalJobs,nationalRewards} from './newRulesNational.ts'
 import {visitAction} from './tour.ts'
 import type {Desk} from './federalAI.ts'
 
@@ -105,9 +106,9 @@ export function cardRules({fresh,card:c,row,national,price=c.cost,last=false,des
  if(c.relief)gain('Discount','−'+c.relief+' stamina, included')
  if(c.next&&!last)(c.next>0?gain:cost)('Tomorrow',(c.next>0?'+':'−')+Math.abs(c.next)+' stamina')
  // A crowded stop keeps its job for the reader. Free travel is only news when the trip would have cost something.
- if(fresh)for(const r of jobs[c.id]??[])if(r.when!=='Travel'||travel)(r.kind==='cost'?costs:gains).push(row===0&&gains.length+costs.length>1?{...r,quiet:true}:r)
- const pair=fresh?pairRule(c,row,partners):partner(c,row)
- if(row===0&&national&&stateStanding&&gains.length+costs.length+Number(!!pair)<4)gain('Standing','+'+(stateStanding*.02).toFixed(2)+' points')
+ if(fresh)for(const r of (national?nationalJobs[c.id]:undefined)??jobs[c.id]??[])if(r.when!=='Travel'||travel)(r.kind==='cost'?costs:gains).push(row===0&&gains.length+costs.length>1?{...r,quiet:true}:r)
+ const pair=fresh?pairRule(c,row,partners,national?nationalRewards:undefined):partner(c,row)
+ if(row===0&&national&&stateStanding&&gains.length+costs.length+Number(!!pair)<4)gain('Standing','+'+(stateStanding*(fresh?.08:.02)).toFixed(2)+' points')
  if(row===0&&area?.held&&gains.length+costs.length+Number(!!pair)<4)gain('Standing','+'+area.held*(c.poll?3:2)+' reach')
  if(row===0&&area&&area.size!=='medium'&&gains.length+costs.length+Number(!!pair)<4)(area.size==='large'?gain:cost)(area.size==='large'?'Large area':'Small area',area.size==='large'?'+3 reach':'−2 reach')
  return [...gains,...costs,...(pair?[pair]:[])]

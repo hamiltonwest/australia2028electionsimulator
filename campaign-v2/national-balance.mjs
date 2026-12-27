@@ -31,7 +31,7 @@ if(file!==undefined)writeSync(file,'revision,policy,scenario,party,seed,opening,
 for(const scenario of (strategy?betaScenarios:Object.keys(scenarios)))for(const party of ['ALP','COA']){
  let high=0,cover=0,offers=0,seats=0,wins=0,low=0,decisions=0,opposing=0
  for(let seed=0;seed<runs;seed++){
-  const save={experiment:true,party,scenario,seed,orders:[]}
+  const save={experiment:true,party,scenario,seed,orders:[],...(process.env.RULES==='new'?{rules:'new'}:{})}
   let state=run(save)
   const diaryTurns=[0,0,0],crewTurns=[0,0,0],pairs=new Set()
   let swaps=0,lowRun=0,longestLow=0
@@ -75,19 +75,21 @@ for(const scenario of (strategy?betaScenarios:Object.keys(scenarios)))for(const 
     const digital=!useCover&&!recovery&&nationalChoices(pp,tracks,turn,funds(desk)-t.cost,!!target).some(o=>o.id==='digital'&&!o.reason)
     const score=(policy==='organise'&&turn<DAYS&&['blitz','rally'].some(id=>cards.some(c=>c.id===id))?-15:0)+(t.gain-(t.gain+t.loss)*t.risk/100)*(digital?1.35:1)+4*(trip.pitch+t.cost)*(1-t.risk/100)
       -Math.min(12,result.rows.find(r=>r.name===seat).margin)*2+(turn===DAYS?0:2*(trip.next-10))
-    return [{cards,score,seat,action,decision:useCover?'cover':digital?'digital':recovery,target:digital?target:undefined}]
+    // RULES=new: spend a team when back in its state, and value a new team or story.
+    const home=result.rows.find(r=>r.name===seat).state,cash=!!state.ground?.teams[home],bonus=trip.now?(cash?t.gain/2:0)+(cards[1].id==='doors'&&!state.ground.planted[home]?10:0)+(trip.pair.name==='Front Page'?8:0)+(trip.pair.name==='National Audience'?t.gain/3:0):0
+    return [{cash,cards,score:score+bonus,seat,action,decision:useCover?'cover':digital?'digital':recovery,target:digital?target:undefined}]
    })
    if(!plays.length)throw Error('Insufficient options')
    // 'poor' plays the worst legal plan each day and 'quiet' a middling one.
    plays.sort((a,b)=>b.score-a.score)
-   const {cards,seat,action,decision,target}=policy==='poor'?plays.at(-1):policy==='quiet'?plays[plays.length>>1]:plays[0]
+   const {cash,cards,seat,action,decision,target}=policy==='poor'?plays.at(-1):policy==='quiet'?plays[plays.length>>1]:plays[0]
    if(decision==='cover')cover++
    pairs.add(cards[1].id+'/'+cards[2].id)
    const keep=hand.map((row,k)=>{
     const slot=row.findIndex(c=>c!==cards[k]&&!holdBlock(c,turn-1)&&c.reach>=12&&c.next>=0)
     return slot<0?null:{slot,id:row[slot].id,name:row[slot].name}
    })
-   save.orders.push({seat,action,play:{...(swap?{swap:true}:{}),ids:cards.map(dealtId),decision,target,route,keep}})
+   save.orders.push({seat,action,play:{...(cash?{cash:true}:{}),...(swap?{swap:true}:{}),ids:cards.map(dealtId),decision,target,route,keep}})
    if(turn===DEAL_DAY&&strategy){
     const who=leaderGroups(party),deal=strategy==='open'?'open':naturalDeal(strategy==='friend'?party:party==='ALP'?'COA':'ALP')
     save.ticket={deal,o:honour(deal,defaults[who.me],who)}

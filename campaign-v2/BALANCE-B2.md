@@ -552,6 +552,8 @@ Same method, for the player's own party. Wins are average play then play with de
 
 ## National stakes and seat targets (23 December 2026)
 
+**Replaced on 27 December 2026.** The goals still stand. The seat results, solid figures and chances below are from before [the national swing](#national-swing-27-december-2026).
+
 In the beta, national visits, ad buys and daily headlines now count three times as much, for both parties (`national` in `voting.ts`). A national swing that pushes a party further out meets growing resistance. Coming back is always full strength. The standard game is unchanged.
 
 Mean final seats over 40 scripted campaigns, with the solid result used to judge a campaign:
@@ -631,3 +633,42 @@ Recorded at aefb8be, before any N1 change, with 100 seeds a cell. Each cell is s
 | Bradfield · Mid-Term Blues | 0 · 46.9% | 22 · 47.3% | 49 · 49.5% | 61 · 50.0% |
 | Indi · Mid-Term Blues | 100 · 55.8% | 80 · 51.6% | 97 · 53.6% | 98 · 54.7% |
 | Ryan · Mid-Term Blues | 48 · 49.9% | 28 · 47.9% | 69 · 51.2% | 88 · 52.7% |
+
+## National swing (27 December 2026)
+
+The owner asked for national campaigns that swing more, sized on what a real campaign is worth. This applies to national campaigns in the beta, under both the current card rules and the preview. Local campaigns and the standard game are unchanged.
+
+**What real elections do.** Our own calculation from Wikipedia’s table of federal results, 29 elections from 1951 to 2025, scaled to 150 seats:
+
+| | Seats |
+| --- | ---: |
+| Average change for the government | −7.6 |
+| Typical size of a change, either way | 12.4 |
+| Worst: 1975, 1996, 1983 | −35, −32, −29 |
+| Best: 2025, 1955, 1963 | +18, +13, +12 |
+
+Governments gained seats at 10 of the 29. One two-party point is worth about 4 seats. These are changes over a whole term, not a campaign.
+
+**What the campaign alone does** is harder to know, because polls carry error. In 2016 and 2022 the published polls barely moved. In 2019 the result was about 3.5 points better for the government than Newspoll at the start, much of it poll error. In 2025 the government finished about 4 points above Newspoll at the start of the campaign, part of it poll error. Our reading, not a published finding: an ordinary campaign moves 1–2 points (4–8 seats), and a very strong or very bad one 3–4 points (12–18 seats). Sources: Jackman and others in the ANU Press 2025 election book, Goot on 1983–2007, Bonham and Poll Bludger.
+
+**What changed** (`swings` in `voting.ts`)
+
+- A headline is worth more the more decisively it is won, from a fifth of an ordinary win to two and a half times one.
+- The rival has a form for the whole campaign, from normal to −1.4 pitch a day. The daily report shows it.
+- Daily pitch luck is 2.5 wide, not 6, so play decides more.
+- The pull back to the start is a little stronger, to keep freak results rare.
+
+**Result.** Seats gained or lost from the opening, both parties and all three openings, 180 campaigns a row, on seeds not used for tuning. `FROM=9000 node --experimental-strip-types national-swing.mjs 30`. These are scripts, not people.
+
+| Play | Average | Middle 90% | Labor (government) | Average, preview rules |
+| --- | ---: | --- | ---: | ---: |
+| Strong | +11 | −11 to +30 | +7 | +10 |
+| Middling | −3 | −24 to +16 | −7 | −2 |
+| Random | −1 | −21 to +22 | −5 | 0 |
+| Weak | −16 | −33 to 0 | −20 | −14 |
+
+A government run in a middling way loses about 7 seats, close to the real average. Before this change, strong play gained about 1 seat and middling play lost about 2.
+
+Goals reached by the strong script: Mid-Term Blues 50% Labor, 83% Coalition. Labor Recovers 63% and 80%. Coalition Rebirth 67% and 93%. **The Coalition’s goals are now easy for strong play and need another look.**
+
+Known limits: the strong script beats a rival that does not adapt, and the best results (up to +41) go past anything a real government has managed since 1951. Election night now judges the campaign in seats from the start: brilliant +15, strong +6, ordinary −5, poor −14, disastrous below that.

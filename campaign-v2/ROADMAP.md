@@ -55,7 +55,8 @@ From the design brief “The hand and the map”, Edition 3. Complete one stage 
 | N1.2 · Seven-day lab | In code. Provisional pass with simulated players | [How to run it](#the-n12-lab). In a 12-person comparison: 8 give up score now for a named later gain, 8 explain a delayed result, 7 describe two good lines in one hand, 8 prefer B+ for a reason tied to a decision, and at most 2 need help after day 8. |
 | N1.3 · Three new cards | Simulated. One held, two cut | [Results](#n13--three-new-cards-one-at-a-time). |
 | N1.4a · New rules, local campaign | Preview, off by default | [What it does](#n14a--new-card-rules-local-preview). |
-| N1.4b · New rules, national campaign | Not started | The same faces with state operations, pitch and a second seat. |
+| N1.4b · New rules, national campaign | Preview, off by default | [What it does](#n14b--new-card-rules-national-preview). |
+| National swing | Live in the beta | Campaign quality now moves the House. Figures in [BALANCE-B2](BALANCE-B2.md#national-swing-27-december-2026). |
 
 ### The N1.2 lab
 
@@ -507,3 +508,14 @@ The first four Stage 3 checkpoints are implemented for Dickson. Run `node --expe
 | Tanya Plibersek | 63 | 68 | 65 |
 
 All twelve pairings use the same fictional local race. Only the three numbered cards can lead this pilot. Choosing the same politician twice starts with both roles. Mid-game promotions require the later Party Room work.
+
+### N1.4b · New card rules, national preview
+
+The same switch as local, for either leader. It keeps its own save and pays no rewards.
+
+- **Standing** is held by state, and each step is worth 0.08 points on a visit there.
+- **Teams** are placed in a state and spent on a later visit for half the day’s gain in a second seat.
+- **Rival:** says each morning whether they will canvass a state or attack the launch. They play by the same rules.
+- **Report:** On the Map lists what each card changed.
+
+`newRulesNational.ts` holds the rules, `new-rules-national.test.mjs` and `new-rules-national-browser.py` the checks.
