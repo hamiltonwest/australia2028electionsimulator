@@ -275,8 +275,8 @@ export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?
     if(order.play?.flip&&!(hq?.deck&&trip.pair.name==='Morning Rush'&&turn<DAYS))throw Error('No Diary to bring forward')
     if(hq)closeDeck(hq,carry,turn,order.play?.flip,trip.cards[2])
     if(hq&&pp&&trip.office&&turn<DAYS){
-     const end=dusk(hq,{cards:trip.cards,terms:trip.office,success:!player.backfire,spare:stamina-trip.spent,spent:trip.spent,turn,tracks,keep:order.play?.keep,place:player.state,kept:ctx.kept,struck:receipts[i]?.some(r=>/^Rival unanswered/.test(r.text)),survived:report.changes.some(c=>c.source==='survivor')})
-     tracks=end.tracks;if(end.chest)officePost(pp,turn,'war chest',end.chest)
+     const end=dusk(hq,{cards:trip.cards,terms:trip.office,success:!player.backfire,spare:stamina-trip.spent,spent:trip.spent,turn,tracks,keep:order.play?.keep,place:player.state,kept:ctx.kept,met:ctx.met,struck:receipts[i]?.some(r=>/^Rival unanswered/.test(r.text)),survived:report.changes.some(c=>c.source==='survivor')})
+     tracks=end.tracks;if(end.chest)officePost(pp,turn,'war chest',Math.max(-pp.balance,end.chest))
      if(officeOpen(turn)){
       open=visitOffice(hq,pp,save.office!,turn,tomorrowFor(tracks,trip.next,order.play?.keep,trip.cards,hq,hearing?.due===turn+1))
       if(open&&orders.length!==turn)throw Error('Campaign HQ is still open')

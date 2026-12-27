@@ -7,9 +7,10 @@ import {d} from './Local'
 import {homes,seatNames,eligible,incumbent,progress,type SeatName} from './progress'
 import {useState} from 'react'
 import {leaders,originalLeaders,type Leader} from './calendar'
-import {effects} from './cardRun'
+import {candidatePair,leaderPair} from './cardRun'
+import {helps} from './leaderTraits'
 import {careerOf,FrontStats,Perk,StateTag} from './collection/Career'
-import {nominees,localTraits,type Nominee} from './nominees'
+import {nominees,type Nominee} from './nominees'
 import '../assets/css/campaign.css?card-front'
 
 export const slot=(id?:Leader,nominee?:Nominee,seat?:SeatName,scenario:Scenario='tight',rules?:'new')=>id?trialPrefix+'campaign_v2_7_'+scenario+'_'+seat+'_'+nominee+'_'+id+(rules?'_newrules':''):trialPrefix+'campaign_v2_dickson_cards_3'
@@ -26,7 +27,7 @@ function status(id?:Leader,nominee?:Nominee,seat?:SeatName,scenario?:Scenario){
 function Card({id,seat,party,choose,label}:{seat:SeatName,id:Nominee,party?:Leader,choose:()=>void,label:string}){
  const person=nominees[id]
  const l=party&&leaders[party]
- const [good,bonus,bad,cost]=party&&l?[l.strength,effects[party][0],l.liability,effects[party][1]]:localTraits[id]
+ const [good,bonus,bad,cost]=party&&l?leaderPair(party,trial):candidatePair(id,trial)
  return <Portrait person={person} party={party} candidate={party?undefined:id} choose={choose} label={label}
   badge={party?'Party Leader':'Candidate'} caption={party?'Party-Wide':seat} traits={[good,bonus,bad,trial&&!party&&id==='ali_france'?'Media checks lose 10 points, reduced to 5 at 30% Support or less.':cost]}/>
 }
@@ -59,7 +60,7 @@ export function Portrait({interaction,person,party,candidate,choose,label,badge,
  <span className={'tc-art'+(art?' cork':'')}>{art??<img className="lt-ph" src={'../'+person.art.src} alt="" style={{objectPosition:person.art.pos}}/>}
  <i className="tc-holo"/>{trial&&<i className="tc-glare" aria-hidden="true"/>}{!trial&&<span className="lt-badge ch">{badge}</span>}</span>
  {trial?<><FrontStats name={person.name}/>
- <span className="cr-perks"><Perk good name={good} text={bonus}/><Perk good={false} name={bad} text={cost}/></span>
+ <span className="cr-perks"><Perk good name={good} text={bonus}/><Perk good={helps(bad)} name={bad} text={cost}/></span>
  <span className="tc-foot"><span>{candidate||badge==='Candidate'||badge==='Sitting Member'?(badge==='Sitting Member'?'Member for ':'Candidate for ')+caption:careerOf(person.name)?.role??badge}</span>
  <span className="tc-rar">{rarity(person.grade)}</span></span></>:<>
  <span className="tc-type">{shownTeam??partyLabel??(person.grade==='V'?'Vault guest':coalition?'Coalition':'Labor')} <small>{caption}</small></span>
@@ -86,7 +87,7 @@ export function Leaders({scenario,setScenario,seat,change,open,back}:{scenario:S
  <small>{seat} · Labor · {runLength} · {candidate?'2':'1'} of 2</small>
  <h1>{candidate?'Choose your party leader':'Choose your local candidate'}</h1>
  {candidate?<div className="shortlist"><button onClick={()=>setCandidate(undefined)}>‹ Change candidate</button>
- <div><b>{nominees[candidate].name} · {seat}</b><br/>{localTraits[candidate][1]} {localTraits[candidate][3]}</div></div>:
+ <div><b>{nominees[candidate].name} · {seat}</b><br/>{candidatePair(candidate,trial)[1]} {candidatePair(candidate,trial)[3]}</div></div>:
  <><label>Electorate<select value={seat} onChange={e=>change(e.target.value as SeatName)}>
  {seatNames.map(s=><option key={s} value={s}>{s} · {nominees[homes[s]].name}</option>)}
  </select></label>

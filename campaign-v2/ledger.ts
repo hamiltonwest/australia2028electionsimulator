@@ -32,12 +32,12 @@ export function ledger(entry:TurnResult,nominee?:Nominee,leader?:Leader):Ledger{
  if(success&&a.hq?.wins)parts.push({key:'combo',tone:'boost',label:'Viral Stunt took off',short:'Took off',value:a.hq.wins})
  if(a.repeat)parts.push({key:'repeat',tone:'loss',label:'Same diary card as yesterday',short:'Repeat',value:-9,cause:'repeating yesterday’s diary card'})
  if(nominee&&a.local.reach){
-  const good=a.local.reach>0,person=nominees[nominee],trait=localTraits[nominee][good?0:2]
-  parts.push({key:'candidate',tone:good?'boost':'loss',label:person.name+' · '+trait,short:trait,value:a.local.reach,cause:person.name+'’s '+trait.toLowerCase()})
+  const good=a.local.reach>0,person=nominees[nominee],trait=a.local.on?.length?a.local.on.join(' and '):localTraits[nominee][good?0:2]
+  parts.push({key:'candidate',tone:good?'boost':'loss',label:person.name+' · '+trait,short:trait,value:a.local.reach,cause:person.name+'’s '+(a.local.on?trait:trait.toLowerCase())})
  }
  if(leader&&a.trait.reach){
-  const good=a.trait.reach>0,person=leaders[leader],trait=good?person.strength:person.liability
-  parts.push({key:'leader',tone:good?'boost':'loss',label:person.name+' · '+trait,short:trait,value:a.trait.reach,cause:person.name+'’s '+trait.toLowerCase()})
+  const good=a.trait.reach>0,person=leaders[leader],trait=a.trait.on?.length?a.trait.on.join(' and '):good?person.strength:person.liability
+  parts.push({key:'leader',tone:good?'boost':'loss',label:person.name+' · '+trait,short:trait,value:a.trait.reach,cause:person.name+'’s '+(a.trait.on?trait:trait.toLowerCase())})
  }
  if(a.tacticName&&a.adjustment){
   const good=a.adjustment>0

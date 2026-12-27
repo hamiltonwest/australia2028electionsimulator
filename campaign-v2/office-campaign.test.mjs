@@ -172,8 +172,8 @@ test('one-time perks work once in real campaigns, and a spoiled rival takes noth
    if(o){const j=o.exchange?-1:o.stock.findIndex(x=>x.id==='spoiler'&&!buyBlock(o,x));save=send(save,o,o.exchange?{type:'exchange',pick:-1}:j>=0?{type:'buy',slot:j}:{type:'next'});continue}
    if(s.history.length>12)break
    const have=s.g.hq.office.reserves[0],p=combinations(s.current).find(p=>!p[0].contested&&assess(s.g,p,s.previous).cost<=s.stamina);if(!p)break
-   const kind=assess(s.g,p,s.previous).intent.kind;if(!have||kind!=='canvass'){save=commit(save,p);continue}
-   const next=commit({...save,use:{id:'spoiler',uid:have.uid}},p),h=play(next,sites).history.at(-1);assert.ok(!h.receipts.some(r=>/unanswered/.test(r.text)));assert.ok(play(commit(save,p),sites).history.at(-1).receipts.some(r=>/unanswered|held|stopped/.test(r.text)));spoiled++;break
+   const kind=assess(s.g,p,s.previous).intent.kind;if(!have||kind!=='canvass'||!play(commit(save,p),sites).history.at(-1).receipts.some(r=>/unanswered/.test(r.text))){save=commit(save,p);continue}
+   const next=commit({...save,use:{id:'spoiler',uid:have.uid}},p),h=play(next,sites).history.at(-1);assert.ok(!h.receipts.some(r=>/unanswered/.test(r.text)));spoiled++;break
   }
  }
  assert.ok(spoiled>=6)

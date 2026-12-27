@@ -4,11 +4,11 @@ import {ModIcon,mods} from './Mod'
 import {Summary} from './EffectSummary'
 import {SwingMap} from './SwingMap'
 import {FederalStops} from './FederalStops'
-import {localTraits,nominees,type Nominee} from './nominees'
+import {nominees,type Nominee} from './nominees'
 import {leaders,type Leader} from './calendar'
 import {useLayoutEffect,useState,type CSSProperties} from 'react'
 import {useEffect,useMemo,useRef} from 'react'
-import {effects as leaderEffects,type TurnResult} from './cardRun'
+import {candidatePair,leaderPair,type TurnResult} from './cardRun'
 import {Portrait} from './Leaders'
 import {leaderService,memberService,partyOf,tierOf} from './service'
 import {house,shareOf,type House,type Scenario} from './house'
@@ -115,7 +115,7 @@ function TradingCardActivation({card,state,seat,nominee,leader}:{card:AbilitySho
   const srv=isCand?(seat?memberService[seat]:undefined):(leader?leaderService[leader]:undefined)
   const person=cand??lead??{name:card.name,party:card.party,grade:card.grade,number:card.number,total:card.total,art:{src:card.art.src,pos:card.art.pos??'50% 16%',credit:card.art.credit}}
   const graded=srv&&person.grade!=='V'?{...person,grade:tierOf(srv[1])}:person
-  const traits=isCand&&nominee?localTraits[nominee]:!isCand&&leader&&lead?[lead.strength,leaderEffects[leader][0],lead.liability,leaderEffects[leader][1]]:[card.trait,card.effect,card.trait,card.effect]
+  const traits=isCand&&nominee?[...candidatePair(nominee,true)]:!isCand&&leader&&lead?leaderPair(leader,true):[card.trait,card.effect,card.trait,card.effect]
   const code=isCand&&person.grade!=='V'&&seat?partyOf(seat):leader==='campaign_manager'&&seat?partyOf(seat):undefined
   return <div className={`abilityCard state-${state} ${card.positive?'is-good':'is-bad'}`} data-ability={card.key}>
    <div className="abilityThumb" inert><Portrait person={graded} service={person.grade==='V'?undefined:srv} code={code} badge={card.role} caption={isCand&&seat?seat:'Party-Wide'} traits={traits} label="" choose={()=>{}}/></div>

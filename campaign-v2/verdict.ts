@@ -85,7 +85,7 @@ export function abilityShowcases(entry:TurnResult,nominee?:Nominee,leader?:Leade
  const cards:AbilityShowcase[]=[]
  if(a.local.note&&nominee){
   const person=nominees[nominee]
-  const positive=a.local.reach>0||(a.local.reach===0&&a.local.odds>0)
+  const positive=a.local.reach+a.local.odds/2>0
   const effect=[
    a.local.reach?signed(a.local.reach)+' reach':'',
    a.local.odds?signed(a.local.odds)+'% odds':''
@@ -99,7 +99,7 @@ export function abilityShowcases(entry:TurnResult,nominee?:Nominee,leader?:Leade
    number:person.number,
    total:person.total,
    art:person.art,
-   trait:positive?localTraits[nominee][0]:localTraits[nominee][2],
+   trait:a.local.on?.length?a.local.on.join(' and '):positive?localTraits[nominee][0]:localTraits[nominee][2],
    effect,
    positive
   })
@@ -110,7 +110,7 @@ export function abilityShowcases(entry:TurnResult,nominee?:Nominee,leader?:Leade
   const positive=score>=0
   const effect=[
    a.trait.reach?signed(a.trait.reach)+' reach':'',
-   a.trait.discount?'−'+a.trait.discount+' stamina':'',
+   a.trait.discount?signed(-a.trait.discount)+' stamina':'',
    a.trait.odds?signed(a.trait.odds)+'% odds':''
   ].filter(Boolean).join(' · ')
   cards.push({
@@ -122,7 +122,7 @@ export function abilityShowcases(entry:TurnResult,nominee?:Nominee,leader?:Leade
    number:person.number,
    total:person.total,
    art:person.art,
-   trait:positive?person.strength:person.liability,
+   trait:a.trait.on?.length?a.trait.on.join(' and '):positive?person.strength:person.liability,
    effect,
    positive
   })
@@ -150,8 +150,8 @@ export function dispatchLines(entry:TurnResult,nominee?:Nominee,leader?:Leader):
  }
  if(a.local.note&&nominee){
   const person=nominees[nominee]
-  const positive=a.local.reach>0||(a.local.reach===0&&a.local.odds>0)
-  const traitName=positive?localTraits[nominee][0]:localTraits[nominee][2]
+  const positive=a.local.reach+a.local.odds/2>0
+  const traitName=a.local.on?.length?a.local.on.join(' and '):positive?localTraits[nominee][0]:localTraits[nominee][2]
   const parts=[
    a.local.reach?signed(a.local.reach)+' reach':'',
    a.local.odds?signed(a.local.odds)+'% odds':''
@@ -169,10 +169,10 @@ export function dispatchLines(entry:TurnResult,nominee?:Nominee,leader?:Leader):
   const person=leaders[leader]
   const score=a.trait.reach+a.trait.discount*4+Math.round(a.trait.odds/2)
   const positive=score>=0
-  const traitName=positive?person.strength:person.liability
+  const traitName=a.trait.on?.length?a.trait.on.join(' and '):positive?person.strength:person.liability
   const parts=[
    a.trait.reach?signed(a.trait.reach)+' reach':'',
-   a.trait.discount?'−'+a.trait.discount+' stamina':'',
+   a.trait.discount?signed(-a.trait.discount)+' stamina':'',
    a.trait.odds?signed(a.trait.odds)+'% odds':''
   ].filter(Boolean).join(', ')
   lines.push({

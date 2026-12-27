@@ -59,3 +59,7 @@ Shopping Strip, Marginal Area, Hostile Turf, Station, Town Hall, Road Trip, Offi
 2. **The media set, which mostly shows Sydney landmarks today:** Social Post, Photo Opportunity, Camera Operator, Digital Team, TV Studio, TV Debate, Talkback Calls and Local Studio.
 3. **The field set:** Phone Bank, Headquarters, Friendly Crowd, Listening Session, Reply to Residents, Research Desk, Media Advisers, Press Delegation and Stand Down.
 4. **The improvements list.**
+
+## Borrowed photos on the N2 and N3 cards
+
+The 62 newest cards use photos the site already had, cropped differently from any other card. They are all public domain or Creative Commons, with credits in `cardArt.ts`, but many show a related subject and not the thing itself. Source these after the four groups above, starting with the cards that show people: Celebrity Guest, Interns, Pollsters and Canvassers.

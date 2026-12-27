@@ -12,7 +12,7 @@ import {officeDecision} from './dilemmas.ts'
 import {hearing,previewEffects,type EffectReport} from './campaignEffects.ts'
 import {attributes,depleted,handSlots} from './attributes.ts'
 import {adaptedTraits,style} from './vault.ts'
-import {localEffect,nominees,type Nominee} from './nominees.ts'
+import {localEffect,localTraits,nominees,type Nominee} from './nominees.ts'
 import {tactic,impact} from './rival.ts'
 import {applySwap,dealtId,atRival,checkKeeps,combinations,type Hand,spareStop,type Keep,type Carry,combo,deal,isForum,nextStamina,type Pick3,type Card} from './hand.ts'
 import {initial,briefing,pts,roll,shuffled,type Run} from './trail.ts'
@@ -23,7 +23,10 @@ import {begin as stakeBegin,morning as stakeMorning,campaign as stakeCampaign,sh
 
 import {campaignOffice,officeOpen,type Action as OfficeAction} from './office.ts'
 import {newDeck} from './deck.ts'
-import {closeDeck,deckHand,dusk,has,newHQ,officeChanges,officeHand,officeReceipts,officeTerms,banksStory,deepens,guarded,spoiled,plainCard,startDay,tomorrowFor,visitOffice,visitsBy,type HQ,type Use} from './officeEffects.ts'
+import {candidateEffect,candidateWords,ownCandidate} from './candidateTraits.ts'
+import {named,pairOf,personal,traitsFor,type Scene} from './leaderTraits.ts'
+import {courted} from './everyday.ts'
+import {closeDeck,deckHand,dusk,has,newHQ,officeChanges,officeHand,officeReceipts,officeTerms,stateOf,banksStory,deepens,guarded,spoiled,plainCard,startDay,tomorrowFor,visitOffice,visitsBy,type HQ,type Use} from './officeEffects.ts'
 import {newState,numbers,intentOf,settle,terms,type NewState,type Receipt} from './newRules.ts'
 
 type Order={/** Morning Rush: bring tomorrow's second Diary card forward. */flip?:true,use?:Use,borrow?:number,peek?:true,cash?:true,swap?:true,convert?:boolean,target?:string,decision?:Action,pledge?:boolean,keep?:Keep,ids:string[],redraw:boolean,reply?:Decision}
@@ -44,12 +47,14 @@ export function assess(g:Run&{standing?:number[],sites?:Sites,postal?:boolean,tr
   if(!now)pair.boost=0
  }
  const risk=(action==='radio'?8:0)+((atRival(v)&&!now?.shielded||v.tag==='contest')?29:0)+(d.tag==='media'?21:0)+(now?.risk??0)
- const trait=leaderEffect(g.leader,cards,repeat,!!g.experiment&&g.leader===g.nominee)
  const area=g.experiment?areaOf(g.sites?.seat,v.name):undefined
- const local=localEffect(g.nominee,cards,repeat,!!g.experiment&&!!g.tracks&&g.tracks.support<=30,area)
+ // The beta gives every leader a pair of their own. Their candidate card is a separate pair, so both can be at work.
+ const scene={v,d,c,repeat,area,turn:g.orders.length+1,issue:matched,held:area?g.standing?.[area.index]??0:0,unity:g.tracks?.unity}
+ const trait=g.experiment&&personal(g.leader)?ownEffect(g.leader!,scene):leaderEffect(g.leader,cards,repeat,!!g.experiment&&g.leader===g.nominee)
+ const local:{reach:number,odds:number,note:string,on?:string[]}=g.experiment&&ownCandidate(g.nominee)?ownLocal(g.nominee!,scene):localEffect(g.nominee,cards,repeat,!!g.experiment&&!!g.tracks&&g.tracks.support<=30,area)
  const scrutiny=g.experiment&&g.tracks&&g.tracks.support<=30&&d.tag==='media'&&c.tag!=='media'&&!now?.calm?8:0
  const hq=g.hq&&now?officeTerms(g.hq,cards,g.orders.length+1,{off:trait.discount,held:g.standing?.[areaOf(g.sites?.seat,v.name)?.index??-1]??0,others:(areasOf(g.sites?.seat??'')?.areas??[]).flatMap((z,k)=>k===areaOf(g.sites?.seat,v.name)?.index?[]:[[z.name,g.standing?.[k]??0] as const]),far:(z=>!!z&&!z.near)(areaOf(g.sites?.seat,v.name)),unity:g.tracks?.unity??0,place:areaOf(g.sites?.seat,v.name)?.name}):undefined
- const chance=risk?Math.min(95,100-risk-scrutiny+local.odds+trait.odds+((now?now.steady&&!c.meeting:c.tag==='media')?15:0)+(action==='standby'?15:0)):100,odds=Math.min(100,chance+(risk&&hq?hq.odds:0))
+ const chance=risk?Math.min(95,100-risk-scrutiny+local.odds+trait.odds+((now?now.steady&&!c.meeting:c.tag==='media')?15:0)+(action==='standby'?15:0)):100,odds=Math.min(100,chance+(hq?risk?hq.odds:Math.min(0,hq.odds):0))
  const opponent=g.leader&&!now?tactic(g):null
  const adjustment=opponent?impact(opponent.index,cards):0
  const reaction=opponent?opponent.name+' '+(adjustment>=0?'+':'')+adjustment+' reach':''
@@ -62,7 +67,7 @@ export function assess(g:Run&{standing?:number[],sites?:Sites,postal?:boolean,tr
  const riskCost=now?now.cost:g.revision?46:31
  const rivalPressure=g.leader?g.rivalPressure??0:0
  const mobilised=g.experiment&&c.id==='blitz'&&!c.meeting
- const nextPressure=g.leader&&!covered&&!now?.clears?(mobilised?rivalPressure:Math.min(12,rivalPressure+4)):0
+ const after=hq?.hush?Math.floor(rivalPressure/2):rivalPressure,nextPressure=g.leader&&!covered&&!now?.clears?(mobilised?after:Math.min(12,after+4)):0
  const pressure=rivalPressure+(covered?32:40)+(g.revision?2:0)+(g.nominee?1:0)-(now?numbers.ease:0)
  const turn=g.orders.length+1,scale=g.leader?Math.min(1,voteScale(turn,v.poll||hq?.full)+(g.postal?.1:0)):turn>8?.6:1
  const early=scale<1
@@ -91,7 +96,7 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
  if(save.office!==undefined&&(save.rules!=='new'||!Array.isArray(save.office)))throw Error('Invalid office')
  if(save.deck!==undefined&&(save.deck!==true||!save.office))throw Error('Invalid deck')
  const pp=save.experiment?treasury('candidate',seed,!!save.office):undefined
- const g={...initial(seed),tracks:attributes('local'),experiment:save.experiment,postal:false,standing:[] as number[],built:[] as boolean[],lastArea:-1,standingLog:[] as Standing[],sites:save.leader?sites:undefined,rivalPressure:0,diaryTags:[] as string[],groups:[0,0,0,0,0,0],groupLast:[-9,-9,-9,-9,-9,-9],rivalCourted:-9,groupLog:[] as {day:number,id:GroupId,change:number,why:string}[],nominee:save.nominee,leader:save.leader,revision:save.revision,...(save.rules==='new'?{fresh:{...newState(),...(save.deck?{decks:true as const}:{})}}:{}),...(save.office?{hq:{...newHQ(campaignOffice(seed,'candidate')),...(save.deck?{deck:newDeck(seed)}:{})}}:{})} as Playing,journal:string[]=[]
+ const g={...initial(seed),tracks:attributes('local'),experiment:save.experiment,postal:false,standing:[] as number[],built:[] as boolean[],lastArea:-1,standingLog:[] as Standing[],sites:save.leader?sites:undefined,rivalPressure:0,diaryTags:[] as string[],groups:[0,0,0,0,0,0],groupLast:[-9,-9,-9,-9,-9,-9],rivalCourted:-9,groupLog:[] as {day:number,id:GroupId,change:number,why:string}[],nominee:save.nominee,leader:save.leader,revision:save.revision,...(save.rules==='new'?{fresh:{...newState(),...(save.deck?{decks:true as const}:{})}}:{}),...(save.office?{hq:{...newHQ(campaignOffice(seed,'candidate')),...(save.deck?{deck:newDeck(seed,named(save.leader??''))}:{})}}:{})} as Playing,journal:string[]=[]
  if(pp)g.power=pp.balance
  let due=0
  const st:Stake|undefined=lean&&pp&&save.leader?stakeBegin(lean):undefined
@@ -159,7 +164,7 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
   base=stamina
   const h=g.hq,turn=g.orders.length+1
   if(!h){if(use||borrow||peek)throw Error('No office');return}
-  h.use=undefined
+  h.use=undefined;h.issue=briefing(g).issue===0?'local':'media'
   stamina+=startDay(h,{use,borrow,peek},{turn,tracks:g.tracks,due:!!promise||due===turn,purse:pp?.balance??0,look:()=>hand(redraw,true)})
  }
  // Travel can lift every plan above the day's stamina about once in 700 campaigns. The day then starts with enough for the cheapest one.
@@ -212,6 +217,7 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
   if(order.cash&&!a.now?.cash)throw Error('No team to spend here')
   if(a.cost>stamina)throw Error('Over budget')
   const success=roll(seed,'card-risk',i)*100<a.odds
+  if(a.hq?.calm&&success)a.nextPressure=Math.max(0,a.nextPressure-4*a.hq.calm)
   if(order.decision==='radio'&&success)a.nextPressure=Math.max(0,a.nextPressure-4)
   const {swing,...assessment}=a
   let delta=swing(success),applied:Applied|undefined
@@ -234,7 +240,7 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
   if(st&&worth){
    // Decisions that court a group, then a tagged Diary or Crew card on a good day (once per group every three days).
    if(order.decision&&decisionGroups[order.decision])shiftGroups(decisionGroups[order.decision],'decision',i+1)
-   if(success)for(const card of [d,c]){const id=cardGroups[card.id];if(id&&i-g.groupLast[groupIndex[id]]>=CARD_COOLDOWN){g.groupLast[groupIndex[id]]=i;shiftGroups({[id]:1},'card',i+1)}}
+   if(success)for(const id of [...[d,c].map(z=>cardGroups[z.id]),...(h?courted(cards,stateOf(h)) as GroupId[]:[])]){if(id&&i-g.groupLast[groupIndex[id]]>=CARD_COOLDOWN){g.groupLast[groupIndex[id]]=i;shiftGroups({[id]:1},'card',i+1)}}
    // An unopposed rival courts the group worth most to you here, at most every other day.
    if(!a.covered&&i-g.rivalCourted>=RIVAL_COOLDOWN){
     let best=-1;for(let k=0;k<worth.length;k++)if(g.groups[k]>-3&&(best<0||worth[k]>worth[best]))best=k
@@ -264,8 +270,8 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
   // Before the evening clears today's Advantage, because Encore sends a card back.
   if(g.hq)closeDeck(g.hq,carry,i+1,order.flip,c)
   if(h&&pp&&i+1<dates.length){
-   const end=dusk(h,{cards,terms:a.hq!,success,spare,spent:a.cost,turn:i+1,tracks:g.tracks,keep:order.keep,place:a.area?.name,kept:hearingResult?.support===10,struck:map?.receipts.some(r=>/^Rival unanswered/.test(r.text)),survived:effects?.changes.some(c=>c.source==='survivor')})
-   g.tracks=end.tracks;if(end.chest)officePost(pp,i+1,'war chest',end.chest)
+   const end=dusk(h,{cards,terms:a.hq!,success,spare,spent:a.cost,turn:i+1,tracks:g.tracks,keep:order.keep,place:a.area?.name,kept:hearingResult?.support===10,met:a.covered,struck:map?.receipts.some(r=>/^Rival unanswered/.test(r.text)),survived:effects?.changes.some(c=>c.source==='survivor')})
+   g.tracks=end.tracks;if(end.chest)officePost(pp,i+1,'war chest',Math.max(-pp.balance,end.chest))
   }
   previous=cards
   stamina=a.next
@@ -330,7 +336,21 @@ export const effects={
 }
 /** What the leader card says to this candidate. One person holding both cards has one set of weaknesses, on the candidate card. */
 export const leaderWords=(leader:Leader,nominee?:Nominee):[good:string,bad:string]=>[effects[leader][0],leader===nominee?'Already counted on the candidate card.':effects[leader][1]]
-export function leaderEffect(leader:Leader|undefined,[v,d,c]:Pick3,repeat:boolean,both=false){
+type Effect={odds:number,reach:number,discount:number,note:string,/** Which of their own traits are at work. */on?:string[]}
+function ownEffect(id:string,scene:Scene):Effect{
+ const {reach,discount,odds,on}=traitsFor(id,scene)
+ const bits=[discount?(discount>0?'−':'+')+Math.abs(discount)+' stamina':'',reach?(reach>0?'+':'')+reach+' reach':'',odds?(odds>0?'+':'')+odds+' odds':''].filter(Boolean).join(', ')
+ return {odds,reach,discount,note:bits?leaders[id as Leader].name+' · '+bits:'',on}
+}
+function ownLocal(id:Nominee,scene:Scene){
+ const x=candidateEffect(id,scene),bits=[x.reach?(x.reach>0?'+':'')+x.reach+' reach':'',x.odds?x.odds+' odds':''].filter(Boolean).join(', ')
+ return {...x,note:bits?'Candidate · '+nominees[id].name+' '+bits:''}
+}
+/** The four lines on a leader's card: name and words, twice. */
+export const leaderPair=(id:Leader,own:boolean):string[]=>own&&personal(id)?pairOf(id):[leaders[id].strength,effects[id][0],leaders[id].liability,effects[id][1]]
+/** And on a candidate's card. */
+export const candidatePair=(id:Nominee,own:boolean):readonly string[]=>own&&ownCandidate(id)?candidateWords(id):localTraits[id]
+export function leaderEffect(leader:Leader|undefined,[v,d,c]:Pick3,repeat:boolean,both=false):Effect{
  let odds=0,reach=0,discount=0
  if(leader&&Object.hasOwn(otherLeaders,leader)){const [up,down]=otherLeaders[leader as OtherLeader];[reach,odds]=memberEffect(up,both?undefined:down,{v,d,c,repeat})}
  if(leader==='anthony_albanese'){

@@ -860,3 +860,91 @@ Seven more, in place of seven second copies. `FROM=30000`, 100 local campaigns w
 - The whole deck: 51.2% of the vote against 51.2% with one batch, and Unity 36 against 34. Strong national play: +10.6 seats against +11.3 (100 campaigns, inside the noise).
 - These are scripts, not people.
 - The first try left Venues with two Media cards and no legal weekly exchange. The deck test now asks for three of each kind per row, and an exchange can give up a single card when there is no second copy to spare. It never takes a hearing, a rest or half of a special pair.
+
+## N2 and N3 · The rest of the new cards (27 December 2026)
+
+`PICKS=1 DECK=1 FROM=0`, 120 local campaigns with no purchases. These are scripts, not people. 69 new cards are in the pool.
+
+| Card id | Afforded | Played when afforded |
+| --- | ---: | ---: |
+| guest | 442 | 85% |
+| canvassers | 427 | 78% |
+| whistle | 298 | 75% |
+| signs | 458 | 74% |
+| hecklers | 273 | 73% |
+| youth | 468 | 72% |
+| pledge | 276 | 67% |
+| festival | 335 | 65% |
+| notes | 382 | 65% |
+| captains | 475 | 62% |
+| marshals | 411 | 61% |
+| liaisons | 423 | 58% |
+| bbq | 310 | 56% |
+| show | 359 | 52% |
+| wharf | 378 | 52% |
+| petition | 265 | 50% |
+| catering | 437 | 49% |
+| policyunit | 486 | 49% |
+| breakfast | 272 | 48% |
+| sorry | 292 | 48% |
+| planners | 393 | 47% |
+| band | 430 | 46% |
+| school | 363 | 44% |
+| column | 312 | 42% |
+| cross | 342 | 42% |
+| press_club | 536 | 41% |
+| legal | 548 | 41% |
+| budget | 326 | 39% |
+| watchers | 424 | 38% |
+| feature | 319 | 38% |
+| surf | 396 | 38% |
+| pollster | 498 | 38% |
+| bingo | 452 | 36% |
+| factsheet | 304 | 36% |
+| footy | 391 | 35% |
+| storm | 282 | 34% |
+| merch | 366 | 32% |
+| estate | 284 | 32% |
+| monitors | 541 | 31% |
+| campus | 522 | 31% |
+| charity | 376 | 30% |
+| goodnews | 331 | 29% |
+| garden | 328 | 29% |
+| whip | 443 | 28% |
+| hospital | 388 | 28% |
+| caravan | 364 | 27% |
+| funds | 525 | 26% |
+| fete | 387 | 26% |
+| growers | 340 | 26% |
+| memorial | 372 | 25% |
+| trade | 404 | 25% |
+| mine | 300 | 24% |
+| park | 392 | 24% |
+| fire | 380 | 24% |
+| treasurer | 462 | 22% |
+| teletown | 306 | 22% |
+| clip | 382 | 21% |
+| wind | 508 | 21% |
+| lunch | 258 | 18% |
+| attack | 308 | 17% |
+| facts | 491 | 16% |
+| stunt | 343 | 16% |
+| bar | 332 | 15% |
+| mock | 276 | 14% |
+| rooftop | 510 | 14% |
+| childcare | 338 | 14% |
+| podcast | 423 | 12% |
+| interns | 447 | 11% |
+| doorstop | 361 | 6% |
+
+- Share 50.9%, Unity 50, Support 62.
+- Outside 10% to 80%: Celebrity Guest (85%, trimmed twice) and Doorstop (6%, because the script can’t see the rival pressure it removes).
+
+## Leader traits (27 December 2026)
+
+`trait-value.mjs 9`: nine campaigns for each leader, with their own deck. The figure is reach a day over the best plan without the traits.
+
+- Ordinary leaders are worth 0 to 3.1 a day, and most sit between 0.3 and 1.5. Vault Legends are worth 1.8 to 4.4.
+- A weakness never lands on more than 60% of the plans that use the strength. Before, some always did: Katter’s forum strength and rival-stop weakness met on every forum at a contested stop.
+- Candidate cards of leaders now have separate traits, so one person in both roles gets both pairs in full.
+- With both sets of traits removed, the fixed-seed replays match the old recording exactly, so nothing else in the current beta rules moved. The new recording is `replay-baseline-traits.json`.

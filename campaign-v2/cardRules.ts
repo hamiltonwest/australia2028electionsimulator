@@ -2,7 +2,7 @@ import {daily,DAYS} from './days.ts'
 import {voteScale} from './voting.ts'
 import {atRival,combo,type Card,type Pick3} from './hand.ts'
 import {actions} from './leadership.ts'
-import {everyday,nameOf} from './everyday.ts'
+import {everyday,nameOf,type State} from './everyday.ts'
 import {faces,jobs,pairRule} from './newRules.ts'
 import {nationalJobs,nationalRewards} from './newRulesNational.ts'
 import {visitAction} from './tour.ts'
@@ -10,8 +10,8 @@ import type {Desk} from './federalAI.ts'
 
 /** Every rule reads the same way: a trigger from the list below, then a signed number and its unit.
  *  Gains come first, then costs, then the best partner. */
-export type Rule={kind:'gain'|'cost'|'pair',when:string,text:string,/** Only in the reader: the small card has no room for it today. */quiet?:true}
-export const triggers=['If it works','If it backfires','Tonight','Unity above 33%','With a Local Crew costing 3 or more','With no Media cards','Support 67% or more','Support under 67%','Confidence 67% or more','Confidence under 67%','At a rival or Contest stop','Unity 33% or less','At this stop','At the rival’s stop','Away from the rival','Keeps a hearing','Support 33% or less','Confidence 33% or less','Repeat visit',
+export type Rule={kind:'gain'|'cost'|'pair',when:string,text:string,/** Only in the reader: the small card has no room for it today. */quiet?:true,/** N3: the campaign has already done what this waits for. */ready?:true}
+export const triggers=['If it works','If it backfires','Tonight','Unity above 33%','After 2 cheap stops in 3 days','After 2 days off air','After 2 good days running','After 3 good days running','After a backfire','After a bigger Diary','After a good Local Diary','After a good Media Diary','After a good day','After losing Standing','At the rival’s stop, after missing them','Beside any Local stop','Each Media Diary in 3 days','Each earlier visit here','Each other place in 3 days','Each pinned card you play','Media Diary tomorrow','Repeating yesterday’s Diary','Same place as yesterday','Somewhere new this campaign','The day after a Local Crew','The day after a Media Crew','The day after a Media Diary','Third place in 4 days','Unity 67% or more','With 3 kinds of card','With a hearing Diary','Within 3 days of Doorknocking','Within 3 days of a hearing','Ready','Waiting','With cards costing 6 or less in all','With a Local Diary','With a Media Crew','With all Local cards','With under 15 PP','With 10 PP or more','At a stop costing 4 or more','If a Media Diary backfires','With a Local Crew costing 3 or more','With no Media cards','Support 67% or more','Support under 67%','Confidence 67% or more','Confidence under 67%','At a rival or Contest stop','Unity 33% or less','At this stop','At the rival’s stop','Away from the rival','Keeps a hearing','Support 33% or less','Confidence 33% or less','Repeat visit',
  'After Full Mobilisation','Between states','Home base','Pressure','Risk','If it fails','Always','Funds','Travel','Repeat','Tomorrow','Discount','Team Meeting','Pairs with','Polling place','Early votes','Today’s Issue','Large area','Small area','Far areas','Standing'] as const
 type When=typeof triggers[number]
 
@@ -60,12 +60,13 @@ export function partner(c:Card,row:number):Rule|undefined{
 }
 
 // On a small card the icon names the modifier, so only the number and its condition are printed.
-const brief:Partial<Record<When,string>>={'If it works':'if it works','If it backfires':'on backfire',Tonight:'tonight','Unity above 33%':'Unity','With a Local Crew costing 3 or more':'big Crew','With no Media cards':'no Media','Unity 33% or less':'if tired','At the rival’s stop':'at rival','Away from the rival':'no rival','Keeps a hearing':'hearing','Support 33% or less':'if low','Confidence 33% or less':'if low','Repeat visit':'on repeat',
+const brief:Partial<Record<When,string>>={'If it works':'if it works','If it backfires':'on backfire',Tonight:'tonight','After 2 cheap stops in 3 days':'2 cheap','After 2 days off air':'off air','After 2 good days running':'2 good','After 3 good days running':'3 good','After a backfire':'after loss','After a bigger Diary':'replay','After a good Local Diary':'Local win','After a good Media Diary':'Media win','After a good day':'after win','After losing Standing':'if robbed','At the rival’s stop, after missing them':'at rival','Beside any Local stop':'any stop','Each Media Diary in 3 days':'per Media','Each earlier visit here':'per visit','Each other place in 3 days':'per place','Each pinned card you play':'per pin','Media Diary tomorrow':'if on air','Repeating yesterday’s Diary':'on repeat','Same place as yesterday':'same place','Somewhere new this campaign':'new place','The day after a Local Crew':'Local Crew','The day after a Media Crew':'Media Crew','The day after a Media Diary':'after Media','Third place in 4 days':'3rd place','Unity 67% or more':'Unity 67','With 3 kinds of card':'3 kinds','With a hearing Diary':'hearing','Within 3 days of Doorknocking':'after doors','Within 3 days of a hearing':'hearing','With cards costing 6 or less in all':'cheap day','With under 15 PP':'if broke','With 10 PP or more':'for 10 PP','At a stop costing 4 or more':'big stop','If a Media Diary backfires':'on backfire','With a Local Diary':'on Local','With a Media Crew':'on Media','Unity above 33%':'Unity','With a Local Crew costing 3 or more':'big Crew','With no Media cards':'no Media','Unity 33% or less':'if tired','At the rival’s stop':'at rival','Away from the rival':'no rival','Keeps a hearing':'hearing','Support 33% or less':'if low','Confidence 33% or less':'if low','Repeat visit':'on repeat',
  'After Full Mobilisation':'if tired','Home base':'base',Risk:'risk','If it fails':'if it fails',Funds:'funds',Travel:'travel','Large area':'big area','Small area':'small area','Far areas':'far areas',Standing:'standing',Repeat:'repeat',Tomorrow:'tomorrow',Discount:'included','Early votes':'swing','Today’s Issue':'today'}
 const phrases:Record<string,string>={'Clears rival pressure':'Calms rival','Stops it growing':'Holds rival','Counts in full':'Counts in full','Free travel':'Free travel','No crew effects or pairs':'No crew effects'}
-export const shortRule=(r:Rule)=>phrases[r.text]??faces[r.text]??(r.text.match(/^[+−][\d.]+%?/)?.[0]??'')+' '+(brief[r.when as When]??r.text.replace(/^[+−][\d.]+%? /,''))
-type Context={/** N1.4 preview rules. */fresh?:boolean,card:Card,row:number,national:boolean,price?:number,last?:boolean,desk?:Desk,travel?:boolean,baseFree?:boolean,stateStanding?:number,previous?:Card[],turn?:number,area?:{name:string,size:string,held?:number}}
-export function cardRules({fresh,card:c,row,national,price=c.cost,last=false,desk,travel,baseFree,stateStanding,previous=[],turn=1,area}:Context):Rule[]{
+export const shortRule=(r:Rule):string=>(r.ready?'✓ ':'')+words(r)
+const words=(r:Rule)=>phrases[r.text]??faces[r.text]??(r.text.match(/^[+−][\d.]+%?/)?.[0]??'')+' '+(brief[r.when as When]??r.text.replace(/^[+−][\d.]+%? /,''))
+type Context={/** N3: the campaign so far, for cards that remember. */so?:State,/** N1.4 preview rules. */fresh?:boolean,card:Card,row:number,national:boolean,price?:number,last?:boolean,desk?:Desk,travel?:boolean,baseFree?:boolean,stateStanding?:number,previous?:Card[],turn?:number,area?:{name:string,size:string,held?:number}}
+export function cardRules({so,fresh,card:c,row,national,price=c.cost,last=false,desk,travel,baseFree,stateStanding,previous=[],turn=1,area}:Context):Rule[]{
  const gains:Rule[]=[],costs:Rule[]=[]
  const gain=(when:When,text:string)=>gains.push({kind:'gain',when,text}),cost=(when:When,text:string)=>costs.push({kind:'cost',when,text})
  const track=national?'Confidence':'Support'
@@ -111,6 +112,8 @@ export function cardRules({fresh,card:c,row,national,price=c.cost,last=false,des
  if(c.next&&!last)(c.next>0?gain:cost)('Tomorrow',(c.next>0?'+':'−')+Math.abs(c.next)+' stamina')
  // A crowded stop keeps its job for the reader. Free travel is only news when the trip would have cost something.
  if(fresh)for(const r of (national?nationalJobs[c.id]??everyday.get(c.id)?.national:undefined)??jobs[c.id]??everyday.get(c.id)?.rules??[])if(r.when!=='Travel'||travel)(r.kind==='cost'?costs:gains).push(row===0&&gains.length+costs.length>1?{...r,quiet:true}:r)
+ const proof=fresh&&so&&!c.meeting?everyday.get(c.id)?.proof?.(so):undefined
+ if(proof){const lists=[gains,costs];if(proof[0]){const at=gains.findIndex(r=>everyday.get(c.id)!.rules.some(x=>x.when===r.when));if(at>=0)gains[at]={...gains[at],ready:true}};lists[proof[0]?0:1].push({kind:proof[0]?'gain':'cost',when:proof[0]?'Ready':'Waiting',text:proof[1],quiet:true})}
  const pair=fresh?pairRule(c,row,partners,national?nationalRewards:undefined):partner(c,row)
  if(row===0&&national&&stateStanding&&gains.length+costs.length+Number(!!pair)<4)gain('Standing','+'+(stateStanding*(fresh?.08:.02)).toFixed(2)+' points')
  if(row===0&&area?.held&&gains.length+costs.length+Number(!!pair)<4)gain('Standing','+'+area.held*(c.poll?3:2)+' reach')

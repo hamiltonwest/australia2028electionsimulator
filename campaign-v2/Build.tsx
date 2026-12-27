@@ -16,8 +16,8 @@ import {d} from './Local'
 import {homes,leadersOf,seatNames,incumbent,suits,type SeatName} from './progress'
 import {sideOf,wordsOf} from './sides'
 import {leaders,type Leader} from './calendar'
-import {effects,leaderWords} from './cardRun'
-import {nominees,localTraits,type Nominee} from './nominees'
+import {candidatePair,leaderPair} from './cardRun'
+import {nominees,type Nominee} from './nominees'
 import {Portrait,slot} from './Leaders'
 import {roles} from './leadership'
 import {type Party} from './federalAI'
@@ -26,7 +26,7 @@ import {loadSeat} from './seatFiles'
 import {marginGoal} from './night'
 import {DAYS,runLength} from './days'
 import {animationPace} from './motion'
-import {trialPrefix} from './beta'
+import {trial,trialPrefix} from './beta'
 import {memberService,leaderService,tierOf,partyOf,parties,byElections} from './service'
 import {baseCities,baseCityNames,type BaseCity} from './states'
 import offices from './offices.json'
@@ -429,14 +429,14 @@ export function Build({local,national,ticket:initial,home:menuHome}:{home:()=>vo
  }]:ready&&cand&&nominee?[{
   id:(cand.grade==='V'?'vault:':'candidate:')+nominee,
   code:cand.grade==='V'?undefined:row.party,person:served(cand,candService),service:cand.grade==='V'?undefined:candService,
-  candidate:nominee,badge:'Candidate',caption:seat,traits:localTraits[nominee],
+  candidate:nominee,badge:'Candidate',caption:seat,traits:[...candidatePair(nominee,trial)],
   art:<Cork name={cand.name} seat={seat} party={cand.grade==='V'?cand.party:row.party} photo={'../'+pickerArt(cand).src} fallback={cand.art}/>
  },{
   id:leaderId(leader),
   code:lead.grade==='V'||side==='ALP'?undefined:leader==='campaign_manager'?row.party:lead.party,
   person:served(lead,leaderService[leader]),service:lead.grade==='V'?undefined:leaderService[leader],
   party:leader,badge:leader==='campaign_manager'?'Your Team':adviser?'Campaign Adviser':'Party Leader',caption:leader==='campaign_manager'||adviser?seat:'Party-Wide',
-  traits:[lead.strength,effects[leader][0],lead.liability,leaderWords(leader,nominee)[1]]
+  traits:leaderPair(leader,trial)
  }]:[]
  const stage=useRef<HTMLDivElement>(null)
  useStageScale(stage,Math.max(1,ticket.length))

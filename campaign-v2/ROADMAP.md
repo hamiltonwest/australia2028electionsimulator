@@ -26,7 +26,7 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 **P4.0–P4.9 are in beta.** P4.0 indexes 266 editions. P4.1 brings across ownership and balances. P4.2 adds card inspection to Build. P4.3 adds the binder and pack locks. Fresh profiles start with Marles in Corio and Albanese as Labor leader. Other editions require pack ownership. P4.4 pays repeatable campaign rewards into the shared wallet. P4.5 adds regular pack opening from My Collection and doubles beta rewards. P4.6 adds the Pack Store, playable ticket previews and a shortcut to Build. P4.7 makes all 98 regular leaders playable on compatible local tickets. P4.8 enables all six Vault packs with the Classic gates, 1,000 Dust price and one new Legend per tear. P4.9 tracks mastery for each collected edition in election results, the binder and card backs. See [Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned).
 
-1. **N1 · New cards** ([CARD-CATALOGUE](CARD-CATALOGUE.md)): the first batch of the plan for 150 different cards. Then C3 finite decks, N2, N3, N4 and C4.
+1. **N1 · New cards** ([CARD-CATALOGUE](CARD-CATALOGUE.md)): N1, C3, N2 and N3 are in the new rules preview. Next is N4, the last 35 of the 150 cards, then C4 rarity.
 2. **National election night**, to match the local one. National campaigns still end on a plain results card. Connect the same Wikipedia page when this screen is ready.
 3. **Phase E · National questions and debate** (stages 4.2–4.3 below). It can run alongside the new cards from N2.
 
@@ -62,7 +62,9 @@ From the design brief “The hand and the map”, Edition 3. Complete one stage 
 | HQ2b · Campaign HQ in national campaigns | In the new rules preview, waiting for players | [What it does](#hq2b--campaign-hq-in-national-campaigns). The same tests as HQ2a. |
 | C3 · Finite decks | In the new rules preview, waiting for players | [What it does](#c3--finite-decks). 8 of 10 predict tomorrow’s row size, pin and next card, 6 change a plan because of a card they know is coming, and ordinary turns need no extra tap. |
 | HQ3 · 50 perks and 25 Advantages | Done, in the new rules preview | [All three batches](#hq3--more-for-the-office). 50 perks and 25 Advantages. Each design can still be changed or dropped by the owner. |
-| N2 · 34 everyday cards | 14 so far, in the new rules preview | [Two batches](#n2--everyday-cards). 7 Venues, 7 Diaries and 6 Crew to go, in three batches. |
+| N2 · 34 everyday cards | Done, in the new rules preview | [All 34](#n2--everyday-cards). Waiting for players. |
+| N3 · 35 history cards | Done, in the new rules preview | [All 35](#n3--cards-that-remember). Waiting for players. |
+| Leader traits | Done, in beta | [A pair of their own for all 117](#leader-traits). |
 
 ### The N1.2 lab
 
@@ -710,23 +712,97 @@ For leaders, Local Hero now pays once a state, not once a seat.
 
 ## N2 · Everyday cards
 
-New cards live in `everyday.ts`: one entry has the card, its effect and its words, so the forecast, result and card face can’t disagree. They are only in decks, so the standard game and the current beta rules never draw one. Each takes the place of a second copy in `doubles`. Once a row has more than 20 designs, the brief wants a seeded choice with a guaranteed core. Venues and Crew reach that in the third batch.
+All 34 are in the new rules preview, in `everyday.ts`: one entry has the card, its effect and its words, so the forecast, result and card face can’t disagree. They are only in decks, so the standard game and the current beta rules never draw one.
+
+With more than 20 designs a row, each campaign now gets its own deck. `recipe` in `deck.ts` keeps a fixed core, doubles one special pair for the campaign, and fills the rest from the seed. A weekly exchange can bring in a card you were not dealt.
 
 | Card | Type | Stamina | Reach | What it does |
 | --- | --- | ---: | ---: | --- |
-| Front Bar | Venue, Local | 2 | 5 | +5 Unity if it works, +10 at 33% or less |
-| School Fete | Venue, Local | 2 | 7 | +5 Support if it works |
+| Front Bar | Venue, Local | 2 | 5 | If it works: +5 Unity, doubled at 33% or less |
+| School Fete | Venue, Local | 2 | 7 | If it works: +5 Support |
 | Mine Site | Venue, Contest | 4 | 21 | −5 Support |
-| Budget Reply | Diary, Media | 5 | 21 | +10 PP and +5 Unity if it works |
-| Business Lunch | Diary, Media | 2 | 7 | +15 PP tonight, −5 Support |
-| Fundraisers | Crew, Local | 2 | 4 | +15 PP tonight |
-| Youth Wing | Crew, Local | 2 | 13 | −5 Unity, or −3 reach at 33% or less |
-| Wharf Gates | Venue, Local | 3 | 14 | +5 Unity, −5 Support |
-| Trade School | Venue, Local | 2 | 8 | A Local Crew costing 3 or more costs 1 less |
-| Storm Clean-Up | Venue, Local | 3 | 9 | With no Media cards: +10 Support if it works, but no special pair |
-| Viral Stunt | Diary, Media | 3 | 10 | +10 reach if it works, +30 risk (+9 nationally) |
-| Live Cross | Diary, Media | 4 | 20 | +25 risk (+8 nationally), or none at 67% Support |
-| Celebrity Guest | Crew, Media | 5 | 27 | −10 Support if it backfires |
-| Safety Marshals | Crew, Local | 2 | 6 | Halves the risk at a rival or Contest stop |
+| Budget Reply | Diary, Media | 5 | 21 | If it works: +10 PP. If it works: +5 Unity |
+| Business Lunch | Diary, Media | 2 | 7 | Tonight: +15 PP. −5 Support |
+| Fundraisers | Crew, Local | 2 | 4 | Tonight: +15 PP |
+| Youth Wing | Crew, Local | 2 | 13 | Unity above 33%: −5 Unity. Unity 33% or less: −3 reach |
+| Wharf Gates | Venue, Local | 3 | 14 | +5 Unity. −5 Support |
+| Trade School | Venue, Local | 2 | 8 | With a Local Crew costing 3 or more: −1 stamina |
+| Storm Clean-Up | Venue, Local | 3 | 9 | With no Media cards: +10 Support if it works. With no Media cards: No special pair |
+| Viral Stunt | Diary, Media | 3 | 10 | If it works: +10 reach. Risk: +30 points |
+| Live Cross | Diary, Media | 4 | 20 | Support 67% or more: No Diary risk. Support under 67%: +25 risk |
+| Celebrity Guest | Crew, Media | 5 | 27 | If it backfires: −10 Support |
+| Safety Marshals | Crew, Local | 2 | 6 | At a rival or Contest stop: Halves the stop’s risk |
+| Surf Club | Venue, Local | 2 | 7 | With cards costing 6 or less in all: +6 reach |
+| Growers’ Market | Venue, Local | 3 | 11 | With a Local Diary: Wins rural voters if it works |
+| University Campus | Venue, Media | 3 | 12 | With a Media Crew: Wins renters if it works |
+| Fire Station | Venue, Local | 2 | 8 | If it backfires: +5 Unity, +5 Support |
+| Childcare Centre | Venue, Local | 3 | 11 | Today’s Issue: +5 Support and families, not +9 reach |
+| Memorial Hall | Venue, Local | 2 | 7 | Pressure: Halves rival pressure |
+| Wind Farm | Venue, Media | 3 | 14 | Today’s Issue: +10 PP, not +9 reach |
+| Doorstop Interview | Diary, Media | 2 | 12 | If it works: Calms rival pressure. Risk: +35 points |
+| Charity Run | Diary, Local | 2 | 6 | Tomorrow: Your stop costs 1 less |
+| Attack Ad | Diary, Media | 3 | 13 | If it works: Calms rival pressure twice. −5 Support |
+| Newspaper Column | Diary, Media | 2 | 11 | Risk: No Diary risk. No links |
+| Community Barbecue | Diary, Local | 3 | 10 | With all Local cards: +10 Unity if it works. With all Local cards: No discount |
+| Debate Prep | Diary, Rest | 1 | 4 | Tomorrow: Media Diary 20 points safer |
+| Front-page Feature | Diary, Media | 3 | 21 | Tonight: −15 PP. With under 15 PP: −10 reach |
+| Fact Checkers | Crew, Media | 2 | 6 | If a Media Diary backfires: +5 Support |
+| Pollster | Crew, Media | 2 | 6 | Risk: Biggest risk cut by a third |
+| Interns | Crew, Local | 0 | 4 | Tomorrow: Your Crew costs 1 less. Risk: +5 points |
+| Rival Watchers | Crew, Local | 2 | 7 | At the rival’s stop: No Standing lost tomorrow |
+| Whip’s Office | Crew, Local | 1 | 3 | With 10 PP or more: +10 Unity. Tonight: −10 PP |
+| Local Band | Crew, Local | 2 | 7 | At a stop costing 4 or more: +6 reach |
 
-Pictures come from the site’s own library, public domain or Creative Commons only. Front Bar, Budget Reply and Youth Wing reuse photos already on other cards, cropped differently, so they join the list to replace.
+## N3 · Cards that remember
+
+All 35 are in the new rules preview, in `history.ts`. The campaign keeps a record of finished days, and each card reads it. Its panel shows what it is waiting for, and a ✓ when it’s ready.
+
+| Card | Type | Stamina | Reach | What it does |
+| --- | --- | ---: | ---: | --- |
+| Regional Show | Venue, Local | 3 | 11 | Somewhere new this campaign: +7 reach |
+| Footy Ground | Venue, Local | 3 | 12 | After a good day: Tomorrow’s Crew costs 1 less |
+| Hospital Forecourt | Venue, Local | 2 | 8 | Within 3 days of a hearing: +5 Support if it works |
+| Community Garden | Venue, Local | 2 | 7 | After 3 good days running: +10 Unity if it works |
+| Press Club | Venue, Media | 4 | 16 | After a good Media Diary: +7 reach. After a backfire: +12 risk points |
+| Caravan Park | Venue, Local | 2 | 8 | Repeating yesterday’s Diary: +9 reach |
+| New Housing Estate | Venue, Local | 3 | 11 | Somewhere new this campaign: +5 Support if it works |
+| Rooftop Fundraiser | Venue, Media | 3 | 7 | Each Media Diary in 3 days: +6 PP tonight |
+| Bingo Night | Venue, Local | 2 | 9 | After 2 cheap stops in 3 days: Free |
+| Riverside Park | Venue, Local | 1 | 6 | After a backfire: +10 Support |
+| Public Apology | Diary, Local | 2 | 9 | After losing Standing: +10 Support, +5 Unity |
+| Supporters’ Breakfast | Diary, Local | 2 | 8 | Each pinned card you play: +6 PP tonight |
+| Good News Ad | Diary, Media | 3 | 12 | After 2 good days running: +8 reach |
+| Podcast | Diary, Media | 2 | 7 | If it works: Banks a story |
+| Petition | Diary, Local | 2 | 8 | Third place in 4 days: +10 Support if it works |
+| Fact Sheet Drop | Diary, Local | 1 | 5 | The day after a Media Diary: +5 Support if it works |
+| Tele-town Hall | Diary, Media | 3 | 12 | Beside any Local stop: Links to it |
+| Parliament Clip | Diary, Media | 2 | 7 | After a bigger Diary: Matches it, up to +10 |
+| Cost-of-Living Pledge | Diary, Local | 2 | 8 | +10 Support. Media Diary tomorrow: −10 Support |
+| School Visit | Diary, Local | 2 | 8 | After 2 days off air: +5 Support if it works |
+| Meet the Hecklers | Diary, Local | 3 | 12 | At the rival’s stop, after missing them: +9 reach |
+| Handwritten Notes | Diary, Local | 2 | 8 | The day after a Local Crew: +6 reach |
+| Multicultural Festival | Diary, Local | 3 | 11 | With 3 kinds of card: −2 stamina. If it works: Wins multicultural voters |
+| Whistle-Stop Tour | Diary, Local | 3 | 8 | Each other place in 3 days: +4 reach |
+| Route Planners | Crew, Local | 2 | 6 | Same place as yesterday: +8 reach |
+| Legal Team | Crew, Media | 3 | 10 | After losing Standing: No Standing lost tomorrow |
+| Catering | Crew, Local | 2 | 6 | With all Local cards: +2 stamina tomorrow |
+| Doorknock Captains | Crew, Local | 3 | 11 | Within 3 days of Doorknocking: +9 reach |
+| Sign Crew | Crew, Local | 2 | 6 | Each earlier visit here: +3 reach, up to +9 |
+| Policy Unit | Crew, Media | 3 | 10 | Unity 67% or more: +12 PP if it works |
+| Community Liaisons | Crew, Local | 3 | 10 | With a hearing Diary: +5 Support, +5 Unity |
+| Treasurer | Crew, Local | 1 | 3 | With cards costing 6 or less in all: +12 PP tonight |
+| News Monitors | Crew, Media | 2 | 7 | The day after a Media Crew: 18 points less risk on air |
+| Canvassers | Crew, Local | 3 | 12 | After a good Local Diary: +5 Support if it works |
+| Merch Stand | Crew, Local | 2 | 8 | With a Local Diary: +12 PP, no Crew link |
+
+## Leader traits
+
+Every leader in the beta has a pair of their own: [the full list](LEADER-TRAITS.md). `leaderTraits.ts` holds one table, and both the words and the rules come from it. The standard game keeps its old traits.
+
+- No strength or weakness is printed twice, and a leader’s two halves rarely fire on the same plan.
+- The 18 Vault Legends have two strengths and no weakness as leaders.
+- The same person’s candidate card is separate: one everyday strength and one weakness from `candidateTraits.ts`. If one person holds both roles, both cards count in full.
+- A deck always holds two of each card a strength names, and one of a card a weakness names.
+- To change one, edit the table, run `leader-traits-doc.mjs`, then measure it with `trait-value.mjs`.
+
+New pictures come from the site’s own library, public domain or Creative Commons only. Many are borrowed from another subject, so they join [the list to replace](CARD-PICTURES.md).

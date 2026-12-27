@@ -9,7 +9,7 @@ import type {Wall} from './OfficeWall'
 import {OfficeDesk,OfficeOver,type Doing} from './OfficeDesk'
 import {OfficeTray} from './OfficeTray'
 import {act as officeAct,item,visitOf} from './office'
-import {aheadLine,deckAhead,guarded,spoiled,instant,loanLimit,lookAhead,useBlock,type Use} from './officeEffects'
+import {aheadLine,deckAhead,guarded,spoiled,instant,loanLimit,lookAhead,stateOf,useBlock,type Use} from './officeEffects'
 import {depleted} from './attributes'
 import {localHand,localChoices,type Action} from './localDecisions'
 import {applySwap,hearingSwap,combinations} from './hand'
@@ -38,6 +38,8 @@ import {DEAL_DAY,dealOf,followFrom,honour,overrides,partners,rivalNewsOf,rivalRe
 import {HtvEvent} from './HtvEvent'
 import {marginGoal} from './night'
 import {htvFront} from './htvFront'
+import {courted} from './everyday'
+import type {GroupId} from './groups'
 import {cardGroups,dealGroups,groups,groupIndex,leanCards,presence,stepOf,describe as groupText} from './groups'
 import {HouseBoard,HouseDetails} from './HouseBoard'
 import {useHandMotion} from './motion'
@@ -52,7 +54,7 @@ import {DatePlate,DayTrack} from './DatePlate'
 import {leaders,calendar,type Leader} from './calendar'
 import {Leaders,slot} from './Leaders'
 import {officeDecision} from './dilemmas'
-import {purchases,organiserSites,planFlags,rivalForecast,effects,leaderWords,assess,leaves,begin as start,commit,play,reply,type CardSave} from './cardRun'
+import {purchases,organiserSites,planFlags,rivalForecast,effects,leaderWords,candidatePair,leaderPair,assess,leaves,begin as start,commit,play,reply,type CardSave} from './cardRun'
 import {type Pick3,type Card,type Keep,isForum,atRival,holdBlock,combo,cost,dealtId} from './hand'
 import {Dispatch} from './Campaign'
 import {EventQuestion,EventResult,warmPaper} from './EventPaper'
@@ -173,7 +175,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
  const {g,due,pp,previous,current:dealt,stamina,promise,journal,pending,history,trend,stake,today:dawn,htvDue,officeDue}=useMemo(()=>play(save,locations(seat),lean,later,worth),[save,seat,lean,later,worth])
  const cardsOn=(turn:number)=>turn>DEAL_DAY?homeHtv:undefined
  // H2: the voter groups a plan's Diary and Crew cards would court on a good day (once per group every three days).
- const courts=(plan:readonly {id:string}[])=>worth?[...new Set([plan[1],plan[2]].map(c=>cardGroups[c.id]).filter(id=>id&&i-g.groupLast[groupIndex[id]]>=3))].map(id=>groups[groupIndex[id!]].name+' +1'):[]
+ const courts=(plan:readonly {id:string}[])=>worth?[...new Set([...[plan[1],plan[2]].map(c=>cardGroups[c.id]),...(g.hq?courted(plan as Pick3,stateOf(g.hq)) as GroupId[]:[])].filter(id=>id&&i-g.groupLast[groupIndex[id]]>=3))].map(id=>groups[groupIndex[id!]].name+' +1'):[]
  const eff=(x:number,ok:boolean)=>stake?stakeDay(stake,x,ok,true).shift:x
  const canSwap=!!pp&&!!dealt&&!!hearingSwap(dealt)
  const rawHand=dealt&&canSwap&&swap?applySwap(dealt,true):dealt
@@ -436,7 +438,7 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
   const hand:Spot[][]=(current??[]).map((row,k)=>row.map((c,j)=>{
    const hint=suggestions.get(c),on=selection[k]===j
    return {id:c.id,name:(k===0?(j+1)+' · ':'')+(k===0?c.name.replace(' ('+seat+')',''):c.name),cost:price(c),reach:c.reach,tag:tagName(c),rival:k===0&&atRival(c),site:k===0?shared(c.name)??(pp&&areaOf(seat,c.name)?site(c.id)+' · '+areaOf(seat,c.name)!.name:site(c.id)):undefined,
-    rules:[...(k===1&&c.tag===wanted?[today]:[]),...(c.kept?[{kind:'gain' as const,when:'In Your Hand',text:c.kept}]:[]),...(c.also?[{kind:'gain' as const,when:'Media Empire',text:'Also links as Local'}]:[]),...(c.endorsed&&!c.meeting?[{kind:'gain' as const,when:'Endorsement',text:'Links with any Diary'}]:[]),...cardRules({fresh:!!g.fresh,card:c,row:k,national:false,price:price(c),last,previous,turn:i+1,...(pp?placeRules(c,k):{})}).filter(r=>r.when!=='Early votes'||g.hq?.use?.id!=='postalPush')],
+    rules:[...(k===1&&c.tag===wanted?[today]:[]),...(c.kept?[{kind:'gain' as const,when:'In Your Hand',text:c.kept}]:[]),...(c.also?[{kind:'gain' as const,when:'Media Empire',text:'Also links as Local'}]:[]),...(c.endorsed&&!c.meeting?[{kind:'gain' as const,when:'Endorsement',text:'Links with any Diary'}]:[]),...cardRules({so:g.hq&&stateOf(g.hq,{turn:i+1,place:k===0?areaOf(seat,c.name)?.name:undefined}),fresh:!!g.fresh,card:c,row:k,national:false,price:price(c),last,previous,turn:i+1,...(pp?placeRules(c,k):{})}).filter(r=>r.when!=='Early votes'||g.hq?.use?.id!=='postalPush')],
     hint:linked?on===!!all?linked.hints.get(c):undefined:hint&&on===!!all?hint.name+' +'+hint.boost:undefined,
     fresh:!c.carried&&(!save.redraw||replaceable(c)),carried:!!c.carried,blocked:c.swap?'Swapped in':c.carried?'Kept · use today':holdBlock(c,i),
     swap:swaps?.options.find(o=>o.k===k&&o.j===j)?.changes,delta:swaps?.options.find(o=>o.k===k&&o.j===j)?.delta}
@@ -463,8 +465,8 @@ function Board({fresh,scenario,seat,save,record,back,error}:{fresh:boolean,scena
     clock={<DatePlate {...day}/>} track={<DayTrack {...day} photo={photo.src} party={named(side)}/>}
     you={close=><div className="youPanel">
      <div className="youHead"><img src={'../'+photo.src} alt="" data-party={named(side)}/><div><h3>{person.name}</h3><p>{mine.adj} candidate for {seat}</p><p><b>Goal · Hold {seat}</b></p></div></div>
-     <dl className="traits"><dt className="good">{localTraits[nominee][0]}</dt><dd>{withIcons(localTraits[nominee][1])}</dd><dt className="bad">{localTraits[nominee][2]}</dt><dd>{withIcons(localTraits[nominee][3])}</dd>
-      <dt>{leader==='campaign_manager'?'':side==='IND'?'Campaign Adviser · ':'Party Leader · '}{leaderCard.name}{nominee===leader?' (you)':''}</dt><dd>{withIcons(leaderWords(leader,trial?nominee:undefined).join(' '))}</dd></dl>
+     <dl className="traits"><dt className="good">{candidatePair(nominee,trial)[0]}</dt><dd>{withIcons(candidatePair(nominee,trial)[1])}</dd><dt className="bad">{candidatePair(nominee,trial)[2]}</dt><dd>{withIcons(candidatePair(nominee,trial)[3])}</dd>
+      <dt>{leader==='campaign_manager'?'':side==='IND'?'Campaign Adviser · ':'Party Leader · '}{leaderCard.name}{nominee===leader?' (you)':''}</dt><dd>{trial?<><b>{leaderPair(leader,trial)[0]}</b> · {withIcons(leaderPair(leader,trial)[1])}<br/><b>{leaderPair(leader,trial)[2]}</b> · {withIcons(leaderPair(leader,trial)[3])}</>:withIcons(leaderWords(leader,undefined).join(' '))}</dd></dl>
      <details className="journal" open={history.length>0}><summary>Campaign Journal · {history.length}</summary>
       {history.length?<div onClick={e=>{if((e.target as Element).closest('button'))close()}}>{history.slice().reverse().map((entry,rev)=>{
   const n=history.length-1-rev

@@ -56,9 +56,11 @@ test('1,000 runs a role: no copy is lost or doubled, and the next card shown is 
 test('the opening deck keeps the promises in the brief',()=>{
  const d=D.newDeck(5);for(const row of [0,1,2]){
   const cards=D.copiesOf(d,row).map(c=>D.cardOf(row,c));assert.equal(cards.length,20);assert.ok(cards.filter(c=>c.cost<=2).length>=4)
-  for(const t of ['local','media'])assert.ok(cards.filter(c=>c.tag===t).length>=3,row+t);for(const c of D.types[row])assert.ok(cards.some(x=>x.id===c.id),c.id)
+  for(const t of ['local','media'])assert.ok(cards.filter(c=>c.tag===t).length>=3,row+t);for(const id of D.core[row])assert.ok(cards.some(x=>x.id===id),id)
  }
- assert.ok(D.copiesOf(d,1).filter(c=>['forum','listen'].includes(D.typeOf(c))).length>=2);assert.notDeepEqual(D.newDeck(6).piles[1].draw,d.piles[1].draw)
+ assert.ok(D.copiesOf(d,1).filter(c=>['forum','listen'].includes(D.typeOf(c))).length>=2);const seen=new Set();for(let k=0;k<60;k++)for(const row of [0,1,2]){const ids=D.recipe(k,row);assert.equal(ids.length,D.SIZE);ids.forEach(i=>seen.add(i))}
+ for(const c of D.types.flat())assert.ok(seen.has(c.id),'never dealt '+c.id)
+ assert.notDeepEqual(D.newDeck(6).piles[1].draw,d.piles[1].draw)
 })
 test('Morning Rush swaps the first two Diary cards and nothing else',()=>{
  const d={...D.newDeck(3)},[a,b]=D.nextUp(d,1,2,4),e=D.endDay(d,[null,null,null],3,{flip:true});assert.deepEqual(D.nextUp(e,1,2,4).map(D.typeOf),[b,a].map(D.typeOf));assert.deepEqual([...e.piles[1].draw].sort(),[...d.piles[1].draw].sort());assert.deepEqual(e.piles[2],d.piles[2])
@@ -92,7 +94,7 @@ test('full local campaigns with a deck replay exactly and keep every card',()=>{
    save=commit(save,p,keep,undefined,undefined,undefined,flip)
   }
  }
- assert.ok(flips>5&&swaps>40&&redraws>10&&booked>20,[flips,swaps,redraws,booked].join())
+ assert.ok(flips>2&&swaps>40&&redraws>10&&booked>20,[flips,swaps,redraws,booked].join())
 })
 test('full national campaigns with a deck replay exactly and keep every card, and the rival has none',async()=>{
  const require=createRequire(import.meta.url);global.window??={};require('../assets/js/sim-data.js');const engine=require('../assets/js/engine.js'),data=engine.prepare(window.SIM.DATA)

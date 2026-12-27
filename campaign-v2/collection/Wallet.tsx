@@ -1,5 +1,5 @@
 import {leaders,type Leader} from '../calendar'
-import {effects} from '../cardRun'
+import {candidatePair,leaderPair} from '../cardRun'
 import type {Ticket} from './store'
 import {Packs} from './Packs'
 import {useRef,useState} from 'react'
@@ -9,6 +9,7 @@ import {Inspector,type Face} from './TradingCard'
 import {leaderService,memberService} from '../service'
 import {costs,income} from './rewards'
 import {Binder} from './Binder'
+import type {Nominee} from '../nominees'
 import {leaderDossiers} from './leaderDossiers'
 import './wallet.css'
 
@@ -16,7 +17,7 @@ function archiveFace(c:Edition,render:(c:Edition)=>React.ReactNode):Face{
  const local=c.kind==='candidate'
  const id=c.person as Leader
  const leader=!local?leaders[id]:undefined
- const traits=leader?[leader.strength,effects[id][0],leader.liability,effects[id][1]]:c.traits
+ const traits=leader?leaderPair(id,true):[...candidatePair(c.id.slice(10) as Nominee,true)]
  return {id:c.id,person:{...c,number:+c.number||0,total:116},traits,
   badge:local?'Candidate':c.kind==='vault'?'Vault Legend':c.pool==='IND'?'Campaign Adviser':'Party Leader',
   caption:c.seat??leaderDossiers[id]?.[0]??'Party-Wide',code:local?c.party:c.pool==='ONP'?'ON':c.pool,
