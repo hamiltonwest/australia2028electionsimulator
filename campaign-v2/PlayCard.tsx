@@ -71,7 +71,7 @@ export const FullCard=memo(function FullCard({row,id,name,cost,reach,tag,rules,r
  </div><span className="sheen" aria-hidden="true"/><span className="glare" aria-hidden="true"/></div>
 },same)
 
-// Two lines of effects, always. On a very full card, the free trip home is left to the map and the reader.
+// Two lines of effects, always. On a very full card, why it was dealt and the free trip home are left to the map and the reader.
 //  A third modifier shares a line as an icon and its number.
 const plainNumber=new Set(['Risk','Funds','Travel','Tomorrow','Always','Repeat','Early votes','Discount','At this stop','Tonight'])
 const tight=(r:Rule)=>shortRule(r).match(/^[+−][\d.]+%?/)?.[0]??shortRule(r).split(' ')[0]
@@ -85,13 +85,14 @@ export function effectLines(rules:Rule[]):{rule:Rule,text:string}[][]{
   }
   return lines
  }
- return [pack(false),pack(true)].find(lines=>lines.length<3)??(rules.length>4&&rules.some(r=>r.when==='Home base')?effectLines(rules.filter(r=>r.when!=='Home base')):pack(true,19))
+ const spare=['In Your Hand','Home base'].find(w=>rules.some(r=>r.when===w))
+ return [pack(false),pack(true)].find(lines=>lines.length<3)??(spare&&rules.length>4?effectLines(rules.filter(r=>r.when!==spare)):pack(true,19))
 }
 /** Short names for polling stops. The ballot box beside them already says what they are. */
 const stops:Record<string,string>={'Early Voting Centre':'Early Voting','Shopping Centre Pre-Poll':'Shops','Pre-Poll Queue':'Queue','Church Hall Booth':'Church Hall','Showground Booth':'Showground','Mobile Polling Team':'Mobile Team','School Polling Place':'School','Democracy Sausage Stall':'Sausage Stall'}
 /** What kind of stop it is. The area follows when it's news and there is room. The map and the reader always have it. */
 function Kind({site,place,poll}:{site:string,place:string,poll:boolean}){
- const [kind,area]=site.split(/ · |, /),plain=poll?kind.replace(/ (Pre-Poll|Booth)$/,''):kind,name=(stops[kind]??(plain===place?kind.slice(plain.length+1)||kind:plain)).replace('Shared centre in','In'),show=area&&area!==place&&(name+area).length<(poll?14:20)
+ const [kind,area]=site.split(/ · |, /),plain=poll?kind.replace(/ (Pre-Poll|Booth)$/,''):kind,name=(stops[kind]??(plain===place?kind.slice(plain.length+1)||kind:plain)).replace('Shared centre in','In').replace(/^(South|North)(?= .{7})/,d=>poll?d==='South'?'Sth':'Nth':d),show=area&&area!==place&&(name+area).length<(poll?14:20)
  return <><span aria-hidden="true" data-long={name.length>10||undefined}>{name}{show&&<i> · {area}</i>}</span><span className="srOnly">{site}. </span></>
 }
 /** Sits above the card, so nothing covers the picture. The button inside says the same to a screen reader. */

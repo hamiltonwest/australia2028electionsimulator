@@ -29,7 +29,7 @@ const table=(seat,sw,cards)=>{const shares=shareTable(Array.from({length:61},(_,
 const swings={},leans={},swingOf=seed=>swings[seed]??=nationalTrail(seed,DAYS,data,engine.count,'blues').swing
 const leanFor=(seat,seed)=>leans[seat+seed]??=table(seat,swingOf(seed))
 const whoOf=seat=>sideOf(seat)==='ALP'?undefined:{me:groupOf(sideOf(seat)),foe:foeOf(house(onlySeat(data,seat),engine.count,seat,0,undefined,'blues').local,sideOf(seat))}
-const N=await import('./everyday.ts'),D=await import('./deck.ts');if(process.env.OLD)D.trialDeck.old=true
+const N=await import('./everyday.ts'),D=await import('./deck.ts');if(process.env.OLD)D.trialDeck.batches=Number(process.env.OLD)
 // PICKS=1 counts how often each card could be afforded and was played, and how often its extra did nothing.
 const picks={}
 const seeds=Number(process.argv[2]??30),places=(process.argv[3]??'Corio,Dickson,Bradfield,Ryan').split(',')
@@ -40,7 +40,7 @@ const value=(s,p,cash)=>{
   return a.swing(ok)/.6+Math.min(left,8)*.5*m.standing.reduce((x,y)=>x+y,0)+(left?10:0)*m.teams.filter(Boolean).length+(m.story>i+1?5:0)+(left?.25*(Math.min(t.unity,75)+Math.min(t.support,75)):0)}
  return {p,cash,a,v:(process.env.PLAN&&named.has(a.pair.name)?12:0)+a.odds/100*val(true)+(1-a.odds/100)*val(false)+(isForum(p[1])&&(due||promise)?20:0)+(left?(a.next-10)*2:0)+(left&&g.hq?.4*(a.odds/100*powerOf(p,g,true)+(1-a.odds/100)*powerOf(p,g,false))*Math.min(1,(100-(s.pp?.balance??0))/15):0)-a.nextPressure*(left?.7:0)}
 }
-const powerOf=(p,g,ok)=>N.effectsOf(p,g.hq.unity,ok).reduce((n,e)=>n+e.power,0)
+const powerOf=(p,g,ok)=>N.effectsOf(p,g.hq,ok).reduce((n,e)=>n+e.power,0)
 const best=s=>{let b;for(const p of combinations(s.current))for(const cash of canCash({teams:[],...s.g,...s.g.fresh},p[0])?[false,true]:[false]){const x=value(s,p,cash);if(x&&(!b||x.v>b.v))b=x}return b}
 const worth={personalBrand:.7,underdog:.7,masterDebater:.8,campaignManager:.6}
 /** What each shopper reaches for first. */
@@ -87,7 +87,7 @@ function campaign(place,seed,mode){
     if(next[o]===other||k>=0){keep[r]={slot:j,id:mine,name:s.current[r][j].name};if(next[o]!==other&&!keep[o])keep[o]={slot:k,id:other,name:s.current[o][k].name}}
    }
   }
-  if(process.env.PICKS){const fits=combinations(s.current).filter(p=>assess(s.g,p,s.previous).cost<=s.stamina),week=i<7?0:i<14?1:2;for(const c of new Set(fits.flat().map(c=>c.id))){const x=picks[c]??=[0,0,0,0,0,0,0];x[0]++;x[4+week]+=Number(b.p.some(z=>z.id===c));if(b.p.some(z=>z.id===c)){x[1]++;const e=N.effectsOf(b.p,s.g.hq?.unity??50,true).find(e=>e.id===c);if(e&&!e.unity&&!e.support&&!e.power)x[2]++}}}
+  if(process.env.PICKS){const fits=combinations(s.current).filter(p=>assess(s.g,p,s.previous).cost<=s.stamina),week=i<7?0:i<14?1:2;for(const c of new Set(fits.flat().map(c=>c.id))){const x=picks[c]??=[0,0,0,0,0,0,0];x[0]++;x[4+week]+=Number(b.p.some(z=>z.id===c));if(b.p.some(z=>z.id===c)){x[1]++;const e=N.effectsOf(b.p,s.g.hq??{unity:50,support:50},true).find(e=>e.id===c);if(e&&!e.unity&&!e.support&&!e.power)x[2]++}}}
   save=commit(queued?{...save,queued}:save,b.p,keep,undefined,undefined,b.cash)
  }
  throw Error('stuck')

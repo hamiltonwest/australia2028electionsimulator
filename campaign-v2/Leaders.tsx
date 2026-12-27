@@ -8,6 +8,7 @@ import {homes,seatNames,eligible,incumbent,progress,type SeatName} from './progr
 import {useState} from 'react'
 import {leaders,originalLeaders,type Leader} from './calendar'
 import {effects} from './cardRun'
+import {careerOf,FrontStats,Perk,StateTag} from './collection/Career'
 import {nominees,localTraits,type Nominee} from './nominees'
 import '../assets/css/campaign.css?card-front'
 
@@ -36,6 +37,7 @@ function modifierText(text:string){
  return mods(text)
 }
 
+const rarity=(grade:string)=>({V:'Vault Legend',P:'Prism',A:'Holo Rare',B:'Gold',C:'Silver',D:'Bronze',E:'Common'} as Record<string,string>)[grade]??'Unnumbered'
 const partyCard:Record<string,[string,string|undefined]>={...Object.fromEntries(Object.entries(parties).map(([k,v])=>[k,[v[2],v[3]]])),DEM:['#b88200','dem']}
 const nationals=new Set(['John McEwen','Doug Anthony','Tim Fischer','Joh Bjelke-Petersen'])
 export function Portrait({interaction,person,party,candidate,choose,label,badge,caption,traits,coalition=false,team,art,service,code:given}:{
@@ -50,23 +52,27 @@ export function Portrait({interaction,person,party,candidate,choose,label,badge,
  const shownTeam=trial&&team==='Katter’s Australian'?'Katter’s Party':team
  return <div className="cardSlot">
  <button {...interaction?.events} aria-label={interaction?.label} className={'cmp-ltile tcard r-'+person.grade+(interaction?.classes??'')} data-leader={party} data-nominee={candidate} onClick={choose} style={{...interaction?.style,...(trial?{'--nl':Math.max(14,person.name.length)}:{}),...(pc?{'--pc':pc}:{})} as React.CSSProperties}>
- <span className="tc-3d"><span className="tc-flip"><span className="tc-face tc-front" aria-hidden={interaction?.reverse}>
+ <span className="tc-3d"><span className="tc-flip"><span className={"tc-face tc-front"+(trial?" cr":"")} aria-hidden={interaction?.reverse}>
  {interaction&&<i className="tc-shine" aria-hidden="true"/>}
- <span className="tc-top"><b className="lt-name">{person.name}</b>{trial?<span className="tc-pcrest">{logo?<img className={'tc-logo'+(nat?' nat':code==='KAP'?' kap':code==='DEM'?' dem':'')} src={'../assets/img/logos/'+logo+'.png'} alt=""/>:<span className="tc-oth-crest">{parties[code]?.[1]??code??'IND'}</span>}</span>:
+ <span className="tc-top"><b className="lt-name">{person.name}</b>{trial&&!candidate&&<StateTag name={person.name}/>}{trial?<span className="tc-pcrest">{logo?<img className={'tc-logo'+(nat?' nat':code==='KAP'?' kap':code==='DEM'?' dem':'')} src={'../assets/img/logos/'+logo+'.png'} alt=""/>:<span className="tc-oth-crest">{parties[code]?.[1]??code??'IND'}</span>}</span>:
  team&&!coalition&&team!=='Labor'?<b className="teamMark">{team}</b>:person.grade==='V'?<b>{person.party}</b>:<img className="crest" src={'../assets/img/logos/'+(coalition?'lnp':'alp')+'.png'} alt=""/>}</span>
  <span className={'tc-art'+(art?' cork':'')}>{art??<img className="lt-ph" src={'../'+person.art.src} alt="" style={{objectPosition:person.art.pos}}/>}
- <i className="tc-holo"/>{trial&&<i className="tc-glare" aria-hidden="true"/>}<span className="lt-badge ch">{badge}</span></span>
+ <i className="tc-holo"/>{trial&&<i className="tc-glare" aria-hidden="true"/>}{!trial&&<span className="lt-badge ch">{badge}</span>}</span>
+ {trial?<><FrontStats name={person.name}/>
+ <span className="cr-perks"><Perk good name={good} text={bonus}/><Perk good={false} name={bad} text={cost}/></span>
+ <span className="tc-foot"><span>{candidate||badge==='Candidate'||badge==='Sitting Member'?(badge==='Sitting Member'?'Member for ':'Candidate for ')+caption:careerOf(person.name)?.role??badge}</span>
+ <span className="tc-rar">{rarity(person.grade)}</span></span></>:<>
  <span className="tc-type">{shownTeam??partyLabel??(person.grade==='V'?'Vault guest':coalition?'Coalition':'Labor')} <small>{caption}</small></span>
  <span className="tc-moves">
  <span className="pk good"><b>+ {good}</b><br/>{modifierText(bonus)}</span>
  <span className="pk bad"><b>− {bad}</b><br/>{modifierText(cost)}</span>
  </span>
  <span className="tc-foot"><span>{service?'Elected '+service[0]:person.number?'No. '+String(person.number).padStart(3,'0')+'/'+person.total:caption==='National'?'National edition':'Local edition'}</span>
- <span className="tc-rar">{person.grade==='V'?'Vault Legend':person.grade==='P'?'Prism':person.grade==='A'?'Holo Rare':person.grade==='B'?'Gold':person.grade==='C'?'Silver':person.grade==='D'?'Bronze':person.grade==='E'?'Common':'Unnumbered'}</span></span>
+ <span className="tc-rar">{rarity(person.grade)}</span></span></>}
  </span>{interaction?.back}</span></span>
- {service&&service[1]>=10&&<span className="tc-stars" aria-label={service[1]+' years in Parliament'}>{Array.from({length:Math.floor(service[1]/10)},(_,k)=><i key={k}/>)}</span>}
+ {service&&service[1]>=10&&<span className="tc-stars" aria-label={Math.floor(service[1]/10)+(service[1]>=20?' service stars':' service star')}>{Array.from({length:Math.floor(service[1]/10)},(_,k)=><i key={k}/>)}</span>}
  <span className="selectRole">{label} →</span></button>
- <details><summary>Photo Credit</summary>{person.art.credit}</details>
+ {!trial&&<details><summary>Photo Credit</summary>{person.art.credit}</details>}
  </div>
 }
 

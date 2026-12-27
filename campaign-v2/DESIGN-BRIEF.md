@@ -1105,3 +1105,15 @@ The owner likes the PC cards as they are: the fan, the angles and the order. Onl
 - Pictures are 80 px tall on a PC and 88 px on a phone, up from about 30 clear pixels. Diary and Crew cards have no stop, so their pictures are 19 px taller. Effects are 13 px or larger, and phones allow three lines.
 - `new-rules-browser.py` fails if a label sits on a picture, a label is cut, or a tab leaves the screen.
 
+
+## Leader and candidate cards (27 December 2026)
+
+The owner chose draft C, “Stat line”: the same frame, size and pictures, with new writing on both sides.
+
+- **Front:** three career numbers under the picture, then the strength and weakness as two panels. Each has the icon of the thing it changes and a plus or minus in the corner.
+- **Back:** the card number, then one chart. House members get their winning margin at each election, senators a matching chart of their ticket’s state vote with their place on it and a dot for each seat it won, and state leaders a timeline. The best bar wears the party’s colour, with a key, and every other bar is tan, so red and green only ever mean a party. Four totals and up to five career lines follow.
+- **State leaders** wear a gold state tag beside the party logo and under the card number. Their job is spelled out (“Former QLD Premier”), and their years say which parliament they were in.
+- No old campaign traits and no photo credits on a card. Credits are in My Collection, under Photo Credits.
+- **Numbers** run in the order people were first elected, then by surname: C–001 to C–150 for candidates (federal Parliament), and L–001 to L–116 for leaders and Vault Legends together (any Australian parliament).
+- Years count to the 2028 election. Data comes from `tools/careers.py`, which names its sources. Run it, then `collection/generate.mjs`, when someone’s job changes.
+- `cardfaces-browser.py` opens all 266 cards and fails if any words are cut on either side.

@@ -62,7 +62,7 @@ From the design brief “The hand and the map”, Edition 3. Complete one stage 
 | HQ2b · Campaign HQ in national campaigns | In the new rules preview, waiting for players | [What it does](#hq2b--campaign-hq-in-national-campaigns). The same tests as HQ2a. |
 | C3 · Finite decks | In the new rules preview, waiting for players | [What it does](#c3--finite-decks). 8 of 10 predict tomorrow’s row size, pin and next card, 6 change a plan because of a card they know is coming, and ordinary turns need no extra tap. |
 | HQ3 · 50 perks and 25 Advantages | Done, in the new rules preview | [All three batches](#hq3--more-for-the-office). 50 perks and 25 Advantages. Each design can still be changed or dropped by the owner. |
-| N2 · 34 everyday cards | 7 so far, in the new rules preview | [First batch](#n2--everyday-cards). 10 Venues, 9 Diaries and 8 Crew to go, in four batches. |
+| N2 · 34 everyday cards | 14 so far, in the new rules preview | [Two batches](#n2--everyday-cards). 7 Venues, 7 Diaries and 6 Crew to go, in three batches. |
 
 ### The N1.2 lab
 
@@ -721,5 +721,12 @@ New cards live in `everyday.ts`: one entry has the card, its effect and its word
 | Business Lunch | Diary, Media | 2 | 7 | +15 PP tonight, −5 Support |
 | Fundraisers | Crew, Local | 2 | 4 | +15 PP tonight |
 | Youth Wing | Crew, Local | 2 | 13 | −5 Unity, or −3 reach at 33% or less |
+| Wharf Gates | Venue, Local | 3 | 14 | +5 Unity, −5 Support |
+| Trade School | Venue, Local | 2 | 8 | A Local Crew costing 3 or more costs 1 less |
+| Storm Clean-Up | Venue, Local | 3 | 9 | With no Media cards: +10 Support if it works, but no special pair |
+| Viral Stunt | Diary, Media | 3 | 10 | +10 reach if it works, +30 risk (+9 nationally) |
+| Live Cross | Diary, Media | 4 | 20 | +25 risk (+8 nationally), or none at 67% Support |
+| Celebrity Guest | Crew, Media | 5 | 27 | −10 Support if it backfires |
+| Safety Marshals | Crew, Local | 2 | 6 | Halves the risk at a rival or Contest stop |
 
 Pictures come from the site’s own library, public domain or Creative Commons only. Front Bar, Budget Reply and Youth Wing reuse photos already on other cards, cropped differently, so they join the list to replace.

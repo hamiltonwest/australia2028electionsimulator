@@ -23,7 +23,7 @@ The owner has asked for changes to be pushed as they are finished, and for the b
 ```sh
 cd campaign-v2
 npm ci                 # Node 22.18 or newer
-npm test               # 238 tests
+npm test               # 240 tests
 npx tsc --noEmit -p .
 npm run build          # writes ../campaign-build, commit it too
 
@@ -53,7 +53,7 @@ Run browser checks one at a time. They time out when the computer is busy.
 - **Difficulty follows real life.** Seats should be about as hard as they really would be in each polling scenario. Tune with simulations, not by hand, and record the figures in BALANCE-B2.
 - **Never `git add -A` at the repo root.** There are untracked drafts and pictures. Use `git add -A campaign-v2 campaign-build campaign-geography` and add individual assets by name.
 - **`campaign-geography/play` holds only playable seats.** A test compares it with the member list.
-- **Real people.** Portraits with credits, and strengths and weaknesses about campaign style, role or record only. Nothing about private life. One member (Luke Gosling) faces court charges, so his card stays neutral.
+- **Real people.** Portraits credited in My Collection → Photo Credits, never on a card back, and strengths and weaknesses about campaign style, role or record only. Nothing about private life. One member (Luke Gosling) faces court charges, so his card stays neutral.
 - **Only the player's own how-to-vote card** can be seen or edited. The sandbox how-to-vote designs are copied exactly.
 - **Leave the top bar's score note as it is.**
 

@@ -7,12 +7,13 @@ import {readFileSync,existsSync} from 'node:fs'
 const {assess,begin,commit,leaves,play,purchases,reply}=await import('./cardRun.ts')
 const {previewEffects,hearing}=await import('./campaignEffects.ts')
 const {combinations,printed}=await import('./hand.ts')
+const {pay}=await import('./newRules.ts'),{ledger}=await import('./ledger.ts')
 const {act}=await import('./office.ts')
 const D=await import('./deck.ts'),E=await import('./officeEffects.ts'),N=await import('./everyday.ts')
 const {cardRules,cardNumber,totalFor,triggers,site,shortRule}=await import('./cardRules.ts')
 const {localSites}=await import('./places.ts'),{homes,leadersOf}=await import('./progress.ts'),{attributes}=await import('./attributes.ts'),{campaignOffice}=await import('./office.ts')
 const {DAYS}=await import('./days.ts')
-const card=id=>({...D.types.flat().find(c=>c.id===id)}),trio=(...ids)=>ids.map(card),hq=unity=>({...E.newHQ(campaignOffice(1,'candidate')),unity}),X={place:'Norlane',turn:5,met:false,kept:false}
+const card=id=>({...D.types.flat().find(c=>c.id===id)}),trio=(...ids)=>ids.map(card),hq=(unity,support=50,role='candidate')=>({...E.newHQ(campaignOffice(1,role)),unity,support}),X={place:'Norlane',turn:5,met:false,kept:false}
 const change=(p,unity,ok)=>E.officeChanges(hq(unity),p,X)[ok?'success':'backfire'].reduce((t,c)=>[t[0]+c.unity,t[1]+c.support],[0,0])
 const power=(p,unity,ok,turn=5)=>{const h=hq(unity);return E.dusk(h,{cards:p,terms:E.officeTerms(h,p,turn,{off:0,held:0,others:[],far:false,unity}),success:ok,spare:0,spent:9,turn,tracks:attributes('local')}).chest}
 test('each card pays in the state it is for, and the reverse state changes the answer',()=>{
@@ -25,6 +26,19 @@ test('each card pays in the state it is for, and the reverse state changes the a
  const reach=u=>E.officeTerms(hq(u),trio('market','walk','youth'),5,{off:0,held:0,others:[],far:false,unity:u}).reach;assert.deepEqual([reach(34),reach(33)],[0,-3])
  // A Team Meeting sends the Crew home, so its card does nothing.
  const p=trio('market','walk','youth');p[2].meeting=true;assert.deepEqual(change(p,50,true),[0,0])
+})
+test('second batch: prices, risk and a good day’s worth follow the plan',()=>{
+ const T=(p,support=50,role='candidate')=>E.officeTerms(hq(50,support,role),p,5,{off:0,held:0,others:[],far:false,unity:50}),at=(id,more)=>({...card(id),...more})
+ assert.deepEqual([change(trio('wharf','walk','phones'),50,true),change(trio('wharf','walk','phones'),50,false)],[[5,-5],[5,-5]])
+ // Trade School wants a big Local Crew, and nothing else.
+ assert.deepEqual(['phones','union','volunteers','press'].map(c=>T(trio('trade','walk',c)).discount),[1,1,0,0]);const home=trio('trade','walk','union');home[2].meeting=true;assert.equal(T(home).discount,0)
+ // Storm Clean-Up pays without cameras, and gives up its special pair for it.
+ assert.deepEqual([change(trio('storm','walk','phones'),50,true),change(trio('storm','walk','phones'),50,false),change(trio('storm','radio','phones'),50,true),change(trio('storm','walk','camera'),50,true)],[[0,10],[0,0],[0,0],[0,0]])
+ const fight=v=>pay([at(v,{contested:true}),card('forum'),card('volunteers')]).name;assert.equal(fight('trade'),'Taking the Fight to Them');assert.equal(fight('storm'),'Both Links');assert.equal(pay(trio('storm','photo','camera')).name,'Front Page')
+ assert.deepEqual([T(trio('market','stunt','phones')).wins,T(trio('market','stunt','phones')).odds,T(trio('market','stunt','phones'),50,'leader').odds],[10,-9,-3])
+ assert.deepEqual([66,67].map(s=>T(trio('market','cross','phones'),s).odds),[-4,21]);assert.deepEqual([66,67].map(s=>T(trio('market','cross','phones'),s,'leader').odds),[-2,6])
+ assert.deepEqual([change(trio('market','walk','guest'),50,true),change(trio('market','walk','guest'),50,false)],[[0,0],[0,-10]])
+ assert.deepEqual([at('market',{contested:true}),card('mine'),card('market')].map(v=>T([v,card('walk'),card('marshals')]).odds),[15,15,0])
 })
 test('the new cards are only in decks, with a number, words, a credited picture and one job each',()=>{
  const art=readFileSync('cardArt.ts','utf8'),old=new Set(printed.flat().map(c=>c.id)),lines=new Set()
@@ -39,7 +53,7 @@ const send=(save,o,m)=>{const k=(o.day-1)/2,v=save.office.slice();v[k]=[...(v[k]
 const move=o=>o.exchange?{type:'exchange',pick:-1}:{type:'next'}
 test('full local campaigns: the forecast is the result, and Power arrives once, the same night',()=>{
  const sites=localSites('Corio'),seen={}
- for(let seed=0;seed<24;seed++){
+ for(let seed=0;seed<40;seed++){
   let save={...begin(seed,leadersOf('Corio')[0],homes.Corio),experiment:true,rules:'new',office:[],deck:true}
   for(let guard=0;guard<90;guard++){
    const s=play(save,sites);if(s.pending){save=reply(save,sites,1);continue}
@@ -47,8 +61,8 @@ test('full local campaigns: the forecast is the result, and Power arrives once, 
    if(!s.current)break
    const fits=combinations(s.current).filter(p=>assess(s.g,p,s.previous).cost<=s.stamina),p=fits.sort((a,b)=>b.filter(c=>N.everyday.has(c.id)).length-a.filter(c=>N.everyday.has(c.id)).length)[0]
    const a=assess(s.g,p,s.previous),turn=s.history.length+1,future=hearing(turn,s.due,p[1]),told=ok=>previewEffects(s.g.tracks,p,s.previous,future,undefined,false,false,leaves(s.g,p,a,ok).unity,purchases(s.g,p,a,future.support===10))[ok?'success':'backfire']
-   save=commit(save,p);const done=play(save,sites),h=done.history.at(-1);assert.deepEqual(h.effects.after,told(h.success).after)
-   const fx=N.effectsOf(p,s.g.tracks.unity,h.success),pp=fx.reduce((n,e)=>n+e.power,0),got=done.pp.entries.filter(e=>e.turn===turn&&e.source==='war chest').reduce((n,e)=>n+e.change,0)
+   save=commit(save,p);const done=play(save,sites),h=done.history.at(-1);assert.deepEqual(h.effects.after,told(h.success).after);ledger(h,save.nominee,save.leader)
+   const fx=N.effectsOf(p,s.g.tracks,h.success),pp=fx.reduce((n,e)=>n+e.power,0),got=done.pp.entries.filter(e=>e.turn===turn&&e.source==='war chest').reduce((n,e)=>n+e.change,0)
    if(pp&&turn<DAYS){assert.ok(h.receipts.some(r=>r.text==='+'+(fx.find(e=>e.power).power)+' PP tonight'));if(got!==undefined&&s.pp.balance+pp<=100)assert.equal(got,pp)}
    for(const e of fx)seen[e.id]=(seen[e.id]??0)+1
   }

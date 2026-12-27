@@ -22,6 +22,8 @@ const shapes:Record<Modifier,[string,string?]>={
 export const ModIcon=({of}:{of:Modifier})=><svg className="mi" data-mod={of} viewBox="0 0 16 16" aria-hidden="true"><path d={shapes[of][0]}/>{shapes[of][1]&&<path className="cut" d={shapes[of][1]}/>}</svg>
 
 const words:[RegExp,Modifier][]=[[/stamina/i,'stamina'],[/reach/i,'reach'],[/unity/i,'unity'],[/support/i,'support'],[/confidence/i,'confidence'],[/PP|power/i,'power'],[/fund/i,'funds'],[/risk/i,'risk'],[/pitch/i,'pitch'],[/pressure/i,'pressure'],[/travel/i,'travel'],[/pts|points/i,'votes']]
+/** The first modifier a line of text talks about. */
+export const modifierOf=(text:string)=>modifier(text.match(amount)?.[0]??text)
 const modifier=(text:string)=>words.find(([word])=>word.test(text))?.[1]
 // A number with its unit, or a unit named on its own. “Support” needs its capital, so ordinary prose is left alone.
 const amount=/\b\d+\.\d\d points\b|(?:[+−-]?\d[\d.]*%? (?:of |extra |less )?)?(?:(?:Party|Public|Candidate|Campaign|Political|political|rival) )?\b(?:Unity|Support|Confidence|stamina|Stamina|reach|PP|Power|power|funds?|Funds|risk points|risk|Risk|pitch|pressure|Travel|pts)\b/g

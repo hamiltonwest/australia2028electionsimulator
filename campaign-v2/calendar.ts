@@ -27,7 +27,7 @@ export const originalLeaders={...known,...others}
 const additions=Object.fromEntries(profileIds.map(id=>{
  const card=classic.get(id)!
  const [strength,,liability]=profiles[id]
- return [id,{name:card.name,art:card.art,grade:card.grade,number:Number(card.number),total:116,
+ return [id,{name:card.name,art:card.art,grade:card.grade,number:Number(card.number.replace(/\D/g,'')),total:116,
   party:card.pool==='ONP'?'ON':card.pool,strength,liability}]
 })) as Record<NewLeader,typeof others.angus_taylor>
 const leaders={...originalLeaders,...additions}

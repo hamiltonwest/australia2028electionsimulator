@@ -38,6 +38,9 @@ export function Binder({album,inspect}:{album:Profile,inspect:(items:Edition[],i
   <details className="masteryNote"><summary>Card Mastery</summary>
    Earn a point for finishing, winning and meeting your target. Stars appear at 1, 3, 6, 10 and 15 points. They don’t change card effects.
   </details>
+  <details className="masteryNote"><summary>Photo Credits</summary>
+   <ul className="photoCredits">{[...new Map(cards.map(c=>[c.name+c.art.credit,c])).values()].map(c=><li key={c.id}><b>{c.name}</b> {c.art.credit}</li>)}</ul>
+  </details>
   <div className="binderKinds">{['',...Object.keys(kinds)].map(k=><button key={k} aria-pressed={kind===k}
    onClick={()=>{setKind(k);setPool('')}}>{kinds[k]??'All'}</button>)}</div>
   <div className="binderTools">

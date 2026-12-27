@@ -114,6 +114,8 @@ with sync_playwright() as w:
     else:t.locator('.boardClose').click()
     p.wait_for_timeout(40)
    if p.locator('.endTurn').is_disabled():p.evaluate(cheap);p.wait_for_timeout(40)
+   # The bar's own offer is the last way out, as it is for a player.
+   if p.locator('.endTurn').is_disabled():p.locator('.planBar').get_by_role('button',name='instead').first.click();p.wait_for_timeout(40)
    if p.locator('.chip',has_text='Spend Your Team').count():p.locator('.chip',has_text='Spend Your Team').click();seen.add('team spent');shot('team')
    if day in (4,11):shot(f'{day}b')
    if day==4:p.locator('.planLead').click();shot('details');p.keyboard.press('Escape')

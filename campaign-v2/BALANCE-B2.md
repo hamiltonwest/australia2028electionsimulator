@@ -841,3 +841,22 @@ Seven cards take the place of seven second copies, so every row still has 20. `P
 - The deck as a whole: 50.8% of the vote against 51.3% with the old deck, and Unity 28 against 34. Strong national play: +10.5 seats against +10.6.
 - Outside the brief’s range already: Marathon Rally (86%) and Doorknocking (85%) are played too often, and Headquarters (9%) too rarely. They are for the next every-card review (B4).
 
+
+## N2 · Second batch of everyday cards (27 December 2026)
+
+Seven more, in place of seven second copies. `FROM=30000`, 100 local campaigns with no purchases. `OLD=1` now plays the deck with only the first batch, and `OLD=0` the deck before N2.
+
+| Card | Afforded | Played when afforded |
+| --- | ---: | ---: |
+| Celebrity Guest | 172 | 77% |
+| Safety Marshals | 202 | 56% |
+| Wharf Gates | 202 | 44% |
+| Live Cross | 217 | 35% |
+| Storm Clean-Up | 192 | 30% |
+| Trade School | 196 | 30% |
+| Viral Stunt | 227 | 16% |
+
+- All 14 new cards stay inside 10% to 80%. Celebrity Guest is the one to watch, and Mine Site and Business Lunch have slipped to 12–13%.
+- The whole deck: 51.2% of the vote against 51.2% with one batch, and Unity 36 against 34. Strong national play: +10.6 seats against +11.3 (100 campaigns, inside the noise).
+- These are scripts, not people.
+- The first try left Venues with two Media cards and no legal weekly exchange. The deck test now asks for three of each kind per row, and an exchange can give up a single card when there is no second copy to spare. It never takes a hearing, a rest or half of a special pair.

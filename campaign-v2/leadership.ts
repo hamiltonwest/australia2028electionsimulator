@@ -60,7 +60,7 @@ export function terms(party:Party,desk:Desk,turn:number,order:Order,trip?:Trip,s
  const late=stakes.visit*(order.play?.decision==='prepoll'||trip?.office?.full?1:voteScale(turn,trip?.cards[0].poll)),scale=late*(repeat?.5:1)
  const now=trip?.now,bonus=standing*(now?fresher.step:2)
  const rush=trip?.office?.viral?1.5:1
- const gain=Math.round(rush*((trip?Math.max(2,option.gain+(.55*(trip.reach-39+(now?.ease??0)))):option.gain)*scale*(party==='ALP'?1.2:1)+bonus))
+ const gain=Math.round(rush*((trip?Math.max(2,option.gain+(.55*(trip.reach+(trip.office?.wins??0)-39+(now?.ease??0)))):option.gain)*scale*(party==='ALP'?1.2:1)+bonus))
  const loss=trip?.office?.shield?0:Math.round(option.loss*late*(party==='COA'?1.25:1)*(now?.lossScale??1))
  return {...option,repeat,gain,loss,standing,bonus,risk:Math.max(0,Math.max(3,option.risk+Number(repeat&&party==='ALP')*15+(trip?.risk??0))-(trip?.office?.odds??0))}
 }

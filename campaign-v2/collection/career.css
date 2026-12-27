@@ -1,0 +1,67 @@
+/* Leader and candidate cards, beta only: career stats under the picture, two clear perks, and a real stats back. */
+.tcard .tc-front.cr{--gd:#1f7a3a;--bd:#a3222a}
+.tcard .cr-stats{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:#1c1a16;color:#fffdf4;text-align:center}
+.tcard .cr-stats>span{display:block;min-width:0}
+.tcard .cr-stats b{display:block;font:800 22px/1.1 var(--display);color:#f3d58a;font-variant-numeric:lining-nums tabular-nums}
+.tcard .cr-stats small{display:block;font:650 12px/1.16 var(--text);color:#fffdf4;letter-spacing:0}
+.tcard .cr-stats.front{flex:none;margin:0 4px;padding:5px 0 6px;border-radius:0 0 6px 6px}
+.tcard .cr-stats.back{flex:none;margin:7px 12px 0;padding:5px 2px 6px;border-radius:6px}
+.tcard .cr-stats.back b{font-size:20px}
+.tcard .tc-front.cr .tc-art{border-radius:3px 3px 0 0}
+.tcard .cr-perks{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px;margin:6px 4px 0}
+.tcard .cr-perk{flex:1 1 0;min-height:0;display:flex;align-items:center;gap:10px;padding:3px 9px 3px 7px;border-radius:7px;color:#1c1a16;text-align:left}
+.tcard .cr-perk.good{background:#deedd2;box-shadow:inset 0 0 0 1.5px #1f7a3a66}
+.tcard .cr-perk.bad{background:#f9ddd4;box-shadow:inset 0 0 0 1.5px #a3222a66}
+.tcard .cr-icon{position:relative;flex:none;width:42px;height:42px;border-radius:9px;display:grid;place-items:center;color:#fff}
+.tcard .good .cr-icon{background:#1f7a3a}.tcard .bad .cr-icon{background:#a3222a}
+.tcard .cr-icon .mi{width:25px;height:25px;margin:0;color:#fff;fill:currentColor}
+.tcard .good .cr-icon .mi .cut{stroke:#1f7a3a}.tcard .bad .cr-icon .mi .cut{stroke:#a3222a}
+.tcard .cr-icon>i{position:absolute;right:-6px;top:-6px;width:20px;height:20px;box-sizing:border-box;border-radius:50%;background:#fffdf4;border:2px solid currentColor;font:900 17px/14px var(--text);text-align:center;font-style:normal}
+.tcard .good .cr-icon>i{color:#1f7a3a}.tcard .bad .cr-icon>i{color:#a3222a}
+.tcard .cr-words{min-width:0;display:block;font:14px/1.24 var(--text)}
+.tcard .cr-words>b{display:block;font:800 16.5px/1.18 var(--display)}
+.tcard .good .cr-words>b{color:#17622d}.tcard .bad .cr-words>b{color:#8d1b22}
+.tcard .cr-words .mod{font-weight:750;white-space:nowrap}
+.tcard .tc-front.cr .tc-foot{margin:6px 8px 1px;padding:0;letter-spacing:0;text-transform:none;font:700 13px/18px var(--text);color:#1c1a16}
+.tcard .tc-back.cr{font-family:var(--text);color:#1c1a16;text-align:left}
+.tcard .cr-sheet{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;border-radius:9px;overflow:hidden}
+.tcard .cr-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px 8px;background:linear-gradient(180deg,var(--pc),var(--pd));color:#fff}
+.tcard .cr-head>span{min-width:0;font:600 12.5px/1.24 var(--text)}
+.tcard .cr-head b{display:block;font:800 19px/1.12 var(--display)}
+.tcard .cr-head>.cr-no{flex:none;display:grid;justify-items:end;gap:3px}
+.tcard .cr-no b{font-size:20px;font-variant-numeric:lining-nums}
+.tcard .cr-title{display:block;font:800 13px/17px var(--text);color:var(--pd)}
+.tcard .cr-chart{flex:none;display:block;padding:7px 12px 0}
+.tcard .cr-bars{display:flex;justify-content:center;gap:4px}
+.tcard .cr-bar{flex:1 1 0;max-width:54px;min-width:0;height:130px;display:flex;flex-direction:column;justify-content:flex-end;text-align:center}
+.tcard .cr-bar em{font:650 12px/15px var(--text);font-style:normal;white-space:nowrap;display:flex;justify-content:center}
+.tcard .cr-bar>i{display:block;background:#c9b98f;border-radius:3px 3px 0 0}
+.tcard .cr-bar small{display:block;height:17px;border-top:2px solid #1c1a16;margin:0 -2px;font:650 12px/16px var(--text);color:inherit}
+.tcard .cr-bar.best>i{background:var(--pc)}
+.tcard .cr-key{display:flex;justify-content:space-between;align-items:center}
+.tcard .cr-key>span{font:650 12px/17px var(--text);color:#1c1a16}
+.tcard .cr-key i{display:inline-block;width:11px;height:11px;margin-right:5px;border-radius:2px;background:var(--pc);vertical-align:-1px}
+.tcard .cr-bar.best em{font-weight:850}
+.tcard .cr-spans{display:grid;gap:7px;padding:6px 0 4px}
+.tcard .cr-span{display:grid;grid-template-columns:74px 1fr;align-items:center}
+.tcard .cr-span small{display:block;font:700 13px/22px var(--text);color:inherit}
+.tcard .cr-span>span{position:relative;height:22px;border-radius:4px;background:#e9dfc6;overflow:hidden}
+.tcard .cr-span i{position:absolute;top:0;bottom:0;border-radius:3px;background:#a08a55}
+.tcard .cr-span.cabinet i{background:#1c1a16}.tcard .cr-span.premier i{background:var(--pc)}
+.tcard .cr-axis{display:flex;justify-content:space-between;padding-left:74px}
+.tcard .cr-axis small{display:block;font:650 12px/15px var(--text);color:inherit}
+.tcard .cr-senate .cr-bar{height:144px}
+.tcard .cr-rows{flex:none;width:58px;display:flex;flex-direction:column;justify-content:flex-end}
+.tcard .cr-rows small{display:block;font:650 12px/17px var(--text);color:inherit;white-space:nowrap}
+.tcard .cr-bar .spot{border:0;height:17px;font-weight:800;line-height:17px}
+.tcard .cr-bar .seats{height:17px;display:flex;justify-content:center;align-items:center;gap:2px}
+.tcard .cr-bar .seats u{width:8px;height:8px;border-radius:50%;background:var(--pc)}
+.tcard .cr-state{flex:none;margin-left:auto;padding:2px 7px 3px;border-radius:4px;background:#f3d58a;color:#1c1a16;font:850 13px/16px var(--text);letter-spacing:.02em}
+.tcard .cr-career{flex:none;display:block;padding:7px 12px 0;font:14px/19px var(--text)}
+.tcard .cr-career>span{display:grid;grid-template-columns:44px minmax(0,1fr)}
+.tcard .cr-career>span b{font-weight:800}
+.tcard .cr-about{display:block;padding:7px 12px 0;font:14px/1.3 var(--text)}
+.tcard .cr-backPerks{display:flex;flex-direction:column;gap:7px;padding:10px 12px 0;height:140px}
+.tcard .cr-end{flex:none;margin:auto 12px 0;padding:4px 0 6px;border-top:1px solid #cdbf9d;display:flex;justify-content:space-between;gap:8px;font:700 12.5px/18px var(--text);color:#1c1a16}
+.tcard .cr-end span:last-child{text-align:right}
+.photoCredits{max-height:240px;overflow-y:auto;margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.4;overflow-wrap:anywhere}

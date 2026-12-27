@@ -56,6 +56,13 @@ export const cardArt:Record<string,Art>={
  lunch:{x:50,y:55,alt:"A city corner with restaurants and palm trees",credit:"Bahnfrend · Wikimedia Commons · CC BY-SA 4.0"},
  funds:{x:50,y:65,alt:"A packed Sydney Town Hall, long ago",credit:"Sam Hood · Wikimedia Commons · Public domain"},
  youth:{x:50,y:55,alt:"A crowd at a rally in Melbourne",credit:"Philip Mallis · Wikimedia Commons · CC BY-SA 4.0"},
+ wharf:{x:50,y:60,alt:"Fishing boats moored at a wharf",credit:"Sam Wilson · Wikimedia Commons · CC BY-SA 4.0"},
+ trade:{x:50,y:50,alt:"Apartment buildings going up under a crane",credit:"OSX · Wikimedia Commons · Public domain"},
+ storm:{x:50,y:60,alt:"Floodwater running through an underpass",credit:"Caltraser5 · Wikimedia Commons · CC BY-SA 4.0"},
+ stunt:{x:50,y:55,alt:"Supermarket checkouts",credit:"Chris Olszewski · Wikimedia Commons · CC BY-SA 3.0"},
+ cross:{x:50,y:60,alt:"The Perth skyline from Kings Park",credit:"Dietmar Rabich · Wikimedia Commons · CC BY-SA 4.0"},
+ guest:{x:50,y:45,alt:"Politicians and a cheering crowd at Waterloo Town Hall, long ago",credit:"Sam Hood · Wikimedia Commons · Public domain"},
+ marshals:{x:50,y:55,alt:"An ambulance on standby at an oval",credit:"Bidgee · Wikimedia Commons · CC BY 3.0"},
 }
 /** Lab cards borrow a printed card's picture until they earn their own. */
 const borrowed:Record<string,string>={apology:'listen'}

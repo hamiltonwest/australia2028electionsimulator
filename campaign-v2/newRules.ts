@@ -37,7 +37,8 @@ const joined=(a:Card,b:Card)=>a.tag===b.tag&&(a.tag==='local'||a.tag==='media')|
 export function pay(p:Pick3){
  const [v,d,c]=p,own=joined(d,c),links:[boolean,boolean]=[joined(v,d),own||!!c.endorsed&&!c.meeting&&(d.tag==='local'||d.tag==='media')],lit=Number(links[0])+Number(links[1])
  // A Team Meeting takes the Crew out of every pair but leaves the Venue and Diary alone.
- const named=order.find(n=>(!c.meeting||!partsOf(n)![2])&&play(n,p))??'',parts=partsOf(named)??[false,false,false]
+ // A clean-up with no cameras isn't the day for a big set piece.
+ const plain=v.id==='storm'&&!p.some(c=>c.tag==='media'),named=(plain?undefined:order.find(n=>(!c.meeting||!partsOf(n)![2])&&play(n,p)))??'',parts=partsOf(named)??[false,false,false]
  return {name:named||(lit===2?'Both Links':lit?'One Link':''),named:!!named,links,boost:lit*numbers.link,discount:Number(links[0]&&own),
   slots:[links[0]||parts[0],lit>0||parts[1],links[1]||parts[2]] as [boolean,boolean,boolean]}
 }
@@ -127,7 +128,7 @@ export const jobs:Record<string,Rule[]>={
 export const rewards:Record<string,string>={'Packed Hall':'+1 Standing here','Taking the Fight to Them':'+1 Standing here','Morning Rush':'Choose tomorrow’s first Diary','National Audience':'+1 Standing in a second area','Inbox Cleared':'Holds the rival’s target','Front Page':'Story for tomorrow'}
 export const intentWords=(i:Intent,area:string)=>i.kind==='canvass'?'Rival canvass. '+area+' loses 1 Standing tonight':'Rival attack. Media Diary +'+numbers.attack+' risk today'
 /** The same words cut to fit a small card. */
-export const faces:Record<string,string>={'+5 Unity, doubled at 33% or less':'+5, or +10 if low','+15 PP':'+15 PP','+8 Unity, not Standing':'+8 instead','Swapped in to fit your stamina':'Cheaper swap','Wins back lost ground':'Regain','Shows two Diaries ahead':'See 2 ahead','No low-Support penalty':'No scrutiny','Short Diary avoids rival':'2-cost safe','A story fits the issue':'Story fits issue','+8 reach for −10 Unity':'+8 if Unity 44',
+export const faces:Record<string,string>={'+5 Unity, doubled at 33% or less':'+5, +10 if low','+15 PP':'+15 PP','No Diary risk':'Safe on air','Halves the stop’s risk':'Halves risk','+25 risk':'+25 risk','+8 risk':'+8 risk','+8 Unity, not Standing':'+8 instead','Swapped in to fit your stamina':'Cheaper swap','Wins back lost ground':'Regain','Shows two Diaries ahead':'See 2 ahead','No low-Support penalty':'No scrutiny','Short Diary avoids rival':'2-cost safe','A story fits the issue':'Story fits issue','+8 reach for −10 Unity':'+8 if Unity 44',
  '−8 reach if contested':'−8 if beaten','Places a team':'Places a team','Ignores rival attacks':'Safe on air','Halves a Media backfire':'Half backfire','Halves a Media loss':'Half backfire','25% more lost if met':'Worse if lost','Holds the rival’s target':'Holds target','+5 reach on Media':'+5 on Media','−6 reach off Local':'−6 off Local','+4 reach on a story':'+4 on a story','+8 reach once':'+8 if kept'}
 /** The pair line in the reader. */
 export function pairRule(c:Card,row:number,names:Record<string,[string,string[]]>,pays=rewards):Rule|undefined{

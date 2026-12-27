@@ -1,6 +1,6 @@
 // C3: a deck the player can learn. Twenty cards a row, drawn in order, and every card is always in exactly one place.
 // Polling places come from the calendar, not the deck. Places and the rival are put on the cards after they are drawn.
-import {fresh} from './everyday.ts'
+import {everyday,fresh} from './everyday.ts'
 import {DAYS} from './days.ts'
 import {combinations,dayPolls,earlyPolls,isForum,placeStops,printed,type Card,type Carry,type Hand} from './hand.ts'
 import {shuffled} from './trail.ts'
@@ -14,19 +14,20 @@ export const SIZE=20,rowNames=['Venue','Diary','Crew'] as const
 export const typeOf=(copy:string)=>copy.slice(copy.indexOf('.')+1)
 const base:[Card[],Card[],Card[]]=[printed[0].filter(c=>!c.poll&&c.id!=='rival'),printed[1],printed[2]]
 export const types=base.map((row,k)=>[...row,...fresh[k]]) as [Card[],Card[],Card[]]
-/** Simulations only: play the deck from before the new cards, to compare. Always false in the game. */
-export const trialDeck={old:false}
+/** Simulations only: play an earlier deck, by how many batches of new cards it had. Never set in the game. */
+export const trialDeck:{batches?:number}={}
 export const cardOf=(row:Row,copy:string):Card=>({...types[row].find(c=>c.id===typeOf(copy))!,copy})
-/** Second copies that made way for new cards, in the order they left. */
-const spares:[string[],string[],string[]]=[['home','office','road'],['radio','walk'],['leaflet','union']]
+/** Second copies that made way for each batch of new cards. */
+const spares:[string[],string[],string[]][]=[[['hall','office','road'],['radio','walk'],['leaflet','union']],[['market','swing','tv'],['doors','photo'],['media','phones']]]
 /** The second copies that fill each row up to twenty. All are everyday cards, and the player can see them. */
 export const doubles:[string[],string[],string[]]=[
- ['market','swing','studio','platform','hall','tv'],
- ['forum','listen','doors','photo'],
- ['volunteers','media','phones','camera','drivers']
+ ['studio','platform','home'],
+ ['forum','listen'],
+ ['volunteers','camera','drivers']
 ]
 export function newDeck(seed:number):Deck{
- const pile=(row:Row):Pile=>({draw:shuffled(seed,'deck-'+row,[...(trialDeck.old?base:types)[row].map(c=>c.id),...doubles[row],...(trialDeck.old?spares[row]:[])].map((id,n)=>row+'-'+String(n).padStart(2,'0')+'.'+id)),discard:[],cycle:0})
+ const have=trialDeck.batches??spares.length
+ const pile=(row:Row):Pile=>({draw:shuffled(seed,'deck-'+row,[...types[row].map(c=>c.id).filter(id=>(everyday.get(id)?.batch??0)<=have),...doubles[row],...spares.slice(have).flatMap(s=>s[row])].map((id,n)=>row+'-'+String(n).padStart(2,'0')+'.'+id)),discard:[],cycle:0})
  return {piles:[pile(0),pile(1),pile(2)],hand:[[],[],[]],pins:[]}
 }
 export const copiesOf=(d:Deck,row:Row)=>[...d.piles[row].draw,...d.piles[row].discard,...d.hand[row],...(d.pins[row]?[d.pins[row]!]:[])]
@@ -141,21 +142,24 @@ export function endDay(old:Deck,keep:Carry,turn:number,{flip,again,fresh}:{/** M
 /** Which cards bring out another's best, for the weekly exchange. */
 const partners:Record<string,[string,string]>={platform:['commute','Morning Rush'],hall:['forum','Packed Hall'],tv:['night','National Audience'],office:['letters','Inbox Cleared'],commute:['platform','Morning Rush'],forum:['hall','Packed Hall'],night:['tv','National Audience'],letters:['office','Inbox Cleared'],photo:['camera','Front Page'],camera:['photo','Front Page']}
 export const exchangeNights=[7,15] as const
-export type Swap={row:Row,/** The copy that leaves, and the type that joins. */out:string,into:string,why:string,/** Bookings with no copy left to draw after the swap. */gone:string[]}
+export type Swap={/** The card that leaves is your only one. */only?:true,row:Row,/** The copy that leaves, and the type that joins. */out:string,into:string,why:string,/** Bookings with no copy left to draw after the swap. */gone:string[]}
 /** Three swaps, one a row. Each brings in a second copy of something your deck can use, for a spare copy you haven't drawn. */
 export function exchangeOffers(d:Deck,seed:number,day:number,bookable:readonly {id:string,row?:number}[]):Swap[]{
  return ([0,1,2] as const).flatMap(row=>{
   const have=copiesOf(d,row).map(typeOf),count=(id:string)=>have.filter(x=>x===id).length,p=d.piles[row]
   // Never fewer than four cheap cards, two hearings, or three cards of either type.
-  const safe=(copy:string)=>{const left=have.slice();left.splice(left.indexOf(typeOf(copy)),1);const cards=left.map(id=>types[row].find(c=>c.id===id)!)
-   return count(typeOf(copy))>1&&cards.filter(c=>c.cost<=2).length>=4&&(row!==1||cards.filter(isForum).length>=2)&&['local','media'].every(t=>cards.filter(c=>c.tag===t).length>=3)}
-  const spare=shuffled(seed,'exchange-out-'+day+'-'+row,p.draw.filter(safe))[0]??shuffled(seed,'exchange-out-'+day+'-'+row,p.discard.filter(safe))[0]
+  const keeps=(copy:string)=>{const left=have.slice();left.splice(left.indexOf(typeOf(copy)),1);const cards=left.map(id=>types[row].find(c=>c.id===id)!)
+   return cards.filter(c=>c.cost<=2).length>=4&&(row!==1||cards.filter(isForum).length>=2)&&['local','media'].every(t=>cards.filter(c=>c.tag===t).length>=3)}
+  const pick=(fits:(copy:string)=>boolean)=>shuffled(seed,'exchange-out-'+day+'-'+row,p.draw.filter(fits))[0]??shuffled(seed,'exchange-out-'+day+'-'+row,p.discard.filter(fits))[0]
+  // With no second copy to spare, a single card can go, but never a hearing, a rest or half of a special pair.
+  const single=(copy:string)=>{const c=cardOf(row,copy);return keeps(copy)&&c.tag!=='rest'&&!isForum(c)&&!partners[c.id]}
+  const spare=pick(c=>count(typeOf(c))>1&&keeps(c))??pick(single)
   const others=[0,1,2].flatMap(k=>k===row?[]:copiesOf(d,k as Row).map(typeOf))
   const wanted=shuffled(seed,'exchange-in-'+day+'-'+row,types[row].filter(c=>c.id!==typeOf(spare??'.')&&count(c.id)===1&&c.tag!=='rest'))
   const into=wanted.find(c=>partners[c.id]&&others.includes(partners[c.id][0]))??wanted[0]
   if(!spare||!into)return []
   const mate=partners[into.id],why=mate&&others.includes(mate[0])?mate[1]:(into.tag==='media'?'Media':'Local')+' links'
-  const swap={row,out:spare,into:into.id,why,gone:[] as string[]},after=applySwap(d,swap,day)
+  const swap={row,out:spare,into:into.id,why,...(count(typeOf(spare))===1?{only:true as const}:{}),gone:[] as string[]},after=applySwap(d,swap,day)
   return [{...swap,gone:goneFrom(after,bookable)}]
  })
 }

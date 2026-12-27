@@ -33,8 +33,8 @@ with sync_playwright() as w:
   assert viewer.locator('button:not(.tcard)').count()==0
   flip()
   p.wait_for_timeout(500)
-  assert 'CAMPAIGN TRAITS' in viewer.inner_text().upper()
-  assert 'CLASSIC TRAITS' not in viewer.inner_text().upper() and 'POLITICAL PROFILE' in viewer.inner_text().upper()
+  assert 'CARD MASTERY' in viewer.inner_text().upper()
+  assert 'CLASSIC TRAITS' not in viewer.inner_text().upper() and 'WINNING MARGIN' in viewer.inner_text().upper()
   p.keyboard.press('ArrowRight')
   assert 'Hastie' not in viewer.inner_text()
   p.keyboard.press('Escape')
@@ -57,7 +57,7 @@ with sync_playwright() as w:
   flip()
   p.wait_for_timeout(600)
   p.screenshot(path=f'/tmp/back{width}.png')
-  assert 'VIC–010' in dialog.inner_text(),dialog.inner_text()
+  assert 'C–016' in dialog.inner_text(),dialog.inner_text()
   assert dialog.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
   p.keyboard.press('ArrowRight')
   assert dialog.locator('.foil-2').count()==1

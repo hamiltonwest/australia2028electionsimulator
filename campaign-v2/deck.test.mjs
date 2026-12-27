@@ -56,7 +56,7 @@ test('1,000 runs a role: no copy is lost or doubled, and the next card shown is 
 test('the opening deck keeps the promises in the brief',()=>{
  const d=D.newDeck(5);for(const row of [0,1,2]){
   const cards=D.copiesOf(d,row).map(c=>D.cardOf(row,c));assert.equal(cards.length,20);assert.ok(cards.filter(c=>c.cost<=2).length>=4)
-  for(const t of ['local','media'])assert.ok(cards.some(c=>c.tag===t));for(const c of D.types[row])assert.ok(cards.some(x=>x.id===c.id),c.id)
+  for(const t of ['local','media'])assert.ok(cards.filter(c=>c.tag===t).length>=3,row+t);for(const c of D.types[row])assert.ok(cards.some(x=>x.id===c.id),c.id)
  }
  assert.ok(D.copiesOf(d,1).filter(c=>['forum','listen'].includes(D.typeOf(c))).length>=2);assert.notDeepEqual(D.newDeck(6).piles[1].draw,d.piles[1].draw)
 })

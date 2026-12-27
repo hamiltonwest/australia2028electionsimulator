@@ -11,7 +11,7 @@ import type {Desk} from './federalAI.ts'
 /** Every rule reads the same way: a trigger from the list below, then a signed number and its unit.
  *  Gains come first, then costs, then the best partner. */
 export type Rule={kind:'gain'|'cost'|'pair',when:string,text:string,/** Only in the reader: the small card has no room for it today. */quiet?:true}
-export const triggers=['If it works','If it backfires','Tonight','Unity above 33%','Unity 33% or less','At this stop','At the rival’s stop','Away from the rival','Keeps a hearing','Support 33% or less','Confidence 33% or less','Repeat visit',
+export const triggers=['If it works','If it backfires','Tonight','Unity above 33%','With a Local Crew costing 3 or more','With no Media cards','Support 67% or more','Support under 67%','Confidence 67% or more','Confidence under 67%','At a rival or Contest stop','Unity 33% or less','At this stop','At the rival’s stop','Away from the rival','Keeps a hearing','Support 33% or less','Confidence 33% or less','Repeat visit',
  'After Full Mobilisation','Between states','Home base','Pressure','Risk','If it fails','Always','Funds','Travel','Repeat','Tomorrow','Discount','Team Meeting','Pairs with','Polling place','Early votes','Today’s Issue','Large area','Small area','Far areas','Standing'] as const
 type When=typeof triggers[number]
 
@@ -60,7 +60,7 @@ export function partner(c:Card,row:number):Rule|undefined{
 }
 
 // On a small card the icon names the modifier, so only the number and its condition are printed.
-const brief:Partial<Record<When,string>>={'If it works':'if it works','If it backfires':'on backfire',Tonight:'tonight','Unity above 33%':'Unity','Unity 33% or less':'if tired','At the rival’s stop':'at rival','Away from the rival':'no rival','Keeps a hearing':'hearing','Support 33% or less':'if low','Confidence 33% or less':'if low','Repeat visit':'on repeat',
+const brief:Partial<Record<When,string>>={'If it works':'if it works','If it backfires':'on backfire',Tonight:'tonight','Unity above 33%':'Unity','With a Local Crew costing 3 or more':'big Crew','With no Media cards':'no Media','Unity 33% or less':'if tired','At the rival’s stop':'at rival','Away from the rival':'no rival','Keeps a hearing':'hearing','Support 33% or less':'if low','Confidence 33% or less':'if low','Repeat visit':'on repeat',
  'After Full Mobilisation':'if tired','Home base':'base',Risk:'risk','If it fails':'if it fails',Funds:'funds',Travel:'travel','Large area':'big area','Small area':'small area','Far areas':'far areas',Standing:'standing',Repeat:'repeat',Tomorrow:'tomorrow',Discount:'included','Early votes':'swing','Today’s Issue':'today'}
 const phrases:Record<string,string>={'Clears rival pressure':'Calms rival','Stops it growing':'Holds rival','Counts in full':'Counts in full','Free travel':'Free travel','No crew effects or pairs':'No crew effects'}
 export const shortRule=(r:Rule)=>phrases[r.text]??faces[r.text]??(r.text.match(/^[+−][\d.]+%?/)?.[0]??'')+' '+(brief[r.when as When]??r.text.replace(/^[+−][\d.]+%? /,''))
@@ -88,8 +88,8 @@ export function cardRules({fresh,card:c,row,national,price=c.cost,last=false,des
    if(national)gain('Repeat visit','+10 '+track)
   }
   if(c.id==='prep')gain('After Full Mobilisation','+10 Unity')
-  if(c.tag==='media')cost('Risk',national?'+6 points':'+21 points')
-  if(c.tag==='media'&&national)cost('If it fails','−10 '+track)
+  if(c.tag==='media'&&!everyday.get(c.id)?.ownRisk)cost('Risk',national?'+6 points':'+21 points')
+  if(c.tag==='media'&&national&&!everyday.get(c.id)?.ownRisk)cost('If it fails','−10 '+track)
   if(c.id==='rally')cost('Always','−10 Unity')
   if(desk)cost('Funds','−'+actions[visitAction(c,desk)].cost)
   if(!national&&previous[1]?.id===c.id)cost('Repeat','−9 reach')

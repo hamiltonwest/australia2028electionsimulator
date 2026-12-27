@@ -34,7 +34,7 @@ export const VERDICTS:readonly Verdict[]=[
 
 export function netReach(entry:TurnResult):number{
  const {assessment:a,success}=entry
- return a.power-a.pressure-(success?0:a.riskCost)
+ return a.power+(success?a.hq?.wins??0:0)-a.pressure-(success?0:a.riskCost)
 }
 
 export function turnTotal(entry:TurnResult):number{

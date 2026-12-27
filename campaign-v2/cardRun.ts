@@ -66,7 +66,7 @@ export function assess(g:Run&{standing?:number[],sites?:Sites,postal?:boolean,tr
  const pressure=rivalPressure+(covered?32:40)+(g.revision?2:0)+(g.nominee?1:0)-(now?numbers.ease:0)
  const turn=g.orders.length+1,scale=g.leader?Math.min(1,voteScale(turn,v.poll||hq?.full)+(g.postal?.1:0)):turn>8?.6:1
  const early=scale<1
- const lands=(success:boolean)=>Math.round((power-pressure-(success?0:riskCost))*scale*(g.leader?.6:1)),swing=(success:boolean)=>!success&&hq?.shield?Math.max(0,lands(false)):success&&hq&&(hq.echo.length||hq.viral)?lands(true)+Math.max(0,Math.round(lands(true)*.5*(hq.echo.length+Number(hq.viral)))):lands(success)
+ const lands=(success:boolean)=>Math.round((power+(success?hq?.wins??0:0)-pressure-(success?0:riskCost))*scale*(g.leader?.6:1)),swing=(success:boolean)=>!success&&hq?.shield?Math.max(0,lands(false)):success&&hq&&(hq.echo.length||hq.viral)?lands(true)+Math.max(0,Math.round(lands(true)*.5*(hq.echo.length+Number(hq.viral)))):lands(success)
  return {...(now?{intent,now}:{}),...(hq?{hq}:{}),area:area?{name:area.name,size:area.size,near:area.near,outside:area.outside,index:area.index}:undefined,held,standing,size,travel,knock,shadow:action==='shadow',release:action==='release',convert,scrutiny,tacticName:opponent?.name,adjustment,power,pressure,rivalPressure,nextPressure,riskCost,early,scale,local,reaction,trait,pair,odds,covered,matched,repeat,cost:Math.max(0,cards.reduce((n,x)=>n+x.cost,0)-pair.discount+travel-trait.discount-(hq?.discount??0)-(action==='extra'?1:0)),next:Math.min(15,nextStamina(cards)+(now?.next??0)+(hq?.next??0)),swing}
 }
 export type TurnResult={

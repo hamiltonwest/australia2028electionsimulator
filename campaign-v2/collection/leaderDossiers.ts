@@ -242,7 +242,7 @@ export const leaderDossiers:Record<string,readonly [caption:string,subtitle:stri
  ],
  "ted_obrien": [
   "Fairfax · QLD",
-  "Deputy Liberal Leader · Member for Fairfax (QLD)",
+  "Shadow Foreign Minister · Member for Fairfax (QLD)",
   "Cheap Power Promise",
   "Power bills are the pitch, and it lands.",
   "Nuclear Liability",
@@ -290,7 +290,7 @@ export const leaderDossiers:Record<string,readonly [caption:string,subtitle:stri
  ],
  "matt_canavan": [
   "Senate · QLD",
-  "LNP Nationals Senator for Queensland",
+  "Nationals Leader · Senator for Queensland",
   "Mates with the Miners",
   "Fly-in fly-out workers know the name.",
   "Climate Sceptic",
@@ -306,7 +306,7 @@ export const leaderDossiers:Record<string,readonly [caption:string,subtitle:stri
  ],
  "jane_hume": [
   "Senate · VIC",
-  "Deputy Senate Opposition Leader · Victoria",
+  "Deputy Liberal Leader · Senator for Victoria",
   "Economic Credibility",
   "Business and markets take them seriously.",
   "Leading from the Senate",
@@ -354,7 +354,7 @@ export const leaderDossiers:Record<string,readonly [caption:string,subtitle:stri
  ],
  "david_littleproud": [
   "Maranoa · QLD",
-  "Nationals Leader · Member for Maranoa (QLD)",
+  "Former Nationals Leader · Member for Maranoa (QLD)",
   "Champion of the Bush",
   "Farm gates and country pubs are home turf.",
   "Bleeds to the Right",
@@ -418,7 +418,7 @@ export const leaderDossiers:Record<string,readonly [caption:string,subtitle:stri
  ],
  "darren_chester": [
   "Gippsland · VIC",
-  "Nationals Frontbencher · Gippsland (VIC)",
+  "Deputy Nationals Leader · Gippsland (VIC)",
   "Electable Moderate",
   "The Nationals' face city voters can live with.",
   "Party Room Outcast",
@@ -738,7 +738,7 @@ export const leaderDossiers:Record<string,readonly [caption:string,subtitle:stri
  ],
  "kevin_hogan": [
   "Page · NSW",
-  "Deputy Nationals Leader · Member for Page (NSW)",
+  "Nationals Frontbencher · Member for Page (NSW)",
   "North Coast Favourite",
   "Owns the coastal towns and river valleys.",
   "Low Wattage",

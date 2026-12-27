@@ -25,10 +25,10 @@ with sync_playwright() as w:
   assert grid.locator('.binderFace').count()==1
   grid.locator('.binderFace').click()
   p.locator('.inspectCard[open] .tcard').click()
-  back=p.locator('.flipped .careerBack')
+  back=p.locator('.flipped .cr-end')
   back.wait_for()
   p.wait_for_timeout(500)
-  assert 'Campaigns 6' in back.inner_text() and '15 points' in back.inner_text()
+  assert '6 campaigns' in back.inner_text() and '★★★★★' in back.inner_text()
   p.screenshot(path=f'/tmp/career{width}.png')
   print(width,'mastery OK',flush=True)
   p.close()

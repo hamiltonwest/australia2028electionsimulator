@@ -29,6 +29,7 @@ export function ledger(entry:TurnResult,nominee?:Nominee,leader?:Leader):Ledger{
  if(a.standing&&a.area)parts.push({key:'card-0',tone:'boost',label:'Standing in '+a.area.name+' ('+a.held+')',short:'Standing',value:a.standing})
  if(a.knock)parts.push({key:'knock',tone:'boost',label:'Doorknock Blitz · new ground',short:'Doorknock',value:a.knock})
  for(const [name,n] of [...(a.now?.notes??[]),...(a.hq?.reachNotes??[])])parts.push({key:'combo',tone:n>0?'boost':'loss',label:name,short:name.split(',')[0],value:n,cause:name[0].toLowerCase()+name.slice(1)})
+ if(success&&a.hq?.wins)parts.push({key:'combo',tone:'boost',label:'Viral Stunt took off',short:'Took off',value:a.hq.wins})
  if(a.repeat)parts.push({key:'repeat',tone:'loss',label:'Same diary card as yesterday',short:'Repeat',value:-9,cause:'repeating yesterday’s diary card'})
  if(nominee&&a.local.reach){
   const good=a.local.reach>0,person=nominees[nominee],trait=localTraits[nominee][good?0:2]

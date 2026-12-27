@@ -2,6 +2,7 @@ import {useEffect,useLayoutEffect,useRef,useState,type ComponentProps,type CSSPr
 import {animationPace} from '../motion'
 import {Portrait} from '../Leaders'
 import {byId} from './catalogue'
+import {CareerBack,StateTag} from './Career'
 import {packName} from './access'
 import {candidateDossier,leaderDossier} from './cardDossiers'
 import {progress,type Career} from './mastery'
@@ -76,35 +77,18 @@ function useCardMotion(inspecting:boolean,next?:(step:number)=>void){
  return events
 }
 function Back({card,reverse,owned,finish,career}:{career?:Career,card:Face,reverse:boolean,owned:boolean,finish:string}){
- const c=byId.get(card.id),[good,bonus,bad,cost]=card.traits
- const rank=progress(career)
+ const c=byId.get(card.id),stars=progress(career).stars
  const seat=c?.kind==='candidate'?c.seat!:card.candidate?card.caption:undefined
  const personId=c?.person??card.party??(card.coalition?'angus_taylor':'anthony_albanese')
- const dossier=seat&&c?.kind==='candidate'?candidateDossier(seat,c.party,card.service):leaderDossier(personId,c?.ticket??[],card.service)
- return <span className="tc-face tc-back" aria-hidden={!reverse}>
+ const dossier=seat&&c?.kind==='candidate'?candidateDossier(seat,c.party):leaderDossier(personId)
+ // A leader who also holds a seat can say something about it.
+ const home=byId.get('candidate:'+personId)?.seat
+ return <span className="tc-face tc-back cr" aria-hidden={!reverse}>
   <i className="tc-shine" aria-hidden="true"/>
-  <span className="tc-bscroll">
-   <span className="tc-bhead"><span><b>{card.person.name}</b><small>{dossier.subtitle}</small></span></span>
-   {owned&&c&&<span className="tc-bsec careerBack">
-    <b className="tc-bk">Card Mastery · {rank.stars} / 5 ★</b>
-    <span className="tc-btxt">Campaigns {career?.runs??0} · Wins {career?.wins??0} · Targets met {career?.goals??0} · {rank.next?rank.points+' / '+rank.next+' points':'Mastered · '+rank.points+' points'}</span>
-   </span>}
-   <span className="tc-bsec">
-    <b className="tc-bk">{dossier.heading}</b>
-    {dossier.ticket&&<span className="tc-btxt tc-bticket">{dossier.ticket}</span>}
-    {dossier.lines.map((line,i)=><span key={i} className="tc-btxt">{line}</span>)}
-    {dossier.traits&&<>
-     <span className="tc-btxt"><b>{dossier.traits[0]}</b>{dossier.traits[1]}</span>
-     <span className="tc-btxt"><b>{dossier.traits[2]}</b>{dossier.traits[3]}</span>
-    </>}
-   </span>
-   <span className="tc-bsec"><b className="tc-bk">Campaign Traits</b>
-    <span className="tc-btxt tc-bgood"><b>+ {good}</b>{bonus}</span>
-    <span className="tc-btxt tc-bbad"><b>− {bad}</b>{cost}</span></span>
-   {c&&<span className="tc-bsec"><b className="tc-bk">Your Collection</b>
-    <span className="tc-btxt">No. {c.number} · {owned?'Collected':'Uncollected · '+packName(c)}{finish==='f2'?' · Prism':finish==='f1'?' · Platinum':finish.startsWith('set:')?' · Set frame':''}</span>
-   </span>}
-   <span className="tc-cred">{card.art&&card.person.grade!=='V'?'Parliamentary portrait from the simulator member directory.':card.person.art.credit}</span>
+  <span className="cr-sheet">
+   <span className="cr-head"><span><b>{card.person.name}</b>{dossier.subtitle}</span><span className="cr-no">{c&&<b><span className="srOnly">Card number </span>{c.number}</b>}<StateTag name={card.person.name}/></span></span>
+   <CareerBack name={card.person.name} about={dossier.about??(home?candidateDossier(home).about:undefined)}/>
+   <span className="cr-end">{!c||owned?<><span aria-label={'Card mastery, '+stars+' of 5 stars'}>Card Mastery {'★'.repeat(stars)}{'☆'.repeat(5-stars)}</span>{c&&<span>{career?.runs?career.runs+(career.runs===1?' campaign · ':' campaigns · ')+career.wins+(career.wins===1?' win':' wins'):'Collected'}{finish==='f2'?' · Prism':finish==='f1'?' · Platinum':finish.startsWith('set:')?' · Set frame':''}</span>}</>:<span>Uncollected · {packName(c)}</span>}</span>
   </span>
  </span>
 }
@@ -222,6 +206,8 @@ export function Inspector({cards,album,start,close,origin,onSelect}:{origin:(ind
   const el=dialog.current!,card=lift.current!
   const opening=!el.open
   if(opening)el.showModal()
+  // The next card is a new button, so keep the keyboard on it.
+  else el.querySelector<HTMLElement>('.tcard')?.focus({preventScroll:true})
   el.scrollTop=0
   const src=origin(index)
   const {pose,dx,dy}=restingPose(src)
@@ -274,7 +260,7 @@ export function Inspector({cards,album,start,close,origin,onSelect}:{origin:(ind
    onKeyDown={e=>{
     if(next&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();next(e.key==='ArrowRight'?1:-1)}
     if(e.key==='ArrowDown'||e.key==='ArrowUp') {
-     const back=dialog.current?.querySelector('.flipped .tc-bscroll')
+     const back=dialog.current?.querySelector('.flipped .cr-sheet')
      if(back){e.preventDefault();back.scrollBy(0,e.key==='ArrowDown'?70:-70)}
     }
    }}>
