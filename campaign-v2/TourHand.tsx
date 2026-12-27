@@ -24,14 +24,14 @@ import {linkPlans,pairGaps,pairHints,pairPlans,compare,nextHand,outlook} from '.
 import {signedNote,tripCostNotes} from './planNotes'
 import {overlap} from './recipes'
 import {partsOf,pay as payNew} from './newRules'
-import {reaches,secondSeat,settleStates} from './newRulesNational'
+import {echoSeats,reaches,secondSeat,settleStates} from './newRulesNational'
 import {inBrief,Receipts} from './Receipts'
 import {useEffect,useState,type RefObject} from 'react'
 import {type Desk,type Party} from './federalAI'
 import type {House} from './house'
 import {pollPlace} from './data'
 import {atRival,holdBlock,type Keep,type Pick3} from './hand'
-import {itinerary,routeHand,type Tour} from './tour'
+import {itinerary,quiet,routeHand,type Tour} from './tour'
 import {funds,terms,type Order} from './leadership'
 import {pts} from './trail'
 import {playCue,soundPref} from './sound'
@@ -54,14 +54,14 @@ export function TourHand({choice={},choose:decide=()=>{},seed=0,link,restorePlan
  const trip=cards.length===3?itinerary(tour,poll,desk,cards as Pick3,decision):null
  const {plans,pace}=useHandMotion(link?0:Number(deal),!link&&trip?.pair.name?trip.cards:null)
  const chosen=trip?terms(party,desk,turn,{seat:trip.cards[0].name,action:trip.action,play:{decision,ids:[]}},trip,tour.standing?.[poll.rows.find(r=>r.name===trip.cards[0].name)!.state]??0):null
- const now=tour.fresh,home=venue?poll.rows.find(r=>r.name===venue)?.state??'':'',spendable=!!now?.ground.teams[home]&&!!secondSeat(poll,party,venue!,home),cashed=cash&&spendable
+ const hq=tour.hq,now=tour.fresh,home=venue?poll.rows.find(r=>r.name===venue)?.state??'':'',spendable=!!now?.ground.teams[home]&&!!secondSeat(poll,party,venue!,home),cashed=cash&&spendable
  const seatState=(name:string)=>poll.rows.find(r=>r.name===name)!.state
- const hq=tour.hq,facts=(plan:Pick3,t:NonNullable<typeof trip>)=>({place:plan[0].name,national:true,turn,met:!!t.now?.covered,kept:stateHearing(turn,tour.hearing,plan[1],plan[0].name,seatState(plan[0].name),false).support===10})
+ const facts=(plan:Pick3,t:NonNullable<typeof trip>)=>({place:seatState(plan[0].name),national:true,turn,met:!!t.now?.covered,kept:stateHearing(turn,tour.hearing,plan[1],plan[0].name,seatState(plan[0].name),false).support===10})
  // New rules: both branches of what the plan leaves in the states, and the extra seats it reaches.
- const leaves=(plan:Pick3,t:NonNullable<typeof trip>,ok:boolean)=>now&&t.now?settleStates(now,plan,t.now,tour.standing??{},poll.rows.find(r=>r.name===plan[0].name)!.state,ok,cash&&!!now.ground.teams[poll.rows.find(r=>r.name===plan[0].name)!.state]):undefined
+ const leaves=(plan:Pick3,t:NonNullable<typeof trip>,ok:boolean)=>now&&t.now?settleStates(quiet(now,hq),plan,t.now,tour.standing??{},poll.rows.find(r=>r.name===plan[0].name)!.state,ok,cash&&!!now.ground.teams[poll.rows.find(r=>r.name===plan[0].name)!.state]):undefined
  const withHq=(plan:Pick3,t:NonNullable<typeof trip>,ok:boolean)=>{const map=leaves(plan,t,ok);if(map&&hq&&t.office)map.receipts.push(...officeReceipts(hq,plan,facts(plan,t),t.office,ok,tour.stamina-t.spent,true));return map}
  const mapOk=trip?withHq(trip.cards,trip,true):undefined,mapBad=trip?withHq(trip.cards,trip,false):undefined
- const extra=now&&trip&&chosen?reaches(now,trip.cards,poll,party,trip.cards[0].name,home,chosen.gain,cashed):[]
+ const extra=now&&trip&&chosen?[...reaches(now,trip.cards,poll,party,trip.cards[0].name,home,chosen.gain,cashed),...echoSeats(poll,party,trip.office?.echo??[],chosen.gain)]:[]
  const tracksOf=(before:Attributes,plan:Pick3,t:NonNullable<typeof trip>,follow:Parameters<typeof previewEffects>[3],repeat?:boolean)=>{
   const run=(ok:boolean)=>previewEffects(before,plan,previous,follow,decision,repeat,false,leaves(plan,t,ok)?.unity,hq&&officeChanges(hq,plan,facts(plan,t)))
   return {success:run(true).success,backfire:run(false).backfire}
@@ -172,7 +172,7 @@ export function TourHand({choice={},choose:decide=()=>{},seed=0,link,restorePlan
      outcome:!trip||!chosen?'One card from each group':over?'Swap a card to fit your stamina':(100-chosen.risk)+'% chance of '+points(chosen.gain)+' pts, otherwise '+points(-chosen.loss)+extra.map(x=>' · '+x.seat+' '+points(x.effect)).join('')+(mapOk?inBrief(mapOk.receipts).map(x=>' · '+x).join(''):''),
      fix:over&&swaps?.fix?{label:'Use '+swaps.fix.name+' instead',act:()=>play(swaps.fix!.k,swaps.fix!.j)}:undefined,
      tomorrow:last?'Final turn':tomorrow.held+' pinned · '+tomorrow.fresh+' fresh next turn',notes:last?[]:tomorrow.notes.length?tomorrow.notes:tomorrow.held?[]:['Hover a card to pin it'],
-     lines:trip&&chosen?[['Three cards',String(base)],...(trip.pair.name?[[trip.pair.name,'+'+trip.pair.boost]] as [string,string][]:[]),...(trip.now?.notes??[]).map(([n,v]):[string,string]=>[n,(v>0?'+':'−')+Math.abs(v)]),['Total reach',String(trip.reach)],
+     lines:trip&&chosen?[['Three cards',String(base)],...(trip.pair.name?[[trip.pair.name,'+'+trip.pair.boost]] as [string,string][]:[]),...[...(trip.now?.notes??[]),...(trip.office?.reachNotes??[])].map(([n,v]):[string,string]=>[n,(v>0?'+':'−')+Math.abs(v)]),['Total reach',String(trip.reach)],
       ...(chosen.standing?[[state(trip.cards[0].name)+' standing ('+chosen.standing+'/3)','+'+(chosen.bonus/100).toFixed(2)+' pts']] as [string,string][]:[]),
       ['Visit cost',chosen.cost+' fund'+(chosen.cost===1?'':'s')],['Headline pitch',(trip.pitch>=0?'+':'−')+Math.abs(trip.pitch).toFixed(2)]]:undefined,
      more:trip&&chosen&&<>{mapOk&&mapBad&&<><h3>If It Works</h3><Receipts of={[...extra.map(x=>({mark:'gain' as const,source:x.why,text:x.seat+' '+points(x.effect)+' pts too'})),...mapOk.receipts]}/><h3>If It Backfires</h3><Receipts of={mapBad.receipts}/></>}<p>{withIcons([trip.travel?'Interstate travel costs 1 stamina':trip.baseTrip?'First trip to '+tour.base+' base this week is free':'No travel cost',chosen.repeat?'Repeat visit, half the gain':'',trip.relief?'Hearing assistance saves '+trip.relief+' stamina':'',

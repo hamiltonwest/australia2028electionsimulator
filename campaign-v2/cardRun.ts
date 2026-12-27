@@ -23,7 +23,7 @@ import {begin as stakeBegin,morning as stakeMorning,campaign as stakeCampaign,sh
 
 import {campaignOffice,officeOpen,type Action as OfficeAction} from './office.ts'
 import {newDeck} from './deck.ts'
-import {closeDeck,deckHand,dusk,has,newHQ,officeChanges,officeHand,officeReceipts,officeTerms,plainCard,startDay,tomorrowFor,visitOffice,visitsBy,type HQ,type Use} from './officeEffects.ts'
+import {closeDeck,deckHand,dusk,has,newHQ,officeChanges,officeHand,officeReceipts,officeTerms,banksStory,spoiled,plainCard,startDay,tomorrowFor,visitOffice,visitsBy,type HQ,type Use} from './officeEffects.ts'
 import {newState,numbers,intentOf,settle,terms,type NewState,type Receipt} from './newRules.ts'
 
 type Order={/** Morning Rush: bring tomorrow's second Diary card forward. */flip?:true,use?:Use,borrow?:number,peek?:true,cash?:true,swap?:true,convert?:boolean,target?:string,decision?:Action,pledge?:boolean,keep?:Keep,ids:string[],redraw:boolean,reply?:Decision}
@@ -37,7 +37,7 @@ export function assess(g:Run&{standing?:number[],sites?:Sites,postal?:boolean,tr
  const covered=(v.name===target&&d.tag!=='rest')||action==='shadow'
  const knock=action==='doorknock'&&!g.orders.some(o=>o.venue===v.name)?8:0
  const pair:ReturnType<typeof combo>=combo(cards)
- const intent=g.fresh?intentOf({...g,...g.fresh},target):undefined,now=g.fresh&&intent?terms({...g,...g.fresh},cards,{covered,issue:issue===0?'local':'media',turn:g.orders.length+1,area:areaOf(g.sites?.seat,v.name),intent},{cash}):undefined
+ const intent=g.fresh?intentOf({...g,...g.fresh},target):undefined,now=g.fresh&&intent?terms({...g,...g.fresh},cards,{covered,issue:issue===0?'local':'media',turn:g.orders.length+1,area:areaOf(g.sites?.seat,v.name),intent:calm(g,intent)},{cash}):undefined
  if(now)Object.assign(pair,{name:now.paid.name,boost:now.paid.boost,discount:now.paid.discount})
  if(convert){
   if(!g.experiment||pair.name!=='Packed Hall')throw Error('Unavailable combo conversion')
@@ -48,7 +48,7 @@ export function assess(g:Run&{standing?:number[],sites?:Sites,postal?:boolean,tr
  const area=g.experiment?areaOf(g.sites?.seat,v.name):undefined
  const local=localEffect(g.nominee,cards,repeat,!!g.experiment&&!!g.tracks&&g.tracks.support<=30,area)
  const scrutiny=g.experiment&&g.tracks&&g.tracks.support<=30&&d.tag==='media'&&c.tag!=='media'&&!now?.calm?8:0
- const hq=g.hq&&now?officeTerms(g.hq,cards,g.orders.length+1,trait.discount):undefined
+ const hq=g.hq&&now?officeTerms(g.hq,cards,g.orders.length+1,{off:trait.discount,held:g.standing?.[areaOf(g.sites?.seat,v.name)?.index??-1]??0,others:(areasOf(g.sites?.seat??'')?.areas??[]).flatMap((z,k)=>k===areaOf(g.sites?.seat,v.name)?.index?[]:[[z.name,g.standing?.[k]??0] as const])}):undefined
  const chance=risk?Math.min(95,100-risk-scrutiny+local.odds+trait.odds+((now?now.steady&&!c.meeting:c.tag==='media')?15:0)+(action==='standby'?15:0)):100,odds=Math.min(100,chance+(risk&&hq?hq.odds:0))
  const opponent=g.leader&&!now?tactic(g):null
  const adjustment=opponent?impact(opponent.index,cards):0
@@ -58,7 +58,7 @@ export function assess(g:Run&{standing?:number[],sites?:Sites,postal?:boolean,tr
  // M4: standing in the area adds 2 reach a step, or 3 at a polling place once voting opens.
  const held=area&&g.standing?g.standing[area.index]??0:0
  const standing=held*(v.poll?3:2)
- const power=local.reach+adjustment+trait.reach+v.reach+d.reach+c.reach+pair.boost+(matched?9:0)-(repeat?9:0)+knock+size+standing+(now?.extra??0)
+ const power=local.reach+adjustment+trait.reach+v.reach+d.reach+c.reach+pair.boost+(matched?9:0)-(repeat?9:0)+knock+size+standing+(now?.extra??0)+(hq?.reach??0)
  const riskCost=now?now.cost:g.revision?46:31
  const rivalPressure=g.leader?g.rivalPressure??0:0
  const mobilised=g.experiment&&c.id==='blitz'&&!c.meeting
@@ -66,7 +66,7 @@ export function assess(g:Run&{standing?:number[],sites?:Sites,postal?:boolean,tr
  const pressure=rivalPressure+(covered?32:40)+(g.revision?2:0)+(g.nominee?1:0)-(now?numbers.ease:0)
  const turn=g.orders.length+1,scale=g.leader?Math.min(1,voteScale(turn,v.poll)+(g.postal?.1:0)):turn>8?.6:1
  const early=scale<1
- const lands=(success:boolean)=>Math.round((power-pressure-(success?0:riskCost))*scale*(g.leader?.6:1)),swing=(success:boolean)=>!success&&hq?.shield?Math.max(0,lands(false)):lands(success)
+ const lands=(success:boolean)=>Math.round((power-pressure-(success?0:riskCost))*scale*(g.leader?.6:1)),swing=(success:boolean)=>!success&&hq?.shield?Math.max(0,lands(false)):success&&hq?.echo.length?lands(true)+Math.max(0,Math.round(lands(true)*.5*hq.echo.length)):lands(success)
  return {...(now?{intent,now}:{}),...(hq?{hq}:{}),area:area?{name:area.name,size:area.size,near:area.near,outside:area.outside,index:area.index}:undefined,held,standing,size,travel,knock,shadow:action==='shadow',release:action==='release',convert,scrutiny,tacticName:opponent?.name,adjustment,power,pressure,rivalPressure,nextPressure,riskCost,early,scale,local,reaction,trait,pair,odds,covered,matched,repeat,cost:Math.max(0,cards.reduce((n,x)=>n+x.cost,0)-pair.discount+travel-trait.discount-(hq?.discount??0)-(action==='extra'?1:0)),next:Math.min(15,nextStamina(cards)+(now?.next??0)+(hq?.next??0)),swing}
 }
 export type TurnResult={
@@ -215,12 +215,12 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
   if(st){applied=stakeCampaign(st,delta,success);delta=applied.shift}
   const start=g.shift,commitment=promise
   const plan={venue:v.name,action:isForum(d)?0:d.tag==='media'?1:2,team:c.tag==='local'?0:1,reply:order.reply}
-  const map=g.fresh&&a.now&&a.intent?settle({...g,...g.fresh},cards,{covered:a.covered,turn:i+1,intent:a.intent,...a.now},success,{convert:order.convert}):undefined
+  const map=g.fresh&&a.now&&a.intent?settle({...g,...g.fresh},cards,{covered:a.covered,turn:i+1,intent:calm(g,a.intent),...a.now},success,{convert:order.convert}):undefined
   if(map&&g.fresh){
    g.standing=map.standing;g.built=map.built;g.lastArea=map.lastArea;g.standingLog.push(map.change)
    g.fresh={...(g.fresh.decks?{decks:true}:{}),teams:map.teams,planted:map.planted,lostIn:map.lostIn,story:map.story,kept:g.fresh.kept-map.used,intents:[...g.fresh.intents,a.intent!.kind]}
   }else if(pp&&sites.seat)g.standingLog.push(stand(g,sites.seat,v.name,briefing(g).target,a.covered,success))
-  const h=g.hq,spare=stamina-a.cost,story=h&&map&&has(h,'masterDebater')&&d.id==='night'&&success&&i+1<DAYS
+  const h=g.hq,spare=stamina-a.cost,story=h&&map&&banksStory(h,d,success,i+1)
   if(map&&h)map.receipts.push(...officeReceipts(h,cards,officeCtx(g,a,hearingKept(due,d,i+1)),a.hq!,success,spare,swing(false)>lossOf(a)))
   if(story&&g.fresh)g.fresh.story=i+2
   g.targets.push(briefing(g).target)
@@ -258,7 +258,7 @@ export function play(save:CardSave,sites:Sites,lean?:Lean,later?:Lean,worth?:num
   if(effects)g.tracks=effects.after
   history.push({...(map?{receipts:map.receipts}:{}),morning:dawn,applied,standing:pp&&sites.seat?g.standingLog.at(-1):undefined,effects,cards,assessment,success,delta,start,finish:g.shift-(outcome.response?.effect??0)-answerGroups,response:outcome.response,groups:g.groupLog.filter(x=>x.day===i+1),stamina,date:dates[i],commitment})
   if(h&&pp&&i+1<dates.length){
-   const end=dusk(h,{cards,terms:a.hq!,success,spare,turn:i+1,tracks:g.tracks,keep:order.keep,place:a.area?.name})
+   const end=dusk(h,{cards,terms:a.hq!,success,spare,turn:i+1,tracks:g.tracks,keep:order.keep,place:a.area?.name,survived:effects?.changes.some(c=>c.source==='survivor')})
    g.tracks=end.tracks;if(end.chest)officePost(pp,i+1,'war chest',end.chest)
   }
   if(order.flip&&!(g.hq?.deck&&a.pair.name==='Morning Rush'&&i+1<dates.length))throw Error('No Diary to bring forward')
@@ -411,10 +411,12 @@ function stand(g:{standing:number[],built:boolean[],lastArea:number},seat:string
  return {area:here?.name,gained,lost,before,after:g.standing.slice()}
 }
 
+/** The rival's move, or nothing at all when it has been spoiled. */
+const calm=<T extends {kind:'canvass'|'attack',target:string,area:number}>(g:{hq?:HQ},intent:T):T=>spoiled(g.hq)?{...intent,kind:'canvass',area:-1}:intent
 /** New rules: what this plan would leave on the map on each branch. */
 export function leaves(g:Playing,cards:Pick3,a:ReturnType<typeof assess>,success:boolean,convert=false,office?:{due:number,stamina:number}){
  if(!g.fresh||!a.now||!a.intent)return
- const map=settle({...g,...g.fresh},cards,{covered:a.covered,turn:g.orders.length+1,intent:a.intent,...a.now},success,{convert})
+ const map=settle({...g,...g.fresh},cards,{covered:a.covered,turn:g.orders.length+1,intent:calm(g,a.intent),...a.now},success,{convert})
  if(g.hq&&a.hq&&office)map.receipts.push(...officeReceipts(g.hq,cards,officeCtx(g,a,hearingKept(office.due,cards[1],g.orders.length+1)),a.hq,success,office.stamina-a.cost,a.swing(false)>lossOf(a)))
  return map
 }

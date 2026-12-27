@@ -69,7 +69,8 @@ export const FullCard=memo(function FullCard({row,id,name,cost,reach,tag,rules,r
  </div><span className="sheen" aria-hidden="true"/><span className="glare" aria-hidden="true"/></div>
 },same)
 
-// Two lines of effects, always. A third modifier shares a line as an icon and its number.
+// Two lines of effects, always. On a very full card, the free trip home is left to the map and the reader.
+//  A third modifier shares a line as an icon and its number.
 const plainNumber=new Set(['Risk','Funds','Travel','Tomorrow','Always','Repeat','Early votes','Discount','At this stop'])
 const tight=(r:Rule)=>shortRule(r).match(/^[+−][\d.]+%?/)?.[0]??shortRule(r).split(' ')[0]
 export function effectLines(rules:Rule[]):{rule:Rule,text:string}[][]{
@@ -82,7 +83,7 @@ export function effectLines(rules:Rule[]):{rule:Rule,text:string}[][]{
   }
   return lines
  }
- return [pack(false),pack(true)].find(lines=>lines.length<3)??pack(true,19)
+ return [pack(false),pack(true)].find(lines=>lines.length<3)??(rules.length>4&&rules.some(r=>r.when==='Home base')?effectLines(rules.filter(r=>r.when!=='Home base')):pack(true,19))
 }
 /** A card in the hand. Every zone keeps its size whatever is printed in it: photo, two lines of name, tag and reach, two lines of effects. */
 export const HandCard=memo(function HandCard({row,id,name,cost,reach,tag,rules,rival,site,hint,delta}:Face){

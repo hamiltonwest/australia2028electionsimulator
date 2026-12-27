@@ -9,18 +9,18 @@ import {stateHearing,type ReturnVisit,previewEffects,type EffectReport} from './
 import {attributes} from './attributes.ts'
 import {assignCrew} from './localDecisions.ts'
 import {combinations,dealtId} from './hand.ts'
-import {nationalHand,itinerary,drawTour,readTour,type TourM5,type TourPlay,type Trip} from './tour.ts'
+import {nationalHand,itinerary,drawTour,quiet,readTour,type TourM5,type TourPlay,type Trip} from './tour.ts'
 import type {Carry,Card} from './hand.ts'
 import {type Party,type Desk,type Move,openingDesk,plan} from './federalAI.ts'
 import {house,neutral,scenarios,type Scenario,type Prepared,type Counter,type House} from './house.ts'
 import {federalAgenda,resolveFederal} from './national.ts'
 import {baseCities,baseCityNames,type BaseCity} from './states.ts'
 import {roll} from './trail.ts'
-import {national as fresher,newGround,reaches,settleStates,stateIntent,type Fresh,type Ground} from './newRulesNational.ts'
+import {national as fresher,newGround,echoSeats,reaches,settleStates,stateIntent,type Fresh,type Ground} from './newRulesNational.ts'
 import type {Receipt} from './newRules.ts'
 import {campaignOffice,officeOpen,type Action as OfficeAction} from './office.ts'
 import {newDeck} from './deck.ts'
-import {closeDeck,dusk,has,newHQ,officeChanges,officeReceipts,plainCard,startDay,tomorrowFor,visitOffice,visitsBy,type Choice,type HQ} from './officeEffects.ts'
+import {banksStory,closeDeck,dusk,newHQ,officeChanges,officeReceipts,plainCard,startDay,tomorrowFor,visitOffice,visitsBy,type Choice,type HQ} from './officeEffects.ts'
 import {officeDecision} from './dilemmas.ts'
 
 export const roles={
@@ -96,7 +96,7 @@ function visit(save:Leadership,turn:number,desk:Desk,poll:House,order:Order,trip
  const effect=backfire?(loss?-loss:0):gain
  if(prepped)traits.push('Debate Prep · +4 pitch, −10 risk')
  const spread=!second?undefined:decision==='adbuy'?{seat:second,effect:Math.round(30*stakes.visit*voteScale(turn))}:{seat:second,effect:effect/2}
- const reach=fresh&&trip&&!backfire?reaches(fresh,trip.cards,poll,party,order.seat,target.state,gain,!!order.play?.cash):[]
+ const reach=fresh&&trip&&!backfire?[...reaches(fresh,trip.cards,poll,party,order.seat,target.state,gain,!!order.play?.cash),...echoSeats(poll,party,trip.office?.echo??[],gain)]:[]
  if(order.play?.cash&&!fresh?.ground.teams[target.state])throw Error('No team to spend here')
  return {...(reach.length?{reaches:reach}:{}),...(choice?{decision:choice.name,price:choice.price,ppCost:choice.cost}:{}),
   ...(spread?{spread}:{}),...(decision==='preferences'?{boost:{state:target.state,points:25*stakes.visit}}:{}),party,traits,seat:target.name,state:target.state,attack:target.winner!==party,margin:target.margin,
@@ -250,7 +250,7 @@ export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?
    if(stateOf(poll,originSeat)!==baseState&&player.state===baseState)baseWeek=weekOf(turn)
    let afterStand=player.backfire?beforeStand:Math.min(3,beforeStand+1)
    if(fresh&&trip?.now){
-    const left=settleStates(fresh,trip.cards,trip.now,standing,player.state,!player.backfire,!!order.play?.cash)
+    const left=settleStates(quiet(fresh,hq),trip.cards,trip.now,standing,player.state,!player.backfire,!!order.play?.cash)
     for(const k of Object.keys(standing))delete standing[k]
     Object.assign(standing,left.standing);afterStand=standing[player.state]??0
     ground={...left.ground,intents:[...left.ground.intents,fresh.intent!.kind]};unity=left.unity;receipts[i]=left.receipts
@@ -263,10 +263,10 @@ export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?
     hearing=followup.pending
     if(followup.note)player.hearing=followup.note
     if(ground&&'support' in followup&&followup.support===10)ground={...ground,kept:ground.kept+1}
-    const ctx={place:player.seat,national:true,turn,met:!!trip.now?.covered,kept:'support' in followup&&followup.support===10}
+    const ctx={place:player.state,national:true,turn,met:!!trip.now?.covered,kept:'support' in followup&&followup.support===10}
     if(hq&&trip.office){
      receipts[i]!.push(...officeReceipts(hq,trip.cards,ctx,trip.office,!player.backfire,stamina-trip.spent,true))
-     if(has(hq,'masterDebater')&&trip.cards[1].id==='night'&&!player.backfire&&turn<DAYS&&ground)ground={...ground,story:turn+1}
+     if(ground&&banksStory(hq,trip.cards[1],!player.backfire,turn))ground={...ground,story:turn+1}
     }
     const report=previewEffects(tracks,trip.cards,previous,followup,order.play?.decision,desk.recent.includes(player.seat),false,unity,hq&&officeChanges(hq,trip.cards,ctx))[player.backfire?'backfire':'success']
     effects[i]=report
@@ -274,7 +274,7 @@ export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?
     if(order.play?.flip&&!(hq?.deck&&trip.pair.name==='Morning Rush'&&turn<DAYS))throw Error('No Diary to bring forward')
     if(hq)closeDeck(hq,carry,turn,order.play?.flip)
     if(hq&&pp&&trip.office&&turn<DAYS){
-     const end=dusk(hq,{cards:trip.cards,terms:trip.office,success:!player.backfire,spare:stamina-trip.spent,turn,tracks,keep:order.play?.keep,place:player.seat})
+     const end=dusk(hq,{cards:trip.cards,terms:trip.office,success:!player.backfire,spare:stamina-trip.spent,turn,tracks,keep:order.play?.keep,place:player.state,survived:report.changes.some(c=>c.source==='survivor')})
      tracks=end.tracks;if(end.chest)officePost(pp,turn,'war chest',end.chest)
      if(officeOpen(turn)){
       open=visitOffice(hq,pp,save.office!,turn,tomorrowFor(tracks,trip.next,order.play?.keep,trip.cards,hq,hearing?.due===turn+1))

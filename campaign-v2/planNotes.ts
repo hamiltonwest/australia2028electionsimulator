@@ -7,7 +7,7 @@ type Local=Omit<ReturnType<typeof assess>,'swing'>
 const kept=(notes:Note[])=>notes.filter(([,n])=>n)
 export function reachNotes(a:Local,cards:Pick3,who:{candidate:string,leader:string}):Note[]{
  const area=a.area?.name??'this area'
- return [['Three cards',cards.reduce((n,c)=>n+c.reach,0)],...kept([[a.pair.name,a.pair.boost],['Today’s Issue',a.matched?9:0],...(a.now?.notes??[]),['Repeated Diary card',a.repeat?-9:0],['Doorknock Blitz',a.knock],
+ return [['Three cards',cards.reduce((n,c)=>n+c.reach,0)],...kept([[a.pair.name,a.pair.boost],['Today’s Issue',a.matched?9:0],...(a.now?.notes??[]),...(a.hq?.reachNotes??[]),['Repeated Diary card',a.repeat?-9:0],['Doorknock Blitz',a.knock],
   [area+(a.size>0?', a large area':', a small area'),a.size],['Standing in '+area,a.standing],[who.candidate,a.local.reach],[who.leader,a.trait.reach],['Rival’s '+(a.tacticName??'tactic').toLowerCase(),a.adjustment]])]
 }
 const printed=(cards:Pick3)=>cards.reduce((n,c)=>n+c.cost,0)

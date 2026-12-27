@@ -90,8 +90,8 @@ test('a preference deal on day 8 is charged once, on day 9, and the ledger alway
  assert.equal(s.posts.reduce((n,p)=>n+p.change,0),s.pp);assert.equal(new Set(s.posts.map(p=>p.id)).size,s.posts.length)
  assert.deepEqual(run(base,JSON.parse(JSON.stringify(log))),s)
 })
-test('the first set is twelve perks and eight Advantages, each with a reason to pass',()=>{
- assert.equal(perks.length,12);assert.equal(advantages.length,8);assert.equal(visitOf(19),10)
+test('the office holds 21 perks and 12 Advantages, each priced in its band with a reason to pass',()=>{
+ assert.equal(perks.length,21);assert.equal(advantages.length,12);for(const a of advantages)assert.ok(a.price>=15&&a.price<=35&&a.pass);assert.equal(visitOf(19),10)
  const band={common:[25,35],uncommon:[35,45],rare:[50,65],legendary:[75,90]}
  for(const p of perks)assert.ok(p.price>=band[p.tier][0]&&p.price<=band[p.tier][1]&&p.pass)
 })

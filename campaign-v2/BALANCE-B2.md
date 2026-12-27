@@ -747,3 +747,33 @@ National hands from a deck carry a little more reach, which was worth about 2.5 
 
 Planning ahead triples them without raising the score, so they are a choice and not a winning trick. Reaching 30% needs more cards that pair, which is N2’s job.
 
+## HQ3 · First batch of office cards (27 December 2026)
+
+Nine perks and four Advantages, for 21 and 12. Scripts, not people.
+
+**What a perk is worth by itself.** `EACH=1 DECK=1 office-balance.mjs` starts a campaign with one perk and buys nothing. Four local seats on matched seeds. The change is in final share, with twice the standard error.
+
+| Perk | First measured | After tuning, on new seeds |
+| --- | --- | --- |
+| The Regulars | +0.54 ±0.20 at 4 reach, 30 PP | +0.47 ±0.18 at 3 reach. Now 35 PP |
+| Message Discipline | +0.16 ±0.22 and 26 Unity | +0.30 ±0.17 and 17 Unity, at 2 Unity a day |
+| The Messiah | +0.01 ±0.16, adding Standing | +0.16 ±0.10, echoing the visit |
+| Local Hero | +0.33 ±0.27 | +0.54 ±0.25 |
+| The Underdog | +0.28 ±0.20 | +0.20 ±0.17 |
+| Regulars with Political Dynasty | +0.86 ±0.28 | +0.86 ±0.23, for 120 PP |
+
+Walking Shoes, Phone Tree, Party Machine, Steady Hands and Political Survivor all measured within 0.15 of nothing. The script seldom runs out of stamina, so it can’t show what a cheaper card is worth. Watch them with people.
+
+**Local Hero for leaders.** It paid for each new seat, and a leader is nearly always in one: +3.3 seats and 92% Confidence. It now pays once a state, which is worth +1.5 seats.
+
+**The gate.** The brief asks for 100 matched seeds for each role and scenario.
+
+| | No purchases | Perks first |
+| --- | ---: | ---: |
+| National, strong play, 600 campaigns | +11.3 seats | +12.1 |
+| Four local seats, 50 seeds each | 51.1% | 51.8% |
+
+No opening or party gains more than about 3 seats, so there is no guaranteed route.
+
+**Five perks.** With more cheap perks to choose from, “Perks first” buys all five in 46% of campaigns, up from 17%. The brief wants 40–70%. Prices stay as they are.
+

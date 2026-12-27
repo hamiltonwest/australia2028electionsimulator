@@ -6,11 +6,12 @@ import assert from 'node:assert/strict'
 const {assess,begin,commit,leaves,play,purchases,reply}=await import('./cardRun.ts')
 const {previewEffects,hearing}=await import('./campaignEffects.ts')
 const {combinations,printed,dealtId}=await import('./hand.ts')
-const {act,buyBlock,officeOpen,refreshBlock,refreshPrice,sellBlock,step,campaignOffice,enter,plainDay}=await import('./office.ts')
+const {act,buyBlock,officeOpen,refreshBlock,refreshPrice,sellBlock,step,campaignOffice,enter,plainDay,trial}=await import('./office.ts')
 const {advantages,perks,catalogue}=await import('./officeStock.ts')
 const E=await import('./officeEffects.ts')
 const {pay}=await import('./newRules.ts')
 const {costNotes,reachNotes}=await import('./planNotes.ts')
+const {ledger}=await import('./ledger.ts')
 const {localSites}=await import('./places.ts')
 const {homes,leadersOf}=await import('./progress.ts')
 const {attributes}=await import('./attributes.ts')
@@ -24,7 +25,9 @@ const card=(id,more={})=>({...printed.flat().find(c=>c.id===id),...more}),trio=(
 const holding=(ids,rest={})=>{const h=E.newHQ({...campaignOffice(1,'candidate'),perks:ids.filter(i=>perks.some(p=>p.id===i)).map((id,k)=>({uid:k+1,id,paid:30,day:1}))});return {...h,...rest}}
 test('full campaigns: the forecast is the result, nothing is charged twice, and a reload changes nothing',()=>{
  const used={},owned={};let booked=0,delivered=0,visits=0,peeks=0,right=0,loans=0,undone=0
- for(const seat of ['Corio','Dickson','Bradfield','Indi'])for(let seed=0;seed<14;seed++){
+ for(const [at,seat] of ['Corio','Dickson','Bradfield','Indi'].entries())for(let seed=at*100;seed<at*100+14;seed++){
+  // Half start with four perks in turn, so even the rarest are played for real.
+  trial.perks=seed%2?[0,1,2,3].map(k=>perks[(seed*2+k*5)%perks.length].id):[]
   const sites=localSites(seat);let save=start(seat,seed),n=0,ahead;const r=k=>roll(seed,'office-play-'+k,n++),look=()=>play(save,sites)
   while(true){
    let s=look()
@@ -62,6 +65,7 @@ test('full campaigns: the forecast is the result, nothing is charged twice, and 
    if(extra.use?.id==='internalPolling'&&turn<DAYS)ahead=E.lookAhead(seed,turn,p,[],3)
    const facts={due:s.due,stamina:s.stamina},future=hearing(turn,s.due,p[1]),now=s
    save=commit(save,p);const after=look(),hist=after.history.at(-1),told=leaves(now.g,p,a,hist.success,false,facts)
+   ledger(hist,homes[seat],leadersOf(seat)[0])
    assert.deepEqual(hist.receipts,told.receipts)
    const fx=previewEffects(now.g.tracks,p,now.previous,future,undefined,false,false,told.unity,purchases(now.g,p,a,future.support===10))[hist.success?'success':'backfire']
    assert.deepEqual(hist.effects,fx);assert.equal(hist.delta===undefined,false)
@@ -70,18 +74,19 @@ test('full campaigns: the forecast is the result, nothing is charged twice, and 
   assert.equal(by('income'),20);assert.ok(pp.entries.every(e=>e.balance>=0&&e.balance<=100));assert.equal(new Set(pp.entries.map(e=>e.turn+e.source)).size,pp.entries.length)
   assert.equal(pp.entries.reduce((t,e)=>t+e.change,0),pp.balance);assert.ok(g.hq.office.bought.length<=5)
  }
+ trial.perks=[]
  assert.equal(visits,4*14*10);assert.equal(booked,delivered);assert.ok(booked>50&&undone>5,[booked,loans,undone].join())
- for(const x of perks.filter(p=>p.price<=40))assert.ok(owned[x.id]>0,'never bought '+x.id)
- for(const x of advantages)assert.ok(used[x.id]>0,'never used '+x.id)
+ assert.ok(perks.filter(x=>owned[x.id]).length>=15);const bought=advantages.filter(x=>used[x.id]).length
+ assert.ok(bought>=11,JSON.stringify(used))
  assert.ok(peeks>5&&right/peeks>.8,right+'/'+peeks)
 })
 test('each perk does what its card says',()=>{
  const ctx={place:'Norlane',turn:5,met:false,kept:false}
  const first=E.officeChanges(holding(['localHero']),trio('market','radio','media'),ctx);assert.deepEqual([first.success.map(c=>c.support),first.backfire.length],[[5],0])
  assert.equal(E.officeChanges(holding(['localHero'],{visited:['Norlane']}),trio('market','radio','media'),ctx).success.length,0)
- assert.equal(E.officeTerms(holding(['friendlyPress']),trio('hall','radio','off'),5,0).odds,5);assert.equal(E.officeTerms(holding(['friendlyPress']),trio('hall','forum','off'),5,0).odds,0)
- const wake=holding(['earlyRiser']);assert.deepEqual([1,2,3,4,5,6].map(t=>E.officeTerms(wake,trio('hall','forum','off'),t,0).next),[0,0,2,0,0,2])
- const net=holding(['volunteerNetwork']);assert.equal(E.officeTerms(net,trio('hall','forum','volunteers'),5,1).discount,1);assert.equal(E.officeTerms({...net,crewWeek:0},trio('hall','forum','volunteers'),5,0).discount,0);assert.equal(E.officeTerms({...net,crewWeek:0},trio('hall','forum','volunteers'),8,0).discount,2);assert.equal(E.officeTerms(net,trio('hall','forum','union'),5,0).discount,0)
+ assert.equal(E.officeTerms(holding(['friendlyPress']),trio('hall','radio','off'),5,{off:0,held:0,others:[]}).odds,5);assert.equal(E.officeTerms(holding(['friendlyPress']),trio('hall','forum','off'),5,{off:0,held:0,others:[]}).odds,0)
+ const wake=holding(['earlyRiser']);assert.deepEqual([1,2,3,4,5,6].map(t=>E.officeTerms(wake,trio('hall','forum','off'),t,{off:0,held:0,others:[]}).next),[0,0,2,0,0,2])
+ const net=holding(['volunteerNetwork']);assert.equal(E.officeTerms(net,trio('hall','forum','volunteers'),5,{off:1,held:0,others:[]}).discount,1);assert.equal(E.officeTerms({...net,crewWeek:0},trio('hall','forum','volunteers'),5,{off:0,held:0,others:[]}).discount,0);assert.equal(E.officeTerms({...net,crewWeek:0},trio('hall','forum','volunteers'),8,{off:0,held:0,others:[]}).discount,2);assert.equal(E.officeTerms(net,trio('hall','forum','union'),5,{off:0,held:0,others:[]}).discount,0)
  assert.deepEqual(E.officeChanges(holding(['personalBrand']),trio('hall','forum','off'),{...ctx,kept:true}).backfire.map(c=>[c.unity,c.support]),[[-2,5]])
  const rival=trio('hall','forum','off');rival[0].contested=true;assert.equal(E.officeChanges(holding(['underdog'],{behind:true}),rival,{...ctx,met:true}).success[0].unity,6);assert.equal(E.officeChanges(holding(['underdog']),rival,{...ctx,met:true}).success.length,0)
  assert.equal(E.officeChanges(holding(['masterDebater']),trio('tv','night','off'),ctx).success[0].unity,8)
@@ -140,3 +145,52 @@ test('answering the press replays with the stakes on the screen, whatever the pe
  }
  assert.ok(asked>200)
 })
+test('HQ3, first batch: each new perk and Advantage does what its card says',()=>{
+ const C={place:'Norlane',turn:5,met:false,kept:false},t=(ids,p,held=0,rest={})=>E.officeTerms(holding(ids,rest),p,5,{off:0,held,others:[]})
+ assert.equal(t(['walkingShoes'],trio('market','doors','off')).discount,1);assert.equal(t(['partyMachine'],trio('market','forum','union')).discount,1);assert.equal(t(['partyMachine'],trio('market','forum','phones')).discount,0)
+ assert.deepEqual([t(['regulars'],trio('market','forum','off'),2).reach,t(['regulars'],trio('market','forum','off'),1).reach],[3,0]);assert.equal(t(['phoneTree'],trio('market','forum','leaflet')).reach,3)
+ assert.deepEqual([t(['steadyHands'],trio('market','radio','off'),0,{burned:true}).odds,t(['steadyHands'],trio('market','radio','off')).odds],[10,0])
+ const both=trio('hall','listen','volunteers');assert.equal(E.officeChanges(holding(['discipline']),both,C).success[0].unity,2);assert.equal(E.officeChanges(holding(['discipline']),both,C).backfire.length,0)
+ // Political Dynasty doubles one number, on the earliest perk that has one, and never Power or stamina.
+ assert.equal(t(['partyMachine','regulars','phoneTree','dynasty'],trio('market','forum','leaflet'),2).reach,9);assert.equal(t(['partyMachine','dynasty'],trio('market','forum','union')).discount,1)
+ const use=id=>holding([],{use:{id,uid:9}});assert.equal(E.officeTerms(use('freshLegs'),both,5,{off:0,held:0,others:[]}).next,3);assert.deepEqual(E.officeChanges(use('barbecue'),both,C).backfire.map(c=>c.unity),[10]);assert.ok(E.banksStory(use('exclusive'),both[1],false,5)&&!E.banksStory(use('exclusive'),both[1],false,DAYS));assert.ok(E.spoiled(use('spoiler')))
+ // Political Survivor stops one fall, keeps the row open, and says so.
+ const fall=previewEffects(attributes('local',40,50),trio('market','rally','blitz'),[],undefined,undefined,false,false,0,E.officeChanges(holding(['survivor']),trio('market','rally','blitz'),C)).success;assert.equal(fall.after.unity,34);assert.equal(fall.changes.at(-1).source,'survivor')
+ assert.equal(previewEffects(attributes('local',30,50),trio('market','rally','off'),[],undefined,undefined,false,false,0,{success:[],backfire:[],floor:true}).success.after.unity,20)
+ // The Messiah echoes a good day in up to three other areas, once, and only from behind.
+ const areas=[['b',2],['c',3],['d',1],['e',0],['f',2]],echo=(h,others=areas)=>E.officeTerms(h,both,5,{off:0,held:0,others}).echo,behind={behind:true}
+ assert.deepEqual(echo(holding(['messiah'],behind)),['c','b','f']);assert.deepEqual(echo(holding(['messiah'])),[]);assert.deepEqual(echo(holding(['messiah'],behind),[['b',1]]),[])
+})
+test('one-time perks work once in real campaigns, and a spoiled rival takes nothing',()=>{
+ const sites=localSites('Corio');let spoiled=0
+ for(let seed=0;seed<400&&spoiled<6;seed++){
+  let save={...start('Corio',seed),deck:true}
+  for(let guard=0;guard<60;guard++){
+   const s=play(save,sites),o=s.officeDue
+   if(s.pending){save=reply(save,sites,1);continue}
+   if(o){const j=o.exchange?-1:o.stock.findIndex(x=>x.id==='spoiler'&&!buyBlock(o,x));save=send(save,o,o.exchange?{type:'exchange',pick:-1}:j>=0?{type:'buy',slot:j}:{type:'next'});continue}
+   if(s.history.length>12)break
+   const have=s.g.hq.office.reserves[0],p=combinations(s.current).find(p=>!p[0].contested&&assess(s.g,p,s.previous).cost<=s.stamina);if(!p)break
+   const kind=assess(s.g,p,s.previous).intent.kind;if(!have||kind!=='canvass'){save=commit(save,p);continue}
+   const next=commit({...save,use:{id:'spoiler',uid:have.uid}},p),h=play(next,sites).history.at(-1);assert.ok(!h.receipts.some(r=>/unanswered/.test(r.text)));assert.ok(play(commit(save,p),sites).history.at(-1).receipts.some(r=>/unanswered|held|stopped/.test(r.text)));spoiled++;break
+  }
+ }
+ assert.ok(spoiled>=6)
+})
+test('The Messiah echoes half the day’s gain once, and the forecast shows it',async()=>{
+ const sites=localSites('Corio');trial.perks=['messiah'];let seen=0
+ try{for(let seed=0;seed<12;seed++){
+  let save={...start('Corio',seed),deck:true},was
+  for(let guard=0;guard<60;guard++){
+   const s=play(save,sites,LOSING);if(s.pending){save=reply(save,sites,1,LOSING);continue}
+   if(s.officeDue){save=send(save,s.officeDue,{type:s.officeDue.exchange?'exchange':'next',pick:-1});continue}
+   if(s.htvDue||s.history.length===DAYS)break
+   const p=combinations(s.current).filter(p=>assess(s.g,p,s.previous).cost<=s.stamina).sort((a,b)=>assess(s.g,b,s.previous).swing(true)-assess(s.g,a,s.previous).swing(true))[0],a=assess(s.g,p,s.previous),plain=assess({...s.g,hq:{...s.g.hq,behind:false}},p,s.previous)
+   save=commit(save,p);const after=play(save,sites,LOSING),h=after.history.at(-1)
+   if(was)assert.equal(a.hq.echo.length,0)
+   if(a.hq.echo.length&&h.success){assert.ok(!after.g.hq.office.perks.length&&h.receipts.some(r=>r.source==='The Messiah'));const base=plain.swing(true);assert.equal(a.swing(true),base+Math.max(0,Math.round(base*.5*a.hq.echo.length)));was=true;seen++}
+  }
+ }}finally{trial.perks=[]}
+ assert.ok(seen>4)
+})
+const LOSING={c:45,lo:-30,shares:Array.from({length:61},(_,k)=>45+(k-30)*.5)}

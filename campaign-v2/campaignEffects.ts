@@ -5,7 +5,7 @@ import {attributes,depleted,type Attributes} from './attributes.ts'
 import {atRival,type Pick3,type Card} from './hand.ts'
 
 export type Change={spend?:boolean,source:string,name:string,unity:number,support:number}
-export function resolveEffects(before:Attributes,changes:Change[]){
+export function resolveEffects(before:Attributes,changes:Change[],/** Political Survivor: the first fall into the lowest band stops just above it. */floor=false){
  const sources=new Set<string>()
  let unity=0,support=0,unityCost=0,supportCost=0
  for(const change of changes){
@@ -20,14 +20,18 @@ export function resolveEffects(before:Attributes,changes:Change[]){
   support+=change.support
  }
  const limit=(n:number)=>Math.max(-20,Math.min(20,n))
- const after=attributes(before.scope,before.unity+limit(unity)-unityCost,before.support+limit(support)-supportCost)
+ let after=attributes(before.scope,before.unity+limit(unity)-unityCost,before.support+limit(support)-supportCost)
+ if(floor){
+  const u=depleted(after.unity)&&!depleted(before.unity)?34-after.unity:0,s=depleted(after.support)&&!depleted(before.support)?34-after.support:0
+  if(u||s){changes=[...changes,{source:'survivor',name:'Political Survivor',unity:u,support:s}];unity+=u;support+=s;after=attributes(before.scope,after.unity+u,after.support+s)}
+ }
  const capped={unity:unity-unityCost-(after.unity-before.unity),support:support-supportCost-(after.support-before.support)}
  return {before,after,changes,capped}
 }
 export type EffectReport=ReturnType<typeof resolveEffects>
 
 // Preview both branches without reading the risk roll. Only the played trio triggers.
-export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hearingEffect?:ReturnType<typeof hearing>,action?:string,repeat=false,convert=false,/** New rules: Unity from the day's stop. */stopUnity=0,/** Office purchases. */office?:{success:Change[],backfire:Change[]}){
+export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hearingEffect?:ReturnType<typeof hearing>,action?:string,repeat=false,convert=false,/** New rules: Unity from the day's stop. */stopUnity=0,/** Office purchases. */office?:{success:Change[],backfire:Change[],floor?:boolean}){
  const [venue,diary,crew]=cards
  function branch(success:boolean){
   const changes:Change[]=[]
@@ -54,7 +58,7 @@ export function previewEffects(before:Attributes,cards:Pick3,previous:Card[],hea
   if(!crew.meeting&&crew.id==='mentors'&&previous[2]?.id!=='mentors'&&
     (before.scope==='local'?atRival(venue)&&diary.tag!=='rest':!success))add(crew,10,0)
   if(office)changes.push(...office[success?'success':'backfire'])
-  return resolveEffects(before,changes)
+  return resolveEffects(before,changes,office?.floor)
  }
  return {success:branch(true),backfire:branch(false)}
 }

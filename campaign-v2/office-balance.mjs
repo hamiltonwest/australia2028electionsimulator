@@ -87,6 +87,13 @@ function campaign(place,seed,mode){
  }
  throw Error('stuck')
 }
+// EACH=1 gives one perk from day 1 and buys nothing else, on matched seeds, to see what it is worth by itself.
+if(process.env.EACH){
+ const {trial}=await import('./office.ts'),{perks}=await import('./officeStock.ts'),base={},from=Number(process.env.FROM??0),run=(place,seed)=>{const s=campaign(place,seed,'nothing');return [s.stake.s,s.g.tracks.unity,s.g.tracks.support]}
+ const ids=(process.env.ONLY?.split(',')??perks.map(p=>p.id)),each=(id,f)=>{const t=[0,0,0,0];for(const place of places)for(let seed=from;seed<from+seeds;seed++){const x=run(place,seed);if(!f)base[place+seed]=x;else{const b=base[place+seed];t[0]+=x[0]-b[0];t[1]+=x[1]-b[1];t[2]+=x[2]-b[2];t[3]+=(x[0]-b[0])**2}}const n=places.length*seeds;return [...t.slice(0,3).map(x=>x/n),Math.sqrt(t[3]/n/n)]}
+ each('',false);for(const id of ids){trial.perks=id.split('+');const [v,u,c,e]=each(id,true);console.log(id.padEnd(18),(v>=0?'+':'')+v.toFixed(2),'±'+(2*e).toFixed(2),'share | unity',u.toFixed(1),'support',c.toFixed(1))}
+ process.exit()
+}
 console.log('seat | mode | mean share | held % | unity | support | perks bought | PP left')
 for(const place of places)for(const mode of ['nothing','decisions','random','perks','useful']){
  const t=[0,0,0,0,0,0];for(let seed=0;seed<seeds;seed++){const s=campaign(place,seed,mode);t[0]+=s.stake.s;t[1]+=Number(s.stake.s>50);t[2]+=s.g.tracks.unity;t[3]+=s.g.tracks.support;t[4]+=s.g.hq?.office.bought.length??0;t[5]+=s.pp.balance}

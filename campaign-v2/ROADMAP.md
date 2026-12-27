@@ -61,7 +61,8 @@ From the design brief “The hand and the map”, Edition 3. Complete one stage 
 | HQ2a · Office in local campaigns | In the new rules preview, waiting for players | [What it does](#hq2a--the-office-in-local-campaigns). By day 10, 75% explain their strategy and 70% combine a perk with a card. A repeat visit takes under 20 seconds. |
 | HQ2b · Campaign HQ in national campaigns | In the new rules preview, waiting for players | [What it does](#hq2b--campaign-hq-in-national-campaigns). The same tests as HQ2a. |
 | C3 · Finite decks | In the new rules preview, waiting for players | [What it does](#c3--finite-decks). 8 of 10 predict tomorrow’s row size, pin and next card, 6 change a plan because of a card they know is coming, and ordinary turns need no extra tap. |
-| HQ3 · 50 perks and 25 Advantages | Next | 38 more perks and 17 more Advantages, in tested batches. |
+| HQ3 · 50 perks and 25 Advantages | 21 and 12 so far, in the new rules preview | [First batch](#hq3--more-for-the-office). 29 perks and 13 Advantages to go. The brief wants each design approved by the owner. |
+| N2 · 34 everyday cards | Next | 13 Venues, 11 Diaries and 10 Crew in five batches. |
 
 ### The N1.2 lab
 
@@ -609,3 +610,32 @@ Street Walk, Morning Radio, Policy Launch and Social Post still wait. They need 
 `deck.ts` holds the rules, `DeckViewer.tsx` the screen, and `deck.test.mjs` the checks. `office` without `deck` still plays the old hands, for comparisons.
 
 **Fixed along the way:** answering a press question could make a campaign unreadable if you held The Underdog. The answer replayed the campaign without your preference deal, which could change your Unity and so your hand.
+
+### HQ3 · More for the office
+
+The brief names four of these and leaves the rest open. **The owner hasn’t approved the ones marked “ours”.**
+
+| Perk | PP | What it does | From |
+| --- | ---: | --- | --- |
+| Walking Shoes | 25 | Doorknocking costs 1 less stamina | Ours |
+| Steady Hands | 25 | 10 points safer the day after a backfire | Ours |
+| Phone Tree | 30 | Phone Bank and Letterbox Run gain 3 reach | Ours |
+| The Regulars | 35 | +3 reach where you hold 2 or more Standing | Ours |
+| Party Machine | 40 | Crew costing 4 or more cost 1 less | Named in the brief, effect ours |
+| Message Discipline | 40 | Both links lit and a good day give 2 Unity | Ours |
+| Political Survivor | 55 | Stops the first fall of Unity or Support into the lowest band | Named in the brief, effect ours |
+| Political Dynasty | 85 | Doubles one number on another perk. Never Power, stamina or cards | The brief |
+| The Messiah | 90 | One comeback visit echoes in up to three other areas you hold | The brief |
+
+| Advantage | PP | What it does | From |
+| --- | ---: | --- | --- |
+| Press Exclusive | 15 | Banks a story for tomorrow | Ours |
+| Fresh Legs | 20 | 3 more stamina tomorrow | Ours |
+| Team Barbecue | 20 | 10 Unity | Ours |
+| Spoiler Campaign | 25 | The rival’s announced move does nothing today | Ours |
+
+The Messiah goes off by itself on the first good day you start behind, once you hold two other areas. Letting the player choose the day would be better, and needs its own button.
+
+For leaders, Local Hero now pays once a state, not once a seat.
+
+`trial.perks` in `office.ts` gives perks to a simulated campaign. It is always empty in the game. The full-campaign tests use it to play every perk for real.

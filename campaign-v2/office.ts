@@ -108,8 +108,10 @@ function post(s:Office,source:string,amount:number){
 const openDesk=(s:Office)=>{s.refreshes=0;s.visitBuys=[];const next=stockFor(s);s.stock=next.stock;s.seen=next.seen}
 
 const blank=(setup:Setup):Office=>({setup,revision:0,day:setup.day??1,pp:0,stock:[],refreshes:0,bought:[...(setup.bought??[])],perks:[],reserves:[],visitBuys:[],posts:[],uid:0,seen:[],usedDay:0,debt:0,over:false})
+/** Simulations only: perks a campaign starts with, to measure what each is worth. Always empty in the game. */
+export const trial={perks:[] as string[]}
 /** An office with its doors still shut, for a campaign to open on each visit. */
-export const campaignOffice=(seed:number,role:Role):Office=>({...blank({seed,role,variant:'lifetime'}),live:true,closed:true})
+export const campaignOffice=(seed:number,role:Role):Office=>({...blank({seed,role,variant:'lifetime'}),live:true,closed:true,...(trial.perks.length?{perks:trial.perks.map((id,n)=>({uid:900+n,id,paid:0,day:0}))}:{})})
 /** Open the doors for one evening of a campaign. */
 export function enter(old:Office,day:number,pp:number,tomorrow:Tomorrow,exchange?:Swap[]):Office{
  const s=structuredClone(old);s.day=day;s.pp=pp;s.tomorrow=tomorrow;s.posts=[];s.closed=false;delete s.before;delete s.booking;delete s.exchange;delete s.swapped

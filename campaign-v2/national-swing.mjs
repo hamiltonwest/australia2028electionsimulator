@@ -11,7 +11,9 @@ const {itinerary}=await import('./tour.ts')
 const {combinations,dealtId}=await import('./hand.ts')
 const {DAYS}=await import('./days.ts')
 const {roll}=await import('./trail.ts')
-const {act,buyBlock}=await import('./office.ts')
+const {act,buyBlock,trial}=await import('./office.ts')
+// PERK=a+b starts every campaign with those perks, to see what they are worth. Use it with OFFICE=open.
+if(process.env.PERK)trial.perks=process.env.PERK.split('+')
 const {useBlock}=await import('./officeEffects.ts')
 const {nationalChoices,adTargets}=await import('./nationalDecisions.ts')
 const {funds}=await import('./leadership.ts')
@@ -22,7 +24,7 @@ if(process.env.EASE)(await import('./newRulesNational.ts')).national.deckEase=Nu
 const seeds=Number(process.argv[2]??10),from=Number(process.env.FROM??0);Object.assign(swings,JSON.parse(process.argv[3]??'{}'))
 const run=s=>leadership(s,data,engine.count)
 /** Strong play takes the best visible plan each day, middling one from the middle, weak the worst. Random picks any. Nobody sees a roll. */
-const pick={strong:p=>p[0],middling:p=>p[p.length>>1],random:(p,s,i)=>p[Math.floor(roll(s,'swing',i)*p.length)],weak:p=>p.at(-1)}
+const pick=process.env.PERK!==undefined?{strong:p=>p[0]}:{strong:p=>p[0],middling:p=>p[p.length>>1],random:(p,s,i)=>p[Math.floor(roll(s,'swing',i)*p.length)],weak:p=>p.at(-1)}
 const q=(a,f)=>a[Math.min(a.length-1,Math.max(0,Math.round(f*(a.length-1))))]
 for(const [name,choose] of Object.entries(pick)){
  const all=[],goals={},vote=[],each={},sides={}

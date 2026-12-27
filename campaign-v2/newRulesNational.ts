@@ -85,6 +85,8 @@ export function settleStates(f:Fresh,p:Pick3,t:TripTerms,standing:Readonly<Recor
  for(const k of Object.keys(next))if(!next[k])delete next[k]
  return {standing:next,ground:{...g,teams,planted,lostIn,story,kept:g.kept-(v.id==='sausage'&&g.kept>0?1:0)} as Ground,unity,receipts}
 }
+/** The Messiah: half the visit's gain again, in the closest seat of each state that echoes it. */
+export const echoSeats=(poll:House,party:Party,states:readonly string[],gain:number)=>states.flatMap(state=>{const seat=secondSeat(poll,party,'',state);return seat?[{seat,effect:Math.round(gain*.5),why:'The Messiah, in '+state}]:[]})
 export const stateIntentWords=(i:StateIntent)=>i.kind==='canvass'?'Rival canvass. '+i.state+' loses 1 Standing tonight':'Rival attack. Media Diary +'+national.attack+' risk today'
 /** Cards whose national job reads differently. An empty list means the job has no national version. */
 export const nationalJobs:Record<string,Rule[]>={

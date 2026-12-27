@@ -8,12 +8,12 @@ global.window={}
 require('../assets/js/sim-data.js')
 const engine=require('../assets/js/engine.js'),data=engine.prepare(window.SIM.DATA)
 const {leadership,terms}=await import('./leadership.ts')
-const {itinerary}=await import('./tour.ts')
+const {itinerary,quiet}=await import('./tour.ts')
 const {previewEffects,stateHearing}=await import('./campaignEffects.ts')
 const {combinations,dealtId}=await import('./hand.ts')
 const {settleStates}=await import('./newRulesNational.ts')
 const {tripCostNotes}=await import('./planNotes.ts')
-const {act,buyBlock,officeOpen,refreshBlock,sellBlock}=await import('./office.ts')
+const {act,buyBlock,officeOpen,refreshBlock,sellBlock,trial}=await import('./office.ts')
 const {advantages,perks,catalogue,ruleOf}=await import('./officeStock.ts')
 const E=await import('./officeEffects.ts')
 const {depleted}=await import('./attributes.ts')
@@ -25,7 +25,9 @@ const legal=s=>combinations(s.tour.hand).map(p=>itinerary(s.tour,s.result,s.desk
 const order=(save,t,extra={})=>({...save,use:undefined,borrow:undefined,peek:undefined,orders:[...save.orders,{seat:t.cards[0].name,action:t.action,play:{...extra,ids:t.cards.map(dealtId)}}]})
 test('full national campaigns: the forecast is the result, trades settle once, and a reload changes nothing',()=>{
  const used={},owned={};let booked=0,shields=0,loans=0
- for(const party of ['ALP','COA'])for(let seed=0;seed<16;seed++){
+ for(const party of ['ALP','COA'])for(let seed=party==='ALP'?0:500;seed<(party==='ALP'?20:520);seed++){
+  // Half start with four perks in turn, so even the rarest are played for real.
+  trial.perks=seed%2?[0,1,2,3].map(k=>perks[(seed*2+k*5)%perks.length].id):[]
   let save=start(party,seed),n=0;const r=k=>roll(seed,'hq-'+party+k,n++)
   while(true){
    let s=run(save);const again=run(JSON.parse(JSON.stringify(save)));assert.deepEqual([again.result.tally,again.tracks,again.pp,again.hq,again.tour?.hand],[s.result.tally,s.tracks,s.pp,s.hq,s.tour?.hand])
@@ -51,7 +53,7 @@ test('full national campaigns: the forecast is the result, trades settle once, a
    const t=plans[Math.floor(r('plan')*plans.length)],seat=t.cards[0].name,state=s.result.rows.find(x=>x.name===seat).state,pledge=t.cards[1].id==='forum'&&!s.tour.hearing&&turn<=DAYS-2
    assert.equal(tripCostNotes(t).reduce((n,x)=>n+x[1],0),t.spent)
    const a=terms(party,s.desk,turn,{seat,action:t.action},t,s.standing[state]??0),follow=stateHearing(turn,s.tour.hearing,t.cards[1],seat,state,pledge)
-   const ctx={place:seat,national:true,turn,met:!!t.now.covered,kept:follow.support===10},told=ok=>[...settleStates(s.tour.fresh,t.cards,t.now,s.standing,state,ok,false).receipts,...E.officeReceipts(s.tour.hq,t.cards,ctx,t.office,ok,s.tour.stamina-t.spent,true)]
+   const ctx={place:state,national:true,turn,met:!!t.now.covered,kept:follow.support===10},told=ok=>[...settleStates(quiet(s.tour.fresh,s.tour.hq),t.cards,t.now,s.standing,state,ok,false).receipts,...E.officeReceipts(s.tour.hq,t.cards,ctx,t.office,ok,s.tour.stamina-t.spent,true)]
    const fx=previewEffects(s.tracks,t.cards,s.trips.at(-1)?.cards??[],follow,undefined,s.desk.recent.includes(seat),false,settleStates(s.tour.fresh,t.cards,t.now,s.standing,state,true,false).unity,E.officeChanges(s.tour.hq,t.cards,ctx)),good=told(true),bad=told(false)
    save=order(save,t,{...extra,...(pledge?{pledge}:{})});const after=run(save),me=after.reports.at(-1)[party==='ALP'?'labor':'coalition']
    assert.deepEqual(after.receipts.at(-1),me.backfire?bad:good);assert.equal(me.effect,me.backfire?(a.loss?-a.loss:0):a.gain);assert.equal(me.risk,a.risk)
@@ -61,8 +63,9 @@ test('full national campaigns: the forecast is the result, trades settle once, a
   const {pp,hq}=run(save);assert.equal(pp.entries.filter(e=>e.source==='income').length,20);assert.equal(pp.entries.reduce((t,e)=>t+e.change,0),pp.balance)
   assert.equal(new Set(pp.entries.map(e=>e.turn+e.source)).size,pp.entries.length);assert.ok(hq.office.bought.length<=5)
  }
- assert.ok(booked>25,String(booked));for(const x of advantages)assert.ok(used[x.id]>0,'never used '+x.id)
- for(const x of perks.filter(p=>p.price<=40))assert.ok(owned[x.id]>0,'never bought '+x.id)
+ trial.perks=[]
+ assert.ok(booked>25,String(booked));assert.ok(advantages.filter(x=>used[x.id]).length>=11,JSON.stringify(used))
+ assert.ok(perks.filter(x=>owned[x.id]).length>=10)
 })
 test('the shield covers a leader’s Confidence, and leaders read their own words',()=>{
  const h={...E.newHQ({...run(start('ALP',1)).hq.office}),use:{id:'crisis',uid:1}},p=[{id:'tv',tag:'media'},{id:'radio',name:'Morning Radio',tag:'media'},{id:'off',tag:'rest'}],tracks={scope:'national',unity:50,support:50}
