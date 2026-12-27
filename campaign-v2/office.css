@@ -62,8 +62,9 @@
 .ofBody.alone{grid-template-columns:minmax(0,1fr)}
 .cdesk .decisionToggle>.mi[data-mod=power]{fill:var(--ink);margin:0 2px 0 0;font-size:18px}
 /* The bar keeps one height on a PC. If it moved, the card under the pointer would slide away and flicker. */
-@media(min-width:981px){.cdesk .planMain{min-height:78px;max-height:78px}.cdesk .planMain .planOutcome{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.cdesk .planNext{min-width:150px}.cdesk .chip.look{max-width:420px}}
+@media(min-width:981px){.cdesk .planBar .planMain{min-height:78px;max-height:78px}.cdesk .planBar .chips{flex:none}.cdesk .planBar .planMain .planOutcome{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.cdesk .planBar .planNext{min-width:150px}.cdesk .chip.look{max-width:420px}}
 .cdesk.peeking .deskMain{display:block;padding:0}.cdesk.peeking .deskOutcome{display:none}.cdesk.peeking :is(.mapColumn,.mapColumn .geo){width:100%;height:100%;max-width:none;margin:0;box-sizing:border-box}
 .cdesk .decisionDrawer.board.tray-office .tileSide button{min-height:44px;box-sizing:border-box}
 .ofPeek .slim{display:none}@media(max-width:760px){.ofPeek .slim{display:inline}.ofPeek .wide{display:none}}
 @media(max-width:980px){.cdesk.national .ofReturn{bottom:calc(108px + env(safe-area-inset-bottom))}}
+@media(min-width:981px) and (max-width:1600px){.cdesk .planBar .planMain:has(.chips) .planNext{display:none}}

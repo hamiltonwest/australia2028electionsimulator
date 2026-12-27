@@ -75,6 +75,7 @@ with sync_playwright() as w:
    if team.count():team.first.click();seen.add('team spent');shot('team')
    if day==5:shot('5b')
    assert p.locator('.endTurn').is_enabled(),(width,day,p.locator('.planBar').inner_text())
+   if width>980:assert p.locator('.planMain').bounding_box()['height']==78,'the plan bar must keep one height'
    p.locator('.endTurn').click();d=p.locator('dialog.bulletin[open]');d.wait_for()
    text=d.inner_text()
    if 'Loose Campaign' in text:seen.add('rival form')

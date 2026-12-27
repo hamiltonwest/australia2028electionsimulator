@@ -95,6 +95,7 @@ with sync_playwright() as w:
    if day in (4,11):shot(f'{day}b')
    if day==4:p.locator('.planLead').click();shot('details');p.keyboard.press('Escape')
    assert p.locator('.endTurn').is_enabled(),(width,day,p.locator('.planBar').inner_text())
+   if width>980:assert p.locator('.planMain').bounding_box()['height']==78,'the plan bar must keep one height'
    p.locator('.endTurn').click();d=p.locator('dialog[open]');d.wait_for()
    if d.locator('.onTheMap').count():
     if 'map lines' not in seen and day>1:d.locator('.onTheMap').scroll_into_view_if_needed();shot('report');seen.add('map lines')
