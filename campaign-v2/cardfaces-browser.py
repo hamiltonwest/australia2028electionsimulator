@@ -8,8 +8,8 @@ CHECK="""()=>{const c=document.querySelector('.inspectCard .tcard'),out=[],s=c.g
  for(const p of c.querySelectorAll('.cr-perk')){const w=p.querySelector('.cr-words');if(w.offsetHeight>p.offsetHeight-2||w.scrollWidth>w.clientWidth)over(p,'perk')}
  const foot=c.querySelector('.tc-front .tc-foot'),face=c.querySelector('.tc-front');if(foot.offsetTop+foot.offsetHeight>face.offsetHeight-5||foot.offsetHeight>24)over(foot,'foot')
  const sheet=c.querySelector('.cr-sheet'),end=c.querySelector('.cr-end');if(sheet.scrollHeight>sheet.clientHeight||end.offsetHeight>32)over(sheet,'back')
- for(const e of c.querySelectorAll('.cr-career>span,.cr-stats small,.cr-stats b'))if(e.scrollWidth>e.clientWidth||e.matches('.cr-career>span')&&e.offsetHeight>20)over(e,'line')
- for(const b of c.querySelectorAll('.cr-bars')){let last=-1;for(const e of b.querySelectorAll('em')){const r=document.createRange();r.selectNodeContents(e);const q=r.getBoundingClientRect();if(q.width&&q.left<last-.5)over(b,'chart labels touch');if(q.width)last=q.right}}
+ for(const e of c.querySelectorAll('.cr-log>span,.cr-log>span>*,.cr-stats small,.cr-stats b'))if(e.scrollWidth>e.clientWidth+1)over(e,'line')
+ const log=c.querySelector('.cr-log:last-of-type'),box=c.querySelector('.cr-stats.back');for(const e of c.querySelectorAll('.cr-log>span:last-child'))if(box&&e.offsetTop+e.offsetHeight>box.offsetTop-3)over(e,'log meets the stats')
  for(const e of c.querySelectorAll('.cr *'))if(e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())&&parseFloat(getComputedStyle(e).fontSize)<12&&!e.closest('.srOnly,.tc-art'))over(e,'small text')
  return {name:name.textContent,number:c.querySelector('.cr-no b')?.lastChild.textContent,text:c.querySelector('.tc-back').textContent,out}}"""
 with sync_playwright() as w:

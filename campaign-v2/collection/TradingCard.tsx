@@ -87,7 +87,7 @@ function Back({card,reverse,owned,finish,career}:{career?:Career,card:Face,rever
   <i className="tc-shine" aria-hidden="true"/>
   <span className="cr-sheet">
    <span className="cr-head"><span><b>{card.person.name}</b>{dossier.subtitle}</span><span className="cr-no">{c&&<b><span className="srOnly">Card number </span>{c.number}</b>}<StateTag name={card.person.name}/></span></span>
-   <CareerBack name={card.person.name} about={dossier.about??(home?candidateDossier(home).about:undefined)}/>
+   <CareerBack name={card.person.name} party={c?.party??c?.pool} about={dossier.about??(home?candidateDossier(home).about:undefined)}/>
    <span className="cr-end">{!c||owned?<><span aria-label={'Card mastery, '+stars+' of 5 stars'}>Card Mastery {'★'.repeat(stars)}{'☆'.repeat(5-stars)}</span>{c&&<span>{career?.runs?career.runs+(career.runs===1?' campaign · ':' campaigns · ')+career.wins+(career.wins===1?' win':' wins'):'Collected'}{finish==='f2'?' · Prism':finish==='f1'?' · Platinum':finish.startsWith('set:')?' · Set frame':''}</span>}</>:<span>Uncollected · {packName(c)}</span>}</span>
   </span>
  </span>

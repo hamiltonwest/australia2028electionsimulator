@@ -1,5 +1,6 @@
 import {ModIcon,modifierOf,mods} from '../Mod'
 import careers from './careers.json'
+import {careerLog,sideAt} from './careerLog'
 import './career.css'
 
 /** Real careers from the Parliamentary Handbook and ministry records (tools/careers.py). Service counts to the 2028 election. */
@@ -15,7 +16,6 @@ const signed=(n:number)=>'+'+n.toFixed(1)
 type Stat=[value:string|number,label:string]
 const known=(c:Career)=>(c.margins??[]).map(m=>m[1]).filter((m):m is number=>m!==null)
 const bestVote=(c:Career)=>Math.max(...(c.senate??[]).map(s=>s[2])).toFixed(1)+'%'
-const place=(n:number)=>n+(['','st','nd','rd'][n]??'th')
 const yrs=(n:number)=>n===1?'Yr':'Yrs'
 /** Years in a state house are labelled with the state, so nobody reads them as Canberra. */
 const house=(c:Career)=>c.state&&!c.spans?.some(s=>s[0]==='Senate')?c.state+' ':''
@@ -43,43 +43,24 @@ export function Perk({good,name,text}:{good:boolean,name:string,text:string}){
  </span>
 }
 
-/** Every win as a bar. The best one wears the party's colour, and the key says so. */
-const Title=({text}:{text:string})=><span className="cr-title cr-key"><b>{text}</b><span aria-hidden="true"><i/>Best result</span></span>
-function Margins({list}:{list:NonNullable<Career['margins']>}){
- const m=list.map(x=>x[1]).filter((x):x is number=>x!==null),hi=Math.max(...m),many=list.length>11
- return <span className="cr-chart"><Title text="Winning Margin by Election"/>
-  <span className="cr-bars">{list.map(([y,v],i)=>{const kind=v===null?' none':v===hi?' best':''
-   return <span key={y} className={'cr-bar'+kind}><span className="srOnly">{y}: {v===null?'margin not recorded':v+' points'}. </span>
-    <em aria-hidden="true">{v===null?'–':many&&v!==hi&&v!==Math.min(...m)&&i!==list.length-1?'':v.toFixed(1)}</em><i style={{height:v===null?2:Math.max(4,Math.round(v/hi*94))}}/>
-    <small aria-hidden="true">{many&&(list.length-1-i)%2?'':'’'+String(y).slice(2)}</small></span>})}</span></span>
+/** State politicians have no seat margins in the records, so the card says how long they held each job. */
+function Jobs({c}:{c:Career}){
+ const both=c.spans!.some(([n])=>n==='Senate'),total=(name:string)=>name==='Premier'?c.premier:name==='Cabinet'?c.cabinet:name==='Parliament'?c.years:undefined
+ return <span className="cr-log cr-jobs"><span className="cr-heads"><b>Time in Each Job</b><b>From</b><b>To</b><b>Years</b></span>
+  {c.spans!.flatMap(([name,list])=>list.map(([a,b])=><span key={name+a}><b>{name==='Senate'||name==='Premier'?name:c.state+' '+(name==='State'?'Parliament':name)}</b><span>{a}</span><span>{b}</span><b>{(list.length===1&&!(both&&name==='Parliament')?total(name):undefined)??b-a}</b></span>))}</span>
 }
-/** Senators and premiers have no seat margin in the records, so their time in each job is drawn instead. */
-function Service({list,state}:{list:NonNullable<Career['spans']>,state?:string}){
- const all=list.flatMap(([,s])=>s.flat()),a=Math.min(...all),b=Math.max(...all),at=(y:number)=>(y-a)/(b-a||1)*100
- return <span className="cr-chart"><b className="cr-title">{state?'Time in '+state+' Politics':'Time in Office'}</b>
-  <span className="cr-spans">{list.map(([name,spans])=><span key={name} className={'cr-span '+name.toLowerCase()}><small>{name==='State'?state??'NSW Parl.':name}</small>
-   <span>{spans.map(([x,y])=><i key={x} style={{left:at(x)+'%',width:Math.max(2,at(y)-at(x))+'%'}}><span className="srOnly">{x} to {y}. </span></i>)}</span></span>)}</span>
-  <span className="cr-axis" aria-hidden="true"><small>{a}</small><small>{b}</small></span></span>
-}
-/** A senator's own chart: the ticket's vote across the state, then their place on it and the seats it won, one dot each. */
-function Senate({list}:{list:NonNullable<Career['senate']>}){
- const votes=list.map(s=>s[2]),hi=Math.max(...votes)
- return <span className="cr-chart cr-senate"><Title text="State Vote by Senate Election"/>
-  <span className="cr-bars"><span className="cr-rows" aria-hidden="true"><small>On ticket</small><small>Seats won</small></span>
-   {list.map(([y,p,v,n])=><span key={y} className={'cr-bar'+(v===hi?' best':'')}>
-    <span className="srOnly">{y}: {v.toFixed(1)}% of the state vote, {place(p)} on the ticket, {n} {n===1?'seat':'seats'} won. </span>
-    <em aria-hidden="true">{v.toFixed(1)}%</em><i style={{height:Math.max(4,Math.round(v/hi*74))}}/><small aria-hidden="true">{'’'+String(y).slice(2)}</small>
-    <small className="spot" aria-hidden="true">{place(p)}</small><span className="seats" aria-hidden="true">{Array.from({length:n},(_,k)=><u key={k}/>)}</span></span>)}</span></span>
-}
-export function CareerBack({name,about}:{name:string,about?:string}){
+export function CareerBack({name,party,about}:{name:string,party?:string,about?:string}){
  const c=careerOf(name)
  if(!c)return <span className="cr-about">{about}</span>
+ const log=careerLog(c,y=>sideAt(nameKey(name),party,y)),polled=!!(c.margins||c.senate)
  return <>
-  {c.senate?<Senate list={c.senate}/>:c.margins?<Margins list={c.margins}/>:c.spans&&<Service list={c.spans} state={house(c)?c.state:undefined}/>}
-  <Stats of="back" list={backStats(c)}/>
-  <span className="cr-career"><b className="cr-title">Career</b>
-   {c.career.map(([y,t])=><span key={y+t}><b>{y}</b><span>{t}</span></span>)}
+  <span className={'cr-log'+(log.some(r=>r.under)?' cr-tall':'')}><span className="cr-heads"><b>Year</b><b>What Happened</b>{polled&&<><b>{c.senate?'Vote':'Margin'}</b><b>Change</b></>}</span>
+   {log.map(r=><span key={r.year+r.text} className={r.best?'best':undefined}><b>{r.year}</b>
+    <span className={(r.job?'job':'')+(r.result?'':' wide')}>{r.text}{r.under&&<small>{r.under}</small>}</span>
+    {r.result&&<><b>{r.result}</b><span className={r.change===undefined?'':r.change<0?'down':'up'}>{r.change===undefined?'–':(r.change<0?'−':'+')+Math.abs(r.change).toFixed(1)}</span></>}</span>)}
   </span>
-  {about&&c.career.length<4&&<span className="cr-about">{about}</span>}
+  {c.spans&&<Jobs c={c}/>}
+  {!c.years&&<span className="cr-about"><b>Never stood for Parliament.</b></span>}
+  <Stats of="back" list={backStats(c)}/>
  </>
 }

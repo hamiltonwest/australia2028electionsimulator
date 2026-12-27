@@ -5,7 +5,7 @@
 .tcard .cr-stats b{display:block;font:800 22px/1.1 var(--display);color:#f3d58a;font-variant-numeric:lining-nums tabular-nums}
 .tcard .cr-stats small{display:block;font:650 12px/1.16 var(--text);color:#fffdf4;letter-spacing:0}
 .tcard .cr-stats.front{flex:none;margin:0 4px;padding:5px 0 6px;border-radius:0 0 6px 6px}
-.tcard .cr-stats.back{flex:none;margin:7px 12px 0;padding:5px 2px 6px;border-radius:6px}
+.tcard .cr-stats.back{flex:none;margin:auto 12px 8px;padding:5px 2px 6px;border-radius:6px}
 .tcard .cr-stats.back b{font-size:20px}
 .tcard .tc-front.cr .tc-art{border-radius:3px 3px 0 0}
 .tcard .cr-perks{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px;margin:6px 4px 0}
@@ -30,38 +30,20 @@
 .tcard .cr-head b{display:block;font:800 19px/1.12 var(--display)}
 .tcard .cr-head>.cr-no{flex:none;display:grid;justify-items:end;gap:3px}
 .tcard .cr-no b{font-size:20px;font-variant-numeric:lining-nums}
-.tcard .cr-title{display:block;font:800 13px/17px var(--text);color:var(--pd)}
-.tcard .cr-chart{flex:none;display:block;padding:7px 12px 0}
-.tcard .cr-bars{display:flex;justify-content:center;gap:4px}
-.tcard .cr-bar{flex:1 1 0;max-width:54px;min-width:0;height:130px;display:flex;flex-direction:column;justify-content:flex-end;text-align:center}
-.tcard .cr-bar em{font:650 12px/15px var(--text);font-style:normal;white-space:nowrap;display:flex;justify-content:center}
-.tcard .cr-bar>i{display:block;background:#c9b98f;border-radius:3px 3px 0 0}
-.tcard .cr-bar small{display:block;height:17px;border-top:2px solid #1c1a16;margin:0 -2px;font:650 12px/16px var(--text);color:inherit}
-.tcard .cr-bar.best>i{background:var(--pc)}
-.tcard .cr-key{display:flex;justify-content:space-between;align-items:center}
-.tcard .cr-key>span{font:650 12px/17px var(--text);color:#1c1a16}
-.tcard .cr-key i{display:inline-block;width:11px;height:11px;margin-right:5px;border-radius:2px;background:var(--pc);vertical-align:-1px}
-.tcard .cr-bar.best em{font-weight:850}
-.tcard .cr-spans{display:grid;gap:7px;padding:6px 0 4px}
-.tcard .cr-span{display:grid;grid-template-columns:74px 1fr;align-items:center}
-.tcard .cr-span small{display:block;font:700 13px/22px var(--text);color:inherit}
-.tcard .cr-span>span{position:relative;height:22px;border-radius:4px;background:#e9dfc6;overflow:hidden}
-.tcard .cr-span i{position:absolute;top:0;bottom:0;border-radius:3px;background:#a08a55}
-.tcard .cr-span.cabinet i{background:#1c1a16}.tcard .cr-span.premier i{background:var(--pc)}
-.tcard .cr-axis{display:flex;justify-content:space-between;padding-left:74px}
-.tcard .cr-axis small{display:block;font:650 12px/15px var(--text);color:inherit}
-.tcard .cr-senate .cr-bar{height:144px}
-.tcard .cr-rows{flex:none;width:58px;display:flex;flex-direction:column;justify-content:flex-end}
-.tcard .cr-rows small{display:block;font:650 12px/17px var(--text);color:inherit;white-space:nowrap}
-.tcard .cr-bar .spot{border:0;height:17px;font-weight:800;line-height:17px}
-.tcard .cr-bar .seats{height:17px;display:flex;justify-content:center;align-items:center;gap:2px}
-.tcard .cr-bar .seats u{width:8px;height:8px;border-radius:50%;background:var(--pc)}
 .tcard .cr-state{flex:none;margin-left:auto;padding:2px 7px 3px;border-radius:4px;background:#f3d58a;color:#1c1a16;font:850 13px/16px var(--text);letter-spacing:.02em}
-.tcard .cr-career{flex:none;display:block;padding:7px 12px 0;font:14px/19px var(--text)}
-.tcard .cr-career>span{display:grid;grid-template-columns:44px minmax(0,1fr)}
-.tcard .cr-career>span b{font-weight:800}
-.tcard .cr-about{display:block;padding:7px 12px 0;font:14px/1.3 var(--text)}
-.tcard .cr-backPerks{display:flex;flex-direction:column;gap:7px;padding:10px 12px 0;height:140px}
-.tcard .cr-end{flex:none;margin:auto 12px 0;padding:4px 0 6px;border-top:1px solid #cdbf9d;display:flex;justify-content:space-between;gap:8px;font:700 12.5px/18px var(--text);color:#1c1a16}
+.tcard .cr-end{flex:none;margin:0 12px;padding:4px 0 6px;border-top:1px solid #cdbf9d;display:flex;justify-content:space-between;gap:8px;font:700 12.5px/18px var(--text);color:#1c1a16}
 .tcard .cr-end span:last-child{text-align:right}
 .photoCredits{max-height:240px;overflow-y:auto;margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+/* The career log: every election and job in order. Rows share the height there is, so thirteen elections fit and three don't float apart. */
+.tcard .cr-log{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;margin:6px 12px 6px;font:500 13px/15px var(--text);color:#1c1a16;font-variant-numeric:lining-nums tabular-nums}
+.tcard .cr-log>span{flex:0 1 26px;min-height:min-content;display:grid;grid-template-columns:38px minmax(0,1fr) 44px 46px;align-items:center;padding:0 6px}
+.tcard .cr-log.cr-tall>span{flex-basis:38px}
+.tcard .cr-log>span:nth-child(odd){background:#f4ead2}
+.tcard .cr-log>span.cr-heads:first-child{flex:none;padding-bottom:2px;border-bottom:2px solid #1c1a16;background:none;font-size:12px;line-height:17px;color:var(--pd)}
+.tcard .cr-log b{font-weight:800}.tcard .cr-log>span>:nth-child(n+3){text-align:right}
+.tcard .cr-log .job{font-weight:750}.tcard .cr-log>span>span:not(.job):nth-child(2){color:#4f483b}.tcard .cr-log .wide{grid-column:2/-1}
+.tcard .cr-log small{display:block;font:500 12.5px/14px var(--text);color:#4f483b}
+.tcard .cr-log .up{color:#17622d}.tcard .cr-log .down{color:#a3222a}
+.tcard .cr-log>span.best:nth-child(n){background:#f3d58a;font-weight:750}
+.tcard .cr-log.cr-jobs>span{flex-basis:21px;grid-template-columns:minmax(0,1fr) 46px 46px 46px}.tcard .cr-log.cr-jobs>span>:nth-child(2){text-align:right;color:inherit}
+.tcard .cr-about{display:block;margin:10px 12px 0;padding:9px 12px;border-radius:6px;background:#f4ead2;font:14px/1.35 var(--text)}
