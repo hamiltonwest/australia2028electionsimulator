@@ -126,12 +126,12 @@ export function Night({candidateId,leaderId,readyToPay,practice,deal,result,lead
  </div><canvas ref={fx} className="nFx" aria-hidden="true"/></section>
 }
 
-function HousePanel({house,total,names,gov}:{house:House,total:number,names:Record<string,string>,gov:'ALP'|'COA'}){
+export function HousePanel({house,total,names,gov}:{house:House,total:number,names:Record<string,string>,gov:'ALP'|'COA'}){
  const majority=Math.floor(total/2)+1,open=house.n<total
  return <div className="aSec"><span className="aTag">House of Representatives</span>
   <div className={'aHouse'+(open?'':' final')}><Chamber house={house} gov={gov}/>
    <div><div className="aHN"><span style={{color:'#ff9a9d'}}><b>{house.a}</b>{names.ALP??'Labor'}</span><span><b>{house.o}</b>Others</span><span style={{color:'#9ab9ef'}}><b>{house.c}</b>{names.COA??'Coalition'}</span></div>
-    <p className={open?'':house.a>=majority?'gA':house.c>=majority?'gC':'gH'}>{open?house.n+' of '+total+' declared · '+majority+' to govern':house.a>=majority?'Labor forms government':house.c>=majority?'Coalition forms government':'Hung parliament'}</p></div></div></div>
+    <p className={open?'':house.a>=majority?'gA':house.c>=majority?'gC':'gH'}>{open?house.n+' of '+total+' declared · '+majority+' to govern':house.a>=majority?'Labor forms government':house.c>=majority?'Coalition forms government':'Hung Parliament'}</p></div></div></div>
 }
 function best(booths:readonly Booth[]){
  const b=booths.filter(x=>x.kind==='booth').sort((x,y)=>y.v-x.v)[0]

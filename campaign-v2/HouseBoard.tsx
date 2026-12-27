@@ -1,3 +1,4 @@
+import {trial} from './beta'
 import {daily} from './days'
 import {FederalStops} from './FederalStops'
 import {useState} from 'react'
@@ -19,7 +20,7 @@ export function HouseDetails({result:h,reports,upcoming,done,head}:BoardProps&{h
  return <>
  {head&&<div className="houseHead"><h3>{done?'House Results':'House Forecast'}</h3><span className="totals"><b>Labor {alp}</b><b>Coalition {coa}</b>{on>0&&<b>One Nation {on}</b>}<b>Others {h.rows.length-alp-coa-on}</b></span></div>}
  <div className="seatBar" aria-hidden="true"><i style={{width:alp/1.5+'%'}}/><i style={{width:coa/1.5+'%'}}/></div>
- <p>{h.majority} seats for a majority · {Object.entries(h.tally).sort((a,b)=>b[1]-a[1]).map(([id,n])=>h.names[id]+' '+n).join(' · ')}</p>
+ <p>{h.majority} seats for a majority · {Object.entries(h.tally).sort((a,b)=>b[1]-a[1]).map(([id,n])=>(trial&&id==='KAP'?'Katter’s Party':h.names[id])+' '+n).join(' · ')}</p>
  <p>National TPP · Labor {h.tpp.toFixed(2)}% · Coalition {(100-h.tpp).toFixed(2)}% · First Preferences · Labor {h.votes.ALP.toFixed(2)}% · Coalition {h.votes.COA.toFixed(2)}% · Greens {h.votes.GRN.toFixed(2)}%</p>
  {upcoming&&<details className="campaignGuide"><summary>How the National Campaign Works</summary>
  <p>Both parties choose stops from the national forecast before local card effects. Parties short of a majority favour attack. Parties with a majority favour defence. Each starts with 6 funds, gains 2 before each turn and can hold 8.</p>
@@ -38,7 +39,7 @@ export function HouseDetails({result:h,reports,upcoming,done,head}:BoardProps&{h
 export function HouseBoard(props:BoardProps){
  const {result:h,reports,upcoming,done}=props
  const alp=h.tally.ALP??0,coa=h.tally.COA??0,latest=reports.at(-1)
- const outcome=h.government?h.names[h.government]+' majority':done?'Hung parliament':'No projected majority'
+ const outcome=h.government?h.names[h.government]+' majority':done?trial?'Hung Parliament':'Hung parliament':'No projected majority'
  return <div className="house">
  <details>
  <summary><span>{done?'House Results':'House Forecast'} · {outcome}</span>

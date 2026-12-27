@@ -1,0 +1,1453 @@
+[
+ {
+  "id": "ECON_01",
+  "title": "RBA Statement on Monetary Policy",
+  "question": "The Reserve Bank warns inflation is still too high. Mortgage holders are hurting.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b3_13.webp",
+   "alt": "A daytime outdoor view of the Campbell shops in Australia, showing local businesses, parking spaces, and modern low-rise apartment buildings in the background.",
+   "pos": "50% 40%",
+   "credit": "Photo: Nick-D · Wikimedia Commons · CC BY-SA 4.0"
+  },
+  "options": [
+   {
+    "text": "Back the Reserve Bank’s independence and promise budget savings to help bring inflation down.",
+    "swing": {},
+    "national": 0.2
+   },
+   {
+    "text": "Publicly criticise the Reserve Bank’s rate rises for hurting mortgage holders.",
+    "swing": {
+     "Outer Metro": 0.4
+    },
+    "confidence": 5
+   },
+   {
+    "text": "Offer targeted mortgage-offset and small-business overdraft relief.",
+    "swing": {
+     "Outer Metro": 0.3
+    },
+    "power": -15,
+    "confidence": 10
+   }
+  ]
+ },
+ {
+  "id": "ECON_02",
+  "title": "Supermarket Price Inquiry",
+  "question": "A new report finds grocery margins far above global peers.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b2_22.webp",
+   "alt": "The illuminated entrance to a Coles supermarket with red signage and rows of red shopping trolleys outside.",
+   "pos": "50% 35%",
+   "credit": "Photo: Orderinchaos · Wikimedia Commons · CC BY-SA 4.0"
+  },
+  "options": [
+   {
+    "text": "Back a mandatory grocery code with divestiture powers.",
+    "swing": {
+     "Rural": 0.3,
+     "Outer Metro": 0.25
+    },
+    "unity": -5
+   },
+   {
+    "text": "Cut fuel excise and supply-chain energy costs instead.",
+    "swing": {
+     "Provincial": 0.3,
+     "Outer Metro": 0.2
+    }
+   },
+   {
+    "text": "Warn against heavy-handed price controls.",
+    "swing": {
+     "Inner Metro": 0.2,
+     "Outer Metro": -0.15
+    },
+    "power": 10
+   }
+  ]
+ },
+ {
+  "id": "HOUS_01",
+  "title": "Migration and the Skills Shortage",
+  "question": "Builders say they need more tradies; voters say there are too many people and not enough homes.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b3_34.webp",
+   "alt": "A smiling family holding an Australian flag at an outdoor citizenship ceremony.",
+   "pos": "50% 15%",
+   "credit": "Photo: DIAC images · Wikimedia Commons · CC BY 2.0"
+  },
+  "options": [
+   {
+    "text": "Cut migration sharply while exempting rural health workers and trades.",
+    "swing": {
+     "Outer Metro": 0.4,
+     "Rural": 0.3
+    }
+   },
+   {
+    "text": "Impose a hard freeze on non-essential visas.",
+    "swing": {
+     "Outer Metro": 0.55,
+     "Rural": 0.45,
+     "Inner Metro": -0.4
+    },
+    "confidence": 5
+   },
+   {
+    "text": "Focus on zoning reform and TAFE trade training rather than blunt caps.",
+    "swing": {
+     "Inner Metro": 0.3,
+     "Outer Metro": -0.2
+    },
+    "confidence": 10
+   }
+  ]
+ },
+ {
+  "id": "HOUS_02",
+  "title": "The Renters’ Crisis",
+  "question": "Rents in the inner and middle suburbs are up again. Renters are now a voting bloc.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b2_24.webp",
+   "alt": "An elevated view of Australian suburban housing and apartment buildings under construction in Redcliffe, Queensland.",
+   "pos": "50% 60%",
+   "credit": "Photo: Kgbo · Wikimedia Commons · CC BY-SA 4.0"
+  },
+  "options": [
+   {
+    "text": "Expand Rent Assistance and back build-to-rent.",
+    "swing": {
+     "Inner Metro": 0.3
+    },
+    "confidence": 5
+   },
+   {
+    "text": "Let first-home buyers use up to $50,000 of their super for a deposit.",
+    "swing": {
+     "Outer Metro": 0.4,
+     "Inner Metro": 0.15
+    }
+   },
+   {
+    "text": "Offer tax incentives for five-year capped leases.",
+    "swing": {
+     "Outer Metro": 0.2
+    },
+    "power": 5
+   }
+  ]
+ },
+ {
+  "id": "ENER_02",
+  "title": "East-Coast Gas and Manufacturing",
+  "question": "Manufacturers say gas prices are shutting factories.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b4_72.webp",
+   "alt": "The entrance and industrial structures of the Osborne Cogeneration power station behind a security fence.",
+   "pos": "50% 40%",
+   "credit": "Photo: Marcus Wong · Wikimedia Commons · CC BY-SA 3.0"
+  },
+  "options": [
+   {
+    "text": "Enforce a domestic gas reservation and fast-track new gas basins.",
+    "swing": {
+     "Provincial": 0.45,
+     "Rural": 0.3
+    }
+   },
+   {
+    "text": "Offer co-investment grants to electrify smelters.",
+    "swing": {
+     "Inner Metro": 0.3,
+     "Provincial": 0.15
+    },
+    "power": -15,
+    "confidence": 10
+   },
+   {
+    "text": "Cut green tape and resource taxes.",
+    "swing": {
+     "WA": 0.35,
+     "QLD": 0.35
+    },
+    "power": 10
+   }
+  ]
+ },
+ {
+  "id": "HLTH_01",
+  "title": "Hospital Ramping and GP Gap Fees",
+  "question": "Ambulances are ramped outside emergency departments and gap fees are rising.",
+  "photo": {
+   "src": "assets/img/qcards/camp_hlth_01.webp",
+   "alt": "An Australian ambulance vehicle parked under the covered emergency entrance of Caloundra Hospital.",
+   "pos": "50% 60%",
+   "credit": "Photo: Chris Olszewski · Wikimedia Commons · CC BY-SA 4.0"
+  },
+  "options": [
+   {
+    "text": "Fund joint urgent-care clinics and hospital beds with the states.",
+    "swing": {
+     "Outer Metro": 0.3,
+     "Provincial": 0.3
+    }
+   },
+   {
+    "text": "Audit the health bureaucracy and boost rural GP rebates.",
+    "swing": {
+     "Rural": 0.3
+    },
+    "unity": 5,
+    "confidence": 5
+   },
+   {
+    "text": "Blame the states for hospital waits, and fund mental-health services instead.",
+    "swing": {
+     "Provincial": -0.15
+    },
+    "national": 0.1,
+    "confidence": 5
+   }
+  ]
+ },
+ {
+  "id": "IR_01",
+  "title": "Working from Home Showdown",
+  "question": "Employers want staff back in the office; workers want flexibility in law.",
+  "photo": {
+   "src": "assets/img/qcards/camp_ir_01.webp",
+   "alt": "A crowd of people gathered for an Australian Services Union rally outside the Victorian Parliament building.",
+   "pos": "50% 90%",
+   "credit": "Photo: Philip Mallis · Wikimedia Commons · CC BY-SA 4.0"
+  },
+  "options": [
+   {
+    "text": "Enshrine enforceable flexible work and a right to disconnect.",
+    "swing": {
+     "Outer Metro": 0.4
+    },
+    "power": -5
+   },
+   {
+    "text": "Back flexible-work rights, but exempt small businesses with fewer than 50 staff.",
+    "swing": {
+     "Outer Metro": 0.25,
+     "Provincial": 0.2
+    }
+   },
+   {
+    "text": "Mandate a public-service return to the office and repeal the new rules.",
+    "swing": {
+     "Rural": 0.3,
+     "Outer Metro": -0.45,
+     "ACT": -0.45
+    },
+    "confidence": 10
+   }
+  ]
+ },
+ {
+  "id": "B2_20",
+  "title": "Small-Business Insolvencies",
+  "question": "Small businesses are folding at the fastest rate in a decade.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b2_16.webp",
+   "alt": "An upward-looking view of tall commercial skyscrapers in the Melbourne central business district under a cloudy sky.",
+   "pos": "50% 100%",
+   "credit": "Photo: Marek Ślusarczyk (Tupungato) Photo gallery · Wikimedia Commons · CC BY 3.0"
+  },
+  "options": [
+   {
+    "text": "Make the $30,000 instant asset write-off permanent.",
+    "swing": {
+     "Outer Metro": 0.35,
+     "Provincial": 0.3
+    },
+    "power": -10
+   },
+   {
+    "text": "Offer targeted power-bill grants for cafes and tradies, funded by budget offsets.",
+    "swing": {
+     "Outer Metro": 0.2
+    },
+    "confidence": 5
+   },
+   {
+    "text": "Make big companies pay small suppliers within 20 days, and fund free financial counselling for struggling owners.",
+    "swing": {
+     "Outer Metro": 0.25,
+     "Provincial": 0.15,
+     "Inner Metro": 0.15
+    },
+    "unity": 5
+   }
+  ]
+ },
+ {
+  "id": "B2_21",
+  "title": "Bracket Creep and Tax Indexation",
+  "question": "Inflation is pushing workers into higher tax brackets without a real pay rise.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b2_21.webp",
+   "alt": "Exterior facade of Parliament House in Canberra under a blue sky with scattered clouds.",
+   "pos": "50% 90%",
+   "credit": "Photo: Dietmar Rabich · Wikimedia Commons · CC BY-SA 4.0"
+  },
+  "options": [
+   {
+    "text": "Restore a low- and middle-income tax offset, funded by property and super tax curbs.",
+    "swing": {
+     "Outer Metro": 0.4,
+     "Provincial": 0.2,
+     "Inner Metro": -0.15
+    },
+    "confidence": 5
+   },
+   {
+    "text": "Index income-tax brackets to inflation once it returns to the 2–3% band.",
+    "swing": {
+     "Outer Metro": 0.25
+    },
+    "unity": 5
+   },
+   {
+    "text": "Deliver an immediate across-the-board income-tax cut.",
+    "swing": {
+     "Outer Metro": 0.35,
+     "Inner Metro": 0.2
+    }
+   }
+  ]
+ },
+ {
+  "id": "B2_22",
+  "title": "Childcare Subsidies or Family Tax Splitting",
+  "question": "Childcare is the second mortgage for young families, and single-income families feel left out.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b2_22.webp",
+   "alt": "The glowing entrance sign of a Coles supermarket in Australia with shopping trolleys lined up outside.",
+   "pos": "50% 35%",
+   "credit": "Photo: Orderinchaos · Wikimedia Commons · CC BY-SA 4.0"
+  },
+  "options": [
+   {
+    "text": "Guarantee three days a week of subsidised early education.",
+    "swing": {
+     "Outer Metro": 0.4,
+     "Inner Metro": 0.3
+    },
+    "power": -15
+   },
+   {
+    "text": "Introduce income-splitting tax relief for single-income parents.",
+    "swing": {
+     "Outer Metro": 0.45,
+     "Rural": 0.35,
+     "Inner Metro": -0.2
+    }
+   },
+   {
+    "text": "Fund flexible home-based and regional childcare grants.",
+    "swing": {
+     "Rural": 0.3,
+     "Outer Metro": 0.2
+    },
+    "confidence": 5
+   }
+  ]
+ },
+ {
+  "id": "B2_23",
+  "title": "International Student Caps",
+  "question": "Universities say student caps will gut them; renters say students are filling the rentals.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b2_23.webp",
+   "alt": "Spacious arrivals hall inside the Cairns Airport International Terminal with seating areas and cafes.",
+   "pos": "50% 30%",
+   "credit": "Photo: Chris Olszewski · Wikimedia Commons · CC BY-SA 4.0"
+  },
+  "options": [
+   {
+    "text": "Enforce strict international student caps tied to purpose-built student housing.",
+    "swing": {
+     "Outer Metro": 0.4,
+     "Inner Metro": -0.25
+    },
+    "unity": 5,
+    "confidence": 5
+   },
+   {
+    "text": "Exempt regional universities while tightening metropolitan student visas.",
+    "swing": {
+     "Provincial": 0.35,
+     "Outer Metro": 0.25
+    }
+   },
+   {
+    "text": "Scrap international student caps to protect the $48 billion education export sector.",
+    "swing": {
+     "Inner Metro": 0.35
+    },
+    "confidence": 5
+   }
+  ]
+ },
+ {
+  "id": "B2_24",
+  "title": "Rezoning Around Train Stations",
+  "question": "State planners want apartments around suburban train stations, and the locals are not happy.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b2_24.webp",
+   "alt": "An elevated view showing apartment buildings under construction near traditional suburban houses with green trees in Redcliffe, Queensland.",
+   "pos": "50% 60%",
+   "credit": "Photo: Kgbo · Wikimedia Commons · CC BY-SA 4.0"
+  },
+  "options": [
+   {
+    "text": "Back transit-oriented medium- and high-density housing near train hubs.",
+    "swing": {
+     "Inner Metro": 0.4,
+     "Outer Metro": -0.3
+    },
+    "unity": 5,
+    "confidence": 5
+   },
+   {
+    "text": "Restore council heritage vetoes and focus on greenfield outer-suburban estates.",
+    "swing": {
+     "Outer Metro": 0.4,
+     "Inner Metro": -0.3
+    },
+    "confidence": 5
+   },
+   {
+    "text": "Tie federal housing grants to dual-occupancy homes and townhouses.",
+    "swing": {
+     "Outer Metro": 0.2,
+     "Inner Metro": 0.15
+    }
+   }
+  ]
+ },
+ {
+  "id": "B2_27",
+  "title": "The NDIS Cost Blowout",
+  "question": "The NDIS is growing faster than the budget can bear.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b2_27.webp",
+   "alt": "A modern multi-story glass-fronted hospital building with landscaping in front under a bright blue sky.",
+   "pos": "50% 100%",
+   "credit": "Photo: Sandyx99 · Wikimedia Commons · CC BY-SA 4.0"
+  },
+  "options": [
+   {
+    "text": "Crack down on NDIS provider rorts and cap annual scheme growth at 8%.",
+    "swing": {
+     "Outer Metro": 0.3
+    },
+    "unity": 5
+   },
+   {
+    "text": "Call a royal commission into NDIS waste and redirect savings to hospitals.",
+    "swing": {
+     "Rural": 0.3,
+     "Inner Metro": -0.25
+    },
+    "confidence": 5
+   },
+   {
+    "text": "Expand foundational disability supports without tightening eligibility rules.",
+    "swing": {
+     "Inner Metro": 0.3
+    },
+    "power": -15,
+    "confidence": 5
+   }
+  ]
+ },
+ {
+  "id": "B3_10",
+  "title": "Pension Deeming Rates",
+  "question": "Pensioners say the deeming rates are eating their savings.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b2_22.webp",
+   "alt": "The brightly lit entrance of a Coles supermarket in Australia, featuring rows of red shopping carts and overhead signage.",
+   "pos": "50% 35%",
+   "credit": "Photo: Orderinchaos · Wikimedia Commons · CC BY-SA 4.0"
+  },
+  "options": [
+   {
+    "text": "Freeze pension deeming rates for two years and expand the Seniors Health Card.",
+    "swing": {
+     "Provincial": 0.4,
+     "Rural": 0.4,
+     "Outer Metro": 0.3
+    },
+    "power": -15
+   },
+   {
+    "text": "Let pensioners earn $400 a fortnight without losing pension payments.",
+    "swing": {
+     "Rural": 0.4,
+     "Outer Metro": 0.4
+    },
+    "power": 5
+   },
+   {
+    "text": "Introduce a targeted Medicare dental voucher for seniors.",
+    "swing": {
+     "Provincial": 0.35
+    },
+    "confidence": 10
+   }
+  ]
+ },
+ {
+  "id": "B3_13",
+  "title": "Super on Parental Leave",
+  "question": "Young couples say they cannot afford children.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b3_13.webp",
+   "alt": "An outdoor view of the Campbell local shopping strip with parked cars and modern apartment buildings in the background.",
+   "pos": "50% 40%",
+   "credit": "Photo: Nick-D · Wikimedia Commons · CC BY-SA 4.0"
+  },
+  "options": [
+   {
+    "text": "Lock in super on paid parental leave and expand shared-care flexibility.",
+    "swing": {
+     "Inner Metro": 0.35,
+     "Outer Metro": 0.35
+    },
+    "unity": 5
+   },
+   {
+    "text": "Introduce a $10,000 newborn family tax-offset bonus.",
+    "swing": {
+     "Outer Metro": 0.4,
+     "Rural": 0.4
+    },
+    "power": -15
+   },
+   {
+    "text": "Exempt small businesses from paid parental leave payroll administration.",
+    "swing": {
+     "Outer Metro": 0.25
+    },
+    "power": 5,
+    "confidence": 10
+   }
+  ]
+ },
+ {
+  "id": "B3_19",
+  "title": "High-Speed Rail or Highway Blackspots",
+  "question": "High-speed rail or fixing the highways: you cannot afford both.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b2_16.webp",
+   "alt": "An upward-looking view of the modern skyscrapers in the Melbourne central business district.",
+   "pos": "50% 100%",
+   "credit": "Photo: Marek Ślusarczyk (Tupungato) Photo gallery · Wikimedia Commons · CC BY 3.0"
+  },
+  "options": [
+   {
+    "text": "Fund early tunnel works for Sydney–Newcastle fast rail.",
+    "swing": {
+     "Provincial": 0.4,
+     "Inner Metro": 0.3,
+     "NSW": 0.4
+    },
+    "power": -15
+   },
+   {
+    "text": "Shelve fast rail and fix Bruce, Pacific and Hume highway black spots.",
+    "swing": {
+     "Rural": 0.45,
+     "Outer Metro": 0.3
+    }
+   },
+   {
+    "text": "Partner with super funds on Geelong, Newcastle and Wollongong rail upgrades.",
+    "swing": {
+     "Provincial": 0.3
+    },
+    "power": 5,
+    "confidence": 10
+   }
+  ]
+ },
+ {
+  "id": "B3_33",
+  "title": "A Global Minimum Tax",
+  "question": "Multinationals and tech giants pay little tax here, and voters know it.",
+  "photo": {
+   "src": "assets/img/qcards/camp_alp_03.webp",
+   "alt": "The interior chamber of the Australian House of Representatives with green leather benches and desks arranged in a semicircle.",
+   "pos": "50% 30%",
+   "credit": "Photo: JJ Harrison (https://www.jjharrison.com.au/) · Wikimedia Commons · CC BY-SA 3.0"
+  },
+  "options": [
+   {
+    "text": "Enforce the 15% global minimum corporate tax strictly.",
+    "swing": {
+     "Inner Metro": 0.35,
+     "Outer Metro": 0.35
+    },
+    "power": 10
+   },
+   {
+    "text": "Introduce a digital services turnover levy on foreign tech giants.",
+    "swing": {
+     "Outer Metro": 0.4,
+     "Rural": 0.4
+    },
+    "confidence": -5
+   },
+   {
+    "text": "Keep corporate tax rates competitive to attract regional tech headquarters.",
+    "swing": {
+     "Inner Metro": 0.2,
+     "Outer Metro": -0.25
+    },
+    "confidence": 10
+   }
+  ]
+ },
+ {
+  "id": "B4_11",
+  "title": "Childcare Safety and Fee Caps",
+  "question": "A childcare safety scandal has parents demanding audits and fee caps.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b3_13.webp",
+   "alt": "A suburban Australian shopping strip with parked cars and local businesses under a clear blue sky.",
+   "pos": "50% 40%",
+   "credit": "Photo: Nick-D · Wikimedia Commons · CC BY-SA 4.0"
+  },
+  "options": [
+   {
+    "text": "Double unannounced safety inspections and cap daily childcare fees.",
+    "swing": {
+     "Outer Metro": 0.45,
+     "Inner Metro": 0.45
+    },
+    "unity": 5,
+    "power": -15
+   },
+   {
+    "text": "Offer direct per-child tax credits usable for family and grandparent care.",
+    "swing": {
+     "Outer Metro": 0.4,
+     "Rural": 0.4,
+     "Inner Metro": -0.15
+    }
+   },
+   {
+    "text": "Fund not-for-profit centres in regional and suburban childcare deserts.",
+    "swing": {
+     "Rural": 0.4,
+     "Outer Metro": 0.4
+    },
+    "power": -5,
+    "confidence": 10
+   }
+  ]
+ },
+ {
+  "id": "B4_13",
+  "title": "Private Health Rebates and Regional Maternity",
+  "question": "Private health premiums keep rising, and country maternity wards keep closing.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b4_13.webp",
+   "alt": "An exterior view of the Fiona Stanley Hospital building in Australia on an overcast day.",
+   "pos": "50% 55%",
+   "credit": "Photo: Evad37 · Wikimedia Commons · CC0"
+  },
+  "options": [
+   {
+    "text": "Require insurers to return 90% of premiums in benefits and fund regional maternity wards.",
+    "swing": {
+     "Outer Metro": 0.4,
+     "Provincial": 0.4,
+     "Inner Metro": 0.3
+    },
+    "confidence": -5
+   },
+   {
+    "text": "Restore the 30% private health rebate and abolish the Medicare Levy Surcharge.",
+    "swing": {
+     "Inner Metro": 0.4,
+     "Outer Metro": 0.4
+    },
+    "power": -15
+   },
+   {
+    "text": "Redirect private-insurance subsidies into public hospital surgery.",
+    "swing": {
+     "Provincial": 0.35,
+     "Outer Metro": 0.35,
+     "Inner Metro": -0.4
+    },
+    "confidence": 10
+   }
+  ]
+ },
+ {
+  "id": "B4_14",
+  "title": "Dental Care in Medicare",
+  "question": "Dental care is the one big gap in Medicare.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b4_14.webp",
+   "alt": "An aerial view of the large Royal Melbourne Hospital complex surrounded by city streets and buildings.",
+   "pos": "50% 35%",
+   "credit": "Photo: WalkingMelbourne (talk) · Wikimedia Commons · CC BY 3.0"
+  },
+  "options": [
+   {
+    "text": "Phase dental into Medicare for pensioners, cardholders and under-25s.",
+    "swing": {
+     "Outer Metro": 0.4,
+     "Provincial": 0.4
+    },
+    "power": -15,
+    "confidence": 5
+   },
+   {
+    "text": "Expand Child Dental Benefits and fund rural mobile dental vans.",
+    "swing": {
+     "Rural": 0.35,
+     "Outer Metro": 0.35
+    },
+    "unity": 5
+   },
+   {
+    "text": "Defer universal dental care until the budget returns to surplus.",
+    "swing": {
+     "Inner Metro": 0.2,
+     "Outer Metro": -0.3
+    },
+    "confidence": 10
+   }
+  ]
+ },
+ {
+  "id": "B4_15",
+  "title": "Power Bill Rebates or Tariff Reform",
+  "question": "Power-bill relief is ending, and network charges are the real problem.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b4_15.webp",
+   "alt": "A wind farm with numerous large wind turbines set across rolling green and golden hills under a clear blue sky, with a winding country road in the foreground.",
+   "pos": "50% 100%",
+   "credit": "Photo: Nick-D · Wikimedia Commons · CC BY-SA 4.0"
+  },
+  "options": [
+   {
+    "text": "Extend $300 power-bill relief and cap daily supply charges.",
+    "swing": {
+     "Outer Metro": 0.4,
+     "Provincial": 0.4
+    },
+    "power": -10,
+    "confidence": 10
+   },
+   {
+    "text": "Force network companies to cut what they charge for poles and wires, and scrap green levies on bills.",
+    "swing": {
+     "Outer Metro": 0.45,
+     "Rural": 0.45,
+     "Inner Metro": -0.3
+    },
+    "confidence": 5
+   },
+   {
+    "text": "Fund free home-insulation and heat-pump upgrades for renters.",
+    "swing": {
+     "Inner Metro": 0.35,
+     "Outer Metro": 0.2
+    }
+   }
+  ]
+ },
+ {
+  "id": "B4_17",
+  "title": "Public Housing Targets or Private Supply",
+  "question": "Social housing waitlists are years long.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b4_17.webp",
+   "alt": "Modern multi-storey apartment buildings under construction with a large crane visible against an overcast sky.",
+   "pos": "50% 85%",
+   "credit": "Photo: OSX · Wikimedia Commons · Public domain"
+  },
+  "options": [
+   {
+    "text": "Create a federal Public Housing Corps to build 50,000 homes.",
+    "swing": {
+     "Inner Metro": 0.4,
+     "Provincial": 0.4
+    },
+    "power": -15
+   },
+   {
+    "text": "Cut developer taxes to spur entry-level private builds.",
+    "swing": {
+     "Outer Metro": 0.4,
+     "Inner Metro": -0.25
+    },
+    "power": 5,
+    "confidence": 10
+   },
+   {
+    "text": "Convert surplus defence and federal land into key-worker housing.",
+    "swing": {
+     "Inner Metro": 0.3,
+     "Outer Metro": 0.3
+    },
+    "unity": 5
+   }
+  ]
+ },
+ {
+  "id": "B4_18",
+  "title": "The 5% Deposit Guarantee",
+  "question": "First-home buyers want help with the deposit.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b3_03.webp",
+   "alt": "An aerial drone view looking down onto an Australian suburban street lined with modern houses and solar panel installations.",
+   "pos": "50% 60%",
+   "credit": "Photo: Benlisquare · Wikimedia Commons · CC BY-SA 4.0"
+  },
+  "options": [
+   {
+    "text": "Expand 5% deposit guarantees strictly for newly built homes.",
+    "swing": {
+     "Outer Metro": 0.4
+    },
+    "unity": 5
+   },
+   {
+    "text": "Make mortgage interest tax-deductible for the first five years on new builds.",
+    "swing": {
+     "Outer Metro": 0.5,
+     "Inner Metro": -0.15
+    },
+    "power": -15,
+    "confidence": 5
+   },
+   {
+    "text": "Scrap buyer grants and fund suburban trunk infrastructure instead.",
+    "swing": {
+     "Inner Metro": 0.3,
+     "Outer Metro": -0.3
+    },
+    "confidence": 5
+   }
+  ]
+ },
+ {
+  "id": "B4_22",
+  "title": "Pipes Before Houses",
+  "question": "Land is ready for 100,000 homes, but the pipes and power are not.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b3_03.webp",
+   "alt": "Aerial view of an Australian suburban street showing modern houses with gray and white roofs, solar panels, and a dividing road.",
+   "pos": "50% 60%",
+   "credit": "Photo: Benlisquare · Wikimedia Commons · CC BY-SA 4.0"
+  },
+  "options": [
+   {
+    "text": "Inject $3 billion into water, sewerage and power connections for 100,000 new lots.",
+    "swing": {
+     "Outer Metro": 0.45,
+     "Provincial": 0.45
+    },
+    "power": -10
+   },
+   {
+    "text": "Tie infrastructure grants to “use-it-or-lose-it” council approval deadlines.",
+    "swing": {
+     "Outer Metro": 0.3
+    },
+    "unity": 5
+   },
+   {
+    "text": "Prioritise inner-city brownfield infill over outer-suburban estates.",
+    "swing": {
+     "Inner Metro": 0.4,
+     "Outer Metro": -0.35
+    },
+    "confidence": 10
+   }
+  ]
+ },
+ {
+  "id": "B4_27",
+  "title": "Outer-Suburban Hospitals and Urgent Care",
+  "question": "Outer-suburban emergency departments are overflowing.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b4_13.webp",
+   "alt": "Exterior view of the modern Fiona Stanley Hospital building under a cloudy sky.",
+   "pos": "50% 55%",
+   "credit": "Photo: Evad37 · Wikimedia Commons · CC0"
+  },
+  "options": [
+   {
+    "text": "Open 40 additional Medicare Urgent Care Clinics.",
+    "swing": {
+     "Outer Metro": 0.45,
+     "Provincial": 0.45
+    },
+    "power": -10,
+    "confidence": 5
+   },
+   {
+    "text": "Triple after-hours bulk-billing incentives for family GPs.",
+    "swing": {
+     "Outer Metro": 0.4,
+     "Rural": 0.4
+    },
+    "unity": 5
+   },
+   {
+    "text": "Tie any extra hospital money to states hitting emergency wait-time targets, with no new federal clinics.",
+    "swing": {
+     "Outer Metro": 0.2,
+     "Rural": 0.15,
+     "Inner Metro": -0.1
+    },
+    "unity": 5,
+    "power": 5,
+    "confidence": 10
+   }
+  ]
+ },
+ {
+  "id": "B4_36",
+  "title": "The Critical Minerals Price Slump",
+  "question": "Lithium and nickel prices have crashed and mines are closing.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b2_16.webp",
+   "alt": "Looking up at towering modern skyscrapers in the Melbourne central business district against a cloudy sky.",
+   "pos": "50% 100%",
+   "credit": "Photo: Marek Ślusarczyk (Tupungato) Photo gallery · Wikimedia Commons · CC BY 3.0"
+  },
+  "options": [
+   {
+    "text": "Introduce a 10% Critical Minerals Production Tax Credit.",
+    "swing": {
+     "Rural": 0.3,
+     "WA": 0.55,
+     "QLD": 0.55
+    },
+    "power": -10
+   },
+   {
+    "text": "Negotiate allied strategic-stockpile off-take agreements.",
+    "swing": {
+     "WA": 0.4,
+     "SA": 0.4
+    },
+    "unity": 5
+   },
+   {
+    "text": "Avoid mining bailouts and focus on worker retraining.",
+    "swing": {
+     "Inner Metro": 0.2,
+     "Rural": -0.4,
+     "WA": -0.65
+    },
+    "confidence": 10
+   }
+  ]
+ },
+ {
+  "id": "B4_37",
+  "title": "Payments for Transmission-Line Neighbours",
+  "question": "Farmers want to be paid for the transmission lines across their land.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b2_25.webp",
+   "alt": "An electric power transmission tower standing in a rural field in Mardella, Western Australia under a cloudy blue sky.",
+   "pos": "50% 50%",
+   "credit": "Photo: Calistemon · Wikimedia Commons · CC BY-SA 4.0"
+  },
+  "options": [
+   {
+    "text": "Guarantee yearly payments for hosting the lines, and halve power bills in nearby towns.",
+    "swing": {
+     "Rural": 0.4,
+     "Inner Metro": 0.2
+    }
+   },
+   {
+    "text": "Mandate underground power lines near regional towns.",
+    "swing": {
+     "Rural": 0.45,
+     "Inner Metro": -0.15
+    },
+    "power": -15,
+    "confidence": 10
+   },
+   {
+    "text": "Pause new transmission lines and build local gas and nuclear plants.",
+    "swing": {
+     "Rural": 0.5,
+     "Inner Metro": -0.4
+    },
+    "confidence": 5
+   }
+  ]
+ },
+ {
+  "id": "B4_58",
+  "title": "Fighting the $2.7 Billion Scam Epidemic",
+  "question": "Scammers stole $2.7 billion from Australians last year.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b2_22.webp",
+   "alt": "The brightly lit entrance to a Coles supermarket in Australia, featuring shopping trolleys and aisle signage.",
+   "pos": "50% 35%",
+   "credit": "Photo: Orderinchaos · Wikimedia Commons · CC BY-SA 4.0"
+  },
+  "options": [
+   {
+    "text": "Mandate scam-victim reimbursement by banks, telcos and social media platforms.",
+    "swing": {
+     "Outer Metro": 0.45,
+     "Provincial": 0.45,
+     "Rural": 0.45,
+     "Inner Metro": 0.3
+    },
+    "confidence": -5
+   },
+   {
+    "text": "Launch a national register of SMS senders, with fines of up to 10% of revenue for tech platforms.",
+    "swing": {
+     "Outer Metro": 0.35,
+     "Rural": 0.35
+    },
+    "unity": 5
+   },
+   {
+    "text": "Focus on consumer awareness and voluntary banking checks.",
+    "swing": {
+     "Outer Metro": -0.3,
+     "Provincial": -0.3
+    },
+    "power": 5,
+    "confidence": 10
+   }
+  ]
+ },
+ {
+  "id": "B4_61",
+  "title": "Community Sport Grants and the 2032 Legacy",
+  "question": "Junior sport is booming ahead of the Brisbane Olympics, but the clubs are broke.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b4_61.webp",
+   "alt": "An Australian local community sports ground with a small canteen shelter, trees, and signage for the local football and little athletics clubs.",
+   "pos": "50% 60%",
+   "credit": "Photo: Bluedawe · Wikimedia Commons · CC BY-SA 3.0"
+  },
+  "options": [
+   {
+    "text": "Fund $400 million for women’s change rooms and $150 vouchers for junior sport.",
+    "swing": {
+     "Outer Metro": 0.45,
+     "Provincial": 0.45,
+     "Rural": 0.3
+    },
+    "power": -10
+   },
+   {
+    "text": "Require independent Sport Australia merit assessment for all grants.",
+    "swing": {
+     "Inner Metro": 0.3
+    },
+    "unity": 5,
+    "confidence": 10
+   },
+   {
+    "text": "Focus Olympic legacy grants on regional Queensland and NSW sporting hubs.",
+    "swing": {
+     "Rural": 0.4,
+     "QLD": 0.4,
+     "VIC": -0.15
+    }
+   }
+  ]
+ },
+ {
+  "id": "ALP_01",
+  "party": "ALP",
+  "title": "Greens and Teals versus Mining",
+  "question": "Inner-city voters want tougher environment laws; WA and Queensland want the mines left alone.",
+  "photo": {
+   "src": "assets/img/qcards/camp_alp_01.webp",
+   "alt": "A line of wind turbines silhouetted against a dramatic sunset sky in Western Australia.",
+   "pos": "50% 50%",
+   "credit": "Photo: Leon Brooks · Wikimedia Commons · Public domain"
+  },
+  "options": [
+   {
+    "text": "Tighten environment laws and speed up renewables.",
+    "swing": {
+     "Inner Metro": 0.45,
+     "WA": -0.4,
+     "QLD": -0.4
+    },
+    "confidence": 5
+   },
+   {
+    "text": "Protect WA and Queensland resource exports.",
+    "swing": {
+     "Inner Metro": -0.3,
+     "WA": 0.3,
+     "QLD": 0.3
+    },
+    "unity": 5,
+    "confidence": 5
+   },
+   {
+    "text": "Offer an integrity and gambling-ad ban package instead.",
+    "swing": {
+     "Inner Metro": 0.3
+    },
+    "unity": 5
+   }
+  ]
+ },
+ {
+  "id": "B3_45",
+  "party": "ALP",
+  "title": "Outer-Suburban MPs Want Action",
+  "question": "Outer-suburban Labor MPs want action on migration and bills.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b3_34.webp",
+   "alt": "A smiling family holding a small Australian flag at an outdoor citizenship ceremony.",
+   "pos": "50% 15%",
+   "credit": "Photo: DIAC images · Wikimedia Commons · CC BY 2.0"
+  },
+  "options": [
+   {
+    "text": "Tighten temporary visa caps and extend power-bill rebates.",
+    "swing": {
+     "Outer Metro": 0.4,
+     "Inner Metro": -0.25,
+     "QLD": 0.4
+    }
+   },
+   {
+    "text": "Stay on message with Medicare and wages growth.",
+    "swing": {
+     "Inner Metro": 0.2,
+     "Outer Metro": -0.2
+    },
+    "unity": 5,
+    "confidence": 5
+   },
+   {
+    "text": "Deploy outer-suburban ministers on a mortgage-belt campaign blitz.",
+    "swing": {
+     "Outer Metro": 0.3
+    },
+    "unity": 5
+   }
+  ]
+ },
+ {
+  "id": "B4_71",
+  "party": "ALP",
+  "title": "Premiers Demand Hospital Money",
+  "question": "State premiers want an emergency hospital top-up.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b4_71.webp",
+   "alt": "An Ambulance Service of NSW Mercedes-Benz Sprinter vehicle parked on grass with its side doors open and a prepared stretcher trolley outside.",
+   "pos": "50% 50%",
+   "credit": "Photo: Bidgee · Wikimedia Commons · CC BY 3.0"
+  },
+  "options": [
+   {
+    "text": "Announce an emergency $2.5 billion federal hospital-bed top-up.",
+    "swing": {
+     "Outer Metro": 0.4,
+     "Provincial": 0.4
+    },
+    "power": -15
+   },
+   {
+    "text": "Hold firm on National Health Reform funding caps.",
+    "swing": {
+     "Inner Metro": 0.2
+    },
+    "confidence": 5
+   },
+   {
+    "text": "Tie extra hospital grants to emergency-department wait-time targets.",
+    "swing": {
+     "Outer Metro": 0.3
+    },
+    "unity": 5
+   }
+  ]
+ },
+ {
+  "id": "B4_72",
+  "party": "ALP",
+  "title": "Resource MPs Demand a Gas Guarantee",
+  "question": "WA and Queensland Labor MPs want a long-term gas guarantee.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b4_72.webp",
+   "alt": "The entrance gate and signage of the Osborne Cogeneration power station in Australia, featuring modern gas generation equipment.",
+   "pos": "50% 40%",
+   "credit": "Photo: Marcus Wong · Wikimedia Commons · CC BY-SA 3.0"
+  },
+  "options": [
+   {
+    "text": "Back gas beyond 2050, as the Future Gas Strategy sets out.",
+    "swing": {
+     "Provincial": 0.35,
+     "Inner Metro": -0.45,
+     "WA": 0.5,
+     "QLD": 0.5
+    }
+   },
+   {
+    "text": "Phase down domestic gas and ban new offshore exploration permits.",
+    "swing": {
+     "Inner Metro": 0.5,
+     "WA": -0.65,
+     "QLD": -0.65
+    },
+    "unity": -10,
+    "confidence": 10
+   },
+   {
+    "text": "Emphasise gas strictly for heavy industry and grid firming.",
+    "swing": {
+     "Inner Metro": 0.2,
+     "WA": 0.2
+    },
+    "unity": 5
+   }
+  ]
+ },
+ {
+  "id": "B4_73",
+  "party": "ALP",
+  "title": "The Rank and File Push Rent Caps",
+  "question": "Labor members want caps on rent increases.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b3_03.webp",
+   "alt": "An aerial photograph of a typical Australian suburban street in Canberra showing residential houses and rooftops with solar panels.",
+   "pos": "50% 60%",
+   "credit": "Photo: Benlisquare · Wikimedia Commons · CC BY-SA 4.0"
+  },
+  "options": [
+   {
+    "text": "Offer federal incentives for states adopting annual inflation-linked rent caps.",
+    "swing": {
+     "Inner Metro": 0.4,
+     "Outer Metro": -0.3
+    }
+   },
+   {
+    "text": "Reject rent freezes and focus on building new housing supply.",
+    "swing": {
+     "Outer Metro": 0.3,
+     "Inner Metro": -0.3
+    },
+    "confidence": 5
+   },
+   {
+    "text": "Back a national ban on no-grounds evictions.",
+    "swing": {
+     "Inner Metro": 0.35,
+     "Outer Metro": 0.35
+    },
+    "unity": 5,
+    "confidence": -5
+   }
+  ]
+ },
+ {
+  "id": "LNP_01",
+  "party": "COA",
+  "title": "The Nationals’ Coal and Nuclear Demand",
+  "question": "The Nationals want coal, gas and nuclear front and centre.",
+  "photo": {
+   "src": "assets/img/qcards/camp_lnp_01.webp",
+   "alt": "A clear view of the Kwinana Power Station featuring tall chimneys and electricity transmission pylons under a partly cloudy blue sky.",
+   "pos": "50% 85%",
+   "credit": "Photo: Calistemon · Wikimedia Commons · CC BY-SA 4.0"
+  },
+  "options": [
+   {
+    "text": "Back the Nationals on coal, gas and nuclear baseload.",
+    "swing": {
+     "Rural": 0.5,
+     "Inner Metro": -0.5
+    },
+    "unity": 5
+   },
+   {
+    "text": "Stick to a technology-neutral energy policy focused on lower bills.",
+    "swing": {
+     "Outer Metro": 0.2
+    },
+    "unity": -5
+   },
+   {
+    "text": "Let urban Liberals campaign on clean tech and emissions cuts.",
+    "swing": {
+     "Inner Metro": 0.45
+    },
+    "unity": -10
+   }
+  ]
+ },
+ {
+  "id": "B3_48",
+  "party": "COA",
+  "title": "Tax Cuts Now, or Debt First",
+  "question": "Your party room is split: tax cuts now, or pay down debt first.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b2_21.webp",
+   "alt": "Exterior facade and flagpole of Australian Parliament House in Canberra under a partly cloudy sky.",
+   "pos": "50% 90%",
+   "credit": "Photo: Dietmar Rabich · Wikimedia Commons · CC BY-SA 4.0"
+  },
+  "options": [
+   {
+    "text": "Deliver immediate small-business and fuel relief funded by bureaucracy cuts.",
+    "swing": {
+     "Outer Metro": 0.35
+    },
+    "confidence": 5
+   },
+   {
+    "text": "Prioritise debt reduction ahead of new tax cuts.",
+    "swing": {
+     "Inner Metro": 0.3,
+     "Outer Metro": -0.25
+    },
+    "unity": 5,
+    "confidence": 5
+   },
+   {
+    "text": "Promise ambitious personal income-tax relief from 1 July.",
+    "swing": {
+     "Outer Metro": 0.45
+    }
+   }
+  ]
+ },
+ {
+  "id": "B4_76",
+  "party": "COA",
+  "title": "Moderate MPs Demand Childcare and Parental Leave",
+  "question": "Suburban moderates want childcare and paid parental leave at the centre of the campaign.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b3_13.webp",
+   "alt": "An outdoor view of the suburban Campbell shops in Australia, showing storefronts, parked cars, and modern apartment buildings.",
+   "pos": "50% 40%",
+   "credit": "Photo: Nick-D · Wikimedia Commons · CC BY-SA 4.0"
+  },
+  "options": [
+   {
+    "text": "Match Labor’s 26 weeks of paid parental leave, and add flexible childcare rebates and a fund for women founders.",
+    "swing": {
+     "Inner Metro": 0.5,
+     "Outer Metro": 0.5
+    },
+    "power": -10
+   },
+   {
+    "text": "Introduce tax-deductible childcare funded by trimming industry grants.",
+    "swing": {
+     "Outer Metro": 0.4
+    },
+    "unity": 5
+   },
+   {
+    "text": "Keep the focus on income-tax relief and lower interest rates.",
+    "swing": {
+     "Rural": 0.2,
+     "Inner Metro": -0.35
+    },
+    "confidence": 10
+   }
+  ]
+ },
+ {
+  "id": "B4_77",
+  "party": "COA",
+  "title": "The Nationals Threaten Revolt over Farm Access",
+  "question": "Nationals threaten revolt over compulsory access to farmland for power lines.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b2_25.webp",
+   "alt": "A metal high-voltage power transmission tower standing in a dry rural field under a partly cloudy blue sky.",
+   "pos": "50% 50%",
+   "credit": "Photo: Calistemon · Wikimedia Commons · CC BY-SA 4.0"
+  },
+  "options": [
+   {
+    "text": "Guarantee landowners a veto over overhead transmission lines.",
+    "swing": {
+     "Rural": 0.55,
+     "Inner Metro": -0.3
+    },
+    "unity": 5
+   },
+   {
+    "text": "Triple landowner compensation and mandate independent arbitration.",
+    "swing": {
+     "Rural": 0.25
+    },
+    "unity": -5
+   },
+   {
+    "text": "Commit to undergrounding transmission lines in prime agricultural valleys.",
+    "swing": {
+     "Rural": 0.4
+    },
+    "power": -10
+   }
+  ]
+ },
+ {
+  "id": "B2_42",
+  "party": "COA",
+  "title": "The Nationals Want a Big-Tech Levy",
+  "question": "The Nationals want a levy on big tech to pay for regional mobile coverage.",
+  "photo": {
+   "src": "assets/img/qcards/camp_b2_42.webp",
+   "alt": "Warren Truss smiling at a podium during a National Party campaign launch with party branding in the background.",
+   "pos": "50% 45%",
+   "credit": "Photo: Bidgee · Wikimedia Commons · CC BY-SA 2.5 au"
+  },
+  "options": [
+   {
+    "text": "Back the Nationals’ regional telecommunications levy on big tech.",
+    "swing": {
+     "Rural": 0.45,
+     "Inner Metro": -0.15
+    },
+    "unity": 5
+   },
+   {
+    "text": "Fund $1 billion in low-earth-orbit satellite black spot grants from budget savings.",
+    "swing": {
+     "Rural": 0.3
+    },
+    "power": -10
+   },
+   {
+    "text": "Reject any new digital taxes.",
+    "swing": {
+     "Inner Metro": 0.2,
+     "Rural": -0.35
+    },
+    "confidence": 5
+   }
+  ]
+ }
+]

@@ -1029,3 +1029,17 @@ Rarity moves the vote by less than half a point, far under the brief’s five-po
 **Low Unity and Support.** Nobody gets stuck. Days at 33% or less are rare: under 1% for every sensible policy, and 4% for the one that only chases big numbers. A free Team Meeting or a legal plan could lift the low track on all of them. Policies that hold Team Meetings were above 33% Unity the next morning every time. Support came back at once in all but a few cases for the media policy. No campaign had four days in a row with one Diary and one Crew. These scripts seldom fall that low, so careless human play is still the open question.
 
 Still to do: 1,000 paired seeds before any release decision, and the same review for national campaigns.
+
+## B5 · National questions and the debate (28 December 2026)
+
+`EVENTS=… FROM=100 RULES=new OFFICE=open DECK=1 national-swing.mjs 12`: 72 national campaigns for each cell, on matched seeds. Mean seats gained over the opening forecast. Scripts, not people.
+
+| How questions are answered | Strong card play | Random card play | Weak card play |
+| --- | ---: | ---: | ---: |
+| No questions | 8.3 | -3.1 | -15.1 |
+| Random | 10.9 | -2.5 | -15.9 |
+| Bold | 12.2 | 1.0 | -13.0 |
+| Careful | 8.2 | -4.3 | -19.0 |
+| Smart | 11.1 | 0.6 | -14.1 |
+
+Card skill still decides most of it: strong play beats weak play by more than 20 seats whatever is answered. The answers are worth a few seats on top. Going for votes beats looking after Unity and Confidence, which is the thing to watch with players. The spread of results is about the same with questions as without.

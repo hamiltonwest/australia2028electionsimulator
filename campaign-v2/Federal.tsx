@@ -1,5 +1,8 @@
 import {seatVerdict} from './seatVerdict'
 import type {Wall} from './OfficeWall'
+import {NationalNight} from './NationalNight'
+import {NationalEvent,eventLine} from './NationalEvent'
+import {eventAt,ROUNDS} from './nationalEvents'
 import {OfficeDesk,OfficeOver,type Doing} from './OfficeDesk'
 import {act as officeAct,visitOf,type Office} from './office'
 import {guarded,spoiled} from './officeEffects'
@@ -58,7 +61,7 @@ const portraits={
 // The top bar needs one face, so the Coalition uses the member directory portrait there.
 const barArt={ALP:portraitOf('Anthony Albanese'),COA:portraitOf('Angus Taylor')}
 const key=(party:Party,scenario:Scenario,rules?:'new')=>trialPrefix+'campaign_national_1_'+party+'_'+scenario+(rules?'_newrules':'')
-const fresh=(party:Party,scenario:Scenario,base?:BaseCity,rules?:'new'):Leadership=>({...(rules?{rules,office:[],deck:true as const}:{}),experiment:trial||undefined,party,scenario,...(trial&&base?{base}:{}),seed:crypto.getRandomValues(new Uint32Array(1))[0],orders:[]})
+const fresh=(party:Party,scenario:Scenario,base?:BaseCity,rules?:'new'):Leadership=>({...(rules?{rules,office:[],deck:true as const,events:true as const}:{}),experiment:trial||undefined,party,scenario,...(trial&&base?{base}:{}),seed:crypto.getRandomValues(new Uint32Array(1))[0],orders:[]})
 function load(party:Party,scenario:Scenario,rules?:'new'){
  try{
   const raw=localStorage.getItem(key(party,scenario,rules))
@@ -113,7 +116,7 @@ export function Federal({back,start}:{back:()=>void,start?:{party:Party,scenario
 
 function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:boolean,save:Leadership,record:(s:Leadership)=>void,warning:string,back:()=>void}){
  const {party,orders,scenario}=save
- const {hq,officeDue,ground,receipts,previewTicket,reply,morning,base,baseFree,standing,standingHistory,tracks,pp,effects,result,reports,rival,issue,desk,polls,tour,trips}=useMemo(()=>leadership(save,d,window.ENGINE.count,defaults),[save])
+ const {hq,officeDue,ground,receipts,previewTicket,reply,morning,base,baseFree,standing,standingHistory,tracks,pp,effects,result,reports,rival,issue,desk,polls,tour,trips,asking,nights}=useMemo(()=>leadership(save,d,window.ENGINE.count,defaults),[save])
  const r=roles[party],turn=orders.length+1
  const ranked=useMemo(()=>[...result.rows].sort((a,b)=>a.margin-b.margin),[result])
  const [seat,target]=useState(()=>ranked.find(x=>x.winner===party||x.runner===party)!.name)
@@ -156,8 +159,13 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
  const [view,setView]=useState(0)
  const [planned,report]=useState<{projection:Projection,queued:boolean}>()
  const gallery=useRef<HTMLDialogElement>(null),act=useRef<(j:number)=>void>(undefined)
- const commit=(order:Order)=>{setSpread(undefined);remember(undefined);holdStop(-1);chooseVenue(undefined);redirect(undefined);report(undefined);setView(0);const {use,borrow,peek,...rest}=save;record({...rest,orders:[...orders,{...order,play:{...order.play!,...(use?{use}:{}),...(borrow?{borrow}:{}),...(peek?{peek}:{})}}],review:true})}
+ const commit=(order:Order)=>{setSpread(undefined);remember(undefined);holdStop(-1);chooseVenue(undefined);redirect(undefined);report(undefined);setView(0);const {use,borrow,peek,...rest}=save;record({...rest,orders:[...orders,{...order,play:{...order.play!,...(use?{use}:{}),...(borrow?{borrow}:{}),...(peek?{peek}:{})}}],review:orders.length+1<DAYS||!pp})}
  const [peeking,peekAt]=useState(false)
+ // Election night: the bar follows the count, so it never gives the result away.
+ const [counting,setCounting]=useState<{a:number,c:number,o:number,n:number}|null>(rival||archive?null:{a:0,c:0,o:0,n:0}),told_=counting?polls[orders.length-1]??result:result
+ // Phase E. A question waits after the dispatch, and what it did shows once before the next morning.
+ const [recap,setRecap]=useState<number>(),told=recap?nights[recap-1]:undefined
+ const reply_=(pick:number)=>{if(!asking)return;const k=eventAt(asking.turn),list=Array.from({length:k+1},(_,j)=>save.answers?.[j]??[]);list[k]=[...list[k],pick];if(asking.kind==='question'||list[k].length===ROUNDS)setRecap(asking.turn);record({...save,answers:list})}
  /** One more action in tonight’s visit, built from this screen’s own state, so a second tap changes nothing. */
  const visit=(o:Office,m:Doing)=>{const k=visitOf(o.day)-1,office=(save.office??[]).slice();office[k]=[...(office[k]??[]),officeAct(o,m)];peekAt(false);if(m.type==='next')setView(0);record({...save,office})}
  if(pp){
@@ -185,7 +193,9 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
   const close=ranked[0]
   const baseState=base?baseCities[base].state:undefined
   const printNews=save.ticket&&reply&&morning?strategyName(save.ticket.deal)+' · Rival '+strategyName(reply)+' · '+polls[DEAL_DAY].tally[party]+' → '+morning.tally[party]+' seats overnight':''
+  const night=nights[turn-2]
   const stories:Story[]=rival?[
+   ...(night?[{tag:'Last Night',hot:true,line:eventLine(night),title:night.title,text:night.kind==='debate'?night.answer+'.':'Your answer: '+night.answer}]:[]),
    ...(turn===DEAL_DAY+1&&printNews?[{tag:'Preferences',hot:true,line:printNews,title:'How-to-vote cards printed',text:'Both campaigns have issued their national recommendations. Local agreements take priority.'}]:[]),
    {tag:'Today',hot:true,line:issue.title+'. '+(issue.focus?'Win the headline for an extra swing in '+issue.focus:'Win the headline to move every state'),title:issue.title,text:issue.focus?'The day’s headline moves every state, with an extra swing in '+issue.focus+'.':'The day’s headline moves every state.',effects:['The higher pitch wins the headline']},
    {tag:'Rival',hot:true,line:rival.mode+' in '+rival.seat+'. Meet them for +0.5 pitch',title:rival.mode+' in '+rival.seat,text:'Play their stop to take them on, at some risk.',effects:['Meet them +0.5 pitch','Meet them +12 risk points']},
@@ -199,11 +209,11 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
   const day={turn:save.review?turn-1:turn,over:!rival&&!save.review,due:tour?.hearing?[{turn:tour.hearing.due,name:tour.hearing.state+' hearing due'}]:[]}
   const foeParty=party==='ALP'?'COA':'ALP',dailySeats=(p:string)=>polls.slice(0,orders.length+1).map(q=>q.tally[p]??0)
   const wall:Wall={unit:'seats',you:{name:partyNames[party],party},foe:{name:partyNames[foeParty],party:foeParty},yours:dailySeats(party),theirs:dailySeats(foeParty),target:result.majority,stops:orders.map(o=>o.seat),map:{kind:'national',seats:result.rows,standing}}
-  return <div className={'cdesk national'+(officeDue&&peeking?' peeking':'')+(rival&&!officeDue?'':' noHand')+(save.review?' reviewing':'')} data-view={view}>
+  return <div className={'cdesk national'+(officeDue&&peeking?' peeking':'')+(rival&&!officeDue&&!asking?'':' noHand')+(save.review?' reviewing':'')} data-view={view}>
    <TopBar party={party} portrait={barArt[party]} name={r.name} role={r.party+' · '+r.office} tracks={tracks} pp={pp} projection={planned?.projection} risk recent={effects.at(-1)} funds={rival?funds(desk):undefined} done={!rival} last={last}
-    score={{value:seats,unit:'seats',note:seats>=76?'Majority by '+(seats-75):'Need '+(76-seats)+' more',behind:seats<76}}
-    tally={houseSlices(result.tally,result.rows.length)}
-    polls={[{id:'final',label:'Two-party',digits:1,unit:'%',slices:[{party:'ALP',value:result.tpp},{party:'COA',value:100-result.tpp}]},{id:'primary',label:'Primary',digits:1,unit:'%',slices:topSlices(result.votes,'COA',['ALP','COA'])}]}
+    score={counting?{value:party==='ALP'?counting.a:counting.c,unit:'seats',note:'Counting · '+counting.n+' of 150',behind:false}:{value:seats,unit:'seats',note:seats>=76?'Majority by '+(seats-75):'Need '+(76-seats)+' more',behind:seats<76}}
+    tally={counting?houseSlices({ALP:counting.a,COA:counting.c,OTH:counting.o},150,150-counting.n):houseSlices(result.tally,result.rows.length)}
+    polls={[{id:'final',label:counting?'Final Poll':'Two-party',digits:1,unit:'%',slices:[{party:'ALP',value:told_.tpp},{party:'COA',value:100-told_.tpp}]},{id:'primary',label:'Primary',digits:1,unit:'%',slices:topSlices(told_.votes,'COA',['ALP','COA'])}]}
     seats={<HouseDetails head result={result} reports={reports} done={!rival}/>}
     actions={<div className="actionSlot" ref={setActionSlot}/>} clock={<DatePlate {...day} booked={milestones}/>} track={<DayTrack {...day} photo={barArt[party].src} party={party}/>}
     you={close=><div className="youPanel">
@@ -225,8 +235,9 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
      <p>Repeat visits within three turns halve the gain. From Tue 18 April at least one stop each day is a polling place, which counts in full. Other stops lose 4% of their effect that day and 4 points more each day after. On election day all three are polling places.</p></>}/>}/>
    {warning&&<p role="alert">{warning}</p>}
    {officeDue&&!save.review&&!archive&&(peeking?<button type="button" className="ofReturn" onClick={()=>peekAt(false)}>Back to Campaign HQ</button>:<OfficeOver name="Campaign HQ"><OfficeDesk office={officeDue} wall={wall} place="Campaign HQ" peek={()=>{setView(-1);peekAt(true);setTimeout(()=>document.querySelector<HTMLElement>('.modes button')?.click(),150)}} dispatch={m=>visit(officeDue,m)}/></OfficeOver>)}
+   {!save.review&&!archive&&(asking||told)&&<NationalEvent key={(asking?.turn??0)+'-'+(asking?.kind==='debate'?asking.picks.length:0)+(told?'r':'')} asking={asking} recap={told} party={party} rivalName={roles[party==='ALP'?'COA':'ALP'].name} answer={reply_} close={()=>setRecap(undefined)}/>}
    {rival&&!officeDue&&<News turn={turn} stories={stories} pill={issue.focus||'Nationwide'} alerts={alerts}/>}
-   {shown>0&&<Bulletin next={officeDue&&save.review?'Open Campaign HQ':undefined} receipts={receipts[shown-1]} morning={morning} standingStep={standingHistory[shown-1]} effects={effects} resumed={resumed} party={party} turn={shown} polls={polls} reports={reports} trips={trips} archived={!save.review}
+   {shown>0&&<Bulletin next={officeDue&&save.review?'Open Campaign HQ':asking&&save.review?asking.kind==='debate'?'To the Debate':'National Question':undefined} receipts={receipts[shown-1]} morning={morning} standingStep={standingHistory[shown-1]} effects={effects} resumed={resumed} party={party} turn={shown} polls={polls} reports={reports} trips={trips} archived={!save.review}
     close={()=>save.review?record({...save,review:false}):review(0)}/>}
    <main className="deskMain">
     <div className="mapColumn">
@@ -245,16 +256,12 @@ function Command({resumed,deal,save,record,warning,back}:{resumed:boolean,deal:b
       <button type="button" className="zoomTo" aria-label={'Zoom to '+seat} onClick={()=>zoom(n=>n+1)}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.500 3a5.500 5.500 0 1 1 0 11 5.500 5.500 0 0 1 0-11zM12.500 12.500L17 17M8.500 6v5M6 8.500h5"/></svg></button>
       <button type="button" disabled={venue===seat} onClick={()=>choose(seat)}>{venue===seat?'✓ In your plan':release?'Release pin and use':'Use this stop'}</button></div>}
     </div>
-    {officeDue?<section className="deskOutcome" aria-hidden="true"/>:rival&&tour?<TourHand seed={save.seed} choice={{use:save.use,borrow:save.borrow,peek:save.peek}} choose={c=>record({...save,...c})} link={{slot:actionSlot,view,setView,act,report}} restorePlan={(stop,pin)=>{
+    {officeDue||asking?<section className="deskOutcome" aria-hidden="true"/>:rival&&tour?<TourHand seed={save.seed} choice={{use:save.use,borrow:save.borrow,peek:save.peek}} choose={c=>record({...save,...c})} link={{slot:actionSlot,view,setView,act,report}} restorePlan={(stop,pin)=>{
       redirect(route);chooseVenue(stop);holdStop(pin);remember(undefined)
       if(stop)target(stop)
      }} pp={pp} target={spread} setTarget={setSpread} tracks={tracks} previous={trips.at(-1)?.cards??[]} deal={deal} key={turn} tour={tour} poll={result} desk={desk} turn={turn} party={party} route={route} venue={venue} select={choose} heldStop={heldStop} holdStop={n=>{remember(undefined);holdStop(n)}} commit={commit}/>:
-     <Outcome kicker={'Election Night · '+r.party} title={betaOutcome} won={result.government===party||hit} line={<>{seats} of 150 seats. {goal?hit?<b>You reached your goal of {goal.seats}. </b>:<><b>You fell {goal.seats-seats} short of your goal of {goal.seats}. </b></>:null}{!save.review&&seatVerdict(polls[0].tally[party],seats)+' '}{result.government?partyWord(result.government)+' form government.':'No party reached 76, so government is unresolved.'}</>}
-      actions={<button type="button" onClick={()=>{target(r.home);redirect(undefined);record(fresh(party,scenario,save.base,save.rules))}}>New Campaign</button>}>
-      {!save.review&&orders.length===DAYS&&<Rewards practice={save.rules?'preview':undefined} leaderId={nationalId(party)} id={['national',party,scenario,save.seed].join('/')} won={result.government===party} goal={hit} label="Seat target"/>}
-      <h3>House of Representatives</h3>
-      <Shares rows={Object.entries(result.tally).sort((x,y)=>y[1]-x[1]).map(([id,n])=>({name:partyWord(id),value:n,text:String(n)}))} of={Math.max(76,...Object.values(result.tally))*1.04} mark={{at:76,label:'The line marks 76 seats, a majority.'}}/>
-      <p>{result.local.name} won by {partyWord(result.local.winner)}.</p></Outcome>}
+     <NationalNight party={party} leader={r.name} home={r.home} seed={save.seed} scenario={scenario} result={result} start={polls[0]} goal={goal} deal={save.ticket&&strategyName(save.ticket.deal)} verdict={save.review?'':seatVerdict(polls[0].tally[party],seats)} onCount={setCounting}
+      rewards={!save.review&&orders.length===DAYS&&<Rewards practice={save.rules?'preview':undefined} leaderId={nationalId(party)} id={['national',party,scenario,save.seed].join('/')} won={result.government===party} goal={hit} label="Seat target"/>} actions={<button type="button" onClick={()=>{target(r.home);redirect(undefined);record(fresh(party,scenario,save.base,save.rules))}}>New Campaign</button>}/>}
    </main>
    <Gallery national dialog={gallery}/>
   </div>

@@ -95,10 +95,10 @@ const running=['NSW','ACT','VIC','TAS','QLD','SA','NT','WA']
 const LAND:Box=[112.6,Y(-9.8),154,Y(-43.9)],EAST:Box=[137.5,Y(-24),154,Y(-44)]
 const insets=cities.map(([name,[[s,w],[n,e]]])=>({name,box:[w,Y(n),e,Y(s)] as Box}))
 
-type Props={me:string,seat:string,booths:readonly Booth[],k:number,rival:string,phase:'wait'|'count'|'nation'|'settled',nation?:readonly Row[],names:Record<string,string>,won:boolean,
+type Props={/** The national campaign's night: the ticker is about the country. */country?:boolean,me:string,seat:string,booths:readonly Booth[],k:number,rival:string,phase:'wait'|'count'|'nation'|'settled',nation?:readonly Row[],names:Record<string,string>,won:boolean,
  onReady:()=>void,onNation:()=>void,onHouse:(h:House)=>void,pace:number}
 
-export function NightMap({me,seat,booths,k,rival,phase,nation,names,won,onReady,onNation,onHouse,pace}:Props){
+export function NightMap({country,me,seat,booths,k,rival,phase,nation,names,won,onReady,onNation,onHouse,pace}:Props){
  const box=useRef<HTMLDivElement>(null),stack=useRef<HTMLDivElement>(null),over=useRef<HTMLDivElement>(null),tag=useRef<HTMLSpanElement>(null),hint=useRef<HTMLSpanElement>(null)
  const [ready,setReady]=useState(false),[view,setView]=useState<'seat'|'nation'>('seat'),[travel,setTravel]=useState(false),[state,setState]=useState('')
  // Everything the painter needs lives outside React, so drawing a frame never re-renders the page.
@@ -415,6 +415,8 @@ export function NightMap({me,seat,booths,k,rival,phase,nation,names,won,onReady,
  function wireItems(){
   if(phase==='nation'||phase==='settled'){
    const call=seat+' called: '+(won?(names[me]??me)+(me==='LIB'||me==='NAT'||me==='GRN'?' hold':' retains'):(names[rival]??rival)+' wins')
+   const h0=countHouse(nation??[])
+   if(country)return phase==='nation'?['Polls have closed across Australia',state?'Counting now in '+state:'National count under way','76 seats to govern']:['House: '+h0.a+' '+(names.ALP??'Labor')+', '+h0.c+' Coalition, '+h0.o+' others',h0.a>=76||h0.c>=76?(h0.a>=76?'Labor':'The Coalition')+' forms government':'Hung Parliament']
    if(phase==='nation')return [call,state?'Counting now in '+state:'National count under way']
    const h=countHouse(nation??[]);return [call,...(nation?['House: '+h.a+' '+(names.ALP??'Labor')+', '+h.c+' Coalition, '+h.o+' others']:[]),...booths.slice(-4).map(line)]
   }

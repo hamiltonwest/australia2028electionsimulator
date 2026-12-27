@@ -448,3 +448,12 @@
 @media (max-width:760px){.aSeat{white-space:normal}.aSeat small{letter-spacing:.04em;line-height:1.2}}
 .aOut{margin:8px 12px 2px;font:700 14px/1.3 'Source Sans 3',sans-serif;color:#f2d28a}
 .cGoal{margin:8px 0 0;padding:8px 10px;border-left:3px solid #c9a24a;background:#18222f;color:#e9edf3;font:700 14px/1.3 'Source Sans 3',sans-serif}.cGoal.hit{border-color:#8fe0a6;color:#8fe0a6}
+/* National night */
+.natNight .natBars{position:relative;display:grid;gap:4px;margin-top:8px}.natNight .natBars i{display:block;height:9px;border-radius:5px;transition:width .5s}.natNight .natBars u{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff}
+.cdesk .natNight .natTitle{font-size:clamp(25px,3vw,32px);margin:2px 2px 6px;color:#fff}.cdesk .natNight .natLine{font-size:16px;line-height:1.45;margin:0 2px 6px;color:#d5dce6}
+.natNight .cCard :is(h3,p){color:#fff}.natNight .cCard h3{font-size:18px}.natNight .cCard p{font-size:14.5px;margin-top:8px;color:#c3ccd8}
+.natMoves{display:grid;gap:16px}.natNight ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:5px}
+.natNight li{display:grid;grid-template-columns:34px auto 1fr;align-items:center;gap:9px;font-size:15px;color:#fff}.natNight li em{display:grid;place-items:center;height:24px;border-radius:3px;background:var(--p);font:800 12px 'Source Sans 3',sans-serif;font-style:normal;color:#fff}.natNight li em img{width:28px;height:18px;object-fit:contain}.natNight li span{color:#b4bfcd;font-size:14px;text-align:right}
+.natTable{width:100%;border-collapse:collapse;font-size:15px;color:#fff}.natTable :is(th,td){text-align:left;padding:6px 4px;border-bottom:1px solid #243041}.natTable [data-up="1"]{color:#8fe0a6;font-weight:700}.natTable [data-up="-1"]{color:#ffb3a1;font-weight:700}
+.natNight .nActs{grid-template-columns:1fr!important}
+@media(prefers-reduced-motion:reduce){.natNight .natBars i{transition:none}}

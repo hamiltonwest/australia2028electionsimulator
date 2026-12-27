@@ -378,7 +378,7 @@ export function Resolution({leader,nominee,turn,scenario,seed,result,entry,next,
   </div>
   <div className="housePulse">
    <b>Labor {national.labor.to} seats ({seatDelta(national.labor.delta)})</b>
-   <span>{result.government?result.names[result.government]+' majority':turn===DAYS?'Hung parliament':'No majority'}</span>
+   <span>{result.government?result.names[result.government]+' majority':turn===DAYS?trial?'Hung Parliament':'Hung parliament':'No majority'}</span>
   </div>
  </div>
  <div className="paper reportBody" tabIndex={0} aria-label="Campaign Details">

@@ -26,9 +26,7 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 
 **P4.0–P4.9 are in beta.** P4.0 indexes 266 editions. P4.1 brings across ownership and balances. P4.2 adds card inspection to Build. P4.3 adds the binder and pack locks. Fresh profiles start with Marles in Corio and Albanese as Labor leader. Other editions require pack ownership. P4.4 pays repeatable campaign rewards into the shared wallet. P4.5 adds regular pack opening from My Collection and doubles beta rewards. P4.6 adds the Pack Store, playable ticket previews and a shortcut to Build. P4.7 makes all 98 regular leaders playable on compatible local tickets. P4.8 enables all six Vault packs with the Classic gates, 1,000 Dust price and one new Legend per tear. P4.9 tracks mastery for each collected edition in election results, the binder and card backs. See [Build brief](BUILD-BRIEF.md#4-binder-and-store-re-skinned).
 
-1. **N1 · New cards** ([CARD-CATALOGUE](CARD-CATALOGUE.md)): all 150 cards, finite decks and rarity are in the new rules preview. The B3 and B4 reviews by script and C5 are done too. Next is Phase E, national questions and a debate, then national election night.
-2. **National election night**, to match the local one. National campaigns still end on a plain results card. Connect the same Wikipedia page when this screen is ready.
-3. **Phase E · National questions and debate** (stages 4.2–4.3 below). It can run alongside the new cards from N2.
+1. **N1 · New cards** ([CARD-CATALOGUE](CARD-CATALOGUE.md)): all 150 cards, finite decks and rarity are in the new rules preview. The B3 and B4 reviews by script and C5 are done too. Phase E, the national questions and debate, is in the preview, and national election night is in the beta. Next are the jobs below that need a decision or real players.
 
 **Must do before the beta replaces the standard game**
 
@@ -38,8 +36,6 @@ New to this project? Read [AGENTS.md](../AGENTS.md) first.
 **Smaller open items**
 
 - Replace the 19 card pictures listed in [CARD-PICTURES](CARD-PICTURES.md).
-- National results call Bob Katter's party "Katter’s Australian". It should read "Katter’s Party", as elsewhere.
-- National results use "Hung parliament" in sentence case, against the Title Case rule.
 - Area names overlap in Lingiari's far north when zoomed right out.
 - Coalition roles on cards come from the March 2026 shadow ministry. Check them after any reshuffle.
 - Very safe local seats still win nearly every time. The Margin Goal is the challenge there. Watch whether players find it enough.
@@ -68,6 +64,8 @@ From the design brief “The hand and the map”, Edition 3. Complete one stage 
 | C4 · Rarity | Done, in the new rules preview | [What it does](#c4--rarity). Waiting for players. |
 | C5 · Feel and accessibility | Checked by script, waiting for real devices | [What it does](#c5--feel-and-accessibility). |
 | B3 and B4 · Economy and skill | Checked by script, waiting for players | [Figures](BALANCE-B2.md#b3-and-b4--economy-and-skill-28-december-2026). |
+| Phase E · National questions and debate | Done, in the new rules preview | [What it does](#phase-e--national-questions-and-the-debate). Waiting for players. |
+| National election night | Done, in beta | [What it does](#national-election-night). |
 | Leader traits | Done, in beta | [A pair of their own for all 117](#leader-traits). |
 
 ### The N1.2 lab
@@ -860,6 +858,27 @@ In the new rules preview. `rarity.ts` marks every design: 30 Common, 12 Uncommon
 - **Fixed:** End Turn was off the screen on a phone held sideways. The top bar is now one slim line there, and the cards and End Turn always fit.
 - **Fixed:** five controls took taps from less than 44 px. The news strip is still 34 px on a sideways phone.
 - Not tested: a real iPhone, real Safari, or a real screen reader.
+
+## Phase E · National questions and the debate
+
+In the new rules preview, for national campaigns. `nationalEvents.ts` has the schedule and rules, `NationalEvent.tsx` the screens.
+
+- **Eight questions**, on the evenings of days 2, 6, 10, 12, 14, 16, 18 and 20. Six are open to both leaders and two are for your side only. Each has three answers, and the screen shows what each one does before you choose.
+- **The leaders’ debate**, on day 4. Four rounds, three styles: Attack beats One-Liner, One-Liner beats Plan, and Plan beats Attack. Word from the other camp is right about 7 times in 10.
+- Campaign HQ keeps the odd evenings and the how-to-vote card keeps day 8, so no evening has two jobs.
+- The other leader answers a question of their own each night. It moves votes by the same rules.
+- `tools/national-questions.mjs` takes the questions from the classic bank and puts them on this scale. It refuses a photo that isn’t public domain or Creative Commons, and an answer that another one beats on every count.
+- A question can’t be skipped, answered twice or rerolled by reloading. `events-browser.py` checks this.
+
+## National election night
+
+National campaigns now end on a live count, for the current beta rules and the preview. `NationalNight.tsx` has the screen and `nationalNight.ts` the facts.
+
+- Every seat is declared state by state on the real map, at 1×, 2× or 4×, with Skip. The top bar follows the count, so it can’t give the ending away. The last day goes straight there for the same reason.
+- Then: the headline, your goal, seats won and lost since day one, each state, the five closest seats, and the same Wikipedia article as the local night.
+- A second visit goes straight to the result. `national-night-browser.py` checks it on a fixed campaign. After any change to cards or rules, remake that with `tools/night-fixture.mjs`.
+
+Still to come: negotiations after a hung parliament.
 
 ## Leader traits
 

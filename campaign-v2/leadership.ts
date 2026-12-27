@@ -20,6 +20,7 @@ import {national as fresher,newGround,echoSeats,reaches,settleStates,stateIntent
 import type {Receipt} from './newRules.ts'
 import {campaignOffice,officeOpen,type Action as OfficeAction} from './office.ts'
 import {newDeck} from './deck.ts'
+import {answerBlock,answerOutcome,debate,debateOutcome,DEBATE,eventAt,eventDays,questionOn,rivalAnswer,ROUNDS,scoreRound,styles,type EventReport,type Outcome,type Question,type Round,type Style} from './nationalEvents.ts'
 import {banksStory,closeDeck,dusk,newHQ,officeChanges,officeReceipts,plainCard,startDay,tomorrowFor,visitOffice,visitsBy,type Choice,type HQ} from './officeEffects.ts'
 import {officeDecision} from './dilemmas.ts'
 
@@ -37,7 +38,7 @@ export const actions=[
  {mode:'Ad Blitz',cost:4,risk:30,gain:46,loss:25}
 ]
 export type Order={seat:string,action:number,play?:TourPlay}
-export type Leadership=Choice&{/** C3: play from a finite deck. Needs the office. */deck?:true,/** HQ2: one list of actions for each visit to Campaign HQ. Needs the new rules. */office?:OfficeAction[][],/** N1.4 preview. Unset plays the current rules. */rules?:'new',experiment?:true,seed:number,party:Party,scenario:Scenario,base?:BaseCity,ticket?:NationalTicket,orders:Order[],review?:boolean}
+export type Leadership=Choice&{/** Phase E: your answers, one list for each event evening. A debate takes four. */answers?:number[][],/** Phase E is on. Needs the new rules. */events?:true,/** C3: play from a finite deck. Needs the office. */deck?:true,/** HQ2: one list of actions for each visit to Campaign HQ. Needs the new rules. */office?:OfficeAction[][],/** N1.4 preview. Unset plays the current rules. */rules?:'new',experiment?:true,seed:number,party:Party,scenario:Scenario,base?:BaseCity,ticket?:NationalTicket,orders:Order[],review?:boolean}
 export const funds=(desk:Desk)=>Math.min(8,desk.funds+2)
 const weekOf=(turn:number)=>Math.floor((turn-1)/7)
 /** The opposing leader sets up headquarters in the state capital with the thickest cluster of close contests. */
@@ -147,6 +148,8 @@ function rivalOrder(seed:number,turn:number,party:Party,desk:Desk,poll:House,pre
  return {order,tour}
 }
 
+/** What the screen needs to put tonight's question. A debate round leaves out the rival's style until it is answered. */
+export type Asking={turn:number}&({kind:'question',question:Question,power:number}|{kind:'debate',rounds:(Omit<Round,'rival'>&{rival?:Style})[],picks:Style[],scores:number[]})
 export type StateStep={state:string,before:number,after:number}
 export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?:Defaults){
  const {seed,scenario,party,orders}=save
@@ -158,6 +161,9 @@ export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?
  const hq:HQ|undefined=save.office?{...newHQ(campaignOffice(seed,'leader')),...(save.deck?{deck:newDeck(seed)}:{})}:undefined
  if(save.deck!==undefined&&(save.deck!==true||!hq))throw Error('Invalid deck')
  let open=false
+ if(save.events!==undefined&&(save.events!==true||save.rules!=='new')||save.answers!==undefined&&(!save.events||!Array.isArray(save.answers)))throw Error('Invalid events')
+ if((save.answers?.length??0)>eventDays.filter(d=>d<=orders.length).length)throw Error('Answer without a question')
+ const nights:(EventReport|undefined)[]=[];let asking:Asking|undefined
  let ground:Ground|undefined=save.rules?newGround():undefined,rivalGround:Ground|undefined=save.rules?newGround():undefined
  const receipts:(Receipt[]|undefined)[]=[]
  const swing={...neutral(),seats:{} as Record<string,number>}
@@ -285,6 +291,29 @@ export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?
    }
    previous=trip.cards
   }
+  // Phase E: tonight's question or debate. Each answer counts once, tonight, for both sides.
+  if(save.events&&pp&&eventAt(turn)>=0&&turn<DAYS){
+   const k=eventAt(turn),picks=save.answers?.[k]??[],scale=voteScale(turn),mine=party==='ALP'?1:-1
+   const push=(o:Outcome,sign:number)=>{swing.national+=sign*o.national*scale;for(const [where,n] of Object.entries(o.swing)){const at=where.length<=3?swing.states:swing.regions;at[where]=(at[where]??0)+sign*n*scale}}
+   const settle=(title:string,kind:EventReport['kind'],answer:string,o:Outcome,more:Partial<EventReport>={})=>{
+    push(o,mine);const was=tracks,cash=Math.max(-pp.balance,o.power);tracks=attributes('national',was.unity+o.unity,was.support+o.confidence);if(cash)officePost(pp,turn,'national question',cash)
+    nights[turn-1]={turn,kind,title,answer,outcome:{...o,national:Math.round(o.national*scale*100)/100,swing:Object.fromEntries(Object.entries(o.swing).map(([a,n])=>[a,Math.round(n*scale*100)/100]))},...more,changed:{unity:tracks.unity-was.unity,confidence:tracks.support-was.support,power:cash}}
+   }
+   if(!Array.isArray(picks)||picks.length>(turn===DEBATE?ROUNDS:1))throw Error('Invalid answer')
+   if(turn===DEBATE){
+    const rounds=debate(seed),names=Object.keys(styles) as Style[],mineSo=picks.map(p=>names[p]);if(mineSo.some(x=>!x))throw Error('Invalid answer')
+    const scores:number[]=mineSo.map((s,j)=>scoreRound(s,rounds[j].rival)),total=scores.reduce((a,b)=>a+b,0)
+    // The other camp's styles stay hidden until you have answered.
+    if(picks.length<ROUNDS){asking={turn,kind:'debate',rounds:rounds.map((r,j)=>j<picks.length?r:{topic:r.topic,tell:r.tell,hint:r.hint}),picks:mineSo,scores};open=true}
+    else{settle('The Leaders’ Debate','debate',total>0?'You won the debate':total<0?'You lost the debate':'The debate was a draw',debateOutcome(total),{score:total,rounds:mineSo.map((s,j)=>[s,rounds[j].rival,scores[j]])})}
+   }else{
+    const q=questionOn(seed,turn,party)
+    if(!picks.length){asking={turn,kind:'question',question:q,power:pp.balance};open=true}
+    else{const a=q.options[picks[0]];if(!a||answerBlock(a,pp.balance))throw Error('Invalid answer')
+     const them=rivalAnswer(seed,turn,other);settle(q.title,'question',a.text,answerOutcome(a),{rival:them.answer.text});push(answerOutcome(them.answer),-mine)}
+   }
+   if(asking&&orders.length!==turn)throw Error('A question is still waiting')
+  }
   if(pp&&turn<DAYS&&!open)openTurn(pp,turn+1,tracks)
   desk=player.next
   opponent=ai.next
@@ -300,5 +329,5 @@ export function leadership(save:Leadership,data:Prepared,count:Counter,defaults?
  const fresh:Fresh|undefined=ground&&rival?{...(save.deck?{decks:true as const}:{}),ground,turn:orders.length+1,tracks,intent:stateIntent(seed,orders.length+1,ground,standing,{seat:rival.seat,state:stateOf(result,rival.seat)})}:undefined
  if(save.office&&save.office.length>visitsBy(orders.length)||hq&&(open||orders.length===DAYS)&&(save.use||save.borrow||save.peek))throw Error('Invalid office')
  const tour=rival&&!open?playerTour(save,seed,orders.length,result,party,rival.seat,previous,carry,pp?tracks:undefined,hearing,playerM5(orders.length+1),fresh):null
- return {hq,/** Campaign HQ is open tonight, waiting for you. */officeDue:open?hq!.office:undefined,ground,rivalGround,receipts,previewTicket,reply:signed?.reply,morning,base:pp?base:undefined,rivalBase:rivalPP?aiBase:undefined,baseFree:!!pp&&baseWeek!==weekOf(orders.length+1),standing,rivalStanding,standingHistory,rivalPP,rivalTracks,opponentHistory,pp,tracks,effects,result,polls,reports,desk,rival,tour,trips,issue:agenda[orders.length]}
+ return {hq,/** Campaign HQ is open tonight, waiting for you. */officeDue:open&&!asking?hq!.office:undefined,/** Tonight's question or debate round, waiting for an answer. */asking,nights,ground,rivalGround,receipts,previewTicket,reply:signed?.reply,morning,base:pp?base:undefined,rivalBase:rivalPP?aiBase:undefined,baseFree:!!pp&&baseWeek!==weekOf(orders.length+1),standing,rivalStanding,standingHistory,rivalPP,rivalTracks,opponentHistory,pp,tracks,effects,result,polls,reports,desk,rival,tour,trips,issue:agenda[orders.length]}
 }

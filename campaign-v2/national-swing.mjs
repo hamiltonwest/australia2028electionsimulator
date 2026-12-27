@@ -24,14 +24,20 @@ const {swings}=await import('./voting.ts')
 const {seatTargets}=await import('./house.ts')
 if(process.env.EASE)(await import('./newRulesNational.ts')).national.deckEase=Number(process.env.EASE)
 const seeds=Number(process.argv[2]??10),from=Number(process.env.FROM??0);Object.assign(swings,JSON.parse(process.argv[3]??'{}'))
-const run=s=>leadership(s,data,engine.count)
+const EV=process.env.EVENTS,Q=EV?await import('./nationalEvents.ts'):undefined,share={'Inner Metro':.29,'Outer Metro':.3,Provincial:.16,Rural:.25,NSW:.31,VIC:.25,QLD:.2,WA:.11,SA:.07,TAS:.03,ACT:.02,NT:.01}
+// EVENTS=random answers anything, bold takes the biggest swing, careful looks after Unity and Confidence, smart weighs both. The debate follows the word from the other camp, except random.
+const reply=s=>{const k=Q.eventAt(s.asking.turn),list=(run.save.answers??[]).slice(),got=list[k]??[];let pick
+ if(s.asking.kind==='debate'){const names=Object.keys(Q.styles),r=s.asking.rounds[s.asking.picks.length];pick=EV==='random'?Math.floor(roll(run.save.seed,'ev'+got.length,k)*3):names.findIndex(n=>Q.styles[n].beats===r.hint)}
+ else{const o=s.asking.question.options.map((a,j)=>({j,a,v:(a.national??0)+Object.entries(a.swing).reduce((n,[w,x])=>n+x*share[w],0)})).filter(x=>!Q.answerBlock(x.a,s.asking.power)),soft=a=>(a.unity??0)+(a.confidence??0)+.3*(a.power??0),val={bold:x=>x.v,careful:x=>soft(x.a)+x.v,smart:x=>x.v+.012*soft(x.a),random:x=>roll(run.save.seed,'ev'+x.j,k)}[EV];pick=o.sort((a,b)=>val(b)-val(a))[0].j}
+ list[k]=[...got,pick];run.save.answers=Array.from({length:list.length},(_,j)=>list[j]??[]);return run(run.save)}
+const run=s=>{run.save=s;let r=leadership(s,data,engine.count);if(r.asking)r=reply(r);return r}
 /** Strong play takes the best visible plan each day, middling one from the middle, weak the worst. Random picks any. Nobody sees a roll. */
 const pick=process.env.PERK!==undefined?{strong:p=>p[0]}:{strong:p=>p[0],middling:p=>p[p.length>>1],random:(p,s,i)=>p[Math.floor(roll(s,'swing',i)*p.length)],weak:p=>p.at(-1)}
 const q=(a,f)=>a[Math.min(a.length-1,Math.max(0,Math.round(f*(a.length-1))))]
 for(const [name,choose] of Object.entries(pick)){
  const all=[],goals={},vote=[],each={},sides={}
  for(const party of ['ALP','COA'])for(const scenario of ['blues','recovers','rebirth'])for(let seed=from;seed<from+seeds;seed++){
-  const save={experiment:true,party,scenario,seed,orders:[],...(process.env.RULES==='new'?{rules:'new',...(process.env.OFFICE?{office:[],...(process.env.DECK?{deck:true}:{})}:{})}:{})};let st=run(save);const go=m=>{const o=st.officeDue,k=(o.day-1)/2;save.office[k]=[...(save.office[k]??[]),act(o,m)];st=run(save)}
+  const save={experiment:true,party,scenario,seed,orders:[],...(process.env.RULES==='new'?{rules:'new',...(process.env.OFFICE?{office:[],...(process.env.DECK?{deck:true}:{})}:{}),...(EV?{events:true}:{})}:{})};let st=run(save);const go=m=>{const o=st.officeDue,k=(o.day-1)/2;save.office[k]=[...(save.office[k]??[]),act(o,m)];st=run(save)}
   for(let i=0;i<DAYS;i++){
    while(st.officeDue){
     if(st.officeDue.exchange){go({type:'exchange',pick:process.env.OFFICE==='shop'?st.officeDue.exchange.findIndex(x=>!/links$/.test(x.why)):-1});continue}

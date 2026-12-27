@@ -45,6 +45,14 @@ with sync_playwright() as w:
   for day in range(1,22):
    for _ in range(4):
     p.wait_for_timeout(120)
+    # Phase E: a question or the debate. Take the first answer you can afford, then read what it did.
+    if p.locator('.natq').count():
+     for _ in range(6):
+      if not p.locator('.natq').count():break
+      if not p.locator('.nqRecap').count():p.locator('.nqOption:enabled').first.click()
+      p.locator('.nqGo').click();p.wait_for_timeout(90)
+     seen.add('event')
+     if p.locator('.htvEvent').count():continue
     if p.locator('.officeOver[open]').count():visit(day-1);continue
     if p.locator('.htvEvent').count():
      p.locator('.htvDeal').first.click();p.locator('.htvPrint').click();p.locator('.htvEvent').wait_for(state='detached');seen.add('deal');continue
@@ -80,7 +88,10 @@ with sync_playwright() as w:
    if day==5:shot('5b')
    assert p.locator('.endTurn').is_enabled(),(width,day,p.locator('.planBar').inner_text())
    if width>980:assert p.locator('.planMain').bounding_box()['height']==78,'the plan bar must keep one height'
-   p.locator('.endTurn').click();d=p.locator('dialog.bulletin[open]');d.wait_for()
+   p.locator('.endTurn').click()
+   # The last day goes straight to election night, so the dispatch can't give the result away.
+   if day==21:break
+   d=p.locator('dialog.bulletin[open]');d.wait_for()
    text=d.inner_text()
    if 'Loose Campaign' in text:seen.add('rival form')
    if d.locator('.onTheMap').count():
