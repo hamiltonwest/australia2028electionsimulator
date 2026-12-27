@@ -11,6 +11,7 @@ import {Federal} from './Federal'
 import {Table} from './Table'
 import {MainMenu} from './MainMenu'
 import {Lab} from './Lab'
+import {OfficeTest} from './OfficeTest'
 import type {Ticket} from './collection/store'
 import {Build,type LocalStart} from './Build'
 import {type Party} from './federalAI'
@@ -60,19 +61,20 @@ function App(){const [federal,lead]=useState(false);const [playing,set]=useState
  const [loading,load]=useState(false)
  const [built,build]=useState<{local?:LocalStart,national?:{party:Party,scenario:Scenario,base:BaseCity,rules?:'new'}}>()
  const [setup,setSetup]=useState(()=>location.hash==='#play')
- const [ticket,pick]=useState<Ticket>(),[lab,setLab]=useState(()=>location.hash==='#lab')
+ const [ticket,pick]=useState<Ticket>(),[lab,setLab]=useState(()=>location.hash==='#lab'),[office,setOffice]=useState(()=>location.hash==='#office')
  useEffect(()=>{
   if(!trial)return
   function route(){
    const next=location.hash==='#play'
    if(!next){load(false);build(undefined);pick(undefined)}
-   setSetup(next);setLab(location.hash==='#lab')
+   setSetup(next);setLab(location.hash==='#lab');setOffice(location.hash==='#office')
   }
   window.addEventListener('hashchange',route)
   return ()=>window.removeEventListener('hashchange',route)
  },[])
  // Beta: one build page chooses the campaign. The standard game keeps its explorer and two steps.
  if(trial){
+  if(office)return <OfficeTest leave={()=>{location.hash=''}}/>
   if(lab)return <Lab leave={()=>{location.hash=''}}/>
   const open=(b:typeof built)=>{resetMap();load(true);build(b)},shut=()=>{load(false);build(undefined)}
   if(built?.local){const l=built.local,who=nominees[l.nominee];return <><Table initial={l.seat} start={l} back={shut}/>{loading&&<Loading kind="local" title={l.seat} seat={l.seat} line={who.name+' · '+scenarios[l.scenario].title} done={()=>load(false)}/>}</>}

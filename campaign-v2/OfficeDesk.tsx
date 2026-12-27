@@ -1,0 +1,113 @@
+// The campaign office screen. Four offers, one bar that buys or sells, and what you own. Rules are in office.ts.
+import {useEffect,useRef,useState,type CSSProperties,type ReactNode} from 'react'
+import {artSrc} from './cardArt'
+import {ModIcon,withIcons} from './Mod'
+import {TierMark} from './PlayCard'
+import {animationPace} from './motion'
+import {dayName} from './days'
+import {LAST,PERK_LIMIT,RESERVES,ahead,bookingBlock,buyBlock,item,purchases,refreshBlock,refreshPrices,refund,sellBlock,tomorrowOf,type Office,type Owned} from './office'
+import {kindName,type Item} from './officeStock'
+import './office.css'
+
+export type Doing={type:'buy',slot:number}|{type:'sell',uid:number,discard?:true}|{type:'undo'}|{type:'refresh'}|{type:'next'}
+type Pick={from:'offer',slot:number}|{from:'owned',uid:number}
+const same=(a:Pick|undefined,b:Pick)=>!!a&&a.from===b.from&&(a.from==='offer'?a.slot===(b as {slot:number}).slot:a.uid===(b as {uid:number}).uid)
+const rows=['Venue','Diary','Crew']
+const label=(x:Item)=>x.kind==='perk'?'Perk · '+x.tier![0].toUpperCase()+x.tier!.slice(1):x.kind==='booking'?'Booking · '+rows[x.row!]:'Advantage · Once'
+const Picture=({x}:{x:Item})=>x.kind==='booking'?<img src={artSrc(x.id)} alt="" draggable={false}/>:<span className="ofMark"><ModIcon of={x.icon}/></span>
+
+export function OfficeDesk({office:s,place,dispatch,side}:{office:Office,place:'Electorate Office'|'Campaign HQ',dispatch:(d:Doing)=>void,side?:ReactNode}){
+ const [picked,pick]=useState<Pick>(),[sure,confirm]=useState(false),[held,hold]=useState<Pick>(),[over,hover]=useState(false),[said,say]=useState('')
+ const bar=useRef<HTMLDivElement>(null),go=useRef<HTMLButtonElement>(null),lift=useRef<{end:()=>void}>(undefined),moved=useRef(false)
+ const clear=()=>{pick(undefined);confirm(false)}
+ // Anything settled, or a new evening, starts from an empty bar.
+ useEffect(()=>{clear();lift.current?.end()},[s.revision])
+ useEffect(()=>{
+  const key=(e:KeyboardEvent)=>{if(e.key==='Escape'){lift.current?.end();clear()}}
+  addEventListener('keydown',key);return ()=>{removeEventListener('keydown',key);lift.current?.end()}
+ },[])
+
+ /** What the bar would do with this card. The direction follows who owns it, so a drag can never turn a purchase into a sale. */
+ const deal=(p:Pick|undefined)=>{
+  if(!p)return undefined
+  if(p.from==='offer'){
+   const o=s.stock[p.slot];if(!o||!('id' in o))return undefined
+   const x=item(o.id);return {x,verb:'Buy',change:-o.price,why:buyBlock(s,o),act:{type:'buy',slot:p.slot} as Doing,free:false}
+  }
+  const o=[...s.perks,...s.reserves].find(q=>q.uid===p.uid);if(!o)return undefined
+  const x=item(o.id),back=refund(o);return {x,verb:back?'Sell':'Discard',change:back,why:sellBlock(s,o.uid),act:{type:'sell',uid:o.uid,...(back?{}:{discard:true as const})} as Doing,free:!back,paid:o.paid}
+ }
+ const now=deal(held??picked)
+ const settle=(p:Pick|undefined)=>{
+  const t=deal(p);if(!t||t.why)return
+  // Selling something for nothing takes a second, deliberate tap.
+  if(t.free&&!sure){pick(p);confirm(true);return}
+  say((t.verb==='Buy'?'Bought ':t.verb==='Sell'?'Sold ':'Discarded ')+t.x.name+'. '+s.pp+' to '+(s.pp+t.change)+' PP.'+(t.x.kind==='perk'?' '+(purchases(s)+Number(t.verb==='Buy')-Number(t.verb!=='Buy'&&s.setup.variant==='active'))+' of '+PERK_LIMIT+' perks '+(s.setup.variant==='active'?'held.':'purchased.'):''))
+  dispatch(t.act)
+ }
+ /** Mouse drags start anywhere on the card. Touch drags start on the picture, so the rest of the card still scrolls. */
+ const grab=(p:Pick)=>(e:React.PointerEvent<HTMLElement>)=>{
+  if(e.button||lift.current||e.pointerType!=='mouse'&&!(e.target as HTMLElement).closest('[data-grip]'))return
+  const el=e.currentTarget,id=e.pointerId,x=e.clientX,y=e.clientY;let up=false,on=false
+  moved.current=false
+  const inside=(ev:PointerEvent)=>{const b=bar.current!.getBoundingClientRect();return ev.clientX>=b.left&&ev.clientX<=b.right&&ev.clientY>=b.top-14&&ev.clientY<=b.bottom+14}
+  const move=(ev:PointerEvent)=>{
+   if(ev.pointerId!==id)return
+   const dx=ev.clientX-x,dy=ev.clientY-y
+   if(!up){if(Math.hypot(dx,dy)<9)return;up=moved.current=true;hold(p);confirm(false);el.setPointerCapture?.(id)}
+   ev.preventDefault();el.style.transform=`translate(${dx}px,${dy}px) scale(1.03)`
+   const hit=inside(ev);if(hit!==on)hover(on=hit)
+  }
+  const end=()=>{
+   removeEventListener('pointermove',move);removeEventListener('pointerup',drop);removeEventListener('pointercancel',cancel);removeEventListener('blur',cancel);removeEventListener('scroll',cancel,true)
+   lift.current=undefined;el.style.transform='';hold(undefined);hover(false)
+  }
+  const cancel=()=>end()
+  const drop=(ev:PointerEvent)=>{if(ev.pointerId!==id)return;const buy=up&&inside(ev);end();if(buy){pick(p);settle(p)}}
+  lift.current={end}
+  addEventListener('pointermove',move,{passive:false});addEventListener('pointerup',drop);addEventListener('pointercancel',cancel);addEventListener('blur',cancel);addEventListener('scroll',cancel,true)
+ }
+ const tap=(p:Pick)=>({onPointerDown:grab(p),onClick:(e:React.MouseEvent)=>{
+  if(moved.current){moved.current=false;return}
+  // From the keyboard, a second press moves on to the bar. It never buys by itself.
+  if(same(picked,p)){if(!e.detail)go.current?.focus();else clear();return}
+  confirm(false);pick(p)
+ },'aria-pressed':same(picked,p),'data-held':same(held,p)||undefined})
+
+ const t=tomorrowOf(s),count=purchases(s),refreshWhy=refreshBlock(s),chosen=now?.x,row=chosen?.kind==='booking'?chosen.row!:-1
+ const mini=(o:Owned)=>{const x=item(o.id);return <span className="ofPlace" key={o.uid}><button type="button" className="ofMini" data-kind={x.kind} data-tier={x.tier} aria-label={x.name+'. Sells for '+refund(o)+' PP'} {...tap({from:'owned',uid:o.uid})}><span data-grip><Picture x={x}/></span><b>{x.name}</b></button></span>}
+ return <div className="cdesk office" data-pace={animationPace()||undefined}>
+  <header className="ofTop"><div><h1>{place}</h1><p>Evening {s.day} of {LAST} · {dayName(s.day)} <span>· {ahead(s.day,s.setup.role)}</span></p></div>
+   <div className="ofPower" key={s.pp}><ModIcon of="power"/><b>{s.pp}</b><small>PP</small></div></header>
+  <div className="ofBody"><div className="ofMain" role="main">
+   <div className="ofGrid" role="group" aria-label="Tonight’s offers">{s.stock.map((o,k)=>{
+    if(!('id' in o))return <div className="ofPlace ofEmpty" key={k}><p>{'sold' in o?item(o.sold).name+' bought':o.none}</p></div>
+    const x=item(o.id),why=buyBlock(s,o),cut=o.price<x.price
+    return <div className="ofPlace" key={s.day+'-'+s.refreshes+'-'+k} style={{'--n':k} as CSSProperties}><button type="button" className="ofCard" data-kind={x.kind} data-tier={x.tier} data-no={!!why||undefined} {...tap({from:'offer',slot:k})}>
+     <span className="ofArt" data-grip><Picture x={x}/><i>{x.tier&&<TierMark tier={x.tier}/>}{label(x)}</i></span>
+     <b className="ofName">{x.name}</b><span className="ofRule">{withIcons(x.rule)}</span>
+     <span className="ofPrice">{cut&&<s>{x.price}</s>}{o.price} PP</span>{why&&<span className="ofWhy">{why}</span>}</button></div>
+   })}</div>
+   <div className="ofBar" ref={bar} data-on={over&&!now?.why||undefined} data-lit={!!now||undefined} data-bad={!!now?.why||undefined}>
+    {held&&now?<p className="ofHint" data-drag><b>{now.why||now.verb+' '+now.x.name}</b>{!now.why&&<> · {now.change>0?'+':now.change<0?'−':''}{Math.abs(now.change)} PP · {s.pp} → {s.pp+now.change}</>}</p>:now?<><div className="ofInspect"><b>{now.x.name}</b><p>{withIcons(now.x.rule)}</p><p className="ofPass"><b>Pass if</b> {now.x.pass[0].toLowerCase()+now.x.pass.slice(1)}</p>
+      {now.verb!=='Buy'&&<p>{now.free?'It was free, so it sells for nothing. ':`You paid ${now.paid} PP and get half back. `}{now.x.kind==='perk'&&s.setup.variant==='lifetime'?'The purchase still counts towards '+PERK_LIMIT+'.':now.x.kind==='perk'?'This frees a place, and you can’t buy it again.':''}</p>}</div>
+     <button type="button" ref={go} className="ofGo" disabled={!!now.why} onClick={()=>settle(picked)}>{now.why?<span>{now.why}</span>:sure?<span>Tap Again to Discard {now.x.name}</span>:<><span>{now.verb} {now.x.name}</span><small>{now.change>0?'+':now.change<0?'−':''}{Math.abs(now.change)} PP · {s.pp} → {s.pp+now.change}</small></>}</button></>:
+     <p className="ofHint">Tap a card to read it, or drag it here to buy or sell</p>}
+   </div>
+   <div className="ofOwned">
+    <section aria-label="Your perks"><h2>Perks <small>{s.setup.variant==='lifetime'?'Bought '+count+'/'+PERK_LIMIT+' · Holding '+s.perks.length:'Holding '+count+'/'+PERK_LIMIT}</small></h2>
+     <div>{s.perks.map(mini)}{!s.perks.length&&<p>None yet</p>}</div></section>
+    <section aria-label="Your reserves"><h2>Reserves <small>{s.reserves.length}/{RESERVES}</small></h2><div>{s.reserves.map(mini)}{!s.reserves.length&&<p>None yet</p>}</div></section>
+    <section aria-label="Tomorrow’s hand" className="ofNext"><h2>Tomorrow <small>{t.stamina} stamina</small></h2>
+     <ul>{rows.map((name,r)=>{const mine=t.held.filter(h=>h.row===r),b=s.booking&&item(s.booking.id).row===r?item(s.booking.id):undefined,ghost=!b&&row===r&&!now?.why&&held===undefined||!b&&row===r&&over
+      const may=ghost&&!!chosen&&!bookingBlock(t,chosen.id)
+      return <li key={r}><b>{name}</b><span>{mine.map(h=><em key={h.id}>{h.name} <small>{h.why}</small></em>)}{b&&<em className="booked">{b.name} <small>Booked</small></em>}{may&&<em className="maybe">{chosen.name}</em>}<small>{t.rows[r]-mine.length-Number(!!b||may)} open</small></span></li>})}</ul></section>
+   </div>
+  </div>{side&&<div className="ofSide">{side}</div>}</div>
+  <footer className="ofFoot">
+   <button type="button" disabled={!!refreshWhy} onClick={()=>dispatch({type:'refresh'})}><span>Refresh</span><small>{refreshWhy||refreshPrices[s.refreshes]+' PP for four new offers'}</small></button>
+   <button type="button" disabled={!s.before} onClick={()=>{say('Undone. '+s.before!.pp+' PP.');dispatch({type:'undo'})}}><span>Undo</span><small>{s.before?s.before.label:'Nothing to undo'}</small></button>
+   <button type="button" className="ofOn" onClick={()=>dispatch({type:'next'})}><span>Continue →</span></button></footer>
+  <p className="srOnly" role="status">{said}</p>
+ </div>
+}

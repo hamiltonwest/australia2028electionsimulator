@@ -552,7 +552,7 @@ Same method, for the player's own party. Wins are average play then play with de
 
 ## National stakes and seat targets (23 December 2026)
 
-**Replaced on 27 December 2026.** The goals still stand. The seat results, solid figures and chances below are from before [the national swing](#national-swing-27-december-2026).
+**Replaced on 27 December 2026.** Labor’s goals still stand. The seat results, solid figures and chances below are from before [the national swing](#national-swing-27-december-2026).
 
 In the beta, national visits, ad buys and daily headlines now count three times as much, for both parties (`national` in `voting.ts`). A national swing that pushes a party further out meets growing resistance. Coming back is always full strength. The standard game is unchanged.
 
@@ -669,6 +669,21 @@ Governments gained seats at 10 of the 29. One two-party point is worth about 4 s
 
 A government run in a middling way loses about 7 seats, close to the real average. Before this change, strong play gained about 1 seat and middling play lost about 2.
 
-Goals reached by the strong script: Mid-Term Blues 50% Labor, 83% Coalition. Labor Recovers 63% and 80%. Coalition Rebirth 67% and 93%. **The Coalition’s goals are now easy for strong play and need another look.**
+Goals reached by the strong script: Mid-Term Blues 50% Labor, 83% Coalition. Labor Recovers 63% and 80%. Coalition Rebirth 67% and 93%. The Coalition’s goals were too easy, so they were raised the same day: 64, 57 and 88. On 40 new seeds each, strong play reaches 45%, 78% and 75% for Labor, and 53%, 65% and 75% for the Coalition, in the same order. Middling play reaches 5–18%.
 
 Known limits: the strong script beats a rival that does not adapt, and the best results (up to +41) go past anything a real government has managed since 1951. Election night now judges the campaign in seats from the start: brilliant +15, strong +6, ordinary −5, poor −14, disastrous below that.
+
+## HQ1 · Office shoppers (27 December 2026)
+
+`node --experimental-strip-types office-sim.mjs 500`. Scripted shoppers over full campaigns, 500 seeds each, with 40 PP to start, 10 PP a morning and the brief’s first prices. Nothing they buy has an effect yet, so this tests prices and stock only. These are scripts, not people.
+
+| Shopper | Perks | Advantages | Bookings | Buys five perks | Visits with nothing affordable, of 10 | Took the 20 PP preference deal |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Buys all it can | 3.3 | 2.8 | 3.4 | 6% | 0.9 | 28% |
+| Perks first | 3.8 | 2.1 | 4.0 | 17% | 0.8 | 38% |
+| Cheapest one a visit | 0.9 | 3.2 | 5.8 | 0% | 0.1 | 99% |
+| Saves for rare perks | 1.9 | 1.2 | 0.7 | 0% | 0.1 | 97% |
+
+- The brief wants 40–70% of runs to buy five perks. At these prices even “Perks first” manages 17%, so the limit of five hardly matters. Look at prices or income in HQ2, once perks do something.
+- Heavy spenders often can’t pay for a preference deal on day 8.
+- No place in the shop was ever empty.

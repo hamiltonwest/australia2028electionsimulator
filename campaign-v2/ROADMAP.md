@@ -57,6 +57,8 @@ From the design brief “The hand and the map”, Edition 3. Complete one stage 
 | N1.4a · New rules, local campaign | Preview, off by default | [What it does](#n14a--new-card-rules-local-preview). |
 | N1.4b · New rules, national campaign | Preview, off by default | [What it does](#n14b--new-card-rules-national-preview). |
 | National swing | Live in the beta | Campaign quality now moves the House. Figures in [BALANCE-B2](BALANCE-B2.md#national-swing-27-december-2026). |
+| HQ1 · Campaign office | Standalone test built, waiting for players | [What it does](#hq1--the-campaign-office). On each input, 8 of 10 players predict a sale’s refund and how many purchases are left. |
+| HQ2 · Perks that work | Next | 12 perks, 8 Advantages and Bookings, in the new rules preview. |
 
 ### The N1.2 lab
 
@@ -519,3 +521,17 @@ The same switch as local, for either leader. It keeps its own save and pays no r
 - **Report:** On the Map lists what each card changed.
 
 `newRulesNational.ts` holds the rules, `new-rules-national.test.mjs` and `new-rules-national-browser.py` the checks.
+
+### HQ1 · The campaign office
+
+Open `campaign-build/?effects=1#office`. No menu links to it. It touches no campaign, collection or reward, and keeps its place in the tab if you reload.
+
+- **When:** ten visits, on odd evenings from day 1 to day 19. Even evenings are for questions, the leaders’ debate (day 4) and preference deals (day 8).
+- **Offers:** two perks on top and two of anything below. Each has its own random stream, so a reload shows the same desk.
+- **Trades:** tap or drag to one bar. Sales pay half the price paid. One undo. Refresh costs 10, then 15.
+- **Limits:** five perks, two reserves, one booking. The test offers both versions of the five-perk limit.
+- **Refused, with the reason shown:** a booking with no free place, a sale that would waste power over 100, a sixth perk.
+
+Six fixed starts cover the brief’s cases H01–H05, H07, H08 and H10. H06 (a loan still owed after its perk is sold) and H09 need working perks, so they wait for HQ2. So does the map peek, because this page has no campaign to look at.
+
+`officeStock.ts` holds the first 12 perks, 8 Advantages and 13 Bookings. `office.ts` holds the rules, `OfficeDesk.tsx` the screen, and `office.test.mjs`, `office-browser.py` and `office-sim.mjs` the checks. The office replays a list of actions, and each names the state it was made against, so a double tap or reload can’t charge twice.

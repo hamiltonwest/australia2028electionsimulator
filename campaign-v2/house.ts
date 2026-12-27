@@ -167,7 +167,7 @@ export type Scenario=keyof typeof scenarios
 export const standardScenarios:Scenario[]=['tight','tailwind','backlash'],betaScenarios:Scenario[]=['blues','recovers','rebirth']
 /** What each party is really playing for from each beta opening. How the campaign itself went is judged in `seatVerdict.ts`. */
 export const seatTargets:Partial<Record<Scenario,Record<'ALP'|'COA',{seats:number,aim:string}>>>={
- blues:{ALP:{seats:76,aim:'Stay in Government'},COA:{seats:60,aim:'Get Within Reach of Government'}},
- recovers:{ALP:{seats:90,aim:'Win a Bigger Majority'},COA:{seats:50,aim:'Rebuild the Coalition'}},
- rebirth:{ALP:{seats:65,aim:'Stay in the Fight'},COA:{seats:76,aim:'Win Government'}},
+ blues:{ALP:{seats:76,aim:'Stay in Government'},COA:{seats:64,aim:'Get Within Reach of Government'}},
+ recovers:{ALP:{seats:90,aim:'Win a Bigger Majority'},COA:{seats:57,aim:'Rebuild the Coalition'}},
+ rebirth:{ALP:{seats:65,aim:'Stay in the Fight'},COA:{seats:88,aim:'Win a Clear Majority'}},
 }

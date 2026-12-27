@@ -23,7 +23,7 @@ The owner has asked for changes to be pushed as they are finished, and for the b
 ```sh
 cd campaign-v2
 npm ci                 # Node 22.18 or newer
-npm test               # 200 tests
+npm test               # 210 tests
 npx tsc --noEmit -p .
 npm run build          # writes ../campaign-build, commit it too
 
@@ -36,6 +36,8 @@ python3 geography-browser.py 4917
 python3 polling-browser.py 4917
 python3 n1-browser.py 4917               # pairs, prices and swaps on the hand
 python3 new-rules-browser.py 4917        # three full campaigns on the new card rules
+python3 new-rules-national-browser.py 4917 # three full national campaigns
+python3 office-browser.py 4917           # the campaign office at #office
 python3 n1-lab-browser.py 4917           # the seven-day card lab at #lab
 python3 desk-browser.py 4917             # thorough: seven full campaigns, several minutes
 python3 tools/play-seats.py Cook Ryan    # plays to election night and saves pictures. Add "phone" for phone size
